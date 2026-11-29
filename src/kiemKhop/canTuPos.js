@@ -43,7 +43,7 @@ export const CAN_TU_POS = [
   { ma: 'dat_don', ten: 'Đặt đơn, trả bằng QR hoặc ví', cua: 'POST /don', token: true, truong: [], khi: T, co: true, viec_pos: 'KH-MUA-1' },
   { ma: 'huy_don', ten: 'Huỷ đơn chưa trả', cua: 'POST /don/:ma/huy', token: true, truong: [], khi: T, co: true, viec_pos: 'KH-MUA-1' },
   { ma: 'phi_giao', ten: 'Phí giao Ahamove', cua: 'POST /gio/phi-giao', token: true, truong: [], khi: T, co: false, viec_pos: 'KH-MUA-2' },
-  { ma: 'topping', ten: 'Topping theo món', cua: 'chưa chốt — thêm vào GET /menu', token: 'tuy_chon', truong: [], khi: T, co: false, viec_pos: 'TOPPING-1' },
+  { ma: 'topping', ten: 'Topping + nút ghi chú nhanh theo món', cua: 'GET /menu', token: 'tuy_chon', truong: ['data[].topping', 'data[].ghi_chu_nhanh', 'topping_toi_da_phan'], khi: T, co: true, moi: true, viec_pos: 'TOPPING-1' },
   { ma: 'combo', ten: 'Combo', cua: 'chưa chốt tên cửa', token: 'tuy_chon', truong: [], khi: T, co: false, viec_pos: 'COMBO-1a' },
   // Đổi điểm (KH-DOI-1): hợp đồng ĐÃ HẸN (thư POS 16.11) — POS ghi vào HOP_DONG khi DOI-DIEM-1 gộp (v18) thì đổi `co` thành true.
   { ma: 'kho_qua', ten: 'Kho quà đổi điểm', cua: 'GET /kho-qua', token: 'tuy_chon', truong: ['data[].ma', 'data[].ten', 'data[].loai', 'data[].diem_can', 'data[].anh', 'data[].mo_ta', 'data[].con', 'data[].thu_tu'], khi: S, co: false, viec_pos: 'DOI-DIEM-1' },
