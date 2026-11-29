@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { dinhDangGia } from '../dinhDang.js';
-import { noiDungMon, bieuTuongMon, tenNhom } from '../menuLoc.js';
+import { noiDungMon, bieuTuongMon, tenNhom, toppingCua, ghiChuNhanh, TOI_DA_PHAN_TRAN } from '../menuLoc.js';
 import { MON } from '../noiDung/mon.js';
 import { nd, ndPhan, ndDau, ndDs } from '../noiDung/nd.js';
 import Chu from '../components/Chu.jsx';
@@ -10,22 +10,34 @@ import { Ico, En } from '../components/BieuTuong.jsx';
 import { BacGiaChiTiet, GhiChuGioVang } from '../components/GiaMon.jsx';
 import { dungGia } from '../heThong.js';
 import { bacThang } from '../giaHang.js';
-import { GHI_CHU_TOI_DA, giaHinhDung } from '../gio.js';
+import { GHI_CHU_TOI_DA, giaHinhDung, hangTopCua, ghiChuNhanhCo, doiGhiChuNhanh } from '../gio.js';
+import { giaChoKhach } from '../giaHang.js';
 
 // Trang món theo demo (detail): ảnh, nhóm, tên, giá, nhãn nhu cầu, mô tả, thành phần, công dụng — từ noiDung/mon.js theo mã món.
-// Thêm vào giỏ như demo (KH-MUA-1): ghi chú cho quán (≤ 100 ký tự), số lượng, nút "Thêm vào giỏ" kèm giá hình dung (giá một ly × số lượng).
-// Chưa chọn cỡ / đường / topping (POS chưa có cửa — TOPPING-1, COMBO-1a). Món chưa có nội dung: chỉ tên + giá + nhóm.
+// Thêm vào giỏ như demo (KH-MUA-1): ghi chú cho quán (≤ 200 ký tự), số lượng, nút "Thêm vào giỏ" kèm giá hình dung (ly + topping) × số lượng.
+// Topping + nút ghi chú nhanh (KH-TOPPING-1, hợp đồng v20): `mon.tops` / `mon.toiDa` do App gắn (menuLoc.monChoTrang); topping đang chọn là state của màn này.
+// Chưa chọn cỡ / đường (COMBO-1a). Món chưa có nội dung: chỉ tên + giá + nhóm.
 export default function TrangMon({ mon, lui, moQR, them }) {
   const { tt, maGv, dsHang, hangToi } = dungGia();
   const [so, datSo] = useState(1);
   const [ghiChu, datGhiChu] = useState('');
+  const [chon, datChon] = useState({}); // { mã topping: số phần }
+  const tops = mon.tops || toppingCua(mon);
+  const toiDa = mon.toiDa || TOI_DA_PHAN_TRAN; // null = không giới hạn (POS) → vẫn chặn ở 99
+  const hangTop = hangTopCua(tt, maGv, hangToi);
+  const dsChon = tops.filter((t) => chon[t.ma]).map((t) => ({ ma: t.ma, so_phan: chon[t.ma] }));
+  const doiPhan = (ma, n) => datChon((c) => ({ ...c, [ma]: Math.max(0, Math.min(toiDa, n)) }));
+  const giaTop = (t) => giaChoKhach(t, hangTop(t.ma));
   const gv = tt && maGv.has(mon.ma) ? tt : null;
   const bac = gv && gv.pha === 'dang' ? null : bacThang(dsHang, mon, hangToi); // D5: đang Giờ vàng → không giá hạng
   const ndMon = noiDungMon(MON, mon.ma);
   const nhom = bieuTuongMon(mon);
   const gia = dinhDangGia(mon.gia);
   const het = mon.con_hang === false;
-  const giaNut = giaHinhDung(mon, gv && gv.pha === 'dang' ? null : hangToi, so);
+  const giaNut = giaHinhDung(mon, gv && gv.pha === 'dang' ? null : hangToi, so, dsChon, hangTop);
+  const phanTop = dsChon.reduce((s, t) => s + t.so_phan, 0);
+  const giaMotLy = dsChon.reduce((s, t) => s + giaTop(tops.find((x) => x.ma === t.ma)) * t.so_phan, 0);
+  const nhanh = ghiChuNhanh(mon);
   const goc = ndDs('home.need'); // MỘT nguồn nhãn nhu cầu với Trang chủ: `ten` khớp món, `nhan` để hiện
   const nhuCau = (ndMon?.nhuCau || []).map((t) => goc.find((n) => n.ten === t)).filter(Boolean);
   return (
@@ -35,7 +47,7 @@ export default function TrangMon({ mon, lui, moQR, them }) {
         <NutQR moQR={moQR} />
       </div>
       <div className="detail-hero" style={{ background: nhom.bg }}>
-        <AnhMon mon={mon} s={120} />
+        <AnhMon mon={mon} s={120} phu />
         <i className="ring" />
         {gv && gv.pha === 'dang' && <span className="tag" {...ndDau('mon.gvNhan')}>{ndPhan('mon.gvNhan', { phanTram: gv.phanTram })}</span>}
         {mon.con_hang === false && <div className="stock-out" {...ndDau('mon.hetHang')}>{nd('mon.hetHang')}</div>}
@@ -55,7 +67,39 @@ export default function TrangMon({ mon, lui, moQR, them }) {
       {ndMon?.congDung && <div className="detail-ingr"><Chu k="mon.congDung" as="b" /> {ndMon.congDung}</div>}
       {them && (
         <>
+          {tops.length > 0 && (
+            <>
+              <div className="top-head">
+                <div><b {...ndDau('mon.top.t')}>{nd('mon.top.t')}</b><small {...ndDau('mon.top.s')}>{nd('mon.top.s')}</small></div>
+                {phanTop > 0 && <span {...ndDau('mon.top.tong')}>{nd('mon.top.tong', { so: phanTop, gia: dinhDangGia(giaMotLy) })}</span>}
+              </div>
+              <div className="tgrid pick">
+                {tops.map((t) => {
+                  const q = chon[t.ma] || 0, hetTop = t.con_hang === false;
+                  return (
+                    <div key={t.ma} className={`tcard${q ? ' on' : ''}${hetTop ? ' dis' : ''}`} role="button" aria-disabled={hetTop} aria-pressed={q > 0} onClick={q || hetTop ? undefined : () => doiPhan(t.ma, 1)}>
+                      {q ? <span className="tq">×{q}</span> : !hetTop && <span className="ck"><Ico ten="plus" s={11} /></span>}
+                      <AnhMon mon={{ ma: t.ma, ten: t.ten, nhom: 'topping', anh: t.anh }} s={40} lop="timg" />
+                      <b {...ndDau('menu.mon')}>{t.ten}</b>
+                      {q ? (
+                        <div className="tstep" onClick={(e) => e.stopPropagation()}>
+                          <button type="button" aria-label={nd('khung.bot')} onClick={() => doiPhan(t.ma, q - 1)}>−</button>
+                          <em {...ndDau('menu.mon')}>{dinhDangGia(giaTop(t) * q)}</em>
+                          <button type="button" aria-label={nd('khung.them')} disabled={q >= toiDa} onClick={() => doiPhan(t.ma, q + 1)}>+</button>
+                        </div>
+                      ) : hetTop ? <span {...ndDau('mon.top.het')}>{nd('mon.top.het')}</span> : <span {...ndDau('mon.top.gia')}>{nd('mon.top.gia', { gia: dinhDangGia(giaTop(t)) })}</span>}
+                    </div>
+                  );
+                })}
+              </div>
+            </>
+          )}
           <Chu k="mon.ghiChu" as="div" className="opt-title" />
+          {nhanh.length > 0 && (
+            <div className="pf-chips gcn">
+              {nhanh.map((c) => <button type="button" key={c} className={ghiChuNhanhCo(ghiChu, c) ? 'on' : ''} aria-pressed={ghiChuNhanhCo(ghiChu, c)} onClick={() => datGhiChu(doiGhiChuNhanh(ghiChu, c))} {...ndDau('menu.mon')}>{c}</button>)}
+            </div>
+          )}
           <input className="note-in" placeholder={nd('mon.ghiChuGoiY')} aria-label={nd('mon.ghiChu')} {...ndDau('mon.ghiChuGoiY')} maxLength={GHI_CHU_TOI_DA} value={ghiChu} onChange={(e) => datGhiChu(e.target.value)} />
           <div className="detail-qty-row">
             <Chu k="mon.soLuong" as="div" className="sl-chu" />
@@ -63,7 +107,7 @@ export default function TrangMon({ mon, lui, moQR, them }) {
               <button type="button" aria-label={nd('khung.bot')} onClick={() => datSo(Math.max(1, so - 1))}>−</button><span>{so}</span><button type="button" aria-label={nd('khung.them')} onClick={() => datSo(Math.min(99, so + 1))}>+</button>
             </div>
           </div>
-          <button type="button" className={`detail-addcart${het ? ' btn-disabled' : ''}`} aria-disabled={het} onClick={het ? undefined : () => them(mon, so, ghiChu)}>
+          <button type="button" className={`detail-addcart${het ? ' btn-disabled' : ''}`} aria-disabled={het} onClick={het ? undefined : () => them(mon, so, ghiChu, dsChon)}>
             <span {...ndDau(het ? 'mon.nutHet' : 'mon.nutThem')}>{nd(het ? 'mon.nutHet' : 'mon.nutThem')}</span><span>{giaNut !== null ? `${dinhDangGia(giaNut)} →` : '→'}</span>
           </button>
         </>
