@@ -57,7 +57,7 @@ const BG = { success: true, dong: [{ ma: 'TLB', so_luong: 2, don_gia: 27000, tha
     k('A3 đếm món = tổng số lượng', G.demMon(g) === 4);
     k('A3 bớt về 0 thì xoá dòng; đổi số lượng kẹp 1–99', G.doiSoLuong(g, 1, 0).length === 1 && G.doiSoLuong(g, 0, 500)[0].so_luong === 99 && G.doiSoLuong(g, 0, 2)[0].so_luong === 2);
     k('A3 xoá dòng, dọn giỏ', G.xoaDong(g, 0).length === 1 && G.xoaDong(g, 0)[0].ghi_chu === 'ít ngọt' && G.demMon([]) === 0);
-    k('A2 ghi chú cắt còn 100 ký tự', G.themMon([], 'TLB', 1, 'x'.repeat(150))[0].ghi_chu.length === 100);
+    k('A2 ghi chú cắt còn 200 ký tự (hợp đồng v5; KH-TOPPING-1 A3)', G.themMon([], 'TLB', 1, 'x'.repeat(250))[0].ghi_chu.length === 200);
     const kho = khoGia();
     const coGia = [{ ma: 'TLB', so_luong: 2, ghi_chu: '', gia: 27000, don_gia: 1, ten: 'Trà' }];
     k('A3 lưu kh_gio: ghi được', G.ghiGio(coGia, kho) === true && kho.m.has('kh_gio') && G.KHOA_GIO === 'kh_gio');
