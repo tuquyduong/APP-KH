@@ -5,6 +5,7 @@ import { dungKho } from '../kho.js';
 import { khoGioHoatDong } from '../gioHoatDong.js';
 import { dinhDangGia } from '../dinhDang.js';
 import { duocThanhToan, laNap, laThe, trangThaiDong } from '../gio.js';
+import { toppingCua } from '../menuLoc.js';
 import { goiNapDs } from '../viTien.js';
 import { dungGia } from '../heThong.js';
 import { tenDongThe, khoaDongThe } from '../giaHang.js';
@@ -124,7 +125,7 @@ export default function ThanhToan({ gio: gioCa, the, nap, ds, maGiam, vouchers, 
     if (MA_NGOAI_GIO.includes(e.code)) { datChanPos(e.message); return; }
     if (laLoiThe(e) || laLoiNap(e)) { datMonLoi(true); datThongBao(e.message); return; } // lời POS nguyên văn; nút phụ về Hạng thành viên / về Ví
     if (MA_MON[e.code]) {
-      const m = ds.find((x) => x.ma === dl.ma);
+      const m = ds.find((x) => x.ma === dl.ma) || ds.flatMap(toppingCua).find((x) => x.ma === dl.ma); // HET_HANG có thể kèm mã TOPPING (v20)
       datMonLoi(true); datThongBao(m ? `${e.message} — ${m.ten}` : e.message);
       danhDauMon({ ma: dl.ma, chu: nd(MA_MON[e.code]) });
       return;
@@ -183,7 +184,9 @@ export default function ThanhToan({ gio: gioCa, the, nap, ds, maGiam, vouchers, 
   const khongGuiLai = guiDo && (guiDo.quaHan || guiDo.da_dung); // POS không nhận lại khoá này → chỉ xem Lịch sử / bỏ qua
   const tenMon = (ma) => (ds.find((m) => m.ma === ma) || {}).ten || ma;
   const goiCua = (m) => (dsGoi || []).find((g) => g.ma === m.ma_goi) || null;
-  const tenGui = (m) => (laNap(m) ? (goiCua(m) ? goiCua(m).ten : nd('nap.tt.dong')) : laThe(m) ? tenDongThe(m, dsHang) : `${tenMon(m.ma)} ×${m.so_luong}`);
+  const tenTop = (maMon, ma) => (toppingCua(ds.find((x) => x.ma === maMon)).find((x) => x.ma === ma) || {}).ten || ma;
+  const dongTop = (m) => (m.topping ? ` ${nd('gio.top', { ds: m.topping.map((t) => `${tenTop(m.ma, t.ma)} ×${t.so_phan}`).join(' · ') })}` : ''); // lần gửi chưa rõ: topping cùng dòng
+  const tenGui = (m) => (laNap(m) ? (goiCua(m) ? goiCua(m).ten : nd('nap.tt.dong')) : laThe(m) ? tenDongThe(m, dsHang) : `${tenMon(m.ma)} ×${m.so_luong}${dongTop(m)}`);
   const khoaTenGui = (m) => (laNap(m) ? (goiCua(m) ? 'nap.tt.pos' : 'nap.tt.dong') : laThe(m) ? khoaDongThe(m, dsHang) : 'tt.so');
 
   // Số dư quyết định cách trả CHỈ lấy từ /toi gọi SAU khi mở màn (KH-NHANH-1 F1); chờ thì công tắc khoá.
@@ -261,7 +264,7 @@ export default function ThanhToan({ gio: gioCa, the, nap, ds, maGiam, vouchers, 
         </>
       )}
 
-      {!khongBan && !cheDoNap && <BangTien bg={bg} loi={loi} bgCu={bgCu} dangTinh={dangTinh} />}
+      {!khongBan && !cheDoNap && <BangTien bg={bg} loi={loi} bgCu={bgCu} dangTinh={dangTinh} tenMon={tenMon} />}
       {!cheDoThe && !cheDoNap && bg && bg.voucherLoi.length > 0 && (
         <div className="vc-chua"><Chu k="tt.vc.chua" as="div" className="vc-chua-t" />{bg.voucherLoi.map((x) => <div key={x.ma} className="vc-loi" {...ndDau('tt.vc.dong')}>{ndPhan('tt.vc.dong', { ma: x.ma, loi: <span key="loi" {...ndDau('gio.vc.loi')}>{x.error}</span> })}</div>)}</div>
       )}
