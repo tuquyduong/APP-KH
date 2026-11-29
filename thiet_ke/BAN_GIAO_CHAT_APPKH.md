@@ -1,4 +1,4 @@
-# Bàn giao chat App KH (cập nhật 26.11.2026 — KH-NHANH-2 đã gộp #45, sổ v66, thư POS 19.11 đã chép vào kho)
+# Bàn giao chat App KH (cập nhật 29.11.2026 12:10 — NHOM-1 #47 + DOI-1 #48 đã gộp, main bf42bd1; script `xong_NHOM1_DOI1.py` → sổ v70; khai trương T7 05.12)
 
 <!-- Bản MỚI NHẤT nằm ở Project (claude/BAN_GIAO_CHAT_APPKH.md). Bản trong kho APP-KH (thiet_ke/BAN_GIAO_CHAT_APPKH.md) do script ghi-xong chép — có thể cũ hơn Project. -->
 
@@ -9,7 +9,8 @@
 1. Đọc hết file này. Rồi `git clone https://github.com/tuquyduong/APP-KH` (đọc được, KHÔNG có quyền GitHub API — `gh` báo 403; chỉ dùng `git fetch`). Đọc: `CLAUDE.md` (nhất là §5, §8–§11),
    `thiet_ke/QUYET_DINH_APPKH.md` (mục 12.11 → 26.11), `TIEN_DO_APPKH.json` (sổ việc), `thiet_ke/trao_doi/` (thư mới nhất), `CHECKLIST_CODE.md` mục A.
 2. `git clone --depth 50 https://github.com/pos-tuquyduong/pos-tuquyduong` (công khai, chỉ đọc): `LICH_KHAI_TRUONG.md`, `TIEN_DO_POS.json`, `HOP_DONG_API_KH.md`
-   (POS main = PHIEN_BAN **17** (KH-NAP-1, 16.11) + mục "Đã hẹn" DOI-DIEM-1 khi POS ghi sổ. Bản chép trong kho App = v17 (script 16.11 chép, kèm `viec/KH-NAP-1/hop_dong_v17.md`))
+   (POS main = PHIEN_BAN **20** (27.11: v19 NHOM-MON-1, v20 TOPPING-1); mục "Đã hẹn" CHƯA có DOI-DIEM-1. Bản chép trong kho App = v20 sau `mo_KHNHOM1.py`
+   (`viec/KH-NHOM-1/hop_dong_v20.md`; trước đó v17))
    và `HOP_DONG_API_ND.md` (**v1**, hợp đồng RIÊNG của kho nội dung `/api/nd`). Kho POS nhiều nhánh — chỉ đọc main.
 3. Xem App thật: sandbox KHÔNG vào được app-kh.pages.dev / POS (proxy 403) → dùng **trình duyệt trong app Claude trên máy chủ quán** (`Claude_Browser__*`: `preview_start`
    rồi `javascript_tool` để đo / bấm). POS thật: `https://www.pos-tuquyduong.io.vn` (cửa `/api/kh/hang` không cần token).
@@ -21,6 +22,8 @@
 - Soạn phiếu `viec/<MÃ>/phieu.md` + script Python chủ quán chạy ở **Shell Replit POS** (`~/workspace`). Script tự dùng / tự tải kho về `~/APP-KH`, không ghi gì kho POS, kiểm từng bước,
   lệch thì DỪNG + trả về như cũ, **chạy lại an toàn**, **tự xoá** sau khi xong. Máy Claude Code làm việc theo phiếu (`/lam-viec <MÃ>` trên đúng nhánh `viec/<MÃ>`), chạy thẳng tới hết.
 - Máy hay DỪNG GIỮA CHỪNG mà không hỏi gì → chủ quán dán log; chat đưa câu nhắn "Làm tiếp … tới hết bước N, không dừng" để chủ quán gõ vào máy.
+- **Máy KHÔNG sửa được phiếu ([G1-PHIEU]) và file luật (`kiem_tra_truoc_khi_giao.js`, `CHECKLIST_CODE.md`, `ban_mau_pos/**`, `tu_chay/**`) chỉ sửa được khi ## Phạm vi ghi ĐÚNG TÊN
+  ([G-LUAT], glob chung không tính).** Chủ quán cho máy sửa file luật → chat soạn script "PHIEU: <MÃ> - …" thêm dòng đó (khuôn `claude/duyet_KHDOI1_K8.py`), không chỉ gõ câu cho máy.
 - **Thử MỌI script trên GitHub giả trước khi gửi:** `git init --bare <tmp>/gh/tuquyduong/APP-KH.git` (đường dẫn phải chứa `tuquyduong/APP-KH`), `git push` các ref THẬT vào đó,
   `symbolic-ref HEAD refs/heads/main`, clone vào `<tmp>/home/APP-KH` (đặt `user.email` / `user.name`), chạy `HOME=<tmp>/home python3 <bản chép>.py` (chép script ra file khác — script tự xoá).
   Giả lập GitHub gộp PR bằng `merge --no-ff -m "Merge pull request #N from tuquyduong/viec/<MÃ>"`. Chạy lại lần 2 phải ra "XONG TỪ TRƯỚC". Sau đó chạy cổng `tinh` + `chay` trên nhánh kết quả.
@@ -30,8 +33,8 @@
   nhúng phiếu + bản thiết kế dùng chung một bản byte), `claude/xong_QC1_SUA1_ADMIN1_gop_THE3.py` (MỚI NHẤT 16.11: ghi nhiều việc xong — tìm commit gộp có `^2` = đầu nhánh đã soát;
   thay tệp luật kiểm vân tay bản cũ; chép thư; RỒI gộp main mới vào một nhánh việc + sửa bài thử, **kiểm theo CÂY** (`git write-tree` = cây chat tính sẵn) + dòng "HEAD ĐÃ KIỂM"),
   `claude/xong_THE2_mo_SUA1_THE3.py` (ghi xong + mở việc + nhúng phiếu), `claude/mo_KHADMIN1_KHQC1.py` (mở NHIỀU việc, nhúng hợp đồng POS kèm sha256),
-  `claude/duyet_KHTHE2.py` / `claude/duyet_KHADMIN1_KHQC1.py` (duyệt kế hoạch / trả lời câu hỏi: commit "PHIEU: <MÃ> - …" chỉ đổi phiếu), `claude/khung_duyet_the.py`,
-  `khung_gop_v2.py` (khuôn POS — gộp có xung đột). Tệp nhúng: zlib + base64 + vân tay sha256[:12].
+  `claude/duyet_KHDOI1_K8.py` (MỚI NHẤT 27.11, một việc) / `claude/duyet_KHTHE2.py` / `claude/duyet_KHADMIN1_KHQC1.py` (duyệt kế hoạch / trả lời câu hỏi: commit "PHIEU: <MÃ> - …"
+  chỉ đổi phiếu), `claude/khung_duyet_the.py`, `khung_gop_v2.py` (khuôn POS — gộp có xung đột). Tệp nhúng: zlib + base64 + vân tay sha256[:12].
 - **Soát cuối** (trước khi bảo chủ quán Merge): thư mục có `goc/` (main = base PR, `npm ci` một lần) + `pr/` (nhánh, chép `node_modules`) →
   `node goc/tu_chay/cong.js tinh pr <BASE> <HEAD> viec/<MÃ>` và `KHONG_TRINH_DUYET=1 node goc/tu_chay/cong.js chay …` (chạy nền, ~5 phút / nhánh); gộp thử
   MỌI nhánh đang mở theo thứ tự định gộp; `NODE_PATH=$(npm root -g) LUU_ANH_DIR=<thư mục> node kiem_tra_truoc_khi_giao.js --day-du` CÓ Chromium **trên CÂY GỘP** (~20 phút, chạy nền);
@@ -51,6 +54,7 @@
   duongDan.js); K8b lời gọi kho viết thẳng + có trong khối `HOP_DONG_ND_MAY_DOC`; K2d (`--day-du`) bản dựng `dist/` chỉ chứa /api/kh + /api/nd. Thử 17 kiểu lách (ghép mảnh, `${}`,
   join, /api/kh ngoài chỗ, goiKho từ tệp khác, địa chỉ tự do, đường kho lạ / không viết thẳng, fromCharCode hằng + mảng, atob, new Function, window['fe'+'tch'], import() từ xa, fetch thứ 3,
   chú thích không báo nhầm, sw.js cài /api/pos) → bắt đủ. Thêm cửa / lối / dời tệp = chat sửa `CHO_API` / `SO_LOI_MANG_API` / `CHO_GIAU`.
+  **K8 (sau KH-DOI-1):** cửa ĐÃ HẸN của POS nằm trong hằng `DA_HEN_POS` viết thẳng trong bộ kiểm (nguồn = thư POS); K8d đỏ khi cửa đó đã vào hợp đồng → gỡ khỏi `DA_HEN_POS`.
 - **K9 "màu chỉ từ demo"**: so theo GIÁ TRỊ kể cả độ trong với `thiet_ke/app_kh_demo.html`; ngoại lệ chỉ qua `DUYET_NGOAI_DEMO`. Thiết kế mới: chat kiểm màu bằng đúng thuật toán đó
   TRƯỚC khi đưa máy (viết lại được từ hàm `docMau`). `transparent` và `opacity` không bị K9 đếm.
 - **K10 "chữ cứng chỉ được giảm"** (`cong_cu/no_chu_cung.txt`, `cong_cu/ha_no_chu.js`): tệp hết chữ GIỮ dòng số 0. Giải xung đột: số nợ = số đếm thật bằng bộ đếm của main.
@@ -73,6 +77,88 @@
    vòng xoay nhỏ không nền; Giỏ bấm +/− → tổng cũ mờ + vòng nhỏ, nút Tiếp tục khoá tới khi tính xong; Theo dõi đơn không nháy; lần đầu mở App không thấy vòng chồng lên màn chào.
 2. **Việc kế tiếp (chủ quán chọn):** (a) dựng trang thiết kế **KH-DOI-1** Đổi điểm (chat đề xuất — hợp đồng POS đã hẹn, CÓ PIN; POS ghi vào "Đã hẹn" ở KH-API-4);
    (b) phiếu **KH-HUY-1** (đơn bị quán huỷ, mở được); (c) phiếu **KH-SUA-2** (16 việc nhỏ — gom xong).
+2b. **26.11 chiều — chủ quán chọn "cả 3 song song":** (b) `claude/mo_KHHUY1.py` (sổ v66 → v67, mở **KH-HUY-1** Sonnet không chờ duyệt, hạn 28.11; phiếu
+   `claude/phieu_KH-HUY-1.md`: `DonHuy.jsx` ở Theo dõi đơn + Chi tiết đơn, dòng "Đã hoàn" ở Lịch sử đơn, chữ "vào ví của bạn" (hợp đồng ghi "tài khoản") — thử trên GitHub giả + cổng
+   tinh ĐẠT); (a) trang thiết kế **KH-DOI-1** https://claude.ai/artifact/6Wpx3HESda2GE9uHEm43wf (App thật + POS giả; công cụ Project `claude/chup_DOI1.js` + `claude/mau_thiet_ke_DOI1.js`,
+   ký hiệu m-gift / m-coffee / m-bag chép từ demo) — 4 câu Đ1 (quà hiện vật đổi trên App → phiếu QR, đề xuất a) · Đ2 nhắc hạn · Đ3 thứ tự · Đ4 làm ngay, để tắt tới khi POS
+   gộp DOI-DIEM-1; (c) KH-SUA-2 soạn phiếu SAU khi HUY-1 gộp.
+   **26.11 17:00 chủ quán DUYỆT thiết kế KH-DOI-1 — "đồng ý với các đề xuất" = câu 1a 2a 3a 4a** (trang đã đổi: câu hỏi nằm ngay dưới ảnh — chủ quán dặn: luôn đặt lựa chọn
+   NGAY DƯỚI ẢNH liên quan, đừng dồn cuối trang): làm ngay, công tắc /admin `hien.dq` mặc định TẮT; quà hiện vật đổi TRÊN App → phiếu QR (thay quyết định 11.11 "Đổi tại quầy");
+   thứ tự = POS; nhắc hạn = dải đầu Kho quà + chữ hồng ở Quà của tôi. Phiếu đã soạn: Project `claude/phieu_KH-DOI-1.md` (Opus, không chờ duyệt). Việc tiếp của chat: khi máy
+   xong HUY-1 → soát cuối → chủ quán Merge → MỘT script: ghi HUY-1 xong + quyết định 26.11 (Đổi điểm) + mở KH-DOI-1 (nhúng phiếu, `mau_thiet_ke_DOI1.js` → `mau_de_xuat.js`,
+   bản gọn trang thiết kế + ảnh webp) ; sau DOI-1 gộp mới mở KH-SUA-2 (cùng đụng UuDai / api.js). Lịch nhắc thử tay D6: 02.12 9:00.
+2c. **27.11:** máy xong KH-HUY-1 (đầu 9b55ada, HEAD ĐÃ KIỂM 6033c15). Chat soát cuối ĐẠT: cổng tinh + chay (base 6111b5d), `--day-du` nhánh 69/0 (gốc 67/1 — thu_KHBAO1
+   chập chờn khi máy bận, chạy riêng 106/0), so ảnh: chỉ 9 ảnh huỷ mới + đồng hồ / nút gạt / vệt sáng. Nhỏ → KH-SUA-2 (17) "Xem ví" sát thẻ các bước, (18) cỡ biểu tượng.
+   Script `claude/xong_HUY1_mo_DOI1.py` (sổ v67 → v68: HUY-1 xong, mở KH-DOI-1 Opus + bản thiết kế + mẫu + ảnh webp 1x vào `viec/KH-DOI-1/`, SUA-2 (17)(18), quyết định 26.11;
+   thử GitHub giả: chưa gộp → DỪNG đúng; gộp → XONG; chạy lại → XONG TỪ TRƯỚC; cổng tinh nhánh DOI-1 ĐẠT). Chủ quán: Merge PR HUY-1 → chạy script → Claude Code Opus `/lam-viec KH-DOI-1`.
+2d. **27.11 chiều:** chủ quán Merge PR #46 KH-HUY-1 + chạy `xong_HUY1_mo_DOI1.py` (main **0063091**, sổ v68, nhánh viec/KH-DOI-1 phiếu beab831). Chat thử App thật bằng trình duyệt
+   trong app Claude: bản dựng có NHANH-2 + HUY-1; vòng xoay hiện 0,37 s → tắt 0,55 s, nền trong; POS thật đã trả `hoan_vao_tai_khoan` / `ly_do_huy`; đơn khách tự huỷ APP0002
+   hiện như cũ. Chưa thử được Giỏ +/− và quán huỷ có hoàn (menu "Hết hàng") → nhắc 02.12.
+   **Máy KH-DOI-1 DỪNG ở câu hỏi K8** (`viec/KH-DOI-1/trang_thai.md` mục Câu hỏi): 3 cửa đổi quà chưa có trong khối `HOP_DONG_MAY_DOC` (chỉ ở thư POS 16.11 / mục "Đã hẹn"
+   — K8 không đọc "Đã hẹn", nên kể cả khi POS chép vào "Đã hẹn" K8 vẫn đỏ). Máy đưa A (nhờ POS chép sớm) / B (máy tự thêm vào bản chép hợp đồng — trái luật) / C (thêm
+   `kiem_tra_truoc_khi_giao.js` vào Phạm vi, K8 nhận cửa ghi "chưa có" trong `canTuPos.js`). **Chat đề xuất C SỬA:** KHÔNG đọc `canTuPos.js` (máy tự sửa được → tự cấp phép);
+   thay bằng hằng `DA_HEN_POS` viết thẳng trong `kiem_tra_truoc_khi_giao.js` đúng 3 cửa (`GET /kho-qua`, `POST /doi-diem`, `GET /qua-cua-toi`) kèm nguồn
+   `thiet_ke/trao_doi/TRA_LOI_POS_16112026_DOIDIEM.md`; K8 nhận cửa trong `DA_HEN_POS`; thêm phép
+   K8d "cửa trong DA_HEN_POS đã có trong hợp đồng → ĐỎ, nhắc gỡ khỏi danh sách" để không treo mãi; bài thử đột biến: thêm cửa lạ vào api.js vẫn đỏ.
+2e. **27.11 tối:** chủ quán gõ câu "C sửa" vào máy. Máy viết 5 ca thử K8 / K8d đỏ trước (khối "K8 đã hẹn" trong `cong_cu/thu_KHDOI1.js`, chạy bộ kiểm thật trên bản sao) + bản vá
+   soạn sẵn `viec/KH-DOI-1/va_K8.txt` (chat đọc: đúng ý — `conLech` lọc theo `chuan()`, K8d theo `coTrong`; 2 đột biến VS-K8-NHAN-MOI-CUA, BV-K8D-KHONG-NHAC-GO), rồi DỪNG ở **Q2**:
+   người gác chặn sửa `kiem_tra_truoc_khi_giao.js` ([G-LUAT] — file luật phải có ĐÚNG TÊN trong ## Phạm vi) và chặn sửa phiếu ([G1-PHIEU]). `--day-du` 68 · 2 (đúng 2 chỗ chờ Q2).
+   Đầu nhánh **01bf35a**. Chat soạn `claude/duyet_KHDOI1_K8.py` (phiếu cũ 06038476f946 → mới 6348d991c89c: thêm `- kiem_tra_truoc_khi_giao.js` vào Phạm vi + ngoại lệ ở Cấm
+   CHỈ DA_HEN_POS + K8 + K8d theo va_K8.txt; commit "PHIEU: KH-DOI-1 - chu quan tra loi Q1/Q2 27.11 …"); thử GitHub giả: lần 1 XONG, lần 2 XONG TỪ TRƯỚC; `xetPhamVi` của người gác
+   hết chặn; cổng tinh chỉ còn A19 (bình thường). Chủ quán: chạy script → gõ vào máy câu ở mục "Chủ quán đang nợ".
+   **Chủ quán ĐỒNG Ý (27.11):** gom việc **chép hợp đồng POS v19 về App (v18 KHO-3a, v19 NHOM-MON-1) + App hiện câu dễ hiểu khi đặt / báo giá gặp 400 `MON_KHONG_BAN`**
+   (sửa cùng lúc các bài thử ghim bản chép v17) — chat ghi sổ ở script "xong DOI-1" (việc mới hoặc gộp KH-SUA-2; soạn phiếu sau khi DOI-1 gộp). App hiện chỉ đọc `/menu` v17 — v19
+   thêm `nhom_ten` (App bỏ qua được), món nhóm tắt không hiện trên `/menu`.
+2f. **27.11 19:10 — POS thư `claude/TRA_LOI_POS_27112026.md` (hợp đồng v20 = v19 NHOM-MON-1 + v20 TOPPING-1).** Chat đo POS thật: `/menu` trả `nhom` = MÃ (`tea|Trà|2`,
+   `juice|Nước ép|1`) → **App ngoài thật đang hiện ô "tea" / "juice"** (v19 đổi GIÁ TRỊ trường cũ — thư App báo POS); `ghi_chu_nhanh` đã có, chưa món nào có `topping[]`,
+   `topping_toi_da_phan` 3. Chép v20 vào cây thử: bộ kiểm 66 · 0 (không bài nào ghim v17 đỏ). Chat soạn `claude/mo_KHNHOM1.py` (sổ v68 → **v69**: mở **KH-NHOM-1** Sonnet không
+   chờ duyệt, hạn 29.11, phiếu `claude/phieu_KH-NHOM-1.md` — `tenNhom` / `maNhom` / `thuTuNhom` ở `menuLoc.js`, slug theo mã, KHÔNG đụng api.js / datDon.js / App.jsx / canTuPos.js
+   (song song DOI-1); thêm **KH-TOPPING-1** (Opus, chờ — mở SAU NHOM-1 + DOI-1 gộp; gộp KH-GHICHU-1 → `bo`); chép `thiet_ke/HOP_DONG_API_KH.md` = v20 (POS 25adb0f, sha 92bdb09570ef) +
+   `viec/KH-NHOM-1/hop_dong_v20.md`; thư POS + thư App `claude/YEU_CAU_APPKH_GUI_POS_27112026.md` (báo `nhom` đổi nghĩa, 4 câu topping: mã topping trùng mã món? nhom_ten nhóm
+   topping, cách ghép ghi chú ", ", cài 1 topping thật để thử) vào `thiet_ke/trao_doi/`; quyết định 27.11 (cả K8 C sửa). Thử GitHub giả: XONG / XONG TỪ TRƯỚC; cổng tinh nhánh
+   NHOM-1 ĐẠT; bộ kiểm 66 · 0; DOI-1 gộp sạch với main mới. → mục 2e "việc chép hợp đồng v19 + MON_KHONG_BAN" ĐÃ làm trong KH-NHOM-1 (B6).
+   19:40 chat tự soát lại (chủ quán hỏi "đã tối ưu chưa"): bỏ khớp biểu tượng theo mã `tea`/`juice` (A3 — chỉ theo `nhom_ten`); thêm luật slug mã trùng ô riêng App
+   (`gio-vang`, `the-thanh-vien`) → ô App thắng (B2 + ca thử + đột biến). Script / phiếu Project đã thay bản mới (thử lại GitHub giả ĐẠT). **Soát cuối KH-DOI-1:** nếu
+   `mo_KHNHOM1.py` chạy trước khi DOI-1 gộp → chạy `--day-du` trên cây gộp DOI-1 + main mới (hợp đồng v20; đã thử `merge-tree` sạch). v18 (KHO-3a) không cần App đổi gì.
+   **Chưa hỏi chủ quán:** KH-TOPPING-1 có cần trang thiết kế trước không (demo đã có "Thêm topping" + "Ghi chú cho quán"; khác: tối đa 3 phần / loại, nút ghi chú nhanh) —
+   chat đề xuất dựng trang thiết kế ngắn (Artifact) trong lúc máy làm NHOM-1.
+2g. **28.11 sáng:** chủ quán đã chạy `mo_KHNHOM1.py` (main **bcec5cc**, sổ v69, nhánh viec/KH-NHOM-1 phiếu 16ea448 — máy Sonnet chưa đẩy gì lúc 09:00). `duyet_KHDOI1_K8.py`
+   chủ quán chưa thấy file → chat gửi lại (DOI-1 vẫn 01bf35a, phiếu 06038476f946 — script còn dùng được). **Thư POS 28.11** (`claude/TRA_LOI_POS_28112026.md`): POS nhận lỗi
+   `nhom`, sẽ đính chính nhật ký v19 + từ nay báo trước khi đổi nghĩa trường; TOPPING: mã topping KHÔNG trùng mã món (`HET_HANG.ma` trong `topping[]` của dòng → đánh dấu topping),
+   món bán riêng `nhom: "topping"` (POS ép) + `nhom_ten` / `nhom_thu_tu` của nhóm thật, thiếu thì App ghi "Topping"; ghép ghi chú ", " ≤ 200 đúng; chủ quán sẽ cài 1 topping thật.
+   **v21 ANH-MON-1** (POS PR #109 chờ Merge; `viec/ANH-MON-1/BAO_APPKH.md` nhánh POS): `anh` = đường dẫn tương đối kiểu `/api/pos/products/anh/12/3fa9…` (ghép gốc máy chủ
+   POS, không token, immutable, ≤ 120 KB, vuông) hoặc `null`. App hôm nay: `AnhMon` (MonO.jsx) chỉ đọc ảnh nội dung App `noiDungMon(MON, ma).anh` (mon.js đang trống) → không thì
+   biểu tượng nhóm. **Chat đề xuất:** gộp ảnh món vào **KH-TOPPING-1** (cùng tệp MonO / TrangMon / GioHang, mở sau NHOM-1 + DOI-1, lúc đó chép v21): nguồn ảnh = POS (một chỗ,
+   cùng quầy), ảnh nội dung App chỉ khi POS `null`; `anh` phải bắt đầu `/` và không `//` (chặn địa chỉ lạ), ghép với gốc POS đã có; ảnh lỗi → biểu tượng nhóm như demo (KHÔNG
+   dùng chữ viết tắt như quầy); khung vuông cố định + lazy. Đo POS thật 28.11 09:00: `nhom_ten` ĐÃ là "Trà" / "Nước ép" → chủ quán KHÔNG cần đổi tên nhóm ở POS (POS hiểu
+   nhầm); chưa món nào có `anh` / `topping[]`. Chờ chủ quán: nguồn ảnh (đề xuất POS) + trang thiết kế topping (a/b).
+2h. **28.11 chiều — chủ quán hỏi đưa App PWA ra màn hình chính tự động.** Chat tìm: Android/Chrome có `beforeinstallprompt` → nút "Cài App" riêng + hộp hỏi của máy (2 chạm sau QR);
+   iPhone KHÔNG có API (kể cả iOS 26; `navigator.share` không có mục "Thêm vào MH chính") → chỉ hướng dẫn: iOS 26 Safari ⋯ → Chia sẻ → Thêm vào MH chính → Thêm (4 chạm);
+   Zalo / Facebook webview không cài được → nhận ra + chỉ "Mở bằng trình duyệt". Đã xét và bỏ: hồ sơ cấu hình `.mobileconfig` (phải vào Cài đặt + mật mã + cảnh báo), App Store
+   (phí, duyệt, bọc web hay bị từ chối). Chủ quán sẽ dặn khách quét bằng Camera thường. Bản thử bấm được (Artifact) https://claude.ai/artifact/8TFeYMBxhQXquLghdmvWYa
+   (tệp `cai_app_demo.html`): tab iPhone / Android / Zalo, thẻ hướng dẫn 4 bước ở NỬA TRÊN màn (menu Safari mở từ dưới, App không vẽ đè được), QR `…/?cai=1`, màn "Đã cài ✓"
+   (`display-mode: standalone`); 4 câu cuối trang (1 làm KH-CAI-1 · 2 quà khi cài · 3 thẻ mời Trang chủ · 4 tấm in ở quầy). Chờ chủ quán trả lời "Cài App: 1a 2a 3a 4a"
+   → soạn phiếu KH-CAI-1 (Sonnet; manifest thêm `description` + `screenshots` cho hộp cài Android lớn; chữ / hình sửa ở /admin). Cần chủ quán quét thử QR trên iPhone (cửa sổ xem nhanh?).
+2i. **28.11 15:00 — ảnh thật iPhone chủ quán (iOS 26, thanh dưới):** nút menu là **≡ trong ô địa chỉ** (không phải ⋯) → menu (Dịch trang web, **Chia sẻ**, Thêm vào Dấu trang…)
+   → bảng Chia sẻ: hàng đầu chỉ có Sao chép / Thêm vào Dấu trang / Danh sách đọc / **Xem thêm** → (Thêm vào Màn hình chính) → màn "Thêm vào Màn hình chính" che kín, BÀN PHÍM tự
+   bật, nút **Thêm** xanh góc phải. = 5 chạm sau khi mở Safari. Chủ quán: khách đa số là phụ nữ, khó tự làm → chat đề xuất: (1) nhân viên cài giúp ~15 giây + quà nhỏ (làm ngay);
+   (2) KHÔNG bắt cài — App chạy đủ trong trình duyệt, QR ở quầy / bàn mở App; (3) **Zalo OA của quán** (menu OA có nút mở App, tin nhắc qua OA) — khách mở Zalo là vào được, không
+   cần cài; (4) sau khai trương mới xét Zalo Mini App (làm lại App trên nền Zalo + Zalo duyệt) / App Store + CH Play (phí, duyệt). Bản demo Artifact còn vẽ ⋯ — sửa theo ảnh thật
+   khi làm KH-CAI-1. Chờ chủ quán chọn.
+2j. **28.11 15:15 — hướng chốt dần: VIDEO NỔI (Picture-in-Picture) có giọng đọc.** Chủ quán bác "nhân viên cài giúp" (muốn khách tự làm để lan qua mạng xã hội). Thử thật trên
+   iPhone chủ quán (iOS 26): video mp4 bật PiP NỔI ĐÈ được menu ≡ + bảng Chia sẻ của Safari; chạm 2 lần / kéo giãn → khung rộng gần hết bề ngang, nằm phần TRÊN màn (ảnh 15:15:
+   y 160–780 / 2576) — không đè menu ≡ (giữa màn) và bảng Chia sẻ (từ ~y 930), NHƯNG đè nút **Thêm** (góc trên phải màn "Thêm vào Màn hình chính") → lời đọc bước cuối phải bảo
+   khách kéo khung xuống / tắt khung rồi bấm Thêm. Thiết kế video: ngang 16:9 (khung nổi phóng to đẹp nhất), mỗi bước phóng cận đúng nút + vòng hồng + chữ to 2–3 chữ, giọng nữ
+   chậm, ngừng sau mỗi bước; câu đầu "chạm hai lần vào khung để phóng to"; xem toàn màn trước rồi "Bắt đầu làm" → PiP. Chờ chủ quán quay màn hình một lượt + chọn giọng đọc.
+2k. **29.11:** KH-NHOM-1 xong (soát vòng 1 → sửa 3 lỗi nhỏ + thu_KHUI2 "Khác"; HEAD ĐÃ KIỂM 6e4b32a, đầu 60933c2) và KH-DOI-1 xong (vòng sửa 4 chủ quán cho phép; soát
+   vòng 5 ĐẠT, còn 8 việc THẤP → "Chuyển KH-DOI-2" trong `viec/KH-DOI-1/trang_thai.md`; HEAD ĐÃ KIỂM dc2c741, đầu 815cbe9). **Chat soát cuối 29.11 ĐẠT:** cổng tinh + chay cả hai
+   (DOI-1 base 0063091, A16 chỉ cảnh báo 51 ≠ 63 ca), cây gộp main bcec5cc + NHOM-1 + DOI-1 `--day-du` Chromium **72 · 0** (gốc 69 · 0), so 226 ảnh: khác chỉ vệt sáng banner +
+   nút gạt; ảnh mới Menu "Nước ép / Trà / Cà phê", Trang món, Ưu đãi nút "Đổi quà ›". Chủ quán Merge **#47** (7d6bc0a) + **#48** (main **bf42bd1**, cây aa30249 = cây chat soát).
+   **Kế hoạch POS 29.11** (`claude/KE_HOACH_KHAI_TRUONG_29112026.md`): **khai trương T7 05.12** (App cùng ngày); POS main d4f446a9 hợp đồng **v21** (ANH-MON-1 đã gộp);
+   POS đang làm MATKHAU-1 (→ App KH-MK-1 ~01.12) + KH-MUA-2 giao Ahamove (→ App phần giao ~01.12) + DOI-DIEM-1 từ ~01.12 (không chặn khai trương).
+   Script `claude/xong_NHOM1_DOI1.py` (sổ v69 → **v70**: NHOM-1 + DOI-1 xong, thêm KH-DOI-2 / KH-IOS-1 / KH-CAI-1 (chờ), KH-TOPPING-1 ghi thêm ảnh v21; quyết định 28–29.11;
+   chép thư POS 28.11 + bàn giao). Chờ chủ quán: "1a/1b 2a/2b" (ảnh món nguồn POS? trang thiết kế topping?) → mở KH-TOPPING-1 (chép hợp đồng v21).
+   Lịch App tới 05.12: TOPPING-1 (29–30) · KH-MK-1 + phần giao (01–02, sau POS) · KH-CAI-1 nhẹ (02) · chạy thử (03–04) · sau khai trương: SUA-2, DOI-2, IOS-1.
 3. Gói Render / Turso trả phí: chủ quán tự bấm khi sẵn sàng (POS đề xuất Render Starter + Turso Developer, giữ Virginia — Turso không có Singapore).
 
 ## Chủ quán đang ở đâu (lịch sử 17–19.11)
@@ -154,9 +240,8 @@
 
 ### Sắp mở
 - (Ý còn treo từ VC-2) Muốn hiện ưu đãi khách mới TRƯỚC khi nhận → xin POS mở `mo_ta` của mẫu khách mới (cửa công khai) — chưa đưa vào thư nào.
-- **KH-DOI-1 — đổi điểm lấy voucher / quà trên App** (chờ; có trong sổ từ 11.11 — quà hiện vật đổi ở QUẦY, App hiện "Đổi tại quầy"): POS ĐÃ viết hợp đồng đã hẹn DOI-DIEM-1 (`claude/TRA_LOI_POS_16112026_DOIDIEM.md`); chủ quán 17.11 "theo POS" + CÓ PIN →
-  việc kế tiếp của chat: dựng trang thiết kế (kho quà, đổi có PIN, phiếu quà QR, nhắc hạn) → duyệt → mở (Opus, [T] — đụng điểm). Quầy vẫn đổi giúp tới khi POS gộp DOI-DIEM-1.
-- **KH-HUY-1** (Sonnet): đơn bị quán huỷ theo v14 (`hoan_vao_tai_khoan`, `ly_do_huy`); NAP-1 đã gộp 17.11 → MỞ ĐƯỢC (cùng `TheoDoiDon.jsx`; soạn phiếu khi chủ quán muốn).
+- **KH-NHOM-1** (mở 27.11, mục 2f) · **KH-TOPPING-1** (chờ NHOM-1 + DOI-1 gộp; Opus [T]).
+- **KH-DOI-1 — đổi điểm lấy voucher / quà trên App** (ĐANG LÀM — mục 2d / 2e).
 - **KH-SUA-2 — gom lỗi nhỏ** (Sonnet, chờ; ghi sổ 16.11): (1) đổi tên lễ ở /admin mất gợi ý quà (`kh.leQua` khớp TÊN) + đổi tên 1 trong 3 ngày Tết → Tết hiện 2 lần (`holList` gộp
   TÊN) → khớp theo mã; (2) nút ✕ xoá dòng giỏ (`GioHang.jsx`) gắn `data-nd`; (3) `public/sw.js` bỏ `/kiemkhop`; (4) `quangCao.js` viết `️` / `‍`; (5) Chào mừng hạn POS
   hiện 2 lần (ở trên); (6) nhãn admin `ud.the.chipDb` "(chưa có hạng)" sai nghĩa; (7) chú thích đầu `KiemKhop.jsx`. Chủ quán: tạm ĐỪNG đổi tên ngày lễ / Tết ở /admin.
@@ -168,7 +253,7 @@
   máy chủ + kho, không có cả hai thì giữ Virginia). Kho POS ở lại `pos-tqd` (không chép `pos-tqd2`) → số đo 18.11 17:40 là số cuối.
   **Thêm (chat đề xuất 17.11, script `xong_VC2_NAP1.py` ghi sổ):** (8) VC-2: ca "đã báo giá → thôi hỏi → không ô nào tích" + đột biến `hoi`; (9) VC-2: `GioHang.jsx` xoá `bgCu` khi báo giá
   lỗi; (10) App loại mã đang ở ô mã khỏi `vouchers` (dù POS trả lời thế nào); (11) NAP-1: `hien.nap.dn` tắt thì không câu "đã xong" (như `hien.the.cm`) — xem lại cùng thẻ.
-- **Thứ tự gộp:** THE-3 (xong) → **VC-2 → script gộp main vào NAP-1 → NAP-1** (17.11); HUY-1 sau (đụng `TheoDoiDon.jsx` như NAP-1 — mở sau NAP-1); SUA-2 khi rảnh.
+- **Thứ tự gộp:** DOI-1 và NHOM-1 (song song, không đụng nhau) → TOPPING-1 → SUA-2.
 
 ### Sao lưu (tình trạng 16.11)
 - **Cách làm (chủ quán + POS chốt 15.11):** lưu HẾT về Drive `TQD-SAO-LUU` (riêng tư, tài khoản Google của quán); GitHub vẫn là nơi làm việc; bỏ SX; KH-SL-1 bỏ. Apps Script
@@ -187,7 +272,9 @@
   kiểm lại (ToolSearch "google drive"); có công cụ thì tải lên `TQD-SAO-LUU/App KH/Thiet ke/`.
 
 ### POS
-- **Hợp đồng `/api/kh`:** POS main PHIEN_BAN **17** (7cf48ee, 16.11: KH-NAP-1 — `GET /goi-nap`, `GET /vi`, dòng nạp, thẻ chỉ tiền thật `THE_KHONG_TRA_VI`, tiền về muộn đúng số tự chốt đủ quyền lợi); v15 VOUCHER-2, v16 QC-APP-1, v14 HUY-1. Bản trong kho App = v17 (script 16.11 chép).
+- **Hợp đồng `/api/kh`:** POS main PHIEN_BAN **19** (27.11 — v18 KHO-3a 18.11: `/menu` lấy món từ POS, `con_hang` theo kho; v19 NHOM-MON-1: `/menu` thêm `nhom_ten`, chỉ món của nhóm
+  bật "hiện trên App", đặt / báo giá món nhóm tắt → 400 `MON_KHONG_BAN` kèm `ma`); v17 KH-NAP-1 (7cf48ee, 16.11 — `GET /goi-nap`, `GET /vi`, dòng nạp, thẻ chỉ tiền thật `THE_KHONG_TRA_VI`);
+  v15 VOUCHER-2, v16 QC-APP-1, v14 HUY-1. Bản trong kho App = v17 (script 16.11 chép). DOI-DIEM-1 chưa vào "Đã hẹn".
 - **ND-API-1** (#93): kho nội dung `/api/nd` v1 (quyền nd_xem / nd_sua / nd_cap_nhat / nd_xuat_nhap — bước 027 gieo cho chủ quán; khoá `ndk_…` chỉ `GET /xuat`); CORS chỉ
   tuquyduong.com + app-kh.pages.dev → bản xem thử nhánh không gọi được kho. Máy ADMIN-1 đề xuất nhờ POS ghi rõ dạng trường `nguoi` ở `/nhap` vào hợp đồng (gom thư POS kế tiếp).
 - **Chờ POS** (lịch POS): COMBO-1a → App combo · TOPPING-1 → KH-GHICHU-1 + topping · KH-NAP-1 + QUA-1 → KH-NAP-1 + KH-VI-2 · GIOVANG-1 `gia_mon[]` · KH-MUA-2 · MATKHAU-1
@@ -203,7 +290,9 @@
 ### Khai trương
 - Thực tế khoảng **T6 04.12** (lịch POS 14.11).
 
-## Quyết định 10–26.11 (đủ ở `thiet_ke/QUYET_DINH_APPKH.md` — mục 19.11 + 26.11 do `xong_KHNHANH2.py` ghi)
+## Quyết định 10–27.11 (đủ ở `thiet_ke/QUYET_DINH_APPKH.md` — mục 19.11 + 26.11 do `xong_KHNHANH2.py` ghi; 27.11 CHƯA ghi — script "xong DOI-1" ghi)
+- **27.11:** K8 = C sửa (`DA_HEN_POS` viết thẳng trong bộ kiểm + K8d nhắc gỡ; máy được sửa `kiem_tra_truoc_khi_giao.js` CHỈ khối K8 cho KH-DOI-1); gom việc chép hợp đồng v19 +
+  câu `MON_KHONG_BAN`.
 - **26.11:** thử tay D6 hoãn tới khi POS bán hàng được.
 - **19.11:** vòng xoay không có nút tắt ở /admin; ẩn vòng khi màn mở đang hiện; không cài `danhThucPOS` (lên gói trả phí); KH-API-4 của POS gom 3 đề nghị + hợp đồng Đổi điểm (PIN).
 - **18.11:** chờ POS kiểu B — chỉ vòng xoay, không nền, không mờ (KH-NHANH-2).
@@ -216,13 +305,36 @@
 - Banner luôn ánh sáng; dải kiểu A; vệt sáng luôn chạy. Văn khấn: Tín chủ = họ tên tài khoản, Địa chỉ = địa chỉ tài khoản. Mật khẩu đăng nhập + giữ đăng nhập 90 ngày (MATKHAU-1).
 - Google: hồ sơ CHƯA xác minh → xác minh bằng video trước khai trương (`claude/HUONG_DAN_XAC_MINH_GOOGLE.md`).
 
+## NHẮC KHI XONG APP (chủ quán dặn 28.11 16:21 — chat PHẢI nhắc khi các việc App KH trong sổ đã xong hết)
+**Đưa App lên App Store (iPhone).** Phân tích 28.11 (chat App KH):
+- Lý do: khách đa số là phụ nữ, muốn khách TỰ cài để lan qua mạng xã hội; App web trên iPhone phải 5 chạm (≡ → Chia sẻ → Xem thêm → Thêm vào Màn hình chính → Thêm),
+  Apple không cho rút ngắn. App Store = "Nhận" + xác nhận (ai cũng quen) + dải mời Smart App Banner trên Safari + tìm được trên App Store + thông báo đẩy.
+- Cách làm đề xuất (**KH-IOS-1**): BỌC App web hiện có thành App iOS (Capacitor), thêm thứ web không có để qua luật 4.2 của Apple: **thẻ hội viên trong Ví Apple**, **thông báo
+  đẩy** (đơn sẵn sàng, nhắc uống trà), **Face ID**, **chạy khi mất mạng**. Nội dung vẫn từ web → sửa nội dung không phải chờ Apple duyệt lại.
+- Bắt buộc: nút XOÁ TÀI KHOẢN trong App (cần POS làm cửa), chính sách riêng tư, trang hỗ trợ, tài khoản thử cho người duyệt; lời lẽ sức khoẻ tránh "chữa bệnh"
+  (ghi "tham khảo dưỡng sinh"); thẻ hội viên / nạp ví = mua đồ uống thật → thanh toán ngoài Apple được.
+- Tài khoản: Apple Developer **cá nhân** (hộ kinh doanh không phải pháp nhân → không làm dạng tổ chức / D-U-N-S), 99 USD/năm, người bán hiện TÊN CHỦ QUÁN. Dựng / nộp
+  App cần Mac → thuê máy macOS trên GitHub Actions, chủ quán không phải mua máy.
+- Ước tính ~4–6 tuần (đăng ký 1–2 ngày · làm 2–3 tuần · Apple duyệt 1–2 tuần, có thể bị trả về 1–2 lần). Rủi ro chính: Apple từ chối "web bọc lại" (4.2).
+- Android: giữ App web (cài 2 chạm); KHÔNG lên CH Play lúc đầu (tài khoản cá nhân Google mới phải chạy thử kín ≥ 12 người × 14 ngày).
+- Đã xét và KHÔNG làm: viết lại hẳn bằng iOS (4–6 tháng+, phải giữ 2 App vì khách Android / link Zalo–Facebook vẫn đi qua web, mỗi lần sửa chờ Apple, mất cách làm
+  máy tự chạy hiện nay) — chỉ xét lại khi có vài nghìn khách dùng đều, khi đó chọn React Native (một lần cho cả iPhone + Android).
+- Trước đó (khai trương): App web, không bắt cài, QR + Zalo OA để khách quay lại, video nổi (Picture-in-Picture) hướng dẫn cho ai muốn cài; chủ quán có thể đăng ký Apple
+  Developer sớm. Chủ quán CHƯA chọn a/b/c (a = theo đề xuất). Khi nhắc: hỏi lại + soạn kế hoạch KH-IOS-1 + thư POS (cửa xoá tài khoản, gửi thông báo đơn sẵn sàng).
+
 ## Chủ quán đang nợ / cần làm
-- (26.11) Chạy `xong_KHNHANH2.py` (sổ v66). Thử tay D6 KHI POS bán hàng được (chat nhắc). Chọn việc kế: a KH-DOI-1 / b KH-HUY-1 / c KH-SUA-2.
-- (đã làm 26.11) Merge PR #45 KH-NHANH-2.
+- (27.11 19:30) Chạy `claude/mo_KHNHOM1.py` → phiên Claude Code MỚI, SONNET, nhánh `viec/KH-NHOM-1`, `/lam-viec KH-NHOM-1`. Gửi thư App cho chat POS: dán vào chat POS
+  "Đọc file Project claude/YEU_CAU_APPKH_GUI_POS_27112026.md (thư App KH 27.11 trả lời hợp đồng v20) và trả lời mục 2–3 bằng file TRA_LOI_POS_<ngày>.md trong Project."
+- (27.11 tối) Chạy `claude/duyet_KHDOI1_K8.py` ở Shell Replit POS → gõ vào máy KH-DOI-1: "Chủ quán đã thêm kiem_tra_truoc_khi_giao.js vào Phạm vi phiếu (commit PHIEU trên
+  viec/KH-DOI-1). Chạy git pull --ff-only origin viec/KH-DOI-1, rồi áp va_K8.txt, thêm 2 đột biến VS-K8-NHAN-MOI-CUA và BV-K8D-KHONG-NHAC-GO, chạy đột biến, npm test, --day-du,
+  cổng chay, HEAD ĐÃ KIỂM, /ra-soat, báo cáo 7 mục. Làm tiếp tới hết, không dừng." → máy xong → chat soát cuối (so ảnh ngoài phạm vi khi công tắc tắt, C4; đọc diff khối K8) → Merge
+  → script ghi sổ (DOI-1 xong, quyết định 27.11, việc chép hợp đồng v19) + mở KH-SUA-2.
+- (26.11) Thử tay D6 KHI POS bán hàng được (chat nhắc 02.12).
+- (đã làm 27.11) Merge PR #46 KH-HUY-1 + `xong_HUY1_mo_DOI1.py`; trả lời K8 "C sửa".
+- (đã làm 26.11) Merge PR #45 KH-NHANH-2; `xong_KHNHANH2.py` (sổ v66).
 - (đã làm 18–19.11) Chạy `mo_KHNHANH2.py` → mở phiên Claude Code OPUS nhánh `viec/KH-NHANH-2`, gõ `/lam-viec KH-NHANH-2` → gửi thư POS 18.11 (và 17.11 nếu chưa gửi).
 - (đã làm 18.11) `xong_VC2_NAP1.py` (sổ v64); thử tay Nạp tiền + Voucher OK.
 - (đã làm 17.11) Merge VC-2 → `gop_VC2_vao_NAP1.py` → Merge NAP-1.
-- (cũ, đã làm) Trả lời 8 câu trang Nạp tiền & Voucher → chạy script mở việc → thử tay SUA-1 / ADMIN-1 / THE-3 (mục "Chủ quán đang ở đâu").
 - Sao lưu: `KHOA_POS` ĐÃ dán (17.11); còn tạo `KHOA_GITHUB` (khi nhật ký báo tải mã nguồn thiếu).
 - Sau VOUCHER-2: chọn **mẫu voucher khách mới** trong Cài đặt POS (chưa chọn → `UU_DAI_CHUA_CO_MAU`); duyệt trang Nạp tiền & Voucher (đã gửi 16.11).
 - Kết nối Google Drive cho chat (tài khoản Google của quán); bật **xác minh 2 bước** cho tài khoản Google của quán.
@@ -236,5 +348,5 @@
 - Đề xuất bộ kiểm K11 (đường dẫn ảnh `/anh/…` viết thẳng ngoài `src/noiDung` "chỉ được giảm") + cổng so `no_chu_cung.txt` với gốc nhánh (chặn nâng tay); khuôn lỗi "một khoá nút
   chỉ dùng cho một việc" (ADMIN-1); mở rộng bài canh trùng lớp sang bộ chọn có đuôi `.x:hover` + đối chiếu `demo*.css` (SUA-1); THE-3: thử CSS chép nguyên với dữ liệu dài hơn mẫu,
   đo hiệu ứng bằng computed style — gom một việc khung sau.
-- KH-THU-2: bài thử không phụ thuộc lịch sử git.
+- KH-THU-2: bài thử không phụ thuộc lịch sử git. (KH-DOI-1: `thu_KHND3e` đỏ 2 ca khi kho mở NÔNG — máy phải `git fetch --unshallow`.)
 - Sandbox của chat: thư mục nháp mất khi phiên kết thúc — script / phiếu / thư lưu ở Project `claude/`; trang thiết kế là Artifact (đọc lại bằng Artifact `read`).

@@ -3,6 +3,20 @@
 <!-- Chat App KH ghi theo lời chủ quán. Nguồn sự thật cho mọi chat App KH và máy App KH: quyết định ở đây THẮNG ghi chú cũ trong phiếu / đặc tả.
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
+## 29.11.2026
+- **KH-NHOM-1 (PR #47) + KH-DOI-1 (PR #48) gộp** sau soát cuối của chat (cây gộp 72 · 0, so 226 ảnh). KH-DOI-1: chủ quán 28.11 cho MỘT vòng sửa 4 (vòng cuối); 8 việc mức thấp
+  còn lại → **KH-DOI-2**, làm trước khi bật `hien.dq`.
+- **Ảnh món (chủ quán chốt lại, đúng kế hoạch 30.10):** POS chỉ có 1 ảnh / món; **App KH có NHIỀU ảnh** (nội dung App, sửa ở /admin) và là nguồn CHÍNH; ảnh POS (v21) chỉ
+  dùng khi App chưa có ảnh cho món đó. Topping: chủ quán xem **trang thiết kế** trước khi mở KH-TOPPING-1.
+- **Khai trương T7 05.12** (kế hoạch POS 29.11). Thứ tự App: KH-TOPPING-1 (topping + ghi chú nhanh + ảnh món v21) → KH-MK-1 + phần giao Ahamove (sau POS) → KH-CAI-1 →
+  chạy thử; sau khai trương: KH-SUA-2, KH-DOI-2, KH-IOS-1.
+
+## 28.11.2026
+- **Đưa App ra màn hình chính:** khách đa số là phụ nữ; muốn khách TỰ làm để lan qua mạng xã hội — BỎ phương án nhân viên cài giúp. iPhone không có cách tự cài (Apple); hướng
+  đang chốt: không bắt cài (QR + Zalo OA để quay lại) + Android nút "Cài App" + iPhone video nổi (Picture-in-Picture) có giọng đọc → **KH-CAI-1** (chờ chốt).
+- **App Store:** chủ quán dặn NHẮC khi xong hết App (**KH-IOS-1**): bọc App web + Ví Apple + thông báo + Face ID + chạy khi mất mạng; KHÔNG viết lại hẳn bằng iOS.
+- **POS thư 28.11:** mã topping không trùng mã món; nhóm `topping` dùng `nhom_ten` nhóm thật; ghi chú nhanh ghép ", "; `nhom_ten` POS thật đã là "Trà" / "Nước ép"
+  (chủ quán KHÔNG cần đổi tên nhóm — mã `tea` / `juice` App không hiện nữa sau KH-NHOM-1).
 ## 27.11.2026
 - **Hợp đồng `/api/kh` v20** (thư `trao_doi/TRA_LOI_POS_27112026.md`): App chép nguyên bản POS. v19 đổi GIÁ TRỊ `nhom` từ tên sang mã (`tea`, `juice`) → App ngoài thật
   đang hiện "tea" / "juice" → **KH-NHOM-1** (Sonnet, làm ngay, song song KH-DOI-1): tên tab = `nhom_ten`, thứ tự = `nhom_thu_tu`, gom + đường dẫn theo mã `nhom`.
