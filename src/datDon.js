@@ -7,14 +7,28 @@ import { mocTuChuoi } from './bayGio.js';
 import { cauTienVe, soHoan, lyDoHuy } from './hoaDon.js';
 import { nd } from './noiDung/nd.js';
 import { laThe, laNap, coDoUong } from './gio.js';
+import { toppingCua } from './menuLoc.js';
 
 const canMo = (f) => (...a) => (DAT_ONLINE ? f(...a) : Promise.reject(Object.assign(new Error(nd('loi.CHUA_MO')), { code: 'CHUA_MO' })));
 
 const so = (n) => typeof n === 'number' && Number.isFinite(n);
 const chu = (s) => String(s || '').trim();
 
-/** Một dòng giỏ → dòng thân: nạp ĐÚNG { loai, ma_goi } (v17); thẻ ĐÚNG { loai, hang_id, so_thang } (v13 — không ma / ghi chú / giá / số lượng); món { ma, so_luong, ghi_chu? } KHÔNG có `loai`. */
-const dongGui = (d) => (laNap(d) ? { loai: 'nap', ma_goi: d.ma_goi } : laThe(d) ? { loai: 'the', hang_id: d.hang_id, so_thang: d.so_thang } : chu(d.ghi_chu) ? { ma: d.ma, so_luong: d.so_luong, ghi_chu: d.ghi_chu } : { ma: d.ma, so_luong: d.so_luong });
+/**
+ * Một dòng giỏ → dòng thân: nạp ĐÚNG { loai, ma_goi } (v17); thẻ ĐÚNG { loai, hang_id, so_thang } (v13 — không ma / ghi chú / giá / số lượng);
+ * món { ma, so_luong, ghi_chu?, topping? [{ ma, so_phan }] } KHÔNG có `loai` — topping CHỈ khi có (v20; không gửi `topping: []`, không gửi giá).
+ */
+function dongGui(d) {
+  if (laNap(d)) return { loai: 'nap', ma_goi: d.ma_goi };
+  if (laThe(d)) return { loai: 'the', hang_id: d.hang_id, so_thang: d.so_thang };
+  const tp = Array.isArray(d.topping) ? d.topping.map((t) => ({ ma: t.ma, so_phan: t.so_phan })) : [];
+  return { ma: d.ma, so_luong: d.so_luong, ...(chu(d.ghi_chu) ? { ghi_chu: d.ghi_chu } : {}), ...(tp.length ? { topping: tp } : {}) };
+}
+
+/** Topping của một dòng báo giá / đơn (v20) → [{ ma, ten, so_phan, thanh_tien }] (mã + so_phan nguyên > 0; thanh_tien không phải số → null). Thiếu / sai dạng → []. */
+export const toppingDong = (x) => (x && Array.isArray(x.topping) ? x.topping : [])
+  .filter((t) => t && chu(t.ma) && Number.isInteger(t.so_phan) && t.so_phan > 0)
+  .map((t) => ({ ma: chu(t.ma), ten: chu(t.ten), so_phan: t.so_phan, thanh_tien: so(t.thanh_tien) ? t.thanh_tien : null }));
 
 /**
  * Thân `POST /gio/bao-gia`: mon[] (dongGui, giữ thứ tự giỏ), ma_giam (khi có), vouchers (v15 — CHỈ khi mảng không rỗng: thiếu thì thân + khoá gửi y như cũ),
@@ -43,11 +57,12 @@ export function taoKhoaGui(cr = globalThis.crypto) {
   return Array.from(cr.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-/** Trả lời báo giá → { tamTinh, giam[] { loai, soTien, ma? }, phiGiao, tong, maGiamLoi { code, error } | null, voucherLoi[] { ma, code, error } }. Không có `tong` là số → null. */
+/** Trả lời báo giá → { dong[] { ma, soLuong, thanhTien, topping[] }, tamTinh, giam[] { loai, soTien, ma? }, phiGiao, tong, maGiamLoi { code, error } | null, voucherLoi[] { ma, code, error } }. Không có `tong` là số → null. */
 export function docBaoGia(r) {
   if (!r || !so(r.tong)) return null;
   const ml = r.ma_giam_loi;
   return {
+    dong: (Array.isArray(r.dong) ? r.dong : []).filter(Boolean).map((d) => ({ ma: chu(d.ma), soLuong: d.so_luong, thanhTien: so(d.thanh_tien) ? d.thanh_tien : null, topping: toppingDong(d) })),
     tamTinh: so(r.tam_tinh) ? r.tam_tinh : null,
     giam: (Array.isArray(r.giam) ? r.giam : []).filter((g) => g && so(g.so_tien)).map((g) => ({ loai: chu(g.loai), soTien: g.so_tien, ...(chu(g.ma) ? { ma: chu(g.ma) } : {}) })),
     phiGiao: so(r.phi_giao) ? r.phi_giao : null,
@@ -86,7 +101,7 @@ export function docDatDon(r) {
 export function docDon(r) {
   const d = r && r.don;
   if (!d || !chu(d.ma)) return null;
-  const mon = (Array.isArray(d.mon) ? d.mon : []).map((m) => ({ ma: chu(m.ma), ten: chu(m.ten), so_luong: m.so_luong, thanh_tien: m.thanh_tien, ghi_chu: chu(m.ghi_chu), loai: chu(m.loai) }));
+  const mon = (Array.isArray(d.mon) ? d.mon : []).map((m) => ({ ma: chu(m.ma), ten: chu(m.ten), so_luong: m.so_luong, thanh_tien: m.thanh_tien, ghi_chu: chu(m.ghi_chu), loai: chu(m.loai), topping: toppingDong(m) }));
   return {
     ma: String(d.ma), soHd: chu(d.so_hd) || null, cauTienVe: cauTienVe(d), ngay: chu(d.ngay), tong: so(d.tong) ? d.tong : null, tienTrinh: chu(d.tien_trinh), qr: docQR(d.qr),
     thanhToan: d.thanh_toan == null ? null : d.thanh_toan, tienVeChoDoiSoat: d.tien_ve_cho_doi_soat === true, mon,
@@ -316,12 +331,17 @@ export function buocTienTrinh(tt, { chiThe = false, chiNap = false, phanTram = n
 }
 export const xongChua = (tt) => KET_THUC.includes(tt);
 
-/** "Đặt lại" một đơn cũ: món có `ma` còn trong menu → dòng giỏ; món còn lại đếm `boQua`. Dòng thẻ hạng (v13) / dòng nạp (v17) không đặt lại, không đếm là "không còn bán". */
+/**
+ * "Đặt lại" một đơn cũ: món có `ma` còn trong menu → dòng giỏ (kèm topping của dòng còn trong toppingCua của món hôm nay — topping không còn bỏ, ly vẫn thêm);
+ * món còn lại đếm `boQua`. Dòng thẻ hạng (v13) / dòng nạp (v17) không đặt lại, không đếm là "không còn bán".
+ */
 export function monDatLai(don, ds) {
   const them = [];
   let boQua = 0;
   ((don && don.mon) || []).forEach((m) => {
-    if (m.ma && (ds || []).some((x) => x.ma === m.ma) && Number.isInteger(m.so_luong) && m.so_luong > 0) them.push({ ma: m.ma, so_luong: m.so_luong, ghi_chu: chu(m.ghi_chu) });
+    const mon = m.ma ? (ds || []).find((x) => x.ma === m.ma) : null;
+    const topping = toppingDong(m).filter((t) => toppingCua(mon).some((x) => x.ma === t.ma)).map((t) => ({ ma: t.ma, so_phan: t.so_phan }));
+    if (mon && Number.isInteger(m.so_luong) && m.so_luong > 0) them.push({ ma: m.ma, so_luong: m.so_luong, ghi_chu: chu(m.ghi_chu), ...(topping.length ? { topping } : {}) });
     else if (m.loai !== 'the' && m.loai !== 'nap') boQua++;
   });
   return { them, boQua };
