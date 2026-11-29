@@ -223,7 +223,8 @@ const MENU_CU = [{ ma: 'TPN', ten: 'Trà Phổ Nhĩ', nhom: 'tea', nhom_ten: 'Tr
 })().catch((e) => { console.error(e); console.log(`\n${dat} đạt · ${hong + 1} hỏng`); process.exit(1); });
 
 const SW_BAM = '85d41f78f4f19d62';
-const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+// Ảnh món giả: vuông, ĐỤC (ảnh trong suốt làm lộ lớp sáng của khung — ảnh chụp so sánh dễ hiểu nhầm)
+const ANH = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#8A6420"/><circle cx="20" cy="20" r="12" fill="#FBE3A2"/><rect y="34" width="40" height="6" fill="#C2185B"/></svg>';
 
 async function trinhDuyet(pw) {
   const { dungMay, loiPos: _bo } = require('./thu_KHMUA1b.js');
@@ -232,7 +233,7 @@ async function trinhDuyet(pw) {
   // Đè POS giả: /menu (S.menu + S.toiDa), báo giá (S.bg), một đơn có topping (S.donTop), ảnh món (đường /404/ → 404). Đăng ký sau → xử lý trước.
   const dat = async ({ ctx, S }) => {
     await ctx.route(/\/api\/kh\/menu$/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: J({ success: true, data: S.menu, ...(S.toiDa !== undefined ? { topping_toi_da_phan: S.toiDa } : {}) }) }));
-    await ctx.route(/\/api\/pos\/products\/anh\//, (r) => { S.anh = (S.anh || 0) + 1; return /\/404\//.test(r.request().url()) ? r.fulfill({ status: 404, contentType: 'application/json', body: J({ error: 'Không có ảnh', code: 'ANH_KHONG_CO' }) }) : r.fulfill({ status: 200, contentType: 'image/png', body: PNG }); });
+    await ctx.route(/\/api\/pos\/products\/anh\//, (r) => { S.anh = (S.anh || 0) + 1; return /\/404\//.test(r.request().url()) ? r.fulfill({ status: 404, contentType: 'application/json', body: J({ error: 'Không có ảnh', code: 'ANH_KHONG_CO' }) }) : r.fulfill({ status: 200, contentType: 'image/svg+xml', body: ANH }); });
     if (S.donTop) await ctx.route(new RegExp(`/api/kh/don/${S.donTop.ma}$`), (r) => r.fulfill({ status: 200, contentType: 'application/json', body: J({ success: true, don: S.donTop }) }));
   };
   const them = (ten, opt, f) => { if (!process.env.CHI_CA || ten.includes(process.env.CHI_CA)) CA.push(() => may(ten, opt, async (a) => { await dat(a); return f(a); })); };
@@ -251,11 +252,13 @@ async function trinhDuyet(pw) {
       k(`C6 [${rong}] Menu: ảnh 404 → biểu tượng nhóm (không còn <img>)`, await doi(t, async () => (await oTLB.locator('.prod-img img').count()) === 0 && (await oTLB.locator('.prod-img svg').count()) > 0));
       k(`C7 [${rong}] topping bán riêng (nhom "topping") hiện y như món thường (thẻ prod-card, ảnh POS)`, await doi(t, () => anhTai(t.locator('.prod-card', { hasText: 'Quế hoa' }).first().locator('.prod-img img'))));
       k(`C6 [${rong}] ảnh phủ kín ô Menu (rộng ảnh = rộng ô)`, await oTPN.evaluate((e) => { const o = e.querySelector('.prod-img'), i = o && o.querySelector('img'); return !!i && Math.abs(i.getBoundingClientRect().width - o.getBoundingClientRect().width) < 2 && getComputedStyle(i).objectFit === 'cover'; }));
+      k(`C6 [${rong}] Menu: ảnh nằm TRÊN lớp sáng / vòng của khung (z-index ảnh ≥ 1, nhãn Hết hàng / Giờ vàng 2)`, await oTPN.evaluate((e) => Number(getComputedStyle(e.querySelector('.prod-img img')).zIndex) >= 1));
       await chup(t, `menu-anh_${rong}`);
       await oTPN.click();
       await doi(t, async () => (await t.locator('.tcard').count()) === 6);
       k(`C1 [${rong}] Trang món: khối "Thêm topping" + 6 thẻ`, (await t.locator('.top-head').count()) === 1 && /Thêm topping/.test(await chu(t, '.top-head')) && (await t.locator('.tcard').count()) === 6);
       k(`C6 [${rong}] Trang món: MỘT ảnh POS phủ ô detail-hero`, await anhTai(t.locator('.detail-hero img').first()) && (await t.locator('.detail-hero img').count()) === 1);
+      await chup(t, `trang-mon-anh_${rong}`);
       k(`C1 [${rong}] ảnh thẻ topping: Quế hoa lấy ảnh của món "topping" cùng tên; Táo đỏ dùng biểu tượng`, await doi(t, () => anhTai(the(t, 'Quế hoa').locator('img'))) && (await the(t, 'Táo đỏ').locator('img').count()) === 0);
       const ty = the(t, 'Tuyết Yến');
       k(`C1 [${rong}] topping hết: thẻ mờ, "Hết hôm nay"`, /\bdis\b/.test(await ty.getAttribute('class')) && /Hết hôm nay/.test(await ty.innerText()));
