@@ -1,0 +1,150 @@
+Phần 1 — hàm thuần, đọc nguồn, danh mục
+  ✗ A1 toppingCua: giữ phần tử hợp lệ { ma, ten, gia, gia_hang, con_hang }; bỏ thiếu ma / ten, gia không phải số ≥ 0; không mảng → []  — L.toppingCua is not a function
+  ✗ A1 ghiChuNhanh: cắt khoảng trắng, bỏ rỗng / không phải chữ, bỏ trùng, giữ thứ tự POS; thiếu → []  — L.ghiChuNhanh is not a function
+  ✗ A1 toiDaPhan: 3 → 3 · 1 → 1 · null / 0 / "3" / 1.5 / -2 / thiếu → null (không giới hạn) · 150 → 99 (chặn trên)  — L.toiDaPhan is not a function
+  ✗ A1 menuLuu giữ topping_toi_da_phan trong bản lưu trên máy (bản cũ không có → thiếu, đọc vẫn được)  — L.toiDaPhan is not a function
+  ✗ A1/C1 monChoTrang: tops = toppingCua + ảnh của món "topping" CÙNG tên (cắt, không phân biệt hoa thường); toiDa từ menu  — L.monChoTrang is not a function
+  ✗ A2 dòng giỏ: cùng món + ghi chú + cùng tập topping khác THỨ TỰ bấm → MỘT dòng (cộng số lượng)  — G.khoaDong is not a function
+  ✗ A2 khác so_phan → HAI dòng; có topping ≠ không topping → hai dòng; không topping → dòng KHÔNG có trường topping  — [{"ma":"TPN","so_luong":4,"ghi_chu":""}]
+  ✗ A2 docGio: giỏ cũ (không topping) đọc nguyên; topping xấu bị lọc (mã rỗng, so_phan 0 / lẻ / > 99, trùng mã); > 10 topping cắt còn 10; rỗng → bỏ trường  — [{"ma":"TLB","so_luong":2,"ghi_chu":"ít ngọt"},{"ma":"TPN","so_luong":1,"ghi_chu":""},{"ma":"TPN","so_luong":1,"ghi_chu":"x"},{"ma":"CFM","so_luong":1,"ghi_chu":""}]
+  ✓ A2 chenDong (hoàn tác xoá) + boDongDaGui (dọn sau khi trả) dùng CÙNG phép so dòng (thứ tự topping khác vẫn khớp)
+  ✗ A2 boTopping: bỏ một topping khỏi dòng i, trùng dòng khác → gộp số lượng; hết topping → bỏ trường  — G.boTopping is not a function
+  ✗ C4 boToppingKhongCon: mã topping không còn trong toppingCua của món → bỏ (đếm `bo`); món không còn trên menu → giữ nguyên dòng  — G.boToppingKhongCon is not a function
+  ✗ C4 trangThaiDong: topping con_hang false → topHet + không thanh toán được; topping con_hang null vẫn bán  — Cannot read properties of undefined (reading 'map')
+  ✗ A3 GHI_CHU_TOI_DA = 200 (hợp đồng: ghi_chu ≤ 200); themMon cắt ở 200
+  ✗ A3 ghi chú nhanh: thêm ghép ", " · chạm lại bỏ đúng chữ đó · khách gõ thêm vẫn giữ · không đủ chỗ (200) → không thêm  — G.doiGhiChuNhanh is not a function
+  ✗ A4 giaHinhDung: (giá ly theo hạng + Σ giá topping theo hạng × so_phan) × số ly; không topping → như cũ  — 81000
+  ✗ A4 Giờ vàng: topping KHÔNG trong Giờ vàng giữ giá hạng; mã topping nằm trong Giờ vàng đang chạy → giá gốc như món (hangTopCua)  — G.hangTopCua is not a function
+  ✗ B1 dongGui: dòng có topping → { ma, so_luong, ghi_chu?, topping: [{ ma, so_phan }] }; không topping → y như cũ (không gửi topping: [])  — [{"ma":"TPN","so_luong":1,"ghi_chu":"Ít đá"},{"ma":"TLB","so_luong":2},{"ma":"TPN","so_luong":1}]
+  ✗ B2 docBaoGia giữ dong[].topping[] { ma, ten, so_phan, thanh_tien }; thiếu / sai dạng → []  — Cannot read properties of undefined (reading '0')
+  ✗ B2 docDon giữ mon[].topping[] (đơn đã trả); thiếu → []  — [{"ma":"TPN","ten":"Trà Phổ Nhĩ","so_luong":1,"thanh_tien":40500,"ghi_chu":"","loai":""},{"ma":"TLB","ten":"Trà Lục Bảo","so_luong":1,"thanh_tien":30000,"ghi_chu":"","loai":""}]
+  ✗ B3 3 mã lỗi mới: có code + error → nguyên error; có code, không error → chữ danh mục loi.<MÃ> (không phải lời chung)  — nd: khoá "loi.TOPPING_KHONG_CHO_MON" không có trong danh mục nội dung (src/noiDung/nd/)
+  ✗ B4 monDatLai: mang topping còn trong toppingCua(món hôm nay); topping không còn → bỏ topping đó, vẫn thêm ly  — {"them":[{"ma":"TPN","so_luong":2,"ghi_chu":"Ít đá"},{"ma":"TLB","so_luong":1,"ghi_chu":""}],"boQua":0}
+  ✗ C6 duongAnhMon: "/api/pos/..." → gốc VITE_POS_API (bỏ / cuối) + anh; null · "" · "//x.com/a" · "https://x.com/a" · "javascript:" · "/a\b" → ""  — L.duongAnhMon is not a function
+  ✗ A2 khoá React của dòng giỏ = khoaDong (không còn `${d.ma}|${d.ghi_chu}`)
+  ✗ A2 gio.js: không còn so dòng tay `d.ma === … && d.ghi_chu ===` (mọi chỗ qua khoaDong)
+  ✗ C6 AnhMon là chỗ DUY NHẤT dựng URL ảnh POS (duongAnhMon), không tự ghép /api/pos/products/anh
+  ✗ C6 ảnh lớn: loading lazy + decoding async + alt tên món + object-fit cover (topping.css)
+  ✓ C6 public/sw.js KHÔNG đổi (băm như gốc 8c43c49)
+  ✗ C topping.css nhập ĐÚNG một lần (main.jsx)
+  ✓ B api.js không đổi (băm như gốc 8c43c49 — không lối fetch mới cho ảnh)
+  ✗ C8 canTuPos: topping → GET /menu, co true, moi true, đủ 3 trường  — {"ma":"topping","ten":"Topping theo món","cua":"chưa chốt — thêm vào GET /menu","token":"tuy_chon","truong":[],"khi":"truoc_kt","co":false,"viec_pos":"TOPPING-1"}
+  ✓ C8 canTuPos: menu_sp giữ data[].anh
+  ✗ C9 danh mục có mục SỬA ĐƯỢC cho mọi chữ mới (topping, Hết hôm nay, Bỏ topping này, Hết {ten}, 3 mã lỗi, chữ nhắc)  — mon.top.t, mon.top.s, mon.top.tong, mon.top.het, gio.top.het, gio.top.bo, gio.top.boLa, loi.TOPPING_KHONG_CHO_MON, loi.TOPPING_SO_PHAN, loi.TOPPING_KHONG_BAN_RIENG
+  ✗ C9 menu.mon: chỉ đường "POS › Sản phẩm (ảnh, topping, ghi chú nhanh)"  — POS › Sản phẩm
+  ✓ C9 kiemDanhMuc sạch
+Phần 2 — App thật trong Chromium
+  ✗ C6 [360] Menu: ảnh POS của Trà Phổ Nhĩ hiện (phủ ô, alt = tên món)
+  ✓ C6 [360] Menu: ảnh 404 → biểu tượng nhóm (không còn <img>)
+  ✗ C7 [360] topping bán riêng (nhom "topping") hiện y như món thường (thẻ prod-card, ảnh POS)
+  ✗ C6 [360] ảnh phủ kín ô Menu (rộng ảnh = rộng ô)
+  ✗ C1 [360] Trang món: khối "Thêm topping" + 6 thẻ
+  ✗ C6 [360] Trang món: MỘT ảnh POS phủ ô detail-hero
+  ✗ C1 [360] ảnh thẻ topping: Quế hoa lấy ảnh của món "topping" cùng tên; Táo đỏ dùng biểu tượng
+  ✗ ca trang-mon-360 dừng giữa chừng  — locator.getAttribute: Timeout 6000ms exceeded.
+  ✓ D4 [trang-mon-360] không có PIN trong localStorage / sessionStorage
+  ✓ [trang-mon-360] trang không báo lỗi JS
+  ✗ C6 [390] Menu: ảnh POS của Trà Phổ Nhĩ hiện (phủ ô, alt = tên món)
+  ✓ C6 [390] Menu: ảnh 404 → biểu tượng nhóm (không còn <img>)
+  ✗ C7 [390] topping bán riêng (nhom "topping") hiện y như món thường (thẻ prod-card, ảnh POS)
+  ✗ C6 [390] ảnh phủ kín ô Menu (rộng ảnh = rộng ô)
+  ✗ C1 [390] Trang món: khối "Thêm topping" + 6 thẻ
+  ✗ C6 [390] Trang món: MỘT ảnh POS phủ ô detail-hero
+  ✗ C1 [390] ảnh thẻ topping: Quế hoa lấy ảnh của món "topping" cùng tên; Táo đỏ dùng biểu tượng
+  ✗ ca trang-mon-390 dừng giữa chừng  — locator.getAttribute: Timeout 6000ms exceeded.
+  ✓ D4 [trang-mon-390] không có PIN trong localStorage / sessionStorage
+  ✓ [trang-mon-390] trang không báo lỗi JS
+  ✗ C6 [430] Menu: ảnh POS của Trà Phổ Nhĩ hiện (phủ ô, alt = tên món)
+  ✓ C6 [430] Menu: ảnh 404 → biểu tượng nhóm (không còn <img>)
+  ✗ C7 [430] topping bán riêng (nhom "topping") hiện y như món thường (thẻ prod-card, ảnh POS)
+  ✗ C6 [430] ảnh phủ kín ô Menu (rộng ảnh = rộng ô)
+  ✗ C1 [430] Trang món: khối "Thêm topping" + 6 thẻ
+  ✗ C6 [430] Trang món: MỘT ảnh POS phủ ô detail-hero
+  ✗ C1 [430] ảnh thẻ topping: Quế hoa lấy ảnh của món "topping" cùng tên; Táo đỏ dùng biểu tượng
+  ✗ ca trang-mon-430 dừng giữa chừng  — locator.getAttribute: Timeout 6000ms exceeded.
+  ✓ D4 [trang-mon-430] không có PIN trong localStorage / sessionStorage
+  ✓ [trang-mon-430] trang không báo lỗi JS
+  ✗ ca khong-gioi-han dừng giữa chừng  — locator.click: Timeout 6000ms exceeded.
+  ✓ D4 [khong-gioi-han] không có PIN trong localStorage / sessionStorage
+  ✓ [khong-gioi-han] trang không báo lỗi JS
+  ✗ B3 POS báo HET_HANG mã topping → Thanh toán hiện lời POS kèm tên topping "Táo đỏ"
+  ✗ B3/C4 giỏ: dòng CÓ Táo đỏ báo "Hết Táo đỏ" + nút "Bỏ topping này"; dòng kia không; không dòng nào "Hết hàng" (mã món)  — Trà Phổ Nhĩ
+40.500đ
+−
+1
++ / Trà Phổ Nhĩ
+81.000đ
+−
+2
++
+  ✗ C4 dòng còn lỗi → không cho tiếp tục
+  ✗ ca het-hang-topping dừng giữa chừng  — locator.click: Timeout 6000ms exceeded.
+  ✓ D4 [het-hang-topping] không có PIN trong localStorage / sessionStorage
+  ✓ [het-hang-topping] trang không báo lỗi JS
+  ✗ C4 topping con_hang false trên /menu → "Hết Tuyết Yến" + "Bỏ topping này"  — Trà Phổ Nhĩ
+40.500đ
+−
+1
++ / Trà Phổ Nhĩ
+“x”
+40.500đ
+−
+1
++
+  ✗ C4 mã topping không còn → bỏ khỏi dòng giỏ + chữ nhắc  — [{"ma":"TPN","so_luong":1,"ghi_chu":"","topping":[{"ma":"TY","so_phan":1}]},{"ma":"TPN","so_luong":1,"ghi_chu":"x","topping":[{"ma":"CU","so_phan":1},{"ma":"KT","so_phan":1}]}]
+  ✓ D4 [topping-het-tren-menu] không có PIN trong localStorage / sessionStorage
+  ✓ [topping-het-tren-menu] trang không báo lỗi JS
+  ✗ C5 Thanh toán: dòng topping dưới ly "+ Táo đỏ ×2 10.000đ", "+ Kỳ tử ×1 6.000đ" (tiền POS)  — Thanh toán
+Chọn cách nhận hàng & trả tiền
+Hình thức nhận hàng
+Giao tận nơi
+Giao qua Ahamove · Sắp có
+Lấy tại quầy
+Miễn phí giao
+ Quán Tứ Quý Đường
+Khi tới quầy, bạn đọc số đơn hiện trong app cho nhân viên.
+Tiền hàng
+86.500đ
+Tổng cộng
+86.500đ
+Thanh toán qua QR 86.500đ
+→
+  ✗ B1 thân POST /don: dòng có topping mang topping [{ ma, so_phan }]; dòng không topping KHÔNG có khoá topping  — [{"ma":"TPN","so_luong":1,"ghi_chu":"Ít đá"},{"ma":"TLB","so_luong":1}]
+  ✓ D4 [thanh-toan-topping] không có PIN trong localStorage / sessionStorage
+  ✓ [thanh-toan-topping] trang không báo lỗi JS
+  ✗ C5 Chi tiết đơn (không hoa_don): dòng topping dưới ly + tiền POS  — Đơn APP0099
+APP0099
+20:00 30/10/2026
+Đã thanh toán
+1 × Trà Phổ Nhĩ
+Ít đá
+40.500đ
+Tổng
+46.500đ
+  ✗ C5 Theo dõi đơn: dòng topping dưới ly + tiền POS  — Đơn APP0099
+Đặt lúc 20:00 30/10/2026
+Số đơn của bạn — đọc cho nhân viên
+APP0099
+Đơn đã xong — mời bạn ra quầy
+Chờ thanh toán
+Đã thanh toán
+Quán đang pha chế
+Sẵn sàng — mời bạn ra quầy nhận
+Đọc số đơn cho nhân viên
+Chi tiết đơn
+Trà Phổ Nhĩ ×1
+“Ít đá”
+40.500đ
+Tổng cộng
+46.500đ
+  ✗ B4 "Đặt lại" mang topping còn bán (Táo đỏ ×2), bỏ topping không còn, vẫn thêm ly  — [{"ma":"TPN","so_luong":1,"ghi_chu":"Ít đá"}]
+  ✓ D4 [xem-don-dat-lai] không có PIN trong localStorage / sessionStorage
+  ✓ [xem-don-dat-lai] trang không báo lỗi JS
+  ✓ POS cũ (v19): Menu không <img>, biểu tượng nhóm như hôm nay
+  ✓ POS cũ: Trang món không khối topping, không nút ghi chú nhanh, chỉ ô gõ
+  ✓ POS cũ: thêm vào giỏ → dòng { ma, so_luong, ghi_chu } KHÔNG trường topping
+  ✓ D4 [pos-cu] không có PIN trong localStorage / sessionStorage
+  ✓ [pos-cu] trang không báo lỗi JS
+  (chạy hết 169 giây — bộ kiểm cắt ở 120 giây)
+
+29 đạt · 62 hỏng
