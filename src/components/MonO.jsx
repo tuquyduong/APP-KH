@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { dinhDangGia, dinhDangNgay } from '../dinhDang.js';
-import { noiDungMon, bieuTuongMon } from '../menuLoc.js';
+import { noiDungMon, bieuTuongMon, duongAnhMon } from '../menuLoc.js';
 import { MON } from '../noiDung/mon.js';
 import { nd, ndPhan, ndDau, ndDs } from '../noiDung/nd.js';
 import { Ico, En } from './BieuTuong.jsx';
@@ -7,11 +8,19 @@ import { dungGia } from '../heThong.js';
 import { bacThang } from '../giaHang.js';
 import { BacGia, NhanGioVang } from './GiaMon.jsx';
 
-/** Hình món (demo PIMG): ảnh chụp nếu có trong nội dung, không thì tranh tròn theo nhóm món. */
-export function AnhMon({ mon, s }) {
-  const anh = noiDungMon(MON, mon.ma)?.anh;
-  if (anh) return <img className="pimg" src={anh} alt="" loading="lazy" style={{ width: s, height: s }} />;
-  return <En ten={bieuTuongMon(mon).ic} s={s} />;
+const ANH_HONG = new Set(); // URL ảnh đã lỗi trong lượt chạy này → không thử lại (không nhấp nháy)
+const GOC_POS = (import.meta.env || {}).VITE_POS_API;
+
+/**
+ * Hình món — MỘT chỗ cho mọi ô ảnh: ảnh POS (`anh` v21) → ảnh nội dung App cũ → tranh tròn theo nhóm món (demo PIMG). Ảnh lỗi (404 ANH_KHONG_CO…) → mức sau.
+ * `phu` = phủ kín ô lớn (Menu, Trang món, Giỏ — object-fit cover); không `phu` = ảnh tròn cỡ `s` (ô nhỏ Tiện ích / Kế hoạch, thẻ topping).
+ */
+export function AnhMon({ mon, s, phu = false, lop = '' }) {
+  const [, ve] = useState(0);
+  const anh = [duongAnhMon(mon, GOC_POS), noiDungMon(MON, mon.ma)?.anh].find((x) => x && !ANH_HONG.has(x));
+  if (!anh) return <En ten={bieuTuongMon(mon).ic} s={s} lop={lop} />;
+  const loi = () => { ANH_HONG.add(anh); ve((x) => x + 1); };
+  return <img className={phu ? 'anh-pos' : `pimg ${lop}`} src={anh} alt={mon.ten} loading="lazy" decoding="async" onError={loi} style={phu ? undefined : { width: s, height: s }} />;
 }
 
 /** Nhãn của món (demo prod-tags): nhãn Giờ vàng (nếu món đang trong Giờ vàng) rồi nhãn nhu cầu khi nội dung món khai `nhuCau`. */
@@ -38,7 +47,7 @@ export default function MonO({ mon, chon }) {
   return (
     <div className="prod-card" role="button" tabIndex={0} onClick={() => chon(mon)} onKeyDown={(e) => { if (e.key === 'Enter') chon(mon); }}>
       <div className={`prod-img${het ? ' dim' : ''}`} style={{ background: bieuTuongMon(mon).bg }}>
-        <AnhMon mon={mon} s={64} />
+        <AnhMon mon={mon} s={64} phu />
         {dangGv && <span className="prod-tag">-{gv.phanTram}%</span>}
         {het && <div className="stock-out" {...ndDau('mon.hetHang')}>{nd('mon.hetHang')}</div>}
       </div>
