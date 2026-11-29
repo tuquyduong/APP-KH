@@ -52,6 +52,9 @@ export const KHUNG_CHUNG = [
   chu('loi.DIA_CHI_QUA_DAI', 'Báo lỗi: địa chỉ quá dài', 'Địa chỉ quá dài (tối đa 300 ký tự).'),
   chu('loi.TEN_KHONG_HOP_LE', 'Báo lỗi: tên sai', 'Tên chưa hợp lệ. Hãy nhập lại.'),
   chu('loi.YEU_CAU_KHONG_HOP_LE', 'Báo lỗi: thông tin gửi sai', 'Thông tin gửi đi chưa hợp lệ. Thử lại.'),
+  chu('loi.TOPPING_KHONG_CHO_MON', 'Báo lỗi: topping không dùng cho món đã chọn', 'Topping này không dùng được cho món bạn chọn. Mời bạn chọn lại.'),
+  chu('loi.TOPPING_SO_PHAN', 'Báo lỗi: số phần topping chưa hợp lệ', 'Số phần topping chưa hợp lệ. Mời bạn chọn lại.'),
+  chu('loi.TOPPING_KHONG_BAN_RIENG', 'Báo lỗi: topping không bán riêng', 'Topping này không bán riêng, mời bạn thêm vào một món.'),
   chu('loi.chung', 'Báo lỗi: lỗi khác', 'Có lỗi xảy ra. Thử lại sau.'),
   // Lời chào (Trang chủ, Hồ sơ): buổi + xưng hô do app tự chọn theo giờ POS; chữ từng phần sửa được.
   chu('chao.dau', 'Lời chào: chữ mở đầu', 'Chào'),
