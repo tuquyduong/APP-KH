@@ -656,7 +656,7 @@ async function trinhDuyet(pw) {
     await t.goto(URL0 + '/menu'); await t.locator('.cms-bar').waitFor(); await t.locator('.prod-card').first().waitFor();
     await doi(t, async () => (await but(t, 'menu.mon').count()) > 0);
     await but(t, 'menu.mon').first().click();
-    k('D2 chạm 🔒 tên / giá món → "🔒 Lấy từ POS — sửa ở POS › Sản phẩm"', await doi(t, async () => (await toast(t)) === '🔒 Lấy từ POS — sửa ở POS › Sản phẩm'));
+    k('D2 chạm 🔒 tên / giá món → "🔒 Lấy từ POS — sửa ở POS › Sản phẩm (ảnh, topping, ghi chú nhanh)" (KH-TOPPING-1 C9)', await doi(t, async () => (await toast(t)) === '🔒 Lấy từ POS — sửa ở POS › Sản phẩm (ảnh, topping, ghi chú nhanh)'));
     await t.locator('.prod-card').first().click();
     k('D2 đang sửa, chạm thẻ món (không phải bút) → vẫn mở món như khách', await doi(t, async () => /^\/mon\//.test(await tren(t))));
     // D7 nút đặt đơn bị khoá, báo giá vẫn chạy
