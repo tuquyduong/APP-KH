@@ -6,8 +6,12 @@
 ## 29.11.2026
 - **KH-NHOM-1 (PR #47) + KH-DOI-1 (PR #48) gộp** sau soát cuối của chat (cây gộp 72 · 0, so 226 ảnh). KH-DOI-1: chủ quán 28.11 cho MỘT vòng sửa 4 (vòng cuối); 8 việc mức thấp
   còn lại → **KH-DOI-2**, làm trước khi bật `hien.dq`.
-- **Ảnh món (chủ quán chốt lại, đúng kế hoạch 30.10):** POS chỉ có 1 ảnh / món; **App KH có NHIỀU ảnh** (nội dung App, sửa ở /admin) và là nguồn CHÍNH; ảnh POS (v21) chỉ
-  dùng khi App chưa có ảnh cho món đó. Topping: chủ quán xem **trang thiết kế** trước khi mở KH-TOPPING-1.
+- **Ảnh món (chủ quán chốt LẠI trưa 29.11, sau khi xem demo ảnh động — thay chốt sáng 29.11 "App nhiều ảnh"):** MỘT ảnh vuông / món lưu ở POS, dùng chung quầy + App
+  (App tự cắt giữa cho ô ngang — ảnh làm theo vùng an toàn, `claude/YEU_CAU_ANH_MON.md` trong Project); ảnh TĨNH, không ảnh động, không nhiều ảnh, không sửa ảnh ở /admin.
+  Xin POS nâng cỡ lưu lên 1000 × 1000 WebP (thư App 29.11).
+- **Topping (chủ quán trả lời trang thiết kế 29.11):** KHÔNG giới hạn số phần topping (App đọc `topping_toi_da_phan`, `null` = không giới hạn; POS đang viết cứng 3 →
+  xin bỏ, thư App 29.11) · hết hàng: hiện mờ "Hết hôm nay" · nút ghi chú nhanh: chạm là chữ vào ô, chạm lại là bỏ · giỏ: một dòng chữ topping dưới tên món ·
+  topping bán riêng hiện **như một món bình thường** (không thẻ nhỏ riêng) · món không topping: chạm vẫn mở trang món. → mở **KH-TOPPING-1** (Opus).
 - **Khai trương T7 05.12** (kế hoạch POS 29.11). Thứ tự App: KH-TOPPING-1 (topping + ghi chú nhanh + ảnh món v21) → KH-MK-1 + phần giao Ahamove (sau POS) → KH-CAI-1 →
   chạy thử; sau khai trương: KH-SUA-2, KH-DOI-2, KH-IOS-1.
 

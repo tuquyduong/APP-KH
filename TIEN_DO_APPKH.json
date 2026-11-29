@@ -1,7 +1,7 @@
 {
   "he": "APP-KH",
   "tep_nay_thuoc_ve": "Kho App KH (tuquyduong/APP-KH · Cloudflare · tuquyduong.com) — dat o goc, ngang hang package.json",
-  "phien_ban_so": 70,
+  "phien_ban_so": 71,
   "cap_nhat": "2026-11-29",
   "cach_dung": "Nguon su that duy nhat ve tien do App KH. May khong ghi so: chu quan ghi bang script chat soan (kiem dung phien_ban_so truoc khi ghi). Viec phia POS ghi o TIEN_DO_POS.json kho POS.",
   "viec": [
@@ -927,14 +927,16 @@
       "ma": "KH-TOPPING-1",
       "loai": "Th",
       "model": "Opus",
-      "trang_thai": "cho",
+      "trang_thai": "dang_mo",
       "phu_thuoc": [
         "KH-NHOM-1",
         "KH-DOI-1",
         "POS TOPPING-1 (hop dong v20)"
       ],
-      "ten": "Topping + nut ghi chu nhanh theo tung mon (v20): trang mon chon topping (toi da topping_toi_da_phan phan / loai, con_hang false mo) + nut ghi_chu_nhanh ghep vao ghi_chu theo demo; dong gio = mon + topping + ghi chu; gui topping [{ ma, so_phan }]; hien topping o gio / bao gia / thanh toan / xem don; 3 ma loi moi; mon nhom \"topping\" ban rieng",
-      "ghi_chu": "27.11 POS gop TOPPING-1 (thu TRA_LOI_POS_27112026) -> them viec, gop KH-GHICHU-1; mo SAU khi KH-NHOM-1 + KH-DOI-1 gop (cung Menu.jsx / datDon.js / canTuPos.js); [T] dung tien (bao gia) -> Opus; thu App 27.11 hoi POS 4 cau (ma topping trung ma mon, nhom_ten nhom topping, cach ghep ghi chu, cai 1 topping that de thu) | 28.11 POS tra loi 4 cau (ma topping khong trung ma mon; nhom \"topping\" + nhom_ten nhom that, thieu thi \"Topping\"; ghi chu \", \" <= 200; cai 1 topping that de thu) + v21 ANH-MON-1 (anh = duong dan tuong doi /api/pos/products/anh/..., da gop POS d4f446a9) -> GOP anh mon vao viec nay. 29.11 CHU QUAN CHOT (dung ke hoach 30.10): POS chi 1 anh / mon; App KH co NHIEU anh (noi dung App, sua o /admin) la CHINH; anh POS chi du phong khi App chua co anh cho mon; anh POS phai bat dau \"/\" khong \"//\"; loi -> bieu tuong nhom; chu quan xem trang thiet ke topping truoc | 29.11 POS khai truong T7 05.12 -> uu tien truoc khai truong"
+      "ten": "Topping + nut ghi chu nhanh theo tung mon (v20) + anh mon cua POS (v21): trang mon chon topping (khong gioi han phan tru khi POS dat topping_toi_da_phan; con_hang false mo \"Het hom nay\") + nut ghi_chu_nhanh bat / tat chu trong o ghi chu; dong gio = mon + topping + ghi chu; gui topping [{ ma, so_phan }]; hien topping o gio / thanh toan / xem don; 3 ma loi moi; topping ban rieng nhu mon thuong; MOT anh POS cho moi o anh mon",
+      "ghi_chu": "27.11 POS gop TOPPING-1 (thu TRA_LOI_POS_27112026) -> them viec, gop KH-GHICHU-1; mo SAU khi KH-NHOM-1 + KH-DOI-1 gop (cung Menu.jsx / datDon.js / canTuPos.js); [T] dung tien (bao gia) -> Opus; thu App 27.11 hoi POS 4 cau (ma topping trung ma mon, nhom_ten nhom topping, cach ghep ghi chu, cai 1 topping that de thu) | 28.11 POS tra loi 4 cau (ma topping khong trung ma mon; nhom \"topping\" + nhom_ten nhom that, thieu thi \"Topping\"; ghi chu \", \" <= 200; cai 1 topping that de thu) + v21 ANH-MON-1 (anh = duong dan tuong doi /api/pos/products/anh/..., da gop POS d4f446a9) -> GOP anh mon vao viec nay. 29.11 trua CHU QUAN CHOT LAI (sau demo anh dong): MOT anh vuong / mon luu o POS, dung chung quay + App (App cat giua theo vung an toan, object-fit cover); anh tinh, KHONG anh dong, KHONG nhieu anh, KHONG sua anh o /admin; xin POS nang co luu 1000x1000 WebP (thu App 29.11); anh POS phai bat dau \"/\" khong \"//\"; loi -> bieu tuong nhom | 29.11 POS khai truong T7 05.12 -> uu tien truoc khai truong | 29.11 MO (Opus, khong cho duyet ke hoach): thiet ke duyet (artifact UutQwkDSG71PQ7jB7knxxZ) 2a het hang mo \"Het hom nay\" · 3a nut ghi chu nhanh bat / tat chu trong o · 4a gio 1 dong chu topping · 5b topping ban rieng nhu mon thuong · 6a mon khong topping van mo trang mon; cau 1 + 7 bo; KHONG gioi han phan topping (App doc topping_toi_da_phan, null = khong gioi han; POS con viet cung 3 -> xin bo, thu App 29.11); hop dong v21 chep o thiet_ke/ + viec/KH-TOPPING-1/hop_dong_v21.md; phieu + anh thiet ke o viec/KH-TOPPING-1/",
+      "ngay": "2026-11-29",
+      "han": "2026-11-30"
     },
     {
       "ma": "KH-DOI-2",
