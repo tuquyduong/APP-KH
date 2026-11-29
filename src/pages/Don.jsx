@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { layDon, layChiTietDon } from '../api.js';
 import { dungTai } from '../dungTai.js';
 import { dungCua, cuaDon, cuaToi, lamMoi } from '../duLieuKhach.js';
@@ -9,7 +9,8 @@ import DonHuy from '../components/DonHuy.jsx';
 import Man, { DauManCon } from '../components/Man.jsx';
 import TrangTai, { KhungLoi } from '../components/TrangTai.jsx';
 import { Ico } from '../components/BieuTuong.jsx';
-import HoaDonKhach from '../components/HoaDonKhach.jsx';
+import HoaDonKhach, { DongTopping } from '../components/HoaDonKhach.jsx';
+import { toppingDong } from '../datDon.js';
 import { cauTienVe, docHoaDon, lyDoHuy, soDon, soHoan } from '../hoaDon.js';
 import { tachBieuTuong } from '../quangCao.js';
 
@@ -43,10 +44,13 @@ export function ChiTietDon({ ma, lui, moVi }) {
             {cauTienVe(don) && <div className="nt-state" role="alert"><Ico ten="warning" s={16} /><div {...ndDau('dh.cauTienVe')}>{cauTienVe(don)}</div></div>}
             {docHoaDon(don).length > 0 ? <HoaDonKhach don={don} /> : <>
               {don.mon.map((m, i) => (
-                <div className="summary-row" key={i} {...ndDau('dh.tien')}>
-                  <span>{m.loai === 'nap' ? tachBieuTuong(m.ten).chu : <>{m.so_luong} × {m.ten}</>}{m.ghi_chu && <div className="date">{m.ghi_chu}</div>}</span>
-                  <span>{dinhDangGia(m.thanh_tien)}</span>
-                </div>
+                <Fragment key={i}>
+                  <div className="summary-row" {...ndDau('dh.tien')}>
+                    <span>{m.loai === 'nap' ? tachBieuTuong(m.ten).chu : <>{m.so_luong} × {m.ten}</>}{m.ghi_chu && <div className="date">{m.ghi_chu}</div>}</span>
+                    <span>{dinhDangGia(m.thanh_tien)}</span>
+                  </div>
+                  <DongTopping ds={toppingDong(m)} />
+                </Fragment>
               ))}
               <div className="summary-row total"><Chu k="dh.ct.tong" /><span {...ndDau('dh.tien')}>{dinhDangGia(don.tong)}</span></div>
             </>}
