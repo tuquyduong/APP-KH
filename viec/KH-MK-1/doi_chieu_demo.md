@@ -50,3 +50,10 @@ Demo patch39 KHÔNG có các màn này → chuẩn là ảnh thiết kế `viec/
 | Chấm + bàn phím, không nút đóng | PinSheet `batBuoc` | — |
 | Nút phải "Tiếp" | "Xác nhận" (PinSheet hiện có, chủ quán chốt 05.11 KH-MUA-1c) | dùng lại bảng PIN đã chốt — một bảng cho mọi chỗ |
 | Nền: màn Ví | ảnh App: màn "Đã nạp" (Theo dõi đơn) — nơi App thấy nạp xong; Ví mở lại nếu khách thoát giữa chừng (C2) | phiếu C1 / C2 |
+
+## Ảnh so (máy làm việc, Chromium, 390×844; 360 / 430 cùng tên đổi số)
+- `so_anh/cap_<d_…>.png` = [thiết kế (thu về 390×844) | App | App tô ĐỎ chỗ lệch > 40/255]. Ảnh App đơn lẻ: `so_anh/<màn>_<360|390|430>.png`.
+- Lệch chung không phải do màn: (1) logo hiện chữ thay hình — POS giả của bài thử trả rỗng cho tệp tĩnh (/anh/logo.webp), App thật có logo;
+  (2) ô nhập trống thay số / chấm mẫu — (b); (3) nút chính mờ khi ô trống (khoá tới khi gõ — giống mọi nút của App);
+  (4) thanh Face ID / "Lưu mật khẩu" của iPhone không vẽ; (5) bảng PIN sau nạp: nền là màn "Đã nạp" (thiết kế vẽ nền Ví) — màn "Đã nạp" trong bài thiếu
+  CSS vi_tien.css (bài chỉ nạp CSS của main.jsx), App thật có; (6) "Xác nhận" thay "Tiếp" — bảng PIN chung đã chốt.
