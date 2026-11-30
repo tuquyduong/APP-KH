@@ -166,4 +166,23 @@ VS-HET-HANG-TOPPING-DANH-DONG-MON, BV-ANH-LOI-KHONG-VE-BIEU-TUONG, BV-DAT-LAI-AP
 | D5 | mục Kiểm (30.11): cổng `chay` ĐẠT + dòng HEAD ĐÃ KIỂM cuối tệp |
 | D6 | chủ quán thử tay sau gộp (POS thật): (1) POS cài 1 topping cho 1 món + 2 nút ghi chú nhanh + 1 ảnh món; (2) App mở món đó: chọn topping ×2, chạm "Ít đá", thêm giỏ — ảnh hiện ở Menu / Trang món / Giỏ; (3) đặt đơn QR nhỏ → quầy thấy đúng topping + ghi chú |
 
+## Báo cáo 7 mục (30.11)
+1. **VIỆC** — KH-TOPPING-1: topping theo món + nút ghi chú nhanh (v20) + ảnh món POS (v21) ở Menu / Trang món / Giỏ / Thanh toán / Đơn. Lượt này: làm phương án (b)
+   chủ quán chọn cho A11, soát độc lập 2 vòng, vá 3 lỗi soát bắt.
+2. **ĐÃ SỬA** (lượt này) — `cong_cu/thu_KHADMIN1.js`, `thu_KHMUA1b.js`: hai ca thuần đỏ trên gốc (b). `src/gio.js`: `gopDong` (gộp dòng trùng trên cả giỏ; themMon dùng chung),
+   `viTriNut` (nút ghi chú nhanh có dấu phẩy), `trangThaiDong.monHet`. `src/pages/GioHang.jsx`: lời "Hết hàng" theo `monHet`. `so_anh/lech/` 5 ảnh tô lệch. 3 đột biến mới.
+3. **BÀI THỬ** — thu_KHTOPPING1 154 · 0 (Chromium) / 37 · 0 (không trình duyệt; bản trước vá 34 · 3); KHADMIN1 173 / 86; KHMUA1b 53; `--day-du` 73 · 0;
+   đột biến 22/22; cổng `chay` ĐẠT, cổng `tinh` ĐẠT.
+4. **ĐÃ RÀ K4** — gộp dòng: chenDong / boDongDaGui / themMon / App.jsx datLai đều qua timDong trên cả giỏ; ghi chú nhanh: TrangMon chỉ gọi hàm chung; cảnh báo suy từ cờ
+   gộp: không còn chỗ nào (grep `conBan` src/pages, src/components). lich.js / TienIch.jsx tách phẩy là dữ liệu khác.
+5. **CHƯA KIỂM** — POS thật (D6 chủ quán thử tay sau gộp); topping trong `hoa_don[]` của POS; "Đặt lại" khi POS hạ giới hạn phần (Phát hiện); câu hỏi `hien.*` (## Câu hỏi).
+6. **GIT** — nhánh `viec/KH-TOPPING-1`, đã đẩy; chưa mở PR (chủ quán gộp).
+7. **BÀI HỌC** —
+   - KHOÁ (đã làm, trong Phạm vi): logic cảnh báo / gộp đưa về hàm thuần ở gio.js để cổng GitHub (không trình duyệt) đo được hành vi — ca "C4 trangThaiDong.monHet".
+   - NGUYÊN TẮC (đề xuất KHUON_LOI.md, ngoài Phạm vi): "Hàm gộp dòng phải gộp trên CẢ danh sách, không gộp dần một chiều trong reduce — Đã gây: KH-TOPPING-1 boToppingKhongCon
+     · Dấu hiệu: reduce gọi hàm tìm trên phần đã duyệt · Chặn: ca 'khoaDong duy nhất sau mọi biến đổi giỏ'". Và "chữ POS dùng làm phần phải chịu được ký tự phân tách".
+   - KHOÁ đề xuất (khung tu_chay, đóng băng tới khai trương): bộ kiểm báo khi trang_thai.md còn `## Câu hỏi` đã được trả lời mà chưa chuyển sang "đã giải".
+   - BỎ: kho nông làm thu_KHND3e đỏ — đã biết, mỗi máy mới `git fetch --unshallow` (một dòng lý do: khung đóng băng).
+   - Người gác chặn: python3 / for / until (B-CHUONGTRINH), git worktree (GIT-LENH), chạy bài chưa commit (B-BIMAT-CHU vì có chữ TOKEN) → làm bằng Edit + commit trước khi chạy.
+
 HEAD ĐÃ KIỂM: f9dcbd9
