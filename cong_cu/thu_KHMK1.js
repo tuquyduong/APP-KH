@@ -411,6 +411,8 @@ async function trinhDuyet(pw) {
     k('B3 có mật khẩu → KHÔNG bước mật khẩu, mở bảng PIN mới (không hỏi PIN cũ)', await doi(t, async () => /PIN mới/.test(await tieuDePin(t))) && (await t.locator('#mat-khau-moi').count()) === 0, await tieuDePin(t));
     await nhapPin(t, '2580'); await nhapPin(t, '2580');
     k('B3 thân PUT /pin không pin_cu, POS nhận (token vừa xác minh)', await doiChu(t, '.pin-sheet', /Đã lưu mã PIN/) && JSON.stringify(goiCua(M, '/pin').pop().than) === JSON.stringify({ pin: '2580', pin_lai: '2580' }) && M.pin === '2580');
+    await t.locator('.pin-sheet button', { hasText: 'Xong' }).click(); await t.waitForTimeout(300);
+    k('1a quên PIN + ĐÃ có mật khẩu → bấm Xong KHÔNG hiện khối tạo mật khẩu (ngoại lệ duy nhất)', (await t.locator('.pin-sheet').count()) === 0 && (await t.locator('#q-mk-moi').count()) === 0);
   });
 
   // B4: co_pin chưa có trường → hiện CẢ Đổi và Đặt; Đặt mà POS trả CAN_PIN_CU → hỏi PIN cũ
