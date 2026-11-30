@@ -33,9 +33,9 @@ const TRINH_DUYET = [
   ['VS-QUEN-PIN-VAN-BAT-DAT-MK', [[MP, 'buocSauMa(khach.co_mat_khau === true, true)', 'buocSauMa(khach.co_mat_khau === true, false)']]],
   ['BV-TOKEN-TAM-GHI-VAO-MAY', [[DN, 'datTokenTam(r.token); khachTam.current', 'luuToken(r.token); khachTam.current']]],
   ['BV-ROI-MAN-GIU-PHIEN-TAM', [[DN, 'if (khachTam.current && !daXong.current) xoaToken();', '']]],
-  ['BV-PIN-BAT-BUOC-BACK-DONG', [['src/components/PinBatBuoc.jsx', "window.addEventListener('popstate', giu);", '']]],
+  ['BV-PIN-BAT-BUOC-BACK-DONG', [['src/components/PinBatBuoc.jsx', 'goi.current(); } else day(); };', 'goi.current(); } };']]],
   // soát vòng 1
-  ['BV-BACK-TAO-MK-ROI-MAN', [[DN, "    window.addEventListener('popstate', lui);\n", '']]],
+  ['BV-BACK-TAO-MK-ROI-MAN', [[DN, "const boDem = dungGiuBack(buoc === 'tao',", 'const boDem = dungGiuBack(false,']]],
   ['VS-QUEN-PIN-TAO-MK-TRUOC', [[MP, "const sauMa = () => { datQuen('pin'); datBang('dat'); };", "const sauMa = () => { if (buocSauMa(khach.co_mat_khau === true, true) === 'xong') { datQuen('pin'); datBang('dat'); } else datQuen('mk'); };"]]],
   ['VS-KHOA-PIN-DONG-IM-MOI-CHO', [[PS, "if (e.code === 'PIN_DANG_KHOA' && doi)", "if (e.code === 'PIN_DANG_KHOA')"]]],
   // soát vòng 2
