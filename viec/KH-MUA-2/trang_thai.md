@@ -126,3 +126,12 @@ Không làm (ghi lại): gõ ghi chú hỏi lại báo giá (thân báo giá the
 vouchersGiao ≤ 10 mã (luật chung dsGui, ví > 10 mã hiếm — Phát hiện); lỗi báo phí ở báo giá hiện cả ở bảng tiền (một lần, mất ngay khi bỏ báo phí); C2 chu kỳ 20 giây không có ca (đồng hồ giả của bài chạy thật — hằng số đặt một chỗ `GIAY_HOI_GIAO`).
 `cong_cu/thu_KHMUA2.js` sau vá: 205 đạt · 0 hỏng (trình duyệt) · 39 đạt KHONG_TRINH_DUYET=1.
 
+### Kiểm sau vòng 1
+- `npm test -- --day-du`: 74 đạt · 0 hỏng.
+- `node viec/KH-MUA-2/dot_bien_tay.js --trinh-duyet`: 24/24 BẮT ĐƯỢC — TẤT CẢ ĐỘT BIẾN BỊ BẮT.
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . be0e5df^ HEAD viec/KH-MUA-2`:
+✓ CỔNG CHẠY ĐẠT
+- `cong.js tinh`: vẫn 4 dòng ✗ [A6] chờ chủ quán (Câu hỏi 1).
+
+HEAD ĐÃ KIỂM: 2b83f03
+
