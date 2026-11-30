@@ -35,6 +35,12 @@ const TRINH_DUYET = [
   ['BV-DANG-NHAN-FALSE-VAN-BAM', [[T, '{...(caiDat.dangNhan ? bam(() => datChonGiao(true)) : {})}', '{...bam(() => datChonGiao(true))}'], [T, 'const giao = chonGiao && !!caiDat && caiDat.mo && caiDat.dangNhan;', 'const giao = chonGiao && !!caiDat && caiDat.mo;']]],
   ['BV-KHONG-KHOA-KHI-CHUA-BAO-PHI', [[T, ' || (giao && !kg.than) || !!maXong;', ' || !!maXong;'], [T, 'coThe && (!giao || !!kg.than)', 'coThe']]],
   ['BV-LOI-BAO-PHI-KHONG-MOI-QUAY', [[K, "{loi.viec === 'quay' && <Chu k=\"gh.veQuay\"", "{false && <Chu k=\"gh.veQuay\""]]],
+  // soát vòng 1
+  ['BV-NGOAI-GIO-KHONG-VE-CHON-CACH', [[K, "    if (viec === 'caiDat') { boBaoPhi(); veCaiDat(e); return true; }", ""]]],
+  ['BV-QUA-LUOT-BAO-GIA-KHOA-TINH-PHI', [[T, "const loiGiao = (e) => giao && e.code !== 'QUA_NHIEU_LAN' && kg.nhanLoi(e);", "const loiGiao = (e) => giao && kg.nhanLoi(e);"]]],
+  ['BV-TAO-MA-MOI-GIAO-VE-QUAY', [['src/App.jsx', "if (giao && m.trang === 'thanhtoan') henMoGiao(); ", ""]]],
+  ['BV-HAI-DONG-PHI-GIAO', [['src/pages/Don.jsx', "coPhi={docHoaDon(don).length === 0}", "coPhi"]]],
+  ['BV-PHI-KHI-AHAMOVE-KHONG-NHAN', [[K, "{bp && !(bp.canXacNhan && !bp.diaChiAhamove) ? (", "{bp ? ("]]],
   ['BV-DA-GIAO-KHONG-NHO-DIA-CHI', [['src/pages/TheoDoiDon.jsx', "if (gtt === 'da_giao') ghiDiaChiDaGiao(", "if (gtt === 'khong_co') ghiDiaChiDaGiao("]]],
 ];
 
