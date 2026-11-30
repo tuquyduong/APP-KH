@@ -113,7 +113,7 @@ CHƯA SOÁT ĐƯỢC: 9 đột biến trình duyệt (chỉ đọc code), POS th
 BÀI HỌC: KHOÁ — mỗi mã VIEC_LOI có ca trình duyệt cho MỖI cửa trả mã đó; NGUYÊN TẮC — một mã lỗi một hàm xử lý ở màn; chế độ mới (cách nhận) phải kiểm mọi đường quay lại Thanh toán; màn có hoa_don[] POS không vẽ thêm dòng tiền App tự chọn.
 
 ## Sửa vòng 1
-| Lỗi soát | Vá | Ca thử (đỏ trên code trước vá — bản xuất 828ab83 (code trước vá + bài mới; ca qua-luot làm chặt ở 1821878): 40 đạt · 2 hỏng / đủ trình duyệt 199 đạt · 6 hỏng) | Đột biến |
+| Lỗi soát | Vá | Ca thử (đỏ trên code trước vá — bản xuất 828ab83 (code trước vá + bài mới; ca qua-luot làm chặt ở 1821878): KHONG_TRINH_DUYET=1 38 đạt · 1 hỏng (ca Cấm) / đủ trình duyệt 198 đạt · 7 hỏng — số sửa ở vòng 2 theo lần chạy của người soát; số cũ "40 / 2" là chép nhầm từ lần chạy đủ trình duyệt CHI_CA) | Đột biến |
 |---|---|---|---|
 | NGOAI_GIO_GIAO ở báo phí / báo giá đi sai đường | MỘT đường: `dungGiao(kh, { veCaiDat })` — `nhanLoi` 'caiDat' → bỏ báo phí, về "Lấy tại quầy", hỏi lại /giao/cai-dat; ThanhToan `loiGiao(e)` dùng chung cho xuLyLoi + hiệu ứng báo giá | ngoai-gio-bao-phi, ngoai-gio-bao-gia | BV-NGOAI-GIO-KHONG-VE-CHON-CACH |
 | QUA_NHIEU_LAN của báo giá khoá nút Tính phí | `loiGiao` loại QUA_NHIEU_LAN (đường chung đếm ngược nút đặt) | qua-luot-bao-gia | BV-QUA-LUOT-BAO-GIA-KHOA-TINH-PHI |
@@ -134,4 +134,19 @@ vouchersGiao ≤ 10 mã (luật chung dsGui, ví > 10 mã hiếm — Phát hiệ
 - `cong.js tinh`: vẫn 4 dòng ✗ [A6] chờ chủ quán (Câu hỏi 1).
 
 HEAD ĐÃ KIỂM: 2b83f03
+
+## /ra-soat vòng 2 (agent độc lập, HEAD 2b83f03) — báo cáo chép nguyên ý
+KHÔNG ĐẠT (bản vá vòng 1 đúng; 7 ca vòng 1 đỏ trên 56cdb0b, xanh ở HEAD)
+LỖI TÌM ĐƯỢC:
+- src/datDon.js:203 (`boGiao` bỏ chi_tiet khỏi kho) + TheoDoiDon.jsx:154 + giaoHang.js:69 — sau tải lại / đặt đơn khác, đơn da_giao ghi chi_tiet '' và ĐÈ bản cũ cùng địa chỉ có "Tầng 3" → mất dữ liệu (A5). — K4 (bản vá sinh lỗi). Hướng: không đè chi tiết cũ bằng chi tiết rỗng.
+- cong_cu/thu_KHMUA2.js — đường chi_tiet → địa chỉ đã giao không ca (đột biến `chiTiet: ''` sót). — K3
+- cong_cu/thu_KHMUA2.js — cờ một lần henMoGiao / layHenMoGiao (KhoiGiao.jsx:17-19) không ca (đột biến không xoá cờ sót). — K3
+- trang_thai.md bảng "Sửa vòng 1": số "40 đạt · 2 hỏng" không khớp — chạy thật bài HEAD trên src 56cdb0b: KHONG_TRINH_DUYET=1 38 đạt · 1 hỏng; đủ trình duyệt 198 đạt · 7 hỏng. — K1
+- src/giaoDien/giao_hang.css — nút < 44 px (.gh-dung/.gh-sua/.gh-doi 40, .gh-ve-quay 0, .gh-chip ~28, .gh-goi ~36) trái CHECKLIST C2.
+NGHI NGỜ: TheoDoiDon.jsx:188-200 đơn giao không hoa_don[] thiếu dòng phí giao (tổng > tổng món không giải thích); ThanhToan.jsx:67 lời NGOAI_GIO_GIAO còn khi khách chọn lại Giao; cờ henMoGiao — trước khi /giao/cai-dat về màn ở chế độ quầy, nút trả có thể bật thoáng qua; Chế độ sửa không vẽ được hộp Ahamove (sửa qua danh sách chữ — không lỗi); QUA_NHIEU_LAN báo giá không tự hỏi lại (như cũ).
+NGHIỆM THU: 24/27 · thiếu A5 (chi tiết) · ngoài máy: F4 (A6 chờ phiếu), F5 (thử tay).
+CHƯA SOÁT ĐƯỢC: npm test (quá 10 phút), --day-du, cổng chay, 24 đột biến trình duyệt (không chạy lại); POS thật, Zalo, chữ to, ảnh sau vòng 1, gộp KH-MK-1.
+BÀI HỌC: NGUYÊN TẮC — bản vá "bỏ dữ liệu khỏi kho" phải tra mọi chỗ đọc dữ liệu đó + ca "tải lại rồi mới dùng"; KHOÁ — cờ một lần cấp module có ca "mở lần hai trong cùng trang → hết cờ" + đột biến BV-; NGUYÊN TẮC — "nhớ" không đè trường đã có bằng rỗng.
+
+## Sửa vòng 2
 

@@ -117,6 +117,13 @@ const BP = (ma, them = {}) => ({ success: true, ma_bao_phi: ma, phi: 18000, km: 
     const ds = G.dsDiaChiDaGiao(kh);
     return [ds.length === 2 && ds[0].ma === 'C' && ds[1].ma === 'B', J(ds)];
   });
+  await thu('A5 (soát vòng 2) đơn mới cùng địa chỉ mà chi tiết RỖNG (tải lại trang) → GIỮ chi tiết cũ, không đè bằng rỗng', () => {
+    const kh = khoGia();
+    G.ghiDiaChiDaGiao({ diaChi: '1 Lê Lợi', chiTiet: 'Tầng 3', ma: 'A' }, kh); G.ghiDiaChiDaGiao({ diaChi: '1 lê lợi', chiTiet: '', ma: 'B' }, kh);
+    G.ghiDiaChiDaGiao({ diaChi: '1 Lê Lợi', chiTiet: 'Tầng 5', ma: 'C' }, kh);
+    const ds = G.dsDiaChiDaGiao(kh);
+    return [ds.length === 1 && ds[0].chi_tiet === 'Tầng 5' && ds[0].ma === 'C' && (() => { const k2 = khoGia(); G.ghiDiaChiDaGiao({ diaChi: '1 Lê Lợi', chiTiet: 'Tầng 3', ma: 'A' }, k2); G.ghiDiaChiDaGiao({ diaChi: '1 lê lợi', chiTiet: '', ma: 'B' }, k2); return G.dsDiaChiDaGiao(k2)[0].chi_tiet === 'Tầng 3'; })(), J(ds)];
+  });
   await thu('A5 kho chặn → không ném, trả false / []', () => {
     const kh = khoGia(true);
     return [G.ghiDiaChiDaGiao({ diaChi: '1 Lê Lợi', chiTiet: '', ma: 'A' }, kh) === false && J(G.dsDiaChiDaGiao(kh)) === '[]'];
@@ -215,6 +222,9 @@ const BP = (ma, them = {}) => ({ success: true, ma_bao_phi: ma, phi: 18000, km: 
   const demoMau = docMau(demo), la = [...docMau(css)].filter((c) => !demoMau.has(c));
   k('E2 giao_hang.css có, 0 màu ngoài demo (thuật toán K9), nhập ở main.jsx', css.length > 300 && la.length === 0 && /import '\.\/giaoDien\/giao_hang\.css'/.test(docTho('src/main.jsx')), la.join(' · '));
   const lop = [...boChuThich(css).matchAll(/(?<![\w-])\.([a-z][\w-]*)/g)].map((m) => m[1]);
+  const nho = [...boChuThich(css).matchAll(/min-height:\s*(\d+)px/g)].map((m) => +m[1]).filter((x) => x < 44);
+  k('E2 (soát vòng 2) mọi min-height trong giao_hang.css ≥ 44px (nút chạm — CHECKLIST C2); .gh-chip/.gh-goi/.gh-dung/.gh-sua/.gh-doi/.gh-ve-quay có min-height', nho.length === 0
+    && ['gh-chip', 'gh-goi', 'gh-dung', 'gh-sua', 'gh-doi', 'gh-ve-quay'].every((c) => new RegExp(`\\.${c}[^{]*\\{[^}]*min-height:\\s*44px`).test(boChuThich(css)) || new RegExp(`\\.${c}\\b[^{]*,[^{]*\\{[^}]*min-height:\\s*44px`).test(boChuThich(css))), nho.join(','));
   k('E2 lớp mới trong giao_hang.css đều mang tiền tố gh-', lop.length > 5 && lop.every((x) => x.startsWith('gh-') || ['mode-opt', 'mode-row', 'pf-row', 'btn-disabled', 'active', 'card', 'ico'].includes(x)), lop.filter((x) => !x.startsWith('gh-')).join(','));
   k('B5 ThanhToan: hộp lưu ý (chu_khong_hoan) dựng TRƯỚC nút đặt trong mã nguồn', (() => { const s = docTho('src/pages/ThanhToan.jsx'); const a = s.indexOf('gh-luu-y'), b = s.indexOf('checkout-btn nut-dat'); return a > 0 && a < b; })());
 
@@ -321,6 +331,16 @@ async function trinhDuyet(pw) {
       k(`B6 [${rong}] thân POST /don: cach_nhan giao, cùng khối giao, cach_tra qr, khoa_gui, tong_da_xem 117000, KHÔNG số phí`, !!td && td.cach_nhan === 'giao' && J(td.giao) === J(tb.giao) && td.cach_tra === 'qr' && td.tong_da_xem === 117000 && /^[A-Za-z0-9-]{16,64}$/.test(td.khoa_gui) && !/"(phi|phi_giao)"/.test(J(td)), J(td));
       const luu = await t.evaluate(() => JSON.stringify({ ...localStorage }));
       k(`Cấm [${rong}] localStorage không có ma_bao_phi / BP1`, !/ma_bao_phi|\\"BP1\\"/.test(luu));
+      if (rong === 390) { // soát vòng 2: đơn vừa đặt trên máy này giao xong (cùng trang) → nhớ địa chỉ + CHI TIẾT đã gửi
+        const ma = /\/don\/(TQD\d+)/.exec(t.url())[1];
+        S.donGiao = { ma, so_hd: ma, ngay: '2026-10-30T20:31:00', tong: 117000, da_tra: 117000, trang_thai: null, thanh_toan: null, tien_trinh: 'dang_lam', qr: null, tien_ve_cho_doi_soat: false, mon: [], cach_tra: 'qr', giu_vi: 0, con_lai: 117000, cach_nhan: 'giao',
+          giao: { trang_thai: 'da_giao', dia_chi: AHA, phi: 18000, tai_xe: null, cap_nhat_luc: '2026-10-30T21:00:00' } };
+        await t.route(new RegExp(`/api/kh/don/${ma}$`), (r) => json(r, 200, { success: true, don: S.donGiao }));
+        await t.evaluate(() => { history.pushState({}, '', '/trangchu'); dispatchEvent(new PopStateEvent('popstate')); });
+        await t.evaluate((m) => { history.pushState({}, '', `/don/${m}`); dispatchEvent(new PopStateEvent('popstate')); }, ma);
+        const ds = await doi(t, async () => /Tầng 3, phòng 302/.test(await t.evaluate(() => localStorage.getItem('kh_dia_chi_giao') || '')));
+        k('A5 đơn đặt trên máy này giao xong → kh_dia_chi_giao có địa chỉ + chi tiết đã gửi ("Tầng 3, phòng 302")', ds, await t.evaluate(() => localStorage.getItem('kh_dia_chi_giao')));
+      }
     });
   }
 
@@ -506,6 +526,11 @@ async function trinhDuyet(pw) {
     await mo(t, '/don/TQD77'); await doi(t, async () => (await t.locator('#tracking .checkout-btn', { hasText: 'Tạo mã mới' }).count()) === 1);
     await t.locator('#tracking .checkout-btn', { hasText: 'Tạo mã mới' }).click();
     k('K4 "Tạo mã mới" của đơn GIAO → Thanh toán mở sẵn "Giao tận nơi" (không rơi về nhận tại quầy)', await doi(t, async () => /\/thanhtoan$/.test(t.url()) && (await t.locator('.gh-khoi').count()) === 1), t.url());
+    await t.evaluate(() => { history.pushState({}, '', '/giohang'); dispatchEvent(new PopStateEvent('popstate')); });
+    await t.waitForTimeout(300);
+    await t.evaluate(() => { history.pushState({}, '', '/thanhtoan'); dispatchEvent(new PopStateEvent('popstate')); });
+    await doi(t, async () => (await t.locator('#checkout .mode-opt').count()) === 2); await t.waitForTimeout(400);
+    k('K4 (soát vòng 2) cờ "mở sẵn Giao" chỉ một lần: mở Thanh toán lần hai trong cùng trang → "Lấy tại quầy"', /Lấy tại quầy/.test(await chu(t, '#checkout .mode-opt.active')) && (await t.locator('.gh-khoi').count()) === 0);
   });
 
   them('chi-tiet-co-hoa-don', { gio: [], S0: { vi: [], donGiao: DON('xong', 'da_giao', { giao: { trang_thai: 'da_giao', dia_chi: AHA, phi: 8000, tai_xe: null, cap_nhat_luc: '2026-10-30T20:50:00' },
