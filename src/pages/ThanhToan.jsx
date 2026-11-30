@@ -25,8 +25,8 @@ import { bam } from '../components/bam.js';
 import Chu from '../components/Chu.jsx';
 import { TheHoiVienChung } from '../components/TheHoiVien.jsx';
 import { BangTien } from './GioHang.jsx';
-import KhoiGiao, { dungGiao, nhoCaiDat } from '../components/KhoiGiao.jsx';
-import { dinhDangKm, docCaiDat, viecLoiGiao } from '../giaoHang.js';
+import KhoiGiao, { dungGiao, layHenMoGiao, nhoCaiDat } from '../components/KhoiGiao.jsx';
+import { dinhDangKm, docCaiDat } from '../giaoHang.js';
 import '../giaoDien/thanh_toan.css';
 import '../giaoDien/vi_tien.css';
 import '../giaoDien/voucher.css';
@@ -62,9 +62,11 @@ export default function ThanhToan({ gio: gioCa, the, nap, ds, maGiam, vouchers, 
   const [caiDat, datCaiDat] = useState(null);
   const taiCaiDat = () => layCaiDatGiao().then((r) => docCaiDat(r), () => docCaiDat(null)).then((c) => { nhoCaiDat(c); datCaiDat(c); });
   useEffect(() => { if (!cheDoThe && !cheDoNap) taiCaiDat(); }, []);
-  const [chonGiao, datChonGiao] = useState(false);
+  const [chonGiao, datChonGiao] = useState(layHenMoGiao); // "Tạo mã mới" của đơn giao → mở sẵn Giao tận nơi
   const giao = chonGiao && !!caiDat && caiDat.mo && caiDat.dangNhan;
-  const kg = dungGiao(toi.dl && toi.dl.khach);
+  const kg = dungGiao(toi.dl && toi.dl.khach, { veCaiDat: (e) => { datChonGiao(false); taiCaiDat(); datThongBao(e.message); } });
+  // MỘT hàm cho lỗi giao của báo giá / đặt đơn (báo phí tự gọi kg.nhanLoi). QUA_NHIEU_LAN của /gio/bao-gia, /don đi đường chung (đếm ngược nút đặt), không khoá nút Tính phí.
+  const loiGiao = (e) => giao && e.code !== 'QUA_NHIEU_LAN' && kg.nhanLoi(e);
   // vouchers: CÙNG mảng Giỏ hàng gửi (App.jsx — KH-VC-2); đang chọn giao → mảng có cả voucher giảm phí giao (vouchersGiao).
   const tuy = cheDoThe || cheDoNap ? KHONG_MA : giao ? { maGiam, vouchers: vouchersGiao, giao: kg.than } : { maGiam, vouchers };
   const dsDon = dungTai(layDonDau); // gọi MỚI mỗi lần mở (không kho chung): đơn chờ trả của tab / lần mở trước
@@ -114,7 +116,7 @@ export default function ThanhToan({ gio: gioCa, the, nap, ds, maGiam, vouchers, 
   // tham số sai / hạng hoặc gói (thẻ, nạp) không còn bán: không báo giá, không đặt
   const khongBan = cheDoThe ? (!the || (Array.isArray(dsHang) && !coThe)) : cheDoNap && (!nap || (!!dsGoi && !coThe));
   const { bg, bgCu, dangTinh, loi, loiMa, datBg } = dungBaoGia(gio, tuy, coThe && (!giao || !!kg.than)); // giao: chỉ báo giá khi có báo phí còn hạn + đã xác nhận
-  useEffect(() => { if (giao && loiMa) kg.nhanLoi({ code: loiMa, message: loi }); }, [loiMa, loi]); // BAO_PHI_* ở báo giá → bỏ báo phí, mời tính lại
+  useEffect(() => { if (loiMa) loiGiao({ code: loiMa, message: loi }); }, [loiMa, loi]); // BAO_PHI_* ở báo giá → bỏ báo phí, mời tính lại
   const soDu = toi.dl && toi.dl.khach ? toi.dl.khach.so_du_vi : null;
   const duoc = cachTraDuoc(bg && bg.tong, soDu);
   const thieu = viThieu(bg && bg.tong, soDu);
@@ -132,9 +134,7 @@ export default function ThanhToan({ gio: gioCa, the, nap, ds, maGiam, vouchers, 
 
   function xuLyLoi(e) {
     const dl = e.duLieu || {};
-    const viec = giao && e.code !== 'QUA_NHIEU_LAN' ? viecLoiGiao(e.code) : '';
-    if (viec === 'caiDat') { datChonGiao(false); taiCaiDat(); datThongBao(e.message); return; } // NGOAI_GIO_GIAO → về chọn cách nhận
-    if (viec) { kg.nhanLoi(e); return; }
+    if (loiGiao(e)) return;
     if (e.code === 'GIA_DA_DOI') { const b = docBaoGia(dl.bao_gia); if (b) datBg(b); datThongBao(nd('loi.GIA_DA_DOI')); return; }
     if (e.code === 'QUA_NHIEU_LAN') { datHetLuc(Date.now() + (Number(dl.thu_lai_sau_giay) || 60) * 1000); datThongBao(e.message); return; }
     if (MA_NGOAI_GIO.includes(e.code)) { datChanPos(e.message); return; }

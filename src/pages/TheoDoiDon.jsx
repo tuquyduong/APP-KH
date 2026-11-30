@@ -19,7 +19,7 @@ import { Ico, IcoVe } from '../components/BieuTuong.jsx';
 import HoaDonKhach, { DongTopping } from '../components/HoaDonKhach.jsx';
 import TheQR from '../components/TheQR.jsx';
 import { TheGiao } from '../components/KhoiGiao.jsx';
-import { ghiDiaChiDaGiao } from '../giaoHang.js';
+import { ghiDiaChiDaGiao, ketThucGiao } from '../giaoHang.js';
 import { TheHoiVienChung, TheHoiVienToi } from '../components/TheHoiVien.jsx';
 import '../giaoDien/the_hang.css';
 import '../giaoDien/vi_tien.css';
@@ -155,7 +155,7 @@ export default function TheoDoiDon({ ma, lui, daTra, daHuy, veThanhToan, soMonGi
   // "Tạo mã mới" = huỷ đơn chờ trả rồi về Thanh toán — CHỈ khi huỷ thành công (POS từ chối, vd đơn vừa được trả → hiện lời POS, hỏi lại trạng thái).
   const taoMoi = () => {
     datDangHuy(true); datLoiHuy('');
-    huyDon(ma).then(() => { daHuy(); veThanhToan(); }, (e) => { datDangHuy(false); datLoiHuy(e.message); taiLai(); });
+    huyDon(ma).then(() => { daHuy(); veThanhToan(!!(don && don.giao)); }, (e) => { datDangHuy(false); datLoiHuy(e.message); taiLai(); });
   };
   const huy = () => {
     datDangHuy(true); datLoiHuy('');
@@ -202,7 +202,7 @@ export default function TheoDoiDon({ ma, lui, daTra, daHuy, veThanhToan, soMonGi
           </>}
           {loiHuy && <div className="nt-state" role="alert"><Ico ten="warning" s={16} /><div {...ndDau('td.loiPos')}>{loiHuy}</div></div>}
           {choTra && <button type="button" className={`ghost-btn nut-huy${dangHuy ? ' btn-disabled' : ''}`} onClick={dangHuy ? undefined : huy} {...ndDau('td.huy')}>{nd('td.huy')}</button>}
-          {giao && !choTra && tt !== 'da_huy' && !['da_giao', 'giao_loi', 'da_huy'].includes(gtt) && <Chu k="gh.td.daTra" as="div" className="care-disclaimer qr-chu" />}
+          {giao && !choTra && tt !== 'da_huy' && !ketThucGiao(gtt) && <Chu k="gh.td.daTra" as="div" className="care-disclaimer qr-chu" />}
           {!choTra && !xongChua(tt) && !chiNap && LIEN_HE.dienThoai && <a className="ghost-btn nut-huy" href={`tel:${LIEN_HE.dienThoai.replace(/[^\d+]/g, '')}`} {...ndDau('td.goi')}>{nd('td.goi')}</a>}
         </>
       )}

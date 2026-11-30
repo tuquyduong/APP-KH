@@ -13,12 +13,16 @@ import { Ico } from './BieuTuong.jsx';
 // Cài đặt giao (GET /giao/cai-dat) lần gần nhất Thanh toán đọc — Theo dõi đơn dùng lại câu chu_khong_hoan cho đơn giao_loi (không có thì bỏ).
 let caiDatNho = null;
 export const nhoCaiDat = (c) => { caiDatNho = c; };
+// "Tạo mã mới" của một đơn GIAO (Theo dõi đơn → Thanh toán): Thanh toán mở sẵn "Giao tận nơi" (chỉ một lần — đọc là xoá).
+let moGiaoSau = false;
+export const henMoGiao = () => { moGiaoSau = true; };
+export const layHenMoGiao = () => { const x = moGiaoSau; moGiaoSau = false; return x; };
 
 const RONG = { diaChi: '', chiTiet: '', ten: '', sdt: '', ghiChu: '' };
 const DOI_BO_PHI = ['diaChi', 'ten', 'sdt']; // đổi địa chỉ / người nhận → bỏ báo phí (B3)
 
-/** Trạng thái khối giao. `kh` = khách của GET /toi (điền sẵn địa chỉ hồ sơ, tên, SĐT — một lần). */
-export function dungGiao(kh) {
+/** Trạng thái khối giao. `kh` = khách của GET /toi (điền sẵn địa chỉ hồ sơ, tên, SĐT — một lần); `veCaiDat(e)` = NGOAI_GIO_GIAO → màn về bước chọn cách nhận. */
+export function dungGiao(kh, { veCaiDat = () => {} } = {}) {
   const [o, datO] = useState(RONG);
   const [bp, datBp] = useState(null);         // báo phí POS đang giữ (docBaoPhi)
   const [xacNhan, datXacNhan] = useState(null); // ma_bao_phi khách đã bấm "Đúng địa chỉ này"
@@ -47,6 +51,7 @@ export function dungGiao(kh) {
   const nhanLoi = (e) => {
     const viec = viecLoiGiao(e && e.code);
     if (!viec) return false;
+    if (viec === 'caiDat') { boBaoPhi(); veCaiDat(e); return true; } // MỘT đường cho mọi cửa (bao-phi, bao-gia, don)
     if (viec === 'boBaoPhi' || viec === 'tinhLai' || viec === 'diaChi' || viec === 'quay') boBaoPhi();
     if (viec === 'cho') datChoDen(Date.now() + (Number(e.duLieu && e.duLieu.thu_lai_sau_giay) || 60) * 1000);
     datLoi({ chu: e.message, viec });
@@ -122,7 +127,7 @@ export default function KhoiGiao({ g, veQuay }) {
           </div>
         )}
         {g.hetHan && <Chu k="gh.hetHan" as="div" className="nt-state gh-loi" role="alert" />}
-        {bp ? (
+        {bp && !(bp.canXacNhan && !bp.diaChiAhamove) ? ( // Ahamove không nhận ra địa chỉ → không hiện phí của địa chỉ đó
           <div className="gh-phi">
             <div>
               <b {...ndDau('gh.phi')}>{nd('gh.phi', { phi: dinhDangGia(bp.phi) })}</b>

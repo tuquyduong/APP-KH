@@ -200,7 +200,7 @@ export function banGhiGui(than, luc = Date.now()) {
 }
 // Đơn giao (KH-MUA-2, Cấm của phiếu): khối `than.giao` (ma_bao_phi, SĐT người nhận) CHỈ ở bộ nhớ trang — kho chỉ giữ bản bỏ khối đó + cờ `giao_an`.
 // Tải lại trang → không còn thân đủ để gửi lại đúng đơn: màn chỉ mời xem Lịch sử đơn / bỏ qua (canGuiLai).
-const boGiao = (g) => (g.than && g.than.giao ? { ...g, than: (({ giao, ...t }) => t)(g.than), giao_an: true } : g);
+const boGiao = (g) => (g.than && g.than.giao ? { ...(({ chi_tiet, ...x }) => x)(g), than: (({ giao, ...t }) => t)(g.than), giao_an: true } : g); // chi_tiet (số nhà…) cũng chỉ ở bộ nhớ trang
 /** Bản ghi còn đủ thân để "Gửi lại đúng đơn này" (đơn giao sau khi tải lại trang thì không). */
 export const canGuiLai = (g) => !!g && !(g.giao_an && !(g.than && g.than.giao));
 // Kho bị chặn (cửa sổ riêng tư…): bản ghi vẫn giữ trong BỘ NHỚ TRANG để "chưa rõ" còn chặn đặt mới — ghi vẫn trả false (không báo đã lưu).
@@ -215,7 +215,7 @@ export function docGuiDo(k = khoMay, bay = Date.now()) {
   try { tho = layKho(k).getItem(KHOA_DON_GUI); } catch { return boNho(); }
   try {
     const g = JSON.parse(tho);
-    const nho = g && g.giao_an && banGhiBoNho && banGhiBoNho.khoa_gui === g.khoa_gui ? { ...g, than: banGhiBoNho.than } : g; // thân đủ (có giao) của chính trang này
+    const nho = g && g.giao_an && banGhiBoNho && banGhiBoNho.khoa_gui === g.khoa_gui ? { ...g, than: banGhiBoNho.than, chi_tiet: banGhiBoNho.chi_tiet } : g; // thân đủ (có giao) của chính trang này
     if (g && chu(g.khoa_gui) && g.than) return quaHanLuc(nho, bay);
   } catch { /* hỏng → như không có */ }
   return ghiHong ? boNho() : null;
