@@ -311,6 +311,28 @@ async function trinhDuyet(pw) {
     const thuTu = M.goi.filter((g) => g.pt === 'PUT' && (g.duong === '/pin' || g.duong === '/mat-khau')).map((g) => g.duong).join(',');
     k('1a tạo mật khẩu xong; thứ tự PUT /pin rồi PUT /mat-khau; token mới lưu', await doi(t, async () => M.mk === MK_MOI && (await kho(t, 'kh_token')) === [...M.tok][0]) && /^\/pin,\/mat-khau$/.test(M.goi.filter((g) => g.pt === 'PUT' && (g.duong === '/pin' || g.duong === '/mat-khau')).map((g) => g.duong).join(',')), thuTu);
   });
+  // K5: đăng nhập bằng mã xong (qua bước mật khẩu) → Back MỘT lần về trang trước (không "chết" ở /dangnhap)
+  them('back-sau-dang-nhap', { dn: false }, {}, async ({ t }) => {
+    await mo(t, '/trangchu');
+    await t.locator('.tab', { hasText: 'Tài khoản' }).first().click();
+    await t.waitForSelector('#login #sdt'); await t.fill('#login #sdt', SDT);
+    await quaMa(t);
+    await doiChu(t, '#login h1', /^Đặt mật khẩu mới$/);
+    await t.fill('#login #mat-khau-moi', MK_MOI); await t.locator('#login .checkout-btn').click();
+    k('K5 đăng nhập bằng mã + đặt mật khẩu → vào đúng chỗ định vào (/taikhoan)', await doi(t, async () => url(t) === '/taikhoan'), url(t));
+    await t.goBack();
+    k('K5 Back MỘT lần sau đăng nhập → về /trangchu (mục lịch sử đệm của bước mật khẩu đã gỡ)', await doi(t, async () => url(t) === '/trangchu'), url(t));
+  });
+  them('quen-pin-bo-bang', {}, { coMk: false, mk: '', coPin: true, pin: '1111' }, async ({ t }) => {
+    await mo(t, '/taikhoan/matkhau');
+    await t.getByText('Quên mã PIN', { exact: true }).click();
+    await t.waitForSelector('#matkhau #ma'); await t.fill('#matkhau #ma', '123456'); await t.locator('#matkhau button', { hasText: 'Xác nhận' }).click();
+    await doi(t, async () => /PIN mới/.test(await tieuDePin(t)));
+    await t.mouse.click(5, 5);
+    await doi(t, async () => (await t.locator('.pin-sheet').count()) === 0);
+    await t.waitForTimeout(300);
+    k('K5 quên PIN: chạm nền bỏ bảng (chưa đặt PIN) → KHÔNG sang bước tạo mật khẩu', (await t.locator('.pin-sheet').count()) === 0 && (await t.locator('#q-mk-moi').count()) === 0);
+  });
   them('khoa-pin-o-bang-dat', {}, { pin: '1111', pinKhoa: true }, async ({ t }) => {
     await mo(t, '/taikhoan/matkhau');
     await t.getByText('Đặt mã PIN', { exact: true }).click();
@@ -427,6 +449,8 @@ async function trinhDuyet(pw) {
       await t.locator('.pin-sheet button', { hasText: 'Xong' }).click();
       k('C3 đặt xong → bảng biến mất, PIN đã lưu (không pin_cu)', await doi(t, async () => (await t.locator('.pin-sheet').count()) === 0) && M.pin === '2580' && !('pin_cu' in goiCua(M, '/pin').pop().than));
       k('C3 /toi làm mới ngầm sau khi đặt', await doi(t, async () => goiCua(M, '/toi').length > toiTruoc));
+      await t.goBack();
+      k('C3 đặt xong → Back MỘT lần về đúng trang trước (/trangchu) — mục lịch sử đệm đã gỡ', await doi(t, async () => url(t) === '/trangchu'), url(t));
       await mo(t, '/uudai/vi'); await t.waitForTimeout(600);
       k('C3 vào Ví sau đó → không mở lại', (await t.locator('.pin-sheet').count()) === 0);
     });

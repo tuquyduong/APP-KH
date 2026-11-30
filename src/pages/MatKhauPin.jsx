@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { xinMa, xacMinh, luuToken, datMatKhau } from '../api.js';
 import { dungCua, cuaToi, gopToi } from '../duLieuKhach.js';
 import { buocSauXinMa, buocSauMa, docCoPin, kiemMatKhau } from '../luongDangNhap.js';
@@ -103,9 +103,11 @@ function KhoiPin({ khach }) {
   const mo = (b) => () => { datLoi(''); datQuen(''); datBang(b); };
   // Quên PIN: đặt PIN NGAY sau mã (token còn quyền "vừa xác minh" — PUT /mat-khau trả token mới MẤT quyền đó, v22), rồi mới tạo mật khẩu nếu chưa có (1a).
   const sauMa = () => { datQuen('pin'); datBang('dat'); };
+  const daDat = useRef(false); // PIN của luồng quên đã đặt xong chưa (chạm nền bỏ bảng → chưa, không sang bước mật khẩu)
   const dongBang = (l) => {
     datBang(null); datLoi(typeof l === 'string' ? l : '');
-    if (quen === 'pin') datQuen(buocSauMa(khach.co_mat_khau === true, true) === 'xong' ? '' : 'mk');
+    if (quen === 'pin') datQuen(daDat.current && buocSauMa(khach.co_mat_khau === true, true) !== 'xong' ? 'mk' : '');
+    daDat.current = false;
   };
   return (
     <>
@@ -117,7 +119,7 @@ function KhoiPin({ khach }) {
       {quen === 'ma' && <NhanMa sdt={khach.sdt} khiXong={sauMa} />}
       {quen === 'mk' && <KhoiMatKhau khach={khach} daMa tien="q-" sauKhiDat={() => datQuen('')} />}
       <Loi chu={loi} />
-      {bang && <PinSheet doi={bang === 'doi'} dong={dongBang} />}
+      {bang && <PinSheet doi={bang === 'doi'} dong={dongBang} khiDat={() => { daDat.current = true; }} />}
     </>
   );
 }

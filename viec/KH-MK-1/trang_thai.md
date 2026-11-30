@@ -124,6 +124,20 @@ kiểm hành vi của chính bài, cấm `typeof <hàm mới>`. NGUYÊN TẮC (K
   móc của kho (dungCua, dungKho…).
 - Đột biến: 21/21 bắt (18 cũ + 3 vòng 1). thu_KHMK1 trình duyệt: 197 đạt · 0 hỏng.
 
+## Soát độc lập — vòng 2 (agent mới; agent vòng 2 đầu bị dừng do hết hạn mức, báo cáo không về) — KHÔNG ĐẠT
+Năm lỗi vòng 1 đã sửa đúng (thu_KHMK1 tại ab73806: 21 / 197 đạt).
+LỖI TÌM ĐƯỢC:
+1. DangNhap.jsx:63-69 + App.jsx:194 + dieuHuong.js:27-31 — mục lịch sử đệm của bước 'tao' không gỡ: đăng nhập bằng mã xong → `thay(đích)` thay đúng mục đệm, mục
+   /dangnhap gốc còn dưới → Back lần đầu về /dangnhap rồi bị thay lại đích → "chết" một lần (MỌI đăng nhập bằng mã). Rời 'tao' bằng thanh tab cũng để lại mục đệm — K5/K3.
+2. PinBatBuoc.jsx:21-27 — cùng lỗi: đặt PIN xong, mục đệm còn → Back đầu tiên đứng yên trên /don/…, /vi, /thanhtoan — K5/K4.
+3. MatKhauPin.jsx:106-109 — quên PIN + chưa có mật khẩu: chạm nền bỏ bảng PIN (chưa đặt) vẫn chuyển sang khối tạo mật khẩu — K5 (nhỏ).
+NGHI NGỜ: ca thuần bài cũ vẫn dò mẫu chữ nguồn (tốt hơn typeof, chưa phải hành vi) — K3; PIN_DANG_KHOA chỉ đóng khi `doi` (lệch chữ B3 "hiện lời, đóng" ở đường
+Đặt + CAN_PIN_CU); đổi mật khẩu → lượt ngầm đang bay bằng token cũ có thể 401 → donPhien (khe rất nhỏ); NhanMa lưu token vừa xác minh; Chế độ sửa vẫn ghiSdtMay.
+NGHIỆM THU: 22/23 mục có bằng chứng · mục thiếu: F5 (thử tay chủ quán).
+CHƯA SOÁT ĐƯỢC: ca Back sau đăng nhập / sau đặt PIN trong trình duyệt (người gác chặn script nháp — kết luận từ đọc History API); npm test / --day-du / cổng; 21 đột biến; iPhone.
+BÀI HỌC: NGUYÊN TẮC (K5/K4) — đẩy mục lịch sử đệm để giữ Back thì PHẢI gỡ khi rời trạng thái bằng đường khác Back; dồn vào MỘT móc dùng chung. KHOÁ (K3) — màn giữ Back
+phải có ca "xong việc → Back MỘT lần → về đúng trang trước". NGUYÊN TẮC (K3) — ca bài cũ cho việc mới nên chạy hành vi, không dò mẫu chữ nguồn.
+
 ## Cổng
 - `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 6f02822^ HEAD viec/KH-MK-1` tại c27606d (cây sạch): ✓ CỔNG CHẠY ĐẠT (cảnh báo A16 thu_KHXEM1: trên gốc bài dừng sớm — khoá mới chưa có trong danh mục).
 

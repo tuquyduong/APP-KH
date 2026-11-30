@@ -9,6 +9,7 @@ import Chu from '../components/Chu.jsx';
 import Man from '../components/Man.jsx';
 import { Ico } from '../components/BieuTuong.jsx';
 import { bam } from '../components/bam.js';
+import { dungGiuBack } from '../components/PinBatBuoc.jsx';
 
 /** Ô mật khẩu + nút "Hiện" / "Ẩn" (KH-MK-1). `ac` = loại tự điền: current-password (đăng nhập) · new-password (tạo / đổi) — iPhone / Android tự điền, Face ID. */
 export function OMatKhau({ id, ac, value, doi, goiY }) {
@@ -59,20 +60,14 @@ export default function DangNhap({ khiXong, dong, coMaHoaDon }) {
     return () => clearTimeout(h);
   }, [conLai]);
   useEffect(() => () => { if (khachTam.current && !daXong.current) xoaToken(); }, []); // rời màn khi chưa tạo mật khẩu → bỏ token tạm
-  // Bước Tạo mật khẩu: Back của máy → về bước 1 + bỏ token tạm (A5). Đẩy một mục lịch sử cùng địa chỉ — bộ định tuyến thấy địa chỉ không đổi.
-  useEffect(() => {
-    if (buoc !== 'tao') return undefined;
-    window.history.pushState(window.history.state, '', window.location.href);
-    const lui = () => { xoaToken(); khachTam.current = null; datMkMoi(''); veBuoc1(); };
-    window.addEventListener('popstate', lui);
-    return () => window.removeEventListener('popstate', lui);
-  }, [buoc]);
+  // Bước Tạo mật khẩu: Back của máy → về bước 1 + bỏ token tạm (A5). Xong (đăng nhập) → gỡ mục đệm trước khi App chuyển trang (Back sau đó về đúng trang trước).
+  const boDem = dungGiuBack(buoc === 'tao', () => { xoaToken(); khachTam.current = null; datMkMoi(''); veBuoc1(); });
 
   async function lam(viec) {
     datDang(true); datLoi('');
     try { await viec(); } catch (e) { datLoi(e.message); } finally { datDang(false); }
   }
-  const xong = (token, khach) => { luuToken(token); daXong.current = true; khiXong(khach); };
+  const xong = (token, khach) => { boDem(); luuToken(token); daXong.current = true; khiXong(khach); };
 
   // POS không nói số có tồn tại hay không: MAT_KHAU_SAI → MỘT câu chung của danh mục; mã khác (429…) → nguyên lời POS.
   const vaoBangMk = () => lam(async () => {

@@ -38,6 +38,10 @@ const TRINH_DUYET = [
   ['BV-BACK-TAO-MK-ROI-MAN', [[DN, "    window.addEventListener('popstate', lui);\n", '']]],
   ['VS-QUEN-PIN-TAO-MK-TRUOC', [[MP, "const sauMa = () => { datQuen('pin'); datBang('dat'); };", "const sauMa = () => { if (buocSauMa(khach.co_mat_khau === true, true) === 'xong') { datQuen('pin'); datBang('dat'); } else datQuen('mk'); };"]]],
   ['VS-KHOA-PIN-DONG-IM-MOI-CHO', [[PS, "if (e.code === 'PIN_DANG_KHOA' && doi)", "if (e.code === 'PIN_DANG_KHOA')"]]],
+  // soát vòng 2
+  ['BV-KHONG-GO-MUC-DEM', [['src/components/PinBatBuoc.jsx', "bo.current = () => { if (conDem", "bo.current = () => { if (false && conDem"]]],
+  ['BV-DANG-NHAP-KHONG-GO-DEM', [[DN, 'const xong = (token, khach) => { boDem(); luuToken', 'const xong = (token, khach) => { luuToken']]],
+  ['VS-BO-BANG-VAN-SANG-MAT-KHAU', [[MP, 'datQuen(daDat.current && buocSauMa', 'datQuen(buocSauMa']]],
   ['VS-CAN-PIN-CU-SAU-NAP-HOI-PIN-CU', [[PS, "if (e.code === 'CAN_PIN_CU' && khiCoPin)", "if (e.code === 'CAN_PIN_CU' && false)"]]],
 ];
 
