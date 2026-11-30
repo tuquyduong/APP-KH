@@ -283,6 +283,7 @@ async function trinhDuyet(pw) {
     // lần hai: tới bước mật khẩu rồi RỜI màn bằng thanh tab (màn Đăng nhập bị gỡ) — token tạm cũng phải bỏ
     await quaMa(t);
     await doiChu(t, '#login h1', /^Đặt mật khẩu mới$/);
+    await t.locator('.tab', { hasText: 'Menu' }).first().click(); await doi(t, async () => url(t).startsWith('/menu')); await t.waitForTimeout(400);
     await t.locator('.tab', { hasText: 'Trang chủ' }).first().click(); await doi(t, async () => url(t).startsWith('/trangchu'));
     const truoc = M.goi.filter((g) => /^tok-[12]$/.test(g.tok)).length;
     // Menu còn mới thì không gọi lại /menu → tua đồng hồ quá 5 phút rồi vào Menu: /menu (token tuỳ chọn) PHẢI đi không token
@@ -308,7 +309,7 @@ async function trinhDuyet(pw) {
     await t.fill('#q-mk-moi', MK_MOI);
     await t.locator('form', { has: t.locator('#q-mk-moi') }).locator('button[type=submit]').click();
     const thuTu = M.goi.filter((g) => g.pt === 'PUT' && (g.duong === '/pin' || g.duong === '/mat-khau')).map((g) => g.duong).join(',');
-    k('1a tạo mật khẩu xong; thứ tự PUT /pin rồi PUT /mat-khau; token mới lưu', await doi(t, async () => M.mk === MK_MOI) && /^\/pin,\/mat-khau$/.test(M.goi.filter((g) => g.pt === 'PUT' && (g.duong === '/pin' || g.duong === '/mat-khau')).map((g) => g.duong).join(',')) && (await kho(t, 'kh_token')) === [...M.tok][0], thuTu);
+    k('1a tạo mật khẩu xong; thứ tự PUT /pin rồi PUT /mat-khau; token mới lưu', await doi(t, async () => M.mk === MK_MOI && (await kho(t, 'kh_token')) === [...M.tok][0]) && /^\/pin,\/mat-khau$/.test(M.goi.filter((g) => g.pt === 'PUT' && (g.duong === '/pin' || g.duong === '/mat-khau')).map((g) => g.duong).join(',')), thuTu);
   });
   them('khoa-pin-o-bang-dat', {}, { pin: '1111', pinKhoa: true }, async ({ t }) => {
     await mo(t, '/taikhoan/matkhau');
