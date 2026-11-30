@@ -163,3 +163,28 @@ HEAD ĐÃ KIỂM: 691558a
 - Sau soát vòng 2: `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 6f02822^ HEAD viec/KH-MK-1` tại 950b977 (cây sạch): ✓ CỔNG CHẠY ĐẠT.
 
 HEAD ĐÃ KIỂM: 950b977
+
+## Soát độc lập — vòng 3 — ĐẠT
+Ba lỗi vòng 2 đã sửa đúng; không lỗi mới đủ căn cứ. Chạy tại 22e001f (chỉ khác 950b977 ở trang_thai.md): thu_KHMK1 21 đạt (khớp SỐ CA) · Chromium 208 đạt · 0 hỏng.
+LỖI TÌM ĐƯỢC: (không)
+NGHI NGỜ:
+1. Bấm "Lưu mật khẩu" rồi Back khi PUT /mat-khau đang chạy → khiBack xoá token, về bước 1, nhưng lời trả về muộn vẫn `xong(r.token, null)` → khách vào App, kh_sdt_may không ghi
+   (DangNhap.jsx:101-105, 70). Rất hiếm, không đụng tiền — chưa sửa (đề xuất việc sau: bỏ kết quả nếu khachTam đã bị xoá).
+2. Chrome Android "skippable entry": mục đệm đẩy khi chưa có thao tác của khách có thể bị nút Back bỏ qua → bảng PIN sau nạp có thể bị rời bằng Back. Playwright không mô phỏng
+   — thêm vào thử tay (bước 4 dưới). Thoát được thì C2 mở lại ở Ví.
+3. Sau đăng nhập có thể còn một mục /dangnhap phía "Tiến" — bấm Tiến App tự chuyển về đích, vô hại; có mã QR (maCho) hiếm khi chuyển về `tiep` thay /uudai.
+4. PinBatBuoc bị gỡ khi bảng đang mở (TheoDoiDon đổi khối) → bảng biến mất, mở lại ở Ví (C2). Chưa có ca.
+5. `dungGiuBack` nằm trong components/PinBatBuoc.jsx (do Phạm vi) — tách tệp riêng ở việc sau.
+6. Đã biết: 401 lượt ngầm token cũ sau đổi mật khẩu; token tạm hết hạn ở 'tao'; gán ref trong lúc vẽ.
+K3 có giá trị (ba ca mới đỏ khi bỏ vá; 24 đột biến) · K4 chỉ DangNhap + PinBatBuoc đẩy mục đệm; khiDat tuỳ chọn · K5 Back sau đăng nhập mật khẩu / mã, Ví / Thanh toán / Đã nạp
+khi bảng không mở, Chế độ sửa, khách đã có PIN — đúng · K1 số 21 / 208 / 24 khớp · Tiền / bảo mật: token tạm chỉ bộ nhớ, không lưu mật khẩu / PIN, pin_cu chỉ khi có,
+quên PIN đặt PIN trước PUT /mat-khau đúng v22 · P1: kho không có client/dist / server/.
+NGHIỆM THU: 22/23 mục có bằng chứng · mục thiếu: F5 (thử tay chủ quán).
+CHƯA SOÁT ĐƯỢC: không chạy lại npm test / --day-du / cổng / 24 đột biến / bài cũ có trình duyệt (dựa trang_thai); Back trên Chrome Android / Safari iOS / Zalo; POS thật.
+BÀI HỌC: NGUYÊN TẮC — móc giữ Back gỡ người nghe popstate của mình TRƯỚC khi tự history.back(), coi back() là bất đồng bộ so với replaceState / pushState của bộ định tuyến.
+KHOÁ (đề xuất) — ca "đang gửi lệnh ghi rồi bấm Back" cho mọi bước bắt buộc có khiBack dọn phiên. NGUYÊN TẮC — bảng "Back không đóng" thêm bước thử tay Android vào F5.
+
+## Thử tay thêm (sau soát vòng 3)
+4. Android (Chrome / Zalo): nạp xong, màn "Đã nạp" hiện bảng PIN → CHƯA chạm gì, bấm nút Back của máy → bảng phải còn (nếu rời được: vào lại Ví phải mở bảng).
+
+HEAD ĐÃ KIỂM: 950b977
