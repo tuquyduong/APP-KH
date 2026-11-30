@@ -31,6 +31,7 @@ const KHACH_A = { sdt: '0909123456', ten: 'Nguyễn Linh', ngay_tao: '2026-01-01
 
 (async () => {
   console.log('Phần 1 — hàm thuần + đọc nguồn');
+  { const LDN = await nap('src/luongDangNhap.js'); k('KH-MK-1 luồng đăng nhập bằng mã nay kết thúc ở bước "Tạo mật khẩu" bắt buộc (buocSauMa) — bài đăng nhập qua bước đó', typeof LDN.buocSauMa === 'function' && LDN.buocSauMa(false, false) === 'tao'); }
   k('KH-TT-1 A2 dòng ví khoá khi chờ /toi: class the-vi-khoa trên CẢ dòng (không còn btn-disabled trên .switch)', /the-vi-khoa/.test(doc('src/pages/ThanhToan.jsx')) && !/switch[^`]*btn-disabled/.test(doc('src/pages/ThanhToan.jsx')));
   const MAN = ['src/pages/TaiKhoan.jsx', 'src/pages/TrangChu.jsx', 'src/pages/UuDai.jsx', 'src/pages/HoSo.jsx', 'src/pages/ManQR.jsx'];
 
@@ -297,6 +298,7 @@ async function trinhDuyet(pw) {
       if (duong === '/dang-nhap/xac-minh') return json(200, { success: true, token: 'tok-B', khach: { sdt: B.sdt, ten: B.ten, ngay_tao: B.ngay_tao, xung_ho: B.xung_ho, dia_chi: null } });
       if (!S.khach[auth] || S.chet[auth]) return json(401, { error: 'Phiên đăng nhập đã hết', code: 'KH_TOKEN_SAI' });
       if (duong === '/gia-han') return json(200, { success: true, token: auth, het_han: '2026-11-29T08:00:00' });
+      if (duong === '/mat-khau') return json(200, { success: true, token: auth }); // KH-MK-1: bước tạo mật khẩu sau mã
       if (duong === '/toi' && pt === 'PUT') { Object.assign(S.khach[auth], than); const { qr, hang, so_du_vi, ...con } = S.khach[auth]; return json(200, { success: true, khach: con }); }
       if (duong === '/toi') return json(200, { success: true, khach: S.khach[auth] });
       if (duong === '/diem') return json(200, { success: true, points: S.diem[auth], history: [] });
@@ -420,10 +422,11 @@ async function trinhDuyet(pw) {
   // E2 + D4 + B2 — đăng xuất xoá; 401 giữ nhưng không hiện; khách B không bao giờ thấy số của A
   const dangNhapB = async (t, S) => {
     await mo(t, '/dangnhap?tiep=/trangchu');
-    await t.fill('#sdt', B.sdt); await t.locator('#login .checkout-btn').click();
+    await t.fill('#sdt', B.sdt); await t.locator('#login .mk-zalo').click();
     await t.waitForSelector('#ma'); await t.fill('#ma', '123456');
     await t.evaluate(() => { window.__thayA = []; const id = setInterval(() => { const s = document.body.innerText; if (/1\.250|Linh|100\.000/.test(s)) window.__thayA.push(s.slice(0, 80)); }, 20); setTimeout(() => { clearInterval(id); window.__xongTheo = true; }, 3000); });
     await t.locator('#login .checkout-btn').click();
+    await t.waitForSelector('#login #mat-khau-moi'); await t.fill('#login #mat-khau-moi', 'matKhau1'); await t.locator('#login .checkout-btn').click();
     await yen(t, S);
     await t.waitForFunction(() => window.__xongTheo === true, null, { timeout: 15000 }); // D4: theo dõi đủ 3 giây thật sau khi bấm đăng nhập (không cắt ngắn cửa sổ quan sát)
     return t.evaluate(() => window.__thayA);

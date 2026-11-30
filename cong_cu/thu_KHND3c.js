@@ -37,10 +37,12 @@ function dung(tepNguon, xuat) {
 const A1 = [
   'src/pages/UuDai.jsx', 'src/pages/TaiKhoan.jsx', 'src/pages/HoSo.jsx', 'src/pages/HoTro.jsx', 'src/pages/DangNhap.jsx', 'src/pages/ManQR.jsx', 'src/pages/TracNghiem.jsx',
   'src/pages/TracNghiemLam.jsx', 'src/pages/TracNghiemKetQua.jsx', 'src/components/NhanMa.jsx', 'src/components/TheMoi.jsx', 'src/giaHang.js', 'src/dinhDang.js', 'src/App.jsx',
+  'src/pages/MatKhauPin.jsx', 'src/components/PinSheet.jsx', // KH-MK-1
 ];
-const MAN = ['Tài khoản', 'Ưu đãi', 'Hồ sơ', 'Hỗ trợ', 'Đăng nhập', 'Mã thành viên', 'Trắc nghiệm', 'Khung chung'];
+const MAN = ['Tài khoản', 'Ưu đãi', 'Hồ sơ', 'Hỗ trợ', 'Đăng nhập', 'Mã thành viên', 'Trắc nghiệm', 'Khung chung', 'Mật khẩu & mã PIN'];
 // Khoá cố ý KHÔNG gắn `data-nd` (chữ đi vào chỗ không có phần tử riêng: thông báo nổi, thuộc tính aria / placeholder, tên màn do DauManCon vẽ — Man.jsx ngoài Phạm vi) → lý do.
 const KHONG_GAN = {
+  'dn.mk.goiY': 'placeholder ô mật khẩu (KH-MK-1)',
   'app.daThem': 'thông báo nổi (Thongbao.jsx nhận chuỗi, ngoài Phạm vi)', 'app.daThemNhieu': 'thông báo nổi', 'app.boQua': 'thông báo nổi', 'app.menuChua': 'thông báo nổi', 'app.donRong': 'thông báo nổi',
   'tnk.daLuuToast': 'thông báo nổi', 'tnk.khongLuuDuoc': 'thông báo nổi', 'tnk.daSaoChep': 'thông báo nổi', 'tnk.chuanBiGopY': 'thông báo nổi',
   'nm.aria': 'aria-label của ô nhập', 'nm.goiY': 'placeholder của ô nhập', 'dn.dong': 'aria-label nút đóng', 'dn.ma.aria': 'aria-label ô mã', 'mqr.aria': 'aria-label hình QR (VeQR)',
@@ -84,7 +86,7 @@ const CHU_MAY = ['anh', 'chị', 'cô', 'chú', 'bác', 'em', 'bạn']; // XUNG_
     'hs.ns.hoi': 'Ngày sinh {ngay} — sau khi lưu bạn không tự sửa được. Lưu?', 'hs.ns.goiY': 'Nhập đúng như căn cước — quán đối chiếu khi áp ưu đãi sinh nhật. Chỉ nhập được một lần.',
     'hs.dc.goiY': 'Địa chỉ này dùng chung với quầy và được in trên hoá đơn. Để trống rồi lưu là xoá địa chỉ.', 'hs.pin.phu': '4 số · đặt hoặc đổi mã PIN của bạn', 'hs.pin.ghiChu': 'Nhân viên quán không xem được mã PIN của bạn.',
     'dn.tt.dcGhiChu': 'Dùng làm địa chỉ giao hàng mặc định khi bạn đặt online; sửa được trong Tài khoản.', 'dn.maHoaDon': 'Đăng nhập để nhận điểm cho hoá đơn này', 'dn.ma.quay': 'Hỏi nhân viên quầy để lấy mã đăng nhập',
-    'dn.ma.zalo': 'Mã đã gửi qua Zalo tới số {sdt}', 'dn.sdt.phu': 'Nhận mã đăng nhập qua Zalo', 'dn.tt.dc': 'Địa chỉ nhận hàng (không bắt buộc)', 'mqr.dua': 'Đưa mã này cho nhân viên quầy', 'mqr.chua': 'Chưa có mã QR. Thử lại sau.',
+    'dn.ma.zalo': 'Mã đã gửi qua Zalo tới số {sdt}', 'dn.mk.hoi': 'Khách mới, máy mới chưa đặt mật khẩu, hoặc quên mật khẩu?', 'dn.mk.zalo': 'Nhận mã qua Zalo', /* KH-MK-1: bước 1 là mật khẩu */ 'dn.tt.dc': 'Địa chỉ nhận hàng (không bắt buộc)', 'mqr.dua': 'Đưa mã này cho nhân viên quầy', 'mqr.chua': 'Chưa có mã QR. Thử lại sau.',
     'mqr.sang': 'Tăng độ sáng màn hình để quầy quét nhanh', 'tn.camKet': 'Thông tin bạn cung cấp chỉ dùng để gợi ý thức uống phù hợp và không được dùng vào mục đích khác.', 'tn.dong2': 'Gợi ý thức uống và cách chăm sóc dưỡng sinh theo 9 thể chất',
     'tnl.luuY': 'Chọn mô tả giống bạn nhất trong 3 tháng gần đây. Không có đúng sai.', 'tnl.thoatPhu': 'Các câu bạn đã trả lời sẽ không được lưu.', 'tnl.conLai': 'còn khoảng {so} phút', 'tnl.cau': 'Câu {so}/{tong}',
     'tnk.xungDot': 'Hai xu hướng trái tính chất cùng cao (Dương hư cùng với Âm hư hoặc Thấp nhiệt). Trường hợp này nên dùng thức uống tính bình và trao đổi trực tiếp với người phụ trách chuyên môn trước khi chọn món ấm hay mát.',
@@ -416,19 +418,19 @@ async function trinhDuyet(pw) {
     // ── Đăng nhập 3 bước ──
     await ca('Đăng nhập', { dn: false }, async (t, loi) => {
       await mo(t, '/dangnhap'); await t.waitForSelector('#login #sdt');
-      const b1 = () => t.evaluate(() => ({ h1: document.querySelector('#login h1')?.textContent, lbl: document.querySelector('#login label')?.textContent, phu: document.querySelector('#login .dn-phu')?.textContent, nut: document.querySelector('#login .checkout-btn')?.textContent, dong: document.querySelector('#login .back-btn')?.getAttribute('aria-label'), alt: document.querySelector('#login .dn-logo')?.getAttribute('alt'), nd: document.querySelectorAll('#login [data-nd]').length }));
+      const b1 = () => t.evaluate(() => ({ h1: document.querySelector('#login h1')?.textContent, lbl: document.querySelector('#login label')?.textContent, phu: document.querySelector('#login .dn-phu')?.textContent, nut: document.querySelector('#login .checkout-btn')?.textContent, zalo: document.querySelector('#login .mk-zalo')?.textContent, dong: document.querySelector('#login .back-btn')?.getAttribute('aria-label'), alt: document.querySelector('#login .dn-logo')?.getAttribute('alt'), nd: document.querySelectorAll('#login [data-nd]').length }));
       const v0 = await b1();
-      k('E1 Đăng nhập bước 1 mặc định như cũ: "Đăng nhập / Đăng ký", "Số điện thoại", "Nhận mã đăng nhập qua Zalo", "Tiếp tục", nút đóng, logo; có data-nd (≥ 4)', v0.h1 === 'Đăng nhập / Đăng ký' && v0.lbl === 'Số điện thoại' && v0.phu === 'Nhận mã đăng nhập qua Zalo' && v0.nut === 'Tiếp tục' && v0.dong === 'Đóng' && v0.alt === 'Tứ Quý Đường' && v0.nd >= 4, JSON.stringify(v0));
-      await datBan(t, { 'dn.sdt.t': 'Vào app', 'dn.sdt.nut': 'Đi tiếp', 'dn.sdt.phu': 'Mã gửi qua Zalo', 'dn.ma.t': 'Gõ mã', 'dn.ma.nut': 'Vào', 'dn.ma.guiLaiSau': ' sau {giay}s', 'dn.tt.t': 'Về bạn', 'dn.tt.nut': 'Xong' });
+      k('E1 Đăng nhập bước 1 (mật khẩu — KH-MK-1) mặc định: "Đăng nhập", "Số điện thoại", câu khách mới, nút "Đăng nhập", "Nhận mã qua Zalo", nút đóng, logo; có data-nd (≥ 4)', v0.h1 === 'Đăng nhập' && v0.lbl === 'Số điện thoại' && v0.phu === 'Khách mới, máy mới chưa đặt mật khẩu, hoặc quên mật khẩu?' && v0.nut === 'Đăng nhập' && v0.zalo === 'Nhận mã qua Zalo' && v0.dong === 'Đóng' && v0.alt === 'Tứ Quý Đường' && v0.nd >= 4, JSON.stringify(v0));
+      await datBan(t, { 'dn.mk.t': 'Vào app', 'dn.mk.zalo': 'Đi tiếp', 'dn.mk.hoi': 'Mã gửi qua Zalo', 'dn.ma.t': 'Gõ mã', 'dn.ma.nut': 'Vào', 'dn.ma.guiLaiSau': ' sau {giay}s', 'dn.tt.t': 'Về bạn', 'dn.tt.nut': 'Xong' });
       await t.waitForFunction(() => document.querySelector('#login h1')?.textContent === 'Vào app');
       const v1 = await b1();
-      await t.fill('#sdt', SDT); await t.click('#login .checkout-btn');
+      await t.fill('#sdt', SDT); await t.click('#login .mk-zalo');
       await t.waitForSelector('#login .otp-in');
       const b2 = await t.evaluate(() => ({ h1: document.querySelector('#login h1')?.textContent, s: document.querySelector('#login .otp-s')?.textContent, nut: document.querySelector('#login .checkout-btn')?.textContent, re: document.querySelector('#login .otp-re')?.textContent.replace(/\s+/g, ' ').trim(), nd: document.querySelectorAll('#login [data-nd]').length }));
       await t.fill('#login .otp-in', '123456'); await t.click('#login .checkout-btn');
       await t.waitForSelector('#login #ten');
       const b3 = await t.evaluate(() => ({ h1: document.querySelector('#login h1')?.textContent, nut: document.querySelector('#login .checkout-btn')?.textContent, xh: [...document.querySelectorAll('#login .xh')].map((e) => e.textContent).join(','), lbl: [...document.querySelectorAll('#login label')].map((e) => e.textContent), khoa: document.querySelectorAll('#login [data-nd-khoa]').length }));
-      k('E1 bản giả đổi 8 khoá Đăng nhập (3 bước) → đổi theo; chữ chờ gửi lại mã đổi qua ndPhan; 7 chữ xưng hô vẫn đủ và gắn data-nd-khoa', v1.h1 === 'Vào app' && v1.nut === 'Đi tiếp' && v1.phu === 'Mã gửi qua Zalo' && b2.h1 === 'Gõ mã' && b2.nut === 'Vào' && /^Gửi lại mã sau \d+s · Đổi số điện thoại$/.test(b2.re || '') && /090 xxx 4567/.test(b2.s || '')
+      k('E1 bản giả đổi 8 khoá Đăng nhập (3 bước) → đổi theo; chữ chờ gửi lại mã đổi qua ndPhan; 7 chữ xưng hô vẫn đủ và gắn data-nd-khoa', v1.h1 === 'Vào app' && v1.zalo === 'Đi tiếp' && v1.phu === 'Mã gửi qua Zalo' && b2.h1 === 'Gõ mã' && b2.nut === 'Vào' && /^Gửi lại mã sau \d+s · Đổi số điện thoại$/.test(b2.re || '') && /090 xxx 4567/.test(b2.s || '')
         && b3.h1 === 'Về bạn' && b3.nut === 'Xong' && b3.xh === 'anh,chị,cô,chú,bác,em,bạn' && b3.khoa >= 1, JSON.stringify({ v1, b2, b3 }));
       await lamRong(t);
       await t.waitForFunction(() => document.querySelector('#login h1')?.textContent === 'Thông tin của bạn');

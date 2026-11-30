@@ -55,6 +55,7 @@ const MA_XUNG_HO = ['anh', 'chi', 'co', 'chu', 'bac', 'em', 'ban'];
 
 (async () => {
   console.log('Phần 1 — hàm thuần, api.js với fetch giả, đọc nguồn');
+  { const LDN = await nap('src/luongDangNhap.js'); k('KH-MK-1 luồng đăng nhập bằng mã nay kết thúc ở bước "Tạo mật khẩu" bắt buộc (buocSauMa) — bài đăng nhập qua bước đó', typeof LDN.buocSauMa === 'function' && LDN.buocSauMa(false, false) === 'tao'); }
 
   await thu('A1', async () => {
     // Hợp đồng trong kho = bản chép MỚI NHẤT ở viec/*/hop_dong_v<N>.md (v3 của việc này, sau đó v5 của KH-MUA-1b…), từng byte.
@@ -273,6 +274,7 @@ async function trinhDuyet(pw) {
         return json(200, { success: true, token: 'tok-N', khach: { sdt: '0909123456', ten: than.ten || 'Nguyễn Linh', ngay_tao: '2026-10-30T08:00:00', xung_ho: than.xung_ho || 'chi', dia_chi: than.dia_chi || null } });
       }
       if (!hopLe(auth)) return json(401, { error: 'Phiên đăng nhập đã hết', code: 'KH_TOKEN_SAI' });
+      if (duong === '/mat-khau') return json(200, { success: true, token: auth.replace(/^Bearer /, '') }); // KH-MK-1: bước tạo mật khẩu sau mã
       if (duong === '/gia-han') return P.giaHan429 ? json(429, { error: 'Quá nhiều lần', code: 'QUA_NHIEU_LAN' }) : json(200, { success: true, token: 'tok-B', het_han: '2026-11-29T08:00:00' });
       if (duong === '/toi' && r.request().method() === 'GET') return json(200, { success: true, khach: S.khach });
       if (duong === '/toi') {
@@ -473,20 +475,21 @@ async function trinhDuyet(pw) {
   // G1 — Đăng ký 3 bước theo v3
   await ca('dang-ky', { token: '', pos: { khachMoi: true } }, async (t, S) => {
     await mo(t, '/dangnhap');
-    await t.locator('#sdt').fill('0909123456'); await t.getByRole('button', { name: 'Tiếp tục' }).click();
+    await t.locator('#sdt').fill('0909123456'); await t.locator('#login .mk-zalo').click();
     await t.locator('#ma').fill('123456'); await t.getByRole('button', { name: 'Xác nhận' }).click();
     await t.waitForSelector('#ten');
     k('G1 khách mới: CAN_TEN → màn "Thông tin của bạn" (Tên, Cách xưng hô, Địa chỉ)', /Thông tin của bạn/.test(await t.locator('#login h1').innerText()) && (await t.locator('.xh').count()) === 7);
     k('G1 chưa đủ Tên + xưng hô thì nút "Hoàn tất" khoá', await t.getByRole('button', { name: 'Hoàn tất' }).isDisabled());
     await t.locator('#ten').fill('Lê Hoa'); await t.locator('.xh', { hasText: 'Cô' }).click();
-    await t.getByRole('button', { name: 'Hoàn tất' }).click(); await yen(t);
+    await t.getByRole('button', { name: 'Hoàn tất' }).click();
+    await t.waitForSelector('#login #mat-khau-moi'); await t.fill('#login #mat-khau-moi', 'matKhau1'); await t.locator('#login .checkout-btn').click(); await yen(t);
     const xm = S.goi.filter((g) => g.duong === '/dang-nhap/xac-minh');
     k('G1 gửi ten + xung_ho, địa chỉ trống thì KHÔNG gửi dia_chi → vào app', xm.length === 2 && JSON.stringify(xm[1].than) === '{"sdt":"0909123456","ma":"123456","ten":"Lê Hoa","xung_ho":"co"}' && (await t.locator('#login').count()) === 0, JSON.stringify(xm[1]));
   });
   for (const [code, error] of [['XUNG_HO_SAI', 'Cách xưng hô không hợp lệ'], ['DIA_CHI_QUA_DAI', 'Địa chỉ quá dài'], ['TEN_KHONG_HOP_LE', 'Tên không hợp lệ']]) {
     await ca(`dang-ky-${code}`, { token: '', pos: { khachMoi: true, loiBuoc3: { code, error } } }, async (t) => {
       await mo(t, '/dangnhap');
-      await t.locator('#sdt').fill('0909123456'); await t.getByRole('button', { name: 'Tiếp tục' }).click();
+      await t.locator('#sdt').fill('0909123456'); await t.locator('#login .mk-zalo').click();
       await t.locator('#ma').fill('123456'); await t.getByRole('button', { name: 'Xác nhận' }).click();
       await t.waitForSelector('#ten');
       await t.locator('#ten').fill('Lê Hoa'); await t.locator('.xh', { hasText: 'Chị' }).click(); await t.locator('#dia-chi').fill('12 Lê Lợi');
@@ -496,9 +499,10 @@ async function trinhDuyet(pw) {
   }
   await ca('dang-nhap-khach-cu', { token: '' }, async (t) => {
     await mo(t, '/dangnhap');
-    await t.locator('#sdt').fill('0909123456'); await t.getByRole('button', { name: 'Tiếp tục' }).click();
-    await t.locator('#ma').fill('123456'); await t.getByRole('button', { name: 'Xác nhận' }).click(); await yen(t);
-    k('G1 khách cũ → vào thẳng, không qua bước 3', (await t.locator('#ten').count()) === 0 && (await t.locator('#login').count()) === 0);
+    await t.locator('#sdt').fill('0909123456'); await t.locator('#login .mk-zalo').click();
+    await t.locator('#ma').fill('123456'); await t.getByRole('button', { name: 'Xác nhận' }).click();
+    await t.waitForSelector('#login #mat-khau-moi'); await t.fill('#login #mat-khau-moi', 'matKhau1'); await t.locator('#login .checkout-btn').click(); await yen(t);
+    k('G1 khách cũ → không qua bước 3 (chỉ bước tạo mật khẩu — KH-MK-1) rồi vào', (await t.locator('#ten').count()) === 0 && (await t.locator('#login').count()) === 0);
   });
 
   await trinh.close();
