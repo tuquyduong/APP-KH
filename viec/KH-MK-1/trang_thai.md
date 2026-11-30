@@ -105,6 +105,25 @@ BÀI HỌC: KHOÁ — luồng "quên X rồi đặt Y" phải có ca với POS g
 kiểm hành vi của chính bài, cấm `typeof <hàm mới>`. NGUYÊN TẮC (K4) — đổi chữ ký callback của thành phần dùng chung → grep mọi chỗ dùng.
 (Đơn giản: OMatKhau/OSdtAn nhập từ pages/DangNhap.jsx; NhanMa chép giao diện nhập mã; `dungViec` không tên use*; KhoiMatKhau + sauKhiDat cho quên PIN sinh lỗi 1.)
 
+## Sửa sau soát vòng 1 (vòng sửa 1/3)
+- Lỗi 1 → `MatKhauPin.jsx` KhoiPin: quên PIN = mã → đặt PIN NGAY (token còn quyền vừa xác minh) → đóng bảng → chưa có mật khẩu thì khối tạo mật khẩu (`tien="q-"`).
+  Ca mới `quen-pin-chua-mk` (POS giả mất quyền vừa xác minh sau PUT /mat-khau như v22): kiểm thứ tự PUT /pin rồi PUT /mat-khau. Đột biến VS-QUEN-PIN-TAO-MK-TRUOC: bắt.
+- Lỗi 2 → `PinSheet.jsx`: PIN_DANG_KHOA chỉ `dong(lời)` khi `doi` (màn Mật khẩu & mã PIN hiện lời); mọi chỗ khác (Thanh toán, Đổi quà, Hồ sơ) bảng GIỮ và hiện lời
+  POS trong bảng. Ca `khoa-pin-o-bang-dat`; đột biến VS-KHOA-PIN-DONG-IM-MOI-CHO: bắt.
+- Lỗi 3 → ca thuần bài cũ: 5 bài đăng nhập kiểm DangNhap.jsx "sau xac-minh giữ token tạm rồi sang bước tao" (đúng điều trình đăng nhập của bài phụ thuộc);
+  KHTOPPING1 kiểm hàm mới đi qua `goi`; KHKHOP1 kiểm mục toi_co_pin đúng khuôn mới; KHNAP1 kiểm màn Đã nạp mở bảng khi co_pin chưa true. Đỏ gốc / xanh vá: bang_chung_do.txt.
+- Lỗi 4 → `DangNhap.jsx`: bước Tạo mật khẩu đẩy một mục lịch sử; Back của máy → bỏ token tạm + về bước 1 (vẫn /dangnhap). Rời màn bằng thanh tab → bỏ token tạm (như cũ).
+  Ca `quen-mk-back` kiểm cả hai; đột biến BV-BACK-TAO-MK-ROI-MAN, BV-ROI-MAN-GIU-PHIEN-TAM: bắt.
+- Lỗi 5 → `mk.pin.cu.p` = "Mã PIN đang dùng" (bỏ "Bước 1/3").
+- Nghi ngờ Chế độ sửa → `PinBatBuoc.jsx`: không mở khi `dangCheDoSua()` (PUT /pin bị chặn ở /admin — bảng không đóng được sẽ kẹt).
+- K1 → ke_hoach.md sửa câu Chế độ sửa; bang_chung_do ghi rõ 184 → 185 → 197.
+- Nghi ngờ còn lại — để chủ quán biết, không sửa: (a) POS chưa trả `co_pin` → MỌI lần màn "Đã nạp" đều mở bảng PIN (khách đã có PIN gõ PIN mới hai lần → POS trả
+  CAN_PIN_CU → đóng êm, PIN cũ giữ) — đúng phiếu C1, hết khi POS trả `co_pin`; (b) `kh_sdt_may` lưu số thô, giữ sau Đăng xuất — theo phiếu A1 và sổ quyết định 30.11
+  ("máy đã dùng chỉ hỏi mật khẩu"), khác CLAUDE.md §8 (số thô không lưu) — chủ quán xác nhận khi duyệt; (c) NhanMa ghi token "vừa xác minh" (10 phút) như mọi đăng nhập;
+  (d) OMatKhau / OSdtAn ở pages/DangNhap.jsx (Phạm vi không có tệp components mới ngoài PinBatBuoc) — chuyển ra components/ ở việc sau; `dungViec` theo cách đặt tên
+  móc của kho (dungCua, dungKho…).
+- Đột biến: 21/21 bắt (18 cũ + 3 vòng 1). thu_KHMK1 trình duyệt: 197 đạt · 0 hỏng.
+
 ## Cổng
 - `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 6f02822^ HEAD viec/KH-MK-1` tại c27606d (cây sạch): ✓ CỔNG CHẠY ĐẠT (cảnh báo A16 thu_KHXEM1: trên gốc bài dừng sớm — khoá mới chưa có trong danh mục).
 
