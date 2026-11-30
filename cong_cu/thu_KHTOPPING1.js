@@ -119,6 +119,12 @@ const MENU_CU = [{ ma: 'TPN', ten: 'Trà Phổ Nhĩ', nhom: 'tea', nhom_ten: 'Tr
     const r0 = G.boToppingKhongCon([{ ma: 'TPN', so_luong: 1, ghi_chu: '' }], MENU);
     return [r.bo === 1 && J(r.gio[0].topping) === J([{ ma: 'TD', so_phan: 1 }]) && J(r.gio[1]) === J(g[1]) && r0.bo === 0, J(r)];
   });
+  await thu('C4 boToppingKhongCon (soát vòng 1): dòng sửa trùng dòng ĐỨNG SAU → gộp làm một (khoaDong duy nhất trên cả giỏ)', () => {
+    const g = [{ ma: 'TPN', so_luong: 1, ghi_chu: '', topping: [{ ma: 'CU', so_phan: 1 }] }, { ma: 'TPN', so_luong: 2, ghi_chu: '' }, { ma: 'TLB', so_luong: 1, ghi_chu: '' }];
+    const r = G.boToppingKhongCon(g, MENU);
+    const khoa = r.gio.map(G.khoaDong);
+    return [r.bo === 1 && r.gio.length === 2 && r.gio[0].so_luong === 3 && !('topping' in r.gio[0]) && r.gio[1].ma === 'TLB' && new Set(khoa).size === khoa.length, J(r)];
+  });
   await thu('C4 trangThaiDong: topping con_hang false → topHet + không thanh toán được; topping con_hang null vẫn bán', () => {
     const a = G.trangThaiDong({ ma: 'TPN', so_luong: 1, ghi_chu: '', topping: [{ ma: 'TY', so_phan: 1 }, { ma: 'KT', so_phan: 1 }] }, MENU);
     const b = G.trangThaiDong({ ma: 'TPN', so_luong: 1, ghi_chu: '', topping: [{ ma: 'TNT', so_phan: 1 }] }, MENU);
@@ -136,6 +142,13 @@ const MENU_CU = [{ ma: 'TPN', ten: 'Trà Phổ Nhĩ', nhom: 'tea', nhom_ten: 'Tr
     const day = 'x'.repeat(195);
     return [a === 'Ít đá' && b === 'Ít đá, Ít ngọt' && o === 'Ít ngọt, để riêng' && G.ghiChuNhanhCo(b, 'Ít ngọt') && !G.ghiChuNhanhCo(o, 'Ít đá') && !G.ghiChuNhanhCo('Ít đá hơn', 'Ít đá')
       && G.doiGhiChuNhanh(day, 'Ít đá') === day && G.doiGhiChuNhanh('x'.repeat(191), 'Ít đá').length === 198, J([a, b, o])];
+  });
+  await thu('A3 nút ghi chú nhanh CÓ dấu phẩy (soát vòng 1, vd "Ít đá, ít ngọt"): sáng sau khi chạm · chạm lại bỏ đúng nút · không ghép hai lần', () => {
+    const n = 'Ít đá, ít ngọt';
+    const a = G.doiGhiChuNhanh('', n);
+    const b = G.doiGhiChuNhanh(a + ', để riêng', n);
+    const c = G.doiGhiChuNhanh('Nóng, ' + a, n);
+    return [a === 'Ít đá, ít ngọt' && G.ghiChuNhanhCo(a, n) && b === 'để riêng' && c === 'Nóng' && !G.ghiChuNhanhCo('Ít đá', n) && !G.ghiChuNhanhCo('ít ngọt, Ít đá', n), J([a, b, c])];
   });
 
   // ── A4 ──
@@ -193,6 +206,7 @@ const MENU_CU = [{ ma: 'TPN', ten: 'Trà Phổ Nhĩ', nhom: 'tea', nhom_ten: 'Tr
   k('C6 AnhMon là chỗ DUY NHẤT dựng URL ảnh POS (duongAnhMon), không tự ghép /api/pos/products/anh', /duongAnhMon\(/.test(monO) && !/api\/pos\/products\/anh/.test(['src/components/MonO.jsx', 'src/pages/TrangMon.jsx', 'src/pages/GioHang.jsx', 'src/pages/Menu.jsx', 'src/menuLoc.js'].map((f) => boCT(docTho(f))).join('\n')));
   k('C6 ảnh lớn: loading lazy + decoding async + alt tên món + object-fit cover (topping.css)', /loading="lazy"/.test(monO) && /decoding="async"/.test(monO) && /alt=\{mon\.ten\}/.test(monO) && /object-fit:\s*cover/.test(docTho('src/giaoDien/topping.css')) && /object-position:\s*center/.test(docTho('src/giaoDien/topping.css')));
   k('C6 public/sw.js KHÔNG đổi (băm như gốc 8c43c49)', crypto.createHash('sha256').update(docTho('public/sw.js')).digest('hex').slice(0, 16) === SW_BAM, crypto.createHash('sha256').update(docTho('public/sw.js')).digest('hex').slice(0, 16));
+  k('C4 giỏ (soát vòng 1): lời "Hết hàng" / "Không còn" của MÓN xét chính món (con_hang false / không còn), không suy từ conBan (topping hết / mất)', /con_hang === false/.test(gioHang) && !/conBan/.test(gioHang));
   k('C topping.css nhập ĐÚNG một lần (main.jsx)', (docTho('src/main.jsx').match(/giaoDien\/topping\.css/g) || []).length === 1 && !/topping\.css/.test(['src/App.jsx', 'src/pages/TrangMon.jsx', 'src/pages/GioHang.jsx'].map(docTho).join('')));
   k('B api.js không đổi (băm như gốc 8c43c49 — không lối fetch mới cho ảnh)', crypto.createHash('sha256').update(docTho('src/api.js')).digest('hex').slice(0, 16) === '24451168289661bf');
 
@@ -370,6 +384,14 @@ async function trinhDuyet(pw) {
     await doi(t, async () => (await t.locator('.reorder-btn').count()) > 0);
     await t.locator('.reorder-btn').first().click();
     k('B4 "Đặt lại" mang topping còn bán (Táo đỏ ×2), bỏ topping không còn, vẫn thêm ly', await doi(t, async () => { const g = await gioMay(t); return g.length === 1 && J(g[0].topping) === J([{ ma: 'TD', so_phan: 2 }]) && g[0].ghi_chu === 'Ít đá'; }), J(await gioMay(t)));
+  });
+
+  them('mon-het-va-topping-het', { gio: [{ ma: 'TPN', so_luong: 1, ghi_chu: '', topping: [{ ma: 'TY', so_phan: 1 }] }],
+    S0: S0({ menu: MENU.map((m) => (m.ma === 'TPN' ? { ...m, con_hang: false } : m)) }) }, async ({ t }) => {
+    await mo(t, '/giohang');
+    await doi(t, async () => (await t.locator('#cart .cart-item').count()) === 1);
+    const chu = await t.locator('#cart .cart-item').first().innerText();
+    k('C4 (soát vòng 1) món hết + topping cũng hết → giỏ báo CẢ "Hết hàng" của món lẫn "Hết Tuyết Yến"', /Hết hàng/.test(chu) && /Hết Tuyết Yến/.test(chu), chu);
   });
 
   them('pos-cu', { gio: [], S0: { menu: MENU_CU } }, async ({ t }) => {

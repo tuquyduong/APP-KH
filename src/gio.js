@@ -97,15 +97,20 @@ export function boTopping(gio, i, ma) {
   const d = gio[i];
   return chenDong(xoaDong(gio, i), dong(d.ma, d.so_luong, d.ghi_chu, (d.topping || []).filter((t) => t.ma !== ma)), i);
 }
-/** Bỏ khỏi giỏ các mã topping không còn trong toppingCua của món (món còn trên menu) → { gio, bo: số topping đã bỏ }. Gộp dòng trùng sau khi bỏ. */
+/** Nối dòng `d` vào `g`; đã có dòng cùng khoaDong (đứng trước HAY sau dòng vừa sửa) → cộng số lượng vào dòng đó. */
+function gopDong(g, d) {
+  const i = timDong(g, d);
+  return i < 0 ? [...g, d] : g.map((x, j) => (j === i ? { ...x, so_luong: kep(x.so_luong + d.so_luong) } : x));
+}
+/** Bỏ khỏi giỏ các mã topping không còn trong toppingCua của món (món còn trên menu) → { gio, bo: số topping đã bỏ }. Gộp dòng trùng sau khi bỏ (trên CẢ giỏ). */
 export function boToppingKhongCon(gio, ds) {
   let bo = 0;
   const ra = gio.reduce((g, d) => {
     const mon = (ds || []).find((m) => m.ma === d.ma);
     const con = mon && d.topping ? d.topping.filter((t) => toppingCua(mon).some((x) => x.ma === t.ma)) : null;
-    if (!con || con.length === d.topping.length) return [...g, d];
+    if (!con || con.length === d.topping.length) return gopDong(g, d);
     bo += d.topping.length - con.length;
-    return themMon(g, d.ma, d.so_luong, d.ghi_chu, con);
+    return gopDong(g, dong(d.ma, d.so_luong, d.ghi_chu, con));
   }, []);
   return { gio: bo ? ra : gio, bo };
 }
@@ -151,12 +156,20 @@ export function giaHinhDung(mon, hangToi, soLuong, topping = [], hangTop = () =>
 export const hangTopCua = (tt, maGv, hangToi) => (ma) => (tt && tt.pha === 'dang' && maGv && maGv.has(ma) ? null : hangToi);
 
 const phanGhiChu = (o) => String(o || '').split(',').map((x) => x.trim()).filter(Boolean);
-/** Ghi chú có chứa đúng phần chữ `chu` không (các phần tách bằng dấu phẩy) — nút ghi chú nhanh sáng theo chữ trong ô. */
-export const ghiChuNhanhCo = (o, chu) => phanGhiChu(o).includes(chu);
-/** Chạm nút ghi chú nhanh: có → bỏ đúng phần đó; chưa có → ghép ", " ở cuối, vượt GHI_CHU_TOI_DA thì giữ nguyên. */
+/** Vị trí các phần của nút `chu` (nút quán cài có thể chứa dấu phẩy, vd "Ít đá, ít ngọt") nằm liền nhau trong `phan`; không có → -1. */
+function viTriNut(phan, chu) {
+  const cp = phanGhiChu(chu);
+  if (!cp.length) return -1;
+  for (let i = 0; i + cp.length <= phan.length; i += 1) if (cp.every((x, j) => phan[i + j] === x)) return i;
+  return -1;
+}
+/** Ghi chú có chứa đúng chữ nút `chu` không (so theo phần tách bằng dấu phẩy) — nút ghi chú nhanh sáng theo chữ trong ô. */
+export const ghiChuNhanhCo = (o, chu) => viTriNut(phanGhiChu(o), chu) >= 0;
+/** Chạm nút ghi chú nhanh: có → bỏ đúng các phần của nút; chưa có → ghép ", " ở cuối, vượt GHI_CHU_TOI_DA thì giữ nguyên. */
 export function doiGhiChuNhanh(o, chu) {
   const phan = phanGhiChu(o);
-  if (phan.includes(chu)) return phan.filter((x) => x !== chu).join(', ');
-  const moi = [...phan, chu].join(', ');
+  const i = viTriNut(phan, chu);
+  if (i >= 0) return [...phan.slice(0, i), ...phan.slice(i + phanGhiChu(chu).length)].join(', ');
+  const moi = [...phan, ...phanGhiChu(chu)].join(', ');
   return moi.length <= GHI_CHU_TOI_DA ? moi : String(o || '');
 }
