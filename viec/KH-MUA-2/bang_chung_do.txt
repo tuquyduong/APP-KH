@@ -31,9 +31,18 @@ cong_cu/thu_KHND3e.js trên gốc:
 cong_cu/thu_KHKHOP1.js trên gốc:
   ✗ A2 KH-MUA-2 (v23): canTuPos có 'GET /giao/cai-dat' co:true (không token) có hàm gọi ở /kiemkhop; dòng 'POST /gio/phi-giao' đã bỏ — ca TĨNH
 51 đạt · 1 hỏng
+cong_cu/thu_KHTOPPING1.js trên gốc (bài canh băm cả api.js — phiếu D1 buộc thêm hàm):
+  ✗ B KH-MUA-2: api.js thêm layCaiDatGiao / baoPhiGiao qua goi (cuối tệp, ghi tên việc)
+37 đạt · 1 hỏng
+cong_cu/thu_KHVC2.js trên gốc (bài canh nguyên dòng `tuy`):
+  ✗ B5 KH-MUA-2: Thanh toán giao dùng vouchersGiao (App.jsx tính bằng dsGui(…, { giao: true }))
+  ✗ B5 Thanh toán đồ uống: tuy = { maGiam, vouchers } (tại quầy); thẻ / nạp: KHONG_MA
+27 đạt · 2 hỏng
 
 == Số ca trên code ĐÃ VÁ, KHONG_TRINH_DUYET=1 (đúng số GitHub đếm — CLAUDE.md §9) ==
 SỐ CA cong_cu/thu_KHMUA2.js: 39
 SỐ CA cong_cu/thu_KHMUA1.js: 57
 SỐ CA cong_cu/thu_KHND3e.js: 24
 SỐ CA cong_cu/thu_KHKHOP1.js: 52
+SỐ CA cong_cu/thu_KHTOPPING1.js: 38
+SỐ CA cong_cu/thu_KHVC2.js: 29
