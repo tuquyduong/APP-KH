@@ -72,8 +72,8 @@ const MA_MOI = ['MAT_KHAU_SAI', 'MAT_KHAU_YEU', 'MAT_KHAU_TRUNG_SDT', 'CAN_MAT_K
   const cua = (c) => CTP.CAN_TU_POS.find((x) => x.cua === c && x.co === true && !x.truong.length);
   const truong = (t) => CTP.CAN_TU_POS.find((x) => x.cua === 'GET /toi' && x.truong.includes(t));
   k('D2 canTuPos: POST /dang-nhap/mat-khau, PUT /mat-khau co: true', !!cua('POST /dang-nhap/mat-khau') && !!cua('PUT /mat-khau'));
-  k('D2 canTuPos: GET /toi khach.co_mat_khau (co: true) · khach.co_pin (trường mới chờ POS: co: true, moi: true — khuôn canTuPos)', !!truong('khach.co_mat_khau') && truong('khach.co_mat_khau').co === true
-    && !!truong('khach.co_pin') && truong('khach.co_pin').co === true && truong('khach.co_pin').moi === true);
+  k('D2 canTuPos: GET /toi khach.co_mat_khau (co: true) · khach.co_pin (co: false, moi: true — trường mới đã xin POS, chưa có trong hợp đồng)', !!truong('khach.co_mat_khau') && truong('khach.co_mat_khau').co === true
+    && !!truong('khach.co_pin') && truong('khach.co_pin').co === false && truong('khach.co_pin').moi === true);
   await thu('D3 mã lỗi mới: POS không kèm lời → câu danh mục riêng (không câu chung) · có lời → nguyên lời', () => {
     const chung = ND.nd('loi.chung');
     const sai = MA_MOI.filter((c) => { const x = DD.loiTheoCode(c, ''); return !x || x === chung || x !== ND.nd(`loi.${c}`); });
