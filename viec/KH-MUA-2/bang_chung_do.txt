@@ -1,0 +1,39 @@
+KH-MUA-2 — bằng chứng đỏ trên gốc (be0e5df = PHIEU: KH-MUA-2), chạy KHONG_TRINH_DUYET=1 trên bản xuất `git archive be0e5df` + bài thử của HEAD
+(phần trình duyệt chạy ở máy làm việc, kết quả ở trang_thai.md).
+
+== cong_cu/thu_KHMUA2.js (bài MỚI) trên gốc: 4 đạt · 36 hỏng ==
+  ✗ src/giaoHang.js nạp được  — Cannot find module '…/src/giaoHang.js'
+  ✗ A1 docCaiDat … / A2 ghepGhiChu … / A3 kiemNguoiNhan … / A4 docBaoPhi, conHan, duocTra … / A5 địa chỉ đã giao (4 ca) / A6 buocGiao  — G.<hàm> is not a function
+  ✗ A5 luuMay: Đăng xuất (xoaTatCa) xoá kh_dia_chi_giao
+  ✗ A5 luuMay: người đăng nhập sau KHÁC khách → xoá kh_dia_chi_giao
+  ✗ A6/C2 buocTienTrinh(tt, { giao }) vẽ 5 bước giao theo giao.trang_thai  — [3,2,2]
+  ✗ C1 docGiao / docDon …
+  ✗ B4 thanBaoGia có giao → cach_nhan "giao" + giao {…}  — {"mon":[…],"vouchers":["SHIP10"],"cach_nhan":"tai_quan"}
+  ✗ B6 thanDatDon giữ khối giao …  — {"mon":[…],"cach_nhan":"tai_quan","cach_tra":"qr",…}
+  ✗ Cấm: bản ghi lần gửi (kh_don_gui) trên kho KHÔNG có ma_bao_phi / SĐT người nhận …
+  ✗ B4 voucherGio.dsGui: giao → GIỮ voucher ship  — ["GIAM5"]
+  ✗ B7 viecLoiGiao …
+  ✗ D1 api.js: layCaiDatGiao / baoPhiGiao · ✗ D1 '/giao/cai-dat' là cửa công khai
+  ✗ D2 canTuPos (2 ca) · ✗ D2 trang /kiemkhop có hàm gọi 'GET /giao/cai-dat'
+  ✗ D3/B7 LOI_DU_PHONG + danh mục loi.<mã> …  — BAO_PHI_KHONG_HOP_LE,…,CHUA_GIAO
+  ✗ E1 mọi chữ mới là mục SỬA ĐƯỢC (gh.*) · ✗ E1 gh.pos · ✗ E1 "Sắp có" đã bỏ · ✗ E1 giaoHang.js đăng ký ở index.js
+  ✗ E2 giao_hang.css (K9, main.jsx) · ✗ E2 lớp gh- · ✗ B5 hộp lưu ý trước nút đặt
+4 đạt · 36 hỏng
+
+== Bài CŨ đổi có chủ đích — mỗi bài có ca thuần ĐỎ trên gốc (bài học KH-TOPPING-1 A11) ==
+cong_cu/thu_KHMUA1.js trên gốc:
+  ✗ B1 chữ nút giao gh.nhan.km / gh.nhan.phu ("Giao qua Ahamove"), không "Sắp có"; "đọc số đơn"; không "GHN"; không "suất"
+56 đạt · 1 hỏng
+cong_cu/thu_KHND3e.js trên gốc:
+  ✗ A4 KH-MUA-2: tt.nhan.giao.phu ("Sắp có") đã bỏ, thay bằng gh.nhan.km / gh.nhan.phu
+  (2 ca B1 so lịch sử git cũng đỏ ở bản xuất vì bản xuất không có .git — không tính)
+21 đạt · 3 hỏng
+cong_cu/thu_KHKHOP1.js trên gốc:
+  ✗ A2 KH-MUA-2 (v23): canTuPos có 'GET /giao/cai-dat' co:true (không token) có hàm gọi ở /kiemkhop; dòng 'POST /gio/phi-giao' đã bỏ — ca TĨNH
+51 đạt · 1 hỏng
+
+== Số ca trên code ĐÃ VÁ, KHONG_TRINH_DUYET=1 (đúng số GitHub đếm — CLAUDE.md §9) ==
+SỐ CA cong_cu/thu_KHMUA2.js: 39
+SỐ CA cong_cu/thu_KHMUA1.js: 57
+SỐ CA cong_cu/thu_KHND3e.js: 24
+SỐ CA cong_cu/thu_KHKHOP1.js: 52
