@@ -183,4 +183,13 @@ CHƯA SOÁT ĐƯỢC: npm test, --day-du, cổng chay, 16 đột biến trình d
 BÀI HỌC: NGUYÊN TẮC — vá mục "nghi ngờ" vẫn phải có ca / đột biến; dọn lời báo thì chỉ dọn lời của mình (state riêng), không xoá trạng thái dùng chung; KHOÁ (đề xuất) — đổi CSS / chữ trên màn đã có ảnh so_anh/ thì bộ kiểm đòi ảnh mới hơn.
 
 ## Sửa vòng 3 (vòng sửa cuối — tối đa 3)
+| Lỗi soát | Vá | Ca thử | Đột biến |
+|---|---|---|---|
+| chọn Giao xoá MỌI lời báo | lời NGOAI_GIO_GIAO là state riêng `loiGio` (ThanhToan); chọn Giao chỉ xoá `loiGio` | het-hang-roi-chon-giao (ĐỎ trên code trước vá); ngoai-gio-bao-phi: chọn lại Giao → lời ngoài giờ mất | VS-CHON-GIAO-XOA-MOI-LOI-BAO · BV-LOI-NGOAI-GIO-KHONG-MAT |
+| dòng phí Theo dõi đơn không ca / man sai | mục riêng `gh.td.phi` (man Theo dõi đơn) | theo-doi: "Phí giao 18.000đ" trong .the-tong; E1 thiếu gh.td.phi (ĐỎ trên code trước vá) | BV-THEO-DOI-KHONG-DONG-PHI |
+| ảnh so_anh cũ | chụp lại 3 ảnh 390 sau vòng 3 | — | — |
+| tiêu đề bang_chung_do bị đè | khôi phục | — | — |
+Ghi lại (nghi ngờ, giữ nguyên có chủ ý): `ghiDiaChiDaGiao` luôn giữ chi tiết cũ khi chi tiết mới rỗng — kể cả khách cố ý để trống lần này (không phân biệt được với "tải lại trang"); chip vẫn sửa được ô chi tiết trước khi đặt.
+Khối "chưa rõ" của Thanh toán không dòng phí (như cũ không dòng giảm — chỉ món + tổng).
+`cong_cu/thu_KHMUA2.js` sau vá vòng 3: 214 đạt · 0 hỏng (trình duyệt) · 41 đạt KHONG_TRINH_DUYET=1 (trước vá: 212 đạt · 2 hỏng).
 
