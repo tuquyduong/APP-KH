@@ -149,4 +149,24 @@ CHƯA SOÁT ĐƯỢC: npm test (quá 10 phút), --day-du, cổng chay, 24 đột
 BÀI HỌC: NGUYÊN TẮC — bản vá "bỏ dữ liệu khỏi kho" phải tra mọi chỗ đọc dữ liệu đó + ca "tải lại rồi mới dùng"; KHOÁ — cờ một lần cấp module có ca "mở lần hai trong cùng trang → hết cờ" + đột biến BV-; NGUYÊN TẮC — "nhớ" không đè trường đã có bằng rỗng.
 
 ## Sửa vòng 2
+| Lỗi soát | Vá | Ca thử | Đột biến |
+|---|---|---|---|
+| chi tiết đã nhớ bị đè bằng rỗng (sau tải lại) | `ghiDiaChiDaGiao`: chi tiết rỗng → giữ chi tiết cũ của cùng địa chỉ | A5 "(soát vòng 2) … GIỮ chi tiết cũ" (pure, ĐỎ trên code trước vá) | VS-DE-CHI-TIET-BANG-RONG |
+| đường chi_tiet → địa chỉ đã giao không ca | (code đúng) | luong-chinh-390: đơn vừa đặt giao xong cùng trang → kh_dia_chi_giao có "Tầng 3, phòng 302" (ca gác) | VS-CHI-TIET-KHONG-GHI-KHI-DA-GIAO |
+| cờ mở Giao một lần không ca | (code đúng) | tao-ma-moi-giao: mở Thanh toán lần hai cùng trang → "Lấy tại quầy" (ca gác) | BV-CO-MO-GIAO-KHONG-XOA |
+| số K1 bảng vòng 1 | sửa theo lần chạy của người soát (38/1 · 198/7) | — | — |
+| nút < 44 px | min-height 44px cho .gh-chip/.gh-dung/.gh-sua/.gh-doi/.gh-ve-quay/.gh-goi | E2 "(soát vòng 2) min-height ≥ 44px" (ĐỎ trên code trước vá: 40,40) | — |
+| (nghi ngờ) Theo dõi đơn không hoa_don thiếu dòng phí | thêm dòng "Phí giao" (giao.phi) trước Tổng khi không có tờ POS | — | — |
+| (nghi ngờ) lời ngoài giờ còn khi chọn lại Giao | chọn Giao xoá thongBao | — | — |
+Không làm: nút trả bật thoáng qua trước khi /giao/cai-dat về khi mở sẵn Giao (cửa sổ ngắn; POS vẫn cùng giỏ — Phát hiện nhỏ).
+
+### Kiểm sau vòng 2
+- `cong_cu/thu_KHMUA2.js` đủ trình duyệt: 209 đạt · 0 hỏng · KHONG_TRINH_DUYET=1: 41 đạt (SỐ CA cập nhật trong bang_chung_do.txt).
+- `npm test -- --day-du`: 74 đạt · 0 hỏng.
+- `node viec/KH-MUA-2/dot_bien_tay.js --trinh-duyet`: 27/27 — TẤT CẢ ĐỘT BIẾN BỊ BẮT (2 đột biến cũ cập nhật chỗ vá theo code vòng 2).
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . be0e5df^ HEAD viec/KH-MUA-2`:
+✓ CỔNG CHẠY ĐẠT
+- `cong.js tinh`: vẫn 4 dòng ✗ [A6] chờ chủ quán (Câu hỏi 1).
+
+HEAD ĐÃ KIỂM: dc2e98e
 
