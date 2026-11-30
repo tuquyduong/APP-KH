@@ -32,7 +32,7 @@ const TRINH_DUYET = [
   ['VS-AUTOCOMPLETE-SAI-LOAI', [[DN, '<OMatKhau id="mat-khau" ac="current-password"', '<OMatKhau id="mat-khau" ac="new-password"']]],
   ['VS-QUEN-PIN-VAN-BAT-DAT-MK', [[MP, 'buocSauMa(khach.co_mat_khau === true, true)', 'buocSauMa(khach.co_mat_khau === true, false)']]],
   ['BV-TOKEN-TAM-GHI-VAO-MAY', [[DN, 'datTokenTam(r.token); khachTam.current', 'luuToken(r.token); khachTam.current']]],
-  ['BV-ROI-MAN-GIU-TOKEN-TAM', [[DN, 'if (khachTam.current && !daXong.current) xoaToken();', '']]],
+  ['BV-ROI-MAN-GIU-PHIEN-TAM', [[DN, 'if (khachTam.current && !daXong.current) xoaToken();', '']]],
   ['BV-PIN-BAT-BUOC-BACK-DONG', [['src/components/PinBatBuoc.jsx', "window.addEventListener('popstate', giu);", '']]],
   ['VS-CAN-PIN-CU-SAU-NAP-HOI-PIN-CU', [[PS, "if (e.code === 'CAN_PIN_CU' && khiCoPin)", "if (e.code === 'CAN_PIN_CU' && false)"]]],
 ];
