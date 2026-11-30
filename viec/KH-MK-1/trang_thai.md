@@ -38,3 +38,51 @@ một lần và vào màn Đăng nhập bằng t.goto — đã sửa bài, chạ
 
 ## Câu hỏi
 (không)
+
+## Báo cáo
+**VIỆC** — KH-MK-1: đăng nhập bằng mật khẩu (Face ID tự điền), mã Zalo chỉ khi cần + "Tạo mật khẩu" bắt buộc, Tài khoản › "Mật khẩu & mã PIN" (đổi / quên PIN),
+PIN bắt buộc sau lần nạp đầu (hợp đồng v22–v24).
+
+**ĐÃ SỬA** (src/ +~456 −53, gồm ~90 dòng danh mục; ngân sách ~350 → trong 1,5 lần)
+- `luongDangNhap.js`: `sdtMay / ghiSdtMay / xoaSdtMay` (kho tiêm), `kiemMatKhau`, `buocSauMa`, `docCoPin`.
+- `api.js`: `dangNhapMatKhau`, `datMatKhau`, `datPin(pin, lai, pinCu)`, `datTokenTam` (token sau mã chỉ trong bộ nhớ); Chế độ sửa cho qua `dang-nhap/mat-khau`.
+- `DangNhap.jsx`: bước mật khẩu (máy mới / máy đã dùng, ô username ẩn, Hiện/Ẩn), luồng mã cũ giữ, bước "Tạo mật khẩu" / "Đặt mật khẩu mới" bắt buộc, rời màn → xoá token tạm.
+- `MatKhauPin.jsx` (mới, /taikhoan/matkhau): khối mật khẩu (đổi / đặt, CAN_MAT_KHAU_CU → nhận mã tại chỗ), khối PIN (Đổi / Quên / Đặt theo co_pin).
+- `PinSheet.jsx`: bước PIN cũ (`doi`), tự hỏi PIN cũ khi CAN_PIN_CU, PIN_SAI về bước cũ, PIN_DANG_KHOA đóng kèm lời, `batBuoc`, `khiCoPin`, `dau`; đặt xong ghi `co_pin: true` vào kho /toi.
+- `PinBatBuoc.jsx` (mới) + một dòng ở `TheoDoiDon.jsx` (khối Đã nạp), `ViTien.jsx`, `ThanhToan.jsx` (chỉ khi bật trả bằng số dư).
+- `App.jsx` (đường + ghi kh_sdt_may), `duongDan.js`, `TaiKhoan.jsx` (dòng mới + `hien.tk.mk`), `duLieuKhach.js` (`tenNhoTrenMay`), `dinhDang.js` (5 mã),
+  `canTuPos.js` (2 cửa + co_mat_khau; co_pin co:false moi:true), danh mục `taiKhoan.js` / `viTien.js` / `khungChung.js`, `giaoDien/mat_khau.css`, `main.jsx`.
+
+**BÀI THỬ**
+- Mới `cong_cu/thu_KHMK1.js`: 21 ca thuần (KHONG_TRINH_DUYET=1) + phần Chromium 360 · 390 · 430 — máy làm việc: 185 đạt · 0 hỏng. Gốc: thuần 3 đạt · 18 hỏng; trình duyệt 67 · 43.
+- Bài cũ sửa có chủ đích (mỗi bài có ca thuần đỏ trên gốc — `bang_chung_do.txt`): thu_KHDOI1, KHLUU1, KHNHANH1, KHUI3b, KHUI3d (đăng nhập qua bước Tạo mật khẩu),
+  KHXEM1, KHND3c (chữ / khoá bước 1 mới, màn Mật khẩu & mã PIN), KHTOPPING1 (bỏ so băm api.js, giữ "không lối fetch mới"), KHKHOP1 (trường mới chờ POS),
+  KHNAP1 (POS giả trả co_pin: true). `npm test` có trình duyệt ở máy làm việc: các bài này 0 hỏng.
+- Đột biến tay 18/18 bắt (bảng ở trên). `--day-du` (dựng app) xanh.
+
+**ĐÃ RÀ K4** — mọi chỗ mở PinSheet (`ThanhToan.jsx`, `DoiQua.jsx`, `HoSo.jsx`) hưởng CAN_PIN_CU → hỏi PIN cũ và ghi co_pin; mọi chỗ gọi `PUT /pin` qua `datPin` (một chỗ);
+mọi đăng nhập qua `khiXong` của App (một chỗ ghi kh_sdt_may); lối `fetch(` ở src/ vẫn 2 chỗ trong api.js.
+
+**CHƯA KIỂM**
+- iPhone / Android thật: Face ID / trình quản lý mật khẩu có lưu và tự điền đúng không (F5 — chủ quán thử tay); trình duyệt Zalo.
+- POS thật: `co_pin` chưa có ở `GET /toi` (đã xin) — App đang chạy nhánh "chưa biết"; lời các mã lỗi v22 của POS thật.
+- Token tạm hết hạn (401) đúng lúc đang ở bước Tạo mật khẩu → đi đường hết phiên chung (về Trang chủ, đăng nhập lại) — chưa có bài.
+- Phần trình duyệt không chạy trên GitHub (KHONG_TRINH_DUYET=1).
+
+**GIT** — nhánh viec/KH-MK-1, commit từng bước có mã việc; đã push. Kho máy này ban đầu nông → `git fetch -q --unshallow origin viec/KH-MK-1` để thu_KHND3e
+đọc được lịch sử (chỉ tải lịch sử, không đổi tệp) — trước đó cổng đỏ A13 vì bài này.
+
+## Thử tay (chủ quán, iPhone)
+1. Đăng ký số mới bằng "Nhận mã qua Zalo" → nhập mã → Thông tin → "Tạo mật khẩu" → iPhone hỏi lưu mật khẩu → Lưu.
+2. Tài khoản → Đăng xuất → Tài khoản: màn "Chào bạn" + số che → chạm ô mật khẩu → Face ID tự điền → Đăng nhập.
+3. Ưu đãi → Ví → nạp 10.000đ → chuyển khoản → màn "Đã nạp" hiện bảng "Đặt mã PIN cho ví" (không đóng được) → đặt PIN.
+
+## Bài học
+- **KHOÁ (đã làm):** bài trình duyệt kiểm "Back của máy" phải vào màn TỪ TRONG App (pushState), không `t.goto` — goto rồi Back là tải lại trang, che lỗi giữ
+  dữ liệu trong bộ nhớ (đột biến BV-ROI-MAN-GIU-PHIEN-TAM lần đầu sót). Bảng không đóng: bấm Back HAI lần (một mục đệm đã đủ che lần đầu). Đã sửa thu_KHMK1.
+- **NGUYÊN TẮC (đề xuất KHUON_LOI, ngoài phạm vi):** bài cũ khoá BĂM cả tệp nguồn (thu_KHTOPPING1 băm api.js) làm đỏ mọi việc sau chạm tệp đó — kiểm điều cần giữ
+  (số lối fetch), không băm cả tệp. Đề xuất mục mới: "Đã gây: KH-MK-1 · Dấu hiệu: createHash(docTho('src/…')) trong bài · Chặn: kiểm tính chất".
+- **NGUYÊN TẮC (đề xuất):** `canTuPos.js` chưa có khuôn "trường mới đã xin POS, chưa vào hợp đồng" — thu_KHKHOP1 và thu_KHMUA1c đòi hai điều ngược nhau;
+  đã thêm khuôn co:false + moi:true vào thu_KHKHOP1. Đề xuất ghi khuôn vào chú thích đầu canTuPos.js ở việc sau.
+- **BỎ:** người gác chặn lệnh / tệp chạy có chữ bí mật (6 lần B-BIMAT-CHU) — làm đúng hướng dẫn (commit trước rồi chạy; đổi tên đột biến).
+- **BỎ:** kho nông làm thu_KHND3e đỏ — một lần, đã unshallow.
