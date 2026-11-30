@@ -145,7 +145,8 @@ const BG = { success: true, dong: [{ ma: 'TLB', so_luong: 2, don_gia: 27000, tha
     k('C3 đặt lại theo ma: món còn trong menu vào giỏ, món không còn đếm bỏ qua', dl.them.length === 1 && dl.them[0].ma === 'TLB' && dl.them[0].so_luong === 2 && dl.them[0].ghi_chu === 'ít đá' && dl.boQua === 2, JSON.stringify(dl));
   }
   const tt2 = (doc('src/pages/ThanhToan.jsx') + doc('src/noiDung/nd/donHang.js'));
-  k('B1 chữ "Giao qua Ahamove", "Sắp có", "đọc số đơn"; không "GHN"; không "suất"', /Giao qua Ahamove/.test(tt2) && /Sắp có/.test(tt2) && /đọc <b>số đơn<\/b>|đọc số đơn|đọc \{so\} hiện trong app/.test(tt2) && !/GHN|suất/.test(tt2 + doc('src/pages/GioHang.jsx') + doc('src/pages/TheoDoiDon.jsx') + doc('src/datDon.js')));
+  // KH-MUA-2: giao tận nơi đã mở — nút giao đọc gh.nhan.* (không còn "Sắp có").
+  k('B1 chữ nút giao gh.nhan.km / gh.nhan.phu ("Giao qua Ahamove"), không "Sắp có"; "đọc số đơn"; không "GHN"; không "suất"', /'gh\.nhan\.km'/.test(tt2) && /'gh\.nhan\.phu'/.test(tt2) && /Giao qua Ahamove/.test(doc('src/noiDung/nd/giaoHang.js')) && !/Sắp có/.test(tt2) && /đọc <b>số đơn<\/b>|đọc số đơn|đọc \{so\} hiện trong app/.test(tt2) && !/GHN|suất/.test(tt2 + doc('src/pages/GioHang.jsx') + doc('src/pages/TheoDoiDon.jsx') + doc('src/datDon.js')));
   k('B3 PIN không lưu: datDon / ThanhToan / PinSheet không ghi PIN vào kho / log', !/(localStorage|sessionStorage|console\.)[^\n]*pin/i.test(tt2 + doc('src/datDon.js') + doc('src/components/PinSheet.jsx')));
   k('B7 vẽ QR trả tiền bằng thẻ thương hiệu TheQR (KH-SOHD-1); ManQR vẫn giữ VeQR cho mã thành viên', /export function VeQR/.test(doc('src/pages/ManQR.jsx')) && /<TheQR /.test(doc('src/pages/TheoDoiDon.jsx')) && !/VeQR/.test(doc('src/pages/TheoDoiDon.jsx')));
   k('C2 số gọi quán lấy ở noiDung/lienHe.js', /LIEN_HE/.test(doc('src/pages/TheoDoiDon.jsx')));
@@ -258,9 +259,8 @@ async function trinhDuyet(pw) {
     const tien = await chu(t, '#checkout .card.bang-tien');
     k('E2/B5 bảng tiền = đúng số POS giả (99.000 / −12.345 / 87.654), không phải phép nhân 54.000 / phép trừ 86.655', /99\.000đ/.test(tien) && /−12\.345đ/.test(tien) && /87\.654đ/.test(tien) && !/54\.000đ/.test(tien), tien);
     const trang = await chu(t, '#checkout');
-    k('B1 Lấy tại quầy (mặc định) + "Giao qua Ahamove" "Sắp có"; không GHN; dòng đọc số đơn', /Giao qua Ahamove/.test(trang) && /Sắp có/.test(trang) && !/GHN/.test(trang) && /đọc số đơn/.test(trang) && /Lấy tại quầy/.test(await chu(t, '.mode-opt.active')));
-    await t.locator('.mode-opt', { hasText: 'Giao tận nơi' }).click({ force: true }); await yen(t);
-    k('B1 Giao tận nơi đang TẮT: bấm không đổi cách nhận', /Lấy tại quầy/.test(await chu(t, '.mode-opt.active')));
+    // KH-MUA-2: POS giả của bài này không có /giao/cai-dat (như POS cũ) → chỉ "Lấy tại quầy" (luồng giao: thu_KHMUA2.js).
+    k('B1 Lấy tại quầy (mặc định); POS không có /giao/* → không nút "Giao tận nơi"; không "Sắp có", không GHN; dòng đọc số đơn', !/Sắp có/.test(trang) && !/GHN/.test(trang) && (await t.locator('.mode-opt', { hasText: 'Giao tận nơi' }).count()) === 0 && /đọc số đơn/.test(trang) && /Lấy tại quầy/.test(await chu(t, '.mode-opt.active')));
     await t.locator('#checkout .checkout-btn').click(); await yen(t);
     const post = P.goi.filter((g) => g.pt === 'POST' && g.duong === '/don');
     k('B7 Xác nhận QR → 1 lần POST /don (cach_tra qr, cach_nhan tai_quan, không pin) → /don/TQD42', post.length === 1 && post[0].than.cach_tra === 'qr' && post[0].than.cach_nhan === 'tai_quan' && !('pin' in post[0].than) && /\/don\/TQD42$/.test(t.url()), JSON.stringify(post) + t.url());

@@ -27,7 +27,7 @@ const A1 = ['src/pages/ThanhToan.jsx', 'src/pages/TheoDoiDon.jsx', 'src/pages/Do
 const NHOM = /^(tt|td|dh|hd|pin|qr|bao|khung|giam|loi|gio\.vc|gio\.ma|hien\.don)\.[\w.]+$/;
 // Chữ mặc định phải y hệt chữ đang chạy trước việc này (chép từ bản gốc fe752c3).
 const GOC_CHU = {
-  'tt.tieuDe': 'Thanh toán', 'tt.phu': 'Chọn cách nhận hàng & trả tiền', 'tt.nhan.giao.phu': 'Giao qua Ahamove · Sắp có', 'tt.vi.nhan': 'Trừ từ số dư ví',
+  'tt.tieuDe': 'Thanh toán', 'tt.phu': 'Chọn cách nhận hàng & trả tiền', 'tt.vi.nhan': 'Trừ từ số dư ví',
   'tt.vi.loi': 'Chưa đọc được số dư · Bấm để thử lại', 'tt.nut.xacNhan': 'Xác nhận', 'tt.nut.guiLai': 'Mạng chậm, đang gửi lại…', 'tt.nut.xuLyTruoc': 'Xử lý đơn trước rồi đặt tiếp',
   'tt.guiLai.nut': 'Gửi lại đúng đơn này', 'tt.boQua': 'Bỏ qua, đặt đơn mới', 'tt.daDung.t': 'Đơn này có thể đã đặt trước đó — mời bạn xem Lịch sử đơn',
   'loi.GIA_DA_DOI': 'Giá vừa thay đổi, mời bạn xem lại', 'loi.GIA_DA_DOI_CU': 'Giá đã đổi so với lần đặt trước — đơn đó chưa tạo, mời bạn đặt lại',
@@ -69,8 +69,10 @@ const GOC_CHU = {
     && /canhBao\(thongBao, '', khoaLoi\(thongBao\)\)/.test(ttx) && /canhBao\(chan, '', khoaLoi\(chan\)\)/.test(ttx) && /nd\(k\) === s\) \|\| 'tt\.thongBao'/.test(ttx) && /ndDau\(thongBao === nd\('pin\.khongKhop'\) \? 'pin\.khongKhop' : 'pin\.loiPos'\)/.test(pinx));
   k('A3 lời POS kèm code vẫn hiện nguyên: ThanhToan vẫn hiện e.message, không thay bằng chữ App', /datThongBao\(e\.message\)/.test(doc('src/pages/ThanhToan.jsx')) && /datChanPos\(e\.message\)/.test(doc('src/pages/ThanhToan.jsx')));
   k('A1 không chữ "nợ" trong danh mục nhóm này (quán không có công nợ)', DH.length > 0 && !/nợ/i.test(JSON.stringify(DH)));
+  // KH-MUA-2 (chủ quán mở giao tận nơi 30.11): "Giao qua Ahamove · Sắp có" bỏ — dòng nhỏ của nút giao nay là mục gh.nhan.* (src/noiDung/nd/giaoHang.js).
+  k('A4 KH-MUA-2: tt.nhan.giao.phu ("Sắp có") đã bỏ, thay bằng gh.nhan.km / gh.nhan.phu', !theo.has('tt.nhan.giao.phu') && DM.some((m) => m.khoa === 'gh.nhan.km') && DM.some((m) => m.khoa === 'gh.nhan.phu'));
   const sai = Object.entries(GOC_CHU).filter(([x, v]) => (theo.get(x) || {}).macDinh !== v);
-  k('A4 chữ mặc định = chữ đang chạy trước việc này (28 câu mẫu chép từ bản gốc)', sai.length === 0, sai.map(([x]) => x).join(', '));
+  k('A4 chữ mặc định = chữ đang chạy trước việc này (27 câu mẫu chép từ bản gốc)', sai.length === 0, sai.map(([x]) => x).join(', '));
   k('A4 mục có số/tên điền dùng {bien}: tt.nut.qr {tong}, tt.nut.viQr {vi}{qr}, td.vi.giu {giu}{qr}, dh.soDon {so}', JSON.stringify(theo.get('tt.nut.viQr')?.bien) === '["vi","qr"]' && JSON.stringify(theo.get('td.vi.giu')?.bien) === '["giu","qr"]'
     && JSON.stringify(theo.get('tt.nut.qr')?.bien) === '["tong"]' && JSON.stringify(theo.get('dh.soDon')?.bien) === '["so"]');
 
