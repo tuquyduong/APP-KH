@@ -273,7 +273,8 @@ async function trinhDuyet(pw) {
 
   // A5 khách CŨ quên mật khẩu → "Đặt mật khẩu mới"; Back của máy ở bước này → xoá token tạm
   them('quen-mk-back', { dn: false }, {}, async ({ t, M }) => {
-    await mo(t, '/trangchu'); await mo(t, '/dangnhap');
+    await mo(t, '/trangchu'); // vào Đăng nhập TỪ TRONG App (không t.goto): Back của máy ở cùng trang — bộ nhớ trang (token tạm) còn, phải do App tự xoá
+    await t.locator('.tab', { hasText: 'Tài khoản' }).first().click();
     await t.waitForSelector('#login #sdt'); await t.fill('#login #sdt', SDT);
     await quaMa(t);
     k('A5 đã có mật khẩu mà vào bằng mã → "Đặt mật khẩu mới" (bắt buộc)', await doiChu(t, '#login h1', /^Đặt mật khẩu mới$/), await chu(t, '#login h1'));
