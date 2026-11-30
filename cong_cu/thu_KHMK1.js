@@ -292,6 +292,8 @@ async function trinhDuyet(pw) {
   for (const rong of [360, 390, 430]) {
     them(`doi-mk-${rong}`, { rong }, { mk: MK_CU, coPin: true, pin: '1111' }, async ({ t, M }) => {
       await mo(t, '/taikhoan');
+      await t.getByText('Mật khẩu & mã PIN', { exact: true }).waitFor();
+      await chup(t, `tai-khoan_${rong}`);
       await t.getByText('Mật khẩu & mã PIN', { exact: true }).click();
       k(`B1 [${rong}] Tài khoản › "Mật khẩu & mã PIN" → /taikhoan/matkhau`, await doi(t, async () => url(t) === '/taikhoan/matkhau'), url(t));
       await t.waitForSelector('#matkhau #mk-cu');
