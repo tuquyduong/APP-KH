@@ -128,3 +128,6 @@ kiểm hành vi của chính bài, cấm `typeof <hàm mới>`. NGUYÊN TẮC (K
 - `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 6f02822^ HEAD viec/KH-MK-1` tại c27606d (cây sạch): ✓ CỔNG CHẠY ĐẠT (cảnh báo A16 thu_KHXEM1: trên gốc bài dừng sớm — khoá mới chưa có trong danh mục).
 
 HEAD ĐÃ KIỂM: c27606d
+- Sau soát vòng 1: `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 6f02822^ HEAD viec/KH-MK-1` tại 691558a (cây sạch): ✓ CỔNG CHẠY ĐẠT.
+
+HEAD ĐÃ KIỂM: 691558a
