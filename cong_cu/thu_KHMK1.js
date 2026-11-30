@@ -282,10 +282,16 @@ async function trinhDuyet(pw) {
     await t.locator('.tab', { hasText: 'Menu' }).first().click();
     await doi(t, async () => url(t).startsWith('/menu'));
     await t.waitForTimeout(500);
-    const sau = M.goi.filter((g) => g.tok === 'tok-1');
-    const truocBack = sau.length;
+    const truocBack = M.goi.filter((g) => g.tok === 'tok-1').length;
+    // Menu còn mới thì không gọi lại /menu → tua đồng hồ quá 5 phút rồi vào lại Menu: /menu (token tuỳ chọn) PHẢI đi không token
+    const soMenu = goiCua(M, '/menu').length;
+    await t.clock.fastForward('06:00');
+    await t.locator('.tab', { hasText: 'Trang chủ' }).first().click(); await doi(t, async () => url(t).startsWith('/trangchu'));
+    await t.locator('.tab', { hasText: 'Menu' }).first().click();
+    const coMenu = await doi(t, async () => goiCua(M, '/menu').length > soMenu);
+    k('A5 Back ở bước mật khẩu → token tạm bị xoá: /menu gọi lại KHÔNG mang token', coMenu && goiCua(M, '/menu').slice(soMenu).every((g) => g.tok === ''), JSON.stringify(goiCua(M, '/menu').slice(soMenu).map((g) => g.tok)));
     await t.locator('.tab', { hasText: 'Tài khoản' }).first().click();
-    k('A5 Back ở bước mật khẩu → chưa đăng nhập (Tài khoản đòi đăng nhập), token tạm bị xoá (không lượt nào mang nó nữa)', await doi(t, async () => url(t).startsWith('/dangnhap')) && M.goi.filter((g) => g.tok === 'tok-1').length === truocBack && (await kho(t, 'kh_token')) === null, url(t));
+    k('A5 Back ở bước mật khẩu → chưa đăng nhập (Tài khoản đòi đăng nhập), không lượt nào mang token tạm, máy không có token', await doi(t, async () => url(t).startsWith('/dangnhap')) && M.goi.filter((g) => g.tok === 'tok-1').length === truocBack && (await kho(t, 'kh_token')) === null, url(t));
   });
 
   // B1 + B2: Tài khoản › Mật khẩu & mã PIN — đổi mật khẩu
@@ -387,8 +393,8 @@ async function trinhDuyet(pw) {
       await t.mouse.click(5, 5); await t.keyboard.press('Escape');
       await t.waitForTimeout(300);
       k('C1 chạm nền / Esc không đóng', (await t.locator('.pin-sheet').count()) === 1);
-      await t.goBack(); await t.waitForTimeout(400);
-      k('C1 Back của máy không đóng (vẫn ở /don/NAP1)', (await t.locator('.pin-sheet').count()) === 1 && url(t) === '/don/NAP1', url(t));
+      await t.goBack(); await t.waitForTimeout(300); await t.goBack(); await t.waitForTimeout(400);
+      k('C1 Back của máy (hai lần) không đóng (vẫn ở /don/NAP1)', (await t.locator('.pin-sheet').count()) === 1 && url(t) === '/don/NAP1', url(t));
       const toiTruoc = goiCua(M, '/toi').length;
       await nhapPin(t, '2580'); await nhapPin(t, '2580');
       await doiChu(t, '.pin-sheet', /Đã lưu mã PIN/);
