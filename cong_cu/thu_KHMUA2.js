@@ -163,14 +163,14 @@ const BP = (ma, them = {}) => ({ success: true, ma_bao_phi: ma, phi: 18000, km: 
     const t = D.thanDatDon(GIO1, { giao: GIAO }, { cachTra: 'qr', khoaGui: 'k'.repeat(20), tongDaXem: 117000 });
     return [t.cach_nhan === 'giao' && J(t.giao) === J(GIAO) && t.tong_da_xem === 117000 && !('pin' in t) && !/"(phi|phi_giao)"/.test(J(t)), J(t)];
   });
-  await thu('Cấm: bản ghi lần gửi (kh_don_gui) trên kho KHÔNG có ma_bao_phi / SĐT người nhận; trong trang vẫn đọc được thân đủ để gửi lại', () => {
+  await thu('Cấm: bản ghi lần gửi (kh_don_gui) trên kho KHÔNG có ma_bao_phi / SĐT người nhận / chi tiết địa chỉ; trong trang vẫn đọc được thân + chi tiết', () => {
     const kh = khoGia();
     const than = D.thanDatDon(GIO1, { giao: { ...GIAO, sdt: '0911222333' } }, { cachTra: 'qr', khoaGui: 'G'.repeat(20), tongDaXem: 117000 });
     D.ghiGuiDo({ ...D.banGhiGui(than), chi_tiet: 'Tầng 3' }, kh);
     const tho = kh.m.get('kh_don_gui') || '';
     const doc = D.docGuiDo(kh);
     D.ghiGuiDo(null, kh);
-    return [!!tho && !/BP1|0911222333|ma_bao_phi/.test(tho) && /Tầng 3/.test(tho) && !!doc && doc.than.giao && doc.than.giao.ma_bao_phi === 'BP1', tho];
+    return [!!tho && !/BP1|0911222333|ma_bao_phi|Tầng 3/.test(tho) && !!doc && doc.than.giao && doc.than.giao.ma_bao_phi === 'BP1' && doc.chi_tiet === 'Tầng 3' && D.canGuiLai(doc), tho];
   });
   await thu('B4 voucherGio.dsGui: giao → GIỮ voucher ship; không giao → bỏ như cũ (vẫn mờ ở tại quầy)', () => {
     const vi = [{ code: 'SHIP10', kieu: 'ship_tien', giam_ship: 10000, expires_at: '2026-12-31T00:00:00' }, { code: 'GIAM5', kieu: 'tien', expires_at: '2026-12-01T00:00:00' }];
@@ -267,6 +267,7 @@ async function trinhDuyet(pw) {
     await ctx.route(/\/api\/kh\/voucher/, (r) => json(r, 200, { success: true, data: S.vi || [], ma_khach_moi: [] }));
     if (S.donGiao) {
       await ctx.route(new RegExp(`/api/kh/don/${S.donGiao.ma}$`), (r) => { ghi(r); return json(r, 200, { success: true, don: S.donGiao }); });
+      await ctx.route(new RegExp(`/api/kh/don/${S.donGiao.ma}/huy$`), (r) => { ghi(r); S.donGiao.tien_trinh = 'da_huy'; return json(r, 200, { success: true, ma_don: S.donGiao.ma, tien_trinh: 'da_huy' }); });
       await ctx.route(/\/api\/kh\/don\?trang=/, (r) => json(r, 200, { success: true, trang: 1, con_nua: false, data: [S.donGiao] }));
     }
   };
@@ -350,7 +351,7 @@ async function trinhDuyet(pw) {
 
   them('khong-nhan-ra', { S0: { vi: [], bp: () => BP('BPN', { dia_chi_ahamove: null }) } }, async ({ t }) => {
     await moTT(t); await chonGiao(t); await tinhPhi(t); await t.waitForTimeout(600);
-    k('4a dia_chi_ahamove null → câu "Ahamove chưa nhận ra địa chỉ", không nút Đúng, không trả được', /Ahamove chưa nhận ra địa chỉ/.test(await chu(t, '.gh-khoi')) && (await t.locator('.gh-dung').count()) === 0 && await nutKhoa(t));
+    k('4a dia_chi_ahamove null → câu "Ahamove chưa nhận ra địa chỉ", không nút Đúng, không hộp phí, không trả được', /Ahamove chưa nhận ra địa chỉ/.test(await chu(t, '.gh-khoi')) && (await t.locator('.gh-dung').count()) === 0 && (await t.locator('.gh-phi').count()) === 0 && await nutKhoa(t));
   });
 
   them('het-han', { S0: { vi: [], bp: (n) => BP(`BP${n}`, { het_han: n === 1 ? '2026-10-30T20:29:00' : '2026-10-30T21:00:00' }) } }, async ({ t }) => {
@@ -409,6 +410,25 @@ async function trinhDuyet(pw) {
       k(`B7 ${ma} → lời POS nguyên văn + ${viec}`, s.includes(`Lời POS ${ma}`) && dung && await nutKhoa(t), s);
     });
   }
+
+  // soát vòng 1: NGOAI_GIO_GIAO ở MỌI cửa (bao-phi, bao-gia) → về chọn cách nhận + hỏi lại cài đặt; QUA_NHIEU_LAN của báo giá không khoá nút Tính phí.
+  them('ngoai-gio-bao-phi', { S0: { vi: [], bpLoi: [{ st: 400, o: { error: 'Quán nhận giao từ 07:00 đến 21:00', code: 'NGOAI_GIO_GIAO' } }] } }, async ({ t, S }) => {
+    await moTT(t); await chonGiao(t); await t.locator('.gh-tinh').click(); await t.waitForTimeout(800);
+    k('B7 NGOAI_GIO_GIAO ở báo phí → về "Lấy tại quầy", hỏi lại GET /giao/cai-dat, hiện lời POS', /Lấy tại quầy/.test(await chu(t, '#checkout .mode-opt.active')) && (await t.locator('.gh-khoi').count()) === 0
+      && dem(S, '/giao/cai-dat', 'GET').length === 2 && /Quán nhận giao từ 07:00/.test(await chu(t, '#checkout')));
+  });
+  them('ngoai-gio-bao-gia', { S0: { vi: [], bgLoi: [] } }, async ({ t, S }) => {
+    await moTT(t); await chonGiao(t); await tinhPhi(t);
+    S.bgLoi.push({ st: 400, o: { error: 'Quán vừa ngưng nhận giao', code: 'NGOAI_GIO_GIAO' } });
+    await t.locator('.gh-dung').click(); await t.waitForTimeout(1200);
+    k('B7 NGOAI_GIO_GIAO ở báo giá → về "Lấy tại quầy", hỏi lại cài đặt, hiện lời POS', /Lấy tại quầy/.test(await chu(t, '#checkout .mode-opt.active')) && dem(S, '/giao/cai-dat', 'GET').length === 2 && /Quán vừa ngưng nhận giao/.test(await chu(t, '#checkout')));
+  });
+  them('qua-luot-bao-gia', { S0: { vi: [], bgLoi: [] } }, async ({ t, S }) => {
+    await moTT(t); await chonGiao(t); await tinhPhi(t);
+    S.bgLoi.push({ st: 429, o: { error: 'Bạn thao tác nhanh quá', code: 'QUA_NHIEU_LAN', thu_lai_sau_giay: 30 } });
+    await t.locator('.gh-dung').click(); await t.waitForTimeout(1200);
+    k('K4 QUA_NHIEU_LAN của báo giá → KHÔNG khoá nút Tính phí / không bỏ báo phí (chỉ báo phí mới đếm lượt riêng)', (await t.locator('.gh-phi').count()) === 1 && !/Thử lại sau/.test(await chu(t, '.gh-khoi')));
+  });
 
   them('bao-phi-da-dung', { S0: { vi: [], bgLoi: [] } }, async ({ t, S }) => {
     await moTT(t); await chonGiao(t); await tinhPhi(t);
@@ -478,6 +498,19 @@ async function trinhDuyet(pw) {
   them('chua-tra-huy-duoc', { gio: [], S0: { vi: [], donGiao: DON('cho_tra', 'cho_tra', { qr: { chuoi: '000201', het_han: '2026-10-30T20:40:00' }, da_tra: 0 }) } }, async ({ t }) => {
     await mo(t, '/don/TQD77'); await doi(t, async () => (await t.locator('.gh-td').count()) === 1);
     k('C4 đơn giao chưa trả → nút "Huỷ đơn" như mọi đơn; thẻ "Chờ bạn chuyển khoản"', (await t.locator('#tracking button.nut-huy').count()) === 1 && /Chờ bạn chuyển khoản/.test(await chu(t, '.gh-td')));
+  });
+
+  them('tao-ma-moi-giao', { gio: [{ ma: 'TLB', so_luong: 1, ghi_chu: '' }], S0: { vi: [], donGiao: DON('cho_tra', 'cho_tra', { qr: { chuoi: '000201', het_han: '2026-10-30T20:20:00' }, da_tra: 0 }) } }, async ({ t }) => {
+    await mo(t, '/don/TQD77'); await doi(t, async () => (await t.locator('#tracking .checkout-btn', { hasText: 'Tạo mã mới' }).count()) === 1);
+    await t.locator('#tracking .checkout-btn', { hasText: 'Tạo mã mới' }).click();
+    k('K4 "Tạo mã mới" của đơn GIAO → Thanh toán mở sẵn "Giao tận nơi" (không rơi về nhận tại quầy)', await doi(t, async () => /\/thanhtoan$/.test(t.url()) && (await t.locator('.gh-khoi').count()) === 1), t.url());
+  });
+
+  them('chi-tiet-co-hoa-don', { gio: [], S0: { vi: [], donGiao: DON('xong', 'da_giao', { giao: { trang_thai: 'da_giao', dia_chi: AHA, phi: 8000, tai_xe: null, cap_nhat_luc: '2026-10-30T20:50:00' },
+    hoa_don: [{ loai: 'mon', trai: 'Trà Lục Bảo x2', phai: '60.000đ' }, { loai: 'phi_giao', trai: 'Phí giao', phai: '18.000đ' }, { loai: 'giam_ship', trai: 'Giảm phí giao', phai: '-10.000đ' }, { loai: 'tong', trai: 'TỔNG CỘNG', phai: '68.000đ', dam: true }] }) } }, async ({ t }) => {
+    await mo(t, '/taikhoan/donhang/TQD77'); await doi(t, async () => /Giao tận nơi/.test(await chu(t, '#orderdetail')));
+    const ct = await chu(t, '#orderdetail');
+    k('C3 đơn có tờ hoá đơn POS: dòng "Giao tận nơi · …" có, KHÔNG thêm dòng "Phí giao" thứ hai (giao.phi 8.000đ không hiện)', ct.includes(`Giao tận nơi · ${AHA}`) && (ct.match(/Phí giao/g) || []).length === 1 && !/(^|\s)8\.000đ/.test(ct), ct.slice(0, 400));
   });
 
   them('la-ma', { gio: [], S0: { vi: [], donGiao: DON('dang_lam', 'bay_len_troi') } }, async ({ t }) => {
