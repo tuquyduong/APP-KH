@@ -193,3 +193,13 @@ Ghi lại (nghi ngờ, giữ nguyên có chủ ý): `ghiDiaChiDaGiao` luôn gi�
 Khối "chưa rõ" của Thanh toán không dòng phí (như cũ không dòng giảm — chỉ món + tổng).
 `cong_cu/thu_KHMUA2.js` sau vá vòng 3: 214 đạt · 0 hỏng (trình duyệt) · 41 đạt KHONG_TRINH_DUYET=1 (trước vá: 212 đạt · 2 hỏng).
 
+### Kiểm sau vòng 3
+- `npm test -- --day-du`: 74 đạt · 0 hỏng.
+- `node viec/KH-MUA-2/dot_bien_tay.js --trinh-duyet`: 30/30 — TẤT CẢ ĐỘT BIẾN BỊ BẮT (1 đột biến cũ cập nhật chỗ vá theo code vòng 3).
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . be0e5df^ HEAD viec/KH-MUA-2`:
+✓ CỔNG CHẠY ĐẠT
+- `cong.js tinh`: vẫn 4 dòng ✗ [A6] chờ chủ quán (Câu hỏi 1).
+- Đã đủ 3 vòng sửa (`so_vong_sua_toi_da`). Soát xác nhận lần cuối (vòng 4) — KHÔNG ĐẠT thì máy ghi Câu hỏi và dừng, không sửa thêm.
+
+HEAD ĐÃ KIỂM: 4927e17
+
