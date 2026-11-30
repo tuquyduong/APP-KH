@@ -160,3 +160,6 @@ HEAD ĐÃ KIỂM: c27606d
 - Sau soát vòng 1: `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 6f02822^ HEAD viec/KH-MK-1` tại 691558a (cây sạch): ✓ CỔNG CHẠY ĐẠT.
 
 HEAD ĐÃ KIỂM: 691558a
+- Sau soát vòng 2: `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 6f02822^ HEAD viec/KH-MK-1` tại 950b977 (cây sạch): ✓ CỔNG CHẠY ĐẠT.
+
+HEAD ĐÃ KIỂM: 950b977
