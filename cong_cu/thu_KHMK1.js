@@ -85,7 +85,7 @@ const MA_MOI = ['MAT_KHAU_SAI', 'MAT_KHAU_YEU', 'MAT_KHAU_TRUNG_SDT', 'CAN_MAT_K
   const TEP = ['src/pages/DangNhap.jsx', 'src/pages/MatKhauPin.jsx', 'src/components/PinSheet.jsx', 'src/components/PinBatBuoc.jsx', 'src/pages/TaiKhoan.jsx'];
   const theo = new Set(IDX.DANH_MUC.map((m) => m.khoa));
   const la = [];
-  for (const f of TEP) for (const m of docTho(f).matchAll(/(?:nd|ndDau|ndPhan|ndHien)\(\s*'([\w.]+)'|\bk="([\w.]+)"|(?:ten|phu|khoaTieuDe)="([\w.]+)"/g)) { const x = m[1] || m[2] || m[3]; if (!theo.has(x)) la.push(`${f}:${x}`); }
+  for (const f of TEP) for (const m of docTho(f).matchAll(/(?:nd|ndDau|ndPhan|ndHien)\(\s*'(\w+\.[\w.]+)'|\bk="(\w+\.[\w.]+)"|(?:ten|phu|khoaTieuDe)="(\w+\.[\w.]+)"/g)) { const x = m[1] || m[2] || m[3]; if (!theo.has(x)) la.push(`${f}:${x}`); }
   k('E1 mọi khoá nội dung dùng ở màn đăng nhập / Mật khẩu & PIN / bảng PIN có trong danh mục', la.length === 0 && docTho('src/pages/MatKhauPin.jsx').length > 0, la.join(', '));
   const H = require(path.join(GOC, 'cong_cu/ha_no_chu.js'));
   const du = TEP.concat(['src/luongDangNhap.js']).filter((f) => !docTho(f) || H.demChuCung(docTho(f)) > 0);
