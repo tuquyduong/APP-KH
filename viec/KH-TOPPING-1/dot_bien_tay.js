@@ -24,8 +24,12 @@ const DS = [
   ['BV-GHI-CHU-CON-100', [[GJ, 'export const GHI_CHU_TOI_DA = 200;', 'export const GHI_CHU_TOI_DA = 100;']]],
   ['BV-MENU-LUU-BO-GIOI-HAN', [[MLU, ', topping_toi_da_phan: dl.topping_toi_da_phan }));', ' }));']]],
   ['VS-GIOI-HAN-KHONG-CHAN-99', [[ML, 'return Number.isInteger(n) && n >= 1 ? Math.min(n, TOI_DA_PHAN_TRAN) : null;', 'return Number.isInteger(n) && n >= 1 ? n : null;']]],
-  ['VS-TOPPING-HET-VAN-BAN', [[GJ, "conBan: !!mon && mon.con_hang !== false && !topHet.length && !topMat };", "conBan: !!mon && mon.con_hang !== false && !topMat };"]]],
+  ['VS-TOPPING-HET-VAN-BAN', [[GJ, "conBan: !monHet && !topHet.length && !topMat };", "conBan: !monHet && !topMat };"]]],
   ['BV-KHOA-REACT-CU', [[GH, 'key={khoaDong(d)}', 'key={`${d.ma}|${d.ghi_chu}`}']]],
+  // soát vòng 1 / 2
+  ['VS-GOP-CHI-DONG-TRUOC', [[GJ, 'if (!con || con.length === d.topping.length) return gopDong(g, d);', 'if (!con || con.length === d.topping.length) return [...g, d];']]],
+  ['VS-NUT-PHAY-TACH-RIENG', [[GJ, 'const cp = phanGhiChu(chu);', 'const cp = [String(chu || \'\').trim()].filter(Boolean);']]],
+  ['VS-MON-HET-SUY-TU-TOPPING', [[GJ, 'const monHet = !mon || mon.con_hang === false;', 'const monHet = !mon || mon.con_hang === false || topHet.length > 0;']]],
 ];
 const TRINH_DUYET = [
   ['VS-GIOI-HAN-CUNG-3-KHI-NULL', [[TM, 'const toiDa = mon.toiDa || TOI_DA_PHAN_TRAN;', 'const toiDa = mon.toiDa || 3;']]],
