@@ -27,11 +27,8 @@ trình duyệt nhớ theo `Cache-Control: immutable` của POS (hợp đồng v2
 
 ## Câu hỏi đã giải
 - A11 (hai bài cũ xanh trên gốc): chủ quán chọn (b) 30.11 → thêm hai ca thuần đỏ trên gốc (mục trên). Cổng `chay` hết ✗ [A11].
-
-## Câu hỏi
-- CLAUDE.md §11 ghi "khối mới có mục `hien.<khối>` để ẩn / hiện"; phiếu C9 không đòi và `doi_chieu_demo.md` chọn không thêm `hien.*` cho khối "Thêm topping" và hàng nút
-  ghi chú nhanh (khối chỉ hiện khi POS cài topping / nút — tắt ở POS là ẩn). Sổ thắng phiếu → xin chủ quán chốt: có cần thêm `hien.mon.top` / `hien.mon.gcn` không?
-  (Máy không tự thêm; nếu cần thì là việc nhỏ ở lượt sau.)
+- `hien.*` cho khối "Thêm topping" / hàng nút ghi chú nhanh (CLAUDE.md §11): chủ quán chốt 30.11 — KHÔNG thêm `hien.mon.top` / `hien.mon.gcn`. Khối chỉ hiện khi POS
+  cài topping / nút; ẩn = tắt ở POS. Không đổi code.
 
 ## /ra-soat vòng 1 (30.11, agent độc lập) — báo cáo chép nguyên
 ```
@@ -123,6 +120,12 @@ VS-HET-HANG-TOPPING-DANH-DONG-MON, BV-ANH-LOI-KHONG-VE-BIEU-TUONG, BV-DAT-LAI-AP
 - (soát vòng 1) Ca màn Chi tiết đơn / Theo dõi đơn chỉ thử đơn KHÔNG có `hoa_don` (đơn có `hoa_don` vẽ nguyên tờ POS — xem Phát hiện đầu).
 - (soát vòng 1) Ca C9 chưa liệt kê `mon.top.gia`, `gio.top` trong danh sách khoá phải có (kiemDanhMuc chung vẫn canh mọi khoá dùng trong màn).
 
+## Kiểm lần cuối (30.11, HEAD b737d84 — sau khi chủ quán chốt không thêm hien.*; lượt này chỉ đổi trang_thai.md)
+- `KHONG_TRINH_DUYET=1 npm test`: 70 đạt · 0 hỏng.
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 8c43c49^ HEAD viec/KH-TOPPING-1`: ✓ CỔNG CHẠY ĐẠT.
+- `node tu_chay/cong.js tinh . 8c43c49^ HEAD viec/KH-TOPPING-1`: ✓ CỔNG TĨNH ĐẠT.
+- Code (src/, cong_cu/) không đổi từ d62bef0 / 3e9dcd1 → số có Chromium ở mục dưới vẫn đúng.
+
 ## Kiểm lại (30.11, HEAD f9dcbd9 — sau (b) + vòng sửa 1, 2)
 - `node cong_cu/thu_KHTOPPING1.js` (Chromium): 154 đạt · 0 hỏng · `KHONG_TRINH_DUYET=1`: 37 đạt · 0 hỏng.
 - `node cong_cu/thu_KHADMIN1.js` (Chromium): 173 đạt · 0 hỏng · `KHONG_TRINH_DUYET=1`: 86. `KHONG_TRINH_DUYET=1 node cong_cu/thu_KHMUA1b.js`: 53 đạt · 0 hỏng.
@@ -175,7 +178,7 @@ VS-HET-HANG-TOPPING-DANH-DONG-MON, BV-ANH-LOI-KHONG-VE-BIEU-TUONG, BV-DAT-LAI-AP
    đột biến 22/22; cổng `chay` ĐẠT, cổng `tinh` ĐẠT.
 4. **ĐÃ RÀ K4** — gộp dòng: chenDong / boDongDaGui / themMon / App.jsx datLai đều qua timDong trên cả giỏ; ghi chú nhanh: TrangMon chỉ gọi hàm chung; cảnh báo suy từ cờ
    gộp: không còn chỗ nào (grep `conBan` src/pages, src/components). lich.js / TienIch.jsx tách phẩy là dữ liệu khác.
-5. **CHƯA KIỂM** — POS thật (D6 chủ quán thử tay sau gộp); topping trong `hoa_don[]` của POS; "Đặt lại" khi POS hạ giới hạn phần (Phát hiện); câu hỏi `hien.*` (## Câu hỏi).
+5. **CHƯA KIỂM** — POS thật (D6 chủ quán thử tay sau gộp); topping trong `hoa_don[]` của POS; "Đặt lại" khi POS hạ giới hạn phần (Phát hiện). Câu hỏi `hien.*` đã giải (chủ quán: không thêm).
 6. **GIT** — nhánh `viec/KH-TOPPING-1`, đã đẩy; chưa mở PR (chủ quán gộp).
 7. **BÀI HỌC** —
    - KHOÁ (đã làm, trong Phạm vi): logic cảnh báo / gộp đưa về hàm thuần ở gio.js để cổng GitHub (không trình duyệt) đo được hành vi — ca "C4 trangThaiDong.monHet".
@@ -185,4 +188,4 @@ VS-HET-HANG-TOPPING-DANH-DONG-MON, BV-ANH-LOI-KHONG-VE-BIEU-TUONG, BV-DAT-LAI-AP
    - BỎ: kho nông làm thu_KHND3e đỏ — đã biết, mỗi máy mới `git fetch --unshallow` (một dòng lý do: khung đóng băng).
    - Người gác chặn: python3 / for / until (B-CHUONGTRINH), git worktree (GIT-LENH), chạy bài chưa commit (B-BIMAT-CHU vì có chữ TOKEN) → làm bằng Edit + commit trước khi chạy.
 
-HEAD ĐÃ KIỂM: f9dcbd9
+HEAD ĐÃ KIỂM: b737d84
