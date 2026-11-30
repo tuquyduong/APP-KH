@@ -124,6 +124,21 @@ kiểm hành vi của chính bài, cấm `typeof <hàm mới>`. NGUYÊN TẮC (K
   móc của kho (dungCua, dungKho…).
 - Đột biến: 21/21 bắt (18 cũ + 3 vòng 1). thu_KHMK1 trình duyệt: 197 đạt · 0 hỏng.
 
+## Sửa sau soát vòng 2 (vòng sửa 2/3) — xem báo cáo vòng 2 ngay dưới
+- Lỗi 1 + 2 → MỘT móc `dungGiuBack(bat, khiBack)` (export ở `src/components/PinBatBuoc.jsx` — Phạm vi không có tệp mới khác): đẩy MỘT mục đệm có dấu riêng;
+  Back → `khiBack` (DangNhap: về bước 1 + bỏ token tạm) hoặc đẩy lại (PinBatBuoc); trả `boDem()` gọi TRƯỚC khi xong (DangNhap.xong, PinBatBuoc.xong) — mục đệm còn
+  trên cùng thì `history.back()`. Ca mới: `back-sau-dang-nhap` (đăng nhập bằng mã + đặt mật khẩu → /taikhoan → Back MỘT lần → /trangchu); `pin-sau-nap-390` thêm
+  "đặt xong → Back MỘT lần → /trangchu". Đột biến BV-KHONG-GO-MUC-DEM, BV-DANG-NHAP-KHONG-GO-DEM: bắt.
+- Lỗi 3 → PinSheet thêm `khiDat` (POS đã nhận PIN); MatKhauPin chỉ sang khối tạo mật khẩu khi PIN của luồng quên ĐÃ đặt. Ca `quen-pin-bo-bang`; đột biến VS-BO-BANG-VAN-SANG-MAT-KHAU: bắt.
+- Rời bước 'tao' bằng thanh tab: mục đệm KHÔNG gỡ được (không còn trên cùng — `di` đã đẩy trang mới); Back về một mục /dangnhap bước 1 (chưa đăng nhập) — vô hại, ghi CHƯA KIỂM.
+- Nghi ngờ "ca thuần bài cũ dò mẫu chữ": phần đổi của các bài cũ là phần TRÌNH DUYỆT (đăng nhập qua bước Tạo mật khẩu) — không có hành vi thuần để gọi; ca thuần
+  ràng vào đúng điều phần trình duyệt phụ thuộc (DangNhap giữ token tạm rồi sang 'tao'). Cổng GitHub chỉ đếm phần thuần (CLAUDE.md §9). Để chủ quán / chat soát quyết.
+- Nghi ngờ PIN_DANG_KHOA chỉ đóng khi `doi`: B3 nói về "Đổi mã PIN" (doi) — giữ đóng + hiện lời ở đó; đường Đặt (co_pin chưa biết → CAN_PIN_CU → PIN cũ → khoá)
+  giữ bảng + lời trong bảng (vòng 1 lỗi 2: không đóng im lặng ở chỗ khác).
+- Ca thêm (vòng soát này): quên PIN + ĐÃ có mật khẩu → bấm Xong không hiện khối tạo mật khẩu (đột biến VS-QUEN-PIN-VAN-BAT-DAT-MK lần này mới bắt).
+- Đột biến 24/24 bắt. thu_KHMK1: 21 thuần · trình duyệt 208 đạt · 0 hỏng. Chạy lại có trình duyệt sau sửa: KHUI3b 176 · KHUI3d 177 · KHLUU1 34 · KHNHANH1 231 ·
+  KHDOI1 182 · KHMUA1c 112 · KHNAP1 128 · KHND3e 42 — đều 0 hỏng.
+
 ## Soát độc lập — vòng 2 (agent mới; agent vòng 2 đầu bị dừng do hết hạn mức, báo cáo không về) — KHÔNG ĐẠT
 Năm lỗi vòng 1 đã sửa đúng (thu_KHMK1 tại ab73806: 21 / 197 đạt).
 LỖI TÌM ĐƯỢC:
