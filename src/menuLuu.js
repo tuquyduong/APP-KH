@@ -12,13 +12,13 @@ export function docMenuLuu(k = kho) {
   try {
     const o = JSON.parse((typeof k === 'function' ? k() : k).getItem(KHOA_MENU));
     if (!o || typeof o.luc !== 'string' || !Array.isArray(o.data) || o.data.length === 0) return null;
-    return { dl: { data: o.data }, luc: o.luc, at: typeof o.at === 'number' ? o.at : 0 };
+    return { dl: { data: o.data, topping_toi_da_phan: o.topping_toi_da_phan }, luc: o.luc, at: typeof o.at === 'number' ? o.at : 0 };
   } catch { return null; }
 }
 
 /** Lưu bản menu; kho bị chặn thì thôi (menu vẫn hiện từ bộ nhớ trang). */
 export function ghiMenuLuu(dl, luc, at, k = kho) {
-  try { (typeof k === 'function' ? k() : k).setItem(KHOA_MENU, JSON.stringify({ luc, at, data: dl.data })); } catch { /* không lưu được */ }
+  try { (typeof k === 'function' ? k() : k).setItem(KHOA_MENU, JSON.stringify({ luc, at, data: dl.data, topping_toi_da_phan: dl.topping_toi_da_phan })); } catch { /* không lưu được */ }
 }
 
 export function xoaMenuLuu(k = kho) {

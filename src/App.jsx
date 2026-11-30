@@ -13,6 +13,7 @@ import { chonQuangCao, coDai } from './quangCao.js';
 import { docChuongTrinh } from './chuongTrinh.js';
 import { LIEN_HE, coLienHe } from './noiDung/lienHe.js';
 import { xoaMenuLuu } from './menuLuu.js';
+import { monChoTrang } from './menuLoc.js';
 import { doiKhach, xoaTatCa } from './luuMay.js';
 import { xoaChoRo } from './doiQua.js';
 import { giaHanNeuCan } from './giaHan.js';
@@ -167,7 +168,7 @@ export default function App() {
   if (trang === 'menu' && !daVaoMenu) datDaVaoMenu(true);
   if (r.tab) tabCuoi.current = r.tab;
   if (trang === 'menu') nhomCuoi.current = r.tham.nhom || '';
-  const monLink = trang === 'mon' ? timMonTheoSlug(ds, r.tham.slug) : null;
+  const monLink = useMemo(() => (trang === 'mon' ? monChoTrang(timMonTheoSlug(ds, r.tham.slug), menu.dl) : null), [trang, ds, r.tham.slug, menu.dl]); // + topping, giới hạn phần (v20)
 
   // 401 giữa phiên / đăng xuất: về chế độ khách VÀ về Trang chủ (không giữ trang của người trước). `maCho` giữ để nhận sau khi đăng nhập lại.
   // Dọn phiên ở MỘT chỗ cho cả đăng xuất lẫn 401 (hai đường từng dọn khác nhau). Bản menu lưu trên máy cũng xoá (có thể mang giá theo hạng của khách trước).
@@ -239,13 +240,13 @@ export default function App() {
   const taiTab = (t) => trang === t;
   const vaoGio = (chu) => { datThongBao(chu); di(taoDuongDan('giohang')); };
   // Thêm món xong QUAY LẠI trang trước (QĐ 31.10; mở thẳng link món → /menu, cha của /mon) — không nhảy vào giỏ.
-  const themVaoGio = (mon, so, ghiChu) => { doiGio(themMon(gio, mon.ma, so, ghiChu)); datThongBao(nd('app.daThem', { ten: mon.ten })); luiVe(); };
+  const themVaoGio = (mon, so, ghiChu, topping) => { doiGio(themMon(gio, mon.ma, so, ghiChu, topping)); datThongBao(nd('app.daThem', { ten: mon.ten })); luiVe(); };
   // "Đặt lại" đọc `mon[].ma` (hợp đồng v5) — mở cùng cờ DAT_ONLINE; vẫn vào giỏ (G2).
   const datLai = (ma) => (!ds.length ? Promise.resolve(datThongBao(nd('app.menuChua'))) : layChiTietDon(ma).then((r) => {
     const { them, boQua } = monDatLai(r.don, ds);
     const boChu = boQua ? nd('app.boQua', { so: boQua }) : '';
     if (!them.length) { datThongBao(boChu || nd('app.donRong')); return; }
-    doiGio(them.reduce((g, d) => themMon(g, d.ma, d.so_luong, d.ghi_chu), gio));
+    doiGio(them.reduce((g, d) => themMon(g, d.ma, d.so_luong, d.ghi_chu, d.topping), gio));
     vaoGio(`${nd('app.daThemNhieu', { so: demMon(them) })}${boChu ? ' · ' + boChu : ''}`);
   }, (e) => datThongBao(e.message)));
   const xongDatDon = (don) => { lamMoi([cuaToi, cuaDon, cuaDiem, cuaVoucher]); di(taoDuongDan('theodoi', { ma: don.ma })); };

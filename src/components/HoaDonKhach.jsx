@@ -1,4 +1,5 @@
 import { docHoaDon, nhomHoaDon } from '../hoaDon.js';
+import { dinhDangGia } from '../dinhDang.js';
 import { Ico } from './BieuTuong.jsx';
 import { nd, ndDau } from '../noiDung/nd.js';
 import '../giaoDien/hoa_don.css';
@@ -23,6 +24,13 @@ function Dong({ d }) {
       <span>{d.gach && <span className="hd-gach">{d.gach}</span>}{d.phai}</span>
     </div>
   );
+}
+
+/** Dòng topping dưới một ly (v20, `toppingDong` của datDon.js): "+ Táo đỏ ×2   10.000đ" thụt vào — số tiền NGUYÊN `thanh_tien` POS, App không tự cộng. */
+export function DongTopping({ ds }) {
+  return (ds || []).map((t) => (
+    <div className="summary-row top-dong" key={t.ma}><span {...ndDau('gio.top')}>{nd('gio.top', { ds: `${t.ten || t.ma} ×${t.so_phan}` })}</span><span {...ndDau('gio.tien')}>{dinhDangGia(t.thanh_tien)}</span></div>
+  ));
 }
 
 export default function HoaDonKhach({ don }) {

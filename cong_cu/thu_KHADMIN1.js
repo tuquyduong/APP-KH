@@ -77,6 +77,10 @@ const HEX = 'a'.repeat(64);
   const API = await nap('src/api.js');
   const await_DM = (await nap('src/noiDung/nd/index.js')).DANH_MUC;
   const coKho = !KN.loiNap && typeof KN.napBanMay === 'function';
+  {
+    const mm = (await_DM || []).find((x) => x.khoa === 'menu.mon') || {};
+    k('D2 danh mục menu.mon khoá POS, chỉ đường "POS › Sản phẩm (ảnh, topping, ghi chú nhanh)" (KH-TOPPING-1 C9)', mm.khoaBoi === 'pos' && mm.chiDuong === 'POS › Sản phẩm (ảnh, topping, ghi chú nhanh)', String(mm.chiDuong));
+  }
   await thu('B', async () => {
     k('B1 nạp được khoNoiDung.js', coKho, KN.loiNap);
     if (!coKho) return;
@@ -656,7 +660,7 @@ async function trinhDuyet(pw) {
     await t.goto(URL0 + '/menu'); await t.locator('.cms-bar').waitFor(); await t.locator('.prod-card').first().waitFor();
     await doi(t, async () => (await but(t, 'menu.mon').count()) > 0);
     await but(t, 'menu.mon').first().click();
-    k('D2 chạm 🔒 tên / giá món → "🔒 Lấy từ POS — sửa ở POS › Sản phẩm"', await doi(t, async () => (await toast(t)) === '🔒 Lấy từ POS — sửa ở POS › Sản phẩm'));
+    k('D2 chạm 🔒 tên / giá món → "🔒 Lấy từ POS — sửa ở POS › Sản phẩm (ảnh, topping, ghi chú nhanh)" (KH-TOPPING-1 C9)', await doi(t, async () => (await toast(t)) === '🔒 Lấy từ POS — sửa ở POS › Sản phẩm (ảnh, topping, ghi chú nhanh)'));
     await t.locator('.prod-card').first().click();
     k('D2 đang sửa, chạm thẻ món (không phải bút) → vẫn mở món như khách', await doi(t, async () => /^\/mon\//.test(await tren(t))));
     // D7 nút đặt đơn bị khoá, báo giá vẫn chạy

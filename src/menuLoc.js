@@ -73,3 +73,42 @@ export function nhomTheoTen(ds) {
   }
   return [...ban.values()].sort((a, b) => a.thuTu - b.thuTu).map((g) => [g.ten, g.mon, g.khoa]);
 }
+
+// ── Topping + ghi chú nhanh (hợp đồng v20) và ảnh món (v21) — MỘT chỗ đọc dữ liệu POS ──
+const laSoKhongAm = (n) => typeof n === 'number' && Number.isFinite(n) && n >= 0;
+const chuSach = (s) => (typeof s === 'string' ? s.trim() : '');
+export const TOI_DA_PHAN_TRAN = 99; // POS báo không giới hạn → App vẫn chặn ở đây để khỏi tràn
+
+/** Topping quán cài cho món: [{ ma, ten, gia, gia_hang, con_hang }] hợp lệ (bỏ thiếu ma / ten, gia không phải số ≥ 0); không mảng → []. */
+export function toppingCua(mon) {
+  const ds = mon && Array.isArray(mon.topping) ? mon.topping : [];
+  return ds.filter((t) => t && chuSach(t.ma) && chuSach(t.ten) && laSoKhongAm(t.gia))
+    .map((t) => ({ ma: t.ma, ten: chuSach(t.ten), gia: t.gia, gia_hang: Array.isArray(t.gia_hang) ? t.gia_hang : [], con_hang: t.con_hang === undefined ? null : t.con_hang }));
+}
+
+/** Nút ghi chú nhanh của món: chữ đã cắt, khác rỗng, bỏ trùng, giữ thứ tự POS. */
+export function ghiChuNhanh(mon) {
+  const ds = mon && Array.isArray(mon.ghi_chu_nhanh) ? mon.ghi_chu_nhanh : [];
+  return [...new Set(ds.map(chuSach).filter(Boolean))];
+}
+
+/** Số phần tối đa mỗi topping một ly (`topping_toi_da_phan` cấp ngoài của /menu): số nguyên ≥ 1 (chặn ở 99); còn lại → null = không giới hạn. */
+export function toiDaPhan(dl) {
+  const n = dl && dl.topping_toi_da_phan;
+  return Number.isInteger(n) && n >= 1 ? Math.min(n, TOI_DA_PHAN_TRAN) : null;
+}
+
+/** URL ảnh món POS: `anh` tương đối dạng "/…" (không "//", không "\") ghép sau gốc VITE_POS_API (bỏ "/" cuối); sai dạng / null → "". */
+export function duongAnhMon(mon, goc) {
+  const a = mon && typeof mon.anh === 'string' ? mon.anh : '';
+  if (!/^\/(?![/\\])[^\\]*$/.test(a)) return '';
+  return `${typeof goc === 'string' ? goc.trim().replace(/\/+$/, '') : ''}${a}`;
+}
+
+/** Món ở Trang món: thêm `tops` (topping + `anh` của món nhom "topping" cùng tên trên /menu) và `toiDa` (toiDaPhan). */
+export function monChoTrang(mon, dl) {
+  if (!mon) return mon;
+  const ds = dl && Array.isArray(dl.data) ? dl.data : [];
+  const anhCua = (ten) => (ds.find((m) => m && m.nhom === 'topping' && m.anh && boDau(chuSach(m.ten)) === boDau(ten)) || {}).anh || null;
+  return { ...mon, tops: toppingCua(mon).map((t) => ({ ...t, anh: anhCua(t.ten) })), toiDa: toiDaPhan(dl) };
+}

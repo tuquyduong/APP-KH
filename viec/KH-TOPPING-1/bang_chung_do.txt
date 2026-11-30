@@ -1,0 +1,54 @@
+# KH-TOPPING-1 — bằng chứng ĐỎ trên code gốc (cây 8c43c49 = PHIEU, chưa sửa src/; chép thu_KHTOPPING1.js bản cuối vào bản gốc ở thư mục nháp) — 29.11.2026
+
+## node cong_cu/thu_KHTOPPING1.js (có Chromium) — dòng tổng
+29 đạt · 62 hỏng  (bản bài thử đầu 0e0fac2; toàn bộ log: viec/KH-TOPPING-1/do_goc_trinh_duyet.txt)
+(đỏ: không có khối topping / nút ghi chú nhanh / ảnh POS ở Menu · Trang món · Giỏ; giỏ không giữ topping; Thanh toán không có dòng topping; thân POST /don không topping;
+"Đặt lại" không mang topping; HET_HANG mã topping không đánh dấu topping. Ca POS cũ (v19) xanh trên gốc có chủ đích — đối chứng K5)
+
+## KHONG_TRINH_DUYET=1 node cong_cu/thu_KHTOPPING1.js (bản cuối)
+5 đạt · 29 hỏng
+  ✗ toppingCua / ghiChuNhanh / toiDaPhan / monChoTrang / duongAnhMon (chưa có) · khoaDong / boTopping / boToppingKhongCon / doiGhiChuNhanh / hangTopCua (chưa có) ·
+    GHI_CHU_TOI_DA 100 · giaHinhDung không cộng topping · dongGui bỏ topping · docBaoGia / docDon bỏ topping · monDatLai bỏ topping · 3 mã lỗi chưa có ·
+    canTuPos topping co false · danh mục thiếu khoá · menu.mon chỉ đường cũ · nguồn (khoá React, so dòng tay, AnhMon, topping.css)
+  ✓ (xanh trên gốc có chủ đích): chenDong / boDongDaGui khớp (hồi quy) · sw.js không đổi · api.js không đổi · menu_sp giữ data[].anh · kiemDanhMuc sạch
+
+## Sau vá (cùng bài thử)
+có Chromium: 148 đạt · 0 hỏng
+KHONG_TRINH_DUYET=1: 34 đạt · 0 hỏng
+
+## Soát vòng 1 (/ra-soat 30.11) — 4 ca mới, chạy trên bản TRƯỚC vòng sửa (cây 539925c + bài 815041d, có Chromium): 150 đạt · 4 hỏng
+  ✗ C4 boToppingKhongCon (soát vòng 1): dòng sửa trùng dòng ĐỨNG SAU → gộp làm một — {"gio":[{"ma":"TPN","so_luong":1,…},{"ma":"TPN","so_luong":2,…},…],"bo":1}
+  ✗ A3 nút ghi chú nhanh CÓ dấu phẩy — ["Ít đá, ít ngọt","Ít đá, ít ngọt, để riêng, Ít đá, ít ngọt","Nóng, Ít đá, ít ngọt, Ít đá, ít ngọt"]
+  ✗ C4 giỏ (soát vòng 1): lời "Hết hàng" của MÓN xét chính món, không suy từ conBan
+  ✗ C4 (soát vòng 1) món hết + topping cũng hết → giỏ báo CẢ "Hết hàng" lẫn "Hết Tuyết Yến" — Trà Phổ Nhĩ
+Sau vá (815041d): có Chromium 154 đạt · 0 hỏng · KHONG_TRINH_DUYET=1: 37 đạt · 0 hỏng
+
+## Soát vòng 2 (d62bef0) — `monHet` vào hàm thuần trangThaiDong; ca regex GioHang thay bằng ca thuần
+KHONG_TRINH_DUYET=1 trên bản TRƯỚC vòng sửa (cây 539925c + bài d62bef0): 34 đạt · 3 hỏng (cả ba lỗi soát đỏ KHÔNG cần trình duyệt)
+  ✗ C4 boToppingKhongCon (soát vòng 1) … · ✗ A3 nút ghi chú nhanh CÓ dấu phẩy … ·
+  ✗ C4 trangThaiDong.monHet (soát vòng 1/2) … — [null,null,null,null]
+Sau vá: có Chromium 154 đạt · 0 hỏng · KHONG_TRINH_DUYET=1: 37 đạt · 0 hỏng
+
+SỐ CA cong_cu/thu_KHTOPPING1.js: 37
+
+## Bài cũ đổi có chủ đích (phiếu D2)
+cong_cu/thu_KHADMIN1.js — ca D2 (trình duyệt) đọc chữ 🔒 của `menu.mon`: chỉ đường đổi thành "POS › Sản phẩm (ảnh, topping, ghi chú nhanh)" theo phiếu C9.
+  gốc 8c43c49 + bản sửa (có Chromium): ca D2 ĐỎ (toast "… POS › Sản phẩm").
+  Chủ quán chọn (b) 30.11: thêm ca THUẦN "D2 danh mục menu.mon khoá POS, chỉ đường … (KH-TOPPING-1 C9)" (commit 6d1084d).
+  KHONG_TRINH_DUYET=1 trên gốc 8c43c49 + bài 6d1084d: 85 đạt · 1 hỏng
+    ✗ D2 danh mục menu.mon khoá POS, chỉ đường "POS › Sản phẩm (ảnh, topping, ghi chú nhanh)" (KH-TOPPING-1 C9)  — POS › Sản phẩm
+  sau vá KHONG_TRINH_DUYET=1: 86 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHADMIN1.js: 86
+
+cong_cu/thu_KHMUA1.js — ca A2 (hàm thuần) "ghi chú cắt còn 100" → 200 theo phiếu A3 / hợp đồng v5. Đỏ trên gốc (cả KHONG_TRINH_DUYET=1: themMon cắt ở 100).
+  sau vá KHONG_TRINH_DUYET=1: 57 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHMUA1.js: 57
+
+cong_cu/thu_KHMUA1b.js — ca A2 (hàm thuần) "mục /menu không còn moi": thêm miễn cho dòng `topping` (viec_pos TOPPING-1, moi: true theo phiếu C8).
+  Chủ quán chọn (b) 30.11: thêm ca THUẦN "A2 KH-TOPPING-1: dòng topping (v20) co:true, moi:true, cửa GET /menu, viec_pos TOPPING-1" (commit 6d1084d).
+  KHONG_TRINH_DUYET=1 trên gốc 8c43c49 + bài 6d1084d: 52 đạt · 1 hỏng
+    ✗ A2 KH-TOPPING-1: dòng topping (v20) … — {"ma":"topping",…,"cua":"chưa chốt — thêm vào GET /menu",…,"co":false,"viec_pos":"TOPPING-1"}
+  sau vá KHONG_TRINH_DUYET=1: 53 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHMUA1b.js: 53
+
+## Đột biến tay (node viec/KH-TOPPING-1/dot_bien_tay.js --trinh-duyet): 19/19 bị bắt (xem trang_thai.md)

@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import '../giaoDien/gio_xoa.css';
 import '../giaoDien/voucher.css';
 import { dinhDangGia } from '../dinhDang.js';
-import { bieuTuongMon } from '../menuLoc.js';
-import { chenDong, demMon, doiSoLuong, duocThanhToan, giaHinhDung, trangThaiDong, xoaDong } from '../gio.js';
+import { bieuTuongMon, toppingCua } from '../menuLoc.js';
+import { boTopping, boToppingKhongCon, chenDong, demMon, doiSoLuong, duocThanhToan, giaHinhDung, hangTopCua, khoaDong, trangThaiDong, xoaDong } from '../gio.js';
 import { dungBaoGia } from '../dungDatDon.js';
 import { tenGiam } from '../datDon.js';
 import { coMa, laShip, trangThaiVoucher } from '../voucherGio.js';
@@ -13,6 +13,7 @@ import Man from '../components/Man.jsx';
 import Chu from '../components/Chu.jsx';
 import { nd, ndPhan, ndDau } from '../noiDung/nd.js';
 import { AnhMon } from '../components/MonO.jsx';
+import { DongTopping } from '../components/HoaDonKhach.jsx';
 import { Ico, En } from '../components/BieuTuong.jsx';
 
 // Giỏ hàng theo demo (cart). Khách chưa đăng nhập vẫn thêm / xem giỏ; "Tiếp tục" → Thanh toán (cần đăng nhập, App tự đưa qua /dangnhap?tiep=).
@@ -24,7 +25,7 @@ import { Ico, En } from '../components/BieuTuong.jsx';
  * Bảng tiền (demo cartSum / bảng ở checkout): mọi số lấy nguyên từ báo giá POS; không hỏi được → một dòng chờ, không số. Đang tính lại (KH-NHANH-2 B1): còn
  * báo giá cũ của màn → hiện số cũ MỜ + vòng nhỏ trước Tổng (nút trả tiền vẫn theo báo giá mới); chưa từng có → "Đang tính tiền…". Lỗi → không số cũ.
  */
-export function BangTien({ bg, loi, bgCu, dangTinh }) {
+export function BangTien({ bg, loi, bgCu, dangTinh, tenMon }) {
   const { hangToi } = dungGia();
   const cu = dangTinh && !bg && !loi ? bgCu : null;
   if (cu) bg = cu;
@@ -33,6 +34,9 @@ export function BangTien({ bg, loi, bgCu, dangTinh }) {
       {loi && <div className="nt-state" role="alert"><Ico ten="warning" s={16} /><div>{loi}</div></div>}
       {bg ? (
         <>
+          {tenMon && bg.dong.some((d) => d.topping.length) && bg.dong.map((d, i) => (
+            <Fragment key={i}><div className="summary-row" {...ndDau('gio.tien')}><span>{`${tenMon(d.ma)} ×${d.soLuong}`}</span><span>{dinhDangGia(d.thanhTien)}</span></div><DongTopping ds={d.topping} /></Fragment>
+          ))}
           {bg.tamTinh !== null && <div className="summary-row"><Chu k="gio.tienHang" /><span {...ndDau('gio.tien')}>{dinhDangGia(bg.tamTinh)}</span></div>}
           {bg.giam.map((g, i) => <div className="summary-row discount" key={i}><span>{tenGiam(g, hangToi && hangToi.ten)}</span><span>−{dinhDangGia(g.soTien)}</span></div>)}
           {bg.phiGiao > 0 && <div className="summary-row"><Chu k="gio.phiGiao" /><span {...ndDau('gio.tien')}>{dinhDangGia(bg.phiGiao)}</span></div>}
@@ -60,19 +64,29 @@ function ThongBaoXoa({ daXoa, hoanTac, het }) {
   );
 }
 
-function DongGio({ dong, i, gio, ds, doi, loiPos, xoa }) {
+// Topping trên dòng giỏ (Câu 4a): MỘT dòng chữ "+ Táo đỏ ×2 · Kỳ tử ×1"; topping hết (con_hang false trên /menu, hoặc POS vừa báo HET_HANG đúng mã topping) → dòng đỏ
+// "Hết …" + nút "Bỏ topping này". Mã POS vừa báo (`maLoi`) là của món → đánh dấu DÒNG; nằm trong topping của dòng → đánh dấu TOPPING (thư POS 28.11: mã không trùng).
+function DongGio({ dong, i, gio, ds, doi, monLoi, xoa }) {
   const { tt, maGv, hangToi } = dungGia();
-  const { mon, conBan } = trangThaiDong(dong, ds);
+  const { mon, topHet, monHet: het } = trangThaiDong(dong, ds);
   const dangGv = !!mon && !!tt && tt.pha === 'dang' && maGv.has(mon.ma); // như Menu: món đang Giờ vàng hiện giá gốc, không giá hạng
-  const gia = mon ? giaHinhDung(mon, dangGv ? null : hangToi, dong.so_luong) : null;
+  const gia = mon ? giaHinhDung(mon, dangGv ? null : hangToi, dong.so_luong, dong.topping, hangTopCua(tt, maGv, hangToi)) : null;
   const coMenu = ds.length > 0; // chưa có menu (đang tải / POS đòi đăng nhập) → chưa biết món còn bán không: không cảnh báo, không giá
-  const canhBao = loiPos || (coMenu && !conBan ? (mon ? nd('gio.hetHang') : nd('gio.khongCon')) : ''); // loiPos: POS vừa báo HET_HANG / MON_KHONG_BAN cho mã này
+  const tops = toppingCua(mon);
+  const tenTop = (t) => (tops.find((x) => x.ma === t.ma) || {}).ten;
+  const dsTop = (dong.topping || []).filter(tenTop);
+  const hetTop = dsTop.filter((t) => (monLoi && monLoi.ma === t.ma) || topHet.some((x) => x.ma === t.ma));
+  const loiPos = monLoi && monLoi.ma === dong.ma ? monLoi.chu : '';
+  const monHet = coMenu && het; // lời cảnh báo của MÓN theo chính món (trangThaiDong.monHet) — topping hết / mất không làm món "Hết hàng"
+  const canhBao = loiPos || (monHet ? (mon ? nd('gio.hetHang') : nd('gio.khongCon')) : ''); // loiPos: POS vừa báo HET_HANG / MON_KHONG_BAN cho mã món này
   return (
     <div className="cart-item">
       <button type="button" className="cart-xoa" aria-label={nd('gio.xoaAria')} onClick={() => xoa(i)}><Ico ten="close" s={14} /></button>
-      <div className="cart-thumb" style={mon ? { background: bieuTuongMon(mon).bg } : undefined}>{mon ? <AnhMon mon={mon} s={40} /> : <Ico ten="package" s={28} />}</div>
+      <div className="cart-thumb" style={mon ? { background: bieuTuongMon(mon).bg } : undefined}>{mon ? <AnhMon mon={mon} s={40} phu /> : <Ico ten="package" s={28} />}</div>
       <div className="cart-info">
         <div className="cart-name" {...ndDau(mon ? 'gio.mon' : coMenu ? 'gio.ngungBan' : 'gio.mon')}>{mon ? mon.ten : coMenu ? nd('gio.ngungBan') : dong.ma}</div>
+        {dsTop.length > 0 && <div className="cart-opt" {...ndDau('gio.top')}>{nd('gio.top', { ds: dsTop.map((t) => `${tenTop(t)} ×${t.so_phan}`).join(' · ') })}</div>}
+        {hetTop.map((t) => <div className="cart-opt" key={t.ma}><b {...ndDau('gio.top.het')}>{nd('gio.top.het', { ten: tenTop(t) })}</b><button type="button" className="top-bo" onClick={() => doi(boTopping(gio, i, t.ma))} {...ndDau('gio.top.bo')}>{nd('gio.top.bo')}</button></div>)}
         {(canhBao || dong.ghi_chu) && <div className="cart-opt">{canhBao && <b {...(loiPos ? {} : ndDau(mon ? 'gio.hetHang' : 'gio.khongCon'))}>{canhBao}</b>}{canhBao && dong.ghi_chu && ' · '}{dong.ghi_chu && `“${dong.ghi_chu}”`}</div>}
         {gia !== null && <div className="cart-price" {...ndDau('gio.mon')}>{dinhDangGia(gia)}</div>}
       </div>
@@ -119,9 +133,17 @@ export default function GioHang({ gio, ds, doi, dangNhap, maGiam, datMaGiam, tie
   const [daXoa, datDaXoa] = useState(null); // { dong, vitri, ten } của món vừa xoá — để Hoàn tác
   const coMenu = ds.length > 0;
   const tenDong = (d) => trangThaiDong(d, ds).mon?.ten || nd('gio.monChung');
+  // Topping quán không còn bán (mã không còn trong topping của món): bỏ khỏi giỏ một lần khi có menu, kèm chữ nhắc (C4).
+  const [daBoTop, datDaBoTop] = useState(false);
+  useEffect(() => {
+    if (!coMenu) return;
+    const { gio: g, bo } = boToppingKhongCon(gio, ds);
+    if (bo) { doi(g); datDaBoTop(true); }
+  }, [gio, ds]);
   const xoaMon = (i) => { const d = gio[i]; datDaXoa({ dong: d, vitri: i, ten: tenDong(d) }); doi(xoaDong(gio, i)); };
   const hoanTac = () => { doi(chenDong(gio, daXoa.dong, daXoa.vitri)); datDaXoa(null); };
-  const coMo = coMenu ? duocThanhToan(gio, ds) : gio.length > 0; // chưa có menu: vẫn cho đi tiếp (đăng nhập), Thanh toán kiểm lại khi có menu
+  const topLoi = !!monLoi && gio.some((d) => (d.topping || []).some((t) => t.ma === monLoi.ma)); // POS vừa báo HET_HANG mã topping: còn dòng mang nó → chưa đi tiếp (C4)
+  const coMo = (coMenu ? duocThanhToan(gio, ds) : gio.length > 0) && !topLoi; // chưa có menu: vẫn cho đi tiếp (đăng nhập), Thanh toán kiểm lại khi có menu
   const hoi = dangNhap && coMenu && coMo; // có hỏi POS báo giá không
   const { bg, bgCu, dangTinh, loi } = dungBaoGia(gio, { maGiam, vouchers }, hoi);
   const coThe = coMo && !dangTinh; // đang tính lại: nút đi tiếp KHOÁ, số trên nút chỉ theo báo giá mới (KH-NHANH-2 B2)
@@ -139,7 +161,8 @@ export default function GioHang({ gio, ds, doi, dangNhap, maGiam, datMaGiam, tie
         </div>
       ) : (
         <>
-          {gio.map((d, i) => <DongGio key={`${d.ma}|${d.ghi_chu}`} dong={d} i={i} gio={gio} ds={ds} doi={doi} loiPos={monLoi && monLoi.ma === d.ma ? monLoi.chu : ''} xoa={xoaMon} />)}
+          {daBoTop && <div className="nt-state" role="status"><Ico ten="warning" s={16} /><div {...ndDau('gio.top.boLa')}>{nd('gio.top.boLa')}</div></div>}
+          {gio.map((d, i) => <DongGio key={khoaDong(d)} dong={d} i={i} gio={gio} ds={ds} doi={doi} monLoi={monLoi} xoa={xoaMon} />)}
           {dangNhap && <VoucherGio vi={vi} bg={bgVc} boTay={boTay} cham={chamVc} />}
           <div className="sec-head vc-dau-ma"><Chu k="gio.ma.tieuDe" as="h2" /><Chu k="gio.ma.mot" className="vc-dau-phai" /></div>
           <div className="promo-box">
