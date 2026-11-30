@@ -203,3 +203,20 @@ Khối "chưa rõ" của Thanh toán không dòng phí (như cũ không dòng gi
 
 HEAD ĐÃ KIỂM: 4927e17
 
+## /ra-soat xác nhận (sau 3 vòng sửa, agent độc lập, HEAD 1751196) — báo cáo chép nguyên ý
+ĐẠT (code). Vòng 3 vá đúng, không sinh lỗi mới. Chỉ còn mục chờ chủ quán: 4 dòng ✗ [A6] (sửa phiếu), F5 thử tay.
+LỖI TÌM ĐƯỢC: không có lỗi mới trái nghiệm thu / luật / gây sai cho khách thật.
+Bằng chứng người soát: loiGio riêng (ThanhToan.jsx:67-68, :264, :298); gh.td.phi (TheoDoiDon.jsx:201, chỉ nhánh không hoa_don); bài HEAD trên src 109699f 212/2 → HEAD 214/0, KHONG_TRINH_DUYET=1 41 (khớp bang_chung_do);
+K5 tại quầy giữ nguyên (ThanhToan.jsx:72, datDon.js:86, khoá mới chỉ khi chọn Giao :134); đường tiền: chỉ ma_bao_phi/ten/sdt/ghi_chu (datDon.js:87), không lưu ma_bao_phi / SĐT (datDon.js:203); P1 không dist; ảnh F3 mới khớp code.
+NGHI NGỜ: C3 phần Lịch sử đơn chỉ dòng địa chỉ, không "Phí giao" (Don.jsx:120) — xin chủ quán xác nhận cách đọc; bằng chứng đỏ vòng 3 chưa có mục riêng ở bang_chung_do (đã thêm sau soát); loiGio có thể ở lâu khi khách ở lại quầy (đúng nghĩa); sau "Đúng địa chỉ này" ô địa chỉ vẫn chữ khách gõ (d_g2 vẽ chữ chuẩn); can_xac_nhan false thì trả được không cần bấm Đúng (đúng hợp đồng; gõ chữ luôn true); đồng hồ dungGiao chạy mãi sau QUA_NHIEU_LAN (choDen không về 0 — chỉ tốn sức máy); mã giao lạ → hỏi 20 giây không dừng.
+NGHIỆM THU: 25/27 · ngoài máy: F4 (A6 chờ phiếu; npm test / --day-du người soát không chạy lại — trang_thai 74/0), F5.
+CHƯA SOÁT ĐƯỢC: npm test, --day-du, cổng chay, 30 đột biến (máy đã chạy — mục "Kiểm sau vòng 3"); POS thật, Ahamove, Zalo, chữ to, gộp KH-MK-1.
+BÀI HỌC: NGUYÊN TẮC — phiếu "màn A / màn B: dòng X + Y" thì bảng đối chiếu ghi từng màn có dòng nào, bỏ dòng nào phải có lý do; KHOÁ (đề xuất) — mỗi vòng sửa có mục riêng trong bang_chung_do.txt.
+
+## Câu hỏi (thêm sau soát xác nhận)
+3. **C3 Lịch sử đơn:** thẻ đơn ở Lịch sử hiện "Giao tận nơi · <địa chỉ>" nhưng KHÔNG dòng "Phí giao" (thẻ đã hiện tổng; Chi tiết đơn có đủ dòng phí). Máy đọc "Chi tiết / Lịch sử đơn: dòng … + Phí giao" là Chi tiết có cả hai, Lịch sử gọn một dòng.
+   Chủ quán muốn thêm "Phí giao" vào thẻ Lịch sử thì ghi vào việc sau (một dòng ở Don.jsx `DongGiao gon`).
+4. Ghi nhận (không sửa thêm — đã đủ 3 vòng): sau "Đúng địa chỉ này" ô địa chỉ giữ chữ khách gõ (ảnh d_g2 vẽ chữ Ahamove đã chuẩn); đồng hồ đếm chờ lượt không tự tắt; mã giao lạ hỏi lại 20 giây không dừng — đề xuất gom vào việc sau nếu chủ quán muốn.
+
+HEAD ĐÃ KIỂM: 4927e17
+

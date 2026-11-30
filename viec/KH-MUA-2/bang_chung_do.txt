@@ -45,6 +45,11 @@ cong_cu/thu_KHVC2.js trên gốc (bài canh nguyên dòng `tuy`):
 207 đạt · 2 hỏng
 (ca trình duyệt "chi tiết đã gửi" và "cờ mở Giao một lần" là ca GÁC hồi quy — code đúng sẵn; bắt bằng đột biến VS-CHI-TIET-KHONG-GHI-KHI-DA-GIAO, BV-CO-MO-GIAO-KHONG-XOA)
 
+== Soát vòng 3 — ca mới của thu_KHMUA2.js trên code TRƯỚC vá vòng 3 (sau commit bài thử vòng 3, trước commit sửa src vòng 3), đủ trình duyệt ==
+  ✗ E1 mọi chữ mới là mục SỬA ĐƯỢC của danh mục (gh.*)  — gh.td.phi
+  ✗ K5 (soát vòng 3) lời "hết hàng" (nút còn khoá) KHÔNG bị xoá khi khách chạm "Giao tận nơi"
+212 đạt · 2 hỏng   (người soát xác nhận tự chạy lại trên src 109699f + bài HEAD: 212 đạt · 2 hỏng, đúng hai ca này)
+
 == Số ca trên code ĐÃ VÁ, KHONG_TRINH_DUYET=1 (đúng số GitHub đếm — CLAUDE.md §9) ==
 SỐ CA cong_cu/thu_KHMUA2.js: 41
 SỐ CA cong_cu/thu_KHMUA1.js: 57
