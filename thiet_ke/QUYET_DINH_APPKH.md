@@ -3,6 +3,16 @@
 <!-- Chat App KH ghi theo lời chủ quán. Nguồn sự thật cho mọi chat App KH và máy App KH: quyết định ở đây THẮNG ghi chú cũ trong phiếu / đặc tả.
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
+## 30.11.2026
+- **Topping:** POS gộp v24 TOPPING-2 — `topping_toi_da_phan` mặc định 10, chủ quán chỉnh 1…20 trong Cài đặt POS (thay "không giới hạn" 29.11). App đọc số, không sửa.
+  Không thêm công tắc `hien.*` cho khối Topping / nút ghi chú nhanh (tắt ở POS là ẩn).
+- **Mật khẩu (KH-MK-1, duyệt bản 2):** mã Zalo CHỈ khi khách mới / chưa có mật khẩu / quên; tạo mật khẩu BẮT BUỘC ngay sau mã; máy đã dùng chỉ hỏi mật khẩu,
+  Face ID = iPhone / Android tự điền mật khẩu đã lưu; "Face ID thật" (passkey) sau khai trương. PIN: KHÔNG mời sớm — bắt buộc đặt ngay sau lần nạp tiền đầu (có giải thích);
+  đổi PIN cần PIN cũ, quên PIN qua mã Zalo.
+- **Giao Ahamove (KH-MUA-2, duyệt bản 2):** địa chỉ phải KHỚP Ahamove: App hiện "Ahamove hiểu là…" + khách bấm "Đúng địa chỉ này";
+  ô "Số nhà, hẻm, tòa, tầng" cho tài xế; nhớ 3 địa chỉ đã giao; lưu ý không hoàn tiền ngay trên nút trả, KHÔNG bắt tích; ngoài giờ: nút mờ + giờ; thẻ tài xế + nút Gọi,
+  không bản đồ. Ahamove trả lời 30.11: KHÔNG có API gợi ý địa chỉ (chỉ geocode từ chữ) → BỎ cách gợi ý, chỉ còn "Ahamove hiểu là" + "Đúng địa chỉ này".
+
 ## 29.11.2026
 - **KH-NHOM-1 (PR #47) + KH-DOI-1 (PR #48) gộp** sau soát cuối của chat (cây gộp 72 · 0, so 226 ảnh). KH-DOI-1: chủ quán 28.11 cho MỘT vòng sửa 4 (vòng cuối); 8 việc mức thấp
   còn lại → **KH-DOI-2**, làm trước khi bật `hien.dq`.
