@@ -206,7 +206,15 @@ const MENU_CU = [{ ma: 'TPN', ten: 'Trà Phổ Nhĩ', nhom: 'tea', nhom_ten: 'Tr
   k('C6 AnhMon là chỗ DUY NHẤT dựng URL ảnh POS (duongAnhMon), không tự ghép /api/pos/products/anh', /duongAnhMon\(/.test(monO) && !/api\/pos\/products\/anh/.test(['src/components/MonO.jsx', 'src/pages/TrangMon.jsx', 'src/pages/GioHang.jsx', 'src/pages/Menu.jsx', 'src/menuLoc.js'].map((f) => boCT(docTho(f))).join('\n')));
   k('C6 ảnh lớn: loading lazy + decoding async + alt tên món + object-fit cover (topping.css)', /loading="lazy"/.test(monO) && /decoding="async"/.test(monO) && /alt=\{mon\.ten\}/.test(monO) && /object-fit:\s*cover/.test(docTho('src/giaoDien/topping.css')) && /object-position:\s*center/.test(docTho('src/giaoDien/topping.css')));
   k('C6 public/sw.js KHÔNG đổi (băm như gốc 8c43c49)', crypto.createHash('sha256').update(docTho('public/sw.js')).digest('hex').slice(0, 16) === SW_BAM, crypto.createHash('sha256').update(docTho('public/sw.js')).digest('hex').slice(0, 16));
-  k('C4 giỏ (soát vòng 1): lời "Hết hàng" / "Không còn" của MÓN xét chính món (con_hang false / không còn), không suy từ conBan (topping hết / mất)', /con_hang === false/.test(gioHang) && !/conBan/.test(gioHang));
+  await thu('C4 trangThaiDong.monHet (soát vòng 1/2): xét chính món — món hết + topping hết → monHet; topping hết / mất, món còn → KHÔNG monHet; món không còn → monHet', () => {
+    const het = MENU.map((m) => (m.ma === 'TPN' ? { ...m, con_hang: false } : m));
+    const a = G.trangThaiDong({ ma: 'TPN', so_luong: 1, ghi_chu: '', topping: [{ ma: 'TY', so_phan: 1 }] }, het);
+    const b = G.trangThaiDong({ ma: 'TPN', so_luong: 1, ghi_chu: '', topping: [{ ma: 'TY', so_phan: 1 }] }, MENU);
+    const c = G.trangThaiDong({ ma: 'TPN', so_luong: 1, ghi_chu: '', topping: [{ ma: 'CU', so_phan: 1 }] }, MENU);
+    const d = G.trangThaiDong({ ma: 'GONE', so_luong: 1, ghi_chu: '' }, MENU);
+    return [a.monHet === true && a.topHet.length === 1 && b.monHet === false && b.conBan === false && c.monHet === false && c.conBan === false && d.monHet === true
+      && /monHet/.test(gioHang) && !/conBan/.test(gioHang), J([a.monHet, b.monHet, c.monHet, d.monHet])];
+  });
   k('C topping.css nhập ĐÚNG một lần (main.jsx)', (docTho('src/main.jsx').match(/giaoDien\/topping\.css/g) || []).length === 1 && !/topping\.css/.test(['src/App.jsx', 'src/pages/TrangMon.jsx', 'src/pages/GioHang.jsx'].map(docTho).join('')));
   k('B api.js không đổi (băm như gốc 8c43c49 — không lối fetch mới cho ảnh)', crypto.createHash('sha256').update(docTho('src/api.js')).digest('hex').slice(0, 16) === '24451168289661bf');
 

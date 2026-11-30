@@ -68,7 +68,7 @@ function ThongBaoXoa({ daXoa, hoanTac, het }) {
 // "Hết …" + nút "Bỏ topping này". Mã POS vừa báo (`maLoi`) là của món → đánh dấu DÒNG; nằm trong topping của dòng → đánh dấu TOPPING (thư POS 28.11: mã không trùng).
 function DongGio({ dong, i, gio, ds, doi, monLoi, xoa }) {
   const { tt, maGv, hangToi } = dungGia();
-  const { mon, topHet } = trangThaiDong(dong, ds);
+  const { mon, topHet, monHet: het } = trangThaiDong(dong, ds);
   const dangGv = !!mon && !!tt && tt.pha === 'dang' && maGv.has(mon.ma); // như Menu: món đang Giờ vàng hiện giá gốc, không giá hạng
   const gia = mon ? giaHinhDung(mon, dangGv ? null : hangToi, dong.so_luong, dong.topping, hangTopCua(tt, maGv, hangToi)) : null;
   const coMenu = ds.length > 0; // chưa có menu (đang tải / POS đòi đăng nhập) → chưa biết món còn bán không: không cảnh báo, không giá
@@ -77,7 +77,7 @@ function DongGio({ dong, i, gio, ds, doi, monLoi, xoa }) {
   const dsTop = (dong.topping || []).filter(tenTop);
   const hetTop = dsTop.filter((t) => (monLoi && monLoi.ma === t.ma) || topHet.some((x) => x.ma === t.ma));
   const loiPos = monLoi && monLoi.ma === dong.ma ? monLoi.chu : '';
-  const monHet = coMenu && (!mon || mon.con_hang === false); // lời cảnh báo của MÓN theo chính món (không suy từ conBan: topping hết / mất không làm món "Hết hàng", món hết vẫn báo dù topping cũng hết)
+  const monHet = coMenu && het; // lời cảnh báo của MÓN theo chính món (trangThaiDong.monHet) — topping hết / mất không làm món "Hết hàng"
   const canhBao = loiPos || (monHet ? (mon ? nd('gio.hetHang') : nd('gio.khongCon')) : ''); // loiPos: POS vừa báo HET_HANG / MON_KHONG_BAN cho mã món này
   return (
     <div className="cart-item">

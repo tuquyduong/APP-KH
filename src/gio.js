@@ -77,10 +77,7 @@ export function boDongDaGui(gio, monGui) {
 
 /** Thêm món: cùng dòng (khoaDong: mã + ghi chú + tập topping) thì cộng số lượng, khác thì thành dòng mới. */
 export function themMon(gio, ma, soLuong = 1, ghiChu = '', topping = []) {
-  const moi = dong(ma, soLuong, String(ghiChu || '').trim().slice(0, GHI_CHU_TOI_DA), topping);
-  const i = timDong(gio, moi);
-  if (i < 0) return [...gio, moi];
-  return gio.map((d, j) => (j === i ? { ...d, so_luong: kep(d.so_luong + soLuong) } : d));
+  return gopDong(gio, dong(ma, soLuong, String(ghiChu || '').trim().slice(0, GHI_CHU_TOI_DA), topping));
 }
 
 /** Đổi số lượng dòng i; ≤ 0 → bỏ dòng. */
@@ -135,7 +132,8 @@ export function trangThaiDong(dong, ds, dsHang, dsGoi) {
   const tops = toppingCua(mon);
   const topHet = (dong.topping || []).map((t) => tops.find((x) => x.ma === t.ma)).filter((x) => x && x.con_hang === false);
   const topMat = (dong.topping || []).some((t) => !tops.some((x) => x.ma === t.ma)); // topping không còn: giỏ tự bỏ (boToppingKhongCon), tới lúc đó chưa bán
-  return { mon, topHet, conBan: !!mon && mon.con_hang !== false && !topHet.length && !topMat };
+  const monHet = !mon || mon.con_hang === false; // lời "Hết hàng" / "Không còn" của MÓN xét chính món, không suy từ conBan (topping hết / mất)
+  return { mon, topHet, monHet, conBan: !monHet && !topHet.length && !topMat };
 }
 
 export const duocThanhToan = (gio, ds, dsHang, dsGoi) => gio.length > 0 && gio.every((d) => trangThaiDong(d, ds, dsHang, dsGoi).conBan);
