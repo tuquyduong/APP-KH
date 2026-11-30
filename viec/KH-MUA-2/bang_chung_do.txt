@@ -39,8 +39,13 @@ cong_cu/thu_KHVC2.js trên gốc (bài canh nguyên dòng `tuy`):
   ✗ B5 Thanh toán đồ uống: tuy = { maGiam, vouchers } (tại quầy); thẻ / nạp: KHONG_MA
 27 đạt · 2 hỏng
 
-== Số ca trên code ĐÃ VÁ, KHONG_TRINH_DUYET=1 (đúng số GitHub đếm — CLAUDE.md §9) ==
-SỐ CA cong_cu/thu_KHMUA2.js: 39
+== Soát vòng 2 — ca mới của thu_KHMUA2.js trên code TRƯỚC vá vòng 2 (HEAD sau commit bài thử, trước commit sửa), đủ trình duyệt ==
+  ✗ A5 (soát vòng 2) đơn mới cùng địa chỉ mà chi tiết RỖNG (tải lại trang) → GIỮ chi tiết cũ, không đè bằng rỗng  — [{"dia_chi":"1 Lê Lợi","chi_tiet":"Tầng 5","ma":"C"}]
+  ✗ E2 (soát vòng 2) mọi min-height trong giao_hang.css ≥ 44px (nút chạm — CHECKLIST C2) …  — 40,40
+207 đạt · 2 hỏng
+(ca trình duyệt "chi tiết đã gửi" và "cờ mở Giao một lần" là ca GÁC hồi quy — code đúng sẵn; bắt bằng đột biến VS-CHI-TIET-KHONG-GHI-KHI-DA-GIAO, BV-CO-MO-GIAO-KHONG-XOA)
+, KHONG_TRINH_DUYET=1 (đúng số GitHub đếm — CLAUDE.md §9) ==
+SỐ CA cong_cu/thu_KHMUA2.js: 41
 SỐ CA cong_cu/thu_KHMUA1.js: 57
 SỐ CA cong_cu/thu_KHND3e.js: 24
 SỐ CA cong_cu/thu_KHKHOP1.js: 52
