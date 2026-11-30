@@ -20,7 +20,7 @@ import { giaHanNeuCan } from './giaHan.js';
 import { bayGio, coBayGio } from './bayGio.js';
 import { khoGioHoatDong } from './gioHoatDong.js';
 import { dungKho } from './kho.js';
-import { canDangNhap, dichSauDangNhap } from './luongDangNhap.js';
+import { canDangNhap, dichSauDangNhap, ghiSdtMay } from './luongDangNhap.js';
 import { docGio, ghiGio, themMon, demMon, boDongDaGui, dongTheTuDuongDan, dongNapTuDuongDan } from './gio.js';
 import { banGhiCuaDon, docGuiDo, ghiGuiDo, maDonDaTra, moTheoDoi, monDatLai, thamTaoMaMoi } from './datDon.js';
 import { DAT_ONLINE } from './noiDung/caiDat.js';
@@ -54,6 +54,7 @@ import KeHoach from './pages/KeHoach.jsx';
 import TienIch from './pages/TienIch.jsx';
 import HangThanhVien from './pages/HangThanhVien.jsx';
 import ViTien from './pages/ViTien.jsx';
+import MatKhauPin from './pages/MatKhauPin.jsx';
 import DoiQua from './pages/DoiQua.jsx';
 import QuaCuaToi from './pages/QuaCuaToi.jsx';
 import PhieuQua from './pages/PhieuQua.jsx';
@@ -290,16 +291,17 @@ export default function App() {
         {taiTab('trangchu') && <TrangChu quangCao={quangCaoTho} moQuangCao={() => moDichQuangCao(quangCaoTho)} menu={menu} dangNhap={dangNhap} daBiet={daBiet} moKeHoach={() => di(taoDuongDan('kehoach'))} klLuu={klLuu} moTracNghiem={moTracNghiem} moDangNhapTai={moDangNhap} moQR={moQR} moMenu={moMenu} moGioVang={moGioVang} moUuDai={moUuDai} moDangNhap={() => moDangNhap('/uudai')} chonMon={chonMon} locNhuCau={(ten) => { vaoTab('menu'); datNhuCau(ten); }} moHang={moHang} />}
         {taiTab('uudai') && <UuDai dangNhap={dangNhap} maSan={maCho} khiNhanXong={() => datMaCho('')} moQR={moQR} moGioVang={moGioVang} moDangNhap={() => moDangNhap('/uudai')} moHoSo={() => di(taoDuongDan('thongtin'))} moHang={moHang} moVi={moVi} moNap={moNapVi} moDoiQua={moDoiQua} dungVoucher={dungVoucher} />}
         {trang === 'hang' && <HangThanhVien daBiet={daBiet} hId={r.tham.h} doiHang={(h) => thay(taoDuongDan('hang', { h }))} lui={luiVe} mua={muaThe} />}
-        {dangNhap && taiTab('taikhoan') && <TaiKhoan luu={tn.luu} klLuu={klLuu} moTracNghiem={moTracNghiem} moQR={moQR} moDon={() => di(taoDuongDan('donhang'))} moHoSo={() => di(taoDuongDan('thongtin'))} moHoTro={() => di(taoDuongDan('hotro'))} moUuDai={moUuDai} moVi={moVi} dangXuat={dangXuat} />}
+        {dangNhap && taiTab('taikhoan') && <TaiKhoan luu={tn.luu} klLuu={klLuu} moTracNghiem={moTracNghiem} moQR={moQR} moDon={() => di(taoDuongDan('donhang'))} moHoSo={() => di(taoDuongDan('thongtin'))} moHoTro={() => di(taoDuongDan('hotro'))} moUuDai={moUuDai} moVi={moVi} moMatKhau={() => di(taoDuongDan('matkhau'))} dangXuat={dangXuat} />}
         {dangNhap && trang === 'tracnghiem' && <TracNghiem tn={tn} lui={luiVe} vaoLam={() => di(taoDuongDan('tracnghiemlam'))} moKetQua={() => { tn.xemBanLuu(); di(taoDuongDan('tracnghiemketqua')); }} />}
         {dangNhap && trang === 'tracnghiemlam' && <TracNghiemLam tn={tn} thoat={() => { tn.bo(); thay(taoDuongDan('tracnghiem')); }} xemKetQua={() => thay(taoDuongDan('tracnghiemketqua'))} />}
         {dangNhap && trang === 'tracnghiemketqua' && <TracNghiemKetQua tn={tn} menu={menu} lui={luiVe} chonMon={chonMon} moHoTro={coLienHe(LIEN_HE) ? () => di(taoDuongDan('hotro')) : null} veGioiThieu={() => thay(taoDuongDan('tracnghiem'))} lamLai={() => { if (tn.batDau(tn.hien.kl.gioiTinh)) di(taoDuongDan('tracnghiemlam')); }} />}
         {trang === 'mon' && <MonTheoDuong mon={monLink} tai={menu} lui={luiVe} moQR={moQR} moMenu={moMenu} them={themVaoGio} />}
-        {!dangNhap && trang === 'dangnhap' && <DangNhap khiXong={(k) => { if (k && doiKhach(k.sdt)) docLaiGio(); datDangNhap(true); }} dong={luiVe} coMaHoaDon={!!maCho} />}
+        {!dangNhap && trang === 'dangnhap' && <DangNhap khiXong={(k) => { if (k) ghiSdtMay(k.sdt) /* máy nhớ số (KH-MK-1 A1) */; if (k && doiKhach(k.sdt)) docLaiGio(); datDangNhap(true); }} dong={luiVe} coMaHoaDon={!!maCho} />}
         {dangNhap && trang === 'qr' && <ManQR lui={luiVe} />}
         {dangNhap && trang === 'donhang' && <LichSuDon chonDon={(d) => di(taoDuongDan(moTheoDoi(d.tien_trinh) ? 'theodoi' : 'don', { ma: d.ma }))} lui={luiVe} datLai={DAT_ONLINE ? datLai : null} />}
         {dangNhap && trang === 'don' && <ChiTietDon ma={r.tham.ma} lui={luiVe} moVi={moVi} />}
         {dangNhap && trang === 'thongtin' && <HoSo lui={luiVe} />}
+        {dangNhap && trang === 'matkhau' && <MatKhauPin lui={luiVe} />}
         {trang === 'hotro' && <HoTro lui={luiVe} />}
         {(trang === 'khongthay' || r.giuCho) && <KhongTimThay chon={() => vaoTab('trangchu')} />}
       </div>

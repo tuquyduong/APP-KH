@@ -29,7 +29,8 @@ export function dinhDangNgay(chuoi) {
 }
 
 // Lời dự phòng khi máy chủ không trả `code` (mất mạng, 5xx chỉ có { error }…): chữ ở danh mục nội dung `loi.<code>` (src/noiDung/nd/khungChung.js).
-const LOI_DU_PHONG = ['MANG_LOI', 'KH_CHUA_CAU_HINH', 'KH_TOKEN_SAI', 'LOI_MAY_CHU', 'XUNG_HO_SAI', 'DIA_CHI_QUA_DAI', 'TEN_KHONG_HOP_LE', 'YEU_CAU_KHONG_HOP_LE', 'TOPPING_KHONG_CHO_MON', 'TOPPING_SO_PHAN', 'TOPPING_KHONG_BAN_RIENG'];
+const LOI_DU_PHONG = ['MANG_LOI', 'KH_CHUA_CAU_HINH', 'KH_TOKEN_SAI', 'LOI_MAY_CHU', 'XUNG_HO_SAI', 'DIA_CHI_QUA_DAI', 'TEN_KHONG_HOP_LE', 'YEU_CAU_KHONG_HOP_LE', 'TOPPING_KHONG_CHO_MON', 'TOPPING_SO_PHAN', 'TOPPING_KHONG_BAN_RIENG',
+  'MAT_KHAU_SAI', 'MAT_KHAU_YEU', 'MAT_KHAU_TRUNG_SDT', 'CAN_MAT_KHAU_CU', 'CAN_PIN_CU']; // KH-MK-1 (v22)
 
 /** Chọn lời hiện cho khách: có `code` + `error` của POS → nguyên `error`; KHÔNG có `code` (vd 500 chỉ { error }, lời máy) → lời chung LOI_MAY_CHU. */
 export function loiTheoCode(code, error) {

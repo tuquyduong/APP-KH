@@ -74,4 +74,9 @@ export const VI_TIEN = [
   chu('nap.dn.xemVi', 'Nút viền', 'Xem ví', {}, D),
   hien('hien.nap.dn', 'màn "Đã nạp" (tắt → chỉ còn hoá đơn POS)', D),
   khoa('nap.dn.pos', 'Số dư mới, số đã nạp, tiền thưởng, số đơn, tổng; tên dòng nạp ở Chi tiết đơn', 'pos', POS_VI, D),
+  // PIN bắt buộc sau lần nạp đầu (KH-MK-1 C) — bảng không có nút đóng
+  chu('vt.pin.daNap', 'Bảng đặt PIN sau nạp: dòng xác nhận đã nạp', '✓ Đã nạp {so} vào ví', { bien: ['so'] }, 'Bảng PIN sau nạp'),
+  chu('vt.pin.t', 'Bảng đặt PIN sau nạp: tiêu đề', 'Đặt mã PIN cho ví', {}, 'Bảng PIN sau nạp'),
+  chu('vt.pin.p', 'Bảng đặt PIN sau nạp: câu giải thích', 'Mã PIN 4 số dùng khi trả bằng số dư ví — người khác cầm máy bạn cũng không tiêu được tiền. Quán không biết mã này.', {}, 'Bảng PIN sau nạp'),
+  hien('hien.vt.pinBatBuoc', 'bảng bắt đặt mã PIN sau lần nạp đầu (tắt → khách tự đặt khi trả bằng số dư)', 'Bảng PIN sau nạp'),
 ];

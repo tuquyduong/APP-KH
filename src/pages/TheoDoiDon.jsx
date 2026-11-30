@@ -6,6 +6,7 @@ import { dinhDangGia, dinhDangNgay } from '../dinhDang.js';
 import { nd, ndAnh, ndDau, ndHien, ndPhan } from '../noiDung/nd.js';
 import Chu from '../components/Chu.jsx';
 import DonHuy from '../components/DonHuy.jsx';
+import PinBatBuoc from '../components/PinBatBuoc.jsx';
 import { bayGio } from '../bayGio.js';
 import { banGhiCuaDon, buocTienTrinh, conLaiQR, daThanhToan, hangCuaDon, hanMoiThe, hetHanTuChu, huyDon, laDonChiNap, laDonChiThe, theCuaBanGhi, xongChua } from '../datDon.js';
 import { dungGia } from '../heThong.js';
@@ -110,6 +111,7 @@ function DaNap({ don, moMenu, moVi }) {
       </div>
       <Chu k="nap.dn.nut" as="button" type="button" className="checkout-btn cm-nut" onClick={moMenu} />
       <Chu k="nap.dn.xemVi" as="button" type="button" className="ghost-btn cm-gio" onClick={moVi} />
+      <PinBatBuoc sauNap so={so} />
     </>
   );
 }

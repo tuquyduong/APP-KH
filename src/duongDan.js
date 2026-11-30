@@ -32,6 +32,7 @@ const BANG = [
   { trang: 'phieuqua', mau: '/uudai/qua/:ma', tab: 'uudai', canDN: true, tieuDe: 'tieuDe.phieuqua', cha: '/uudai/qua' },
   { trang: 'taikhoan', mau: '/taikhoan', tab: 'taikhoan', canDN: true, tieuDe: 'tieuDe.taikhoan' },
   { trang: 'thongtin', mau: '/taikhoan/thongtin', tab: 'taikhoan', canDN: true, tieuDe: 'tieuDe.thongtin', cha: '/taikhoan' },
+  { trang: 'matkhau', mau: '/taikhoan/matkhau', tab: 'taikhoan', canDN: true, tieuDe: 'tieuDe.matkhau', cha: '/taikhoan' }, // KH-MK-1
   { trang: 'donhang', mau: '/taikhoan/donhang', tab: 'taikhoan', canDN: true, tieuDe: 'tieuDe.donhang', cha: '/taikhoan' },
   { trang: 'don', mau: '/taikhoan/donhang/:ma', tab: 'taikhoan', canDN: true, tieuDe: 'tieuDe.don', cha: '/taikhoan/donhang' },
   { trang: 'hotro', mau: '/taikhoan/hotro', tab: 'taikhoan', tieuDe: 'tieuDe.hotro', cha: '/taikhoan' },
