@@ -216,7 +216,10 @@ const MENU_CU = [{ ma: 'TPN', ten: 'Trà Phổ Nhĩ', nhom: 'tea', nhom_ten: 'Tr
       && /monHet/.test(gioHang) && !/conBan/.test(gioHang), J([a.monHet, b.monHet, c.monHet, d.monHet])];
   });
   k('C topping.css nhập ĐÚNG một lần (main.jsx)', (docTho('src/main.jsx').match(/giaoDien\/topping\.css/g) || []).length === 1 && !/topping\.css/.test(['src/App.jsx', 'src/pages/TrangMon.jsx', 'src/pages/GioHang.jsx'].map(docTho).join('')));
-  k('B api.js không đổi (băm như gốc 8c43c49 — không lối fetch mới cho ảnh)', crypto.createHash('sha256').update(docTho('src/api.js')).digest('hex').slice(0, 16) === '24451168289661bf');
+  // KH-MUA-2 (phiếu D1): api.js được THÊM hàm gọi qua goi (cuối tệp) → không so băm cả tệp nữa; canh đúng ý gốc: vẫn 2 lối fetch, không đường ảnh mới.
+  const apiNay = docTho('src/api.js');
+  k('B api.js: không lối fetch mới cho ảnh (vẫn đúng 2 chỗ fetch(, không đường /products/anh)', (apiNay.match(/fetch\(/g) || []).length === 2 && !/products\/anh/.test(apiNay));
+  k('B KH-MUA-2: api.js thêm layCaiDatGiao / baoPhiGiao qua goi (cuối tệp, ghi tên việc)', /\/\/ KH-MUA-2[^\n]*\nexport const layCaiDatGiao = \(\) => goi\('GET', '\/giao\/cai-dat'\);\nexport const baoPhiGiao = \(than\) => goi\('POST', '\/giao\/bao-phi', than\);\s*$/.test(apiNay));
 
   // ── C8 ──
   const dongTop = C.CAN_TU_POS.find((x) => x.ma === 'topping');
