@@ -15,7 +15,6 @@ export const DON_HANG = [
   tt('tt.phu', 'Thanh toán: dòng dưới tên màn', 'Chọn cách nhận hàng & trả tiền'),
   tt('tt.nhan.tieuDe', 'Tiêu đề mục Hình thức nhận hàng', 'Hình thức nhận hàng'),
   tt('tt.nhan.giao', 'Hình thức nhận: Giao tận nơi', 'Giao tận nơi'),
-  tt('tt.nhan.giao.phu', 'Hình thức nhận: dòng nhỏ của Giao tận nơi', 'Giao qua Ahamove · Sắp có'),
   tt('tt.nhan.quay', 'Hình thức nhận: Lấy tại quầy', 'Lấy tại quầy'),
   tt('tt.nhan.quay.phu', 'Hình thức nhận: dòng nhỏ của Lấy tại quầy', 'Miễn phí giao'),
   tt('tt.quay.ten', 'Thẻ quầy: tên quán', 'Quán Tứ Quý Đường'),
