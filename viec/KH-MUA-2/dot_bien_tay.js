@@ -45,6 +45,10 @@ const TRINH_DUYET = [
   // soát vòng 2
   ['VS-CHI-TIET-KHONG-GHI-KHI-DA-GIAO', [['src/pages/TheoDoiDon.jsx', 'chiTiet: (banGhiCuaDon(ma) || {}).chi_tiet, ma })', "chiTiet: '', ma })"]]],
   ['BV-CO-MO-GIAO-KHONG-XOA', [[K, 'export const layHenMoGiao = () => { const x = moGiaoSau; moGiaoSau = false; return x; };', 'export const layHenMoGiao = () => moGiaoSau;']]],
+  // soát vòng 3
+  ['VS-CHON-GIAO-XOA-MOI-LOI-BAO', [[T, "bam(() => { datChonGiao(true); datLoiGio(''); })", "bam(() => { datChonGiao(true); datLoiGio(''); datThongBao(''); })"]]],
+  ['BV-LOI-NGOAI-GIO-KHONG-MAT', [[T, "bam(() => { datChonGiao(true); datLoiGio(''); })", "bam(() => { datChonGiao(true); })"]]],
+  ['BV-THEO-DOI-KHONG-DONG-PHI', [['src/pages/TheoDoiDon.jsx', '{giao && giao.phi !== null && <div className="card the-tong">', '{false && <div className="card the-tong">']]],
   ['BV-DA-GIAO-KHONG-NHO-DIA-CHI', [['src/pages/TheoDoiDon.jsx', "if (gtt === 'da_giao') ghiDiaChiDaGiao(", "if (gtt === 'khong_co') ghiDiaChiDaGiao("]]],
 ];
 
