@@ -198,6 +198,7 @@ export default function TheoDoiDon({ ma, lui, daTra, daHuy, veThanhToan, soMonGi
                 <div className="cart-info" {...ndDau('td.tien')}><div className="cart-name">{m.ten} ×{m.so_luong}</div>{m.ghi_chu && <div className="cart-opt">“{m.ghi_chu}”</div>}<div className="cart-price">{dinhDangGia(m.thanh_tien)}</div><DongTopping ds={m.topping} /></div>
               </div>
             ))}
+            {giao && giao.phi !== null && <div className="card the-tong"><div className="summary-row"><Chu k="gh.ct.phi" /><span {...ndDau('td.tien')}>{dinhDangGia(giao.phi)}</span></div></div>}
             {don.tong !== null && <div className="card the-tong"><div className="summary-row total"><Chu k="td.tong" /><span {...ndDau('td.tien')}>{dinhDangGia(don.tong)}</span></div></div>}
           </>}
           {loiHuy && <div className="nt-state" role="alert"><Ico ten="warning" s={16} /><div {...ndDau('td.loiPos')}>{loiHuy}</div></div>}

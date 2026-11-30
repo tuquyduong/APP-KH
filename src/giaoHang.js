@@ -66,7 +66,9 @@ export function ghiDiaChiDaGiao({ diaChi, chiTiet, ma }, k = khoMay) {
   if (!chu(diaChi)) return false;
   const ds = dsDiaChiDaGiao(k);
   if (ma && ds.some((x) => x.ma === ma)) return true;
-  const moi = [{ dia_chi: chu(diaChi), chi_tiet: chu(chiTiet), ma: String(ma || '') }, ...ds.filter((x) => chuan(x.dia_chi) !== chuan(diaChi))].slice(0, SO_DIA_CHI);
+  const cu = ds.find((x) => chuan(x.dia_chi) === chuan(diaChi));
+  // Chi tiết rỗng (trang đã tải lại — chi tiết chỉ ở bộ nhớ trang) → giữ chi tiết đã nhớ của cùng địa chỉ, không đè bằng rỗng.
+  const moi = [{ dia_chi: chu(diaChi), chi_tiet: chu(chiTiet) || (cu && chu(cu.chi_tiet)) || '', ma: String(ma || '') }, ...ds.filter((x) => x !== cu)].slice(0, SO_DIA_CHI);
   try { layKho(k).setItem(KHOA_DIA_CHI_GIAO, JSON.stringify(moi)); return true; } catch { return false; }
 }
 

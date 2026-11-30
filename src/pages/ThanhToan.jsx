@@ -260,7 +260,7 @@ export default function ThanhToan({ gio: gioCa, the, nap, ds, maGiam, vouchers, 
         <div className="sec-head" style={chuaRo || donKhac || donCho ? undefined : { marginTop: 0 }}><Chu k="tt.nhan.tieuDe" as="h2" /></div>
         <div className="mode-row">
           {caiDat && caiDat.mo && (
-            <div className={`mode-opt gh-chon${giao ? ' active' : ''}${caiDat.dangNhan ? '' : ' btn-disabled'}`} aria-disabled={!caiDat.dangNhan} {...(caiDat.dangNhan ? bam(() => datChonGiao(true)) : {})}>
+            <div className={`mode-opt gh-chon${giao ? ' active' : ''}${caiDat.dangNhan ? '' : ' btn-disabled'}`} aria-disabled={!caiDat.dangNhan} {...(caiDat.dangNhan ? bam(() => { datChonGiao(true); datThongBao(''); }) : {})}>
               <div className="e"><Med ten="scooter" s={50} /></div><Chu k="tt.nhan.giao" as="b" /><Chu k={kGiaoPhu} bien={{ km: caiDat.kmToiDa, gio: caiDat.gioNhan }} />
             </div>
           )}
