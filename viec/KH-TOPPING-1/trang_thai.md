@@ -69,7 +69,21 @@ BÀI HỌC: gộp dòng trùng phải trên CẢ giỏ (ca chung "khoaDong duy n
 | D4 thiếu ảnh tô lệch | `so_anh/lech/` 5 ảnh (công cụ ở nháp, Chromium có sẵn) — xem `doi_chieu_demo.md` | — |
 Nghi ngờ không sửa (ngoài phiếu / cần POS) → ## Phát hiện.
 
-## Chỗ vá → đột biến (D3, `node viec/KH-TOPPING-1/dot_bien_tay.js --trinh-duyet` → TẤT CẢ ĐỘT BIẾN BỊ BẮT, 19/19)
+## /ra-soat vòng 2 (30.11, agent độc lập khác, soát commit 815041d) — báo cáo rút gọn
+```
+ĐẠT — LỖI TÌM ĐƯỢC: không có lỗi chặn.
+K3: ca gộp + ca dấu phẩy đỏ trên 539925c, xanh sau vá (gio.js:101-104, :160-175); 37 đạt khớp SỐ CA. Ca regex GioHang (thu_KHTOPPING1.js:209) phần lớn là
+    marker suông — hành vi chỉ ca trình duyệt đo (GitHub không chạy); nửa "topping mất → Hết hàng sai" không có ca hành vi.
+K4: không còn chỗ cùng khuôn (chenDong / boDongDaGui / App.jsx themMon tìm trên cả giỏ; TrangMon dùng hàm chung; lich.js / TienIch.jsx tách phẩy là dữ liệu khác).
+K5: giỏ cũ, chưa có menu, món không còn, loiPos, topping hết món còn, ghi chú > 200, nút không phẩy — đều đúng.
+NGHI NGỜ (nhỏ): doiGhiChuNhanh bỏ lần ĐẦU thay vì mọi lần (ghi chú có chữ trùng); nút chỉ gồm ","; gopDong lặp logic themMon (nên dùng chung);
+    monHet viết trong JSX → nên trả từ trangThaiDong để có ca thuần; topMat thoáng qua không hiện cảnh báo nhưng nút khoá.
+BÀI HỌC: logic cảnh báo để trong JSX chỉ thử được bằng regex / trình duyệt → đưa vào hàm thuần; đổi cách so thì thêm ca chữ trùng.
+```
+Làm theo (commit d62bef0): `monHet` trả từ `trangThaiDong` (gio.js), GioHang chỉ đọc; ca regex thay bằng ca thuần "C4 trangThaiDong.monHet" (đỏ trên 539925c
+KHÔNG cần trình duyệt); `themMon` dùng chung `gopDong`. Hai nghi ngờ chữ trùng / nút "," là dữ liệu POS khó gặp → không đổi (ghi ở đây).
+
+## Chỗ vá → đột biến (D3, `node viec/KH-TOPPING-1/dot_bien_tay.js --trinh-duyet` → TẤT CẢ ĐỘT BIẾN BỊ BẮT, 22/22 — chạy lại 30.11 sau vòng sửa 2)
 | Chỗ vá | Đột biến |
 |---|---|
 | `gio.js` khoaDong xếp topping theo mã | VS-SO-DONG-THEO-THU-TU-BAM |
@@ -91,9 +105,12 @@ Nghi ngờ không sửa (ngoài phiếu / cần POS) → ## Phát hiện.
 | `TrangMon.jsx` thêm giỏ mang topping | BV-THEM-VAO-GIO-BO-TOPPING |
 | `TrangMon.jsx` nút ghi chú theo chữ trong ô | VS-NUT-GHI-CHU-KHONG-THEO-O |
 | `MonO.jsx` ảnh phủ ô Menu | BV-ANH-POS-KHONG-PHU |
+| `gio.js` boToppingKhongCon gộp trên cả giỏ (soát 1) | VS-GOP-CHI-DONG-TRUOC |
+| `gio.js` viTriNut nút có dấu phẩy (soát 1) | VS-NUT-PHAY-TACH-RIENG |
+| `gio.js` trangThaiDong.monHet theo chính món (soát 1/2) | VS-MON-HET-SUY-TU-TOPPING |
 Tên đột biến: VS-SO-DONG-THEO-THU-TU-BAM, VS-GUI-TOPPING-RONG, BV-DAT-LAI-BO-TOPPING, VS-GIA-HINH-DUNG-QUEN-SO-LY, VS-ANH-NHAN-HAI-GACH, VS-GHEP-GHI-CHU-VUOT-200,
 BV-GHI-CHU-CON-100, BV-MENU-LUU-BO-GIOI-HAN, VS-GIOI-HAN-KHONG-CHAN-99, VS-TOPPING-HET-VAN-BAN, BV-KHOA-REACT-CU, VS-GIOI-HAN-CUNG-3-KHI-NULL, VS-THE-HET-VAN-BAM-DUOC,
-VS-HET-HANG-TOPPING-DANH-DONG-MON, BV-ANH-LOI-KHONG-VE-BIEU-TUONG, BV-DAT-LAI-APP-BO-TOPPING, BV-THEM-VAO-GIO-BO-TOPPING, VS-NUT-GHI-CHU-KHONG-THEO-O, BV-ANH-POS-KHONG-PHU.
+VS-HET-HANG-TOPPING-DANH-DONG-MON, BV-ANH-LOI-KHONG-VE-BIEU-TUONG, BV-DAT-LAI-APP-BO-TOPPING, BV-THEM-VAO-GIO-BO-TOPPING, VS-NUT-GHI-CHU-KHONG-THEO-O, BV-ANH-POS-KHONG-PHU, VS-GOP-CHI-DONG-TRUOC, VS-NUT-PHAY-TACH-RIENG, VS-MON-HET-SUY-TU-TOPPING.
 
 ## Phát hiện
 - `hoa_don[]` (tờ hoá đơn POS dựng sẵn, `HoaDonKhach`) — hợp đồng v20 chưa ghi dòng topping có nằm trong `hoa_don` không. App vẽ nguyên tờ POS (không tự ghép), nên đơn
