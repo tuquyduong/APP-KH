@@ -427,7 +427,9 @@ async function trinhDuyet(pw) {
     await moTT(t); await chonGiao(t); await tinhPhi(t);
     S.bgLoi.push({ st: 429, o: { error: 'Bạn thao tác nhanh quá', code: 'QUA_NHIEU_LAN', thu_lai_sau_giay: 30 } });
     await t.locator('.gh-dung').click(); await t.waitForTimeout(1200);
-    k('K4 QUA_NHIEU_LAN của báo giá → KHÔNG khoá nút Tính phí / không bỏ báo phí (chỉ báo phí mới đếm lượt riêng)', (await t.locator('.gh-phi').count()) === 1 && !/Thử lại sau/.test(await chu(t, '.gh-khoi')));
+    const conPhi = (await t.locator('.gh-phi').count()) === 1;
+    await t.locator('.gh-doi').click(); await t.waitForTimeout(300);
+    k('K4 QUA_NHIEU_LAN của báo giá → không bỏ báo phí; "Đổi địa chỉ" xong nút Tính phí KHÔNG bị khoá đếm ngược (bao-phi đếm lượt riêng)', conPhi && !/Thử lại sau/.test(await chu(t, '.gh-tinh')) && !/btn-disabled/.test(await t.locator('.gh-tinh').getAttribute('class')));
   });
 
   them('bao-phi-da-dung', { S0: { vi: [], bgLoi: [] } }, async ({ t, S }) => {
