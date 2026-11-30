@@ -98,3 +98,31 @@ da42090 Merge pull request #49 from tuquyduong/viec/KH-TOPPING-1
 6. Người gác chặn: B-PHANTICH (lệnh chạy script ghép / tiền tố biến), B-BIMAT-CHU (chạy bài có cụm bí mật trước khi commit → commit trước; ghi trang_thai bằng Edit), G1-PHIEU (sửa phiếu), GIT-LENH (worktree → git archive). Làm theo hướng dẫn, không lách.
 
 HEAD ĐÃ KIỂM: cd22572
+
+## /ra-soat vòng 1 (agent độc lập, HEAD 56cdb0b) — báo cáo chép nguyên ý
+KHÔNG ĐẠT
+LỖI TÌM ĐƯỢC:
+- src/components/KhoiGiao.jsx:47-54, :66 — NGOAI_GIO_GIAO trả từ POST /giao/bao-phi (và qua hiệu ứng báo giá ThanhToan.jsx:117) chỉ hiện lời + 'caiDat', không về bước chọn cách nhận, không gọi lại /giao/cai-dat; chỉ xuLyLoi (đặt đơn) làm đúng. Không ca thử hành vi. — K4 / K3
+- src/pages/ThanhToan.jsx:117 — hiệu ứng báo giá chuyển cả QUA_NHIEU_LAN của /gio/bao-gia vào kg.nhanLoi → khoá nút Tính phí oan; xuLyLoi thì loại riêng mã này. — K4
+- src/pages/TheoDoiDon.jsx:158 + App.jsx:265 + datDon.js:266-271 — "Tạo mã mới" của đơn GIAO chờ trả hết hạn → về /thanhtoan mặc định "Lấy tại quầy", không báo; khách có thể trả luôn đơn tại quầy. — K4
+- src/pages/Don.jsx:30-38, :57-58 — Chi tiết đơn hiện "Phí giao" = giao.phi (sau voucher ship) CẠNH tờ hoá đơn POS đã có phi_giao (gốc) + "Giảm phí giao" → hai dòng "Phí giao" khác số. Ca C3 chỉ thử đơn không hoa_don. — đường tiền / K3
+- F4: cong.js tinh đỏ 4 dòng A6 (Câu hỏi 1, chờ chủ quán).
+NGHI NGỜ: chi_tiet ghi xuống đĩa (kh_don_gui) cho mọi đơn giao, lệch chữ Cấm ("chi tiết của 3 đơn đã giao"); đường chi_tiet → địa chỉ đã giao chưa có ca; mỗi lần gõ ghi chú hỏi lại báo giá (gộp 600 ms); đổi tên / SĐT tốn một lượt bao-phi (đúng B3); hộp phí vẫn hiện khi dia_chi_ahamove null; vouchersGiao ≤ 10 mã có thể đẩy voucher món ra; conHan coi het_han hỏng là còn hạn (POS vẫn chặn); lỗi báo phí ở báo giá hiện hai lần (BangTien + khối giao).
+NGHIỆM THU: 22/27 · thiếu B7 (NGOAI_GIO_GIAO), F4 (A6), F5 (thử tay, ngoài máy); B6 vế "đơn mới cần báo phí mới" và C2 chu kỳ 20 giây chỉ có code, không ca.
+CHƯA SOÁT ĐƯỢC: 9 đột biến trình duyệt (chỉ đọc code), POS thật / Ahamove, Zalo, chữ to, ảnh 390, sự đồng ý của chủ quán, gộp với KH-MK-1.
+BÀI HỌC: KHOÁ — mỗi mã VIEC_LOI có ca trình duyệt cho MỖI cửa trả mã đó; NGUYÊN TẮC — một mã lỗi một hàm xử lý ở màn; chế độ mới (cách nhận) phải kiểm mọi đường quay lại Thanh toán; màn có hoa_don[] POS không vẽ thêm dòng tiền App tự chọn.
+
+## Sửa vòng 1
+| Lỗi soát | Vá | Ca thử (đỏ trên code trước vá — bản xuất 828ab83 (code trước vá + bài mới; ca qua-luot làm chặt ở 1821878): 40 đạt · 2 hỏng / đủ trình duyệt 199 đạt · 6 hỏng) | Đột biến |
+|---|---|---|---|
+| NGOAI_GIO_GIAO ở báo phí / báo giá đi sai đường | MỘT đường: `dungGiao(kh, { veCaiDat })` — `nhanLoi` 'caiDat' → bỏ báo phí, về "Lấy tại quầy", hỏi lại /giao/cai-dat; ThanhToan `loiGiao(e)` dùng chung cho xuLyLoi + hiệu ứng báo giá | ngoai-gio-bao-phi, ngoai-gio-bao-gia | BV-NGOAI-GIO-KHONG-VE-CHON-CACH |
+| QUA_NHIEU_LAN của báo giá khoá nút Tính phí | `loiGiao` loại QUA_NHIEU_LAN (đường chung đếm ngược nút đặt) | qua-luot-bao-gia | BV-QUA-LUOT-BAO-GIA-KHOA-TINH-PHI |
+| "Tạo mã mới" đơn giao về chế độ quầy | TheoDoiDon báo `giao` → App `henMoGiao()` → ThanhToan mở sẵn Giao tận nơi (một lần) | tao-ma-moi-giao | BV-TAO-MA-MOI-GIAO-VE-QUAY |
+| Hai dòng "Phí giao" cạnh hoá đơn POS | Don.jsx: có `hoa_don[]` → chỉ dòng địa chỉ, không dòng phí | chi-tiet-co-hoa-don | BV-HAI-DONG-PHI-GIAO |
+| (nghi ngờ) hộp phí khi Ahamove không nhận ra | ẩn hộp phí | khong-nhan-ra | BV-PHI-KHI-AHAMOVE-KHONG-NHAN |
+| (nghi ngờ) chi_tiet xuống đĩa mọi đơn giao | `boGiao` bỏ cả `chi_tiet` khỏi kho (chỉ bộ nhớ trang) | ca Cấm (pure) | BV-LUU-MA-BAO-PHI-TREN-MAY |
+| (đơn giản) mảng kết thúc chép tay | TheoDoiDon dùng `ketThucGiao` | — | — |
+Không làm (ghi lại): gõ ghi chú hỏi lại báo giá (thân báo giá theo hợp đồng v23 có `giao{…}` đủ; POS kiểm người nhận ở báo giá — muốn bỏ phải hỏi POS); đổi tên / SĐT bỏ báo phí (đúng phiếu B3);
+vouchersGiao ≤ 10 mã (luật chung dsGui, ví > 10 mã hiếm — Phát hiện); lỗi báo phí ở báo giá hiện cả ở bảng tiền (một lần, mất ngay khi bỏ báo phí); C2 chu kỳ 20 giây không có ca (đồng hồ giả của bài chạy thật — hằng số đặt một chỗ `GIAY_HOI_GIAO`).
+`cong_cu/thu_KHMUA2.js` sau vá: 205 đạt · 0 hỏng (trình duyệt) · 39 đạt KHONG_TRINH_DUYET=1.
+
