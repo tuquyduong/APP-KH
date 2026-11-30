@@ -271,10 +271,10 @@ async function trinhDuyet(pw) {
     }
   };
   const goLoi = (f) => async (a) => { try { return await f(a); } catch (e) { if (process.env.IN_LOI) console.log(String(e.message).slice(0, 600)); throw e; } };
-  const them = (ten, opt, f0) => { const f = goLoi(f0); if (!process.env.CHI_CA || ten.includes(process.env.CHI_CA)) CA.push(() => may(ten, opt, async (a) => { if (process.env.IN_LOI) a.t.on('pageerror', (e) => console.log(e.stack)); await datDe(a); return f(a); })); };
+  const them = (ten, opt, f0) => { const f = goLoi(f0); if (!process.env.CHI_CA || ten.includes(process.env.CHI_CA)) CA.push(() => may(ten, opt, async (a) => { const t0 = Date.now(); a.t.once('close', () => { if (process.env.IN_LOI) console.log(`  ⏱ ${ten} ${Date.now() - t0} ms`); }); if (process.env.IN_LOI) a.t.on('pageerror', (e) => console.log(e.stack)); await datDe(a); return f(a); })); };
   const dem = (S, duong, pt = 'POST') => S.log.filter((x) => x.duong === duong && x.pt === pt);
   const giaoOpt = (t) => t.locator('#checkout .mode-opt', { hasText: 'Giao tận nơi' });
-  const moTT = async (t) => { await mo(t, '/thanhtoan'); await doi(t, async () => (await t.locator('#checkout .mode-opt').count()) >= 1 && !/Đang/.test(await chu(t, '#checkout .the-vi .s'))); await t.waitForTimeout(150); };
+  const moTT = async (t) => { await mo(t, '/thanhtoan'); await doi(t, async () => (await t.locator('#checkout .mode-opt').count()) >= 1 && ((await t.locator('#checkout .the-vi').count()) === 0 || !/Đang/.test(await chu(t, '#checkout .the-vi .s')))); await t.waitForTimeout(150); };
   const chonGiao = async (t) => { await doi(t, async () => (await giaoOpt(t).count()) === 1); await giaoOpt(t).click(); await doi(t, async () => (await t.locator('.gh-khoi').count()) === 1); };
   const tinhPhi = async (t) => { await t.locator('.gh-tinh').click(); await doi(t, async () => (await t.locator('.gh-hieu, .gh-phi, .gh-loi').count()) > 0); };
   const tien = (t) => chu(t, '#checkout .card.bang-tien');
