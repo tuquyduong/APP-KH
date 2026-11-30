@@ -64,7 +64,8 @@ export default function ThanhToan({ gio: gioCa, the, nap, ds, maGiam, vouchers, 
   useEffect(() => { if (!cheDoThe && !cheDoNap) taiCaiDat(); }, []);
   const [chonGiao, datChonGiao] = useState(layHenMoGiao); // "Tạo mã mới" của đơn giao → mở sẵn Giao tận nơi
   const giao = chonGiao && !!caiDat && caiDat.mo && caiDat.dangNhan;
-  const kg = dungGiao(toi.dl && toi.dl.khach, { veCaiDat: (e) => { datChonGiao(false); taiCaiDat(); datThongBao(e.message); } });
+  const [loiGio, datLoiGio] = useState(''); // lời NGOAI_GIO_GIAO của POS — trạng thái RIÊNG: chọn lại Giao chỉ xoá lời này, không đụng thongBao dùng chung
+  const kg = dungGiao(toi.dl && toi.dl.khach, { veCaiDat: (e) => { datChonGiao(false); taiCaiDat(); datLoiGio(e.message); } });
   // MỘT hàm cho lỗi giao của báo giá / đặt đơn (báo phí tự gọi kg.nhanLoi). QUA_NHIEU_LAN của /gio/bao-gia, /don đi đường chung (đếm ngược nút đặt), không khoá nút Tính phí.
   const loiGiao = (e) => giao && e.code !== 'QUA_NHIEU_LAN' && kg.nhanLoi(e);
   // vouchers: CÙNG mảng Giỏ hàng gửi (App.jsx — KH-VC-2); đang chọn giao → mảng có cả voucher giảm phí giao (vouchersGiao).
@@ -260,7 +261,7 @@ export default function ThanhToan({ gio: gioCa, the, nap, ds, maGiam, vouchers, 
         <div className="sec-head" style={chuaRo || donKhac || donCho ? undefined : { marginTop: 0 }}><Chu k="tt.nhan.tieuDe" as="h2" /></div>
         <div className="mode-row">
           {caiDat && caiDat.mo && (
-            <div className={`mode-opt gh-chon${giao ? ' active' : ''}${caiDat.dangNhan ? '' : ' btn-disabled'}`} aria-disabled={!caiDat.dangNhan} {...(caiDat.dangNhan ? bam(() => { datChonGiao(true); datThongBao(''); }) : {})}>
+            <div className={`mode-opt gh-chon${giao ? ' active' : ''}${caiDat.dangNhan ? '' : ' btn-disabled'}`} aria-disabled={!caiDat.dangNhan} {...(caiDat.dangNhan ? bam(() => { datChonGiao(true); datLoiGio(''); }) : {})}>
               <div className="e"><Med ten="scooter" s={50} /></div><Chu k="tt.nhan.giao" as="b" /><Chu k={kGiaoPhu} bien={{ km: caiDat.kmToiDa, gio: caiDat.gioNhan }} />
             </div>
           )}
@@ -294,6 +295,7 @@ export default function ThanhToan({ gio: gioCa, the, nap, ds, maGiam, vouchers, 
       {chan && canhBao(chan, '', khoaLoi(chan))}
       {dang && guiLai && canhBao(nd('tt.mang.t'), nd('tt.mang.p'), 'tt.mang.t', 'tt.mang.p')}
       {thongBao && canhBao(thongBao, '', khoaLoi(thongBao))}
+      {loiGio && canhBao(loiGio, '', 'tt.thongBao')}
       {giao && caiDat.chuKhongHoan && <div className="card gh-luu-y"><Chu k="gh.luuY" as="b" /><p {...ndDau('gh.pos')}>{caiDat.chuKhongHoan}</p></div>}
       {!khongBan && (
         <button type="button" className={`checkout-btn nut-dat${khoa ? ' btn-disabled' : ''}`} aria-disabled={khoa} onClick={xacNhan}>

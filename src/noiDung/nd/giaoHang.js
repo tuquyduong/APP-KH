@@ -60,6 +60,7 @@ export const GIAO_HANG = [
   td('gh.td.xe', 'Thẻ giao: dòng xe ({bien} = biển số POS)', 'Xe máy · {bien}', bien('bien')),
   td('gh.td.goi', 'Thẻ giao: nút gọi tài xế', 'Gọi tài xế'),
   td('gh.td.lienHe', 'Thẻ giao: giao không thành công, quán liên hệ', 'Quán sẽ liên hệ bạn'),
+  td('gh.td.phi', 'Đơn giao (khi chưa có tờ hoá đơn POS): dòng phí giao', 'Phí giao'),
   td('gh.td.daTra', 'Đơn giao đã trả: thay nút huỷ', 'Đơn đã trả tiền — muốn huỷ hãy gọi quán'),
   { khoa: 'hien.gh.td', man: TD, ten: 'Hiện khối: thẻ giao (trạng thái Ahamove, tài xế) ở Theo dõi đơn', loai: 'battat', macDinh: true },
 
