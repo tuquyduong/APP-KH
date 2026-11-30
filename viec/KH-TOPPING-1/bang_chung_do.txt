@@ -20,16 +20,22 @@ SỐ CA cong_cu/thu_KHTOPPING1.js: 34
 
 ## Bài cũ đổi có chủ đích (phiếu D2)
 cong_cu/thu_KHADMIN1.js — ca D2 (trình duyệt) đọc chữ 🔒 của `menu.mon`: chỉ đường đổi thành "POS › Sản phẩm (ảnh, topping, ghi chú nhanh)" theo phiếu C9.
-  gốc 8c43c49 + bản sửa (có Chromium): ca D2 ĐỎ (toast "… POS › Sản phẩm"); KHONG_TRINH_DUYET=1 trên gốc: XANH (ca D2 bị bỏ qua) — xem ## Câu hỏi
-  sau vá: 172 đạt · 0 hỏng · KHONG_TRINH_DUYET=1: 85 đạt · 0 hỏng
-SỐ CA cong_cu/thu_KHADMIN1.js: 85
+  gốc 8c43c49 + bản sửa (có Chromium): ca D2 ĐỎ (toast "… POS › Sản phẩm").
+  Chủ quán chọn (b) 30.11: thêm ca THUẦN "D2 danh mục menu.mon khoá POS, chỉ đường … (KH-TOPPING-1 C9)" (commit 6d1084d).
+  KHONG_TRINH_DUYET=1 trên gốc 8c43c49 + bài 6d1084d: 85 đạt · 1 hỏng
+    ✗ D2 danh mục menu.mon khoá POS, chỉ đường "POS › Sản phẩm (ảnh, topping, ghi chú nhanh)" (KH-TOPPING-1 C9)  — POS › Sản phẩm
+  sau vá KHONG_TRINH_DUYET=1: 86 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHADMIN1.js: 86
 
 cong_cu/thu_KHMUA1.js — ca A2 (hàm thuần) "ghi chú cắt còn 100" → 200 theo phiếu A3 / hợp đồng v5. Đỏ trên gốc (cả KHONG_TRINH_DUYET=1: themMon cắt ở 100).
   sau vá KHONG_TRINH_DUYET=1: 57 đạt · 0 hỏng
 SỐ CA cong_cu/thu_KHMUA1.js: 57
 
 cong_cu/thu_KHMUA1b.js — ca A2 (hàm thuần) "mục /menu không còn moi": thêm miễn cho dòng `topping` (viec_pos TOPPING-1, moi: true theo phiếu C8).
-  XANH trên gốc (gốc chưa có dòng topping moi) — xem ## Câu hỏi trong trang_thai.md. Sau vá KHONG_TRINH_DUYET=1: 52 đạt · 0 hỏng
-SỐ CA cong_cu/thu_KHMUA1b.js: 52
+  Chủ quán chọn (b) 30.11: thêm ca THUẦN "A2 KH-TOPPING-1: dòng topping (v20) co:true, moi:true, cửa GET /menu, viec_pos TOPPING-1" (commit 6d1084d).
+  KHONG_TRINH_DUYET=1 trên gốc 8c43c49 + bài 6d1084d: 52 đạt · 1 hỏng
+    ✗ A2 KH-TOPPING-1: dòng topping (v20) … — {"ma":"topping",…,"cua":"chưa chốt — thêm vào GET /menu",…,"co":false,"viec_pos":"TOPPING-1"}
+  sau vá KHONG_TRINH_DUYET=1: 53 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHMUA1b.js: 53
 
 ## Đột biến tay (node viec/KH-TOPPING-1/dot_bien_tay.js --trinh-duyet): 19/19 bị bắt (xem trang_thai.md)
