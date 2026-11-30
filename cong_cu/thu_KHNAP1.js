@@ -41,6 +41,7 @@ const LY = { ma: 'TLB', so_luong: 2, ghi_chu: '' };
 
 (async () => {
   console.log('Phần 1 — hàm thuần, đọc nguồn');
+  { const LDN = await nap('src/luongDangNhap.js'); k('KH-MK-1 sau nạp đầu App bắt đặt PIN khi co_pin chưa là true — POS giả của bài này trả co_pin: true (docCoPin)', typeof LDN.docCoPin === 'function' && LDN.docCoPin({ co_pin: true }) === true); }
   const G = await nap('src/gio.js'), D = await nap('src/datDon.js');
   let V = {};
   try { V = await nap('src/viTien.js'); } catch (e) { k('nạp src/viTien.js', false, String(e.message).split('\n')[0]); }
@@ -207,7 +208,7 @@ async function trinhDuyet(pw) {
       if (duong === '/chuong-trinh' || duong === '/quang-cao') return json(200, { success: true, bay_gio: BAY('20:30:00'), data: [] });
       if (duong === '/goi-nap') return S.goiLoi ? json(500, { error: 'Lỗi máy chủ', code: 'LOI_MAY_CHU' }) : json(200, { success: true, data: S.goiNap });
       if (!/tok-A/.test(auth)) return json(401, { error: 'Phiên đăng nhập đã hết', code: 'KH_TOKEN_SAI' });
-      if (duong === '/toi') return json(200, { success: true, khach: { sdt: '0909123456', ten: 'Linh', xung_ho: 'chi', dia_chi: null, qr: 'QR', hang: null, so_du_vi: S.vi } });
+      if (duong === '/toi') return json(200, { success: true, khach: { sdt: '0909123456', ten: 'Linh', xung_ho: 'chi', dia_chi: null, qr: 'QR', hang: null, so_du_vi: S.vi, co_pin: true } }); // KH-MK-1: khách đã có PIN → không bảng PIN bắt buộc sau nạp (ca riêng ở thu_KHMK1)
       if (duong === '/diem') return json(200, { success: true, points: 1250, history: [] });
       if (duong === '/voucher') return json(200, { success: true, data: [], ma_khach_moi: [] });
       if (duong === '/gia-han') return json(200, { success: true, token: 'tok-A', het_han: '2026-12-16T08:00:00' });
