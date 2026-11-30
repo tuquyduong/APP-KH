@@ -54,7 +54,9 @@ function chay(ten, sua, trinhDuyet) {
   return bat;
 }
 let sot = 0;
-for (const [ten, sua] of DS) if (!chay(ten, sua, false)) sot++;
-if (process.argv.includes('--trinh-duyet')) for (const [ten, sua] of TRINH_DUYET) if (!chay(ten, sua, true)) sot++;
+const chi = process.argv.slice(2).filter((x) => !x.startsWith('--')); // tên đột biến cần chạy (bỏ trống = tất cả)
+const chon = ([ten]) => !chi.length || chi.includes(ten);
+for (const [ten, sua] of DS.filter(chon)) if (!chay(ten, sua, false)) sot++;
+if (process.argv.includes('--trinh-duyet')) for (const [ten, sua] of TRINH_DUYET.filter(chon)) if (!chay(ten, sua, true)) sot++;
 console.log(sot ? `SÓT ${sot}` : 'TẤT CẢ ĐỘT BIẾN BỊ BẮT');
 process.exit(sot ? 1 : 0);
