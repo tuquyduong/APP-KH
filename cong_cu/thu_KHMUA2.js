@@ -211,7 +211,7 @@ const BP = (ma, them = {}) => ({ success: true, ma_bao_phi: ma, phi: 18000, km: 
   // ── E: danh mục, CSS ──
   const KHOA_MOI = ['gh.nhan.km', 'gh.nhan.phu', 'gh.nhan.gio', 'gh.nhan.ngung', 'gh.tieuDe', 'gh.diaChi', 'gh.diaChi.goiY', 'gh.diaChi.ngan', 'gh.chiTiet', 'gh.nguoi', 'gh.ten.goiY', 'gh.sdt.goiY',
     'gh.ten.loi', 'gh.sdt.loi', 'gh.ghiChu', 'gh.ghiChu.goiY', 'gh.tinh', 'gh.dangTinh', 'gh.hieu', 'gh.dung', 'gh.sua', 'gh.chuaNhan', 'gh.phi', 'gh.phi.phu', 'gh.doi', 'gh.hetHan', 'gh.tinhLai',
-    'gh.veQuay', 'gh.choGiay', 'gh.luuY', 'gh.tien.phi', 'gh.gc.chiTiet', 'gh.td.capNhat', 'gh.td.capNhatTron', 'gh.td.xe', 'gh.td.goi', 'gh.td.lienHe', 'gh.td.daTra', 'gh.ct.giao', 'gh.ct.phi', 'hien.gh.chip', 'hien.gh.td'];
+    'gh.veQuay', 'gh.choGiay', 'gh.luuY', 'gh.tien.phi', 'gh.gc.chiTiet', 'gh.td.capNhat', 'gh.td.capNhatTron', 'gh.td.xe', 'gh.td.goi', 'gh.td.lienHe', 'gh.td.daTra', 'gh.ct.giao', 'gh.ct.phi', 'gh.td.phi', 'hien.gh.chip', 'hien.gh.td'];
   const thieu = KHOA_MOI.filter((x) => !DM[x] || DM[x].khoaBoi);
   k('E1 mọi chữ mới là mục SỬA ĐƯỢC của danh mục (gh.*)', thieu.length === 0, thieu.join(', '));
   k('E1 mục khoá gh.pos (phí, km, địa chỉ Ahamove, tài xế, câu không hoàn) chỉ đường POS', !!DM['gh.pos'] && DM['gh.pos'].khoaBoi === 'pos' && /POS/.test(DM['gh.pos'].chiDuong || ''));
@@ -436,6 +436,14 @@ async function trinhDuyet(pw) {
     await moTT(t); await chonGiao(t); await t.locator('.gh-tinh').click(); await t.waitForTimeout(800);
     k('B7 NGOAI_GIO_GIAO ở báo phí → về "Lấy tại quầy", hỏi lại GET /giao/cai-dat, hiện lời POS', /Lấy tại quầy/.test(await chu(t, '#checkout .mode-opt.active')) && (await t.locator('.gh-khoi').count()) === 0
       && dem(S, '/giao/cai-dat', 'GET').length === 2 && /Quán nhận giao từ 07:00/.test(await chu(t, '#checkout')));
+    await giaoOpt(t).click(); await t.waitForTimeout(300);
+    k('B7 (soát vòng 3) chọn lại "Giao tận nơi" → lời ngoài giờ giao biến mất', !/Quán nhận giao từ 07:00/.test(await chu(t, '#checkout')));
+  });
+  them('het-hang-roi-chon-giao', { S0: { vi: [], kich: [{ st: 400, o: { error: 'Món vừa hết hàng', code: 'HET_HANG', ma: 'TLB' } }] } }, async ({ t }) => {
+    await moTT(t); await sanSang(t); await bam(t);
+    await doi(t, async () => /Món vừa hết hàng/.test(await chu(t, '#checkout')));
+    await giaoOpt(t).click(); await t.waitForTimeout(400);
+    k('K5 (soát vòng 3) lời "hết hàng" (nút còn khoá) KHÔNG bị xoá khi khách chạm "Giao tận nơi"', /Món vừa hết hàng/.test(await chu(t, '#checkout')) && (await t.locator('.gh-khoi').count()) === 1);
   });
   them('ngoai-gio-bao-gia', { S0: { vi: [], bgLoi: [] } }, async ({ t, S }) => {
     await moTT(t); await chonGiao(t); await tinhPhi(t);
@@ -484,6 +492,7 @@ async function trinhDuyet(pw) {
     await mo(t, '/don/TQD77'); await doi(t, async () => (await t.locator('.gh-td').count()) === 1);
     k('C1 thẻ giao: "Ahamove · cập nhật 20:40" + "Đang tìm tài xế"; chưa tài xế → không nút Gọi', /Ahamove · cập nhật 20:40/.test(await chu(t, '.gh-td')) && /Đang tìm tài xế/.test(await chu(t, '.gh-td')) && (await t.locator('.gh-goi').count()) === 0);
     k('C1 đơn giao: không ô "Số đơn — đọc cho nhân viên"', (await t.locator('#tracking .pick-num').count()) === 0);
+    k('C3 (soát vòng 3) Theo dõi đơn giao không tờ hoá đơn POS: dòng "Phí giao" = giao.phi 18.000đ trước Tổng', await t.evaluate(() => [...document.querySelectorAll('#tracking .the-tong .summary-row')].some((r) => /Phí giao/.test(r.innerText) && /18\.000đ/.test(r.innerText))));
     k('C4 đơn giao đã trả: không nút huỷ; câu "Đơn đã trả tiền — muốn huỷ hãy gọi quán"', (await t.locator('#tracking button.nut-huy').count()) === 0 && /Đơn đã trả tiền — muốn huỷ hãy gọi quán/.test(await chu(t, '#tracking')));
     k('C2 các bước theo giao: bước hiện tại "Đang giao đến bạn"', /Đang giao đến bạn/.test(await chu(t, '#tracking .tl-step.cur')));
     S.donGiao.giao = { ...S.donGiao.giao, trang_thai: 'co_tai_xe', tai_xe: { ten: 'Anh Tuấn', sdt: '0901234567', bien_so: '59X1-123.45' } };

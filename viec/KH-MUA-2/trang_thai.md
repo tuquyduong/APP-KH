@@ -170,3 +170,17 @@ Không làm: nút trả bật thoáng qua trước khi /giao/cai-dat về khi m�
 
 HEAD ĐÃ KIỂM: dc2e98e
 
+## /ra-soat vòng 3 (agent độc lập, HEAD 109699f) — báo cáo chép nguyên ý
+KHÔNG ĐẠT (lỗi nhẹ — ba bản vá chính vòng 2 đúng, có ca đỏ / xanh; đột biến vòng 2 bị bắt)
+LỖI TÌM ĐƯỢC:
+- src/pages/ThanhToan.jsx:263 — chọn "Giao tận nơi" `datThongBao('')` xoá MỌI lời báo (vd "Hết hàng — <món>" khi monLoi vẫn khoá nút; lời huỷ đơn chờ; CHUA_CO_PIN), không chỉ lời NGOAI_GIO_GIAO. — K5 / K4
+- src/pages/TheoDoiDon.jsx:201 (dòng "Phí giao" khi không hoa_don) + ThanhToan.jsx:263 — không ca, không đột biến (xoá cả hai: bài vẫn 209/0). — K3
+- viec/KH-MUA-2/so_anh/*.png (cd22572) — cũ hơn đổi CSS vòng 2 (nút 44px) và dòng phí Theo dõi đơn; chưa chụp lại. — F3 / K1
+- viec/KH-MUA-2/bang_chung_do.txt:47 — tiêu đề "== Số ca trên code ĐÃ VÁ …" bị đè (các dòng SỐ CA đúng: chạy thật 41/0). — K1
+NGHI NGỜ: gh.ct.phi khai man "Đơn hàng" mà hiện cả ở Theo dõi đơn; khối "chưa rõ" của Thanh toán không dòng phí (như cũ không dòng giảm); ghiDiaChiDaGiao luôn giữ chi tiết cũ khi chi tiết mới rỗng (cả khi khách cố ý để trống) — chưa ghi; hai thẻ .the-tong liền nhau.
+NGHIỆM THU: 24/27 · thiếu F3 (ảnh cũ) · ngoài máy F4 (A6), F5.
+CHƯA SOÁT ĐƯỢC: npm test, --day-du, cổng chay, 16 đột biến trình duyệt (chạy tay 2 cái vòng 2 — bị bắt); POS thật, Ahamove, Zalo, chữ to, gộp KH-MK-1.
+BÀI HỌC: NGUYÊN TẮC — vá mục "nghi ngờ" vẫn phải có ca / đột biến; dọn lời báo thì chỉ dọn lời của mình (state riêng), không xoá trạng thái dùng chung; KHOÁ (đề xuất) — đổi CSS / chữ trên màn đã có ảnh so_anh/ thì bộ kiểm đòi ảnh mới hơn.
+
+## Sửa vòng 3 (vòng sửa cuối — tối đa 3)
+
