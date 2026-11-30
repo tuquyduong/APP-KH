@@ -1,7 +1,9 @@
 # KH-TOPPING-1 — đối chiếu demo / ảnh đề xuất ↔ app
 
 Ảnh: `so_anh/truoc/` (bản gốc 8c43c49) · `so_anh/sau/` (nhánh) — chụp bằng Chromium có sẵn, 360 · 390 · 430 × 844, cùng POS giả của `cong_cu/thu_KHTOPPING1.js`
-(`LUU_ANH_DIR=… node cong_cu/thu_KHTOPPING1.js`). Ảnh đề xuất chủ quán duyệt: `anh/de_mon_top.webp`, `anh/de_gio.webp`. Ảnh món của POS giả là hình vuông
+(`LUU_ANH_DIR=… node cong_cu/thu_KHTOPPING1.js`). Ảnh tô chỗ lệch trước ↔ sau (điểm khác tô đỏ trên nền xám của ảnh sau): `so_anh/lech/` —
+menu-anh 360/390/430 (~10%: chỉ ô ảnh POS của món có ảnh; món ảnh 404 giữ biểu tượng, không lệch) · gio-het-topping_390 (~16%: ảnh POS + dòng topping đẩy khối dưới xuống) ·
+thanh-toan-topping_390 (~11%: dòng topping). Trang món topping / ảnh và giỏ topping không có ảnh "trước" (gốc chưa có khối đó). Ảnh đề xuất chủ quán duyệt: `anh/de_mon_top.webp`, `anh/de_gio.webp`. Ảnh món của POS giả là hình vuông
 nâu / vàng (SVG đục) — ảnh thật do quán tải lên POS.
 
 ## Trang món (`trang-mon-anh_*.png`, `trang-mon-topping_*.png` ↔ `anh/de_mon_top.webp`, demo dòng 1045–1075, 3448–3456)

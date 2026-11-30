@@ -18,26 +18,56 @@ Không đổi (bài thử canh băm `85d41f78f4f19d62` = bản 8c43c49). Đã đ
 trình duyệt nhớ theo `Cache-Control: immutable` của POS (hợp đồng v21).
 
 ## Bài cũ đổi có chủ đích (D2)
-- `cong_cu/thu_KHADMIN1.js` ca D2 (trình duyệt): chữ 🔒 của `menu.mon` đổi theo phiếu C9 ("POS › Sản phẩm (ảnh, topping, ghi chú nhanh)"). Đỏ trên gốc CÓ Chromium,
-  xanh sau vá; KHÔNG trình duyệt thì ca bị bỏ qua → xanh trên gốc.
+- `cong_cu/thu_KHADMIN1.js` ca D2 (trình duyệt): chữ 🔒 của `menu.mon` đổi theo phiếu C9 ("POS › Sản phẩm (ảnh, topping, ghi chú nhanh)"). Đỏ trên gốc CÓ Chromium.
+  + ca THUẦN mới "D2 danh mục menu.mon khoá POS, chỉ đường …" (chủ quán chọn (b) 30.11, commit 6d1084d): đỏ trên gốc KHÔNG cần trình duyệt (85 đạt · 1 hỏng), sau vá 86 / 173 có Chromium.
 - `cong_cu/thu_KHMUA1.js` ca A2 (thuần): ghi chú cắt ở 100 → 200 (phiếu A3). Đỏ trên gốc ở mọi nơi. (Lần grep đầu bỏ sót vì bài dùng số trần, không tên hằng.)
-- `cong_cu/thu_KHMUA1b.js` ca A2 (thuần): mục `/menu` không được `moi` — thêm miễn cho dòng `topping` (phiếu C8 đòi `moi: true`). Xanh trên gốc.
-- `cong_cu/thu_KHND3e.js` đỏ ở máy này chỉ vì kho NÔNG (bài dò lịch sử commit KH-ND-3e); đã `git fetch --unshallow` (bước 1.3) → xanh, không sửa bài.
+- `cong_cu/thu_KHMUA1b.js` ca A2 (thuần): mục `/menu` không được `moi` — thêm miễn cho dòng `topping` (phiếu C8 đòi `moi: true`).
+  + ca THUẦN mới "A2 KH-TOPPING-1: dòng topping (v20) co:true, moi:true, cửa GET /menu" (chọn (b), 6d1084d): đỏ trên gốc (52 đạt · 1 hỏng), sau vá 53.
+- `cong_cu/thu_KHND3e.js` đỏ ở máy này chỉ vì kho NÔNG (bài dò lịch sử commit KH-ND-3e); `git fetch --unshallow` → xanh, không sửa bài (máy mới 30.11 phải làm lại).
+
+## Câu hỏi đã giải
+- A11 (hai bài cũ xanh trên gốc): chủ quán chọn (b) 30.11 → thêm hai ca thuần đỏ trên gốc (mục trên). Cổng `chay` hết ✗ [A11].
 
 ## Câu hỏi
-**Cổng A11 chặn hai bài cũ phiếu bảo sửa thẳng (D2: "KHÔNG dùng `## Bài thử cũ sửa`").** `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 8c43c49^ HEAD viec/KH-TOPPING-1`:
+- CLAUDE.md §11 ghi "khối mới có mục `hien.<khối>` để ẩn / hiện"; phiếu C9 không đòi và `doi_chieu_demo.md` chọn không thêm `hien.*` cho khối "Thêm topping" và hàng nút
+  ghi chú nhanh (khối chỉ hiện khi POS cài topping / nút — tắt ở POS là ẩn). Sổ thắng phiếu → xin chủ quán chốt: có cần thêm `hien.mon.top` / `hien.mon.gcn` không?
+  (Máy không tự thêm; nếu cần thì là việc nhỏ ở lượt sau.)
+
+## /ra-soat vòng 1 (30.11, agent độc lập) — báo cáo chép nguyên
 ```
-✗ [A11] bài thử `cong_cu/thu_KHADMIN1.js` XANH trên code gốc — bài thử vô giá trị (K3), phải đỏ trước khi vá
-✗ [A11] bài thử `cong_cu/thu_KHMUA1b.js` XANH trên code gốc — bài thử vô giá trị (K3), phải đỏ trước khi vá
+KHÔNG ĐẠT
+LỖI TÌM ĐƯỢC:
+1. src/gio.js:101-110 (boToppingKhongCon) — K4/K5: chỉ gộp dòng vừa sửa với các dòng ĐỨNG TRƯỚC (themMon(g,…) chỉ tìm trong phần đã duyệt).
+   Giỏ [A: TPN topping [CU], B: TPN không topping], bỏ CU → hai dòng giống hệt, trùng khoaDong; key React trùng; timDong chỉ cộng dòng đầu.
+2. src/pages/GioHang.jsx:80 — K5: canhBao = … !conBan && !topHet.length …: món hết mà topping cũng hết thì lời "Hết hàng" của món bị giấu;
+   ngược lại topMat làm dòng hiện "Hết hàng" dù món còn bán (trước khi useEffect dọn).
+3. src/gio.js:150-161 (ghiChuNhanhCo / doiGhiChuNhanh) — K5: tách theo phẩy; nút có dấu phẩy ("Ít đá, ít ngọt") không bao giờ sáng, chạm lại ghép thêm.
+4. viec/KH-TOPPING-1/trang_thai.md — K1: thiếu "HEAD ĐÃ KIỂM"; ## Câu hỏi và dòng D2/D5 còn bản cũ; kết quả cổng chay sau (b) chưa ghi.
+NGHI NGỜ:
+- src/gio.js:22 sachTopping chỉ chặn so_phan ≤ 99, không theo topping_toi_da_phan; "Đặt lại" có thể mang so_phan vượt giới hạn POS hiện tại → POS trả
+  TOPPING_SO_PHAN, mã không nằm trong MA_MON nên giỏ không đánh dấu dòng nào.
+- CLAUDE.md §11 "khối mới có hien.<khối>" — doi_chieu_demo.md tự kết luận không cần; nên hỏi chủ quán.
+- Đơn có hoa_don[]: Don.jsx:46 / TheoDoiDon.jsx:180 vẽ nguyên tờ POS (đã ghi Phát hiện); ca màn chỉ thử đơn KHÔNG có hoa_don.
+- GioHang.jsx:38: dòng "Tên ×N" trong BangTien gắn ndDau('gio.tien') dù chứa tên món. Nhỏ.
+- thu_KHTOPPING1.js:206 (C9) không liệt kê mon.top.gia và gio.top trong danh sách khoá phải có.
+NGHIỆM THU: 21/23 mục có bằng chứng · mục thiếu: D4 (không có ảnh tô chỗ lệch; so_anh/truoc thiếu trang-mon-anh, gio-topping),
+   D5 (thiếu HEAD ĐÃ KIỂM; kết quả cổng chay cuối không có trong trang_thai.md).
+Đường tiền: dongGui (datDon.js:21-26) chỉ gửi { ma, so_phan }, không gửi giá. dist/: 0 tệp. K10 không tăng.
+CHƯA SOÁT ĐƯỢC: phần Chromium của thu_KHTOPPING1 và dot_bien_tay.js (không chạy lại); --day-du bị cắt 300 s (proxy chặn anh.tuquyduong.test);
+   POS thật có đưa topping vào hoa_don[] không; cổng chay.
+BÀI HỌC: gộp dòng trùng phải trên CẢ giỏ (ca chung "khoaDong duy nhất sau mọi biến đổi giỏ"); lời cảnh báo lấy từ nguyên nhân gốc, không suy từ cờ gộp conBan;
+   chữ POS dùng làm "phần" phải chịu được ký tự phân tách; trang_thai.md cập nhật ngay khi Câu hỏi đã giải.
 ```
-(dòng ✗ [A16] cùng lần chạy — thiếu `SỐ CA cong_cu/thu_KHMUA1.js` — máy đã sửa trong `bang_chung_do.txt`.)
-Hai bài không thể đỏ trên gốc khi cổng chạy không trình duyệt: KHADMIN1 đổi ở ca trình duyệt (bị BỎ QUA), KHMUA1b chỉ thêm MIỄN (gốc không có dòng `moi` để chặn).
-Máy KHÔNG tự thêm ca đỏ để lách (skill bước 4). Xin chủ quán chọn một:
-- (a) thêm vào phiếu mục `## Bài thử cũ sửa` ghi hai dòng:
-  `cong_cu/thu_KHADMIN1.js — ca D2 đổi chữ chỉ đường menu.mon theo C9 (ca trình duyệt; đỏ trên gốc khi có Chromium)` ·
-  `cong_cu/thu_KHMUA1b.js — ca A2 miễn dòng topping moi: true theo C8`; hoặc
-- (b) cho máy thêm ca thuần đỏ trên gốc: KHADMIN1 "danh mục `menu.mon`.chiDuong = 'POS › Sản phẩm (ảnh, topping, ghi chú nhanh)'", KHMUA1b "dòng `topping` có `co: true, moi: true`, cửa GET /menu".
-Mọi phần khác của việc đã xong và đã kiểm (xem dưới); trả lời xong máy chỉ còn chạy lại cổng, `/ra-soat`, báo cáo.
+
+## Vòng sửa 1 (commit 815041d) — mỗi lỗi một ca, đỏ trên bản trước vòng sửa (539925c: 150 đạt · 4 hỏng), xanh sau (154 · 0)
+| Lỗi soát | Sửa | Ca thử (cong_cu/thu_KHTOPPING1.js) |
+|---|---|---|
+| 1 gộp chỉ dòng trước | `gio.js` `gopDong` — mọi dòng (sửa hay không) nối qua timDong trên phần đã duyệt → dòng sau trùng dòng sửa được gộp | "C4 boToppingKhongCon (soát vòng 1)": khoaDong duy nhất |
+| 2 lời "Hết hàng" suy từ conBan | `GioHang.jsx` `monHet = coMenu && (!mon \|\| mon.con_hang === false)` | "C4 (soát vòng 1) món hết + topping cũng hết" (Chromium) + ca nguồn không dùng conBan |
+| 3 nút có dấu phẩy | `gio.js` `viTriNut`: so các phần của nút liền nhau trong ghi chú; bỏ / thêm đủ các phần | "A3 nút ghi chú nhanh CÓ dấu phẩy" |
+| 4 trang_thai cũ | mục này + Câu hỏi đã giải + HEAD ĐÃ KIỂM | — |
+| D4 thiếu ảnh tô lệch | `so_anh/lech/` 5 ảnh (công cụ ở nháp, Chromium có sẵn) — xem `doi_chieu_demo.md` | — |
+Nghi ngờ không sửa (ngoài phiếu / cần POS) → ## Phát hiện.
 
 ## Chỗ vá → đột biến (D3, `node viec/KH-TOPPING-1/dot_bien_tay.js --trinh-duyet` → TẤT CẢ ĐỘT BIẾN BỊ BẮT, 19/19)
 | Chỗ vá | Đột biến |
@@ -70,6 +100,11 @@ VS-HET-HANG-TOPPING-DANH-DONG-MON, BV-ANH-LOI-KHONG-VE-BIEU-TUONG, BV-DAT-LAI-AP
   có `hoa_don` hiện topping đúng như POS dựng. Đề nghị chat POS ghi rõ vào hợp đồng (loai dòng topping trong `hoa_don`).
 - `canTuPos.js` dòng `don_chi_tiet` chưa liệt kê `don.mon[].topping` (phiếu C8 không đòi) — /kiemkhop không canh trường này.
 - `npm test` chạy mọi bài trình duyệt tuần tự: ~20+ phút ở máy làm việc.
+- (soát vòng 1) "Đặt lại" giữ `so_phan` của đơn cũ (chặn ≤ 99, `gio.js` sachTopping), không theo `topping_toi_da_phan` hiện tại; POS hạ giới hạn sau đó → POS trả
+  `TOPPING_SO_PHAN`, App hiện lời POS nhưng không đánh dấu dòng (mã không trong `MA_MON`). Hiếm; đề nghị việc sau: kẹp so_phan theo giới hạn khi đặt lại, hoặc đánh dấu dòng.
+- (soát vòng 1) `GioHang.jsx` BangTien: dòng "Tên ×N" gắn `ndDau('gio.tien')` (chỉ đường /admin lẽ ra `gio.mon`). Nhỏ, có từ trước việc này.
+- (soát vòng 1) Ca màn Chi tiết đơn / Theo dõi đơn chỉ thử đơn KHÔNG có `hoa_don` (đơn có `hoa_don` vẽ nguyên tờ POS — xem Phát hiện đầu).
+- (soát vòng 1) Ca C9 chưa liệt kê `mon.top.gia`, `gio.top` trong danh sách khoá phải có (kiemDanhMuc chung vẫn canh mọi khoá dùng trong màn).
 
 ## Kiểm (29.11)
 - `node cong_cu/thu_KHTOPPING1.js` (Chromium 360 · 390 · 430): 148 đạt · 0 hỏng · `KHONG_TRINH_DUYET=1`: 34 đạt · 0 hỏng.
@@ -100,8 +135,8 @@ VS-HET-HANG-TOPPING-DANH-DONG-MON, BV-ANH-LOI-KHONG-VE-BIEU-TUONG, BV-DAT-LAI-AP
 | C8 | ca canTuPos topping + menu_sp; thu_KHKHOP1 xanh |
 | C9 | ca 10 khoá sửa được + chỉ đường menu.mon + kiemDanhMuc sạch; mọi chữ mới có `data-nd` (doi_chieu_demo.md liệt kê khoá) |
 | D1 | thu_KHTOPPING1 đỏ trên gốc (bang_chung_do.txt), xanh sau vá |
-| D2 | KHMUA1 / KHMUA1b / KHADMIN1 sửa đúng ca (mục trên) — vướng A11 (## Câu hỏi) |
+| D2 | KHMUA1 / KHMUA1b / KHADMIN1 sửa đúng ca + hai ca thuần (b) đỏ trên gốc (mục trên); cổng không còn A11 |
 | D3 | 19 đột biến, đủ 10 loại phiếu kể |
-| D4 | so_anh/truoc + so_anh/sau, doi_chieu_demo.md |
-| D5 | mục Kiểm — còn cổng `chay` (A11) |
+| D4 | so_anh/truoc + so_anh/sau + so_anh/lech (ảnh tô chỗ lệch), doi_chieu_demo.md |
+| D5 | mục Kiểm (30.11): cổng `chay` ĐẠT + dòng HEAD ĐÃ KIỂM cuối tệp |
 | D6 | chủ quán thử tay sau gộp (POS thật): (1) POS cài 1 topping cho 1 món + 2 nút ghi chú nhanh + 1 ảnh món; (2) App mở món đó: chọn topping ×2, chạm "Ít đá", thêm giỏ — ảnh hiện ở Menu / Trang món / Giỏ; (3) đặt đơn QR nhỏ → quầy thấy đúng topping + ghi chú |
