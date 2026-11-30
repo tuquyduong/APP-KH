@@ -111,6 +111,12 @@ const BP = (ma, them = {}) => ({ success: true, ma_bao_phi: ma, phi: 18000, km: 
     return [G.KHOA_DIA_CHI_GIAO === 'kh_dia_chi_giao' && kh.m.has('kh_dia_chi_giao') && J(ds.map((x) => x.dia_chi)) === J(['4 Nam Kỳ', '1  lê lợi,  q1', '3 Pasteur'].map((s) => s.trim())) && ds[1].chi_tiet === 'Tầng 9'
       && J(ds2) === J(ds) && !/ma_bao_phi|09\d{8}/.test(kh.m.get('kh_dia_chi_giao')), J(ds)];
   });
+  await thu('A5 bỏ trùng: "1 Lê Lợi", "2 Hai Bà Trưng", " 1  lê lợi " → còn 2 dòng, bản mới nhất đứng đầu', () => {
+    const kh = khoGia();
+    G.ghiDiaChiDaGiao({ diaChi: '1 Lê Lợi', chiTiet: '', ma: 'A' }, kh); G.ghiDiaChiDaGiao({ diaChi: '2 Hai Bà Trưng', chiTiet: '', ma: 'B' }, kh); G.ghiDiaChiDaGiao({ diaChi: ' 1  lê lợi ', chiTiet: 'T2', ma: 'C' }, kh);
+    const ds = G.dsDiaChiDaGiao(kh);
+    return [ds.length === 2 && ds[0].ma === 'C' && ds[1].ma === 'B', J(ds)];
+  });
   await thu('A5 kho chặn → không ném, trả false / []', () => {
     const kh = khoGia(true);
     return [G.ghiDiaChiDaGiao({ diaChi: '1 Lê Lợi', chiTiet: '', ma: 'A' }, kh) === false && J(G.dsDiaChiDaGiao(kh)) === '[]'];
