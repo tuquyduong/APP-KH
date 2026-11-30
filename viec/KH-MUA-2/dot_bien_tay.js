@@ -24,6 +24,7 @@ const DS = [
   ['BV-LUU-MA-BAO-PHI-TREN-MAY', [[D, 'JSON.stringify(boGiao(con))', 'JSON.stringify(con)']]],
   ['BV-DANG-XUAT-GIU-DIA-CHI', [[LM, 'KHOA_DUNG_VI, KHOA_KE_HOACH, KHOA_DIA_CHI_GIAO];', 'KHOA_DUNG_VI, KHOA_KE_HOACH];']]],
   ['VS-NHO-DIA-CHI-KHONG-BO-TRUNG', [[GH, '...ds.filter((x) => chuan(x.dia_chi) !== chuan(diaChi))', '...ds']]],
+  ['VS-DE-CHI-TIET-BANG-RONG', [[GH, "chi_tiet: chu(chiTiet) || (cu && chu(cu.chi_tiet)) || ''", 'chi_tiet: chu(chiTiet)']]],
   ['VS-BUOC-GIAO-LA-VO', [[GH, ": { ma: chu(tt), k: '', hien: -1, xong: false };", ": { ma: chu(tt), k: `gh.td.${tt}`, hien: 0, xong: false };"]]],
 ];
 const TRINH_DUYET = [
@@ -41,6 +42,9 @@ const TRINH_DUYET = [
   ['BV-TAO-MA-MOI-GIAO-VE-QUAY', [['src/App.jsx', "if (giao && m.trang === 'thanhtoan') henMoGiao(); ", ""]]],
   ['BV-HAI-DONG-PHI-GIAO', [['src/pages/Don.jsx', "coPhi={docHoaDon(don).length === 0}", "coPhi"]]],
   ['BV-PHI-KHI-AHAMOVE-KHONG-NHAN', [[K, "{bp && !(bp.canXacNhan && !bp.diaChiAhamove) ? (", "{bp ? ("]]],
+  // soát vòng 2
+  ['VS-CHI-TIET-KHONG-GHI-KHI-DA-GIAO', [['src/pages/TheoDoiDon.jsx', 'chiTiet: (banGhiCuaDon(ma) || {}).chi_tiet, ma })', "chiTiet: '', ma })"]]],
+  ['BV-CO-MO-GIAO-KHONG-XOA', [[K, 'export const layHenMoGiao = () => { const x = moGiaoSau; moGiaoSau = false; return x; };', 'export const layHenMoGiao = () => moGiaoSau;']]],
   ['BV-DA-GIAO-KHONG-NHO-DIA-CHI', [['src/pages/TheoDoiDon.jsx', "if (gtt === 'da_giao') ghiDiaChiDaGiao(", "if (gtt === 'khong_co') ghiDiaChiDaGiao("]]],
 ];
 
