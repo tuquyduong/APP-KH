@@ -280,7 +280,7 @@ async function trinhDuyet(pw) {
   const tien = (t) => chu(t, '#checkout .card.bang-tien');
 
   for (const rong of [360, 390, 430]) {
-    them(`luong-chinh-${rong}`, { rong, S0: { vi: [] } }, async ({ t, S }) => {
+    them(`luong-chinh-${rong}`, { rong, S0: { vi: [], treDon: 1500 } }, async ({ t, S }) => { // POST /don trả chậm: màn còn mở khi đang gửi (bắt hỏi lại báo giá giữa chừng)
       await moTT(t);
       k(`B1 [${rong}] mở Thanh toán → GET /giao/cai-dat đúng 1 lần, không token`, dem(S, '/giao/cai-dat', 'GET').length === 1);
       k(`B1 [${rong}] mặc định "Lấy tại quầy", chưa có khối giao`, /Lấy tại quầy/.test(await chu(t, '#checkout .mode-opt.active')) && (await t.locator('.gh-khoi').count()) === 0);
@@ -389,7 +389,7 @@ async function trinhDuyet(pw) {
       await moTT(t); await doi(t, async () => (await giaoOpt(t).count()) === 1);
       const o = giaoOpt(t);
       k(`7a dang_nhan false → nút giao mờ, ghi "${cau}"`, /btn-disabled/.test(await o.getAttribute('class')) && (await o.innerText()).includes(cau), await o.innerText());
-      await o.click({ force: true }); await t.waitForTimeout(300);
+      await o.dispatchEvent('click'); await t.waitForTimeout(300); // bắn click thẳng vào nút (CSS mờ có thể chặn chuột — bài canh cả code)
       k('7a bấm nút mờ → không mở khối giao, vẫn "Lấy tại quầy"', (await t.locator('.gh-khoi').count()) === 0 && /Lấy tại quầy/.test(await chu(t, '#checkout .mode-opt.active')));
     });
   }
