@@ -23,7 +23,7 @@ const DS = [
   ['VS-SHIP-VAN-MO-KHI-GIAO', [[VG, '(giao || !laShip(v))', '!laShip(v)']]],
   ['BV-LUU-MA-BAO-PHI-TREN-MAY', [[D, 'JSON.stringify(boGiao(con))', 'JSON.stringify(con)']]],
   ['BV-DANG-XUAT-GIU-DIA-CHI', [[LM, 'KHOA_DUNG_VI, KHOA_KE_HOACH, KHOA_DIA_CHI_GIAO];', 'KHOA_DUNG_VI, KHOA_KE_HOACH];']]],
-  ['VS-NHO-DIA-CHI-KHONG-BO-TRUNG', [[GH, '...ds.filter((x) => chuan(x.dia_chi) !== chuan(diaChi))', '...ds']]],
+  ['VS-NHO-DIA-CHI-KHONG-BO-TRUNG', [[GH, '...ds.filter((x) => x !== cu)', '...ds']]],
   ['VS-DE-CHI-TIET-BANG-RONG', [[GH, "chi_tiet: chu(chiTiet) || (cu && chu(cu.chi_tiet)) || ''", 'chi_tiet: chu(chiTiet)']]],
   ['VS-BUOC-GIAO-LA-VO', [[GH, ": { ma: chu(tt), k: '', hien: -1, xong: false };", ": { ma: chu(tt), k: `gh.td.${tt}`, hien: 0, xong: false };"]]],
 ];
@@ -33,7 +33,7 @@ const TRINH_DUYET = [
   ['VS-HOI-LAI-BAO-GIA-KHI-GUI', [[T, 'dungBaoGia(gio, tuy, coThe && (!giao || !!kg.than))', 'dungBaoGia(gio, { ...tuy, dang }, coThe && (!giao || !!kg.than))']]],
   ['VS-NUT-GOI-KHI-KHONG-SDT', [[K, '{tx.sdt && <a className="gh-goi"', '{<a className="gh-goi"']]],
   ['VS-MO-FALSE-VAN-HIEN-GIAO', [[T, '{caiDat && caiDat.mo && (', '{caiDat && (']]],
-  ['BV-DANG-NHAN-FALSE-VAN-BAM', [[T, '{...(caiDat.dangNhan ? bam(() => datChonGiao(true)) : {})}', '{...bam(() => datChonGiao(true))}'], [T, 'const giao = chonGiao && !!caiDat && caiDat.mo && caiDat.dangNhan;', 'const giao = chonGiao && !!caiDat && caiDat.mo;']]],
+  ['BV-DANG-NHAN-FALSE-VAN-BAM', [[T, "{...(caiDat.dangNhan ? bam(() => { datChonGiao(true); datThongBao(''); }) : {})}", "{...bam(() => { datChonGiao(true); datThongBao(''); })}"], [T, 'const giao = chonGiao && !!caiDat && caiDat.mo && caiDat.dangNhan;', 'const giao = chonGiao && !!caiDat && caiDat.mo;']]],
   ['BV-KHONG-KHOA-KHI-CHUA-BAO-PHI', [[T, ' || (giao && !kg.than) || !!maXong;', ' || !!maXong;'], [T, 'coThe && (!giao || !!kg.than)', 'coThe']]],
   ['BV-LOI-BAO-PHI-KHONG-MOI-QUAY', [[K, "{loi.viec === 'quay' && <Chu k=\"gh.veQuay\"", "{false && <Chu k=\"gh.veQuay\""]]],
   // soát vòng 1
