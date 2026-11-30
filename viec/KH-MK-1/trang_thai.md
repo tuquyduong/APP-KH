@@ -86,3 +86,8 @@ mọi đăng nhập qua `khiXong` của App (một chỗ ghi kh_sdt_may); lối 
   đã thêm khuôn co:false + moi:true vào thu_KHKHOP1. Đề xuất ghi khuôn vào chú thích đầu canTuPos.js ở việc sau.
 - **BỎ:** người gác chặn lệnh / tệp chạy có chữ bí mật (6 lần B-BIMAT-CHU) — làm đúng hướng dẫn (commit trước rồi chạy; đổi tên đột biến).
 - **BỎ:** kho nông làm thu_KHND3e đỏ — một lần, đã unshallow.
+
+## Cổng
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 6f02822^ HEAD viec/KH-MK-1` tại c27606d (cây sạch): ✓ CỔNG CHẠY ĐẠT (cảnh báo A16 thu_KHXEM1: trên gốc bài dừng sớm — khoá mới chưa có trong danh mục).
+
+HEAD ĐÃ KIỂM: c27606d
