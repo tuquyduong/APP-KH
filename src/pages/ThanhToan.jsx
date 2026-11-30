@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { layDon, layGoiNap, layToi } from '../api.js';
+import { layCaiDatGiao, layDon, layGoiNap, layToi } from '../api.js';
 import { dungTai } from '../dungTai.js';
 import { dungKho } from '../kho.js';
 import { khoGioHoatDong } from '../gioHoatDong.js';
@@ -11,7 +11,7 @@ import { dungGia } from '../heThong.js';
 import { tenDongThe, khoaDongThe } from '../giaHang.js';
 import { soDon } from '../hoaDon.js';
 import {
-  KHOA_DON_GUI, banGhiGui, chanBoiBanGhi, conChuaRo, cachTraDuoc, dungViCho, chanDatGio, docBaoGia, laLoiNap, laLoiThe, maDonDaTra, docGuiDo, ghiGuiDo, guiDonAnToan, huyDon, khoaGui, taoKhoaGui, thanDatDon, viThieu,
+  KHOA_DON_GUI, banGhiGui, canGuiLai, chanBoiBanGhi, conChuaRo, cachTraDuoc, dungViCho, chanDatGio, docBaoGia, laLoiNap, laLoiThe, maDonDaTra, docGuiDo, ghiGuiDo, guiDonAnToan, huyDon, khoaGui, taoKhoaGui, thanDatDon, viThieu,
 } from '../datDon.js';
 import { DAT_ONLINE } from '../noiDung/caiDat.js';
 import { nd, ndDau, ndPhan } from '../noiDung/nd.js';
@@ -25,11 +25,14 @@ import { bam } from '../components/bam.js';
 import Chu from '../components/Chu.jsx';
 import { TheHoiVienChung } from '../components/TheHoiVien.jsx';
 import { BangTien } from './GioHang.jsx';
+import KhoiGiao, { dungGiao, nhoCaiDat } from '../components/KhoiGiao.jsx';
+import { dinhDangKm, docCaiDat, viecLoiGiao } from '../giaoHang.js';
 import '../giaoDien/thanh_toan.css';
 import '../giaoDien/vi_tien.css';
 import '../giaoDien/voucher.css';
 
-// Thanh toán theo demo (checkout), hợp đồng v9. Cách nhận: Lấy tại quầy; Giao tận nơi (Ahamove) hiện nhưng TẮT tới KH-MUA-2.
+// Thanh toán theo demo (checkout), hợp đồng v9. Cách nhận: Lấy tại quầy (mặc định); Giao tận nơi (Ahamove, KH-MUA-2 — hợp đồng v23): GET /giao/cai-dat mỗi lần mở
+// (mo false / POS cũ → ẩn; dang_nhan false → mờ + giờ nhận); khối "Giao đến" ở components/KhoiGiao.jsx; báo giá / đặt đơn chỉ khi báo phí còn hạn + đã xác nhận đúng mã.
 // Cách trả: MỘT công tắc "Trừ từ số dư ví" (khuôn .notif-row + .switch của demo; ví 0đ → ẩn): tắt → QR cả đơn; bật + số dư ≥ tổng → vi;
 // bật + 0 < số dư < tổng → vi_qr (số giữ / còn lại do POS trả). Dùng ví thì hỏi PIN (PinSheet). Mọi số tiền từ báo giá POS.
 // Chống đơn thứ hai: một lần bấm = một khoá gửi (datDon.guiDonAnToan tự gửi lại CÙNG khoá + thân khi chưa rõ); lần gửi chưa rõ nhớ ở kh_don_gui
@@ -49,13 +52,21 @@ const khoaLoi = (s) => KHOA_LOI_APP.find((k) => nd(k) === s) || 'tt.thongBao';
 // không giỏ, không mã giảm, cách trả LUÔN QR (dungViCho), giỏ chỉ nạp đặt mọi giờ (chanDatGio). Gói đối chiếu GET /goi-nap (gọi mới khi mở màn).
 const KHONG_MA = { maGiam: '' };
 const laSo = (x) => typeof x === 'number' && Number.isFinite(x);
-export default function ThanhToan({ gio: gioCa, the, nap, ds, maGiam, vouchers, lui, xong, moLichSu, moDon, veGio, veHang, veVi, danhDauMon, sauHuy, daTra }) {
+export default function ThanhToan({ gio: gioCa, the, nap, ds, maGiam, vouchers, vouchersGiao, lui, xong, moLichSu, moDon, veGio, veHang, veVi, danhDauMon, sauHuy, daTra }) {
   const { dsHang } = dungGia();
   const cheDoThe = the !== undefined;
   const cheDoNap = nap !== undefined;
   const gio = cheDoThe ? (the ? [the] : []) : cheDoNap ? (nap ? [nap] : []) : gioCa;
-  const tuy = cheDoThe || cheDoNap ? KHONG_MA : { maGiam, vouchers }; // vouchers: CÙNG mảng Giỏ hàng gửi (App.jsx — KH-VC-2)
   const toi = dungTai(layToi);
+  // Giao tận nơi (KH-MUA-2): cài đặt quán gọi MỚI mỗi lần mở Thanh toán đồ uống (không thẻ / nạp); lỗi / POS cũ → mo false (chỉ nhận tại quầy).
+  const [caiDat, datCaiDat] = useState(null);
+  const taiCaiDat = () => layCaiDatGiao().then((r) => docCaiDat(r), () => docCaiDat(null)).then((c) => { nhoCaiDat(c); datCaiDat(c); });
+  useEffect(() => { if (!cheDoThe && !cheDoNap) taiCaiDat(); }, []);
+  const [chonGiao, datChonGiao] = useState(false);
+  const giao = chonGiao && !!caiDat && caiDat.mo && caiDat.dangNhan;
+  const kg = dungGiao(toi.dl && toi.dl.khach);
+  // vouchers: CÙNG mảng Giỏ hàng gửi (App.jsx — KH-VC-2); đang chọn giao → mảng có cả voucher giảm phí giao (vouchersGiao).
+  const tuy = cheDoThe || cheDoNap ? KHONG_MA : giao ? { maGiam, vouchers: vouchersGiao, giao: kg.than } : { maGiam, vouchers };
   const dsDon = dungTai(layDonDau); // gọi MỚI mỗi lần mở (không kho chung): đơn chờ trả của tab / lần mở trước
   const gh = dungKho(khoGioHoatDong);
   // Công tắc nhớ lần trước (kh_dung_vi). Bật SẴN chỉ có tác dụng khi ví bật được: cachTra bên dưới tự về QR lúc /toi lỗi / đang tải / ví 0đ.
@@ -102,7 +113,8 @@ export default function ThanhToan({ gio: gioCa, the, nap, ds, maGiam, vouchers, 
   const coThe = duocThanhToan(gio, ds, dsHang, dsGoi);
   // tham số sai / hạng hoặc gói (thẻ, nạp) không còn bán: không báo giá, không đặt
   const khongBan = cheDoThe ? (!the || (Array.isArray(dsHang) && !coThe)) : cheDoNap && (!nap || (!!dsGoi && !coThe));
-  const { bg, bgCu, dangTinh, loi, datBg } = dungBaoGia(gio, tuy, coThe);
+  const { bg, bgCu, dangTinh, loi, loiMa, datBg } = dungBaoGia(gio, tuy, coThe && (!giao || !!kg.than)); // giao: chỉ báo giá khi có báo phí còn hạn + đã xác nhận
+  useEffect(() => { if (giao && loiMa) kg.nhanLoi({ code: loiMa, message: loi }); }, [loiMa, loi]); // BAO_PHI_* ở báo giá → bỏ báo phí, mời tính lại
   const soDu = toi.dl && toi.dl.khach ? toi.dl.khach.so_du_vi : null;
   const duoc = cachTraDuoc(bg && bg.tong, soDu);
   const thieu = viThieu(bg && bg.tong, soDu);
@@ -116,10 +128,13 @@ export default function ThanhToan({ gio: gioCa, the, nap, ds, maGiam, vouchers, 
   const maXong = dsDon.dl ? maDonDaTra(guiDo, dsDon.dl.data) : '';
   useEffect(() => { if (maXong) daTra(maXong); }, [maXong]);
   const chan = chanDatGio(gh, gio) || chanPos; // giỏ chỉ thẻ đặt mọi giờ (v13)
-  const khoa = !DAT_ONLINE || !!chan || !coThe || !bg || dang || dsDon.dangTai || chuaRo || !!donKhac || !!donCho || conGiay > 0 || monLoi || !!maXong;
+  const khoa = !DAT_ONLINE || !!chan || !coThe || !bg || dang || dsDon.dangTai || chuaRo || !!donKhac || !!donCho || conGiay > 0 || monLoi || !!maXong || (giao && !kg.than);
 
   function xuLyLoi(e) {
     const dl = e.duLieu || {};
+    const viec = giao && e.code !== 'QUA_NHIEU_LAN' ? viecLoiGiao(e.code) : '';
+    if (viec === 'caiDat') { datChonGiao(false); taiCaiDat(); datThongBao(e.message); return; } // NGOAI_GIO_GIAO → về chọn cách nhận
+    if (viec) { kg.nhanLoi(e); return; }
     if (e.code === 'GIA_DA_DOI') { const b = docBaoGia(dl.bao_gia); if (b) datBg(b); datThongBao(nd('loi.GIA_DA_DOI')); return; }
     if (e.code === 'QUA_NHIEU_LAN') { datHetLuc(Date.now() + (Number(dl.thu_lai_sau_giay) || 60) * 1000); datThongBao(e.message); return; }
     if (MA_NGOAI_GIO.includes(e.code)) { datChanPos(e.message); return; }
@@ -144,12 +159,12 @@ export default function ThanhToan({ gio: gioCa, the, nap, ds, maGiam, vouchers, 
     const than = cu ? { ...cu.than, ...(cu.cach_tra !== 'qr' ? { pin } : {}) } : thanDatDon(gio, tuy, { cachTra, pin, khoaGui: taoKhoaGui(), tongDaXem: bg.tong });
     const p = gui.current(than);
     if (!p) return Promise.resolve(); // đang gửi: bấm thêm không tạo đơn thứ hai
-    const ghi = cu || banGhiGui(than);
+    const ghi = cu || { ...banGhiGui(than), ...(giao ? { chi_tiet: kg.o.chiTiet.trim() } : {}) }; // chi_tiet: ghi "địa chỉ đã giao" khi đơn giao xong
     ghiGuiDo(ghi); // TRƯỚC khi gửi: tải lại / tab khác giữa chừng vẫn thấy "chưa rõ"
     datDang(true); datGuiLai(false); datThongBao(''); datCanPin(false);
     return p.then((don) => {
       ghiGuiDo({ ...ghi, ma_don: don.ma, giu_vi: don.giuVi, con_lai: don.conLai });
-      datDang(false); datMoPin(null); xong(don);
+      datDang(false); datMoPin(null); if (giao) kg.boBaoPhi(); xong(don); // một báo phí chỉ dùng cho MỘT đơn (đặt đơn mới cần báo phí mới)
     }, (e) => {
       datDang(false); datGuiLai(false);
       if (e.code === 'KHONG_BIET') {
@@ -171,7 +186,7 @@ export default function ThanhToan({ gio: gioCa, the, nap, ds, maGiam, vouchers, 
     });
   };
   const xacNhan = () => {
-    if (khoa) return;
+    if (khoa || (giao && !kg.kiemHan())) return; // báo phí hết hạn đúng lúc bấm → bỏ, bảo Tính phí lại
     if (cachTra === 'qr') guiDon(); else datMoPin({});
   };
   const guiLaiDungDon = () => { if (conGiay > 0) return; if (guiDo.cach_tra === 'qr') guiDon(undefined, guiDo); else datMoPin({ cu: guiDo }); };
@@ -181,7 +196,7 @@ export default function ThanhToan({ gio: gioCa, the, nap, ds, maGiam, vouchers, 
     datDangHuy(true); datThongBao('');
     huyDon(donCho.ma).then(() => { datDangHuy(false); sauHuy(); dsDon.taiLai(); }, (e) => { datDangHuy(false); datThongBao(e.message); dsDon.taiLai(); });
   };
-  const khongGuiLai = guiDo && (guiDo.quaHan || guiDo.da_dung); // POS không nhận lại khoá này → chỉ xem Lịch sử / bỏ qua
+  const khongGuiLai = guiDo && (guiDo.quaHan || guiDo.da_dung || !canGuiLai(guiDo)); // POS không nhận lại khoá này / đơn giao đã tải lại trang (khối giao không lưu) → chỉ xem Lịch sử / bỏ qua
   const tenMon = (ma) => (ds.find((m) => m.ma === ma) || {}).ten || ma;
   const goiCua = (m) => (dsGoi || []).find((g) => g.ma === m.ma_goi) || null;
   const tenTop = (maMon, ma) => (toppingCua(ds.find((x) => x.ma === maMon)).find((x) => x.ma === ma) || {}).ten || ma;
@@ -202,6 +217,8 @@ export default function ThanhToan({ gio: gioCa, the, nap, ds, maGiam, vouchers, 
   const [kGuiLai, bienGuiLai] = !DAT_ONLINE ? ['loi.CHUA_MO'] : conGiay ? ['tt.guiLai.cho', { giay: conGiay }] : ['tt.guiLai.nut'];
   // Khối cảnh báo / chờ: khuôn .nt-state của demo (biểu tượng + dòng đậm + dòng nhỏ).
   // kT / kP = khoá chữ của dòng đậm / dòng nhỏ (danh mục nội dung) để gắn data-nd.
+  // Dòng nhỏ của nút Giao tận nơi (7a): ngoài giờ nhận giao → "Quán nhận giao {gio}" / tạm ngưng; đang nhận → bán kính POS.
+  const kGiaoPhu = !caiDat || !caiDat.mo ? '' : !caiDat.dangNhan ? (caiDat.gioNhan ? 'gh.nhan.gio' : 'gh.nhan.ngung') : caiDat.kmToiDa ? 'gh.nhan.km' : 'gh.nhan.phu';
   const canhBao = (tieuDe, phu, kT, kP) => <div className="nt-state" role="alert"><Ico ten="warning" s={18} /><div {...(kT ? ndDau(kT) : {})}>{tieuDe}{phu && <small {...(kP ? ndDau(kP) : {})}>{phu}</small>}</div></div>;
 
   return (
@@ -242,13 +259,19 @@ export default function ThanhToan({ gio: gioCa, the, nap, ds, maGiam, vouchers, 
         <>
         <div className="sec-head" style={chuaRo || donKhac || donCho ? undefined : { marginTop: 0 }}><Chu k="tt.nhan.tieuDe" as="h2" /></div>
         <div className="mode-row">
-          <div className="mode-opt btn-disabled" aria-disabled="true"><div className="e"><Med ten="scooter" s={50} /></div><Chu k="tt.nhan.giao" as="b" /><Chu k="tt.nhan.giao.phu" /></div>
-          <div className="mode-opt active"><div className="e"><Med ten="store" s={50} /></div><Chu k="tt.nhan.quay" as="b" /><Chu k="tt.nhan.quay.phu" /></div>
+          {caiDat && caiDat.mo && (
+            <div className={`mode-opt gh-chon${giao ? ' active' : ''}${caiDat.dangNhan ? '' : ' btn-disabled'}`} aria-disabled={!caiDat.dangNhan} {...(caiDat.dangNhan ? bam(() => datChonGiao(true)) : {})}>
+              <div className="e"><Med ten="scooter" s={50} /></div><Chu k="tt.nhan.giao" as="b" /><Chu k={kGiaoPhu} bien={{ km: caiDat.kmToiDa, gio: caiDat.gioNhan }} />
+            </div>
+          )}
+          <div className={`mode-opt${giao ? '' : ' active'}`} {...(caiDat && caiDat.mo ? bam(() => datChonGiao(false)) : {})}><div className="e"><Med ten="store" s={50} /></div><Chu k="tt.nhan.quay" as="b" /><Chu k="tt.nhan.quay.phu" /></div>
         </div>
-        <div className="card the-quay">
-          <div className="quay-ten"><Ico ten="store" s={16} lop="ico-mint" /> <Chu k="tt.quay.ten" /></div>
-          <div className="quay-chu" {...ndDau('tt.quay.chu')}>{ndPhan('tt.quay.chu', { so: <b key="so" {...ndDau('tt.quay.so')}>{nd('tt.quay.so')}</b> })}</div>
-        </div>
+        {giao ? <KhoiGiao g={kg} veQuay={() => datChonGiao(false)} /> : (
+          <div className="card the-quay">
+            <div className="quay-ten"><Ico ten="store" s={16} lop="ico-mint" /> <Chu k="tt.quay.ten" /></div>
+            <div className="quay-chu" {...ndDau('tt.quay.chu')}>{ndPhan('tt.quay.chu', { so: <b key="so" {...ndDau('tt.quay.so')}>{nd('tt.quay.so')}</b> })}</div>
+          </div>
+        )}
 
         {soDu !== 0 && (
           <>
@@ -264,13 +287,14 @@ export default function ThanhToan({ gio: gioCa, the, nap, ds, maGiam, vouchers, 
         </>
       )}
 
-      {!khongBan && !cheDoNap && <BangTien bg={bg} loi={loi} bgCu={bgCu} dangTinh={dangTinh} tenMon={tenMon} />}
+      {!khongBan && !cheDoNap && <BangTien bg={bg} loi={loi} bgCu={bgCu} dangTinh={dangTinh} tenMon={tenMon} phiChu={giao && kg.bp && kg.bp.km !== null ? nd('gh.tien.phi', { km: dinhDangKm(kg.bp.km) }) : ''} />}
       {!cheDoThe && !cheDoNap && bg && bg.voucherLoi.length > 0 && (
         <div className="vc-chua"><Chu k="tt.vc.chua" as="div" className="vc-chua-t" />{bg.voucherLoi.map((x) => <div key={x.ma} className="vc-loi" {...ndDau('tt.vc.dong')}>{ndPhan('tt.vc.dong', { ma: x.ma, loi: <span key="loi" {...ndDau('gio.vc.loi')}>{x.error}</span> })}</div>)}</div>
       )}
       {chan && canhBao(chan, '', khoaLoi(chan))}
       {dang && guiLai && canhBao(nd('tt.mang.t'), nd('tt.mang.p'), 'tt.mang.t', 'tt.mang.p')}
       {thongBao && canhBao(thongBao, '', khoaLoi(thongBao))}
+      {giao && caiDat.chuKhongHoan && <div className="card gh-luu-y"><Chu k="gh.luuY" as="b" /><p {...ndDau('gh.pos')}>{caiDat.chuKhongHoan}</p></div>}
       {!khongBan && (
         <button type="button" className={`checkout-btn nut-dat${khoa ? ' btn-disabled' : ''}`} aria-disabled={khoa} onClick={xacNhan}>
           <span>{dang && <span className="cho-xoay trang" aria-hidden="true" />}<span {...ndDau(kNut)}>{nd(kNut, bienNut)}</span></span><span>→</span>

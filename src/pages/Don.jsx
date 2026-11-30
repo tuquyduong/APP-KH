@@ -11,6 +11,7 @@ import TrangTai, { KhungLoi } from '../components/TrangTai.jsx';
 import { Ico } from '../components/BieuTuong.jsx';
 import HoaDonKhach, { DongTopping } from '../components/HoaDonKhach.jsx';
 import { toppingDong } from '../datDon.js';
+import { docGiao } from '../giaoHang.js';
 import { cauTienVe, docHoaDon, lyDoHuy, soDon, soHoan } from '../hoaDon.js';
 import { tachBieuTuong } from '../quangCao.js';
 
@@ -23,6 +24,18 @@ function NhanDon({ don }) {
   if (don.tien_trinh === 'cho_tra') return <Chu k="dh.nhan.cho" as="div" className="order-status shipping" />;
   if (don.thanh_toan === 'paid' || ['da_tra', 'dang_lam', 'xong'].includes(don.tien_trinh)) return <Chu k="dh.nhan.tra" as="div" className="order-status done" />;
   return null;
+}
+
+// Đơn giao tận nơi (KH-MUA-2, v23): "Giao tận nơi · <địa chỉ>" + "Phí giao" (giao.phi — phí khách trả sau voucher ship). Đơn tại quầy (giao null) → không gì.
+function DongGiao({ giao, gon }) {
+  if (!giao) return null;
+  if (gon) return <div className="gh-don" {...ndDau('gh.ct.giao')}>{nd('gh.ct.giao', { diaChi: giao.diaChi })}</div>;
+  return (
+    <>
+      <div className="summary-row" {...ndDau('gh.ct.giao')}><span>{nd('gh.ct.giao', { diaChi: giao.diaChi })}</span></div>
+      {giao.phi !== null && <div className="summary-row"><Chu k="gh.ct.phi" /><span {...ndDau('dh.tien')}>{dinhDangGia(giao.phi)}</span></div>}
+    </>
+  );
 }
 
 export function ChiTietDon({ ma, lui, moVi }) {
@@ -41,6 +54,7 @@ export function ChiTietDon({ ma, lui, moVi }) {
               <NhanDon don={don} />
             </div>
             {don.tien_trinh === 'da_huy' && <DonHuy lyDo={lyDoHuy(don)} hoan={soHoan(don)} moVi={moVi} />}
+            <DongGiao giao={docGiao(don.giao)} />
             {cauTienVe(don) && <div className="nt-state" role="alert"><Ico ten="warning" s={16} /><div {...ndDau('dh.cauTienVe')}>{cauTienVe(don)}</div></div>}
             {docHoaDon(don).length > 0 ? <HoaDonKhach don={don} /> : <>
               {don.mon.map((m, i) => (
@@ -102,6 +116,7 @@ export default function LichSuDon({ chonDon, lui, datLai }) {
             <div><div className="code" {...ndDau('dh.so')}>{soDon(d.so_hd, d.ma)}</div><div className="date" {...ndDau('dh.so')}>{dinhDangNgay(d.ngay)}</div></div>
             <NhanDon don={d} />
           </div>
+          <DongGiao giao={docGiao(d.giao)} gon />
           <div className="bottom"><div className="total" {...ndDau('dh.tien')}>{dinhDangGia(d.tong)}</div>{datLai && <Chu k="dh.datLai" as="button" type="button" className="reorder-btn" onClick={(e) => { e.stopPropagation(); datLai(d.ma); }} />}</div>
           {d.tien_trinh === 'da_huy' && soHoan(d) > 0 && ndHien('hien.don.huy') && <div className="date" {...ndDau('dh.huy.hoan')}>{nd('dh.huy.hoan', { so: dinhDangGia(soHoan(d)) })}</div>}
         </div>
