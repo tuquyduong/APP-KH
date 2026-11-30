@@ -2,13 +2,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { layChiTietDon, ngam } from './api.js';
 import { baoGia, thanBaoGia, taoGop, docDon, xongChua } from './datDon.js';
+import { ketThucGiao } from './giaoHang.js';
 
 const MS_GOP = 600;          // đổi giỏ / mã liền tay: hỏi báo giá ≤ 1 lần mỗi ngần này ms
 const GIAY_HOI_QR = 3;       // đang chờ trả QR: hỏi trạng thái đơn mỗi ngần này giây
 const GIAY_HOI_DON = 10;     // đơn chưa xong: hỏi lại mỗi ngần này giây
+const GIAY_HOI_GIAO = 20;    // đơn giao tận nơi (KH-MUA-2) đã trả: hỏi lại mỗi ngần này giây tới khi giao xong / lỗi / huỷ
 
 /**
- * { bg, bgCu, dangTinh, loi, datBg } — báo giá của POS cho giỏ + tuỳ chọn; `bat` false (chưa đăng nhập, giỏ có món hết…) → không hỏi. Đổi giỏ / mã → `bg` = null
+ * { bg, bgCu, dangTinh, loi, loiMa, datBg } — báo giá của POS cho giỏ + tuỳ chọn; `bat` false (chưa đăng nhập, giỏ có món hết…) → không hỏi. Đổi giỏ / mã → `bg` = null
  * tới khi báo giá MỚI về (nút đặt khoá, tong_da_xem luôn là số của báo giá mới). `dangTinh` = đang chờ báo giá cho đúng giỏ + mã hiện tại; `bgCu` = báo giá
  * gần nhất của màn này — CHỈ để hiện mờ trong lúc tính lại (KH-NHANH-2 B1), không bao giờ để trả tiền. `datBg` thay bằng báo giá POS gửi kèm lỗi GIA_DA_DOI.
  */
@@ -25,19 +27,19 @@ export function dungBaoGia(gio, tuy, bat) {
     let huy = false;
     gop.current(() => baoGia(thanBaoGia(gio, tuy)).then(
       (bg) => { if (!huy) datTt({ bg, loi: '', khoa, xong: true }); },
-      (e) => { if (!huy) datTt({ bg: null, loi: e.code === 'CHUA_MO' ? '' : e.message, khoa, xong: true }); },
+      (e) => { if (!huy) datTt({ bg: null, loi: e.code === 'CHUA_MO' ? '' : e.message, ma: e.code || '', khoa, xong: true }); },
     ));
     return () => { huy = true; };
   }, [khoa]);
   useEffect(() => () => gop.current.huy(), []);
   const dung = tt.khoa === khoa; // kết quả của đúng giỏ + mã hiện tại; khác (vừa đổi, chưa hỏi lại) → coi như đang tải
-  return { bg: dung ? tt.bg : null, bgCu: bat ? cu.current : null, dangTinh: bat && !(dung && tt.xong), loi: dung ? tt.loi : '', datBg: (bg) => datTt({ bg, loi: '', khoa, xong: true }) };
+  return { bg: dung ? tt.bg : null, bgCu: bat ? cu.current : null, dangTinh: bat && !(dung && tt.xong), loi: dung ? tt.loi : '', loiMa: dung ? tt.ma || '' : '', datBg: (bg) => datTt({ bg, loi: '', khoa, xong: true }) };
 }
 
 // GET /don/:ma + tờ hoá đơn POS (`hoa_don[]`, v7) gắn thô vào don — docDon của datDon.js không chuyển trường này; màn vẽ bằng docHoaDon làm sạch.
 const xemDonCoTo = (ma) => layChiTietDon(ma).then((r) => { const don = docDon(r); return don && { ...don, hoa_don: r.don.hoa_don }; });
 
-/** { don, loi, taiLai } — GET /don/:ma khi mở màn, hỏi lại mỗi 3 giây (đơn đang chờ trả) hoặc 10 giây cho tới khi đơn xong / huỷ. */
+/** { don, loi, taiLai } — GET /don/:ma khi mở màn, hỏi lại mỗi 3 giây (đơn đang chờ trả) hoặc 10 giây (đơn giao: 20 giây, kết thúc theo giao.trang_thai) cho tới khi đơn xong / huỷ. */
 export function dungTheoDoi(ma) {
   const [tt, datTt] = useState({ don: null, loi: '' });
   const [lan, datLan] = useState(0);
@@ -49,12 +51,13 @@ export function dungTheoDoi(ma) {
     dongHo.current = false;
     return () => { huy = true; };
   }, [ma, lan]);
-  const ketThuc = xongChua(tt.don && tt.don.tienTrinh);
+  const giao = tt.don && tt.don.giao;
+  const ketThuc = giao ? ketThucGiao(giao.trangThai) || tt.don.tienTrinh === 'da_huy' : xongChua(tt.don && tt.don.tienTrinh);
   const nhanh = !!tt.don && tt.don.tienTrinh === 'cho_tra';
   useEffect(() => {
     if (ketThuc) return undefined;
-    const id = setInterval(() => { if (!document.hidden) { dongHo.current = true; datLan((n) => n + 1); } }, (nhanh ? GIAY_HOI_QR : GIAY_HOI_DON) * 1000);
+    const id = setInterval(() => { if (!document.hidden) { dongHo.current = true; datLan((n) => n + 1); } }, (nhanh ? GIAY_HOI_QR : giao ? GIAY_HOI_GIAO : GIAY_HOI_DON) * 1000);
     return () => clearInterval(id);
-  }, [ma, nhanh, ketThuc]);
+  }, [ma, nhanh, ketThuc, !!giao]);
   return { ...tt, taiLai: () => datLan((n) => n + 1) };
 }
