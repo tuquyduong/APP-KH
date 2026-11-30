@@ -65,6 +65,10 @@ GỐC 6f02822: 37 đạt · 1 hỏng
 GỐC 6f02822: 51 đạt · 1 hỏng
   ✗ KH-MK-1 có mục trường mới chờ POS (co_pin) — hàm luồng mới có (docCoPin)
 ĐÃ VÁ: 52 đạt · 0 hỏng
+== thu_KHNAP1.js (bài cũ sửa: POS giả trả co_pin: true — khách đã có PIN, không bảng PIN bắt buộc sau nạp)
+GỐC 6f02822: 41 đạt · 1 hỏng
+  ✗ KH-MK-1 sau nạp đầu App bắt đặt PIN khi co_pin chưa là true — POS giả của bài này trả co_pin: true (docCoPin)
+ĐÃ VÁ: 42 đạt · 0 hỏng
 
 SỐ CA thu_KHMK1.js: 21
 SỐ CA thu_KHDOI1.js: 64
@@ -76,3 +80,4 @@ SỐ CA thu_KHXEM1.js: 62
 SỐ CA thu_KHND3c.js: 43
 SỐ CA thu_KHTOPPING1.js: 38
 SỐ CA thu_KHKHOP1.js: 52
+SỐ CA thu_KHNAP1.js: 42
