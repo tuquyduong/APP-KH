@@ -123,6 +123,14 @@ VS-HET-HANG-TOPPING-DANH-DONG-MON, BV-ANH-LOI-KHONG-VE-BIEU-TUONG, BV-DAT-LAI-AP
 - (soát vòng 1) Ca màn Chi tiết đơn / Theo dõi đơn chỉ thử đơn KHÔNG có `hoa_don` (đơn có `hoa_don` vẽ nguyên tờ POS — xem Phát hiện đầu).
 - (soát vòng 1) Ca C9 chưa liệt kê `mon.top.gia`, `gio.top` trong danh sách khoá phải có (kiemDanhMuc chung vẫn canh mọi khoá dùng trong màn).
 
+## Kiểm lại (30.11, HEAD f9dcbd9 — sau (b) + vòng sửa 1, 2)
+- `node cong_cu/thu_KHTOPPING1.js` (Chromium): 154 đạt · 0 hỏng · `KHONG_TRINH_DUYET=1`: 37 đạt · 0 hỏng.
+- `node cong_cu/thu_KHADMIN1.js` (Chromium): 173 đạt · 0 hỏng · `KHONG_TRINH_DUYET=1`: 86. `KHONG_TRINH_DUYET=1 node cong_cu/thu_KHMUA1b.js`: 53 đạt · 0 hỏng.
+- `node kiem_tra_truoc_khi_giao.js --day-du` (có Chromium, dựng app): 73 đạt · 0 hỏng.
+- `node viec/KH-TOPPING-1/dot_bien_tay.js --trinh-duyet`: TẤT CẢ ĐỘT BIẾN BỊ BẮT (22/22).
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 8c43c49^ HEAD viec/KH-TOPPING-1`: ✓ CỔNG CHẠY ĐẠT (cần `git fetch --unshallow` trước — thu_KHND3e).
+- `node tu_chay/cong.js tinh …`: chỉ ✗ [A19] trước khi ghi dòng HEAD ĐÃ KIỂM dưới.
+
 ## Kiểm (29.11)
 - `node cong_cu/thu_KHTOPPING1.js` (Chromium 360 · 390 · 430): 148 đạt · 0 hỏng · `KHONG_TRINH_DUYET=1`: 34 đạt · 0 hỏng.
 - `KHONG_TRINH_DUYET=1 npm test`: 70 đạt · 0 hỏng. `node kiem_tra_truoc_khi_giao.js --day-du` (có Chromium, dựng app): 73 đạt · 0 hỏng — K8 / K9 / K10 đạt (không tăng).
@@ -157,3 +165,5 @@ VS-HET-HANG-TOPPING-DANH-DONG-MON, BV-ANH-LOI-KHONG-VE-BIEU-TUONG, BV-DAT-LAI-AP
 | D4 | so_anh/truoc + so_anh/sau + so_anh/lech (ảnh tô chỗ lệch), doi_chieu_demo.md |
 | D5 | mục Kiểm (30.11): cổng `chay` ĐẠT + dòng HEAD ĐÃ KIỂM cuối tệp |
 | D6 | chủ quán thử tay sau gộp (POS thật): (1) POS cài 1 topping cho 1 món + 2 nút ghi chú nhanh + 1 ảnh món; (2) App mở món đó: chọn topping ×2, chạm "Ít đá", thêm giỏ — ảnh hiện ở Menu / Trang món / Giỏ; (3) đặt đơn QR nhỏ → quầy thấy đúng topping + ghi chú |
+
+HEAD ĐÃ KIỂM: f9dcbd9
