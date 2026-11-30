@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ngam } from '../api.js';
+import { ngam, dangCheDoSua } from '../api.js';
 import { dungCua, cuaToi } from '../duLieuKhach.js';
 import { docCoPin } from '../luongDangNhap.js';
 import { nd, ndDau, ndHien } from '../noiDung/nd.js';
@@ -16,7 +16,7 @@ export default function PinBatBuoc({ sauNap = false, so = '' }) {
   const coPin = docCoPin(k);
   const [het, datHet] = useState(false);
   const daMo = useRef(false); // đã mở thì giữ tới khi khách bấm Xong (đặt xong kho /toi thành co_pin: true — không được tắt trước màn "Đã lưu")
-  if (!!k && ndHien('hien.vt.pinBatBuoc') && (sauNap ? coPin !== true : coPin === false && k.so_du_vi > 0)) daMo.current = true;
+  if (!!k && ndHien('hien.vt.pinBatBuoc') && !dangCheDoSua() /* /admin chặn PUT /pin — bảng không đóng được sẽ kẹt người sửa */ && (sauNap ? coPin !== true : coPin === false && k.so_du_vi > 0)) daMo.current = true;
   const mo = !het && daMo.current;
   useEffect(() => {
     if (!mo) return undefined;

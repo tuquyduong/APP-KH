@@ -87,6 +87,24 @@ mọi đăng nhập qua `khiXong` của App (một chỗ ghi kh_sdt_may); lối 
 - **BỎ:** người gác chặn lệnh / tệp chạy có chữ bí mật (6 lần B-BIMAT-CHU) — làm đúng hướng dẫn (commit trước rồi chạy; đổi tên đột biến).
 - **BỎ:** kho nông làm thu_KHND3e đỏ — một lần, đã unshallow.
 
+## Soát độc lập — vòng 1 (agent general-purpose, chỉ đọc) — KHÔNG ĐẠT
+LỖI TÌM ĐƯỢC:
+1. MatKhauPin.jsx:104,113 — "Quên mã PIN" khi khách CHƯA có mật khẩu: nhận mã → PUT /mat-khau (token mới MẤT quyền "vừa xác minh", hợp đồng v22) → PUT /pin không pin_cu
+   → CAN_PIN_CU → hỏi PIN cũ khách đã quên → tắc. Không có ca thử nhánh này. Sửa: đặt PIN TRƯỚC rồi mới tạo mật khẩu — K4/K5, đường tiền.
+2. PinSheet gọi dong(lời) khi PIN_DANG_KHOA nhưng ThanhToan.jsx:285, DoiQua.jsx:155, HoSo.jsx:151 bỏ tham số → bảng tự đóng không báo (đường đặt → CAN_PIN_CU → PIN cũ → khoá) — K4.
+3. Ca thuần "đỏ trên gốc" thêm vào bài cũ (thu_KHDOI1:56, KHTOPPING1:220, KHKHOP1:51, KHNAP1:44, KHLUU1, KHNHANH1, KHUI3b, KHUI3d) chỉ `typeof <hàm mới> === 'function'` — marker suông — K3.
+4. DangNhap.jsx:61 — Back của máy ở bước Tạo mật khẩu rời hẳn màn (phiếu A5: về bước 1 + xoá token); bài thu_KHMK1:282 khẳng định cách lệch — K1.
+5. mk.pin.cu.p "Bước 1/3" vẫn hiện khi bước PIN cũ đến SAU (CAN_PIN_CU / PIN_SAI) — nhỏ.
+NGHI NGỜ: Chế độ sửa + PinBatBuoc (PUT /pin bị chặn → lặp, Back bị giữ); co_pin chưa có → mọi lần "Đã nạp" đều hiện bảng (đúng C1, nên báo chủ quán);
+NhanMa ghi token "vừa xác minh" vào máy (10 phút); kh_sdt_may lưu số thô, giữ sau Đăng xuất — CLAUDE.md §8 vs phiếu A1; QUYET_DINH_APPKH.md:131 (câu "Nhập số
+điện thoại có dùng Zalo") — có thể bản 30.11 đã thay; PinBatBuoc.jsx:18 gán ref trong lúc vẽ, còn thừa một mục lịch sử đệm.
+K1: ke_hoach.md ghi `mat-khau` qua Chế độ sửa (code chỉ `dang-nhap/mat-khau`); bang_chung_do "184" vs trang_thai "185"; ĐÃ RÀ K4 thiếu lỗi 2.
+NGHIỆM THU: 20/23 mục có bằng chứng · mục thiếu: B3 (lỗi 1), A5 (lỗi 4), F5 (thử tay chủ quán).
+CHƯA SOÁT ĐƯỢC: chạy thật ca quên PIN + chưa có mật khẩu (người gác chặn ca nháp); npm test / --day-du / cổng (dựa lời tự khai); 12 đột biến trình duyệt; z-index thanh Chế độ sửa; iPhone thật.
+BÀI HỌC: KHOÁ — luồng "quên X rồi đặt Y" phải có ca với POS giả mô phỏng mất quyền vừa xác minh sau PUT /mat-khau. NGUYÊN TẮC (K3) — ca đỏ trên gốc của bài cũ phải
+kiểm hành vi của chính bài, cấm `typeof <hàm mới>`. NGUYÊN TẮC (K4) — đổi chữ ký callback của thành phần dùng chung → grep mọi chỗ dùng.
+(Đơn giản: OMatKhau/OSdtAn nhập từ pages/DangNhap.jsx; NhanMa chép giao diện nhập mã; `dungViec` không tên use*; KhoiMatKhau + sauKhiDat cho quên PIN sinh lỗi 1.)
+
 ## Cổng
 - `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 6f02822^ HEAD viec/KH-MK-1` tại c27606d (cây sạch): ✓ CỔNG CHẠY ĐẠT (cảnh báo A16 thu_KHXEM1: trên gốc bài dừng sớm — khoá mới chưa có trong danh mục).
 

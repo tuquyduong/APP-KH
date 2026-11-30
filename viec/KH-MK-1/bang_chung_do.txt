@@ -23,7 +23,7 @@ GỐC 6f02822: 3 đạt · 18 hỏng
   ✗ E1 không chữ tiếng Việt viết thẳng ở các tệp đổi / mới (đếm = 0)  — src/pages/MatKhauPin.jsx, src/components/PinBatBuoc.jsx
   ✗ E2 mat_khau.css có, mọi bộ chọn dùng lớp tiền tố mk-, nhập ở main.jsx
 ĐÃ VÁ: 21 đạt · 0 hỏng
-Phần trình duyệt (máy làm việc, Chromium 360 · 390 · 430) trên gốc: 67 đạt · 43 hỏng (mọi ca chức năng đỏ; chỉ ca "không lỗi JS / không PIN trong kho" xanh); đã vá: 184 đạt · 0 hỏng.
+Phần trình duyệt (máy làm việc, Chromium 360 · 390 · 430) trên gốc: 67 đạt · 43 hỏng (mọi ca chức năng đỏ; chỉ ca "không lỗi JS / không PIN trong kho" xanh); đã vá: 184 đạt · 0 hỏng (bản đầu; sau khi thêm ca 185, sau soát vòng 1 xem dòng cuối mục này).
 
 == thu_KHDOI1.js (bài cũ sửa: đăng nhập qua bước Tạo mật khẩu)
 GỐC 6f02822: 58 đạt · 6 hỏng

@@ -31,7 +31,8 @@ const KHACH_A = { sdt: '0909123456', ten: 'Nguyễn Linh', ngay_tao: '2026-01-01
 
 (async () => {
   console.log('Phần 1 — hàm thuần + đọc nguồn');
-  { const LDN = await nap('src/luongDangNhap.js'); k('KH-MK-1 luồng đăng nhập bằng mã nay kết thúc ở bước "Tạo mật khẩu" bắt buộc (buocSauMa) — bài đăng nhập qua bước đó', typeof LDN.buocSauMa === 'function' && LDN.buocSauMa(false, false) === 'tao'); }
+  { const dn = (() => { try { return fs.readFileSync(path.join(GOC, 'src/pages/DangNhap.jsx'), 'utf8'); } catch { return ''; } })();
+    k('KH-MK-1 đăng nhập bằng mã: sau xac-minh App giữ token TẠM và sang bước "Tạo mật khẩu" (không vào thẳng) — trình đăng nhập của bài đi qua bước đó', /datTokenTam\(r\.token\)[\s\S]{0,700}datBuoc\('tao'\)/.test(dn) && /mat-khau-moi/.test(dn)); }
   k('KH-TT-1 A2 dòng ví khoá khi chờ /toi: class the-vi-khoa trên CẢ dòng (không còn btn-disabled trên .switch)', /the-vi-khoa/.test(doc('src/pages/ThanhToan.jsx')) && !/switch[^`]*btn-disabled/.test(doc('src/pages/ThanhToan.jsx')));
   const MAN = ['src/pages/TaiKhoan.jsx', 'src/pages/TrangChu.jsx', 'src/pages/UuDai.jsx', 'src/pages/HoSo.jsx', 'src/pages/ManQR.jsx'];
 

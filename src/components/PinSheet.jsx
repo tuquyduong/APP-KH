@@ -14,7 +14,7 @@ const KHOA_BUOC = { moi: ['pin.moi.t', 'pin.moi.p'], lai: ['pin.lai.t', 'pin.lai
 
 // `khoaTieuDe` + `tren` (tuỳ chọn, KH-DOI-1 đổi quà): khoá chữ tiêu đề / khối thay dòng nhỏ của BƯỚC ĐẦU. Không truyền → như cũ.
 // Hợp đồng v22 (KH-MK-1): `doi` → hỏi PIN cũ trước (bước 1/3), gửi `pin_cu`. Đặt mà POS trả CAN_PIN_CU (khách đã có PIN — `co_pin` chưa biết) → hỏi PIN cũ rồi
-// gửi lại PIN mới vừa nhập; `khiCoPin` có (bảng bắt buộc sau nạp) → gọi nó thay vì hỏi (đóng êm). PIN_SAI → về bước PIN cũ; PIN_DANG_KHOA → `dong(lời POS)`.
+// gửi lại PIN mới vừa nhập; `khiCoPin` có (bảng bắt buộc sau nạp) → gọi nó thay vì hỏi (đóng êm). PIN_SAI → về bước PIN cũ; PIN_DANG_KHOA (chỉ khi `doi`) → `dong(lời POS)`.
 // `batBuoc` → chạm nền / Esc không đóng. `dau` = khối trên tiêu đề. Đặt xong → kho /toi biết `co_pin: true` ngay (Ví không mở lại bảng bắt buộc).
 export default function PinSheet({ dong, gui, khoaTieuDe, tren, dau: khoiDau, doi, batBuoc, khiCoPin }) {
   const buocDau = gui ? 'tra' : doi ? 'cu' : 'moi';
@@ -61,7 +61,7 @@ export default function PinSheet({ dong, gui, khoaTieuDe, tren, dau: khoiDau, do
       (e) => {
         datDang(false); datSo(''); datDau(''); datThongBao(e.message);
         if (e.code === 'CAN_PIN_CU' && khiCoPin) { gopToi(cuaToi, { co_pin: true }); khiCoPin(); return; }
-        if (e.code === 'PIN_DANG_KHOA') { dong(e.message); return; }
+        if (e.code === 'PIN_DANG_KHOA' && doi) { dong(e.message); return; } // Đổi PIN (Mật khẩu & mã PIN): đóng, màn hiện lời; chỗ khác: giữ bảng, lời hiện trong bảng
         if (e.code === 'CAN_PIN_CU' || e.code === 'PIN_SAI') { datMoi(pinMoi); datCu(''); datBuoc('cu'); return; }
         datMoi(''); datBuoc('moi'); // PIN mới bị POS từ chối (dễ đoán…): nhập lại PIN mới, giữ PIN cũ đã nhập
       },

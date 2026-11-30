@@ -59,6 +59,14 @@ export default function DangNhap({ khiXong, dong, coMaHoaDon }) {
     return () => clearTimeout(h);
   }, [conLai]);
   useEffect(() => () => { if (khachTam.current && !daXong.current) xoaToken(); }, []); // rời màn khi chưa tạo mật khẩu → bỏ token tạm
+  // Bước Tạo mật khẩu: Back của máy → về bước 1 + bỏ token tạm (A5). Đẩy một mục lịch sử cùng địa chỉ — bộ định tuyến thấy địa chỉ không đổi.
+  useEffect(() => {
+    if (buoc !== 'tao') return undefined;
+    window.history.pushState(window.history.state, '', window.location.href);
+    const lui = () => { xoaToken(); khachTam.current = null; datMkMoi(''); veBuoc1(); };
+    window.addEventListener('popstate', lui);
+    return () => window.removeEventListener('popstate', lui);
+  }, [buoc]);
 
   async function lam(viec) {
     datDang(true); datLoi('');

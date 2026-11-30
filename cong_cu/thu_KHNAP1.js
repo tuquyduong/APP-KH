@@ -41,7 +41,8 @@ const LY = { ma: 'TLB', so_luong: 2, ghi_chu: '' };
 
 (async () => {
   console.log('Phần 1 — hàm thuần, đọc nguồn');
-  { const LDN = await nap('src/luongDangNhap.js'); k('KH-MK-1 sau nạp đầu App bắt đặt PIN khi co_pin chưa là true — POS giả của bài này trả co_pin: true (docCoPin)', typeof LDN.docCoPin === 'function' && LDN.docCoPin({ co_pin: true }) === true); }
+  { let bb = ''; try { bb = fs.readFileSync(path.join(GOC, 'src/components/PinBatBuoc.jsx'), 'utf8'); } catch { /* chưa có */ }
+    k('KH-MK-1 màn "Đã nạp" mở bảng PIN bắt buộc khi co_pin chưa là true (POS giả của bài này trả co_pin: true nên luồng nạp không bị bảng che)', /sauNap \? coPin !== true/.test(bb) && /<PinBatBuoc sauNap/.test(docTho('src/pages/TheoDoiDon.jsx'))); }
   const G = await nap('src/gio.js'), D = await nap('src/datDon.js');
   let V = {};
   try { V = await nap('src/viTien.js'); } catch (e) { k('nạp src/viTien.js', false, String(e.message).split('\n')[0]); }

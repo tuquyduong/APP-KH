@@ -51,7 +51,7 @@ function NhanMa({ sdt, khiXong }) {
 }
 
 // Khối mật khẩu. `daMa` (vừa xác minh mã) hoặc chưa có mật khẩu → chỉ ô mới. `sauKhiDat` (luồng quên PIN khi chưa có mật khẩu) thay câu "Đã đổi".
-function KhoiMatKhau({ khach, daMa = false, sauKhiDat }) {
+function KhoiMatKhau({ khach, daMa = false, sauKhiDat, tien = '' }) { // tien: tiền tố id (khối thứ hai của luồng quên PIN)
   const coMk = khach.co_mat_khau === true;
   const [cu, datCu] = useState('');
   const [moi, datMoi] = useState('');
@@ -79,10 +79,10 @@ function KhoiMatKhau({ khach, daMa = false, sauKhiDat }) {
     <>
       <form className="card pf-card" onSubmit={luu} noValidate>
         <OSdtAn sdt={khach.sdt} />
-        {hienCu && <div className="pf-row"><Chu k="mk.cu" as="label" htmlFor="mk-cu" /><input id="mk-cu" name="current-password" type="password" autoComplete="current-password" value={cu} onChange={(e) => datCu(e.target.value)} /></div>}
+        {hienCu && <div className="pf-row"><Chu k="mk.cu" as="label" htmlFor={`${tien}mk-cu`} /><input id={`${tien}mk-cu`} name="current-password" type="password" autoComplete="current-password" value={cu} onChange={(e) => datCu(e.target.value)} /></div>}
         <div className="pf-row">
-          <Chu k="mk.moi" as="label" htmlFor="mk-moi" />
-          <OMatKhau id="mk-moi" ac="new-password" value={moi} doi={datMoi} />
+          <Chu k="mk.moi" as="label" htmlFor={`${tien}mk-moi`} />
+          <OMatKhau id={`${tien}mk-moi`} ac="new-password" value={moi} doi={datMoi} />
           <Chu k="mk.luat" as="small" />
         </div>
         <button type="submit" className="checkout-btn giua" disabled={v.dang || !moi || (hienCu && !cu)} {...ndDau(hienCu ? 'mk.doi' : 'mk.dat')}>{nd(hienCu ? 'mk.doi' : 'mk.dat')}</button>
@@ -98,10 +98,15 @@ function KhoiMatKhau({ khach, daMa = false, sauKhiDat }) {
 function KhoiPin({ khach }) {
   const coPin = docCoPin(khach);
   const [bang, datBang] = useState(null); // 'doi' | 'dat' — PinSheet đang mở
-  const [quen, datQuen] = useState(''); // '' | 'ma' (đang nhận mã) | 'mk' (chưa có mật khẩu — tạo trước)
+  const [quen, datQuen] = useState(''); // '' | 'ma' (đang nhận mã) | 'pin' (đặt PIN không PIN cũ) | 'mk' (chưa có mật khẩu — tạo SAU khi đặt PIN)
   const [loi, datLoi] = useState('');
   const mo = (b) => () => { datLoi(''); datQuen(''); datBang(b); };
-  const sauMa = () => { if (buocSauMa(khach.co_mat_khau === true, true) === 'xong') { datQuen(''); datBang('dat'); } else datQuen('mk'); };
+  // Quên PIN: đặt PIN NGAY sau mã (token còn quyền "vừa xác minh" — PUT /mat-khau trả token mới MẤT quyền đó, v22), rồi mới tạo mật khẩu nếu chưa có (1a).
+  const sauMa = () => { datQuen('pin'); datBang('dat'); };
+  const dongBang = (l) => {
+    datBang(null); datLoi(typeof l === 'string' ? l : '');
+    if (quen === 'pin') datQuen(buocSauMa(khach.co_mat_khau === true, true) === 'xong' ? '' : 'mk');
+  };
   return (
     <>
       <div className="sec-head"><Chu k="mk.pin.nhom" as="h2" /></div>
@@ -110,9 +115,9 @@ function KhoiPin({ khach }) {
       {coPin === false && <Chu k="mk.pin.chua" as="div" className="mk-nho" />}
       {coPin !== true && <DongPin ten="mk.pin.dat" phu="mk.pin.dat.phu" chon={mo('dat')} />}
       {quen === 'ma' && <NhanMa sdt={khach.sdt} khiXong={sauMa} />}
-      {quen === 'mk' && <KhoiMatKhau khach={khach} daMa sauKhiDat={() => { datQuen(''); datBang('dat'); }} />}
+      {quen === 'mk' && <KhoiMatKhau khach={khach} daMa tien="q-" sauKhiDat={() => datQuen('')} />}
       <Loi chu={loi} />
-      {bang && <PinSheet doi={bang === 'doi'} dong={(l) => { datBang(null); datLoi(typeof l === 'string' ? l : ''); }} />}
+      {bang && <PinSheet doi={bang === 'doi'} dong={dongBang} />}
     </>
   );
 }

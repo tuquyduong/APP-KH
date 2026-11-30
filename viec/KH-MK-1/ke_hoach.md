@@ -60,7 +60,7 @@ thu_KHXEM1 (khoá `dn.sdt.phu` bỏ). Mỗi bài thêm MỘT ca thuần đỏ tr
 - PinSheet tự chuyển sang hỏi PIN cũ khi `CAN_PIN_CU` (mọi nơi mở bảng: HoSo.jsx:143 ngoài phạm vi, DoiQua, ThanhToan được luôn) và sau MỌI lần đặt thành công tự
   `gopToi(cuaToi, { co_pin: true })` (C2 không mở lại vì dữ liệu cũ).
 - A3 sau "Đăng xuất": tên trong `kh_tom_tat` bị luuMay xoá → "Chào bạn" (phiếu: "nếu App còn nhớ tên… không thì Chào bạn"); hết phiên (401) → "Chào chị Linh".
-- Chế độ sửa: `dang-nhap/mat-khau` và `mat-khau` qua được (bước tạo mật khẩu bắt buộc là một phần của đăng nhập — không thì /admin kẹt). Ghi ở Phát hiện.
+- Chế độ sửa: chỉ `dang-nhap/mat-khau` qua được; `PUT /mat-khau` vẫn bị chặn — đăng nhập bằng mã ở /admin BỎ bước tạo mật khẩu (đi tới màn kế, §11). Ghi ở Phát hiện. (sửa khi soát vòng 1)
 - 401 của token tạm khi đang "Tạo mật khẩu" → đường hết phiên chung (về Trang chủ, đăng nhập lại) — chấp nhận, ghi CHƯA KIỂM.
 - Thêm ca: B4 null hiện cả Đổi + Đặt · B2 chưa có mật khẩu (chỉ ô mới) · B3 PIN_DANG_KHOA đóng + hiện lời · A4 mã khác hiện nguyên lời · A5 "Đặt mật khẩu mới" ·
   C2 Thanh toán bật ví · C3 /toi gọi lại · D1 401 do máy khác đổi mật khẩu → A3.

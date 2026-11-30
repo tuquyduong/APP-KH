@@ -217,7 +217,7 @@ const MENU_CU = [{ ma: 'TPN', ten: 'Trà Phổ Nhĩ', nhom: 'tea', nhom_ten: 'Tr
   });
   k('C topping.css nhập ĐÚNG một lần (main.jsx)', (docTho('src/main.jsx').match(/giaoDien\/topping\.css/g) || []).length === 1 && !/topping\.css/.test(['src/App.jsx', 'src/pages/TrangMon.jsx', 'src/pages/GioHang.jsx'].map(docTho).join('')));
   k('B api.js không thêm lối fetch mới cho ảnh (vẫn đúng 2 chỗ fetch: goiThat, goiKho — KH-MK-1 thêm hàm qua goi nên bỏ phép so băm)', (docTho('src/api.js').match(/\bfetch\(/g) || []).length === 2);
-  { const LDN = await nap('src/luongDangNhap.js'); k('KH-MK-1 api.js đổi có chủ đích (đăng nhập mật khẩu, PUT /mat-khau, pin_cu): hàm luồng mới có (buocSauMa)', typeof LDN.buocSauMa === 'function' && LDN.buocSauMa(false, false) === 'tao'); }
+  k('KH-MK-1 api.js đổi có chủ đích: hàm mới (dangNhapMatKhau, datMatKhau) đi qua goi — không lối riêng', /dangNhapMatKhau = \(sdt, matKhau\) => goi\('POST'/.test(docTho('src/api.js')) && /datMatKhau = \(moi, cu\) => goi\('PUT'/.test(docTho('src/api.js')));
 
   // ── C8 ──
   const dongTop = C.CAN_TU_POS.find((x) => x.ma === 'topping');

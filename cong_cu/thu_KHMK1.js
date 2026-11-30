@@ -279,20 +279,44 @@ async function trinhDuyet(pw) {
     await quaMa(t);
     k('A5 đã có mật khẩu mà vào bằng mã → "Đặt mật khẩu mới" (bắt buộc)', await doiChu(t, '#login h1', /^Đặt mật khẩu mới$/), await chu(t, '#login h1'));
     await t.goBack();
-    await doi(t, async () => url(t) !== '/dangnhap');
-    await t.locator('.tab', { hasText: 'Menu' }).first().click();
-    await doi(t, async () => url(t).startsWith('/menu'));
-    await t.waitForTimeout(500);
-    const truocBack = M.goi.filter((g) => g.tok === 'tok-1').length;
-    // Menu còn mới thì không gọi lại /menu → tua đồng hồ quá 5 phút rồi vào lại Menu: /menu (token tuỳ chọn) PHẢI đi không token
+    k('A5 Back của máy ở bước mật khẩu → về bước 1 (vẫn màn Đăng nhập, "Đăng nhập", ô SĐT), máy không có token', await doi(t, async () => /^\/dangnhap/.test(url(t)) && /^Đăng nhập$/.test((await chu(t, '#login h1')).trim()) && (await t.locator('#login #sdt').count()) === 1) && (await kho(t, 'kh_token')) === null, `${url(t)} ${await chu(t, '#login h1')}`);
+    // lần hai: tới bước mật khẩu rồi RỜI màn bằng thanh tab (màn Đăng nhập bị gỡ) — token tạm cũng phải bỏ
+    await quaMa(t);
+    await doiChu(t, '#login h1', /^Đặt mật khẩu mới$/);
+    await t.locator('.tab', { hasText: 'Trang chủ' }).first().click(); await doi(t, async () => url(t).startsWith('/trangchu'));
+    const truoc = M.goi.filter((g) => /^tok-[12]$/.test(g.tok)).length;
+    // Menu còn mới thì không gọi lại /menu → tua đồng hồ quá 5 phút rồi vào Menu: /menu (token tuỳ chọn) PHẢI đi không token
     const soMenu = goiCua(M, '/menu').length;
     await t.clock.fastForward('06:00');
-    await t.locator('.tab', { hasText: 'Trang chủ' }).first().click(); await doi(t, async () => url(t).startsWith('/trangchu'));
     await t.locator('.tab', { hasText: 'Menu' }).first().click();
     const coMenu = await doi(t, async () => goiCua(M, '/menu').length > soMenu);
-    k('A5 Back ở bước mật khẩu → token tạm bị xoá: /menu gọi lại KHÔNG mang token', coMenu && goiCua(M, '/menu').slice(soMenu).every((g) => g.tok === ''), JSON.stringify(goiCua(M, '/menu').slice(soMenu).map((g) => g.tok)));
+    k('A5 token tạm bị xoá (Back lẫn rời màn): /menu gọi lại KHÔNG mang token', coMenu && goiCua(M, '/menu').slice(soMenu).every((g) => g.tok === ''), JSON.stringify(goiCua(M, '/menu').slice(soMenu).map((g) => g.tok)));
     await t.locator('.tab', { hasText: 'Tài khoản' }).first().click();
-    k('A5 Back ở bước mật khẩu → chưa đăng nhập (Tài khoản đòi đăng nhập), không lượt nào mang token tạm, máy không có token', await doi(t, async () => url(t).startsWith('/dangnhap')) && M.goi.filter((g) => g.tok === 'tok-1').length === truocBack && (await kho(t, 'kh_token')) === null, url(t));
+    k('A5 chưa tạo mật khẩu → chưa đăng nhập (Tài khoản đòi đăng nhập), không lượt nào mang token tạm, máy không có token', await doi(t, async () => url(t).startsWith('/dangnhap')) && M.goi.filter((g) => /^tok-[12]$/.test(g.tok)).length === truoc && (await kho(t, 'kh_token')) === null, url(t));
+  });
+
+  // B3 + 1a: quên PIN khi CHƯA có mật khẩu — đặt PIN TRƯỚC (token còn quyền "vừa xác minh"), rồi mới tạo mật khẩu (PUT /mat-khau làm mất quyền đó — v22)
+  them('quen-pin-chua-mk', {}, { coMk: false, mk: '', coPin: true, pin: '1111' }, async ({ t, M }) => {
+    await mo(t, '/taikhoan/matkhau');
+    await t.getByText('Quên mã PIN', { exact: true }).click();
+    await t.waitForSelector('#matkhau #ma'); await t.fill('#matkhau #ma', '123456'); await t.locator('#matkhau button', { hasText: 'Xác nhận' }).click();
+    k('B3 quên PIN + chưa có mật khẩu → bảng PIN MỚI ngay sau mã (không hỏi PIN cũ)', await doi(t, async () => /PIN mới/.test(await tieuDePin(t))), await tieuDePin(t));
+    await nhapPin(t, '2580'); await nhapPin(t, '2580');
+    k('B3 POS nhận PIN mới không pin_cu (token vừa xác minh)', await doiChu(t, '.pin-sheet', /Đã lưu mã PIN/) && M.pin === '2580' && !('pin_cu' in goiCua(M, '/pin').pop().than), await chu(t, '.pin-sheet'));
+    await t.locator('.pin-sheet button', { hasText: 'Xong' }).click();
+    k('1a sau đặt PIN → khối tạo mật khẩu hiện (chưa có mật khẩu)', await doi(t, async () => (await t.locator('#q-mk-moi').count()) === 1));
+    await t.fill('#q-mk-moi', MK_MOI);
+    await t.locator('form', { has: t.locator('#q-mk-moi') }).locator('button[type=submit]').click();
+    const thuTu = M.goi.filter((g) => g.pt === 'PUT' && (g.duong === '/pin' || g.duong === '/mat-khau')).map((g) => g.duong).join(',');
+    k('1a tạo mật khẩu xong; thứ tự PUT /pin rồi PUT /mat-khau; token mới lưu', await doi(t, async () => M.mk === MK_MOI) && /^\/pin,\/mat-khau$/.test(M.goi.filter((g) => g.pt === 'PUT' && (g.duong === '/pin' || g.duong === '/mat-khau')).map((g) => g.duong).join(',')) && (await kho(t, 'kh_token')) === [...M.tok][0], thuTu);
+  });
+  them('khoa-pin-o-bang-dat', {}, { pin: '1111', pinKhoa: true }, async ({ t }) => {
+    await mo(t, '/taikhoan/matkhau');
+    await t.getByText('Đặt mã PIN', { exact: true }).click();
+    await nhapPin(t, '2580'); await nhapPin(t, '2580');
+    await doi(t, async () => /PIN đang dùng|PIN hiện tại/.test(await tieuDePin(t)));
+    await nhapPin(t, '1111');
+    k('K4 PIN_DANG_KHOA khi đặt (không phải đổi) → bảng KHÔNG đóng im lặng: lời POS hiện trong bảng', await doiChu(t, '.pin-sheet .pin-msg', /Lời POS: PIN_DANG_KHOA/), await chu(t, '.pin-sheet'));
   });
 
   // B1 + B2: Tài khoản › Mật khẩu & mã PIN — đổi mật khẩu

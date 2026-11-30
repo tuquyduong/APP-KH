@@ -53,7 +53,8 @@ const QUA_TOI = [
 
 (async () => {
   console.log('Phần 1 — hàm thuần, đọc nguồn');
-  { const LDN = await nap('src/luongDangNhap.js'); k('KH-MK-1 luồng đăng nhập bằng mã nay kết thúc ở bước "Tạo mật khẩu" bắt buộc (buocSauMa) — bài đăng nhập qua bước đó', typeof LDN.buocSauMa === 'function' && LDN.buocSauMa(false, false) === 'tao'); }
+  { const dn = (() => { try { return fs.readFileSync(path.join(GOC, 'src/pages/DangNhap.jsx'), 'utf8'); } catch { return ''; } })();
+    k('KH-MK-1 đăng nhập bằng mã: sau xac-minh App giữ token TẠM và sang bước "Tạo mật khẩu" (không vào thẳng) — trình đăng nhập của bài đi qua bước đó', /datTokenTam\(r\.token\)[\s\S]{0,700}datBuoc\('tao'\)/.test(dn) && /mat-khau-moi/.test(dn)); }
   let D = {};
   try { D = await nap('src/doiQua.js'); } catch (e) { k('nạp src/doiQua.js', false, String(e.message).split('\n')[0]); }
 

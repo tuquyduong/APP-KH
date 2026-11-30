@@ -365,6 +365,6 @@ export const TAI_KHOAN = [
   cM('mk.pin.dat.phu', 'Dòng phụ Đặt mã PIN', 'Mã PIN 4 số để trả bằng số dư ví'),
   cM('mk.pin.chua', 'Dòng nhắc khi chưa có mã PIN', 'Bạn sẽ đặt mã PIN khi nạp tiền lần đầu'),
   cM('mk.pin.cu.t', 'Bảng PIN (đổi): tiêu đề bước PIN cũ', 'Nhập mã PIN hiện tại'),
-  cM('mk.pin.cu.p', 'Bảng PIN (đổi): dòng nhỏ bước PIN cũ', 'Bước 1/3 · mã PIN đang dùng'),
+  cM('mk.pin.cu.p', 'Bảng PIN (đổi): dòng nhỏ bước PIN cũ', 'Mã PIN đang dùng'),
   kM('mk.loi', 'Lời POS khi đổi mật khẩu / mã PIN không được', 'pos', 'POS › mã lỗi mật khẩu, PIN'),
 ];
