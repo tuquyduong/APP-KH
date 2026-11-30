@@ -216,7 +216,8 @@ const MENU_CU = [{ ma: 'TPN', ten: 'Trà Phổ Nhĩ', nhom: 'tea', nhom_ten: 'Tr
       && /monHet/.test(gioHang) && !/conBan/.test(gioHang), J([a.monHet, b.monHet, c.monHet, d.monHet])];
   });
   k('C topping.css nhập ĐÚNG một lần (main.jsx)', (docTho('src/main.jsx').match(/giaoDien\/topping\.css/g) || []).length === 1 && !/topping\.css/.test(['src/App.jsx', 'src/pages/TrangMon.jsx', 'src/pages/GioHang.jsx'].map(docTho).join('')));
-  k('B api.js không đổi (băm như gốc 8c43c49 — không lối fetch mới cho ảnh)', crypto.createHash('sha256').update(docTho('src/api.js')).digest('hex').slice(0, 16) === '24451168289661bf');
+  k('B api.js không thêm lối fetch mới cho ảnh (vẫn đúng 2 chỗ fetch: goiThat, goiKho — KH-MK-1 thêm hàm qua goi nên bỏ phép so băm)', (docTho('src/api.js').match(/\bfetch\(/g) || []).length === 2);
+  { const LDN = await nap('src/luongDangNhap.js'); k('KH-MK-1 api.js đổi có chủ đích (đăng nhập mật khẩu, PUT /mat-khau, pin_cu): hàm luồng mới có (buocSauMa)', typeof LDN.buocSauMa === 'function' && LDN.buocSauMa(false, false) === 'tao'); }
 
   // ── C8 ──
   const dongTop = C.CAN_TU_POS.find((x) => x.ma === 'topping');

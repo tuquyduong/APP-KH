@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { xinMa, xacMinh, luuToken, xoaToken, datTokenTam, dangNhapMatKhau, datMatKhau, layToi, dangCheDoSua } from '../api.js';
 import { cheSdt, chiaLoiChao } from '../dinhDang.js';
 import { buocSauXinMa, buocSauLoiXacMinh, duDieuKienHoanTat, truongThem, sdtMay, xoaSdtMay, kiemMatKhau, buocSauMa } from '../luongDangNhap.js';
-import { docTomTat, tomTatCuaKhach } from '../tomTatLuu.js';
-import { dauVet } from '../luuMay.js';
+import { tenNhoTrenMay } from '../duLieuKhach.js';
 import { XUNG_HO, DIA_CHI_TOI_DA, GIAY_CHO_GUI_LAI, loiMa, tenXungHo } from '../noiDung/dangNhap.js';
 import { nd, ndPhan, ndAnh, ndDau } from '../noiDung/nd.js';
 import Chu from '../components/Chu.jsx';
@@ -26,8 +25,8 @@ export const OSdtAn = ({ sdt }) => <input className="mk-an" type="text" name="us
 
 /** "Chào chị Linh" khi App còn nhớ tên của ĐÚNG số máy nhớ (bản tóm tắt trên máy — xoá khi Đăng xuất); không → ''. */
 function tenMay(sdt) {
-  const ban = tomTatCuaKhach(docTomTat(), dauVet(sdt));
-  if (!ban || !String(ban.ten || '').trim()) return '';
+  const ban = tenNhoTrenMay(sdt);
+  if (!ban) return '';
   const { xung, ten } = chiaLoiChao('', tenXungHo(ban.xung_ho), ban.ten);
   return [xung, ten].filter(Boolean).join(' ');
 }
