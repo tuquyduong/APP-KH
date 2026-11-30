@@ -77,6 +77,10 @@ const HEX = 'a'.repeat(64);
   const API = await nap('src/api.js');
   const await_DM = (await nap('src/noiDung/nd/index.js')).DANH_MUC;
   const coKho = !KN.loiNap && typeof KN.napBanMay === 'function';
+  {
+    const mm = (await_DM || []).find((x) => x.khoa === 'menu.mon') || {};
+    k('D2 danh mục menu.mon khoá POS, chỉ đường "POS › Sản phẩm (ảnh, topping, ghi chú nhanh)" (KH-TOPPING-1 C9)', mm.khoaBoi === 'pos' && mm.chiDuong === 'POS › Sản phẩm (ảnh, topping, ghi chú nhanh)', String(mm.chiDuong));
+  }
   await thu('B', async () => {
     k('B1 nạp được khoNoiDung.js', coKho, KN.loiNap);
     if (!coKho) return;
