@@ -1,5 +1,7 @@
 KH-MK-1 — bằng chứng đỏ trên gốc (src/ của 6f02822 = commit PHIEU: KH-MK-1), bài thử của nhánh, KHONG_TRINH_DUYET=1 (đúng số GitHub đếm).
 Cách chạy: chép kho sang thư mục nháp, thay src/ bằng `git show 6f02822:src/…`, chạy từng bài; rồi chạy lại trên src/ đã vá.
+(Soát vòng 1: ca thuần của bài cũ đổi từ `typeof <hàm mới>` sang kiểm hành vi bài phụ thuộc — chạy lại, cùng kết quả đỏ / xanh, cùng số ca.
+ Phần trình duyệt thu_KHMK1 sau vòng 1: 197 đạt · 0 hỏng.)
 (Một số dòng ✗ phụ ở bản chép gốc — vd K8 của thu_KHDOI1 — do bản chép nháp thiếu tu_chay/; trên kho thật các ca đó xanh.)
 
 == thu_KHMK1.js
@@ -27,25 +29,25 @@ Phần trình duyệt (máy làm việc, Chromium 360 · 390 · 430) trên gốc
 
 == thu_KHDOI1.js (bài cũ sửa: đăng nhập qua bước Tạo mật khẩu)
 GỐC 6f02822: 58 đạt · 6 hỏng
-  ✗ KH-MK-1 luồng đăng nhập bằng mã nay kết thúc ở bước "Tạo mật khẩu" bắt buộc (buocSauMa) — bài đăng nhập qua bước đó
+  ✗ KH-MK-1 đăng nhập bằng mã: sau xac-minh App giữ token TẠM và sang bước "Tạo mật khẩu" (không vào thẳng) — trình đăng nhập của bài đi qua bước đó
 ĐÃ VÁ: 64 đạt · 0 hỏng
 == thu_KHLUU1.js (bài cũ sửa)
 GỐC 6f02822: 20 đạt · 2 hỏng
-  ✗ KH-MK-1 luồng đăng nhập bằng mã nay kết thúc ở bước "Tạo mật khẩu" bắt buộc (buocSauMa) — bài đăng nhập qua bước đó
+  ✗ KH-MK-1 đăng nhập bằng mã: sau xac-minh App giữ token TẠM và sang bước "Tạo mật khẩu" (không vào thẳng) — trình đăng nhập của bài đi qua bước đó
   ✗ B3 đăng nhập xong: doiKhach(sdt hồ sơ xác minh) TRƯỚC khi bật phiên
 ĐÃ VÁ: 22 đạt · 0 hỏng
 == thu_KHNHANH1.js (bài cũ sửa)
 GỐC 6f02822: 85 đạt · 2 hỏng
-  ✗ KH-MK-1 luồng đăng nhập bằng mã nay kết thúc ở bước "Tạo mật khẩu" bắt buộc (buocSauMa) — bài đăng nhập qua bước đó
+  ✗ KH-MK-1 đăng nhập bằng mã: sau xac-minh App giữ token TẠM và sang bước "Tạo mật khẩu" (không vào thẳng) — trình đăng nhập của bài đi qua bước đó
   ✗ B2 đăng nhập xong: DangNhap trả hồ sơ, App doiKhach(sdt) TRƯỚC khi bật phiên
 ĐÃ VÁ: 87 đạt · 0 hỏng
 == thu_KHUI3b.js (bài cũ sửa)
 GỐC 6f02822: 58 đạt · 1 hỏng
-  ✗ KH-MK-1 luồng đăng nhập bằng mã nay kết thúc ở bước "Tạo mật khẩu" bắt buộc (buocSauMa) — bài đăng nhập qua bước đó
+  ✗ KH-MK-1 đăng nhập bằng mã: sau xac-minh App giữ token TẠM và sang bước "Tạo mật khẩu" (không vào thẳng) — trình đăng nhập của bài đi qua bước đó
 ĐÃ VÁ: 59 đạt · 0 hỏng
 == thu_KHUI3d.js (bài cũ sửa)
 GỐC 6f02822: 36 đạt · 1 hỏng
-  ✗ KH-MK-1 luồng đăng nhập bằng mã nay kết thúc ở bước "Tạo mật khẩu" bắt buộc (buocSauMa) — bài đăng nhập qua bước đó
+  ✗ KH-MK-1 đăng nhập bằng mã: sau xac-minh App giữ token TẠM và sang bước "Tạo mật khẩu" (không vào thẳng) — trình đăng nhập của bài đi qua bước đó
 ĐÃ VÁ: 37 đạt · 0 hỏng
 == thu_KHXEM1.js (bài cũ sửa: khoá dn.sdt.phu bỏ → dn.mk.zalo)
 GỐC 6f02822: 0 đạt · 1 hỏng
@@ -59,15 +61,15 @@ GỐC 6f02822: 40 đạt · 3 hỏng
 ĐÃ VÁ: 43 đạt · 0 hỏng
 == thu_KHTOPPING1.js (bài cũ sửa: bỏ phép so băm api.js, thay bằng "không lối fetch mới")
 GỐC 6f02822: 37 đạt · 1 hỏng
-  ✗ KH-MK-1 api.js đổi có chủ đích (đăng nhập mật khẩu, PUT /mat-khau, pin_cu): hàm luồng mới có (buocSauMa)
+  ✗ KH-MK-1 api.js đổi có chủ đích: hàm mới (dangNhapMatKhau, datMatKhau) đi qua goi — không lối riêng
 ĐÃ VÁ: 38 đạt · 0 hỏng
 == thu_KHKHOP1.js (bài cũ sửa: nhận mục "trường mới chờ POS" co:false + moi:true trên cửa đã có)
 GỐC 6f02822: 51 đạt · 1 hỏng
-  ✗ KH-MK-1 có mục trường mới chờ POS (co_pin) — hàm luồng mới có (docCoPin)
+  ✗ KH-MK-1 khuôn "trường mới chờ POS" có mục thật: toi_co_pin (co:false, moi:true) trên GET /toi đã có trong hợp đồng, trường khach.co_pin chưa có
 ĐÃ VÁ: 52 đạt · 0 hỏng
 == thu_KHNAP1.js (bài cũ sửa: POS giả trả co_pin: true — khách đã có PIN, không bảng PIN bắt buộc sau nạp)
 GỐC 6f02822: 41 đạt · 1 hỏng
-  ✗ KH-MK-1 sau nạp đầu App bắt đặt PIN khi co_pin chưa là true — POS giả của bài này trả co_pin: true (docCoPin)
+  ✗ KH-MK-1 màn "Đã nạp" mở bảng PIN bắt buộc khi co_pin chưa là true (POS giả của bài này trả co_pin: true nên luồng nạp không bị bảng che)
 ĐÃ VÁ: 42 đạt · 0 hỏng
 
 SỐ CA cong_cu/thu_KHMK1.js: 21
