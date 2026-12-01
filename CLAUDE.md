@@ -94,6 +94,7 @@ node tu_chay/cong.js chay . <base> <head> <nhánh>   # cổng như GitHub chạy
 - Bản lưu trắc nghiệm giữ cả `khiHau` (chịu nóng / lạnh) và `anToan` (tình trạng đặc biệt, vd đang mang thai) để mở lại kết quả cũ vẫn thấy lời nhắc an toàn. Nút "Sao chép kết quả và góp ý" của demo GIỮ (khách tự dán đi đâu; app không tự gửi).
 - Hết phiên đăng nhập (401): KHÔNG xoá dữ liệu trên máy (khách dùng thường xuyên không được mất dữ liệu vì hết hạn), nhưng không hiện ra khi chưa đăng nhập.
 - XOÁ khi: khách bấm "Đăng xuất"; hoặc người đăng nhập sau là KHÁC khách (so dấu vết số điện thoại ở khoá `kh_chu`; số thô không lưu); hoặc khách bấm nút xoá của từng tính năng. Quy tắc làm ở một chỗ `src/luuMay.js` (KH-LUU-1); tính năng mới lưu trên máy phải thêm khoá của mình vào danh sách ở đó.
+- Ngoại lệ DUY NHẤT (chủ quán chốt 01.12.2026, KH-MK-1): khoá `kh_sdt_may` (ghi ở `src/luongDangNhap.js`, KHÔNG nằm trong `luuMay.js`) lưu SỐ ĐIỆN THOẠI để máy nhớ ai hay đăng nhập — chỉ số, không mật khẩu / PIN / mã. "Đăng xuất" GIỮ; màn Đăng nhập hiện che ("090 xxx 3456"); "Không phải bạn?" xoá; khách khác đăng nhập thì ghi đè. Ngoài khoá này số thô không lưu ở đâu khác. Đây là ý chủ quán — đừng "sửa" như lỗi.
 - Kho bị chặn (cửa sổ riêng tư…): không vỡ, KHÔNG báo "đã lưu" khi chưa lưu.
 
 

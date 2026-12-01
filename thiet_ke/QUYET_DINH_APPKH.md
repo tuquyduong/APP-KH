@@ -3,6 +3,19 @@
 <!-- Chat App KH ghi theo lời chủ quán. Nguồn sự thật cho mọi chat App KH và máy App KH: quyết định ở đây THẮNG ghi chú cũ trong phiếu / đặc tả.
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
+## 01.12.2026
+- **Máy nhớ số (KH-MK-1, câu 1a):** GIỮ số điện thoại trên máy sau "Đăng xuất" (khoá `kh_sdt_may`, chỉ số — không mật khẩu / PIN; màn Đăng nhập hiện che "090 xxx 3456";
+  "Không phải bạn?" xoá). Là ngoại lệ của CLAUDE.md §8 "số thô không lưu" — chủ quán chọn (a): §8 ghi thêm dòng ngoại lệ.
+- **Lịch sử đơn (KH-MUA-2, câu 2a):** thẻ đơn ở Lịch sử KHÔNG hiện "Phí giao" (chỉ Chi tiết đơn có đủ dòng phí).
+- **KH-MUA-2 Phạm vi thêm (30.11, máy hỏi):** cho máy sửa thêm 4 tệp: `src/luuMay.js` (xoá `kh_dia_chi_giao` khi đăng xuất / đổi khách), `src/dungDatDon.js` (hỏi lại 20 s đơn giao),
+  `src/pages/KiemKhop.jsx`, `src/pages/GioHang.jsx` (BangTien nhận tên dòng phí "Phí giao Ahamove (3,2 km)").
+- **Địa chỉ giao (KH-MUA-3):** từ 01.07.2025 đã bỏ cấp quận / huyện; Hà Nội còn 126 xã / phường (51 phường, 75 xã) → App KHÔNG có ô Quận. Ô bắt buộc "Số nhà, ngõ / ngách,
+  tên đường" + "Phường / Xã" chọn trong 126 đơn vị MỚI (gõ tên phường CŨ cũng lọc ra phường mới) + "Tòa, tầng, phòng" (→ `giao.ghi_chu`). Số nhà + ngõ LUÔN nằm trong `dia_chi`
+  (thư POS 30.11c: đưa sang ghi chú thì Ahamove ghim đầu đường → sai km / phí). Nút "Xem chỗ ghim" (Google Maps đúng toạ độ POS trả) trước "Đúng địa chỉ này" nếu POS trả toạ độ;
+  POS chặn sớm khi chỉ khớp tới đường (nếu được). Dạng `dia_chi`: theo kết quả thử geocode 01.12 — "<số nhà, ngõ / ngách, đường>, <Phường / Xã MỚI>, Hà Nội" ghim đúng nhiều nhất.
+- **Face ID tự vào App (KH-MK-2):** chủ quán để chat chọn trước / sau khai trương → làm SAU khai trương, cùng passkey ("Face ID thật"): (a) tự bấm Đăng nhập khi trình duyệt tự điền
+  mật khẩu; (b) passkey (WebAuthn — POS phải làm cửa). Trước đó khách: lưu mật khẩu khi iPhone hỏi → lần sau chạm ô mật khẩu → Face ID → Đăng nhập.
+
 ## 30.11.2026
 - **Topping:** POS gộp v24 TOPPING-2 — `topping_toi_da_phan` mặc định 10, chủ quán chỉnh 1…20 trong Cài đặt POS (thay "không giới hạn" 29.11). App đọc số, không sửa.
   Không thêm công tắc `hien.*` cho khối Topping / nút ghi chú nhanh (tắt ở POS là ẩn).
