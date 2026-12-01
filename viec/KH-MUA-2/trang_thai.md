@@ -220,3 +220,13 @@ BÀI HỌC: NGUYÊN TẮC — phiếu "màn A / màn B: dòng X + Y" thì bảng
 
 HEAD ĐÃ KIỂM: 4927e17
 
+## Chat App KH soát cuối — 01.12.2026
+- Chủ quán cho thêm 4 tệp vào Phạm vi (30.11): commit "PHIEU: KH-MUA-2" (máy không được sửa phiếu).
+- Gộp main a6156f6 (đã gộp KH-MK-1) vào nhánh = 13d5c3f. Xung đột 4 tệp chỉ vì hai việc cùng THÊM dòng (src/api.js, src/dinhDang.js, src/main.jsx,
+  cong_cu/thu_KHTOPPING1.js) → giữ cả hai. Cổng tĩnh hai nhánh ĐẠT; cây gộp main + KH-MK-1 + KH-MUA-2: --day-du Chromium 75 đạt · 0 hỏng;
+  so 255 ảnh với main: chỉ khác Thanh toán (nút Giao tận nơi mở), Tài khoản (dòng Mật khẩu & mã PIN), vệt sáng banner.
+- bang_chung_do.txt: SỐ CA hai bài chung đếm lại trên cây gộp (có thêm ca của KH-MK-1): thu_KHKHOP1 52 → 53, thu_KHTOPPING1 38 → 40.
+- Ghi cho việc sau (KH-MUA-3): thư POS 30.11c — số nhà + ngõ / ngách PHẢI nằm trong `dia_chi` (đưa sang ghi chú thì Ahamove ghim đầu đường → sai km / phí);
+  ô có cấu trúc (số nhà + ngõ + đường · phường · quận Hà Nội); ô thứ hai chỉ còn "Tòa, tầng, phòng". C3 (Lịch sử đơn có Phí giao?) chủ quán quyết ở việc sau.
+
+HEAD ĐÃ KIỂM: 13d5c3f

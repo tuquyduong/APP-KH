@@ -54,6 +54,6 @@ cong_cu/thu_KHVC2.js trên gốc (bài canh nguyên dòng `tuy`):
 SỐ CA cong_cu/thu_KHMUA2.js: 41
 SỐ CA cong_cu/thu_KHMUA1.js: 57
 SỐ CA cong_cu/thu_KHND3e.js: 24
-SỐ CA cong_cu/thu_KHKHOP1.js: 52
-SỐ CA cong_cu/thu_KHTOPPING1.js: 38
+SỐ CA cong_cu/thu_KHKHOP1.js: 53
+SỐ CA cong_cu/thu_KHTOPPING1.js: 40
 SỐ CA cong_cu/thu_KHVC2.js: 29
