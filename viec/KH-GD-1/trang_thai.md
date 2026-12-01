@@ -24,7 +24,7 @@
 `mk.lai`, `mk.lech`, `mk.khop` (taiKhoan.js); `menu.the.nhanGia`, `menu.the.gia`, `menu.the.xem`, `menu.the.aria` (menu.js). Gỡ `menu.the.tu`: nội dung đã lưu ở kho cho khoá này sẽ bị bỏ qua (không còn chỗ dùng; không ai sửa khoá này trước đây theo hiểu biết của máy — chưa kiểm kho thật). `mk.lai` dùng chung cho Tạo mật khẩu và Đổi mật khẩu (cùng nghĩa, một chỗ sửa).
 Mọi chữ mới có `data-nd` qua `<Chu>` / `ndDau`. Khối mới không có (chỉ đổi cách trình bày), nên không thêm `hien.*`.
 
-## Bảng "chỗ vá → đột biến" (`viec/KH-GD-1/dot_bien_tay.js`; cả 11 BỊ BẮT)
+## Bảng "chỗ vá → đột biến" (`viec/KH-GD-1/dot_bien_tay.js`; cả 15 BỊ BẮT sau vòng sửa 2 — bảng dưới là bản đầu, đột biến thêm ở vòng sửa 1 / 2 liệt kê ở mục "Vòng sửa")
 | Chỗ vá | Đột biến |
 |---|---|
 | `soMatKhau` không báo khi gõ dở | VS-BAO-SAI-KHI-GO-DO |
@@ -37,7 +37,7 @@ Mọi chữ mới có `data-nd` qua `<Chu>` / `ndDau`. Khối mới không có (
 | Enter ở ô 1 → ô 2 | BV-ENTER-O1-GUI-LUON |
 | thẻ mời xếp dọc | VS-THE-MOI-XEP-NGANG |
 
-## Nghiệm thu — mỗi mục một dòng bằng chứng (thu_KHGD1.js đủ trình duyệt: 181 đạt · 0 hỏng)
+## Nghiệm thu — mỗi mục một dòng bằng chứng (thu_KHGD1.js đủ trình duyệt: 206 đạt · 0 hỏng sau vòng sửa 2; số cũ 181 → 197 → 206)
 - A1 thẻ mời dọc, `.phu` ≥ 80%, ≤ 3 dòng, nút ≥ 44px, thẻ ≤ ô Kế hoạch + 40px: ca "A1 [360|390|430]" (4 ca × 3 cỡ).
 - A2 ô khoá nhoè + nhãn đáy + chạm vẫn mở đăng nhập, không đổi `KhoaTienIch.jsx`: ca "A2 [..]" + ca nguồn A2; `git diff` không đụng KhoaTienIch.jsx.
 - B1 `ban` + role button + Enter / Space + aria-label, giá từ `giaCot`: ca "B1 [..]" (7 ca × 3 cỡ) + ca nguồn B1.
@@ -62,13 +62,13 @@ Phần còn lại của cổng `chay`: [A16] đã sửa dạng dòng `SỐ CA co
 ## Cổng (sau khi chủ quán thêm `## Bài thử cũ sửa`, chọn 1 — commit PHIEU d70fc6e)
 - `node tu_chay/cong.js tinh . c0ab9fd^ HEAD viec/KH-GD-1`: chỉ còn `✗ [A19]` (thiếu dòng HEAD ĐÃ KIỂM — ghi ở cuối file này sau lần kiểm cuối); các cổng Phạm vi / A7 / A11 / A12 / A16 / A17 đạt.
 - `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . c0ab9fd^ HEAD viec/KH-GD-1` (cây sạch, HEAD 692925e): ✓ CỔNG CHẠY ĐẠT.
-- Trình duyệt (máy làm việc, đủ Chromium 360 · 390 · 430): `thu_KHGD1.js` 181 đạt · 0 hỏng; các bài cũ đã đổi chạy đủ trình duyệt: THE1 91/0, THE3 105/0, LINK1 97/0, LUU1 34/0, MK1 208/0, NHANH1 231/0, DOI1 182/0, ND3e 43/0, UI5g 57/0; `--day-du` (dựng app + K9 + K10): xanh sau khi chuyển khối 16px lên trước khối reduced-motion (UI5g).
+- Trình duyệt (máy làm việc, đủ Chromium 360 · 390 · 430): `thu_KHGD1.js` 206 đạt · 0 hỏng (sau vòng sửa 2); các bài cũ đã đổi chạy đủ trình duyệt: THE1 91/0, THE3 105/0, LINK1 97/0, LUU1 34/0, MK1 208/0, NHANH1 231/0, DOI1 182/0, ND3e 43/0, UI5g 57/0; `--day-du` (dựng app + K9 + K10): xanh sau khi chuyển khối 16px lên trước khối reduced-motion (UI5g).
 - Bài cũ đổi ca thuần (đỏ trên gốc, không ghi ở `## Bài thử cũ sửa`): thu_KHTHE3 (A3), thu_KHLINK1 (độ mờ ô khoá).
 
 ## Báo cáo 7 mục (CLAUDE.md §7)
 1. **VIỆC**: KH-GD-1 — thẻ mời Trang chủ xếp dọc (1a), ô khoá nhoè + nhãn đáy (2a), thẻ hội viên lớn ở Menu (3a), chữ hạng Vàng / Kim Cương khắc chìm, ô "Nhập lại mật khẩu" (4a), cỡ chữ ô nhập 16px (5a).
-2. **ĐÃ SỬA**: `giaoDien.css`, `chu_hang.css` (mới, chép nguyên), `mat_khau.css`, `TheHoiVien.jsx` (prop `ban`, bỏ thẻ pc-mini), `Menu.jsx`, `DangNhap.jsx` (`NhapLaiMatKhau`, `OMatKhau` thêm `sang` / `roi` / `vao`), `MatKhauPin.jsx`, `luongDangNhap.js` (`soMatKhau`), danh mục `menu.js` / `taiKhoan.js`. +96 / −48 dòng app (ngân sách ~120), bài thử mới 291 dòng.
-3. **BÀI THỬ**: `thu_KHGD1.js` mới 181 đạt · 0 hỏng đủ trình duyệt (23 không trình duyệt; đỏ trên gốc 63 / 19); 11 đột biến tay đều bị bắt; bài cũ sửa theo bảng ở trên; `--day-du` + `tinh` + `chay` đạt (trừ A19 chờ dòng cuối).
+2. **ĐÃ SỬA**: `giaoDien.css`, `chu_hang.css` (mới, chép nguyên), `mat_khau.css`, `TheHoiVien.jsx` (prop `ban`, bỏ thẻ pc-mini), `Menu.jsx`, `DangNhap.jsx` (`NhapLaiMatKhau`, `OMatKhau` thêm `sang` / `roi` / `vao`), `MatKhauPin.jsx`, `luongDangNhap.js` (`soMatKhau`), danh mục `menu.js` / `taiKhoan.js`. +96 / −48 dòng app (ngân sách ~120), bài thử mới ~330 dòng sau hai vòng sửa.
+3. **BÀI THỬ**: `thu_KHGD1.js` mới 206 đạt · 0 hỏng đủ trình duyệt (26 không trình duyệt; đỏ trên gốc 71 / 21); 15 đột biến tay đều bị bắt; bài cũ sửa theo bảng ở trên; `--day-du` + `tinh` + `chay` đạt (trừ A19 chờ dòng cuối).
 4. **ĐÃ RÀ K4**: `grep pc-mini src` — còn đúng `TrangChu.jsx` (thẻ khách đăng nhập, không dùng `TheHoiVien`) và CSS demo; `grep "TheHoiVien"` — chỉ `{ TheHoiVienChung }` ở Ưu đãi, Hạng, Theo dõi đơn, Thanh toán, Menu; mọi nơi gọi `datMatKhau` (DangNhap, MatKhauPin) đều đã có ô nhập lại; mọi `#login #mat-khau-moi` / `#mk-moi` / `#q-mk-moi` trong `cong_cu/` đã điền ô lai.
 5. **CHƯA KIỂM**: (a) iPhone thật — chạm ô nhập không bị phóng to, vệt sáng lướt chữ khắc chìm, Face ID gợi ý mật khẩu tự điền cả hai ô → `'khop'` ngay; (b) kho nội dung thật — có ai đã sửa khoá `menu.the.tu` (đã gỡ) hay chưa; (c) ảnh "trước" của Menu / Tạo mật khẩu lấy từ ảnh chủ quán, không phải từ máy; (d) Ưu đãi / Đổi mật khẩu ảnh sau chưa soi mắt từng pixel với `de_*` (chat App KH so lần cuối); (e) `.car-km input` 16px chưa đo số dài (rộng 92px giữ nguyên); (f) ô trong Giỏ hàng / Thanh toán (Giao tận nơi) chỉ đo qua ô mã giảm, ô giao hàng chưa mở trong ca E3.
 6. **GIT**: nhánh `viec/KH-GD-1`, push theo từng commit; không merge, không PR, không đụng `main`. Kho mở dạng nông → đã `git fetch -q --unshallow origin viec/KH-GD-1` (chỉ tải lịch sử).
@@ -114,3 +114,20 @@ Giao tận nơi / Người thân / NhanMa / textarea Trắc nghiệm / panel Ch�
 
 HEAD ĐÃ KIỂM: 0e88ceb
 
+## Soát vòng 2 (agent độc lập, HEAD 0e88ceb) — báo cáo chép nguyên phần chính
+KHÔNG ĐẠT (không lỗi chức năng chặn gộp; 1 lỗi 🔒 nhìn thấy được, 2 chỗ vá không có bài thử bắt, vài mục nghiệm thu yếu).
+LỖI TÌM ĐƯỢC:
+1. src/components/TheHoiVien.jsx:44 — `<div {...ndDau('menu.the.pos')}>` bọc hai `<Chu>` → bút 🔒 và bút ✎ "Giá thẻ" cùng (x=163, y=523) ở 390px; 🔒 bị che (K4/§11). Ca B3 và đột biến BV-THE-MENU-MAT-KHOA-POS chỉ kiểm chuỗi `ndDau(...)`, không kiểm bút.
+2. src/pages/DangNhap.jsx:21 (`onBlur={roi && … parentElement.contains(relatedTarget)}`) — không ca nào đụng tới (lùi vá vẫn xanh); sai với phím Tab: ô 2 → Tab → "Hiện" → Tab ra ngoài, không blur nào gọi `roi()` → không bao giờ báo lệch. Gợi ý: đặt onBlur ở div `.mk-o`.
+3. cong_cu/thu_KHGD1.js:259-266 (ca tao-mk-back-390) — bỏ `datMkMoi(''); datLai('')` trong callback Back vẫn xanh vì lúc vào bước tạo xoá lại lần nữa → bằng chứng suông (K3).
+4. trang_thai.md — số cũ (181 / 11 đột biến), hai dòng HEAD ĐÃ KIỂM (K1, thấp).
+Ý 1–8 vòng 1: (2) (3) (7) (8) GIẢI QUYẾT; (1) (4) (5) một phần (xem lỗi 1–3); (6) E3 thêm Tạo mật khẩu / bước Thông tin / Trang món ghi chú.
+NGHIỆM THU: 16/21 — yếu / thiếu: C3 (chưa so điểm ảnh), D3 (ca Back suông; Chế độ sửa không có ca), E2 (chỉ regex nguồn), E3 (Giao tận nơi, Người thân, NhanMa, textarea Trắc nghiệm, panel Chế độ sửa, ô trong BangNgay), F6 (chủ quán).
+BÀI HỌC (người soát): gắn 🔒 lên phần tử bọc phải kiểm bằng toạ độ bút trong trình duyệt; vá tiêu điểm (relatedTarget) cần ca chuột / Tab thật, không dùng `.blur()`; ca "Back xoá ô" phải đột biến được — mỗi chỗ xoá cần ca riêng hoặc gộp về một chỗ; cập nhật số liệu lặp ở cuối.
+
+### Vòng sửa 2 — việc đã làm
+- (1) `ndDau('menu.the.pos')` chuyển lên chính thẻ `.thv` (chỉ khi có `ban`) — bút 🔒 ở mép phải-trên thẻ, xa các bút ✎ trong thẻ; ca đo toạ độ bút "B3 [..] bút 🔒 … KHÔNG chồng bút ✎ nào khác (cách ≥ 20px)" ở 3 cỡ; đột biến VS-KHOA-POS-CHONG-BUT-GIA-THE (đưa 🔒 lại div bọc Chu) BẮT.
+- (2) `onBlur` chuyển lên div `.mk-o`, chỉ gọi `roi()` khi `relatedTarget` ra ngoài cả ô (DangNhap.jsx, OMatKhau); ca "tao-mk-hien-390" dùng Tab thật + chạm nút "Hiện" thật + chạm ra ngoài; đột biến VS-NUT-HIEN-TINH-LA-ROI-O BẮT. Phần iOS Safari (nút không nhận tiêu điểm khi chạm → `relatedTarget` null) vẫn CHƯA kiểm trên iPhone thật.
+- (3) Chỉ còn MỘT chỗ xoá `lai` (callback Back, DangNhap.jsx); bỏ lần xoá lặp lúc vào bước tạo → ca "tao-mk-back-390" thành có nghĩa; đột biến BV-BACK-KHONG-XOA-O-NHAP-LAI BẮT.
+- (4) Cập nhật số liệu ở trên; giữ các dòng `HEAD ĐÃ KIỂM` cũ nguyên (luật skill: không sửa dòng cũ), dòng CUỐI FILE là dòng đúng.
+- Đột biến 15/15 BẮT (7 + 3 nhóm DS không cần trình duyệt; 5 nhóm trình duyệt). Số liệu: thu_KHGD1 206 đạt · 0 hỏng đủ trình duyệt, 26 đạt không trình duyệt; trên gốc 60 / 71 (đủ) và 5 / 21 (không trình duyệt). Bài cũ chạy lại đủ trình duyệt sau vòng 2: MK1 208/0, DOI1 182/0, NHANH1 231/0, LUU1 34/0, UI3b 176/0, UI3d 177/0, THE1 91/0. `chay` ĐẠT ở HEAD ef65621 (cây sạch).
