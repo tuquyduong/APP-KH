@@ -187,3 +187,10 @@ BÀI HỌC: khi một lời gọi được "thay bằng lần mới" thì lần 
 - Dọn: chưa có lời dặn nào trong `KHUON_LOI.md` / `CLAUDE.md` đã có phép kiểm thay thế để đề xuất xoá.
 
 HEAD ĐÃ KIỂM: 70216cb
+
+## Kết quả cổng cuối (sau vòng sửa 3, 01.12.2026)
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . f249d71^ HEAD viec/KH-IOS-WEB-1` tại `e715930` (code đổi lần cuối ở `0a92a5d`): `✓ CỔNG CHẠY ĐẠT` (gồm `npm test` + `node kiem_tra_truoc_khi_giao.js --day-du`; K12 / K12b / K10 / K2d / vite build xanh).
+- `node tu_chay/cong.js tinh …`: trước dòng bên dưới chỉ còn `✗ [A19]` (dòng HEAD ĐÃ KIỂM cũ); chạy lại sau khi ghi để xác nhận.
+- Soát độc lập: vòng 1, 2, 3 đều KHÔNG ĐẠT (lỗi thật, đều đã sửa — xem các mục trên). Đã dùng đủ 3 vòng sửa; luật "tối đa 3 vòng sửa" nên máy KHÔNG tự soát vòng 4 — chủ quán / chat soát duyệt bản này. Lỗi vòng 3 (dọn nhắc khi đồng bộ chồng) đã có 3 ca Node + 3 đột biến riêng, 29/29 đột biến ĐỎ.
+
+HEAD ĐÃ KIỂM: e715930
