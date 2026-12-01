@@ -120,7 +120,7 @@ async function trinhDuyet(pw, cd, lm) {
   const GOC_URL = 'http://kh.test';
   const dvA = lm ? lm.dauVet(SDT_A) : '';
   const GIEO = { kh_kehoach: KE_HOACH, kh_tracnghiem: TRAC_NGHIEM, kh_dia_chi_giao: DIA_CHI };
-  const gieo = (sdt, them = {}) => ({ ...GIEO, kh_chu: lm ? lm.dauVet(sdt) : '', kh_token: 'tok-' + sdt, ...them });
+  const gieo = (sdt, them = {}) => ({ ...GIEO, ...them, kh_chu: lm ? lm.dauVet(sdt) : '', kh_token: 'tok-' + sdt });
 
   async function ca(luu, sdt, chay) {
     const ctx = await trinh.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
