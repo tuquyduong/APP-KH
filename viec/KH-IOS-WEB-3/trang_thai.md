@@ -26,5 +26,17 @@
    → Máy KHÔNG viết chữ khung. `src/chuyenDuLieu.js` có MỘT hàm `trongAppIphone()` tạm trả `false` (một dòng, ghi chú); nút Lưu hiện trên App iPhone tới khi chat nối hàm này vào
    `iphone.js` lúc gộp WEB-1 + WEB-3 (đổi thân hàm thành `import { trongAppIphone } from './iphone.js'`). Chủ quán / chat xác nhận cách này.
 
-## Đột biến
-(điền sau)
+## Đột biến (`viec/KH-IOS-WEB-3/dot_bien.py` — 11 đột biến, TẤT CẢ ĐỀU BỊ BẮT; số "đạt·hỏng" ở `bang_chung_do.txt`)
+| Chỗ vá | Đột biến |
+|---|---|
+| `KHOA_CHUYEN` chỉ 3 khoá khách nhập (`chuyenDuLieu.js`) | `VS-KHOA-PHIEN-VAO-TEP` (thêm `kh_token`) |
+| tệp mang dấu vết, không số thô | `VS-SDT-THO-VAO-TEP` |
+| kiểm dấu vết khi nhập | `BV-KIEM-DAU-VET` |
+| chưa đăng nhập không nhập được (`!dv`) | `VS-NHAP-KHI-CHUA-DANG-NHAP` |
+| chỉ nhận khoá trong `KHOA_CHUYEN` (`loc`) | `VS-GHI-KHOA-LA` |
+| giới hạn 2 MB | `BV-GIOI-HAN-2-MB` |
+| khoá chuyển nằm trong `KHOA_DU_LIEU` (Đăng xuất xoá) — `luuMay.js` | `BV-KHOA-CHUYEN-KHONG-BI-XOA-KHI-DANG-XUAT` |
+| ẩn nút Lưu trong App iPhone | `BV-AN-NUT-LUU-TRONG-APP-IPHONE` |
+| bảng xác nhận trước khi lưu | `BV-BANG-XAC-NHAN-LUU` |
+| chỉ ghi sau khi khách bấm Đồng ý | `VS-GHI-TRUOC-KHI-DONG-Y` |
+| tải lại App sau khi nhập | `BV-TAI-LAI-SAU-KHI-NHAP` |
