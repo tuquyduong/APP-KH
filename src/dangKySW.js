@@ -2,6 +2,8 @@
 // Trang không tự gọi mạng (chỗ duy nhất là api.js — bộ kiểm K1): nhờ service worker hỏi index.html, nó trả tên tệp JS của bản mới nhất.
 // Hàm thuần ở trên (bài thử cong_cu/thu_KHPWA1.js nạp thẳng); dangKySW() chỉ chạy trong trình duyệt.
 
+import { trongAppIphone } from './iphone.js';
+
 export const PHUT_KIEM = 30;
 const KHOA_DA_TAI = 'kh_ban_da_tai_lai';
 const HOP_THOAI = '[role="dialog"],[aria-modal="true"],.sheet.show';
@@ -27,6 +29,10 @@ const ghiKho = (v) => { try { sessionStorage.setItem(KHOA_DA_TAI, v); } catch { 
 
 export function dangKySW() {
   if (!import.meta.env?.PROD || !('serviceWorker' in navigator)) return;
+  if (trongAppIphone()) { // trong khung App iPhone khung tự cập nhật gói web (KH-IOS-WEB-1): không đăng ký sw.js, gỡ bản đăng ký cũ của gói
+    navigator.serviceWorker.getRegistrations().then((ds) => ds.forEach((d) => d.unregister())).catch(() => {});
+    return;
+  }
   navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => {});
   const the = document.querySelector('script[src*="/assets/index-"]');
   const dangChay = the ? new URL(the.src).pathname : '';

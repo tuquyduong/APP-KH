@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import { dungCua, cuaToi, cuaDiem, cuaVoucher } from '../duLieuKhach.js';
+import { thongTinKhung } from '../iphone.js';
 import { cheSdt, dinhDangSo, dinhDangGia, dinhDangNgay } from '../dinhDang.js';
 import { THE_CHAT } from '../noiDung/theChat.js';
 import { LIEN_HE, coLienHe } from '../noiDung/lienHe.js';
@@ -22,6 +24,18 @@ function DongMenu({ bieuTuong, ten, phu, chon }) {
       <div className="chev">›</div>
     </div>
   );
+}
+
+/** Trong khung App iPhone: dòng nhỏ "Phiên bản App … · <7 ký tự gói web>" (KH-IOS-WEB-1 B4); ngoài khung / khung báo lỗi → ẩn. */
+function PhienBanApp() {
+  const [tt, datTt] = useState(null);
+  useEffect(() => {
+    let huy = false;
+    thongTinKhung().then((r) => { if (!huy && r && r.phien_ban_app && r.ma_goi_web) datTt(r); }, () => {});
+    return () => { huy = true; };
+  }, []);
+  if (!tt || !ndHien('hien.ip.phienBan')) return null;
+  return <div className="care-disclaimer" style={{ marginTop: 14 }} {...ndDau('ip.phienBan')}>{nd('ip.phienBan', { phienBan: tt.phien_ban_app, goi: String(tt.ma_goi_web).slice(0, 7) })}</div>;
 }
 
 export default function TaiKhoan({ luu, klLuu, moDon, moQR, moHoSo, moHoTro, moTracNghiem, moUuDai, moVi, moMatKhau, dangXuat }) {
@@ -63,6 +77,7 @@ export default function TaiKhoan({ luu, klLuu, moDon, moQR, moHoSo, moHoTro, moT
             {ndHien('hien.tk.mk') && <DongMenu bieuTuong="name" ten="tk.mk" phu={khach.co_mat_khau === false ? 'tk.mk.phuChua' : 'tk.mk.phu'} chon={moMatKhau} />}
             {coLienHe(LIEN_HE) && <DongMenu bieuTuong="chat" ten="tk.hoTro" phu="tk.hoTro.phu" chon={moHoTro} />}
             <Chu k="tk.dangXuat" as="div" className="acc-out" {...bam(dangXuat)} />
+            <PhienBanApp />
           </>
         )}
       </TrangTai>
