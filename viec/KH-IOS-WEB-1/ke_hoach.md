@@ -5,8 +5,8 @@
 `src/duLieuKhach.js` (dungLamMoiNgam), `src/heThong.js`, `src/noiDung/{nd.js,nd/index.js,nd/taiKhoan.js}`, khuôn bài thử `cong_cu/thu_KHMK1.js` + máy giả `cong_cu/thu_KHMUA1b.js` (`dungMay`).
 
 ## Điều đọc được làm nên kế hoạch
-- Mọi nhắc của màn Kế hoạch đi qua MỘT hàm: `bangCoNhac(bang, homNay, xung)` (kehoach.js:279) → việc thật + việc ảo (sinh nhật / giỗ, dịp văn khấn, xe, thuốc, chu kỳ) có trường `nhac`;
-  `mocNhacTrong(bang, tu, den)` (kehoachLap.js:262) đã tính mọi lần lặp, bỏ lần đã xong, trả `{ v, j, moc }` (moc = phút kiểu `phutTuGio`). → `dsNhacMay` chỉ GỌI hai hàm này, không đặt luật nhắc mới.
+- Mọi nhắc của màn Kế hoạch đi qua MỘT hàm: `bangCoNhac(bang, homNay, xung)` (kehoach.js:367) → việc thật + việc ảo (sinh nhật / giỗ, dịp văn khấn, xe, thuốc, chu kỳ) có trường `nhac`;
+  `mocNhacTrong(bang, tu, den)` (kehoachLap.js:214) đã tính mọi lần lặp, bỏ lần đã xong, trả `{ v, j, moc }` (moc = phút kiểu `phutTuGio`). → `dsNhacMay` chỉ GỌI hai hàm này, không đặt luật nhắc mới.
 - Bản Kế hoạch chỉ ghi ở MỘT chỗ: `luu` / `xoaHet` của `dungKeHoach()` (components/dungKeHoach.js:25–26); mọi màn tiện ích qua `dungLuuBao` → cùng `luu`. (grep `ghiKeHoach` ngoài kehoach.js: chỉ dòng 25.)
 - Link ngoài trong App đều là `<a href>`: `tel:` (HoTro, KhoiGiao, TheoDoiDon), `https://zalo.me/…` (HoTro), `mailto:` (HoTro) → MỘT bộ nghe bấm ở `document` là đủ.
 - `main.jsx` (cấm sửa) dựng `QuanTri` riêng cho `/admin*` → chặn trong khung phải ở `QuanTri.jsx` (trong phạm vi).
@@ -43,7 +43,7 @@
 | B3 | `/admin`, `/admin/lichsu` trong khung → về `/trangchu`, không thấy ô đăng nhập quản trị; ngoài khung: còn ô đăng nhập `#qt-dang-nhap` |
 | B4 | dòng "Phiên bản App 1.0.0 · abcdef0" trong khung (7 ký tự đầu của `ma_goi_web`); `thongTin` lỗi / thiếu plugin → không dòng; ngoài khung → không dòng |
 | C1 | Node: việc có nhắc · không nhắc · đã xong · quá khứ · lặp · thuốc chưa uống · hạn xe · sinh nhật / giỗ · dịp văn khấn bật nhắc · chu kỳ (ẩn với xưng anh/chú/bác/ông) → `luc` đúng từng phút; ≤ 60 gần nhất; id ổn định giữa hai lần gọi, không trùng, > 0; `duong_dan` mở đúng màn; chữ từ danh mục; so với `mocNhacTrong(bangCoNhac…)` |
-| C2 | Chromium: mở App có Kế hoạch → `schedule` đúng danh sách (sau `cancel` hết); thêm việc có nhắc → đồng bộ lại; quay lại App → đồng bộ lại; Đăng xuất → `cancel` hết + `schedule` không gọi; khách khác đăng nhập → danh sách mới (không còn nhắc cũ) |
+| C2 | Chromium: mở App có Kế hoạch → `schedule` đúng danh sách (sau `cancel` hết); thêm việc có nhắc → đồng bộ lại; quay lại App → đồng bộ lại; Đăng xuất → `cancel` hết + `schedule` không gọi; nút "Xoá toàn bộ dữ liệu Kế hoạch" (`xoaHet`) → `cancel` hết; khách khác đăng nhập → danh sách mới (không còn nhắc cũ) |
 | C3 | Chromium: dải chỉ khi trong khung + ≥ 1 việc có nhắc + `chua_hoi`; "Bật" → `requestPermissions` → `cho_phep` → đồng bộ ngay; `tu_choi` → dòng hướng dẫn, nút ẩn; `cho_phep` / ngoài khung → không dải |
 | C4 | `kiemDanhMuc` sạch; mọi khoá `ip.*` / `hien.ip.*` dùng ở mã đều có trong danh mục; K10 (`no_chu_cung.txt`) không tăng |
 | D1 | Chromium KHÔNG có Capacitor: ảnh Trang chủ · Menu · Kế hoạch · Tài khoản · Ưu đãi 360/390/430 SO VỚI bản dựng từ commit phiếu `f249d71` (cây git archive) — giống từng điểm ảnh |
@@ -53,3 +53,6 @@
 Đường song song cần canh: (1) `dongBoNhacMay` chồng nhau → hàng đợi; (2) cả `appStateChange` lẫn `visibilitychange` bắn → gom 1 giây; (3) đăng xuất bằng nút vs hết phiên 401 → cùng `donPhien` → cùng hiệu ứng `!dangNhap`;
 (4) mở link `?ma=` qua Universal Link: trong khung `appUrlOpen` mang `?ma=` — `moDuong` phải đọc mã, xoá khỏi địa chỉ (CLAUDE.md §7) và vào `/uudai` như `docVaXoaMaTrenDiaChi`, không để rơi mất.
 Luồng hợp lệ KHÔNG được chặn (K5): link `tuquyduong.com` + link nội bộ + `http(s)` trong cùng máy chủ App; thiếu quyền nhắc ≠ lỗi (`TU_CHOI` im lặng); khách ngoài khung không thấy gì đổi.
+
+## Bổ sung sau soát độc lập (agent phụ, 4 câu)
+Thêm ca: B3 `/admin/kiemkhop` + `?tiep=`; C2 `xoaHet` và khách khác đăng nhập (`docLaiGio`); B1 phát `visibilitychange` giả khi đang ở màn Mã thành viên (ManQR xin khoá màn hình) không gây lỗi JS. Số dòng trích dẫn ở trên đã sửa theo code.
