@@ -195,6 +195,8 @@ async function trinhDuyet(pw, cd, lm) {
     await t.waitForFunction((x) => localStorage.getItem('kh_kehoach') === x, KE_HOACH, { timeout: 8000 });
     await t.waitForSelector('.phone'); await t.waitForTimeout(800);
     k('B3 đồng ý → ghi 3 khoá giống từng byte, tải lại App, vẫn đăng nhập đúng khách', (await doc_(t, 'kh_tracnghiem')) === TRAC_NGHIEM && (await doc_(t, 'kh_dia_chi_giao')) === DIA_CHI && (await doc_(t, 'kh_chu')) === dvA && !!(await doc_(t, 'kh_token')));
+    await mo(t, '/kehoach'); await t.waitForTimeout(1500);
+    k('C1 sau nhập: màn Kế hoạch hiện lại việc "Uống thuốc bổ chiều"', (await chu(t)).includes('Uống thuốc bổ chiều'));
     k('B3 sau nhập: không ghi token / SĐT máy từ tệp', (await doc_(t, 'kh_gio')) === null && (await doc_(t, 'kh_don_gui')) === null);
   });
 
