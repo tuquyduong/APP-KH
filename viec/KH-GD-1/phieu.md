@@ -75,13 +75,24 @@ mảnh, xuống dòng lung tung (khuôn `pc-mini` cũ, `.tier` không có kiểu
   C (thẻ Vàng / Kim Cương: chữ `color: transparent` + `background-clip:text`; thẻ hồng không đổi; giảm chuyển động → không animation), D (hai ô, sai / khớp, nút khoá / mở, thân
   `PUT /toi/mat-khau` chỉ có mật khẩu một lần — cả Tạo lẫn Đổi), E3. Đỏ trên gốc.
 - F2 Bài CŨ đổi có chủ đích (vd bài đọc thẻ `pc-mini` ở Menu, bài đăng nhập bấm Lưu ngay sau một ô, ca đo cỡ chữ) → sửa thẳng đúng ca, ghi rõ trong `trang_thai.md`.
-  KHÔNG dùng `## Bài thử cũ sửa`.
+  **Sửa 01.12 (chủ quán trả lời câu hỏi A11 của máy, chọn 1):** bài cũ chỉ đổi PHẦN TRÌNH DUYỆT (bản gốc vẫn XANH trên code PR khi `KHONG_TRINH_DUYET=1` — chat đã chạy
+  thử 7 bài: đều xanh) → ghi ở `## Bài thử cũ sửa` dưới. Bài cũ đổi ca thuần (đỏ trên gốc) thì KHÔNG ghi ở đó. KHÔNG thêm ca chỉ để cổng đổi màu.
 - F3 Đột biến tay (`viec/KH-GD-1/dot_bien_tay.js`) ≥ 6, mỗi cái ĐỎ: báo sai khi gõ dở · nút Lưu mở khi chưa khớp · gửi ô 2 lên POS · thẻ Menu mất `role="button"` ·
   `chu_hang.css` nhập TRƯỚC `the_hoi_vien.css` · bỏ quy tắc 16px · nhãn khoá về giữa ô.
 - F4 Ảnh 390 trước / sau → `viec/KH-GD-1/so_anh/` (Trang chủ chưa đăng nhập, Menu Thẻ thành viên, Ưu đãi có thẻ Vàng, Tạo mật khẩu sai / khớp, Đổi mật khẩu) đặt cạnh ảnh `anh/de_*`.
   Soát cuối so ảnh `LUU_ANH_DIR` gốc ↔ nhánh: chỉ đổi ở các màn trên + cỡ chữ ô nhập (màn khác không đổi).
 - F5 `npm test`, `--day-du`, cổng `tinh` + `chay` (`KHONG_TRINH_DUYET=1`) ĐẠT; K9 / K10 không tăng; `trang_thai.md` + `HEAD ĐÃ KIỂM: <SHA>` (đầu dòng) TRƯỚC `/ra-soat`.
 - F6 Chủ quán thử tay sau gộp (iPhone): Trang chủ chưa đăng nhập; Menu › Thẻ thành viên; chạm ô nhập không bị phóng to màn; tạo mật khẩu gõ sai ô 2 → chữ đỏ, gõ đúng → "Đã khớp".
+
+## Bài thử cũ sửa
+<!-- Chủ quán thêm 01.12 (câu hỏi A11 của máy, chọn 1). Cổng chạy BẢN GỐC từng bài trên code PR và đòi XANH. -->
+- cong_cu/thu_KHDOI1.js — Tạo mật khẩu thêm ô "Nhập lại mật khẩu" (D2), nút Lưu chỉ mở khi khớp → bước đăng nhập của bài điền thêm `#mat-khau-lai`; chỉ phần trình duyệt đổi
+- cong_cu/thu_KHLUU1.js — như trên — bước tạo mật khẩu điền thêm `#mat-khau-lai`; chỉ phần trình duyệt đổi
+- cong_cu/thu_KHMK1.js — như trên — 3 ca tạo mật khẩu (ngắn, trùng số điện thoại, đúng) điền thêm ô nhập lại cùng giá trị; chỉ phần trình duyệt đổi
+- cong_cu/thu_KHNHANH1.js — như trên — bước tạo mật khẩu điền thêm `#mat-khau-lai`; chỉ phần trình duyệt đổi
+- cong_cu/thu_KHTHE1.js — Menu › Thẻ thành viên đổi sang thẻ lớn `.thv` "Từ X / tháng" (B2) → ca E1 tìm chữ / thẻ mới thay "Thẻ Vàng — từ"; chỉ phần trình duyệt đổi
+- cong_cu/thu_KHUI3b.js — như thu_KHDOI1 — 2 bước tạo mật khẩu điền thêm `#mat-khau-lai`; chỉ phần trình duyệt đổi
+- cong_cu/thu_KHUI3d.js — như trên — bước tạo mật khẩu điền thêm `#mat-khau-lai`; chỉ phần trình duyệt đổi
 
 ## Phạm vi
 - viec/KH-GD-1/**
