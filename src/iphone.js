@@ -71,18 +71,18 @@ async function dongBo(ds, tu) {
   // Lần đã quá hẹn giờ (hoặc bị lần mới hơn thay) mà plugin trả lời muộn: bỏ phần còn lại, KHÔNG được đặt lại nhắc sau lần huỷ của đăng xuất (nhắc của người trước)
   const hetHan = () => tu !== thuTu;
   const moi = (Array.isArray(ds) ? ds : []).map(nhacChoMay).filter(Boolean).slice(0, TOI_DA_NHAC);
-  if (moi.length) {
-    const q = await quyenNhacMay();
-    if (q.loi) return q;
-    if (q.quyen !== 'cho_phep') return { loi: 'TU_CHOI' }; // KHÔNG xin quyền ở đây — chỉ khi khách bấm "Bật"
-  }
   if (hetHan()) return BO_QUA;
+  // HUỶ HẾT trước, kiểm quyền sau: huỷ không cần quyền, và lần mới (dù thoát sớm vì chưa có quyền) vẫn dọn nhắc của người trước thay cho lần `[]` đã bị nó thay
   const cho = await goi(() => khung().Plugins.LocalNotifications.getPending());
   if (cho.loi) return cho;
   if (hetHan()) return BO_QUA;
   const cu = (Array.isArray(cho.notifications) ? cho.notifications : []).map(({ id }) => ({ id }));
   if (cu.length) { const h = await goi(() => khung().Plugins.LocalNotifications.cancel({ notifications: cu })); if (h.loi) return h; }
-  if (!moi.length || hetHan()) return moi.length ? BO_QUA : { da_dat: 0 };
+  if (!moi.length) return { da_dat: 0 };
+  const q = await quyenNhacMay();
+  if (q.loi) return q;
+  if (q.quyen !== 'cho_phep') return { loi: 'TU_CHOI' }; // KHÔNG xin quyền ở đây — chỉ khi khách bấm "Bật"
+  if (hetHan()) return BO_QUA;
   const d = await goi(() => khung().Plugins.LocalNotifications.schedule({ notifications: moi }));
   return d.loi ? d : { da_dat: moi.length };
 }

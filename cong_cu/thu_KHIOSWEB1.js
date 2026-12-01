@@ -125,7 +125,7 @@ const lap = (n, f) => Array.from({ length: n }, (_, i) => f(i));
     const sch = (c.goiTen('LocalNotifications.schedule')[0] || [])[1];
     const n = sch && sch.notifications || [];
     const at = n[0] && n[0].schedule && n[0].schedule.at;
-    return [J(ten.filter((x) => /getPending|cancel|schedule|checkPerm|request/.test(x))) === J(['LocalNotifications.checkPermissions', 'LocalNotifications.getPending', 'LocalNotifications.cancel', 'LocalNotifications.schedule'])
+    return [J(ten.filter((x) => /getPending|cancel|schedule|checkPerm|request/.test(x))) === J(['LocalNotifications.getPending', 'LocalNotifications.cancel', 'LocalNotifications.checkPermissions', 'LocalNotifications.schedule'])
       && J(c.goiTen('LocalNotifications.cancel')[0][1]) === '{"notifications":[{"id":7},{"id":9}]}' && r.da_dat === 3 && n.length === 3
       && n[0].id === 1 && n[0].title === 'Việc 1' && n[0].body === 'Nội dung' && J(n[0].extra) === '{"duong_dan":"/kehoach"}'
       && at instanceof Date && at.getFullYear() === 2099 && at.getMonth() === 11 && at.getDate() === 5 && at.getHours() === 8 && at.getMinutes() === 30
@@ -167,6 +167,35 @@ const lap = (n, f) => Array.from({ length: n }, (_, i) => f(i));
     const [[r1, r2]] = await nhanhHen(async () => { const r1x = await trongGiay(I.dongBoNhacMay([NHAC(1)]), 2000); /* quá hẹn giờ 10 s (rút còn 30 ms) */ return [r1x, await trongGiay(I.dongBoNhacMay([]), 2000)]; });
     await new Promise((x) => setTimeout(x, 600)); // lần cũ trả lời muộn ở đây
     return [dat.size === 0 && c.goiTen('LocalNotifications.schedule').length === 0 && J(r2) === '{"da_dat":0}', `${J(r1)} ${J(r2)} dat=${[...dat]}`];
+  });
+  // Máy giả CÓ TRẠNG THÁI (id → nhắc đang chờ) cho ba ca "lần cũ trả lời muộn / lần mới thoát sớm" — mỗi ca khoá MỘT chốt hetHan() của dongBo
+  const capCoTrangThai = ({ quyen = 'granted', dat0 = [], chamGetPending = 0, chamCancel = 0 } = {}) => {
+    const dat = new Set(dat0); let lanG = 0, lanC = 0;
+    const doi = (ms, v) => new Promise((x) => setTimeout(() => x(v), ms));
+    const c = capGia({ quyen, ham: {
+      'LocalNotifications.getPending': () => (++lanG === 1 && chamGetPending ? doi(chamGetPending, { notifications: [...dat].map((id) => ({ id })) }) : Promise.resolve({ notifications: [...dat].map((id) => ({ id })) })),
+      'LocalNotifications.cancel': (t) => { t.notifications.forEach((n) => dat.delete(n.id)); return ++lanC === 1 && chamCancel ? doi(chamCancel, {}) : Promise.resolve({}); },
+      'LocalNotifications.schedule': (t) => { t.notifications.forEach((n) => dat.add(n.id)); return Promise.resolve({}); },
+    } });
+    return { c, dat };
+  };
+  await thu('A1 dongBoNhacMay: lần cũ kẹt ở getPending quá hẹn giờ, lần mới ĐẶT nhắc, rồi lần cũ trả lời muộn → không huỷ nhắc của lần mới (chốt sau getPending)', async () => {
+    const { c, dat } = capCoTrangThai({ chamGetPending: 400, dat0: [5] }); datCap(c); const I = await napMoi('src/iphone.js');
+    await nhanhHen(async () => { await trongGiay(I.dongBoNhacMay([NHAC(1)]), 2000); await trongGiay(I.dongBoNhacMay([NHAC(2)]), 2000); });
+    await new Promise((x) => setTimeout(x, 600));
+    return [J([...dat]) === '[2]', J([...dat])];
+  });
+  await thu('A1 dongBoNhacMay: lần cũ kẹt ở cancel quá hẹn giờ, rồi lần mới là [] (đăng xuất) → lần cũ không đặt lại nhắc khi cancel trả lời muộn (chốt trước schedule)', async () => {
+    const { c, dat } = capCoTrangThai({ chamCancel: 400, dat0: [5] }); datCap(c); const I = await napMoi('src/iphone.js');
+    await nhanhHen(async () => { await trongGiay(I.dongBoNhacMay([NHAC(1)]), 2000); await trongGiay(I.dongBoNhacMay([]), 2000); });
+    await new Promise((x) => setTimeout(x, 600));
+    return [dat.size === 0 && c.goiTen('LocalNotifications.schedule').length === 0, `${J([...dat])} schedule=${c.goiTen('LocalNotifications.schedule').length}`];
+  });
+  await thu('A1 dongBoNhacMay: [] (đăng xuất) bị lần mới thay mà lần mới THOÁT SỚM vì chưa có quyền → vẫn huỷ nhắc của người trước (huỷ không cần quyền)', async () => {
+    const { c, dat } = capCoTrangThai({ quyen: 'prompt', dat0: [5] }); datCap(c); const I = await napMoi('src/iphone.js');
+    const a = I.dongBoNhacMay([]), b = I.dongBoNhacMay([NHAC(7)]);
+    const [ra, rb] = [await trongGiay(a, 2000), await trongGiay(b, 2000)];
+    return [dat.size === 0 && rb.loi === 'TU_CHOI' && ra.bo_qua === true, `${J(ra)} ${J(rb)} dat=${J([...dat])}`];
   });
   await thu('A1 dongBoNhacMay gọi chồng nhau: xếp hàng nối đuôi (lần sau chỉ chạy khi lần trước xong); lần mới hơn thay lần cũ → chỉ lần gọi cuối đặt nhắc', async () => {
     const dsGiai = [];
