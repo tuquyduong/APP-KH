@@ -23,10 +23,13 @@ const DS = [
   ['BV-THE-MENU-MAT-ROLE-BUTTON', TV, "{ role: 'button', tabIndex: 0,", "{ role: 'img', tabIndex: 0,"],
   ['VS-NUT-LUU-MO-KHI-CHUA-KHOP', DN, 'disabled={dang || !khop}', 'disabled={dang || !mkMoi}'],
   ['BV-NUT-DOI-MK-MO-KHI-CHUA-KHOP', MK, 'disabled={v.dang || !khop || (hienCu && !cu)}', 'disabled={v.dang || !moi || (hienCu && !cu)}'],
-  ['BV-THE-MENU-MAT-KHOA-POS', TV, "<div {...ndDau('menu.the.pos')}>", '<div>'],
+  ['BV-THE-MENU-MAT-KHOA-POS', TV, "{...(ban ? ndDau('menu.the.pos') : {})} ", ''],
 ];
 const TRINH_DUYET = [
   ['BV-ENTER-O1-GUI-LUON', DN, 'sang="mat-khau-lai" />', ' />'],
+  ['VS-KHOA-POS-CHONG-BUT-GIA-THE', TV, '<div><Chu k="menu.the.nhanGia"', '<div {...ndDau(\'menu.the.pos\')}><Chu k="menu.the.nhanGia"'],
+  ['VS-NUT-HIEN-TINH-LA-ROI-O', DN, '!e.currentTarget.contains(e.relatedTarget)', 'true'],
+  ['BV-BACK-KHONG-XOA-O-NHAP-LAI', DN, "datMkMoi(''); datLai(''); veBuoc1();", "datMkMoi(''); veBuoc1();"],
   ['VS-THE-MOI-XEP-NGANG', CSS, '.the-moi .card-bottom{ flex-direction:column;', '.the-moi .card-bottom{ flex-direction:row;'],
 ];
 

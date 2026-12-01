@@ -172,6 +172,14 @@ async function trinhDuyet(pw) {
       k(`B1 [${rong}] thẻ bán là NÚT: role="button", tabindex 0, aria-label đọc hạng, giảm, giá, xem chi tiết`, tt.role === 'button' && tt.ti === '0' && /^Thẻ Vàng, giảm 10%, từ 100\.000đ \/ tháng, xem chi tiết$/.test(tt.aria || ''), J(tt));
       const chan = await vang.locator('.thv-chan').evaluate((e) => e.scrollWidth <= e.clientWidth + 1 && [...e.querySelectorAll('b')].every((b) => b.scrollWidth <= b.clientWidth + 1));
       k(`B1 [${rong}] dòng chân thẻ không tràn (Từ… / Xem chi tiết ›)`, chan);
+      // 🔒 menu.the.pos: bút của Chế độ sửa đặt ở (phải − 12, trên − 10) của từng phần tử [data-nd] (CheDoSua.jsx quetBut) — bút 🔒 KHÔNG được chồng bút ✎ khác trong thẻ
+      const but = await vang.evaluate((e) => {
+        const p = document.querySelector('.phone').getBoundingClientRect(), ra = [];
+        for (const el of [e, ...e.querySelectorAll('[data-nd]')]) { if (!el.dataset.nd) continue; const r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1) continue; ra.push({ k: el.dataset.nd, khoa: el.dataset.ndKhoa || '', x: r.right - p.left - 12, y: Math.max(r.top - p.top - 10, 0) }); }
+        const khoa = ra.filter((b) => b.k === 'menu.the.pos');
+        return { co: khoa.length > 0 && khoa.every((b) => b.khoa === 'pos'), gan: khoa.flatMap((q) => ra.filter((b) => b !== q && Math.abs(b.x - q.x) < 20 && Math.abs(b.y - q.y) < 20).map((b) => b.k)) };
+      });
+      k(`B3 [${rong}] bút 🔒 menu.the.pos có mặt (data-nd-khoa=pos) và KHÔNG chồng bút ✎ nào khác trong thẻ (cách ≥ 20px)`, but.co && but.gan.length === 0, J(but));
       // C — chữ khắc chìm
       const ten = (l) => l.locator('.thv-ten span').evaluate((e) => { const c = getComputedStyle(e); return { mau: c.color, clip: c.webkitBackgroundClip || c.backgroundClip, anim: c.animationName }; });
       const tv = await ten(vang), tk = await ten(kc), th = await ten(hong);
@@ -256,6 +264,21 @@ async function trinhDuyet(pw) {
     k('D3 Đổi mật khẩu: không lưu mật khẩu ở kho trình duyệt', !(await kho(t)).includes(MK));
   });
 
+  // ── 4a: ô nhập lại — tiêu điểm đi sang nút "Hiện" của CHÍNH ô thì chưa tính là rời; ra khỏi cả ô (Tab / chạm ra ngoài) mới báo ──
+  them('tao-mk-hien-390', { rong: 390, dn: false }, async ({ t }) => {
+    await taoMk(t);
+    await t.fill('#login #mat-khau-moi', MK);
+    await t.fill('#login #mat-khau-lai', 'tra');
+    await t.keyboard.press('Tab'); // → nút "Hiện" của ô 2
+    k('4a Tab từ ô 2 sang nút "Hiện" của chính ô → CHƯA báo lệch (khách đang gõ dở)', (await t.evaluate(() => document.activeElement && document.activeElement.className)) === 'mk-hien' && (await dem(t, '#login .mk-lech')) === 0);
+    await t.keyboard.press('Tab'); // ra khỏi cả ô
+    k('4a Tab tiếp ra khỏi cả ô → báo lệch (ngắn hơn nhưng đã rời)', await doi(t, async () => (await dem(t, '#login .mk-lech')) === 1));
+    await t.fill('#login #mat-khau-lai', 'tra'); await t.locator('#login #mat-khau-lai').focus();
+    await t.locator('#login .mk-o', { has: t.locator('#mat-khau-lai') }).locator('.mk-hien').click();
+    k('4a chạm "Hiện" của ô 2 khi gõ dở → KHÔNG báo đỏ; ô hiện chữ', (await dem(t, '#login .mk-lech')) === 0 && (await t.locator('#login #mat-khau-lai').getAttribute('type')) === 'text');
+    await t.locator('#login .dn-dau').click();
+    k('4a chạm ra ngoài sau khi gõ dở → báo lệch', await doi(t, async () => (await dem(t, '#login .mk-lech')) === 1));
+  });
   // ── D3: Back ở bước Tạo mật khẩu xoá cả hai ô; khách mới: bước "Thông tin của bạn" ──
   them('tao-mk-back-390', { rong: 390, dn: false }, async ({ t }) => {
     await taoMk(t);

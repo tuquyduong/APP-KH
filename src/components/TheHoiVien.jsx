@@ -26,7 +26,7 @@ export function TheHoiVienChung({ hang, co = 'lon', khach, het_han, tang = false
   const nhan = [nd('the.thv.aria', { hang: ten }), nguoi, han && [han.nhan, han.gia_tri].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   const thuocTinh = ban ? { role: 'button', tabIndex: 0, onClick: ban.mo, onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ban.mo(); } } } : { role: 'img' };
   return (
-    <div className={`thv ${mau}${chieu ? ' chieu' : ''}`} {...thuocTinh} aria-label={ban ? nd('menu.the.aria', { hang: ten, phanTram: hang.phan_tram, gia: ban.gia, donVi: ban.donVi }) : nhan}>
+    <div className={`thv ${mau}${chieu ? ' chieu' : ''}`} {...thuocTinh} {...(ban ? ndDau('menu.the.pos') : {})} aria-label={ban ? nd('menu.the.aria', { hang: ten, phanTram: hang.phan_tram, gia: ban.gia, donVi: ban.donVi }) : nhan}>
       <i className="thv-van" />
       {mau === 'kc' && <span className="thv-lap"><i /><i /><i /></span>}
       <i className="thv-sang" />
@@ -41,7 +41,7 @@ export function TheHoiVienChung({ hang, co = 'lon', khach, het_han, tang = false
         <div className="thv-ten">{mau === 'kc' && KIM_CUONG}<span {...ndDau('the.thv.pos')}>{ten}</span></div>
         {ban ? (
           <div className="thv-chan">
-            <div {...ndDau('menu.the.pos')}><Chu k="menu.the.nhanGia" as="small" /><Chu k="menu.the.gia" as="b" bien={{ gia: ban.gia, donVi: ban.donVi }} /></div>
+            <div><Chu k="menu.the.nhanGia" as="small" /><Chu k="menu.the.gia" as="b" bien={{ gia: ban.gia, donVi: ban.donVi }} /></div>
             <div className="phai"><Chu k="menu.the.xem" as="b" /></div>
           </div>
         ) : (
