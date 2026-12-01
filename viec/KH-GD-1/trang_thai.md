@@ -82,3 +82,35 @@ Phần còn lại của cổng `chay`: [A16] đã sửa dạng dòng `SỐ CA co
 
 
 HEAD ĐÃ KIỂM: 692925e
+
+## Soát vòng 1 (agent độc lập, HEAD 692925e) — báo cáo chép nguyên phần chính
+KHÔNG ĐẠT (không thấy lỗi chức năng chặn gộp; KHÔNG ĐẠT vì mục nghiệm thu còn thiếu bằng chứng: E3 chưa phủ hết màn, D3 hai ý nhỏ không có ca, F4 thiếu ảnh).
+LỖI TÌM ĐƯỢC:
+- src/noiDung/nd/menu.js:37 — khoá `menu.the.pos` MỒ CÔI (chỗ dùng ở thẻ pc-mini cũ đã gỡ); thẻ bán mới gắn `menu.the.gia` là mục sửa được chứa số giá POS, không có 🔒. Vi phạm CLAUDE.md §11 — K4. Mức trung.
+- src/giaoDien/giaoDien.css:70-75 (+ TheMoi.jsx:8) — `.the-moi` còn dùng ở Ưu đãi chưa đăng nhập (UuDai.jsx:275) nên 1a đổi luôn thẻ ở đó; phiếu / so_anh chỉ nói Trang chủ — K4.
+NGHI NGỜ: (a) marker suông phần không trình duyệt: E1 chỉ kiểm có chữ `font-size:16px`…; "the_hoi_vien.css không bị sửa" chỉ tìm chuỗi `thv-chu`; KHÔNG có ca đọc-nguồn cho `disabled={dang || !khop}` (DangNhap / MatKhauPin) → hai đột biến chỉ bị bắt khi có trình duyệt. (b) Chrome Android: bấm "Hiện" của ô 2 làm ô mất tiêu điểm → báo đỏ khi gõ dở; trình quản lý mật khẩu chỉ điền ô 1 → khách phải gõ lại (không có ca; iPhone thật chưa kiểm). (c) `chu_hang.css` animation vô hạn trên chữ có 2 drop-shadow, 3 thẻ cùng lúc — hiệu năng máy yếu (theo thiết kế chủ quán, chỉ ghi lại). (d) ellipsis ở `.thv-chan` có thể che giá dài (ca B1 đo scrollWidth không bắt). (e) chữ to theo cài đặt máy chưa đo; `.car-km input` chưa đo số dài; thiếu `doi_chieu_demo.md` đúng tên §5 (phiếu F4 không đòi); chữ khắc chìm chưa so điểm ảnh với `de_vang` / `de_kc`.
+K1: không câu nào trong trang_thai.md sai (đã kiểm: HEAD ĐÃ KIỂM, +96/−48, 291 dòng, grep pc-mini, datMatKhau, 11 đột biến, chu_hang.css byte-giống mẫu, 23/0 và 181/0).
+K4: không chỗ nào thiếu ô nhập lại; không còn đường nào thắng quy tắc 16px (đặc hiệu (1,1,1) > mọi bộ chọn con, không `!important` / style inline trên ô nhập).
+K5: không luồng hợp lệ bị chặn oan (Enter ô 2, luồng quên PIN, khoảng trắng đầu / cuối, thẻ bán không gói / chi_cap).
+Đường tiền / bảo mật: ô 2 chỉ là state cục bộ, không vào api.js / localStorage / data-nd / aria.
+Bộ kiểm: K10 không chữ cứng mới ngoài noiDung; K9 màu mới dùng biến demo / `DUYET_NGOAI_DEMO`.
+NGHIỆM THU: 16/21 — thiếu / yếu: D3 (Back xoá hai ô; Chế độ sửa), E3 (Tạo mật khẩu, bước thông tin, Trang món ghi chú, Giao tận nơi, Người thân, NhanMa, panel Chế độ sửa), F4 (ảnh Đổi MK trước / khớp, Ưu đãi chưa đăng nhập), C3 (chỉ liệt kê), F5 (chưa thấy cổng của chính người soát), F6 (chủ quán).
+Phạm vi: mọi tệp đổi đều nằm trong `## Phạm vi`. Gợi ý gọn: chuyển `NhapLaiMatKhau` sang components; `.the-luoi` đặt gần Menu; đổi tên biến cục bộ `bam` trong TheHoiVien.jsx (trùng helper `bam.js`).
+BÀI HỌC (người soát): gỡ chữ / khoá khỏi màn phải gỡ / chuyển cả khoá 🔒 cùng nhóm — thêm kiểm "danh mục → mã"; đổi CSS dùng chung phải liệt kê MỌI màn dùng vào ảnh trước / sau; mỗi cổng cần ít nhất một ca đọc-nguồn chạy được không trình duyệt.
+
+### Vòng sửa 1 (commit sau 692925e) — việc đã làm cho từng ý
+- `menu.the.pos`: gắn lại 🔒 vào khối giá thẻ (`<div {...ndDau('menu.the.pos')}>` bọc "Giá thẻ / Từ …", TheHoiVien.jsx); ca nguồn mới "B3 khoá menu.the.pos còn chỗ dùng"; đột biến BV-THE-MENU-MAT-KHOA-POS (BẮT).
+- `.the-moi` ở Ưu đãi chưa đăng nhập: ghi lại ở `so_anh/doi_chieu.md`, thêm ca "1a Ưu đãi chưa đăng nhập" + ảnh trước / sau (`gd1-uu-dai-khach_390.png`). Giữ nguyên vì cùng một thẻ mời (một chỗ sửa), chủ quán duyệt thiết kế cho thẻ mời — NÊU ra ở "Soát cuối" để chat App KH xem.
+- Ca nguồn cho `disabled={dang || !khop}` và `disabled={v.dang || !khop || …}` (chạy cả KHONG_TRINH_DUYET=1) → SỐ CA thu_KHGD1 thành 26; hai đột biến chuyển sang nhóm DS (bắt không cần trình duyệt).
+- "Hiện" không tính là rời ô: `OMatKhau` bỏ qua blur khi `relatedTarget` nằm trong cùng ô (DangNhap.jsx). Trên iOS Safari nút không nhận tiêu điểm khi chạm nên `relatedTarget` có thể null — trường hợp đó vẫn báo sớm; chưa kiểm iPhone thật.
+- D3 Back: ca "tao-mk-back-390" (Back về bước 1; vào lại → cả hai ô rỗng). "Chế độ sửa (/admin) như hôm nay": không có ca riêng — nhánh `dangCheDoSua()` ở DangNhap.jsx thoát TRƯỚC bước tạo mật khẩu và không đổi; ghi ở CHƯA KIỂM.
+- E3 thêm: Tạo mật khẩu (hai ô), bước "Thông tin của bạn" (Tên, Địa chỉ), Trang món (ghi chú), B1 đo thêm `b.scrollWidth` không bị ellipsis che. Vẫn CHƯA đo: Giao tận nơi (KhoiGiao), Người thân, NhanMa, TracNghiemKetQua textarea, panel Chế độ sửa (`.cs-feat select`, `.cs-ta`) — quy tắc 16px đặc hiệu (1,1,1) thắng theo phân tích CSS, không phải theo đo.
+- F4: thêm `gd1-doi-mk-ban-dau_390` (trước + sau), `gd1-doi-mk-khop_390`, `gd1-uu-dai-khach_390` (trước + sau).
+- Đổi tên `bam` → `thuocTinh` trong TheHoiVien.jsx; `.the-luoi` chuyển ra sau khối thẻ mời, trước "Mã thành viên". Không tách `NhapLaiMatKhau` ra components (cùng khuôn với `OMatKhau` có sẵn trong DangNhap.jsx — không mở thêm tệp ngoài Phạm vi cần thiết).
+- Số liệu sau vòng 1: thu_KHGD1 197 đạt · 0 hỏng đủ trình duyệt, 26 đạt không trình duyệt; đột biến 12/12 BẮT; trên gốc 58/70 (đủ) và 5/21 (không trình duyệt); `chay` ĐẠT ở HEAD 0e88ceb (cây sạch).
+
+## CHƯA KIỂM bổ sung sau soát
+Giao tận nơi / Người thân / NhanMa / textarea Trắc nghiệm / panel Chế độ sửa chưa đo getComputedStyle (xem trên); chữ to theo cài đặt máy; chữ khắc chìm chưa so điểm ảnh với `de_vang.webp` / `de_kc.webp`; hiệu năng vệt sáng ở máy yếu; iPhone / Android thật (Face ID tự điền, "Hiện" khi gõ dở).
+
+HEAD ĐÃ KIỂM: 0e88ceb
+
