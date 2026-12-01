@@ -19,13 +19,14 @@
 4. **Bài thử `thu_KHND3e` cần commit gốc `fe752c3`**: ở kho nông (phiên mở từ bản chụp) hai ca B1 đỏ; sau `git fetch --unshallow` xanh. Không phải lỗi việc này.
 5. Máy giả `dungMay` (thu_KHMUA1b.js) nạp CSS rút gọn (không có `ke_hoach.css`…), nên bài thử trình duyệt bấm bằng DOM (`el.click()`), không bằng toạ độ.
 6. `?ma=` qua Universal Link: phiếu không nói; máy xử lý trong `moDuongKhung` (App.jsx) giống `docVaXoaMaTrenDiaChi` (đọc mã, xoá khỏi địa chỉ, vào `/uudai`) để mã nhận điểm không rơi mất. Chat soát xem có hợp ý không.
+11. **Hẹn giờ chưa bao**: `checkPermissions` của vị trí (chỉ cần khi D5 nối nút "Lấy địa chỉ bằng vị trí") và `moNgoai` (openUrl im → nút gọi / Zalo chết, không có dự phòng) không có hẹn giờ; hợp đồng 2.2 chỉ yêu cầu 16 s cho `layViTri`. Nên bao `checkPermissions` khi làm D5.
 10. **Hết phiên 401 huỷ hết nhắc**: theo phiếu C2 ("không còn khách đăng nhập → `dongBoNhacMay([])`") — khách dùng thường xuyên mà bị 401 sẽ không còn nhắc trên điện thoại tới lần đăng nhập lại (dữ liệu Kế hoạch trên máy vẫn giữ theo §8). Chủ quán xem có muốn khác (chỉ huỷ khi bấm "Đăng xuất") không.
 9. **Bấm "Bật" mà khung báo lỗi** (`xinQuyenNhacMay` → `{ loi }`): dải im, không có câu báo; thêm chữ báo lỗi cần khoá danh mục mới + quyết định — để việc sau.
 8. **Màn hình khoá**: nhắc trên điện thoại hiện tiêu đề việc (khách tự gõ) hoặc chữ trung tính có sẵn ("Đến giờ uống thuốc", "Lời nhắc của bạn"; không tên thuốc, không chữ kinh / chu kỳ) cùng giờ. "Đến giờ uống thuốc" vẫn cho người nhìn thấy máy biết khách có uống thuốc. Chủ quán cân nhắc có đổi thành chữ trung tính hơn không (đổi ở /admin: khoá `thuoc.nhacTieu`, không cần code).
 7. Chuỗi lỗi THẬT của plugin định vị (iOS) chưa biết chắc → `maLoiViTri` đọc mềm (`denied|permission` → TU_CHOI; `timeout|timed out` → HET_GIO; `services|disabled|not enabled|unavailable` → KHONG_HO_TRO; còn lại LOI). Kho iPhone ghi chuỗi thật trên TestFlight rồi gửi lại để chỉnh (không đổi hợp đồng).
 
-## Chỗ vá → đột biến (`viec/KH-IOS-WEB-1/dot_bien_tay.js`, 25/25 ĐỎ, đối chứng xanh)
-(Hai đột biến cuối bảng đầu và 10 ở bảng bổ sung là vòng 1 — xem dưới.) Một đột biến "moDuongKhung nhận đường dẫn ra ngoài" đã BỎ: khi bỏ kiểm host / `duongNoiBo`, `pushState('//evil')` ném SecurityError và bị `try/catch` ở `batDauKhung` nuốt — kết quả quan sát được y hệt, nên là đột biến tương đương (kiểm giữ như phòng thủ thêm).
+## Chỗ vá → đột biến (`viec/KH-IOS-WEB-1/dot_bien_tay.js`, 29 đột biến, 29/29 ĐỎ, đối chứng xanh)
+Bảng liệt kê ĐỦ cả 29 (15 ban đầu + vòng 1 + vòng 2 + vòng 3). Một đột biến "moDuongKhung nhận đường dẫn ra ngoài" đã BỎ ở vòng 1: khi bỏ kiểm host / `duongNoiBo`, `pushState('//evil')` ném SecurityError và bị `try/catch` ở `batDauKhung` nuốt — kết quả quan sát được y hệt, nên là đột biến tương đương (kiểm giữ như phòng thủ thêm).
 | Chỗ | Đột biến (đều ĐỎ) |
 |---|---|
 | `trongAppIphone` (iphone.js) | trongAppIphone dò user-agent |
@@ -49,15 +50,16 @@
 | `dongBo` quyền | xin quyền ngay trong dongBoNhacMay thay vì TU_CHOI |
 | App.jsx gom 1 giây | quay lại App luôn phát thêm visibilitychange |
 | `nhacChoMay` | nhắc quá khứ vẫn được đặt |
+| `dongBo` thứ tự (vòng 2, 3) | `hetHan = () => false` · bỏ chốt `hetHan()` sau getPending · bỏ chốt `hetHan()` trước schedule · kiểm quyền TRƯỚC khi huỷ (lần mới thoát sớm bỏ sót nhắc người trước) |
 
 ## Kết quả kiểm (01.12.2026, máy làm việc có Chromium)
-- `KHONG_TRINH_DUYET=1 node cong_cu/thu_KHIOSWEB1.js`: **43 đạt · 0 hỏng** (`SỐ CA` 43 ghi ở bang_chung_do.txt; trước vòng sửa 1 là 39).
-- `node cong_cu/thu_KHIOSWEB1.js` (có Chromium: 360 · 390 · 430, POS giả, Capacitor giả, bản dựng PROD cho sw, so ảnh 5 màn × 3 cỡ với cây `f249d71`): **168 đạt · 0 hỏng** (trước vòng 1: 160).
-- (Các số npm test / --day-du / `chay` / `tinh` bên dưới là của lần chạy TRƯỚC vòng sửa 1; lần chạy lại SAU vòng 1 ghi ở mục "Soát độc lập".)
-- `npm test`: sau sửa K12 (chú thích iphone.js có chuỗi gói thư viện) và unshallow: xanh (K12 / K12b xanh; thu_KHND3e 43 đạt).
-- `node kiem_tra_truoc_khi_giao.js --day-du`: **78 đạt · 0 hỏng** (có `vite build`, K2d xanh).
-- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . f249d71^ HEAD viec/KH-IOS-WEB-1` tại `70216cb`: **✓ CỔNG CHẠY ĐẠT**.
-- `node tu_chay/cong.js tinh …` tại `6a6657c`: chỉ còn `✗ [A19]` (thiếu dòng HEAD ĐÃ KIỂM — ghi ở cuối file này).
+SỐ CUỐI (sau vòng sửa 3; số cũ ghi ở các mục soát vòng 1–3 là của thời điểm đó):
+- `KHONG_TRINH_DUYET=1 node cong_cu/thu_KHIOSWEB1.js`: **47 đạt · 0 hỏng** (`SỐ CA` 47 ghi ở bang_chung_do.txt; 39 lúc đầu → 43 sau vòng 1 → 44 sau vòng 2 → 47 sau vòng 3).
+- `node cong_cu/thu_KHIOSWEB1.js` (có Chromium: 360 · 390 · 430, POS giả, Capacitor giả, bản dựng PROD cho sw, so ảnh 5 màn × 3 cỡ với cây `f249d71`): **172 đạt · 0 hỏng**.
+- `node viec/KH-IOS-WEB-1/dot_bien_tay.js`: **29/29 đột biến ĐỎ**, đối chứng XANH.
+- `npm test` + `node kiem_tra_truoc_khi_giao.js --day-du` (K12 / K12b / K10 / K2d / vite build, mọi thu_*): chạy qua cổng `chay` dưới đây (cổng chạy cả hai lệnh) — kết quả ở dòng cổng.
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . f249d71^ HEAD viec/KH-IOS-WEB-1`: ghi ở cuối file (dòng "CỔNG" + `HEAD ĐÃ KIỂM`), lần chạy cuối sau vòng sửa 3.
+- `node tu_chay/cong.js tinh …`: ghi ở cuối file cùng lần.
 - Chromium trước / sau (ngoài khung): 5 màn × 3 cỡ ≤ 0,05% điểm ảnh lệch (> 16/255) — hai lần dựng CÙNG cây cũng lệch lẻ tẻ do nền mờ, nên tiêu chuẩn là "lệch lẻ tẻ", không phải 0 tuyệt đối.
 
 ## Nghiệm thu từng mục (bằng chứng)
@@ -143,10 +145,33 @@ BÀI HỌC: bản sửa "hẹn giờ để khỏi chặn hàng đợi" phải k�
 | NGHI NGỜ b, c, e, f | GHI: b — `requestPermissions` chờ người nên không bao (đúng Phát hiện 2.2 hợp đồng); c, h — máy thật; e — bấm "Bật" mà khung báo lỗi: nút im (chưa có chữ báo lỗi trong phiếu, thêm chữ = ngoài phạm vi → ghi Phát hiện 9); f — theo C2 của phiếu, ghi Phát hiện 10 |
 | NGHI NGỜ g | SỬA: số liệu + `HEAD ĐÃ KIỂM` cập nhật ở cuối file sau lần chạy lại |
 
+## Soát độc lập `/ra-soat` — vòng 3 (agent độc lập khác, báo cáo chép NGUYÊN các phần chính)
+```
+KHÔNG ĐẠT (vòng 3). Lỗi nhẹ nhưng thật, do chính bản sửa thuTu/hetHan gây ra, tái hiện bằng lệnh; thêm số liệu hồ sơ cũ (K1) và bài thử chưa khoá hết các chốt hetHan (K3).
+Đã chạy: KHONG_TRINH_DUYET=1 thu_KHIOSWEB1 → 44 đạt · 0 hỏng (đúng SỐ CA 44); thu_KHPWA1 53/0; thu_KHADMIN1 86/0. Không chạy npm test / --day-du / chay.
+LỖI TÌM ĐƯỢC:
+1. src/iphone.js:77,79 (dongBo), 91-93 (dongBoNhacMay) — lần huỷ `[]` của đăng xuất bị lần mới thay thì `[]` trả BO_QUA và không huỷ gì; lần mới có nhắc nhưng quyền chưa là cho_phep trả TU_CHOI ở dòng 77 TRƯỚC getPending/cancel → không ai huỷ nhắc của người trước. Tái hiện: máy có nhắc id 5, quyền prompt; dongBoNhacMay([]) rồi ngay dongBoNhacMay([N(7)]) → {"bo_qua":true} {"loi":"TU_CHOI"}, máy còn [5]. Lỗi mới do bản sửa vòng 2 (trước commit 553c855 hàng đợi chạy [] trước nên không lỗi). Xác suất thấp (cần đăng xuất rồi khách khác đăng nhập lọt vào cùng cửa sổ hàng đợi + quyền bị thu hồi / checkPermissions lỗi); hậu quả: nhắc người trước hiện cho người sau (hợp đồng 2.1, §8). Cách sửa: huỷ không cần quyền → getPending → cancel rồi mới kiểm quyền / TU_CHOI; thêm ca. — K3/K4
+2. src/iphone.js:79,82,85 + cong_cu/thu_KHIOSWEB1.js:159-184 — ba chốt hetHan() không được khoá riêng từng cái: bỏ riêng từng chốt đều ra 44 đạt · 0 hỏng, chỉ `hetHan = () => false` mới đỏ. Cần 2 ca (getPending chậm + lần sau là dữ liệu; cancel chậm + lần sau là []) và đột biến riêng. — K3
+3. trang_thai.md:28,54,55,81,149,164 — số liệu / khẳng định cũ: 43 vs 44; 168 vs 169 (lệch bang_chung_do.txt); 25/25 và 15 đột biến vs 26 mục; bảng đột biến thiếu hàng vòng 1–2; "HEAD ĐÃ KIỂM: 70216cb" cũ hơn commit đổi code (A19 sẽ đỏ); dòng hẹn kết quả chạy lại sau vòng 1 không có. — K1
+NGHI NGỜ (nhẹ): checkPermissions vị trí không có hẹn giờ (chưa ảnh hưởng vì D5 chưa nối nút); moNgoai không có hẹn giờ (openUrl im thì nút chết); hết phiên 401 huỷ nhắc (đúng phiếu, đã ghi Phát hiện 10); màn khoá "Đến giờ uống thuốc" (Phát hiện 8); đăng xuất có thể trễ ~10 s sau một lần kẹt (không treo vĩnh viễn); số dòng 332 thêm = 1,51 lần 220 (đã giải thích); lời gọi `schedule` của lần cũ đã gửi mà plugin trả lời > 10 s thì không thu hồi được.
+ĐÃ KIỂM BẢN SỬA thuTu/hetHan: gọi chồng đúng (tu cấp lúc gọi, chỉ lần cuối đặt nhắc); mọi nơi ghi Kế hoạch qua dongBoNhac(b = lay()) — không có lần cuối dùng bản Kế hoạch cũ; KeHoach.jsx truyền bang chụp lúc bấm "Bật" nhưng hộp thoại iOS chặn thao tác nên bản đó không đổi; bản sửa không thêm đường treo vĩnh viễn. Đột biến tự áp dụng vào bản sao (hetHan=()=>false; bỏ hẹn giờ hàng đợi; trần 200) đều ĐỎ đúng chỗ; ba lần bỏ riêng từng chốt hetHan sống sót (lỗi 2).
+K4/K5/tiền–sức khoẻ–bảo mật/tệp cấm/K10/khoá danh mục: không lỗi; ngoài khung App y hệt (thu_KHPWA1, thu_KHADMIN1 vẫn xanh).
+NGHIỆM THU: 16/17 mục A1–D4 có bằng chứng · mục thiếu: D3 (HEAD ĐÃ KIỂM cũ, kết quả npm test / --day-du / chay sau vòng 1–2 chưa ghi — lỗi 3). A3 / C2 còn lỗ hổng ở lỗi 1, 2. D5 chưa tới.
+CHƯA SOÁT ĐƯỢC: npm test / --day-du / chay / tinh; phần Chromium (không xác minh 168 hay 169); 23/26 đột biến; plugin Capacitor thật, capacitor://localhost, màn khoá, Universal Link thật, thứ tự appStateChange / visibilitychange.
+BÀI HỌC: khi một lời gọi được "thay bằng lần mới" thì lần mới phải bảo đảm phần dọn của lần bị thay (hoặc lần bị thay không được bỏ phần dọn); bài thử cho cơ chế số thứ tự cần ca "lần mới thoát sớm" và đột biến cho TỪNG chốt; số liệu trong trang_thai.md phải cập nhật sau mỗi vòng sửa.
+```
+### Xử lý vòng sửa 3 (commit `8965ffc`, `0a92a5d`)
+| # | Xử lý |
+|---|---|
+| 1 | SỬA: `dongBo` đổi thứ tự — HUỶ HẾT (getPending → cancel) TRƯỚC, kiểm quyền SAU (huỷ không cần quyền); lần mới thoát sớm vì chưa có quyền vẫn dọn nhắc của người trước. Ca Node mới (`[]` bị `[N]` thay, quyền prompt → máy rỗng, `rb.loi = TU_CHOI`); đột biến "kiểm quyền TRƯỚC khi huỷ" ĐỎ. Ca thứ tự lời gọi sửa theo (getPending → cancel → checkPermissions → schedule) |
+| 2 | SỬA: máy giả có trạng thái (`capCoTrangThai`, danh sách nhắc chờ tính LÚC plugin trả lời); ca getPending chậm + lần sau là dữ liệu (chốt sau getPending); ca cancel chậm + lần sau là `[]` (chốt trước schedule); hai đột biến riêng ĐỎ (lần đầu máy giả tính danh sách lúc gọi nên đột biến sống — đã sửa máy giả, 29/29) |
+| 3 | SỬA: toàn bộ số liệu ở mục "Kết quả kiểm" viết lại thành SỐ CUỐI; bảng đột biến liệt kê đủ 29; `HEAD ĐÃ KIỂM` cập nhật ở cuối file; câu "xem mục Soát độc lập" bỏ |
+| NGHI NGỜ | hẹn giờ cho `checkPermissions` vị trí / `moNgoai`: GHI, không sửa (D5 chưa nối nút vị trí; `moNgoai` hợp đồng không nêu hẹn giờ) — Phát hiện 11; còn lại đã ghi ở các Phát hiện 8, 10 và CHƯA KIỂM |
+
 ## Báo cáo 7 mục
 1. VIỆC: KH-IOS-WEB-1 — App web chạy đúng trong khung App iPhone (cầu nối v1, nhắc việc trên máy, link ngoài, không sw / không /admin trong khung).
-2. ĐÃ SỬA: mới `src/iphone.js`, `src/nhacMay.js`, `src/noiDung/nd/iphone.js`, `public/cau_noi.json`; nối `App.jsx`, `dungKeHoach.js` (`dongBoNhac`, xuất lại `tienIchCuaNhac`), `kehoach.js` (nhận `tienIchCuaNhac`), `dangKySW.js`, `QuanTri.jsx`, `TaiKhoan.jsx`, `KeHoach.jsx`, `nd/index.js`. Số dòng THẬT (đo `git diff --numstat f249d71^ HEAD` sau vòng 1, ghi lại cho đúng): code app khoảng 330 dòng so với ngân sách ~220 = ~1,5 lần (phần vượt: danh mục chữ §11, hàng đợi + hẹn giờ đồng bộ, gom 1 giây, `moDuongKhung`); bài thử + đột biến ~850 dòng so với dự kiến ~400 (vượt gấp đôi: phần Chromium + so ảnh trước/sau + 25 đột biến; không thay được vì phiếu D1/D2 đòi). Vượt ngân sách 1,5 lần ở phần thử — giải thích ở đây.
-3. BÀI THỬ: thu_KHIOSWEB1 43 (không trình duyệt) / 168 (có trình duyệt); 25 đột biến tay (25/25 ĐỎ); lần chạy sau vòng 1: xem mục "Soát độc lập" cuối file.
+2. ĐÃ SỬA: mới `src/iphone.js`, `src/nhacMay.js`, `src/noiDung/nd/iphone.js`, `public/cau_noi.json`; nối `App.jsx`, `dungKeHoach.js` (`dongBoNhac`, xuất lại `tienIchCuaNhac`), `kehoach.js` (nhận `tienIchCuaNhac`), `dangKySW.js`, `QuanTri.jsx`, `TaiKhoan.jsx`, `KeHoach.jsx`, `nd/index.js`. Số dòng THẬT (đo `git diff --numstat f249d71^ HEAD` sau vòng 1, ghi lại cho đúng): code app +333 dòng (bớt 10) so với ngân sách ~220 = ~1,5 lần (phần vượt: danh mục chữ §11, hàng đợi + hẹn giờ + thứ tự đồng bộ nhắc, gom 1 giây, `moDuongKhung`); bài thử + đột biến +890 dòng so với dự kiến ~400 (vượt hơn gấp đôi: phần Chromium + so ảnh trước/sau + 29 đột biến + các ca khoá từng chốt sau 3 vòng soát; phiếu D1/D2 đòi phần này — vượt ngân sách 1,5 lần ở phần thử, giải thích ở đây). (Đo bằng `git diff --numstat f249d71^ HEAD` ở `0a92a5d`.)
+3. BÀI THỬ: thu_KHIOSWEB1 47 (không trình duyệt) / 172 (có trình duyệt); 29 đột biến tay (29/29 ĐỎ); cổng `chay` + `tinh` ở dòng cuối file.
 4. ĐÃ RÀ K4: grep `ghiKeHoach` (chỉ dungKeHoach luu / xoaHet); `serviceWorker.register` (chỉ dangKySW); `/admin` (qua QuanTri); `window.open|location.href` (không có link ngoài ngoài `<a href>`); `navigator.geolocation` (không có — việc KH-MUA-3).
 5. CHƯA KIỂM: (a) máy iPhone / khung thật + plugin thật (chuỗi lỗi định vị thật, `LocalNotifications` thật, nhắc hiện lúc khoá màn hình, chạm nhắc mở đúng màn) — kho `APP-KH-IOS` + TestFlight; (b) Universal Link thật (cần `apple-app-site-association` — KH-IOS-WEB-2); (c) giờ máy ≠ giờ VN (nhắc `luc` đặt theo giờ máy — đúng hợp đồng; khách đi nước ngoài sẽ lệch); (d) so ảnh có độ lệch lẻ tẻ cho phép như đã nêu; (e) cổng `chay` có trình duyệt quá 900 giây (Phát hiện 3); (f) WKWebView có bắn `visibilitychange` thật khi quay lại App hay không (App.jsx chỉ phát lại bản "visible"; chỗ cần mốc "đã ẩn ≥ 30 phút" — quảng cáo, kho nội dung — có thể không chạy nếu WKWebView không bắn); (g) `location.replace('/trangchu')` trong `capacitor://localhost` (QuanTri.jsx) — kho iPhone xác nhận; (h) `Capacitor.Plugins.<X>` có sẵn trong khung thật; (i) nhắc sát giờ thành quá khứ lúc gọi `schedule`.
 6. GIT: nhánh `viec/KH-IOS-WEB-1`, đã push; không PR, không merge, không `main`.
