@@ -12,13 +12,13 @@ import { bam } from '../components/bam.js';
 import { dungGiuBack } from '../components/PinBatBuoc.jsx';
 
 /** Ô mật khẩu + nút "Hiện" / "Ẩn" (KH-MK-1). `ac` = loại tự điền: current-password (đăng nhập) · new-password (tạo / đổi) — iPhone / Android tự điền, Face ID.
- *  `sang` = id ô kế: Enter chuyển xuống ô đó thay vì gửi form (KH-GD-1 4a); `roi` / `vao` = ô mất / lấy lại tiêu điểm. */
+ *  `sang` = id ô kế: Enter chuyển xuống ô đó thay vì gửi form (KH-GD-1 4a); `roi` / `vao` = ô mất / lấy lại tiêu điểm (bấm nút "Hiện" của chính ô không tính là rời). */
 export function OMatKhau({ id, ac, value, doi, goiY, sang, roi, vao }) {
   const [hien, datHien] = useState(false);
   const enter = sang ? (e) => { if (e.key === 'Enter') { e.preventDefault(); const o = document.getElementById(sang); if (o) o.focus(); } } : undefined;
   return (
     <div className="mk-o">
-      <input id={id} name={ac} type={hien ? 'text' : 'password'} autoComplete={ac} autoCapitalize="none" spellCheck={false} placeholder={goiY} value={value} onChange={(e) => doi(e.target.value)} onKeyDown={enter} onBlur={roi} onFocus={vao} />
+      <input id={id} name={ac} type={hien ? 'text' : 'password'} autoComplete={ac} autoCapitalize="none" spellCheck={false} placeholder={goiY} value={value} onChange={(e) => doi(e.target.value)} onKeyDown={enter} onBlur={roi && ((e) => { if (!e.currentTarget.parentElement.contains(e.relatedTarget)) roi(); })} onFocus={vao} />
       <button type="button" className="mk-hien" onClick={() => datHien(!hien)} {...ndDau(hien ? 'dn.mk.an' : 'dn.mk.hien')}>{nd(hien ? 'dn.mk.an' : 'dn.mk.hien')}</button>
     </div>
   );

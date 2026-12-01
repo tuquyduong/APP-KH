@@ -21,12 +21,13 @@ const DS = [
   ['VS-GUI-O-NHAP-LAI-LEN-POS-TAO-MK', DN, 'datMatKhau(mkMoi)', 'datMatKhau(mkMoi, lai)'],
   ['VS-GUI-O-NHAP-LAI-LEN-POS-DOI-MK', MK, 'datMatKhau(moi, hienCu ? cu : undefined)', 'datMatKhau(moi, hienCu ? cu : lai)'],
   ['BV-THE-MENU-MAT-ROLE-BUTTON', TV, "{ role: 'button', tabIndex: 0,", "{ role: 'img', tabIndex: 0,"],
+  ['VS-NUT-LUU-MO-KHI-CHUA-KHOP', DN, 'disabled={dang || !khop}', 'disabled={dang || !mkMoi}'],
+  ['BV-NUT-DOI-MK-MO-KHI-CHUA-KHOP', MK, 'disabled={v.dang || !khop || (hienCu && !cu)}', 'disabled={v.dang || !moi || (hienCu && !cu)}'],
+  ['BV-THE-MENU-MAT-KHOA-POS', TV, "<div {...ndDau('menu.the.pos')}>", '<div>'],
 ];
 const TRINH_DUYET = [
-  ['VS-NUT-LUU-MO-KHI-CHUA-KHOP', DN, 'disabled={dang || !khop}', 'disabled={dang || !mkMoi}'],
   ['BV-ENTER-O1-GUI-LUON', DN, 'sang="mat-khau-lai" />', ' />'],
   ['VS-THE-MOI-XEP-NGANG', CSS, '.the-moi .card-bottom{ flex-direction:column;', '.the-moi .card-bottom{ flex-direction:row;'],
-  ['BV-NUT-DOI-MK-MO-KHI-CHUA-KHOP', MK, 'disabled={v.dang || !khop || (hienCu && !cu)}', 'disabled={v.dang || !moi || (hienCu && !cu)}'],
 ];
 
 function chay(ten, tep, tu, den, trinhDuyet) {

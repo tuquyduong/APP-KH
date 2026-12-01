@@ -69,10 +69,11 @@ button:disabled{ opacity:.45; cursor:default; }
 /* ===== Thẻ mời đăng nhập (khách chưa đăng nhập): dáng thẻ vàng points-card của demo ===== */
 /* KH-GD-1 (1a): thẻ xếp DỌC — tên, lời mời, nút rộng hết thẻ (hàng ngang cũ ép lời mời còn ~25% bề ngang → một chữ một dòng). */
 .the-moi .card-bottom{ flex-direction:column; align-items:stretch; gap:10px; }
-.the-luoi{ display:grid; grid-template-columns:1fr; gap:14px; } /* Menu › Thẻ thành viên (3a): một cột, mỗi hạng một thẻ lớn */
 .the-moi .brand{ font-size:12.5px; text-wrap:balance; }
 .the-moi .phu{ font-size:12px; font-weight:600; line-height:1.45; color:#3F2412; }
 .the-moi .nut{ width:100%; box-sizing:border-box; justify-content:center; text-align:center; background:var(--pink-dark); color:#fff; border-radius:11px; padding:10px 14px; min-height:44px; display:inline-flex; align-items:center; font-size:12px; font-weight:700; }
+
+.the-luoi{ display:grid; grid-template-columns:1fr; gap:14px; } /* Menu › Thẻ thành viên (3a): một cột, mỗi hạng một thẻ lớn */
 
 /* ===== Mã thành viên (demo chưa có màn này; dùng viền vàng + thẻ ngà của demo) ===== */
 /* KH-ND-3c B1 (POS QUET-1): quầy quét mã bằng camera trước của máy tính bảng → mã to gần hết bề ngang, thẻ NỀN TRẮNG kể cả giao diện tối; viền trắng quanh mã do VeQR vẽ (≥ 4 ô mã). */

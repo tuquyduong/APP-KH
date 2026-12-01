@@ -56,6 +56,9 @@ const HANG = [
   const dangNhap = boCT(docTho('src/pages/DangNhap.jsx')), matKhauPin = boCT(docTho('src/pages/MatKhauPin.jsx')), menu = boCT(docTho('src/pages/Menu.jsx'));
   k('D3 DangNhap.jsx: datMatKhau(mkMoi) — MỘT đối số, không gửi ô nhập lại', /datMatKhau\(mkMoi\)/.test(dangNhap) && !/datMatKhau\([^)]*(lai|Lai)/.test(dangNhap));
   k('D3 MatKhauPin.jsx: datMatKhau(moi, …) không mang ô nhập lại', /datMatKhau\(moi, hienCu \? cu : undefined\)/.test(matKhauPin) && !/datMatKhau\([^)]*(lai|Lai)/.test(matKhauPin));
+  k('D2 DangNhap.jsx: nút Lưu của bước tạo chỉ mở khi hai ô khớp — disabled={dang || !khop}', /disabled=\{dang \|\| !khop\}/.test(dangNhap));
+  k('D2 MatKhauPin.jsx: nút đổi / đặt mật khẩu chỉ mở khi khớp — disabled={v.dang || !khop || (hienCu && !cu)}', /disabled=\{v\.dang \|\| !khop \|\| \(hienCu && !cu\)\}/.test(matKhauPin));
+  k('B3 khoá khoá-POS menu.the.pos còn chỗ dùng ở thẻ bán (giá gói của POS → /admin hiện 🔒)', /ndDau\('menu\.the\.pos'\)/.test(boCT(tv)));
   k('B2 Menu.jsx: không còn TheHoiVien thẻ pc-mini; dùng TheHoiVienChung co="lon" + ban', !/import TheHoiVien from/.test(menu) && /TheHoiVienChung/.test(menu) && /ban=\{/.test(menu));
   k('B1 TheHoiVien.jsx: không còn pc-mini; có role="button" + tabIndex cho thẻ bán', !/pc-mini/.test(boCT(tv)) && /role: 'button'/.test(boCT(tv)) && /tabIndex: 0/.test(boCT(tv)));
   k('B1 giá thẻ lấy từ giaCot (giaHang.js) — không tính mới', /giaCot\(/.test(menu) && !/Math\.min|\.reduce\(/.test(menu));
@@ -100,6 +103,7 @@ async function trinhDuyet(pw) {
       const json = (st, o) => r.fulfill({ status: st, contentType: 'application/json', body: J(o) }).catch(() => {});
       if (duong === '/hang') return json(200, { success: true, data: HANG });
       if (duong === '/dang-nhap/xin-ma') return json(200, { success: true, lay_ma_tai_quay: false });
+      if (duong === '/dang-nhap/xac-minh' && S.moi && !(than && than.ten)) return json(400, { error: 'Cần tên', code: 'CAN_TEN' });
       if (duong === '/dang-nhap/xac-minh') return json(200, { success: true, token: 'tok-A', khach: { sdt: SDT, ten: 'Linh', xung_ho: 'chi', hang: null, co_mat_khau: false } });
       if (duong === '/toi' && pt === 'GET') return json(200, { success: true, khach: { sdt: SDT, ten: 'Linh', xung_ho: 'chi', dia_chi: null, ngay_sinh: null, qr: 'QR', hang: S.hang || null, so_du_vi: 0, co_mat_khau: !!S.coMk, co_pin: true } });
       if (duong === '/mat-khau' && pt === 'PUT') { S.put.push(than); return json(200, { success: true, token: 'tok-A' }); }
@@ -166,7 +170,7 @@ async function trinhDuyet(pw) {
       k(`B1 [${rong}] Kim Cương: "Từ 600.000đ / 6 tháng" (gói rẻ nhất từ giaCot); hạng thử → thẻ hồng`, /Từ 600\.000đ \/ 6 tháng/.test(await tx(kc)) && /Từ 50\.000đ \/ tháng/.test(await tx(hong)), `${await tx(kc)} | ${await tx(hong)}`);
       const tt = await vang.evaluate((e) => ({ role: e.getAttribute('role'), ti: e.getAttribute('tabindex'), aria: e.getAttribute('aria-label') }));
       k(`B1 [${rong}] thẻ bán là NÚT: role="button", tabindex 0, aria-label đọc hạng, giảm, giá, xem chi tiết`, tt.role === 'button' && tt.ti === '0' && /^Thẻ Vàng, giảm 10%, từ 100\.000đ \/ tháng, xem chi tiết$/.test(tt.aria || ''), J(tt));
-      const chan = await vang.locator('.thv-chan').evaluate((e) => e.scrollWidth <= e.clientWidth + 1);
+      const chan = await vang.locator('.thv-chan').evaluate((e) => e.scrollWidth <= e.clientWidth + 1 && [...e.querySelectorAll('b')].every((b) => b.scrollWidth <= b.clientWidth + 1));
       k(`B1 [${rong}] dòng chân thẻ không tràn (Từ… / Xem chi tiết ›)`, chan);
       // C — chữ khắc chìm
       const ten = (l) => l.locator('.thv-ten span').evaluate((e) => { const c = getComputedStyle(e); return { mau: c.color, clip: c.webkitBackgroundClip || c.backgroundClip, anim: c.animationName }; });
@@ -196,6 +200,7 @@ async function trinhDuyet(pw) {
     // ── D: Tạo mật khẩu (Đăng nhập) ──
     them(`tao-mk-${rong}`, { rong, dn: false }, async ({ t, S }) => {
       await taoMk(t);
+      if (rong === 360) { const bad = await oNho(t); k('E3 [360] Tạo mật khẩu (hai ô): mọi ô nhập nhìn thấy ≥ 16px', bad.length === 0 && (await t.locator('input:visible').count()) >= 2, J(bad)); }
       k(`D2 [${rong}] bước Tạo mật khẩu có hai ô: "Mật khẩu" + "Nhập lại mật khẩu", cùng new-password, mỗi ô nút Hiện riêng`, (await dem(t, '#login #mat-khau-lai')) === 1 && (await t.locator('#login #mat-khau-lai').getAttribute('autocomplete')) === 'new-password' && /Nhập lại mật khẩu/.test(await chu(t, '#login form')) && (await dem(t, '#login .mk-hien')) === 2, await chu(t, '#login form'));
       const nut = t.locator('#login .checkout-btn', { hasText: 'Lưu mật khẩu & vào App' });
       const khoa = async () => (await nut.isDisabled());
@@ -234,6 +239,7 @@ async function trinhDuyet(pw) {
     S.coMk = true;
     await mo(t, '/taikhoan/matkhau');
     await t.waitForSelector('#matkhau #mk-cu');
+    await chup(t, 'gd1-doi-mk-ban-dau_390');
     k('D2 Đổi mật khẩu: ba ô — hiện tại, mới, NHẬP LẠI (#mk-lai, new-password)', (await dem(t, '#matkhau #mk-lai')) === 1 && (await t.locator('#mk-lai').getAttribute('autocomplete')) === 'new-password' && /Nhập lại mật khẩu/.test(await chu(t, '#matkhau form')));
     const nut = t.locator('#matkhau form').first().locator('button[type=submit]');
     await t.fill('#mk-cu', MK_CU); await t.fill('#mk-moi', MK);
@@ -243,10 +249,42 @@ async function trinhDuyet(pw) {
     k('D2 Đổi mật khẩu: khác nhau → "Hai mật khẩu chưa giống nhau", nút khoá', (await dem(t, '#matkhau .mk-lech')) === 1 && await nut.isDisabled());
     await t.fill('#mk-lai', MK);
     k('D2 Đổi mật khẩu: khớp → "Đã khớp", nút MỞ', (await dem(t, '#matkhau .mk-khop')) === 1 && !(await nut.isDisabled()));
+    await chup(t, 'gd1-doi-mk-khop_390');
     await nut.click();
     k('D3 Đổi mật khẩu: PUT /mat-khau thân CHỈ { mat_khau_moi, mat_khau_cu } — không ô nhập lại', await doi(t, async () => S.put.length === 1) && J(Object.keys(S.put[0]).sort()) === J(['mat_khau_cu', 'mat_khau_moi']) && S.put[0].mat_khau_moi === MK && S.put[0].mat_khau_cu === MK_CU, J(S.put));
     k('D3 Đổi mật khẩu: sau khi lưu cả ba ô được xoá', await doi(t, async () => (await t.locator('#mk-moi').inputValue()) === '' && (await t.locator('#mk-lai').inputValue()) === '' && (await t.locator('#mk-cu').inputValue()) === ''));
     k('D3 Đổi mật khẩu: không lưu mật khẩu ở kho trình duyệt', !(await kho(t)).includes(MK));
+  });
+
+  // ── D3: Back ở bước Tạo mật khẩu xoá cả hai ô; khách mới: bước "Thông tin của bạn" ──
+  them('tao-mk-back-390', { rong: 390, dn: false }, async ({ t }) => {
+    await taoMk(t);
+    await t.fill('#login #mat-khau-moi', MK); await t.fill('#login #mat-khau-lai', MK);
+    await t.goBack();
+    k('D3 Back ở bước Tạo mật khẩu → về bước 1 (không còn hai ô)', await doi(t, async () => (await dem(t, '#login #mat-khau-moi')) === 0 && (await dem(t, '#login #mat-khau')) === 1));
+    await t.getByText('Nhận mã qua Zalo', { exact: true }).first().click();
+    await t.waitForSelector('#login #ma'); await t.fill('#login #ma', '123456');
+    await t.locator('#login .checkout-btn', { hasText: 'Xác nhận' }).click();
+    await t.waitForSelector('#login #mat-khau-moi');
+    k('D3 vào lại bước Tạo mật khẩu → CẢ HAI ô rỗng (không giữ chữ cũ)', (await t.locator('#login #mat-khau-moi').inputValue()) === '' && (await t.locator('#login #mat-khau-lai').inputValue()) === '');
+  });
+  them('thong-tin-360', { rong: 360, dn: false, S0: { moi: true } }, async ({ t }) => {
+    await mo(t, '/dangnhap'); await nap_css(t);
+    await t.waitForSelector('#login #sdt'); await t.fill('#login #sdt', SDT);
+    await t.getByText('Nhận mã qua Zalo', { exact: true }).first().click();
+    await t.waitForSelector('#login #ma'); await t.fill('#login #ma', '123456');
+    await t.locator('#login .checkout-btn', { hasText: 'Xác nhận' }).click();
+    await t.waitForSelector('#login #ten');
+    const bad = await oNho(t);
+    k('E3 [360] Đăng nhập bước "Thông tin của bạn" (Tên, Địa chỉ): mọi ô nhập ≥ 16px; không tràn ngang', bad.length === 0 && (await t.locator('input:visible').count()) >= 2 && !(await tranNgang(t)), J(bad));
+  });
+  // ── Ưu đãi chưa đăng nhập: thẻ mời .the-moi dùng chung với Trang chủ nên 1a đổi cả ở đây ──
+  them('uu-dai-khach-390', { rong: 390, dn: false }, async ({ t }) => {
+    await mo(t, '/uudai'); await nap_css(t);
+    await doi(t, async () => (await dem(t, '.the-moi')) === 1);
+    const cot = await t.locator('.the-moi .card-bottom').evaluate((e) => getComputedStyle(e).flexDirection);
+    k('1a Ưu đãi chưa đăng nhập: thẻ mời cũng xếp dọc (dùng chung .the-moi); không tràn ngang', cot === 'column' && !(await tranNgang(t)), cot);
+    await chup(t, 'gd1-uu-dai-khach_390');
   });
 
   // ── Ưu đãi có thẻ Vàng (thẻ dùng chung — chữ khắc chìm áp mọi nơi) ──
@@ -273,6 +311,7 @@ async function trinhDuyet(pw) {
     await man('Đăng nhập (SĐT + mật khẩu)', '/dangnhap', '#login #mat-khau');
     await man('Menu (tìm món)', '/menu', '.search-box input');
     await man('Giỏ hàng (mã giảm)', '/giohang', '.promo-box input');
+    await man('Trang món (ghi chú)', '/mon/tra-luc-bao', '.note-in');
     await man('/admin (đăng nhập quản trị)', '/admin', '.cs-in');
   });
   them('co-chu-360-dn', { rong: 360, dn: true }, async ({ t, S }) => {
