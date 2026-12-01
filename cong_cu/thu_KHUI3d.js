@@ -259,7 +259,7 @@ async function trinhDuyet(pw) {
     k('B3 màn đăng nhập có dòng mã hoá đơn', /Đăng nhập để nhận điểm cho hoá đơn này/.test(await chu(t, '#login')));
     await t.locator('#sdt').fill('0909123456'); await t.locator('#login .mk-zalo').click();
     await t.locator('#ma').fill('123456'); await t.getByRole('button', { name: 'Xác nhận' }).click();
-    await t.waitForSelector('#login #mat-khau-moi'); await t.fill('#login #mat-khau-moi', 'matKhau1'); await t.locator('#login .checkout-btn').click(); await yen(t);
+    await t.waitForSelector('#login #mat-khau-moi'); await t.fill('#login #mat-khau-moi', 'matKhau1'); await t.fill('#login #mat-khau-lai', 'matKhau1'); await t.locator('#login .checkout-btn').click(); await yen(t);
     k('B3 đăng nhập xong → về /uudai, ô nhập mã điền sẵn AB12', new URL(t.url()).pathname === '/uudai' && (await t.locator('#ma-bill').inputValue()) === 'AB12', t.url());
   });
   await ca('qr-ma-dong-dn', { token: '' }, async (t) => {

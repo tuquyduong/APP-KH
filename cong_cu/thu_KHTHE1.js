@@ -367,14 +367,14 @@ async function trinhDuyet(pw) {
     k('D4 CR bấm nhắc → /uudai/hang?h=2', await doi(t, async () => /\/uudai\/hang\?h=2$/.test(t.url())));
     await mo(t, '/menu');
     await doiChu(t, '#catalog .cat-tiles', /Thẻ thành viên/);
-    k('E1 CR Menu có ô "Thẻ thành viên"; "Tất cả" có phần thẻ ở cuối "Thẻ Vàng — từ 79.000đ"', /Thẻ Vàng — từ 79\.000đ/.test(await chu(t, '#catGrid')));
+    k('E1 CR Menu có ô "Thẻ thành viên"; "Tất cả" có phần thẻ ở cuối (KH-GD-1: thẻ lớn "Từ 79.000đ / tháng")', /Từ 79\.000đ/i.test(await chu(t, '#catGrid')) && (await t.locator('#catGrid .thv.vang').count()) === 1);
     await t.locator('#catalog .search-box input').fill('the');
-    k('E1 CR tìm kiếm không ra thẻ', await doi(t, async () => !/Thẻ Vàng — từ/.test(await chu(t, '#catGrid'))));
+    k('E1 CR tìm kiếm không ra thẻ', await doi(t, async () => (await t.locator('#catGrid .thv').count()) === 0));
     await t.locator('#catalog .search-box input').fill('');
     await t.locator('#catalog .cat-tiles .ct', { hasText: 'Thẻ thành viên' }).click();
-    k('E1 CR chọn ô → /menu/the-thanh-vien, chỉ thẻ (không món)', await doi(t, async () => /\/menu\/the-thanh-vien$/.test(t.url())) && (await t.locator('#catGrid .pc-mini').count()) === 1 && !/Trà Lục Bảo/.test(await chu(t, '#catGrid')));
+    k('E1 CR chọn ô → /menu/the-thanh-vien, chỉ thẻ (không món)', await doi(t, async () => /\/menu\/the-thanh-vien$/.test(t.url())) && (await t.locator('#catGrid .thv').count()) === 1 && !/Trà Lục Bảo/.test(await chu(t, '#catGrid')));
     await chup(t, 'menu_the');
-    await t.locator('#catGrid .pc-mini').click();
+    await t.locator('#catGrid .thv').click();
     k('E1 CR bấm thẻ → /uudai/hang?h=2', await doi(t, async () => /\/uudai\/hang\?h=2$/.test(t.url())));
   });
   await trinh.close();

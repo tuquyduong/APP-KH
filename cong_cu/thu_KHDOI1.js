@@ -614,7 +614,7 @@ async function trinhDuyet(pw) {
     if (!(await t.locator('#login #sdt').count())) await t.getByText('Không phải bạn?', { exact: true }).click(); // KH-MK-1: máy nhớ số khách trước
     await t.fill('#sdt', sdt); await t.getByText('Nhận mã qua Zalo', { exact: true }).click();
     await t.waitForSelector('#ma'); await t.fill('#ma', '123456'); await t.getByRole('button', { name: 'Xác nhận' }).click();
-    await t.waitForSelector('#login #mat-khau-moi'); await t.fill('#login #mat-khau-moi', 'matKhau1'); await t.locator('#login .checkout-btn').click();
+    await t.waitForSelector('#login #mat-khau-moi'); await t.fill('#login #mat-khau-moi', 'matKhau1'); await t.fill('#login #mat-khau-lai', 'matKhau1'); await t.locator('#login .checkout-btn').click();
     await t.waitForFunction(() => !!localStorage.getItem('kh_token'));
   };
   const vaoKho = async (t) => { await diTrong(t, '/uudai/doi-qua'); await doi(t, async () => (await t.locator('#doiqua .dq-the').count()) === 6, 8000); await doiChu(t, '#doiqua .dq-hero', /điểm/); await t.waitForTimeout(400); /* GET /toi (khách đang giữ phiên) về */ };
