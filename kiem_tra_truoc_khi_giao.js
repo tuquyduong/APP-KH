@@ -66,6 +66,47 @@ k('K2 chỉ /api/kh (dinhDang.js) và /api/nd (kho nội dung) — mọi kiểu 
 const goiKhoNgoai = timMa(/\bgoiKho\b/g, (f) => !['src/api.js', 'src/noiDung/khoNoiDung.js'].includes(f)).map((m) => m.ra);
 const goiKhoLa = timMa(/\bgoiKho\((?!DIA_CHI_KHO\+duong,)/g, (f) => f === 'src/noiDung/khoNoiDung.js').map((m) => m.ra);
 k('K2b cửa kho goiKho chỉ ở kho nội dung, địa chỉ cố định', goiKhoNgoai.length === 0 && goiKhoLa.length === 0, goiKhoNgoai.concat(goiKhoLa).slice(0, 5).join(' · '));
+// K12 — CẦU NỐI App iPhone (KH-IOS-WEB-1, chủ quán 01.12; hợp đồng thiet_ke/HOP_DONG_CAU_NOI_IOS.md): chữ khung (Capacitor, webkit.messageHandlers, cordova,
+//       registerPlugin, __capacitor…) CHỈ ở src/iphone.js; App web KHÔNG import gói '@capacitor/…' (khung tiêm window.Capacitor — K6 giữ nguyên).
+const CAU_NOI = ['Capacitor', 'messageHandlers', 'cordova', 'registerPlugin', '__capacitor[A-Za-z0-9_$]*'];
+const cauNoiNgoai = timMa(tu(CAU_NOI), (f) => f !== 'src/iphone.js').map((m) => m.ra);
+const capImport = src.filter((f) => /\.(jsx?|mjs)$/.test(f) && /@capacitor\//.test(doc(f)));
+k('K12 cầu nối App iPhone chỉ ở src/iphone.js (không gói @capacitor/*)', cauNoiNgoai.length === 0 && capImport.length === 0, cauNoiNgoai.concat(capImport).slice(0, 5).join(' · '));
+// K12b — src/iphone.js chỉ gọi đúng các cặp plugin.hàm (và sự kiện addListener) có trong khối HOP_DONG_CAU_NOI_MAY_DOC của hợp đồng; lời gọi viết thẳng
+//       `Plugins.<Ten>.<ham>(` (có / không `?.`) — không `Plugins[...]`, không gán Plugins cho biến; ba số phiên bản bằng nhau: hợp đồng = CAU_NOI_PHIEN_BAN = public/cau_noi.json.
+//       Chưa có src/iphone.js → chỉ kiểm hợp đồng đọc được. Thêm hàm khung = chat sửa hợp đồng (tăng PHIEN_BAN theo luật mục 1 của hợp đồng).
+(() => {
+  const HD = 'thiet_ke/HOP_DONG_CAU_NOI_IOS.md';
+  let hd = null;
+  try {
+    const t = fs.readFileSync(path.join(GOC, HD), 'utf8');
+    const ban = Number((/^PHIEN_BAN:\s*(\d+)\s*$/m.exec(t) || [])[1]);
+    hd = JSON.parse(/<!-- HOP_DONG_CAU_NOI_MAY_DOC -->\s*```json\n([\s\S]*?)\n```/.exec(t)[1]);
+    if (hd.phien_ban !== ban) hd = { loi: `PHIEN_BAN ${ban} ≠ phien_ban khối máy đọc ${hd.phien_ban}` };
+  } catch (e) { hd = { loi: `không đọc được khối HOP_DONG_CAU_NOI_MAY_DOC ở ${HD}` }; }
+  const la = [];
+  if (hd.loi) la.push(hd.loi);
+  else if (maChay['src/iphone.js'] !== undefined) {
+    const goi = new Set(), nghe = new Set();
+    for (const h of hd.ham) {
+      for (const [p, m] of h.goi || []) goi.add(`${p}.${m}`);
+      for (const [p, s] of h.nghe || []) nghe.add(`${p}:${s}`);
+    }
+    const m = maChay['src/iphone.js'];
+    const tong = [...m.matchAll(/(?<![A-Za-z0-9_$])Plugins(?![A-Za-z0-9_$])/g)].length;
+    const dung = [...m.matchAll(/(?<![A-Za-z0-9_$])Plugins\??\.([A-Za-z_$][A-Za-z0-9_$]*)\??\.([A-Za-z_$][A-Za-z0-9_$]*)\s*\(\s*(?:(["'`])([^"'`]*)\3)?/g)];
+    if (dung.length !== tong) la.push(`${tong - dung.length} chỗ dùng Plugins không viết thẳng "Plugins.<Ten>.<ham>("`);
+    for (const x of dung) {
+      if (x[2] === 'addListener') { if (!nghe.has(`${x[1]}:${x[4]}`)) la.push(`nghe ${x[1]} "${x[4] || '?'}" ngoài hợp đồng`); }
+      else if (!goi.has(`${x[1]}.${x[2]}`)) la.push(`gọi ${x[1]}.${x[2]} ngoài hợp đồng`);
+    }
+    const so = Number((/(?<![A-Za-z0-9_$])CAU_NOI_PHIEN_BAN\s*=\s*(\d+)/.exec(doc('src/iphone.js')) || [])[1]);
+    let tep = NaN;
+    try { tep = JSON.parse(fs.readFileSync(path.join(GOC, 'public/cau_noi.json'), 'utf8')).cau_noi; } catch { /* thiếu */ }
+    if (!(so === hd.phien_ban && tep === hd.phien_ban)) la.push(`phiên bản lệch: hợp đồng ${hd.phien_ban} · CAU_NOI_PHIEN_BAN ${so} · public/cau_noi.json ${tep}`);
+  }
+  k('K12b src/iphone.js chỉ gọi khung theo hợp đồng cầu nối, cùng phiên bản', la.length === 0, la.slice(0, 5).join(' · '));
+})();
 // K2c — không viết chữ kiểu giấu (dựng chữ từ mã số / base64 / chạy chữ thành mã): bộ kiểm không đọc được thì không được dùng. Cần thật → chat thêm vào CHO_GIAU.
 const CHO_GIAU = { decodeURIComponent: ['src/duongDan.js'] };
 const giau = timMa(tu(['fromCharCode', 'fromCodePoint', 'atob', 'btoa', 'eval', 'Function', 'unescape', 'decodeURI', 'decodeURIComponent']))

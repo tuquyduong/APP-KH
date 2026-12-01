@@ -4,6 +4,10 @@
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
 ## 01.12.2026
+- **App iPhone (KH-IOS, chủ quán chốt "1a 2a 3a" thư `thiet_ke/trao_doi/TRA_LOI_APPKH_IOS_01122026.md`; nộp Apple T2 07.12):** App KH làm 4 việc — KH-IOS-WEB-1 (khung `src/iphone.js` theo hợp đồng cầu nối v1, nhắc việc trên máy, link ngoài, không sw / không /admin trong khung; GỘP tối CN 06.12 cùng POS), KH-IOS-WEB-2 (xoá tài khoản +
+  chính sách riêng tư + hỗ trợ + apple-app-site-association; chờ POS XOA-TK-1), KH-TB-WEB (thông báo đẩy; chờ THONG-BAO-1, cầu nối v2), KH-IOS-WEB-3 (chuyển dữ liệu bằng TỆP —
+  không mã hoá, không mạng; gộp sau khi nộp). Hợp đồng cầu nối `thiet_ke/HOP_DONG_CAU_NOI_IOS.md` v1: chủ = App KH; hàm 1–8 + 13 (`layViTri`, câu xin quyền chủ quán chốt
+  16:20); bỏ CapacitorHttp (POS mở CORS `capacitor://localhost`); bộ kiểm K12 / K12b. Credit dư tới 16:00 02.12 → mở ngay tối 01.12, chạy song song GD-1 / MUA-3 trên nhánh.
 - **Giao diện (KH-GD-1, chủ quán duyệt trang "Sửa giao diện App" + "Thẻ Vàng và Kim Cương"):** "1a 2a 3a 4a 5a · Vàng chìm · Kim Cương chìm" — thẻ mời Trang chủ xếp dọc;
   ô bị khoá nhoè hẳn + nhãn ở đáy; Menu › Thẻ thành viên một cột, thẻ lớn dùng chung (KH-THE-3) + "Giá thẻ / Từ X / tháng" + "Xem chi tiết ›"; chữ tên hạng Vàng và
   Kim Cương KHẮC CHÌM vào mặt thẻ, cùng chất thẻ, vệt sáng lướt chậm (13 màu duyệt ngoại lệ, chỉ ở `src/giaoDien/chu_hang.css`); thêm ô "Nhập lại mật khẩu" ở Tạo +

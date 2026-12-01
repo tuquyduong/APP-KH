@@ -1,7 +1,7 @@
 {
   "he": "APP-KH",
   "tep_nay_thuoc_ve": "Kho App KH (tuquyduong/APP-KH · Cloudflare · tuquyduong.com) — dat o goc, ngang hang package.json",
-  "phien_ban_so": 74,
+  "phien_ban_so": 75,
   "cap_nhat": "2026-12-01",
   "cach_dung": "Nguon su that duy nhat ve tien do App KH. May khong ghi so: chu quan ghi bang script chat soan (kiem dung phien_ban_so truoc khi ghi). Viec phia POS ghi o TIEN_DO_POS.json kho POS.",
   "viec": [
@@ -1016,6 +1016,56 @@
       "han": "2026-12-03",
       "ten": "Sua giao dien: the moi Trang chu xep doc; o bi khoa nhoe + nhan o day; Menu > The thanh vien mot cot the lon dung chung (KH-THE-3) + Gia the / Xem chi tiet; chu ten hang Vang + Kim Cuong khac chim (chu_hang.css); nhap lai mat khau o Tao + Doi mat khau; moi o nhap 16px, nhan 13px, dong nhac 12px",
       "ghi_chu": "01.12 chu quan bao loi tren dien thoai (the moi chu mot chu mot dong; o Ke hoach lo chu; the Menu chu to manh; tao mat khau mot o; kiem font) -> chat chup App that + de xuat (artifact Fz1UarCXqv2NnoAXnSSzk8, QMiec8JkQhP4L7FsPbUGnp) -> chu quan chot \"1a 2a 3a 4a 5a · Vang chim · Kim Cuong chim\"; bac ban dap noi 3D (canh day + bong do) | K9: 13 mau chu khac chim chat them vao DUYET_NGOAI_DEMO chi cho src/giaoDien/chu_hang.css (may khong sua kiem_tra) | MO (Sonnet, khong cho duyet ke hoach); phieu + CSS mau + anh o viec/KH-GD-1/"
+    },
+    {
+      "ma": "KH-IOS-WEB-1",
+      "loai": "Th",
+      "model": "Sonnet",
+      "trang_thai": "dang_mo",
+      "phu_thuoc": [
+        "KH-MK-1"
+      ],
+      "ngay": "2026-12-01",
+      "han": "2026-12-06",
+      "ten": "App web trong khung App iPhone: src/iphone.js theo hop dong cau noi v1 (ham 1-8 + 13), nhac viec tren may (nhacMay.js), link ngoai qua mot bo nghe bam chung, khong sw / khong /admin trong khung, Phien ban o Tai khoan; ngoai khung Y HET web",
+      "ghi_chu": "01.12 toi chu quan chot \"1a 2a 3a\" (thu TRA_LOI_APPKH_IOS_01122026) + credit du toi 16:00 02.12 -> mo ngay, chi tren nhanh, GOP toi CN 06.12 cung POS XOA-TK-1 | hop dong thiet_ke/HOP_DONG_CAU_NOI_IOS.md v1 + K12/K12b chat them (11 ca thu dung) | D5: sau khi KH-MUA-3 gop, chat gop main vao nhanh roi may noi nut GPS dung layViTri() trong khung | MO (Sonnet, khong cho duyet ke hoach)"
+    },
+    {
+      "ma": "KH-IOS-WEB-2",
+      "loai": "T",
+      "model": "Sonnet",
+      "trang_thai": "cho",
+      "phu_thuoc": [
+        "POS XOA-TK-1 (ban chot o \"Da hen\")",
+        "KH-CF-1 tuquyduong.com"
+      ],
+      "ngay": "2026-12-01",
+      "ten": "Xoa tai khoan (web + iPhone, hien.xoaTK TAT toi khi POS gop, BAT truoc khi nop) + trang Chinh sach rieng tu + Ho tro + public/.well-known/apple-app-site-association",
+      "ghi_chu": "Ma loi POS: MAT_KHAU_SAI / MA_SAI / MA_HET_HAN + CON_DON_DANG_LAM 409, XAC_NHAN_SAI 400, TK_GIA_DINH 409; xac nhan bang mat_khau hoac ma; truoc-khi-xoa them diem, voucher_chua_dung (thu POS 01.12c) | chinh sach ghi: du lieu da xoa co the con trong ban sao luu toi da 12 thang; vi tri chi lay khi bam nut lay dia chi giao | cua POS chua vao hop dong -> DA_HEN_POS (K8)"
+    },
+    {
+      "ma": "KH-TB-WEB",
+      "loai": "Th",
+      "model": "Opus",
+      "trang_thai": "cho",
+      "phu_thuoc": [
+        "POS THONG-BAO-1",
+        "cau noi v2"
+      ],
+      "ngay": "2026-12-01",
+      "ten": "Thong bao \"don san sang\": dang ky may nhan (Apple qua iphone.js v2, Web Push qua sw.js cho web / Android), cong tac tung loai, cham tin mo Theo doi don",
+      "ghi_chu": "POS gui chu san + loai don_san_sang + ma_don; chi don App nhan tai quan (thu POS 01.12c)"
+    },
+    {
+      "ma": "KH-IOS-WEB-3",
+      "loai": "Th",
+      "model": "Sonnet",
+      "trang_thai": "dang_mo",
+      "phu_thuoc": [],
+      "ngay": "2026-12-01",
+      "han": "2026-12-08",
+      "ten": "Chuyen du lieu tren may bang TEP: Luu du lieu ra tep (web) / Nhap du lieu tu tep (web + App iPhone) — khong ma hoa, khong mang, dung khach moi nhap",
+      "ghi_chu": "01.12 toi mo cung WEB-1, chi tren nhanh; gop SAU khi nop Apple (>= 08.12) | CLAUDE.md §8 da ghi ngoai le | dung TaiKhoan.jsx voi WEB-1 -> chat gop main vao nhanh truoc khi gop"
     }
   ]
 }
