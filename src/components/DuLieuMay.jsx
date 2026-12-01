@@ -28,7 +28,9 @@ function taiVe(tep) {
 /** Có bảng Chia sẻ của máy (Lưu vào Tệp / AirDrop) thì dùng; không thì (hoặc bảng lỗi, không phải khách bấm huỷ) tải về. */
 function giaoTep(noiDung, ten) {
   const tep = new File([noiDung], ten, { type: 'application/json' });
-  if (navigator.canShare && navigator.canShare({ files: [tep] })) { navigator.share({ files: [tep] }).catch((e) => { if (e && e.name !== 'AbortError') taiVe(tep); }); return; }
+  if (navigator.canShare && navigator.canShare({ files: [tep] })) {
+    try { navigator.share({ files: [tep] }).catch((e) => { if (e && e.name !== 'AbortError') taiVe(tep); }); return; } catch { /* máy cũ ném ngay: rơi về tải về */ }
+  }
   taiVe(tep);
 }
 
@@ -36,7 +38,12 @@ export default function DuLieuMay({ sdt }) {
   const [buoc, datBuoc] = useState(null); // null | { luu } | { nhap: { du_lieu, ngay } } | { loi: 'MÃ' }
   const oTep = useRef(null);
   const dong = () => datBuoc(null);
-  const moLuu = () => datBuoc(Object.keys(JSON.parse(taoTepDuLieu(localStorage, sdt, bayGio())).du_lieu).length ? { luu: true } : { loi: 'TRONG' });
+  const moLuu = () => {
+    const tep = taoTepDuLieu(localStorage, sdt, bayGio());
+    if (!Object.keys(JSON.parse(tep).du_lieu).length) datBuoc({ loi: 'TRONG' });
+    else if (new TextEncoder().encode(tep).length > TEP_TOI_DA) datBuoc({ loi: 'TEP_LON' }); // không tạo ra tệp mà chính App sẽ từ chối nhập
+    else datBuoc({ luu: true });
+  };
   const luu = () => { giaoTep(taoTepDuLieu(localStorage, sdt, bayGio()), tenTep(bayGio())); dong(); };
   const docTep = async (e) => {
     const tep = e.target.files && e.target.files[0];

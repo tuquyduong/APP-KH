@@ -95,6 +95,9 @@ const MOI = { kh_token: 'MOI-TOKEN', kh_sdt_may: SDT_A, kh_gio: 'MOI-GIO', kh_do
     const may5 = kho({ kh_kehoach: '{"cu":1}', kh_chu: dvA });
     const setGoc = may5.setItem; may5.setItem = (x, v) => { if (x === 'kh_tracnghiem') throw new Error('QuotaExceeded'); setGoc(x, v); };
     k('A3 kho hỏng giữa chừng: trả 0, khoá đã ghi được trả lại như cũ, khoá chưa ghi không xuất hiện', cd.ghiDuLieu(may5, ok.du_lieu) === 0 && may5.d.kh_kehoach === '{"cu":1}' && !('kh_tracnghiem' in may5.d) && !('kh_dia_chi_giao' in may5.d));
+    const may6 = kho({ kh_chu: dvA });
+    const set6 = may6.setItem; may6.setItem = (x, v) => { if (x === 'kh_tracnghiem') throw new Error('QuotaExceeded'); set6(x, v); };
+    k('A3 kho trống + hỏng giữa chừng: khoá đã ghi bị GỠ (không thành chuỗi "null"), kho về như cũ', cd.ghiDuLieu(may6, ok.du_lieu) === 0 && !('kh_kehoach' in may6.d) && !('kh_tracnghiem' in may6.d) && Object.keys(may6.d).join() === 'kh_chu');
     const may4 = kho({ kh_chu: dvA, ...MOI });
     lm.xoaTatCa(may4);
     k('A3 Đăng xuất (xoaTatCa) xoá cả 3 khoá đã chuyển', cd.KHOA_CHUYEN.every((x) => !(x in may4.d)));
@@ -235,6 +238,24 @@ async function trinhDuyet(pw, cd, lm) {
     await nhapTep(t, 'x'.repeat(2 * 1024 * 1024 + 10));
     await t.getByText('quá 2 MB', { exact: false }).waitFor({ timeout: 6000 });
     k('B3 tệp quá 2 MB → câu "quá 2 MB", không ghi gì', (await doc_(t, 'kh_kehoach')) === null);
+  });
+  // (g) bảng Chia sẻ của máy: khách huỷ (AbortError) → không tải gì; lỗi khác → rơi về tải về
+  for (const [loiShare, coTai] of [['AbortError', false], ['NotAllowedError', true]]) {
+    await ca(gieo(SDT_A), SDT_A, async (t) => {
+      await t.addInitScript((ten) => { navigator.canShare = () => true; navigator.share = () => Promise.reject(Object.assign(new Error('x'), { name: ten })); }, loiShare);
+      let xuong = 0; t.on('download', () => { xuong++; });
+      await mo(t, '/taikhoan'); await t.getByText(LUU, { exact: true }).waitFor({ timeout: 8000 });
+      await t.getByText(LUU, { exact: true }).click(); await t.getByRole('button', { name: 'Lưu tệp' }).click(); await t.waitForTimeout(900);
+      k(`B2 bảng Chia sẻ báo ${loiShare}: ${coTai ? 'rơi về tải về' : 'khách huỷ → không tải gì'}`, (xuong > 0) === coTai);
+    });
+  }
+  // (h) dữ liệu máy làm tệp vượt 2 MB: báo ngay, không tạo tệp mà chính App từ chối nhập
+  await ca(gieo(SDT_A, { kh_kehoach: JSON.stringify('a'.repeat(2.2 * 1024 * 1024)) }), SDT_A, async (t) => {
+    let xuong = 0; t.on('download', () => { xuong++; });
+    await mo(t, '/taikhoan'); await t.getByText(LUU, { exact: true }).waitFor({ timeout: 8000 });
+    await t.getByText(LUU, { exact: true }).click();
+    await t.getByText('quá 2 MB', { exact: false }).waitFor({ timeout: 6000 });
+    k('B2 dữ liệu máy làm tệp > 2 MB: báo "quá 2 MB", không có bảng Lưu tệp, không tải gì', xuong === 0 && !(await chu(t)).includes('Lưu tệp'));
   });
   await trinh.close();
 }

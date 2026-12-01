@@ -17,12 +17,17 @@ DOT_BIEN = [
     ('VS-GHI-KHOA-LA', HAM, "const loc = (du) => Object.fromEntries(KHOA_CHUYEN.filter((x) => laDoiTuong(du) && Object.prototype.hasOwnProperty.call(du, x) && laChuoiJson(du[x]))",
      "const loc = (du) => Object.fromEntries(Object.keys(laDoiTuong(du) ? du : {}).filter((x) => laChuoiJson(du[x]))", False),
     ('VS-GHI-DO-KHONG-HOAN-TAC', HAM, "Object.entries(cu).forEach(([x, v]) => { try { if (v === null) lay(k).removeItem(x); else lay(k).setItem(x, v); } catch { /* kho chặn */ } });", "", False),
+    ('VS-HOAN-TAC-GHI-CHUOI-NULL', HAM, "if (v === null) lay(k).removeItem(x); else lay(k).setItem(x, v);", "lay(k).setItem(x, v);", False),
+    ('VS-DUNG-OBJECT-HASOWN', HAM, "Object.prototype.hasOwnProperty.call(du, x)", "Object.hasOwn(du, x)", False),
     ('BV-GIOI-HAN-2-MB', HAM, "  if (new TextEncoder().encode(String(chuoi)).length > TEP_TOI_DA) return { loi: 'TEP_LON' };\n", "", False),
     ('BV-KHOA-CHUYEN-KHONG-BI-XOA-KHI-DANG-XUAT', LUU, "KHOA_KE_HOACH, KHOA_DIA_CHI_GIAO];", "KHOA_KE_HOACH];", False),
     ('BV-AN-NUT-LUU-TRONG-APP-IPHONE', MAN, "{!trongAppIphone() && <Dong ten=\"dl.luu\"", "{<Dong ten=\"dl.luu\"", False),
     ('BV-CHO-LUU-NHAP-KHI-CHUA-BIET-KHACH', MAN, "if (!dauVet(sdt)) return null;", "", False),
     ('BV-BANG-XAC-NHAN-LUU', MAN, "phu=\"dl.luu.phu\" chon={moLuu}", "phu=\"dl.luu.phu\" chon={luu}", True),
     ('VS-GHI-TRUOC-KHI-DONG-Y', MAN, "else datBuoc({ nhap: ket });", "else { ghiDuLieu(localStorage, ket.du_lieu); datBuoc({ nhap: ket }); }", True),
+    ('BV-SHARE-LOI-KHONG-TAI-VE', MAN, "navigator.share({ files: [tep] }).catch((e) => { if (e && e.name !== 'AbortError') taiVe(tep); });", "navigator.share({ files: [tep] }).catch(() => {});", True),
+    ('VS-SHARE-HUY-VAN-TAI-VE', MAN, "if (e && e.name !== 'AbortError') taiVe(tep);", "taiVe(tep);", True),
+    ('BV-CHAN-TEP-LON-KHI-LUU', MAN, "else if (new TextEncoder().encode(tep).length > TEP_TOI_DA) datBuoc({ loi: 'TEP_LON' });", "", True),
     ('BV-TAI-LAI-SAU-KHI-NHAP', MAN, "window.location.reload();", "datBuoc(null);", True),
 ]
 
