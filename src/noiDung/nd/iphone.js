@@ -5,7 +5,7 @@ const c = (khoa, ten, macDinh, bien, loai = 'chu') => ({ khoa, man: M, ten, loai
 const bat = (khoa, ten) => ({ khoa, man: M, ten, loai: 'battat', macDinh: true });
 
 export const IPHONE = [
-  // ----- nội dung thông báo nhắc việc (hiện trên màn hình khoá — không ghi chữ về sức khoẻ) -----
+  // ----- nội dung thông báo nhắc việc (hiện trên màn hình khoá; tiêu đề = tên việc khách tự gõ hoặc chữ trung tính của Kế hoạch — "Đến giờ uống thuốc", "Lời nhắc của bạn" — không tên thuốc, không chữ kinh / chu kỳ) -----
   c('ip.nhac.coGio', 'Nhắc trên điện thoại · nội dung nhắc việc có giờ', 'Lúc {gio} · {ngay}', ['gio', 'ngay']),
   c('ip.nhac.caNgay', 'Nhắc trên điện thoại · nội dung nhắc việc cả ngày', 'Cả ngày · {ngay}', ['ngay']),
   // ----- dải ở màn Kế hoạch -----

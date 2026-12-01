@@ -52,7 +52,7 @@ const datCap = (c) => { globalThis.window = c ? { Capacitor: c.cap } : {}; };
 /** Chạy f với setTimeout 16000 ms rút còn 30 ms (ghi lại các độ trễ đã xin). */
 async function nhanhHen(f) {
   const g = globalThis.setTimeout, ms = [];
-  globalThis.setTimeout = (fn, t, ...r) => { ms.push(t); return g(fn, t === 16000 ? 30 : t, ...r); };
+  globalThis.setTimeout = (fn, t, ...r) => { ms.push(t); return g(fn, t === 16000 || t === 10000 ? 30 : t, ...r); };
   try { return [await f(), ms]; } finally { globalThis.setTimeout = g; }
 }
 const treo = () => new Promise(() => {});
@@ -246,6 +246,47 @@ const lap = (n, f) => Array.from({ length: n }, (_, i) => f(i));
     const [r, ms] = await nhanhHen(() => trongGiay(I.layViTri(), 2000));
     return [J(r) === '{"loi":"HET_GIO"}' && ms.includes(16000), J(r) + ' ' + J(ms)];
   });
+  await thu('A3 layViTri: hẹn giờ 16 s KHÔNG bao hộp thoại xin quyền — khách trả lời quyền chậm hơn hẹn giờ vẫn lấy được vị trí (không HET_GIO, không lấy vị trí hai lần)', async () => {
+    const c = capGia({ ham: { 'Geolocation.checkPermissions': () => Promise.resolve({ location: 'prompt' }), 'Geolocation.requestPermissions': () => new Promise((x) => setTimeout(() => x({ location: 'granted' }), 150)) } });
+    datCap(c); const I = await napMoi('src/iphone.js');
+    const [r] = await nhanhHen(() => trongGiay(I.layViTri(), 3000)); // hẹn giờ rút còn 30 ms, quyền trả lời sau 150 ms
+    return [r.lat === 10.77 && c.goiTen('Geolocation.getCurrentPosition').length === 1, J(r)];
+  });
+  await thu('A3 layViTri: lỗi ở checkPermissions / requestPermissions cũng đọc theo bảng mã (định vị máy tắt = KHONG_HO_TRO · từ chối = TU_CHOI · lạ = LOI)', async () => {
+    const sai = [];
+    for (const [mu, e, mong] of [['check', new Error('Location services are not enabled'), 'KHONG_HO_TRO'], ['check', new Error('chuyện lạ'), 'LOI'], ['xin', new Error('User denied location permission'), 'TU_CHOI'], ['xin', new Error('Location services are not enabled'), 'KHONG_HO_TRO']]) {
+      const c = capGia({ ham: { 'Geolocation.checkPermissions': () => (mu === 'check' ? Promise.reject(e) : Promise.resolve({ location: 'prompt' })), 'Geolocation.requestPermissions': () => Promise.reject(e) } });
+      datCap(c); const I = await napMoi('src/iphone.js');
+      const [r] = await nhanhHen(() => I.layViTri());
+      if (r.loi !== mong) sai.push(`${mu}:${e.message}→${J(r)} (mong ${mong})`);
+    }
+    return [sai.length === 0, sai.join(' | ')];
+  });
+  await thu('A1 dongBoNhacMay: một lời gọi plugin treo không chặn các lần sau — đăng xuất ([]) vẫn huỷ nhắc cũ sau hẹn giờ 10 s (xếp hàng có hẹn giờ)', async () => {
+    let lan = 0;
+    const c = capGia({ cho: [5], ham: { 'LocalNotifications.getPending': () => (++lan === 1 ? treo() : Promise.resolve({ notifications: [{ id: 5 }] })) } });
+    datCap(c); const I = await napMoi('src/iphone.js');
+    const [[r1, r2]] = await nhanhHen(async () => { const a = I.dongBoNhacMay([NHAC(1)]), b = I.dongBoNhacMay([]); return [await trongGiay(a, 2000), await trongGiay(b, 2000)]; });
+    return [J(r1) === '{"loi":"HET_GIO"}' && J(r2) === '{"da_dat":0}' && c.goiTen('LocalNotifications.cancel').length === 1, `${J(r1)} ${J(r2)}`];
+  });
+  await thu('A5 bộ nghe bấm (Node, sự kiện giả): link tel: → preventDefault + openUrl ; khung báo lỗi → đi như web (location.href) ; link cùng máy chủ / tuquyduong.com / http → không đụng', async () => {
+    const dsNghe = [];
+    globalThis.document = { addEventListener: (t, f) => dsNghe.push([t, f]), removeEventListener() {} };
+    try {
+      const baiBam = async (href, ham) => {
+        const c = capGia({ ham }); globalThis.window = { Capacitor: c.cap, location: { host: 'localhost', href: 'capacitor://localhost/menu' } };
+        dsNghe.length = 0;
+        const I = await napMoi('src/iphone.js'); const tat = I.batDauKhung({ moDuong: () => {} });
+        const e = { defaultPrevented: false, target: { closest: () => ({ href }) }, preventDefault() { this.defaultPrevented = true; } };
+        dsNghe.find((x) => x[0] === 'click')[1](e);
+        await new Promise((x) => setTimeout(x, 30)); tat();
+        return { chan: e.defaultPrevented, mo: c.goiTen('AppLauncher.openUrl').map((g) => g[1].url), chuyen: globalThis.window.location.href };
+      };
+      const a = await baiBam('tel:0900111222', {}), b = await baiBam('https://zalo.me/1', { 'AppLauncher.openUrl': () => Promise.reject(new Error('hỏng')) });
+      const c = await baiBam('https://tuquyduong.com/uudai', {}), d = await baiBam('capacitor://localhost/menu', {}), e = await baiBam('http://x.example/y', {});
+      return [a.chan && J(a.mo) === '["tel:0900111222"]' && a.chuyen === 'capacitor://localhost/menu' && b.chan && b.chuyen === 'https://zalo.me/1' && [c, d, e].every((x) => !x.chan && x.mo.length === 0), J([a, b, c, d, e])];
+    } finally { delete globalThis.document; }
+  });
   await thu('A3 layViTri: lỗi của plugin → hết giờ = HET_GIO · định vị cả máy tắt = KHONG_HO_TRO · bị từ chối giữa chừng = TU_CHOI · lỗi khác = LOI', async () => {
     const bang = [
       [{ code: 'TIMEOUT', message: 'Timeout expired' }, 'HET_GIO'], [new Error('Location request timed out'), 'HET_GIO'],
@@ -397,8 +438,13 @@ const lap = (n, f) => Array.from({ length: n }, (_, i) => f(i));
 
   // ----- B (đọc nguồn — phần chắc chắn không cần trình duyệt) -----
   await thu('B1/B2/B3/B4 nguồn: App.jsx gọi batDauKhung + baoGoiSanSang + khiQuayLaiApp ; dangKySW.js · QuanTri.jsx · TaiKhoan.jsx dùng iphone.js', async () => {
-    const a = docTho('src/App.jsx'), sw = docTho('src/dangKySW.js'), qt = docTho('src/pages/QuanTri.jsx'), tk = docTho('src/pages/TaiKhoan.jsx');
-    return [/batDauKhung/.test(a) && /baoGoiSanSang/.test(a) && /khiQuayLaiApp/.test(a) && /iphone\.js/.test(sw) && /iphone\.js/.test(qt) && /thongTinKhung/.test(tk), ''];
+    // bỏ chú thích trước khi dò (một chú thích có chữ khoá không được làm ca xanh); nối dây thật còn được kiểm trong Chromium ở phần 2
+    const bo = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1');
+    const a = bo(docTho('src/App.jsx')), sw = bo(docTho('src/dangKySW.js')), qt = bo(docTho('src/pages/QuanTri.jsx')), tk = bo(docTho('src/pages/TaiKhoan.jsx')), dk = bo(docTho('src/components/dungKeHoach.js'));
+    const loi = [[/useEffect\(\(\) => \{ baoGoiSanSang\(\);[^\n]*batDauKhung\(\{ moDuong/.test(a), 'App: baoGoiSanSang + batDauKhung trong useEffect'], [/khiQuayLaiApp\(\(dangMo\) =>/.test(a), 'App: khiQuayLaiApp'],
+      [/if \(trongAppIphone\(\)\) \{[^}]*getRegistrations\(\)[^}]*unregister/.test(sw), 'dangKySW: gỡ bản cũ trong khung'], [/return trongAppIphone\(\) \? <VeTrangChu \/>/.test(qt), 'QuanTri: VeTrangChu'],
+      [/<PhienBanApp \/>/.test(tk) && /thongTinKhung\(\)\.then/.test(tk), 'TaiKhoan: PhienBanApp'], [/if \(ok\) dongBoNhac\(moi\)/.test(dk) && /if \(ok\) dongBoNhac\(KHONG\)/.test(dk), 'dungKeHoach: luu / xoaHet gọi dongBoNhac']].filter(([dung]) => !dung).map(([, ten]) => ten);
+    return [loi.length === 0, loi.join(' | ')];
   });
 
   console.log('Phần 2 — App thật trong Chromium');
@@ -633,7 +679,17 @@ async function trinhDuyet(pw) {
     await di('LN', 'localNotificationActionPerformed', { notification: { extra: { duong_dan: '/kehoach/uongthuoc' } } });
     k('A5 chạm nhắc thuốc /kehoach/uongthuoc → tiện ích Uống thuốc', (await duong()) === '/kehoach/uongthuoc', await duong());
     await di('App', 'appUrlOpen', { url: 'https://tuquyduong.com/uudai?ma=ab12cd' });
-    k('A5 Universal Link kèm ?ma= → vào Ưu đãi và mã bị xoá khỏi thanh địa chỉ (§7)', (await duong()) === '/uudai', await duong());
+    const maDien = await t.evaluate(() => { const i = document.querySelector('#ma-bill'); return i ? i.value : null; });
+    k('A5 Universal Link kèm ?ma= → vào Ưu đãi, mã bị xoá khỏi thanh địa chỉ (§7) và được giữ để nhận điểm (ô nhận điểm điền sẵn AB12CD)', (await duong()) === '/uudai' && maDien === 'AB12CD', `${await duong()} ${maDien}`);
+    await di('App', 'appUrlOpen', { url: 'https://tuquyduong.com/uudai/hang?h=2&lạ=1' });
+    k('A5 appUrlOpen giữ tham số truy vấn hợp lệ của trang (/uudai/hang?h=2), bỏ tham số lạ', (await duong()) === '/uudai/hang?h=2', await duong());
+    await di('LN', 'localNotificationActionPerformed', { notification: { extra: { duong_dan: '/.//evil.example' } } });
+    k('A5 chạm nhắc "/.//evil.example" → bỏ qua (không pushState ra ngoài)', (await duong()) === '/uudai/hang?h=2', await duong());
+    await di('App', 'appUrlOpen', { url: 'https://tuquyduong.com/admin' });
+    k('A5 appUrlOpen /admin → về Trang chủ (không có khu quản trị trong khung), không màn trống', (await duong()) === '/trangchu' && (await t.locator('.phone .screen.active').count()) >= 1, await duong());
+    await di('App', 'appUrlOpen', { url: 'https://tuquyduong.com/menu?ngay=2026-11-05' });
+    await di('App', 'appUrlOpen', { url: 'https://tuquyduong.com/kehoach' });
+    k('A5 ?ngay= ở trang không phải Kế hoạch không để lại cờ mở bảng ngày cho lần vào Kế hoạch sau', (await duong()) === '/kehoach' && (await t.locator('.sheet.show').count()) === 0, await duong());
   });
 
   for (const [ten, duong] of [['admin', '/admin'], ['admin-lichsu', '/admin/lichsu'], ['admin-kiemkhop', '/admin/kiemkhop'], ['admin-tiep', '/admin?tiep=%2Fmenu']]) {

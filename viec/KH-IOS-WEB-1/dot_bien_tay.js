@@ -25,6 +25,17 @@ const DOT_BIEN = [
   ['xin quyền ngay trong dongBoNhacMay thay vì TU_CHOI', 'src/iphone.js', "if (q.quyen !== 'cho_phep') return { loi: 'TU_CHOI' };", "if (q.quyen !== 'cho_phep') { const x = await xinQuyenNhacMay(); if (x.quyen !== 'cho_phep') return { loi: 'TU_CHOI' }; }", ''],
   ['quay lại App luôn phát thêm visibilitychange (không gom 1 giây)', 'src/App.jsx', 'if (thuCuoi < luc - GOM_QUAY_LAI_MS) document', 'if (true) document', 'quay-lai-app'],
   ['nhắc quá khứ vẫn được đặt (bỏ lọc moc > bây giờ)', 'src/iphone.js', 'return at && at.getTime() > Date.now() ?', 'return at ?', ''],
+  ['hẹn giờ 16 s bao cả hộp thoại xin quyền vị trí (vòng soát 1)', 'src/iphone.js', 'const v = await chiChoDen(goi(() => khung().Plugins.Geolocation.getCurrentPosition({ enableHighAccuracy: true, timeout: VI_TRI_PLUGIN_MS, maximumAge: 0 }), maLoiViTri), HEN_VI_TRI_MS);', 'const v = await Promise.race([goi(() => khung().Plugins.Geolocation.getCurrentPosition({ enableHighAccuracy: true, timeout: VI_TRI_PLUGIN_MS, maximumAge: 0 }), maLoiViTri), new Promise((x) => setTimeout(() => x({ loi: "HET_GIO" }), 1))]);', ''],
+  ['checkPermissions lỗi vị trí đọc thành LOI (bỏ bảng mã ở lời gọi quyền)', 'src/iphone.js', 'const q = await goi(() => khung().Plugins.Geolocation.checkPermissions(), maLoiViTri);', 'const q = await goi(() => khung().Plugins.Geolocation.checkPermissions());', ''],
+  ['hàng đợi đồng bộ nhắc không có hẹn giờ (một lời gọi treo chặn đăng xuất)', 'src/iphone.js', 'hang.then(() => chiChoDen(dongBo(ds), HEN_DONG_BO_MS))', 'hang.then(() => dongBo(ds))', ''],
+  ['khiBam không dự phòng khi khung không mở được link', 'src/iphone.js', 'if (r && r.loi) window.location.href = a.href;', 'if (r && r.loi) { /* bỏ */ }', ''],
+  ['khiBam không preventDefault (link ngoài vẫn đi trong khung)', 'src/iphone.js', '  e.preventDefault();\n  // Khung', '  // Khung', ''],
+  ['moDuongKhung nhận cả đường dẫn ra ngoài ("/.//evil")', 'src/App.jsx', 'if (u.host !== window.location.host || !duongNoiBo(u.pathname)) return;', '', 'mo-tu-link'],
+  ['moDuongKhung mở /admin trong khung (bỏ nhánh quanTri)', 'src/App.jsx', 'if (dich.quanTri) { di(taoDuongDan(\'trangchu\')); return; }', '', 'mo-tu-link'],
+  ['moDuongKhung bỏ tham số truy vấn của trang (chỉ pathname)', 'src/App.jsx', 'di(dich.chuan);', 'di(u.pathname);', 'mo-tu-link'],
+  ['moDuongKhung bỏ nhánh ?ma= (mã nhận điểm rơi mất)', 'src/App.jsx', 'if (ma) { datMaCho(ma); di(taoDuongDan(\'uudai\')); return; }', '', 'mo-tu-link'],
+  ['lưu Kế hoạch không đồng bộ nhắc (bỏ dongBoNhac trong luu)', 'src/components/dungKeHoach.js', 'if (ok) dongBoNhac(moi);', '', 'tick-xoa-het'],
+  ['đồng bộ nhắc khi chưa biết khách (bỏ điều kiện daBiet — nhắc của người trước)', 'src/App.jsx', 'else if (daBiet) dongBoNhac(); }, [dangNhap, daBiet]);', 'else dongBoNhac(); }, [dangNhap, daBiet]);', 'khach-khac'],
 ];
 
 const chay = (ca) => {

@@ -35,7 +35,7 @@ function PhienBanApp() {
     return () => { huy = true; };
   }, []);
   if (!tt || !ndHien('hien.ip.phienBan')) return null;
-  return <div className="care-disclaimer" style={{ marginTop: 14 }} {...ndDau('ip.phienBan')}>{nd('ip.phienBan', { phienBan: tt.phien_ban_app, goi: String(tt.ma_goi_web).slice(0, 7) })}</div>;
+  return <div className="care-disclaimer" {...ndDau('ip.phienBan')}>{nd('ip.phienBan', { phienBan: tt.phien_ban_app, goi: String(tt.ma_goi_web).slice(0, 7) })}</div>;
 }
 
 export default function TaiKhoan({ luu, klLuu, moDon, moQR, moHoSo, moHoTro, moTracNghiem, moUuDai, moVi, moMatKhau, dangXuat }) {

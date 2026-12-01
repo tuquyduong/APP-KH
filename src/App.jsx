@@ -5,7 +5,7 @@ import { cuaToi, cuaDiem, cuaDon, cuaVoucher, CUA_KHACH, lamMoi, xoaKhoKhach, na
 import { dsGui, chamVoucher, CHON_RONG } from './voucherGio.js';
 import { docMaTuDiaChi, boMaKhoiDiaChi } from './maBill.js';
 import { dungDuongDan, viTriCuonKhiDoiMan } from './dieuHuong.js';
-import { taoDuongDan, slugMon, timMonTheoSlug, tieuDeTrang } from './duongDan.js';
+import { taoDuongDan, docDuongDan, slugMon, timMonTheoSlug, tieuDeTrang } from './duongDan.js';
 import { dungMenu } from './dungMenu.js';
 import { dungTracNghiem } from './dungTracNghiem.js';
 import { dungHeThong, dungNguCanhGia, NguCanhGia, khoGioVang } from './heThong.js';
@@ -60,7 +60,7 @@ import DoiQua from './pages/DoiQua.jsx';
 import QuaCuaToi from './pages/QuaCuaToi.jsx';
 import PhieuQua from './pages/PhieuQua.jsx';
 import { quenKeHoach, dongBoNhac, datNgayMo } from './components/dungKeHoach.js';
-import { batDauKhung, baoGoiSanSang, khiQuayLaiApp, dongBoNhacMay } from './iphone.js';
+import { batDauKhung, baoGoiSanSang, khiQuayLaiApp, dongBoNhacMay, duongNoiBo } from './iphone.js';
 import { docNgay } from './kehoach.js';
 import CheDoSua from './components/CheDoSua.jsx'; // Chế độ sửa của /admin (KH-ADMIN-1) — chỉ khi có vé quản trị
 import { coVe } from './noiDung/khoNoiDung.js';
@@ -230,10 +230,15 @@ export default function App() {
   // ── Khung App iPhone (KH-IOS-WEB-1; hợp đồng thiet_ke/HOP_DONG_CAU_NOI_IOS.md) — ngoài khung (Safari, Zalo, máy tính) mọi dòng dưới đây không làm gì ──
   // Mở từ liên kết (Universal Link, lối tắt biểu tượng) hoặc chạm nhắc việc: `?ngay=` → Kế hoạch mở bảng việc của ngày đó; `?ma=` (QR hoá đơn) → Ưu đãi nhận điểm, mã xoá khỏi địa chỉ (§7).
   const moDuongKhung = (p) => {
-    const u = new URL(p, window.location.origin), ngay = u.searchParams.get('ngay'), ma = docMaTuDiaChi(u.search);
+    const u = new URL(p, window.location.href);
+    if (u.host !== window.location.host || !duongNoiBo(u.pathname)) return; // chỉ đường dẫn nội bộ ("//…", "/.//…" bỏ)
+    const ngay = u.searchParams.get('ngay'), ma = docMaTuDiaChi(u.search);
     if (ma) { datMaCho(ma); di(taoDuongDan('uudai')); return; }
-    if (docNgay(ngay)) datNgayMo(ngay, true);
-    di(u.pathname);
+    u.searchParams.delete('ngay');
+    const dich = docDuongDan(u.pathname + u.search); // giữ tham số truy vấn hợp lệ của trang (vd /uudai/hang?h=2); duongDan.js bỏ tham số lạ
+    if (dich.quanTri) { di(taoDuongDan('trangchu')); return; } // khu quản trị không có trong khung (B3)
+    if (dich.trang === 'kehoach' && docNgay(ngay)) datNgayMo(ngay, true);
+    di(dich.chuan);
   };
   const moDuongMoi = useRef(moDuongKhung);
   moDuongMoi.current = moDuongKhung;

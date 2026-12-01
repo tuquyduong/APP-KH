@@ -6,6 +6,7 @@
 export const CAU_NOI_PHIEN_BAN = 1;
 const HEN_VI_TRI_MS = 16000; // hẹn giờ riêng: plugin tự hết giờ ở 15 s (VI_TRI_PLUGIN_MS), plugin không trả lời thì nút không treo
 const VI_TRI_PLUGIN_MS = 15000;
+const HEN_DONG_BO_MS = 10000; // mỗi lần đồng bộ nhắc chờ tối đa ngần này (plugin treo thì bỏ lần đó)
 const TOI_DA_NHAC = 60; // iOS giữ tối đa 64 nhắc chờ
 const HOST_APP = 'tuquyduong.com';
 const LINK_NGOAI = /^(tel:|mailto:|https:|zalo:)/i;
@@ -81,9 +82,9 @@ async function dongBo(ds) {
   return d.loi ? d : { da_dat: moi.length };
 }
 let hang = Promise.resolve(); // hai lần đồng bộ chồng nhau (huỷ hết rồi đặt lại) sẽ làm nhắc đã xoá sống lại → xếp hàng nối đuôi
-/** MỘT hàm đồng bộ: huỷ HẾT nhắc của App rồi đặt lại danh sách (≤ 60 nhắc đầu). `[]` = huỷ hết (đăng xuất / khách khác). */
+/** MỘT hàm đồng bộ: huỷ HẾT nhắc của App rồi đặt lại danh sách (≤ 60 nhắc đầu). `[]` = huỷ hết (đăng xuất / khách khác). Mỗi lần có hẹn giờ: một lời gọi plugin treo không chặn các lần sau (đăng xuất vẫn huỷ được). */
 export const dongBoNhacMay = trong((ds) => {
-  const kq = hang.then(() => dongBo(ds)).catch(() => ({ loi: 'LOI' }));
+  const kq = hang.then(() => chiChoDen(dongBo(ds), HEN_DONG_BO_MS)).catch(() => ({ loi: 'LOI' }));
   hang = kq;
   return kq;
 });
@@ -117,25 +118,30 @@ function maLoiViTri(e) {
   if (/services?|disabled|not enabled|unavailable/.test(m)) return 'KHONG_HO_TRO';
   return 'LOI';
 }
+/** Chờ `hua` tối đa `ms`; quá giờ → { loi: 'HET_GIO' } (kết quả muộn của plugin bị bỏ). */
+function chiChoDen(hua, ms) {
+  return new Promise((xong) => {
+    const hen = setTimeout(() => xong({ loi: 'HET_GIO' }), ms);
+    hua.then((r) => { clearTimeout(hen); xong(r); }, () => { clearTimeout(hen); xong({ loi: 'LOI' }); });
+  });
+}
 async function viTriTuKhung() {
-  const q = await goi(() => khung().Plugins.Geolocation.checkPermissions());
+  // Hẹn giờ 16 s CHỈ bao lần lấy vị trí (plugin không trả lời), KHÔNG bao hộp thoại xin quyền: khách đọc hộp thoại lâu rồi bấm Cho phép vẫn lấy được.
+  const q = await goi(() => khung().Plugins.Geolocation.checkPermissions(), maLoiViTri);
   if (q.loi) return q;
   if (q.location === 'denied') return { loi: 'TU_CHOI' }; // iOS không cho hỏi lại
   if (q.location !== 'granted') {
-    const x = await goi(() => khung().Plugins.Geolocation.requestPermissions({ permissions: ['location'] }));
+    const x = await goi(() => khung().Plugins.Geolocation.requestPermissions({ permissions: ['location'] }), maLoiViTri);
     if (x.loi) return x;
     if (x.location !== 'granted') return { loi: 'TU_CHOI' };
   }
-  const v = await goi(() => khung().Plugins.Geolocation.getCurrentPosition({ enableHighAccuracy: true, timeout: VI_TRI_PLUGIN_MS, maximumAge: 0 }), maLoiViTri);
+  const v = await chiChoDen(goi(() => khung().Plugins.Geolocation.getCurrentPosition({ enableHighAccuracy: true, timeout: VI_TRI_PLUGIN_MS, maximumAge: 0 }), maLoiViTri), HEN_VI_TRI_MS);
   if (v.loi) return v;
   const c = v.coords || {};
   return [c.latitude, c.longitude, c.accuracy].every(Number.isFinite) ? { lat: c.latitude, lng: c.longitude, sai_so_m: c.accuracy } : { loi: 'LOI' };
 }
 /** → { lat, lng, sai_so_m } | { loi } — chỉ gọi khi khách BẤM nút lấy vị trí (quyền chỉ xin lúc đó). */
-export const layViTri = trong(() => new Promise((xong) => {
-  const hen = setTimeout(() => xong({ loi: 'HET_GIO' }), HEN_VI_TRI_MS);
-  viTriTuKhung().catch(() => ({ loi: 'LOI' })).then((r) => { clearTimeout(hen); xong(r); });
-}));
+export const layViTri = trong(() => viTriTuKhung().catch(() => ({ loi: 'LOI' })));
 
 // ----- khởi động: nghe liên kết / chạm nhắc + MỘT bộ nghe bấm chung cho link ngoài -----
 function khiBam(e) {
@@ -146,7 +152,8 @@ function khiBam(e) {
   const ngoai = /^(tel|mailto|zalo):$/.test(u.protocol) || (u.protocol === 'https:' && u.host !== window.location.host && u.hostname !== HOST_APP && u.hostname !== `www.${HOST_APP}`);
   if (!ngoai) return;
   e.preventDefault();
-  moNgoai(a.href);
+  // Khung không mở được (thiếu plugin / lỗi) → đi như web thường, để nút gọi điện / Zalo / mail không chết âm thầm
+  moNgoai(a.href).then((r) => { if (r && r.loi) window.location.href = a.href; }, () => {});
 }
 /** MỘT hàm App gọi lúc khởi động. `moDuong(duong_dan)` mở đúng màn. Trả hàm gỡ. Ngoài khung: không làm gì. */
 export function batDauKhung({ moDuong }) {
