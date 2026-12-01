@@ -33,7 +33,7 @@ function dung(xuat) {
 }
 
 const SDT_A = '0901234567', SDT_B = '0912345678';
-const HOM_NAY = '2026-12-20';
+const HOM_NAY = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10); // ngày của máy chạy thử (giờ VN) — việc nằm trong khoảng App hiện
 const KE_HOACH = JSON.stringify({ v: 1, viec: [{ id: 'v1', ngay: HOM_NAY, gio: '', tieu: 'Uống thuốc bổ chiều', nhac: null, xong: false }] });
 const TRAC_NGHIEM = '{"gioiTinh":"nu","ngay":"2026-10-30 10:00:00"}';
 const DIA_CHI = JSON.stringify([{ dia_chi: '12 Lê Lợi, Quận 1', chi_tiet: 'Tầng 3', ma: 'DH1' }]);
