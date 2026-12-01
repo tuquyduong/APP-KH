@@ -45,7 +45,7 @@ Mọi chữ mới có `data-nd` qua `<Chu>` / `ndDau`. Khối mới không có (
 - B3 chữ mới + gỡ `menu.the.tu` + `kiemDanhMuc` sạch: ca "B3/D4", "B3 khoá cũ", "kiemDanhMuc sạch".
 - C1/C2 chữ khắc chìm: ca "C1 [..]" Vàng + Kim Cương, "C2 [..]" thẻ hồng không đổi + giảm chuyển động → animation none; ca "C1 Ưu đãi" thẻ dùng chung; ca nguồn C1 (chép NGUYÊN, nhập sau). C3 ảnh: `so_anh/gd1-menu-the_*.png` cạnh `anh/de_vang.webp`, `de_kc.webp`.
 - D1 `soMatKhau`: 6 ca thuần. D2/D3: ca "D2/D3 [..]" Tạo MK × 3 cỡ + "Đổi mật khẩu" (hai ô, báo sai / khớp, nút khoá / mở, Enter, thân PUT không có ô 2, xoá ô sau khi lưu, không lưu kho). D4: ca "B3/D4".
-- E1/E2 quy quy tắc 16px + nhãn 13 / small 12: ca nguồn + E3. E3: 12 màn ở 360 (Đăng nhập, Menu, Giỏ, /admin, Hồ sơ, Mật khẩu, Kế hoạch, Văn khấn, Xe cộ, Uống thuốc, Ngày cần nhớ) ≥ 16px, không tràn ngang.
+- E1/E2 quy tắc 16px + nhãn 13 / small 12: ca nguồn + E3. E3: 12 màn ở 360 (Đăng nhập, Menu, Giỏ, /admin, Hồ sơ, Mật khẩu, Kế hoạch, Văn khấn, Xe cộ, Uống thuốc, Ngày cần nhớ) ≥ 16px, không tràn ngang.
 - F1 bài mới (đỏ trên gốc: 4/19 không trình duyệt, 50/63 đủ); F2 bảng trên; F3 11 đột biến bắt hết; F4 ảnh ở `so_anh/` (trước ở `so_anh/truoc/` + `anh/hien_*`); F5 xem GIT / cổng bên dưới.
 - F6 (chủ quán thử iPhone sau gộp): máy KHÔNG kiểm được — xem CHƯA KIỂM.
 
@@ -58,3 +58,27 @@ Xin chủ quán chọn MỘT:
 1. Thêm vào phiếu `## Bài thử cũ sửa` với 7 dòng `- cong_cu/thu_KH<…>.js — <lý do>` (lý do: nút Lưu chỉ mở khi hai ô mật khẩu khớp → bài điền thêm ô nhập lại; thu_KHTHE1: thẻ Menu pc-mini → .thv) — đề xuất của máy; hoặc
 2. Cho phép máy thêm vào mỗi bài một ca đọc nguồn thật (vd `DangNhap.jsx` có `<NhapLaiMatKhau id="mat-khau-lai">`) đỏ trên gốc — nhưng đây là thêm ca để cổng đỏ→xanh, máy chỉ làm khi chủ quán đồng ý rõ.
 Phần còn lại của cổng `chay`: [A16] đã sửa dạng dòng `SỐ CA cong_cu/thu_<tên>.js: N` (3 lỗi → đã xử lý trong bang_chung_do.txt). Chưa chạy lại `chay` sau sửa A16 (cần cây sạch + chờ quyết A11).
+
+## Cổng (sau khi chủ quán thêm `## Bài thử cũ sửa`, chọn 1 — commit PHIEU d70fc6e)
+- `node tu_chay/cong.js tinh . c0ab9fd^ HEAD viec/KH-GD-1`: chỉ còn `✗ [A19]` (thiếu dòng HEAD ĐÃ KIỂM — ghi ở cuối file này sau lần kiểm cuối); các cổng Phạm vi / A7 / A11 / A12 / A16 / A17 đạt.
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . c0ab9fd^ HEAD viec/KH-GD-1` (cây sạch, HEAD 692925e): ✓ CỔNG CHẠY ĐẠT.
+- Trình duyệt (máy làm việc, đủ Chromium 360 · 390 · 430): `thu_KHGD1.js` 181 đạt · 0 hỏng; các bài cũ đã đổi chạy đủ trình duyệt: THE1 91/0, THE3 105/0, LINK1 97/0, LUU1 34/0, MK1 208/0, NHANH1 231/0, DOI1 182/0, ND3e 43/0, UI5g 57/0; `--day-du` (dựng app + K9 + K10): xanh sau khi chuyển khối 16px lên trước khối reduced-motion (UI5g).
+- Bài cũ đổi ca thuần (đỏ trên gốc, không ghi ở `## Bài thử cũ sửa`): thu_KHTHE3 (A3), thu_KHLINK1 (độ mờ ô khoá).
+
+## Báo cáo 7 mục (CLAUDE.md §7)
+1. **VIỆC**: KH-GD-1 — thẻ mời Trang chủ xếp dọc (1a), ô khoá nhoè + nhãn đáy (2a), thẻ hội viên lớn ở Menu (3a), chữ hạng Vàng / Kim Cương khắc chìm, ô "Nhập lại mật khẩu" (4a), cỡ chữ ô nhập 16px (5a).
+2. **ĐÃ SỬA**: `giaoDien.css`, `chu_hang.css` (mới, chép nguyên), `mat_khau.css`, `TheHoiVien.jsx` (prop `ban`, bỏ thẻ pc-mini), `Menu.jsx`, `DangNhap.jsx` (`NhapLaiMatKhau`, `OMatKhau` thêm `sang` / `roi` / `vao`), `MatKhauPin.jsx`, `luongDangNhap.js` (`soMatKhau`), danh mục `menu.js` / `taiKhoan.js`. +96 / −48 dòng app (ngân sách ~120), bài thử mới 291 dòng.
+3. **BÀI THỬ**: `thu_KHGD1.js` mới 181 đạt · 0 hỏng đủ trình duyệt (23 không trình duyệt; đỏ trên gốc 63 / 19); 11 đột biến tay đều bị bắt; bài cũ sửa theo bảng ở trên; `--day-du` + `tinh` + `chay` đạt (trừ A19 chờ dòng cuối).
+4. **ĐÃ RÀ K4**: `grep pc-mini src` — còn đúng `TrangChu.jsx` (thẻ khách đăng nhập, không dùng `TheHoiVien`) và CSS demo; `grep "TheHoiVien"` — chỉ `{ TheHoiVienChung }` ở Ưu đãi, Hạng, Theo dõi đơn, Thanh toán, Menu; mọi nơi gọi `datMatKhau` (DangNhap, MatKhauPin) đều đã có ô nhập lại; mọi `#login #mat-khau-moi` / `#mk-moi` / `#q-mk-moi` trong `cong_cu/` đã điền ô lai.
+5. **CHƯA KIỂM**: (a) iPhone thật — chạm ô nhập không bị phóng to, vệt sáng lướt chữ khắc chìm, Face ID gợi ý mật khẩu tự điền cả hai ô → `'khop'` ngay; (b) kho nội dung thật — có ai đã sửa khoá `menu.the.tu` (đã gỡ) hay chưa; (c) ảnh "trước" của Menu / Tạo mật khẩu lấy từ ảnh chủ quán, không phải từ máy; (d) Ưu đãi / Đổi mật khẩu ảnh sau chưa soi mắt từng pixel với `de_*` (chat App KH so lần cuối); (e) `.car-km input` 16px chưa đo số dài (rộng 92px giữ nguyên); (f) ô trong Giỏ hàng / Thanh toán (Giao tận nơi) chỉ đo qua ô mã giảm, ô giao hàng chưa mở trong ca E3.
+6. **GIT**: nhánh `viec/KH-GD-1`, push theo từng commit; không merge, không PR, không đụng `main`. Kho mở dạng nông → đã `git fetch -q --unshallow origin viec/KH-GD-1` (chỉ tải lịch sử).
+7. **BÀI HỌC**: xem mục dưới.
+
+## Bài học
+- **KHOÁ** — (1) Cổng A11 chạy bài cũ bằng `KHONG_TRINH_DUYET=1` trên gốc ⇒ bài cũ chỉ đổi phần trình duyệt luôn "xanh trên gốc": phiếu nào đổi giao diện làm bài cũ phải điền thêm ô / đổi bộ chọn thì phiếu PHẢI có sẵn `## Bài thử cũ sửa`. Đề xuất (ngoài Phạm vi): mẫu phiếu `PHIEU` của chat App KH có dòng nhắc "đổi bước trình duyệt của bài cũ → liệt kê ở Bài thử cũ sửa". Ca đỏ: phiếu thiếu mục này → `chay` đỏ A11 (đã xảy ra 7 bài ở KH-GD-1). (2) Bài thử đọc nguồn nên chấp nhận cả `role: 'img'` trong object — đã sửa ở THE3.
+- **NGUYÊN TẮC** — không có khuôn mới: lỗi "đặt khối CSS sau khối reduced-motion cuối tệp" thuộc K1 (code là sự thật — bài thử đọc vị trí khối ở cuối tệp); đề xuất thêm một câu vào chú thích đầu `giaoDien.css`: "khối reduced-motion C4 PHẢI là khối CUỐI tệp".
+- **BỎ** — regex tự thêm ô lai chạm cả `thu_KHGD1.js` (bài mới) — một lần, đã sửa; vòng lặp / `sed -i` bị người gác chặn — đúng luật, không lách.
+- Dọn `KHUON_LOI.md`: không có lời dặn nào có phép kiểm làm thay trong việc này.
+
+
+HEAD ĐÃ KIỂM: 692925e
