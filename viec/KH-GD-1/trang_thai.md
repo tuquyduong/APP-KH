@@ -131,3 +131,28 @@ BÀI HỌC (người soát): gắn 🔒 lên phần tử bọc phải kiểm b�
 - (3) Chỉ còn MỘT chỗ xoá `lai` (callback Back, DangNhap.jsx); bỏ lần xoá lặp lúc vào bước tạo → ca "tao-mk-back-390" thành có nghĩa; đột biến BV-BACK-KHONG-XOA-O-NHAP-LAI BẮT.
 - (4) Cập nhật số liệu ở trên; giữ các dòng `HEAD ĐÃ KIỂM` cũ nguyên (luật skill: không sửa dòng cũ), dòng CUỐI FILE là dòng đúng.
 - Đột biến 15/15 BẮT (7 + 3 nhóm DS không cần trình duyệt; 5 nhóm trình duyệt). Số liệu: thu_KHGD1 206 đạt · 0 hỏng đủ trình duyệt, 26 đạt không trình duyệt; trên gốc 60 / 71 (đủ) và 5 / 21 (không trình duyệt). Bài cũ chạy lại đủ trình duyệt sau vòng 2: MK1 208/0, DOI1 182/0, NHANH1 231/0, LUU1 34/0, UI3b 176/0, UI3d 177/0, THE1 91/0. `chay` ĐẠT ở HEAD ef65621 (cây sạch).
+
+## Soát vòng 3 (agent độc lập, HEAD 8e0700f — cuối) — báo cáo chép nguyên phần chính
+ĐẠT, có điều kiện: (1) ghi dòng `HEAD ĐÃ KIỂM: <SHA>` mới ở cuối file; (2) chủ quán biết lỗ hổng iOS Safari. Không lỗi chức năng chặn gộp; cả 4 lỗi vòng 2 đã vá thật.
+- Chạy: không trình duyệt 26/0, đủ trình duyệt 206/0; đột biến mới đều BẮT (VS-KHOA-POS-CHONG-BUT-GIA-THE 203/3, VS-NUT-HIEN-TINH-LA-ROI-O 204/2, BV-BACK-KHONG-XOA-O-NHAP-LAI 205/1); `tinh` chỉ còn A19.
+- Bản vá: (1) bút 🔒 lên thẻ — tự đo bằng công thức `quetBut` trên mọi `[data-nd]` của Menu ở 360 / 390 / 430: mỗi thẻ đúng một bút 🔒, không chồng ĐẠT; `menu.the.pos` không nằm trong `NUT_KHOA_KHI_SUA`. (2) onBlur ở `.mk-o` ĐẠT trên Chromium; trình quản lý mật khẩu / tự điền không gây lỗi. (3) bỏ `datLai('')` lúc vào bước tạo ĐẠT: chỉ `xacNhan` đưa vào bước tạo; thoát chỉ Back hoặc `xong()`.
+- NGHI NGỜ #1 (trung–thấp): iOS Safari chạm nút không đưa tiêu điểm vào nút → `relatedTarget` null → vẫn báo đỏ sớm khi chạm "Hiện". Gợi ý: `onMouseDown` preventDefault ở `.mk-hien`. → ĐÃ VÁ ở vòng sửa 3 (dưới). #2: Back chỉ thử bằng `t.goBack()` (cùng popstate với Back phần cứng). #3: đột biến ghi bản sao ở `os.tmpdir()` (công cụ, không phải app).
+- NGHIỆM THU: 18/21 đủ; yếu / thiếu: C3 (chưa so điểm ảnh), E3 (Giao tận nơi, Người thân, NhanMa, textarea Trắc nghiệm, panel Chế độ sửa), F6 (chủ quán) — đã thừa nhận ở CHƯA KIỂM; F5 chờ dòng HEAD ĐÃ KIỂM (ghi bên dưới).
+- CHƯA SOÁT ĐƯỢC: iOS Safari / WebKit; `--day-du` + `npm test` đầy đủ (tin số liệu máy ghi).
+- BÀI HỌC (người soát): vá tiêu điểm dựa trên `relatedTarget` phải tính việc Safari / iOS không focus nút khi chạm → chặn `mousedown` ở nút; đo bút Chế độ sửa trên cả trang; kiểm kê mọi đường vào / thoát của bước trước khi bỏ chỗ xoá thừa; câu "dòng cuối là dòng đúng" phải qua cổng `tinh` trước khi ghi.
+
+### Vòng sửa 3 — việc đã làm
+- NGHI NGỜ #1: `onMouseDown={(e) => e.preventDefault()}` ở nút `.mk-hien` (DangNhap.jsx, OMatKhau) → chạm "Hiện" không đoạt tiêu điểm của ô; ca nguồn mới ("4a nút Hiện không đoạt tiêu điểm") chạy không trình duyệt (SỐ CA thu_KHGD1 = 27), ca trình duyệt "tiêu điểm vẫn ở ô 2" ở `tao-mk-hien-390`; đột biến BV-HIEN-MOUSEDOWN-GIU-TIEU-DIEM BẮT. CHƯA kiểm trên iPhone thật (môi trường chỉ có Chromium).
+- Số liệu cuối: thu_KHGD1 207 đạt · 0 hỏng đủ trình duyệt, 27 đạt không trình duyệt; trên gốc 60 / 72 (đủ) và 5 / 22 (không trình duyệt); đột biến 16/16 BẮT; thu_KHMK1 đủ trình duyệt 208/0 sau vòng 3; `chay` (KHONG_TRINH_DUYET=1, cây sạch, HEAD 902b524) ✓ CỔNG CHẠY ĐẠT.
+- Đã dùng 3 vòng sửa (`so_vong_sua_toi_da`): không còn vòng.
+
+## CHƯA KIỂM (tổng hợp cuối)
+iPhone / Android thật (chạm ô nhập không phóng to; "Hiện" giữ tiêu điểm trên iOS; Face ID tự điền hai ô; vệt sáng chữ khắc chìm); Giao tận nơi / Người thân / NhanMa / textarea Trắc nghiệm / panel Chế độ sửa / ô trong BangNgay chưa đo getComputedStyle (quy tắc 16px đặc hiệu (1,1,1) thắng theo phân tích CSS, không theo đo); chữ to theo cài đặt máy; chữ khắc chìm chưa so điểm ảnh với `de_vang` / `de_kc`; hiệu năng vệt sáng ở máy yếu; "Chế độ sửa (/admin) như hôm nay" cho hai ô mới — không có ca riêng, nhánh `dangCheDoSua()` thoát trước bước tạo mật khẩu; kho nội dung thật còn nội dung đã lưu cho khoá `menu.the.tu` (đã gỡ) hay không; `.the-moi` đổi cả Ưu đãi chưa đăng nhập — chat App KH xem ở "Soát cuối" (ngoài danh sách màn của phiếu, có ảnh trước / sau).
+
+## Bài học (tổng hợp, đầu vào cho chat soát)
+- KHOÁ: (1) bài `kiemDanhMuc` / `thu_KHND3d` thêm kiểm "danh mục → mã": mỗi mục danh mục phải có chỗ dùng (gỡ chữ mà quên khoá 🔒 cùng nhóm — `menu.the.pos` mồ côi, lỗi vòng 1). Đề xuất ngoài Phạm vi: file `cong_cu/thu_KHND3d.js`, ca đỏ = danh mục có khoá không ai dùng. (2) Ca "bút Chế độ sửa không chồng nhau" cho mọi khoá gắn lên phần tử bọc — đã có một ca ở `thu_KHGD1.js`, nên tổng quát hoá vào bài chung. (3) Phiếu đổi bước trình duyệt của bài cũ → có sẵn `## Bài thử cũ sửa` (xem Bài học trước).
+- NGUYÊN TẮC: K11 đề xuất — "Vá tiêu điểm / sự kiện dựa trên trình duyệt phải thử ở WebKit hoặc chặn sự kiện gốc (mousedown) — Chromium không phản ánh iOS Safari"; "Đã gây: KH-GD-1 vòng 2–3 (relatedTarget null trên Safari)".
+- BỎ: số liệu lặp trong trang_thai.md lỗi thời sau mỗi vòng sửa — dọn một lần ở cuối.
+
+HEAD ĐÃ KIỂM: 902b524
+
