@@ -1,0 +1,31 @@
+BẰNG CHỨNG ĐỎ — KH-IOS-WEB-1 — bài thử cong_cu/thu_KHIOSWEB1.js chạy trên code CHƯA sửa (HEAD a0d5072: chưa có src/iphone.js, src/nhacMay.js, public/cau_noi.json, nd/iphone.js; App / dangKySW / QuanTri / TaiKhoan / KeHoach / dungKeHoach chưa nối khung)
+Chạy 01.12.2026 bằng máy làm việc (Sonnet 5.5, Chromium + Playwright có sẵn).
+
+== Lệnh 1: KHONG_TRINH_DUYET=1 node cong_cu/thu_KHIOSWEB1.js (đúng cách GitHub đếm) ==
+(trích) ✗ A1 public/cau_noi.json = { "cau_noi": 1 }
+(trích) ✗ A1 CAU_NOI_PHIEN_BAN = 1 và đủ hàm 1–8 + 13 + trongAppIphone + batDauKhung — Cannot find module '/home/user/APP-KH/src/iphone.js'
+(trích) ✗ A2 trongAppIphone: chỉ khi isNativePlatform() === true VÀ getPlatform() === "ios" — Cannot find module '/home/user/APP-KH/src/iphone.js'
+(trích) ✗ A3 layViTri: plugin treo → HET_GIO sau hẹn giờ riêng 16000 ms — Cannot find module '/home/user/APP-KH/src/iphone.js'
+(trích) ✗ C1 nạp được src/nhacMay.js — Cannot find module '/home/user/APP-KH/src/nhacMay.js'
+(trích) ✗ C4 danh mục nd/iphone.js đã khai ở nd/index.js; kiemDanhMuc sạch; mọi khoá ip.* / hien.ip.* … — 0
+(trích) ✗ B1/B2/B3/B4 nguồn: App.jsx gọi batDauKhung + baoGoiSanSang + khiQuayLaiApp ; dangKySW.js · QuanTri.jsx · TaiKhoan.jsx dùng iphone.js
+0 đạt · 40 hỏng
+
+== Lệnh 2: node cong_cu/thu_KHIOSWEB1.js (có trình duyệt, cùng code chưa sửa) ==
+(trích) ✗ C2 [390] mở App có Kế hoạch: nhắc cũ (999) bị huỷ, đặt đúng 2 nhắc — ["undefined@null"]   (App chưa gọi plugin nào: nhắc cũ 999 còn nguyên)
+(trích) ✗ B1 [390] goiSanSang ĐÚNG MỘT lần sau lần vẽ đầu — 0
+(trích) ✗ C2 khách KHÁC đăng nhập → nhắc của người trước bị huỷ hết — [{"id":555,"tieu":"Nhắc của người trước"}]
+(trích) ✗ B1 appStateChange(true) mà không có visibilitychange thật → phát ĐÚNG MỘT visibilitychange — 0
+(trích) ✗ C3 [bat-duoc] có ≥ 1 việc có nhắc + chưa hỏi → hiện dải + nút Bật
+(trích) ✗ A5 appUrlOpen https://tuquyduong.com/mathanhvien → màn Mã thành viên — /trangchu
+(trích) ✗ B3 trong khung /admin → về Trang chủ, không thấy ô đăng nhập quản trị
+(trích) ✗ B3 trong khung /admin/lichsu · /admin/kiemkhop · /admin?tiep=%2Fmenu → (cùng lỗi)
+(trích) ✗ B4 Tài khoản trong khung: dòng "Phiên bản App 1.0.0 · abcdef0" — (không có)
+(trích) ✗ B2 trong khung (bản dựng PROD): KHÔNG đăng ký sw.js, gỡ bản đăng ký cũ của gói — {"dangKy":["/sw.js"],"goUnreg":0}
+(chạy hết 197 giây)   83 đạt · 75 hỏng   (đạt = ca ngoài khung / đối chứng vốn đúng từ trước; hỏng = mọi ca của tính năng mới)
+
+== Sau vá (code HEAD đã vá, cùng bài thử) ==
+KHONG_TRINH_DUYET=1: 39 đạt · 0 hỏng
+Có trình duyệt: xem trang_thai.md
+
+SỐ CA thu_KHIOSWEB1: 39
