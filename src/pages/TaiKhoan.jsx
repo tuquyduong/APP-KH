@@ -2,7 +2,7 @@ import { dungCua, cuaToi, cuaDiem, cuaVoucher } from '../duLieuKhach.js';
 import { cheSdt, dinhDangSo, dinhDangGia, dinhDangNgay } from '../dinhDang.js';
 import { THE_CHAT } from '../noiDung/theChat.js';
 import { LIEN_HE, coLienHe } from '../noiDung/lienHe.js';
-import { nd, ndAnh, ndDau } from '../noiDung/nd.js';
+import { nd, ndAnh, ndDau, ndHien } from '../noiDung/nd.js';
 import Chu from '../components/Chu.jsx';
 import Man, { NutQR } from '../components/Man.jsx';
 import TrangTai from '../components/TrangTai.jsx';
@@ -24,7 +24,7 @@ function DongMenu({ bieuTuong, ten, phu, chon }) {
   );
 }
 
-export default function TaiKhoan({ luu, klLuu, moDon, moQR, moHoSo, moHoTro, moTracNghiem, moUuDai, moVi, dangXuat }) {
+export default function TaiKhoan({ luu, klLuu, moDon, moQR, moHoSo, moHoTro, moTracNghiem, moUuDai, moVi, moMatKhau, dangXuat }) {
   const tai = dungCua(cuaToi);
   const diem = dungCua(cuaDiem);
   const voucher = dungCua(cuaVoucher);
@@ -60,6 +60,7 @@ export default function TaiKhoan({ luu, klLuu, moDon, moQR, moHoSo, moHoTro, moT
             </div>
             <Chu k="tk.nhomCaiDat" as="div" className="acc-g" />
             <DongMenu bieuTuong="name" ten="tk.thongTin" phu="tk.thongTin.phu" chon={moHoSo} />
+            {ndHien('hien.tk.mk') && <DongMenu bieuTuong="name" ten="tk.mk" phu={khach.co_mat_khau === false ? 'tk.mk.phuChua' : 'tk.mk.phu'} chon={moMatKhau} />}
             {coLienHe(LIEN_HE) && <DongMenu bieuTuong="chat" ten="tk.hoTro" phu="tk.hoTro.phu" chon={moHoTro} />}
             <Chu k="tk.dangXuat" as="div" className="acc-out" {...bam(dangXuat)} />
           </>

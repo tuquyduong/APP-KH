@@ -22,6 +22,8 @@ export function xoaToken() {
   try { localStorage.removeItem(KHOA_TOKEN); } catch { /* không có gì để xoá */ }
 }
 export const datKhiHetPhien = (f) => { khiHetPhien = f; };
+/** KH-MK-1: token vừa xác minh mã khi CHƯA tạo mật khẩu — chỉ giữ trong bộ nhớ trang (tắt App / rời màn → mất, không vào App khi chưa có mật khẩu). */
+export const datTokenTam = (t) => { tokenBoNho = t; };
 
 // `duLieu` = nguyên thân lỗi POS (vd `bao_gia` của GIA_DA_DOI, `thu_lai_sau_giay`, `ma` của món hết hàng).
 function loiApi(status, code, error, duLieu = null) {
@@ -39,7 +41,7 @@ const CUA_401_GIU_PHIEN = ['/kho-qua'];
 // Chế độ sửa (/admin, KH-ADMIN-1 D7): MỌI lệnh GHI /api/kh bị chặn ở đây (không gửi), trừ báo giá + đăng nhập khách (để xem các màn). Lỗi chặn là 4xx có `code`
 // → datDon.loaiLoi coi là "chưa tạo" (không tự gửi lại, không kẹt bản ghi "chưa rõ").
 let dangSua = false;
-const DUOC_GHI_KHI_SUA = /^\/(gio\/bao-gia|dang-nhap\/xin-ma|dang-nhap\/xac-minh|gia-han)$/;
+const DUOC_GHI_KHI_SUA = /^\/(gio\/bao-gia|dang-nhap\/xin-ma|dang-nhap\/xac-minh|dang-nhap\/mat-khau|gia-han)$/;
 export const datCheDoSua = (b) => { dangSua = !!b; };
 export const dangCheDoSua = () => dangSua;
 
@@ -128,7 +130,7 @@ export const layDon = (trang) => goi('GET', `/don?trang=${trang}`);
 export const layChiTietDon = (ma) => goi('GET', `/don/${encodeURIComponent(ma)}`);
 export const nhanMaBill = (ma) => goi('POST', '/nhan-ma-bill', { ma });
 export const nhanDiem = (ma) => goi('POST', '/nhan-diem', { ma });
-export const datPin = (pin, pinLai) => goi('PUT', '/pin', { pin, pin_lai: pinLai });
+export const datPin = (pin, pinLai, pinCu) => goi('PUT', '/pin', { pin, pin_lai: pinLai, ...(pinCu ? { pin_cu: pinCu } : {}) }); // pin_cu: đổi PIN (v22)
 // Đặt đơn (hợp đồng v9). Thân dựng ở datDon.js. POST /don chờ tối đa MS_CHO_DAT_DON rồi coi là "chưa rõ" (datDon.guiDonAnToan gửi lại cùng khoá).
 const MS_CHO_DAT_DON = 20000;
 export const baoGiaGio = (than) => goi('POST', '/gio/bao-gia', than);
@@ -139,6 +141,10 @@ export const huyDonApp = (ma) => goi('POST', `/don/${encodeURIComponent(ma)}/huy
 export const layKhoQua = () => goi('GET', '/kho-qua');
 export const layQuaCuaToi = () => goi('GET', '/qua-cua-toi');
 export const doiDiemApp = (than) => goi('POST', '/doi-diem', than, MS_CHO_DAT_DON);
+// KH-MK-1 (hợp đồng v22): đăng nhập bằng mật khẩu; đặt / đổi mật khẩu → POS trả token MỚI (người gọi luuToken ngay — mọi token cũ hết hạn).
+export const dangNhapMatKhau = (sdt, matKhau) => goi('POST', '/dang-nhap/mat-khau', { sdt, mat_khau: matKhau });
+export const datMatKhau = (moi, cu) => goi('PUT', '/mat-khau', { mat_khau_moi: moi, ...(cu ? { mat_khau_cu: cu } : {}) });
+
 // KH-MUA-2 — giao tận nơi bằng Ahamove (hợp đồng v23). /giao/cai-dat không token (CUA_CONG_KHAI); App KHÔNG gọi /giao/dia-chi (chủ quán 30.11: một cách "Ahamove hiểu là").
 export const layCaiDatGiao = () => goi('GET', '/giao/cai-dat');
 export const baoPhiGiao = (than) => goi('POST', '/giao/bao-phi', than);

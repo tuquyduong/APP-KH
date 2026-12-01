@@ -81,6 +81,12 @@ export function gopToi(cua, khach) {
   cua.kho.dat({ ...s, dl: { ...s.dl, khach: { ...cu, ...khach } } });
 }
 
+/** Tên + xưng hô App còn nhớ của số `sdt` (bản tóm tắt trên máy — xoá khi Đăng xuất); không có → null. Màn Đăng nhập (máy đã dùng) chào tên (KH-MK-1 A3). */
+export function tenNhoTrenMay(sdt, k) {
+  const ban = tomTatCuaKhach(docTomTat(k), dauVet(sdt));
+  return ban && String(ban.ten || '').trim() ? { ten: ban.ten, xung_ho: ban.xung_ho } : null;
+}
+
 /** Gieo bản tóm tắt trên máy vào kho /toi, /diem (luc = 0 → vẫn lấy mới ngay). Chỉ bản của đúng khách đang giữ máy (`kh_chu`). `k` = kho tiêm để thử. */
 export function napTomTat(k) {
   const ban = tomTatCuaKhach(docTomTat(k), docChu(k));

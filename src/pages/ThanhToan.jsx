@@ -19,6 +19,7 @@ import { docDungVi, ghiDungVi } from '../luuMay.js';
 import { dungBaoGia } from '../dungDatDon.js';
 import Man, { DauManCon } from '../components/Man.jsx';
 import PinSheet from '../components/PinSheet.jsx';
+import PinBatBuoc from '../components/PinBatBuoc.jsx';
 import { Ico, IcoVe, Med } from '../components/BieuTuong.jsx';
 import { KhungLoi } from '../components/TrangTai.jsx';
 import { bam } from '../components/bam.js';
@@ -308,6 +309,7 @@ export default function ThanhToan({ gio: gioCa, the, nap, ds, maGiam, vouchers, 
       {canPin && <Chu k="tt.datPin" as="button" type="button" className="ghost-btn" onClick={() => datMoDatPin(true)} />}
       {moPin && <PinSheet gui={(pin) => guiDon(pin, moPin.cu)} dong={() => datMoPin(null)} />}
       {moDatPin && <PinSheet dong={() => { datMoDatPin(false); datCanPin(false); }} />}
+      {cachTra !== 'qr' && <PinBatBuoc />}
     </Man>
   );
 }

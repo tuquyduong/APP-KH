@@ -17,6 +17,7 @@ const cS = chuCua('Hỗ trợ');
 const cD = chuCua('Đăng nhập'), dD = doanCua('Đăng nhập'), kD = khoaCua('Đăng nhập');
 const cQ = chuCua('Mã thành viên'), kQ = khoaCua('Mã thành viên');
 const cG = chuCua('Khung chung');
+const cM = chuCua('Mật khẩu & mã PIN'), dM = doanCua('Mật khẩu & mã PIN'), kM = khoaCua('Mật khẩu & mã PIN');
 const cN = chuCua('Trắc nghiệm'), dN = doanCua('Trắc nghiệm'), kN = khoaCua('Trắc nghiệm');
 
 export const TAI_KHOAN = [
@@ -48,6 +49,10 @@ export const TAI_KHOAN = [
   cT('tk.nhomCaiDat', 'Tài khoản: tên nhóm Cài đặt', 'Cài đặt'),
   cT('tk.thongTin', 'Tài khoản: dòng Thông tin cá nhân', 'Thông tin cá nhân'),
   cT('tk.thongTin.phu', 'Tài khoản: dòng phụ Thông tin cá nhân', 'Xưng hô, mã PIN, địa chỉ'),
+  cT('tk.mk', 'Tài khoản: dòng Mật khẩu & mã PIN', 'Mật khẩu & mã PIN'),
+  cT('tk.mk.phu', 'Tài khoản: dòng phụ Mật khẩu & mã PIN (đã có mật khẩu)', 'Đổi mật khẩu · đổi mã PIN'),
+  cT('tk.mk.phuChua', 'Tài khoản: dòng phụ Mật khẩu & mã PIN (chưa có mật khẩu)', 'Đặt mật khẩu · mã PIN'),
+  { khoa: 'hien.tk.mk', man: 'Tài khoản', ten: 'Hiện khối: dòng Mật khẩu & mã PIN', loai: 'battat', macDinh: true },
   cT('tk.hoTro', 'Tài khoản: dòng Hỗ trợ (chỉ hiện khi quán đã khai cách liên hệ)', 'Hỗ trợ'),
   cT('tk.hoTro.phu', 'Tài khoản: dòng phụ Hỗ trợ', 'Gọi, nhắn Zalo cho quán'),
   cT('tk.dangXuat', 'Tài khoản: nút Đăng xuất', 'Đăng xuất'),
@@ -183,10 +188,27 @@ export const TAI_KHOAN = [
   cD('dn.dong', 'Đăng nhập: nút đóng (máy đọc màn hình)', 'Đóng'),
   { khoa: 'dn.logo', man: 'Đăng nhập', ten: 'Đăng nhập: logo trên đầu màn', loai: 'anh', macDinh: '/anh/logo.webp', tiLe: 'tự do' },
   cD('dn.maHoaDon', 'Đăng nhập: dòng nhắc khi vào từ link mã hoá đơn', 'Đăng nhập để nhận điểm cho hoá đơn này'),
-  cD('dn.sdt.t', 'Đăng nhập: bước 1, tên màn', 'Đăng nhập / Đăng ký'),
-  cD('dn.sdt.nhan', 'Đăng nhập: bước 1, nhãn ô số điện thoại', 'Số điện thoại'),
-  cD('dn.sdt.phu', 'Đăng nhập: bước 1, dòng dưới ô số', 'Nhận mã đăng nhập qua Zalo'),
-  cD('dn.sdt.nut', 'Đăng nhập: bước 1, nút', 'Tiếp tục'),
+  cD('dn.sdt.nhan', 'Đăng nhập: nhãn ô số điện thoại', 'Số điện thoại'),
+  // Bước 1 — mật khẩu (KH-MK-1): máy mới / máy đã dùng (máy nhớ số)
+  cD('dn.mk.t', 'Đăng nhập (máy mới): tên màn', 'Đăng nhập'),
+  cD('dn.mk.chao', 'Đăng nhập (máy đã dùng): tên màn khi App còn nhớ tên', 'Chào {ten}', { bien: ['ten'] }),
+  cD('dn.mk.chaoBan', 'Đăng nhập (máy đã dùng): tên màn khi không nhớ tên', 'Chào bạn'),
+  cD('dn.mk.nhan', 'Đăng nhập: nhãn ô mật khẩu', 'Mật khẩu'),
+  kD('dn.mk.so', 'Số điện thoại máy nhớ (che giữa)', 'khach', 'Số khách đăng nhập lần trước trên máy này — bấm "Không phải bạn?" để quên'),
+  cD('dn.mk.goiY', 'Đăng nhập (máy đã dùng): chữ mờ trong ô mật khẩu', 'Chạm để dùng Face ID'),
+  cD('dn.mk.hien', 'Ô mật khẩu: nút hiện chữ', 'Hiện'),
+  cD('dn.mk.an', 'Ô mật khẩu: nút ẩn chữ', 'Ẩn'),
+  cD('dn.mk.nut', 'Đăng nhập: nút chính', 'Đăng nhập'),
+  cD('dn.mk.hoi', 'Đăng nhập (máy mới): câu trên nút nhận mã', 'Khách mới, máy mới chưa đặt mật khẩu, hoặc quên mật khẩu?'),
+  cD('dn.mk.zalo', 'Đăng nhập: nút / chữ bấm nhận mã qua Zalo', 'Nhận mã qua Zalo'),
+  cD('dn.mk.khongPhai', 'Đăng nhập (máy đã dùng): chữ bấm đổi người', 'Không phải bạn?'),
+  cD('dn.mk.quen', 'Đăng nhập (máy đã dùng): chữ trước "Nhận mã qua Zalo"', 'Quên mật khẩu?'),
+  // Bước cuối sau mã — tạo mật khẩu bắt buộc (KH-MK-1 A5)
+  cD('dn.tao.t', 'Tạo mật khẩu: tên màn (khách chưa có mật khẩu)', 'Tạo mật khẩu'),
+  cD('dn.tao.tMoi', 'Tạo mật khẩu: tên màn (đã có mật khẩu — quên)', 'Đặt mật khẩu mới'),
+  dD('dn.tao.p', 'Tạo mật khẩu: dòng giải thích', 'Lần sau vào App bằng mật khẩu (iPhone có Face ID tự điền), không phải chờ mã Zalo.'),
+  cD('dn.tao.luat', 'Ô mật khẩu mới: luật dưới ô', 'Ít nhất 6 ký tự, không dùng số điện thoại.'),
+  cD('dn.tao.nut', 'Tạo mật khẩu: nút', 'Lưu mật khẩu & vào App'),
   cD('dn.ma.t', 'Đăng nhập: bước 2, tên màn', 'Nhập mã'),
   cD('dn.ma.aria', 'Đăng nhập: bước 2, tên ô nhập mã (máy đọc màn hình)', 'Mã đăng nhập'),
   cD('dn.ma.quay', 'Đăng nhập: bước 2, dòng khi POS bảo lấy mã ở quầy', 'Hỏi nhân viên quầy để lấy mã đăng nhập'),
@@ -323,4 +345,26 @@ export const TAI_KHOAN = [
   kN('tnk.the', 'Tên thể, kết luận tổng thể, đặc điểm, lời khuyên chăm sóc, thức uống gợi ý, mức độ', 'tutinh', CHUYEN_MON),
   kN('tnk.mon', 'Món gợi ý tại quán (tên, giá, ảnh) và danh sách nên chọn / nên hạn chế', 'tutinh', 'App tự ghép từ kết quả trắc nghiệm và menu POS'),
   kN('tnk.diem', 'Tên nhóm, điểm quy đổi, mức từng nhóm, bảng xem lại câu trả lời', 'tutinh', CHUYEN_MON),
+
+  // ── Mật khẩu & mã PIN (/taikhoan/matkhau — KH-MK-1 B) ──
+  cM('mk.tieuDe', 'Đầu màn: tiêu đề', 'Mật khẩu & mã PIN'),
+  cM('mk.nhom', 'Tên nhóm Mật khẩu', 'Mật khẩu'),
+  cM('mk.cu', 'Nhãn ô mật khẩu hiện tại', 'Mật khẩu hiện tại'),
+  cM('mk.moi', 'Nhãn ô mật khẩu mới', 'Mật khẩu mới'),
+  dM('mk.luat', 'Luật dưới ô mật khẩu mới', 'Ít nhất 6 ký tự, không dùng số điện thoại. Đổi xong, các máy khác đang đăng nhập sẽ phải đăng nhập lại.'),
+  cM('mk.doi', 'Nút đổi mật khẩu (đã có)', 'Đổi mật khẩu'),
+  cM('mk.dat', 'Nút đặt mật khẩu (chưa có)', 'Đặt mật khẩu'),
+  dM('mk.xong', 'Báo đã đổi mật khẩu', 'Đã đổi mật khẩu. Các máy khác đang đăng nhập sẽ phải đăng nhập lại.'),
+  cM('mk.zalo', 'Nút nhận mã qua Zalo (khi POS cần mật khẩu cũ / quên PIN)', 'Nhận mã qua Zalo'),
+  cM('mk.pin.nhom', 'Tên nhóm Mã PIN', 'Mã PIN thanh toán'),
+  cM('mk.pin.doi', 'Dòng Đổi mã PIN', 'Đổi mã PIN'),
+  cM('mk.pin.doi.phu', 'Dòng phụ Đổi mã PIN', 'Cần nhập mã PIN cũ'),
+  cM('mk.pin.quen', 'Dòng Quên mã PIN', 'Quên mã PIN'),
+  cM('mk.pin.quen.phu', 'Dòng phụ Quên mã PIN', 'Nhận mã Zalo, rồi đặt PIN mới trong 10 phút'),
+  cM('mk.pin.dat', 'Dòng Đặt mã PIN', 'Đặt mã PIN'),
+  cM('mk.pin.dat.phu', 'Dòng phụ Đặt mã PIN', 'Mã PIN 4 số để trả bằng số dư ví'),
+  cM('mk.pin.chua', 'Dòng nhắc khi chưa có mã PIN', 'Bạn sẽ đặt mã PIN khi nạp tiền lần đầu'),
+  cM('mk.pin.cu.t', 'Bảng PIN (đổi): tiêu đề bước PIN cũ', 'Nhập mã PIN hiện tại'),
+  cM('mk.pin.cu.p', 'Bảng PIN (đổi): dòng nhỏ bước PIN cũ', 'Mã PIN đang dùng'),
+  kM('mk.loi', 'Lời POS khi đổi mật khẩu / mã PIN không được', 'pos', 'POS › mã lỗi mật khẩu, PIN'),
 ];

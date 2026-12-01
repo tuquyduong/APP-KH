@@ -53,6 +53,8 @@ const QUA_TOI = [
 
 (async () => {
   console.log('Phần 1 — hàm thuần, đọc nguồn');
+  { const dn = (() => { try { return fs.readFileSync(path.join(GOC, 'src/pages/DangNhap.jsx'), 'utf8'); } catch { return ''; } })();
+    k('KH-MK-1 đăng nhập bằng mã: sau xac-minh App giữ token TẠM và sang bước "Tạo mật khẩu" (không vào thẳng) — trình đăng nhập của bài đi qua bước đó', /datTokenTam\(r\.token\)[\s\S]{0,700}datBuoc\('tao'\)/.test(dn) && /mat-khau-moi/.test(dn)); }
   let D = {};
   try { D = await nap('src/doiQua.js'); } catch (e) { k('nạp src/doiQua.js', false, String(e.message).split('\n')[0]); }
 
@@ -310,6 +312,7 @@ async function trinhDuyet(pw) {
       if (duong === '/diem') return json(200, { success: true, points: S.diem, history: [{ id: 9, type: 'redeem', points: -500, reason: 'Đổi quà: Voucher giảm 20.000đ', created_at: '2026-11-20T09:00:00' }] });
       if (duong === '/voucher') return json(200, { success: true, data: S.vc, ma_khach_moi: [] });
       if (duong === '/gia-han') return json(200, { success: true, token: 'tok-A', het_han: '2026-12-27T08:00:00' });
+      if (duong === '/mat-khau') return json(200, { success: true, token: auth.replace(/^Bearer /, '') }); // KH-MK-1: bước tạo mật khẩu sau mã
       if (duong === '/qua-cua-toi' && S.chamQuaToiDau && !S.doi.length) { // GET lúc MỞ màn chậm: chụp dữ liệu LÚC NHẬN yêu cầu (trước khi đổi) rồi mới trả
         const banLuc = ai === SDT_A ? [...S.quaToi] : [];
         await new Promise((x) => setTimeout(x, S.chamQuaToiDau));
@@ -607,8 +610,11 @@ async function trinhDuyet(pw) {
   // Tài khoản, khách KHÁC đăng nhập cùng tab (không tải lại trang: khoá sống ở cấp mô-đun). Điều hướng TRONG App (pushState + popstate), không t.goto.
   const diTrong = (t, d) => t.evaluate((x) => { history.pushState(null, '', x); dispatchEvent(new PopStateEvent('popstate')); }, d);
   const dangNhapUi = async (t, sdt) => {
-    await t.waitForSelector('#sdt'); await t.fill('#sdt', sdt); await t.getByRole('button', { name: 'Tiếp tục' }).click();
+    await t.waitForSelector('#login #mat-khau');
+    if (!(await t.locator('#login #sdt').count())) await t.getByText('Không phải bạn?', { exact: true }).click(); // KH-MK-1: máy nhớ số khách trước
+    await t.fill('#sdt', sdt); await t.getByText('Nhận mã qua Zalo', { exact: true }).click();
     await t.waitForSelector('#ma'); await t.fill('#ma', '123456'); await t.getByRole('button', { name: 'Xác nhận' }).click();
+    await t.waitForSelector('#login #mat-khau-moi'); await t.fill('#login #mat-khau-moi', 'matKhau1'); await t.locator('#login .checkout-btn').click();
     await t.waitForFunction(() => !!localStorage.getItem('kh_token'));
   };
   const vaoKho = async (t) => { await diTrong(t, '/uudai/doi-qua'); await doi(t, async () => (await t.locator('#doiqua .dq-the').count()) === 6, 8000); await doiChu(t, '#doiqua .dq-hero', /điểm/); await t.waitForTimeout(400); /* GET /toi (khách đang giữ phiên) về */ };
