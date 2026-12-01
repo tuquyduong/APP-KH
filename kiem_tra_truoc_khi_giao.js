@@ -163,6 +163,19 @@ const DUYET_NGOAI_DEMO = [
   { loai: 'mau', gia_tri: '#966923', tep: ['src/giaoDien/the_qr.css', 'src/qrThuongHieu.js'], nguon: 'thẻ mã QR thương hiệu (phần tư trên phải) — chủ quán duyệt mẫu 06.11.2026 (POS GIAO-DIEN-1 F)' },
   { loai: 'mau', gia_tri: '#347042', tep: ['src/giaoDien/the_qr.css', 'src/qrThuongHieu.js'], nguon: 'thẻ mã QR thương hiệu (phần tư dưới trái) — chủ quán duyệt mẫu 06.11.2026 (POS GIAO-DIEN-1 F)' },
   { loai: 'mau', gia_tri: '#B2342C', tep: ['src/giaoDien/the_qr.css', 'src/qrThuongHieu.js'], nguon: 'thẻ mã QR thương hiệu (phần tư dưới phải) — chủ quán duyệt mẫu 06.11.2026 (POS GIAO-DIEN-1 F)' },
+  { loai: 'mau', gia_tri: '#A8741E', tep: ['src/giaoDien/chu_hang.css'], nguon: 'chữ tên hạng khắc chìm (Vàng / Kim Cương) — chủ quán duyệt 01.12.2026 (KH-GD-1)' },
+  { loai: 'mau', gia_tri: '#BE8D33', tep: ['src/giaoDien/chu_hang.css'], nguon: 'chữ tên hạng khắc chìm (Vàng / Kim Cương) — chủ quán duyệt 01.12.2026 (KH-GD-1)' },
+  { loai: 'mau', gia_tri: '#D9B05A', tep: ['src/giaoDien/chu_hang.css'], nguon: 'chữ tên hạng khắc chìm (Vàng / Kim Cương) — chủ quán duyệt 01.12.2026 (KH-GD-1)' },
+  { loai: 'mau', gia_tri: 'rgba(70,40,5,.22)', tep: ['src/giaoDien/chu_hang.css'], nguon: 'chữ tên hạng khắc chìm (Vàng / Kim Cương) — chủ quán duyệt 01.12.2026 (KH-GD-1)' },
+  { loai: 'mau', gia_tri: 'rgba(95,58,12,.55)', tep: ['src/giaoDien/chu_hang.css'], nguon: 'chữ tên hạng khắc chìm (Vàng / Kim Cương) — chủ quán duyệt 01.12.2026 (KH-GD-1)' },
+  { loai: 'mau', gia_tri: 'rgba(255,249,225,.95)', tep: ['src/giaoDien/chu_hang.css'], nguon: 'chữ tên hạng khắc chìm (Vàng / Kim Cương) — chủ quán duyệt 01.12.2026 (KH-GD-1)' },
+  { loai: 'mau', gia_tri: 'rgba(0,0,0,0)', tep: ['src/giaoDien/chu_hang.css'], nguon: 'chữ tên hạng khắc chìm (Vàng / Kim Cương) — chủ quán duyệt 01.12.2026 (KH-GD-1)' },
+  { loai: 'mau', gia_tri: '#8FA5C6', tep: ['src/giaoDien/chu_hang.css'], nguon: 'chữ tên hạng khắc chìm (Vàng / Kim Cương) — chủ quán duyệt 01.12.2026 (KH-GD-1)' },
+  { loai: 'mau', gia_tri: '#BCCBE2', tep: ['src/giaoDien/chu_hang.css'], nguon: 'chữ tên hạng khắc chìm (Vàng / Kim Cương) — chủ quán duyệt 01.12.2026 (KH-GD-1)' },
+  { loai: 'mau', gia_tri: '#E4ECF8', tep: ['src/giaoDien/chu_hang.css'], nguon: 'chữ tên hạng khắc chìm (Vàng / Kim Cương) — chủ quán duyệt 01.12.2026 (KH-GD-1)' },
+  { loai: 'mau', gia_tri: 'rgba(5,10,30,.35)', tep: ['src/giaoDien/chu_hang.css'], nguon: 'chữ tên hạng khắc chìm (Vàng / Kim Cương) — chủ quán duyệt 01.12.2026 (KH-GD-1)' },
+  { loai: 'mau', gia_tri: 'rgba(0,0,10,.65)', tep: ['src/giaoDien/chu_hang.css'], nguon: 'chữ tên hạng khắc chìm (Vàng / Kim Cương) — chủ quán duyệt 01.12.2026 (KH-GD-1)' },
+  { loai: 'mau', gia_tri: 'rgba(215,230,255,.5)', tep: ['src/giaoDien/chu_hang.css'], nguon: 'chữ tên hạng khắc chìm (Vàng / Kim Cương) — chủ quán duyệt 01.12.2026 (KH-GD-1)' },
 ];
 const DUYET_MAU = new Map();
 for (const d of DUYET_NGOAI_DEMO.filter((x) => x.loai === 'mau')) for (const [kh] of docMau(d.gia_tri)) DUYET_MAU.set(kh, d.tep);

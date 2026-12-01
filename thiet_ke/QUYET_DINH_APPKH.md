@@ -4,6 +4,12 @@
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
 ## 01.12.2026
+- **Giao diện (KH-GD-1, chủ quán duyệt trang "Sửa giao diện App" + "Thẻ Vàng và Kim Cương"):** "1a 2a 3a 4a 5a · Vàng chìm · Kim Cương chìm" — thẻ mời Trang chủ xếp dọc;
+  ô bị khoá nhoè hẳn + nhãn ở đáy; Menu › Thẻ thành viên một cột, thẻ lớn dùng chung (KH-THE-3) + "Giá thẻ / Từ X / tháng" + "Xem chi tiết ›"; chữ tên hạng Vàng và
+  Kim Cương KHẮC CHÌM vào mặt thẻ, cùng chất thẻ, vệt sáng lướt chậm (13 màu duyệt ngoại lệ, chỉ ở `src/giaoDien/chu_hang.css`); thêm ô "Nhập lại mật khẩu" ở Tạo +
+  Đổi mật khẩu (báo khớp / chưa khớp, nút Lưu chỉ mở khi khớp); mọi ô nhập 16px (iPhone không tự phóng to), nhãn ô 13px, dòng nhắc 12px; phông giữ Inter.
+  Chủ quán bác bản dập nổi 3D có cạnh dày + bóng đổ ("tách rời, không ăn nhập với thẻ").
+- Nạp tiền thử tay KH-MK-1 hoãn: Tingee đang lỗi, POS chưa tự nhận chuyển khoản (01.12 11:10).
 - **Máy nhớ số (KH-MK-1, câu 1a):** GIỮ số điện thoại trên máy sau "Đăng xuất" (khoá `kh_sdt_may`, chỉ số — không mật khẩu / PIN; màn Đăng nhập hiện che "090 xxx 3456";
   "Không phải bạn?" xoá). Là ngoại lệ của CLAUDE.md §8 "số thô không lưu" — chủ quán chọn (a): §8 ghi thêm dòng ngoại lệ.
 - **Lịch sử đơn (KH-MUA-2, câu 2a):** thẻ đơn ở Lịch sử KHÔNG hiện "Phí giao" (chỉ Chi tiết đơn có đủ dòng phí).

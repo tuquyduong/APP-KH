@@ -1,7 +1,7 @@
 {
   "he": "APP-KH",
   "tep_nay_thuoc_ve": "Kho App KH (tuquyduong/APP-KH · Cloudflare · tuquyduong.com) — dat o goc, ngang hang package.json",
-  "phien_ban_so": 73,
+  "phien_ban_so": 74,
   "cap_nhat": "2026-12-01",
   "cach_dung": "Nguon su that duy nhat ve tien do App KH. May khong ghi so: chu quan ghi bang script chat soan (kiem dung phien_ban_so truoc khi ghi). Viec phia POS ghi o TIEN_DO_POS.json kho POS.",
   "viec": [
@@ -1002,6 +1002,20 @@
       "ngay": "2026-12-01",
       "ten": "\"Face ID that\": (a) tu bam Dang nhap khi trinh duyet tu dien mat khau da luu; (b) passkey (WebAuthn) — POS phai lam cua",
       "ghi_chu": "01.12 chu quan hoi Face ID tu vao App sau khi quet, de chat chon truoc / sau khai truong -> chat chot SAU khai truong: App giu dang nhap 90 ngay (loi ich nho), do \"vua tu dien\" tren iPhone khong chac (de gui 2 lan / gui mat khau do) -> khong dang rui ro tuan khai truong | truoc do khach: luu mat khau -> cham o mat khau -> Face ID -> Dang nhap; mo App trong Zalo thuong khong tu dien"
+    },
+    {
+      "ma": "KH-GD-1",
+      "loai": "Th",
+      "model": "Sonnet",
+      "trang_thai": "dang_mo",
+      "phu_thuoc": [
+        "KH-MK-1",
+        "KH-THE-3"
+      ],
+      "ngay": "2026-12-01",
+      "han": "2026-12-03",
+      "ten": "Sua giao dien: the moi Trang chu xep doc; o bi khoa nhoe + nhan o day; Menu > The thanh vien mot cot the lon dung chung (KH-THE-3) + Gia the / Xem chi tiet; chu ten hang Vang + Kim Cuong khac chim (chu_hang.css); nhap lai mat khau o Tao + Doi mat khau; moi o nhap 16px, nhan 13px, dong nhac 12px",
+      "ghi_chu": "01.12 chu quan bao loi tren dien thoai (the moi chu mot chu mot dong; o Ke hoach lo chu; the Menu chu to manh; tao mat khau mot o; kiem font) -> chat chup App that + de xuat (artifact Fz1UarCXqv2NnoAXnSSzk8, QMiec8JkQhP4L7FsPbUGnp) -> chu quan chot \"1a 2a 3a 4a 5a · Vang chim · Kim Cuong chim\"; bac ban dap noi 3D (canh day + bong do) | K9: 13 mau chu khac chim chat them vao DUYET_NGOAI_DEMO chi cho src/giaoDien/chu_hang.css (may khong sua kiem_tra) | MO (Sonnet, khong cho duyet ke hoach); phieu + CSS mau + anh o viec/KH-GD-1/"
     }
   ]
 }
