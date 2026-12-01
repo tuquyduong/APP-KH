@@ -67,9 +67,12 @@ button:disabled{ opacity:.45; cursor:default; }
 .xh.on{ background:var(--pink-dark); border-color:var(--pink-dark); color:#fff; }
 
 /* ===== Thẻ mời đăng nhập (khách chưa đăng nhập): dáng thẻ vàng points-card của demo ===== */
-.the-moi .card-bottom{ gap:10px; }
-.the-moi .phu{ flex:1; min-width:0; font-size:12.5px; font-weight:600; line-height:1.4; color:#3F2412; }
-.the-moi .nut{ flex-shrink:0; background:var(--pink-dark); color:#fff; border-radius:11px; padding:10px 14px; min-height:44px; display:inline-flex; align-items:center; font-size:12px; font-weight:700; }
+/* KH-GD-1 (1a): thẻ xếp DỌC — tên, lời mời, nút rộng hết thẻ (hàng ngang cũ ép lời mời còn ~25% bề ngang → một chữ một dòng). */
+.the-moi .card-bottom{ flex-direction:column; align-items:stretch; gap:10px; }
+.the-luoi{ display:grid; grid-template-columns:1fr; gap:14px; } /* Menu › Thẻ thành viên (3a): một cột, mỗi hạng một thẻ lớn */
+.the-moi .brand{ font-size:12.5px; text-wrap:balance; }
+.the-moi .phu{ font-size:12px; font-weight:600; line-height:1.45; color:#3F2412; }
+.the-moi .nut{ width:100%; box-sizing:border-box; justify-content:center; text-align:center; background:var(--pink-dark); color:#fff; border-radius:11px; padding:10px 14px; min-height:44px; display:inline-flex; align-items:center; font-size:12px; font-weight:700; }
 
 /* ===== Mã thành viên (demo chưa có màn này; dùng viền vàng + thẻ ngà của demo) ===== */
 /* KH-ND-3c B1 (POS QUET-1): quầy quét mã bằng camera trước của máy tính bảng → mã to gần hết bề ngang, thẻ NỀN TRẮNG kể cả giao diện tối; viền trắng quanh mã do VeQR vẽ (≥ 4 ô mã). */
@@ -81,13 +84,13 @@ button:disabled{ opacity:.45; cursor:default; }
 /* ===== Danh sách đơn / chi tiết đơn ===== */
 .order-card[role="button"]{ cursor:pointer; }
 .order-card .summary-row > span:first-child{ min-width:0; padding-right:8px; }
-/* Khoá tiện ích (KH-LINK-1, sửa KH-UI-3a H1): ô MỜ hơn demo .btn-disabled (opacity .3) để chữ của ô không lộ chồng lên nhãn; nhãn là MỘT viên nền đặc
-   (trắng + viền --tq-line của demo) ở GIỮA ô, rộng tối đa 90% ô, được xuống dòng (ô nửa hàng chỉ ~170px). Ô vẫn chạm được, kích thước ô không đổi. */
+/* Khoá tiện ích (KH-LINK-1, KH-GD-1 2a): nội dung phía sau NHOÈ hẳn (mờ + blur) để không lộ chữ chồng lên nhãn; nhãn là MỘT viên nền đặc (trắng + viền --tq-line của demo)
+   nằm ở ĐÁY ô, giữa ngang, rộng tối đa 90% ô, được xuống dòng. Ô vẫn chạm được, kích thước ô không đổi. */
 .khoa-tien-ich{ position:relative; cursor:pointer; }
-.khoa-tien-ich .khoa-ben-trong{ opacity:.3; pointer-events:none; height:100%; }
+.khoa-tien-ich .khoa-ben-trong{ opacity:.45; filter:blur(2.5px); pointer-events:none; height:100%; }
 .khoa-tien-ich .khoa-ben-trong > *{ box-sizing:border-box; height:100%; }
-.khoa-nhan{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:max-content; max-width:90%; box-sizing:border-box; padding:3px 9px; border-radius:10px;
-  background:#fff; box-shadow:0 0 0 1px var(--tq-line); text-align:center; font-size:10.5px; font-weight:600; line-height:1.25; color:var(--ink); overflow-wrap:anywhere; }
+.khoa-nhan{ position:absolute; left:50%; top:auto; bottom:12px; transform:translateX(-50%); width:max-content; max-width:90%; box-sizing:border-box; padding:7px 12px; border-radius:10px;
+  background:#fff; box-shadow:0 0 0 1px var(--tq-line); text-align:center; font-size:11.5px; font-weight:600; line-height:1.25; color:var(--ink); overflow-wrap:anywhere; }
 
 /* ===== KH-MUA-1 Giỏ hàng / Thanh toán / Theo dõi đơn: chỗ demo viết inline (checkout, tracking, detail) — cùng số đo demo ===== */
 .sl-chu{ font-size:13px; font-weight:500; color:var(--ink); }
@@ -131,3 +134,9 @@ button:disabled{ opacity:.45; cursor:default; }
   .fx-a{ animation:sweepP var(--dur) linear infinite !important; }
   .fx-a::before{ animation:sweepL var(--dur) linear infinite !important; }
 }
+
+/* ===== KH-GD-1 (5a): cỡ chữ MỌI ô nhập = 16px (iPhone tự phóng to màn khi ô nhỏ hơn 16px). Độ ưu tiên (1,1,1) thắng cỡ riêng của mọi tệp css con (demo_1, bang_ngay,
+   tien_ich, che_do_sua…) mà không phải sửa từng tệp. Ô mã .otp-in (26px) giữ nguyên. Nhãn ô 13px, dòng nhắc dưới ô 12px. ===== */
+:is(#root, body) :is(input:not([type=checkbox], [type=radio], [type=range], [type=hidden], [type=file], .otp-in), textarea, select){ font-size:16px; }
+.pf-row label{ font-size:13px; }
+.pf-row small{ font-size:12px; line-height:1.45; }

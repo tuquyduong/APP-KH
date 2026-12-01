@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { dinhDangNgay } from '../dinhDang.js';
+import { dinhDangNgay, dinhDangGia } from '../dinhDang.js';
 import { ngam } from '../api.js';
 import { slug } from '../duongDan.js';
 import { timMon, locTheoNhuCau, nhomTheoTen, khoaNhom, bieuTuongNhom, NHOM_MAC_DINH } from '../menuLoc.js';
@@ -12,8 +12,8 @@ import GvDem from '../components/GvDem.jsx';
 import { dungGia } from '../heThong.js';
 import Chu from '../components/Chu.jsx';
 import { nd, ndPhan, ndDau, ndDs, ndHien } from '../noiDung/nd.js';
-import { hangBanDuoc } from '../giaHang.js';
-import TheHoiVien from '../components/TheHoiVien.jsx';
+import { hangBanDuoc, giaCot } from '../giaHang.js';
+import { TheHoiVienChung } from '../components/TheHoiVien.jsx';
 
 // Menu theo demo: ô tìm + lưới ô nhóm món (nhóm của POS) + lưới món theo nhóm. Màn này luôn được giữ nguyên khi vào một món rồi quay lại
 // (App giữ nó trong cây, chỉ ẩn) nên ô tìm, nhóm đang chọn và vị trí cuộn còn nguyên. Topping của demo → TOPPING-1.
@@ -144,7 +144,7 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonMon, moQ
               {hienThe && (
                 <div>
                   <div className="cat-title" {...ndDau('menu.the.ten')}><En ten="member" s={22} /> {nd('menu.the.ten')}</div>
-                  <div className="grid2">{dsThe.map((h) => <TheHoiVien key={h.id} hang={h} mo={() => moHang(h.id)} />)}</div>
+                  <div className="the-luoi">{dsThe.map((h) => { const c = giaCot(h); return <TheHoiVienChung key={h.id} hang={h} co="lon" ban={{ gia: dinhDangGia(c.gia), donVi: nd(c.k, { so: c.so }), mo: () => moHang(h.id) }} />; })}</div>
                 </div>
               )}
             </div>

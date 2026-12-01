@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { xinMa, xacMinh, luuToken, xoaToken, datTokenTam, dangNhapMatKhau, datMatKhau, layToi, dangCheDoSua } from '../api.js';
 import { cheSdt, chiaLoiChao } from '../dinhDang.js';
-import { buocSauXinMa, buocSauLoiXacMinh, duDieuKienHoanTat, truongThem, sdtMay, xoaSdtMay, kiemMatKhau, buocSauMa } from '../luongDangNhap.js';
+import { buocSauXinMa, buocSauLoiXacMinh, duDieuKienHoanTat, truongThem, sdtMay, xoaSdtMay, kiemMatKhau, buocSauMa, soMatKhau } from '../luongDangNhap.js';
 import { tenNhoTrenMay } from '../duLieuKhach.js';
 import { XUNG_HO, DIA_CHI_TOI_DA, GIAY_CHO_GUI_LAI, loiMa, tenXungHo } from '../noiDung/dangNhap.js';
 import { nd, ndPhan, ndAnh, ndDau } from '../noiDung/nd.js';
@@ -11,13 +11,28 @@ import { Ico } from '../components/BieuTuong.jsx';
 import { bam } from '../components/bam.js';
 import { dungGiuBack } from '../components/PinBatBuoc.jsx';
 
-/** Ô mật khẩu + nút "Hiện" / "Ẩn" (KH-MK-1). `ac` = loại tự điền: current-password (đăng nhập) · new-password (tạo / đổi) — iPhone / Android tự điền, Face ID. */
-export function OMatKhau({ id, ac, value, doi, goiY }) {
+/** Ô mật khẩu + nút "Hiện" / "Ẩn" (KH-MK-1). `ac` = loại tự điền: current-password (đăng nhập) · new-password (tạo / đổi) — iPhone / Android tự điền, Face ID.
+ *  `sang` = id ô kế: Enter chuyển xuống ô đó thay vì gửi form (KH-GD-1 4a); `roi` / `vao` = ô mất / lấy lại tiêu điểm. */
+export function OMatKhau({ id, ac, value, doi, goiY, sang, roi, vao }) {
   const [hien, datHien] = useState(false);
+  const enter = sang ? (e) => { if (e.key === 'Enter') { e.preventDefault(); const o = document.getElementById(sang); if (o) o.focus(); } } : undefined;
   return (
     <div className="mk-o">
-      <input id={id} name={ac} type={hien ? 'text' : 'password'} autoComplete={ac} autoCapitalize="none" spellCheck={false} placeholder={goiY} value={value} onChange={(e) => doi(e.target.value)} />
+      <input id={id} name={ac} type={hien ? 'text' : 'password'} autoComplete={ac} autoCapitalize="none" spellCheck={false} placeholder={goiY} value={value} onChange={(e) => doi(e.target.value)} onKeyDown={enter} onBlur={roi} onFocus={vao} />
       <button type="button" className="mk-hien" onClick={() => datHien(!hien)} {...ndDau(hien ? 'dn.mk.an' : 'dn.mk.hien')}>{nd(hien ? 'dn.mk.an' : 'dn.mk.hien')}</button>
+    </div>
+  );
+}
+/** Ô "Nhập lại mật khẩu" + dòng báo (KH-GD-1 4a, dùng ở Tạo mật khẩu và Đổi mật khẩu): lệch → chữ đỏ + cảnh báo, khớp → chữ xanh + ✓. KHÔNG gửi đi đâu — chỉ so với ô mật khẩu. */
+export function NhapLaiMatKhau({ id, mk, lai, doi }) {
+  const [roi, datRoi] = useState(false);
+  const tt = soMatKhau(mk, lai, roi);
+  return (
+    <div className="pf-row">
+      <Chu k="mk.lai" as="label" htmlFor={id} />
+      <OMatKhau id={id} ac="new-password" value={lai} doi={doi} roi={() => datRoi(true)} vao={() => datRoi(false)} />
+      {tt === 'sai' && <div className="mk-lech" role="alert"><Ico ten="warning" s={14} /><span {...ndDau('mk.lech')}>{nd('mk.lech')}</span></div>}
+      {tt === 'khop' && <div className="mk-khop" role="status"><Ico ten="check" s={14} /><span {...ndDau('mk.khop')}>{nd('mk.khop')}</span></div>}
     </div>
   );
 }
@@ -41,6 +56,7 @@ export default function DangNhap({ khiXong, dong, coMaHoaDon }) {
   const [sdt, datSdt] = useState(sdtMay);
   const [mk, datMk] = useState('');
   const [mkMoi, datMkMoi] = useState('');
+  const [lai, datLai] = useState(''); // ô "Nhập lại mật khẩu" — chỉ để so, không gửi, không lưu
   const [ma, datMa] = useState('');
   const [ten, datTen] = useState('');
   const [xungHo, datXungHo] = useState('');
@@ -61,7 +77,7 @@ export default function DangNhap({ khiXong, dong, coMaHoaDon }) {
   }, [conLai]);
   useEffect(() => () => { if (khachTam.current && !daXong.current) xoaToken(); }, []); // rời màn khi chưa tạo mật khẩu → bỏ token tạm
   // Bước Tạo mật khẩu: Back của máy → về bước 1 + bỏ token tạm (A5). Xong (đăng nhập) → gỡ mục đệm trước khi App chuyển trang (Back sau đó về đúng trang trước).
-  const boDem = dungGiuBack(buoc === 'tao', () => { xoaToken(); khachTam.current = null; datMkMoi(''); veBuoc1(); });
+  const boDem = dungGiuBack(buoc === 'tao', () => { xoaToken(); khachTam.current = null; datMkMoi(''); datLai(''); veBuoc1(); });
 
   async function lam(viec) {
     datDang(true); datLoi('');
@@ -94,10 +110,11 @@ export default function DangNhap({ khiXong, dong, coMaHoaDon }) {
     if (dangCheDoSua()) { xong(r.token, r.khach); return; } // Chế độ sửa (/admin): chỉ đi tới màn kế, không đặt mật khẩu thật
     let co = false;
     try { const t = await layToi(); co = !!(t && t.khach && t.khach.co_mat_khau === true); } catch { /* mạng lỗi → coi như chưa có */ }
-    datCoMk(buocSauMa(co, false) === 'datmoi'); datMkMoi(''); datBuoc('tao');
+    datCoMk(buocSauMa(co, false) === 'datmoi'); datMkMoi(''); datLai(''); datBuoc('tao');
   });
 
   // Luật ở App trước (khỏi tốn lượt); POS vẫn quyết. PUT /mat-khau trong 10 phút sau mã không cần mật khẩu cũ → token MỚI.
+  const khop = soMatKhau(mkMoi, lai) === 'khop';
   const luuMk = () => lam(async () => {
     const sai = kiemMatKhau(mkMoi, sdt);
     if (sai) throw new Error(nd(`loi.${sai}`));
@@ -113,7 +130,7 @@ export default function DangNhap({ khiXong, dong, coMaHoaDon }) {
     e.preventDefault();
     if (dang) return;
     if (buoc === 'mk' && sdt.trim() && mk) vaoBangMk();
-    else if (buoc === 'tao' && mkMoi) luuMk();
+    else if (buoc === 'tao' && khop) luuMk();
     else if ((buoc === 'ma' && ma.trim().length === 6) || (buoc === 'thongtin' && hoanTatDuoc && !hetHan)) xacNhan();
   };
   const tenChao = buoc === 'mk' && sdtNho ? tenMay(sdtNho) : '';
@@ -197,10 +214,11 @@ export default function DangNhap({ khiXong, dong, coMaHoaDon }) {
             <OSdtAn sdt={sdt.trim()} />
             <div className="pf-row">
               <Chu k="dn.mk.nhan" as="label" htmlFor="mat-khau-moi" />
-              <OMatKhau id="mat-khau-moi" ac="new-password" value={mkMoi} doi={datMkMoi} />
+              <OMatKhau id="mat-khau-moi" ac="new-password" value={mkMoi} doi={datMkMoi} sang="mat-khau-lai" />
               <Chu k="dn.tao.luat" as="small" />
             </div>
-            <button type="submit" className="checkout-btn giua" disabled={dang || !mkMoi} {...ndDau('dn.tao.nut')}>{nd('dn.tao.nut')}</button>
+            <NhapLaiMatKhau id="mat-khau-lai" mk={mkMoi} lai={lai} doi={datLai} />
+            <button type="submit" className="checkout-btn giua" disabled={dang || !khop} {...ndDau('dn.tao.nut')}>{nd('dn.tao.nut')}</button>
           </>
         )}
         {loi && <div className="nt-state" role="alert"><Ico ten="warning" s={16} /><div {...ndDau('dn.loi')}>{loi}</div></div>}

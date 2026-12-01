@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { xinMa, xacMinh, luuToken, datMatKhau } from '../api.js';
 import { dungCua, cuaToi, gopToi } from '../duLieuKhach.js';
-import { buocSauXinMa, buocSauMa, docCoPin, kiemMatKhau } from '../luongDangNhap.js';
+import { buocSauXinMa, buocSauMa, docCoPin, kiemMatKhau, soMatKhau } from '../luongDangNhap.js';
 import { loiMa } from '../noiDung/dangNhap.js';
 import { cheSdt } from '../dinhDang.js';
 import { nd, ndDau } from '../noiDung/nd.js';
@@ -11,7 +11,7 @@ import TrangTai from '../components/TrangTai.jsx';
 import PinSheet from '../components/PinSheet.jsx';
 import { Ico } from '../components/BieuTuong.jsx';
 import { bam } from '../components/bam.js';
-import { OMatKhau, OSdtAn } from './DangNhap.jsx';
+import { OMatKhau, OSdtAn, NhapLaiMatKhau } from './DangNhap.jsx';
 
 // Tài khoản › "Mật khẩu & mã PIN" (KH-MK-1 B, thiết kế chủ quán 30.11 bản 2 — ảnh d_bm). Hợp đồng v22:
 //   Mật khẩu: đã có → mật khẩu hiện tại + mới (PUT /mat-khau, token MỚI thay ngay); chưa có → chỉ ô mới. POS đòi CAN_MAT_KHAU_CU (quá 10 phút sau mã) → "Nhận mã qua Zalo" tại chỗ.
@@ -55,22 +55,24 @@ function KhoiMatKhau({ khach, daMa = false, sauKhiDat, tien = '' }) { // tien: t
   const coMk = khach.co_mat_khau === true;
   const [cu, datCu] = useState('');
   const [moi, datMoi] = useState('');
+  const [lai, datLai] = useState(''); // ô nhập lại: chỉ để so, không gửi
   const [xong, datXong] = useState(false);
   const [canMa, datCanMa] = useState(false);
   const [nhanMa, datNhanMa] = useState(false);
   const [vuaMa, datVuaMa] = useState(daMa);
   const v = dungViec();
   const hienCu = coMk && !vuaMa;
+  const khop = soMatKhau(moi, lai) === 'khop';
   const luu = (e) => {
     e.preventDefault();
-    if (v.dang || !moi) return;
+    if (v.dang || !khop) return;
     datXong(false);
     v.lam(async () => {
       const sai = kiemMatKhau(moi, khach.sdt);
       if (sai) throw new Error(nd(`loi.${sai}`));
       try {
         const r = await datMatKhau(moi, hienCu ? cu : undefined);
-        luuToken(r.token); datCu(''); datMoi(''); datCanMa(false); datVuaMa(false); gopToi(cuaToi, { co_mat_khau: true });
+        luuToken(r.token); datCu(''); datMoi(''); datLai(''); datCanMa(false); datVuaMa(false); gopToi(cuaToi, { co_mat_khau: true });
         if (sauKhiDat) sauKhiDat(); else datXong(true);
       } catch (loi) { datCanMa(loi.code === 'CAN_MAT_KHAU_CU'); throw loi; }
     });
@@ -82,10 +84,11 @@ function KhoiMatKhau({ khach, daMa = false, sauKhiDat, tien = '' }) { // tien: t
         {hienCu && <div className="pf-row"><Chu k="mk.cu" as="label" htmlFor={`${tien}mk-cu`} /><input id={`${tien}mk-cu`} name="current-password" type="password" autoComplete="current-password" value={cu} onChange={(e) => datCu(e.target.value)} /></div>}
         <div className="pf-row">
           <Chu k="mk.moi" as="label" htmlFor={`${tien}mk-moi`} />
-          <OMatKhau id={`${tien}mk-moi`} ac="new-password" value={moi} doi={datMoi} />
+          <OMatKhau id={`${tien}mk-moi`} ac="new-password" value={moi} doi={datMoi} sang={`${tien}mk-lai`} />
           <Chu k="mk.luat" as="small" />
         </div>
-        <button type="submit" className="checkout-btn giua" disabled={v.dang || !moi || (hienCu && !cu)} {...ndDau(hienCu ? 'mk.doi' : 'mk.dat')}>{nd(hienCu ? 'mk.doi' : 'mk.dat')}</button>
+        <NhapLaiMatKhau id={`${tien}mk-lai`} mk={moi} lai={lai} doi={datLai} />
+        <button type="submit" className="checkout-btn giua" disabled={v.dang || !khop || (hienCu && !cu)} {...ndDau(hienCu ? 'mk.doi' : 'mk.dat')}>{nd(hienCu ? 'mk.doi' : 'mk.dat')}</button>
         <Loi chu={v.loi} />
         {xong && <div className="save-ok" role="status"><Ico ten="check" s={14} /> <span {...ndDau('mk.xong')}>{nd('mk.xong')}</span></div>}
         {canMa && !nhanMa && <button type="button" className="ghost-btn" onClick={() => datNhanMa(true)} {...ndDau('mk.zalo')}>{nd('mk.zalo')}</button>}
