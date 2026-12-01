@@ -30,7 +30,25 @@
    → hai dòng "Lưu dữ liệu ra tệp" / "Nhập dữ liệu từ tệp" nằm trong nhóm **Cài đặt**, trước "Đăng xuất". Khoá `dl.nhom` chỉ còn là tiêu đề bảng báo lỗi. Nếu chủ quán muốn có tiêu đề nhóm → thêm `## Bài thử cũ sửa` (thu_KHND3c E1) vào phiếu.
 3. **Kho git nông ở máy mây** (500 commit): `thu_KHND3e.js` B1 (so datDon.js với commit `PHIEU: KH-ND-3e`) đỏ vì thiếu lịch sử, KHÔNG liên quan việc này (không đụng datDon.js). Đã `git fetch --unshallow` (chỉ tải lịch sử) → xanh 43/0.
 
-## Đột biến (`viec/KH-IOS-WEB-3/dot_bien.py` — 11 đột biến, TẤT CẢ ĐỀU BỊ BẮT; số "đạt·hỏng" ở `bang_chung_do.txt`)
+## Phát hiện (ngoài Phạm vi — máy KHÔNG sửa)
+1. **Chế độ sửa (/admin) chưa khoá nút làm thật của màn mới.** `src/noiDung/quanTri.js:11` (`NUT_KHOA_KHI_SUA`) không có nút "Đồng ý" của bảng nhập tệp (`dl.nhap.dongY`: ghi đè localStorage rồi tải lại) và ô chọn tệp; bài canh `cong_cu/thu_KHADMIN1.js:300` chỉ quét tên có `xoa|dangXuat`.
+   Đề xuất (chat soát): thêm `dl.nhap.dongY` vào `NUT_KHOA_KHI_SUA` + mở rộng bài canh quét mọi nút ghi localStorage / tải lại. Ngoài Phạm vi nên máy không sửa.
+2. Lời cảnh báo bảng lưu (`dl.luu.canhBao`, chữ do phiếu chốt) chỉ nhắc "dữ liệu sức khoẻ"; tệp còn có địa chỉ giao đã nhớ (`kh_dia_chi_giao`) và dấu vết SĐT (cyrb53 — đoán ngược được, §8 đã ghi "không phải bí mật"). Chủ quán xem có muốn thêm chữ "địa chỉ" vào lời cảnh báo không (sửa được ở /admin, không cần code).
+3. Nhập tệp chỉ kiểm "là JSON hợp lệ", không kiểm hình dạng từng khoá; bộ đọc `kehoach.js` / `tracNghiemLuu.js` / `giaoHang.js` lọc khi đọc (không vỡ), nhưng tệp có `kh_kehoach:"null"` vẫn ghi đè Kế hoạch bằng rỗng. Khoá vắng trong tệp thì giữ nguyên trên máy (đúng A3 "ghi đè đúng các khoá nhận được").
+4. Trên App iPhone (WKWebView) khi gộp WEB-1: `<a download>` thường không tải được và `canShare` với JSON có thể trả false — việc nối hàm lưu tệp của cầu nối (hợp đồng v2) là việc của chat khi gộp, đã ghi ở Câu hỏi 1.
+
+## Báo cáo soát độc lập — vòng 1 (agent `general-purpose`, KHÔNG ĐẠT)
+LỖI TÌM ĐƯỢC:
+1. `DuLieuMay.jsx` (mở `sdt` từ `khach.sdt` của `dungCua(cuaToi)`) + `duLieuKhach.js:95` (`napTomTat` gieo `khach` từ `kh_tom_tat` KHÔNG có `sdt`): lúc mở app / mạng lỗi `sdt` = undefined mà hai dòng vẫn hiện → bấm Lưu tạo tệp `"dau_vet":""` không nhập lại được; bấm Nhập tệp đúng của chính khách → báo "tài khoản khác" (chặn oan). K3 / K5. → **ĐÃ SỬA**: `DuLieuMay` trả `null` khi `dauVet(sdt)` rỗng; ca `B1 chưa biết khách: KHÔNG hiện dòng Lưu / Nhập` + đột biến `BV-CHO-LUU-NHAP-KHI-CHUA-BIET-KHACH`.
+2. `src/noiDung/quanTri.js:11` — nút "Đồng ý" của bảng nhập không có trong `NUT_KHOA_KHI_SUA` (Chế độ sửa). K4. → ngoài Phạm vi, ghi **Phát hiện 1**.
+3. `src/chuyenDuLieu.js:18` — `Object.hasOwn` là chỗ duy nhất dùng hàm này trong `src/`; Safari / WKWebView < 15.4, Android WebView / Zalo cũ ném TypeError → cả Lưu lẫn Nhập hỏng đúng nhóm khách cần chuyển. → **ĐÃ SỬA**: `Object.prototype.hasOwnProperty.call`; bài thử cấm `.hasOwn(` trong hàm thuần + màn.
+4. `DuLieuMay.jsx:50` — `ghiDuLieu` ghi từng khoá không hoàn tác: khoá sau hết dung lượng thì báo "chưa được nhập" nhưng đã đè một phần. K4. → **ĐÃ SỬA**: `ghiDuLieu` trả khoá đã ghi như cũ rồi trả 0; ca `A3 kho hỏng giữa chừng` + đột biến `VS-GHI-DO-KHONG-HOAN-TAC`.
+NGHI NGỜ (tóm): B1 ẩn nút Lưu / nhánh `canShare` chỉ kiểm bằng nguồn (hàm iPhone là hàm tạm — Câu hỏi 1); `navigator.share(...).catch(() => {})` nuốt lỗi không phải huỷ → **ĐÃ SỬA** (lỗi khác `AbortError` → tải về); dấu vết SĐT đoán ngược được (Phát hiện 2); nhập không kiểm hình dạng (Phát hiện 3).
+NGHIỆM THU: 10/11 mục có bằng chứng · mục thiếu: C4 (máy ghi sau soát).
+CHƯA SOÁT ĐƯỢC: hành vi thật trên iOS Safari / WKWebView; đột biến chạy lại (máy chạy lại sau sửa — 13/13 đỏ).
+BÀI HỌC (agent): màn dùng `khach.sdt` để tính dấu vết phải kiểm `dauVet(sdt) !== ''` (bản tóm tắt cố ý bỏ `sdt`); mở rộng bài canh `NUT_KHOA_KHI_SUA`; cấm API mới (`Object.hasOwn`, `.at(`, `structuredClone`, `replaceAll`) khi chưa có polyfill / target thấp.
+
+## Đột biến (`viec/KH-IOS-WEB-3/dot_bien.py` — 13 đột biến, TẤT CẢ ĐỀU BỊ BẮT; số "đạt·hỏng" ở `bang_chung_do.txt`)
 | Chỗ vá | Đột biến |
 |---|---|
 | `KHOA_CHUYEN` chỉ 3 khoá khách nhập (`chuyenDuLieu.js`) | `VS-KHOA-PHIEN-VAO-TEP` (thêm `kh_token`) |
@@ -44,3 +62,5 @@
 | bảng xác nhận trước khi lưu | `BV-BANG-XAC-NHAN-LUU` |
 | chỉ ghi sau khi khách bấm Đồng ý | `VS-GHI-TRUOC-KHI-DONG-Y` |
 | tải lại App sau khi nhập | `BV-TAI-LAI-SAU-KHI-NHAP` |
+| ghi dở được trả lại như cũ (`ghiDuLieu`) | `VS-GHI-DO-KHONG-HOAN-TAC` |
+| chưa biết khách thì không hiện Lưu / Nhập (`DuLieuMay`) | `BV-CHO-LUU-NHAP-KHI-CHUA-BIET-KHACH` |

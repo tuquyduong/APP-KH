@@ -2,13 +2,13 @@ Bài thử KH-IOS-WEB-3 — bằng chứng ĐỎ trên code chưa sửa (HEAD g�
 Cách chạy trên gốc: `git archive faea357` giải ra thư mục nháp + bài thử cong_cu/thu_KHIOSWEB3.js (commit 997689e, cùng nội dung logic), KHONG_TRINH_DUYET=1 (cùng điều kiện GitHub).
 
 thu_KHIOSWEB3.js (bài MỚI)  : 0 đạt · 1 hỏng (KHONG_TRINH_DUYET=1) — ✗ nạp được src/chuyenDuLieu.js (Cannot find module — chưa có tệp; mọi ca A1–A3, B, C còn lại không chạy tới)
-                              Chạy ĐỦ (có Chromium) trên code đã vá: 40 đạt · 0 hỏng. KHONG_TRINH_DUYET=1 trên code đã vá: 26 đạt · 0 hỏng.
-Bài cũ sửa: KHÔNG có (chỉ thêm bài mới; không đổi bài thử đã có).
+                              Chạy ĐỦ (có Chromium) trên code đã vá: 43 đạt · 0 hỏng. KHONG_TRINH_DUYET=1 trên code đã vá: 29 đạt · 0 hỏng.
+Bài cũ sửa: KHÔNG có (chỉ thêm bài mới; không đổi bài thử đã có). Bài cũ thu_KHND3c.js E1 (đúng 3 nhóm Tài khoản) vẫn xanh vì Dữ liệu trên máy nằm trong nhóm Cài đặt, không có tiêu đề nhóm riêng.
 
-Chống xanh vô giá trị: 11 đột biến (viec/KH-IOS-WEB-3/dot_bien.py) — mỗi lần bài thử ĐỎ:
-  VS-KHOA-PHIEN-VAO-TEP 22·4 · VS-SDT-THO-VAO-TEP 25·1 · BV-KIEM-DAU-VET 24·2 · VS-NHAP-KHI-CHUA-DANG-NHAP 25·1 · VS-GHI-KHOA-LA 24·2 · BV-GIOI-HAN-2-MB 25·1
-  BV-KHOA-CHUYEN-KHONG-BI-XOA-KHI-DANG-XUAT 25·1 · BV-AN-NUT-LUU-TRONG-APP-IPHONE 25·1
-  (Chromium) BV-BANG-XAC-NHAN-LUU 28·1 · VS-GHI-TRUOC-KHI-DONG-Y 39·1 · BV-TAI-LAI-SAU-KHI-NHAP 39·1
+Chống xanh vô giá trị: 13 đột biến (viec/KH-IOS-WEB-3/dot_bien.py) — mỗi lần bài thử ĐỎ:
+  VS-KHOA-PHIEN-VAO-TEP 25·4 · VS-SDT-THO-VAO-TEP 28·1 · BV-KIEM-DAU-VET 27·2 · VS-NHAP-KHI-CHUA-DANG-NHAP 28·1 · VS-GHI-KHOA-LA 27·2 · VS-GHI-DO-KHONG-HOAN-TAC 28·1 · BV-GIOI-HAN-2-MB 28·1
+  BV-KHOA-CHUYEN-KHONG-BI-XOA-KHI-DANG-XUAT 28·1 · BV-AN-NUT-LUU-TRONG-APP-IPHONE 28·1 · BV-CHO-LUU-NHAP-KHI-CHUA-BIET-KHACH 28·1
+  (Chromium) BV-BANG-XAC-NHAN-LUU 31·1 · VS-GHI-TRUOC-KHI-DONG-Y 42·1 · BV-TAI-LAI-SAU-KHI-NHAP 42·1
   Kết: TẤT CẢ ĐỘT BIẾN ĐỀU BỊ BẮT.
 
-SỐ CA cong_cu/thu_KHIOSWEB3.js: 26
+SỐ CA cong_cu/thu_KHIOSWEB3.js: 29
