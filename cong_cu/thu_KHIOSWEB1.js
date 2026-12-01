@@ -171,9 +171,10 @@ const lap = (n, f) => Array.from({ length: n }, (_, i) => f(i));
   // Máy giả CÓ TRẠNG THÁI (id → nhắc đang chờ) cho ba ca "lần cũ trả lời muộn / lần mới thoát sớm" — mỗi ca khoá MỘT chốt hetHan() của dongBo
   const capCoTrangThai = ({ quyen = 'granted', dat0 = [], chamGetPending = 0, chamCancel = 0 } = {}) => {
     const dat = new Set(dat0); let lanG = 0, lanC = 0;
-    const doi = (ms, v) => new Promise((x) => setTimeout(() => x(v), ms));
+    const doi = (ms, v) => new Promise((x) => setTimeout(() => x(typeof v === 'function' ? v() : v), ms)); // v hàm → tính LÚC trả lời (nhắc chờ thật tại thời điểm đó)
+    const dsCho = () => ({ notifications: [...dat].map((id) => ({ id })) });
     const c = capGia({ quyen, ham: {
-      'LocalNotifications.getPending': () => (++lanG === 1 && chamGetPending ? doi(chamGetPending, { notifications: [...dat].map((id) => ({ id })) }) : Promise.resolve({ notifications: [...dat].map((id) => ({ id })) })),
+      'LocalNotifications.getPending': () => (++lanG === 1 && chamGetPending ? doi(chamGetPending, dsCho) : Promise.resolve(dsCho())),
       'LocalNotifications.cancel': (t) => { t.notifications.forEach((n) => dat.delete(n.id)); return ++lanC === 1 && chamCancel ? doi(chamCancel, {}) : Promise.resolve({}); },
       'LocalNotifications.schedule': (t) => { t.notifications.forEach((n) => dat.add(n.id)); return Promise.resolve({}); },
     } });
