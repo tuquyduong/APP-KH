@@ -28,4 +28,4 @@ Chạy 01.12.2026 bằng máy làm việc (Sonnet 5.5, Chromium + Playwright có
 KHONG_TRINH_DUYET=1: 39 đạt · 0 hỏng
 Có trình duyệt: xem trang_thai.md
 
-SỐ CA thu_KHIOSWEB1: 39
+SỐ CA cong_cu/thu_KHIOSWEB1.js: 39
