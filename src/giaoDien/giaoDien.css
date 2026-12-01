@@ -127,6 +127,12 @@ button:disabled{ opacity:.45; cursor:default; }
    Chỉ nới chiều cao dòng; KHÔNG đổi màu / phông / cỡ chữ. ===== */
 .hb-k{ line-height:1.7; }
 
+/* ===== KH-GD-1 (5a): cỡ chữ MỌI ô nhập = 16px (iPhone tự phóng to màn khi ô nhỏ hơn 16px). Độ ưu tiên (1,1,1) thắng cỡ riêng của mọi tệp css con (demo_1, bang_ngay,
+   tien_ich, che_do_sua…) mà không phải sửa từng tệp. Ô mã .otp-in (26px) giữ nguyên. Nhãn ô 13px, dòng nhắc dưới ô 12px. ===== */
+:is(#root, body) :is(input:not([type=checkbox], [type=radio], [type=range], [type=hidden], [type=file], .otp-in), textarea, select){ font-size:16px; }
+.pf-row label{ font-size:13px; }
+.pf-row small{ font-size:12px; line-height:1.45; }
+
 /* ===== KH-ND-3c C4 — vệt sáng LUÔN chạy (chủ quán 12.11): kể cả máy khách bật "giảm chuyển động" (máy tính chủ quán đang bật nên không thấy vệt sáng).
    Ghi đè luật `prefers-reduced-motion` của demo_2.css (`.fx-a, .fx-a::before { animation:none }`) CHỈ cho banner Trang chủ + dải các trang: cùng nhịp var(--dur).
    Hiệu ứng khác (màn mở, khung tải…) vẫn theo cài đặt máy. KHÔNG sửa demo_*.css. ===== */
@@ -134,9 +140,3 @@ button:disabled{ opacity:.45; cursor:default; }
   .fx-a{ animation:sweepP var(--dur) linear infinite !important; }
   .fx-a::before{ animation:sweepL var(--dur) linear infinite !important; }
 }
-
-/* ===== KH-GD-1 (5a): cỡ chữ MỌI ô nhập = 16px (iPhone tự phóng to màn khi ô nhỏ hơn 16px). Độ ưu tiên (1,1,1) thắng cỡ riêng của mọi tệp css con (demo_1, bang_ngay,
-   tien_ich, che_do_sua…) mà không phải sửa từng tệp. Ô mã .otp-in (26px) giữ nguyên. Nhãn ô 13px, dòng nhắc dưới ô 12px. ===== */
-:is(#root, body) :is(input:not([type=checkbox], [type=radio], [type=range], [type=hidden], [type=file], .otp-in), textarea, select){ font-size:16px; }
-.pf-row label{ font-size:13px; }
-.pf-row small{ font-size:12px; line-height:1.45; }
