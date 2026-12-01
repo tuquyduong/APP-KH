@@ -78,3 +78,47 @@ BÀI HỌC (agent): mỗi chỗ sửa theo soát kèm đúng một đột biến
 | share bị từ chối vì lỗi lạ → tải về | `BV-SHARE-LOI-KHONG-TAI-VE` |
 | khách huỷ bảng chia sẻ (AbortError) → không tải thêm | `VS-SHARE-HUY-VAN-TAI-VE` |
 | không tạo tệp > 2 MB lúc lưu | `BV-CHAN-TEP-LON-KHI-LUU` |
+
+## Báo cáo soát độc lập — vòng 3 (agent `general-purpose`, ĐẠT)
+LỖI TÌM ĐƯỢC: không có. Đã đọc `git diff 6061957 HEAD`; cả 18 chuỗi `cu` của `dot_bien.py` khớp đúng 1 lần ở tệp đích và khác `moi`; từng ca mới đi đúng qua nhánh sửa (`thu_KHIOSWEB3.js` ca `A3 kho trống…`, hai ca Chia sẻ, ca tệp > 2 MB); ngưỡng 2 MB nhất quán giữa `moLuu`, `docTepDuLieu`, `docTep` (byte UTF-8, cùng `TEP_TOI_DA`); không chặn oan; chữ qua `nd()`; mọi tệp đổi trong Phạm vi.
+NGHI NGỜ (nhẹ): chữ `dl.loi.TEP_LON` nói "không nhập được" khi gặp lúc bấm Lưu (chỉ là chữ — chủ quán sửa ở /admin hoặc thêm khoá `dl.loi.TEP_LON_LUU`); nhánh `catch` khi `navigator.share` ném đồng bộ chưa có ca / đột biến; `navigator.canShare(...)` nằm ngoài `try`, rủi ro thấp.
+CHƯA SOÁT ĐƯỢC: Safari / App iPhone thật; agent không chạy `dot_bien.py` (máy chạy 18/18 đỏ).
+
+## Nghiệm thu — đếm từng mục (phiếu `## Nghiệm thu`)
+| Mục | Bằng chứng |
+|---|---|
+| A1 `taoTepDuLieu` | `thu_KHIOSWEB3.js` 6 ca A1 (KHOA_CHUYEN ⊆ KHOA_DU_LIEU; loai/phien_ban/ngay/dau_vet; 3 khoá giống từng byte; KHÔNG phiên / SĐT máy / giỏ / đơn gửi / gia hạn / tóm tắt / ví / kh_chu / SĐT thô; kho chặn; tenTep) + đột biến VS-KHOA-PHIEN-VAO-TEP, VS-SDT-THO-VAO-TEP |
+| A2 `docTepDuLieu` | 9 ca A2 (TEP_LA, TEP_MOI_HON, KHAC_KHACH, chưa đăng nhập, TEP_LON, tệp ≤ 2 MB vẫn nhận, khoá lạ bỏ, giá trị hỏng bỏ, du_lieu thiếu) + BV-KIEM-DAU-VET, VS-NHAP-KHI-CHUA-DANG-NHAP, VS-GHI-KHOA-LA, BV-GIOI-HAN-2-MB |
+| A3 `ghiDuLieu` | 5 ca A3 (ghi đúng khoá + đếm; kho chặn; vòng tròn lưu→xoá→nhập từng byte; Đăng xuất xoá 3 khoá; hỏng giữa chừng hoàn tác — kho có sẵn / kho trống) + VS-GHI-DO-KHONG-HOAN-TAC, VS-HOAN-TAC-GHI-CHUOI-NULL, BV-KHOA-CHUYEN-KHONG-BI-XOA-KHI-DANG-XUAT |
+| B1 màn chỉ khi đã đăng nhập, ẩn Lưu trong App iPhone | ca Chromium "chưa đăng nhập không thấy" + "đã đăng nhập thấy"; ca nguồn `{!trongAppIphone() && <Dong …}`; ca `ve(undefined)===''` (chưa biết khách) + BV-AN-NUT-LUU-TRONG-APP-IPHONE, BV-CHO-LUU-NHAP-KHI-CHUA-BIET-KHACH. Hạn chế: `trongAppIphone()` tạm `false` (Câu hỏi 1) |
+| B2 Lưu: tên tệp, Chia sẻ / tải về, bảng xác nhận | Chromium: bấm Lưu chỉ mở bảng cảnh báo, CHƯA tải; "Lưu tệp" → `TQD-du-lieu-<ngày>.json`, nội dung đúng; 2 ca Chia sẻ (AbortError / NotAllowedError); ca tệp > 2 MB + BV-BANG-XAC-NHAN-LUU, BV-SHARE-LOI-KHONG-TAI-VE, VS-SHARE-HUY-VAN-TAI-VE, BV-CHAN-TEP-LON-KHI-LUU |
+| B3 Nhập: lỗi dễ hiểu, hỏi xác nhận, ghi, tải lại | Chromium: hỏi có ngày, CHƯA ghi; Đồng ý → 3 khoá + trang mới (`window.__truocTaiLai` mất) + vẫn đăng nhập; khách khác → "tài khoản khác"; tệp sai; tệp quá 2 MB + VS-GHI-TRUOC-KHI-DONG-Y, BV-TAI-LAI-SAU-KHI-NHAP. TEP_MOI_HON: ca thuần + khoá danh mục |
+| B4 danh mục `duLieuMay.js` + `index.js` | ca `kiemDanhMuc` sạch, mọi khoá `dl.*` của màn có, `hien.tk.dulieu` có, 4 mã lỗi có câu; ca chữ cứng = 0 |
+| C1 bài `thu_KHIOSWEB3.js` | 30 ca (KHONG_TRINH_DUYET=1) / 47 ca đủ Chromium; vòng lưu → đăng xuất → đăng nhập lại → nhập → Kế hoạch hiện lại ("Uống thuốc bổ chiều"); khách khác từ chối; ĐỎ trên gốc: `bang_chung_do.txt` (0 đạt · 1 hỏng) |
+| C2 không mạng / atob / eval / thư viện / chữ khung | ca C2 của bài + K1/K2/K2c/K6/K12/K10 trong `npm test`, `--day-du` (78 đạt · 0 hỏng) |
+| C3 đột biến tay ≥ 6 | 18 đột biến, 18/18 đỏ (bảng ở mục Đột biến) — đủ 6 loại phiếu đòi |
+| C4 `npm test`, `--day-du`, cổng `tinh` + `chay`, HEAD ĐÃ KIỂM | `npm test` 75 đạt · 0 hỏng; `--day-du` 78 · 0; cổng `chay` ĐẠT (xem dưới); cổng `tinh` chỉ còn A19 trước khi có dòng HEAD ĐÃ KIỂM; không sửa bài cũ (không cần `## Bài thử cũ sửa`) |
+Đủ 11/11 mục, mỗi mục có bằng chứng.
+
+Cổng (máy mây có Chromium): `node tu_chay/cong.js chay` ở chế độ đúng điều kiện GitHub (`KHONG_TRINH_DUYET=1`): `✓ CỔNG CHẠY ĐẠT` (cảnh báo A16 "gốc in 1 ca ≠ 30" là bình thường: trên gốc chưa có module nên dừng ngay). Chạy KHÔNG đặt `KHONG_TRINH_DUYET` thì `✗ [A13]` (npm test / --day-du quá giới hạn 15 phút `cong.js:295` vì có Chromium, đầu ra bị cắt ở `thu_KHUI5c`) và `✗ [A16]` (đếm 47 ≠ 30) — khác biệt môi trường, không phải lỗi (CLAUDE.md §9: `SỐ CA` ghi số khi `KHONG_TRINH_DUYET=1`).
+
+## Báo cáo 7 mục
+1. **VIỆC:** KH-IOS-WEB-3 — Tài khoản › "Lưu dữ liệu ra tệp" / "Nhập dữ liệu từ tệp" (web; nhập dùng được cả trong App iPhone).
+2. **ĐÃ SỬA:** `src/chuyenDuLieu.js` (mới, ~60 dòng); `src/components/DuLieuMay.jsx` (mới, ~100 dòng); `src/noiDung/nd/duLieuMay.js` (+`index.js` 2 dòng, mục `hien.tk.dulieu` + 20 khoá chữ); `src/pages/TaiKhoan.jsx` +2 dòng; `src/luuMay.js` chỉ thêm `export` (không đổi luật xoá). Khoá danh mục mới: `hien.tk.dulieu`, `dl.nhom`, `dl.luu`, `dl.luu.phu`, `dl.nhap`, `dl.nhap.phu`, `dl.luu.canhBao`, `dl.luu.nut`, `dl.nhap.hoi`, `dl.nhap.hoiKhongNgay`, `dl.nhap.dongY`, `dl.huy`, `dl.dong`, `dl.loi.{TEP_LA,KHAC_KHACH,TEP_MOI_HON,TEP_LON,KHONG_DOC,TRONG,KHO_CHAN}` — sửa được ở /admin, chữ gắn `data-nd`.
+3. **BÀI THỬ:** `cong_cu/thu_KHIOSWEB3.js` mới — đỏ trên gốc (0 đạt · 1 hỏng); xanh 47/0 đủ Chromium, 30/0 `KHONG_TRINH_DUYET=1` (`SỐ CA … : 30`); 18/18 đột biến đỏ; `npm test` 75/0; `--day-du` 78/0; cổng `chay` ĐẠT.
+4. **ĐÃ RÀ K4:** grep mọi `localStorage` / khoá dữ liệu khách trong `src/`; chỉ 3 khoá vào tệp, đều ∈ `KHOA_DU_LIEU` (Đăng xuất xoá); `kh_chu`, phiên, `kh_sdt_may`, giỏ, đơn gửi, `kh_tom_tat`, `kh_dung_vi` KHÔNG vào tệp; trang giữ bản cũ → nhập xong `location.reload()`; nút "Xoá toàn bộ dữ liệu Kế hoạch" giữ nguyên. Chế độ sửa (`quanTri.js`) ngoài Phạm vi → Phát hiện 1.
+5. **CHƯA KIỂM:** hành vi thật trên iOS Safari / WKWebView (bảng Chia sẻ với JSON, `<a download>`, bộ chọn tệp); `trongAppIphone()` tạm `false` — nút Lưu còn hiện trong App iPhone tới khi gộp với KH-IOS-WEB-1 (Câu hỏi 1); nhánh `catch` khi `navigator.share` ném đồng bộ chưa có ca; ca Chromium thử trên một máy, chưa lặp nhiều lần; thử tay trên điện thoại (xem dưới).
+6. **GIT:** nhánh `viec/KH-IOS-WEB-3`, đã đẩy; không merge, không PR. Kho mây từng nông (500 commit) → `git fetch --unshallow` chỉ tải lịch sử.
+7. **BÀI HỌC:** xem mục `## Bài học`.
+
+**Chủ quán thử tay trên điện thoại (2 thao tác):** (1) Đăng nhập → Tài khoản → "Lưu dữ liệu ra tệp" → "Lưu tệp" (iPhone: chọn Lưu vào Tệp). (2) Đăng xuất, đăng nhập lại cùng số → "Nhập dữ liệu từ tệp" → chọn tệp → "Đồng ý": Kế hoạch / trắc nghiệm hiện lại.
+
+## Bài học
+Sự cố gom: (a) vòng 1 soát bắt 4 lỗi, vòng 2 bắt thiếu bài thử cho chỗ vừa sửa; (b) người gác chặn chạy bài thử có cụm bí mật khi chưa commit (`B-BIMAT-CHU`) và `git -C`, `git worktree`, `cd … ;` (`B-CD-VITRI`, `GIT-TUYCHON`, `GIT-LENH`); (c) kho nông làm `thu_KHND3e` đỏ; (d) cổng `chay` trên máy có Chromium quá 15 phút / đếm khác GitHub; (e) bài cũ `thu_KHND3c` E1 chặn tiêu đề nhóm mới.
+- **KHOÁ (ngoài Phạm vi — đề xuất, máy không làm):** (1) `kiem_tra_truoc_khi_giao.js`: phép kiểm cấm API trình duyệt mới (`Object.hasOwn`, `.at(`, `structuredClone`, `replaceAll`) trong `src/` khi chưa có target thấp — đỏ trước: thêm `Object.hasOwn` vào một tệp `src/`. (2) `cong_cu/thu_KHADMIN1.js:300` + `src/noiDung/quanTri.js:11`: danh sách nút khoá khi Chế độ sửa quét theo tên `xoa|dangXuat` nên bỏ sót `dl.nhap.dongY` — đề xuất quét mọi nút ghi localStorage / tải lại; ca đỏ: thêm nút ghi localStorage không tên `xoa`.
+- **KHOÁ (trong Phạm vi, đã làm):** ca `B1 chưa biết khách → không hiện Lưu / Nhập`, ca hoàn tác kho trống, ca Chia sẻ, ca tệp > 2 MB — mỗi ca một đột biến.
+- **NGUYÊN TẮC (đề xuất `KHUON_LOI.md` K13, ngoài Phạm vi):** "Màn dùng `khach.sdt` / dấu vết số phải kiểm có số trước" — Đã gây: KH-IOS-WEB-3 vòng 1 (`napTomTat` cố ý bỏ `sdt`, lúc mở app `sdt` rỗng nên Lưu tạo tệp `dau_vet:""` không nhập lại được). Dấu hiệu: `khach.sdt` từ `cuaToi` đưa vào `dauVet()` không kiểm rỗng. Chặn: `if (!dauVet(sdt)) return null` + ca gieo bản tóm tắt không có số. Và: bài thử có kho giả phải phủ nhánh khôi phục bằng kho TRỐNG (khoá chưa có → gỡ, không ghi chuỗi "null").
+- **BỎ:** kho git nông (hạ tầng, hook mở phiên đã kéo đủ ở lần sau); cổng `chay` 15 phút trên máy có Chromium (chạy với `KHONG_TRINH_DUYET=1` như GitHub); bài thử bị người gác chặn khi chưa commit (đã có hướng dẫn trong skill); chữ khung `Capacitor` (K12 chặn đúng — Câu hỏi 1).
+- **Dọn:** không có lời dặn nào trong `KHUON_LOI.md` / `CLAUDE.md` đã có phép kiểm thay thế để đề xuất xoá trong việc này.
+
+HEAD ĐÃ KIỂM: 8b8cd5b
