@@ -48,7 +48,16 @@ NGHIỆM THU: 10/11 mục có bằng chứng · mục thiếu: C4 (máy ghi sau 
 CHƯA SOÁT ĐƯỢC: hành vi thật trên iOS Safari / WKWebView; đột biến chạy lại (máy chạy lại sau sửa — 13/13 đỏ).
 BÀI HỌC (agent): màn dùng `khach.sdt` để tính dấu vết phải kiểm `dauVet(sdt) !== ''` (bản tóm tắt cố ý bỏ `sdt`); mở rộng bài canh `NUT_KHOA_KHI_SUA`; cấm API mới (`Object.hasOwn`, `.at(`, `structuredClone`, `replaceAll`) khi chưa có polyfill / target thấp.
 
-## Đột biến (`viec/KH-IOS-WEB-3/dot_bien.py` — 13 đột biến, TẤT CẢ ĐỀU BỊ BẮT; số "đạt·hỏng" ở `bang_chung_do.txt`)
+## Báo cáo soát độc lập — vòng 2 (agent `general-purpose`, KHÔNG ĐẠT — chỉ vì thiếu bài thử cho chỗ vừa sửa; code đúng)
+LỖI TÌM ĐƯỢC:
+1. `DuLieuMay.jsx` `giaoTep` (sửa số 4: share lỗi → tải về) không có bài thử đỏ khi gỡ; `hasOwnProperty` (sửa số 2) có ca regex nhưng không có đột biến. K5 / LUAT_XAY_APP §6. → **ĐÃ THÊM**: 2 ca Chromium tiêm `navigator.share` giả (AbortError → không tải; NotAllowedError → tải về) + đột biến `BV-SHARE-LOI-KHONG-TAI-VE`, `VS-SHARE-HUY-VAN-TAI-VE`, `VS-DUNG-OBJECT-HASOWN`.
+2. `chuyenDuLieu.js` nhánh hoàn tác `removeItem` (khoá chưa có) chưa có ca — kho trống mới là trường hợp thật ở App iPhone. K5. → **ĐÃ THÊM**: ca `A3 kho trống + hỏng giữa chừng` + đột biến `VS-HOAN-TAC-GHI-CHUOI-NULL`.
+NGHI NGỜ (tóm): `navigator.share` ném đồng bộ (WebView cũ) → **ĐÃ SỬA** (`try/catch` rơi về tải về); `taiVe` sau share lỗi có thể bị WKWebView chặn (Phát hiện 4); `taoTepDuLieu` không giới hạn kích thước nên tạo được tệp > 2 MB mà chính App từ chối nhập → **ĐÃ SỬA** (`moLuu` báo `TEP_LON` trước khi mở bảng lưu) + ca Chromium + đột biến `BV-CHAN-TEP-LON-KHI-LUU`; `DuLieuMay` chỉ dựa `dauVet(khach.sdt)`, không đối chiếu `docChu()` — an toàn vì `doiKhach` chạy ngay khi có hồ sơ (`App.jsx:189`, `:301`), phòng thủ nhiều tầng còn thiếu, chưa phải lỗi.
+ĐÃ KIỂM KHÔNG LỖI (agent): thứ tự hook (`return null` sau mọi hook); `File.name` đúng; `ghiDuLieu` khi `getItem` ném lỗi; tệp chỉ 3 khoá, Đăng xuất xoá hết; K5 không chặn oan; chữ qua `nd()`; mọi tệp đổi trong Phạm vi.
+CHƯA SOÁT ĐƯỢC: hành vi thật iOS Safari / WKWebView (canShare với JSON, mã lỗi khi huỷ, `<a download>`); `dot_bien.py` (agent không được chạy — máy chạy 18/18 đỏ).
+BÀI HỌC (agent): mỗi chỗ sửa theo soát kèm đúng một đột biến + ca đỏ khi gỡ; bài hoàn tác phủ cả hai nhánh (khoá có sẵn / chưa có); hàm tạo tệp cùng giới hạn kích thước với hàm đọc.
+
+## Đột biến (`viec/KH-IOS-WEB-3/dot_bien.py` — 18 đột biến, TẤT CẢ ĐỀU BỊ BẮT; số "đạt·hỏng" ở `bang_chung_do.txt`)
 | Chỗ vá | Đột biến |
 |---|---|
 | `KHOA_CHUYEN` chỉ 3 khoá khách nhập (`chuyenDuLieu.js`) | `VS-KHOA-PHIEN-VAO-TEP` (thêm `kh_token`) |
@@ -64,3 +73,8 @@ BÀI HỌC (agent): màn dùng `khach.sdt` để tính dấu vết phải kiểm
 | tải lại App sau khi nhập | `BV-TAI-LAI-SAU-KHI-NHAP` |
 | ghi dở được trả lại như cũ (`ghiDuLieu`) | `VS-GHI-DO-KHONG-HOAN-TAC` |
 | chưa biết khách thì không hiện Lưu / Nhập (`DuLieuMay`) | `BV-CHO-LUU-NHAP-KHI-CHUA-BIET-KHACH` |
+| hoàn tác khoá chưa có = gỡ, không ghi chuỗi "null" | `VS-HOAN-TAC-GHI-CHUOI-NULL` |
+| không dùng `Object.hasOwn` (WebView cũ / Zalo) | `VS-DUNG-OBJECT-HASOWN` |
+| share bị từ chối vì lỗi lạ → tải về | `BV-SHARE-LOI-KHONG-TAI-VE` |
+| khách huỷ bảng chia sẻ (AbortError) → không tải thêm | `VS-SHARE-HUY-VAN-TAI-VE` |
+| không tạo tệp > 2 MB lúc lưu | `BV-CHAN-TEP-LON-KHI-LUU` |
