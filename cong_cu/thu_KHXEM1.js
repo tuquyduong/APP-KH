@@ -83,8 +83,8 @@ const khoGia = (dau = {}, nem = false) => {
   k('quầy: hỏi nhân viên quầy, không nói đã gửi qua Zalo', /nhân viên quầy/.test(q) && !/Zalo/.test(q));
   k('SĐT ngắn → không bịa số', !/xxx/.test(nd.loiMa(false, '09')) && /Zalo/.test(nd.loiMa(false, '09')));
   const nds0 = await nap('src/noiDung/nd.js').catch(() => ({})); // KH-ND-3c: chữ màn Đăng nhập ở danh mục nội dung dn.*
-  const buoc1 = nds0.nd ? nds0.nd('dn.sdt.phu') : '';
-  k('chữ bước 1: một dòng nhỏ Zalo, không nhắc quầy (khoá dn.sdt.phu)', /Zalo/.test(buoc1) && !/quầy/.test(buoc1));
+  const buoc1 = nds0.nd ? nds0.nd('dn.mk.zalo') : ''; // KH-MK-1: bước 1 là mật khẩu; nhận mã là nút "Nhận mã qua Zalo" (khoá dn.mk.zalo)
+  k('chữ bước 1: nút nhận mã nêu Zalo, không nhắc quầy (khoá dn.mk.zalo)', /Zalo/.test(buoc1) && !/quầy/.test(buoc1));
   k('xưng hô đủ 7 lựa chọn, GỬI mã không dấu', JSON.stringify(nd.XUNG_HO.map((x) => x.ten)) === JSON.stringify(['anh', 'chị', 'cô', 'chú', 'bác', 'em', 'bạn']) && nd.XUNG_HO.map((x) => x.ma).join() === 'anh,chi,co,chu,bac,em,ban');
   k('địa chỉ tối đa 300 ký tự', nd.DIA_CHI_TOI_DA === 300);
   const nds = await nap('src/noiDung/nd.js').catch(() => ({})); // KH-ND-3a: chữ thẻ mời ở danh mục nội dung home.moi.*

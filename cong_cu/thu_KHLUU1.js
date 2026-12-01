@@ -39,6 +39,8 @@ const SDT_A = '0901234567', SDT_B = '0912345678';
 
 (async () => {
   console.log('Phần 1 — luuMay.js (hàm thuần, kho giả)');
+  { const dn = (() => { try { return fs.readFileSync(path.join(GOC, 'src/pages/DangNhap.jsx'), 'utf8'); } catch { return ''; } })();
+    k('KH-MK-1 đăng nhập bằng mã: sau xac-minh App giữ token TẠM và sang bước "Tạo mật khẩu" (không vào thẳng) — trình đăng nhập của bài đi qua bước đó', /datTokenTam\(r\.token\)[\s\S]{0,700}datBuoc\('tao'\)/.test(dn) && /mat-khau-moi/.test(dn)); }
   const lm = await nap('src/luuMay.js');
   const { DL } = dung("export { DL } from './noiDung/theChat.js';");
   const BAN = JSON.stringify({ gioiTinh: 'nu', ngay: '2026-10-30 10:00:00', diem: Object.fromEntries(Object.keys(DL.groups).map((g) => [g, 50])), khiHau: 'nong', anToan: [DL.safetyChecklist.nu[0]] });
@@ -77,7 +79,7 @@ const SDT_A = '0901234567', SDT_B = '0912345678';
   k('B2 donPhien (hết phiên / 401) chỉ dọn bộ nhớ: gọi tn.donBoNho(), KHÔNG xoá khoá', /const donPhien = \(\) => \{[^\n]*tnGoc\.donBoNho\(\)/.test(app) && !/const donPhien = \(\) => \{[^\n]*(xoaTatCa|xoaKetQua|donSach)/.test(app) && /const donBoNho = \(\) => \{(?![^\n]*xoaKetQua)[^\n]*datLuu\(null\)/.test(hk));
   // KH-NHANH-1: /toi lấy qua kho chung (cuaToi.lay — cùng lệnh tải trước, không gọi trùng); đăng nhập xong doiKhach ngay bằng sdt của hồ sơ xác minh.
   k('B3 App gọi cuaToi.lay → doiKhach(khach.sdt) → tn.nap()', /cuaToi\.lay\(\)/.test(app) && /doiKhach\(r\.khach\.sdt\)[^;]*;[^;]*; tnGoc\.nap\(\); datDaBiet\(true\)/.test(app) && /const nap = /.test(hk));
-  k('B3 đăng nhập xong: doiKhach(sdt hồ sơ xác minh) TRƯỚC khi bật phiên', /khiXong=\{\(k\) => \{ if \(k && doiKhach\(k\.sdt\)\) docLaiGio\(\); datDangNhap\(true\); \}\}/.test(app) && /khiXong\(r\.khach\)/.test(doc('src/pages/DangNhap.jsx')));
+  k('B3 đăng nhập xong: doiKhach(sdt hồ sơ xác minh) TRƯỚC khi bật phiên', /khiXong=\{\(k\) => \{ if \(k\) ghiSdtMay\(k\.sdt\)[^;]*; if \(k && doiKhach\(k\.sdt\)\) docLaiGio\(\); datDangNhap\(true\); \}\}/.test(app) && /khiXong\(khach\)/.test(doc('src/pages/DangNhap.jsx')) /* KH-MK-1: máy nhớ số trước; DangNhap xong(token, khach) */);
   k('B4 hook không còn donSach (không code chết); nút Xoá kết quả vẫn xoá khoá', !/donSach/.test(hk + app) && /const xoa = \(\) => \{ xoaKetQua\(\);/.test(hk));
   k('B4 hook vẫn giữ khiHau / anToan trong bản lưu', /khiHau: ban\.khiHau, anToan: ban\.anToan/.test(hk));
   k('B5 Bản lưu chỉ hiện khi đã đăng nhập VÀ đã biết khách (chưa đăng nhập / chờ /toi không lộ)', /dangNhap \? tn\.klLuu : null/.test(app) && /const tn = daBiet \? tnGoc : \{ \.\.\.tnGoc, luu: null, klLuu: null, hien: null \}/.test(app));
@@ -126,6 +128,7 @@ async function trinhDuyet(pw, dauVet, BAN) {
       if (duong === '/dang-nhap/xin-ma') return json(200, {});
       if (duong === '/dang-nhap/xac-minh') { const sdt = JSON.parse(r.request().postData()).sdt; P.sdt = sdt; return json(200, { token: 'tok-' + sdt, khach: { sdt, ten: 'Khách thử' } }); }
       if (auth && (P.het || auth !== 'Bearer tok-' + P.sdt)) return json(401, { error: 'Hết phiên', code: 'PHIEN_HET_HAN' });
+      if (duong === '/mat-khau' && auth) return json(200, { token: 'tok-' + P.sdt }); // KH-MK-1: bước tạo mật khẩu sau mã
       if (duong === '/toi' && auth) await new Promise((x) => setTimeout(x, P.giu || 0)); // giữ /toi treo để bắt cửa sổ "đã đăng nhập, chưa biết khách"
       if (duong === '/toi' && auth) return json(200, { khach: { sdt: P.sdt, ten: 'Khách thử', ngay_tao: '2026-01-01 00:00:00', qr: 'QR' } });
       return json(500, { error: 'chưa giả', code: 'LOI_GIA' });
@@ -138,8 +141,11 @@ async function trinhDuyet(pw, dauVet, BAN) {
   const chu = async (t) => (await t.locator('body').innerText());
   const mo = async (t, duong) => { await t.goto(GOC_URL + duong); await t.waitForSelector('.phone'); };
   const dangNhapUi = async (t, sdt) => {
-    await t.fill('#sdt', sdt); await t.getByRole('button', { name: 'Tiếp tục' }).click();
+    await t.waitForSelector('#login #mat-khau');
+    if (!(await t.locator('#login #sdt').count())) await t.getByText('Không phải bạn?', { exact: true }).click(); // KH-MK-1: máy nhớ số khách trước
+    await t.fill('#sdt', sdt); await t.getByText('Nhận mã qua Zalo', { exact: true }).click();
     await t.fill('#ma', '123456'); await t.getByRole('button', { name: 'Xác nhận' }).click();
+    await t.waitForSelector('#login #mat-khau-moi'); await t.fill('#login #mat-khau-moi', 'matKhau1'); await t.locator('#login .checkout-btn').click();
     await t.waitForFunction(() => !!localStorage.getItem('kh_token'));
   };
   const cho = (t, ms = 600) => t.waitForTimeout(ms);

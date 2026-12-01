@@ -30,7 +30,7 @@ export const KHUNG_CHUNG = [
   // Tên màn trên tab trình duyệt: "<tên màn> · Tứ Quý Đường"
   chu('tieuDe.mau', 'Tên tab trình duyệt (khung)', '{man} · Tứ Quý Đường', { bien: ['man'] }),
   tieuDe('trangchu', 'Trang chủ'), tieuDe('menu', 'Menu'), tieuDe('mon', 'Món'), tieuDe('giohang', 'Giỏ hàng'), tieuDe('thanhtoan', 'Thanh toán'),
-  tieuDe('theodoi', 'Theo dõi đơn'), tieuDe('uudai', 'Ưu đãi'), tieuDe('taikhoan', 'Tài khoản'), tieuDe('thongtin', 'Thông tin cá nhân'), tieuDe('donhang', 'Đơn hàng'),
+  tieuDe('theodoi', 'Theo dõi đơn'), tieuDe('uudai', 'Ưu đãi'), tieuDe('taikhoan', 'Tài khoản'), tieuDe('thongtin', 'Thông tin cá nhân'), tieuDe('matkhau', 'Mật khẩu & mã PIN'), tieuDe('donhang', 'Đơn hàng'),
   tieuDe('don', 'Chi tiết đơn'), tieuDe('hotro', 'Hỗ trợ'), tieuDe('qr', 'Mã thành viên'), tieuDe('dangnhap', 'Đăng nhập'), tieuDe('tracnghiem', 'Trắc nghiệm'),
   tieuDe('tracnghiemketqua', 'Kết quả thể trạng'), tieuDe('kiemkhop', 'Kiểm khớp POS'), tieuDe('kehoach', 'Kế hoạch và nhắc việc'),
   tieuDe('vankhan', 'Văn khấn và lễ cúng'), tieuDe('khongthay', 'Không tìm thấy trang'),
@@ -55,6 +55,11 @@ export const KHUNG_CHUNG = [
   chu('loi.TOPPING_KHONG_CHO_MON', 'Báo lỗi: topping không dùng cho món đã chọn', 'Topping này không dùng được cho món bạn chọn. Mời bạn chọn lại.'),
   chu('loi.TOPPING_SO_PHAN', 'Báo lỗi: số phần topping chưa hợp lệ', 'Số phần topping chưa hợp lệ. Mời bạn chọn lại.'),
   chu('loi.TOPPING_KHONG_BAN_RIENG', 'Báo lỗi: topping không bán riêng', 'Topping này không bán riêng, mời bạn thêm vào một món.'),
+  chu('loi.MAT_KHAU_SAI', 'Báo lỗi: sai số điện thoại hoặc mật khẩu (một câu chung, không nói số có tồn tại không)', 'Số điện thoại hoặc mật khẩu chưa đúng'),
+  chu('loi.MAT_KHAU_YEU', 'Báo lỗi: mật khẩu quá ngắn / quá dễ', 'Mật khẩu cần ít nhất 6 ký tự, không lặp một ký tự.'),
+  chu('loi.MAT_KHAU_TRUNG_SDT', 'Báo lỗi: mật khẩu trùng số điện thoại', 'Mật khẩu không được trùng số điện thoại.'),
+  chu('loi.CAN_MAT_KHAU_CU', 'Báo lỗi: cần mật khẩu hiện tại', 'Cần mật khẩu hiện tại, hoặc nhận mã qua Zalo để đặt lại.'),
+  chu('loi.CAN_PIN_CU', 'Báo lỗi: cần mã PIN hiện tại', 'Cần mã PIN hiện tại để đổi mã PIN.'),
   chu('loi.chung', 'Báo lỗi: lỗi khác', 'Có lỗi xảy ra. Thử lại sau.'),
   // Lời chào (Trang chủ, Hồ sơ): buổi + xưng hô do app tự chọn theo giờ POS; chữ từng phần sửa được.
   chu('chao.dau', 'Lời chào: chữ mở đầu', 'Chào'),

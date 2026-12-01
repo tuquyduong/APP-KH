@@ -9,6 +9,7 @@ import Chu from '../components/Chu.jsx';
 import Man, { DauManCon } from '../components/Man.jsx';
 import { KhungLoi } from '../components/TrangTai.jsx';
 import BangNoi from '../components/BangNoi.jsx';
+import PinBatBuoc from '../components/PinBatBuoc.jsx';
 import { Ico, IcoVe } from '../components/BieuTuong.jsx';
 import { bam } from '../components/bam.js';
 import '../giaoDien/vi_tien.css';
@@ -114,6 +115,7 @@ export default function ViTien({ nap, lui, moNap, dongNap, chonGoi, moDon }) {
       {loi && <KhungLoi loi={loi} thuLai={dau.loi ? dau.taiLai : xemThem} />}
       {conNua && !dang && !loi && <Chu k="vt.xemThem" as="button" type="button" className="ghost-btn vt-them" onClick={xemThem} />}
       {nap && coNap && <BangGoi ds={dsGoi} dong={dongNap} chon={chonGoi} />}
+      <PinBatBuoc />
     </Man>
   );
 }

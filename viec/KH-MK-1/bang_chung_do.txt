@@ -1,0 +1,85 @@
+KH-MK-1 — bằng chứng đỏ trên gốc (src/ của 6f02822 = commit PHIEU: KH-MK-1), bài thử của nhánh, KHONG_TRINH_DUYET=1 (đúng số GitHub đếm).
+Cách chạy: chép kho sang thư mục nháp, thay src/ bằng `git show 6f02822:src/…`, chạy từng bài; rồi chạy lại trên src/ đã vá.
+(Soát vòng 1: ca thuần của bài cũ đổi từ `typeof <hàm mới>` sang kiểm hành vi bài phụ thuộc — chạy lại, cùng kết quả đỏ / xanh, cùng số ca.
+ Phần trình duyệt thu_KHMK1 sau vòng 1: 197 đạt · 0 hỏng.)
+(Một số dòng ✗ phụ ở bản chép gốc — vd K8 của thu_KHDOI1 — do bản chép nháp thiếu tu_chay/; trên kho thật các ca đó xanh.)
+
+== thu_KHMK1.js
+GỐC 6f02822: 3 đạt · 18 hỏng
+  ✗ A1 sdtMay / ghiSdtMay / xoaSdtMay: khoá riêng kh_sdt_may, CHỈ số; chưa có → ""  — L.sdtMay is not a function
+  ✗ A1 kho bị chặn: đọc "" · ghi / xoá không vỡ  — L.ghiSdtMay is not a function
+  ✗ A1 ghi số rỗng / rác → không ghi gì  — L.ghiSdtMay is not a function
+  ✗ A5 luật mật khẩu App: hợp lệ → ""  — L.kiemMatKhau is not a function
+  ✗ A5 luật mật khẩu App: < 6 ký tự · toàn một ký tự lặp · > 72 byte → MAT_KHAU_YEU  — L.kiemMatKhau is not a function
+  ✗ A5 luật mật khẩu App: trùng SĐT dạng 0… / bỏ 0 / 84… / +84… → MAT_KHAU_TRUNG_SDT  — L.kiemMatKhau is not a function
+  ✗ A5 bước sau mã: chưa có mật khẩu → tạo · có → đặt mới · quên PIN + có mật khẩu → bỏ bước · quên PIN + chưa có → tạo · chưa biết → tạo  — L.buocSauMa is not a function
+  ✗ B4 co_pin: true / false giữ · thiếu / null / lạ → null (chưa biết)  — L.docCoPin is not a function
+  ✗ D1 api.js: dangNhapMatKhau → POST /dang-nhap/mat-khau { sdt, mat_khau }
+  ✗ D1 api.js: datMatKhau → PUT /mat-khau, bỏ mat_khau_cu khi không có
+  ✗ D1 api.js: datPin thêm pin_cu chỉ khi có
+  ✗ D2 canTuPos: POST /dang-nhap/mat-khau, PUT /mat-khau co: true
+  ✗ D2 canTuPos: GET /toi khach.co_mat_khau (co: true) · khach.co_pin (co: false, moi: true — trường mới đã xin POS, chưa có trong hợp đồng)
+  ✗ D3 mã lỗi mới: POS không kèm lời → câu danh mục riêng (không câu chung) · có lời → nguyên lời  — MAT_KHAU_SAI,MAT_KHAU_YEU,MAT_KHAU_TRUNG_SDT,CAN_MAT_KHAU_CU,CAN_PIN_CU
+  ✗ B Đường /taikhoan/matkhau: trang matkhau, tab taikhoan, cần đăng nhập, cha /taikhoan
+  ✗ E1 mọi khoá nội dung dùng ở màn đăng nhập / Mật khẩu & PIN / bảng PIN có trong danh mục
+  ✗ E1 không chữ tiếng Việt viết thẳng ở các tệp đổi / mới (đếm = 0)  — src/pages/MatKhauPin.jsx, src/components/PinBatBuoc.jsx
+  ✗ E2 mat_khau.css có, mọi bộ chọn dùng lớp tiền tố mk-, nhập ở main.jsx
+ĐÃ VÁ: 21 đạt · 0 hỏng
+Phần trình duyệt (máy làm việc, Chromium 360 · 390 · 430) trên gốc: 67 đạt · 43 hỏng (mọi ca chức năng đỏ; chỉ ca "không lỗi JS / không PIN trong kho" xanh); đã vá: 184 đạt · 0 hỏng (bản đầu; sau khi thêm ca 185, sau soát vòng 1 xem dòng cuối mục này).
+
+== thu_KHDOI1.js (bài cũ sửa: đăng nhập qua bước Tạo mật khẩu)
+GỐC 6f02822: 58 đạt · 6 hỏng
+  ✗ KH-MK-1 đăng nhập bằng mã: sau xac-minh App giữ token TẠM và sang bước "Tạo mật khẩu" (không vào thẳng) — trình đăng nhập của bài đi qua bước đó
+ĐÃ VÁ: 64 đạt · 0 hỏng
+== thu_KHLUU1.js (bài cũ sửa)
+GỐC 6f02822: 20 đạt · 2 hỏng
+  ✗ KH-MK-1 đăng nhập bằng mã: sau xac-minh App giữ token TẠM và sang bước "Tạo mật khẩu" (không vào thẳng) — trình đăng nhập của bài đi qua bước đó
+  ✗ B3 đăng nhập xong: doiKhach(sdt hồ sơ xác minh) TRƯỚC khi bật phiên
+ĐÃ VÁ: 22 đạt · 0 hỏng
+== thu_KHNHANH1.js (bài cũ sửa)
+GỐC 6f02822: 85 đạt · 2 hỏng
+  ✗ KH-MK-1 đăng nhập bằng mã: sau xac-minh App giữ token TẠM và sang bước "Tạo mật khẩu" (không vào thẳng) — trình đăng nhập của bài đi qua bước đó
+  ✗ B2 đăng nhập xong: DangNhap trả hồ sơ, App doiKhach(sdt) TRƯỚC khi bật phiên
+ĐÃ VÁ: 87 đạt · 0 hỏng
+== thu_KHUI3b.js (bài cũ sửa)
+GỐC 6f02822: 58 đạt · 1 hỏng
+  ✗ KH-MK-1 đăng nhập bằng mã: sau xac-minh App giữ token TẠM và sang bước "Tạo mật khẩu" (không vào thẳng) — trình đăng nhập của bài đi qua bước đó
+ĐÃ VÁ: 59 đạt · 0 hỏng
+== thu_KHUI3d.js (bài cũ sửa)
+GỐC 6f02822: 36 đạt · 1 hỏng
+  ✗ KH-MK-1 đăng nhập bằng mã: sau xac-minh App giữ token TẠM và sang bước "Tạo mật khẩu" (không vào thẳng) — trình đăng nhập của bài đi qua bước đó
+ĐÃ VÁ: 37 đạt · 0 hỏng
+== thu_KHXEM1.js (bài cũ sửa: khoá dn.sdt.phu bỏ → dn.mk.zalo)
+GỐC 6f02822: 0 đạt · 1 hỏng
+  ✗ bài thử không chạy được — nd: khoá "dn.mk.zalo" không có trong danh mục nội dung (src/noiDung/nd/)
+ĐÃ VÁ: 62 đạt · 0 hỏng
+== thu_KHND3c.js (bài cũ sửa: chữ bước 1 mới, màn Mật khẩu & mã PIN)
+GỐC 6f02822: 40 đạt · 3 hỏng
+  ✗ A1 macDinh = chữ đang chạy (51 khoá kiểm lại với chữ cũ, gồm 4 khoá O_TRAC_NGHIEM ở Trang chủ)  — dn.mk.hoi, dn.mk.zalo
+  ✗ D1 mọi khoá KHONG_GAN đều có thật trong danh mục (không khai cờ cho khoá không tồn tại)  — dn.mk.goiY, mk.tieuDe, mk.pin.cu.t, mk.pin.cu.p
+  ✗ C3 no_chu_cung.txt: … (bản chép nháp)
+ĐÃ VÁ: 43 đạt · 0 hỏng
+== thu_KHTOPPING1.js (bài cũ sửa: bỏ phép so băm api.js, thay bằng "không lối fetch mới")
+GỐC 6f02822: 37 đạt · 1 hỏng
+  ✗ KH-MK-1 api.js đổi có chủ đích: hàm mới (dangNhapMatKhau, datMatKhau) đi qua goi — không lối riêng
+ĐÃ VÁ: 38 đạt · 0 hỏng
+== thu_KHKHOP1.js (bài cũ sửa: nhận mục "trường mới chờ POS" co:false + moi:true trên cửa đã có)
+GỐC 6f02822: 51 đạt · 1 hỏng
+  ✗ KH-MK-1 khuôn "trường mới chờ POS" có mục thật: toi_co_pin (co:false, moi:true) trên GET /toi đã có trong hợp đồng, trường khach.co_pin chưa có
+ĐÃ VÁ: 52 đạt · 0 hỏng
+== thu_KHNAP1.js (bài cũ sửa: POS giả trả co_pin: true — khách đã có PIN, không bảng PIN bắt buộc sau nạp)
+GỐC 6f02822: 41 đạt · 1 hỏng
+  ✗ KH-MK-1 màn "Đã nạp" mở bảng PIN bắt buộc khi co_pin chưa là true (POS giả của bài này trả co_pin: true nên luồng nạp không bị bảng che)
+ĐÃ VÁ: 42 đạt · 0 hỏng
+
+SỐ CA cong_cu/thu_KHMK1.js: 21
+SỐ CA cong_cu/thu_KHDOI1.js: 64
+SỐ CA cong_cu/thu_KHLUU1.js: 22
+SỐ CA cong_cu/thu_KHNHANH1.js: 87
+SỐ CA cong_cu/thu_KHUI3b.js: 59
+SỐ CA cong_cu/thu_KHUI3d.js: 37
+SỐ CA cong_cu/thu_KHXEM1.js: 62
+SỐ CA cong_cu/thu_KHND3c.js: 43
+SỐ CA cong_cu/thu_KHTOPPING1.js: 38
+SỐ CA cong_cu/thu_KHKHOP1.js: 52
+SỐ CA cong_cu/thu_KHNAP1.js: 42

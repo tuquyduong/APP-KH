@@ -30,3 +30,41 @@ export function truongThem(xungHo, diaChi) {
   if (dc) t.dia_chi = dc;
   return t;
 }
+
+// ── KH-MK-1: đăng nhập bằng mật khẩu (hợp đồng v22) ──
+// Máy nhớ số (khoá riêng `kh_sdt_may`, CHỈ số — không mật khẩu): ghi sau mỗi lần đăng nhập xong; "Đăng xuất" GIỮ (không thuộc luuMay.js); "Không phải bạn?" xoá.
+const KHOA_SDT_MAY = 'kh_sdt_may';
+const khoMay = () => localStorage;
+/** Số máy đang nhớ; chưa có / kho chặn → ''. `kho` tiêm vào để thử. */
+export function sdtMay(kho = khoMay()) {
+  try { return String(kho.getItem(KHOA_SDT_MAY) || ''); } catch { return ''; }
+}
+export function ghiSdtMay(sdt, kho = khoMay()) {
+  const so = typeof sdt === 'string' ? sdt.trim() : '';
+  if (!/^\+?\d{8,15}$/.test(so)) return;
+  try { kho.setItem(KHOA_SDT_MAY, so); } catch { /* kho chặn: chỉ không nhớ */ }
+}
+export function xoaSdtMay(kho = khoMay()) {
+  try { kho.removeItem(KHOA_SDT_MAY); } catch { /* kho chặn */ }
+}
+
+/** Các dạng của một SĐT mà mật khẩu không được trùng (như POS): 0…, bỏ 0, 84…, +84…. */
+function dangSdt(sdt) {
+  let so = String(sdt || '').replace(/\D/g, '');
+  if (so.startsWith('84')) so = '0' + so.slice(2);
+  if (!so) return [];
+  const goc = so.replace(/^0/, '');
+  return [so, goc, '84' + goc, '+84' + goc];
+}
+/** Kiểm mật khẩu ở App TRƯỚC khi gửi (khỏi tốn lượt; POS vẫn là nơi quyết): '' = được, hoặc mã lỗi POS tương ứng. */
+export function kiemMatKhau(mk, sdt) {
+  const s = typeof mk === 'string' ? mk : '';
+  if (s.length < 6 || new TextEncoder().encode(s).length > 72 || /^(.)\1*$/su.test(s)) return 'MAT_KHAU_YEU';
+  return dangSdt(sdt).includes(s) ? 'MAT_KHAU_TRUNG_SDT' : '';
+}
+
+/** Sau khi xác minh mã: 'tao' (chưa có mật khẩu — kể cả chưa biết) · 'datmoi' (đã có — quên mật khẩu) · 'xong' (quên PIN mà đã có mật khẩu — ngoại lệ 1a). */
+export const buocSauMa = (coMatKhau, quenPin) => (coMatKhau === true ? (quenPin ? 'xong' : 'datmoi') : 'tao');
+
+/** `co_pin` của GET /toi: true / false; thiếu hoặc lạ → null (POS chưa trả trường — chưa biết). */
+export const docCoPin = (khach) => (khach && typeof khach.co_pin === 'boolean' ? khach.co_pin : null);

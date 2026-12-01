@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { datPin } from '../api.js';
+import { cuaToi, gopToi } from '../duLieuKhach.js';
 import Chu from './Chu.jsx';
 import { nd, ndDau } from '../noiDung/nd.js';
 
@@ -9,12 +10,18 @@ import { nd, ndDau } from '../noiDung/nd.js';
 // `gui(pin)` có → chế độ NHẬP PIN để trả ví (KH-MUA-1): nhập MỘT lần, gọi gui(pin); POS từ chối → hiện nguyên lời, nhập lại. PIN không lưu ở đâu.
 // Hàng cuối "Xoá" (lùi một số) · 0 · "Xác nhận" (bật khi đủ 4 số): KHÔNG tự gửi khi vừa đủ số — khách bấm Xác nhận / Enter (chủ quán chốt 05.11, KH-MUA-1c).
 const DO_DAI = 4;
-const KHOA_BUOC = { moi: ['pin.moi.t', 'pin.moi.p'], lai: ['pin.lai.t', 'pin.lai.p'], tra: ['pin.tra.t', 'pin.tra.p'] }; // khoá chữ (danh mục nội dung) của tiêu đề + dòng nhỏ từng bước
+const KHOA_BUOC = { moi: ['pin.moi.t', 'pin.moi.p'], lai: ['pin.lai.t', 'pin.lai.p'], tra: ['pin.tra.t', 'pin.tra.p'], cu: ['mk.pin.cu.t', 'mk.pin.cu.p'] }; // khoá chữ (danh mục nội dung) của tiêu đề + dòng nhỏ từng bước
 
-// `khoaTieuDe` + `tren` (tuỳ chọn, KH-DOI-1 đổi quà): khoá chữ tiêu đề thay khoá theo bước; `tren` = khối thay dòng nhỏ (tóm tắt quà). Không truyền → như cũ.
-export default function PinSheet({ dong, gui, khoaTieuDe, tren }) {
-  const [buoc, datBuoc] = useState(gui ? 'tra' : 'moi');
+// `khoaTieuDe` + `tren` (tuỳ chọn, KH-DOI-1 đổi quà): khoá chữ tiêu đề / khối thay dòng nhỏ của BƯỚC ĐẦU. Không truyền → như cũ.
+// Hợp đồng v22 (KH-MK-1): `doi` → hỏi PIN cũ trước (bước 1/3), gửi `pin_cu`. Đặt mà POS trả CAN_PIN_CU (khách đã có PIN — `co_pin` chưa biết) → hỏi PIN cũ rồi
+// gửi lại PIN mới vừa nhập; `khiCoPin` có (bảng bắt buộc sau nạp) → gọi nó thay vì hỏi (đóng êm). PIN_SAI → về bước PIN cũ; PIN_DANG_KHOA (chỉ khi `doi`) → `dong(lời POS)`.
+// `batBuoc` → chạm nền / Esc không đóng. `dau` = khối trên tiêu đề. Đặt xong → kho /toi biết `co_pin: true` ngay (Ví không mở lại bảng bắt buộc).
+export default function PinSheet({ dong, gui, khoaTieuDe, tren, dau: khoiDau, doi, batBuoc, khiCoPin, khiDat }) { // khiDat: POS đã nhận PIN mới
+  const buocDau = gui ? 'tra' : doi ? 'cu' : 'moi';
+  const [buoc, datBuoc] = useState(buocDau);
   const [dau, datDau] = useState('');
+  const [cu, datCu] = useState('');
+  const [moi, datMoi] = useState(''); // PIN mới đã nhập đủ hai lần, chờ PIN cũ (POS đòi)
   const [so, datSo] = useState('');
   const [thongBao, datThongBao] = useState('');
   const [dang, datDang] = useState(false);
@@ -22,7 +29,7 @@ export default function PinSheet({ dong, gui, khoaTieuDe, tren }) {
 
   const nhan = (c) => { if (!dang && so.length < DO_DAI) datSo(so + c); };
   const xoa = () => { if (!dang) datSo(so.slice(0, -1)); };
-  const dongNeuRanh = () => { if (!dang) dong(); }; // đang gửi thì không đóng (mất báo kết quả)
+  const dongNeuRanh = () => { if (!dang && !batBuoc) dong(); }; // đang gửi thì không đóng (mất báo kết quả); bảng bắt buộc không đóng
 
   useEffect(() => {
     const phim = (e) => {
@@ -41,12 +48,23 @@ export default function PinSheet({ dong, gui, khoaTieuDe, tren }) {
       gui(so).then(() => datDang(false), (e) => { datDang(false); datSo(''); datThongBao(e.message); });
       return;
     }
+    if (buoc === 'cu') { datCu(so); datSo(''); datThongBao(''); if (moi) guiDat(moi, so); else datBuoc('moi'); return; }
     if (buoc === 'moi') { datDau(so); datSo(''); datBuoc('lai'); datThongBao(''); return; }
     if (so !== dau) { datSo(''); datDau(''); datBuoc('moi'); datThongBao(nd('pin.khongKhop')); return; }
+    guiDat(so, cu);
+  }
+
+  function guiDat(pinMoi, pinCu) {
     datDang(true);
-    datPin(dau, so).then(
-      () => { datDang(false); datXong(true); },
-      (e) => { datDang(false); datSo(''); datDau(''); datBuoc('moi'); datThongBao(e.message); },
+    datPin(pinMoi, pinMoi, pinCu || undefined).then(
+      () => { datDang(false); datXong(true); gopToi(cuaToi, { co_pin: true }); if (khiDat) khiDat(); },
+      (e) => {
+        datDang(false); datSo(''); datDau(''); datThongBao(e.message);
+        if (e.code === 'CAN_PIN_CU' && khiCoPin) { gopToi(cuaToi, { co_pin: true }); khiCoPin(); return; }
+        if (e.code === 'PIN_DANG_KHOA' && doi) { dong(e.message); return; } // Đổi PIN (Mật khẩu & mã PIN): đóng, màn hiện lời; chỗ khác: giữ bảng, lời hiện trong bảng
+        if (e.code === 'CAN_PIN_CU' || e.code === 'PIN_SAI') { datMoi(pinMoi); datCu(''); datBuoc('cu'); return; }
+        datMoi(''); datBuoc('moi'); // PIN mới bị POS từ chối (dễ đoán…): nhập lại PIN mới, giữ PIN cũ đã nhập
+      },
     );
   }
 
@@ -62,8 +80,9 @@ export default function PinSheet({ dong, gui, khoaTieuDe, tren }) {
           </>
         ) : (
           <>
-            <Chu k={khoaTieuDe || kTieuDe} as="h3" style={{ textAlign: 'center' }} />
-            {tren || <Chu k={kPhu} as="div" className="pin-sub" />}
+            {khoiDau}
+            <Chu k={(buoc === buocDau && khoaTieuDe) || kTieuDe} as="h3" style={{ textAlign: 'center' }} />
+            {(buoc === buocDau && tren) || <Chu k={kPhu} as="div" className="pin-sub" />}
             <div className="pin-dots">{Array.from({ length: DO_DAI }, (_, i) => <i key={i} className={i < so.length ? 'on' : ''} />)}</div>
             <div className="pin-msg" role="alert" {...ndDau(thongBao === nd('pin.khongKhop') ? 'pin.khongKhop' : 'pin.loiPos')}>{thongBao}</div>
             <div className="pin-pad">
