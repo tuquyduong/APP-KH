@@ -157,7 +157,7 @@ async function trinhDuyet(pw, cd, lm) {
     await t.waitForFunction(() => !!localStorage.getItem('kh_token'));
   };
   const dinhKem = (noiDung) => ({ name: 'tep.json', mimeType: 'application/json', buffer: Buffer.from(noiDung) });
-  const nhapTep = async (t, noiDung) => { await t.getByText(NHAP, { exact: true }).click(); await t.locator('input[type=file]').setInputFiles(dinhKem(noiDung)); };
+  const nhapTep = (t, noiDung) => t.locator('input[type=file]').setInputFiles(dinhKem(noiDung));
 
   // (a) chưa đăng nhập: không thấy mục
   await ca({}, SDT_A, async (t) => {
@@ -190,7 +190,7 @@ async function trinhDuyet(pw, cd, lm) {
     await mo(t, '/taikhoan'); await t.getByText(NHAP, { exact: true }).waitFor({ timeout: 8000 });
     await nhapTep(t, noiDungTep);
     await t.getByText('Thay dữ liệu trên máy này', { exact: false }).waitFor({ timeout: 4000 });
-    k('B3 hợp lệ → hỏi xác nhận có ngày của tệp, CHƯA ghi gì', (await doc_(t, 'kh_kehoach')) === null && /ngày \d{4}-\d{2}-\d{2}/.test(await chu(t)));
+    k('B3 hợp lệ → hỏi xác nhận có ngày của tệp, CHƯA ghi gì', (await doc_(t, 'kh_kehoach')) === null && /ngày \d{2}:\d{2} \d{2}\/\d{2}\/\d{4}/.test(await chu(t)));
     await t.getByRole('button', { name: 'Đồng ý' }).click();
     await t.waitForFunction((x) => localStorage.getItem('kh_kehoach') === x, KE_HOACH, { timeout: 8000 });
     await t.waitForSelector('.phone'); await t.waitForTimeout(800);
