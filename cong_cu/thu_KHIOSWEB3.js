@@ -89,6 +89,7 @@ const MOI = { kh_token: 'MOI-TOKEN', kh_sdt_may: SDT_A, kh_gio: 'MOI-GIO', kh_do
     const hamThuan = doc('src/chuyenDuLieu.js'), man = doc('src/components/DuLieuMay.jsx'), tk = doc('src/pages/TaiKhoan.jsx');
     k('C2 không mạng / không mã hoá giấu / không chữ khung trong hàm thuần và màn mới', !/\bfetch\b|XMLHttpRequest|sendBeacon|\batob\b|\bbtoa\b|\beval\b|new Function|Capacitor|messageHandlers/.test(hamThuan + man));
     k('C2 màn mới không có chữ tiếng Việt viết cứng (mọi chữ qua nd()/<Chu>)', !/[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i.test(man.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '')) && man.length > 0);
+    k('B1 nút Lưu ẩn khi trongAppIphone(); nhánh Chia sẻ canShare({ files }) có; nút Nhập luôn hiện', /\{!trongAppIphone\(\) && <Dong ten="dl\.luu"/.test(man) && /navigator\.canShare && navigator\.canShare\(\{ files: \[/.test(man) && /<Dong ten="dl\.nhap"/.test(man) && !/trongAppIphone\(\) && <Dong ten="dl\.nhap"/.test(man));
     k('B1 TaiKhoan.jsx gắn <DuLieuMay /> (chỉ trong phần đã đăng nhập: trong TrangTai) và hàm tạm trongAppIphone nằm ở chuyenDuLieu.js', /import DuLieuMay from '..\/components\/DuLieuMay\.jsx'/.test(tk) && /<DuLieuMay\b/.test(tk) && /export (function|const) trongAppIphone/.test(hamThuan));
     const kq = dung("export { DANH_MUC } from './noiDung/nd/index.js'; export { kiemDanhMuc } from './noiDung/nd.js';");
     const loiDm = kq.kiemDanhMuc(kq.DANH_MUC);
@@ -191,10 +192,11 @@ async function trinhDuyet(pw, cd, lm) {
     await nhapTep(t, noiDungTep);
     await t.getByText('Thay dữ liệu trên máy này', { exact: false }).waitFor({ timeout: 4000 });
     k('B3 hợp lệ → hỏi xác nhận có ngày của tệp, CHƯA ghi gì', (await doc_(t, 'kh_kehoach')) === null && /ngày \d{2}:\d{2} \d{2}\/\d{2}\/\d{4}/.test(await chu(t)));
+    await t.evaluate(() => { window.__truocTaiLai = 1; });
     await t.getByRole('button', { name: 'Đồng ý' }).click();
     await t.waitForFunction((x) => localStorage.getItem('kh_kehoach') === x, KE_HOACH, { timeout: 8000 });
     await t.waitForSelector('.phone'); await t.waitForTimeout(800);
-    k('B3 đồng ý → ghi 3 khoá giống từng byte, tải lại App, vẫn đăng nhập đúng khách', (await doc_(t, 'kh_tracnghiem')) === TRAC_NGHIEM && (await doc_(t, 'kh_dia_chi_giao')) === DIA_CHI && (await doc_(t, 'kh_chu')) === dvA && !!(await doc_(t, 'kh_token')));
+    k('B3 đồng ý → ghi 3 khoá giống từng byte, TẢI LẠI App (trang mới), vẫn đăng nhập đúng khách', (await t.evaluate(() => window.__truocTaiLai)) === undefined && (await doc_(t, 'kh_tracnghiem')) === TRAC_NGHIEM && (await doc_(t, 'kh_dia_chi_giao')) === DIA_CHI && (await doc_(t, 'kh_chu')) === dvA && !!(await doc_(t, 'kh_token')));
     await mo(t, '/kehoach'); await t.waitForTimeout(1500);
     k('C1 sau nhập: màn Kế hoạch hiện lại việc "Uống thuốc bổ chiều"', (await chu(t)).includes('Uống thuốc bổ chiều'));
     k('B3 sau nhập: không ghi token / SĐT máy từ tệp', (await doc_(t, 'kh_gio')) === null && (await doc_(t, 'kh_don_gui')) === null);
