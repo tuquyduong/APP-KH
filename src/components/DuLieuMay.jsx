@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { bayGio } from '../bayGio.js';
 import { dinhDangNgay } from '../dinhDang.js';
+import { dauVet } from '../luuMay.js';
 import { taoTepDuLieu, docTepDuLieu, ghiDuLieu, tenTep, trongAppIphone, TEP_TOI_DA } from '../chuyenDuLieu.js';
 import { nd, ndDau } from '../noiDung/nd.js';
 import Chu from './Chu.jsx';
@@ -19,13 +20,16 @@ function Dong({ ten, phu, chon }) {
   );
 }
 
-/** Có bảng Chia sẻ của máy (Lưu vào Tệp / AirDrop) thì dùng; không thì tải về. */
+function taiVe(tep) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(tep); a.download = tep.name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+/** Có bảng Chia sẻ của máy (Lưu vào Tệp / AirDrop) thì dùng; không thì (hoặc bảng lỗi, không phải khách bấm huỷ) tải về. */
 function giaoTep(noiDung, ten) {
   const tep = new File([noiDung], ten, { type: 'application/json' });
-  if (navigator.canShare && navigator.canShare({ files: [tep] })) { navigator.share({ files: [tep] }).catch(() => {}); return; }
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(tep); a.download = ten; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  if (navigator.canShare && navigator.canShare({ files: [tep] })) { navigator.share({ files: [tep] }).catch((e) => { if (e && e.name !== 'AbortError') taiVe(tep); }); return; }
+  taiVe(tep);
 }
 
 export default function DuLieuMay({ sdt }) {
@@ -51,6 +55,7 @@ export default function DuLieuMay({ sdt }) {
     window.location.reload(); // trang còn giữ bản cũ trong bộ nhớ: tải lại để mọi màn đọc lại từ máy
   };
   const ngay = buoc && buoc.nhap ? dinhDangNgay(buoc.nhap.ngay) : '';
+  if (!dauVet(sdt)) return null; // hồ sơ chưa về (bản tóm tắt trên máy không có số): chưa biết khách là ai → chưa cho lưu / nhập
   return (
     <>
       {!trongAppIphone() && <Dong ten="dl.luu" phu="dl.luu.phu" chon={moLuu} />}

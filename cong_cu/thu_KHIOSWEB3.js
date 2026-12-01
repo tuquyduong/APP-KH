@@ -32,6 +32,16 @@ function dung(xuat) {
   return m.exports;
 }
 
+function dungJsx(xuat) {
+  const esbuild = require('esbuild');
+  const kq = esbuild.buildSync({
+    stdin: { contents: xuat, resolveDir: path.join(GOC, 'src'), loader: 'js' }, bundle: true, platform: 'node', format: 'cjs', write: false, logLevel: 'silent', jsx: 'automatic', loader: { '.json': 'json', '.css': 'empty' },
+  });
+  const m = { exports: {} };
+  new vm.Script(`(function (module, exports, require) {${kq.outputFiles[0].text}\n})`, { filename: 'dungJsx.js' }).runInThisContext()(m, m.exports, require);
+  return m.exports;
+}
+
 const SDT_A = '0901234567', SDT_B = '0912345678';
 const HOM_NAY = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10); // ngày của máy chạy thử (giờ VN) — việc nằm trong khoảng App hiện
 const KE_HOACH = JSON.stringify({ v: 1, viec: [{ id: 'v1', ngay: HOM_NAY, gio: '', tieu: 'Uống thuốc bổ chiều', nhac: null, xong: false }] });
@@ -81,13 +91,21 @@ const MOI = { kh_token: 'MOI-TOKEN', kh_sdt_may: SDT_A, kh_gio: 'MOI-GIO', kh_do
     const may3 = kho({ kh_chu: dvA });
     cd.ghiDuLieu(may3, cd.docTepDuLieu(cd.taoTepDuLieu(nguon, SDT_A, GIO), SDT_A).du_lieu);
     k('A3 vòng tròn: lưu → máy mới trống → nhập → 3 khoá giống từng byte', ['kh_kehoach', 'kh_tracnghiem', 'kh_dia_chi_giao'].every((x) => may3.d[x] === nguon.d[x]));
+    // Ghi dở (khoá thứ hai hỏng) → khoá đã ghi được trả lại như cũ, không để dữ liệu nửa cũ nửa mới
+    const may5 = kho({ kh_kehoach: '{"cu":1}', kh_chu: dvA });
+    const setGoc = may5.setItem; may5.setItem = (x, v) => { if (x === 'kh_tracnghiem') throw new Error('QuotaExceeded'); setGoc(x, v); };
+    k('A3 kho hỏng giữa chừng: trả 0, khoá đã ghi được trả lại như cũ, khoá chưa ghi không xuất hiện', cd.ghiDuLieu(may5, ok.du_lieu) === 0 && may5.d.kh_kehoach === '{"cu":1}' && !('kh_tracnghiem' in may5.d) && !('kh_dia_chi_giao' in may5.d));
     const may4 = kho({ kh_chu: dvA, ...MOI });
     lm.xoaTatCa(may4);
     k('A3 Đăng xuất (xoaTatCa) xoá cả 3 khoá đã chuyển', cd.KHOA_CHUYEN.every((x) => !(x in may4.d)));
 
     console.log('Nguồn + danh mục chữ');
+    const D = dungJsx("export { default as DuLieuMay } from './components/DuLieuMay.jsx'; export { renderToString } from 'react-dom/server'; export { createElement } from 'react';");
+    const ve = (sdt) => D.renderToString(D.createElement(D.DuLieuMay, { sdt }));
+    k('B1 chưa biết khách (hồ sơ chưa về, bản tóm tắt không có số): KHÔNG hiện dòng Lưu / Nhập', ve(undefined) === '' && ve('') === '' && ve('abc') === '');
+    k('B1 biết khách: hiện cả hai dòng', ve(SDT_A).includes('Lưu dữ liệu ra tệp') && ve(SDT_A).includes('Nhập dữ liệu từ tệp'));
     const hamThuan = doc('src/chuyenDuLieu.js'), man = doc('src/components/DuLieuMay.jsx'), tk = doc('src/pages/TaiKhoan.jsx');
-    k('C2 không mạng / không mã hoá giấu / không chữ khung trong hàm thuần và màn mới', !/\bfetch\b|XMLHttpRequest|sendBeacon|\batob\b|\bbtoa\b|\beval\b|new Function|Capacitor|messageHandlers/.test(hamThuan + man));
+    k('C2 không mạng / không mã hoá giấu / không chữ khung trong hàm thuần và màn mới', !/\.hasOwn\(|\bfetch\b|XMLHttpRequest|sendBeacon|\batob\b|\bbtoa\b|\beval\b|new Function|Capacitor|messageHandlers/.test(hamThuan + man));
     k('C2 màn mới không có chữ tiếng Việt viết cứng (mọi chữ qua nd()/<Chu>)', !/[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i.test(man.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '')) && man.length > 0);
     k('B1 nút Lưu ẩn khi trongAppIphone(); nhánh Chia sẻ canShare({ files }) có; nút Nhập luôn hiện', /\{!trongAppIphone\(\) && <Dong ten="dl\.luu"/.test(man) && /navigator\.canShare && navigator\.canShare\(\{ files: \[/.test(man) && /<Dong ten="dl\.nhap"/.test(man) && !/trongAppIphone\(\) && <Dong ten="dl\.nhap"/.test(man));
     k('B1 TaiKhoan.jsx gắn <DuLieuMay /> (chỉ trong phần đã đăng nhập: trong TrangTai) và hàm tạm trongAppIphone nằm ở chuyenDuLieu.js', /import DuLieuMay from '..\/components\/DuLieuMay\.jsx'/.test(tk) && /<DuLieuMay\b/.test(tk) && /export (function|const) trongAppIphone/.test(hamThuan));

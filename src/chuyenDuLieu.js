@@ -15,7 +15,7 @@ const lay = (k) => (typeof k === 'function' ? k() : k);
 const laDoiTuong = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const laChuoiJson = (x) => { if (typeof x !== 'string') return false; try { JSON.parse(x); return true; } catch { return false; } };
 /** Chỉ các khoá được phép và chỉ giá trị là chuỗi JSON hợp lệ. */
-const loc = (du) => Object.fromEntries(KHOA_CHUYEN.filter((x) => laDoiTuong(du) && Object.hasOwn(du, x) && laChuoiJson(du[x])).map((x) => [x, du[x]]));
+const loc = (du) => Object.fromEntries(KHOA_CHUYEN.filter((x) => laDoiTuong(du) && Object.prototype.hasOwnProperty.call(du, x) && laChuoiJson(du[x])).map((x) => [x, du[x]]));
 
 /** Chưa có hàm nhận diện App iPhone ở nhánh này (chữ khung chỉ được ở src/iphone.js — K12): chat nối vào iphone.js khi gộp KH-IOS-WEB-1. */
 export const trongAppIphone = () => false;
@@ -42,9 +42,14 @@ export function docTepDuLieu(chuoi, sdtDangNhap) {
   return { ok: true, du_lieu: loc(o.du_lieu), ngay: typeof o.ngay === 'string' ? o.ngay : '' };
 }
 
-/** Ghi đè đúng các khoá nhận được; trả số khoá đã ghi (kho chặn → không đếm). */
+/** Ghi đè đúng các khoá nhận được; trả số khoá đã ghi. Một khoá ghi hỏng (kho chặn / đầy) → trả lại các khoá đã ghi như cũ, trả 0. */
 export function ghiDuLieu(k, du) {
-  let n = 0;
-  Object.entries(loc(du)).forEach(([x, v]) => { try { lay(k).setItem(x, v); n++; } catch { /* kho chặn */ } });
-  return n;
+  const cu = {}, moi = loc(du);
+  try {
+    Object.entries(moi).forEach(([x, v]) => { cu[x] = lay(k).getItem(x); lay(k).setItem(x, v); });
+  } catch {
+    Object.entries(cu).forEach(([x, v]) => { try { if (v === null) lay(k).removeItem(x); else lay(k).setItem(x, v); } catch { /* kho chặn */ } });
+    return 0;
+  }
+  return Object.keys(moi).length;
 }
