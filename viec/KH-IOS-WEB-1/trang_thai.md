@@ -19,6 +19,8 @@
 4. **Bài thử `thu_KHND3e` cần commit gốc `fe752c3`**: ở kho nông (phiên mở từ bản chụp) hai ca B1 đỏ; sau `git fetch --unshallow` xanh. Không phải lỗi việc này.
 5. Máy giả `dungMay` (thu_KHMUA1b.js) nạp CSS rút gọn (không có `ke_hoach.css`…), nên bài thử trình duyệt bấm bằng DOM (`el.click()`), không bằng toạ độ.
 6. `?ma=` qua Universal Link: phiếu không nói; máy xử lý trong `moDuongKhung` (App.jsx) giống `docVaXoaMaTrenDiaChi` (đọc mã, xoá khỏi địa chỉ, vào `/uudai`) để mã nhận điểm không rơi mất. Chat soát xem có hợp ý không.
+10. **Hết phiên 401 huỷ hết nhắc**: theo phiếu C2 ("không còn khách đăng nhập → `dongBoNhacMay([])`") — khách dùng thường xuyên mà bị 401 sẽ không còn nhắc trên điện thoại tới lần đăng nhập lại (dữ liệu Kế hoạch trên máy vẫn giữ theo §8). Chủ quán xem có muốn khác (chỉ huỷ khi bấm "Đăng xuất") không.
+9. **Bấm "Bật" mà khung báo lỗi** (`xinQuyenNhacMay` → `{ loi }`): dải im, không có câu báo; thêm chữ báo lỗi cần khoá danh mục mới + quyết định — để việc sau.
 8. **Màn hình khoá**: nhắc trên điện thoại hiện tiêu đề việc (khách tự gõ) hoặc chữ trung tính có sẵn ("Đến giờ uống thuốc", "Lời nhắc của bạn"; không tên thuốc, không chữ kinh / chu kỳ) cùng giờ. "Đến giờ uống thuốc" vẫn cho người nhìn thấy máy biết khách có uống thuốc. Chủ quán cân nhắc có đổi thành chữ trung tính hơn không (đổi ở /admin: khoá `thuoc.nhacTieu`, không cần code).
 7. Chuỗi lỗi THẬT của plugin định vị (iOS) chưa biết chắc → `maLoiViTri` đọc mềm (`denied|permission` → TU_CHOI; `timeout|timed out` → HET_GIO; `services|disabled|not enabled|unavailable` → KHONG_HO_TRO; còn lại LOI). Kho iPhone ghi chuỗi thật trên TestFlight rồi gửi lại để chỉnh (không đổi hợp đồng).
 
@@ -118,6 +120,28 @@ BÀI HỌC: ca đỏ trên gốc vì "thiếu tệp" chỉ chứng minh tệp c�
 | 9 | SỬA chú thích cho đúng; **chủ quán cần biết**: màn hình khoá hiện "Đến giờ uống thuốc" + giờ, và tên việc khách tự gõ (xem Phát hiện 8) |
 | 10 | SỬA: bỏ style viết thẳng (lớp `care-disclaimer` dùng lại) |
 | NGHI NGỜ | (a)(b)(h) chỉ máy thật → ghi CHƯA KIỂM; (c) giữ, đã ghi Phát hiện 7; (d)(f) đã ghi; (e) chấp nhận (plugin xử lý); (g) đã nêu ở trên |
+
+## Soát độc lập `/ra-soat` — vòng 2 (agent độc lập khác, báo cáo chép NGUYÊN các phần chính)
+```
+KHÔNG ĐẠT (vòng 2) — còn 1 lỗi thật do chính bản sửa vòng 1 gây ra.
+Đã tự chạy: KHONG_TRINH_DUYET=1 thu_KHIOSWEB1: 43 đạt · 0 hỏng; có Chromium: 168 đạt · 0 hỏng; đếm chữ cứng K10 trên 9 tệp: toàn 0. Không chạy npm test / --day-du / chay.
+LỖI TÌM ĐƯỢC:
+1. src/iphone.js:69-83 (dongBo), 84-90 (dongBoNhacMay), 122-127 (chiChoDen) — bản sửa vòng 1 #5 chỉ cho lần đồng bộ 10 s rồi bỏ, nhưng lời gọi cũ KHÔNG bị huỷ: dongBo cũ chạy tiếp song song; getPending / schedule chậm quá 10 s rồi trả lời muộn thì đặt lại nhắc của người trước SAU lần huỷ lúc đăng xuất (tái hiện: getPending đầu chậm 400 ms, hẹn giờ rút 100 ms, dongBoNhacMay([A]) rồi dongBoNhacMay([]) → r1 HET_GIO, r2 {da_dat:0}, máy còn nhắc của A). Hợp đồng 2.1: "máy không được báo 'uống thuốc' của người trước". Cách sửa: số thứ tự tăng mỗi lần gọi; dongBo kiểm sau mỗi await (sau getPending, trước cancel, trước schedule). Bài thử không có ca "trả lời muộn hơn hẹn giờ rồi có lần [] sau" (ca treo vĩnh viễn xanh suông). — K3/K4, §8, hợp đồng 2.1
+NGHI NGỜ: a. App.jsx:231-242 datNgayMo đặt cờ ở biến module, chỉ gỡ khi màn Kế hoạch mount — khách chưa đăng nhập mở /kehoach?ngay=… bị đẩy sang /dangnhap, bỏ dở thì lần sau vào Kế hoạch mở bảng ngày cũ (đăng nhập xong thì đúng chủ ý); b. iphone.js:128-138 checkPermissions / requestPermissions mà plugin im vĩnh viễn thì nút treo (checkPermissions không có hộp thoại nên bao thêm được; requestPermissions chờ người nên đúng là không bao); c. moNgoai lỗi → window.location.href: không vòng lặp, nhưng link https ngoài có thể điều hướng WebView khỏi App nếu khung không chặn (máy thật); d. App.jsx effect ngoài khung vẫn gắn thêm bộ nghe visibilitychange (vô hại, trái chữ "ngoài khung không làm gì") — nên return sớm; e. KeHoach.jsx:57 bấm "Bật" mà xinQuyenNhacMay trả {loi} thì nút im; f. App.jsx:249 hết phiên 401 cũng huỷ hết nhắc (đúng phiếu C2; khách dùng thường xuyên mất nhắc tới lần đăng nhập lại — chủ quán nên biết, §8); g. trang_thai.md (K1): "HEAD ĐÃ KIỂM" cũ hơn HEAD, số npm test / --day-du / chay là của trước vòng 1; h. K3 "đỏ trên gốc" chứng minh tệp có mặt; độ nhạy thật dựa vào đột biến.
+ĐÃ KIỂM LẠI 10 BẢN SỬA VÒNG 1 (đọc code thật): #1–#4, #6–#10 đúng (chiChoDen không rò hẹn giờ / không promise treo; maLoiViTri cả 3 lời gọi; new URL('/menu','capacitor://localhost/…') host khớp; "//", "/.//", "/\" bị duongNoiBo(u.pathname) chặn; /admin* → Trang chủ; không vòng lặp ở khiBam; số dòng khớp 326 / ≈1,48 lần; 25 đột biến đủ); #5 có tác dụng với treo vĩnh viễn nhưng gây ra lỗi 1.
+K4/K5/tiền–sức khoẻ–bảo mật/tệp cấm/K10/khoá danh mục: không lỗi (xem báo cáo vòng 1; ngoài khung y hệt, ảnh 5 màn × 3 cỡ khớp cây f249d71).
+NGHIỆM THU: 17/17 mục A1–D4 có bằng chứng (D5 chưa tới). Mục có bằng chứng nhưng còn lỗ hổng: A3/C2 (lỗi 1 chưa có ca).
+CHƯA SOÁT ĐƯỢC: plugin Capacitor thật, capacitor://localhost, thứ tự appStateChange / visibilitychange của WKWebView; nhắc trên màn hình khoá; Universal Link thật; npm test, --day-du, chay / tinh; không chạy lại 25 đột biến.
+BÀI HỌC: bản sửa "hẹn giờ để khỏi chặn hàng đợi" phải kèm "vô hiệu hoá việc chạy muộn" (số thứ tự / cờ huỷ), nếu không hẹn giờ chỉ đổi lỗi treo thành lỗi chạy chồng chéo (ở đây là lỗi riêng tư). Bài thử cho mọi hẹn giờ cần cả hai ca: "treo vĩnh viễn" và "trả lời muộn hơn hẹn giờ rồi có lần gọi sau đè lên"; đột biến cho cả hai hướng.
+```
+### Xử lý vòng sửa 2 (commit `553c855`, `293915a`)
+| # | Xử lý |
+|---|---|
+| Lỗi 1 | SỬA: `thuTu` tăng mỗi lần `dongBoNhacMay`; `dongBo(ds, tu)` kiểm `hetHan()` sau quyền, sau `getPending`, trước `schedule` (lần cũ trả `{ bo_qua: true }`, lần mới thay lần cũ: chỉ lần gọi cuối đặt nhắc). Ca Node mới (getPending đầu chậm 400 ms, quá hẹn giờ, rồi `[]`: máy phải rỗng, không `schedule`); ca "gọi chồng nhau" sửa: chỉ lần cuối đặt `[2]`; đột biến mới `hetHan = () => false` ĐỎ. Hạn chế còn lại: nếu chính lời gọi `schedule` của lần cũ đã gửi đi mà plugin trả lời quá 10 s thì không thu hồi được (máy thật) — ghi CHƯA KIỂM |
+| NGHI NGỜ d | SỬA: effect quay lại App `return` sớm khi `!trongAppIphone()` |
+| NGHI NGỜ a | GHI: `datNgayMo` cờ module — tương tự `DaiNhacViec` hiện có (mở "Xem" rồi bỏ); không sửa, ngoài ý phiếu |
+| NGHI NGỜ b, c, e, f | GHI: b — `requestPermissions` chờ người nên không bao (đúng Phát hiện 2.2 hợp đồng); c, h — máy thật; e — bấm "Bật" mà khung báo lỗi: nút im (chưa có chữ báo lỗi trong phiếu, thêm chữ = ngoài phạm vi → ghi Phát hiện 9); f — theo C2 của phiếu, ghi Phát hiện 10 |
+| NGHI NGỜ g | SỬA: số liệu + `HEAD ĐÃ KIỂM` cập nhật ở cuối file sau lần chạy lại |
 
 ## Báo cáo 7 mục
 1. VIỆC: KH-IOS-WEB-1 — App web chạy đúng trong khung App iPhone (cầu nối v1, nhắc việc trên máy, link ngoài, không sw / không /admin trong khung).
