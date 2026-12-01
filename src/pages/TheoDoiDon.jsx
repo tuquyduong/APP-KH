@@ -19,6 +19,8 @@ import { KhungLoi } from '../components/TrangTai.jsx';
 import { Ico, IcoVe } from '../components/BieuTuong.jsx';
 import HoaDonKhach, { DongTopping } from '../components/HoaDonKhach.jsx';
 import TheQR from '../components/TheQR.jsx';
+import { TheGiao } from '../components/KhoiGiao.jsx';
+import { ghiDiaChiDaGiao, ketThucGiao } from '../giaoHang.js';
 import { TheHoiVienChung, TheHoiVienToi } from '../components/TheHoiVien.jsx';
 import '../giaoDien/the_hang.css';
 import '../giaoDien/vi_tien.css';
@@ -27,7 +29,8 @@ import '../giaoDien/vi_tien.css';
 // theo "bây giờ" của POS, hỏi trạng thái mỗi 3 giây; hết hạn → "Tạo mã mới" / "Huỷ đơn". Số giữ ví / QR còn lại: `cach_tra`, `giu_vi`, `con_lai` của
 // GET /don/:ma (v7 — tải lại / máy khác vẫn đúng; đơn quầy null → không dòng ví); POS chưa trả các trường đó → bản ghi lần gửi trên máy này (kh_don_gui),
 // không có thì ẩn dòng ví và số cạnh QR (không hiện tổng sai cho đơn ví + QR). App không tự tính số nào.
-// Đã trả: số đơn to để đọc cho nhân viên + các bước tien_trinh, hỏi lại mỗi 10 giây tới khi xong. Bản đồ / tài xế: KH-MUA-2.
+// Đã trả: số đơn to để đọc cho nhân viên + các bước tien_trinh, hỏi lại mỗi 10 giây tới khi xong.
+// Đơn giao tận nơi (KH-MUA-2, `giao` khác null): thẻ giao (TheGiao — tài xế, Gọi tài xế; KHÔNG bản đồ) thay ô số đơn, các bước theo giao.trang_thai, hỏi lại 20 giây.
 const dongHo = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 function TraQR({ qr, soTra, soHd, taoMaMoi, dang }) {
@@ -50,8 +53,8 @@ function TraQR({ qr, soTra, soHd, taoMaMoi, dang }) {
   );
 }
 
-function CacBuoc({ tt, chiThe, chiNap, phanTram }) {
-  const { ds, hien, xongBuocHien } = buocTienTrinh(tt, { chiThe, chiNap, phanTram });
+function CacBuoc({ tt, chiThe, chiNap, phanTram, giao }) {
+  const { ds, hien, xongBuocHien } = buocTienTrinh(tt, { chiThe, chiNap, phanTram, giao });
   return ds.map((b, i) => {
     const xongBuoc = i < hien || (i === hien && xongBuocHien);
     const lop = xongBuoc ? 'done' : i === hien ? 'cur' : '';
@@ -147,10 +150,14 @@ export default function TheoDoiDon({ ma, lui, daTra, daHuy, veThanhToan, soMonGi
     if (daThanhToan(tt)) daTra(ma);
     if (tt === 'da_huy') daHuy();
   }, [tt]);
+  const giao = don && don.giao;
+  const gtt = giao ? giao.trangThai : '';
+  // Đơn giao xong (lần đầu thấy da_giao) → nhớ địa chỉ + chi tiết đã gửi (bản ghi lần gửi của ĐÚNG đơn này trên máy) để lần sau chọn lại (5a).
+  useEffect(() => { if (gtt === 'da_giao') ghiDiaChiDaGiao({ diaChi: giao.diaChi, chiTiet: (banGhiCuaDon(ma) || {}).chi_tiet, ma }); }, [gtt]);
   // "Tạo mã mới" = huỷ đơn chờ trả rồi về Thanh toán — CHỈ khi huỷ thành công (POS từ chối, vd đơn vừa được trả → hiện lời POS, hỏi lại trạng thái).
   const taoMoi = () => {
     datDangHuy(true); datLoiHuy('');
-    huyDon(ma).then(() => { daHuy(); veThanhToan(); }, (e) => { datDangHuy(false); datLoiHuy(e.message); taiLai(); });
+    huyDon(ma).then(() => { daHuy(); veThanhToan(!!(don && don.giao)); }, (e) => { datDangHuy(false); datLoiHuy(e.message); taiLai(); });
   };
   const huy = () => {
     datDangHuy(true); datLoiHuy('');
@@ -171,14 +178,15 @@ export default function TheoDoiDon({ ma, lui, daTra, daHuy, veThanhToan, soMonGi
         <>
           {tt === 'da_huy' && <DonHuy lyDo={don.lyDoHuy} hoan={don.hoanVaoTaiKhoan} moVi={moVi} />}
           {choTra && don.qr && <TraQR qr={don.qr} soTra={soTra} soHd={don.soHd} taoMaMoi={taoMoi} dang={dangHuy} />}
+          {giao && <TheGiao giao={giao} />}
           {choTra && viQr && <div className="care-disclaimer qr-chu qr-vi" {...ndDau('td.vi.giu')}>{ndPhan('td.vi.giu', { giu: <b key="giu" {...ndDau('td.tien')}>{dinhDangGia(tra.giu_vi)}</b>, qr: <b key="qr" {...ndDau('td.tien')}>{dinhDangGia(tra.con_lai)}</b> })}</div>}
           {(don.cauTienVe || don.tienVeChoDoiSoat) && <div className="nt-state" role="alert"><Ico ten="warning" s={16} /><div {...ndDau(don.cauTienVe ? 'td.cauTienVe' : 'td.tienVe')}>{don.cauTienVe || nd('td.tienVe')}</div></div>}
           {chaoMung && <ChaoMung don={don} hang={hangDon} soMonGio={soMonGio} veGio={veGio} moMenu={moMenu} />}
           {daNap && <DaNap don={don} moMenu={moMenu} moVi={moVi} />}
-          {!theXong && !chiNap && tt && !choTra && tt !== 'da_huy' && <div className="pick-num"><Chu k="td.soDon" as="div" className="pick-chu" /><div className="n" {...ndDau('td.so')}>{soDon(don.soHd, don.ma)}</div></div>}
-          {tt === 'xong' && !theXong && !chiNap && <div className="nt-state on" role="status"><Ico ten="check" s={18} /><Chu k="td.xong" as="div" /></div>}
-          {(tt === 'da_tra' || tt === 'dang_lam') && !chiNap && <Chu k="td.giuApp" as="div" className="care-disclaimer qr-chu" />}
-          {!theXong && !napXong && <div className="card the-buoc"><CacBuoc tt={tt} chiThe={laDonChiThe(don)} chiNap={chiNap} phanTram={phanTramThe} /></div>}
+          {!theXong && !chiNap && !giao && tt && !choTra && tt !== 'da_huy' && <div className="pick-num"><Chu k="td.soDon" as="div" className="pick-chu" /><div className="n" {...ndDau('td.so')}>{soDon(don.soHd, don.ma)}</div></div>}
+          {tt === 'xong' && !theXong && !chiNap && !giao && <div className="nt-state on" role="status"><Ico ten="check" s={18} /><Chu k="td.xong" as="div" /></div>}
+          {(tt === 'da_tra' || tt === 'dang_lam') && !chiNap && !giao && <Chu k="td.giuApp" as="div" className="care-disclaimer qr-chu" />}
+          {!theXong && !napXong && <div className="card the-buoc"><CacBuoc tt={tt} chiThe={laDonChiThe(don)} chiNap={chiNap} phanTram={phanTramThe} giao={gtt} /></div>}
           {chaoMung || daNap ? null : docHoaDon(don).length > 0 ? <div className="order-card"><HoaDonKhach don={don} /></div> : <>
             {don.mon.length > 0 && <div className="sec-head" style={{ marginTop: 0 }}><Chu k="td.chiTiet" as="h2" /></div>}
             {don.mon.map((m, i) => m.loai === 'the' ? <DongThe key={i} m={m} hang={hangDon} soThang={theDon && theDon.so_thang} /> : m.loai === 'nap' ? (
@@ -192,10 +200,12 @@ export default function TheoDoiDon({ ma, lui, daTra, daHuy, veThanhToan, soMonGi
                 <div className="cart-info" {...ndDau('td.tien')}><div className="cart-name">{m.ten} ×{m.so_luong}</div>{m.ghi_chu && <div className="cart-opt">“{m.ghi_chu}”</div>}<div className="cart-price">{dinhDangGia(m.thanh_tien)}</div><DongTopping ds={m.topping} /></div>
               </div>
             ))}
+            {giao && giao.phi !== null && <div className="card the-tong"><div className="summary-row"><Chu k="gh.td.phi" /><span {...ndDau('td.tien')}>{dinhDangGia(giao.phi)}</span></div></div>}
             {don.tong !== null && <div className="card the-tong"><div className="summary-row total"><Chu k="td.tong" /><span {...ndDau('td.tien')}>{dinhDangGia(don.tong)}</span></div></div>}
           </>}
           {loiHuy && <div className="nt-state" role="alert"><Ico ten="warning" s={16} /><div {...ndDau('td.loiPos')}>{loiHuy}</div></div>}
           {choTra && <button type="button" className={`ghost-btn nut-huy${dangHuy ? ' btn-disabled' : ''}`} onClick={dangHuy ? undefined : huy} {...ndDau('td.huy')}>{nd('td.huy')}</button>}
+          {giao && !choTra && tt !== 'da_huy' && !ketThucGiao(gtt) && <Chu k="gh.td.daTra" as="div" className="care-disclaimer qr-chu" />}
           {!choTra && !xongChua(tt) && !chiNap && LIEN_HE.dienThoai && <a className="ghost-btn nut-huy" href={`tel:${LIEN_HE.dienThoai.replace(/[^\d+]/g, '')}`} {...ndDau('td.goi')}>{nd('td.goi')}</a>}
         </>
       )}

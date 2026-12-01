@@ -218,6 +218,10 @@ const MENU_CU = [{ ma: 'TPN', ten: 'Trà Phổ Nhĩ', nhom: 'tea', nhom_ten: 'Tr
   k('C topping.css nhập ĐÚNG một lần (main.jsx)', (docTho('src/main.jsx').match(/giaoDien\/topping\.css/g) || []).length === 1 && !/topping\.css/.test(['src/App.jsx', 'src/pages/TrangMon.jsx', 'src/pages/GioHang.jsx'].map(docTho).join('')));
   k('B api.js không thêm lối fetch mới cho ảnh (vẫn đúng 2 chỗ fetch: goiThat, goiKho — KH-MK-1 thêm hàm qua goi nên bỏ phép so băm)', (docTho('src/api.js').match(/\bfetch\(/g) || []).length === 2);
   k('KH-MK-1 api.js đổi có chủ đích: hàm mới (dangNhapMatKhau, datMatKhau) đi qua goi — không lối riêng', /dangNhapMatKhau = \(sdt, matKhau\) => goi\('POST'/.test(docTho('src/api.js')) && /datMatKhau = \(moi, cu\) => goi\('PUT'/.test(docTho('src/api.js')));
+  // KH-MUA-2 (phiếu D1): api.js được THÊM hàm gọi qua goi (cuối tệp) → không so băm cả tệp nữa; canh đúng ý gốc: vẫn 2 lối fetch, không đường ảnh mới.
+  const apiNay = docTho('src/api.js');
+  k('B api.js: không lối fetch mới cho ảnh (vẫn đúng 2 chỗ fetch(, không đường /products/anh)', (apiNay.match(/fetch\(/g) || []).length === 2 && !/products\/anh/.test(apiNay));
+  k('B KH-MUA-2: api.js thêm layCaiDatGiao / baoPhiGiao qua goi (cuối tệp, ghi tên việc)', /\/\/ KH-MUA-2[^\n]*\nexport const layCaiDatGiao = \(\) => goi\('GET', '\/giao\/cai-dat'\);\nexport const baoPhiGiao = \(than\) => goi\('POST', '\/giao\/bao-phi', than\);\s*$/.test(apiNay));
 
   // ── C8 ──
   const dongTop = C.CAN_TU_POS.find((x) => x.ma === 'topping');

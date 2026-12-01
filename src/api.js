@@ -33,7 +33,7 @@ function loiApi(status, code, error, duLieu = null) {
 }
 
 // Cửa công khai của hợp đồng v2 (token: không): không gửi kèm phiên, nên phiên hết hạn không bị xoá oan vì chúng.
-const CUA_CONG_KHAI = ['/hang', '/gio-vang', '/gio-hoat-dong', '/chuong-trinh', '/quang-cao', '/goi-nap'];
+const CUA_CONG_KHAI = ['/hang', '/gio-vang', '/gio-hoat-dong', '/chuong-trinh', '/quang-cao', '/goi-nap', '/giao/cai-dat'];
 // Cửa không bắt token nhưng CÓ token thì POS trả thêm phần riêng (KH-DOI-1: /kho-qua) — vẫn gửi token; 401 ở đây KHÔNG thoát phiên (màn tự báo lỗi;
 // phiên hết thật thì /diem gọi cùng lúc ở màn đó đẩy ra đăng nhập theo đường chung).
 const CUA_401_GIU_PHIEN = ['/kho-qua'];
@@ -144,3 +144,7 @@ export const doiDiemApp = (than) => goi('POST', '/doi-diem', than, MS_CHO_DAT_DO
 // KH-MK-1 (hợp đồng v22): đăng nhập bằng mật khẩu; đặt / đổi mật khẩu → POS trả token MỚI (người gọi luuToken ngay — mọi token cũ hết hạn).
 export const dangNhapMatKhau = (sdt, matKhau) => goi('POST', '/dang-nhap/mat-khau', { sdt, mat_khau: matKhau });
 export const datMatKhau = (moi, cu) => goi('PUT', '/mat-khau', { mat_khau_moi: moi, ...(cu ? { mat_khau_cu: cu } : {}) });
+
+// KH-MUA-2 — giao tận nơi bằng Ahamove (hợp đồng v23). /giao/cai-dat không token (CUA_CONG_KHAI); App KHÔNG gọi /giao/dia-chi (chủ quán 30.11: một cách "Ahamove hiểu là").
+export const layCaiDatGiao = () => goi('GET', '/giao/cai-dat');
+export const baoPhiGiao = (than) => goi('POST', '/giao/bao-phi', than);

@@ -129,7 +129,9 @@ if (require.main === module) (async () => {
     k('B4 đơn trả (daTra) / huỷ (daHuy) / vừa đặt (xongDatDon) làm mới cuaVoucher (nằm TRONG mảng lamMoi)', ['daTra', 'daHuy', 'xongDatDon'].every((x) => /lamMoi\(\[[^\]]*\bcuaVoucher\b[^\]]*\]\)/.test(ham(x))), ['daTra', 'daHuy', 'xongDatDon'].map(ham).join(' | '));
     const tt = doc('src/pages/ThanhToan.jsx');
     // Chat gộp NAP-1 + VC-2 (17.11): Thanh toán nạp (KH-NAP-1) cũng đi KHONG_MA như thẻ — không mã giảm, không voucher.
-    k('B5 Thanh toán đồ uống: tuy = { maGiam, vouchers }; thẻ / nạp: KHONG_MA', /tuy = cheDoThe \|\| cheDoNap \? KHONG_MA : \{ maGiam, vouchers \}/.test(tt), (/const tuy = [^\n]*/.exec(tt) || [''])[0]);
+    // KH-MUA-2: đang chọn giao tận nơi → mảng vouchersGiao (có voucher ship) + khối giao; nhận tại quầy y như cũ.
+    k('B5 KH-MUA-2: Thanh toán giao dùng vouchersGiao (App.jsx tính bằng dsGui(…, { giao: true }))', /giao \? \{ maGiam, vouchers: vouchersGiao, giao: kg\.than \}/.test(tt) && /dsGui\(viVc, chonVc, \{ giao: true \}\)/.test(docTho('src/App.jsx')));
+    k('B5 Thanh toán đồ uống: tuy = { maGiam, vouchers } (tại quầy); thẻ / nạp: KHONG_MA', /tuy = cheDoThe \|\| cheDoNap \? KHONG_MA : giao \? [^\n]*: \{ maGiam, vouchers \};/.test(tt), (/const tuy = [^\n]*/.exec(tt) || [''])[0]);
   });
 
   console.log('Phần 2 — App thật trong Chromium');

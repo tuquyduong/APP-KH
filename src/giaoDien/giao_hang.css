@@ -1,0 +1,45 @@
+/* Giao tận nơi (KH-MUA-2 — thiết kế chủ quán duyệt 30.11: viec/KH-MUA-2/anh/d_g1b · d_g2 · d_td). Khung dùng lại của demo: .mode-row/.mode-opt, .card.pf-card/.pf-row,
+   .nt-state, .ghost-btn, .checkout-btn, .the-buoc. Hộp hồng = nền .ship-box.out của demo (#fde8ee); thẻ tài xế theo .driver của demo. Chỉ màu / biến của demo. */
+.gh-khoi{ padding:16px; }
+.gh-khoi .pf-row:first-child{ margin-top:0; }
+.gh-khoi input.gh-o-loi{ border-color:var(--pink-dark); }
+.gh-nguoi{ display:flex; gap:8px; }
+.gh-nguoi input:first-child{ flex:1.2; min-width:0; }
+.gh-nguoi input:last-child{ flex:1; min-width:0; }
+.gh-chu-loi{ color:var(--pink-deep) !important; }
+.gh-chip-hang{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.gh-chip{ display:inline-flex; align-items:center; gap:4px; max-width:100%; min-height:44px; border:1px solid var(--line); background:var(--white); color:var(--ink); border-radius:999px; padding:6px 10px;
+  font-family:inherit; font-size:12px; cursor:pointer; text-align:left; overflow-wrap:anywhere; }
+.gh-chip .ico{ flex:none; color:var(--pink-dark); }
+.gh-hieu{ background:#fde8ee; border-radius:14px; padding:12px 14px; margin-top:8px; }
+.gh-hieu small{ display:block; font-size:12px; color:var(--muted); }
+.gh-hieu b{ display:block; font-size:14.5px; font-weight:700; color:var(--ink); line-height:1.45; margin-top:2px; overflow-wrap:anywhere; }
+.gh-hieu.gh-chua{ color:var(--pink-deep); font-size:12.5px; font-weight:600; line-height:1.5; }
+.gh-hieu-nut{ display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px; margin-top:10px; }
+.gh-dung{ display:inline-flex; align-items:center; gap:6px; border:none; background:var(--pink-dark); color:var(--white); border-radius:999px; padding:9px 16px; min-height:44px;
+  font-family:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+.gh-sua, .gh-doi, .gh-ve-quay{ border:none; background:none; color:var(--pink-dark); font-family:inherit; font-size:13px; font-weight:700; padding:8px 0; min-height:44px; cursor:pointer; }
+.gh-ve-quay{ display:block; padding:6px 0 0; }
+.gh-phi{ display:flex; align-items:center; gap:10px; background:#fde8ee; border-radius:14px; padding:12px 14px; margin-top:12px; }
+.gh-phi > div{ flex:1; min-width:0; }
+.gh-phi b{ display:block; font-size:15px; font-weight:800; color:var(--pink-deep); }
+.gh-phi small{ display:block; font-size:12px; color:var(--muted); margin-top:2px; }
+.gh-phi .gh-doi{ flex:none; }
+.gh-tinh{ margin-top:12px; display:flex; align-items:center; justify-content:center; gap:8px; }
+.gh-loi{ margin:12px 0 0; }
+.gh-luu-y{ padding:14px 16px; margin-bottom:12px; }
+.gh-luu-y b{ display:block; font-size:13px; font-weight:700; color:var(--pink-deep); margin-bottom:4px; }
+.gh-luu-y p{ margin:0; font-size:12.5px; line-height:1.55; color:var(--ink); }
+/* Theo dõi đơn: thẻ giao */
+.gh-td{ padding:14px 16px; margin-bottom:12px; }
+.gh-td-dau{ font-size:12px; color:var(--muted); }
+.gh-td-t{ font-size:17px; font-weight:800; color:var(--pink-deep); margin-top:2px; overflow-wrap:anywhere; }
+.gh-td-loi{ font-size:12.5px; line-height:1.55; color:var(--ink); margin-top:8px; }
+.gh-td-loi p{ margin:0 0 4px; }
+.gh-tx{ display:flex; align-items:center; gap:12px; border-top:1px solid var(--line); margin-top:12px; padding-top:12px; }
+.gh-tx-av{ width:44px; height:44px; border-radius:50%; background:#fde8ee; color:var(--pink-deep); display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:800; flex:none; }
+.gh-tx-chu{ flex:1; min-width:0; }
+.gh-tx-chu b{ display:block; font-size:14px; color:var(--ink); overflow-wrap:anywhere; }
+.gh-tx-chu small{ display:block; font-size:12px; color:var(--muted); margin-top:2px; overflow-wrap:anywhere; }
+.gh-goi{ flex:none; min-height:44px; display:inline-flex; align-items:center; background:var(--pink-dark); color:var(--white); border-radius:999px; padding:10px 16px; font-size:13px; font-weight:700; text-decoration:none; }
+.gh-don{ font-size:12px; color:var(--muted); margin-top:6px; overflow-wrap:anywhere; }

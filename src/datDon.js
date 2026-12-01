@@ -8,6 +8,7 @@ import { cauTienVe, soHoan, lyDoHuy } from './hoaDon.js';
 import { nd } from './noiDung/nd.js';
 import { laThe, laNap, coDoUong } from './gio.js';
 import { toppingCua } from './menuLoc.js';
+import { buocGiao, docGiao } from './giaoHang.js';
 
 const canMo = (f) => (...a) => (DAT_ONLINE ? f(...a) : Promise.reject(Object.assign(new Error(nd('loi.CHUA_MO')), { code: 'CHUA_MO' })));
 
@@ -32,13 +33,14 @@ export const toppingDong = (x) => (x && Array.isArray(x.topping) ? x.topping : [
 
 /**
  * Thân `POST /gio/bao-gia`: mon[] (dongGui, giữ thứ tự giỏ), ma_giam (khi có), vouchers (v15 — CHỈ khi mảng không rỗng: thiếu thì thân + khoá gửi y như cũ),
- * cach_nhan "tai_quan" (giao tận nơi: KH-MUA-2). Không gửi giá.
+ * cach_nhan "tai_quan"; giao tận nơi (KH-MUA-2, v23): `giao` = { ma_bao_phi, ten, sdt, ghi_chu? } → cach_nhan "giao" + khối giao. Không gửi giá, không gửi phí.
  */
-export function thanBaoGia(gio, { maGiam, vouchers } = {}) {
+export function thanBaoGia(gio, { maGiam, vouchers, giao } = {}) {
   const t = { mon: gio.map(dongGui) };
   if (chu(maGiam)) t.ma_giam = chu(maGiam);
   if (Array.isArray(vouchers) && vouchers.length) t.vouchers = vouchers;
-  t.cach_nhan = 'tai_quan';
+  t.cach_nhan = giao ? 'giao' : 'tai_quan';
+  if (giao) t.giao = { ma_bao_phi: giao.ma_bao_phi, ten: giao.ten, sdt: giao.sdt, ...(chu(giao.ghi_chu) ? { ghi_chu: giao.ghi_chu } : {}) };
   return t;
 }
 
@@ -109,6 +111,7 @@ export function docDon(r) {
     giuVi: so(d.giu_vi) ? d.giu_vi : null, conLai: so(d.con_lai) ? d.con_lai : null,
     // v14: chỉ đọc khi quán huỷ (da_huy); đơn khác mang trường lạ → null
     hoanVaoTaiKhoan: d.tien_trinh === 'da_huy' ? soHoan(d) : null, lyDoHuy: d.tien_trinh === 'da_huy' ? lyDoHuy(d) : null,
+    giao: docGiao(d.giao), // v23: null = nhận tại quán
   };
 }
 
@@ -195,6 +198,11 @@ export function banGhiGui(than, luc = Date.now()) {
   const { pin, ...con } = than;
   return { khoa_gui: than.khoa_gui, than: con, cach_tra: than.cach_tra, luc };
 }
+// Đơn giao (KH-MUA-2, Cấm của phiếu): khối `than.giao` (ma_bao_phi, SĐT người nhận) CHỈ ở bộ nhớ trang — kho chỉ giữ bản bỏ khối đó + cờ `giao_an`.
+// Tải lại trang → không còn thân đủ để gửi lại đúng đơn: màn chỉ mời xem Lịch sử đơn / bỏ qua (canGuiLai).
+const boGiao = (g) => (g.than && g.than.giao ? { ...(({ chi_tiet, ...x }) => x)(g), than: (({ giao, ...t }) => t)(g.than), giao_an: true } : g); // chi_tiet (số nhà…) cũng chỉ ở bộ nhớ trang
+/** Bản ghi còn đủ thân để "Gửi lại đúng đơn này" (đơn giao sau khi tải lại trang thì không). */
+export const canGuiLai = (g) => !!g && !(g.giao_an && !(g.than && g.than.giao));
 // Kho bị chặn (cửa sổ riêng tư…): bản ghi vẫn giữ trong BỘ NHỚ TRANG để "chưa rõ" còn chặn đặt mới — ghi vẫn trả false (không báo đã lưu).
 let banGhiBoNho = null;
 let ghiHong = false; // lần ghi cuối bị kho từ chối (chặn / đầy) → kho không có bản ghi (đã thử xoá bản cũ) thì đọc bản trong bộ nhớ trang
@@ -207,7 +215,8 @@ export function docGuiDo(k = khoMay, bay = Date.now()) {
   try { tho = layKho(k).getItem(KHOA_DON_GUI); } catch { return boNho(); }
   try {
     const g = JSON.parse(tho);
-    if (g && chu(g.khoa_gui) && g.than) return quaHanLuc(g, bay);
+    const nho = g && g.giao_an && banGhiBoNho && banGhiBoNho.khoa_gui === g.khoa_gui ? { ...g, than: banGhiBoNho.than, chi_tiet: banGhiBoNho.chi_tiet } : g; // thân đủ (có giao) của chính trang này
+    if (g && chu(g.khoa_gui) && g.than) return quaHanLuc(nho, bay);
   } catch { /* hỏng → như không có */ }
   return ghiHong ? boNho() : null;
 }
@@ -216,7 +225,7 @@ export function ghiGuiDo(g, k = khoMay) {
   const con = g ? (({ quaHan, ...x }) => x)(g) : null;
   banGhiBoNho = con;
   try {
-    if (con) layKho(k).setItem(KHOA_DON_GUI, JSON.stringify(con)); else layKho(k).removeItem(KHOA_DON_GUI);
+    if (con) layKho(k).setItem(KHOA_DON_GUI, JSON.stringify(boGiao(con))); else layKho(k).removeItem(KHOA_DON_GUI);
     ghiHong = false;
     return true;
   } catch {
@@ -316,10 +325,14 @@ const DA_XONG = ['da_tra', 'xong', 'da_giao']; // trạng thái là "đã làm x
  * Đơn CHỈ thẻ (`chiThe`, KH-THE-3): hai bước "Chờ thanh toán" → "Thẻ kích hoạt" (POS đi thẳng chờ trả → xong, không pha chế / ra quầy); `phanTram` (mức giảm của hạng) có thì
  * dòng phụ nói thêm "đơn đồ uống tiếp theo được giảm …%". Đơn CHỈ nạp (`chiNap`, KH-NAP-1): "Chờ thanh toán" → "Đã vào ví". Đơn đồ uống không đổi.
  */
-export function buocTienTrinh(tt, { chiThe = false, chiNap = false, phanTram = null } = {}) {
+export function buocTienTrinh(tt, { chiThe = false, chiNap = false, phanTram = null, giao = '' } = {}) {
+  const dung = (ma) => ma.map((m) => ({ ma: m, t: nd(BUOC[m].t), ic: BUOC[m].ic, kt: BUOC[m].t, ...(BUOC[m].s ? { s: nd(BUOC[m].s), ks: BUOC[m].s } : {}) }));
+  // Đơn giao (v23): 5 bước vẽ theo `giao.trang_thai` (tien_trinh có thể đã "xong" khi tài xế còn trên đường); mã giao lạ → theo tien_trinh như cũ.
+  const bg = giao && tt !== 'da_huy' && giao !== 'da_huy' ? buocGiao(giao) : null;
+  if (bg && bg.hien >= 0) return { ds: dung(GIAO), hien: bg.hien, xongBuocHien: bg.xong };
+  if (giao === 'da_huy') return { ds: dung(['da_huy']), hien: 0, xongBuocHien: false };
   if (chiNap && tt !== 'da_huy') {
-    const ds = NAP_CHI.map((m) => ({ ma: m, t: nd(BUOC[m].t), ic: BUOC[m].ic, kt: BUOC[m].t, ...(BUOC[m].s ? { s: nd(BUOC[m].s), ks: BUOC[m].s } : {}) }));
-    return { ds, hien: tt === 'cho_tra' || !tt ? 0 : 1, xongBuocHien: tt === 'xong' }; // chỉ tích "Đã vào ví" khi POS báo xong
+    return { ds: dung(NAP_CHI), hien: tt === 'cho_tra' || !tt ? 0 : 1, xongBuocHien: tt === 'xong' }; // chỉ tích "Đã vào ví" khi POS báo xong
   }
   if (chiThe && tt !== 'da_huy') {
     const ks = so(phanTram) ? 'the.td.kichHoat.sPhanTram' : 'the.td.kichHoat.s';
@@ -327,7 +340,7 @@ export function buocTienTrinh(tt, { chiThe = false, chiNap = false, phanTram = n
     return { ds, hien: tt === 'cho_tra' || !tt ? 0 : 1, xongBuocHien: tt === 'xong' }; // chỉ tích "Thẻ kích hoạt" khi POS báo xong
   }
   const ma = tt === 'da_huy' ? ['da_huy'] : GIAO.slice(3).includes(tt) ? GIAO : TAI_QUAN;
-  return { ds: ma.map((m) => ({ ma: m, t: nd(BUOC[m].t), ic: BUOC[m].ic, kt: BUOC[m].t, ...(BUOC[m].s ? { s: nd(BUOC[m].s), ks: BUOC[m].s } : {}) })), hien: Math.max(0, ma.indexOf(tt)), xongBuocHien: DA_XONG.includes(tt) };
+  return { ds: dung(ma), hien: Math.max(0, ma.indexOf(tt)), xongBuocHien: DA_XONG.includes(tt) };
 }
 export const xongChua = (tt) => KET_THUC.includes(tt);
 

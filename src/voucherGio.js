@@ -9,16 +9,16 @@ const hoa = (s) => String(s || '').trim().toUpperCase();
 export const coMa = (ds, ma) => (ds || []).some((x) => hoa(x) === hoa(ma));
 const boMa = (ds, ma) => (ds || []).filter((x) => hoa(x) !== hoa(ma));
 
-/** Voucher giảm phí giao (đơn App hôm nay nhận tại quán → không gửi, hiện mờ). */
+/** Voucher giảm phí giao: nhận tại quầy → không gửi, hiện mờ; đang chọn giao tận nơi (KH-MUA-2) → gửi như voucher thường (dsGui `giao`). */
 export const laShip = (v) => !!v && (v.kieu === 'ship_tien' || v.kieu === 'ship_phan_tram' || (Number(v.giam_ship) || 0) !== 0);
 
 // Hạn là chuỗi giờ VN của POS (`YYYY-MM-DDTHH:mm:ss`) — so chuỗi, không `new Date` (CLAUDE.md §6). Không hạn / sai dạng → sau cùng.
 const han = (v) => (/^\d{4}-\d{2}-\d{2}/.test(String(v.expires_at || '')) ? String(v.expires_at) : '￿');
 
-/** Mảng mã gửi POS từ ví (`data[]` của GET /voucher): bỏ ship, bỏ mã bỏ tay; chọn tay trước (đúng thứ tự `chonTay`), rồi hạn sớm; không trùng; ≤ 10. */
-export function dsGui(vi, { boTay = [], chonTay = [] } = {}) {
+/** Mảng mã gửi POS từ ví (`data[]` của GET /voucher): bỏ ship (trừ khi `giao`), bỏ mã bỏ tay; chọn tay trước (đúng thứ tự `chonTay`), rồi hạn sớm; không trùng; ≤ 10. */
+export function dsGui(vi, { boTay = [], chonTay = [] } = {}, { giao = false } = {}) {
   const viTri = (v) => { const i = chonTay.findIndex((x) => hoa(x) === hoa(v.code)); return i < 0 ? Infinity : i; };
-  const xep = (Array.isArray(vi) ? vi : []).filter((v) => v && hoa(v.code) && !laShip(v) && !coMa(boTay, v.code))
+  const xep = (Array.isArray(vi) ? vi : []).filter((v) => v && hoa(v.code) && (giao || !laShip(v)) && !coMa(boTay, v.code))
     .map((v, i) => ({ v, i }))
     .sort((a, b) => viTri(a.v) - viTri(b.v) || (han(a.v) < han(b.v) ? -1 : han(a.v) > han(b.v) ? 1 : 0) || a.i - b.i);
   const ra = [];
