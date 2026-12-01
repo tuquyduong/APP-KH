@@ -113,6 +113,10 @@ chat gộp main mới vào nhánh bằng script.
 - src/noiDung/nd/index.js
 - src/giaoDien/giao_hang.css
 - src/main.jsx
+- src/luuMay.js
+- src/dungDatDon.js
+- src/pages/KiemKhop.jsx
+- src/pages/GioHang.jsx
 - cong_cu/thu_KHMUA2.js
 - cong_cu/thu_*.js
 - cong_cu/no_chu_cung.txt
