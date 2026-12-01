@@ -142,7 +142,7 @@ async function trinhDuyet(pw, cd, lm) {
       if (duong === '/toi' && auth) return json(200, { khach: { sdt: P.sdt, ten: 'Khách thử', ngay_tao: '2026-01-01 00:00:00', qr: 'QR' } });
       return json(500, { error: 'chưa giả', code: 'LOI_GIA' });
     });
-    try { return await chay(trang, P, loi); } finally { await ctx.close(); }
+    try { return await chay(trang, P, loi); } catch (e) { console.log('  (gỡ lỗi) trang:', (await trang.locator('body').innerText().catch(() => '?')).replace(/\s+/g, ' ').slice(0, 400), '| lỗi trang:', loi.join('|')); throw e; } finally { await ctx.close(); }
   }
   const doc_ = (t, x) => t.evaluate((y) => localStorage.getItem(y), x);
   const chu = (t) => t.locator('body').innerText();
