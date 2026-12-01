@@ -58,6 +58,7 @@ const HANG = [
   k('D3 MatKhauPin.jsx: datMatKhau(moi, …) không mang ô nhập lại', /datMatKhau\(moi, hienCu \? cu : undefined\)/.test(matKhauPin) && !/datMatKhau\([^)]*(lai|Lai)/.test(matKhauPin));
   k('D2 DangNhap.jsx: nút Lưu của bước tạo chỉ mở khi hai ô khớp — disabled={dang || !khop}', /disabled=\{dang \|\| !khop\}/.test(dangNhap));
   k('D2 MatKhauPin.jsx: nút đổi / đặt mật khẩu chỉ mở khi khớp — disabled={v.dang || !khop || (hienCu && !cu)}', /disabled=\{v\.dang \|\| !khop \|\| \(hienCu && !cu\)\}/.test(matKhauPin));
+  k('4a nút "Hiện" không đoạt tiêu điểm của ô khi chạm (onMouseDown preventDefault — iOS Safari không cho nút nhận tiêu điểm khi chạm nên relatedTarget rỗng)', /className="mk-hien" onMouseDown=\{\(e\) => e\.preventDefault\(\)\}/.test(dangNhap));
   k('B3 khoá khoá-POS menu.the.pos còn chỗ dùng ở thẻ bán (giá gói của POS → /admin hiện 🔒)', /ndDau\('menu\.the\.pos'\)/.test(boCT(tv)));
   k('B2 Menu.jsx: không còn TheHoiVien thẻ pc-mini; dùng TheHoiVienChung co="lon" + ban', !/import TheHoiVien from/.test(menu) && /TheHoiVienChung/.test(menu) && /ban=\{/.test(menu));
   k('B1 TheHoiVien.jsx: không còn pc-mini; có role="button" + tabIndex cho thẻ bán', !/pc-mini/.test(boCT(tv)) && /role: 'button'/.test(boCT(tv)) && /tabIndex: 0/.test(boCT(tv)));
@@ -275,7 +276,7 @@ async function trinhDuyet(pw) {
     k('4a Tab tiếp ra khỏi cả ô → báo lệch (ngắn hơn nhưng đã rời)', await doi(t, async () => (await dem(t, '#login .mk-lech')) === 1));
     await t.fill('#login #mat-khau-lai', 'tra'); await t.locator('#login #mat-khau-lai').focus();
     await t.locator('#login .mk-o', { has: t.locator('#mat-khau-lai') }).locator('.mk-hien').click();
-    k('4a chạm "Hiện" của ô 2 khi gõ dở → KHÔNG báo đỏ; ô hiện chữ', (await dem(t, '#login .mk-lech')) === 0 && (await t.locator('#login #mat-khau-lai').getAttribute('type')) === 'text');
+    k('4a chạm "Hiện" của ô 2 khi gõ dở → KHÔNG báo đỏ; ô hiện chữ; tiêu điểm vẫn ở ô 2', (await dem(t, '#login .mk-lech')) === 0 && (await t.locator('#login #mat-khau-lai').getAttribute('type')) === 'text' && (await t.evaluate(() => document.activeElement && document.activeElement.id)) === 'mat-khau-lai');
     await t.locator('#login .dn-dau').click();
     k('4a chạm ra ngoài sau khi gõ dở → báo lệch', await doi(t, async () => (await dem(t, '#login .mk-lech')) === 1));
   });

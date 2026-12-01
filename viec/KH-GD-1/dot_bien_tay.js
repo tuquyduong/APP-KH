@@ -30,6 +30,7 @@ const TRINH_DUYET = [
   ['VS-KHOA-POS-CHONG-BUT-GIA-THE', TV, '<div><Chu k="menu.the.nhanGia"', '<div {...ndDau(\'menu.the.pos\')}><Chu k="menu.the.nhanGia"'],
   ['VS-NUT-HIEN-TINH-LA-ROI-O', DN, '!e.currentTarget.contains(e.relatedTarget)', 'true'],
   ['BV-BACK-KHONG-XOA-O-NHAP-LAI', DN, "datMkMoi(''); datLai(''); veBuoc1();", "datMkMoi(''); veBuoc1();"],
+  ['BV-HIEN-MOUSEDOWN-GIU-TIEU-DIEM', DN, ' onMouseDown={(e) => e.preventDefault()}', ''],
   ['VS-THE-MOI-XEP-NGANG', CSS, '.the-moi .card-bottom{ flex-direction:column;', '.the-moi .card-bottom{ flex-direction:row;'],
 ];
 

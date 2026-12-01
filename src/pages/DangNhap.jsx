@@ -12,7 +12,7 @@ import { bam } from '../components/bam.js';
 import { dungGiuBack } from '../components/PinBatBuoc.jsx';
 
 /** Ô mật khẩu + nút "Hiện" / "Ẩn" (KH-MK-1). `ac` = loại tự điền: current-password (đăng nhập) · new-password (tạo / đổi) — iPhone / Android tự điền, Face ID.
- *  `sang` = id ô kế: Enter chuyển xuống ô đó thay vì gửi form (KH-GD-1 4a); `roi` / `vao` = ô mất / lấy lại tiêu điểm (chuyển sang nút "Hiện" của chính ô không tính là rời). */
+ *  `sang` = id ô kế: Enter chuyển xuống ô đó thay vì gửi form (KH-GD-1 4a); `roi` / `vao` = ô mất / lấy lại tiêu điểm (chuyển sang nút "Hiện" của chính ô không tính là rời; chạm "Hiện" không đoạt tiêu điểm của ô — iOS Safari không đưa tiêu điểm vào nút khi chạm nên `relatedTarget` rỗng). */
 export function OMatKhau({ id, ac, value, doi, goiY, sang, roi, vao }) {
   const [hien, datHien] = useState(false);
   const enter = sang ? (e) => { if (e.key === 'Enter') { e.preventDefault(); const o = document.getElementById(sang); if (o) o.focus(); } } : undefined;
@@ -20,7 +20,7 @@ export function OMatKhau({ id, ac, value, doi, goiY, sang, roi, vao }) {
   return (
     <div className="mk-o" onBlur={rac}>
       <input id={id} name={ac} type={hien ? 'text' : 'password'} autoComplete={ac} autoCapitalize="none" spellCheck={false} placeholder={goiY} value={value} onChange={(e) => doi(e.target.value)} onKeyDown={enter} onFocus={vao} />
-      <button type="button" className="mk-hien" onClick={() => datHien(!hien)} {...ndDau(hien ? 'dn.mk.an' : 'dn.mk.hien')}>{nd(hien ? 'dn.mk.an' : 'dn.mk.hien')}</button>
+      <button type="button" className="mk-hien" onMouseDown={(e) => e.preventDefault()} onClick={() => datHien(!hien)} {...ndDau(hien ? 'dn.mk.an' : 'dn.mk.hien')}>{nd(hien ? 'dn.mk.an' : 'dn.mk.hien')}</button>
     </div>
   );
 }
