@@ -26,6 +26,10 @@
    → Máy KHÔNG viết chữ khung. `src/chuyenDuLieu.js` có MỘT hàm `trongAppIphone()` tạm trả `false` (một dòng, ghi chú); nút Lưu hiện trên App iPhone tới khi chat nối hàm này vào
    `iphone.js` lúc gộp WEB-1 + WEB-3 (đổi thân hàm thành `import { trongAppIphone } from './iphone.js'`). Chủ quán / chat xác nhận cách này.
 
+2. **Không có tiêu đề nhóm riêng "Dữ liệu trên máy".** Bài cũ `thu_KHND3c.js` ca E1 đòi ĐÚNG ba nhóm (Của tôi / Sức khỏe / Cài đặt). Thêm nhóm thứ tư làm ca đó đỏ; phiếu cấm sửa bài cũ cho đổi màu
+   → hai dòng "Lưu dữ liệu ra tệp" / "Nhập dữ liệu từ tệp" nằm trong nhóm **Cài đặt**, trước "Đăng xuất". Khoá `dl.nhom` chỉ còn là tiêu đề bảng báo lỗi. Nếu chủ quán muốn có tiêu đề nhóm → thêm `## Bài thử cũ sửa` (thu_KHND3c E1) vào phiếu.
+3. **Kho git nông ở máy mây** (500 commit): `thu_KHND3e.js` B1 (so datDon.js với commit `PHIEU: KH-ND-3e`) đỏ vì thiếu lịch sử, KHÔNG liên quan việc này (không đụng datDon.js). Đã `git fetch --unshallow` (chỉ tải lịch sử) → xanh 43/0.
+
 ## Đột biến (`viec/KH-IOS-WEB-3/dot_bien.py` — 11 đột biến, TẤT CẢ ĐỀU BỊ BẮT; số "đạt·hỏng" ở `bang_chung_do.txt`)
 | Chỗ vá | Đột biến |
 |---|---|
