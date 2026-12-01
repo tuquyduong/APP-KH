@@ -1,0 +1,31 @@
+KH-GD-1 — bằng chứng đỏ trên gốc (c0ab9fd = PHIEU: KH-GD-1), bản xuất `git archive c0ab9fd` + bài thử của HEAD.
+Phần 1 chạy KHONG_TRINH_DUYET=1; phần trình duyệt (Chromium 360 · 390 · 430) chạy ở máy làm việc — kết quả ở trang_thai.md.
+
+== cong_cu/thu_KHGD1.js (bài MỚI) trên gốc, KHONG_TRINH_DUYET=1: 4 đạt · 19 hỏng ==
+  ✗ D1 soMatKhau (6 ca) — LD.soMatKhau is not a function
+  ✗ A1 .the-moi .card-bottom xếp cột · ✗ A2 .khoa-nhan đáy ô · ✗ A2 .khoa-ben-trong nhoè (opacity .45 + blur 2.5px)
+  ✗ C1 chu_hang.css = chép NGUYÊN mẫu · ✗ C1 TheHoiVien.jsx nhập chu_hang.css sau the_hoi_vien.css
+  ✗ E1 quy tắc 16px chung · ✗ E2 .pf-row label 13px / small 12px
+  ✗ B2 Menu.jsx dùng TheHoiVienChung + ban · ✗ B1 TheHoiVien.jsx role button · ✗ B1 giá thẻ từ giaCot
+  ✗ B3/D4 danh mục (7 khoá mới) · ✗ B3 khoá menu.the.tu đã gỡ · ✗ D4/B3 chữ mới đúng nghĩa
+4 đạt · 19 hỏng
+Cùng bài, ĐỦ phần trình duyệt, trên gốc: 50 đạt · 63 hỏng (A1 thẻ mời còn xếp hàng ngang, lời mời chiếm 24–40% bề ngang, 6–11 dòng; A2 opacity .3, không blur, nhãn giữa ô;
+  Menu không có thẻ .thv; Tạo mật khẩu / Đổi mật khẩu không có ô nhập lại; E3 ô nhập 13 / 13,5 / 14px ở Đăng nhập, Menu, Hồ sơ, Mật khẩu, Kế hoạch, Văn khấn, /admin).
+Trên bản đã vá: 181 đạt · 0 hỏng (đủ trình duyệt); KHONG_TRINH_DUYET=1: 23 đạt · 0 hỏng.
+SỐ CA thu_KHGD1: 23
+
+== Bài CŨ đổi có chủ đích (phiếu F2: sửa thẳng đúng ca, KHÔNG dùng ## Bài thử cũ sửa) — chạy KHONG_TRINH_DUYET=1 ==
+cong_cu/thu_KHTHE3.js (A3: role img → { role: 'img' } khi không có ban) trên gốc: 22 đạt · 1 hỏng (đã vá: 23 đạt · 0 hỏng)
+cong_cu/thu_KHLINK1.js (độ mờ ô khoá .3 → .45 + blur 2.5px) trên gốc: 96 đạt · 1 hỏng (đã vá: 97 đạt · 0 hỏng)
+Các bài còn lại chỉ đổi PHẦN TRÌNH DUYỆT (điền thêm ô "Nhập lại mật khẩu" trước khi bấm Lưu; thẻ Menu pc-mini → .thv) — phần thuần không đổi nên xanh cả trên gốc,
+ kết quả đủ trình duyệt ở trang_thai.md: thu_KHTHE1 (E1 Menu thẻ — ĐỎ trên gốc ở ca trình duyệt cũ chỉ khi chạy với code mới; ghi ở trang_thai.md), thu_KHDOI1, thu_KHLUU1, thu_KHMK1, thu_KHNHANH1, thu_KHUI3b, thu_KHUI3d.
+
+SỐ CA thu_KHTHE1: 78
+SỐ CA thu_KHTHE3: 23
+SỐ CA thu_KHLINK1: 97
+SỐ CA thu_KHDOI1: 64
+SỐ CA thu_KHLUU1: 22
+SỐ CA thu_KHMK1: 21
+SỐ CA thu_KHNHANH1: 87
+SỐ CA thu_KHUI3b: 59
+SỐ CA thu_KHUI3d: 37
