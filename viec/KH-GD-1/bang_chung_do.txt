@@ -10,9 +10,9 @@ Phần 1 chạy KHONG_TRINH_DUYET=1; phần trình duyệt (Chromium 360 · 390 
   ✗ B3/D4 danh mục (7 khoá mới) · ✗ B3 khoá menu.the.tu đã gỡ · ✗ D4/B3 chữ mới đúng nghĩa
   (vòng sửa 1 thêm ✗ D2 nút Lưu chỉ mở khi khớp (DangNhap / MatKhauPin) · ✗ B3 khoá menu.the.pos còn chỗ dùng)
 5 đạt · 21 hỏng
-Cùng bài, ĐỦ phần trình duyệt, trên gốc: 58 đạt · 70 hỏng (A1 thẻ mời còn xếp hàng ngang, lời mời chiếm 24–40% bề ngang, 6–11 dòng; A2 opacity .3, không blur, nhãn giữa ô;
+Cùng bài, ĐỦ phần trình duyệt, trên gốc: 60 đạt · 71 hỏng (A1 thẻ mời còn xếp hàng ngang, lời mời chiếm 24–40% bề ngang, 6–11 dòng; A2 opacity .3, không blur, nhãn giữa ô;
   Menu không có thẻ .thv; Tạo mật khẩu / Đổi mật khẩu không có ô nhập lại; E3 ô nhập 13 / 13,5 / 14px ở Đăng nhập, Menu, Hồ sơ, Mật khẩu, Kế hoạch, Văn khấn, /admin).
-Trên bản đã vá: 197 đạt · 0 hỏng (đủ trình duyệt); KHONG_TRINH_DUYET=1: 26 đạt · 0 hỏng.
+Trên bản đã vá: 206 đạt · 0 hỏng (đủ trình duyệt); KHONG_TRINH_DUYET=1: 26 đạt · 0 hỏng.
 SỐ CA cong_cu/thu_KHGD1.js: 26
 
 == Bài CŨ đổi có chủ đích (phiếu F2: sửa thẳng đúng ca, KHÔNG dùng ## Bài thử cũ sửa) — chạy KHONG_TRINH_DUYET=1 ==
