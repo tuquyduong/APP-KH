@@ -66,25 +66,31 @@ function nhacChoMay(n) { // { id, tieu_de, noi_dung, luc | lap, duong_dan } → 
   const { gio, phut, thu } = n.lap;
   return Number.isInteger(gio) && Number.isInteger(phut) ? { ...nhac, schedule: { on: { hour: gio, minute: phut, ...(thu ? { weekday: thu } : {}) }, repeats: true } } : null;
 }
-async function dongBo(ds) {
+let thuTu = 0; // số thứ tự của lần đồng bộ mới nhất
+async function dongBo(ds, tu) {
+  // Lần đã quá hẹn giờ (hoặc bị lần mới hơn thay) mà plugin trả lời muộn: bỏ phần còn lại, KHÔNG được đặt lại nhắc sau lần huỷ của đăng xuất (nhắc của người trước)
+  const hetHan = () => tu !== thuTu;
   const moi = (Array.isArray(ds) ? ds : []).map(nhacChoMay).filter(Boolean).slice(0, TOI_DA_NHAC);
   if (moi.length) {
     const q = await quyenNhacMay();
     if (q.loi) return q;
     if (q.quyen !== 'cho_phep') return { loi: 'TU_CHOI' }; // KHÔNG xin quyền ở đây — chỉ khi khách bấm "Bật"
   }
+  if (hetHan()) return BO_QUA;
   const cho = await goi(() => khung().Plugins.LocalNotifications.getPending());
   if (cho.loi) return cho;
+  if (hetHan()) return BO_QUA;
   const cu = (Array.isArray(cho.notifications) ? cho.notifications : []).map(({ id }) => ({ id }));
   if (cu.length) { const h = await goi(() => khung().Plugins.LocalNotifications.cancel({ notifications: cu })); if (h.loi) return h; }
-  if (!moi.length) return { da_dat: 0 };
+  if (!moi.length || hetHan()) return moi.length ? BO_QUA : { da_dat: 0 };
   const d = await goi(() => khung().Plugins.LocalNotifications.schedule({ notifications: moi }));
   return d.loi ? d : { da_dat: moi.length };
 }
 let hang = Promise.resolve(); // hai lần đồng bộ chồng nhau (huỷ hết rồi đặt lại) sẽ làm nhắc đã xoá sống lại → xếp hàng nối đuôi
 /** MỘT hàm đồng bộ: huỷ HẾT nhắc của App rồi đặt lại danh sách (≤ 60 nhắc đầu). `[]` = huỷ hết (đăng xuất / khách khác). Mỗi lần có hẹn giờ: một lời gọi plugin treo không chặn các lần sau (đăng xuất vẫn huỷ được). */
 export const dongBoNhacMay = trong((ds) => {
-  const kq = hang.then(() => chiChoDen(dongBo(ds), HEN_DONG_BO_MS)).catch(() => ({ loi: 'LOI' }));
+  const tu = ++thuTu;
+  const kq = hang.then(() => chiChoDen(dongBo(ds, tu), HEN_DONG_BO_MS)).catch(() => ({ loi: 'LOI' }));
   hang = kq;
   return kq;
 });

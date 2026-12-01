@@ -25,8 +25,8 @@ Chạy 01.12.2026 bằng máy làm việc (Sonnet 5.5, Chromium + Playwright có
 (chạy hết 197 giây)   83 đạt · 75 hỏng   (đạt = ca ngoài khung / đối chứng vốn đúng từ trước; hỏng = mọi ca của tính năng mới)
 
 == Sau vá (code HEAD đã vá, cùng bài thử) ==
-KHONG_TRINH_DUYET=1: 43 đạt · 0 hỏng   (sau vòng sửa 1 của /ra-soat; trước đó 39 — thêm 4 ca Node: hẹn giờ vị trí không bao hộp thoại quyền, mã lỗi ở lời gọi quyền, hàng đợi đồng bộ có hẹn giờ, bộ nghe bấm dự phòng)
-Có trình duyệt: 168 đạt · 0 hỏng (xem trang_thai.md)
-Bài thử đổi sau khi ghi (vòng sửa 1): đã chạy lại trên code gốc (cây git archive f249d71 + bài thử bản mới, KHONG_TRINH_DUYET=1): 0 đạt · 44 hỏng (ca mới cũng đỏ vì thiếu src/iphone.js / nhacMay.js), và trên code đã vá: 43 đạt · 0 hỏng (44 hỏng gồm thêm dòng "C1 nạp được src/nhacMay.js" chỉ in khi nạp hỏng).
+KHONG_TRINH_DUYET=1: 44 đạt · 0 hỏng   (sau vòng sửa 2 của /ra-soat; trước đó 43 sau vòng 1, 39 ban đầu — vòng 1 thêm 4 ca Node: hẹn giờ vị trí không bao hộp thoại quyền, mã lỗi ở lời gọi quyền, hàng đợi đồng bộ có hẹn giờ, bộ nghe bấm dự phòng; vòng 2 thêm 1 ca: lần đồng bộ cũ trả lời muộn không đặt lại nhắc)
+Có trình duyệt: 169 đạt · 0 hỏng (xem trang_thai.md)
+Bài thử đổi sau khi ghi (vòng sửa 1, 2): đã chạy trên code gốc (cây git archive f249d71 + bài thử bản vòng 1, KHONG_TRINH_DUYET=1): 0 đạt · 44 hỏng (ca mới cũng đỏ vì thiếu src/iphone.js / nhacMay.js; số hỏng 44 gồm dòng "C1 nạp được src/nhacMay.js" chỉ in khi nạp hỏng); ca vòng 2 đỏ khi bỏ kiểm thứ tự (đột biến "lần đồng bộ cũ trả lời muộn…" trong dot_bien_tay.js); trên code đã vá: 44 đạt · 0 hỏng.
 
-SỐ CA cong_cu/thu_KHIOSWEB1.js: 43
+SỐ CA cong_cu/thu_KHIOSWEB1.js: 44

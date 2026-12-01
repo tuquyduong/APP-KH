@@ -156,17 +156,31 @@ const lap = (n, f) => Array.from({ length: n }, (_, i) => f(i));
     const n2 = (c2.goiTen('LocalNotifications.schedule')[0] || [])[1];
     return [r1.da_dat === 60 && c.goiTen('LocalNotifications.schedule')[0][1].notifications.length === 60 && r2.da_dat === 1 && n2.notifications[0].id === 77, `${J(r1)} ${J(r2)}`];
   });
-  await thu('A1 dongBoNhacMay gọi chồng nhau: xếp hàng nối đuôi (lần sau chỉ chạy khi lần trước xong), kết quả cuối = lần gọi cuối', async () => {
+  await thu('A1 dongBoNhacMay: lần cũ quá hẹn giờ rồi trả lời MUỘN không đặt lại nhắc sau lần huỷ của đăng xuất ([]) — máy không báo nhắc của người trước', async () => {
+    const dat = new Set(); let lan = 0;
+    const c = capGia({ ham: {
+      'LocalNotifications.getPending': () => (++lan === 1 ? new Promise((x) => setTimeout(() => x({ notifications: [...dat].map((id) => ({ id })) }), 400)) : Promise.resolve({ notifications: [...dat].map((id) => ({ id })) })),
+      'LocalNotifications.cancel': (t) => { t.notifications.forEach((n) => dat.delete(n.id)); return Promise.resolve({}); },
+      'LocalNotifications.schedule': (t) => { t.notifications.forEach((n) => dat.add(n.id)); return Promise.resolve({}); },
+    } });
+    datCap(c); const I = await napMoi('src/iphone.js');
+    const [[r1, r2]] = await nhanhHen(async () => { const r1x = await trongGiay(I.dongBoNhacMay([NHAC(1)]), 2000); /* quá hẹn giờ 10 s (rút còn 30 ms) */ return [r1x, await trongGiay(I.dongBoNhacMay([]), 2000)]; });
+    await new Promise((x) => setTimeout(x, 600)); // lần cũ trả lời muộn ở đây
+    return [dat.size === 0 && c.goiTen('LocalNotifications.schedule').length === 0 && J(r2) === '{"da_dat":0}', `${J(r1)} ${J(r2)} dat=${[...dat]}`];
+  });
+  await thu('A1 dongBoNhacMay gọi chồng nhau: xếp hàng nối đuôi (lần sau chỉ chạy khi lần trước xong); lần mới hơn thay lần cũ → chỉ lần gọi cuối đặt nhắc', async () => {
     const dsGiai = [];
     const c = capGia({ ham: { 'LocalNotifications.getPending': () => new Promise((x) => dsGiai.push(() => x({ notifications: [] }))) } });
     datCap(c); const I = await napMoi('src/iphone.js');
-    const p1 = I.dongBoNhacMay([NHAC(1)]), p2 = I.dongBoNhacMay([NHAC(2)]);
+    const p1 = I.dongBoNhacMay([NHAC(1)]);
+    await new Promise((x) => setTimeout(x, 30)); // lần 1 đang chờ getPending
+    const p2 = I.dongBoNhacMay([NHAC(2)]);
     await new Promise((x) => setTimeout(x, 30));
-    const dangCho = c.goiTen('LocalNotifications.getPending').length; // 1: lần hai chưa được chạy
-    dsGiai.shift()(); await p1; await new Promise((x) => setTimeout(x, 30));
-    dsGiai.shift()(); await p2;
+    const dangCho = c.goiTen('LocalNotifications.getPending').length; // 1: lần hai xếp hàng, chưa chạy
+    dsGiai.shift()(); const r1 = await p1; await new Promise((x) => setTimeout(x, 30));
+    dsGiai.shift()(); const r2 = await p2;
     const sch = c.goiTen('LocalNotifications.schedule').map((g) => g[1].notifications[0].id);
-    return [dangCho === 1 && J(sch) === '[1,2]', `${dangCho} ${J(sch)}`];
+    return [dangCho === 1 && J(sch) === '[2]' && r1.bo_qua === true && r2.da_dat === 1, `${dangCho} ${J(sch)} ${J(r1)} ${J(r2)}`];
   });
   await thu('A1 khiChamNhac: addListener("localNotificationActionPerformed"); cb(duong_dan) chỉ khi bắt đầu "/" không "//"; hàm gỡ gọi remove()', async () => {
     const c = capGia(); datCap(c); const I = await napMoi('src/iphone.js'), got = [];
@@ -266,7 +280,7 @@ const lap = (n, f) => Array.from({ length: n }, (_, i) => f(i));
     let lan = 0;
     const c = capGia({ cho: [5], ham: { 'LocalNotifications.getPending': () => (++lan === 1 ? treo() : Promise.resolve({ notifications: [{ id: 5 }] })) } });
     datCap(c); const I = await napMoi('src/iphone.js');
-    const [[r1, r2]] = await nhanhHen(async () => { const a = I.dongBoNhacMay([NHAC(1)]), b = I.dongBoNhacMay([]); return [await trongGiay(a, 2000), await trongGiay(b, 2000)]; });
+    const [[r1, r2]] = await nhanhHen(async () => { const a = I.dongBoNhacMay([NHAC(1)]); await new Promise((x) => setTimeout(x, 10)); /* lần 1 đã kẹt ở getPending */ const b = I.dongBoNhacMay([]); return [await trongGiay(a, 2000), await trongGiay(b, 2000)]; });
     return [J(r1) === '{"loi":"HET_GIO"}' && J(r2) === '{"da_dat":0}' && c.goiTen('LocalNotifications.cancel').length === 1, `${J(r1)} ${J(r2)}`];
   });
   await thu('A5 bộ nghe bấm (Node, sự kiện giả): link tel: → preventDefault + openUrl ; khung báo lỗi → đi như web (location.href) ; link cùng máy chủ / tuquyduong.com / http → không đụng', async () => {

@@ -60,7 +60,7 @@ import DoiQua from './pages/DoiQua.jsx';
 import QuaCuaToi from './pages/QuaCuaToi.jsx';
 import PhieuQua from './pages/PhieuQua.jsx';
 import { quenKeHoach, dongBoNhac, datNgayMo } from './components/dungKeHoach.js';
-import { batDauKhung, baoGoiSanSang, khiQuayLaiApp, dongBoNhacMay, duongNoiBo } from './iphone.js';
+import { batDauKhung, baoGoiSanSang, khiQuayLaiApp, dongBoNhacMay, duongNoiBo, trongAppIphone } from './iphone.js';
 import { docNgay } from './kehoach.js';
 import CheDoSua from './components/CheDoSua.jsx'; // Chế độ sửa của /admin (KH-ADMIN-1) — chỉ khi có vé quản trị
 import { coVe } from './noiDung/khoNoiDung.js';
@@ -247,6 +247,7 @@ export default function App() {
   // trong ±1 giây thì không phát thêm. Đồng bộ nhắc việc lại. Đăng xuất / hết phiên → huỷ hết nhắc; vừa biết khách (kể cả khách KHÁC — luuMay vừa dọn) → đặt theo bản Kế hoạch của khách đó.
   useEffect(() => { if (!dangNhap) dongBoNhacMay([]); else if (daBiet) dongBoNhac(); }, [dangNhap, daBiet]);
   useEffect(() => {
+    if (!trongAppIphone()) return undefined; // ngoài khung: không thêm bộ nghe nào
     let thuCuoi = 0, hen = 0;
     const ghiThat = () => { if (!document.hidden) thuCuoi = Date.now(); };
     document.addEventListener('visibilitychange', ghiThat);
