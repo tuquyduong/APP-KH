@@ -53,7 +53,6 @@ export default function DuLieuMay({ sdt }) {
   const ngay = buoc && buoc.nhap ? dinhDangNgay(buoc.nhap.ngay) : '';
   return (
     <>
-      <Chu k="dl.nhom" as="div" className="acc-g" />
       {!trongAppIphone() && <Dong ten="dl.luu" phu="dl.luu.phu" chon={moLuu} />}
       <Dong ten="dl.nhap" phu="dl.nhap.phu" chon={() => oTep.current.click()} />
       <input ref={oTep} type="file" accept=".json,application/json" onChange={docTep} hidden />

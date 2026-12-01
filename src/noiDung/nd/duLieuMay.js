@@ -7,7 +7,7 @@ const doan = (khoa, ten, macDinh, them = {}) => ({ khoa, man: MAN, ten, loai: 'd
 
 export const DU_LIEU_MAY = [
   { khoa: 'hien.tk.dulieu', man: MAN, ten: 'Hiện khối: Dữ liệu trên máy (lưu / nhập tệp)', loai: 'battat', macDinh: true },
-  chu('dl.nhom', 'Tài khoản: tên nhóm Dữ liệu trên máy', 'Dữ liệu trên máy'),
+  chu('dl.nhom', 'Bảng báo lỗi của Dữ liệu trên máy: tiêu đề bảng', 'Dữ liệu trên máy'),
   chu('dl.luu', 'Dữ liệu trên máy: dòng Lưu dữ liệu ra tệp', 'Lưu dữ liệu ra tệp'),
   chu('dl.luu.phu', 'Dữ liệu trên máy: dòng phụ Lưu dữ liệu ra tệp', 'Giữ một bản trên máy bạn'),
   chu('dl.nhap', 'Dữ liệu trên máy: dòng Nhập dữ liệu từ tệp', 'Nhập dữ liệu từ tệp'),
