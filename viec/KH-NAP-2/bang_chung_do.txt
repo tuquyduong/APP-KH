@@ -1,0 +1,29 @@
+KH-NAP-2 — bằng chứng ĐỎ trên code gốc (commit 6d5d5c9: có bài thử, CHƯA có ô / nhóm Nạp trong Menu)
+
+$ KHONG_TRINH_DUYET=1 node cong_cu/thu_KHNAP2.js        (phần đọc nguồn — đúng cách GitHub chạy)
+3 đạt · 15 hỏng
+  ✗ A1 Menu.jsx: NAP_SLUG … · ô Nạp sau ô Thẻ · nhomCo lọc NAP_SLUG · chonNap ? NAP_SLUG
+  ✗ A2 điều kiện hiện (goiNapDs + hien.vt.nap + hien.menu.nap)
+  ✗ A3 thẻ gói dùng lại vt-goi / vt.goi.so / thuong / nho
+  ✗ A4 moNapGoi(g.ma) · App.jsx truyền moNapGoi
+  ✗ A5 menu_nap.css (màu K9, tiền tố mn-nap-, nạp CSS)
+  ✗ A6 bốn chữ mới + menu.nap.aria + hien.menu.nap + data-nd
+  (✓ 3 ca còn lại là ca "không làm hỏng": không đọc lỗi /goi-nap, không radio, kiemDanhMuc sạch)
+
+$ node cong_cu/thu_KHNAP2.js                             (cả phần trình duyệt, Chromium + POS giả)
+39 đạt · 29 hỏng   (bản bài thử đầu, trước khi sửa 3 lỗi của chính bài thử; ca đỏ chính:)
+  ✗ A1 ô "Nạp tiền" đứng ngay sau "Thẻ thành viên" — ["Trà Đông Y","Cà phê","Thẻ thành viên","Tất cả"]
+  ✗ A1 … ở cat-mini
+  ✗ A3 nhóm có 3 thẻ đúng thứ tự — []   ✗ A3 dòng "Trả X → vào ví Y" — []   ✗ A3 nhãn thưởng — []
+  ✗ A3 tiêu đề + dòng phụ + dòng nhỏ — null   ✗ A3 nhóm Nạp sau nhóm Thẻ
+  ✗ ca bam-nap da dang nhap / chua dang nhap / co-goi 390 dừng giữa chừng (không có nút Nạp để bấm)
+  ✗ A5 [360] [768] [1280] thẻ gói không tràn — {"the":[],"ten":0}
+  (ca ẩn — không gói / /goi-nap 500 / hien.vt.nap tắt / hien.menu.nap tắt — xanh trên gốc vì chưa có gì để ẩn; đột biến BV-/VS- ở dot_bien_tay.js canh chúng)
+
+SAU KHI VÁ (commit 62b6bc1 trở đi):
+$ node cong_cu/thu_KHNAP2.js
+77 đạt · 0 hỏng
+$ KHONG_TRINH_DUYET=1 node cong_cu/thu_KHNAP2.js
+18 đạt · 0 hỏng
+
+SỐ CA thu_KHNAP2: 18
