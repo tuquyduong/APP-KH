@@ -92,7 +92,7 @@ export function coSoNha(duong) {
 const DUOI_TINH = new RegExp(`,?\\s*(?:(?:tp|thanh pho)\\.?\\s*)?${boDau(TINH)}\\s*$`);
 const DAU_LOAI = /^(?:phuong|xa|thi tran)\s+/;
 const HUYEN_CU = new Set(PHUONG_HN.flatMap((p) => p.cu.map((c) => boDau(c[3]))));
-/** Ngược ghepDiaChi: chữ địa chỉ (hồ sơ, chip đã giao) → { duong, phuong (mục | null), ma }. Không tách được → cả chuỗi vào đường (cắt 120). */
+/** Ngược ghepDiaChi: chữ địa chỉ (hồ sơ, chip đã giao) → { duong, phuong (mục | null), ma }. Không tách được → cả chuỗi vào đường (cắt `toiDa`, mặc định 120 — ô nhập). */
 export function tachDiaChi(s, toiDa = DUONG_TOI_DA) {
   let con = String(s == null ? '' : s).normalize('NFC').trim(), ma = '';
   const m = MA_PLUS_CUOI.exec(con);
