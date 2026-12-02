@@ -12,6 +12,7 @@ import { Ico } from '../components/BieuTuong.jsx';
 import HoaDonKhach, { DongTopping } from '../components/HoaDonKhach.jsx';
 import { toppingDong } from '../datDon.js';
 import { docGiao } from '../giaoHang.js';
+import { nhanChip } from '../diaChiGiao.js';
 import { cauTienVe, docHoaDon, lyDoHuy, soDon, soHoan } from '../hoaDon.js';
 import { tachBieuTuong } from '../quangCao.js';
 
@@ -30,10 +31,10 @@ function NhanDon({ don }) {
 // (tờ POS đã in phí gốc + "Giảm phí giao" — không vẽ thêm dòng tiền cạnh nó). Đơn tại quầy (giao null) → không gì.
 function DongGiao({ giao, gon, coPhi = true }) {
   if (!giao) return null;
-  if (gon) return <div className="gh-don" {...ndDau('gh.ct.giao')}>{nd('gh.ct.giao', { diaChi: giao.diaChi })}</div>;
+  if (gon) return <div className="gh-don" {...ndDau('gh.ct.giao')}>{nd('gh.ct.giao', { diaChi: nhanChip(giao.diaChi) })}</div>;
   return (
     <>
-      <div className="summary-row" {...ndDau('gh.ct.giao')}><span>{nd('gh.ct.giao', { diaChi: giao.diaChi })}</span></div>
+      <div className="summary-row" {...ndDau('gh.ct.giao')}><span>{nd('gh.ct.giao', { diaChi: nhanChip(giao.diaChi) })}</span></div>
       {coPhi && giao.phi !== null && <div className="summary-row"><Chu k="gh.ct.phi" /><span {...ndDau('dh.tien')}>{dinhDangGia(giao.phi)}</span></div>}
     </>
   );
