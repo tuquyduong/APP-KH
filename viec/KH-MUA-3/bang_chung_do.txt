@@ -1,0 +1,30 @@
+KH-MUA-3 — bằng chứng đỏ trên gốc (d9b9c4b = PHIEU: KH-MUA-3), chạy KHONG_TRINH_DUYET=1 trên bản xuất `git archive d9b9c4b` + bài thử của HEAD
+(phần trình duyệt chạy ở máy làm việc, kết quả ở trang_thai.md).
+
+== cong_cu/thu_KHMUA3.js (bài MỚI) trên gốc: 7 đạt · 50 hỏng ==
+  ✗ src/duLieu/phuongHaNoi.js · src/diaChiGiao.js · src/plusCode.js · src/viTri.js nạp được  — Cannot find module (4 ca chỉ có trên gốc → gốc 57 ca, HEAD 53 ca)
+  ✗ A1 PHUONG_HN chép nguyên · A1 126 mục / 51 p / 75 x / 526 tên cũ / 198 bị chia
+  ✗ A2 boDau · "kim ma" · có / không dấu, "phường / p." · "thanh liet" · "phuc tho" · "phuong liet" · bắt đầu trước chứa · q < 2, ≤ 8 · tên cũ không chia  — DC.<hàm> is not a function
+  ✗ A3 tenCuBiChia (2 ca)
+  ✗ B3 ghepDiaChi (3 ca) · B5 coSoNha (2 ca) · B6 tachDiaChi (4 ca) + nhanChip
+  ✗ C1 maPlus (3 ca) + MA_PLUS_CUOI · C2 layViTriGiao (5 ca) + chỗ duy nhất gọi geolocation · C3 dinhVi · C5 khoangCach / lechXa
+  ✗ D2 docToaDo · D3 duongBanDo · D1 hợp đồng v26 chép nguyên · D1 canTuPos (bao-phi toa_do, co_pin co:true)
+  ✗ B3 KhoiGiao gửi dia_chi bằng ghepDiaChi · E3 dungDatDon 30 lần
+  ✗ F chữ mới trong danh mục · F câu chủ quán / câu lỗi · F khoá cũ đổi chữ
+  ✗ B1 CSS lớp mới + màu demo · B1 CSS min-height
+  (xanh trên gốc: A1 sha256 JSON, B6 kh_dia_chi_giao giữ chữ ký, D2 docBaoPhi giữ nguyên, C3 không localStorage, 2 ca Cấm, F kiemDanhMuc — ca canh "không đổi")
+7 đạt · 50 hỏng
+
+== Bài CŨ đổi có chủ đích (D1 — hợp đồng v26 có khach.co_pin) — mỗi bài có ca thuần ĐỎ trên gốc ==
+cong_cu/thu_KHKHOP1.js trên gốc:
+  ✗ KH-MUA-3 (hợp đồng v26 có khach.co_pin): toi_co_pin co:true, trường khach.co_pin có trong "tra" của GET /toi — hết "mới chờ POS"
+52 đạt · 1 hỏng
+cong_cu/thu_KHMK1.js trên gốc:
+  ✗ D2 canTuPos: GET /toi khach.co_mat_khau (co: true) · khach.co_pin (co: true — hợp đồng v26 đã có, KH-MUA-3)
+20 đạt · 1 hỏng
+
+== Bài cũ chỉ đổi phần TRÌNH DUYỆT (phiếu ## Bài thử cũ sửa): cong_cu/thu_KHMUA2.js — xanh trên gốc với KHONG_TRINH_DUYET=1 (miễn A11) ==
+
+SỐ CA cong_cu/thu_KHMUA3.js: 53
+SỐ CA cong_cu/thu_KHKHOP1.js: 53
+SỐ CA cong_cu/thu_KHMK1.js: 21

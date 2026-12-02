@@ -286,7 +286,14 @@ const HO_SO = '12 ngõ 74/3 Trường Chinh, Phường Khương Đình, Hà Nộ
 
 async function trinhDuyet(pw) {
   const { dungMay } = require('./thu_KHMUA1b.js');
-  const { may, mo, chu, doi, tranNgang, chup } = await dungMay(pw, k);
+  const { may, mo, chu, doi, tranNgang } = await dungMay(pw, k);
+  // G4: chụp vùng "Giao đến" (tiêu đề + thẻ) khi đặt LUU_ANH_DIR — so với viec/KH-MUA-3/anh/d1–d4.
+  const anhDir = process.env.LUU_ANH_DIR || '';
+  const chup = async (t, ten) => {
+    if (!anhDir) return;
+    const v = await t.locator('.gh-khoi').evaluate((e) => { const a = e.previousElementSibling.getBoundingClientRect(), b = e.getBoundingClientRect(); return { y: a.top + scrollY - 8, h: b.bottom - a.top + 24, w: innerWidth }; });
+    await t.screenshot({ path: path.join(anhDir, `${ten}.png`), fullPage: true, clip: { x: 0, y: Math.max(0, v.y), width: v.w, height: v.h } });
+  };
   const { dauVet } = await import(pathToFileURL(path.join(GOC, 'src/luuMay.js')).href); // chip gieo sẵn phải "của" đúng khách đang đăng nhập (luuMay xoá dữ liệu chưa rõ chủ)
   const CA = [];
   const json = (r, st, o) => r.fulfill({ status: st, contentType: 'application/json', body: J(o) }).catch(() => {});
@@ -358,7 +365,7 @@ async function trinhDuyet(pw) {
         && (await t.locator('.gh-ds [role="option"]').count()) === 3 && ['Giảng Võ', 'Ba Đình', 'Ngọc Hà'].every((x) => ds.includes(`Phường ${x}`)) && (ds.match(/gồm một phần phường Kim Mã cũ \(Ba Đình\)/g) || []).length === 3
         && (await t.locator('.gh-phuong').getAttribute('aria-expanded')) === 'true', ds.slice(0, 300));
       k(`A3 [${rong}] dòng vàng không chọn được (không role option), tên cũ được tô <mark>`, (await t.locator('.gh-ds-bao[role="option"]').count()) === 0 && (await t.locator('.gh-ds mark').count()) >= 3);
-      if (rong === 390) await chup(t, 'd2_go_phuong_cu');
+      if (rong === 390) await chup(t, 'd2_390');
       const thu2 = (await t.locator('.gh-ds [role="option"]').nth(1).innerText()).split('\n')[0].trim();
       await t.keyboard.press('ArrowDown'); await t.keyboard.press('ArrowDown'); await t.keyboard.press('ArrowUp'); await t.keyboard.press('ArrowDown'); await t.keyboard.press('Enter');
       k(`B1 [${rong}] ↓ ↓ ↑ ↓ Enter → chọn dòng thứ 2 ("${thu2}"), danh sách đóng`, (await giaTri(t, '.gh-phuong')) === thu2 && (await t.locator('.gh-ds').count()) === 0, await giaTri(t, '.gh-phuong'));
@@ -382,7 +389,6 @@ async function trinhDuyet(pw) {
         && (await g.getAttribute('href')) === 'https://www.google.com/maps?q=21.0012,105.8301' && (await g.getAttribute('target')) === '_blank' && (await g.getAttribute('rel')) === 'noopener');
       k(`F [${rong}] khối Giao đến có data-nd cho chữ mới (gh.gps, gh.gps.phu, gh.hoac, gh.phuong, gh.ghim)`, (await t.evaluate(() => ['gh.gps', 'gh.gps.phu', 'gh.hoac', 'gh.phuong', 'gh.phuong.phu', 'gh.ghim'].every((x) => document.querySelector(`.gh-khoi [data-nd="${x}"]`)))));
       k(`F1 [${rong}] không tràn ngang`, !(await tranNgang(t)));
-      if (rong === 390) await chup(t, 'd1b_da_bao_phi');
       S.bp = (n) => BP(`BP${n}`, { toa_do: null });
       await t.locator('.gh-doi').click();
       await t.locator('.gh-phuong-xoa').click();
@@ -397,7 +403,7 @@ async function trinhDuyet(pw) {
 
   them('mo-dau', { rong: 390, S0: { vi: [], hoSo: '', gieo: { kh_chu: dauVet('0909123456'), kh_dia_chi_giao: J([{ dia_chi: `12 ngõ 74/3 Trường Chinh, Phường Khương Đình, Hà Nội, ${MA}`, chi_tiet: 'Tầng 3', ma: 'A' }, { dia_chi: '25 nguyen hue q1', chi_tiet: '', ma: 'B' }]) } } }, async ({ t, S }) => {
     await moTT(t); await chonGiao(t);
-    await chup(t, 'd1_man_dau');
+    await chup(t, 'd1_390');
     const chip = await t.locator('.gh-chip').allInnerTexts();
     k('B6 chip hiện "<đường>, <Phường …>" KHÔNG hiện mã; chip có mã có biểu tượng ngắm; chuỗi cũ nguyên chữ', chip.length === 2 && chip[0].trim() === '12 ngõ 74/3 Trường Chinh, Phường Khương Đình' && chip[1].trim() === '25 nguyen hue q1'
       && (await t.locator('.gh-chip').nth(0).locator('.gh-ico-gps').count()) === 1 && (await t.locator('.gh-chip').nth(1).locator('.gh-ico-gps').count()) === 0, J(chip));
@@ -428,7 +434,7 @@ async function trinhDuyet(pw) {
     k('C3 thân báo phí: mã Plus Code ở CUỐI dia_chi', cuoi(S) === `${HO_SO}, ${MA}`, cuoi(S));
     k('C4 có báo phí → "Đã định vị · Cách quán 3,2 km"; bản đồ theo toa_do; hộp phí KHÔNG lặp "Xem chỗ ghim"', /Đã định vị · Cách quán 3,2 km/.test(await chu(t, '.gh-da-wrap'))
       && (await t.locator('.gh-ban-do').getAttribute('href')) === `https://www.google.com/maps?q=${GAN.lat},${GAN.lng}` && (await t.locator('.gh-phi .gh-ghim').count()) === 0);
-    await chup(t, 'd3_da_dinh_vi');
+    await chup(t, 'd3_390');
     const s = await kho(t);
     k('C3 toạ độ / mã KHÔNG nằm trong localStorage / sessionStorage', !s.includes('105.83') && !s.includes('20.99') && !s.includes('7PG7XRXQ'), s.slice(0, 200));
     await t.locator('.gh-doi').click(); await t.locator('.gh-dia-chi').fill('Ngõ 5 Láng Hạ');
@@ -437,7 +443,6 @@ async function trinhDuyet(pw) {
     k('C4 "Bỏ vị trí" → về nút GPS, bỏ báo phí, GIỮ chữ các ô', (await t.locator('.gh-gps').count()) === 1 && (await t.locator('.gh-da-wrap, .gh-phi').count()) === 0 && (await giaTri(t, '.gh-dia-chi')) === 'Ngõ 5 Láng Hạ' && (await giaTri(t, '.gh-phuong')) === 'Phường Khương Đình');
     const goi1 = await tinh(t, S, false);
     k('B5 chưa định vị + thiếu số nhà → lần bấm ĐẦU không gọi POS, câu nhắc + viền ô hồng', !goi1 && (await chu(t, '.gh-bao-so')) === THIEU_SO && (await t.locator('.gh-dia-chi.gh-o-loi').count()) === 1);
-    await chup(t, 'd4b_thieu_so_nha');
     k('B5 bấm lần nữa (chưa sửa ô) → tính phí bình thường; thân KHÔNG còn mã (đã Bỏ vị trí)', await tinh(t, S) && cuoi(S) === 'Ngõ 5 Láng Hạ, Phường Khương Đình, Hà Nội', cuoi(S));
     await t.locator('.gh-doi').click(); await t.locator('.gh-dia-chi').fill('Ngõ 6 Láng Hạ');
     k('B5 sửa ô đường → đếm lại: lần bấm đầu lại không gọi POS', !(await tinh(t, S, false)) && (await t.locator('.gh-bao-so').count()) === 1);
@@ -460,7 +465,7 @@ async function trinhDuyet(pw) {
     await t.locator('.gh-gps').click(); await doi(t, async () => (await t.locator('.gh-bao-vi-tri').count()) === 1);
     k('C3 sai số 150 m → "Chưa lấy được vị trí chính xác…", không định vị', (await chu(t, '.gh-bao-vi-tri')) === LOI_VI_TRI && (await t.locator('.gh-da-wrap').count()) === 0);
     await tinh(t, S, false);
-    await chup(t, 'd4_khong_lay_duoc_vi_tri');
+    await chup(t, 'd4_390');
   });
 
   them('gps-im-lang', { rong: 390, S0: { vi: [], geo: { im: true } } }, async ({ t }) => {
