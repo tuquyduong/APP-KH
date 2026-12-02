@@ -1,0 +1,125 @@
+# KH-IOS-WEB-2 — Xoá tài khoản + trang Chính sách riêng tư + ô đồng ý khi đăng ký (khách cũ hỏi một lần)
+
+<!-- Chat App KH soạn 02.12.2026 19:30. **Sonnet**, KHÔNG chờ duyệt kế hoạch (chủ quán đã chốt chữ + cách làm 02.12 17:33 và 18:32). Máy làm 03–04.12;
+     **GỘP tối CN 06.12 sau giờ đóng cửa, TRƯỚC khi POS gộp DONG-Y-1** — không gộp sớm hơn. Apple bắt buộc (5.1.1(v) xoá tài khoản + đường dẫn chính sách) cho lần nộp T2 07.12.
+     HỢP ĐỒNG POS (chưa gộp — ba cửa đã vào `DA_HEN_POS` ở commit chat mở việc): XOA-TK-1 = mục "ĐÃ HẸN — App iPhone" của `thiet_ke/HOP_DONG_API_KH.md` (v26) với 2 điểm
+     POS báo thêm 02.12: `voucher_chua_dung` là SỐ (đếm), `qua_chao_mung` hôm nay luôn null; công tắc POS tắt / POS chưa gộp → 404 `KHONG_TIM_THAY`. DONG-Y-1 = BẢNG CHỐT POS
+     02.12 18:30 chép ở mục C dưới (đủ tên / thân / trả về — không cần thư khác). Chính sách: `viec/KH-IOS-WEB-2/chinh_sach_v1.md` (chat iPhone soạn, chủ quán duyệt trước
+     trưa 03.12 — nếu chủ quán đổi chữ, chat thay tệp này bằng commit "PHIEU: KH-IOS-WEB-2 …" và máy chép lại). Đọc CLAUDE.md §4, §5, §8, §11.
+     Song song: KH-IOS-WEB-1 (App.jsx, TaiKhoan.jsx, nd/index.js), KH-IOS-WEB-3 (luuMay.js, TaiKhoan.jsx, nd/index.js), KH-MUA-4, KH-NAP-2 (Menu.jsx, App.jsx một dòng).
+     Chạm tệp chung (App.jsx, TaiKhoan.jsx, nd/index.js) THẬT ÍT, đúng chỗ ghi dưới — chat gộp xung đột bằng script. -->
+
+## Vì sao
+Nộp App iPhone 07.12: Apple bắt App có nút xoá tài khoản ngay trong App và đường dẫn Chính sách riêng tư thật. Luật Bảo vệ dữ liệu cá nhân 91/2025 + NĐ 356/2025 đòi khách
+đồng ý rõ ràng, kiểm chứng được (POS lưu giờ + số phiên bản) và không đánh dấu sẵn. Khách cũ / khách quầy tạo hộ được hỏi MỘT lần trên App.
+
+## Quyết định chủ quán (02.12)
+- 17:33: làm chung một việc; khách dễ thao tác; KHÔNG thêm vế tuổi; màn khách cũ có "Để sau" + câu nói rõ cần đồng ý.
+- 18:32: **nội dung chính sách CỐ ĐỊNH trong mã App** (không sửa ở /admin — ngoại lệ §11, đã ghi `thiet_ke/QUYET_DINH_APPKH.md` 02.12): mỗi phiên bản một tệp, KHÔNG sửa đè bản đã
+  phát hành (git giữ nguyên văn mọi bản = bằng chứng khách đồng ý nội dung gì). Đổi chính sách = tệp mới `v2` + số phiên bản mới (việc sau).
+- Chat App KH (đã báo chủ quán): nút Xoá tài khoản HIỆN sẵn (`hien.xoaTK` mặc định BẬT); POS chưa có cửa → 404 `KHONG_TIM_THAY` → màn báo "đang tạm đóng" (mục B1),
+  không bắt chủ quán bật công tắc sau khi POS gộp. Tệp `apple-app-site-association` KHÔNG làm ở việc này (cần Team ID — việc iPhone sau).
+
+## Nghiệm thu
+
+### A. Trang Chính sách riêng tư `/chinh-sach-rieng-tu`
+- A1 Chép NGUYÊN `viec/KH-IOS-WEB-2/chinh_sach_v1.md` thành `src/noiDung/coDinh/chinh_sach_v1.md` (byte giống hệt; bài thử ghim sha256 của tệp này — sau khi gộp không ai được sửa).
+- A2 `src/chinhSach.js` (thuần, không React): `PHIEN_BAN_CHINH_SACH = 1`; bảng `{ 1: <nội dung v1 nhập bằng `?raw`> }`; hàm `khoiChinhSach(md)` → mảng khối `{ loai: 'h1'|'h2'|'p'|'li',
+  phan: [{ chu, dam }] }` hiểu ĐÚNG những gì tệp dùng: `# `, `## `, `- `, `**…**`, dòng trống tách đoạn, dòng liền nhau trong một đoạn = xuống dòng. Không thư viện, không
+  `dangerouslySetInnerHTML` (dựng phần tử React). Chữ lạ (vd `[Xoá tài khoản]`) để nguyên.
+- A3 `src/pages/ChinhSach.jsx` + tuyến `chinhsach` `/chinh-sach-rieng-tu` ở `src/duongDan.js` (KHÔNG cần đăng nhập, mở được cả khi chưa đăng nhập / trong khung iPhone; nút lùi về trang
+  trước, mở thẳng thì về Trang chủ). Đầu màn: tiêu đề danh mục; thân: khối A2. Chữ dễ đọc trên điện thoại 360 (≥ 15px thân, dòng ≤ ~70 ký tự trên máy tính).
+- A4 Lối vào: Tài khoản › nhóm Cài đặt thêm dòng "Chính sách riêng tư" (sau Hỗ trợ, LUÔN hiện — không phụ thuộc `coLienHe`); màn Hỗ trợ thêm dòng cuối "Chính sách riêng tư".
+  Không công tắc ẩn (luật bắt buộc có — ghi lý do trong danh mục).
+
+### B. Xoá tài khoản `/taikhoan/xoa` (cần đăng nhập)
+- B1 Tài khoản: dưới "Đăng xuất" một dòng chữ nhỏ màu nhạt "Xoá tài khoản" (công tắc `hien.xoaTK`, mặc định BẬT) → màn mới `src/pages/XoaTaiKhoan.jsx`. Mở màn → `GET /toi/truoc-khi-xoa`.
+  404 `KHONG_TIM_THAY` → một khối "Chức năng xoá tài khoản trên App đang tạm đóng. Bạn liên hệ quán qua Hỗ trợ để được xoá." + nút Hỗ trợ (không nút xoá).
+- B2 Khối "Khi xoá, bạn sẽ mất" — chỉ dòng có giá trị: số dư ví (`so_du_vi` > 0), quà chào mừng (khác null), điểm (> 0), voucher chưa dùng (số > 0), thẻ hạng (`the.hang_ten` + hết hạn),
+  mỗi gói trả trước còn (`ten` · còn `con_lai` lượt). Không có gì → một dòng "Tài khoản không còn số dư, điểm, quà hay gói nào." Câu cố định dưới khối: "Đơn và hoá đơn cũ được giữ ở
+  dạng không còn nhận ra bạn. Thao tác này không hoàn tác được."
+- B3 `chan` khác null → hiện lý do (`CON_DON_DANG_LAM`: còn đơn đang làm, chờ đơn xong rồi xoá · `TK_GIA_DINH`: đang dùng ví gia đình, nhờ quầy gỡ trước), KHÔNG có phần xác nhận.
+- B4 Xác nhận (ít chạm nhất): một ô đánh dấu (không đánh sẵn) "Tôi hiểu những thứ trên sẽ mất và không lấy lại được" + `khach.co_mat_khau` true → ô Mật khẩu (`OMatKhau` có sẵn,
+  `autocomplete="current-password"`); false → nút "Gửi mã xác nhận" (`xinMa` với SĐT của chính khách từ `/toi`, đếm ngược gửi lại như màn Đăng nhập, xử lý `lay_ma_tai_quay` như Đăng nhập)
+  + ô mã 6 số. Nút đỏ "Xoá tài khoản vĩnh viễn" chỉ bấm được khi đã đánh dấu + đã gõ mật khẩu / đủ 6 số. Gửi `POST /toi/xoa-tai-khoan` `{ xac_nhan: "XOA", mat_khau | ma }`.
+- B5 Lỗi: hiện nguyên `error` POS (đường `loiTheoCode` có sẵn); thêm câu dự phòng vào `LOI_DU_PHONG` + danh mục `loi.*` cho `XAC_NHAN_SAI`, `CON_DON_DANG_LAM`, `TK_GIA_DINH`,
+  `CHUA_DONG_Y` (POS bật sau) — chỉ những mã CÓ trong các thư POS ghi ở đầu phiếu. Đang gửi → nút khoá (không gửi 2 lần).
+- B6 Xoá xong (`da_xoa: true`): làm ĐÚNG như "Đăng xuất" (hàm `dangXuat` có sẵn ở `App.jsx` — gọi lại, không chép) + xoá số máy nhớ (`xoaSdtMay` có sẵn ở `luongDangNhap.js`) →
+  màn báo "Đã xoá tài khoản" (một câu + nút "Về Trang chủ"). Không gọi thêm cửa nào sau khi xoá. Lỗi 401 giữa chừng → như mọi màn (đăng nhập lại).
+
+### C. Đồng ý chính sách
+- C1 **Đăng ký** (Đăng nhập, bước `thongtin` — chỗ DUY NHẤT tạo tài khoản trên App): trên nút Hoàn tất một ô đánh dấu KHÔNG đánh sẵn: "Tôi đã đọc và đồng ý với **Chính sách riêng tư**"
+  (chữ đậm bấm được). Chưa đánh → nút Hoàn tất mờ (`disabled`, như điều kiện cũ) + dòng nhỏ xám "Cần đồng ý Chính sách riêng tư để tạo tài khoản." (không chữ đỏ). Bấm "Chính sách
+  riêng tư" → mở chính sách trong BẢNG NỔI ngay trên màn (dùng `BangNoi` có sẵn + khối A2) — KHÔNG rời màn, tên / xưng hô / địa chỉ đã gõ còn nguyên; đóng bảng không tự đánh dấu.
+- C2 Gửi `dong_y_chinh_sach: PHIEN_BAN_CHINH_SACH` trong `POST /dang-nhap/xac-minh` CHỈ ở bước `thongtin` (qua `truongThem` ở `src/luongDangNhap.js` — một chỗ). Bước `ma` (khách cũ) không
+  gửi. Hợp đồng POS: số nguyên 1–9999, tuỳ chọn (POS chưa bắt buộc); sai kiểu → 400 `YEU_CAU_KHONG_HOP_LE`; POS chưa gộp DONG-Y-1 bỏ qua trường lạ (đã kiểm main POS 9d63f72) → không cần chờ.
+- C3 **Khách cũ / khách quầy tạo hộ:** sau khi `/toi` tải xong, nếu khối `khach` của `GET /toi` CÓ khoá `dong_y_phien_ban` (số lớn nhất đã đồng ý | `null`; POS đã gộp — hai cửa đăng nhập KHÔNG trả khoá này) VÀ giá trị `null` hoặc < `PHIEN_BAN_CHINH_SACH` → màn che toàn
+  trang `src/components/ManDongY.jsx` (trên mọi màn khách, kể cả thanh tab; KHÔNG che `/chinh-sach-rieng-tu`, `/admin`). KHÔNG có khoá (POS chưa gộp) → không hiện, không gọi gì.
+- C4 Màn C3 (chữ chủ quán chốt): tiêu đề "Chính sách riêng tư" · "Tứ Quý Đường đã cập nhật Chính sách riêng tư theo quy định mới về bảo vệ dữ liệu cá nhân. Để tiếp tục dùng tài khoản,
+  bạn vui lòng đọc và đồng ý." · đường dẫn "Đọc Chính sách riêng tư" (mở bảng nổi C1) · nút chính "Đồng ý và tiếp tục" · nút phụ CÙNG CỠ, ngang hàng / ngay dưới: "Để sau" + dòng nhỏ
+  "Chưa đồng ý thì bạn vẫn xem Menu được, nhưng chưa đặt món, dùng ví và tích điểm bằng tài khoản." KHÔNG ô đánh dấu ở màn này (chat iPhone xác nhận đủ luật: nút chữ "Đồng ý" + đường dẫn
+  + "Để sau" ngang hàng + không tự đồng ý).
+- C5 "Đồng ý và tiếp tục" → `POST /toi/dong-y` `{ phien_ban: PHIEN_BAN_CHINH_SACH }` (token) → 200 `{ success: true, dong_y_phien_ban }` (số ≤ số đang lưu: không lỗi, trả số đang lưu; sai kiểu → 400 `YEU_CAU_KHONG_HOP_LE`) → ghi số đó vào bản `/toi` đang nhớ (không tải lại cả App) → màn
+  đóng. Lỗi → câu lỗi dưới nút, màn còn đó, bấm lại được. "Để sau" → `dangXuat` (như B6 nhưng GIỮ số máy nhớ) → về Menu.
+- C6 Mọi chữ mới (trừ nội dung chính sách) vào danh mục MỚI `src/noiDung/nd/chinhSach.js` (+ khai ở `src/noiDung/nd/index.js`) — sửa được ở /admin. KHÔNG sửa `nd/taiKhoan.js`.
+
+### D. Nối
+- D1 `src/api.js`: ba hàm viết thẳng `goi('GET', '/toi/truoc-khi-xoa')`, `goi('POST', '/toi/xoa-tai-khoan', …)`, `goi('POST', '/toi/dong-y', …)` (ba cửa đã trong `DA_HEN_POS`).
+  `xacMinh` giữ nguyên chữ ký (trường mới đi qua `them`).
+- D2 `src/kiemKhop/canTuPos.js`: thêm dòng cho 3 cửa (`co: false`, `viec_pos` XOA-TK-1 / DONG-Y-1) + trường `khach.dong_y_phien_ban` của `/toi` (`moi: true`, `viec_pos: 'DONG-Y-1'`).
+- D3 `src/App.jsx`: CHỈ thêm tuyến 2 màn + gắn `ManDongY` + truyền 2 hàm cho TaiKhoan (`moChinhSach`, `moXoaTK`). `TaiKhoan.jsx`: CHỈ 2 dòng B1 + A4 (đặt cuối nhóm, không đổi dòng cũ).
+- D4 CSS mới một tệp `src/giaoDien/chinh_sach.css`, lớp tiền tố `cs-` / `xtk-` / `dy-`; màu chỉ biến / giá trị có trong demo (K9) — đỏ nút xoá dùng màu cảnh báo có sẵn của App.
+
+### E. Kiểm
+- E1 Bài MỚI `cong_cu/thu_KHIOSWEB2.js` (chạy cả `KHONG_TRINH_DUYET=1`; POS giả có ĐỦ ba cửa mới theo hai thư; khuôn `thu_KHMK1.js`). Ca thuần: `khoiChinhSach` trên v1 (đủ 12 mục h2,
+  chữ đậm, gạch đầu dòng, không mất ký tự nào — ghép lại chữ = chữ tệp bỏ dấu md); sha256 `src/noiDung/coDinh/chinh_sach_v1.md` = sha của `viec/KH-IOS-WEB-2/chinh_sach_v1.md` = ghim;
+  hàm quyết định hiện màn C3 (vắng khoá → không; null → có; 0 → có; 1 → không; 2 → không). Chromium: `/chinh-sach-rieng-tu` chưa đăng nhập mở được, đủ tiêu đề 12 mục; đăng ký: ô chưa đánh
+  → nút mờ + dòng xám, mở bảng chính sách rồi đóng → chữ đã gõ còn, đánh dấu → gửi đúng `dong_y_chinh_sach: 1`; bước `ma` không gửi; `/toi` có `dong_y_phien_ban: null` → màn C3, Đồng ý →
+  gọi `/toi/dong-y` đúng thân → màn đóng, KHÔNG hiện lại khi chuyển màn; "Để sau" → đăng xuất, số máy còn; vắng khoá → không màn; xoá TK: 404 → khối tạm đóng; đủ dòng "sẽ mất"; `chan` →
+  không nút; có mật khẩu → ô mật khẩu; không mật khẩu → gửi mã; nút mờ tới khi đủ; lỗi `MAT_KHAU_SAI` hiện chữ POS; xoá xong → kho máy rỗng (cả `kh_sdt_may`), màn "Đã xoá". Đỏ trên gốc.
+- E2 Đột biến tay `viec/KH-IOS-WEB-2/dot_bien_tay.js` ≥ 8, mỗi cái ĐỎ: ô đồng ý đánh sẵn · nút Hoàn tất bấm được khi chưa đánh · gửi `dong_y_chinh_sach` ở bước `ma` · màn C3 hiện khi vắng
+  khoá · màn C3 không hiện khi `null` · bỏ "Để sau" · xoá TK không xoá `kh_sdt_may` · nút xoá bấm được khi `chan` · sửa 1 ký tự tệp chính sách · bảng chính sách rời màn đăng ký.
+- E3 `npm test`, `--day-du`, cổng `tinh` + `chay` (`KHONG_TRINH_DUYET=1`) ĐẠT; ảnh 360 + 768 của 4 màn mới vào `viec/KH-IOS-WEB-2/so_anh/`; `trang_thai.md` + `HEAD ĐÃ KIỂM: <SHA>` trước `/ra-soat`.
+- E4 Bài cũ chỉ đổi PHẦN TRÌNH DUYỆT (vd ca đăng ký của `thu_KHMK1` phải đánh dấu ô mới) → máy ghi `## Câu hỏi` xin chủ quán thêm `## Bài thử cũ sửa` (đừng tự thêm ca để cổng đổi màu).
+
+## Phạm vi
+- viec/KH-IOS-WEB-2/**
+- src/chinhSach.js
+- src/noiDung/coDinh/chinh_sach_v1.md
+- src/pages/ChinhSach.jsx
+- src/pages/XoaTaiKhoan.jsx
+- src/components/ManDongY.jsx
+- src/giaoDien/chinh_sach.css
+- src/noiDung/nd/chinhSach.js
+- src/noiDung/nd/index.js
+- src/noiDung/nd/khungChung.js
+- src/dinhDang.js
+- src/api.js
+- src/duongDan.js
+- src/luongDangNhap.js
+- src/pages/DangNhap.jsx
+- src/pages/TaiKhoan.jsx
+- src/pages/HoTro.jsx
+- src/App.jsx
+- src/kiemKhop/canTuPos.js
+- cong_cu/thu_KHIOSWEB2.js
+- cong_cu/thu_*.js
+- cong_cu/no_chu_cung.txt
+
+## Ngân sách
+~380 dòng app (chính sách ~70, xoá TK ~150, đồng ý ~90, nối ~70) + ~450 dòng thử. **Phương án đơn giản nhất đã xét:** chính sách = tệp Markdown cố định + một hàm đọc 4 kiểu dòng
+(không thư viện); MỘT hàm quyết định hiện màn đồng ý; xoá xong dùng lại `dangXuat` + `xoaSdtMay` (không viết quy tắc xoá mới). Vượt 1,5 lần thì giải thích.
+
+## Đổi cấu trúc DB
+không (App). POS lo bảng đồng ý (DONG-Y-1).
+
+## Thư viện mới
+không — không thư viện Markdown (K6).
+
+## Cấm
+- KHÔNG sửa: `src/luuMay.js` (KH-IOS-WEB-3), `src/iphone.js` / `src/nhacMay.js` / `src/dangKySW.js` (KH-IOS-WEB-1), `src/pages/Menu.jsx` / `src/noiDung/nd/menu.js` (KH-NAP-2),
+  `src/pages/Don.jsx` / `src/components/KhoiGiao.jsx` / `src/diaChiGiao.js` / `src/noiDung/nd/giaoHang.js` (KH-MUA-4), `src/noiDung/nd/taiKhoan.js`, `thiet_ke/**`,
+  `kiem_tra_truoc_khi_giao.js`, `CHECKLIST_CODE.md`, `tu_chay/**`, `public/**` (KHÔNG thêm `apple-app-site-association`).
+- KHÔNG sửa `src/noiDung/coDinh/chinh_sach_v1.md` sau khi chép (chỉ chép lại nguyên khi chat thay tệp ở `viec/`). Không đưa nội dung chính sách vào danh mục /admin.
+- KHÔNG làm: thông báo đẩy / thẻ Ví (KH-TB-WEB), chuyển dữ liệu (KH-IOS-WEB-3), bắt buộc đồng ý phía POS (`CHUA_DONG_Y` — việc sau).
+- Chỉ push `git push -u origin viec/KH-IOS-WEB-2`. Không đụng `main`, không merge, không tạo PR.
