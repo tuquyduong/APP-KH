@@ -122,7 +122,7 @@ BÀI HỌC: bảng "Sửa vòng N" chỉ trỏ tới mục đã viết thật ·
 ## Sửa vòng 2
 | Lỗi soát | Sửa |
 |---|---|
-| Thiếu mục Kiểm / HEAD ĐÃ KIỂM / kết quả | Mục "Kiểm" dưới + dòng cuối `HEAD ĐÃ KIỂM` |
+| Thiếu mục Kiểm / HEAD ĐÃ KIỂM / kết quả | Mục "Kiểm" dưới; dòng cuối `HEAD ĐÃ KIỂM` ghi SAU soát vòng 3 |
 | bang_chung_do.txt:2 | Trỏ đúng mục "Kiểm"; thêm giải thích CẢNH BÁO A16 (mốc d9b9c4b^ chưa có JSON → bài dừng sớm, 5 ca; bản xuất d9b9c4b → 58 ca) |
 | Ca ",,," không có ✗ | bang_chung_do: code trước vá = đột biến VS-DUONG-CHI-DAU-PHAY → 180·3 (3 ca B3) |
 | Nhãn ca Cấm thu_KHMUA2 sai | TRẢ nhãn về nguyên văn mốc (git diff d9b9c4b -- cong_cu/thu_KHMUA2.js chỉ còn phần trình duyệt); Câu hỏi 3 ghi rõ ca cũ không còn canh "không bản đồ" |
@@ -165,7 +165,7 @@ BÀI HỌC: bảng "Sửa vòng N" chỉ trỏ tới mục đã viết thật ·
 | ô đường kiểm sau làm sạch (soát vòng 1) | VS-DUONG-CHI-DAU-PHAY |
 | nút GPS không bấm lặp | VS-GPS-BAM-LAP |
 | Bỏ vị trí xoá mã | BV-BO-VI-TRI-GIU-MA |
-`node viec/KH-MUA-3/dot_bien_tay.js --trinh-duyet` → 22/22 BẮT ĐƯỢC, "TẤT CẢ ĐỘT BIẾN BỊ BẮT" (12 thuần + 10 trình duyệt; VS-DUONG-CHI-DAU-PHAY chạy lại sau ea36e0a: 180·3).
+`node viec/KH-MUA-3/dot_bien_tay.js --trinh-duyet` → 22/22 BẮT ĐƯỢC, "TẤT CẢ ĐỘT BIẾN BỊ BẮT" (10 thuần + 12 trình duyệt — soát vòng 3 sửa số; VS-DUONG-CHI-DAU-PHAY chạy lại sau ea36e0a: 180·3).
 
 ## Kiểm
 - `cong_cu/thu_KHMUA3.js` đủ Chromium 360 · 390 · 430: **183 đạt · 0 hỏng** (80f2e6a; ea36e0a CHI_CA=chu-390 79·0) · KHONG_TRINH_DUYET=1: 54 đạt · 0 hỏng.
@@ -232,7 +232,21 @@ BÀI HỌC: bảng "Sửa vòng N" chỉ trỏ tới mục đã viết thật ·
   ~390 dòng app (ngân sách ~380) + dữ liệu 133 dòng.
 - **BÀI THỬ:** thu_KHMUA3 mới (đỏ 7·51 → 54 / 183 xanh); thu_KHKHOP1, thu_KHMK1 sửa ca co_pin (đỏ trên gốc); thu_KHMUA2 chỉ phần trình duyệt (214·0); 22/22 đột biến; npm test 75·0; --day-du 78·0; cổng chay ĐẠT.
 - **ĐÃ RÀ K4:** gửi dia_chi 1 chỗ (ghepDiaChi), gọi vị trí 1 chỗ (viTri.js), đọc toa_do 1 chỗ (docToaDo); hiện địa chỉ: chip (nhanChip) đã xử lý; Don.jsx + "Ahamove hiểu là" còn hiện nguyên → Phát hiện 1, 8.
+- **SOÁT:** vòng 1 KHÔNG ĐẠT (2 lỗi code — đã vá) · vòng 2 KHÔNG ĐẠT (giấy tờ — đã sửa) · vòng 3 ĐẠT.
 - **CHƯA KIỂM:** G6 điện thoại thật (Safari, Zalo chặn vị trí, hộp xin quyền iOS so với chốt 16 s), Ahamove thật (km, chỗ ghim); vị trí thật trong Chromium (máy giả http://kh.test không bảo mật
-  → vị trí giả tiêm vào trang); ảnh 360 / 430; Câu hỏi 1–3 chờ chat; soát vòng 2 KHÔNG ĐẠT vì giấy tờ — đã sửa, chưa có vòng 3.
+  → vị trí giả tiêm vào trang); ảnh 360 / 430; Câu hỏi 1–3 chờ chat; `--day-du` chạy cuối ở 80f2e6a (sau đó chỉ đổi bài thử + giấy tờ, src/ không đổi từ ea36e0a).
 - **GIT:** nhánh viec/KH-MUA-3, commit 2f57788 … HEAD dưới, đã push. Không merge, không PR.
 - **BÀI HỌC:** mục trên (1, 3, 4, 5, 9 là đề xuất ngoài Phạm vi cho chat).
+
+## Soát vòng 3 — báo cáo người soát (chép ý đủ)
+```
+ĐẠT
+Chạy lại ở 68a9f5e: thu_KHMUA3 54·0 / Chromium 183·0; thu_KHMUA2 41·0 / 214·0; thu_KHKHOP1 53·0; thu_KHMK1 21·0; KHONG_TRINH_DUYET=1 npm test 75·0 (51 bài thu_*.js);
+cổng chay ĐẠT + CẢNH BÁO A16 "5 ≠ 54" (đã kiểm lời giải thích: phuong_hn.json mới có từ commit PHIEU); cổng tinh chỉ đỏ A19; bản xuất d9b9c4b khớp bang_chung_do;
+dot_bien_tay (không trình duyệt) 10 bắt + bỏ qua 12; diff thu_KHMUA2 chỉ còn phần trình duyệt; đủ 8 ảnh so_anh.
+LỖI: trang_thai.md:168 ghi "12 thuần + 10 trình duyệt" — đúng là 10 + 12 (tổng 22 đúng) — K1, không chặn.
+NGHI NGỜ: nhớ ghi HEAD ĐÃ KIỂM + kết quả cổng tinh; --day-du ở HEAD chưa chạy lại (src/ không đổi từ ea36e0a); các Phát hiện / Câu hỏi đã ghi.
+NGHIỆM THU: 26/27 · thiếu G6 (ngoài máy, đã ghi CHƯA KIỂM).
+BÀI HỌC: số đếm chia nhóm chép từ dòng máy in, không nhớ lại · "Sửa vòng N" chỉ ghi việc đã làm trong cây.
+```
+Sửa sau vòng 3: số đột biến 10 + 12 (dòng trên); cổng `tinh` ghi dưới đây sau khi ghi dòng HEAD ĐÃ KIỂM ở commit sau.
