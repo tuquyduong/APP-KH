@@ -1,19 +1,19 @@
 KH-MUA-3 — bằng chứng đỏ trên gốc (d9b9c4b = PHIEU: KH-MUA-3), chạy KHONG_TRINH_DUYET=1 trên bản xuất `git archive d9b9c4b` + bài thử của HEAD
 (phần trình duyệt chạy ở máy làm việc, kết quả ở trang_thai.md).
 
-== cong_cu/thu_KHMUA3.js (bài MỚI) trên gốc: 7 đạt · 50 hỏng ==
-  ✗ src/duLieu/phuongHaNoi.js · src/diaChiGiao.js · src/plusCode.js · src/viTri.js nạp được  — Cannot find module (4 ca chỉ có trên gốc → gốc 57 ca, HEAD 53 ca)
+== cong_cu/thu_KHMUA3.js (bài MỚI) trên gốc: 7 đạt · 51 hỏng (chạy lại sau soát vòng 1 — thêm ca tên quận cũ trơn) ==
+  ✗ src/duLieu/phuongHaNoi.js · src/diaChiGiao.js · src/plusCode.js · src/viTri.js nạp được  — Cannot find module (4 ca chỉ có trên gốc → gốc 58 ca, HEAD 54 ca)
   ✗ A1 PHUONG_HN chép nguyên · A1 126 mục / 51 p / 75 x / 526 tên cũ / 198 bị chia
   ✗ A2 boDau · "kim ma" · có / không dấu, "phường / p." · "thanh liet" · "phuc tho" · "phuong liet" · bắt đầu trước chứa · q < 2, ≤ 8 · tên cũ không chia  — DC.<hàm> is not a function
   ✗ A3 tenCuBiChia (2 ca)
-  ✗ B3 ghepDiaChi (3 ca) · B5 coSoNha (2 ca) · B6 tachDiaChi (4 ca) + nhanChip
+  ✗ B3 ghepDiaChi (3 ca) · B5 coSoNha (2 ca) · B6 tachDiaChi (5 ca, có ca soát vòng 1 "Đống Đa / Hoàn Kiếm trơn không phải phường") + nhanChip
   ✗ C1 maPlus (3 ca) + MA_PLUS_CUOI · C2 layViTriGiao (5 ca) + chỗ duy nhất gọi geolocation · C3 dinhVi · C5 khoangCach / lechXa
   ✗ D2 docToaDo · D3 duongBanDo · D1 hợp đồng v26 chép nguyên · D1 canTuPos (bao-phi toa_do, co_pin co:true)
   ✗ B3 KhoiGiao gửi dia_chi bằng ghepDiaChi · E3 dungDatDon 30 lần
   ✗ F chữ mới trong danh mục · F câu chủ quán / câu lỗi · F khoá cũ đổi chữ
   ✗ B1 CSS lớp mới + màu demo · B1 CSS min-height
   (xanh trên gốc: A1 sha256 JSON, B6 kh_dia_chi_giao giữ chữ ký, D2 docBaoPhi giữ nguyên, C3 không localStorage, 2 ca Cấm, F kiemDanhMuc — ca canh "không đổi")
-7 đạt · 50 hỏng
+7 đạt · 51 hỏng
 
 == Bài CŨ đổi có chủ đích (D1 — hợp đồng v26 có khach.co_pin) — mỗi bài có ca thuần ĐỎ trên gốc ==
 cong_cu/thu_KHKHOP1.js trên gốc:
@@ -23,8 +23,13 @@ cong_cu/thu_KHMK1.js trên gốc:
   ✗ D2 canTuPos: GET /toi khach.co_mat_khau (co: true) · khach.co_pin (co: true — hợp đồng v26 đã có, KH-MUA-3)
 20 đạt · 1 hỏng
 
-== Bài cũ chỉ đổi phần TRÌNH DUYỆT (phiếu ## Bài thử cũ sửa): cong_cu/thu_KHMUA2.js — xanh trên gốc với KHONG_TRINH_DUYET=1 (miễn A11) ==
+== Bài cũ chỉ đổi phần TRÌNH DUYỆT (phiếu ## Bài thử cũ sửa): cong_cu/thu_KHMUA2.js — bản HEAD trên gốc, KHONG_TRINH_DUYET=1: 41 đạt · 0 hỏng (miễn A11) ==
 
-SỐ CA cong_cu/thu_KHMUA3.js: 53
+== Ca soát vòng 1 đỏ trên code TRƯỚC vá (5a7b21d^, máy làm việc, Chromium) ==
+  ✗ B6 (soát vòng 1) tachDiaChi: tên QUẬN / HUYỆN cũ trơn trùng tên phường mới … KHÔNG nhận làm phường
+  ✗ E3 (soát vòng 1) chờ QR (nhịp 3 s) + trạng thái giao lạ → vẫn hỏi tới ~10 phút …  — 31 → 31 → 31
+58 đạt · 2 hỏng (CHI_CA=giao-la)
+
+SỐ CA cong_cu/thu_KHMUA3.js: 54
 SỐ CA cong_cu/thu_KHKHOP1.js: 53
 SỐ CA cong_cu/thu_KHMK1.js: 21
