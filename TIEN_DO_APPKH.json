@@ -1,8 +1,8 @@
 {
   "he": "APP-KH",
   "tep_nay_thuoc_ve": "Kho App KH (tuquyduong/APP-KH · Cloudflare · tuquyduong.com) — dat o goc, ngang hang package.json",
-  "phien_ban_so": 75,
-  "cap_nhat": "2026-12-01",
+  "phien_ban_so": 76,
+  "cap_nhat": "2026-12-02",
   "cach_dung": "Nguon su that duy nhat ve tien do App KH. May khong ghi so: chu quan ghi bang script chat soan (kiem dung phien_ban_so truoc khi ghi). Viec phia POS ghi o TIEN_DO_POS.json kho POS.",
   "viec": [
     {
@@ -538,8 +538,8 @@
       "ten": "Cloudflare Pages noi kho + bien VITE_POS_API + ten mien tuquyduong.com; chu quan dan dia chi vao Cai dat POS (HD-1) ngay 06.11",
       "loai": "chu_quan",
       "trang_thai": "cho",
-      "han": "2026-11-06",
-      "ghi_chu": "29.10: Cloudflare Pages app-kh (app-kh.pages.dev) da noi kho + VITE_POS_API; con gan ten mien 06.11 | 30.10: chu quan noi tuquyduong.com co the trien khai MOI (khong giu trang cu) → gan thang vao Pages app-kh"
+      "han": "2026-12-04",
+      "ghi_chu": "29.10: Cloudflare Pages app-kh (app-kh.pages.dev) da noi kho + VITE_POS_API; con gan ten mien 06.11 | 30.10: chu quan noi tuquyduong.com co the trien khai MOI (khong giu trang cu) → gan thang vao Pages app-kh | 02.12 chu quan chot: chuyen tuquyduong.com tu du an Pages \"tuquyduong\" (trang cu, KHONG xoa) sang \"app-kh\" toi T6 04.12 sau gio dong cua; chat App KH soan huong dan bam (thu chat iPhone TRA_LOI_IOS_GUI_APPKH_02122026.md muc 2)"
     },
     {
       "ma": "KH-TACH-1",
@@ -980,15 +980,15 @@
       "ma": "KH-MUA-3",
       "loai": "T",
       "model": "Opus",
-      "trang_thai": "cho",
+      "trang_thai": "dang_mo",
       "phu_thuoc": [
         "KH-MUA-2",
         "POS tra loi thu App 01.12 (toa_do, ma canh bao)"
       ],
-      "ngay": "2026-12-01",
+      "ngay": "2026-12-02",
       "han": "2026-12-04",
       "ten": "Dia chi giao co cau truc (bo cap quan tu 01.07.2025): o bat buoc \"So nha, ngo / ngach, ten duong\" + \"Phuong / Xa\" chon trong 126 don vi MOI cua Ha Noi (go ten phuong CU cung loc ra phuong moi; nguon NQ 1656/NQ-UBTVQH15) + \"Toa, tang, phong\" (-> giao.ghi_chu); dia_chi = \"<so nha, ngo, duong>, <Phuong / Xa moi>, Ha Noi\"; nut \"Xem cho ghim\" (neu POS tra toa_do); ma canh bao khop mo ho; nho 3 dia chi = cac o",
-      "ghi_chu": "01.12 chu quan: Ha Noi bo quan tu 01.07.2025 (126 xa / phuong: 51 phuong, 75 xa) -> KHONG o Quan; so nha + ngo LUON trong dia_chi (thu POS 30.11c: dua sang ghi chu thi Ahamove ghim dau duong -> sai km / phi); thu App 01.12 (3 cau: thu geocode 3 dang; toa_do o POST /giao/bao-phi tang PHIEN_BAN; ma canh bao) | 01.12 chat THU AHAMOVE bao cao (Project claude/BAO_CAO_THU_GEOCODE.md): dang (a) phuong MOI dung 7/7, (b) phuong + quan CU 5/7 (1 ca bi day ra 13 km -> POS chan \"Qua xa\"), (c) khong phuong 6/7; thieu so nha lech 0,5-1,1 km; toa / tang dau chu khong lam sai ghim; \"Ahamove hieu\" chi lap lai chu gui -> dau hieu duy nhat la km; POS khong chan thieu so nha -> App tu kiem | gom 3 viec nho MUA-2 cau 4: o dia chi giu chu khach go sau \"Dung dia chi nay\"; dong ho cho luot khong tu tat; ma giao la hoi lai 20 s khong dung | Cho POS tra loi roi soan phieu; truoc khai truong T7 05.12"
+      "ghi_chu": "01.12 chu quan: Ha Noi bo quan tu 01.07.2025 (126 xa / phuong: 51 phuong, 75 xa) -> KHONG o Quan; so nha + ngo LUON trong dia_chi (thu POS 30.11c: dua sang ghi chu thi Ahamove ghim dau duong -> sai km / phi); thu App 01.12 (3 cau: thu geocode 3 dang; toa_do o POST /giao/bao-phi tang PHIEN_BAN; ma canh bao) | 01.12 chat THU AHAMOVE bao cao (Project claude/BAO_CAO_THU_GEOCODE.md): dang (a) phuong MOI dung 7/7, (b) phuong + quan CU 5/7 (1 ca bi day ra 13 km -> POS chan \"Qua xa\"), (c) khong phuong 6/7; thieu so nha lech 0,5-1,1 km; toa / tang dau chu khong lam sai ghim; \"Ahamove hieu\" chi lap lai chu gui -> dau hieu duy nhat la km; POS khong chan thieu so nha -> App tu kiem | gom 3 viec nho MUA-2 cau 4: o dia chi giu chu khach go sau \"Dung dia chi nay\"; dong ho cho luot khong tu tat; ma giao la hoi lai 20 s khong dung | Cho POS tra loi roi soan phieu; truoc khai truong T7 05.12 | 02.12 POS tra loi (thu 01.12e): dia_chi sang Ahamove nguyen van 5-200 ky tu; goi xe dung chu + toa_do cua bao phi | chu quan duyet trang thiet ke ban 2 (artifact VEpKRmHYSvXUFaMH4k5p2g) \"1a 2a 3a 4a\" | du lieu 126 phuong/xa + 795 cap moi-cu (nguon trongthanh/wx-tra-cuu-dvhcvn, doi chieu NQ 1656) | MO (Opus, khong cho duyet ke hoach) song song KH-GD-1; chat gop main vao nhanh khi GD-1 gop; phieu + du lieu + anh o viec/KH-MUA-3/"
     },
     {
       "ma": "KH-MK-2",
@@ -1066,6 +1066,17 @@
       "han": "2026-12-08",
       "ten": "Chuyen du lieu tren may bang TEP: Luu du lieu ra tep (web) / Nhap du lieu tu tep (web + App iPhone) — khong ma hoa, khong mang, dung khach moi nhap",
       "ghi_chu": "01.12 toi mo cung WEB-1, chi tren nhanh; gop SAU khi nop Apple (>= 08.12) | CLAUDE.md §8 da ghi ngoai le | dung TaiKhoan.jsx voi WEB-1 -> chat gop main vao nhanh truoc khi gop"
+    },
+    {
+      "ma": "KH-ND-4",
+      "loai": "T",
+      "model": "Sonnet",
+      "trang_thai": "dang_mo",
+      "phu_thuoc": [],
+      "ngay": "2026-12-02",
+      "han": "2026-12-03",
+      "ten": "Thay \"ruou\" bang tra / bo \"ruou\" khoi le vat / cach sap le / loi khan Van khan (12 chuoi mac dinh vkd.* o src/noiDung/nd/tienIch.js) - App Store xep tuoi 9+",
+      "ghi_chu": "02.12 chu quan chot 07:26 (thu chat iPhone YEU_CAU_IOS_GUI_APPKH_02122026.md); giu loi khuyen NEN TRANH ruou o Trac nghiem / theo mua | phai gop truoc toi CN 06.12 (chat iPhone ghim goi web cho ban nop Apple) | neu chu quan da luu Van khan o /admin thi sua ca ban do | MO (Sonnet), phieu o viec/KH-ND-4/"
     }
   ]
 }

@@ -3,6 +3,18 @@
 <!-- Chat App KH ghi theo lời chủ quán. Nguồn sự thật cho mọi chat App KH và máy App KH: quyết định ở đây THẮNG ghi chú cũ trong phiếu / đặc tả.
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
+## 02.12.2026
+- **Địa chỉ giao (KH-MUA-3, chủ quán duyệt trang "Địa chỉ giao hàng mới" bản 2: 1a 2a 3a 4a):** khối Giao đến = nút "Lấy địa chỉ giao hàng bằng vị trí của tôi" (trên cùng)
+  + 3 ô: Số nhà, ngõ / ngách, tên đường (bắt buộc) · Phường / Xã (chọn trong 126 đơn vị mới, gõ tên cũ cũng ra; KHÔNG bắt buộc) · Tòa, tầng, phòng (cho tài xế). Phường cũ
+  bị chia → dòng hướng dẫn "không chắc thì bấm lấy vị trí hoặc để trống" (2a). Đã định vị → ô xanh "Đã định vị · Cách quán X km" + "Bỏ vị trí" + "Xem vị trí trên
+  bản đồ ›" (link Google Maps thường, miễn phí, không khoá) — App KHÔNG tự đổi vị trí thành chữ địa chỉ (cần dịch vụ bản đồ trả phí, đã bỏ), khách vẫn tự gõ số nhà /
+  đường (3a). Thiếu số nhà khi chưa định vị → nhắc một lần, bấm lần nữa vẫn tính phí (4a).
+- **Bỏ "rượu" khỏi Văn khấn (KH-ND-4, chủ quán 07:26 + 08:15 "thay rượu bằng trà", thư chat iPhone):** để App Store xếp 9+ — chỗ đã có trà thì chỉ bỏ rượu, chưa có
+  thì thay bằng trà; riêng "rượu nếp" Tết Đoan ngọ → "nếp cẩm" (11:43). Giữ lời khuyên NÊN TRÁNH rượu ở Trắc nghiệm / theo mùa.
+- **Tên miền tuquyduong.com (KH-CF-1):** chuyển sang dự án Cloudflare Pages `app-kh` **tối T6 04.12 sau giờ đóng cửa** (không sớm hơn — chưa muốn người lạ thấy App
+  đang xây); KHÔNG xoá dự án `tuquyduong` (trang cũ) — chỉ gỡ tên miền, giữ làm đường lui; không làm màn "Sắp khai trương". Chat App KH soạn hướng dẫn bấm.
+- Chat App KH luôn báo chat App iPhone khi việc App KH có liên quan (chủ quán dặn 02.12).
+
 ## 01.12.2026
 - **App iPhone (KH-IOS, chủ quán chốt "1a 2a 3a" thư `thiet_ke/trao_doi/TRA_LOI_APPKH_IOS_01122026.md`; nộp Apple T2 07.12):** App KH làm 4 việc — KH-IOS-WEB-1 (khung `src/iphone.js` theo hợp đồng cầu nối v1, nhắc việc trên máy, link ngoài, không sw / không /admin trong khung; GỘP tối CN 06.12 cùng POS), KH-IOS-WEB-2 (xoá tài khoản +
   chính sách riêng tư + hỗ trợ + apple-app-site-association; chờ POS XOA-TK-1), KH-TB-WEB (thông báo đẩy; chờ THONG-BAO-1, cầu nối v2), KH-IOS-WEB-3 (chuyển dữ liệu bằng TỆP —
