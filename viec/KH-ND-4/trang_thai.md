@@ -56,3 +56,6 @@
   Đã gây: KH-ND-4 — 2 bài cũ (`thu_KHND3d`, `thu_KHUI5e`) đỏ vì ghim chữ "rượu" từ `chu_goc.json` / demo; phiếu chỉ liệt kê `tienIch.js`, bài cũ phải sửa mới thấy. Gợi ý: phiếu đổi chữ nên có sẵn mục `## Bài thử cũ sửa`.
 - **KHOÁ đề xuất** (ngoài Phạm vi): bộ kiểm báo sớm khi `git rev-parse --is-shallow-repository` = true mà bài thử cần lịch sử (`thu_KHND3e`) — thay vì đỏ khó hiểu; hoặc bài đó tự `BỎ QUA` khi kho nông.
 - **BỎ**: `--day-du` đỏ 1 ca lần đầu do chạy trùng cổng `tinh` — chỉ một lần, chạy lại sạch.
+
+✓ CỔNG CHẠY ĐẠT (`KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 674cc2d^ HEAD viec/KH-ND-4` ở 4f4a69b; cổng `tinh` trước đó chỉ còn A19 — dòng dưới).
+HEAD ĐÃ KIỂM: 4f4a69b
