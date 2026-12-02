@@ -527,7 +527,9 @@ async function trinhDuyet(pw) {
     await chay20(t, 2);
     const b = demHoi(S);
     await chay20(t, 10);
-    k('E3 (soát vòng 1) chờ QR (nhịp 3 s) + trạng thái giao lạ → vẫn hỏi tới ~10 phút (đếm theo THỜI GIAN, không theo số nhịp), rồi dừng', b > a && a > 40 && demHoi(S) - b <= 3, `${a} → ${b} → ${demHoi(S)}`);
+    const c = demHoi(S);
+    await chay20(t, 3);
+    k('E3 (soát vòng 1) chờ QR (nhịp 3 s) + trạng thái giao lạ → vẫn hỏi ở phút 8–9 (đếm theo THỜI GIAN, không theo số nhịp), quá 10 phút thì dừng', b > a && a > 40 && demHoi(S) === c, `${a} → ${b} → ${c} → ${demHoi(S)}`);
   });
   them('giao-biet', { gio: [], S0: { vi: [], donGiao: DON('dang_giao') } }, async ({ t, S }) => {
     await mo(t, '/don/TQD77'); await doi(t, async () => (await t.locator('.gh-td').count()) === 1);
