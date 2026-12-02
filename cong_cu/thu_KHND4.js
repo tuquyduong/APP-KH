@@ -64,8 +64,8 @@ const ap = (s) => s.replace(/R?r?ượu nếp/g, (m) => (m[0] === 'R' ? 'Nếp c
 
   console.log('A2 — chỗ cần GIỮ');
   const nguon = docTho('src/noiDung/nd/tienIch.js');
-  const dongRuou = nguon.split('\n').filter(co);
-  k('trong tienIch.js chỉ còn đúng một dòng chứa "rượu": lời khuyên theo mùa `han: "Đồ chiên rán, rượu, thức khuya."`', dongRuou.length === 1 && dongRuou[0].includes('han: "Đồ chiên rán, rượu, thức khuya."'), `${dongRuou.length} dòng`);
+  const lanRuou = (nguon.normalize('NFC').match(/rượu/gi) || []).length;
+  k('trong tienIch.js chỉ còn ĐÚNG MỘT lần chữ "rượu" (đếm lần, không đếm dòng): lời khuyên theo mùa `han: "Đồ chiên rán, rượu, thức khuya."`', lanRuou === 1 && nguon.includes('han: "Đồ chiên rán, rượu, thức khuya."'), `${lanRuou} lần`);
   const sha = crypto.createHash('sha256').update(fs.readFileSync(path.join(GOC, 'src/noiDung/tracNghiem.json'))).digest('hex');
   k('tracNghiem.json không đổi (sha256 = bản main d28d56c)', sha === SHA_TRAC_NGHIEM, sha.slice(0, 12));
 
