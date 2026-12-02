@@ -16,7 +16,7 @@
 - Bài mới `cong_cu/thu_KHMUA4.js`: gốc 29 đạt · 23 hỏng (đỏ); sau vá 52 đạt · 0 hỏng (có Chromium 390); `KHONG_TRINH_DUYET=1` = 13 ca (`SỐ CA` đã ghi).
 - `npm test`: 76 đạt · 1 hỏng — hỏng duy nhất là `thu_KHND3e.js` do kho NÔNG (bài đọc lịch sử git của KH-ND-3e); `git fetch --unshallow` rồi chạy lại: 43 đạt · 0 hỏng. Không liên quan (`src/datDon.js` không đổi).
 - Soát kế hoạch bằng agent phụ: nhận 3 ý (thêm `!dv` ở A3; thêm ca "chọn Phường trước rồi gõ quận cũ" và "đã định vị trước khi /toi về"; ghi Phát hiện bên dưới). Giữ `nhanChip` không cắt 120, tiền tố "Quận/Huyện/Thị xã/Q./H." và khoá `hien.gh.huyenCu` (luật §11 mọi khối mới phải ẩn / hiện được).
-- Còn: `--day-du`, cổng `tinh` + `chay`, `/ra-soat`, `HEAD ĐÃ KIỂM`, báo cáo 7 mục.
+- (đã xong ở các mục dưới: `--day-du`, `/ra-soat`, cổng, báo cáo.)
 
 ## Báo cáo /ra-soat (vòng 1) — chép nguyên từ agent soát độc lập
 ```
@@ -56,3 +56,29 @@ BÀI HỌC: (1) bài bất đồng bộ kiểm "không bị ghi đè" phải kè
 - `src/pages/HoSo.jsx:111,118` (ô sửa địa chỉ hồ sơ) và `src/kehoach.js:394` → `VanKhanMan.jsx:74,85` (điền sẵn mục "Địa chỉ" rồi đưa vào bài văn khấn / dòng tín chủ — chỗ lộ nặng nhất) in `dia_chi` hồ sơ nguyên chữ — nếu hồ sơ có Plus Code ở cuối, khách sẽ thấy mã. Ngoài Phạm vi KH-MUA-4, không sửa; đề xuất việc nhỏ dùng `boMaCuoi`. Chưa rõ POS có tự lưu địa chỉ đơn giao (kèm mã) vào `khach.dia_chi` không (HOP_DONG_API_KH.md:361: "MỘT địa chỉ dùng chung với quầy") — chủ quán hỏi chat POS.
 - Ngoài chữ phiếu (giữ có lý do): tiền tố "Quận / Huyện / Thị xã / Q. / H." ở `coTenHuyenCu` (khách hay gõ "Quận Đống Đa"); `nhanChip` không cắt 120 (Chi tiết đơn không mất chữ), nên chip có thể dài hơn chữ điền vào ô khi địa chỉ POS > 120 và không tách được (hiếm).
 - Hai `BaoDong` dưới ô đường (`gh.thieuSo`, `gh.huyenCu`) có thể hiện cùng lúc (đều `role="alert"`); chưa có quy định ưu tiên — chủ quán xem có cần.
+
+## Kiểm cuối (HEAD 9dc6250, cây sạch)
+- `node kiem_tra_truoc_khi_giao.js --day-du` (CÓ Chromium, 53 bài `thu_*` gồm `thu_KHMUA4` 58 ca + dựng vite + dist): 80 đạt · 0 hỏng.
+- `thu_KHMUA4.js` có Chromium 390: 58 đạt · 0 hỏng (gốc: 34 đạt · 24 hỏng). `KHONG_TRINH_DUYET=1`: 13 ca (`SỐ CA` = 13).
+- Cổng `tinh`: chỉ `✗ [A19]` (chờ dòng `HEAD ĐÃ KIỂM`, ghi ở cuối file này).
+- Cổng `chay`, chạy ĐÚNG như GitHub (`KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . bdc7c6a^ HEAD viec/KH-MUA-4`): `✓ CỔNG CHẠY ĐẠT`.
+- Lần chạy cổng `chay` trước đó trên máy này KHÔNG đặt `KHONG_TRINH_DUYET=1` (có Chromium) ra 3 lý do: `✗ [A16]` (bài đếm 58 ca có trình duyệt ≠ `SỐ CA` 13 — đúng như CLAUDE.md §9, đếm của máy ≠ của GitHub), `✗ [A13]` và một lý do nữa mà tôi KHÔNG đọc được vì chỉ lấy 25 dòng cuối. Chưa rõ nguyên nhân A13 ở lần đó (cùng lệnh `--day-du` chạy riêng ở HEAD cho 80 đạt · 0 hỏng, và chạy kiểu GitHub thì cổng ĐẠT) — nghi trùng lúc máy bận / hết giờ khi chạy hai việc nặng song song, nhưng đó là suy đoán, chưa kiểm.
+- Khi làm: người gác chặn `git stash` → bằng chứng đỏ lấy bằng `git archive bdc7c6a` ra thư mục nháp; kho nông làm `thu_KHND3e` đỏ giả, `git fetch --unshallow` là hết (đã làm).
+
+## Báo cáo 7 mục
+1. **VIỆC**: KH-MUA-4 — không lộ mã vị trí (Plus Code) cho khách + nhắc chọn Phường mới khi ô đường có tên quận / huyện cũ.
+2. **ĐÃ SỬA**: A1 `Don.jsx:34,37` hiện `nhanChip(giao.diaChi)` (Chi tiết + Lịch sử đơn); A2 `KhoiGiao.jsx` hộp "Ahamove hiểu là" qua `boMaCuoi`; A3 `KhoiGiao.jsx:45-52` điền hồ sơ chỉ khi ô đường + Phường đều trống và chưa định vị; A4 `coTenHuyenCu` + dòng nhắc `gh.huyenCu` (khoá `hien.gh.huyenCu` ẩn / hiện) ở `KhoiGiao.jsx`; `diaChiGiao.js`: `boMaCuoi`, `coTenHuyenCu`, `tachDiaChi(s, toiDa)` (`nhanChip` không cắt 120); `nd/giaoHang.js` hai khoá mới. Không CSS / màu mới.
+3. **BÀI THỬ**: `cong_cu/thu_KHMUA4.js` mới — gốc 34 đạt · 24 hỏng, vá 58 đạt · 0 hỏng, `SỐ CA` 13; `--day-du` 80 đạt · 0 hỏng; cổng `tinh` chỉ A19 chờ; cổng `chay` kiểu GitHub ĐẠT. Phiếu A5 ánh xạ: A1 ↔ `a1-don`, `a1-khong-tach` + thuần nhanChip; A2 ↔ `a2-hieu` + thuần boMaCuoi; A3 ↔ `a3-go-duong`, `a3-go-phuong`, `a3-da-dinh-vi`, `a3-doi-chung`; A4 ↔ `a4-nhac`, `a4-chon-truoc`, `a4-ho-so-cu` + thuần coTenHuyenCu; khoá mới ↔ ca F + `kiemDanhMuc`; K10 không tăng (agent soát chạy `ha_no_chu.js`: lệch 0).
+4. **ĐÃ RÀ K4**: grep `dia_chi|diaChi|diaChiAhamove` trong `src/` — đã xử lý 3 chỗ in cho khách (`Don.jsx` ×2 dòng, hộp hiểu là; chip đã dùng `nhanChip`); không in: `TheoDoiDon.jsx:156` (chỉ ghi chip, cần giữ mã). Còn 3 điểm ngoài Phạm vi: `HoSo.jsx:111,118`, `kehoach.js:394` → `VanKhanMan.jsx:74,85` (xem Phát hiện).
+5. **CHƯA KIỂM**: giao diện trên điện thoại / trình duyệt Zalo / chữ phóng to ở 360 và 430 (chỉ đo ở 390; không có `so_anh/`, `doi_chieu_demo.md` — khối giao là mẫu chủ quán duyệt, không có trong demo, dòng nhắc dùng lại lớp `gh-bao`); POS có tự lưu địa chỉ đơn giao kèm mã vào `khach.dia_chi` hay không; nguyên nhân A13 ở lần chạy cổng có Chromium. Chủ quán thử tay: (1) mở một đơn giao cũ ở Tài khoản › Đơn hàng — dòng "Giao tận nơi · …" không còn dãy chữ-số có dấu +; (2) ở Thanh toán › Giao tận nơi gõ ô đường "12 Nguyễn Chí Thanh, Láng Thượng, Đống Đa" — hiện dòng nhắc, chọn Phường thì mất.
+6. **GIT**: nhánh `viec/KH-MUA-4`, đã push; không PR, không merge. Các commit: `03f3110`, `7b1d54e`, `727f32d`, `de1d9fb`, `0d195fc`, `d093c51`, `52a7123`, `9dc6250` (+ commit ghi mục này).
+7. **BÀI HỌC**: xem mục dưới.
+
+## Bài học
+- KHOÁ (đã làm): ba ca A3 "không bị ghi đè" nay kèm ca chứng cứ dương `/toi đã về` và chờ theo điều kiện (`thu_KHMUA4.js`).
+- NGUYÊN TẮC (đề xuất, ngoài Phạm vi — `KHUON_LOI.md` không trong Phạm vi): K-bài-thử-bất-đồng-bộ — Đã gây: ba ca A3 xanh suông nếu máy chậm. Dấu hiệu: ca kiểm "KHÔNG đổi" sau `waitForTimeout` cố định. Chặn: luôn kèm ca chứng cứ sự kiện muộn đã xảy ra, chờ theo điều kiện.
+- KHOÁ (đề xuất): bộ kiểm "mọi chỗ in địa chỉ POS cho khách phải qua `nhanChip` / `boMaCuoi`" (grep `dia_chi`/`diaChi` ngoài danh sách cho phép) — K4 hiện chỉ có danh sách tay; kèm việc nhỏ dùng `boMaCuoi` ở `HoSo.jsx` / `kehoach.js`.
+- NGUYÊN TẮC (đề xuất): chạy cổng `chay` ở máy có Chromium phải đặt `KHONG_TRINH_DUYET=1` và lấy đủ đầu ra (không chỉ `tail -25`); đã là CLAUDE.md §9 nhưng bị quên một lần ở việc này → có thể thêm ví dụ lệnh vào `/lam-viec`.
+- BỎ: kho nông làm `thu_KHND3e` đỏ giả — chỉ do phiên mở từ bản chụp nông; bước 1.3 của `/lam-viec` đã có `--unshallow`.
+
+HEAD ĐÃ KIỂM: 9dc6250
