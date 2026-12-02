@@ -36,7 +36,7 @@ export const CAN_TU_POS = [
   { ma: 'dn_mat_khau', ten: 'Đăng nhập bằng mật khẩu', cua: 'POST /dang-nhap/mat-khau', token: false, truong: [], khi: T, co: true, viec_pos: 'MATKHAU-1' }, // KH-MK-1
   { ma: 'mat_khau', ten: 'Đặt / đổi mật khẩu', cua: 'PUT /mat-khau', token: true, truong: [], khi: T, co: true, viec_pos: 'MATKHAU-1' }, // KH-MK-1
   { ma: 'toi_v22', ten: 'Khách đã có mật khẩu chưa', cua: 'GET /toi', token: true, truong: ['khach.co_mat_khau'], khi: T, co: true, viec_pos: 'MATKHAU-1' }, // KH-MK-1
-  { ma: 'toi_co_pin', ten: 'Khách đã có mã PIN chưa', cua: 'GET /toi', token: true, truong: ['khach.co_pin'], khi: T, co: false, moi: true, viec_pos: 'MATKHAU-1' }, // KH-MK-1 — trường MỚI chưa có trong hợp đồng (đã xin POS, thư 30.11); POS ghi vào hợp đồng → co: true
+  { ma: 'toi_co_pin', ten: 'Khách đã có mã PIN chưa', cua: 'GET /toi', token: true, truong: ['khach.co_pin'], khi: T, co: true, moi: true, viec_pos: 'MATKHAU-1' }, // KH-MK-1 — hợp đồng v25/v26 đã có (KH-MUA-3)
   { ma: 'xac_minh', ten: 'Xác minh mã, đăng ký', cua: 'POST /dang-nhap/xac-minh', token: false, truong: [], khi: T, co: true },
   { ma: 'sua_toi', ten: 'Sửa tên, xưng hô, địa chỉ', cua: 'PUT /toi', token: true, truong: [], khi: T, co: true },
   { ma: 'dat_pin', ten: 'Đặt mã PIN ví', cua: 'PUT /pin', token: true, truong: [], khi: T, co: true },
@@ -48,7 +48,7 @@ export const CAN_TU_POS = [
   { ma: 'huy_don', ten: 'Huỷ đơn chưa trả', cua: 'POST /don/:ma/huy', token: true, truong: [], khi: T, co: true, viec_pos: 'KH-MUA-1' },
   // KH-MUA-2 (v23): giao tận nơi. GET /giao/dia-chi KHÔNG ghi (App không gọi — chủ quán 30.11: một cách "Ahamove hiểu là").
   { ma: 'giao_cai_dat', ten: 'Giao tận nơi: quán mở giao, giờ nhận, bán kính, câu không hoàn', cua: 'GET /giao/cai-dat', token: false, truong: ['mo', 'dang_nhan', 'gio_nhan', 'km_toi_da', 'chu_khong_hoan'], khi: T, co: true, viec_pos: 'KH-MUA-2' },
-  { ma: 'giao_bao_phi', ten: 'Giao tận nơi: báo phí Ahamove', cua: 'POST /giao/bao-phi', token: true, truong: [], khi: T, co: true, viec_pos: 'KH-MUA-2' },
+  { ma: 'giao_bao_phi', ten: 'Giao tận nơi: báo phí Ahamove (+ toa_do — chỗ ghim, v26)', cua: 'POST /giao/bao-phi', token: true, truong: [], khi: T, co: true, viec_pos: 'KH-MUA-2' },
   { ma: 'giao_bao_gia', ten: 'Báo giá giỏ giao tận nơi (khối giao)', cua: 'POST /gio/bao-gia', token: true, truong: [], khi: T, co: true, viec_pos: 'KH-MUA-2' },
   { ma: 'giao_dat_don', ten: 'Đặt đơn giao tận nơi (khối giao)', cua: 'POST /don', token: true, truong: [], khi: T, co: true, viec_pos: 'KH-MUA-2' },
   { ma: 'don_giao_v23', ten: 'Theo dõi giao: trạng thái Ahamove, tài xế', cua: 'GET /don/:ma', token: true, truong: ['don.giao'], khi: T, co: true, viec_pos: 'KH-MUA-2' },
