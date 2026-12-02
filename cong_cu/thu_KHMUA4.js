@@ -155,14 +155,14 @@ async function trinhDuyet(pw) {
   them('a3-go-duong', { S0: { vi: [], hoSo: HO_SO, treToi: 900 } }, async ({ t }) => {
     await moTT(t); await chonGiao(t);
     await t.locator('.gh-dia-chi').fill('Ngõ 5 Tây Sơn');
-    await t.waitForTimeout(1500); // /toi về
+    k('A3 (chứng cứ) /toi đã về sau khi khách gõ: tên hồ sơ "Linh" được điền', await doi(t, async () => (await giaTri(t, '.gh-ten')) === 'Linh', 8000));
     k('A3 khách đã gõ ô đường → hồ sơ về muộn KHÔNG ghi đè đường, KHÔNG điền Phường', (await giaTri(t, '.gh-dia-chi')) === 'Ngõ 5 Tây Sơn' && (await giaTri(t, '.gh-phuong')) === '');
     k('A3 không bật "Đã định vị" theo mã hồ sơ (vẫn nút lấy vị trí); tên / SĐT hồ sơ vẫn điền', (await t.locator('.gh-da-wrap').count()) === 0 && (await t.locator('.gh-gps').count()) === 1 && (await giaTri(t, '.gh-ten')) === 'Linh' && (await giaTri(t, '.gh-sdt')) === '0909123456');
   });
   them('a3-go-phuong', { S0: { vi: [], hoSo: HO_SO, treToi: 900 } }, async ({ t }) => {
     await moTT(t); await chonGiao(t);
     await goPhuong(t, 'khuong dinh'); await t.keyboard.press('Enter');
-    await t.waitForTimeout(1500);
+    k('A3 (chứng cứ) /toi đã về sau khi khách chọn Phường: tên hồ sơ "Linh" được điền', await doi(t, async () => (await giaTri(t, '.gh-ten')) === 'Linh', 8000));
     k('A3 khách đã chọn Phường (ô đường còn trống) → hồ sơ về muộn không điền gì, không "Đã định vị"', (await giaTri(t, '.gh-phuong')) === 'Phường Khương Đình' && (await giaTri(t, '.gh-dia-chi')) === '' && (await t.locator('.gh-da-wrap').count()) === 0);
   });
   them('a3-doi-chung', { S0: { vi: [], hoSo: HO_SO } }, async ({ t }) => {
@@ -174,11 +174,16 @@ async function trinhDuyet(pw) {
   them('a3-da-dinh-vi', { S0: { vi: [], hoSo: HO_SO, treToi: 900, geo: GPS } }, async ({ t }) => {
     await moTT(t); await chonGiao(t);
     await t.locator('.gh-gps').click(); await doi(t, async () => (await t.locator('.gh-da-wrap').count()) === 1);
-    await t.waitForTimeout(1500);
+    k('A3 (chứng cứ) /toi đã về sau khi khách định vị: tên hồ sơ "Linh" được điền', await doi(t, async () => (await giaTri(t, '.gh-ten')) === 'Linh', 8000));
     k('A3 khách đã bấm lấy vị trí trước khi /toi về → không điền chữ hồ sơ (tránh ghép chữ hồ sơ với mã vị trí mới)', (await giaTri(t, '.gh-dia-chi')) === '' && (await giaTri(t, '.gh-phuong')) === '' && (await t.locator('.gh-da-wrap').count()) === 1);
   });
 
   // A4: nhắc chọn Phường / Xã mới
+  them('a4-ho-so-cu', { S0: { vi: [], hoSo: `${CU}, Hà Nội` } }, async ({ t }) => {
+    await moTT(t); await chonGiao(t);
+    await doi(t, async () => (await giaTri(t, '.gh-dia-chi')) !== '');
+    k('A4 hồ sơ kiểu cũ ("…, Láng Thượng, Đống Đa, Hà Nội") tự điền vào ô đường, Phường trống → dòng nhắc hiện', (await giaTri(t, '.gh-dia-chi')) === CU && (await giaTri(t, '.gh-phuong')) === '' && (await t.locator('.gh-bao-huyen').count()) === 1);
+  });
   them('a4-chon-truoc', { S0: { vi: [], hoSo: '' } }, async ({ t }) => {
     await moTT(t); await chonGiao(t);
     await goPhuong(t, 'lang'); await t.keyboard.press('Enter');
