@@ -85,4 +85,9 @@ Sự cố gom được: (a) `En token` là đèn lồng — chọn biểu tượ
 
 **Chủ quán thử tay (2 thao tác):** (1) mở Menu → chọn ô "Nạp tiền" → thấy các gói, nhãn "+…" ở gói có thưởng → bấm "Nạp" ở một gói → ra màn trả QR đúng số tiền. (2) Đăng xuất, lặp lại: bấm "Nạp" → đăng nhập → quay về đúng màn trả QR gói đó.
 
+## Cổng (bước 11.4)
+- `node tu_chay/cong.js tinh . 742d1cd^ HEAD viec/KH-NAP-2` (chạy trước khi ghi `HEAD ĐÃ KIỂM`): chỉ còn `✗ [A19] … thiếu dòng "HEAD ĐÃ KIỂM"` — đúng thiết kế, hết sau khi ghi dòng cuối tệp.
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 742d1cd^ HEAD viec/KH-NAP-2` (ở HEAD `9241a76`, như GitHub — CLAUDE.md §9): `✓ CỔNG CHẠY ĐẠT`.
+- Lần chạy KHÔNG đặt `KHONG_TRINH_DUYET=1` (máy có Playwright) báo `✗ [A13]` (`npm test`, `--day-du` quá hạn 15 phút của cổng khi chạy cả phần trình duyệt; cả hai xanh khi chạy trực tiếp: `--day-du` 81 đạt · 0 hỏng) và `✗ [A16]` (cổng đếm 91 ca thay vì 21 GitHub đếm) — đều do cách chạy, không phải lỗi code; dòng `SỐ CA cong_cu/thu_KHNAP2.js: 21` giữ theo §9. Phần trình duyệt chạy thật: `node cong_cu/thu_KHNAP2.js` → 91 đạt · 0 hỏng.
+
 HEAD ĐÃ KIỂM: 8cffd04
