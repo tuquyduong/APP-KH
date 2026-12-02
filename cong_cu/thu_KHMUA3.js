@@ -143,8 +143,9 @@ const CA_OLC = [[20.3700625, 2.7821875, '7FG49QCJ+2V'], [47.0000625, 8.0000625, 
       && d.duong === '25 Liễu Giai' && d.phuong === null && d.ma === MA, J([a.duong, b.duong, c.duong, d])];
   });
   await thu('B6 tachDiaChi: chuỗi cũ không tách được → cả chuỗi vào ô đường (cắt 120), phường rỗng', () => {
-    const a = DC.tachDiaChi('12 nguyen hue q1'), b = DC.tachDiaChi('y'.repeat(250)), c = DC.tachDiaChi(''), d = DC.tachDiaChi(null);
-    return [a.duong === '12 nguyen hue q1' && a.phuong === null && a.ma === '' && b.duong.length === 120 && c.duong === '' && d.duong === '', J(a)];
+    const a = DC.tachDiaChi('12 nguyen hue q1'), b = DC.tachDiaChi('y'.repeat(250)), c = DC.tachDiaChi(''), d = DC.tachDiaChi(null), e = DC.tachDiaChi('12 Kim Mã, Xã Giảng Võ, Hà Nội');
+    return [a.duong === '12 nguyen hue q1' && a.phuong === null && a.ma === '' && b.duong.length === 120 && c.duong === '' && d.duong === ''
+      && e.phuong === null && e.duong === '12 Kim Mã, Xã Giảng Võ', J([a, e.duong])]; // chữ loại sai (Giảng Võ là PHƯỜNG) → không nhận nhầm
   });
   await thu('B6 tachDiaChi ∘ ghepDiaChi = gốc (có / không mã, có / không phường)', () => {
     const ca = [{ duong: '12 ngõ 74/3 Trường Chinh', phuong: P('Khương Đình'), ma: MA }, { duong: '25 Liễu Giai', phuong: null, ma: '' }, { duong: 'Thôn 3', phuong: P('Phúc Thọ'), ma: '' }, { duong: '7 Văn Miếu', phuong: P('Văn Miếu - Quốc Tử Giám'), ma: MA }];
