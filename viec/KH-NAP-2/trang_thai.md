@@ -84,3 +84,5 @@ Sự cố gom được: (a) `En token` là đèn lồng — chọn biểu tượ
 7. BÀI HỌC: mục `## Bài học` trên.
 
 **Chủ quán thử tay (2 thao tác):** (1) mở Menu → chọn ô "Nạp tiền" → thấy các gói, nhãn "+…" ở gói có thưởng → bấm "Nạp" ở một gói → ra màn trả QR đúng số tiền. (2) Đăng xuất, lặp lại: bấm "Nạp" → đăng nhập → quay về đúng màn trả QR gói đó.
+
+HEAD ĐÃ KIỂM: 8cffd04
