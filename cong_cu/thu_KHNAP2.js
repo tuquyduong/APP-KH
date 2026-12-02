@@ -56,10 +56,10 @@ const BAT_ND = (o) => JSON.stringify({ so_ban: 3, gia_tri: o });
     k('A1 Menu.jsx: đã chọn ô Nạp thì nhom = NAP_SLUG (nhóm Thẻ không lẫn vào)', /chonNap \? NAP_SLUG/.test(menu));
     k("A1 Menu.jsx: biểu tượng ô / tiêu đề nhóm Nạp = ví (IcoVe wallet), không phải sprite En 'token' (đèn lồng)", /ve: 'wallet'/.test(menu) && /<IcoVe ten="wallet"/.test(menu) && !/token/.test(menu));
     k('K5 Menu.jsx: câu "không khớp" chỉ bị bỏ khi ô thẻ / ô nạp đang chọn VÀ chưa tìm (chonKhoi), không bỏ khi đã gõ tìm', /const chonKhoi = \(chonThe \|\| chonNap\) && !q/.test(menu) && /loc\.length === 0 && !chonKhoi/.test(menu));
-    k('K5 Menu.jsx: gói nạp hỏi lại mỗi lần bấm tab Menu (cuaGoiNap.napNeuCu theo lanVao) — Menu nằm trong cây, không tự gắn lại', /lanTruoc\.current !== lanVao\) \{[^}]*cuaGoiNap\.napNeuCu\(\)/.test(menu));
+    k('K5 Menu.jsx: gói nạp hỏi lại mỗi lần bấm tab Menu (cuaGoiNap.napNeuCu theo lanVao) — Menu nằm trong cây, không tự gắn lại — và NGẦM (ngam), không vòng giữa màn (thu_KHNHANH2 A1)', /useEffect\(\(\) => \{ ngam\(\(\) => cuaGoiNap\.napNeuCu\(\)\); \}, \[lanVao\]\)/.test(menu));
   });
   await thu('A2', async () => {
-    k("A2 Menu.jsx: điều kiện hiện = có gói (goiNapDs của cuaGoiNap) VÀ hien.vt.nap VÀ hien.menu.nap", /goiNapDs\(dungCua\(cuaGoiNap\)\.dl\)/.test(menu) && /ndHien\('hien\.vt\.nap'\)/.test(menu) && /ndHien\('hien\.menu\.nap'\)/.test(menu));
+    k("A2 Menu.jsx: điều kiện hiện = có gói (goiNapDs của cuaGoiNap) VÀ hien.vt.nap VÀ hien.menu.nap", /goiNapDs\(dungKho\(cuaGoiNap\.kho\)\.dl\)/.test(menu) && /ndHien\('hien\.vt\.nap'\)/.test(menu) && /ndHien\('hien\.menu\.nap'\)/.test(menu));
     k('A2 Menu.jsx: không đọc lỗi của /goi-nap (lỗi → ẩn lặng)', !/cuaGoiNap\)\.loi|goiNap\.loi/.test(menu));
   });
   await thu('A3-A4', async () => {

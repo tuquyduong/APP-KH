@@ -14,7 +14,8 @@ import Chu from '../components/Chu.jsx';
 import { nd, ndPhan, ndDau, ndDs, ndHien } from '../noiDung/nd.js';
 import { hangBanDuoc, giaCot } from '../giaHang.js';
 import { TheHoiVienChung } from '../components/TheHoiVien.jsx';
-import { dungCua, cuaGoiNap } from '../duLieuKhach.js';
+import { cuaGoiNap } from '../duLieuKhach.js';
+import { dungKho } from '../kho.js';
 import { goiNapDs, thuongGoi } from '../viTien.js';
 import '../giaoDien/vi_tien.css';
 import '../giaoDien/menu_nap.css';
@@ -37,7 +38,7 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonMon, moQ
   // Menu được giữ trong cây nên hỏi lại menu mỗi lần khách BẤM tab Menu (lanVao tăng; menu lấy chưa quá 5 phút thì dungMenu bỏ qua); quay lại từ màn con thì giữ nguyên.
   const lanTruoc = useRef(lanVao);
   useEffect(() => {
-    if (lanTruoc.current !== lanVao) { lanTruoc.current = lanVao; (tai.dl ? ngam(tai.taiLai) : tai.taiLai()); cuaGoiNap.napNeuCu(); } // đã có menu: lấy mới ngầm (KH-NHANH-2); gói nạp: bản lỗi / cũ quá 5 phút thì hỏi lại (Menu nằm trong cây, không tự gắn lại)
+    if (lanTruoc.current !== lanVao) { lanTruoc.current = lanVao; (tai.dl ? ngam(tai.taiLai) : tai.taiLai()); } // đã có menu: lấy mới ngầm (KH-NHANH-2)
   }, [lanVao, tai.taiLai]);
   const [tu, datTu] = useState('');
   const [mini, datMini] = useState(false);
@@ -65,7 +66,9 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonMon, moQ
 
   const { tt, maGv, coMenu, dsHang } = dungGia();
   const dsThe = ndHien('hien.menu.the') ? hangBanDuoc(dsHang) : [];
-  const dsGoi = goiNapDs(dungCua(cuaGoiNap).dl); // lỗi / chưa tải → rỗng → ẩn lặng
+  // Gói nạp: lần đầu + MỖI lần bấm tab Menu (Menu nằm trong cây, không tự gắn lại) hỏi POS NGẦM (bản mới dưới 5 phút thì bỏ qua; lỗi → hỏi lại). Lỗi / chưa tải → rỗng → ẩn lặng.
+  useEffect(() => { ngam(() => cuaGoiNap.napNeuCu()); }, [lanVao]);
+  const dsGoi = goiNapDs(dungKho(cuaGoiNap.kho).dl);
   const coNap = dsGoi.length > 0 && ndHien('hien.vt.nap') && ndHien('hien.menu.nap');
   const coGv = !!tt && (!coMenu || maGv.size > 0); // Giờ vàng tắt / không món ghép được → ẩn mọi chỗ
   const chonGv = coGv && nhomSlug === GV_SLUG;

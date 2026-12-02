@@ -29,7 +29,8 @@ const TRINH_DUYET = [
   ['VS-NHOM-NAP-DUNG-TRUOC-NHOM-THE', MENU, '(chonNap || !nhom) && coNap', '(chonNap || !nhom || chonThe) && coNap'],
   ['VS-HIEN-NHOM-KHI-LOC-NHU-CAU', MENU, 'const hienNap = !q && !nhuCau &&', 'const hienNap = !q &&'],
   ['VS-CAU-KHONG-KHOP-MAT-KHI-TIM-TRONG-O-NAP', MENU, 'loc.length === 0 && !chonKhoi &&', 'loc.length === 0 && !chonThe && !chonNap &&'],
-  ['BV-GOI-NAP-KHONG-HOI-LAI-KHI-BAM-TAB-MENU', MENU, ' cuaGoiNap.napNeuCu(); }', ' }'],
+  ['BV-GOI-NAP-KHONG-HOI-LAI-KHI-BAM-TAB-MENU', MENU, '[lanVao]);\n  const dsGoi', '[]);\n  const dsGoi'],
+  ['VS-GOI-NAP-HOI-LAI-KHONG-NGAM-HIEN-VONG-GIUA-MAN', MENU, 'ngam(() => cuaGoiNap.napNeuCu())', 'cuaGoiNap.napNeuCu()'],
   ['VS-BIEU-TUONG-O-NAP-LA-DEN-LONG', MENU, '{o.ve ? <IcoVe ten={o.ve} s={34} lop="mn-nap-ico" /> : <En ten={o.ic} s={34} />}', '<En ten="token" s={34} />'],
   ['VS-THE-GOI-DUNG-NUT-LECH-RA-NGOAI', 'src/giaoDien/menu_nap.css', '.mn-nap-nut{ flex:none;', '.mn-nap-nut{ flex:none; margin-right:-40px;'],
 ];
