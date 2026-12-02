@@ -1,7 +1,7 @@
 {
   "he": "APP-KH",
   "tep_nay_thuoc_ve": "Kho App KH (tuquyduong/APP-KH · Cloudflare · tuquyduong.com) — dat o goc, ngang hang package.json",
-  "phien_ban_so": 77,
+  "phien_ban_so": 78,
   "cap_nhat": "2026-12-02",
   "cach_dung": "Nguon su that duy nhat ve tien do App KH. May khong ghi so: chu quan ghi bang script chat soan (kiem dung phien_ban_so truoc khi ghi). Viec phia POS ghi o TIEN_DO_POS.json kho POS.",
   "viec": [
@@ -1008,15 +1008,16 @@
       "ma": "KH-GD-1",
       "loai": "Th",
       "model": "Sonnet",
-      "trang_thai": "dang_mo",
+      "trang_thai": "xong",
       "phu_thuoc": [
         "KH-MK-1",
         "KH-THE-3"
       ],
-      "ngay": "2026-12-01",
+      "ngay": "2026-12-02",
       "han": "2026-12-03",
       "ten": "Sua giao dien: the moi Trang chu xep doc; o bi khoa nhoe + nhan o day; Menu > The thanh vien mot cot the lon dung chung (KH-THE-3) + Gia the / Xem chi tiet; chu ten hang Vang + Kim Cuong khac chim (chu_hang.css); nhap lai mat khau o Tao + Doi mat khau; moi o nhap 16px, nhan 13px, dong nhac 12px",
-      "ghi_chu": "01.12 chu quan bao loi tren dien thoai (the moi chu mot chu mot dong; o Ke hoach lo chu; the Menu chu to manh; tao mat khau mot o; kiem font) -> chat chup App that + de xuat (artifact Fz1UarCXqv2NnoAXnSSzk8, QMiec8JkQhP4L7FsPbUGnp) -> chu quan chot \"1a 2a 3a 4a 5a · Vang chim · Kim Cuong chim\"; bac ban dap noi 3D (canh day + bong do) | K9: 13 mau chu khac chim chat them vao DUYET_NGOAI_DEMO chi cho src/giaoDien/chu_hang.css (may khong sua kiem_tra) | MO (Sonnet, khong cho duyet ke hoach); phieu + CSS mau + anh o viec/KH-GD-1/"
+      "ghi_chu": "01.12 chu quan bao loi tren dien thoai (the moi chu mot chu mot dong; o Ke hoach lo chu; the Menu chu to manh; tao mat khau mot o; kiem font) -> chat chup App that + de xuat (artifact Fz1UarCXqv2NnoAXnSSzk8, QMiec8JkQhP4L7FsPbUGnp) -> chu quan chot \"1a 2a 3a 4a 5a · Vang chim · Kim Cuong chim\"; bac ban dap noi 3D (canh day + bong do) | K9: 13 mau chu khac chim chat them vao DUYET_NGOAI_DEMO chi cho src/giaoDien/chu_hang.css (may khong sua kiem_tra) | MO (Sonnet, khong cho duyet ke hoach); phieu + CSS mau + anh o viec/KH-GD-1/ | chat soat cuoi 02.12 lan 2 DAT (min-width:0 Gio hang 360; --day-du Chromium cay main + MUA-3 + ND-4 + GD-1) | Gop PR #54 (3dcb05a)",
+      "commit": "3dcb05a"
     },
     {
       "ma": "KH-IOS-WEB-1",
@@ -1035,14 +1036,15 @@
       "ma": "KH-IOS-WEB-2",
       "loai": "T",
       "model": "Sonnet",
-      "trang_thai": "cho",
+      "trang_thai": "dang_mo",
       "phu_thuoc": [
         "POS XOA-TK-1 (ban chot o \"Da hen\")",
-        "KH-CF-1 tuquyduong.com"
+        "POS DONG-Y-1 (thu POS 02.12 18:30)"
       ],
       "ngay": "2026-12-01",
-      "ten": "Xoa tai khoan (web + iPhone, hien.xoaTK TAT toi khi POS gop, BAT truoc khi nop) + trang Chinh sach rieng tu + Ho tro + public/.well-known/apple-app-site-association",
-      "ghi_chu": "Ma loi POS: MAT_KHAU_SAI / MA_SAI / MA_HET_HAN + CON_DON_DANG_LAM 409, XAC_NHAN_SAI 400, TK_GIA_DINH 409; xac nhan bang mat_khau hoac ma; truoc-khi-xoa them diem, voucher_chua_dung (thu POS 01.12c) | chinh sach ghi: du lieu da xoa co the con trong ban sao luu toi da 12 thang; vi tri chi lay khi bam nut lay dia chi giao | cua POS chua vao hop dong -> DA_HEN_POS (K8)"
+      "ten": "Xoa tai khoan (hien.xoaTK BAT, POS chua co -> man tam dong) + trang Chinh sach rieng tu co dinh trong ma (v1) + o dong y khi dang ky + khach cu hoi mot lan",
+      "ghi_chu": "Ma loi POS: MAT_KHAU_SAI / MA_SAI / MA_HET_HAN + CON_DON_DANG_LAM 409, XAC_NHAN_SAI 400, TK_GIA_DINH 409; xac nhan bang mat_khau hoac ma; truoc-khi-xoa them diem, voucher_chua_dung (thu POS 01.12c) | chinh sach ghi: du lieu da xoa co the con trong ban sao luu toi da 12 thang; vi tri chi lay khi bam nut lay dia chi giao | cua POS chua vao hop dong -> DA_HEN_POS (K8) | 02.12 chu quan chot: lam CHUNG o dong y (KH-DONGY-1 tren bang), chinh sach co dinh trong ma, bo AASA (can Team ID) | MO (Sonnet) 02.12 toi, GOP toi CN 06.12 TRUOC POS DONG-Y-1",
+      "han": "2026-12-06"
     },
     {
       "ma": "KH-TB-WEB",
@@ -1092,6 +1094,20 @@
       "han": "2026-12-04",
       "ten": "Khong lo ma vi tri (Plus Code) o Chi tiet / Lich su don + hop \"Ahamove hieu la\"; nhac chon Phuong moi khi dia chi co ten quan cu",
       "ghi_chu": "02.12 tu Phat hien 1, 7, 8, 9 cua KH-MUA-3 | truoc khai truong | MO (Sonnet), phieu o viec/KH-MUA-4/"
+    },
+    {
+      "ma": "KH-NAP-2",
+      "loai": "Th",
+      "model": "Sonnet",
+      "trang_thai": "dang_mo",
+      "phu_thuoc": [
+        "KH-NAP-1",
+        "KH-GD-1"
+      ],
+      "ngay": "2026-12-02",
+      "han": "2026-12-04",
+      "ten": "Nut Nap tien trong Menu: o \"Nap tien\" sau \"The thanh vien\" + nhom goi nap (moi goi mot the, nut Nap -> /uudai/vi/nap?goi=)",
+      "ghi_chu": "01.12 chu quan muon Menu co phan Nap tien; 02.12 18:32 \"lam luon\" | truoc khai truong | MO (Sonnet), phieu o viec/KH-NAP-2/"
     }
   ]
 }

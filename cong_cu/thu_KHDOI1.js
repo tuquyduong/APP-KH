@@ -206,8 +206,8 @@ const QUA_TOI = [
     // Chạy BỘ KIỂM THẬT trên bản sao tạm KHÔNG có cong_cu/thu_*.js (chỉ phần tĩnh chạy — không đệ quy), đọc dòng K8 / K8d.
     const kt = docTho('kiem_tra_truoc_khi_giao.js');
     const hang = /const DA_HEN_POS = \[([^\]]*)\]/.exec(kt);
-    k("K8 DA_HEN_POS viết thẳng ĐÚNG 3 cửa 'GET /kho-qua', 'POST /doi-diem', 'GET /qua-cua-toi' (không đọc canTuPos.js)",
-      !!hang && bang([...hang[1].matchAll(/'([^']*)'/g)].map((m) => m[1]), ['GET /kho-qua', 'POST /doi-diem', 'GET /qua-cua-toi']) && !/canTuPos/.test(boChuThich(kt)), hang && hang[1]);
+    k("K8 DA_HEN_POS viết thẳng ĐÚNG 6 cửa (DOI-DIEM-1 3 cửa + XOA-TK-1 2 cửa + DONG-Y-1 1 cửa — chat 02.12) (không đọc canTuPos.js)",
+      !!hang && bang([...hang[1].matchAll(/'([^']*)'/g)].map((m) => m[1]), ['GET /kho-qua', 'POST /doi-diem', 'GET /qua-cua-toi', 'GET /toi/truoc-khi-xoa', 'POST /toi/xoa-tai-khoan', 'POST /toi/dong-y']) && !/canTuPos/.test(boChuThich(kt)), hang && hang[1]);
     const { spawnSync } = require('child_process');
     const os = require('os');
     const chayKiem = (sua = []) => {

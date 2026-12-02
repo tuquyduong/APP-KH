@@ -21,6 +21,16 @@
   KHÔNG phải lệch demo. Lời khuyên NÊN TRÁNH rượu ở Trắc nghiệm / theo mùa giữ nguyên.
 - **KH-MUA-4 (Sonnet, trước khai trương):** Chi tiết / Lịch sử đơn và hộp "Ahamove hiểu là" KHÔNG hiện mã vị trí; địa chỉ có tên quận / huyện cũ mà chưa chọn Phường
   mới → dòng nhắc (không chặn).
+- **Đồng ý chính sách + xoá tài khoản (chủ quán 02.12 17:12 / 17:33 / 18:32):** ô đồng ý lúc đăng ký (KHÔNG đánh sẵn; chưa đánh → nút mờ + dòng "Cần đồng ý Chính sách riêng tư
+  để tạo tài khoản."); khách cũ / khách quầy hỏi MỘT lần bằng màn có nút "Đồng ý và tiếp tục" + "Để sau" (Để sau = đăng xuất, vẫn xem Menu); KHÔNG hỏi tuổi; KHÔNG bảng báo
+  riêng "vị trí là dữ liệu nhạy cảm" (đã nằm trong chính sách mục 2c). Làm CHUNG KH-IOS-WEB-2 (gộp tối CN 06.12 TRƯỚC POS DONG-Y-1).
+- **Nội dung Chính sách riêng tư CỐ ĐỊNH trong mã App** (ngoại lệ §11 "sửa được ở /admin"): mỗi phiên bản một tệp `src/noiDung/coDinh/chinh_sach_v<N>.md`, KHÔNG sửa đè bản đã
+  phát hành — git giữ nguyên văn = bằng chứng khách đồng ý nội dung gì; POS chỉ lưu số phiên bản + giờ. Đổi chính sách = tệp mới + số mới, qua chat.
+- **Nút Xoá tài khoản hiện sẵn** (`hien.xoaTK` mặc định BẬT, thay ghi chú 01.12 "TẮT tới khi POS gộp"): POS chưa có cửa → 404 → màn "đang tạm đóng" — chủ quán không phải bật
+  công tắc sau khi POS gộp. Tệp `apple-app-site-association` tách khỏi KH-IOS-WEB-2 (cần Team ID — làm khi chat iPhone có).
+- **Sao lưu Drive (chat App KH xác nhận 02.12):** `giuTheoTang_` giữ 7 ngày + 4 tuần + 12 tháng, bản bỏ vào Thùng rác Drive (tự xoá sau 30 ngày) → chính sách ghi "sao lưu
+  tự động tối đa 13 tháng".
+- **KH-NAP-2 (chủ quán 02.12 18:32 "làm luôn"):** ô "Nạp tiền" sau "Thẻ thành viên" trong Menu + nhóm gói nạp, nút "Nạp" → Thanh toán nạp có sẵn; trước khai trương.
 
 ## 01.12.2026
 - **App iPhone (KH-IOS, chủ quán chốt "1a 2a 3a" thư `thiet_ke/trao_doi/TRA_LOI_APPKH_IOS_01122026.md`; nộp Apple T2 07.12):** App KH làm 4 việc — KH-IOS-WEB-1 (khung `src/iphone.js` theo hợp đồng cầu nối v1, nhắc việc trên máy, link ngoài, không sw / không /admin trong khung; GỘP tối CN 06.12 cùng POS), KH-IOS-WEB-2 (xoá tài khoản +

@@ -149,7 +149,8 @@ if (hd && Array.isArray(hd.cua)) {
   if (tong !== n) lech.push(`${tong - n} lời gọi không viết thẳng`);
   // Cửa ĐÃ HẸN (POS hẹn bằng thư, chưa lên bảng cửa của hợp đồng) — chủ quán 27.11 (KH-DOI-1): viết thẳng ở đây, nguồn thiet_ke/trao_doi/TRA_LOI_POS_16112026_DOIDIEM.md
   // mục 1 (DOI-DIEM-1). K8 nhận các cửa này; K8d đỏ khi một cửa đã vào hợp đồng → gỡ khỏi danh sách (để K8 lại đòi hợp đồng như mọi cửa).
-  const DA_HEN_POS = ['GET /kho-qua', 'POST /doi-diem', 'GET /qua-cua-toi'];
+  // 02.12 (KH-IOS-WEB-2): XOA-TK-1 (mục "ĐÃ HẸN — App iPhone" của hợp đồng v26) + DONG-Y-1 (thư POS 02.12 18:30) — gộp tối CN 06.12.
+  const DA_HEN_POS = ['GET /kho-qua', 'POST /doi-diem', 'GET /qua-cua-toi', 'GET /toi/truoc-khi-xoa', 'POST /toi/xoa-tai-khoan', 'POST /toi/dong-y'];
   const hen = new Set(DA_HEN_POS.map((c) => { const [pt, d] = c.split(' '); return `${pt} ${chuan(d)}`; }));
   const conLech = lech.filter((c) => !hen.has(c.replace(/^(\S+) (.*)$/, (_, pt, d) => `${pt} ${chuan(d)}`)));
   k('K8 mọi lời gọi src/api.js có trong hợp đồng (hoặc DA_HEN_POS)', n > 0 && conLech.length === 0, conLech.join(', '));
