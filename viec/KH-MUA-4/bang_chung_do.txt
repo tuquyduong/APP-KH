@@ -1,6 +1,6 @@
 KH-MUA-4 — bằng chứng đỏ trên gốc (bdc7c6a = PHIEU: KH-MUA-4): `git archive HEAD` ra thư mục nháp + bài thử MỚI cong_cu/thu_KHMUA4.js, có Chromium (máy làm việc).
 
-== cong_cu/thu_KHMUA4.js (bài MỚI) trên gốc, đủ phần trình duyệt: 29 đạt · 23 hỏng ==
+== cong_cu/thu_KHMUA4.js (bài MỚI, bản sau soát vòng 1) trên gốc, đủ phần trình duyệt: 34 đạt · 24 hỏng ==
   ✗ A2 boMaCuoi (2 ca)  — DC.boMaCuoi is not a function
   ✗ A1 nhanChip chuỗi không tách được dài 150 ký tự bị cắt còn 120
   ✗ A4 coTenHuyenCu (2 ca)  — DC.coTenHuyenCu is not a function
@@ -10,10 +10,10 @@ KH-MUA-4 — bằng chứng đỏ trên gốc (bdc7c6a = PHIEU: KH-MUA-4): `git 
   ✗ A1 địa chỉ không tách được + mã cuối: còn mã
   ✗ A2 hộp "Ahamove hiểu là" còn "…, Hà Nội, 7PG7XRXQ+RC" · khối giao còn chuỗi Plus Code
   ✗ A3 hồ sơ về muộn ghi đè ô đường đã gõ + bật "Đã định vị" (2 ca) · ghi đè khi đã chọn Phường · ghi đè khi đã bấm lấy vị trí
-  ✗ A4 dòng nhắc chưa có (hiện / bỏ Phường nhắc lại / bỏ vị trí nhắc lại: 3 ca)
-  Đối chứng xanh cả trước lẫn sau (không chặn oan): A2 không mã giữ nguyên · A3 hai ô trống vẫn điền hồ sơ + "Đã định vị" · A4 chọn Phường rồi gõ tên quận cũ không nhắc · A4 bấm Tính phí một lần là gọi POS.
+  ✗ A4 dòng nhắc chưa có (hiện / bỏ Phường nhắc lại / bỏ vị trí nhắc lại: 3 ca) · hồ sơ kiểu cũ tự điền rồi nhắc (ca thêm sau soát)
+  Đối chứng xanh cả trước lẫn sau (không chặn oan): A2 không mã giữ nguyên · A3 hai ô trống vẫn điền hồ sơ + "Đã định vị" · A4 chọn Phường rồi gõ tên quận cũ không nhắc · A4 bấm Tính phí một lần là gọi POS · 3 ca "chứng cứ /toi đã về" (A3, chờ theo điều kiện, không chờ cố định).
 
 == cùng bài, KHONG_TRINH_DUYET=1 (đúng số GitHub đếm) trên gốc: 3 đạt · 10 hỏng; sau vá: 13 đạt · 0 hỏng ==
-== sau vá, đủ phần trình duyệt: 52 đạt · 0 hỏng ==
+== sau vá, đủ phần trình duyệt: 58 đạt · 0 hỏng ==
 
 SỐ CA cong_cu/thu_KHMUA4.js: 13
