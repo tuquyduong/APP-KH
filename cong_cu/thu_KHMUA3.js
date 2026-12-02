@@ -406,7 +406,8 @@ async function trinhDuyet(pw) {
       const goi = await tinh(t, S, false);
       k(`B3 [${rong}] ô đường < 3 ký tự → báo lỗi ô, không gọi POS`, !goi && (await t.locator('.gh-dia-chi.gh-o-loi').count()) === 1);
       await t.locator('.gh-dia-chi').fill(' , , , ');
-      k(`B3 [${rong}] (soát vòng 1) ô đường chỉ dấu phẩy / khoảng trắng → báo lỗi ô, không gọi POS`, !(await tinh(t, S, false)) && (await t.locator('.gh-dia-chi.gh-o-loi').count()) === 1);
+      const lan1 = await tinh(t, S, false), lan2 = await tinh(t, S, false); // bấm 2 lần: lời nhắc số nhà chỉ chặn lần đầu
+      k(`B3 [${rong}] (soát vòng 1) ô đường chỉ dấu phẩy / khoảng trắng → câu "ít nhất 3 ký tự", bấm lại vẫn không gọi POS`, !lan1 && !lan2 && /Nhập số nhà, tên đường \(ít nhất 3 ký tự\)/.test(await chu(t, '.gh-khoi')));
     });
   }
 
