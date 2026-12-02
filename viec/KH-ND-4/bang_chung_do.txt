@@ -1,0 +1,23 @@
+Bài thử MỚI cong_cu/thu_KHND4.js (bản cuối) chạy trên code GỐC — src/noiDung/nd/tienIch.js lấy từ commit 674cc2d (PHIEU: KH-ND-4), chưa sửa chuỗi nào,
+các tệp phụ (tracNghiem.json, chu_goc.json) y như kho; KHONG_TRINH_DUYET=1:
+
+  ✓ tienIch.js nạp được, có đủ 44 khoá vkd.* (11 dịp × tên / lễ vật / cách / khấn)
+  ✗ không mặc định vkd.* nào còn chữ "rượu" (không phân biệt hoa thường)  — vkd.r.le, vkd.tao.le, vkd.gt.le, vkd.tet.le, vkd.tt.le, vkd.rg.le, vkd.tm.le, vkd.dn.le, vkd.dn.cach, …
+  ✗ giá trị vkd.r.le / vkd.rg.le / vkd.tao.le / vkd.tm.le / vkd.gt.le / vkd.tet.le / vkd.tt.le / vkd.dn.le / vkd.dn.cach / vkd.dn.khan / vkd.vl.le / vkd.gio.le đúng nguyên chuỗi của bảng A1  (12 ca đỏ)
+  ✓ tên 11 dịp giữ nguyên · ✓ bài khấn Đoan ngọ đủ 4 chỗ điền
+  ✓ ảnh chụp gốc có đúng 11 chuỗi chứa "rượu"
+  ✗ mỗi chuỗi gốc đó, sau khi bỏ đúng chữ rượu / "rượu nếp" → "nếp cẩm", còn nguyên trong danh mục
+  ✗ trong tienIch.js chỉ còn đúng một dòng chứa "rượu" (gốc: 12 dòng)
+  ✓ tracNghiem.json không đổi (sha256 = bản main d28d56c)
+
+5 đạt · 15 hỏng
+
+Sau khi vá (12 chuỗi vkd.* ở src/noiDung/nd/tienIch.js): thu_KHND4.js 20 đạt · 0 hỏng.
+
+Bài CŨ cong_cu/thu_KHND3d.js (sửa 2 chỗ — chuẩn hoá chuỗi gốc có "rượu" của chu_goc.json và của bảng VK trong demo trước khi so; xem trang_thai.md › Câu hỏi):
+xanh trên gốc (33 đạt · 0 hỏng, bài chỉ nới điều kiện) và xanh sau vá (33 đạt · 0 hỏng).
+Bản CHƯA sửa của bài (lấy từ commit 674cc2d) chạy trên code ĐÃ vá chuỗi: 30 đạt · 3 hỏng — ✗ A1 499 chuỗi gốc (chu_goc.json) · ✗ A2 11 dịp văn khấn giống demo từng byte · ✗ A2 dienBai y hệt thuật toán cũ trên chữ demo.
+Cả 3 ca đỏ chỉ vì chữ "rượu" trong ảnh chụp gốc / demo mà phiếu CHỦ Ý đổi → đã chuẩn hoá hai nguồn đó bằng cùng luật của chủ quán (không đổi gì khác).
+
+SỐ CA thu_KHND4: 20
+SỐ CA thu_KHND3d: 33
