@@ -26,4 +26,13 @@ $ node cong_cu/thu_KHNAP2.js
 $ KHONG_TRINH_DUYET=1 node cong_cu/thu_KHNAP2.js
 18 đạt · 0 hỏng
 
-SỐ CA thu_KHNAP2: 18
+VÒNG SỬA 1 (soát độc lập KHÔNG ĐẠT): thêm 3 ca đọc nguồn (biểu tượng ví, chonKhoi, napNeuCu theo lanVao) + 4 ca trình duyệt (ô là svg.ico, tìm không ra trong ô Nạp,
+lọc nhu cầu, /goi-nap lỗi rồi bấm lại tab Menu) — mỗi ca có đột biến riêng ở dot_bien_tay.js (16/16 bị bắt). Bản đầu (commit 62b6bc1) KHÔNG qua 4 ca trình duyệt mới
+(đúng 3 lỗi người soát tìm ra: đèn lồng, câu "không khớp" mất, /goi-nap không hỏi lại).
+$ node cong_cu/thu_KHNAP2.js
+91 đạt · 0 hỏng
+$ KHONG_TRINH_DUYET=1 node cong_cu/thu_KHNAP2.js
+21 đạt · 0 hỏng
+
+SỐ CA thu_KHNAP2: 21
+(Giới hạn: số này chỉ đếm các ca đọc nguồn; ca hành vi trong Chromium không được GitHub đếm — chạy thật ở máy làm việc, ghi ở trang_thai.md.)

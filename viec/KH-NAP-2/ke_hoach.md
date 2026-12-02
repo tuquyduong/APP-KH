@@ -8,7 +8,7 @@
   `chonNap`, `hienNap`; lọc `NAP_SLUG` ra khỏi `nhomCo` (mã POS trùng slug thì không có ô riêng — như `THE_SLUG`). ~12 dòng sửa + ~8 dòng khối thẻ. Rủi ro thấp: một nguồn `oChon`.
 - B: thành phần mới `NhomNap.jsx` — thêm 1 file, phải lọc/ghép ô ở Menu vẫn y như A → nhiều dòng hơn, không lợi.
 - Điều kiện hiện: `coNap = goiNapDs(dungCua(cuaGoiNap).dl).length > 0 && ndHien('hien.vt.nap') && ndHien('hien.menu.nap')`. `/goi-nap` lỗi → `dl` null → rỗng → ẩn, không báo lỗi (Menu không đọc `loi` của cửa này).
-- Biểu tượng ô: `En` (cùng kiểu mọi ô khác). Bộ `En` chỉ có 8 ký hiệu men; không có ví → chọn `token` (đồng tiền men, đã có trong sprite, không vẽ mới) và ghi lý do vào báo cáo; xem ảnh, nếu lạc thì dùng `IcoVe wallet` bọc trong ô.
+- Biểu tượng ô: bộ `En` (tranh men) chỉ có 8 ký hiệu, không có ví. ~~Chọn `token`~~ — SAI (soát độc lập vòng 1 + ảnh: `p-token` là đèn lồng / lễ vật, dùng ở vanKhan.js:9). ĐÃ ĐỔI sang `IcoVe wallet` (BieuTuong.jsx:7, cùng chiếc ví của màn Ví ViTien.jsx:32), màu `--pink-dark` qua `.mn-nap-ico`.
 
 ## Phần 2 — nhóm "Nạp tiền vào ví" (thẻ gói)
 - **A (chọn):** mỗi gói một `div.vt-goi` (lớp có sẵn, bỏ ô chọn radio) với `vt-goi-chu / -ten / -so / -thuong` dùng lại y `BangGoi`; nút "Nạp" `button.mn-nap-nut` bên phải; dòng nhỏ `vt.goi.nho`.
