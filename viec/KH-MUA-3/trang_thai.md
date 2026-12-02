@@ -48,6 +48,8 @@ d28d56c TIEN-DO: mo KH-IOS-WEB-1 + KH-IOS-WEB-3 (Sonnet, chi tren nhanh; WEB-1 g
 3. **Ca "Cấm" của `thu_KHMUA2` và toạ độ.** Người soát: dời `docToaDo` sang `diaChiGiao.js` là "né lưới" — ca Cấm (bản gốc) chỉ quét 6 tệp. Máy đã đổi NHÃN ca đó ở bản HEAD
    cho đúng sự thật ("toạ độ / bản đồ KHÔNG ở 6 tệp này — chỉ ở src/diaChiGiao.js") và `thu_KHMUA3` canh lại (ca "Cấm (lệch D2…)"). Chat chọn: giữ như vậy, hoặc
    cho đặt `docToaDo` vào `giaoHang.js` (khi đó cần thêm cách miễn cho ca thuần cũ — cổng HOC-1 d chạy bản gốc).
+   (Vòng 2: nhãn mới máy đặt cho ca Cấm SAI — KhoiGiao.jsx vẫn giữ đối tượng toạ độ và vẽ liên kết bản đồ, ca chỉ dò chữ `toa_do|lat|lng` — và phiếu G2 chỉ cho đổi phần trình duyệt.
+   Đã TRẢ nhãn về nguyên văn. Nói thẳng: ca Cấm cũ nay KHÔNG còn canh "không bản đồ / toạ độ" cho App — chỉ canh chữ trong 6 tệp. Đề xuất chat: sửa ca đó ở việc sau.)
 
 ## Soát vòng 1 — báo cáo người soát (chép nguyên)
 ```
@@ -94,8 +96,81 @@ NGUYÊN TẮC: "Tên đơn vị hành chính cũ trùng tên mới — chỉ nh�
 |---|---|---|---|
 | Tên quận / huyện cũ trơn bị nhận làm phường (Đống Đa, Hoàn Kiếm…) | `diaChiGiao.js` `HUYEN_CU`: tên trơn trùng tên quận / huyện cũ → để ở ô đường; có chữ "Phường / Xã" thì vẫn nhận (5a7b21d). Giữ B6 "có hoặc không chữ Phường" cho tên không trùng quận cũ | thu_KHMUA3 "B6 (soát vòng 1) tachDiaChi: tên QUẬN / HUYỆN cũ trơn…" | VS-NHAN-TEN-QUAN-CU-TRON |
 | E3 đếm nhịp (chờ QR 3 s → dừng sau 90 s) | `dungDatDon.js` đếm THỜI GIAN: dừng sau `SO_LAN_GIAO_LA × GIAY_HOI_GIAO` giây kể từ khi thấy trạng thái lạ (5a7b21d) | "E3 (soát vòng 1) chờ QR…" (Chromium, đồng hồ giả) | VS-GIAO-LA-DEM-NHIP |
-| Ô đường ",,," gửi dia_chi "Hà Nội" | Kiểm độ dài trên `sachDuong` (bỏ cả dấu phẩy đầu / cuối) (5a7b21d) | "B3 [360/390/430] (soát vòng 1) ô đường chỉ dấu phẩy…" | VS-DUONG-CHI-DAU-PHAY |
+| Ô đường ",,," gửi dia_chi "Hà Nội" | Kiểm độ dài trên `sachDuong` (bỏ cả dấu phẩy đầu / cuối) (5a7b21d) | "B3 [360/390/430] (soát vòng 1) ô đường chỉ dấu phẩy…" — đỏ trước vá = đột biến VS-DUONG-CHI-DAU-PHAY (bang_chung_do.txt; ca làm chặt ở ea36e0a) | VS-DUONG-CHI-DAU-PHAY |
 | G4 thiếu ảnh | `so_anh/d1–d4_390.png` + `cap_d1–d4.png` (80f2e6a); ô Phường đang gõ hiện mũi tên như d2 | ảnh | — |
-| G5 thiếu bằng chứng | ghi ở mục Kiểm dưới | — | — |
+| G5 thiếu bằng chứng | mục "Kiểm" (thêm ở vòng 2) | — | — |
 | K10 / Lệch 1 | Câu hỏi 1, Câu hỏi 3 (chat chốt) | — | — |
 | Đơn giản (tách OPhuong, gộp quét) | KHÔNG làm: tách tệp = tệp mới ngoài Phạm vi; quét 126 mục mỗi lần gõ < 1 ms | — | — |
+
+## Soát vòng 2 — báo cáo người soát (tóm đủ ý, theo khuôn)
+```
+KHÔNG ĐẠT — code chạy tốt, ba vá vòng 1 đúng; KHÔNG ĐẠT vì giấy tờ.
+Đã chạy lại ở ea36e0a: thu_KHMUA3 54·0 (không trình duyệt) / 183·0 (Chromium); thu_KHMUA2 214·0; thu_KHTOPPING1 157·0; dot_bien_tay --trinh-duyet 22/22; cổng chay ĐẠT (+ CẢNH BÁO A16);
+bản xuất d9b9c4b 7·51 khớp bang_chung_do. tachDiaChi: "25 Liễu Giai, Ngọc Hà, Hà Nội" → Ngọc Hà; "Phường Hoàn Kiếm" nhận; "Xã Đông Anh" nhận; "Đông Anh" trơn → ô đường;
+"P. Hà Đông" / "Xã Hà Đông" không nhận; ghép ↔ tách đủ 126: 0 hỏng. E3 giao-biet vẫn hỏi đều.
+LỖI: trang_thai.md:99 trỏ "mục Kiểm dưới" mà chưa có mục Kiểm / HEAD ĐÃ KIỂM / kết quả Chromium, npm test, --day-du, cổng — K1
+     bang_chung_do.txt:2 trỏ kết quả trình duyệt ở trang_thai chưa có — K1
+     trang_thai.md:97 ca ",,," ghi "đỏ trước vá — bang_chung_do" mà bang_chung_do không có dòng ✗ của ca đó — K1/K3
+     cong_cu/thu_KHMUA2.js:200 nhãn mới ca THUẦN "Cấm" sai (KhoiGiao giữ toạ độ, vẽ bản đồ) và G2 chỉ cho đổi phần trình duyệt — K1/K4
+NGHI NGỜ: E3 khi chờ QR hỏi ~200 lần / 10 phút (không phải "30 lần") rồi ngừng hỏi cả trạng thái trả QR; CẢNH BÁO A16 (5 ≠ 54) chưa giải thích; thiếu SỐ CA thu_KHMUA2;
+     KhoiGiao.jsx:49-50 /toi về muộn sau khi khách đã gõ đường → vẫn điền phường + mã Plus Code của hồ sơ; KhoiGiao.jsx:220 "Ahamove hiểu là" có thể hiện mã Plus Code;
+     địa chỉ hồ sơ kiểu cũ gửi nguyên tên quận / phường cũ (dạng bị đẩy 13 km) mà App không nhắc; CLAUDE.md §5 đòi ảnh 360 / 430 + ảnh tô lệch, phiếu G4 chỉ 390.
+NGHIỆM THU: 25/27 · thiếu G5 (giấy tờ), G6 (ngoài máy — đã ghi). D2 / D3 có bằng chứng, lệch chờ chat.
+BÀI HỌC: bảng "Sửa vòng N" chỉ trỏ tới mục đã viết thật · nhãn ca thử phải nói đúng điều regex kiểm · mỗi "ca đỏ trước vá" phải có dòng ✗ trong bang_chung_do.
+```
+
+## Sửa vòng 2
+| Lỗi soát | Sửa |
+|---|---|
+| Thiếu mục Kiểm / HEAD ĐÃ KIỂM / kết quả | Mục "Kiểm" dưới + dòng cuối `HEAD ĐÃ KIỂM` |
+| bang_chung_do.txt:2 | Trỏ đúng mục "Kiểm"; thêm giải thích CẢNH BÁO A16 (mốc d9b9c4b^ chưa có JSON → bài dừng sớm, 5 ca; bản xuất d9b9c4b → 58 ca) |
+| Ca ",,," không có ✗ | bang_chung_do: code trước vá = đột biến VS-DUONG-CHI-DAU-PHAY → 180·3 (3 ca B3) |
+| Nhãn ca Cấm thu_KHMUA2 sai | TRẢ nhãn về nguyên văn mốc (git diff d9b9c4b -- cong_cu/thu_KHMUA2.js chỉ còn phần trình duyệt); Câu hỏi 3 ghi rõ ca cũ không còn canh "không bản đồ" |
+| Thiếu SỐ CA thu_KHMUA2 | thêm `SỐ CA cong_cu/thu_KHMUA2.js: 41` |
+| Nghi ngờ (E3 khi chờ QR, /toi muộn, "Ahamove hiểu là" có mã, địa chỉ cũ gửi nguyên, ảnh 360/430) | Phát hiện 6–10 (không đổi code ở vòng cuối) |
+
+## Phát hiện (thêm sau vòng 2)
+6. E3 khi đơn còn CHỜ QR (nhịp 3 s) + `giao.trang_thai` lạ: App hỏi ~200 lần trong 10 phút (phiếu ghi "30 lần" theo nhịp 20 s — máy giữ MỐC THỜI GIAN ≈ 10 phút cho mọi nhịp), quá 10 phút
+   ngừng hỏi cả trạng thái trả QR → khách trả muộn phải kéo tải lại. Hiếm (đơn chờ trả thường có `giao.trang_thai = cho_tra`, đã biết).
+7. `KhoiGiao.jsx` điền địa chỉ hồ sơ khi /toi về: nếu /toi về MUỘN sau khi khách đã gõ ô đường mà chưa chọn phường, App điền phường của hồ sơ (và nếu hồ sơ có mã thì "Đã định vị" theo mã
+   hồ sơ). Hiếm (hồ sơ gần như không có mã). Sửa gọn: chỉ điền khi cả ô đường và Phường còn trống.
+8. Hộp "Ahamove hiểu là" (`KhoiGiao.jsx`, `bp.diaChiAhamove`) hiện nguyên chữ POS trả — nếu Ahamove lặp lại chữ App gửi thì khách thấy mã Plus Code (cùng loại Phát hiện 1).
+   Chưa có ca thử cho đơn định vị cần xác nhận (POS giả trả `can_xac_nhan: false` ở ca định vị).
+9. Địa chỉ hồ sơ / chip kiểu cũ ("…, Láng Thượng, Đống Đa, Hà Nội") vào nguyên ô đường và được GỬI nguyên (B6 cho phép) — đúng dạng thử Ahamove bị đẩy 13 km. Gợi ý việc sau:
+   nhắc khách chọn Phường mới khi ô đường có tên quận / huyện cũ.
+10. Ảnh so chỉ ở 390 (phiếu G4); CLAUDE.md §5 nói thêm 360 / 430 + ảnh tô chỗ lệch. Ca Chromium 360 / 430 có kiểm không tràn ngang, không có ảnh. Ảnh tô lệch không có ý nghĩa vì
+    ảnh thiết kế vẽ cỡ 2× và chữ theo KH-GD-1 chưa gộp — chat chốt.
+
+## Chỗ vá → đột biến (viec/KH-MUA-3/dot_bien_tay.js — việc chỉ đổi src/, không có server/ client/src/ → không dot_bien.py)
+| Chỗ vá | Đột biến |
+|---|---|
+| ghepDiaChi mã ở CUỐI | VS-MA-GIUA-CHUOI |
+| maPlus đủ 10 ký tự | VS-MA-NGAN-6-KY-TU |
+| chốt 16 giây | BV-BO-CHOT-16-GIAY |
+| sai số > 100 m → XA | VS-NHAN-SAI-SO-150M |
+| timPhuong tìm cả tên cũ | VS-TIM-CHI-TEN-MOI |
+| coSoNha "Ngõ 5" không phải số nhà | VS-NGO-5-LA-SO-NHA |
+| docToaDo khung Việt Nam | VS-TOA-DO-NGOAI-KHUNG-VN |
+| không lưu toạ độ / mã | VS-LUU-TOA-DO-VAO-MAY |
+| tachDiaChi tên quận cũ trơn (soát vòng 1) | VS-NHAN-TEN-QUAN-CU-TRON |
+| tachDiaChi chữ loại sai | VS-TACH-SAI-LOAI |
+| C5 tự kiểm lệch | BV-BO-TU-KIEM-C5 |
+| không tự hỏi lại sau từ chối | VS-TU-HOI-LAI-SAU-TU-CHOI |
+| "Xem chỗ ghim" chỉ khi có toa_do | VS-XEM-CHO-GHIM-KHI-TOA-DO-NULL |
+| nhắc số nhà một lần | BV-BO-NHAC-SO-NHA |
+| chip không hiện mã | VS-CHIP-HIEN-MA |
+| rời ô Phường → về giá trị cũ | BV-ROI-O-GIU-CHU-GO |
+| E2 đồng hồ chờ lượt tự tắt | BV-DONG-HO-CHO-KHONG-TAT |
+| E3 dừng khi trạng thái lạ | BV-GIAO-LA-HOI-MAI · VS-GIAO-LA-DEM-NHIP (soát vòng 1) |
+| ô đường kiểm sau làm sạch (soát vòng 1) | VS-DUONG-CHI-DAU-PHAY |
+| nút GPS không bấm lặp | VS-GPS-BAM-LAP |
+| Bỏ vị trí xoá mã | BV-BO-VI-TRI-GIU-MA |
+`node viec/KH-MUA-3/dot_bien_tay.js --trinh-duyet` → 22/22 BẮT ĐƯỢC, "TẤT CẢ ĐỘT BIẾN BỊ BẮT" (12 thuần + 10 trình duyệt; VS-DUONG-CHI-DAU-PHAY chạy lại sau ea36e0a: 180·3).
+
+## Kiểm
+- `cong_cu/thu_KHMUA3.js` đủ Chromium 360 · 390 · 430: **183 đạt · 0 hỏng** (80f2e6a; ea36e0a CHI_CA=chu-390 79·0) · KHONG_TRINH_DUYET=1: 54 đạt · 0 hỏng.
+- `cong_cu/thu_KHMUA2.js` Chromium 214 · 0; KHONG_TRINH_DUYET=1 41 · 0 (bản HEAD; bản gốc trên code PR: cổng `chay` chạy — ĐẠT).
+- `node kiem_tra_truoc_khi_giao.js --day-du` (Chromium + dựng app, 80f2e6a): **78 đạt · 0 hỏng**; mọi 51 bài thu_*.js xanh, K2d bản dựng chỉ gọi /api/kh, /api/nd.
+- So ảnh G4: `so_anh/d1–d4_390.png`, `so_anh/cap_d1–d4.png`; đối chiếu `doi_chieu_demo.md`.
+- Thử tay cho chủ quán (điện thoại): (1) Thanh toán → Giao tận nơi → bấm "Lấy địa chỉ giao hàng bằng vị trí của tôi" ở nhà → thấy ô xanh "Đã định vị", Tính phí → "Cách quán X km" + "Xem vị trí trên bản đồ" đúng nhà;
+  (2) ô Phường gõ "kim ma" → dòng vàng + 3 phường; (3) gõ "Ngõ 5 Láng Hạ" không số nhà → Tính phí lần đầu hiện nhắc, lần hai tính.

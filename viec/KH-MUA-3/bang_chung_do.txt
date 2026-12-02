@@ -1,5 +1,5 @@
 KH-MUA-3 — bằng chứng đỏ trên gốc (d9b9c4b = PHIEU: KH-MUA-3), chạy KHONG_TRINH_DUYET=1 trên bản xuất `git archive d9b9c4b` + bài thử của HEAD
-(phần trình duyệt chạy ở máy làm việc, kết quả ở trang_thai.md).
+(phần trình duyệt chạy ở máy làm việc, kết quả ở trang_thai.md mục "Kiểm").
 
 == cong_cu/thu_KHMUA3.js (bài MỚI) trên gốc: 7 đạt · 51 hỏng (chạy lại sau soát vòng 1 — thêm ca tên quận cũ trơn) ==
   ✗ src/duLieu/phuongHaNoi.js · src/diaChiGiao.js · src/plusCode.js · src/viTri.js nạp được  — Cannot find module (4 ca chỉ có trên gốc → gốc 58 ca, HEAD 54 ca)
@@ -29,7 +29,12 @@ cong_cu/thu_KHMK1.js trên gốc:
   ✗ B6 (soát vòng 1) tachDiaChi: tên QUẬN / HUYỆN cũ trơn trùng tên phường mới … KHÔNG nhận làm phường
   ✗ E3 (soát vòng 1) chờ QR (nhịp 3 s) + trạng thái giao lạ → vẫn hỏi tới ~10 phút …  — 31 → 31 → 31
 58 đạt · 2 hỏng (CHI_CA=giao-la)
+  ✗ B3 (soát vòng 1) ô đường chỉ dấu phẩy: code trước vá = đột biến VS-DUONG-CHI-DAU-PHAY của dot_bien_tay.js (đặt lại `o.duong.trim()`) → thu_KHMUA3 Chromium 180 đạt · 3 hỏng
+    (3 ca B3 [360/390/430] "… ô đường chỉ dấu phẩy …") — ca bấm hai lần (ea36e0a); bản đầu của ca (bấm một lần) xanh oan vì lời nhắc số nhà chặn lần đầu → làm chặt.
+Cổng `chay` in CẢNH BÁO A16 "gốc in 5 ca ≠ 54": cổng dùng mốc d9b9c4b^ (cha của PHIEU) — cây đó chưa có viec/KH-MUA-3/phuong_hn.json nên bài dừng sớm (vẫn đỏ);
+bản xuất ở trên dùng d9b9c4b (có JSON) → 58 ca. Hai số đều đúng với cây của nó.
 
 SỐ CA cong_cu/thu_KHMUA3.js: 54
 SỐ CA cong_cu/thu_KHKHOP1.js: 53
 SỐ CA cong_cu/thu_KHMK1.js: 21
+SỐ CA cong_cu/thu_KHMUA2.js: 41
