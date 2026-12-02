@@ -48,7 +48,7 @@ const chuan = (d) => String(d).split('?')[0].replace(/:[A-Za-z_]+/g, ':x');
     // KH-MK-1: trường MỚI đã xin POS trên cửa đã có (co:false, moi:true) — cửa có trong hợp đồng nhưng các trường thì CHƯA (POS ghi vào → đổi co:true)
     const truongMoiChua = (m) => m.moi && m.truong.length > 0 && cuaHd.has(khoaCua(m)) && m.truong.every((t) => !(cuaHd.get(khoaCua(m)).tra || []).includes(t));
     const sai2 = ds.filter((m) => !m.co && ((cuaHd.has(khoaCua(m)) && !truongMoiChua(m)) || !m.viec_pos)).map((m) => m.ma);
-    k('KH-MK-1 khuôn "trường mới chờ POS" có mục thật: toi_co_pin (co:false, moi:true) trên GET /toi đã có trong hợp đồng, trường khach.co_pin chưa có', ds.some((m) => m.ma === 'toi_co_pin' && !m.co && truongMoiChua(m)));
+    k('KH-MUA-3 (hợp đồng v26 có khach.co_pin): toi_co_pin co:true, trường khach.co_pin có trong "tra" của GET /toi — hết "mới chờ POS"', ds.some((m) => m.ma === 'toi_co_pin' && m.co && !truongMoiChua(m) && (cuaHd.get(khoaCua(m)).tra || []).includes('khach.co_pin')));
     k('A2 mục "chưa có" (co:false) KHÔNG nằm trong hợp đồng và có viec_pos', sai2.length === 0, sai2.join(','));
     const sai3 = ds.filter((m) => m.co && m.moi && !m.viec_pos).map((m) => m.ma);
     k('A2 trường mới (moi:true) ghi viec_pos', sai3.length === 0, sai3.join(','));
