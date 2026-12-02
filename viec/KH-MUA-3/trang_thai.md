@@ -174,3 +174,65 @@ BÀI HỌC: bảng "Sửa vòng N" chỉ trỏ tới mục đã viết thật ·
 - So ảnh G4: `so_anh/d1–d4_390.png`, `so_anh/cap_d1–d4.png`; đối chiếu `doi_chieu_demo.md`.
 - Thử tay cho chủ quán (điện thoại): (1) Thanh toán → Giao tận nơi → bấm "Lấy địa chỉ giao hàng bằng vị trí của tôi" ở nhà → thấy ô xanh "Đã định vị", Tính phí → "Cách quán X km" + "Xem vị trí trên bản đồ" đúng nhà;
   (2) ô Phường gõ "kim ma" → dòng vàng + 3 phường; (3) gõ "Ngõ 5 Láng Hạ" không số nhà → Tính phí lần đầu hiện nhắc, lần hai tính.
+- Sau sửa vòng 2 (b04f8bb): `KHONG_TRINH_DUYET=1 npm test` 75 đạt · 0 hỏng; `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . d9b9c4b^ HEAD viec/KH-MUA-3`:
+```
+· miễn A11 (bài thử cũ sửa): cong_cu/thu_KHMUA2.js — … chỉ phần trình duyệt đổi
+· CẢNH BÁO A16: `cong_cu/thu_KHMUA3.js` chạy trên gốc in 5 ca ≠ 54 ca ở head — (giải thích ở bang_chung_do.txt: mốc d9b9c4b^ chưa có JSON, bài dừng sớm)
+✓ CỔNG CHẠY ĐẠT
+```
+
+## Nghiệm thu — đếm đủ (bài thử = cong_cu/thu_KHMUA3.js trừ khi ghi khác)
+| Mục | Bằng chứng |
+|---|---|
+| A1 | ca "A1 sha256", "A1 PHUONG_HN chép nguyên", "A1 126 mục / 51 / 75 / 526 / 198" |
+| A2 | 8 ca A2 (kim ma, có / không dấu + tiền tố, thanh liet, phuc tho, phuong liet, bắt đầu trước chứa, q < 2 · ≤ 8, tên cũ không chia + thị trấn) + Chromium "gõ kim ma" |
+| A3 | 2 ca thuần tenCuBiChia / chuChia + Chromium "dòng vàng ĐẦU", "không chọn được, <mark>" |
+| B1 | Chromium thứ tự khối, câu chủ quán, nút ≥ 48px, maxLength / autocomplete, combobox aria, ↓ ↑ Enter, Esc, chạm ngoài; CSS 2 ca |
+| B2 | Chromium "rời ô → về giá trị cũ", "nút xoá ≥ 44px", "nút xoá → bỏ chọn", "xoá chữ → bỏ chọn" |
+| B3 | 3 ca ghepDiaChi (mã cuối, ≤ 200 — dài nhất 173) + Chromium thân dạng (a), ô đường < 3, ô chỉ dấu phẩy; đọc nguồn "MỘT hàm" |
+| B4 | Chromium "Phường trống → vẫn tính phí" |
+| B5 | 2 ca coSoNha (6 ca phiếu + 15 ca thêm) + Chromium lần đầu nhắc / lần hai tính / sửa ô đếm lại / có số gọi ngay / đã định vị không nhắc |
+| B6 | 6 ca tachDiaChi (có / không mã, có / không "Phường", không dấu, chữ loại sai, tên quận cũ trơn, chuỗi cũ, ghép ↔ tách), nhanChip, kh_dia_chi_giao giữ chữ ký; Chromium hồ sơ điền ô, chip không mã + biểu tượng ngắm, chip có mã → Đã định vị không hỏi vị trí |
+| C1 | 2 ca phiếu + 3 ca OLC encoding.csv + số sai + MA_PLUS_CUOI |
+| C2 | 5 ca giả geolocation + "chỗ DUY NHẤT, không Capacitor"; Chromium im lặng 16,5 s |
+| C3 | dinhVi; không localStorage (nguồn + Chromium kho); Chromium đang lấy / bấm lặp, ô xanh, từ chối không tự hỏi lại, sai số 150 m, không geolocation |
+| C4 | Chromium "Cách quán 3,2 km", bản đồ theo gps rồi toa_do, Bỏ vị trí giữ chữ + thân sau không mã, chip có mã chưa báo phí không bản đồ |
+| C5 | lechXa thuần + Chromium lệch 500 m → bỏ mã, tính lại theo chữ; mã chip không tự kiểm |
+| D1 | hợp đồng = v26 chép nguyên; canTuPos (bao-phi, co_pin); thu_KHKHOP1 / thu_KHMK1 ca sửa đỏ trên gốc |
+| D2 | docToaDo 10 ca; docBaoPhi giữ nguyên (chỗ đặt: Lệch 1, Câu hỏi 3) |
+| D3 | duongBanDo + Chromium hiện / ẩn theo toa_do, theo báo phí mới, không lặp khi đã định vị (dạng đường dẫn: Lệch 2, Câu hỏi 2) |
+| E1 | Lệch 7 (không sửa code) |
+| E2 | Chromium "về 0 → Tính phí giao", "nhịp 1 giây tự tắt", "bấm được" |
+| E3 | Chromium giao-la (dừng), giao-la-cho-qr (đếm theo thời gian), giao-biet (vẫn hỏi) |
+| F | khoá mới sửa được, chữ chủ quán / câu lỗi, khoá cũ đổi chữ, kiemDanhMuc sạch; Chromium data-nd |
+| G1 | bài mới đỏ trên gốc 7·51 → xanh 54 (không trình duyệt) / 183 (Chromium) |
+| G2 | ca thuần cũ xanh nguyên văn (cổng chạy bản gốc thu_KHMUA2 trên code PR: ĐẠT); thu_KHTOPPING1 không phải sửa (157·0) |
+| G3 | 22 đột biến, 22 bắt |
+| G4 | so_anh/ 4 trạng thái + 4 cặp (390) |
+| G5 | npm test 75·0, --day-du 78·0, cổng chay ĐẠT; K9 xanh; K10: dòng nợ tệp dữ liệu (Câu hỏi 1) |
+| G6 | ngoài máy — CHƯA KIỂM |
+
+## Bài học (bước 11)
+1. **Tên hành chính cũ trùng tên mới** (soát vòng 1: "Đống Đa" trơn bị nhận là Phường Đống Đa) — đã KHOÁ bằng ca thu_KHMUA3 B6 (đỏ trước vá). NGUYÊN TẮC đề xuất KHUON_LOI.md
+   (ngoài Phạm vi): "Tên cũ trùng tên mới — Đã gây: KH-MUA-3 vòng 1 · Dấu hiệu: so khớp tên đơn vị không kèm loại · Chặn: tên trơn trùng quận / huyện cũ không nhận; ca thử".
+2. **Đếm nhịp thay vì đếm thời gian** (E3, soát vòng 1) — KHOÁ: ca giao-la-cho-qr. Không mở nguyên tắc riêng (một lần).
+3. **Ca thử xanh oan vì lớp chặn khác đứng trước** (",,," bị lời nhắc số nhà chặn lần đầu — đột biến sót) — NGUYÊN TẮC đề xuất: ca thử một điều kiện phải đi qua mọi lớp chặn khác.
+4. **Nhãn ca thử nói sai điều regex kiểm** (soát vòng 2) — NGUYÊN TẮC đề xuất: không đổi nhãn bài cũ để "khớp"; KHOÁ đề xuất (ngoài Phạm vi): ca "Cấm" quét cả src/, không danh sách tệp cứng.
+5. **Giấy tờ trỏ tới thứ chưa có** (so_anh, mục Kiểm — soát vòng 1, 2) — KHOÁ đề xuất (tu_chay/ đóng băng): cổng đòi mọi `so_anh/…` trong doi_chieu_demo.md có thật.
+6. **Bấm theo toạ độ (`force: true`) rơi vào thanh điều hướng** khi khối dài hơn — NGUYÊN TẮC cho bài thử trình duyệt: nút có thể bị che → `dispatchEvent('click')`.
+7. **Kho nông** làm bài đọc lịch sử git đỏ — đã có trong skill bước 1.3; BỎ.
+8. **Người gác** chặn 9 lần B-PHANTICH (nối lệnh chạy script với lệnh khác), 3 lần B-BIMAT-CHU (tệp có cụm bí mật chưa commit / chữ trong lệnh), 1 SED-I, 1 GIT-CHECKOUT,
+   2 B-CHUONGTRINH (vòng lặp chờ) — đều đúng luật; BỎ.
+9. **K10 với dữ liệu tĩnh** — KHOÁ đề xuất: `ha_no_chu.js` ngoại lệ có tên cho `src/duLieu/` (Câu hỏi 1).
+
+## Báo cáo 7 mục
+- **VIỆC:** KH-MUA-3 — địa chỉ giao 3 ô (đường · Phường / Xã mới, gõ cả tên cũ · Tòa) + nút lấy vị trí → Plus Code cuối dia_chi + "Xem chỗ ghim" (v26) + E2 / E3.
+- **ĐÃ SỬA:** src/duLieu/phuongHaNoi.js (mới, 126 mục), src/diaChiGiao.js (mới), src/plusCode.js (mới), src/viTri.js (mới), src/components/KhoiGiao.jsx, src/giaoDien/giao_hang.css,
+  src/noiDung/nd/giaoHang.js (+28 khoá, 4 khoá đổi chữ, mục khoá gh.dvhc), src/dungDatDon.js (E3), src/kiemKhop/canTuPos.js, thiet_ke/HOP_DONG_API_KH.md (v26), cong_cu/no_chu_cung.txt.
+  ~390 dòng app (ngân sách ~380) + dữ liệu 133 dòng.
+- **BÀI THỬ:** thu_KHMUA3 mới (đỏ 7·51 → 54 / 183 xanh); thu_KHKHOP1, thu_KHMK1 sửa ca co_pin (đỏ trên gốc); thu_KHMUA2 chỉ phần trình duyệt (214·0); 22/22 đột biến; npm test 75·0; --day-du 78·0; cổng chay ĐẠT.
+- **ĐÃ RÀ K4:** gửi dia_chi 1 chỗ (ghepDiaChi), gọi vị trí 1 chỗ (viTri.js), đọc toa_do 1 chỗ (docToaDo); hiện địa chỉ: chip (nhanChip) đã xử lý; Don.jsx + "Ahamove hiểu là" còn hiện nguyên → Phát hiện 1, 8.
+- **CHƯA KIỂM:** G6 điện thoại thật (Safari, Zalo chặn vị trí, hộp xin quyền iOS so với chốt 16 s), Ahamove thật (km, chỗ ghim); vị trí thật trong Chromium (máy giả http://kh.test không bảo mật
+  → vị trí giả tiêm vào trang); ảnh 360 / 430; Câu hỏi 1–3 chờ chat; soát vòng 2 KHÔNG ĐẠT vì giấy tờ — đã sửa, chưa có vòng 3.
+- **GIT:** nhánh viec/KH-MUA-3, commit 2f57788 … HEAD dưới, đã push. Không merge, không PR.
+- **BÀI HỌC:** mục trên (1, 3, 4, 5, 9 là đề xuất ngoài Phạm vi cho chat).
