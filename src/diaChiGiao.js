@@ -93,7 +93,7 @@ const DUOI_TINH = new RegExp(`,?\\s*(?:(?:tp|thanh pho)\\.?\\s*)?${boDau(TINH)}\
 const DAU_LOAI = /^(?:phuong|xa|thi tran)\s+/;
 const HUYEN_CU = new Set(PHUONG_HN.flatMap((p) => p.cu.map((c) => boDau(c[3]))));
 /** Ngược ghepDiaChi: chữ địa chỉ (hồ sơ, chip đã giao) → { duong, phuong (mục | null), ma }. Không tách được → cả chuỗi vào đường (cắt 120). */
-export function tachDiaChi(s) {
+export function tachDiaChi(s, toiDa = DUONG_TOI_DA) {
   let con = String(s == null ? '' : s).normalize('NFC').trim(), ma = '';
   const m = MA_PLUS_CUOI.exec(con);
   if (m) { ma = m[1].toUpperCase(); con = con.slice(0, m.index).trim().replace(/,$/, ''); }
@@ -107,10 +107,18 @@ export function tachDiaChi(s) {
     if (i < 0 && loai) { i = TEN.indexOf(cuoi.slice(loai[0].length)); if (i >= 0 && loai[0].trim() !== boDau(TEN_LOAI[PHUONG_HN[i].loai])) i = -1; }
     if (i >= 0) { phuong = PHUONG_HN[i]; con = con.slice(0, phay); }
   }
-  return { duong: sachDuong(con).slice(0, DUONG_TOI_DA), phuong, ma };
+  return { duong: sachDuong(con).slice(0, toiDa), phuong, ma };
 }
-/** Chữ trên chip địa chỉ đã giao: "<đường>, <Phường …>" — không mã, không tỉnh. */
-export const nhanChip = (s) => { const t = tachDiaChi(s); return [t.duong, tenDayDu(t.phuong)].filter(Boolean).join(', '); };
+/** Chữ địa chỉ cho khách xem (chip đã giao, Chi tiết / Lịch sử đơn): "<đường>, <Phường …>" — không mã, không tỉnh; không cắt chữ dài. */
+export const nhanChip = (s) => { const t = tachDiaChi(s, Infinity); return [t.duong, tenDayDu(t.phuong)].filter(Boolean).join(', '); };
+/** Bỏ Plus Code ở CUỐI chữ địa chỉ (khách không cần thấy) cùng dấu phẩy / khoảng trắng thừa — hộp "Ahamove hiểu là". */
+export function boMaCuoi(s) {
+  const t = String(s == null ? '' : s).trim(), m = MA_PLUS_CUOI.exec(t);
+  return m ? t.slice(0, m.index).trim().replace(/,$/, '') : t;
+}
+const DAU_HUYEN = /^(?:(?:quan|huyen|thi xa)\s+|[qh]\.\s*)/;
+/** true khi ô đường có một đoạn SAU dấu phẩy là tên quận / huyện / thị xã cũ (kèm hay không chữ "Quận / Huyện / Thị xã / Q. / H.") — địa chỉ kiểu cũ, cần chọn Phường / Xã mới. */
+export const coTenHuyenCu = (duong) => String(duong || '').split(',').slice(1).some((d) => { const x = boDau(d); return HUYEN_CU.has(x) || HUYEN_CU.has(x.replace(DAU_HUYEN, '')); });
 
 // ── Toạ độ ──
 const so = (x) => typeof x === 'number' && Number.isFinite(x);
