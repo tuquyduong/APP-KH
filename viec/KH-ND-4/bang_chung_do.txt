@@ -23,6 +23,6 @@ Bài CŨ cong_cu/thu_KHUI5e.js (sửa 1 chỗ — cùng cách: chuẩn hoá bả
 bản CHƯA sửa chạy trên code đã vá chuỗi: 120 đạt · 1 hỏng (✗ C1 nội dung 11 dịp chép nguyên từ demo); bản đã sửa: 121 đạt · 0 hỏng (có trình duyệt), 72 đạt · 0 hỏng (KHONG_TRINH_DUYET=1).
 Xanh trên gốc (bài chỉ nới điều kiện, chữ gốc đang có "rượu" đúng với demo).
 
-SỐ CA thu_KHND4: 20
-SỐ CA thu_KHND3d: 33
-SỐ CA thu_KHUI5e: 72
+SỐ CA cong_cu/thu_KHND4.js: 20
+SỐ CA cong_cu/thu_KHND3d.js: 33
+SỐ CA cong_cu/thu_KHUI5e.js: 72
