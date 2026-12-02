@@ -31,3 +31,28 @@
   (`vkd.r.le`, `vkd.rg.le`, `vkd.tao.le`, `vkd.tm.le`, `vkd.gt.le`, `vkd.tet.le`, `vkd.tt.le`, `vkd.dn.le`, `vkd.dn.cach`, `vkd.dn.khan`, `vkd.vl.le`, `vkd.gio.le`),
   thì khách vẫn thấy chữ cũ có "rượu" cho tới khi sửa bản đó ở /admin (Chế độ sửa → Văn khấn). Việc này máy không làm được — chat sẽ hướng dẫn từng bước.
   Cách kiểm nhanh: mở /admin → bản nháp / phiên bản hiện hành → tìm chữ "rượu" ở màn Văn khấn.
+
+## Báo cáo 7 mục
+- **VIỆC**: KH-ND-4 — bỏ "rượu" khỏi lễ vật / cách sắp lễ / lời khấn Văn khấn (App Store 9+); "rượu nếp" Đoan ngọ → "nếp cẩm".
+- **ĐÃ SỬA**: `src/noiDung/nd/tienIch.js` (12 chuỗi mặc định `vkd.*`, 11 dòng, chỉ bỏ đúng chữ rượu); `cong_cu/thu_KHND4.js` (mới, 20 ca); `cong_cu/thu_KHND3d.js` + `cong_cu/thu_KHUI5e.js`
+  (chuẩn hoá chuỗi gốc / bảng demo có "rượu" trước khi so — xem Câu hỏi). Không đổi logic, khoá danh mục, `tracNghiem.json`, `thiet_ke/**`.
+- **BÀI THỬ**: `thu_KHND4.js` đỏ trên gốc 5 đạt · 15 hỏng → xanh 20 đạt · 0 hỏng (`SỐ CA thu_KHND4: 20`; thuần, không trình duyệt). `thu_KHND3d` 33 / `thu_KHUI5e` 72 ca (KHONG_TRINH_DUYET=1).
+  `npm test` đầy đủ: 73 đạt · 2 hỏng lúc đầu (`thu_KHND3e` — kho nông thiếu lịch sử, hết sau `--unshallow`; `thu_KHUI5e` C1 — đã sửa) → sau sửa cả hai xanh riêng (43 / 121 ca);
+  `node kiem_tra_truoc_khi_giao.js --day-du`: 78 đạt · 0 hỏng (lần đầu 77/1 — chập chờn khi chạy trùng với cổng `tinh`, lần chạy lại sạch).
+  Nghiệm thu: **A1** — `thu_KHND4` 12 ca "giá trị `<khoá>` đúng" + ca không còn "rượu" + ca đối chiếu `chu_goc.json`; `grep -i rượu src/noiDung/nd/tienIch.js` chỉ còn dòng 137 `han: "Đồ chiên rán, rượu, thức khuya."`;
+  `git diff --word-diff` chỉ bỏ chữ rượu (+ "Nếp cẩm"/"nếp cẩm") · **A2** — `thu_KHND4` (đỏ trên gốc, 44 khoá, dòng theo mùa, sha256 `tracNghiem.json` = `c7756a5b…c441d`) · **A3** — mục "Nhắc chủ quán" ở trên ·
+  **A4** — `npm test`, `--day-du` xanh như trên; cổng `tinh` chỉ còn A19; cổng `chay` + `HEAD ĐÃ KIỂM`: dòng cuối file; K10 không tăng (`src/noiDung/**` được miễn, không thêm chữ cứng vào mã khác).
+- **ĐÃ RÀ K4**: `grep -rni rượu src public index.html` (NFC kiểm cả dạng tổ hợp) → chỉ `tienIch.js` dòng `han:` + `tracNghiem.json` (giữ theo phiếu); các bài thử khác ghim chữ Văn khấn: `thu_KHND3c/3d/3e`, `thu_KHUI5e`, `thu_KHUI5f` — xanh sau sửa.
+- **CHƯA KIỂM**: (1) chữ đang hiện cho khách nếu chủ quán từng lưu Văn khấn ở /admin (A3, máy không đọc được kho `/api/nd`); (2) không so ảnh demo ↔ app (không đổi bố cục, chỉ đổi chữ; demo còn "rượu" — xem Phát hiện);
+  (3) không chạy trên điện thoại; (4) `thiet_ke/` (demo, đặc tả) chưa cập nhật — ngoài Phạm vi; (5) cổng A11 có thể đòi mục `## Bài thử cũ sửa` (xem Câu hỏi) — cổng `tinh` hiện không báo A11.
+- **Chủ quán thử tay (≤ 3 thao tác)**: (1) mở app → Kế hoạch & tiện ích → Văn khấn → "Mùng 1 & Rằm" → xem lễ vật: thấy "Trà, nước sạch", không có "rượu"; (2) Tết Đoan ngọ → lễ vật "Nếp cẩm", bài khấn "hương hoa, nếp cẩm, hoa quả";
+  (3) Trắc nghiệm / Theo mùa vẫn còn lời khuyên TRÁNH rượu (đúng ý, không xoá).
+- **GIT**: nhánh `viec/KH-ND-4`, đã push, không merge, không PR. Máy đã `git fetch --unshallow` (chỉ tải lịch sử).
+- **BÀI HỌC**: xem dưới.
+
+## Bài học
+- **KHOÁ** (đã làm trong `thu_KHND4.js`): 12 giá trị mặc định ghim nguyên chuỗi + không còn "rượu" trong `vkd.*` + đối chiếu ảnh chụp gốc bằng luật chủ quán + `tracNghiem.json` sha256.
+- **NGUYÊN TẮC** (đề xuất, ngoài Phạm vi — chat soát duyệt mục K-mới): "Đổi chữ mặc định trong danh mục phải `grep` TOÀN KHO tìm mọi bài thử ghim chữ cũ (`chu_goc.json`, bảng demo, ảnh mẫu) TRƯỚC khi sửa — không chỉ `src/`."
+  Đã gây: KH-ND-4 — 2 bài cũ (`thu_KHND3d`, `thu_KHUI5e`) đỏ vì ghim chữ "rượu" từ `chu_goc.json` / demo; phiếu chỉ liệt kê `tienIch.js`, bài cũ phải sửa mới thấy. Gợi ý: phiếu đổi chữ nên có sẵn mục `## Bài thử cũ sửa`.
+- **KHOÁ đề xuất** (ngoài Phạm vi): bộ kiểm báo sớm khi `git rev-parse --is-shallow-repository` = true mà bài thử cần lịch sử (`thu_KHND3e`) — thay vì đỏ khó hiểu; hoặc bài đó tự `BỎ QUA` khi kho nông.
+- **BỎ**: `--day-du` đỏ 1 ca lần đầu do chạy trùng cổng `tinh` — chỉ một lần, chạy lại sạch.
