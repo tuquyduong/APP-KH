@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<link rel="stylesheet" href="../../src/giaoDien/demo_1.css"><link rel="stylesheet" href="../../src/giaoDien/giaoDien.css"><link rel="stylesheet" href="../../src/giaoDien/giao_hang.css">
+<style>
+body{display:block;background:var(--cream)}
+.man{width:390px;padding:16px 18px 24px;background:var(--cream)}
+.ico{display:inline-block;width:16px;height:16px;flex:none}
+/* ---- phần MỚI đề xuất (chỉ màu / biến demo) ---- */
+.gh-gps{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:none;border-radius:12px;background:var(--pink-dark);color:#fff;
+  font-family:inherit;font-size:14px;font-weight:700;padding:12px 14px;cursor:pointer}
+.gh-gps-phu{font-size:12px;line-height:1.5;color:var(--muted);margin:6px 2px 0;text-align:center}
+.gh-hoac{display:flex;align-items:center;gap:10px;margin:14px 0 2px;font-size:12px;color:var(--muted)}
+.gh-hoac::before,.gh-hoac::after{content:"";flex:1;height:1px;background:var(--line)}
+.gh-da{display:flex;align-items:center;gap:8px;background:#E9F6EE;border-radius:12px;padding:10px 12px;color:var(--mint-dark);font-size:13.5px;font-weight:700}
+.gh-da span{flex:1}
+.gh-da button{border:none;background:none;color:var(--pink-dark);font:inherit;font-size:13px;font-weight:700;min-height:44px;padding:0 2px}
+.gh-bao{font-size:12.5px;line-height:1.5;color:var(--pink-deep);font-weight:600;margin-top:8px;display:flex;gap:6px}
+.bat::after{content:" *";color:var(--pink-dark)}
+.gh-ds{background:#fff;border:1px solid var(--line);border-radius:12px;margin-top:6px;box-shadow:0 6px 18px rgba(122,38,71,.12);overflow:hidden}
+.gh-ds div{padding:10px 12px;border-top:1px solid var(--line);font-size:14px;color:var(--ink)}
+.gh-ds div:first-child{border-top:none}
+.gh-ds small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.gh-ds mark{background:#fde8ee;color:inherit;border-radius:3px}
+.gh-ds .gh-ds-bao{background:#FFF1E8;font-size:12.5px;line-height:1.5;color:var(--ink)}
+.gh-da-wrap{background:#E9F6EE;border-radius:12px;padding:4px 12px 10px}
+.gh-da-wrap .gh-da{padding:6px 0 0;background:none}
+.gh-da-wrap .gh-ghim{margin-top:0}
+.gh-ghim{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:13px;font-weight:700;color:var(--pink-dark);text-decoration:none;min-height:32px}
+.o-chon{position:relative}
+.o-chon::after{content:"";position:absolute;right:14px;top:50%;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-70%) rotate(45deg)}
+.gh-khoi input.gh-o-loi{border-color:var(--pink-dark)}
+</style></head><body>
+<div class="man" id="m"></div>
+<script>
+const PIN='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>';
+const GPS='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>';
+const OK='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+const WARN='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18v.5"/></svg>';
+const s=+new URLSearchParams(location.search).get('s')||1;
+const nut=`<button class="gh-gps">${GPS}Lấy địa chỉ giao hàng bằng vị trí của tôi</button>
+<p class="gh-gps-phu">Vị trí chỉ dùng để giao hàng — hãy bấm khi bạn đang ở nơi nhận hàng. Định vị chính xác giúp đơn được giao đúng nơi, đúng phí.</p>`;
+const da=(km)=>`<div class="gh-da-wrap"><div class="gh-da">${OK}<span>Đã định vị${km?' · Cách quán '+km+' km':''}</span><button>Bỏ vị trí</button></div><a class="gh-ghim" href="#">${PIN}Xem vị trí trên bản đồ ›</a></div>`;
+const duong=(v,loi)=>`<div class="pf-row"><label class="bat">Số nhà, ngõ / ngách, tên đường</label><input ${loi?'class="gh-o-loi"':''} value="${v}" placeholder="VD: 12 ngõ 74/3 Trường Chinh"></div>`;
+const phuong=(v,ds,goiY=true)=>`<div class="pf-row"><label>Phường / Xã</label><div class="o-chon"><input value="${v}" placeholder="Gõ tên phường, kể cả tên cũ"></div>${ds||''}${goiY&&!ds?'<small>Hà Nội có 126 phường / xã mới từ 01.07.2025 — gõ tên cũ cũng tìm ra.</small>':''}</div>`;
+const toa=(v)=>`<div class="pf-row"><label>Tòa, tầng, phòng (cho tài xế)</label><input value="${v}" placeholder="VD: Tòa B, tầng 5, P.502"></div>`;
+const nguoi=`<div class="pf-row"><label>Người nhận</label><div class="gh-nguoi"><input value="Chị Linh"><input value="0912 345 678"></div></div>`;
+const chip=`<div class="gh-chip-hang"><button class="gh-chip">${PIN}12 ngõ 74/3 Trường Chinh, Phường Khương Đình</button></div>`;
+const tinh=`<button class="ghost-btn gh-tinh">Tính phí giao</button>`;
+let h='';
+if(s===1) h=nut+chip+`<div class="gh-hoac">hoặc nhập địa chỉ</div>`+duong('')+phuong('')+toa('')+nguoi+tinh;
+if(s===2) h=nut+`<div class="gh-hoac">hoặc nhập địa chỉ</div>`+duong('25 Liễu Giai')+phuong('kim ma',`<div class="gh-ds">
+ <div class="gh-ds-bao">Phường <b>Kim Mã</b> cũ nay chia vào 3 phường dưới. <b>Không chắc nhà mình thuộc phường nào?</b> Bấm nút lấy vị trí ở trên, hoặc để trống ô này — tài xế vẫn tìm theo số nhà, tên đường.</div>
+ <div><b>Phường Giảng Võ</b><small>gồm một phần phường <mark>Kim Mã</mark> cũ (Ba Đình)</small></div>
+ <div><b>Phường Ba Đình</b><small>gồm một phần phường <mark>Kim Mã</mark> cũ (Ba Đình)</small></div>
+ <div><b>Phường Ngọc Hà</b><small>gồm một phần phường <mark>Kim Mã</mark> cũ (Ba Đình)</small></div></div>`,false)+toa('');
+if(s===3) h=da('1,9')+duong('Ngách 74/3 Trường Chinh')+phuong('Phường Khương Đình')+toa('Nhà số 12, tầng 3')+nguoi+`<div class="gh-phi"><div><b>Phí giao 18.000đ</b><small>1,9 km · giữ giá tới 21:05</small></div><button class="gh-doi">Đổi</button></div>`;
+if(s===4) h=nut+`<div class="gh-bao" role="alert">${WARN}<span>Chưa lấy được vị trí chính xác. Bạn vui lòng nhập địa chỉ bên dưới.</span></div><div class="gh-hoac">hoặc nhập địa chỉ</div>`+duong('Ngõ 5 Láng Hạ',true)+`<div class="gh-bao" role="alert">${WARN}<span>Thêm số nhà (vd 12, 12A) để tài xế tìm đúng cửa và tính đúng phí — hoặc bấm nút lấy vị trí ở trên.</span></div>`+phuong('Phường Giảng Võ')+toa('')+tinh;
+document.getElementById('m').innerHTML=`<div class="sec-head"><h2>Giao đến</h2></div><div class="card pf-card gh-khoi">${h}</div>`;
+</script></body></html>
