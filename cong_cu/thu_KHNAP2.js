@@ -35,7 +35,7 @@ const docMau = (txt) => {
 
 // Gói nạp POS giả — thứ tự quầy CỐ Ý không theo số tiền: 200K thưởng 10K, 100K thưởng 5K, 50K không thưởng.
 const GOI = [{ ma: 2, ten: 'Gói 200K', tra: 200000, vao: 210000 }, { ma: 1, ten: 'Gói 100K', tra: 100000, vao: 105000 }, { ma: 3, ten: 'Nạp 50K', tra: 50000, vao: 50000 }];
-const GOI_DAI = [{ ma: 7, ten: 'Gói nạp thành viên vàng mùa lễ hội 2026', tra: 10000000, vao: 11000000 }, ...GOI.slice(1)]; // tên 40 ký tự, số 10.000.000đ
+const GOI_DAI = [{ ma: 7, ten: 'Gói nạp thành viên vàng mùa lễ hội 2026.', tra: 10000000, vao: 11000000 }, ...GOI.slice(1)]; // tên 40 ký tự, số 10.000.000đ
 const HANG = [{ id: 2, ten: 'Vàng', phan_tram: 3, phan_tram_nhom_dac_biet: 4, chi_cap: false, goi: [{ so_thang: 3, gia: 295000 }], thu_bac: 2, gia_the: 100000, thu_tu: 2, quyen_loi: [] }];
 const MENU = [
   { ma: 'TLB', ten: 'Trà Lục Bảo', nhom: 'Trà Đông Y', gia: 30000, con_hang: true, ton_cu: false, ton_luc: null, gia_hang: [] },
@@ -62,7 +62,7 @@ const BAT_ND = (o) => JSON.stringify({ so_ban: 3, gia_tri: o });
     k('A3 Menu.jsx: không ô chọn (radio), không sắp xếp lại gói', !/radio|aria-checked/.test(menu) && !/dsGoi\.(slice\()?[^;]*\.sort\(|\.sort\([^)]*\)[^;]*dsGoi/.test(menu));
     k('A3 Menu.jsx: thẻ gói dùng lại lớp vt-goi, chữ vt.goi.so / vt.goi.thuong / vt.goi.nho, nhãn thưởng từ thuongGoi', /vt-goi/.test(menu) && /vt\.goi\.so/.test(menu) && /vt\.goi\.thuong/.test(menu) && /vt\.goi\.nho/.test(menu) && /thuongGoi\(/.test(menu));
     k('A4 Menu.jsx: nút Nạp gọi moNapGoi(mã gói)', /moNapGoi\(\w+\.ma\)/.test(menu) && /moNapGoi/.test(menu.split('export default function Menu')[1].split(')')[0]));
-    k("A4 App.jsx: <Menu … moNapGoi={(ma) => di(taoDuongDan('napvi', { goi: ma }))} />", /<Menu [^>]*moNapGoi=\{\(ma\) => di\(taoDuongDan\('napvi', \{ goi: ma \}\)\)\}/.test(app));
+    k("A4 App.jsx: <Menu … moNapGoi={(ma) => di(taoDuongDan('napvi', { goi: ma }))} />", /<Menu [^\n]*moNapGoi=\{\(ma\) => di\(taoDuongDan\('napvi', \{ goi: ma \}\)\)\}/.test(app));
   });
   await thu('A5', async () => {
     const demo = docTho('thiet_ke/app_kh_demo.html').replace(/data:[^"')\s]{100,}/g, '');
@@ -193,7 +193,7 @@ async function trinhDuyet(pw) {
     await doi(t, async () => co(t, '#catGrid .mn-nap'));
     await t.locator('#catGrid .mn-nap .vt-goi').nth(2).locator('.mn-nap-nut').click(); // gói 50K = mã 3
     k('A4 bấm Nạp ở nhóm đã chọn (gói 50K, mã 3) → /uudai/vi/nap?goi=3', await doiUrl(t, /^\/uudai\/vi\/nap\?goi=3$/), url(t));
-    await vaoMenu(t, '/uudai/vi?nap=1');
+    await t.goto('http://kh.test/uudai/vi?nap=1'); await t.waitForSelector('.phone');
     k('K5 luồng cũ Ví › Nạp tiền (bảng chọn gói ?nap=1) vẫn mở như cũ', await doiChu(t, '.bang-noi', /Chọn gói nạp/), await chu(t, '.bang-noi'));
   });
 
