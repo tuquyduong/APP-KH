@@ -14,6 +14,13 @@
 - **Tên miền tuquyduong.com (KH-CF-1):** chuyển sang dự án Cloudflare Pages `app-kh` **tối T6 04.12 sau giờ đóng cửa** (không sớm hơn — chưa muốn người lạ thấy App
   đang xây); KHÔNG xoá dự án `tuquyduong` (trang cũ) — chỉ gỡ tên miền, giữ làm đường lui; không làm màn "Sắp khai trương". Chat App KH soạn hướng dẫn bấm.
 - Chat App KH luôn báo chat App iPhone khi việc App KH có liên quan (chủ quán dặn 02.12).
+- **Chat soát cuối KH-MUA-3 (02.12) — 3 chỗ máy làm khác phiếu, chat chấp nhận:** (1) K10: tệp dữ liệu `src/duLieu/phuongHaNoi.js` (1661 chuỗi có dấu — tên phường)
+  được một dòng nợ riêng như `tracNghiem.js` (dữ liệu tĩnh, không phải chữ giao diện); (2) link bản đồ dạng `https://www.google.com/maps?q=<lat>,<lng>` (K2 chặn chữ
+  "api" đứng riêng) — vẫn miễn phí, không khoá; (3) `docToaDo` nằm ở `src/diaChiGiao.js` thay vì `giaoHang.js`.
+- **Demo Văn khấn:** bảng VK của `thiet_ke/app_kh_demo.html` + `thiet_ke/mau_man_to/mau_man_to.html` sửa theo quyết định 02.12 (rượu → trà; rượu nếp → nếp cẩm) —
+  KHÔNG phải lệch demo. Lời khuyên NÊN TRÁNH rượu ở Trắc nghiệm / theo mùa giữ nguyên.
+- **KH-MUA-4 (Sonnet, trước khai trương):** Chi tiết / Lịch sử đơn và hộp "Ahamove hiểu là" KHÔNG hiện mã vị trí; địa chỉ có tên quận / huyện cũ mà chưa chọn Phường
+  mới → dòng nhắc (không chặn).
 
 ## 01.12.2026
 - **App iPhone (KH-IOS, chủ quán chốt "1a 2a 3a" thư `thiet_ke/trao_doi/TRA_LOI_APPKH_IOS_01122026.md`; nộp Apple T2 07.12):** App KH làm 4 việc — KH-IOS-WEB-1 (khung `src/iphone.js` theo hợp đồng cầu nối v1, nhắc việc trên máy, link ngoài, không sw / không /admin trong khung; GỘP tối CN 06.12 cùng POS), KH-IOS-WEB-2 (xoá tài khoản +
