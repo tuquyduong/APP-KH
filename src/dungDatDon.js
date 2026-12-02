@@ -8,7 +8,7 @@ const MS_GOP = 600;          // đổi giỏ / mã liền tay: hỏi báo giá �
 const GIAY_HOI_QR = 3;       // đang chờ trả QR: hỏi trạng thái đơn mỗi ngần này giây
 const GIAY_HOI_DON = 10;     // đơn chưa xong: hỏi lại mỗi ngần này giây
 const GIAY_HOI_GIAO = 20;    // đơn giao tận nơi (KH-MUA-2) đã trả: hỏi lại mỗi ngần này giây tới khi giao xong / lỗi / huỷ
-const SO_LAN_GIAO_LA = 30;   // giao.trang_thai LẠ (App chưa biết): hỏi lại tối đa ngần này lần (≈ 10 phút) rồi dừng — khách tải lại tay (KH-MUA-3 E3)
+const SO_LAN_GIAO_LA = 30;   // giao.trang_thai LẠ (App chưa biết): hỏi lại trong ngần này lần × 20 giây (≈ 10 phút) rồi dừng — khách tải lại tay (KH-MUA-3 E3)
 
 /**
  * { bg, bgCu, dangTinh, loi, loiMa, datBg } — báo giá của POS cho giỏ + tuỳ chọn; `bat` false (chưa đăng nhập, giỏ có món hết…) → không hỏi. Đổi giỏ / mã → `bg` = null
@@ -58,10 +58,10 @@ export function dungTheoDoi(ma) {
   const la = giao && buocGiao(giao.trangThai).hien < 0 ? giao.trangThai || '?' : ''; // trạng thái giao lạ: đếm số lần hỏi lại, đổi trạng thái thì đếm lại
   useEffect(() => {
     if (ketThuc) return undefined;
-    let soLan = 0;
+    const batDau = Date.now(); // trạng thái lạ: dừng sau SO_LAN_GIAO_LA × 20 giây (đếm THỜI GIAN — đơn chờ QR hỏi mỗi 3 giây)
     const id = setInterval(() => {
       if (document.hidden) return;
-      if (la && ++soLan > SO_LAN_GIAO_LA) { clearInterval(id); return; }
+      if (la && Date.now() - batDau >= SO_LAN_GIAO_LA * GIAY_HOI_GIAO * 1000) { clearInterval(id); return; }
       dongHo.current = true; datLan((n) => n + 1);
     }, (nhanh ? GIAY_HOI_QR : giao ? GIAY_HOI_GIAO : GIAY_HOI_DON) * 1000);
     return () => clearInterval(id);

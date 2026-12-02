@@ -142,6 +142,10 @@ const CA_OLC = [[20.3700625, 2.7821875, '7FG49QCJ+2V'], [47.0000625, 8.0000625, 
     return [a.duong === 'Số 25 Liễu Giai' && a.phuong === P('Ngọc Hà') && a.ma === '' && b.phuong === P('Ngọc Hà') && b.duong === 'Số 25 Liễu Giai' && c.phuong === P('Phúc Thọ') && c.duong === 'Thôn 3'
       && d.duong === '25 Liễu Giai' && d.phuong === null && d.ma === MA, J([a.duong, b.duong, c.duong, d])];
   });
+  await thu('B6 (soát vòng 1) tachDiaChi: tên QUẬN / HUYỆN cũ trơn trùng tên phường mới (Đống Đa, Hoàn Kiếm, Hà Đông) KHÔNG nhận làm phường; có chữ "Phường" thì nhận', () => {
+    const a = DC.tachDiaChi('12 Nguyễn Chí Thanh, Láng Thượng, Đống Đa, Hà Nội'), b = DC.tachDiaChi('12 Hàng Bài, Hoàn Kiếm, Hà Nội'), c = DC.tachDiaChi('5 Quang Trung, Hà Đông'), d = DC.tachDiaChi('12 Hàng Bài, Phường Hoàn Kiếm, Hà Nội');
+    return [a.phuong === null && a.duong === '12 Nguyễn Chí Thanh, Láng Thượng, Đống Đa' && b.phuong === null && c.phuong === null && d.phuong === P('Hoàn Kiếm') && d.duong === '12 Hàng Bài', J([a, b.duong, c.duong])];
+  });
   await thu('B6 tachDiaChi: chuỗi cũ không tách được → cả chuỗi vào ô đường (cắt 120), phường rỗng', () => {
     const a = DC.tachDiaChi('12 nguyen hue q1'), b = DC.tachDiaChi('y'.repeat(250)), c = DC.tachDiaChi(''), d = DC.tachDiaChi(null), e = DC.tachDiaChi('12 Kim Mã, Xã Giảng Võ, Hà Nội');
     return [a.duong === '12 nguyen hue q1' && a.phuong === null && a.ma === '' && b.duong.length === 120 && c.duong === '' && d.duong === ''
@@ -398,6 +402,8 @@ async function trinhDuyet(pw) {
       await t.locator('.gh-doi').click(); await t.locator('.gh-dia-chi').fill('ab');
       const goi = await tinh(t, S, false);
       k(`B3 [${rong}] ô đường < 3 ký tự → báo lỗi ô, không gọi POS`, !goi && (await t.locator('.gh-dia-chi.gh-o-loi').count()) === 1);
+      await t.locator('.gh-dia-chi').fill(' , , , ');
+      k(`B3 [${rong}] (soát vòng 1) ô đường chỉ dấu phẩy / khoảng trắng → báo lỗi ô, không gọi POS`, !(await tinh(t, S, false)) && (await t.locator('.gh-dia-chi.gh-o-loi').count()) === 1);
     });
   }
 
@@ -513,6 +519,15 @@ async function trinhDuyet(pw) {
     const a = demHoi(S);
     await chay20(t, 4);
     k('E3 giao.trang_thai lạ → hỏi lại 20 s tối đa 30 lần rồi dừng (1 lần mở + ≤ 30)', a >= 25 && a <= 31 && demHoi(S) === a, `${a} → ${demHoi(S)}`);
+  });
+  them('giao-la-cho-qr', { gio: [], S0: { vi: [], donGiao: { ...DON('bay_len_troi'), tien_trinh: 'cho_tra', da_tra: 0, qr: { chuoi: '000201', het_han: '2026-10-30T21:40:00' } } } }, async ({ t, S }) => {
+    await mo(t, '/don/TQD77'); await doi(t, async () => (await t.locator('.gh-td').count()) === 1);
+    await chay20(t, 24);
+    const a = demHoi(S);
+    await chay20(t, 2);
+    const b = demHoi(S);
+    await chay20(t, 10);
+    k('E3 (soát vòng 1) chờ QR (nhịp 3 s) + trạng thái giao lạ → vẫn hỏi tới ~10 phút (đếm theo THỜI GIAN, không theo số nhịp), rồi dừng', b > a && a > 40 && demHoi(S) - b <= 3, `${a} → ${b} → ${demHoi(S)}`);
   });
   them('giao-biet', { gio: [], S0: { vi: [], donGiao: DON('dang_giao') } }, async ({ t, S }) => {
     await mo(t, '/don/TQD77'); await doi(t, async () => (await t.locator('.gh-td').count()) === 1);

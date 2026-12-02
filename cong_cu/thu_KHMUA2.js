@@ -197,7 +197,7 @@ const BP = (ma, them = {}) => ({ success: true, ma_bao_phi: ma, phi: 18000, km: 
   k("D1 '/giao/cai-dat' là cửa công khai (không gửi token)", /CUA_CONG_KHAI = \[[^\]]*'\/giao\/cai-dat'/.test(api));
   k('D1 K1b: api.js vẫn đúng 2 chỗ fetch(; không fetch ở tệp mới', (api.match(/fetch\(/g) || []).length === 2 && !/fetch\(/.test(docTho('src/giaoHang.js') + docTho('src/components/KhoiGiao.jsx')));
   const tatCaSrc = ['src/giaoHang.js', 'src/components/KhoiGiao.jsx', 'src/pages/ThanhToan.jsx', 'src/pages/TheoDoiDon.jsx', 'src/api.js', 'src/datDon.js'].map(docTho).join('\n');
-  k('Cấm: không gọi /giao/dia-chi, không gửi ma_goi_y, không bản đồ / toạ độ / trả khi nhận / hẹn giờ', !/giao\/dia-chi|ma_goi_y|toa_do|\blat\b|\blng\b|tra_khi_nhan|\bcod\b|hen_gio/i.test(boChuThich(tatCaSrc)) && tatCaSrc.length > 2000);
+  k('Cấm: không gọi /giao/dia-chi, không gửi ma_goi_y, không trả khi nhận / hẹn giờ; toạ độ / bản đồ KHÔNG ở 6 tệp này (KH-MUA-3: chỉ ở src/diaChiGiao.js — thu_KHMUA3)', !/giao\/dia-chi|ma_goi_y|toa_do|\blat\b|\blng\b|tra_khi_nhan|\bcod\b|hen_gio/i.test(boChuThich(tatCaSrc)) && tatCaSrc.length > 2000);
   const cua = (c) => C.CAN_TU_POS.filter((m) => m.cua === c);
   k('D2 canTuPos: GET /giao/cai-dat (token false) + POST /giao/bao-phi co:true; không còn dòng POST /gio/phi-giao', cua('GET /giao/cai-dat').some((m) => m.co && m.token === false) && cua('POST /giao/bao-phi').some((m) => m.co) && cua('POST /gio/phi-giao').length === 0);
   k('D2 canTuPos: /gio/bao-gia + /don khối giao, /don, /don/:ma trường giao co:true', cua('POST /gio/bao-gia').some((m) => m.viec_pos === 'KH-MUA-2' && m.co) && cua('POST /don').some((m) => m.viec_pos === 'KH-MUA-2' && m.co)

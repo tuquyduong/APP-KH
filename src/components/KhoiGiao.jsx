@@ -8,7 +8,7 @@ import { baoPhiGiao } from '../api.js';
 import { bayGio } from '../bayGio.js';
 import { dinhDangGia } from '../dinhDang.js';
 import { buocGiao, conHan, dinhDangKm, docBaoPhi, dsDiaChiDaGiao, duocTra, ghepGhiChu, gioPhut, kiemNguoiNhan, viecLoiGiao } from '../giaoHang.js';
-import { chuChia, chuCu, coSoNha, dinhVi, docToaDo, DUONG_TOI_DA, DUONG_TOI_THIEU, duongBanDo, ghepDiaChi, lechXa, nhanChip, tachDiaChi, tenCuBiChia, tenDayDu, timPhuong } from '../diaChiGiao.js';
+import { chuChia, chuCu, coSoNha, dinhVi, sachDuong, docToaDo, DUONG_TOI_DA, DUONG_TOI_THIEU, duongBanDo, ghepDiaChi, lechXa, nhanChip, tachDiaChi, tenCuBiChia, tenDayDu, timPhuong } from '../diaChiGiao.js';
 import { layViTriGiao } from '../viTri.js';
 import { nd, ndDau, ndHien } from '../noiDung/nd.js';
 import Chu from './Chu.jsx';
@@ -90,7 +90,7 @@ export function dungGiao(kh, { veCaiDat = () => {} } = {}) {
   };
   const thieuSo = !dv && nhacSo && !coSoNha(o.duong);
   const tinhPhi = () => {
-    const duong = o.duong.trim();
+    const duong = sachDuong(o.duong);
     if (dang || choDen > Date.now()) return;
     if (duong.length < DUONG_TOI_THIEU) { datLoi({ chu: nd('gh.diaChi.ngan'), viec: 'diaChi' }); return; }
     if (!dv && !nhacSo && !coSoNha(duong)) { datNhacSo(true); return; } // nhắc MỘT lần — bấm lần nữa vẫn tính (4a: không chặn chung cư / thôn xóm)

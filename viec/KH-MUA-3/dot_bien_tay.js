@@ -23,6 +23,7 @@ const DS = [
   ['VS-NGO-5-LA-SO-NHA', [[DC, '(?:ngo|ngach|', '(?:ngach|']]],
   ['VS-TOA-DO-NGOAI-KHUNG-VN', [[DC, 't.lat >= 8 && t.lat <= 24 && t.lng >= 102 && t.lng <= 110', 'true']]],
   ['VS-LUU-TOA-DO-VAO-MAY', [[K, '  const datViTri = (d) => { luotViTri.current++;', "  const datViTri = (d) => { try { localStorage.setItem('kh_vi_tri', JSON.stringify(d)); } catch { /* */ } luotViTri.current++;"]]],
+  ['VS-NHAN-TEN-QUAN-CU-TRON', [[DC, 'let i = HUYEN_CU.has(cuoi) ? -1 : TEN.indexOf(cuoi);', 'let i = TEN.indexOf(cuoi);']]],
   ['VS-TACH-SAI-LOAI', [[DC, "if (i >= 0 && loai[0].trim() !== boDau(TEN_LOAI[PHUONG_HN[i].loai])) i = -1;", '']]],
 ];
 const TRINH_DUYET = [
@@ -33,7 +34,10 @@ const TRINH_DUYET = [
   ['VS-CHIP-HIEN-MA', [[K, '{nhanChip(x.dia_chi)}</button>', '{x.dia_chi}</button>']]],
   ['BV-ROI-O-GIU-CHU-GO', [[K, 'onKeyDown={phim} onBlur={dong}', 'onKeyDown={phim} onBlur={() => datHl(-1)}']]],
   ['BV-DONG-HO-CHO-KHONG-TAT', [[K, 'if (choDen && Date.now() >= choDen) datChoDen(0); ', '']]],
-  ['BV-GIAO-LA-HOI-MAI', [[DD, 'if (la && ++soLan > SO_LAN_GIAO_LA)', 'if (false)']]],
+  ['BV-GIAO-LA-HOI-MAI', [[DD, 'if (la && Date.now() - batDau >= SO_LAN_GIAO_LA * GIAY_HOI_GIAO * 1000)', 'if (false)']]],
+  // soát vòng 1
+  ['VS-GIAO-LA-DEM-NHIP', [[DD, 'const batDau = Date.now();', 'let soLan = 0;'], [DD, 'if (la && Date.now() - batDau >= SO_LAN_GIAO_LA * GIAY_HOI_GIAO * 1000)', 'if (la && ++soLan > SO_LAN_GIAO_LA)']]],
+  ['VS-DUONG-CHI-DAU-PHAY', [[K, '    const duong = sachDuong(o.duong);', '    const duong = o.duong.trim();']]],
   ['VS-GPS-BAM-LAP', [[K, '    if (dangViTri) return;\n', '']]],
   ['BV-BO-VI-TRI-GIU-MA', [[K, 'boViTri: () => datViTri(null),', 'boViTri: () => { datLoiViTri(\'\'); },']]],
 ];

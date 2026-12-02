@@ -70,7 +70,8 @@ export const chuCu = (c, ten = c.ten) => nd(`gh.cu${c.biChia ? 'Mot' : ''}.${c.l
 /** Dòng đầu danh sách khi tên cũ bị chia (A3). */
 export const chuChia = (c, ten = c.ten) => nd('gh.chia', { loai: TEN_LOAI[c.loai], ten, n: c.n, moi: c.moi });
 
-const sachDuong = (s) => String(s || '').replace(/\s+/g, ' ').trim().replace(/[\s,]+$/, '');
+/** Chữ ô đường đã làm sạch (gộp khoảng trắng, bỏ dấu phẩy thừa cuối) — kiểm độ dài trên chữ này. */
+export const sachDuong = (s) => String(s || '').replace(/\s+/g, ' ').replace(/^[\s,]+|[\s,]+$/g, '');
 /** dia_chi gửi POST /giao/bao-phi (dạng (a)). `phuong` = mục PHUONG_HN hoặc null; `ma` = Plus Code hoặc ''. */
 export function ghepDiaChi({ duong, phuong, ma }) {
   return [sachDuong(duong), phuong ? tenDayDu(phuong) : '', TINH, ma || ''].filter(Boolean).join(', ');
@@ -90,6 +91,7 @@ export function coSoNha(duong) {
 
 const DUOI_TINH = new RegExp(`,?\\s*(?:(?:tp|thanh pho)\\.?\\s*)?${boDau(TINH)}\\s*$`);
 const DAU_LOAI = /^(?:phuong|xa|thi tran)\s+/;
+const HUYEN_CU = new Set(PHUONG_HN.flatMap((p) => p.cu.map((c) => boDau(c[3]))));
 /** Ngược ghepDiaChi: chữ địa chỉ (hồ sơ, chip đã giao) → { duong, phuong (mục | null), ma }. Không tách được → cả chuỗi vào đường (cắt 120). */
 export function tachDiaChi(s) {
   let con = String(s == null ? '' : s).normalize('NFC').trim(), ma = '';
@@ -101,7 +103,7 @@ export function tachDiaChi(s) {
   const phay = con.lastIndexOf(',');
   if (phay > 0) {
     const cuoi = boDau(con.slice(phay + 1)), loai = DAU_LOAI.exec(cuoi);
-    let i = TEN.indexOf(cuoi); // tên trơn (kể cả "Phương Liệt")
+    let i = HUYEN_CU.has(cuoi) ? -1 : TEN.indexOf(cuoi); // tên trơn (kể cả "Phương Liệt") — trừ tên trùng QUẬN / HUYỆN cũ (Đống Đa, Hoàn Kiếm…): đó là địa chỉ kiểu cũ
     if (i < 0 && loai) { i = TEN.indexOf(cuoi.slice(loai[0].length)); if (i >= 0 && loai[0].trim() !== boDau(TEN_LOAI[PHUONG_HN[i].loai])) i = -1; }
     if (i >= 0) { phuong = PHUONG_HN[i]; con = con.slice(0, phay); }
   }
