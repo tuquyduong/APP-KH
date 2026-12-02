@@ -7,7 +7,7 @@ import { MON } from '../noiDung/mon.js';
 import Man, { NutQR } from '../components/Man.jsx';
 import TrangTai from '../components/TrangTai.jsx';
 import MonO from '../components/MonO.jsx';
-import { Ico, En, DenLong } from '../components/BieuTuong.jsx';
+import { Ico, IcoVe, En, DenLong } from '../components/BieuTuong.jsx';
 import GvDem from '../components/GvDem.jsx';
 import { dungGia } from '../heThong.js';
 import Chu from '../components/Chu.jsx';
@@ -37,7 +37,7 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonMon, moQ
   // Menu được giữ trong cây nên hỏi lại menu mỗi lần khách BẤM tab Menu (lanVao tăng; menu lấy chưa quá 5 phút thì dungMenu bỏ qua); quay lại từ màn con thì giữ nguyên.
   const lanTruoc = useRef(lanVao);
   useEffect(() => {
-    if (lanTruoc.current !== lanVao) { lanTruoc.current = lanVao; (tai.dl ? ngam(tai.taiLai) : tai.taiLai()); } // đã có menu: lấy mới ngầm (KH-NHANH-2)
+    if (lanTruoc.current !== lanVao) { lanTruoc.current = lanVao; (tai.dl ? ngam(tai.taiLai) : tai.taiLai()); cuaGoiNap.napNeuCu(); } // đã có menu: lấy mới ngầm (KH-NHANH-2); gói nạp: bản lỗi / cũ quá 5 phút thì hỏi lại (Menu nằm trong cây, không tự gắn lại)
   }, [lanVao, tai.taiLai]);
   const [tu, datTu] = useState('');
   const [mini, datMini] = useState(false);
@@ -72,7 +72,7 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonMon, moQ
   // Ô nhóm theo MÃ POS; mã có đường dẫn trùng ô riêng của App (hoặc rỗng) không có ô — nhóm vẫn hiện ở "Tất cả".
   const nhomCo = nhomTheoTen(ds).map(([ten, , id]) => ({ id, ten, ic: bieuTuongNhom(ten).ic })).filter((n, i, a) => { const s = slug(n.id); return s && s !== GV_SLUG && s !== THE_SLUG && s !== NAP_SLUG && a.findIndex((x) => slug(x.id) === s) === i; }); // hai mã cùng đường dẫn: chỉ ô đầu
   const oThe = dsThe.length ? [{ id: THE_SLUG, ten: nd('menu.the.ten'), ic: 'member', khoa: 'menu.the.ten' }] : [];
-  const oNap = coNap ? [{ id: NAP_SLUG, ten: nd('menu.nap.ten'), ic: 'token', khoa: 'menu.nap.ten' }] : [];
+  const oNap = coNap ? [{ id: NAP_SLUG, ten: nd('menu.nap.ten'), ve: 'wallet', khoa: 'menu.nap.ten' }] : []; // biểu tượng ví nét đơn có sẵn (IcoVe wallet — cùng chiếc ví của màn Ví); bộ En men không có ví
   const oChon = [...nhomCo, ...oThe, ...oNap, { ...TAT_CA, ten: nd('menu.tatCa') }];
   const chonThe = oThe.length > 0 && nhomSlug === THE_SLUG;
   const chonNap = oNap.length > 0 && nhomSlug === NAP_SLUG;
@@ -82,7 +82,8 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonMon, moQ
   loc = timMon(loc, tu);
   if (chonGv && !q) loc = loc.filter((m) => maGv.has(m.ma));
   else if (nhom && !q) loc = loc.filter((m) => khoaNhom(m) === nhom);
-  if ((chonThe || chonNap) && !q) loc = [];
+  const chonKhoi = (chonThe || chonNap) && !q; // ô thẻ / ô nạp đang chọn, chưa tìm: chỉ hiện khối riêng, không lưới món
+  if (chonKhoi) loc = [];
   const phan = q ? [[null, loc]] : chonGv ? [[GV_SLUG, loc]] : chonThe || chonNap ? [] : nhomTheoTen(loc);
   const hienThe = !q && !nhuCau && (chonThe || !nhom) && dsThe.length > 0; // nhóm thẻ: khi chọn ô thẻ, và ở cuối "Tất cả"; không khi đang tìm / lọc nhu cầu
   const hienNap = !q && !nhuCau && (chonNap || !nhom) && coNap; // như nhóm thẻ: khi chọn ô Nạp, và ở cuối "Tất cả" (sau nhóm thẻ)
@@ -114,7 +115,7 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonMon, moQ
               )}
               {oChon.map((o) => (
                 <div key={o.id || 'tat-ca'} className={`ct${nhom === o.id ? ' on' : ''}`} role="button" tabIndex={0} onClick={() => chonNhom(o.id)} onKeyDown={(e) => { if (e.key === 'Enter') chonNhom(o.id); }}>
-                  <En ten={o.ic} s={34} /><b {...ndDau(o.khoa || (o.id ? 'menu.nhom' : 'menu.tatCa'))}>{o.ten}</b>
+                  {o.ve ? <IcoVe ten={o.ve} s={34} lop="mn-nap-ico" /> : <En ten={o.ic} s={34} />}<b {...ndDau(o.khoa || (o.id ? 'menu.nhom' : 'menu.tatCa'))}>{o.ten}</b>
                 </div>
               ))}
             </div>
@@ -127,14 +128,14 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonMon, moQ
                 )}
                 {oChon.map((o) => (
                   <div key={o.id || 'tat-ca'} className={`cm${nhom === o.id ? ' on' : ''}`} role="button" tabIndex={0} title={o.ten} aria-label={o.ten} onClick={() => chonNhom(o.id)} onKeyDown={(e) => { if (e.key === 'Enter') chonNhom(o.id); }}>
-                    <En ten={o.ic} s={26} />
+                    {o.ve ? <IcoVe ten={o.ve} s={26} lop="mn-nap-ico" /> : <En ten={o.ic} s={26} />}
                   </div>
                 ))}
               </div>
             </div>
             <div id="catGrid" ref={luoi}>
               {ds.length === 0 && <Chu k="menu.rong" as="div" className="empty-note" />}
-              {ds.length > 0 && loc.length === 0 && !chonThe && !chonNap && <Chu k="menu.khongKhop" as="div" className="empty-note" />}
+              {ds.length > 0 && loc.length === 0 && !chonKhoi && <Chu k="menu.khongKhop" as="div" className="empty-note" />}
               {phan.map(([ten, mon, khoa]) => (
                 <div key={khoa || ten || 'tim'}>
                   {ten === GV_SLUG && (
@@ -160,7 +161,7 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonMon, moQ
               )}
               {hienNap && (
                 <div className="mn-nap">
-                  <div className="cat-title" {...ndDau('menu.nap.tieuDe')}><En ten="token" s={22} /> {nd('menu.nap.tieuDe')}</div>
+                  <div className="cat-title" {...ndDau('menu.nap.tieuDe')}><IcoVe ten="wallet" s={22} lop="mn-nap-ico" /> {nd('menu.nap.tieuDe')}</div>
                   <Chu k="menu.nap.phu" as="div" className="mn-nap-phu" />
                   {dsGoi.map((g) => {
                     const th = thuongGoi(g), tra = dinhDangGia(g.tra), vao = dinhDangGia(g.vao);

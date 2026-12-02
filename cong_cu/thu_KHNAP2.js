@@ -53,6 +53,9 @@ const BAT_ND = (o) => JSON.stringify({ so_ban: 3, gia_tri: o });
     k('A1 Menu.jsx: ô Nạp đứng NGAY SAU ô Thẻ, trước "Tất cả" (một nguồn oChon cho cả cat-tiles và cat-mini)', /\.\.\.oThe,\s*\.\.\.oNap,\s*\{ \.\.\.TAT_CA/.test(menu));
     k('A1 Menu.jsx: mã nhóm POS trùng slug nap-tien không có ô riêng (nhomCo lọc NAP_SLUG như THE_SLUG)', /s !== THE_SLUG && s !== NAP_SLUG/.test(menu));
     k('A1 Menu.jsx: đã chọn ô Nạp thì nhom = NAP_SLUG (nhóm Thẻ không lẫn vào)', /chonNap \? NAP_SLUG/.test(menu));
+    k("A1 Menu.jsx: biểu tượng ô / tiêu đề nhóm Nạp = ví (IcoVe wallet), không phải sprite En 'token' (đèn lồng)", /ve: 'wallet'/.test(menu) && /<IcoVe ten="wallet"/.test(menu) && !/token/.test(menu));
+    k('K5 Menu.jsx: câu "không khớp" chỉ bị bỏ khi ô thẻ / ô nạp đang chọn VÀ chưa tìm (chonKhoi), không bỏ khi đã gõ tìm', /const chonKhoi = \(chonThe \|\| chonNap\) && !q/.test(menu) && /loc\.length === 0 && !chonKhoi/.test(menu));
+    k('K5 Menu.jsx: gói nạp hỏi lại mỗi lần bấm tab Menu (cuaGoiNap.napNeuCu theo lanVao) — Menu nằm trong cây, không tự gắn lại', /lanTruoc\.current !== lanVao\) \{[^}]*cuaGoiNap\.napNeuCu\(\)/.test(menu));
   });
   await thu('A2', async () => {
     k("A2 Menu.jsx: điều kiện hiện = có gói (goiNapDs của cuaGoiNap) VÀ hien.vt.nap VÀ hien.menu.nap", /goiNapDs\(dungCua\(cuaGoiNap\)\.dl\)/.test(menu) && /ndHien\('hien\.vt\.nap'\)/.test(menu) && /ndHien\('hien\.menu\.nap'\)/.test(menu));
@@ -155,7 +158,9 @@ async function trinhDuyet(pw) {
     const i = o.indexOf('Nạp tiền');
     k('A1 có gói → ô "Nạp tiền" đứng NGAY SAU "Thẻ thành viên" và ngay trước "Tất cả" (cat-tiles)', i > 0 && o[i - 1] === 'Thẻ thành viên' && o[i + 1] === 'Tất cả' && i + 2 === o.length, JSON.stringify(o));
     const j = m.indexOf('Nạp tiền');
-    k('A1 …và ở hàng ô nhỏ cat-mini (cùng thứ tự)', j > 0 && m[j - 1] === 'Thẻ thành viên' && m[j + 1] === 'Tất cả' && j + 2 === m.length, JSON.stringify(m));
+    const bt = await t.evaluate(() => { const e = [...document.querySelectorAll('.cat-tiles .ct')].find((x) => x.textContent.includes('Nạp tiền')); return e ? { ve: !!e.querySelector('svg.ico'), men: !!e.querySelector('svg.en') } : null; });
+    k('A1 ô Nạp vẽ biểu tượng ví nét đơn (svg.ico), không phải tranh men (svg.en)', !!bt && bt.ve && !bt.men, JSON.stringify(bt));
+    k('A1 …và ở hàng ô nhỏ cat-mini (cùng thứ tự)',j > 0 && m[j - 1] === 'Thẻ thành viên' && m[j + 1] === 'Tất cả' && j + 2 === m.length, JSON.stringify(m));
     await doi(t, async () => co(t, '#catGrid .mn-nap'));
     const g = await theGoi(t);
     k('A3 "Tất cả": nhóm có đủ 3 thẻ ĐÚNG thứ tự /goi-nap (200K, 100K, 50K), mỗi thẻ một nút "Nạp", không ô chọn', JSON.stringify(g.map((x) => x.ten)) === JSON.stringify(['Gói 200K', 'Gói 100K', 'Nạp 50K']) && g.every((x) => x.nut === 'Nạp' && !x.radio), JSON.stringify(g));
@@ -172,6 +177,11 @@ async function trinhDuyet(pw) {
     await t.fill('.search-box input', '');
     await doi(t, async () => co(t, '#catGrid .mn-nap'));
     await t.locator('.cat-tiles .ct', { hasText: 'Nạp tiền' }).click();
+    await doiUrl(t, /^\/menu\/nap-tien$/);
+    await t.fill('.search-box input', 'zzzz');
+    k('K5 đang ở ô Nạp mà gõ tìm không ra món → hiện câu "Chưa có món phù hợp" (không để trống), không nhóm Nạp', (await doi(t, async () => co(t, '#catGrid .empty-note'))) && !(await co(t, '#catGrid .mn-nap')));
+    await t.fill('.search-box input', '');
+    await doi(t, async () => co(t, '#catGrid .mn-nap'));
     k('A1 chọn ô Nạp → /menu/nap-tien', await doiUrl(t, /^\/menu\/nap-tien$/), url(t));
     await t.waitForTimeout(250);
     k('A3 chọn ô Nạp → có nhóm Nạp, KHÔNG nhóm Thẻ, KHÔNG lưới món, không câu "chưa có món"', (await co(t, '#catGrid .mn-nap')) && !(await co(t, '#catGrid .the-luoi')) && !(await co(t, '#catGrid .grid2')) && !(await co(t, '#catGrid .empty-note')));
@@ -208,6 +218,28 @@ async function trinhDuyet(pw) {
     await t.locator('#login .checkout-btn', { hasText: 'Đăng nhập' }).click();
     k('A4 đăng nhập xong → về ĐÚNG Thanh toán nạp gói đó /uudai/vi/nap?goi=2', await doiUrl(t, /^\/uudai\/vi\/nap\?goi=2$/), url(t));
     k('A4 …và Thanh toán nạp hiện đúng 200.000đ', await doi(t, async () => /200\.000đ/.test(await nutDat(t).innerText().catch(() => ''))), await nutDat(t).innerText().catch(() => ''));
+  });
+
+  them('loc nhu cau — không nhóm Nạp', {}, {}, async ({ t }) => {
+    await t.goto('http://kh.test/trangchu'); await t.waitForSelector('.phone');
+    await t.waitForSelector('#home .need');
+    await t.locator('#home .need').first().click();
+    k('A3 lọc theo nhu cầu từ Trang chủ → sang Menu, thanh "Đang lọc theo" hiện', await doiUrl(t, /^\/menu/) && await doi(t, async () => co(t, '.active-filter-bar.show')), url(t));
+    await t.addStyleTag({ content: cssThem });
+    await t.waitForTimeout(400);
+    k('A3 đang lọc nhu cầu → KHÔNG hiện nhóm Nạp (ô Nạp vẫn còn)', !(await co(t, '#catGrid .mn-nap')) && (await tenO(t)).includes('Nạp tiền'));
+    await t.locator('.active-filter-bar .x').click();
+    k('A3 bỏ lọc → nhóm Nạp hiện lại ở "Tất cả"', await doi(t, async () => co(t, '#catGrid .mn-nap')));
+  });
+
+  them('goi-nap lỗi lúc mở, bấm lại tab Menu → ô Nạp hiện', {}, { goiLoi: true }, async ({ t, S }) => {
+    await vaoMenu(t);
+    await doi(t, async () => S.goiNapGoi > 0);
+    await t.waitForTimeout(300);
+    k('K5 /goi-nap lỗi lúc mở → chưa có ô Nạp', !(await tenO(t)).includes('Nạp tiền'));
+    S.goiLoi = false;
+    await t.locator('.tabbar').getByText('Menu', { exact: true }).click();
+    k('K5 POS hết lỗi, khách bấm lại tab Menu → ô + nhóm Nạp hiện (không phải ghé Ưu đãi / Ví)', await doi(t, async () => (await tenO(t)).includes('Nạp tiền')) && await doi(t, async () => co(t, '#catGrid .mn-nap')));
   });
 
   const AN = [
