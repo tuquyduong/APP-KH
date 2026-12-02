@@ -81,7 +81,7 @@ const BAT_ND = (o) => JSON.stringify({ so_ban: 3, gia_tri: o });
     k('A6 menu.nap.aria (câu đọc nút Nạp, có {ten} {tra} {vao}) sửa được', !!DM['menu.nap.aria'] && !DM['menu.nap.aria'].khoaBoi && ['ten', 'tra', 'vao'].every((b) => (DM['menu.nap.aria'].bien || []).includes(b)));
     k('A6 công tắc hien.menu.nap: loại battat, mặc định BẬT, màn Menu', !!DM['hien.menu.nap'] && DM['hien.menu.nap'].loai === 'battat' && DM['hien.menu.nap'].macDinh === true && DM['hien.menu.nap'].man === 'Menu');
     k('A6 kiemDanhMuc sạch', ND.kiemDanhMuc(IDX.DANH_MUC).length === 0, ND.kiemDanhMuc(IDX.DANH_MUC).slice(0, 3).join(' | '));
-    k('A6 Menu.jsx gắn data-nd cho chữ mới (ndDau menu.nap.*)', ['menu.nap.tieuDe', 'menu.nap.phu', 'menu.nap.nut'].every((kh) => menu.includes(`'${kh}'`)) && /khoa: 'menu\.nap\.ten'/.test(menu));
+    k('A6 Menu.jsx gắn data-nd cho chữ mới (ndDau menu.nap.*)', ['menu.nap.tieuDe', 'menu.nap.phu', 'menu.nap.nut'].every((kh) => menu.includes(`'${kh}'`) || menu.includes(`"${kh}"`)) &&/khoa: 'menu\.nap\.ten'/.test(menu));
   });
 
   console.log('Phần 2 — App thật trong Chromium');
