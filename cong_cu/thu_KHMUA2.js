@@ -298,13 +298,13 @@ async function trinhDuyet(pw) {
       k(`B1 [${rong}] nút giao ghi "Ahamove · trong 10 km"`, /Ahamove · trong 10 km/.test(await giaoOpt(t).innerText()));
       await chonGiao(t);
       k(`B2 [${rong}] ô địa chỉ điền sẵn địa chỉ hồ sơ; người nhận = tên + SĐT khách`, (await t.locator('.gh-dia-chi').inputValue()) === '12 nguyen hue q1' && (await t.locator('.gh-ten').inputValue()) === 'Linh' && (await t.locator('.gh-sdt').inputValue()) === '0909123456');
-      k(`B2 [${rong}] gợi ý dưới ô "Ghi rõ số nhà, đường, phường, quận"; chưa có chip (chưa giao đơn nào)`, /Ghi rõ số nhà, đường, phường, quận/.test(await chu(t, '.gh-khoi')) && (await t.locator('.gh-chip').count()) === 0);
+      k(`B2 [${rong}] (KH-MUA-3: ô đường) chữ mờ "VD: 12 ngõ 74/3 Trường Chinh"; chưa có chip (chưa giao đơn nào)`, (await t.locator('.gh-dia-chi').getAttribute('placeholder')) === 'VD: 12 ngõ 74/3 Trường Chinh' && (await t.locator('.gh-chip').count()) === 0);
       k(`B3 [${rong}] chưa tính phí → nút trả khoá, chưa hỏi báo giá giao`, await nutKhoa(t) && dem(S, '/gio/bao-gia').filter((x) => x.than.cach_nhan === 'giao').length === 0);
       await t.locator('.gh-chi-tiet').fill('Tầng 3, phòng 302');
       await t.locator('.gh-ghi-chu').fill('Gọi khi tới cổng');
       await tinhPhi(t);
       const bp = dem(S, '/giao/bao-phi');
-      k(`B3 [${rong}] Tính phí → POST /giao/bao-phi { dia_chi } (không ma_goi_y)`, bp.length === 1 && J(bp[0].than) === J({ dia_chi: '12 nguyen hue q1' }), J(bp));
+      k(`B3 [${rong}] Tính phí → POST /giao/bao-phi { dia_chi } (không ma_goi_y)`, bp.length === 1 && J(bp[0].than) === J({ dia_chi: '12 nguyen hue q1, Hà Nội' }), J(bp));
       k(`4a [${rong}] hộp "Ahamove hiểu là" + địa chỉ Ahamove + nút "Đúng địa chỉ này" / "Sửa lại"`, /Ahamove hiểu là/.test(await chu(t, '.gh-hieu')) && (await chu(t, '.gh-hieu')).includes(AHA) && (await t.locator('.gh-dung').count()) === 1 && (await t.locator('.gh-sua').count()) === 1);
       k(`B3 [${rong}] hộp phí "Phí giao 18.000đ" · "3,2 km · giữ giá tới 21:00"`, /Phí giao 18\.000đ/.test(await chu(t, '.gh-phi')) && /3,2 km · giữ giá tới 21:00/.test(await chu(t, '.gh-phi')), await chu(t, '.gh-phi'));
       await t.waitForTimeout(800);
@@ -362,8 +362,8 @@ async function trinhDuyet(pw) {
     k('4a "Sửa lại" → bỏ báo phí, không trả được', await nutKhoa(t) && (await t.locator('.gh-tinh').count()) === 1);
     await t.locator('.gh-sdt').fill('12345'); await tinhPhi(t); await t.locator('.gh-dung').click(); await t.waitForTimeout(800);
     k('A3 SĐT người nhận sai → báo dưới ô, không báo giá giao, nút khoá', /Số điện thoại người nhận chưa đúng/.test(await chu(t, '.gh-khoi')) && await nutKhoa(t) && !dem(S, '/gio/bao-gia').some((x) => x.than.giao && x.than.giao.sdt === '12345'));
-    await t.locator('.gh-dia-chi').fill('abc'); await t.locator('.gh-sdt').fill('0909123456'); await t.locator('.gh-tinh').click(); await t.waitForTimeout(300);
-    k('B2 địa chỉ < 5 ký tự → câu sửa ô địa chỉ, không gọi bao-phi', /Địa chỉ cần từ 5 đến 200 ký tự/.test(await chu(t, '.gh-khoi')) && !dem(S, '/giao/bao-phi').some((x) => x.than.dia_chi === 'abc'));
+    await t.locator('.gh-dia-chi').fill('ab'); await t.locator('.gh-sdt').fill('0909123456'); await t.locator('.gh-tinh').click(); await t.waitForTimeout(300);
+    k('B2 (KH-MUA-3) ô đường < 3 ký tự → câu sửa ô, không gọi bao-phi', /Nhập số nhà, tên đường \(ít nhất 3 ký tự\)/.test(await chu(t, '.gh-khoi')) && !dem(S, '/giao/bao-phi').some((x) => /^ab,/.test(x.than.dia_chi)));
     await giaoOpt(t).locator('xpath=..').locator('.mode-opt', { hasText: 'Lấy tại quầy' }).click(); await sanSang(t);
     const cuoi = dem(S, '/gio/bao-gia').pop();
     k('K5 chuyển lại "Lấy tại quầy" → báo giá tai_quan, không khối giao, trả được 99.000đ', cuoi && cuoi.than.cach_nhan === 'tai_quan' && !('giao' in cuoi.than) && /99\.000đ/.test(await nut(t).innerText()) && (await t.locator('.gh-luu-y').count()) === 0);
@@ -384,7 +384,7 @@ async function trinhDuyet(pw) {
   them('het-han-luc-bam', { S0: { vi: [], bp: () => BP('BPH', { het_han: '2026-10-30T20:31:00' }) } }, async ({ t, S, ctx }) => {
     await moTT(t); await chonGiao(t); await tinhPhi(t); await t.locator('.gh-dung').click(); await sanSang(t);
     await ctx.clock.setSystemTime(new Date('2026-10-30T20:31:30+07:00')); // đổi giờ KHÔNG chạy đồng hồ đếm → bấm trước nhịp kiểm 1 giây
-    await nut(t).click({ force: true }); await t.waitForTimeout(800);
+    await nut(t).dispatchEvent('click'); await t.waitForTimeout(800); // KH-MUA-3: khối Giao đến dài hơn — bấm theo toạ độ (force) rơi vào thanh điều hướng dưới
     k('B3 hết hạn đúng lúc bấm trả → KHÔNG POST /don, bảo Tính phí lại', dem(S, '/don').length === 0 && /Giá giao đã hết hạn/.test(await chu(t, '.gh-khoi')));
   });
 
