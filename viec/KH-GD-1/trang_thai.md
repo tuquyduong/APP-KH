@@ -156,3 +156,12 @@ iPhone / Android thật (chạm ô nhập không phóng to; "Hiện" giữ tiêu
 
 HEAD ĐÃ KIỂM: 902b524
 
+## Soát cuối (chat soát: CHƯA ĐẠT 1 lỗi) — việc đã làm, HEAD c8c1479
+- (1) `src/giaoDien/giaoDien.css`: quy tắc 16px chung thêm `min-width:0` (ô mã khuyến mãi trong `.promo-box` flex co được; nút "Áp dụng" không bị đẩy ra ngoài ở 360).
+- (2) `cong_cu/thu_KHGD1.js`: ca trình duyệt F1 "/giohang 360: min-width 0 + .screens không tràn + nút Áp dụng trong màn". Bỏ bản vá (2cba2c3) → ĐỎ `{"minW":"auto"}`; có bản vá → xanh. Máy này KHÔNG tái hiện được tràn 3px (thu_KHMUA1 xanh 129/0 cả khi chưa vá — phông khác máy chat soát), nên ca khoá cả `min-width` tính ra, không chỉ đo hình học.
+- (3) Thẻ Menu: hạng không có `phan_tram > 0` dùng khoá mới `menu.the.ariaKhongGiam` ("Thẻ {hang}, từ {gia} {donVi}, xem chi tiết") — bỏ cụm "giảm X%", không đọc "undefined"; khoá có trong danh mục (sửa được ở /admin); ca nguồn B1 trong thu_KHGD1 (SỐ CA không trình duyệt: 28).
+- Số liệu CÓ trình duyệt (`NODE_PATH=/opt/node-tools/node_modules`): thu_KHGD1 211 đạt · 0 hỏng; thu_KHMUA1 129 đạt · 0 hỏng; không trình duyệt thu_KHGD1 28 đạt · 0 hỏng.
+- `npm test` đầy đủ (có trình duyệt): 72 đạt · 1 hỏng — bài hỏng DUY NHẤT là thu_KHND3e (2 ca B1 về `src/datDon.js`), KHÔNG liên quan thay đổi này (không đụng datDon.js): bài đọc lịch sử git tìm commit `PHIEU: KH-ND-3e` / `KH-ND-3e:`, mà kho ở máy này là bản NÔNG (`git rev-parse --is-shallow-repository` = true; `git log --grep` không thấy hai commit đó), không `fetch --unshallow` được (người gác chặn). Cần chạy ở kho đủ lịch sử (GitHub / chat soát).
+- `node tu_chay/cong.js tinh . c0ab9fd^ HEAD viec/KH-GD-1`: trước khi ghi dòng HEAD ĐÃ KIỂM mới chỉ đỏ `[A19]` (dòng cũ 902b524); cổng `chay` (KHONG_TRINH_DUYET=1) đỏ A13 chỉ vì thu_KHND3e do kho nông như trên — CHƯA có "CỔNG CHẠY ĐẠT" ở máy này cho HEAD c8c1479; chat soát chạy lại ở kho đủ lịch sử.
+
+HEAD ĐÃ KIỂM: c8c1479
