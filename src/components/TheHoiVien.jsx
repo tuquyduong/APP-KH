@@ -25,8 +25,9 @@ export function TheHoiVienChung({ hang, co = 'lon', khach, het_han, tang = false
   const ten = (hang && hang.ten) || '', nguoi = nguoiTrenThe(khach), han = hanTrenThe(het_han, tang);
   const nhan = [nd('the.thv.aria', { hang: ten }), nguoi, han && [han.nhan, han.gia_tri].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   const thuocTinh = ban ? { role: 'button', tabIndex: 0, onClick: ban.mo, onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ban.mo(); } } } : { role: 'img' };
+  const coGiam = so(hang && hang.phan_tram) && hang.phan_tram > 0; // hạng không giảm → câu đọc bỏ cụm "giảm X%"
   return (
-    <div className={`thv ${mau}${chieu ? ' chieu' : ''}`} {...thuocTinh} {...(ban ? ndDau('menu.the.pos') : {})} aria-label={ban ? nd('menu.the.aria', { hang: ten, phanTram: hang.phan_tram, gia: ban.gia, donVi: ban.donVi }) : nhan}>
+    <div className={`thv ${mau}${chieu ? ' chieu' : ''}`} {...thuocTinh} {...(ban ? ndDau('menu.the.pos') : {})} aria-label={ban ? nd(coGiam ? 'menu.the.aria' : 'menu.the.ariaKhongGiam', { hang: ten, phanTram: hang.phan_tram, gia: ban.gia, donVi: ban.donVi }) : nhan}>
       <i className="thv-van" />
       {mau === 'kc' && <span className="thv-lap"><i /><i /><i /></span>}
       <i className="thv-sang" />
@@ -36,7 +37,7 @@ export function TheHoiVienChung({ hang, co = 'lon', khach, het_han, tang = false
             <img src={ndAnh('home.logo')} alt="" {...ndDau('home.logo')} />
             <div><Chu k="home.the.nhan" as="b" /><Chu k="home.the.phu" as="small" /></div>
           </div>
-          {so(hang && hang.phan_tram) && hang.phan_tram > 0 && <span className="thv-giam" {...ndDau('the.thv.giam')}>{nd('the.thv.giam', { phanTram: hang.phan_tram })}</span>}
+          {coGiam && <span className="thv-giam" {...ndDau('the.thv.giam')}>{nd('the.thv.giam', { phanTram: hang.phan_tram })}</span>}
         </div>
         <div className="thv-ten">{mau === 'kc' && KIM_CUONG}<span {...ndDau('the.thv.pos')}>{ten}</span></div>
         {ban ? (

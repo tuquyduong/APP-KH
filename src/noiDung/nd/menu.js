@@ -33,6 +33,7 @@ export const MENU = [
   cM('menu.the.gia', 'Menu: thẻ hạng, giá gói rẻ nhất (+ đơn vị / tháng)', 'Từ {gia} {donVi}', { bien: ['gia', 'donVi'] }),
   cM('menu.the.xem', 'Menu: thẻ hạng, chữ bên phải chân thẻ', 'Xem chi tiết ›'),
   cM('menu.the.aria', 'Menu: thẻ hạng, câu đọc cho máy đọc màn hình', 'Thẻ {hang}, giảm {phanTram}%, từ {gia} {donVi}, xem chi tiết', { bien: ['hang', 'phanTram', 'gia', 'donVi'] }),
+  cM('menu.the.ariaKhongGiam', 'Menu: thẻ hạng không có giảm giá, câu đọc cho máy đọc màn hình', 'Thẻ {hang}, từ {gia} {donVi}, xem chi tiết', { bien: ['hang', 'gia', 'donVi'] }),
   { khoa: 'hien.menu.the', man: 'Menu', ten: 'Hiện khối: nhóm Thẻ thành viên', loai: 'battat', macDinh: true },
   kM('menu.the.pos', 'Tên hạng, giá gói tháng của thẻ', 'pos', 'POS › Cài đặt › Hạng thành viên'),
   cM('menu.gv.dau', 'Menu: đầu khối Giờ vàng, dòng đậm', 'Giờ vàng cuối ngày'),

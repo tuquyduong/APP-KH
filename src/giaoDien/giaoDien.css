@@ -130,7 +130,7 @@ button:disabled{ opacity:.45; cursor:default; }
 
 /* ===== KH-GD-1 (5a): cỡ chữ MỌI ô nhập = 16px (iPhone tự phóng to màn khi ô nhỏ hơn 16px). Độ ưu tiên (1,1,1) thắng cỡ riêng của mọi tệp css con (demo_1, bang_ngay,
    tien_ich, che_do_sua…) mà không phải sửa từng tệp. Ô mã .otp-in (26px) giữ nguyên. Nhãn ô 13px, dòng nhắc dưới ô 12px. ===== */
-:is(#root, body) :is(input:not([type=checkbox], [type=radio], [type=range], [type=hidden], [type=file], .otp-in), textarea, select){ font-size:16px; }
+:is(#root, body) :is(input:not([type=checkbox], [type=radio], [type=range], [type=hidden], [type=file], .otp-in), textarea, select){ font-size:16px; min-width:0; }
 .pf-row label{ font-size:13px; }
 .pf-row small{ font-size:12px; line-height:1.45; }
 

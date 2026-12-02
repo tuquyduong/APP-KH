@@ -71,6 +71,9 @@ const HANG = [
   k('D4/B3 chữ mới đúng nghĩa: "Nhập lại mật khẩu", "Hai mật khẩu chưa giống nhau", "Đã khớp", "Giá thẻ", "Xem chi tiết ›"',
     !!DM['mk.lai'] && DM['mk.lai'].macDinh === 'Nhập lại mật khẩu' && DM['mk.lech'] && DM['mk.lech'].macDinh === 'Hai mật khẩu chưa giống nhau' && DM['mk.khop'] && DM['mk.khop'].macDinh === 'Đã khớp'
     && DM['menu.the.nhanGia'] && DM['menu.the.nhanGia'].macDinh === 'Giá thẻ' && DM['menu.the.xem'] && DM['menu.the.xem'].macDinh === 'Xem chi tiết ›');
+  k('B1 thẻ bán không giảm (phan_tram thiếu / 0): câu đọc dùng khoá menu.the.ariaKhongGiam — không có "giảm", không "undefined"',
+    !!DM['menu.the.ariaKhongGiam'] && !DM['menu.the.ariaKhongGiam'].khoaBoi && ND.nd('menu.the.ariaKhongGiam', { hang: 'Ruồi', gia: '50.000đ', donVi: '/ tháng' }) === 'Thẻ Ruồi, từ 50.000đ / tháng, xem chi tiết'
+    && /coGiam \? 'menu\.the\.aria' : 'menu\.the\.ariaKhongGiam'/.test(tv) && /const coGiam = so\(hang && hang\.phan_tram\) && hang\.phan_tram > 0/.test(tv));
   k('kiemDanhMuc sạch', ND.kiemDanhMuc(IDX.DANH_MUC).length === 0, ND.kiemDanhMuc(IDX.DANH_MUC).slice(0, 3).join(' | '));
 
   console.log('Phần 2 — App thật trong Chromium');
@@ -301,6 +304,19 @@ async function trinhDuyet(pw) {
     await t.waitForSelector('#login #ten');
     const bad = await oNho(t);
     k('E3 [360] Đăng nhập bước "Thông tin của bạn" (Tên, Địa chỉ): mọi ô nhập ≥ 16px; không tràn ngang', bad.length === 0 && (await t.locator('input:visible').count()) >= 2 && !(await tranNgang(t)), J(bad));
+  });
+  // ── F1: /giohang ở 360 — ô mã khuyến mãi (16px) trong .promo-box (flex) phải co được, nút "Áp dụng" nằm trọn trong màn (đo .screens như thu_KHMUA1 E1) ──
+  them('gio-hang-360', { rong: 360, dn: false, gio: [{ ma: 'TLB', so_luong: 2, ghi_chu: 'ít ngọt, nhiều đá, để riêng ly giúp mình nhé cảm ơn quán' }, { ma: 'HET', so_luong: 1, ghi_chu: '' }] }, async ({ t }) => {
+    await mo(t, '/giohang'); await nap_css(t);
+    await doi(t, async () => (await dem(t, '.promo-box input')) > 0);
+    const m = await t.evaluate(() => {
+      const box = document.querySelector('.promo-box'), s = document.querySelector('.screens'), sr = s.getBoundingClientRect();
+      const nut = [...box.querySelectorAll('button')].find((b) => /Áp dụng/.test(b.textContent)) || box.querySelector('button');
+      const r = nut ? nut.getBoundingClientRect() : null;
+      const inp = box.querySelector('input');
+      return { nut: !!nut, minW: inp ? getComputedStyle(inp).minWidth : null, phai: r ? Math.round(r.right) : null, bien: Math.round(sr.right), cuon: s.scrollWidth, rong: s.clientWidth };
+    });
+    k('F1 [360] /giohang: ô mã min-width 0 (co được trong flex — không phụ thuộc phông máy); .screens không tràn ngang; nút "Áp dụng" nằm trọn trong màn', m.minW === '0px' && m.cuon <= m.rong + 1 && m.nut && m.phai <= m.bien, J(m));
   });
   // ── Ưu đãi chưa đăng nhập: thẻ mời .the-moi dùng chung với Trang chủ nên 1a đổi cả ở đây ──
   them('uu-dai-khach-390', { rong: 390, dn: false }, async ({ t }) => {

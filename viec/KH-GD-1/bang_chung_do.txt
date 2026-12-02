@@ -13,7 +13,10 @@ Phần 1 chạy KHONG_TRINH_DUYET=1; phần trình duyệt (Chromium 360 · 390 
 Cùng bài, ĐỦ phần trình duyệt, trên gốc: 60 đạt · 72 hỏng (A1 thẻ mời còn xếp hàng ngang, lời mời chiếm 24–40% bề ngang, 6–11 dòng; A2 opacity .3, không blur, nhãn giữa ô;
   Menu không có thẻ .thv; Tạo mật khẩu / Đổi mật khẩu không có ô nhập lại; E3 ô nhập 13 / 13,5 / 14px ở Đăng nhập, Menu, Hồ sơ, Mật khẩu, Kế hoạch, Văn khấn, /admin).
 Trên bản đã vá: 207 đạt · 0 hỏng (đủ trình duyệt); KHONG_TRINH_DUYET=1: 27 đạt · 0 hỏng.
-SỐ CA cong_cu/thu_KHGD1.js: 27
+(Vòng soát cuối thêm: ca nguồn "B1 thẻ bán không giảm → khoá menu.the.ariaKhongGiam" — trên gốc 2cba2c3 ĐỎ (khoá chưa có); ca trình duyệt F1 "/giohang 360: min-width 0 + .screens không tràn + nút Áp dụng trong màn"
+ — trên 2cba2c3 (bỏ min-width:0) ĐỎ {"minW":"auto"}; máy này chưa tái hiện được tràn 3px (phông khác máy chat soát) nên ca khoá cả min-width tính ra, không chỉ đo hình học.
+ Bản vá: 211 đạt · 0 hỏng (đủ trình duyệt); KHONG_TRINH_DUYET=1: 28 đạt · 0 hỏng.)
+SỐ CA cong_cu/thu_KHGD1.js: 28
 
 == Bài CŨ đổi có chủ đích (phiếu F2: sửa thẳng đúng ca, KHÔNG dùng ## Bài thử cũ sửa) — chạy KHONG_TRINH_DUYET=1 ==
 cong_cu/thu_KHTHE3.js (A3: role img → { role: 'img' } khi không có ban) trên gốc: 22 đạt · 1 hỏng (đã vá: 23 đạt · 0 hỏng)
