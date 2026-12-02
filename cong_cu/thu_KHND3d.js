@@ -95,7 +95,9 @@ const khoaMoi = (m) => /^(kh|lap|bn|hx|bx|qh|dnv|ngc|ngt|sap)\./.test(m.khoa) ||
   const them = (x) => { if (typeof x === 'string') ho.push(x.replace(/\s+/g, ' ')); else if (Array.isArray(x)) x.forEach(them); else if (x && typeof x === 'object') Object.values(x).forEach(them); };
   DM.forEach((m) => them(m.macDinh)); them(Object.values(coDinh));
   const tong = Object.values(goc).reduce((a, d) => a + d.length, 0), thieu = [];
-  for (const [f, ds] of Object.entries(goc)) for (const s of ds) if (!ho.some((p) => p.includes(s))) thieu.push(`${f}: ${s}`);
+  // KH-ND-4: 11 chuỗi gốc Văn khấn có "rượu" được chủ quán đổi chủ ý (02.12) — bài thu_KHND4.js ghim giá trị mới; dòng lời khuyên tránh rượu ("thức khuya") vẫn phải còn.
+  const doiND4 = (s) => /rượu/i.test(s.normalize('NFC')) && !/thức khuya/.test(s);
+  for (const [f, ds] of Object.entries(goc)) for (const s of ds) if (!doiND4(s) && !ho.some((p) => p.includes(s))) thieu.push(`${f}: ${s}`);
   k(`A1 ${tong} chuỗi có dấu của bản gốc (chu_goc.json, trích bằng @babel/parser từ ${Object.keys(goc).length} tệp trước việc) đều còn trong danh mục / coDinh`, tong >= 450 && thieu.length === 0, thieu.slice(0, 4).join(' | '));
   const MA = duyet('src').map(doc).join('\n');
   const dungKhoa = [...new Set([...MA.matchAll(/\b(?:nd|ndPhan|ndNut|ndDs|ndHien|ndDau)\('([\w.]+)'/g)].map((m) => m[1]))].filter((x) => /^(kh|lap|bn|hx|bx|qh|dnv|ngc|ngt|sap|mua|vk|vkd)\./.test(x));
@@ -132,6 +134,9 @@ const khoaMoi = (m) => /^(kh|lap|bn|hx|bx|qh|dnv|ngc|ngt|sap)\./.test(m.khoa) ||
   const a0 = demoSrc.indexOf('  const VK_OPEN'), a1 = demoSrc.indexOf('  const VKI');
   let vkDemo = null;
   try { const c = vm.createContext({ nextMot15() {}, nextGiaoThua() {}, nextThanhMinh() {} }); vm.runInContext(demoSrc.slice(a0, a1) + '\nthis.VK = VK;', c); vkDemo = c.VK; } catch { /* ca dưới đỏ */ }
+  // KH-ND-4: demo (thiet_ke/, cấm sửa) còn chữ "rượu"; chủ quán đổi chủ ý ở App (02.12) → so với demo SAU khi áp đúng luật đó (bỏ chữ rượu; "rượu nếp" → "nếp cẩm").
+  const boRuou = (s) => s.replace(/R?r?ượu nếp/g, (m) => (m[0] === 'R' ? 'Nếp cẩm' : 'nếp cẩm')).replace(/, rượu(?=,|\s|$)/g, '');
+  if (vkDemo) vkDemo = vkDemo.map((d) => ({ ...d, le: boRuou(d.le), cach: boRuou(d.cach), vk: d.vk.map(boRuou) }));
   k('A2 11 dịp văn khấn: tên · lễ vật · cách sắp lễ · bài khấn đầy đủ (đọc từ danh mục) giống demo từng byte; phần máy (id, biểu tượng) ở noiDung/vanKhan.js', !!vkDemo && vkDemo.length === 11 && VKM.VK.every((v, i) => v.id === vkDemo[i].id && v.ic === vkDemo[i].ic && !('n' in v) && !('vk' in v)
     && VKJ.tenDip(v) === vkDemo[i].n && VKJ.leVatDip(v) === vkDemo[i].le && VKJ.cachSapDip(v) === vkDemo[i].cach && VKJ.baiKhanDip(v) === vkDemo[i].vk.join('\n')));
   // Bản tham chiếu: thuật toán điền CŨ (trước việc) chạy trên chữ của demo.
