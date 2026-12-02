@@ -1,8 +1,8 @@
 {
   "he": "APP-KH",
   "tep_nay_thuoc_ve": "Kho App KH (tuquyduong/APP-KH · Cloudflare · tuquyduong.com) — dat o goc, ngang hang package.json",
-  "phien_ban_so": 78,
-  "cap_nhat": "2026-12-02",
+  "phien_ban_so": 79,
+  "cap_nhat": "2026-12-03",
   "cach_dung": "Nguon su that duy nhat ve tien do App KH. May khong ghi so: chu quan ghi bang script chat soan (kiem dung phien_ban_so truoc khi ghi). Viec phia POS ghi o TIEN_DO_POS.json kho POS.",
   "viec": [
     {
@@ -1108,6 +1108,19 @@
       "han": "2026-12-04",
       "ten": "Nut Nap tien trong Menu: o \"Nap tien\" sau \"The thanh vien\" + nhom goi nap (moi goi mot the, nut Nap -> /uudai/vi/nap?goi=)",
       "ghi_chu": "01.12 chu quan muon Menu co phan Nap tien; 02.12 18:32 \"lam luon\" | truoc khai truong | MO (Sonnet), phieu o viec/KH-NAP-2/"
+    },
+    {
+      "ma": "KH-ADMIN-2",
+      "loai": "Th",
+      "model": "Sonnet",
+      "trang_thai": "dang_mo",
+      "phu_thuoc": [
+        "KH-ADMIN-1"
+      ],
+      "ngay": "2026-12-02",
+      "han": "2026-12-04",
+      "ten": "Che do sua toi duoc MOI muc: \"Chu cua man nay\" theo man dang dung (manNhom.js) + o Tim chu toan danh muc; sua hien thi bang (dau bang dung yen, chu gia tri nho)",
+      "ghi_chu": "02.12 19:20 chu quan khong tim thay muc Ho tro (SDT / Zalo / email) o /admin; nhom \"Ho tro\" 0 but | truoc khai truong | MO (Sonnet), phieu o viec/KH-ADMIN-2/"
     }
   ]
 }

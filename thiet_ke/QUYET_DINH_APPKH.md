@@ -31,6 +31,9 @@
 - **Sao lưu Drive (chat App KH xác nhận 02.12):** `giuTheoTang_` giữ 7 ngày + 4 tuần + 12 tháng, bản bỏ vào Thùng rác Drive (tự xoá sau 30 ngày) → chính sách ghi "sao lưu
   tự động tối đa 13 tháng".
 - **KH-NAP-2 (chủ quán 02.12 18:32 "làm luôn"):** ô "Nạp tiền" sau "Thẻ thành viên" trong Menu + nhóm gói nạp, nút "Nạp" → Thanh toán nạp có sẵn; trước khai trương.
+- **Chế độ sửa phải tới được MỌI mục (chủ quán 02.12 19:20):** chủ quán không tìm thấy mục Hỗ trợ (SĐT / Zalo / email) ở /admin — nhóm "Hỗ trợ" không có bút nào (màn trống khi chưa
+  có liên hệ). → KH-ADMIN-2 (Sonnet, trước khai trương): "Chữ của màn này" theo màn đang đứng (`src/noiDung/manNhom.js`) + ô "Tìm chữ" trên toàn danh mục + sửa hiển thị bảng;
+  bài `thu_KHADMIN2` đòi mọi nhóm / tuyến mới gắn vào `manNhom.js` (việc nào thêm nhóm / tuyến thì gắn luôn). Luật ghi CLAUDE.md §11.
 
 ## 01.12.2026
 - **App iPhone (KH-IOS, chủ quán chốt "1a 2a 3a" thư `thiet_ke/trao_doi/TRA_LOI_APPKH_IOS_01122026.md`; nộp Apple T2 07.12):** App KH làm 4 việc — KH-IOS-WEB-1 (khung `src/iphone.js` theo hợp đồng cầu nối v1, nhắc việc trên máy, link ngoài, không sw / không /admin trong khung; GỘP tối CN 06.12 cùng POS), KH-IOS-WEB-2 (xoá tài khoản +
