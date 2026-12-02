@@ -63,6 +63,15 @@ export function kiemMatKhau(mk, sdt) {
   return dangSdt(sdt).includes(s) ? 'MAT_KHAU_TRUNG_SDT' : '';
 }
 
+/** Ô "Nhập lại mật khẩu" so với ô mật khẩu: 'trong' (ô 2 rỗng, hoặc đang gõ dở — chưa báo gì) · 'khop' (bằng nhau, ô 1 khác rỗng) · 'sai' (khác nhau VÀ ô 2 đã dài ≥ ô 1, hoặc đã rời ô).
+ *  `roiO` = ô 2 đã mất tiêu điểm. Hàm thuần — chỉ để hiện dòng báo và mở nút Lưu; mật khẩu thật chỉ gửi MỘT lần (ô 1). */
+export function soMatKhau(mk, lai, roiO = false) {
+  const a = typeof mk === 'string' ? mk : '', b = typeof lai === 'string' ? lai : '';
+  if (!b) return 'trong';
+  if (a && a === b) return 'khop';
+  return b.length >= a.length || roiO ? 'sai' : 'trong';
+}
+
 /** Sau khi xác minh mã: 'tao' (chưa có mật khẩu — kể cả chưa biết) · 'datmoi' (đã có — quên mật khẩu) · 'xong' (quên PIN mà đã có mật khẩu — ngoại lệ 1a). */
 export const buocSauMa = (coMatKhau, quenPin) => (coMatKhau === true ? (quenPin ? 'xong' : 'datmoi') : 'tao');
 

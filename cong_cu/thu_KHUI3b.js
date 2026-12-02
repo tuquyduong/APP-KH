@@ -483,7 +483,7 @@ async function trinhDuyet(pw) {
     k('G1 chưa đủ Tên + xưng hô thì nút "Hoàn tất" khoá', await t.getByRole('button', { name: 'Hoàn tất' }).isDisabled());
     await t.locator('#ten').fill('Lê Hoa'); await t.locator('.xh', { hasText: 'Cô' }).click();
     await t.getByRole('button', { name: 'Hoàn tất' }).click();
-    await t.waitForSelector('#login #mat-khau-moi'); await t.fill('#login #mat-khau-moi', 'matKhau1'); await t.locator('#login .checkout-btn').click(); await yen(t);
+    await t.waitForSelector('#login #mat-khau-moi'); await t.fill('#login #mat-khau-moi', 'matKhau1'); await t.fill('#login #mat-khau-lai', 'matKhau1'); await t.locator('#login .checkout-btn').click(); await yen(t);
     const xm = S.goi.filter((g) => g.duong === '/dang-nhap/xac-minh');
     k('G1 gửi ten + xung_ho, địa chỉ trống thì KHÔNG gửi dia_chi → vào app', xm.length === 2 && JSON.stringify(xm[1].than) === '{"sdt":"0909123456","ma":"123456","ten":"Lê Hoa","xung_ho":"co"}' && (await t.locator('#login').count()) === 0, JSON.stringify(xm[1]));
   });
@@ -502,7 +502,7 @@ async function trinhDuyet(pw) {
     await mo(t, '/dangnhap');
     await t.locator('#sdt').fill('0909123456'); await t.locator('#login .mk-zalo').click();
     await t.locator('#ma').fill('123456'); await t.getByRole('button', { name: 'Xác nhận' }).click();
-    await t.waitForSelector('#login #mat-khau-moi'); await t.fill('#login #mat-khau-moi', 'matKhau1'); await t.locator('#login .checkout-btn').click(); await yen(t);
+    await t.waitForSelector('#login #mat-khau-moi'); await t.fill('#login #mat-khau-moi', 'matKhau1'); await t.fill('#login #mat-khau-lai', 'matKhau1'); await t.locator('#login .checkout-btn').click(); await yen(t);
     k('G1 khách cũ → không qua bước 3 (chỉ bước tạo mật khẩu — KH-MK-1) rồi vào', (await t.locator('#ten').count()) === 0 && (await t.locator('#login').count()) === 0);
   });
 

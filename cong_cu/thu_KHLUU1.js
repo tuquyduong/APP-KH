@@ -145,7 +145,7 @@ async function trinhDuyet(pw, dauVet, BAN) {
     if (!(await t.locator('#login #sdt').count())) await t.getByText('Không phải bạn?', { exact: true }).click(); // KH-MK-1: máy nhớ số khách trước
     await t.fill('#sdt', sdt); await t.getByText('Nhận mã qua Zalo', { exact: true }).click();
     await t.fill('#ma', '123456'); await t.getByRole('button', { name: 'Xác nhận' }).click();
-    await t.waitForSelector('#login #mat-khau-moi'); await t.fill('#login #mat-khau-moi', 'matKhau1'); await t.locator('#login .checkout-btn').click();
+    await t.waitForSelector('#login #mat-khau-moi'); await t.fill('#login #mat-khau-moi', 'matKhau1'); await t.fill('#login #mat-khau-lai', 'matKhau1'); await t.locator('#login .checkout-btn').click();
     await t.waitForFunction(() => !!localStorage.getItem('kh_token'));
   };
   const cho = (t, ms = 600) => t.waitForTimeout(ms);

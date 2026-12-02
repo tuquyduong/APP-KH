@@ -1,0 +1,7 @@
+/* Chữ tên hạng KHẮC CHÌM vào mặt thẻ (KH-GD-1 — chủ quán chọn 01.12.2026): mặt chữ cùng chất thẻ, tối mép trên + sáng mép dưới, vệt sáng lướt chậm. */
+.thv.vang .thv-ten,.thv.kc .thv-ten{text-shadow:none}
+.thv.vang .thv-ten span,.thv.kc .thv-ten span{-webkit-background-clip:text;background-clip:text;color:transparent;background-size:100% 100%,260% 100%;background-position:0 0,100% 0}
+.thv.vang .thv-ten span{background-image:linear-gradient(180deg,rgba(70,40,5,.22) 0%,rgba(0,0,0,0) 40%),linear-gradient(100deg,#A8741E 0%,#BE8D33 30%,#D9B05A 44%,#BE8D33 58%,#A8741E 100%);filter:drop-shadow(0 -1px 0 rgba(95,58,12,.55)) drop-shadow(0 1px 0 rgba(255,249,225,.95))}
+.thv.kc .thv-ten span{background-image:linear-gradient(180deg,rgba(5,10,30,.35) 0%,rgba(0,0,0,0) 45%),linear-gradient(100deg,#8FA5C6 0%,#BCCBE2 30%,#E4ECF8 44%,#BCCBE2 58%,#8FA5C6 100%);filter:drop-shadow(0 -1px 0 rgba(0,0,10,.65)) drop-shadow(0 1px 0 rgba(215,230,255,.5))}
+@media (prefers-reduced-motion:no-preference){.thv.vang .thv-ten span{animation:thv-chu 5s ease-in-out infinite}.thv.kc .thv-ten span{animation:thv-chu 4s ease-in-out infinite}}
+@keyframes thv-chu{0%,25%{background-position:0 0,100% 0}75%,100%{background-position:0 0,0 0}}

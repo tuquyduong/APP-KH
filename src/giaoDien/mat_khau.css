@@ -11,3 +11,7 @@
 .mk-da-nap{ text-align:center; font-size:13px; font-weight:700; color:var(--mint-dark); margin-bottom:4px; }
 .mk-nho{ font-size:12px; color:var(--muted); margin:2px 4px 10px; line-height:1.5; }
 .mk-dong .t{ padding-left:4px; }
+/* KH-GD-1 (4a): dòng báo dưới ô "Nhập lại mật khẩu" — lệch: --pink-dark + cảnh báo; khớp: --mint-dark + ✓. Chỉ biến màu của demo (K9). */
+.mk-lech, .mk-khop{ display:flex; align-items:center; gap:6px; margin-top:6px; font-size:12px; font-weight:600; line-height:1.4; }
+.mk-lech{ color:var(--pink-dark); }
+.mk-khop{ color:var(--mint-dark); }

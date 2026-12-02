@@ -258,11 +258,11 @@ async function trinhDuyet(pw) {
       await chup(t, `dn-tao-mk_${rong}`);
       if (rong !== 390) return;
       const nut = t.locator('#login .checkout-btn', { hasText: 'Lưu mật khẩu & vào App' });
-      await t.fill('#login #mat-khau-moi', '12345'); await nut.click();
+      await t.fill('#login #mat-khau-moi', '12345'); await t.fill('#login #mat-khau-lai', '12345'); await nut.click();
       k('A5 luật App: < 6 ký tự → câu danh mục, KHÔNG gửi PUT /mat-khau', await doiChu(t, '#login .nt-state', /ít nhất 6 ký tự/i) && goiCua(M, '/mat-khau').length === 0, await chu(t, '#login .nt-state'));
-      await t.fill('#login #mat-khau-moi', '+84909123456'); await nut.click();
+      await t.fill('#login #mat-khau-moi', '+84909123456'); await t.fill('#login #mat-khau-lai', '+84909123456'); await nut.click();
       k('A5 luật App: trùng SĐT (+84…) → câu danh mục, KHÔNG gửi', await doiChu(t, '#login .nt-state', /số điện thoại/i) && goiCua(M, '/mat-khau').length === 0, await chu(t, '#login .nt-state'));
-      await t.fill('#login #mat-khau-moi', MK); await nut.click();
+      await t.fill('#login #mat-khau-moi', MK); await t.fill('#login #mat-khau-lai', MK); await nut.click();
       k('A5 → vào App', await doi(t, async () => url(t) === '/trangchu'), url(t));
       const put = goiCua(M, '/mat-khau', 'PUT');
       k('A5 thân PUT /mat-khau = { mat_khau_moi } (không mật khẩu cũ), gửi bằng token vừa xác minh', put.length === 1 && JSON.stringify(put[0].than) === JSON.stringify({ mat_khau_moi: MK }) && M.vuaMa.size === 0 && put[0].tok === 'tok-1', JSON.stringify(put));
@@ -306,7 +306,7 @@ async function trinhDuyet(pw) {
     k('B3 POS nhận PIN mới không pin_cu (token vừa xác minh)', await doiChu(t, '.pin-sheet', /Đã lưu mã PIN/) && M.pin === '2580' && !('pin_cu' in goiCua(M, '/pin').pop().than), await chu(t, '.pin-sheet'));
     await t.locator('.pin-sheet button', { hasText: 'Xong' }).click();
     k('1a sau đặt PIN → khối tạo mật khẩu hiện (chưa có mật khẩu)', await doi(t, async () => (await t.locator('#q-mk-moi').count()) === 1));
-    await t.fill('#q-mk-moi', MK_MOI);
+    await t.fill('#q-mk-moi', MK_MOI); await t.fill('#q-mk-lai', MK_MOI);
     await t.locator('form', { has: t.locator('#q-mk-moi') }).locator('button[type=submit]').click();
     const thuTu = M.goi.filter((g) => g.pt === 'PUT' && (g.duong === '/pin' || g.duong === '/mat-khau')).map((g) => g.duong).join(',');
     k('1a tạo mật khẩu xong; thứ tự PUT /pin rồi PUT /mat-khau; token mới lưu', await doi(t, async () => M.mk === MK_MOI && (await kho(t, 'kh_token')) === [...M.tok][0]) && /^\/pin,\/mat-khau$/.test(M.goi.filter((g) => g.pt === 'PUT' && (g.duong === '/pin' || g.duong === '/mat-khau')).map((g) => g.duong).join(',')), thuTu);
@@ -318,7 +318,7 @@ async function trinhDuyet(pw) {
     await t.waitForSelector('#login #sdt'); await t.fill('#login #sdt', SDT);
     await quaMa(t);
     await doiChu(t, '#login h1', /^Đặt mật khẩu mới$/);
-    await t.fill('#login #mat-khau-moi', MK_MOI); await t.locator('#login .checkout-btn').click();
+    await t.fill('#login #mat-khau-moi', MK_MOI); await t.fill('#login #mat-khau-lai', MK_MOI); await t.locator('#login .checkout-btn').click();
     k('K5 đăng nhập bằng mã + đặt mật khẩu → vào đúng chỗ định vào (/taikhoan)', await doi(t, async () => url(t) === '/taikhoan'), url(t));
     await t.goBack();
     k('K5 Back MỘT lần sau đăng nhập → về /trangchu (mục lịch sử đệm của bước mật khẩu đã gỡ)', await doi(t, async () => url(t) === '/trangchu'), url(t));
@@ -356,7 +356,7 @@ async function trinhDuyet(pw) {
       k(`B [${rong}] không tràn ngang`, !(await tranNgang(t)));
       await chup(t, `mat-khau-pin_${rong}`);
       if (rong !== 390) return;
-      await t.fill('#mk-cu', 'saiSai99'); await t.fill('#mk-moi', MK_MOI);
+      await t.fill('#mk-cu', 'saiSai99'); await t.fill('#mk-moi', MK_MOI); await t.fill('#mk-lai', MK_MOI);
       await t.locator('#matkhau button', { hasText: 'Đổi mật khẩu' }).click();
       k('B2 MAT_KHAU_SAI → hiện nguyên lời POS', await doiChu(t, '#matkhau', /Lời POS: MAT_KHAU_SAI/));
       await t.fill('#mk-cu', MK_CU);
@@ -374,13 +374,13 @@ async function trinhDuyet(pw) {
     await mo(t, '/taikhoan/matkhau');
     await t.waitForSelector('#matkhau #mk-moi');
     k('B2 chưa có mật khẩu → chỉ ô mới, nút "Đặt mật khẩu"', (await t.locator('#mk-cu').count()) === 0 && (await t.locator('#matkhau button', { hasText: 'Đặt mật khẩu' }).count()) === 1);
-    await t.fill('#mk-moi', MK_MOI); await t.locator('#matkhau button', { hasText: 'Đặt mật khẩu' }).click();
+    await t.fill('#mk-moi', MK_MOI); await t.fill('#mk-lai', MK_MOI); await t.locator('#matkhau button', { hasText: 'Đặt mật khẩu' }).click();
     k('B2 CAN_MAT_KHAU_CU → câu + nút "Nhận mã qua Zalo"', await doiChu(t, '#matkhau', /Lời POS: CAN_MAT_KHAU_CU/) && (await t.locator('#matkhau').getByText('Nhận mã qua Zalo', { exact: true }).count()) === 1);
     await t.locator('#matkhau').getByText('Nhận mã qua Zalo', { exact: true }).click();
     await t.waitForSelector('#matkhau #ma'); await t.fill('#matkhau #ma', '123456');
     await t.locator('#matkhau button', { hasText: 'Xác nhận' }).click();
     await doi(t, async () => M.vuaMa.size === 1);
-    await t.fill('#mk-moi', MK_MOI); await t.locator('#matkhau button', { hasText: 'Đặt mật khẩu' }).click();
+    await t.fill('#mk-moi', MK_MOI); await t.fill('#mk-lai', MK_MOI); await t.locator('#matkhau button', { hasText: 'Đặt mật khẩu' }).click();
     k('B2 sau mã → đặt mật khẩu không cần mật khẩu cũ, token mới', await doiChu(t, '#matkhau', /Đã đổi mật khẩu|Đã đặt mật khẩu/) && M.mk === MK_MOI && (await kho(t, 'kh_token')) === [...M.tok][0]);
   });
 
