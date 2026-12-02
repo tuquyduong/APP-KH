@@ -34,5 +34,5 @@ $ node cong_cu/thu_KHNAP2.js
 $ KHONG_TRINH_DUYET=1 node cong_cu/thu_KHNAP2.js
 21 đạt · 0 hỏng
 
-SỐ CA thu_KHNAP2: 21
+SỐ CA cong_cu/thu_KHNAP2.js: 21
 (Giới hạn: số này chỉ đếm các ca đọc nguồn; ca hành vi trong Chromium không được GitHub đếm — chạy thật ở máy làm việc, ghi ở trang_thai.md.)
