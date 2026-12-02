@@ -77,6 +77,9 @@ const thanhPhan = (tep) => dung(tep, `import React from 'react'; import { render
   const demoSrc = doc('thiet_ke/app_kh_demo.html'), a0 = demoSrc.indexOf('  const VK_OPEN'), a1 = demoSrc.indexOf('  const VKI');
   let vkDemo = null;
   try { const ctx = vm.createContext({ nextMot15() {}, nextGiaoThua() {}, nextThanhMinh() {} }); vm.runInContext(demoSrc.slice(a0, a1) + '\nthis.VK = VK;', ctx); vkDemo = ctx.VK; } catch { /* hỏng → ca bên dưới đỏ */ }
+  // KH-ND-4: demo (thiet_ke/, cấm sửa) còn chữ "rượu"; chủ quán đổi chủ ý ở App (02.12) → so với demo SAU khi áp đúng luật đó (bỏ chữ rượu; "rượu nếp" → "nếp cẩm").
+  const boRuou = (s) => s.replace(/R?r?ượu nếp/g, (m) => (m[0] === 'R' ? 'Nếp cẩm' : 'nếp cẩm')).replace(/, rượu(?=,|\s|$)/g, '');
+  if (vkDemo) vkDemo = vkDemo.map((d) => ({ ...d, le: boRuou(d.le), cach: boRuou(d.cach), vk: d.vk.map(boRuou) }));
   k('C1 nội dung 11 dịp CHÉP NGUYÊN từ demo: tên, biểu tượng, lễ vật, cách sắp lễ, từng dòng bài khấn', !!vkDemo && vkDemo.length === 11 && ND.VK.every((v, i) => v.id === vkDemo[i].id && VKJ.tenDip(v) === vkDemo[i].n && v.ic === vkDemo[i].ic && VKJ.leVatDip(v) === vkDemo[i].le && VKJ.cachSapDip(v) === vkDemo[i].cach && VKJ.baiKhanDip(v) === vkDemo[i].vk.join('\n')));
   const gtDip = VKJ.timDip('gt'), tetDip = VKJ.timDip('tet'), rDip = VKJ.timDip('r');
   k('C1 Giao thừa 2027 (Tết 6/2/2027): trước 5/2 → 5/2; đúng 5/2 → hôm nay; sau 5/2 (6/2) → Giao thừa năm sau 25/1/2028', dm(VKJ.vkNext(gtDip, N(4, 2, 2027))) === '5/2/2027' && dm(VKJ.vkNext(gtDip, N(5, 2, 2027))) === '5/2/2027' && dm(VKJ.vkNext(gtDip, N(6, 2, 2027))) === '25/1/2028');
