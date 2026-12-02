@@ -250,3 +250,5 @@ NGHIỆM THU: 26/27 · thiếu G6 (ngoài máy, đã ghi CHƯA KIỂM).
 BÀI HỌC: số đếm chia nhóm chép từ dòng máy in, không nhớ lại · "Sửa vòng N" chỉ ghi việc đã làm trong cây.
 ```
 Sửa sau vòng 3: số đột biến 10 + 12 (dòng trên); cổng `tinh` ghi dưới đây sau khi ghi dòng HEAD ĐÃ KIỂM ở commit sau.
+- Cổng `tinh` ở cfa7266 (trước dòng dưới): chỉ ✗ [A19] thiếu dòng HEAD ĐÃ KIỂM — mọi phép khác đạt. Cổng `chay` (b04f8bb, code như HEAD): ✓ CỔNG CHẠY ĐẠT.
+HEAD ĐÃ KIỂM: cfa7266
