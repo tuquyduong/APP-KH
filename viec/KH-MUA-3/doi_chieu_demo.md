@@ -2,6 +2,8 @@
 
 Ảnh App 390 px (POS giả + vị trí giả của `cong_cu/thu_KHMUA3.js`, `LUU_ANH_DIR=viec/KH-MUA-3/so_anh`): `so_anh/d1_390.png` … `d4_390.png` (vùng "Giao đến": tiêu đề + thẻ),
 cặp ảnh thiết kế ↔ App: `so_anh/cap_d1.png` … `cap_d4.png`. Ảnh thiết kế vẽ ở cỡ 2× (780 px), App chụp 1× — so bằng mắt theo khối, không so điểm ảnh.
+Khác chung mọi ảnh: chữ trong ô nhập / nhãn nhỏ hơn ảnh — ảnh vẽ theo cỡ của KH-GD-1 (ô 16px, nhãn 13px, sửa `giaoDien.css`) CHƯA gộp; phiếu cấm MUA-3 sửa `giaoDien.css` (P).
+Ảnh App có thêm ô "Ghi chú cho tài xế" (P B1) và người nhận là tên / SĐT của POS giả.
 Lý do khác: (a) dữ liệu POS / việc sau · (b) chữ mẫu · (c) chưa có · (d) màn rộng · (P) phiếu / quyết định chủ quán ghi khác ảnh · (T) công cụ kiểm của kho buộc.
 
 ## d1 — màn đầu (chưa định vị)
@@ -12,7 +14,7 @@ Lý do khác: (a) dữ liệu POS / việc sau · (b) chữ mẫu · (c) chưa c
 | Chip địa chỉ đã giao | Như KH-MUA-2, chữ "<đường>, <Phường …>" không mã; chip có mã dùng biểu tượng ngắm | (P) B6 |
 | Vạch "hoặc nhập địa chỉ" | `.gh-hoac` | — |
 | Ô "Số nhà, ngõ / ngách, tên đường *" | `.gh-dia-chi`, dấu * qua `.gh-bat::after` | — |
-| Ô "Phường / Xã" có mũi tên ↓ + dòng nhỏ "Hà Nội có 126 …" | combobox `.gh-phuong` + `.gh-chon-o::after`; đã chọn → mũi tên đổi thành nút bỏ chọn ✕ (44 px) | (P) B2 "nút xoá nhỏ khi đã chọn" |
+| Ô "Phường / Xã" có mũi tên ↓ + dòng nhỏ "Hà Nội có 126 …" | combobox `.gh-phuong` + `.gh-chon-o::after`; đã chọn (không đang gõ) → mũi tên đổi thành nút bỏ chọn ✕ (44 px), d3 / d4 vẽ mũi tên | (P) B2 "nút xoá nhỏ khi đã chọn" |
 | Ô "Tòa, tầng, phòng (cho tài xế)" | `.gh-chi-tiet` (= chi tiết cũ, vào `giao.ghi_chu`) | — |
 | Người nhận (một / hai ô) | Hai ô tên · SĐT như KH-MUA-2 | Giữ KH-MUA-2 (P) |
 | Ghi chú cho tài xế | Có | Mẫu d1 không vẽ (P) B1 có |

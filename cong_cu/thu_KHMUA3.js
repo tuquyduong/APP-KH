@@ -295,8 +295,11 @@ async function trinhDuyet(pw) {
   const anhDir = process.env.LUU_ANH_DIR || '';
   const chup = async (t, ten) => {
     if (!anhDir) return;
+    const vp = t.viewportSize();
+    await t.setViewportSize({ width: vp.width, height: 2400 }); await t.waitForTimeout(150); // App cuộn trong khung riêng: nới cao để chụp trọn khối
     const v = await t.locator('.gh-khoi').evaluate((e) => { const a = e.previousElementSibling.getBoundingClientRect(), b = e.getBoundingClientRect(); return { y: a.top + scrollY - 8, h: b.bottom - a.top + 24, w: innerWidth }; });
-    await t.screenshot({ path: path.join(anhDir, `${ten}.png`), fullPage: true, clip: { x: 0, y: Math.max(0, v.y), width: v.w, height: v.h } });
+    await t.screenshot({ path: path.join(anhDir, `${ten}.png`), clip: { x: 0, y: Math.max(0, v.y), width: v.w, height: v.h } });
+    await t.setViewportSize(vp);
   };
   const { dauVet } = await import(pathToFileURL(path.join(GOC, 'src/luuMay.js')).href); // chip gieo sẵn phải "của" đúng khách đang đăng nhập (luuMay xoá dữ liệu chưa rõ chủ)
   const CA = [];

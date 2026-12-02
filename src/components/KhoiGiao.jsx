@@ -145,10 +145,10 @@ function OPhuong({ gt, chon }) {
   };
   return (
     <>
-      <div className={`gh-chon-o${gt ? ' gh-co' : ''}`}>
+      <div className={`gh-chon-o${gt && q === null ? ' gh-co' : ''}`}>
         <input className="gh-phuong" role="combobox" aria-expanded={mo} aria-controls={ID} aria-autocomplete="list" aria-activedescendant={mo && hl >= 0 ? `${ID}-${hl}` : undefined}
           value={q !== null ? q : tenDayDu(gt)} placeholder={nd('gh.phuong.goiY')} maxLength={60} autoComplete="off" onChange={(e) => go(e.target.value)} onKeyDown={phim} onBlur={dong} />
-        {gt && <button type="button" className="gh-phuong-xoa" aria-label={nd('gh.phuong.bo')} {...ndDau('gh.phuong.bo')} onMouseDown={(e) => e.preventDefault()} onClick={() => { chon(null); dong(); }}><Ico ten="close" s={14} /></button>}
+        {gt && q === null && <button type="button" className="gh-phuong-xoa" aria-label={nd('gh.phuong.bo')} {...ndDau('gh.phuong.bo')} onMouseDown={(e) => e.preventDefault()} onClick={() => { chon(null); dong(); }}><Ico ten="close" s={14} /></button>}
       </div>
       {mo ? (
         <div className="gh-ds" role="listbox" id={ID}>
