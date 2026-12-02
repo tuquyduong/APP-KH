@@ -78,3 +78,6 @@
 
 ✓ CỔNG CHẠY ĐẠT (`KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 674cc2d^ HEAD viec/KH-ND-4` ở 4f4a69b; cổng `tinh` trước đó chỉ còn A19 — dòng dưới).
 HEAD ĐÃ KIỂM: 4f4a69b
+
+Kiểm lại sau soát vòng 1 (sửa `thu_KHND3d`, `thu_KHND4`, hồ sơ) ở b948b1c: `node kiem_tra_truoc_khi_giao.js --day-du` 78 đạt · 0 hỏng; ✓ CỔNG CHẠY ĐẠT (`KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 674cc2d^ HEAD viec/KH-ND-4`).
+HEAD ĐÃ KIỂM: b948b1c
