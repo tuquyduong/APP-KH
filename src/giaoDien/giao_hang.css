@@ -43,3 +43,38 @@
 .gh-tx-chu small{ display:block; font-size:12px; color:var(--muted); margin-top:2px; overflow-wrap:anywhere; }
 .gh-goi{ flex:none; min-height:44px; display:inline-flex; align-items:center; background:var(--pink-dark); color:var(--white); border-radius:999px; padding:10px 16px; font-size:13px; font-weight:700; text-decoration:none; }
 .gh-don{ font-size:12px; color:var(--muted); margin-top:6px; overflow-wrap:anywhere; }
+/* KH-MUA-3 — nút lấy vị trí, ô xanh "Đã định vị", ô Phường chọn có gõ (thiết kế chủ quán duyệt 02.12: viec/KH-MUA-3/mau.html, ảnh anh/d1–d4).
+   Nền ô xanh #E9F6EE = .nt-state.on của demo; dòng vàng #FFF1E8 = .nt-state của demo; tô tên cũ #fde8ee = .ship-box.out. Chỉ màu / biến demo. */
+.gh-gps{ width:100%; display:flex; align-items:center; justify-content:center; gap:8px; min-height:48px; border:none; border-radius:12px; background:var(--pink-dark); color:var(--white);
+  font-family:inherit; font-size:14px; font-weight:700; padding:12px 14px; cursor:pointer; text-align:center; }
+.gh-gps[aria-disabled="true"]{ opacity:.75; cursor:default; }
+.gh-gps .ico{ flex:none; }
+.gh-gps-phu{ font-size:12px; line-height:1.5; color:var(--muted); margin:6px 2px 0; text-align:center; }
+.gh-hoac{ display:flex; align-items:center; gap:10px; margin:14px 0 2px; font-size:12px; color:var(--muted); }
+.gh-hoac::before, .gh-hoac::after{ content:""; flex:1; height:1px; background:var(--line); }
+.gh-da-wrap{ background:#E9F6EE; border-radius:12px; padding:4px 12px; }
+.gh-da{ display:flex; align-items:center; gap:8px; color:var(--mint-dark); font-size:13.5px; font-weight:700; }
+.gh-da > span{ flex:1; min-width:0; }
+.gh-da .ico{ flex:none; }
+.gh-bo-vi-tri{ flex:none; border:none; background:none; color:var(--pink-dark); font-family:inherit; font-size:13px; font-weight:700; min-height:44px; padding:0 2px; cursor:pointer; }
+.gh-ghim{ display:inline-flex; align-items:center; gap:4px; font-size:13px; font-weight:700; color:var(--pink-dark); text-decoration:none; min-height:44px; }
+.gh-ghim .ico{ flex:none; }
+.gh-bao{ display:flex; gap:6px; font-size:12.5px; line-height:1.5; color:var(--pink-deep); font-weight:600; margin-top:8px; }
+.gh-bao .ico{ flex:none; margin-top:2px; }
+.gh-bat::after{ content:" *"; color:var(--pink-dark); }
+.gh-chip .gh-ico-gps{ flex:none; width:14px; height:14px; color:var(--pink-dark); }
+.gh-chon-o{ position:relative; }
+.gh-chon-o input{ padding-right:44px; }
+.gh-chon-o:not(.gh-co)::after{ content:""; position:absolute; right:16px; top:50%; width:8px; height:8px; border-right:2px solid var(--muted); border-bottom:2px solid var(--muted);
+  transform:translateY(-70%) rotate(45deg); pointer-events:none; }
+.gh-phuong-xoa{ position:absolute; right:0; top:50%; transform:translateY(-50%); width:44px; min-height:44px; border:none; background:none; color:var(--muted);
+  display:flex; align-items:center; justify-content:center; cursor:pointer; }
+.gh-phuong-phu{ display:block; }
+.gh-ds{ background:var(--white); border:1px solid var(--line); border-radius:12px; margin-top:6px; box-shadow:0 6px 18px rgba(122,38,71,.12); overflow:hidden; }
+.gh-ds > div{ padding:10px 12px; border-top:1px solid var(--line); font-size:14px; color:var(--ink); overflow-wrap:anywhere; }
+.gh-ds > div:first-child{ border-top:none; }
+.gh-ds-o{ cursor:pointer; min-height:44px; }
+.gh-ds-o.gh-ds-chon{ background:#fde8ee; }
+.gh-ds small{ display:block; font-size:12px; color:var(--muted); margin-top:2px; }
+.gh-ds mark{ background:#fde8ee; color:inherit; border-radius:3px; }
+.gh-ds .gh-ds-bao{ background:#FFF1E8; font-size:12.5px; line-height:1.5; color:var(--ink); }

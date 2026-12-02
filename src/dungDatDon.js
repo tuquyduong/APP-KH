@@ -2,12 +2,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { layChiTietDon, ngam } from './api.js';
 import { baoGia, thanBaoGia, taoGop, docDon, xongChua } from './datDon.js';
-import { ketThucGiao } from './giaoHang.js';
+import { buocGiao, ketThucGiao } from './giaoHang.js';
 
 const MS_GOP = 600;          // đổi giỏ / mã liền tay: hỏi báo giá ≤ 1 lần mỗi ngần này ms
 const GIAY_HOI_QR = 3;       // đang chờ trả QR: hỏi trạng thái đơn mỗi ngần này giây
 const GIAY_HOI_DON = 10;     // đơn chưa xong: hỏi lại mỗi ngần này giây
 const GIAY_HOI_GIAO = 20;    // đơn giao tận nơi (KH-MUA-2) đã trả: hỏi lại mỗi ngần này giây tới khi giao xong / lỗi / huỷ
+const SO_LAN_GIAO_LA = 30;   // giao.trang_thai LẠ (App chưa biết): hỏi lại tối đa ngần này lần (≈ 10 phút) rồi dừng — khách tải lại tay (KH-MUA-3 E3)
 
 /**
  * { bg, bgCu, dangTinh, loi, loiMa, datBg } — báo giá của POS cho giỏ + tuỳ chọn; `bat` false (chưa đăng nhập, giỏ có món hết…) → không hỏi. Đổi giỏ / mã → `bg` = null
@@ -54,10 +55,16 @@ export function dungTheoDoi(ma) {
   const giao = tt.don && tt.don.giao;
   const ketThuc = giao ? ketThucGiao(giao.trangThai) || tt.don.tienTrinh === 'da_huy' : xongChua(tt.don && tt.don.tienTrinh);
   const nhanh = !!tt.don && tt.don.tienTrinh === 'cho_tra';
+  const la = giao && buocGiao(giao.trangThai).hien < 0 ? giao.trangThai || '?' : ''; // trạng thái giao lạ: đếm số lần hỏi lại, đổi trạng thái thì đếm lại
   useEffect(() => {
     if (ketThuc) return undefined;
-    const id = setInterval(() => { if (!document.hidden) { dongHo.current = true; datLan((n) => n + 1); } }, (nhanh ? GIAY_HOI_QR : giao ? GIAY_HOI_GIAO : GIAY_HOI_DON) * 1000);
+    let soLan = 0;
+    const id = setInterval(() => {
+      if (document.hidden) return;
+      if (la && ++soLan > SO_LAN_GIAO_LA) { clearInterval(id); return; }
+      dongHo.current = true; datLan((n) => n + 1);
+    }, (nhanh ? GIAY_HOI_QR : giao ? GIAY_HOI_GIAO : GIAY_HOI_DON) * 1000);
     return () => clearInterval(id);
-  }, [ma, nhanh, ketThuc, !!giao]);
+  }, [ma, nhanh, ketThuc, !!giao, la]);
   return { ...tt, taiLai: () => datLan((n) => n + 1) };
 }

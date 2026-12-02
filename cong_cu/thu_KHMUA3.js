@@ -247,7 +247,7 @@ const CA_OLC = [[20.3700625, 2.7821875, '7FG49QCJ+2V'], [47.0000625, 8.0000625, 
   k('E3 dungDatDon: trạng thái giao lạ → hỏi lại tối đa 30 lần (hằng số có tên) rồi dừng', /=\s*30;/.test(ddd) && /buocGiao/.test(ddd));
 
   // ── F ──
-  const KHOA_MOI = ['gh.gps', 'gh.gps.phu', 'gh.gps.dang', 'gh.hoac', 'gh.da', 'gh.da.km', 'gh.boViTri', 'gh.viTri.loi', 'gh.viTri.tuChoi', 'gh.phuong', 'gh.phuong.goiY', 'gh.phuong.phu', 'gh.phuong.xoa',
+  const KHOA_MOI = ['gh.gps', 'gh.gps.phu', 'gh.gps.dang', 'gh.hoac', 'gh.da', 'gh.da.km', 'gh.boViTri', 'gh.viTri.loi', 'gh.viTri.tuChoi', 'gh.phuong', 'gh.phuong.goiY', 'gh.phuong.phu', 'gh.phuong.bo',
     'gh.chiTiet.goiY', 'gh.cu.p', 'gh.cu.x', 'gh.cu.tt', 'gh.cuMot.p', 'gh.cuMot.x', 'gh.cuMot.tt', 'gh.chia', 'gh.chia.hoi', 'gh.chia.cach', 'gh.thieuSo', 'gh.ghim', 'gh.banDo', 'hien.gh.gps'];
   const thieu = KHOA_MOI.filter((x) => !DM[x] || DM[x].khoaBoi);
   k('F mọi chữ mới là mục SỬA ĐƯỢC của danh mục giaoHang.js', thieu.length === 0, thieu.join(', '));
@@ -286,6 +286,7 @@ const HO_SO = '12 ngõ 74/3 Trường Chinh, Phường Khương Đình, Hà Nộ
 async function trinhDuyet(pw) {
   const { dungMay } = require('./thu_KHMUA1b.js');
   const { may, mo, chu, doi, tranNgang, chup } = await dungMay(pw, k);
+  const { dauVet } = await import(pathToFileURL(path.join(GOC, 'src/luuMay.js')).href); // chip gieo sẵn phải "của" đúng khách đang đăng nhập (luuMay xoá dữ liệu chưa rõ chủ)
   const CA = [];
   const json = (r, st, o) => r.fulfill({ status: st, contentType: 'application/json', body: J(o) }).catch(() => {});
   const datDe = async ({ ctx, S }) => {
@@ -393,7 +394,7 @@ async function trinhDuyet(pw) {
     });
   }
 
-  them('mo-dau', { rong: 390, S0: { vi: [], hoSo: '', gieo: { kh_dia_chi_giao: J([{ dia_chi: `12 ngõ 74/3 Trường Chinh, Phường Khương Đình, Hà Nội, ${MA}`, chi_tiet: 'Tầng 3', ma: 'A' }, { dia_chi: '25 nguyen hue q1', chi_tiet: '', ma: 'B' }]) } } }, async ({ t, S }) => {
+  them('mo-dau', { rong: 390, S0: { vi: [], hoSo: '', gieo: { kh_chu: dauVet('0909123456'), kh_dia_chi_giao: J([{ dia_chi: `12 ngõ 74/3 Trường Chinh, Phường Khương Đình, Hà Nội, ${MA}`, chi_tiet: 'Tầng 3', ma: 'A' }, { dia_chi: '25 nguyen hue q1', chi_tiet: '', ma: 'B' }]) } } }, async ({ t, S }) => {
     await moTT(t); await chonGiao(t);
     await chup(t, 'd1_man_dau');
     const chip = await t.locator('.gh-chip').allInnerTexts();
