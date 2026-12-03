@@ -30,13 +30,23 @@ Kết quả: **81 mã có ô** `loiQuay.<MÃ>` · **25 mã của hợp đồng K
 | Mã | Vì sao (file + dòng đã đọc) |
 |---|---|
 | `MA_KHONG_AP_DUNG` `MA_KHONG_CO_MON` `MA_KHONG_LOI_HON` `MA_KHONG_AP_MON_THUONG` `VOUCHER_KHONG_TON_TAI` `VOUCHER_CHINH_CHU` `VOUCHER_DA_DUNG` `VOUCHER_HET_HAN` `VUOT_SO_VOUCHER` `VOUCHER_SHIP_CAN_GIAO` `VOUCHER_CHUA_DU_DON` `VOUCHER_PHAN_TRAM_FLASH` `VOUCHER_PHAN_TRAM_HAI` `VOUCHER_KHONG_CO_MON` `VOUCHER_HET_MON` `VOUCHER_DANG_GIU` `MA_DON_GOC_KHONG_HOP_LE` (17) | Hợp đồng dòng 413–416: nằm TRONG `ma_giam_loi.code` / `voucher_loi[].code` của báo giá (HTTP 200, không ném lỗi) → `datDon.js:65,73` đọc nguyên `error` của POS, `GioHang.jsx:20` hiện dưới ô mã. KHÔNG đi qua `loiTheoCode` nên ô không có tác dụng → không làm (xem Phát hiện 1). |
-| `KH_TOKEN_SAI` | `api.js:89` — 401: xoá phiên, về đăng nhập; không hiện chữ. |
+| `KH_TOKEN_SAI` | `api.js:89-90` — 401: xoá phiên, về đăng nhập; gần như không hiện chữ (màn bắt `e.message` có thể nháy lời quầy một khoảnh khắc trước khi chuyển). |
 | `GIA_DA_DOI` | `ThanhToan.jsx:140,186` — App viết câu riêng `loi.GIA_DA_DOI` / `loi.GIA_DA_DOI_CU` (đã sửa được); không hiện lời quầy. |
 | `KHO_BAN` `DANG_XU_LY` `KHOA_GUI_DA_DUNG` | `datDon.js:131-146,167` — tự gửi lại / hết lượt thì ném `KHONG_BIET` → khách thấy `loi.CHUA_RO` (đã sửa được); lời quầy không hiện ở đặt đơn. |
 | `CAN_TEN` | `luongDangNhap.js:19` — chuyển sang màn "Thông tin của bạn", không hiện chữ. |
 | `MA_TRUNG` `PIN_DA_CO` | Hợp đồng dòng 402 (`PIN_DA_CO`, từ v22) và 420 (`MA_TRUNG`, từ v15): "không còn trả". |
 Mã App tự sinh / nội bộ, không phải mã POS (không ô): `MANG_LOI` (đã có `loi.MANG_LOI`), `CHUA_MO` (`datDon.js:142`), `KHONG_BIET` (`datDon.js:167`), `CO_BAN_MOI_HON` (kho nội dung, `CheDoSua.jsx:159` — chỉ ở /admin), `CHUA_RO`.
 Ngoài `ma_loi` nhưng có trong thân hợp đồng (cửa tương lai, `src/` chưa gọi): `XAC_NHAN_SAI`, `CON_DON_DANG_LAM`, `TK_GIA_DINH`, `THE_VI_CHUA_CAI`, `ANH_KHONG_CO` — chưa có ô; khi App xây cửa đó thì thêm một dòng vào `loiQuay.js` (bài thử đỏ khi mã vào `ma_loi` mà thiếu ô).
+
+## Phát hiện (ngoài Phạm vi — không sửa; chủ quán gom vào việc sau)
+1. **Mã báo giá (17 mã, bảng A1) khách VẪN thấy lời quầy nhưng chưa sửa được ở /admin.** `datDon.js:65-73` đọc `error` của `ma_giam_loi` / `voucher_loi[]`; `GioHang.jsx`, `ThanhToan.jsx:294`, `voucherGio.js:34` hiện nguyên chữ, không qua `loiTheoCode`. Cách làm: việc sau cho `docBaoGia` tra `loiQuay.<code>` (cần thêm 17 ô + sửa `datDon.js`, ngoài Phạm vi việc này). Ví dụ chủ quán hay nghĩ tới ("mã giảm hết hạn") nằm ở đây — nhóm "Báo lỗi từ quầy" hiện CHƯA phủ.
+2. **`loiApi` dùng chung cho cả kho nội dung `/api/nd` (`goiKho`, `api.js:108`) → ô `loiQuay.*` gõ cho khách cũng hiện ở /admin** với mã trùng tên (`QUA_NHIEU_LAN`, `KHONG_TIM_THAY`, `LOI_MAY_CHU` — `HOP_DONG_API_ND.md:53,87-90`; `QuanTri.jsx` hiện `e.message`). Sửa đúng: `goiKho` không qua `loiTheoCode` hoặc truyền cờ — `api.js` bị Cấm ở phiếu này.
+3. **Chỉ đường 🔒 còn nói "sửa ở POS" cho câu lỗi đặt đơn** (`nd/donHang.js:87` `tt.thongBao`, `ThanhToan.jsx:46-47`, `KhoiGiao.jsx:242`) trong khi giờ sửa được ở `loiQuay.<MÃ>` (chữ POS gửi trong dữ liệu — `thong_bao_tien_ve`, `ly_do_huy`, `thong_bao` — vẫn đúng là ở POS, CHU-KHACH-1). Cần chỉnh chữ chỉ đường khi gộp KH-ADMIN-2.
+4. `NhanMa.jsx:42` đọc `r.message` của phản hồi 200 `nhan-diem` — `message` không có trong hợp đồng (cũ, không do việc này).
+5. Hai ô cùng tình huống: `loi.<MÃ>` (Khung chung, câu dự phòng khi quầy không gửi lời) và `loiQuay.<MÃ>` (ghi đè lời quầy). Đã thêm `goiY` vào mọi ô `loiQuay.*` để nối hai ô; bảng sửa hiện `goiY` ở `CheDoSuaBang.jsx:188` (`<div className="cs-hint">`).
+
+## Mục §11 — vì sao ô `loiQuay.*` không gắn `data-nd`
+Câu lỗi là `Error.message` đi qua nhiều màn (toast, dòng lỗi, bảng PIN…), không có MỘT phần tử cố định để gắn; mục có khoá danh mục `loiQuay.<MÃ>` + tới được ở /admin qua "Chữ của màn này" / "Tìm chữ" khi manNhom gộp (mục dưới). Khối mới không có `hien.<khối>` vì không có khối giao diện mới.
 
 ## Gắn manNhom khi gộp (A4)
 `src/noiDung/manNhom.js` CHƯA có ở nhánh này (KH-ADMIN-2 chưa gộp). Lúc gộp, chat gắn: nhóm `man: 'Báo lỗi từ quầy'` thuộc MỌI tuyến khách (hiện ở "Chữ của màn này" của mọi màn) và tìm được ở ô "Tìm chữ"

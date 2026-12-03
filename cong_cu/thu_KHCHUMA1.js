@@ -111,7 +111,7 @@ const MA_APP_TU_SINH = ['MANG_LOI', 'CHUA_MO', 'KHONG_BIET', 'CO_BAN_MOI_HON', '
     return [sai.length === 0, sai.join(',')];
   });
   await thu('A3 (5) mã không có ô / mã lạ / mã App tự sinh, không error → lời chung, KHÔNG ném', () => {
-    const c = ['MA_LA_KHONG_CO', 'CHUA_MO', 'KHONG_BIET', 'GIA_DA_DOI', 'KH_TOKEN_SAI_X', 'VOUCHER_HET_HAN'];
+    const c = ['MA_LA_KHONG_CO', 'CHUA_MO', 'KHONG_BIET', 'GIA_DA_DOI', 'KH_TOKEN_SAI_X', 'VOUCHER_HET_HAN', '__proto__', 'constructor', 'toString', 123, {}];
     const sai = c.filter((x) => DD.loiTheoCode(x, '') !== chung());
     return [sai.length === 0 && chung().length > 0, sai.join(',')];
   });

@@ -23,7 +23,7 @@ const NGHIA = {
   YEU_CAU_KHONG_HOP_LE: 'Thông tin gửi đi chưa hợp lệ',
   KHACH_KHONG_TON_TAI: 'Không tìm thấy tài khoản khách',
   // Mật khẩu · mã PIN
-  MAT_KHAU_SAI: 'Sai mật khẩu hiện tại khi đổi mật khẩu (màn Đăng nhập luôn dùng câu chung "Báo lỗi: sai số điện thoại hoặc mật khẩu")',
+  MAT_KHAU_SAI: 'Sai mật khẩu hiện tại khi đổi mật khẩu',
   MAT_KHAU_YEU: 'Mật khẩu quá ngắn hoặc quá dễ',
   MAT_KHAU_TRUNG_SDT: 'Mật khẩu trùng số điện thoại',
   CAN_MAT_KHAU_CU: 'Cần nhập mật khẩu hiện tại',
@@ -99,6 +99,10 @@ const NGHIA = {
 /** Các mã có ô sửa (dinhDang.loiTheoCode chỉ tra `loiQuay.<mã>` cho mã trong tập này — mã khác không có khoá trong danh mục). */
 export const MA_LOI_QUAY = new Set(Object.keys(NGHIA));
 
+/** Gợi ý riêng của vài ô (còn lại dùng GOI_Y chung): ô `loi.*` ở Khung chung là câu DỰ PHÒNG khi quầy không gửi lời; ô ở đây GHI ĐÈ lời quầy. */
+const GOI_Y = 'Để trống: App hiện lời của quầy. Gõ chữ: App hiện chữ này thay lời quầy. Câu "Báo lỗi: …" ở Khung chung chỉ dùng khi quầy không gửi lời.';
+const GOI_Y_RIENG = { MAT_KHAU_SAI: 'Chỉ dùng khi ĐỔI mật khẩu. Màn Đăng nhập luôn dùng câu chung "Báo lỗi: sai số điện thoại hoặc mật khẩu" (không nói số có tồn tại không).' };
+
 export const LOI_QUAY = Object.keys(NGHIA).map((ma) => ({
-  khoa: `loiQuay.${ma}`, man: M, ten: `${NGHIA[ma]} (${ma}) — trống = dùng lời của quầy`, loai: 'chu', macDinh: '', toiDa: 200,
+  khoa: `loiQuay.${ma}`, man: M, ten: `${NGHIA[ma]} (${ma}) — trống = dùng lời của quầy`, loai: 'chu', macDinh: '', toiDa: 200, goiY: GOI_Y_RIENG[ma] || GOI_Y,
 }));
