@@ -9,8 +9,9 @@ Bài thử: cong_cu/thu_KHCAI1.js (mới). Code gốc = HEAD 57bee30 (chưa có 
 
 [2] Chạy trên code ĐÃ VÁ (HEAD của nhánh, gồm bản 2 — iPhone mở thẳng App Store + trang /cai-app):
   KHONG_TRINH_DUYET=1 node cong_cu/thu_KHCAI1.js  →  51 đạt · 0 hỏng     (XANH)
-  có Playwright, đủ ca trình duyệt                  →  113 đạt · 0 hỏng   (XANH)
+  có Playwright, đủ ca trình duyệt                  →  116 đạt · 0 hỏng   (XANH; sau soát vòng 1 thêm 3 ca trình duyệt: link sai dạng ở /cai-app, nút chạm ≥ 44 px, biểu tượng bước 4)
 
-[3] Đột biến tay (viec/KH-CAI-1/dot_bien_tay.js --trinh-duyet): 17/17 bị bắt, "TẤT CẢ ĐỘT BIẾN BỊ BẮT".
+[3] Đột biến tay (viec/KH-CAI-1/dot_bien_tay.js --trinh-duyet): 19/19 bị bắt, "TẤT CẢ ĐỘT BIẾN BỊ BẮT" (9 hàm thuần / đọc nguồn + 10 trình duyệt).
+[4] Soát vòng 1 bắt thêm: chốt link ở /cai-app chưa có ca riêng (đột biến BV-CAI-APP-BO-CHOT-LINK: bản bài thử cũ vẫn 113 đạt · 0 hỏng = lỗ hổng; bản mới ĐỎ 115 đạt · 1 hỏng).
 
 SỐ CA cong_cu/thu_KHCAI1.js: 51
