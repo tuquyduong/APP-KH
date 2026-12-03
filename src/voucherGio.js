@@ -13,7 +13,7 @@ const boMa = (ds, ma) => (ds || []).filter((x) => hoa(x) !== hoa(ma));
 export const laShip = (v) => !!v && (v.kieu === 'ship_tien' || v.kieu === 'ship_phan_tram' || (Number(v.giam_ship) || 0) !== 0);
 
 // Hạn là chuỗi giờ VN của POS (`YYYY-MM-DDTHH:mm:ss`) — so chuỗi, không `new Date` (CLAUDE.md §6). Hạn CHỈ NGÀY = hết ngày đó (cuối ngày). Không hạn / sai dạng → sau cùng.
-const han = (v) => { const s = String(v.expires_at || ''); return /^\d{4}-\d{2}-\d{2}$/.test(s) ? `${s}T23:59:59` : /^\d{4}-\d{2}-\d{2}/.test(s) ? s : '￿'; };
+const han = (v) => { const s = String(v.expires_at || ''); return /^\d{4}-\d{2}-\d{2}$/.test(s) ? `${s}T23:59:59` : /^\d{4}-\d{2}-\d{2}/.test(s) ? s : '\uFFFF'; };
 
 /** Mảng mã gửi POS từ ví (`data[]` của GET /voucher): bỏ ship (trừ khi `giao`), bỏ mã bỏ tay; chọn tay trước (đúng thứ tự `chonTay`), rồi hạn sớm; không trùng; ≤ 10. */
 export function dsGui(vi, { boTay = [], chonTay = [] } = {}, { giao = false } = {}) {
