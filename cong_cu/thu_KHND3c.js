@@ -136,7 +136,7 @@ const CHU_MAY = ['anh', 'chị', 'cô', 'chú', 'bác', 'em', 'bạn']; // XUNG_
   const dong = ['tn.nam.t', 'tn.nam.phu', 'tn.nu.t', 'tn.nu.phu', 'tn.meta1', 'tn.meta2', 'tn.meta3', 'tnl.cuoi', 'tnl.cau'];
   k('C1 khoá ghép chuỗi / mảng (tn.<nam|nu>.t|phu, tn.meta1-3, tnl.cau|cuoi) có đủ trong danh mục và mã ghép đúng', dong.every((x) => theo.has(x)) && /`tn\.\$\{ma\}\.t`/.test(doc('src/pages/TracNghiem.jsx')) && /'tn\.meta1', 'tn\.meta2', 'tn\.meta3'/.test(doc('src/pages/TracNghiem.jsx')));
   // Mỗi khoá của taiKhoan.js có chỗ dùng trong mã; khoá không gắn phải khai cờ + lý do (bài học KH-ND-3b)
-  const chuaDung = TK.filter((m) => !dung_.has(m.khoa) && !['tn.nam.t', 'tn.nam.phu', 'tn.nu.t', 'tn.nu.phu', 'tn.meta1', 'tn.meta2', 'tn.meta3'].includes(m.khoa)).map((m) => m.khoa);
+  const chuaDung = TK.filter((m) => !dung_.has(m.khoa) && !['tn.nam.t', 'tn.nam.phu', 'tn.nu.t', 'tn.nu.phu', 'tn.meta1', 'tn.meta2', 'tn.meta3', ...Object.keys(KHONG_GAN).filter((x) => /^hs\.(bm|pin)\./.test(x)) /* KH-SUA-2 B19: khoá giữ dù Hồ sơ bỏ lối PIN */].includes(m.khoa)).map((m) => m.khoa);
   k('D1 mỗi khoá mới của taiKhoan.js CÓ chỗ dùng trong mã (nd / Chu / ndDau / ndAnh / ndDs / khoá truyền qua prop)', chuaDung.length === 0, chuaDung.join(', '));
   const khongGan = [];
   const DONG = ['tn.nam.t', 'tn.nam.phu', 'tn.nu.t', 'tn.nu.phu']; // ghép chuỗi `tn.${ma}.t` — đã kiểm ở ca "khoá ghép chuỗi"
