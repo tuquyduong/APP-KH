@@ -9,7 +9,7 @@ $ KHONG_TRINH_DUYET=1 node cong_cu/thu_KHSUA2.js     (gốc c40062b)
   ✗ B1 nhắc lễ đã bật vẫn còn sau khi đổi tên lễ ở /admin (khoá theo mã, không theo tên)  — undefined · undefined
   ✗ B1 …và tắt / bật lại được bằng mã lễ sau khi đổi tên; mã lạ không ghi
   ✗ B1 TienIch.jsx: nút nhắc lễ và công tắc dùng h.ma, không dùng h.n làm khoá
-  ✗ B2 nút xoá dòng giỏ (.cart-xoa) gắn data-nd bằng khoá gio.boMonAria
+  ✗ B2 nút xoá dòng giỏ (.cart-xoa) gắn data-nd bằng khoá có sẵn gio.xoaAria
   ✗ B3 sw.js: không còn nhắc /kiemkhop trong mã
   ✗ B4 quangCao.js: không còn ký tự ẩn (U+FE0F, U+200D) trong nguồn
   ✗ B4 voucherGio.js: không còn ký tự ẩn U+FFFF trong nguồn (dùng mã thoát ￿)
@@ -35,8 +35,11 @@ $ KHONG_TRINH_DUYET=1 node cong_cu/thu_KHSUA2.js     (gốc c40062b)
   ✗ B9 dungBaoGia: báo giá lỗi → xoá báo giá cũ
   ✗ B13 dungBaoGia: không hỏi nữa → huỷ lượt đuôi đang chờ
   ✗ B23 ThanhToan: nút trả khoá khi mở sẵn Giao mà /giao/cai-dat chưa về
-17 đạt · 33 hỏng
-SỐ CA cong_cu/thu_KHSUA2.js: 50
+  ✗ B1 (K5) bản lưu CŨ khoá theo TÊN đã đổi ở /admin vẫn đọc được: chuyển thành mã, tên lạ bỏ
+  ✗ B23 (K5) chỉ khoá ở Thanh toán đơn thường: chế độ trả thẻ / nạp ví không bị khoá chờ /giao/cai-dat
+  (B8 nguồn lớp 1 / lớp 2: xanh trên gốc — hành vi đã đúng; đột biến BV-B8-LOP-1 / LOP-2 chứng minh giá trị, mỗi cái ĐỎ đúng ca của nó)
+19 đạt · 35 hỏng
+SỐ CA cong_cu/thu_KHSUA2.js: 54
 
 $ node cong_cu/thu_KHSUA2.js     (có Chromium) — các ca trình duyệt đỏ trên gốc (chạy ở lần dựng trước soát; bản sau chỉ thêm ca không-trình-duyệt):
   ✗ B2 mỗi nút .cart-xoa mang data-nd (khoá có sẵn trên gốc không có → data-nd rỗng)
@@ -73,5 +76,9 @@ $ KHONG_TRINH_DUYET=1 node cong_cu/thu_KHUI5b.js     (gốc c40062b, bài đã s
 78 đạt · 1 hỏng
 SỐ CA cong_cu/thu_KHUI5b.js: 79
 
-$ node cong_cu/thu_KHSUA2.js     (sau vá, có Chromium): 88 đạt · 0 hỏng
-$ KHONG_TRINH_DUYET=1 node cong_cu/thu_KHSUA2.js     (sau vá): 50 đạt · 0 hỏng
+Bài cũ đổi theo B2 (soát v2: trả khoá gio.xoaAria, nêu trong nhóm KHÔNG xoá dữ liệu của D7):
+  ✗ thu_KHADMIN1.js D7 (KH-SUA-2 B2) nút xoá dòng giỏ gắn data-nd bằng khoá CÓ SẴN gio.xoaAria … — ĐỎ trên gốc (GioHang.jsx gốc không có ndDau('gio.xoaAria'))
+SỐ CA cong_cu/thu_KHADMIN1.js: 87
+
+$ node cong_cu/thu_KHSUA2.js     (sau vá, có Chromium): 92 đạt · 0 hỏng
+$ KHONG_TRINH_DUYET=1 node cong_cu/thu_KHSUA2.js     (sau vá): 54 đạt · 0 hỏng
