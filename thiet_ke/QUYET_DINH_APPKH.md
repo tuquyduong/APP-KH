@@ -37,6 +37,9 @@
 - **03.12 — Chat soát cuối KH-MUA-4 + KH-NAP-2 ĐẠT:** cổng tinh + chay (KHONG_TRINH_DUYET=1) cả hai; cây gộp main + MUA-4 + NAP-2 `--day-du` Chromium 82 · 0; so 299 ảnh với main:
   khác chỉ ở vệt sáng lướt (thẻ Hôm nay, chữ hạng) và đồng hồ đếm ngược QR; ảnh mới menu_nap_* (ô Nạp tiền sau Thẻ thành viên, mỗi gói một thẻ + nút Nạp) và a4 (nhắc chọn Phường mới).
   NAP-2 không đụng luồng tiền (chỉ lối vào Menu → /uudai/vi/nap?goi=).
+- **03.12 — Vùng "tai thỏ" trong App iPhone (chủ quán 10:31 cho làm, thư chat iPhone 03122026d):** tiêu đề / nút đầu mọi màn bị Dynamic Island che (viewport-fit=cover) →
+  KH-IOS-WEB-4 (Sonnet, gộp tối CN 06.12 cùng WEB-1): MỘT biến `--an-tren: env(safe-area-inset-top, 0px)` ở `giaoDien.css`, cộng vào khoảng đệm trên của `.screen` + dải / lớp phủ
+  mép trên; web thường = 0 → không đổi điểm ảnh; nền vẫn liền dưới tai thỏ. Màn / lớp phủ mới về sau dùng `var(--an-tren)` (không gọi thẳng `env(safe-area-inset-top`).
 
 ## 01.12.2026
 - **App iPhone (KH-IOS, chủ quán chốt "1a 2a 3a" thư `thiet_ke/trao_doi/TRA_LOI_APPKH_IOS_01122026.md`; nộp Apple T2 07.12):** App KH làm 4 việc — KH-IOS-WEB-1 (khung `src/iphone.js` theo hợp đồng cầu nối v1, nhắc việc trên máy, link ngoài, không sw / không /admin trong khung; GỘP tối CN 06.12 cùng POS), KH-IOS-WEB-2 (xoá tài khoản +
