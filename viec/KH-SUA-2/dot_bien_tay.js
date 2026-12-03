@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Đột biến tay KH-SUA-2: mỗi đột biến làm hỏng MỘT chỗ vá trên BẢN SAO (thư mục tạm), chạy cong_cu/thu_KHSUA2.js ở đó; bài thử phải ĐỎ (thoát khác 0).
-// Mặc định chạy với KHONG_TRINH_DUYET=1 (nhanh, đúng như cổng GitHub); đột biến đánh dấu `tr` (B8: chỉ trình duyệt bắt được) chạy có Chromium.
+// Chạy với KHONG_TRINH_DUYET=1 (nhanh, đúng như cổng GitHub): MỌI đột biến được bắt bằng ca thuần / nguồn (regex), KHÔNG bằng Chromium — hành vi trình duyệt (B5, B9, B13, B17, B22, B23) chỉ có ca Chromium ở máy làm việc, chưa có đột biến Chromium. Đột biến có thể đánh dấu `tr` để chạy có Chromium (hiện chưa dùng).
+// Có đối chứng nền (bản chưa đột biến phải xanh ở cả hai chế độ) và buộc ca ✗ thuộc đúng mục `B<số>` của đột biến.
 // Không đụng kho thật. Chạy: node viec/KH-SUA-2/dot_bien_tay.js → dòng cuối "n bị bắt · m lọt".
 'use strict';
 const fs = require('fs');
@@ -29,6 +30,7 @@ const DOT_BIEN = [
   ['BV-B13-BO-HUY-LUOT-DUOI-KHI-KHONG-HOI', [['src/dungDatDon.js', (s) => s.replace('if (!bat) { gop.current.huy(); return undefined; }', 'if (!bat) return undefined;')]]],
   ['BV-B15-BO-DONG-MA-GIAM-O-HAM', [['src/voucherGio.js', (s) => s.replace("  if (hoa(maGiam) && hoa(maGiam) === hoa(ma) && (bg.giam || []).some((g) => g.loai === 'ma_giam')) return 'dung';\n", '')]]],
   ['VS-B15-GIO-KHONG-TRUYEN-MA-GIAM', [['src/pages/GioHang.jsx', (s) => s.replace('trangThaiVoucher(v.code, bg, maGiam)', 'trangThaiVoucher(v.code, bg)')]]],
+  ['BV-B15-BO-KHOA-O-TRUNG-MA', [['src/pages/GioHang.jsx', (s) => s.replace('disabled={ship || theoMa}', 'disabled={ship}')]]],
   ['BV-B16-HAN-CHI-NGAY-NHU-CU', [['src/voucherGio.js', (s) => s.replace('`${s}T23:59:59`', 's')]]],
   ['VS-B16-HAN-CHI-NGAY-DAU-NGAY', [['src/voucherGio.js', (s) => s.replace('T23:59:59', 'T00:00:00')]]],
   ['BV-B17-BO-LUAT-CACH-NUT-XEM-VI', [['src/giaoDien/the_hang.css', (s) => s.replace('.huy-vi{ margin-bottom:12px; }', '.huy-vi{ }')]]],
@@ -84,8 +86,8 @@ let lot = 0;
 for (const [ten, doi, tuyChon = {}] of DOT_BIEN) {
   const { r, loi } = chayBan(doi, !!tuyChon.tr);
   if (loi) { console.log(`  ? ${ten}: ${loi}`); lot++; continue; }
-  // "Bị bắt" = bài thử ĐỎ ở ít nhất một ca cụ thể (✗), không phải chỉ thoát khác 0 (sập môi trường).
-  const ca = caDo(r), bat = r.status !== 0 && ca.length > 0;
+  // "Bị bắt" = bài thử ĐỎ ở một ca cụ thể (✗) CỦA ĐÚNG MỤC của đột biến (tên ca bắt đầu `B<số>` như tên đột biến `…-B<số>-…`) — không phải chỉ thoát khác 0 (sập môi trường), cũng không phải ca của mục khác.
+  const muc = (ten.match(/-(B\d+)-/) || [])[1], ca = caDo(r).filter((l) => l.startsWith(`✗ ${muc} `)), bat = r.status !== 0 && ca.length > 0;
   if (!bat) lot++;
   console.log(`  ${bat ? '✓ bị bắt' : '✗ LỌT'} ${ten} (${doi.map((d) => d[0]).join(' + ')})${tuyChon.tr ? ' [Chromium]' : ''} — ${dongTong(r)}${ca[0] ? ` · ca đỏ: ${ca[0]}` : ''}`);
 }
