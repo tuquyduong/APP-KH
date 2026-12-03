@@ -43,8 +43,10 @@ const DOT_BIEN = [
   ['BV-B4-VOUCHERGIO-LAI-KY-TU-AN-FFFF', [['src/voucherGio.js', (s) => s.replace('\\uFFFF', ma([0xFFFF]))]]],
   ['BV-B1-NHAC-LE-LAI-THEO-TEN-O-MAN-NGAY-LE', [['src/pages/TienIch.jsx', (s) => s.replace('bang.leNhac[h.ma]', 'bang.leNhac[h.n]').replace('doiNhac(h.ma)', 'doiNhac(h.n)')]]],
   ['VS-B1-NHAC-LE-MA-LA-TEN-HIEN-TAI', [['src/kehoach.js', (s) => s.replace('a.push({ n, ma: ba.ma[k], j,', 'a.push({ n, ma: n, j,').replace('return { n, ma: bd.ma[k], j: tiepDuong', 'return { n, ma: n, j: tiepDuong')]]],
+  ['BV-B1-BO-DI-CHUYEN-KHOA-NHAC-LE-THEO-TEN-CU', [['src/kehoach.js', (s) => s.replace("bang.forEach((b) => Object.keys(b.ten).forEach((k) => { if (!ra.has(b.ten[k])) ra.set(b.ten[k], b.ma[k]); }));", '')]]],
   ['BV-B22-DA-NAP-LAI-THEO-KHOI-HIEN', [['src/pages/TheoDoiDon.jsx', (s) => s.replace('{napXong && <DaNap', '{daNap && <DaNap')]]],
-  ['BV-B23-BO-KHOA-NUT-KHI-CHUA-CO-CAI-DAT-GIAO', [['src/pages/ThanhToan.jsx', (s) => s.replace('(chonGiao && caiDat === null) || ', '')]]],
+  ['BV-B23-BO-KHOA-NUT-KHI-CHUA-CO-CAI-DAT-GIAO', [['src/pages/ThanhToan.jsx', (s) => s.replace('(chonGiao && !cheDoThe && !cheDoNap && caiDat === null) || ', '')]]],
+  ['VS-B23-KHOA-CA-CHE-DO-THE-VA-NAP', [['src/pages/ThanhToan.jsx', (s) => s.replace('(chonGiao && !cheDoThe && !cheDoNap && caiDat === null)', '(chonGiao && caiDat === null)')]]],
 ];
 
 // Dựng bản sao (có node_modules để bài thử nạp được react / esbuild), áp các đổi, chạy bài. Trả { r, loi }.
