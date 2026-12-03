@@ -30,10 +30,10 @@ A2 viết "mọi chỗ ghi đè `padding-top` của `.screen` (vd `.dai-qc ~ .sc
 - Không có `position:fixed|sticky|absolute` inline trong `.jsx` ngoài `<svg>` sprite 0×0 (`App.jsx`).
 - `QuanTri.jsx` cũng dùng `Man` nên tự hưởng `--an-tren` (không cần việc riêng).
 
-## Bảng "chỗ vá → đột biến" (dot_bien_tay.js, chạy `--trinh-duyet`: 13/13 BẮT ĐƯỢC)
+## Bảng "chỗ vá → đột biến" (dot_bien_tay.js, chạy `--trinh-duyet`: 14/14 BẮT ĐƯỢC, chạy lại sau vòng soát 1)
 | Chỗ vá | Đột biến |
 |---|---|
-| `.screen` cộng `var(--an-tren)` | `VS-BO-VAR-AN-TREN-O-SCREEN` · `VS-SCREEN-CONG-HAI-LAN-AN-TREN` · `VS-SCREEN-DUNG-MOT-NUA-AN-TREN` |
+| `.screen` cộng `var(--an-tren)` | `VS-BO-VAR-AN-TREN-O-SCREEN` · `VS-AN-TREN-CONG-NHAM-VAO-DEM-DUOI-SCREEN` (soát vòng 1) · `VS-SCREEN-CONG-HAI-LAN-AN-TREN` · `VS-SCREEN-DUNG-MOT-NUA-AN-TREN` |
 | dải báo đơn chỉ cộng một lần | `VS-CONG-HAI-LAN-O-DAI-BAO-DON-BO-GAN-LAI-0` · `VS-DAI-THU-HAI-CONG-LAI-AN-TREN` · `VS-DAI-BAO-DON-CONG-HAI-LAN` |
 | `--an-tren` mặc định 0 | `VS-AN-TREN-MAC-DINH-KHAC-0` |
 | lớp phủ mép trên `.cat-mini` | `BV-BO-CHUA-O-LOP-PHU-MEP-TREN-CAT-MINI` · `VS-CAT-MINI-CONG-HAI-LAN` |
@@ -42,13 +42,13 @@ A2 viết "mọi chỗ ghi đè `padding-top` của `.screen` (vd `.dai-qc ~ .sc
 | khoá "không thêm lớp cố định mép trên" | `VS-LOP-CO-DINH-MEP-TREN-MOI-KHONG-CHUA` |
 
 ## Nghiệm thu — mỗi mục một dòng bằng chứng
-- A1: `thu_KHIOSWEB4` ca A1 nguồn ×4 (khai đúng một lần ở `:root`, đúng chuỗi, chỗ gán lại duy nhất, không ai gọi thẳng `env(`) + ×6 màn Chromium (0px đọc ra `0px`, 47px đọc ra 47px). Web không đổi: ca K1a ×6 + `--day-du` 83 đạt, 299 ảnh bài cũ không đổi.
+- A1: `thu_KHIOSWEB4` ca A1 nguồn ×4 (khai đúng một lần ở `:root`, đúng chuỗi, chỗ gán lại duy nhất, không ai gọi thẳng `env(`) + ×6 màn Chromium (0px đọc ra `0px`, 47px đọc ra 47px). Web không đổi: ca K1a ×6 (toạ độ ở 0px BẰNG số đo gốc) + các bài cũ đụng CSS này (`thu_KHBAO1` 106 đạt, `thu_KHUI5g` 57 đạt) vẫn xanh; kết quả `npm test` / `--day-du` ở mục K3.
 - A2: ca nguồn (`.screen`, `.bao-don`, `.dai-qc`, `.bao-don ~ .bao-don`, `.dai-qc ~ .screen`, `Man.jsx` là chỗ duy nhất tạo `.screen`, chỉ 2 luật đệm trên) + Chromium K1b ×6 màn (+47 đúng, ≥47) + 4 cách dải (báo đơn · báo đơn+nhắc việc · quảng cáo · báo đơn+quảng cáo: chỉ cộng một lần).
 - A3: ca nguồn ×4 (không fixed mép trên, chỉ `.cat-mini-wrap` sticky, `.cat-mini` có biến, `.tabbar`/`.sheet` không dùng, `.toast`/`.cms-bar` neo đáy) + Chromium "Menu cuộn" (nền ở 0, ô nhỏ 8→55, `.tabbar`/`.sheet` không đổi) + "Menu cuộn + dải báo đơn" (không cộng đôi).
 - A4: Chromium ×6 màn + Menu cuộn: lưới điểm ảnh dải 0–40px giống hệt giữa 0px và 47px (không dải trắng / khác màu).
-- A5: ca "demo_1/demo_2 không có --an-tren" + "dòng mới không thêm màu"; K9 trong `npm test` xanh.
+- A5: ca "demo_1/demo_2 không có --an-tren" + "dòng mới không thêm màu"; bài kiểm tĩnh K9 nằm trong `npm test` (kết quả ở mục K3).
 - A6: nhánh WEB-2 chưa có trong kho này → không thấy lớp phủ toàn trang của WEB-2 để ghi tên. Màn mới của WEB-2 dùng `.screen` (qua `Man`) nên tự hưởng A2; **chat gắn khi gộp: lớp phủ toàn trang / lớp mép trên nào WEB-2 thêm phải dùng `var(--an-tren)`** (bài thử sẽ đỏ nếu là `position:fixed` + `top`/`inset`).
-- K1: `cong_cu/thu_KHIOSWEB4.js` (18 ca nguồn; 83 ca đủ trình duyệt). Đỏ trên gốc: `bang_chung_do.txt`. · K2: `dot_bien_tay.js` 13 đột biến (≥ 4 yêu cầu) đều ĐỎ. · K3: `npm test`, `--day-du` xanh (ghi dưới), ảnh 5 màn × (0px, 47px) ở `so_anh/`.
+- K1: `cong_cu/thu_KHIOSWEB4.js` (18 ca nguồn khi `KHONG_TRINH_DUYET=1`; 89 ca đủ trình duyệt). Đỏ trên gốc: `bang_chung_do.txt`. · K2: `dot_bien_tay.js` 14 đột biến (≥ 4 yêu cầu) đều ĐỎ. · K3: `npm test`, `--day-du` xanh (ghi dưới), ảnh 5 màn × (0px, 47px) ở `so_anh/`.
 
 ## Câu hỏi
 (không)

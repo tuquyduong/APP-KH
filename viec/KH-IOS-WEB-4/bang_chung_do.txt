@@ -23,4 +23,4 @@ $ node cong_cu/thu_KHIOSWEB4.js                            (cả phần trình d
 
 SAU KHI VÁ (commit 14f06db):
 SỐ CA cong_cu/thu_KHIOSWEB4.js: 18
-  KHONG_TRINH_DUYET=1 → 18 đạt · 0 hỏng · đủ trình duyệt → 83 đạt · 0 hỏng
+  KHONG_TRINH_DUYET=1 → 18 đạt · 0 hỏng · đủ trình duyệt → 89 đạt · 0 hỏng (sau soát vòng 1, thêm ca đệm dưới / trái / phải; bản đỏ ở trên là trước khi thêm — các ca thêm vẫn đỏ trên gốc vì thiếu biến)
