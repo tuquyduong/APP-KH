@@ -40,6 +40,11 @@ const DOT_BIEN = [
   ['BV-B19-HOSO-LAI-LOI-DAT-PIN', [['src/pages/HoSo.jsx', (s) => s.replace("import Chu from '../components/Chu.jsx';", "import Chu from '../components/Chu.jsx';\nimport PinSheet from '../components/PinSheet.jsx';")]]],
   ['VS-B19-BO-LUON-PINSHEET-O-MAT-KHAU', [['src/pages/MatKhauPin.jsx', (s) => s.replace('{bang && <PinSheet ', '{bang && <PinSheetX ')]]],
   ['BV-B19-DONG-PHU-THONG-TIN-LAI-CHU-PIN', [['src/noiDung/nd/taiKhoan.js', (s) => s.replace("'Xưng hô, địa chỉ'", "'Xưng hô, mã PIN, địa chỉ'")]]],
+  ['BV-B19-DONG-PHU-HO-SO-LAI-CHU-PIN', [['src/noiDung/nd/taiKhoan.js', (s) => s.replace("'Xưng hô, tên và địa chỉ'", "'Xưng hô, tên, địa chỉ và mã PIN'")]]],
+  ['BV-B19-TEN-MUC-HS-PIN-BO-GHI-CHU-KHONG-CON-DUNG', [['src/noiDung/nd/taiKhoan.js', (s) => s.replace('Hồ sơ: dòng Mã PIN (KHÔNG CÒN DÙNG)', 'Hồ sơ: dòng Mã PIN')]]],
+  ['BV-B4-VOUCHERGIO-LAI-KY-TU-AN-FFFF', [['src/voucherGio.js', (s) => s.replace('\\uFFFF', ma([0xFFFF]))]]],
+  ['BV-B1-NHAC-LE-LAI-THEO-TEN-O-MAN-NGAY-LE', [['src/pages/TienIch.jsx', (s) => s.replace('bang.leNhac[h.ma]', 'bang.leNhac[h.n]').replace('doiNhac(h.ma)', 'doiNhac(h.n)')]]],
+  ['VS-B1-NHAC-LE-MA-LA-TEN-HIEN-TAI', [['src/kehoach.js', (s) => s.replace('a.push({ n, ma: ba.ma[k], j,', 'a.push({ n, ma: n, j,').replace('return { n, ma: bd.ma[k], j: tiepDuong', 'return { n, ma: n, j: tiepDuong')]]],
   ['BV-B22-DA-NAP-LAI-THEO-KHOI-HIEN', [['src/pages/TheoDoiDon.jsx', (s) => s.replace('{napXong && <DaNap', '{daNap && <DaNap')]]],
   ['BV-B23-BO-KHOA-NUT-KHI-CHUA-CO-CAI-DAT-GIAO', [['src/pages/ThanhToan.jsx', (s) => s.replace('(chonGiao && caiDat === null) || ', '')]]],
 ];
