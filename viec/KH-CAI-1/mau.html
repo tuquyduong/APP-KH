@@ -137,7 +137,7 @@ button:focus-visible,.dy:focus-visible,.hang:focus-visible{outline:3px solid #f4
 <body>
 <header class="dau">
 <h1>Cài App ra màn hình chính: khách thấy gì, bấm thế nào</h1>
-<p>Mẫu bấm thử được cho việc KH-CAI-1. Chọn từng cảnh, bấm trên điện thoại như khách. Câu hỏi nằm ngay dưới mỗi cảnh (có đánh dấu chỗ em đề xuất). Xong bấm "Sao chép ý kiến" ở thanh dưới rồi dán cho chat App KH.</p>
+<p>Mẫu bấm thử được cho việc KH-CAI-1 (bản 2: iPhone mở thẳng App Store; thêm cảnh 6 — trang quét mã QR). Chọn từng cảnh, bấm trên điện thoại như khách. Câu hỏi nằm ngay dưới mỗi cảnh (có đánh dấu chỗ em đề xuất). Xong bấm "Sao chép ý kiến" ở thanh dưới rồi dán cho chat App KH.</p>
 <nav class="dong-tg" id="tg"></nav>
 </header>
 <main id="cac"></main>
@@ -162,12 +162,10 @@ const CANH = [
     mh: () => `<div class="tb"></div>${trangChu('d2')}<div class="hop" id="hopA"><div class="and"><div class="r"><img src="${IC}" alt=""><div><h5>Cài đặt ứng dụng?</h5><small>Tứ Quý Đường · tuquyduong.com</small></div></div><div class="nuts"><button type="button" data-huy="1">Huỷ</button><button type="button" id="caiA">Cài đặt</button></div><div class="ghi">(hình minh hoạ — hộp thật do Android vẽ)</div></div></div>
       <div class="mhc" id="mhcA"><span><i></i>Zalo</span><span><i></i>Ảnh</span><span><i></i>Chrome</span><span><img src="${IC}" alt="">Tứ Quý Đường</span><span><i></i>Gọi</span><span><i></i>Tin nhắn</span></div>`,
     hoi: 'Android như vậy được chưa?', chon: [['ok', 'Được như mẫu', 'em đề xuất'], ['sua', 'Muốn sửa (ghi bên dưới)']] },
-  { id: 'iphone', ten: '3. iPhone: hướng dẫn', tieu: 'iPhone (Safari): bảng hướng dẫn có hình',
-    luc: 'Apple không cho App web tự hiện hộp cài như Android. Khách bấm "Cài App" → bảng trượt lên với 5 bước có hình, theo đúng Safari iOS 26 (chị đã thử thật 28.11). Khi App Tứ Quý Đường đã lên App Store, đầu bảng có nút đen "Tải trên App Store" (chị dán đường link ở trang quản trị).',
-    bam: ['Khách làm theo 5 bước, trong lúc đó bảng vẫn mở để nhìn.', 'Mở lại từ biểu tượng → App biết đã cài → dải mời không hiện nữa.', 'Đề xuất bỏ video nổi có giọng đọc (đang chờ chị quay màn hình + chọn giọng) để kịp làm ngay. Nếu sau thấy khách vẫn khó, thêm video ở đợt sau.'],
-    mh: () => `<div class="tb"><h4>Cài App trên iPhone</h4></div><div class="th">
-      <div class="as" id="asNut"><div><small>Tải về trên</small>App Store</div></div><div class="nho" id="asGhi">Nút này chỉ hiện khi App đã lên App Store</div>
-      <div class="hoac">hoặc thêm vào màn hình chính</div>
+  { id: 'iphone', ten: '3. iPhone', tieu: 'iPhone: mở thẳng App Store',
+    luc: 'Khi App Tứ Quý Đường đã có trên App Store (chị dán đường link ở trang quản trị): khách iPhone bấm "Cài App" là mở thẳng trang App trong App Store — không còn bảng hướng dẫn (chị chốt 03.12). Trước ngày App lên App Store (chưa có link): tạm hiện bảng 5 bước thêm vào màn hình chính như hình bên.',
+    bam: ['Có link App Store: bấm "Cài App" → App Store mở trang App → khách bấm "Nhận".', 'Chưa có link (vài ngày đầu): bảng 5 bước bên cạnh.', 'Khách đã cài App iPhone và mở App: dải mời không hiện.'],
+    mh: () => `<div class="tb"><h4>Tạm thời (chưa có link App Store)</h4></div><div class="th">
       <div class="buoc">
         <div class="b"><span class="so">1</span><div><p>Bấm nút <b>≡</b> ở góc dưới bên phải Safari</p><div class="saf"><span class="url">tuquyduong.com</span><span class="bt">↻</span><span class="bt sang">≡</span></div></div></div>
         <div class="b"><span class="so">2</span><div><p>Bấm <b>Chia sẻ</b></p><div class="ds-ios"><div>Dấu trang <span>☆</span></div><div class="sang">Chia sẻ <span>⇪</span></div></div></div></div>
@@ -175,7 +173,7 @@ const CANH = [
         <div class="b"><span class="so">4</span><div><p>Bấm <b>Thêm vào Màn hình chính</b></p><div class="ds-ios"><div>Sao chép <span>⧉</span></div><div class="sang">Thêm vào Màn hình chính <span>⊞</span></div></div></div></div>
         <div class="b"><span class="so">5</span><div><p>Bấm <b>Thêm</b> ở góc trên bên phải. Xong!</p></div></div>
       </div><button class="nut phu" type="button">Đã hiểu</button></div>`,
-    hoi: 'Hướng dẫn iPhone chọn cách nào?', chon: [['buoc', 'Bảng 5 bước có hình như mẫu, video để đợt sau', 'em đề xuất'], ['video', 'Vẫn muốn video nổi có giọng đọc ngay (chờ chị quay màn hình)'], ['sua', 'Muốn sửa (ghi bên dưới)']] },
+    hoi: 'Được chưa?', chon: [['ok', 'Được: có link thì mở thẳng App Store, chưa có thì tạm hướng dẫn', 'em đề xuất'], ['sua', 'Muốn sửa (ghi bên dưới)']] },
   { id: 'zalo', ten: '4. Mở trong Zalo / Facebook', tieu: 'Khách bấm link trong Zalo hoặc Facebook',
     luc: 'Link App gửi qua Zalo / Facebook sẽ mở trong trình duyệt nhỏ của Zalo / Facebook — ở đó KHÔNG cài được (cả Android lẫn iPhone). App nhận ra và chỉ cách mở bằng trình duyệt thật.',
     bam: ['Bấm "Cài App" → bảng: "Mở bằng Chrome / Safari để cài".', 'Nút "Sao chép đường link" → khách dán vào Chrome / Safari.', 'Hoặc làm theo hình: bấm ⋯ ở góc trên Zalo → "Mở bằng trình duyệt".'],
@@ -190,6 +188,18 @@ const CANH = [
     mh: () => `<div class="tb"><h4>Tài khoản</h4></div><div class="th">${hang('★', 'Thẻ thành viên', 'Hạng Vàng · 120 điểm')}${hang('▤', 'Lịch sử đơn')}${hang('◎', 'Hỗ trợ')}${hang('⬇', 'Cài App ra màn hình chính', 'Mở nhanh như một ứng dụng', 1)}${hang('⚿', 'Mật khẩu & mã PIN')}
       <div class="nho" style="margin-top:18px">Sau khi cài:</div>${hang('✓', 'Đã cài App ✓', 'Mở từ biểu tượng trên màn hình chính')}</div>`,
     hoi: 'Chỗ đặt dòng này được chưa?', chon: [['ok', 'Được như mẫu', 'em đề xuất'], ['sua', 'Muốn sửa (ghi bên dưới)']] },
+  { id: 'qr', ten: '6. Trang quét mã QR', tieu: 'Hai mã QR in ở quầy → một trang cài App',
+    luc: 'Quầy in 2 mã QR: "iPhone" và "Android". Cả hai mở trang tuquyduong.com/cai-app — trang tự nhận ra máy (quét nhầm mã vẫn đúng). iPhone: chuyển thẳng sang App Store (khi đã có link). Android: trang có nút lớn "Cài App" như hình.',
+    bam: ['Android bấm "Cài App" → hộp cài của Android → xong.', 'Lưu ý của Chrome: lần ĐẦU khách mở trang, Chrome chỉ cho hộp cài sau khi khách đã chạm vào trang và xem khoảng 30 giây. Nếu khách bấm sớm hơn, trang hiện cách cài bằng menu ⋮ → "Cài đặt ứng dụng" (luôn làm được ngay), và nút tự sáng lại khi Chrome cho phép.', 'Quét bằng Zalo: hiện bảng "Mở bằng trình duyệt" (cảnh 4).', 'Nút "Vào App" để dùng luôn không cần cài.'],
+    mh: () => `<div class="th" style="display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:40px">
+      <img src="${IC}" alt="" style="width:96px;height:96px;border-radius:24px;box-shadow:0 8px 24px rgba(122,38,71,.25)">
+      <h4 style="margin:18px 0 4px;font-size:22px;color:#8E1B4C">Tứ Quý Đường</h4><p style="margin:0 0 22px;color:#A98A96">Đông Y Dưỡng Thể</p>
+      <button class="nut" type="button" id="caiQR" style="max-width:260px">Cài App</button>
+      <p class="nho" id="qrGhi">Mở nhanh từ màn hình chính, như một ứng dụng</p>
+      <div class="buoc" id="qrMenu" hidden style="text-align:left;width:100%"><div class="b"><span class="so">1</span><div><p>Bấm <b>⋮</b> ở góc trên bên phải Chrome</p></div></div><div class="b"><span class="so">2</span><div><p>Chọn <b>Cài đặt ứng dụng</b> (hoặc Thêm vào màn hình chính)</p></div></div></div>
+      <button class="nut phu" type="button" style="max-width:260px">Vào App</button>
+      <div style="display:flex;gap:10px;margin-top:22px"><button class="chip" type="button" id="qrSom" style="border:0;cursor:pointer">Thử: bấm sớm (chưa đủ 30 giây)</button></div></div>`,
+    hoi: 'Trang quét mã như vậy được chưa?', chon: [['ok', 'Được như mẫu', 'em đề xuất'], ['sua', 'Muốn sửa (ghi bên dưới)']] },
 ];
 
 const y = {};
@@ -216,6 +226,8 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-huy]')) { $('#hopA').classList.remove('on'); return; }
   if (e.target.closest('#caiA')) { $('#hopA').classList.remove('on'); $('#mhcA').classList.add('on'); setTimeout(() => $('#mhcA').classList.remove('on'), 2600); return; }
   if (e.target.closest('#saoLink')) { e.target.textContent = 'Đã sao chép ✓'; return; }
+  if (e.target.closest('#caiQR')) { $('#qrMenu').hidden = true; $('#qrGhi').textContent = 'Đã hiện hộp cài của Android ✓'; return; }
+  if (e.target.closest('#qrSom')) { $('#qrMenu').hidden = false; $('#qrGhi').textContent = 'Chrome chưa cho hộp cài — cài bằng menu như dưới, hoặc đợi giây lát rồi bấm lại'; return; }
   if (e.target.closest('#asNut')) { $('#asGhi').textContent = 'Mở trang App Store của Tứ Quý Đường'; return; }
   const c = e.target.closest('[data-y]');
   if (c) { y[c.dataset.y] = c.dataset.v; c.parentElement.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === c)); $('#g-' + c.dataset.y).classList.toggle('on', c.dataset.v === 'sua'); dem(); }
