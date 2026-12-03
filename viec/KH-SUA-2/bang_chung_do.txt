@@ -1,14 +1,18 @@
 KH-SUA-2 — bằng chứng ĐỎ trên code gốc (HEAD c40062b = main + phiếu), bài thử mới cong_cu/thu_KHSUA2.js
+(làm lại sau soát vòng 1: số ca và danh sách ✗ là của bản bài thử CUỐI, chạy trên bản sao code gốc c40062b)
 
-$ KHONG_TRINH_DUYET=1 node cong_cu/thu_KHSUA2.js     (gốc)
+$ KHONG_TRINH_DUYET=1 node cong_cu/thu_KHSUA2.js     (gốc c40062b)
   ✗ B1 đổi tên MỘT trong ba ngày Tết ở /admin → Ngày lễ vẫn hiện Tết MỘT lần  — 2 lần
   ✗ B1 …và lịch tháng 02/2027 cũng hiện Tết một lần  — Tết Nguyên đán, Mùng Hai Tết, …
   ✗ B1 đổi tên lễ có gợi ý quà (8/3, Tết, Trung thu) → vẫn có gợi ý quà theo tên mới
   ✗ B1 mọi lễ có quà (6 lễ) vẫn khớp tên trong Ngày lễ sau khi đổi tên  — 4
-  ✗ B1 danh mục: ba danh sách ngày lễ có cột `ma`, mọi dòng mặc định có mã
-  ✗ B2 nút xoá dòng giỏ (.cart-xoa) gắn data-nd bằng khoá có sẵn gio.xoaAria
+  ✗ B1 nhắc lễ đã bật vẫn còn sau khi đổi tên lễ ở /admin (khoá theo mã, không theo tên)  — undefined · undefined
+  ✗ B1 …và tắt / bật lại được bằng mã lễ sau khi đổi tên; mã lạ không ghi
+  ✗ B1 TienIch.jsx: nút nhắc lễ và công tắc dùng h.ma, không dùng h.n làm khoá
+  ✗ B2 nút xoá dòng giỏ (.cart-xoa) gắn data-nd bằng khoá gio.boMonAria
   ✗ B3 sw.js: không còn nhắc /kiemkhop trong mã
   ✗ B4 quangCao.js: không còn ký tự ẩn (U+FE0F, U+200D) trong nguồn
+  ✗ B4 voucherGio.js: không còn ký tự ẩn U+FFFF trong nguồn (dùng mã thoát ￿)
   ✗ B4 quangCao.js: regex dùng mã thoát ️ và ‍
   ✗ B6 ud.the.chipDb: tên mục nói cả thẻ chưa có hạng LẪN có hạng
   ✗ B7 KiemKhop.jsx: chú thích đầu nói đúng đường /admin/kiemkhop
@@ -23,23 +27,28 @@ $ KHONG_TRINH_DUYET=1 node cong_cu/thu_KHSUA2.js     (gốc)
   ✗ B18 docDon: điều kiện đơn huỷ viết MỘT lần  — 2
   ✗ B17 nút "Xem ví" có lớp huy-vi và luật margin-bottom:12px
   ✗ B5 ChaoMung: chữ hạn thay thẻ chỉ dựng khi hạn đọc được
+  ✗ B19 HoSo.jsx không còn lối đặt / đổi PIN (PinSheet, hs.pin.*, thẻ Bảo mật hs.bm.*)
+  ✗ B19 tk.thongTin.phu bỏ chữ "mã PIN"  — Xưng hô, mã PIN, địa chỉ
+  ✗ B19 hs.phu (dòng dưới tên màn Hồ sơ) không còn nhắc "PIN"  — Xưng hô, tên, địa chỉ và mã PIN
+  ✗ B19 mục danh mục không còn dùng (hs.bm.t, hs.pin.*) ghi rõ "KHÔNG CÒN DÙNG" ở tên mục
   ✗ B22 DaNap dựng theo napXong, không theo khối hien.nap.dn
   ✗ B9 dungBaoGia: báo giá lỗi → xoá báo giá cũ
   ✗ B13 dungBaoGia: không hỏi nữa → huỷ lượt đuôi đang chờ
   ✗ B23 ThanhToan: nút trả khoá khi mở sẵn Giao mà /giao/cai-dat chưa về
-14 đạt · 26 hỏng
-SỐ CA cong_cu/thu_KHSUA2.js: 44
+17 đạt · 33 hỏng
+SỐ CA cong_cu/thu_KHSUA2.js: 50
 
-$ node cong_cu/thu_KHSUA2.js     (gốc, có Chromium) — các ca trình duyệt đỏ trên gốc:
-  ✗ B2 mỗi nút .cart-xoa mang data-nd="gio.xoaAria"  — (rỗng)
+$ node cong_cu/thu_KHSUA2.js     (có Chromium) — các ca trình duyệt đỏ trên gốc (chạy ở lần dựng trước soát; bản sau chỉ thêm ca không-trình-duyệt):
+  ✗ B2 mỗi nút .cart-xoa mang data-nd (khoá có sẵn trên gốc không có → data-nd rỗng)
   ✗ B9 sau lỗi báo giá, đang tính lại: KHÔNG hiện số cũ mờ  — hiện "Tiền hàng 99.000đ … Tổng cộng 87.654đ" mờ
   ✗ B13 bấm + hai lần rồi xoá món cuối trong 600 ms → không gửi báo giá sau lần xoá  — 2 lượt (thừa 1)
   ✗ B5 [khong-the-han-la] chữ hạn POS hiện đúng 1 lần  — 2
   ✗ B17 khoảng cách từ nút "Xem ví" tới khối các bước ≥ 12px  — 0
   ✗ B22 bản nội dung mới đổi khối (tắt hien.nap.dn) → bảng PIN VẪN mở  — 0 (bảng biến mất)
   ✗ B23 mở sẵn Giao tận nơi, /giao/cai-dat chưa về → nút trả đang KHOÁ  — khoá=false
-  (B8: ca mới xanh ngay trên gốc — theo phiếu "thêm ca + đột biến"; đột biến chứng minh giá trị, xem trang_thai.md)
-  41 đạt · 33 hỏng (gồm cả ca nền / D4 / không-lỗi-JS)
+  ✗ B19 (Hồ sơ) 4 thẻ, không còn dòng "Mã PIN" (.pf-link)
+  (B8: ca mới xanh ngay trên gốc — theo phiếu "thêm ca + đột biến"; đột biến BV-B8 chứng minh giá trị, xem trang_thai.md)
+Sau vá: 88 đạt · 0 hỏng (có Chromium).
 
 Bài cũ phải đổi theo chính phiếu (B3 sw.js bỏ /kiemkhop, B7 chú thích KiemKhop.jsx) — mỗi bài ĐỎ trên code gốc ở đúng ca đổi (chạy trên bản sao code gốc):
   ✗ thu_KHPWA1.js   A2 (KH-SUA-2 B3) /kiemkhop không còn đường riêng ở sw.js … — null           (ca thêm mới; hai ca A2 cũ chỉ bỏ nhắc /kiemkhop)
@@ -50,18 +59,19 @@ SỐ CA cong_cu/thu_KHPWA1.js: 54
 SỐ CA cong_cu/thu_KHKHOP1.js: 53
 SỐ CA cong_cu/thu_KHTOPPING1.js: 40
 
-$ node cong_cu/thu_KHSUA2.js     (chạy lại trên bản sao code GỐC HEAD 9b99eab — bản chụp ảnh "trước", có Chromium): 40 đạt · 34 hỏng
-B19 (phiếu bản 2, thêm sau): trên bản sao code GỐC (chạy có Chromium) ba ca ĐỎ:
-  ✗ B19 HoSo.jsx không còn lối đặt / đổi PIN (PinSheet, hs.pin.*, thẻ Bảo mật hs.bm.*)
-  ✗ B19 tk.thongTin.phu bỏ chữ "mã PIN" (Xưng hô, địa chỉ)  — Xưng hô, mã PIN, địa chỉ
-  ✗ B19 Hồ sơ: 4 thẻ, không còn dòng "Mã PIN" (.pf-link)
-  47 đạt · 35 hỏng (cả bài, trên gốc)
-Bài cũ đổi theo B19: thu_KHND3c (E1 4 thẻ; A1 / D1 nhận hs.bm|hs.pin giữ khoá; dòng phụ 'Xưng hô, địa chỉ' — ca mặc định đỏ trên gốc) và thu_KHMUA1c (F1 / F3 đặt PIN qua /taikhoan/matkhau — chỉ phần Chromium, XANH cả trên gốc: xem ## Câu hỏi)
+Bài cũ đổi theo B19 (phiếu bản 2):
+  thu_KHND3c (E1 4 thẻ; A1 / D1 nhận hs.bm|hs.pin giữ khoá; dòng phụ 'Xưng hô, địa chỉ' — ca mặc định đỏ trên gốc; soát v1: A1 miễn chữ cũ hs.phu 'Xưng hô, tên, địa chỉ và mã PIN' ở HoSo.jsx)
 SỐ CA cong_cu/thu_KHND3c.js: 43
-thu_KHMUA1c: đã thêm ca thuần ĐỎ trên gốc ("F1 / F3 (KH-SUA-2 B19) đặt PIN chỉ còn ở Mật khẩu & mã PIN": HoSo.jsx không còn PinSheet) — cổng A11 chạy lại thấy đỏ.
+  thu_KHMUA1c (F1 / F3 đặt PIN qua /taikhoan/matkhau — chỉ phần Chromium, XANH cả trên gốc: xem ## Câu hỏi) — đã thêm ca thuần ĐỎ trên gốc ("F1 / F3 (KH-SUA-2 B19) đặt PIN chỉ còn ở Mật khẩu & mã PIN": HoSo.jsx không còn PinSheet); cổng A11 chạy lại thấy đỏ.
 SỐ CA cong_cu/thu_KHMUA1c.js: 29
-thu_KHUI3b.js B6 (dòng phụ Thông tin cá nhân, Chromium): đổi sang `!/PIN/` — ĐỎ trên gốc (dòng phụ gốc có "mã PIN"); phần Chromium chỉ.
+  thu_KHUI3b.js B6 (dòng phụ Thông tin cá nhân, Chromium): đổi sang `!/PIN/` — ĐỎ trên gốc (dòng phụ gốc có "mã PIN"); phần Chromium chỉ.
 SỐ CA cong_cu/thu_KHUI3b.js: 59
 
-$ node cong_cu/thu_KHSUA2.js     (sau vá, có Chromium): 82 đạt · 0 hỏng
-$ KHONG_TRINH_DUYET=1 node cong_cu/thu_KHSUA2.js     (sau vá): 44 đạt · 0 hỏng
+Bài cũ đổi theo B1 (soát v1: nhắc lễ lưu theo mã → holList có thêm trường `ma`):
+$ KHONG_TRINH_DUYET=1 node cong_cu/thu_KHUI5b.js     (gốc c40062b, bài đã sửa)
+  ✗ A3 (KH-SUA-2 B1) mỗi mục holList mang `ma` (mã lễ) — khoá nhắc lễ theo mã, không theo tên
+78 đạt · 1 hỏng
+SỐ CA cong_cu/thu_KHUI5b.js: 79
+
+$ node cong_cu/thu_KHSUA2.js     (sau vá, có Chromium): 88 đạt · 0 hỏng
+$ KHONG_TRINH_DUYET=1 node cong_cu/thu_KHSUA2.js     (sau vá): 50 đạt · 0 hỏng
