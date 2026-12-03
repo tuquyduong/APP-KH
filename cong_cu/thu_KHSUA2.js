@@ -124,7 +124,8 @@ function thanhPhan(tep) {
     k('B15 (K5) không truyền maGiam / mã khác / POS không báo ma_giam → "cho" như cũ', VG.trangThaiVoucher('BILL1', bg) === 'cho' && VG.trangThaiVoucher('VC7', bg, 'bill1') === 'cho' && VG.trangThaiVoucher('BILL1', { giam: [], voucherLoi: [] }, 'bill1') === 'cho' && VG.trangThaiVoucher('BILL1', null, 'bill1') === 'cho');
     k('B15 (K5) voucher POS tính / báo lỗi vẫn thắng', VG.trangThaiVoucher('VC7', { giam: [{ loai: 'voucher', ma: 'VC7', soTien: 1 }], voucherLoi: [] }, 'x') === 'dung' && bang(VG.trangThaiVoucher('VC9', { giam: [], voucherLoi: [{ ma: 'VC9', error: 'chưa đủ' }] }, 'vc9'), { loi: 'chưa đủ' }));
     const gh = doc('src/pages/GioHang.jsx');
-    k('B15 Giỏ hàng truyền mã đang áp (maGiam) cho trangThaiVoucher; ô trùng mã không chạm được', /trangThaiVoucher\(v\.code, bg, maGiam\)/.test(gh));
+    k('B15 Giỏ hàng truyền mã đang áp (maGiam) cho trangThaiVoucher', /trangThaiVoucher\(v\.code, bg, maGiam\)/.test(gh));
+    k('B15 (nguồn) ô trùng mã đang áp KHÔNG chạm được: `theoMa = tich && coMa([maGiam], v.code)` và nút `disabled={ship || theoMa}` (gỡ ở ô mã, không ở ô voucher)', /const theoMa = tich && coMa\(\[maGiam\], v\.code\)/.test(gh) && /disabled=\{ship \|\| theoMa\}/.test(gh));
   });
   await thu('B16', async () => {
     const v = (code, expires_at) => ({ id: code, code, kieu: 'tien', gia_tri: 1000, min_order: 0, giam_ship: 0, expires_at });
