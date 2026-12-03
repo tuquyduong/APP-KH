@@ -21,6 +21,7 @@ const DS = [
   ['VS-NHAN-LINK-KHONG-PHAI-APPLE', CA, 'x.startsWith(DAU_LINK_APPSTORE)', "x.startsWith('https://')"],
   ['BV-BO-ID-MANIFEST', MF, '  "id": "/",\n', ''],
   ['VS-GHI-AN-KHONG-LUU-MOC-GIO', CA, 'setItem(KHOA_AN, String(bay))', "setItem(KHOA_AN, '1')"],
+  ['VS-CAI-APP-QUYET-THEO-MAY', 'src/pages/CaiApp.jsx', 'const ios = MAY_IOS.includes(loai);', "const ios = new URLSearchParams(location.search).get('may') === 'iphone';"],
   ['VS-HOP-DUNG-HAI-LAN', CA, '  hop = null;\n  bao();\n  try {', '  bao();\n  try {'],
 ];
 const TRINH_DUYET = [
@@ -29,6 +30,8 @@ const TRINH_DUYET = [
   ['BV-DONG-DA-CAI-BAM-DUOC', DONG, '<div className="menu-item acc-it cai-dong cai-da">', '<div className="menu-item acc-it cai-dong cai-da" {...bam(chamVao)}>'],
   ['VS-BANG-DONG-THEO-DAI', DAI, '      {bang}\n    </>', '      {(xong || hien) && bang}\n    </>'],
   ['BV-X-KHONG-AN-DAI', DAI, '{ ghiAn(); datAn(true); }', '{ ghiAn(); }'],
+  ['VS-CO-LINK-VAN-MO-BANG-5-BUOC', 'src/components/BangCaiApp.jsx', "if (link && (loai === 'ios-safari' || loai === 'ios-khac'))", "if (false && link)"],
+  ['VS-CAI-APP-IOS-CO-LINK-KHONG-CHUYEN', 'src/pages/CaiApp.jsx', 'if (ios && link) { daMo.current = true; location.replace(link); }', 'if (false) { daMo.current = true; }'],
   ['VS-ANDROID-HOP-MO-CA-BANG', 'src/components/BangCaiApp.jsx', "if (loai === 'android-hop' && (await moHopCai()) !== 'khong-co') return;", "if (loai === 'android-hop') moHopCai();"],
 ];
 
