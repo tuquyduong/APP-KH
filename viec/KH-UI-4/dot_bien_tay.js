@@ -19,7 +19,7 @@ const DS = [
   // phiếu K2: món 3 cột
   ['VS-MON-3-COT', CSS, '#home .grid2{ grid-template-columns:repeat(4,1fr);', '#home .grid2{ grid-template-columns:repeat(3,1fr);'],
   // phiếu K2: thanh tab dưới không ẩn
-  ['BV-TAB-DUOI-KHONG-AN', CSS, '  .phone:has(> .mr-tren) > .tabbar{ display:none; }\n', ''],
+  ['BV-TAB-DUOI-KHONG-AN', CSS, '  .mr-tren ~ .tabbar{ display:none; }\n', ''],
   // phiếu K2: thanh trên hiện ở 1023 (mất thuộc tính hidden)
   ['BV-THANH-TREN-MAT-HIDDEN', TTR, '<header className="mr-tren" hidden>', '<header className="mr-tren">'],
   ['BV-CHAN-TRANG-MAT-HIDDEN', TTR, '<footer className="mr-chan" hidden>', '<footer className="mr-chan">'],
@@ -35,6 +35,8 @@ const TRINH_DUYET = [
   ['BV-BANG-NOI-KHONG-GIUA', CSS, '.sheet{ align-items:center; justify-content:center; }', '.sheet{ }'],
   ['BV-BAO-DON-TREN-THANH-TREN', CSS, '  .mr-tren{ order:-2; }', '  .mr-tren{ }'],
   ['BV-THANH-SUA-LO-LUNG', CSS, 'width:min(760px, calc(100% - 64px)); bottom:24px; }', 'width:min(760px, calc(100% - 64px)); }'],
+  ['BV-CHAN-TRANG-BI-THANH-SUA-CHE', CSS, '  .cms-on .mr-chan{ padding-bottom:84px; }', ''],
+  ['VS-THANH-SUA-KHONG-THEO-THANH-TREN', CSS, '  .mr-tren ~ .cms-bar{', '  .phone .cms-bar{'],
   ['VS-CONG-MAN-MO-KHONG-DEM', CSS, 'padding:0 var(--mr-le);', 'padding:0;'],
 ];
 
