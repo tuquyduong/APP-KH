@@ -48,7 +48,7 @@ A2 viết "mọi chỗ ghi đè `padding-top` của `.screen` (vd `.dai-qc ~ .sc
 - A4: Chromium ×6 màn + Menu cuộn: lưới điểm ảnh dải 0–40px giống hệt giữa 0px và 47px (không dải trắng / khác màu).
 - A5: ca "demo_1/demo_2 không có --an-tren" + "dòng mới không thêm màu"; bài kiểm tĩnh K9 nằm trong `npm test` (kết quả ở mục K3).
 - A6: nhánh WEB-2 chưa có trong kho này → không thấy lớp phủ toàn trang của WEB-2 để ghi tên. Màn mới của WEB-2 dùng `.screen` (qua `Man`) nên tự hưởng A2; **chat gắn khi gộp: lớp phủ toàn trang / lớp mép trên nào WEB-2 thêm phải dùng `var(--an-tren)`** (bài thử sẽ đỏ nếu là `position:fixed` + `top`/`inset`).
-- K1: `cong_cu/thu_KHIOSWEB4.js` (18 ca nguồn khi `KHONG_TRINH_DUYET=1`; 89 ca đủ trình duyệt). Đỏ trên gốc: `bang_chung_do.txt`. · K2: `dot_bien_tay.js` 14 đột biến (≥ 4 yêu cầu) đều ĐỎ. · K3: `npm test`, `--day-du` xanh (ghi dưới), ảnh 5 màn × (0px, 47px) ở `so_anh/`.
+- K1: `cong_cu/thu_KHIOSWEB4.js` (18 ca nguồn khi `KHONG_TRINH_DUYET=1`; 89 ca đủ trình duyệt). Đỏ trên gốc: `bang_chung_do.txt`. · K2: `dot_bien_tay.js` 14 đột biến (≥ 4 yêu cầu) đều ĐỎ. · K3: `node kiem_tra_truoc_khi_giao.js --day-du` (bản cuối, sau vòng soát 1) = `83 đạt · 0 hỏng`, trong đó `thu_KHIOSWEB4.js xanh (89 đạt · 0 hỏng)`, `vite build thành công`, 0 dòng ✗ (log: tệp đầu ra của lệnh; số 83 là tổng ca của cổng `--day-du`, KHÔNG phải số ca của bài mới). Ảnh 5 màn × (0px, 47px) ở `so_anh/` (390×844). `npm test` chạy riêng lần đầu: 3 bài đỏ (`KHBAO1` D1, `KHUI5g` B2 vì câu chữ CSS của bản vá đầu → đã chỉnh CSS, xanh lại 106 / 57; `KHND3e` vì kho nông → xanh 43 sau `--unshallow`); bản `--day-du` cuối có chạy `npm test` bên trong và xanh. Không có số "ảnh bài cũ không đổi" riêng: mọi bài so ảnh cũ nằm trong các bài `thu_*` xanh ở log `--day-du`.
 
 ## Câu hỏi
 (không)
@@ -56,8 +56,28 @@ A2 viết "mọi chỗ ghi đè `padding-top` của `.screen` (vd `.dai-qc ~ .sc
 ## Phát hiện
 - Kho cloud mở ở dạng nông (`is-shallow`): bài `thu_KHND3e` đỏ giả cho tới khi `git fetch --unshallow` — nên để hook mở phiên tải đủ lịch sử, hoặc bài đó bỏ qua khi kho nông (ngoài Phạm vi, không làm).
 - Khi cuộn, nội dung vẫn trượt xuống dưới đồng hồ / pin của iPhone (không có dải nền mờ cố định ở mép trên). Phiếu không yêu cầu; nếu chủ quán thấy xấu trên ảnh App Store thì mở việc riêng (cần phần tử cố định → sửa `.jsx`).
+- **LỖI THẬT do việc này gây ra, nằm ngoài Phạm vi (cấm sửa `.jsx`) — chat cần mở việc nhỏ TRƯỚC khi chụp ảnh App Store:** `src/pages/Menu.jsx:34` `LECH_CUON_NHOM = 60` ("chừa chỗ cho thanh nhóm thu nhỏ", dùng ở `Menu.jsx:63`). Khi `--an-tren` = 47px, `.cat-mini` cao 101px (đo Chromium: 54 → 101), nên chạm biểu tượng nhóm nhỏ rồi cuộn tới lưới thì 60px chừa không đủ — đỉnh lưới / tiêu đề nhóm có thể bị thanh nhỏ che (agent soát chưa dựng được ca với menu nhiều món; chưa khẳng định cuộn thật). Cách sửa gọn: `LECH_CUON_NHOM` cộng `parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--an-tren'))` (hoặc tính từ chiều cao thật của `.cat-mini`). Web thường (= 0): không đổi.
 - Ảnh trong `so_anh/`: ảnh logo / thẻ hạng không hiện vì máy giả của bài thử không nạp ảnh (không liên quan việc này).
 
 ## CHƯA kiểm
 - Máy thật iPhone (Dynamic Island, iPad, xoay ngang): máy đây chỉ giả bằng `--an-tren:47px`. Thao tác thử tay (chủ quán): (1) mở App iPhone → tiêu đề "Chào …" và nút ← / QR nằm dưới Dynamic Island; (2) vào Menu, cuộn xuống → hàng ô nhỏ hiện, chữ không dính tai thỏ; (3) mở Safari trên cùng iPhone → bố cục KHÔNG khác trước.
 - `:has()` ở iOS < 15.4: không có thì dải báo đơn thừa 47px trống ở iPhone cũ — không vỡ.
+
+## Soát độc lập `/ra-soat` — vòng 1: KHÔNG ĐẠT (báo cáo của agent soát, chép tóm; agent chạy lại được bài thử, đột biến, dựng lại bản gốc: 7 đạt · 11 hỏng / 54 đạt · 29 hỏng — khớp `bang_chung_do.txt`)
+- Không tìm lỗi giao diện trong CSS; K4 (không sót luật top/sticky/fixed, 69 luật absolute đúng danh sách), K5 (0px không đổi điểm ảnh), Phạm vi / Cấm sạch.
+- LỖI 1 (K1): K3 ghi "xanh (ghi dưới)" mà không có gì; thiếu kết quả cổng và `HEAD ĐÃ KIỂM` → ĐÃ SỬA: ghi ở mục K3 + cuối file.
+- LỖI 2 (K1/K3): câu "`--day-du` 83 đạt, 299 ảnh bài cũ không đổi" không có nguồn (83 là số ca của bài mới, 299 ảnh chép từ log việc trước) → ĐÃ SỬA, bỏ câu, thay bằng log thật.
+- LỖI 3 (K3): `thu_KHIOSWEB4.js` ca A4 "Menu cuộn" có nhánh `|| so với chính nó` → ĐÃ BỎ, đổi thành so với màu `--cream` của demo (lệch ≤ 12/255) — bài vẫn xanh.
+- LỖI 4 (K3, mức thấp): đột biến cộng nhầm `padding-bottom` của `.screen` sống sót → ĐÃ THÊM ca (đệm TRÊN +47, dưới / trái / phải giữ nguyên, ×6 màn) + đột biến `VS-AN-TREN-CONG-NHAM-VAO-DEM-DUOI-SCREEN`; 14/14 bị bắt.
+- ĐỀ XUẤT ĐƠN GIẢN 7 (sửa thẳng `margin` ở `dai_quang_cao.css:3` + sửa regex `thu_KHUI5g.js:75`): KHÔNG nhận — sửa bài cũ đang xanh trên gốc đòi mục `## Bài thử cũ sửa` của phiếu (A11), ngoài quyền máy; giữ dòng chồng 1 dòng, đã nêu lý do ở mục "Đã làm".
+- NGHI NGỜ: `Menu.jsx:34` — XÁC NHẬN bằng đọc code, đưa vào Phát hiện ở trên. A6 chưa kiểm origin WEB-2 — giữ ghi chú cho chat. `:has()` iOS < 15.4, cuộn dưới đồng hồ: đã ghi.
+- CHƯA SOÁT ĐƯỢC (theo agent): máy iPhone thật; 360 / 430 / 62px (Dynamic Island iPhone 17 Pro ≈ 62px; bài thử giả 47px); nhánh WEB-2; Menu thật nhiều món.
+- BÀI HỌC agent đề xuất: số trong báo cáo phải kèm lệnh / log; bài thử không so với chính nó; bài khoá luật bằng regex dòng buộc thêm dòng chồng (nên đo `getComputedStyle`).
+
+## Bài học (bước 11)
+Sự cố của việc: (1) bản vá đầu làm hai bài cũ đỏ vì câu chữ CSS (`thu_KHBAO1` D1 nhắc tên tệp dải báo đơn trong `giaoDien.css`; `thu_KHUI5g` B2 khoá nguyên dòng `margin:12px 18px 0`); (2) `thu_KHND3e` đỏ giả vì kho nông; (3) người gác chặn: `B-CD-VITRI` (`mkdir && cd`), `NPM-LENH` (`npm root -g`), `B-PHANTICH` (ghép `python3 <<EOF` với `node`, hoặc gán biến rồi `node … ; ls`), `B-BIMAT-CHU` (script có cụm biến môi trường chưa vào lịch sử commit; cả đoạn văn này nhắc cụm đó), `GIT-LENH` (`worktree`, `rev-list`); (4) soát kế hoạch bắt `.cat-mini` cộng đôi; soát vòng 1 bắt số liệu không nguồn + nhánh so với chính nó + thiếu ca `padding-bottom`; (5) container khởi động lại giữa `--day-du` → chạy lại.
+- **BỎ** — (3) và (5): cú pháp lệnh / hạ tầng, người gác đã nói rõ lý do, gặp một lần.
+- **KHOÁ** — (1) và nhánh so với chính nó của (4): làm rồi — `thu_KHIOSWEB4.js` đo `getComputedStyle` / toạ độ, có ca đệm dưới / trái / phải, không so ảnh với chính nó. Đề xuất ngoài Phạm vi: bài thử cũ khoá CSS bằng regex dòng (`thu_KHUI5g.js:75`, `thu_KHBAO1.js:93`) nên chuyển sang đo `getComputedStyle` để người sửa CSS khỏi phải thêm dòng chồng.
+- **KHOÁ (đề xuất ngoài Phạm vi)** — (2): `thu_KHND3e` (và mọi bài tìm commit `PHIEU:`) nên in "BỎ QUA: kho nông" khi `git rev-parse --is-shallow-repository` = true, hoặc hook mở phiên tải đủ lịch sử.
+- **NGUYÊN TẮC (đề xuất ngoài Phạm vi; mục mới trong `KHUON_LOI.md`)** — "Đổi chiều cao / vị trí một khối bằng CSS mà hằng số JS gắn với chiều cao cũ". Đã gây: KH-IOS-WEB-4 — `.cat-mini` cao 54 → 101px trên iPhone, `Menu.jsx:34` `LECH_CUON_NHOM = 60` vẫn theo 54 (tiêu đề nhóm có thể bị che). Dấu hiệu: hằng số px trong `.jsx` đi cùng lớp CSS vừa đổi chiều cao. Chặn: đo chiều cao thật (`getBoundingClientRect`) thay hằng; bài thử có ca cuộn tới nhóm với `--an-tren:47px`.
+- Dọn: không lời dặn nào trong `KHUON_LOI.md` / `CLAUDE.md` đã có phép kiểm làm thay để xoá; `KHUON_LOI.md` không đổi.
