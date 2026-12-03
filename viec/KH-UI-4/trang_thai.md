@@ -128,3 +128,41 @@ BÀI HỌC:
 - Thanh trên ≥ 1024 chép mẫu: nút cao 42 px, "Mã thành viên" 38 px (< 44 px của CHECKLIST C2). Có nới vùng bấm bằng `::after` (cách F3, giaoDien.css:20-22 — không đổi hình) không?
 - Địa chỉ quán ở chân trang: mẫu ghi "lấy từ Cài đặt POS" (mau_man_to.html:5783) nhưng hợp đồng `/api/kh` chưa có trường → App để mục `mr.chan.diaChi` sửa ở /admin (mặc định trống = ẩn).
   Nếu POS sẽ trả địa chỉ, cần yêu cầu gửi POS và đổi mục thành khoá 🔒 POS (tránh hai nguồn).
+
+## Soát độc lập (/ra-soat) — vòng 3: KHÔNG ĐẠT (chép nguyên phần kết luận + lỗi + nghiệm thu + bài học)
+```
+KHÔNG ĐẠT
+
+Kết luận: hai lỗi của vòng 1–2 đã sửa thật. Tôi đo mọi tổ hợp chồng khối và không thấy chỗ nào chồng. Còn lại một lỗi mới, nhỏ nhưng trái §11, nằm ở bút sửa của chân trang trong Chế độ sửa. Bài thử không bắt được lỗi này vì nó chỉ kiểm nút có trong DOM, không kiểm nút có bấm được không.
+
+Bài thử tự chạy: thu_KHUI4 141 đạt · 0 hỏng; KHONG_TRINH_DUYET=1 23 đạt · 0 hỏng (khớp SỐ CA); thu_KHSUA1 27 đạt · 0 hỏng.
+Đo 48 tổ hợp hien.mr.tren × hien.mr.chan × Chế độ sửa × đã / chưa đăng nhập × 1023 / 1024 / 1440 (6–7 màn, đầu + cuối trang): không cặp nào chồng
+(thanh trên ↔ tab, chân trang ↔ tab, chân trang ↔ thanh sửa, thanh sửa ↔ tab, nội dung cuối ↔ tab / thanh sửa). 1023: thanh trên + chân trang ẩn, tab hiện, đệm 78 như cũ.
+Tắt hien.mr.tren ≥ 1024: tab hiện, chân trang ẩn; nội dung cuối cách tab 12 px (điện thoại 26 — đệm 64 thay 78), không chồng. Thanh trên 1024 không tràn.
+
+LỖI TÌM ĐƯỢC:
+- src/components/ThanhTrenRong.jsx:41 — ở Chế độ sửa, mục `mr.chan.cai` KHÔNG có bút ✎ (1440 lẫn 1024). `<Chu k="mr.chan.cai" />` là span nội dòng xuống 2 dòng; tâm hộp rơi vào khe giữa hai dòng, elementFromPoint trả DIV cha, quetBut (CheDoSua.jsx:29-30) bỏ qua. Trái §11 "mỗi chỗ sửa có nút bút ✎ riêng". Sửa: dựng thành khối (as="div"). — K5 / §11.
+- src/components/ThanhTrenRong.jsx:40 — `<span {...ndDau('mr.chan.gioPos')}>` bọc trọn `<Chu k="mr.chan.gio">`, hai hộp trùng khít → nút 🔒 gioPos và ✎ mr.chan.gio cùng toạ độ, 🔒 bị ✎ che hoàn toàn: chủ quán không thấy "Lấy từ POS" + lý do khoá (§11). Khuôn sẵn có: gắn ndDau của mục POS lên đúng phần số / giờ (Menu.jsx:175 dùng ndPhan) hoặc chỉ gắn một khoá. — K4 / K5.
+- cong_cu/thu_KHUI4.js:347 — ca ghi "mục chân trang có nút sửa (mr.chan.gio / gioPos)" nhưng chỉ kiểm `.cms-pen[data-but=…]` có trong DOM; không kiểm mr.chan.gio, mr.chan.cai / cai.t / brand.ten, không kiểm bấm được (elementFromPoint === nút). — K1.
+
+NGHI NGỜ: tên mục hien.mr.chan / hien.mr.tren không nói chân trang đi cùng thanh trên; `require` thu_KHUI4.js chạy cả bài + process.exit (nên bọc require.main === module); đệm dưới 64 thay 78 khi tắt thanh trên (hở 12 px, không che); còn mở từ trước: vùng bấm 42/38 px, địa chỉ quán, cột trái Ưu đãi trống khi thẻ không vẽ, chân trang một ca giờ.
+
+NGHIỆM THU:    9/10 mục có bằng chứng · mục thiếu: K3 (chờ kết quả chạy: npm test, --day-du, cổng chay, dòng HEAD ĐÃ KIỂM). A1 ĐẠT · A2 ĐẠT · A3 ĐẠT · A4 ĐẠT · A5 ĐẠT · A6 ĐẠT về khoá + data-nd + hien.mr.*, nhưng chưa đạt phần ✎ riêng / 🔒 cho mr.chan.cai, mr.chan.gioPos · A7 ĐẠT · K1 ĐẠT (141/0, 23/0, gốc 16/109) · K2 ĐẠT · K3: ĐẠT trừ K3 chờ kết quả chạy.
+
+CHƯA SOÁT ĐƯỢC: npm test, --day-du, cổng chay, dot_bien_tay.js (theo lời dặn); Safari / iPad / Zalo thật; chữ phóng to ở ≥ 1024; chưa xem từng ảnh so_anh.
+
+BÀI HỌC:
+- KHOÁ (bài thử): ca "Chế độ sửa: mọi [data-nd] mới có bút" phải kiểm BẤM ĐƯỢC: elementFromPoint(tâm nút) === nút, cho MỌI khoá của danh mục mới.
+- NGUYÊN TẮC: không lồng hai phần tử data-nd có hộp trùng khít (mục khoá POS bọc mục chữ) — gắn khoá POS lên đúng phần dữ liệu POS, theo khuôn ndPhan.
+- NGUYÊN TẮC: chữ sửa được có thể xuống nhiều dòng thì dựng thành khối (as="div"/"p") — quetBut lấy tâm hộp, span nhiều dòng tâm rơi vào khe.
+```
+
+## Sửa sau vòng 3 (vòng sửa thứ 3 / tối đa 3 — vòng cuối)
+- `ThanhTrenRong.jsx`: `<Chu k="mr.chan.cai" as="div" />` (khối → tâm hộp trúng chữ, có ✎). Giờ: `<div data-nd="mr.chan.gio">` vẽ bằng `ndPhan` (khuôn Menu.jsx:175),
+  RIÊNG hai giờ POS là `<span data-nd="mr.chan.gioPos">` → ✎ của câu và 🔒 của giờ ở hai chỗ khác nhau.
+- Ca thử thay (thu_KHUI4.js ca `k5-che-do-sua-1440`): với 7 khoá đang hiện ở chân trang (brand.ten, mr.chan.moTa, gio.t, gio, gioPos, cai.t, cai): có trong chân trang +
+  có nút riêng + `elementFromPoint(tâm nút)` trúng chính nút; gioPos hiện 🔒. Đột biến `BV-CHU-CAI-APP-NOI-DONG`, `BV-KHOA-GIO-POS-BOC-CHONG` (trả về code cũ) phải đỏ.
+- `manRong.js`: tên `hien.mr.tren` / `hien.mr.chan` nói rõ chân trang đi cùng thanh trên; tên gioPos "giờ mở / đóng cửa hôm nay".
+- `thu_KHUI4.js`: phần chạy bọc `if (require.main === module)` — require chỉ lấy `dungMayRong`.
+- Không sửa: đệm 64 px khi tắt thanh trên (không che; mẫu màn to dùng 64) — ghi CHƯA KIỂM.
+- Đã dùng hết 3 vòng sửa: KHÔNG mở soát vòng 4 (quá giới hạn `so_vong_sua_toi_da`) — chat soát kiểm lại bản sửa vòng 3 khi duyệt (bằng chứng: bài thử + đột biến dưới).
