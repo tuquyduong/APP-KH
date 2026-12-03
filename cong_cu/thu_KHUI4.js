@@ -35,7 +35,8 @@ function khoiNgoai(css) {
   return ra;
 }
 
-(async () => {
+// chạy bài khi gọi thẳng; `require` tệp này (công cụ so ảnh của việc) chỉ lấy dungMayRong, không chạy bài / không process.exit
+if (require.main === module) (async () => {
   console.log('Phần 1 — đọc nguồn, danh mục');
   const css = docTho('src/giaoDien/man_rong.css'), cssG = gon(css);
   const ngoai = khoiNgoai(css);
@@ -343,8 +344,16 @@ async function trinhDuyet(pw) {
       const c = document.querySelector('.mr-chan .mr-tr').getBoundingClientRect(), b = document.querySelector('.cms-bar').getBoundingClientRect();
       return c.bottom <= b.top && document.querySelectorAll('.cms-pen[data-but="mr.chan.gioPos"]').length > 0; });
     await doi(t, doCuoi, 6000);
-    const r = await t.evaluate(() => { const c = document.querySelector('.mr-chan .mr-tr').getBoundingClientRect(), b = document.querySelector('.cms-bar').getBoundingClientRect(); return { chanDay: Math.round(c.bottom), suaDinh: Math.round(b.top), but: [...document.querySelectorAll('.cms-pen')].map((e) => e.dataset.but).filter((x) => /^mr\./.test(x)) }; });
-    k('A7 [1440] Chế độ sửa, cuộn tới cuối: chân trang nằm TRÊN thanh sửa; mục chân trang có nút sửa (mr.chan.gio / gioPos)', r.chanDay <= r.suaDinh && r.but.includes('mr.chan.gioPos') && r.but.includes('mr.chan.moTa'), J(r));
+    const r = await t.evaluate(() => { const c = document.querySelector('.mr-chan .mr-tr').getBoundingClientRect(), b = document.querySelector('.cms-bar').getBoundingClientRect(); return { chanDay: Math.round(c.bottom), suaDinh: Math.round(b.top) }; });
+    k('A7 [1440] Chế độ sửa, cuộn tới cuối: chân trang nằm TRÊN thanh sửa', r.chanDay <= r.suaDinh, J(r));
+    // §11: MỌI mục đang hiện ở chân trang có nút ✎ / 🔒 RIÊNG và BẤM ĐƯỢC (tâm nút trúng chính nút — không bị nút khác / thanh sửa che)
+    const KHOA_CHAN = ['brand.ten', 'mr.chan.moTa', 'mr.chan.gio.t', 'mr.chan.gio', 'mr.chan.gioPos', 'mr.chan.cai.t', 'mr.chan.cai'];
+    const bam = await t.evaluate((ds) => Object.fromEntries(ds.map((x) => { const ps = [...document.querySelectorAll(`.cms-pen[data-but="${x}"]`)].filter((p) => p.closest('.cms-lop'));
+      const ok = ps.filter((p) => { const q = p.getBoundingClientRect(), e = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return e === p || p.contains(e); });
+      const chan = [...document.querySelectorAll('.mr-chan [data-nd]')].some((e) => e.dataset.nd === x);
+      return [x, { chan, but: ps.length, bamDuoc: ok.length, khoa: ps.some((p) => p.textContent === '🔒') }]; })), KHOA_CHAN);
+    const thieu = KHOA_CHAN.filter((x) => !bam[x].chan || !bam[x].bamDuoc);
+    k('A6 [1440] Chế độ sửa: mọi mục chân trang (chữ + giờ 🔒 POS) có nút riêng, bấm được; giờ POS hiện 🔒', thieu.length === 0 && bam['mr.chan.gioPos'].khoa, J(thieu.length ? Object.fromEntries(thieu.map((x) => [x, bam[x]])) : bam['mr.chan.gioPos']));
   });
   ca('tat-thanh-tren-1440', { rong: 1440, cao: 900, ve: true, nd: { 'hien.mr.tren': false } }, async (t) => {
     await mo(t, '/trangchu');
