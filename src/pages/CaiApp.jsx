@@ -14,11 +14,11 @@ export default function CaiApp({ vao }) {
   const [som, datSom] = useState(false); // Android bấm khi Chrome chưa cho hộp cài → hiện 2 bước menu và VẪN chờ sự kiện
   const link = duongAppStore(nd('cai.appStore'));
   const ios = MAY_IOS.includes(loai);
-  const daMo = useRef(false);
+  const daMo = useRef(false), daDi = useRef(false); // hai việc một lần RIÊNG: link có thể tới muộn (bản nội dung về sau lần vẽ đầu) — vẫn phải đi thẳng dù bảng đã mở
   useEffect(() => {
-    if (daMo.current) return;
-    if (ios && link) { daMo.current = true; location.replace(link); } // iPhone có link App Store → đi thẳng
-    else if (ios || loai === 'trinh-duyet-nho') { daMo.current = true; chamVao(); } // chưa có link / trình duyệt nhỏ → mở sẵn bảng hướng dẫn
+    if (ios && link && !daDi.current) { daDi.current = true; location.replace(link); return; } // iPhone có link App Store → đi thẳng
+    if (daMo.current || daDi.current) return;
+    if (ios || loai === 'trinh-duyet-nho') { daMo.current = true; chamVao(); } // chưa có link / trình duyệt nhỏ → mở sẵn bảng hướng dẫn
   }, [loai, ios, link]);
 
   const android = loai === 'android-hop' || loai === 'android-khac';
