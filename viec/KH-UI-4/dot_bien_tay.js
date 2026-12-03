@@ -38,6 +38,8 @@ const TRINH_DUYET = [
   ['BV-CHAN-TRANG-BI-THANH-SUA-CHE', CSS, '  .cms-on .mr-chan{ padding-bottom:84px; }', ''],
   ['VS-THANH-SUA-KHONG-THEO-THANH-TREN', CSS, '  .mr-tren ~ .cms-bar{', '  .phone .cms-bar{'],
   ['VS-CHAN-TRANG-KHONG-THEO-THANH-TREN', CSS, '  .mr-tren ~ .screens .mr-chan{ display:block; }', '  .mr-chan{ display:block; }'],
+  ['BV-CHU-CAI-APP-NOI-DONG', TTR, '<Chu k="mr.chan.cai" as="div" />', '<Chu k="mr.chan.cai" />'],
+  ['BV-KHOA-GIO-POS-BOC-CHONG', TTR, "<div {...ndDau('mr.chan.gio')}>{ndPhan('mr.chan.gio', { mo: <span key=\"mo\" {...ndDau('mr.chan.gioPos')}>{gio.mo}</span>, dong: <span key=\"dong\" {...ndDau('mr.chan.gioPos')}>{gio.dong}</span> })}</div>", "<span {...ndDau('mr.chan.gioPos')}><Chu k=\"mr.chan.gio\" bien={gio} /></span>"],
   ['VS-CONG-MAN-MO-KHONG-DEM', CSS, 'padding:0 var(--mr-le);', 'padding:0;'],
 ];
 
