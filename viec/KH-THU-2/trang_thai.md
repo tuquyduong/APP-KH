@@ -30,7 +30,10 @@
 (chưa có)
 
 ## Phát hiện
-- Các bài tự dựng App bằng esbuild riêng và nạp CSS tay (đọc `main.jsx` + vài CSS trang), CHƯA dùng `cssNhuApp()`: `thu_KHADMIN1`, `thu_KHCT1`, `thu_KHDOI1`, `thu_KHHANG2`, `thu_KHHD1`, `thu_KHKHOP1`
-  (đã nạp tay thêm CSS trang cần cho ca của chúng — GD1 cũng tự quét `src/giaoDien`). Không sửa ở đây vì KHÔNG nằm trong `## Bài thử cũ sửa` của phiếu (sửa bài cũ xanh trên gốc → cổng A11 đỏ).
+- Danh sách khung tự dựng App (đo bằng `grep`, vòng sửa 1): tự dựng bằng esbuild với `'.css': 'empty'` (29 tệp: ADMIN1, CT1, DOI1, HANG2, HD1, HUY1, KHOP1, LUU1, MUA1, MUA1b*, NAP1, ND3a, ND3b, ND3d, ND3e (chỉ JS), NHANH1, NHANH2, SINH1, THE1, THE2, THE3, UI3a, UI3b, UI3c, UI3d, UI5b, UI5e, VC2; *MUA1b = khung chung, ĐÃ sửa).
+  Trong đó 19 tệp còn khối `cssTron` đọc tay `main.jsx` (+ vài CSS trang): ADMIN1, CT1, DOI1, HANG2, HD1, KHOP1, MUA1, NAP1, NHANH1, NHANH2, SINH1, THE1, THE2, THE3, UI3a, UI3b, UI3c, UI3d, VC2 (đa số có `addStyleTag` nạp tay thêm CSS trang cần).
+  Chưa dùng `cssNhuApp()`. Không sửa ở đây vì KHÔNG nằm trong `## Bài thử cũ sửa` của phiếu (sửa bài cũ xanh trên gốc → cổng A11 đỏ).
   Đề xuất: phiếu sau (`KH-THU-3`) liệt kê các bài đó vào `## Bài thử cũ sửa`, thay khối `cssTron` bằng `const { css } = await require('./thu_KHMUA1b.js').cssNhuApp()`.
+- `thu_KHTT1.js` (~dòng 50) còn chú thích "dungMay chỉ nạp CSS từ main.jsx" và tự `addStyleTag` thanh_toan.css — sau KH-THU-2 chú thích sai, việc nạp thừa; dọn ở phiếu sau.
+- `cssNhuApp()` dựng esbuild một lần nữa (cả JS) chỉ để lấy CSS (~vài giây); gọn hơn là bật loader css ở một lần `dung()` — chưa đo là cần, để sau.
 - `thu_KHTHU2.js` không tự quét chính nó (nó nhắc `.git` trong chuỗi để dựng bản sao); mọi bài khác đều bị quét.
