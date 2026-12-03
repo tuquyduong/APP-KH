@@ -2,6 +2,7 @@ import { useState, useSyncExternalStore } from 'react';
 import BangNoi from './BangNoi.jsx';
 import { nd, ndDau, ndPhan } from '../noiDung/nd.js';
 import { docLoaiMay, ngheCaiApp, moHopCai, tenTrinhDuyetNho, duongAppStore } from '../caiApp.js';
+import { dangSua } from '../noiDung/khoNoiDung.js';
 
 // Hướng dẫn cài App (KH-CAI-1, mẫu viec/KH-CAI-1/mau.html bản 2). Bảng iPhone CHỈ hiện khi chưa có link App Store (có link → mở thẳng App Store). Dựng trên BangNoi (bảng trượt từ dưới) — hình minh hoạ vẽ bằng HTML / CSS, không ảnh chụp.
 // Chữ nút in đậm trong mỗi bước = chỗ điền {ten} lấy từ khoá riêng (cai.*.ten): hệ điều hành đổi chữ thì chủ quán sửa ở /admin.
@@ -15,7 +16,7 @@ export function dungCaiApp() {
   const chamVao = async () => {
     if (loai === 'android-hop' && (await moHopCai()) !== 'khong-co') return; // hộp của Android hiện; chưa có / đã dùng → rơi xuống bảng hướng dẫn
     const link = duongAppStore(nd('cai.appStore'));
-    if (link && (loai === 'ios-safari' || loai === 'ios-khac')) { location.href = link; return; } // đã có App trên App Store → mở thẳng, không hướng dẫn (chủ quán 03.12)
+    if (link && !dangSua() && (loai === 'ios-safari' || loai === 'ios-khac')) { location.href = link; return; } // đã có App trên App Store → mở thẳng, không hướng dẫn (chủ quán 03.12); đang ở Chế độ sửa thì hiện bảng, không rời /admin
     datKieu(KIEU_BANG[loai] || 'android');
   };
   return { loai, chamVao, bang: kieu ? <BangCaiApp kieu={kieu} dong={() => datKieu(null)} /> : null };
