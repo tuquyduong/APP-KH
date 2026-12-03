@@ -13,6 +13,7 @@ const doc = (f) => fs.readFileSync(path.join(GOC, f), 'utf8');
 const UA = {
   android: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36',
   ios: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1',
+  may: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
   zalo: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Zalo/23.12.1 ZaloTheme/light',
 };
 const SDT = '0901234567', URL_GOC = 'http://kh.test', GIO = '2026-12-03T02:00:00Z';
@@ -65,8 +66,10 @@ const SDT = '0901234567', URL_GOC = 'http://kh.test', GIO = '2026-12-03T02:00:00
     ['caiapp_android_som', 6, { ua: UA.android }, '/cai-app', (t) => t.locator('.cai-t-nut').click()],
     ['caiapp_iphone', 6, { ua: UA.ios }, '/cai-app', null],
     ['caiapp_da_cai', 6, { ua: UA.android, standalone: true }, '/cai-app', null],
+    ['caiapp_may_tinh', 6, { ua: UA.may }, '/cai-app', null],
   ];
   for (const w of [360, 390, 430]) for (const [ten, , o, duong, lam] of CANH) await ca(w, o, duong, lam, ten);
+  await ca(1280, { ua: UA.may }, '/cai-app', null, 'caiapp_may_tinh'); // màn rộng (máy tính)
 
   // Cảnh của mau.html (mẫu chủ quán duyệt): chụp khung điện thoại `.dt` của từng cảnh 1–5.
   const mau = await trinh.newPage({ viewport: { width: 1200, height: 1000 }, deviceScaleFactor: 2 });
