@@ -1,0 +1,68 @@
+#!/usr/bin/env node
+// Đột biến tay KH-SUA-2: mỗi đột biến làm hỏng MỘT chỗ vá trên BẢN SAO (thư mục tạm), chạy cong_cu/thu_KHSUA2.js ở đó; bài thử phải ĐỎ (thoát khác 0).
+// Mặc định chạy với KHONG_TRINH_DUYET=1 (nhanh, đúng như cổng GitHub); đột biến đánh dấu `tr` (B8: chỉ trình duyệt bắt được) chạy có Chromium.
+// Không đụng kho thật. Chạy: node viec/KH-SUA-2/dot_bien_tay.js → dòng cuối "n bị bắt · m lọt".
+'use strict';
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { spawnSync } = require('child_process');
+
+const GOC = path.join(__dirname, '..', '..');
+const ma = (s) => String.fromCharCode(...s);
+// Mỗi đột biến: ['<tên>', [[tệp, hàm đổi], …], { tr?: true }]
+const DOT_BIEN = [
+  ['VS-B1-LE-QUA-KHONG-THEO-MA', [['src/kehoach.js', (s) => s.replace('tenTheoMa.get(maLe(x.ma, x.ten)) ?? x.ten', 'x.ten')]]],
+  ['BV-B1-KHOP-LAI-THEO-TEN', [['src/kehoach.js', (s) => s.replace("const maLe = (ma, ten) => String(ma || '').trim() || String(ten || '').trim();", "const maLe = (ma, ten) => String(ten || '').trim();")]]],
+  ['BV-B2-BO-DATA-ND-NUT-XOA', [['src/pages/GioHang.jsx', (s) => s.replace(" {...ndDau('gio.xoaAria')}", '')]]],
+  ['BV-B3-LAI-NHAC-KIEMKHOP-O-SW', [['public/sw.js', (s) => s.replace("p === '/sw.js') return null", "p === '/kiemkhop' || p === '/sw.js') return null")]]],
+  ['BV-B4-LAI-KY-TU-AN-O-QUANG-CAO', [['src/quangCao.js', (s) => s.replace('\\uFE0F', ma([0xFE0F]))]]],
+  ['BV-B5-BO-DIEU-KIEN-HAN-THAY-THE', [['src/pages/TheoDoiDon.jsx', (s) => s.replace('thay={hetHan !== undefined && han && ', 'thay={han && ')]]],
+  ['BV-B6-TEN-MUC-CHIP-CU', [['src/noiDung/nd/taiKhoan.js', (s) => s.replace('(cả chưa có hạng lẫn có hạng)', '(chưa có hạng)')]]],
+  ['BV-B7-CHU-THICH-KIEMKHOP-CU', [['src/pages/KiemKhop.jsx', (s) => s.replace('// Trang nội bộ trong khu quản trị: /admin/kiemkhop', '// TRANG TẠM, CÔNG KHAI: /kiemkhop')]]],
+  ['BV-B8-BO-HAI-LOP-CHAN-O-VOUCHER-KHI-HET-HANG', [
+    ['src/pages/GioHang.jsx', (s) => s.replace('(hoi && !loi ? bgCu : null)', '(!loi ? bgCu : null)')],
+    ['src/dungDatDon.js', (s) => s.replace('bgCu: bat ? cu.current : null', 'bgCu: cu.current')],
+  ], { tr: true }],
+  ['BV-B9-BO-XOA-BAO-GIA-CU-KHI-LOI', [['src/dungDatDon.js', (s) => s.replace('{ cu.current = null; datTt({ bg: null', '{ datTt({ bg: null')]]],
+  ['BV-B10-GUI-LAI-MA-TRUNG-TRONG-VOUCHERS', [['src/datDon.js', (s) => s.replace('.filter((v) => !trungMa(v))', '.filter(() => true)')]]],
+  ['VS-B10-SO-MA-PHAN-BIET-HOA-THUONG', [['src/datDon.js', (s) => s.replace('String(v).toUpperCase() === t.ma_giam.toUpperCase()', 'String(v) === t.ma_giam')]]],
+  ['BV-B13-BO-HUY-LUOT-DUOI-KHI-KHONG-HOI', [['src/dungDatDon.js', (s) => s.replace('if (!bat) { gop.current.huy(); return undefined; }', 'if (!bat) return undefined;')]]],
+  ['BV-B15-BO-DONG-MA-GIAM-O-HAM', [['src/voucherGio.js', (s) => s.replace("  if (hoa(maGiam) && hoa(maGiam) === hoa(ma) && (bg.giam || []).some((g) => g.loai === 'ma_giam')) return 'dung';\n", '')]]],
+  ['VS-B15-GIO-KHONG-TRUYEN-MA-GIAM', [['src/pages/GioHang.jsx', (s) => s.replace('trangThaiVoucher(v.code, bg, maGiam)', 'trangThaiVoucher(v.code, bg)')]]],
+  ['BV-B16-HAN-CHI-NGAY-NHU-CU', [['src/voucherGio.js', (s) => s.replace('`${s}T23:59:59`', 's')]]],
+  ['VS-B16-HAN-CHI-NGAY-DAU-NGAY', [['src/voucherGio.js', (s) => s.replace('T23:59:59', 'T00:00:00')]]],
+  ['BV-B17-BO-LUAT-CACH-NUT-XEM-VI', [['src/giaoDien/the_hang.css', (s) => s.replace('.huy-vi{ margin-bottom:12px; }', '.huy-vi{ }')]]],
+  ['VS-B17-CACH-8PX', [['src/giaoDien/the_hang.css', (s) => s.replace('.huy-vi{ margin-bottom:12px; }', '.huy-vi{ margin-bottom:8px; }')]]],
+  ['BV-B18-DAU-CHECK-LAI-18', [['src/components/DonHuy.jsx', (s) => s.replace('<Ico ten="check" s={16} />', '<Ico ten="check" s={18} />')]]],
+  ['VS-B18-DOC-DON-LAP-BIEU-THUC', [['src/datDon.js', (s) => s.replace('hoanVaoTaiKhoan: huy ? soHoan(d) : null, lyDoHuy: huy ? lyDoHuy(d) : null', "hoanVaoTaiKhoan: d.tien_trinh === 'da_huy' ? soHoan(d) : null, lyDoHuy: d.tien_trinh === 'da_huy' ? lyDoHuy(d) : null")]]],
+  ['BV-B22-DA-NAP-LAI-THEO-KHOI-HIEN', [['src/pages/TheoDoiDon.jsx', (s) => s.replace('{napXong && <DaNap', '{daNap && <DaNap')]]],
+  ['BV-B23-BO-KHOA-NUT-KHI-CHUA-CO-CAI-DAT-GIAO', [['src/pages/ThanhToan.jsx', (s) => s.replace('(chonGiao && caiDat === null) || ', '')]]],
+];
+
+let lot = 0;
+for (const [ten, doi, tuyChon = {}] of DOT_BIEN) {
+  const tam = fs.mkdtempSync(path.join(os.tmpdir(), 'dotbien-'));
+  fs.cpSync(path.join(GOC, 'src'), path.join(tam, 'src'), { recursive: true });
+  fs.cpSync(path.join(GOC, 'public'), path.join(tam, 'public'), { recursive: true });
+  fs.copyFileSync(path.join(GOC, 'index.html'), path.join(tam, 'index.html'));
+  fs.mkdirSync(path.join(tam, 'cong_cu'));
+  for (const f of ['thu_KHSUA2.js', 'thu_KHMUA1b.js']) fs.copyFileSync(path.join(GOC, 'cong_cu', f), path.join(tam, 'cong_cu', f));
+  let hong = false;
+  for (const [tep, ham] of doi) {
+    const goc = fs.readFileSync(path.join(tam, tep), 'utf8');
+    const moi = ham(goc);
+    if (moi === goc) { console.log(`  ? ${ten}: đột biến không đổi gì ở ${tep} (sai mẫu thay)`); hong = true; break; }
+    fs.writeFileSync(path.join(tam, tep), moi);
+  }
+  if (hong) { lot++; fs.rmSync(tam, { recursive: true, force: true }); continue; }
+  const env = { ...process.env, NODE_PATH: path.join(GOC, 'node_modules') };
+  if (tuyChon.tr) delete env.KHONG_TRINH_DUYET; else env.KHONG_TRINH_DUYET = '1';
+  const r = spawnSync('node', [path.join(tam, 'cong_cu/thu_KHSUA2.js')], { env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  const bat = r.status !== 0;
+  if (!bat) lot++;
+  console.log(`  ${bat ? '✓ bị bắt' : '✗ LỌT'} ${ten} (${doi.map((d) => d[0]).join(' + ')})${tuyChon.tr ? ' [Chromium]' : ''} — ${(r.stdout.trim().split('\n').pop() || '')}`);
+  fs.rmSync(tam, { recursive: true, force: true });
+}
+console.log(`\n${DOT_BIEN.length - lot} bị bắt · ${lot} lọt`);
+process.exit(lot ? 1 : 0);
