@@ -210,7 +210,13 @@ export function chuThich(id, homNay, bang) {
 // Quy tắc xoá (đăng xuất / đổi khách) ở luuMay.js. Kho tiêm vào để thử.
 const kho = () => localStorage;
 const lay = (k) => (typeof k === 'function' ? k() : k);
-const maLeHienCo = () => new Set([...Object.values(bangLe('kh.leDuong', 31).ma), ...Object.values(bangLe('kh.leAmLich', 30).ma)]);
+/** Khoá nhắc lễ → MÃ lễ hiện có. Nhận MÃ, hoặc TÊN hiện tại của một lễ (bản lưu cũ khoá theo tên, kể cả tên đã đổi ở /admin); mã thắng tên; khoá lạ → không có. */
+function maTheoKhoa() {
+  const bang = [bangLe('kh.leDuong', 31), bangLe('kh.leAmLich', 30)], ra = new Map();
+  bang.forEach((b) => Object.keys(b.ten).forEach((k) => ra.set(b.ma[k], b.ma[k])));
+  bang.forEach((b) => Object.keys(b.ten).forEach((k) => { if (!ra.has(b.ten[k])) ra.set(b.ten[k], b.ma[k]); }));
+  return ra;
+}
 export const TOI_DA_NGUOI = 100;
 export const TEN_NGUOI_TOI_DA = 40;
 export const CO_CHU = { nho: 14, lon: 26, mac: 17, buoc: 2 };
@@ -277,7 +283,7 @@ export function docKeHoach(k = kho) {
     const ids = new Set();
     tho.viec.filter(viecHopLe).forEach((v) => { if (!ids.has(v.id) && bang.viec.length < TOI_DA_VIEC) { ids.add(v.id); bang.viec.push(viecDoc(v)); } });
   }
-  if (tho.leNhac && typeof tho.leNhac === 'object' && !Array.isArray(tho.leNhac)) Object.keys(tho.leNhac).forEach((ma) => { if (tho.leNhac[ma] === true && maLeHienCo().has(ma)) bang.leNhac[ma] = true; });
+  if (tho.leNhac && typeof tho.leNhac === 'object' && !Array.isArray(tho.leNhac)) { const tuKhoa = maTheoKhoa(); Object.keys(tho.leNhac).forEach((khoa) => { const ma = tuKhoa.get(khoa); if (ma && tho.leNhac[khoa] === true) bang.leNhac[ma] = true; }); }
   if (Array.isArray(tho.nguoi)) {
     const ids = new Set();
     tho.nguoi.forEach((p) => { const x = nguoiDoc(p); if (x && !ids.has(x.id) && bang.nguoi.length < TOI_DA_NGUOI) { ids.add(x.id); bang.nguoi.push(x); } });
@@ -323,9 +329,9 @@ export function suaViec(bang, id, nhap) {
 }
 export const xoaViec = (bang, id) => ({ ...bang, viec: bang.viec.filter((v) => v.id !== id) });
 /** Bật / tắt nhắc một ngày lễ theo MÃ lễ (`holList(...)[i].ma`), không theo tên — đổi tên ở /admin không làm mất nhắc. */
-export const doiNhacLe = (bang, ma) => {
-  const le = { ...bang.leNhac };
-  if (le[ma]) delete le[ma]; else if (maLeHienCo().has(ma)) le[ma] = true;
+export const doiNhacLe = (bang, khoa) => {
+  const le = { ...bang.leNhac }, ma = maTheoKhoa().get(khoa);
+  if (le[khoa]) delete le[khoa]; else if (ma && le[ma]) delete le[ma]; else if (ma) le[ma] = true;
   return { ...bang, leNhac: le };
 };
 
