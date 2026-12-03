@@ -31,7 +31,7 @@ function hopGio(tu, den, bay) {
 /** Biểu tượng (emoji) ở đầu chuỗi tách riêng: "⏰ Giờ vàng" → { bieuTuong: '⏰', chu: 'Giờ vàng' }. Không có emoji → bieuTuong rỗng. */
 export function tachBieuTuong(chu) {
   const s = String(chu == null ? '' : chu).trim();
-  const m = /^(\p{Extended_Pictographic}(?:️|\p{Emoji_Modifier}|‍\p{Extended_Pictographic})*)\s*/u.exec(s);
+  const m = /^(\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier}|\u200D\p{Extended_Pictographic})*)\s*/u.exec(s);
   return m ? { bieuTuong: m[1], chu: s.slice(m[0].length) } : { bieuTuong: '', chu: s };
 }
 
