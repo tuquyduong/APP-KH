@@ -150,7 +150,7 @@ async function dungMayRong(pw, goc = GOC) {
       if (d === '/menu') return json(200, { success: true, data: MENU });
       if (d === '/chuong-trinh') return json(200, { success: true, data: [] });
       if (d === '/quang-cao') return json(200, { success: true, bay_gio: BAY('19:30:00'), data: quangCao ? [{ id: 1, chu_dai: 'Dải quảng cáo thử', tieu_de: 'Banner thử', phu: '', chu_nut: 'Xem', dich: 'menu', ma_mon: null, tu_gio: null, den_gio: null, uu_tien: 1 }] : [] });
-      if (d === '/goi-nap') return json(200, { success: true, data: [{ ma: 'G1', ten: 'Gói 500k', tra: 500000, vao: 550000 }, { ma: 'G2', ten: 'Gói 1 triệu', tra: 1000000, vao: 1120000 }] });
+      if (d === '/goi-nap') return json(200, { success: true, data: [{ ma: 1, ten: 'Gói 500k', tra: 500000, vao: 550000 }, { ma: 2, ten: 'Gói 1 triệu', tra: 1000000, vao: 1120000 }] });
       if (!/tok-A/.test(req.headers().authorization || '')) return json(401, { error: 'Phiên đăng nhập đã hết', code: 'KH_TOKEN_SAI' });
       if (d === '/toi') return json(200, { success: true, khach: { sdt: '0909123456', ten: 'Linh', ngay_tao: BAY('08:00:00'), xung_ho: 'chi', dia_chi: null, ngay_sinh: null, qr: 'QR', hang: { id: 2, ten: 'Vàng', phan_tram: 10, phan_tram_nhom_dac_biet: 5, het_han: '2026-11-15T23:59:59' }, so_du_vi: 85000, co_pin: true, co_mat_khau: true } });
       if (d === '/diem') return json(200, { success: true, points: 1250, history: [] });
@@ -199,7 +199,7 @@ async function trinhDuyet(pw) {
         await doi(t, async () => (await t.locator(`${trong} > *`).count()) > 3);
         const tr = await t.evaluate(() => { const e = document.querySelector('.mr-tren'); if (!e) return null; const r = e.getBoundingClientRect(); return { h: Math.round(r.height), y: Math.round(r.top), muc: [...e.querySelectorAll('nav button')].map((b) => b.innerText.replace(/\s+/g, ' ').trim()), on: [...e.querySelectorAll('nav button.on')].map((b) => b.getAttribute('aria-current')), qr: (e.querySelector('.mr-qr') || {}).innerText, dsNd: [...e.querySelectorAll('nav button')].every((b) => b.querySelector('[data-nd^="tab."]')) }; });
         const ten = `[${rong} ${d}]`;
-        k(`A2 ${ten} thanh trên hiện ở đầu màn (cao 72), 5 mục Trang chủ · Menu · Giỏ hàng (2) · Ưu đãi · Tài khoản + "Mã thành viên"`, !!tr && tr.y === 0 && tr.h === 73 && J(tr.muc) === J(['Trang chủ', 'Menu', 'Giỏ hàng2', 'Ưu đãi', 'Tài khoản']) && tr.qr === 'Mã thành viên' && tr.dsNd, J(tr));
+        k(`A2 ${ten} thanh trên hiện ở đầu màn (cao 72), 5 mục Trang chủ · Menu · Giỏ hàng (2) · Ưu đãi · Tài khoản + "Mã thành viên"`, !!tr && tr.y === 0 && tr.h === 73 && J(tr.muc) === J(['Trang chủ', 'Menu', 'Giỏ hàng 2', 'Ưu đãi', 'Tài khoản']) && tr.qr === 'Mã thành viên' && tr.dsNd, J(tr));
         const onTen = await t.evaluate(() => [...document.querySelectorAll('.mr-tren nav button.on [data-nd]')].map((e) => e.dataset.nd));
         k(`A2 ${ten} mục đang chọn = tab của trang (${tab}), aria-current="page"`, J(onTen) === J([`tab.${tab}`]) && J(tr && tr.on) === J(['page']), J(onTen));
         k(`A2 ${ten} thanh tab dưới ẩn`, !(await hien(t, '.tabbar')));
@@ -209,7 +209,7 @@ async function trinhDuyet(pw) {
         k(`A3 ${ten} chân trang màu mận ở cuối khung cuộn (giờ mở cửa lấy từ POS)`, chan);
         if (d === '/trangchu') {
           const a = await hop(t, `${trong} > .top-row`), b = await hop(t, `${trong} > .hb-one`);
-          k(`A3 ${ten} Trang chủ 2 cột: [thẻ hội viên + Kế hoạch] trái | khối Hôm nay phải, cùng hàng`, !!a && !!b && a.y === b.y && a.r < b.x && b.r - a.x > rong - 2 * 32 - 70, J({ a, b }));
+          k(`A3 ${ten} Trang chủ 2 cột: [thẻ hội viên + Kế hoạch] trái | khối Hôm nay phải, cùng hàng`, !!a && !!b && a.y === b.y && a.r < b.x && b.r - a.x >= Math.min(1136, rong - 64) - 1, J({ a, b }));
           await doi(t, async () => (await t.locator('#home .need').count()) === 6);
           const need = await t.evaluate(() => [...document.querySelectorAll('#home .need')].map((e) => Math.round(e.getBoundingClientRect().top)));
           k(`A3 ${ten} 6 ô nhu cầu MỘT hàng`, need.length === 6 && new Set(need).size === 1 && (await soCot(t, '#home .need-grid')) === 6, J(need));
