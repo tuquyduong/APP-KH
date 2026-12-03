@@ -57,7 +57,7 @@ function khoiNgoai(css) {
   k('A2 App.jsx: chân trang là con CUỐI của .screens (sau màn đang hiện)', /<ChanTrangRong \/>\s*<\/div>\s*<ThanhTab /.test(app));
   k('A2 App.jsx chỉ thêm MỘT dòng nhập cho màn rộng', (app.match(/ThanhTrenRong\.jsx/g) || []).length === 1 && /^import ThanhTrenRong, \{ ChanTrangRong \} from '\.\/components\/ThanhTrenRong\.jsx';/m.test(app));
   k('A2 ThanhTrenRong dùng CHUNG danh sách mục với thanh tab dưới (CAC_TAB) + chữ tab.* + nút mqr.tieuDe', /import \{ CAC_TAB \} from '\.\/ThanhTab\.jsx'/.test(ttr) && /export const CAC_TAB/.test(docTho('src/components/ThanhTab.jsx')) && /<Chu k=\{`tab\.\$\{ma\}`\} \/>/.test(ttr) && /onClick=\{\(\) => chon\(ma\)\}/.test(ttr) && /ndDau\('mqr\.tieuDe'\)/.test(ttr));
-  k('A2 thanh tab dưới ẩn ≥ 1024 khi có thanh trên', /\.phone:has\(>\.mr-tren\)>\.tabbar\{display:none;\}/.test(cssG));
+  k('A2 thanh tab dưới ẩn ≥ 1024 khi có thanh trên (bộ chọn anh em ~, không :has — trình duyệt cũ / Zalo)', /\.mr-tren ~ \.tabbar\{display:none;\}/.test(cssG) && !/:has\(/.test(cssG));
   k('A3 Trang chủ: lưới 5fr 7fr, 6 ô nhu cầu, món 4 cột', /#home>\.trong-man\{display:grid;grid-auto-flow:row dense;grid-template-columns:5fr 7fr;/.test(cssG) && /#home \.need-grid\{grid-template-columns:repeat\(6,1fr\);/.test(cssG) && /#home \.grid2\{grid-template-columns:repeat\(4,1fr\);/.test(cssG));
   k('A3 Menu: ô nhóm một hàng, món 4 cột', /#catalog \.cat-tiles\{grid-template-columns:none !important;grid-auto-flow:column;/.test(cssG) && /#catalog \.grid2\{grid-template-columns:repeat\(4,1fr\);/.test(cssG));
   k('A3 Trang món 2 cột, ảnh dính; Ưu đãi / Tài khoản 2 cột', /#detail>\.trong-man\{display:grid;grid-template-columns:1fr 1fr;/.test(cssG) && /\.detail-hero\{grid-column:1;grid-row:2 \/ span 30;position:sticky;/.test(cssG) && /#rewards>\.trong-man\{display:grid;/.test(cssG) && /#account>\.trong-man\{display:grid;/.test(cssG));
@@ -122,7 +122,7 @@ async function dungMayRong(pw, goc = GOC) {
   const goi = await dungGoi(goc);
   const trinh = await pw.chromium.launch({ args: ['--no-sandbox'] });
   const U = 'http://kh.test';
-  async function may({ rong = 1440, cao = 900, dn = true, gio = GIO, manDau = false, ve = false, quangCao = false } = {}) {
+  async function may({ rong = 1440, cao = 900, dn = true, gio = GIO, manDau = false, ve = false, quangCao = false, nd = {} } = {}) {
     const ctx = await trinh.newContext({ viewport: { width: rong, height: cao }, timezoneId: 'Asia/Ho_Chi_Minh' });
     await ctx.clock.install({ time: new Date('2026-10-29T19:30:00+07:00') }); await ctx.clock.resume();
     await ctx.addInitScript(({ dn, gio, manDau, ve }) => {
@@ -140,7 +140,7 @@ async function dungMayRong(pw, goc = GOC) {
       if (p === '/bundle.js') return r.fulfill({ contentType: 'text/javascript', body: goi.js });
       if (p === '/bundle.css') return r.fulfill({ contentType: 'text/css', body: goi.css });
       if (/^\/(anh|fonts|am_thanh)\//.test(p)) { const f = path.join(goc, 'public', decodeURIComponent(p)); return fs.existsSync(f) ? r.fulfill({ path: f }) : r.fulfill({ status: 404, body: '' }); }
-      if (p.startsWith('/api/nd/ban-dang-chay')) return json(200, { success: true, so_ban: 7, gia_tri: { 'home.feat.mon': [{ ma: 'caphe_3' }, { ma: 'tea_1' }, { ma: 'tea_3' }, { ma: 'dt_1' }] } });
+      if (p.startsWith('/api/nd/ban-dang-chay')) return json(200, { success: true, so_ban: 7, gia_tri: { 'home.feat.mon': [{ ma: 'caphe_3' }, { ma: 'tea_1' }, { ma: 'tea_3' }, { ma: 'dt_1' }], ...nd } });
       if (p.startsWith('/api/nd')) return json(200, { success: true, data: [] });
       if (!p.startsWith('/api/kh')) return /\.[a-z0-9]+$/.test(p) ? r.fulfill({ status: 204, body: '' }) : r.fulfill({ contentType: 'text/html', body: goi.html });
       const d = p.slice('/api/kh'.length);
@@ -337,6 +337,17 @@ async function trinhDuyet(pw) {
     k('A7 [1440] Chế độ sửa: thanh sửa hiện, giữa màn, rộng ≤ 760, sát đáy (thanh tab dưới đã ẩn)', await doi(t, async () => { const b = await hop(t, '.cms-bar'); return (await hien(t, '.cms-bar')) && b.w <= 760 && Math.abs(b.x - (1440 - b.r)) <= 1 && b.b <= 900 && b.b >= 860; }), J(await hop(t, '.cms-bar')));
     await t.locator('.mr-tren nav button', { hasText: 'Menu' }).click();
     k('A7 [1440] Chế độ sửa: thanh trên vẫn chuyển màn', await doi(t, async () => url(t) === '/menu'), url(t));
+    // cuộn tới cuối: chân trang (sau .screen) không bị thanh sửa che; mục giờ POS có nút 🔒 / ✎
+    await doi(t, async () => (await t.locator('#catGrid .grid2 > *').count()) >= 12);
+    await t.evaluate(() => { const s = document.querySelector('.screens'); s.scrollTop = s.scrollHeight; });
+    await t.waitForTimeout(400);
+    const r = await t.evaluate(() => { const c = document.querySelector('.mr-chan .mr-tr').getBoundingClientRect(), b = document.querySelector('.cms-bar').getBoundingClientRect(); return { chanDay: Math.round(c.bottom), suaDinh: Math.round(b.top), but: [...document.querySelectorAll('.cms-pen')].map((e) => e.dataset.but).filter((x) => /^mr\./.test(x)) }; });
+    k('A7 [1440] Chế độ sửa, cuộn tới cuối: chân trang nằm TRÊN thanh sửa; mục chân trang có nút sửa (mr.chan.gio / gioPos)', r.chanDay <= r.suaDinh && r.but.includes('mr.chan.gioPos') && r.but.includes('mr.chan.moTa'), J(r));
+  });
+  ca('tat-thanh-tren-1440', { rong: 1440, cao: 900, ve: true, nd: { 'hien.mr.tren': false } }, async (t) => {
+    await mo(t, '/trangchu');
+    const r = await doi(t, async () => { const x = await t.evaluate(() => { const tb = document.querySelector('.tabbar'), b = document.querySelector('.cms-bar'); return { tren: !!document.querySelector('.mr-tren'), tab: tb && getComputedStyle(tb).display, tabDinh: tb && tb.getBoundingClientRect().top, suaDay: b && b.getBoundingClientRect().bottom }; }); return !x.tren && x.tab === 'flex' && x.suaDay && x.suaDay <= x.tabDinh; });
+    k('A6/A7 [1440] tắt hien.mr.tren: không thanh trên, thanh tab dưới hiện lại, thanh sửa nằm TRÊN thanh tab (không chồng)', r, J(await t.evaluate(() => ({ tren: !!document.querySelector('.mr-tren'), tab: getComputedStyle(document.querySelector('.tabbar')).display, tabDinh: document.querySelector('.tabbar').getBoundingClientRect().top, sua: document.querySelector('.cms-bar') && document.querySelector('.cms-bar').getBoundingClientRect().bottom }))));
   });
 
   ca('admin-1440', { rong: 1440, cao: 900, dn: false }, async (t) => {
