@@ -9,6 +9,7 @@ Ghi chú chung cho ảnh chụp: ảnh `/anh/*` không được công cụ chụ
 | Khối trong mẫu | Đã làm | Khác gì, lý do |
 |---|---|---|
 | Dải dưới lời chào: biểu tượng, tiêu đề, dòng phụ, nút "Cài App", × | `DaiCaiApp.jsx` giữa `.topbar` và `.top-row` | Mẫu vẽ lời chào "Chào buổi chiều, chị Lan!" và các khối dưới là hộp xám giả; App dùng Trang chủ thật. Lời chào khác vì dữ liệu mẫu (b) |
+| Nút "Cài App" và × | Cao / rộng tối thiểu 44 px (soát vòng 1) | Mẫu vẽ nút thấp hơn (36 px); đổi để chạm dễ trên điện thoại — dải cao hơn mẫu vài px, tiêu đề có thể xuống 2–3 dòng ở 360 px |
 | Hiện cả khi chưa đăng nhập | Cùng `DauChung` → cả hai nhánh | Không khác |
 | Đóng bằng × ẩn 30 ngày | `tqd_cai_an` | Không khác |
 
@@ -22,7 +23,7 @@ Ghi chú chung cho ảnh chụp: ảnh `/anh/*` không được công cụ chụ
 | Khối trong mẫu | Đã làm | Khác gì, lý do |
 |---|---|---|
 | Có link App Store → mở thẳng App Store | `location.href = link` khi `cai.appStore` hợp lệ | Không khác (chủ quán 14:51) |
-| Chưa có link → bảng "Tạm thời" 5 bước + hình minh hoạ CSS (thanh địa chỉ + nút ≡, menu Chia sẻ, Xem thêm, Thêm vào Màn hình chính, Thêm) + nút "Đã hiểu" | `BangIphone` | Tiêu đề bảng App "Cài App trên iPhone" (mẫu: "Tạm thời (chưa có link App Store)" — đó là chú thích cho chủ quán, không cho khách). Hình Safari dùng biến demo thay màu xám iOS (K9) nên hơi ấm hơn mẫu |
+| Chưa có link → bảng "Tạm thời" 5 bước + hình minh hoạ CSS (thanh địa chỉ + nút ≡, menu Chia sẻ, Xem thêm, Thêm vào Màn hình chính, Thêm) + nút "Đã hiểu" | `BangIphone` | Tiêu đề bảng App "Cài App trên iPhone" (mẫu: "Tạm thời (chưa có link App Store)" — đó là chú thích cho chủ quán, không cho khách). Hình Safari dùng biến demo thay màu xám iOS (K9) nên hơi ấm hơn mẫu; biểu tượng bước 2 (☆ / ⇪) và bước 4 (⧉ / ⊞) như mẫu; ký tự vẽ bằng chữ nên là hình, không phải chữ sửa ở /admin |
 
 ## Cảnh 4 — Zalo / Facebook (`bang_zalo`, `so_sanh_bang_zalo.png`)
 | Khối trong mẫu | Đã làm | Khác gì, lý do |
