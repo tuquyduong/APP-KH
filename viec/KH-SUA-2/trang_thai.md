@@ -14,7 +14,7 @@ và làm B19 theo đó. HEAD của máy mang phiếu bản 1 (B19 "chờ") — c
 ## Bảng 23 mục
 | Mục | Trạng thái | Bằng chứng |
 |---|---|---|
-| B1 | LÀM — mã lễ = tên MẶC ĐỊNH của dòng cùng ngày (không thêm cột `ma`, xem Phát hiện 1); gộp Tết, gợi ý quà VÀ nhắc lễ (`leNhac`) đều theo mã | `thu_KHSUA2` B1 ×12 ca; `thu_KHUI5b` A3 (ca đỏ trên gốc: holList có `ma`); VS-B1-LE-QUA…, BV-B1-KHOP-LAI…, VS-B1-THEM-COT-MA…, BV-B1-NHAC-LE-LAI-THEO-TEN…, VS-B1-NHAC-LE-MA-LA-TEN… |
+| B1 | LÀM — mã lễ = tên MẶC ĐỊNH của dòng cùng ngày (không thêm cột `ma`, xem Phát hiện 1); gộp Tết, gợi ý quà VÀ nhắc lễ (`leNhac`) đều theo mã | `thu_KHSUA2` B1 ×13 ca; `thu_KHUI5b` A3 (ca đỏ trên gốc: holList có `ma`); VS-B1-LE-QUA…, BV-B1-KHOP-LAI…, VS-B1-THEM-COT-MA…, BV-B1-NHAC-LE-LAI-THEO-TEN…, VS-B1-NHAC-LE-MA-LA-TEN… |
 | B2 | LÀM — `GioHang.jsx` nút xoá gắn `data-nd="gio.xoaAria"` (khoá CÓ SẴN, như phiếu dặn); `thu_KHADMIN1` D7 nêu khoá này trong nhóm "KHÔNG xoá dữ liệu" — xem Câu hỏi 5 | B2 nguồn + DOM; D7 (ca đỏ trên gốc); BV-B2 |
 | B3 | LÀM — `sw.js` bỏ `/kiemkhop` | B3 ×2; BV-B3; bài cũ PWA1 / TOPPING1 đổi theo |
 | B4 | LÀM — `quangCao.js` mã thoát `️` `‍`; (soát v1) `voucherGio.js` ký tự ẩn U+FFFF → mã thoát `￿` | B4 ×4; BV-B4, BV-B4-VOUCHERGIO |
@@ -28,8 +28,8 @@ và làm B19 theo đó. HEAD của máy mang phiếu bản 1 (B19 "chờ") — c
 | B12 | KHÔNG LÀM — cần `api.js` (Cấm) → `## Câu hỏi` | — |
 | B13 | LÀM — `dungDatDon.js` `!bat` → `gop.current.huy()` | B13 nguồn + Chromium; BV-B13 |
 | B14 | HOÃN (phiếu) | — |
-| B15 | LÀM — `trangThaiVoucher(ma, bg, maGiam)` + Giỏ truyền `maGiam`, ô trùng mã khoá | B15 ×3; BV-B15, VS-B15 |
-| B16 | LÀM — hạn CHỈ NGÀY = `T23:59:59`, so chuỗi | B16 ×2; BV-B16, VS-B16 |
+| B15 | LÀM — `trangThaiVoucher(ma, bg, maGiam)` + Giỏ truyền `maGiam`, ô trùng mã khoá | B15 ×5; BV-B15, VS-B15, BV-B15-BO-KHOA-O-TRUNG-MA |
+| B16 | LÀM — hạn CHỈ NGÀY = `T23:59:59`, so chuỗi | B16 ×4; BV-B16, VS-B16 |
 | B17 | LÀM — `.huy-vi{ margin-bottom:12px }` (= `.nt-state` demo) | B17 css + đo Chromium; BV-B17, VS-B17; ảnh `so_anh/*/theodoi-huy-390.png` |
 | B18 | LÀM — check 16 như cảnh báo; `docDon` một biến `huy` | B18 ×3; BV-B18, VS-B18 |
 | B19 | LÀM (phiếu bản 2) — `HoSo.jsx` bỏ thẻ Bảo mật (chỉ có dòng PIN) + `PinSheet`; `tk.thongTin.phu` = "Xưng hô, địa chỉ"; `hs.phu` (dòng dưới tên màn Hồ sơ) = "Xưng hô, tên và địa chỉ" (soát v1: còn sót chữ "mã PIN"); `PinSheet.jsx` và 5 khoá `hs.bm.t`, `hs.pin.t/phu/nut/ghiChu` GIỮ (chỉ Hồ sơ dùng, đã có thể có bản /admin) nhưng tên mục ghi "KHÔNG CÒN DÙNG" | B19 ×6 pure + 2 Chromium (Hồ sơ 4 thẻ; PIN vẫn đặt được ở `/taikhoan/matkhau`); BV-B19 ×4, VS-B19 |
@@ -38,7 +38,7 @@ và làm B19 theo đó. HEAD của máy mang phiếu bản 1 (B19 "chờ") — c
 | B22 | LÀM — `DaNap` dựng theo `napXong`, khối `hien.nap.dn` chỉ ẩn phần chữ; `PinBatBuoc` đứng riêng | B22 nguồn + Chromium (bản nội dung mới đổi khối khi bảng PIN mở); BV-B22 |
 | B23 | LÀM — nút trả khoá khi `chonGiao && !cheDoThe && !cheDoNap && caiDat === null` (soát v2: không khoá ở chế độ trả thẻ / nạp ví vì ở đó không tải `/giao/cai-dat`) | B23 nguồn ×2 + Chromium; BV-B23, VS-B23 |
 
-## Bảng "chỗ vá → đột biến" (`viec/KH-SUA-2/dot_bien_tay.js`, 35 đột biến, bắt 35 · lọt 0 — chạy lần cuối sau soát vòng 2. Bộ chạy có ĐỐI CHỨNG NỀN: bản chưa đột biến phải xanh (không Chromium 54 đạt; Chromium 92 đạt) mới tính; "bị bắt" = có ít nhất một ca ✗ cụ thể, không chỉ thoát khác 0 — vòng 1 từng tính nhầm vì bản sao thiếu `node_modules`)
+## Bảng "chỗ vá → đột biến" (`viec/KH-SUA-2/dot_bien_tay.js`, 36 đột biến, bắt 36 · lọt 0 — chạy lần cuối sau soát vòng 3. Bộ chạy có ĐỐI CHỨNG NỀN: bản chưa đột biến phải xanh (không Chromium 55 đạt; Chromium 93 đạt) mới tính; "bị bắt" = có ca ✗ CỦA ĐÚNG MỤC (`B<số>`), không chỉ thoát khác 0 — vòng 1 từng tính nhầm vì bản sao thiếu `node_modules`. LƯU Ý: mọi đột biến chạy không Chromium, bắt bằng ca thuần / nguồn (regex) — hành vi trình duyệt của B5, B9, B13, B17, B22, B23 chỉ có ca Chromium ở máy làm việc, CHƯA có đột biến Chromium. Đột biến B8 là regex-bắt-chuỗi-vừa-sửa (hai lớp chặn không tới được qua màn hình))
 - B1 `kehoach.js` / `TienIch.jsx`: VS-B1-LE-QUA-KHONG-THEO-MA · BV-B1-KHOP-LAI-THEO-TEN · (`nd/keHoach.js`) VS-B1-THEM-COT-MA-VAO-DANH-MUC · BV-B1-NHAC-LE-LAI-THEO-TEN-O-MAN-NGAY-LE · VS-B1-NHAC-LE-MA-LA-TEN-HIEN-TAI · BV-B1-BO-DI-CHUYEN-KHOA-NHAC-LE-THEO-TEN-CU
 - B2 `GioHang.jsx`: BV-B2-BO-DATA-ND-NUT-XOA
 - B3 `sw.js`: BV-B3-LAI-NHAC-KIEMKHOP-O-SW
@@ -50,7 +50,7 @@ và làm B19 theo đó. HEAD của máy mang phiếu bản 1 (B19 "chờ") — c
 - B9 `dungDatDon.js`: BV-B9-BO-XOA-BAO-GIA-CU-KHI-LOI
 - B10 `datDon.js`: BV-B10-GUI-LAI-MA-TRUNG-TRONG-VOUCHERS · VS-B10-SO-MA-PHAN-BIET-HOA-THUONG
 - B13 `dungDatDon.js`: BV-B13-BO-HUY-LUOT-DUOI-KHI-KHONG-HOI
-- B15 `voucherGio.js` / `GioHang.jsx`: BV-B15-BO-DONG-MA-GIAM-O-HAM · VS-B15-GIO-KHONG-TRUYEN-MA-GIAM
+- B15 `voucherGio.js` / `GioHang.jsx`: BV-B15-BO-DONG-MA-GIAM-O-HAM · VS-B15-GIO-KHONG-TRUYEN-MA-GIAM · BV-B15-BO-KHOA-O-TRUNG-MA
 - B16 `voucherGio.js`: BV-B16-HAN-CHI-NGAY-NHU-CU · VS-B16-HAN-CHI-NGAY-DAU-NGAY
 - B17 `the_hang.css`: BV-B17-BO-LUAT-CACH-NUT-XEM-VI · VS-B17-CACH-8PX
 - B18 `DonHuy.jsx` / `datDon.js`: BV-B18-DAU-CHECK-LAI-18 · VS-B18-DOC-DON-LAP-BIEU-THUC
@@ -74,9 +74,10 @@ và làm B19 theo đó. HEAD của máy mang phiếu bản 1 (B19 "chờ") — c
 ## Phát hiện (ngoài phạm vi / lưu ý)
 1. **B1 đổi hướng khi làm**: phương án đã lập là cột `ma` mới ở `kh.leDuong` / `kh.leAmLich` / `kh.leQua`; làm thử thì `hopLe` (`nd.js`, ngoài Phạm vi) đòi đủ cột → bản /admin cũ thiếu cột bị loại, `thu_KHND3d` đỏ. Đã bỏ cột; mã lễ = tên MẶC ĐỊNH của dòng cùng ngày d/m, đọc từ `KE_HOACH` trong `kehoach.js`. Soát v1 bắt thêm: danh sách `leNhac` (nhắc ngày lễ) từng khớp theo TÊN → đã chuyển sang khoá theo MÃ (`doiNhacLe`, `docKeHoach`, `TienIch.jsx`; bản lưu cũ đọc được vì mã mặc định = tên mặc định). Hệ quả cần biết: lễ do /admin THÊM MỚI (không có ở mặc định) có mã = tên lúc đó, đổi tên sau vẫn mất nhắc.
 2. **B2**: xem Câu hỏi 5 — dùng khoá có sẵn `gio.xoaAria`, D7 nêu khoá này ở nhóm KHÔNG xoá dữ liệu. Không đổi tên khoá, không mất bản /admin đã lưu.
-10. **B18 K4 (soát v2)**: dấu ✓ cỡ 18 còn ở `.nt-state on` của `TheoDoiDon.jsx:190` và `ThanhToan.jsx:358`, trong khi demo dùng `ICO('check',16)` (`app_kh_demo.html` ~4118) và `NhanMa.jsx:53` dùng 16. Phiếu chỉ nêu `DonHuy` → KHÔNG sửa ở đây; đề nghị gom việc sau (đổi hình hai màn).
+10. **B18 K4 (soát v2 / v3)**: dấu ✓ cỡ 18 còn ở `.nt-state on` của `TheoDoiDon.jsx:190`, `ThanhToan.jsx:358` và `components/BaoDonXong.jsx:41`, trong khi demo dùng `ICO('check',16)` (`app_kh_demo.html` ~4118) và `NhanMa.jsx:53` dùng 16. Phiếu chỉ nêu `DonHuy` → KHÔNG sửa ở đây; đề nghị gom việc sau (đổi hình hai màn).
 11. **B22**: `DaNap` nay chạy `dungTai(layToi)` / `dungTai(layViDau)` (hai lần gọi POS) kể cả khi `hien.nap.dn` tắt — cần cho bảng PIN; chấp nhận được.
 12. Các ca B5 / B9 / B13 / B22 / B23 ở cổng GitHub (không có trình duyệt) chỉ là kiểm nguồn bằng regex; hành vi thật chỉ chạy trong Chromium ở máy làm việc. B8: hai lớp chặn không tới được qua màn hình (xem bảng 23 mục) nên cũng khoá ở nguồn.
+14. **Biên hiếm còn lại (soát v3, không sai tiền)**: (a) B1 — lễ /admin thêm mới trùng TÊN với MÃ của một lễ mặc định đã đổi tên (vd đổi "Tết Trung thu" → "Rằm Trung thu" rồi thêm lễ "Tết Trung thu" ở ngày khác) → cùng mã nên Ngày lễ gộp và ẩn lễ mới. (b) B15 — lúc chờ báo giá mới, ô voucher dùng báo giá cũ; nếu báo giá cũ có dòng `ma_giam` của mã khác thì ô trùng mã vừa áp thoáng hiện "dung" tới khi báo giá mới về. (c) B10 — nếu POS từ chối `ma_giam` (không có dòng `ma_giam`), ô voucher cùng mã ở "cho" và chạm vào không có tác dụng (vì `thanBaoGia` vẫn bỏ nó): khách xoá ô mã. (d) B2 — D7 nay đóng băng "chưa khoá" cho `gio.xoaAria` (`!nut.includes`); chủ quán quyết khoá thì phải sửa ca đó cùng `quanTri.js`.
 13. `nd/taiKhoan.js`: ngoài B6 / B11 còn đổi `hs.phu` và tên 5 mục `hs.bm.t`, `hs.pin.*` ("KHÔNG CÒN DÙNG") — theo B19 phiếu bản 2 + soát v1.
 3. **B22** đổi nhẹ hành vi: tắt `hien.nap.dn` nay CHỈ ẩn phần chữ chúc mừng "Đã nạp"; bảng PIN bắt buộc sau nạp vẫn hiện (đúng luật PIN bắt buộc).
 4. **B17 / B18** còn đổi ảnh Chi tiết đơn huỷ (`Don.jsx` cũng dùng `DonHuy`): dấu ✓ 18 → 16, nút "Xem ví" cách xuống 12px.
