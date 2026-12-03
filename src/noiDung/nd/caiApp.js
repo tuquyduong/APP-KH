@@ -26,12 +26,9 @@ export const CAI_APP = [
   chu('cai.tk.daCai', 'Tài khoản: dòng khi đã cài App', 'Đã cài App ✓'),
   chu('cai.tk.daCai.phu', 'Tài khoản: dòng phụ khi đã cài App', 'Mở từ biểu tượng trên màn hình chính'),
 
-  // ── Bảng iPhone (Safari) ──
-  chu('cai.appStore', 'Đường link App Store của App (https://apps.apple.com/…; để trống khi App chưa lên App Store → ẩn nút)', '', { toiDa: 300 }),
-  chu('cai.as.nho', 'Nút App Store: dòng nhỏ', 'Tải về trên', { toiDa: 20 }),
-  chu('cai.as.ten', 'Nút App Store: tên', 'App Store', { toiDa: 20 }),
+  // ── Bảng iPhone (Safari) — CHỈ hiện khi chưa có link App Store (có link thì mở thẳng App Store) ──
+  chu('cai.appStore', 'Đường link App Store của App (https://apps.apple.com/…). Có link → iPhone bấm Cài App là mở thẳng App Store; để trống khi App chưa lên App Store → hiện bảng hướng dẫn tạm', '', { toiDa: 300 }),
   chu('cai.ios.tieu', 'Bảng iPhone: tiêu đề', 'Cài App trên iPhone'),
-  chu('cai.ios.hoac', 'Bảng iPhone: dòng "hoặc"', 'hoặc thêm vào màn hình chính'),
   chu('cai.ios.b1', 'Bảng iPhone: bước 1', 'Bấm nút {ten} ở góc dưới bên phải Safari', { bien: BUOC }),
   chu('cai.ios.b1.ten', 'Bảng iPhone: bước 1 — tên nút', '≡'),
   chu('cai.ios.b2', 'Bảng iPhone: bước 2', 'Bấm {ten}', { bien: BUOC }),
@@ -73,4 +70,15 @@ export const CAI_APP = [
   chu('cai.nho.sao', 'Bảng Mở bằng trình duyệt: nút sao chép', 'Sao chép đường link'),
   chu('cai.nho.daSao', 'Bảng Mở bằng trình duyệt: nút sau khi sao chép', 'Đã sao chép ✓'),
   chu('cai.nho.chuaSao', 'Bảng Mở bằng trình duyệt: lời khi máy không cho sao chép', 'Chưa sao chép được — hãy tự chép đường link này:'),
+
+  // ── Trang /cai-app (đích của 2 mã QR in ở quầy; tab trình duyệt + chữ trang) ──
+  chu('tieuDe.caiapp', 'Tên màn trên tab trình duyệt: Cài App (trang quét mã QR)', 'Cài App'),
+  { khoa: 'cai.trang.anh', man: M, ten: 'Trang Cài App (quét mã QR): biểu tượng App', loai: 'anh', macDinh: '/anh/bieu-tuong-192.png', tiLe: '1:1' },
+  chu('cai.trang.ten', 'Trang Cài App: tên quán', 'Tứ Quý Đường'),
+  chu('cai.trang.nut', 'Trang Cài App: nút lớn', 'Cài App', { toiDa: 14 }),
+  chu('cai.trang.phu', 'Trang Cài App: dòng dưới nút', 'Mở nhanh từ màn hình chính, như một ứng dụng'),
+  chu('cai.trang.cho', 'Trang Cài App (Android): dòng khi Chrome chưa cho hộp cài — cài bằng menu', 'Chrome chưa cho hộp cài — cài bằng menu như dưới, hoặc đợi giây lát rồi bấm lại'),
+  chu('cai.trang.sanSang', 'Trang Cài App (Android): dòng khi Chrome đã cho hộp cài', 'Bấm Cài App để cài'),
+  chu('cai.trang.may', 'Trang Cài App: lời trên máy tính', 'Mở trang này trên điện thoại để cài App'),
+  chu('cai.trang.vao', 'Trang Cài App: nút Vào App', 'Vào App', { toiDa: 14 }),
 ];

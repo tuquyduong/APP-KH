@@ -3,17 +3,19 @@ import BangNoi from './BangNoi.jsx';
 import { nd, ndDau, ndPhan } from '../noiDung/nd.js';
 import { docLoaiMay, ngheCaiApp, moHopCai, tenTrinhDuyetNho, duongAppStore } from '../caiApp.js';
 
-// Hướng dẫn cài App (KH-CAI-1, mẫu viec/KH-CAI-1/mau.html). Dựng trên BangNoi (bảng trượt từ dưới) — hình minh hoạ vẽ bằng HTML / CSS, không ảnh chụp.
+// Hướng dẫn cài App (KH-CAI-1, mẫu viec/KH-CAI-1/mau.html bản 2). Bảng iPhone CHỈ hiện khi chưa có link App Store (có link → mở thẳng App Store). Dựng trên BangNoi (bảng trượt từ dưới) — hình minh hoạ vẽ bằng HTML / CSS, không ảnh chụp.
 // Chữ nút in đậm trong mỗi bước = chỗ điền {ten} lấy từ khoá riêng (cai.*.ten): hệ điều hành đổi chữ thì chủ quán sửa ở /admin.
 
 const KIEU_BANG = { 'ios-safari': 'ios', 'ios-khac': 'nho', 'trinh-duyet-nho': 'nho' }; // loại máy → bảng; còn lại (Android) → 'android'
 
-/** Hành vi dùng chung của dải Trang chủ và dòng Tài khoản: loại máy, bấm thì làm gì, bảng đang mở (state ở ĐÂY để dải ẩn không kéo bảng đóng theo). */
+/** Hành vi dùng chung của dải Trang chủ, dòng Tài khoản và trang /cai-app: loại máy, bấm thì làm gì, bảng đang mở (state ở ĐÂY để dải ẩn không kéo bảng đóng theo). */
 export function dungCaiApp() {
   const loai = useSyncExternalStore(ngheCaiApp, docLoaiMay, () => 'khong');
   const [kieu, datKieu] = useState(null);
   const chamVao = async () => {
     if (loai === 'android-hop' && (await moHopCai()) !== 'khong-co') return; // hộp của Android hiện; chưa có / đã dùng → rơi xuống bảng hướng dẫn
+    const link = duongAppStore(nd('cai.appStore'));
+    if (link && (loai === 'ios-safari' || loai === 'ios-khac')) { location.href = link; return; } // đã có App trên App Store → mở thẳng, không hướng dẫn (chủ quán 03.12)
     datKieu(KIEU_BANG[loai] || 'android');
   };
   return { loai, chamVao, bang: kieu ? <BangCaiApp kieu={kieu} dong={() => datKieu(null)} /> : null };
@@ -25,7 +27,7 @@ const BUOC_IOS = [
   mau('cai.ios.b1', ['cai.ios.b1.ten']), mau('cai.ios.b2', ['cai.ios.b2.ten']), mau('cai.ios.b3', ['cai.ios.b3.ten']),
   mau('cai.ios.b4', ['cai.ios.b4.ten']), mau('cai.ios.b5', ['cai.ios.b5.ten']),
 ];
-const BUOC_ANDROID = [
+export const BUOC_ANDROID = [
   mau('cai.and.b1', ['cai.and.b1.ten']), mau('cai.and.b2', ['cai.and.b2.ten', 'cai.and.b2.ten2']), mau('cai.and.b3', ['cai.and.b3.ten', 'cai.and.b3.ten2']),
 ];
 const BUOC_NHO = [mau('cai.nho.b1', ['cai.nho.b1.ten']), mau('cai.nho.b2', ['cai.nho.b2.ten']), mau('cai.nho.b3', ['cai.nho.b3.ten'])];
@@ -33,7 +35,7 @@ const BUOC_NHO = [mau('cai.nho.b1', ['cai.nho.b1.ten']), mau('cai.nho.b2', ['cai
 const Dam = ({ k }) => <b {...ndDau(k)}>{nd(k)}</b>;
 const TEN_BIEN = ['ten', 'ten2'];
 
-function Buoc({ so, k, bien, hinh }) {
+export function Buoc({ so, k, bien, hinh }) {
   const dien = Object.fromEntries(bien.map((kb, i) => [TEN_BIEN[i], <Dam key={kb} k={kb} />]));
   return (
     <div className="cai-b">
@@ -61,15 +63,8 @@ const HinhMenu = ({ dong, sang }) => (
 const HINH_IOS = [<HinhSafari key="1" />, <HinhMenu key="2" dong="cai.ios.dong1" sang="cai.ios.b2.ten" />, null, <HinhMenu key="4" dong="cai.ios.dong2" sang="cai.ios.b4.ten" />, null];
 
 function BangIphone({ dong }) {
-  const link = duongAppStore(nd('cai.appStore'));
   return (
     <div className="cai-bang" data-cai="ios">
-      {link && (
-        <a className="cai-as" href={link} target="_blank" rel="noopener noreferrer">
-          <span className="cai-as-nho" {...ndDau('cai.as.nho')}>{nd('cai.as.nho')}</span><b {...ndDau('cai.as.ten')}>{nd('cai.as.ten')}</b>
-        </a>
-      )}
-      <div className="cai-hoac" {...ndDau('cai.ios.hoac')}>{nd('cai.ios.hoac')}</div>
       {BUOC_IOS.map((b, i) => <Buoc key={b.k} so={i + 1} k={b.k} bien={b.bien} hinh={HINH_IOS[i]} />)}
       <button type="button" className="cai-hieu" onClick={dong} {...ndDau('cai.ios.hieu')}>{nd('cai.ios.hieu')}</button>
     </div>
