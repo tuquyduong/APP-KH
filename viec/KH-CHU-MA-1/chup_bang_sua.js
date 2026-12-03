@@ -31,7 +31,7 @@ s = s.replace(neo2, neo2 + `    await t.evaluate(() => { const el = document.que
 `);
 fs.writeFileSync(f, s);
 const r = spawnSync(process.execPath, ['cong_cu/thu_KHADMIN1.js'], { cwd: NHAP, encoding: 'utf8', timeout: 500000, env: { ...process.env, LUU_ANH: '1' } });
-console.log((r.stdout || '').trim().split('\n').slice(-2).join('\n'));
+console.log((r.stdout || '').split('\n').filter((d) => /^\s*✗/.test(d)).map((d) => d.slice(0, 200)).concat((r.stdout || '').trim().split('\n').slice(-1)).join('\n'));
 for (const g of fs.readdirSync(DICH)) if (!/^bang_sua_loi_quay_/.test(g) && !/^loi-quay-/.test(g)) fs.rmSync(path.join(DICH, g)); // chỉ giữ ảnh của việc này
 fs.rmSync(NHAP, { recursive: true, force: true });
 console.log(fs.existsSync(path.join(DICH, 'bang_sua_loi_quay_390.png')) ? 'ĐÃ CHỤP bang_sua_loi_quay_390.png' : 'KHÔNG chụp được');
