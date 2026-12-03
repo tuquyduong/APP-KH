@@ -317,6 +317,10 @@ async function trinhDuyet(pw) {
       const rong2 = rong >= 1024;
       k(`A7 đổi cỡ → ${rong}: ô tìm, giỏ (2), cuộn giữ; ${rong2 ? 'thanh trên hiện, tab dưới ẩn' : 'tab dưới hiện, thanh trên ẩn'}`, r.tim === 'Trà' && r.gio === '2' && r.cuon > 0 && (rong2 ? r.tren === 'block' && r.tab === 'none' : r.tren === 'none' && r.tab === 'flex'), J(r));
     }
+    // dải báo đơn / nhắc việc (.bao-don của BaoDonXong / DaiNhacViec, order:-1 trong .phone) phải nằm DƯỚI thanh trên, giữa màn
+    const bd = await t.evaluate(() => { const d = document.createElement('div'); d.className = 'nt-state on bao-don'; d.textContent = 'x'; document.querySelector('.phone').appendChild(d);
+      const a = document.querySelector('.mr-tren').getBoundingClientRect(), b = d.getBoundingClientRect(); d.remove(); return { trenDay: Math.round(a.bottom), y: Math.round(b.top), x: Math.round(b.left), r: Math.round(innerWidth - b.right) }; });
+    k('A7 [1440] dải báo đơn / nhắc việc nằm dưới thanh trên, giữa màn', bd.y >= bd.trenDay && Math.abs(bd.x - bd.r) <= 1, J(bd));
     await t.locator('.mr-tren nav button', { hasText: 'Giỏ hàng' }).click();
     k('A7 [1440] bấm "Giỏ hàng" → /giohang', await doi(t, async () => url(t) === '/giohang'), url(t));
     await t.locator('.mr-tren .mr-qr').click();
