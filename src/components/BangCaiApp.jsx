@@ -54,13 +54,13 @@ const HinhSafari = () => (
     <span className="cai-url" {...ndDau('cai.ios.url')}>{nd('cai.ios.url')}</span><span className="cai-sbt">↻</span><span className="cai-sbt cai-sang">≡</span>
   </div>
 );
-const HinhMenu = ({ dong, sang }) => (
+const HinhMenu = ({ dong, sang, bt }) => (
   <div className="cai-hinh cai-ds" aria-hidden="true">
-    <div><span {...ndDau(dong)}>{nd(dong)}</span><span>☆</span></div>
-    <div className="cai-sang"><span {...ndDau(sang)}>{nd(sang)}</span><span>⇪</span></div>
+    <div><span {...ndDau(dong)}>{nd(dong)}</span><span>{bt[0]}</span></div>
+    <div className="cai-sang"><span {...ndDau(sang)}>{nd(sang)}</span><span>{bt[1]}</span></div>
   </div>
 );
-const HINH_IOS = [<HinhSafari key="1" />, <HinhMenu key="2" dong="cai.ios.dong1" sang="cai.ios.b2.ten" />, null, <HinhMenu key="4" dong="cai.ios.dong2" sang="cai.ios.b4.ten" />, null];
+const HINH_IOS = [<HinhSafari key="1" />, <HinhMenu key="2" dong="cai.ios.dong1" sang="cai.ios.b2.ten" bt="☆⇪" />, null, <HinhMenu key="4" dong="cai.ios.dong2" sang="cai.ios.b4.ten" bt="⧉⊞" />, null]; // biểu tượng như mẫu: bước 2 sao + chia sẻ, bước 4 sao chép + thêm vào
 
 function BangIphone({ dong }) {
   return (
@@ -91,7 +91,7 @@ function BangTrinhDuyet() {
       {ten
         ? <span className="cai-chip" {...ndDau('cai.nho.chip')}>{ndPhan('cai.nho.chip', { ten: <span key="t" {...ndDau('cai.nho.ten')}>{ten}</span> })}</span>
         : <span className="cai-chip" {...ndDau('cai.nho.chipChung')}>{nd('cai.nho.chipChung')}</span>}
-      <p className="cai-mo" {...ndDau('cai.nho.mo')}>{ndPhan('cai.nho.mo', { chrome: <b key="c">Chrome</b>, safari: <b key="s">Safari</b> })}</p>
+      <p className="cai-mo" {...ndDau('cai.nho.mo')}>{ndPhan('cai.nho.mo', { chrome: <Dam key="c" k="cai.nho.chrome" />, safari: <Dam key="s" k="cai.nho.safari" /> })}</p>
       {BUOC_NHO.map((b, i) => <Buoc key={b.k} so={i + 1} k={b.k} bien={b.bien} />)}
       <button type="button" className="cai-sao" onClick={sao} {...ndDau(tt === 'xong' ? 'cai.nho.daSao' : 'cai.nho.sao')}>{nd(tt === 'xong' ? 'cai.nho.daSao' : 'cai.nho.sao')}</button>
       {tt === 'loi' && (
