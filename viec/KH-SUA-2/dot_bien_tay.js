@@ -12,9 +12,10 @@ const GOC = path.join(__dirname, '..', '..');
 const ma = (s) => String.fromCharCode(...s);
 // Mỗi đột biến: ['<tên>', [[tệp, hàm đổi], …], { tr?: true }]
 const DOT_BIEN = [
-  ['VS-B1-LE-QUA-KHONG-THEO-MA', [['src/kehoach.js', (s) => s.replace('tenTheoMa.get(maLe(x.ma, x.ten)) ?? x.ten', 'x.ten')]]],
-  ['BV-B1-KHOP-LAI-THEO-TEN', [['src/kehoach.js', (s) => s.replace("const maLe = (ma, ten) => String(ma || '').trim() || String(ten || '').trim();", "const maLe = (ma, ten) => String(ten || '').trim();")]]],
-  ['BV-B2-BO-DATA-ND-NUT-XOA', [['src/pages/GioHang.jsx', (s) => s.replace(" {...ndDau('gio.xoaAria')}", '')]]],
+  ['VS-B1-LE-QUA-KHONG-THEO-MA', [['src/kehoach.js', (s) => s.replace('tenTheoMa.get(x.ten) ?? x.ten', 'x.ten')]]],
+  ['BV-B1-KHOP-LAI-THEO-TEN', [['src/kehoach.js', (s) => s.replace('b.ma[k] = MA_LE[khoa][k] ?? ten;', 'b.ma[k] = ten;')]]],
+  ['VS-B1-THEM-COT-MA-VAO-DANH-MUC', [['src/noiDung/nd/keHoach.js', (s) => s.replace("{ ngay: 'chu', ten: 'chu' }),\n  ds('kh.leAmLich'", "{ ngay: 'chu', ten: 'chu', ma: 'chu' }),\n  ds('kh.leAmLich'")]]],
+  ['BV-B2-BO-DATA-ND-NUT-XOA', [['src/pages/GioHang.jsx', (s) => s.replace(" {...ndDau('gio.boMonAria')}", '')]]],
   ['BV-B3-LAI-NHAC-KIEMKHOP-O-SW', [['public/sw.js', (s) => s.replace("p === '/sw.js') return null", "p === '/kiemkhop' || p === '/sw.js') return null")]]],
   ['BV-B4-LAI-KY-TU-AN-O-QUANG-CAO', [['src/quangCao.js', (s) => s.replace('\\uFE0F', ma([0xFE0F]))]]],
   ['BV-B5-BO-DIEU-KIEN-HAN-THAY-THE', [['src/pages/TheoDoiDon.jsx', (s) => s.replace('thay={hetHan !== undefined && han && ', 'thay={han && ')]]],
@@ -36,6 +37,9 @@ const DOT_BIEN = [
   ['VS-B17-CACH-8PX', [['src/giaoDien/the_hang.css', (s) => s.replace('.huy-vi{ margin-bottom:12px; }', '.huy-vi{ margin-bottom:8px; }')]]],
   ['BV-B18-DAU-CHECK-LAI-18', [['src/components/DonHuy.jsx', (s) => s.replace('<Ico ten="check" s={16} />', '<Ico ten="check" s={18} />')]]],
   ['VS-B18-DOC-DON-LAP-BIEU-THUC', [['src/datDon.js', (s) => s.replace('hoanVaoTaiKhoan: huy ? soHoan(d) : null, lyDoHuy: huy ? lyDoHuy(d) : null', "hoanVaoTaiKhoan: d.tien_trinh === 'da_huy' ? soHoan(d) : null, lyDoHuy: d.tien_trinh === 'da_huy' ? lyDoHuy(d) : null")]]],
+  ['BV-B19-HOSO-LAI-LOI-DAT-PIN', [['src/pages/HoSo.jsx', (s) => s.replace("import Chu from '../components/Chu.jsx';", "import Chu from '../components/Chu.jsx';\nimport PinSheet from '../components/PinSheet.jsx';")]]],
+  ['VS-B19-BO-LUON-PINSHEET-O-MAT-KHAU', [['src/pages/MatKhauPin.jsx', (s) => s.replace('{bang && <PinSheet ', '{bang && <PinSheetX ')]]],
+  ['BV-B19-DONG-PHU-THONG-TIN-LAI-CHU-PIN', [['src/noiDung/nd/taiKhoan.js', (s) => s.replace("'Xưng hô, địa chỉ'", "'Xưng hô, mã PIN, địa chỉ'")]]],
   ['BV-B22-DA-NAP-LAI-THEO-KHOI-HIEN', [['src/pages/TheoDoiDon.jsx', (s) => s.replace('{napXong && <DaNap', '{daNap && <DaNap')]]],
   ['BV-B23-BO-KHOA-NUT-KHI-CHUA-CO-CAI-DAT-GIAO', [['src/pages/ThanhToan.jsx', (s) => s.replace('(chonGiao && caiDat === null) || ', '')]]],
 ];
