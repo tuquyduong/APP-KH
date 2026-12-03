@@ -11,7 +11,7 @@
 - **A (chọn):** phần tử mang thuộc tính `hidden` (trình duyệt tự `display:none`); `man_rong.css` chỉ đặt `display:block` trong `@media (min-width:1024px)`. 0 JS, < 1024 px
   không có một luật mới nào → không đổi điểm ảnh nào.
 - B: móc `matchMedia` trong React (vẽ / bỏ theo cỡ) — thêm ~10 dòng, có một khung hình nhấp nháy khi đổi cỡ. Loại.
-- Thanh tab dưới: ẩn bằng `.phone:has(> .mr-tren) > .tabbar` — tắt công tắc `hien.mr.tren` (thanh trên không vẽ) thì thanh tab dưới tự hiện lại (không mất điều hướng).
+- Thanh tab dưới: ẩn bằng `.mr-tren ~ .tabbar` (sau soát vòng 1: bỏ `:has` — trình duyệt cũ / Zalo; chân trang, thanh sửa cùng khuôn `.mr-tren ~ …`) — tắt công tắc `hien.mr.tren` (thanh trên không vẽ) thì thanh tab dưới tự hiện lại (không mất điều hướng).
 
 ## Phần 3 — sắp xếp từng màn (chỉ CSS, không đổi JSX)
 - Chép lớp phủ của mẫu, đổi bộ chọn `.screen > div:not(.aurora-bg)` → `.screen > .trong-man` (khung `Man.jsx`).

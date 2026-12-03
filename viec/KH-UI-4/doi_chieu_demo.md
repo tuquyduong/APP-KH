@@ -14,7 +14,7 @@ mỗi cặp lệch, chụp gốc ↔ gốc cũng lệch đúng số điểm đó
 | Khối mẫu | App | Khác / lý do |
 |---|---|---|
 | Thanh trên `.dau-to`: logo, 5 mục, nút "Mã thành viên" | `ThanhTrenRong` (`.mr-tren`), cùng `CAC_TAB` / `tab.*` / số món giỏ / `mqr.tieuDe` | thanh đứng yên trên khung cuộn (mẫu: dính đầu trang) — App giữ `.screens` là khung cuộn để không đổi logic nhớ cuộn |
-| Thanh tab dưới ẩn | `.phone:has(> .mr-tren) > .tabbar{display:none}` | tắt `hien.mr.tren` → thanh tab dưới tự hiện lại |
+| Thanh tab dưới ẩn | `.mr-tren ~ .tabbar{display:none}` (bộ chọn anh em, không `:has`) | tắt `hien.mr.tren` → thanh tab dưới, thanh sửa về như điện thoại; chân trang (`.mr-tren ~ .screens .mr-chan`) ẩn theo |
 | Chân trang mận `.chan-to`: tên, mô tả, địa chỉ, giờ, liên hệ | `.mr-chan`: tên quán, "Trà thảo mộc · Đông Y Dưỡng Thể", giờ hôm nay (POS `/gio-hoat-dong`), "Cài app" | (a) địa chỉ: hợp đồng `/api/kh` không có → mục `mr.chan.diaChi` sửa ở /admin, mặc định trống = ẩn; (b) hotline / email mẫu không dùng |
 | Nội dung ≤ 1200 px giữa | `:is(#home,#catalog,#detail,#rewards,#account) > .trong-man{max-width:1200px}` | — |
 | Bảng nổi | `.sheet .panel` ≤ 560 giữa màn, bo 4 góc | mẫu không vẽ bảng nổi — phiếu A4 |
