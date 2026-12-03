@@ -125,13 +125,14 @@ function tiepDuong(d, m, homNay) {
 
 /** Demo holList: ngày lễ gần nhất trước — [{ n, j, cal }]. */
 export function holList(homNay) {
-  const a = Object.entries(leDuong()).map(([k, n]) => { const [d, m] = k.split('/').map(Number); return { n, j: tiepDuong(d, m, homNay), cal: nd('kh.calDuong', { d, m }) }; });
-  const thay = new Set(), maAm = bangLe('kh.leAmLich', 30).ma;
-  Object.entries(leAmLich()).forEach(([k, n]) => {
-    if (thay.has(maAm[k])) return;
-    thay.add(maAm[k]);
+  const bd = bangLe('kh.leDuong', 31), ba = bangLe('kh.leAmLich', 30);
+  const a = Object.entries(bd.ten).map(([k, n]) => { const [d, m] = k.split('/').map(Number); return { n, ma: bd.ma[k], j: tiepDuong(d, m, homNay), cal: nd('kh.calDuong', { d, m }) }; });
+  const thay = new Set();
+  Object.entries(ba.ten).forEach(([k, n]) => {
+    if (thay.has(ba.ma[k])) return;
+    thay.add(ba.ma[k]);
     const [d, m] = k.split('/').map(Number), j = tiepAm(d, m, homNay);
-    if (j) a.push({ n, j, cal: nd('kh.calAm', { d, m }) });
+    if (j) a.push({ n, ma: ba.ma[k], j, cal: nd('kh.calAm', { d, m }) });
   });
   return a.sort((x, y) => x.j - y.j);
 }
@@ -197,14 +198,14 @@ export function chuThich(id, homNay, bang) {
 
 // ----- LƯU TRÊN MÁY (D1) -----
 // Một bản duy nhất ở khoá kh_kehoach: { v:1, viec:[{ id, ngay, gio ('' = cả ngày), tieu, nhac (phút từ 00:00 của ngày việc, âm = trước; null = không), xong,
-// lap:{ k, n, den }|null, lanXong:['YYYY-MM-DD'…≤24], moc }], leNhac:{ <tên lễ>:true },
+// lap:{ k, n, den }|null, lanXong:['YYYY-MM-DD'…≤24], moc }], leNhac:{ <mã lễ — tên mặc định của lễ, xem MA_LE>:true },
 // nguoi:[{ id, loai:'sn'|'gio', ten, cal:'duong'|'am', d, m, nam (năm sinh|null), nhac (phút như việc cả ngày: 480 = 8h cùng ngày, -240 = 20h hôm trước, -3840 = 8h trước 3 ngày; null = không) }]  (KH-UI-5e),
 // vk:{ ten, ho, dc, nm, fs (cỡ chữ 14–26), tick:{ '<dịp>:<năm>':[chỉ số lễ vật đã sắm] }, nhac:{ <dịp>:true } } }. Thiếu nguoi / vk (bản 5b–5d) → mặc định. (Bản cũ có trường anBanner — nút ✕ đã bỏ ở KH-UI-5d — đọc bỏ qua.)
 // Bản 5b cũ (không có lap / lanXong; nhac là true / false) đọc được: nhac true → đúng giờ của việc. Không gửi gì lên máy chủ.
 // Quy tắc xoá (đăng xuất / đổi khách) ở luuMay.js. Kho tiêm vào để thử.
 const kho = () => localStorage;
 const lay = (k) => (typeof k === 'function' ? k() : k);
-const tenLe = () => new Set([...Object.values(leDuong()), ...Object.values(leAmLich())]);
+const maLeHienCo = () => new Set([...Object.values(bangLe('kh.leDuong', 31).ma), ...Object.values(bangLe('kh.leAmLich', 30).ma)]);
 export const TOI_DA_NGUOI = 100;
 export const TEN_NGUOI_TOI_DA = 40;
 export const CO_CHU = { nho: 14, lon: 26, mac: 17, buoc: 2 };
@@ -271,7 +272,7 @@ export function docKeHoach(k = kho) {
     const ids = new Set();
     tho.viec.filter(viecHopLe).forEach((v) => { if (!ids.has(v.id) && bang.viec.length < TOI_DA_VIEC) { ids.add(v.id); bang.viec.push(viecDoc(v)); } });
   }
-  if (tho.leNhac && typeof tho.leNhac === 'object' && !Array.isArray(tho.leNhac)) Object.keys(tho.leNhac).forEach((n) => { if (tho.leNhac[n] === true && tenLe().has(n)) bang.leNhac[n] = true; });
+  if (tho.leNhac && typeof tho.leNhac === 'object' && !Array.isArray(tho.leNhac)) Object.keys(tho.leNhac).forEach((ma) => { if (tho.leNhac[ma] === true && maLeHienCo().has(ma)) bang.leNhac[ma] = true; });
   if (Array.isArray(tho.nguoi)) {
     const ids = new Set();
     tho.nguoi.forEach((p) => { const x = nguoiDoc(p); if (x && !ids.has(x.id) && bang.nguoi.length < TOI_DA_NGUOI) { ids.add(x.id); bang.nguoi.push(x); } });
@@ -316,9 +317,10 @@ export function suaViec(bang, id, nhap) {
   return { ...bang, viec: bang.viec.map((x) => (x.id === id ? moi : x)) };
 }
 export const xoaViec = (bang, id) => ({ ...bang, viec: bang.viec.filter((v) => v.id !== id) });
-export const doiNhacLe = (bang, ten) => {
+/** Bật / tắt nhắc một ngày lễ theo MÃ lễ (`holList(...)[i].ma`), không theo tên — đổi tên ở /admin không làm mất nhắc. */
+export const doiNhacLe = (bang, ma) => {
   const le = { ...bang.leNhac };
-  if (le[ten]) delete le[ten]; else if (tenLe().has(ten)) le[ten] = true;
+  if (le[ma]) delete le[ma]; else if (maLeHienCo().has(ma)) le[ma] = true;
   return { ...bang, leNhac: le };
 };
 
