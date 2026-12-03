@@ -116,7 +116,8 @@ async function trinhDuyet(pw) {
   const tops = (t) => t.evaluate(() => {
     const s = document.querySelector('.screen.active'); if (!s) return null;
     const y = (sel, goc = s) => { const e = goc.querySelector(sel); return e ? Math.round(e.getBoundingClientRect().top * 10) / 10 : null; };
-    return { dau: y('.trong-man > :first-child'), h1: y('h1'), back: y('.back-btn'), qr: y('.qr-header-btn') };
+    const cs = getComputedStyle(s);
+    return { dau: y('.trong-man > :first-child'), h1: y('h1'), back: y('.back-btn'), qr: y('.qr-header-btn'), pt: parseFloat(cs.paddingTop), pb: cs.paddingBottom, pl: cs.paddingLeft, pr: cs.paddingRight };
   });
   const vao = async (t, duong) => { await t.goto('http://kh.test' + duong); await t.waitForSelector('.screen.active .trong-man > :first-child'); await t.addStyleTag({ content: cssDai }); await t.waitForTimeout(650); };
   const gt = (t, ten) => t.evaluate((n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), ten);
@@ -131,7 +132,7 @@ async function trinhDuyet(pw) {
       return ra;
     }, png.toString('base64'));
   };
-  const gan = (a, b) => a.length === b.length && a.every((p, i) => p.every((v, j) => Math.abs(v - b[i][j]) <= 2));
+  const gan = (a, b, dung = 2) => a.length === b.length && a.every((p, i) => p.every((v, j) => Math.abs(v - b[i][j]) <= dung));
   const CA = [];
   const them = (ten, opt, f) => CA.push(() => may(ten, { dn: opt.dn !== false, gio: [] }, f));
 
@@ -149,6 +150,7 @@ async function trinhDuyet(pw) {
       if (anhDir && m.ten !== 'Đăng nhập') await t.screenshot({ path: path.join(anhDir, `${m.duong.replace(/\W+/g, '_').replace(/^_/, '')}_47px.png`) });
       k(`A1 [${m.ten}] --an-tren = 47px đọc ra 47px`, parseFloat(await gt(t, '--an-tren')) === AN, await gt(t, '--an-tren'));
       k(`K1b [${m.ten}] 47px → khối đầu + mọi nút / tiêu đề đầu màn dịch ĐÚNG +47 và nằm ≥ 47`, !!a1 && goc.every(([n, v]) => a1[n] === v + AN && a1[n] >= AN), JSON.stringify(a1));
+      k(`A2 [${m.ten}] 47px: chỉ đệm TRÊN đổi (+47); đệm dưới / trái / phải của .screen GIỮ NGUYÊN (không cộng nhầm vào padding-bottom)`, !!a1 && a1.pt === a0.pt + AN && a1.pb === a0.pb && a1.pl === a0.pl && a1.pr === a0.pr, JSON.stringify([a0, a1]));
       k(`A4 [${m.ten}] dải 0–40px trên đầu màn GIỮ NGUYÊN điểm ảnh (nền liền lên tới mép trên, không dải trắng / khác màu)`, gan(p0, p1), JSON.stringify([p0[0], p1[0]]));
     });
   }
@@ -173,7 +175,8 @@ async function trinhDuyet(pw) {
     k('A3/A4 [Menu cuộn] 47px: nền .cat-mini vẫn bắt đầu ở 0, ô nhỏ xuống 55 (= 8 + 47) — chữ không dưới tai thỏ', !!b.mini && b.mini.top === 0 && b.mini.cao === a.mini.cao + AN && b.o.top === 8 + AN, JSON.stringify(b));
     k('A3 [Menu cuộn] 47px: thanh dưới `.tabbar` và `.sheet` KHÔNG đổi (cùng vị trí, cùng đệm)', JSON.stringify(a.tab) === JSON.stringify(b.tab) && a.sheet === b.sheet, JSON.stringify([a.tab, b.tab, a.sheet, b.sheet]));
     const p1 = await diemAnh(t);
-    k('A4 [Menu cuộn] dải 0–40px liền màu (nền .cat-mini phủ từ mép trên: ảnh chụp 0px và 47px cùng màu)', gan(p0, p1) || p1.every((p) => Math.abs(p[0] - p1[0][0]) <= 12 && Math.abs(p[1] - p1[0][1]) <= 12), JSON.stringify([p0[0], p1[0], p1[20]]));
+    const kem = [255, 246, 243]; // --cream của demo; nền .cat-mini là rgba(255,250,247,.94) phủ lên nền kem → mọi điểm trong dải 0–40px ở 47px phải sát màu kem (không dải trắng tinh / khác màu, không lộ nội dung)
+    k('A4 [Menu cuộn] 47px: cả dải 0–40px là nền .cat-mini liền một màu sát --cream (lệch ≤ 12/255 mỗi kênh)', p1.every((p) => p.every((v, j) => Math.abs(v - kem[j]) <= 12)) && gan(p0.slice(0, 1), p1.slice(0, 1), 14), JSON.stringify([p0[0], p1[0], p1[20]]));
   });
 
   // ca 7b: Menu cuộn + dải báo đơn đang hiện → ô nhỏ KHÔNG cộng thêm (dải đã gánh --an-tren)

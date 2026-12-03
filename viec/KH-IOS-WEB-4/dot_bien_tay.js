@@ -28,6 +28,7 @@ const TRINH_DUYET = [
   ['VS-CAT-MINI-CONG-HAI-LAN', GD, '.cat-mini{ padding-top:calc(8px + var(--an-tren)); }', '.cat-mini{ padding-top:calc(8px + var(--an-tren) * 2); }'],
   ['VS-DAI-BAO-DON-CONG-HAI-LAN', BAO, 'margin:calc(8px + var(--an-tren)) 12px 0;', 'margin:calc(8px + var(--an-tren) * 2) 12px 0;'],
   ['VS-DAI-QUANG-CAO-LECH-AN-TREN', QC, 'margin-top:calc(12px + var(--an-tren));', 'margin-top:calc(12px + var(--an-tren) + 3px);'],
+  ['VS-AN-TREN-CONG-NHAM-VAO-DEM-DUOI-SCREEN', GD, '.screen{ padding-top:calc(44px + var(--an-tren)); }', '.screen{ padding-top:calc(44px + var(--an-tren)); padding-bottom:calc(78px + var(--an-tren)); }'],
   ['VS-SCREEN-DUNG-MOT-NUA-AN-TREN', GD, '.screen{ padding-top:calc(44px + var(--an-tren)); }', '.screen{ padding-top:calc(44px + var(--an-tren) / 2); }'],
 ];
 
