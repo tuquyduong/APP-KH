@@ -278,7 +278,7 @@ async function trinhDuyet(pw) {
       k(`F1 [${rong}] trả ví: chữ / số giữa nút (lệch ≤ 1px ngang + dọc), bàn phím giữa khung (≤ 1px)`, a.lech <= 1 && a.giua <= 1, JSON.stringify(a));
       await chup(t, `pin-tra-vi-${rong}`);
       await t.keyboard.press('Escape');
-      await mo(t, '/taikhoan/thongtin'); await t.locator('.pf-link', { hasText: 'Mã PIN' }).click(); await t.waitForSelector('.pin-pad');
+      await mo(t, '/taikhoan/matkhau'); await t.locator('.mk-dong', { hasText: 'Đặt mã PIN' }).click(); await t.waitForSelector('.pin-pad'); // KH-SUA-2 B19: lối đặt PIN ở Hồ sơ đã bỏ — còn ở Mật khẩu & mã PIN
       const b = await do_();
       k(`F1 [${rong}] đặt PIN: chữ / số giữa nút, bàn phím giữa khung`, b.lech <= 1 && b.giua <= 1, JSON.stringify(b));
       await chup(t, `pin-dat-${rong}`);
@@ -305,7 +305,7 @@ async function trinhDuyet(pw) {
     k('F2 đủ 4 số + Enter = Xác nhận → gửi MỘT lần, đúng PIN', await doi(t, async () => /\/don\/TQD42$/.test(t.url())) && S.guiDon.length === 1 && JSON.parse(S.guiDon[0]).pin === PIN, String(S.guiDon.length));
   });
   them('f3-dat-pin', {}, async ({ t, S }) => {
-    await mo(t, '/taikhoan/thongtin'); await t.locator('.pf-link', { hasText: 'Mã PIN' }).click(); await t.waitForSelector('.pin-pad');
+    await mo(t, '/taikhoan/matkhau'); await t.locator('.mk-dong', { hasText: 'Đặt mã PIN' }).click(); await t.waitForSelector('.pin-pad'); // KH-SUA-2 B19 (như F1)
     await goSo(t, '2468'); await t.waitForTimeout(500);
     k('F3 đặt PIN: đủ 4 số chưa bấm → vẫn "Đặt mã PIN mới"', /Đặt mã PIN mới/.test(await chu(t, '.pin-sheet h3')));
     await nutPin(t, 'Xác nhận').click();
