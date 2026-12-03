@@ -176,7 +176,7 @@ async function trinhDuyet(pw) {
     k('A3 [Menu cuộn] 47px: thanh dưới `.tabbar` và `.sheet` KHÔNG đổi (cùng vị trí, cùng đệm)', JSON.stringify(a.tab) === JSON.stringify(b.tab) && a.sheet === b.sheet, JSON.stringify([a.tab, b.tab, a.sheet, b.sheet]));
     const p1 = await diemAnh(t);
     const kem = [255, 246, 243]; // --cream của demo; nền .cat-mini là rgba(255,250,247,.94) phủ lên nền kem → mọi điểm trong dải 0–40px ở 47px phải sát màu kem (không dải trắng tinh / khác màu, không lộ nội dung)
-    k('A4 [Menu cuộn] 47px: cả dải 0–40px là nền .cat-mini liền một màu sát --cream (lệch ≤ 12/255 mỗi kênh)', p1.every((p) => p.every((v, j) => Math.abs(v - kem[j]) <= 12)) && gan(p0.slice(0, 1), p1.slice(0, 1), 14), JSON.stringify([p0[0], p1[0], p1[20]]));
+    k('A4 [Menu cuộn] 47px: cả dải 0–40px là nền .cat-mini liền một màu sát --cream (lệch ≤ 8/255 mỗi kênh — trắng tinh 255,255,255 lệch 12 ở kênh xanh nên BỊ loại)', p1.every((p) => p.every((v, j) => Math.abs(v - kem[j]) <= 8)), JSON.stringify([p0[0], p1[0], p1[20]]));
   });
 
   // ca 7b: Menu cuộn + dải báo đơn đang hiện → ô nhỏ KHÔNG cộng thêm (dải đã gánh --an-tren)
