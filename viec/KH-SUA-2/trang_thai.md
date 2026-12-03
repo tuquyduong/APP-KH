@@ -90,3 +90,61 @@ và làm B19 theo đó. HEAD của máy mang phiếu bản 1 (B19 "chờ") — c
 ## Gắn manNhom khi gộp
 Không có: việc này không thêm nhóm `man` / tuyến `DS_MAN` / màn, không thêm khoá danh mục. Khoá có sẵn `gio.xoaAria` nay gắn `data-nd` ở nút xoá dòng giỏ (CÙNG nhóm màn Giỏ hàng — mục tới được ở /admin: Đi tới màn → Chữ của màn này / Tìm chữ — không đổi).
 Mọi thứ khách thấy đều sửa được ở /admin như trước: không thêm chữ / ảnh / nút / khối mới.
+
+## Soát độc lập (`/ra-soat`)
+- Vòng 1: KHÔNG ĐẠT — `leNhac` vẫn khớp theo tên; `hs.phu` còn chữ "mã PIN"; ký tự ẩn U+FFFF ở `voucherGio.js`; tên mục `hs.bm.t` / `hs.pin.*` chưa ghi "không còn dùng"; `trang_thai.md` thiếu phần cổng → đã sửa (vòng sửa 1).
+- Vòng 2: KHÔNG ĐẠT — đột biến B8 "bắt" giả (bản sao thiếu `node_modules`, tiêu chí chỉ là thoát ≠ 0); B2 đổi tên khoá để né D7 (lách + mất bản /admin); ký tự ẩn thô trong chính `thu_KHSUA2.js`; thiếu `doi_chieu_demo.md`; bản lưu nhắc lễ cũ khoá theo tên đã đổi bị loại; B23 khoá cả chế độ thẻ / nạp → đã sửa (vòng sửa 2).
+- Vòng 3: ĐẠT có điều kiện nhỏ, không lỗi chặn — lỗ hổng L1 (ô trùng mã `theoMa` không có ca / đột biến), L2 (đột biến chưa buộc ca đúng mục), L3 (số ca trong bảng lệch), L4 (thiếu ảnh 360 / 430 và Tài khoản / Chi tiết đơn huỷ) → L1–L3 đã sửa (vòng sửa 3 — vòng cuối); L4 nêu ở CHƯA KIỂM. Nghiệm thu 19/21 (B12, B20 không làm — cần tệp Cấm; B14, B21 hoãn theo phiếu).
+
+## Kết quả cổng (`node tu_chay/cong.js chay . c40062b^ HEAD viec/KH-SUA-2`, chạy ở HEAD `8db5247`)
+```
+✗ [A13] `npm test` đỏ:
+✗ [A13] `node kiem_tra_truoc_khi_giao.js --day-du` đỏ:
+✗ [A16] bang_chung_do.txt ghi "SỐ CA cong_cu/thu_KHADMIN1.js: 87" ≠ 174 ca ở head
+✗ [A16] … "SỐ CA cong_cu/thu_KHKHOP1.js: 53" ≠ 90 ca ở head
+✗ [A16] … "SỐ CA cong_cu/thu_KHMUA1c.js: 29" ≠ 113 ca ở head
+✗ [A16] … "SỐ CA cong_cu/thu_KHND3c.js: 43" ≠ 80 ca ở head
+✗ [A16] … "SỐ CA cong_cu/thu_KHPWA1.js: 54" ≠ 73 ca ở head
+✗ [A16] … "SỐ CA cong_cu/thu_KHSUA2.js: 55" ≠ 93 ca ở head
+✗ [A16] … "SỐ CA cong_cu/thu_KHTOPPING1.js: 40" ≠ 157 ca ở head
+✗ [A16] … "SỐ CA cong_cu/thu_KHUI3b.js: 59" ≠ 176 ca ở head
+✗ CỔNG ĐỎ (CHẠY) — 10 lý do
+```
+Giải thích (không phải lỗi code):
+- **A16 ×8** — máy này CÓ Chromium nên cổng đếm đủ ca trình duyệt (vd `thu_KHSUA2` 93); `bang_chung_do.txt` ghi số khi chạy `KHONG_TRINH_DUYET=1` (vd 55) — đúng CLAUDE.md §9, là số GitHub đếm (GitHub không có Playwright). Đã đối chiếu từng bài: chạy `KHONG_TRINH_DUYET=1` ra đúng các số trong tệp (ADMIN1 87, KHOP1 53, MUA1c 29, ND3c 43, PWA1 54, SUA2 55, TOPPING1 40, UI3b 59, UI5b 79). Chủ quán không sửa tay số này.
+- **A13 ×2** — cổng báo "đỏ" nhưng không in ra bài nào hỏng (chỉ liệt kê bài xanh). Chạy RIÊNG cùng lệnh: `npm test` đầy đủ không có dòng `✗`; `node kiem_tra_truoc_khi_giao.js --day-du` = 83 đạt · 0 hỏng. Nghi hết giờ chờ 900 giây trên máy làm việc chậm (mỗi lệnh chạy > 10 phút) — CHƯA xác nhận được từ máy này; cần xem cổng chạy trên GitHub.
+- A11 (bài thử xanh trên gốc) đã hết đỏ từ khi thêm ca đỏ cho `thu_KHMUA1c`.
+
+## BÁO CÁO 7 MỤC
+**1. VIỆC** — KH-SUA-2 "Gom lỗi nhỏ (21 mục)" B1–B23 của App KH (nhánh `viec/KH-SUA-2`). B19 làm theo phiếu bản 2 (chủ quán 03.12 14:51 đồng ý bỏ chỗ đặt / đổi PIN thứ hai ở Hồ sơ).
+
+**2. ĐÃ SỬA** — xem bảng 23 mục. Tóm tắt: 18 mục làm (B1–B10, B13, B15–B19, B22, B23; trong đó B8 chỉ thêm ca + đột biến) + B11 đã đúng nên chỉ thêm ca khoá; B12 và B20 KHÔNG làm (cần `api.js` / `DangNhap.jsx` — tệp Cấm → `## Câu hỏi` 1, 2); B14, B21 hoãn theo phiếu.
+
+**3. BÀI THỬ** — mới `cong_cu/thu_KHSUA2.js` (55 ca không trình duyệt / 93 có Chromium; trên code gốc `c40062b`: 19 đạt · 36 hỏng); bài cũ đổi theo phiếu: `thu_KHKHOP1`, `thu_KHPWA1`, `thu_KHTOPPING1`, `thu_KHND3c`, `thu_KHMUA1c`, `thu_KHUI3b`, `thu_KHUI5b`, `thu_KHADMIN1` (mỗi bài có ca đỏ trên gốc — xem `bang_chung_do.txt`). Đột biến `viec/KH-SUA-2/dot_bien_tay.js`: 36 bị bắt · 0 lọt, có đối chứng nền xanh, buộc ca đỏ đúng mục. `npm test` đầy đủ xanh; `--day-du` 83 đạt · 0 hỏng (chạy riêng, sau vòng sửa 2).
+
+**4. ĐÃ RÀ K4** — `leDuong()` / `leAmLich()` / `holList` / `leTrongThang` / `leCoQua` / `docKeHoach` / `doiNhacLe` / `TienIch.jsx` (B1: mọi chỗ khớp lễ theo tên đã chuyển sang mã — không còn chỗ nào trong `src`); `dungBaoGia` dùng cho Giỏ và Thanh toán (B9 / B13 / B8); `thanBaoGia` dùng cho báo giá + đặt đơn (B10); `DonHuy` dùng ở Theo dõi đơn và Chi tiết đơn (B17 / B18); mọi chuỗi mô tả nhắc PIN ở Hồ sơ (B19); ký tự ẩn trong mọi tệp đổi (B4). Đường song song CHƯA xử lý: dấu ✓ cỡ 18 ở `TheoDoiDon.jsx:190`, `ThanhToan.jsx:358`, `BaoDonXong.jsx:41` (Phát hiện 10).
+
+**5. CHƯA KIỂM** — (a) cổng `chay` trên GitHub (A13 ×2 ở máy này không giải thích được chắc chắn — xem trên); (b) chưa chụp ảnh so demo ↔ app ở 360 / 430 và ảnh tô lệch; chỉ có cặp trước / sau 390 cho Theo dõi đơn huỷ, Chào mừng, Hồ sơ — chưa có ảnh Tài khoản (B19) và Chi tiết đơn huỷ (B17 / B18); chat App KH so ảnh lần cuối; (c) hành vi trình duyệt B5 / B9 / B13 / B17 / B22 / B23 chỉ có ca Chromium ở máy làm việc, đột biến chỉ bắt bằng ca nguồn (regex); (d) chưa kiểm trực quan lớp ✎ của Chế độ sửa trên nút xoá dòng giỏ; (e) B12, B20 chưa có code nên chưa kiểm tay; (f) B2: chưa quyết nút bỏ món có bị khoá khi sửa hay không (`## Câu hỏi` 5).
+
+**6. GIT** — nhánh `viec/KH-SUA-2`, HEAD `8db5247` (+ commit tài liệu này). 70+ commit CHƯA push: nhánh máy và `origin/viec/KH-SUA-2` lệch nhau vì origin có `6d446fd` (phiếu bản 2, chỉ đổi `phieu.md`); người gác chặn `git merge` / `reset` / `checkout` ("gộp là việc của chủ quán") nên máy không gộp được, không dùng force. Chủ quán gộp `6d446fd` vào nhánh này (không xung đột với việc làm) rồi `git push -u origin viec/KH-SUA-2`. Stop hook nhiều lần đòi push — không làm được vì lý do trên. Không `--amend` / `rebase` / đổi `git config`. Không tạo PR, không merge.
+
+**7. BÀI HỌC** — xem mục dưới.
+
+## Thao tác thử tay trên điện thoại (chủ quán)
+1. Hồ sơ (Tài khoản › Thông tin cá nhân): có 4 thẻ, KHÔNG còn dòng "Mã PIN"; dòng dưới tên màn ghi "Xưng hô, tên và địa chỉ". Vào Tài khoản › Mật khẩu & mã PIN: vẫn đặt / đổi được PIN.
+2. Theo dõi đơn của một đơn đã huỷ: nút "Xem ví" cách khối các bước một khoảng (12px), dấu ✓ bằng cỡ biểu tượng cảnh báo; thẻ Chào mừng có hạn chỉ hiện chữ hạn MỘT lần.
+3. Kế hoạch › Ngày lễ: bật nhắc một ngày lễ, rồi (ở /admin) đổi tên lễ đó — nhắc vẫn bật; đổi tên một trong ba ngày Tết → Tết vẫn hiện một dòng.
+
+## Bài học
+**KHOÁ** (bài thử / phép kiểm, có ca đỏ trước):
+- Bộ đột biến phải có ĐỐI CHỨNG NỀN xanh, bản sao phải mang đủ `node_modules`, và "bị bắt" = có ca ✗ ĐÚNG MỤC (không phải thoát ≠ 0) — đã làm trong `viec/KH-SUA-2/dot_bien_tay.js`; đề xuất đưa thành phép kiểm chung của khung (ngoài Phạm vi: `tu_chay/`, đóng băng tới khai trương).
+- Mỗi nhánh hành vi mới (vd `theoMa` làm ô voucher khoá) phải có ca đỏ + đột biến riêng cho đúng nhánh đó; tên ca nói "không chạm được" mà chỉ regex lời gọi hàm là nói quá — đã thêm ca nguồn B15.
+- Khi thêm cột / đổi dạng khoá lưu trên máy, mở cả bản lưu CŨ (tên → mã): ca K5 đã thêm ở `thu_KHSUA2` (B1).
+**NGUYÊN TẮC** (đề xuất mục K9 cho `KHUON_LOI.md`; ngoài Phạm vi, máy không tự sửa):
+- Một phép kiểm bảo vệ (D7 khoá nút xoá khi Chế độ sửa) cản việc → KHÔNG đổi tên khoá để né. Dùng khoá có sẵn, nêu ngoại lệ trong chính bài thử kèm lý do, và hỏi chủ quán. Đã gây: vòng 1 KH-SUA-2 đổi `gio.xoaAria` → `gio.boMonAria` (mất bản /admin đã lưu).
+- Bỏ một lối vào (đặt PIN ở Hồ sơ) thì grep MỌI chuỗi mô tả nhắc tới nó (`hs.phu` còn "mã PIN" sau khi đã sửa `tk.thongTin.phu`).
+- Sửa chỗ khớp theo tên → mã: liệt kê mọi nơi khớp theo tên (`leNhac` bị sót ở vòng đầu) hoặc nêu trong phiếu rằng chỗ đó không nằm trong phạm vi.
+- Số ca ghi vào báo cáo phải đếm từ code, không đếm tay (B1 ×12 ↔ 13).
+**BỎ** (một lần): kho nông làm `thu_KHND3e` đỏ (xanh sau `git fetch --unshallow`); người gác chặn script chứa `process.env` khi chưa commit (commit trước / chạy qua `npm test`); máy dựng của `thu_KHMUA1b` không nạp CSS riêng của trang (ca B17 tự thêm `the_hang.css`).
+
+HEAD ĐÃ KIỂM: 8db5247
