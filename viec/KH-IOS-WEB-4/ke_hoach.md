@@ -2,7 +2,7 @@
 
 Đọc code thật (không tin hồ sơ): `src/giaoDien/demo_1.css:7` (`.screen{padding:44px 18px 90px}`), `:12` (`.tabbar` đã `bottom:0` + 22px đệm dưới),
 `:274 / :307` (`.e3-skip`, `.e3-snd` đã `env(safe-area-inset-top)` — 2 lớp màn chào có sẵn), `:347–348` (`.cat-mini-wrap` dính `top:0` + `.cat-mini` hàng ô nhỏ của Menu),
-`bao_don.css:2` (`.phone .bao-don{order:-1; margin:8px 12px 0}`), `dai_quang_cao.css:2,13` (`.dai-qc{margin:12px 18px 0}` · `.dai-qc ~ .screen{padding-top:14px}`),
+`bao_don.css:2` (`.phone .bao-don{order:-1; margin:8px 12px 0}`), `dai_quang_cao.css:3,13` (`.dai-qc{margin:12px 18px 0}` · `.dai-qc ~ .screen{padding-top:14px}`),
 `App.jsx:279–320` (`.phone` › `.screens` › [DaiQuangCao, mọi `<Man>`] ; `BaoDonXong` + `DaiNhacViec` là con của `.phone`, `order:-1` nên đứng TRÊN `.screens`).
 Mọi màn khách đi qua `components/Man.jsx` → `.screen` (chỉ `QuanTri` / `KiemKhop` có `.screens` riêng — khu quản trị, không phải màn khách).
 Khảo sát Chromium (gốc, 390×844): `.topbar` / nút ← / nút QR đều bắt đầu ở y=44 ở cả 6 màn (Trang chủ, Menu, Kế hoạch, Mã thành viên, Chi tiết món, Đăng nhập).
@@ -15,17 +15,16 @@ CSS nạp: main.jsx nạp `giaoDien.css` TRƯỚC `App.jsx`, nên `bao_don.css` 
 - B: bọc đệm vào `.phone{padding-top:…}`. Loại: đẩy cả `.tabbar`/lớp phủ `inset:0` và nền xuống, hở một dải; phiếu cấm.
 
 ### P2 — Dải trên cùng: báo đơn / nhắc việc / quảng cáo (A2 "chỉ một lần")
-- **A (chọn):** mỗi dải trên cùng gánh `--an-tren` bằng margin trên của chính nó; thứ đứng dưới nó KHÔNG cộng nữa.
-  - `.phone .bao-don{ margin: calc(8px + var(--an-tren)) 12px 0 }`; dải thứ hai (cả hai `bao-don` cùng có): `.phone .bao-don ~ .bao-don{ margin-top:8px }`.
-  - `.dai-qc{ margin: calc(12px + var(--an-tren)) 18px 0 }`; có `.bao-don` ở trên thì `:where(.phone:has(> .bao-don)) .dai-qc{ margin-top:12px }`.
-  - `.screen` dưới `.bao-don`: `:where(.phone:has(> .bao-don)) .screen{ padding-top:44px }` (độ ưu tiên 0,1,0 → `.dai-qc ~ .screen{padding-top:14px}` 0,2,0 vẫn thắng — không cần chép lại 14px).
-  - `.dai-qc ~ .screen{padding-top:14px}` GIỮ NGUYÊN: dải quảng cáo (hoặc dải báo đơn) đã gánh `--an-tren`, màn dưới nó không cộng (đúng "chỉ một lần"). Điểm này lệch chữ "cũng cộng" của A2 và theo câu "không cộng hai lần" ngay sau đó — ghi vào `trang_thai.md`.
-  - ~7 dòng, 2 tệp. Dùng `:has` — đã có sẵn ở `giaoDien.css:33`, Safari ≥ 15.4.
+- **A (chọn — sau khi agent soát đề xuất, bản đầu của kế hoạch dùng 4 luật `:where(:has)` rải hai tệp):** mỗi dải trên cùng gánh `--an-tren` bằng lề trên của chính nó; khi có dải báo đơn
+  (nằm NGOÀI `.screens`, `order:-1`) thì GÁN LẠI `--an-tren:0px` cho `.screens` → `.screen`, `.dai-qc`, `.cat-mini` nằm dưới nó không cộng lần hai. Không phụ thuộc thứ tự nạp CSS.
+  - `bao_don.css`: `.phone .bao-don{ margin: calc(8px + var(--an-tren)) 12px 0 }` · `.phone .bao-don ~ .bao-don{ margin-top:8px }` (báo đơn + nhắc việc cùng hiện) · `.phone:has(> .bao-don) .screens{ --an-tren:0px }`.
+  - `dai_quang_cao.css`: `.dai-qc{ margin: calc(12px + var(--an-tren)) 18px 0 }`; `.dai-qc ~ .screen{padding-top:14px}` GIỮ NGUYÊN (dải quảng cáo đã gánh). Điểm này lệch chữ "cũng cộng" của A2 và theo câu "không cộng hai lần" ngay sau đó — ghi vào `trang_thai.md`.
+  - ~4 dòng, 2 tệp. `:has` đã có ở `giaoDien.css:33` (Safari ≥ 15.4).
 - B: JS đặt lớp `.co-dai`. Loại: phiếu cấm sửa `.jsx`.
 
 ### P3 — Lớp phủ gắn mép trên (A3)
 - Máy rà MỌI luật `position:fixed|sticky|absolute` có `top:`/`inset:` trong `src/giaoDien/*.css` (và `src/**/*.css`; ngoài `giaoDien/` không có tệp CSS). Phân loại:
-  - **Phải sửa:** `.cat-mini` (hàng ô nhỏ Menu, dính `top:0` của `.screens`, nền kéo tới mép trên) → `padding-top: calc(8px + var(--an-tren))` — nền vẫn liền lên mép (A4), chỉ nội dung xuống.
+  - **Phải sửa:** `.cat-mini` (hàng ô nhỏ Menu, dính `top:0` của `.screens`, nền kéo tới mép trên) → `padding-top: calc(8px + var(--an-tren))` — nền vẫn liền lên mép (A4), chỉ nội dung xuống. Có dải báo đơn ở trên thì biến đã về 0 trong `.screens` → không cộng đôi (soát vòng kế hoạch bắt được; có ca riêng).
   - **Đã xét, không đổi:** toàn bộ phần còn lại — `.tabbar`, `.sheet` (trượt từ DƯỚI, panel `max-height:88%`), `.toast` / `.cms-bar` (đáy), `.cho-xoay.cho-giua` (giữa), `.splash-screen` (2 lớp `.e3-skip/.e3-snd` đã có), `.cms-lop` (`pointer-events:none`), các `::before/::after`/huy hiệu nằm TRONG thẻ (neo vào thẻ, không vào khung điện thoại). Danh sách đầy đủ ghi vào `trang_thai.md` (lệnh liệt kê chạy được).
   - Bài thử khoá: không còn `position:fixed` có `top`/`inset`; chỉ `.cat-mini-wrap` là `sticky`; ai thêm lớp dính / cố định mép trên sau này sẽ đỏ → buộc xét `--an-tren`.
 - B: thêm `padding-top` cho cả `.cat-mini-wrap`. Loại: wrap cao 0, không có chỗ.
@@ -49,5 +48,5 @@ Rủi ro: (1) quên đường song song — `.dai-qc` + `.bao-don` cùng hiện 
 Đường song song cần canh: dải báo đơn + nhắc việc cùng hiện; dải quảng cáo + báo đơn; Chế độ sửa (`.cms-on .screen` chỉ đổi đệm dưới — không đụng đệm trên); màn mở `ManDau` (đã có `env` ở demo — bài thử chỉ đọc nguồn, không thêm).
 Không đụng tiền → không cần ca "hai người cùng bấm".
 
-## Soát kế hoạch
-Nhờ một agent phụ chỉ đọc (4 câu: ra ngoài phạm vi? có cách ngắn hơn? ca nghiệm thu nào thiếu bài thử? đường song song nào sót?) — kết quả ghi ở `trang_thai.md`.
+## Soát kế hoạch (agent phụ chỉ đọc, 4 câu)
+1. Ra ngoài phạm vi? **Không.** 2. Cách ngắn hơn? **Có** — gán lại `--an-tren:0` trong `.screens` thay 4 luật `:where(:has)` → ĐÃ NHẬN. 3. Ca thiếu: K3 (ảnh `so_anh/`, `--day-du`, cổng, `HEAD ĐÃ KIỂM`) làm ở bước kiểm; ca nguồn "chỉ `demo_1.css` gọi thẳng `env(`" (có), "mọi màn qua `Man.jsx`" + "chỉ 2 luật đệm trên của `.screen` ngoài demo" + "`.toast` / `.cms-bar` neo đáy" → ĐÃ THÊM. Màn chào `.e3-skip/.e3-snd`: chỉ đọc nguồn (demo đã có `env`). 4. Sót: `.cat-mini` cộng đôi khi có dải báo đơn → ĐÃ THÊM ca (Menu cuộn + dải báo đơn); ba dải cùng hiện (báo đơn + nhắc việc + quảng cáo) — hai dải báo đơn + một dải quảng cáo: ca "báo đơn + quảng cáo" và "báo đơn ×2" cùng phủ cách tính (biến về 0 trong `.screens` không đổi theo số dải).

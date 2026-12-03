@@ -1,0 +1,26 @@
+KH-IOS-WEB-4 — bằng chứng ĐỎ trên code gốc (commit 8d7f2fb: có bài thử + kế hoạch, CHƯA có --an-tren trong giaoDien.css / bao_don.css / dai_quang_cao.css)
+
+$ KHONG_TRINH_DUYET=1 node cong_cu/thu_KHIOSWEB4.js        (phần đọc nguồn — đúng cách GitHub chạy)
+7 đạt · 11 hỏng
+  ✗ A1 --an-tren khai ĐÚNG MỘT lần ở :root, trong giaoDien.css
+  ✗ A1 giá trị đúng env(safe-area-inset-top, 0px)
+  ✗ A1 chỗ gán lại duy nhất `.phone:has(> .bao-don) .screens{ --an-tren:0px }`
+  ✗ A1 không tệp CSS nào khác gọi thẳng env(safe-area-inset-top (chỉ --an-tren + 2 lớp màn chào)
+  ✗ A2 giaoDien.css `.screen{ padding-top: calc(44px + var(--an-tren)) }`
+  ✗ A2 bao_don.css `.phone .bao-don` · ✗ A2 dai_quang_cao.css `.dai-qc` · ✗ A2 `.bao-don ~ .bao-don`
+  ✗ A2 ngoài demo_1.css chỉ có đúng 2 luật đệm trên của .screen
+  ✗ A3 giaoDien.css `.cat-mini{ padding-top: calc(8px + var(--an-tren)) }`
+  ✗ A5 các dòng mới (có --an-tren) không thêm màu (0 dòng — chưa có dòng nào)
+  (✓ 7 ca còn lại là ca "không làm hỏng": không fixed mép trên, chỉ .cat-mini-wrap sticky, .tabbar/.sheet không dùng biến, demo_*.css nguyên, Man.jsx là chỗ duy nhất tạo .screen, .toast/.cms-bar neo đáy…)
+
+$ node cong_cu/thu_KHIOSWEB4.js                            (cả phần trình duyệt, Chromium 390×844 + POS giả)
+54 đạt · 29 hỏng   (ca đỏ chính:)
+  ✗ A1 [6 màn] --an-tren = 0px khi không có tai thỏ (biến chưa khai)
+  ✗ K1b [Trang chủ / Menu / Kế hoạch / Mã thành viên / Chi tiết món / Đăng nhập] 47px → đỉnh khối đầu, nút ←, nút QR KHÔNG dịch (vẫn 44 / 55 / 46.5 / 54…)
+  ✗ A3/A4 [Menu cuộn] 47px: ô nhỏ .cat-mini vẫn ở y=8 (dưới tai thỏ)
+  ✗ A2/A3 [Menu cuộn + dải báo đơn] · A2 [dải báo đơn] · [báo đơn + nhắc việc] · [dải quảng cáo] · [báo đơn + quảng cáo] — dải vẫn ở y=8 / 12
+  (✓ K1a ×6: --an-tren=0 → toạ độ BẰNG số đo gốc — đúng, đó là ca "web không đổi một điểm ảnh")
+
+SAU KHI VÁ (commit 14f06db):
+SỐ CA cong_cu/thu_KHIOSWEB4.js: 18
+  KHONG_TRINH_DUYET=1 → 18 đạt · 0 hỏng · đủ trình duyệt → 83 đạt · 0 hỏng
