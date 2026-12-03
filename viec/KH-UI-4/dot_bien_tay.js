@@ -23,7 +23,7 @@ const DS = [
   // phiếu K2: thanh trên hiện ở 1023 (mất thuộc tính hidden)
   ['BV-THANH-TREN-MAT-HIDDEN', TTR, '<header className="mr-tren" hidden>', '<header className="mr-tren">'],
   ['BV-CHAN-TRANG-MAT-HIDDEN', TTR, '<footer className="mr-chan" hidden>', '<footer className="mr-chan">'],
-  ['VS-NAP-CSS-TRUOC-APP', MAIN, "import './giaoDien/man_rong.css'", "import './giaoDien/man_rong.css'; import './giaoDien/demo_1.css'"],
+  ['VS-NAP-CSS-TRUOC-APP', MAIN, "import App from './App.jsx'", "import './giaoDien/man_rong.css'\nimport App from './App.jsx'"],
   ['VS-TAB-RIENG-KHONG-CHUNG', TTR, "import { CAC_TAB } from './ThanhTab.jsx';", "const CAC_TAB = [];"],
   ['VS-CHAN-TRANG-NGOAI-KHUNG-CUON', APP, '<ChanTrangRong />\n', ''],
 ];
