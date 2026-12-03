@@ -236,3 +236,20 @@ B-CD-VITRI, B-DICHCHU ×2, GIT-TUYCHON, GIT-ADD thư mục, B-CHUONGTRINH for / 
 - BỎ: kho nông (`thu_KHND3e`) — môi trường mây, skill đã có bước unshallow ở 1.3; `npm test` nền bị cắt — đổi hạn chạy nền, một lần. Người gác: đều làm theo hướng dẫn,
   không lách; B-BIMAT-CHU (chạy bài chưa commit có "token") — luật đã ghi trong skill, lỗi của tôi, một lần.
 - Dọn: không có lời dặn nào trong KHUON_LOI.md / CLAUDE.md mà việc này làm thay được.
+
+## Cổng chạy (bước 11.4) — `node tu_chay/cong.js chay . c34d103^ HEAD viec/KH-UI-4` ở HEAD 21c468b, cây sạch
+```
+✗ [A13] `npm test` đỏ:
+✗ [A13] `node kiem_tra_truoc_khi_giao.js --day-du` đỏ:
+✗ [A16] viec/KH-UI-4/bang_chung_do.txt ghi "SỐ CA cong_cu/thu_KHUI4.js: 23" ≠ 142 ca ở head — N là số ca bài in khi chạy trên code đã vá: chạy lại bài, chép lại số đó
+✗ CỔNG ĐỎ (CHẠY) — 3 lý do
+```
+- A13 = QUÁ GIỜ ở máy này, không phải bài hỏng: cổng cắt mỗi lệnh ở 900 giây (tu_chay/cong.js:295); máy này có Chromium nên các bài chạy phần trình duyệt, `npm test` mất ~20 phút.
+  Chạy lại cổng để xem đuôi: cả hai lệnh chỉ in toàn dòng "✓ … xanh" rồi dừng giữa danh sách (tới thu_KHTHE2 / thu_KHUI2), không có dòng tổng — đúng dấu bị cắt.
+  Cùng lệnh chạy thẳng (không giới hạn 900 s) ở HEAD 73358d3 (sau vòng sửa 3; 21c468b chỉ thêm trang_thai.md): `node kiem_tra_truoc_khi_giao.js --day-du` → 83 đạt · 0 hỏng.
+- A16 = lệch đã biết của CLAUDE.md §9: cổng ở máy có Playwright đếm 142 ca; GitHub (không trình duyệt) đếm 23 = số ghi trong bang_chung_do.txt (`KHONG_TRINH_DUYET=1` → 23 đạt · 0 hỏng).
+  Giữ 23 theo §9. Không chạy được cổng với `KHONG_TRINH_DUYET=1` ở đây: người gác chặn gán biến môi trường (B-CHUONGTRINH `export`, gán trước lệnh).
+- Cổng trên GitHub (không trình duyệt) là bằng chứng cuối cho A13 / A16 — chat soát xem kết quả GitHub trước khi gộp.
+- Đề xuất khung (ngoài phạm vi, làm sau khai trương theo LUAT §7): `cong.js chay` tự đặt `KHONG_TRINH_DUYET=1` cho A13 / A16 để máy làm việc đếm giống GitHub.
+
+HEAD ĐÃ KIỂM: 21c468b
