@@ -52,6 +52,7 @@ function TheoMua({ homNay, ds, chonMon, veLich }) {
 
 // "Ngày lễ" (nhánh 'hol'): sắp theo ngày gần nhất; bật / tắt nhắc từng ngày. Gợi ý quà chỉ là chữ (chưa có thẻ quà — không nút mua).
 function NgayLe({ homNay, bang, doiNhac }) {
+  const coQua = leCoQua();
   return (
     <>
       <div className="tl-note" {...ndDau('ngc.leGhiChu')}>{nd('ngc.leGhiChu')}</div>
@@ -61,7 +62,7 @@ function NgayLe({ homNay, bang, doiNhac }) {
           <div className="tl-row" key={h.ma}>
             <div className="tl-date"><b>{dayThang(h.j)}</b><small>{conLai(h.j, homNay)}</small></div>
             <div className="tl-rt"><b>{h.n}</b><small>{h.cal} · {thuNgayNgan(h.j, homNay)}</small>
-              {leCoQua().includes(h.n) && <div className="tl-acts"><span style={{ cursor: 'default' }} {...ndDau('ngc.goiYQua')}>{nd('ngc.goiYQua')}</span></div>}</div>
+              {coQua.includes(h.n) && <div className="tl-acts"><span style={{ cursor: 'default' }} {...ndDau('ngc.goiYQua')}>{nd('ngc.goiYQua')}</span></div>}</div>
             <button type="button" className={`tl-rm${bat ? ' on' : ''}`} aria-pressed={bat} onClick={() => doiNhac(h.ma)} {...ndDau(bat ? 'kh.dangNhac' : 'kh.coNhac')}><Ico ten="bell" s={12} /> {nd(bat ? 'kh.dangNhac' : 'kh.coNhac')}</button>
           </div>
         );
