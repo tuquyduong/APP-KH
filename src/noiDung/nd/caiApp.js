@@ -67,6 +67,8 @@ export const CAI_APP = [
   chu('cai.nho.b2.ten', 'Bảng Mở bằng trình duyệt: bước 2 — tên mục', 'Mở bằng trình duyệt'),
   chu('cai.nho.b3', 'Bảng Mở bằng trình duyệt: bước 3', 'Bấm {ten} ở Trang chủ', { bien: BUOC }),
   chu('cai.nho.b3.ten', 'Bảng Mở bằng trình duyệt: bước 3 — tên nút', 'Cài App'),
+  chu('cai.nho.chrome', 'Bảng Mở bằng trình duyệt: tên trình duyệt Android (in đậm trong lời dẫn)', 'Chrome', { toiDa: 20 }),
+  chu('cai.nho.safari', 'Bảng Mở bằng trình duyệt: tên trình duyệt iPhone (in đậm trong lời dẫn)', 'Safari', { toiDa: 20 }),
   chu('cai.nho.sao', 'Bảng Mở bằng trình duyệt: nút sao chép', 'Sao chép đường link'),
   chu('cai.nho.daSao', 'Bảng Mở bằng trình duyệt: nút sau khi sao chép', 'Đã sao chép ✓'),
   chu('cai.nho.chuaSao', 'Bảng Mở bằng trình duyệt: lời khi máy không cho sao chép', 'Chưa sao chép được — hãy tự chép đường link này:'),
