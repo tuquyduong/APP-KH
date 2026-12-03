@@ -1,7 +1,7 @@
 // Màn rộng ≥ 1024 px (KH-UI-4, mẫu thiet_ke/mau_man_to/): thanh trên cùng (logo + 5 mục của thanh tab + nút Mã thành viên) và chân trang màu mận.
 // Cả hai mang thuộc tính `hidden`: dưới 1024 px trình duyệt tự ẩn (không cần luật CSS ngoài @media); man_rong.css chỉ HIỆN chúng ở ≥ 1024 px.
 // Mục, biểu tượng, chữ, trạng thái đang chọn: chung với thanh tab dưới (CAC_TAB, tab.*).
-import { nd, ndAnh, ndDau, ndHien } from '../noiDung/nd.js';
+import { nd, ndAnh, ndDau, ndHien, ndPhan } from '../noiDung/nd.js';
 import { dungKho } from '../kho.js';
 import { khoGioHoatDong } from '../gioHoatDong.js';
 import { CAC_TAB } from './ThanhTab.jsx';
@@ -37,8 +37,9 @@ export function ChanTrangRong() {
     <footer className="mr-chan" hidden>
       <div className="mr-tr">
         <div><b {...ndDau('brand.ten')}>{nd('brand.ten')}</b><Chu k="mr.chan.moTa" bien={{ khauHieu: nd('brand.slogan') }} />{diaChi && <><br /><Chu k="mr.chan.diaChi" /></>}</div>
-        <div>{gio && <><Chu k="mr.chan.gio.t" as="b" /><span {...ndDau('mr.chan.gioPos')}><Chu k="mr.chan.gio" bien={gio} /></span></>}</div>
-        <div><Chu k="mr.chan.cai.t" as="b" /><Chu k="mr.chan.cai" /></div>
+        {/* giờ: chữ quanh là mục sửa được, riêng giờ POS mang khoá 🔒 (khuôn ndPhan như Menu.jsx vt.goi.so) — hai nút không chồng nhau */}
+        <div>{gio && <><Chu k="mr.chan.gio.t" as="b" /><div {...ndDau('mr.chan.gio')}>{ndPhan('mr.chan.gio', { mo: <span key="mo" {...ndDau('mr.chan.gioPos')}>{gio.mo}</span>, dong: <span key="dong" {...ndDau('mr.chan.gioPos')}>{gio.dong}</span> })}</div></>}</div>
+        <div><Chu k="mr.chan.cai.t" as="b" /><Chu k="mr.chan.cai" as="div" /></div>
       </div>
     </footer>
   );
