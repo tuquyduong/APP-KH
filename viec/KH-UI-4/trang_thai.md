@@ -22,7 +22,7 @@ c9bcaf1 TIEN-DO: mo KH-IOS-WEB-4 (Sonnet: chua vung tai tho phia tren trong App 
 - `src/components/ThanhTab.jsx`: `const CAC_TAB` → `export const CAC_TAB` (1 từ). NGOÀI chữ "chỉ thêm lớp mr-*" của ngân sách — lý do: thanh trên dùng CHUNG danh sách
   mục với thanh tab dưới (một nguồn, tiêu chí 4); chép mảng sang tệp mới là hai nguồn. Chat soát duyệt.
 - `src/pages/*`, `src/components/*` khác: KHÔNG thêm lớp `mr-*` nào (bố cục chỉ bằng bộ chọn có sẵn `#home`, `.top-row`…).
-- Số dòng: CSS 83 (ngân sách ~500) · JSX 45 + 3 + 1 (ngân sách ~120) · danh mục 17 · bài thử 354+ (~400).
+- Số dòng (cuối việc): CSS 85 (ngân sách ~500) · JSX 45 + 3 + 1 (ngân sách ~120) · danh mục 17 · bài thử 371 (~400).
 
 ## Nội dung sửa được (§11)
 - Mọi thứ mới có khoá + `data-nd`, sửa được ở /admin: nhóm `man: 'Màn rộng'` (`src/noiDung/nd/manRong.js`) — `hien.mr.tren`, `hien.mr.chan` (bật / tắt khối),
@@ -86,3 +86,45 @@ BÀI HỌC:
 - (ngoài phạm vi, có từ trước) `src/components/CheDoSua.jsx:233` — thanh sửa hiện "Bản {so} đang chạy" khi `soBan` chưa có (chưa tải xong); nên ẩn số tới khi có.
 - `hom_nay` của `/gio-hoat-dong` chỉ là MỘT ca; quán chia 2 ca thì chân trang chỉ hiện ca đang / sắp mở (hợp đồng HOP_DONG_API_KH.md:391). Muốn hiện cả ngày cần `lich_tuan` — việc sau nếu chủ quán cần.
 - Canh chung `thu_KHSUA1` chỉ bắt bộ chọn `.x` đứng một mình — đề xuất bắt cả `body .x` / `:root .x` (tiền tố không thêm nghĩa) để không ai lách được (KHOÁ ngoài phạm vi bài này).
+
+## Soát độc lập (/ra-soat) — vòng 2: KHÔNG ĐẠT (chép nguyên báo cáo)
+```
+KHÔNG ĐẠT
+
+Kết luận: các lỗi vòng 1 đã sửa thật. Bài thử: tôi chạy lại `thu_KHUI4` được 140 đạt · 0 hỏng; với `KHONG_TRINH_DUYET=1` được 23 đạt · 0 hỏng; `thu_KHSUA1` 27 đạt · 0 hỏng. Trên bản gốc ở nháp goc_ui4 (src khác HEAD đúng 7 tệp của việc, tệp bài thử giống từng byte) bài thử ra 16 đạt · 108 hỏng, tức có đỏ trên gốc. Lý do KHÔNG ĐẠT: bản sửa chỉ lo trường hợp CÓ thanh trên. Khi chủ quán tắt `hien.mr.tren`, chân trang vẫn hiện mà bị thanh tab dưới che (khách thấy), còn ở Chế độ sửa thì bị thanh sửa che. Đây đúng là lỗi vòng 1 đã ghi thành KHOÁ "tắt `hien.*` thì cái thay thế phải hiện đúng chỗ, không chồng nhau".
+
+LỖI TÌM ĐƯỢC:
+- src/giaoDien/man_rong.css:32 với :13 và :71 — luật `.mr-chan{display:block}` không đi kèm điều kiện có thanh trên. Tắt `hien.mr.tren` thì thanh tab dưới hiện lại (rộng 1440, nằm tuyệt đối ở đáy) và đè lên chân trang khi cuộn tới cuối. Tôi đo ở 1440×900, /menu, không ở Chế độ sửa: chân trang nằm ở y 769–900, thanh tab ở y 848–900. Ảnh chụp cho thấy dòng "Thêm tuquyduong.com vào màn hình chính" bị cắt ở chữ "chính". Ở Chế độ sửa: phần chữ chân trang nằm ở y 685–816, thanh sửa ở y 770–814 (vì `bottom:86px` như điện thoại) và che dòng thứ hai. Phần đệm 84 px ở :71 chỉ tính cho thanh sửa đặt ở `bottom:24`. Bài thử `tat-thanh-tren-1440` (thu_KHUI4.js:349-353) chỉ so thanh sửa với thanh tab, không đo chân trang. Cách sửa gọn: chỉ hiện chân trang khi có thanh trên, `.mr-tren ~ .screens .mr-chan{display:block}`, rồi thêm vào ca đó phép đo "đáy chân trang ≤ đỉnh thanh tab / thanh sửa". — K5 (tắt khối làm chồng nhau)
+- viec/KH-UI-4/doi_chieu_demo.md:17 và viec/KH-UI-4/ke_hoach.md:14 — vẫn ghi `.phone:has(> .mr-tren) > .tabbar`, trong khi code đã đổi thành `.mr-tren ~ .tabbar` (man_rong.css:13). Tài liệu nghiệm thu lệch với code. — K1
+
+NGHI NGỜ:
+- man_rong.css:22 và :29 (chép đúng từ mẫu, mau_man_to.html:1854 và :1858) — đo ở 1024: nút trên thanh trên cao 42 px, nút "Mã thành viên" cao 38 px, đều dưới mức 44 px của CHECKLIST C2. Máy tính bảng ngang (≥ 1024) là máy chạm. Mẫu đã duyệt; giaoDien.css:20-22 (F3) có sẵn cách nới vùng bấm bằng `::after` mà không đổi hình. Nên dùng lại cách đó hoặc ghi `## Câu hỏi`.
+- man_rong.css:71 — đệm cố định 84 px chỉ đủ khi thanh sửa có một hàng (đo được cao 44). Thanh sửa có `flex-wrap` (che_do_sua.css:21), nên khi máy để chữ to hoặc cửa sổ hẹp gần 1024 mà thanh xuống hai hàng thì chân trang lại bị che. Chưa đo với chữ phóng to.
+- ThanhTrenRong.jsx:34 / manRong.js:11 — mẫu ghi "Địa chỉ quán (lấy từ Cài đặt POS)" (mau_man_to.html:5783). App làm thành mục nhóm D sửa ở /admin, mặc định trống. doi_chieu ghi lý do (a) vì hợp đồng không có trường này; chấp nhận được. Nếu sau này POS trả địa chỉ thì sẽ thành hai nguồn, nên ghi `## Câu hỏi` cho chat POS.
+- Các mục vòng 1 còn để lại: cột trái của Ưu đãi để trống khi thẻ không vẽ; chân trang chỉ hiện một ca giờ (`hom_nay`). Đã ghi trong trang_thai, chờ chat soát quyết.
+- trang_thai.md:74 ghi "báo cáo 7 mục dưới" nhưng tệp chưa có mục đó, và dòng "CSS 83" nay là 84 dòng. Phiên chính sẽ ghi phần K3 sau.
+
+Đã kiểm, không có lỗi: --khung-rong chỉ dùng ở giaoDien.css:6/:8; thứ tự DOM đúng cho `~` (App.jsx:280, CheDoSua.jsx:224-245); /admin dựng QuanTri riêng (main.jsx:24); màn mở che thanh trên; dưới 1024 chân trang ẩn, tab hiện; `hidden` không bị đè; K9 màu đều có trong demo; K10 = 0; không dist/; không đụng tiền.
+
+NGHIỆM THU:    8/10 mục có bằng chứng · mục thiếu: A7 (luồng tắt `hien.mr.tren`: chân trang bị thanh tab / thanh sửa che); K3 (npm test, --day-du, cổng chay, `HEAD ĐÃ KIỂM`: chờ phiên chính chạy). Có đủ: A1, A2, A3, A4, A5, A6, K1 (140/0, gốc 16/108), K2 (8 + 14 đột biến).
+
+CHƯA SOÁT ĐƯỢC: chưa chạy lại `dot_bien_tay.js --trinh-duyet`; chưa chạy npm test, --day-du, cổng; chưa thử Safari / iPad / Zalo thật, chưa thử chữ phóng to ở ≥ 1024.
+
+BÀI HỌC:
+- KHOÁ (bài thử): với mỗi công tắc `hien.*` thay thế bố cục, ca tắt phải đo MỌI khối còn lại ở cuối trang cuộn (chân trang ↔ thanh tab ↔ thanh sửa), không chỉ cặp đã từng lỗi.
+- NGUYÊN TẮC: khối chỉ có nghĩa khi có khối khác (chân trang của bố cục "website" đi cùng thanh trên) thì gắn điều kiện hiện vào cùng một bộ chọn (`.mr-tren ~ …`), để tắt một khối là tắt cả bố cục.
+- NGUYÊN TẮC: sửa bộ chọn thì sửa luôn mọi tài liệu nghiệm thu dẫn bộ chọn đó (doi_chieu, ke_hoach).
+```
+
+## Sửa sau vòng 2 (vòng sửa thứ 2 / tối đa 3)
+- Chân trang đi cùng thanh trên: `.mr-tren ~ .screens .mr-chan{display:block}` (man_rong.css) → tắt `hien.mr.tren` = cả bố cục website tắt, về đúng bố cục điện thoại (thanh tab dưới,
+  thanh sửa bottom:86px), không còn gì bị che. Ca thử thêm vào `tat-thanh-tren-1440`: cuộn tới cuối, `.mr-chan` display none. Đột biến `VS-CHAN-TRANG-KHONG-THEO-THANH-TREN`.
+- doi_chieu_demo.md / ke_hoach.md: bộ chọn đã đổi theo code (`.mr-tren ~ …`).
+- Vùng bấm 42 / 38 px ở thanh trên: chép đúng mẫu chủ quán duyệt (mau_man_to.html:1854, :1858); màn ≥ 1024 thường dùng chuột, máy tính bảng ngang chạm được nhưng nút cách nhau ≥ 4 px.
+  Không tự nới (khác mẫu không thuộc lý do (a)–(e)) → `## Câu hỏi` dưới.
+- Thanh sửa xuống 2 hàng khi chữ phóng to: chỉ ảnh hưởng người sửa ở /admin (không phải khách), chân trang vẫn tới được qua "Chữ của màn này" → ghi CHƯA KIỂM.
+
+## Câu hỏi (không chặn — chờ chat soát / chủ quán)
+- Thanh trên ≥ 1024 chép mẫu: nút cao 42 px, "Mã thành viên" 38 px (< 44 px của CHECKLIST C2). Có nới vùng bấm bằng `::after` (cách F3, giaoDien.css:20-22 — không đổi hình) không?
+- Địa chỉ quán ở chân trang: mẫu ghi "lấy từ Cài đặt POS" (mau_man_to.html:5783) nhưng hợp đồng `/api/kh` chưa có trường → App để mục `mr.chan.diaChi` sửa ở /admin (mặc định trống = ẩn).
+  Nếu POS sẽ trả địa chỉ, cần yêu cầu gửi POS và đổi mục thành khoá 🔒 POS (tránh hai nguồn).
