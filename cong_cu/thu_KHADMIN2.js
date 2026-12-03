@@ -212,6 +212,8 @@ globalThis.document = { visibilityState: 'visible', addEventListener: () => {}, 
       await t.evaluate(() => { document.querySelector('#sheetCms .panel').scrollTop = 0; });
       await t.locator('#sheetCms .cs-tim').fill('email');
       k('C1 gõ "email" ở Trang chủ → ra ht.email (tìm TOÀN danh mục, không chỉ màn này)', await doi(t, async () => (await khoaHang(t)).includes('ht.email')), (await khoaHang(t)).slice(0, 5).join(','));
+      const caoTim = await t.evaluate(() => document.querySelector('#sheetCms .panel').getBoundingClientRect().height / document.querySelector('.phone').getBoundingClientRect().height);
+      k('B1 chỉ còn 2 kết quả mà bảng vẫn cao ~85% (không co lại, ô Tìm không nhảy chỗ khi gõ)', caoTim >= 0.75 && caoTim <= 0.9, caoTim);
       const dong = t.locator('#sheetCms [data-chu-man="ht.email"]');
       k('A3 kết quả ghi tên nhóm nhỏ dưới tên mục ("Hỗ trợ")', /Hỗ trợ/.test(await dong.textContent()));
       await anh(t, '390_tim_chu_email');

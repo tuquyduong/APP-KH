@@ -24,13 +24,12 @@ const DS = [
   // (c) gõ sai tên nhóm
   ['VS-GO-SAI-TEN-NHOM', [[MN, "hotro: ['Hỗ trợ'],", "hotro: ['Hổ trợ'],"]]],
   // C2 (3) tìm phân biệt dấu / hoa thường
-  ['VS-TIM-PHAN-BIET-DAU', [[MN, '? \'\' : chuCuaGiaTri(giaTri(m))}`).includes(k))', "? '' : chuCuaGiaTri(giaTri(m))}`).toLowerCase().includes(k))"]]],
+  ['VS-TIM-PHAN-BIET-DAU', [[MN, 'ds.filter((m) => boDau(`${m.ten}', 'ds.filter((m) => (`${m.ten}']]],
   ['VS-TIM-MOT-KY-TU', [[MN, 'const TIM_TOI_THIEU = 2;', 'const TIM_TOI_THIEU = 1;']]],
   ['VS-TIM-CHI-THEO-TEN', [[MN, '${m.ten} ${m.man} ${m.khoa} ${m.khoaBoi', '${m.ten} ${m.khoaBoi']]],
   // C2 (4) moChuMan chỉ theo bút (cách cũ)
   ['VS-CHU-MAN-CHI-THEO-BUT', [[CD, "man: nhomCuaTrang(docDuongDan(window.location.pathname + window.location.search).trang, [...new Set(buts.map((b) => (MUC.get(b.khoa) || {}).man).filter(Boolean))]) });", 'man: [...new Set(buts.map((b) => (MUC.get(b.khoa) || {}).man).filter(Boolean))] });']]],
   ['VS-NHOM-MOI-MAN-RONG', [[MN, "export const NHOM_MOI_MAN = ['Khung chung'];", 'export const NHOM_MOI_MAN = [];']]],
-  ['BV-O-TIM-KHONG-LOC-TOAN-DANH-MUC', [[CD, 'timChu(DANH_MUC, hoi,', 'timChu(bang.man.flatMap((g) => DANH_MUC.filter((m) => m.man === g)), hoi,']]],
   // C2 (5) trả lại quy tắc 18px đè giá trị · bỏ cắt một dòng · bỏ đầu bảng đứng yên
   ['VS-CSS-SPAN-18PX-DE-GIA-TRI', [[CSS, '.cs-todo > span{', '.cs-todo span{']]],
   ['BV-CSS-BO-CAT-MOT-DONG', [[CSS, 'white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .cs-todo > span', '} .cs-todo > span']]],
@@ -40,6 +39,7 @@ const TRINH_DUYET = [
   ['VS-DAU-BANG-DINH-SAI-CHO', [[CSS, 'top:-18px; z-index:2;', 'top:0; z-index:2;']]],
   ['BV-BANG-LAI-THAP', [[CSS, '#sheetCms .panel.day{ height:85%; }', '']]],
   ['VS-LOP-BANG-BO-DAY', [[CD, 'lop="cao day"', 'lop="cao"']]],
+  ['BV-O-TIM-KHONG-LOC-TOAN-DANH-MUC', [[CD, 'timChu(DANH_MUC, hoi,', 'timChu(bang.man.flatMap((g) => DANH_MUC.filter((m) => m.man === g)), hoi,']]],
 ];
 
 function chay(ten, sua, trinhDuyet) {
