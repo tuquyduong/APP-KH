@@ -80,19 +80,18 @@ const HTML_BAN = (js, css) => `<!DOCTYPE html><html><head><link rel="manifest" h
       ['khác miền (POS)', G('https://pos-tuquyduong.io.vn/api/kh/menu')], ['ảnh món POS', G('https://pos-tuquyduong.io.vn/anh/mon.webp')],
       ['Google Fonts', G('https://fonts.googleapis.com/css2?family=Inter')], ['POST cùng miền', G('/anh/x.webp', { method: 'POST' })],
       ['POST trang', G('/menu', { method: 'POST', mode: 'navigate' })],
-      ['/kiemkhop', G('/kiemkhop', { mode: 'navigate' })], ['/KiemKhop/', G('/KiemKhop/', { mode: 'navigate' })],
       ['/sw.js', G('/sw.js')], ['đường lạ /x.txt', G('/x.txt')],
     ].filter(([, v]) => v !== null);
-    k('A2 KHÔNG đụng: /api…, khác miền, không GET, /kiemkhop, /sw.js, đường lạ → null', khongDung.length === 0, khongDung.map(([t, v]) => `${t}=${v}`).join(', '));
+    k('A2 KHÔNG đụng: /api…, khác miền, không GET, /sw.js, đường lạ → null (KH-SUA-2 B3: /kiemkhop đã đóng công khai — không còn đường riêng ở sw.js)', khongDung.length === 0, khongDung.map(([t, v]) => `${t}=${v}`).join(', '));
     // Sự kiện fetch: nhánh null không gọi respondWith (yêu cầu đi thẳng mạng như hôm nay).
     let goiRespond = 0;
     const suKien = (url, them = {}) => ({ request: { url, method: 'GET', mode: 'cors', ...them }, respondWith: () => { goiRespond++; }, waitUntil: () => {} });
     if (typeof nghe.fetch === 'function') {
-      for (const u of ['/api/kh/menu', '/kiemkhop', '/sw.js', '/am_thanh/man_dau.mp3']) nghe.fetch(suKien(MIEN + u, u === '/kiemkhop' ? { mode: 'navigate' } : {}));
+      for (const u of ['/api/kh/menu', '/sw.js', '/am_thanh/man_dau.mp3']) nghe.fetch(suKien(MIEN + u));
       nghe.fetch(suKien('https://pos-tuquyduong.io.vn/api/kh/toi'));
       nghe.fetch(suKien(MIEN + '/anh/x.webp', { method: 'POST' }));
     }
-    k('A2 sự kiện fetch: /api, khác miền, POST, /kiemkhop, /sw.js → KHÔNG respondWith', typeof nghe.fetch === 'function' && goiRespond === 0, String(goiRespond));
+    k('A2 sự kiện fetch: /api, khác miền, POST, /sw.js → KHÔNG respondWith', typeof nghe.fetch === 'function' && goiRespond === 0, String(goiRespond));
     if (typeof nghe.fetch === 'function') nghe.fetch(suKien(MIEN + '/assets/index-a.js'));
     k('A2 sự kiện fetch: /assets → có respondWith (đối chứng)', goiRespond === 1, String(goiRespond));
   });
