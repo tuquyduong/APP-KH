@@ -37,9 +37,10 @@ $ KHONG_TRINH_DUYET=1 node cong_cu/thu_KHSUA2.js     (gốc c40062b)
   ✗ B23 ThanhToan: nút trả khoá khi mở sẵn Giao mà /giao/cai-dat chưa về
   ✗ B1 (K5) bản lưu CŨ khoá theo TÊN đã đổi ở /admin vẫn đọc được: chuyển thành mã, tên lạ bỏ
   ✗ B23 (K5) chỉ khoá ở Thanh toán đơn thường: chế độ trả thẻ / nạp ví không bị khoá chờ /giao/cai-dat
+  ✗ B15 (nguồn) ô trùng mã đang áp KHÔNG chạm được (theoMa + disabled={ship || theoMa})
   (B8 nguồn lớp 1 / lớp 2: xanh trên gốc — hành vi đã đúng; đột biến BV-B8-LOP-1 / LOP-2 chứng minh giá trị, mỗi cái ĐỎ đúng ca của nó)
-19 đạt · 35 hỏng
-SỐ CA cong_cu/thu_KHSUA2.js: 54
+19 đạt · 36 hỏng
+SỐ CA cong_cu/thu_KHSUA2.js: 55
 
 $ node cong_cu/thu_KHSUA2.js     (có Chromium) — các ca trình duyệt đỏ trên gốc (chạy ở lần dựng trước soát; bản sau chỉ thêm ca không-trình-duyệt):
   ✗ B2 mỗi nút .cart-xoa mang data-nd (khoá có sẵn trên gốc không có → data-nd rỗng)
@@ -80,5 +81,5 @@ Bài cũ đổi theo B2 (soát v2: trả khoá gio.xoaAria, nêu trong nhóm KH�
   ✗ thu_KHADMIN1.js D7 (KH-SUA-2 B2) nút xoá dòng giỏ gắn data-nd bằng khoá CÓ SẴN gio.xoaAria … — ĐỎ trên gốc (GioHang.jsx gốc không có ndDau('gio.xoaAria'))
 SỐ CA cong_cu/thu_KHADMIN1.js: 87
 
-$ node cong_cu/thu_KHSUA2.js     (sau vá, có Chromium): 92 đạt · 0 hỏng
-$ KHONG_TRINH_DUYET=1 node cong_cu/thu_KHSUA2.js     (sau vá): 54 đạt · 0 hỏng
+$ node cong_cu/thu_KHSUA2.js     (sau vá, có Chromium): 93 đạt · 0 hỏng
+$ KHONG_TRINH_DUYET=1 node cong_cu/thu_KHSUA2.js     (sau vá): 55 đạt · 0 hỏng
