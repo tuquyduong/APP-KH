@@ -1,0 +1,16 @@
+KH-CAI-1 — bằng chứng bài thử ĐỎ trên code gốc, XANH sau khi vá
+
+Bài thử: cong_cu/thu_KHCAI1.js (mới). Code gốc = HEAD 57bee30 (chưa có src/caiApp.js, dải, bảng, dòng Tài khoản, trang /cai-app, "id" trong manifest).
+
+[1] Chạy trên code GỐC (bản bài thử bước 4, trước các ca thêm của phiếu bản 2):
+  KHONG_TRINH_DUYET=1 node cong_cu/thu_KHCAI1.js  →  4 đạt · 34 hỏng   (ĐỎ)
+  có Playwright, đủ ca trình duyệt                  →  8 đạt · 49 hỏng   (ĐỎ)
+  (Ca "đạt" trên gốc là ca chỉ cần có sẵn tệp cũ — vd manifest giữ trường cũ, K5 không dải ở màn máy tính.)
+
+[2] Chạy trên code ĐÃ VÁ (HEAD của nhánh, gồm bản 2 — iPhone mở thẳng App Store + trang /cai-app):
+  KHONG_TRINH_DUYET=1 node cong_cu/thu_KHCAI1.js  →  51 đạt · 0 hỏng     (XANH)
+  có Playwright, đủ ca trình duyệt                  →  113 đạt · 0 hỏng   (XANH)
+
+[3] Đột biến tay (viec/KH-CAI-1/dot_bien_tay.js --trinh-duyet): 17/17 bị bắt, "TẤT CẢ ĐỘT BIẾN BỊ BẮT".
+
+SỐ CA cong_cu/thu_KHCAI1.js: 51
