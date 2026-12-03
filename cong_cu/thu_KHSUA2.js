@@ -75,6 +75,9 @@ function thanhPhan(tep) {
     const nhacSau = KH.docKeHoach(khoNhac), batTen = KH.holList(homNay).filter((h) => nhacSau.leNhac[h.ma]).map((h) => h.n).sort().join();
     k('B1 nhắc lễ đã bật vẫn còn sau khi đổi tên lễ ở /admin (khoá theo mã, không theo tên)', !!ma83 && !!maTet && batTen === 'Ngày 8/3,Tết ta', `${ma83} · ${maTet} → ${batTen}`);
     k('B1 …và tắt / bật lại được bằng mã lễ sau khi đổi tên; mã lạ không ghi', !KH.doiNhacLe(nhacSau, ma83).leNhac[ma83] && KH.doiNhacLe(KH.keHoachTrong(), 'Lễ bịa').leNhac['Lễ bịa'] === undefined && KH.doiNhacLe(KH.keHoachTrong(), ma83).leNhac[ma83] === true);
+    const khoCu = khoGia(); khoCu.setItem('kh_kehoach', JSON.stringify({ v: 1, viec: [], leNhac: { 'Ngày 8/3': true, 'Tết ta': true, 'Lễ lạ': true }, nguoi: [], vk: {}, xe: [], thuoc: [], thuocXong: {}, chuKy: {} }));
+    const docCu = KH.docKeHoach(khoCu);
+    k('B1 (K5) bản lưu CŨ khoá theo TÊN đã đổi ở /admin ("Ngày 8/3", "Tết ta") vẫn đọc được: chuyển thành mã, tên lạ bỏ', bang(Object.keys(docCu.leNhac).sort(), [ma83, maTet].sort()), JSON.stringify(docCu.leNhac));
     const tienIch = doc('src/pages/TienIch.jsx');
     k('B1 TienIch.jsx: nút nhắc lễ và công tắc dùng h.ma, không dùng h.n làm khoá', /leNhac\[h\.ma\]/.test(tienIch) && /doiNhac\(h\.ma\)/.test(tienIch) && !/leNhac\[h\.n\]/.test(tienIch) && !/doiNhac\(h\.n\)/.test(tienIch));
     ND.datBanNoiDung({ so_ban: 4, gia_tri: { 'kh.leDuong': [{ ngay: '8/3', ten: 'Lễ X' }, { ngay: '9/3', ten: 'Lễ Y' }, { ngay: '5/6', ten: 'Lễ mới' }], 'kh.leAmLich': [{ ngay: '1/1', ten: 'Tết A' }, { ngay: '2/1', ten: 'Tết A' }], 'kh.leQua': [{ ten: 'Lễ X' }, { ten: 'Tết A' }, { ten: 'Lễ mới' }, { ten: 'Không có' }] } });
@@ -173,7 +176,8 @@ function thanhPhan(tep) {
   k('B8 (nguồn) lớp 2 — dungBaoGia: không hỏi POS (bat false) → bgCu trả null (`bgCu: bat ? cu.current : null`)', /bgCu: bat \? cu\.current : null/.test(dung));
   k('B13 dungBaoGia: không hỏi nữa (bat false) → huỷ lượt đuôi đang chờ (gop.current.huy())', /if \(!bat\) \{ gop\.current\.huy\(\);/.test(dung));
   const tt = doc('src/pages/ThanhToan.jsx');
-  k('B23 ThanhToan: nút trả khoá khi mở sẵn Giao mà /giao/cai-dat chưa về (chonGiao && caiDat === null)', /chonGiao && caiDat === null/.test(tt));
+  k('B23 ThanhToan: nút trả khoá khi mở sẵn Giao mà /giao/cai-dat chưa về (chonGiao && caiDat === null)', /chonGiao && !cheDoThe && !cheDoNap && caiDat === null/.test(tt));
+  k('B23 (K5) chỉ khoá ở Thanh toán đơn thường: chế độ trả thẻ / nạp ví KHÔNG tải /giao/cai-dat (effect `!cheDoThe && !cheDoNap`) nên không bị khoá chờ nó', /if \(!cheDoThe && !cheDoNap\) taiCaiDat\(\)/.test(tt) && /chonGiao && !cheDoThe && !cheDoNap && caiDat === null/.test(tt));
 
   let pw = null;
   if (process.env.KHONG_TRINH_DUYET === '1') console.log('  BỎ QUA: KHONG_TRINH_DUYET=1 — các ca trong trình duyệt không chạy ở đây');
