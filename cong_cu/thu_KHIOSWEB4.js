@@ -47,8 +47,8 @@ const cotGoc = (r, ten) => (r.body.match(new RegExp(`(?:^|[; ])${ten}\\s*:\\s*([
     k('A2 giaoDien.css: `.screen{ padding-top: calc(44px + var(--an-tren)) }` (giữ 44px gốc)', man.some((r) => /padding-top\s*:\s*calc\(\s*44px\s*\+\s*var\(--an-tren\)\s*\)/.test(r.body)));
     const bao = luat(baoDon).find((r) => r.sel === '.phone .bao-don');
     k('A2 bao_don.css: `.phone .bao-don` cộng var(--an-tren) vào lề TRÊN (margin: calc(8px + var(--an-tren)) 12px 0)', !!bao && /margin\s*:\s*calc\(\s*8px\s*\+\s*var\(--an-tren\)\s*\)\s+12px\s+0/.test(bao.body));
-    const qc = luat(daiQc).find((r) => r.sel === '.dai-qc');
-    k('A2 dai_quang_cao.css: `.dai-qc` cộng var(--an-tren) vào lề TRÊN (margin: calc(12px + var(--an-tren)) 18px 0)', !!qc && /margin\s*:\s*calc\(\s*12px\s*\+\s*var\(--an-tren\)\s*\)\s+18px\s+0/.test(qc.body));
+    const qc = luat(daiQc).filter((r) => r.sel === '.dai-qc');
+    k('A2 dai_quang_cao.css: `.dai-qc{ margin-top: calc(12px + var(--an-tren)) }` cộng var(--an-tren) vào lề TRÊN (dòng `margin:12px 18px 0` cũ giữ nguyên)', qc.some((r) => /^margin-top\s*:\s*calc\(\s*12px\s*\+\s*var\(--an-tren\)\s*\)/.test(r.body.trim())));
     const nQc = luat(daiQc).find((r) => r.sel === '.dai-qc ~ .screen');
     k('A2 `.dai-qc ~ .screen{ padding-top:14px }` GIỮ NGUYÊN — dải quảng cáo đã gánh --an-tren, màn dưới không cộng lần hai', !!nQc && /padding-top\s*:\s*14px/.test(nQc.body) && !/an-tren/.test(nQc.body));
     const tren = (txt, sel) => luat(txt).filter((r) => r.sel.includes(sel));

@@ -20,14 +20,14 @@ const DS = [
   ['VS-AN-TREN-MAC-DINH-KHAC-0', GD, 'env(safe-area-inset-top, 0px)', 'env(safe-area-inset-top, 4px)'],
   ['BV-BO-CHUA-O-LOP-PHU-MEP-TREN-CAT-MINI', GD, '.cat-mini{ padding-top:calc(8px + var(--an-tren)); }', ''],
   ['BV-BO-CHUA-O-DAI-BAO-DON', BAO, 'margin:calc(8px + var(--an-tren)) 12px 0;', 'margin:8px 12px 0;'],
-  ['BV-BO-CHUA-O-DAI-QUANG-CAO', QC, 'margin:calc(12px + var(--an-tren)) 18px 0;', 'margin:12px 18px 0;'],
+  ['BV-BO-CHUA-O-DAI-QUANG-CAO', QC, '.dai-qc{ margin-top:calc(12px + var(--an-tren)); }', ''],
   ['VS-LOP-CO-DINH-MEP-TREN-MOI-KHONG-CHUA', GD, '.cat-mini{ padding-top', '.hop-ma-moi{ position:fixed; top:0; } .cat-mini{ padding-top'],
 ];
 const TRINH_DUYET = [
   ['VS-SCREEN-CONG-HAI-LAN-AN-TREN', GD, '.screen{ padding-top:calc(44px + var(--an-tren)); }', '.screen{ padding-top:calc(44px + var(--an-tren) * 2); }'],
   ['VS-CAT-MINI-CONG-HAI-LAN', GD, '.cat-mini{ padding-top:calc(8px + var(--an-tren)); }', '.cat-mini{ padding-top:calc(8px + var(--an-tren) * 2); }'],
   ['VS-DAI-BAO-DON-CONG-HAI-LAN', BAO, 'margin:calc(8px + var(--an-tren)) 12px 0;', 'margin:calc(8px + var(--an-tren) * 2) 12px 0;'],
-  ['VS-DAI-QUANG-CAO-LECH-AN-TREN', QC, 'margin:calc(12px + var(--an-tren)) 18px 0;', 'margin:calc(12px + var(--an-tren) + 3px) 18px 0;'],
+  ['VS-DAI-QUANG-CAO-LECH-AN-TREN', QC, 'margin-top:calc(12px + var(--an-tren));', 'margin-top:calc(12px + var(--an-tren) + 3px);'],
   ['VS-SCREEN-DUNG-MOT-NUA-AN-TREN', GD, '.screen{ padding-top:calc(44px + var(--an-tren)); }', '.screen{ padding-top:calc(44px + var(--an-tren) / 2); }'],
 ];
 

@@ -5,7 +5,7 @@
 /* ===== Khung (demo: body flex + .phone 480px). F1: từ 600px khung ở GIỮA, rộng tối đa 720px, hai bên nền thương hiệu (demo --pink-deep). ===== */
 :root{ --khung-rong:720px; }
 /* KH-IOS-WEB-4: vùng "tai thỏ" phía trên trong App iPhone (viewport-fit=cover → nội dung bắt đầu từ mép trên). Web thường = 0 → không đổi một điểm ảnh.
-   Mọi chỗ chừa vùng trên dùng var(--an-tren); dải báo đơn đứng trên cùng thì gán lại 0 cho .screens (bao_don.css) — chỉ cộng MỘT lần. */
+   Mọi chỗ chừa vùng trên dùng var(--an-tren); có dải báo đơn đứng trên cùng thì gán lại 0 cho .screens (luật ở tệp CSS của dải) — chỉ cộng MỘT lần. */
 :root{ --an-tren:env(safe-area-inset-top, 0px); }
 .screen{ padding-top:calc(44px + var(--an-tren)); }
 .cat-mini{ padding-top:calc(8px + var(--an-tren)); } /* hàng ô nhỏ dính mép trên của Menu: nền phủ tới mép, chỉ ô nhỏ xuống */
