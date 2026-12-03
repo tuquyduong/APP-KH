@@ -90,3 +90,5 @@ BÀI HỌC (người soát): bảng nhóm cần ca "đúng nhóm cho đúng màn
 5. **CHƯA KIỂM:** thao tác trên điện thoại thật + trình duyệt Zalo; nhóm của component dùng chung (PinSheet…) chưa phủ bằng ca; 19 khoá nghi chết (C5) chưa xác nhận; cổng `chay` ĐẠT còn chờ `## Bài thử cũ sửa` (A11).
 6. **GIT:** nhánh `viec/KH-ADMIN-2`, commit từ `1de82c2` tới `4580981` + commit trạng thái; chưa PR, chưa merge.
 7. **BÀI HỌC:** xem bảng "Bài học" ở trên.
+
+HEAD ĐÃ KIỂM: 4580981
