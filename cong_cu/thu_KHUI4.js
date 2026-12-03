@@ -49,7 +49,7 @@ function khoiNgoai(css) {
   k('A1 main.jsx nhập man_rong.css SAU mọi CSS khác và SAU App.jsx (luật màn rộng đè CSS của các màn)', iMr >= 0 && iMr === iCssCuoi && iMr > iApp, J({ iMr, iApp, iCssCuoi }));
   const ttr = boCT(docTho('src/components/ThanhTrenRong.jsx'));
   k('A1 thanh trên <header className="mr-tren" hidden> và chân trang <footer className="mr-chan" hidden> — dưới 1024 px trình duyệt tự ẩn', /<header className="mr-tren" hidden>/.test(ttr) && /<footer className="mr-chan" hidden>/.test(ttr));
-  k('A1 man_rong.css chỉ HIỆN thanh trên / chân trang (display:block trong @media)', /\.mr-tren\{display:block;/.test(cssG) && /\.mr-chan\{display:block;/.test(cssG));
+  k('A1 man_rong.css chỉ HIỆN thanh trên / chân trang (display:block trong @media)', /\.mr-tren\{display:block;/.test(cssG) && /\.mr-tren ~ \.screens \.mr-chan\{display:block;\}/.test(cssG));
   const app = boCT(docTho('src/App.jsx'));
   k('A2 App.jsx: thanh trên là con ĐẦU của .phone, cùng tab / chon / số món giỏ với thanh tab dưới, nút Mã thành viên → moQR',
     /<div className="phone">\s*<ThanhTrenRong tab=\{r\.tab \|\| tabCuoi\.current\} chon=\{chonTab\} soMon=\{demMon\(gio\)\} moQR=\{moQR\} \/>\s*<div className="screens" ref=\{khungCuon\}>/.test(app)
@@ -350,6 +350,10 @@ async function trinhDuyet(pw) {
     await mo(t, '/trangchu');
     const r = await doi(t, async () => { const x = await t.evaluate(() => { const tb = document.querySelector('.tabbar'), b = document.querySelector('.cms-bar'); return { tren: !!document.querySelector('.mr-tren'), tab: tb && getComputedStyle(tb).display, tabDinh: tb && tb.getBoundingClientRect().top, suaDay: b && b.getBoundingClientRect().bottom }; }); return !x.tren && x.tab === 'flex' && x.suaDay && x.suaDay <= x.tabDinh; });
     k('A6/A7 [1440] tắt hien.mr.tren: không thanh trên, thanh tab dưới hiện lại, thanh sửa nằm TRÊN thanh tab (không chồng)', r, J(await t.evaluate(() => ({ tren: !!document.querySelector('.mr-tren'), tab: getComputedStyle(document.querySelector('.tabbar')).display, tabDinh: document.querySelector('.tabbar').getBoundingClientRect().top, sua: document.querySelector('.cms-bar') && document.querySelector('.cms-bar').getBoundingClientRect().bottom }))));
+    // cuộn tới cuối: chân trang (bố cục website) không hiện → không gì bị thanh tab / thanh sửa che
+    await t.evaluate(() => { const s = document.querySelector('.screens'); s.scrollTop = s.scrollHeight; });
+    const c = await t.evaluate(() => { const e = document.querySelector('.mr-chan'); return e ? getComputedStyle(e).display : 'khong-co'; });
+    k('A6/A7 [1440] tắt hien.mr.tren: chân trang cũng ẩn (đi cùng thanh trên — không bị thanh tab / thanh sửa che)', c === 'none', c);
   });
 
   ca('admin-1440', { rong: 1440, cao: 900, dn: false }, async (t) => {
