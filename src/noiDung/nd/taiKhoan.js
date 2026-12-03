@@ -144,7 +144,7 @@ export const TAI_KHOAN = [
 
   // ── Hồ sơ (Thông tin cá nhân) ──
   cH('hs.tieuDe', 'Hồ sơ: tên màn', 'Thông tin cá nhân'),
-  cH('hs.phu', 'Hồ sơ: dòng dưới tên màn', 'Xưng hô, tên, địa chỉ và mã PIN'),
+  cH('hs.phu', 'Hồ sơ: dòng dưới tên màn', 'Xưng hô, tên và địa chỉ'),
   cH('hs.xh.t', 'Hồ sơ: tiêu đề thẻ xưng hô', 'Quán gọi bạn là'),
   cH('hs.xh.daLuu', 'Hồ sơ: báo đã lưu cách xưng hô', 'Đã lưu cách xưng hô'),
   kH('hs.xh.chu', 'Các cách xưng hô (anh, chị, cô, chú, bác, em, bạn)', 'tutinh', XUNG_HO_KHOA),
@@ -168,11 +168,11 @@ export const TAI_KHOAN = [
   dH('hs.dc.goiY', 'Hồ sơ: ghi chú dưới ô địa chỉ', 'Địa chỉ này dùng chung với quầy và được in trên hoá đơn. Để trống rồi lưu là xoá địa chỉ.'),
   cH('hs.dc.nut', 'Hồ sơ: nút Lưu địa chỉ', 'Lưu địa chỉ'),
   cH('hs.dc.daLuu', 'Hồ sơ: báo đã lưu địa chỉ', 'Đã lưu địa chỉ'),
-  cH('hs.bm.t', 'Hồ sơ: tiêu đề thẻ Bảo mật', 'Bảo mật'),
-  cH('hs.pin.t', 'Hồ sơ: dòng Mã PIN', 'Mã PIN'),
-  cH('hs.pin.phu', 'Hồ sơ: dòng phụ Mã PIN', '4 số · đặt hoặc đổi mã PIN của bạn'),
-  cH('hs.pin.nut', 'Hồ sơ: chữ bấm đặt / đổi PIN', 'Đặt / đổi ›'),
-  cH('hs.pin.ghiChu', 'Hồ sơ: ghi chú dưới Mã PIN', 'Nhân viên quán không xem được mã PIN của bạn.'),
+  cH('hs.bm.t', 'Hồ sơ: tiêu đề thẻ Bảo mật (KHÔNG CÒN DÙNG — đặt / đổi PIN chỉ ở Tài khoản › Mật khẩu & mã PIN)', 'Bảo mật'),
+  cH('hs.pin.t', 'Hồ sơ: dòng Mã PIN (KHÔNG CÒN DÙNG)', 'Mã PIN'),
+  cH('hs.pin.phu', 'Hồ sơ: dòng phụ Mã PIN (KHÔNG CÒN DÙNG)', '4 số · đặt hoặc đổi mã PIN của bạn'),
+  cH('hs.pin.nut', 'Hồ sơ: chữ bấm đặt / đổi PIN (KHÔNG CÒN DÙNG)', 'Đặt / đổi ›'),
+  cH('hs.pin.ghiChu', 'Hồ sơ: ghi chú dưới Mã PIN (KHÔNG CÒN DÙNG)', 'Nhân viên quán không xem được mã PIN của bạn.'),
   kH('hs.loi', 'Lời POS trả khi lưu hồ sơ không được', 'pos', 'POS › mã lỗi /toi'),
 
   // ── Hỗ trợ ──
