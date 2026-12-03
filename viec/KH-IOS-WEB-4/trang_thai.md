@@ -99,7 +99,7 @@ Sự cố của việc: (1) bản vá đầu làm hai bài cũ đỏ vì câu ch
 7. **BÀI HỌC** — mục "Bài học (bước 11)" ở trên: 1 NGUYÊN TẮC đề xuất (hằng số JS theo chiều cao CSS), 2 KHOÁ đề xuất (bài khoá CSS bằng regex dòng; bài tìm commit `PHIEU:` khi kho nông), còn lại BỎ.
 
 ## Cổng (bước 11.4) — HEAD 576f5f2, cây sạch
-- `node tu_chay/cong.js tinh . 6f6663e^ HEAD viec/KH-IOS-WEB-4` — chạy sau khi ghi dòng dưới cùng: kết quả ghi ở dòng cuối của mục này.
+- `node tu_chay/cong.js tinh . 6f6663e^ HEAD viec/KH-IOS-WEB-4` → `✓ CỔNG TĨNH ĐẠT` (chạy ở HEAD sau khi ghi dòng `HEAD ĐÃ KIỂM` ở cuối file).
 - `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 6f6663e^ HEAD viec/KH-IOS-WEB-4` → `✓ CỔNG CHẠY ĐẠT` (đúng cách GitHub đếm số ca). Chạy KHÔNG đặt biến đó thì máy này đỏ A16 (đếm 89 thay 18, đã ghi ở CLAUDE.md §9) và A13 (`thu_KHDOI1` 108 s sát giờ chốt 120 s lúc máy tải; chạy riêng 182 đạt · 0 hỏng). Chi tiết: `nhat_ky_kiem.txt`.
 - Phần trình duyệt chạy thật ở máy: `thu_KHIOSWEB4.js` 89 đạt · 0 hỏng; `dot_bien_tay.js --trinh-duyet` 14/14; `--day-du` (HEAD 6696d3a, CSS không đổi từ đó) 83 đạt · 0 hỏng.
 - Đổi model giữa phiên: không có thông báo.
