@@ -19,11 +19,11 @@ Gốc, chỉ Phần 1 (KHONG_TRINH_DUYET=1): 1 đạt ·  9 hỏng   (đếm t�
   ✗ ca tim-chu dừng giữa chừng — locator.waitFor: Timeout 6000ms exceeded.
 Đã vá, có Chromium:                  75 đạt · 0 hỏng   (sau vòng sửa 1 của /ra-soat; trước đó 71)
 Đã vá, KHONG_TRINH_DUYET=1:          30 đạt · 0 hỏng   (trước vòng sửa 1: 28)
-SỐ CA thu_KHADMIN2: 30
+SỐ CA cong_cu/thu_KHADMIN2.js: 30
 Lưu ý (người soát): trên gốc 4 ca Chromium đỏ vì thiếu selector `.cs-dau`; bằng chứng đỏ VÌ HÀNH VI sai thật là đột biến VS-CHU-MAN-CHI-THEO-BUT-HANH-VI (cách cũ: danh sách không theo màn) → 60 đạt · 12 hỏng có Chromium (dot_bien_tay.js --trinh-duyet).
 
 == cong_cu/thu_KHADMIN1.js (SỬA ca D5, phần trình duyệt — xem trang_thai.md › Câu hỏi 1) ==
 Bản CŨ của D5 trên code ĐÃ VÁ, có Chromium:  ✗ D5 "Chữ của màn này" = MỌI mục danh mục cùng `man` với phần tử đang hiện … — 165 ≠ 169   (172 đạt · 1 hỏng)
 Bản mới của D5 trên code ĐÃ VÁ, có Chromium: 173 đạt · 0 hỏng   (cùng số ca, đổi `=` thành `⊇`)
 Bản mới của D5 trên code gốc: xanh (điều kiện nhẹ hơn) → cần `## Bài thử cũ sửa` trong phiếu (A11).
-SỐ CA thu_KHADMIN1: 86
+SỐ CA cong_cu/thu_KHADMIN1.js: 86
