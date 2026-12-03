@@ -4,6 +4,7 @@ import Chu from '../components/Chu.jsx';
 import { dungCaiApp, Buoc, BUOC_ANDROID } from '../components/BangCaiApp.jsx';
 import { nd, ndAnh, ndDau } from '../noiDung/nd.js';
 import { moHopCai, duongAppStore } from '../caiApp.js';
+import { dangSua } from '../noiDung/khoNoiDung.js';
 
 // Trang /cai-app (KH-CAI-1 A9, mẫu cảnh 6) — đích của 2 mã QR in ở quầy (?may=iphone / ?may=android). Không cần đăng nhập.
 // Trang tự nhận máy bằng loaiMay (dungCaiApp); tham số ?may chỉ nằm ở đường dẫn (thống kê), KHÔNG quyết định gì — quét nhầm mã vẫn đúng.
@@ -16,7 +17,7 @@ export default function CaiApp({ vao }) {
   const ios = MAY_IOS.includes(loai);
   const daMo = useRef(false), daDi = useRef(false); // hai việc một lần RIÊNG: link có thể tới muộn (bản nội dung về sau lần vẽ đầu) — vẫn phải đi thẳng dù bảng đã mở
   useEffect(() => {
-    if (ios && link && !daDi.current) { daDi.current = true; location.replace(link); return; } // iPhone có link App Store → đi thẳng
+    if (ios && link && !daDi.current && !dangSua()) { daDi.current = true; location.replace(link); return; } // iPhone có link App Store → đi thẳng (trừ Chế độ sửa ở /admin: chủ quán còn phải sửa chữ của trang này)
     if (daMo.current || daDi.current) return;
     if (ios || loai === 'trinh-duyet-nho') { daMo.current = true; chamVao(); } // chưa có link / trình duyệt nhỏ → mở sẵn bảng hướng dẫn
   }, [loai, ios, link]);
