@@ -8,6 +8,7 @@ import Man, { NutQR } from '../components/Man.jsx';
 import TrangTai from '../components/TrangTai.jsx';
 import { Med } from '../components/BieuTuong.jsx';
 import { bam } from '../components/bam.js';
+import DongCaiApp from '../components/DongCaiApp.jsx';
 
 // Tài khoản theo demo (account): thẻ tên + 3 ô nhanh, nhóm "Của tôi" / "Cài đặt", đăng xuất.
 // Bỏ: Ví & Thẻ quà tặng (nạp / tặng thẻ → KH-MUA-1), Gia đình (sau khai trương), Thông báo & âm thanh, Quản trị (không thuộc app khách).
@@ -60,7 +61,8 @@ export default function TaiKhoan({ luu, klLuu, moDon, moQR, moHoSo, moHoTro, moT
             </div>
             <Chu k="tk.nhomCaiDat" as="div" className="acc-g" />
             <DongMenu bieuTuong="name" ten="tk.thongTin" phu="tk.thongTin.phu" chon={moHoSo} />
-            {ndHien('hien.tk.mk') && <DongMenu bieuTuong="name" ten="tk.mk" phu={khach.co_mat_khau === false ? 'tk.mk.phuChua' : 'tk.mk.phu'} chon={moMatKhau} />}
+            <DongCaiApp />
+            {ndHien('hien.tk.mk') &&<DongMenu bieuTuong="name" ten="tk.mk" phu={khach.co_mat_khau === false ? 'tk.mk.phuChua' : 'tk.mk.phu'} chon={moMatKhau} />}
             {coLienHe(LIEN_HE) && <DongMenu bieuTuong="chat" ten="tk.hoTro" phu="tk.hoTro.phu" chon={moHoTro} />}
             <Chu k="tk.dangXuat" as="div" className="acc-out" {...bam(dangXuat)} />
           </>
