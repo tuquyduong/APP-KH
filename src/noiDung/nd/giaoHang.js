@@ -31,6 +31,8 @@ export const GIAO_HANG = [
   tt('gh.diaChi.goiY', 'Ô số nhà, đường: chữ mờ trong ô', 'VD: 12 ngõ 74/3 Trường Chinh'),
   tt('gh.diaChi.ngan', 'Ô số nhà, đường: báo quá ngắn', 'Nhập số nhà, tên đường (ít nhất 3 ký tự)'),
   tt('gh.thieuSo', 'Ô số nhà, đường: nhắc thiếu số nhà (một lần)', 'Thêm số nhà (vd 12, 12A) để tài xế tìm đúng cửa và tính đúng phí — hoặc bấm nút lấy vị trí ở trên.'),
+  tt('gh.huyenCu', 'Ô số nhà, đường: nhắc chọn Phường / Xã mới khi có tên quận / huyện cũ', 'Địa chỉ có tên quận / huyện cũ — chọn Phường / Xã mới ở ô dưới để tính đúng phí.'),
+  { khoa: 'hien.gh.huyenCu', man: TT, ten: 'Hiện khối: nhắc chọn Phường / Xã mới khi ô đường có tên quận / huyện cũ', loai: 'battat', macDinh: true },
   tt('gh.phuong', 'Ô Phường / Xã: tên ô', 'Phường / Xã'),
   tt('gh.phuong.goiY', 'Ô Phường / Xã: chữ mờ trong ô', 'Gõ tên phường, kể cả tên cũ'),
   tt('gh.phuong.phu', 'Ô Phường / Xã: dòng nhỏ dưới ô', 'Hà Nội có 126 phường / xã mới từ 01.07.2025 — gõ tên cũ cũng tìm ra.'),

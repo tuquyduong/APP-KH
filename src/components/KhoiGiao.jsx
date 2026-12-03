@@ -8,7 +8,7 @@ import { baoPhiGiao } from '../api.js';
 import { bayGio } from '../bayGio.js';
 import { dinhDangGia } from '../dinhDang.js';
 import { buocGiao, conHan, dinhDangKm, docBaoPhi, dsDiaChiDaGiao, duocTra, ghepGhiChu, gioPhut, kiemNguoiNhan, viecLoiGiao } from '../giaoHang.js';
-import { chuChia, chuCu, coSoNha, dinhVi, sachDuong, docToaDo, DUONG_TOI_DA, DUONG_TOI_THIEU, duongBanDo, ghepDiaChi, lechXa, nhanChip, tachDiaChi, tenCuBiChia, tenDayDu, timPhuong } from '../diaChiGiao.js';
+import { boMaCuoi, chuChia, chuCu, coSoNha, coTenHuyenCu, dinhVi, sachDuong, docToaDo, DUONG_TOI_DA, DUONG_TOI_THIEU, duongBanDo, ghepDiaChi, lechXa, nhanChip, tachDiaChi, tenCuBiChia, tenDayDu, timPhuong } from '../diaChiGiao.js';
 import { layViTriGiao } from '../viTri.js';
 import { nd, ndDau, ndHien } from '../noiDung/nd.js';
 import Chu from './Chu.jsx';
@@ -46,8 +46,9 @@ export function dungGiao(kh, { veCaiDat = () => {} } = {}) {
     if (!kh || daDien.current) return;
     daDien.current = true;
     const t = tachDiaChi(kh.dia_chi);
-    datO((x) => ({ ...x, duong: x.duong || t.duong, phuong: x.phuong || t.phuong, ten: x.ten || String(kh.ten || ''), sdt: x.sdt || String(kh.sdt || '') }));
-    if (t.ma) datDv((d) => d || { ma: t.ma, gps: null });
+    const trong = !o.duong && !o.phuong && !dv; // khách đã gõ / chọn / định vị trước khi /toi về → không ghi đè, không "Đã định vị" theo mã hồ sơ
+    datO((x) => ({ ...x, ...(trong ? { duong: t.duong, phuong: t.phuong } : {}), ten: x.ten || String(kh.ten || ''), sdt: x.sdt || String(kh.sdt || '') }));
+    if (trong && t.ma) datDv({ ma: t.ma, gps: null });
   }, [kh]);
   const boBaoPhi = () => { luot.current++; datBp(null); datXacNhan(null); datDang(false); };
   const kiemHan = () => { if (bp && !conHan(bp, bayGio())) { boBaoPhi(); datHetHan(true); return false; } return true; };
@@ -175,6 +176,7 @@ export default function KhoiGiao({ g, veQuay }) {
   const { o, bp, loi, nguoi, dv } = g;
   const pos = ndDau('gh.pos');
   const coGps = ndHien('hien.gh.gps');
+  const nhacHuyen = ndHien('hien.gh.huyenCu') && !dv && !o.phuong && coTenHuyenCu(o.duong); // tên quận / huyện cũ trong ô đường, chưa chọn Phường, chưa định vị — nhắc, không chặn
   const chuaXacNhan = bp && bp.canXacNhan && g.xacNhan !== bp.ma;
   const banDo = dv ? duongBanDo((bp && bp.ghim) || dv.gps) : '';
   const oLoi = (k) => (loi && ((loi.viec === 'diaChi' && k === 'duong') || (loi.viec === 'nguoiNhan' && (k === 'ten' || k === 'sdt')))) || (k === 'duong' && g.thieuSo) || (bp && g.xacNhan === bp.ma && nguoi.loi === k);
@@ -212,12 +214,13 @@ export default function KhoiGiao({ g, veQuay }) {
           <Chu k="gh.diaChi" as="label" className="gh-bat" />
           {o_('duong', 'gh-dia-chi', { maxLength: DUONG_TOI_DA, placeholder: nd('gh.diaChi.goiY'), autoComplete: 'address-line1' })}
           {g.thieuSo && <BaoDong k="gh.thieuSo" lop="gh-bao-so" />}
+          {nhacHuyen && <BaoDong k="gh.huyenCu" lop="gh-bao-huyen" />}
         </div>
         <div className="pf-row"><Chu k="gh.phuong" as="label" /><OPhuong gt={o.phuong} chon={(p) => g.dat('phuong', p)} /></div>
         {chuaXacNhan && (bp.diaChiAhamove ? (
           <div className="gh-hieu">
             <Chu k="gh.hieu" as="small" />
-            <b {...pos}>{bp.diaChiAhamove}</b>
+            <b {...pos}>{boMaCuoi(bp.diaChiAhamove)}</b>
             <div className="gh-hieu-nut">
               <button type="button" className="gh-dung" onClick={g.xacNhanDung}><Ico ten="check" s={14} /><Chu k="gh.dung" /></button>
               <Chu k="gh.sua" as="button" type="button" className="gh-sua" onClick={g.sua} />
