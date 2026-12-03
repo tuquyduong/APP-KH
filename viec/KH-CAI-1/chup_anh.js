@@ -61,18 +61,22 @@ const SDT = '0901234567', URL_GOC = 'http://kh.test', GIO = '2026-12-03T02:00:00
     ['taikhoan_dong', 5, { ua: UA.android, hop: true, token: true }, '/taikhoan', null],
     ['taikhoan_da_cai', 5, { ua: UA.android, standalone: true, token: true }, '/taikhoan', null],
     ['dai_da_cai', 1, { ua: UA.android, hop: true }, '/trangchu', (t) => t.evaluate(() => window.dispatchEvent(new Event('appinstalled')))],
+    ['caiapp_android', 6, { ua: UA.android, hop: true }, '/cai-app', null],
+    ['caiapp_android_som', 6, { ua: UA.android }, '/cai-app', (t) => t.locator('.cai-t-nut').click()],
+    ['caiapp_iphone', 6, { ua: UA.ios }, '/cai-app', null],
+    ['caiapp_da_cai', 6, { ua: UA.android, standalone: true }, '/cai-app', null],
   ];
   for (const w of [360, 390, 430]) for (const [ten, , o, duong, lam] of CANH) await ca(w, o, duong, lam, ten);
 
   // Cảnh của mau.html (mẫu chủ quán duyệt): chụp khung điện thoại `.dt` của từng cảnh 1–5.
   const mau = await trinh.newPage({ viewport: { width: 1200, height: 1000 }, deviceScaleFactor: 2 });
   await mau.goto(pathToFileURL(path.join(__dirname, 'mau.html')).href);
-  for (const [i, id] of ['trang-chu', 'android', 'iphone', 'zalo', 'tai-khoan'].entries()) {
+  for (const [i, id] of ['trang-chu', 'android', 'iphone', 'zalo', 'tai-khoan', 'qr'].entries()) {
     await mau.evaluate((x) => { location.hash = x; }, id); await mau.waitForTimeout(250);
     await mau.locator(`#c-${id} .dt`).screenshot({ path: path.join(RA, `mau_canh${i + 1}_${id}.png`) });
   }
   // Ghép mẫu | App ở 390 cho từng cảnh có mẫu tương ứng (dải ↔ cảnh 1, bảng Android ↔ 2 (hộp Android do hệ điều hành vẽ — chỉ có bảng hướng dẫn), bảng iPhone ↔ 3, Zalo ↔ 4, Tài khoản ↔ 5).
-  const GHEP = [['dai_android', 'mau_canh1_trang-chu'], ['bang_ios', 'mau_canh3_iphone'], ['bang_zalo', 'mau_canh4_zalo'], ['taikhoan_dong', 'mau_canh5_tai-khoan']];
+  const GHEP = [['dai_android', 'mau_canh1_trang-chu'], ['bang_ios', 'mau_canh3_iphone'], ['bang_zalo', 'mau_canh4_zalo'], ['taikhoan_dong', 'mau_canh5_tai-khoan'], ['caiapp_android', 'mau_canh6_qr']];
   const b64 = (f) => 'data:image/png;base64,' + fs.readFileSync(path.join(RA, f + '.png')).toString('base64');
   const gh = await trinh.newPage({ viewport: { width: 900, height: 900 } });
   for (const [a, m] of GHEP) {
