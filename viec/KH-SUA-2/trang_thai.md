@@ -63,7 +63,7 @@ và làm B19 theo đó. HEAD của máy mang phiếu bản 1 (B19 "chờ") — c
 2. **B20** — "Lưu mật khẩu" rồi Back khi `PUT /toi/mat-khau` đang chạy → lỗi về muộn vẫn vào App: lỗi ở `DangNhap.jsx` `luuMk` (Cấm). Đề xuất 1 dòng: bỏ kết quả khi khách tạm đã xoá (màn đã rời) — cần cho phép sửa `DangNhap.jsx`.
 3. **Phiếu bản 2 chưa vào HEAD máy** (xem đầu tệp) — cần chủ quán gộp `6d446fd`. Chưa gộp thì `phieu.md` của HEAD vẫn ghi B19 "chờ"; việc đã làm B19 theo bản 2.
 4. **Bài cũ phải đổi theo chính các mục của phiếu** (phiếu không có `## Bài thử cũ sửa`; xin chat thêm vào phiếu, A11):
-   - đỏ trên gốc (hợp lệ): `thu_KHKHOP1` B6 (B7) · `thu_KHTOPPING1` C6 (băm `sw.js` mới, B3) · `thu_KHPWA1` A2 (B3; thêm 1 ca đỏ trên gốc, bỏ nhắc `/kiemkhop` ở 2 ca cũ) · `thu_KHND3c` (B19: E1 Hồ sơ 4 thẻ, `tk.thongTin.phu`, ngoại lệ A1 / D1 cho 5 khoá giữ).
+   - đỏ trên gốc (hợp lệ): `thu_KHKHOP1` B6 (B7) · `thu_KHTOPPING1` C6 (băm `sw.js` mới, B3) · `thu_KHPWA1` A2 (B3; thêm 1 ca đỏ trên gốc, bỏ nhắc `/kiemkhop` ở 2 ca cũ) · `thu_KHND3c` (B19: E1 Hồ sơ 4 thẻ, `tk.thongTin.phu`, ngoại lệ A1 / D1 cho 5 khoá giữ) · `thu_KHUI3b` B6 (B19: dòng phụ không còn "mã PIN"; ca Chromium, khi chạy toàn bộ `npm test` mới lộ).
    - **XANH cả trên gốc**: `thu_KHMUA1c` F1 / F3 — chỉ đổi đường vào đặt PIN (`/taikhoan/thongtin` → `/taikhoan/matkhau`, dòng "Đặt mã PIN") vì Hồ sơ không còn lối PIN; đường mới chạy được cả trên gốc nên không thể có ca đỏ. Cần `## Bài thử cũ sửa: thu_KHMUA1c`.
 
 ## Phát hiện (ngoài phạm vi / lưu ý)
