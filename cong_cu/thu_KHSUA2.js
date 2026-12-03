@@ -88,16 +88,16 @@ function thanhPhan(tep) {
 
   // ───────── B2, B3, B4, B6, B7 — nguồn ─────────
   const gio = docTho('src/pages/GioHang.jsx');
-  k('B2 nút xoá dòng giỏ (.cart-xoa) gắn data-nd bằng khoá gio.boMonAria (tên không chứa "xoa": thu_KHADMIN1 D7 quét khoá xoá / đăng xuất)', (gio.split('\n').find((l) => l.includes('className="cart-xoa"')) || '').includes("ndDau('gio.boMonAria')"));
+  k('B2 nút xoá dòng giỏ (.cart-xoa) gắn data-nd bằng khoá có sẵn gio.xoaAria (thu_KHADMIN1 D7: nằm trong nhóm KHÔNG xoá dữ liệu, chờ chủ quán quyết)', (gio.split('\n').find((l) => l.includes('className="cart-xoa"')) || '').includes("ndDau('gio.xoaAria')"));
   const sw = doc('public/sw.js');
   k('B3 sw.js: không còn nhắc /kiemkhop trong mã', !/kiemkhop/i.test(sw), (sw.match(/.*kiemkhop.*/i) || [''])[0].trim());
   k('B3 sw.js: /sw.js và /api vẫn đi thẳng mạng', /\/sw\.js/.test(sw) && /\^\\\/api/.test(sw));
   const qc = docTho('src/quangCao.js');
-  k('B4 quangCao.js: không còn ký tự ẩn (U+FE0F, U+200D) trong nguồn', !/[️‍]/.test(qc));
+  k('B4 quangCao.js: không còn ký tự ẩn (U+FE0F, U+200D) trong nguồn', !/[\uFE0F\u200D]/.test(qc));
   const vgSrc = docTho('src/voucherGio.js');
   k('B4 voucherGio.js: không còn ký tự ẩn U+FFFF trong nguồn (dùng mã thoát \\uFFFF)', !vgSrc.includes(String.fromCharCode(0xFFFF)) && /\\uFFFF/.test(vgSrc));
   k('B4 quangCao.js: regex dùng mã thoát \\uFE0F và \\u200D', /\\uFE0F/.test(qc) && /\\u200D/.test(qc));
-  k('B4 (K5) tachBieuTuong: "⏰ Giờ vàng" → ⏰ + chữ; "❤️ Quà" giữ U+FE0F; "👩‍⚕️ Khám" giữ chuỗi ghép ZWJ; không emoji → rỗng', bang(QC.tachBieuTuong('⏰ Giờ vàng'), { bieuTuong: '⏰', chu: 'Giờ vàng' }) && QC.tachBieuTuong('❤️ Quà').bieuTuong === '❤️' && QC.tachBieuTuong('👩‍⚕️ Khám').bieuTuong === '👩‍⚕️' && bang(QC.tachBieuTuong('Giờ vàng'), { bieuTuong: '', chu: 'Giờ vàng' }));
+  k('B4 (K5) tachBieuTuong: "⏰ Giờ vàng" → ⏰ + chữ; "❤\uFE0F Quà" giữ U+FE0F; "👩\u200D⚕\uFE0F Khám" giữ chuỗi ghép ZWJ; không emoji → rỗng', bang(QC.tachBieuTuong('⏰ Giờ vàng'), { bieuTuong: '⏰', chu: 'Giờ vàng' }) && QC.tachBieuTuong('❤\uFE0F Quà').bieuTuong === '❤\uFE0F' && QC.tachBieuTuong('👩\u200D⚕\uFE0F Khám').bieuTuong === '👩\u200D⚕\uFE0F' && bang(QC.tachBieuTuong('Giờ vàng'), { bieuTuong: '', chu: 'Giờ vàng' }));
   const mucDb = IDX.DANH_MUC.find((x) => x.khoa === 'ud.the.chipDb') || {};
   k('B6 ud.the.chipDb: tên mục nói cả thẻ chưa có hạng LẪN có hạng (chip hiện ở cả hai — UuDai.jsx)', (String(mucDb.ten).match(/có hạng/g) || []).length >= 2, mucDb.ten);
   const kkDau = docTho('src/pages/KiemKhop.jsx').split('\n').slice(0, 4).join('\n');
@@ -168,6 +168,9 @@ function thanhPhan(tep) {
   k('B22 DaNap (kèm PinBatBuoc) dựng theo napXong, không theo khối hien.nap.dn — đổi khối không gỡ bảng PIN', /\{napXong && <DaNap\b/.test(td) && !/\{daNap && <DaNap\b/.test(td));
   const dung = doc('src/dungDatDon.js');
   k('B9 dungBaoGia: báo giá lỗi → xoá báo giá cũ (cu.current = null)', /cu\.current = null/.test(dung));
+  // B8 (nguồn): hai lớp chặn số cũ khi giỏ không còn hỏi POS. KHÔNG thử được qua màn hình: GioHang dựng lại mỗi lần vào tab Giỏ (App.jsx `taiTab('giohang') &&`), bgCu mất → ca Chromium B8 xanh cả khi bỏ vá.
+  k('B8 (nguồn) lớp 1 — GioHang: ô voucher chỉ dùng báo giá cũ khi còn hỏi POS và không lỗi (`hoi && !loi ? bgCu`)', /const bgVc = bg \|\| \(hoi && !loi \? bgCu : null\)/.test(gio));
+  k('B8 (nguồn) lớp 2 — dungBaoGia: không hỏi POS (bat false) → bgCu trả null (`bgCu: bat ? cu.current : null`)', /bgCu: bat \? cu\.current : null/.test(dung));
   k('B13 dungBaoGia: không hỏi nữa (bat false) → huỷ lượt đuôi đang chờ (gop.current.huy())', /if \(!bat\) \{ gop\.current\.huy\(\);/.test(dung));
   const tt = doc('src/pages/ThanhToan.jsx');
   k('B23 ThanhToan: nút trả khoá khi mở sẵn Giao mà /giao/cai-dat chưa về (chonGiao && caiDat === null)', /chonGiao && caiDat === null/.test(tt));
@@ -199,7 +202,7 @@ async function trinhDuyet(pw) {
     await mo(t, '/giohang');
     await doi(t, async () => (await t.locator('#cart .cart-xoa').count()) === 2);
     const ds = await t.locator('#cart .cart-xoa').evaluateAll((es) => es.map((e) => e.getAttribute('data-nd')));
-    k('B2 mỗi nút .cart-xoa mang data-nd="gio.boMonAria" (Chế độ sửa thấy được)', ds.length === 2 && ds.every((x) => x === 'gio.boMonAria'), ds.join(','));
+    k('B2 mỗi nút .cart-xoa mang data-nd="gio.xoaAria" (Chế độ sửa thấy được)', ds.length === 2 && ds.every((x) => x === 'gio.xoaAria'), ds.join(','));
   });
 
   // B9 — báo giá lỗi rồi tính lại: không thoáng hiện số cũ mờ
@@ -242,7 +245,7 @@ async function trinhDuyet(pw) {
     k('B13 bấm + hai lần rồi xoá món cuối trong 600 ms → không gửi báo giá nào sau lần xoá (chỉ lượt đầu đã gửi)', soBg(S) - truoc === 1 && (await t.locator('#cart .empty-cart').count()) === 1, `${soBg(S) - truoc} lượt`);
   });
 
-  // B8 — đã báo giá, rồi giỏ không còn hỏi POS được (món hết) → không ô voucher nào tích
+  // B8 — đã báo giá, rồi giỏ không còn hỏi POS được (món hết) → không ô voucher nào tích. Ca này khoá hành vi NHÌN THẤY; hai lớp chặn được khoá ở phần nguồn (B8 lớp 1 / lớp 2) vì màn hình không tới được chúng.
   await may('b8', quay(), async ({ t, ctx, S }) => {
     const VC = [{ id: 7, code: 'VC7', kieu: 'tien', gia_tri: 5000, min_order: 0, giam_ship: 0, expires_at: '2026-11-25T23:59:59', mo_ta: 'Giảm 5.000đ' }];
     let hetMon = false;
