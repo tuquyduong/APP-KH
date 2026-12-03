@@ -82,7 +82,7 @@ function DongGio({ dong, i, gio, ds, doi, monLoi, xoa }) {
   const canhBao = loiPos || (monHet ? (mon ? nd('gio.hetHang') : nd('gio.khongCon')) : ''); // loiPos: POS vừa báo HET_HANG / MON_KHONG_BAN cho mã món này
   return (
     <div className="cart-item">
-      <button type="button" className="cart-xoa" aria-label={nd('gio.boMonAria')} {...ndDau('gio.boMonAria')} onClick={() => xoa(i)}><Ico ten="close" s={14} /></button>
+      <button type="button" className="cart-xoa" aria-label={nd('gio.xoaAria')} {...ndDau('gio.xoaAria')} onClick={() => xoa(i)}><Ico ten="close" s={14} /></button>
       <div className="cart-thumb" style={mon ? { background: bieuTuongMon(mon).bg } : undefined}>{mon ? <AnhMon mon={mon} s={40} phu /> : <Ico ten="package" s={28} />}</div>
       <div className="cart-info">
         <div className="cart-name" {...ndDau(mon ? 'gio.mon' : coMenu ? 'gio.ngungBan' : 'gio.mon')}>{mon ? mon.ten : coMenu ? nd('gio.ngungBan') : dong.ma}</div>
