@@ -33,7 +33,9 @@ Cặp ảnh ở `so_anh/duoi_1024/` (`_cu` = gốc, `_moi` = bản mới). Lý d
 | Hai cột: thẻ hội viên + Kế hoạch (trái) · khối Hôm nay (phải) | lưới 5fr 7fr | — |
 | 6 ô nhu cầu một hàng | 6 cột | — |
 | Món nổi bật 4 cột | 4 cột | — |
-| Mẹo video, tab Bán chạy / Ưu đãi, combo, mời bạn bè | không có | (a) khối chưa có trong App điện thoại (việc sau trong sổ) — phiếu cấm thêm khối |
+| Mẹo video | không có | (a) thẻ video hướng dẫn ẩn tới khi có video (sổ `TIEN_DO_APPKH.json` dòng 89, việc Kế hoạch) |
+| Mời bạn bè | không có | (a) việc sau KH-GT-1 (sổ dòng 846, chờ POS GIOI-THIEU-1) |
+| Tab Bán chạy / Ưu đãi, combo | không có | (a) hợp đồng `/api/kh` (`thiet_ke/HOP_DONG_API_KH.md`) chưa có số bán chạy / combo; App điện thoại cũng chưa có khối này — phiếu cấm thêm khối |
 
 ## Menu (2_may_tinh_menu.jpg ↔ app/_menu_1440.png, _1024.png)
 | Khối mẫu | App | Khác / lý do |
