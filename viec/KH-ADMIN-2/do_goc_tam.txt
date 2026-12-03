@@ -1,0 +1,28 @@
+Phần 1 — A. Bảng nhóm theo màn (src/noiDung/manNhom.js)
+  ✗ A1 src/noiDung/manNhom.js nạp được, xuất nhomCuaTrang / NHOM_THEO_TRANG / NHOM_MOI_MAN / timChu  — Cannot find module '/home/user/APP-KH/src/noiDung/manNhom.js' imported from /home/user/APP-KH/cong_cu/thu_KHADMIN2.js
+Phần 1 — B. Hàm tìm chữ (timChu)
+  ✗ B timChu có
+Phần 1 — C. Nguồn CheDoSua + CSS + chữ quản trị
+  ✗ A2 CheDoSua.jsx dùng nhomCuaTrang (nhóm theo màn đang đứng, đọc tuyến từ docDuongDan)
+  ✗ A3 CheDoSua.jsx dùng timChu cho ô Tìm chữ
+  ✗ B2 quy tắc 18px chỉ áp cho mũi tên: có `.cs-todo > span`, KHÔNG còn `.cs-todo span{font-size:18px}` đè giá trị
+  ✗ B2 giá trị dòng cắt MỘT dòng có "…" (ellipsis)
+  ✗ B1 đầu bảng đứng yên: .cs-dau sticky
+  ✗ B1 bảng danh sách cao ~85%
+  ✗ A3 chữ ô tìm (chuManTim, chuManKhongThay) nằm ở quanTri.js
+  ✓ A3 CheDoSua.jsx không thêm chữ tiếng Việt cứng (K10 — dòng nợ không tăng)
+Phần 2 — App thật trong Chromium
+  ✓ [360] màn Hỗ trợ khi chưa có liên hệ: KHÔNG có hàng liên hệ nào, KHÔNG có bút ht.dienThoai (trường hợp lỗi chủ quán gặp)
+  ✗ ca hotro-360 dừng giữa chừng  — locator.waitFor: Timeout 6000ms exceeded.
+  ✓ [hotro-360] trang không báo lỗi JS
+  ✓ [768] màn Hỗ trợ khi chưa có liên hệ: KHÔNG có hàng liên hệ nào, KHÔNG có bút ht.dienThoai (trường hợp lỗi chủ quán gặp)
+  ✗ ca hotro-768 dừng giữa chừng  — locator.waitFor: Timeout 6000ms exceeded.
+  ✓ [hotro-768] trang không báo lỗi JS
+  ✓ [1280] màn Hỗ trợ khi chưa có liên hệ: KHÔNG có hàng liên hệ nào, KHÔNG có bút ht.dienThoai (trường hợp lỗi chủ quán gặp)
+  ✗ ca hotro-1280 dừng giữa chừng  — locator.waitFor: Timeout 6000ms exceeded.
+  ✓ [hotro-1280] trang không báo lỗi JS
+  ✗ ca tim-chu dừng giữa chừng  — locator.waitFor: Timeout 6000ms exceeded.
+  ✓ [tim-chu] trang không báo lỗi JS
+  (chạy hết 27 giây — bộ kiểm cắt ở 120 giây)
+
+8 đạt · 13 hỏng
