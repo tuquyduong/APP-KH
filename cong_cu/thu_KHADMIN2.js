@@ -44,6 +44,20 @@ globalThis.document = { visibilityState: 'visible', addEventListener: () => {}, 
     k('C1(b) không có dòng tuyến thừa / gõ sai trong manNhom.js', thua.length === 0, thua.join(' | '));
     const lac = [...trongBang].filter((g) => !nhomDM.includes(g));
     k('C1(c) mọi nhóm trong manNhom.js có thật trong danh mục (không gõ sai)', lac.length === 0, `KHÔNG CÓ TRONG DANH MỤC: ${lac.join(' | ')}`);
+    // C1(e) ĐÚNG nhóm cho ĐÚNG màn (soát độc lập KH-ADMIN-2): mọi khoá danh mục viết thẳng trong tệp màn phải thuộc nhóm mà bảng gắn cho (các) tuyến dùng tệp đó
+    const TEP_MAN = { trangchu: ['TrangChu'], menu: ['Menu'], mon: ['TrangMon', 'MonTheoDuong'], giohang: ['GioHang'], thanhtoan: ['ThanhToan'], theodoi: ['TheoDoiDon'], uudai: ['UuDai'], hang: ['HangThanhVien'], thanhtoanthe: ['ThanhToan'], vi: ['ViTien'], napvi: ['ThanhToan'], doiqua: ['DoiQua'], quatoi: ['QuaCuaToi'], phieuqua: ['PhieuQua'], taikhoan: ['TaiKhoan'], thongtin: ['HoSo'], matkhau: ['MatKhauPin'], donhang: ['Don'], don: ['Don'], hotro: ['HoTro'], qr: ['ManQR'], dangnhap: ['DangNhap'], tracnghiem: ['TracNghiem'], tracnghiemlam: ['TracNghiemLam'], tracnghiemketqua: ['TracNghiemKetQua'], kehoach: ['KeHoach'], tienich: ['TienIch'] };
+    const manCua = new Map(DM.map((m) => [m.khoa, m.man]));
+    const theoTep = {};
+    for (const [t, ds] of Object.entries(TEP_MAN)) for (const f of ds) (theoTep[f] = theoTep[f] || []).push(t);
+    const lech = [];
+    for (const [f, ts] of Object.entries(theoTep)) {
+      const src = docTho(`src/pages/${f}.jsx`);
+      const duoc = new Set(ts.flatMap((t) => MN.nhomCuaTrang(t)));
+      const thieu = {};
+      for (const x of src.matchAll(/['"`]([A-Za-z][A-Za-z0-9]*(?:\.[A-Za-z0-9_]+)+)['"`]/g)) if (manCua.has(x[1]) && !duoc.has(manCua.get(x[1]))) (thieu[manCua.get(x[1])] = thieu[manCua.get(x[1])] || []).push(x[1]);
+      for (const [g, ks] of Object.entries(thieu)) lech.push(`${f}.jsx [${ts.join(',')}] thiếu nhóm "${g}" (vd ${ks[0]})`);
+    }
+    k('C1(e) mọi khoá danh mục viết thẳng trong src/pages/<màn>.jsx thuộc nhóm đã gắn cho tuyến của màn đó (gắn lệch → nêu tệp + nhóm thiếu)', lech.length === 0 && Object.keys(theoTep).length > 20, lech.join(' | '));
     k('A1 mỗi tuyến chỉ liệt kê nhóm một lần', Object.entries(MN.NHOM_THEO_TRANG).every(([, ds]) => new Set(ds).size === ds.length));
     const ht = MN.nhomCuaTrang('hotro');
     k('A2 nhomCuaTrang("hotro") → "Hỗ trợ" ĐẦU, "Khung chung" CUỐI', ht[0] === 'Hỗ trợ' && ht[ht.length - 1] === 'Khung chung', JSON.stringify(ht));
@@ -84,8 +98,8 @@ globalThis.document = { visibilityState: 'visible', addEventListener: () => {}, 
     k('B1 bảng danh sách cao ~85%', /max-height:\s*85%/.test(css));
     const qt = doc('src/noiDung/quanTri.js');
     k('A3 chữ ô tìm (chuManTim, chuManKhongThay) nằm ở quanTri.js', /chuManTim:/.test(qt) && /chuManKhongThay:/.test(qt));
-    const k10 = docTho('cong_cu/no_chu_cung.txt');
-    k('A3 CheDoSua.jsx không thêm chữ tiếng Việt cứng (K10 — dòng nợ không tăng)', !/CheDoSua\.jsx\s+[1-9]/.test(k10));
+    k('A3 CheDoSua.jsx không có chữ tiếng Việt viết thẳng (K10 — mọi chữ qua qt() ở quanTri.js)', !/[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(cd));
+    k('A3 dòng kết quả (role="button") bấm được bằng bàn phím Enter / Space', /role="button"[^>]*onClick=\{[^}]*\}\s*onKeyDown=\{[^}]*Enter/.test(cd));
   });
 
   console.log('Phần 2 — App thật trong Chromium');
@@ -223,9 +237,18 @@ globalThis.document = { visibilityState: 'visible', addEventListener: () => {}, 
       k('A3 chuỗi lạ → "Không thấy chữ nào"', await doi(t, async () => (await khoaHang(t)).length === 0 && /Không thấy chữ nào/.test(await t.locator('#sheetCms').textContent())));
       await t.locator('#sheetCms .cs-tim').fill('e');
       k('A3 gõ 1 ký tự → vẫn danh sách theo màn (chưa tìm)', await doi(t, async () => (await khoaHang(t)).length === dsMan.length));
+      await t.locator('#sheetCms .cs-tim').fill('ng');
+      k('A3 kết quả nhiều: chỉ vẽ tối đa 60 dòng + báo "Còn N mục nữa"', await doi(t, async () => { const n = (await khoaHang(t)).length; return n === 60 && /Còn \d+ mục nữa/.test(await t.locator('#sheetCms').textContent()); }), (await khoaHang(t)).length);
       await t.locator('#sheetCms .cs-tim').fill('email');
       await t.locator('#sheetCms [data-chu-man="ht.email"]').click();
       k('A3 chạm kết quả → bảng sửa của mục đó mở', await doi(t, async () => (await t.locator('[data-bang-sua="ht.email"]').count()) === 1));
+      await dongBang(t);
+      await moChuMan(t);
+      await t.locator('#sheetCms .cs-tim').fill('email');
+      await t.locator('#sheetCms [data-chu-man="ht.email"]').waitFor();
+      await t.locator('#sheetCms [data-chu-man="ht.email"]').focus();
+      await t.keyboard.press('Enter');
+      k('A3 bàn phím: tới dòng kết quả (Tab / focus) + Enter → bảng sửa mở', await doi(t, async () => (await t.locator('[data-bang-sua="ht.email"]').count()) === 1));
     });
     await trinh.close();
   }

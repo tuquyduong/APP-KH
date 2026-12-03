@@ -143,6 +143,7 @@ export default function CheDoSua({ di, ds }) {
   // nhóm chụp LÚC BẤM (bảng nổi che màn → lớp bút tính lại thành rỗng): nhóm của MÀN đang đứng (kể cả mục đang ẩn vì trống) + nhóm của bút đang thấy (manNhom.js)
   const moChuMan = () => datBang({ loai: 'chuMan', hoi: '', man: nhomCuaTrang(docDuongDan(window.location.pathname + window.location.search).trang, [...new Set(buts.map((b) => (MUC.get(b.khoa) || {}).man).filter(Boolean))]) });
   const moXemLai = async () => { await taiNhap(); datBang({ loai: 'xemLai' }); }; // đọc lại nháp: người khác có thể vừa lưu
+  const chamDong = (m) => (m.khoaBoi ? datTb(loiKhoa(m)) : moSua(m.khoa));
   const chamBut = (b) => (b.khoaBoi ? datTb(loiKhoa(MUC.get(b.khoa))) : moSua(b.khoa));
   const toiCho = (khoa) => {
     const el = phone.querySelector(`[data-nd="${CSS.escape(khoa)}"]`);
@@ -217,9 +218,10 @@ export default function CheDoSua({ di, ds }) {
           <div className="cs-h"><b>{qt('chuManTieu', { so: ds2.length })}</b><button type="button" onClick={() => datBang(null)}>{qt('dong')}</button></div>
           <input className="cs-in cs-tim" type="search" autoComplete="off" value={hoi} placeholder={qt('chuManTim')} aria-label={qt('chuManTim')} onChange={(e) => datBang((b) => ({ ...b, hoi: e.target.value }))} />
         </div>
-        <div className="cs-hint">{dangTim ? (ds2.length ? qt('chuManTimGoiY') : qt('chuManKhongThay')) : ds2.length ? qt('chuManPhu') : qt('chuManTrong')}</div>
+        <div className="cs-hint" role="status">{dangTim ? (ds2.length ? qt('chuManTimGoiY') : qt('chuManKhongThay')) : ds2.length ? qt('chuManPhu') : qt('chuManTrong')}</div>
         {hien.map((m) => (
-          <div className="cs-todo" key={m.khoa} data-chu-man={m.khoa} role="button" tabIndex={0} onClick={() => (m.khoaBoi ? datTb(loiKhoa(m)) : moSua(m.khoa))}>
+          <div className="cs-todo" key={m.khoa} data-chu-man={m.khoa} role="button" tabIndex={0} onClick={() => chamDong(m)}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); chamDong(m); } }}>
             <b>{m.khoaBoi ? '🔒 ' : nhap[m.khoa] ? '● ' : ''}{m.ten}</b><span>›</span>
             <small>{m.khoaBoi ? loiKhoa(m) : hienGiaTri(m, nhap[m.khoa] ? nhap[m.khoa].gia_tri : giaTriChay(m))}</small>
             {dangTim && <small className="cs-nhom">{m.man}</small>}

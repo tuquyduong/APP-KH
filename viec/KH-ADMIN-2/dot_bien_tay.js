@@ -27,6 +27,11 @@ const DS = [
   ['VS-TIM-PHAN-BIET-DAU', [[MN, 'ds.filter((m) => boDau(`${m.ten}', 'ds.filter((m) => (`${m.ten}']]],
   ['VS-TIM-MOT-KY-TU', [[MN, 'const TIM_TOI_THIEU = 2;', 'const TIM_TOI_THIEU = 1;']]],
   ['VS-TIM-CHI-THEO-TEN', [[MN, '${m.ten} ${m.man} ${m.khoa} ${m.khoaBoi', '${m.ten} ${m.khoaBoi']]],
+  // soát độc lập: bảng gắn LỆCH màn thật (nhóm có thật nhưng sai màn) · dòng kết quả mất bàn phím
+  ['VS-GIO-HANG-THIEU-NHOM-THANH-TOAN', [[MN, "giohang: ['Giỏ hàng', 'Thanh toán', 'Ưu đãi'],", "giohang: ['Giỏ hàng', 'Ưu đãi'],"]]],
+  ['VS-THEO-DOI-THIEU-NHOM-CHAO-MUNG', [[MN, "'Đã nạp (Theo dõi đơn chỉ nạp)', 'Chào mừng hội viên', 'Bảng PIN'],", "'Đã nạp (Theo dõi đơn chỉ nạp)', 'Bảng PIN'],"]]],
+  ['VS-QUA-CUA-TOI-THIEU-NHOM-KHO-QUA', [[MN, "quatoi: ['Quà của tôi', 'Kho quà (Đổi quà bằng điểm)'],", "quatoi: ['Quà của tôi'],"]]],
+  ['BV-DONG-KET-QUA-MAT-BAN-PHIM', [[CD, "onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); chamDong(m); } }}>", '>']]],
   // C2 (4) moChuMan chỉ theo bút (cách cũ)
   ['VS-CHU-MAN-CHI-THEO-BUT', [[CD, "man: nhomCuaTrang(docDuongDan(window.location.pathname + window.location.search).trang, [...new Set(buts.map((b) => (MUC.get(b.khoa) || {}).man).filter(Boolean))]) });", 'man: [...new Set(buts.map((b) => (MUC.get(b.khoa) || {}).man).filter(Boolean))] });']]],
   ['VS-NHOM-MOI-MAN-RONG', [[MN, "export const NHOM_MOI_MAN = ['Khung chung'];", 'export const NHOM_MOI_MAN = [];']]],
@@ -36,6 +41,9 @@ const DS = [
   ['BV-CSS-BO-DAU-BANG-DUNG-YEN', [[CSS, '.cs-dau{ position:sticky;', '.cs-dau{ position:relative;']]],
 ];
 const TRINH_DUYET = [
+  // cùng đột biến "chỉ theo bút" nhưng bằng chứng là HÀNH VI (Hỗ trợ trống không ra 7 mục ht.*), không chỉ marker nguồn
+  ['VS-CHU-MAN-CHI-THEO-BUT-HANH-VI', [[CD, "man: nhomCuaTrang(docDuongDan(window.location.pathname + window.location.search).trang, [...new Set(buts.map((b) => (MUC.get(b.khoa) || {}).man).filter(Boolean))]) });", 'man: nhomCuaTrang("khongthay", [...new Set(buts.map((b) => (MUC.get(b.khoa) || {}).man).filter(Boolean))]) });']]],
+  ['VS-CAT-60-DONG-BO', [[CD, 'ds2.slice(0, TIM_TOI_DA)', 'ds2']]],
   ['VS-DAU-BANG-DINH-SAI-CHO', [[CSS, 'top:-18px; z-index:2;', 'top:0; z-index:2;']]],
   ['BV-BANG-LAI-THAP', [[CSS, '#sheetCms .panel.day{ height:85%; }', '']]],
   ['VS-LOP-BANG-BO-DAY', [[CD, 'lop="cao day"', 'lop="cao"']]],

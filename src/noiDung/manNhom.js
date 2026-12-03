@@ -7,36 +7,36 @@ import { boDau } from '../menuLoc.js';
 export const NHOM_MOI_MAN = ['Khung chung'];
 
 const KE_HOACH = ['Kế hoạch', 'Kế hoạch › Việc của ngày', 'Kế hoạch › Lặp lại, nhắc, hạn', 'Kế hoạch › Việc quá hạn', 'Kế hoạch › Ngày cần nhớ', 'Kế hoạch › Ngày lễ và tiết khí'];
-const THE = ['Thẻ hội viên (khối thẻ dùng chung)', 'Chào mừng hội viên'];
+const THE = ['Thẻ hội viên (khối thẻ dùng chung)'];
 
 /** Tên tuyến (`trang` của DS_MAN) → các nhóm danh mục màn đó dùng. */
 export const NHOM_THEO_TRANG = {
   trangchu: ['Trang chủ', 'Kế hoạch › Ngày lễ và tiết khí'],
-  menu: ['Menu'],
-  mon: ['Trang món', 'Menu'],
-  giohang: ['Giỏ hàng'],
-  thanhtoan: ['Thanh toán', 'Bảng PIN'],
-  theodoi: ['Theo dõi đơn', 'Theo dõi đơn chỉ thẻ', 'Đã nạp (Theo dõi đơn chỉ nạp)', 'Bảng PIN'],
-  uudai: ['Ưu đãi', ...THE],
+  menu: ['Menu', 'Trang chủ'],
+  mon: ['Trang món', 'Menu', 'Trang chủ'],
+  giohang: ['Giỏ hàng', 'Thanh toán', 'Ưu đãi'],
+  thanhtoan: ['Thanh toán', 'Giỏ hàng', 'Bảng PIN'],
+  theodoi: ['Theo dõi đơn', 'Theo dõi đơn chỉ thẻ', 'Đã nạp (Theo dõi đơn chỉ nạp)', 'Chào mừng hội viên', 'Bảng PIN'],
+  uudai: ['Ưu đãi', 'Ví của tôi', 'Trang chủ', ...THE],
   hang: ['Hạng thành viên', ...THE],
   thanhtoanthe: ['Thanh toán thẻ', 'Thanh toán', 'Bảng PIN'],
   vi: ['Ví của tôi', 'Bảng chọn gói nạp', 'Bảng PIN sau nạp'],
   napvi: ['Thanh toán nạp', 'Thanh toán', 'Bảng PIN'],
   doiqua: ['Kho quà (Đổi quà bằng điểm)', 'Đã đổi quà'],
-  quatoi: ['Quà của tôi'],
-  phieuqua: ['Phiếu quà'],
+  quatoi: ['Quà của tôi', 'Kho quà (Đổi quà bằng điểm)'],
+  phieuqua: ['Phiếu quà', 'Kho quà (Đổi quà bằng điểm)'],
   taikhoan: ['Tài khoản', 'Hỗ trợ'],
   thongtin: ['Hồ sơ'],
-  matkhau: ['Mật khẩu & mã PIN'],
+  matkhau: ['Mật khẩu & mã PIN', 'Đăng nhập'],
   donhang: ['Đơn hàng'],
   don: ['Đơn hàng'],
   hotro: ['Hỗ trợ'],
   qr: ['Mã thành viên'],
-  dangnhap: ['Đăng nhập'],
+  dangnhap: ['Đăng nhập', 'Mật khẩu & mã PIN'],
   tracnghiem: ['Trắc nghiệm'],
   tracnghiemlam: ['Trắc nghiệm'],
   tracnghiemketqua: ['Trắc nghiệm'],
-  kehoach: KE_HOACH,
+  kehoach: [...KE_HOACH, 'Kế hoạch › Tiện ích'],
   tienich: [...KE_HOACH, 'Kế hoạch › Tiện ích'],
 };
 
