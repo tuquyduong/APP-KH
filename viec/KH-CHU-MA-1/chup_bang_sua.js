@@ -23,11 +23,11 @@ const neo1 = "const ANH_DIR = path.join(GOC, 'viec/KH-ADMIN-1/so_anh');";
 const neo2 = "    await anh(t, '390_trangchu_dang_sua');\n";
 if (!s.includes(neo1) || !s.includes(neo2)) { console.log('Không tìm thấy chỗ neo trong thu_KHADMIN1.js — bài thử đã đổi, sửa script này.'); process.exit(2); }
 s = s.replace(neo1, `const ANH_DIR = ${JSON.stringify(DICH)};`);
-s = s.replace(neo2, neo2 + `    await t.evaluate(() => { const el = document.querySelector('.today b'); if (el) el.setAttribute('data-nd', 'loiQuay.VI_KHONG_DU'); });
+s = s.replace(neo2, neo2 + `    await t.evaluate(() => { const el = document.querySelector('.today b'); if (el) { el.setAttribute('data-nd', 'loiQuay.VI_KHONG_DU'); el.style.opacity = '1'; } });
     await moBut(t, 'loiQuay.VI_KHONG_DU');
     await anh(t, 'bang_sua_loi_quay_390');
     await t.click('[data-bang-sua="loiQuay.VI_KHONG_DU"] .cs-h button');
-    await t.evaluate(() => { const el = document.querySelector('.today b'); if (el) el.setAttribute('data-nd', 'today.t'); });
+    await t.evaluate(() => { const el = document.querySelector('.today b'); if (el) { el.setAttribute('data-nd', 'today.t'); el.style.opacity = ''; } });
 `);
 fs.writeFileSync(f, s);
 const r = spawnSync(process.execPath, ['cong_cu/thu_KHADMIN1.js'], { cwd: NHAP, encoding: 'utf8', timeout: 500000, env: { ...process.env, LUU_ANH: '1' } });
