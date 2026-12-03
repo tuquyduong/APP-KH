@@ -9,7 +9,6 @@
   .screen{ padding:28px 0 64px; }
   .screen > .trong-man{ max-width:760px; margin:0 auto; }
   :is(#home, #catalog, #detail, #rewards, #account) > .trong-man{ max-width:1200px; padding:0 32px; }
-  .aurora-bg span{ transform:scale(3.2); transform-origin:top left; }
   /* thanh trên là con ĐẦU của .phone → bộ chọn anh em (~), không cần :has() (trình duyệt cũ / Zalo). Tắt hien.mr.tren → không có .mr-tren → thanh tab dưới, thanh sửa về như cũ. */
   .mr-tren ~ .tabbar{ display:none; }
   .mr-tren ~ .screens .screen .topbar :is(.qr-header-btn, .topbar-right){ display:none; }
