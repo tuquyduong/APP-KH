@@ -66,7 +66,18 @@ function thanhPhan(tep) {
     const co = KH.leCoQua();
     k('B1 đổi tên lễ có gợi ý quà (8/3, Tết, Trung thu) → vẫn có gợi ý quà theo tên mới', ['Ngày 8/3', 'Tết ta', 'Rằm Trung thu'].every((t) => co.includes(t)) && !co.includes('Quốc tế Phụ nữ'), co.join(', '));
     k('B1 mọi lễ có quà (6 lễ) vẫn khớp tên trong Ngày lễ sau khi đổi tên', KH.holList(homNay).filter((h) => co.includes(h.n)).length === 6, String(KH.holList(homNay).filter((h) => co.includes(h.n)).length));
-    ND.datBanNoiDung({ so_ban: 3, gia_tri: { 'kh.leDuong': [{ ngay: '8/3', ten: 'Lễ X' }, { ngay: '9/3', ten: 'Lễ Y' }, { ngay: '5/6', ten: 'Lễ mới' }], 'kh.leAmLich': [{ ngay: '1/1', ten: 'Tết A' }, { ngay: '2/1', ten: 'Tết A' }], 'kh.leQua': [{ ten: 'Lễ X' }, { ten: 'Tết A' }, { ten: 'Lễ mới' }, { ten: 'Không có' }] } });
+    // Nhắc lễ lưu theo MÃ (ra soát vòng 1): bật nhắc trước khi đổi tên → đổi tên xong vẫn bật, tắt được, không bật nhầm lễ khác.
+    dat0();
+    const ma83 = KH.holList(homNay).find((h) => h.n === 'Quốc tế Phụ nữ')?.ma, maTet = KH.holList(homNay).find((h) => h.n === 'Tết Nguyên đán')?.ma;
+    const khoNhac = khoGia();
+    KH.ghiKeHoach(KH.doiNhacLe(KH.doiNhacLe(KH.keHoachTrong(), ma83), maTet), khoNhac);
+    ND.datBanNoiDung({ so_ban: 3, gia_tri: { 'kh.leDuong': duong.map((x) => (x.ngay === '8/3' ? { ...x, ten: 'Ngày 8/3' } : x)), 'kh.leAmLich': am.map((x) => (x.ngay === '1/1' ? { ...x, ten: 'Tết ta' } : x)) } });
+    const nhacSau = KH.docKeHoach(khoNhac), batTen = KH.holList(homNay).filter((h) => nhacSau.leNhac[h.ma]).map((h) => h.n).sort().join();
+    k('B1 nhắc lễ đã bật vẫn còn sau khi đổi tên lễ ở /admin (khoá theo mã, không theo tên)', !!ma83 && !!maTet && batTen === 'Ngày 8/3,Tết ta', `${ma83} · ${maTet} → ${batTen}`);
+    k('B1 …và tắt / bật lại được bằng mã lễ sau khi đổi tên; mã lạ không ghi', !KH.doiNhacLe(nhacSau, ma83).leNhac[ma83] && KH.doiNhacLe(KH.keHoachTrong(), 'Lễ bịa').leNhac['Lễ bịa'] === undefined && KH.doiNhacLe(KH.keHoachTrong(), ma83).leNhac[ma83] === true);
+    const tienIch = doc('src/pages/TienIch.jsx');
+    k('B1 TienIch.jsx: nút nhắc lễ và công tắc dùng h.ma, không dùng h.n làm khoá', /leNhac\[h\.ma\]/.test(tienIch) && /doiNhac\(h\.ma\)/.test(tienIch) && !/leNhac\[h\.n\]/.test(tienIch) && !/doiNhac\(h\.n\)/.test(tienIch));
+    ND.datBanNoiDung({ so_ban: 4, gia_tri: { 'kh.leDuong': [{ ngay: '8/3', ten: 'Lễ X' }, { ngay: '9/3', ten: 'Lễ Y' }, { ngay: '5/6', ten: 'Lễ mới' }], 'kh.leAmLich': [{ ngay: '1/1', ten: 'Tết A' }, { ngay: '2/1', ten: 'Tết A' }], 'kh.leQua': [{ ten: 'Lễ X' }, { ten: 'Tết A' }, { ten: 'Lễ mới' }, { ten: 'Không có' }] } });
     k('B1 (K5) ngày /admin thêm mới (không có ở mặc định) và tên người dùng tự đặt: khớp theo tên như trước — gợi ý quà đúng, Tết A một lần, lễ lạ giữ nguyên chữ', bang(KH.leCoQua(), ['Lễ X', 'Tết A', 'Lễ mới', 'Không có']) && KH.holList(homNay).filter((h) => h.n === 'Tết A').length === 1 && KH.holList(homNay).some((h) => h.n === 'Lễ mới'), `${KH.leCoQua().join(' | ')} ‖ ${KH.holList(homNay).map((h) => h.n).join(', ')}`);
     dat0();
     k('B1 (K5) mặc định: leCoQua() giữ đúng 6 tên theo thứ tự', bang(KH.leCoQua(), ['Quốc tế Phụ nữ', 'Phụ nữ Việt Nam', 'Nhà giáo Việt Nam', 'Lễ Tình nhân', 'Tết Trung thu', 'Tết Nguyên đán']), KH.leCoQua().join(', '));
