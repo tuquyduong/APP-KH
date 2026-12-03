@@ -4,7 +4,7 @@
 import { nd } from '../noiDung/nd.js';
 import Chu from './Chu.jsx';
 
-const CAC_TAB = [
+export const CAC_TAB = [
   ['trangchu', 'nhA-tho', '#C98712'],
   ['menu', 'nhA-moc', '#23804A'],
   ['giohang', 'nhA-kim', '#7C8696'],
