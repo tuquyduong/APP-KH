@@ -96,7 +96,7 @@ function importCssTrongSrc() {
   const thieu = can.filter((f) => !nap.has(f));
   k('A3 CSS khung ⊇ mọi `import \'….css\'` trong src/**/*.{js,jsx} (main.jsx + trang + thành phần)', can.length >= 20 && !!kq && thieu.length === 0, `${can.length} tệp cần · thiếu: ${thieu.join(', ') || '(chưa có khung)'}`);
   const loiCss = [];
-  for (const f of (kq ? kq.tep : [])) { const ten = /\.([a-z][\w-]+)\s*[{,:]/.exec(docTho(f)); if (ten && !kq.css.includes('.' + ten[1])) loiCss.push(`${f} (.${ten[1]})`); }
+  for (const f of (kq ? kq.tep : [])) { const ten = /^\.([a-z][\w-]+)\s*[{,:.\s]/m.exec(docTho(f)); if (ten && !kq.css.includes('.' + ten[1])) loiCss.push(`${f} (.${ten[1]})`); }
   k('A3 NỘI DUNG css khung đủ: lớp đầu tiên của MỌI tệp trong tep có mặt trong css (tep đủ mà css cắt ngắn thì đỏ)', !!kq && kq.tep.length >= 30 && loiCss.length === 0, loiCss.slice(0, 4).join(', '));
   const mua = docTho('cong_cu/thu_KHMUA1b.js'), dm = /async function dungMay[\s\S]*$/.exec(mua);
   k('A3 dungMay lấy CSS từ cssNhuApp(), không đọc tay main.jsx / cssTron', !!dm && /cssNhuApp\(/.test(dm[0]) && !/cssTron/.test(mua) && !/matchAll\(\/import '\\\.\\\/\(giaoDien/.test(dm[0]));
