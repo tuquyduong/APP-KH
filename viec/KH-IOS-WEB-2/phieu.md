@@ -23,12 +23,20 @@ Nộp App iPhone 07.12: Apple bắt App có nút xoá tài khoản ngay trong Ap
 ## Nghiệm thu
 
 ### A. Trang Chính sách riêng tư `/chinh-sach-rieng-tu`
-- A1 Chép NGUYÊN `viec/KH-IOS-WEB-2/chinh_sach_v1.md` thành `src/noiDung/coDinh/chinh_sach_v1.md` (byte giống hệt; bài thử ghim sha256 của tệp này — sau khi gộp không ai được sửa).
-- A2 `src/chinhSach.js` (thuần, không React): `PHIEN_BAN_CHINH_SACH = 1`; bảng `{ 1: <nội dung v1 nhập bằng `?raw`> }`; hàm `khoiChinhSach(md)` → mảng khối `{ loai: 'h1'|'h2'|'p'|'li',
-  phan: [{ chu, dam }] }` hiểu ĐÚNG những gì tệp dùng: `# `, `## `, `- `, `**…**`, dòng trống tách đoạn, dòng liền nhau trong một đoạn = xuống dòng. Không thư viện, không
-  `dangerouslySetInnerHTML` (dựng phần tử React). Chữ lạ (vd `[Xoá tài khoản]`) để nguyên.
+- A1 Chép NGUYÊN `viec/KH-IOS-WEB-2/chinh_sach_v1.md` thành `src/noiDung/coDinh/chinh_sach_v1.md` (byte giống hệt; bài thử ghim sha256 — bản CUỐI chủ quán duyệt 03.12 07:35:
+  13 641 byte, sha256 `b4acdb0e8e3fbd6afa47612982d1c040c448c6cbc23dd64007e74b1e87f0a600` — bản 07:35 BỎ số điện thoại ở Điều 1 theo chủ quán 07:55; tệp đã đổi ở commit PHIEU 03.12 — máy chép LẠI nếu đã chép bản cũ; sau khi gộp không ai được sửa).
+- A2 `src/chinhSach.js` (thuần, không React): `PHIEN_BAN_CHINH_SACH = 1` (số này CHỈ trong mã, KHÔNG hiện trên trang); bảng `{ 1: <nội dung v1 nhập bằng `?raw`> }`;
+  hàm `khoiChinhSach(md)` → mảng khối `{ loai: 'h1'|'phu'|'mo'|'h2'|'p'|'li'|'hieuLuc', dong: [[{ chu, dam, nghieng }]] }` hiểu ĐÚNG những gì tệp dùng: `# `, `## `, `- `,
+  `**…**` (đậm), `*…*` (nghiêng — có thể chứa `**…**` → đậm nghiêng), dòng trống tách đoạn, dòng liền nhau trong một đoạn = xuống dòng. Khối riêng theo VỊ TRÍ / MẪU (không đoán chữ):
+  `phu` = đoạn ngay sau `#` mà cả đoạn là `*(…)*`; `mo` = các đoạn trước `##` đầu tiên (đoạn mở đầu); `hieuLuc` = đoạn bắt đầu `**Ngày có hiệu lực`. Không thư viện, không
+  `dangerouslySetInnerHTML` (dựng phần tử React). Chữ lạ để nguyên.
 - A3 `src/pages/ChinhSach.jsx` + tuyến `chinhsach` `/chinh-sach-rieng-tu` ở `src/duongDan.js` (KHÔNG cần đăng nhập, mở được cả khi chưa đăng nhập / trong khung iPhone; nút lùi về trang
-  trước, mở thẳng thì về Trang chủ). Đầu màn: tiêu đề danh mục; thân: khối A2. Chữ dễ đọc trên điện thoại 360 (≥ 15px thân, dòng ≤ ~70 ký tự trên máy tính).
+  trước, mở thẳng thì về Trang chủ). Đầu màn (thanh đầu + nút lùi + nền) GIỮ như các màn App khác; thân = khối A2 trình bày **KIỂU VĂN BẢN PHÁP LÝ** (chủ quán 03.12 07:33, giống bản
+  PDF chat iPhone gửi; mẫu đã xem: cảnh 3 trang https://claude.ai/artifact/AbSp1KanKYbA3sf6rU7iz8): **CHỮ CỦA APP** (Inter như mọi màn — chủ quán 07:55: chữ có chân "hơi nặng nề"),
+  thân 15px, dòng ~1,65, đậm 600, màu chữ chính App; `h1` + `h2` + ngày hiệu lực màu hồng đậm App; `h1` căn giữa đậm (chữ hoa như tệp); `phu` căn giữa nghiêng, chữ nhạt + đường kẻ mảnh màu viền App bên dưới; đoạn căn đều hai bên
+  (`text-align: justify`), đoạn `mo` thụt đầu dòng; `h2` "Điều X." đậm, cách trên rõ hơn đoạn thường; mục con `**2.1. …**` đậm (từ `**…**`); gạch đầu dòng dấu "–" thụt vào;
+  `hieuLuc` căn phải, đậm nghiêng, cách trên một khoảng. CÙNG một kiểu cho bảng nổi chính sách ở màn đăng ký (C1) và màn khách cũ (C4). Điện thoại 360 trước; máy tính dòng ≤ ~70
+  ký tự. Màu chữ chỉ từ demo (K9 — màu đường kẻ dùng biến / giá trị có trong demo). CSS lớp `csrt-` (D4).
 - A4 Lối vào: Tài khoản › nhóm Cài đặt thêm dòng "Chính sách riêng tư" (sau Hỗ trợ, LUÔN hiện — không phụ thuộc `coLienHe`); màn Hỗ trợ thêm dòng cuối "Chính sách riêng tư".
   Không công tắc ẩn (luật bắt buộc có — ghi lý do trong danh mục).
 - A5 **Thông tin quán ở màn Hỗ trợ** (chủ quán 02.12 19:09: lấy thông tin quán đã chốt với chat iPhone — cùng mục 1 của chính sách): (1) hàng MỚI "Đến quán" (khoá `ht.diaChi.t`)
@@ -81,14 +89,14 @@ Nộp App iPhone 07.12: Apple bắt App có nút xoá tài khoản ngay trong Ap
 - D4 CSS mới một tệp `src/giaoDien/chinh_sach.css`, lớp tiền tố `csrt-` / `xtk-` / `dy-` (KHÔNG dùng `cs-` — đã là lớp của Chế độ sửa / /admin); màu chỉ biến / giá trị có trong demo (K9) — đỏ nút xoá dùng màu cảnh báo có sẵn của App.
 
 ### E. Kiểm
-- E1 Bài MỚI `cong_cu/thu_KHIOSWEB2.js` (chạy cả `KHONG_TRINH_DUYET=1`; POS giả có ĐỦ ba cửa mới theo hai thư; khuôn `thu_KHMK1.js`). Ca thuần: `khoiChinhSach` trên v1 (đủ 12 mục h2,
+- E1 Bài MỚI `cong_cu/thu_KHIOSWEB2.js` (chạy cả `KHONG_TRINH_DUYET=1`; POS giả có ĐỦ ba cửa mới theo hai thư; khuôn `thu_KHMK1.js`). Ca thuần: `khoiChinhSach` trên v1 (1 `h1`, 1 `phu`, 2 `mo`, 1 `hieuLuc`, nghiêng `*…*` + đậm nghiêng lồng nhau đúng; đủ 12 mục h2,
   chữ đậm, gạch đầu dòng, không mất ký tự nào — ghép lại chữ = chữ tệp bỏ dấu md); sha256 `src/noiDung/coDinh/chinh_sach_v1.md` = sha của `viec/KH-IOS-WEB-2/chinh_sach_v1.md` = ghim;
   hàm quyết định hiện màn C3 (vắng khoá → không; null → có; 0 → có; 1 → không; 2 → không). Chromium: `/chinh-sach-rieng-tu` chưa đăng nhập mở được, đủ tiêu đề 12 mục; đăng ký: ô chưa đánh
   → nút mờ + dòng xám, mở bảng chính sách rồi đóng → chữ đã gõ còn, đánh dấu → gửi đúng `dong_y_chinh_sach: 1`; bước `ma` không gửi; `/toi` có `dong_y_phien_ban: null` → màn C3, Đồng ý →
   gọi `/toi/dong-y` đúng thân → màn đóng, KHÔNG hiện lại khi chuyển màn; "Để sau" → đăng xuất, số máy còn; vắng khoá → không màn; xoá TK: 404 → khối tạm đóng; đủ dòng "sẽ mất"; `chan` →
   không nút; có mật khẩu → ô mật khẩu; không mật khẩu → gửi mã; nút mờ tới khi đủ; lỗi `MAT_KHAU_SAI` hiện chữ POS; xoá xong → kho máy rỗng (cả `kh_sdt_may`), màn "Đã xoá"; Hỗ trợ: hàng không hiện chữ tên hàng (chỉ biểu tượng + giá trị, có `aria-label`), hàng địa chỉ dùng biểu tượng `pin`, có địa chỉ mặc định + link bản đồ đúng, `ht.zalo` = `https://zalo.me/abc` → link dùng nguyên, `ht.zalo` = số → `zalo.me/<số>` như cũ. Đỏ trên gốc.
 - E2 Đột biến tay `viec/KH-IOS-WEB-2/dot_bien_tay.js` ≥ 8, mỗi cái ĐỎ: ô đồng ý đánh sẵn · nút Hoàn tất bấm được khi chưa đánh · gửi `dong_y_chinh_sach` ở bước `ma` · màn C3 hiện khi vắng
-  khoá · màn C3 không hiện khi `null` · bỏ "Để sau" · xoá TK không xoá `kh_sdt_may` · nút xoá bấm được khi `chan` · sửa 1 ký tự tệp chính sách · bảng chính sách rời màn đăng ký.
+  khoá · màn C3 không hiện khi `null` · bỏ "Để sau" · xoá TK không xoá `kh_sdt_may` · nút xoá bấm được khi `chan` · sửa 1 ký tự tệp chính sách · bỏ nghiêng `*…*` · bỏ căn đều / bỏ căn phải ngày hiệu lực (trình duyệt) · bảng chính sách rời màn đăng ký.
 - E3 `npm test`, `--day-du`, cổng `tinh` + `chay` (`KHONG_TRINH_DUYET=1`) ĐẠT; ảnh 360 + 768 của 4 màn mới vào `viec/KH-IOS-WEB-2/so_anh/`; `trang_thai.md` + `HEAD ĐÃ KIỂM: <SHA>` trước `/ra-soat`.
 - E4 Bài cũ chỉ đổi PHẦN TRÌNH DUYỆT (vd ca đăng ký của `thu_KHMK1` phải đánh dấu ô mới) → máy ghi `## Câu hỏi` xin chủ quán thêm `## Bài thử cũ sửa` (đừng tự thêm ca để cổng đổi màu).
 
