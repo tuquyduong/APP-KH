@@ -51,4 +51,52 @@ Câu lỗi là `Error.message` đi qua nhiều màn (toast, dòng lỗi, bảng 
 ## Gắn manNhom khi gộp (A4)
 `src/noiDung/manNhom.js` CHƯA có ở nhánh này (KH-ADMIN-2 chưa gộp). Lúc gộp, chat gắn: nhóm `man: 'Báo lỗi từ quầy'` thuộc MỌI tuyến khách (hiện ở "Chữ của màn này" của mọi màn) và tìm được ở ô "Tìm chữ"
 (toàn danh mục). Bài `thu_KHADMIN2` sẽ đỏ nếu thiếu. Trước khi gộp, trên nhánh này `CheDoSua.jsx:143` chỉ liệt kê các `man` có chữ trên màn — nên ô chưa tới được bằng bút; ảnh bảng sửa chụp qua `chup_bang_sua.js` (gắn tạm `data-nd` trong bản sao nháp).
-Mục KH-ADMIN-2 / KH-IOS-WEB-2 / KH-SUA-2 chạy song song: việc này CHỈ sửa `dinhDang.js` (thân `loiTheoCode` + 1 dòng nhập), `nd/index.js` (1 nhập + 1 nối), tệp mới `nd/loiQuay.js` — không đụng `api.js`, `nd/khungChung.js`.
+Chạy song song với KH-ADMIN-2 / KH-IOS-WEB-2 / KH-SUA-2: việc này CHỈ sửa `dinhDang.js` (thân `loiTheoCode` + 1 dòng nhập), `nd/index.js` (1 nhập + 1 nối), tệp mới `nd/loiQuay.js` — không đụng `api.js`, `nd/khungChung.js`.
+
+## Soát độc lập `/ra-soat` — vòng 1 (agent độc lập; báo cáo dẫn lại, đã rút gọn câu chữ)
+KHÔNG ĐẠT (hồ sơ + phạm vi; code `loiTheoCode` đúng, không chặn nhầm khách). Agent đã chạy lại: `thu_KHCHUMA1.js` 22 / 35 đạt · 0 hỏng, `dot_bien_tay.js` bắt hết.
+- Lỗi 1: bảng A1 trỏ "xem Phát hiện 1" mà chưa có mục `## Phát hiện`; 17 mã báo giá khách vẫn thấy lời quầy (`datDon.js:72-73`) nhưng chưa có ô → **đã thêm mục `## Phát hiện` (1)**.
+- Lỗi 2: `loiApi` dùng chung cho `goiKho` (`api.js:30,108`) → ô gõ cho khách lọt sang /admin → **Phát hiện 2** (`api.js` bị Cấm).
+- Lỗi 3: chỉ đường 🔒 "sửa ở POS" của câu lỗi đặt đơn còn cũ → **Phát hiện 3**.
+- Lỗi 4: tên mục `MAT_KHAU_SAI` quá dài → **đã sửa** (tên gọn, ghi chú vào `goiY`, `loiQuay.js`).
+- Nghi ngờ đã xử lý: thêm ca mã lạ `__proto__` / `constructor` / `toString` / số / đối tượng; `KH_TOKEN_SAI` hạ còn "gần như không hiện"; thêm `goiY` nối ô `loi.*` ↔ `loiQuay.*`; ghi vì sao không `data-nd` (mục §11 trên); `NhanMa.jsx:42` → Phát hiện 4.
+- NGHIỆM THU của agent: 8/8 mục có bằng chứng (A1 có điều kiện lỗi 1 — đã vá). Chưa soát được: hành vi POS thật; `CAN_TEN` ở `MatKhauPin.jsx:41`.
+
+## Nghiệm thu — từng mục, một dòng + bằng chứng
+- A1 bảng mã: mục "A1" trên (81 + 25 = 106 mã `ma_loi`); ca `A1` ×2 trong `cong_cu/thu_KHCHUMA1.js`.
+- A2 nhóm danh mục mới: `src/noiDung/nd/loiQuay.js` (81 mục, `man` "Báo lỗi từ quầy", `toiDa` 200); ca `A2` ×6 + `kiemDanhMuc` xanh.
+- A3 thứ tự (1)→(5): `src/dinhDang.js` thân `loiTheoCode`; ca `A3` (đủ 5 nhánh, ô chỉ dấu cách, ô có `{…}`, mã lạ không ném, mỗi ô "sống").
+- A4 /admin: mục dùng khuôn chung (không sửa bảng sửa); "Gắn manNhom khi gộp" ở trên; ảnh `so_anh/bang_sua_loi_quay_390.png`.
+- A5 / K5 luồng hợp lệ không đổi: ca `A5/K5` (mọi mã hợp đồng, ô trống → như cũ) + ca Chromium "ô trống" / "ô của mã khác"; ca "chữ POS trong dữ liệu không nhắc `loiQuay`"; `api.js` không đổi.
+- K1: `cong_cu/thu_KHCHUMA1.js` — ĐỎ trên gốc (26 đạt · 9 hỏng, `bang_chung_do.txt`), xanh sau vá: thuần 22 · 0 hỏng, có Chromium 35 · 0 hỏng.
+- K2: `viec/KH-CHU-MA-1/dot_bien_tay.js` — 9 đột biến thuần + 1 Chromium, đối chứng XANH, mỗi cái ĐỎ (bảng dưới).
+- K3: `npm test` 80 · 0 hỏng (lần đầu có 1 hỏng ở `thu_KHND3e.js` do kho nông — xem Bài học); `--day-du` 83 đạt · 0 hỏng; cổng `tinh` / `chay` — dòng ở cuối; ảnh 390: `so_anh/loi-quay-truoc-390.png`, `loi-quay-sau-390.png`, `bang_sua_loi_quay_390.png`; `bang_chung_do.txt` (SỐ CA 22).
+
+## Bảng chỗ vá → đột biến (`dot_bien_tay.js`; không dùng `dot_bien.py` — việc chỉ đổi `src/`, cổng A18 chỉ áp `server/`, `client/src/`)
+| Chỗ vá | Đột biến (đều ĐỎ) |
+|---|---|
+| Thứ tự (2) ô trước (3) lời quầy — `dinhDang.js` | `VS-DOI-THU-TU-O-VA-LOI-QUAY` (3 hỏng) |
+| `.trim()` ô — `dinhDang.js` | `VS-KHONG-TRIM-O` (2) |
+| Chỉ tra ô cho mã có ô — `MA_LOI_QUAY.has` | `VS-TRA-O-CHO-MOI-MA` (4) |
+| Nhánh không-code → `loi.LOI_MAY_CHU` | `VS-KHONG-CODE-DUNG-LOI-CHUNG` (1), `BV-BO-NHANH-KHONG-CODE` (1) |
+| Tên mục "trống = dùng lời của quầy" | `VS-TEN-MUC-MAT-CHU-TRONG` (1) |
+| Ô không có chỗ điền `{bien}` | `VS-MUC-CO-CHO-DIEN` (6) |
+| Nối nhóm vào danh mục — `nd/index.js` | `BV-BO-NHOM-KHOI-DANH-MUC` (12) |
+| Có ô cho `VI_KHONG_DU` | `BV-BO-MA-VI-KHONG-DU` (3) |
+| Ô tới màn hình khách (Chromium, `--trinh-duyet`) | `VS-O-KHONG-DEN-MAN-HINH` (5) |
+
+## Báo cáo 7 mục
+1. **VIỆC** KH-CHU-MA-1 — câu báo lỗi quầy trả về, sửa được ở /admin theo từng mã lỗi (trống = lời quầy).
+2. **ĐÃ SỬA** `src/noiDung/nd/loiQuay.js` (mới, 81 ô, tập `MA_LOI_QUAY`) · `src/noiDung/nd/index.js` (1 nhập + 1 nối) · `src/dinhDang.js` (thân `loiTheoCode` + 1 dòng nhập). Không đụng `api.js`, `khungChung.js`, `datDon.js`.
+3. **BÀI THỬ** `cong_cu/thu_KHCHUMA1.js` 22 (không trình duyệt) / 35 (có Chromium) · `dot_bien_tay.js` 10 đột biến đều bị bắt · `npm test` 80 · 0 hỏng · `--day-du` 83 · 0 hỏng.
+4. **ĐÃ RÀ K4** `loiTheoCode` chỉ có một chỗ gọi (`api.js:30` qua `loiApi`); mọi `e.code ===` rẽ theo mã, không theo chữ; đường lời quầy KHÔNG qua `loiTheoCode`: báo giá (Phát hiện 1), `goiKho` (Phát hiện 2), `NhanMa.jsx:42` (Phát hiện 4).
+5. **CHƯA KIỂM** POS thật (chỉ POS giả theo hợp đồng); ô chưa tới được ở /admin bằng bút / "Chữ của màn này" trước khi KH-ADMIN-2 gắn `manNhom` (ảnh bảng sửa chụp qua bản sao nháp); không thử trên điện thoại thật; `thu_KHDOI1.js` một lần đỏ 2 ca khi chạy tổng nhưng xanh (182) khi chạy riêng và ở lần chạy tổng sau — chưa rõ nguyên nhân (nghi chạm giờ chờ khi máy tải nặng; không đụng `datDon.js` / đổi quà).
+6. **GIT** nhánh `viec/KH-CHU-MA-1`, commit từng file, chưa merge, không PR.
+7. **BÀI HỌC** — mục dưới.
+
+## Bài học
+- **KHOÁ (đề xuất, ngoài Phạm vi `tu_chay/` / bài cũ)** — bài thử đọc lịch sử git cũ (`git show <SHA cũ>:…`, vd `thu_KHND3e.js` dùng `fe752c3`) đỏ ở kho NÔNG (`git rev-parse --is-shallow-repository` = true): lần đầu `npm test` 79 · 1 hỏng, sau `git fetch --unshallow` xanh. Đề xuất: bài đó in "BỎ QUA — kho nông" khi kho nông (hoặc hook mở phiên tự `--unshallow`). Ca đỏ: chạy bài ở bản nông. Máy KHÔNG tự sửa.
+- **NGUYÊN TẮC (đề xuất `KHUON_LOI.md` K9)** — gắn chữ ghi đè vào hàm DÙNG CHUNG thì kê mọi cửa vào hàm đó: `loiApi` phục vụ cả khách (`goi`) lẫn quản trị (`goiKho`) nên ô "chữ cho khách" lọt sang /admin (soát bắt, Phát hiện 2). Dấu hiệu: hàm chung có ≥ 2 người gọi khác vai. Chặn: `grep` người gọi trước khi chọn chỗ gắn.
+- **NGUYÊN TẮC** — hồ sơ không được trỏ tới mục không tồn tại ("xem Phát hiện 1" khi chưa có mục) — soát bắt. Có thể thành KHOÁ: bài `grep "Phát hiện [0-9]"` trong `trang_thai.md` mà thiếu `## Phát hiện` thì đỏ. Đề xuất cho chat soát.
+- **BỎ** — người gác chặn lệnh nhắc "TOKEN" / "process.env" trước khi commit tệp, chặn `sed -i`, chặn lệnh ghép script: skill đã dặn sẵn, làm theo; không thêm luật.
+- **Dọn** — chưa thấy lời dặn trong `KHUON_LOI.md` đã có phép kiểm làm thay; `KHUON_LOI.md` không đổi.
