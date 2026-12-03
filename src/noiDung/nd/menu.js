@@ -77,7 +77,7 @@ export const MENU = [
   cG('gio.rong.t', 'Giỏ trống: dòng đậm', 'Giỏ hàng đang trống'),
   cG('gio.rong.s', 'Giỏ trống: dòng phụ', 'Chọn một món trà hợp tiết trời hôm nay nhé'),
   cG('gio.rong.nut', 'Giỏ trống: nút (mở Menu)', 'Xem Menu'),
-  cG('gio.boMonAria', 'Giỏ hàng: nút bỏ món khỏi giỏ (máy đọc màn hình)', 'Xoá món'),
+  cG('gio.xoaAria', 'Giỏ hàng: nút xoá món (máy đọc màn hình)', 'Xoá món'),
   cG('gio.hetHang', 'Giỏ hàng: cảnh báo món hết hàng', 'Hết hàng'),
   cG('gio.khongCon', 'Giỏ hàng: cảnh báo món không còn trong menu', 'Không còn trong menu'),
   cG('gio.ngungBan', 'Giỏ hàng: tên món đã ngừng bán', 'Món đã ngừng bán'),
