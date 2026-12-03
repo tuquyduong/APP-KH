@@ -1,5 +1,5 @@
-// TRANG TẠM, CÔNG KHAI (chủ quán chốt 31.10): /kiemkhop cho chủ quán xem App KH cần gì từ POS và POS đã có gì thật.
-// Việc KH-ADMIN-1 (sau khai trương) chuyển trang này vào /admin và XOÁ đường dẫn công khai /kiemkhop (duongDan.js, main.jsx).
+// Trang nội bộ trong khu quản trị: /admin/kiemkhop (vào qua QuanTri.jsx) cho chủ quán xem App KH cần gì từ POS và POS đã có gì thật.
+// Đường công khai /kiemkhop đã đóng (duongDan.js) — khách không thấy trang này.
 // Chỉ ĐỌC: mỗi cửa GET một lần mỗi lần mở / bấm "Kiểm lại"; không POST/PUT, không gọi theo giờ, không hiện hay lưu dữ liệu khách.
 import { useEffect, useState } from 'react';
 import { docToken, layHang, layGioVang, layGioHoatDong, layToi, layMenu, layDiem, layVoucher, layDon, layChiTietDon, layChuongTrinh, layQuangCao, layGoiNap, layVi, layCaiDatGiao } from '../api.js';
