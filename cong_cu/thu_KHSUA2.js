@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// THỬ KH-SUA-2 — gom lỗi nhỏ (21 mục B1–B23; B11, B12, B19, B20 KHÔNG làm — xem trang_thai.md `## Câu hỏi`). Ca đặt tên theo mục: `B1 …`, `B9 …`.
+// THỬ KH-SUA-2 — gom lỗi nhỏ (21 mục B1–B23; B11, B12, B20 KHÔNG làm — xem trang_thai.md `## Câu hỏi`). Ca đặt tên theo mục: `B1 …`, `B9 …`.
 // Phần 1 (luôn chạy, kể cả KHONG_TRINH_DUYET=1): hàm thuần nạp thẳng (kehoach, datDon, voucherGio, quangCao, nd) + đọc nguồn + dựng thành phần bằng react-dom/server.
 // Phần 2: App thật trong Chromium 390×844 (máy dựng của thu_KHMUA1b.js) cho mục giao diện / thời điểm: B2, B5, B8, B9, B13, B17, B22, B23.
 // Chạy: node cong_cu/thu_KHSUA2.js → dòng cuối "n đạt · m hỏng". Không có Playwright / KHONG_TRINH_DUYET=1 → phần 2 BỎ QUA (không tính hỏng).
@@ -94,6 +94,8 @@ function thanhPhan(tep) {
   k('B3 sw.js: /sw.js và /api vẫn đi thẳng mạng', /\/sw\.js/.test(sw) && /\^\\\/api/.test(sw));
   const qc = docTho('src/quangCao.js');
   k('B4 quangCao.js: không còn ký tự ẩn (U+FE0F, U+200D) trong nguồn', !/[️‍]/.test(qc));
+  const vgSrc = docTho('src/voucherGio.js');
+  k('B4 voucherGio.js: không còn ký tự ẩn U+FFFF trong nguồn (dùng mã thoát \\uFFFF)', !vgSrc.includes(String.fromCharCode(0xFFFF)) && /\\uFFFF/.test(vgSrc));
   k('B4 quangCao.js: regex dùng mã thoát \\uFE0F và \\u200D', /\\uFE0F/.test(qc) && /\\u200D/.test(qc));
   k('B4 (K5) tachBieuTuong: "⏰ Giờ vàng" → ⏰ + chữ; "❤️ Quà" giữ U+FE0F; "👩‍⚕️ Khám" giữ chuỗi ghép ZWJ; không emoji → rỗng', bang(QC.tachBieuTuong('⏰ Giờ vàng'), { bieuTuong: '⏰', chu: 'Giờ vàng' }) && QC.tachBieuTuong('❤️ Quà').bieuTuong === '❤️' && QC.tachBieuTuong('👩‍⚕️ Khám').bieuTuong === '👩‍⚕️' && bang(QC.tachBieuTuong('Giờ vàng'), { bieuTuong: '', chu: 'Giờ vàng' }));
   const mucDb = IDX.DANH_MUC.find((x) => x.khoa === 'ud.the.chipDb') || {};
@@ -160,6 +162,8 @@ function thanhPhan(tep) {
   k('B19 PinSheet.jsx KHÔNG xoá: Mật khẩu & mã PIN, Thanh toán, Đổi quà còn dùng', fs.existsSync(path.join(GOC, 'src/components/PinSheet.jsx')) && ['src/pages/MatKhauPin.jsx', 'src/pages/ThanhToan.jsx', 'src/pages/DoiQua.jsx'].every((f) => /<PinSheet\b/.test(docTho(f))));
   ND.datBanNoiDung(null);
   k('B19 tk.thongTin.phu bỏ chữ "mã PIN" (Xưng hô, địa chỉ)', !/PIN/i.test(ND.nd('tk.thongTin.phu')) && /địa chỉ/.test(ND.nd('tk.thongTin.phu')), ND.nd('tk.thongTin.phu'));
+  k('B19 hs.phu (dòng dưới tên màn Hồ sơ) không còn nhắc "PIN" mà vẫn nói xưng hô, tên, địa chỉ', !/PIN/i.test(ND.nd('hs.phu')) && /Xưng hô/.test(ND.nd('hs.phu')) && /địa chỉ/.test(ND.nd('hs.phu')), ND.nd('hs.phu'));
+  k('B19 mục danh mục không còn dùng (hs.bm.t, hs.pin.*) ghi rõ "KHÔNG CÒN DÙNG" ở tên mục — admin khỏi sửa nhầm', ['hs.bm.t', 'hs.pin.t', 'hs.pin.phu', 'hs.pin.nut', 'hs.pin.ghiChu'].every((x) => /KHÔNG CÒN DÙNG/.test((IDX.DANH_MUC.find((m) => m.khoa === x) || {}).ten || '')));
   k('B19 khoá danh mục chỉ Hồ sơ dùng vẫn GIỮ (bản /admin đã lưu không mất): hs.bm.t, hs.pin.t / phu / nut / ghiChu', ['hs.bm.t', 'hs.pin.t', 'hs.pin.phu', 'hs.pin.nut', 'hs.pin.ghiChu'].every((x) => IDX.DANH_MUC.some((m) => m.khoa === x)));
   k('B22 DaNap (kèm PinBatBuoc) dựng theo napXong, không theo khối hien.nap.dn — đổi khối không gỡ bảng PIN', /\{napXong && <DaNap\b/.test(td) && !/\{daNap && <DaNap\b/.test(td));
   const dung = doc('src/dungDatDon.js');
