@@ -99,6 +99,13 @@ Nộp App iPhone 07.12: Apple bắt App có nút xoá tài khoản ngay trong Ap
   khoá · màn C3 không hiện khi `null` · bỏ "Để sau" · xoá TK không xoá `kh_sdt_may` · nút xoá bấm được khi `chan` · sửa 1 ký tự tệp chính sách · bỏ nghiêng `*…*` · bỏ căn đều / bỏ căn phải ngày hiệu lực (trình duyệt) · bảng chính sách rời màn đăng ký.
 - E3 `npm test`, `--day-du`, cổng `tinh` + `chay` (`KHONG_TRINH_DUYET=1`) ĐẠT; ảnh 360 + 768 của 4 màn mới vào `viec/KH-IOS-WEB-2/so_anh/`; `trang_thai.md` + `HEAD ĐÃ KIỂM: <SHA>` trước `/ra-soat`.
 - E4 Bài cũ chỉ đổi PHẦN TRÌNH DUYỆT (vd ca đăng ký của `thu_KHMK1` phải đánh dấu ô mới) → máy ghi `## Câu hỏi` xin chủ quán thêm `## Bài thử cũ sửa` (đừng tự thêm ca để cổng đổi màu).
+  **03.12 chủ quán đã duyệt Q1:** 3 bài ở `## Bài thử cũ sửa` dưới — máy sửa ĐÚNG phần trình duyệt các bài đó (đánh ô đồng ý / đọc hàng Hỗ trợ mới), không đổi ca thuần.
+
+## Bài thử cũ sửa
+<!-- Chủ quán duyệt 03.12 (câu hỏi Q1 của máy). Cổng chạy BẢN GỐC từng bài trên code PR và đòi XANH — máy báo `KHONG_TRINH_DUYET=1 npm test` 77 đạt, chỉ thu_KHND3e đỏ do kho nông. -->
+- cong_cu/thu_KHMK1.js — bước đăng ký mới có ô đồng ý Chính sách KHÔNG đánh sẵn (C1), nút Hoàn tất mờ tới khi đánh → 3 ca đăng ký đánh thêm ô đồng ý; chỉ phần trình duyệt đổi
+- cong_cu/thu_KHUI3b.js — như trên — các bước đăng ký mới đánh thêm ô đồng ý; chỉ phần trình duyệt đổi
+- cong_cu/thu_KHND3c.js — màn Hỗ trợ không hiện chữ tên hàng (A5 (4), chủ quán 03.12) + màn Đăng ký thêm ô đồng ý → 2 ca đọc nhãn / hàng đổi theo; chỉ phần trình duyệt đổi
 
 ## Phạm vi
 - viec/KH-IOS-WEB-2/**
