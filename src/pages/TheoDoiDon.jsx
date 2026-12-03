@@ -76,7 +76,7 @@ function ChaoMung({ don, hang, soMonGio, veGio, moMenu }) {
   return (
     <>
       <div className="cm-dau">
-        <TheHoiVienToi hang={hang} het_han={hetHan} tang={!!hang && hang.chi_cap === true} chieu thay={han && <div className="cm-han" {...pos}>{han}</div>} />
+        <TheHoiVienToi hang={hang} het_han={hetHan} tang={!!hang && hang.chi_cap === true} chieu thay={hetHan !== undefined && han && <div className="cm-han" {...pos}>{han}</div>} />
         {han && hetHan === undefined && <div className="cm-han" {...pos}>{han}</div>}
         <h2 {...ndDau(hang ? 'the.cm.t' : 'the.cm.chung')}>{hang ? nd('the.cm.t', { hang: hang.ten }) : nd('the.cm.chung')}</h2>
         {hang && typeof hang.phan_tram === 'number' && <p {...ndDau('the.cm.p')}>{nd('the.cm.p', { phanTram: hang.phan_tram })}</p>}
@@ -93,13 +93,15 @@ const viNap = (dl) => (dl && dl.khach ? dl.khach.so_du_vi : null);
 
 // Đơn CHỈ nạp đã trả (v17: tiền về đủ → `xong` ngay) → màn "Đã nạp" (bản thiết kế 16.11 Màn 5, khuôn Chào mừng). Số đã nạp + thưởng = dòng `nap` của ĐÚNG đơn này trong
 // GET /vi (đọc khi mở màn); không thấy → tiêu đề chung, không số. Số dư mới = `so_du_vi` của GET /toi gọi MỚI khi màn mở (không đọc kho chung — có thể là số cũ).
-function DaNap({ don, moMenu, moVi }) {
+// `hien` (khối hien.nap.dn) chỉ ẩn phần chữ chúc mừng; bảng PIN bắt buộc luôn đứng riêng — bản nội dung mới đổi khối khi bảng đang mở không được gỡ nó.
+function DaNap({ don, moMenu, moVi, hien }) {
   const toiMoi = viNap(dungTai(layToi).dl);
   const dong = dongNapCuaDon(dungTai(layViDau).dl, don.ma);
   const pos = ndDau('nap.dn.pos');
   const so = dong && dinhDangGia(dong.soTien);
   return (
     <>
+      {hien && <>
       <div className="cm-dau">
         {typeof toiMoi === 'number' && (
           <div className="vt-hero vt-moi">
@@ -114,6 +116,7 @@ function DaNap({ don, moMenu, moVi }) {
       </div>
       <Chu k="nap.dn.nut" as="button" type="button" className="checkout-btn cm-nut" onClick={moMenu} />
       <Chu k="nap.dn.xemVi" as="button" type="button" className="ghost-btn cm-gio" onClick={moVi} />
+      </>}
       <PinBatBuoc sauNap so={so} />
     </>
   );
@@ -182,7 +185,7 @@ export default function TheoDoiDon({ ma, lui, daTra, daHuy, veThanhToan, soMonGi
           {choTra && viQr && <div className="care-disclaimer qr-chu qr-vi" {...ndDau('td.vi.giu')}>{ndPhan('td.vi.giu', { giu: <b key="giu" {...ndDau('td.tien')}>{dinhDangGia(tra.giu_vi)}</b>, qr: <b key="qr" {...ndDau('td.tien')}>{dinhDangGia(tra.con_lai)}</b> })}</div>}
           {(don.cauTienVe || don.tienVeChoDoiSoat) && <div className="nt-state" role="alert"><Ico ten="warning" s={16} /><div {...ndDau(don.cauTienVe ? 'td.cauTienVe' : 'td.tienVe')}>{don.cauTienVe || nd('td.tienVe')}</div></div>}
           {chaoMung && <ChaoMung don={don} hang={hangDon} soMonGio={soMonGio} veGio={veGio} moMenu={moMenu} />}
-          {daNap && <DaNap don={don} moMenu={moMenu} moVi={moVi} />}
+          {napXong && <DaNap don={don} moMenu={moMenu} moVi={moVi} hien={daNap} />}
           {!theXong && !chiNap && !giao && tt && !choTra && tt !== 'da_huy' && <div className="pick-num"><Chu k="td.soDon" as="div" className="pick-chu" /><div className="n" {...ndDau('td.so')}>{soDon(don.soHd, don.ma)}</div></div>}
           {tt === 'xong' && !theXong && !chiNap && !giao && <div className="nt-state on" role="status"><Ico ten="check" s={18} /><Chu k="td.xong" as="div" /></div>}
           {(tt === 'da_tra' || tt === 'dang_lam') && !chiNap && !giao && <Chu k="td.giuApp" as="div" className="care-disclaimer qr-chu" />}
