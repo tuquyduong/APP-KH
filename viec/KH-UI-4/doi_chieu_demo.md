@@ -6,9 +6,9 @@
 Lý do khác (CLAUDE.md §5): (a) dữ liệu POS chưa có / việc sau · (b) chữ / số mẫu không dùng · (c) chưa có giỏ / đặt đơn · (d) màn rộng theo mẫu màn to · (e) khẩu hiệu B2.3.
 
 ## Dưới 1024 px — KHÔNG đổi điểm ảnh nào
-Công cụ nháp `sohep.js`: dựng gốc c34d103 và bản mới, chụp cùng dữ liệu ở 360 / 390 / 430 / 768 / 1023 (đăng nhập + chưa), 36 cặp. 34 cặp giống hệt từng điểm;
-2 cặp lệch 11 điểm ở y≈896 (gạch dưới mục tab đang chọn đang chạy hiệu ứng) — gốc ↔ gốc chụp hai lần cũng lệch đúng 11 điểm đó → nhiễu hoạt hình, không phải CSS.
-Cặp ảnh ở `so_anh/duoi_1024/` (`_cu` = gốc, `_moi` = bản mới). Lý do chắc chắn: mọi luật mới trong `@media (min-width:1024px)`; thanh trên / chân trang mang `hidden`.
+Công cụ nháp `sohep.js`: dựng gốc c34d103 và bản mới, chụp cùng dữ liệu ở 360 / 390 / 430 / 768 / 1023 (đăng nhập + chưa), 9 màn → 90 cặp: 80 giống hệt từng điểm;
+mỗi cặp lệch, chụp gốc ↔ gốc cũng lệch đúng số điểm đó (nhiễu hoạt hình: gạch dưới mục tab y≈896) — trừ 1 cặp chạy lại thì giống hệt. Nguyên kết quả:
+`so_anh/duoi_1024/ket_qua_so_diem_anh.txt`. Cặp ảnh mẫu ở `so_anh/duoi_1024/` (`_cu` = gốc, `_moi` = bản mới; lượt chụp trước, khi bài còn bản đầu). Lý do chắc chắn: mọi luật mới trong `@media (min-width:1024px)`; thanh trên / chân trang mang `hidden`.
 
 ## Khung chung (mọi màn ≥ 1024)
 | Khối mẫu | App | Khác / lý do |

@@ -1,0 +1,112 @@
+= 360 dn /trangchu
+   gốc↔mới 11 điểm [[112,896],[107,897],[111,897]] · gốc↔gốc 11 điểm
+≠ 360 dn /menu
+= 360 dn /mon/tra-an-mi-lo
+= 360 dn /uudai
+= 360 dn /taikhoan
+= 360 dn /giohang
+= 360 dn /kehoach
+= 360 dn /thanhtoan
+= 360 dn /mathanhvien
+   gốc↔mới 11 điểm [[42,896],[37,897],[41,897]] · gốc↔gốc 11 điểm
+≠ 360 khach /trangchu
+   gốc↔mới 11 điểm [[112,896],[107,897],[111,897]] · gốc↔gốc 11 điểm
+≠ 360 khach /menu
+= 360 khach /mon/tra-an-mi-lo
+= 360 khach /uudai
+= 360 khach /taikhoan
+= 360 khach /giohang
+= 360 khach /kehoach
+= 360 khach /thanhtoan
+= 360 khach /mathanhvien
+= 390 dn /trangchu
+   gốc↔mới 11 điểm [[121,896],[116,897],[120,897]] · gốc↔gốc 11 điểm
+≠ 390 dn /menu
+= 390 dn /mon/tra-an-mi-lo
+= 390 dn /uudai
+= 390 dn /taikhoan
+= 390 dn /giohang
+   gốc↔mới 11 điểm [[45,896],[40,897],[44,897]] · gốc↔gốc 11 điểm
+≠ 390 dn /kehoach
+= 390 dn /thanhtoan
+= 390 dn /mathanhvien
+= 390 khach /trangchu
+= 390 khach /menu
+= 390 khach /mon/tra-an-mi-lo
+= 390 khach /uudai
+= 390 khach /taikhoan
+= 390 khach /giohang
+= 390 khach /kehoach
+= 390 khach /thanhtoan
+= 390 khach /mathanhvien
+= 430 dn /trangchu
+= 430 dn /menu
+= 430 dn /mon/tra-an-mi-lo
+   gốc↔mới 11 điểm [[302,896],[297,897],[301,897]] · gốc↔gốc 11 điểm
+≠ 430 dn /uudai
+= 430 dn /taikhoan
+= 430 dn /giohang
+= 430 dn /kehoach
+= 430 dn /thanhtoan
+= 430 dn /mathanhvien
+= 430 khach /trangchu
+= 430 khach /menu
+= 430 khach /mon/tra-an-mi-lo
+= 430 khach /uudai
+= 430 khach /taikhoan
+= 430 khach /giohang
+= 430 khach /kehoach
+= 430 khach /thanhtoan
+= 430 khach /mathanhvien
+= 768 dn /trangchu
+= 768 dn /menu
+= 768 dn /mon/tra-an-mi-lo
+   gốc↔mới 11 điểm [[529,896],[524,897],[528,897]] · gốc↔gốc 11 điểm
+≠ 768 dn /uudai
+= 768 dn /taikhoan
+= 768 dn /giohang
+= 768 dn /kehoach
+= 768 dn /thanhtoan
+= 768 dn /mathanhvien
+= 768 khach /trangchu
+   gốc↔mới 1161 điểm [[81,52],[95,52],[76,53]] · gốc↔gốc 1161 điểm
+≠ 768 khach /menu
+= 768 khach /mon/tra-an-mi-lo
+= 768 khach /uudai
+= 768 khach /taikhoan
+= 768 khach /giohang
+= 768 khach /kehoach
+= 768 khach /thanhtoan
+= 768 khach /mathanhvien
+= 1023 dn /trangchu
+= 1023 dn /menu
+= 1023 dn /mon/tra-an-mi-lo
+= 1023 dn /uudai
+= 1023 dn /taikhoan
+   gốc↔mới 668 điểm [[222,48],[185,49],[223,49]] · gốc↔gốc 0 điểm
+≠ 1023 dn /giohang
+   gốc↔mới 11 điểm [[229,896],[224,897],[228,897]] · gốc↔gốc 11 điểm
+≠ 1023 dn /kehoach
+= 1023 dn /thanhtoan
+= 1023 dn /mathanhvien
+= 1023 khach /trangchu
+= 1023 khach /menu
+= 1023 khach /mon/tra-an-mi-lo
+= 1023 khach /uudai
+= 1023 khach /taikhoan
+= 1023 khach /giohang
+= 1023 khach /kehoach
+= 1023 khach /thanhtoan
+= 1023 khach /mathanhvien
+80/90 giống hệt
+
+--- Ghi chú (KH-UI-4, 03.12.2026) ---
+Công cụ: dựng gốc c34d103 và bản mới (esbuild, CSS thật), cùng POS giả / giờ; chụp từng cặp ở 360 / 390 / 430 / 768 / 1023, đăng nhập (dn) + khách vãng lai, 9 màn → 90 cặp.
+Mỗi cặp lệch chụp thêm gốc↔gốc: lệch bằng đúng số điểm đó → nhiễu hoạt hình (gạch dưới mục tab y≈896, ô đếm ở 768), không phải CSS.
+Cặp duy nhất gốc↔gốc = 0: "1023 dn /giohang" (668 điểm ở y≈48). Chạy lại riêng cỡ 1023 (`node sohep.js 1023`):
+   gốc↔mới 11 điểm [[229,896],[224,897],[228,897]] · gốc↔gốc 11 điểm
+≠ 1023 dn /trangchu
+   gốc↔mới 11 điểm [[656,896],[651,897],[655,897]] · gốc↔gốc 11 điểm
+≠ 1023 dn /uudai
+16/18 giống hệt
+→ /giohang lần hai giống hệt: lệch lần đầu là tải chưa xong (không lặp lại). Kết luận: dưới 1024 px không đổi điểm ảnh nào do việc này.
