@@ -1,7 +1,7 @@
 {
   "he": "APP-KH",
   "tep_nay_thuoc_ve": "Kho App KH (tuquyduong/APP-KH · Cloudflare · tuquyduong.com) — dat o goc, ngang hang package.json",
-  "phien_ban_so": 81,
+  "phien_ban_so": 82,
   "cap_nhat": "2026-12-03",
   "cach_dung": "Nguon su that duy nhat ve tien do App KH. May khong ghi so: chu quan ghi bang script chat soan (kiem dung phien_ban_so truoc khi ghi). Viec phia POS ghi o TIEN_DO_POS.json kho POS.",
   "viec": [
@@ -360,7 +360,7 @@
       "ma": "KH-SUA-2",
       "loai": "Th",
       "model": "Sonnet",
-      "trang_thai": "cho",
+      "trang_thai": "dang_mo",
       "phu_thuoc": [
         "KH-THE-3",
         "KH-ADMIN-1",
@@ -368,23 +368,26 @@
         "KH-NAP-1",
         "KH-NHANH-2"
       ],
-      "ngay": "2026-11-16",
+      "ngay": "2026-12-03",
       "ten": "Gom loi nho sau ADMIN-1 / THE-3 / QC-1: (1) doi ten le o /admin mat goi y qua (kh.leQua khop TEN) + doi ten 1 trong 3 ngay Tet -> Tet hien 2 lan (holList gop TEN) -> khop theo ma; (2) nut xoa dong gio (GioHang.jsx cart-xoa) gan data-nd; (3) public/sw.js bo /kiemkhop; (4) quangCao.js viet \\uFE0F / \\u200D; (5) Chao mung: the khong ve duoc + han POS khong doc duoc -> chu han hien 2 lan; (6) nhan admin ud.the.chipDb \"(chua co hang)\" sai nghia; (7) chu thich dau KiemKhop.jsx; (8) VC-2: ca thu \"da bao gia -> thoi hoi POS -> khong o nao tich\" + dot bien dieu kien hoi; (9) VC-2: GioHang.jsx xoa bgCu khi bao gia loi (thoang hien tich / cau do cu luc cho); (10) App loai ma dang o o ma khoi vouchers (chong giam 2 lan); (11) NAP-1: tat hien.nap.dn o /admin thi khong cau \"da xong\" (nhu hien.the.cm) — xem lai cung the; (12) NHANH-2: bao gia chua co choMs (4G treo -> Gio khoa + vong mai) -> dat han cho; (13) NHANH-2: vong loe khi xoa mon cuoi trong 600 ms; (14) NHANH-2: CUA_NGAM / ngam() trong api.js -> chuyen ve heThong.js / giaHan.js; (15) POS 19.11: ma o o ma trung voucher -> POS bao o dong giam loai ma_giam (khong co dong voucher) -> o voucher do phai hien \"dang dung\" (trangThaiVoucher hom nay ra \"cho\") + ca thu; (16) ca thu expires_at dang CHI NGAY YYYY-MM-DD (bai thu VC-2 dung dang co gio); (17) HUY-1: nut \"Xem vi\" o Theo doi don sat the cac buoc ben duoi (thieu khoang cach); (18) HUY-1: bieu tuong DonHuy co 18 (check) vs 16 (warning) - thong nhat; gop 2 bieu thuc ba ngoi lap o datDon.js docDon; (19) MK-1: Ho so > Bao mat con loi dat / doi PIN thu hai (PinSheet, HoSo.jsx) canh \"Mat khau & ma PIN\" — hoi chu quan bo khoi PIN o Ho so (tk.thongTin.phu con chu \"ma PIN\"); (20) MK-1: bam \"Luu mat khau\" roi Back khi PUT /toi/mat-khau dang chay -> loi tra ve muon van vao App -> bo ket qua neu khach tam da xoa; (21) MK-1: OMatKhau / OSdtAn tu pages/DangNhap.jsx ra components/, dungGiuBack tach tep rieng khoi PinBatBuoc.jsx; (22) MK-1: PinBatBuoc bi go khi bang dang mo (TheoDoiDon doi khoi) -> them ca; (23) MUA-2: nut tra bat thoang qua truoc khi /giao/cai-dat ve khi mo san Giao",
-      "ghi_chu": "16.11 chat gom tu Phat hien ADMIN-1, THE-3, soat cuoi QC-1 / THE-3. Chu quan: tam DUNG doi ten ngay le / Tet o /admin toi khi xong viec nay | 17.11 them (8)-(11) tu soat cuoi KH-VC-2 / KH-NAP-1 (chat de xuat gom vao day; VC-2 da gop) | 26.11 them (12)-(14) tu soat KH-NHANH-2 + (15)(16) tu thu POS 19.11 (TRA_LOI_POS_19112026) | 27.11 them (17)(18) tu soat cuoi KH-HUY-1; mo SAU khi KH-DOI-1 gop (cung dung UuDai / api.js) | 01.12 them (19)-(23) tu soat KH-MK-1 / KH-MUA-2"
+      "ghi_chu": "16.11 chat gom tu Phat hien ADMIN-1, THE-3, soat cuoi QC-1 / THE-3. Chu quan: tam DUNG doi ten ngay le / Tet o /admin toi khi xong viec nay | 17.11 them (8)-(11) tu soat cuoi KH-VC-2 / KH-NAP-1 (chat de xuat gom vao day; VC-2 da gop) | 26.11 them (12)-(14) tu soat KH-NHANH-2 + (15)(16) tu thu POS 19.11 (TRA_LOI_POS_19112026) | 27.11 them (17)(18) tu soat cuoi KH-HUY-1; mo SAU khi KH-DOI-1 gop (cung dung UuDai / api.js) | 01.12 them (19)-(23) tu soat KH-MK-1 / KH-MUA-2 | 03.12 chu quan 13:02 mo lan A (thu POS 03122026): lam 21 muc; HOAN (14)(21) (doi code giua tep, sau CN 06.12); (19) cho chu quan (de xuat bo khoi PIN o Ho so) | MO (Sonnet), phieu o viec/KH-SUA-2/",
+      "han": "2026-12-07"
     },
     {
       "ma": "KH-UI-4",
       "ten": "Man rong >= 1024 px kieu A (giong website thuong hieu): thanh tren co logo + 4 muc, noi dung trai rong, Menu loc ben trai + luoi, mon / QR / don mo dang bang noi — dung NGUYEN thanh phan demo + lop bo cuc man rong, theo mau chu quan duyet (thiet_ke/mau_man_to/)",
       "loai": "Th",
-      "model": "Sonnet",
-      "trang_thai": "cho",
+      "model": "Opus",
+      "trang_thai": "dang_mo",
       "phu_thuoc": [
         "KH-LINK-1",
         "KH-UI-5a",
         "KH-UI-5b",
         "mau man to (da duyet)"
       ],
-      "han": "2026-10-31"
+      "han": "2026-12-08",
+      "ngay": "2026-12-03",
+      "ghi_chu": "03.12 chu quan 13:02 mo lan A (thu POS 03122026): theo mau man to duyet 29.10; luat moi o man_rong.css (@media >= 1024px), < 1024 khong doi diem anh; gop SAU lo CN 06.12 (dung App.jsx) | MO (Opus), phieu o viec/KH-UI-4/"
     },
     {
       "ma": "KH-UI-3a",
@@ -495,10 +498,12 @@
       "ma": "KH-THU-2",
       "loai": "Th",
       "model": "Sonnet",
-      "trang_thai": "cho",
+      "trang_thai": "dang_mo",
       "phu_thuoc": [],
       "ten": "Bai thu khong phu thuoc lich su git: thu_KHND3e B1 so moc git -> do tren goc cua cong (git archive khong co .git); doc tep / hang so thay vi git log",
-      "ghi_chu": "13.11 tu Cau hoi 4 cua KH-THE-1 (chat thu cong: \"## Bai thu cu sua\" doi ban goc xanh tren PR -> khong dung duoc); gom them bai nao goi git trong cong_cu/thu_*.js | 01.12 them: khung thu chung (thu_KHMUA1b.dungMay, thu_KHMK1) chi nap CSS o main.jsx, khong nap CSS do trang / component nhap (the_hang.css, vi_tien.css…) -> anh pin-bat-buoc_*.png man \"Da nap\" mat kieu (App that dung) -> nap CSS trang trong khung thu"
+      "ghi_chu": "13.11 tu Cau hoi 4 cua KH-THE-1 (chat thu cong: \"## Bai thu cu sua\" doi ban goc xanh tren PR -> khong dung duoc); gom them bai nao goi git trong cong_cu/thu_*.js | 01.12 them: khung thu chung (thu_KHMUA1b.dungMay, thu_KHMK1) chi nap CSS o main.jsx, khong nap CSS do trang / component nhap (the_hang.css, vi_tien.css…) -> anh pin-bat-buoc_*.png man \"Da nap\" mat kieu (App that dung) -> nap CSS trang trong khung thu | 03.12 chu quan 13:02 mo lan A (thu POS 03122026): bo git khoi thu_KHND3e B1 + khung thu nap du CSS trang; chi cong_cu/** | MO (Sonnet), phieu o viec/KH-THU-2/",
+      "ngay": "2026-12-03",
+      "han": "2026-12-04"
     },
     {
       "ma": "KH-KHOP-1",
@@ -821,12 +826,14 @@
       "ma": "KH-CHU-MA-1",
       "loai": "Th",
       "model": "Sonnet",
-      "trang_thai": "cho",
+      "trang_thai": "dang_mo",
       "phu_thuoc": [
         "POS CHU-KHACH-1 (cuoi danh sach, gui danh sach ma)"
       ],
       "ten": "Cau POS tra cho khach doc nguyen van (thong_bao_tien_ve, ly_do…) -> POS tra MA, App lay chu tu danh muc noi dung (sua duoc o /admin); giu doc truong cau cu khi chua co ma",
-      "ghi_chu": "11.11 POS dong y tu van App (thu 11.11 a muc 3): POS giu truong cau cu mot thoi gian de App cu khong hong"
+      "ghi_chu": "11.11 POS dong y tu van App (thu 11.11 a muc 3): POS giu truong cau cu mot thoi gian de App cu khong hong | 03.12 chu quan 13:02 mo lan A (thu POS 03122026): chat kiem ranh gioi: CHI chu loi theo ma loi POS (loiQuay.<MA>, trong = loi quay); chu POS gui trong du lieu (thong_bao_tien_ve, ly_do_huy, tin bao don) = CHU-KHACH-1 o Cai dat POS T6 11.12; POS khong can lam them | MO (Sonnet), phieu o viec/KH-CHU-MA-1/",
+      "ngay": "2026-12-03",
+      "han": "2026-12-06"
     },
     {
       "ma": "KH-ND-1",
@@ -971,10 +978,12 @@
       "ma": "KH-CAI-1",
       "loai": "Th",
       "model": "Sonnet",
-      "trang_thai": "cho",
+      "trang_thai": "dang_mo",
       "phu_thuoc": [],
       "ten": "Dua App ra man hinh chinh: KHONG bat cai (QR + Zalo OA de quay lai); Android nut \"Cai App\" (beforeinstallprompt); iPhone video noi Picture-in-Picture co giong doc (≡ -> Chia se -> Xem them -> Them vao Man hinh chinh -> keo khung xuong, bam Them); nhan Zalo / Facebook trong app -> chi mo trinh duyet; man \"Da cai ✓\"",
-      "ghi_chu": "28.11 chu quan: khach tu thao tac (bo nhan vien cai giup); thu that iPhone iOS 26: PiP noi de menu Safari, phong to gan het be ngang o phan tren, de nut Them. Ban thu Artifact https://claude.ai/artifact/8TFeYMBxhQXquLghdmvWYa (con ve ⋯, that la ≡). Cho: chu quan quay man hinh + chon giong doc + chot huong"
+      "ghi_chu": "28.11 chu quan: khach tu thao tac (bo nhan vien cai giup); thu that iPhone iOS 26: PiP noi de menu Safari, phong to gan het be ngang o phan tren, de nut Them. Ban thu Artifact https://claude.ai/artifact/8TFeYMBxhQXquLghdmvWYa (con ve ⋯, that la ≡). Cho: chu quan quay man hinh + chon giong doc + chot huong | 03.12 chu quan 13:02 mo lan A (thu POS 03122026): Android nut \"Cai App\" (beforeinstallprompt) + iPhone bang 5 buoc co hinh + nut App Store khi co link (/admin) + bang mo trinh duyet trong Zalo / FB; video noi de dot sau | mau viec/KH-CAI-1/mau.html (Artifact GHNPWqVA3uP6X1cGACu4xA) | MO (Sonnet), phieu o viec/KH-CAI-1/",
+      "ngay": "2026-12-03",
+      "han": "2026-12-06"
     },
     {
       "ma": "KH-MUA-3",

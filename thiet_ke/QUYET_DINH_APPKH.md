@@ -40,6 +40,13 @@
 - **03.12 — Vùng "tai thỏ" trong App iPhone (chủ quán 10:31 cho làm, thư chat iPhone 03122026d):** tiêu đề / nút đầu mọi màn bị Dynamic Island che (viewport-fit=cover) →
   KH-IOS-WEB-4 (Sonnet, gộp tối CN 06.12 cùng WEB-1): MỘT biến `--an-tren: env(safe-area-inset-top, 0px)` ở `giaoDien.css`, cộng vào khoảng đệm trên của `.screen` + dải / lớp phủ
   mép trên; web thường = 0 → không đổi điểm ảnh; nền vẫn liền dưới tai thỏ. Màn / lớp phủ mới về sau dùng `var(--an-tren)` (không gọi thẳng `env(safe-area-inset-top`).
+- **03.12 13:02 — Mở làn A App KH (việc không cần POS, chủ quán "mở máy làm luôn"; thư POS `YEU_CAU_POS_GUI_APPKH_03122026.md`, kế hoạch chung tới 10.12):**
+  KH-CAI-1 (Sonnet): Android nút "Cài App" bấm một lần là hiện hộp cài của Android; iPhone Safari bảng 5 bước có hình (video nổi giọng đọc để đợt sau) + nút "Tải trên App Store"
+  khi chủ quán dán link ở /admin (`cai.appStore`); trong Zalo / Facebook chỉ cách mở bằng trình duyệt; không bắt cài; mẫu `viec/KH-CAI-1/mau.html` chờ chủ quán duyệt (đề xuất ẩn dải 30 ngày).
+  KH-THU-2 (Sonnet) bài thử không đọc lịch sử git + khung thử nạp đủ CSS. KH-CHU-MA-1 (Sonnet): CHỈ chữ App hiện cho từng MÃ lỗi POS trả về — mục `loiQuay.<MÃ>` ở /admin,
+  trống = dùng lời quầy (không đổi gì khi chưa gõ); chữ POS gửi trong dữ liệu (`thong_bao_tien_ve`, `ly_do_huy`, tin báo đơn) là CHU-KHACH-1 ở Cài đặt POS (T6 11.12) — không làm trùng.
+  KH-SUA-2 (Sonnet) 21 mục lỗi nhỏ; hoãn (14)(21); (19) chờ chủ quán. KH-UI-4 (Opus) màn rộng ≥ 1024 px theo mẫu 29.10, tệp CSS mới, gộp SAU lô CN 06.12.
+  Nhóm danh mục mới của các việc này gắn `manNhom.js` lúc gộp (KH-ADMIN-2 chưa gộp).
 
 ## 01.12.2026
 - **App iPhone (KH-IOS, chủ quán chốt "1a 2a 3a" thư `thiet_ke/trao_doi/TRA_LOI_APPKH_IOS_01122026.md`; nộp Apple T2 07.12):** App KH làm 4 việc — KH-IOS-WEB-1 (khung `src/iphone.js` theo hợp đồng cầu nối v1, nhắc việc trên máy, link ngoài, không sw / không /admin trong khung; GỘP tối CN 06.12 cùng POS), KH-IOS-WEB-2 (xoá tài khoản +
