@@ -15,16 +15,14 @@ const DOT_BIEN = [
   ['VS-B1-LE-QUA-KHONG-THEO-MA', [['src/kehoach.js', (s) => s.replace('tenTheoMa.get(x.ten) ?? x.ten', 'x.ten')]]],
   ['BV-B1-KHOP-LAI-THEO-TEN', [['src/kehoach.js', (s) => s.replace('b.ma[k] = MA_LE[khoa][k] ?? ten;', 'b.ma[k] = ten;')]]],
   ['VS-B1-THEM-COT-MA-VAO-DANH-MUC', [['src/noiDung/nd/keHoach.js', (s) => s.replace("{ ngay: 'chu', ten: 'chu' }),\n  ds('kh.leAmLich'", "{ ngay: 'chu', ten: 'chu', ma: 'chu' }),\n  ds('kh.leAmLich'")]]],
-  ['BV-B2-BO-DATA-ND-NUT-XOA', [['src/pages/GioHang.jsx', (s) => s.replace(" {...ndDau('gio.boMonAria')}", '')]]],
+  ['BV-B2-BO-DATA-ND-NUT-XOA', [['src/pages/GioHang.jsx', (s) => s.replace(" {...ndDau('gio.xoaAria')}", '')]]],
   ['BV-B3-LAI-NHAC-KIEMKHOP-O-SW', [['public/sw.js', (s) => s.replace("p === '/sw.js') return null", "p === '/kiemkhop' || p === '/sw.js') return null")]]],
   ['BV-B4-LAI-KY-TU-AN-O-QUANG-CAO', [['src/quangCao.js', (s) => s.replace('\\uFE0F', ma([0xFE0F]))]]],
   ['BV-B5-BO-DIEU-KIEN-HAN-THAY-THE', [['src/pages/TheoDoiDon.jsx', (s) => s.replace('thay={hetHan !== undefined && han && ', 'thay={han && ')]]],
   ['BV-B6-TEN-MUC-CHIP-CU', [['src/noiDung/nd/taiKhoan.js', (s) => s.replace('(cả chưa có hạng lẫn có hạng)', '(chưa có hạng)')]]],
   ['BV-B7-CHU-THICH-KIEMKHOP-CU', [['src/pages/KiemKhop.jsx', (s) => s.replace('// Trang nội bộ trong khu quản trị: /admin/kiemkhop', '// TRANG TẠM, CÔNG KHAI: /kiemkhop')]]],
-  ['BV-B8-BO-HAI-LOP-CHAN-O-VOUCHER-KHI-HET-HANG', [
-    ['src/pages/GioHang.jsx', (s) => s.replace('(hoi && !loi ? bgCu : null)', '(!loi ? bgCu : null)')],
-    ['src/dungDatDon.js', (s) => s.replace('bgCu: bat ? cu.current : null', 'bgCu: cu.current')],
-  ], { tr: true }],
+  ['BV-B8-BO-LOP-1-GIO-HANG-DUNG-BG-CU-KHI-KHONG-HOI', [['src/pages/GioHang.jsx', (s) => s.replace('(hoi && !loi ? bgCu : null)', '(!loi ? bgCu : null)')]]],
+  ['BV-B8-BO-LOP-2-DUNG-BAO-GIA-TRA-BG-CU-KHI-KHONG-HOI', [['src/dungDatDon.js', (s) => s.replace('bgCu: bat ? cu.current : null', 'bgCu: cu.current')]]],
   ['BV-B9-BO-XOA-BAO-GIA-CU-KHI-LOI', [['src/dungDatDon.js', (s) => s.replace('{ cu.current = null; datTt({ bg: null', '{ datTt({ bg: null')]]],
   ['BV-B10-GUI-LAI-MA-TRUNG-TRONG-VOUCHERS', [['src/datDon.js', (s) => s.replace('.filter((v) => !trungMa(v))', '.filter(() => true)')]]],
   ['VS-B10-SO-MA-PHAN-BIET-HOA-THUONG', [['src/datDon.js', (s) => s.replace('String(v).toUpperCase() === t.ma_giam.toUpperCase()', 'String(v) === t.ma_giam')]]],
@@ -49,29 +47,45 @@ const DOT_BIEN = [
   ['BV-B23-BO-KHOA-NUT-KHI-CHUA-CO-CAI-DAT-GIAO', [['src/pages/ThanhToan.jsx', (s) => s.replace('(chonGiao && caiDat === null) || ', '')]]],
 ];
 
+// Dựng bản sao (có node_modules để bài thử nạp được react / esbuild), áp các đổi, chạy bài. Trả { r, loi }.
+function chayBan(doi, trinhDuyet) {
+  const tam = fs.mkdtempSync(path.join(os.tmpdir(), 'dotbien-'));
+  try {
+    fs.cpSync(path.join(GOC, 'src'), path.join(tam, 'src'), { recursive: true });
+    fs.cpSync(path.join(GOC, 'public'), path.join(tam, 'public'), { recursive: true });
+    fs.copyFileSync(path.join(GOC, 'index.html'), path.join(tam, 'index.html'));
+    fs.symlinkSync(path.join(GOC, 'node_modules'), path.join(tam, 'node_modules'));
+    fs.mkdirSync(path.join(tam, 'cong_cu'));
+    for (const f of ['thu_KHSUA2.js', 'thu_KHMUA1b.js']) fs.copyFileSync(path.join(GOC, 'cong_cu', f), path.join(tam, 'cong_cu', f));
+    for (const [tep, ham] of doi) {
+      const goc = fs.readFileSync(path.join(tam, tep), 'utf8');
+      const moi = ham(goc);
+      if (moi === goc) return { loi: `đột biến không đổi gì ở ${tep} (sai mẫu thay)` };
+      fs.writeFileSync(path.join(tam, tep), moi);
+    }
+    const env = { ...process.env };
+    if (trinhDuyet) delete env.KHONG_TRINH_DUYET; else env.KHONG_TRINH_DUYET = '1';
+    return { r: spawnSync('node', [path.join(tam, 'cong_cu/thu_KHSUA2.js')], { env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }) };
+  } finally { fs.rmSync(tam, { recursive: true, force: true }); }
+}
+const dongTong = (r) => (r.stdout.trim().split('\n').pop() || '');
+const caDo = (r) => r.stdout.split('\n').filter((l) => /^\s*✗/.test(l)).map((l) => l.trim().slice(0, 90));
+
+// ĐỐI CHỨNG NỀN: bản chưa đột biến phải XANH (cả hai chế độ) — không thì "bị bắt" chỉ là bài thử sập vì môi trường.
+for (const tr of [false, true]) {
+  const { r, loi } = chayBan([], tr);
+  if (loi || r.status !== 0 || caDo(r).length) { console.log(`✗ NỀN ĐỎ${tr ? ' [Chromium]' : ''}: ${loi || dongTong(r)} — dừng, đột biến vô nghĩa`); process.exit(2); }
+  console.log(`  ✓ nền xanh${tr ? ' [Chromium]' : ''} — ${dongTong(r)}`);
+}
+
 let lot = 0;
 for (const [ten, doi, tuyChon = {}] of DOT_BIEN) {
-  const tam = fs.mkdtempSync(path.join(os.tmpdir(), 'dotbien-'));
-  fs.cpSync(path.join(GOC, 'src'), path.join(tam, 'src'), { recursive: true });
-  fs.cpSync(path.join(GOC, 'public'), path.join(tam, 'public'), { recursive: true });
-  fs.copyFileSync(path.join(GOC, 'index.html'), path.join(tam, 'index.html'));
-  fs.mkdirSync(path.join(tam, 'cong_cu'));
-  for (const f of ['thu_KHSUA2.js', 'thu_KHMUA1b.js']) fs.copyFileSync(path.join(GOC, 'cong_cu', f), path.join(tam, 'cong_cu', f));
-  let hong = false;
-  for (const [tep, ham] of doi) {
-    const goc = fs.readFileSync(path.join(tam, tep), 'utf8');
-    const moi = ham(goc);
-    if (moi === goc) { console.log(`  ? ${ten}: đột biến không đổi gì ở ${tep} (sai mẫu thay)`); hong = true; break; }
-    fs.writeFileSync(path.join(tam, tep), moi);
-  }
-  if (hong) { lot++; fs.rmSync(tam, { recursive: true, force: true }); continue; }
-  const env = { ...process.env, NODE_PATH: path.join(GOC, 'node_modules') };
-  if (tuyChon.tr) delete env.KHONG_TRINH_DUYET; else env.KHONG_TRINH_DUYET = '1';
-  const r = spawnSync('node', [path.join(tam, 'cong_cu/thu_KHSUA2.js')], { env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-  const bat = r.status !== 0;
+  const { r, loi } = chayBan(doi, !!tuyChon.tr);
+  if (loi) { console.log(`  ? ${ten}: ${loi}`); lot++; continue; }
+  // "Bị bắt" = bài thử ĐỎ ở ít nhất một ca cụ thể (✗), không phải chỉ thoát khác 0 (sập môi trường).
+  const ca = caDo(r), bat = r.status !== 0 && ca.length > 0;
   if (!bat) lot++;
-  console.log(`  ${bat ? '✓ bị bắt' : '✗ LỌT'} ${ten} (${doi.map((d) => d[0]).join(' + ')})${tuyChon.tr ? ' [Chromium]' : ''} — ${(r.stdout.trim().split('\n').pop() || '')}`);
-  fs.rmSync(tam, { recursive: true, force: true });
+  console.log(`  ${bat ? '✓ bị bắt' : '✗ LỌT'} ${ten} (${doi.map((d) => d[0]).join(' + ')})${tuyChon.tr ? ' [Chromium]' : ''} — ${dongTong(r)}${ca[0] ? ` · ca đỏ: ${ca[0]}` : ''}`);
 }
 console.log(`\n${DOT_BIEN.length - lot} bị bắt · ${lot} lọt`);
 process.exit(lot ? 1 : 0);
