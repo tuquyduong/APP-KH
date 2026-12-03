@@ -166,3 +166,73 @@ BÀI HỌC:
 - `thu_KHUI4.js`: phần chạy bọc `if (require.main === module)` — require chỉ lấy `dungMayRong`.
 - Không sửa: đệm 64 px khi tắt thanh trên (không che; mẫu màn to dùng 64) — ghi CHƯA KIỂM.
 - Đã dùng hết 3 vòng sửa: KHÔNG mở soát vòng 4 (quá giới hạn `so_vong_sua_toi_da`) — chat soát kiểm lại bản sửa vòng 3 khi duyệt (bằng chứng: bài thử + đột biến dưới).
+
+## Kết quả kiểm (bước 6, sau vòng sửa 3)
+- `node cong_cu/thu_KHUI4.js` → 142 đạt · 0 hỏng (Chromium) · `KHONG_TRINH_DUYET=1` → 23 đạt · 0 hỏng (= SỐ CA) · trên gốc c34d103 → 16 đạt · 109 hỏng.
+- `node viec/KH-UI-4/dot_bien_tay.js --trinh-duyet` → 25 / 25 BẮT ĐƯỢC ("TẤT CẢ ĐỘT BIẾN BỊ BẮT"; 8 nguồn + 17 trình duyệt).
+- `node cong_cu/thu_KHSUA1.js` → 27 · 0 (canh chung "lớp gốc một tệp" — không lách: `:root{--khung-rong}` + `.mr-tren ~ .cms-bar`).
+- So điểm ảnh dưới 1024: `so_anh/duoi_1024/ket_qua_so_diem_anh.txt` (80/90 + 16/18 giống hệt; cặp lệch = nhiễu hoạt hình gốc↔gốc).
+- `node tu_chay/cong.js tinh . c34d103^ HEAD viec/KH-UI-4` → chỉ `✗ [A19]` (chưa có dòng HEAD ĐÃ KIỂM — bình thường trước bước 11.4).
+- `npm test` = `node kiem_tra_truoc_khi_giao.js`; `--day-du` (gồm npm test + vite build + kiểm dist/): `node kiem_tra_truoc_khi_giao.js --day-du` → 83 đạt · 0 hỏng (mọi bài thu_*.js xanh, gồm thu_KHUI4, thu_KHSUA1, thu_KHND3e; vite build thành công; dist/index.html trỏ tệp có thật; chạy sau vòng sửa 3, HEAD 73358d3).
+
+## Báo cáo 7 mục
+**1. VIỆC** — KH-UI-4: App ≥ 1024 px thành "website thương hiệu" theo MẪU MÀN TO (thiet_ke/mau_man_to/); < 1024 px không đổi điểm ảnh nào.
+
+**2. ĐÃ SỬA**
+- `src/giaoDien/man_rong.css` (mới, 85 dòng): MỌI luật trong `@media (min-width:1024px)` — khung (`--khung-rong:none`, nội dung ≤ 1200 cho 5 màn mẫu, ≤ 760 màn khác), thanh trên,
+  chân trang mận, Trang chủ 5fr/7fr + 6 ô nhu cầu + món 4 cột, Menu ô nhóm một hàng + món 4 cột, Trang món 2 cột ảnh dính, Ưu đãi / Tài khoản 2 cột thẻ dính, bảng nổi ≤ 560 giữa,
+  màn mở nền đỏ phủ kín + cổng tỉ lệ điện thoại, dải báo đơn dưới thanh trên, dải quảng cáo giữa, thanh Chế độ sửa sát đáy giữa. Bộ chọn anh em `.mr-tren ~ …` (không `:has`).
+- `src/components/ThanhTrenRong.jsx` (mới, 46 dòng): `ThanhTrenRong` (logo, 5 mục chung `CAC_TAB`, số món giỏ, "Mã thành viên") + `ChanTrangRong` (tên, mô tả, địa chỉ tuỳ chọn,
+  giờ hôm nay từ POS — 🔒 riêng từng giờ, cài app); cả hai mang `hidden` (dưới 1024 trình duyệt tự ẩn).
+- `src/noiDung/nd/manRong.js` (mới) + `src/noiDung/nd/index.js` (+1 nhập, +1 gắn): nhóm "Màn rộng" 9 mục.
+- `src/App.jsx` (+3 dòng gắn), `src/main.jsx` (+1 dòng nhập CSS cuối), `src/components/ThanhTab.jsx` (`export` CAC_TAB — ngoài chữ ngân sách, lý do một nguồn).
+- Không thêm lớp `mr-*` vào `src/pages/*` / component khác.
+
+**3. BÀI THỬ** — `cong_cu/thu_KHUI4.js` (371 dòng): phần nguồn 23 ca (A1 @media, hidden, gắn App / main, CAC_TAB, luật lưới, danh mục, kiemDanhMuc, K10);
+phần Chromium 119 ca ở 1440×900 / 1024×768 / 1023 / 390 (đo hộp, cột lưới, sticky, căn giữa, màn mở, đổi cỡ giữ trạng thái, điều hướng, Chế độ sửa + nút sửa bấm được,
+tắt công tắc, /admin, dải báo đơn / quảng cáo, không lỗi JS). Đỏ trên gốc, xanh sau vá, 25 đột biến bắt hết. Bằng chứng: bang_chung_do.txt.
+
+Đếm nghiệm thu (đủ 10 mục, không lấy mẫu):
+- A1 — ca nguồn "MỌI luật trong @media", "hidden", "main nhập CSS cuối"; ca 1023 (thanh trên / chân trang ẩn, tab hiện, khung 720); ket_qua_so_diem_anh.txt; đột biến BV-LUAT-NGOAI-MEDIA, BV-THANH-TREN-MAT-HIDDEN. ✓
+- A2 — ca `a3-1440` / `a3-1024` (5 mục đúng chữ, mục đang chọn + aria-current, tab dưới ẩn), `k5-1440` (bấm Menu / Giỏ / Mã thành viên / logo), `man-mo-1440` (màn mở che thanh trên). ✓
+- A3 — ca `a3-*` từng màn (≤ 1200 giữa, 2 cột, 6 ô, 4 cột, sticky, chân trang), `man-mo-1440` (cổng 504 px); so_anh/app, app_man_mo + doi_chieu_demo.md (khác biệt + lý do). ✓
+- A4 — ca `a4-1440` (12 màn 760 giữa + bảng nổi ≤ 560), `a4-dangnhap-1440`; so_anh/app_a4. ✓
+- A5 — K9 của bộ kiểm (--day-du) + soát vòng 2–3 grep màu trong demo. ✓
+- A6 — ca danh mục (nhóm Màn rộng, hien.mr.*, khoá POS, kiemDanhMuc, không chữ cứng), ca nút sửa bấm được, ca tắt công tắc; mục "Nội dung sửa được" + "Gắn manNhom khi gộp" ở trên. ✓
+- A7 — ca `k5-1440` (←, Menu giữ ô tìm + cuộn, đổi cỡ 390/1023/1024/1440 giữ giỏ + tìm + cuộn, thông báo, dải QC, dải báo đơn), `k5-che-do-sua-1440`, `admin-1440`, không lỗi JS mọi ca. ✓
+- K1 — thu_KHUI4.js đỏ trên gốc (16 / 109), xanh 142 / 0; SỐ CA 23. ✓
+- K2 — dot_bien_tay.js 25 đột biến (đủ 4 loại phiếu đòi) bắt hết. ✓
+- K3 — so_anh/ (1440 + 1024 mỗi màn A3, 1440 màn A4, màn mở), npm test + --day-du, cổng tinh + chay, bang_chung_do.txt, HEAD ĐÃ KIỂM (dưới). ✓
+
+**4. ĐÃ RÀ K4** — đường song song: mọi bảng nổi portal vào `.phone` (BangNoi, PinSheet, #sheetCms, TracNghiemLam, ThongBaoXoa GioHang.jsx:62) cùng luật `.sheet`;
+toast (Thongbao portal `.phone`); dải báo đơn + nhắc việc (`.bao-don`, BaoDonXong / DaiNhacViec); dải quảng cáo (`.dai-qc`); CheDoSua (`.cms-bar`, `.cms-lop`);
+/admin (QuanTri dựng riêng, không thanh trên); 12 màn ngoài mẫu (ca A4). 3 vòng soát độc lập (trên) — mọi lỗi đã sửa + có ca thử / đột biến.
+
+**5. CHƯA KIỂM**
+- Safari / iPad / trình duyệt Zalo thật; chữ phóng to theo cài đặt máy ở ≥ 1024 (thanh sửa xuống 2 hàng có thể che 1 dòng chân trang — chỉ người sửa ở /admin thấy).
+- Bản sửa vòng 3 không có soát độc lập vòng 4 (hết 3 vòng sửa) — chỉ có bài thử + đột biến.
+- Cột trái Ưu đãi / Tài khoản trống khi thẻ không vẽ (khách chưa đăng nhập + POS /hang lỗi; lúc tải) — không vỡ.
+- Tắt `hien.mr.tren`: đệm dưới 64 px (mẫu) thay 78 px điện thoại — nội dung cuối cách thanh tab 12 px, không che.
+- Chủ quán thử tay (máy tính / máy tính bảng ngang ≥ 1024): (1) mở tuquyduong.com/trangchu → thanh trên + 2 cột + chân trang mận; bấm Menu → món 4 cột, chạm một món → ảnh trái, bấm ←
+  về đúng chỗ cuộn; (2) thu cửa sổ xuống < 1024 → thấy lại y bố cục điện thoại, giỏ / ô tìm còn nguyên; (3) /admin → bật Chế độ sửa → cuộn tới chân trang, bấm ✎ "Cài app" và 🔒 giờ.
+
+**6. GIT** — nhánh `viec/KH-UI-4`, commit từng tệp, tiền tố "KH-UI-4:"; đã push; không PR, không merge, không đụng `main`. Kho mây nông → `git fetch --unshallow origin viec/KH-UI-4`
+(chỉ thêm lịch sử, để `thu_KHND3e` tìm được commit cũ).
+
+**7. BÀI HỌC** — xem mục dưới.
+
+## Bài học (bước 11)
+Sự cố của việc: (a) soát vòng 1–3 bắt 6 lỗi bố cục / Chế độ sửa mà bài thử ban đầu không có ca; (b) canh `thu_KHSUA1` đỏ → lần sửa đầu đổi cách viết cho canh khỏi thấy
+(soát vòng 1 bắt); (c) ca thử "có nút sửa" chỉ kiểm có trong DOM; (d) người gác chặn 13 lệnh (B-PHANTICH ×3 heredoc / `$'…'`, B-BIMAT-CHU ×2 chạy tệp chưa commit có "token",
+B-CD-VITRI, B-DICHCHU ×2, GIT-TUYCHON, GIT-ADD thư mục, B-CHUONGTRINH for / until / pgrep, SED-I, CC-LA SendMessage); (e) kho nông làm bài cũ đỏ; (f) `npm test` nền bị cắt 20 phút.
+- KHOÁ (đã làm trong phạm vi): ca "tắt công tắc `hien.*` → đo MỌI khối còn lại ở cuối trang" (`tat-thanh-tren-1440`); ca "mọi mục mới có nút ✎ / 🔒 RIÊNG, BẤM ĐƯỢC
+  (elementFromPoint)" (`k5-che-do-sua-1440`); 25 đột biến tay. Lý do: lỗi lặp được, đo được bằng máy.
+- KHOÁ (đề xuất, ngoài phạm vi): `cong_cu/thu_KHSUA1.js` — bắt cả `body .x` / `:root .x` / `.phone .x` khi `.x` là lớp gốc ở tệp khác (ca đỏ: `body .phone{…}` trong một tệp
+  css thứ hai). Bài chung "nút sửa bấm được" cho MỌI khoá danh mục ở mọi màn (đưa ca của việc này vào bài thử chung KH-ADMIN), ca đỏ: span nội dòng 2 dòng.
+- NGUYÊN TẮC (đề xuất `KHUON_LOI.md` K4 mới — ngoài phạm vi): "Canh / bài thử đỏ → sửa nguyên nhân hoặc hỏi, KHÔNG đổi cách viết cho canh khỏi thấy." Đã gây: KH-UI-4 03.12
+  (`body .phone` lách thu_KHSUA1). Dấu hiệu: tiền tố bộ chọn / tên không thêm nghĩa ngay sau khi canh đỏ. Chặn: bài thử canh bắt cả dạng tiền tố (KHOÁ trên).
+- NGUYÊN TẮC (đề xuất K5 mới): "Khối chỉ có nghĩa cùng khối khác → chung một điều kiện (`.mr-tren ~ …`); không lồng hai `data-nd` trùng hộp; chữ sửa được nhiều dòng là khối."
+  Đã gây: KH-UI-4 vòng 2–3. Chặn: hai ca KHOÁ trên.
+- BỎ: kho nông (`thu_KHND3e`) — môi trường mây, skill đã có bước unshallow ở 1.3; `npm test` nền bị cắt — đổi hạn chạy nền, một lần. Người gác: đều làm theo hướng dẫn,
+  không lách; B-BIMAT-CHU (chạy bài chưa commit có "token") — luật đã ghi trong skill, lỗi của tôi, một lần.
+- Dọn: không có lời dặn nào trong KHUON_LOI.md / CLAUDE.md mà việc này làm thay được.
