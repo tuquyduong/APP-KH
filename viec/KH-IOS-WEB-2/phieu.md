@@ -31,6 +31,16 @@ Nộp App iPhone 07.12: Apple bắt App có nút xoá tài khoản ngay trong Ap
   trước, mở thẳng thì về Trang chủ). Đầu màn: tiêu đề danh mục; thân: khối A2. Chữ dễ đọc trên điện thoại 360 (≥ 15px thân, dòng ≤ ~70 ký tự trên máy tính).
 - A4 Lối vào: Tài khoản › nhóm Cài đặt thêm dòng "Chính sách riêng tư" (sau Hỗ trợ, LUÔN hiện — không phụ thuộc `coLienHe`); màn Hỗ trợ thêm dòng cuối "Chính sách riêng tư".
   Không công tắc ẩn (luật bắt buộc có — ghi lý do trong danh mục).
+- A5 **Thông tin quán ở màn Hỗ trợ** (chủ quán 02.12 19:09: lấy thông tin quán đã chốt với chat iPhone — cùng mục 1 của chính sách): (1) hàng MỚI "Đến quán" (khoá `ht.diaChi.t`)
+  hiện địa chỉ `ht.diaChi` (mục MỚI, mặc định "Liền kề 4 - 129 Trương Định, phường Tương Mai, Hà Nội"; trống = ẩn hàng) → link mở ngoài
+  `https://www.google.com/maps?q=<encodeURIComponent(địa chỉ)>` (KHÔNG dạng có chữ "api" — K2), biểu tượng có sẵn `store` (hoặc `pin`); (2) `ht.zalo` nhận SỐ (như hôm nay →
+  `zalo.me/<số>`) HOẶC đường dẫn bắt đầu `https://zalo.me/` (dùng NGUYÊN — Zalo OA của quán), hàng hiện chữ bỏ `https://`; (3) `LIEN_HE` thêm `diaChi`; `coLienHe` GIỮ NGUYÊN
+  (chỉ 3 mục cũ — bài `thu_KHND3c` A1 ghim mặc định). Số điện thoại / email / Zalo vẫn để TRỐNG mặc định (chủ quán nhập ở /admin). Mục mới vào `nd/taiKhoan.js` nhóm Hỗ trợ.
+  (4) **Chủ quán 03.12 07:28 — hàng Hỗ trợ KHÔNG ghi chữ tên hàng** ("Gọi quán", "Zalo", "Email", "Đến quán"): mỗi hàng chỉ biểu tượng men `Med` cỡ 48 + GIÁ TRỊ
+  (số / Zalo / email / địa chỉ) làm dòng chữ chính (15–16px, đậm vừa, màu chữ chính; địa chỉ dài xuống dòng). Biểu tượng: điện thoại `phone`, Zalo `chat`, email `mail`,
+  **Đến quán `pin` (định vị)**; hàng "Chính sách riêng tư" (A4, không có giá trị) giữ chữ, biểu tượng có sẵn hợp nhất (vd `name`, ghi lý do). Tên hàng (`ht.goi`,
+  `ht.zalo.t`, `ht.email.t`, `ht.diaChi.t`) KHÔNG hiện nhưng vẫn là `aria-label` của hàng (máy đọc màn hình) và vẫn sửa được ở /admin (giữ mục, sửa tên mục cho rõ "tên đọc cho máy
+  đọc màn hình"). Mẫu đã duyệt: cảnh 5 trang https://claude.ai/artifact/AbSp1KanKYbA3sf6rU7iz8 . Màu chỉ từ demo (K9).
 
 ### B. Xoá tài khoản `/taikhoan/xoa` (cần đăng nhập)
 - B1 Tài khoản: dưới "Đăng xuất" một dòng chữ nhỏ màu nhạt "Xoá tài khoản" (công tắc `hien.xoaTK`, mặc định BẬT) → màn mới `src/pages/XoaTaiKhoan.jsx`. Mở màn → `GET /toi/truoc-khi-xoa`.
@@ -52,7 +62,7 @@ Nộp App iPhone 07.12: Apple bắt App có nút xoá tài khoản ngay trong Ap
   (chữ đậm bấm được). Chưa đánh → nút Hoàn tất mờ (`disabled`, như điều kiện cũ) + dòng nhỏ xám "Cần đồng ý Chính sách riêng tư để tạo tài khoản." (không chữ đỏ). Bấm "Chính sách
   riêng tư" → mở chính sách trong BẢNG NỔI ngay trên màn (dùng `BangNoi` có sẵn + khối A2) — KHÔNG rời màn, tên / xưng hô / địa chỉ đã gõ còn nguyên; đóng bảng không tự đánh dấu.
 - C2 Gửi `dong_y_chinh_sach: PHIEN_BAN_CHINH_SACH` trong `POST /dang-nhap/xac-minh` CHỈ ở bước `thongtin` (qua `truongThem` ở `src/luongDangNhap.js` — một chỗ). Bước `ma` (khách cũ) không
-  gửi. Hợp đồng POS: số nguyên 1–9999, tuỳ chọn (POS chưa bắt buộc); sai kiểu → 400 `YEU_CAU_KHONG_HOP_LE`; POS chưa gộp DONG-Y-1 bỏ qua trường lạ (đã kiểm main POS 9d63f72) → không cần chờ.
+  gửi. Hợp đồng POS (thư 03.12 07:10, PR POS #135): số nguyên 1–9999 kiểu **number** (KHÔNG chuỗi "1"), tuỳ chọn (POS chưa bắt buộc); không đồng ý / không có số → BỎ HẲN trường (gửi `null` = sai kiểu → khách mới nhận 400); sai kiểu → 400 `YEU_CAU_KHONG_HOP_LE`; POS chưa gộp DONG-Y-1 bỏ qua trường lạ (đã kiểm main POS 9d63f72) → không cần chờ.
 - C3 **Khách cũ / khách quầy tạo hộ:** sau khi `/toi` tải xong, nếu khối `khach` của `GET /toi` CÓ khoá `dong_y_phien_ban` (số lớn nhất đã đồng ý | `null`; POS đã gộp — hai cửa đăng nhập KHÔNG trả khoá này) VÀ giá trị `null` hoặc < `PHIEN_BAN_CHINH_SACH` → màn che toàn
   trang `src/components/ManDongY.jsx` (trên mọi màn khách, kể cả thanh tab; KHÔNG che `/chinh-sach-rieng-tu`, `/admin`). KHÔNG có khoá (POS chưa gộp) → không hiện, không gọi gì.
 - C4 Màn C3 (chữ chủ quán chốt): tiêu đề "Chính sách riêng tư" · "Tứ Quý Đường đã cập nhật Chính sách riêng tư theo quy định mới về bảo vệ dữ liệu cá nhân. Để tiếp tục dùng tài khoản,
@@ -61,14 +71,14 @@ Nộp App iPhone 07.12: Apple bắt App có nút xoá tài khoản ngay trong Ap
   + "Để sau" ngang hàng + không tự đồng ý).
 - C5 "Đồng ý và tiếp tục" → `POST /toi/dong-y` `{ phien_ban: PHIEN_BAN_CHINH_SACH }` (token) → 200 `{ success: true, dong_y_phien_ban }` (số ≤ số đang lưu: không lỗi, trả số đang lưu; sai kiểu → 400 `YEU_CAU_KHONG_HOP_LE`) → ghi số đó vào bản `/toi` đang nhớ (không tải lại cả App) → màn
   đóng. Lỗi → câu lỗi dưới nút, màn còn đó, bấm lại được. "Để sau" → `dangXuat` (như B6 nhưng GIỮ số máy nhớ) → về Menu.
-- C6 Mọi chữ mới (trừ nội dung chính sách) vào danh mục MỚI `src/noiDung/nd/chinhSach.js` (+ khai ở `src/noiDung/nd/index.js`) — sửa được ở /admin. KHÔNG sửa `nd/taiKhoan.js`.
+- C6 Mọi chữ mới (trừ nội dung chính sách và mục Hỗ trợ A5) vào danh mục MỚI `src/noiDung/nd/chinhSach.js` (+ khai ở `src/noiDung/nd/index.js`) — sửa được ở /admin. `nd/taiKhoan.js` CHỈ thêm mục A5.
 
 ### D. Nối
 - D1 `src/api.js`: ba hàm viết thẳng `goi('GET', '/toi/truoc-khi-xoa')`, `goi('POST', '/toi/xoa-tai-khoan', …)`, `goi('POST', '/toi/dong-y', …)` (ba cửa đã trong `DA_HEN_POS`).
   `xacMinh` giữ nguyên chữ ký (trường mới đi qua `them`).
 - D2 `src/kiemKhop/canTuPos.js`: thêm dòng cho 3 cửa (`co: false`, `viec_pos` XOA-TK-1 / DONG-Y-1) + trường `khach.dong_y_phien_ban` của `/toi` (`moi: true`, `viec_pos: 'DONG-Y-1'`).
 - D3 `src/App.jsx`: CHỈ thêm tuyến 2 màn + gắn `ManDongY` + truyền 2 hàm cho TaiKhoan (`moChinhSach`, `moXoaTK`). `TaiKhoan.jsx`: CHỈ 2 dòng B1 + A4 (đặt cuối nhóm, không đổi dòng cũ).
-- D4 CSS mới một tệp `src/giaoDien/chinh_sach.css`, lớp tiền tố `cs-` / `xtk-` / `dy-`; màu chỉ biến / giá trị có trong demo (K9) — đỏ nút xoá dùng màu cảnh báo có sẵn của App.
+- D4 CSS mới một tệp `src/giaoDien/chinh_sach.css`, lớp tiền tố `csrt-` / `xtk-` / `dy-` (KHÔNG dùng `cs-` — đã là lớp của Chế độ sửa / /admin); màu chỉ biến / giá trị có trong demo (K9) — đỏ nút xoá dùng màu cảnh báo có sẵn của App.
 
 ### E. Kiểm
 - E1 Bài MỚI `cong_cu/thu_KHIOSWEB2.js` (chạy cả `KHONG_TRINH_DUYET=1`; POS giả có ĐỦ ba cửa mới theo hai thư; khuôn `thu_KHMK1.js`). Ca thuần: `khoiChinhSach` trên v1 (đủ 12 mục h2,
@@ -76,7 +86,7 @@ Nộp App iPhone 07.12: Apple bắt App có nút xoá tài khoản ngay trong Ap
   hàm quyết định hiện màn C3 (vắng khoá → không; null → có; 0 → có; 1 → không; 2 → không). Chromium: `/chinh-sach-rieng-tu` chưa đăng nhập mở được, đủ tiêu đề 12 mục; đăng ký: ô chưa đánh
   → nút mờ + dòng xám, mở bảng chính sách rồi đóng → chữ đã gõ còn, đánh dấu → gửi đúng `dong_y_chinh_sach: 1`; bước `ma` không gửi; `/toi` có `dong_y_phien_ban: null` → màn C3, Đồng ý →
   gọi `/toi/dong-y` đúng thân → màn đóng, KHÔNG hiện lại khi chuyển màn; "Để sau" → đăng xuất, số máy còn; vắng khoá → không màn; xoá TK: 404 → khối tạm đóng; đủ dòng "sẽ mất"; `chan` →
-  không nút; có mật khẩu → ô mật khẩu; không mật khẩu → gửi mã; nút mờ tới khi đủ; lỗi `MAT_KHAU_SAI` hiện chữ POS; xoá xong → kho máy rỗng (cả `kh_sdt_may`), màn "Đã xoá". Đỏ trên gốc.
+  không nút; có mật khẩu → ô mật khẩu; không mật khẩu → gửi mã; nút mờ tới khi đủ; lỗi `MAT_KHAU_SAI` hiện chữ POS; xoá xong → kho máy rỗng (cả `kh_sdt_may`), màn "Đã xoá"; Hỗ trợ: hàng không hiện chữ tên hàng (chỉ biểu tượng + giá trị, có `aria-label`), hàng địa chỉ dùng biểu tượng `pin`, có địa chỉ mặc định + link bản đồ đúng, `ht.zalo` = `https://zalo.me/abc` → link dùng nguyên, `ht.zalo` = số → `zalo.me/<số>` như cũ. Đỏ trên gốc.
 - E2 Đột biến tay `viec/KH-IOS-WEB-2/dot_bien_tay.js` ≥ 8, mỗi cái ĐỎ: ô đồng ý đánh sẵn · nút Hoàn tất bấm được khi chưa đánh · gửi `dong_y_chinh_sach` ở bước `ma` · màn C3 hiện khi vắng
   khoá · màn C3 không hiện khi `null` · bỏ "Để sau" · xoá TK không xoá `kh_sdt_may` · nút xoá bấm được khi `chan` · sửa 1 ký tự tệp chính sách · bảng chính sách rời màn đăng ký.
 - E3 `npm test`, `--day-du`, cổng `tinh` + `chay` (`KHONG_TRINH_DUYET=1`) ĐẠT; ảnh 360 + 768 của 4 màn mới vào `viec/KH-IOS-WEB-2/so_anh/`; `trang_thai.md` + `HEAD ĐÃ KIỂM: <SHA>` trước `/ra-soat`.
@@ -100,6 +110,8 @@ Nộp App iPhone 07.12: Apple bắt App có nút xoá tài khoản ngay trong Ap
 - src/pages/DangNhap.jsx
 - src/pages/TaiKhoan.jsx
 - src/pages/HoTro.jsx
+- src/noiDung/lienHe.js
+- src/noiDung/nd/taiKhoan.js
 - src/App.jsx
 - src/kiemKhop/canTuPos.js
 - cong_cu/thu_KHIOSWEB2.js
@@ -118,7 +130,7 @@ không — không thư viện Markdown (K6).
 
 ## Cấm
 - KHÔNG sửa: `src/luuMay.js` (KH-IOS-WEB-3), `src/iphone.js` / `src/nhacMay.js` / `src/dangKySW.js` (KH-IOS-WEB-1), `src/pages/Menu.jsx` / `src/noiDung/nd/menu.js` (KH-NAP-2),
-  `src/pages/Don.jsx` / `src/components/KhoiGiao.jsx` / `src/diaChiGiao.js` / `src/noiDung/nd/giaoHang.js` (KH-MUA-4), `src/noiDung/nd/taiKhoan.js`, `thiet_ke/**`,
+  `src/pages/Don.jsx` / `src/components/KhoiGiao.jsx` / `src/diaChiGiao.js` / `src/noiDung/nd/giaoHang.js` (KH-MUA-4), `thiet_ke/**`,
   `kiem_tra_truoc_khi_giao.js`, `CHECKLIST_CODE.md`, `tu_chay/**`, `public/**` (KHÔNG thêm `apple-app-site-association`).
 - KHÔNG sửa `src/noiDung/coDinh/chinh_sach_v1.md` sau khi chép (chỉ chép lại nguyên khi chat thay tệp ở `viec/`). Không đưa nội dung chính sách vào danh mục /admin.
 - KHÔNG làm: thông báo đẩy / thẻ Ví (KH-TB-WEB), chuyển dữ liệu (KH-IOS-WEB-3), bắt buộc đồng ý phía POS (`CHUA_DONG_Y` — việc sau).
