@@ -58,7 +58,8 @@ B19 (phiếu bản 2, thêm sau): trên bản sao code GỐC (chạy có Chromiu
   47 đạt · 35 hỏng (cả bài, trên gốc)
 Bài cũ đổi theo B19: thu_KHND3c (E1 4 thẻ; A1 / D1 nhận hs.bm|hs.pin giữ khoá; dòng phụ 'Xưng hô, địa chỉ' — ca mặc định đỏ trên gốc) và thu_KHMUA1c (F1 / F3 đặt PIN qua /taikhoan/matkhau — chỉ phần Chromium, XANH cả trên gốc: xem ## Câu hỏi)
 SỐ CA cong_cu/thu_KHND3c.js: 43
-SỐ CA cong_cu/thu_KHMUA1c.js: 28
+thu_KHMUA1c: đã thêm ca thuần ĐỎ trên gốc ("F1 / F3 (KH-SUA-2 B19) đặt PIN chỉ còn ở Mật khẩu & mã PIN": HoSo.jsx không còn PinSheet) — cổng A11 chạy lại thấy đỏ.
+SỐ CA cong_cu/thu_KHMUA1c.js: 29
 thu_KHUI3b.js B6 (dòng phụ Thông tin cá nhân, Chromium): đổi sang `!/PIN/` — ĐỎ trên gốc (dòng phụ gốc có "mã PIN"); phần Chromium chỉ.
 SỐ CA cong_cu/thu_KHUI3b.js: 59
 
