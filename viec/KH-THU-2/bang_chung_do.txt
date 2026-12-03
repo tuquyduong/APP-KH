@@ -1,0 +1,22 @@
+KH-THU-2 — bằng chứng đỏ (03.12.2026)
+
+== thu_KHTHU2.js chạy trên code CHƯA sửa (HEAD d3591b3 + bài mới; thu_KHND3e / thu_KHMUA1b nguyên bản) ==
+A. Không đọc lịch sử git
+  ✗ A2 cong_cu/thu_*.js + tệp chúng nạp: 0 lời gọi git, 0 đọc .git  — quét 56 tệp · còn: cong_cu/thu_KHND3e.js
+  ✗ A1 thu_KHND3e.js không còn nạp child_process  — còn require child_process
+  ✗ A1 thu_KHND3e (KHONG_TRINH_DUYET=1) trong bản sao KHÔNG có .git: thoát 0, không ca hỏng, số ca không giảm (≥ 24)  — thoát 1 · 22 đạt · 2 hỏng · ✗ B1 datDon.js so với bản gốc …
+  ✓ A1 tệp mẫu datDon: bản gốc còn CHU_CHUA_MO / CHU_CHUA_RO, bản cuối đã chuyển sang nd(); cả hai ≥ 200 dòng, cùng bộ tên hàm xuất
+B. Khung thử nạp CSS như App thật
+  ✗ A3 thu_KHMUA1b xuất cssNhuApp() trả { css, tep } …  — chưa có cssNhuApp
+  ✗ A3 CSS khung ⊇ mọi `import '….css'` trong src/**/*.{js,jsx} …  — 29 tệp cần · thiếu: src/giaoDien/bang_ngay.css, src/giaoDien/bao_don.css, …
+  ✗ A3 dungMay lấy CSS từ cssNhuApp(), không đọc tay main.jsx / cssTron
+
+1 đạt · 6 hỏng
+
+== Sau khi vá (HEAD 903324f…): thu_KHTHU2.js 7 đạt · 0 hỏng ==
+Đột biến tay (viec/KH-THU-2/dot_bien_tay.js): đối chứng xanh; DB-TRA-LAI-GIT, DB-KHUNG-BO-CSS-TRANG, DB-MAU-SAI-TEN-HAM đều ĐỎ — 3/3 bị bắt.
+
+(Số ca khi chạy với KHONG_TRINH_DUYET=1 — đúng số GitHub đếm. Ở máy làm việc đủ Chromium: thu_KHND3e 43 đạt · thu_KHMUA1b 260 đạt · thu_KHMK1 208 đạt — số này KHÔNG ghi ở dòng SỐ CA.)
+SỐ CA cong_cu/thu_KHTHU2.js: 7
+SỐ CA cong_cu/thu_KHND3e.js: 24
+SỐ CA cong_cu/thu_KHMUA1b.js: 53
