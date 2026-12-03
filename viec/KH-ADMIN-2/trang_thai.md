@@ -19,3 +19,36 @@
 - Nhóm phải gắn tay (viết một lần trong `manNhom.js`): Khung chung (mọi màn) · Trang chủ · Menu · Trang món · Giỏ hàng · Thanh toán · Theo dõi đơn · Đơn hàng · Bảng PIN · Tài khoản · Ưu đãi · Hồ sơ · Hỗ trợ · Đăng nhập · Mã thành viên · Trắc nghiệm · Mật khẩu & mã PIN · 6 nhóm Kế hoạch · Tiện ích · Hạng thành viên · Thanh toán thẻ · Chào mừng hội viên · Thẻ hội viên (khối dùng chung) · Theo dõi đơn chỉ thẻ · Ví của tôi · Thanh toán nạp · Bảng chọn gói nạp · Đã nạp · Bảng PIN sau nạp · Kho quà · Quà của tôi · Phiếu quà · Đã đổi quà. Tuyến (27): trangchu menu mon giohang thanhtoan theodoi uudai hang thanhtoanthe vi napvi doiqua quatoi phieuqua taikhoan thongtin matkhau donhang don hotro qr dangnhap tracnghiem tracnghiemlam tracnghiemketqua kehoach tienich.
 - **Mục danh mục không thấy khoá nguyên văn ở đâu trong `src/` ngoài `src/noiDung/nd/`** (grep chuỗi khoá, 02.12): 126 / 1505 mục. Phần lớn là khoá GHÉP chuỗi lúc chạy (`tab.*`, `loi.*`, `gh.td.*`, `kh.o.*`, `vkd.*`…) — dùng thật. Còn **19 mục nghi là khoá chết, cần chat soát tay xác nhận**: `home.nhac.so`, `menu.gv.so`, `gia.hang`, `thu.t2`…`thu.t8` (7 mục — có thể ghép `thu.t${…}`), `kh.nhacNguoi1/2/3`, `gh.cu.p/x/tt`, `gh.cuMot.p/x/tt`. Chưa xoá / sửa (ngoài phạm vi).
 - **Chữ cho khách còn viết thẳng (K10, `cong_cu/no_chu_cung.txt`):** chỉ **2 tệp còn nợ** — `src/duLieu/phuongHaNoi.js` 1661 (danh sách phường Hà Nội — dữ liệu, không phải chữ giao diện) và `src/tracNghiem.js` 62. Mọi tệp khác 0. Đề xuất cho chat mở việc sau: `tracNghiem.js` (62 chữ).
+
+## Soát độc lập (/ra-soat) — vòng 1 (03.12.2026) — báo cáo chép nguyên ý
+ĐẠT (có điều kiện: không lỗi chặn; 4 chỗ bảng nhóm gắn lệch + vài ca thử yếu; C3 chờ phiên chính). Người soát chạy lại: thu_KHADMIN2 71 / 28 (có / không Chromium), thu_KHADMIN1 173 / 86, dot_bien_tay tất cả bị bắt — khớp bằng chứng.
+LỖI TÌM ĐƯỢC (K4 — bảng viết tay lệch màn thật; C1(c) chỉ kiểm tên nhóm có thật):
+1. manNhom.js `THE`/`theodoi`: nhóm "Chào mừng hội viên" (the.cm.*) gắn cho uudai/hang nhưng chỉ TheoDoiDon.jsx dùng.
+2. `giohang` thiếu `gh.tien.phi` (Thanh toán) và `ud.voucher.tenChung` (Ưu đãi).
+3. `uudai` thiếu nhóm "Ví của tôi" (công tắc `hien.vt.nap`).
+4. `quatoi`, `phieuqua` thiếu nhóm "Kho quà" (`dq.pos`).
+5. CheDoSua.jsx — dòng `.cs-todo` có role="button" tabIndex nhưng không onKeyDown (Enter/Space); kết quả tìm không có aria-live. (Lỗi có từ trước.)
+6. Câu gợi ý ô Tìm vẫn hiện khi đã có kết quả — chỉ UX.
+NGHI NGỜ: ca K10 trong thu_KHADMIN2 luôn đúng (tệp vắng khỏi no_chu_cung.txt); ca đọc nguồn là marker suông; "đỏ trên gốc" của 4 ca Chromium chỉ vì thiếu `.cs-dau`; thiếu ca cắt 60 dòng / tuyến có tham số / 390 tràn ngang; timChu không memo (≈5 ms / 1505 mục); thu_KHADMIN1 D5 yếu đi (đã hỏi chủ quán — Câu hỏi 1); PinSheet gắn nhóm "Bảng PIN" chưa xác nhận màn nào.
+NGHIỆM THU: 10/11 có bằng chứng · thiếu C3 (chờ cổng chay + HEAD ĐÃ KIỂM — phiên chính làm sau soát).
+CHƯA SOÁT ĐƯỢC: cổng chay / npm test / --day-du; việc thêm `## Bài thử cũ sửa`; phân tích bảng nhóm chỉ quét tĩnh (khoá ghép chuỗi có thể lệch); 19 khoá nghi chết; điện thoại thật + Zalo.
+BÀI HỌC (người soát): bảng nhóm cần ca "đúng nhóm cho đúng màn" (KHOÁ); ca đọc nguồn không thay ca hành vi; ca "không tăng nợ K10" phải dùng bộ K10 thật; role="button" phải kèm onKeyDown; "đỏ trên gốc" không nên chỉ vì thiếu selector.
+
+### Xử lý vòng sửa 1 (1/3) — commit 075679e
+- Lỗi 1–4: quét tĩnh mọi `src/pages/<màn>.jsx` đối chiếu bảng, tìm thêm các chỗ lệch cùng khuôn (K4) và sửa hết trong `manNhom.js`: giohang (+Thanh toán, +Ưu đãi), theodoi (+Chào mừng hội viên), uudai (+Ví của tôi, +Trang chủ; bỏ Chào mừng hội viên), quatoi / phieuqua (+Kho quà), thanhtoan (+Giỏ hàng), menu / mon (+Trang chủ — `home.need`), matkhau (+Đăng nhập), dangnhap (+Mật khẩu & mã PIN), kehoach (+Tiện ích — `ti.chuaSan`). Chạm "Bảng PIN" của PinSheet: nhóm gắn ở thanhtoan / thanhtoanthe / napvi / theodoi; PinSheet là component, không phải tệp màn → ca C1(e) chỉ quét tệp màn, KHÔNG phủ component dùng chung (ghi ở CHƯA KIỂM).
+- KHOÁ mới: ca `C1(e)` trong thu_KHADMIN2.js (quét khoá viết thẳng trong tệp màn ↔ nhóm gắn cho tuyến) — đỏ trước khi sửa bảng (chạy bằng node -e lúc soát: 13 chỗ lệch), xanh sau.
+- Lỗi 5: thêm `onKeyDown` Enter/Space (hàm `chamDong`) + `role="status"` cho dòng gợi ý; ca Chromium bàn phím + ca regex nguồn.
+- Nghi ngờ K10: thay ca vacuous bằng "CheDoSua.jsx không có chữ tiếng Việt viết thẳng" (quét chữ có dấu sau khi bỏ chú thích).
+- Nghi ngờ "cắt 60 dòng": thêm ca Chromium (`ng` → đúng 60 dòng + "Còn N mục nữa"). Lỗi 6: giữ (UX nhỏ, ngoài nghiệm thu).
+- Đột biến thêm: VS-GIO-HANG-THIEU-NHOM-THANH-TOAN, VS-THEO-DOI-THIEU-NHOM-CHAO-MUNG, VS-QUA-CUA-TOI-THIEU-NHOM-KHO-QUA, BV-DONG-KET-QUA-MAT-BAN-PHIM (nhóm DS); VS-CHU-MAN-CHI-THEO-BUT-HANH-VI, VS-CAT-60-DONG-BO (Chromium).
+
+## Bảng chỗ vá → đột biến (dot_bien_tay.js — 24 đột biến, TẤT CẢ bị bắt, chạy `--trinh-duyet` 03.12)
+| Chỗ vá | Đột biến |
+|---|---|
+| manNhom.js `hotro` / nhóm Hỗ trợ | BV-BO-NHOM-HO-TRO-KHOI-MAN-HO-TRO · BV-BO-NHOM-HO-TRO-KHOI-BANG · VS-GO-SAI-TEN-NHOM |
+| manNhom.js tuyến | BV-BO-TUYEN-HO-TRO · BV-BO-TUYEN-VI · VS-NHOM-MOI-MAN-RONG |
+| manNhom.js gắn đúng màn | VS-GIO-HANG-THIEU-NHOM-THANH-TOAN · VS-THEO-DOI-THIEU-NHOM-CHAO-MUNG · VS-QUA-CUA-TOI-THIEU-NHOM-KHO-QUA |
+| timChu | VS-TIM-PHAN-BIET-DAU · VS-TIM-MOT-KY-TU · VS-TIM-CHI-THEO-TEN · BV-O-TIM-KHONG-LOC-TOAN-DANH-MUC · VS-CAT-60-DONG-BO |
+| CheDoSua moChuMan | VS-CHU-MAN-CHI-THEO-BUT · VS-CHU-MAN-CHI-THEO-BUT-HANH-VI |
+| CheDoSua bàn phím | BV-DONG-KET-QUA-MAT-BAN-PHIM |
+| CSS | VS-CSS-SPAN-18PX-DE-GIA-TRI · BV-CSS-BO-CAT-MOT-DONG · BV-CSS-BO-DAU-BANG-DUNG-YEN · VS-DAU-BANG-DINH-SAI-CHO · BV-BANG-LAI-THAP · VS-LOP-BANG-BO-DAY |
