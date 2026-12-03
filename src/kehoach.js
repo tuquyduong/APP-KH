@@ -4,6 +4,7 @@
 // Chữ ở danh mục noiDung/nd/keHoach.js (đọc qua nd()); thứ / Can / Chi / tiết khí cố định ở noiDung/coDinh/lich.js; LUNAR + tipTiet ở lich.js.
 import { LUNAR, TERM_TIPS, tipTiet } from './lich.js';
 import { nd, ndDs } from './noiDung/nd.js';
+import { KE_HOACH } from './noiDung/nd/keHoach.js';
 import { SEASON, WD, THU_NGAN } from './noiDung/coDinh/lich.js';
 import { docNgay, ngayChuoi, viecNgay, cacLan, daXongLan as daXong, jd as jdNgay, chuoiJd, GIO_RE, HAN_NHAC, LAN_XONG_TOI_DA, chuNhac, nhacTuPhut, gioPhut, amSangDuong, ngayKeTiep, soNgayThang, lichAm, CHU_KY, sapHang, trangThaiHang, trangThaiGiay, homNayThuoc, chuKyHomNay, trangThaiXe, chuHang, chuGiay, gioThuocChuaUong, chuKyTrong } from './kehoachLap.js';
 export { themXe, suaXe, datKmXe, xoaXe, doiNhacXe, ghiXongHang, ghiLanSua, luuHang, xoaHang, datNgayGiay, themThuoc, xoaThuoc, doiNhacThuoc, doiUong, bayNgayThuoc } from './kehoachXe.js';
@@ -18,20 +19,27 @@ export const SO_NGAY_SAP_TOI = 30;
 // Ngày lễ (danh mục kh.leDuong / kh.leAmLich — sửa được ở /admin): bảng tra { 'd/m': tên }. Dòng sai dạng (không phải d/m trong lịch) bị BỎ QUA; trùng ngày thì dòng đầu thắng.
 const DANG_NGAY = /^(\d{1,2})\/(\d{1,2})$/;
 const nhoLe = new WeakMap();
+// MÃ lễ (KH-SUA-2 B1) = tên MẶC ĐỊNH của dòng cùng ngày d/m trong danh mục: đổi tên ở /admin không đổi mã; các dòng cùng mã là MỘT lễ (ba ngày Tết 1–3/1 âm); gợi ý quà
+// (`kh.leQua`) khớp theo mã. Ngày /admin thêm mới (không có ở mặc định) → mã là tên hiện tại. Không thêm cột vào danh mục: bản nội dung đã lưu (không có cột đó) vẫn hợp lệ.
+const MA_LE = Object.fromEntries(['kh.leDuong', 'kh.leAmLich'].map((khoa) => [khoa, Object.fromEntries((KE_HOACH.find((m) => m.khoa === khoa).macDinh).map(({ ngay, ten }) => { const t = DANG_NGAY.exec(ngay); return [+t[1] + '/' + +t[2], ten]; }).reverse())]));
 function bangLe(khoa, toiDaNgay) {
   const ds = ndDs(khoa);
   let b = nhoLe.get(ds);
   if (!b) {
-    b = {};
-    ds.forEach(({ ngay, ten }) => { const t = DANG_NGAY.exec(String(ngay).trim()); if (t && +t[1] >= 1 && +t[1] <= toiDaNgay && +t[2] >= 1 && +t[2] <= 12 && String(ten).trim()) { const k = +t[1] + '/' + +t[2]; if (!(k in b)) b[k] = ten; } });
+    b = { ten: {}, ma: {} };
+    ds.forEach(({ ngay, ten }) => { const t = DANG_NGAY.exec(String(ngay).trim()); if (t && +t[1] >= 1 && +t[1] <= toiDaNgay && +t[2] >= 1 && +t[2] <= 12 && String(ten).trim()) { const k = +t[1] + '/' + +t[2]; if (!(k in b.ten)) { b.ten[k] = ten; b.ma[k] = MA_LE[khoa][k] ?? ten; } } });
     nhoLe.set(ds, b);
   }
   return b;
 }
-export const leDuong = () => bangLe('kh.leDuong', 31);
-export const leAmLich = () => bangLe('kh.leAmLich', 30);
-/** Tên các ngày lễ có gợi ý quà tặng. */
-export const leCoQua = () => ndDs('kh.leQua').map((x) => x.ten);
+export const leDuong = () => bangLe('kh.leDuong', 31).ten;
+export const leAmLich = () => bangLe('kh.leAmLich', 30).ten;
+/** Tên HIỆN TẠI của các ngày lễ có gợi ý quà tặng (khớp theo mã trong `kh.leQua`; không có lễ nào mang mã đó → giữ chữ của dòng). */
+export function leCoQua() {
+  const tenTheoMa = new Map();
+  for (const b of [bangLe('kh.leDuong', 31), bangLe('kh.leAmLich', 30)]) for (const k of Object.keys(b.ten)) if (!tenTheoMa.has(b.ma[k])) tenTheoMa.set(b.ma[k], b.ten[k]);
+  return ndDs('kh.leQua').map((x) => tenTheoMa.get(x.ten) ?? x.ten);
+}
 const DAI_TIEU_DE = 120;
 const TOI_DA_VIEC = 500;
 // demo upList: các lễ này đã có ở tiện ích Cúng — nhận theo NGÀY ÂM (Tết 1–3/1, Đoan ngọ 5/5, Vu Lan 15/7, Trung thu 15/8), KHÔNG theo tên: chủ quán đổi tên lễ ở /admin vẫn lọc đúng (KH-ADMIN-1 F1)
@@ -93,11 +101,11 @@ export function luoiThang(y, m, homNay, chon, coViec = () => false) {
 
 /** "Ngày lễ trong tháng" của demo: [{ d, n, al }]. */
 export function leTrongThang(y, m) {
-  const le = [], soNgay = new Date(y, m, 0).getDate();
+  const le = [], daCo = new Set(), soNgay = new Date(y, m, 0).getDate(), bd = bangLe('kh.leDuong', 31), ba = bangLe('kh.leAmLich', 30);
   for (let d = 1; d <= soNgay; d++) {
-    const l = LUNAR.solar2lunar(d, m, y);
-    [leDuong()[d + '/' + m], !l.leap && leAmLich()[l.d + '/' + l.m]].filter(Boolean).forEach((n) => {
-      if (!le.find((z) => z.n === n)) le.push({ d, n, al: leDuong()[d + '/' + m] === n ? '' : nd('kh.leAm', { d: l.d, m: l.m }) });
+    const l = LUNAR.solar2lunar(d, m, y), kd = d + '/' + m, ka = l.d + '/' + l.m;
+    [kd in bd.ten && { n: bd.ten[kd], ma: bd.ma[kd], al: '' }, !l.leap && ka in ba.ten && { n: ba.ten[ka], ma: ba.ma[ka], al: nd('kh.leAm', { d: l.d, m: l.m }) }].filter(Boolean).forEach(({ n, ma, al }) => {
+      if (!daCo.has(ma)) { daCo.add(ma); le.push({ d, n, al }); }
     });
   }
   return le;
@@ -118,10 +126,10 @@ function tiepDuong(d, m, homNay) {
 /** Demo holList: ngày lễ gần nhất trước — [{ n, j, cal }]. */
 export function holList(homNay) {
   const a = Object.entries(leDuong()).map(([k, n]) => { const [d, m] = k.split('/').map(Number); return { n, j: tiepDuong(d, m, homNay), cal: nd('kh.calDuong', { d, m }) }; });
-  const thay = {};
+  const thay = new Set(), maAm = bangLe('kh.leAmLich', 30).ma;
   Object.entries(leAmLich()).forEach(([k, n]) => {
-    if (thay[n]) return;
-    thay[n] = 1;
+    if (thay.has(maAm[k])) return;
+    thay.add(maAm[k]);
     const [d, m] = k.split('/').map(Number), j = tiepAm(d, m, homNay);
     if (j) a.push({ n, j, cal: nd('kh.calAm', { d, m }) });
   });
