@@ -21,7 +21,12 @@ const DANG_NGAY = /^(\d{1,2})\/(\d{1,2})$/;
 const nhoLe = new WeakMap();
 // MÃ lễ (KH-SUA-2 B1) = tên MẶC ĐỊNH của dòng cùng ngày d/m trong danh mục: đổi tên ở /admin không đổi mã; các dòng cùng mã là MỘT lễ (ba ngày Tết 1–3/1 âm); gợi ý quà
 // (`kh.leQua`) khớp theo mã. Ngày /admin thêm mới (không có ở mặc định) → mã là tên hiện tại. Không thêm cột vào danh mục: bản nội dung đã lưu (không có cột đó) vẫn hợp lệ.
-const MA_LE = Object.fromEntries(['kh.leDuong', 'kh.leAmLich'].map((khoa) => [khoa, Object.fromEntries((KE_HOACH.find((m) => m.khoa === khoa).macDinh).map(({ ngay, ten }) => { const t = DANG_NGAY.exec(ngay); return [+t[1] + '/' + +t[2], ten]; }).reverse())]));
+function maMacDinh(khoa) {
+  const ra = {};
+  KE_HOACH.find((m) => m.khoa === khoa).macDinh.forEach(({ ngay, ten }) => { const t = DANG_NGAY.exec(ngay), k = +t[1] + '/' + +t[2]; if (!(k in ra)) ra[k] = ten; });
+  return ra;
+}
+const MA_LE = { 'kh.leDuong': maMacDinh('kh.leDuong'), 'kh.leAmLich': maMacDinh('kh.leAmLich') };
 function bangLe(khoa, toiDaNgay) {
   const ds = ndDs(khoa);
   let b = nhoLe.get(ds);
