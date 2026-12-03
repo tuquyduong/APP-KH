@@ -100,3 +100,9 @@ KHÔNG ĐẠT (hồ sơ + phạm vi; code `loiTheoCode` đúng, không chặn nh
 - **NGUYÊN TẮC** — hồ sơ không được trỏ tới mục không tồn tại ("xem Phát hiện 1" khi chưa có mục) — soát bắt. Có thể thành KHOÁ: bài `grep "Phát hiện [0-9]"` trong `trang_thai.md` mà thiếu `## Phát hiện` thì đỏ. Đề xuất cho chat soát.
 - **BỎ** — người gác chặn lệnh nhắc "TOKEN" / "process.env" trước khi commit tệp, chặn `sed -i`, chặn lệnh ghép script: skill đã dặn sẵn, làm theo; không thêm luật.
 - **Dọn** — chưa thấy lời dặn trong `KHUON_LOI.md` đã có phép kiểm làm thay; `KHUON_LOI.md` không đổi.
+
+## Cổng
+- `node tu_chay/cong.js tinh . f699931^ HEAD viec/KH-CHU-MA-1` — chỉ `✗ [A19]` (thiếu dòng `HEAD ĐÃ KIỂM`, ghi bên dưới), không lý do nào khác.
+- `node tu_chay/cong.js chay . f699931^ HEAD viec/KH-CHU-MA-1` ở HEAD `81f7232`, cây sạch: lần 1 (có Chromium) `✗ [A13]` ×2 — `npm test` và `--day-du` vượt hạn 900 giây của cổng khi chạy cả Chromium, và `✗ [A16]` (cổng đếm 35 ca thay vì 22: máy có Playwright); lần 2 chạy đúng như GitHub (`KHONG_TRINH_DUYET=1`): `✓ CỔNG CHẠY ĐẠT`. Đúng §9 CLAUDE.md: `SỐ CA` = 22 (không trình duyệt); phần Chromium chạy thật ở máy (35 đạt · 0 hỏng, `--day-du` 83 đạt · 0 hỏng).
+
+HEAD ĐÃ KIỂM: 81f7232
