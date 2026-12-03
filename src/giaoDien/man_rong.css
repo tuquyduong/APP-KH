@@ -5,13 +5,14 @@
    MỌI luật nằm trong @media (min-width:1024px): dưới 1024 px tệp này không đổi gì. Thanh trên / chân trang có thuộc tính `hidden` — chỉ hiện ở đây. */
 @media (min-width:1024px){
   /* ===== khung ===== */
-  body .phone{ max-width:none; box-shadow:none; } /* "body" để lớp gốc .phone chỉ định nghĩa ở MỘT tệp (canh chung thu_KHSUA1) */
+  :root{ --khung-rong:none; } /* khung .phone (giaoDien.css: max-width:var(--khung-rong)) phủ hết bề rộng — đổi biến, không định nghĩa lại lớp .phone */
   .screen{ padding:28px 0 64px; }
   .screen > .trong-man{ max-width:760px; margin:0 auto; }
   :is(#home, #catalog, #detail, #rewards, #account) > .trong-man{ max-width:1200px; padding:0 32px; }
   .aurora-bg span{ transform:scale(3.2); transform-origin:top left; }
-  .phone:has(> .mr-tren) > .tabbar{ display:none; }
-  .phone:has(> .mr-tren) .screen .topbar :is(.qr-header-btn, .topbar-right){ display:none; }
+  /* thanh trên là con ĐẦU của .phone → bộ chọn anh em (~), không cần :has() (trình duyệt cũ / Zalo). Tắt hien.mr.tren → không có .mr-tren → thanh tab dưới, thanh sửa về như cũ. */
+  .mr-tren ~ .tabbar{ display:none; }
+  .mr-tren ~ .screens .screen .topbar :is(.qr-header-btn, .topbar-right){ display:none; }
 
   /* ===== thanh trên cùng (mẫu .dau-to) ===== */
   .mr-tren{ display:block; flex:none; position:relative; z-index:60; background:var(--white); border-bottom:1px solid var(--line); box-shadow:0 2px 10px rgba(122,38,71,.06); }
@@ -68,7 +69,8 @@
   .sheet{ align-items:center; justify-content:center; }
   .sheet .panel{ max-width:560px; border-radius:22px; }
   /* thanh Chế độ sửa: thanh tab dưới đã ẩn → hạ xuống đáy, giữa màn, rộng như cột 760 */
-  .phone .cms-bar{ left:50%; right:auto; transform:translateX(-50%); width:min(760px, calc(100% - 64px)); bottom:24px; }
+  .cms-on .mr-chan{ padding-bottom:84px; } /* chân trang (sau .screen) không bị thanh sửa che khi cuộn tới cuối */
+  .mr-tren ~ .cms-bar{ left:50%; right:auto; transform:translateX(-50%); width:min(760px, calc(100% - 64px)); bottom:24px; }
 
   /* ===== Màn mở: nền đỏ demo phủ kín, "cổng" Mái đình giữ tỉ lệ điện thoại ở giữa (mẫu .mo-nen).
      Cổng = hộp nội dung của chính màn mở (đệm hai bên --mr-le): đơn vị cq của demo tính theo cổng; phần định vị theo mép trái / phải cộng thêm --mr-le. ===== */
