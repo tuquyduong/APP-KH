@@ -6,7 +6,7 @@ một dòng gắn ở `App.jsx`; trang quyết theo `loaiMay` (KHÔNG đọc `?m
 bấm hiện 2 bước menu (dùng lại 2 bước đầu của bảng Android — một nguồn chữ) và VẪN chờ sự kiện; da-cai / khong theo phiếu; luôn có "Vào App". Ca thử thêm: `/cai-app` 8 trạng thái + dải / dòng Tài khoản đi thẳng link.
 Số dòng thêm: `CaiApp.jsx` ~50, CSS ~10, danh mục ~10 mục, `duongDan.js` +1, `App.jsx` +2 — trong ngân sách 1,5 lần.
 
-Phiếu KHÔNG chờ duyệt kế hoạch. Mẫu giao diện: `viec/KH-CAI-1/mau.html` (5 cảnh).
+Phiếu KHÔNG chờ duyệt kế hoạch. Mẫu giao diện: `viec/KH-CAI-1/mau.html` (6 cảnh; cảnh 6 là trang `/cai-app`).
 
 ## Code thật đã đọc (K1)
 - `src/main.jsx:20-24` — `batDauNoiDung()` gọi đồng bộ trước `createRoot(...).render(...)`; `dangKySW()` sau cùng → `batDauNghe()` đặt cạnh `batDauNoiDung()`.
@@ -51,5 +51,5 @@ Tệp / dòng ước lượng: `caiApp.js` ~85 · `DaiCaiApp.jsx` ~35 · `BangCa
 
 Đường song song cần canh: dải ở Trang chủ ĐÃ và CHƯA đăng nhập (cùng `DauChung`); dòng ở Tài khoản; `appinstalled` khi bảng đang mở; sự kiện tới trước React. Luồng hợp lệ KHÔNG chặn: khách đã bấm × vẫn cài được ở Tài khoản; không cài vẫn dùng đủ.
 
-## Đột biến tay (`dot_bien_tay.js`) — 6
-nghe muộn (đưa `addEventListener` vào effect) · bỏ `preventDefault` · xét Zalo sau Safari · 30 → 3 ngày · hiện dải khi `da-cai` · nhận link không phải `apps.apple.com` · có link mà vẫn mở bảng 5 bước · `/cai-app` quyết theo `?may=` thay vì UA.
+## Đột biến tay (`dot_bien_tay.js`) — kế hoạch ban đầu 6, thực tế 19 (9 hàm thuần / đọc nguồn + 10 trình duyệt, tên đầy đủ ở `dot_bien_tay.js`)
+Danh sách ban đầu: nghe muộn (đưa `addEventListener` vào effect) · bỏ `preventDefault` · xét Zalo sau Safari · 30 → 3 ngày · hiện dải khi `da-cai` · nhận link không phải `apps.apple.com` · có link mà vẫn mở bảng 5 bước · `/cai-app` quyết theo `?may=` thay vì UA.
