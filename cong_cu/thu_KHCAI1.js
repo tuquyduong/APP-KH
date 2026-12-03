@@ -361,6 +361,11 @@ async function trinhDuyet(pw) {
     await t.goto(GOC_URL + '/cai-app?may=iphone').catch(() => {}); await t.waitForURL(LINK_AS, { timeout: 8000 }).catch(() => {});
     k('K1g /cai-app: link App Store về SAU lần vẽ đầu (bảng 5 bước đã mở sẵn) → vẫn chuyển thẳng sang App Store (soát vòng 2: cờ "đã mở bảng" không được nuốt việc chuyển link)', t.url() === LINK_AS, t.url());
   });
+  await ca('/cai-app iPhone + link, đang ở Chế độ sửa (/admin)', { ua: UA.safari26, luu: tuKhoa({ 'cai.appStore': LINK_AS }) }, async (t) => {
+    await t.addInitScript(() => { sessionStorage.setItem('nd_ve', JSON.stringify({ ve: 'x', het_han: '', quyen: [], nguoi: {} })); sessionStorage.setItem('nd_sua', '1'); });
+    await t.goto(GOC_URL + '/cai-app?may=iphone').catch(() => {}); await t.waitForSelector('.phone').catch(() => {}); await t.waitForTimeout(1800);
+    k('K1g /cai-app trong Chế độ sửa: KHÔNG tự chuyển sang App Store (chủ quán còn phải sửa chữ của trang; soát vòng 3)', t.url().startsWith(GOC_URL + '/cai-app'), t.url());
+  });
   await ca('dải: nút chạm ≥ 44 px', { hop: 'accepted' }, async (t) => {
     await mo(t, '/trangchu'); await t.locator('.cai-nut').waitFor({ timeout: 3000 });
     const ca44 = async (sel) => { const b = await t.locator(sel).boundingBox(); return !!b && b.width >= 44 && b.height >= 44 - 0.5; };
