@@ -44,3 +44,41 @@
 - `thu_KHTT1.js` (~dòng 50) còn chú thích "dungMay chỉ nạp CSS từ main.jsx" và tự `addStyleTag` thanh_toan.css — sau KH-THU-2 chú thích sai, việc nạp thừa; dọn ở phiếu sau.
 - `cssNhuApp()` dựng esbuild một lần nữa (cả JS) chỉ để lấy CSS (~vài giây); gọn hơn là bật loader css ở một lần `dung()` — chưa đo là cần, để sau.
 - `thu_KHTHU2.js` không tự quét chính nó (nó nhắc `.git` trong chuỗi để dựng bản sao); mọi bài khác đều bị quét.
+- `thu_KHMUA1b.js` chạy `dungMay` dựng esbuild 3 lần (JS thường, JS liên hệ, `cssNhuApp()`); 15 bài dùng chung vẫn xa mức 120 giây (bài chậm nhất MUA2 50 s).
+- Gỡ chú thích bằng regex `/\*…\*/` trong nhiều bài cũ (`boChuThich`) có thể xoá nhầm mã thật khi chuỗi có `/*` (vd `'viec/*/…'`) — chỉ ảnh hưởng bài nào dùng nó để quét; `thu_KHTHU2` đã không dùng. Để sau.
+
+## Soát độc lập (`/ra-soat`) — vòng 1 (báo cáo chép từ agent, rút gọn đúng ý)
+KHÔNG ĐẠT (thiếu hồ sơ A3 + A4, vài lỗ hổng bài thử; không thấy lỗi chạy sai; số ca đúng).
+1. Danh sách khung tự dựng App ở mục Phát hiện chưa đủ (chỉ 6 bài; thực tế `cssTron` ở 19 bài, `'.css': 'empty'` ở 29 bài) — K1. → ĐÃ SỬA: danh sách đo bằng `grep`, ghi ở mục Phát hiện.
+2. Ca A3 không kiểm NỘI DUNG `css` (chỉ `tep`) — K3. → ĐÃ SỬA: thêm ca "lớp đầu tiên của MỌI tệp trong `tep` có trong `css`".
+3. Đột biến `DB-KHUNG-BO-CSS-TRANG` chỉ lọc `tep`, không làm hỏng `css` thật — K3. → ĐÃ SỬA: thêm `DB-KHUNG-CSS-CAT-NGAN` (cắt `css`).
+4. `boChuThich` xoá nhầm mã thật khi chuỗi có `/*` (vùng mù 35–57% ở vài bài) — K3. → ĐÃ SỬA: quét thô, chỉ bỏ dòng chú thích nguyên dòng (`boDongChuThich`).
+5. `GOI_GIT` lọt 4 dạng lách (biến, đường dẫn tuyệt đối, chuỗi shell, git trong mảng args) — K3. → ĐÃ SỬA: `GOI_GIT` bắt `\bgit\b` trong chuỗi gọi; tệp nạp `child_process` cấm cả chữ `git` trong mã; ca kiểm 6 dạng lách + ca không bắt chú thích / `'viec/*/y'`; thêm `DB-GIT-QUA-BIEN`.
+6. A4 mới so ảnh của MK1 — phiếu đòi liệt kê ảnh của mọi bài dùng khung chung. → ĐÃ SỬA: so 146 ảnh của 15 bài (xem mục A4 trên): 27 ảnh đổi, đều vì "trước thiếu CSS của trang".
+Nghi ngờ đã xử: `require("./x")` nháy kép (ĐÃ nhận), `symlink 'dir'` → `'junction'` (ĐÃ đổi), `thu_KHTT1` chú thích cũ (ghi Phát hiện), dựng esbuild 3 lần (ghi Phát hiện). B1 `khacDong` so với `git diff -U0 fe752c3 078c02c` thật: 19 dòng bỏ + 19 dòng thêm, hai tập bằng nhau; tệp mẫu khớp BYTE với `git show` hai commit.
+Nghiệm thu (agent): 11/13 có bằng chứng; thiếu A3 + A4 → nay đã bổ sung. Chưa soát lại vòng 2 bằng agent (còn 2 vòng); các sửa trên được kiểm bằng `thu_KHTHU2` 9 đạt, 5/5 đột biến, 15 bài + `npm test` xanh.
+
+## Kết quả kiểm cuối (03.12.2026)
+- `npm test` (trước vòng sửa 1): 80 đạt · 0 hỏng. `node kiem_tra_truoc_khi_giao.js --day-du` (sau vòng sửa 1, có dựng `vite build`): 83 đạt · 0 hỏng.
+- `node tu_chay/cong.js tinh` : chỉ còn `✗ [A19]` (thiếu dòng HEAD ĐÃ KIỂM — bình thường trước bước 11.4); xem dòng cuối file.
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . d3591b3^ HEAD viec/KH-THU-2` (kiểu GitHub: không trình duyệt, số ca 24 / 9 / 53 khớp `SỐ CA`): `✓ CỔNG CHẠY ĐẠT` (miễn A11: `thu_KHMUA1b.js` — khung thử chung nạp đủ CSS).
+  Chạy cổng KHÔNG đặt `KHONG_TRINH_DUYET=1` ở máy có Chromium thì A16 đỏ vì thu_KHND3e đếm 43 ≠ 24 — đúng như CLAUDE.md §9, không phải lỗi.
+
+## Bài học
+- **KHOÁ (đã làm, trong Phạm vi):** `cong_cu/thu_KHTHU2.js` — (a) mọi `thu_*.js` + tệp nạp không gọi git / đọc `.git` (kể cả lách bằng biến, đường dẫn tuyệt đối, chuỗi shell, mảng args); (b) `thu_KHND3e` xanh trong bản sao không có `.git` (như cây gốc của cổng); (c) CSS khung ⊇ mọi `import '….css'` của `src/` và nội dung `css` đủ. Đỏ trên gốc 1 đạt · 8 hỏng.
+- **KHOÁ (đề xuất, ngoài Phạm vi):** phiếu `KH-THU-3` chuyển 19 bài còn `cssTron` + các bài `'.css': 'empty'` sang `cssNhuApp()` (liệt kê vào `## Bài thử cũ sửa`); ca đỏ: bài đó nạp trang có CSS tự nhập mà ảnh thiếu kiểu (ví dụ `theodoi-qr-390` ở cây gốc).
+- **NGUYÊN TẮC (đề xuất `KHUON_LOI.md` K4, ngoài Phạm vi):** "Bài quét theo mẫu phải tự thử lại trên dạng lách và không được gỡ chú thích bằng regex nuốt vạt mã". Đã gây: soát KH-THU-2 vòng 1 — `boChuThich` xoá 35–57% mã ở vài bài nên quét có vùng mù; `GOI_GIT` lọt 4 dạng lách. Dấu hiệu: bài "0 chỗ xấu" không có ca chứng minh bộ quét bắt được dạng xấu. Chặn: mỗi bài quét kèm ca đưa mẫu xấu vào và thấy đỏ (như ca "bộ quét bắt được 6 dạng gọi git").
+- **NGUYÊN TẮC (đề xuất, cùng khuôn):** hồ sơ "đã rà tất cả" phải kèm `grep` ra số thực (lỗi 1 của soát: ghi 6 bài, thực tế 19 / 29).
+- **BỎ:** người gác chặn lệnh ghép / `for` / `tee` / `process.env` trong file chưa commit — chỉ là cách viết lệnh, đã biết trong skill (commit trước rồi chạy; lệnh đứng một mình); cây gốc chạy ảnh hai lần ra ảnh khác nhau từng điểm (nhiễu kết xuất) — ghi lại để so ảnh bằng ngưỡng, không cần luật.
+- Dọn `KHUON_LOI.md` / `CLAUDE.md`: không có lời dặn nào đã có phép kiểm thay thế; không đổi `KHUON_LOI.md`.
+
+## Báo cáo 7 mục
+1. **VIỆC:** KH-THU-2 — bài thử không phụ thuộc lịch sử git + khung thử chung nạp đủ CSS (chỉ `cong_cu/**` + `viec/KH-THU-2/**`).
+2. **ĐÃ SỬA:** A1 `thu_KHND3e` B1 đọc `cong_cu/mau/KHND3e_datDon_{goc,cuoi}.js.txt` thay cho git (24 ca không đổi); A2 chỉ `thu_KHND3e` có lời gọi git — đã bỏ, bài mới khoá lại; A3 `cssNhuApp()` ở `thu_KHMUA1b` (esbuild tự gom CSS), `dungMay` dùng nó; A4 15 bài dùng khung chung xanh, 27/146 ảnh đổi (liệt kê ở mục Tiến độ).
+3. **BÀI THỬ:** `thu_KHTHU2` 9 ca (đỏ trên gốc 1 đạt · 8 hỏng → xanh); đột biến tay 5/5 đỏ (`DB-TRA-LAI-GIT`, `DB-KHUNG-BO-CSS-TRANG`, `DB-KHUNG-CSS-CAT-NGAN`, `DB-GIT-QUA-BIEN`, `DB-MAU-SAI-TEN-HAM`); `npm test` 80 đạt, `--day-du` 83 đạt; cổng `chay` ĐẠT; soát độc lập vòng 1 → sửa 6 điểm.
+4. **ĐÃ RÀ K4:** `grep` git trong `cong_cu` (1 tệp, đã sửa); khung tự dựng App: 29 tệp `'.css': 'empty'`, 19 tệp `cssTron` (ghi Phát hiện, chưa sửa vì ngoài `## Bài thử cũ sửa`).
+5. **CHƯA KIỂM:** soát độc lập vòng 2 sau các sửa; ảnh cây gốc vs vá ở ngưỡng điểm ảnh (nhiễu kết xuất nên ngưỡng 0,05% / 24 là ước định, 27 ảnh đổi chỉ xem bằng mắt 3 cặp: pin-bat-buoc_390, theodoi-qr-390, gio-topping_390 — các nhóm còn lại suy từ CSS import của trang); chạy trên Windows (`junction`); thao tác tay trên điện thoại không cần (không đổi giao diện App).
+6. **GIT:** nhánh `viec/KH-THU-2`, các commit `KH-THU-2: …`, đã push; không merge, không PR.
+7. **BÀI HỌC:** xem mục `## Bài học` ở trên.
+
+HEAD ĐÃ KIỂM: 64ef47b
