@@ -114,26 +114,41 @@ const UA = {
   const tc = code('src/pages/TrangChu.jsx'), tk = code('src/pages/TaiKhoan.jsx');
   k('A2 TrangChu.jsx: nhập DaiCaiApp + MỘT <DaiCaiApp /> (trong DauChung, dưới lời chào, cả hai nhánh đăng nhập)', (tc.match(/<DaiCaiApp \/>/g) || []).length === 1 && /import DaiCaiApp from '\.\.\/components\/DaiCaiApp\.jsx'/.test(tc) && tc.indexOf('<DaiCaiApp />') > tc.indexOf('className="topbar"') && tc.indexOf('<DaiCaiApp />') < tc.indexOf('className="top-row"'));
   k('A5 TaiKhoan.jsx: MỘT <DongCaiApp /> đặt TRƯỚC dòng Mật khẩu & mã PIN', (tk.match(/<DongCaiApp \/>/g) || []).length === 1 && /import DongCaiApp from '\.\.\/components\/DongCaiApp\.jsx'/.test(tk) && tk.indexOf('<DongCaiApp />') < tk.indexOf('ten="tk.mk"') && tk.indexOf('<DongCaiApp />') > tk.indexOf('ten="tk.thongTin"') && tk.indexOf('ten="tk.thongTin"') > 0);
+  const ap = code('src/App.jsx'), cp = code('src/pages/CaiApp.jsx');
+  k('A9 App.jsx: nhập CaiApp + MỘT dòng <CaiApp vao=… /> cho trang caiapp', (ap.match(/<CaiApp /g) || []).length === 1 && /import CaiApp from '\.\/pages\/CaiApp\.jsx'/.test(ap) && /trang === 'caiapp' && <CaiApp /.test(ap));
+  k('A9 CaiApp.jsx quyết theo loại máy (loaiMay qua dungCaiApp), KHÔNG đọc ?may= (không location.search / URLSearchParams)', /dungCaiApp\(/.test(cp) && !/location\.search|URLSearchParams|searchParams/.test(cp));
+  k('A9 CaiApp.jsx: iPhone có link → location.replace(link); chưa có link → mở sẵn bảng', /location\.replace\(link\)/.test(cp) && /chamVao\(\)/.test(cp));
+  k('A3 chamVao: iPhone có link → location.href = link (không bảng)', /location\.href = link/.test(code('src/components/BangCaiApp.jsx')));
   let mf = null; try { mf = JSON.parse(doc('public/manifest.webmanifest')); } catch { /* hỏng */ }
   k('A6 manifest có "id": "/" và GIỮ mọi trường cũ', !!mf && mf.id === '/' && mf.name === 'Tứ Quý Đường' && mf.short_name === 'Tứ Quý Đường' && mf.lang === 'vi' && mf.start_url === '/' && mf.scope === '/' && mf.display === 'standalone'
     && mf.theme_color === '#C8306C' && mf.background_color === '#FFFAF7' && Array.isArray(mf.icons) && mf.icons.length === 2 && mf.icons[0].src === '/anh/bieu-tuong-192.png' && mf.icons[1].src === '/anh/bieu-tuong-512.png');
   const dem = (f, re) => (doc(f).match(re) || []).length;
   k('A6 KHÔNG đổi public/sw.js / dangKySW.js (còn nguyên chuỗi cốt lõi)', /chienLuoc/.test(doc('public/sw.js')) && /dangKySW/.test(doc('src/dangKySW.js')) && !/beforeinstallprompt|cai_app|caiApp/.test(doc('public/sw.js') + doc('src/dangKySW.js')));
 
+  console.log('A9 — đường dẫn /cai-app');
+  const DD = await nap('src/duongDan.js');
+  await thu('A9 duongDan', async () => {
+    const r1 = DD.docDuongDan('/cai-app?may=iphone'), r2 = DD.docDuongDan('/cai-app?may=android'), r3 = DD.docDuongDan('/cai-app'), r4 = DD.docDuongDan('/Cai-App/?may=lalung');
+    k('A9 /cai-app (?may=iphone | android | không có) mở trang caiapp, giữ ?may hợp lệ, KHÔNG cần đăng nhập, không đổi tab', [r1, r2, r3].every((r) => r.trang === 'caiapp' && !r.canDN) && r1.chuan === '/cai-app?may=iphone' && r2.chuan === '/cai-app?may=android' && r3.chuan === '/cai-app' && r1.tab === null);
+    k('A9 ?may lạ bị bỏ; /Cai-App/ chuẩn hoá về /cai-app; taoDuongDan("caiapp") = /cai-app', r4.trang === 'caiapp' && r4.chuan === '/cai-app' && DD.taoDuongDan('caiapp') === '/cai-app' && DD.taoDuongDan('caiapp', { may: 'iphone' }) === '/cai-app?may=iphone');
+    k('A9 có trong DS_MAN (Đi tới màn ở /admin) + tiêu đề tab "Cài App · Tứ Quý Đường"', DD.DS_MAN.some((e) => e.trang === 'caiapp') && DD.tieuDeTrang('caiapp') === 'Cài App · Tứ Quý Đường', DD.tieuDeTrang && DD.tieuDeTrang('caiapp'));
+  });
+
   console.log('A7 — danh mục + K10');
   const loi = ND && DM ? ND.kiemDanhMuc(DM.DANH_MUC || []) : ['không nạp được danh mục'];
   k('A7 danh mục hợp lệ (kiemDanhMuc)', loi.length === 0, loi.slice(0, 3).join(' | '));
   const nhom = DM ? (DM.DANH_MUC || []).filter((m) => m.man === 'Cài App') : [];
+  const TIEU_DE_TRANG = 'tieuDe.caiapp'; // tên tab của trang /cai-app — khoá duy nhất của nhóm không bắt đầu bằng cai.
   const khoaNhom = new Set(nhom.map((m) => m.khoa));
-  k('A7 có nhóm man "Cài App" ≥ 25 mục; mọi khoá bắt đầu cai. hoặc hien.cai.', nhom.length >= 25 && nhom.every((m) => /^(cai|hien\.cai)\./.test(m.khoa)), `số mục ${nhom.length}`);
+  k('A7 có nhóm man "Cài App" ≥ 25 mục; mọi khoá bắt đầu cai. hoặc hien.cai.', nhom.length >= 30 && nhom.every((m) => /^(cai|hien\.cai)\./.test(m.khoa) || m.khoa === TIEU_DE_TRANG), `số mục ${nhom.length}`);
   k('A7 hien.cai.dai + hien.cai.taiKhoan là mục battat mặc định true', ['hien.cai.dai', 'hien.cai.taiKhoan'].every((x) => { const m = nhom.find((y) => y.khoa === x); return m && m.loai === 'battat' && m.macDinh === true; }));
   const as = nhom.find((m) => m.khoa === 'cai.appStore');
   k('A3 cai.appStore là mục chữ, mặc định RỖNG', !!as && as.loai === 'chu' && as.macDinh === '');
-  const FILES = ['src/caiApp.js', 'src/components/DaiCaiApp.jsx', 'src/components/BangCaiApp.jsx', 'src/components/DongCaiApp.jsx'];
+  const FILES = ['src/caiApp.js', 'src/components/DaiCaiApp.jsx', 'src/components/BangCaiApp.jsx', 'src/components/DongCaiApp.jsx', 'src/pages/CaiApp.jsx'];
   const nguon = FILES.map(code).join('\n');
   const dungKhoa = new Set([...nguon.matchAll(/['"`]((?:cai|hien\.cai)\.[\w.]+)['"`]/g)].map((m) => m[1]));
-  const thieu = [...dungKhoa].filter((x) => !khoaNhom.has(x)), thua = [...khoaNhom].filter((x) => !dungKhoa.has(x));
-  k('A7 mọi khoá cai.* dùng trong màn đều có trong danh mục (và ngược lại: không mục chết)', dungKhoa.size >= 25 && thieu.length === 0 && thua.length === 0, `thiếu: ${thieu.join(',')} · thừa: ${thua.join(',')}`);
+  const thieu = [...dungKhoa].filter((x) => !khoaNhom.has(x)), thua = [...khoaNhom].filter((x) => !dungKhoa.has(x) && x !== TIEU_DE_TRANG);
+  k('A7 mọi khoá cai.* dùng trong màn đều có trong danh mục (và ngược lại: không mục chết)', dungKhoa.size >= 30 && thieu.length === 0 && thua.length === 0, `thiếu: ${thieu.join(',')} · thừa: ${thua.join(',')}`);
   k('A7 màn đọc qua nd()/ndPhan()/ndHien()/ndAnh() + gắn data-nd (ndDau / Chu)', /ndHien\('hien\.cai\.dai'\)/.test(nguon) && /ndHien\('hien\.cai\.taiKhoan'\)/.test(nguon) && /ndAnh\(/.test(nguon) && /ndDau\(/.test(nguon) && /ndPhan\(/.test(nguon));
   k('A7 tên app đoán từ UA là mục KHOÁ (tutinh) có chỉ đường', nhom.some((m) => m.khoaBoi === 'tutinh' && m.chiDuong));
   const cung = FILES.map((f) => [f, HN.demChuCung(doc(f))]).filter(([, n]) => n > 0);
@@ -181,6 +196,7 @@ async function trinhDuyet(pw) {
       if (h) { const mo = new MutationObserver(() => { const r = document.getElementById('root'); if (r && r.firstChild) { mo.disconnect(); window.__daPrevent = window.__bao(h); } }); mo.observe(document, { childList: true, subtree: true }); }
     }, { hop, standalone });
     await t.clock.install({ time: new Date(MOC_GIO) });
+    await t.route('https://apps.apple.com/**', (r) => r.fulfill({ contentType: 'text/html', body: '<title>App Store</title>' }));
     await t.route(`${GOC_URL}/**`, async (r) => {
       const p = new URL(r.request().url()).pathname, json = (status, o) => r.fulfill({ status, contentType: 'application/json', body: JSON.stringify(o) });
       if (p === '/bundle.js') return r.fulfill({ contentType: 'text/javascript', body: goi });
@@ -241,8 +257,8 @@ async function trinhDuyet(pw) {
   await ca('iPhone Safari', { ua: UA.safari26 }, async (t, loi) => {
     await mo(t, '/trangchu'); await t.locator('.cai-nut').click();
     await t.locator('[data-cai="ios"]').waitFor({ timeout: 2000 }).catch(() => {});
-    const x = await t.evaluate(() => { const b = document.querySelector('[data-cai="ios"]'); return b ? { buoc: b.querySelectorAll('.cai-b').length, as: !!b.querySelector('.cai-as'), hoac: !!b.querySelector('.cai-hoac'), nut: b.querySelector('.cai-hieu')?.textContent, so: [...b.querySelectorAll('.cai-b .cai-so')].map((e) => e.textContent).join(''), chu: b.textContent } : null; });
-    k('K1b iPhone Safari: bảng 5 bước đánh số 1–5, mỗi bước có hình HTML/CSS; KHÔNG nút App Store (appStore rỗng); nút "Đã hiểu"', !!x && x.buoc === 5 && x.so === '12345' && !x.as && x.nut === 'Đã hiểu' && /Chia sẻ/.test(x.chu) && /Thêm vào Màn hình chính/.test(x.chu), JSON.stringify(x));
+    const x = await t.evaluate(() => { const b = document.querySelector('[data-cai="ios"]'); return b ? { buoc: b.querySelectorAll('.cai-b').length, as: !!b.querySelector('a, .cai-as'), nut: b.querySelector('.cai-hieu')?.textContent, so: [...b.querySelectorAll('.cai-b .cai-so')].map((e) => e.textContent).join(''), chu: b.textContent } : null; });
+    k('K1b iPhone Safari, cai.appStore rỗng: bảng 5 bước đánh số 1–5, mỗi bước có hình HTML/CSS; không nút / liên kết App Store; nút "Đã hiểu"', !!x && x.buoc === 5 && x.so === '12345' && !x.as && x.nut === 'Đã hiểu' && /Chia sẻ/.test(x.chu) && /Thêm vào Màn hình chính/.test(x.chu), JSON.stringify(x));
     const hinh = await dem(t, '[data-cai="ios"] .cai-b .cai-hinh');
     k('K1b mỗi bước có hình minh hoạ (.cai-hinh) vẽ bằng HTML/CSS, không <img> chụp màn hình', hinh >= 3 && (await dem(t, '[data-cai="ios"] img.cai-hinh, [data-cai="ios"] .cai-b img')) === 0, 'hinh=' + hinh);
     await t.locator('.cai-hieu').click();
@@ -250,22 +266,34 @@ async function trinhDuyet(pw) {
     k('K1b không lỗi trang', loi.length === 0, loi.join(' | '));
   });
   const LINK_AS = 'https://apps.apple.com/vn/app/tu-quy-duong/id1234567890';
-  await ca('iPhone + link App Store hợp lệ', { ua: UA.safari17, luu: tuKhoa({ 'cai.appStore': LINK_AS }) }, async (t) => {
-    await mo(t, '/trangchu'); await t.locator('.cai-nut').click(); await t.locator('[data-cai="ios"]').waitFor({ timeout: 2000 }).catch(() => {});
-    const a = await t.evaluate(() => { const e = document.querySelector('[data-cai="ios"] .cai-as'); return e ? { href: e.getAttribute('href'), dau: e.compareDocumentPosition(document.querySelector('[data-cai="ios"] .cai-hoac')) & 4 ? 'truoc' : 'sau', chu: e.textContent, tag: e.tagName } : null; });
-    k('K1b cai.appStore hợp lệ → có nút đen "App Store" (liên kết đúng) ở ĐẦU bảng, trên dòng "hoặc thêm vào màn hình chính"', !!a && a.href === LINK_AS && a.dau === 'truoc' && /App Store/.test(a.chu) && a.tag === 'A', JSON.stringify(a));
+  await ca('iPhone + link App Store hợp lệ', { ua: UA.safari17, luu: tuKhoa({ 'cai.appStore': LINK_AS }) }, async (t, loi) => {
+    await mo(t, '/trangchu'); await t.locator('.cai-nut').waitFor({ timeout: 3000 });
+    await t.locator('.cai-nut').click();
+    await t.waitForURL(LINK_AS, { timeout: 4000 }).catch(() => {});
+    k('K1b cai.appStore hợp lệ: bấm "Cài App" (dải) đi THẲNG tới link App Store, không bảng hướng dẫn', t.url() === LINK_AS, t.url());
+    k('K1b không lỗi trang', loi.length === 0, loi.join(' | '));
+  });
+  await ca('iPhone Chrome + link App Store', { ua: UA.chromeIos, luu: tuKhoa({ 'cai.appStore': LINK_AS }) }, async (t) => {
+    await mo(t, '/trangchu'); await t.locator('.cai-nut').click(); await t.waitForURL(LINK_AS, { timeout: 4000 }).catch(() => {});
+    k('A3 Chrome iPhone + link → cũng đi thẳng App Store', t.url() === LINK_AS, t.url());
   });
   await ca('iPhone + link App Store sai dạng', { ua: UA.safari17, luu: tuKhoa({ 'cai.appStore': 'https://evil.example/apps.apple.com/' }) }, async (t) => {
     await mo(t, '/trangchu'); await t.locator('.cai-nut').click(); await t.locator('[data-cai="ios"]').waitFor({ timeout: 2000 }).catch(() => {});
-    k('K1b cai.appStore sai dạng → KHÔNG có nút App Store', (await dem(t, '[data-cai="ios"] .cai-as')) === 0 && (await dem(t, '[data-cai="ios"] a')) === 0);
+    k('K1b cai.appStore sai dạng → coi như rỗng: KHÔNG điều hướng, hiện bảng 5 bước', t.url().startsWith(GOC_URL) && (await dem(t, '[data-cai="ios"] .cai-b')) === 5, t.url());
+  });
+  await ca('Tài khoản iPhone + link', { ua: UA.safari26, token: true, luu: tuKhoa({ 'cai.appStore': LINK_AS }) }, async (t) => {
+    await mo(t, '/taikhoan'); await t.locator('.cai-dong').click(); await t.waitForURL(LINK_AS, { timeout: 4000 }).catch(() => {});
+    k('A5/A3 dòng Tài khoản + link → đi thẳng App Store', t.url() === LINK_AS, t.url());
   });
   await ca('Zalo', { ua: UA.zaloIos }, async (t, loi) => {
+    // kh.test là http (không phải bối cảnh an toàn → không có navigator.clipboard): thay bằng bản ghi lại để thử đúng lời gọi writeText
+    await t.addInitScript(() => { window.__clip = null; Object.defineProperty(navigator, 'clipboard', { value: { writeText: (x) => { window.__clip = x; return Promise.resolve(); } }, configurable: true }); });
     await mo(t, '/trangchu'); await t.locator('.cai-nut').click(); await t.locator('[data-cai="nho"]').waitFor({ timeout: 2000 }).catch(() => {});
     const x = await t.evaluate(() => { const b = document.querySelector('[data-cai="nho"]'); return b ? { chip: b.querySelector('.cai-chip')?.textContent, buoc: b.querySelectorAll('.cai-b').length, sao: b.querySelector('.cai-sao')?.textContent } : null; });
     k('K1c Zalo: bảng "Mở bằng trình duyệt" có chip "Đang mở trong Zalo", 3 bước, nút "Sao chép đường link"', !!x && x.chip === 'Đang mở trong Zalo' && x.buoc === 3 && x.sao === 'Sao chép đường link', JSON.stringify(x));
     await t.locator('.cai-sao').click();
     await t.waitForFunction(() => /Đã sao chép/.test(document.querySelector('.cai-sao')?.textContent || ''), null, { timeout: 2000 }).catch(() => {});
-    const sao = await t.locator('.cai-sao').textContent(), cb = await t.evaluate(() => navigator.clipboard.readText()).catch((e) => 'LOI ' + e.message);
+    const sao = await t.locator('.cai-sao').textContent(), cb = await t.evaluate(() => window.__clip);
     k('K1c bấm sao chép → "Đã sao chép ✓", clipboard = location.origin + "/"', sao === 'Đã sao chép ✓' && cb === GOC_URL + '/', `${sao} | ${cb}`);
     k('K1c không lỗi trang', loi.length === 0, loi.join(' | '));
   });
@@ -289,13 +317,17 @@ async function trinhDuyet(pw) {
     k('K1d bấm × → dải ẩn; localStorage tqd_cai_an = mốc giờ (số), không dữ liệu khách', (await dem(t, '.cai-dai')) === 0 && /^\d{13}$/.test(moc || '') && Math.abs(Number(moc) - Date.parse(MOC_GIO)) < 60000, String(moc));
     await t.reload(); await t.waitForSelector('.phone'); await t.waitForTimeout(150);
     k('K1d tải lại vẫn ẩn (dù sự kiện cài vẫn tới)', (await dem(t, '.cai-dai')) === 0);
-    await t.clock.runFor(30 * NGAY + 1000);
-    await t.evaluate(() => window.__bao('accepted')); // nhịp "sau 30 ngày": dải hiện lại ở lần mở kế
-    await t.reload(); await t.waitForSelector('.phone'); await t.waitForTimeout(150);
-    k('K1d sau 30 ngày mở lại → dải hiện lại', (await dem(t, '.cai-dai')) === 1);
-    await t.locator('.cai-x').click();
     await mo(t, '/taikhoan');
     k('A5 dòng ở Tài khoản KHÔNG phụ thuộc dải đã ẩn: vẫn còn sau khi bấm ×', (await dem(t, '.cai-dong')) === 1);
+  });
+  const MOC = Date.parse(MOC_GIO);
+  await ca('mốc × 29 ngày 23 giờ trước', { hop: 'accepted', luu: { tqd_cai_an: String(MOC - 30 * NGAY + 3600000) } }, async (t) => {
+    await mo(t, '/trangchu'); await t.waitForTimeout(300);
+    k('K1d mốc × cách đây 29 ngày 23 giờ → dải còn ẩn', (await dem(t, '.cai-dai')) === 0);
+  });
+  await ca('mốc × đúng 30 ngày trước', { hop: 'accepted', luu: { tqd_cai_an: String(MOC - 30 * NGAY) } }, async (t) => {
+    await mo(t, '/trangchu'); await t.locator('.cai-dai').waitFor({ timeout: 3000 }).catch(() => {});
+    k('K1d mốc × đúng 30 ngày trước → dải hiện lại', (await dem(t, '.cai-dai')) === 1);
   });
   await ca('Tài khoản dòng Cài App', { hop: 'accepted', token: true }, async (t, loi) => {
     await mo(t, '/taikhoan'); await t.locator('.cai-dong').waitFor({ timeout: 3000 });
@@ -308,6 +340,61 @@ async function trinhDuyet(pw) {
   await ca('Tài khoản iPhone', { ua: UA.safari26, token: true }, async (t) => {
     await mo(t, '/taikhoan'); await t.locator('.cai-dong').click(); await t.locator('[data-cai="ios"]').waitFor({ timeout: 2000 }).catch(() => {});
     k('A5 iPhone Safari: bấm dòng Tài khoản → bảng 5 bước', (await dem(t, '[data-cai="ios"] .cai-b')) === 5);
+  });
+  // (g) trang /cai-app — đích của 2 mã QR
+  const GT = async (t) => { await t.goto(GOC_URL + '/cai-app?may=android'); await t.waitForSelector('.phone'); await t.waitForTimeout(150); };
+  await ca('/cai-app iPhone + link', { ua: UA.safari26, luu: tuKhoa({ 'cai.appStore': LINK_AS }) }, async (t, loi) => {
+    await t.goto(GOC_URL + '/cai-app?may=iphone').catch(() => {}); await t.waitForURL(LINK_AS, { timeout: 4000 }).catch(() => {});
+    k('K1g /cai-app trên iPhone Safari có link: chuyển NGAY sang App Store', t.url() === LINK_AS, t.url());
+    k('K1g không lỗi trang', loi.length === 0, loi.join(' | '));
+  });
+  await ca('/cai-app iPhone chưa có link', { ua: UA.safari26 }, async (t) => {
+    await t.goto(GOC_URL + '/cai-app?may=iphone'); await t.locator('[data-cai="ios"]').waitFor({ timeout: 3000 }).catch(() => {});
+    k('K1g /cai-app iPhone chưa có link → bảng iPhone tạm 5 bước (tự mở)', (await dem(t, '[data-cai="ios"] .cai-b')) === 5 && (await t.title()) === 'Cài App · Tứ Quý Đường', await t.title());
+  });
+  await ca('/cai-app iPhone Chrome chưa có link', { ua: UA.chromeIos }, async (t) => {
+    await t.goto(GOC_URL + '/cai-app?may=iphone'); await t.locator('[data-cai="nho"]').waitFor({ timeout: 3000 }).catch(() => {});
+    k('K1g /cai-app Chrome iPhone chưa có link → bảng mở bằng Safari (nho)', (await dem(t, '[data-cai="nho"] .cai-b')) === 3);
+  });
+  await ca('/cai-app Android có sự kiện', { hop: 'accepted' }, async (t, loi) => {
+    await GT(t); await t.locator('.cai-t-nut').waitFor({ timeout: 3000 });
+    const truoc = await t.evaluate(() => window.__prompt);
+    const x = await t.evaluate(() => ({ nut: document.querySelector('.cai-t-nut').textContent, vao: document.querySelector('.cai-t-vao')?.textContent, ten: document.querySelector('.cai-t-ten')?.textContent, phu: document.querySelector('.cai-t-phu')?.textContent }));
+    await t.locator('.cai-t-nut').click();
+    k('K1g /cai-app Android có sự kiện: logo + tên + nút lớn "Cài App" + "Vào App"; chưa bấm → prompt 0; bấm → prompt() 1 lần; không lỗi', truoc === 0 && x.nut === 'Cài App' && x.vao === 'Vào App' && x.ten === 'Tứ Quý Đường' && (await t.evaluate(() => window.__prompt)) === 1 && loi.length === 0, JSON.stringify(x));
+    await t.evaluate(() => window.dispatchEvent(new Event('appinstalled')));
+    await t.waitForFunction(() => /Đã cài App ✓/.test(document.querySelector('.cai-trang')?.textContent || ''), null, { timeout: 2000 }).catch(() => {});
+    k('K1g appinstalled → trang đổi "Đã cài App ✓", hết nút Cài App', (await dem(t, '.cai-t-nut')) === 0 && /Đã cài App ✓/.test(await t.locator('.cai-trang').textContent()));
+  });
+  await ca('/cai-app Android chưa có sự kiện', { }, async (t) => {
+    await GT(t); await t.locator('.cai-t-nut').click();
+    await t.locator('[data-cai="android-trang"]').waitFor({ timeout: 2000 }).catch(() => {});
+    const n = await dem(t, '[data-cai="android-trang"] .cai-b'), p0 = await t.evaluate(() => window.__prompt);
+    k('K1g /cai-app Android CHƯA có sự kiện: nút vẫn hiện; bấm → 2 bước menu ⋮ → Cài đặt ứng dụng (luôn làm được ngay), dòng "Chrome chưa cho hộp cài"', n === 2 && p0 === 0 && /Chrome chưa cho hộp cài/.test(await t.locator('.cai-t-phu').textContent()), `n=${n} p0=${p0}`);
+    await t.evaluate(() => window.__bao('accepted'));
+    await t.waitForFunction(() => /Bấm Cài App để cài/.test(document.querySelector('.cai-t-phu')?.textContent || ''), null, { timeout: 2000 }).catch(() => {});
+    k('K1g rồi sự kiện tới → dòng phụ đổi "Bấm Cài App để cài"', /Bấm Cài App để cài/.test(await t.locator('.cai-t-phu').textContent()));
+    await t.locator('.cai-t-nut').click();
+    k('K1g nút giờ gọi prompt() đúng 1 lần', (await t.evaluate(() => window.__prompt)) === 1);
+  });
+  await ca('/cai-app ?may=iphone trên Android', { hop: 'accepted' }, async (t) => {
+    await t.goto(GOC_URL + '/cai-app?may=iphone'); await t.waitForSelector('.phone'); await t.locator('.cai-t-nut').waitFor({ timeout: 3000 });
+    await t.locator('.cai-t-nut').click();
+    k('K1g ?may=iphone trên máy Android vẫn ra trang Android (tham số KHÔNG quyết định): không chuyển trang, không bảng iPhone, prompt() 1 lần', t.url().startsWith(GOC_URL + '/cai-app') && (await dem(t, '[data-cai="ios"]')) === 0 && (await t.evaluate(() => window.__prompt)) === 1, t.url());
+  });
+  await ca('/cai-app Zalo', { ua: UA.zaloAndroid }, async (t) => {
+    await GT(t); await t.locator('[data-cai="nho"]').waitFor({ timeout: 3000 }).catch(() => {});
+    k('K1g /cai-app trong Zalo → bảng "Mở bằng trình duyệt" (chip Zalo, 3 bước)', (await dem(t, '[data-cai="nho"] .cai-b')) === 3 && /Zalo/.test(await t.locator('.cai-chip').textContent()));
+  });
+  await ca('/cai-app máy tính', { ua: UA.chromeMay }, async (t) => {
+    await GT(t); await t.locator('.cai-t-vao').waitFor({ timeout: 3000 });
+    k('K1g /cai-app trên máy tính: câu "Mở trang này trên điện thoại", KHÔNG nút Cài App, có "Vào App"', (await dem(t, '.cai-t-nut')) === 0 && /Mở trang này trên điện thoại/.test(await t.locator('.cai-trang').textContent()));
+    await t.locator('.cai-t-vao').click(); await t.waitForFunction(() => location.pathname === '/trangchu', null, { timeout: 3000 }).catch(() => {});
+    k('K1g "Vào App" → về Trang chủ', new URL(t.url()).pathname === '/trangchu', t.url());
+  });
+  await ca('/cai-app đã cài', { standalone: true }, async (t) => {
+    await GT(t); await t.locator('.cai-t-vao').waitFor({ timeout: 3000 });
+    k('K1g /cai-app khi đã cài: "Đã cài App ✓", không nút Cài App', (await dem(t, '.cai-t-nut')) === 0 && /Đã cài App ✓/.test(await t.locator('.cai-trang').textContent()));
   });
   await ca('K5 không dải / không dòng', { ua: UA.chromeMay, hop: 'accepted', token: true }, async (t, loi) => {
     await mo(t, '/trangchu'); await t.waitForTimeout(300);

@@ -1,5 +1,11 @@
 # KH-CAI-1 — kế hoạch
 
+**CẬP NHẬT BẢN 2 (phiếu `cd73c8d`, chủ quán 14:51):** (1) iPhone CÓ link App Store → bấm "Cài App" mở THẲNG App Store (`location.href`), KHÔNG bảng; bảng 5 bước chỉ còn khi chưa có link →
+bỏ nút App Store + dòng "hoặc" trong bảng (khoá `cai.as.*`, `cai.ios.hoac` gỡ khỏi danh mục). (2) Trang MỚI `/cai-app` (A9): `src/pages/CaiApp.jsx`, một dòng `BANG` ở `duongDan.js` (`tv: { may }`, `tieuDe.caiapp`),
+một dòng gắn ở `App.jsx`; trang quyết theo `loaiMay` (KHÔNG đọc `?may=`); ios+link → `location.replace`; ios chưa link / Zalo → bảng mở sẵn; Android có sự kiện → nút gọi `prompt()`; Android CHƯA có sự kiện →
+bấm hiện 2 bước menu (dùng lại 2 bước đầu của bảng Android — một nguồn chữ) và VẪN chờ sự kiện; da-cai / khong theo phiếu; luôn có "Vào App". Ca thử thêm: `/cai-app` 8 trạng thái + dải / dòng Tài khoản đi thẳng link.
+Số dòng thêm: `CaiApp.jsx` ~50, CSS ~10, danh mục ~10 mục, `duongDan.js` +1, `App.jsx` +2 — trong ngân sách 1,5 lần.
+
 Phiếu KHÔNG chờ duyệt kế hoạch. Mẫu giao diện: `viec/KH-CAI-1/mau.html` (5 cảnh).
 
 ## Code thật đã đọc (K1)
@@ -26,7 +32,7 @@ Tệp / dòng ước lượng: `caiApp.js` ~85 · `DaiCaiApp.jsx` ~35 · `BangCa
 ## Quyết định nhỏ (ghi để chủ quán rà)
 1. `loaiMay`: `'trinh-duyet-nho'` xét ĐẦU TIÊN (đúng chữ A1), rồi `da-cai`. `chamDuoc` = `navigator.maxTouchPoints > 1` — để iPadOS (UA giả Mac) vào `ios-safari`; Safari Mac không cảm ứng → `khong`.
 2. Thêm MỘT quy tắc ngoài danh sách A1: UA Android có `; wv)` (WebView của app khác) → `khong` (WebView không bao giờ cài được, hiện hướng dẫn "⋮ → Cài đặt ứng dụng" là sai). Có ca thử.
-3. Nút App Store: mẫu (cảnh 3) ghi hai dòng "Tải về trên / App Store"; phiếu A3 ghi "Tải trên App Store". Theo mẫu (chủ quán duyệt giao diện) → hai khoá `cai.as.nho`, `cai.as.ten`; chủ quán sửa được ở /admin.
+3. (Bản 2) Không còn nút App Store trong bảng: có link thì đi thẳng; `cai.appStore` là mục chữ (giá trị chưa đúng dạng coi như rỗng).
 4. `moHopCai()` trả `'khong-co'` (sự kiện đã dùng) → dải mở bảng hướng dẫn Android thay vì im lặng.
 5. Ẩn 30 ngày đo bằng đồng hồ máy (epoch ms, không phải giờ VN): chỉ quyết hiện / ẩn một dải, không tiền / giờ mở cửa — cùng tiền lệ `ngayManDau.js`.
 
@@ -35,7 +41,8 @@ Tệp / dòng ước lượng: `caiApp.js` ~85 · `DaiCaiApp.jsx` ~35 · `BangCa
 |---|---|
 | A1 | `loaiMay` ≥ 14 UA thật + standalone + `chamDuoc`; đọc nguồn: `batDauNghe` gọi trong `main.jsx` TRƯỚC `createRoot`; `preventDefault` có; `moHopCai` 3 kết quả + dùng một lần |
 | A2 | mốc ẩn 29 ngày 23 giờ ẩn / 30 ngày hiện / kho ném lỗi → hiện; Chromium (a) (d) |
-| A3 | `cai.appStore` sai dạng → không nút; hợp lệ → có nút; Chromium (b) 5 bước |
+| A3 | `duongAppStore` đúng / sai dạng; Chromium: không link → bảng 5 bước; link hợp lệ → dải / dòng Tài khoản / Chrome iPhone đi thẳng link; link sai dạng → bảng |
+| A9 | `docDuongDan('/cai-app?may=…')`, `DS_MAN`, tiêu đề tab; Chromium (g) 8 trạng thái; `?may=iphone` trên Android vẫn ra trang Android; đọc nguồn: không đọc `?may` |
 | A4 | Chromium (c): chip, 3 bước, nút sao chép → "Đã sao chép ✓"; clipboard lỗi → hiện đường link |
 | A5 | Chromium (f) dòng "Đã cài App ✓" không bấm được; (e) `khong` → ẩn dòng; dòng không phụ thuộc × |
 | A6 | đọc manifest: có `"id": "/"`, mọi trường cũ còn |
@@ -45,4 +52,4 @@ Tệp / dòng ước lượng: `caiApp.js` ~85 · `DaiCaiApp.jsx` ~35 · `BangCa
 Đường song song cần canh: dải ở Trang chủ ĐÃ và CHƯA đăng nhập (cùng `DauChung`); dòng ở Tài khoản; `appinstalled` khi bảng đang mở; sự kiện tới trước React. Luồng hợp lệ KHÔNG chặn: khách đã bấm × vẫn cài được ở Tài khoản; không cài vẫn dùng đủ.
 
 ## Đột biến tay (`dot_bien_tay.js`) — 6
-nghe muộn (đưa `addEventListener` vào effect) · bỏ `preventDefault` · xét Zalo sau Safari · 30 → 3 ngày · hiện dải khi `da-cai` · nhận link không phải `apps.apple.com`.
+nghe muộn (đưa `addEventListener` vào effect) · bỏ `preventDefault` · xét Zalo sau Safari · 30 → 3 ngày · hiện dải khi `da-cai` · nhận link không phải `apps.apple.com` · có link mà vẫn mở bảng 5 bước · `/cai-app` quyết theo `?may=` thay vì UA.
