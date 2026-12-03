@@ -352,6 +352,21 @@ async function trinhDuyet(pw) {
     await t.goto(GOC_URL + '/cai-app?may=iphone'); await t.locator('[data-cai="ios"]').waitFor({ timeout: 3000 }).catch(() => {});
     k('K1g /cai-app iPhone chưa có link → bảng iPhone tạm 5 bước (tự mở)', (await dem(t, '[data-cai="ios"] .cai-b')) === 5 && (await t.title()) === 'Cài App · Tứ Quý Đường', await t.title());
   });
+  await ca('/cai-app iPhone + link sai dạng', { ua: UA.safari26, luu: tuKhoa({ 'cai.appStore': 'https://evil.example/apps.apple.com/' }) }, async (t) => {
+    await t.goto(GOC_URL + '/cai-app?may=iphone'); await t.locator('[data-cai="ios"]').waitFor({ timeout: 3000 }).catch(() => {});
+    k('K1g /cai-app + link sai dạng → KHÔNG điều hướng đi đâu, hiện bảng 5 bước (soát vòng 1: chốt ở trang QR cũng phải có ca riêng)', t.url().startsWith(GOC_URL + '/cai-app') && (await dem(t, '[data-cai="ios"] .cai-b')) === 5, t.url());
+  });
+  await ca('dải: nút chạm ≥ 44 px', { hop: 'accepted' }, async (t) => {
+    await mo(t, '/trangchu'); await t.locator('.cai-nut').waitFor({ timeout: 3000 });
+    const ca44 = async (sel) => { const b = await t.locator(sel).boundingBox(); return !!b && b.width >= 44 && b.height >= 44 - 0.5; };
+    const bt = await t.evaluate(() => { const r = document.querySelector('.cai-nut').getBoundingClientRect(); return { w: r.width, h: r.height }; });
+    k('C2 dải: nút "Cài App" cao ≥ 44 px và nút × rộng, cao ≥ 44 px', bt.h >= 43.5 && (await ca44('.cai-x')), JSON.stringify(bt));
+  });
+  await ca('bảng iPhone: biểu tượng bước 4 như mẫu', { ua: UA.safari26 }, async (t) => {
+    await t.goto(GOC_URL + '/cai-app?may=iphone'); await t.locator('[data-cai="ios"]').waitFor({ timeout: 3000 }).catch(() => {});
+    const x = await t.locator('[data-cai="ios"] .cai-ds').evaluateAll((l) => l.map((e) => e.textContent.replace(/\s+/g, '')));
+    k('K1g bảng iPhone: bước 2 có ☆ + ⇪; bước 4 có ⧉ + ⊞ (đúng mau.html)', x.length === 2 && /☆/.test(x[0]) && /⇪/.test(x[0]) && /⧉/.test(x[1]) && /⊞/.test(x[1]), x.join(' | '));
+  });
   await ca('/cai-app iPhone Chrome chưa có link', { ua: UA.chromeIos }, async (t) => {
     await t.goto(GOC_URL + '/cai-app?may=iphone'); await t.locator('[data-cai="nho"]').waitFor({ timeout: 3000 }).catch(() => {});
     k('K1g /cai-app Chrome iPhone chưa có link → bảng mở bằng Safari (nho)', (await dem(t, '[data-cai="nho"] .cai-b')) === 3);
