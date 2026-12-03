@@ -37,6 +37,7 @@ const TRINH_DUYET = [
   ['BV-THANH-SUA-LO-LUNG', CSS, 'width:min(760px, calc(100% - 64px)); bottom:24px; }', 'width:min(760px, calc(100% - 64px)); }'],
   ['BV-CHAN-TRANG-BI-THANH-SUA-CHE', CSS, '  .cms-on .mr-chan{ padding-bottom:84px; }', ''],
   ['VS-THANH-SUA-KHONG-THEO-THANH-TREN', CSS, '  .mr-tren ~ .cms-bar{', '  .phone .cms-bar{'],
+  ['VS-CHAN-TRANG-KHONG-THEO-THANH-TREN', CSS, '  .mr-tren ~ .screens .mr-chan{ display:block; }', '  .mr-chan{ display:block; }'],
   ['VS-CONG-MAN-MO-KHONG-DEM', CSS, 'padding:0 var(--mr-le);', 'padding:0;'],
 ];
 
