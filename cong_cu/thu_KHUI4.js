@@ -339,8 +339,10 @@ async function trinhDuyet(pw) {
     k('A7 [1440] Chế độ sửa: thanh trên vẫn chuyển màn', await doi(t, async () => url(t) === '/menu'), url(t));
     // cuộn tới cuối: chân trang (sau .screen) không bị thanh sửa che; mục giờ POS có nút 🔒 / ✎
     await doi(t, async () => (await t.locator('#catGrid .grid2 > *').count()) >= 12);
-    await t.evaluate(() => { const s = document.querySelector('.screens'); s.scrollTop = s.scrollHeight; });
-    await t.waitForTimeout(400);
+    const doCuoi = () => t.evaluate(() => { const s = document.querySelector('.screens'); s.scrollTop = s.scrollHeight;
+      const c = document.querySelector('.mr-chan .mr-tr').getBoundingClientRect(), b = document.querySelector('.cms-bar').getBoundingClientRect();
+      return c.bottom <= b.top && document.querySelectorAll('.cms-pen[data-but="mr.chan.gioPos"]').length > 0; });
+    await doi(t, doCuoi, 6000);
     const r = await t.evaluate(() => { const c = document.querySelector('.mr-chan .mr-tr').getBoundingClientRect(), b = document.querySelector('.cms-bar').getBoundingClientRect(); return { chanDay: Math.round(c.bottom), suaDinh: Math.round(b.top), but: [...document.querySelectorAll('.cms-pen')].map((e) => e.dataset.but).filter((x) => /^mr\./.test(x)) }; });
     k('A7 [1440] Chế độ sửa, cuộn tới cuối: chân trang nằm TRÊN thanh sửa; mục chân trang có nút sửa (mr.chan.gio / gioPos)', r.chanDay <= r.suaDinh && r.but.includes('mr.chan.gioPos') && r.but.includes('mr.chan.moTa'), J(r));
   });
