@@ -581,7 +581,8 @@ async function trinhDuyet(pw) {
     await t.locator('[data-chu-man]').first().waitFor();
     const coRow = new Set(await t.locator('[data-chu-man]').evaluateAll((ds) => ds.map((d) => d.dataset.chuMan)));
     const can = DM.filter((m) => manThay.has(m.man)).map((m) => m.khoa);
-    k('D5 "Chữ của màn này" = MỌI mục danh mục cùng `man` với phần tử đang hiện (gồm công tắc hien.*, chữ thỉnh thoảng mới hiện)', can.length === coRow.size && can.every((x) => coRow.has(x)) && can.some((x) => x.startsWith('hien.')), `${can.length} ≠ ${coRow.size}`);
+    // KH-ADMIN-2 A2: danh sách = nhóm của MÀN đang đứng (manNhom.js, kể cả mục đang ẩn) HỢP nhóm của bút đang thấy → có thể NHIỀU HƠN tập bút thấy, không bao giờ ít hơn
+    k('D5 "Chữ của màn này" có MỌI mục danh mục cùng `man` với phần tử đang hiện (gồm công tắc hien.*, chữ thỉnh thoảng mới hiện)', can.length > 0 && can.every((x) => coRow.has(x)) && can.some((x) => x.startsWith('hien.')), `${can.length} > ${coRow.size}`);
     await anh(t, '390_chu_cua_man');
     // D3 sáu loại bảng sửa (mở từ danh sách)
     const loai = { chu: 'input.cs-in', doan: 'textarea.cs-ta', nut: 'select', anh: '.cs-up input[type="file"]', danhsach: '.cs-dong, .cs-undo', battat: 'input[type="checkbox"]' };
