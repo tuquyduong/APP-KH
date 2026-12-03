@@ -36,6 +36,7 @@ import ThanhToan from './pages/ThanhToan.jsx';
 import { henMoGiao } from './components/KhoiGiao.jsx';
 import TheoDoiDon from './pages/TheoDoiDon.jsx';
 import ThanhTab from './components/ThanhTab.jsx';
+import ThanhTrenRong, { ChanTrangRong } from './components/ThanhTrenRong.jsx'; // màn rộng ≥ 1024 px (KH-UI-4)
 import ManDau from './components/ManDau.jsx';
 import DangNhap from './pages/DangNhap.jsx';
 import TrangChu from './pages/TrangChu.jsx';
@@ -276,6 +277,7 @@ export default function App() {
   return (
     <NguCanhGia.Provider value={nguCanhGia}>
     <div className="phone">
+      <ThanhTrenRong tab={r.tab || tabCuoi.current} chon={chonTab} soMon={demMon(gio)} moQR={moQR} />
       <div className="screens" ref={khungCuon}>
         {quangCao && <DaiQuangCao chu={quangCao.chu} khoa={quangCao.khoaDai} chon={quangCao.dich ? () => moDichQuangCao(quangCao) : null} />}
         {daVaoMenu && <Menu hien={taiTab('menu')} tai={menu} lanVao={lanVaoMenu} nhuCau={nhuCau} boNhuCau={() => datNhuCau('')} chonMon={chonMon} moQR={moQR} nhomSlug={nhomCuoi.current} doiNhom={(nhom) => thay(taoDuongDan('menu', { nhom }))} moHang={moHang} moNapGoi={(ma) => di(taoDuongDan('napvi', { goi: ma }))} />}
@@ -306,6 +308,7 @@ export default function App() {
         {dangNhap && trang === 'matkhau' && <MatKhauPin lui={luiVe} />}
         {trang === 'hotro' && <HoTro lui={luiVe} />}
         {(trang === 'khongthay' || r.giuCho) && <KhongTimThay chon={() => vaoTab('trangchu')} />}
+        <ChanTrangRong />
       </div>
       <ThanhTab tab={r.tab || tabCuoi.current} chon={chonTab} soMon={demMon(gio)} />
       <VongCho />
