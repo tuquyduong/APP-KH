@@ -38,7 +38,10 @@ export const toppingDong = (x) => (x && Array.isArray(x.topping) ? x.topping : [
 export function thanBaoGia(gio, { maGiam, vouchers, giao } = {}) {
   const t = { mon: gio.map(dongGui) };
   if (chu(maGiam)) t.ma_giam = chu(maGiam);
-  if (Array.isArray(vouchers) && vouchers.length) t.vouchers = vouchers;
+  // mã ở ô mã đã đi bằng `ma_giam` → không gửi lần nữa trong `vouchers` (so không phân hoa / thường): POS không cộng giảm hai lần
+  const trungMa = (v) => !!t.ma_giam && String(v).toUpperCase() === t.ma_giam.toUpperCase();
+  const dsVoucher = Array.isArray(vouchers) ? vouchers.filter((v) => !trungMa(v)) : [];
+  if (dsVoucher.length) t.vouchers = dsVoucher;
   t.cach_nhan = giao ? 'giao' : 'tai_quan';
   if (giao) t.giao = { ma_bao_phi: giao.ma_bao_phi, ten: giao.ten, sdt: giao.sdt, ...(chu(giao.ghi_chu) ? { ghi_chu: giao.ghi_chu } : {}) };
   return t;
@@ -103,6 +106,7 @@ export function docDatDon(r) {
 export function docDon(r) {
   const d = r && r.don;
   if (!d || !chu(d.ma)) return null;
+  const huy = d.tien_trinh === 'da_huy';
   const mon = (Array.isArray(d.mon) ? d.mon : []).map((m) => ({ ma: chu(m.ma), ten: chu(m.ten), so_luong: m.so_luong, thanh_tien: m.thanh_tien, ghi_chu: chu(m.ghi_chu), loai: chu(m.loai), topping: toppingDong(m) }));
   return {
     ma: String(d.ma), soHd: chu(d.so_hd) || null, cauTienVe: cauTienVe(d), ngay: chu(d.ngay), tong: so(d.tong) ? d.tong : null, tienTrinh: chu(d.tien_trinh), qr: docQR(d.qr),
@@ -110,7 +114,7 @@ export function docDon(r) {
     cachTra: d.cach_tra === undefined ? undefined : CACH_TRA.includes(d.cach_tra) ? d.cach_tra : null,
     giuVi: so(d.giu_vi) ? d.giu_vi : null, conLai: so(d.con_lai) ? d.con_lai : null,
     // v14: chỉ đọc khi quán huỷ (da_huy); đơn khác mang trường lạ → null
-    hoanVaoTaiKhoan: d.tien_trinh === 'da_huy' ? soHoan(d) : null, lyDoHuy: d.tien_trinh === 'da_huy' ? lyDoHuy(d) : null,
+    hoanVaoTaiKhoan: huy ? soHoan(d) : null, lyDoHuy: huy ? lyDoHuy(d) : null,
     giao: docGiao(d.giao), // v23: null = nhận tại quán
   };
 }
