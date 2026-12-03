@@ -15,11 +15,14 @@ const k = (ten, dung, them = '') => {
   if (dung) { dat++; console.log(`  ✓ ${ten}`); } else { hong++; console.log(`  ✗ ${ten}${them ? '  — ' + them : ''}`); }
 };
 const docTho = (f) => { try { return fs.readFileSync(path.join(GOC, f), 'utf8'); } catch { return ''; } };
-const boChuThich = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1');
+// Bỏ dòng chú thích nguyên dòng (// … hoặc * …). KHÔNG gỡ /* … */ bằng regex: gặp `/*` trong chuỗi (vd 'viec/*/…') nó xoá nhầm cả vạt mã thật → vùng mù khi quét.
+const boDongChuThich = (s) => s.split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n');
 
-// Lời gọi git: spawn / exec... ('git …') hoặc đường dẫn có `.git` (không tính .github, .gitignore).
-const GOI_GIT = /(?:spawn|exec)\w*\(\s*['"`]git\b/;
+// Lời gọi git: spawn / exec... ('git …', '/usr/bin/git', 'cd x && git …') hoặc đường dẫn có `.git` (không tính .github, .gitignore).
+const GOI_GIT = /(?:spawn|exec)\w*\(\s*['"`][^'"`]*\bgit\b/;
 const DOC_GIT = /\.git(?![\w])/;
+// Tệp đã nạp child_process thì cấm cả chữ `git` trong mã: lách bằng biến, mảng args…
+const coGit = (nguon) => { const s = boDongChuThich(nguon); return GOI_GIT.test(s) || DOC_GIT.test(s) || (/child_process/.test(s) && /\bgit\b/.test(s)); };
 
 // Tệp bài thử + mọi tệp trợ giúp chúng nạp (require './x' hoặc path.join(GOC, 'cong_cu/x.js')), đóng kín theo vòng lặp.
 function tepCanQuet() {
@@ -28,8 +31,8 @@ function tepCanQuet() {
     doi = false;
     for (const f of [...ds]) {
       const s = docTho(f);
-      const them = [...s.matchAll(/require\('\.\/([\w.]+?)(?:\.js)?'\)/g)].map((m) => `cong_cu/${m[1]}.js`)
-        .concat([...s.matchAll(/path\.join\(GOC, '(cong_cu\/[\w.]+\.js)'\)/g)].map((m) => m[1]));
+      const them = [...s.matchAll(/require\(['"]\.\/([\w.]+?)(?:\.js)?['"]\)/g)].map((m) => `cong_cu/${m[1]}.js`)
+        .concat([...s.matchAll(/path\.join\(GOC, ['"](cong_cu\/[\w.]+\.js)['"]\)/g)].map((m) => m[1]));
       for (const t of them) if (!ds.has(t) && fs.existsSync(path.join(GOC, t))) { ds.add(t); doi = true; }
     }
   }
@@ -41,7 +44,7 @@ function banSaoKhongGit() {
   const dich = fs.mkdtempSync(path.join(os.tmpdir(), 'khthu2-'));
   const BO = new Set(['.git', 'node_modules', 'viec', 'dist', '.claude']);
   fs.cpSync(GOC, dich, { recursive: true, filter: (s) => !BO.has(path.relative(GOC, s).split(path.sep)[0]) });
-  fs.symlinkSync(path.join(GOC, 'node_modules'), path.join(dich, 'node_modules'), 'dir');
+  fs.symlinkSync(path.join(GOC, 'node_modules'), path.join(dich, 'node_modules'), 'junction');
   return dich;
 }
 
@@ -52,7 +55,7 @@ function importCssTrongSrc() {
       const rel = `${d}/${e.name}`;
       if (e.isDirectory()) di(rel);
       else if (/\.jsx?$/.test(e.name)) {
-        for (const m of boChuThich(docTho(rel)).matchAll(/^\s*import\s*['"]([^'"]+\.css)['"]/gm)) ra.push(path.posix.normalize(path.posix.join(d, m[1])));
+        for (const m of boDongChuThich(docTho(rel)).matchAll(/^\s*import\s*['"]([^'"]+\.css)['"]/gm)) ra.push(path.posix.normalize(path.posix.join(d, m[1])));
       }
     }
   };
@@ -63,8 +66,12 @@ function importCssTrongSrc() {
 (async () => {
   console.log('A. Không đọc lịch sử git');
   const tep = tepCanQuet().filter((f) => f !== 'cong_cu/thu_KHTHU2.js'); // chính bài này nhắc `.git` (chuỗi để dựng bản sao) nên không tự quét
-  const co = tep.filter((f) => { const s = boChuThich(docTho(f)); return GOI_GIT.test(s) || DOC_GIT.test(s); });
+  const co = tep.filter((f) => coGit(docTho(f)));
   k('A2 cong_cu/thu_*.js + tệp chúng nạp: 0 lời gọi git, 0 đọc .git', tep.length >= 40 && co.length === 0, `quét ${tep.length} tệp · còn: ${co.join(', ')}`);
+  const NAP = "const { spawnSync } = require('child_process');\n";
+  const LACH = ["const g = 'git'; spawnSync(g, ['log']);", "spawnSync('/usr/bin/git', ['log'])", "execSync('cd x && git log')", "spawnSync('npx', ['git', 'log'])", "spawnSync('git', ['log'])", "x.existsSync('.git/HEAD')"];
+  k('A2 bộ quét bắt được 6 dạng gọi git (qua biến, đường dẫn tuyệt đối, chuỗi shell, mảng args, gọi thẳng, đọc .git) và không bắt chữ git trong chú thích',
+    LACH.every((d) => coGit(`${NAP}${d}\n`)) && !coGit(`${NAP}// dùng git ở đây\n`) && !coGit(`${NAP}/* x */ const s = 'viec/*/y'; spawnSync('node', ['a']);\n`));
   const tm = docTho('cong_cu/thu_KHND3e.js');
   k('A1 thu_KHND3e.js không còn nạp child_process', !/child_process/.test(tm), 'còn require child_process');
 
@@ -88,6 +95,9 @@ function importCssTrongSrc() {
   const can = importCssTrongSrc(), nap = new Set(kq ? kq.tep : []);
   const thieu = can.filter((f) => !nap.has(f));
   k('A3 CSS khung ⊇ mọi `import \'….css\'` trong src/**/*.{js,jsx} (main.jsx + trang + thành phần)', can.length >= 20 && !!kq && thieu.length === 0, `${can.length} tệp cần · thiếu: ${thieu.join(', ') || '(chưa có khung)'}`);
+  const loiCss = [];
+  for (const f of (kq ? kq.tep : [])) { const ten = /\.([a-z][\w-]+)\s*[{,:]/.exec(docTho(f)); if (ten && !kq.css.includes('.' + ten[1])) loiCss.push(`${f} (.${ten[1]})`); }
+  k('A3 NỘI DUNG css khung đủ: lớp đầu tiên của MỌI tệp trong tep có mặt trong css (tep đủ mà css cắt ngắn thì đỏ)', !!kq && kq.tep.length >= 30 && loiCss.length === 0, loiCss.slice(0, 4).join(', '));
   const mua = docTho('cong_cu/thu_KHMUA1b.js'), dm = /async function dungMay[\s\S]*$/.exec(mua);
   k('A3 dungMay lấy CSS từ cssNhuApp(), không đọc tay main.jsx / cssTron', !!dm && /cssNhuApp\(/.test(dm[0]) && !/cssTron/.test(mua) && !/matchAll\(\/import '\\\.\\\/\(giaoDien/.test(dm[0]));
 

@@ -28,6 +28,8 @@ const GIT = "spawnSync('gi" + "t', ['log', '-1'], { cwd: GOC });";
 const DOT_BIEN = [
   ['DB-TRA-LAI-GIT', (d) => va(d, 'cong_cu/thu_KHND3e.js', "const GOC = path.join(__dirname, '..');", `const { spawnSync } = require('child_process');\nconst GOC = path.join(__dirname, '..');\n${GIT}`), ['thu_KHTHU2.js']],
   ['DB-KHUNG-BO-CSS-TRANG', (d) => va(d, 'cong_cu/thu_KHMUA1b.js', 'Object.keys(kq.metafile.outputs[ra].inputs)', 'Object.keys(kq.metafile.outputs[ra].inputs).filter((x) => !/hoa_don\\.css$/.test(x))'), ['thu_KHTHU2.js']],
+  ['DB-KHUNG-CSS-CAT-NGAN', (d) => va(d, 'cong_cu/thu_KHMUA1b.js', "kq.outputFiles.find((f) => f.path.endsWith('.css')).text", "kq.outputFiles.find((f) => f.path.endsWith('.css')).text.slice(0, 120000)"), ['thu_KHTHU2.js']],
+  ['DB-GIT-QUA-BIEN', (d) => va(d, 'cong_cu/thu_KHND3e.js', "const GOC = path.join(__dirname, '..');", `const { spawnSync } = require('child_process');\nconst GOC = path.join(__dirname, '..');\nconst g = 'gi' + 't'; spawnSync(g, ['log'], { cwd: GOC });`.replace("'gi' + 't'", "'gi" + "t'")), ['thu_KHTHU2.js']],
   ['DB-MAU-SAI-TEN-HAM', (d) => va(d, 'cong_cu/mau/KHND3e_datDon_goc.js.txt', 'export function tenGiam', 'export function tenGiamSai'), ['thu_KHND3e.js', 'thu_KHTHU2.js']],
 ];
 
