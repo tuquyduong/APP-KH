@@ -13,7 +13,9 @@ Gốc = git archive c34d103 (PHIEU: KH-UI-4) + chép cong_cu/thu_KHUI4.js vào, 
   ✗ A3 [1440] màn mở phủ kín màn (1440×900)  — {"w":720,"h":900,"x":360,...}
 
 Sau vá (nhánh viec/KH-UI-4):
-  node cong_cu/thu_KHUI4.js                       → 136 đạt · 0 hỏng   (có Playwright, ~20 giây)
+  node cong_cu/thu_KHUI4.js                       → 137 đạt · 0 hỏng   (có Playwright, ~17 giây; chạy lại bản bài cuối trên gốc: vẫn 14 đạt · 108 hỏng)
   KHONG_TRINH_DUYET=1 node cong_cu/thu_KHUI4.js   → 23 đạt · 0 hỏng    (phần trình duyệt in "BỎ QUA", đúng số GitHub đếm)
+
+Đột biến tay (viec/KH-UI-4/dot_bien_tay.js --trinh-duyet): 8 nguồn + 12 trình duyệt → TẤT CẢ ĐỘT BIẾN BỊ BẮT.
 
 SỐ CA cong_cu/thu_KHUI4.js: 23
