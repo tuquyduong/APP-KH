@@ -1,7 +1,7 @@
 {
   "he": "APP-KH",
   "tep_nay_thuoc_ve": "Kho App KH (tuquyduong/APP-KH · Cloudflare · tuquyduong.com) — dat o goc, ngang hang package.json",
-  "phien_ban_so": 79,
+  "phien_ban_so": 80,
   "cap_nhat": "2026-12-03",
   "cach_dung": "Nguon su that duy nhat ve tien do App KH. May khong ghi so: chu quan ghi bang script chat soan (kiem dung phien_ban_so truoc khi ghi). Viec phia POS ghi o TIEN_DO_POS.json kho POS.",
   "viec": [
@@ -1086,28 +1086,30 @@
       "ma": "KH-MUA-4",
       "loai": "T",
       "model": "Sonnet",
-      "trang_thai": "dang_mo",
+      "trang_thai": "xong",
       "phu_thuoc": [
         "KH-MUA-3"
       ],
-      "ngay": "2026-12-02",
+      "ngay": "2026-12-03",
       "han": "2026-12-04",
       "ten": "Khong lo ma vi tri (Plus Code) o Chi tiet / Lich su don + hop \"Ahamove hieu la\"; nhac chon Phuong moi khi dia chi co ten quan cu",
-      "ghi_chu": "02.12 tu Phat hien 1, 7, 8, 9 cua KH-MUA-3 | truoc khai truong | MO (Sonnet), phieu o viec/KH-MUA-4/"
+      "ghi_chu": "02.12 tu Phat hien 1, 7, 8, 9 cua KH-MUA-3 | truoc khai truong | MO (Sonnet), phieu o viec/KH-MUA-4/ | chat soat cuoi 03.12: cong tinh + chay DAT, --day-du cay main + MUA-4 + NAP-2 82 dat 0 hong, so anh DAT | Gop PR #55 (83065ea)",
+      "commit": "83065ea"
     },
     {
       "ma": "KH-NAP-2",
       "loai": "Th",
       "model": "Sonnet",
-      "trang_thai": "dang_mo",
+      "trang_thai": "xong",
       "phu_thuoc": [
         "KH-NAP-1",
         "KH-GD-1"
       ],
-      "ngay": "2026-12-02",
+      "ngay": "2026-12-03",
       "han": "2026-12-04",
       "ten": "Nut Nap tien trong Menu: o \"Nap tien\" sau \"The thanh vien\" + nhom goi nap (moi goi mot the, nut Nap -> /uudai/vi/nap?goi=)",
-      "ghi_chu": "01.12 chu quan muon Menu co phan Nap tien; 02.12 18:32 \"lam luon\" | truoc khai truong | MO (Sonnet), phieu o viec/KH-NAP-2/"
+      "ghi_chu": "01.12 chu quan muon Menu co phan Nap tien; 02.12 18:32 \"lam luon\" | truoc khai truong | MO (Sonnet), phieu o viec/KH-NAP-2/ | chat soat cuoi 03.12: cong tinh + chay DAT, --day-du cay main + MUA-4 + NAP-2 82 dat 0 hong, so anh DAT | Gop PR #56 (bf77416)",
+      "commit": "bf77416"
     },
     {
       "ma": "KH-ADMIN-2",

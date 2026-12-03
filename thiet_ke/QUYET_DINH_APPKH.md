@@ -34,6 +34,9 @@
 - **Chế độ sửa phải tới được MỌI mục (chủ quán 02.12 19:20):** chủ quán không tìm thấy mục Hỗ trợ (SĐT / Zalo / email) ở /admin — nhóm "Hỗ trợ" không có bút nào (màn trống khi chưa
   có liên hệ). → KH-ADMIN-2 (Sonnet, trước khai trương): "Chữ của màn này" theo màn đang đứng (`src/noiDung/manNhom.js`) + ô "Tìm chữ" trên toàn danh mục + sửa hiển thị bảng;
   bài `thu_KHADMIN2` đòi mọi nhóm / tuyến mới gắn vào `manNhom.js` (việc nào thêm nhóm / tuyến thì gắn luôn). Luật ghi CLAUDE.md §11.
+- **03.12 — Chat soát cuối KH-MUA-4 + KH-NAP-2 ĐẠT:** cổng tinh + chay (KHONG_TRINH_DUYET=1) cả hai; cây gộp main + MUA-4 + NAP-2 `--day-du` Chromium 82 · 0; so 299 ảnh với main:
+  khác chỉ ở vệt sáng lướt (thẻ Hôm nay, chữ hạng) và đồng hồ đếm ngược QR; ảnh mới menu_nap_* (ô Nạp tiền sau Thẻ thành viên, mỗi gói một thẻ + nút Nạp) và a4 (nhắc chọn Phường mới).
+  NAP-2 không đụng luồng tiền (chỉ lối vào Menu → /uudai/vi/nap?goi=).
 
 ## 01.12.2026
 - **App iPhone (KH-IOS, chủ quán chốt "1a 2a 3a" thư `thiet_ke/trao_doi/TRA_LOI_APPKH_IOS_01122026.md`; nộp Apple T2 07.12):** App KH làm 4 việc — KH-IOS-WEB-1 (khung `src/iphone.js` theo hợp đồng cầu nối v1, nhắc việc trên máy, link ngoài, không sw / không /admin trong khung; GỘP tối CN 06.12 cùng POS), KH-IOS-WEB-2 (xoá tài khoản +
