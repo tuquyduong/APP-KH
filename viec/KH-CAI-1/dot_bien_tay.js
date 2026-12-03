@@ -34,6 +34,7 @@ const TRINH_DUYET = [
   ['VS-CAI-APP-IOS-CO-LINK-KHONG-CHUYEN', 'src/pages/CaiApp.jsx', 'if (ios && link && !daDi.current) { daDi.current = true; location.replace(link); return; }', 'if (false) { daDi.current = true; }'],
   ['BV-CAI-APP-BO-CHOT-LINK', 'src/pages/CaiApp.jsx', "const link = duongAppStore(nd('cai.appStore'));", "const link = nd('cai.appStore');"],
   ['VS-CAI-APP-CO-CHUNG-MOT-CO', 'src/pages/CaiApp.jsx', 'if (ios && link && !daDi.current) {', 'if (ios && link && !daDi.current && !daMo.current) {'],
+  ['BV-CAI-APP-BO-KIEM-CHE-DO-SUA', 'src/pages/CaiApp.jsx', 'if (ios && link && !daDi.current && !dangSua()) {', 'if (ios && link && !daDi.current) {'],
   ['BV-NUT-HIEU-CANH-TRAI', 'src/giaoDien/cai_app.css', 'min-height:44px; text-align:center; }\n.cai-hieu{', 'min-height:44px; }\n.cai-hieu{'],
   ['BV-DAI-NUT-X-NHO-HON-44', 'src/giaoDien/cai_app.css', 'min-width:44px; min-height:44px; text-align:center; }', 'min-width:28px; min-height:36px; text-align:center; }'],
   ['VS-ANDROID-HOP-MO-CA-BANG', 'src/components/BangCaiApp.jsx', "if (loai === 'android-hop' && (await moHopCai()) !== 'khong-co') return;", "if (loai === 'android-hop') moHopCai();"],
