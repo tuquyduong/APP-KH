@@ -364,7 +364,7 @@ async function trinhDuyet(pw) {
   await ca('/cai-app iPhone + link, đang ở Chế độ sửa (/admin)', { ua: UA.safari26, luu: tuKhoa({ 'cai.appStore': LINK_AS }) }, async (t) => {
     await t.addInitScript(() => { sessionStorage.setItem('nd_ve', JSON.stringify({ ve: 'x', het_han: '', quyen: [], nguoi: {} })); sessionStorage.setItem('nd_sua', '1'); });
     await t.goto(GOC_URL + '/cai-app?may=iphone').catch(() => {}); await t.waitForSelector('.phone').catch(() => {}); await t.waitForTimeout(1800);
-    k('K1g /cai-app trong Chế độ sửa: KHÔNG tự chuyển sang App Store (chủ quán còn phải sửa chữ của trang; soát vòng 3)', t.url().startsWith(GOC_URL + '/cai-app'), t.url());
+    k('K1g /cai-app trong Chế độ sửa: KHÔNG tự chuyển sang App Store (chủ quán còn phải sửa chữ của trang; soát vòng 3), hiện bảng 5 bước để sửa chữ', t.url().startsWith(GOC_URL + '/cai-app') && (await dem(t, '[data-cai="ios"] .cai-b')) === 5, t.url());
   });
   await ca('dải: nút chạm ≥ 44 px', { hop: 'accepted' }, async (t) => {
     await mo(t, '/trangchu'); await t.locator('.cai-nut').waitFor({ timeout: 3000 });
