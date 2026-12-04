@@ -54,9 +54,8 @@ const BAN = { gioiTinh: 'nu', ngay: '2026-12-04T10:00:00', diem: DIEM, khiHau: '
   await t.screenshot({ path: path.join(RA, '2_duoi_80.png') });
   await t.getByText('Đổi', { exact: true }).click(); await t.getByRole('button', { name: 'Trên 80%' }).click(); await t.waitForTimeout(300);
   await t.getByText('Bạn đã chọn: Trên 80%').scrollIntoViewIfNeeded(); await t.waitForTimeout(300);
-  await t.screenshot({ path: path.join(RA, '3_tren_80.png') });
-  await t.getByText('Thức uống gợi ý tại quán').scrollIntoViewIfNeeded(); await t.waitForTimeout(300);
-  await t.screenshot({ path: path.join(RA, '3b_tren_80_goi_y.png') });
+  await t.screenshot({ path: path.join(RA, '3_tren_80.png') }); // khung nhìn tại câu đã chọn (ngay trên phần gợi ý)
+  await t.screenshot({ path: path.join(RA, '3c_tren_80_ca_trang.png'), fullPage: true });
   await trinh.close();
   console.log('Đã chụp vào ' + RA);
 })().catch((e) => { console.error(e); process.exit(1); });

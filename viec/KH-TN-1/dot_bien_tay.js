@@ -24,7 +24,10 @@ const DS = [
   ['BV-THUC-UONG-GOI-Y-LUON-HIEN', [[T, '{goiY && <div className="tb-tea">', '{<div className="tb-tea">']]],
   ['BV-CAU-MUC-NHE-LUON-HIEN', [[T, 'goiY && <div className="tx">{CHU.mucNhe}', '<div className="tx">{CHU.mucNhe}']]],
   ['VS-AN-CA-LOI-NHAC-AN-TOAN-KHI-DUOI80', [[M, '<GhiChu kl={kl} moHoTro={moHoTro} />', '{coGoiY && <GhiChu kl={kl} moHoTro={moHoTro} />}']]],
+  ['VS-CONG-TAT-KHONG-CHAN-GOI-Y', [[M, "ndHien('hien.tnk.phuHop') && hienGoiYTheChat(hien.phuHop)", 'hienGoiYTheChat(hien.phuHop)']]],
   // Lưu
+  ['VS-LUU-LAI-STATE-PHUHOP-NULL', [[H, 'anToan: ban.anToan, phuHop: ban.phuHop ?? null', 'anToan: ban.anToan, phuHop: null']]],
+  ['VS-HIEN-TU-BAN-LUU-ROI-PHUHOP', [[H, 'daLuu: true, phuHop: luu.phuHop }', 'daLuu: true }']]],
   ['VS-GHI-NHAN-GIA-TRI-LA', [[L, 'hopLe(phuHop) ? { ...con, phuHop } : con', 'phuHop !== undefined ? { ...con, phuHop } : con']]],
   ['VS-DOC-NHAN-GIA-TRI-LA', [[L, 'phuHop: hopLe(o.phuHop) }', 'phuHop: o.phuHop ?? null }']]],
   ['BV-KHONG-XOA-PHUHOP-KHI-XOA-KET-QUA', [[L, "(typeof k === 'function' ? k() : k).removeItem(KHOA); } catch { /* không có gì để xoá */ }", "(typeof k === 'function' ? k() : k).setItem(KHOA, JSON.stringify({ phuHop: 'tren80' })); } catch { /* không có gì để xoá */ }"]]],
