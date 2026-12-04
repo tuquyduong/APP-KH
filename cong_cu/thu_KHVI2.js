@@ -4,7 +4,7 @@
 // Phần 1 (luôn chạy, kể cả KHONG_TRINH_DUYET=1): hàm thuần + đọc nguồn · Phần 2: App thật trong Chromium, POS giả theo v32
 // (không có Playwright / KHONG_TRINH_DUYET=1 → in "BỎ QUA", không tính ca). Chạy: node cong_cu/thu_KHVI2.js → dòng cuối "n đạt · m hỏng".
 // Quy tắc làm tròn "còn N ngày M giờ": con = het_han − bay_gio (POS); ngày = floor(con / 1 ngày), giờ = floor(phần dư / 1 giờ) (làm tròn XUỐNG);
-// bảng báo dùng ngayTron = ceil(con / 1 ngày). con ≤ 0 (đúng mốc het_han) → hết, không hiện.
+// bảng báo dùng CÙNG chữ "còn …" (chuCon) của Ví. con ≤ 0 (đúng mốc het_han) → hết, không hiện.
 'use strict';
 const fs = require('fs');
 const path = require('path');

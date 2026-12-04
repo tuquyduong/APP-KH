@@ -36,6 +36,19 @@
 - Lịch sử ví: dòng quà hiện "Quà chào mừng · 09:00 · 30/11/2026 · Quà chào mừng" vì `ghi_chu` POS trùng tên dòng (như các loại cũ hiện ghi_chu ở dòng phụ). Thẩm mỹ.
 - Ví khi có quà có hai dòng nhắc liền nhau (`vt.qua.nhac` + `vt.luat`) — chủ quán có thể tắt / sửa ở /admin.
 
+- (soát vòng 2) Bảng báo ghi "Bạn được tặng Quà chào mừng {so}" với `so` = số quà CÒN LẠI (hợp đồng v32 không có số gốc). Báo lần đầu đúng lúc đăng ký thì
+  bằng số gốc; báo lại sau Đăng xuất / trên máy khác mà đã tiêu một phần thì số nhỏ hơn số đã tặng. Chữ giữ đúng phiếu; chủ quán sửa được ở /admin (`vt.qua.bang.t`).
+- (soát vòng 2) Khách mới có quà, chưa PIN, vào thẳng /uudai/vi lần đầu: bảng quà (App) và bảng PIN bắt buộc (Ví) có thể mở chồng — gắn với Câu hỏi 1.
+- `het_han` chỉ nhận dạng `YYYY-MM-DDTHH:mm:ss` (đúng hợp đồng v32); POS trả dạng có dấu cách thì dòng quà ẩn (không số bịa).
+
+## Nghiệm thu §11 (CLAUDE.md)
+- Mọi thứ mới có khoá + `data-nd`, sửa được ở /admin. Khoá đã thêm (src/noiDung/nd/viTien.js): `vt.qua.dong`, `vt.qua.ngay`, `vt.qua.gio`, `vt.qua.duoi`, `vt.qua.nhac`,
+  `hien.vi.quaChao`, `vt.loai.qua_chao_mung`, `vt.loai.qua_het_han` (nhóm "Ví của tôi"); `tt.qua.nhac` (nhóm "Thanh toán"); `vt.qua.bang.t`, `vt.qua.bang.p`,
+  `vt.qua.bang.xem`, `vt.qua.bang.sau`, `hien.vi.quaBao` (nhóm mới "Bảng Quà chào mừng"). Số tiền = khoá 🔒 `vt.pos` sẵn có. Bằng chứng: thu_KHVI2 A5 + ca Chromium
+  "mọi data-nd có trong danh mục".
+- Mục mới tới được ở /admin: Đi tới màn → Chữ của màn này / Tìm chữ — nhóm "Bảng Quà chào mừng" gắn ở `trangchu`, `uudai`, `vi` (src/noiDung/manNhom.js);
+  "Ví của tôi" có ở `vi`, `uudai`, `menu`; "Thanh toán" có ở `thanhtoan`, `thanhtoanthe`, `napvi`. Tìm chữ tìm toàn danh mục. Bằng chứng: thu_KHVI2 A5, thu_KHADMIN2 (npm test).
+
 ## Thử tay (K4 — sau khi quán BẬT quà chào mừng ở POS › Cài đặt)
 1. Đăng ký một số điện thoại MỚI trên App → thấy bảng "Bạn được tặng Quà chào mừng …" → bấm "Xem ví" → ô số dư có dòng "Trong đó Quà chào mừng … — còn …".
 2. Mua một đơn đồ uống trả bằng số dư ví → mở lại Ví: số dư và số tiền quà ở dòng "Trong đó…" tự giảm (POS trừ quà trước), lịch sử có dòng "Trả đơn".

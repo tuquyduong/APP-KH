@@ -1,15 +1,15 @@
-KH-VI-2 — bằng chứng bài thử ĐỎ trên code gốc (aafdd49 = commit PHIEU: KH-VI-2), XANH trên code đã vá.
-Cách chạy gốc: git archive aafdd49 → thư mục nháp, chép bản CUỐI của hai bài thử vào cong_cu/, node_modules nối tới kho; KHONG_TRINH_DUYET=1 (đúng như GitHub).
+KH-VI-2 — bằng chứng bài thử ĐỎ trên code gốc (aafdd49 = commit PHIEU: KH-VI-2), XANH trên code đã vá. Mọi đầu ra dưới đây là của BẢN CUỐI các bài thử.
+Cách chạy gốc: git archive aafdd49 → thư mục nháp, chép bản cuối của bài thử vào cong_cu/, node_modules nối tới kho; KHONG_TRINH_DUYET=1 (đúng như GitHub).
 
-== cong_cu/thu_KHVI2.js trên GỐC (KHONG_TRINH_DUYET=1) — bản đầu; bản cuối (sau soát vòng 1, thêm ca hàm thuần A3/A4) chạy lại trên gốc: 2 đạt · 31 hỏng (chỉ ✓ A4 cách trả không đổi, ✓ A5 kiemDanhMuc sạch) ==
+== cong_cu/thu_KHVI2.js (MỚI) trên GỐC ==
   ✗ nạp src/quaChaoMung.js  — Cannot find module '…/src/quaChaoMung.js'
   ✗ A1 docQua hợp lệ → { soTien, hetHan }
   ✗ A1 docQua trường hỏng / thiếu / không nguyên / ≤ 0 / sai dạng giờ VN → null (không số bịa)
-  ✗ A1 còn đúng 30 ngày → 30 ngày 0 giờ, ngayTron 30
-  ✗ A1 29 ngày 23 giờ 59 phút → 29 ngày 23 giờ (làm tròn xuống), ngayTron 30
-  ✗ A1 3 giờ 30 phút → 0 ngày 3 giờ, ngayTron 1
-  ✗ A1 59 phút → 0 ngày 0 giờ, ngayTron 1
-  ✗ A1 bay_gio dạng có dấu cách … đọc được
+  ✗ A1 còn đúng 30 ngày → 30 ngày 0 giờ  — "thiếu"
+  ✗ A1 29 ngày 23 giờ 59 phút → 29 ngày 23 giờ (làm tròn xuống, không hứa nhiều hơn)  — "thiếu"
+  ✗ A1 3 giờ 30 phút → 0 ngày 3 giờ
+  ✗ A1 59 phút → 0 ngày 0 giờ
+  ✗ A1 bay_gio dạng có dấu cách ("YYYY-MM-DD HH:mm:ss" của bayGio()) đọc được
   ✗ A1 ĐÚNG mốc het_han → null (đã hết)
   ✗ A1 quá mốc 1 giây / 1 ngày → null
   ✗ A1 bay_gio hỏng / rỗng → null (không đoán theo đồng hồ máy)
@@ -19,27 +19,31 @@ Cách chạy gốc: git archive aafdd49 → thư mục nháp, chép bản CUỐI
   ✗ A1 quaBayGio khi chưa nhận bay_gio POS → null
   ✗ A1 quaBayGio đếm theo bay_gio POS (2 ngày 3 giờ 30 phút), KHÔNG theo đồng hồ máy (đã quá hạn)
   ✗ A1 quaBayGio(khách null / không trường) → null
+  ✗ A3 quaCanBao: chưa báo + còn quà → quà; ĐÃ báo → null; không quà → null
+  ✗ A4 canNhacQua: giỏ có thẻ / nạp / lẫn ly + thẻ + có quà → true
+  ✗ A4 canNhacQua: chỉ đồ uống → false; không quà → false; giỏ rỗng / hỏng → false
+  ✗ A2 chuCon: "2 ngày 3 giờ" / "3 giờ" / "dưới 1 giờ"
   ✗ A2 dừng giữa chừng  — nd: khoá "null" không có trong danh mục nội dung (src/noiDung/nd/)
   ✗ A3 luuMay: KHOA_QUA_BAO = kh_qua_bao, docQuaBao / ghiQuaBao
   ✓ A4 ThanhToan: cách trả KHÔNG đổi
-  ✗ A4 ThanhToan: nhắc tt.qua.nhac khi có thẻ / nạp + quaBayGio
+  ✗ A4 ThanhToan: nhắc tt.qua.nhac theo canNhacQua(gio, khách)
   ✗ A4 dừng giữa chừng  — nd: khoá "tt.qua.nhac" không có trong danh mục nội dung (src/noiDung/nd/)
-  ✗ A5 mọi khoá mới có trong danh mục  — vt.qua.dong, … , hien.vi.quaBao (14 khoá)
+  ✗ A5 mọi khoá mới có trong danh mục  — vt.qua.dong, vt.qua.ngay, vt.qua.gio, vt.qua.duoi, vt.qua.nhac, hien.vi.quaChao, vt.loai.qua_chao_mung, vt.loai.qua_het_han, tt.qua.nhac, vt.qua.bang.t, vt.qua.bang.p, vt.qua.bang.xem, vt.qua.bang.sau, hien.vi.quaBao
   ✓ A5 kiemDanhMuc sạch
   ✗ A5 hien.vi.quaChao / hien.vi.quaBao là công tắc (battat, mặc định bật)
   ✗ A5 nhóm của mọi khoá mới gắn trong manNhom (tới được ở /admin › Chữ của màn này)
   ✗ A5 nhóm "Bảng Quà chào mừng" gắn ở trangchu + vi
   ✗ A5 canTuPos: GET /toi khach.qua_chao_mung.so_tien/het_han, co: true, VI-QUA-1
   ✗ A5 dừng giữa chừng  — nd: khoá "vt.qua.dong" không có trong danh mục nội dung (src/noiDung/nd/)
-  2 đạt · 27 hỏng
-(bài dừng sớm trên gốc vì nd() ném khi khoá chưa có — nên số ca trên gốc 33 < 48 ở head)
+  2 đạt · 31 hỏng
+(bài dừng sớm trên gốc vì nd() ném khi khoá chưa có — số ca trên gốc 33 < 48 ở head)
 
-== cong_cu/thu_KHNAP1.js trên GỐC (bài CŨ sửa: qua_chao_mung thành loại đã biết, v32) ==
+== cong_cu/thu_KHNAP1.js (CŨ sửa: qua_chao_mung thành loại đã biết, v32) trên GỐC ==
   ✗ A3 nhanLoaiVi: qua_chao_mung đã là loại biết (KH-VI-2, v32) → khoá chữ; loại lạ khác / rỗng → null
   41 đạt · 1 hỏng
 (ca trình duyệt B2 "tên dòng … 'Quà chào mừng'" cũng đổi kỳ vọng — chạy ở máy có Playwright)
 
-== cong_cu/thu_KHLUU1.js trên GỐC (bài CŨ sửa: luuMay có thêm setItem cờ đã báo quà '1' — không phải số điện thoại) ==
+== cong_cu/thu_KHLUU1.js (CŨ sửa: luuMay có thêm setItem cờ đã báo quà '1' — không phải số điện thoại) trên GỐC ==
   ✗ B5 số điện thoại thô không vào localStorage ở luuMay.js
   21 đạt · 1 hỏng
 
@@ -47,6 +51,24 @@ Cách chạy gốc: git archive aafdd49 → thư mục nháp, chép bản CUỐI
 thu_KHVI2.js  KHONG_TRINH_DUYET=1: 48 đạt · 0 hỏng · có Chromium: 89 đạt · 0 hỏng
 thu_KHNAP1.js KHONG_TRINH_DUYET=1: 42 đạt · 0 hỏng · có Chromium: 128 đạt · 0 hỏng
 thu_KHLUU1.js KHONG_TRINH_DUYET=1: 22 đạt · 0 hỏng · có Chromium: 34 đạt · 0 hỏng
+
+== Đột biến tay (K2) — node viec/KH-VI-2/dot_bien_tay.js --trinh-duyet, bản cuối ==
+✓ ĐỐI CHỨNG XANH  (89 đạt · 0 hỏng)
+✓ BẮT ĐƯỢC VS-CONG-QUA-VAO-SO-DU  (85 đạt · 4 hỏng)
+✓ BẮT ĐƯỢC VS-DEM-THEO-DONG-HO-MAY  (69 đạt · 16 hỏng)
+✓ BẮT ĐƯỢC VS-HIEN-DONG-KHI-QUA-NULL  (81 đạt · 8 hỏng)
+✓ BẮT ĐƯỢC BV-DANG-XUAT-GIU-CO  (88 đạt · 1 hỏng)
+✓ BẮT ĐƯỢC VS-TRU-SO-DU-KHI-HET-HAN  (86 đạt · 3 hỏng)
+✓ BẮT ĐƯỢC BV-KHACH-KHAC-GIU-CO  (84 đạt · 5 hỏng)
+✓ BẮT ĐƯỢC VS-LAM-TRON-LEN  (88 đạt · 1 hỏng)
+✓ BẮT ĐƯỢC BV-BANG-HIEN-MOI-LAN-MO  (85 đạt · 4 hỏng)
+✓ BẮT ĐƯỢC VS-DUNG-MOC-CON-HAN  (86 đạt · 3 hỏng)
+✓ BẮT ĐƯỢC VS-NHAC-MOI-DON  (87 đạt · 2 hỏng)
+✓ BẮT ĐƯỢC VS-NHAC-CHI-KHI-NAP  (87 đạt · 2 hỏng)
+✓ BẮT ĐƯỢC BV-BANG-DOC-CO-SAI  (85 đạt · 4 hỏng)
+✓ BẮT ĐƯỢC BV-THANH-TOAN-KHONG-NHAC  (87 đạt · 2 hỏng)
+✓ BẮT ĐƯỢC BV-BANG-KHONG-GHI-CO  (86 đạt · 3 hỏng)
+TẤT CẢ ĐỘT BIẾN BỊ BẮT
 
 SỐ CA cong_cu/thu_KHVI2.js: 48
 SỐ CA cong_cu/thu_KHNAP1.js: 42
