@@ -2,8 +2,8 @@ KH-IOS-WEB-5 — bằng chứng bài thử ĐỎ trên code gốc, XANH trên co
 Gốc = src/ tại 1e9448b (PHIEU: KH-IOS-WEB-5): chưa có src/khungNhin.js, main.jsx / giaoDien.css chưa sửa + cong_cu/thu_KHIOSWEB5.js mới (bản cuối sau soát vòng 1). Chạy lại trên gốc sau khi đổi bài (gốc lấy bằng git show 1e9448b:<tệp>, khungNhin.js gỡ tạm).
 
 == cong_cu/thu_KHIOSWEB5.js (MỚI) ==
-Gốc, có Chromium (04.12.2026):          269 đạt · 10 hỏng
-Gốc, KHONG_TRINH_DUYET=1:                 2 đạt ·  7 hỏng
+Gốc, có Chromium (04.12.2026, bài sau soát vòng 2):  270 đạt · 10 hỏng
+Gốc, KHONG_TRINH_DUYET=1:                              3 đạt ·  7 hỏng
   ✗ A2 html{ touch-action:manipulation } — đúng MỘT chỗ trong src/giaoDien/  — []
   ✗ A2 html{ -webkit-text-size-adjust:100% } (iOS không tự phóng chữ khi xoay / mở lại)
   ✗ A2 luật html nằm ở giaoDien.css (phần riêng của App, KHÔNG sửa demo_*.css)
@@ -17,30 +17,32 @@ Gốc, KHONG_TRINH_DUYET=1:                 2 đạt ·  7 hỏng
 Quét tràn ngang trên gốc: 0 / 258 ô tràn (43 màn × 360/390/430 × chữ 100/130 %) — không có chỗ tràn để làm đỏ; danh sách ở ra_soat.md.
   (Lần quét đầu báo 0 tràn vì bộ lọc "vùng cuộn ngang" miễn MỌI phần tử trong .screens — agent soát kế hoạch bắt; sửa bộ lọc → lộ mây nền .aurora-bg .a2/.a4
    (trang trí, tự cắt) → miễn đúng loại đó; thẻ tự kiểm rộng hơn màn 60px bị bắt 6/6.)
-Đã vá, có Chromium:                     299 đạt · 0 hỏng
-Đã vá, KHONG_TRINH_DUYET=1:              29 đạt · 0 hỏng
-(Soát vòng 1 thêm: gọi hai lần liên tiếp → meta về gốc; .screens lệch ngang → kéo về 0; Chromium phát cả visibilitychange + pageshow; chữ 130 % = mọi cỡ chữ × 1,3.)
+Đã vá, có Chromium:                     301 đạt · 0 hỏng
+Đã vá, KHONG_TRINH_DUYET=1:              31 đạt · 0 hỏng
+(Soát vòng 1 thêm: gọi hai lần liên tiếp → meta về gốc; .screens lệch ngang → kéo về 0; Chromium phát cả visibilitychange + pageshow; chữ 130 % = mọi cỡ chữ × 1,3. Soát vòng 2 thêm: .phone lệch ngang → kéo về 0; không text-size-adjust không tiền tố.)
 
-SỐ CA cong_cu/thu_KHIOSWEB5.js: 29
+SỐ CA cong_cu/thu_KHIOSWEB5.js: 31
 
-== Đột biến tay (viec/KH-IOS-WEB-5/dot_bien_tay.js --trinh-duyet) — sau soát vòng 1 ==
-Đối chứng không đổi: 29 đạt · 0 hỏng (tĩnh) · 299 đạt · 0 hỏng (Chromium) — XANH
-✓ BẮT ĐƯỢC BV-BO-TOUCH-ACTION  (27 đạt · 2 hỏng)
-✓ BẮT ĐƯỢC BV-BO-TEXT-SIZE-ADJUST  (28 đạt · 1 hỏng)
-✓ BẮT ĐƯỢC BV-BO-CHUAN-LAI-KHUNG-NHIN  (23 đạt · 6 hỏng)
-✓ BẮT ĐƯỢC BV-BO-CHO-GOI-MAIN  (28 đạt · 1 hỏng)
-✓ BẮT ĐƯỢC VS-CHI-CUON-KHONG-BO-PHONG  (27 đạt · 2 hỏng)
-✓ BẮT ĐƯỢC VS-KHOA-PHONG-VINH-VIEN  (27 đạt · 2 hỏng)
-✓ BẮT ĐƯỢC VS-DOC-LAI-GOC-MOI-LAN  (28 đạt · 1 hỏng)
-✓ BẮT ĐƯỢC BV-BO-KEO-SCREENS  (28 đạt · 1 hỏng)
-✓ BẮT ĐƯỢC VS-KHONG-XET-SCREENS  (28 đạt · 1 hỏng)
-✓ BẮT ĐƯỢC VS-NGUONG-SCALE-KHONG  (28 đạt · 1 hỏng)
-✓ BẮT ĐƯỢC VS-CUON-VE-DAU-TRANG  (28 đạt · 1 hỏng)
-✓ BẮT ĐƯỢC VS-CHAY-KHI-AN  (28 đạt · 1 hỏng)
-✓ BẮT ĐƯỢC VS-THE-MIN-WIDTH-420  (269 đạt · 30 hỏng)
-✓ BẮT ĐƯỢC VS-LOP-PHU-110VW  (287 đạt · 12 hỏng)
-✓ BẮT ĐƯỢC VS-BANG-TRUOT-110VW-KHONG-CO  (287 đạt · 12 hỏng)
-✓ BẮT ĐƯỢC BV-BO-TOUCH-ACTION-HANH-VI  (296 đạt · 3 hỏng)
-TẤT CẢ ĐỘT BIẾN BỊ BẮT
+== Đột biến tay (viec/KH-IOS-WEB-5/dot_bien_tay.js --trinh-duyet) — sau soát vòng 2 ==
+Đối chứng không đổi: 31 đạt · 0 hỏng (tĩnh) · 301 đạt · 0 hỏng (Chromium) — XANH
+✓ BẮT ĐƯỢC BV-BO-TOUCH-ACTION  (29 đạt · 2 hỏng)
+✓ BẮT ĐƯỢC BV-BO-TEXT-SIZE-ADJUST  (30 đạt · 1 hỏng)
+✓ BẮT ĐƯỢC VS-TEXT-SIZE-ADJUST-KHONG-TIEN-TO  (30 đạt · 1 hỏng)
+✓ BẮT ĐƯỢC BV-BO-CHUAN-LAI-KHUNG-NHIN  (24 đạt · 7 hỏng)
+✓ BẮT ĐƯỢC BV-BO-CHO-GOI-MAIN  (30 đạt · 1 hỏng)
+✓ BẮT ĐƯỢC VS-CHI-CUON-KHONG-BO-PHONG  (29 đạt · 2 hỏng)
+✓ BẮT ĐƯỢC VS-KHOA-PHONG-VINH-VIEN  (29 đạt · 2 hỏng)
+✓ BẮT ĐƯỢC VS-DOC-LAI-GOC-KHONG-LOC  (30 đạt · 1 hỏng)
+✓ BẮT ĐƯỢC BV-BO-KEO-VUNG-CUON  (29 đạt · 2 hỏng)
+✓ BẮT ĐƯỢC VS-CHI-XET-PHONE  (30 đạt · 1 hỏng)
+✓ BẮT ĐƯỢC VS-CHI-XET-SCREENS  (30 đạt · 1 hỏng)
+✓ BẮT ĐƯỢC VS-NGUONG-SCALE-KHONG  (30 đạt · 1 hỏng)
+✓ BẮT ĐƯỢC VS-CUON-VE-DAU-TRANG  (30 đạt · 1 hỏng)
+✓ BẮT ĐƯỢC VS-CHAY-KHI-AN  (30 đạt · 1 hỏng)
+✓ BẮT ĐƯỢC VS-THE-MIN-WIDTH-420  (271 đạt · 30 hỏng)
+✓ BẮT ĐƯỢC VS-LOP-PHU-110VW  (289 đạt · 12 hỏng)
+✓ BẮT ĐƯỢC VS-BANG-TRUOT-110VW-KHONG-CO  (289 đạt · 12 hỏng)
+✓ BẮT ĐƯỢC BV-BO-TOUCH-ACTION-HANH-VI  (298 đạt · 3 hỏng)
+TẤT CẢ ĐỘT BIẾN BỊ BẮT  (18 đột biến)
 (`.sheet .panel{width:110vw}` một mình SÓT: .sheet là flex, .panel tự co → không tràn thật; đổi sang `.sheet{width:110vw}` + bản panel `flex-shrink:0`.
- VS-DOC-LAI-GOC-MOI-LAN chỉ bỏ "if (metaGoc === null)" là đột biến tương đương — bước lọc maximum-scale vẫn cứu; bản ghi lại bỏ cả hai.)
+ Vòng 1 có "metaGoc mức mô-đun"; bỏ riêng chỗ chụp là đột biến tương đương (bước lọc maximum-scale vẫn cứu) → vòng 2 chỉ giữ bước lọc (đơn giản hơn).)

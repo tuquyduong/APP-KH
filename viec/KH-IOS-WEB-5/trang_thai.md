@@ -12,10 +12,10 @@
 ## Đã làm
 | Chỗ | Việc |
 |---|---|
-| `src/giaoDien/giaoDien.css` (sau `:root`) | `html{ touch-action:manipulation; -webkit-text-size-adjust:100%; text-size-adjust:100% }` — chạm đúp không phóng; chụm hai ngón vẫn phóng (trợ năng). Không màu / phông mới. |
-| `src/khungNhin.js` (mới, 33 dòng) | `khungNhinLech({scrollX, scale})` thuần · `chuanLaiKhungNhin(win, doc)`: trang hiện mà lệch ngang → `scrollTo(0, y)`; đang phóng → tạm `maximum-scale=1` trong thẻ meta rồi trả lại nguyên sau 100 ms · `theoDoiKhungNhin()` nghe `visibilitychange` + `pageshow`. |
+| `src/giaoDien/giaoDien.css` (sau `:root`) | `html{ touch-action:manipulation; -webkit-text-size-adjust:100% }` (vòng 2 bỏ bản không tiền tố) — chạm đúp không phóng; chụm hai ngón vẫn phóng (trợ năng). Không màu / phông mới. |
+| `src/khungNhin.js` (mới, 38 dòng) | `khungNhinLech({scrollX, scale})` thuần · `chuanLaiKhungNhin(win, doc)`: trang hiện mà lệch ngang (window / `.phone` / `.screens`) → kéo về 0, giữ y; đang phóng → tạm `maximum-scale=1` trong thẻ meta rồi trả lại bản đã lọc sau 100 ms · `theoDoiKhungNhin()` nghe `visibilitychange` + `pageshow`. |
 | `src/main.jsx` | gọi `theoDoiKhungNhin()` một lần. |
-| `cong_cu/thu_KHIOSWEB5.js` (mới) | 26 ca tĩnh + 270 ca Chromium (quét 43 màn × 6 cỡ, bộ đo tự kiểm, mô phỏng quay lại). ~48 giây. |
+| `cong_cu/thu_KHIOSWEB5.js` (mới) | 31 ca tĩnh + 270 ca Chromium (quét 43 màn × 6 cỡ, bộ đo tự kiểm, mô phỏng quay lại). ~48 giây. |
 | `viec/KH-IOS-WEB-5/ra_soat.md` | bảng rà soát A1 + kết luận 3 nghi vấn + phần cần Swift (A4). |
 
 A5: **không có chữ mới** cho khách (khungNhin.js chỉ có chú thích; ca A5 trong bài).
@@ -73,12 +73,12 @@ BÀI HỌC: KHOÁ — hàm gắn nhiều sự kiện / "đổi tạm rồi trả
 | ke_hoach "252 ca", dòng thừa trong bảng | sửa 258; bảng `ra_soat.md` dựng lại từ lần quét cuối. |
 | Thiếu kết quả npm test / --day-du / cổng / HEAD ĐÃ KIỂM / thử tay | ghi ở cuối file này sau lần kiểm cuối. |
 
-## Câu hỏi (thêm, từ soát vòng 1)
+### Câu hỏi 3 (thêm sau soát vòng 1 — thuộc mục ## Câu hỏi ở trên)
 3. Trợ năng: khách CỐ Ý chụm phóng (mắt kém) rồi rời App (vd sang Zalo lấy mã) → quay lại thì App bỏ phóng (đúng chữ Quyết định 3 "scale ≠ 1 → chuẩn lại").
    Cũng xảy ra trên web thường khi đổi tab. Chủ quán muốn giữ (đề nghị: giữ — lỗi IMG_7729 nặng hơn, khách chụm lại được) hay chỉ chuẩn lại khi `scrollX ≠ 0`?
    Đổi thì chỉ bỏ 5 dòng thẻ meta trong `src/khungNhin.js`.
 
-## Phát hiện (thêm)
+### Phát hiện thêm (thuộc mục ## Phát hiện ở trên)
 - Chữ 130 %: bảng "So sánh nhanh" ở `/uudai/hang` ngắt dòng GIỮA số tiền ("100.00 / 0đ", "150.000 / đ") ở 360 px — không tràn, nhưng xấu. Ngoài mục tiêu
   việc này (Cấm dịch bố cục màn không tràn) → đề nghị việc sau: `white-space:nowrap` cho ô giá hoặc cỡ chữ co theo cột (the_hang.css).
 - Không quét `/admin` (Chế độ sửa) — khu quản trị dùng trên máy tính, ngoài A1 "màn khách"; ghi để chat soát quyết.

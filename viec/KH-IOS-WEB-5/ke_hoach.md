@@ -20,7 +20,7 @@
 
 ## Phần 3 — chuẩn lại khung nhìn khi quay lại từ nền (A3)
 - A: `src/khungNhin.js` (~30 dòng): `khungNhinLech({scrollX, scale})` thuần; `chuanLaiKhungNhin(win, doc)` — lệch thì `scrollTo(0, y)`; đang phóng thì tạm thêm
-  `maximum-scale=1` vào thẻ meta (cách hay dùng để iOS bỏ phóng — chưa đo trên WebKit) rồi trả lại nội dung GỐC (chụp một lần ở mức mô-đun — soát vòng 1) sau ~100 ms; `theoDoiKhungNhin()` nghe `visibilitychange` + `pageshow`. `main.jsx` gọi 1 lần.
+  `maximum-scale=1` vào thẻ meta (cách hay dùng để iOS bỏ phóng — chưa đo trên WebKit) rồi trả lại nội dung đã lọc maximum-scale (gọi hai lần nối nhau không kẹt — soát vòng 1, 2); xét lệch ngang ở window, `.phone`, `.screens` sau ~100 ms; `theoDoiKhungNhin()` nghe `visibilitychange` + `pageshow`. `main.jsx` gọi 1 lần.
 - B: gắn vào `useEffect` của `App.jsx` (đã có một `visibilitychange`) — trộn việc quảng cáo với việc khung nhìn, không thử thuần được. LOẠI.
 
 ## Ca thử ↔ nghiệm thu
@@ -28,8 +28,8 @@
 |---|---|
 | A1 | "danh sách quét phủ MỌI trang của duongDan.js"; 258 ca `A1 [màn cỡ chữ] không tràn ngang`; bảng `ra_soat.md` |
 | A2 | 3 ca tĩnh `A2 html{…}` + `A2 Chromium: html có touch-action: manipulation` + `A2 index.html KHÔNG bị đổi` |
-| A3 | 12 ca `khungNhinLech`, 6 ca `chuanLaiKhungNhin` (máy giả), 2 ca chỗ gọi, 3 ca Chromium (lệch → chuẩn lại; bình thường → không làm gì) |
+| A3 | 12 ca `khungNhinLech`, 11 ca `chuanLaiKhungNhin` (máy giả: bình thường, lệch window / .screens / .phone, phóng, gọi hai lần, không meta, đang ẩn), 2 ca chỗ gọi, 3 ca Chromium (lệch → chuẩn lại, cả visibilitychange + pageshow; bình thường → không làm gì) |
 | A4 | `ra_soat.md` + `trang_thai.md ## Phát hiện` (phần Swift) |
 | A5 | ca `A5 src/khungNhin.js không có chữ tiếng Việt cho khách`; K10 của bộ kiểm |
-| K2 | `dot_bien_tay.js` 4 đột biến: bỏ touch-action · min-width:420px ở thẻ · width:110vw lớp phủ · bỏ chuẩn lại |
-Luồng hợp lệ không bị chặn (K5): bình thường không cuộn / không đổi meta (ca A3 "bình thường"); vùng cuộn ngang có chủ ý (`.filter-row`, `.ss-khung`) không tính tràn; chụm phóng vẫn được (meta trả lại nguyên).
+| K2 | `dot_bien_tay.js` 18 đột biến (4 của phiếu: bỏ touch-action · min-width:420px ở thẻ · width:110vw lớp phủ · bỏ chuẩn lại; + 14 thêm qua 2 vòng soát) |
+Luồng hợp lệ không bị chặn (K5): bình thường không cuộn / không đổi meta (ca A3 "bình thường"); vùng cuộn ngang có chủ ý (`.filter-row`, `.ss-khung`) không tính tràn; chụm phóng vẫn được (meta trả lại); không `text-size-adjust` không tiền tố (chữ to theo cài đặt máy ở Android giữ nguyên).
