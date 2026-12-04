@@ -138,3 +138,57 @@ Không đổi code / bài thử ở vòng này. Nghi ngờ tiền tố: đã ĐO
 4. Phiếu A2 đòi `-webkit-text-size-adjust:100%`. Ở Chromium (Chrome Android, trình duyệt Zalo Android) thuộc tính này là MỘT với `text-size-adjust` (đã đo). Chưa đo được
    nó có làm Chrome Android bớt phóng chữ theo cài đặt "cỡ chữ" của máy không (CLAUDE.md §5 "chữ to theo cài đặt máy"). App iPhone cần nó (iOS không tự phóng chữ
    khi xoay). Đề nghị: GIỮ như phiếu, chủ quán thử tay trên một máy Android đặt cỡ chữ lớn; nếu chữ không to lên → việc sau đổi thành chỉ áp trong App iPhone.
+
+## Kiểm cuối (K3)
+- `npm test -- --day-du` (code đã vá cuối, cùng code với 324bf30): **85 đạt · 0 hỏng** (có dựng app).
+- `node cong_cu/thu_KHIOSWEB5.js`: 301 đạt · 0 hỏng (Chromium) · `KHONG_TRINH_DUYET=1`: 31 đạt · 0 hỏng. `dot_bien_tay.js --trinh-duyet`: 18/18 bắt, đối chứng xanh.
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 1e9448b^ HEAD viec/KH-IOS-WEB-5` (như GitHub): **✓ CỔNG CHẠY ĐẠT**
+  (· CẢNH BÁO A16: bài chạy trên gốc in 10 ca ≠ 31 — gốc thiếu src/khungNhin.js nên các ca của hàm không chạy: "bài dừng sớm trên gốc", đúng dạng cổng bỏ qua).
+- Chạy cổng KHÔNG đặt `KHONG_TRINH_DUYET` ở máy có Playwright: `✗ [A16] … "SỐ CA …: 31" ≠ 301 ca ở head` — đúng CLAUDE.md §9 (SỐ CA ghi số GitHub đếm); không sửa số.
+- `node tu_chay/cong.js tinh …`: chỉ `✗ [A19]` thiếu dòng HEAD ĐÃ KIỂM (ghi ở cuối file này).
+
+## Bài học
+1. **Bộ đo giấu lỗi vì đọc thuộc tính tính ra của trình duyệt** (soát kế hoạch bắt): `overflow-y:auto` làm `overflow-x` tính ra `auto` → bộ lọc "vùng cuộn ngang" miễn MỌI phần tử, quét ra 0 tràn vô giá trị.
+   → **KHOÁ** (đã làm trong Phạm vi): bài có thẻ tự kiểm rộng hơn màn 60px PHẢI bị bắt ở mọi cỡ; vùng miễn lấy từ CSS nguồn, không từ computed style.
+   Đề xuất ngoài Phạm vi: mọi bài quét "không có X" phải có ca chèn X giả và thấy bị bắt (dòng mới ở `CHECKLIST_CODE.md` mục bài thử; mục mới ở `KHUON_LOI.md`).
+2. **"Đổi tạm rồi trả lại" + gắn nhiều sự kiện → kẹt** (soát vòng 1): visibilitychange + pageshow gọi đôi, lần hai lấy bản tạm làm gốc. → **KHOÁ** (đã làm): ca gọi hai lần liên tiếp,
+   đột biến `VS-DOC-LAI-GOC-KHONG-LOC`. **NGUYÊN TẮC** đề xuất cho `KHUON_LOI.md`: "Đã gây: KH-IOS-WEB-5 meta kẹt maximum-scale=1 · Dấu hiệu: hẹn giờ trả lại giá trị đọc lúc gọi ·
+   Chặn: gốc phải không phụ thuộc trạng thái tạm (lọc / hằng); bài thử gọi hai lần".
+3. **Giả "chữ to" bằng `html{font-size}`** vô nghĩa khi CSS toàn px (soát vòng 1). → **NGUYÊN TẮC** đề xuất (`KHUON_LOI.md`): nhân cỡ chữ tính ra của mọi phần tử; dùng lại `PHONG_CHU` của thu_KHIOSWEB5.js.
+4. **Sót vùng cuộn `.phone` (overflow:hidden vẫn cuộn bằng lệnh)** (soát vòng 2). → **BỎ** (một lần; đã có ca + đột biến).
+5. **Hồ sơ giữ số / cơ chế cũ sau vòng sửa** (soát vòng 2, 3 — hai lần). → **KHOÁ** đề xuất ngoài Phạm vi (`tu_chay/`, đang đóng băng): cổng so "N ca" / tên đột biến trong viec/<MÃ>/*.md với
+   lần chạy cuối; trước khi có: mỗi vòng sửa ghi bảng "Vòng sửa N" và grep tên cũ.
+6. **Sửa theo nghi ngờ về trình duyệt mà chưa đo** (bỏ `text-size-adjust` không tiền tố; Chromium coi hai tên là một). → **NGUYÊN TẮC**: đo trong trình duyệt có sẵn trước khi sửa theo nghi ngờ.
+7. Người gác: `B-BIMAT-CHU` chặn chạy tệp chưa commit có mã lỗi phiên của POS giả / `process.env` (3 lần), và chặn cả lệnh ghi đoạn này khi có chữ đó → commit trước rồi chạy (đúng skill) — **BỎ**.
+   `GIT-CHECKOUT` chặn `git checkout <sha> -- tệp` để dựng gốc → dùng `git show <sha>:tệp > nháp` rồi chép — **BỎ** (đã có cách).
+   Đột biến `.sheet .panel{width:110vw}` không gây tràn (flex tự co) — đột biến phải gây lỗi thật; đã đổi — **BỎ**.
+
+## Báo cáo 7 mục
+- **VIỆC:** KH-IOS-WEB-5 — App iPhone phóng / lệch phải sau khi mở lại: rà tràn ngang mọi màn, khoá chạm đúp phóng, chuẩn lại khung nhìn khi quay lại từ nền.
+- **ĐÃ SỬA:** `src/giaoDien/giaoDien.css:8` `html{ touch-action:manipulation; -webkit-text-size-adjust:100% }` · `src/khungNhin.js` (38 dòng: `khungNhinLech`, `chuanLaiKhungNhin`, `theoDoiKhungNhin`) ·
+  `src/main.jsx` gọi `theoDoiKhungNhin()`. Không sửa CSS màn nào (0 / 258 ô tràn). `index.html` KHÔNG đổi. Không chữ mới (A5).
+- **BÀI THỬ:** `cong_cu/thu_KHIOSWEB5.js` mới — gốc đỏ (3 · 7 tĩnh; 270 · 10 Chromium), vá xanh (31 · 0; 301 · 0). `SỐ CA …: 31`. 18 đột biến tay bắt hết, đối chứng xanh.
+- **ĐÃ RÀ K4:** 9 chỗ nghe `visibilitychange` (không xung đột); `touch-action` ở bang_ngay.css:4, 41 (giao với manipulation vẫn none / pan-y); 1 thẻ meta viewport (index.html:5);
+  vùng cuộn window / `.phone` / `.screens` (một `.screens` mỗi trang); vùng cuộn ngang có chủ ý chỉ `.filter-row`, `.ss-khung`; portal đều vào `.phone`.
+- **CHƯA KIỂM:** WebKit / WKWebView thật (máy không có): tạm `maximum-scale=1` có hạ phóng không (tuỳ `ignoresViewportScaleLimits`), 100 ms có đủ không, WKWebView có phát
+  `visibilitychange` / `pageshow` không, `touch-action` có chặn chạm đúp trong WKWebView không, nguyên nhân thật IMG_7729 (có cả dấu lệch DỌC). Chữ to Android thật (Câu hỏi 4).
+  Không quét /admin. Lớp phủ mới quét bảng PIN + bảng nạp ví.
+- **GIT:** nhánh `viec/KH-IOS-WEB-5`, 1e9448b → 324bf30 (+ commit ghi file này), đã push. Không merge, không PR.
+- **BÀI HỌC:** mục "## Bài học" ở trên (2 KHOÁ đã làm trong Phạm vi; đề xuất KHUON_LOI.md / CHECKLIST / cổng ngoài Phạm vi — chat soát duyệt).
+
+## Nghiệm thu — đếm từng mục
+| Mục | Bằng chứng |
+|---|---|
+| A1 | `ra_soat.md` (43 màn × 360/390/430 × chữ 100/130 %, Chromium ghi rõ; scrollWidth + phần tử vượt mép); ca "danh sách quét phủ MỌI trang" + 258 ca `A1 [màn cỡ chữ]` + 6 ca bộ đo tự kiểm; ảnh mẫu `so_anh/`. Không chỗ tràn → không sửa. |
+| A2 | `giaoDien.css:8`; 4 ca tĩnh A2 + ca Chromium `touch-action: manipulation` + ca `index.html KHÔNG bị đổi`; `npm test` (K9) xanh. |
+| A3 | `src/khungNhin.js`; 12 + 11 ca hàm thuần, 2 ca chỗ gọi, 3 ca Chromium (lệch → chuẩn lại qua visibilitychange + pageshow; bình thường → không làm gì). |
+| A4 | `ra_soat.md` "Không sửa được ở web" + `## Phát hiện` (gửi chat iPhone qua chủ quán; chat App KH soạn YEU_CAU_APPKH_GUI_IOS_*). |
+| A5 | không có chữ mới — ca `A5 src/khungNhin.js không có chữ tiếng Việt cho khách`; K10 trong `npm test` xanh. |
+| K1 | bài mới, cả `KHONG_TRINH_DUYET=1`; đỏ trên gốc, xanh sau vá (`bang_chung_do.txt`). |
+| K2 | `dot_bien_tay.js`: 18 đột biến (đủ 4 của phiếu) mỗi cái ĐỎ, đối chứng XANH. |
+| K3 | `npm test --day-du` 85 · 0; cổng `chay` ĐẠT; `tinh` chỉ chờ A19; ảnh `so_anh/`; dòng HEAD ĐÃ KIỂM dưới. |
+| K4 | mục "## Thử tay" (2 thao tác) — chủ quán làm sau khi chat iPhone dựng bản. |
+
+Soát độc lập: vòng 1 KHÔNG ĐẠT → sửa; vòng 2 KHÔNG ĐẠT → sửa; vòng 3 KHÔNG ĐẠT chỉ vì hồ sơ lệch (code + bài thử đúng) → vòng sửa 3 sửa đúng các dòng nêu.
+Đã dùng hết 3 vòng sửa — KHÔNG chạy soát vòng 4; chat soát kiểm lại lần cuối.
+HEAD ĐÃ KIỂM: 324bf30
