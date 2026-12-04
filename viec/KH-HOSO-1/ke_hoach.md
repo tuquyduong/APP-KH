@@ -9,7 +9,7 @@ Phiếu KHÔNG chờ duyệt kế hoạch. Đã đọc: `src/pages/HoSo.jsx` (15
   Công tắc `hien.hoso.thongTinThem` (`battat`, `macDinh: false`) chặn cả vẽ lẫn gửi (TẮT → không render → không có đường gửi). ~75 dòng HoSo.jsx + ~16 mục danh mục. Rủi ro thấp: thẻ riêng, không đụng thẻ khác.
 - B: nhét hai ô vào thẻ `SuaTen` (một nút "Lưu tên" lưu cả ba). Ít dòng hơn ~15 nhưng làm đổi thân PUT của thẻ Tên khi công tắc TẮT → khó chứng minh A3. Bỏ.
 - Email: input `type=email`, `maxLength=120`, chữ thường lúc so; hàm thuần `emailSoBo` (một `@`, có chữ hai bên, ≤ 120, không khoảng trắng) đặt ở HoSo.jsx (tệp ngoài Phạm vi như `dinhDang.js` không đụng được) và
-  bài thử nạp bằng cách cắt nguồn → chạy được cả `KHONG_TRINH_DUYET=1`. Sai sơ bộ → nút Lưu tắt + câu nhắc (`hs.em.sai`); POS vẫn quyết (nhận `EMAIL_SAI` thì hiện đúng câu đó dưới ô).
+  bài thử nạp bằng cách cắt nguồn → chạy được cả `KHONG_TRINH_DUYET=1`. Sai sơ bộ → nút Lưu vẫn mở, bấm thì CHỈ nhắc (`hs.em.sai`), chưa gửi (đúng phiếu A1: gợi ý, không chặn hẳn); POS vẫn quyết (nhận `EMAIL_SAI` thì hiện đúng câu đó dưới ô).
 - Ô email rỗng khi `ho.email` đã có → Lưu hỏi lại ("Xoá email đã lưu?" Xoá / Giữ lại, như ô Ngày sinh) rồi gửi `email: null`.
 - Giới tính: 4 chip Nữ · Nam · Khác · Không muốn nói (`nu` `nam` `khac` `khong_noi`) + nút "Bỏ chọn" → `gioi_tinh: null`. `GIOI_TINH_SAI` → câu dự phòng `hs.gt.loi`.
 - Lỗi: POS không ghi trường nào → ô đang gõ GIỮ nguyên (state cục bộ không bị đè khi lỗi); chỉ khi thành công mới đồng bộ ô theo `khach` POS trả.
@@ -45,3 +45,9 @@ Phiếu KHÔNG chờ duyệt kế hoạch. Đã đọc: `src/pages/HoSo.jsx` (15
 
 ## Ngân sách
 HoSo.jsx ~+75, taiKhoan.js ~+18, canTuPos.js ~+3, thử ~220. Trong 180 + 220.
+
+## Bổ sung sau soát kế hoạch (agent phụ đọc soát, 04.12)
+- `thu_KHND3c.js` còn hai phép kiểm nữa đỏ khi đổi câu ngày sinh / thêm công tắc: A1 (`chu_goc.json` ngoài Phạm vi giữ câu cũ → thêm ngoại lệ `BO_SINH2` ở bài thử) và D1 (`KHONG_GAN['hien.hoso.thongTinThem']`; chip giới tính khai bằng `{ ma, khoa }` để có dấu hiệu gắn). Cả hai sửa trong `thu_KHND3c.js` (đúng Phạm vi).
+- `thu_KHSINH1.js:65` cấm chữ `localStorage` trong nguồn thô của HoSo.jsx kể cả chú thích → chú thích mới không dùng chữ đó.
+- Thêm ca: công tắc TẮT mà POS đã trả `email` / `gioi_tinh` (phiếu mục 3) — không vỡ, không hiện, không gửi.
+- K3 `--day-du`, cổng `tinh` + `chay`, `HEAD ĐÃ KIỂM`: làm ở bước 6 / 11. K4 thử tay: để chủ quán (sau khi bật công tắc ~12.12). A5 ở /admin dựa thêm vào `thu_KHADMIN1` / `thu_KHADMIN2` (tổng quát) + ca tĩnh `manNhom`.
