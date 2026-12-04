@@ -39,7 +39,7 @@
 | K1 bài mới | `thu_KHHOSO1` 78 đạt (Chromium) / 22 (không trình duyệt), đỏ trên gốc |
 | K2 đột biến ≥ 5 | bảng trên, 9/9 |
 | K3 `npm test` + `--day-du` | `--day-du` 85 đạt · 0 hỏng (lần cuối, sau soát vòng 2). Ảnh 390×844 (chụp lại sau vòng sửa 2): `so_anh/hoso_tat_*`, `hoso_bat_*`, `hoso_loi-email_390`, `hoso_hoi-xoa-email_390` |
-| K3 cổng `tinh` + `chay`, `HEAD ĐÃ KIỂM` | xem mục "Cổng" ở cuối file |
+| K3 cổng `tinh` + `chay`, `HEAD ĐÃ KIỂM` | xem mục "Cổng" bên dưới |
 | K4 thử tay | CHƯA — để chủ quán sau khi bật công tắc (~12.12) |
 
 ## Câu hỏi
@@ -79,3 +79,22 @@ Sự cố của việc: (1) lệnh bị người gác chặn khi chạy bài th�
 | Khoá chữ đặt tên chứa `xoa` bị D7 coi là nút xoá | BỎ (đã ghi Phát hiện 1) | Việc sau thêm vào `NUT_KHOA_KHI_SUA`; không thêm luật mới |
 | `trang_thai.md` trỏ "xem phần cuối" khi chưa có phần cuối | BỎ | Lỗi quy trình một lần; bước 10 / 11 đã yêu cầu ghi |
 Dọn: `KHUON_LOI.md` 18 dòng (≤ 120); chưa có lời dặn nào có phép kiểm thay thế để đề xuất xoá.
+
+## Cổng (bước 11.4)
+- Cổng `chay` chạy với `KHONG_TRINH_DUYET=1` (đúng như GitHub, CLAUDE.md §9). Lần đầu chạy CÓ Chromium: ✗ A13 (`npm test` / `--day-du` bị cắt giờ — chậm) và ✗ A16 ×3 (đếm 78 / 80 / 93 ca thay vì 22 / 43 / 25) — không phải lỗi code, chạy lại đúng chế độ GitHub:
+- `✓ CỔNG CHẠY ĐẠT` (cảnh báo A16 chỉ báo: `thu_KHHOSO1` trên gốc in 16 ca ≠ 22 ca ở head — bài dừng sớm trên gốc vì thiếu `hien.hoso.thongTinThem`, bình thường).
+- Cổng `tinh`: lần trước chỉ còn ✗ [A19] chờ dòng cuối; chạy lại sau khi ghi dòng này.
+- Máy làm việc (có Chromium): `thu_KHHOSO1` 78 đạt · 0 hỏng; `--day-du` 85 đạt · 0 hỏng.
+
+## Báo cáo 7 mục (CLAUDE.md §7)
+1. **VIỆC:** KH-HOSO-1 — Hồ sơ thêm Email + Giới tính (không bắt buộc) + câu ngày sinh mới, làm xong nhưng TẮT (`hien.hoso.thongTinThem` mặc định false).
+2. **ĐÃ SỬA:** `src/pages/HoSo.jsx` (thẻ `ThongTinThem`, `emailSoBo`, `LoiO`), `src/noiDung/nd/taiKhoan.js` (công tắc + 16 khoá, câu ngày sinh mới), `src/kiemKhop/canTuPos.js` (`toi_v30`, `sua_toi`, `ho_so_them`); bài thử: `thu_KHHOSO1.js` (mới), `thu_KHND3c.js`, `thu_KHSINH1.js` (cũ, đổi theo câu mới); `viec/KH-HOSO-1/` (kế hoạch, bằng chứng đỏ, đột biến, ảnh, đối chiếu demo). Không đụng api.js, đăng ký, `hoa_don`, khối PIN, localStorage.
+3. **BÀI THỬ:** `thu_KHHOSO1` đỏ trên gốc (4/16 → 15/43 có Chromium), xanh 78 (Chromium) / 22 (không trình duyệt); `thu_KHND3c` 43, `thu_KHSINH1` 25 (cũ sửa, đỏ trên gốc); đột biến 9/9 ĐỎ, đối chứng XANH; `--day-du` 85 đạt · 0 hỏng; cổng `chay` ĐẠT; 2 vòng soát độc lập (vòng 1 bắt 4 lỗi hành vi, vòng 2 bắt thiếu `doi_chieu_demo.md` — đã sửa hết).
+4. **ĐÃ RÀ K4:** `suaHoSo` chỉ gọi ở `HoSo.jsx`; `email` / `gioi_tinh` chỉ ở `HoSo.jsx`, `taiKhoan.js`, `canTuPos.js`; câu ngày sinh cũ không còn trong `src/` (còn ở `viec/KH-ND-3c/chu_goc.json`, ngoài Phạm vi → ngoại lệ `BO_SINH2` ở bài thử); luồng đăng ký (`luongDangNhap.js`) không đụng hai trường.
+5. **CHƯA KIỂM:** thử tay trên điện thoại / Zalo / iOS (autofill email, bàn phím) và K4 (sau khi chủ quán bật công tắc ~12.12); hành vi POS thật (`EMAIL_SAI`, PUT có trả khoá `email`); ảnh demo ↔ app cạnh nhau (chat App KH so lần cuối); `/admin` thật (chỉ kiểm qua bài thử tĩnh `manNhom` / danh mục + `thu_KHADMIN1/2`); cỡ chữ 130% cho câu ngày sinh mới; nút "Xoá email" chưa khoá trực quan ở Chế độ sửa (PUT đã bị chặn ở api).
+6. **GIT:** nhánh `viec/KH-HOSO-1`, đã push; không merge, không PR.
+7. **BÀI HỌC:** xem mục "Bài học (bước 11)" ở trên — chính: state cục bộ của thẻ sửa phải hiển thị hồ sơ POS khi chưa gõ; việc giao diện cần `doi_chieu_demo.md`; đề xuất KHUON_LOI K4 + phép kiểm `doi_chieu_demo.md` (ngoài Phạm vi, chat soát duyệt).
+
+Lệnh cuối cùng: cổng `chay` đạt ở HEAD `d614929`; commit sau đó chỉ đổi `viec/KH-HOSO-1/trang_thai.md`.
+
+HEAD ĐÃ KIỂM: d614929
