@@ -42,11 +42,11 @@ const KHOA_MOI = ['vt.qua.dong', 'vt.qua.ngay', 'vt.qua.gio', 'vt.qua.duoi', 'vt
     k('A1 docQua trường hỏng / thiếu / không nguyên / ≤ 0 / sai dạng giờ VN → null (không số bịa)', hong1.every((q) => d(q) === null), JSON.stringify(hong1.filter((q) => d(q) !== null)));
     const c = Q.conLai || (() => 'thiếu');
     const Q30 = { so_tien: 20000, het_han: '2026-12-31T09:00:00' };
-    k('A1 còn đúng 30 ngày → 30 ngày 0 giờ, ngayTron 30', bang(c(Q30, '2026-12-01T09:00:00'), { soTien: 20000, ngay: 30, gio: 0, ngayTron: 30 }), JSON.stringify(c(Q30, '2026-12-01T09:00:00')));
-    k('A1 29 ngày 23 giờ 59 phút → 29 ngày 23 giờ (làm tròn xuống), ngayTron 30', bang(c(Q30, '2026-12-01T09:00:01'), { soTien: 20000, ngay: 29, gio: 23, ngayTron: 30 }), JSON.stringify(c(Q30, '2026-12-01T09:00:01')));
-    k('A1 3 giờ 30 phút → 0 ngày 3 giờ, ngayTron 1', bang(c(Q30, '2026-12-31T05:30:00'), { soTien: 20000, ngay: 0, gio: 3, ngayTron: 1 }));
-    k('A1 59 phút → 0 ngày 0 giờ, ngayTron 1', bang(c(Q30, '2026-12-31T08:01:00'), { soTien: 20000, ngay: 0, gio: 0, ngayTron: 1 }));
-    k('A1 bay_gio dạng có dấu cách ("YYYY-MM-DD HH:mm:ss" của bayGio()) đọc được', bang(c(Q30, '2026-12-30 09:00:00'), { soTien: 20000, ngay: 1, gio: 0, ngayTron: 1 }));
+    k('A1 còn đúng 30 ngày → 30 ngày 0 giờ', bang(c(Q30, '2026-12-01T09:00:00'), { soTien: 20000, ngay: 30, gio: 0 }), JSON.stringify(c(Q30, '2026-12-01T09:00:00')));
+    k('A1 29 ngày 23 giờ 59 phút → 29 ngày 23 giờ (làm tròn xuống, không hứa nhiều hơn)', bang(c(Q30, '2026-12-01T09:00:01'), { soTien: 20000, ngay: 29, gio: 23 }), JSON.stringify(c(Q30, '2026-12-01T09:00:01')));
+    k('A1 3 giờ 30 phút → 0 ngày 3 giờ', bang(c(Q30, '2026-12-31T05:30:00'), { soTien: 20000, ngay: 0, gio: 3 }));
+    k('A1 59 phút → 0 ngày 0 giờ', bang(c(Q30, '2026-12-31T08:01:00'), { soTien: 20000, ngay: 0, gio: 0 }));
+    k('A1 bay_gio dạng có dấu cách ("YYYY-MM-DD HH:mm:ss" của bayGio()) đọc được', bang(c(Q30, '2026-12-30 09:00:00'), { soTien: 20000, ngay: 1, gio: 0 }));
     k('A1 ĐÚNG mốc het_han → null (đã hết)', c(Q30, '2026-12-31T09:00:00') === null);
     k('A1 quá mốc 1 giây / 1 ngày → null', c(Q30, '2026-12-31T09:00:01') === null && c(Q30, '2027-01-01T09:00:00') === null);
     k('A1 bay_gio hỏng / rỗng → null (không đoán theo đồng hồ máy)', [undefined, '', 'x', null].every((b) => c(Q30, b) === null));
@@ -61,6 +61,17 @@ const KHOA_MOI = ['vt.qua.dong', 'vt.qua.ngay', 'vt.qua.gio', 'vt.qua.duoi', 'vt
     const qb = Q.quaBayGio && Q.quaBayGio({ qua_chao_mung: { so_tien: 20000, het_han: '2026-12-04T12:30:00' } }, Date.parse('2026-12-04T13:30:00Z'));
     k('A1 quaBayGio đếm theo bay_gio POS (2 ngày 3 giờ 30 phút), KHÔNG theo đồng hồ máy (đã quá hạn)', !!qb && qb.ngay === 2 && qb.gio === 3, JSON.stringify(qb));
     k('A1 quaBayGio(khách null / không trường) → null', Q.quaBayGio && Q.quaBayGio(null) === null && Q.quaBayGio({}) === null);
+    // A3 / A4 bằng hàm thuần (chạy cả khi KHONG_TRINH_DUYET=1 — cổng GitHub kiểm HÀNH VI, không chỉ dò chữ trong nguồn)
+    const may = Date.parse('2026-12-04T13:30:00Z'), coQua = { qua_chao_mung: { so_tien: 20000, het_han: '2026-12-04T12:30:00' } }, khongQua = { qua_chao_mung: null };
+    const cb = Q.quaCanBao || (() => 'thiếu');
+    k('A3 quaCanBao: chưa báo + còn quà → quà; ĐÃ báo → null; không quà → null', !!cb(coQua, false, may) && cb(coQua, false, may).soTien === 20000 && cb(coQua, true, may) === null && cb(khongQua, false, may) === null);
+    const nq = Q.canNhacQua || (() => 'thiếu');
+    const THE = { loai: 'the', hang_id: 2, so_thang: 3 }, NAP = { loai: 'nap', ma_goi: 1 }, LY1 = { ma: 'TLB', so_luong: 1 };
+    k('A4 canNhacQua: giỏ có thẻ / nạp / lẫn ly + thẻ + có quà → true', nq([THE], coQua, may) === true && nq([NAP], coQua, may) === true && nq([LY1, THE], coQua, may) === true);
+    k('A4 canNhacQua: chỉ đồ uống → false; không quà → false; giỏ rỗng / hỏng → false', nq([LY1], coQua, may) === false && nq([THE], khongQua, may) === false && nq([], coQua, may) === false && nq(null, coQua, may) === false);
+    const ND0 = await nap('src/noiDung/nd.js');
+    const cc = Q.chuCon || (() => '');
+    k('A2 chuCon: "2 ngày 3 giờ" / "3 giờ" / "dưới 1 giờ"', cc({ ngay: 2, gio: 3 }) === '2 ngày 3 giờ' && cc({ ngay: 0, gio: 3 }) === '3 giờ' && cc({ ngay: 0, gio: 0 }) === 'dưới 1 giờ' && typeof ND0.nd === 'function');
     B.xoaLech();
   });
 
@@ -98,13 +109,14 @@ const KHOA_MOI = ['vt.qua.dong', 'vt.qua.ngay', 'vt.qua.gio', 'vt.qua.duoi', 'vt
     const app = doc('src/App.jsx');
     k('A3 App: <BangQuaChao san={daBiet} …> chỉ khi dangNhap (sau doiKhach)', /\{dangNhap && <BangQuaChao san=\{daBiet\}/.test(app));
     const bq = doc('src/components/BangQuaChao.jsx');
-    k('A3 BangQuaChao: đọc cờ docQuaBao, ghi ghiQuaBao, quaBayGio, công tắc hien.vi.quaBao', /docQuaBao\(\)/.test(bq) && /ghiQuaBao\(\)/.test(bq) && /quaBayGio\(/.test(bq) && /ndHien\('hien\.vi\.quaBao'\)/.test(bq));
+    k('A3 BangQuaChao: quaCanBao(…, docQuaBao()), ghi ghiQuaBao, không hiện trong Chế độ sửa', /quaCanBao\([^)]*docQuaBao\(\)\)/.test(bq) && /ghiQuaBao\(\)/.test(bq) && /dangCheDoSua\(\)/.test(bq));
+    k("A3 quaCanBao theo công tắc hien.vi.quaBao", /ndHien\('hien\.vi\.quaBao'\)/.test(doc('src/quaChaoMung.js')));
   });
 
   await thu('A4', async () => {
     const tt = doc('src/pages/ThanhToan.jsx');
     k('A4 ThanhToan: cách trả KHÔNG đổi', tt.includes("const cachTra = !dungVi ? 'qr' : duoc.vi ? 'vi' : duoc.viQr ? 'vi_qr' : 'qr';") && tt.includes('const dungVi = dungViCho(gio, congTac);'));
-    k('A4 ThanhToan: nhắc tt.qua.nhac khi có thẻ / nạp + quaBayGio', /tt\.qua\.nhac/.test(tt) && /quaBayGio\(/.test(tt) && /laThe\(m\) \|\| laNap\(m\)|laNap\(m\) \|\| laThe\(m\)/.test(tt));
+    k('A4 ThanhToan: nhắc tt.qua.nhac theo canNhacQua(gio, khách)', /tt\.qua\.nhac/.test(tt) && /canNhacQua\(gio, /.test(tt));
     const ND = await nap('src/noiDung/nd.js');
     k('A4 chữ nhắc Thanh toán nói đủ 4 thứ', /thẻ hạng, nạp tiền, gift card, gói trả trước/.test(ND.nd('tt.qua.nhac')));
   });
@@ -287,7 +299,7 @@ async function trinhDuyet(pw) {
   them('K1 bảng báo lần đầu, nhiều khách một máy', {}, async (t, S) => {
     await mo(t, '/trangchu');
     k('A3 lần đầu có quà → bảng báo hiện', await doi(t, () => coBang(t)));
-    k('A3 bảng: "Bạn được tặng Quà chào mừng 20.000đ", "dùng trong 3 ngày"', /Bạn được tặng Quà chào mừng 20\.000đ/.test(await chu(t, '.bang-noi:has(.bqc)')) && /trong 3 ngày/.test(await chu(t, '.bang-noi:has(.bqc)')), await chu(t, '.bang-noi:has(.bqc)'));
+    k('A3 bảng: "Bạn được tặng Quà chào mừng 20.000đ", "dùng được trong 2 ngày 3 giờ" (cùng chữ với Ví)', /Bạn được tặng Quà chào mừng 20\.000đ/.test(await chu(t, '.bang-noi:has(.bqc)')) && /dùng được trong 2 ngày 3 giờ/.test(await chu(t, '.bang-noi:has(.bqc)')), await chu(t, '.bang-noi:has(.bqc)'));
     k('A3 cờ kh_qua_bao ghi ngay khi bảng hiện', (await t.evaluate(() => localStorage.getItem('kh_qua_bao'))) === '1');
     k('A6 bảng không chữ "nợ"', await khongNo(t));
     await chup(t, 'bang_qua');
@@ -315,6 +327,13 @@ async function trinhDuyet(pw) {
     await mo(t, '/thanhtoan'); await doiChu(t, '#checkout .nut-dat', /60\.000đ/);
     await t.waitForTimeout(400);
     k('A4 đơn đồ uống (không thẻ / nạp) + có quà → KHÔNG nhắc', !(await co(t, '#checkout [data-nd="tt.qua.nhac"]')));
+  });
+
+  them('K1 Thanh toán thẻ + giỏ lẫn thẻ, có quà', { luu: DA_BAO, gio: [LY, { loai: 'the', hang_id: 2, so_thang: 3 }] }, async (t) => {
+    await mo(t, '/uudai/hang/thanhtoan?h=2&thang=3');
+    k('A4 Thanh toán thẻ + có quà → nhắc', await doi(t, () => co(t, '#checkout [data-nd="tt.qua.nhac"]')), await chu(t, '#checkout'));
+    await mo(t, '/thanhtoan');
+    k('A4 giỏ đồ uống lẫn thẻ + có quà → nhắc', await doi(t, () => co(t, '#checkout [data-nd="tt.qua.nhac"]')), await chu(t, '#checkout'));
   });
 
   them('K1 Thanh toán nạp không quà', { qua: null }, async (t) => {

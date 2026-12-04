@@ -25,11 +25,13 @@ const DS = [
   // thêm
   ['BV-KHACH-KHAC-GIU-CO', [[L, 'KHOA_DIA_CHI_GIAO, KHOA_QUA_BAO];', 'KHOA_DIA_CHI_GIAO];']]],
   ['VS-LAM-TRON-LEN', [[QC, 'ngay: Math.floor(con / NGAY)', 'ngay: Math.round(con / NGAY)']]],
+  ['BV-BANG-HIEN-MOI-LAN-MO', [[QC, '(!daBao && ndHien', '(ndHien']]],
   ['VS-DUNG-MOC-CON-HAN', [[QC, 'if (con <= 0) return null;', 'if (con < 0) return null;']]],
-  ['VS-NHAC-MOI-DON', [[T, 'gio.some((m) => laThe(m) || laNap(m)) && ', '']]],
+  ['VS-NHAC-MOI-DON', [[QC, 'gio.some((m) => laThe(m) || laNap(m))', 'gio.length > 0']]],
+  ['VS-NHAC-CHI-KHI-NAP', [[QC, 'laThe(m) || laNap(m)', 'laNap(m)']]],
 ];
 const TRINH_DUYET = [
-  ['BV-BANG-HIEN-MOI-LAN-MO', [[B, "ndHien('hien.vi.quaBao') && !docQuaBao()", "ndHien('hien.vi.quaBao') && (docQuaBao() || true)"]]],
+  ['BV-BANG-DOC-CO-SAI', [[B, 'quaCanBao(dl.khach, docQuaBao())', 'quaCanBao(dl.khach, false)']]],
   ['BV-THANH-TOAN-KHONG-NHAC', [[T, '{nhacQua && !khongBan &&', '{false && nhacQua && !khongBan &&']]],
   ['BV-BANG-KHONG-GHI-CO', [[B, 'useEffect(() => { if (q) ghiQuaBao(); }, [q]);', 'useEffect(() => { if (q && ghiQuaBao.length < 0) ghiQuaBao(); }, [q]);']]],
 ];
