@@ -198,6 +198,7 @@ async function trinhDuyet(pw) {
       if (duong === '/dang-nhap/xin-ma') return json(200, { success: true });
       const ai = AI[auth.replace(/^Bearer /, '')];
       if (S.qua401 && duong === '/qua') return json(401, { error: 'Phiên đăng nhập đã hết', code: 'KH_TOKEN_SAI' });
+      if (S.het401 && pt === 'GET') return json(401, { error: 'Phiên đăng nhập đã hết', code: 'KH_TOKEN_SAI' });
       if (!ai) return json(401, { error: 'Phiên đăng nhập đã hết', code: 'KH_TOKEN_SAI' });
       if (duong === '/toi') return json(200, { success: true, khach: { sdt: ai, ten: 'Linh', xung_ho: 'chi', dia_chi: null, qr: 'QR-KHACH-A', hang: null, so_du_vi: 180600 } });
       if (duong === '/diem') return json(200, { success: true, points: S.diem, history: [] });
@@ -361,6 +362,25 @@ async function trinhDuyet(pw) {
     await doiChu(t, '#doiqua', /Đã đổi quà!/, 9000);
     k('K5 token gia hạn (cùng khách) → tự gửi lại bằng token MỚI, CÙNG ma_bam, POS trừ một lần',
       S.post.length === 2 && S.post[1].ai === SDT_A && S.post[0].than.ma_bam === S.post[1].than.ma_bam && S.tru === 1, JSON.stringify(S.post));
+  });
+
+  them('chưa biết chủ (không kh_chu) + token đổi giữa chuỗi gửi → KHÔNG gửi bằng phiên mới', { kich: [{ mat: true }] }, async (t, S) => {
+    await vaoKho(t); await t.evaluate(() => localStorage.removeItem('kh_chu')); await moHop(t, 0); await bamDoi(t);
+    await doi(t, async () => S.post.length >= 1, 3000);
+    await t.evaluate(() => localStorage.setItem('kh_token', 'tok-B'));
+    await t.waitForTimeout(4000);
+    k('K5 chưa biết chủ: token khác → không POST bằng phiên B', S.post.length === 1 && !S.post.some((x) => x.ai !== SDT_A), JSON.stringify(S.post.map((x) => x.ai)));
+  });
+
+  them('hết phiên (401) cùng tab giữa chuỗi gửi rồi có token khác, kh_chu còn của A → KHÔNG gửi', { kich: [{ mat: true }] }, async (t, S) => {
+    await vaoKho(t); await moHop(t, 0); await bamDoi(t);
+    await doi(t, async () => S.post.length >= 1, 3000);
+    S.het401 = true;
+    await t.locator('#doiqua .dq-cua').evaluate((e) => e.click()); // GET có token → 401 → trang xoá phiên (kh_chu GIỮ — CLAUDE.md §8)
+    await doi(t, async () => !(await t.evaluate(() => localStorage.getItem('kh_token'))), 3000);
+    await t.evaluate(() => localStorage.setItem('kh_token', 'tok-B')); // khách B vào máy, kh_chu chưa kịp đổi
+    await t.waitForTimeout(4000);
+    k('K5 sau 401 cùng tab: chuỗi gửi lại KHÔNG đi bằng phiên B', S.post.length === 1 && !S.post.some((x) => x.ai !== SDT_A), JSON.stringify(S.post.map((x) => x.ai)));
   });
 
   them('GET /qua-da-doi lúc mở màn về SAU khi đổi → không đè', { chamDaDoiDau: 3000 }, async (t, S) => {
