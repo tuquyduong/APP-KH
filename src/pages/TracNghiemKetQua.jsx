@@ -47,7 +47,7 @@ function KhoiPhuHop({ phuHop, chon }) {
       {PHU_HOP.includes(phuHop) && !doi ? (
         <div className="tx" role="status" {...ndDau('tnk.phuHopDaChon')}>
           {nd('tnk.phuHopDaChon', { lua: nd(NHAN_PHU_HOP[phuHop]) })}{' · '}
-          <span className="tc-link" role="button" tabIndex={0} onClick={() => datDoi(true)} onKeyDown={(e) => { if (e.key === 'Enter') datDoi(true); }} {...ndDau('tnk.phuHopDoi')}>{nd('tnk.phuHopDoi')}</span>
+          <span className="tc-link" style={{ display: 'inline', marginTop: 0 }} role="button" tabIndex={0} onClick={() => datDoi(true)} onKeyDown={(e) => { if (e.key === 'Enter') datDoi(true); }} {...ndDau('tnk.phuHopDoi')}>{nd('tnk.phuHopDoi')}</span>
         </div>
       ) : (
         <>
