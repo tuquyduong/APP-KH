@@ -1,0 +1,44 @@
+KH-DOI-2 — bằng chứng bài thử ĐỎ trên code gốc (614d631 PHIEU: KH-DOI-2), XANH sau vá.
+Cây gốc: `git archive 614d631` vào thư mục nháp + chép cong_cu/thu_KHDOI1.js, cong_cu/thu_KHDOI2.js bản mới; chạy KHONG_TRINH_DUYET=1.
+
+== cong_cu/thu_KHDOI2.js (BÀI MỚI) trên gốc — 5 đạt · 22 hỏng ==
+  ✗ A2 docKhoQua → { diem (của POS), ds } đủ 5 quà, ĐÚNG thứ tự POS  — []
+  ✗ A2 nút theo POS: voucher du_diem true → doi (kể cả điểm < quà) · hiện vật → quay · du_diem false → thieu (kể cả điểm > quà)  — []
+  ✗ A2 trường đọc: ten, loai, diem, moTa NGUYÊN chữ POS, con (null với voucher)
+  ✗ A2 docKhoQua dừng giữa chừng  — Cannot read properties of undefined (reading '0')
+  ✗ A2 trả lời POST → { ma, ten, hetHan, diemDaTru, diemCon } (số POS, không tự tính)  — null
+  ✗ A2 đủ 5 dòng ĐÚNG thứ tự POS (mới trước) + trạng thái  — []
+  ✗ A2 trường: ma, ten, loai, diem, hetHan, nhanLuc
+  ✗ A2 thiếu trường bắt buộc / trạng thái lạ → bỏ; số hỏng → null; trường lạ (qr) bỏ qua  — []
+  ✗ A1 layKhoQua → GET /qua; layQuaDaDoi → GET /qua-da-doi
+  ✗ A1 doiDiemApp(id, maBam) → POST /qua/<id>/doi, thân CHỈ { ma_bam }, giờ chờ như POST /don
+  ✗ A1 bỏ 3 cửa hẹn cũ + CUA_401_GIU_PHIEN (v31 cả 3 cửa có token → 401 thoát phiên như mọi cửa khách)
+  ✗ A3 DoiQua: KHÔNG PIN, KHÔNG khoa_gui; ma_bam từ taoKhoaGui; vẫn guiDonAnToan + khoaGui (chặn bấm đôi)
+  ✗ A3 DA_DOI_ROI được bắt ở bộ bọc gửi (coi như đã đổi), không lan thành lỗi
+  ✗ A4 Quà đã đổi / Phiếu quà không vẽ QR (không VeQR), đọc cuaQuaDaDoi
+  ✗ A5 cuaQuaDaDoi có, KHÔNG trong CUA_KHACH (làm mới ngầm không gọi khi công tắc tắt); bỏ cuaQuaToi / gopPhieuQua / khachDangGiu
+  ✗ A5 xoaKhoKhach (đăng xuất / đổi khách) xoá cả cuaQuaDaDoi
+  ✗ A5 đổi xong / đã đổi rồi → layMoi cuaDiem, cuaVoucher, cuaQuaDaDoi
+  ✗ A7 3 cửa thật co:true, token true: GET /qua, POST /qua/:id/doi, GET /qua-da-doi; không còn tên cũ
+  ✗ A7 trường theo v31
+  ✗ A8 chữ mới là mục danh mục nd/doiQua.js  — dq.nut.quay, dq.hop.hoi, … dq.loi.HET_QUA
+  ✗ A8 bỏ chữ PIN / hết lượt / "Cần thêm" / nhắc hạn của hợp đồng hẹn cũ
+  ✗ A8 danh mục dừng giữa chừng  — nd: khoá "dq.tt.cho_nhan" không có trong danh mục nội dung (src/noiDung/nd/)
+5 đạt · 22 hỏng
+Phần Chromium trên gốc (máy làm việc, có Playwright): 22 đạt · 38 hỏng — mọi ca Kho quà / đổi / DA_DOI_ROI / lỗi / hai tab / GET chậm / Quà đã đổi / 401 ĐỎ
+(App gốc gọi /kho-qua, không có thẻ quà theo v31). Một ca "A8 tắt: POS giả KHÔNG nhận /qua…" đỏ SAI lý do ở lần này (/^\/qua/ khớp /quang-cao) —
+đã sửa bài (commit 3a8ba10) trước khi vá; ca đó không phải ca chứng minh đỏ.
+
+== cong_cu/thu_KHDOI1.js (BÀI CŨ SỬA — gọn lại, K8 chặt hơn) trên gốc — 16 đạt · 4 hỏng ==
+  ✗ B2 tên tab trình duyệt có tên màn mới   (tab "Quà đã đổi")
+  ✗ K8 DA_HEN_POS viết thẳng ĐÚNG 3 cửa (XOA-TK-1 2 cửa + DONG-Y-1 1 cửa; 3 cửa hẹn DOI-DIEM-1 đã gỡ — KH-DOI-2) (không đọc canTuPos.js)  — 'GET /kho-qua', 'POST /doi-diem', 'GET /qua-cua-toi', 'GET /toi/truoc-khi-xoa', 'POST /toi/xoa-tai-khoan', 'POST /toi/dong-y'
+  ✗ K8 cửa lạ trong api.js (không hợp đồng, không DA_HEN_POS) → vẫn ✗ K8, nêu tên cửa; cửa đổi quà thật không bị nêu
+  ✗ K8 tên cửa hẹn CŨ (/kho-qua) quay lại api.js → ✗ K8 (không còn được nhận)
+16 đạt · 4 hỏng
+
+== Sau vá (16d93ed), KHONG_TRINH_DUYET=1 ==
+thu_KHDOI2: 33 đạt · 0 hỏng · thu_KHDOI1: 20 đạt · 0 hỏng
+Chromium (máy làm việc): thu_KHDOI2 90 đạt · 0 hỏng
+
+SỐ CA cong_cu/thu_KHDOI2.js: 33
+SỐ CA cong_cu/thu_KHDOI1.js: 20
