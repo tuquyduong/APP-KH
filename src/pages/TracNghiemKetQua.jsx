@@ -72,7 +72,8 @@ export default function TracNghiemKetQua({ tn, menu, lui, lamLai, chonMon, moHoT
   const mo = moTaKetQua(DL, kl);
   const dsMenu = menu.dl ? menu.dl.data : null;
   const gy = goiYMon(DL, MENU, TU_KHOA_MON, kl, dsMenu, bayGio());
-  const coGoiY = hienGoiYTheChat(hien.phuHop); // "Gợi ý theo thể chất": lưới món quán, Nên chọn / hạn chế, thức uống gợi ý — chỉ khi khách chọn Trên 80%
+  // "Gợi ý theo thể chất": lưới món quán, Nên chọn / hạn chế, thức uống gợi ý — chỉ khi khách chọn Trên 80%, và khối câu hỏi đang bật ở /admin (tắt khối → không bao giờ gợi ý)
+  const coGoiY = ndHien('hien.tnk.phuHop') && hienGoiYTheChat(hien.phuHop);
   const the = THE_CHAT[picks[0]];
   const thu = kl.kind === 'main' || kl.kind === 'tend';
 
