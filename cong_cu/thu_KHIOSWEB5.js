@@ -218,7 +218,17 @@ async function trinhDuyet(pw) {
   // Đo tràn ngang. Bỏ qua phần tử nằm TRONG vùng cuộn ngang có chủ ý và phần tử không nhìn thấy.
   const DO = (VUNG) => {
     const W = window.innerWidth;
-    const cuonNgang = (e) => VUNG.some((s) => { const a = e.parentElement && e.parentElement.closest(s); return !!a; });
+    const cuonNgang = (e) => VUNG.some((s) => { const a = e.parentElement && e.parentElement.closest(s); return !!a; })
+      || nenTrangTri(e);
+    // Lớp nền trang trí (demo .aurora-bg: mây mờ cố ý lấn mép): tổ tiên không bấm được (pointer-events:none) TỰ CẮT (overflow hidden / clip) và nằm trọn trong màn.
+    // .phone / .screens bấm được → thẻ tràn thật trong màn KHÔNG được miễn.
+    function nenTrangTri(e) {
+      for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) {
+        const s = getComputedStyle(a);
+        if (s.pointerEvents === 'none' && /hidden|clip/.test(s.overflowX) && a.getBoundingClientRect().right <= W + 1) return true;
+      }
+      return false;
+    }
     const tenPt = (e) => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/).slice(0, 3).join('.') : '');
     const ra = [];
     for (const e of document.querySelectorAll('body *')) {
