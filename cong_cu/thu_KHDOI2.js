@@ -91,7 +91,7 @@ const DA_DOI = [
     k('A4 Quà đã đổi / Phiếu quà không vẽ QR (không VeQR), đọc cuaQuaDaDoi', !/VeQR|qrcode/.test(ph) && /cuaQuaDaDoi/.test(ph));
     const app = doc('src/App.jsx'), kk = doc('src/pages/KiemKhop.jsx');
     k('A6(1) App.jsx không còn xoaChoRo (khoá "chưa rõ" đã bỏ); doiQua.js không còn hàm đó', !/xoaChoRo/.test(app) && !/xoaChoRo/.test(doc('src/doiQua.js')));
-    k('A3 App truyền moQR cho DoiQua ("Đổi tại quầy" đi /mathanhvien thật — Back đóng được); DoiQua không tự vẽ ManQR', /<DoiQua [^>]*moQR=\{moQR\}/.test(app) && !/ManQR/.test(dq));
+    k('A3 App truyền moQR cho DoiQua ("Đổi tại quầy" đi /mathanhvien thật — Back đóng được); DoiQua không tự vẽ ManQR', /<DoiQua [^\n]*moQR=\{moQR\} \/>/.test(app) && !/ManQR/.test(dq));
     k("A7 /admin/kiemkhop có hàm gọi 'GET /qua': layKhoQua, 'GET /qua-da-doi': layQuaDaDoi", kk.includes("'GET /qua': layKhoQua") && kk.includes("'GET /qua-da-doi': layQuaDaDoi"));
   });
 
