@@ -50,6 +50,9 @@
 - **04.12 — Chat soát cuối KH-ADMIN-2 + KH-THU-2 ĐẠT:** cổng tinh + chay (KHONG_TRINH_DUYET=1) cả hai (ADMIN-2 sau commit PHIEU bản 2 thêm "## Bài thử cũ sửa"
   thu_KHADMIN1 D5, chủ quán duyệt Câu hỏi 1); cây gộp main + ADMIN-2 + THU-2 `--day-du` Chromium 0 hỏng. Từ nay `src/noiDung/manNhom.js` có ở main: mọi nhóm / tuyến mới gắn ở đây
   (CLAUDE.md §11); chat soát thay gắn thêm nhóm Ví + Bảng chọn gói nạp cho tuyến menu (ô Nạp tiền NAP-2); việc đang làm ghi "Gắn manNhom khi gộp" (CHU-MA-1, CAI-1, UI-4, WEB-2) → chat gắn lúc gộp.
+- **04.12 — Mở KH-AASA-1** (thư chat iPhone 10:10: Apple duyệt tài khoản, Team ID `H63NR49G2U`, bundle `com.tuquyduong.app`): tệp tĩnh
+  `public/.well-known/apple-app-site-association` (mọi đường mở App iPhone, TRỪ `/admin*`) + khối `_headers` Content-Type JSON. Sonnet, gộp tối CN 06.12 cùng lô iPhone,
+  sau khi tên miền tuquyduong.com đã chuyển (tối T6 04.12). Không có tệp thì link vẫn mở Safari — không chặn nộp Apple 07.12.
 
 ## 01.12.2026
 - **App iPhone (KH-IOS, chủ quán chốt "1a 2a 3a" thư `thiet_ke/trao_doi/TRA_LOI_APPKH_IOS_01122026.md`; nộp Apple T2 07.12):** App KH làm 4 việc — KH-IOS-WEB-1 (khung `src/iphone.js` theo hợp đồng cầu nối v1, nhắc việc trên máy, link ngoài, không sw / không /admin trong khung; GỘP tối CN 06.12 cùng POS), KH-IOS-WEB-2 (xoá tài khoản +

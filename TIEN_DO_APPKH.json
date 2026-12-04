@@ -1,7 +1,7 @@
 {
   "he": "APP-KH",
   "tep_nay_thuoc_ve": "Kho App KH (tuquyduong/APP-KH · Cloudflare · tuquyduong.com) — dat o goc, ngang hang package.json",
-  "phien_ban_so": 83,
+  "phien_ban_so": 84,
   "cap_nhat": "2026-12-04",
   "cach_dung": "Nguon su that duy nhat ve tien do App KH. May khong ghi so: chu quan ghi bang script chat soan (kiem dung phien_ban_so truoc khi ghi). Viec phia POS ghi o TIEN_DO_POS.json kho POS.",
   "viec": [
@@ -1147,6 +1147,19 @@
       "han": "2026-12-06",
       "ten": "Chua vung tai tho phia tren trong App iPhone (bien CSS --an-tren; web khong doi diem anh)",
       "ghi_chu": "03.12 thu chat iPhone (anh Mac IOS-3: tieu de bi Dynamic Island che) | chu quan 10:31 cho lam | gop toi CN 06.12 cung WEB-1 | MO (Sonnet), phieu o viec/KH-IOS-WEB-4/"
+    },
+    {
+      "ma": "KH-AASA-1",
+      "loai": "Th",
+      "model": "Sonnet",
+      "trang_thai": "dang_mo",
+      "phu_thuoc": [
+        "KH-IOS-WEB-1"
+      ],
+      "ngay": "2026-12-04",
+      "han": "2026-12-06",
+      "ten": "Tep apple-app-site-association: link tuquyduong.com mo thang App iPhone (tru /admin)",
+      "ghi_chu": "04.12 thu chat iPhone (Team ID H63NR49G2U, bundle com.tuquyduong.app) | gop toi CN 06.12 cung lo iPhone, sau chuyen ten mien | MO (Sonnet), phieu o viec/KH-AASA-1/"
     }
   ]
 }
