@@ -87,3 +87,35 @@ KHÔNG ĐẠT, hai điểm: (1) "Gợi ý chăm sóc" (`g.care`) vẫn hiện kh
 KHÔNG ĐẠT. Lỗi tìm được: (1) `thu_KHUI5a` đỏ 27 ca, bài cũ không sửa theo; (2) "Gợi ý chăm sóc" vẫn hiện khi chưa Trên 80% (máy tự quyết, chưa ghi Câu hỏi); (3) công tắc `hien.tnk.phuHop` tắt không chặn gợi ý, trong khi chữ nói ngược; (4) `## Thử tay` thiếu; ảnh 3 và 3b trùng md5. Nghi ngờ: đột biến `phuHop: null` ở `luuLai` có thể lọt (Chromium không mở lại bản lưu trong phiên); `datPhuHop` ghi `{...luu, phuHop}` khác dạng `rutGon` (vô hại, `docKetQua` tính lại); "Đổi" không có đường huỷ; nút ở Chế độ sửa chưa khoá (chưa có /admin).
 Đã xử lý: (1) sửa `thu_KHUI5a` + `thu_KHUI5f` (F4 báo mục thừa do chính việc này — soát chưa thấy, `npm test` bắt); (2) ghi `## Câu hỏi` 1, giữ nguyên; (3) vá `coGoiY` đọc `ndHien`, thêm 2 ca; (4) thêm `## Thử tay`, ảnh 3 / 3b khác nhau; nghi ngờ: thêm ca Chromium "lưu xong → Trang chủ → Xem kết quả trong phiên" + 2 đột biến (VS-LUU-LAI-STATE-PHUHOP-NULL, VS-HIEN-TU-BAN-LUU-ROI-PHUHOP) — cả hai bị bắt. Không sửa: "Đổi" không có đường huỷ (UX nhỏ, ngoài nghiệm thu); `datPhuHop` / `rutGon` hai dạng bản lưu (vô hại); khoá nút ở Chế độ sửa (việc KH-ADMIN-1 chưa làm; khi có, chặn bằng `dangCheDoSua()`).
 Nghiệm thu theo soát: 7/10 → sau xử lý: A1–A6, K1, K2 có bằng chứng; K3 (cổng, `npm test`) và K4 (thử tay trên điện thoại thật) chờ chạy cuối / chủ quán.
+
+## Cổng (bước 11) — chạy ở HEAD `bbcb278`, cây sạch
+- `node tu_chay/cong.js tinh . dbafb0e^ HEAD viec/KH-TN-1` (trước khi ghi `HEAD ĐÃ KIỂM`): chỉ `✗ [A19]` thiếu dòng `HEAD ĐÃ KIỂM` — đúng dự kiến.
+- `npm test` (có Chromium): 82 đạt · 0 hỏng. `node kiem_tra_truoc_khi_giao.js --day-du` (có dựng app): 85 đạt · 0 hỏng. `thu_KHTN1`: 55 ca KHONG_TRINH_DUYET=1 (số GitHub đếm, ghi ở `bang_chung_do.txt`), 77 ca có Chromium. 27 đột biến, MỌI cái ĐỎ.
+- `node tu_chay/cong.js chay . dbafb0e^ HEAD viec/KH-TN-1`: lần 1 (có Chromium) đỏ A13 do hai lệnh kiểm quá giới hạn 15 phút của cổng (lệnh chạy riêng thì xanh: 82 · 0 và 85 · 0) và A16 do dòng `SỐ CA` viết thiếu `cong_cu/…js` (đã sửa ở `bbcb278`). Lần 2 chạy `KHONG_TRINH_DUYET=1` (như GitHub, CLAUDE.md §9): 
+  `✗ [A11] bài thử `cong_cu/thu_KHUI5f.js` XANH trên code gốc — bài thử vô giá trị (K3), phải đỏ trước khi vá` — `✗ CỔNG ĐỎ (CHẠY) — 1 lý do`.
+  Lý do duy nhất còn lại là A11: đây là ca đã báo ở `## Câu hỏi` 2 / `## Bài thử cũ sửa` (cần chủ quán thêm mục `## Bài thử cũ sửa` vào phiếu; máy không tự sửa phiếu). `✗ [A8]` không xuất hiện.
+
+## Bài học
+KHOÁ (đã làm, trong Phạm vi):
+- Hành vi hai tab / làm lại chưa lưu của `datPhuHop` giờ do ca Chromium ghim (`thu_KHTN1` K5 ×3) + 3 đột biến (VS-GHI-LAI-KET-QUA-DA-XOA, VS-GAN-NHAM-KET-QUA-MOI-TAB-KHAC, VS-LAM-LAI-CHUA-LUU-GHI-DE-BAN-CU); đỏ trước khi vá (bản vá vòng 2 ghi đè) — nằm trong `thu_KHTN1`, `dot_bien_tay.js`.
+- Công tắc `hien.*` "ẩn → không bao giờ X": ca có công tắc TẮT và X thật sự biến mất (Phần 1b).
+KHOÁ — ĐỀ XUẤT (ngoài Phạm vi, chat soát duyệt):
+- `thu_KHUI5a` / `thu_KHUI5f` ghim hình dạng màn kết quả và danh mục: bài mới đổi hành vi hiển thị thì PHẢI chạy cả `npm test` trước khi báo xong — lần này `thu_KHUI5a` (27 ca đỏ) và `thu_KHUI5f` F4 chỉ lộ ra ở `npm test`, không ở bài của việc. Đề xuất: dòng trong skill `lam-viec` bước 6 nhắc "chạy mọi `thu_*` có grep tên tệp vừa sửa" (`grep -l <tệp> cong_cu/thu_*.js`).
+- Giới hạn 15 phút/lệnh của `tu_chay/cong.js` (dòng 295) không đủ khi máy có Chromium; đề xuất cổng đặt `KHONG_TRINH_DUYET=1` cho lệnh kiểm A13 / A11 (đúng số ca GitHub) — gắn với §9.
+NGUYÊN TẮC — ĐỀ XUẤT khuôn mới K4 (`KHUON_LOI.md`, ngoài Phạm vi):
+- K4 — "Bản vá đọc lại trạng thái chung phải nói nhánh khi trống / khác". Đã gây: KH-TN-1 vòng 2→3, `datPhuHop` rơi về `luu` cũ khi tab khác xoá / lưu kết quả mới → ghi lại kết quả đã xoá, gán nhầm câu trả lời. Dấu hiệu: `docKetQua(...) || cũ`. Chặn: chỉ ghi khi bản đọc lại CÙNG định danh (`ngay`) với bản đang xem; ca hai tab (đổi `localStorage` giữa chừng) + đột biến cho từng vế điều kiện.
+- Phân loại "gợi ý" theo ý chủ quán, không theo tên mục: "Gợi ý chăm sóc" (có món ăn theo thể) cùng bản chất "Thức uống gợi ý"; hai vòng soát bắt vì chia ngược nhau. Khi chưa chắc → chặn + ghi `## Câu hỏi` (đảo lại một điều kiện), đừng hiện.
+- Việc có giao diện phải có đủ gói §5 ngay từ đầu (`doi_chieu_demo.md`, ảnh 360 / 430) — vòng 2 phải bổ sung.
+BỎ: lệnh người gác chặn (vòng `for`, `&&` sau script) — đã quen luật, một lần.
+Dọn: `KHUON_LOI.md` hiện 18 dòng (`wc -l`), không vượt `khuon_loi_toi_da` = 120 (`tu_chay/cau_hinh.json:14`); chưa có lời dặn nào có phép kiểm làm thay để đề xuất xoá.
+
+## Báo cáo 7 mục
+1. **VIỆC** — KH-TN-1: sau kết quả trắc nghiệm thể trạng hỏi "Bạn cảm thấy kết quả phù hợp với bạn bao nhiêu %?" (Trên 80% / Dưới 80%); chỉ "Trên 80%" hiện "Gợi ý theo thể chất"; trả lời chỉ lưu trên máy (`phuHop` trong `kh_tracnghiem`), không gửi mạng.
+2. **ĐÃ SỬA** — `src/tracNghiemLuu.js` (`PHU_HOP`, `hienGoiYTheChat`, ghi / đọc `phuHop`), `src/dungTracNghiem.js` (`datPhuHop`, `luuLai`, `hien`), `src/pages/TracNghiemKetQua.jsx` (khối hỏi, `coGoiY`), `src/components/KhoiTheChat.jsx` (cờ `goiY`), `src/noiDung/nd/tienIch.js` (7 khoá `tnk.phuHop*`, `hien.tnk.phuHop`); sửa bài cũ `thu_KHUI5a`, `thu_KHUI5f`. `src/api.js` không đổi.
+3. **BÀI THỬ** — `cong_cu/thu_KHTN1.js` (55 ca không trình duyệt / 77 có Chromium), đỏ trên gốc 12 đạt · 43 hỏng, xanh trên bản vá; 27 đột biến đều đỏ; `npm test` 82 · 0; `--day-du` 85 · 0; cổng `chay` (KHONG_TRINH_DUYET=1): chỉ A11 `thu_KHUI5f` (chờ chủ quán thêm `## Bài thử cũ sửa`).
+4. **ĐÃ RÀ K4** — bảng grep A3 (mọi chỗ dùng thể chất khách): chặn 4 chỗ gợi ý, giữ mô tả / an toàn / lối xem kết quả; `kh_tracnghiem` chỉ ở 3 tệp; không đường mạng.
+5. **CHƯA KIỂM** — thử tay trên điện thoại thật / trình duyệt Zalo (chỉ Chromium 390 / 360 / 430); chế độ sửa ở /admin (chưa dựng, KH-ADMIN-1); Câu hỏi 1, 3, 4, 5 và `## Bài thử cũ sửa` chờ chủ quán; chat App KH so ảnh lần cuối.
+6. **GIT** — nhánh `viec/KH-TN-1`, đã push; không merge, không PR.
+7. **BÀI HỌC** — xem mục `## Bài học` ở trên.
+
+HEAD ĐÃ KIỂM: bbcb278
