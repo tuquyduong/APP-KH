@@ -29,7 +29,9 @@ const DS = [
 ];
 const TRINH_DUYET = [
   ['VS-THE-MIN-WIDTH-420', [[CSS, RUT, `${RUT}\n.pf-card{ min-width:420px; }`]]],
-  ['VS-LOP-PHU-110VW', [[CSS, RUT, `${RUT}\n.sheet .panel{ width:110vw; }`]]],
+  // (".sheet .panel{width:110vw}" KHÔNG tràn: .sheet là flex, .panel tự co — đặt cho chính lớp phủ, và bản panel không co)
+  ['VS-LOP-PHU-110VW', [[CSS, RUT, `${RUT}\n.sheet{ width:110vw; }`]]],
+  ['VS-BANG-TRUOT-110VW-KHONG-CO', [[CSS, RUT, `${RUT}\n.sheet .panel{ width:110vw; flex-shrink:0; }`]]],
   ['BV-BO-TOUCH-ACTION-HANH-VI', [[CSS, 'html{ touch-action:manipulation; ', 'body{ touch-action:manipulation; } html{ ']]],
 ];
 
