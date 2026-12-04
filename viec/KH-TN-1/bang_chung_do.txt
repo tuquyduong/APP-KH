@@ -1,0 +1,25 @@
+KH-TN-1 — bằng chứng ĐỎ (bài thử cong_cu/thu_KHTN1.js, bản cuối) trên code GỐC (commit PHIEU dbafb0e; 5 tệp src do việc này sửa lấy lại từ commit đó)
+Lệnh: node viec/KH-TN-1/chay_tren_goc.js --khong-trinh-duyet   (KHONG_TRINH_DUYET=1 — đúng như GitHub)
+
+Phần 1 — tracNghiemLuu.js (hàm thuần, kho giả)
+  ✗ A1 PHU_HOP đúng hai giá trị tren80 / duoi80
+  ✗ A1 ghi "tren80" / "duoi80" → có trên máy và đọc lại đúng
+  ✗ A1 ghi giá trị lạ → KHÔNG ghi trường, đọc = null
+  ✗ A1 bản trên máy bị sửa tay phuHop lạ → vẫn đọc kết quả, phuHop = null
+  ✗ A1 rutGon mang phuHop · hienGoiYTheChat chỉ tren80
+Phần 1b — màn kết quả kết xuất (react-dom/server)
+  ✗ A2 chưa trả lời có câu hỏi + hai nút · đã chọn có "Bạn đã chọn: … · Đổi"
+  ✗ A3 Dưới 80% / chưa trả lời KHÔNG có "Nên chọn", "Thức uống gợi ý:", lưới món quán, câu mức nhẹ
+  ✗ A3 tình trạng đặc biệt: lời nhắc an toàn luôn hiện, gợi ý chỉ hiện khi Trên 80%
+Phần 1c / 1d — đọc nguồn, danh mục /admin
+  ✗ A2 hook datPhuHop · A3 hienGoiYTheChat · K1 làm lại hỏi lại · A5 7 mục danh mục
+Phần 2 — Chromium: ✗ hết giờ chờ câu hỏi "Bạn cảm thấy kết quả phù hợp với bạn bao nhiêu %?" (code gốc chưa có) — ca bị tính hỏng
+
+11 đạt · 41 hỏng      (không trình duyệt, code gốc)
+11 đạt · 42 hỏng      (có Chromium, code gốc; phần Chromium dừng ở ca đầu vì hết giờ chờ)
+
+Trên code ĐÃ VÁ:
+  KHONG_TRINH_DUYET=1 node cong_cu/thu_KHTN1.js → 52 đạt · 0 hỏng
+  node cong_cu/thu_KHTN1.js (có Chromium)        → 70 đạt · 0 hỏng
+
+SỐ CA thu_KHTN1: 52
