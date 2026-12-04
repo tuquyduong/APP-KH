@@ -89,6 +89,10 @@ const DA_DOI = [
     k("A3 DA_DOI_ROI được bắt ở bộ bọc gửi (coi như đã đổi), không lan thành lỗi", /'DA_DOI_ROI'/.test(dq));
     const ph = doc('src/pages/PhieuQua.jsx') + doc('src/pages/QuaCuaToi.jsx');
     k('A4 Quà đã đổi / Phiếu quà không vẽ QR (không VeQR), đọc cuaQuaDaDoi', !/VeQR|qrcode/.test(ph) && /cuaQuaDaDoi/.test(ph));
+    const app = doc('src/App.jsx'), kk = doc('src/pages/KiemKhop.jsx');
+    k('A6(1) App.jsx không còn xoaChoRo (khoá "chưa rõ" đã bỏ); doiQua.js không còn hàm đó', !/xoaChoRo/.test(app) && !/xoaChoRo/.test(doc('src/doiQua.js')));
+    k('A3 App truyền moQR cho DoiQua ("Đổi tại quầy" đi /mathanhvien thật — Back đóng được); DoiQua không tự vẽ ManQR', /<DoiQua [^>]*moQR=\{moQR\}/.test(app) && !/ManQR/.test(dq));
+    k("A7 /admin/kiemkhop có hàm gọi 'GET /qua': layKhoQua, 'GET /qua-da-doi': layQuaDaDoi", kk.includes("'GET /qua': layKhoQua") && kk.includes("'GET /qua-da-doi': layQuaDaDoi"));
   });
 
   await thu('A5 kho dữ liệu khách', async () => {
@@ -123,8 +127,7 @@ const DA_DOI = [
     k('A8 chữ "Chờ nhận", "Đã hoàn điểm", "Quà tại quầy", "Đổi tại quầy", lỗi đổi tại quầy đúng phiếu', ND.nd('dq.tt.cho_nhan') === 'Chờ nhận' && ND.nd('dq.tt.hoan_diem') === 'Đã hoàn điểm'
       && ND.nd('dq.chip') === 'Quà tại quầy' && ND.nd('dq.nut.quay') === 'Đổi tại quầy' && ND.nd('dq.loi.QUA_DOI_O_QUAY') === 'Quà này đổi tại quầy' && /quá hạn/i.test(ND.nd('dq.qt.hoanDiem')));
     const nhom = new Set([...MN.NHOM_THEO_TRANG.doiqua, ...MN.NHOM_THEO_TRANG.quatoi, ...MN.NHOM_THEO_TRANG.phieuqua, ...MN.NHOM_THEO_TRANG.uudai]);
-    k('A8 mọi mục đổi quà TỚI ĐƯỢC ở /admin (man thuộc nhóm của 3 tuyến / Ưu đãi); Kho quà gắn cả "Mã thành viên" (Đổi tại quầy vẽ màn đó)',
-      DQ.every((x) => nhom.has(x.man)) && MN.NHOM_THEO_TRANG.doiqua.includes('Mã thành viên'), DQ.filter((x) => !nhom.has(x.man)).map((x) => x.khoa).join(', '));
+    k('A8 mọi mục đổi quà TỚI ĐƯỢC ở /admin (man thuộc nhóm của 3 tuyến / Ưu đãi)', DQ.every((x) => nhom.has(x.man)), DQ.filter((x) => !nhom.has(x.man)).map((x) => x.khoa).join(', '));
     const tatCa = DQ.map((x) => `${x.ten} ${x.macDinh || ''}`).join(' ') + doc('src/pages/DoiQua.jsx') + doc('src/pages/QuaCuaToi.jsx') + doc('src/pages/PhieuQua.jsx');
     k('A9 không chữ "nợ"', !/(^|[^\p{L}])nợ([^\p{L}]|$)/iu.test(tatCa));
   });
@@ -289,10 +292,10 @@ async function trinhDuyet(pw) {
     await t.waitForTimeout(200);
     k('A3 chưa đủ điểm: bấm không mở hộp', !(await co(t, '.dq-hop')));
     await t.locator('#doiqua .dq-the').nth(2).locator('.dq-doi').click();
-    k('A3 "Đổi tại quầy" → màn Mã thành viên (quầy quét thẻ), KHÔNG gửi lệnh đổi', await doi(t, async () => co(t, '#member svg')) && S.post.length === 0 && !(await co(t, '.dq-hop')));
+    k('A3 "Đổi tại quầy" → /mathanhvien (Mã thành viên — quầy quét thẻ), KHÔNG gửi lệnh đổi', await doiUrl(t, /^\/mathanhvien$/) && await doi(t, async () => co(t, '#member svg')) && S.post.length === 0 && !(await co(t, '.dq-hop')), duongDan(t));
     await gomNd(t);
-    await t.locator('#member .back-btn').click();
-    k('A3 lùi từ Mã thành viên → lại Kho quà', await doi(t, async () => (await t.locator('#doiqua .dq-the').count()) === 5));
+    await t.goBack();
+    k('A3 nút Back của trình duyệt từ Mã thành viên → lại Kho quà', await doiUrl(t, /^\/uudai\/doi-qua$/) && await doi(t, async () => (await t.locator('#doiqua .dq-the').count()) === 5), duongDan(t));
   });
 
   them('đổi voucher: mất mạng lần 1, bấm đôi → CÙNG ma_bam, trừ 1 lần', { kich: [{ mat: true }] }, async (t, S) => {

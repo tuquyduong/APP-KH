@@ -42,7 +42,3 @@ export function ngayPos(s) {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(chuoi(s));
   return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
 }
-
-// App.jsx (NGOÀI Phạm vi KH-DOI-2) còn gọi lúc Đăng xuất. Từ KH-DOI-2 đổi quà không còn khoá "chưa rõ" cấp mô-đun (ma_bam sống trong hộp xác nhận — DoiQua.jsx):
-// không có gì để xoá. Gỡ hàm này cùng dòng gọi ở App.jsx khi việc sau chạm App.jsx (Phát hiện KH-DOI-2).
-export const xoaChoRo = () => {};

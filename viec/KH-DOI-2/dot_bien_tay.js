@@ -13,6 +13,7 @@ const NHAP = fs.mkdtempSync(path.join(require('os').tmpdir(), 'dot-bien-kh-doi-2
 for (const d of ['src', 'cong_cu', 'thiet_ke', 'public', 'package.json', 'package-lock.json', 'index.html', 'kiem_tra_truoc_khi_giao.js']) fs.cpSync(path.join(GOC, d), path.join(NHAP, d), { recursive: true });
 fs.symlinkSync(path.join(GOC, 'node_modules'), path.join(NHAP, 'node_modules'));
 
+const KK = 'src/pages/KiemKhop.jsx', APP = 'src/App.jsx';
 const Q = 'src/doiQua.js', A = 'src/api.js', ND = 'src/noiDung/nd/doiQua.js', DQ = 'src/pages/DoiQua.jsx', PQ = 'src/pages/PhieuQua.jsx';
 const DS = [
   ['VS-TEN-CUA-CU', [[A, "export const layKhoQua = () => goi('GET', '/qua');", "export const layKhoQua = () => goi('GET', '/kho-qua');"]]],
@@ -23,6 +24,7 @@ const DS = [
   ['VS-HIEN-QR-PHIEU', [[PQ, "import '../giaoDien/doi_qua.css';", "import '../giaoDien/doi_qua.css';\nimport { VeQR } from './ManQR.jsx';"], [PQ, '<div className="dq-ph-ma" {...POS}>{p.ma}</div>', '<div className="dq-ph-ma" {...POS}>{p.ma}</div><div className="khung-qr"><VeQR noiDung={p.ma} /></div>']]],
   ['BV-KHONG-LAM-MOI-SAU-DOI', [[DQ, 'const layMoiSauDoi = () => [cuaDiem, cuaVoucher, cuaQuaDaDoi].forEach((c) => c.layMoi());', 'const layMoiSauDoi = () => {};']]],
   ['BV-DUNG-LAI-GET-DANG-BAY', [[DQ, 'forEach((c) => c.layMoi());', 'forEach((c) => c.lay());']]],
+  ['BV-KIEMKHOP-THIEU-HAM-GOI-QUA', [[KK, ", 'GET /qua': layKhoQua, 'GET /qua-da-doi': layQuaDaDoi }", ' }']]],
   ['VS-CONG-TAC-MAC-DINH-BAT', [[ND, "loai: 'battat', macDinh: false }", "loai: 'battat', macDinh: true }"]]],
 ];
 const TRINH_DUYET = [
@@ -34,6 +36,7 @@ const TRINH_DUYET = [
   ['BV-HAI-TAB-GUI-BANG-PHIEN-LA', [[DQ, '() => !!tok && docToken() === tok', '() => true']]],
   ['BV-401-QUA-GIU-PHIEN', [[A, 'if (res.status === 401 && token) {', "if (res.status === 401 && token && duong !== '/qua') {"]]],
   ['VS-LOI-KHONG-DUNG-DANH-MUC', [[DQ, 'LOI_APP.includes(e.code) ? nd(`dq.loi.${e.code}`) : e.message', 'e.message']]],
+  ['BV-DOI-TAI-QUAY-KHONG-DI-MA-THANH-VIEN', [[APP, 'moQR={moQR} />}', 'moQR={() => {}} />}']]],
   ['VS-HIEN-VAT-CO-HOP-DOI', [[DQ, "if (q.nut === 'doi') doi(q); else if (q.nut === 'quay') quay();", 'doi(q);']]],
 ];
 

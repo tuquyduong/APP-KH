@@ -12,12 +12,11 @@ import Man, { DauManCon } from '../components/Man.jsx';
 import TrangTai from '../components/TrangTai.jsx';
 import { Med } from '../components/BieuTuong.jsx';
 import AnhQua from '../components/AnhQua.jsx';
-import ManQR from './ManQR.jsx';
 import '../giaoDien/the_hang.css';
 import '../giaoDien/doi_qua.css';
 
 // Kho quà (/uudai/doi-qua — hợp đồng v31, KH-DOI-2): điểm (/diem — gọi MỚI mỗi lần mở màn), ô Quà đã đổi + số quà chờ nhận, thẻ quà ĐÚNG thứ tự POS.
-// Voucher đủ điểm (`du_diem` POS) → hộp xác nhận KHÔNG PIN → POST /qua/:id/doi { ma_bam }. Quà hiện vật → "Đổi tại quầy": mở Mã thành viên để quầy quét thẻ (đổi ở quầy).
+// Voucher đủ điểm (`du_diem` POS) → hộp xác nhận KHÔNG PIN → POST /qua/:id/doi { ma_bam }. Quà hiện vật → "Đổi tại quầy": đi /mathanhvien (Mã thành viên) để quầy quét thẻ (đổi ở quầy).
 // `ma_bam` tạo MỘT lần khi mở hộp: tự gửi lại (guiDonAnToan, chưa rõ) và bấm lại trong CÙNG hộp dùng đúng mã đó; đóng hộp = mã mới (phiếu KH-DOI-2 A3).
 // POS trả 409 DA_DOI_ROI (mã này đã trừ điểm) → coi như ĐÃ ĐỔI: màn kết quả + làm mới, không báo lỗi. MỘT lần gửi đang chạy cho cả App (khoaGui) — bấm đôi không gửi thêm.
 const POS = ndDau('dq.pos');
@@ -86,14 +85,13 @@ function DaDoi({ kq, xemVi, veKho }) {
   );
 }
 
-export default function DoiQua({ lui, moQuaToi }) {
+export default function DoiQua({ lui, moQuaToi, moQR }) {
   const kho = dungTai(layKhoQua);
   const diem = dungCua(cuaDiem);
   const daDoi = dungCua(cuaQuaDaDoi);
   useEffect(() => { cuaDiem.lay(); }, []); // điểm MỚI mỗi lần mở màn; phiên hết thì 401 đẩy ra đăng nhập (đường chung api.js)
   const [hop, datHop] = useState(null); // { q, maBam, tok } — một lần mở hộp
   const [xong, datXong] = useState(null);
-  const [quay, datQuay] = useState(false); // đang hiện Mã thành viên (quà hiện vật đổi ở quầy)
   const conMo = useRef(true); // kết quả về sau khi khách đã rời màn thì không đổi màn
   useEffect(() => { conMo.current = true; return () => { conMo.current = false; }; }, []);
 
@@ -117,7 +115,6 @@ export default function DoiQua({ lui, moQuaToi }) {
     });
   };
 
-  if (quay) return <ManQR lui={() => datQuay(false)} />;
   return (
     <Man id="doiqua">
       <DauManCon tieuDe={nd('dq.tieuDe')} lui={xong ? () => datXong(null) : lui} />
@@ -135,7 +132,7 @@ export default function DoiQua({ lui, moQuaToi }) {
           <TrangTai tai={kho}>
             {(dl) => {
               const { ds } = docKhoQua(dl);
-              return ds.length === 0 ? <Chu k="dq.kho.rong" as="div" className="empty-note" /> : ds.map((q) => <TheQua key={q.id} q={q} doi={moHop} quay={() => datQuay(true)} />);
+              return ds.length === 0 ? <Chu k="dq.kho.rong" as="div" className="empty-note" /> : ds.map((q) => <TheQua key={q.id} q={q} doi={moHop} quay={moQR} />);
             }}
           </TrangTai>
           <Chu k="dq.ghiChu" as="div" className="care-disclaimer qr-chu dq-ghi" />

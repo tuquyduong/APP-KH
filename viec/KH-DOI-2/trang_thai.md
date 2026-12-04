@@ -44,3 +44,12 @@ d6b7c18 TIEN-DO: mo KH-DOI-2, KH-VI-2 (Opus), KH-TN-1, KH-NGHI-1, KH-HOSO-1 (Son
 - `npm test` (16d93ed): 80 đạt · 2 hỏng — `thu_KHKHOP1` (A2 /kiemkhop thiếu hàm gọi GET /qua, GET /qua-da-doi) và `thu_KHUI3b` (ca kiemkhop: `GOI[cua] is not a function`) — cùng gốc Câu hỏi 1.
 - CHƯA làm (chờ trả lời): đột biến trình duyệt (`--trinh-duyet`, 9 cái), ảnh `so_anh/` + `doi_chieu_demo.md`, `--day-du`, cổng `tinh` / `chay`, `/ra-soat`, báo cáo 7 mục,
   `HEAD ĐÃ KIỂM`. Trả lời xong → `/lam-viec KH-DOI-2 tiep`.
+
+## Làm tiếp (04.12, sau phiếu bản 2)
+- Nhánh viec/KH-DOI-2 · HEAD 241ef73 = FETCH_HEAD 241ef73 (hook mở phiên đã kéo 463d369 → 241ef73)
+```
+241ef73 PHIEU: KH-DOI-2 ban 2 - them src/pages/KiemKhop.jsx + src/App.jsx vao Pham vi (chu quan duyet Cau hoi)
+463d369 KH-DOI-2: Cau hoi - Pham vi thieu src/pages/KiemKhop.jsx (co:true lam /admin/kiemkhop loi JS); dung
+b5ed809 KH-DOI-2: trang_thai (A6, Cau hoi KiemKhop.jsx, Phat hien) + bang chung do
+```
+- Câu hỏi 1 + 2 đã trả lời (chọn đề nghị): KiemKhop.jsx thêm 2 hàm gọi; App.jsx truyền `moQR`, gỡ `xoaChoRo`.
