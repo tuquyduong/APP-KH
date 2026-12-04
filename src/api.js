@@ -17,13 +17,18 @@ export function luuToken(t) {
   tokenBoNho = t;
   try { localStorage.setItem(KHOA_TOKEN, t); } catch { /* chỉ giữ trong bộ nhớ */ }
 }
+// Đời phiên trong trang này: tăng khi phiên bị xoá (đăng xuất, hết phiên 401) hoặc đặt phiên tạm (xác minh mã) — KHÔNG tăng khi gia hạn / đổi mật khẩu (luuToken).
+// Lệnh tự gửi lại (đổi quà) chụp số này lúc bắt đầu: khác → không gửi bằng phiên đang có (có thể của khách khác vừa đăng nhập).
+let doiPhien = 0;
+export const docDoiPhien = () => doiPhien;
 export function xoaToken() {
+  doiPhien++;
   tokenBoNho = '';
   try { localStorage.removeItem(KHOA_TOKEN); } catch { /* không có gì để xoá */ }
 }
 export const datKhiHetPhien = (f) => { khiHetPhien = f; };
 /** KH-MK-1: token vừa xác minh mã khi CHƯA tạo mật khẩu — chỉ giữ trong bộ nhớ trang (tắt App / rời màn → mất, không vào App khi chưa có mật khẩu). */
-export const datTokenTam = (t) => { tokenBoNho = t; };
+export const datTokenTam = (t) => { doiPhien++; tokenBoNho = t; };
 
 // `duLieu` = nguyên thân lỗi POS (vd `bao_gia` của GIA_DA_DOI, `thu_lai_sau_giay`, `ma` của món hết hàng).
 function loiApi(status, code, error, duLieu = null) {
