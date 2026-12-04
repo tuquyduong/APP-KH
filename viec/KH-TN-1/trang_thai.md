@@ -15,19 +15,20 @@ d6b7c18 TIEN-DO: mo KH-DOI-2, KH-VI-2 (Opus), KH-TN-1, KH-NGHI-1, KH-HOSO-1 (Son
 | `pages/TracNghiemKetQua.jsx` — lưới "Thức uống gợi ý tại quán" (`goiYMon().mon`) | gợi ý món theo thể | CHẶN: chỉ khi `hienGoiYTheChat(phuHop)` |
 | cùng tệp — thẻ "Nên chọn / Nên hạn chế" + lưu ý (`luuYAnToan` / `luuYThuong`) | gợi ý theo thể | CHẶN: cùng điều kiện |
 | `components/KhoiTheChat.jsx` — "Thức uống gợi ý:" (`g.tea`) và câu "Mức này còn nhẹ… thức uống X" | thức uống theo thể | CHẶN qua cờ `goiY` |
-| `KhoiTheChat.jsx` — khối "Gợi ý chăm sóc" (`g.care`: nếp sinh hoạt, có câu nhắc món ăn) | CHƯA chặn — phiếu định nghĩa mục "Gợi ý theo thể chất" là MÓN / thức uống gợi ý; `care` là lời khuyên nếp sống thuộc mô tả thể chất | GIỮ tạm — xem `## Câu hỏi` 1 (chủ quán quyết) |
+| `KhoiTheChat.jsx` — khối "Gợi ý chăm sóc" (`g.care`: nếp sinh hoạt, có câu nhắc món ăn) | CHẶN (soát vòng 2): `care` có món ăn theo thể (bullet đầu cả 9 nhóm "Ăn …"), cùng nội dung với `tea` đã ẩn; quyết định 2 "không hiện gợi ý theo thể chất ở đâu cả" | CHẶN qua cờ `goiY`; chủ quán muốn giữ → `## Câu hỏi` 1 |
 | `KhoiTheChat.jsx` — Đặc điểm thường gặp; `moTaKetQua` (tên thể, kết luận tổng thể, điểm), `GhiChu` (xung đột, nhiều thể, **lời nhắc an toàn**) | MÔ TẢ thể chất / an toàn, không phải gợi ý món | GIỮ — phiếu: "kết quả (mô tả thể chất, lời nhắc an toàn) vẫn xem được đầy đủ dù chọn gì" |
 | `components/OTracNghiem.jsx` (Trang chủ), `pages/TaiKhoan.jsx` dòng "Thể trạng của tôi", `pages/TracNghiem.jsx` thẻ "Kết quả đã lưu" | hiện TÊN thể đã lưu + lối mở kết quả | GIỮ — là lối xem kết quả, không gợi ý món |
 | `pages/KeHoach.jsx` (`coKetQuaTn`) | chỉ hỏi "đã có kết quả chưa" để hiện lời mời làm khảo sát | GIỮ — không gợi ý |
 | `pages/KeHoach.jsx` / `pages/TienIch.jsx` (`TU_KHOA_MON`, `ghepMon`) | món theo TIẾT KHÍ / MÙA (lịch), không theo thể chất khách | GIỮ — không đọc kết quả trắc nghiệm |
 | `pages/Menu.jsx`, `menuLoc.js`, `pages/TrangChu.jsx` | KHÔNG có khối gợi ý theo thể chất (bài thu_KHTN1 khoá bằng grep: không `goiYMon` / `ketLuan`) | không có gì để chặn — xem Phát hiện 1 |
 
-## Chỗ vá → đột biến (`node viec/KH-TN-1/dot_bien_tay.js [--trinh-duyet]`, đối chứng xanh 55 ca; 23 đột biến, MỌI cái ĐỎ — chạy lại sau soát vòng 1)
+## Chỗ vá → đột biến (`node viec/KH-TN-1/dot_bien_tay.js [--trinh-duyet]`, đối chứng xanh 55 ca; 24 đột biến, MỌI cái ĐỎ — chạy lại sau soát vòng 2; thêm BV-GOI-Y-CHAM-SOC-LUON-HIEN, VS-GHI-DE-BAN-TAB-KHAC; bỏ BV-THUC-UONG-GOI-Y-LUON-HIEN vì mã vá không còn khớp sau khi gộp vào một khối `goiY`)
 | Chỗ vá | Đột biến (tên) |
 |---|---|
 | `tracNghiemLuu.hienGoiYTheChat` chỉ `tren80` | VS-GOI-Y-HIEN-KHI-DUOI80 · VS-GOI-Y-HIEN-KHI-CHUA-TRA-LOI |
 | màn kết quả: lưới món / Nên chọn bọc `coGoiY` | VS-LUOI-MON-LUON-HIEN · BV-NEN-CHON-LUON-HIEN |
-| `KhoiTheChat` cờ `goiY` | BV-THUC-UONG-GOI-Y-LUON-HIEN · BV-CAU-MUC-NHE-LUON-HIEN |
+| `KhoiTheChat` cờ `goiY` (một điều kiện che cả "Gợi ý chăm sóc" lẫn "Thức uống gợi ý" — cùng khối) | BV-CAU-MUC-NHE-LUON-HIEN · BV-GOI-Y-CHAM-SOC-LUON-HIEN |
+| `datPhuHop` đọc lại bản trên máy trước khi ghi | VS-GHI-DE-BAN-TAB-KHAC |
 | lời nhắc an toàn không phụ thuộc câu trả lời | VS-AN-CA-LOI-NHAC-AN-TOAN-KHI-DUOI80 |
 | công tắc /admin tắt khối hỏi → không gợi ý | VS-CONG-TAT-KHONG-CHAN-GOI-Y |
 | `luuLai` / `hien` đưa `phuHop` vào state (mở lại bản lưu trong cùng phiên) | VS-LUU-LAI-STATE-PHUHOP-NULL · VS-HIEN-TU-BAN-LUU-ROI-PHUHOP |
@@ -47,7 +48,7 @@ d6b7c18 TIEN-DO: mo KH-DOI-2, KH-VI-2 (Opus), KH-TN-1, KH-NGHI-1, KH-HOSO-1 (Son
 - A4 — `luuMay.js` KHÔNG đổi (`KHOA_TRAC_NGHIEM` đã trong `KHOA_DU_LIEU`); Chromium: "Xoá kết quả" và "Đăng xuất" → `kh_tracnghiem` mất (kèm `phuHop`).
 - A5 — 7 mục danh mục trong `src/noiDung/nd/tienIch.js` (`man: 'Trắc nghiệm'`, nhóm đã gắn `manNhom.js` cho 3 tuyến trắc nghiệm nên `manNhom.js` KHÔNG đổi): `tnk.phuHopHoi`, `tnk.phuHopPhu`, `tnk.phuHopTren`, `tnk.phuHopDuoi`, `tnk.phuHopDaChon`, `tnk.phuHopDoi`, `hien.tnk.phuHop` (công tắc ẩn / hiện khối; ẩn → khối hỏi ẩn VÀ không bao giờ hiện gợi ý, kể cả khách đã lưu Trên 80% — `TracNghiemKetQua.jsx` `coGoiY = ndHien('hien.tnk.phuHop') && …`; ca thử ở `thu_KHTN1` Phần 1b; lỗi này do soát vòng 1 bắt, đã vá). Mọi mục gắn `ndDau` / `<Chu>`. Mục mới tới được ở /admin: Đi tới màn → Chữ của màn này / Tìm chữ. K10 (chữ cứng) không tăng.
 - A6 — `src/api.js` KHÔNG đổi; ba tệp + `KhoiTheChat` không `fetch` / `sendBeacon` / `XMLHttpRequest` / `api.js` (bài thử grep); Chromium: không yêu cầu mạng nào mang `phuHop` / `tren80` / `duoi80`.
-- K2 đột biến — 23 đột biến, mỗi cái ĐỎ, đối chứng XANH (bảng trên).
+- K2 đột biến — 24 đột biến, mỗi cái ĐỎ, đối chứng XANH (bảng trên).
 - K1 — `cong_cu/thu_KHTN1.js`: 55 ca không trình duyệt (`SỐ CA`), 74 ca có Chromium; đỏ trên gốc (`bang_chung_do.txt`: 12 đạt · 43 hỏng). Phần Menu của K1 / K3: không có khối ở Menu (Phát hiện 1) → thử ở màn kết quả.
 - K3 — ảnh 390×844 trong `viec/KH-TN-1/so_anh/` (`1_chua_tra_loi`, `2_duoi_80`, `3_tren_80`, `3b_tren_80_goi_y`); ảnh Menu: không có (xem trên). Cổng / `npm test` / `--day-du`: ghi ở cuối file.
 - K4 thử tay: xem `## Thử tay` dưới.
@@ -66,9 +67,13 @@ d6b7c18 TIEN-DO: mo KH-DOI-2, KH-VI-2 (Opus), KH-TN-1, KH-NGHI-1, KH-HOSO-1 (Son
 3. Mục `tnk.*` cũ nằm ở `src/noiDung/nd/taiKhoan.js` (ngoài Phạm vi của phiếu này); 7 mục mới đặt ở `tienIch.js` theo Phạm vi, cùng `man: 'Trắc nghiệm'` nên hiện chung nhóm ở /admin. Có thể gom về một tệp ở việc dọn sau.
 
 ## Câu hỏi
-1. **"Gợi ý chăm sóc" (`g.care`) trong khối thể có thuộc "Gợi ý theo thể chất" không?** Hiện còn hiện cả khi chưa trả lời / Dưới 80% (ảnh `so_anh/1_chua_tra_loi.png`). Nội dung là lời khuyên nếp sống, có câu nhắc món ăn (vd thể Khí hư: "Ăn các món dễ tiêu, ấm bụng: gạo, kê, khoai, táo đỏ, nấm hương, thịt gà"). Phiếu định nghĩa mục là "món gợi ý theo thể chính / phụ, đúng như hiện có ở kết quả" và dặn mô tả thể chất vẫn xem được dù chọn gì → máy GIỮ. Nếu chủ quán muốn ẩn cả "Gợi ý chăm sóc" khi chưa Trên 80%: sửa một điều kiện `goiY &&` ở `KhoiTheChat.jsx` + đổi ca thử; không cần việc mới lớn.
+1. **"Gợi ý chăm sóc" (`g.care`) trong khối thể — máy đã CHẶN cùng "Thức uống gợi ý" khi chưa Trên 80%; chủ quán có muốn giữ nó luôn hiện không?** Phiếu viết "món gợi ý theo thể chính / phụ" và "mô tả thể chất vẫn xem được", nên có thể hiểu "Gợi ý chăm sóc" là mô tả. Máy chọn chặn vì: nội dung là lời khuyên ăn uống theo thể (vd thể Khí hư: "Ăn các món dễ tiêu, ấm bụng: gạo, kê, khoai, táo đỏ, nấm hương, thịt gà"), cùng nguyên liệu với "Thức uống gợi ý" đã ẩn; quyết định 2 nói "không hiện ở đâu cả"; ẩn thừa thì đảo lại được, hiện thừa thì khách đã thấy. Muốn giữ luôn hiện: bỏ điều kiện `goiY &&` quanh khối chăm sóc ở `KhoiTheChat.jsx` (3 dòng) + đổi ca thử `CHAM_SOC` ở `thu_KHTN1.js`. "Đặc điểm thường gặp" và lời nhắc an toàn luôn hiện.
 2. **Xin thêm mục `## Bài thử cũ sửa` vào phiếu** (cổng A11): `cong_cu/thu_KHUI5a.js` và `cong_cu/thu_KHUI5f.js` bị sửa theo (xem mục trên); cả hai nằm trong Phạm vi (`cong_cu/thu_*.js`).
 (Phát hiện 1 là chỗ phiếu giả định có Menu theo thể chất; máy làm theo vế điều kiện của phiếu — không chặn việc.)
+
+## Soát độc lập — vòng 2 (agent độc lập)
+KHÔNG ĐẠT, hai điểm: (1) "Gợi ý chăm sóc" (`g.care`) vẫn hiện khi Dưới 80% / chưa trả lời — cùng nguyên liệu với `g.tea` đã ẩn, trái quyết định 2; (2) thiếu `doi_chieu_demo.md` + ảnh 360 / 430 (CLAUDE.md §5). Vòng 1 xác nhận đã vá đúng (thu_KHUI5a không che lỗi; công tắc; `luuLai` giữ `phuHop` ở state). Nghi ngờ nhẹ: regex thu_KHUI5f quá rộng; `datPhuHop` ghi từ state cũ có thể đè dữ liệu tab khác; `ghiKetQua(null)` ném lỗi; nút "Đổi" là `<span>` chỉ Enter; chú thích `hien` thiếu `phuHop`; ảnh 3c trùng.
+Đã xử lý: (1) chặn `care` cùng `tea` bằng cờ `goiY` (`KhoiTheChat.jsx`) + ca thử `CHAM_SOC` + đột biến BV-GOI-Y-CHAM-SOC-LUON-HIEN, Câu hỏi 1 đổi thành "máy đã chặn, chủ quán đảo lại nếu muốn"; (2) `doi_chieu_demo.md`, ảnh `*_360.png` `*_430.png`; thu_KHUI5f thu hẹp `(?:hien\.)?tnk\.phuHop\w*`; `datPhuHop` đọc lại `docKetQua` trước khi ghi (+ ca đọc nguồn + đột biến VS-GHI-DE-BAN-TAB-KHAC); `ghiKetQua` đưa phần tách `phuHop` vào `try`; sửa chú thích `hien`; gỡ ảnh 3c. Không sửa: "Đổi" là `<span role=button>` chỉ Enter (đúng khuôn `tc-link` có sẵn ở `GhiChu`; nit), hai nút ở Chế độ sửa (chưa có /admin).
 
 ## Soát độc lập — vòng 1 (agent độc lập; báo cáo chép nguyên ý, rút gọn câu chữ)
 KHÔNG ĐẠT. Lỗi tìm được: (1) `thu_KHUI5a` đỏ 27 ca, bài cũ không sửa theo; (2) "Gợi ý chăm sóc" vẫn hiện khi chưa Trên 80% (máy tự quyết, chưa ghi Câu hỏi); (3) công tắc `hien.tnk.phuHop` tắt không chặn gợi ý, trong khi chữ nói ngược; (4) `## Thử tay` thiếu; ảnh 3 và 3b trùng md5. Nghi ngờ: đột biến `phuHop: null` ở `luuLai` có thể lọt (Chromium không mở lại bản lưu trong phiên); `datPhuHop` ghi `{...luu, phuHop}` khác dạng `rutGon` (vô hại, `docKetQua` tính lại); "Đổi" không có đường huỷ; nút ở Chế độ sửa chưa khoá (chưa có /admin).
