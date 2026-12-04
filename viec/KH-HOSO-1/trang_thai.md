@@ -38,8 +38,8 @@
 | A6 canTuPos | ca A6; `thu_KHKHOP1` xanh trong `npm test` |
 | K1 bài mới | `thu_KHHOSO1` 78 đạt (Chromium) / 22 (không trình duyệt), đỏ trên gốc |
 | K2 đột biến ≥ 5 | bảng trên, 9/9 |
-| K3 `npm test` | 82 đạt · 0 hỏng (lần 2, sau đổi khoá hs.em.go*). Ảnh 390×844: `so_anh/hoso_tat_*`, `hoso_bat_*`, `hoso_loi-email_390`, `hoso_hoi-xoa-email_390` |
-| K3 `--day-du`, cổng `chay`, `HEAD ĐÃ KIỂM` | xem phần cuối |
+| K3 `npm test` + `--day-du` | `--day-du` 85 đạt · 0 hỏng (lần cuối, sau soát vòng 2). Ảnh 390×844 (chụp lại sau vòng sửa 2): `so_anh/hoso_tat_*`, `hoso_bat_*`, `hoso_loi-email_390`, `hoso_hoi-xoa-email_390` |
+| K3 cổng `tinh` + `chay`, `HEAD ĐÃ KIỂM` | xem mục "Cổng" ở cuối file |
 | K4 thử tay | CHƯA — để chủ quán sau khi bật công tắc (~12.12) |
 
 ## Câu hỏi
@@ -59,3 +59,23 @@ Báo cáo nguyên văn rút gọn các LỖI TÌM ĐƯỢC:
 4. `const Loi` định nghĩa trong thân hàm render → **đã sửa:** `LoiO` ngoài hàm; `khiLoi` viết lại bằng bảng mã → ô; thêm: chip giới tính tắt khi hộp hỏi xoá email mở (ca `hoi-xoa-khoa-chip`).
 Nghi ngờ đã ghi nhận: ca tĩnh của phần 1 chủ yếu là marker nguồn (bằng chứng động nằm ở phần Chromium theo CLAUDE.md §9); `.pf-xn` không có luật CSS riêng (giống ô Ngày sinh cũ); `hs.gt.nhan` là label không gắn control (a11y nhẹ, chưa làm).
 BÀI HỌC của agent: thẻ sửa có state cục bộ phải hiển thị hồ sơ POS khi chưa gõ; component con không định nghĩa trong thân hàm render; mô tả "chỉ gợi ý" phải khớp hành vi.
+
+## Soát độc lập vòng 2 (04.12) — KHÔNG ĐẠT chỉ vì thủ tục, đã sửa
+Agent xác nhận 4 sửa vòng 1 đúng, không lỗi hành vi mới (78 đạt Chromium, 22 đạt không trình duyệt). LỖI TÌM ĐƯỢC: (1) thiếu `viec/KH-HOSO-1/doi_chieu_demo.md` (CLAUDE.md §5) → **đã lập**; (2) ảnh `hoso_hoi-xoa-email_390` cũ (chip nay mờ khi hộp hỏi mở) → **đã chụp lại cả bộ**; (3) số liệu cũ ở `bang_chung_do.txt` / `trang_thai.md` → **đã sửa** (78 đạt, 9/9, 85).
+NGHI NGỜ đã xử lý: cờ `loiEm` / `loiGt` giờ reset khi lưu xong; tra mã lỗi bằng bảng (rủi ro khoá kế thừa `constructor`) → viết lại `if / else if`. Còn lại, chấp nhận: POS trả `khach` thiếu khoá `email` (lệch hợp đồng v30) thì `gopToi` giữ email cũ; quầy xoá email đúng lúc hộp hỏi xoá đang mở (rất hiếm); `hs.gt.nhan` là `<label>` không gắn control (a11y nhẹ).
+Đột biến chạy lại sau vòng sửa 2: đối chứng 78/78 XANH, 9/9 ĐỎ.
+
+## Phát hiện (bổ sung)
+5. Demo (`app_kh_demo.html:3939-3940`) đặt Email + Giới tính (chỉ Nữ / Nam, `.pf-chips.sm`) TRONG thẻ "Thông tin"; App làm thẻ riêng "Thông tin thêm", 4 lựa chọn theo phiếu mục 1 + công tắc. Khác demo vì phiếu (chủ quán duyệt 03.12), không thuộc (a)–(e) của CLAUDE.md §5 → chat App KH xác nhận khi so ảnh lần cuối (ghi ở `doi_chieu_demo.md`). Chữ demo "Điền sẵn cho bài trắc nghiệm thể trạng" chưa làm.
+6. Phiếu việc có giao diện mới nên ghi sẵn dòng "lập `doi_chieu_demo.md`" (CLAUDE.md §5) — phiếu KH-HOSO-1 không nhắc, máy tự bổ sung sau soát.
+
+## Bài học (bước 11)
+Sự cố của việc: (1) lệnh bị người gác chặn khi chạy bài thử có chữ `kh_token` (B-BIMAT-CHU) → commit trước rồi chạy; `sed -i` (SED-I), `cd` giữa lệnh (B-CD-VITRI), `a | b > file` (B-PHANTICH) → dùng Edit / lệnh đơn; (2) `npm test` đỏ ở `thu_KHADMIN1` D7 vì khoá `hs.em.xoa*` khớp mẫu "khoá xoá" mà `quanTri.js` (ngoài Phạm vi) chưa khai; (3) soát vòng 1 bắt 4 lỗi (ô cũ khi POS đổi, sơ bộ chặn hẳn, component trong hàm render, ghi chú trỏ phần chưa có), vòng 2 bắt thiếu `doi_chieu_demo.md` + ảnh / số liệu cũ; (4) soát kế hoạch bắt hai phép kiểm của `thu_KHND3c` sẽ đỏ.
+| Bài | Ngăn | Lý do |
+|---|---|---|
+| Thẻ sửa có state cục bộ khởi tạo MỘT lần từ dữ liệu POS → ô cũ + nút Lưu mở oan + ghi đè bản của quầy khi POS đổi giữa chừng | KHOÁ (đã làm trong Phạm vi: ca `ho-doi-ngoai` đỏ trước sửa, đột biến VS-O-CU-KHI-POS-DOI) + NGUYÊN TẮC (đề xuất, ngoài Phạm vi) | Đề xuất mục K4 mới trong `KHUON_LOI.md` (còn 102 dòng trống): "Đã gây: KH-HOSO-1 vòng 1 — ô email cũ, bấm Lưu ghi đè email quầy vừa sửa. Dấu hiệu: `useState(ho.x)` trong thẻ có nút Lưu mở theo so sánh với `ho`. Chặn: state = chữ ĐÃ GÕ (null = chưa đụng), hiện `ho` khi chưa gõ; ca thử 'POS đổi giữa chừng' (`t.clock.fastForward` 6 phút)". Cùng khuôn còn ở `SuaTen` / `DiaChi` / `NgaySinh` (luôn gửi giá trị đang hiển thị nên không mở nút oan, nhưng ô vẫn cũ) — đề xuất việc HOC-<n> rà |
+| Việc có giao diện mới thiếu `doi_chieu_demo.md` (CLAUDE.md §5) vì phiếu không nhắc | KHOÁ (đề xuất, ngoài Phạm vi) | Phép kiểm chung trong `kiem_tra_truoc_khi_giao.js` / bài thử: mỗi `viec/<MÃ>/` có `so_anh/` thì phải có `doi_chieu_demo.md`; hoặc mẫu phiếu có sẵn dòng nghiệm thu. Ca đỏ: thư mục có `so_anh/` mà không có `doi_chieu_demo.md` |
+| Mô tả "chỉ gợi ý" trong kế hoạch lệch hành vi (chặn hẳn) | BỎ | Một lần; soát vòng 1 bắt, đã có ca `so-bo-hai-lan` khoá lại |
+| Khoá chữ đặt tên chứa `xoa` bị D7 coi là nút xoá | BỎ (đã ghi Phát hiện 1) | Việc sau thêm vào `NUT_KHOA_KHI_SUA`; không thêm luật mới |
+| `trang_thai.md` trỏ "xem phần cuối" khi chưa có phần cuối | BỎ | Lỗi quy trình một lần; bước 10 / 11 đã yêu cầu ghi |
+Dọn: `KHUON_LOI.md` 18 dòng (≤ 120); chưa có lời dặn nào có phép kiểm thay thế để đề xuất xoá.

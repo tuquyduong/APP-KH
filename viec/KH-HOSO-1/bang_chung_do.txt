@@ -12,8 +12,9 @@
   KHONG_TRINH_DUYET=1 → 24 đạt · 1 hỏng (ca tĩnh "A2 (KH-HOSO-1 mục 4) danh mục: câu dưới ô ngày sinh là câu mới…")
   có Chromium         → (bản trước khi thêm ca tĩnh) 89 đạt · 3 hỏng (A2 [360] [390] [430])
 
-== Sau khi vá (code HEAD): thu_KHHOSO1 73 đạt · 0 hỏng (Chromium) · thu_KHSINH1 / thu_KHND3c xanh · npm test 82 đạt · 0 hỏng ==
-Đột biến tay (viec/KH-HOSO-1/dot_bien_tay.js): đối chứng xanh (73 đạt · 0 hỏng); VS-CONG-TAC-MAC-DINH-BAT, VS-GUI-EMAIL-KHI-TAT, VS-GUI-CA-HAI-KHOA, VS-MAT-O-KHI-LOI, VS-LUU-EMAIL-VAO-MAY, BV-BO-HOI-XOA-EMAIL, BV-BO-CONG-TAC-O-HOSO đều ĐỎ — 7/7 bị bắt.
+== Sau khi vá (code HEAD, sau 2 vòng soát): thu_KHHOSO1 78 đạt · 0 hỏng (Chromium) · thu_KHSINH1 / thu_KHND3c xanh · --day-du 85 đạt · 0 hỏng ==
+Vòng sửa 1 (soát độc lập): 4 ca MỚI đỏ trên code chưa sửa vòng 1 — 'ho-doi-ngoai' ×2, 'so-bo-hai-lan', 'hoi-xoa-khoa-chip' (74 đạt · 4 hỏng), xanh sau sửa (78 đạt).
+Đột biến tay (viec/KH-HOSO-1/dot_bien_tay.js): đối chứng xanh (78 đạt · 0 hỏng); VS-CONG-TAC-MAC-DINH-BAT, VS-GUI-EMAIL-KHI-TAT, VS-GUI-CA-HAI-KHOA, VS-MAT-O-KHI-LOI, VS-LUU-EMAIL-VAO-MAY, VS-O-CU-KHI-POS-DOI, VS-SO-BO-CHAN-HAN, BV-BO-HOI-XOA-EMAIL, BV-BO-CONG-TAC-O-HOSO đều ĐỎ — 9/9 bị bắt.
 
 (Số ca khi chạy với KHONG_TRINH_DUYET=1 — đúng số GitHub đếm.)
 SỐ CA cong_cu/thu_KHHOSO1.js: 22
