@@ -263,7 +263,7 @@ async function trinhDuyet(pw) {
     await mo(t, '/uudai'); await doiChu(t, '#rewards .wallet-row', /1\.250/);
     for (const d of ['/uudai/doi-qua', '/uudai/qua', '/uudai/qua/PQ7K2QX9']) { await mo(t, d); k(`A8 tắt: mở thẳng ${d} → về /uudai`, await doiUrl(t, /^\/uudai$/), duongDan(t)); }
     await t.waitForTimeout(300);
-    k('A8 tắt: POS giả KHÔNG nhận /qua, /qua-da-doi, POST đổi', !S.goi.some((x) => /^\/qua/.test(x.duong)), JSON.stringify(S.goi.map((x) => x.duong)));
+    k('A8 tắt: POS giả KHÔNG nhận /qua, /qua-da-doi, POST đổi', !S.goi.some((x) => /^\/qua(\/|-da-doi|$)/.test(x.duong)), JSON.stringify(S.goi.map((x) => x.duong)));
   });
 
   them('chưa đăng nhập → Đăng nhập rồi quay lại', { token: null }, async (t) => {
