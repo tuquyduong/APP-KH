@@ -1,8 +1,8 @@
 {
   "he": "APP-KH",
   "tep_nay_thuoc_ve": "Kho App KH (tuquyduong/APP-KH · Cloudflare · tuquyduong.com) — dat o goc, ngang hang package.json",
-  "phien_ban_so": 82,
-  "cap_nhat": "2026-12-03",
+  "phien_ban_so": 83,
+  "cap_nhat": "2026-12-04",
   "cach_dung": "Nguon su that duy nhat ve tien do App KH. May khong ghi so: chu quan ghi bang script chat soan (kiem dung phien_ban_so truoc khi ghi). Viec phia POS ghi o TIEN_DO_POS.json kho POS.",
   "viec": [
     {
@@ -498,12 +498,13 @@
       "ma": "KH-THU-2",
       "loai": "Th",
       "model": "Sonnet",
-      "trang_thai": "dang_mo",
+      "trang_thai": "xong",
       "phu_thuoc": [],
       "ten": "Bai thu khong phu thuoc lich su git: thu_KHND3e B1 so moc git -> do tren goc cua cong (git archive khong co .git); doc tep / hang so thay vi git log",
-      "ghi_chu": "13.11 tu Cau hoi 4 cua KH-THE-1 (chat thu cong: \"## Bai thu cu sua\" doi ban goc xanh tren PR -> khong dung duoc); gom them bai nao goi git trong cong_cu/thu_*.js | 01.12 them: khung thu chung (thu_KHMUA1b.dungMay, thu_KHMK1) chi nap CSS o main.jsx, khong nap CSS do trang / component nhap (the_hang.css, vi_tien.css…) -> anh pin-bat-buoc_*.png man \"Da nap\" mat kieu (App that dung) -> nap CSS trang trong khung thu | 03.12 chu quan 13:02 mo lan A (thu POS 03122026): bo git khoi thu_KHND3e B1 + khung thu nap du CSS trang; chi cong_cu/** | MO (Sonnet), phieu o viec/KH-THU-2/",
-      "ngay": "2026-12-03",
-      "han": "2026-12-04"
+      "ghi_chu": "13.11 tu Cau hoi 4 cua KH-THE-1 (chat thu cong: \"## Bai thu cu sua\" doi ban goc xanh tren PR -> khong dung duoc); gom them bai nao goi git trong cong_cu/thu_*.js | 01.12 them: khung thu chung (thu_KHMUA1b.dungMay, thu_KHMK1) chi nap CSS o main.jsx, khong nap CSS do trang / component nhap (the_hang.css, vi_tien.css…) -> anh pin-bat-buoc_*.png man \"Da nap\" mat kieu (App that dung) -> nap CSS trang trong khung thu | 03.12 chu quan 13:02 mo lan A (thu POS 03122026): bo git khoi thu_KHND3e B1 + khung thu nap du CSS trang; chi cong_cu/** | MO (Sonnet), phieu o viec/KH-THU-2/ | chat soat cuoi 04.12: cong tinh + chay DAT, --day-du cay main + ADMIN-2 + THU-2 0 hong | Gop PR #57 (47473ee)",
+      "ngay": "2026-12-04",
+      "han": "2026-12-04",
+      "commit": "47473ee"
     },
     {
       "ma": "KH-KHOP-1",
@@ -1124,14 +1125,15 @@
       "ma": "KH-ADMIN-2",
       "loai": "Th",
       "model": "Sonnet",
-      "trang_thai": "dang_mo",
+      "trang_thai": "xong",
       "phu_thuoc": [
         "KH-ADMIN-1"
       ],
-      "ngay": "2026-12-02",
+      "ngay": "2026-12-04",
       "han": "2026-12-04",
       "ten": "Che do sua toi duoc MOI muc: \"Chu cua man nay\" theo man dang dung (manNhom.js) + o Tim chu toan danh muc; sua hien thi bang (dau bang dung yen, chu gia tri nho)",
-      "ghi_chu": "02.12 19:20 chu quan khong tim thay muc Ho tro (SDT / Zalo / email) o /admin; nhom \"Ho tro\" 0 but | truoc khai truong | MO (Sonnet), phieu o viec/KH-ADMIN-2/"
+      "ghi_chu": "02.12 19:20 chu quan khong tim thay muc Ho tro (SDT / Zalo / email) o /admin; nhom \"Ho tro\" 0 but | truoc khai truong | MO (Sonnet), phieu o viec/KH-ADMIN-2/ | chat soat cuoi 04.12: cong tinh + chay DAT, --day-du cay main + ADMIN-2 + THU-2 0 hong | Gop PR #58 (97c2f39)",
+      "commit": "97c2f39"
     },
     {
       "ma": "KH-IOS-WEB-4",

@@ -47,6 +47,9 @@
   trống = dùng lời quầy (không đổi gì khi chưa gõ); chữ POS gửi trong dữ liệu (`thong_bao_tien_ve`, `ly_do_huy`, tin báo đơn) là CHU-KHACH-1 ở Cài đặt POS (T6 11.12) — không làm trùng.
   KH-SUA-2 (Sonnet) 21 mục lỗi nhỏ; hoãn (14)(21); (19) chờ chủ quán. KH-UI-4 (Opus) màn rộng ≥ 1024 px theo mẫu 29.10, tệp CSS mới, gộp SAU lô CN 06.12.
   Nhóm danh mục mới của các việc này gắn `manNhom.js` lúc gộp (KH-ADMIN-2 chưa gộp).
+- **04.12 — Chat soát cuối KH-ADMIN-2 + KH-THU-2 ĐẠT:** cổng tinh + chay (KHONG_TRINH_DUYET=1) cả hai (ADMIN-2 sau commit PHIEU bản 2 thêm "## Bài thử cũ sửa"
+  thu_KHADMIN1 D5, chủ quán duyệt Câu hỏi 1); cây gộp main + ADMIN-2 + THU-2 `--day-du` Chromium 0 hỏng. Từ nay `src/noiDung/manNhom.js` có ở main: mọi nhóm / tuyến mới gắn ở đây
+  (CLAUDE.md §11); chat soát thay gắn thêm nhóm Ví + Bảng chọn gói nạp cho tuyến menu (ô Nạp tiền NAP-2); việc đang làm ghi "Gắn manNhom khi gộp" (CHU-MA-1, CAI-1, UI-4, WEB-2) → chat gắn lúc gộp.
 
 ## 01.12.2026
 - **App iPhone (KH-IOS, chủ quán chốt "1a 2a 3a" thư `thiet_ke/trao_doi/TRA_LOI_APPKH_IOS_01122026.md`; nộp Apple T2 07.12):** App KH làm 4 việc — KH-IOS-WEB-1 (khung `src/iphone.js` theo hợp đồng cầu nối v1, nhắc việc trên máy, link ngoài, không sw / không /admin trong khung; GỘP tối CN 06.12 cùng POS), KH-IOS-WEB-2 (xoá tài khoản +
