@@ -20,14 +20,14 @@ Phần 2 — Chromium: ✗ hết giờ chờ câu hỏi "Bạn cảm thấy kế
 
 Trên code ĐÃ VÁ:
   KHONG_TRINH_DUYET=1 node cong_cu/thu_KHTN1.js → 55 đạt · 0 hỏng
-  node cong_cu/thu_KHTN1.js (có Chromium)        → 74 đạt · 0 hỏng
+  node cong_cu/thu_KHTN1.js (có Chromium)        → 77 đạt · 0 hỏng (sau soát vòng 3: +3 ca hai tab / làm lại chưa lưu)
 
-SỐ CA thu_KHTN1: 55
+SỐ CA cong_cu/thu_KHTN1.js: 55
 
 --- Bài thử CŨ phải sửa theo (soát vòng 1 bắt; xem trang_thai.md › Bài thử cũ sửa) ---
 cong_cu/thu_KHUI5a.js trên code ĐÃ VÁ, CHƯA sửa bài: 330 đạt · 27 hỏng (hienTu không có phuHop → màn không còn "Nên chọn"/lưới món; regex rutGon cũ)
 cong_cu/thu_KHUI5a.js sau khi sửa (phuHop mặc định tren80, regex rutGon mới): 357 đạt · 0 hỏng
 cong_cu/thu_KHUI5f.js trên code ĐÃ VÁ, CHƯA sửa bài (có Chromium): 174 đạt · 1 hỏng (F4 "mục thừa": 7 khoá tnk.phuHop* / hien.tnk.phuHop trong tienIch.js)
 cong_cu/thu_KHUI5f.js sau khi sửa (cho phép (hien.)tnk.*), KHONG_TRINH_DUYET=1: 84 đạt · 0 hỏng
-SỐ CA thu_KHUI5a: 357
-SỐ CA thu_KHUI5f: 84
+SỐ CA cong_cu/thu_KHUI5a.js: 357
+SỐ CA cong_cu/thu_KHUI5f.js: 84
