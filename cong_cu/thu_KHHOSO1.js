@@ -190,6 +190,16 @@ async function trinhDuyet(pw) {
     });
   }
 
+  // TẮT mà POS đã có email / giới tính (phiếu mục 3): đọc đúng, không vỡ, không hiện
+  await ca('tat-co-du-lieu', { pos: { khach: { email: 'a@b.vn', gioi_tinh: 'nu' } } }, async (t, S) => {
+    await mo(t);
+    const chu = await t.locator('.phone').innerText();
+    k('A3 [TẮT, POS đã trả email + gioi_tinh] Hồ sơ vẽ đủ 5 thẻ, không hiện email, không có ô email', JSON.stringify(await tieuDe(t)) === JSON.stringify(['Quán gọi bạn là', 'Thông tin', 'Ngày sinh', 'Giao hàng', 'Bảo mật']) && !/a@b\.vn/.test(chu) && (await t.locator(EM).count()) === 0, JSON.stringify(await tieuDe(t)));
+    await t.locator('#ten-toi').fill('Linh B');
+    await t.getByRole('button', { name: 'Lưu tên' }).click(); await t.waitForTimeout(400);
+    k('A3 [TẮT, POS đã trả email] lưu tên → thân PUT chỉ { ten }, không mang email / gioi_tinh về POS', puts(S).length >= 1 && puts(S).every((g) => !('email' in g.than) && !('gioi_tinh' in g.than)), goiLuu(S));
+  });
+
   // CÔNG TẮC BẬT: hai ô hiện, lưu đúng khoá đã sửa
   for (const rong of [360, 390, 430]) {
     await ca(`bat-${rong}`, { rong, bat: true }, async (t, S) => {
