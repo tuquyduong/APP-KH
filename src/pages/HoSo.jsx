@@ -155,8 +155,8 @@ function ThongTinThem({ ho, doi }) {
       </div>
       {hoi ? (
         <div className="pf-xn">
-          <div className="pf-note" {...ndDau('hs.em.xoaHoi')}>{nd('hs.em.xoaHoi', { email: ho.email })}</div>
-          <div className="hq-btns"><button type="button" className="hq-b" disabled={s.dang} onClick={gui} {...ndDau('hs.em.xoa')}>{nd('hs.em.xoa')}</button><button type="button" className="hq-b ghost" onClick={() => { datEm(ho.email || ''); datHoi(false); }} {...ndDau('hs.em.giu')}>{nd('hs.em.giu')}</button></div>
+          <div className="pf-note" {...ndDau('hs.em.goHoi')}>{nd('hs.em.goHoi', { email: ho.email })}</div>
+          <div className="hq-btns"><button type="button" className="hq-b" disabled={s.dang} onClick={gui} {...ndDau('hs.em.go')}>{nd('hs.em.go')}</button><button type="button" className="hq-b ghost" onClick={() => { datEm(ho.email || ''); datHoi(false); }} {...ndDau('hs.em.giu')}>{nd('hs.em.giu')}</button></div>
         </div>
       ) : (
         <div className="hq-btns">

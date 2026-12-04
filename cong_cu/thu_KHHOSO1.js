@@ -19,7 +19,7 @@ const thu = async (ten, f) => { try { await f(); } catch (e) { k(`${ten} dừng 
 
 const CAU_SINH = 'Ngày sinh — để Tứ Quý Đường gửi bạn món quà sinh nhật dành riêng cho bạn. Ngày sinh chỉ nhập một lần và không thay đổi được sau đó, bạn vui lòng nhập thật chính xác. Khi nhận quà, quán sẽ nhờ bạn cho xem giấy tờ có ngày sinh — chỉ để quà đến đúng tay bạn.';
 const CONG_TAC = 'hien.hoso.thongTinThem';
-const KHOA_MOI = ['hs.tt.t', 'hs.em.nhan', 'hs.em.goiY', 'hs.em.sai', 'hs.gt.nhan', 'hs.gt.nu', 'hs.gt.nam', 'hs.gt.khac', 'hs.gt.khongNoi', 'hs.gt.bo', 'hs.gt.loi', 'hs.tt.nut', 'hs.tt.daLuu', 'hs.em.xoaHoi', 'hs.em.xoa', 'hs.em.giu'];
+const KHOA_MOI = ['hs.tt.t', 'hs.em.nhan', 'hs.em.goiY', 'hs.em.sai', 'hs.gt.nhan', 'hs.gt.nu', 'hs.gt.nam', 'hs.gt.khac', 'hs.gt.khongNoi', 'hs.gt.bo', 'hs.gt.loi', 'hs.tt.nut', 'hs.tt.daLuu', 'hs.em.goHoi', 'hs.em.go', 'hs.em.giu'];
 
 const MENU = { success: true, data: [
   { ma: 'TLB', ten: 'Trà Lục Bảo', nhom: 'Trà Đông Y', gia: 30000, con_hang: true, ton_cu: false, ton_luc: null, gia_hang: [] },
@@ -43,7 +43,7 @@ const BAT = JSON.stringify({ so_ban: 9, gia_tri: { [CONG_TAC]: true } });
     const xau = ['', '   ', 'abc', '@b.vn', 'a@', 'a@@b', 'a@b@c', 'a b@c.vn', 'a'.repeat(115) + '@b.com', null, undefined, 123];
     k('A1 emailSoBo: một @, có chữ hai bên, ≤ 120 ký tự → đúng', tot.every((s) => f(s) === true), tot.filter((s) => f(s) !== true).join('|'));
     k('A1 emailSoBo: trống, thiếu @, hai @, trống một bên, có cách, > 120, không phải chuỗi → sai', xau.every((s) => f(s) === false), xau.filter((s) => f(s) !== false).map(String).join('|'));
-    k('A1 có bước hỏi lại khi xoá email (hs.em.xoaHoi / hs.em.xoa / hs.em.giu trong HoSo.jsx)', ['hs.em.xoaHoi', 'hs.em.xoa', 'hs.em.giu'].every((x) => hs.includes(`'${x}'`)));
+    k('A1 có bước hỏi lại khi xoá email (hs.em.goHoi / hs.em.go / hs.em.giu trong HoSo.jsx)', ['hs.em.goHoi', 'hs.em.go', 'hs.em.giu'].every((x) => hs.includes(`'${x}'`)));
     k('A1 xoá email gửi `email: null` (không gửi chuỗi rỗng)', /email: [^}]*\|\| null/.test(hs));
   });
 
