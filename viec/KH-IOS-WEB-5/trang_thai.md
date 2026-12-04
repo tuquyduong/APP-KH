@@ -34,3 +34,31 @@ A5: **không có chữ mới** cho khách (khungNhin.js chỉ có chú thích; c
   `window.dispatchEvent(new Event('pageshow'))` ở `sceneWillEnterForeground`. Cách dựng lại: TestFlight → Đăng nhập → về màn hình chính → mở lại ×5; chụm phóng → về nền → mở lại.
   Chat App KH soạn `thiet_ke/trao_doi/YEU_CAU_APPKH_GUI_IOS_*.md` (ngoài Phạm vi việc này).
 - Bộ đột biến tay in dòng đối chứng bằng nhãn "✗ SÓT" rồi "(đối chứng XANH — đúng)" — nhãn dễ đọc nhầm; chỉ là chữ in, kết quả đúng.
+
+## Soát độc lập — vòng 1 (agent /ra-soat, nguyên văn)
+```
+KHÔNG ĐẠT
+LỖI TÌM ĐƯỢC:
+- src/khungNhin.js:20-22 + 30-31 — Thẻ meta có thể kẹt vĩnh viễn ở maximum-scale=1: hàm gắn vào CẢ visibilitychange lẫn pageshow; hai lần gọi nối nhau trước khi
+  iOS hạ scale → lần hai đọc goc = nội dung ĐÃ có maximum-scale=1, hẹn giờ thứ hai ghi đè lại bản đó (dựng lại bằng node: gọi 2 lần với scale 1.2 → cuối
+  "…, maximum-scale=1"). Trái QĐ2 và Câu hỏi 2. Bài thử không có ca gọi hai lần. — K4/K5 + K3.
+- src/khungNhin.js:16-17 — Chỉ chuẩn lại window.scrollX, không xét vùng cuộn thật (.screens{overflow-y:auto} → overflow-x auto): lệch ở .screens.scrollLeft không
+  được phát hiện / kéo về. — K4.
+- cong_cu/thu_KHIOSWEB5.js:169 + ra_soat.md:5 — "Chữ 130 %" gần như không đo gì: chỉ html{font-size:130%}, CSS có 4 chỗ rem / 553 chỗ font-size px → 129/258 ô là
+  bản lặp của 100 %. — K3 + K1.
+- trang_thai.md — thiếu phần K3 của phiếu (npm test, --day-du, cổng tinh + chay, HEAD ĐÃ KIỂM) và thao tác thử tay. — Nghiệm thu / K1.
+- ke_hoach.md:15,21, ra_soat.md:61 — khẳng định "iOS bỏ phóng" khi tạm đặt maximum-scale=1 không có căn cứ (không có WebKit; ca Chromium chỉ kiểm thuộc tính meta;
+  WKWebView tuỳ ignoresViewportScaleLimits). — K1.
+NGHI NGỜ: trợ năng — khách cố ý chụm phóng rồi rời App lấy mã Zalo sẽ mất phóng mỗi lần quay lại (cả web thường khi đổi tab); QĐ2 / Cấm — đặt maximum-scale lúc chạy
+  là đường vòng quanh "chờ chủ quán duyệt"; bộ đo A1 nhìn chung nghiêm túc (thẻ tự kiểm 6/6, đột biến bắt) nhưng nenTrangTri cũng miễn .cms-lop, chờ 350 ms, quét
+  không bao giờ đỏ trên gốc; A3 tĩnh chỉ marker ở GitHub; không quét /admin; ke_hoach ghi 252 ca, ra_soat có dòng thừa "258 43".
+K4: visibilitychange 8 chỗ khác — không xung đột; touch-action bang_ngay.css:4,41 giao với manipulation vẫn none / pan-y; meta viewport 1 chỗ; portal đều vào .phone.
+  Chưa xử lý: cuộn ngang trong .screens, gọi đôi visibilitychange + pageshow.
+K5: chạm đúp không chặn bấm; chụm vẫn được (trừ lỗi kẹt); cuộn dọc không đụng; mở / quay lại khi không lệch: không làm gì; /admin không ảnh hưởng.
+Tiền: không đụng. dist/: không có (P1 đạt).
+NGHIỆM THU: 6/9 · thiếu: A1 (chữ to thật, WebKit, /admin), A4 (chưa có thư YEU_CAU_APPKH_GUI_IOS_* — một phần), K3 (npm test / --day-du / cổng / HEAD ĐÃ KIỂM), K4 (thử tay).
+CHƯA SOÁT ĐƯỢC: WebKit / WKWebView thật (meta có hạ scale không; có phát visibilitychange / pageshow không); nguyên nhân thật IMG_7729; npm test / --day-du / cổng.
+BÀI HỌC: KHOÁ — hàm gắn nhiều sự kiện / "đổi tạm rồi trả lại" bằng hẹn giờ phải có ca gọi hai lần liên tiếp, kiểm trạng thái cuối = gốc. NGUYÊN TẮC — "đổi tạm rồi
+  trả lại" chụp bản gốc MỘT lần ở mức mô-đun; giả "chữ to" bằng html{font-size} vô nghĩa khi CSS dùng px. KHOÁ — trang_thai.md phải có HEAD ĐÃ KIỂM + kết quả
+  npm test / --day-du / cổng mới được báo xong.
+```

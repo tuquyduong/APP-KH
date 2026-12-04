@@ -12,7 +12,7 @@
 ## Phần 1 — quét tràn ngang (A1)
 - A: bài quét Chromium mọi tuyến × 360/390/430 × chữ 100/130 (một máy mỗi cỡ, song song) — chỉ sửa chỗ tràn THẬT. ~150 dòng thử.
 - B: thêm luật chung `overflow-x:hidden` cho html/body "phòng xa" — 1 dòng nhưng giấu lỗi (phần tử vẫn bị cắt) và có thể đổi `position:sticky`. LOẠI.
-- Kết quả quét trên gốc (bb4f0b1): 0 / 252 ca tràn (Chromium; WebKit không có ở máy) → KHÔNG sửa CSS màn nào (Cấm: không dịch bố cục màn đang đúng).
+- Kết quả quét trên gốc (bb4f0b1): 0 / 252 ca tràn (Chromium; bộ lọc lúc đó sai — soát kế hoạch bắt; bản cuối 0 / 258, xem ra_soat.md; WebKit không có ở máy) → KHÔNG sửa CSS màn nào (Cấm: không dịch bố cục màn đang đúng).
 
 ## Phần 2 — khoá chạm đúp phóng (A2)
 - A: `html{ touch-action:manipulation; -webkit-text-size-adjust:100%; text-size-adjust:100% }` ở `giaoDien.css` — 1 luật. Chụm hai ngón VẪN phóng được (trợ năng).
@@ -20,13 +20,13 @@
 
 ## Phần 3 — chuẩn lại khung nhìn khi quay lại từ nền (A3)
 - A: `src/khungNhin.js` (~30 dòng): `khungNhinLech({scrollX, scale})` thuần; `chuanLaiKhungNhin(win, doc)` — lệch thì `scrollTo(0, y)`; đang phóng thì tạm thêm
-  `maximum-scale=1` vào thẻ meta (iOS bỏ phóng) rồi trả lại nguyên nội dung cũ sau ~100 ms; `theoDoiKhungNhin()` nghe `visibilitychange` + `pageshow`. `main.jsx` gọi 1 lần.
+  `maximum-scale=1` vào thẻ meta (cách hay dùng để iOS bỏ phóng — chưa đo trên WebKit) rồi trả lại nội dung GỐC (chụp một lần ở mức mô-đun — soát vòng 1) sau ~100 ms; `theoDoiKhungNhin()` nghe `visibilitychange` + `pageshow`. `main.jsx` gọi 1 lần.
 - B: gắn vào `useEffect` của `App.jsx` (đã có một `visibilitychange`) — trộn việc quảng cáo với việc khung nhìn, không thử thuần được. LOẠI.
 
 ## Ca thử ↔ nghiệm thu
 | Nghiệm thu | Ca trong `cong_cu/thu_KHIOSWEB5.js` |
 |---|---|
-| A1 | "danh sách quét phủ MỌI trang của duongDan.js"; 252 ca `A1 [màn cỡ chữ] không tràn ngang`; bảng `ra_soat.md` |
+| A1 | "danh sách quét phủ MỌI trang của duongDan.js"; 258 ca `A1 [màn cỡ chữ] không tràn ngang`; bảng `ra_soat.md` |
 | A2 | 3 ca tĩnh `A2 html{…}` + `A2 Chromium: html có touch-action: manipulation` + `A2 index.html KHÔNG bị đổi` |
 | A3 | 12 ca `khungNhinLech`, 6 ca `chuanLaiKhungNhin` (máy giả), 2 ca chỗ gọi, 3 ca Chromium (lệch → chuẩn lại; bình thường → không làm gì) |
 | A4 | `ra_soat.md` + `trang_thai.md ## Phát hiện` (phần Swift) |
