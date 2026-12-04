@@ -1,0 +1,47 @@
+KH-VI-2 — bằng chứng bài thử ĐỎ trên code gốc (aafdd49 = commit PHIEU: KH-VI-2), XANH trên code đã vá.
+Cách chạy gốc: git archive aafdd49 → thư mục nháp, chép bản CUỐI của hai bài thử vào cong_cu/, node_modules nối tới kho; KHONG_TRINH_DUYET=1 (đúng như GitHub).
+
+== cong_cu/thu_KHVI2.js trên GỐC (KHONG_TRINH_DUYET=1) ==
+  ✗ nạp src/quaChaoMung.js  — Cannot find module '…/src/quaChaoMung.js'
+  ✗ A1 docQua hợp lệ → { soTien, hetHan }
+  ✗ A1 docQua trường hỏng / thiếu / không nguyên / ≤ 0 / sai dạng giờ VN → null (không số bịa)
+  ✗ A1 còn đúng 30 ngày → 30 ngày 0 giờ, ngayTron 30
+  ✗ A1 29 ngày 23 giờ 59 phút → 29 ngày 23 giờ (làm tròn xuống), ngayTron 30
+  ✗ A1 3 giờ 30 phút → 0 ngày 3 giờ, ngayTron 1
+  ✗ A1 59 phút → 0 ngày 0 giờ, ngayTron 1
+  ✗ A1 bay_gio dạng có dấu cách … đọc được
+  ✗ A1 ĐÚNG mốc het_han → null (đã hết)
+  ✗ A1 quá mốc 1 giây / 1 ngày → null
+  ✗ A1 bay_gio hỏng / rỗng → null (không đoán theo đồng hồ máy)
+  ✗ A1 qua null / hỏng → null
+  ✗ A1 quaChaoMung.js không new Date / Date.now (giờ POS, CLAUDE.md §6)
+  ✗ A1 quaBayGio: chưa có bay_gio POS (coBayGio) → null; có → theo bayGio()
+  ✗ A1 quaBayGio khi chưa nhận bay_gio POS → null
+  ✗ A1 quaBayGio đếm theo bay_gio POS (2 ngày 3 giờ 30 phút), KHÔNG theo đồng hồ máy (đã quá hạn)
+  ✗ A1 quaBayGio(khách null / không trường) → null
+  ✗ A2 dừng giữa chừng  — nd: khoá "null" không có trong danh mục nội dung (src/noiDung/nd/)
+  ✗ A3 luuMay: KHOA_QUA_BAO = kh_qua_bao, docQuaBao / ghiQuaBao
+  ✓ A4 ThanhToan: cách trả KHÔNG đổi
+  ✗ A4 ThanhToan: nhắc tt.qua.nhac khi có thẻ / nạp + quaBayGio
+  ✗ A4 dừng giữa chừng  — nd: khoá "tt.qua.nhac" không có trong danh mục nội dung (src/noiDung/nd/)
+  ✗ A5 mọi khoá mới có trong danh mục  — vt.qua.dong, … , hien.vi.quaBao (14 khoá)
+  ✓ A5 kiemDanhMuc sạch
+  ✗ A5 hien.vi.quaChao / hien.vi.quaBao là công tắc (battat, mặc định bật)
+  ✗ A5 nhóm của mọi khoá mới gắn trong manNhom (tới được ở /admin › Chữ của màn này)
+  ✗ A5 nhóm "Bảng Quà chào mừng" gắn ở trangchu + vi
+  ✗ A5 canTuPos: GET /toi khach.qua_chao_mung.so_tien/het_han, co: true, VI-QUA-1
+  ✗ A5 dừng giữa chừng  — nd: khoá "vt.qua.dong" không có trong danh mục nội dung (src/noiDung/nd/)
+  2 đạt · 27 hỏng
+(bài dừng sớm trên gốc vì nd() ném khi khoá chưa có — nên số ca trên gốc 29 < 43 ở head)
+
+== cong_cu/thu_KHNAP1.js trên GỐC (bài CŨ sửa: qua_chao_mung thành loại đã biết, v32) ==
+  ✗ A3 nhanLoaiVi: qua_chao_mung đã là loại biết (KH-VI-2, v32) → khoá chữ; loại lạ khác / rỗng → null
+  41 đạt · 1 hỏng
+(ca trình duyệt B2 "tên dòng … 'Quà chào mừng'" cũng đổi kỳ vọng — chạy ở máy có Playwright)
+
+== Trên code đã vá ==
+thu_KHVI2.js  KHONG_TRINH_DUYET=1: 43 đạt · 0 hỏng · có Chromium: 82 đạt · 0 hỏng
+thu_KHNAP1.js KHONG_TRINH_DUYET=1: 42 đạt · 0 hỏng · có Chromium: 128 đạt · 0 hỏng
+
+SỐ CA cong_cu/thu_KHVI2.js: 43
+SỐ CA cong_cu/thu_KHNAP1.js: 42
