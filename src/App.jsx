@@ -30,6 +30,7 @@ import Thongbao from './components/Thongbao.jsx';
 import VongCho from './components/VongCho.jsx';
 import BaoDonXong from './components/BaoDonXong.jsx';
 import DaiNhacViec from './components/DaiNhacViec.jsx';
+import BangQuaChao from './components/BangQuaChao.jsx';
 import DaiQuangCao from './components/DaiQuangCao.jsx';
 import GioHang from './pages/GioHang.jsx';
 import ThanhToan from './pages/ThanhToan.jsx';
@@ -312,6 +313,7 @@ export default function App() {
       <Thongbao chu={thongBao} het={() => datThongBao('')} />
       {dangNhap && <BaoDonXong moDon={(ma) => di(taoDuongDan('theodoi', { ma }))} datTieuDe={datTieuXong} />}
       {dangNhap && <DaiNhacViec san={daBiet} moNgay={() => di(taoDuongDan('kehoach'))} />}
+      {dangNhap && <BangQuaChao san={daBiet} moVi={trang === 'vi' ? null : moVi} />}
       <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false" dangerouslySetInnerHTML={{ __html: SPRITE_MUA }} />
       <ManDau />
       {coVe() && <CheDoSua di={di} ds={ds} />}

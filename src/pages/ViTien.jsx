@@ -5,6 +5,9 @@ import { dungCua, cuaToi, cuaGoiNap } from '../duLieuKhach.js';
 import { dinhDangGia } from '../dinhDang.js';
 import { nd, ndDau, ndHien, ndPhan } from '../noiDung/nd.js';
 import { dongVi, gioNgayVi, goiNapDs, khoaDongVi, nhanLoaiVi, thuongGoi } from '../viTien.js';
+import { quaBayGio } from '../quaChaoMung.js';
+import { dungKho } from '../kho.js';
+import { khoGioHoatDong } from '../gioHoatDong.js';
 import Chu from '../components/Chu.jsx';
 import Man, { DauManCon } from '../components/Man.jsx';
 import { KhungLoi } from '../components/TrangTai.jsx';
@@ -22,6 +25,8 @@ const TRANG_SAU_RONG = { ds: [], trang: 1, conNua: null, dang: false, loi: '' };
 const sach = (dl) => (dl && Array.isArray(dl.data) ? dl.data.map(dongVi).filter(Boolean) : []);
 const coDau = (n) => `${n < 0 ? '−' : '+'}${dinhDangGia(Math.abs(n))}`;
 const pos = ndDau('vt.pos');
+// Quà chào mừng (KH-VI-2): "còn …" — từ 1 ngày / dưới 1 ngày / dưới 1 giờ.
+const chuCon = (c) => (c.ngay > 0 ? nd('vt.qua.ngay', { ngay: c.ngay, gio: c.gio }) : c.gio > 0 ? nd('vt.qua.gio', { gio: c.gio }) : nd('vt.qua.duoi'));
 
 function DongVi({ d, moDon }) {
   const ten = nhanLoaiVi(d.loai);
@@ -72,6 +77,9 @@ function BangGoi({ ds, dong, chon }) {
 
 export default function ViTien({ nap, lui, moNap, dongNap, chonGoi, moDon }) {
   const toi = dungCua(cuaToi);
+  dungKho(khoGioHoatDong); // bay_gio POS về → vẽ lại dòng quà
+  const [, ve] = useState(0);
+  useEffect(() => { const id = setInterval(() => ve((x) => x + 1), 60000); return () => clearInterval(id); }, []); // đếm ngược quà: qua mốc het_han → dòng tự ẩn
   const dsGoi = goiNapDs(dungCua(cuaGoiNap).dl);
   const coNap = dsGoi.length > 0 && ndHien('hien.vt.nap');
   const dau = dungTai(layTrang1);
@@ -99,14 +107,18 @@ export default function ViTien({ nap, lui, moNap, dongNap, chonGoi, moDon }) {
     }
   }
   const soDu = toi.dl && toi.dl.khach ? dinhDangGia(toi.dl.khach.so_du_vi) : '';
+  // Số dư ĐÃ gồm quà còn hạn (v32) — không cộng thêm; hết hạn thì POS tự bớt ở lần tải sau, App không trừ.
+  const qua = ndHien('hien.vi.quaChao') && toi.dl && !toi.dl.tuMay ? quaBayGio(toi.dl.khach) : null;
   return (
     <Man id="wallet">
       <DauManCon tieuDe={nd('vt.tieuDe')} phu={nd('vt.phu')} lui={lui} canTrai />
       <div className="vt-hero">
         <Chu k="vt.soDu" as="div" className="lbl" />
         <div className="amt" {...(soDu ? pos : ndDau('vt.chuaSo'))}>{soDu || nd('vt.chuaSo')}</div>
+        {qua && <div className="vt-cong-nhan" {...ndDau('vt.qua.dong')}>{nd('vt.qua.dong', { so: dinhDangGia(qua.soTien), con: chuCon(qua) })}</div>}
         {coNap && <button type="button" className="vt-hero-nut" onClick={moNap} {...ndDau('vt.nap')}><Ico ten="plus" s={18} />{nd('vt.nap')}</button>}
       </div>
+      {qua && <Chu k="vt.qua.nhac" as="div" className="vt-luat" />}
       {ndHien('hien.vt.luat') && <Chu k="vt.luat" as="div" className="vt-luat" />}
       <div className="sec-head"><Chu k="vt.lichSu" as="h2" /></div>
       {ds.length === 0 && !dang && !loi && <Chu k="vt.rong" as="div" className="empty-note" />}
