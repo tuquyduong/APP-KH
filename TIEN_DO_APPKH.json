@@ -1,7 +1,7 @@
 {
   "he": "APP-KH",
   "tep_nay_thuoc_ve": "Kho App KH (tuquyduong/APP-KH · Cloudflare · tuquyduong.com) — dat o goc, ngang hang package.json",
-  "phien_ban_so": 87,
+  "phien_ban_so": 88,
   "cap_nhat": "2026-12-04",
   "cach_dung": "Nguon su that duy nhat ve tien do App KH. May khong ghi so: chu quan ghi bang script chat soan (kiem dung phien_ban_so truoc khi ghi). Viec phia POS ghi o TIEN_DO_POS.json kho POS.",
   "viec": [
@@ -802,14 +802,16 @@
     },
     {
       "ma": "KH-GOOGLE-1",
-      "ten": "Moi danh gia Google — GIAO DIEN KHACH: the moi Trang chu, Lich su don (Danh gia / Da danh gia), bang truot goi nho, Mo Google, hoi lai khi quay ve; cong tac loai tin 'Moi danh gia' (khi co KH-TB-1). Du lieu + logic o POS (DG-GOOGLE-1)",
+      "ten": "The Danh gia quan tren Google o Tai khoan (cua POS v29 DANH-GIA-1, mac dinh TAT)",
       "loai": "Th",
       "model": "Sonnet",
-      "trang_thai": "cho",
+      "trang_thai": "dang_mo",
       "phu_thuoc": [
         "POS DG-GOOGLE-1 (hop dong)"
       ],
-      "ghi_chu": "sau khai truong; thiet_ke/DANH_GIA_GOOGLE.md (doc ghi chu dau file) | 04.12: KHONG con cho POS - hop dong v29 da co GET /danh-gia, POST /danh-gia/mo, POST /danh-gia/da-danh-gia (mac dinh TAT); mo duoc lo sau"
+      "ghi_chu": "sau khai truong; thiet_ke/DANH_GIA_GOOGLE.md (doc ghi chu dau file) | 04.12: KHONG con cho POS - hop dong v29 da co GET /danh-gia, POST /danh-gia/mo, POST /danh-gia/da-danh-gia (mac dinh TAT); mo duoc lo sau | 04.12 MO (Sonnet), phieu o viec/KH-GOOGLE-1/, ban hen thiet_ke/trao_doi/TRA_LOI_POS_04122026.md",
+      "ngay": "2026-12-04",
+      "han": "2026-12-08"
     },
     {
       "ma": "KH-SAU-1",
@@ -856,23 +858,27 @@
       "ma": "KH-GT-1",
       "loai": "Th",
       "model": "Sonnet",
-      "trang_thai": "cho",
+      "trang_thai": "dang_mo",
       "phu_thuoc": [
         "POS GIOI-THIEU-1 (sau VOUCHER-2, sau khai truong)"
       ],
-      "ten": "Gioi thieu ban be (chi qua App): man Moi ban be (ma, Chia se, 3 so), the nho Trang chu, link ?ref= giu qua dang ky, man dang ky \"<ten> moi ban — <voucher>\", bao khi nhan thuong; cau thuong lay nguyen tu POS (*_mo_ta); bat:false -> an het",
-      "ghi_chu": "10.11 POS nhan, ten truong theo thu App 10.11; thuong = voucher tu Mau voucher (VOUCHER-2) cai trong Cai dat POS"
+      "ten": "Gioi thieu ban be: o Ma gioi thieu khi tao tai khoan (link /moi?ma=), muc Moi ban be + Chia se (ban hen POS GIOI-THIEU-1)",
+      "ghi_chu": "10.11 POS nhan, ten truong theo thu App 10.11; thuong = voucher tu Mau voucher (VOUCHER-2) cai trong Cai dat POS | 04.12 MO (Sonnet), phieu o viec/KH-GT-1/, ban hen thiet_ke/trao_doi/TRA_LOI_POS_04122026.md | dung DangNhap.jsx cung KH-IOS-WEB-2 (gop CN 06) - chat gop main vao nhanh",
+      "ngay": "2026-12-04",
+      "han": "2026-12-09"
     },
     {
       "ma": "KH-QUA-1",
-      "loai": "Th",
-      "model": "Sonnet",
-      "trang_thai": "cho",
+      "loai": "T",
+      "model": "Opus",
+      "trang_thai": "dang_mo",
       "phu_thuoc": [
         "POS QUA-TANG-1 (lam sau cung)"
       ],
-      "ten": "The qua tang: mua the qua (chi tien that), muc \"Qua da mua\" + Chia se (Zalo / copy link, loi chuc), man nhan qua (nhap ma / link, dang ky OTP neu chua co)",
-      "ghi_chu": "10.11 POS bao truoc; App chua lam gi toi khi POS gui hop dong"
+      "ten": "The qua tang: mua (QR, nhu don nap), The da mua + Chia se, nhap ma / link /nhanqua -> tien vao tai khoan (ban hen POS QUA-TANG-1)",
+      "ghi_chu": "10.11 POS bao truoc; App chua lam gi toi khi POS gui hop dong | 04.12 MO (Opus), phieu o viec/KH-QUA-1/, ban hen thiet_ke/trao_doi/TRA_LOI_POS_04122026.md | viec tien: CHO DUYET KE HOACH (chat App KH duyet)",
+      "ngay": "2026-12-04",
+      "han": "2026-12-09"
     },
     {
       "ma": "KH-MK-1",
@@ -1211,6 +1217,32 @@
       "han": "2026-12-14",
       "ten": "Video YouTube nhung trong App: o \"Link YouTube\" o /admin cho tung mon (Trang mon) + Video huong dan dung App o Trang chu; co link thi hien, trong thi an",
       "ghi_chu": "chu quan chot 04.12 18:35: NHUNG YouTube (youtube-nocookie, playsinline, khong tu phat, goi y chi kenh quan); khong tai video len may chu; video phai Cong khai / Khong cong khai | lam sau 10.12"
+    },
+    {
+      "ma": "KH-GIAO-2",
+      "loai": "Th",
+      "model": "Sonnet",
+      "trang_thai": "dang_mo",
+      "phu_thuoc": [
+        "KH-VI-2"
+      ],
+      "ngay": "2026-12-04",
+      "han": "2026-12-08",
+      "ten": "Giao hang: bao loi AHAMOVE_KHOA_SAI de hieu + dong \"Ma Ahamove -X\" (giam[] ma_ahamove, giam_ma_ahamove) theo ban hen POS GIAO-MA-1",
+      "ghi_chu": "04.12 MO (Sonnet), phieu o viec/KH-GIAO-2/, ban hen thiet_ke/trao_doi/TRA_LOI_POS_04122026.md | lam sau / gop sau KH-VI-2 (cung ThanhToan.jsx)"
+    },
+    {
+      "ma": "KH-VI-2b",
+      "loai": "Th",
+      "model": "Sonnet",
+      "trang_thai": "dang_mo",
+      "phu_thuoc": [
+        "KH-VI-2"
+      ],
+      "ngay": "2026-12-04",
+      "han": "2026-12-09",
+      "ten": "Thanh toan + chi tiet don: dong \"Tra bang Qua chao mung -X\" (qua_chao_mung_dung_duoc, tra_qua_chao_mung) theo ban hen POS VI-QUA-2",
+      "ghi_chu": "04.12 MO (Sonnet), phieu o viec/KH-VI-2b/, ban hen thiet_ke/trao_doi/TRA_LOI_POS_04122026.md | BAT DAU SAU KH-VI-2 gop"
     }
   ]
 }
