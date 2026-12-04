@@ -21,7 +21,7 @@ const DS = [
   ['VS-GOI-Y-HIEN-KHI-CHUA-TRA-LOI', [[L, "hienGoiYTheChat = (phuHop) => phuHop === 'tren80'", "hienGoiYTheChat = (phuHop) => phuHop !== 'duoi80'"]]],
   ['VS-LUOI-MON-LUON-HIEN', [[M, '{coGoiY && dsMenu && (', '{dsMenu && (']]],
   ['BV-NEN-CHON-LUON-HIEN', [[M, '{coGoiY && <div className="card tcr-sec" style={{ marginTop: 12 }}>', '{<div className="card tcr-sec" style={{ marginTop: 12 }}>']]],
-  ['BV-THUC-UONG-GOI-Y-LUON-HIEN', [[T, '{goiY && <div className="tb-tea">', '{<div className="tb-tea">']]],
+  // Một điều kiện `goiY` che cả "Gợi ý chăm sóc" lẫn "Thức uống gợi ý" (cùng khối) → một đột biến phủ cả hai.
   ['BV-GOI-Y-CHAM-SOC-LUON-HIEN', [[T, '        goiY && (\n          <>\n            <div className="tt">{CHU.chamSoc}</div>', '        true && (\n          <>\n            <div className="tt">{CHU.chamSoc}</div>']]],
   ['VS-GHI-DE-BAN-TAB-KHAC', [[H, 'const l = { ...(docKetQua(DL) || luu), phuHop: gt };', 'const l = { ...luu, phuHop: gt };']]],
   ['BV-CAU-MUC-NHE-LUON-HIEN', [[T, 'goiY && <div className="tx">{CHU.mucNhe}', '<div className="tx">{CHU.mucNhe}']]],
