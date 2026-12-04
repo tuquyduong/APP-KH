@@ -3,7 +3,7 @@
 // Phần 1 (luôn chạy, kể cả KHONG_TRINH_DUYET=1): CSS html (touch-action, text-size-adjust), hàm thuần khungNhinLech / chuanLaiKhungNhin (src/khungNhin.js), chỗ gọi ở main.jsx.
 // Phần 2 (Chromium — máy này không có WebKit): MỌI tuyến của src/duongDan.js + Đăng ký 3 bước + lớp phủ, ở 360 / 390 / 430 × chữ 100 % / 130 %:
 //   scrollWidth ≤ innerWidth và không phần tử nhìn thấy nào có mép phải > innerWidth (trừ trong vùng cuộn ngang có chủ ý); mô phỏng quay lại từ nền khi lệch / không lệch.
-// "Chữ 130 %" = cỡ chữ gốc của trang 130 % (rem / em phóng theo; cỡ px giữ nguyên) — xem viec/KH-IOS-WEB-5/ra_soat.md.
+// "Chữ 130 %" = cỡ chữ tính ra của MỌI phần tử × 1,3 (cả cỡ px; khung / ảnh giữ nguyên) sau khi màn vẽ xong — xem viec/KH-IOS-WEB-5/ra_soat.md.
 // Chạy: node cong_cu/thu_KHIOSWEB5.js → dòng cuối "n đạt · m hỏng". LUU_ANH=<thư mục> → lưu ảnh mọi màn × cỡ. IN_BANG=<tệp> → ghi bảng quét (JSON).
 'use strict';
 const fs = require('fs');
@@ -22,7 +22,7 @@ const nap = async (f) => { try { return await import(pathToFileURL(path.join(GOC
 const thu = async (ten, f) => { try { await f(); } catch (e) { k(`${ten} chạy không lỗi`, false, e && e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : e); } };
 
 // Khung nhìn giả cho hàm thuần: ghi lại mọi lệnh cuộn / đổi thẻ meta.
-function mayGia({ scrollX = 0, scrollY = 0, scale = 1, meta = 'width=device-width, initial-scale=1.0, viewport-fit=cover', coMeta = true } = {}) {
+function mayGia({ scrollX = 0, scrollY = 0, scale = 1, meta = 'width=device-width, initial-scale=1.0, viewport-fit=cover', coMeta = true, trongLech } = {}) {
   const ghi = [];
   const the = coMeta ? { _c: meta, getAttribute: () => the._c, setAttribute: (_, v) => { the._c = v; ghi.push(['meta', v]); } } : null;
   const hen = [];
@@ -32,8 +32,9 @@ function mayGia({ scrollX = 0, scrollY = 0, scale = 1, meta = 'width=device-widt
     requestAnimationFrame: (f) => { hen.push(f); return hen.length; },
     setTimeout: (f) => { hen.push(f); return hen.length; },
   };
-  const docu = { visibilityState: 'visible', querySelector: (s) => (/viewport/.test(s) ? the : null) };
-  return { win, docu, the, ghi, chayHen: () => { while (hen.length) hen.shift()(); } };
+  const screens = trongLech === undefined ? null : { scrollLeft: trongLech };
+  const docu = { visibilityState: 'visible', querySelector: (s) => (/viewport/.test(s) ? the : s === '.screens' ? screens : null) };
+  return { win, docu, the, ghi, screens, chayHen: () => { while (hen.length) hen.shift()(); } };
 }
 
 (async () => {
@@ -84,6 +85,15 @@ function mayGia({ scrollX = 0, scrollY = 0, scale = 1, meta = 'width=device-widt
     k('A3 đang phóng 1,2 → tạm đặt maximum-scale=1 (iOS bỏ phóng) rồi TRẢ LẠI nguyên nội dung cũ (khách vẫn chụm phóng được)',
       r2 === true && /maximum-scale=1/.test(giua) && m.the._c === goc && !/maximum-scale/.test(m.the._c), JSON.stringify(m.ghi));
     k('A3 đang phóng → cũng cuộn về x = 0', m.ghi.some((g) => g[0] === 'cuon' && g[1] === 0));
+    m = mayGia({ scale: 1.2 });
+    f(m.win, m.docu); f(m.win, m.docu); // visibilitychange + pageshow nối nhau trước khi hẹn giờ trả lại chạy (lỗi soát vòng 1)
+    const giua2 = m.the._c; m.chayHen();
+    k('A3 gọi HAI lần liên tiếp khi đang phóng → cuối cùng thẻ meta = đúng nội dung gốc (không kẹt maximum-scale=1)', /maximum-scale=1/.test(giua2) && m.the._c === goc, m.the._c);
+    m = mayGia({ trongLech: 30 });
+    const r3 = f(m.win, m.docu); m.chayHen();
+    k('A3 vùng cuộn .screens lệch ngang 30px (window không lệch) → kéo .screens về 0', r3 === true && m.screens.scrollLeft === 0, JSON.stringify(m.screens));
+    m = mayGia({ trongLech: 0 });
+    k('A3 .screens không lệch, window không lệch → không làm gì', f(m.win, m.docu) === false && (m.chayHen(), m.ghi.length === 0));
     m = mayGia({ scale: 1.2, coMeta: false });
     k('A3 không có thẻ meta viewport → không ném lỗi, vẫn cuộn về 0', (() => { try { f(m.win, m.docu); m.chayHen(); return m.ghi.some((g) => g[0] === 'cuon'); } catch { return false; } })());
     m = mayGia({ scale: 1.2 }); m.docu.visibilityState = 'hidden';
@@ -167,7 +177,6 @@ async function trinhDuyet(pw) {
     const ctx = await trinh.newContext({ viewport: { width: rong, height: 844 }, timezoneId: 'Asia/Ho_Chi_Minh', hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
     await ctx.clock.install({ time: new Date('2026-12-04T20:30:00+07:00') }); await ctx.clock.resume();
     await ctx.addInitScript(({ dn, gio, chu }) => {
-      if (chu !== 100) document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = `${chu}%`; });
       if (sessionStorage.getItem('da_gieo')) return;
       sessionStorage.setItem('da_gieo', '1');
       localStorage.setItem('kh_ngay_man_dau', '2026-12-04');
@@ -215,6 +224,13 @@ async function trinhDuyet(pw) {
   const VUNG = fs.readdirSync(path.join(GOC, 'src/giaoDien')).filter((f) => f.endsWith('.css'))
     .flatMap((f) => [...doc('src/giaoDien/' + f).matchAll(/([^{}]+)\{[^}]*overflow-x\s*:\s*(?:auto|scroll)/g)].map((m) => m[1].trim()));
   k('A1 vùng cuộn ngang có chủ ý lấy từ CSS (đủ .filter-row, .ss-khung; không có .screens)', VUNG.includes('.filter-row') && VUNG.includes('.ss-khung') && !VUNG.some((s) => /\.screens|\.phone/.test(s)), VUNG.join(' | '));
+  // "Chữ to" của máy (Android cỡ chữ / iOS Dynamic Type trong App): MỌI chữ to lên, kể cả cỡ viết bằng px — CSS của App gần như toàn px nên
+  // html{font-size} không đủ (lỗi soát vòng 1). Nhân cỡ chữ TÍNH RA của mọi phần tử (đọc hết trước, rồi mới gán) — khung / ảnh giữ nguyên.
+  const PHONG_CHU = (he) => {
+    const ds = [...document.querySelectorAll('body *')].map((e) => [e, parseFloat(getComputedStyle(e).fontSize)]);
+    for (const [e, f] of ds) if (f > 0) e.style.setProperty('font-size', `${(f * he).toFixed(2)}px`, 'important');
+    return ds.length;
+  };
   // Đo tràn ngang. Bỏ qua phần tử nằm TRONG vùng cuộn ngang có chủ ý và phần tử không nhìn thấy.
   const DO = (VUNG) => {
     const W = window.innerWidth;
@@ -271,6 +287,7 @@ async function trinhDuyet(pw) {
             const toi = buoc === 'ma' ? coMa : (await t.locator('#login input:not(#sdt):not(#ma)').count()) > 0;
             if (!toi) return { loi: `không tới được bước "${buoc}" của Đăng ký` };
           }
+          if (chu !== 100) { await t.evaluate(PHONG_CHU, chu / 100); await t.waitForTimeout(120); }
           const o = await t.evaluate(DO, VUNG);
           if (ten === 'trangchu') { // tự kiểm bộ đo: thẻ 420px trong màn (bị .phone cắt, scrollWidth không đổi) PHẢI bị bắt
             o.moi = await t.evaluate((V) => { const x = document.createElement('div'); x.id = 'thu-rong'; x.style.minWidth = `${innerWidth + 60}px`; x.style.height = '5px'; document.querySelector('.screens, .phone').appendChild(x); return V; }, VUNG).then((V) => t.evaluate(DO, V)).then((r) => r.soTran);
@@ -312,6 +329,7 @@ async function trinhDuyet(pw) {
       document.dispatchEvent(new Event('visibilitychange'));
       Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' });
       document.dispatchEvent(new Event('visibilitychange'));
+      window.dispatchEvent(new Event('pageshow')); // khung App iPhone phát thêm pageshow (ra_soat.md) — hai lần gọi nối nhau
       await new Promise((x) => setTimeout(x, 300));
       return { ghi, goc, cuoi: meta.getAttribute('content') };
     }, lech);
