@@ -7,7 +7,7 @@ export const CAN_TU_POS = [
   { ma: 'hang', ten: 'Hạng thành viên và % giảm', cua: 'GET /hang', token: false, truong: ['data[].id', 'data[].ten', 'data[].phan_tram', 'data[].gia_the'], khi: T, co: true },
   { ma: 'gio_vang', ten: 'Giờ vàng', cua: 'GET /gio-vang', token: false, truong: ['dang_chay', 'phan_tram', 'mon'], khi: T, co: true },
   { ma: 'gio_vang_gia', ten: 'Giá từng món trong Giờ vàng', cua: 'GET /gio-vang', token: false, truong: ['gia_mon[].ma', 'gia_mon[].gia_goc', 'gia_mon[].gia'], khi: T, co: true, moi: true, viec_pos: 'GIOVANG-1' },
-  { ma: 'gio_hoat_dong', ten: 'Giờ mở cửa, nhận đơn', cua: 'GET /gio-hoat-dong', token: false, truong: ['bay_gio', 'dang_mo', 'nhan_don', 'hom_nay', 'lich_tuan[].thu', 'lich_tuan[].mo', 'lich_tuan[].dong'], khi: T, co: true },
+  { ma: 'gio_hoat_dong', ten: 'Giờ mở cửa, nhận đơn', cua: 'GET /gio-hoat-dong', token: false, truong: ['bay_gio', 'dang_mo', 'nhan_don', 'hom_nay', 'bao_nghi', 'lich_tuan[].thu', 'lich_tuan[].mo', 'lich_tuan[].dong'], khi: T, co: true },
   { ma: 'toi', ten: 'Hồ sơ khách, số dư ví', cua: 'GET /toi', token: true, truong: ['khach.sdt', 'khach.ten', 'khach.qr', 'khach.so_du_vi'], khi: T, co: true },
   { ma: 'toi_v9', ten: 'Ngày sinh', cua: 'GET /toi', token: true, truong: ['khach.ngay_sinh'], khi: T, co: true, moi: true, viec_pos: 'CT-1a' },
   { ma: 'toi_v3', ten: 'Xưng hô và địa chỉ giao hàng', cua: 'GET /toi', token: true, truong: ['khach.xung_ho', 'khach.dia_chi'], khi: T, co: true },
