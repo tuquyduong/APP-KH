@@ -26,7 +26,9 @@ const BAN = { gioiTinh: 'nu', ngay: '2026-12-04T10:00:00', diem: DIEM, khiHau: '
   }).outputFiles[0].text;
   const css = fs.readdirSync(path.join(GOC, 'src/giaoDien')).filter((f) => f.endsWith('.css')).map((f) => fs.readFileSync(path.join(GOC, 'src/giaoDien', f), 'utf8')).join('\n');
   const trinh = await pw.chromium.launch();
-  const ctx = await trinh.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+  const W = Number(process.argv[2]) || 390; // độ rộng: 390 (mặc định, tên ảnh gốc), 360, 430 (thêm hậu tố _360 / _430)
+  const hauTo = W === 390 ? '' : `_${W}`;
+  const ctx = await trinh.newContext({ viewport: { width: W, height: 844 }, deviceScaleFactor: 1 });
   const t = await ctx.newPage();
   await t.addInitScript((g) => { if (!sessionStorage.getItem('da_gieo')) { sessionStorage.setItem('da_gieo', '1'); for (const [x, v] of Object.entries(g)) localStorage.setItem(x, v); } },
     { kh_tracnghiem: JSON.stringify(BAN), kh_chu: dauVet(SDT), kh_token: 'tok-' + SDT });
@@ -48,15 +50,15 @@ const BAN = { gioiTinh: 'nu', ngay: '2026-12-04T10:00:00', diem: DIEM, khiHau: '
   await t.getByText('Bạn cảm thấy kết quả phù hợp với bạn bao nhiêu %?').waitFor({ timeout: 10000 });
   const cuon = async () => { await t.getByText('Bạn cảm thấy kết quả phù hợp với bạn bao nhiêu %?').scrollIntoViewIfNeeded(); await t.waitForTimeout(300); };
   await cuon();
-  await t.screenshot({ path: path.join(RA, '1_chua_tra_loi.png') });
+  await t.screenshot({ path: path.join(RA, `1_chua_tra_loi${hauTo}.png`) });
   await t.getByRole('button', { name: 'Dưới 80%' }).click(); await t.waitForTimeout(300);
   await t.getByText('Bạn đã chọn: Dưới 80%').scrollIntoViewIfNeeded(); await t.waitForTimeout(300);
-  await t.screenshot({ path: path.join(RA, '2_duoi_80.png') });
+  await t.screenshot({ path: path.join(RA, `2_duoi_80${hauTo}.png`) });
   await t.getByText('Đổi', { exact: true }).click(); await t.getByRole('button', { name: 'Trên 80%' }).click(); await t.waitForTimeout(300);
   await t.getByText('Bạn đã chọn: Trên 80%').scrollIntoViewIfNeeded(); await t.waitForTimeout(300);
-  await t.screenshot({ path: path.join(RA, '3_tren_80.png') }); // khung nhìn tại câu đã chọn (ngay trên phần gợi ý)
+  await t.screenshot({ path: path.join(RA, `3_tren_80${hauTo}.png`) }); // khung nhìn tại câu đã chọn (ngay trên phần gợi ý)
   await t.getByText('Thức uống gợi ý tại quán').evaluate((e) => e.scrollIntoView({ block: 'start' })); await t.waitForTimeout(300);
-  await t.screenshot({ path: path.join(RA, '3b_tren_80_goi_y.png') }); // đầu phần gợi ý ở đầu khung nhìn
+  await t.screenshot({ path: path.join(RA, `3b_tren_80_goi_y${hauTo}.png`) }); // đầu phần gợi ý ở đầu khung nhìn
   await trinh.close();
   console.log('Đã chụp vào ' + RA);
 })().catch((e) => { console.error(e); process.exit(1); });

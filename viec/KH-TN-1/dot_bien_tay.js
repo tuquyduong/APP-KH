@@ -22,6 +22,8 @@ const DS = [
   ['VS-LUOI-MON-LUON-HIEN', [[M, '{coGoiY && dsMenu && (', '{dsMenu && (']]],
   ['BV-NEN-CHON-LUON-HIEN', [[M, '{coGoiY && <div className="card tcr-sec" style={{ marginTop: 12 }}>', '{<div className="card tcr-sec" style={{ marginTop: 12 }}>']]],
   ['BV-THUC-UONG-GOI-Y-LUON-HIEN', [[T, '{goiY && <div className="tb-tea">', '{<div className="tb-tea">']]],
+  ['BV-GOI-Y-CHAM-SOC-LUON-HIEN', [[T, '        goiY && (\n          <>\n            <div className="tt">{CHU.chamSoc}</div>', '        true && (\n          <>\n            <div className="tt">{CHU.chamSoc}</div>']]],
+  ['VS-GHI-DE-BAN-TAB-KHAC', [[H, 'const l = { ...(docKetQua(DL) || luu), phuHop: gt };', 'const l = { ...luu, phuHop: gt };']]],
   ['BV-CAU-MUC-NHE-LUON-HIEN', [[T, 'goiY && <div className="tx">{CHU.mucNhe}', '<div className="tx">{CHU.mucNhe}']]],
   ['VS-AN-CA-LOI-NHAC-AN-TOAN-KHI-DUOI80', [[M, '<GhiChu kl={kl} moHoTro={moHoTro} />', '{coGoiY && <GhiChu kl={kl} moHoTro={moHoTro} />}']]],
   ['VS-CONG-TAT-KHONG-CHAN-GOI-Y', [[M, "ndHien('hien.tnk.phuHop') && hienGoiYTheChat(hien.phuHop)", 'hienGoiYTheChat(hien.phuHop)']]],
