@@ -329,11 +329,10 @@ async function trinhDuyet(pw) {
     k('A4 đơn đồ uống (không thẻ / nạp) + có quà → KHÔNG nhắc', !(await co(t, '#checkout [data-nd="tt.qua.nhac"]')));
   });
 
-  them('K1 Thanh toán thẻ + giỏ lẫn thẻ, có quà', { luu: DA_BAO, gio: [LY, { loai: 'the', hang_id: 2, so_thang: 3 }] }, async (t) => {
+  // Giỏ đã lưu không giữ dòng thẻ (gio.docGio — KH-THE-2), thẻ chỉ mua qua Thanh toán thẻ; giỏ lẫn thẻ được canNhacQua (Phần 1) kiểm.
+  them('K1 Thanh toán thẻ, có quà', { luu: DA_BAO }, async (t) => {
     await mo(t, '/uudai/hang/thanhtoan?h=2&thang=3');
     k('A4 Thanh toán thẻ + có quà → nhắc', await doi(t, () => co(t, '#checkout [data-nd="tt.qua.nhac"]')), await chu(t, '#checkout'));
-    await mo(t, '/thanhtoan');
-    k('A4 giỏ đồ uống lẫn thẻ + có quà → nhắc', await doi(t, () => co(t, '#checkout [data-nd="tt.qua.nhac"]')), await chu(t, '#checkout'));
   });
 
   them('K1 Thanh toán nạp không quà', { qua: null }, async (t) => {
