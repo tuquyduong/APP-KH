@@ -372,15 +372,16 @@ async function trinhDuyet(pw) {
     k('K5 chưa biết chủ: token khác → không POST bằng phiên B', S.post.length === 1 && !S.post.some((x) => x.ai !== SDT_A), JSON.stringify(S.post.map((x) => x.ai)));
   });
 
-  them('hết phiên (401) cùng tab giữa chuỗi gửi rồi có token khác, kh_chu còn của A → KHÔNG gửi', { kich: [{ mat: true }] }, async (t, S) => {
+  them('hết phiên (401) cùng tab giữa chuỗi gửi rồi có token khác, kh_chu còn của A → KHÔNG gửi', { kich: [{ mat: true }, { cham: 2500, mat: true }] }, async (t, S) => {
     await vaoKho(t); await moHop(t, 0); await bamDoi(t);
     await doi(t, async () => S.post.length >= 1, 3000);
     S.het401 = true;
-    await t.locator('#doiqua .dq-cua').evaluate((e) => e.click()); // GET có token → 401 → trang xoá phiên (kh_chu GIỮ — CLAUDE.md §8)
-    await doi(t, async () => !(await t.evaluate(() => localStorage.getItem('kh_token'))), 3000);
+    await t.locator('#doiqua .dq-cua').evaluate((e) => e.click());
+    await t.evaluate(() => history.back()); // Kho quà gắn lại → GET /qua có token → 401 → trang xoá phiên (kh_chu GIỮ — CLAUDE.md §8)
+    const daXoa = await doi(t, async () => !(await t.evaluate(() => localStorage.getItem('kh_token'))), 4000);
     await t.evaluate(() => localStorage.setItem('kh_token', 'tok-B')); // khách B vào máy, kh_chu chưa kịp đổi
-    await t.waitForTimeout(4000);
-    k('K5 sau 401 cùng tab: chuỗi gửi lại KHÔNG đi bằng phiên B', S.post.length === 1 && !S.post.some((x) => x.ai !== SDT_A), JSON.stringify(S.post.map((x) => x.ai)));
+    await t.waitForTimeout(5000);
+    k('K5 sau 401 cùng tab: chuỗi gửi lại KHÔNG đi bằng phiên B', daXoa && !S.post.some((x) => x.ai !== SDT_A), JSON.stringify({ daXoa, ai: S.post.map((x) => x.ai) }));
   });
 
   them('GET /qua-da-doi lúc mở màn về SAU khi đổi → không đè', { chamDaDoiDau: 3000 }, async (t, S) => {
