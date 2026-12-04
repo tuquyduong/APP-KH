@@ -61,7 +61,7 @@ b5ed809 KH-DOI-2: trang_thai (A6, Cau hoi KiemKhop.jsx, Phat hien) + bang chung 
 
 ## Kiểm (sau ra-soat vòng 2)
 - `KHONG_TRINH_DUYET=1 node cong_cu/thu_KHDOI2.js` → 36 đạt · 0 hỏng (= SỐ CA). Chromium: 99 đạt · 0 hỏng, 27 giây trong `--day-du` (A6(7): bài cũ thu_KHDOI1 ~113 giây → nay 2 giây, không còn Chromium).
-- `node kiem_tra_truoc_khi_giao.js --day-du` (gồm mọi `cong_cu/thu_*.js` + dựng app): xem dòng tổng bên dưới (lần trước sửa vòng 2: 85 đạt · 0 hỏng).
+- `node kiem_tra_truoc_khi_giao.js --day-du` (gồm mọi `cong_cu/thu_*.js` + dựng app): 85 đạt · 0 hỏng (sau sửa vòng 2; vite build thành công, bản dựng chỉ gọi /api/kh và /api/nd).
 - Ngân sách: `git diff --shortstat 614d631 HEAD -- src kiem_tra_truoc_khi_giao.js` = +215 / −254 (13 tệp; mức phiếu ~350); `cong_cu` +439 / −636 (thu_KHDOI1 gọn lại).
 
 ## Đột biến (`node viec/KH-DOI-2/dot_bien_tay.js --trinh-duyet`) — đối chứng XANH 99/0, 24/24 BẮT ĐƯỢC
