@@ -92,3 +92,9 @@ BÀI HỌC (người soát): bảng nhóm cần ca "đúng nhóm cho đúng màn
 7. **BÀI HỌC:** xem bảng "Bài học" ở trên.
 
 HEAD ĐÃ KIỂM: 4580981
+
+## Chat soát cuối 04.12 (soát thay — cổng A19 "+ commit này")
+- Thử gộp main 0393fdd + nhánh: thu_KHADMIN2 C1(e) đỏ — Menu.jsx (ô Nạp tiền KH-NAP-2, vào main sau khi nhánh tách) dùng nhóm "Ví của tôi" + "Bảng chọn gói nạp" chưa gắn cho tuyến menu.
+- Chat gắn 2 nhóm vào `menu` trong manNhom.js (commit này); cổng tinh + chay (KHONG_TRINH_DUYET=1) + --day-du Chromium cây gộp đạt.
+
+HEAD ĐÃ KIỂM: 1c2e21643c67ab4e71a590bf15026ada4a47e245 + commit này
