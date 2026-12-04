@@ -25,7 +25,9 @@ d6b7c18 TIEN-DO: mo KH-DOI-2, KH-VI-2 (Opus), KH-TN-1, KH-NGHI-1, KH-HOSO-1 (Son
    `cong_cu/thu_KHKHOP1.js` (dòng "A2 trang /kiemkhop có hàm gọi cho MỌI cửa GET co:true") khi đó đòi bảng `GOI` của `src/pages/KiemKhop.jsx` (dòng 11) có
    `'GET /qua': layKhoQua` và `'GET /qua-da-doi': layQuaDaDoi` (+ import) — 2 mục, ~2 dòng. `KiemKhop.jsx` không nằm trong `## Phạm vi` → hiện
    `thu_KHKHOP1` đỏ: `✗ A2 trang /kiemkhop có hàm gọi cho MỌI cửa GET co:true … — GET /qua,GET /qua-da-doi` (`npm test` đỏ ở bài này).
-   Xin chủ quán thêm `src/pages/KiemKhop.jsx` vào Phạm vi (đề nghị), hoặc chọn để `co: false` (trái A7).
+   Thêm nữa (lỗi THẬT, không chỉ bài thử): trang `/admin/kiemkhop` gọi `GOI[cua]` cho mọi cửa GET co:true → `thu_KHUI3b` đỏ
+   `✗ ca kiemkhop: trang không báo lỗi JS — GOI[cua] is not a function` (chạy riêng: 173 đạt · 2 hỏng). Nhánh này KHÔNG gộp được tới khi sửa.
+   Xin chủ quán thêm `src/pages/KiemKhop.jsx` vào Phạm vi (đề nghị — 2 mục trong `GOI` + import), hoặc chọn để `co: false` (trái A7).
 2. (Cùng loại, không chặn — đã làm vòng tránh) `src/App.jsx` ngoài Phạm vi: (a) không truyền `moQR` cho DoiQua → nút "Đổi tại quầy" vẽ màn Mã thành viên NGAY TRONG
    Kho quà (`ManQR`, địa chỉ vẫn /uudai/doi-qua, Back của máy không đóng màn này — như màn "Đã đổi quà!" có từ KH-DOI-1); (b) App.jsx còn import + gọi `xoaChoRo`
    lúc Đăng xuất → `src/doiQua.js` giữ `xoaChoRo` RỖNG một dòng. Thêm `src/App.jsx` vào Phạm vi thì: truyền `moQR` (đi /mathanhvien thật) + gỡ `xoaChoRo` (~3 dòng).
@@ -35,3 +37,10 @@ d6b7c18 TIEN-DO: mo KH-DOI-2, KH-VI-2 (Opus), KH-TN-1, KH-NGHI-1, KH-HOSO-1 (Son
 - Rủi ro CHẤP NHẬN theo phiếu (A3): "chưa rõ" (mất mạng mọi lần tự gửi lại) rồi khách ĐÓNG hộp và mở lại → `ma_bam` mới → nếu lần trước POS đã trừ thì lần mới trừ tiếp
   (khách nhận hai voucher cho hai lần trừ — không mất điểm oan). Hộp giữ mở + báo "Bấm Đổi lại để gửi lại đúng lần này" + làm mới điểm / Quà đã đổi để khách thấy.
 - Token đổi mà CÙNG khách (gia hạn ở tab khác, đổi mật khẩu) giữa chuỗi tự gửi lại → App coi là phiên khác, dừng ở "chưa rõ" (an toàn, không gửi bằng phiên lạ).
+
+## Trạng thái — DỪNG ở Câu hỏi 1 (04.12)
+- Đã xong trong Phạm vi: A1–A6, A8, A9 + phần `canTuPos.js` / `DA_HEN_POS` của A7; bài thử thu_KHDOI2 (mới) + thu_KHDOI1 (sửa) đỏ trên gốc, xanh sau vá
+  (KHONG_TRINH_DUYET=1: 33/0 và 20/0; Chromium thu_KHDOI2 90/0); đột biến tĩnh 9/9 bắt, đối chứng xanh.
+- `npm test` (16d93ed): 80 đạt · 2 hỏng — `thu_KHKHOP1` (A2 /kiemkhop thiếu hàm gọi GET /qua, GET /qua-da-doi) và `thu_KHUI3b` (ca kiemkhop: `GOI[cua] is not a function`) — cùng gốc Câu hỏi 1.
+- CHƯA làm (chờ trả lời): đột biến trình duyệt (`--trinh-duyet`, 9 cái), ảnh `so_anh/` + `doi_chieu_demo.md`, `--day-du`, cổng `tinh` / `chay`, `/ra-soat`, báo cáo 7 mục,
+  `HEAD ĐÃ KIỂM`. Trả lời xong → `/lam-viec KH-DOI-2 tiep`.
