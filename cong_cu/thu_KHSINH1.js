@@ -57,6 +57,8 @@ const TEN_DAI = 'Nguyễn Thị Phương Linh Trần Hoàng Bảo Anh Khôi Nguy
   await thu('A', async () => {
     const hs = doc('src/pages/HoSo.jsx');
     k('A1 thẻ "Ngày sinh" khuôn `card pf-card` trong HoSo.jsx, đặt sau <SuaTen>', /<Chu k="hs\.ns\.t" as="div" className="tt" \/>/.test(hs) && hs.indexOf('<SuaTen') < hs.indexOf('<NgaySinh') && hs.indexOf('<NgaySinh') > 0);
+    const goiY = (await nap('src/noiDung/nd/taiKhoan.js')).TAI_KHOAN.find((m) => m.khoa === 'hs.ns.goiY');
+    k('A2 (KH-HOSO-1 mục 4) danh mục: câu dưới ô ngày sinh là câu mới "Ngày sinh — để Tứ Quý Đường gửi bạn món quà…", không còn câu "Nhập đúng như căn cước"', !!goiY && goiY.macDinh.startsWith('Ngày sinh — để Tứ Quý Đường gửi bạn món quà sinh nhật dành riêng cho bạn.') && !/căn cước — quán đối chiếu/.test(goiY.macDinh), goiY && goiY.macDinh);
     k('A3 gửi `suaHoSo({ ngay_sinh` riêng (không gộp khoá khác)', /luu\(\{ ngay_sinh: [a-zA-Z.]+ \}\)/.test(hs));
     k('A4 xử lý mã NGAY_SINH_DA_CO (đọc lại /toi)', /NGAY_SINH_DA_CO/.test(hs) && /lamMoi\(\[cuaToi\]\)/.test(hs));
     k('A8 chú thích đầu không còn "ngày sinh" trong danh sách Bỏ', !/Bỏ:[^\n]*ngày sinh/.test(hs));
