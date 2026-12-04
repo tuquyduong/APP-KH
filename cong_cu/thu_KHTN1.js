@@ -93,7 +93,7 @@ const MON_QUAN = 'Thức uống gợi ý tại quán', NEN_CHON = 'Nên chọn',
   const klLuu = ketLuan(DL, diem, BAN);
   const klAn = ketLuan(DL, diem, { ...BAN, anToan: [AN_TOAN] });
   // `menu` có vài món khớp từ khoá để lưới "Thức uống gợi ý tại quán" có chỗ hiện — kết xuất tĩnh: hook / ngữ cảnh giá chưa nạp thì bỏ qua phần lưới.
-  const MENU_GIA = { dl: { data: [{ ma: 'a1', ten: 'Trà dưỡng nhan', gia: 30000, con_hang: true }, { ma: 'a2', ten: 'Nước ép thanh tân dưỡng', gia: 35000, con_hang: true }, { ma: 'a3', ten: 'Cà phê đen', gia: 25000, con_hang: true }] } };
+  const MENU_GIA = { dl: { data: [{ ma: 'a1', ten: 'Canh Đại Bổ', gia: 30000, con_hang: true }, { ma: 'a2', ten: 'Trà Phổ Nhĩ', gia: 35000, con_hang: true }, { ma: 'a3', ten: 'Cà phê đen', gia: 25000, con_hang: true }] } };
   const veMan = (phuHop, { kl = klLuu, menu = MENU_GIA, daLuu = true } = {}) => {
     const tn = { hien: { kl, ds: null, tra: null, daLuu, ngay: BAN.ngay, phuHop }, luuLai: () => true, xoa() {}, datPhuHop: () => true };
     try { return renderToStaticMarkup(React.createElement(TracNghiemKetQua, { tn, menu, lui() {}, lamLai() {}, chonMon() {}, moHoTro: null, veGioiThieu() {} })); } catch (e) { return 'LOI:' + e.message; }
@@ -107,7 +107,7 @@ const MON_QUAN = 'Thức uống gợi ý tại quán', NEN_CHON = 'Nên chọn',
   k('A2 đã chọn Trên 80%: dòng "Bạn đã chọn: Trên 80% · Đổi", không còn hai nút chọn', chua(hTren, 'Bạn đã chọn: Trên 80%', 'Đổi') && !hTren.includes('aria-pressed') && !/<button[^>]*>\s*Dưới 80%/.test(hTren));
   k('A2 đã chọn Dưới 80%: dòng "Bạn đã chọn: Dưới 80% · Đổi"', chua(hDuoi, 'Bạn đã chọn: Dưới 80%', 'Đổi'));
   k('A3 Trên 80%: HIỆN gợi ý theo thể chất (Nên chọn, Thức uống gợi ý:, lưu ý) ', chua(hTren, NEN_CHON, THUC_UONG));
-  k('A3 Trên 80%: HIỆN lưới "Thức uống gợi ý tại quán" khi quán có món', chua(hTren, MON_QUAN), gom(hTren).slice(0, 80));
+  k('A3 Trên 80%: HIỆN lưới "Thức uống gợi ý tại quán" khi quán có món', chua(hTren, MON_QUAN, 'Canh Đại Bổ') && khong(hDuoi, 'Canh Đại Bổ') && khong(hChua, 'Canh Đại Bổ'), gom(hTren).slice(0, 80));
   k('A3 Dưới 80%: KHÔNG có "Nên chọn", "Thức uống gợi ý:", lưới món quán', khong(hDuoi, NEN_CHON, THUC_UONG, MON_QUAN));
   k('A3 chưa trả lời: KHÔNG tự bật gợi ý (không "Nên chọn", "Thức uống gợi ý:", lưới món quán)', khong(hChua, NEN_CHON, THUC_UONG, MON_QUAN));
   k('A3 dù chọn gì: mô tả thể chất (Đặc điểm thường gặp, Kết luận tổng thể, điểm từng nhóm) vẫn đầy đủ', [hChua, hTren, hDuoi].every((h) => chua(h, DAC_DIEM, 'Kết luận tổng thể', 'Điểm từng nhóm')));
@@ -124,6 +124,9 @@ const MON_QUAN = 'Thức uống gợi ý tại quán', NEN_CHON = 'Nên chọn',
   console.log('Phần 1c — đọc nguồn (A2, A3, A5, A6)');
   const hook = doc('src/dungTracNghiem.js'), man = doc('src/pages/TracNghiemKetQua.jsx'), khoi = doc('src/components/KhoiTheChat.jsx'), apiNguon = doc('src/api.js');
   k('A2 hook có datPhuHop và trả ra ngoài; luuLai mang moi.phuHop vào bản lưu', /datPhuHop/.test(hook) && /return \{[^}]*datPhuHop/.test(hook) && /rutGon\(moi\.kl, moi\.ngay, moi\.phuHop\)/.test(hook));
+  { const xong = (hook.match(/const xong = \(\) => \{[\s\S]*?\n  \};/) || [''])[0], batDau = (hook.match(/const batDau[\s\S]*?\n  \};/) || [''])[0];
+    k('K1 làm lại bài: kết quả mới KHÔNG mang phuHop cũ nên luôn hỏi lại (xong() không nhắc phuHop; batDau bỏ kết quả cũ)', xong.length > 40 && !/phuHop/.test(xong) && /datMoi\(null\)/.test(batDau)); }
+  k('A2 datPhuHop chỉ nhận PHU_HOP; kết quả đã lưu → ghi NGAY vào máy (ghiKetQua)', /const datPhuHop[\s\S]*?PHU_HOP\.includes\(gt\)[\s\S]*?ghiKetQua\(l\)/.test(hook));
   k('A3 màn kết quả dùng MỘT hàm quyết định hienGoiYTheChat (không so chuỗi rải rác)', /hienGoiYTheChat/.test(man) && !/['"]tren80['"]/.test(man.replace(/PHU_HOP/g, '')));
   k('A3 KhoiTheChat nhận cờ goiY (ẩn "Thức uống gợi ý:" và câu mức nhẹ khi không phải Trên 80%)', /goiY/.test(khoi) && /goiY/.test(man));
   k('A3 Menu / Trang chủ / Kế hoạch không dùng thể chất khách để gợi ý món (grep: không nhập tracNghiem.js / goiYMon / TU_KHOA_MON của kết quả)', ['src/pages/Menu.jsx', 'src/menuLoc.js', 'src/pages/TrangChu.jsx'].every((f) => !/goiYMon|ketLuan|\bklLuu\.picks.*mon/.test(doc(f))));
@@ -141,7 +144,9 @@ const MON_QUAN = 'Thức uống gợi ý tại quán', NEN_CHON = 'Nên chọn',
     k('A5 mọi mục thuộc nhóm "Trắc nghiệm" đã gắn 3 tuyến trắc nghiệm ở manNhom.js (tới được ở /admin)', co.every((m) => m && m.man === 'Trắc nghiệm') && ['tracnghiem', 'tracnghiemlam', 'tracnghiemketqua'].every((t) => nhom.NHOM_THEO_TRANG[t].includes('Trắc nghiệm')));
     k('A5 chữ mặc định đúng quyết định chủ quán: câu hỏi, "Trên 80%", "Dưới 80%", "Bạn đã chọn: {lua}", công tắc bật sẵn', (() => { const g = (x) => DANH_MUC.find((m) => m.khoa === x); return !!(g('tnk.phuHopHoi') && g('tnk.phuHopHoi').macDinh === HOI && g('tnk.phuHopTren') && g('tnk.phuHopTren').macDinh === TREN && g('tnk.phuHopDuoi') && g('tnk.phuHopDuoi').macDinh === DUOI
       && g('tnk.phuHopDaChon') && g('tnk.phuHopDaChon').macDinh === 'Bạn đã chọn: {lua}' && g('hien.tnk.phuHop') && g('hien.tnk.phuHop').macDinh === true); })());
-    k('A5 màn kết quả đọc chữ qua nd() / ndDau() (không viết chữ cứng; gắn data-nd)', ['tnk.phuHopHoi', 'tnk.phuHopTren', 'tnk.phuHopDuoi', 'tnk.phuHopDaChon', 'tnk.phuHopDoi', 'hien.tnk.phuHop'].every((x) => man.includes(`'${x}'`)) && /ndDau\('tnk\.phuHopHoi'\)/.test(man));
+    const coKhoa = (x) => man.includes(`'${x}'`) || man.includes(`"${x}"`);
+    k('A5 màn kết quả đọc chữ qua nd() / <Chu k> và gắn data-nd (ndDau); không chữ cứng', ['tnk.phuHopHoi', 'tnk.phuHopPhu', 'tnk.phuHopTren', 'tnk.phuHopDuoi', 'tnk.phuHopDaChon', 'tnk.phuHopDoi', 'hien.tnk.phuHop'].every(coKhoa)
+      && /ndHien\('hien\.tnk\.phuHop'\)/.test(man) && /ndDau\(NHAN_PHU_HOP\[gt\]\)/.test(man) && /ndDau\('tnk\.phuHopDoi'\)/.test(man) && /<Chu k="tnk\.phuHopHoi"/.test(man));
     ND.datBanNoiDung && ND.datBanNoiDung(null);
   }
 
@@ -164,7 +169,7 @@ async function trinhDuyet(pw, luu, BAN) {
   const trinh = await pw.chromium.launch();
   const GOC_URL = 'http://kh.test';
   const SDT = '0901234567';
-  const MON = [{ ma: 'a1', ten: 'Trà dưỡng nhan', gia: 30000, con_hang: true }, { ma: 'a2', ten: 'Nước ép thanh tân dưỡng', gia: 35000, con_hang: true }, { ma: 'a3', ten: 'Cà phê đen', gia: 25000, con_hang: true }];
+  const MON = [{ ma: 'a1', ten: 'Canh Đại Bổ', gia: 30000, con_hang: true }, { ma: 'a2', ten: 'Trà Phổ Nhĩ', gia: 35000, con_hang: true }, { ma: 'a3', ten: 'Cà phê đen', gia: 25000, con_hang: true }];
 
   // Một ca: context mới, POS giả. `mang` ghi lại mọi yêu cầu mạng (để chứng minh KHÔNG gửi câu trả lời đi đâu).
   async function ca(ten, { luu: gieo = {} } = {}, chay) {
@@ -186,7 +191,12 @@ async function trinhDuyet(pw, luu, BAN) {
       return json(500, { error: 'chưa giả', code: 'LOI_GIA' });
     });
     let kq;
-    try { kq = await chay(trang, mang, loi); } finally { await ctx.close(); }
+    try { kq = await chay(trang, mang, loi); } catch (e) {
+      // Chẩn đoán khi ca vỡ: chữ đang hiện, địa chỉ, lỗi trang, các đường đã gọi.
+      console.log(`  ! ca "${ten}" vỡ: ${trang.url()} | lỗi trang: ${loi.join('|') || 'không'} | mạng: ${[...new Set(mang.map((x) => x.p))].join(' ')}`);
+      console.log('  ! màn đang hiện: ' + (await trang.locator('body').innerText().catch(() => '?')).replace(/\s+/g, ' ').slice(0, 500));
+      throw e;
+    } finally { await ctx.close(); }
     return kq;
   }
   const doc_ = (t, x) => t.evaluate((y) => localStorage.getItem(y), x);
@@ -195,36 +205,37 @@ async function trinhDuyet(pw, luu, BAN) {
   const mo = async (t, duong) => { await t.goto(GOC_URL + duong); await t.waitForSelector('.phone'); };
   const dauVet = (await nap('src/luuMay.js')).dauVet;
   const gieo = (ban) => ({ [KHOA]: JSON.stringify(ban), kh_chu: dauVet(SDT), kh_token: 'tok-' + SDT });
-  const KQ = '/tracnghiem/ketqua';
+  // Vào kết quả như khách: Trang chủ → ô "Xem kết quả" (mở thẳng /tracnghiem/ketqua khi chưa biết khách thì App đưa về /tracnghiem — hành vi có sẵn, không thuộc việc này).
+  const vaoKetQua = async (t) => { await mo(t, '/trangchu'); await t.getByText('Xem kết quả').first().click(); };
 
   // Bản đã lưu trước (không / có phuHop) → mở màn kết quả.
   const BAN_LUU = { ...BAN, diem: { ...BAN.diem } };
   await ca('luu-chua-tra-loi', { luu: gieo(BAN_LUU) }, async (t, mang, loi) => {
-    await mo(t, KQ); await t.getByText(HOI).waitFor({ timeout: 8000 });
+    await vaoKetQua(t); await t.getByText(HOI).waitFor({ timeout: 8000 });
     const c0 = await chu(t);
     k('A2/A3 (Chromium) bản đã lưu chưa trả lời: có câu hỏi + hai nút; KHÔNG có "Nên chọn", "Thức uống gợi ý tại quán"', c0.includes(TREN) && c0.includes(DUOI) && !c0.includes(NEN_CHON) && !c0.includes(MON_QUAN) && !c0.includes(THUC_UONG));
     await t.getByRole('button', { name: DUOI }).click(); await cho(t);
     const cd = await chu(t), kd = JSON.parse(await doc_(t, KHOA));
     k('A2 (Chromium) chọn "Dưới 80%": ghi NGAY vào kh_tracnghiem (phuHop = duoi80), hiện "Bạn đã chọn: Dưới 80% · Đổi", KHÔNG gợi ý', kd.phuHop === 'duoi80' && cd.includes('Bạn đã chọn: Dưới 80%') && cd.includes('Đổi') && !cd.includes(NEN_CHON) && !cd.includes(MON_QUAN) && !cd.includes(THUC_UONG));
     k('A3 (Chromium) Dưới 80%: mô tả thể chất và điểm từng nhóm vẫn đầy đủ', cd.includes(DAC_DIEM) && cd.includes('Kết luận tổng thể') && cd.includes('Điểm từng nhóm'));
-    await t.reload(); await t.getByText('Bạn đã chọn: Dưới 80%').waitFor({ timeout: 8000 });
+    await t.reload(); await vaoKetQua(t); await t.getByText('Bạn đã chọn: Dưới 80%').waitFor({ timeout: 8000 });
     k('A3 (Chromium) tải lại trang: vẫn nhớ Dưới 80%, vẫn không gợi ý', !(await chu(t)).includes(NEN_CHON));
     await t.getByText('Đổi', { exact: true }).click(); await t.getByRole('button', { name: TREN }).click(); await cho(t);
     const ct = await chu(t), kt = JSON.parse(await doc_(t, KHOA));
     k('A2/A3 (Chromium) bấm "Đổi" → chọn "Trên 80%": ghi tren80, HIỆN "Thức uống gợi ý tại quán", "Nên chọn", "Thức uống gợi ý:"', kt.phuHop === 'tren80' && ct.includes('Bạn đã chọn: Trên 80%') && ct.includes(MON_QUAN) && ct.includes(NEN_CHON) && ct.includes(THUC_UONG));
-    k('A3 (Chromium) lưới món quán hiện món khớp thể chất từ menu (Trà dưỡng nhan…)', /Trà dưỡng nhan|Nước ép thanh tân dưỡng/.test(ct));
+    k('A3 (Chromium) lưới món quán hiện món khớp thể chất từ menu (Canh Đại Bổ, Trà Phổ Nhĩ), không hiện món thuộc nhóm "nên hạn chế" (Cà phê đen)', ct.includes('Canh Đại Bổ') && ct.includes('Trà Phổ Nhĩ') && !ct.includes('Cà phê đen'));
     k('A6 (Chromium) KHÔNG có yêu cầu mạng nào mang phuHop / tren80 / duoi80; không gọi POST nào về trắc nghiệm', !mang.some((x) => /phuHop|tren80|duoi80/.test(x.url + x.body)) && !mang.some((x) => x.m !== 'GET' && /tracnghiem|trac-nghiem/i.test(x.p + x.body)));
     k('(Chromium) không lỗi trang', loi.length === 0, loi.join('|'));
   });
 
   await ca('luu-tren80', { luu: gieo({ ...BAN_LUU, phuHop: 'tren80' }) }, async (t) => {
-    await mo(t, KQ); await t.getByText('Bạn đã chọn: Trên 80%').waitFor({ timeout: 8000 });
+    await vaoKetQua(t); await t.getByText('Bạn đã chọn: Trên 80%').waitFor({ timeout: 8000 });
     const c = await chu(t);
     k('A3 (Chromium) bản đã lưu tren80 mở lại → gợi ý hiện ngay, không hỏi lại', c.includes(NEN_CHON) && c.includes(MON_QUAN) && !c.includes(HOI));
   });
 
   await ca('luu-gia-tri-la', { luu: gieo({ ...BAN_LUU, phuHop: 'cao' }) }, async (t) => {
-    await mo(t, KQ); await t.getByText(HOI).waitFor({ timeout: 8000 });
+    await vaoKetQua(t); await t.getByText(HOI).waitFor({ timeout: 8000 });
     k('A1/A3 (Chromium) bản lưu có phuHop lạ → coi như chưa trả lời: hỏi lại, KHÔNG gợi ý', !(await chu(t)).includes(NEN_CHON));
   });
 
