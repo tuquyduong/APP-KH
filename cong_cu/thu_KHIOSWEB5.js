@@ -125,7 +125,7 @@ const MAN = [
   ['trangchu', '/trangchu', true], ['trangchu-khach', '/trangchu', false],
   ['menu', '/menu', true], ['menu-nhom', '/menu/tra-dong-y', true],
   ['mon', '/mon/tra-luc-bao', true], ['mon-dai', '/mon/che-duong-nhan-tuyet-yen-nhua-dao-hat-sen-long-nhan', true],
-  ['giohang', '/giohang', true], ['thanhtoan', '/thanhtoan', true], ['theodoi', '/don/TQD41', true],
+  ['giohang', '/giohang', true], ['thanhtoan', '/thanhtoan', true], ['thanhtoan-pin', '/thanhtoan', true, 'pin'],['theodoi', '/don/TQD41', true],
   ['uudai', '/uudai', true], ['uudai-khach', '/uudai', false], ['hang', '/uudai/hang?h=1', true], ['thanhtoanthe', '/uudai/hang/thanhtoan?h=1&thang=12', true],
   ['vi', '/uudai/vi', true], ['vi-bang-nap', '/uudai/vi?nap=1', true], ['napvi', '/uudai/vi/nap?goi=1', true],
   ['doiqua', '/uudai/doi-qua', true], ['quatoi', '/uudai/qua', true], ['phieuqua', '/uudai/qua/Q1', true],
@@ -210,10 +210,15 @@ async function trinhDuyet(pw) {
     try { return await chay(t); } finally { await ctx.close(); }
   }
 
-  // Đo tràn ngang. Bỏ qua phần tử trong vùng cuộn ngang có chủ ý (tổ tiên overflow-x auto / scroll) và phần tử không nhìn thấy.
-  const DO = () => {
+  // Vùng cuộn ngang CÓ CHỦ Ý = bộ chọn có `overflow-x:auto|scroll` viết trong src/giaoDien/*.css (.filter-row, .ss-khung…). KHÔNG dùng overflow tính ra
+  // của trình duyệt: `.screens{overflow-y:auto}` làm overflow-x tính ra auto → mọi phần tử trong màn bị miễn (lỗi agent soát bắt).
+  const VUNG = fs.readdirSync(path.join(GOC, 'src/giaoDien')).filter((f) => f.endsWith('.css'))
+    .flatMap((f) => [...doc('src/giaoDien/' + f).matchAll(/([^{}]+)\{[^}]*overflow-x\s*:\s*(?:auto|scroll)/g)].map((m) => m[1].trim()));
+  k('A1 vùng cuộn ngang có chủ ý lấy từ CSS (đủ .filter-row, .ss-khung; không có .screens)', VUNG.includes('.filter-row') && VUNG.includes('.ss-khung') && !VUNG.some((s) => /\.screens|\.phone/.test(s)), VUNG.join(' | '));
+  // Đo tràn ngang. Bỏ qua phần tử nằm TRONG vùng cuộn ngang có chủ ý và phần tử không nhìn thấy.
+  const DO = (VUNG) => {
     const W = window.innerWidth;
-    const cuonNgang = (e) => { for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const o = getComputedStyle(a).overflowX; if (o === 'auto' || o === 'scroll') return true; } return false; };
+    const cuonNgang = (e) => VUNG.some((s) => { const a = e.parentElement && e.parentElement.closest(s); return !!a; });
     const tenPt = (e) => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/).slice(0, 3).join('.') : '');
     const ra = [];
     for (const e of document.querySelectorAll('body *')) {
@@ -239,7 +244,12 @@ async function trinhDuyet(pw) {
       const loiTruoc = loi.length;
       ra[ten] = await (async () => {
           await t.goto(URL0 + d); await cho(t, 350);
-          if (buoc) {
+          if (buoc === 'pin') {
+            await t.locator('#checkout .switch').first().click().catch(() => {});
+            await t.locator('#checkout .nut-dat').first().click().catch(() => {});
+            if (!(await t.waitForSelector('.pin-pad', { timeout: 3000 }).then(() => true, () => false))) return { loi: 'không mở được bảng PIN' };
+            await t.waitForTimeout(300);
+          } else if (buoc) {
             await t.fill('#login #sdt', SDT).catch(() => {});
             await t.getByText('Nhận mã qua Zalo', { exact: true }).first().click().catch(() => {});
             const coMa = await t.waitForSelector('#login #ma', { timeout: 3000 }).then(() => true, () => false);
@@ -251,7 +261,11 @@ async function trinhDuyet(pw) {
             const toi = buoc === 'ma' ? coMa : (await t.locator('#login input:not(#sdt):not(#ma)').count()) > 0;
             if (!toi) return { loi: `không tới được bước "${buoc}" của Đăng ký` };
           }
-          const o = await t.evaluate(DO);
+          const o = await t.evaluate(DO, VUNG);
+          if (ten === 'trangchu') { // tự kiểm bộ đo: thẻ 420px trong màn (bị .phone cắt, scrollWidth không đổi) PHẢI bị bắt
+            o.moi = await t.evaluate((V) => { const x = document.createElement('div'); x.style.minWidth = '420px'; x.style.height = '5px'; document.querySelector('.screens, .phone').appendChild(x); return V; }, VUNG).then((V) => t.evaluate(DO, V)).then((r) => r.soTran);
+            await t.evaluate(() => { const ds = document.querySelectorAll('div[style*="min-width: 420px"]'); ds.forEach((x) => x.remove()); });
+          }
           if (chup) await t.screenshot({ path: path.join(ANH, `${ten}_${rong}_${chu}.png`) });
           return { ...o, loiJs: loi.slice(loiTruoc)[0] };
         })().catch((e) => ({ loi: String(e && e.message).split('\n')[0] }));
@@ -265,6 +279,7 @@ async function trinhDuyet(pw) {
     CO.forEach(({ rong, chu }, i) => {
       const kq = kqCo[i][ten];
       bang.push({ ten, d, rong, chu, ...kq });
+      if (ten === 'trangchu') k(`A1 [${rong}px chữ ${chu}%] bộ đo tự kiểm: thẻ min-width 420px chèn vào màn BỊ BẮT (dù .phone cắt mất)`, kq.moi > 0, kq.moi);
       const dung = !kq.loi && kq.sw <= kq.W && kq.soTran === 0;
       k(`A1 [${ten} ${rong}px chữ ${chu}%] không tràn ngang (scrollWidth ${kq.sw} ≤ ${kq.W}; ${kq.soTran ?? '?'} phần tử vượt mép phải)`, dung, kq.loi || (kq.tran || []).join(' · '));
     });
