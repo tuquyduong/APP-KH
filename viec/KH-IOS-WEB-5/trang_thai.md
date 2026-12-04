@@ -86,3 +86,20 @@ BÀI HỌC: KHOÁ — hàm gắn nhiều sự kiện / "đổi tạm rồi trả
 ## Thử tay (chủ quán, sau khi chat iPhone dựng bản mới — phiếu K4)
 1. Mở App (TestFlight) → màn Đăng nhập → vuốt về màn hình chính → bấm biểu tượng mở lại; làm 5 lần: màn KHÔNG phóng, KHÔNG lệch phải.
 2. Chạm đúp nhanh lên chữ ở Trang chủ: KHÔNG phóng. Chụm hai ngón: vẫn phóng được; về màn hình chính rồi mở lại: App về cỡ thường.
+
+## Soát độc lập — vòng 2 (agent /ra-soat, tóm nguyên ý)
+```
+KHÔNG ĐẠT (hai lỗi nhỏ; code chính đúng). 5 lỗi vòng 1: ĐÃ SỬA (metaGoc + ca gọi hai lần + Chromium pageshow; .screens; PHONG_CHU; câu "iOS bỏ phóng"
+  — còn sót ở tên ca thu:92; thử tay đã ghi, K3 chờ).
+LỖI TÌM ĐƯỢC:
+- src/khungNhin.js:19-23 + demo_1.css:5 — sót đường song song: .phone{overflow:hidden} vẫn cuộn được (lệnh JS, iOS tự cuộn tới ô nhập đang chạm — đúng màn
+  Đăng nhập); chỉ xét window + .screens. — K4
+- trang_thai.md / ke_hoach.md — số cũ: khungNhin.js "33 dòng" (thật 38), "26 ca tĩnh" (thật 29), "6 ca chuanLaiKhungNhin" (thật 10), "K2 4 đột biến" (thật 16). — K1
+NGHI NGỜ: text-size-adjust:100% không prefix có thể tắt tự phóng chữ của Chrome Android (trái §5 "chữ to theo cài đặt máy"); phiếu chỉ đòi -webkit- → bỏ / hỏi.
+  Ca A2 Chromium chỉ đọc computed touchAction, không chạm đúp thật. metaGoc mức mô-đun + lọc regex là hai cơ chế cho cùng một lỗi — chỉ lọc là đủ, đơn giản hơn.
+  Hẹn 100 ms chưa đo trên WKWebView; IMG_7729 có dấu lệch DỌC; trình duyệt nhúng scale ≠ 1 có thể đổi meta mỗi lần quay lại. trang_thai có hai đề mục
+  ## Câu hỏi / ## Phát hiện. Quét A1 không đỏ trên gốc (bù bằng thẻ tự kiểm + đột biến CSS).
+NGHIỆM THU: 8/9 (+K3 chờ). CHƯA SOÁT ĐƯỢC: WebKit / WKWebView thật; phần Chromium + đột biến (không chạy theo lệnh); npm test / cổng; K9, K10.
+BÀI HỌC: KHOÁ — xét "vùng cuộn" thì grep MỌI phần tử overflow ≠ visible trên đường nội dung → viewport, kể cả overflow:hidden. NGUYÊN TẮC — sau mỗi vòng sửa
+  đếm lại mọi con số trong trang_thai / ke_hoach từ lần chạy cuối.
+```

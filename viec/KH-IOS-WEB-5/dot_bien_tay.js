@@ -18,16 +18,19 @@ const CSS = 'src/giaoDien/giaoDien.css', KN = 'src/khungNhin.js', MAIN = 'src/ma
 const RUT = ':root{ --khung-rong:720px; }';
 const DS = [
   ['BV-BO-TOUCH-ACTION', [[CSS, 'html{ touch-action:manipulation; ', 'html{ ']]],
-  ['BV-BO-TEXT-SIZE-ADJUST', [[CSS, '-webkit-text-size-adjust:100%; ', '']]],
-  ['BV-BO-CHUAN-LAI-KHUNG-NHIN', [[KN, '  if (!khungNhinLech({ scrollX: win.scrollX, scale }) && !lechTrong) return false;', '  return false;']]],
+  ['BV-BO-TEXT-SIZE-ADJUST', [[CSS, ' -webkit-text-size-adjust:100%;', '']]],
+  // soát vòng 2: text-size-adjust không tiền tố có thể tắt phóng chữ theo cài đặt máy (Chrome Android)
+  ['VS-TEXT-SIZE-ADJUST-KHONG-TIEN-TO', [[CSS, '-webkit-text-size-adjust:100%; }', '-webkit-text-size-adjust:100%; text-size-adjust:100%; }']]],
+  ['BV-BO-CHUAN-LAI-KHUNG-NHIN', [[KN, '  if (!khungNhinLech({ scrollX: win.scrollX, scale }) && !lechTrong.length) return false;', '  return false;']]],
   ['BV-BO-CHO-GOI-MAIN', [[MAIN, '\ntheoDoiKhungNhin()', '']]],
-  ['VS-CHI-CUON-KHONG-BO-PHONG', [[KN, "    the.setAttribute('content', `${metaGoc}, maximum-scale=1`);\n", '']]],
-  ['VS-KHOA-PHONG-VINH-VIEN', [[KN, "    win.setTimeout(() => the.setAttribute('content', metaGoc), 100);\n", '']]],
-  // soát vòng 1: đọc lại "gốc" từ DOM mỗi lần gọi → gọi hai lần nối nhau thì kẹt maximum-scale=1
-  // (chỉ bỏ "if (metaGoc === null)" là đột biến TƯƠNG ĐƯƠNG: bước lọc maximum-scale khi chụp vẫn cứu — nên bỏ cả hai)
-  ['VS-DOC-LAI-GOC-MOI-LAN', [[KN, "    if (metaGoc === null) metaGoc = (the.getAttribute('content') || '').replace(/,\\s*maximum-scale=[^,]*/g, '');", "    metaGoc = the.getAttribute('content') || '';"]]],
-  ['BV-BO-KEO-SCREENS', [[KN, '  if (lechTrong) cuon.scrollLeft = 0;\n', '']]],
-  ['VS-KHONG-XET-SCREENS', [[KN, '&& !lechTrong) return false;', ') return false;']]],
+  ['VS-CHI-CUON-KHONG-BO-PHONG', [[KN, "    the.setAttribute('content', `${goc}, maximum-scale=1`);\n", '']]],
+  ['VS-KHOA-PHONG-VINH-VIEN', [[KN, "    win.setTimeout(() => the.setAttribute('content', goc), 100);\n", '']]],
+  // soát vòng 1: "gốc" đọc từ DOM KHÔNG lọc maximum-scale → gọi hai lần nối nhau (visibilitychange + pageshow) thì kẹt maximum-scale=1
+  ['VS-DOC-LAI-GOC-KHONG-LOC', [[KN, ".replace(/,\\s*maximum-scale=[^,]*/g, '');", ';']]],
+  ['BV-BO-KEO-VUNG-CUON', [[KN, '  for (const e of lechTrong) e.scrollLeft = 0;\n', '']]],
+  ['VS-CHI-XET-PHONE', [[KN, "const VUNG_CUON = ['.phone', '.screens'];", "const VUNG_CUON = ['.phone'];"]]],
+  // soát vòng 2: .phone overflow:hidden vẫn cuộn được (iOS tự cuộn tới ô nhập)
+  ['VS-CHI-XET-SCREENS', [[KN, "const VUNG_CUON = ['.phone', '.screens'];", "const VUNG_CUON = ['.screens'];"]]],
   ['VS-NGUONG-SCALE-KHONG', [[KN, 'Math.abs(scale - 1) > 0.01', 'scale !== 1']]],
   ['VS-CUON-VE-DAU-TRANG', [[KN, 'win.scrollTo(0, win.scrollY || 0);', 'win.scrollTo(0, 0);']]],
   ['VS-CHAY-KHI-AN', [[KN, "  if (doc.visibilityState === 'hidden') return false;\n", '']]],
