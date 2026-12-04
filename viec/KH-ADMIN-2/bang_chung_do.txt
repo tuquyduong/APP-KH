@@ -1,0 +1,29 @@
+KH-ADMIN-2 — bằng chứng bài thử ĐỎ trên code gốc (e116c10 = PHIEU: KH-ADMIN-2), XANH trên code đã vá.
+Gốc = cây tại e116c10 (chưa có src/noiDung/manNhom.js, CheDoSua.jsx / che_do_sua.css / quanTri.js chưa sửa) + cong_cu/thu_KHADMIN2.js mới.
+
+== cong_cu/thu_KHADMIN2.js (MỚI) ==
+Gốc, có Chromium (02.12.2026):      8 đạt · 13 hỏng
+Gốc, chỉ Phần 1 (KHONG_TRINH_DUYET=1): 1 đạt ·  9 hỏng   (đếm từ cùng lần chạy: dòng Phần 1 ở dưới)
+  ✗ A1 src/noiDung/manNhom.js nạp được, xuất nhomCuaTrang / NHOM_THEO_TRANG / NHOM_MOI_MAN / timChu — Cannot find module '…/src/noiDung/manNhom.js'
+  ✗ B timChu có
+  ✗ A2 CheDoSua.jsx dùng nhomCuaTrang (nhóm theo màn đang đứng, đọc tuyến từ docDuongDan)
+  ✗ A3 CheDoSua.jsx dùng timChu cho ô Tìm chữ
+  ✗ B2 quy tắc 18px chỉ áp cho mũi tên: có `.cs-todo > span`, KHÔNG còn `.cs-todo span{font-size:18px}` đè giá trị
+  ✗ B2 giá trị dòng cắt MỘT dòng có "…" (ellipsis)
+  ✗ B1 đầu bảng đứng yên: .cs-dau sticky
+  ✗ B1 bảng danh sách cao ~85%
+  ✗ A3 chữ ô tìm (chuManTim, chuManKhongThay) nằm ở quanTri.js
+  ✗ ca hotro-360 dừng giữa chừng — locator.waitFor: Timeout 6000ms exceeded.      (không có đầu bảng .cs-dau / ô Tìm ở bản gốc; ca trước đó "Hỗ trợ trống: không hàng liên hệ, không bút ht.dienThoai" XANH = đúng lỗi chủ quán gặp)
+  ✗ ca hotro-768 dừng giữa chừng — locator.waitFor: Timeout 6000ms exceeded.
+  ✗ ca hotro-1280 dừng giữa chừng — locator.waitFor: Timeout 6000ms exceeded.
+  ✗ ca tim-chu dừng giữa chừng — locator.waitFor: Timeout 6000ms exceeded.
+Đã vá, có Chromium:                  75 đạt · 0 hỏng   (sau vòng sửa 1 của /ra-soat; trước đó 71)
+Đã vá, KHONG_TRINH_DUYET=1:          30 đạt · 0 hỏng   (trước vòng sửa 1: 28)
+SỐ CA cong_cu/thu_KHADMIN2.js: 30
+Lưu ý (người soát): trên gốc 4 ca Chromium đỏ vì thiếu selector `.cs-dau`; bằng chứng đỏ VÌ HÀNH VI sai thật là đột biến VS-CHU-MAN-CHI-THEO-BUT-HANH-VI (cách cũ: danh sách không theo màn) → 60 đạt · 12 hỏng có Chromium (dot_bien_tay.js --trinh-duyet).
+
+== cong_cu/thu_KHADMIN1.js (SỬA ca D5, phần trình duyệt — xem trang_thai.md › Câu hỏi 1) ==
+Bản CŨ của D5 trên code ĐÃ VÁ, có Chromium:  ✗ D5 "Chữ của màn này" = MỌI mục danh mục cùng `man` với phần tử đang hiện … — 165 ≠ 169   (172 đạt · 1 hỏng)
+Bản mới của D5 trên code ĐÃ VÁ, có Chromium: 173 đạt · 0 hỏng   (cùng số ca, đổi `=` thành `⊇`)
+Bản mới của D5 trên code gốc: xanh (điều kiện nhẹ hơn) → cần `## Bài thử cũ sửa` trong phiếu (A11).
+SỐ CA cong_cu/thu_KHADMIN1.js: 86

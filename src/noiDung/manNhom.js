@@ -1,0 +1,68 @@
+// Mỗi MÀN (tuyến trong DS_MAN của duongDan.js) dùng nhóm nào của danh mục nội dung — để "Chữ của màn này" ở /admin (Chế độ sửa) liệt kê ĐỦ mục của màn đang đứng,
+// kể cả mục đang ẩn vì trống (vd số điện thoại Hỗ trợ) — KH-ADMIN-2, CLAUDE.md §11. Hàm thuần, bài thử cong_cu/thu_KHADMIN2.js nạp thẳng.
+// Thêm nhóm `man` mới vào danh mục, hoặc tuyến mới vào DS_MAN → gắn MỘT dòng ở đây (bài thu_KHADMIN2 đỏ khi thiếu).
+import { boDau } from '../menuLoc.js';
+
+/** Nhóm hiện ở MỌI màn (thanh tab, thương hiệu, màn mở, tên tab, lời báo lỗi, lời chào…) — xếp CUỐI danh sách. */
+export const NHOM_MOI_MAN = ['Khung chung'];
+
+const KE_HOACH = ['Kế hoạch', 'Kế hoạch › Việc của ngày', 'Kế hoạch › Lặp lại, nhắc, hạn', 'Kế hoạch › Việc quá hạn', 'Kế hoạch › Ngày cần nhớ', 'Kế hoạch › Ngày lễ và tiết khí'];
+const THE = ['Thẻ hội viên (khối thẻ dùng chung)'];
+
+/** Tên tuyến (`trang` của DS_MAN) → các nhóm danh mục màn đó dùng. */
+export const NHOM_THEO_TRANG = {
+  trangchu: ['Trang chủ', 'Kế hoạch › Ngày lễ và tiết khí'],
+  menu: ['Menu', 'Trang chủ', 'Ví của tôi', 'Bảng chọn gói nạp'],
+  mon: ['Trang món', 'Menu', 'Trang chủ'],
+  giohang: ['Giỏ hàng', 'Thanh toán', 'Ưu đãi'],
+  thanhtoan: ['Thanh toán', 'Giỏ hàng', 'Bảng PIN'],
+  theodoi: ['Theo dõi đơn', 'Theo dõi đơn chỉ thẻ', 'Đã nạp (Theo dõi đơn chỉ nạp)', 'Chào mừng hội viên', 'Bảng PIN'],
+  uudai: ['Ưu đãi', 'Ví của tôi', 'Trang chủ', ...THE],
+  hang: ['Hạng thành viên', ...THE],
+  thanhtoanthe: ['Thanh toán thẻ', 'Thanh toán', 'Bảng PIN'],
+  vi: ['Ví của tôi', 'Bảng chọn gói nạp', 'Bảng PIN sau nạp'],
+  napvi: ['Thanh toán nạp', 'Thanh toán', 'Bảng PIN'],
+  doiqua: ['Kho quà (Đổi quà bằng điểm)', 'Đã đổi quà'],
+  quatoi: ['Quà của tôi', 'Kho quà (Đổi quà bằng điểm)'],
+  phieuqua: ['Phiếu quà', 'Kho quà (Đổi quà bằng điểm)'],
+  taikhoan: ['Tài khoản', 'Hỗ trợ'],
+  thongtin: ['Hồ sơ'],
+  matkhau: ['Mật khẩu & mã PIN', 'Đăng nhập'],
+  donhang: ['Đơn hàng'],
+  don: ['Đơn hàng'],
+  hotro: ['Hỗ trợ'],
+  qr: ['Mã thành viên'],
+  dangnhap: ['Đăng nhập', 'Mật khẩu & mã PIN'],
+  tracnghiem: ['Trắc nghiệm'],
+  tracnghiemlam: ['Trắc nghiệm'],
+  tracnghiemketqua: ['Trắc nghiệm'],
+  kehoach: [...KE_HOACH, 'Kế hoạch › Tiện ích'],
+  tienich: [...KE_HOACH, 'Kế hoạch › Tiện ích'],
+};
+
+/** Thứ tự nhóm cho "Chữ của màn này": nhóm của MÀN đang đứng trước, rồi nhóm của bút đang thấy (giữ hành vi cũ), nhóm "mọi màn" CUỐI. */
+export function nhomCuaTrang(trang, nhomBut = []) {
+  const rieng = NHOM_THEO_TRANG[trang] || [];
+  const giua = nhomBut.filter((g) => !rieng.includes(g) && !NHOM_MOI_MAN.includes(g));
+  return [...new Set([...rieng, ...giua, ...NHOM_MOI_MAN])];
+}
+
+/** Chữ để dò trong giá trị một mục (chữ, nút, danh sách…); ảnh / công tắc → rỗng. */
+const chuCuaGiaTri = (v) => (typeof v === 'string' ? v : Array.isArray(v) ? v.map(chuCuaGiaTri).join(' ') : v && typeof v === 'object' ? Object.values(v).map(chuCuaGiaTri).join(' ') : '');
+
+const TIM_TOI_THIEU = 2; // số ký tự tối thiểu ở ô Tìm chữ
+/** Số dòng kết quả vẽ tối đa (nhiều hơn → báo "còn N mục nữa"). */
+export const TIM_TOI_DA = 60;
+/** Chuỗi gõ đủ dài để tìm chưa (ít hơn → hiện danh sách theo màn). */
+export const hoiHopLe = (hoi) => boDau(hoi).trim().length >= TIM_TOI_THIEU;
+
+/**
+ * Tìm trong TOÀN BỘ danh mục `ds` theo tên mục, tên nhóm, khoá và chữ đang chạy (`giaTri(m)`, mục khoá không có giá trị) — không phân biệt dấu / hoa thường.
+ * Chuỗi chưa đủ dài (hoiHopLe) → rỗng. Khoá trùng đúng xếp đầu.
+ */
+export function timChu(ds, hoi, giaTri = () => undefined) {
+  if (!hoiHopLe(hoi)) return [];
+  const k = boDau(hoi).trim();
+  const ra = ds.filter((m) => boDau(`${m.ten} ${m.man} ${m.khoa} ${m.khoaBoi ? '' : chuCuaGiaTri(giaTri(m))}`).includes(k));
+  return [...ra.filter((m) => boDau(m.khoa) === k), ...ra.filter((m) => boDau(m.khoa) !== k)];
+}

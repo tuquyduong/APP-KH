@@ -100,6 +100,10 @@ const CHU = {
   chuManTieu: 'Chữ của màn này ({so})',
   chuManPhu: 'Kể cả chữ chỉ thỉnh thoảng mới hiện (thông báo, báo lỗi) và công tắc ẩn / hiện khối',
   chuManTrong: 'Chưa thấy chỗ sửa nào trên màn này',
+  chuManTim: 'Tìm chữ',
+  chuManTimGoiY: 'Gõ tên mục, tên nhóm, khoá hoặc chữ đang chạy (từ 2 ký tự) — tìm trong toàn bộ App',
+  chuManKhongThay: 'Không thấy chữ nào',
+  chuManConNua: 'Còn {so} mục nữa — gõ thêm cho gọn',
   // Lịch sử
   lsTieu: 'Lịch sử phiên bản',
   lsTrong: 'Chưa có phiên bản nào',
