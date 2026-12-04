@@ -7,7 +7,7 @@ import { dinhDangGia } from '../dinhDang.js';
 import { duocThanhToan, laNap, laThe, trangThaiDong } from '../gio.js';
 import { toppingCua } from '../menuLoc.js';
 import { goiNapDs } from '../viTien.js';
-import { quaBayGio } from '../quaChaoMung.js';
+import { canNhacQua } from '../quaChaoMung.js';
 import { dungGia } from '../heThong.js';
 import { tenDongThe, khoaDongThe } from '../giaHang.js';
 import { soDon } from '../hoaDon.js';
@@ -122,7 +122,7 @@ export default function ThanhToan({ gio: gioCa, the, nap, ds, maGiam, vouchers, 
   useEffect(() => { if (loiMa) loiGiao({ code: loiMa, message: loi }); }, [loiMa, loi]); // BAO_PHI_* ở báo giá → bỏ báo phí, mời tính lại
   const soDu = toi.dl && toi.dl.khach ? toi.dl.khach.so_du_vi : null;
   // KH-VI-2: đơn có thẻ hạng / nạp mà khách đang có Quà chào mừng → một dòng nhắc (POS chặn; App không đổi cách trả, không tính tiền).
-  const nhacQua = gio.some((m) => laThe(m) || laNap(m)) && !!quaBayGio(toi.dl && toi.dl.khach);
+  const nhacQua = canNhacQua(gio, toi.dl && toi.dl.khach);
   const duoc = cachTraDuoc(bg && bg.tong, soDu);
   const thieu = viThieu(bg && bg.tong, soDu);
   const cachTra = !dungVi ? 'qr' : duoc.vi ? 'vi' : duoc.viQr ? 'vi_qr' : 'qr';

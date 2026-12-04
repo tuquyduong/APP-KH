@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { dungCua, cuaToi } from '../duLieuKhach.js';
 import { docQuaBao, ghiQuaBao } from '../luuMay.js';
-import { quaBayGio } from '../quaChaoMung.js';
+import { chuCon, quaCanBao } from '../quaChaoMung.js';
+import { dangCheDoSua } from '../api.js';
 import { dinhDangGia } from '../dinhDang.js';
-import { nd, ndDau, ndHien } from '../noiDung/nd.js';
+import { nd, ndDau } from '../noiDung/nd.js';
 import BangNoi from './BangNoi.jsx';
 import Chu from './Chu.jsx';
 
@@ -14,7 +15,7 @@ export default function BangQuaChao({ san, moVi }) {
   const dl = dungCua(cuaToi, { that: true }).dl;
   const daMo = useRef(null); // quà lúc mở bảng (giữ nguyên tới khi khách đóng)
   const [dong, datDong] = useState(false);
-  if (!daMo.current && san && dl && ndHien('hien.vi.quaBao') && !docQuaBao()) daMo.current = quaBayGio(dl.khach);
+  if (!daMo.current && san && dl && !dangCheDoSua() /* /admin: không báo, không ghi cờ trên máy người sửa */) daMo.current = quaCanBao(dl.khach, docQuaBao());
   const q = daMo.current;
   useEffect(() => { if (q) ghiQuaBao(); }, [q]);
   if (!q || dong) return null;
@@ -22,7 +23,7 @@ export default function BangQuaChao({ san, moVi }) {
   const so = dinhDangGia(q.soTien);
   return (
     <BangNoi tieuDe={<span {...ndDau('vt.qua.bang.t')}>{nd('vt.qua.bang.t', { so })}</span>} nhan={nd('vt.qua.bang.t', { so })}
-      phu={<span {...ndDau('vt.qua.bang.p')}>{nd('vt.qua.bang.p', { ngay: q.ngayTron })}</span>} dong={tat}>
+      phu={<span {...ndDau('vt.qua.bang.p')}>{nd('vt.qua.bang.p', { con: chuCon(q) })}</span>} dong={tat}>
       <div className="bqc">
         <button type="button" className="checkout-btn" onClick={() => { tat(); if (moVi) moVi(); }}><Chu k="vt.qua.bang.xem" /><span>→</span></button>
         <Chu k="vt.qua.bang.sau" as="button" type="button" className="ghost-btn" onClick={tat} />

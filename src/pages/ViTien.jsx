@@ -5,7 +5,7 @@ import { dungCua, cuaToi, cuaGoiNap } from '../duLieuKhach.js';
 import { dinhDangGia } from '../dinhDang.js';
 import { nd, ndDau, ndHien, ndPhan } from '../noiDung/nd.js';
 import { dongVi, gioNgayVi, goiNapDs, khoaDongVi, nhanLoaiVi, thuongGoi } from '../viTien.js';
-import { quaBayGio } from '../quaChaoMung.js';
+import { chuCon, quaBayGio } from '../quaChaoMung.js';
 import Chu from '../components/Chu.jsx';
 import Man, { DauManCon } from '../components/Man.jsx';
 import { KhungLoi } from '../components/TrangTai.jsx';
@@ -23,8 +23,6 @@ const TRANG_SAU_RONG = { ds: [], trang: 1, conNua: null, dang: false, loi: '' };
 const sach = (dl) => (dl && Array.isArray(dl.data) ? dl.data.map(dongVi).filter(Boolean) : []);
 const coDau = (n) => `${n < 0 ? '−' : '+'}${dinhDangGia(Math.abs(n))}`;
 const pos = ndDau('vt.pos');
-// Quà chào mừng (KH-VI-2): "còn …" — từ 1 ngày / dưới 1 ngày / dưới 1 giờ.
-const chuCon = (c) => (c.ngay > 0 ? nd('vt.qua.ngay', { ngay: c.ngay, gio: c.gio }) : c.gio > 0 ? nd('vt.qua.gio', { gio: c.gio }) : nd('vt.qua.duoi'));
 
 function DongVi({ d, moDon }) {
   const ten = nhanLoaiVi(d.loai);
