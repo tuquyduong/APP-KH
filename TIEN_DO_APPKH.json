@@ -1,7 +1,7 @@
 {
   "he": "APP-KH",
   "tep_nay_thuoc_ve": "Kho App KH (tuquyduong/APP-KH · Cloudflare · tuquyduong.com) — dat o goc, ngang hang package.json",
-  "phien_ban_so": 86,
+  "phien_ban_so": 87,
   "cap_nhat": "2026-12-04",
   "cach_dung": "Nguon su that duy nhat ve tien do App KH. May khong ghi so: chu quan ghi bang script chat soan (kiem dung phien_ban_so truoc khi ghi). Viec phia POS ghi o TIEN_DO_POS.json kho POS.",
   "viec": [
@@ -537,7 +537,7 @@
       "phu_thuoc": [
         "POS: thong tin ngan cua mon (YEU_CAU_APPKH_GUI_POS_30102026_c.md muc 2)"
       ],
-      "ghi_chu": "chu quan chot 30.10: noi dung sua trong cai dat, khong sua code | 31.10 ma CHUNG hai he (POS giu, TRA_LOI_POS_31102026_d): nhu_cau ngu_ngon dep_da am_bung tinh_tao bo_khi giai_nhiet; the_chat binh_hoa khi_hu duong_hu am_hu dam_thap thap_nhiet huyet_u khi_uat dac_bam (App doi qua khoa bh..db o MOT cho); ma la → bo qua; KH-SP-1 = hop dong v4 | 31.10: POS nhan KH-QUAY-2 (o cap ma dang nhap App cho SDT moi o man Khach hang) — truoc khai truong, sau BH-CKTAY-1"
+      "ghi_chu": "chu quan chot 30.10: noi dung sua trong cai dat, khong sua code | 31.10 ma CHUNG hai he (POS giu, TRA_LOI_POS_31102026_d): nhu_cau ngu_ngon dep_da am_bung tinh_tao bo_khi giai_nhiet; the_chat binh_hoa khi_hu duong_hu am_hu dam_thap thap_nhiet huyet_u khi_uat dac_bam (App doi qua khoa bh..db o MOT cho); ma la → bo qua; KH-SP-1 = hop dong v4 | 31.10: POS nhan KH-QUAY-2 (o cap ma dang nhap App cho SDT moi o man Khach hang) — truoc khai truong, sau BH-CKTAY-1 | 04.12 chu quan: thong tin mon chi tiet NHAP O /admin (nhom D), khong o POS"
     },
     {
       "ma": "KH-CF-1",
@@ -809,7 +809,7 @@
       "phu_thuoc": [
         "POS DG-GOOGLE-1 (hop dong)"
       ],
-      "ghi_chu": "sau khai truong; thiet_ke/DANH_GIA_GOOGLE.md (doc ghi chu dau file)"
+      "ghi_chu": "sau khai truong; thiet_ke/DANH_GIA_GOOGLE.md (doc ghi chu dau file) | 04.12: KHONG con cho POS - hop dong v29 da co GET /danh-gia, POST /danh-gia/mo, POST /danh-gia/da-danh-gia (mac dinh TAT); mo duoc lo sau"
     },
     {
       "ma": "KH-SAU-1",
@@ -1197,6 +1197,20 @@
       "han": "2026-12-07",
       "ten": "Ra soat hien thi App iPhone: man bi phong to / lech sau khi thoat roi mo lai (anh TestFlight 04.12 17:17) + quet moi cho tran ngang, tai tho, chu to",
       "ghi_chu": "04.12 MO (Opus), phieu o viec/KH-IOS-WEB-5/ | chua dung lai duoc loi (can WKWebView): 3 nghi van (tran ngang / phong vo y / khung nhin sai sau khi ngu nen); phan Swift gui chat iPhone | gop T2 07 sang truoc dung ban nop Apple"
+    },
+    {
+      "ma": "KH-VIDEO-1",
+      "loai": "Th",
+      "model": "Sonnet",
+      "trang_thai": "cho",
+      "phu_thuoc": [
+        "KH-ND-2 (Thong tin mon o /admin)",
+        "Chinh sach rieng tu ban 2 co cau YouTube"
+      ],
+      "ngay": "2026-12-04",
+      "han": "2026-12-14",
+      "ten": "Video YouTube nhung trong App: o \"Link YouTube\" o /admin cho tung mon (Trang mon) + Video huong dan dung App o Trang chu; co link thi hien, trong thi an",
+      "ghi_chu": "chu quan chot 04.12 18:35: NHUNG YouTube (youtube-nocookie, playsinline, khong tu phat, goi y chi kenh quan); khong tai video len may chu; video phai Cong khai / Khong cong khai | lam sau 10.12"
     }
   ]
 }
