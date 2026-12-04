@@ -125,10 +125,11 @@ function ThongTinThem({ ho, doi }) {
   const [loiEm, datLoiEm] = useState(false);
   const [loiGt, datLoiGt] = useState(false);
   const [hoi, datHoi] = useState(false);
-  const s = dungLuu((khach) => { datEm(null); datGt(undefined); datHoi(false); doi(khach); }, (e) => {
-    const dat = { EMAIL_SAI: datLoiEm, GIOI_TINH_SAI: datLoiGt }[e.code];
-    if (dat) dat(true);
-    return !!dat;
+  const s = dungLuu((khach) => { datEm(null); datGt(undefined); datHoi(false); datLoiEm(false); datLoiGt(false); doi(khach); }, (e) => {
+    if (e.code === 'EMAIL_SAI') datLoiEm(true);
+    else if (e.code === 'GIOI_TINH_SAI') datLoiGt(true);
+    else return false;
+    return true;
   });
   const emHien = em ?? (ho.email || '');
   const gt = gtChon === undefined ? (ho.gioi_tinh || null) : gtChon;
