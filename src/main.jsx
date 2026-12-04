@@ -15,6 +15,7 @@ import QuanTri from './pages/QuanTri.jsx'
 import { dangKySW } from './dangKySW.js'
 import { docDuongDan } from './duongDan.js'
 import { batDauNoiDung } from './noiDung/khoNoiDung.js'
+import { theoDoiKhungNhin } from './khungNhin.js'
 
 // Bản nội dung trên máy nạp ĐỒNG BỘ trước lần vẽ đầu (không chớp chữ mặc định) + chặn ghi nếu đang Chế độ sửa (KH-ADMIN-1 B2, D7).
 batDauNoiDung()
@@ -22,3 +23,4 @@ batDauNoiDung()
 const duong = docDuongDan(window.location.pathname + window.location.search)
 createRoot(document.getElementById('root')).render(duong.quanTri ? <QuanTri duong={duong} /> : <App />)
 dangKySW()
+theoDoiKhungNhin()
