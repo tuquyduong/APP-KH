@@ -62,3 +62,27 @@ BÀI HỌC: KHOÁ — hàm gắn nhiều sự kiện / "đổi tạm rồi trả
   trả lại" chụp bản gốc MỘT lần ở mức mô-đun; giả "chữ to" bằng html{font-size} vô nghĩa khi CSS dùng px. KHOÁ — trang_thai.md phải có HEAD ĐÃ KIỂM + kết quả
   npm test / --day-du / cổng mới được báo xong.
 ```
+
+## Vòng sửa 1 (theo soát vòng 1)
+| Lỗi soát bắt | Đã sửa |
+|---|---|
+| Meta kẹt `maximum-scale=1` khi visibilitychange + pageshow nối nhau | `src/khungNhin.js`: nội dung meta GỐC chụp MỘT lần ở mức mô-đun (`metaGoc`, đã lọc maximum-scale); mọi hẹn giờ trả về đúng bản đó. Ca mới "gọi HAI lần liên tiếp → cuối = gốc" + Chromium phát cả `pageshow`. Đột biến `VS-DOC-LAI-GOC-MOI-LAN`. |
+| Không xét lệch ngang trong `.screens` | `chuanLaiKhungNhin` xét + kéo `.screens.scrollLeft` về 0. Ca "`.screens` lệch 30px", "không lệch → không làm gì"; đột biến `BV-BO-KEO-SCREENS`, `VS-KHONG-XET-SCREENS`. |
+| "Chữ 130 %" chỉ đổi rem (CSS gần như toàn px) | Bài nhân cỡ chữ TÍNH RA của mọi phần tử × 1,3 (ảnh kiểm: chữ to thật). Quét lại: vẫn 0 / 258 ô tràn. |
+| "iOS bỏ phóng" không căn cứ | `ra_soat.md`, `ke_hoach.md` ghi rõ: CHƯA đo trên WebKit / WKWebView (`ignoresViewportScaleLimits`). |
+| ke_hoach "252 ca", dòng thừa trong bảng | sửa 258; bảng `ra_soat.md` dựng lại từ lần quét cuối. |
+| Thiếu kết quả npm test / --day-du / cổng / HEAD ĐÃ KIỂM / thử tay | ghi ở cuối file này sau lần kiểm cuối. |
+
+## Câu hỏi (thêm, từ soát vòng 1)
+3. Trợ năng: khách CỐ Ý chụm phóng (mắt kém) rồi rời App (vd sang Zalo lấy mã) → quay lại thì App bỏ phóng (đúng chữ Quyết định 3 "scale ≠ 1 → chuẩn lại").
+   Cũng xảy ra trên web thường khi đổi tab. Chủ quán muốn giữ (đề nghị: giữ — lỗi IMG_7729 nặng hơn, khách chụm lại được) hay chỉ chuẩn lại khi `scrollX ≠ 0`?
+   Đổi thì chỉ bỏ 5 dòng thẻ meta trong `src/khungNhin.js`.
+
+## Phát hiện (thêm)
+- Chữ 130 %: bảng "So sánh nhanh" ở `/uudai/hang` ngắt dòng GIỮA số tiền ("100.00 / 0đ", "150.000 / đ") ở 360 px — không tràn, nhưng xấu. Ngoài mục tiêu
+  việc này (Cấm dịch bố cục màn không tràn) → đề nghị việc sau: `white-space:nowrap` cho ô giá hoặc cỡ chữ co theo cột (the_hang.css).
+- Không quét `/admin` (Chế độ sửa) — khu quản trị dùng trên máy tính, ngoài A1 "màn khách"; ghi để chat soát quyết.
+
+## Thử tay (chủ quán, sau khi chat iPhone dựng bản mới — phiếu K4)
+1. Mở App (TestFlight) → màn Đăng nhập → vuốt về màn hình chính → bấm biểu tượng mở lại; làm 5 lần: màn KHÔNG phóng, KHÔNG lệch phải.
+2. Chạm đúp nhanh lên chữ ở Trang chủ: KHÔNG phóng. Chụm hai ngón: vẫn phóng được; về màn hình chính rồi mở lại: App về cỡ thường.
