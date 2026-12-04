@@ -55,6 +55,9 @@ có cách chắc chắn mọi mục (kể cả mục đang ẩn vì trống) đ�
 - cong_cu/thu_*.js
 - cong_cu/no_chu_cung.txt
 
+## Bài thử cũ sửa
+- cong_cu/thu_KHADMIN1.js — ca D5 (phần trình duyệt): "Chữ của màn này" từ "BẰNG đúng tập nhóm của bút đang thấy" thành "CHỨA mọi mục nhóm của bút (có thể nhiều hơn: thêm nhóm của màn đang đứng)" — theo A2 phiếu này; số ca không đổi (chủ quán duyệt Câu hỏi 1, 04.12)
+
 ## Ngân sách
 ~120 dòng app (bảng nhóm ~60, tìm ~30, CSS ~15) + ~250 dòng thử. **Phương án đơn giản nhất đã xét:** một bảng tuyến → nhóm viết tay + một ô tìm trên danh mục có sẵn (không gắn bút cho
 từng mục ẩn, không sửa từng màn). Vượt 1,5 lần thì giải thích.
