@@ -44,13 +44,14 @@ const MON_QUAN = 'Thức uống gợi ý tại quán', NEN_CHON = 'Nên chọn',
 (async () => {
   console.log('Phần 1 — tracNghiemLuu.js (hàm thuần, kho giả)');
   const luu = await nap('src/tracNghiemLuu.js');
-  const { DL, ketLuan, React, renderToStaticMarkup, TracNghiemKetQua, rutGon } = dung(`
+  const { DL, ketLuan, React, renderToStaticMarkup, TracNghiemKetQua, rutGon, datBanNoiDung } = dung(`
     import React from 'react';
     import { renderToStaticMarkup } from 'react-dom/server';
     export { DL } from './noiDung/theChat.js';
     export { ketLuan } from './tracNghiem.js';
     export { rutGon } from './tracNghiemLuu.js';
     export { default as TracNghiemKetQua } from './pages/TracNghiemKetQua.jsx';
+    export { datBanNoiDung } from './noiDung/nd.js';
     export { React, renderToStaticMarkup };
   `);
   const diem = Object.fromEntries(Object.keys(DL.groups).map((g) => [g, 20]));
@@ -118,6 +119,14 @@ const MON_QUAN = 'Thức uống gợi ý tại quán', NEN_CHON = 'Nên chọn',
   })());
   k('A3 có tình trạng đặc biệt: lời nhắc an toàn LUÔN hiện (cả Dưới 80% và chưa trả lời); gợi ý chỉ hiện khi Trên 80%', [veMan('duoi80', { kl: klAn }), veMan(null, { kl: klAn }), veMan('tren80', { kl: klAn })].every((h, i) => chua(h, LUU_Y_AN_TOAN, AN_TOAN)
     && (i === 2 ? chua(h, NEN_CHON) : khong(h, NEN_CHON))));
+  { // Công tắc /admin "Hiện khối câu hỏi" TẮT → khối hỏi ẩn VÀ gợi ý không bao giờ hiện (kể cả khách đã lưu Trên 80% từ trước); BẬT lại → như thường.
+    datBanNoiDung({ so_ban: 1, gia_tri: { 'hien.tnk.phuHop': false } });
+    const t = veMan('tren80'), c = veMan(null), d = veMan('duoi80');
+    datBanNoiDung(null);
+    const lai = veMan('tren80');
+    k('A5 công tắc hien.tnk.phuHop TẮT: không có câu hỏi / dòng "Bạn đã chọn", và KHÔNG gợi ý dù đã lưu Trên 80% (hoặc chưa trả lời / Dưới 80%); mô tả thể chất còn', [t, c, d].every((h) => khong(h, HOI, 'Bạn đã chọn: Trên', NEN_CHON, THUC_UONG, MON_QUAN) && chua(h, DAC_DIEM, 'Kết luận tổng thể')));
+    k('A5 công tắc BẬT lại (bản nội dung trống): gợi ý hiện lại với Trên 80%', chua(lai, NEN_CHON, MON_QUAN));
+  }
   k('A2 kết quả CHƯA lưu (vừa làm xong) vẫn hiện câu hỏi và chọn được (không bắt lưu trước)', chua(veMan(null, { daLuu: false }), HOI, TREN, DUOI));
   k('A2 giá trị lạ từ ngoài vào (phuHop = "cao") → coi như chưa trả lời: có câu hỏi, không gợi ý', (() => { const h = veMan('cao'); return chua(h, HOI) && khong(h, NEN_CHON, THUC_UONG, MON_QUAN); })());
 
@@ -126,6 +135,7 @@ const MON_QUAN = 'Thức uống gợi ý tại quán', NEN_CHON = 'Nên chọn',
   k('A2 hook có datPhuHop và trả ra ngoài; luuLai mang moi.phuHop vào bản lưu', /datPhuHop/.test(hook) && /return \{[^}]*datPhuHop/.test(hook) && /rutGon\(moi\.kl, moi\.ngay, moi\.phuHop\)/.test(hook));
   { const xong = (hook.match(/const xong = \(\) => \{[\s\S]*?\n  \};/) || [''])[0], batDau = (hook.match(/const batDau[\s\S]*?\n  \};/) || [''])[0];
     k('K1 làm lại bài: kết quả mới KHÔNG mang phuHop cũ nên luôn hỏi lại (xong() không nhắc phuHop; batDau bỏ kết quả cũ)', xong.length > 40 && !/phuHop/.test(xong) && /datMoi\(null\)/.test(batDau)); }
+  k('A2 luuLai đưa phuHop vào state `luu` (lưu xong mở lại bản lưu trong cùng phiên không bị hỏi lại)', /datLuu\(\{[^}]*phuHop: ban\.phuHop \?\? null/.test(hook) && /daLuu: true, phuHop: luu\.phuHop/.test(hook));
   k('A2 datPhuHop chỉ nhận PHU_HOP; kết quả đã lưu → ghi NGAY vào máy (ghiKetQua)', /const datPhuHop[\s\S]*?PHU_HOP\.includes\(gt\)[\s\S]*?ghiKetQua\(l\)/.test(hook));
   k('A3 màn kết quả dùng MỘT hàm quyết định hienGoiYTheChat (không so chuỗi rải rác)', /hienGoiYTheChat/.test(man) && !/['"]tren80['"]/.test(man.replace(/PHU_HOP/g, '')));
   k('A3 KhoiTheChat nhận cờ goiY (ẩn "Thức uống gợi ý:" và câu mức nhẹ khi không phải Trên 80%)', /goiY/.test(khoi) && /goiY/.test(man));
@@ -256,6 +266,10 @@ async function trinhDuyet(pw, luu, BAN) {
     await t.getByText('Đồng ý lưu', { exact: true }).click(); await cho(t);
     const l1 = JSON.parse(await doc_(t, KHOA));
     k('K1 (Chromium) bấm "Đồng ý lưu": bản lưu mang phuHop = duoi80', l1 && l1.phuHop === 'duoi80');
+    // Lưu xong rồi mở lại bản lưu NGAY TRONG PHIÊN (không tải lại trang): không bị hỏi lại, vẫn nhớ Dưới 80%.
+    await t.getByText('Trang chủ', { exact: true }).first().click(); await t.getByText('Xem kết quả').first().click();
+    await t.getByText('Bạn đã chọn: Dưới 80%').waitFor({ timeout: 8000 });
+    k('K1 (Chromium) lưu xong, ra Trang chủ rồi mở lại kết quả trong cùng phiên: vẫn "Bạn đã chọn: Dưới 80%", không hỏi lại, không gợi ý', !(await chu(t)).includes(HOI) && !(await chu(t)).includes(NEN_CHON));
     await t.getByText('Đổi', { exact: true }).click(); await t.getByRole('button', { name: TREN }).click(); await cho(t);
     k('K1 (Chromium) đổi sang Trên 80% sau khi lưu: ghi tren80 và gợi ý hiện', JSON.parse(await doc_(t, KHOA)).phuHop === 'tren80' && (await chu(t)).includes(NEN_CHON));
     // Làm lại → hỏi lại
