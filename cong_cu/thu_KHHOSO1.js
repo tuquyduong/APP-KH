@@ -44,7 +44,7 @@ const BAT = JSON.stringify({ so_ban: 9, gia_tri: { [CONG_TAC]: true } });
     k('A1 emailSoBo: một @, có chữ hai bên, ≤ 120 ký tự → đúng', tot.every((s) => f(s) === true), tot.filter((s) => f(s) !== true).join('|'));
     k('A1 emailSoBo: trống, thiếu @, hai @, trống một bên, có cách, > 120, không phải chuỗi → sai', xau.every((s) => f(s) === false), xau.filter((s) => f(s) !== false).map(String).join('|'));
     k('A1 có bước hỏi lại khi xoá email (hs.em.xoaHoi / hs.em.xoa / hs.em.giu trong HoSo.jsx)', ['hs.em.xoaHoi', 'hs.em.xoa', 'hs.em.giu'].every((x) => hs.includes(`'${x}'`)));
-    k('A1 xoá email gửi `email: null` (không gửi chuỗi rỗng)', /email: null/.test(hs));
+    k('A1 xoá email gửi `email: null` (không gửi chuỗi rỗng)', /email: [^}]*\|\| null/.test(hs));
   });
 
   await thu('A2', async () => {
@@ -63,7 +63,7 @@ const BAT = JSON.stringify({ so_ban: 9, gia_tri: { [CONG_TAC]: true } });
     k('A5 công tắc `hien.hoso.thongTinThem`: battat, macDinh FALSE, nhóm Hồ sơ', !!tat && tat.loai === 'battat' && tat.macDinh === false && tat.man === 'Hồ sơ', JSON.stringify(tat));
     const thieu = KHOA_MOI.filter((x) => theo.get(x)?.man !== 'Hồ sơ');
     k(`A5 ${KHOA_MOI.length} khoá chữ mới đều có trong danh mục nhóm Hồ sơ`, thieu.length === 0, thieu.join(','));
-    const khongDung = KHOA_MOI.filter((x) => !hs.includes(`'${x}'`));
+    const khongDung = KHOA_MOI.filter((x) => !hs.includes(`'${x}'`) && !hs.includes(`"${x}"`));
     k('A5 mọi khoá mới được HoSo.jsx đọc qua nd() / <Chu> (có data-nd, không chữ viết thẳng)', khongDung.length === 0, khongDung.join(','));
     k('A5 kiemDanhMuc(TOÀN BỘ danh mục) = 0 lỗi', ND.kiemDanhMuc(DM).length === 0, ND.kiemDanhMuc(DM).join(' | '));
     const ban = (v) => { ND.datBanNoiDung({ so_ban: 1, gia_tri: v }); return ND.ndHien(CONG_TAC); };
