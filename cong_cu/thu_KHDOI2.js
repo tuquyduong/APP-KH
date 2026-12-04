@@ -172,7 +172,7 @@ async function trinhDuyet(pw) {
   async function may(ten, S0, chay, { trang = 1 } = {}) {
     const ctx = await trinh.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Ho_Chi_Minh' });
     await ctx.clock.install({ time: new Date('2026-12-04T10:30:00+07:00') }); await ctx.clock.resume();
-    const AI = { 'tok-A': SDT_A, 'tok-B': '0909999999' };
+    const AI = { 'tok-A': SDT_A, 'tok-A2': SDT_A, 'tok-B': '0909999999' }; // tok-A2 = token MỚI của CÙNG khách A (gia hạn / đổi mật khẩu)
     const S = { kho: KHO.map((q) => ({ ...q })), daDoi: [...DA_DOI], diem: 1250, vc: [], kich: [], goi: [], post: [], daBam: new Set(), tru: 0, loiTrang: [], nd: BAT, token: 'tok-A', ...S0 };
     await ctx.addInitScript(({ chu0, nd, token }) => {
       if (location.protocol !== 'http:' || sessionStorage.getItem('da_gieo')) return;
@@ -284,7 +284,7 @@ async function trinhDuyet(pw) {
     k('A3 hiện vật: chip "Quà tại quầy" + nút viền "Đổi tại quầy"; voucher không chip', bang(ds.map((x) => x.chip), [false, false, true, false, true]) && bang(ds.map((x) => x.vien), [false, false, true, false, false]));
     k('A1 GET /qua gửi token khách', goiDen(S, '/qua').length > 0 && goiDen(S, '/qua').every((x) => /tok-A/.test(x.auth)));
     k('A4 ô "Quà đã đổi" + "1 chờ nhận" (đếm cho_nhan)', await doiChu(t, '#doiqua .dq-cua', /Quà đã đổi[\s\S]*1 chờ nhận/), await chu(t, '#doiqua .dq-cua'));
-    await chup(t, 'd1_kho', 1000);
+    await chup(t, 'd1_kho');
     await gomNd(t);
     for (const w of [360, 430]) { await t.setViewportSize({ width: w, height: 844 }); await t.waitForTimeout(150); k(`K3 Kho quà ${w}px không tràn ngang`, !(await tran(t))); }
     await t.setViewportSize({ width: 390, height: 844 });
@@ -347,12 +347,21 @@ async function trinhDuyet(pw) {
 
   them('hai tab: tab khác đăng nhập khách khác → tab cũ không đổi bằng phiên lạ', {}, async (t, S, tabs) => {
     await vaoKho(t); await moHop(t, 0);
-    await tabs[1].goto(URL0 + '/trangchu'); await tabs[1].evaluate(() => localStorage.setItem('kh_token', 'tok-B')); // tab 2: khách B đăng nhập
+    await tabs[1].goto(URL0 + '/trangchu'); await tabs[1].evaluate(() => { localStorage.setItem('kh_token', 'tok-B'); localStorage.setItem('kh_chu', 'dau-vet-khach-B'); }); // tab 2: khách B đăng nhập (đăng nhập ghi token + kh_chu cùng lúc)
     await bamDoi(t);
     await t.waitForTimeout(800);
     k('A6(5) tab 1 bấm Đổi sau khi tab 2 đổi khách → KHÔNG POST nào bằng phiên B', S.post.length === 0, JSON.stringify(S.post.map((x) => x.ai)));
     k('A6(5) hộp báo, không màn "Đã đổi"', await co(t, '.dq-hop [role=alert]') && !/Đã đổi quà!/.test(await chu(t, '#doiqua')));
   }, { trang: 2 });
+
+  them('gia hạn đổi token CÙNG khách giữa lúc gửi và tự gửi lại → vẫn gửi, CÙNG ma_bam', { kich: [{ mat: true }] }, async (t, S) => {
+    await vaoKho(t); await moHop(t, 0); await bamDoi(t);
+    await doi(t, async () => S.post.length >= 1, 3000);
+    await t.evaluate(() => localStorage.setItem('kh_token', 'tok-A2')); // gia hạn: token mới, kh_chu giữ nguyên
+    await doiChu(t, '#doiqua', /Đã đổi quà!/, 9000);
+    k('K5 token gia hạn (cùng khách) → tự gửi lại bằng token MỚI, CÙNG ma_bam, POS trừ một lần',
+      S.post.length === 2 && S.post[1].ai === SDT_A && S.post[0].than.ma_bam === S.post[1].than.ma_bam && S.tru === 1, JSON.stringify(S.post));
+  });
 
   them('GET /qua-da-doi lúc mở màn về SAU khi đổi → không đè', { chamDaDoiDau: 3000 }, async (t, S) => {
     await vaoKho(t); await moHop(t, 0); await bamDoi(t);
@@ -372,7 +381,7 @@ async function trinhDuyet(pw) {
     k('A4 voucher chưa dùng hiện mã DD5ABC', /DD5ABC/.test(ds[1].x));
     k('A4 hoan_diem: "Đã hoàn điểm vì quá hạn"', /Đã hoàn điểm vì quá hạn/.test(ds[4].x), ds[4].x);
     k('A4 không QR ở Quà đã đổi', !(await co(t, '#quatoi svg[role=img], #quatoi canvas, #quatoi .khung-qr')));
-    await chup(t, 'd4_qua_da_doi', 900);
+    await chup(t, 'd4_qua_da_doi');
     await gomNd(t);
     await t.locator('#quatoi .dq-phieu').first().click();
     k('A4 bấm phiếu Chờ nhận → /uudai/qua/PQ7K2QX9', await doiUrl(t, /^\/uudai\/qua\/PQ7K2QX9$/), duongDan(t));
