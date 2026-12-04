@@ -39,9 +39,15 @@ Cách chạy gốc: git archive aafdd49 → thư mục nháp, chép bản CUỐI
   41 đạt · 1 hỏng
 (ca trình duyệt B2 "tên dòng … 'Quà chào mừng'" cũng đổi kỳ vọng — chạy ở máy có Playwright)
 
+== cong_cu/thu_KHLUU1.js trên GỐC (bài CŨ sửa: luuMay có thêm setItem cờ đã báo quà '1' — không phải số điện thoại) ==
+  ✗ B5 số điện thoại thô không vào localStorage ở luuMay.js
+  21 đạt · 1 hỏng
+
 == Trên code đã vá ==
 thu_KHVI2.js  KHONG_TRINH_DUYET=1: 48 đạt · 0 hỏng · có Chromium: 89 đạt · 0 hỏng
 thu_KHNAP1.js KHONG_TRINH_DUYET=1: 42 đạt · 0 hỏng · có Chromium: 128 đạt · 0 hỏng
+thu_KHLUU1.js KHONG_TRINH_DUYET=1: 22 đạt · 0 hỏng · có Chromium: 34 đạt · 0 hỏng
 
 SỐ CA cong_cu/thu_KHVI2.js: 48
 SỐ CA cong_cu/thu_KHNAP1.js: 42
+SỐ CA cong_cu/thu_KHLUU1.js: 22
