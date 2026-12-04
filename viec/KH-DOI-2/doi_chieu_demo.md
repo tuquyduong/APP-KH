@@ -1,9 +1,10 @@
 # KH-DOI-2 — đối chiếu ảnh thiết kế đã duyệt ↔ App
 
 Chuẩn: bản thiết kế chủ quán duyệt cho KH-DOI-1 (`viec/KH-DOI-1/anh/*.webp`; Kho quà theo kiểu b `d2b_kho_quay.webp`) — demo patch39 không có màn đổi quà.
-Ảnh App: `viec/KH-DOI-2/so_anh/d1…d5.png` (390 rộng, Chromium + POS giả dựng theo hợp đồng v31, `LUU_ANH_DIR` của `cong_cu/thu_KHDOI2.js`).
-Ảnh tô chỗ lệch (đỏ = điểm ảnh lệch > 40, cắt cùng chiều cao): `so_anh/lech/` — d1 9,6 % · d3 0,6 % · d4 6,8 %.
-Cỡ 360 / 430: các bài KH-DOI-1/2 kiểm không tràn ngang.
+Ảnh App: `viec/KH-DOI-2/so_anh/d1…d5.png` (390×844, Chromium + POS giả dựng theo hợp đồng v31, `LUU_ANH_DIR` của `cong_cu/thu_KHDOI2.js`).
+Ảnh tô chỗ lệch (đỏ = điểm ảnh lệch > 40, so 844 dòng đầu): `so_anh/lech/` — d1 10,3 % · d3 0,6 % · d4 5,9 %. d2 (hộp đổi) và d5 (phiếu) KHÔNG có ảnh tô lệch:
+thiết kế cũ là bảng PIN và phiếu QR — hai thứ phiếu KH-DOI-2 bỏ, không còn ảnh chuẩn cùng khuôn.
+Cỡ 360 / 430: chỉ màn Kho quà có ca kiểm không tràn ngang (`thu_KHDOI2.js`, ca "Kho quà"); hộp đổi, Quà đã đổi, Phiếu quà CHƯA đo ở 360 / 430 (dùng khuôn `.sheet` / `.dq-phieu` có sẵn).
 Lý do được khác: (a) dữ liệu POS chưa có / hợp đồng v31 khác · (b) chữ / số mẫu · (c) chưa có giỏ / đặt đơn · (d) màn rộng · (e) khẩu hiệu.
 
 ## d1 — Kho quà (so `d2b_kho_quay.webp`)
