@@ -136,7 +136,7 @@ const MON_QUAN = 'Thức uống gợi ý tại quán', NEN_CHON = 'Nên chọn',
   { const xong = (hook.match(/const xong = \(\) => \{[\s\S]*?\n  \};/) || [''])[0], batDau = (hook.match(/const batDau[\s\S]*?\n  \};/) || [''])[0];
     k('K1 làm lại bài: kết quả mới KHÔNG mang phuHop cũ nên luôn hỏi lại (xong() không nhắc phuHop; batDau bỏ kết quả cũ)', xong.length > 40 && !/phuHop/.test(xong) && /datMoi\(null\)/.test(batDau)); }
   k('A2 luuLai đưa phuHop vào state `luu` (lưu xong mở lại bản lưu trong cùng phiên không bị hỏi lại)', /datLuu\(\{[^}]*phuHop: ban\.phuHop \?\? null/.test(hook) && /daLuu: true, phuHop: luu\.phuHop/.test(hook));
-  k('A2 datPhuHop chỉ nhận PHU_HOP; kết quả đã lưu → ghi NGAY vào máy (ghiKetQua)', /const datPhuHop[\s\S]*?PHU_HOP\.includes\(gt\)[\s\S]*?ghiKetQua\(l\)/.test(hook) && /const l = \{ \.\.\.\(docKetQua\(DL\) \|\| luu\), phuHop: gt \}/.test(hook));
+  k('A2 datPhuHop chỉ nhận PHU_HOP; kết quả đã lưu → ghi NGAY vào máy (ghiKetQua)', /const datPhuHop[\s\S]*?PHU_HOP\.includes\(gt\)[\s\S]*?ghiKetQua\(l\)/.test(hook) && /may = docKetQua\(DL\)[\s\S]*?!may \|\| may\.ngay !== luu\.ngay[\s\S]*?const l = \{ \.\.\.may, phuHop: gt \}/.test(hook));
   k('A3 màn kết quả dùng MỘT hàm quyết định hienGoiYTheChat (không so chuỗi rải rác)', /hienGoiYTheChat/.test(man) && !/['"]tren80['"]/.test(man.replace(/PHU_HOP/g, '')));
   k('A3 KhoiTheChat nhận cờ goiY (ẩn "Thức uống gợi ý:" và câu mức nhẹ khi không phải Trên 80%)', /goiY/.test(khoi) && /goiY/.test(man));
   k('A3 Menu / Trang chủ / Kế hoạch không dùng thể chất khách để gợi ý món (grep: không nhập tracNghiem.js / goiYMon / TU_KHOA_MON của kết quả)', ['src/pages/Menu.jsx', 'src/menuLoc.js', 'src/pages/TrangChu.jsx'].every((f) => !/goiYMon|ketLuan|\bklLuu\.picks.*mon/.test(doc(f))));
@@ -238,6 +238,22 @@ async function trinhDuyet(pw, luu, BAN) {
     k('(Chromium) không lỗi trang', loi.length === 0, loi.join('|'));
   });
 
+  // Hai tab: tab khác (cùng localStorage) xoá / lưu kết quả mới trong lúc tab này đang xem kết quả cũ → trả lời KHÔNG được ghi lại / gán nhầm.
+  await ca('hai-tab-da-xoa', { luu: gieo(BAN_LUU) }, async (t) => {
+    await vaoKetQua(t); await t.getByText(HOI).waitFor({ timeout: 8000 });
+    await t.evaluate((x) => localStorage.removeItem(x), KHOA); // tab khác bấm "Xoá kết quả" / đăng xuất
+    await t.getByRole('button', { name: DUOI }).click(); await cho(t);
+    k('K5 (Chromium) tab khác đã xoá kết quả: chọn Dưới 80% KHÔNG ghi lại kết quả đã xoá (kh_tracnghiem vẫn trống)', (await doc_(t, KHOA)) === null);
+  });
+  await ca('hai-tab-ket-qua-moi', { luu: gieo(BAN_LUU) }, async (t) => {
+    await vaoKetQua(t); await t.getByText(HOI).waitFor({ timeout: 8000 });
+    const Y = { ...BAN_LUU, ngay: '2026-12-05T09:00:00', diem: { ...BAN_LUU.diem, kh: 10 } };
+    await t.evaluate(([x, v]) => localStorage.setItem(x, v), [KHOA, JSON.stringify(Y)]); // tab khác vừa lưu kết quả mới Y
+    await t.getByRole('button', { name: DUOI }).click(); await cho(t);
+    const sau = JSON.parse(await doc_(t, KHOA));
+    k('K5 (Chromium) tab khác vừa lưu kết quả mới: câu trả lời về kết quả cũ KHÔNG gán cho kết quả mới (bản trên máy giữ nguyên, không phuHop)', sau.ngay === Y.ngay && sau.phuHop === undefined && sau.diem.kh === 10);
+  });
+
   await ca('luu-tren80', { luu: gieo({ ...BAN_LUU, phuHop: 'tren80' }) }, async (t) => {
     await vaoKetQua(t); await t.getByText('Bạn đã chọn: Trên 80%').waitFor({ timeout: 8000 });
     const c = await chu(t);
@@ -281,7 +297,10 @@ async function trinhDuyet(pw, luu, BAN) {
     await t.getByText('Xem kết quả', { exact: true }).click();
     await t.getByText(HOI).waitFor({ timeout: 8000 });
     k('K1 (Chromium) làm lại bài → kết quả mới HỎI LẠI, không gợi ý cho tới khi trả lời', !(await chu(t)).includes('Bạn đã chọn: Trên') && !(await chu(t)).includes(NEN_CHON));
-    await t.getByRole('button', { name: TREN }).click(); await t.getByText('Đồng ý lưu', { exact: true }).click(); await cho(t);
+    // Kết quả làm lại CHƯA lưu: trả lời chỉ ở bộ nhớ, bản đã lưu cũ (tren80) KHÔNG bị đè.
+    await t.getByRole('button', { name: DUOI }).click(); await cho(t);
+    k('K5 (Chromium) làm lại, kết quả mới chưa lưu, chọn Dưới 80%: bản đã lưu cũ vẫn tren80 (không bị đè)', JSON.parse(await doc_(t, KHOA)).phuHop === 'tren80' && (await chu(t)).includes('Bạn đã chọn: Dưới 80%'));
+    await t.getByText('Đổi', { exact: true }).click(); await t.getByRole('button', { name: TREN }).click(); await t.getByText('Đồng ý lưu', { exact: true }).click(); await cho(t);
     k('K1 (Chromium) lưu bản làm lại: phuHop = tren80 (bản mới)', JSON.parse(await doc_(t, KHOA)).phuHop === 'tren80');
     // Xoá kết quả → mất luôn
     await t.getByText('Xoá kết quả', { exact: true }).click(); await cho(t);
