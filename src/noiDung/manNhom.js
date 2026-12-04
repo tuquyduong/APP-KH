@@ -22,7 +22,7 @@ export const NHOM_THEO_TRANG = {
   thanhtoanthe: ['Thanh toán thẻ', 'Thanh toán', 'Bảng PIN'],
   vi: ['Ví của tôi', 'Bảng chọn gói nạp', 'Bảng PIN sau nạp'],
   napvi: ['Thanh toán nạp', 'Thanh toán', 'Bảng PIN'],
-  doiqua: ['Kho quà (Đổi quà bằng điểm)', 'Đã đổi quà'],
+  doiqua: ['Kho quà (Đổi quà bằng điểm)', 'Đã đổi quà', 'Mã thành viên'], // KH-DOI-2: "Đổi tại quầy" vẽ màn Mã thành viên trong Kho quà
   quatoi: ['Quà của tôi', 'Kho quà (Đổi quà bằng điểm)'],
   phieuqua: ['Phiếu quà', 'Kho quà (Đổi quà bằng điểm)'],
   taikhoan: ['Tài khoản', 'Hỗ trợ'],

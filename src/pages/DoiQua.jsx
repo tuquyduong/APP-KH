@@ -1,132 +1,127 @@
 import { useEffect, useRef, useState } from 'react';
-import { layKhoQua, doiDiemApp } from '../api.js';
+import { createPortal } from 'react-dom';
+import { layKhoQua, doiDiemApp, docToken } from '../api.js';
 import { dungTai } from '../dungTai.js';
-import { dungCua, cuaToi, cuaDiem, cuaVoucher, cuaQuaToi, gopPhieuQua, khachDangGiu } from '../duLieuKhach.js';
+import { dungCua, cuaDiem, cuaVoucher, cuaQuaDaDoi } from '../duLieuKhach.js';
 import { guiDonAnToan, khoaGui, taoKhoaGui } from '../datDon.js';
-import { docKhoQua, docQuaCuaToi, docKetQuaDoi, conLaiSauDoi, ngayPos, khoaChoRo, ghiChoRo, xoaChoRo } from '../doiQua.js';
+import { docKhoQua, docQuaDaDoi, docKetQuaDoi } from '../doiQua.js';
 import { dinhDangSo } from '../dinhDang.js';
-import { nd, ndDau, ndPhan } from '../noiDung/nd.js';
+import { nd, ndDau } from '../noiDung/nd.js';
 import Chu from '../components/Chu.jsx';
 import Man, { DauManCon } from '../components/Man.jsx';
 import TrangTai from '../components/TrangTai.jsx';
-import PinSheet from '../components/PinSheet.jsx';
-import { Ico, Med } from '../components/BieuTuong.jsx';
+import { Med } from '../components/BieuTuong.jsx';
 import AnhQua from '../components/AnhQua.jsx';
+import ManQR from './ManQR.jsx';
 import '../giaoDien/the_hang.css';
 import '../giaoDien/doi_qua.css';
 
-// Kho quà (/uudai/doi-qua, KH-DOI-1 — thiết kế duyệt 26.11): điểm (/diem — gọi MỚI mỗi lần mở màn), ô Quà của tôi + số phiếu chờ nhận, dải nhắc (`nhac` POS — câu 4a),
-// thẻ quà ĐÚNG thứ tự POS (câu 3a), bảng PIN đổi quà, màn "Đã đổi quà!" (voucher; số điểm còn lại = `diem_con` POS). Hiện vật xong → Phiếu quà (câu 2a).
-// Một lần bấm "Xác nhận" = một khoa_gui. ĐANG GỬI: khoá chặn gửi song song ở CẤP MÔ-ĐUN (guiDoi — rời màn rồi vào lại vẫn chặn). guiDonAnToan tự gửi lại CÙNG thân
-// khi chưa rõ; vẫn chưa rõ → ghi khoá của quà đó (doiQua.ghiChoRo) — lần bấm sau cho ĐÚNG quà đó (kể cả sau khi rời màn) dùng LẠI khoá (PIN nhập lại, không lưu) tới khi xong.
+// Kho quà (/uudai/doi-qua — hợp đồng v31, KH-DOI-2): điểm (/diem — gọi MỚI mỗi lần mở màn), ô Quà đã đổi + số quà chờ nhận, thẻ quà ĐÚNG thứ tự POS.
+// Voucher đủ điểm (`du_diem` POS) → hộp xác nhận KHÔNG PIN → POST /qua/:id/doi { ma_bam }. Quà hiện vật → "Đổi tại quầy": mở Mã thành viên để quầy quét thẻ (đổi ở quầy).
+// `ma_bam` tạo MỘT lần khi mở hộp: tự gửi lại (guiDonAnToan, chưa rõ) và bấm lại trong CÙNG hộp dùng đúng mã đó; đóng hộp = mã mới (phiếu KH-DOI-2 A3).
+// POS trả 409 DA_DOI_ROI (mã này đã trừ điểm) → coi như ĐÃ ĐỔI: màn kết quả + làm mới, không báo lỗi. MỘT lần gửi đang chạy cho cả App (khoaGui) — bấm đôi không gửi thêm.
 const POS = ndDau('dq.pos');
-const NUT = { het: 'dq.nut.het', luot: 'dq.nut.luot', doi: 'dq.nut.doi' };
+const NUT = { doi: 'dq.nut.doi', thieu: 'dq.nut.chuaDu', quay: 'dq.nut.quay' };
+const DA_DOI = { daDoiRoi: true };
+const LOI_APP = ['KHONG_DU_DIEM', 'QUA_KHONG_CO', 'QUA_DOI_O_QUAY', 'HET_QUA'];
 
-// MỘT lần gửi đang chạy cho cả App. `cung()` = khách đang giữ phiên vẫn là khách lúc bấm: khác (đăng xuất / người khác đăng nhập giữa các lần tự gửi lại) → KHÔNG gửi
-// thân của khách trước bằng phiên mới (lỗi có code → guiDonAnToan dừng; lần đầu = chưa tạo, sau lần chưa rõ = KHONG_BIET).
-const DOI_KHACH = () => Promise.reject(Object.assign(new Error(nd('dq.chuaRo')), { status: 409, code: 'DOI_KHACH' }));
-const layMoiSauDoi = () => [cuaDiem, cuaVoucher, cuaQuaToi].forEach((c) => c.layMoi()); // bỏ GET đang bay từ trước lần đổi (bản cũ không đè phiếu vừa gộp)
-const guiDoi = khoaGui((than, cung) => guiDonAnToan(than, { gui: (t) => (cung() ? doiDiemApp(t) : DOI_KHACH()), doc: docKetQuaDoi }));
+// `cung()` = phiên trên máy vẫn là phiên lúc mở hộp (so token — đọc kho máy mỗi lần, nên cửa sổ khác đăng nhập khách khác là thấy): khác → KHÔNG gửi bằng phiên đó.
+const DOI_KHACH = () => Promise.reject(Object.assign(new Error(nd('dq.doiKhach')), { status: 409, code: 'DOI_KHACH' }));
+const guiDoi = khoaGui(({ id, maBam }, cung) => guiDonAnToan({ id, maBam }, {
+  gui: (t) => (cung() ? doiDiemApp(t.id, t.maBam).catch((e) => { if (e.code === 'DA_DOI_ROI') return DA_DOI; throw e; }) : DOI_KHACH()),
+  doc: (r) => (r === DA_DOI ? r : docKetQuaDoi(r)),
+}));
+const layMoiSauDoi = () => [cuaDiem, cuaVoucher, cuaQuaDaDoi].forEach((c) => c.layMoi()); // bỏ GET đang bay từ trước lần đổi (bản cũ không đè bản mới)
+/** Chữ lỗi: POS gửi lời → nguyên văn; không gửi mà là mã đổi quà → chữ danh mục (sửa được ở /admin); còn lại → lời chung của api.js. */
+const loiDoi = (e) => (e.duLieu && typeof e.duLieu.error === 'string' && e.duLieu.error.trim() ? e.message : LOI_APP.includes(e.code) ? nd(`dq.loi.${e.code}`) : e.message);
 
-function TheQua({ q, doi }) {
-  const [k, bien] = q.nut !== 'thieu' ? [NUT[q.nut]] : q.thieu ? ['dq.nut.thieu', { so: dinhDangSo(q.thieu) }] : ['dq.nut.chuaDu'];
-  const duoc = q.nut === 'doi';
+function TheQua({ q, doi, quay }) {
+  const duoc = q.nut !== 'thieu';
   return (
-    <div className={`dq-the${q.nut === 'het' || q.nut === 'luot' ? ' mo' : ''}`}>
-      <div className="ic"><AnhQua anh={q.anh} loai={q.loai} /></div>
+    <div className={`dq-the${duoc ? '' : ' mo'}`}>
+      <div className="ic"><AnhQua anh={null} loai={q.loai} /></div>
       <div className="info">
         <div className="t"><span {...POS}>{q.ten}</span>{q.loai === 'hien_vat' && <Chu k="dq.chip" className="dq-chip" />}</div>
         {q.moTa && <div className="m" {...POS}>{q.moTa}</div>}
-        <div className="pts" {...ndDau('dq.diem')}>{nd('dq.diem', { so: dinhDangSo(q.diemCan) })}</div>
+        <div className="pts" {...ndDau('dq.diem')}>{nd('dq.diem', { so: dinhDangSo(q.diem) })}</div>
       </div>
-      <button type="button" className={`dq-doi${duoc ? '' : ' tat'}`} disabled={!duoc} onClick={() => { if (duoc) doi(q); }} {...ndDau(k)}>{nd(k, bien)}</button>
+      <button type="button" className={`dq-doi${q.nut === 'quay' ? ' vien' : duoc ? '' : ' tat'}`} disabled={!duoc} onClick={() => { if (q.nut === 'doi') doi(q); else if (q.nut === 'quay') quay(); }} {...ndDau(NUT[q.nut])}>{nd(NUT[q.nut])}</button>
     </div>
   );
 }
 
-/** Khối tóm tắt trên bàn phím PIN: tên quà, "Trừ N điểm", "Còn lại M điểm" (M chỉ để xem — thiếu điểm thì không hiện). */
-function TomTat({ q, diem }) {
-  const con = conLaiSauDoi(diem, q.diemCan);
-  return (
-    <div className="dq-xn">
-      <div className="ten" {...POS}>{q.ten}</div>
-      <div className="tru">
-        <span {...ndDau('dq.pin.tru')}>{ndPhan('dq.pin.tru', { so: <b key="so">{nd('dq.diem', { so: dinhDangSo(q.diemCan) })}</b> })}</span>
-        {con !== null && <span {...ndDau('dq.pin.con')}>{ndPhan('dq.pin.con', { so: <b key="so">{nd('dq.diem', { so: dinhDangSo(con) })}</b> })}</span>}
+/** Hộp xác nhận đổi voucher (khuôn .sheet .panel của demo, như bảng PIN). `gui()` trả Promise; lỗi → hiện chữ, hộp giữ nguyên (cùng ma_bam). */
+function HopDoi({ q, diem, gui, dong }) {
+  const [dang, datDang] = useState(false);
+  const [loi, datLoi] = useState('');
+  const bam = () => { if (dang) return; datDang(true); datLoi(''); gui().then(() => datDang(false), (e) => { datDang(false); datLoi(e.message); }); };
+  const dongNeuRanh = () => { if (!dang) dong(); };
+  return createPortal(
+    <div className="sheet dq-hop show" role="presentation" onClick={(e) => { if (e.target === e.currentTarget) dongNeuRanh(); }}>
+      <div className="panel" role="dialog" aria-modal="true">
+        <h3 {...ndDau('dq.hop.hoi')}>{nd('dq.hop.hoi', { so: dinhDangSo(q.diem), ten: q.ten })}</h3>
+        {diem !== undefined && <div className="dq-hop-co" {...ndDau('dq.hop.co')}>{nd('dq.hop.co', { so: dinhDangSo(diem) })}</div>}
+        {loi && <div className="dq-nhac" role="alert" {...ndDau('dq.loiPos')}>{loi}</div>}
+        <button type="button" className="checkout-btn giua" disabled={dang} onClick={bam}>{dang && <span className="cho-xoay trang" aria-hidden="true" />}<span {...ndDau(dang ? 'dq.hop.dang' : 'dq.hop.doi')}>{nd(dang ? 'dq.hop.dang' : 'dq.hop.doi')}</span></button>
+        <Chu k="dq.hop.huy" as="button" type="button" className="ghost-btn" disabled={dang} onClick={dongNeuRanh} />
       </div>
-    </div>
+    </div>,
+    document.querySelector('.phone') || document.body,
   );
 }
 
-function DaDoi({ kq, moMenu, veKho }) {
+function DaDoi({ kq, xemVi, veKho }) {
   return (
     <>
       <div className="cm-dau">
-        <div className="dq-hero"><Chu k="dq.xong.lbl" as="div" className="lbl" /><div className="amt" {...ndDau('dq.diemPos')}>{nd('dq.hero.so', { so: dinhDangSo(kq.diemCon) })}</div></div>
+        {kq.diemCon !== null && <div className="dq-hero"><Chu k="dq.xong.lbl" as="div" className="lbl" /><div className="amt" {...ndDau('dq.diemPos')}>{nd('dq.hero.so', { so: dinhDangSo(kq.diemCon) })}</div></div>}
         <Med ten="ticket" s={84} />
         <Chu k="dq.xong.t" as="h2" />
-        <p {...ndDau('dq.xong.p')}>{nd('dq.xong.p', { ten: kq.ten })}</p>
-        <span className="dq-ma" {...POS}>{kq.voucherCode}</span>
+        {kq.ma ? <p {...ndDau('dq.xong.p')}>{nd('dq.xong.p', { ten: kq.ten })}</p> : <Chu k="dq.xong.daRoi" as="p" />}
+        {kq.ma && <span className="dq-ma" {...POS}>{kq.ma}</span>}
       </div>
-      <button type="button" className="checkout-btn cm-nut" onClick={moMenu}><span {...ndDau('dq.xong.nut')}>{nd('dq.xong.nut')}</span><span>→</span></button>
+      <button type="button" className="checkout-btn cm-nut" onClick={xemVi}><span {...ndDau('dq.xong.nut')}>{nd('dq.xong.nut')}</span><span>→</span></button>
       <Chu k="dq.xong.ve" as="button" type="button" className="ghost-btn cm-gio" onClick={veKho} />
     </>
   );
 }
 
-export default function DoiQua({ lui, moQuaToi, moPhieu, moMenu }) {
+export default function DoiQua({ lui, moQuaToi }) {
   const kho = dungTai(layKhoQua);
   const diem = dungCua(cuaDiem);
-  dungCua(cuaToi, { that: true }); // khách đang giữ phiên (khachDangGiu) — khoá đổi quà gắn với khách
-  const qt = dungCua(cuaQuaToi);
-  useEffect(() => { cuaDiem.lay(); }, []); // điểm MỚI để so / tính "Còn lại"; phiên hết thì /diem đẩy ra đăng nhập (401 của /kho-qua không — api.js)
-  const [chon, datChon] = useState(null);
+  const daDoi = dungCua(cuaQuaDaDoi);
+  useEffect(() => { cuaDiem.lay(); }, []); // điểm MỚI mỗi lần mở màn; phiên hết thì 401 đẩy ra đăng nhập (đường chung api.js)
+  const [hop, datHop] = useState(null); // { q, maBam, tok } — một lần mở hộp
   const [xong, datXong] = useState(null);
-  const [loiPin, datLoiPin] = useState(''); // CHUA_CO_PIN: lời POS + nút đặt PIN
-  const [datPinMo, datDatPinMo] = useState(false);
-  const conMo = useRef(true); // màn còn mở: kết quả về sau khi khách đã rời màn thì không đổi màn / không kéo khách sang Phiếu quà
+  const [quay, datQuay] = useState(false); // đang hiện Mã thành viên (quà hiện vật đổi ở quầy)
+  const conMo = useRef(true); // kết quả về sau khi khách đã rời màn thì không đổi màn
   useEffect(() => { conMo.current = true; return () => { conMo.current = false; }; }, []);
 
   const soDiem = diem.dl && Number.isInteger(diem.dl.points) ? diem.dl.points : undefined;
-  const { cho } = docQuaCuaToi(qt.dl);
-  const nhac = cho.find((p) => p.nhac);
+  const choNhan = docQuaDaDoi(daDoi.dl).filter((p) => p.trangThai === 'cho_nhan').length;
 
-  const doi = (pin) => {
-    const q = chon, chu = khachDangGiu();
-    if (!chu) { cuaToi.lay(); return Promise.reject(new Error(nd('dq.choKhach'))); } // chưa biết khách (GET /toi chưa về / lỗi): tải lại hồ sơ, chưa gửi
-    const cungKhach = () => khachDangGiu() === chu;
-    const cu = khoaChoRo(q.ma, chu);
-    const than = { ma_qua: q.ma, khoa_gui: cu || taoKhoaGui(), pin };
-    const p = guiDoi(than, cungKhach);
-    if (!p) return Promise.reject(new Error(nd('dq.dangGui'))); // một lần đổi khác còn đang gửi (kể cả từ lần mở màn trước): không gửi song song
+  const moHop = (q) => datHop({ q, maBam: taoKhoaGui(), tok: docToken() });
+  const gui = () => {
+    const { q, maBam, tok } = hop;
+    const p = guiDoi({ id: q.id, maBam }, () => !!tok && docToken() === tok);
+    if (!p) return Promise.reject(new Error(nd('dq.dangGui'))); // một lần đổi khác còn đang gửi (kể cả từ lần mở màn trước)
     return p.then((kq) => {
-      if (!cungKhach()) return; // phiên đã sang người khác / đã đăng xuất: không ghi gì vào kho, bản ghi, màn của phiên mới
-      xoaChoRo(q.ma);
       layMoiSauDoi();
-      if (kq.phieuTho) gopPhieuQua(kq.phieuTho);
       if (!conMo.current) return;
       kho.taiLai();
-      datChon(null);
-      if (kq.loai === 'hien_vat') moPhieu(kq.phieu.ma); else datXong({ ...kq, ten: q.ten });
+      datHop(null);
+      datXong(kq === DA_DOI ? { ma: '', ten: q.ten, diemCon: null } : { ...kq, ten: kq.ten || q.ten });
     }, (e) => {
-      // Có thể đã trừ: GHI khoá (gắn khách A) TRƯỚC mọi phép thử phiên — kể cả khi 401 giữa chuỗi tự gửi lại vừa xoá phiên: A đăng nhập lại bấm cùng quà → cùng khoá.
-      if (e.code === 'KHONG_BIET') ghiChoRo(q.ma, than.khoa_gui, chu);
-      if (!cungKhach()) throw new Error(nd('dq.chuaRo'));
-      if (e.code === 'KHONG_BIET') { // lấy lại điểm / kho / phiếu để khách thấy số mới
-        layMoiSauDoi(); if (conMo.current) kho.taiLai();
-        throw new Error(nd('dq.chuaRo'));
-      }
-      if (!cu) xoaChoRo(q.ma); // 4xx có mã cho khoá MỚI → chắc chưa trừ; khoá CŨ của lần chưa rõ → GIỮ (4xx không chứng minh lần đầu chưa trừ)
-      if (e.code === 'CHUA_CO_PIN') { datChon(null); datLoiPin(e.message); return; }
-      throw e;
+      if (e.code === 'KHONG_BIET') { layMoiSauDoi(); if (conMo.current) kho.taiLai(); throw new Error(nd('dq.chuaRo')); } // có thể đã trừ: giữ hộp + mã, lấy số mới
+      throw new Error(loiDoi(e));
     });
   };
-  const moDoi = (q) => { datLoiPin(''); datChon(q); };
 
+  if (quay) return <ManQR lui={() => datQuay(false)} />;
   return (
     <Man id="doiqua">
       <DauManCon tieuDe={nd('dq.tieuDe')} lui={xong ? () => datXong(null) : lui} />
-      {xong ? <DaDoi kq={xong} moMenu={moMenu} veKho={() => datXong(null)} /> : (
+      {xong ? <DaDoi kq={xong} xemVi={lui} veKho={() => datXong(null)} /> : (
         <>
           <div className="dq-hero">
             {soDiem !== undefined && <div className="amt" {...ndDau('dq.diemPos')}>{nd('dq.hero.so', { so: dinhDangSo(soDiem) })}</div>}
@@ -134,25 +129,19 @@ export default function DoiQua({ lui, moQuaToi, moPhieu, moMenu }) {
           </div>
           <button type="button" className="dq-cua" onClick={moQuaToi}>
             <Med ten="gift" s={30} /><span {...ndDau('dq.cua')}>{nd('dq.cua')}</span>
-            {cho.length > 0 && <span className="so" {...ndDau('dq.cua.so')}>{nd('dq.cua.so', { so: cho.length })}</span>}<span className="mui">›</span>
+            {choNhan > 0 && <span className="so" {...ndDau('dq.cua.so')}>{nd('dq.cua.so', { so: choNhan })}</span>}<span className="mui">›</span>
           </button>
-          {nhac && <div className="dq-nhac" {...ndDau('dq.nhac')}><Ico ten="warning" s={16} /><div>{ndPhan('dq.nhac', { ten: <b key="ten">{nhac.ten}</b>, ngay: ngayPos(nhac.hetHan) })}</div></div>}
-          {loiPin && (
-            <div className="dq-nhac" role="alert"><Ico ten="warning" s={16} /><div><div {...ndDau('dq.loiPos')}>{loiPin}</div>
-              <Chu k="dq.datPin" as="button" type="button" className="ghost-btn dq-dat-pin" onClick={() => datDatPinMo(true)} /></div></div>
-          )}
           <div className="sec-head"><Chu k="dq.kho" as="h2" /></div>
           <TrangTai tai={kho}>
             {(dl) => {
-              const ds = docKhoQua(dl, soDiem);
-              return ds.length === 0 ? <Chu k="dq.kho.rong" as="div" className="empty-note" /> : ds.map((q) => <TheQua key={q.ma} q={q} doi={moDoi} />);
+              const { ds } = docKhoQua(dl);
+              return ds.length === 0 ? <Chu k="dq.kho.rong" as="div" className="empty-note" /> : ds.map((q) => <TheQua key={q.id} q={q} doi={moHop} quay={() => datQuay(true)} />);
             }}
           </TrangTai>
           <Chu k="dq.ghiChu" as="div" className="care-disclaimer qr-chu dq-ghi" />
         </>
       )}
-      {chon && <PinSheet gui={doi} dong={() => datChon(null)} khoaTieuDe="dq.pin.t" tren={<TomTat q={chon} diem={soDiem} />} />}
-      {datPinMo && <PinSheet dong={() => { datDatPinMo(false); datLoiPin(''); }} />}
+      {hop && <HopDoi q={hop.q} diem={soDiem} gui={gui} dong={() => datHop(null)} />}
     </Man>
   );
 }

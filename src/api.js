@@ -34,9 +34,6 @@ function loiApi(status, code, error, duLieu = null) {
 
 // Cửa công khai của hợp đồng v2 (token: không): không gửi kèm phiên, nên phiên hết hạn không bị xoá oan vì chúng.
 const CUA_CONG_KHAI = ['/hang', '/gio-vang', '/gio-hoat-dong', '/chuong-trinh', '/quang-cao', '/goi-nap', '/giao/cai-dat'];
-// Cửa không bắt token nhưng CÓ token thì POS trả thêm phần riêng (KH-DOI-1: /kho-qua) — vẫn gửi token; 401 ở đây KHÔNG thoát phiên (màn tự báo lỗi;
-// phiên hết thật thì /diem gọi cùng lúc ở màn đó đẩy ra đăng nhập theo đường chung).
-const CUA_401_GIU_PHIEN = ['/kho-qua'];
 
 // Chế độ sửa (/admin, KH-ADMIN-1 D7): MỌI lệnh GHI /api/kh bị chặn ở đây (không gửi), trừ báo giá + đăng nhập khách (để xem các màn). Lỗi chặn là 4xx có `code`
 // → datDon.loaiLoi coi là "chưa tạo" (không tự gửi lại, không kẹt bản ghi "chưa rõ").
@@ -86,7 +83,7 @@ async function goiThat(phuongThuc, duong, than, choMs) {
     clearTimeout(hen);
   }
   if (!res.ok || !dl) {
-    if (res.status === 401 && token && !CUA_401_GIU_PHIEN.includes(duong)) { xoaToken(); khiHetPhien(); }
+    if (res.status === 401 && token) { xoaToken(); khiHetPhien(); }
     throw loiApi(res.status, dl && dl.code, dl && dl.error, dl);
   }
   return dl;
@@ -136,11 +133,11 @@ const MS_CHO_DAT_DON = 20000;
 export const baoGiaGio = (than) => goi('POST', '/gio/bao-gia', than);
 export const datDonApp = (than) => goi('POST', '/don', than, MS_CHO_DAT_DON);
 export const huyDonApp = (ma) => goi('POST', `/don/${encodeURIComponent(ma)}/huy`);
-// Đổi điểm lấy quà (KH-DOI-1 — hợp đồng POS ĐÃ HẸN DOI-DIEM-1, chưa chạy trên POS thật; App để tắt bằng `hien.dq`). Thân `POST /doi-diem` dựng ở DoiQua.jsx
-// ({ ma_qua, khoa_gui, pin }), gửi qua datDon.guiDonAnToan (gửi lại CÙNG thân khi chưa rõ) — cùng giờ chờ như POST /don.
-export const layKhoQua = () => goi('GET', '/kho-qua');
-export const layQuaCuaToi = () => goi('GET', '/qua-cua-toi');
-export const doiDiemApp = (than) => goi('POST', '/doi-diem', than, MS_CHO_DAT_DON);
+// Đổi điểm lấy quà (hợp đồng v31 DOI-DIEM-1, KH-DOI-2; App để tắt bằng `hien.dq`): cả ba cửa CÓ token. Đổi = chỉ voucher, KHÔNG PIN; `ma_bam` (DoiQua.jsx — một mã cho
+// một lần mở hộp) chống trừ hai lần: gửi lại cùng mã → POS 409 DA_DOI_ROI. Gửi qua datDon.guiDonAnToan (tự gửi lại khi chưa rõ) — cùng giờ chờ như POST /don.
+export const layKhoQua = () => goi('GET', '/qua');
+export const layQuaDaDoi = () => goi('GET', '/qua-da-doi');
+export const doiDiemApp = (id, maBam) => goi('POST', `/qua/${encodeURIComponent(id)}/doi`, { ma_bam: maBam }, MS_CHO_DAT_DON);
 // KH-MK-1 (hợp đồng v22): đăng nhập bằng mật khẩu; đặt / đổi mật khẩu → POS trả token MỚI (người gọi luuToken ngay — mọi token cũ hết hạn).
 export const dangNhapMatKhau = (sdt, matKhau) => goi('POST', '/dang-nhap/mat-khau', { sdt, mat_khau: matKhau });
 export const datMatKhau = (moi, cu) => goi('PUT', '/mat-khau', { mat_khau_moi: moi, ...(cu ? { mat_khau_cu: cu } : {}) });
