@@ -19,12 +19,13 @@ const RUT = ':root{ --khung-rong:720px; }';
 const DS = [
   ['BV-BO-TOUCH-ACTION', [[CSS, 'html{ touch-action:manipulation; ', 'html{ ']]],
   ['BV-BO-TEXT-SIZE-ADJUST', [[CSS, '-webkit-text-size-adjust:100%; ', '']]],
-  ['BV-BO-CHUAN-LAI-KHUNG-NHIN', [[KN, '  if (!khungNhinLech({ scrollX: win.scrollX, scale })) return false;', '  return false;']]],
+  ['BV-BO-CHUAN-LAI-KHUNG-NHIN', [[KN, '  if (!khungNhinLech({ scrollX: win.scrollX, scale }) && !lechTrong) return false;', '  return false;']]],
   ['BV-BO-CHO-GOI-MAIN', [[MAIN, '\ntheoDoiKhungNhin()', '']]],
   ['VS-CHI-CUON-KHONG-BO-PHONG', [[KN, "    the.setAttribute('content', `${metaGoc}, maximum-scale=1`);\n", '']]],
   ['VS-KHOA-PHONG-VINH-VIEN', [[KN, "    win.setTimeout(() => the.setAttribute('content', metaGoc), 100);\n", '']]],
   // soát vòng 1: đọc lại "gốc" từ DOM mỗi lần gọi → gọi hai lần nối nhau thì kẹt maximum-scale=1
-  ['VS-DOC-LAI-GOC-MOI-LAN', [[KN, '    if (metaGoc === null) metaGoc = (the', '    metaGoc = (the']]],
+  // (chỉ bỏ "if (metaGoc === null)" là đột biến TƯƠNG ĐƯƠNG: bước lọc maximum-scale khi chụp vẫn cứu — nên bỏ cả hai)
+  ['VS-DOC-LAI-GOC-MOI-LAN', [[KN, "    if (metaGoc === null) metaGoc = (the.getAttribute('content') || '').replace(/,\\s*maximum-scale=[^,]*/g, '');", "    metaGoc = the.getAttribute('content') || '';"]]],
   ['BV-BO-KEO-SCREENS', [[KN, '  if (lechTrong) cuon.scrollLeft = 0;\n', '']]],
   ['VS-KHONG-XET-SCREENS', [[KN, '&& !lechTrong) return false;', ') return false;']]],
   ['VS-NGUONG-SCALE-KHONG', [[KN, 'Math.abs(scale - 1) > 0.01', 'scale !== 1']]],
