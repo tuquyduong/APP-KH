@@ -273,8 +273,8 @@ async function trinhDuyet(pw) {
           }
           const o = await t.evaluate(DO, VUNG);
           if (ten === 'trangchu') { // tự kiểm bộ đo: thẻ 420px trong màn (bị .phone cắt, scrollWidth không đổi) PHẢI bị bắt
-            o.moi = await t.evaluate((V) => { const x = document.createElement('div'); x.style.minWidth = '420px'; x.style.height = '5px'; document.querySelector('.screens, .phone').appendChild(x); return V; }, VUNG).then((V) => t.evaluate(DO, V)).then((r) => r.soTran);
-            await t.evaluate(() => { const ds = document.querySelectorAll('div[style*="min-width: 420px"]'); ds.forEach((x) => x.remove()); });
+            o.moi = await t.evaluate((V) => { const x = document.createElement('div'); x.id = 'thu-rong'; x.style.minWidth = `${innerWidth + 60}px`; x.style.height = '5px'; document.querySelector('.screens, .phone').appendChild(x); return V; }, VUNG).then((V) => t.evaluate(DO, V)).then((r) => r.soTran);
+            await t.evaluate(() => document.getElementById('thu-rong').remove());
           }
           if (chup) await t.screenshot({ path: path.join(ANH, `${ten}_${rong}_${chu}.png`) });
           return { ...o, loiJs: loi.slice(loiTruoc)[0] };
@@ -289,7 +289,7 @@ async function trinhDuyet(pw) {
     CO.forEach(({ rong, chu }, i) => {
       const kq = kqCo[i][ten];
       bang.push({ ten, d, rong, chu, ...kq });
-      if (ten === 'trangchu') k(`A1 [${rong}px chữ ${chu}%] bộ đo tự kiểm: thẻ min-width 420px chèn vào màn BỊ BẮT (dù .phone cắt mất)`, kq.moi > 0, kq.moi);
+      if (ten === 'trangchu') k(`A1 [${rong}px chữ ${chu}%] bộ đo tự kiểm: thẻ rộng hơn màn 60px chèn vào màn BỊ BẮT (dù .phone cắt mất)`, kq.moi > 0, kq.moi);
       const dung = !kq.loi && kq.sw <= kq.W && kq.soTran === 0;
       k(`A1 [${ten} ${rong}px chữ ${chu}%] không tràn ngang (scrollWidth ${kq.sw} ≤ ${kq.W}; ${kq.soTran ?? '?'} phần tử vượt mép phải)`, dung, kq.loi || (kq.tran || []).join(' · '));
     });
