@@ -5,7 +5,7 @@
 /* ===== Khung (demo: body flex + .phone 480px). F1: từ 600px khung ở GIỮA, rộng tối đa 720px, hai bên nền thương hiệu (demo --pink-deep). ===== */
 :root{ --khung-rong:720px; }
 /* KH-IOS-WEB-5: chạm đúp không phóng to (App iPhone mở lại còn phóng ~1,2 lần) — chụm hai ngón VẪN phóng được (trợ năng); iOS không tự phóng chữ khi xoay / mở lại. */
-html{ touch-action:manipulation; -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+html{ touch-action:manipulation; -webkit-text-size-adjust:100%; }
 #root{ width:100%; display:flex; justify-content:center; }
 .phone{ max-width:var(--khung-rong); }
 @media (min-width:600px){ body{ background:var(--pink-deep); } }
