@@ -50,6 +50,8 @@ hiện vật (ly, túi trà…) chỉ đổi ở quầy (khách nhập PIN ở q
 - src/duLieuKhach.js
 - src/datDon.js
 - src/kiemKhop/canTuPos.js
+- src/pages/KiemKhop.jsx
+- src/App.jsx
 - src/giaoDien/*.css
 - cong_cu/thu_KHDOI1.js
 - cong_cu/thu_KHDOI2.js
@@ -71,3 +73,5 @@ không
 - KHÔNG bật `hien.dq`; không sửa `thiet_ke/**` (hợp đồng chép bởi chat), `CHECKLIST_CODE.md`, `tu_chay/**`, `public/**`, `index.html`; không sửa kho POS. Cần POS gì → `## Câu hỏi`.
 - KHÔNG thêm khoá vào `luuMay.js` (dữ liệu đổi quà không lưu trên máy). Không PIN ở đường đổi voucher.
 - Chỉ push `git push -u origin viec/KH-DOI-2`. Không đụng `main`, không merge, không tạo PR.
+
+<!-- Bản 2 (04.12 18:40, chủ quán duyệt Câu hỏi của máy — chọn đề nghị của máy): thêm `src/pages/KiemKhop.jsx` (2 hàm gọi cho `GET /qua`, `GET /qua-da-doi` để A7 `co: true` không làm /admin/kiemkhop lỗi JS) và `src/App.jsx` (nút "Đổi tại quầy" chuyển sang `/mathanhvien` để nút Back đóng được; bỏ hàm `xoaChoRo` rỗng) vào Phạm vi. Chỉ sửa đúng các chỗ đó. Làm tiếp: `/lam-viec KH-DOI-2 tiep`. -->
