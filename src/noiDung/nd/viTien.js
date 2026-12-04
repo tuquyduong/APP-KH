@@ -2,7 +2,7 @@
 // chủ quán duyệt 16.11). Khuôn mục và luật: src/noiDung/nd.js (CLAUDE.md §11). Tên gói, số tiền, số dư, ghi chú dòng ví → mục KHOÁ `pos`.
 // Không import tệp nào nhập src/dinhDang.js (vòng nạp — bài thử thu_KHND3a canh).
 
-const V = 'Ví của tôi', G = 'Bảng chọn gói nạp', T = 'Thanh toán nạp', D = 'Đã nạp (Theo dõi đơn chỉ nạp)', U = 'Ưu đãi';
+const V = 'Ví của tôi', G = 'Bảng chọn gói nạp', T = 'Thanh toán nạp', D = 'Đã nạp (Theo dõi đơn chỉ nạp)', U = 'Ưu đãi', Q = 'Bảng Quà chào mừng';
 const chu = (khoa, ten, macDinh, them = {}, man = V) => ({ khoa, man, ten, loai: 'chu', macDinh, ...them });
 const hien = (khoa, ten, man = V) => ({ khoa, man, ten: `Hiện khối: ${ten}`, loai: 'battat', macDinh: true });
 const khoa = (k, ten, khoaBoi, chiDuong, man = V) => ({ khoa: k, man, ten, khoaBoi, chiDuong });
@@ -31,7 +31,22 @@ export const VI_TIEN = [
   chu('vt.loai.hoan_don', 'Tên dòng: hoàn tiền', 'Hoàn tiền'),
   chu('vt.loai.dieu_chinh', 'Tên dòng: quán điều chỉnh', 'Quán điều chỉnh'),
   chu('vt.dong.thuong', 'Dòng nạp có thưởng: dòng nhỏ', 'gồm {thuong} tiền thưởng', { bien: ['thuong'] }),
-  khoa('vt.pos', 'Số dư, giờ, ghi chú, số tiền từng dòng ví; tên dòng loại mới (vd quà chào mừng)', 'pos', POS_VI),
+  chu('vt.loai.qua_chao_mung', 'Tên dòng: quà chào mừng vào ví', 'Quà chào mừng'),
+  chu('vt.loai.qua_het_han', 'Tên dòng: quà chào mừng hết hạn', 'Quà chào mừng hết hạn'),
+  khoa('vt.pos', 'Số dư, giờ, ghi chú, số tiền từng dòng ví, số tiền quà chào mừng; tên dòng loại mới POS thêm sau', 'pos', POS_VI),
+  // Quà chào mừng (KH-VI-2, hợp đồng v32) — số tiền, hạn từ POS; "còn …" App tự tính theo giờ POS
+  chu('vt.qua.dong', 'Ô số dư: dòng quà chào mừng (khi còn quà)', 'Trong đó Quà chào mừng {so} — còn {con}', { bien: ['so', 'con'] }),
+  chu('vt.qua.ngay', 'Dòng quà: thời gian còn (từ 1 ngày)', '{ngay} ngày {gio} giờ', { bien: ['ngay', 'gio'] }),
+  chu('vt.qua.gio', 'Dòng quà: thời gian còn (dưới 1 ngày)', '{gio} giờ', { bien: ['gio'] }),
+  chu('vt.qua.duoi', 'Dòng quà: thời gian còn (dưới 1 giờ)', 'dưới 1 giờ'),
+  chu('vt.qua.nhac', 'Dòng nhắc dưới ô số dư (khi còn quà)', 'Quà chào mừng trả được đồ uống, không dùng cho thẻ hạng, nạp tiền, gift card, gói trả trước. Phần trả bằng quà không tích điểm.'),
+  hien('hien.vi.quaChao', 'dòng quà chào mừng + dòng nhắc ở ô số dư'),
+  chu('tt.qua.nhac', 'Đơn có thẻ hạng / nạp tiền, khách đang có quà chào mừng: dòng nhắc', 'Quà chào mừng trong ví không dùng cho thẻ hạng, nạp tiền, gift card, gói trả trước.', {}, 'Thanh toán'),
+  chu('vt.qua.bang.t', 'Tiêu đề bảng báo (hiện một lần khi có quà)', 'Bạn được tặng Quà chào mừng {so}', { bien: ['so'] }, Q),
+  chu('vt.qua.bang.p', 'Dòng dưới tiêu đề', 'Quà đã vào ví, dùng trong {ngay} ngày để trả đồ uống ở quầy và trên App.', { bien: ['ngay'] }, Q),
+  chu('vt.qua.bang.xem', 'Nút chính', 'Xem ví', {}, Q),
+  chu('vt.qua.bang.sau', 'Nút phụ', 'Để sau', {}, Q),
+  hien('hien.vi.quaBao', 'bảng báo Quà chào mừng lần đầu', Q),
   // Bảng chọn gói
   chu('vt.goi.tieuDe', 'Tiêu đề bảng', 'Chọn gói nạp', {}, G),
   chu('vt.goi.phu', 'Dòng phụ dưới tiêu đề', 'Tiền vào ví ngay khi quán nhận được chuyển khoản.', {}, G),

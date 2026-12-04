@@ -32,6 +32,7 @@ export const CAN_TU_POS = [
   { ma: 'quang_cao', ten: 'Chữ dải quảng cáo + banner Trang chủ do chủ quán đặt', cua: 'GET /quang-cao', token: false, truong: ['bay_gio', 'data[].id', 'data[].chu_dai', 'data[].tieu_de', 'data[].phu', 'data[].chu_nut', 'data[].dich', 'data[].ma_mon', 'data[].tu_gio', 'data[].den_gio', 'data[].uu_tien'], khi: T, co: true, viec_pos: 'QC-APP-1' },
   { ma: 'goi_nap', ten: 'Gói nạp tiền vào ví', cua: 'GET /goi-nap', token: false, truong: ['data[].ma', 'data[].ten', 'data[].tra', 'data[].vao'], khi: T, co: true, viec_pos: 'KH-NAP-1' },
   { ma: 'vi_v17', ten: 'Lịch sử ví (tiền vào, ra)', cua: 'GET /vi', token: true, truong: ['trang', 'con_nua', 'data[].ngay', 'data[].loai', 'data[].so_tien', 'data[].thuong', 'data[].ma_don', 'data[].ghi_chu'], khi: T, co: true, viec_pos: 'KH-NAP-1' },
+  { ma: 'qua_chao_mung', ten: 'Quà chào mừng trong ví (số tiền, hạn)', cua: 'GET /toi', token: true, truong: ['khach.qua_chao_mung.so_tien', 'khach.qua_chao_mung.het_han'], khi: T, co: true, moi: true, viec_pos: 'VI-QUA-1' }, // KH-VI-2 (v32)
   { ma: 'xin_ma', ten: 'Xin mã đăng nhập', cua: 'POST /dang-nhap/xin-ma', token: false, truong: [], khi: T, co: true },
   { ma: 'dn_mat_khau', ten: 'Đăng nhập bằng mật khẩu', cua: 'POST /dang-nhap/mat-khau', token: false, truong: [], khi: T, co: true, viec_pos: 'MATKHAU-1' }, // KH-MK-1
   { ma: 'mat_khau', ten: 'Đặt / đổi mật khẩu', cua: 'PUT /mat-khau', token: true, truong: [], khi: T, co: true, viec_pos: 'MATKHAU-1' }, // KH-MK-1
