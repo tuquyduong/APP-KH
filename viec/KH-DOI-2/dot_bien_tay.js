@@ -30,7 +30,7 @@ const DS = [
 const TRINH_DUYET = [
   ['VS-MA-BAM-MOI-MOI-LAN-GUI-LAI', [[DQ, 'doiDiemApp(t.id, t.maBam)', 'doiDiemApp(t.id, taoKhoaGui())']]],
   ['BV-DA-DOI-ROI-LA-LOI', [[DQ, ".catch((e) => { if (e.code === 'DA_DOI_ROI') return DA_DOI; throw e; })", ".catch((e) => { if (e.code === 'DA_DOI_ROI_X') return DA_DOI; throw e; })"]]],
-  ['VS-DONG-HOP-GIU-MA-BAM', [[DQ, 'datHop({ q, maBam: taoKhoaGui(), tok: docToken(), chu: docChu() })', 'datHop({ q, maBam: (globalThis.maBamCu ||= taoKhoaGui()), tok: docToken(), chu: docChu() })']]],
+  ['VS-DONG-HOP-GIU-MA-BAM', [[DQ, 'datHop({ q, maBam: taoKhoaGui(),', 'datHop({ q, maBam: (globalThis.maBamCu ||= taoKhoaGui()),']]],
   ['VS-BAM-DOI-GUI-HAI-LAN', [[DQ, 'const guiDoi = khoaGui((', 'const guiDoi = (('], [DQ, 'const bam = () => { if (dang) return; datDang(true);', 'const bam = () => { datDang(true);'], [DQ, 'className="checkout-btn giua" disabled={dang} onClick={bam}', 'className="checkout-btn giua" onClick={bam}']]],
   ['VS-TU-TINH-DIEM-CON', [[DQ, '{ ...kq, ten: kq.ten || q.ten }', '{ ...kq, diemCon: soDiem - q.diem, ten: kq.ten || q.ten }']]],
   ['BV-HAI-TAB-GUI-BANG-PHIEN-LA', [[DQ, '!!t && docDoiPhien() === doi && (t === tok || (!!chu && docChu() === chu))', 'true']]],
