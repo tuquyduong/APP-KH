@@ -1,7 +1,7 @@
 KH-VI-2 — bằng chứng bài thử ĐỎ trên code gốc (aafdd49 = commit PHIEU: KH-VI-2), XANH trên code đã vá.
 Cách chạy gốc: git archive aafdd49 → thư mục nháp, chép bản CUỐI của hai bài thử vào cong_cu/, node_modules nối tới kho; KHONG_TRINH_DUYET=1 (đúng như GitHub).
 
-== cong_cu/thu_KHVI2.js trên GỐC (KHONG_TRINH_DUYET=1) ==
+== cong_cu/thu_KHVI2.js trên GỐC (KHONG_TRINH_DUYET=1) — bản đầu; bản cuối (sau soát vòng 1, thêm ca hàm thuần A3/A4) chạy lại trên gốc: 2 đạt · 31 hỏng (chỉ ✓ A4 cách trả không đổi, ✓ A5 kiemDanhMuc sạch) ==
   ✗ nạp src/quaChaoMung.js  — Cannot find module '…/src/quaChaoMung.js'
   ✗ A1 docQua hợp lệ → { soTien, hetHan }
   ✗ A1 docQua trường hỏng / thiếu / không nguyên / ≤ 0 / sai dạng giờ VN → null (không số bịa)
@@ -32,7 +32,7 @@ Cách chạy gốc: git archive aafdd49 → thư mục nháp, chép bản CUỐI
   ✗ A5 canTuPos: GET /toi khach.qua_chao_mung.so_tien/het_han, co: true, VI-QUA-1
   ✗ A5 dừng giữa chừng  — nd: khoá "vt.qua.dong" không có trong danh mục nội dung (src/noiDung/nd/)
   2 đạt · 27 hỏng
-(bài dừng sớm trên gốc vì nd() ném khi khoá chưa có — nên số ca trên gốc 29 < 43 ở head)
+(bài dừng sớm trên gốc vì nd() ném khi khoá chưa có — nên số ca trên gốc 33 < 48 ở head)
 
 == cong_cu/thu_KHNAP1.js trên GỐC (bài CŨ sửa: qua_chao_mung thành loại đã biết, v32) ==
   ✗ A3 nhanLoaiVi: qua_chao_mung đã là loại biết (KH-VI-2, v32) → khoá chữ; loại lạ khác / rỗng → null
@@ -40,8 +40,8 @@ Cách chạy gốc: git archive aafdd49 → thư mục nháp, chép bản CUỐI
 (ca trình duyệt B2 "tên dòng … 'Quà chào mừng'" cũng đổi kỳ vọng — chạy ở máy có Playwright)
 
 == Trên code đã vá ==
-thu_KHVI2.js  KHONG_TRINH_DUYET=1: 43 đạt · 0 hỏng · có Chromium: 82 đạt · 0 hỏng
+thu_KHVI2.js  KHONG_TRINH_DUYET=1: 48 đạt · 0 hỏng · có Chromium: 89 đạt · 0 hỏng
 thu_KHNAP1.js KHONG_TRINH_DUYET=1: 42 đạt · 0 hỏng · có Chromium: 128 đạt · 0 hỏng
 
-SỐ CA cong_cu/thu_KHVI2.js: 43
+SỐ CA cong_cu/thu_KHVI2.js: 48
 SỐ CA cong_cu/thu_KHNAP1.js: 42
