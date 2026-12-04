@@ -6,7 +6,7 @@ import AnhTheChat from './AnhTheChat.jsx';
 
 /**
  * Một khối thể trạng trong kết quả (demo tcBlock): tên + chữ Hán, "Dựa trên lựa chọn của bạn", đặc điểm, gợi ý chăm sóc, thức uống.
- * `nhe` = mức còn nhẹ (chỉ nhắc, không gợi ý chăm sóc). `goiY` = có hiện thức uống gợi ý không (KH-TN-1: chỉ khi khách chọn "Trên 80%"; đặc điểm và gợi ý chăm sóc luôn hiện). `ds` / `tra` = bài vừa làm (còn trong bộ nhớ trang); mở lại bản đã lưu thì không có → bỏ dòng "dựa trên lựa chọn".
+ * `nhe` = mức còn nhẹ (chỉ nhắc, không gợi ý chăm sóc). `goiY` = có hiện phần GỢI Ý theo thể chất không — "Gợi ý chăm sóc" (lời khuyên ăn uống, sinh hoạt) và thức uống gợi ý (KH-TN-1: chỉ khi khách chọn "Trên 80%"; "Đặc điểm thường gặp" luôn hiện). `ds` / `tra` = bài vừa làm (còn trong bộ nhớ trang); mở lại bản đã lưu thì không có → bỏ dòng "dựa trên lựa chọn".
  */
 export default function KhoiTheChat({ khoa, nhan, nhe, goiY = false, ds, tra }) {
   const g = DL.groups[khoa], the = THE_CHAT[khoa];
@@ -22,11 +22,13 @@ export default function KhoiTheChat({ khoa, nhan, nhe, goiY = false, ds, tra }) 
       {nhe ? (
         goiY && <div className="tx">{CHU.mucNhe}{g.tea.split(':')[0].toLowerCase()}.</div>
       ) : (
-        <>
-          <div className="tt">{CHU.chamSoc}</div>
-          <ul className="tb-ul">{g.care.map((x) => <li key={x}>{x}</li>)}</ul>
-          {goiY && <div className="tb-tea"><IcoVe ten="sparkle" s={13} /> <span><b>{CHU.thucUong}</b> {g.tea}</span></div>}
-        </>
+        goiY && (
+          <>
+            <div className="tt">{CHU.chamSoc}</div>
+            <ul className="tb-ul">{g.care.map((x) => <li key={x}>{x}</li>)}</ul>
+            <div className="tb-tea"><IcoVe ten="sparkle" s={13} /> <span><b>{CHU.thucUong}</b> {g.tea}</span></div>
+          </>
+        )
       )}
     </div>
   );
