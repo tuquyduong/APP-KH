@@ -2,7 +2,7 @@
 
 <!-- Chat App KH soạn 03.12.2026 14:30. **Sonnet**, KHÔNG chờ duyệt kế hoạch. Chủ quán 03.12 13:02 mở làn A (thư POS `YEU_CAU_POS_GUI_APPKH_03122026.md`).
      Nguồn: sổ `TIEN_DO_APPKH.json` mục KH-SUA-2 (23 mục, gom 16.11 → 01.12). Việc này làm 21 mục; HOÃN (14) và (21) (dời code giữa tệp — đụng việc song song, làm sau khi gộp CN 06.12);
-     mục (19) CHỜ chủ quán (xem B19). Mỗi mục: đọc code thật (CLAUDE.md §1) — mục nào đã được việc khác sửa thì ghi "đã xong ở <việc / commit>" vào `trang_thai.md`, có ca thử chứng minh, bỏ qua.
+     mục (19): chủ quán đồng ý bỏ (bản 2, 03.12 15:00). Mỗi mục: đọc code thật (CLAUDE.md §1) — mục nào đã được việc khác sửa thì ghi "đã xong ở <việc / commit>" vào `trang_thai.md`, có ca thử chứng minh, bỏ qua.
      Song song: KH-ADMIN-2 (CheDoSua*, quanTri.js, manNhom.js), KH-IOS-WEB-1/-2/-3/-4, KH-CAI-1, KH-UI-4, KH-THU-2, KH-CHU-MA-1. Đọc CLAUDE.md §1, §5, §8, §9, §11. -->
 
 ## Mục tiêu
@@ -28,9 +28,9 @@ Dọn 21 lỗi nhỏ khách hoặc chủ quán đã / có thể gặp, mỗi l�
 - B16 Ca thử `expires_at` dạng CHỈ NGÀY `YYYY-MM-DD` (bài VC-2 đang dùng dạng có giờ) — đọc đúng theo CLAUDE.md §6.
 - B17 HUY-1: nút "Xem ví" ở Theo dõi đơn sát các bước bên dưới → thêm khoảng cách (giá trị khoảng cách có sẵn trong demo).
 - B18 HUY-1: biểu tượng `DonHuy` 18 (check) vs 16 (warning) → thống nhất một cỡ theo demo; gộp 2 biểu thức ba ngôi lặp ở `datDon.js` `docDon`.
-- B19 MK-1: Hồ sơ › Bảo mật còn lối đặt / đổi PIN thứ hai (`PinSheet`, `HoSo.jsx`) cạnh "Mật khẩu & mã PIN". **CHỜ chủ quán** (chat hỏi 03.12: đề xuất BỎ khối PIN ở Hồ sơ, chỉ
-  giữ "Mật khẩu & mã PIN"; `tk.thongTin.phu` bỏ chữ "mã PIN"). Chat ghi trả lời vào phiếu ("PHIEU: KH-SUA-2"). Làm B19 SAU CÙNG; tới lúc đó phiếu chưa có trả lời → BỎ QUA B19,
-  ghi "chờ chủ quán" vào `trang_thai.md`.
+- B19 MK-1: Hồ sơ › Bảo mật còn lối đặt / đổi PIN thứ hai (`PinSheet`, `HoSo.jsx`) cạnh "Mật khẩu & mã PIN". **Chủ quán ĐỒNG Ý BỎ (03.12 14:51):** bỏ lối đặt / đổi PIN
+  ở Hồ sơ › Bảo mật (`HoSo.jsx`), chỉ giữ "Mật khẩu & mã PIN"; `tk.thongTin.phu` bỏ chữ "mã PIN". KHÔNG xoá `PinSheet` (Ví, đặt đơn còn dùng); mục danh mục chỉ Hồ sơ dùng thì
+  giữ khoá (không xoá khoá đã có bản /admin), ghi vào `trang_thai.md`.
 - B20 MK-1: bấm "Lưu mật khẩu" rồi Back khi `PUT /toi/mat-khau` đang chạy → lỗi trả về muộn vẫn vào App → bỏ kết quả nếu khách tạm đã xoá (màn đã rời).
 - B22 MK-1: `PinBatBuoc` bị gỡ khi bảng đang mở (`TheoDoiDon` đổi khối) → thêm ca thử (sửa nếu đỏ).
 - B23 MUA-2: nút trả bật thoáng qua trước khi `/giao/cai-dat` về khi mở sẵn Giao → giữ khoá tới khi cài đặt về.
@@ -44,7 +44,7 @@ Dọn 21 lỗi nhỏ khách hoặc chủ quán đã / có thể gặp, mỗi l�
   Ca đặt tên theo mục (`B1 …`, `B9 …`) để soát đối chiếu. Đỏ trên gốc.
 - K2 `viec/KH-SUA-2/dot_bien_tay.js` ≥ 1 đột biến / mục có code đổi, mỗi cái ĐỎ.
 - K3 `npm test`, `--day-du`, cổng `tinh` + `chay` ĐẠT; ảnh trước / sau của mục giao diện vào `viec/KH-SUA-2/so_anh/`; `bang_chung_do.txt` (SỐ CA), `trang_thai.md`
-  (bảng 23 mục: làm / đã xong ở việc khác / hoãn (14)(21) / chờ (19)) + `HEAD ĐÃ KIỂM: <SHA>`.
+  (bảng 23 mục: làm / đã xong ở việc khác / hoãn (14)(21)) + `HEAD ĐÃ KIỂM: <SHA>`.
 
 ## Phạm vi
 - viec/KH-SUA-2/**
