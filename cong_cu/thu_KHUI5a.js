@@ -234,7 +234,7 @@ function hangDemo(ten) {
   const lienKet = / ?Trao đổi với quán ›$/;
   const menuGia = { dl: { data: mau.menu.map((m) => ({ ma: m.ma, ten: m.ten, nhom: 'Trà', gia: 39000 })) } };
   const ketQua = (c, hien, menu = menuGia, moHoTro = null) => TNk({ tn: { hien }, menu, lui() {}, lamLai() {}, chonMon() {}, moHoTro, veGioiThieu() {} });
-  const hienTu = (c, ex = {}) => ({ kl: kl_(c), ds: tn.locCau(DL, c.sex), tra: c.ans, ngay: '2026-10-29 08:15:00', daLuu: false, ...ex });
+  const hienTu = (c, ex = {}) => ({ kl: kl_(c), ds: tn.locCau(DL, c.sex), tra: c.ans, ngay: '2026-10-29 08:15:00', daLuu: false, phuHop: 'tren80', ...ex }); // KH-TN-1: gợi ý theo thể chất chỉ hiện khi khách đã chọn "Trên 80%" — bài này soi PHẦN GỢI Ý nên mặc định đã chọn
   const lay = (h, lop) => { const m = new RegExp(`<div class="${lop}"[^>]*>([\\s\\S]*?)</div>`).exec(h); return m ? vb(m[1]) : null; };
   for (const c of mau.tracNghiem) {
     const h = ketQua(c, hienTu(c));
@@ -271,7 +271,7 @@ function hangDemo(ten) {
   k('App: mở thẳng /lam không có bài, /ketqua không có kết quả → về /tracnghiem', /trang === 'tracnghiemlam' && !tn\.bai/.test(app) && /trang === 'tracnghiemketqua' && !tn\.hien/.test(app));
   k('App: 3 màn chỉ dựng khi đã đăng nhập; Làm lại dùng giới tính của kết quả', /dangNhap && trang === 'tracnghiem' &&/.test(app) && /dangNhap && trang === 'tracnghiemlam' &&/.test(app) && /dangNhap && trang === 'tracnghiemketqua' &&/.test(app) && /tn\.batDau\(tn\.hien\.kl\.gioiTinh\)/.test(app));
   const hk = doc('src/dungTracNghiem.js');
-  k('hook: xoá = xoá khoá trên máy + bỏ kết quả trong bộ nhớ; donBoNho chỉ dọn bộ nhớ, KHÔNG xoá khoá (hết phiên không mất kết quả — KH-LUU-1); lưu chỉ ghi bản rút gọn', /const xoa = \(\) => \{ xoaKetQua\(\);/.test(hk) && /const donBoNho = \(\) => \{(?![^\n]*xoaKetQua)/.test(hk) &&/rutGon\(moi\.kl, moi\.ngay\)/.test(hk));
+  k('hook: xoá = xoá khoá trên máy + bỏ kết quả trong bộ nhớ; donBoNho chỉ dọn bộ nhớ, KHÔNG xoá khoá (hết phiên không mất kết quả — KH-LUU-1); lưu chỉ ghi bản rút gọn', /const xoa = \(\) => \{ xoaKetQua\(\);/.test(hk) && /const donBoNho = \(\) => \{(?![^\n]*xoaKetQua)/.test(hk) &&/rutGon\(moi\.kl, moi\.ngay, moi\.phuHop\)/.test(hk));
 
   k('lưu thất bại (kho bị chặn) → hook không báo "đã lưu" mà trả false; màn kết quả báo "không lưu được"', /if \(!ghiKetQua\(ban\)\) return false;/.test(hk) && /tn\.luuLai\(\) \? nd\('tnk\.daLuuToast'\) : nd\('tnk\.khongLuuDuoc'\)/.test(doc('src/pages/TracNghiemKetQua.jsx')) && /'tnk\.khongLuuDuoc'/.test(chu));
   k('mở thẻ / ô / dòng "đã lưu" luôn mở BẢN ĐÃ LƯU (bỏ kết quả làm lại chưa lưu): App gọi xemBanLuu', (app.match(/tn\.xemBanLuu\(\)/g) || []).length === 2 && /const xemBanLuu = \(\) => datMoi\(null\)/.test(hk));
