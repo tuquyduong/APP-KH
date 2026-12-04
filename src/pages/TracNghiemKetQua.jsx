@@ -60,7 +60,7 @@ function KhoiPhuHop({ phuHop, chon }) {
   );
 }
 
-// Màn kết quả (demo `tcr`). `hien` = { kl, ds, tra, ngay, daLuu }: vừa làm xong thì còn câu trả lời trong bộ nhớ (để "Xem lại từng câu"), mở lại bản đã lưu thì không.
+// Màn kết quả (demo `tcr`). `hien` = { kl, ds, tra, ngay, daLuu, phuHop }: vừa làm xong thì còn câu trả lời trong bộ nhớ (để "Xem lại từng câu"), mở lại bản đã lưu thì không.
 // `menu` = menu của App (món của quán: ghép tên với "nên chọn"; không có menu thì chỉ hiện phần chữ — không giả lập món).
 export default function TracNghiemKetQua({ tn, menu, lui, lamLai, chonMon, moHoTro, veGioiThieu }) {
   const { hien } = tn;

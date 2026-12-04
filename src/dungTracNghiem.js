@@ -55,7 +55,7 @@ export function dungTracNghiem() {
     if (!PHU_HOP.includes(gt)) return false;
     if (moi) datMoi({ ...moi, phuHop: gt });
     if ((moi && !moi.daLuu) || !luu) return true;
-    const l = { ...luu, phuHop: gt };
+    const l = { ...(docKetQua(DL) || luu), phuHop: gt }; // đọc lại bản trên máy trước khi ghi: tab khác vừa lưu kết quả mới thì không bị đè điểm cũ
     datLuu(l);
     return ghiKetQua(l);
   };

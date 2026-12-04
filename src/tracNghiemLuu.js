@@ -22,8 +22,11 @@ export const rutGon = (kl, ngay, phuHop) => ({
 
 /** Lưu; kho bị chặn (cửa sổ riêng tư…) thì trả false — kết quả vẫn xem được trong phiên. */
 export function ghiKetQua(ban, k = kho) {
-  const { phuHop, ...con } = ban; // phuHop lạ → không ghi trường (coi như chưa trả lời)
-  try { (typeof k === 'function' ? k() : k).setItem(KHOA, JSON.stringify(hopLe(phuHop) ? { ...con, phuHop } : con)); return true; } catch { return false; }
+  try {
+    const { phuHop, ...con } = ban; // phuHop lạ → không ghi trường (coi như chưa trả lời)
+    (typeof k === 'function' ? k() : k).setItem(KHOA, JSON.stringify(hopLe(phuHop) ? { ...con, phuHop } : con));
+    return true;
+  } catch { return false; }
 }
 
 /** Đọc bản đã lưu; không có / hỏng / sai dạng → null. Chỉ nhận đúng các trường trên, tình trạng đặc biệt chỉ nhận chữ có trong danh sách của giới đó. */
