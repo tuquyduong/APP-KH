@@ -48,7 +48,11 @@ Trên Android / máy tính / iPhone chưa cài App: không đổi gì.
 - public/.well-known/apple-app-site-association
 - public/_headers
 - cong_cu/thu_KHAASA1.js
+- cong_cu/thu_KHPWA1.js
 - cong_cu/no_chu_cung.txt
+
+## Bài thử cũ sửa
+- cong_cu/thu_KHPWA1.js — ca A5 (khoá `public/_headers` "đúng 4 luật, không thừa"): thêm vào bảng `mong` (khoảng dòng 263) khoá `/.well-known/apple-app-site-association` → `Content-Type: application/json`; đổi chữ ca thành "đúng 5 luật"; ca vẫn bắt luật thừa lạ khác, số ca không đổi — theo A2 phiếu này (chủ quán duyệt Câu hỏi của máy, 04.12; làm đúng đề xuất trong `viec/KH-AASA-1/trang_thai.md`)
 
 ## Ngân sách
 2 tệp tĩnh + ~80 dòng thử. **Phương án đơn giản nhất đã xét:** tệp tĩnh trong `public/`, Cloudflare Pages phục vụ thẳng; không cần hàm máy chủ. Vượt 1,5 lần thì giải thích.
@@ -65,3 +69,5 @@ không
 
 ## Cấm
 - KHÔNG sửa ngoài Phạm vi. Chỉ push `git push -u origin viec/KH-AASA-1`. Không đụng `main`, không merge, không tạo PR.
+
+<!-- Bản 2 (04.12): thêm thu_KHPWA1.js vào Phạm vi + mục "Bài thử cũ sửa" sau Câu hỏi của máy (A5 đỏ vì khối _headers mới). Làm tiếp từ bước sửa ca A5. -->
