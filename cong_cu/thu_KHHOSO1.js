@@ -316,5 +316,33 @@ async function trinhDuyet(pw) {
     k('A2 [đang lưu] nút Lưu tắt trong lúc chờ POS; chỉ một PUT', tat && puts(S).length === 1, goiLuu(S));
   });
 
+  // Hồ sơ POS đổi trong lúc mở màn (quầy sửa email; App làm mới ngầm): ô theo POS, nút Lưu KHÔNG mở oan, không ghi đè bản của quầy
+  await ca('ho-doi-ngoai', { bat: true, pos: { khach: { email: 'a@b.vn', gioi_tinh: 'nu' } } }, async (t, S) => {
+    await mo(t);
+    S.khach.email = 'moi@x.vn'; S.khach.gioi_tinh = 'nam';
+    await t.clock.fastForward(6 * 60 * 1000); await t.waitForTimeout(800);
+    k('K5 [POS đổi giữa chừng] khách chưa gõ → ô email + chip theo bản mới của POS', (await t.locator(EM).inputValue()) === 'moi@x.vn' && (await the(t).getByRole('button', { name: 'Nam', exact: true }).getAttribute('class') || '').includes('on'), await t.locator(EM).inputValue());
+    k('K5 [POS đổi giữa chừng] nút Lưu vẫn tắt (không có gì để lưu), không PUT nào', await luu(t).isDisabled() && puts(S).length === 0, goiLuu(S));
+  });
+
+  // Sơ bộ chỉ NHẮC (phiếu A1): lần bấm đầu nhắc, lần hai gửi cho POS quyết; giới tính đổi cùng lúc không bị giữ lại vô hạn
+  await ca('so-bo-hai-lan', { bat: true, pos: { put: () => ({ status: 400, body: { error: 'Email không đúng dạng', code: 'EMAIL_SAI' } }) } }, async (t, S) => {
+    await mo(t);
+    await the(t).getByRole('button', { name: 'Nữ', exact: true }).click();
+    await t.locator(EM).fill('abc');
+    await luu(t).click();
+    k('A1 [sơ bộ] bấm Lưu lần đầu với "abc": nhắc, CHƯA gửi', /Email chưa đúng dạng/.test(await the(t).innerText()) && puts(S).length === 0, goiLuu(S));
+    await luu(t).click(); await t.waitForTimeout(500);
+    k('A1 [sơ bộ] bấm Lưu lần hai: gửi cả { email, gioi_tinh } để POS quyết (không chặn hẳn)', puts(S).length === 1 && JSON.stringify(puts(S)[0].than) === JSON.stringify({ email: 'abc', gioi_tinh: 'nu' }), goiLuu(S));
+  });
+
+  // Hộp hỏi xoá email đang mở: chip giới tính không đổi được (câu hỏi chỉ nói về email)
+  await ca('hoi-xoa-khoa-chip', { bat: true, pos: { khach: { email: 'a@b.vn' } } }, async (t, S) => {
+    await mo(t);
+    await t.locator(EM).fill('');
+    await luu(t).click();
+    k('A1 [xoá email] hộp hỏi đang mở → chip giới tính tắt (không lẫn vào bước xoá)', await the(t).getByRole('button', { name: 'Nữ', exact: true }).isDisabled() && puts(S).length === 0);
+  });
+
   await trinh.close();
 }
