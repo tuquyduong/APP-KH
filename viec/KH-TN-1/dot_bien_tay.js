@@ -24,8 +24,6 @@ const DS = [
   // Một điều kiện `goiY` che cả "Gợi ý chăm sóc" lẫn "Thức uống gợi ý" (cùng khối) → một đột biến phủ cả hai.
   ['BV-GOI-Y-CHAM-SOC-LUON-HIEN', [[T, '        goiY && (\n          <>\n            <div className="tt">{CHU.chamSoc}</div>', '        true && (\n          <>\n            <div className="tt">{CHU.chamSoc}</div>']]],
   ['VS-GHI-DE-BAN-TAB-KHAC', [[H, 'const l = { ...may, phuHop: gt };', 'const l = { ...luu, phuHop: gt };']]],
-  ['VS-GHI-LAI-KET-QUA-DA-XOA', [[H, 'if (!may || may.ngay !== luu.ngay)', 'if (may && may.ngay !== luu.ngay)'], [H, 'const l = { ...may, phuHop: gt };', 'const l = { ...(may || luu), phuHop: gt };']]],
-  ['VS-GAN-NHAM-KET-QUA-MOI-TAB-KHAC', [[H, 'if (!may || may.ngay !== luu.ngay)', 'if (!may)']]],
   ['BV-CAU-MUC-NHE-LUON-HIEN', [[T, 'goiY && <div className="tx">{CHU.mucNhe}', '<div className="tx">{CHU.mucNhe}']]],
   ['VS-AN-CA-LOI-NHAC-AN-TOAN-KHI-DUOI80', [[M, '<GhiChu kl={kl} moHoTro={moHoTro} />', '{coGoiY && <GhiChu kl={kl} moHoTro={moHoTro} />}']]],
   ['VS-CONG-TAT-KHONG-CHAN-GOI-Y', [[M, "ndHien('hien.tnk.phuHop') && hienGoiYTheChat(hien.phuHop)", 'hienGoiYTheChat(hien.phuHop)']]],
@@ -49,6 +47,8 @@ const DS = [
 ];
 const TRINH_DUYET = [
   ['BV-CHUA-GHI-KHI-CHON-SAU-KHI-LUU-O-CHROMIUM', [[H, 'datLuu(l);\n    return ghiKetQua(l);', 'return true;']]],
+  ['VS-GHI-LAI-KET-QUA-DA-XOA', [[H, 'if (!may || may.ngay !== luu.ngay)', 'if (may && may.ngay !== luu.ngay)'], [H, 'const l = { ...may, phuHop: gt };', 'const l = { ...(may || luu), phuHop: gt };']]],
+  ['VS-GAN-NHAM-KET-QUA-MOI-TAB-KHAC', [[H, 'if (!may || may.ngay !== luu.ngay)', 'if (!may)']]],
   ['VS-LAM-LAI-CHUA-LUU-GHI-DE-BAN-CU', [[H, 'if ((moi && !moi.daLuu) || !luu) return true;', 'if (!luu) return true;']]],
   ['VS-DOI-KHONG-MO-LAI-NUT', [[M, 'onClick={() => datDoi(true)}', 'onClick={() => {}}']]],
 ];
