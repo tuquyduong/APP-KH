@@ -114,49 +114,54 @@ export const emailSoBo = (s) => { const t = String(s ?? '').trim(); const [a, b,
 // Mã giới tính của hợp đồng v30 (nu · nam · khac · khong_noi) ↔ khoá chữ ở danh mục.
 const GIOI_TINH = [{ ma: 'nu', khoa: 'hs.gt.nu' }, { ma: 'nam', khoa: 'hs.gt.nam' }, { ma: 'khac', khoa: 'hs.gt.khac' }, { ma: 'khong_noi', khoa: 'hs.gt.khongNoi' }];
 
-/** Email + Giới tính, không bắt buộc. Chỉ gửi khoá khách đã đổi; email để trống khi đã có → hỏi lại rồi gửi `null`; POS từ chối thì ô đang gõ GIỮ nguyên. */
+/** Báo lỗi một ô (khoá chữ ở danh mục). */
+const LoiO = ({ khoa }) => <div className="nt-state" role="alert"><Ico ten="warning" s={16} /><div {...ndDau(khoa)}>{nd(khoa)}</div></div>;
+
+/** Email + Giới tính, không bắt buộc. Ô chỉ giữ chữ khách ĐÃ GÕ / ĐÃ CHỌN (null / undefined = chưa đụng → hiện hồ sơ POS hiện tại, kể cả khi quầy sửa giữa chừng).
+ *  Chỉ gửi khoá khách đã đổi; email để trống khi đã có → hỏi lại rồi gửi `null`; POS từ chối thì ô đang gõ GIỮ nguyên. */
 function ThongTinThem({ ho, doi }) {
-  const [em, datEm] = useState(ho.email || '');
-  const [gt, datGt] = useState(ho.gioi_tinh || null);
+  const [em, datEm] = useState(null);
+  const [gtChon, datGt] = useState(undefined);
   const [loiEm, datLoiEm] = useState(false);
   const [loiGt, datLoiGt] = useState(false);
   const [hoi, datHoi] = useState(false);
-  const s = dungLuu((khach) => {
-    if ('email' in khach) datEm(khach.email || '');
-    if ('gioi_tinh' in khach) datGt(khach.gioi_tinh || null);
-    datHoi(false);
-    doi(khach);
-  }, (e) => (e.code === 'EMAIL_SAI' && (datLoiEm(true), true)) || (e.code === 'GIOI_TINH_SAI' && (datLoiGt(true), true)));
-  const emMoi = em.trim().toLowerCase();
+  const s = dungLuu((khach) => { datEm(null); datGt(undefined); datHoi(false); doi(khach); }, (e) => {
+    const dat = { EMAIL_SAI: datLoiEm, GIOI_TINH_SAI: datLoiGt }[e.code];
+    if (dat) dat(true);
+    return !!dat;
+  });
+  const emHien = em ?? (ho.email || '');
+  const gt = gtChon === undefined ? (ho.gioi_tinh || null) : gtChon;
+  const emMoi = emHien.trim().toLowerCase();
   const doiEm = emMoi !== (ho.email || '');
   const doiGt = gt !== (ho.gioi_tinh || null);
   const gui = () => { datHoi(false); return s.luu({ ...(doiEm ? { email: emMoi || null } : {}), ...(doiGt ? { gioi_tinh: gt } : {}) }); };
+  // Sơ bộ chỉ NHẮC: lần bấm đầu hiện nhắc, bấm lần nữa thì gửi để POS quyết (loiEm còn bật).
   const bam = () => {
-    if (doiEm && emMoi && !emailSoBo(emMoi)) datLoiEm(true);
+    if (doiEm && emMoi && !loiEm && !emailSoBo(emMoi)) datLoiEm(true);
     else if (doiEm && !emMoi) datHoi(true);
     else gui();
   };
-  const Loi = ({ khoa }) => <div className="nt-state" role="alert"><Ico ten="warning" s={16} /><div {...ndDau(khoa)}>{nd(khoa)}</div></div>;
   return (
     <div className="card pf-card">
       <Chu k="hs.tt.t" as="div" className="tt" />
       <div className="pf-row">
         <Chu k="hs.em.nhan" as="label" htmlFor="email-toi" />
-        <input id="email-toi" type="email" inputMode="email" autoComplete="email" maxLength={EMAIL_TOI_DA} {...ndDau('hs.khach')} value={em} onChange={(e) => { datEm(e.target.value); datLoiEm(false); datHoi(false); s.boXong(); }} />
+        <input id="email-toi" type="email" inputMode="email" autoComplete="email" maxLength={EMAIL_TOI_DA} {...ndDau('hs.khach')} value={emHien} onChange={(e) => { datEm(e.target.value); datLoiEm(false); datHoi(false); s.boXong(); }} />
         <Chu k="hs.em.goiY" as="small" />
-        {loiEm && <Loi khoa="hs.em.sai" />}
+        {loiEm && <LoiO khoa="hs.em.sai" />}
       </div>
       <div className="pf-row">
         <Chu k="hs.gt.nhan" as="label" />
         <div className="pf-chips">
-          {GIOI_TINH.map((g) => <button key={g.ma} type="button" className={gt === g.ma ? 'on' : ''} aria-pressed={gt === g.ma} disabled={s.dang} {...ndDau(g.khoa)} onClick={() => { datGt(g.ma); datLoiGt(false); s.boXong(); }}>{nd(g.khoa)}</button>)}
+          {GIOI_TINH.map((g) => <button key={g.ma} type="button" className={gt === g.ma ? 'on' : ''} aria-pressed={gt === g.ma} disabled={s.dang || hoi} {...ndDau(g.khoa)} onClick={() => { datGt(g.ma); datLoiGt(false); s.boXong(); }}>{nd(g.khoa)}</button>)}
         </div>
-        {loiGt && <Loi khoa="hs.gt.loi" />}
+        {loiGt && <LoiO khoa="hs.gt.loi" />}
       </div>
       {hoi ? (
         <div className="pf-xn">
           <div className="pf-note" {...ndDau('hs.em.goHoi')}>{nd('hs.em.goHoi', { email: ho.email })}</div>
-          <div className="hq-btns"><button type="button" className="hq-b" disabled={s.dang} onClick={gui} {...ndDau('hs.em.go')}>{nd('hs.em.go')}</button><button type="button" className="hq-b ghost" onClick={() => { datEm(ho.email || ''); datHoi(false); }} {...ndDau('hs.em.giu')}>{nd('hs.em.giu')}</button></div>
+          <div className="hq-btns"><button type="button" className="hq-b" disabled={s.dang} onClick={gui} {...ndDau('hs.em.go')}>{nd('hs.em.go')}</button><button type="button" className="hq-b ghost" onClick={() => { datEm(null); datHoi(false); }} {...ndDau('hs.em.giu')}>{nd('hs.em.giu')}</button></div>
         </div>
       ) : (
         <div className="hq-btns">

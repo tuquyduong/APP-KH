@@ -29,8 +29,10 @@ const DOT_BIEN = [
   ['VS-CONG-TAC-MAC-DINH-BAT', (d) => va(d, 'src/noiDung/nd/taiKhoan.js', "loai: 'battat', macDinh: false },\n  cH('hs.tt.t'", "loai: 'battat', macDinh: true },\n  cH('hs.tt.t'")],
   ['VS-GUI-EMAIL-KHI-TAT', (d) => va(d, HS, 's.luu({ ten: ten.trim() })', 's.luu({ ten: ten.trim(), email: ho.email ?? null })')],
   ['VS-GUI-CA-HAI-KHOA', (d) => va(d, HS, '{ ...(doiEm ? { email: emMoi || null } : {}), ...(doiGt ? { gioi_tinh: gt } : {}) }', '{ email: emMoi || null, gioi_tinh: gt }')],
-  ['VS-MAT-O-KHI-LOI', (d) => va(d, HS, "(e.code === 'EMAIL_SAI' && (datLoiEm(true), true))", "(e.code === 'EMAIL_SAI' && (datLoiEm(true), datEm(''), true))")],
-  ['VS-LUU-EMAIL-VAO-MAY', (d) => va(d, HS, "if ('email' in khach) datEm(khach.email || '');", "if ('email' in khach) { datEm(khach.email || ''); localStorage.setItem('kh_email', String(khach.email)); }")],
+  ['VS-MAT-O-KHI-LOI', (d) => va(d, HS, 'if (dat) dat(true);', "if (dat) { dat(true); datEm(''); }")],
+  ['VS-LUU-EMAIL-VAO-MAY', (d) => va(d, HS, 'datEm(null); datGt(undefined); datHoi(false); doi(khach);', "localStorage.setItem('kh_email', String(khach.email)); datEm(null); datGt(undefined); datHoi(false); doi(khach);")],
+  ['VS-O-CU-KHI-POS-DOI', (d) => va(d, HS, "const [em, datEm] = useState(null);", "const [em, datEm] = useState(ho.email || '');")],
+  ['VS-SO-BO-CHAN-HAN', (d) => va(d, HS, 'if (doiEm && emMoi && !loiEm && !emailSoBo(emMoi)) datLoiEm(true);', 'if (doiEm && emMoi && !emailSoBo(emMoi)) datLoiEm(true);')],
   ['BV-BO-HOI-XOA-EMAIL', (d) => va(d, HS, 'else if (doiEm && !emMoi) datHoi(true);', 'else if (doiEm && !emMoi) gui();')],
   ['BV-BO-CONG-TAC-O-HOSO', (d) => va(d, HS, "{ndHien('hien.hoso.thongTinThem') && <ThongTinThem", '{true && <ThongTinThem')],
 ];
