@@ -22,7 +22,7 @@ const nap = async (f) => { try { return await import(pathToFileURL(path.join(GOC
 const thu = async (ten, f) => { try { await f(); } catch (e) { k(`${ten} chạy không lỗi`, false, e && e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : e); } };
 
 // Khung nhìn giả cho hàm thuần: ghi lại mọi lệnh cuộn / đổi thẻ meta.
-function mayGia({ scrollX = 0, scrollY = 0, scale = 1, meta = 'width=device-width, initial-scale=1.0, viewport-fit=cover', coMeta = true, trongLech } = {}) {
+function mayGia({ scrollX = 0, scrollY = 0, scale = 1, meta = 'width=device-width, initial-scale=1.0, viewport-fit=cover', coMeta = true, trongLech, phoneLech } = {}) {
   const ghi = [];
   const the = coMeta ? { _c: meta, getAttribute: () => the._c, setAttribute: (_, v) => { the._c = v; ghi.push(['meta', v]); } } : null;
   const hen = [];
@@ -33,8 +33,9 @@ function mayGia({ scrollX = 0, scrollY = 0, scale = 1, meta = 'width=device-widt
     setTimeout: (f) => { hen.push(f); return hen.length; },
   };
   const screens = trongLech === undefined ? null : { scrollLeft: trongLech };
-  const docu = { visibilityState: 'visible', querySelector: (s) => (/viewport/.test(s) ? the : s === '.screens' ? screens : null) };
-  return { win, docu, the, ghi, screens, chayHen: () => { while (hen.length) hen.shift()(); } };
+  const phone = phoneLech === undefined ? null : { scrollLeft: phoneLech };
+  const docu = { visibilityState: 'visible', querySelector: (s) => (/viewport/.test(s) ? the : s === '.screens' ? screens : s === '.phone' ? phone : null) };
+  return { win, docu, the, ghi, screens, phone, chayHen: () => { while (hen.length) hen.shift()(); } };
 }
 
 (async () => {
@@ -45,6 +46,7 @@ function mayGia({ scrollX = 0, scrollY = 0, scale = 1, meta = 'width=device-widt
   const ta = coLuat(/touch-action\s*:\s*manipulation/);
   k('A2 html{ touch-action:manipulation } — đúng MỘT chỗ trong src/giaoDien/', ta.length === 1, JSON.stringify(luatHtml));
   k('A2 html{ -webkit-text-size-adjust:100% } (iOS không tự phóng chữ khi xoay / mở lại)', coLuat(/-webkit-text-size-adjust\s*:\s*100%/).length === 1);
+  k('A2 KHÔNG có text-size-adjust không tiền tố (có thể tắt phóng chữ theo cài đặt máy ở Chrome Android — CLAUDE.md §5)', !css.some(({ s }) => /(^|[^-])text-size-adjust\s*:/.test(s)));
   k('A2 luật html nằm ở giaoDien.css (phần riêng của App, KHÔNG sửa demo_*.css)', ta.length === 1 && ta[0].f === 'giaoDien.css', ta.map((x) => x.f).join(','));
 
   console.log('Phần 1 — A3. src/khungNhin.js (hàm thuần)');
@@ -82,7 +84,7 @@ function mayGia({ scrollX = 0, scrollY = 0, scale = 1, meta = 'width=device-widt
     const r2 = f(m.win, m.docu);
     const giua = m.the._c;
     m.chayHen();
-    k('A3 đang phóng 1,2 → tạm đặt maximum-scale=1 (iOS bỏ phóng) rồi TRẢ LẠI nguyên nội dung cũ (khách vẫn chụm phóng được)',
+    k('A3 đang phóng 1,2 → tạm đặt maximum-scale=1 (cách hay dùng để bỏ phóng — chưa đo trên WebKit) rồi TRẢ LẠI nguyên nội dung cũ (khách vẫn chụm phóng được)',
       r2 === true && /maximum-scale=1/.test(giua) && m.the._c === goc && !/maximum-scale/.test(m.the._c), JSON.stringify(m.ghi));
     k('A3 đang phóng → cũng cuộn về x = 0', m.ghi.some((g) => g[0] === 'cuon' && g[1] === 0));
     m = mayGia({ scale: 1.2 });
@@ -92,6 +94,9 @@ function mayGia({ scrollX = 0, scrollY = 0, scale = 1, meta = 'width=device-widt
     m = mayGia({ trongLech: 30 });
     const r3 = f(m.win, m.docu); m.chayHen();
     k('A3 vùng cuộn .screens lệch ngang 30px (window không lệch) → kéo .screens về 0', r3 === true && m.screens.scrollLeft === 0, JSON.stringify(m.screens));
+    m = mayGia({ phoneLech: 25, trongLech: 0 });
+    const r4 = f(m.win, m.docu); m.chayHen();
+    k('A3 .phone (overflow:hidden — iOS tự cuộn tới ô nhập) lệch ngang 25px → kéo .phone về 0', r4 === true && m.phone.scrollLeft === 0, JSON.stringify(m.phone));
     m = mayGia({ trongLech: 0 });
     k('A3 .screens không lệch, window không lệch → không làm gì', f(m.win, m.docu) === false && (m.chayHen(), m.ghi.length === 0));
     m = mayGia({ scale: 1.2, coMeta: false });
