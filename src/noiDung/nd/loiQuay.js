@@ -18,6 +18,10 @@ const NGHIA = {
   DIA_CHI_QUA_DAI: 'Địa chỉ quá dài',
   NGAY_SINH_SAI: 'Ngày sinh chưa hợp lệ',
   NGAY_SINH_DA_CO: 'Ngày sinh đã có, không sửa được',
+  EMAIL_SAI: 'Email chưa đúng dạng',
+  GIOI_TINH_SAI: 'Giới tính chưa hợp lệ',
+  HOA_DON_SAI: 'Thông tin xuất hoá đơn chưa hợp lệ',
+  HOA_DON_DANG_TAT: 'Quầy đang tắt thông tin xuất hoá đơn',
   KHONG_THAY_DON: 'Không thấy đơn',
   KHONG_TIM_THAY: 'Không tìm thấy',
   YEU_CAU_KHONG_HOP_LE: 'Thông tin gửi đi chưa hợp lệ',
@@ -94,6 +98,11 @@ const NGHIA = {
   QUA_KHOANG_CACH: 'Địa chỉ quá xa để giao',
   AHAMOVE_PHI_0: 'Chưa tính được phí giao',
   AHAMOVE_LOI: 'Dịch vụ giao hàng gặp lỗi',
+  AHAMOVE_KHOA_SAI: 'Giao hàng tạm ngưng, quầy đang xử lý',
+  // Đổi điểm lấy quà (POS v31)
+  QUA_KHONG_CO: 'Quà không còn hoặc đã tắt',
+  QUA_DOI_O_QUAY: 'Quà này chỉ đổi tại quầy',
+  KHONG_DU_DIEM: 'Chưa đủ điểm để đổi quà',
 };
 
 /** Các mã có ô sửa (dinhDang.loiTheoCode chỉ tra `loiQuay.<mã>` cho mã trong tập này — mã khác không có khoá trong danh mục). */

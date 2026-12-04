@@ -25,7 +25,9 @@ const APP_TU_XU_LY = ['KH_TOKEN_SAI', // 401 → xoá phiên, về đăng nhập
   'GIA_DA_DOI', // ThanhToan viết câu riêng `loi.GIA_DA_DOI` (đã sửa được)
   'KHO_BAN', 'DANG_XU_LY', 'KHOA_GUI_DA_DUNG', // datDon.guiDonAnToan: tự gửi lại / "chưa rõ" → khách thấy `loi.CHUA_RO` (đã sửa được), không thấy lời quầy
   'CAN_TEN', // luongDangNhap: chuyển sang màn "Thông tin của bạn"
-  'MA_TRUNG', 'PIN_DA_CO']; // hợp đồng ghi "không còn trả"
+  'MA_TRUNG', 'PIN_DA_CO', // hợp đồng ghi "không còn trả"
+  'DA_DOI_ROI', // v31: gửi lại cùng ma_bam → App coi như đã đổi, tải lại "Quà đã đổi" (KH-DOI-2) — khách không thấy lời quầy
+  'HET_QUA']; // v31: chỉ trả ở quầy (quà hiện vật), App không có đường đổi hiện vật
 const KHONG_LAM_O = [...BAO_GIA, ...APP_TU_XU_LY];
 const MA_APP_TU_SINH = ['MANG_LOI', 'CHUA_MO', 'KHONG_BIET', 'CO_BAN_MOI_HON', 'CHUA_RO']; // không phải mã POS trả cho khách: không ô loiQuay
 

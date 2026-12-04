@@ -3,8 +3,8 @@
 // Thêm nhóm `man` mới vào danh mục, hoặc tuyến mới vào DS_MAN → gắn MỘT dòng ở đây (bài thu_KHADMIN2 đỏ khi thiếu).
 import { boDau } from '../menuLoc.js';
 
-/** Nhóm hiện ở MỌI màn (thanh tab, thương hiệu, màn mở, tên tab, lời báo lỗi, lời chào…) — xếp CUỐI danh sách. */
-export const NHOM_MOI_MAN = ['Khung chung'];
+/** Nhóm hiện ở MỌI màn (thanh tab, thương hiệu, màn mở, tên tab, lời báo lỗi, lời chào…; 'Báo lỗi từ quầy' — KH-CHU-MA-1: câu lỗi đi qua mọi màn) — xếp CUỐI danh sách. */
+export const NHOM_MOI_MAN = ['Báo lỗi từ quầy', 'Khung chung'];
 
 const KE_HOACH = ['Kế hoạch', 'Kế hoạch › Việc của ngày', 'Kế hoạch › Lặp lại, nhắc, hạn', 'Kế hoạch › Việc quá hạn', 'Kế hoạch › Ngày cần nhớ', 'Kế hoạch › Ngày lễ và tiết khí'];
 const THE = ['Thẻ hội viên (khối thẻ dùng chung)'];
