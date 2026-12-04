@@ -14,7 +14,7 @@
 - Sửa code: `src/pages/HoSo.jsx` (thẻ `ThongTinThem`, `emailSoBo`), `src/noiDung/nd/taiKhoan.js` (công tắc + 16 khoá, câu ngày sinh mới), `src/kiemKhop/canTuPos.js` (`toi_v30`).
 - 04.12: không thấy thông báo đổi model giữa phiên.
 
-## Bảng chỗ vá → đột biến (`dot_bien_tay.js`, đối chứng XANH 73/73, 7/7 ĐỎ)
+## Bảng chỗ vá → đột biến (`dot_bien_tay.js`, đối chứng XANH 78/78, 9/9 ĐỎ — chạy lại sau vòng sửa 1)
 | Chỗ vá | Đột biến |
 |---|---|
 | công tắc `hien.hoso.thongTinThem` mặc định TẮT | VS-CONG-TAC-MAC-DINH-BAT |
@@ -24,6 +24,8 @@
 | không lưu email / giới tính trên máy | VS-LUU-EMAIL-VAO-MAY |
 | hỏi lại trước khi xoá email đã lưu | BV-BO-HOI-XOA-EMAIL |
 | thẻ chỉ vẽ khi công tắc BẬT | BV-BO-CONG-TAC-O-HOSO |
+| ô theo hồ sơ POS khi khách chưa gõ (POS / quầy đổi giữa chừng) | VS-O-CU-KHI-POS-DOI |
+| sơ bộ chỉ NHẮC (bấm lần hai gửi cho POS quyết) | VS-SO-BO-CHAN-HAN |
 
 ## Đối chiếu từng mục nghiệm thu / kiểm
 | Mục | Bằng chứng |
@@ -34,8 +36,8 @@
 | A4 câu ngày sinh mới | `thu_KHHOSO1` A4 (danh mục + trang thật ở 3 cỡ), `thu_KHSINH1` A2, `thu_KHND3c` A1 |
 | A5 /admin | danh mục `hien.hoso.thongTinThem` battat false + 16 khoá nhóm `Hồ sơ`; `manNhom` `thongtin` → `Hồ sơ`, `timChu('thông tin thêm')` ra thẻ; `kiemDanhMuc` 0 lỗi; `thu_KHADMIN1/2` xanh trong `npm test` |
 | A6 canTuPos | ca A6; `thu_KHKHOP1` xanh trong `npm test` |
-| K1 bài mới | `thu_KHHOSO1` 73 đạt (Chromium) / 22 (không trình duyệt), đỏ trên gốc |
-| K2 đột biến ≥ 5 | bảng trên, 7/7 |
+| K1 bài mới | `thu_KHHOSO1` 78 đạt (Chromium) / 22 (không trình duyệt), đỏ trên gốc |
+| K2 đột biến ≥ 5 | bảng trên, 9/9 |
 | K3 `npm test` | 82 đạt · 0 hỏng (lần 2, sau đổi khoá hs.em.go*). Ảnh 390×844: `so_anh/hoso_tat_*`, `hoso_bat_*`, `hoso_loi-email_390`, `hoso_hoi-xoa-email_390` |
 | K3 `--day-du`, cổng `chay`, `HEAD ĐÃ KIỂM` | xem phần cuối |
 | K4 thử tay | CHƯA — để chủ quán sau khi bật công tắc (~12.12) |
@@ -48,3 +50,12 @@
 2. Hàm thuần `emailSoBo` để trong `HoSo.jsx` (Phạm vi không có `src/dinhDang.js` / `noiDung/dangNhap.js`); bài thử nạp bằng cách cắt nguồn. Đề xuất: khi có việc chạm `dinhDang.js` thì chuyển sang đó cho bài thử nạp thẳng.
 3. Phiếu không có `## Bài thử cũ sửa`, nhưng việc phải sửa `thu_KHND3c.js` + `thu_KHSINH1.js` (câu ngày sinh cũ). Cả hai ĐỎ trên gốc (xem `bang_chung_do.txt` mục 2, 3) nên cổng A11 không bắt; ghi lại để chủ quán biết.
 4. Chưa có ca thử cỡ chữ 130% cho câu ngày sinh mới (dài hơn nhiều): ảnh 360/390/430 không tràn; `thu_KHUI3b/3d` kiểm 130% nhưng với khách đã có ngày sinh nên không chạm câu này.
+
+## Soát độc lập vòng 1 (agent general-purpose, 04.12) — KHÔNG ĐẠT, đã sửa
+Báo cáo nguyên văn rút gọn các LỖI TÌM ĐƯỢC:
+1. `trang_thai.md:40` trỏ "xem phần cuối" mà chưa có kết quả `--day-du` / cổng `chay` / `HEAD ĐÃ KIỂM` → bổ sung ở phần cuối file này.
+2. `HoSo.jsx` state ô khởi tạo một lần từ `ho` → khi `ho` đổi từ ngoài (làm mới ngầm 5 phút / quầy sửa email), ô cũ, nút Lưu mở oan và ghi đè email của quầy (tái hiện bằng Chromium). **Đã sửa:** ô chỉ giữ chữ khách đã gõ / đã chọn (`null` / `undefined` = hiện `ho`); ca `ho-doi-ngoai` (đỏ trước sửa) + đột biến VS-O-CU-KHI-POS-DOI.
+3. Sơ bộ chặn hẳn (kể cả giới tính đổi cùng lúc), lệch phiếu A1 "chỉ gợi ý". **Đã sửa:** bấm lần đầu nhắc, lần hai gửi cho POS quyết (`loiEm` còn bật); ca `so-bo-hai-lan` + VS-SO-BO-CHAN-HAN.
+4. `const Loi` định nghĩa trong thân hàm render → **đã sửa:** `LoiO` ngoài hàm; `khiLoi` viết lại bằng bảng mã → ô; thêm: chip giới tính tắt khi hộp hỏi xoá email mở (ca `hoi-xoa-khoa-chip`).
+Nghi ngờ đã ghi nhận: ca tĩnh của phần 1 chủ yếu là marker nguồn (bằng chứng động nằm ở phần Chromium theo CLAUDE.md §9); `.pf-xn` không có luật CSS riêng (giống ô Ngày sinh cũ); `hs.gt.nhan` là label không gắn control (a11y nhẹ, chưa làm).
+BÀI HỌC của agent: thẻ sửa có state cục bộ phải hiển thị hồ sơ POS khi chưa gõ; component con không định nghĩa trong thân hàm render; mô tả "chỉ gợi ý" phải khớp hành vi.
