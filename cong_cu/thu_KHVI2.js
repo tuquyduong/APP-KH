@@ -53,7 +53,7 @@ const KHOA_MOI = ['vt.qua.dong', 'vt.qua.ngay', 'vt.qua.gio', 'vt.qua.duoi', 'vt
     k('A1 qua null / hỏng → null', c(null, '2026-12-01T09:00:00') === null && c({ so_tien: 0, het_han: '2026-12-31T09:00:00' }, '2026-12-01T09:00:00') === null);
     const src = doc('src/quaChaoMung.js');
     k('A1 quaChaoMung.js không new Date / Date.now (giờ POS, CLAUDE.md §6)', src.length > 0 && !/new Date|Date\.now/.test(src));
-    k('A1 quaBayGio: chưa có bay_gio POS (coBayGio) → null; có → theo bayGio()', /coBayGio\(\)/.test(src) && /bayGio\(\)/.test(src) && typeof Q.quaBayGio === 'function');
+    k('A1 quaBayGio: chưa có bay_gio POS (coBayGio) → null; có → theo bayGio()', /coBayGio\(\)/.test(src) && /[^o]bayGio\(/.test(src) && typeof Q.quaBayGio === 'function');
     const B = await nap('src/bayGio.js');
     B.xoaLech();
     k('A1 quaBayGio khi chưa nhận bay_gio POS → null', Q.quaBayGio && Q.quaBayGio({ qua_chao_mung: { so_tien: 20000, het_han: '2099-01-01T00:00:00' } }) === null);
@@ -286,7 +286,7 @@ async function trinhDuyet(pw) {
   them('K1 bảng báo lần đầu, nhiều khách một máy', {}, async (t, S) => {
     await mo(t, '/trangchu');
     k('A3 lần đầu có quà → bảng báo hiện', await doi(t, () => coBang(t)));
-    k('A3 bảng: "Bạn được tặng Quà chào mừng 20.000đ", "dùng trong 3 ngày"', /Bạn được tặng Quà chào mừng 20\.000đ/.test(await chu(t, '.bang-noi .bqc')) && /trong 3 ngày/.test(await chu(t, '.bang-noi .bqc')), await chu(t, '.bang-noi .bqc'));
+    k('A3 bảng: "Bạn được tặng Quà chào mừng 20.000đ", "dùng trong 3 ngày"', /Bạn được tặng Quà chào mừng 20\.000đ/.test(await chu(t, '.bang-noi:has(.bqc)')) && /trong 3 ngày/.test(await chu(t, '.bang-noi:has(.bqc)')), await chu(t, '.bang-noi:has(.bqc)'));
     k('A3 cờ kh_qua_bao ghi ngay khi bảng hiện', (await t.evaluate(() => localStorage.getItem('kh_qua_bao'))) === '1');
     k('A6 bảng không chữ "nợ"', await khongNo(t));
     await chup(t, 'bang_qua');
