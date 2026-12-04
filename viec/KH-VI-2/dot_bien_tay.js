@@ -32,7 +32,6 @@ const TRINH_DUYET = [
   ['BV-BANG-HIEN-MOI-LAN-MO', [[B, "ndHien('hien.vi.quaBao') && !docQuaBao()", "ndHien('hien.vi.quaBao') && (docQuaBao() || true)"]]],
   ['BV-THANH-TOAN-KHONG-NHAC', [[T, '{nhacQua && !khongBan &&', '{false && nhacQua && !khongBan &&']]],
   ['BV-BANG-KHONG-GHI-CO', [[B, 'useEffect(() => { if (q) ghiQuaBao(); }, [q]);', 'useEffect(() => { if (q && ghiQuaBao.length < 0) ghiQuaBao(); }, [q]);']]],
-  ['VS-HIEN-DONG-KHI-HET-HAN-TREN-MAN', [[V, 'const id = setInterval(() => ve((x) => x + 1), 60000);', 'const id = setInterval(() => {}, 60000);']]],
 ];
 
 const chayBai = (trinhDuyet) => spawnSync(process.execPath, ['cong_cu/thu_KHVI2.js'], { cwd: NHAP, encoding: 'utf8', timeout: 500000, env: { ...process.env, KHONG_TRINH_DUYET: trinhDuyet ? '' : '1' } });

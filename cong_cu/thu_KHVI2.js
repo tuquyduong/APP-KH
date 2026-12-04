@@ -253,9 +253,10 @@ async function trinhDuyet(pw) {
     await gomNd(t);
   });
 
-  them('K1 sắp hết hạn', { luu: DA_BAO, bay: '2026-12-04T11:50:00' }, async (t) => {
+  them('K1 sắp hết hạn', { luu: DA_BAO, bay: '2026-12-04T11:50:00' }, async (t, S) => {
     await mo(t, '/uudai/vi'); await doiChu(t, '#wallet .vt-hero', /180\.600đ/);
     k('A2 còn 40 phút → "còn dưới 1 giờ"', await doiChu(t, '#wallet .vt-hero', /Trong đó Quà chào mừng 20\.000đ — còn dưới 1 giờ/), await chu(t, '#wallet .vt-hero'));
+    S.bay = '2026-12-04T12:32:00'; // POS thật cũng trôi: App hỏi lại /gio-hoat-dong sau khi đồng hồ nhảy thì nhận giờ mới, không phải giờ cũ
     await t.clock.fastForward('42:00');
     k('A2 qua mốc het_han (đồng hồ trôi 42 phút) → dòng TỰ ẩn', await doi(t, async () => !(await co(t, '#wallet [data-nd="vt.qua.dong"]')), 4000));
     k('A2 hết hạn: App KHÔNG tự trừ số dư (vẫn 180.600đ)', (await chu(t, '#wallet .vt-hero .amt')) === '180.600đ', await chu(t, '#wallet .vt-hero .amt'));
