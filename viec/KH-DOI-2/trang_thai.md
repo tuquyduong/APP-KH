@@ -138,3 +138,9 @@ VS-SO-PHIEN-THO-CHAN-GIA-HAN = đúng bản trước vòng 1, BV-BO-DOI-PHIEN = 
 - CHƯA KIỂM: POS THẬT v31 (chỉ POS giả theo hợp đồng); trình duyệt Zalo / iPhone thật; hộp đổi, Quà đã đổi, Phiếu quà ở 360 / 430 px; độ trễ localStorage giữa hai tab thật; chữ to theo cài đặt máy.
 - GIT: nhánh viec/KH-DOI-2, commit từng file, đã push; không merge, không PR.
 - BÀI HỌC: mục Bài học ở trên (2 KHOÁ đã làm / đề xuất, 2 NGUYÊN TẮC đề xuất, 3 BỎ).
+
+## Cổng (`node tu_chay/cong.js chay . 614d631^ HEAD viec/KH-DOI-2`)
+- Chạy như GitHub (`KHONG_TRINH_DUYET=1`): ✓ CỔNG CHẠY ĐẠT — kèm `· CẢNH BÁO A16: cong_cu/thu_KHDOI2.js chạy trên gốc in 30 ca ≠ 36 ca ở head` (bài dừng giữa chừng trên gốc ở ca danh mục `dq.tt.cho_nhan` — xem bang_chung_do.txt; không phải lỗi).
+- Chạy ở máy có Playwright (không đặt biến): ✗ [A16] SỐ CA 36 ≠ 99 — đúng như CLAUDE.md §9 (máy đếm cả ca Chromium; GitHub đếm 36), KHÔNG sửa số. Cùng lần đó báo ✗ [A13] `npm test` / `--day-du` đỏ; chạy lại `npm test` có trình duyệt ngay sau: 82 đạt · 0 hỏng, và `--day-du` trước đó 85 đạt · 0 hỏng — nghi một bài Chromium chập chờn khi cổng chạy song song nặng (chi tiết dòng ✗ bị lọc mất, không xác định được bài nào). Ghi để chat soát chạy lại nếu cần.
+
+HEAD ĐÃ KIỂM: 4044fc2
