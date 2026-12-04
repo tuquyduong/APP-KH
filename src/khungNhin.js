@@ -9,23 +9,23 @@ export function khungNhinLech({ scrollX, scale } = {}) {
   return ngang || phong;
 }
 
-// Nội dung thẻ meta viewport GỐC — chụp MỘT lần (hai lần gọi nối nhau không được lấy bản đang tạm có maximum-scale làm gốc).
-let metaGoc = null;
+// Vùng cuộn của App (demo_1.css): .phone overflow:hidden (lệnh / iOS tự cuộn tới ô nhập vẫn đặt được scrollLeft) và .screens overflow-y:auto.
+const VUNG_CUON = ['.phone', '.screens'];
 
-/** Chuẩn lại khung nhìn nếu lệch. Đang phóng: tạm thêm maximum-scale=1 vào thẻ meta rồi trả lại nội dung GỐC — khách vẫn chụm phóng được. */
+/** Chuẩn lại khung nhìn nếu lệch. Đang phóng: tạm thêm maximum-scale=1 vào thẻ meta rồi trả lại nội dung không có maximum-scale — khách vẫn chụm phóng được. */
 export function chuanLaiKhungNhin(win, doc) {
   if (doc.visibilityState === 'hidden') return false;
   const scale = win.visualViewport ? win.visualViewport.scale : undefined;
-  const cuon = doc.querySelector('.screens'); // vùng cuộn thật của App (demo_1.css: .phone cắt, .screens cuộn)
-  const lechTrong = !!cuon && khungNhinLech({ scrollX: cuon.scrollLeft });
-  if (!khungNhinLech({ scrollX: win.scrollX, scale }) && !lechTrong) return false;
+  const lechTrong = VUNG_CUON.map((s) => doc.querySelector(s)).filter((e) => e && khungNhinLech({ scrollX: e.scrollLeft }));
+  if (!khungNhinLech({ scrollX: win.scrollX, scale }) && !lechTrong.length) return false;
   win.scrollTo(0, win.scrollY || 0);
-  if (lechTrong) cuon.scrollLeft = 0;
+  for (const e of lechTrong) e.scrollLeft = 0;
   const the = khungNhinLech({ scale }) && doc.querySelector('meta[name="viewport"]');
   if (the) {
-    if (metaGoc === null) metaGoc = (the.getAttribute('content') || '').replace(/,\s*maximum-scale=[^,]*/g, '');
-    the.setAttribute('content', `${metaGoc}, maximum-scale=1`);
-    win.setTimeout(() => the.setAttribute('content', metaGoc), 100);
+    // gốc = nội dung đã LỌC maximum-scale: hai lần gọi nối nhau (visibilitychange + pageshow) không lấy bản đang tạm làm gốc
+    const goc = (the.getAttribute('content') || '').replace(/,\s*maximum-scale=[^,]*/g, '');
+    the.setAttribute('content', `${goc}, maximum-scale=1`);
+    win.setTimeout(() => the.setAttribute('content', goc), 100);
   }
   return true;
 }
