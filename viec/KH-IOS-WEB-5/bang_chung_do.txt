@@ -1,0 +1,41 @@
+KH-IOS-WEB-5 — bằng chứng bài thử ĐỎ trên code gốc, XANH trên code đã vá.
+Gốc = src/ tại 1e9448b (PHIEU: KH-IOS-WEB-5): chưa có src/khungNhin.js, main.jsx / giaoDien.css chưa sửa + cong_cu/thu_KHIOSWEB5.js mới (bản cuối, 656118a).
+
+== cong_cu/thu_KHIOSWEB5.js (MỚI) ==
+Gốc, có Chromium (04.12.2026):          269 đạt · 10 hỏng
+Gốc, KHONG_TRINH_DUYET=1:                 2 đạt ·  7 hỏng
+  ✗ A2 html{ touch-action:manipulation } — đúng MỘT chỗ trong src/giaoDien/  — []
+  ✗ A2 html{ -webkit-text-size-adjust:100% } (iOS không tự phóng chữ khi xoay / mở lại)
+  ✗ A2 luật html nằm ở giaoDien.css (phần riêng của App, KHÔNG sửa demo_*.css)
+  ✗ A3 có hàm khungNhinLech  — Cannot find module '…/src/khungNhin.js'
+  ✗ A3 có hàm chuanLaiKhungNhin(win, doc)
+  ✗ A3 src/khungNhin.js nghe visibilitychange (khung App iPhone chưa có hàm "quay lại App") + pageshow (trang lấy lại từ bộ nhớ đệm)
+  ✗ A3 main.jsx gọi theoDoiKhungNhin() một lần lúc mở App
+  ✗ A3 Chromium: quay lại App khi đang phóng 1,2 + lệch 40px → cuộn về x = 0  — []
+  ✗ A3 Chromium: … và thẻ meta tạm có maximum-scale=1 rồi trả lại đúng như cũ
+  ✗ A2 Chromium: html có touch-action: manipulation (chặn chạm đúp phóng to)  — {"ta":"auto","tsa":"auto"}
+Quét tràn ngang trên gốc: 0 / 258 ô tràn (43 màn × 360/390/430 × chữ 100/130 %) — không có chỗ tràn để làm đỏ; danh sách ở ra_soat.md.
+  (Lần quét đầu báo 0 tràn vì bộ lọc "vùng cuộn ngang" miễn MỌI phần tử trong .screens — agent soát kế hoạch bắt; sửa bộ lọc → lộ mây nền .aurora-bg .a2/.a4
+   (trang trí, tự cắt) → miễn đúng loại đó; thẻ tự kiểm rộng hơn màn 60px bị bắt 6/6.)
+Đã vá, có Chromium:                     296 đạt · 0 hỏng
+Đã vá, KHONG_TRINH_DUYET=1:              26 đạt · 0 hỏng
+
+SỐ CA cong_cu/thu_KHIOSWEB5.js: 26
+
+== Đột biến tay (viec/KH-IOS-WEB-5/dot_bien_tay.js --trinh-duyet) ==
+Đối chứng không đổi: 26 đạt · 0 hỏng (tĩnh) · 296 đạt · 0 hỏng (Chromium) — XANH
+✓ BẮT ĐƯỢC BV-BO-TOUCH-ACTION  (24 đạt · 2 hỏng)
+✓ BẮT ĐƯỢC BV-BO-TEXT-SIZE-ADJUST  (25 đạt · 1 hỏng)
+✓ BẮT ĐƯỢC BV-BO-CHUAN-LAI-KHUNG-NHIN  (22 đạt · 4 hỏng)
+✓ BẮT ĐƯỢC BV-BO-CHO-GOI-MAIN  (25 đạt · 1 hỏng)
+✓ BẮT ĐƯỢC VS-CHI-CUON-KHONG-BO-PHONG  (25 đạt · 1 hỏng)
+✓ BẮT ĐƯỢC VS-KHOA-PHONG-VINH-VIEN  (25 đạt · 1 hỏng)
+✓ BẮT ĐƯỢC VS-NGUONG-SCALE-KHONG  (25 đạt · 1 hỏng)
+✓ BẮT ĐƯỢC VS-CUON-VE-DAU-TRANG  (25 đạt · 1 hỏng)
+✓ BẮT ĐƯỢC VS-CHAY-KHI-AN  (25 đạt · 1 hỏng)
+✓ BẮT ĐƯỢC VS-THE-MIN-WIDTH-420  (266 đạt · 30 hỏng)
+✓ BẮT ĐƯỢC VS-LOP-PHU-110VW  (284 đạt · 12 hỏng)
+✓ BẮT ĐƯỢC VS-BANG-TRUOT-110VW-KHONG-CO  (284 đạt · 12 hỏng)
+✓ BẮT ĐƯỢC BV-BO-TOUCH-ACTION-HANH-VI  (293 đạt · 3 hỏng)
+TẤT CẢ ĐỘT BIẾN BỊ BẮT
+(Lần đầu `.sheet .panel{width:110vw}` SÓT: .sheet là flex, .panel tự co → không tràn thật; đổi sang `.sheet{width:110vw}` + bản panel `flex-shrink:0`.)
