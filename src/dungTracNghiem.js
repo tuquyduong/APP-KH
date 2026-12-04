@@ -55,7 +55,9 @@ export function dungTracNghiem() {
     if (!PHU_HOP.includes(gt)) return false;
     if (moi) datMoi({ ...moi, phuHop: gt });
     if ((moi && !moi.daLuu) || !luu) return true;
-    const l = { ...(docKetQua(DL) || luu), phuHop: gt }; // đọc lại bản trên máy trước khi ghi: tab khác vừa lưu kết quả mới thì không bị đè điểm cũ
+    const may = docKetQua(DL); // đọc lại bản trên máy trước khi ghi: chỉ ghi khi CÙNG kết quả đang xem
+    if (!may || may.ngay !== luu.ngay) { datLuu({ ...luu, phuHop: gt }); return false; } // tab khác đã xoá / đăng xuất / lưu kết quả mới: KHÔNG ghi lại, KHÔNG gán câu trả lời cho kết quả khác (chỉ áp dụng trong phiên)
+    const l = { ...may, phuHop: gt };
     datLuu(l);
     return ghiKetQua(l);
   };
