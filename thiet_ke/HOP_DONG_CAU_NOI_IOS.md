@@ -57,7 +57,7 @@ Cột "App web gọi" là hàm của `src/iphone.js`. Cột "Khung" là lời g�
 - Kết quả `sai_so_m` > 100 → App coi là "chưa lấy được vị trí chính xác" (luật KH-MUA-3, không phải lỗi cầu nối).
 - **Câu xin quyền (Info.plist `NSLocationWhenInUseUsageDescription`) — chủ quán chốt 01.12 16:20, NGUYÊN VĂN:**
   "Vị trí chỉ dùng để giao hàng — hãy bấm khi bạn đang ở nơi nhận hàng. Định vị chính xác giúp đơn được giao đúng nơi, đúng phí."
-  Chỉ "khi đang dùng App" — KHÔNG khai vị trí nền (`NSLocationAlwaysAndWhenInUseUsageDescription`). App web dùng CÙNG câu làm dòng nhắc dưới nút (danh mục /admin).
+  Chỉ "khi đang dùng App". Info.plist CÓ `NSLocationAlwaysAndWhenInUseUsageDescription`, CÙNG câu với `NSLocationWhenInUseUsageDescription` (chỉ vì plugin `@capacitor/geolocation` có tham chiếu API Always — ITMS-90683, chủ quán duyệt 04.12.2026); App KHÔNG BAO GIỜ xin quyền Always, không chạy vị trí nền, không khai `UIBackgroundModes` location. Hàm 13 `layViTri()` vẫn chỉ `requestPermissions` khi đang dùng. App web dùng CÙNG câu làm dòng nhắc dưới nút (danh mục /admin).
 - Vị trí chỉ đổi thành Plus Code đầy đủ nối cuối `dia_chi` báo phí (KH-MUA-3); không lưu toạ độ, không gửi đi chỗ khác.
 
 ## 3. Mã lỗi chung (`{ loi: '<MÃ>' }`)
@@ -119,3 +119,4 @@ Cột "App web gọi" là hàm của `src/iphone.js`. Cột "Khung" là lời g�
 ## Nhật ký
 - v1 · 01.12.2026 · chat App KH viết từ danh sách hàm khung của chat iPhone (bản 16:25): hàm 1–8 + 13 (vị trí, câu xin quyền chủ quán chốt 16:20); bỏ CapacitorHttp (CORS
   `capacitor://localhost` ở POS); 9–12 hẹn v2. Vào kho bằng commit script của chat khi mở KH-IOS-WEB-1 (cùng K12 / K12b).
+- v1 (ghi chú, không đổi số) · 04.12.2026 · thư chat iPhone `YEU_CAU_IOS_GUI_APPKH_04122026b`: mục 2 hàm 13 — Info.plist có thêm khoá Always cùng câu (ITMS-90683); hành vi App không đổi, không đổi hàm / mã lỗi nên PHIEN_BAN giữ 1. Chính sách riêng tư v1 không đổi (Điều 2.3, Điều 9).
