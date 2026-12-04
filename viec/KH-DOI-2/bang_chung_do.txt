@@ -1,7 +1,7 @@
 KH-DOI-2 — bằng chứng bài thử ĐỎ trên code gốc (614d631 PHIEU: KH-DOI-2), XANH sau vá.
 Cây gốc: `git archive 614d631` vào thư mục nháp + chép cong_cu/thu_KHDOI1.js, cong_cu/thu_KHDOI2.js bản mới; chạy KHONG_TRINH_DUYET=1.
 
-== cong_cu/thu_KHDOI2.js (BÀI MỚI) trên gốc — 5 đạt · 22 hỏng ==
+== cong_cu/thu_KHDOI2.js (BÀI MỚI) trên gốc — 5 đạt · 22 hỏng (bản 16d93ed; bản cuối aec08e2: 5 đạt · 25 hỏng, xem dưới) ==
   ✗ A2 docKhoQua → { diem (của POS), ds } đủ 5 quà, ĐÚNG thứ tự POS  — []
   ✗ A2 nút theo POS: voucher du_diem true → doi (kể cả điểm < quà) · hiện vật → quay · du_diem false → thieu (kể cả điểm > quà)  — []
   ✗ A2 trường đọc: ten, loai, diem, moTa NGUYÊN chữ POS, con (null với voucher)
@@ -36,9 +36,16 @@ Phần Chromium trên gốc (máy làm việc, có Playwright): 22 đạt · 38 
   ✗ K8 tên cửa hẹn CŨ (/kho-qua) quay lại api.js → ✗ K8 (không còn được nhận)
 16 đạt · 4 hỏng
 
+== Phiếu bản 2 (KiemKhop.jsx + App.jsx vào Phạm vi): thu_KHDOI2 thêm 3 ca tĩnh — chạy lại trên gốc 614d631 (bài bản aec08e2) ==
+  ✗ A6(1) App.jsx không còn xoaChoRo (khoá "chưa rõ" đã bỏ); doiQua.js không còn hàm đó
+  ✗ A3 App truyền moQR cho DoiQua ("Đổi tại quầy" đi /mathanhvien thật — Back đóng được); DoiQua không tự vẽ ManQR
+  ✗ A7 /admin/kiemkhop có hàm gọi 'GET /qua': layKhoQua, 'GET /qua-da-doi': layQuaDaDoi
+  (+ 22 dòng ✗ như trên) → 5 đạt · 25 hỏng
+
 == Sau vá (16d93ed), KHONG_TRINH_DUYET=1 ==
 thu_KHDOI2: 33 đạt · 0 hỏng · thu_KHDOI1: 20 đạt · 0 hỏng
 Chromium (máy làm việc): thu_KHDOI2 90 đạt · 0 hỏng
+Sau vá bản 2 (aec08e2), KHONG_TRINH_DUYET=1: thu_KHDOI2 36 đạt · 0 hỏng
 
-SỐ CA cong_cu/thu_KHDOI2.js: 33
+SỐ CA cong_cu/thu_KHDOI2.js: 36
 SỐ CA cong_cu/thu_KHDOI1.js: 20
