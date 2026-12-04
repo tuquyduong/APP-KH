@@ -1,22 +1,29 @@
 // Kết quả trắc nghiệm lưu TRÊN MÁY khách (localStorage, khoá `kh_tracnghiem`) — không gửi đi đâu (chủ quán chốt 27.10).
 // Chỉ lưu bản rút gọn: giới tính, ngày giờ VN, điểm 9 nhóm, nhóm chính / phụ, kèm câu trả lời "chịu lạnh / nóng" và tình trạng đặc biệt
-// (cần để mở lại ĐÚNG kết quả: nhóm bị loại vì nóng / lạnh, gợi ý an toàn). KHÔNG lưu từng câu trả lời. Kho tiêm vào để thử (như menuLuu.js).
+// (cần để mở lại ĐÚNG kết quả: nhóm bị loại vì nóng / lạnh, gợi ý an toàn), và câu trả lời "kết quả phù hợp bao nhiêu %" (`phuHop`, KH-TN-1).
+// KHÔNG lưu từng câu trả lời. Kho tiêm vào để thử (như menuLuu.js).
 export const KHOA_TRAC_NGHIEM = 'kh_tracnghiem';
 const KHOA = KHOA_TRAC_NGHIEM;
 const kho = () => localStorage;
 
 const GIOI_TINH = ['nam', 'nu'];
 const KHI_HAU = ['lanh', 'nong', 'deu'];
+/** "Kết quả phù hợp với bạn bao nhiêu %?" (KH-TN-1, chủ quán 03.12): chỉ hai giá trị; thiếu / lạ = chưa trả lời. Nằm TRÊN MÁY cùng bản kết quả, không gửi đi đâu. */
+export const PHU_HOP = ['tren80', 'duoi80'];
+const hopLe = (x) => (PHU_HOP.includes(x) ? x : null);
+/** Có hiện "Gợi ý theo thể chất" không — MỘT chỗ quyết định: chỉ khi khách đã chọn "Trên 80%" (chưa trả lời = chưa hiện). */
+export const hienGoiYTheChat = (phuHop) => phuHop === 'tren80';
 const MAU_NGAY = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}$/;
 
 /** Kết luận (tracNghiem.ketLuan) + giờ VN → bản lưu. */
-export const rutGon = (kl, ngay) => ({
-  gioiTinh: kl.gioiTinh, ngay, diem: kl.t, khiHau: kl.khiHau, anToan: kl.anToan.slice(), chinh: kl.picks[0], phu: kl.picks[1] || null,
+export const rutGon = (kl, ngay, phuHop) => ({
+  gioiTinh: kl.gioiTinh, ngay, diem: kl.t, khiHau: kl.khiHau, anToan: kl.anToan.slice(), chinh: kl.picks[0], phu: kl.picks[1] || null, phuHop,
 });
 
 /** Lưu; kho bị chặn (cửa sổ riêng tư…) thì trả false — kết quả vẫn xem được trong phiên. */
 export function ghiKetQua(ban, k = kho) {
-  try { (typeof k === 'function' ? k() : k).setItem(KHOA, JSON.stringify(ban)); return true; } catch { return false; }
+  const { phuHop, ...con } = ban; // phuHop lạ → không ghi trường (coi như chưa trả lời)
+  try { (typeof k === 'function' ? k() : k).setItem(KHOA, JSON.stringify(hopLe(phuHop) ? { ...con, phuHop } : con)); return true; } catch { return false; }
 }
 
 /** Đọc bản đã lưu; không có / hỏng / sai dạng → null. Chỉ nhận đúng các trường trên, tình trạng đặc biệt chỉ nhận chữ có trong danh sách của giới đó. */
@@ -28,7 +35,7 @@ export function docKetQua(DL, k = kho) {
     const diem = {};
     Object.keys(DL.groups).forEach((g) => { diem[g] = o.diem[g]; });
     const anToan = (Array.isArray(o.anToan) ? o.anToan : []).filter((x) => DL.safetyChecklist[o.gioiTinh].includes(x));
-    return { gioiTinh: o.gioiTinh, ngay: o.ngay, diem, khiHau: o.khiHau, anToan }; // nhóm chính / phụ tính lại từ điểm (một nguồn)
+    return { gioiTinh: o.gioiTinh, ngay: o.ngay, diem, khiHau: o.khiHau, anToan, phuHop: hopLe(o.phuHop) }; // nhóm chính / phụ tính lại từ điểm (một nguồn)
   } catch { return null; }
 }
 
