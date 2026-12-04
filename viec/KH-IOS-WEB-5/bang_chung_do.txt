@@ -1,5 +1,5 @@
 KH-IOS-WEB-5 — bằng chứng bài thử ĐỎ trên code gốc, XANH trên code đã vá.
-Gốc = src/ tại 1e9448b (PHIEU: KH-IOS-WEB-5): chưa có src/khungNhin.js, main.jsx / giaoDien.css chưa sửa + cong_cu/thu_KHIOSWEB5.js mới (bản cuối sau soát vòng 1). Chạy lại trên gốc sau khi đổi bài (gốc lấy bằng git show 1e9448b:<tệp>, khungNhin.js gỡ tạm).
+Gốc = src/ tại 1e9448b (PHIEU: KH-IOS-WEB-5): chưa có src/khungNhin.js, main.jsx / giaoDien.css chưa sửa + cong_cu/thu_KHIOSWEB5.js mới (bản cuối sau soát vòng 2). Chạy lại trên gốc sau khi đổi bài (gốc lấy bằng git show 1e9448b:<tệp>, khungNhin.js gỡ tạm).
 
 == cong_cu/thu_KHIOSWEB5.js (MỚI) ==
 Gốc, có Chromium (04.12.2026, bài sau soát vòng 2):  270 đạt · 10 hỏng

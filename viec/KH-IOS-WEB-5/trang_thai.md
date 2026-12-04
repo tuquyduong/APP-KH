@@ -26,7 +26,7 @@ A5: **không có chữ mới** cho khách (khungNhin.js chỉ có chú thích; c
    (`scrollView` không cho phóng) chỉ trong App iPhone, web vẫn phóng được. `index.html` không đổi.
 2. `src/khungNhin.js` dùng cách "tạm" thêm `maximum-scale=1` vào thẻ meta LÚC CHẠY (~100 ms, rồi trả lại nguyên) để bỏ trạng thái phóng — đây là cách duy nhất trên web
    thực hiện Quyết định 3 "chuẩn lại khung nhìn nếu scale ≠ 1"; chỉ chạy khi đang phóng lúc quay lại App, không đổi `index.html`, khách vẫn chụm được sau đó.
-   Chủ quán không muốn thì bỏ 3 dòng đó (chỉ còn cuộn ngang về 0) — ghi để chủ quán biết, không chặn việc.
+   Chủ quán không muốn thì bỏ khối thẻ meta `src/khungNhin.js:23-29` (chỉ còn cuộn ngang về 0) — ghi để chủ quán biết, không chặn việc.
 
 ## Phát hiện
 - (Gửi chat iPhone qua chủ quán — A4, Quyết định 4) Phần cần Swift, xem `ra_soat.md` mục "Không sửa được ở web": hỏi khung có đặt `scrollView.pinchGestureRecognizer` /
@@ -66,7 +66,7 @@ BÀI HỌC: KHOÁ — hàm gắn nhiều sự kiện / "đổi tạm rồi trả
 ## Vòng sửa 1 (theo soát vòng 1)
 | Lỗi soát bắt | Đã sửa |
 |---|---|
-| Meta kẹt `maximum-scale=1` khi visibilitychange + pageshow nối nhau | `src/khungNhin.js`: nội dung meta GỐC chụp MỘT lần ở mức mô-đun (`metaGoc`, đã lọc maximum-scale); mọi hẹn giờ trả về đúng bản đó. Ca mới "gọi HAI lần liên tiếp → cuối = gốc" + Chromium phát cả `pageshow`. Đột biến `VS-DOC-LAI-GOC-MOI-LAN`. |
+| Meta kẹt `maximum-scale=1` khi visibilitychange + pageshow nối nhau | (vòng 2 THAY bằng lọc mỗi lần — xem bảng Vòng sửa 2) `src/khungNhin.js`: nội dung meta GỐC chụp MỘT lần ở mức mô-đun (`metaGoc`, đã lọc maximum-scale); mọi hẹn giờ trả về đúng bản đó. Ca mới "gọi HAI lần liên tiếp → cuối = gốc" + Chromium phát cả `pageshow`. Đột biến `VS-DOC-LAI-GOC-MOI-LAN`. |
 | Không xét lệch ngang trong `.screens` | `chuanLaiKhungNhin` xét + kéo `.screens.scrollLeft` về 0. Ca "`.screens` lệch 30px", "không lệch → không làm gì"; đột biến `BV-BO-KEO-SCREENS`, `VS-KHONG-XET-SCREENS`. |
 | "Chữ 130 %" chỉ đổi rem (CSS gần như toàn px) | Bài nhân cỡ chữ TÍNH RA của mọi phần tử × 1,3 (ảnh kiểm: chữ to thật). Quét lại: vẫn 0 / 258 ô tràn. |
 | "iOS bỏ phóng" không căn cứ | `ra_soat.md`, `ke_hoach.md` ghi rõ: CHƯA đo trên WebKit / WKWebView (`ignoresViewportScaleLimits`). |
@@ -76,7 +76,7 @@ BÀI HỌC: KHOÁ — hàm gắn nhiều sự kiện / "đổi tạm rồi trả
 ### Câu hỏi 3 (thêm sau soát vòng 1 — thuộc mục ## Câu hỏi ở trên)
 3. Trợ năng: khách CỐ Ý chụm phóng (mắt kém) rồi rời App (vd sang Zalo lấy mã) → quay lại thì App bỏ phóng (đúng chữ Quyết định 3 "scale ≠ 1 → chuẩn lại").
    Cũng xảy ra trên web thường khi đổi tab. Chủ quán muốn giữ (đề nghị: giữ — lỗi IMG_7729 nặng hơn, khách chụm lại được) hay chỉ chuẩn lại khi `scrollX ≠ 0`?
-   Đổi thì chỉ bỏ 5 dòng thẻ meta trong `src/khungNhin.js`.
+   Đổi thì chỉ bỏ khối thẻ meta `src/khungNhin.js:23-29`.
 
 ### Phát hiện thêm (thuộc mục ## Phát hiện ở trên)
 - Chữ 130 %: bảng "So sánh nhanh" ở `/uudai/hang` ngắt dòng GIỮA số tiền ("100.00 / 0đ", "150.000 / đ") ở 360 px — không tràn, nhưng xấu. Ngoài mục tiêu
@@ -103,3 +103,38 @@ NGHIỆM THU: 8/9 (+K3 chờ). CHƯA SOÁT ĐƯỢC: WebKit / WKWebView thật; 
 BÀI HỌC: KHOÁ — xét "vùng cuộn" thì grep MỌI phần tử overflow ≠ visible trên đường nội dung → viewport, kể cả overflow:hidden. NGUYÊN TẮC — sau mỗi vòng sửa
   đếm lại mọi con số trong trang_thai / ke_hoach từ lần chạy cuối.
 ```
+
+## Vòng sửa 2 (theo soát vòng 2)
+| Lỗi / nghi ngờ | Đã sửa |
+|---|---|
+| Sót `.phone` (overflow:hidden vẫn cuộn được) | `src/khungNhin.js:13` `VUNG_CUON = ['.phone', '.screens']`, kéo về 0 ngay (dòng 19, 22). Ca ".phone lệch 25px"; đột biến `VS-CHI-XET-SCREENS`, `VS-CHI-XET-PHONE`, `BV-BO-KEO-VUNG-CUON` (thay `BV-BO-KEO-SCREENS`, `VS-KHONG-XET-SCREENS` của vòng 1). |
+| metaGoc mức mô-đun thừa | BỎ: mỗi lần gọi tự lọc `maximum-scale` khỏi nội dung hiện tại làm gốc (`khungNhin.js:26`). Đột biến `VS-DOC-LAI-GOC-KHONG-LOC` (thay `VS-DOC-LAI-GOC-MOI-LAN`). |
+| `text-size-adjust` không tiền tố | Bỏ; ca "KHÔNG có text-size-adjust không tiền tố" + đột biến `VS-TEXT-SIZE-ADJUST-KHONG-TIEN-TO`. Soát vòng 3 + đo Chromium 158: hai tên là MỘT thuộc tính → ca / đột biến này chỉ giữ "viết một lần, đúng phiếu", KHÔNG phải khác biệt hành vi (xem Câu hỏi 4). |
+| Số cũ trong hồ sơ | đếm lại từ lần chạy cuối: 31 ca tĩnh / 301 đầy đủ, 18 đột biến, khungNhin.js 38 dòng. |
+
+## Soát độc lập — vòng 3 (agent /ra-soat, tóm nguyên ý)
+```
+KHÔNG ĐẠT — code và bài thử đúng; chỉ hồ sơ lệch code. Điểm vòng 2: .phone ĐÃ SỬA (khungNhin.js:13,19,22; thu:97-99; đột biến); text-size-adjust không tiền tố
+  ĐÃ BỎ (lý do đáng ngờ); metaGoc ĐÃ BỎ (khungNhin.js:26; ca gọi hai lần thu:90-93; đột biến bắt 30·1 dò tay); tên ca "iOS bỏ phóng" ĐÃ SỬA.
+LỖI TÌM ĐƯỢC (đều K1, hồ sơ): ke_hoach.md:18 còn text-size-adjust không tiền tố; ke_hoach.md:30 "3 ca tĩnh" A2 (thật 4); ke_hoach.md:23 "xét lệch … sau ~100 ms"
+  (lệch kéo về NGAY, 100 ms chỉ là trả meta); trang_thai bảng Vòng sửa 1 còn "metaGoc mức mô-đun", tên đột biến cũ, thiếu bảng Vòng sửa 2; bang_chung_do.txt:2
+  "sau soát vòng 1"; Câu hỏi 2 / 3 "bỏ 3 dòng" / "bỏ 5 dòng" (thật khungNhin.js:23-29).
+NGHI NGỜ: Blink coi -webkit-text-size-adjust là tên phụ của text-size-adjust → bỏ bản không tiền tố không đổi gì, lo ngại Android áp cả bản có tiền tố; lọc
+  meta xoá mọi maximum-scale có sẵn (nếu chủ quán duyệt maximum-scale=5 sẽ bị xoá — ca index.html đỏ buộc xem lại); theoDoiKhungNhin chạy cả /admin, pageshow
+  lúc tải đầu (vô hại khi không lệch); chữ 130 % không mô phỏng kiểu phóng trang của Chrome Android (khung ≈ 277 px); lớp phủ mới quét bảng PIN + bảng nạp ví.
+NGHIỆM THU: 8/9 (A1–A5, K1, K2, K4 đạt; K3 chờ). Đếm lại: tĩnh 4+12+11+4 = 31; Chromium 270, tổng 301; gốc 3·7 và 270·10 khớp; 18 đột biến đúng số.
+CHƯA SOÁT ĐƯỢC: WebKit / WKWebView thật (meta hạ phóng? 100 ms đủ? có phát visibilitychange / pageshow?); phần Chromium + dot_bien_tay (không chạy theo lệnh);
+  npm test, --day-du, cổng, K9, K10.
+BÀI HỌC: KHOÁ — sau mỗi vòng sửa grep viec/<MÃ>/*.md MỌI tên / cơ chế / số đã đổi, ghi bảng "Vòng sửa N". NGUYÊN TẮC — trước khi sửa theo nghi ngờ về trình
+  duyệt (tiền tố CSS) kiểm trình duyệt có coi hai tên là một thuộc tính không.
+```
+
+## Vòng sửa 3 (chỉ hồ sơ — vòng sửa cuối, `so_vong_sua_toi_da` = 3)
+Sửa đúng các dòng K1 vòng 3 nêu (ke_hoach.md:18, 23, 30; bảng Vòng sửa 1 ghi chú "vòng 2 THAY"; bảng Vòng sửa 2 ở trên; bang_chung_do.txt:2; Câu hỏi 2, 3 trỏ `khungNhin.js:23-29`).
+Không đổi code / bài thử ở vòng này. Nghi ngờ tiền tố: đã ĐO (Chromium 158, nháp): `CSS.supports('text-size-adjust','100%')` = true; đặt `-webkit-text-size-adjust:100%`
+→ `getComputedStyle(html).textSizeAdjust` = `100%` → hai tên là MỘT thuộc tính → Câu hỏi 4.
+
+### Câu hỏi 4 (thêm sau soát vòng 3 — thuộc mục ## Câu hỏi ở trên)
+4. Phiếu A2 đòi `-webkit-text-size-adjust:100%`. Ở Chromium (Chrome Android, trình duyệt Zalo Android) thuộc tính này là MỘT với `text-size-adjust` (đã đo). Chưa đo được
+   nó có làm Chrome Android bớt phóng chữ theo cài đặt "cỡ chữ" của máy không (CLAUDE.md §5 "chữ to theo cài đặt máy"). App iPhone cần nó (iOS không tự phóng chữ
+   khi xoay). Đề nghị: GIỮ như phiếu, chủ quán thử tay trên một máy Android đặt cỡ chữ lớn; nếu chữ không to lên → việc sau đổi thành chỉ áp trong App iPhone.
