@@ -228,7 +228,7 @@ async function trinhDuyet(pw) {
   const duongDan = (t) => new URL(t.url()).pathname + new URL(t.url()).search;
   const chup = async (t, ten) => { if (anhDir) await t.screenshot({ path: path.join(anhDir, `${ten}${rong === 390 ? '' : '_' + rong}.png`) }); };
   const gomNd = async (t) => { for (const kh of await t.evaluate(() => [...document.querySelectorAll('[data-nd]')].map((e) => e.getAttribute('data-nd')))) if (!KHOA_ND.has(kh)) ndThieu.add(kh); };
-  const coBang = (t) => co(t, '.bang-noi.bqc');
+  const coBang = (t) => co(t, '.bang-noi .bqc');
   const khongNo = async (t) => !/(^|[^\p{L}])nợ([^\p{L}]|$)/iu.test(await t.evaluate(() => document.body.innerText));
   const DA_BAO = { kh_qua_bao: '1' };
 
@@ -286,12 +286,12 @@ async function trinhDuyet(pw) {
   them('K1 bảng báo lần đầu, nhiều khách một máy', {}, async (t, S) => {
     await mo(t, '/trangchu');
     k('A3 lần đầu có quà → bảng báo hiện', await doi(t, () => coBang(t)));
-    k('A3 bảng: "Bạn được tặng Quà chào mừng 20.000đ", "dùng trong 3 ngày"', /Bạn được tặng Quà chào mừng 20\.000đ/.test(await chu(t, '.bang-noi.bqc')) && /trong 3 ngày/.test(await chu(t, '.bang-noi.bqc')), await chu(t, '.bang-noi.bqc'));
+    k('A3 bảng: "Bạn được tặng Quà chào mừng 20.000đ", "dùng trong 3 ngày"', /Bạn được tặng Quà chào mừng 20\.000đ/.test(await chu(t, '.bang-noi .bqc')) && /trong 3 ngày/.test(await chu(t, '.bang-noi .bqc')), await chu(t, '.bang-noi .bqc'));
     k('A3 cờ kh_qua_bao ghi ngay khi bảng hiện', (await t.evaluate(() => localStorage.getItem('kh_qua_bao'))) === '1');
     k('A6 bảng không chữ "nợ"', await khongNo(t));
     await chup(t, 'bang_qua');
     await gomNd(t);
-    await t.locator('.bang-noi.bqc [data-nd="vt.qua.bang.sau"]').click();
+    await t.locator('.bang-noi .bqc [data-nd="vt.qua.bang.sau"]').click();
     k('A3 "Để sau" → đóng', await doi(t, async () => !(await coBang(t))));
     await t.reload(); await t.waitForSelector('.phone'); await t.waitForTimeout(1200);
     k('A3 tải lại → KHÔNG hiện lại', !(await coBang(t)));
@@ -300,7 +300,7 @@ async function trinhDuyet(pw) {
     S.sdt = '0911222333'; // khách KHÁC đăng nhập trên cùng máy (kh_chu cũ là khách trước)
     await mo(t, '/trangchu');
     k('A3 khách khác cùng máy → được báo', await doi(t, () => coBang(t)));
-    await t.locator('.bang-noi.bqc [data-nd="vt.qua.bang.xem"]').click();
+    await t.locator('.bang-noi .bqc [data-nd="vt.qua.bang.xem"]').click();
     k('A3 "Xem ví" → /uudai/vi, bảng đóng', (await doi(t, async () => duongDan(t) === '/uudai/vi')) && !(await coBang(t)), duongDan(t));
   });
 
