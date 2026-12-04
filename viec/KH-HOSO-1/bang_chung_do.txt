@@ -1,0 +1,21 @@
+== KH-HOSO-1 — bằng chứng ĐỎ trên code gốc (28dc3b1 + bài thử mới), 04.12.2026 ==
+
+[1] cong_cu/thu_KHHOSO1.js (bài MỚI) trên code gốc:
+  KHONG_TRINH_DUYET=1 → 4 đạt · 12 hỏng   (thiếu emailSoBo, ThongTinThem, công tắc hien.hoso.thongTinThem, 16 khoá chữ, câu ngày sinh mới, canTuPos v30)
+  có Chromium         → 15 đạt · 28 hỏng  (thêm: câu ngày sinh cũ vẫn hiện ở 360/390/430; công tắc BẬT mà không có thẻ nào; mọi ca ô email dừng vì không có #email-toi)
+
+[2] cong_cu/thu_KHND3c.js (bài CŨ sửa: bảng GOC_CHU đổi câu hs.ns.goiY sang câu mới, thêm ngoại lệ BO_SINH2, thêm KHONG_GAN cho công tắc) trên code gốc, KHONG_TRINH_DUYET=1 → 41 đạt · 2 hỏng:
+  ✗ A1 macDinh = chữ đang chạy (51 khoá …) — hs.ns.goiY
+  ✗ D1 mọi khoá KHONG_GAN đều có thật trong danh mục — hien.hoso.thongTinThem
+
+[3] cong_cu/thu_KHSINH1.js (bài CŨ sửa: ca A2 đổi câu ngày sinh + thêm ca tĩnh đọc danh mục) trên code gốc:
+  KHONG_TRINH_DUYET=1 → 24 đạt · 1 hỏng (ca tĩnh "A2 (KH-HOSO-1 mục 4) danh mục: câu dưới ô ngày sinh là câu mới…")
+  có Chromium         → (bản trước khi thêm ca tĩnh) 89 đạt · 3 hỏng (A2 [360] [390] [430])
+
+== Sau khi vá (code HEAD): thu_KHHOSO1 73 đạt · 0 hỏng (Chromium) · thu_KHSINH1 / thu_KHND3c xanh · npm test 82 đạt · 0 hỏng ==
+Đột biến tay (viec/KH-HOSO-1/dot_bien_tay.js): đối chứng xanh (73 đạt · 0 hỏng); VS-CONG-TAC-MAC-DINH-BAT, VS-GUI-EMAIL-KHI-TAT, VS-GUI-CA-HAI-KHOA, VS-MAT-O-KHI-LOI, VS-LUU-EMAIL-VAO-MAY, BV-BO-HOI-XOA-EMAIL, BV-BO-CONG-TAC-O-HOSO đều ĐỎ — 7/7 bị bắt.
+
+(Số ca khi chạy với KHONG_TRINH_DUYET=1 — đúng số GitHub đếm.)
+SỐ CA cong_cu/thu_KHHOSO1.js: 22
+SỐ CA cong_cu/thu_KHSINH1.js: 25
+SỐ CA cong_cu/thu_KHND3c.js: 43
