@@ -1,0 +1,49 @@
+# KH-VI-2b — Thanh toán + chi tiết đơn: dòng "Trả bằng Quà chào mừng −X"
+
+<!-- Chat App KH soạn 04.12.2026 19:30. **Sonnet**, KHÔNG chờ duyệt kế hoạch (chỉ hiện số POS trả; POS tính tiền). BẮT ĐẦU SAU KH-VI-2 gộp (cùng sửa Thanh toán) — gộp T3 08 – T4 09 (POS VI-QUA-2 dự kiến T3 08).
+     Nguồn: BẢN HẸN POS VI-QUA-2 `thiet_ke/trao_doi/TRA_LOI_POS_04122026.md` mục 1.1 (chưa vào hợp đồng). Đọc hợp đồng "Ghi chú v32"; `src/datDon.js`, `src/pages/ThanhToan.jsx`, `src/pages/Don.jsx`, `src/pages/TheoDoiDon.jsx`, `src/noiDung/nd/viTien.js`. -->
+
+## Quyết định + hợp đồng
+1. `POST /gio/bao-gia` → `qua_chao_mung_dung_duoc`. Ở Thanh toán: khi khách CHỌN trả bằng tài khoản (`vi` / `vi_qr`) VÀ số > 0 → thêm dòng "Trả bằng Quà chào mừng −X" ngay trên dòng tổng phải trả từ tài khoản. Chọn cách trả khác / 0 / thiếu → không vẽ.
+2. `POST /don` (thành công) + `GET /don/:ma` → `tra_qua_chao_mung` > 0 → dòng "Đã trả bằng Quà chào mừng X" ở xác nhận đơn và chi tiết đơn. 0 / thiếu → không vẽ.
+3. App KHÔNG tự trừ, không tính lại; không đổi `tong`. Đơn thẻ / nạp / gift card / gói: POS trả 0 → không vẽ (App không tự đoán loại đơn).
+4. Chữ mới sửa được ở /admin (`nd/viTien.js` hoặc nhóm Thanh toán), gắn `manNhom.js` nếu cần.
+
+## Nghiệm thu
+- A1 `datDon.js` đọc hai trường (số nguyên ≥ 0, kiểu lạ → 0).
+- A2 Thanh toán: dòng hiện / ẩn theo cách trả đang chọn (đổi cách trả → dòng đổi ngay, không gọi lại báo giá nếu không cần).
+- A3 Xác nhận đơn + chi tiết đơn đúng mục 2.
+- A4 `src/kiemKhop/canTuPos.js`: hai trường `co: false` (đổi khi vào hợp đồng).
+
+## Kiểm
+- K1 Bài mới `cong_cu/thu_KHVI2b.js` (cả `KHONG_TRINH_DUYET=1`): đủ ca (vi / vi_qr / qr; 0; thiếu; kiểu lạ); Chromium 390×844. Đỏ trên gốc.
+- K2 `dot_bien_tay.js` ≥ 4 (hiện khi trả QR · trừ thêm vào tổng · hiện khi 0 · bỏ dòng ở chi tiết đơn), mỗi cái ĐỎ, đối chứng XANH.
+- K3 `npm test`, `--day-du`, cổng `tinh` + `chay`; ảnh 390 vào `so_anh/`; `HEAD ĐÃ KIỂM`.
+- K4 Thử tay (sau POS bật quà): khách mới có quà → giỏ → trả bằng tài khoản → thấy dòng quà.
+
+## Phạm vi
+- viec/KH-VI-2b/**
+- src/datDon.js
+- src/pages/ThanhToan.jsx
+- src/pages/TheoDoiDon.jsx
+- src/pages/Don.jsx
+- src/noiDung/nd/*.js
+- src/noiDung/manNhom.js
+- src/kiemKhop/canTuPos.js
+- src/giaoDien/*.css
+- cong_cu/thu_KHVI2b.js
+- cong_cu/thu_*.js
+- cong_cu/no_chu_cung.txt
+
+## Ngân sách
+~50 dòng + ~150 dòng thử.
+
+## Đổi cấu trúc DB
+không
+
+## Thư viện mới
+không
+
+## Cấm
+- KHÔNG sửa `thiet_ke/**`, `CHECKLIST_CODE.md`, `tu_chay/**`, `public/**`, `index.html`; không sửa kho POS / kho iPhone. Không bịa trường ngoài bản hẹn / hợp đồng — thiếu → `## Câu hỏi`.
+- Chỉ push `git push -u origin viec/KH-VI-2b`. Không đụng `main`, không merge, không tạo PR.
