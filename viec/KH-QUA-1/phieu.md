@@ -1,0 +1,69 @@
+# KH-QUA-1 — Thẻ quà tặng (gift card): mua, "Thẻ đã mua" + Chia sẻ, nhập mã → tiền vào tài khoản
+
+<!-- Chat App KH soạn 04.12.2026 19:30. **Opus** (đơn tiền thật QR + nhập mã vào tài khoản — sai một chỗ là khách mất tiền), CHỜ DUYỆT KẾ HOẠCH (việc tiền — LUAT_XAY_APP §7: chat App KH duyệt thay theo quyết định chủ quán).
+     Gộp T4 09 (sau khi POS QUA-TANG-1 gộp, dự kiến T3 08 – T4 09).
+     Nguồn: BẢN HẸN POS `thiet_ke/trao_doi/TRA_LOI_POS_04122026.md` mục 1.3a (chưa vào hợp đồng → 3 cửa mới vào `DA_HEN_POS`); quyết định `thiet_ke/QUYET_DINH_APPKH.md` ("Thẻ quà tặng", "Nạp tiền và thẻ quà chỉ trả bằng tiền thật (QR)", "Voucher KHÔNG áp lên … thẻ quà").
+     Giao diện CHÉP từ demo `thiet_ke/app_kh_demo.html` khối "THẺ QUÀ TẶNG" (CSS ~dòng 308, HTML ~dòng 2467). Đường dẫn mới khai ở `src/duongDan.js`.
+     Đọc CLAUDE.md §4–§8, §11; luồng nạp v17 (`src/datDon.js` `laNap`, `laDonChiNap`, bước `nap_vao_vi`; KH-NAP-1/2), `src/pages/ViTien.jsx`, `src/viTien.js`. -->
+
+**Chờ duyệt kế hoạch:** viết `viec/KH-QUA-1/ke_hoach.md`, commit, push, rồi DỪNG ở bước 3 của `/lam-viec`.
+
+## Quyết định + hợp đồng (chép; trái → dừng, ghi `## Câu hỏi`)
+1. **Mua:** màn "Thẻ quà tặng" (theo demo): danh sách mệnh giá từ `GET /gift-card` (`ten`, `khach_tra` = khách trả, `vao_tk` = người nhận được) — hiện nguyên số POS, KHÔNG tự tính khuyến mãi. Chọn → đơn CHỈ gồm dòng `{ loai: "gift", ma_menh_gia, so_luong? }` đi đúng luồng báo giá / đặt đơn như đơn nạp (cùng hàm, KHÔNG đường tắt). Trả CHỈ bằng QR (ẩn trả bằng tài khoản, ẩn ô mã giảm / voucher, không hiện điểm). Không trộn với món trong giỏ: như nạp (dùng lại cách KH-NAP đã làm).
+2. **Thẻ đã mua:** `GET /gift-card/da-mua` → danh sách (mệnh giá, ngày mua, trạng thái "Chưa ai nhận" / "Đã được nhận" / "Hết hạn nhận" / "Đã huỷ", hạn nhận). Thẻ `chua_nhap`: hiện mã thẻ + nút **Chia sẻ** (bảng chia sẻ của máy — Zalo / tin nhắn; trong App iPhone dùng cầu nối nếu có, không thì `navigator.share`, không có thì Sao chép) với câu + link `https://tuquyduong.com/nhanqua?ma=<mã>` (câu sửa được ở /admin). Thẻ đã nhập: mã che như POS trả.
+3. **Nhập mã:** ở Ví (và màn mở từ link `/nhanqua?ma=`): ô nhập mã → `POST /gift-card/nhap`. Link: đọc `ma` xong XOÁ khỏi thanh địa chỉ (`history.replaceState`, CLAUDE.md §7); chưa đăng nhập → Đăng nhập / Đăng ký rồi quay lại đúng màn với mã đã điền sẵn (giữ mã trong bộ nhớ phiên, KHÔNG localStorage), khách BẤM "Nhận" mới gửi. Thành công → "Đã cộng X vào tài khoản" (`vao_tk`) + cập nhật số dư (`so_du_vi`). Lỗi: `GIFT_KHONG_CO` / `GIFT_DA_NHAP` / `GIFT_HET_HAN` / `QUA_NHIEU_LAN` — câu sửa được ở /admin.
+4. **Bấm hai lần / mất mạng khi nhập:** nút khoá khi đang gửi; lỗi mạng → không tự gửi lại; khách bấm lại thì POS trả `GIFT_DA_NHAP` nếu lần trước đã vào → App coi như "đã nhận" và tải lại số dư (ghi rõ trong kế hoạch).
+5. `GET /vi` loại `gift_card` → dòng lịch sử "Nhận thẻ quà tặng" (+).
+6. Vào màn: từ Ưu đãi / Ví theo demo; khối mới có `hien.<khối>` để ẩn ở /admin; mặc định HIỆN nhưng màn tự ẩn khi `GET /gift-card` trả rỗng / lỗi 404 (POS chưa bật).
+7. Mọi chữ / nút mới sửa được ở /admin; nhóm `man` + tuyến mới gắn `src/noiDung/manNhom.js`.
+
+## Nghiệm thu
+- A1 `src/api.js`: 3 cửa mới (viết thẳng); `kiem_tra_truoc_khi_giao.js` `DA_HEN_POS` thêm `GET /gift-card`, `GET /gift-card/da-mua`, `POST /gift-card/nhap` (chỉ thêm, không gỡ cửa khác — KH-DOI-2 gỡ cửa cũ của nó).
+- A2 Luồng mua dùng chung hàm đơn nạp; bài thử chứng minh thân `POST /don` không có `ma_giam`, `vouchers`, cách trả tài khoản.
+- A3 Thẻ đã mua + Chia sẻ (3 đường: cầu nối / share / sao chép).
+- A4 Nhập mã + link `/nhanqua` (`duongDan.js`), xoá `?ma=`, quay lại sau đăng nhập, mục 4.
+- A5 Ví: loại `gift_card`.
+- A6 `src/kiemKhop/canTuPos.js`: 3 cửa `co: false` (đổi khi vào hợp đồng; KiemKhop.jsx không phải gọi thử).
+- A7 Ảnh demo ↔ App 390 / 360 / 430 + `doi_chieu_demo.md` (CLAUDE.md §5).
+
+## Kiểm
+- K1 Bài mới `cong_cu/thu_KHQUA1.js` (cả `KHONG_TRINH_DUYET=1`): thân đơn mua gift; mọi mã lỗi; link xoá `?ma=`; chưa đăng nhập → quay lại; bấm hai lần chỉ một yêu cầu; Chromium 390×844. Đỏ trên gốc.
+- K2 Đột biến VS-/BV- (việc tiền): ≥ 8, mỗi cái ĐỎ, đối chứng XANH — vd cho trả bằng tài khoản · gửi kèm `ma_giam` · tự gửi lại khi mất mạng · giữ `?ma=` trên thanh địa chỉ · lưu mã vào localStorage · tự nhập khi mở link không bấm · tự tính `vao_tk` · hiện mã đủ khi đã nhập. Ca K5 đường hợp lệ (mua QR, nhập đúng mã) không bị chặn oan.
+- K3 `npm test`, `--day-du`, cổng `tinh` + `chay`; `so_anh/`; `HEAD ĐÃ KIỂM`.
+- K4 Thử tay (sau POS gộp + bật): mua thẻ 100.000 bằng QR → Thẻ đã mua → Chia sẻ qua Zalo → máy khác mở link, đăng ký, bấm Nhận → số dư tăng.
+
+## Phạm vi
+- viec/KH-QUA-1/**
+- src/api.js
+- src/datDon.js
+- src/viTien.js
+- src/duongDan.js
+- src/App.jsx
+- src/pages/TheQua.jsx
+- src/pages/ViTien.jsx
+- src/pages/UuDai.jsx
+- src/pages/ThanhToan.jsx
+- src/pages/GioHang.jsx
+- src/components/*.jsx
+- src/noiDung/nd/*.js
+- src/noiDung/manNhom.js
+- src/kiemKhop/canTuPos.js
+- src/giaoDien/*.css
+- kiem_tra_truoc_khi_giao.js
+- cong_cu/thu_KHQUA1.js
+- cong_cu/thu_*.js
+- cong_cu/no_chu_cung.txt
+
+## Ngân sách
+~400 dòng + ~400 dòng thử. **Phương án đơn giản nhất đã xét:** dùng lại trọn luồng đơn nạp + một màn theo demo + một ô nhập ở Ví. Vượt 1,5 lần thì giải thích.
+
+## Đổi cấu trúc DB
+không
+
+## Thư viện mới
+không
+
+## Cấm
+- KHÔNG sửa `thiet_ke/**`, `CHECKLIST_CODE.md`, `tu_chay/**`, `public/**`, `index.html`; không sửa kho POS / kho iPhone. Không bịa trường ngoài bản hẹn / hợp đồng — thiếu → `## Câu hỏi`.
+- KHÔNG tự tính tiền / khuyến mãi; không lưu mã thẻ trên máy; không cho trả bằng tài khoản.
+- Chỉ push `git push -u origin viec/KH-QUA-1`. Không đụng `main`, không merge, không tạo PR.
