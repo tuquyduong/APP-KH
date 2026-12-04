@@ -19,7 +19,7 @@ import { homNayTuGio, ngayChuoi } from '../kehoach.js';
 import { viecNgay, quaHan } from '../kehoachLap.js';
 import { taoDuongDan } from '../duongDan.js';
 import '../giaoDien/ke_hoach.css';
-import { khoGioHoatDong, trangThaiQuan } from '../gioHoatDong.js';
+import { khoGioHoatDong, trangThaiQuan, baoNghi } from '../gioHoatDong.js';
 import { dungKho } from '../kho.js';
 import { tenXungHo } from '../noiDung/dangNhap.js';
 import { dungGia } from '../heThong.js';
@@ -41,7 +41,9 @@ function NhacGiaHan({ hang, moHang }) {
 }
 
 function DauChung({ chao, moQR, the, ke, nhac }) {
-  const quan = trangThaiQuan(dungKho(khoGioHoatDong));
+  const gh = dungKho(khoGioHoatDong);
+  const quan = trangThaiQuan(gh);
+  const nghi = ndHien('hien.home.baoNghi') ? baoNghi(gh) : ''; // KH-NGHI-1: câu báo kỳ nghỉ sắp tới của POS, chỉ ở Trang chủ
   return (
     <>
       <div className="topbar">
@@ -49,6 +51,7 @@ function DauChung({ chao, moQR, the, ke, nhac }) {
           <h1 {...ndDau('chao.dau')}>{chao}</h1>
           <Chu k="home.sub" as="div" className="sub" bien={{ khauHieu: nd('brand.slogan') }} />
           {quan && (quan.dangMo ? <Chu k="home.mo" as="div" className="sub" /> : <div className="sub" {...ndDau('home.quan')}>{quan.thongBao}</div>)}
+          {nghi && <div className="sub bao-nghi" {...ndDau('home.baoNghi')}>{nghi}</div>}
         </div>
         <div className="topbar-right"><NutQR moQR={moQR} /></div>
       </div>
