@@ -4,7 +4,7 @@
 // Phần 2 (Chromium — máy này không có WebKit): MỌI tuyến của src/duongDan.js + Đăng ký 3 bước + lớp phủ, ở 360 / 390 / 430 × chữ 100 % / 130 %:
 //   scrollWidth ≤ innerWidth và không phần tử nhìn thấy nào có mép phải > innerWidth (trừ trong vùng cuộn ngang có chủ ý); mô phỏng quay lại từ nền khi lệch / không lệch.
 // "Chữ 130 %" = cỡ chữ gốc của trang 130 % (rem / em phóng theo; cỡ px giữ nguyên) — xem viec/KH-IOS-WEB-5/ra_soat.md.
-// Chạy: node cong_cu/thu_KHIOSWEB5.js → dòng cuối "n đạt · m hỏng". LUU_ANH=1 → lưu ảnh vào viec/KH-IOS-WEB-5/so_anh/. IN_BANG=<tệp> → ghi bảng quét (JSON).
+// Chạy: node cong_cu/thu_KHIOSWEB5.js → dòng cuối "n đạt · m hỏng". LUU_ANH=<thư mục> → lưu ảnh mọi màn × cỡ. IN_BANG=<tệp> → ghi bảng quét (JSON).
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -158,8 +158,8 @@ async function trinhDuyet(pw) {
   const thieu = [...new Set(DS_MAN.map((e) => e.trang))].filter((x) => !trangDaQuet.has(x));
   k('A1 danh sách quét phủ MỌI trang của src/duongDan.js (trừ /admin)', thieu.length === 0, thieu.join(','));
 
-  const ANH = path.join(GOC, 'viec/KH-IOS-WEB-5/so_anh');
-  const chup = process.env.LUU_ANH === '1';
+  const ANH = process.env.LUU_ANH || '';
+  const chup = !!ANH;
   if (chup) fs.mkdirSync(ANH, { recursive: true });
   const trinh = await pw.chromium.launch({ args: ['--no-sandbox'] });
 
@@ -206,6 +206,7 @@ async function trinhDuyet(pw) {
       return json(200, { success: true, data: [] });
     });
     const t = await ctx.newPage(); t.on('pageerror', (e) => loi.push(e.message)); t.setDefaultTimeout(5000);
+    if (!chay) return { t, loi, dong: () => ctx.close() };
     try { return await chay(t); } finally { await ctx.close(); }
   }
 
@@ -227,13 +228,17 @@ async function trinhDuyet(pw) {
     // gọn: bỏ phần tử con khi cha đã nằm trong danh sách
     return { sw: document.documentElement.scrollWidth, bw: document.body.scrollWidth, W, sx: window.scrollX, tran: ra.slice(0, 12), soTran: ra.length };
   };
-  const bang = [];
-  const cho = async (t) => { await t.waitForSelector('.phone'); await t.waitForTimeout(700); };
-  for (const [ten, d, dn, buoc] of DS) {
-    for (const rong of [360, 390, 430]) {
-      for (const chu of [100, 130]) {
-        const kq = await may(rong, { dn, chu }, async (t) => {
-          await t.goto(URL0 + d); await cho(t);
+  const cho = async (t, ms = 700) => { await t.waitForSelector('.phone'); await t.waitForTimeout(ms); };
+  // Mỗi cỡ (rộng × chữ) một cặp máy (đã / chưa đăng nhập) chạy SONG SONG; trong một máy đi lần lượt mọi màn (bộ kiểm cắt bài ở 120 giây).
+  const CO = [360, 390, 430].flatMap((rong) => [100, 130].map((chu) => ({ rong, chu })));
+  const quetCo = async ({ rong, chu }) => {
+    const m = { true: await may(rong, { dn: true, chu }), false: await may(rong, { dn: false, chu }) };
+    const ra = {};
+    for (const [ten, d, dn, buoc] of DS) {
+      const { t, loi } = m[dn];
+      const loiTruoc = loi.length;
+      ra[ten] = await (async () => {
+          await t.goto(URL0 + d); await cho(t, 350);
           if (buoc) {
             await t.fill('#login #sdt', SDT).catch(() => {});
             await t.getByText('Nhận mã qua Zalo', { exact: true }).first().click().catch(() => {});
@@ -247,14 +252,22 @@ async function trinhDuyet(pw) {
             if (!toi) return { loi: `không tới được bước "${buoc}" của Đăng ký` };
           }
           const o = await t.evaluate(DO);
-          if (chup && rong === 390) await t.screenshot({ path: path.join(ANH, `${ten}_${rong}_${chu}.png`) });
-          return o;
-        }).catch((e) => ({ loi: String(e && e.message).split('\n')[0] }));
-        bang.push({ ten, d, rong, chu, ...kq });
-        const dung = !kq.loi && kq.sw <= kq.W && kq.soTran === 0;
-        k(`A1 [${ten} ${rong}px chữ ${chu}%] không tràn ngang (scrollWidth ${kq.sw} ≤ ${kq.W}; ${kq.soTran ?? '?'} phần tử vượt mép phải)`, dung, kq.loi || (kq.tran || []).join(' · '));
-      }
+          if (chup) await t.screenshot({ path: path.join(ANH, `${ten}_${rong}_${chu}.png`) });
+          return { ...o, loiJs: loi.slice(loiTruoc)[0] };
+        })().catch((e) => ({ loi: String(e && e.message).split('\n')[0] }));
     }
+    await m.true.dong(); await m.false.dong();
+    return ra;
+  };
+  const kqCo = await Promise.all(CO.map(quetCo));
+  const bang = [];
+  for (const [ten, d] of DS) {
+    CO.forEach(({ rong, chu }, i) => {
+      const kq = kqCo[i][ten];
+      bang.push({ ten, d, rong, chu, ...kq });
+      const dung = !kq.loi && kq.sw <= kq.W && kq.soTran === 0;
+      k(`A1 [${ten} ${rong}px chữ ${chu}%] không tràn ngang (scrollWidth ${kq.sw} ≤ ${kq.W}; ${kq.soTran ?? '?'} phần tử vượt mép phải)`, dung, kq.loi || (kq.tran || []).join(' · '));
+    });
   }
   if (process.env.IN_BANG) fs.writeFileSync(process.env.IN_BANG, JSON.stringify(bang, null, 1));
 
