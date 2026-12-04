@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { dungCua, cuaToi } from '../duLieuKhach.js';
-import { dungKho } from '../kho.js';
-import { khoGioHoatDong } from '../gioHoatDong.js';
 import { docQuaBao, ghiQuaBao } from '../luuMay.js';
 import { quaBayGio } from '../quaChaoMung.js';
 import { dinhDangGia } from '../dinhDang.js';
@@ -14,7 +12,6 @@ import Chu from './Chu.jsx';
 // `moVi` null (đang ở Ví) → "Xem ví" chỉ đóng. Số tiền, hạn từ POS; App không cộng / trừ gì.
 export default function BangQuaChao({ san, moVi }) {
   const dl = dungCua(cuaToi, { that: true }).dl;
-  dungKho(khoGioHoatDong); // bay_gio POS về → xét lại
   const daMo = useRef(null); // quà lúc mở bảng (giữ nguyên tới khi khách đóng)
   const [dong, datDong] = useState(false);
   if (!daMo.current && san && dl && ndHien('hien.vi.quaBao') && !docQuaBao()) daMo.current = quaBayGio(dl.khach);
