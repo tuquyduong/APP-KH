@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { layKhoQua, doiDiemApp, docToken } from '../api.js';
+import { layKhoQua, doiDiemApp, docToken, docDoiPhien } from '../api.js';
 import { dungTai } from '../dungTai.js';
 import { docChu } from '../luuMay.js';
 import { dungCua, cuaDiem, cuaVoucher, cuaQuaDaDoi } from '../duLieuKhach.js';
@@ -26,7 +26,8 @@ const DA_DOI = { daDoiRoi: true };
 const LOI_APP = ['KHONG_DU_DIEM', 'QUA_KHONG_CO', 'QUA_DOI_O_QUAY', 'HET_QUA'];
 
 // `cung()` = máy vẫn là KHÁCH lúc mở hộp (đọc kho máy mỗi lần, nên cửa sổ khác đăng nhập khách khác là thấy): cùng token, hoặc token đổi (gia hạn, đổi mật khẩu)
-// mà dấu vết khách `kh_chu` vẫn y như lúc mở hộp → gửi tiếp CÙNG ma_bam; khác khách / đăng xuất / chưa biết chủ → KHÔNG gửi bằng phiên đó.
+// mà dấu vết khách `kh_chu` vẫn y như lúc mở hộp → gửi tiếp CÙNG ma_bam. Không gửi khi: hết token; khác khách (dấu vết đổi); chưa biết chủ mà token đổi;
+// trang này đã xoá / đặt lại phiên từ lúc mở hộp (`docDoiPhien` — hết phiên 401 rồi khách khác xác minh mã, khi `kh_chu` còn của khách cũ).
 const DOI_KHACH = () => Promise.reject(Object.assign(new Error(nd('dq.doiKhach')), { status: 409, code: 'DOI_KHACH' }));
 const guiDoi = khoaGui(({ id, maBam }, cung) => guiDonAnToan({ id, maBam }, {
   gui: (t) => (cung() ? doiDiemApp(t.id, t.maBam).catch((e) => { if (e.code === 'DA_DOI_ROI') return DA_DOI; throw e; }) : DOI_KHACH()),
@@ -92,7 +93,7 @@ export default function DoiQua({ lui, moQuaToi, moQR }) {
   const diem = dungCua(cuaDiem);
   const daDoi = dungCua(cuaQuaDaDoi);
   useEffect(() => { cuaDiem.lay(); }, []); // điểm MỚI mỗi lần mở màn; phiên hết thì 401 đẩy ra đăng nhập (đường chung api.js)
-  const [hop, datHop] = useState(null); // { q, maBam, tok, chu } — một lần mở hộp
+  const [hop, datHop] = useState(null); // { q, maBam, tok, chu, doi } — một lần mở hộp
   const [xong, datXong] = useState(null);
   const conMo = useRef(true); // kết quả về sau khi khách đã rời màn thì không đổi màn
   useEffect(() => { conMo.current = true; return () => { conMo.current = false; }; }, []);
@@ -100,10 +101,10 @@ export default function DoiQua({ lui, moQuaToi, moQR }) {
   const soDiem = diem.dl && Number.isInteger(diem.dl.points) ? diem.dl.points : undefined;
   const choNhan = docQuaDaDoi(daDoi.dl).filter((p) => p.trangThai === 'cho_nhan').length;
 
-  const moHop = (q) => datHop({ q, maBam: taoKhoaGui(), tok: docToken(), chu: docChu() });
+  const moHop = (q) => datHop({ q, maBam: taoKhoaGui(), tok: docToken(), chu: docChu(), doi: docDoiPhien() });
   const gui = () => {
-    const { q, maBam, tok, chu } = hop;
-    const p = guiDoi({ id: q.id, maBam }, () => { const t = docToken(); return !!t && (t === tok || (!!chu && docChu() === chu)); });
+    const { q, maBam, tok, chu, doi } = hop;
+    const p = guiDoi({ id: q.id, maBam }, () => { const t = docToken(); return !!t && docDoiPhien() === doi && (t === tok || (!!chu && docChu() === chu)); });
     if (!p) return Promise.reject(new Error(nd('dq.dangGui'))); // một lần đổi khác còn đang gửi (kể cả từ lần mở màn trước)
     return p.then((kq) => {
       layMoiSauDoi();
