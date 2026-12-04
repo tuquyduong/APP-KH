@@ -1,7 +1,7 @@
 {
   "he": "APP-KH",
   "tep_nay_thuoc_ve": "Kho App KH (tuquyduong/APP-KH · Cloudflare · tuquyduong.com) — dat o goc, ngang hang package.json",
-  "phien_ban_so": 85,
+  "phien_ban_so": 86,
   "cap_nhat": "2026-12-04",
   "cach_dung": "Nguon su that duy nhat ve tien do App KH. May khong ghi so: chu quan ghi bang script chat soan (kiem dung phien_ban_so truoc khi ghi). Viec phia POS ghi o TIEN_DO_POS.json kho POS.",
   "viec": [
@@ -1184,6 +1184,19 @@
       "han": "2026-12-07",
       "ten": "Bao truoc ky nghi le: mot dong chu nho duoi loi chao o Trang chu, doc bao_nghi cua GET /gio-hoat-dong (POS v27); chi Trang chu",
       "ghi_chu": "04.12 MO (Sonnet), phieu o viec/KH-NGHI-1/ | chu quan 04.12: dong chu nho duoi loi chao, CHI Trang chu (khong dai vang, khong Gio hang) | gop T2 07"
+    },
+    {
+      "ma": "KH-IOS-WEB-5",
+      "loai": "Th",
+      "model": "Opus",
+      "trang_thai": "dang_mo",
+      "phu_thuoc": [
+        "KH-IOS-WEB-4 (vao main truoc)"
+      ],
+      "ngay": "2026-12-04",
+      "han": "2026-12-07",
+      "ten": "Ra soat hien thi App iPhone: man bi phong to / lech sau khi thoat roi mo lai (anh TestFlight 04.12 17:17) + quet moi cho tran ngang, tai tho, chu to",
+      "ghi_chu": "04.12 MO (Opus), phieu o viec/KH-IOS-WEB-5/ | chua dung lai duoc loi (can WKWebView): 3 nghi van (tran ngang / phong vo y / khung nhin sai sau khi ngu nen); phan Swift gui chat iPhone | gop T2 07 sang truoc dung ban nop Apple"
     }
   ]
 }
