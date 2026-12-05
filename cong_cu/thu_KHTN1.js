@@ -39,16 +39,19 @@ function dung(xuat) {
 const KHOA = 'kh_tracnghiem';
 const TREN = 'Trên 80%', DUOI = 'Dưới 80%';
 const HOI = 'Bạn cảm thấy kết quả phù hợp với bạn bao nhiêu %?';
-const MON_QUAN = 'Thức uống gợi ý tại quán', NEN_CHON = 'Nên chọn', THUC_UONG = 'Thức uống gợi ý:', CHAM_SOC = 'Gợi ý chăm sóc', DAC_DIEM = 'Đặc điểm thường gặp', LUU_Y_AN_TOAN = 'Bạn đã chọn:';
+const MON_QUAN = 'Thức uống gợi ý tại quán', NEN_CHON = 'Nên chọn', THUC_UONG = 'Thức uống gợi ý:', CHAM_SOC = 'Gợi ý chăm sóc', DAC_DIEM = 'Đặc điểm thường gặp';
+// Bản 2 (chủ quán 05.12): không còn cảnh báo mang thai / dị ứng / tình trạng đặc biệt ở đâu cả.
+const DAU_AN_TOAN = ['tránh sơn tra', 'sơn tra', 'bác sĩ', 'tình trạng đặc biệt', 'Cà phê, rượu bia', 'rượu bia'];
 
 (async () => {
   console.log('Phần 1 — tracNghiemLuu.js (hàm thuần, kho giả)');
   const luu = await nap('src/tracNghiemLuu.js');
-  const { DL, ketLuan, React, renderToStaticMarkup, TracNghiemKetQua, rutGon, datBanNoiDung } = dung(`
+  const { DL, MENU, TU_KHOA_MON, ketLuan, goiYMon, soanGopY, React, renderToStaticMarkup, TracNghiemKetQua, TracNghiemLam, rutGon, datBanNoiDung } = dung(`
     import React from 'react';
     import { renderToStaticMarkup } from 'react-dom/server';
-    export { DL } from './noiDung/theChat.js';
-    export { ketLuan } from './tracNghiem.js';
+    export { DL, MENU, TU_KHOA_MON } from './noiDung/theChat.js';
+    export { ketLuan, goiYMon, soanGopY } from './tracNghiem.js';
+    export { default as TracNghiemLam } from './pages/TracNghiemLam.jsx';
     export { rutGon } from './tracNghiemLuu.js';
     export { default as TracNghiemKetQua } from './pages/TracNghiemKetQua.jsx';
     export { datBanNoiDung } from './noiDung/nd.js';
@@ -56,7 +59,8 @@ const MON_QUAN = 'Thức uống gợi ý tại quán', NEN_CHON = 'Nên chọn',
   `);
   const diem = Object.fromEntries(Object.keys(DL.groups).map((g) => [g, 20]));
   diem.kh = 62; diem.dh = 45;
-  const BAN = { gioiTinh: 'nu', ngay: '2026-12-04T10:00:00', diem, khiHau: 'deu', anToan: [] };
+  const BAN = { gioiTinh: 'nu', ngay: '2026-12-04T10:00:00', diem, khiHau: 'deu' };
+  const TH = { ...BAN, anToan: [] }; // tham số gọi ketLuan kiểu cũ (bản 2 bỏ qua trường anToan)
   const AN_TOAN = DL.safetyChecklist.nu[0];
 
   const doDoc = (ban) => { const s = kho({ [KHOA]: JSON.stringify(ban) }); return luu.docKetQua(DL, s); };
@@ -79,7 +83,7 @@ const MON_QUAN = 'Thức uống gợi ý tại quán', NEN_CHON = 'Nên chọn',
   }
   k('A1 bản hỏng (không phải JSON / sai dạng) vẫn → null như cũ', luu.docKetQua(DL, kho({ [KHOA]: '{xx' })) === null && luu.docKetQua(DL, kho({ [KHOA]: JSON.stringify({ phuHop: 'tren80' }) })) === null);
   k('A1 rutGon(kl, ngày, phuHop) mang phuHop; không đưa phuHop thì không có giá trị', (() => {
-    const kl = ketLuan(DL, diem, BAN);
+    const kl = ketLuan(DL, diem, TH);
     return rutGon(kl, BAN.ngay, 'duoi80').phuHop === 'duoi80' && !rutGon(kl, BAN.ngay).phuHop;
   })());
   k('A1 kho bị chặn → ghiKetQua trả false, không ném lỗi', (() => { const s = { getItem() { throw new Error('x'); }, setItem() { throw new Error('x'); }, removeItem() { throw new Error('x'); } }; return luu.ghiKetQua({ ...BAN, phuHop: 'tren80' }, s) === false && luu.docKetQua(DL, s) === null; })());
@@ -91,8 +95,8 @@ const MON_QUAN = 'Thức uống gợi ý tại quán', NEN_CHON = 'Nên chọn',
   })());
 
   console.log('Phần 1b — màn kết quả kết xuất (react-dom/server)');
-  const klLuu = ketLuan(DL, diem, BAN);
-  const klAn = ketLuan(DL, diem, { ...BAN, anToan: [AN_TOAN] });
+  const klLuu = ketLuan(DL, diem, TH);
+  const klAn = ketLuan(DL, diem, { ...TH, anToan: [AN_TOAN] });
   // `menu` có vài món khớp từ khoá để lưới "Thức uống gợi ý tại quán" có chỗ hiện — kết xuất tĩnh: hook / ngữ cảnh giá chưa nạp thì bỏ qua phần lưới.
   const MENU_GIA = { dl: { data: [{ ma: 'a1', ten: 'Canh Đại Bổ', gia: 30000, con_hang: true }, { ma: 'a2', ten: 'Trà Phổ Nhĩ', gia: 35000, con_hang: true }, { ma: 'a3', ten: 'Cà phê đen', gia: 25000, con_hang: true }] } };
   const veMan = (phuHop, { kl = klLuu, menu = MENU_GIA, daLuu = true } = {}) => {
@@ -113,12 +117,10 @@ const MON_QUAN = 'Thức uống gợi ý tại quán', NEN_CHON = 'Nên chọn',
   k('A3 chưa trả lời: KHÔNG tự bật gợi ý (không "Nên chọn", "Thức uống gợi ý:", lưới món quán)', khong(hChua, NEN_CHON, THUC_UONG, MON_QUAN, CHAM_SOC));
   k('A3 dù chọn gì: mô tả thể chất (Đặc điểm thường gặp, Kết luận tổng thể, điểm từng nhóm) vẫn đầy đủ', [hChua, hTren, hDuoi].every((h) => chua(h, DAC_DIEM, 'Kết luận tổng thể', 'Điểm từng nhóm')));
   k('A3 mức "thiên hướng nhẹ": câu gợi ý thức uống (mức nhẹ) cũng ẩn khi Dưới 80% / chưa trả lời, hiện khi Trên 80%', (() => {
-    const dn = { ...diem, kh: 33 }; dn.dh = 10; const kn = ketLuan(DL, dn, BAN);
+    const dn = { ...diem, kh: 33 }; dn.dh = 10; const kn = ketLuan(DL, dn, TH);
     const t = veMan('tren80', { kl: kn }), d = veMan('duoi80', { kl: kn }), c = veMan(null, { kl: kn });
     return kn.kind === 'tend' && chua(t, 'Mức này còn nhẹ') && khong(d, 'Mức này còn nhẹ') && khong(c, 'Mức này còn nhẹ');
   })());
-  k('A3 có tình trạng đặc biệt: lời nhắc an toàn LUÔN hiện (cả Dưới 80% và chưa trả lời); gợi ý chỉ hiện khi Trên 80%', [veMan('duoi80', { kl: klAn }), veMan(null, { kl: klAn }), veMan('tren80', { kl: klAn })].every((h, i) => chua(h, LUU_Y_AN_TOAN, AN_TOAN)
-    && (i === 2 ? chua(h, NEN_CHON) : khong(h, NEN_CHON))));
   { // Công tắc /admin "Hiện khối câu hỏi" TẮT → khối hỏi ẩn VÀ gợi ý không bao giờ hiện (kể cả khách đã lưu Trên 80% từ trước); BẬT lại → như thường.
     datBanNoiDung({ so_ban: 1, gia_tri: { 'hien.tnk.phuHop': false } });
     const t = veMan('tren80'), c = veMan(null), d = veMan('duoi80');
@@ -129,6 +131,32 @@ const MON_QUAN = 'Thức uống gợi ý tại quán', NEN_CHON = 'Nên chọn',
   }
   k('A2 kết quả CHƯA lưu (vừa làm xong) vẫn hiện câu hỏi và chọn được (không bắt lưu trước)', chua(veMan(null, { daLuu: false }), HOI, TREN, DUOI));
   k('A2 giá trị lạ từ ngoài vào (phuHop = "cao") → coi như chưa trả lời: có câu hỏi, không gợi ý', (() => { const h = veMan('cao'); return chua(h, HOI) && khong(h, NEN_CHON, THUC_UONG, MON_QUAN, CHAM_SOC); })());
+
+  console.log('Phần 1e — BẢN 2: không còn cảnh báo mang thai / dị ứng, không còn câu hỏi "tình trạng đặc biệt"');
+  const hAn = [veMan('duoi80', { kl: klAn }), veMan(null, { kl: klAn }), veMan('tren80', { kl: klAn })];
+  k('B1 kết luận có nhắc tình trạng đặc biệt (gọi kiểu cũ): màn kết quả KHÔNG có khung vàng — không tên tình trạng, "sơn tra", "bác sĩ", "tình trạng đặc biệt" (cả Dưới 80% / chưa trả lời / Trên 80%)',
+    hAn.every((h) => !h.startsWith('LOI:') && khong(h, AN_TOAN, ...DAU_AN_TOAN) && !h.includes('tc-note warn')), gom(hAn[0]).slice(0, 200));
+  k('B1 mô tả thể chất vẫn đầy đủ khi không còn khung vàng', hAn.every((h) => chua(h, DAC_DIEM, 'Kết luận tổng thể', 'Điểm từng nhóm')));
+  { const gio = '2026-12-05T10:00:00', mon = MENU_GIA.dl.data;
+    const a = goiYMon(DL, MENU, TU_KHOA_MON, klAn, mon, gio), b = goiYMon(DL, MENU, TU_KHOA_MON, klLuu, mon, gio);
+    k('B2 goiYMon: cùng kết quả thể thì gợi ý GIỐNG HỆT dù kết luận có nhắc tình trạng đặc biệt hay không (không đổi sang danh sách an toàn)', JSON.stringify(a) === JSON.stringify(b) && !('an' in a) && JSON.stringify(a.nen) !== JSON.stringify(DL.safeSolution.nen));
+    const t = veMan('tren80', { kl: klAn });
+    k('B2 Trên 80% với kết luận có tình trạng: gợi ý theo thể như mọi khách ("Nên chọn", lưới món), KHÔNG "Nên hạn chế" kiểu an toàn / cà phê rượu bia / "Vì bạn đang có tình trạng đặc biệt"', chua(t, NEN_CHON, MON_QUAN) && khong(t, 'Vì bạn đang có tình trạng đặc biệt', 'rượu bia', 'chỉ gồm món tính bình'));
+  }
+  { const dong = soanGopY(DL, klAn, null, '');
+    k('B5 "Sao chép kết quả và góp ý" không còn dòng "Tình trạng đặc biệt" nhưng giữ giới tính, điểm, chịu nóng / lạnh, góp ý', !/đặc biệt/i.test(dong) && /Giới tính: Nữ/.test(dong) && /Chịu nóng\/lạnh/.test(dong) && /Điểm quy đổi/.test(dong) && /Góp ý:/.test(dong)); }
+  { const q = (b) => { try { return renderToStaticMarkup(React.createElement(TracNghiemLam, { tn: { bai: b, lui() { return true; }, datKhiHau() {}, batTatAnToan() {}, xong() {}, chon() {}, tiep() {} }, thoat() {}, xemKetQua() {} })); } catch (e) { return 'LOI:' + e.message; } };
+    const cuoiNu = q({ gioiTinh: 'nu', ds: [], tra: [], i: 0, cuoi: true, khiHau: 'deu', anToan: [] }), cuoiNam = q({ gioiTinh: 'nam', ds: [], tra: [], i: 0, cuoi: true, khiHau: 'lanh' });
+    k('B3 màn "Câu cuối": chỉ còn câu chịu lạnh / nóng + nút "Xem kết quả" — không "Câu an toàn", không "Đang mang thai" / "Đang cho con bú", không ô chọn nhiều (chkopt)',
+      [cuoiNu, cuoiNam].every((h) => !h.startsWith('LOI:') && chua(h, 'Bạn chịu lạnh hay chịu nóng tốt hơn?', 'Xem kết quả') && khong(h, 'Câu an toàn', 'mang thai', 'cho con bú', 'tình trạng nào dưới đây') && !h.includes('chkopt')), gom(cuoiNu).slice(0, 160));
+    k('B3 màn cuối ghi "Câu cuối" (không còn "Hai câu cuối" vì chỉ còn một câu) và vẫn chọn được 3 mức nóng / lạnh', chua(cuoiNam, 'Câu cuối') && khong(cuoiNam, 'Hai câu cuối') && chua(cuoiNam, 'Chịu nóng tốt hơn, sợ lạnh', 'Chịu lạnh tốt hơn, sợ nóng')); }
+  { const ban = rutGon(klAn, BAN.ngay, 'tren80');
+    k('B4 rutGon KHÔNG có trường anToan (dù kết luận có nhắc); vẫn có giới tính, ngày, điểm, khiHau, chinh, phu, phuHop', !('anToan' in ban) && ban.gioiTinh === 'nu' && ban.khiHau === 'deu' && ban.phuHop === 'tren80' && ban.diem.kh === 62 && ban.chinh && 'phu' in ban);
+    const cu = doDoc({ ...BAN, anToan: [AN_TOAN, 'khong co trong danh sach'], phuHop: 'tren80' });
+    k('B4 bản CŨ trên máy có anToan: vẫn đọc được (điểm, khiHau, phuHop = tren80), trường anToan bị bỏ qua — không vỡ, không hiện', !!cu && !('anToan' in cu) && cu.phuHop === 'tren80' && cu.diem.kh === 62 && cu.khiHau === 'deu');
+    k('B4 bản kết luận mở lại từ bản cũ có anToan cũng không còn anToan (ketLuan không mang)', (() => { const kl = ketLuan(DL, diem, cu); return !('anToan' in kl); })());
+    const hCu = veMan('tren80', { kl: ketLuan(DL, diem, cu) });
+    k('B4 mở lại bản cũ có anToan (Trên 80%): không khung vàng, gợi ý bình thường', khong(hCu, AN_TOAN, ...DAU_AN_TOAN) && chua(hCu, NEN_CHON, MON_QUAN)); }
 
   console.log('Phần 1c — đọc nguồn (A2, A3, A5, A6)');
   const hook = doc('src/dungTracNghiem.js'), man = doc('src/pages/TracNghiemKetQua.jsx'), khoi = doc('src/components/KhoiTheChat.jsx'), apiNguon = doc('src/api.js');
@@ -146,6 +174,14 @@ const MON_QUAN = 'Thức uống gợi ý tại quán', NEN_CHON = 'Nên chọn',
   k('A6 src/api.js không nhắc phuHop / trắc nghiệm (không cửa mới)', !/phuHop|tracnghiem|trac-nghiem|tren80/i.test(apiNguon));
   k('A4 luuMay.js KHÔNG thêm khoá mới (vẫn dùng KHOA_TRAC_NGHIEM; không có kh_phuhop)', /KHOA_TRAC_NGHIEM/.test(doc('src/luuMay.js')) && !/phuhop/i.test(doc('src/luuMay.js')));
 
+  { // B7 — mọi chỗ trong src/ (trừ tracNghiem.json: dữ liệu chép nguyên từ demo, chuyên môn) không còn nhắc tình trạng đặc biệt
+    const duyet = (d) => fs.readdirSync(path.join(GOC, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? duyet(path.join(d, e.name)) : [path.join(d, e.name)]));
+    const tep = duyet('src').filter((f) => /\.(jsx?|json)$/.test(f) && !/noiDung[\\/]tracNghiem\.json$/.test(f));
+    const con = tep.filter((f) => /\banToan\b|safeSolution|safetyChecklist|tnk\.(?:luuYAnToan|anToanTruoc|anToanSau)|tnl\.(?:cauAnToan|hoiAnToan|chuAnToan)|batTatAnToan/.test(doc(f)));
+    k('B7 src/ (trừ tracNghiem.json) không còn anToan / safeSolution / safetyChecklist / luuYAnToan / anToanTruoc / anToanSau', con.length === 0, con.join(', '));
+    k('B7 hook không còn bai.anToan / batTatAnToan; màn làm bài không còn danh sách tình trạng', !/anToan|AnToan/.test(hook) && !/anToan|safetyChecklist|AnToan|chkopt/.test(doc('src/pages/TracNghiemLam.jsx')));
+  }
+
   console.log('Phần 1d — danh mục /admin (A5)');
   { const ND = await nap('src/noiDung/nd.js'); const nhom = await nap('src/noiDung/manNhom.js'); const { DANH_MUC } = await nap('src/noiDung/nd/index.js');
     const can = ['tnk.phuHopHoi', 'tnk.phuHopPhu', 'tnk.phuHopTren', 'tnk.phuHopDuoi', 'tnk.phuHopDaChon', 'tnk.phuHopDoi', 'hien.tnk.phuHop'];
@@ -157,6 +193,12 @@ const MON_QUAN = 'Thức uống gợi ý tại quán', NEN_CHON = 'Nên chọn',
     const coKhoa = (x) => man.includes(`'${x}'`) || man.includes(`"${x}"`);
     k('A5 màn kết quả đọc chữ qua nd() / <Chu k> và gắn data-nd (ndDau); không chữ cứng', ['tnk.phuHopHoi', 'tnk.phuHopPhu', 'tnk.phuHopTren', 'tnk.phuHopDuoi', 'tnk.phuHopDaChon', 'tnk.phuHopDoi', 'hien.tnk.phuHop'].every(coKhoa)
       && /ndHien\('hien\.tnk\.phuHop'\)/.test(man) && /ndDau\(NHAN_PHU_HOP\[gt\]\)/.test(man) && /ndDau\('tnk\.phuHopDoi'\)/.test(man) && /<Chu k="tnk\.phuHopHoi"/.test(man));
+    const bo = ['tnk.anToanTruoc', 'tnk.anToanSau', 'tnk.luuYAnToan', 'tnl.cauAnToan', 'tnl.hoiAnToan', 'tnl.chuAnToan'];
+    const g = (x) => DANH_MUC.find((m) => m.khoa === x);
+    k('B6 6 mục danh mục của phần đã bỏ (khung vàng, lưu ý an toàn, câu hỏi tình trạng) KHÔNG còn (không để khoá chết)', bo.every((x) => !g(x)), bo.filter(g).join(', '));
+    k('B6 "Nên hạn chế" (tnk.nenHanChe) vẫn còn — vẫn dùng cho gợi ý theo thể; tnk.luuYThuong còn', !!g('tnk.nenHanChe') && !!g('tnk.luuYThuong') && /tnk\.nenHanChe/.test(man));
+    k('B6 nhãn tnk.goiYTam đổi chữ cho khớp nội dung (không còn "Gợi ý tạm thời"), ngắn; tnl.cuoi = "Câu cuối"', !!g('tnk.goiYTam') && g('tnk.goiYTam').macDinh !== 'Gợi ý tạm thời' && g('tnk.goiYTam').macDinh.length > 0 && g('tnk.goiYTam').macDinh.length <= 20 && !!g('tnl.cuoi') && g('tnl.cuoi').macDinh === 'Câu cuối');
+    k('B6 mô tả mục tnl.cauHoi không còn nhắc "danh sách tình trạng đặc biệt"', !!g('tnl.cauHoi') && !/tình trạng đặc biệt/i.test(JSON.stringify(g('tnl.cauHoi'))));
     ND.datBanNoiDung && ND.datBanNoiDung(null);
   }
 
@@ -254,6 +296,17 @@ async function trinhDuyet(pw, luu, BAN) {
     k('K5 (Chromium) tab khác vừa lưu kết quả mới: câu trả lời về kết quả cũ KHÔNG gán cho kết quả mới (bản trên máy giữ nguyên, không phuHop)', sau.ngay === Y.ngay && sau.phuHop === undefined && sau.diem.kh === 10);
   });
 
+  // BẢN 2: bản lưu CŨ có anToan (khách làm bài trước 05.12) → mở lại: không khung vàng, không lời nhắc an toàn, gợi ý như mọi khách; đổi câu trả lời → ghi lại KHÔNG còn anToan.
+  await ca('ban-cu-co-an-toan', { luu: gieo({ ...BAN_LUU, anToan: ['Đang mang thai'], phuHop: 'tren80' }) }, async (t, mang, loi) => {
+    await vaoKetQua(t); await t.getByText('Bạn đã chọn: Trên 80%').waitFor({ timeout: 8000 });
+    const c = await chu(t);
+    k('B1/B4 (Chromium) bản cũ có anToan: KHÔNG khung vàng / "sơn tra" / "bác sĩ" / "Đang mang thai"; gợi ý theo thể hiện bình thường (Nên chọn, lưới món)', !DAU_AN_TOAN.some((x) => c.includes(x)) && !c.includes('Đang mang thai') && c.includes(NEN_CHON) && c.includes(MON_QUAN));
+    await t.getByText('Đổi', { exact: true }).click(); await t.getByRole('button', { name: DUOI }).click(); await cho(t);
+    const may = JSON.parse(await doc_(t, KHOA));
+    k('B4 (Chromium) đổi câu trả lời → ghi lại bản trên máy: phuHop = duoi80, trường anToan cũ BIẾN MẤT, điểm giữ nguyên', may.phuHop === 'duoi80' && !('anToan' in may) && may.diem.kh === 62 && may.khiHau === 'deu');
+    k('(Chromium) không lỗi trang', loi.length === 0, loi.join('|'));
+  });
+
   await ca('luu-tren80', { luu: gieo({ ...BAN_LUU, phuHop: 'tren80' }) }, async (t) => {
     await vaoKetQua(t); await t.getByText('Bạn đã chọn: Trên 80%').waitFor({ timeout: 8000 });
     const c = await chu(t);
@@ -274,8 +327,11 @@ async function trinhDuyet(pw, luu, BAN) {
       if (await t.getByText('Xem kết quả', { exact: true }).count()) break;
       await t.locator('.tc-opt').first().click(); await cho(t, 230);
     }
+    const cuoi = await chu(t);
+    k('B3 (Chromium) màn "Câu cuối": chỉ có câu chịu lạnh / nóng — không "Câu an toàn", không "mang thai", không danh sách tình trạng', cuoi.includes('Câu cuối') && cuoi.includes('Bạn chịu lạnh hay chịu nóng tốt hơn?') && !/Câu an toàn|mang thai|cho con bú|tình trạng nào dưới đây/.test(cuoi) && (await t.locator('.chkopt').count()) === 0);
     await t.getByText('Xem kết quả', { exact: true }).click();
     await t.getByText(HOI).waitFor({ timeout: 8000 });
+    { const kq = await chu(t); k('B1 (Chromium) kết quả vừa làm xong: không khung vàng / lời nhắc an toàn', !DAU_AN_TOAN.some((x) => kq.includes(x))); }
     k('K1 (Chromium) làm bài xong, kết quả CHƯA lưu: có câu hỏi, chưa gợi ý, chưa có gì trên máy', !(await chu(t)).includes(NEN_CHON) && (await doc_(t, KHOA)) === null);
     await t.getByRole('button', { name: DUOI }).click(); await cho(t);
     k('K1 (Chromium) chọn Dưới 80% khi chưa lưu: dòng "Bạn đã chọn", KHÔNG gợi ý; chưa ghi lên máy (chưa đồng ý lưu)', (await chu(t)).includes('Bạn đã chọn: Dưới 80%') && !(await chu(t)).includes(NEN_CHON) && (await doc_(t, KHOA)) === null);
