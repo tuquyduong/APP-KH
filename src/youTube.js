@@ -1,8 +1,9 @@
 // Video YouTube (KH-VIDEO-1 gộp vào KH-ND-2; quyết định chủ quán 04.12 18:35): link chủ quán dán ở /admin → mã 11 ký tự → ảnh bìa + link nhúng
 // youtube-nocookie (YouTube chỉ ghi nhận khi khách bấm phát), playsinline (không bung toàn màn trên iPhone), rel=0. Hàm thuần.
 
-// watch?v= (kể cả có tham số trước v), youtu.be/, shorts/ — tên miền youtube.com / www. / m. hoặc youtu.be, KHÔNG nhận tên miền khác.
-const DANG = /^(?:https?:\/\/)?(?:(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:[^#\s]*&)?v=|shorts\/)|youtu\.be\/)([\w-]{11})(?![\w-])/;
+// watch?v= (kể cả có tham số trước v), youtu.be/, shorts/, live/, embed/ — tên miền youtube.com (www. / m. / music.) hoặc youtu.be (www.), không phân biệt hoa thường;
+// KHÔNG nhận tên miền khác.
+const DANG = /^(?:https?:\/\/)?(?:(?:www\.|m\.|music\.)?youtube\.com\/(?:watch\?(?:[^#\s]*&)?v=|shorts\/|live\/|embed\/)|(?:www\.)?youtu\.be\/)([\w-]{11})(?![\w-])/i;
 
 /** Mã video 11 ký tự từ link; sai dạng → "" (không vẽ). */
 export function maYouTube(link) {
