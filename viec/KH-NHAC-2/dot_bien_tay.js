@@ -40,6 +40,11 @@ const TRINH_DUYET = [
   ['BV-TAT-KHONG-DUNG-TIENG-CHO-TRINH-DUYET', [[DNV, "dungTieng(); datDai(null); }}><Ico ten=\"close\"", "datDai(null); }}><Ico ten=\"close\""], [DNV, "dungTieng(); datDai(null); }} {...ndDau('dnv.xem')}", "datDai(null); }} {...ndDau('dnv.xem')}"]]],
   ['VS-KHONG-BAO-THIEU-TIENG-O-DAI', [[DNV, "datDai((d) => d && { ...d, thieu: co.thieu });", ';']]],
   ['VS-KHONG-HUY-LAN-LAP-KHI-GO-DAI', [[DNV, "document.removeEventListener('visibilitychange', hoi); dungTieng(); };", "document.removeEventListener('visibilitychange', hoi); };"], [DNV, "datDai(null); }} {...ndDau('dnv.xem')}", "datDai(null); }} {...ndDau('dnv.xem')}"], [DNV, "onClick={() => { dungTieng(); datDai(null); }}><Ico", "onClick={() => { datDai(null); }}><Ico"]]],
+  // soát vòng 1: rò micro / bấm đúp / xoá qua giao diện
+  ['VS-KHONG-CHONG-BAM-DUP-GHI-AM', [[TJ, '    if (dangXin.current || ghi.current) return; // đang chờ', '    // đang chờ']]],
+  ['VS-KHONG-NHA-MIC-KHI-GO-LUC-CHO-QUYEN', [[TJ, '    if (daGo.current) { r.huy(); return; }', '']]],
+  ['BV-GO-KHUNG-KHONG-HUY-BAN-GHI', [[TJ, 'daGo.current = true; if (ghi.current) ghi.current.huy();', 'daGo.current = true;']]],
+  ['VS-XOA-TIENG-KHONG-HOI-LAI', [[TJ, "    if (!hoiXoa) { datHoiXoa(true); return; }\n", '']]],
   ['VS-PHAT-1-LAN-DU-LAN-2', [[TN, "const lich = lichLap(lan);", "const lich = lichLap(1);"]]],
 ];
 

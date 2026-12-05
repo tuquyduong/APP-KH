@@ -122,19 +122,22 @@ export async function batDauGhiAm(khiXong) {
   may.onerror = () => { daHuy = true; clearTimeout(hen); nhaMic(); khiXong({ loi: 'LOI' }); };
   const dung = () => { if (may.state !== 'inactive') may.stop(); };
   hen = setTimeout(dung, TIENG_TOI_DA_GIAY * 1000);
-  may.start();
+  try { may.start(); } catch { clearTimeout(hen); nhaMic(); return { loi: 'LOI' }; } // không bắt đầu được → nhả micro ngay, không để bộ hẹn 25 giây treo
   return { dung, huy: () => { daHuy = true; dung(); clearTimeout(hen); nhaMic(); } };
 }
 
 // ----- phát -----
 /** Phát `blob` `lan` lần (1–3), cách nhau 30 giây kể từ lúc bắt đầu lần trước. Trả { tat() } — dừng NGAY và huỷ các lần còn lại. Trình duyệt chặn phát → bỏ qua lặng lẽ. */
+let amChung = null; // MỘT phần tử audio dùng lại: lần phát đầu từ thao tác của khách (Nghe thử) "mở khoá" cho các lần tự phát sau (iOS Safari chặn phát khi không có thao tác)
 export function phatTieng(blob, lan) {
-  const url = URL.createObjectURL(blob), am = new Audio(url), hen = [];
+  const url = URL.createObjectURL(blob), hen = [];
+  const am = amChung || (amChung = new Audio());
+  am.src = url;
   let tatRoi = false;
   const tat = () => {
     if (tatRoi) return;
     tatRoi = true; hen.forEach(clearTimeout);
-    try { am.pause(); } catch { /* không có gì để dừng */ }
+    if (am.src === url) { try { am.pause(); } catch { /* không có gì để dừng */ } } // lần phát mới hơn đã dùng chung phần tử → không dừng nhầm
     URL.revokeObjectURL(url);
   };
   const lich = lichLap(lan);

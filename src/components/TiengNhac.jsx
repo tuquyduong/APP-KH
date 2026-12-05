@@ -15,10 +15,14 @@ export default function TiengNhac({ tieng, datTieng }) {
   const [pha, datPha] = useState('nghi'); // 'nghi' | 'ghi' | 'dat' (đã ghi, chờ đặt tên)
   const [ban, datBan] = useState(null), [ten, datTen] = useState(''), [tb, datTb] = useState({ chu: '', loi: false });
   const [hoiXoa, datHoiXoa] = useState(false);
-  const ghi = useRef(null), nghe = useRef(null), soTieng = useRef(0);
+  const ghi = useRef(null), nghe = useRef(null), soTieng = useRef(0), dangXin = useRef(false), daGo = useRef(false);
   soTieng.current = ds.length;
   const lamMoi = () => dsTieng().then((x) => { datDs(x); datDaTai(true); });
-  useEffect(() => { lamMoi(); return () => { if (ghi.current) ghi.current.huy(); if (nghe.current) nghe.current.tat(); }; }, []);
+  useEffect(() => {
+    daGo.current = false;
+    if (ndHien('hien.kh.ghiAm') && ghiAmDuocPhep()) lamMoi(); // khối ẩn thì không mở kho
+    return () => { daGo.current = true; if (ghi.current) ghi.current.huy(); if (nghe.current) nghe.current.tat(); };
+  }, []);
   if (!ndHien('hien.kh.ghiAm') || !ghiAmDuocPhep()) return null;
 
   const bao = (chu, loi = false) => datTb({ chu, loi });
@@ -29,10 +33,14 @@ export default function TiengNhac({ tieng, datTieng }) {
     datBan(kq); datTen(nd('tieng.tenMau', { so: soTieng.current + 1 })); datPha('dat'); bao('');
   };
   const ghiAm = async () => {
+    if (dangXin.current || ghi.current) return; // đang chờ hộp xin quyền / đang ghi: bấm thêm không mở micro lần nữa
     if (ds.length >= TIENG_TOI_DA) { bao(nd('tieng.daDay', { so: TIENG_TOI_DA }), true); return; }
     dungNghe(); bao('');
+    dangXin.current = true;
     const r = await batDauGhiAm(khiXong);
-    if (r.loi) { bao(nd(r.loi === 'TU_CHOI' ? 'tieng.tuChoi' : 'tieng.loiGhi'), true); return; }
+    dangXin.current = false;
+    if (r.loi) { if (!daGo.current) bao(nd(r.loi === 'TU_CHOI' ? 'tieng.tuChoi' : 'tieng.loiGhi'), true); return; }
+    if (daGo.current) { r.huy(); return; } // khung đã đóng trong lúc chờ khách bấm "Cho phép": nhả micro ngay
     ghi.current = r; datPha('ghi');
   };
   const luu = async () => {
