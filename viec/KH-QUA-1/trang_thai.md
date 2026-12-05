@@ -167,4 +167,4 @@ BÀI HỌC:
     (`dongMot` gộp hai nhánh nạp / quà của `tenGui` / `khoaTenGui`). Đây lại là code nắn theo bài đọc chữ nguồn — xem Bài học.
   - `thu_KHDOI1` K8 ghim `DA_HEN_POS` ĐÚNG 6 cửa, trái phiếu A1 (thêm 3 cửa) → sửa bài cũ thành 9 cửa: ĐỎ trên gốc (63·1), xanh sau vá (64·0 / 182·0), `SỐ CA` đã ghi.
 - Không làm (ghi lại): chuyển `cuaTheQua` sang `src/duLieuKhach.js` (tệp ngoài Phạm vi); đổi khoá `gc.tt.<trạng thái>` (đổi khoá danh mục = mất bản sửa ở /admin nếu đã có; tiền tố trùng không gây lỗi);
-  bỏ `soDu` (bài thử A4 dùng — giữ để khi POS chốt \"số dư mới\" thì hiện); `gc-vao` là móc bài thử như `nut-dat` của App.
+  bỏ `soDu` (bài thử A4 dùng — giữ để khi POS chốt "số dư mới" thì hiện); `gc-vao` là móc bài thử như `nut-dat` của App.
