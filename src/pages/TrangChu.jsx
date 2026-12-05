@@ -14,6 +14,7 @@ import OGioVang from '../components/OGioVang.jsx';
 import { IcoVe } from '../components/BieuTuong.jsx';
 import OKeHoach from '../components/OKeHoach.jsx';
 import KhoaTienIch from '../components/KhoaTienIch.jsx';
+import DaiCaiApp from '../components/DaiCaiApp.jsx';
 import { dungKeHoach } from '../components/dungKeHoach.js';
 import { homNayTuGio, ngayChuoi } from '../kehoach.js';
 import { viecNgay, quaHan } from '../kehoachLap.js';
@@ -52,6 +53,7 @@ function DauChung({ chao, moQR, the, ke, nhac }) {
         </div>
         <div className="topbar-right"><NutQR moQR={moQR} /></div>
       </div>
+      <DaiCaiApp />
       <div className="top-row">{ndHien('hien.home.member') && the}{ndHien('hien.home.cal') && ke}</div>
       {nhac}
     </>
