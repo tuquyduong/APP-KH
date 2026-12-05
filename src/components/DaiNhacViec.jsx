@@ -5,6 +5,7 @@ import { taoDuongDan } from '../duongDan.js';
 import { mocNhacTrong, phutTuGio, chuoiJd, dmNgan } from '../kehoachLap.js';
 import { bangCoNhac, homNayTuGio } from '../kehoach.js';
 import { Ico } from './BieuTuong.jsx';
+import { chonTiengPhat, docTieng, dsTieng, phatTieng } from '../tiengNhac.js';
 import { nd, ndPhan, ndDau } from '../noiDung/nd.js';
 import '../giaoDien/bao_don.css';
 
@@ -16,6 +17,18 @@ export default function DaiNhacViec({ san, moNgay }) {
   const [dai, datDai] = useState(null);
   const truoc = useRef(phutTuGio(bayGio())), daBao = useRef(new Set()), mayBang = useRef(bang);
   mayBang.current = bang;
+  const tiengPhat = useRef(null), luot = useRef(0);
+  // Tiếng nhắc tự ghi âm (KH-NHAC-2): dải đóng (Tắt / Xem) hoặc gỡ (đăng xuất, hết phiên) → dừng NGAY và huỷ các lần lặp còn lại
+  const dungTieng = () => { luot.current++; if (tiengPhat.current) { tiengPhat.current.tat(); tiengPhat.current = null; } };
+  const phatTiengViec = async (tieng) => {
+    dungTieng();
+    const lanNay = luot.current;
+    const co = chonTiengPhat(tieng, (await dsTieng()).map((t) => t.id));
+    if (lanNay !== luot.current) return; // đã Tắt / có mốc mới trong lúc đọc kho
+    if (!co.phat) { if (co.thieu) datDai((d) => d && { ...d, thieu: co.thieu }); return; } // thiếu tệp (máy mới / đã xoá) → vẫn nhắc bằng Chuông của App + báo
+    const t = await docTieng(tieng.id);
+    if (lanNay === luot.current && t && t.blob) tiengPhat.current = phatTieng(t.blob, tieng.lan);
+  };
   useEffect(() => {
     const hoi = () => {
       const nay = phutTuGio(bayGio());
@@ -26,20 +39,22 @@ export default function DaiNhacViec({ san, moNgay }) {
       if (moi.length) {
         const x = moi[moi.length - 1];
         datDai({ di: moi.length > 1 ? null : tienIchCuaNhac(x.v), ngay: chuoiJd(x.j), chu: moi.length > 1 ? nd('dnv.nhieu', { so: moi.length, tieu: x.v.tieu }) : `${x.v.tieu} (${x.v.gio || dmNgan(x.j)})` });
+        const coTieng = moi.filter((m) => m.v.tieng).pop();
+        if (coTieng) phatTiengViec(coTieng.v.tieng); else dungTieng();
         if (navigator.vibrate) { try { navigator.vibrate([200, 100, 200]); } catch { /* máy không cho rung */ } }
       }
     };
     const id = setInterval(hoi, GIAY_HOI * 1000);
     document.addEventListener('visibilitychange', hoi);
-    return () => { clearInterval(id); document.removeEventListener('visibilitychange', hoi); };
+    return () => { clearInterval(id); document.removeEventListener('visibilitychange', hoi); dungTieng(); };
   }, []);
   if (!dai) return null;
   return (
     <div className="nt-state on bao-don dai-nhac" role="status">
       <Ico ten="bell" s={18} />
-      <div {...ndDau('dnv.nhac')}>{ndPhan('dnv.nhac', { chu: dai.chu })}</div>
-      <button type="button" className="bao-don-xem" onClick={() => { if (dai.di) diDen(taoDuongDan('tienich', { tienich: dai.di })); else { datNgayMo(dai.ngay, true); moNgay(); } datDai(null); }} {...ndDau('dnv.xem')}>{nd('dnv.xem')}</button>
-      <button type="button" className="bao-don-tat" aria-label={nd('dnv.tat')} {...ndDau('dnv.tat')} onClick={() => datDai(null)}><Ico ten="close" s={14} /></button>
+      <div {...ndDau('dnv.nhac')}>{ndPhan('dnv.nhac', { chu: dai.chu })}{dai.thieu && <small className="dai-nhac-thieu" {...ndDau('kh.tieng.thieu')}>{nd('kh.tieng.thieu', { ten: dai.thieu })}</small>}</div>
+      <button type="button" className="bao-don-xem" onClick={() => { if (dai.di) diDen(taoDuongDan('tienich', { tienich: dai.di })); else { datNgayMo(dai.ngay, true); moNgay(); } dungTieng(); datDai(null); }} {...ndDau('dnv.xem')}>{nd('dnv.xem')}</button>
+      <button type="button" className="bao-don-tat" aria-label={nd('dnv.tat')} {...ndDau('dnv.tat')} onClick={() => { dungTieng(); datDai(null); }}><Ico ten="close" s={14} /></button>
     </div>
   );
 }

@@ -31,6 +31,15 @@
 .bn-den input{ margin-top:4px; }
 .bn-cuoi{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
 .bn-cuoi small{ font-size:11px; color:var(--muted); }
+/* KH-NHAC-2 — khối "Tiếng nhắc" trong khung Hẹn giờ nhắc (chọn Chuông của App / tiếng tự ghi âm). Chỉ dùng biến + màu đã có ở trên (K9). */
+.bn-tieng{ margin-top:10px; padding-top:10px; border-top:1px solid var(--line); }
+.bn-tieng h4{ font-size:11.5px; font-weight:700; color:var(--muted); margin:0 0 6px; }
+.bn-tieng input{ width:100%; border:1px solid var(--line); border-radius:12px; padding:9px 12px; font-family:inherit; font-size:13px; background:var(--white); outline:none; color:var(--ink); margin-bottom:8px; }
+.bn-tieng .bn-hanh{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:8px; }
+.bn-tieng small{ display:block; font-size:11px; color:var(--muted); margin-top:4px; }
+.bn-tieng .bn-chips small{ margin:0; }
+.bn-tieng small.bn-loi{ color:#AB3F37; font-weight:700; }
+.dai-nhac .dai-nhac-thieu{ display:block; font-size:11.5px; opacity:.85; }
 .bn-xong, .bn-phu{ border:none; font:inherit; font-size:12.5px; font-weight:700; padding:8px 14px; border-radius:12px; cursor:pointer; background:var(--cream); color:var(--pink-dark); }
 .bn-xong{ background:var(--pink-dark); color:#fff; }
 .bn-phu.bn-xoa{ color:#AB3F37; }
