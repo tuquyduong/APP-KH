@@ -238,4 +238,4 @@ BÀI HỌC:
 - Chạy lại `dot_bien.py` ở HEAD 5773bb7: 17/17 ĐỎ (số từng con ở bang_chung_do.txt). Bài trên gốc: 30·44 (Chromium), 3·11 (không trình duyệt).
 - Hồ sơ: bảng Chỗ vá (lối vào `!!mg.dl && !mg.chuaBat`, ô nhập `moNhan`), ghi `thu_KHNAP1` là bài cũ thứ 4 đỏ (sửa ở code 595e770), bỏ dòng "Chặn C1 / C5" cũ.
 - Không làm (ghi lại): ThanhToan ghi mệnh giá mới vào kho `cuaTheQua` — cùng khuôn gói nạp, không phải số dùng để trả tiền.
-- Từ vòng 2 không còn lỗi hành vi trong `src/`; không mở vòng soát 3 (các lỗi vòng 2 là thiếu ca K5 + hồ sơ, đã có bằng chứng chạy thật ở trên).
+- Vòng 2 không thấy lỗi hành vi mới trong `src/`; vẫn soát vòng 3 (vòng cuối theo `so_vong_sua_toi_da`) sau `--day-du` để kiểm phần sửa vòng 2.
