@@ -35,3 +35,13 @@ Bản 2 — 13 đột biến: BV-KHONG-NHAN-MA-AHAMOVE (bỏ nhánh `tenGiam`) �
 
 ## Soát kế hoạch (4 câu)
 Ngoài phạm vi? có (đã tách ra, ghi câu hỏi). Có cách ngắn hơn? đã chọn A mọi phần. Ca nghiệm thu chưa có bài thử? A3 + phần K1/K2 "nút" — chờ phạm vi. Đường song song sót? Giỏ hàng cùng BangTien (đã gồm).
+
+## BẢN 3 (05.12 15:40 — phiếu đã thêm `giaoHang.js`, `KhoiGiao.jsx`, `## Bài thử cũ sửa`) — làm nốt mục 1, mục 4, A3
+Đã đọc code thật: `giaoHang.js:33-36` (`docBaoPhi`), `:93-99` (`VIEC_LOI`, `viecLoiGiao`); `KhoiGiao.jsx:83-91` (`nhanLoi`), `:240-254` (hộp lỗi + nút `gh.veQuay`, hộp `.gh-phi`); `ThanhToan.jsx:70-71,271` (`loiGiao` gọi `kg.nhanLoi`; `veQuay={() => datChonGiao(false)}` — nút "Nhận tại quầy" CÓ SẴN, mọi lỗi báo phí / báo giá / đặt đơn đi cùng một `nhanLoi`); `nd/giaoHang.js:72,114-115`.
+| Phần | A — ít dòng | B | Chọn |
+|---|---|---|---|
+| Mục 1 (`AHAMOVE_KHOA_SAI`) | `VIEC_LOI.AHAMOVE_KHOA_SAI = 'quay'` (+1 mục) → `nhanLoi` đã boBaoPhi + hiện nút `gh.veQuay` + `veQuay` → `datChonGiao(false)` → báo giá lại; câu của App: trong `nhanLoi` đổi `chu: e.message` thành `e.code === 'AHAMOVE_KHOA_SAI' ? nd('loi.AHAMOVE_KHOA_SAI') : e.message` (+1 dòng); khoá `loi.AHAMOVE_KHOA_SAI` (sửa được) ở `nd/giaoHang.js` | thêm nhánh mã lỗi riêng + nút mới | **A** (~4 dòng; nút dùng lại — bản 3: "một tên cho một việc", chữ "Nhận tại quầy") |
+| Mục 4 (dòng nhỏ báo phí) | `docBaoPhi` đọc `giam_ma_ahamove` → `giamMaAhamove` (số nguyên dương, ngược lại null); `.gh-phi` thêm `<small>` khi có; khoá `gh.phi.giamMa` ("Mã Ahamove của quán giảm {so}") | tách component | **A** (~4 dòng) |
+Ca thử (thêm vào `thu_KHGIAO2.js`): `viecLoiGiao('AHAMOVE_KHOA_SAI') = 'quay'` và `AHAMOVE_LOI` vẫn `tinhLai` (K5); `docBaoPhi.giamMaAhamove` (số > 0 → giữ; null / 0 / âm / chuỗi / thiếu → null; trường cũ nguyên); khoá `loi.AHAMOVE_KHOA_SAI` + `gh.phi.giamMa` sửa được, đủ khuôn; Chromium: 502 `AHAMOVE_KHOA_SAI` → câu App (KHÔNG chữ POS), nút "Nhận tại quầy", bấm → chọn Lấy tại quầy + báo giá lại cách_nhan tại quầy; `AHAMOVE_LOI` vẫn lời POS + "Tính phí lại", không nút quầy; báo phí có `giam_ma_ahamove` 5.000 → dòng nhỏ "Mã Ahamove của quán giảm 5.000đ" (có `data-nd`), số `phi` hiện nguyên của POS, `null` / 0 → không dòng; 360 / 390 / 430 không tràn.
+Đột biến mới: BV-KHOA-SAI-KHONG-VE-QUAY (bỏ mục `VIEC_LOI`) · VS-KHOA-SAI-HIEN-CHU-POS (`nhanLoi` hiện `e.message`) · BV-BAO-PHI-KHONG-DOC-GIAM-MA (`docBaoPhi` không đọc) · VS-BAO-PHI-GIAM-MA-0 (hiện khi 0 / âm) · BV-DONG-NHO-KHONG-DATA-ND (bỏ `ndDau`) · VS-TRU-PHI-BAO-PHI (App trừ `phi` − `giamMa`).
+Chữ phiếu "Lấy tại quầy" trong CÂU báo lỗi khớp tên tuỳ chọn ở Thanh toán ("Lấy tại quầy"); NÚT dùng chữ sẵn "Nhận tại quầy" theo bản 3.
