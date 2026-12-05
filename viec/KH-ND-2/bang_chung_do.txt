@@ -18,10 +18,11 @@ KHONG_TRINH_DUYET=1: 26 đạt · 0 hỏng
 ## Bài thử cũ đổi theo (số ca với KHONG_TRINH_DUYET=1, code đã vá)
 - thu_KHUI2.js: D2 đọc nhu cầu từ nhu_cau[] POS (bỏ mon.js) — ĐỎ trên gốc (mon.js còn, locTheoNhuCau 3 tham số).
 - thu_KHADMIN1.js: F2 / D4 dùng home.banChay thay home.feat.mon — ĐỎ trên gốc (home.banChay chưa có → hopLe nổ).
-- thu_KHND3b.js, thu_KHNAP2.js: chỉ thêm nhu_cau[] POS vào món mẫu (trước nhu cầu đến từ mon.js) — XANH trên gốc (dữ liệu mẫu, không ca mới) → xin `## Bài thử cũ sửa` (trang_thai.md ## Câu hỏi).
+- thu_KHND3b.js, thu_KHNAP2.js, thu_KHND3a.js (vòng soát 1 — ca Chromium E1 chờ .need-grid): chỉ thêm nhu_cau[] POS vào món mẫu (trước nhu cầu đến từ mon.js) — XANH trên gốc (dữ liệu mẫu, không ca mới) → xin `## Bài thử cũ sửa` (trang_thai.md ## Câu hỏi).
 
 SỐ CA cong_cu/thu_KHND2.js: 26
 SỐ CA cong_cu/thu_KHUI2.js: 78
 SỐ CA cong_cu/thu_KHADMIN1.js: 86
 SỐ CA cong_cu/thu_KHND3b.js: 21
 SỐ CA cong_cu/thu_KHNAP2.js: 21
+SỐ CA cong_cu/thu_KHND3a.js: 73
