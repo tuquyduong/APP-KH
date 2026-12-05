@@ -10,7 +10,7 @@ import Man, { DauManCon } from '../components/Man.jsx';
 import TrangTai, { KhungLoi } from '../components/TrangTai.jsx';
 import { Ico } from '../components/BieuTuong.jsx';
 import HoaDonKhach, { DongTopping } from '../components/HoaDonKhach.jsx';
-import { toppingDong } from '../datDon.js';
+import { docSoQua, toppingDong } from '../datDon.js';
 import { docGiao } from '../giaoHang.js';
 import { nhanChip } from '../diaChiGiao.js';
 import { cauTienVe, docHoaDon, lyDoHuy, soDon, soHoan } from '../hoaDon.js';
@@ -70,6 +70,7 @@ export function ChiTietDon({ ma, lui, moVi }) {
               ))}
               <div className="summary-row total"><Chu k="dh.ct.tong" /><span {...ndDau('dh.tien')}>{dinhDangGia(don.tong)}</span></div>
             </>}
+            {docSoQua(don.tra_qua_chao_mung) > 0 && ndHien('hien.don.qua') && <div className="summary-row"><Chu k="vt.qua.daTra" /><span {...ndDau('dh.tien')}>{dinhDangGia(docSoQua(don.tra_qua_chao_mung))}</span></div>}
           </div>
         )}
       </TrangTai>

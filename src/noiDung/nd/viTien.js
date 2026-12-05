@@ -2,7 +2,7 @@
 // chủ quán duyệt 16.11). Khuôn mục và luật: src/noiDung/nd.js (CLAUDE.md §11). Tên gói, số tiền, số dư, ghi chú dòng ví → mục KHOÁ `pos`.
 // Không import tệp nào nhập src/dinhDang.js (vòng nạp — bài thử thu_KHND3a canh).
 
-const V = 'Ví của tôi', G = 'Bảng chọn gói nạp', T = 'Thanh toán nạp', D = 'Đã nạp (Theo dõi đơn chỉ nạp)', U = 'Ưu đãi', Q = 'Bảng Quà chào mừng';
+const V = 'Ví của tôi', G = 'Bảng chọn gói nạp', T = 'Thanh toán nạp', D = 'Đã nạp (Theo dõi đơn chỉ nạp)', U = 'Ưu đãi', Q = 'Bảng Quà chào mừng', QD = 'Quà chào mừng ở đơn';
 const chu = (khoa, ten, macDinh, them = {}, man = V) => ({ khoa, man, ten, loai: 'chu', macDinh, ...them });
 const hien = (khoa, ten, man = V) => ({ khoa, man, ten: `Hiện khối: ${ten}`, loai: 'battat', macDinh: true });
 const khoa = (k, ten, khoaBoi, chiDuong, man = V) => ({ khoa: k, man, ten, khoaBoi, chiDuong });
@@ -47,6 +47,10 @@ export const VI_TIEN = [
   chu('vt.qua.bang.xem', 'Nút chính', 'Xem ví', {}, Q),
   chu('vt.qua.bang.sau', 'Nút phụ', 'Để sau', {}, Q),
   hien('hien.vi.quaBao', 'bảng báo Quà chào mừng lần đầu', Q),
+  // Quà chào mừng ở Thanh toán + đơn (KH-VI-2b, bản hẹn POS VI-QUA-2) — số tiền do POS trả (khoá chỗ POS sẵn có của từng màn)
+  chu('tt.qua.tra', 'Thanh toán, trả bằng tài khoản: dòng quà sẽ trừ (số tiền hiện sau chữ này, có dấu −)', 'Trả bằng Quà chào mừng', {}, QD),
+  chu('vt.qua.daTra', 'Theo dõi đơn + Chi tiết đơn: dòng phần đơn đã trả bằng quà (số tiền hiện sau chữ này)', 'Đã trả bằng Quà chào mừng', {}, QD),
+  hien('hien.don.qua', 'dòng Quà chào mừng ở Thanh toán, Theo dõi đơn, Chi tiết đơn', QD),
   // Bảng chọn gói
   chu('vt.goi.tieuDe', 'Tiêu đề bảng', 'Chọn gói nạp', {}, G),
   chu('vt.goi.phu', 'Dòng phụ dưới tiêu đề', 'Tiền vào ví ngay khi quán nhận được chuyển khoản.', {}, G),

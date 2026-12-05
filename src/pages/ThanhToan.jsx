@@ -15,7 +15,7 @@ import {
   KHOA_DON_GUI, banGhiGui, canGuiLai, chanBoiBanGhi, conChuaRo, cachTraDuoc, dungViCho, chanDatGio, docBaoGia, laLoiNap, laLoiThe, maDonDaTra, docGuiDo, ghiGuiDo, guiDonAnToan, huyDon, khoaGui, taoKhoaGui, thanDatDon, viThieu,
 } from '../datDon.js';
 import { DAT_ONLINE } from '../noiDung/caiDat.js';
-import { nd, ndDau, ndPhan } from '../noiDung/nd.js';
+import { nd, ndDau, ndHien, ndPhan } from '../noiDung/nd.js';
 import { docDungVi, ghiDungVi } from '../luuMay.js';
 import { dungBaoGia } from '../dungDatDon.js';
 import Man, { DauManCon } from '../components/Man.jsx';
@@ -294,6 +294,10 @@ export default function ThanhToan({ gio: gioCa, the, nap, ds, maGiam, vouchers, 
 
       {nhacQua && !khongBan && <Chu k="tt.qua.nhac" as="div" className="vt-luat" />}
       {!khongBan && !cheDoNap && <BangTien bg={bg} loi={loi} bgCu={bgCu} dangTinh={dangTinh} tenMon={tenMon} phiChu={giao && kg.bp && kg.bp.km !== null ? nd('gh.tien.phi', { km: dinhDangKm(kg.bp.km) }) : ''} />}
+      {/* VI-QUA-2: số quà POS SẼ trừ khi trả bằng tài khoản (vi / vi_qr), lấy từ báo giá đã có — đổi cách trả không gọi lại. App không trừ, không đổi tổng. */}
+      {!khongBan && !cheDoNap && bg && cachTra !== 'qr' && bg.quaDung > 0 && ndHien('hien.don.qua') && (
+        <div className="card bang-tien"><div className="summary-row discount"><Chu k="tt.qua.tra" /><span {...ndDau('gio.tien')}>−{dinhDangGia(bg.quaDung)}</span></div></div>
+      )}
       {!cheDoThe && !cheDoNap && bg && bg.voucherLoi.length > 0 && (
         <div className="vc-chua"><Chu k="tt.vc.chua" as="div" className="vc-chua-t" />{bg.voucherLoi.map((x) => <div key={x.ma} className="vc-loi" {...ndDau('tt.vc.dong')}>{ndPhan('tt.vc.dong', { ma: x.ma, loi: <span key="loi" {...ndDau('gio.vc.loi')}>{x.error}</span> })}</div>)}</div>
       )}
