@@ -30,7 +30,7 @@
 .dy-man h1, .xtk-xong h1{ font-size:20px; font-weight:800; color:var(--pink-deep); margin:0 0 12px; text-align:center; }
 .dy-man p, .xtk-xong p{ font-size:14px; line-height:1.6; color:var(--ink); margin:0 0 14px; text-align:center; }
 .dy-doc{ display:block; margin:0 auto 6px; }
-.dy-man .checkout-btn, .dy-man .ghost-btn{ justify-content:center; margin-top:10px; padding:15px; font-size:14px; border-radius:14px; }
+.dy-man .checkout-btn, .dy-man .ghost-btn{ display:flex; align-items:center; justify-content:center; box-sizing:border-box; min-height:48px; margin-top:10px; padding:0 20px; font-size:14px; font-weight:600; border-radius:14px; }
 .dy-phu{ font-size:12px; color:var(--muted); text-align:center; line-height:1.5; margin:8px 4px 0; }
 .dy-loi, .xtk-loi{ margin-top:10px; }
 

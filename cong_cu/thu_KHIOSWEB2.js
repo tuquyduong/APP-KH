@@ -23,6 +23,7 @@ const thu = async (ten, f) => { try { const [dung, them] = [].concat(await f());
 
 const SDT = '0909123456';
 const MK = 'traSen2026';
+const MA = '482916'; // mã Zalo giả — khác đuôi số điện thoại để phép kiểm "không lưu mã" không bắt nhầm
 const PIN_SHA = 'b4acdb0e8e3fbd6afa47612982d1c040c448c6cbc23dd64007e74b1e87f0a600';
 const TEP_CS = 'src/noiDung/coDinh/chinh_sach_v1.md';
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
@@ -161,7 +162,7 @@ if (require.main === module) (async () => {
   k('B6 App.jsx: xoá xong = dangXuat() + xoaSdtMay() + cờ daXoa (không viết quy tắc xoá mới); màn "Đã xoá" là lớp phủ của App', /const xoaXongTK = \(\) => \{ dangXuat\(\); xoaSdtMay\(\); datDaXoa\(true\); \}/.test(app) && /\{daXoa && <DaXoaTaiKhoan ve=\{\(\) => datDaXoa\(false\)\} \/>\}/.test(app));
   k('C5 App.jsx: "Để sau" = dangXuat() rồi vào Menu, KHÔNG xoaSdtMay (giữ số máy nhớ)', /const deSauDongY = \(\) => \{ dangXuat\(\); thay\(taoDuongDan\('menu'\)\); \}/.test(app) && !/deSauDongY[^\n]*xoaSdtMay/.test(app));
   const mdy = doc('src/components/ManDongY.jsx');
-  k('C4 ManDongY.jsx: nút chính "Đồng ý và tiếp tục" + nút phụ "Để sau" CÙNG cỡ (ghost-btn ép cùng padding / cỡ chữ), KHÔNG ô đánh dấu, đường dẫn đọc chính sách mở bảng nổi', /dy\.dongY/.test(mdy) && /dy\.deSau/.test(mdy) && !/type="checkbox"/.test(mdy) && /dy\.doc/.test(mdy) && /<BangNoi/.test(mdy) && /\.dy-man \.checkout-btn, \.dy-man \.ghost-btn\{[^}]*padding:15px; font-size:14px/.test(docTho('src/giaoDien/chinh_sach.css')));
+  k('C4 ManDongY.jsx: nút chính "Đồng ý và tiếp tục" + nút phụ "Để sau" CÙNG cỡ (ghost-btn ép cùng padding / cỡ chữ), KHÔNG ô đánh dấu, đường dẫn đọc chính sách mở bảng nổi', /dy\.dongY/.test(mdy) && /dy\.deSau/.test(mdy) && !/type="checkbox"/.test(mdy) && /dy\.doc/.test(mdy) && /<BangNoi/.test(mdy) && /\.dy-man \.checkout-btn, \.dy-man \.ghost-btn\{[^}]*min-height:48px[^}]*font-size:14px/.test(docTho('src/giaoDien/chinh_sach.css')));
   k('C5 ManDongY.jsx: POST /toi/dong-y gửi PHIEN_BAN_CHINH_SACH, ghi số vào bản /toi đang nhớ bằng gopToi (không tải lại App)', /dongYChinhSach\(PHIEN_BAN_CHINH_SACH\)/.test(mdy) && /gopToi\(cuaToi, \{ dong_y_phien_ban:/.test(mdy));
 
   // ── C6 / E danh mục + chữ cứng + CSS ──
@@ -228,7 +229,7 @@ async function giaPos(ctx, M) {
     if (duong === '/toi/xoa-tai-khoan' && pt === 'POST') {
       if (M.treXoa) await new Promise((x) => setTimeout(x, M.treXoa));
       if (than.xac_nhan !== 'XOA') return loi(400, 'XAC_NHAN_SAI');
-      if (M.coMk ? than.mat_khau !== MK : than.ma !== '123456') return loi(400, M.coMk ? 'MAT_KHAU_SAI' : 'MA_SAI');
+      if (M.coMk ? than.mat_khau !== MK : than.ma !== MA) return loi(400, M.coMk ? 'MAT_KHAU_SAI' : 'MA_SAI');
       M.tok.clear(); M.daXoa = true;
       return json(200, { success: true, da_xoa: true });
     }
@@ -278,18 +279,18 @@ async function trinhDuyet(pw) {
       await giaPos(a.ctx, M);
       await f({ ...a, M });
       const s = await a.t.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage })).catch(() => '');
-      k(`Cấm [${ten}] không có mật khẩu / mã xác nhận trong localStorage / sessionStorage`, ![MK, '123456'].some((x) => s.includes(x)));
+      k(`Cấm [${ten}] không có mật khẩu / mã xác nhận trong localStorage / sessionStorage`, ![MK, MA].some((x) => s.includes(x)));
     }));
   };
   const kho = (t, x) => t.evaluate((kh) => localStorage.getItem(kh), x);
   const url = (t) => { const u = new URL(t.url()); return u.pathname + u.search; };
   const goiCua = (M, d, pt) => M.goi.filter((g) => g.duong === d && (!pt || g.pt === pt));
-  const kieu = (t, sel, tt) => t.locator(sel).first().evaluate((e, x) => getComputedStyle(e)[x], tt);
+  const kieu = (t, sel, tt) => t.locator(sel).first().evaluate((e, x) => getComputedStyle(e)[x], tt, { timeout: 3000 }).catch((e) => { throw new Error(`không đọc được kiểu ${tt} của "${sel}": ${String(e.message).split('\n')[0]}`); });
   const dem = (t, sel) => t.locator(sel).count();
   const hien = async (t, sel) => (await t.locator(sel).count()) > 0 && await t.locator(sel).first().isVisible();
   const quaMa = async (t) => {
     await t.getByText('Nhận mã qua Zalo', { exact: true }).first().click();
-    await t.waitForSelector('#login #ma'); await t.fill('#login #ma', '123456');
+    await t.waitForSelector('#login #ma'); await t.fill('#login #ma', MA);
     await t.locator('#login .checkout-btn', { hasText: 'Xác nhận' }).click();
   };
   const KHUNG = [360, 390, 430];
@@ -363,8 +364,8 @@ async function trinhDuyet(pw) {
     await t.waitForSelector('#account .acc-it');
     const hang = t.locator('#account .acc-it', { hasText: 'Chính sách riêng tư' });
     k('A4 Tài khoản: dòng "Chính sách riêng tư" hiện kể cả khi quán chưa khai số liên hệ (không có dòng Hỗ trợ)', (await hang.count()) === 1 && (await dem(t, '#account .acc-it:has-text("Hỗ trợ")')) === 0);
-    const t1 = await t.evaluate(() => [...document.querySelectorAll('#account .acc-it, #account .acc-out, #account .xtk-lien')].map((e) => e.className.split(' ')[0] + ':' + e.textContent.trim().slice(0, 16)));
-    k('B1 Tài khoản: "Đăng xuất" rồi chữ nhỏ nhạt "Xoá tài khoản" ngay dưới; dòng Chính sách nằm trước Đăng xuất', t1.slice(-3).join('|') === 'menu-item:Chính sách riêng tư|acc-out:Đăng xuất|xtk-lien:Xoá tài khoản' && parseFloat(await kieu(t, '#account .xtk-lien', 'fontSize')) <= 13, t1.join('|'));
+    const t1 = await t.evaluate(() => [...document.querySelectorAll('#account .acc-it, #account .acc-out, #account .xtk-lien')].map((e) => e.className.split(' ')[0] + ':' + (e.querySelector('.t b, b') || e).textContent.trim().slice(0, 40)));
+    k('B1 Tài khoản: "Đăng xuất" rồi chữ nhỏ nhạt "Xoá tài khoản" ngay dưới; dòng Chính sách nằm trước Đăng xuất', /^menu-item:Chính sách riêng tư\|acc-out:Đăng xuất\|xtk-lien:Xoá tài khoản$/.test(t1.slice(-3).join('|')) && parseFloat(await kieu(t, '#account .xtk-lien', 'fontSize')) <= 13, t1.join('|'));
     await hang.click();
     k('A4 bấm → trang chính sách (có thanh tab, đủ chữ); nút lùi về Tài khoản', await doi(t, async () => url(t) === '/chinh-sach-rieng-tu') && (await doi(t, async () => (await dem(t, '#chinhsach h2')) === 12)));
     await t.locator('#chinhsach .back-btn').click();
@@ -538,11 +539,11 @@ async function trinhDuyet(pw) {
     k('B4 đánh dấu + 5 số → nút xoá còn mờ', await nut.isDisabled());
     await t.getByText('Gửi mã xác nhận', { exact: true }).click();
     k('B4 "Gửi mã xác nhận" → POST /dang-nhap/xin-ma với SĐT của CHÍNH khách; có dòng báo đã gửi và đếm ngược gửi lại', await doi(t, async () => goiCua(M, '/dang-nhap/xin-ma').length === 1) && goiCua(M, '/dang-nhap/xin-ma')[0].than.sdt === SDT && await doiChu(t, '#xoatk .otp-s', /Zalo|quầy/) && /Gửi lại mã/.test(await chu(t, '#xoatk .ghost-btn')) && await t.locator('#xoatk .ghost-btn').isDisabled());
-    await ma.fill('123456');
+    await ma.fill(MA);
     k('B4 đủ 6 số + đã đánh dấu → nút xoá bấm được', !(await nut.isDisabled()));
     await nut.click();
     await t.waitForSelector('.xtk-xong');
-    k('B4/B6 thân gửi { xac_nhan: "XOA", ma: "123456" } (không mat_khau); xoá xong → màn "Đã xoá tài khoản"', JSON.stringify(goiCua(M, '/toi/xoa-tai-khoan')[0].than) === JSON.stringify({ xac_nhan: 'XOA', ma: '123456' }) && (await kho(t, 'kh_token')) === null);
+    k('B4/B6 thân gửi { xac_nhan: "XOA", ma: "123456" } (không mat_khau); xoá xong → màn "Đã xoá tài khoản"', JSON.stringify(goiCua(M, '/toi/xoa-tai-khoan')[0].than) === JSON.stringify({ xac_nhan: 'XOA', ma: MA }) && (await kho(t, 'kh_token')) === null);
   });
   them('xoa-tk-ma-sai', { rong: 390 }, { coMk: false, xoaTruoc: XOA_RONG }, async ({ t, M }) => {
     await toXoa(t);
