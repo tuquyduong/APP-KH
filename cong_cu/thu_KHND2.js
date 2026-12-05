@@ -123,6 +123,12 @@ const BAN_ND = { so_ban: 7, gia_tri: { 'mon.chiTiet': CHI_TIET, 'guide.ds': GUID
     const lot = xau.filter((u) => Y.maYouTube(u) !== '');
     return [lot.length === 0, J(lot)];
   });
+  await thu('A4 maYouTube: live/ · embed/ · music. · www.youtu.be · chữ hoa ở tên miền → mã 11 ký tự (chủ quán dán link nào của YouTube cũng nhận)', () => {
+    const tot = [`https://www.youtube.com/live/${ID}?si=x`, `https://www.youtube.com/embed/${ID}`, `https://music.youtube.com/watch?v=${ID}`, `https://www.youtu.be/${ID}`,
+      `HTTPS://WWW.YOUTUBE.COM/watch?v=${ID}`, `https://YouTu.be/${ID}`];
+    const sai = tot.filter((u) => Y.maYouTube(u) !== ID);
+    return [sai.length === 0, J(sai)];
+  });
   k('A4 linkNhung: youtube-nocookie.com/embed, playsinline=1, rel=0, modestbranding=1, autoplay=1 (chỉ dựng sau khi bấm)',
     Y.linkNhung && Y.linkNhung(ID) === `https://www.youtube-nocookie.com/embed/${ID}?playsinline=1&rel=0&modestbranding=1&autoplay=1`, Y.linkNhung && Y.linkNhung(ID));
   k('A4 anhBia: https://i.ytimg.com/vi/<mã>/hqdefault.jpg', Y.anhBia && Y.anhBia(ID) === `https://i.ytimg.com/vi/${ID}/hqdefault.jpg`);
@@ -137,6 +143,15 @@ const BAN_ND = { so_ban: 7, gia_tri: { 'mon.chiTiet': CHI_TIET, 'guide.ds': GUID
     return [J(r.map((x) => [x.mon.ma, x.gia, x.giaUuDai, x.hang, x.tiet])) === J([['CF', 30000, 20000, 'Vàng', 10000], ['TPN', 45000, 40000, 'Vàng', 5000], ['DN', 50000, 45000, 'Vàng', 5000]])
       && nhieu.length === 5 && nhieu[0].mon.ma === 'M7' && J(P.uuDaiNhieuNhat(MENU, [])) === '[]', J(r.map((x) => x.mon.ma))];
   });
+
+  await thu('Ưu đãi D5: món đang Giờ vàng (boMa) bỏ khỏi Ưu đãi; giá thường 0 / giá hạng âm → không có', () => {
+    const hang = [{ id: 2, ten: 'Vàng' }];
+    const r = P.uuDaiNhieuNhat([...MENU, MON('Z0', 'Giá 0', { gia: 0, gia_hang: [{ hang_id: 2, gia: -5 }] }), MON('Z1', 'Âm', { gia: 20000, gia_hang: [{ hang_id: 2, gia: -1000 }] })], hang, new Set(['CF']));
+    return [J(r.map((x) => x.mon.ma)) === J(['TPN', 'DN']), J(r.map((x) => x.mon.ma))];
+  });
+  const csb = docTho('src/components/CheDoSuaBang.jsx');
+  k('A3 mon.chiTiet.gioi_thieu là "doan" (nhiều dòng) và bảng sửa /admin vẽ ô nhiều dòng (textarea) cho trường "doan" của danh sách',
+    (m3('mon.chiTiet').truong || {}).gioi_thieu === 'doan' && /truong\[t\] === 'doan'[\s\S]{0,80}<textarea/.test(csb), (m3('mon.chiTiet').truong || {}).gioi_thieu);
 
   // ── A5 ──
   const sp = C.CAN_TU_POS.find((x) => x.ma === 'menu_sp');
@@ -240,6 +255,8 @@ async function trinhDuyet(pw) {
       await chup(t, `trang-chu-uu-dai_${rong}`);
       await dong.first().click();
       k(`Ưu đãi [${rong}] chạm dòng → Trang món`, await doi(t, async () => /Cà Phê Đen/.test(await chu(t, '.detail-name'))));
+      await mo(t, '/trangchu');
+      k(`Ưu đãi [${rong}] mở lại Trang chủ vẫn ở "Ưu đãi nhiều nhất" (nhớ trên máy như demo)`, await doi(t, async () => (await t.locator('.hseg button.on').count()) === 1 && (await t.locator('.hseg button.on').innerText()) === 'Ưu đãi nhiều nhất' && (await t.locator('.deal-list .dr').count()) === 3));
     });
   }
   them('huong-dan', { gio: [] }, async ({ t, S }) => {
