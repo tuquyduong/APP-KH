@@ -22,7 +22,7 @@ import { Ico, En } from '../components/BieuTuong.jsx';
 // Voucher (KH-VC-2, Màn 7): App gửi MỘT mảng `vouchers` (App.jsx tính bằng dsGui) — ô tích CHỈ khi POS tính; POS không tính → câu POS màu đỏ; khách bỏ tay → không tích.
 
 // Một dòng giảm (tên theo `loai`, số của POS). "Mã Ahamove" gắn data-nd để sửa chữ ở /admin (KH-GIAO-2).
-export function DongGiam({ g, hang }) {
+function DongGiam({ g, hang }) {
   return <div className="summary-row discount"><span {...(g.loai === 'ma_ahamove' ? ndDau('giam.maAhamove') : {})}>{tenGiam(g, hang)}</span><span>−{dinhDangGia(g.soTien)}</span></div>;
 }
 
