@@ -1,7 +1,7 @@
 {
   "he": "APP-KH",
   "tep_nay_thuoc_ve": "Kho App KH (tuquyduong/APP-KH · Cloudflare · tuquyduong.com) — dat o goc, ngang hang package.json",
-  "phien_ban_so": 96,
+  "phien_ban_so": 97,
   "cap_nhat": "2026-12-05",
   "cach_dung": "Nguon su that duy nhat ve tien do App KH. May khong ghi so: chu quan ghi bang script chat soan (kiem dung phien_ban_so truoc khi ghi). Viec phia POS ghi o TIEN_DO_POS.json kho POS.",
   "viec": [
@@ -370,7 +370,7 @@
       ],
       "ngay": "2026-12-03",
       "ten": "Gom loi nho sau ADMIN-1 / THE-3 / QC-1: (1) doi ten le o /admin mat goi y qua (kh.leQua khop TEN) + doi ten 1 trong 3 ngay Tet -> Tet hien 2 lan (holList gop TEN) -> khop theo ma; (2) nut xoa dong gio (GioHang.jsx cart-xoa) gan data-nd; (3) public/sw.js bo /kiemkhop; (4) quangCao.js viet \\uFE0F / \\u200D; (5) Chao mung: the khong ve duoc + han POS khong doc duoc -> chu han hien 2 lan; (6) nhan admin ud.the.chipDb \"(chua co hang)\" sai nghia; (7) chu thich dau KiemKhop.jsx; (8) VC-2: ca thu \"da bao gia -> thoi hoi POS -> khong o nao tich\" + dot bien dieu kien hoi; (9) VC-2: GioHang.jsx xoa bgCu khi bao gia loi (thoang hien tich / cau do cu luc cho); (10) App loai ma dang o o ma khoi vouchers (chong giam 2 lan); (11) NAP-1: tat hien.nap.dn o /admin thi khong cau \"da xong\" (nhu hien.the.cm) — xem lai cung the; (12) NHANH-2: bao gia chua co choMs (4G treo -> Gio khoa + vong mai) -> dat han cho; (13) NHANH-2: vong loe khi xoa mon cuoi trong 600 ms; (14) NHANH-2: CUA_NGAM / ngam() trong api.js -> chuyen ve heThong.js / giaHan.js; (15) POS 19.11: ma o o ma trung voucher -> POS bao o dong giam loai ma_giam (khong co dong voucher) -> o voucher do phai hien \"dang dung\" (trangThaiVoucher hom nay ra \"cho\") + ca thu; (16) ca thu expires_at dang CHI NGAY YYYY-MM-DD (bai thu VC-2 dung dang co gio); (17) HUY-1: nut \"Xem vi\" o Theo doi don sat the cac buoc ben duoi (thieu khoang cach); (18) HUY-1: bieu tuong DonHuy co 18 (check) vs 16 (warning) - thong nhat; gop 2 bieu thuc ba ngoi lap o datDon.js docDon; (19) MK-1: Ho so > Bao mat con loi dat / doi PIN thu hai (PinSheet, HoSo.jsx) canh \"Mat khau & ma PIN\" — hoi chu quan bo khoi PIN o Ho so (tk.thongTin.phu con chu \"ma PIN\"); (20) MK-1: bam \"Luu mat khau\" roi Back khi PUT /toi/mat-khau dang chay -> loi tra ve muon van vao App -> bo ket qua neu khach tam da xoa; (21) MK-1: OMatKhau / OSdtAn tu pages/DangNhap.jsx ra components/, dungGiuBack tach tep rieng khoi PinBatBuoc.jsx; (22) MK-1: PinBatBuoc bi go khi bang dang mo (TheoDoiDon doi khoi) -> them ca; (23) MUA-2: nut tra bat thoang qua truoc khi /giao/cai-dat ve khi mo san Giao",
-      "ghi_chu": "16.11 chat gom tu Phat hien ADMIN-1, THE-3, soat cuoi QC-1 / THE-3. Chu quan: tam DUNG doi ten ngay le / Tet o /admin toi khi xong viec nay | 17.11 them (8)-(11) tu soat cuoi KH-VC-2 / KH-NAP-1 (chat de xuat gom vao day; VC-2 da gop) | 26.11 them (12)-(14) tu soat KH-NHANH-2 + (15)(16) tu thu POS 19.11 (TRA_LOI_POS_19112026) | 27.11 them (17)(18) tu soat cuoi KH-HUY-1; mo SAU khi KH-DOI-1 gop (cung dung UuDai / api.js) | 01.12 them (19)-(23) tu soat KH-MK-1 / KH-MUA-2 | 03.12 chu quan 13:02 mo lan A (thu POS 03122026): lam 21 muc; HOAN (14)(21) (doi code giua tep, sau CN 06.12); (19) cho chu quan (de xuat bo khoi PIN o Ho so) | MO (Sonnet), phieu o viec/KH-SUA-2/",
+      "ghi_chu": "16.11 chat gom tu Phat hien ADMIN-1, THE-3, soat cuoi QC-1 / THE-3. Chu quan: tam DUNG doi ten ngay le / Tet o /admin toi khi xong viec nay | 17.11 them (8)-(11) tu soat cuoi KH-VC-2 / KH-NAP-1 (chat de xuat gom vao day; VC-2 da gop) | 26.11 them (12)-(14) tu soat KH-NHANH-2 + (15)(16) tu thu POS 19.11 (TRA_LOI_POS_19112026) | 27.11 them (17)(18) tu soat cuoi KH-HUY-1; mo SAU khi KH-DOI-1 gop (cung dung UuDai / api.js) | 01.12 them (19)-(23) tu soat KH-MK-1 / KH-MUA-2 | 03.12 chu quan 13:02 mo lan A (thu POS 03122026): lam 21 muc; HOAN (14)(21) (doi code giua tep, sau CN 06.12); (19) cho chu quan (de xuat bo khoi PIN o Ho so) | MO (Sonnet), phieu o viec/KH-SUA-2/ | 05.12 kiem lai: da go ket tu 03.12, may xong, cho gop",
       "han": "2026-12-07"
     },
     {
@@ -880,14 +880,15 @@
       "ma": "KH-QUA-1",
       "loai": "T",
       "model": "Opus",
-      "trang_thai": "dang_mo",
+      "trang_thai": "xong",
       "phu_thuoc": [
         "POS QUA-TANG-1 (lam sau cung)"
       ],
       "ten": "The qua tang: mua (QR, nhu don nap), The da mua + Chia se, nhap ma / link /nhanqua -> tien vao tai khoan (ban hen POS QUA-TANG-1)",
-      "ghi_chu": "10.11 POS bao truoc; App chua lam gi toi khi POS gui hop dong | 04.12 MO (Opus), phieu o viec/KH-QUA-1/, ban hen thiet_ke/trao_doi/TRA_LOI_POS_04122026.md | viec tien: CHO DUYET KE HOACH (chat App KH duyet) | 05.12 ke hoach DUYET + ban 3 (POS tra loi P1-P7)",
+      "ghi_chu": "10.11 POS bao truoc; App chua lam gi toi khi POS gui hop dong | 04.12 MO (Opus), phieu o viec/KH-QUA-1/, ban hen thiet_ke/trao_doi/TRA_LOI_POS_04122026.md | viec tien: CHO DUYET KE HOACH (chat App KH duyet) | 05.12 ke hoach DUYET + ban 3 (POS tra loi P1-P7) | 05.12 chat gop vao main (lo 5)",
       "ngay": "2026-12-04",
-      "han": "2026-12-09"
+      "han": "2026-12-09",
+      "ngay_xong": "2026-12-05"
     },
     {
       "ma": "KH-MK-1",
@@ -1082,7 +1083,7 @@
       ],
       "ngay": "2026-12-01",
       "ten": "Xoa tai khoan (hien.xoaTK BAT, POS chua co -> man tam dong) + trang Chinh sach rieng tu co dinh trong ma (v1) + o dong y khi dang ky + khach cu hoi mot lan",
-      "ghi_chu": "Ma loi POS: MAT_KHAU_SAI / MA_SAI / MA_HET_HAN + CON_DON_DANG_LAM 409, XAC_NHAN_SAI 400, TK_GIA_DINH 409; xac nhan bang mat_khau hoac ma; truoc-khi-xoa them diem, voucher_chua_dung (thu POS 01.12c) | chinh sach ghi: du lieu da xoa co the con trong ban sao luu toi da 12 thang; vi tri chi lay khi bam nut lay dia chi giao | cua POS chua vao hop dong -> DA_HEN_POS (K8) | 02.12 chu quan chot: lam CHUNG o dong y (KH-DONGY-1 tren bang), chinh sach co dinh trong ma, bo AASA (can Team ID) | MO (Sonnet) 02.12 toi, GOP toi CN 06.12 TRUOC POS DONG-Y-1",
+      "ghi_chu": "Ma loi POS: MAT_KHAU_SAI / MA_SAI / MA_HET_HAN + CON_DON_DANG_LAM 409, XAC_NHAN_SAI 400, TK_GIA_DINH 409; xac nhan bang mat_khau hoac ma; truoc-khi-xoa them diem, voucher_chua_dung (thu POS 01.12c) | chinh sach ghi: du lieu da xoa co the con trong ban sao luu toi da 12 thang; vi tri chi lay khi bam nut lay dia chi giao | cua POS chua vao hop dong -> DA_HEN_POS (K8) | 02.12 chu quan chot: lam CHUNG o dong y (KH-DONGY-1 tren bang), chinh sach co dinh trong ma, bo AASA (can Team ID) | MO (Sonnet) 02.12 toi, GOP toi CN 06.12 TRUOC POS DONG-Y-1 | 05.12 22:05 chu quan dong y \"De sau\" giu du lieu tren may — chat sua tren nhanh (a4cba03); gop toi CN 06 sau POS XOA-TK-1 + DONG-Y-1",
       "han": "2026-12-06"
     },
     {
@@ -1238,14 +1239,15 @@
       "ma": "KH-GIAO-2",
       "loai": "Th",
       "model": "Sonnet",
-      "trang_thai": "dang_mo",
+      "trang_thai": "xong",
       "phu_thuoc": [
         "KH-VI-2"
       ],
       "ngay": "2026-12-04",
       "han": "2026-12-08",
       "ten": "Giao hang: bao loi AHAMOVE_KHOA_SAI de hieu + dong \"Ma Ahamove -X\" (giam[] ma_ahamove, giam_ma_ahamove) theo ban hen POS GIAO-MA-1",
-      "ghi_chu": "04.12 MO (Sonnet), phieu o viec/KH-GIAO-2/, ban hen thiet_ke/trao_doi/TRA_LOI_POS_04122026.md | lam sau / gop sau KH-VI-2 (cung ThanhToan.jsx)"
+      "ghi_chu": "04.12 MO (Sonnet), phieu o viec/KH-GIAO-2/, ban hen thiet_ke/trao_doi/TRA_LOI_POS_04122026.md | lam sau / gop sau KH-VI-2 (cung ThanhToan.jsx) | 05.12 chat gop vao main (lo 5)",
+      "ngay_xong": "2026-12-05"
     },
     {
       "ma": "KH-VI-2b",
@@ -1264,7 +1266,7 @@
       "ma": "KH-TAI-1",
       "loai": "Th",
       "model": "Sonnet",
-      "trang_thai": "dang_mo",
+      "trang_thai": "xong",
       "phu_thuoc": [
         "KH-CAI-1",
         "KH-AASA-1"
@@ -1272,7 +1274,8 @@
       "ngay": "2026-12-05",
       "han": "2026-12-09",
       "ten": "Trang /tai: mot QR thong minh tren hoa don - Android nut cai, iPhone ma diem to + Sao chep + App Store, trong App vao thang Nhan diem",
-      "ghi_chu": "05.12 MO (Sonnet) theo thu POS 05.12 (chu quan 11:18 \"1 QR thong minh\"); xong thi bao POS doi mau link QR thanh /tai?ma={ma} | gop sau KH-CAI-1"
+      "ghi_chu": "05.12 MO (Sonnet) theo thu POS 05.12 (chu quan 11:18 \"1 QR thong minh\"); xong thi bao POS doi mau link QR thanh /tai?ma={ma} | gop sau KH-CAI-1 | 05.12 chat gop vao main (lo 5)",
+      "ngay_xong": "2026-12-05"
     },
     {
       "ma": "KH-NHAC-2",
