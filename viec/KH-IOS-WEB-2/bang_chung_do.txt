@@ -1,0 +1,61 @@
+BẰNG CHỨNG ĐỎ — KH-IOS-WEB-2 (05.12.2026)
+Cây gốc = commit aa1cd74 (trước khi sửa code việc này), giải nén vào thư mục nháp, thêm đúng bản cong_cu/thu_KHIOSWEB2.js hiện tại, node_modules nối vào.
+Lệnh (đứng ở cây gốc): KHONG_TRINH_DUYET=1 node cong_cu/thu_KHIOSWEB2.js
+
+== thu_KHIOSWEB2 trên CODE GỐC (aa1cd74) ==
+Phần 1 — hàm thuần, đọc nguồn, danh mục, bản dựng Vite
+  ✗ A1 tệp chinh_sach_v1.md = bản chủ quán duyệt (13 641 byte, sha256 ghim) — thiếu tệp
+  ✗ A1 giống từng byte tệp ở viec/KH-IOS-WEB-2/chinh_sach_v1.md
+  ✗ A1 tệp có đủ 12 mục "## Điều" và dòng "Ngày có hiệu lực"
+  ✗ A2 PHIEN_BAN_CHINH_SACH = 1; khoiChinhSach: 1 h1, 1 phu, 2 mo, 1 hieuLuc, 12 h2, 24 li
+  ✗ A2 khối riêng theo vị trí / mẫu (phu, mo, hieuLuc)
+  ✗ A2 nghiêng / đậm nghiêng lồng nhau
+  ✗ A2 chữ đậm mục con "2.1."; ngày hiệu lực đậm
+  ✗ A2 không mất ký tự nào khi ghép lại
+  ✗ A2 dòng liền nhau trong một đoạn = xuống dòng; chữ lạ giữ nguyên; rỗng / null không ném
+  ✗ A2 bảng phiên bản rỗng ở Node / esbuild, hàm không vỡ
+  ✗ A2 Vite THẬT dựng ra bản có đủ chữ chính sách
+  ✗ C3 canHoiDongY (vắng khoá / null / 0 / 1 / 2 / lạ / không khách)
+  ✗ C2 truongThem: dong_y_chinh_sach là số 1 khi đã đồng ý, bỏ hẳn khi chưa
+  ✗ C1 duDieuKienHoanTat đòi ô đồng ý
+  ✗ C1 DangNhap.jsx: ô đồng ý không đánh sẵn, chỉ ở bước thongtin
+  ✗ C1 DangNhap.jsx: bảng nổi chính sách không rời màn
+  ✗ A3 /chinh-sach-rieng-tu: trang chinhsach, không cần đăng nhập  — {"trang":"khongthay",…}
+  ✗ B1 /taikhoan/xoa: trang xoatk, tab taikhoan, cần đăng nhập  — {"trang":"khongthay",…}
+  ✗ A4 ChinhSach.jsx / App.jsx gắn tuyến, không che bằng ManDongY
+  ✗ A4 Tài khoản + Hỗ trợ có dòng Chính sách riêng tư
+  ✗ B1 Tài khoản: chữ "Xoá tài khoản" dưới Đăng xuất, công tắc hien.xoaTK
+  ✗ A5 mặc định ht.diaChi = "Liền kề 4 - 129 Trương Định, phường Tương Mai, Hà Nội"
+  ✗ A5 linkZalo — DD.linkZalo is not a function
+  ✗ A5 linkBanDo — DD.linkBanDo is not a function
+  ✗ A5 HoTro.jsx hàng chỉ Med cỡ 48 + giá trị, aria-label
+  ✗ A5 mục sửa được ht.goi / ht.zalo.t / ht.email.t / ht.diaChi.t / ht.diaChi
+  ✗ D1 api.js ba cửa viết thẳng
+  ✗ D2 canTuPos ba cửa mới co:false + khach.dong_y_phien_ban
+  ✗ B5 bốn mã lỗi mới (XAC_NHAN_SAI, CON_DON_DANG_LAM, TK_GIA_DINH, CHUA_DONG_Y) có câu riêng
+  ✗ B6 App.jsx xoá xong = dangXuat + xoaSdtMay + màn "Đã xoá"
+  ✗ C5 App.jsx "Để sau" = dangXuat, không xoaSdtMay
+  ✗ C4 ManDongY.jsx hai nút cùng cỡ
+  ✗ C5 ManDongY.jsx POST /toi/dong-y + gopToi
+  ✗ C6 28 khoá danh mục phiếu yêu cầu đều thiếu
+  ✗ C6 chữ cứng ở tệp mới / đổi
+  ✗ D4 chinh_sach.css (tiền tố lớp)
+  ✗ D4 kiểu văn bản pháp lý
+  ✓ (9 ca xanh vì trên gốc điều đó đúng sẵn: chính sách không vào danh mục; canDangNhap; coLienHe giữ nguyên; api.js 2 fetch; kiemDanhMuc sạch; khoá nội dung hiện có; cấm console.log; cấm apple-app-site-association; luật cấm chữ)
+Phần 2 — App thật trong Chromium
+  BỎ QUA: KHONG_TRINH_DUYET=1 — các ca trong trình duyệt không chạy ở đây
+9 đạt · 37 hỏng
+
+== Phần trình duyệt (máy làm việc, Chromium + Playwright) — trên code ĐÃ VÁ ==
+node cong_cu/thu_KHIOSWEB2.js → 283 đạt · 0 hỏng (46 ca phần 1 + 237 ca phần 2: đăng ký 360/390/430, trang chính sách 360/390/430/768, Hỗ trợ, màn đồng ý khách cũ ×4 cỡ, xoá tài khoản)
+Trên gốc phần trình duyệt không chạy được (thiếu trang / ô / cửa) — mọi ca bấm vào màn mới đều hết giờ.
+
+== Bài thử cũ sửa (phần trình duyệt, đã duyệt Q1) — số ca KHÔNG đổi khi KHONG_TRINH_DUYET=1, nên xanh ở cả hai cây ==
+thu_KHMK1  : gốc 21 đạt · 0 hỏng ; đã vá 21 đạt · 0 hỏng   (có trình duyệt, đã vá: 208 đạt · 0 hỏng)
+thu_KHUI3b : gốc 59 đạt · 0 hỏng ; đã vá 59 đạt · 0 hỏng   (có trình duyệt, đã vá: 176 đạt · 0 hỏng)
+thu_KHND3c : gốc 43 đạt · 0 hỏng ; đã vá 43 đạt · 0 hỏng   (có trình duyệt, đã vá: 80 đạt · 0 hỏng)
+
+SỐ CA thu_KHIOSWEB2: 46
+SỐ CA thu_KHMK1: 21
+SỐ CA thu_KHUI3b: 59
+SỐ CA thu_KHND3c: 43
