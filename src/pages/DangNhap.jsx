@@ -101,7 +101,7 @@ export default function DangNhap({ khiXong, dong, coMaHoaDon }) {
   const xacNhan = () => lam(async () => {
     let r;
     try {
-      r = await xacMinh(sdt.trim(), ma.trim(), buoc === 'thongtin' ? ten.trim() : undefined, buoc === 'thongtin' ? truongThem(xungHo, diaChi, maGt) : undefined);
+      r = await xacMinh(sdt.trim(), ma.trim(), buoc === 'thongtin' ? ten.trim() : undefined, buoc === 'thongtin' ? truongThem(xungHo, diaChi, ndHien('hien.dn.gt') ? maGt : '') : undefined); // ô bị ẩn ở /admin thì mã từ link cũng không gửi ngầm
     } catch (e) {
       const kq = buocSauLoiXacMinh(e, buoc);
       datBuoc(kq.buoc); datHetHan(kq.hetHan);
