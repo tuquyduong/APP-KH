@@ -1,7 +1,7 @@
 {
   "he": "APP-KH",
   "tep_nay_thuoc_ve": "Kho App KH (tuquyduong/APP-KH · Cloudflare · tuquyduong.com) — dat o goc, ngang hang package.json",
-  "phien_ban_so": 95,
+  "phien_ban_so": 96,
   "cap_nhat": "2026-12-05",
   "cach_dung": "Nguon su that duy nhat ve tien do App KH. May khong ghi so: chu quan ghi bang script chat soan (kiem dung phien_ban_so truoc khi ghi). Viec phia POS ghi o TIEN_DO_POS.json kho POS.",
   "viec": [
@@ -523,11 +523,12 @@
       "ten": "Trac nghiem: hoi \"ket qua phu hop bao nhieu %\" -> Tren 80% moi hien \"Goi y theo the chat\", Duoi 80% khong goi y; luu tren may (phuHop trong kh_tracnghiem); KHONG gui gi ve quan (chu quan chot 03.12 16:40, thay noi dung cu 30.10)",
       "loai": "Th",
       "model": "Sonnet",
-      "trang_thai": "dang_mo",
+      "trang_thai": "xong",
       "phu_thuoc": [],
-      "ghi_chu": "chu quan chot 30.10; o dong y khong tich san | 04.12 MO (Sonnet), phieu o viec/KH-TN-1/ | 03.12 16:40 chu quan chon KHONG gui gi ve quan, ke ca an danh; POS bo cua phan hoi; khong doi Chinh sach rieng tu -> bat duoc ngay 10.12 | gop T4 09 | 05.12 phieu ban 2: bo canh bao mang thai / di ung + bo cau hoi tinh trang dac biet (chu quan)",
+      "ghi_chu": "chu quan chot 30.10; o dong y khong tich san | 04.12 MO (Sonnet), phieu o viec/KH-TN-1/ | 03.12 16:40 chu quan chon KHONG gui gi ve quan, ke ca an danh; POS bo cua phan hoi; khong doi Chinh sach rieng tu -> bat duoc ngay 10.12 | gop T4 09 | 05.12 phieu ban 2: bo canh bao mang thai / di ung + bo cau hoi tinh trang dac biet (chu quan) | 05.12 GOP lo 4 (chat): --day-du + sua sau gop (ND3c hop BO_TN1+BO_SINH2; GT-1 hop App/duongDan/manNhom/TaiKhoan; TN1 tab dang hien; IOSWEB5 quet /taikhoan/moiban). Cau hoi may: A11 TN-1 chap nhan (ban goc ghim tinh nang da bo); GT-1 chon voucher nguon gioi_thieu roi id lon nhat; ma gioi thieu mat khi tai lai: chap nhan",
       "ngay": "2026-12-04",
-      "han": "2026-12-09"
+      "han": "2026-12-09",
+      "ngay_xong": "2026-12-05"
     },
     {
       "ma": "KH-ND-2",
@@ -865,14 +866,15 @@
       "ma": "KH-GT-1",
       "loai": "Th",
       "model": "Sonnet",
-      "trang_thai": "dang_mo",
+      "trang_thai": "xong",
       "phu_thuoc": [
         "POS GIOI-THIEU-1 (sau VOUCHER-2, sau khai truong)"
       ],
       "ten": "Gioi thieu ban be: o Ma gioi thieu khi tao tai khoan (link /moi?ma=), muc Moi ban be + Chia se (ban hen POS GIOI-THIEU-1)",
-      "ghi_chu": "10.11 POS nhan, ten truong theo thu App 10.11; thuong = voucher tu Mau voucher (VOUCHER-2) cai trong Cai dat POS | 04.12 MO (Sonnet), phieu o viec/KH-GT-1/, ban hen thiet_ke/trao_doi/TRA_LOI_POS_04122026.md | dung DangNhap.jsx cung KH-IOS-WEB-2 (gop CN 06) - chat gop main vao nhanh | 05.12 phieu ban 2: mau 3 man chu quan duyet",
+      "ghi_chu": "10.11 POS nhan, ten truong theo thu App 10.11; thuong = voucher tu Mau voucher (VOUCHER-2) cai trong Cai dat POS | 04.12 MO (Sonnet), phieu o viec/KH-GT-1/, ban hen thiet_ke/trao_doi/TRA_LOI_POS_04122026.md | dung DangNhap.jsx cung KH-IOS-WEB-2 (gop CN 06) - chat gop main vao nhanh | 05.12 phieu ban 2: mau 3 man chu quan duyet | 05.12 GOP lo 4 (chat): --day-du + sua sau gop (ND3c hop BO_TN1+BO_SINH2; GT-1 hop App/duongDan/manNhom/TaiKhoan; TN1 tab dang hien; IOSWEB5 quet /taikhoan/moiban). Cau hoi may: A11 TN-1 chap nhan (ban goc ghim tinh nang da bo); GT-1 chon voucher nguon gioi_thieu roi id lon nhat; ma gioi thieu mat khi tai lai: chap nhan",
       "ngay": "2026-12-04",
-      "han": "2026-12-09"
+      "han": "2026-12-09",
+      "ngay_xong": "2026-12-05"
     },
     {
       "ma": "KH-QUA-1",
@@ -1194,14 +1196,15 @@
       "ma": "KH-NGHI-1",
       "loai": "Th",
       "model": "Sonnet",
-      "trang_thai": "dang_mo",
+      "trang_thai": "xong",
       "phu_thuoc": [
         "POS NGHI-LE-1 (da gop, hop dong v27)"
       ],
       "ngay": "2026-12-04",
       "han": "2026-12-07",
       "ten": "Bao truoc ky nghi le: mot dong chu nho duoi loi chao o Trang chu, doc bao_nghi cua GET /gio-hoat-dong (POS v27); chi Trang chu",
-      "ghi_chu": "04.12 MO (Sonnet), phieu o viec/KH-NGHI-1/ | chu quan 04.12: dong chu nho duoi loi chao, CHI Trang chu (khong dai vang, khong Gio hang) | gop T2 07"
+      "ghi_chu": "04.12 MO (Sonnet), phieu o viec/KH-NGHI-1/ | chu quan 04.12: dong chu nho duoi loi chao, CHI Trang chu (khong dai vang, khong Gio hang) | gop T2 07 | 05.12 GOP lo 4 (chat): --day-du + sua sau gop (ND3c hop BO_TN1+BO_SINH2; GT-1 hop App/duongDan/manNhom/TaiKhoan; TN1 tab dang hien; IOSWEB5 quet /taikhoan/moiban). Cau hoi may: A11 TN-1 chap nhan (ban goc ghim tinh nang da bo); GT-1 chon voucher nguon gioi_thieu roi id lon nhat; ma gioi thieu mat khi tai lai: chap nhan",
+      "ngay_xong": "2026-12-05"
     },
     {
       "ma": "KH-IOS-WEB-5",
