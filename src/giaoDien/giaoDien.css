@@ -27,6 +27,7 @@ button:disabled{ opacity:.45; cursor:default; }
 .topbar.trai{ justify-content:flex-start; gap:12px; }
 .checkout-btn.giua{ justify-content:center; margin-top:10px; }
 .topbar > div:first-child:not(.back-btn){ min-width:0; }
+.topbar .bao-nghi{ overflow-wrap:anywhere; } /* KH-NGHI-1: câu báo kỳ nghỉ của POS dài / dính liền thì xuống hàng, không tràn */
 
 /* ===== (a) Dữ liệu POS chưa có / khối thuộc việc sau: chỗ trống thì thẻ còn lại giãn hết hàng ===== */
 .top-row.mot{ grid-template-columns:1fr; }

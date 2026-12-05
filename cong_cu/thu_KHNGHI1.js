@@ -31,6 +31,7 @@ const CAU = 'Quán nghỉ Tết từ 28/01 đến 03/02 — hẹn gặp lại!';
   k('A1 kiểu lạ (số, object, mảng, boolean, null) → \'\'', [12, {}, { a: 1 }, ['x'], true, null].every((v) => bn({ bao_nghi: v }) === ''));
   const d200 = 'x'.repeat(200), d201 = 'y'.repeat(201), d500 = 'z'.repeat(500);
   k('A1 đúng 200 ký tự → giữ nguyên', bn({ bao_nghi: d200 }) === d200);
+  k('A1 cắt theo KÝ TỰ, không cắt đôi emoji (199 chữ + 😀 + chữ thừa → 199 chữ + 😀 + …)', bn({ bao_nghi: `${'a'.repeat(199)}😀bbbbbbbbbb` }) === `${'a'.repeat(199)}😀…`);
   k('A1 201 ký tự → cắt gọn (≤ 201 gồm "…"), 200 ký tự đầu nguyên vẹn', typeof bn({ bao_nghi: d201 }) === 'string' && bn({ bao_nghi: d201 }).startsWith('y'.repeat(200)) && bn({ bao_nghi: d201 }).length <= 201 && bn({ bao_nghi: d201 }) !== d201);
   k('A1 500 ký tự → ngắn hơn 500 và bắt đầu bằng chữ gốc', typeof bn({ bao_nghi: d500 }) === 'string' && bn({ bao_nghi: d500 }).length < 500 && bn({ bao_nghi: d500 }).startsWith('z'.repeat(200)));
   k('A1 không đụng `thong_bao`, `ngay_nghi` (App KHÔNG dựng câu): baoNghi chỉ đọc `bao_nghi`', bn({ thong_bao: 'Quán nghỉ', ngay_nghi: [{ ngay: '2027-01-28', ly_do: 'Tết' }] }) === '');
@@ -81,7 +82,7 @@ async function trinhDuyet(pw) {
   const GVT = { success: true, dang_chay: false, bat_dau: null, ket_thuc: null, phan_tram: 0, mon: [] };
 
   // `gh` = () → thân /gio-hoat-dong; `tr.lan` đếm lượt hỏi, `tr.dauToken` ghi tiêu đề Authorization của cửa đó.
-  async function ca(ten, { gh, token = false, rong = 390, kichThuoc = null }, chay) {
+  async function ca(ten, { gh, token = false, rong = 390 }, chay) {
     const ctx = await trinh.newContext({ viewport: { width: rong, height: 844 } });
     const t = await ctx.newPage(), loi = [], tr = { lan: 0, dauToken: [] };
     t.on('pageerror', (e) => loi.push(e.message));
@@ -98,7 +99,6 @@ async function trinhDuyet(pw) {
       if (p === '/api/kh/gio-hoat-dong') { tr.lan++; tr.dauToken.push(r.request().headers().authorization || ''); return json(200, gh()); }
       return json(500, { error: 'chưa giả', code: 'LOI_GIA' });
     });
-    if (kichThuoc) await t.addInitScript((px) => { document.documentElement.style.fontSize = px; }, kichThuoc);
     try { await chay(t, loi, tr); } catch (e) { k(`[${ten}] ca dừng giữa chừng`, false, String(e && e.message).split('\n')[0]); } finally { await ctx.close(); }
   }
   const POS = (o = {}) => () => ({ success: true, bay_gio: '2027-01-25T09:00:00', dang_mo: true, nhan_don: true, hom_nay: { mo: '07:00', dong: '21:00' }, mo_lai_luc: null, thong_bao: '', lich_tuan: [], ngay_nghi: [], bao_nghi: CAU, ...o });
@@ -163,12 +163,13 @@ async function trinhDuyet(pw) {
   await ca('một từ rất dài 360px', { gh: POS({ bao_nghi: 'N'.repeat(150) }), token: true, rong: 360 }, async (t) => {
     await mo(t);
     const o = await tran(t);
-    k('A3 360px: một chuỗi dính liền 150 ký tự cũng không tràn', !!o && o.doc <= o.mh + 1 && o.phai <= o.mh + 1, JSON.stringify(o));
+    k('A3 360px: một chuỗi dính liền 150 ký tự cũng không tràn (đo trên chính dòng: scrollWidth ≤ clientWidth)', !!o && o.sw <= o.cw + 1 && o.doc <= o.mh + 1 && o.phai <= o.mh + 1, JSON.stringify(o));
   });
-  await ca('chữ to theo cài đặt máy', { gh: POS(), token: true, rong: 360, kichThuoc: '200%' }, async (t) => {
+  await ca('chữ to theo cài đặt máy', { gh: POS({ bao_nghi: DAI.slice(0, 190) }), token: true, rong: 360 }, async (t) => {
     await mo(t);
+    await t.addStyleTag({ content: '.topbar .sub{ font-size:24px !important; }' }); // demo đặt cỡ bằng px (12) nên cỡ gốc 200% không tác dụng: gấp đôi thẳng cỡ dòng phụ
     const o = await tran(t);
-    k('A3 360px, cỡ chữ gốc 200%: không tràn ngang', !!o && o.doc <= o.mh + 1 && o.phai <= o.mh + 1, JSON.stringify(o));
+    k('A3 360px, dòng phụ gấp đôi cỡ (24 px): không tràn ngang', !!o && o.sw <= o.cw + 1 && o.doc <= o.mh + 1 && o.phai <= o.mh + 1, JSON.stringify(o));
   });
   await trinh.close();
 }

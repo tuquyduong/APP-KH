@@ -17,7 +17,8 @@ export const BAO_NGHI_TOI_DA = 200; // ký tự hiện tối đa của câu báo
 /** Câu báo kỳ nghỉ sắp tới POS đã dựng (`bao_nghi`, v27) hiện NGUYÊN VĂN; trống / thiếu / kiểu lạ → '' (không vẽ gì). App KHÔNG tự dựng câu từ lịch nghỉ. */
 export function baoNghi(gh) {
   const s = gh && typeof gh.bao_nghi === 'string' ? gh.bao_nghi.trim() : '';
-  return s.length > BAO_NGHI_TOI_DA ? `${s.slice(0, BAO_NGHI_TOI_DA).trimEnd()}…` : s;
+  const kyTu = Array.from(s); // theo ký tự (không cắt đôi emoji)
+  return kyTu.length > BAO_NGHI_TOI_DA ? `${kyTu.slice(0, BAO_NGHI_TOI_DA).join('').trimEnd()}…` : s;
 }
 
 /** { dangMo, thongBao } để hiện trên Trang chủ; thiếu / hỏng → null (ẩn, không bịa). `thong_bao` hiện NGUYÊN VĂN (POS đã điền giờ mở lại). */
