@@ -49,6 +49,7 @@ const KHONG_GAN = {
   'tnk.gopYMau': 'placeholder ô góp ý', 'gia.donVi': 'hàm thuần dinhDangGia (không có phần tử)', 'gia.giam': 'hàm thuần moTaGiam',
   'dn.ma.quay': 'lời của hàm loiMa (dangNhap.js); màn gắn ndDau theo loại', 'dn.ma.zalo': 'như trên', 'dn.ma.zaloChung': 'như trên',
   'hien.hoso.thongTinThem': 'mục bật / tắt thẻ Email + Giới tính (ndHien, KH-HOSO-1) — không phải chữ, không có phần tử riêng',
+  'hien.tk.danhGia': 'mục bật / tắt thẻ mời đánh giá Google (ndHien ở TaiKhoan.jsx) — không phải chữ, không có phần tử riêng', // KH-GOOGLE-1
   'hien.ud.the': 'mục bật / tắt khối thẻ hội viên (ndHien) — không phải chữ, không có phần tử riêng', // KH-THE-2 (ud.hang.goi / ud.hang.db bỏ cùng thẻ cũ)
   'ud.voucher.donTu': 'ghép vào dòng phụ của thẻ voucher (data-nd="ud.khach")', 'ud.voucher.han': 'như trên',
   'tnk.duaTren': 'KhoiTheChat.jsx (ngoài Phạm vi) đọc qua getter trong tracNghiemChu.js — chưa gắn data-nd; ghi ở ## Phát hiện', 'tnk.khongNoiBat': 'như trên', 'tnk.dacDiem': 'như trên', 'tnk.chamSoc': 'như trên', 'tnk.thucUong': 'như trên', 'tnk.mucNhe': 'như trên',
@@ -121,7 +122,7 @@ const CHU_MAY = ['anh', 'chị', 'cô', 'chú', 'bác', 'em', 'bạn']; // XUNG_
   const conChu = A1.filter((f) => H.demChuCung(doc(f)) !== 0).map((f) => `${f} (${H.demChuCung(doc(f))})`);
   k(`C1 ${A1.length} tệp A1: số chữ cứng = 0 (K10, CLAUDE.md §11)`, typeof H.demChuCung === 'function' && conChu.length === 0, conChu.join(', '));
   k('C1 noiDung/dangNhap.js chỉ còn 5 chữ có dấu của mã xưng hô (chị, cô, chú, bác, bạn); lienHe.js và tracNghiemChu.js không còn chữ cứng', H.demChuCung(doc('src/noiDung/dangNhap.js')) === 5 && H.demChuCung(doc('src/noiDung/lienHe.js')) === 0 && H.demChuCung(doc('src/noiDung/tracNghiemChu.js')) === 0);
-  const DUNG_TEP = [...A1, 'src/pages/MatKhauPin.jsx', 'src/components/PinSheet.jsx' /* KH-MK-1 */, 'src/noiDung/dangNhap.js', 'src/noiDung/lienHe.js', 'src/noiDung/tracNghiemChu.js', 'src/quangCao.js', 'src/components/DaiQuangCao.jsx'];
+  const DUNG_TEP = [...A1, 'src/pages/MatKhauPin.jsx', 'src/components/PinSheet.jsx' /* KH-MK-1 */, 'src/noiDung/dangNhap.js', 'src/noiDung/lienHe.js', 'src/noiDung/tracNghiemChu.js', 'src/quangCao.js', 'src/components/DaiQuangCao.jsx', 'src/components/TheDanhGia.jsx' /* KH-GOOGLE-1 */];
   const dung_ = new Map(), thieuKhoa = [];
   for (const f of DUNG_TEP) {
     const nguon = boChuThich(doc(f));
