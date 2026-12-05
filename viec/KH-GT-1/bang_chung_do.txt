@@ -1,0 +1,37 @@
+KH-GT-1 — bằng chứng đỏ trên gốc (src/ của 6fcb5bb = commit PHIEU: KH-GT-1), bài thử của nhánh.
+Cách chạy: `git archive 6fcb5bb src cong_cu thiet_ke public package.json index.html` ra thư mục nháp, chép bài thử MỚI / SỬA của nhánh vào, chạy từng bài; rồi chạy lại trên kho đã vá.
+Dòng "SỐ CA" ghi số đếm được khi chạy VỚI KHONG_TRINH_DUYET=1 (đúng số GitHub đếm); phần trình duyệt chạy riêng ở máy làm việc.
+
+== cong_cu/thu_KHGT1.js (bài MỚI)
+GỐC 6fcb5bb, KHONG_TRINH_DUYET=1: 2 đạt · 17 hỏng
+  ✗ A1 chuanHoaMaGioiThieu: cắt khoảng trắng, IN HOA, ≤ 16 ký tự, không phải chữ → rỗng  — f is not a function
+  ✗ A1 truongThem: có mã → gửi `ma_gioi_thieu` (đã chuẩn hoá); rỗng / toàn khoảng trắng → KHÔNG có khoá; xung_ho + dia_chi như cũ
+  ✗ A2 docMaLinkMoi: chỉ đọc mã khi đường dẫn là /moi; /uudai?ma= (mã hoá đơn) và đường dẫn khác → rỗng  — f is not a function
+  ✗ A2 bộ nhớ phiên của mã: đặt → đọc → xoá  — L.xoaMaGioiThieu is not a function
+  ✗ A3 docGioiThieu (hai ca: hiện đúng · bat false / thiếu / mã rỗng → null)  — f is not a function
+  ✗ A3 linkMoi  — L.linkMoi is not a function
+  ✗ A2 duongDan: /moi chuẩn hoá về /dangnhap; /taikhoan/moiban cần đăng nhập, cha /taikhoan
+  ✗ §11 manNhom: tuyến moibanbe gắn nhóm "Mời bạn bè"
+  ✗ §11 danh mục hợp lệ + đủ mục  — thiếu: dn.tt.gt, dn.tt.gtGhiChu, gt.tieuDe, rf.h, rf.s, … (23 khoá)
+  ✗ §11 mặc định câu mời KHÔNG có số tiền
+  ✗ A4 canTuPos: GET /toi → khach.gioi_thieu và POST /dang-nhap/xac-minh → ma_gioi_thieu, co:false
+  ✗ A1 DangNhap.jsx: ô #ma-gioi-thieu ở bước thongtin, truongThem với mã, xoá bộ nhớ phiên
+  ✗ Cấm: chữ cứng / §11 khoá dùng có trong danh mục / MoiBanBe.jsx gắn data-nd / Chia sẻ MỘT hàm (4 ca, vì MoiBanBe.jsx chưa có)
+  (2 ca "Cấm" xanh trên gốc vì chưa có mã nào để vi phạm — đột biến VS-LUU-MA-VAO-LOCALSTORAGE / VS-BAO-LOI-KHI-MA-SAI trong dot_bien_tay.js chứng minh chúng bắt được)
+GỐC 6fcb5bb, đủ phần trình duyệt (Chromium 360 · 390 · 430): 52 đạt · 40 hỏng (mọi ca chức năng đỏ; chỉ ca "không lỗi JS / không PIN trong kho", "K5 mã hoá đơn", "chưa đăng nhập không thấy thẻ" xanh vì chưa có tính năng để vi phạm)
+ĐÃ VÁ, KHONG_TRINH_DUYET=1: 19 đạt · 0 hỏng
+ĐÃ VÁ, đủ phần trình duyệt: 115 đạt · 0 hỏng
+Đột biến (viec/KH-GT-1/dot_bien_tay.js): đối chứng xanh; 9 đột biến thuần + 8 đột biến trình duyệt, TẤT CẢ ĐỘT BIẾN BỊ BẮT.
+
+== cong_cu/thu_KHND3c.js (bài CŨ sửa: E1 bước 3 thêm nhãn "Mã giới thiệu (không bắt buộc)") — ĐỎ trên gốc
+GỐC 6fcb5bb với bài đã sửa (có trình duyệt): 77 đạt · 3 hỏng (nhãn thứ tư chưa có)
+ĐÃ VÁ, KHONG_TRINH_DUYET=1: 43 đạt · 0 hỏng · đủ trình duyệt: 80 đạt · 0 hỏng
+
+== cong_cu/thu_KHKHOP1.js (bài CŨ sửa: A2 "mục POST/PUT không có truong" cho phép trường MỚI đang chờ POS — co:false, moi:true, có viec_pos)
+GỐC 6fcb5bb với bài đã sửa, KHONG_TRINH_DUYET=1: 53 đạt · 0 hỏng  ← XANH trên gốc (nới điều kiện, không thể đỏ) → xem `## Câu hỏi` ở trang_thai.md: cần mục `## Bài thử cũ sửa` trong phiếu (cổng A11).
+ĐÃ VÁ, KHONG_TRINH_DUYET=1: 53 đạt · 0 hỏng · đủ trình duyệt: 90 đạt · 0 hỏng
+Lý do sửa: bản hẹn A4 đòi mục `ma_gioi_thieu` trên POST /dang-nhap/xac-minh (cửa ĐÃ có trong hợp đồng) co:false; hai luật cũ mâu thuẫn với một mục như vậy — A2 (dòng 50) đòi cửa có trong hợp đồng thì phải `moi:true` + `truong` khác rỗng, còn A2 (dòng 57) đòi POST/PUT `truong` rỗng. Chỉ nới dòng 57.
+
+SỐ CA cong_cu/thu_KHGT1.js: 19
+SỐ CA cong_cu/thu_KHND3c.js: 43
+SỐ CA cong_cu/thu_KHKHOP1.js: 53
