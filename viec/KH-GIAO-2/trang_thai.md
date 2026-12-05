@@ -95,3 +95,18 @@ Bản 3: `VIEC_LOI.AHAMOVE_KHOA_SAI` → BV-KHOA-SAI-KHONG-VE-QUAY · `nhanLoi` 
 - `✗ [A16] bang_chung_do.txt ghi "SỐ CA cong_cu/thu_KHGIAO2.js: 15" ≠ 57 ca ở head` — đã biết (CLAUDE.md §9): máy có Chromium đếm 57, GitHub không trình duyệt đếm 15 (`KHONG_TRINH_DUYET=1`); giữ 15. Chủ quán không sửa tay.
 
 HEAD ĐÃ KIỂM: 18de19a
+
+## Kiểm lại sau soát vòng 3 (bản 3, HEAD `2bc07f4`, cây sạch — máy mây, chạy một mình, không song song)
+- Thao tác (đối chiếu bản chụp lần tiếp thứ 3): HEAD = FETCH_HEAD = `2bc07f4`, log -3: `2bc07f4 KH-GIAO-2: trang_thai — báo cáo soát vòng 3, xử lý, bài học` · `788be94 KH-GIAO-2: bang_chung_do — số liệu sau soát vòng 3 (96·0, 22/22 đột biến)` · `da0fcca KH-GIAO-2: đột biến BV-VE-QUAY-KHONG-XOA-LOI`. Stop hook chỉ đòi commit/push → làm.
+- `thu_KHGIAO2.js`: `KHONG_TRINH_DUYET=1` 22 đạt · 0 hỏng (SỐ CA 22 — đúng số GitHub đếm); Chromium 96 đạt · 0 hỏng. Đột biến `dot_bien_tay.js --trinh-duyet`: đối chứng xanh 96·0, 22/22 bị bắt.
+- `npm test`: 82 đạt · 0 hỏng (chạy riêng, không có ✗). `node kiem_tra_truoc_khi_giao.js --day-du`: 85 đạt · 0 hỏng (có dựng app).
+- Cổng `node tu_chay/cong.js chay . 369d2d3^ HEAD viec/KH-GIAO-2` ở HEAD `2bc07f4` — ĐỎ 5 lý do (nguyên dòng ✗):
+  - `✗ [A13] npm test đỏ:` và `✗ [A13] node kiem_tra_truoc_khi_giao.js --day-du đỏ:` — đầu ra cổng chỉ chép phần cuối, mọi bài in ra đều xanh, KHÔNG có dòng ✗ nào, cắt giữa chừng (npm test ở `thu_KHUI5c.js`, `--day-du` ở `thu_KHUI5b.js`, không tới dòng tổng) — giống hệt lần trước; nghi vượt hạn 900 s mỗi lệnh của cổng trên máy mây chậm (CHƯA chứng minh; chủ quán đã ghi nhận ở phiếu bản 3, chat chạy lại cổng). Đối chứng cùng cây, chạy riêng: 82·0 và 85·0.
+  - `✗ [A16] viec/KH-GIAO-2/bang_chung_do.txt ghi "SỐ CA cong_cu/thu_KHGIAO2.js: 22" ≠ 96 ca ở head` — đã biết (CLAUDE.md §9): máy này có Chromium nên cổng đếm 96; GitHub không trình duyệt đếm 22. Giữ 22; chủ quán không sửa tay.
+  - `✗ [A11] bài thử cũ được miễn nhưng bản gốc đỏ trên code PR: cong_cu/thu_KHKHOP1.js` (89 đạt · 1 hỏng) và `✗ [A11] bài thử cũ được miễn nhưng bản gốc đỏ trên code PR: cong_cu/thu_KHMUA1b.js` (259 đạt · 1 hỏng) — cổng nhận phiếu đã có `## Bài thử cũ sửa` (dòng "· miễn A11" cho cả hai), nhưng chạy BẢN GỐC của hai bài trên code PR thì mỗi bài đỏ 1 ca: ca đó chính là ca đòi `viec_pos` của ba mục `moi` GIAO-MA-1 mà phiếu bản 2/3 bắt thêm vào `canTuPos.js`. Sửa hai bài là CẦN (phiếu C2), không phải "thêm ca hồi quy". → xem `## Câu hỏi` C5.
+- Cổng cũng in: `· CẢNH BÁO A16: thu_KHGIAO2.js chạy trên gốc in 95 ca ≠ 96 ca ở head` — ca khoa-sai dừng giữa chừng trên gốc (bài dừng sớm trên gốc thì bỏ qua theo chính cảnh báo).
+
+## Câu hỏi (bổ sung sau cổng bản 3)
+- **C5 (A11 "bản gốc đỏ trên code PR")**: phiếu bản 3 miễn A11 cho `thu_KHKHOP1.js` và `thu_KHMUA1b.js` nhưng cổng lại đòi bản gốc của hai bài phải XANH trên code PR. Hai bài phải đổi vì phiếu bản 2/3 chốt thêm 3 mục `co:false, moi:true, viec_pos:'GIAO-MA-1'` vào `canTuPos.js` (hai bài cũ liệt kê `viec_pos` được phép). Không thể vừa theo phiếu vừa để bản gốc xanh. Chủ quán / chat POS: (a) cổng `tu_chay/cong.js` chấp nhận loại miễn "nới danh sách `viec_pos` vì mục `moi` mới" (máy KHÔNG sửa `tu_chay/**`), hoặc (b) cho phép bỏ qua A11 ở việc này. Máy không tự quyết, việc còn lại đã xong → dừng chờ.
+
+HEAD ĐÃ KIỂM: 2bc07f4
