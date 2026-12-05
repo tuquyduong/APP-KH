@@ -1,7 +1,7 @@
 {
   "he": "APP-KH",
   "tep_nay_thuoc_ve": "Kho App KH (tuquyduong/APP-KH · Cloudflare · tuquyduong.com) — dat o goc, ngang hang package.json",
-  "phien_ban_so": 92,
+  "phien_ban_so": 93,
   "cap_nhat": "2026-12-05",
   "cach_dung": "Nguon su that duy nhat ve tien do App KH. May khong ghi so: chu quan ghi bang script chat soan (kiem dung phien_ban_so truoc khi ghi). Viec phia POS ghi o TIEN_DO_POS.json kho POS.",
   "viec": [
@@ -1054,14 +1054,15 @@
       "ma": "KH-IOS-WEB-1",
       "loai": "Th",
       "model": "Sonnet",
-      "trang_thai": "dang_mo",
+      "trang_thai": "xong",
       "phu_thuoc": [
         "KH-MK-1"
       ],
       "ngay": "2026-12-01",
       "han": "2026-12-06",
       "ten": "App web trong khung App iPhone: src/iphone.js theo hop dong cau noi v1 (ham 1-8 + 13), nhac viec tren may (nhacMay.js), link ngoai qua mot bo nghe bam chung, khong sw / khong /admin trong khung, Phien ban o Tai khoan; ngoai khung Y HET web",
-      "ghi_chu": "01.12 toi chu quan chot \"1a 2a 3a\" (thu TRA_LOI_APPKH_IOS_01122026) + credit du toi 16:00 02.12 -> mo ngay, chi tren nhanh, GOP toi CN 06.12 cung POS XOA-TK-1 | hop dong thiet_ke/HOP_DONG_CAU_NOI_IOS.md v1 + K12/K12b chat them (11 ca thu dung) | D5: sau khi KH-MUA-3 gop, chat gop main vao nhanh roi may noi nut GPS dung layViTri() trong khung | MO (Sonnet, khong cho duyet ke hoach)"
+      "ghi_chu": "01.12 toi chu quan chot \"1a 2a 3a\" (thu TRA_LOI_APPKH_IOS_01122026) + credit du toi 16:00 02.12 -> mo ngay, chi tren nhanh, GOP toi CN 06.12 cung POS XOA-TK-1 | hop dong thiet_ke/HOP_DONG_CAU_NOI_IOS.md v1 + K12/K12b chat them (11 ca thu dung) | D5: sau khi KH-MUA-3 gop, chat gop main vao nhanh roi may noi nut GPS dung layViTri() trong khung | MO (Sonnet, khong cho duyet ke hoach) | 05.12 GOP lo iPhone (chat): --day-du cay gop + sua sau gop (manNhom App iPhone; thu_KHIOSWEB1 bo git; WEB-4 moc back 66; WEB-5 quet /cai-app); main 92ce95e",
+      "ngay_xong": "2026-12-05"
     },
     {
       "ma": "KH-IOS-WEB-2",
@@ -1160,27 +1161,29 @@
       "ma": "KH-IOS-WEB-4",
       "loai": "Th",
       "model": "Sonnet",
-      "trang_thai": "dang_mo",
+      "trang_thai": "xong",
       "phu_thuoc": [
         "KH-IOS-WEB-1"
       ],
       "ngay": "2026-12-03",
       "han": "2026-12-06",
       "ten": "Chua vung tai tho phia tren trong App iPhone (bien CSS --an-tren; web khong doi diem anh)",
-      "ghi_chu": "03.12 thu chat iPhone (anh Mac IOS-3: tieu de bi Dynamic Island che) | chu quan 10:31 cho lam | gop toi CN 06.12 cung WEB-1 | MO (Sonnet), phieu o viec/KH-IOS-WEB-4/"
+      "ghi_chu": "03.12 thu chat iPhone (anh Mac IOS-3: tieu de bi Dynamic Island che) | chu quan 10:31 cho lam | gop toi CN 06.12 cung WEB-1 | MO (Sonnet), phieu o viec/KH-IOS-WEB-4/ | 05.12 GOP lo iPhone (chat): --day-du cay gop + sua sau gop (manNhom App iPhone; thu_KHIOSWEB1 bo git; WEB-4 moc back 66; WEB-5 quet /cai-app); main 92ce95e",
+      "ngay_xong": "2026-12-05"
     },
     {
       "ma": "KH-AASA-1",
       "loai": "Th",
       "model": "Sonnet",
-      "trang_thai": "dang_mo",
+      "trang_thai": "xong",
       "phu_thuoc": [
         "KH-IOS-WEB-1"
       ],
       "ngay": "2026-12-04",
       "han": "2026-12-06",
       "ten": "Tep apple-app-site-association: link tuquyduong.com mo thang App iPhone (tru /admin)",
-      "ghi_chu": "04.12 thu chat iPhone (Team ID H63NR49G2U, bundle com.tuquyduong.app) | gop toi CN 06.12 cung lo iPhone, sau chuyen ten mien | MO (Sonnet), phieu o viec/KH-AASA-1/"
+      "ghi_chu": "04.12 thu chat iPhone (Team ID H63NR49G2U, bundle com.tuquyduong.app) | gop toi CN 06.12 cung lo iPhone, sau chuyen ten mien | MO (Sonnet), phieu o viec/KH-AASA-1/ | 05.12 GOP lo iPhone (chat): --day-du cay gop + sua sau gop (manNhom App iPhone; thu_KHIOSWEB1 bo git; WEB-4 moc back 66; WEB-5 quet /cai-app); main 92ce95e",
+      "ngay_xong": "2026-12-05"
     },
     {
       "ma": "KH-NGHI-1",
@@ -1199,14 +1202,15 @@
       "ma": "KH-IOS-WEB-5",
       "loai": "Th",
       "model": "Opus",
-      "trang_thai": "dang_mo",
+      "trang_thai": "xong",
       "phu_thuoc": [
         "KH-IOS-WEB-4 (vao main truoc)"
       ],
       "ngay": "2026-12-04",
       "han": "2026-12-07",
       "ten": "Ra soat hien thi App iPhone: man bi phong to / lech sau khi thoat roi mo lai (anh TestFlight 04.12 17:17) + quet moi cho tran ngang, tai tho, chu to",
-      "ghi_chu": "04.12 MO (Opus), phieu o viec/KH-IOS-WEB-5/ | chua dung lai duoc loi (can WKWebView): 3 nghi van (tran ngang / phong vo y / khung nhin sai sau khi ngu nen); phan Swift gui chat iPhone | gop T2 07 sang truoc dung ban nop Apple"
+      "ghi_chu": "04.12 MO (Opus), phieu o viec/KH-IOS-WEB-5/ | chua dung lai duoc loi (can WKWebView): 3 nghi van (tran ngang / phong vo y / khung nhin sai sau khi ngu nen); phan Swift gui chat iPhone | gop T2 07 sang truoc dung ban nop Apple | 05.12 GOP lo iPhone (chat): --day-du cay gop + sua sau gop (manNhom App iPhone; thu_KHIOSWEB1 bo git; WEB-4 moc back 66; WEB-5 quet /cai-app); main 92ce95e",
+      "ngay_xong": "2026-12-05"
     },
     {
       "ma": "KH-VIDEO-1",
@@ -1261,6 +1265,19 @@
       "han": "2026-12-09",
       "ten": "Trang /tai: mot QR thong minh tren hoa don - Android nut cai, iPhone ma diem to + Sao chep + App Store, trong App vao thang Nhan diem",
       "ghi_chu": "05.12 MO (Sonnet) theo thu POS 05.12 (chu quan 11:18 \"1 QR thong minh\"); xong thi bao POS doi mau link QR thanh /tai?ma={ma} | gop sau KH-CAI-1"
+    },
+    {
+      "ma": "KH-NHAC-2",
+      "loai": "Th",
+      "model": "Sonnet",
+      "trang_thai": "dang_mo",
+      "phu_thuoc": [
+        "KH-IOS-WEB-1"
+      ],
+      "ngay": "2026-12-05",
+      "han": "2026-12-08",
+      "ten": "Nhac viec bang tieng khach tu ghi am (lap 1-3 lan, mac dinh 2) - phan App web; App iPhone an khi cau_noi < 2",
+      "ghi_chu": "05.12 MO (Sonnet); quyet dinh chu quan 03.12; tieng chi tren may (IndexedDB)"
     }
   ]
 }
