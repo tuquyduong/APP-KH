@@ -52,7 +52,8 @@ function tenMay(sdt) {
 }
 
 // Đăng nhập (hợp đồng v22, KH-MK-1): (1) mật khẩu — máy mới: SĐT + mật khẩu; máy đã dùng (máy nhớ số): chỉ mật khẩu. Khách mới / máy mới chưa có mật khẩu / quên
-// → "Nhận mã qua Zalo": (2) mã 6 số → (3) "Thông tin của bạn" chỉ khi khách MỚI (CAN_TEN) → (4) "Tạo mật khẩu" BẮT BUỘC (không ✕, không "Để sau").
+// → "Nhận mã qua Zalo": (2) mã 6 số → (3) "Thông tin của bạn" chỉ khi khách MỚI (CAN_TEN) → (4) "Tạo mật khẩu" BẮT BUỘC (không ✕, không "Để sau")
+// → (5) "Chào mừng" CHỈ khi khách MỚI đã điền mã giới thiệu (KH-GT-1 bản 2): lời chào + voucher vừa nhận; nút → Ví voucher.
 // Token sau mã chỉ giữ trong bộ nhớ tới khi tạo mật khẩu xong (POS trả token mới); rời màn trước đó (Back của máy…) → xoá. Demo chưa có màn này:
 // dựng bằng khối của demo (pf-card, otp-in, checkout-btn, ghost-btn, nt-state).
 export default function DangNhap({ khiXong, dong, coMaHoaDon }) {
@@ -128,14 +129,14 @@ export default function DangNhap({ khiXong, dong, coMaHoaDon }) {
     const sai = kiemMatKhau(mkMoi, sdt);
     if (sai) throw new Error(nd(`loi.${sai}`));
     const r = await datMatKhau(mkMoi);
-    if (daGuiMa.current && ndHien('hien.dn.cm')) await vaoChaoMung(r.token); else xong(r.token, khachTam.current);
+    if (daGuiMa.current && ndHien('hien.dn.cm')) vaoChaoMung(r.token); else xong(r.token, khachTam.current);
   });
-  // Màn Chào mừng (KH-GT-1 bản 2): token thật lưu NGAY (App chưa đổi trạng thái nên chưa rời trang); hỏi ví voucher của POS, lấy voucher mới nhất — lỗi / ví trống → chỉ lời chào (không bịa).
-  const vaoChaoMung = async (token) => {
-    luuToken(token); daXong.current = true; tokenMoi.current = token;
-    let voucher = null;
-    try { const r = await layVoucher(false); voucher = voucherMoiNhat(r && r.data); } catch { /* ví lỗi → chỉ lời chào + nút */ }
-    datChao({ voucher }); datBuoc('chaomung');
+  // Màn Chào mừng (KH-GT-1 bản 2): hiện NGAY (không chờ POS). Token mới chỉ giữ trong bộ nhớ (như token tạm) tới khi khách bấm nút — tải lại / Back ở đây = chưa đăng nhập, không token mồ côi.
+  // Ví voucher hỏi NỀN: về → hiện thẻ voucher mới nhất; lỗi / ví trống → chỉ lời chào + nút (không bịa, không hộp lỗi).
+  const vaoChaoMung = (token) => {
+    datTokenTam(token); tokenMoi.current = token;
+    datChao({ voucher: null }); datBuoc('chaomung');
+    layVoucher(false).then((r) => datChao({ voucher: voucherMoiNhat(r && r.data) })).catch(() => {});
   };
 
   const veBuoc1 = () => { datBuoc('mk'); datMa(''); datLoi(''); datHetHan(false); datConLai(0); };
