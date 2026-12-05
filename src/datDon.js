@@ -63,17 +63,8 @@ export function taoKhoaGui(cr = globalThis.crypto) {
 const docGiam = (a) => (Array.isArray(a) ? a : []).filter((g) => g && so(g.so_tien) && !(g.loai === 'ma_ahamove' && g.so_tien <= 0))
   .map((g) => ({ loai: chu(g.loai), soTien: g.so_tien, ...(chu(g.ma) ? { ma: chu(g.ma) } : {}) }));
 
-/** Dòng trừ PHÍ GIAO (mã Ahamove của quán, voucher ship): màn vẽ SAU dòng "Phí giao" (phí gốc), đúng thứ tự mảng POS; mọi dòng giảm khác vẽ trước. */
+/** Dòng trừ PHÍ GIAO (mã Ahamove của quán, voucher ship) của BÁO GIÁ: màn vẽ SAU dòng "Phí giao" (phí gốc), đúng thứ tự mảng POS; mọi dòng giảm khác vẽ trước. (Đơn đã đặt: dòng này nằm trong tờ hoá đơn POS `hoa_don[]`.) */
 export const laGiamPhiGiao = (g) => !!g && (g.loai === 'ma_ahamove' || g.loai === 'voucher_ship');
-
-/**
- * Dòng tiền giao của chi tiết / theo dõi đơn khi KHÔNG có tờ hoá đơn POS: đơn có phần tử `ma_ahamove` VÀ `phi_giao` (phí GỐC) là số → { phi, sau[] };
- * ngược lại (không giao, `phi_giao` thiếu / không dương, `giam` không phải mảng) null → màn vẽ như cũ (một dòng "Phí giao" = `giao.phi`). `d` = JSON thô của GET /don/:ma.
- */
-export function tienGiaoDon(d) {
-  const g = d && d.giao ? docGiam(d.giam) : []; // đơn nhận tại quán (giao null) không có dòng tiền giao
-  return g.some((x) => x.loai === 'ma_ahamove') && so(d.phi_giao) && d.phi_giao > 0 ? { phi: d.phi_giao, sau: g.filter(laGiamPhiGiao) } : null;
-}
 
 /** Trả lời báo giá → { dong[] { ma, soLuong, thanhTien, topping[] }, tamTinh, giam[] { loai, soTien, ma? }, phiGiao, tong, maGiamLoi { code, error } | null, voucherLoi[] { ma, code, error } }. Không có `tong` là số → null. */
 export function docBaoGia(r) {
@@ -129,7 +120,6 @@ export function docDon(r) {
     // v14: chỉ đọc khi quán huỷ (da_huy); đơn khác mang trường lạ → null
     hoanVaoTaiKhoan: d.tien_trinh === 'da_huy' ? soHoan(d) : null, lyDoHuy: d.tien_trinh === 'da_huy' ? lyDoHuy(d) : null,
     giao: docGiao(d.giao), // v23: null = nhận tại quán
-    tienGiao: tienGiaoDon(d), // GIAO-MA-1 (bản hẹn POS): null = như cũ
   };
 }
 
