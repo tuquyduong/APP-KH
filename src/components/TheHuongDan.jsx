@@ -31,7 +31,7 @@ export default function TheHuongDan() {
           <div className="gd-list" {...ndDau('guide.ds')}>
             {ds.map((v) => (
               <div key={v.youtube + v.ten} className="gd-row" role="button" tabIndex={0} onClick={() => datDang(v)} onKeyDown={(e) => { if (e.key === 'Enter') datDang(v); }}>
-                <div className="gd-th"><img src={anhBia(maYouTube(v.youtube))} alt="" loading="lazy" /><i>▶</i></div>
+                <div className="gd-th"><img src={anhBia(maYouTube(v.youtube))} alt="" loading="lazy" referrerPolicy="no-referrer" /><i>▶</i></div>
                 <div className="gd-i"><b>{v.ten}</b>{v.thoi_luong && <small>{v.thoi_luong}</small>}</div>
               </div>
             ))}
