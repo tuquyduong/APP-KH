@@ -46,7 +46,7 @@ const DA_MUA = [
     k("A1 api.js: layTheDaMua = () => goi('GET', '/gift-card/da-mua')", /export const layTheDaMua = \(\) => goi\('GET', '\/gift-card\/da-mua'\)/.test(api));
     k("A1 api.js: nhapTheQua = (ma) => goi('POST', '/gift-card/nhap', { ma })", /export const nhapTheQua = \(ma\) => goi\('POST', '\/gift-card\/nhap', \{ ma \}\)/.test(api));
     const cong = /CUA_CONG_KHAI = \[([^\]]*)\]/.exec(api);
-    k('A1 /gift-card KHÔNG nằm trong CUA_CONG_KHAI (gửi token khi có — P2)', !!cong && !/gift-card/.test(cong[1]));
+    k("A1 bản 3 P2: '/gift-card' (đúng cửa mệnh giá, KHÔNG '/gift-card/da-mua') nằm trong CUA_CONG_KHAI — không token", !!cong && /'\/gift-card'/.test(cong[1]) && !/da-mua|\/nhap/.test(cong[1]), cong && cong[1]);
     const kt = docTho('kiem_tra_truoc_khi_giao.js'), hen = /const DA_HEN_POS = \[([^\]]*)\]/.exec(kt);
     const ds = hen ? [...hen[1].matchAll(/'([^']+)'/g)].map((m) => m[1]) : [];
     k('A1 DA_HEN_POS có 3 cửa thẻ quà', ['GET /gift-card', 'GET /gift-card/da-mua', 'POST /gift-card/nhap'].every((c) => ds.includes(c)), ds.join(', '));
@@ -105,11 +105,16 @@ const DA_MUA = [
     k('A3 chiaSeQua: không share, không sao chép → "tu_chep" (ô tự chép)', (await cs({ chu: 'T', url: 'U' }, {})) === 'tu_chep' && (await cs({ chu: 'T', url: 'U' }, { clipboard: { writeText: async () => { throw new Error('x'); } } })) === 'tu_chep');
     k('A3 (C5) cầu nối iPhone chưa có hàm chia sẻ: có window.Capacitor giả vẫn đi navigator.share', (await cs({ chu: 'T', url: 'U' }, { ...navShare, Capacitor: { isNativePlatform: () => true } })) === 'da_chia');
     const kq = ham(V, 'ketQuaNhap'), e = (status, code) => ({ status, code, message: `POS: ${code}` });
-    k('A4 ketQuaNhap thành công → { xong, vao = vao_tk POS, soDu }', bang(kq({ success: true, vao_tk: 120000, so_du_vi: 300600 }, null, false), { loai: 'xong', vao: 120000, soDu: 300600 }));
-    k('A4 ketQuaNhap 4 mã lỗi → khoá câu gc.loi.<MÃ>', ['GIFT_KHONG_CO', 'GIFT_DA_NHAP', 'GIFT_HET_HAN', 'QUA_NHIEU_LAN'].every((c) => bang(kq(null, e(400, c), false), { loai: 'loi', khoa: `gc.loi.${c}` })));
-    k('A4 mục 4: mất mạng / 5xx / 200 thiếu success → "chua_ro" (không tự gửi lại)', kq(null, e(0, 'MANG_LOI'), false).loai === 'chua_ro' && kq(null, e(503, 'BAN'), false).loai === 'chua_ro' && kq({}, null, false).loai === 'chua_ro');
-    k('A4 mục 4: GIFT_DA_NHAP SAU lần chưa rõ của chính trang → "da_nhan"; không có lần chưa rõ → lỗi "đã được dùng"', kq(null, e(409, 'GIFT_DA_NHAP'), true).loai === 'da_nhan' && kq(null, e(409, 'GIFT_DA_NHAP'), false).loai === 'loi');
-    k('A4 4 câu lỗi có trong danh mục (sửa được ở /admin)', ['GIFT_KHONG_CO', 'GIFT_DA_NHAP', 'GIFT_HET_HAN', 'QUA_NHIEU_LAN'].every((c) => typeof ND.nd === 'function' && ND.nd(`gc.loi.${c}`).length > 5));
+    k('A4 ketQuaNhap thành công → { xong, vao = vao_tk POS, soDu = so_du_vi POS }', bang(kq({ success: true, vao_tk: 120000, so_du_vi: 300600 }, null), { loai: 'xong', vao: 120000, soDu: 300600 }));
+    k('P6 ketQuaNhap 200 da_nhap_truoc:true (chính khách nhập lại) → da_nhan + số POS, KHÔNG "xong"', bang(kq({ success: true, vao_tk: 120000, so_du_vi: 300600, da_nhap_truoc: true }, null), { loai: 'da_nhan', vao: 120000, soDu: 300600 }));
+    const MA5 = ['GIFT_KHONG_CO', 'GIFT_DA_NHAP', 'GIFT_DA_HUY', 'GIFT_HET_HAN', 'QUA_NHIEU_LAN'];
+    k('A4 ketQuaNhap 5 mã lỗi (thêm GIFT_DA_HUY) → khoá câu gc.loi.<MÃ>', MA5.every((c) => bang(kq(null, e(409, c)), { loai: 'loi', khoa: `gc.loi.${c}` })));
+    k('A4 mục 4: mất mạng / 5xx / 200 thiếu success → "chua_ro" (không tự gửi lại)', kq(null, e(0, 'MANG_LOI')).loai === 'chua_ro' && kq(null, e(503, 'BAN')).loai === 'chua_ro' && kq({}, null).loai === 'chua_ro');
+    k('P6 409 GIFT_DA_NHAP LUÔN là lỗi "người khác đã dùng" (kể cả gọi kiểu cũ có cờ chưa rõ) — không bao giờ "da_nhan"', kq(null, e(409, 'GIFT_DA_NHAP')).loai === 'loi' && kq(null, e(409, 'GIFT_DA_NHAP'), true).loai === 'loi');
+    k('A4 5 câu lỗi nhập mã có trong danh mục; GIFT_DA_NHAP = "Mã này đã được dùng", GIFT_DA_HUY = "Mã này đã bị huỷ"', MA5.every((c) => typeof ND.nd === 'function' && ND.nd(`gc.loi.${c}`).length > 5) && /Mã này đã được dùng/.test(ND.nd('gc.loi.GIFT_DA_NHAP')) && /Mã này đã bị huỷ/.test(ND.nd('gc.loi.GIFT_DA_HUY')));
+    k('P5 3 mã lỗi đơn thẻ quà có câu riêng trong danh mục (MA_LOI_DON_QUA)', bang(V.MA_LOI_DON_QUA, ['GIFT_KHONG_BAN', 'GIFT_KM_HET_LUOT', 'GIFT_TRA_TIEN_THAT']) && V.MA_LOI_DON_QUA.every((c) => ND.nd(`gc.loi.${c}`).length > 10));
+    const mh = ham(V, 'maHienThe');
+    k('UI maHienThe: chua_nhap → mã đủ; đã nhập / hết hạn / huỷ → che, giữ 4 ký tự cuối', mh('ABCD-EFGH-JKMN', 'chua_nhap') === 'ABCD-EFGH-JKMN' && mh('ABCD-EFGH-JKMN', 'da_nhap') === '••••-••••-JKMN' && mh('QT-****-4BCD', 'het_han') === '••••-••••-4BCD' && !/ABCD/.test(mh('ABCD-EFGH-JKMN', 'da_huy')));
     k('A5 nhanLoaiVi("gift_card") → "Nhận thẻ quà tặng"', ham(V, 'nhanLoaiVi')('gift_card') === 'vt.loai.gift_card' && ND.nd('vt.loai.gift_card') === 'Nhận thẻ quà tặng');
     const r = ham(DUONG, 'docDuongDan')('/nhanqua?ma=ABC123'), q = DUONG.docDuongDan('/uudai/thequa'), m = DUONG.docDuongDan('/uudai/thequa/mua?menh=2');
     k('A4 /nhanqua: trang nhanqua, KHÔNG cần đăng nhập, chuan bỏ ?ma', r.trang === 'nhanqua' && !r.canDN && r.chuan === '/nhanqua', JSON.stringify(r));
@@ -175,7 +180,7 @@ async function trinhDuyet(pw) {
   async function may(ten, S0, chay) {
     const ctx = await trinh.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Ho_Chi_Minh' });
     await ctx.clock.install({ time: new Date('2026-12-05T20:30:00+07:00') }); await ctx.clock.resume();
-    const S = { menh: MENH, qua404: false, daMua: DA_MUA, vi: 180600, viTrang: VI_1, dong: false, kich: [], nhapKich: [], nhap: [], goi: [], bg: [], datDon: [], don: new Map(), soDon: 6, loiTrang: [], dangNhap: true, luu: {}, chiaSe: [], ...S0 };
+    const S = { menh: MENH, qua404: false, daMua: DA_MUA, vi: 180600, viTrang: VI_1, dong: false, kich: [], bgKich: [], nhapKich: [], nhap: [], goi: [], bg: [], datDon: [], don: new Map(), soDon: 6, loiTrang: [], dangNhap: true, luu: {}, chiaSe: [], ...S0 };
     await ctx.addInitScript(({ dangNhap, luu, chu0 }) => {
       navigator.share = async (o) => { window.__chiaSe = (window.__chiaSe || []).concat([o]); };
       if (location.protocol !== 'http:' || sessionStorage.getItem('da_gieo')) return;
@@ -223,6 +228,8 @@ async function trinhDuyet(pw) {
       }
       if (duong === '/gio/bao-gia') {
         S.bg.push(than);
+        const xb = S.bgKich.shift();
+        if (xb) return json(xb.st, xb.o);
         const q = than.mon.find((m) => m.loai === 'gift');
         if (!q) return json(200, { success: true, dong: [], tam_tinh: 60000, giam: [], phi_giao: 0, tong: 60000, ma_giam_loi: null, voucher_loi: [] });
         const g = menhCua(q.ma_menh_gia);
@@ -292,7 +299,7 @@ async function trinhDuyet(pw) {
     k('A5 bấm → /uudai/thequa', await doiUrl(t, /^\/uudai\/thequa$/), duongDan(t));
   });
 
-  them('A3 màn Thẻ quà tặng + Thẻ đã mua + Chia sẻ', {}, async (t) => {
+  them('A3 màn Thẻ quà tặng + Thẻ đã mua + Chia sẻ', {}, async (t, S) => {
     await mo(t, '/uudai/thequa');
     await doi(t, async () => (await t.locator('#giftcard .denom-opt').count()) === 2);
     k('A3 tiêu đề "Thẻ quà tặng" + hero demo', /Thẻ quà tặng/.test(await chu(t, '#giftcard .topbar h1')) && await co(t, '#giftcard .giftcard-hero'));
@@ -300,11 +307,15 @@ async function trinhDuyet(pw) {
     k('A3 mệnh giá: tên POS + NGUYÊN khach_tra / vao_tk (200.000đ → 220.000đ)', /Thẻ 100K/.test(o[0]) && /Thẻ 200K tặng 10%/.test(o[1]) && /200\.000đ/.test(o[1]) && /220\.000đ/.test(o[1]), JSON.stringify(o));
     k('A3 không ô "SĐT người nhận"', !(await co(t, '#giftcard input[type="tel"]')));
     await doi(t, async () => (await t.locator('#giftcard .giftcard-received').count()) === 4);
-    const the = await t.evaluate(() => [...document.querySelectorAll('#giftcard .giftcard-received')].map((e) => ({ tx: e.innerText, chia: !!e.querySelector('.gc-chia'), ma: e.querySelector('.gc-ma')?.textContent || '' })));
+    const the = await t.evaluate(() => [...document.querySelectorAll('#giftcard .giftcard-received')].map((e) => ({ tx: e.innerText, chia: !!e.querySelector('.gc-chia'), ma: e.querySelector('.gc-ma')?.textContent || '', chip: e.querySelector('.gc-chip')?.textContent || '', xam: !!e.querySelector('.gc-chip.xam') })));
     k('A3 4 thẻ đã mua', the.length === 4, JSON.stringify(the));
-    k('A3 chua_nhap: mã đủ + nút Chia sẻ + "Chưa ai nhận" + hạn nhận', the[0] && the[0].ma === 'QT-7K2M-9PXA' && the[0].chia && /Chưa ai nhận/.test(the[0].tx) && /01\/03\/2027/.test(the[0].tx), JSON.stringify(the[0]));
-    k('A3 da_nhap: mã CHE nguyên như POS, KHÔNG nút Chia sẻ, "Đã được nhận"', the[1] && the[1].ma === 'QT-****-4BCD' && !the[1].chia && /Đã được nhận/.test(the[1].tx), JSON.stringify(the[1]));
-    k('A3 het_han / da_huy: đúng chữ, KHÔNG nút Chia sẻ', the[2] && /Hết hạn nhận/.test(the[2].tx) && !the[2].chia && the[3] && /Đã huỷ/.test(the[3].tx) && !the[3].chia);
+    k('A3 câu "Mã dùng một lần — giữ kín như tiền mặt"', /Mã dùng một lần — giữ kín như tiền mặt/.test(await chu(t, '#giftcard .gc-giu-kin')));
+    k('A3 chua_nhap: mã đủ + nút Chia sẻ + chip xanh "Chưa nhập" + "Hạn 01/03/2027"', the[0] && the[0].ma === 'QT-7K2M-9PXA' && the[0].chia && the[0].chip === 'Chưa nhập' && !the[0].xam && /Hạn 01\/03\/2027/.test(the[0].tx), JSON.stringify(the[0]));
+    k('A3 da_nhap: mã CHE (4 ký tự cuối), KHÔNG nút Chia sẻ, chip "Đã nhập"', the[1] && the[1].ma === '••••-••••-4BCD' && !the[1].chia && the[1].chip === 'Đã nhập' && the[1].xam && !the[1].tx.includes('QT-'), JSON.stringify(the[1]));
+    k('A3 het_han / da_huy: chip "Hết hạn" / "Đã huỷ", mã che, KHÔNG nút Chia sẻ', the[2] && the[2].chip === 'Hết hạn' && !the[2].chia && /^••••/.test(the[2].ma) && the[3] && the[3].chip === 'Đã huỷ' && !the[3].chia && /^••••/.test(the[3].ma), JSON.stringify(the.slice(2)));
+    k('A3 ô mệnh giá có quà: biểu tượng + nhãn "Khuyến mãi" chỉ ở ô vao > tra', await t.evaluate(() => { const o = [...document.querySelectorAll('#giftcard .denom-opt')]; return o.length === 2 && !o[0].querySelector('.gc-km') && /Khuyến mãi/.test(o[1].querySelector('.gc-km')?.textContent || '') && o.every((e) => e.querySelector('.gc-menh-ic')); }));
+    const gGc = S.goi.filter((x) => x.duong === '/gift-card'), gDm = S.goi.filter((x) => x.duong === '/gift-card/da-mua');
+    k('P2 GET /gift-card KHÔNG gửi Authorization (CUA_CONG_KHAI) dù đã đăng nhập; /gift-card/da-mua vẫn gửi', gGc.length > 0 && gGc.every((x) => x.auth === '') && gDm.length > 0 && gDm.every((x) => /tok-A/.test(x.auth)), JSON.stringify(gGc.concat(gDm)));
     await chup(t, 'the_qua_390'); await gomNd(t);
     for (const w of [360, 430]) { await t.setViewportSize({ width: w, height: 844 }); await t.waitForTimeout(150); k(`A7 Thẻ quà tặng ${w}px không tràn ngang`, !(await tran(t))); await chup(t, `the_qua_${w}`); }
     await t.setViewportSize({ width: 390, height: 844 });
@@ -365,14 +376,14 @@ async function trinhDuyet(pw) {
     k('A4 mã vẫn không nằm trong kho trình duyệt', !(await khoMay(t)).includes('QTABC123'));
     const toi0 = S.goi.filter((x) => x.duong === '/toi').length;
     await t.locator('#nhanqua .gc-nhan').evaluate((b) => { b.click(); b.click(); }); // hai lần bấm liền (bỏ qua pointer-events của .btn-disabled — kiểm chính khoá gửi)
-    k('A4 thành công → "Đã cộng 120.000đ vào tài khoản" (vao_tk POS)', await doiChu(t, '#nhanqua .gc-tb', /Đã cộng 120\.000đ vào tài khoản/), await chu(t, '#nhanqua'));
+    k('A4 thành công → "Đã cộng 120.000đ vào tài khoản · số dư mới 300.600đ" (vao_tk + so_du_vi POS)', await doiChu(t, '#nhanqua .gc-tb', /Đã cộng 120\.000đ vào tài khoản · số dư mới 300\.600đ/), await chu(t, '#nhanqua'));
     k('A4 bấm hai lần liền → đúng MỘT POST /gift-card/nhap { ma }', S.nhap.length === 1 && bang(S.nhap[0], { ma: 'QTABC123' }), JSON.stringify(S.nhap));
     k('A4 số dư tải lại (GET /toi gọi thêm)', await doi(t, async () => S.goi.filter((x) => x.duong === '/toi').length > toi0));
     await gomNd(t);
   });
 
-  for (const [code, mau] of [['GIFT_KHONG_CO', /không đúng/], ['GIFT_DA_NHAP', /đã được dùng/], ['GIFT_HET_HAN', /hết hạn/], ['QUA_NHIEU_LAN', /quá nhiều lần/]]) {
-    them(`A4 lỗi ${code}`, { nhapKich: [{ st: code === 'GIFT_DA_NHAP' ? 409 : code === 'QUA_NHIEU_LAN' ? 429 : code === 'GIFT_KHONG_CO' ? 404 : 400, o: { error: `Lời POS ${code}`, code } }] }, async (t, S) => {
+  for (const [code, mau] of [['GIFT_KHONG_CO', /không đúng/], ['GIFT_DA_NHAP', /Mã này đã được dùng/], ['GIFT_DA_HUY', /Mã này đã bị huỷ/], ['GIFT_HET_HAN', /hết hạn/], ['QUA_NHIEU_LAN', /quá nhiều lần/]]) {
+    them(`A4 lỗi ${code}`, { nhapKich: [{ st: code === 'GIFT_DA_NHAP' || code === 'GIFT_DA_HUY' ? 409 : code === 'QUA_NHIEU_LAN' ? 429 : code === 'GIFT_KHONG_CO' ? 404 : 400, o: { error: `Lời POS ${code}`, code } }] }, async (t, S) => {
       await mo(t, '/nhanqua?ma=QTABC123');
       await t.waitForSelector('#nhanqua .gc-nhan');
       await t.locator('#nhanqua .gc-nhan').click();
@@ -382,7 +393,7 @@ async function trinhDuyet(pw) {
     });
   }
 
-  them('A4 mục 4: mất mạng → chưa rõ, không tự gửi lại; bấm lại → GIFT_DA_NHAP = đã nhận', { nhapKich: ['mat_mang', { st: 409, o: { error: 'Đã nhập', code: 'GIFT_DA_NHAP' } }] }, async (t, S) => {
+  them('A4 mục 4 (P6): mất mạng → chưa rõ, không tự gửi lại; bấm lại → 200 da_nhap_truoc = của mình', { nhapKich: ['mat_mang', { st: 200, o: { success: true, da_nhap_truoc: true, vao_tk: 120000, so_du_vi: 300600 } }] }, async (t, S) => {
     await mo(t, '/uudai/vi');
     await t.waitForSelector('#wallet .gc-nhap input');
     await t.fill('#wallet .gc-nhap input', ' QT-7K2M-9PXA ');
@@ -392,11 +403,36 @@ async function trinhDuyet(pw) {
     k('4 KHÔNG tự gửi lại (vẫn 1 yêu cầu sau 2,5 giây)', S.nhap.length === 1 && bang(S.nhap[0], { ma: 'QT-7K2M-9PXA' }), JSON.stringify(S.nhap));
     const toi0 = S.goi.filter((x) => x.duong === '/toi').length;
     await t.locator('#wallet .gc-nhan').click();
-    k('4 bấm lại → GIFT_DA_NHAP sau lần chưa rõ → "Thẻ đã được nhận vào tài khoản" (không số tiền)', await doiChu(t, '#wallet .gc-tb', /Thẻ đã được nhận vào tài khoản/), await chu(t, '#wallet .gc-tb'));
-    k('4 không bịa số tiền', !/Đã cộng/.test(await chu(t, '#wallet .gc-tb')));
+    k('4 bấm lại → 200 da_nhap_truoc → "Thẻ này đã được nhận vào tài khoản của bạn (120.000đ)"', await doiChu(t, '#wallet .gc-tb', /Thẻ này đã được nhận vào tài khoản của bạn \(120\.000đ\)/), await chu(t, '#wallet .gc-tb'));
+    k('4 da_nhap_truoc KHÔNG nói "Đã cộng" (POS không cộng lần hai)', !/Đã cộng/.test(await chu(t, '#wallet .gc-tb')));
     k('4 tải lại số dư', await doi(t, async () => S.goi.filter((x) => x.duong === '/toi').length > toi0));
     await gomNd(t);
   });
+
+  them('A4 P6: mất mạng → bấm lại → 409 GIFT_DA_NHAP = NGƯỜI KHÁC → "Mã này đã được dùng"', { nhapKich: ['mat_mang', { st: 409, o: { error: 'Đã nhập', code: 'GIFT_DA_NHAP' } }] }, async (t, S) => {
+    await mo(t, '/uudai/vi');
+    await t.waitForSelector('#wallet .gc-nhap input');
+    await t.fill('#wallet .gc-nhap input', 'QT-7K2M-9PXA');
+    await t.locator('#wallet .gc-nhan').click();
+    await doiChu(t, '#wallet .gc-tb', /Chưa rõ/);
+    await t.locator('#wallet .gc-nhan').click();
+    k('P6 409 GIFT_DA_NHAP sau lần chưa rõ → "Mã này đã được dùng" (không coi là của mình)', await doiChu(t, '#wallet .gc-tb', /Mã này đã được dùng/), await chu(t, '#wallet .gc-tb'));
+    k('P6 không "đã được nhận vào tài khoản của bạn", không "Đã cộng"', !/tài khoản của bạn|Đã cộng/.test(await chu(t, '#wallet .gc-tb')) && S.nhap.length === 2);
+  });
+
+  for (const [ten, S0, mau] of [['bao-gia GIFT_KM_HET_LUOT', { bgKich: Array(6).fill({ st: 409, o: { error: 'Lời POS', code: 'GIFT_KM_HET_LUOT' } }) }, /Thẻ khuyến mãi tháng này đã hết lượt/], ['POST /don GIFT_KHONG_BAN', { kich: [{ st: 409, o: { error: 'Lời POS', code: 'GIFT_KHONG_BAN' } }] }, /Mệnh giá này hiện không bán/]]) {
+    them(`P5 ${ten} → câu riêng + khoá nút + "Về Thẻ quà tặng"`, S0, async (t, S) => {
+      const code = S0.bgKich ? 'GIFT_KM_HET_LUOT' : 'GIFT_KHONG_BAN';
+      await mo(t, '/uudai/thequa/mua?menh=2');
+      if (S0.kich) { await doi(t, async () => !(await nutKhoa(t))); await nutDat(t).click(); }
+      const tb = await doiChu(t, '#checkout', mau);
+      k(`P5 ${code} → câu danh mục gc.loi.${code} (không lời POS)`, tb && !/Lời POS/.test(await chu(t, '#checkout')), await chu(t, '#checkout'));
+      k(`P5 ${code} → nút đặt khoá`, await nutKhoa(t));
+      k(`P5 ${code} → có nút "Về Thẻ quà tặng"`, /Về Thẻ quà tặng/.test(await chu(t, '#checkout')));
+      k(`P5 ${code} → đúng một POST /don (không tự gửi lại)`, S.datDon.length === (S0.kich ? 1 : 0), String(S.datDon.length));
+      await gomNd(t);
+    });
+  }
 
   them('2.20 401 khi bấm Nhận ở /nhanqua → còn mã, mời đăng nhập', { nhapKich: [{ st: 401, o: { error: 'Phiên đăng nhập đã hết', code: 'KH_TOKEN_SAI' } }] }, async (t, S) => {
     await mo(t, '/nhanqua?ma=QTABC123');

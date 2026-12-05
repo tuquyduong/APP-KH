@@ -19,14 +19,13 @@ VITIEN_MAN = 'src/pages/ViTien.jsx'
 
 DOT_BIEN = [
     ('VS-qua-tra-vi', DATDON, "laThe(d) || laNap(d) || laQua(d));", "laThe(d) || laNap(d));", False),
-    ('VS-qua-gui-lai', NHAPMA, "chuaRo.current = kq.loai === 'chua_ro' ? m : '';", "chuaRo.current = kq.loai === 'chua_ro' ? m : ''; if (kq.loai === 'chua_ro') setTimeout(() => nhapTheQua(m).catch(() => {}), 500);", True),
+    ('VS-qua-gui-lai', NHAPMA, "const p = gui.current(m);", "const p = gui.current(m); if (p) p.catch(() => setTimeout(() => nhapTheQua(m).catch(() => {}), 500));", True),
     ('BV-qua-ma-tu-link', APP, "const MA_QUA_TU_LINK = LA_NHAN_QUA ? MA_DOC : '';", "const MA_QUA_TU_LINK = '';", True),
     ('VS-qua-luu-may', NHAPMA, "const [ma, datMa] = useState(maSan);", "const [ma, datMa] = useState(() => { try { sessionStorage.setItem('kh_ma_qua', maSan); } catch { /* */ } return maSan; });", False),
     ('VS-qua-tu-nhap', NHAPMA, "const [ma, datMa] = useState(maSan);", "const [ma, datMa] = useState(() => { if (dangNhap && maSan) nhapTheQua(maSan).catch(() => {}); return maSan; });", True),
-    ('VS-qua-tu-tinh', VITIEN, "{ loai: 'xong', vao: r.vao_tk,", "{ loai: 'xong', vao: r.so_du_vi,", False),
+    ('VS-qua-tu-tinh', VITIEN, "const vao = soNguyen(r.vao_tk) ? r.vao_tk : null", "const vao = soNguyen(r.so_du_vi) ? r.so_du_vi : null", False),
     ('VS-qua-hien-ma-du', THEQUA, "const cho = x.trangThai === 'chua_nhap';", "const cho = x.trangThai !== 'da_huy';", True),
     ('BV-qua-khoa-gui', NHAPMA, "if (!gui.current) gui.current = khoaGui(nhapTheQua);", "if (!gui.current) gui.current = nhapTheQua;", True),
-    ('VS-qua-da-nhap-luon', VITIEN, "if (e.code === 'GIFT_DA_NHAP' && daChuaRo)", "if (e.code === 'GIFT_DA_NHAP')", False),
     ('VS-qua-ma-bill', APP, "const LA_NHAN_QUA = /^\\/nhanqua\\/?$/.test(window.location.pathname);", "const LA_NHAN_QUA = false;", True),
     ('VS-qua-theo-doi', THEODOI, "const chiQua = !!don && laDonChiQua(don);", "const chiQua = false;", True),
     ('BV-qua-dang-xuat', APP, "datMaCho(''); datMaQua(''); donPhien(); };", "datMaCho(''); donPhien(); };", True),
@@ -37,6 +36,13 @@ DOT_BIEN = [
     ('VS-qua-loi-truoc', THANHTOAN, "    if (e.code === 'GIA_DA_DOI') {", "    if (cheDoQua && e.status >= 400 && e.status < 500 && e.code) { datMonLoi(true); datThongBao(e.message); return; }\n    if (e.code === 'GIA_DA_DOI') {", True),
     ('BV-qua-pin-truoc', THANHTOAN, "    // Thẻ quà: POS chưa có mã lỗi riêng (P5)", "    if (e.code === 'CHUA_CO_PIN') datCanPin(true);\n    // Thẻ quà: POS chưa có mã lỗi riêng (P5)", True),
     ('VS-qua-menh-gia-cu', THANHTOAN, "import { layMenhGia } from './TheQua.jsx';", "import { cuaTheQua } from './TheQua.jsx';\nconst layMenhGia = () => Promise.resolve(cuaTheQua.kho.lay().dl || cuaTheQua.lay());", True),
+    # Phiếu bản 3 (P2, P5, P6, UI)
+    ('VS-qua-da-nhap-cua-minh', VITIEN, "  if (MA_LOI_QUA.includes(e.code))", "  if (e.code === 'GIFT_DA_NHAP') return { loai: 'da_nhan', vao: null, soDu: null };\n  if (MA_LOI_QUA.includes(e.code))", False),
+    ('VS-qua-bo-da-nhap-truoc', VITIEN, "r.da_nhap_truoc === true || vao === null ? 'da_nhan'", "vao === null ? 'da_nhan'", False),
+    ('VS-qua-da-huy', VITIEN, "'GIFT_DA_NHAP', 'GIFT_DA_HUY', 'GIFT_HET_HAN'", "'GIFT_DA_NHAP', 'GIFT_HET_HAN'", False),
+    ('BV-qua-cong-khai', 'src/api.js', "'/giao/cai-dat', '/gift-card'];", "'/giao/cai-dat'];", False),
+    ('BV-qua-loi-don', THANHTOAN, "const chuLoiQua = (ma, chu) => (MA_LOI_DON_QUA.includes(ma) ? nd(`gc.loi.${ma}`) : chu);", "const chuLoiQua = (ma, chu) => chu;", True),
+    ('VS-qua-ma-khong-che', THEQUA, "maHienThe(x.ma, x.trangThai)", "x.ma", True),
 ]
 
 
