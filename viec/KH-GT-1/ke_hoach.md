@@ -16,8 +16,8 @@ Nguồn: `phieu.md`, bản hẹn POS `thiet_ke/trao_doi/TRA_LOI_POS_04122026.md`
 - Mã sai: App KHÔNG báo gì (không đọc đáp án nào về mã).
 
 ### P2 — Link `/moi?ma=` (A2)
-- **A (chọn, sau soát — agent phụ chỉ ra cách ngắn hơn):** `duongDan.js` thêm MỘT dòng `{ trang: 'dangnhap', mau: '/moi', tab: null, tieuDe: 'tieuDe.dangnhap' }` sau dòng `/dangnhap` → `/moi` chuẩn hoá về `/dangnhap`, đã đăng nhập tự về Trang chủ qua `dichSauDangNhap` (không tuyến mới → không đụng `DS_MAN`, `thu_KHADMIN2`). `App.jsx` `docVaXoaMaTrenDiaChi`: GIỮ nguyên nhánh cũ (`'/uudai' + boMaKhoiDiaChi` — `thu_KHUI3d`/`thu_KHLINK1` kiểm chuỗi), thêm nhánh đường dẫn `/moi` TRƯỚC: mã vào bộ nhớ phiên, `replaceState` về `/moi`, trả `''` cho mã hoá đơn; khách đã đăng nhập thì xoá mã. Không dòng nào vừa `localStorage` vừa `ma` (`thu_KHUI2:141`). ~10 dòng.
-- B: tuyến `moi` riêng + cờ + effect chuyển hướng → thêm ~10 dòng và đụng `DS_MAN`. Bỏ.
+- **A (chọn):** `duongDan.js` thêm MỘT dòng `{ trang: 'dangnhap', mau: '/moi', tab: null, tieuDe: 'tieuDe.dangnhap' }` sau dòng `/dangnhap` → `/moi` chuẩn hoá về `/dangnhap`, đã đăng nhập tự về Trang chủ qua `dichSauDangNhap` (không tuyến mới → không đụng `DS_MAN`, `thu_KHADMIN2`). `App.jsx` `docVaXoaMaTrenDiaChi`: GIỮ nguyên nhánh cũ (`'/uudai' + boMaKhoiDiaChi` — `thu_KHUI3d`/`thu_KHLINK1` kiểm chuỗi), thêm nhánh đường dẫn `/moi` TRƯỚC: mã vào bộ nhớ phiên, `replaceState` về `/moi`, trả `''` cho mã hoá đơn; khách đã đăng nhập thì xoá mã. Không dòng nào vừa `localStorage` vừa `ma` (`thu_KHUI2:141`). ~10 dòng.
+- B: tuyến `moi` riêng + cờ + effect chuyển hướng → thêm ~10 dòng. Bỏ. (A cũng có `/moi` trong `DS_MAN` qua `duongDan.js`; `dsManDi` gộp trùng nên vô hại — `thu_KHADMIN2` xanh.)
 - Diễn giải "mở thẳng Đăng ký": app KHÔNG có màn Đăng ký riêng — đăng ký = SĐT → mã → Thông tin của bạn (CLAUDE.md §5). Link mở màn Đăng nhập/Đăng ký; ô điền sẵn lúc tới bước Thông tin. Ghi vào `## Phát hiện` nếu chủ quán muốn khác.
 
 ### P3 — Màn "Mời bạn bè" + thẻ Trang chủ + dòng Tài khoản (A3)
@@ -49,7 +49,7 @@ Nguồn: `phieu.md`, bản hẹn POS `thiet_ke/trao_doi/TRA_LOI_POS_04122026.md`
 ## Đường song song cần canh
 - `?ma=` hoá đơn (`UuDai`, `maBill.js`) — không đổi hành vi ngoài `/moi`.
 - `donPhien` / đăng xuất: mã chỉ ở bộ nhớ phiên → không cần dọn thêm; `luuMay.js` không thêm khoá.
-- Chế độ sửa (`dangCheDoSua`): bảng sửa không được kích hoạt gửi `xac-minh` thật — luồng cũ đã chặn; không đổi.
+- Chế độ sửa (`dangCheDoSua`): ĐÃ SỬA SAU SOÁT — `src/api.js:44` (`DUOC_GHI_KHI_SUA`) CHO PHÉP `dang-nhap/xac-minh`; `DangNhap.jsx` chỉ bỏ qua bước đặt mật khẩu thật. Tức là trong Chế độ sửa, ô Mã giới thiệu vẫn đi cùng yêu cầu đăng ký như mọi ô khác của bước Thông tin (hành vi cũ của cả bước, không phải của việc này) → ghi `## Phát hiện`, không đổi (`src/api.js` CẤM sửa).
 - Hai chỗ bấm "Mời" (Trang chủ + Tài khoản) cùng đến MỘT màn.
 
 ## Ngân sách
