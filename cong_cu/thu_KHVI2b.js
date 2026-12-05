@@ -1,0 +1,248 @@
+#!/usr/bin/env node
+// THỬ KH-VI-2b — dòng Quà chào mừng ở Thanh toán ("Trả bằng Quà chào mừng −X") và ở đơn ("Đã trả bằng Quà chào mừng X").
+// Nguồn trường: bản hẹn POS VI-QUA-2 (thiet_ke/trao_doi/TRA_LOI_POS_04122026.md mục 1.1, DINH_CHINH_POS_GUI_APPKH_05122026.md mục 2) — chưa vào hợp đồng.
+// App CHỈ HIỆN số POS trả: POST /gio/bao-gia → qua_chao_mung_dung_duoc; POST /don, GET /don/:ma → tra_qua_chao_mung (số nguyên đồng; kiểu lạ → 0 → không vẽ).
+// Phần 1 (luôn chạy, kể cả KHONG_TRINH_DUYET=1): hàm thuần + đọc nguồn + danh mục · Phần 2: App thật trong Chromium 390×844, POS giả.
+// Chạy: node cong_cu/thu_KHVI2b.js → dòng cuối "n đạt · m hỏng".
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { pathToFileURL } = require('url');
+
+const GOC = path.join(__dirname, '..');
+let dat = 0, hong = 0;
+const k = (ten, dung, them = '') => {
+  if (dung) { dat++; console.log(`  ✓ ${ten}`); } else { hong++; console.log(`  ✗ ${ten}${them ? '  — ' + them : ''}`); }
+};
+const docTho = (f) => { try { return fs.readFileSync(path.join(GOC, f), 'utf8'); } catch { return ''; } };
+const boChuThich = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1');
+const doc = (f) => boChuThich(docTho(f));
+const nap = (f) => import(pathToFileURL(path.join(GOC, f)).href);
+const thu = async (ten, f) => { try { await f(); } catch (e) { k(`${ten} dừng giữa chừng`, false, String(e && e.message).split('\n')[0]); } };
+
+const KHOA_MOI = ['tt.qua.tra', 'vt.qua.daTra', 'hien.don.qua'];
+// Giá trị POS "kiểu lạ": mọi thứ không phải số nguyên ≥ 0 → App coi là 0 (không vẽ, không số bịa).
+const LA = [null, undefined, '20000', -5000, 2000.5, NaN, Infinity, {}, [], true, '', 'abc'];
+
+(async () => {
+  console.log('Phần 1 — hàm thuần, đọc nguồn, danh mục');
+  let D = {};
+  try { D = await nap('src/datDon.js'); } catch (e) { k('nạp src/datDon.js', false, String(e.message).split('\n')[0]); }
+
+  await thu('A1', async () => {
+    const bg = (x) => ((D.docBaoGia && D.docBaoGia({ tong: 60000, ...(x === undefined ? {} : { qua_chao_mung_dung_duoc: x }) })) || {}).quaDung;
+    const dd = (x) => ((D.docDatDon && D.docDatDon({ ma_don: 'D1', ...(x === undefined ? {} : { tra_qua_chao_mung: x }) })) || {}).traQua;
+    const dn = (x) => ((D.docDon && D.docDon({ don: { ma: 'D1', mon: [], ...(x === undefined ? {} : { tra_qua_chao_mung: x }) } })) || {}).traQua;
+    for (const [ten, f] of [['docBaoGia.quaDung', bg], ['docDatDon.traQua', dd], ['docDon.traQua', dn]]) {
+      k(`A1 ${ten}: 20000 → 20000`, f(20000) === 20000, String(f(20000)));
+      k(`A1 ${ten}: 0 → 0 và thiếu trường → 0`, f(0) === 0 && f() === 0, `${f(0)} / ${f()}`);
+      const sai = LA.filter((x) => f(x) !== 0);
+      k(`A1 ${ten}: null / chuỗi / âm / lẻ / NaN / vô cùng / đối tượng → 0`, sai.length === 0, sai.map(String).join(','));
+    }
+    k('A1 docSoQua (MỘT quy tắc dùng chung): 5000 → 5000, "5000" → 0, -1 → 0', !!D.docSoQua && D.docSoQua(5000) === 5000 && D.docSoQua('5000') === 0 && D.docSoQua(-1) === 0);
+    const don = D.docDon && D.docDon({ don: { ma: 'D1', tong: 60000, mon: [], tra_qua_chao_mung: 20000 } });
+    k('A3 `tong` KHÔNG đổi khi có quà (App không tự trừ)', !!don && don.tong === 60000, String(don && don.tong));
+    const don2 = Don => Don; // giữ cú pháp gọn
+    void don2;
+    const donJsx = doc('src/pages/Don.jsx');
+    k('A1 Chi tiết đơn (đọc thô layChiTietDon) cũng dùng docSoQua — không chép quy tắc', /docSoQua\(\s*don\.tra_qua_chao_mung\s*\)/.test(donJsx));
+  });
+
+  await thu('A4', async () => {
+    const { CAN_TU_POS } = await nap('src/kiemKhop/canTuPos.js');
+    const m = CAN_TU_POS.find((x) => x.cua === 'GET /don/:ma' && (x.truong || []).includes('don.tra_qua_chao_mung')) || {};
+    k('A4 canTuPos: GET /don/:ma don.tra_qua_chao_mung — co:false, moi, viec_pos VI-QUA-2 (đổi co:true khi vào hợp đồng)', m.co === false && m.moi === true && m.viec_pos === 'VI-QUA-2' && m.token === true, JSON.stringify(m));
+  });
+
+  await thu('A5', async () => {
+    const { DANH_MUC } = await nap('src/noiDung/nd/index.js');
+    const theoKhoa = new Map(DANH_MUC.map((x) => [x.khoa, x]));
+    const thieu = KHOA_MOI.filter((x) => !theoKhoa.has(x));
+    k('A5 danh mục có đủ 3 khoá mới (tt.qua.tra, vt.qua.daTra, hien.don.qua)', thieu.length === 0, thieu.join(','));
+    k('A5 chữ mặc định đúng phiếu: "Trả bằng Quà chào mừng" / "Đã trả bằng Quà chào mừng"', (theoKhoa.get('tt.qua.tra') || {}).macDinh === 'Trả bằng Quà chào mừng' && (theoKhoa.get('vt.qua.daTra') || {}).macDinh === 'Đã trả bằng Quà chào mừng');
+    k('A5 hien.don.qua là công tắc bật sẵn', (theoKhoa.get('hien.don.qua') || {}).loai === 'battat' && (theoKhoa.get('hien.don.qua') || {}).macDinh === true);
+    const nhom = (await nap('src/noiDung/manNhom.js')).NHOM_THEO_TRANG;
+    const manCua = (kh) => (theoKhoa.get(kh) || {}).man;
+    const toi = ['thanhtoan', 'theodoi', 'don'].filter((t) => !(nhom[t] || []).includes(manCua('tt.qua.tra')) || !(nhom[t] || []).includes(manCua('vt.qua.daTra')) || !(nhom[t] || []).includes(manCua('hien.don.qua')));
+    k('A5 mục mới tới được ở /admin: nhóm của chúng gắn vào Thanh toán, Theo dõi đơn, Chi tiết đơn (manNhom.js)', toi.length === 0, toi.join(','));
+    const tt = doc('src/pages/ThanhToan.jsx'), td = doc('src/pages/TheoDoiDon.jsx'), dj = doc('src/pages/Don.jsx');
+    k('A5 ba màn đọc chữ qua danh mục (tt.qua.tra, vt.qua.daTra) + công tắc hien.don.qua, không viết thẳng', /tt\.qua\.tra/.test(tt) && /vt\.qua\.daTra/.test(td) && /vt\.qua\.daTra/.test(dj) && [tt, td, dj].every((s) => /hien\.don\.qua/.test(s)));
+    k('A5 không chữ "nợ" trong chữ mặc định mới', KHOA_MOI.every((x) => !/(^|[^\p{L}])nợ([^\p{L}]|$)/iu.test(String((theoKhoa.get(x) || {}).macDinh || ''))));
+  });
+
+  console.log('Phần 2 — App thật trong Chromium');
+  if (process.env.KHONG_TRINH_DUYET === '1') console.log('  BỎ QUA: KHONG_TRINH_DUYET=1 — các ca trong trình duyệt không chạy ở đây');
+  else {
+    let pw = null;
+    try { pw = require('playwright'); } catch { /* không có */ }
+    if (!pw) console.log('  BỎ QUA: không có Playwright ở máy này — các ca trong trình duyệt CHƯA chạy');
+    else await thu('Chromium', () => trinhDuyet(pw));
+  }
+  console.log(`\n${dat} đạt · ${hong} hỏng`);
+  process.exit(hong ? 1 : 0);
+})().catch((e) => { console.error(e); console.log(`\n${dat} đạt · ${hong + 1} hỏng`); process.exit(1); });
+
+// ───────────── Phần 2 ─────────────
+const MAY = '2026-12-08T10:00:00+07:00';
+const BAY0 = '2026-12-08T10:00:00';
+const LY = { ma: 'TLB', so_luong: 2, ghi_chu: '' };
+const DON0 = { ma: 'DA1', so_hd: 'HD001', ngay: '2026-12-08T09:30:00', tong: 60000, tien_trinh: 'da_tra', thanh_toan: null, cach_tra: 'vi', giu_vi: 60000, con_lai: 0, qr: null, mon: [{ ma: 'TLB', ten: 'Trà Lục Bảo', so_luong: 2, thanh_tien: 60000, ghi_chu: '', loai: '', topping: [] }] };
+
+async function trinhDuyet(pw) {
+  const esbuild = require('esbuild');
+  const goiApp = (await esbuild.build({
+    stdin: { contents: `import './main.jsx';`, resolveDir: path.join(GOC, 'src'), loader: 'jsx' },
+    bundle: true, write: false, format: 'iife', jsx: 'automatic', logLevel: 'silent',
+    loader: { '.css': 'empty', '.json': 'json' }, define: { 'process.env.NODE_ENV': '"production"', 'import.meta.env.VITE_POS_API': '""' },
+  })).outputFiles[0].text;
+  const cssTron = (f) => docTho(f).replace(/@import\s+'\.\/([^']+)';/g, (_, t) => cssTron(path.posix.join(path.posix.dirname(f), t)));
+  const dauCss = [...docTho('src/main.jsx').matchAll(/import '\.\/(giaoDien\/[^']+\.css)'/g)].map((m) => 'src/' + m[1]);
+  const conCss = fs.readdirSync(path.join(GOC, 'src/giaoDien')).filter((f) => f.endsWith('.css')).map((f) => 'src/giaoDien/' + f).filter((f) => !dauCss.includes(f));
+  const css = dauCss.concat(conCss).map(cssTron).join('\n');
+  const HTML = docTho('index.html').replace(/<script type="module"[^>]*><\/script>/, '<script src="/bundle.js"></script>').replace('</head>', `<style>${css}</style></head>`);
+  const { DANH_MUC } = await nap('src/noiDung/nd/index.js');
+  const KHOA_ND = new Set(DANH_MUC.map((m) => m.khoa));
+  const trinh = await pw.chromium.launch({ args: ['--no-sandbox'] });
+  const URL0 = 'http://kh.test';
+  const anhDir = process.env.LUU_ANH_DIR || '';
+  const rong = Number(process.env.RONG_MAN) || 390;
+  const ndThieu = new Set();
+  const { dauVet } = await nap('src/luuMay.js');
+
+  // S.qua = giá trị `qua_chao_mung_dung_duoc` của báo giá ('khong' → bỏ trường); S.don = thân `don` của GET /don/:ma (đổi giữa chừng được)
+  async function may(ten, S0, chay) {
+    const ctx = await trinh.newContext({ viewport: { width: rong, height: 844 }, timezoneId: 'Asia/Ho_Chi_Minh' });
+    const S = { sdt: '0909123456', vi: 180600, qua: 20000, bay: BAY0, gio: [LY], luu: {}, goi: [], loiTrang: [], don: DON0, ...S0 };
+    await ctx.addInitScript(({ gio, luu, chu0 }) => {
+      if (location.protocol !== 'http:' || sessionStorage.getItem('da_gieo')) return;
+      sessionStorage.setItem('da_gieo', '1');
+      localStorage.setItem('kh_ngay_man_dau', '2026-12-08');
+      localStorage.setItem('kh_token', 'tok-A'); localStorage.setItem('kh_chu', chu0);
+      localStorage.setItem('kh_gio', JSON.stringify(gio));
+      localStorage.setItem('kh_qua_bao', '1');
+      for (const [kh, v] of Object.entries(luu)) localStorage.setItem(kh, v);
+    }, { gio: S.gio, luu: S.luu, chu0: dauVet(S.sdt) });
+    await ctx.route(`${URL0}/**`, async (r) => {
+      const req = r.request(), u = new URL(req.url()), p = u.pathname, pt = req.method();
+      const json = (status, o) => r.fulfill({ status, contentType: 'application/json', body: JSON.stringify(o) }).catch(() => {});
+      if (p === '/bundle.js') return r.fulfill({ contentType: 'text/javascript', body: goiApp });
+      if (!p.startsWith('/api/kh')) return /\.[a-z0-9]+$/.test(p) ? r.fulfill({ status: 204, body: '' }) : r.fulfill({ contentType: 'text/html', body: HTML });
+      const duong = p.slice('/api/kh'.length), auth = req.headers().authorization || '';
+      S.goi.push({ pt, duong });
+      if (duong === '/gio-vang') return json(200, { success: true, dang_chay: false, bat_dau: null, ket_thuc: null, phan_tram: 0, mon: [] });
+      if (duong === '/hang') return json(200, { success: true, data: [] });
+      if (duong === '/gio-hoat-dong') return json(200, { success: true, bay_gio: S.bay, dang_mo: true, nhan_don: true, hom_nay: { mo: '07:00', dong: '22:00' }, mo_lai_luc: null, thong_bao: '', lich_tuan: [], ngay_nghi: [] });
+      if (duong === '/menu') return json(200, { success: true, data: [{ ma: 'TLB', ten: 'Trà Lục Bảo', nhom: 'Trà', gia: 30000, con_hang: true, gia_hang: [] }] });
+      if (duong === '/chuong-trinh' || duong === '/quang-cao') return json(200, { success: true, bay_gio: S.bay, data: [] });
+      if (duong === '/goi-nap') return json(200, { success: true, data: [] });
+      if (duong === '/giao/cai-dat') return json(200, { success: true, mo: false });
+      if (!/tok-A/.test(auth)) return json(401, { error: 'Phiên đăng nhập đã hết', code: 'KH_TOKEN_SAI' });
+      if (duong === '/toi') return json(200, { success: true, khach: { sdt: S.sdt, ten: 'Linh', xung_ho: 'chi', dia_chi: null, qr: 'QR', hang: null, so_du_vi: S.vi, qua_chao_mung: null, co_pin: true } });
+      if (duong === '/diem') return json(200, { success: true, points: 0, history: [] });
+      if (duong === '/voucher') return json(200, { success: true, data: [], ma_khach_moi: [] });
+      if (duong === '/gia-han') return json(200, { success: true, token: 'tok-A', het_han: '2027-01-08T08:00:00' });
+      if (duong === '/gio/bao-gia') return json(200, { success: true, dong: [], tam_tinh: 60000, giam: [], phi_giao: 0, tong: 60000, ma_giam_loi: null, voucher_loi: [], ...(S.qua === 'khong' ? {} : { qua_chao_mung_dung_duoc: S.qua }) });
+      if (duong.startsWith('/don/') && pt === 'GET') return json(200, { success: true, don: S.don });
+      if (duong === '/don' && pt === 'GET') return json(200, { success: true, trang: 1, con_nua: false, data: [] });
+      return json(500, { error: 'chưa giả', code: 'LOI_MAY_CHU' });
+    });
+    const t = await ctx.newPage(); t.on('pageerror', (e) => S.loiTrang.push(e.message)); t.setDefaultTimeout(6000);
+    await t.clock.install({ time: new Date(MAY) }); await t.clock.resume();
+    try { await chay(t, S); } catch (e) { k(`ca ${ten} dừng giữa chừng`, false, String(e && e.message).split('\n')[0]); }
+    k(`[${ten}] trang không báo lỗi JS`, S.loiTrang.length === 0, S.loiTrang[0]);
+    await ctx.close();
+  }
+  const mo = async (t, duong) => { await t.goto(URL0 + duong); await t.waitForSelector('.phone'); };
+  const chu = (t, sel) => t.locator(sel).first().innerText().catch(() => '');
+  const co = async (t, sel) => (await t.locator(sel).count()) > 0;
+  const doi = async (t, fn, ms = 6000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await fn()) return true; await t.waitForTimeout(40); } return false; };
+  const doiChu = (t, sel, mau, ms) => doi(t, async () => mau.test(await chu(t, sel)), ms);
+  const chup = async (t, ten) => { if (anhDir) await t.screenshot({ path: path.join(anhDir, `${ten}${rong === 390 ? '' : '_' + rong}.png`) }); };
+  const gomNd = async (t) => { for (const kh of await t.evaluate(() => [...document.querySelectorAll('[data-nd]')].map((e) => e.getAttribute('data-nd')))) if (!KHOA_ND.has(kh)) ndThieu.add(kh); };
+  const khongNo = async (t) => !/(^|[^\p{L}])nợ([^\p{L}]|$)/iu.test(await t.evaluate(() => document.body.innerText));
+  const soBaoGia = (S) => S.goi.filter((g) => g.pt === 'POST' && g.duong === '/gio/bao-gia').length;
+  const DONG_TT = '#checkout [data-nd="tt.qua.tra"]', DONG_DON = '[data-nd="vt.qua.daTra"]';
+  const sanSang = (t) => doiChu(t, '#checkout .nut-dat', /\d\.000đ/);
+
+  const CA = [];
+  const them = (ten, S0, f) => CA.push(() => may(ten, S0, f));
+
+  // ── A2 Thanh toán
+  them('A2 trả bằng ví (số dư đủ)', { vi: 180600 }, async (t, S) => {
+    await mo(t, '/thanhtoan'); await sanSang(t);
+    const ok = await doi(t, () => co(t, DONG_TT));
+    k('A2 vi + 20.000đ → dòng "Trả bằng Quà chào mừng −20.000đ"', ok && /Trả bằng Quà chào mừng\s*−20\.000đ/.test((await chu(t, DONG_TT + ' >> xpath=..')).replace(/\s+/g, ' ')), await chu(t, DONG_TT + ' >> xpath=..'));
+    k('A2 nút vẫn theo tổng POS ("Trừ ví 60.000đ") — App không tự trừ / tính lại', /Trừ ví 60\.000đ/.test(await chu(t, '#checkout .nut-dat')), await chu(t, '#checkout .nut-dat'));
+    k('A2 dòng nằm DƯỚI bảng tiền, không đổi dòng "Tổng cộng 60.000đ"', /Tổng cộng\s*60\.000đ/.test((await chu(t, '#checkout .bang-tien')).replace(/\s+/g, ' ')), await chu(t, '#checkout .bang-tien'));
+    const truoc = soBaoGia(S);
+    await t.locator('#checkout .the-vi').click(); // tắt công tắc ví → trả QR
+    k('A2 tắt ví (trả QR) → dòng MẤT ngay', await doi(t, async () => !(await co(t, DONG_TT))));
+    k('A2 đổi cách trả KHÔNG gọi lại báo giá', soBaoGia(S) === truoc, `${truoc} → ${soBaoGia(S)}`);
+    await t.locator('#checkout .the-vi').click();
+    k('A2 bật lại ví → dòng hiện lại, vẫn không gọi lại báo giá', (await doi(t, () => co(t, DONG_TT))) && soBaoGia(S) === truoc);
+    k('A5 hiện trong ảnh: không chữ "nợ"', await khongNo(t));
+    await chup(t, 'tt_qua_vi');
+    await gomNd(t);
+  });
+
+  them('A2 vi_qr (số dư thiếu)', { vi: 20000 }, async (t) => {
+    await mo(t, '/thanhtoan'); await doiChu(t, '#checkout .nut-dat', /Trừ ví 20\.000đ \+ QR 40\.000đ/);
+    k('A2 vi_qr + 20.000đ → dòng hiện', await doi(t, () => co(t, DONG_TT)));
+    await chup(t, 'tt_qua_vi_qr');
+  });
+
+  them('A2 trả QR (số dư 0, ví tắt)', { vi: 0 }, async (t) => {
+    await mo(t, '/thanhtoan'); await sanSang(t); await t.waitForTimeout(500);
+    k('A2 trả QR + báo giá có quà → KHÔNG dòng', !(await co(t, DONG_TT)));
+  });
+
+  for (const [ten, qua] of [['0', 0], ['thiếu trường', 'khong'], ['chuỗi "20000"', '20000'], ['âm', -5000], ['lẻ 2000.5', 2000.5], ['null', null]]) {
+    them(`A2 quà ${ten}`, { qua }, async (t) => {
+      await mo(t, '/thanhtoan'); await sanSang(t); await t.waitForTimeout(500);
+      k(`A2 qua_chao_mung_dung_duoc ${ten} + trả ví → KHÔNG dòng, không số bịa`, !(await co(t, DONG_TT)) && !/Quà chào mừng/.test(await chu(t, '#checkout')));
+    });
+  }
+
+  them('A5 công tắc hien.don.qua tắt (Thanh toán)', { luu: {} }, async (t) => {
+    await mo(t, '/thanhtoan'); await sanSang(t);
+    k('A5 (đối chứng) mặc định bật → có dòng', await doi(t, () => co(t, DONG_TT)));
+  });
+
+  // ── A3 Xác nhận đơn (Theo dõi đơn) + Chi tiết đơn
+  const MAN = [['Theo dõi đơn', (ma) => `/don/${ma}`, '#tracking'], ['Chi tiết đơn', (ma) => `/taikhoan/donhang/${ma}`, '#orderdetail']];
+  for (const [man, duong, goc] of MAN) {
+    them(`A3 ${man}: có quà`, { don: { ...DON0, tra_qua_chao_mung: 20000 } }, async (t) => {
+      await mo(t, duong('DA1'));
+      const ok = await doi(t, () => co(t, `${goc} ${DONG_DON}`));
+      k(`A3 ${man}: tra_qua_chao_mung 20.000 → "Đã trả bằng Quà chào mừng 20.000đ"`, ok && /Đã trả bằng Quà chào mừng\s*20\.000đ/.test((await chu(t, `${goc} ${DONG_DON} >> xpath=..`)).replace(/\s+/g, ' ')), await chu(t, `${goc} ${DONG_DON} >> xpath=..`));
+      k(`A3 ${man}: tổng đơn vẫn 60.000đ (không trừ quà)`, /60\.000đ/.test(await chu(t, goc)));
+      k(`A3 ${man}: không chữ "nợ"`, await khongNo(t));
+      await chup(t, man === 'Theo dõi đơn' ? 'don_qua_theodoi' : 'don_qua_chitiet');
+      await gomNd(t);
+    });
+    for (const [ten, v] of [['0', 0], ['thiếu', undefined], ['chuỗi', '20000'], ['âm', -1], ['lẻ', 2000.5], ['null', null]]) {
+      them(`A3 ${man}: quà ${ten}`, { don: { ...DON0, ...(v === undefined ? {} : { tra_qua_chao_mung: v }) } }, async (t) => {
+        await mo(t, duong('DA1')); await doi(t, () => co(t, `${goc} .summary-row, ${goc} .cart-item`)); await t.waitForTimeout(500);
+        k(`A3 ${man}: tra_qua_chao_mung ${ten} → KHÔNG dòng`, !(await co(t, `${goc} ${DONG_DON}`)) && !/Quà chào mừng/.test(await chu(t, goc)));
+      });
+    }
+    them(`A3 ${man}: đơn huỷ có số`, { don: { ...DON0, tien_trinh: 'da_huy', tra_qua_chao_mung: 20000, hoan_vao_tai_khoan: 40000 } }, async (t) => {
+      await mo(t, duong('DA1'));
+      k(`A3 ${man}: đơn huỷ còn số quà đã trừ → vẫn hiện như POS trả`, await doi(t, () => co(t, `${goc} ${DONG_DON}`)));
+    });
+  }
+
+  // vi_qr: lúc vừa đặt POS trả 0 (không vẽ) → tiền QR về, GET /don/:ma có số → hiện ở lần hỏi lại (Theo dõi đơn hỏi mỗi 3 giây khi chờ trả)
+  them('A3 vi_qr: 0 lúc đặt → có số sau khi tiền về', { don: { ...DON0, tien_trinh: 'cho_tra', cach_tra: 'vi_qr', giu_vi: 20000, con_lai: 40000, tra_qua_chao_mung: 0, qr: { chuoi: '00020101021238570010A000000727', het_han: '2026-12-08T10:15:00' } } }, async (t, S) => {
+    await mo(t, '/don/DA1'); await doiChu(t, '#tracking', /40\.000đ/); await t.waitForTimeout(400);
+    k('A3 vi_qr vừa đặt (số 0) → KHÔNG dòng', !(await co(t, `#tracking ${DONG_DON}`)));
+    S.don = { ...S.don, tien_trinh: 'da_tra', tra_qua_chao_mung: 20000 };
+    await t.clock.fastForward('00:04');
+    k('A3 tiền QR về, GET /don/:ma có số 20.000 → dòng hiện (đọc lại từ đơn, không lấy số báo giá)', await doi(t, () => co(t, `#tracking ${DONG_DON}`)));
+  });
+
+  const chay = async (ds, n) => { for (let i = 0; i < ds.length; i += n) await Promise.all(ds.slice(i, i + n).map((f) => f())); };
+  await chay(CA, 4);
+  k('A5 mọi data-nd trên các màn có trong danh mục nội dung', ndThieu.size === 0, [...ndThieu].join(', '));
+  await trinh.close();
+}

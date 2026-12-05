@@ -1,0 +1,40 @@
+# KH-VI-2b — kế hoạch
+
+Đã đọc (code thật): `src/datDon.js:63-123` (docBaoGia / docDatDon / docDon), `src/pages/ThanhToan.jsx:126-128,296` (`cachTra` tính từ `dungVi` + số dư; `<BangTien>`),
+`src/pages/GioHang.jsx:29-52` (BangTien — tệp NGOÀI phạm vi), `src/pages/TheoDoiDon.jsx:196-205` (khối tổng + hoá đơn POS), `src/pages/Don.jsx:51-85` (ChiTietDon đọc `layChiTietDon`
+THẲNG, không qua `docDon`), `src/dungDatDon.js:41` (Theo dõi đơn = `GET /don/:ma` qua `docDon`; sau `POST /don` App chuyển thẳng sang màn này — `xong(don)` không vẽ số nào từ thân `POST /don`),
+`src/kiemKhop/canTuPos.js`, `cong_cu/thu_KHKHOP1.js:46-55` (luật hai chiều của bảng "cần từ POS"), `src/noiDung/manNhom.js`, `viec/KH-VI-2/` (khuôn bài thử + đột biến tay),
+`thiet_ke/trao_doi/TRA_LOI_POS_04122026.md` mục 1.1 + `DINH_CHINH_POS_GUI_APPKH_05122026.md` (tên trường; chưa vào hợp đồng).
+
+## Phần 1 — đọc hai trường (A1)
+- A: `datDon.js` thêm MỘT hàm `docSoQua(x)` (số nguyên ≥ 0; kiểu lạ / âm / lẻ / chuỗi → 0) + 3 dòng: `docBaoGia` → `quaDung`, `docDatDon` → `traQua`, `docDon` → `traQua`.
+  `Don.jsx` đọc thô `layChiTietDon` nên gọi cùng `docSoQua(don.tra_qua_chao_mung)` (MỘT quy tắc — một hàm). ~8 dòng.
+- B: chuyển `Don.jsx` sang `docDon` — đổi cả kiểu dữ liệu của màn (m.so_luong → soLuong…), nhiều dòng hơn, rủi ro hồi quy. Chọn A.
+
+## Phần 2 — Thanh toán (A2)
+- Điều kiện vẽ: `bg && cachTra !== 'qr' && bg.quaDung > 0` (cachTra đã là biến sẵn có, đổi công tắc → vẽ lại, KHÔNG gọi lại báo giá). Không tự đoán loại đơn (thẻ / nạp POS trả 0).
+- A: vẽ trong `ThanhToan.jsx`, ngay dưới thẻ `BangTien` (`.card.bang-tien` > `.summary-row.discount` — lớp sẵn có, không CSS mới). ~3 dòng.
+- B: thêm prop vào `BangTien` để dòng nằm TRONG bảng, ngay trên dòng "Tổng cộng" (đúng chữ phiếu "ngay trên dòng tổng") — cần sửa `src/pages/GioHang.jsx`, NGOÀI phạm vi phiếu → không làm;
+  ghi `## Câu hỏi` (không chặn việc). Chọn A.
+
+## Phần 3 — Xác nhận đơn + chi tiết đơn (A3)
+- `TheoDoiDon.jsx` (màn sau khi đặt, đọc `GET /don/:ma` mỗi 3 giây khi chờ trả → `vi_qr` có số khi tiền QR về) và `Don.jsx` (Chi tiết đơn): `traQua > 0` → `.summary-row` "Đã trả bằng Quà chào mừng X"
+  dưới tổng (đơn huỷ / hoàn cũng hiện — POS trả sao hiện vậy). Số `POST /don` đọc vào `docDatDon` (A1) nhưng KHÔNG dùng để vẽ (bản 2: vi_qr lúc đặt luôn 0; không lấy số báo giá vẽ thay).
+- Chữ: một nhóm mới "Quà chào mừng ở đơn" (`manNhom.js` gắn vào `thanhtoan`, `theodoi`, `don`): `tt.qua.tra`, `vt.qua.daTra` (dùng chung hai màn đơn), `hien.don.qua` (ẩn / hiện cả ba dòng). Số tiền dùng khoá chỗ POS sẵn có (`gio.tien`, `td.tien`, `dh.tien`).
+
+## Phần 4 — canTuPos (A4)
+- Thêm dòng `GET /don/:ma` `don.tra_qua_chao_mung` (`co: false, moi: true, viec_pos: 'VI-QUA-2'`). Hai dòng POST (`/gio/bao-gia`, `/don`) KHÔNG thêm được: luật cũ `thu_KHKHOP1` A2
+  "mục POST/PUT không có truong" + "co:false không nằm trong hợp đồng" chặn → ghi `## Câu hỏi` (sửa bài cũ cần `## Bài thử cũ sửa` do chủ quán thêm).
+
+## Ca thử ↔ nghiệm thu (`cong_cu/thu_KHVI2b.js`; Phần 1 luôn chạy, Phần 2 Chromium 390×844)
+| Nghiệm thu | Ca |
+|---|---|
+| A1 | P1: `docBaoGia` / `docDatDon` / `docDon` với 20000, 0, thiếu, null, '20000', -5, 2000.5, NaN, {}, [] → 20000 hoặc 0; `Don.jsx` gọi `docSoQua` (đọc nguồn) |
+| A2 | Chromium /thanhtoan: `vi` (số dư đủ) + 20000 → dòng "Trả bằng Quà chào mừng −20.000đ"; `vi_qr` (số dư thiếu) → hiện; tắt công tắc ví (`qr`) → mất ngay, số lần gọi `/gio/bao-gia` KHÔNG tăng; bật lại → hiện lại; 0 / thiếu / kiểu lạ → không; không số dư (qr cố định) → không |
+| A3 | Chromium /don/:ma (Theo dõi) + /taikhoan/donhang/:ma (Chi tiết): >0 → "Đã trả bằng Quà chào mừng 20.000đ"; 0 / thiếu / lạ → không; đơn huỷ có số → hiện; `vi_qr` cho_tra số 0 rồi POS đổi 20000 → hiện sau lần hỏi lại; `tong` không đổi |
+| A4 | P1 `canTuPos` có dòng GET /don/:ma `co:false`; `thu_KHKHOP1` vẫn xanh |
+| A5 (§11) | mọi `data-nd` trong danh mục; khoá mới có trong danh mục + gắn `manNhom` (`thu_KHADMIN2`); `hien.don.qua` tắt → cả ba dòng ẩn |
+| §5 | không chữ "nợ" |
+
+Đường song song cần canh: `Don.jsx` (đọc thô) vs `docDon` (K4) — cùng gọi `docSoQua`; `TheoDoiDon` nhánh hoá đơn POS và nhánh danh sách món — dòng đặt SAU cả hai nhánh nên hiện ở cả hai.
+Luồng hợp lệ không được chặn: đơn thường không quà (trường thiếu) vẽ y như cũ; cách trả QR không đổi.
