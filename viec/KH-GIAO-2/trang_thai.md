@@ -48,7 +48,7 @@ Cả hai bài XANH trên code gốc (nới, không siết) → cổng A11 đòi 
 - Bản 2 mục 1 ✓ `tienGiaoDon` / `tienGiao` không còn trong `src/` (grep rỗng); Don.jsx, TheoDoiDon.jsx = bản gốc. Mục 2 ✓ `hoaDon.js` `laDongGiam` + `HoaDonKhach.jsx`. Mục 3 ✓ `canTuPos.js`. Mục 4 ✓ ca `hoa_don[]` + đột biến VS-DOC-GIAM-CUA-DON.
 - K1 ◐ bài mới đỏ trên gốc (`bang_chung_do.txt`: 6·9 / 39·18); thiếu ca `AHAMOVE_KHOA_SAI` (C1).
 - K2 ◐ 13 đột biến (11 hàm thuần + 2 Chromium), đối chứng XANH, đều bị bắt (`dot_bien_tay.js`); thiếu "không có nút Lấy tại quầy" (C1).
-- K3 ✓ `npm test` KQ_NPM; `--day-du` KQ_DAYDU; ảnh `so_anh/` (Thanh toán 360/390/430 có mã, 390 không mã, Theo dõi đơn có mã, Chi tiết đơn có mã); ảnh "lỗi khoá sai" chờ C1; cổng: xem cuối file.
+- K3 ✓ `npm test` 82 đạt · 0 hỏng; `--day-du` 85 đạt · 0 hỏng (HEAD `e19111a`; lần chạy đầu có 1 ca hỏng do tải máy — `thu_KHDOI1.js` 118 s sát ngưỡng 120 s khi bản soát cũng chạy bài thử; chạy riêng 182·0, chạy lại một mình xanh); ảnh `so_anh/` (Thanh toán 360/390/430 có mã, 390 không mã, Theo dõi đơn có mã, Chi tiết đơn có mã); ảnh "lỗi khoá sai" chờ C1; cổng: xem cuối file.
 - K4 — chờ POS (thao tác thử tay ở trên).
 
 ## Báo cáo soát độc lập (`/ra-soat`)
@@ -62,7 +62,7 @@ Xử lý vòng 2: (2) sửa chú thích (`999172f`); (1)(3)(5) ghi `## Phát hi�
 ## Báo cáo 7 mục
 1. **VIỆC**: KH-GIAO-2 (bản 2) — dòng "Mã Ahamove −X" ở Thanh toán / báo giá, và ở Theo dõi / Chi tiết đơn qua tờ hoá đơn POS (đã làm); `AHAMOVE_KHOA_SAI` + nút + dòng nhỏ báo phí (CHƯA — chờ C1).
 2. **ĐÃ SỬA**: `src/datDon.js` (`docGiam`, `laGiamPhiGiao`, `tenGiam`), `src/pages/GioHang.jsx` (`DongGiam`, thứ tự `BangTien`), `src/hoaDon.js` + `src/components/HoaDonKhach.jsx` (`laDongGiam`, nhóm tiền), `nd/donHang.js` (khoá mới), `canTuPos.js` (3 mục), `thu_KHKHOP1.js` + `thu_KHMUA1b.js` (mỗi bài nới 1 chỗ), `cong_cu/thu_KHGIAO2.js` (mới). `Don.jsx`, `TheoDoiDon.jsx` = bản gốc. ~35 dòng code + ~190 dòng thử.
-3. **BÀI THỬ**: gốc 6·9 / 39·18; nhánh 15·0 (SỐ CA 15) / 57·0; đột biến 13/13 bị bắt, đối chứng xanh; `npm test` KQ_NPM; `--day-du` KQ_DAYDU.
+3. **BÀI THỬ**: gốc 6·9 / 39·18; nhánh 15·0 (SỐ CA 15) / 57·0; đột biến 13/13 bị bắt, đối chứng xanh; `npm test` 82·0; `--day-du` 85·0.
 4. **ĐÃ RÀ K4**: grep `giam` / `phiGiao` / `giao.phi` / `tenGiam` / `startsWith('giam_')` trong `src/` — nơi vẽ: Giỏ hàng + Thanh toán chung `BangTien` (`laGiamPhiGiao` / `DongGiam`), Theo dõi + Chi tiết đơn qua `HoaDonKhach` (`laDongGiam`), nhánh không có tờ hoá đơn (`giao.phi` như cũ); lịch sử đơn không vẽ phí.
 5. **CHƯA KIỂM**: hành vi POS thật (đơn có `hoa_don[]` `ma_ahamove` thật hay chưa); ảnh so với demo (demo không có dòng này); cổng GitHub thật; A3 / mục 1 / mục 4 (C1).
 6. **GIT**: nhánh `viec/KH-GIAO-2`, đã push; không merge, không PR.
