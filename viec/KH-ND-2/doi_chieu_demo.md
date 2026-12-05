@@ -21,9 +21,9 @@ Cùng cỡ 360 / 390 / 430 × 844.
 | Khối demo | App | Khác gì · lý do |
 |---|---|---|
 | `guide-card` (▶, "Xem cách dùng app trong 60 giây", dòng phụ, ✕) ngay dưới đầu trang | có, cùng chỗ, cùng CSS; chữ `guide.t` / `guide.s` sửa ở /admin | ẩn khi `guide.ds` không có link đúng (phiếu QĐ 5). Bấm: demo mở thẳng video chính; App mở bảng danh sách video (`gd-row` của demo màn Hỗ trợ) → bấm một video → phát — theo phiếu QĐ 5. ✕: demo nhớ `tqd.guide.off` + toast "Xem lại ở Tài khoản › Hỗ trợ"; App nhớ `kh_an_huong_dan`, KHÔNG toast (Hỗ trợ chưa có danh sách video — Phát hiện) |
-| `hseg` "Bán chạy nhất / Ưu đãi nhiều nhất" | có, cùng CSS (+ `text-align:center` vì App đặt `:where(button){text-align:inherit}`) | nút chỉ hiện khi phần đó có món; demo nhớ tab (`tqd.homev`) — App không nhớ (đơn giản; mỗi lần mở về Bán chạy) |
+| `hseg` "Bán chạy nhất / Ưu đãi nhiều nhất" | có, cùng CSS (+ `text-align:center` vì App đặt `:where(button){text-align:inherit}`) | nút chỉ hiện khi phần đó có món; demo nhớ tab (`tqd.homev`) — App nhớ như demo (`kh_trang_chu_seg`, vòng soát 1) |
 | Bán chạy: lưới `prodCard` + `.rk #n` | có — mã chủ quán chọn ở /admin `home.banChay` | demo "POS đếm 7 ngày": POS chưa có số bán → (a) chủ quán chọn tay (phiếu QĐ 6) |
-| Ưu đãi: `deal-list` (Combo, Giờ vàng −x% · còn n suất) | `deal-list` — món có giá hạng thấp hơn giá thường, sắp theo tiền tiết kiệm; nhãn "Giá <hạng>" | (c)/(a) chưa có combo; Giờ vàng không gộp vào (phiếu QĐ 6 chỉ giá hạng); dòng phụ (`small`) không có số liệu → ẩn |
+| Ưu đãi: `deal-list` (Combo, Giờ vàng −x% · còn n suất) | `deal-list` — món có giá hạng thấp hơn giá thường, sắp theo tiền tiết kiệm; nhãn "Giá <hạng>" | (c)/(a) chưa có combo; Giờ vàng không gộp vào (phiếu QĐ 6 chỉ giá hạng), món ĐANG Giờ vàng bị bỏ khỏi danh sách (luật D5: không có giá hạng); dòng phụ (`small`) không có số liệu → ẩn |
 | "Xem tất cả" | như cũ (`home.fmore`) | — |
 | Mời bạn bè (`ref-mini`) | không | (a) việc sau (như trước) |
 
