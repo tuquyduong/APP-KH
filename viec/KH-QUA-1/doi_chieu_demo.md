@@ -40,4 +40,4 @@ Khoá mới (danh mục `src/noiDung/nd/viTien.js`): `tieuDe.thequa`, `tieuDe.th
 Bài thử kiểm: mọi `data-nd` trên các màn mới có trong danh mục (ca §11, Chromium).
 
 Khoá thêm ở bản 3 (cùng danh mục, cùng nhóm màn đã gắn): `gc.menh.km`, `gc.daMua.giuKin`, `gc.chip.chua_nhap|da_nhap|het_han|da_huy` (thay `gc.tt.<trạng thái>`), `gc.nhan.xongSoDu`, `gc.nhan.daNhanSo`,
-`gc.loi.GIFT_DA_HUY`, `gc.loi.GIFT_KHONG_BAN`, `gc.loi.GIFT_KM_HET_LUOT`, `gc.loi.GIFT_TRA_TIEN_THAT` — ca §11 (mọi `data-nd` có trong danh mục) vẫn xanh.
+`gc.loi.GIFT_DA_HUY`, `gc.loi.GIFT_KHONG_BAN`, `gc.loi.GIFT_KM_HET_LUOT`, `gc.loi.GIFT_TRA_TIEN_THAT` — ca §11 (mọi `data-nd` có trong danh mục) xanh; câu lỗi P5 kiểm thêm ĐÚNG khoá `data-nd=gc.loi.<MÃ>` không kèm `data-nd-khoa` (soát bản 3 vòng 1: trước đó gắn nhầm 🔒 `tt.thongBao`). Thêm `gc.nhan.xongKhongSo`.

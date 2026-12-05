@@ -44,5 +44,10 @@ BẢN 3 (phiếu 05.12 15:45 — P2 / P5 / P6 / UI; bài thử 9e03ca2):
     VS-qua-nhan-theo-ban 171·1 · VS-qua-ma-khoang-trang 53·1 · VS-qua-loi-400 168·4 · VS-qua-loi-truoc 167·5 · BV-qua-pin-truoc 171·1 · VS-qua-menh-gia-cu 171·1
     VS-qua-da-nhap-cua-minh 52·2 · VS-qua-bo-da-nhap-truoc 53·1 · VS-qua-da-huy 53·1 · BV-qua-cong-khai 53·1 · BV-qua-loi-don 170·2 · VS-qua-ma-khong-che 170·2
 
-SỐ CA cong_cu/thu_KHQUA1.js: 54
+Soát bản 3 vòng 1 (ca mới: khoá data-nd câu P5 ×3, GIFT_TRA_TIEN_THAT, gửi lại khác chế độ, P7 ghi_chu, 200 thiếu vao_tk; bài 709ecdd):
+  Trên code trước vá (git archive dc6546c, bài chép đè), Chromium: 180 đạt · 5 hỏng
+    ✗ P6 ketQuaNhap 200 thiếu vao_tk → xong · ✗ P5 GIFT_KM_HET_LUOT / GIFT_TRA_TIEN_THAT / GIFT_KHONG_BAN gắn ĐÚNG khoá data-nd · ✗ P5 gửi lại khác chế độ → câu danh mục
+  Trên code đã vá (HEAD 709ecdd): KHONG_TRINH_DUYET=1: 55 đạt · 0 hỏng · Có Chromium: 185 đạt · 0 hỏng
+
+SỐ CA cong_cu/thu_KHQUA1.js: 55
 SỐ CA cong_cu/thu_KHDOI1.js: 64
