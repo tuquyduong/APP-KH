@@ -3,7 +3,6 @@ import { dinhDangNgay, dinhDangGia } from '../dinhDang.js';
 import { ngam } from '../api.js';
 import { slug } from '../duongDan.js';
 import { timMon, locTheoNhuCau, nhomTheoTen, khoaNhom, bieuTuongNhom, NHOM_MAC_DINH } from '../menuLoc.js';
-import { MON } from '../noiDung/mon.js';
 import Man, { NutQR } from '../components/Man.jsx';
 import TrangTai from '../components/TrangTai.jsx';
 import MonO from '../components/MonO.jsx';
@@ -81,7 +80,7 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonMon, moQ
   const chonNap = oNap.length > 0 && nhomSlug === NAP_SLUG;
   const nhom = chonGv ? GV_SLUG : chonThe ? THE_SLUG : chonNap ? NAP_SLUG : (nhomCo.find((n) => slug(n.id) === nhomSlug) || TAT_CA).id;
   const q = tu.trim();
-  let loc = nhuCau ? locTheoNhuCau(ds, MON, nhuCau) : ds;
+  let loc = nhuCau ? locTheoNhuCau(ds, nhuCau) : ds;
   loc = timMon(loc, tu);
   if (chonGv && !q) loc = loc.filter((m) => maGv.has(m.ma));
   else if (nhom && !q) loc = loc.filter((m) => khoaNhom(m) === nhom);
