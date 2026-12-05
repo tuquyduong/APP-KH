@@ -41,6 +41,7 @@ const BANG = [
   { trang: 'dangnhap', mau: '/dangnhap', tab: null, tieuDe: 'tieuDe.dangnhap' },
   { trang: 'caiapp', mau: '/cai-app', tab: null, tieuDe: 'tieuDe.caiapp', tv: { may: ['iphone', 'android'] } }, // KH-CAI-1: đích 2 mã QR ở quầy (?may chỉ để thống kê, trang tự nhận máy)
   { trang: 'dangnhap', mau: '/moi', tab: null, tieuDe: 'tieuDe.dangnhap' }, // KH-GT-1: link mời bạn bè `/moi?ma=<mã>` — chuẩn hoá về /dangnhap (App.jsx giữ mã trong bộ nhớ phiên)
+  { trang: 'tai', mau: '/tai', tab: null, tieuDe: 'tieuDe.tai' }, // KH-TAI-1: đích MỘT mã QR trên hoá đơn (tải App + nhận điểm); `?ma=` do App.jsx đọc, không nằm trong đường dẫn chuẩn
   { trang: 'tracnghiem', mau: '/tracnghiem', tab: null, canDN: true, tieuDe: 'tieuDe.tracnghiem' },
   { trang: 'tracnghiemlam', mau: '/tracnghiem/lam', tab: null, canDN: true, tieuDe: 'tieuDe.tracnghiem', cha: '/tracnghiem' },
   { trang: 'tracnghiemketqua', mau: '/tracnghiem/ketqua', tab: null, canDN: true, tieuDe: 'tieuDe.tracnghiemketqua' },

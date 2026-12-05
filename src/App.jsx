@@ -46,6 +46,7 @@ import KhongTimThay from './pages/KhongTimThay.jsx';
 import UuDai from './pages/UuDai.jsx';
 import TaiKhoan from './pages/TaiKhoan.jsx';
 import CaiApp from './pages/CaiApp.jsx';
+import TaiApp from './pages/TaiApp.jsx';
 import HoSo from './pages/HoSo.jsx';
 import HoTro from './pages/HoTro.jsx';
 import ManQR from './pages/ManQR.jsx';
@@ -79,7 +80,8 @@ function docVaXoaMaTrenDiaChi() {
   }
   const ma = docMaTuDiaChi(window.location.search);
   if (new URLSearchParams(window.location.search).has('ma')) {
-    window.history.replaceState(window.history.state, '', '/uudai' + boMaKhoiDiaChi(window.location.search) + window.location.hash);
+    const taiApp = docDuongDan(window.location.pathname).trang === 'tai'; // /tai (KH-TAI-1): ở lại trang mời tải App, mã giữ ở `maCho`
+    window.history.replaceState(window.history.state, '', taiApp ? '/tai' + boMaKhoiDiaChi(window.location.search) + window.location.hash : '/uudai' + boMaKhoiDiaChi(window.location.search) + window.location.hash);
   }
   return ma;
 }
@@ -359,6 +361,7 @@ export default function App() {
         {dangNhap && trang === 'matkhau' && <MatKhauPin lui={luiVe} />}
         {trang === 'hotro' && <HoTro lui={luiVe} />}
         {trang === 'caiapp' && <CaiApp vao={() => di(taoDuongDan('trangchu'))} />}
+        {trang === 'tai' && <TaiApp ma={maCho} thay={thay} vaoDiem={() => di(taoDuongDan('uudai'))} vaoApp={() => di(taoDuongDan('trangchu'))} />}
         {(trang === 'khongthay' || r.giuCho) && <KhongTimThay chon={() => vaoTab('trangchu')} />}
         <ChanTrangRong />
       </div>

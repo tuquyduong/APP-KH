@@ -16,9 +16,10 @@ import { CAI_APP } from './caiApp.js';
 import { IPHONE } from './iphone.js';
 import { MAN_RONG } from './manRong.js';
 import { GIOI_THIEU } from './gioiThieu.js';
+import { TAI_APP } from './taiApp.js';
 
 // Mỗi nhóm một tệp, mỗi việc chỉ điền tệp của mình (chat tạo sẵn 11.11.2026 — các việc chạy song song không sửa chung tệp này).
-export const DANH_MUC = [...KHUNG_CHUNG, ...TRANG_CHU, ...MENU, ...DON_HANG, ...TAI_KHOAN, ...KE_HOACH, ...TIEN_ICH, ...THE_HANG, ...VI_TIEN, ...DOI_QUA, ...GIAO_HANG, ...LOI_QUAY, ...CAI_APP, ...IPHONE, ...MAN_RONG, ...GIOI_THIEU];
+export const DANH_MUC = [...KHUNG_CHUNG, ...TRANG_CHU, ...MENU, ...DON_HANG, ...TAI_KHOAN, ...KE_HOACH, ...TIEN_ICH, ...THE_HANG, ...VI_TIEN, ...DOI_QUA, ...GIAO_HANG, ...LOI_QUAY, ...CAI_APP, ...IPHONE, ...MAN_RONG, ...GIOI_THIEU, ...TAI_APP];
 
 /** Trang đích chung của nút (`loai: 'nut'`, như DESTS demo): [mã, tên cho chủ quán]. Màn có nút phải mở được mọi đích trong bảng này. */
 export const DICH = [

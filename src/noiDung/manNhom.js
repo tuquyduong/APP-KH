@@ -28,6 +28,7 @@ export const NHOM_THEO_TRANG = {
   taikhoan: ['Tài khoản', 'Hỗ trợ', 'Cài App', 'App iPhone'],
   caiapp: ['Cài App'],
   moibanbe: ['Mời bạn bè'],
+  tai: ['Trang /tai (mã QR hoá đơn)', 'Cài App'],
   thongtin: ['Hồ sơ'],
   matkhau: ['Mật khẩu & mã PIN', 'Đăng nhập'],
   donhang: ['Đơn hàng'],

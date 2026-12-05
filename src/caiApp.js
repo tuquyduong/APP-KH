@@ -28,6 +28,24 @@ export function loaiMay({ ua, coHop, daCai, chamDuoc }) {
   return 'khong';
 }
 
+/** Máy đang chạy khung App iPhone: UA iPhone / iPad / iPod mà `loaiMay` = 'khong' (WKWebView không có "Safari/"). Khi KH-IOS-WEB-1 vào (src/iphone.js): thay thân bằng `trongAppIphone()`. */
+export const laKhungIphone = (ua, loai, chamDuoc = false) => {
+  const u = typeof ua === 'string' ? ua : '';
+  return loai === 'khong' && (/iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && chamDuoc === true)); // iPadOS giả UA Mac: chỉ khi cảm ứng (như loaiMay)
+};
+
+/**
+ * Nhánh của trang /tai (KH-TAI-1) → 'trong-app' | 'android' | 'ios-appstore' | 'ios-web' | 'khac'.
+ * trong-app = khung App iPhone / PWA / App đã cài (bỏ lời mời tải); ios-appstore = iPhone + link App Store hợp lệ; ios-web = iPhone chưa có link;
+ * khac = máy tính, UA lạ, trình duyệt nhỏ (Zalo, Facebook…) — không cài được.
+ */
+export function nhanhTai({ loai, ua, chamDuoc, linkAppStore }) {
+  if (loai === 'da-cai' || laKhungIphone(ua, loai, chamDuoc)) return 'trong-app';
+  if (loai === 'android-hop' || loai === 'android-khac') return 'android';
+  if (loai === 'ios-safari' || loai === 'ios-khac') return duongAppStore(linkAppStore) ? 'ios-appstore' : 'ios-web';
+  return 'khac';
+}
+
 /** Tên ứng dụng chứa trình duyệt nhỏ ('Zalo', 'Facebook'…); không đoán được → ''. */
 export function tenTrinhDuyetNho(ua) {
   const u = typeof ua === 'string' ? ua : '';
