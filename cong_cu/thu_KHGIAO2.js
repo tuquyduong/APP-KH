@@ -136,6 +136,7 @@ async function trinhDuyet(pw) {
   };
   const dong = async (t, sel) => (await t.locator(`${sel} .summary-row`).allInnerTexts()).map((s) => s.replace(/\s+/g, ' ').trim());
   const viTri = (ds, re) => ds.findIndex((s) => re.test(s));
+  const van = async (t, sel) => (await chu(t, sel)).replace(/\s+/g, ' '); // innerText một dòng (bỏ xuống dòng giữa nhãn và số)
 
   for (const rong of [360, 390, 430]) {
     them(`thanh-toan-co-ma-${rong}`, { rong, gio: undefined, S0: { vi: [], giam: [HANG, MA_A, SHIP], tong: 98000 } }, async ({ t }) => {
@@ -161,23 +162,23 @@ async function trinhDuyet(pw) {
   const GIAM_DON = { giam: [{ loai: 'ma_ahamove', so_tien: 5000 }, { loai: 'voucher_ship', so_tien: 10000, ma: 'SHIP10' }], phi_giao: 18000 };
   them('theo-doi-co-ma', { gio: [], S0: { vi: [], donGiao: DON(GIAM_DON) } }, async ({ t }) => {
     await mo(t, '/don/TQD77'); await doi(t, async () => (await t.locator('.gh-td').count()) === 1);
-    const ds = await dong(t, '#tracking .the-tong'), tx = await chu(t, '#tracking');
+    const ds = await dong(t, '#tracking .the-tong'), tx = await van(t, '#tracking');
     k('A2 Theo dõi đơn giao có mã: Phí giao 18.000đ (gốc) → Mã Ahamove −5.000đ → Giảm phí giao −10.000đ; Tổng 98.000đ (số POS)', /Phí giao.*18\.000đ/.test(tx) && /Mã Ahamove.*−5\.000đ/.test(tx) && /Giảm phí giao.*−10\.000đ/.test(tx) && /98\.000đ/.test(tx) && tx.indexOf('Mã Ahamove') > tx.indexOf('18.000đ'), `${J(ds)} ${tx.slice(-300)}`);
     await chup(t, 'theo-doi-co-ma_390');
   });
   them('theo-doi-don-cu', { gio: [], S0: { vi: [], donGiao: DON() } }, async ({ t }) => {
     await mo(t, '/don/TQD77'); await doi(t, async () => (await t.locator('.gh-td').count()) === 1);
-    const tx = await chu(t, '#tracking');
+    const tx = await van(t, '#tracking');
     k('A2 K5 đơn cũ (không giam / phi_giao): như hôm nay — "Phí giao 3.000đ", KHÔNG dòng Mã Ahamove', /Phí giao.*3\.000đ/.test(tx) && !/Mã Ahamove/.test(tx), tx.slice(-200));
   });
   them('chi-tiet-co-ma', { gio: [], S0: { vi: [], donGiao: DON(GIAM_DON) } }, async ({ t }) => {
     await mo(t, '/taikhoan/donhang/TQD77'); await doi(t, async () => /Giao tận nơi/.test(await chu(t, '#orderdetail')));
-    const tx = await chu(t, '#orderdetail');
+    const tx = await van(t, '#orderdetail');
     k('A2 Chi tiết đơn giao có mã (không tờ hoá đơn POS): Phí giao 18.000đ → Mã Ahamove −5.000đ → Giảm phí giao −10.000đ', /Phí giao.*18\.000đ/.test(tx) && tx.indexOf('Mã Ahamove') > tx.indexOf('18.000đ') && tx.indexOf('Giảm phí giao') > tx.indexOf('Mã Ahamove') && /−5\.000đ/.test(tx), tx.slice(0, 400));
   });
   them('chi-tiet-don-cu', { gio: [], S0: { vi: [], donGiao: DON() } }, async ({ t }) => {
     await mo(t, '/taikhoan/donhang/TQD77'); await doi(t, async () => /Giao tận nơi/.test(await chu(t, '#orderdetail')));
-    const tx = await chu(t, '#orderdetail');
+    const tx = await van(t, '#orderdetail');
     k('A2 K5 Chi tiết đơn cũ: "Phí giao 3.000đ" như hôm nay, KHÔNG dòng Mã Ahamove', /Phí giao.*3\.000đ/.test(tx) && !/Mã Ahamove/.test(tx), tx.slice(0, 300));
   });
   for (const ca of CA) await ca();
