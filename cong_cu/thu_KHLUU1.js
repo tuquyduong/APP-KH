@@ -81,7 +81,7 @@ const SDT_A = '0901234567', SDT_B = '0912345678';
   k('B3 App gọi cuaToi.lay → doiKhach(khach.sdt) → tn.nap()', /cuaToi\.lay\(\)/.test(app) && /doiKhach\(r\.khach\.sdt\)[^;]*;[^;]*; tnGoc\.nap\(\); datDaBiet\(true\)/.test(app) && /const nap = /.test(hk));
   k('B3 đăng nhập xong: doiKhach(sdt hồ sơ xác minh) TRƯỚC khi bật phiên', /khiXong=\{\(k\) => \{ if \(k\) ghiSdtMay\(k\.sdt\)[^;]*; if \(k && doiKhach\(k\.sdt\)\) docLaiGio\(\); datDangNhap\(true\); \}\}/.test(app) && /khiXong\(khach\)/.test(doc('src/pages/DangNhap.jsx')) /* KH-MK-1: máy nhớ số trước; DangNhap xong(token, khach) */);
   k('B4 hook không còn donSach (không code chết); nút Xoá kết quả vẫn xoá khoá', !/donSach/.test(hk + app) && /const xoa = \(\) => \{ xoaKetQua\(\);/.test(hk));
-  k('B4 hook vẫn giữ khiHau / anToan trong bản lưu', /khiHau: ban\.khiHau, anToan: ban\.anToan/.test(hk));
+  k('B4 hook vẫn giữ khiHau trong bản lưu (KH-TN-1 bản 2: không còn tình trạng đặc biệt)', /khiHau: ban\.khiHau/.test(hk) && !/anToan/.test(hk));
   k('B5 Bản lưu chỉ hiện khi đã đăng nhập VÀ đã biết khách (chưa đăng nhập / chờ /toi không lộ)', /dangNhap \? tn\.klLuu : null/.test(app) && /const tn = daBiet \? tnGoc : \{ \.\.\.tnGoc, luu: null, klLuu: null, hien: null \}/.test(app));
   k('B5 số điện thoại thô không vào localStorage ở luuMay.js', (doc('src/luuMay.js').match(/setItem\(/g) || []).length === 2 && /setItem\(KHOA_CHU, dauVet\(sdt\)\)/.test(doc('src/luuMay.js')) && /setItem\(KHOA_DUNG_VI, bat \? '1' : '0'\)/.test(doc('src/luuMay.js'))); // KH-BAO-1: thêm công tắc ví '1' / '0' (không phải số điện thoại)
 
@@ -161,8 +161,8 @@ async function trinhDuyet(pw, dauVet, BAN) {
     k('C1(e) chưa đăng nhập: không lộ kết quả (ô khoá, không "Xem kết quả")', !(await chu(t)).includes(XEM) && (await chu(t)).includes('Đăng nhập để mở khoá chức năng'));
     P.het = false; await mo(t, '/dangnhap'); await dangNhapUi(t, SDT_A); await t.getByText(XEM).waitFor({ timeout: 5000 });
     k('C1(a) cùng khách đăng nhập lại → kết quả còn, hiện lại ô "Xem kết quả"', (await doc_(t, 'kh_tracnghiem')) === BAN);
-    await t.getByText(XEM).click(); await t.getByText('Bạn đã chọn:').waitFor({ timeout: 5000 });
-    k('C1(g) mở lại kết quả cũ: gợi ý an toàn (tình trạng đặc biệt) vẫn hiện', true);
+    await t.getByText(XEM).click(); await t.getByText('Kết luận tổng thể').waitFor({ timeout: 5000 });
+    k('C1(g) mở lại kết quả cũ (bản lưu còn trường tình trạng đặc biệt): hiện đầy đủ, KHÔNG khung vàng / lời nhắc an toàn (KH-TN-1 bản 2, chủ quán 05.12)', !/sơn tra|bác sĩ|Đang mang thai/.test(await chu(t)));
   });
 
   await ca('b', { luu: gieo(SDT_A), pos: { sdt: SDT_A } }, async (t, P) => {
