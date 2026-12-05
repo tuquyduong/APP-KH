@@ -3,6 +3,7 @@
 // Chỗ khách chưa đăng nhập bấm vào thì phải đăng nhập: Tài khoản (và trang con), mã thành viên (QR), trắc nghiệm, thanh toán — bảng ở duongDan.js.
 // Trang chủ, Menu, Trang món, Ưu đãi: ai cũng xem. Riêng Ưu đãi khi còn mã hoá đơn (link QR) thì phải đăng nhập để nhận điểm, không để mất mã (KH-UI-3d B3).
 import { tiepHopLe, trangCanDangNhap } from './duongDan.js';
+import { PHIEN_BAN_CHINH_SACH } from './chinhSach.js';
 
 /** Vào trang `trang` (mã trang trong bảng đường dẫn) có phải mở màn Đăng nhập trước không? Đã đăng nhập thì không bao giờ chặn. `maCho` = mã hoá đơn đang giữ. */
 export const canDangNhap = (trang, daDangNhap, maCho = '') => !daDangNhap && (trangCanDangNhap(trang) || (trang === 'uudai' && !!maCho));
@@ -20,14 +21,17 @@ export function buocSauLoiXacMinh(loi, buocHienTai) {
   return { buoc: buocHienTai, hetHan: code === 'MA_HET_HAN' };
 }
 
-/** Bước 3 đủ điều kiện "Hoàn tất": Tên và Cách xưng hô bắt buộc; Địa chỉ không. */
-export const duDieuKienHoanTat = ({ ten, xungHo }) => !!String(ten || '').trim() && !!xungHo;
+/** Bước 3 đủ điều kiện "Hoàn tất": Tên và Cách xưng hô bắt buộc; Địa chỉ không; phải ĐÃ đánh ô đồng ý Chính sách riêng tư (KH-IOS-WEB-2 C1 — không đánh sẵn).
+ *  `dongY` mặc định true để chỗ gọi cũ (hai đối số) giữ nghĩa; màn Đăng nhập luôn truyền giá trị thật của ô. */
+export const duDieuKienHoanTat = ({ ten, xungHo, dongY = true }) => !!String(ten || '').trim() && !!xungHo && dongY === true;
 
-/** Trường gửi thêm ở xac-minh (hợp đồng v3): xung_ho = mã không dấu; dia_chi chỉ gửi khi có chữ. Trước v3 POS bỏ qua, không báo lỗi. */
-export function truongThem(xungHo, diaChi) {
+/** Trường gửi thêm ở xac-minh (hợp đồng v3): xung_ho = mã không dấu; dia_chi chỉ gửi khi có chữ. Trước v3 POS bỏ qua, không báo lỗi.
+ *  `dongY` true (đã đánh ô) → thêm `dong_y_chinh_sach` = SỐ phiên bản (kiểu number — POS 03.12: gửi null / chuỗi = 400); không đồng ý → BỎ HẲN trường. */
+export function truongThem(xungHo, diaChi, dongY = false) {
   const t = { xung_ho: xungHo };
   const dc = String(diaChi || '').trim();
   if (dc) t.dia_chi = dc;
+  if (dongY === true) t.dong_y_chinh_sach = PHIEN_BAN_CHINH_SACH;
   return t;
 }
 

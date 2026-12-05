@@ -33,7 +33,8 @@ const LOI_DU_PHONG = ['MANG_LOI', 'KH_CHUA_CAU_HINH', 'KH_TOKEN_SAI', 'LOI_MAY_C
   'MAT_KHAU_SAI', 'MAT_KHAU_YEU', 'MAT_KHAU_TRUNG_SDT', 'CAN_MAT_KHAU_CU', 'CAN_PIN_CU', // KH-MK-1 (v22)
   // KH-MUA-2 (v23) giao tận nơi + DA_TRA_GOI_QUAN; CHUA_GIAO (v5, không còn trả từ v23) giữ câu cho App cũ
   'BAO_PHI_KHONG_HOP_LE', 'BAO_PHI_DA_DUNG', 'BAO_PHI_HET_HAN', 'GIAO_THIEU_NGUOI_NHAN', 'AHAMOVE_CHUA_CAI', 'NGOAI_GIO_GIAO', 'CHUA_CAI_DIEM_LAY', 'DIA_CHI_PHAI_CHON_GOI_Y',
-  'GOI_Y_KHONG_CO', 'DIA_CHI_TRONG', 'QUA_KHOANG_CACH', 'AHAMOVE_PHI_0', 'AHAMOVE_LOI', 'DA_TRA_GOI_QUAN', 'CHUA_GIAO'];
+  'GOI_Y_KHONG_CO', 'DIA_CHI_TRONG', 'QUA_KHOANG_CACH', 'AHAMOVE_PHI_0', 'AHAMOVE_LOI', 'DA_TRA_GOI_QUAN', 'CHUA_GIAO',
+  'XAC_NHAN_SAI', 'CON_DON_DANG_LAM', 'TK_GIA_DINH', 'CHUA_DONG_Y']; // KH-IOS-WEB-2: xoá tài khoản (XOA-TK-1) + đồng ý chính sách (DONG-Y-1)
 
 /** Chọn lời hiện cho khách: có `code` + `error` của POS → nguyên `error`; KHÔNG có `code` (vd 500 chỉ { error }, lời máy) → lời chung LOI_MAY_CHU. */
 export function loiTheoCode(code, error) {
@@ -94,3 +95,14 @@ export function loiChao(gio, xungHo, ten) {
   const { dau, coBuoi, xung, ten: t } = chiaLoiChao(gio, xungHo, ten);
   return `${dau}${coBuoi ? ', ' : ' '}${[xung, t].filter(Boolean).join(' ')}!`;
 }
+
+/** Link + chữ hiện của hàng Zalo: dạng `https://zalo.me/…` (Zalo OA của quán) dùng NGUYÊN, chữ hiện bỏ `https://`; còn lại coi là số → zalo.me/<chữ số>. Không dùng được → null. */
+export function linkZalo(zalo) {
+  const z = String(zalo || '').trim();
+  if (/^https:\/\/zalo\.me\/\S+$/i.test(z)) return { href: z, chu: z.replace(/^https:\/\//i, '') };
+  const so = z.replace(/\D/g, '');
+  return so ? { href: `https://zalo.me/${so}`, chu: z } : null;
+}
+
+/** Link mở địa chỉ trong Google Maps (dạng tìm theo chữ, không khoá API). */
+export const linkBanDo = (diaChi) => `https://www.google.com/maps?q=${encodeURIComponent(String(diaChi || '').trim())}`;
