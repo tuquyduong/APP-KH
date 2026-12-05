@@ -1,5 +1,5 @@
 // Danh mục nội dung — GIỚI THIỆU BẠN BÈ (KH-GT-1): ô "Mã giới thiệu" ở bước Thông tin của bạn, màn Mời bạn bè, dòng Tài khoản, thẻ Trang chủ.
-// Khuôn mục và luật: src/noiDung/nd.js (CLAUDE.md §11). Khoá theo demo (data-cms) nếu demo có: home.refb, home.refs, rf.h, rf.s; còn lại đặt gt.* (màn) / dn.tt.* / tk.*.
+// Khuôn mục và luật: src/noiDung/nd.js (CLAUDE.md §11). Khoá theo demo (data-cms) nếu demo có: home.refb, home.refs; còn lại đặt gt.* (màn) / dn.tt.* / tk.*.
 // Mặc định KHÔNG có số tiền (số 20.000đ trong demo là số MẪU — phiếu mục 4): mức thưởng do POS quyết, chủ quán sửa câu ở /admin.
 // Mã, số đã mời, thưởng tháng này là của POS → mục khoá (🔒 "Lấy từ POS").
 
@@ -23,7 +23,7 @@ export const GIOI_THIEU = [
   chu('Đăng nhập')('dn.cm.han', 'Chào mừng sau đăng ký: dòng hạn voucher ({ngay} do POS)', 'Hạn {ngay} · nằm trong Ví voucher', { bien: ['ngay'] }),
   chu('Đăng nhập')('dn.cm.hanKhong', 'Chào mừng sau đăng ký: dòng khi voucher không có hạn', 'Nằm trong Ví voucher'),
   chu('Đăng nhập')('dn.cm.nut', 'Chào mừng sau đăng ký: nút mở Ví voucher', 'Xem Ví voucher'),
-  chu('Đăng nhập')('dn.cm.sau', 'Chào mừng sau đăng ký: liên kết vào Trang chủ', 'Vào trang chủ'),
+  chu('Đăng nhập')('dn.cm.sau', 'Chào mừng sau đăng ký: liên kết bỏ qua (đi tiếp như thường)', 'Để sau'),
   bat('Đăng nhập')('hien.dn.cm', 'màn Chào mừng sau đăng ký (khách mới có mã giới thiệu)'),
 
   // ── Tài khoản + Trang chủ (chỉ khi POS bật giới thiệu cho khách) ──
