@@ -32,26 +32,24 @@ export function TheMoiBan({ mo }) {
   );
 }
 
-export default function MoiBanBe({ gt, lui }) {
+export default function MoiBanBe({ gt, ten, lui }) {
   const [thongBao, datThongBao] = useState('');
   const chia = async () => {
-    const kq = await chiaSe(nd('gt.chiaSe', { ma: gt.ma, link: linkMoi(gt.ma) }));
+    const bien = { ma: gt.ma, link: linkMoi(gt.ma) };
+    const kq = await chiaSe(ten ? nd('gt.chiaSe', { ...bien, ten }) : nd('gt.chiaSeKhongTen', bien));
     if (kq === 'chep') datThongBao(nd('gt.daSaoChep'));
     else if (kq === 'loi') datThongBao(nd('gt.khongSaoChep'));
   };
+  // Dòng số theo mẫu chủ quán: "Đã mời: {n} người · Tháng này đã nhận quà: {k} / {N}" — thiếu số nào bỏ phần đó (không hiện 0).
   const thuong = gt.daThuong === null ? null : gt.tran === null ? dinhDangSo(gt.daThuong) : `${dinhDangSo(gt.daThuong)} / ${dinhDangSo(gt.tran)}`;
+  const dongSo = [gt.daMoi !== null && nd('gt.daMoi', { so: dinhDangSo(gt.daMoi) }), thuong !== null && nd('gt.thuong', { so: thuong })].filter(Boolean).join(' · ');
   return (
     <Man id="referral">
       <DauManCon tieuDe={<span {...ndDau('gt.tieuDe')}>{nd('gt.tieuDe')}</span>} lui={lui} />
-      <div className="ref-hero"><Chu k="rf.h" as="div" className="amt" /><Chu k="rf.s" as="div" className="s" /></div>
       <div className="ref-code-box"><Chu k="gt.ma.nhan" as="div" className="lbl" /><div className="code" {...ndDau('gt.ma')}>{gt.ma}</div></div>
       <div className="ref-share"><button type="button" className="chia" onClick={chia} {...ndDau('gt.chia')}>{nd('gt.chia')}</button></div>
-      {(gt.daMoi !== null || thuong !== null) && (
-        <div className="ref-stats" {...ndDau('gt.so')}>
-          {gt.daMoi !== null && <div className="box"><div className="n">{dinhDangSo(gt.daMoi)}</div><Chu k="gt.daMoi" as="div" className="l" /></div>}
-          {thuong !== null && <div className="box"><div className="n">{thuong}</div><Chu k="gt.thuong" as="div" className="l" /></div>}
-        </div>
-      )}
+      <Chu k="gt.giaiThich" as="div" className="ref-note" />
+      {dongSo && <div className="ref-line" {...ndDau('gt.so')}>{dongSo}</div>}
       <Thongbao chu={thongBao} het={() => datThongBao('')} />
     </Man>
   );
