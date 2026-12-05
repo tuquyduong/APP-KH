@@ -13,6 +13,7 @@ import './giaoDien/giao_hang.css'
 import './giaoDien/cai_app.css'
 import App from './App.jsx'
 import QuanTri from './pages/QuanTri.jsx'
+import './giaoDien/man_rong.css' // màn rộng ≥ 1024 px (KH-UI-4) — nạp SAU mọi CSS của màn để đè đúng
 import { dangKySW } from './dangKySW.js'
 import { docDuongDan } from './duongDan.js'
 import { batDauNoiDung } from './noiDung/khoNoiDung.js'

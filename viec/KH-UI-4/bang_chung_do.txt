@@ -1,0 +1,23 @@
+KH-UI-4 — bằng chứng bài thử ĐỎ trên code gốc, XANH sau vá (03.12.2026)
+
+Gốc = git archive c34d103 (PHIEU: KH-UI-4) + chép cong_cu/thu_KHUI4.js vào, chạy trong nháp (có Playwright):
+  node cong_cu/thu_KHUI4.js → 14 đạt · 108 hỏng   (đỏ: không có man_rong.css, ThanhTrenRong, nhóm "Màn rộng"; ở 1440/1024 không thanh trên, tab dưới còn,
+                                                   nội dung 720 px, Trang chủ / Menu / Trang món / Ưu đãi / Tài khoản một cột, màn mở 720 px giữa nền trắng)
+  Dòng đỏ đầu tiên (trích):
+  ✗ A1 có src/giaoDien/man_rong.css
+  ✗ A1 MỌI luật của man_rong.css nằm trong @media (min-width:1024px) (không luật / khối nào ở ngoài)  — []
+  ✗ A1 main.jsx nhập man_rong.css SAU mọi CSS khác và SAU App.jsx (luật màn rộng đè CSS của các màn)  — {"iMr":-1,"iApp":12,"iCssCuoi":11}
+  ✗ A2 [1024 /trangchu] thanh trên hiện ở đầu màn (cao 72), 5 mục ... — null
+  ✗ A3 [1024 /trangchu] 6 ô nhu cầu MỘT hàng  — [555,555,555,671,671,671]
+  ✗ A3 [1024 /trangchu] món nổi bật 4 cột (một hàng)  — [851,851,1062,1062]
+  ✗ A3 [1440] màn mở phủ kín màn (1440×900)  — {"w":720,"h":900,"x":360,...}
+
+Sau vá (nhánh viec/KH-UI-4):
+  node cong_cu/thu_KHUI4.js                       → 142 đạt · 0 hỏng   (có Playwright, ~20 giây)
+  Bản bài CUỐI (sau soát vòng 1–3: chân trang ở Chế độ sửa + mọi mục có nút ✎/🔒 riêng bấm được, tắt hien.mr.tren + chân trang ẩn theo, không :has)
+  chạy lại trên gốc → 16 đạt · 109 hỏng.
+  KHONG_TRINH_DUYET=1 node cong_cu/thu_KHUI4.js   → 23 đạt · 0 hỏng    (phần trình duyệt in "BỎ QUA", đúng số GitHub đếm)
+
+Đột biến tay (viec/KH-UI-4/dot_bien_tay.js --trinh-duyet): 8 nguồn + 17 trình duyệt → (kết quả lượt cuối ghi ở trang_thai.md).
+
+SỐ CA cong_cu/thu_KHUI4.js: 23
