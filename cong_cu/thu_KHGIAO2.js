@@ -94,10 +94,10 @@ const HoaDon = () => [{ loai: 'mon', trai: 'Trà Lục Bảo x2', phai: '60.000�
   await thu('A3 viecLoiGiao: AHAMOVE_KHOA_SAI → "quay" (mời Nhận tại quầy); lỗi cũ giữ nguyên (AHAMOVE_LOI / AHAMOVE_PHI_0 "tinhLai", QUA_KHOANG_CACH "quay"), mã lạ ""', () => [
     GH.viecLoiGiao('AHAMOVE_KHOA_SAI') === 'quay' && GH.viecLoiGiao('AHAMOVE_LOI') === 'tinhLai' && GH.viecLoiGiao('AHAMOVE_PHI_0') === 'tinhLai' && GH.viecLoiGiao('QUA_KHOANG_CACH') === 'quay' && GH.viecLoiGiao('MA_LA') === '',
     J(['AHAMOVE_KHOA_SAI', 'AHAMOVE_LOI'].map(GH.viecLoiGiao))]);
-  await thu('mục 4 docBaoPhi.giamMaAhamove: số > 0 → giữ nguyên; null / 0 / âm / chuỗi / thiếu → null; các trường cũ không đổi', () => {
+  await thu('mục 4 docBaoPhi.giamMaAhamove: số > 0 → giữ nguyên; null / 0 / âm / chuỗi / thiếu → KHÔNG có khoá (hình dạng cũ của báo phí không đổi — bài cũ KHMUA2 / KHMUA3 so khớp từng khoá)', () => {
     const g = (v) => GH.docBaoPhi(BAO_PHI(v === undefined ? {} : { giam_ma_ahamove: v }));
     const a = g(5000), cu = GH.docBaoPhi(BAO_PHI());
-    return [!!a && a.giamMaAhamove === 5000 && a.phi === 18000 && a.ma === 'BP1' && a.km === 3.2 && [null, 0, -5, '5000', undefined].every((v) => g(v).giamMaAhamove === null) && !!cu && cu.giamMaAhamove === null && cu.phi === 18000, J([a, cu])];
+    return [!!a && a.giamMaAhamove === 5000 && a.phi === 18000 && a.ma === 'BP1' && a.km === 3.2 && [null, 0, -5, '5000', undefined].every((v) => !('giamMaAhamove' in g(v))) && !!cu && !('giamMaAhamove' in cu) && cu.phi === 18000, J([a, cu])];
   });
   const MUC_CHU = (kh, mac) => !!DM[kh] && DM[kh].loai === 'chu' && !DM[kh].khoaBoi && DM[kh].macDinh === mac;
   k('A5 danh mục: loi.AHAMOVE_KHOA_SAI là mục chữ SỬA ĐƯỢC, mặc định = câu của phiếu (khớp tên tuỳ chọn "Lấy tại quầy" ở Thanh toán)', MUC_CHU('loi.AHAMOVE_KHOA_SAI', 'Giao hàng đang tạm ngưng, quán đang xử lý — bạn có thể chọn Lấy tại quầy'), J(DM['loi.AHAMOVE_KHOA_SAI']));
