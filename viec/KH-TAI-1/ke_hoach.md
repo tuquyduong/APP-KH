@@ -3,7 +3,7 @@
 Phiếu KHÔNG chờ duyệt kế hoạch. Chủ quán đã gộp `main` (có KH-CAI-1) vào nhánh: HEAD `feb3457`. Câu hỏi 1 ở `trang_thai.md` đã được giải bằng đường (A).
 
 ## Code thật đã đọc (K1)
-- `src/App.jsx:66-75` `docVaXoaMaTrenDiaChi()` — đọc `?ma=`, **luôn** `replaceState` về `/uudai` (mọi đường dẫn), trả mã vào `MA_TU_LINK` → `maCho` (state, dòng 99), truyền `UuDai maSan={maCho}` (dòng 294). `canDangNhap(trang, dangNhap, maCho)` (`luongDangNhap.js:9`) chỉ chặn `trang === 'uudai'` khi còn `maCho`. → `/tai?ma=` hiện nay bị đẩy sang `/uudai`: phải sửa đúng MỘT chỗ này để ở lại `/tai`.
+- (Số dòng dưới đây là của bản gốc feb3457 TRƯỚC khi sửa; sau sửa: `docVaXoaMaTrenDiaChi` dòng 70-77, `maCho` dòng 102, `canDangNhap` ở `luongDangNhap.js:8`.) `src/App.jsx:66-75` `docVaXoaMaTrenDiaChi()` — đọc `?ma=`, **luôn** `replaceState` về `/uudai` (mọi đường dẫn), trả mã vào `MA_TU_LINK` → `maCho` (state, dòng 99), truyền `UuDai maSan={maCho}` (dòng 294). `canDangNhap(trang, dangNhap, maCho)` (`luongDangNhap.js:9`) chỉ chặn `trang === 'uudai'` khi còn `maCho`. → `/tai?ma=` hiện nay bị đẩy sang `/uudai`: phải sửa đúng MỘT chỗ này để ở lại `/tai`.
 - `src/maBill.js` `docMaTuDiaChi`, `boMaKhoiDiaChi` — chỗ đọc mã DUY NHẤT (chỉ `App.jsx` gọi). Trang mới KHÔNG tự đọc địa chỉ: nhận `ma` từ `maCho`.
 - `src/components/NhanMa.jsx` — `maSan` điền sẵn ô mã `#ma-bill`, khách bấm "Nhận điểm"; mã sai / hết hạn báo lỗi tại đó (đúng phiếu mục 6: không kiểm trước).
 - `src/caiApp.js` (CAI-1): `loaiMay({ua, coHop, daCai, chamDuoc})` → `'trinh-duyet-nho' | 'da-cai' | 'ios-khac' | 'ios-safari' | 'android-hop' | 'android-khac' | 'khong'`; `duongAppStore()`; `docLoaiMay()`; `ngheCaiApp`. `'khong'` gồm khung App iPhone (WKWebView không có "Safari/"), máy tính, WebView app khác.
