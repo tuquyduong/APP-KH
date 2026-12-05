@@ -329,3 +329,81 @@ BÀI HỌC:
 - NGUYÊN TẮC: thêm loại ô mới vào khuôn sinh bảng /admin (vd textarea cho trường 'doan' trong danh sách) thì bài trình duyệt /admin phải mở đúng mục có loại ô đó, không lấy "danh sách đầu tiên của màn".
 - KHOÁ: mỗi công tắc `hien.<khối>` mới phải vào danh sách khối mà bài thử ẩn / hiện duyệt qua (`SECS_APP` hoặc tương đương).
 ```
+
+## Kết quả kiểm cuối (ở 80de5cb, cây sạch)
+- `node kiem_tra_truoc_khi_giao.js --day-du` (kiểm tĩnh + mọi `cong_cu/thu_*.js` + dựng app): **86 đạt · 0 hỏng** (Chromium có ở máy).
+  (`npm test` là phần con của lệnh này; lần `npm test` riêng trước vòng soát 2 ra 81 · 2 hỏng — thu_KHADMIN1 F2/D3 + E2, thu_KHND3a E1 — đã sửa, xem Tiến độ.)
+- `node tu_chay/cong.js tinh . 5745434^ HEAD viec/KH-ND-2`: chỉ `✗ [A19]` (thiếu dòng HEAD ĐÃ KIỂM — ghi ở cuối tệp này).
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 5745434^ HEAD viec/KH-ND-2` (như GitHub, không trình duyệt):
+  ```
+  ✗ [A11] bài thử `cong_cu/thu_KHNAP2.js` XANH trên code gốc — bài thử vô giá trị (K3), phải đỏ trước khi vá
+  ✗ [A11] bài thử `cong_cu/thu_KHND3a.js` XANH trên code gốc — bài thử vô giá trị (K3), phải đỏ trước khi vá
+  ✗ [A11] bài thử `cong_cu/thu_KHND3b.js` XANH trên code gốc — bài thử vô giá trị (K3), phải đỏ trước khi vá
+  ✗ CỔNG ĐỎ (CHẠY) — 3 lý do
+  ```
+  → chờ chat chép `## Bài thử cũ sửa` vào phiếu (## Câu hỏi 1). Ba bài chỉ thêm `nhu_cau[]` POS vào món mẫu.
+- `node tu_chay/cong.js chay …` KHÔNG đặt `KHONG_TRINH_DUYET` (máy có Chromium): thêm `✗ [A16]` thu_KHND2 26 ≠ 128, thu_KHADMIN1 86 ≠ 175 (đúng như CLAUDE.md §9:
+  SỐ CA ghi số GitHub đếm, không số của máy) và `✗ [A13] npm test / --day-du đỏ` không kèm lý do — cùng lúc đó `--day-du` chạy riêng XANH 86 · 0; nghi do cổng
+  chạy bài trình duyệt song song / quá giờ trên máy này. CHƯA tìm ra chắc chắn — ghi ở CHƯA KIỂM.
+
+## Báo cáo 7 mục
+**VIỆC** — KH-ND-2: thông tin món đầy đủ đọc từ POS (`nhu_cau[]`, `the_chat[]`, `mo_ta`, `cong_dung`, `thanh_phan`, `anh`) + giới thiệu / video YouTube từng món nhập ở
+/admin (`mon.chiTiet`) + Video hướng dẫn dùng App (gộp KH-VIDEO-1, `guide.*`) + "Bán chạy nhất | Ưu đãi nhiều nhất" (`home.banChay`, giá hạng POS, luật D5).
+
+**ĐÃ SỬA** (21 tệp src/ + cong_cu/, +638 −91):
+- Mới: `src/monPos.js` (đọc thông tin món POS, đổi mã nhu cầu / thể chất — một chỗ, Bán chạy, Ưu đãi + D5), `src/youTube.js` (mã 11 ký tự, ảnh bìa, link nhúng
+  nocookie), `src/components/VideoYT.jsx` (ảnh bìa → bấm mới nạp iframe), `src/components/TheHuongDan.jsx`, `src/giaoDien/video.css` (chép demo).
+- Xoá `src/noiDung/mon.js` (bảng tạm). `nhuCau.js` có mã POS; `menuLoc.js`, `MonO.jsx`, `Menu.jsx`, `TrangMon.jsx`, `TrangChu.jsx` đọc từ POS.
+- Danh mục: `nd/menu.js` (`mon.chiTiet`, `mon.hop`, 🔒 `mon.thongTin`, `video.xem`), `nd/trangChu.js` (`guide.*`, `home.banChay`, `home.seg.*`, `home.rk`, `home.deal.*`,
+  🔒 `home.deal.so`, `hien.home.guide`); `CheDoSuaBang.jsx` ô nhiều dòng cho trường "doan" của danh sách.
+- Bài thử: `cong_cu/thu_KHND2.js` mới; sửa `thu_KHUI2`, `thu_KHADMIN1`, `thu_KHND3b`, `thu_KHNAP2`, `thu_KHND3a` (## Bài thử cũ sửa).
+
+**BÀI THỬ** — nghiệm thu đếm đủ:
+- A1 Trang món hiện thông tin POS, mon.js không còn đọc — `thu_KHND2` ca hàm thuần (chuMon / nhuCauMon / theChatMon, "mon.js còn dùng") + ca Chromium
+  trang-mon-360/390/430, mon-thieu (trống → ẩn). XANH.
+- A2 Menu / Trang chủ lọc theo `nhu_cau[]` — ca locTheoNhuCau / nhuCauCoMon + Chromium loc-nhu-cau, trang-chu-* (ô nhu cầu). XANH.
+- A3 /admin sửa được `mon.chiTiet`, `guide.ds`, `home.banChay` — ca danh mục (hopLe, ndDs, kiemDanhMuc, manNhom), `thu_KHADMIN1` (D3 dòng trùng, Lưu → Cập nhật,
+  ca trình duyệt ô giới thiệu nhiều dòng ở /admin thật), `thu_KHADMIN2` (tới được). XANH.
+- A4 video: link → mã, nocookie + playsinline, 0 lời gọi youtube.com / nocookie trước khi bấm, iframe sau khi bấm — ca hàm thuần + Chromium (S.yt). XANH.
+- A5 `canTuPos.js` menu_sp co:true đủ 6 trường — ca A5. XANH (đã có từ hợp đồng; ca khoá lại).
+- A6 so ảnh demo ↔ App 360 / 390 / 430 — `so_anh/` + `doi_chieu_demo.md` (còn ## Câu hỏi 2: lớp phủ video).
+- K1 đỏ trên gốc: `bang_chung_do.txt` — KHONG_TRINH_DUYET 2 · 26, Chromium 38 · 67 (log `do_goc_trinh_duyet.txt`); sau vá 26 · 0 / 128 · 0.
+- K2 đột biến: `dot_bien_tay.js --trinh-duyet` 20/20 BẮT, đối chứng XANH.
+- K3 `--day-du` 86 · 0; cổng tinh chỉ A19; cổng chay (như GitHub) chỉ A11 (chờ phiếu).
+- K4 thử tay: 3 bước ở `## Thử tay (K4)` — CHƯA chạy trên điện thoại (chủ quán).
+
+**ĐÃ RÀ K4 (đường song song)** — giá hạng hiện ở 3 chỗ (MonO, TrangMon, TrangChu Ưu đãi) đều theo D5; YouTube chỉ bóc ở `youTube.js`; không còn tệp đọc `mon.js` /
+`home.feat.mon` (trừ chú thích `nd.js:44`, ngoài Phạm vi → Phát hiện); mọi lời gọi `locTheoNhuCau` / `nhuCauCoMon` đổi chữ ký; Trắc nghiệm ghép món theo TÊN
+(`TU_KHOA_MON`) là nguồn thể chất thứ hai → Phát hiện.
+
+**CHƯA KIỂM**
+- Điện thoại thật, trình duyệt Zalo, App iPhone (WKWebView cũ — `aspect-ratio`); YouTube thật (video chặn nhúng / Không công khai); kho `/api/nd` thật (bản đang chạy
+  có `home.feat.mon` không); so ảnh bằng mắt từng cặp (chat so lần cuối).
+- Cổng `chay` CÓ trình duyệt trên máy này báo `✗ [A13]` không lý do, trong khi `--day-du` riêng XANH — chưa tìm ra nguyên nhân.
+- Vòng sửa 3 chưa được agent độc lập soát lại (hết 3 vòng) — ## Câu hỏi 3.
+- Công tắc `hien.home.guide` chưa có ca hành vi.
+
+**GIT** — nhánh `viec/KH-ND-2`, 52 commit sau `PHIEU: KH-ND-2` (5745434), đã push. Không merge, không PR. Commit `56e8572` mang luôn việc xoá `mon.js` (ghi ở Tiến độ).
+
+**BÀI HỌC** — xem `## Bài học`.
+
+## Bài học
+Sự cố của việc: soát 3 vòng KHÔNG ĐẠT (vòng 1: D5 Giờ vàng ở Ưu đãi, ô một dòng, regex YouTube hẹp; vòng 2: chỗ nối D5 ở màn không bài nào canh, ✕ bấm được khi sửa,
+lý do khác demo; vòng 3: ca ô nhiều dòng chỉ là regex nguồn) · `npm test` đỏ 2 ca bài cũ do chính việc này (danh sách nhiều trường, đổi tên mục, món mẫu thiếu `nhu_cau`)
+· người gác chặn: `sed -i`, `git -C`, `git worktree`, `$` trong lệnh, `until`, script chưa commit có TOKEN, lệnh script không đứng một mình — đều làm theo hướng dẫn.
+- **KHOÁ** (đề xuất, ngoài Phạm vi: `tu_chay/` hoặc bài chung) — mỗi chỗ vá luật giá / tiền phải có đột biến ở ĐÚNG dòng nối vào màn (không chỉ hàm thuần) và
+  bài trình duyệt có ca bật luật (Giờ vàng `dang_chay:true`). Đã làm trong việc này: ca `uu-dai-gio-vang` + VS-TRANG-CHU-BO-QUA-GIO-VANG. Đề xuất chung: máy giả
+  `dungMay` (thu_KHMUA1b.js) nhận `S0.gioVang` để mọi bài bật được Giờ vàng.
+- **KHOÁ** (đề xuất, bộ kiểm K9 ở `kiem_tra_truoc_khi_giao.js` — ngoài Phạm vi): lớp CSS chép từ demo mà demo có luật `.cms-on <lớp>` thì App phải chép luật đó
+  (ca đỏ: bỏ `.cms-on .gc-x` khỏi video.css).
+- **KHOÁ** (đề xuất): đột biến chỉ được tính "bắt" bởi ca HÀNH VI; ca so regex mã nguồn đánh dấu "dấu vết" riêng trong `dot_bien_tay.js`. Đã làm:
+  VS-O-NHIEU-DONG-KHONG-VE chạy với ca /admin thật.
+- **NGUYÊN TẮC** (đề xuất KHUON_LOI.md K4 mới — ngoài Phạm vi): "Bài thử /admin chọn ô theo tên trường (aria-label), không theo chỉ số; thêm loại ô mới thì bài
+  phải mở đúng mục có loại ô đó." Đã gây: KH-ND-2 thu_KHADMIN1 F2/D3 đỏ khi guide.ds có 3 trường. Dấu hiệu: `.nth(1)` trên ô của danh sách. Chặn: chọn theo aria-label.
+- **NGUYÊN TẮC** (đề xuất): "Phiếu QĐ x" chỉ là lý do khác demo khi phiếu ghi rõ khối demo bị bỏ / đổi; không thì ## Câu hỏi (KH-ND-2 lớp phủ video).
+- **NGUYÊN TẮC**: bỏ một bảng dữ liệu tạm (mon.js) → grep mọi bài thử có món mẫu dựa vào bảng đó TRƯỚC khi chạy `npm test` (3 bài cũ phải thêm `nhu_cau`). Gộp
+  vào K1 hiện có ("code là sự thật") — không mở mục mới.
+- **BỎ**: commit monPos mang theo xoá mon.js (đã `git rm` sớm) — một lần, đã ghi.
+- **KHOÁ** (đề xuất): công tắc `hien.<khối>` mới phải vào danh sách khối bài ẩn / hiện duyệt (`SECS_APP` của thu_KHND3a).
+
+HEAD ĐÃ KIỂM: 80de5cb
