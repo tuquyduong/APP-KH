@@ -22,9 +22,11 @@ const DS = [
   ['VS-LINK-APP-STORE-KHONG-CHOT-DANG', CA, "duongAppStore(linkAppStore) ? 'ios-appstore'", "linkAppStore ? 'ios-appstore'"],
   ['BV-BO-MA-KHOI-MAC-CHO', APP, '<TaiApp ma={maCho}', '<TaiApp ma=""'],
   ['BV-BO-CONG-TAT-KHOI-MA', TAI, "ndHien('hien.tai.ma')", 'true'],
+  ['VS-GIU-MA-TREN-DIA-CHI', APP, "taiApp ? '/tai' + boMaKhoiDiaChi(window.location.search) + window.location.hash", "taiApp ? '/tai' + window.location.search + window.location.hash"],
+  ['VS-LUU-MA-CHO-VAO-LOCALSTORAGE-O-APP', APP, 'const MA_TU_LINK = docVaXoaMaTrenDiaChi();', "const MA_TU_LINK = docVaXoaMaTrenDiaChi();\ntry { localStorage.setItem('kh_ma_cho', MA_TU_LINK); } catch { /* kho chặn */ }"],
 ];
 const TRINH_DUYET = [
-  ['VS-GIU-MA-TREN-DIA-CHI', APP, "taiApp ? '/tai' + boMaKhoiDiaChi(window.location.search) + window.location.hash", "taiApp ? '/tai' + window.location.search + window.location.hash"],
+  ['VS-NUT-CHE-DO-SUA-BI-DA-RA', TAI, "nhanh === 'trong-app' && !dangSua();", "nhanh === 'trong-app';"],
   ['BV-TAI-BI-DAY-SANG-UUDAI', APP, "docDuongDan(window.location.pathname).trang === 'tai'", 'false'],
   ['VS-IPHONE-CO-LINK-KHONG-HIEN-MA', TAI, "nhanh === 'ios-appstore' && ndHien('hien.tai.ma')", "nhanh === 'ios-appstore-x' && ndHien('hien.tai.ma')"],
   ['VS-NUT-CAI-VIET-LAI-KHONG-QUA-CHAMVAO', TAI, 'onClick={chamVao}', 'onClick={() => {}}'],

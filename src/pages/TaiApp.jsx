@@ -5,6 +5,7 @@ import { dungCaiApp } from '../components/BangCaiApp.jsx';
 import { nhanhTai } from '../caiApp.js';
 import { taoDuongDan } from '../duongDan.js';
 import { nd, ndAnh, ndDau, ndHien } from '../noiDung/nd.js';
+import { dangSua } from '../noiDung/khoNoiDung.js';
 import '../giaoDien/tai_app.css';
 
 // Trang /tai (KH-TAI-1) — đích của MỘT mã QR trên hoá đơn: mời tải App + giữ mã điểm của đơn vừa mua. Không cần đăng nhập.
@@ -38,7 +39,7 @@ function KhoiMa({ ma }) {
 export default function TaiApp({ ma, thay, vaoDiem, vaoApp }) {
   const { loai, chamVao, bang } = dungCaiApp();
   const nhanh = nhanhTai({ loai, ua: navigator.userAgent, chamDuoc: (navigator.maxTouchPoints || 0) > 1, linkAppStore: nd('cai.appStore') });
-  const trongApp = nhanh === 'trong-app';
+  const trongApp = nhanh === 'trong-app' && !dangSua(); // Chế độ sửa (/admin) mở bằng PWA / App iPhone: giữ trang để chủ quán còn sửa chữ (như /cai-app)
   // Trong App / PWA đã cài: bỏ lời mời tải, đi thẳng Nhận điểm (có mã) hoặc Trang chủ. Thay chỗ (không thêm lịch sử) để Back không kẹt ở /tai; layout effect → không nháy lời mời.
   useLayoutEffect(() => { if (trongApp) thay(taoDuongDan(ma ? 'uudai' : 'trangchu')); }, [trongApp, ma]);
   if (trongApp) return null;

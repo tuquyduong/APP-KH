@@ -74,6 +74,9 @@ const NHOM = 'Trang /tai (mã QR hoá đơn)';
   const ngoai = lietKe('src').filter((f) => /\.(js|jsx)$/.test(f) && !/^src[\\/](maBill\.js|App\.jsx)$/.test(f.replace(/\\/g, '/')) && !/^src[\\/]noiDung[\\/]/.test(f)).filter((f) => /docMaTuDiaChi\(|\.(?:get|has)\(\s*['"]ma['"]\s*\)/.test(code(f)));
   k('A1 `docMaTuDiaChi(` gọi đúng MỘT lần, ở App.jsx; không tệp nào khác trong src/ đọc tham số ma của địa chỉ', (ap.match(/docMaTuDiaChi\(/g) || []).length === 1 && ngoai.length === 0, ngoai.join(','));
   k('A1 App.jsx: docVaXoaMaTrenDiaChi vẫn xoá ?ma= bằng replaceState và có nhánh /tai (ở lại /tai, không đẩy sang /uudai)', /replaceState/.test(khoiMa) && /'\/tai'/.test(khoiMa) && /'\/uudai'/.test(khoiMa), khoiMa.slice(0, 200));
+  k('A1/D2 App.jsx: nhánh /tai vẫn xoá mã khỏi thanh địa chỉ — dựng đích bằng boMaKhoiDiaChi (không ghép window.location.search nguyên)', /'\/tai'\s*\+\s*boMaKhoiDiaChi\(/.test(khoiMa) && !/'\/tai'\s*\+\s*window\.location\.search/.test(khoiMa));
+  const luuMa = lietKe('src').filter((f) => /\.(js|jsx)$/.test(f)).filter((f) => /(?:localStorage|sessionStorage|document\.cookie)[^;\n]*\b(?:MA_TU_LINK|maCho|maSan|docMaTuDiaChi)\b|\b(?:MA_TU_LINK|maCho|maSan|docMaTuDiaChi)\b[^;\n]*(?:localStorage|sessionStorage|document\.cookie)/.test(code(f)));
+  k('A1/§7 mã hoá đơn chỉ ở bộ nhớ trang: KHÔNG tệp nào trong src/ ghi MA_TU_LINK / maCho / maSan ra localStorage / sessionStorage / cookie', lietKe('src').length > 100 && luuMa.length === 0, luuMa.join(','));
   k('A1 App.jsx: nhập TaiApp + MỘT dòng <TaiApp … ma={maCho} /> cho trang tai', (ap.match(/<TaiApp /g) || []).length === 1 && /import TaiApp from '\.\/pages\/TaiApp\.jsx'/.test(ap) && /trang === 'tai' && <TaiApp [^>]*ma=\{maCho\}/.test(ap));
   k('A1 TaiApp.jsx: nhận mã từ props (không tự đọc địa chỉ), KHÔNG lưu mã (localStorage / sessionStorage / cookie)', tai.length > 400 && !dangDoc.test(tai) && !/location\.search|location\.href\s*=\s*[^l]|localStorage|sessionStorage|document\.cookie/.test(tai.replace(/location\.href = [^;]*;/g, '')));
   k('A2 TaiApp.jsx gọi hàm cài của KH-CAI-1 (dungCaiApp → chamVao) + nhanhTai; KHÔNG tự viết beforeinstallprompt / prompt() / Capacitor', /dungCaiApp\(/.test(tai) && /chamVao/.test(tai) && /nhanhTai\(/.test(tai) && !/beforeinstallprompt|\.prompt\(|Capacitor|iphone\.js/.test(tai));
@@ -262,6 +265,27 @@ async function trinhDuyet(pw) {
       k(`A1 ${ten}: không lỗi trang`, loi.length === 0, loi.join(' | '));
     });
   }
+  await ca('trong App, chưa đăng nhập, có mã', { ua: UA.khungApp }, async (t) => {
+    await mo(t, '/tai?ma=ABC', '.screen.active'); await t.waitForURL('**/dangnhap**', { timeout: 3000 }).catch(() => {});
+    k('K5 trong App + chưa đăng nhập + có mã: /tai → /dangnhap?tiep=/uudai (luồng sẵn có), không nháy lời mời, mã chưa mất (xoá khỏi thanh địa chỉ)', (await chiPath(t)) === '/dangnhap' && /tiep=%2Fuudai|tiep=\/uudai/.test(t.url()) && !t.url().includes('ma=') && !(await t.evaluate(() => window.__tungCoTai)), t.url());
+  });
+  await ca('trong PWA + Chế độ sửa (/admin)', { standalone: true, token: true }, async (t) => {
+    await t.addInitScript(() => { try { sessionStorage.setItem('nd_ve', JSON.stringify({ ve: 'x', het_han: '', quyen: [], nguoi: {} })); sessionStorage.setItem('nd_sua', '1'); } catch { /* about:blank */ } });
+    await mo(t, '/tai?ma=ABC'); await t.waitForTimeout(600);
+    k('K5 Chế độ sửa mở bằng PWA / App đã cài: trang /tai Ở LẠI (không bị đá sang /uudai) để chủ quán còn sửa chữ; còn nút vào web', (await chiPath(t)) === '/tai' && (await dem(t, '.tai-web')) === 1);
+  });
+  await ca('iPhone + link tới MUỘN', { ua: UA.safari17 }, async (t) => {
+    await t.route(`${GOC_URL}/api/nd/**`, async (r) => { await new Promise((x) => setTimeout(x, 800)); await r.fulfill({ contentType: 'application/json', body: JSON.stringify({ so_ban: 2, gia_tri: { 'cai.appStore': LINK_AS } }) }); });
+    await mo(t, '/tai?ma=ABC', '.tai-web');
+    k('K1 trước khi bản nội dung về: iPhone chưa có link → chỉ nút "Mở App bản web", chưa có khối mã', (await chu(t, '.tai-web')) === 'Mở App bản web' && (await dem(t, '.tai-ma')) === 0);
+    await t.locator('.tai-ma-so').waitFor({ timeout: 8000 }).catch(() => {});
+    k('K5 link App Store về SAU lần vẽ đầu → trang tự đổi: hiện mã to + "Tải trên App Store" + "Nhận điểm ngay trên web" (mã không mất)', (await chu(t, '.tai-ma-so')) === 'ABC' && (await chu(t, '.tai-nut')) === 'Tải trên App Store' && (await chu(t, '.tai-web')) === 'Nhận điểm ngay trên web');
+  });
+  await ca('Android cài xong (appinstalled)', { hop: 'accepted', token: true }, async (t) => {
+    await mo(t, '/tai?ma=ABC'); await t.locator('.tai-nut').click();
+    await t.evaluate(() => window.dispatchEvent(new Event('appinstalled'))); await t.waitForURL('**/uudai', { timeout: 3000 }).catch(() => {});
+    k('K5 Android bấm Cài rồi appinstalled: máy đã là App → trang bỏ lời mời, đi thẳng Nhận điểm với mã điền sẵn (không kẹt ở /tai)', (await chiPath(t)) === '/uudai' && (await t.locator('#ma-bill').inputValue().catch(() => null)) === 'ABC', t.url());
+  });
   await ca('App iPhone không mã', { ua: UA.khungApp }, async (t) => {
     await mo(t, '/tai', '.screen.active'); await t.waitForURL('**/trangchu', { timeout: 3000 }).catch(() => {});
     k('A2 trong App, không mã: không có gì để nhận → /trangchu, không nháy lời mời', (await chiPath(t)) === '/trangchu' && !(await t.evaluate(() => window.__tungCoTai)));
