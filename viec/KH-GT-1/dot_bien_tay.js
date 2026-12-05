@@ -28,10 +28,12 @@ const DS = [
 const TRINH_DUYET = [
   ['VS-GIU-MA-TREN-DIA-CHI', [[A, "'/moi' + boMaKhoiDiaChi(window.location.search) + window.location.hash", "'/moi' + window.location.search + window.location.hash"]]],
   ['BV-KHONG-GIU-MA-TRONG-BO-NHO', [[A, 'datMaGioiThieu(docMaLinkMoi(window.location.pathname, window.location.search));', '']]],
-  ['VS-LINK-MOI-LA-MA-HOA-DON', [[A, String.raw`if (/^\/moi\/?$/i.test(window.location.pathname)) {`, 'if (false) {']]],
+  ['VS-LINK-MOI-LA-MA-HOA-DON', [[A, 'if (laDuongMoi(window.location.pathname)) {', 'if (false) {']]],
   ['VS-HIEN-MUC-KHI-BAT-FALSE-O-APP', [[A, 'daBiet && toiKho.dl ? docGioiThieu(toiKho.dl.khach) : null', "daBiet && toiKho.dl ? { ma: 'X', daMoi: null, daThuong: null, tran: null } : null"]]],
   ['VS-BAO-DA-SAO-CHEP-KHI-HONG', [[MB, "else if (kq === 'loi') datThongBao(nd('gt.khongSaoChep'));", "else if (kq === 'loi') datThongBao(nd('gt.daSaoChep'));"]]],
-  ['VS-GUI-MA-O-BUOC-MA', [[DN, "r = await xacMinh(sdt.trim(), ma.trim(), buoc === 'thongtin' ? ten.trim() : undefined, buoc === 'thongtin' ? truongThem(xungHo, diaChi, maGt) : undefined);", "r = await xacMinh(sdt.trim(), ma.trim(), buoc === 'thongtin' ? ten.trim() : undefined, buoc === 'thongtin' ? truongThem(xungHo, diaChi, maGt) : truongThem('', '', maGt));"]]],
+  ['VS-GUI-MA-O-BUOC-MA', [[DN, "r = await xacMinh(sdt.trim(), ma.trim(), buoc === 'thongtin' ? ten.trim() : undefined, buoc === 'thongtin' ? truongThem(xungHo, diaChi, ndHien('hien.dn.gt') ? maGt : '') : undefined);", "r = await xacMinh(sdt.trim(), ma.trim(), buoc === 'thongtin' ? ten.trim() : undefined, buoc === 'thongtin' ? truongThem(xungHo, diaChi, ndHien('hien.dn.gt') ? maGt : '') : truongThem('', '', maGt));"]]],
+  ['BV-KHONG-XOA-MA-KHI-DA-DANG-NHAP', [[A, "{ xoaMaGioiThieu(); thay(dichSauDangNhap(r.tham.tiep, maCho)); }", "{ thay(dichSauDangNhap(r.tham.tiep, maCho)); }"]]],
+  ['VS-GUI-NGAM-KHI-O-BI-AN', [[DN, "ndHien('hien.dn.gt') ? maGt : ''", 'maGt']]],
   ['VS-KHACH-DA-DANG-NHAP-VAN-O-LAI-DANG-NHAP', [[A, "{ xoaMaGioiThieu(); thay(dichSauDangNhap(r.tham.tiep, maCho)); }", "thay(taoDuongDan('dangnhap'));"]]],
   ['VS-MO-THANG-KHI-TAT-VAN-VAO-MAN', [[A, "if (dangNhap && daBiet && trang === 'moibanbe' && !gioiThieu) thay(taoDuongDan('taikhoan'));", '']]],
 ];
