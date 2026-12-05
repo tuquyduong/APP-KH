@@ -21,7 +21,8 @@ import { bayGio, coBayGio } from './bayGio.js';
 import { khoGioHoatDong } from './gioHoatDong.js';
 import { dungKho } from './kho.js';
 import { canDangNhap, dichSauDangNhap, ghiSdtMay } from './luongDangNhap.js';
-import { docGio, ghiGio, themMon, demMon, boDongDaGui, dongTheTuDuongDan, dongNapTuDuongDan } from './gio.js';
+import { docGio, ghiGio, themMon, demMon, boDongDaGui, dongTheTuDuongDan, dongNapTuDuongDan, dongQuaTuDuongDan } from './gio.js';
+import { chuanHoaMaQua } from './viTien.js';
 import { banGhiCuaDon, docGuiDo, ghiGuiDo, maDonDaTra, moTheoDoi, monDatLai, thamTaoMaMoi } from './datDon.js';
 import { DAT_ONLINE } from './noiDung/caiDat.js';
 import { SPRITE_MUA } from './noiDung/bieuTuongMua.js';
@@ -59,20 +60,25 @@ import MatKhauPin from './pages/MatKhauPin.jsx';
 import DoiQua from './pages/DoiQua.jsx';
 import QuaCuaToi from './pages/QuaCuaToi.jsx';
 import PhieuQua from './pages/PhieuQua.jsx';
+import TheQua, { NhanQua } from './pages/TheQua.jsx';
 import { quenKeHoach } from './components/dungKeHoach.js';
 import CheDoSua from './components/CheDoSua.jsx'; // Chế độ sửa của /admin (KH-ADMIN-1) — chỉ khi có vé quản trị
 import { coVe } from './noiDung/khoNoiDung.js';
 
 // Link QR trên hoá đơn: `?ma=<mã>` — đọc một lần, xoá khỏi thanh địa chỉ NGAY (và đi thẳng Ưu đãi để nhận điểm, trên MỌI đường dẫn),
 // giữ mã trong bộ nhớ trang (không lưu localStorage).
+// Link nhận thẻ quà (KH-QUA-1): `/nhanqua?ma=<mã thẻ>` — mã KHÔNG phải mã hoá đơn: vào MA_QUA_TU_LINK, địa chỉ còn `/nhanqua` (bỏ ?ma=), cũng chỉ bộ nhớ trang.
+const LA_NHAN_QUA = /^\/nhanqua\/?$/.test(window.location.pathname);
 function docVaXoaMaTrenDiaChi() {
-  const ma = docMaTuDiaChi(window.location.search);
+  const ma = LA_NHAN_QUA ? chuanHoaMaQua(new URLSearchParams(window.location.search).get('ma') || '') : docMaTuDiaChi(window.location.search);
   if (new URLSearchParams(window.location.search).has('ma')) {
-    window.history.replaceState(window.history.state, '', '/uudai' + boMaKhoiDiaChi(window.location.search) + window.location.hash);
+    window.history.replaceState(window.history.state, '', (LA_NHAN_QUA ? '/nhanqua' : '/uudai') + boMaKhoiDiaChi(window.location.search) + window.location.hash);
   }
   return ma;
 }
-const MA_TU_LINK = docVaXoaMaTrenDiaChi();
+const MA_DOC = docVaXoaMaTrenDiaChi();
+const MA_TU_LINK = LA_NHAN_QUA ? '' : MA_DOC;
+const MA_QUA_TU_LINK = LA_NHAN_QUA ? MA_DOC : '';
 const RONG = [];
 
 // Chương trình đặc biệt lần gần nhất (thông tin CÔNG KHAI của quán — không phải dữ liệu riêng của khách, nên không nằm trong luuMay.js và không xoá khi đăng xuất):
@@ -97,6 +103,7 @@ function ghiCtMay(ds) {
 export default function App() {
   const [dangNhap, datDangNhap] = useState(() => !!docToken());
   const [maCho, datMaCho] = useState(MA_TU_LINK);
+  const [maQua, datMaQua] = useState(MA_QUA_TU_LINK); // mã thẻ quà của link /nhanqua (bộ nhớ trang) — đăng xuất thì xoá
   const { duong: r, di, thay, lui } = dungDuongDan();
   const trang = r.trang;
   const banNoiDung = useSyncExternalStore(ngheNoiDung, phienNoiDung); // bản nội dung mới (noiDung/nd.js) → vẽ lại cả cây, đổi tên tab trình duyệt
@@ -176,7 +183,7 @@ export default function App() {
   // 401 giữa phiên / đăng xuất: về chế độ khách VÀ về Trang chủ (không giữ trang của người trước). `maCho` giữ để nhận sau khi đăng nhập lại.
   // Dọn phiên ở MỘT chỗ cho cả đăng xuất lẫn 401 (hai đường từng dọn khác nhau). Bản menu lưu trên máy cũng xoá (có thể mang giá theo hạng của khách trước).
   // Giỏ và bản ghi lần gửi đơn (kh_don_gui) GIỮ khi hết phiên (như dữ liệu trên máy, §8); mã giảm thuộc phiên → dọn cùng chỗ.
-  const donPhien = () => { thay('/trangchu'); datMaGiam(''); datChonVc(CHON_RONG); xoaMenuLuu(); datDangNhap(false); datDaVaoMenu(false); datNhuCau(''); quayLaiMenu.current = false; viTriMenu.current = 0; datDaBiet(false); tnGoc.donBoNho(); xoaKhoKhach(); quenKeHoach(); };
+  const donPhien = () => { thay(trang === 'nhanqua' ? '/nhanqua' : '/trangchu'); /* 401 khi đang nhận thẻ quà: ở lại, mã còn trong ô */ datMaGiam(''); datChonVc(CHON_RONG); xoaMenuLuu(); datDangNhap(false); datDaVaoMenu(false); datNhuCau(''); quayLaiMenu.current = false; viTriMenu.current = 0; datDaBiet(false); tnGoc.donBoNho(); xoaKhoKhach(); quenKeHoach(); };
   useEffect(() => { datKhiHetPhien(donPhien); });
 
   // Mỗi lần có phiên (mở app khi còn token, hoặc vừa đăng nhập): hiện ngay bản tóm tắt của đúng khách, tải trước CẢ BỐN cửa khách cùng lúc (KH-NHANH-1 B);
@@ -221,7 +228,7 @@ export default function App() {
   };
   const chonTab = (t) => { datNhuCau(''); vaoTab(t); };
   const moDangNhap = (tiep) => di(taoDuongDan('dangnhap', { tiep }));
-  const dangXuat = () => { xoaToken(); xoaTatCa(); ghiGuiDo(null) /* cả bản trong bộ nhớ trang khi kho bị chặn */; xoaChoRo() /* khoá đổi quà chưa rõ (KH-DOI-1): CHỈ bấm Đăng xuất mới xoá; 401 / hết phiên — kể cả 401 giữa chuỗi tự gửi lại — giữ (DoiQua ghi trước phép thử phiên); khách khác không đọc được */; datGio([]); datMaCho(''); donPhien(); };
+  const dangXuat = () => { xoaToken(); xoaTatCa(); ghiGuiDo(null) /* cả bản trong bộ nhớ trang khi kho bị chặn */; xoaChoRo() /* khoá đổi quà chưa rõ (KH-DOI-1): CHỈ bấm Đăng xuất mới xoá; 401 / hết phiên — kể cả 401 giữa chuỗi tự gửi lại — giữ (DoiQua ghi trước phép thử phiên); khách khác không đọc được */; datGio([]); datMaCho(''); datMaQua(''); donPhien(); };
   const luiVe = () => lui(r.cha);
   const quangCaoTho = chonQuangCao({ gioVang: gioVangPos, chuongTrinh, bayGio: bayGio(), quangCao: quangCaoPos }); // MỘT lần: dải các trang + banner Trang chủ cùng đọc (có thể là hai dòng POS khác nhau)
   const quangCao = coDai(trang) && (dangNhap || !r.canDN) && quangCaoTho.chu && !(quangCaoTho.dai.dich === 'uudai' && trang === 'uudai') ? { ...quangCaoTho, ...quangCaoTho.dai } : null; // dải dẫn tới chính trang đang đứng thì thừa
@@ -269,6 +276,7 @@ export default function App() {
   // Ví (KH-NAP-1): mở Ví; mở bảng chọn gói = thêm ?nap=1 (Back đóng bảng) — từ trang khác thì vào Ví trước để đóng bảng còn ở Ví.
   const moVi = () => di(taoDuongDan('vi'));
   const moDoiQua = () => di(taoDuongDan('doiqua'));
+  const moTheQua = () => di(taoDuongDan('thequa'));
   const moNapVi = () => { if (trang !== 'vi') di(taoDuongDan('vi')); di(taoDuongDan('vi', { nap: '1' })); };
   // "Dùng ngay" ở Ví voucher (KH-VC-2): voucher ví → chọn sẵn (đứng đầu mảng gửi); mã khách mới cũ → điền ô mã khuyến mãi. Rồi mở Giỏ hàng.
   const dungVoucher = (ma, laMaChung) => { if (laMaChung) datMaGiam(ma); else chamVc(ma, false); di(taoDuongDan('giohang')); };
@@ -281,9 +289,12 @@ export default function App() {
         {daVaoMenu && <Menu hien={taiTab('menu')} tai={menu} lanVao={lanVaoMenu} nhuCau={nhuCau} boNhuCau={() => datNhuCau('')} chonMon={chonMon} moQR={moQR} nhomSlug={nhomCuoi.current} doiNhom={(nhom) => thay(taoDuongDan('menu', { nhom }))} moHang={moHang} moNapGoi={(ma) => di(taoDuongDan('napvi', { goi: ma }))} />}
         {taiTab('giohang') && <GioHang gio={gio} ds={ds} doi={doiGio} dangNhap={dangNhap} maGiam={maGiam} datMaGiam={datMaGiam} tiepTuc={() => di(taoDuongDan('thanhtoan'))} moMenu={moMenu} monLoi={monLoi} vi={viVc} vouchers={vouchers} boTay={chonVc.boTay} chamVc={chamVc} />}
         {dangNhap && trang === 'thanhtoan' && <ThanhToan daTra={daTra} gio={gio} ds={ds} maGiam={maGiam} vouchers={vouchers} vouchersGiao={vouchersGiao} lui={luiVe} xong={xongDatDon} moLichSu={() => di(taoDuongDan('donhang'))} moDon={(ma) => di(taoDuongDan('theodoi', { ma }))} veGio={() => di(taoDuongDan('giohang'))} danhDauMon={datMonLoi} sauHuy={daHuy} />}
-        {dangNhap && trang === 'theodoi' && <TheoDoiDon key={r.tham.ma} ma={r.tham.ma} lui={luiVe} daTra={daTra} daHuy={daHuy} veThanhToan={(giao) => veThanhToan(r.tham.ma, giao)} soMonGio={demMon(gio)} veGio={() => di(taoDuongDan('giohang'))} moMenu={moMenu} moVi={moVi} />}
+        {dangNhap && trang === 'theodoi' && <TheoDoiDon key={r.tham.ma} ma={r.tham.ma} lui={luiVe} daTra={daTra} daHuy={daHuy} veThanhToan={(giao) => veThanhToan(r.tham.ma, giao)} soMonGio={demMon(gio)} veGio={() => di(taoDuongDan('giohang'))} moMenu={moMenu} moVi={moVi} moTheQua={moTheQua} />}
         {dangNhap && trang === 'thanhtoanthe' && <ThanhToan key={`${r.tham.h}|${r.tham.thang}`} the={dongTheTuDuongDan(r.tham)} daTra={daTra} ds={ds} lui={luiVe} xong={xongDatDon} moLichSu={() => di(taoDuongDan('donhang'))} moDon={(ma) => di(taoDuongDan('theodoi', { ma }))} veHang={() => di(taoDuongDan('hang', { h: r.tham.h }))} danhDauMon={datMonLoi} sauHuy={daHuy} />}
-        {dangNhap && trang === 'vi' && <ViTien nap={r.tham.nap === '1'} lui={luiVe} moNap={moNapVi} dongNap={() => lui(taoDuongDan('vi'))} chonGoi={(g) => di(taoDuongDan('napvi', { goi: g.ma }))} moDon={(ma) => di(taoDuongDan('don', { ma }))} />}
+        {dangNhap && trang === 'vi' && <ViTien nap={r.tham.nap === '1'} lui={luiVe} moNap={moNapVi} dongNap={() => lui(taoDuongDan('vi'))} chonGoi={(g) => di(taoDuongDan('napvi', { goi: g.ma }))} moDon={(ma) => di(taoDuongDan('don', { ma }))} moTheQua={moTheQua} />}
+        {trang === 'thequa' && <TheQua dangNhap={dangNhap} lui={luiVe} mua={(g) => di(taoDuongDan('thanhtoanqua', { menh: g.ma }))} veVi={() => thay(taoDuongDan(dangNhap ? 'vi' : 'uudai'))} />}
+        {dangNhap && trang === 'thanhtoanqua' && <ThanhToan key={`qua|${r.tham.menh}`} qua={dongQuaTuDuongDan(r.tham)} daTra={daTra} ds={ds} lui={luiVe} xong={xongDatDon} moLichSu={() => di(taoDuongDan('donhang'))} moDon={(ma) => di(taoDuongDan('theodoi', { ma }))} veQua={() => thay(taoDuongDan('thequa'))} danhDauMon={datMonLoi} sauHuy={daHuy} />}
+        {trang === 'nhanqua' && <NhanQua dangNhap={dangNhap} maSan={maQua} lui={luiVe} moDangNhap={(ma) => { datMaQua(ma.trim()); moDangNhap('/nhanqua'); }} khiXong={() => datMaQua('')} moVi={moVi} veTrangChu={() => thay(taoDuongDan('trangchu'))} />}
         {dangNhap && coDoiQua && trang === 'doiqua' && <DoiQua lui={luiVe} moQuaToi={() => di(taoDuongDan('quatoi'))} moPhieu={(ma) => di(taoDuongDan('phieuqua', { ma }))} moMenu={moMenu} />}
         {dangNhap && coDoiQua && trang === 'quatoi' && <QuaCuaToi lui={luiVe} moPhieu={(ma) => di(taoDuongDan('phieuqua', { ma }))} />}
         {dangNhap && coDoiQua && trang === 'phieuqua' && <PhieuQua key={r.tham.ma} ma={r.tham.ma} lui={luiVe} />}
