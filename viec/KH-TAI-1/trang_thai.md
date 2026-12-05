@@ -81,3 +81,10 @@ Sự cố gom được: (a) agent soát bắt 3 lỗi (trên); (b) agent soát k
 
 ## Cổng
 - `node kiem_tra_truoc_khi_giao.js --day-du` (sau sửa vòng 1, HEAD `ce0e715`): **87 đạt · 0 hỏng** — gồm `vite build` thành công, `dist/index.html` trỏ tới file có thật, K2d bản dựng chỉ gọi `/api/kh` và `/api/nd`. `npm test` (KHONG_TRINH_DUYET=1) trước đó: 84 đạt · 0 hỏng, không bài cũ nào đỏ.
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 6be6dcf^ HEAD viec/KH-TAI-1` (cây sạch, HEAD `573f631`, cách GitHub chạy — CLAUDE.md §9): **✓ CỔNG CHẠY ĐẠT**. Một dòng cảnh báo (không đỏ): `CẢNH BÁO A16: cong_cu/thu_KHCAI1.js chạy trên gốc in 45 ca ≠ 51 ca ở head` — bài của KH-CAI-1 do chat gộp `main`, không phải bài của việc này.
+- Lần chạy cổng đầu (CÓ Chromium, không đặt `KHONG_TRINH_DUYET`) đỏ 6 lý do, đều KHÔNG phải lỗi code: (1) hai dòng `[A13]` `npm test` / `--day-du` — lệnh bị cắt ở giới hạn 900 s của `cong.js:295` giữa chừng (đầu ra dừng ở `thu_KHUI3c` / `thu_KHUI5b`, mọi bài đã in đều xanh; riêng `--day-du` chạy tay xong 87 đạt · 0 hỏng); (2) ba dòng `[A16]` thiếu `SỐ CA` của `thu_KHADMIN2` / `thu_KHCAI1` / `thu_KHCHUMA1` (bài do gộp `main` đưa vào phạm vi so sánh) → đã thêm ở `573f631`; (3) `[A16]` `SỐ CA thu_KHTAI1.js: 31 ≠ 78` vì máy có Chromium đếm 78 — đúng như CLAUDE.md §9, N ghi số đếm với `KHONG_TRINH_DUYET=1` (số GitHub đếm). Máy có trình duyệt vẫn chạy phần Chromium thật: `thu_KHTAI1.js` 78 đạt · 0 hỏng.
+
+## Phát hiện bổ sung (gate)
+9. `cong.js` đặt trần 900 s cho mỗi lệnh `lenh_bai_thu` / `lenh_kiem_day_du` (dòng 295): trên máy có Chromium bộ `npm test` + `--day-du` hiện dài hơn trần → cổng `chay` chạy tay ở máy này phải đặt `KHONG_TRINH_DUYET=1`. Ngoài Phạm vi (`tu_chay/` đóng băng tới khai trương) — chat soát xem có cần nâng trần hay ghi vào hướng dẫn máy.
+
+HEAD ĐÃ KIỂM: 573f631
