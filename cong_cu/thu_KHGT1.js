@@ -180,10 +180,12 @@ async function trinhDuyet(pw) {
 
   for (const rong of [360, 390, 430]) {
     // A1 + A2: máy mới mở link /moi?ma= → Đăng nhập → khách MỚI → ô điền sẵn → gửi đúng
-    them(`link-moi-${rong}`, { rong, dn: false }, { moi: true }, async ({ t, M }) => {
+    them(`link-moi-${rong}`, { rong, dn: false }, { moi: true }, async ({ ctx, t, M }) => {
+      await ctx.addInitScript(() => { window.__dc = []; for (const m of ['replaceState', 'pushState']) { const g = History.prototype[m]; History.prototype[m] = function (...a) { window.__dc.push(String(a[2])); return g.apply(this, a); }; } }); // ghi mọi địa chỉ App đặt vào thanh địa chỉ
       await mo(t, '/moi?ma=ab12cd');
       await t.waitForSelector('#login');
       k(`A2 [${rong}] /moi?ma= → màn Đăng nhập, thanh địa chỉ KHÔNG còn ?ma=`, duong(t) === '/dangnhap' && !/ma=/i.test(t.url()), t.url());
+      k(`A2 [${rong}] không lần ghi nào vào thanh địa chỉ (replaceState / pushState) còn ?ma=`, !(await t.evaluate(() => window.__dc)).some((u) => /[?&]ma=/i.test(u)));
       k(`A2 [${rong}] mã không rơi vào localStorage / sessionStorage`, !/AB12CD/i.test(await khoMay(t)));
       k(`A2 [${rong}] /moi?ma= KHÔNG bị coi là mã hoá đơn (không gọi nhận mã bill, không có dòng "mã hoá đơn")`, !M.goi.some((g) => /nhan-ma-bill|nhan-diem/.test(g.duong)) && (await t.locator('#login .dn-ma-hoadon').count()) === 0);
       await quaMa(t);
