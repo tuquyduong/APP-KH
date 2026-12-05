@@ -13,7 +13,7 @@ const NHAP = fs.mkdtempSync(path.join(require('os').tmpdir(), 'dot-bien-kh-nd-2-
 for (const d of ['src', 'cong_cu', 'thiet_ke', 'public', 'package.json', 'index.html']) fs.cpSync(path.join(GOC, d), path.join(NHAP, d), { recursive: true });
 fs.symlinkSync(path.join(GOC, 'node_modules'), path.join(NHAP, 'node_modules'));
 
-const NM = 'src/noiDung/nd/menu.js', TC = 'src/pages/TrangChu.jsx';
+const NM = 'src/noiDung/nd/menu.js', TC = 'src/pages/TrangChu.jsx', CS = 'src/components/CheDoSuaBang.jsx', VC = 'src/giaoDien/video.css';
 const YT = 'src/youTube.js', MP = 'src/monPos.js', MO = 'src/components/MonO.jsx', VY = 'src/components/VideoYT.jsx', TM = 'src/pages/TrangMon.jsx', HD = 'src/components/TheHuongDan.jsx';
 const DS = [
   ['VS-NHUNG-YOUTUBE-KHONG-NOCOOKIE', [[YT, 'https://www.youtube-nocookie.com/embed/', 'https://www.youtube.com/embed/']]],
@@ -26,12 +26,15 @@ const DS = [
   ['VS-BAN-CHAY-THEO-THU-TU-MENU', [[MP, 'return mang(dsMa).map((x) => mang(menu).find((m) => x && m.ma === x.ma)).filter(Boolean);', 'return mang(menu).filter((m) => mang(dsMa).some((x) => x && x.ma === m.ma));']]],
   ['VS-UU-DAI-BO-QUA-GIO-VANG', [[MP, '!boMa.has(m.ma) && ', '']]],
   ['BV-O-GIOI-THIEU-MOT-DONG', [[NM, "gioi_thieu: 'doan'", "gioi_thieu: 'chu'"]]],
+  ['VS-O-NHIEU-DONG-SAI-LOP', [[CS, '<textarea className="cs-ta" rows={4}', '<textarea className="cs-in" rows={4}']]],
   ['BV-YOUTUBE-BO-LIVE-EMBED', [[YT, '|shorts\\/|live\\/|embed\\/)', '|shorts\\/)']]],
 ];
 const TRINH_DUYET = [
   ['VS-NAP-IFRAME-TRUOC-KHI-BAM', [[VY, 'useState(phat)', 'useState(true)']]],
   ['BV-TRANG-MON-BO-VIDEO', [[TM, '{ct && <VideoYT key={mon.ma} link={ct.youtube} ten={mon.ten} khoa="mon.chiTiet" />}', '']]],
   ['BV-AN-THE-KHONG-NHO', [[HD, "localStorage.setItem(KHOA_AN, '1');", '']]],
+  ['VS-TRANG-CHU-BO-QUA-GIO-VANG', [[TC, "uuDaiNhieuNhat(ds, dsHang, tt && tt.pha === 'dang' ? maGv : new Set())", 'uuDaiNhieuNhat(ds, dsHang)']]],
+  ['BV-CMS-HIEN-NUT-X', [[VC, '.cms-on .gc-x{ display:none; }', '']]],
   ['BV-KHONG-NHO-TAB', [[TC, 'localStorage.setItem(KHOA_SEG, ma);', '']]],
   ['VS-THE-HIEN-KHI-KHONG-LINK', [[HD, "ndDs('guide.ds').filter((v) => maYouTube(v.youtube))", "ndDs('guide.ds')"]]],
 ];
