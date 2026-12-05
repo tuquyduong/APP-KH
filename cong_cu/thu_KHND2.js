@@ -151,7 +151,7 @@ const BAN_ND = { so_ban: 7, gia_tri: { 'mon.chiTiet': CHI_TIET, 'guide.ds': GUID
   });
   const csb = docTho('src/components/CheDoSuaBang.jsx');
   k('A3 mon.chiTiet.gioi_thieu là "doan" (nhiều dòng) và bảng sửa /admin vẽ ô nhiều dòng (textarea) cho trường "doan" của danh sách',
-    (m3('mon.chiTiet').truong || {}).gioi_thieu === 'doan' && /truong\[t\] === 'doan'[\s\S]{0,80}<textarea/.test(csb), (m3('mon.chiTiet').truong || {}).gioi_thieu);
+    (m3('mon.chiTiet').truong || {}).gioi_thieu === 'doan' && /truong\[t\] === 'doan'[\s\S]{0,80}<textarea className="cs-ta"/.test(csb), (m3('mon.chiTiet').truong || {}).gioi_thieu);
 
   // ── A5 ──
   const sp = C.CAN_TU_POS.find((x) => x.ma === 'menu_sp');
@@ -185,6 +185,7 @@ async function trinhDuyet(pw) {
     S.yt = [];
     ctx.on('request', (r) => { if (/youtube|ytimg|youtu\.be/.test(r.url())) S.yt.push(r.url()); });
     await ctx.route(/\/api\/kh\/menu$/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: J({ success: true, data: S.menu || MENU }) }));
+    if (S.gvMon) await ctx.route(/\/api\/kh\/gio-vang$/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: J({ success: true, dang_chay: true, bat_dau: '2026-10-30T20:00:00', ket_thuc: '2026-10-30T21:00:00', phan_tram: 30, mon: S.gvMon }) }));
     await ctx.route(/^https:\/\/i\.ytimg\.com\//, (r) => r.fulfill({ status: 200, contentType: 'image/svg+xml', body: ANH }));
     await ctx.route(/youtube(-nocookie)?\.com\//, (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<html><body style="background:#111"></body></html>' }));
     await ctx.addInitScript((ban) => { if (!sessionStorage.getItem('nd_gieo')) { sessionStorage.setItem('nd_gieo', '1'); localStorage.setItem('kh_nd_ban', JSON.stringify(ban)); } }, S.ban === undefined ? BAN_ND : S.ban);
@@ -259,9 +260,22 @@ async function trinhDuyet(pw) {
       k(`Ưu đãi [${rong}] mở lại Trang chủ vẫn ở "Ưu đãi nhiều nhất" (nhớ trên máy như demo)`, await doi(t, async () => (await t.locator('.hseg button.on').count()) === 1 && (await t.locator('.hseg button.on').innerText()) === 'Ưu đãi nhiều nhất' && (await t.locator('.deal-list .dr').count()) === 3));
     });
   }
+  // D5 nối vào màn: Giờ vàng ĐANG chạy cho Cà Phê Đen (món tiết kiệm nhiều nhất) → Ưu đãi không hiện giá hạng của nó (quầy không giảm hạng món giờ vàng)
+  them('uu-dai-gio-vang', { gio: [], S0: { gvMon: ['CF'] } }, async ({ t }) => {
+    await mo(t, '/trangchu');
+    await doi(t, async () => (await t.locator('.hseg button').count()) === 2);
+    await t.locator('.hseg button').nth(1).click();
+    const dong = t.locator('.deal-list .dr');
+    await doi(t, async () => (await dong.count()) > 0);
+    const ten = await dong.allInnerTexts();
+    k('Ưu đãi D5 (màn thật): Giờ vàng đang chạy cho Cà Phê Đen → Ưu đãi chỉ còn 2 món, không có Cà Phê Đen', ten.length === 2 && !ten.some((x) => /Cà Phê Đen/.test(x)), J(ten));
+  });
   them('huong-dan', { gio: [] }, async ({ t, S }) => {
     await mo(t, '/trangchu');
     await doi(t, async () => (await t.locator('.guide-card').count()) === 1);
+    await t.evaluate(() => document.querySelector('.guide-card').closest('.phone, #root').classList.add('cms-on'));
+    k('Chế độ sửa (lớp cms-on, như demo dòng 1595): ✕ ẩn — người sửa không ẩn thẻ vĩnh viễn trên máy mình', !(await t.locator('.gc-x').isVisible()));
+    await t.evaluate(() => document.querySelector('.cms-on').classList.remove('cms-on'));
     await t.locator('.guide-card').click();
     const hang = t.locator('.gd-row');
     k('A6 bấm thẻ → bảng danh sách video: chỉ video có link đúng (1), tên + thời lượng, ảnh bìa', await doi(t, async () => (await hang.count()) === 1) && /Đặt món và trả bằng ví/.test(await hang.innerText()) && /1 phút/.test(await hang.innerText()) && (await hang.locator('img').count()) === 1);
