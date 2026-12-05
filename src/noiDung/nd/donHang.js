@@ -68,6 +68,7 @@ export const DON_HANG = [
   tt('giam.voucher', 'Tên dòng giảm: mã khuyến mãi chung (ô mã)', 'Mã khuyến mãi'),
   tt('giam.voucherMa', 'Tên dòng giảm: một voucher trong ví (như hoá đơn POS)', 'Voucher {ma}', bien('ma')),
   tt('giam.ship', 'Tên dòng giảm: voucher giảm phí giao', 'Giảm phí giao'),
+  tt('giam.maAhamove', 'Tên dòng giảm: mã Ahamove của quán giảm phí giao (không hiện mã)', 'Mã Ahamove'),
   tt('giam.hang', 'Tên dòng giảm: ưu đãi hạng', 'Ưu đãi hạng {hang}', bien('hang')),
   tt('giam.hangTron', 'Tên dòng giảm: ưu đãi hạng (chưa biết hạng)', 'Ưu đãi hạng'),
   tt('giam.gioVang', 'Tên dòng giảm: Giờ vàng', 'Giờ vàng'),
