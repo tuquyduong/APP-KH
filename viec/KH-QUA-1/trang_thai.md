@@ -9,6 +9,14 @@
   893f502 TIEN-DO: KH-VIDEO-1 (cho, Sonnet) nhung YouTube - chu quan chot 04.12; KH-ND-2 nhap o /admin; KH-GOOGLE-1 het cho POS (v29); KH-DOI-2 phieu ban 2; so v87
   ```
 
+## Đối chiếu bản chụp — làm tiếp (`tiep`, 05.12)
+- HEAD `8a3dc96` = FETCH_HEAD `8a3dc96` (hook mở phiên đã kéo fc066e2 → 8a3dc96).
+  ```
+  8a3dc96 PHIEU: KH-QUA-1 ban 2 - duyet ke hoach (C1 them gio.js, TheoDoiDon.jsx, Don.jsx; C2-C5)
+  fc066e2 KH-QUA-1: ke hoach (cho duyet) + trang thai, cau hoi C1-C5, P1-P7
+  b2beeec PHIEU: KH-QUA-1
+  ```
+
 ## Tiến độ
 - 05.12 — Bước 2 (đọc) xong. Bước 3: `ke_hoach.md` viết xong, agent phụ soát: lần 1 CẦN SỬA 5 điểm, đã sửa cả 5 (`ke_hoach.md` mục 8). **DỪNG — chờ duyệt kế hoạch** (phiếu: việc tiền).
 
