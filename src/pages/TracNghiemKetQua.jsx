@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { DL, MENU, THE_CHAT, TU_KHOA_MON } from '../noiDung/theChat.js';
-import { nd, ndPhan, ndDau } from '../noiDung/nd.js';
+import { nd, ndPhan, ndDau, ndHien } from '../noiDung/nd.js';
 import Chu from '../components/Chu.jsx';
 import { moTaKetQua, goiYMon, soanGopY } from '../tracNghiem.js';
 import { bayGio } from '../bayGio.js';
+import { PHU_HOP, hienGoiYTheChat } from '../tracNghiemLuu.js';
 import Man, { DauManCon } from '../components/Man.jsx';
 import MonO from '../components/MonO.jsx';
 import KhoiTheChat from '../components/KhoiTheChat.jsx';
@@ -18,24 +19,47 @@ function GhiChu({ kl, moHoTro }) {
     <div>
       {kl.conflict && <div className="tc-note"><Ico ten="chat" s={16} /><div><Chu k="tnk.xungDot" />{lienKet}</div></div>}
       {kl.many && <div className="tc-note"><Ico ten="warning" s={16} /><div><Chu k="tnk.nhieuThe" />{lienKet}</div></div>}
-      {kl.anToan.length > 0 && <div className="tc-note warn"><Ico ten="warning" s={16} /><div><Chu k="tnk.anToanTruoc" />{' '}<b {...ndDau('tnl.cauHoi')}>{kl.anToan.join('; ')}</b><Chu k="tnk.anToanSau" /></div></div>}
     </div>
   );
 }
 
-function KhoiChinh({ kl, ds, tra }) {
+function KhoiChinh({ kl, ds, tra, goiY }) {
   const { kind, picks, tendOk, t } = kl;
-  if (kind === 'binh') return <><KhoiTheChat khoa="bh" nhan={nd('tnk.nhomChinh')} />{tendOk.slice(0, 1).map((g) => <KhoiTheChat key={g} khoa={g} nhan={nd('tnk.nhomNhe')} nhe ds={ds} tra={tra} />)}</>;
-  if (kind === 'none') return <KhoiTheChat khoa="bh" nhan={nd('tnk.goiYTam')} />;
+  if (kind === 'binh') return <><KhoiTheChat khoa="bh" nhan={nd('tnk.nhomChinh')} goiY={goiY} />{tendOk.slice(0, 1).map((g) => <KhoiTheChat key={g} khoa={g} nhan={nd('tnk.nhomNhe')} nhe goiY={goiY} ds={ds} tra={tra} />)}</>;
+  if (kind === 'none') return <KhoiTheChat khoa="bh" nhan={nd('tnk.goiYTam')} goiY={goiY} />;
   return (
     <>
-      <KhoiTheChat khoa={picks[0]} nhan={nd('tnk.nhomChinh')} nhe={kind === 'tend'} ds={ds} tra={tra} />
-      {picks[1] && <KhoiTheChat khoa={picks[1]} nhan={nd('tnk.nhomPhu')} nhe={kind === 'tend' || t[picks[1]] < 40} ds={ds} tra={tra} />}
+      <KhoiTheChat khoa={picks[0]} nhan={nd('tnk.nhomChinh')} nhe={kind === 'tend'} goiY={goiY} ds={ds} tra={tra} />
+      {picks[1] && <KhoiTheChat khoa={picks[1]} nhan={nd('tnk.nhomPhu')} nhe={kind === 'tend' || t[picks[1]] < 40} goiY={goiY} ds={ds} tra={tra} />}
     </>
   );
 }
 
-// Màn kết quả (demo `tcr`). `hien` = { kl, ds, tra, ngay, daLuu }: vừa làm xong thì còn câu trả lời trong bộ nhớ (để "Xem lại từng câu"), mở lại bản đã lưu thì không.
+// Câu hỏi "kết quả phù hợp với bạn bao nhiêu %?" (KH-TN-1): Trên 80% → hiện gợi ý theo thể chất; Dưới 80% / chưa trả lời → không. Đã chọn thì thành dòng "Bạn đã chọn: … · Đổi".
+const NHAN_PHU_HOP = { tren80: 'tnk.phuHopTren', duoi80: 'tnk.phuHopDuoi' };
+function KhoiPhuHop({ phuHop, chon }) {
+  const [doi, datDoi] = useState(false);
+  if (!ndHien('hien.tnk.phuHop')) return null;
+  const bam = (gt) => { chon(gt); datDoi(false); };
+  return (
+    <div className="card tcr-sec">
+      {PHU_HOP.includes(phuHop) && !doi ? (
+        <div className="tx" role="status" {...ndDau('tnk.phuHopDaChon')}>
+          {nd('tnk.phuHopDaChon', { lua: nd(NHAN_PHU_HOP[phuHop]) })}{' · '}
+          <span className="tc-link" style={{ display: 'inline', marginTop: 0 }} role="button" tabIndex={0} onClick={() => datDoi(true)} onKeyDown={(e) => { if (e.key === 'Enter') datDoi(true); }} {...ndDau('tnk.phuHopDoi')}>{nd('tnk.phuHopDoi')}</span>
+        </div>
+      ) : (
+        <>
+          <Chu k="tnk.phuHopHoi" as="div" className="tt" />
+          <Chu k="tnk.phuHopPhu" as="div" className="care-disclaimer" style={{ margin: '0 0 8px' }} />
+          <div className="hq-btns">{PHU_HOP.map((gt) => <button type="button" key={gt} className="hq-b" onClick={() => bam(gt)} {...ndDau(NHAN_PHU_HOP[gt])}>{nd(NHAN_PHU_HOP[gt])}</button>)}</div>
+        </>
+      )}
+    </div>
+  );
+}
+
+// Màn kết quả (demo `tcr`). `hien` = { kl, ds, tra, ngay, daLuu, phuHop }: vừa làm xong thì còn câu trả lời trong bộ nhớ (để "Xem lại từng câu"), mở lại bản đã lưu thì không.
 // `menu` = menu của App (món của quán: ghép tên với "nên chọn"; không có menu thì chỉ hiện phần chữ — không giả lập món).
 export default function TracNghiemKetQua({ tn, menu, lui, lamLai, chonMon, moHoTro, veGioiThieu }) {
   const { hien } = tn;
@@ -47,11 +71,14 @@ export default function TracNghiemKetQua({ tn, menu, lui, lamLai, chonMon, moHoT
   const mo = moTaKetQua(DL, kl);
   const dsMenu = menu.dl ? menu.dl.data : null;
   const gy = goiYMon(DL, MENU, TU_KHOA_MON, kl, dsMenu, bayGio());
+  // "Gợi ý theo thể chất": lưới món quán, Nên chọn / hạn chế, thức uống gợi ý — chỉ khi khách chọn Trên 80%, và khối câu hỏi đang bật ở /admin (tắt khối → không bao giờ gợi ý)
+  const coGoiY = ndHien('hien.tnk.phuHop') && hienGoiYTheChat(hien.phuHop);
   const the = THE_CHAT[picks[0]];
   const thu = kl.kind === 'main' || kl.kind === 'tend';
 
   const luu = () => datThongBao(tn.luuLai() ? nd('tnk.daLuuToast') : nd('tnk.khongLuuDuoc'));
   const xoa = () => { tn.xoa(); veGioiThieu(); };
+  const chonPhuHop = (gt) => { if (!tn.datPhuHop(gt)) datThongBao(nd('tnk.khongLuuDuoc')); };
   const saoChep = () => {
     const chu = soanGopY(DL, kl, tra, gopY);
     (navigator.clipboard ? navigator.clipboard.writeText(chu) : Promise.reject()).then(() => datThongBao(nd('tnk.daSaoChep')), () => datThongBao(nd('tnk.chuanBiGopY')));
@@ -70,12 +97,14 @@ export default function TracNghiemKetQua({ tn, menu, lui, lamLai, chonMon, moHoT
       </div>
       <GhiChu kl={kl} moHoTro={moHoTro} />
       <div className="card tcr-sec"><Chu k="tnk.tongThe" as="div" className="tt" /><div className="tx" {...ndDau('tnk.the')}>{mo.tong}</div></div>
-      <KhoiChinh kl={kl} ds={ds} tra={tra} />
+      <KhoiChinh kl={kl} ds={ds} tra={tra} goiY={coGoiY} />
       {kl.dropped.length > 0 && (
         <div className="tc-note"><IcoVe ten="help" s={16} /><div><b {...ndDau('tnk.deRieng')}>{nd('tnk.deRieng')}</b>{' '}<span {...ndDau('tnk.deRiengCau')}>{nd('tnk.deRiengCau', { nhom: kl.dropped.map((g) => G[g].name).join(', '), khiHau: nd(kl.khiHau === 'lanh' ? 'tnk.khiHauLanh' : 'tnk.khiHauNong') })}</span></div></div>
       )}
 
-      {dsMenu && (
+      <KhoiPhuHop phuHop={hien.phuHop} chon={chonPhuHop} />
+
+      {coGoiY && dsMenu && (
         <>
           <div className="sec-head"><h2><span {...ndDau('tnk.monQuan')}>{nd('tnk.monQuan')}</span> · <span {...ndDau('tnk.soMon')}>{ndPhan('tnk.soMon', { so: gy.mon.length })}</span></h2></div>
           <div className="grid2">
@@ -83,11 +112,11 @@ export default function TracNghiemKetQua({ tn, menu, lui, lamLai, chonMon, moHoT
           </div>
         </>
       )}
-      <div className="card tcr-sec" style={{ marginTop: 12 }}>
+      {coGoiY && <div className="card tcr-sec" style={{ marginTop: 12 }}>
         <Chu k="tnk.nenChon" as="div" className="tt" /><ul className="tb-ul ok" {...ndDau('tnk.mon')}>{gy.nen.map((x) => <li key={x}>{x}</li>)}</ul>
         {gy.tranh.length > 0 && <><Chu k="tnk.nenHanChe" as="div" className="tt" /><ul className="tb-ul no" {...ndDau('tnk.mon')}>{gy.tranh.map((x) => <li key={x}>{x}</li>)}</ul></>}
-        <Chu k={gy.an ? 'tnk.luuYAnToan' : 'tnk.luuYThuong'} as="div" className="care-disclaimer" />
-      </div>
+        <Chu k="tnk.luuYThuong" as="div" className="care-disclaimer" />
+      </div>}
 
       <div className="card tcr-sec">
         <Chu k="tnk.diemTungNhom" as="div" className="tt" />

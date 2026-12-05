@@ -62,7 +62,7 @@ function hangDemo(ten) {
   console.log('— A1 dữ liệu chép NGUYÊN từ demo');
   k('tracNghiem.json = TQDQ của demo (chuẩn hoá JSON, từng byte)', JSON.stringify(DL) === JSON.stringify(hangDemo('TQDQ')));
   k('bộ câu hỏi: 62 câu gốc, lọc theo giới tính còn 60', DL.questions.length === 62 && tn.locCau(DL, 'nam').length === 60 && tn.locCau(DL, 'nu').length === 60);
-  k('tracNghiemMenu.json = TQD_MENU + TQD_SAFE_MENU của demo', JSON.stringify(MENU.nhom) === JSON.stringify(hangDemo('TQD_MENU')) && JSON.stringify(MENU.anToan) === JSON.stringify(hangDemo('TQD_SAFE_MENU')));
+  k('tracNghiemMenu.json = TQD_MENU của demo (KH-TN-1 bản 2 bỏ TQD_SAFE_MENU: không còn danh sách món an toàn riêng)', JSON.stringify(MENU.nhom) === JSON.stringify(hangDemo('TQD_MENU')) && !('anToan' in MENU));
   k('đặc điểm 9 thể trạng = TRAITS của demo', JSON.stringify(chat.TRAITS) === JSON.stringify(hangDemo('TRAITS')));
   k('từ khoá ghép món = PROD_KEY của demo', JSON.stringify(chat.TU_KHOA_MON) === JSON.stringify(hangDemo('PROD_KEY')));
   const GK = hangDemo('GK'), VIS = hangDemo('VIS');
@@ -91,7 +91,7 @@ function hangDemo(ten) {
   const loai = new Set(mau.tracNghiem.map((c) => c.kind));
   k('bảng phủ: xu hướng rõ, thiên hướng, Bình hòa, chưa rõ', ['main', 'tend', 'binh', 'none'].every((x) => loai.has(x)));
   k('bảng phủ: xung đột, ≥ 3 thể, loại nhóm theo nóng / lạnh, Bình hòa cơ bản, tình trạng đặc biệt, nam + nữ', mau.tracNghiem.some((c) => c.conflict) && mau.tracNghiem.some((c) => c.many)
-    && mau.tracNghiem.some((c) => c.dropped.length) && mau.tracNghiem.some((c) => c.bhOk === 'cơ bản có') && mau.tracNghiem.some((c) => c.goiY.an)
+    && mau.tracNghiem.some((c) => c.dropped.length) && mau.tracNghiem.some((c) => c.bhOk === 'cơ bản có') && mau.tracNghiem.some((c) => c.safety.length)
     && mau.tracNghiem.some((c) => c.sex === 'nam') && mau.tracNghiem.some((c) => c.sex === 'nu'));
   for (const c of mau.tracNghiem) {
     const ds = tn.locCau(DL, c.sex);
@@ -103,7 +103,10 @@ function hangDemo(ten) {
       && kl.bhLevel === c.bhLevel && kl.bhOk === c.bhOk && kl.conflict === c.conflict && kl.many === c.many && bang(kl.dropped, c.dropped)
       && bang(kl.mainOk, c.mainOk) && bang(kl.tendOk, c.tendOk), JSON.stringify({ kind: kl.kind, picks: kl.picks }));
     const gy = tn.goiYMon(DL, MENU, chat.TU_KHOA_MON, kl, dsMenu, gioCa(c));
-    k(`[${c.ten}] gợi ý: nên / tránh bằng chữ + món của quán`, bang(gy.nen, c.goiY.nen) && bang(gy.tranh, c.goiY.tranh) && gy.an === c.goiY.an
+    if (c.safety.length) { // demo đổi sang danh sách an toàn; App KHÔNG (KH-TN-1 bản 2, chủ quán 05.12): gợi ý như khách không có tình trạng
+      const thuong = tn.goiYMon(DL, MENU, chat.TU_KHOA_MON, tn.ketLuan(DL, cd.t, { gioiTinh: c.sex, khiHau: c.climate }), dsMenu, gioCa(c));
+      k(`[${c.ten}] gợi ý (bản 2): KHÔNG đổi theo tình trạng đặc biệt — giống khách không có tình trạng, không phải danh sách an toàn của demo`, bang(gy, thuong) && !('an' in gy) && !bang(gy.nen, c.goiY.nen));
+    } else k(`[${c.ten}] gợi ý: nên / tránh bằng chữ + món của quán`, bang(gy.nen, c.goiY.nen) && bang(gy.tranh, c.goiY.tranh)
       && bang(tenMon(gy.mon), c.goiY.mon), JSON.stringify({ mon: tenMon(gy.mon), mau: c.goiY.mon }));
     k(`[${c.ten}] dấu hiệu của chính khách`, c.picks.filter((g) => g !== 'bh').every((g) => bang(tn.dauHieuRieng(ds, c.ans, g), c.dauHieu[g])));
   }
@@ -147,18 +150,15 @@ function hangDemo(ten) {
   const kl0 = tn.ketLuan(DL, c0.diem, { gioiTinh: c0.sex, khiHau: c0.climate, anToan: c0.safety });
   const ban = luu.rutGon(kl0, '2026-10-29 08:15:00');
   const k1 = kho();
-  k('ghi → đọc lại đủ: giới tính, ngày giờ VN, điểm 9 nhóm, khí hậu, tình trạng đặc biệt', luu.ghiKetQua(ban, k1) && (() => { const r = luu.docKetQua(DL, k1); return r && r.gioiTinh === c0.sex && r.ngay === '2026-10-29 08:15:00' && bang(r.diem, c0.diem) && r.khiHau === c0.climate; })());
+  k('ghi → đọc lại đủ: giới tính, ngày giờ VN, điểm 9 nhóm, khí hậu', luu.ghiKetQua(ban, k1) && (() => { const r = luu.docKetQua(DL, k1); return r && r.gioiTinh === c0.sex && r.ngay === '2026-10-29 08:15:00' && bang(r.diem, c0.diem) && r.khiHau === c0.climate; })());
   k('khoá lưu đúng tên kh_tracnghiem; nhóm chính / phụ có trong bản lưu', Object.keys(k1.d).join() === 'kh_tracnghiem' && JSON.parse(k1.d.kh_tracnghiem).chinh === kl0.picks[0] && 'phu' in JSON.parse(k1.d.kh_tracnghiem));
-  k('KHÔNG lưu từng câu trả lời: bản lưu không có ans / traLoi / danh sách câu, chỉ các trường đã định', bang(Object.keys(JSON.parse(k1.d.kh_tracnghiem)).sort(), ['anToan', 'chinh', 'diem', 'gioiTinh', 'khiHau', 'ngay', 'phu']) && !/ans|traLoi|questions|Tôi /.test(k1.d.kh_tracnghiem));
-  const c1 = mau.tracNghiem.find((c) => c.safety.length) ;
-  const k2 = kho(); luu.ghiKetQua(luu.rutGon(tn.ketLuan(DL, c1.diem, { gioiTinh: c1.sex, khiHau: c1.climate, anToan: c1.safety }), '2026-10-29 09:00:00'), k2);
-  k('tình trạng đặc biệt đọc lại đúng (để mở lại vẫn ra gợi ý an toàn)', bang(luu.docKetQua(DL, k2).anToan, c1.safety));
+  k('KHÔNG lưu từng câu trả lời: bản lưu không có ans / traLoi / danh sách câu, chỉ các trường đã định', bang(Object.keys(JSON.parse(k1.d.kh_tracnghiem)).sort(), ['chinh', 'diem', 'gioiTinh', 'khiHau', 'ngay', 'phu']) && !/ans|traLoi|questions|Tôi /.test(k1.d.kh_tracnghiem));
   k('"Xoá kết quả" xoá sạch khoá', (() => { luu.xoaKetQua(k1); return !('kh_tracnghiem' in k1.d) && luu.docKetQua(DL, k1) === null; })());
   const hong_ = (v) => { const h = kho(); h.d.kh_tracnghiem = typeof v === 'string' ? v : JSON.stringify(v); return luu.docKetQua(DL, h); };
   const tot = JSON.parse(JSON.stringify(ban));
   k('bản lưu hỏng / sai dạng bị bỏ (không ném): JSON hỏng, thiếu điểm, điểm ngoài 0–100, giới tính lạ, ngày lạ', hong_('{hỏng') === null && hong_({ ...tot, diem: { bh: 1 } }) === null
     && hong_({ ...tot, diem: { ...tot.diem, kh: 120 } }) === null && hong_({ ...tot, gioiTinh: 'x' }) === null && hong_({ ...tot, ngay: 'hôm qua' }) === null && hong_(null) === null && hong_('"abc"') === null);
-  k('tình trạng đặc biệt lạ (không có trong danh sách giới đó) bị lọc', bang(hong_({ ...tot, anToan: ['<img onerror=x>', DL.safetyChecklist[tot.gioiTinh][0]] }).anToan, [DL.safetyChecklist[tot.gioiTinh][0]]));
+  k('bản lưu CŨ còn trường tình trạng đặc biệt (kể cả chữ lạ): vẫn đọc được, trường đó bị bỏ qua (KH-TN-1 bản 2)', (() => { const r = hong_({ ...tot, anToan: ['<img onerror=x>', 'Đang mang thai'] }); return !!r && !('anToan' in r) && bang(r.diem, tot.diem) && r.khiHau === tot.khiHau; })());
   const chan = { getItem() { throw new Error('chặn'); }, setItem() { throw new Error('chặn'); }, removeItem() { throw new Error('chặn'); } };
   k('kho bị chặn (cửa sổ riêng tư): ghi trả false, đọc null, xoá không ném', luu.ghiKetQua(ban, chan) === false && luu.docKetQua(DL, chan) === null && (luu.xoaKetQua(chan), true));
   const tepGoi = ['src/api.js'];
@@ -208,10 +208,10 @@ function hangDemo(ten) {
   k('giới thiệu: chưa chọn giới tính → nút Bắt đầu mờ (btn-disabled), chưa có thẻ "Kết quả đã lưu"', /checkout-btn btn-disabled/.test(gt0) && !/tc-prev/.test(gt0));
   k('giới thiệu: chọn Nam → nút Nam sáng (on), nút Bắt đầu hết mờ', (() => { const h = gioiThieu({ gioiTinh: 'nam' }); return /class="sex on"[^>]*aria-pressed="true"/.test(h) && !/checkout-btn btn-disabled/.test(h); })());
   k('giới thiệu: 9 thể chất đủ tên + chữ Hán, thứ tự Bình hòa trước; ảnh là file /anh/the-chat-*.svg', (() => { const ts = [...gt0.matchAll(/<div class="tc-type">([\s\S]*?)<\/div>/g)].map((m) => nho(m[1])); return ts.length === 9 && ts[0] === 'Bình hòa 平和' && ts[8] === 'Đặc bẩm 特稟' && (gt0.match(/src="\/anh\/the-chat-[a-z]+\.svg"/g) || []).length >= 11; })());
-  const luuMau = { gioiTinh: 'nu', ngay: '2026-10-29 08:15:00', diem: mau.tracNghiem[1].diem, khiHau: 'deu', anToan: [] };
+  const luuMau = { gioiTinh: 'nu', ngay: '2026-10-29 08:15:00', diem: mau.tracNghiem[1].diem, khiHau: 'deu' };
   const gtLuu = nho(gioiThieu({ luu: luuMau, klLuu: klKhi, gioiTinh: 'nu' }));
   k('giới thiệu: có kết quả lưu → thẻ "Kết quả đã lưu · 29/10/2026" + tên thể trạng + chữ Hán', gtLuu.includes('Kết quả đã lưu · 29/10/2026') && gtLuu.includes('Thể trạng Khí hư 氣虛'));
-  const bai = (o) => ({ gioiTinh: 'nam', ds: ds_nam, tra: ds_nam.map(() => null), i: 0, cuoi: false, khiHau: 'deu', anToan: [], ...o });
+  const bai = (o) => ({ gioiTinh: 'nam', ds: ds_nam, tra: ds_nam.map(() => null), i: 0, cuoi: false, khiHau: 'deu', ...o });
   const quiz = (b) => TNl({ tn: { bai: b }, thoat() {}, xemKetQua() {} });
   const lam1 = quiz(bai({}));
   k('câu hỏi: tiêu đề "Câu 1/60", thanh tiến độ, câu thứ nhất, 4 mức A–D đúng chữ, dòng nhắc cuối', (() => { const t = nho(lam1); const q = ds_nam[0]; return t.includes('Câu 1/60') && t.includes(q.text) && t.includes('Trong 3 tháng gần đây') && q.options.every((o) => t.includes(`${o.label} ${o.text}`)) && t.includes('Chọn mô tả giống bạn nhất trong 3 tháng gần đây. Không có đúng sai.') && /class="tcq-bar"/.test(lam1) && (lam1.match(/class="tc-opt abcd/g) || []).length === 4; })());
@@ -222,11 +222,11 @@ function hangDemo(ten) {
     const hn = quiz(bai({ i: ds_nam.findIndex((q) => q.only === 'nam') }));
     return /tag-sex"[^>]*>Dành cho nữ</.test(h) && /tag-sex"[^>]*>Dành cho nam</.test(hn) && !ds_nam.some((q) => q.only === 'nu');
   })());
-  const cuoiNu = nho(quiz(bai({ gioiTinh: 'nu', cuoi: true, khiHau: 'lanh', anToan: [DL.safetyChecklist.nu[0]] })));
+  const cuoiNu = nho(quiz(bai({ gioiTinh: 'nu', cuoi: true, khiHau: 'lanh' })));
   const cuoiNamH = quiz(bai({ cuoi: true }));
-  k('hai câu cuối: kiểm tra chéo nóng / lạnh (3 lựa chọn) + câu an toàn + nút Xem kết quả', ['Hai câu cuối', 'Kiểm tra chéo · không tính điểm', 'Bạn chịu lạnh hay chịu nóng tốt hơn?', 'Chịu nóng tốt hơn, sợ lạnh', 'Chịu lạnh tốt hơn, sợ nóng', 'Như nhau, không rõ bên nào hơn', 'Câu an toàn', 'Bạn có đang ở tình trạng nào dưới đây không?', 'Xem kết quả'].every((x) => cuoiNu.includes(x)));
-  k('checklist tình trạng đặc biệt theo giới: nữ đủ ô (có "Đang mang thai"), nam 4 ô (không có thai); ô đã chọn có dấu ✓', DL.safetyChecklist.nu.every((x) => cuoiNu.includes(x)) && cuoiNu.includes('✓ Đang mang thai') && (cuoiNamH.match(/chkopt/g) || []).length === 4 && !/mang thai/.test(cuoiNamH));
-  k('hai câu cuối: thanh tiến độ 100%, đúng ô "sợ lạnh" đang chọn', (() => { const h = quiz(bai({ cuoi: true, khiHau: 'lanh' })); return /style="width:100%"/.test(h) && /tc-opt on" aria-pressed="true"[^>]*><i class="rd"><\/i>Chịu nóng tốt hơn, sợ lạnh/.test(h); })());
+  k('câu cuối: kiểm tra chéo nóng / lạnh (3 lựa chọn) + nút Xem kết quả; KHÔNG còn câu an toàn (KH-TN-1 bản 2)', ['Câu cuối', 'Kiểm tra chéo · không tính điểm', 'Bạn chịu lạnh hay chịu nóng tốt hơn?', 'Chịu nóng tốt hơn, sợ lạnh', 'Chịu lạnh tốt hơn, sợ nóng', 'Như nhau, không rõ bên nào hơn', 'Xem kết quả'].every((x) => cuoiNu.includes(x)) && !['Hai câu cuối', 'Câu an toàn', 'Bạn có đang ở tình trạng nào dưới đây không?'].some((x) => cuoiNu.includes(x)));
+  k('câu cuối: không còn danh sách tình trạng đặc biệt (nữ lẫn nam: không ô chọn nhiều, không "mang thai" / "cho con bú")', !/chkopt/.test(cuoiNamH) && !/chkopt|mang thai|cho con bú/.test(cuoiNu) && !/mang thai/.test(cuoiNamH));
+  k('câu cuối: thanh tiến độ 100%, đúng ô "sợ lạnh" đang chọn', (() => { const h = quiz(bai({ cuoi: true, khiHau: 'lanh' })); return /style="width:100%"/.test(h) && /tc-opt on" aria-pressed="true"[^>]*><i class="rd"><\/i>Chịu nóng tốt hơn, sợ lạnh/.test(h); })());
   k('không có bài đang làm → màn câu hỏi không dựng gì (App đưa về /tracnghiem)', quiz(null) === '');
   k('thoát giữa chừng: quay lại ở câu đầu mà đã có câu trả lời → hỏi xác nhận (đọc nguồn)', /'tnl\.thoatT', '[^']*', 'Thoát bài trắc nghiệm\?'/.test(chu) && /b\.tra\.some\(\(x\) => x !== null\)\) datHoi\(true\)/.test(doc('src/pages/TracNghiemLam.jsx')));
 
@@ -234,7 +234,7 @@ function hangDemo(ten) {
   const lienKet = / ?Trao đổi với quán ›$/;
   const menuGia = { dl: { data: mau.menu.map((m) => ({ ma: m.ma, ten: m.ten, nhom: 'Trà', gia: 39000 })) } };
   const ketQua = (c, hien, menu = menuGia, moHoTro = null) => TNk({ tn: { hien }, menu, lui() {}, lamLai() {}, chonMon() {}, moHoTro, veGioiThieu() {} });
-  const hienTu = (c, ex = {}) => ({ kl: kl_(c), ds: tn.locCau(DL, c.sex), tra: c.ans, ngay: '2026-10-29 08:15:00', daLuu: false, ...ex });
+  const hienTu = (c, ex = {}) => ({ kl: kl_(c), ds: tn.locCau(DL, c.sex), tra: c.ans, ngay: '2026-10-29 08:15:00', daLuu: false, phuHop: 'tren80', ...ex }); // KH-TN-1: gợi ý theo thể chất chỉ hiện khi khách đã chọn "Trên 80%" — bài này soi PHẦN GỢI Ý nên mặc định đã chọn
   const lay = (h, lop) => { const m = new RegExp(`<div class="${lop}"[^>]*>([\\s\\S]*?)</div>`).exec(h); return m ? vb(m[1]) : null; };
   for (const c of mau.tracNghiem) {
     const h = ketQua(c, hienTu(c));
@@ -242,14 +242,14 @@ function hangDemo(ten) {
     const ghi = [...h.matchAll(/<div class="tc-note[^"]*">([\s\S]*?)<\/div><\/div>/g)].map((m) => vb(m[1]));
     const diem = [...h.matchAll(/<div class="sbar[^"]*">([\s\S]*?)<\/div><\/div>/g)].map((m) => vb(m[1]));
     const khoi = h.split('class="card tcr-sec tblock"').slice(1).map((x) => vb(x.replace(/^>/, '')).slice(0, 50));
-    const demoGhi = c.chu.ghiChu.concat(c.chu.khoiRieng).map((x) => x.replace(lienKet, ''));
+    const demoGhi = c.chu.ghiChu.concat(c.chu.khoiRieng).filter((x) => !(c.safety.length && /^\s*Bạn đã chọn:/.test(x))).map((x) => x.replace(lienKet, '')); // bản 2: demo có khung vàng an toàn, App thì không
     const tongDau = h.indexOf('Kết luận tổng thể');
     k(`[${c.ten}] kết quả: tiêu đề, chữ Hán, mức, mô tả, kết luận tổng thể`, lay(hero, 'k') === c.chu.hero.k && lay(hero, 'h') === c.chu.hero.h && lay(hero, 'h2') === c.chu.hero.h2
       && lay(hero, 'lvl') === c.chu.hero.lvl && lay(hero, 's') === c.chu.hero.s && vb(h.slice(tongDau, h.indexOf('</div></div>', tongDau))) === 'Kết luận tổng thể' + c.chu.tong,
       JSON.stringify({ h: lay(hero, 'h'), lvl: lay(hero, 'lvl'), tong: vb(h.slice(tongDau, h.indexOf('</div></div>', tongDau))) }));
-    k(`[${c.ten}] ghi chú (xung đột / ≥ 3 thể / an toàn / đã để riêng) + khối thể trạng + điểm 9 nhóm`, bang(ghi, demoGhi.map((x) => x.trim())) && bang(diem, c.chu.diemThanh) && khoi.length === c.chu.khoi.length && khoi.every((x, i) => x === c.chu.khoi[i].slice(0, 50)),
+    k(`[${c.ten}] ghi chú (xung đột / ≥ 3 thể / đã để riêng; KHÔNG khung an toàn) + khối thể trạng + điểm 9 nhóm`, bang(ghi, demoGhi.map((x) => x.trim())) && bang(diem, c.chu.diemThanh) && khoi.length === c.chu.khoi.length && khoi.every((x, i) => x === c.chu.khoi[i].replace('Gợi ý tạm thời', 'Thể tham khảo').slice(0, 50)),
       JSON.stringify({ ghi, demo: demoGhi, diem: diem[0], khoi, demoKhoi: c.chu.khoi }));
-    if (!c.picks.includes('bh') && !c.goiY.an) {
+    if (!c.picks.includes('bh') && !c.safety.length) {
       const nenH = nho(h.slice(h.indexOf('Thức uống gợi ý tại quán'), h.indexOf('Điểm từng nhóm')));
       k(`[${c.ten}] gợi ý tại quán: đủ số món + tên món + nên chọn / hạn chế`, nenH.startsWith(`Thức uống gợi ý tại quán · ${c.goiY.mon.length} món`) && c.goiY.mon.every((x) => nenH.includes(x)) && c.goiY.nen.every((x) => nenH.includes(x)) && c.goiY.tranh.every((x) => nenH.includes(x)));
     }
@@ -262,7 +262,7 @@ function hangDemo(ten) {
   k('không lấy được menu (chưa đăng nhập POS / lỗi): chỉ phần chữ nên / hạn chế, KHÔNG có tiêu đề "Thức uống gợi ý tại quán" và không món giả', (() => { const h = ketQua(cMain, hienTu(cMain), { dl: null }); return !/Thức uống gợi ý tại quán/.test(h) && !/prod-card/.test(h) && /Nên chọn/.test(h); })());
   k('menu có nhưng không món nào hợp: "Hỏi nhân viên để chọn món phù hợp." (như demo)', (() => { const h = ketQua(cMain, hienTu(cMain), { dl: { data: [{ ma: 'x', ten: 'Món lạ', nhom: 'Trà', gia: 1000 }] } }); return /Hỏi nhân viên để chọn món phù hợp\./.test(h) && /· 0 món/.test(nho(h)); })());
   k('"Trao đổi với quán ›" chỉ hiện khi quán đã khai cách liên hệ (moHoTro)', (() => { const c = mau.tracNghiem.find((x) => x.conflict); return !/Trao đổi với quán/.test(ketQua(c, hienTu(c), menuGia, null)) && /Trao đổi với quán ›/.test(ketQua(c, hienTu(c), menuGia, () => {})); })());
-  k('sao chép góp ý = đúng văn bản của demo (tcCopy); mở lại bản đã lưu thì không có dòng "Trả lời"', mau.tracNghiem.every((c) => tn.soanGopY(DL, kl_(c), c.ans, '') === c.gopY)
+  k('sao chép góp ý = đúng văn bản của demo (tcCopy); mở lại bản đã lưu thì không có dòng "Trả lời"', mau.tracNghiem.every((c) => tn.soanGopY(DL, kl_(c), c.ans, '') === c.gopY.replace(/\nTình trạng đặc biệt: [^\n]*/, ''))
     && !/Trả lời:/.test(tn.soanGopY(DL, klKhi, null, 'abc')) && /Góp ý: abc$/.test(tn.soanGopY(DL, klKhi, null, 'abc')));
 
   console.log('— nối vào App (đọc nguồn)');
@@ -271,7 +271,7 @@ function hangDemo(ten) {
   k('App: mở thẳng /lam không có bài, /ketqua không có kết quả → về /tracnghiem', /trang === 'tracnghiemlam' && !tn\.bai/.test(app) && /trang === 'tracnghiemketqua' && !tn\.hien/.test(app));
   k('App: 3 màn chỉ dựng khi đã đăng nhập; Làm lại dùng giới tính của kết quả', /dangNhap && trang === 'tracnghiem' &&/.test(app) && /dangNhap && trang === 'tracnghiemlam' &&/.test(app) && /dangNhap && trang === 'tracnghiemketqua' &&/.test(app) && /tn\.batDau\(tn\.hien\.kl\.gioiTinh\)/.test(app));
   const hk = doc('src/dungTracNghiem.js');
-  k('hook: xoá = xoá khoá trên máy + bỏ kết quả trong bộ nhớ; donBoNho chỉ dọn bộ nhớ, KHÔNG xoá khoá (hết phiên không mất kết quả — KH-LUU-1); lưu chỉ ghi bản rút gọn', /const xoa = \(\) => \{ xoaKetQua\(\);/.test(hk) && /const donBoNho = \(\) => \{(?![^\n]*xoaKetQua)/.test(hk) &&/rutGon\(moi\.kl, moi\.ngay\)/.test(hk));
+  k('hook: xoá = xoá khoá trên máy + bỏ kết quả trong bộ nhớ; donBoNho chỉ dọn bộ nhớ, KHÔNG xoá khoá (hết phiên không mất kết quả — KH-LUU-1); lưu chỉ ghi bản rút gọn', /const xoa = \(\) => \{ xoaKetQua\(\);/.test(hk) && /const donBoNho = \(\) => \{(?![^\n]*xoaKetQua)/.test(hk) &&/rutGon\(moi\.kl, moi\.ngay, moi\.phuHop\)/.test(hk));
 
   k('lưu thất bại (kho bị chặn) → hook không báo "đã lưu" mà trả false; màn kết quả báo "không lưu được"', /if \(!ghiKetQua\(ban\)\) return false;/.test(hk) && /tn\.luuLai\(\) \? nd\('tnk\.daLuuToast'\) : nd\('tnk\.khongLuuDuoc'\)/.test(doc('src/pages/TracNghiemKetQua.jsx')) && /'tnk\.khongLuuDuoc'/.test(chu));
   k('mở thẻ / ô / dòng "đã lưu" luôn mở BẢN ĐÃ LƯU (bỏ kết quả làm lại chưa lưu): App gọi xemBanLuu', (app.match(/tn\.xemBanLuu\(\)/g) || []).length === 2 && /const xemBanLuu = \(\) => datMoi\(null\)/.test(hk));
