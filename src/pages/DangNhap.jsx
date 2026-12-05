@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { xinMa, xacMinh, luuToken, xoaToken, datTokenTam, dangNhapMatKhau, datMatKhau, layToi, dangCheDoSua } from '../api.js';
+import { xinMa, xacMinh, luuToken, xoaToken, datTokenTam, dangNhapMatKhau, datMatKhau, layToi, layVoucher, dangCheDoSua } from '../api.js';
 import { cheSdt, chiaLoiChao } from '../dinhDang.js';
-import { buocSauXinMa, buocSauLoiXacMinh, duDieuKienHoanTat, truongThem, docMaGioiThieu, xoaMaGioiThieu, sdtMay, xoaSdtMay, kiemMatKhau, buocSauMa, soMatKhau } from '../luongDangNhap.js';
+import { buocSauXinMa, buocSauLoiXacMinh, duDieuKienHoanTat, truongThem, docMaGioiThieu, xoaMaGioiThieu, voucherMoiNhat, sdtMay, xoaSdtMay, kiemMatKhau, buocSauMa, soMatKhau } from '../luongDangNhap.js';
 import { tenNhoTrenMay } from '../duLieuKhach.js';
 import { XUNG_HO, DIA_CHI_TOI_DA, GIAY_CHO_GUI_LAI, loiMa, tenXungHo } from '../noiDung/dangNhap.js';
 import { nd, ndPhan, ndAnh, ndDau, ndHien } from '../noiDung/nd.js';
 import Chu from '../components/Chu.jsx';
 import Man from '../components/Man.jsx';
+import ChaoMungVoucher from '../components/ChaoMung.jsx';
 import { Ico } from '../components/BieuTuong.jsx';
 import { bam } from '../components/bam.js';
 import { dungGiuBack } from '../components/PinBatBuoc.jsx';
@@ -41,11 +42,13 @@ export function NhapLaiMatKhau({ id, mk, lai, doi }) {
 export const OSdtAn = ({ sdt }) => <input className="mk-an" type="text" name="username" autoComplete="username" value={sdt} readOnly tabIndex={-1} aria-hidden="true" />;
 
 /** "Chào chị Linh" khi App còn nhớ tên của ĐÚNG số máy nhớ (bản tóm tắt trên máy — xoá khi Đăng xuất); không → ''. */
+function goiTen(xungHo, ten) {
+  const { xung, ten: t } = chiaLoiChao('', tenXungHo(xungHo), ten);
+  return [xung, t].filter(Boolean).join(' ');
+}
 function tenMay(sdt) {
   const ban = tenNhoTrenMay(sdt);
-  if (!ban) return '';
-  const { xung, ten } = chiaLoiChao('', tenXungHo(ban.xung_ho), ban.ten);
-  return [xung, ten].filter(Boolean).join(' ');
+  return ban ? goiTen(ban.xung_ho, ban.ten) : '';
 }
 
 // Đăng nhập (hợp đồng v22, KH-MK-1): (1) mật khẩu — máy mới: SĐT + mật khẩu; máy đã dùng (máy nhớ số): chỉ mật khẩu. Khách mới / máy mới chưa có mật khẩu / quên
@@ -70,7 +73,8 @@ export default function DangNhap({ khiXong, dong, coMaHoaDon }) {
   const [conLai, datConLai] = useState(0); // giây còn lại tới khi "Gửi lại mã" mở
   const [dang, datDang] = useState(false);
   const [loi, datLoi] = useState('');
-  const khachTam = useRef(null), daXong = useRef(false);
+  const [chao, datChao] = useState(null); // KH-GT-1: bước Chào mừng — { voucher } (voucher vừa nhận, hoặc null = chỉ lời chào)
+  const khachTam = useRef(null), daXong = useRef(false), daGuiMa = useRef(false), tokenMoi = useRef('');
 
   useEffect(() => {
     if (conLai <= 0) return undefined;
@@ -85,7 +89,7 @@ export default function DangNhap({ khiXong, dong, coMaHoaDon }) {
     datDang(true); datLoi('');
     try { await viec(); } catch (e) { datLoi(e.message); } finally { datDang(false); }
   }
-  const xong = (token, khach) => { boDem(); luuToken(token); daXong.current = true; khiXong(khach); };
+  const xong = (token, khach, dich) => { boDem(); luuToken(token); daXong.current = true; khiXong(khach, dich); };
 
   // POS không nói số có tồn tại hay không: MAT_KHAU_SAI → MỘT câu chung của danh mục; mã khác (429…) → nguyên lời POS.
   const vaoBangMk = () => lam(async () => {
@@ -100,14 +104,16 @@ export default function DangNhap({ khiXong, dong, coMaHoaDon }) {
   // Gửi mã (bước 2) hoặc gửi kèm tên (bước 3): cùng cửa xac-minh. Xong → hỏi /toi có mật khẩu chưa (lỗi → coi như chưa) → bước tạo mật khẩu.
   const xacNhan = () => lam(async () => {
     let r;
+    const them = buoc === 'thongtin' ? truongThem(xungHo, diaChi, ndHien('hien.dn.gt') ? maGt : '') : undefined; // ô bị ẩn ở /admin thì mã từ link cũng không gửi ngầm
     try {
-      r = await xacMinh(sdt.trim(), ma.trim(), buoc === 'thongtin' ? ten.trim() : undefined, buoc === 'thongtin' ? truongThem(xungHo, diaChi, ndHien('hien.dn.gt') ? maGt : '') : undefined); // ô bị ẩn ở /admin thì mã từ link cũng không gửi ngầm
+      r = await xacMinh(sdt.trim(), ma.trim(), buoc === 'thongtin' ? ten.trim() : undefined, them);
     } catch (e) {
       const kq = buocSauLoiXacMinh(e, buoc);
       datBuoc(kq.buoc); datHetHan(kq.hetHan);
       if (kq.buoc !== buoc || kq.hetHan) { datLoi(''); return; } // CAN_TEN / hết hạn: đã có chỗ báo riêng, KHÔNG xoá chữ khách đã nhập
       throw e;
     }
+    daGuiMa.current = !!(them && them.ma_gioi_thieu); // khách MỚI đã điền mã → sau Tạo mật khẩu có màn Chào mừng
     xoaMaGioiThieu(); // đăng ký xong (hoặc khách cũ) — mã rời bộ nhớ; lỗi ở trên thì mã còn nguyên để gửi lại
     datTokenTam(r.token); khachTam.current = r.khach;
     if (dangCheDoSua()) { xong(r.token, r.khach); return; } // Chế độ sửa (/admin): chỉ đi tới màn kế, không đặt mật khẩu thật
@@ -122,8 +128,15 @@ export default function DangNhap({ khiXong, dong, coMaHoaDon }) {
     const sai = kiemMatKhau(mkMoi, sdt);
     if (sai) throw new Error(nd(`loi.${sai}`));
     const r = await datMatKhau(mkMoi);
-    xong(r.token, khachTam.current);
+    if (daGuiMa.current && ndHien('hien.dn.cm')) await vaoChaoMung(r.token); else xong(r.token, khachTam.current);
   });
+  // Màn Chào mừng (KH-GT-1 bản 2): token thật lưu NGAY (App chưa đổi trạng thái nên chưa rời trang); hỏi ví voucher của POS, lấy voucher mới nhất — lỗi / ví trống → chỉ lời chào (không bịa).
+  const vaoChaoMung = async (token) => {
+    luuToken(token); daXong.current = true; tokenMoi.current = token;
+    let voucher = null;
+    try { const r = await layVoucher(false); voucher = voucherMoiNhat(r && r.data); } catch { /* ví lỗi → chỉ lời chào + nút */ }
+    datChao({ voucher }); datBuoc('chaomung');
+  };
 
   const veBuoc1 = () => { datBuoc('mk'); datMa(''); datLoi(''); datHetHan(false); datConLai(0); };
   const khongPhai = () => { xoaSdtMay(); datSdtNho(''); datSdt(''); datMk(''); datLoi(''); };
@@ -136,8 +149,8 @@ export default function DangNhap({ khiXong, dong, coMaHoaDon }) {
     else if (buoc === 'tao' && khop) luuMk();
     else if ((buoc === 'ma' && ma.trim().length === 6) || (buoc === 'thongtin' && hoanTatDuoc && !hetHan)) xacNhan();
   };
-  const tenChao = buoc === 'mk' && sdtNho ? tenMay(sdtNho) : '';
-  const khoaTieuDe = buoc === 'ma' ? 'dn.ma.t' : buoc === 'thongtin' ? 'dn.tt.t' : buoc === 'tao' ? (coMk ? 'dn.tao.tMoi' : 'dn.tao.t') : !sdtNho ? 'dn.mk.t' : tenChao ? 'dn.mk.chao' : 'dn.mk.chaoBan';
+  const tenChao = buoc === 'mk' && sdtNho ? tenMay(sdtNho) : buoc === 'chaomung' ? goiTen(xungHo, ten) : '';
+  const khoaTieuDe = buoc === 'chaomung' ? 'dn.cm.t' : buoc === 'ma' ? 'dn.ma.t' : buoc === 'thongtin' ? 'dn.tt.t' : buoc === 'tao' ? (coMk ? 'dn.tao.tMoi' : 'dn.tao.t') : !sdtNho ? 'dn.mk.t' : tenChao ? 'dn.mk.chao' : 'dn.mk.chaoBan';
   const coDong = buoc === 'mk' || buoc === 'ma';
 
   return (
@@ -230,6 +243,13 @@ export default function DangNhap({ khiXong, dong, coMaHoaDon }) {
             <NhapLaiMatKhau id="mat-khau-lai" mk={mkMoi} lai={lai} doi={datLai} />
             <button type="submit" className="checkout-btn giua" disabled={dang || !khop} {...ndDau('dn.tao.nut')}>{nd('dn.tao.nut')}</button>
           </>
+        )}
+        {buoc === 'chaomung' && chao && (
+          <div className="chao-mung">
+            {chao.voucher && <ChaoMungVoucher v={chao.voucher} />}
+            <button type="button" className="checkout-btn giua" onClick={() => xong(tokenMoi.current, khachTam.current, '/uudai')} {...ndDau('dn.cm.nut')}>{nd('dn.cm.nut')}</button>
+            <div className="otp-re"><b {...bam(() => xong(tokenMoi.current, khachTam.current))} {...ndDau('dn.cm.sau')}>{nd('dn.cm.sau')}</b></div>
+          </div>
         )}
         {loi && <div className="nt-state" role="alert"><Ico ten="warning" s={16} /><div {...ndDau('dn.loi')}>{loi}</div></div>}
       </form>
