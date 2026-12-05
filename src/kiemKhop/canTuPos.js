@@ -61,5 +61,8 @@ export const CAN_TU_POS = [
   { ma: 'qua_cua_toi', ten: 'Phiếu quà của khách (QR nhận tại quầy)', cua: 'GET /qua-cua-toi', token: true, truong: ['data[].ma', 'data[].ten', 'data[].qr', 'data[].trang_thai', 'data[].het_han', 'data[].nhac'], khi: S, co: false, viec_pos: 'DOI-DIEM-1' },
   { ma: 'vi_lich_su', ten: 'Sổ ví, nạp ví, đổi quà', cua: 'chưa chốt tên cửa', token: true, truong: [], khi: S, co: false, viec_pos: 'P3b' },
   { ma: 'ho_so_them', ten: 'Nhiều địa chỉ, email', cua: 'chưa chốt tên cửa', token: true, truong: [], khi: S, co: false, viec_pos: 'KH-HOSO-1' },
-  { ma: 'danh_gia_google', ten: 'Lời mời đánh giá Google', cua: 'chưa chốt tên cửa', token: true, truong: [], khi: S, co: false, viec_pos: 'DG-GOOGLE-1' },
+  // KH-GOOGLE-1 (v29): mời đánh giá Google — mặc định TẮT ở POS (`moi: null` → "chưa kiểm được", không phải ✗). Hai POST không gọi thử.
+  { ma: 'danh_gia', ten: 'Lời mời đánh giá Google', cua: 'GET /danh-gia', token: true, truong: ['moi.link', 'moi.cau_moi', 'moi.moi_luc', 'moi.het_han', 'moi.da_mo'], khi: S, co: true, viec_pos: 'DANH-GIA-1' },
+  { ma: 'danh_gia_mo', ten: 'Mở trang đánh giá Google (ghi giờ mở)', cua: 'POST /danh-gia/mo', token: true, truong: [], khi: S, co: true, viec_pos: 'DANH-GIA-1' },
+  { ma: 'danh_gia_da', ten: 'Khách bấm "Tôi đã đánh giá"', cua: 'POST /danh-gia/da-danh-gia', token: true, truong: [], khi: S, co: true, viec_pos: 'DANH-GIA-1' },
 ];

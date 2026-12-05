@@ -39,6 +39,13 @@ export const TAI_KHOAN = [
   cT('tk.vi', 'Tài khoản: nhãn ô Ví', 'Ví'),
   cT('tk.diem', 'Tài khoản: nhãn ô Điểm', 'Điểm'),
   cT('tk.voucher', 'Tài khoản: nhãn ô Voucher', 'Voucher'),
+  // Thẻ mời đánh giá Google (KH-GOOGLE-1) — chỉ hiện khi POS có lời mời cho khách
+  cT('tk.danhGia.tieuDe', 'Tài khoản: tiêu đề thẻ mời đánh giá Google', 'Đánh giá quán'),
+  cT('tk.danhGia.nut', 'Tài khoản: nút mở trang đánh giá Google', 'Đánh giá trên Google'),
+  cT('tk.danhGia.da', 'Tài khoản: nút nhỏ "đã đánh giá" (ẩn thẻ)', 'Tôi đã đánh giá'),
+  cT('tk.danhGia.loiLink', 'Tài khoản: báo khi liên kết đánh giá không mở được', 'Chưa mở được trang đánh giá, bạn thử lại sau nhé'),
+  { khoa: 'hien.tk.danhGia', man: 'Tài khoản', ten: 'Hiện khối: thẻ mời đánh giá Google', loai: 'battat', macDinh: true },
+  kT('tk.danhGia.cau', 'Câu mời đánh giá trên thẻ (hiện nguyên văn)', 'pos', 'POS › Đánh giá'),
   cT('tk.nhomCuaToi', 'Tài khoản: tên nhóm Của tôi', 'Của tôi'),
   cT('tk.donHang', 'Tài khoản: dòng Đơn hàng', 'Đơn hàng'),
   cT('tk.donHang.phu', 'Tài khoản: dòng phụ Đơn hàng', 'Lịch sử các đơn đã mua'),

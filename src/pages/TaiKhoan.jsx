@@ -5,6 +5,7 @@ import { LIEN_HE, coLienHe } from '../noiDung/lienHe.js';
 import { nd, ndAnh, ndDau, ndHien } from '../noiDung/nd.js';
 import Chu from '../components/Chu.jsx';
 import Man, { NutQR } from '../components/Man.jsx';
+import TheDanhGia from '../components/TheDanhGia.jsx';
 import TrangTai from '../components/TrangTai.jsx';
 import { Med } from '../components/BieuTuong.jsx';
 import { bam } from '../components/bam.js';
@@ -50,6 +51,7 @@ export default function TaiKhoan({ luu, klLuu, moDon, moQR, moHoSo, moHoTro, moT
                 </div>
               )}
             </div>
+            {ndHien('hien.tk.danhGia') && <TheDanhGia />}
             <Chu k="tk.nhomCuaToi" as="div" className="acc-g" />
             <DongMenu bieuTuong="package" ten="tk.donHang" phu="tk.donHang.phu" chon={moDon} />
             <Chu k="tk.nhomSucKhoe" as="div" className="acc-g" />

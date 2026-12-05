@@ -145,6 +145,11 @@ export const doiDiemApp = (than) => goi('POST', '/doi-diem', than, MS_CHO_DAT_DO
 export const dangNhapMatKhau = (sdt, matKhau) => goi('POST', '/dang-nhap/mat-khau', { sdt, mat_khau: matKhau });
 export const datMatKhau = (moi, cu) => goi('PUT', '/mat-khau', { mat_khau_moi: moi, ...(cu ? { mat_khau_cu: cu } : {}) });
 
+// KH-GOOGLE-1 (hợp đồng v29) — mời đánh giá Google: khách luôn lấy từ token (không gửi SĐT / mã). GET là thẻ phụ → ngầm. Hai POST 404 KHONG_TIM_THAY khi POS tắt / hết lời mời.
+export const layDanhGia = () => ngam(() => goi('GET', '/danh-gia'));
+export const moDanhGia = () => goi('POST', '/danh-gia/mo');
+export const daDanhGia = () => goi('POST', '/danh-gia/da-danh-gia');
+
 // KH-MUA-2 — giao tận nơi bằng Ahamove (hợp đồng v23). /giao/cai-dat không token (CUA_CONG_KHAI); App KHÔNG gọi /giao/dia-chi (chủ quán 30.11: một cách "Ahamove hiểu là").
 export const layCaiDatGiao = () => goi('GET', '/giao/cai-dat');
 export const baoPhiGiao = (than) => goi('POST', '/giao/bao-phi', than);
