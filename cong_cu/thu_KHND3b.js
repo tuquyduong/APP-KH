@@ -122,7 +122,7 @@ const TIEN_TO = 'menu|mon|gio|khongthay|gv|gia|khung|thu|home|tieuDe|tab';
 
 const BAY = (g) => `2026-10-30T${g}`;
 const MENU_POS = { success: true, data: [
-  { ma: 'juice_1', ten: 'Nước ép Hồng Tân Sinh', nhom: 'Nước ép', gia: 35000, con_hang: true, ton_cu: false, ton_luc: null, gia_hang: [] },
+  { ma: 'juice_1', ten: 'Nước ép Hồng Tân Sinh', nhom: 'Nước ép', gia: 35000, con_hang: true, ton_cu: false, ton_luc: null, gia_hang: [], nhu_cau: ['dep_da', 'bo_khi'] }, // KH-ND-2: nhu cầu từ POS (trước: noiDung/mon.js)
   { ma: 'juice_9', ten: 'Nước ép Hết Hàng', nhom: 'Nước ép', gia: 30000, con_hang: false, ton_cu: true, ton_luc: '2026-10-30T19:00:00', gia_hang: [] },
   { ma: 'x1', ten: 'Món Lạ', nhom: '', gia: 10000, con_hang: true, ton_cu: false, ton_luc: null, gia_hang: [] },
 ] };
