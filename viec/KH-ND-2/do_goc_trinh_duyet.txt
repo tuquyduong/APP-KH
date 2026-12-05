@@ -1,3 +1,7 @@
+Phần 1 — hàm thuần, đọc nguồn, danh mục
+  ✗ A1 nạp src/monPos.js  — Cannot find module '/tmp/claude-0/s/849622283437/scratchpad/goc/src/monPos.js' imported from /tmp/claude-0/s/849622283437/scratchpad/goc/cong_cu/thu_KHND2.js
+  ✗ A4 nạp src/youTube.js  — Cannot find module '/tmp/claude-0/s/849622283437/scratchpad/goc/src/youTube.js' imported from /tmp/claude-0/s/849622283437/scratchpad/goc/cong_cu/thu_KHND2.js
+  ✗ A1 chuMon: chữ POS đã cắt; null / "" / chỉ dấu cách / không phải chữ → "" (ẩn, không chữ mẫu)  — P.chuMon is not a function
   ✗ A1 nhuCauMon: mã POS → tên nhóm App theo nhuCau.js; mã lạ bỏ qua, trùng bỏ, giữ thứ tự POS; thiếu / không mảng → []  — P.nhuCauMon is not a function
   ✗ A1 theChatMon: mã chung POS → khoá App (bh…db) ở MỘT bảng; mã lạ bỏ qua; đủ 9 mã của hợp đồng v4  — P.theChatMon is not a function
   ✗ A1 6 nhóm nhu cầu có mã POS (`ma`) đúng hợp đồng v4  — [null,null,null,null,null,null]
@@ -15,9 +19,12 @@
   ✗ A3 dsBanChay: theo thứ tự chủ quán chọn, bỏ mã không có trên menu  — P.dsBanChay is not a function
   ✗ A4 maYouTube: watch?v= · youtu.be/ · shorts/ (+ www., m., tham số) → mã 11 ký tự  — Y.maYouTube is not a function
   ✗ A4 maYouTube: sai dạng / tên miền giả / mã ngắn / không phải chữ → "" (không vẽ)  — Y.maYouTube is not a function
+  ✗ A4 maYouTube: live/ · embed/ · music. · www.youtu.be · chữ hoa ở tên miền → mã 11 ký tự (chủ quán dán link nào của YouTube cũng nhận)  — Y.maYouTube is not a function
   ✗ A4 linkNhung: youtube-nocookie.com/embed, playsinline=1, rel=0, modestbranding=1, autoplay=1 (chỉ dựng sau khi bấm)
   ✗ A4 anhBia: https://i.ytimg.com/vi/<mã>/hqdefault.jpg
   ✗ Ưu đãi: sắp theo giá thường − giá hạng thấp nhất (POS gia_hang), thiếu giá hạng / giá hạng không thấp hơn / hết hàng → không có; tối đa 5  — P.uuDaiNhieuNhat is not a function
+  ✗ Ưu đãi D5: món đang Giờ vàng (boMa) bỏ khỏi Ưu đãi; giá thường 0 / giá hạng âm → không có  — P.uuDaiNhieuNhat is not a function
+  ✗ A3 mon.chiTiet.gioi_thieu là "doan" (nhiều dòng) và bảng sửa /admin vẽ ô nhiều dòng (textarea) cho trường "doan" của danh sách
   ✓ A5 canTuPos menu_sp: co true, đủ nhu_cau, the_chat, mo_ta, cong_dung, thanh_phan (v4) + anh (v21)
   ✗ Nguồn: VideoYT dựng iframe CHỈ khi đã bấm; allowfullscreen, loading="lazy", allow autoplay; encrypted-media; picture-in-picture
 Phần 2 — App thật trong Chromium
@@ -97,6 +104,4 @@ Phần 2 — App thật trong Chromium
   ✓ [loc-nhu-cau] trang không báo lỗi JS
   (chạy hết 219 giây — bộ kiểm cắt ở 120 giây)
 
-36 đạt · 63 hỏng
-
-[exited with code 0]
+36 đạt · 66 hỏng
