@@ -5,7 +5,7 @@ import { rutGon, ghiKetQua, docKetQua, xoaKetQua, PHU_HOP } from './tracNghiemLu
 import { bayGio } from './bayGio.js';
 
 // Trạng thái trắc nghiệm của cả app (giữ ở App để đổi tab / bấm Back không mất bài đang làm). Mọi thứ chỉ nằm trên máy khách.
-//   bai  = bài đang làm { gioiTinh, ds, tra[], i, cuoi, khiHau, anToan[] }
+//   bai  = bài đang làm { gioiTinh, ds, tra[], i, cuoi, khiHau }
 //   moi  = kết quả vừa làm xong { kl, ds, tra, ngay, daLuu, phuHop } — còn câu trả lời TRONG BỘ NHỚ trang để "Xem lại từng câu", không bao giờ ghi ra máy
 //   luu  = bản đã lưu trên máy (tracNghiemLuu.js); mở lại từ đây thì không còn câu trả lời
 
@@ -20,7 +20,7 @@ export function dungTracNghiem() {
     if (!g) return false;
     const ds = locCau(DL, g);
     datGioiTinh(g);
-    datBai({ gioiTinh: g, ds, tra: new Array(ds.length).fill(null), i: 0, cuoi: false, khiHau: 'deu', anToan: [] });
+    datBai({ gioiTinh: g, ds, tra: new Array(ds.length).fill(null), i: 0, cuoi: false, khiHau: 'deu' });
     datMoi(null); // "Kết quả đã lưu" luôn mở đúng bản đã lưu, không phải bản làm lại chưa lưu
     return true;
   };
@@ -35,7 +35,6 @@ export function dungTracNghiem() {
     return false;
   };
   const datKhiHau = (khiHau) => sua(() => ({ khiHau }));
-  const batTatAnToan = (chu) => sua((b) => ({ anToan: b.anToan.includes(chu) ? b.anToan.filter((x) => x !== chu) : [...b.anToan, chu] }));
   const bo = () => datBai(null);
   const xong = () => {
     if (!bai) return;
@@ -46,7 +45,7 @@ export function dungTracNghiem() {
     if (!moi) return false;
     const ban = rutGon(moi.kl, moi.ngay, moi.phuHop);
     if (!ghiKetQua(ban)) return false; // kho bị chặn (cửa sổ riêng tư…): KHÔNG báo đã lưu; kết quả vẫn xem được trong phiên
-    datLuu({ gioiTinh: ban.gioiTinh, ngay: ban.ngay, diem: ban.diem, khiHau: ban.khiHau, anToan: ban.anToan, phuHop: ban.phuHop ?? null });
+    datLuu({ gioiTinh: ban.gioiTinh, ngay: ban.ngay, diem: ban.diem, khiHau: ban.khiHau, phuHop: ban.phuHop ?? null });
     datMoi({ ...moi, daLuu: true });
     return true;
   };
@@ -71,5 +70,5 @@ export function dungTracNghiem() {
 
   const klLuu = luu ? ketLuan(DL, luu.diem, luu) : null;
   const hien = moi || (luu ? { kl: klLuu, ds: null, tra: null, ngay: luu.ngay, daLuu: true, phuHop: luu.phuHop } : null);
-  return { luu, klLuu, hien, gioiTinh, datGioiTinh, bai, batDau, chon, tiep, lui, datKhiHau, batTatAnToan, bo, xong, luuLai, datPhuHop, xoa, xemBanLuu, donBoNho, nap };
+  return { luu, klLuu, hien, gioiTinh, datGioiTinh, bai, batDau, chon, tiep, lui, datKhiHau, bo, xong, luuLai, datPhuHop, xoa, xemBanLuu, donBoNho, nap };
 }
