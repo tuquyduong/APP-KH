@@ -187,4 +187,40 @@ Gỡ `VS-AN-CA-LOI-NHAC-AN-TOAN-KHI-DUOI80` (phần đã bỏ). Giữ 26 đột 
 1. Làm trắc nghiệm → ở "Câu cuối" chỉ còn câu chịu lạnh / nóng (không danh sách "Đang mang thai…") → Xem kết quả → không có khung vàng nào.
 2. Chọn "Trên 80%" → gợi ý theo thể hiện bình thường, không dòng "tránh sơn tra… hỏi bác sĩ".
 
-## Soát / kiểm bản 2 (xem `## Cổng` bản 2 và báo cáo ở cuối)
+## Soát độc lập bản 2 — vòng 1 (agent độc lập; chép ý chính)
+ĐẠT (phần code và bài thử); 4 điểm hồ sơ / độ chặt, KHÔNG có lỗi chạy hay hành vi sai. Soát tự chạy: `thu_KHTN1` 71 · 0 (không trình duyệt) / 98 · 0 (Chromium); `thu_KHUI5a` 356, `thu_KHLUU1` 22, `thu_KHND3c` 43; chạy chéo 3 bài cũ đã sửa trên src gốc `7214b8c` → cả ba ĐỎ (không xanh giả); nợ chữ cứng 1723 → 1721 khớp. K4: grep toàn `src/ public/ index.html cong_cu/` — chỉ còn chú thích hợp lệ, `tracNghiem.json` (ngoài Phạm vi), mẫu demo, bài thử; mọi chỗ gọi `ketLuan / goiYMon / rutGon / docKetQua / ghiKetQua / soanGopY` khớp chữ ký mới; không còn khoá danh mục bị xoá mà code còn dùng; /admin giữ khoá cũ trong bản nội dung không vỡ (`nd.js:100`, `QuanTri.jsx:90,137`).
+LỖI TÌM ĐƯỢC → ĐÃ XỬ LÝ:
+1. `trang_thai.md` chưa có `## Cổng` / `HEAD ĐÃ KIỂM` / báo cáo 7 mục bản 2 → ghi bên dưới. (K1/K3)
+2. Phần bản 1 nói ngược code (lời nhắc an toàn, `luuYAnToan`, `VS-AN-CA…`, Câu hỏi 3–5 còn mở) → thêm banner "ĐỌC TRƯỚC" ở đầu file đánh dấu bản 1 đã thay. (K1)
+3. Nghiệm thu bản 2 ý 5 dẫn "B1 không có chữ dị ứng" là sai (B1 không dò "dị ứng", không có ca thể Đặc bẩm) → sửa: bằng chứng thật = `KhoiTheChat.jsx` không đổi (`git diff 7214b8c HEAD` rỗng) + B1 dò "mang thai / cho con bú / bác sĩ / sơn tra". (K1)
+4. `DAU_AN_TOAN` chỉ dò tên / chữ của cảnh báo cũ, cảnh báo viết lại bằng chữ khác lọt B1 → thêm `'mang thai'`, `'cho con bú'` (không thêm "dị ứng": thể Đặc bẩm hợp lệ có "Dễ dị ứng"); `thu_KHTN1` vẫn 71 · 0. (K3)
+NGHI NGỜ (không chặn, ghi nhận): `tracNghiem.json` còn `safetyChecklist` / `safeSolution` mà `thu_KHTN1` / `thu_KHUI5a` còn dựa vào (Phát hiện 4: khi dọn dữ liệu phải sửa bài kèm); CSS mồ côi chép từ demo `demo_tracnghiem.css` (`.tc-note.warn`, `.cb`, `.tcq-sub`) — giữ vì K9 bám demo; bản lưu cũ trong localStorage vẫn giữ `anToan` tới lần ghi kế (không hiện ở đâu; đúng phiếu mục 4 "bỏ qua").
+NGHIỆM THU (soát): 17/18 trước khi có cổng; mục thiếu = cổng bản 2 + HEAD ĐÃ KIỂM (nay có bên dưới).
+Chỉ một vòng soát, không còn lỗi mở → không cần vòng 2.
+
+## Cổng bản 2 (bước 11) — chạy ở HEAD `0d2db18`, cây sạch
+- `npm test` (có Chromium, trước khi sửa B1 ở soát): 82 đạt · 0 hỏng. `node kiem_tra_truoc_khi_giao.js --day-du` (có dựng app): 85 đạt · 0 hỏng. Sau soát chỉ đổi `thu_KHTN1.js` B1 (thêm 2 chữ dò): `thu_KHTN1` 71 · 0 (không trình duyệt). Chromium 98 · 0 (lần chạy riêng, trước sửa B1).
+- Đột biến: 37, MỌI cái ĐỎ, đối chứng xanh 71 ca (`dot_bien_tay.js --trinh-duyet`, trước sửa B1 ở soát).
+- `node tu_chay/cong.js tinh . dbafb0e^ HEAD viec/KH-TN-1`: chỉ `✗ [A19]` thiếu `HEAD ĐÃ KIỂM` (ghi ở cuối file này — đúng dự kiến); Phạm vi / A7 / A17 sạch.
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . dbafb0e^ HEAD viec/KH-TN-1` — ĐỎ 2 lý do, cả hai là A11 (HOC-1 d), NGUYÊN văn:
+  `✗ [A11] bài thử cũ được miễn nhưng bản gốc đỏ trên code PR: `cong_cu/thu_KHUI5a.js` (thoát 1)` (bản gốc ở mốc chạy: 279 đạt · 78 hỏng)
+  `✗ [A11] bài thử cũ được miễn nhưng bản gốc đỏ trên code PR: `cong_cu/thu_KHUI5f.js` (thoát 1)` (83 đạt · 1 hỏng; ca hỏng là F4 "mục thừa": bản gốc của bài chưa cho phép 7 khoá `tnk.phuHop*` bản 1 — lý do từ bản 1, không phải bản 2)
+  Lý do: cổng (HOC-1 d) đòi BẢN GỐC của bài được miễn phải XANH trên code PR, nhưng quyết định chủ quán 05.12 cố ý đổi hành vi mà bản gốc `thu_KHUI5a` ghim (khung vàng, câu an toàn, danh sách món an toàn của demo). Không lách (không thay bài bằng bản yếu hơn); cần chủ quán / chat soát quyết định ngoại lệ cho A11-(d) — xem Bài học. A16 chỉ CẢNH BÁO (`thu_KHUI5a` gốc in 1 ca ≠ 356, bài dừng sớm). `thu_KHLUU1` / `thu_KHND3c` không có dòng A11 (đỏ trên gốc, hợp lệ).
+
+## Bài học (bản 2)
+KHOÁ (đã làm, trong Phạm vi): bài thử "vắng mặt" dò theo CHỮ NGƯỜI DÙNG THẤY (`mang thai`, `cho con bú`, `bác sĩ`, `sơn tra`) chứ không chỉ tên khoá / marker mã cũ — `DAU_AN_TOAN` ở `thu_KHTN1.js`; B7 quét nguồn bắt tên khoá / biến quay lại.
+KHOÁ — ĐỀ XUẤT (ngoài Phạm vi `tu_chay/`, chat soát duyệt): cổng A11-(d) (HOC-1) coi mọi bài được miễn mà bản gốc đỏ trên code PR là lỗi; nhưng việc đổi hành vi theo quyết định chủ quán (phiếu có mục "Bản N" bỏ tính năng) khiến bản gốc của bài ghim tính năng cũ đỏ là đúng ý. Đề xuất: cho phép miễn (d) khi phiếu ghi rõ bài + lý do "bỏ tính năng" (mục `## Bài thử cũ sửa` có từ khoá), kèm ca `tu_chay/thu_cong.js` đỏ trước.
+NGUYÊN TẮC — ĐỀ XUẤT khuôn mới (`KHUON_LOI.md`, ngoài Phạm vi): "Bỏ một tính năng: dò sự vắng mặt theo chữ hiển thị + xoá khoá danh mục chết + dữ liệu cũ trên máy khách đọc bỏ qua, ghi lại thì mất". Đã gây: KH-TN-1 bản 2 — soát bắt B1 chỉ dò tên khoá nên cảnh báo viết lại bằng chữ khác lọt. Dấu hiệu: bài "không còn X" chỉ grep tên mã. Chặn: ca kết xuất + dò chữ người dùng thấy; ca Chromium mở bản lưu cũ → đổi câu trả lời → trường cũ biến mất.
+BỎ: lệnh người gác chặn (heredoc + `node` cùng một lệnh; `git add <thư mục>`; `sed -i`; chạy script chưa commit có cụm bí mật; `ps -o`, `pgrep`, `until`) — đã quen, một lần.
+Dọn: `KHUON_LOI.md` 18 dòng ≤ `khuon_loi_toi_da` 120; chưa có lời dặn nào có phép kiểm làm thay.
+
+## Báo cáo 7 mục (bản 2)
+1. **VIỆC** — KH-TN-1 bản 2: bỏ cảnh báo mang thai / dị ứng (khung vàng, nhánh an toàn của gợi ý, câu hỏi "tình trạng đặc biệt", dòng sao chép, 6 khoá danh mục + `anToan` của menu); giữ bản 1 (hỏi "phù hợp %", chỉ Trên 80% mới gợi ý theo thể chất, không gửi gì ra mạng).
+2. **ĐÃ SỬA** — `src/tracNghiem.js`, `src/tracNghiemLuu.js`, `src/dungTracNghiem.js`, `src/pages/TracNghiemKetQua.jsx`, `src/pages/TracNghiemLam.jsx`, `src/noiDung/nd/taiKhoan.js`, `src/noiDung/tracNghiemMenu.json`; bài cũ `thu_KHUI5a`, `thu_KHLUU1`, `thu_KHND3c`, `no_chu_cung.txt` (62 → 60). Code giảm; `src/api.js` không đổi.
+3. **BÀI THỬ** — `thu_KHTN1`: đỏ trên gốc bản 2 56 đạt · 15 hỏng; xanh 71 (không trình duyệt) / 98 (Chromium); 37 đột biến đều ĐỎ; `npm test` 82 · 0; `--day-du` 85 · 0; cổng `tinh` chỉ A19 (ghi bên dưới); cổng `chay` ĐỎ 2 lý do A11 (xem `## Cổng bản 2`) — chờ chủ quán.
+4. **ĐÃ RÀ K4** — grep `anToan / safeSolution / safetyChecklist / luuYAnToan / anToanTruoc / anToanSau` toàn `src/`: bảng ở `## Mọi chỗ dính…`; B7 khoá bằng bài thử; soát độc lập grep thêm `public/ index.html cong_cu/`: sạch.
+5. **CHƯA KIỂM** — thử tay trên điện thoại thật / trình duyệt Zalo (chỉ Chromium 390 / 360 / 430); cổng `chay` có trình duyệt (A13 giới hạn 15 phút); A11-(d) của `thu_KHUI5a` / `thu_KHUI5f` chờ chủ quán; `tracNghiem.json` còn dữ liệu an toàn không dùng (ngoài Phạm vi); chat App KH so ảnh lần cuối; CLAUDE.md §8 và `thiet_ke/**` còn mô tả cũ (máy không sửa).
+6. **GIT** — nhánh `viec/KH-TN-1`, đã push; không merge, không PR.
+7. **BÀI HỌC** — mục `## Bài học (bản 2)` ở trên.
+
+HEAD ĐÃ KIỂM: 0d2db18
