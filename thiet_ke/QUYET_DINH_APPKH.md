@@ -72,6 +72,10 @@
 - **Không cấm chụm hai ngón phóng to trong App iPhone (chủ quán 05.12 08:27)** — không thêm `maximum-scale=1`; chặn chạm đúp phóng + tự về cỡ thường khi mở lại App (KH-IOS-WEB-5).
 - **KH-QUA-1 kế hoạch DUYỆT (chat App KH 05.12 11:05)** + bản 3 theo POS trả lời P1–P7 (P6: chính khách nhập lại mã → 200 `da_nhap_truoc`; `GIFT_DA_HUY`; `/gift-card` công khai). Chủ quán dặn UI đẹp cho Gift card và Giới thiệu bạn bè; mẫu Giới thiệu bạn bè (3 màn) chủ quán duyệt 05.12 11:08 → KH-GT-1 bản 2.
 - **Một QR thông minh trên hoá đơn (chủ quán 05.12 11:18):** `https://tuquyduong.com/tai?ma=<mã điểm>` → App KH làm trang `/tai` (KH-TAI-1, Sonnet); POS đổi mẫu link QR trong Cài đặt SAU KHI App báo `/tai` chạy thật.
+- **Màn đồng ý Chính sách riêng tư (khách cũ) — nút "Để sau" GIỮ dữ liệu trên máy (chủ quán 05.12 22:05 "đồng ý"):** "Để sau" thoát phiên NHƯ HẾT PHIÊN (401), KHÔNG như "Đăng xuất":
+  giữ Kế hoạch, kết quả trắc nghiệm, giỏ và số máy nhớ; về Menu như khách. Sửa ở nhánh KH-IOS-WEB-2 (chat 05.12, `deSauDongY` = `xoaToken(); donPhien();`).
+- **05.12 — gộp lô 5: KH-GIAO-2, KH-TAI-1, KH-QUA-1** (chat tự gộp; đổi tên nhóm `Q` → `QCM` ở nd/viTien.js; DA_HEN_POS = 3 cửa XOA-TK/DONG-Y + 3 cửa QUA-TANG-1).
+- **KH-SUA-2 đã gỡ kẹt từ 03.12** (máy đẩy đủ, phiếu bản 2 ở đầu nhánh) — không cần chạy `go_SUA2.py`; chờ gộp lô kế.
 
 ## 01.12.2026
 - **App iPhone (KH-IOS, chủ quán chốt "1a 2a 3a" thư `thiet_ke/trao_doi/TRA_LOI_APPKH_IOS_01122026.md`; nộp Apple T2 07.12):** App KH làm 4 việc — KH-IOS-WEB-1 (khung `src/iphone.js` theo hợp đồng cầu nối v1, nhắc việc trên máy, link ngoài, không sw / không /admin trong khung; GỘP tối CN 06.12 cùng POS), KH-IOS-WEB-2 (xoá tài khoản +
