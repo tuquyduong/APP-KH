@@ -43,6 +43,12 @@ Quán có kho mã giảm phí Ahamove; khách phải thấy phí gốc, phần g
 - cong_cu/no_chu_cung.txt
 - src/hoaDon.js
 - src/components/HoaDonKhach.jsx
+- src/giaoHang.js
+- src/components/KhoiGiao.jsx
+
+## Bài thử cũ sửa
+- cong_cu/thu_KHKHOP1.js — thêm `GIAO-MA-1` vào danh sách việc POS được phép có mục `moi` trên cửa `/don/:ma` (một dòng, theo bản 2 — `hoa_don[]` loại `ma_ahamove`).
+- cong_cu/thu_KHMUA1b.js — nới một dòng như máy đã làm (dòng `ma_ahamove` thuộc nhóm giảm phí giao).
 
 ## Ngân sách
 ~80 dòng + ~200 dòng thử. **Phương án đơn giản nhất đã xét:** thêm một loại vào `tenGiam` + một nhánh lỗi; không màn mới.
@@ -66,4 +72,11 @@ Việc phải sửa:
 2. Chi tiết / theo dõi đơn: dòng "Mã Ahamove" đến từ tờ hoá đơn POS — `src/hoaDon.js`: xếp `ma_ahamove` vào nhóm dòng GIẢM (vẽ như các dòng giảm, chữ / số NGUYÊN POS). Không tự dựng dòng.
 3. `canTuPos.js`: ghi đúng: `POST /gio/bao-gia` `giam[].loai "ma_ahamove"`, `GET /don/:ma` `hoa_don[].loai "ma_ahamove"` (`co: false` tới khi vào hợp đồng).
 4. Bài thử / đột biến: bỏ ca `giam[]` trên `/don`; thêm ca `hoa_don[]` có dòng `ma_ahamove` vẽ ở nhóm giảm; đột biến "đọc `giam[]` của GET /don" phải ĐỎ.
+Làm tiếp: `/lam-viec KH-GIAO-2 tiep`.
+
+## Bản 3 (chat App KH, 05.12.2026 15:40 — trả lời C1–C3 của máy, chủ quán giao chat duyệt thay)
+- C1: ĐỒNG Ý — thêm `src/giaoHang.js`, `src/components/KhoiGiao.jsx` vào Phạm vi. Làm nốt mục 1 (`AHAMOVE_KHOA_SAI` → câu + nút chuyển sang nhận tại quầy), mục 4 (dòng nhỏ "Mã Ahamove của quán giảm X" ở báo phí khi `giam_ma_ahamove` > 0) và A3. Chữ nút: DÙNG nút có sẵn **"Nhận tại quầy"** (không đặt chữ mới "Lấy tại quầy" — một tên cho một việc); câu báo lỗi sửa được ở /admin.
+- C2: ĐỒNG Ý — đã thêm `## Bài thử cũ sửa` cho `thu_KHKHOP1.js`, `thu_KHMUA1b.js`.
+- C3: ĐỒNG Ý thứ tự mới: Phí giao (gốc) → Mã Ahamove → voucher ship (khớp demo, khớp thư POS).
+- A13 (cổng quá 900 giây trên máy mây): ghi nhận, chat chạy lại khi gộp — máy không phải xử lý.
 Làm tiếp: `/lam-viec KH-GIAO-2 tiep`.
