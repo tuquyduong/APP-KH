@@ -31,4 +31,4 @@ Nhãn `dn.tt.gt`, ghi chú `dn.tt.gtGhiChu`, ẩn / hiện `hien.dn.gt`. Chỉ k
 
 ## Mọi thứ mới sửa được ở /admin — các khoá đã thêm (`src/noiDung/nd/gioiThieu.js`, `tieuDe.moibanbe` ở `khungChung.js`)
 `dn.tt.gt` · `dn.tt.gtGhiChu` · `hien.dn.gt` · `tk.moi` · `tk.moi.phu` · `hien.tk.moi` · `home.refb` · `home.refs` · `home.refn` · `hien.home.ref` · `gt.tieuDe` · `rf.h` · `rf.s` · `gt.ma.nhan` · `gt.chia` · `gt.chiaSe` · `gt.daMoi` · `gt.thuong` · `gt.daSaoChep` · `gt.khongSaoChep` · `tieuDe.moibanbe`; khoá 🔒 `gt.ma`, `gt.so` ("Lấy từ POS — sửa ở POS › Cài đặt (giới thiệu bạn bè)").
-Mục mới tới được ở /admin: Đi tới màn → "Giới thiệu bạn bè" → Chữ của màn này (nhóm "Mời bạn bè", gắn ở `manNhom.js`); chữ ở Tài khoản / Trang chủ / Đăng nhập nằm trong nhóm sẵn có của các màn đó; ô "Tìm chữ" tìm toàn danh mục.
+Mục mới tới được ở /admin: ô "Tìm chữ" (tìm toàn danh mục) và nhóm "Mời bạn bè" gắn ở `manNhom.js` (khi POS đã bật `gioi_thieu.bat`, "Đi tới màn" → "Giới thiệu bạn bè" → Chữ của màn này; khi chưa bật, màn tự về Tài khoản nên chỉ còn đường "Tìm chữ"); chữ ở Tài khoản / Trang chủ / Đăng nhập nằm trong nhóm sẵn có của các màn đó; ô "Tìm chữ" tìm toàn danh mục.
