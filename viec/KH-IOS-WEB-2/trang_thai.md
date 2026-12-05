@@ -99,9 +99,10 @@ Việc chỉ đổi `src/` (không `server/`, không `client/src/`) → không `
 - `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . f049ec8^ HEAD viec/KH-IOS-WEB-2` (cách GitHub chạy: không trình duyệt) → **`✓ CỔNG CHẠY ĐẠT`**. Lần chạy ở kho nông đỏ A13 vì `thu_KHND3e` (ca B1 `datDon.js` so với bản gốc cần lịch sử đủ); sau `git fetch --unshallow origin viec/KH-IOS-WEB-2` bài đó xanh (24 đạt · 0 hỏng) và cổng ĐẠT. Chạy cổng KHÔNG đặt `KHONG_TRINH_DUYET=1` ở máy có Playwright thì đỏ A16 / A11 (đếm cả ca trình duyệt, CLAUDE.md §9) — không phải lỗi mã.
 - Ở máy có Chromium: `thu_KHIOSWEB2` 307 · `thu_KHMK1` 208 · `thu_KHUI3b` 176 · `thu_KHND3c` 80, mọi bài 0 hỏng; `--day-du` 80 đạt (chỉ `thu_KHND3e` đỏ khi kho nông).
 
-HEAD ĐÃ KIỂM: d8a66c3
+HEAD ĐÃ KIỂM: d8a66c3 (bản máy)
 
 ## Sửa của chat App KH 05.12 (chủ quán chốt 22:05: "Để sau" giữ dữ liệu trên máy)
 - `src/App.jsx` `deSauDongY`: `dangXuat()` → `xoaToken(); donPhien();` — thoát phiên NHƯ HẾT PHIÊN (401): giữ Kế hoạch, trắc nghiệm, giỏ trên máy + số máy nhớ; vẫn về Menu như khách.
 - `thu_KHIOSWEB2.js`: C5 tĩnh đổi mẫu (số ca không đổi: 47 khi `KHONG_TRINH_DUYET=1`); thêm 1 ca trình duyệt "Để sau GIỮ dữ liệu trên máy". Có Chromium: 308 đạt · 0 hỏng.
 - Bằng chứng đỏ: đặt lại `dangXuat()` → 2 ca đỏ (C5 tĩnh + C5 giữ dữ liệu). Đột biến mới `VS-DE-SAU-XOA-DU-LIEU-MAY` trong `dot_bien_tay.js`.
+HEAD ĐÃ KIỂM: 430c28ac
