@@ -385,6 +385,9 @@ export function bangCoNhac(bang, homNay, xung) {
   return ao.length ? { ...bang, viec: [...bang.viec, ...ao] } : bang;
 }
 
+/** Việc ảo của dải / thanh nhắc (id do bangCoNhac đặt) → tiện ích cần mở (thuốc · xe · chu kỳ); việc khác → null (mở bảng ngày). */
+export const tienIchCuaNhac = (v) => (!v.ao ? null : /^th:/.test(v.id) ? 'uongthuoc' : /^xe/.test(v.id) ? 'xeco' : v.id === 'ck' ? 'chuky' : null);
+
 // ----- VĂN KHẤN: giá trị điền sẵn (E1) -----
 /** Chữ đầu của họ tên ("Nguyễn Văn An" → "Nguyễn"). */
 export const chuDauTen = (ten) => String(ten || '').trim().split(/\s+/)[0] || '';

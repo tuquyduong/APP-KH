@@ -5,7 +5,7 @@ import { cuaToi, cuaDiem, cuaDon, cuaVoucher, CUA_KHACH, lamMoi, xoaKhoKhach, na
 import { dsGui, chamVoucher, CHON_RONG } from './voucherGio.js';
 import { docMaTuDiaChi, boMaKhoiDiaChi } from './maBill.js';
 import { dungDuongDan, viTriCuonKhiDoiMan } from './dieuHuong.js';
-import { taoDuongDan, slugMon, timMonTheoSlug, tieuDeTrang } from './duongDan.js';
+import { taoDuongDan, docDuongDan, slugMon, timMonTheoSlug, tieuDeTrang } from './duongDan.js';
 import { dungMenu } from './dungMenu.js';
 import { dungTracNghiem } from './dungTracNghiem.js';
 import { dungHeThong, dungNguCanhGia, NguCanhGia, khoGioVang } from './heThong.js';
@@ -60,7 +60,9 @@ import MatKhauPin from './pages/MatKhauPin.jsx';
 import DoiQua from './pages/DoiQua.jsx';
 import QuaCuaToi from './pages/QuaCuaToi.jsx';
 import PhieuQua from './pages/PhieuQua.jsx';
-import { quenKeHoach } from './components/dungKeHoach.js';
+import { quenKeHoach, dongBoNhac, datNgayMo } from './components/dungKeHoach.js';
+import { batDauKhung, baoGoiSanSang, khiQuayLaiApp, dongBoNhacMay, duongNoiBo, trongAppIphone } from './iphone.js';
+import { docNgay } from './kehoach.js';
 import CheDoSua from './components/CheDoSua.jsx'; // Chế độ sửa của /admin (KH-ADMIN-1) — chỉ khi có vé quản trị
 import { coVe } from './noiDung/khoNoiDung.js';
 
@@ -75,6 +77,7 @@ function docVaXoaMaTrenDiaChi() {
 }
 const MA_TU_LINK = docVaXoaMaTrenDiaChi();
 const RONG = [];
+const GOM_QUAY_LAI_MS = 1000; // trong khung: appStateChange và visibilitychange cùng báo "quay lại App" thì chỉ làm mới MỘT lần
 
 // Chương trình đặc biệt lần gần nhất (thông tin CÔNG KHAI của quán — không phải dữ liệu riêng của khách, nên không nằm trong luuMay.js và không xoá khi đăng xuất):
 // lần mở sau banner Trang chủ có ngay tên chương trình, không nháy chữ mặc định trong lúc chờ /chuong-trinh. Chỉ { ma, ten, moTa, loai }; đọc hỏng → rỗng; kho bị chặn → bỏ qua.
@@ -224,6 +227,41 @@ export default function App() {
   const moDangNhap = (tiep) => di(taoDuongDan('dangnhap', { tiep }));
   const dangXuat = () => { xoaToken(); xoaTatCa(); ghiGuiDo(null) /* cả bản trong bộ nhớ trang khi kho bị chặn */; xoaChoRo() /* khoá đổi quà chưa rõ (KH-DOI-1): CHỈ bấm Đăng xuất mới xoá; 401 / hết phiên — kể cả 401 giữa chuỗi tự gửi lại — giữ (DoiQua ghi trước phép thử phiên); khách khác không đọc được */; datGio([]); datMaCho(''); donPhien(); };
   const luiVe = () => lui(r.cha);
+
+  // ── Khung App iPhone (KH-IOS-WEB-1; hợp đồng thiet_ke/HOP_DONG_CAU_NOI_IOS.md) — ngoài khung (Safari, Zalo, máy tính) mọi dòng dưới đây không làm gì ──
+  // Mở từ liên kết (Universal Link, lối tắt biểu tượng) hoặc chạm nhắc việc: `?ngay=` → Kế hoạch mở bảng việc của ngày đó; `?ma=` (QR hoá đơn) → Ưu đãi nhận điểm, mã xoá khỏi địa chỉ (§7).
+  const moDuongKhung = (p) => {
+    const u = new URL(p, window.location.href);
+    if (u.host !== window.location.host || !duongNoiBo(u.pathname)) return; // chỉ đường dẫn nội bộ ("//…", "/.//…" bỏ)
+    const ngay = u.searchParams.get('ngay'), ma = docMaTuDiaChi(u.search);
+    if (ma) { datMaCho(ma); di(taoDuongDan('uudai')); return; }
+    u.searchParams.delete('ngay');
+    const dich = docDuongDan(u.pathname + u.search); // giữ tham số truy vấn hợp lệ của trang (vd /uudai/hang?h=2); duongDan.js bỏ tham số lạ
+    if (dich.quanTri) { di(taoDuongDan('trangchu')); return; } // khu quản trị không có trong khung (B3)
+    if (dich.trang === 'kehoach' && docNgay(ngay)) datNgayMo(ngay, true);
+    di(dich.chuan);
+  };
+  const moDuongMoi = useRef(moDuongKhung);
+  moDuongMoi.current = moDuongKhung;
+  useEffect(() => { baoGoiSanSang(); /* ĐÚNG MỘT lần, sau lần vẽ đầu (không chờ màn mở tắt) */ return batDauKhung({ moDuong: (p) => moDuongMoi.current(p) }); }, []);
+  // Quay lại App: khung báo bằng appStateChange — phát lại ĐÚNG sự kiện visibilitychange mà mọi chỗ làm mới đang nghe (heThong, duLieuKhach, kho nội dung…); đã có visibilitychange thật
+  // trong ±1 giây thì không phát thêm. Đồng bộ nhắc việc lại. Đăng xuất / hết phiên → huỷ hết nhắc; vừa biết khách (kể cả khách KHÁC — luuMay vừa dọn) → đặt theo bản Kế hoạch của khách đó.
+  useEffect(() => { if (!dangNhap) dongBoNhacMay([]); else if (daBiet) dongBoNhac(); }, [dangNhap, daBiet]);
+  useEffect(() => {
+    if (!trongAppIphone()) return undefined; // ngoài khung: không thêm bộ nghe nào
+    let thuCuoi = 0, hen = 0;
+    const ghiThat = () => { if (!document.hidden) thuCuoi = Date.now(); };
+    document.addEventListener('visibilitychange', ghiThat);
+    const go = khiQuayLaiApp((dangMo) => {
+      if (!dangMo) return;
+      const luc = Date.now();
+      clearTimeout(hen);
+      hen = setTimeout(() => { if (thuCuoi < luc - GOM_QUAY_LAI_MS) document.dispatchEvent(new Event('visibilitychange')); }, GOM_QUAY_LAI_MS);
+      if (dangNhap && daBiet) dongBoNhac();
+    });
+    return () => { document.removeEventListener('visibilitychange', ghiThat); clearTimeout(hen); go(); };
+  }, [dangNhap, daBiet]);
+
   const quangCaoTho = chonQuangCao({ gioVang: gioVangPos, chuongTrinh, bayGio: bayGio(), quangCao: quangCaoPos }); // MỘT lần: dải các trang + banner Trang chủ cùng đọc (có thể là hai dòng POS khác nhau)
   const quangCao = coDai(trang) && (dangNhap || !r.canDN) && quangCaoTho.chu && !(quangCaoTho.dai.dich === 'uudai' && trang === 'uudai') ? { ...quangCaoTho, ...quangCaoTho.dai } : null; // dải dẫn tới chính trang đang đứng thì thừa
 

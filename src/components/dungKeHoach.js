@@ -4,6 +4,8 @@ import { docKeHoach, ghiKeHoach, xoaKeHoach, keHoachTrong, coChuKy } from '../ke
 import { cuaToi } from '../duLieuKhach.js';
 import { taoDuongDan } from '../duongDan.js';
 import { nd, ndHien } from '../noiDung/nd.js';
+import { trongAppIphone, dongBoNhacMay } from '../iphone.js';
+import { dsNhacMay } from '../nhacMay.js';
 
 // Bản Kế hoạch (kh_kehoach) giữ ở MỘT chỗ trong bộ nhớ trang để ô Trang chủ, màn Kế hoạch, màn tiện ích cùng thấy một bản.
 // `san` = đã biết khách là ai (luuMay.doiKhach xong, như trắc nghiệm): chưa biết thì CHƯA hiện / CHƯA ghi bản của người trước.
@@ -14,6 +16,12 @@ const KHONG = keHoachTrong();
 const phat = () => nghe.forEach((f) => f());
 const dangKy = (f) => { nghe.add(f); return () => nghe.delete(f); };
 
+/** Trong khung App iPhone: đặt lại nhắc trên điện thoại theo bản Kế hoạch `b` (mặc định bản đang giữ). MỘT chỗ — mọi nơi ghi bản Kế hoạch (luu / xoaHet) và App.jsx (mở App, quay lại) đi qua đây. Ngoài khung: không làm gì. */
+export function dongBoNhac(b = lay()) {
+  if (!trongAppIphone()) return;
+  try { dongBoNhacMay(dsNhacMay(b, bayGio(), hoSoKhach().xung_ho)); } catch { /* nhắc trên máy hỏng thì thôi, không làm vỡ việc lưu Kế hoạch */ }
+}
+
 /** Quên bản trong bộ nhớ (đăng xuất / hết phiên / đổi khách): lần đọc sau lấy lại từ máy. */
 export function quenKeHoach() { bang = null; phat(); }
 
@@ -22,8 +30,8 @@ export function dungKeHoach(san = true) {
   const b = useSyncExternalStore(dangKy, lay, lay);
   return {
     bang: san ? b : KHONG,
-    luu: (moi) => { if (!san) return false; bang = moi; const ok = ghiKeHoach(moi); phat(); return ok; },
-    xoaHet: () => { const ok = xoaKeHoach(); bang = null; phat(); return ok; },
+    luu: (moi) => { if (!san) return false; bang = moi; const ok = ghiKeHoach(moi); phat(); if (ok) dongBoNhac(moi); return ok; },
+    xoaHet: () => { const ok = xoaKeHoach(); bang = null; phat(); if (ok) dongBoNhac(KHONG); return ok; },
   };
 }
 
@@ -77,8 +85,7 @@ export const ocHien = (id, xung) => (id !== 'chuky' || coChuKy(xung)) && (!KHOA_
 /** Hồ sơ khách đang đăng nhập đã có sẵn trong kho chung của App (không gọi mạng): { ten, xung_ho }; chưa biết → {}. */
 export const hoSoKhach = () => { const s = cuaToi.kho.lay(); return (s.dl && s.dl.khach) || {}; };
 
-/** Việc ảo của dải / thanh nhắc → tiện ích cần mở (thuốc · xe · chu kỳ); việc khác → null (mở bảng ngày). */
-export const tienIchCuaNhac = (v) => (!v.ao ? null : /^th:/.test(v.id) ? 'uongthuoc' : /^xe/.test(v.id) ? 'xeco' : v.id === 'ck' ? 'chuky' : null);
+export { tienIchCuaNhac } from '../kehoach.js'; // chuyển sang kehoach.js (cạnh bangCoNhac đặt id việc ảo; nhacMay.js dùng) — nơi cũ vẫn xuất lại
 
 /** Bấm một dòng của "Sắp tới" (`upList`) → mở đúng chỗ. `moViec(ngay)` mở việc trên lịch; `moTienIch(id)` mở một tiện ích. */
 export function moMucSapToi(e, { moViec, moTienIch }) {
