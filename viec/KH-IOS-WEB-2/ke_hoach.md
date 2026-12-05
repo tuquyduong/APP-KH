@@ -33,7 +33,7 @@ Quyết định nhỏ (đã cân phương án B đơn giản hơn A):
 - **Quyết định hiện màn C3 = MỘT hàm** `canHoiDongY(khach)` ở `chinhSach.js` (vắng khoá → không; null / số < bản hiện tại → có).
 - **`duDieuKienHoanTat({ ten, xungHo, dongY = true })`**: ba bài cũ gọi hai đối số vẫn đúng; DangNhap truyền `dongY` thật.
 - Ghi số đồng ý vào `/toi` bằng `gopToi(cuaToi, { dong_y_phien_ban })` có sẵn (không viết mới).
-- "Để sau": `dangXuat()` + `thay('/menu')`, KHÔNG `xoaSdtMay`.
+- "Để sau": `xoaToken()` + `donPhien()` (thoát phiên như hết phiên — GIỮ dữ liệu trên máy, chủ quán 05.12; trước đó là `dangXuat()`) + `thay('/menu')`, KHÔNG `xoaSdtMay`.
 
 ## Ca thử ↔ mục nghiệm thu (`cong_cu/thu_KHIOSWEB2.js`)
 | Mục | Ca |

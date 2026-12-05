@@ -31,7 +31,8 @@ const DS = [
   ['VS-BAN-HIEN-TAI-HOI-LAI', [[CS, 'v < PHIEN_BAN_CHINH_SACH);', 'v <= PHIEN_BAN_CHINH_SACH);']]],
   ['BV-MAN-DONG-Y-CHE-CA-TRANG-CHINH-SACH', [[A, " && trang !== 'chinhsach' && !coVe()", ' && !coVe()']]],
   // C5 — Để sau / đồng ý
-  ['VS-DE-SAU-QUEN-SO-MAY', [[A, 'const deSauDongY = () => { dangXuat(); thay(', 'const deSauDongY = () => { dangXuat(); xoaSdtMay(); thay(']]],
+  ['VS-DE-SAU-QUEN-SO-MAY', [[A, 'const deSauDongY = () => { xoaToken(); donPhien(); thay(', 'const deSauDongY = () => { xoaToken(); donPhien(); xoaSdtMay(); thay(']]],
+  ['VS-DE-SAU-XOA-DU-LIEU-MAY', [[A, 'const deSauDongY = () => { xoaToken(); donPhien(); thay(', 'const deSauDongY = () => { dangXuat(); thay(']], 'khach-cu-de-sau'],
   ['BV-DONG-Y-KHONG-GHI-VAO-BAN-TOI', [[MD, 'gopToi(cuaToi, {', 'void (cuaToi, {']]],
   ['VS-GUI-DONG-Y-SAI-TEN-TRUONG', [[API, '{ phien_ban: phienBan }', '{ phienBan }']]],
   // B6 — xoá tài khoản xong
@@ -57,7 +58,7 @@ const TRINH_DUYET = [
   ['VS-XOA-VAN-CHO-KHI-BI-CHAN', [[XT, 'if (dl.chan) return', 'if (false && dl.chan) return']], 'xoa-tk-chan-'],
   ['BV-XOA-BAM-DUP-GUI-HAI-LAN', [[XT, 'async function lam(viec) {\n    if (ban.current) return;', 'async function lam(viec) {']], 'xoa-tk-bam-dup'],
   ['BV-DONG-Y-BAM-DUP-GUI-HAI-LAN', [[MD, '    if (ban.current) return;\n', '']], 'khach-cu-bam-dup'],
-  ['VS-DE-SAU-KHONG-DANG-XUAT', [[A, 'const deSauDongY = () => { dangXuat(); thay(', 'const deSauDongY = () => { thay(']], 'khach-cu-de-sau'],
+  ['VS-DE-SAU-KHONG-DANG-XUAT', [[A, 'const deSauDongY = () => { xoaToken(); donPhien(); thay(', 'const deSauDongY = () => { thay(']], 'khach-cu-de-sau'],
   ['VS-O-DONG-Y-KHONG-KHOA-NUT', [[DN, 'const hoanTatDuoc = duDieuKienHoanTat({ ten, xungHo, dongY });', 'const hoanTatDuoc = duDieuKienHoanTat({ ten, xungHo });']], 'dang-ky-390'],
   ['BV-BO-KIEM-DA-XOA', [[XT, "if (!r || r.da_xoa !== true) throw new Error(nd('loi.chung'));", '']], 'xoa-tk-pos-thieu-da-xoa'],
   ['VS-NUT-XOA-KHONG-CAN-O-DANH-DAU', [[XT, 'disabled={dang || !hieu || !du} onClick={xoa}', 'disabled={dang || !du} onClick={xoa}']], 'xoa-tk-co-mat-khau-390'],

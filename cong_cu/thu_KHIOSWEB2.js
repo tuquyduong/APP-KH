@@ -163,7 +163,7 @@ if (require.main === module) (async () => {
   // ── B6 / C5 nối trong App ──
   const app = doc('src/App.jsx');
   k('B6 App.jsx: xoá xong = dangXuat() + xoaSdtMay() + cờ daXoa (không viết quy tắc xoá mới); màn "Đã xoá" là lớp phủ của App', /const xoaXongTK = \(\) => \{ dangXuat\(\); xoaSdtMay\(\); datDaXoa\(true\); \}/.test(app) && /\{daXoa && <DaXoaTaiKhoan ve=\{\(\) => datDaXoa\(false\)\} \/>\}/.test(app));
-  k('C5 App.jsx: "Để sau" = dangXuat() rồi vào Menu, KHÔNG xoaSdtMay (giữ số máy nhớ)', /const deSauDongY = \(\) => \{ dangXuat\(\); thay\(taoDuongDan\('menu'\)\); \}/.test(app) && !/deSauDongY[^\n]*xoaSdtMay/.test(app));
+  k('C5 App.jsx: "Để sau" = thoát phiên như hết phiên (xoaToken + donPhien, KHÔNG dangXuat — giữ dữ liệu trên máy, chủ quán 05.12) rồi vào Menu, KHÔNG xoaSdtMay', /const deSauDongY = \(\) => \{ xoaToken\(\); donPhien\(\); thay\(taoDuongDan\('menu'\)\); \}/.test(app) && !/deSauDongY[^\n]*(xoaSdtMay|dangXuat\(|xoaTatCa)/.test(app));
   const mdy = doc('src/components/ManDongY.jsx');
   k('C4 ManDongY.jsx: nút chính "Đồng ý và tiếp tục" + nút phụ "Để sau" CÙNG cỡ (ghost-btn ép cùng padding / cỡ chữ), KHÔNG ô đánh dấu, đường dẫn đọc chính sách mở bảng nổi', /dy\.dongY/.test(mdy) && /dy\.deSau/.test(mdy) && !/type="checkbox"/.test(mdy) && /dy\.doc/.test(mdy) && /<BangChinhSach dong=\{\(\) => datDoc\(false\)\} \/>/.test(mdy) && /<button type="button" className="ghost-btn"[^>]*onClick=\{deSau\}/.test(mdy) && /\.dy-man \.checkout-btn, \.dy-man \.ghost-btn\{[^}]*min-height:48px[^}]*font-size:14px/.test(docTho('src/giaoDien/chinh_sach.css')));
   k('C5 ManDongY.jsx: POST /toi/dong-y gửi PHIEN_BAN_CHINH_SACH, ghi số vào bản /toi đang nhớ bằng gopToi (không tải lại App)', /dongYChinhSach\(PHIEN_BAN_CHINH_SACH\)/.test(mdy) && /gopToi\(cuaToi, \{ dong_y_phien_ban:/.test(mdy) && /gopToi\([^\n]*\n\s*cuaToi\.layMoi\(\);/.test(mdy));
@@ -466,9 +466,11 @@ async function trinhDuyet(pw) {
     await mo(t, '/uudai');
     await t.waitForSelector('.dy-man');
     k('C5 (đủ điều kiện) trước "Để sau": có token + số máy nhớ', (await kho(t, 'kh_token')) === 'tok-A' && (await kho(t, 'kh_sdt_may')) === SDT);
+    await t.evaluate(() => { localStorage.setItem('kh_kehoach', '{"thu":"de-sau"}'); localStorage.setItem('kh_tracnghiem', '{"thu":"de-sau"}'); });
     await t.locator('.dy-man .ghost-btn').click();
     k('C5 "Để sau" → đăng xuất (không còn token) và về Menu, màn đồng ý tắt', await doi(t, async () => /^\/menu/.test(url(t))) && (await kho(t, 'kh_token')) === null && (await dem(t, '.dy-man')) === 0, url(t));
     k('C5 "Để sau" GIỮ số máy nhớ (kh_sdt_may) như Đăng xuất; không gọi /toi/dong-y', (await kho(t, 'kh_sdt_may')) === SDT && goiCua(M, '/toi/dong-y').length === 0);
+    k('C5 "Để sau" GIỮ dữ liệu trên máy (Kế hoạch, trắc nghiệm) như hết phiên — KHÔNG xoá như Đăng xuất (chủ quán 05.12)', (await kho(t, 'kh_kehoach')) === '{"thu":"de-sau"}' && (await kho(t, 'kh_tracnghiem')) === '{"thu":"de-sau"}');
     k('C5 "Để sau" xong vẫn xem Menu được (khách vãng lai), không bị màn đồng ý chặn lại', await hien(t, '#menu') || (await dem(t, '.screen.active')) > 0);
   });
   them('khach-cu-vang-khoa', { rong: 390 }, { dongY: undefined }, async ({ t, M }) => {

@@ -100,3 +100,8 @@ Việc chỉ đổi `src/` (không `server/`, không `client/src/`) → không `
 - Ở máy có Chromium: `thu_KHIOSWEB2` 307 · `thu_KHMK1` 208 · `thu_KHUI3b` 176 · `thu_KHND3c` 80, mọi bài 0 hỏng; `--day-du` 80 đạt (chỉ `thu_KHND3e` đỏ khi kho nông).
 
 HEAD ĐÃ KIỂM: d8a66c3
+
+## Sửa của chat App KH 05.12 (chủ quán chốt 22:05: "Để sau" giữ dữ liệu trên máy)
+- `src/App.jsx` `deSauDongY`: `dangXuat()` → `xoaToken(); donPhien();` — thoát phiên NHƯ HẾT PHIÊN (401): giữ Kế hoạch, trắc nghiệm, giỏ trên máy + số máy nhớ; vẫn về Menu như khách.
+- `thu_KHIOSWEB2.js`: C5 tĩnh đổi mẫu (số ca không đổi: 47 khi `KHONG_TRINH_DUYET=1`); thêm 1 ca trình duyệt "Để sau GIỮ dữ liệu trên máy". Có Chromium: 308 đạt · 0 hỏng.
+- Bằng chứng đỏ: đặt lại `dangXuat()` → 2 ca đỏ (C5 tĩnh + C5 giữ dữ liệu). Đột biến mới `VS-DE-SAU-XOA-DU-LIEU-MAY` trong `dot_bien_tay.js`.
