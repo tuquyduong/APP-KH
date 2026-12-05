@@ -15,6 +15,7 @@ THANHTOAN = 'src/pages/ThanhToan.jsx'
 NHAPMA = 'src/components/NhapMaQua.jsx'
 THEQUA = 'src/pages/TheQua.jsx'
 THEODOI = 'src/pages/TheoDoiDon.jsx'
+VITIEN_MAN = 'src/pages/ViTien.jsx'
 
 DOT_BIEN = [
     ('VS-qua-tra-vi', DATDON, "laThe(d) || laNap(d) || laQua(d));", "laThe(d) || laNap(d));", False),
@@ -29,6 +30,11 @@ DOT_BIEN = [
     ('VS-qua-ma-bill', APP, "const LA_NHAN_QUA = /^\\/nhanqua\\/?$/.test(window.location.pathname);", "const LA_NHAN_QUA = false;", True),
     ('VS-qua-theo-doi', THEODOI, "const chiQua = !!don && laDonChiQua(don);", "const chiQua = false;", True),
     ('BV-qua-dang-xuat', APP, "datMaCho(''); datMaQua(''); donPhien(); };", "datMaCho(''); donPhien(); };", True),
+    # Soát vòng 1
+    ('VS-qua-nhan-theo-ban', VITIEN_MAN, "const coQua = mg.moNhan;", "const coQua = !!mg.ds && mg.ds.length > 0;", True),
+    ('VS-qua-ma-khoang-trang', VITIEN, "s.replace(/\\s+/g, '')", "s.trim()", False),
+    ('VS-qua-loi-400', THANHTOAN, "cheDoQua && e.status >= 400 && e.status < 500 && e.code", "cheDoQua && e.status === 400", True),
+    ('VS-qua-menh-gia-cu', THANHTOAN, "import { layMenhGia } from './TheQua.jsx';", "import { cuaTheQua } from './TheQua.jsx';\nconst layMenhGia = () => Promise.resolve(cuaTheQua.kho.lay().dl || cuaTheQua.lay());", True),
 ]
 
 
