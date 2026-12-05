@@ -54,7 +54,7 @@ const chuan = (d) => String(d).split('?')[0].replace(/:[A-Za-z_]+/g, ':x');
     k('A2 trường mới (moi:true) ghi viec_pos', sai3.length === 0, sai3.join(','));
     const sai4 = ds.filter((m) => m.co && !m.moi && m.cua.startsWith('GET') && m.truong.some((t) => !(cuaHd.get(khoaCua(m)).tra || []).includes(t))).map((m) => m.ma);
     k('A2 trường của mục cũ (không moi) đều có trong "tra" của hợp đồng', sai4.length === 0, sai4.join(','));
-    k('A2 mục POST/PUT chỉ ghi "có trong hợp đồng" (không có truong để kiểm)', ds.filter((m) => /^(POST|PUT)/.test(m.cua) && !m.moi).every((m) => m.truong.length === 0));
+    k('A2 mục POST/PUT chỉ ghi "có trong hợp đồng" (không có truong để kiểm)', ds.filter((m) => /^(POST|PUT)/.test(m.cua) && !(m.moi && !m.co)).every((m) => m.truong.length === 0));
     const kk = doc('src/pages/KiemKhop.jsx');
     const thieuGoi = [...new Set(ds.filter((m) => m.co && m.cua.startsWith('GET ') && m.cua !== 'GET /don/:ma').map((m) => m.cua))].filter((c) => !kk.includes(`'${c}'`));
     k("A2 KH-QC-1: /kiemkhop có hàm gọi 'GET /quang-cao' (layQuangCao) — ca TĨNH", kk.includes("'GET /quang-cao': layQuangCao") && /import \{[^}]*layQuangCao[^}]*\} from '\.\.\/api\.js'/.test(kk));

@@ -21,15 +21,16 @@ import { Ico, En } from '../components/BieuTuong.jsx';
 // App KHÔNG tính tiền: giá trên dòng = giá một ly (như Menu) × số lượng, chỉ để hình dung; tạm tính / giảm / phí / tổng CHỈ từ báo giá POS.
 // Voucher (KH-VC-2, Màn 7): App gửi MỘT mảng `vouchers` (App.jsx tính bằng dsGui) — ô tích CHỈ khi POS tính; POS không tính → câu POS màu đỏ; khách bỏ tay → không tích.
 
-/**
- * Bảng tiền (demo cartSum / bảng ở checkout): mọi số lấy nguyên từ báo giá POS; không hỏi được → một dòng chờ, không số. Đang tính lại (KH-NHANH-2 B1): còn
- * báo giá cũ của màn → hiện số cũ MỜ + vòng nhỏ trước Tổng (nút trả tiền vẫn theo báo giá mới); chưa từng có → "Đang tính tiền…". Lỗi → không số cũ.
- */
 // Một dòng giảm (tên theo `loai`, số của POS). "Mã Ahamove" gắn data-nd để sửa chữ ở /admin (KH-GIAO-2).
 export function DongGiam({ g, hang }) {
   return <div className="summary-row discount"><span {...(g.loai === 'ma_ahamove' ? ndDau('giam.maAhamove') : {})}>{tenGiam(g, hang)}</span><span>−{dinhDangGia(g.soTien)}</span></div>;
 }
 
+/**
+ * Bảng tiền (demo cartSum / bảng ở checkout): mọi số lấy nguyên từ báo giá POS; không hỏi được → một dòng chờ, không số. Đang tính lại (KH-NHANH-2 B1): còn
+ * báo giá cũ của màn → hiện số cũ MỜ + vòng nhỏ trước Tổng (nút trả tiền vẫn theo báo giá mới); chưa từng có → "Đang tính tiền…". Lỗi → không số cũ.
+ * Thứ tự (KH-GIAO-2): dòng giảm tiền món → Phí giao (gốc) → dòng trừ phí giao (Mã Ahamove, voucher ship) — đúng thứ tự mảng POS.
+ */
 // `phiChu` (KH-MUA-2): tên dòng phí giao của Thanh toán giao tận nơi ("Phí giao Ahamove (3,2 km)"); không có → mục chung gio.phiGiao.
 export function BangTien({ bg, loi, bgCu, dangTinh, tenMon, phiChu }) {
   const { hangToi } = dungGia();

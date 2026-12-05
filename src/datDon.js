@@ -68,11 +68,11 @@ export const laGiamPhiGiao = (g) => !!g && (g.loai === 'ma_ahamove' || g.loai ==
 
 /**
  * Dòng tiền giao của chi tiết / theo dõi đơn khi KHÔNG có tờ hoá đơn POS: đơn có phần tử `ma_ahamove` VÀ `phi_giao` (phí GỐC) là số → { phi, sau[] };
- * ngược lại null → màn vẽ như cũ (một dòng "Phí giao" = `giao.phi`). `d` = JSON thô của GET /don/:ma.
+ * ngược lại (không giao, `phi_giao` thiếu / không dương, `giam` không phải mảng) null → màn vẽ như cũ (một dòng "Phí giao" = `giao.phi`). `d` = JSON thô của GET /don/:ma.
  */
 export function tienGiaoDon(d) {
-  const g = d ? docGiam(d.giam) : [];
-  return g.some((x) => x.loai === 'ma_ahamove') && so(d.phi_giao) ? { phi: d.phi_giao, sau: g.filter(laGiamPhiGiao) } : null;
+  const g = d && d.giao ? docGiam(d.giam) : []; // đơn nhận tại quán (giao null) không có dòng tiền giao
+  return g.some((x) => x.loai === 'ma_ahamove') && so(d.phi_giao) && d.phi_giao > 0 ? { phi: d.phi_giao, sau: g.filter(laGiamPhiGiao) } : null;
 }
 
 /** Trả lời báo giá → { dong[] { ma, soLuong, thanhTien, topping[] }, tamTinh, giam[] { loai, soTien, ma? }, phiGiao, tong, maGiamLoi { code, error } | null, voucherLoi[] { ma, code, error } }. Không có `tong` là số → null. */

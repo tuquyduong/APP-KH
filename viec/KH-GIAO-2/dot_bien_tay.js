@@ -14,7 +14,7 @@ const NHAP = fs.mkdtempSync(path.join(require('os').tmpdir(), 'dot-bien-kh-giao-
 for (const d of ['src', 'cong_cu', 'thiet_ke', 'public', 'package.json', 'index.html']) fs.cpSync(path.join(GOC, d), path.join(NHAP, d), { recursive: true });
 fs.symlinkSync(path.join(GOC, 'node_modules'), path.join(NHAP, 'node_modules'));
 
-const D = 'src/datDon.js', G = 'src/pages/GioHang.jsx', T = 'src/pages/TheoDoiDon.jsx';
+const D = 'src/datDon.js', G = 'src/pages/GioHang.jsx', T = 'src/pages/TheoDoiDon.jsx', DN = 'src/pages/Don.jsx';
 const DS = [
   ['BV-KHONG-NHAN-MA-AHAMOVE', [[D, "if (loai === 'ma_ahamove') return nd('giam.maAhamove');", '']]],
   // đảo thứ tự dòng: mọi dòng giảm vẽ TRƯỚC Phí giao (voucher ship / mã Ahamove không còn đứng sau)
@@ -28,6 +28,11 @@ const DS = [
   ['VS-VE-MA-0-DONG', [[D, " && !(g.loai === 'ma_ahamove' && g.so_tien <= 0)", '']]],
   ['VS-VOUCHER-SHIP-KHONG-SAU-PHI', [[D, " || g.loai === 'voucher_ship')", ')']]],
   ['BV-DON-KHONG-DOC-TIEN-GIAO', [[D, '    tienGiao: tienGiaoDon(d),', '    tienGiao: null,']]],
+  // vòng sửa 1 (/ra-soat): ca nguồn neo vào biểu thức thật; phi_giao 0 / âm; đơn nhận tại quán
+  ['BV-CHI-TIET-KHONG-VE-DONG-MA', [[DN, 'tien={tienGiaoDon(don)}', 'tien={null}']]],
+  ['BV-THEO-DOI-KHONG-VE-DONG-MA-NGUON', [[T, 'don.tienGiao.sau.map((g, i) => <DongGiam key={i} g={g} />)', '[]']]],
+  ['VS-PHI-GOC-0-HOAC-AM', [[D, ' && d.phi_giao > 0', '']]],
+  ['VS-DON-QUAY-CO-DONG-GIAO', [[D, 'd && d.giao ? docGiam(d.giam)', 'd ? docGiam(d.giam)']]],
 ];
 const TRINH_DUYET = [
   ['BV-MA-AHAMOVE-KHONG-SUA-DUOC', [[G, "g.loai === 'ma_ahamove' ? ndDau('giam.maAhamove') : {}", '{}']]],

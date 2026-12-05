@@ -67,7 +67,8 @@ const HANG = { loai: 'hang', so_tien: 4000 };
   await thu('A2 K5 đơn cũ / thiếu trường → null (màn vẽ như cũ: một dòng "Phí giao" = giao.phi): không giam · không ma_ahamove · ma_ahamove nhưng thiếu phi_giao · phi_giao không phải số', () => {
     if (typeof D.tienGiaoDon !== 'function') return [false, 'chưa có tienGiaoDon'];
     const m = [{ loai: 'ma_ahamove', so_tien: 5000 }];
-    const ra = [DON_THO(), DON_THO({ giam: [], phi_giao: 18000 }), DON_THO({ giam: [{ loai: 'voucher_ship', so_tien: 10000, ma: 'S' }], phi_giao: 18000 }), DON_THO({ giam: m }), DON_THO({ giam: m, phi_giao: '18000' }), null, {}].map(D.tienGiaoDon);
+    const ra = [DON_THO(), DON_THO({ giam: [], phi_giao: 18000 }), DON_THO({ giam: [{ loai: 'voucher_ship', so_tien: 10000, ma: 'S' }], phi_giao: 18000 }), DON_THO({ giam: m }), DON_THO({ giam: m, phi_giao: '18000' }), DON_THO({ giam: m, phi_giao: 0 }), DON_THO({ giam: m, phi_giao: -5 }), DON_THO({ giam: m, phi_giao: 18000, giao: null }),
+      DON_THO({ giam: 15000, phi_giao: 18000 }), null, {}].map(D.tienGiaoDon); // giam là SỐ (hợp đồng v12: tổng đã giảm) · phi_giao 0 / âm · đơn nhận tại quán
     return [ra.every((x) => x === null), J(ra)];
   });
   await thu('A2 docDon mang `tienGiao` (TheoDoiDon đọc docDon); đơn không giao / cũ → tienGiao null', () => {
@@ -87,7 +88,8 @@ const HANG = { loai: 'hang', so_tien: 4000 };
   const iTruoc = gh.indexOf('!laGiamPhiGiao'), iPhi = gh.indexOf('bg.phiGiao > 0'), iSau = gh.indexOf('.filter(laGiamPhiGiao)');
   k('A1 BangTien: dòng giảm trước phí → dòng Phí giao → dòng giảm phí giao (đúng thứ tự trong mã nguồn)', iTruoc > 0 && iPhi > iTruoc && iSau > iPhi, `${iTruoc} ${iPhi} ${iSau}`);
   k('K3 App KHÔNG trừ: datDon.js / GioHang.jsx không có phép trừ soTien khỏi tổng / phí', !/(tong|phiGiao|phi)\s*-\s*[\w.]*soTien/.test(dd + gh) && !/soTien\s*\+\s*[\w.]*soTien/.test(dd + gh));
-  k('A2 Don.jsx và TheoDoiDon.jsx đọc tienGiaoDon (đường song song cùng một hàm)', /tienGiaoDon/.test(docTho('src/pages/Don.jsx')) && /tienGiao\b/.test(docTho('src/pages/TheoDoiDon.jsx')));
+  k('A2 Don.jsx truyền tien={tienGiaoDon(don)} vào DongGiao; TheoDoiDon.jsx vẽ don.tienGiao.sau bằng DongGiam (neo vào biểu thức thật, không chỉ chữ import)',
+    /<DongGiao [^>]*tien=\{tienGiaoDon\(don\)\}/.test(boChuThich(docTho('src/pages/Don.jsx'))) && /don\.tienGiao\.sau\.map\(\(g, i\) => <DongGiam /.test(boChuThich(docTho('src/pages/TheoDoiDon.jsx'))));
 
   console.log('Phần 2 — App thật trong Chromium');
   let pw = null;
