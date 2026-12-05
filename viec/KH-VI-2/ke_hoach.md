@@ -78,3 +78,13 @@ xoá khi Đăng xuất / khách khác; khuôn `docDungVi` / `ghiDungVi`), `src/b
 
 ## Ngân sách
 ~150 dòng code + ~300 dòng thử (dưới mức 250 + 250 của phiếu… thử có thể nhỉnh vì POS giả).
+
+## Bản 2 (chủ quán 05.12 — chỉ có quà thì không bắt đặt PIN)
+- A (chọn, ~4 dòng code): hàm thuần `soDuKhongQua(khach)` trong `src/quaChaoMung.js` = `so_du_vi − (docQua(qua_chao_mung)?.soTien ‖ 0)` (dùng lại `docQua`: quà null / hỏng
+  → 0 → hành vi cũ); `PinBatBuoc.jsx` nhánh KHÔNG `sauNap`: `coPin === false && soDuKhongQua(k) > 0`. Nhánh `sauNap` không đổi.
+- B (bỏ): tách cả điều kiện mở bảng thành hàm thuần `canPinBatBuoc(sauNap, coPin, k)` để thử nhánh `sauNap` bằng hành vi — thêm hàm dùng một lần; nhánh `sauNap`
+  đã có ca Chromium ở thu_KHMK1 C1 + ca đọc nguồn khớp NGUYÊN biểu thức.
+- Ca (thu_KHVI2 P1): chỉ quà → 0 / không mở (Chromium Ví); quà + nạp → phần nạp / mở; quà null → mở như cũ (K5); quà hỏng / thiếu → = so_du_vi; so_du_vi thiếu → không
+  mở; nguồn PinBatBuoc khớp nguyên biểu thức (nhánh sauNap giữ). Đường song song: Thanh toán bật trả bằng số dư dùng cùng `<PinBatBuoc />` (ThanhToan.jsx) — cùng điều
+  kiện; thu_KHMK1 C1 / C2 / K5 (không quà) chạy lại qua `npm test`, không cần sửa (POS giả của bài đó không trả `qua_chao_mung`).
+- Đột biến (dot_bien_tay.js): BV-PIN-BO-TRU-QUA · VS-PIN-TRU-QUA-SAU-NAP · VS-PIN-QUA-THIEU-BAT-PIN · VS-PIN-QUA-THIEU-KHONG-BAT · VS-PIN-QUA-KHONG-KIEM.

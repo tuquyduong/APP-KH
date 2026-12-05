@@ -29,6 +29,7 @@
    Ý chủ quán "3a" (KH-MK-1) là PIN bắt buộc SAU LẦN NẠP ĐẦU. Hệ quả: khách mới bấm "Xem ví" trên bảng quà → vào Ví → bị bắt đặt PIN ngay. Chủ quán chọn:
    (a) giữ như vậy (có tiền trong ví thì đặt PIN cũng hợp lý); (b) chỉ bắt PIN khi có tiền NẠP — cần POS trả trường tách (hợp đồng v32 KHÔNG có `so_du_nap`)
    hoặc App so `so_du_vi > qua_chao_mung.so_tien` (gần đúng, không tính phần đang giữ); (c) khác. Máy KHÔNG tự sửa (ngoài Phạm vi, đổi nghĩa quyết định).
+   → ĐÃ TRẢ LỜI (chủ quán 05.12 08:27 "đồng ý" — phiếu Bản 2, commit b49a67e): chỉ có quà thì KHÔNG bắt PIN; làm ở mục "Bản 2" dưới.
 
 ## Phát hiện (ngoài Phạm vi, không sửa)
 - `src/kiemKhop/canTuPos.js` dòng `qua_chao_mung`: POS mặc định TẮT quà → `qua_chao_mung` = null → trang /kiemkhop có thể hiện ⏳ "POS chưa trả" dù POS đã làm VI-QUA-1
