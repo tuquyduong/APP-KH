@@ -6,7 +6,7 @@ import { dinhDangGia } from '../dinhDang.js';
 import { bieuTuongMon, toppingCua } from '../menuLoc.js';
 import { boTopping, boToppingKhongCon, chenDong, demMon, doiSoLuong, duocThanhToan, giaHinhDung, hangTopCua, khoaDong, trangThaiDong, xoaDong } from '../gio.js';
 import { dungBaoGia } from '../dungDatDon.js';
-import { tenGiam } from '../datDon.js';
+import { laGiamPhiGiao, tenGiam } from '../datDon.js';
 import { coMa, laShip, trangThaiVoucher } from '../voucherGio.js';
 import { dungGia } from '../heThong.js';
 import Man from '../components/Man.jsx';
@@ -21,9 +21,15 @@ import { Ico, En } from '../components/BieuTuong.jsx';
 // App KHÔNG tính tiền: giá trên dòng = giá một ly (như Menu) × số lượng, chỉ để hình dung; tạm tính / giảm / phí / tổng CHỈ từ báo giá POS.
 // Voucher (KH-VC-2, Màn 7): App gửi MỘT mảng `vouchers` (App.jsx tính bằng dsGui) — ô tích CHỈ khi POS tính; POS không tính → câu POS màu đỏ; khách bỏ tay → không tích.
 
+// Một dòng giảm (tên theo `loai`, số của POS). "Mã Ahamove" gắn data-nd để sửa chữ ở /admin (KH-GIAO-2).
+function DongGiam({ g, hang }) {
+  return <div className="summary-row discount"><span {...(g.loai === 'ma_ahamove' ? ndDau('giam.maAhamove') : {})}>{tenGiam(g, hang)}</span><span>−{dinhDangGia(g.soTien)}</span></div>;
+}
+
 /**
  * Bảng tiền (demo cartSum / bảng ở checkout): mọi số lấy nguyên từ báo giá POS; không hỏi được → một dòng chờ, không số. Đang tính lại (KH-NHANH-2 B1): còn
  * báo giá cũ của màn → hiện số cũ MỜ + vòng nhỏ trước Tổng (nút trả tiền vẫn theo báo giá mới); chưa từng có → "Đang tính tiền…". Lỗi → không số cũ.
+ * Thứ tự (KH-GIAO-2): dòng giảm tiền món → Phí giao (gốc) → dòng trừ phí giao (Mã Ahamove, voucher ship) — đúng thứ tự mảng POS.
  */
 // `phiChu` (KH-MUA-2): tên dòng phí giao của Thanh toán giao tận nơi ("Phí giao Ahamove (3,2 km)"); không có → mục chung gio.phiGiao.
 export function BangTien({ bg, loi, bgCu, dangTinh, tenMon, phiChu }) {
@@ -39,8 +45,9 @@ export function BangTien({ bg, loi, bgCu, dangTinh, tenMon, phiChu }) {
             <Fragment key={i}><div className="summary-row" {...ndDau('gio.tien')}><span>{`${tenMon(d.ma)} ×${d.soLuong}`}</span><span>{dinhDangGia(d.thanhTien)}</span></div><DongTopping ds={d.topping} /></Fragment>
           ))}
           {bg.tamTinh !== null && <div className="summary-row"><Chu k="gio.tienHang" /><span {...ndDau('gio.tien')}>{dinhDangGia(bg.tamTinh)}</span></div>}
-          {bg.giam.map((g, i) => <div className="summary-row discount" key={i}><span>{tenGiam(g, hangToi && hangToi.ten)}</span><span>−{dinhDangGia(g.soTien)}</span></div>)}
+          {bg.giam.filter((g) => !laGiamPhiGiao(g)).map((g, i) => <DongGiam key={i} g={g} hang={hangToi && hangToi.ten} />)}
           {bg.phiGiao > 0 && <div className="summary-row">{phiChu ? <span {...ndDau('gh.tien.phi')}>{phiChu}</span> : <Chu k="gio.phiGiao" />}<span {...ndDau('gio.tien')}>{dinhDangGia(bg.phiGiao)}</span></div>}
+          {bg.giam.filter(laGiamPhiGiao).map((g, i) => <DongGiam key={`p${i}`} g={g} hang={hangToi && hangToi.ten} />)}
           <div className="summary-row total"><Chu k="gio.tong" /><span>{cu && <span className="cho-xoay" aria-hidden="true" />}<span {...ndDau('gio.tien')}>{dinhDangGia(bg.tong)}</span></span></div>
         </>
       ) : dangTinh ? <div className="summary-row"><span className="cho-tinh"><span className="cho-xoay" aria-hidden="true" /><Chu k="gio.dangTinh" /></span></div>

@@ -66,6 +66,7 @@ export const GIAO_HANG = [
   tt('gh.chuaNhan', 'Ahamove không nhận ra địa chỉ: câu báo', 'Ahamove chưa nhận ra địa chỉ — ghi rõ số nhà, đường, phường, quận'),
   tt('gh.phi', 'Hộp phí: dòng đậm ({phi} = phí giao của POS)', 'Phí giao {phi}', bien('phi')),
   tt('gh.phi.phu', 'Hộp phí: dòng nhỏ ({km}, {gio} = của POS)', '{km} km · giữ giá tới {gio}', bien('km', 'gio')),
+  tt('gh.phi.giamMa', 'Hộp phí: dòng nhỏ mã Ahamove của quán giảm ({so} = số POS báo; chỉ hiện khi POS có mã)', 'Mã Ahamove của quán giảm {so}', bien('so')),
   tt('gh.doi', 'Hộp phí: nút đổi địa chỉ', 'Đổi địa chỉ'),
   tt('gh.ghim', 'Hộp phí: liên kết xem chỗ Ahamove ghim (khi POS trả toạ độ)', 'Xem chỗ ghim ›'),
   tt('gh.hetHan', 'Báo giá giao đã hết hạn', 'Giá giao đã hết hạn, bấm Tính phí lại'),
@@ -113,6 +114,7 @@ export const GIAO_HANG = [
   tt('loi.QUA_KHOANG_CACH', 'Báo lỗi: quá bán kính giao', 'Địa chỉ ngoài bán kính giao của quán — mời bạn nhận tại quầy'),
   tt('loi.AHAMOVE_PHI_0', 'Báo lỗi: Ahamove chưa báo được phí', 'Ahamove chưa báo được phí, bấm Tính phí lại'),
   tt('loi.AHAMOVE_LOI', 'Báo lỗi: Ahamove lỗi', 'Ahamove đang bận, bấm Tính phí lại'),
+  tt('loi.AHAMOVE_KHOA_SAI', 'Báo lỗi: khoá Ahamove của quán sai (câu của App, kèm nút Nhận tại quầy)', 'Giao hàng đang tạm ngưng, quán đang xử lý — bạn có thể chọn Lấy tại quầy'),
   tt('loi.DA_TRA_GOI_QUAN', 'Báo lỗi: huỷ đơn đã trả', 'Đơn đã trả tiền — muốn huỷ hãy gọi quán'),
   tt('loi.CHUA_GIAO', 'Báo lỗi: chưa nhận giao (POS cũ)', 'Quán chưa nhận giao tận nơi — mời bạn nhận tại quầy'),
 ];

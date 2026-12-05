@@ -1,4 +1,4 @@
-import { docHoaDon, nhomHoaDon } from '../hoaDon.js';
+import { docHoaDon, laDongGiam, nhomHoaDon } from '../hoaDon.js';
 import { dinhDangGia } from '../dinhDang.js';
 import { Ico } from './BieuTuong.jsx';
 import { nd, ndDau } from '../noiDung/nd.js';
@@ -16,7 +16,7 @@ function Dong({ d }) {
   }
   if (nhom === 'tieu_de') return <div className="hd-tieu-de" {...ndDau('hd.dong')}>{d.trai || d.phai}</div>;
   if (nhom === 'chan') return <div className="hd-chan" {...ndDau('hd.dong')}>{[d.trai, d.phai].filter(Boolean).join(' ')}</div>;
-  const giam = d.loai.startsWith('giam_');
+  const giam = laDongGiam(d.loai);
   const tong = d.loai === 'tong';
   return (
     <div {...ndDau('hd.dong')} className={`summary-row hd-dong${giam ? ' discount' : ''}${tong ? ' total' : ''}${d.dam && !tong ? ' dam' : ''}`}>

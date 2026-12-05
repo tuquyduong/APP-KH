@@ -51,6 +51,11 @@ export const CAN_TU_POS = [
   // KH-MUA-2 (v23): giao tận nơi. GET /giao/dia-chi KHÔNG ghi (App không gọi — chủ quán 30.11: một cách "Ahamove hiểu là").
   { ma: 'giao_cai_dat', ten: 'Giao tận nơi: quán mở giao, giờ nhận, bán kính, câu không hoàn', cua: 'GET /giao/cai-dat', token: false, truong: ['mo', 'dang_nhan', 'gio_nhan', 'km_toi_da', 'chu_khong_hoan'], khi: T, co: true, viec_pos: 'KH-MUA-2' },
   { ma: 'giao_bao_phi', ten: 'Giao tận nơi: báo phí Ahamove (+ toa_do — chỗ ghim, v26)', cua: 'POST /giao/bao-phi', token: true, truong: [], khi: T, co: true, viec_pos: 'KH-MUA-2' },
+  // KH-GIAO-2: BẢN HẸN POS GIAO-MA-1 (thư POS 04.12 mục 1.2, ĐÍNH CHÍNH 05.12) — chưa vào hợp đồng; POS ghi hợp đồng mới thì đổi co:true. "trường=giá trị" = loại dòng mới (không phải tên trường).
+  //   báo phí: số đồng | null · báo giá: dòng giam[] loai "ma_ahamove" (không có `ma`) · đơn đã đặt: dòng tờ hoá đơn hoa_don[] loai "ma_ahamove" (POST /don và GET /don/:ma KHÔNG có giam[]).
+  { ma: 'giao_ma_ahamove', ten: 'Mã Ahamove giảm phí giao: số đồng | null ở báo phí', cua: 'POST /giao/bao-phi', token: true, truong: ['giam_ma_ahamove'], khi: T, co: false, moi: true, viec_pos: 'GIAO-MA-1' },
+  { ma: 'giao_ma_ahamove_bg', ten: 'Mã Ahamove ở báo giá: dòng giảm loai "ma_ahamove"', cua: 'POST /gio/bao-gia', token: true, truong: ['giam[].loai=ma_ahamove'], khi: T, co: false, moi: true, viec_pos: 'GIAO-MA-1' },
+  { ma: 'giao_ma_ahamove_hd', ten: 'Mã Ahamove ở đơn đã đặt: dòng tờ hoá đơn loai "ma_ahamove"', cua: 'GET /don/:ma', token: true, truong: ['don.hoa_don[].loai=ma_ahamove'], khi: T, co: false, moi: true, viec_pos: 'GIAO-MA-1' },
   { ma: 'giao_bao_gia', ten: 'Báo giá giỏ giao tận nơi (khối giao)', cua: 'POST /gio/bao-gia', token: true, truong: [], khi: T, co: true, viec_pos: 'KH-MUA-2' },
   { ma: 'giao_dat_don', ten: 'Đặt đơn giao tận nơi (khối giao)', cua: 'POST /don', token: true, truong: [], khi: T, co: true, viec_pos: 'KH-MUA-2' },
   { ma: 'don_giao_v23', ten: 'Theo dõi giao: trạng thái Ahamove, tài xế', cua: 'GET /don/:ma', token: true, truong: ['don.giao'], khi: T, co: true, viec_pos: 'KH-MUA-2' },

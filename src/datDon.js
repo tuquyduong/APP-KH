@@ -59,6 +59,13 @@ export function taoKhoaGui(cr = globalThis.crypto) {
   return Array.from(cr.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+/** giam[] của báo giá (đơn đã đặt KHÔNG có giam[] — bản 2) →[{ loai, soTien, ma? }] giữ thứ tự mảng POS; chỉ dòng có số tiền; "Mã Ahamove" 0 đồng không vẽ (bản hẹn GIAO-MA-1: phần tử KHÔNG có `ma`). */
+const docGiam = (a) => (Array.isArray(a) ? a : []).filter((g) => g && so(g.so_tien) && !(g.loai === 'ma_ahamove' && g.so_tien <= 0))
+  .map((g) => ({ loai: chu(g.loai), soTien: g.so_tien, ...(chu(g.ma) ? { ma: chu(g.ma) } : {}) }));
+
+/** Dòng trừ PHÍ GIAO (mã Ahamove của quán, voucher ship) của BÁO GIÁ: màn vẽ SAU dòng "Phí giao" (phí gốc), đúng thứ tự mảng POS; mọi dòng giảm khác vẽ trước. (Đơn đã đặt: dòng này nằm trong tờ hoá đơn POS `hoa_don[]`.) */
+export const laGiamPhiGiao = (g) => !!g && (g.loai === 'ma_ahamove' || g.loai === 'voucher_ship');
+
 /** Trả lời báo giá → { dong[] { ma, soLuong, thanhTien, topping[] }, tamTinh, giam[] { loai, soTien, ma? }, phiGiao, tong, maGiamLoi { code, error } | null, voucherLoi[] { ma, code, error } }. Không có `tong` là số → null. */
 export function docBaoGia(r) {
   if (!r || !so(r.tong)) return null;
@@ -66,7 +73,7 @@ export function docBaoGia(r) {
   return {
     dong: (Array.isArray(r.dong) ? r.dong : []).filter(Boolean).map((d) => ({ ma: chu(d.ma), soLuong: d.so_luong, thanhTien: so(d.thanh_tien) ? d.thanh_tien : null, topping: toppingDong(d) })),
     tamTinh: so(r.tam_tinh) ? r.tam_tinh : null,
-    giam: (Array.isArray(r.giam) ? r.giam : []).filter((g) => g && so(g.so_tien)).map((g) => ({ loai: chu(g.loai), soTien: g.so_tien, ...(chu(g.ma) ? { ma: chu(g.ma) } : {}) })),
+    giam: docGiam(r.giam),
     phiGiao: so(r.phi_giao) ? r.phi_giao : null,
     tong: r.tong,
     maGiamLoi: ml && chu(ml.error) ? { code: chu(ml.code), error: chu(ml.error) } : null,
@@ -79,6 +86,7 @@ export function tenGiam(g, tenHang) {
   const loai = g && g.loai;
   if (loai === 'voucher' && chu(g.ma)) return nd('giam.voucherMa', { ma: chu(g.ma) }); // POS thiếu mã → "Giảm giá" (không hiện "Voucher " trống)
   if (loai === 'voucher_ship') return nd('giam.ship');
+  if (loai === 'ma_ahamove') return nd('giam.maAhamove'); // mã của quán giảm phí giao — KHÔNG hiện mã
   if (loai === 'ma_giam') return nd('giam.voucher');
   if (loai === 'hang') return chu(tenHang) ? nd('giam.hang', { hang: chu(tenHang) }) : nd('giam.hangTron');
   if (loai === 'gio_vang') return nd('giam.gioVang');

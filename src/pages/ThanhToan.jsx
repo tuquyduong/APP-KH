@@ -271,7 +271,7 @@ export default function ThanhToan({ gio: gioCa, the, nap, ds, maGiam, vouchers, 
           )}
           <div className={`mode-opt${giao ? '' : ' active'}`} {...(caiDat && caiDat.mo ? bam(() => datChonGiao(false)) : {})}><div className="e"><Med ten="store" s={50} /></div><Chu k="tt.nhan.quay" as="b" /><Chu k="tt.nhan.quay.phu" /></div>
         </div>
-        {giao ? <KhoiGiao g={kg} veQuay={() => datChonGiao(false)} /> : (
+        {giao ? <KhoiGiao g={kg} veQuay={() => { kg.sua(); datChonGiao(false); }} /> : (
           <div className="card the-quay">
             <div className="quay-ten"><Ico ten="store" s={16} lop="ico-mint" /> <Chu k="tt.quay.ten" /></div>
             <div className="quay-chu" {...ndDau('tt.quay.chu')}>{ndPhan('tt.quay.chu', { so: <b key="so" {...ndDau('tt.quay.so')}>{nd('tt.quay.so')}</b> })}</div>
