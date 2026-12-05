@@ -22,13 +22,13 @@ export const GIOI_THIEU = [
   chu('Tài khoản')('tk.moi.phu', 'Tài khoản: dòng phụ Mời bạn bè', 'Chia sẻ mã của bạn cho bạn bè'),
   bat('Tài khoản')('hien.tk.moi', 'dòng Mời bạn bè ở Tài khoản'),
   chu('Trang chủ')('home.refb', 'Thẻ Mời bạn bè (cuối Trang chủ): dòng chính', 'Mời bạn bè, cùng nhận quà'),
-  chu('Trang chủ')('home.refs', 'Thẻ Mời bạn bè (cuối Trang chủ): dòng phụ', 'Voucher thưởng khi đơn đầu của bạn bè hoàn tất'),
+  chu('Trang chủ')('home.refs', 'Thẻ Mời bạn bè (cuối Trang chủ): dòng phụ', 'Voucher khi bạn bè mua đơn đầu'),
   chu('Trang chủ')('home.refn', 'Thẻ Mời bạn bè (cuối Trang chủ): nút', 'Mời ›'),
   bat('Trang chủ')('hien.home.ref', 'thẻ Mời bạn bè cuối Trang chủ'),
 
   // ── Màn Giới thiệu bạn bè ──
   cM('gt.tieuDe', 'Mời bạn bè: tên màn', 'Giới thiệu bạn bè'),
-  cM('rf.h', 'Mời bạn bè: dòng lớn đầu màn', 'Mời bạn bè, cùng nhận quà'),
+  cM('rf.h', 'Mời bạn bè: dòng lớn đầu màn', 'Tặng nhau voucher'),
   dM('rf.s', 'Mời bạn bè: lời giải thích đầu màn (mức thưởng do POS tính — không ghi số tiền ở đây)', 'Bạn bè đăng ký bằng mã của bạn sẽ nhận voucher chào mừng. Khi đơn đầu tiên của họ hoàn tất, bạn nhận voucher thưởng — xem trong ví voucher.'),
   cM('gt.ma.nhan', 'Mời bạn bè: nhãn trên mã của khách', 'Mã giới thiệu của bạn'),
   cM('gt.chia', 'Mời bạn bè: nút Chia sẻ', 'Chia sẻ'),

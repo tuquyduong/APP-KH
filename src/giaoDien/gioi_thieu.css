@@ -6,7 +6,7 @@
 .ref-code-box .lbl{ font-size:11px; color:var(--muted); margin-bottom:6px; }
 .ref-code-box .code{ font-size:24px; font-weight:800; color:var(--pink-deep); letter-spacing:.08em; overflow-wrap:anywhere; }
 .ref-share{ display:flex; gap:10px; margin-bottom:16px; }
-.ref-share button{ flex:1; border:none; border-radius:12px; padding:12px 8px; font-size:12px; font-weight:700; font-family:inherit; color:#fff; background:var(--pink-dark); }
+.ref-share button{ flex:1; border:none; border-radius:12px; padding:12px 8px; font-size:12px; font-weight:700; font-family:inherit; color:#fff; background:var(--pink-dark); text-align:center; }
 .ref-stats{ display:flex; gap:10px; }
 .ref-stats .box{ flex:1; background:var(--white); border-radius:14px; padding:14px; text-align:center; box-shadow:0 1px 4px rgba(26,54,93,.08); }
 .ref-stats .n{ font-size:20px; font-weight:800; color:var(--pink-dark); }

@@ -247,6 +247,7 @@ async function trinhDuyet(pw) {
       await t.waitForSelector('#home .ref-mini');
       k(`A3 [${rong}] Trang chủ có thẻ Mời bạn bè (cuối trang), có data-nd, không tràn ngang`, (await t.locator('#home .ref-mini [data-nd]').count()) >= 2 && !(await tranNgang(t)));
       await chup(t, `gt-the-trangchu_${rong}`);
+      if (process.env.LUU_ANH_DIR) await t.locator('#home .ref-mini').screenshot({ path: path.join(process.env.LUU_ANH_DIR, `gt-the_${rong}.png`) });
       await t.locator('#home .ref-mini').click();
       await t.waitForSelector('#referral');
       k(`A3 [${rong}] bấm thẻ → màn /taikhoan/moiban`, duong(t) === '/taikhoan/moiban', duong(t));
