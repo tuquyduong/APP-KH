@@ -1,12 +1,12 @@
 // Danh mục nội dung — MENU, TRANG MÓN, GIỎ HÀNG và phần dùng chung của ô món / giá / Giờ vàng (KH-ND-3b). Khuôn mục và luật: src/noiDung/nd.js (CLAUDE.md §11).
-// macDinh = chữ đang chạy (chép nguyên). Demo (patch39) không có khoá data-cms cho Menu / Trang món / Giỏ hàng (chỉ có p.* theo món, ở noiDung/mon.js) → khoá đặt theo màn.
+// macDinh = chữ đang chạy (chép nguyên). Demo (patch39) không có khoá data-cms cho Menu / Trang món / Giỏ hàng (chỉ có p.* theo món — nay là POS + mon.chiTiet) → khoá đặt theo màn.
 // Không import tệp nào nhập src/dinhDang.js (vòng nạp — bài thử thu_KHND3a canh).
 
 const chuCua = (man) => (khoa, ten, macDinh, them = {}) => ({ khoa, man, ten, loai: 'chu', macDinh, ...them });
 const khoaCua = (man) => (khoa, ten, khoaBoi, chiDuong) => ({ khoa, man, ten, khoaBoi, chiDuong });
 
 const cM = chuCua('Menu'), kM = khoaCua('Menu');
-const cT = chuCua('Trang món');
+const cT = chuCua('Trang món'), kT = khoaCua('Trang món');
 const cG = chuCua('Giỏ hàng'), kG = khoaCua('Giỏ hàng');
 const cC = chuCua('Khung chung');
 
@@ -55,6 +55,14 @@ export const MENU = [
   cT('mon.gvNhan', 'Trang món: nhãn góc ảnh khi đang Giờ vàng', '-{phanTram}% Giờ vàng', { bien: GV }),
   cT('mon.thanhPhan', 'Trang món: nhãn dòng Thành phần', 'Thành phần:'),
   cT('mon.congDung', 'Trang món: nhãn dòng Công dụng', 'Công dụng:'),
+  cT('mon.hop', 'Trang món: chip thể chất hợp với món (tên thể chất từ POS)', 'Hợp: {ds}', { bien: ['ds'] }),
+  kT('mon.thongTin', 'Ảnh, mô tả, công dụng, thành phần, nhu cầu, thể chất của món', 'pos', 'POS › Món (Cài đặt › Sản phẩm › Thông tin món)'),
+  {
+    khoa: 'mon.chiTiet', man: 'Trang món', ten: 'Giới thiệu dài + video YouTube của từng món', loai: 'danhsach',
+    truong: { ma_mon: 'chu', gioi_thieu: 'chu', youtube: 'chu' }, macDinh: [],
+    goiY: 'Mỗi dòng một món. "ma_mon": mã món POS (unique_id, vd juice_1 — không phải mã in CT1). "gioi_thieu": đoạn giới thiệu hiện dưới thông tin POS ở Trang món (để trống = không hiện). '
+      + '"youtube": link video (youtube.com/watch?v=…, youtu.be/…, youtube.com/shorts/…; video để Công khai hoặc Không công khai). Món không có dòng → Trang món như cũ.',
+  },
   cT('mon.ghiChu', 'Trang món: tiêu đề ô ghi chú cho quán (và tên đọc cho máy đọc màn hình)', 'Ghi chú cho quán'),
   cT('mon.ghiChuGoiY', 'Trang món: gợi ý trong ô ghi chú', 'VD: ít ngọt hơn…'),
   cT('mon.soLuong', 'Trang món: nhãn số lượng', 'Số lượng'),
@@ -107,6 +115,7 @@ export const MENU = [
   cC('mon.tonCu', 'Dòng dưới món khi tồn là số cũ', 'theo số lúc {ngay}', { bien: ['ngay'] }),
   cC('khung.bot', 'Nút bớt số lượng (máy đọc màn hình)', 'Bớt một'),
   cC('khung.them', 'Nút thêm số lượng (máy đọc màn hình)', 'Thêm một'),
+  cC('video.xem', 'Nút phát video (máy đọc màn hình)', 'Phát video {ten}', { bien: ['ten'] }),
   cC('khung.dangCho', 'Vòng xoay giữa màn khi đang chờ quán (máy đọc màn hình)', 'Đang tải'),
   cC('gia.thuong', 'Bậc giá: cột giá thường', 'Thường'),
   cC('gia.cuaBan', 'Bậc giá: nhãn dưới giá của khách', 'Giá của bạn'),
