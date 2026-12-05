@@ -34,14 +34,14 @@ const TRINH_DUYET = [
   ['VS-HIEN-MUC-KHI-BAT-FALSE-O-APP', [[A, 'daBiet && toiKho.dl ? docGioiThieu(toiKho.dl.khach) : null', "daBiet && toiKho.dl ? { ma: 'X', daMoi: null, daThuong: null, tran: null } : null"]]],
   ['VS-BAO-DA-SAO-CHEP-KHI-HONG', [[MB, "else if (kq === 'loi') datThongBao(nd('gt.khongSaoChep'));", "else if (kq === 'loi') datThongBao(nd('gt.daSaoChep'));"]]],
   ['VS-GUI-MA-O-BUOC-MA', [[DN, "r = await xacMinh(sdt.trim(), ma.trim(), buoc === 'thongtin' ? ten.trim() : undefined, them);", "r = await xacMinh(sdt.trim(), ma.trim(), buoc === 'thongtin' ? ten.trim() : undefined, buoc === 'thongtin' ? them : truongThem('', '', maGt));"]]],
-  ['BV-KHONG-XOA-MA-KHI-DA-DANG-NHAP', [[A, "{ xoaMaGioiThieu(); thay(dichKhiXong.current || dichSauDangNhap(r.tham.tiep, maCho)); dichKhiXong.current = ''; }", "{ thay(dichSauDangNhap(r.tham.tiep, maCho)); }"]]],
+  ['BV-KHONG-XOA-MA-KHI-DA-DANG-NHAP', [[A, "{ xoaMaGioiThieu(); thay(layDichSau() || dichSauDangNhap(r.tham.tiep, maCho)); }", "{ thay(dichSauDangNhap(r.tham.tiep, maCho)); }"]]],
   ['VS-GUI-NGAM-KHI-O-BI-AN', [[DN, "ndHien('hien.dn.gt') ? maGt : ''", 'maGt']]],
   ['VS-CHAO-MUNG-KHI-KHONG-CO-MA', [[DN, "daGuiMa.current && ndHien('hien.dn.cm')", "ndHien('hien.dn.cm')"]]],
   ['VS-VOUCHER-LOI-HIEN-LOI', [[DN, "catch { /* ví lỗi → chỉ lời chào + nút */ }", "catch (e) { throw e; }"]]],
-  ['VS-XEM-VI-VE-TRANG-CHU', [[DN, "khachTam.current, '/uudai')", "khachTam.current, '/trangchu')"]]],
+  ['VS-XEM-VI-VE-TRANG-CHU', [[DN, "datDichSau('/uudai')", "datDichSau('/trangchu')"]]],
   ['VS-DEM-SO-BIA-0', [[MB, 'gt.daThuong === null ? null :', "gt.daThuong === null ? '0' :"]]],
   ['VS-CAU-CHIA-SE-LUON-CO-TEN', [[MB, "ten ? nd('gt.chiaSe', { ...bien, ten })", "true ? nd('gt.chiaSe', { ...bien, ten })"]]],
-  ['VS-KHACH-DA-DANG-NHAP-VAN-O-LAI-DANG-NHAP', [[A, "{ xoaMaGioiThieu(); thay(dichKhiXong.current || dichSauDangNhap(r.tham.tiep, maCho)); dichKhiXong.current = ''; }", "thay(taoDuongDan('dangnhap'));"]]],
+  ['VS-KHACH-DA-DANG-NHAP-VAN-O-LAI-DANG-NHAP', [[A, "{ xoaMaGioiThieu(); thay(layDichSau() || dichSauDangNhap(r.tham.tiep, maCho)); }", "thay(taoDuongDan('dangnhap'));"]]],
   ['VS-MO-THANG-KHI-TAT-VAN-VAO-MAN', [[A, "if (dangNhap && daBiet && trang === 'moibanbe' && !gioiThieu) thay(taoDuongDan('taikhoan'));", '']]],
 ];
 
