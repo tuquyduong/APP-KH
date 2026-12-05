@@ -51,10 +51,11 @@
 | `viTien.js` `chuanHoaMaQua` bỏ mọi khoảng trắng (soát vòng 1) | `VS-qua-ma-khoang-trang` | A4 chuanHoaMaQua "ABCD EFGH\tJKLM" |
 | `ThanhToan.jsx` quà: 4xx CÓ code chưa xử lý → khoá + về Thẻ quà (soát vòng 1) | `VS-qua-loi-400` | mục 5 ý 8 (POS giả 409 có code) |
 | `ThanhToan.jsx` mệnh giá lấy MỚI `dungLayMoi(layMenhGia)` như gói nạp (soát vòng 1) | `VS-qua-menh-gia-cu` | 2.2 "Người nhận được 230.000đ" |
-| `ThanhToan.jsx` nhánh quà đặt SAU mã đã biết (giá đổi / quá nhiều lần / ngoài giờ / món), TRƯỚC PIN / ví (soát vòng 2) | `VS-qua-loi-truoc` | K5 GIA_DA_DOI / QUA_NHIEU_LAN / NGOAI_GIO ở thẻ quà |
+| `ThanhToan.jsx` nhánh quà đặt SAU mã đã biết (giá đổi / quá nhiều lần / ngoài giờ / món) (soát vòng 2) | `VS-qua-loi-truoc` | K5 GIA_DA_DOI / QUA_NHIEU_LAN / NGOAI_GIO ở thẻ quà |
+| `ThanhToan.jsx` nhánh quà đặt TRƯỚC `CHUA_CO_PIN` / `CACH_KHONG_KHOP` — đơn quà không mời đặt PIN (soát vòng 2, ca + đột biến ở vòng 3) | `BV-qua-pin-truoc` | thẻ quà CHUA_CO_PIN → "Về Thẻ quà tặng", không "Đặt mã PIN" |
 
 Đột biến: VS-qua-tra-vi, VS-qua-gui-lai, BV-qua-ma-tu-link, VS-qua-luu-may, VS-qua-tu-nhap, VS-qua-tu-tinh, VS-qua-hien-ma-du, BV-qua-khoa-gui, VS-qua-da-nhap-luon,
-VS-qua-ma-bill, VS-qua-theo-doi, BV-qua-dang-xuat, VS-qua-nhan-theo-ban, VS-qua-ma-khoang-trang, VS-qua-loi-400, VS-qua-loi-truoc, VS-qua-menh-gia-cu — 17/17 ĐỎ trên HEAD 5773bb7 (`python3 viec/KH-QUA-1/dot_bien.py` → "TẤT CẢ ĐỘT BIẾN ĐỀU BỊ BẮT").
+VS-qua-ma-bill, VS-qua-theo-doi, BV-qua-dang-xuat, VS-qua-nhan-theo-ban, VS-qua-ma-khoang-trang, VS-qua-loi-400, VS-qua-loi-truoc, BV-qua-pin-truoc, VS-qua-menh-gia-cu — 18/18 ĐỎ trên HEAD b0ba853 (`python3 viec/KH-QUA-1/dot_bien.py` → "TẤT CẢ ĐỘT BIẾN ĐỀU BỊ BẮT").
 Hai đột biến kế hoạch đã chạy, XANH vì TƯƠNG ĐƯƠNG, nên bỏ (thay bằng BV-qua-ma-tu-link):
 - `VS-qua-ma-giam` (`tuyGui = tuy`): App KHÔNG truyền `maGiam` / `vouchers` vào tuyến `thanhtoanqua`, nên thân vẫn không có mã — `tuyGui` là lớp chặn thứ hai.
 - `BV-qua-giu-ma-dia-chi` (bỏ `replaceState` cho `/nhanqua`): bộ điều hướng tự thay địa chỉ bằng đường chuẩn `/nhanqua` (bỏ `?ma=`) nên kết quả như nhau.
@@ -239,3 +240,133 @@ BÀI HỌC:
 - Hồ sơ: bảng Chỗ vá (lối vào `!!mg.dl && !mg.chuaBat`, ô nhập `moNhan`), ghi `thu_KHNAP1` là bài cũ thứ 4 đỏ (sửa ở code 595e770), bỏ dòng "Chặn C1 / C5" cũ.
 - Không làm (ghi lại): ThanhToan ghi mệnh giá mới vào kho `cuaTheQua` — cùng khuôn gói nạp, không phải số dùng để trả tiền.
 - Vòng 2 không thấy lỗi hành vi mới trong `src/`; vẫn soát vòng 3 (vòng cuối theo `so_vong_sua_toi_da`) sau `--day-du` để kiểm phần sửa vòng 2.
+
+## Kết quả `--day-du` (HEAD 5773bb7 — src/ như HEAD cuối)
+- `node kiem_tra_truoc_khi_giao.js --day-du` → **85 đạt · 0 hỏng** (mọi `cong_cu/thu_*.js` xanh, K10 chữ cứng chỉ giảm ✓, dựng app ✓, `dist/` chỉ gọi `/api/kh` + `/api/nd` ✓).
+- Các lần trước: lần 1 (60a32e6) đỏ `thu_KHADMIN2`, `thu_KHDOI1`, `thu_KHKHOP1`; lần 2 (sau 66e84ac) đỏ `thu_KHNAP1` — đã sửa, xem các mục "Sửa sau soát".
+- Sau 5773bb7 chỉ đổi `cong_cu/thu_KHQUA1.js`, `dot_bien.py`, hồ sơ — bài thử chạy riêng xanh (150·0 / 51·0); cổng dưới chạy lại toàn bộ.
+
+## Soát độc lập /ra-soat — vòng 3 (05.12, HEAD lúc soát a8962a2, src/ = 5773bb7) — chép nguyên
+```
+KHÔNG ĐẠT (nhẹ). Vòng 3 không thấy lỗi hành vi nào trong `src/`. Còn đúng một chỗ hở: việc dời nhánh quà lên TRƯỚC `CHUA_CO_PIN` / `CACH_KHONG_KHOP` đổi hành vi ở đường tiền nhưng không có ca thử, không có đột biến, trong khi hồ sơ ghi như đã có. Sửa được bằng 1 ca Chromium + 1 đột biến, hoặc sửa lại câu trong hồ sơ.
+
+Tôi chỉ đọc, không sửa tệp nào, không commit. Lệnh đã chạy ở HEAD a8962a2 (src/ giống hệt 5773bb7, `git diff 5773bb7 HEAD --stat` chỉ có 2 tệp hồ sơ):
+- thu_KHQUA1: 145 đạt · 0 hỏng (Chromium); 51 đạt · 0 hỏng (KHONG_TRINH_DUYET=1, khớp `SỐ CA` 51)
+- thu_KHDOI1: 64·0 (KHONG_TRINH_DUYET=1, khớp `SỐ CA`)
+- thu_KHNAP1: 128·0
+- thu_KHMUA1b: 260·0
+- thu_KHMUA1c: 112·0 (hai bài cũ có `CHUA_CO_PIN` / `CACH_KHONG_KHOP`)
+
+LỖI TÌM ĐƯỢC:
+- src/pages/ThanhToan.jsx:158-162 và viec/KH-QUA-1/trang_thai.md:54 — K3 + K1.
+  - Vòng 2 dời nhánh `cheDoQua && 4xx && code` lên trước `CHUA_CO_PIN` / `CACH_KHONG_KHOP`. Đây là đổi hành vi thật: trước đó, ở thẻ quà mà POS trả `CHUA_CO_PIN` thì hiện nút "Đặt PIN" (dòng 324, `canPin`) cùng nút "Về Thẻ quà tặng"; nay chỉ còn "Về Thẻ quà tặng". `CACH_KHONG_KHOP` nay không còn gọi `toi.taiLai()`.
+  - Không ca thử nào ghim việc này: `grep CHUA_CO_PIN cong_cu/thu_KHQUA1.js` ra rỗng. Đột biến `VS-qua-loi-truoc` (dot_bien.py:37) chỉ kiểm nửa "SAU các mã đã biết". Nếu đặt lại dòng `CHUA_CO_PIN` lên trên nhánh quà thì không bài nào đỏ.
+  - Vậy mà bảng "Chỗ vá → đột biến" (trang_thai.md:54) ghi "nhánh quà đặt SAU mã đã biết … TRƯỚC PIN / ví" và gán cho `VS-qua-loi-truoc`, như thể đã có bài bắt. LUAT §6.1 đòi đỏ trước khi vá.
+  - Rủi ro thực tế thấp: đơn quà chỉ QR (`dungViCho`) nên POS khó trả `CHUA_CO_PIN`.
+  - Cách sửa, chọn một: (a) thêm ca Chromium `kich: [{ st: 400, o: { code: 'CHUA_CO_PIN' } }]` ở `/uudai/thequa/mua?menh=2`, kiểm KHÔNG có nút "Đặt PIN" và CÓ "Về Thẻ quà tặng"; thêm đột biến chuyển `if (e.code === 'CHUA_CO_PIN') datCanPin(true);` lên trước nhánh quà. Hoặc (b) sửa dòng 54 cho đúng: nửa "TRƯỚC PIN" chưa có bài thử.
+
+NGHI NGỜ:
+- thu_KHQUA1.js:446-453 — 3 ca K5 chỉ kiểm phủ định ("KHÔNG có Về Thẻ quà tặng") sau `waitForTimeout(800)`. Không kiểm rằng POST /don đã thật sự gửi (`S.datDon.length === 1`), cũng không kiểm tác động riêng của từng nhánh (lời "Giá vừa đổi", đếm ngược QUA_NHIEU_LAN, `chanPos` của NGOAI_GIO). Nếu bấm trượt hoặc POS giả trả chậm hơn 800 ms, ca sẽ xanh suông. Hiện ca có phân biệt được: đột biến `VS-qua-loi-truoc` đỏ 141·4, khớp 3 ca "Về Thẻ quà" + 1 ca "nút mở lại". Nhưng ca nên kiểm thêm một điều khẳng định.
+- Còn từ vòng 1 và 2, chưa chốt, không phải lỗi mới:
+  - phiếu bản 2 ↔ bản 3 (P2 / P5 / P6, `da_nhap_truoc`, `GIFT_DA_HUY`; luật C4 có thể báo "đã nhận" sai khi thẻ chia cho nhiều người) — phải chốt trước khi gộp;
+  - mã từ link mất nếu đăng nhập trong Zalo / iOS làm tải lại trang.
+
+Kiểm các lỗi vòng 2 đã sửa:
+1. Ca K5 cho mã đã biết — ĐÃ SỬA. Có 7 ca (3 `them` × [1 kiểm + 1 kiểm "không lỗi JS"] + 1 kiểm GIA_DA_DOI), nên 138 → 145 là đúng. Chuỗi gốc của đột biến xuất hiện đúng 1 lần (`grep -c` = 1), nên áp được.
+2. Bằng chứng đột biến cũ hơn HEAD — ĐÃ SỬA. bang_chung_do.txt ghi 17/17 ĐỎ ở 5773bb7, và src/ cùng dot_bien.py không đổi sau commit đó. Bài trên gốc 30·44: +6 so với 27·41 là đúng, vì trên gốc mỗi ca K5 dừng giữa chừng nên chỉ đếm 2 kiểm.
+3. Hồ sơ ViTien (`!!mg.dl && !mg.chuaBat`, `moNhan`) — ĐÃ SỬA (trang_thai.md:52). `thu_KHNAP1` đã được ghi là bài cũ thứ 4 (dòng 154).
+4. Dòng "130/130… 12/12" / "Chặn C1 / C5" — ĐÃ BỎ. Chỉ còn trong lịch sử đã ghi ngày và trong bản chép báo cáo vòng 2.
+5. Chú thích ThanhToan.jsx:56 — ĐÃ SỬA, khớp `dungLayMoi` ở dòng 104.
+
+Trả lời 8 mục:
+1. K3 — Ca K5 mới có bắt việc dời nhánh lên trên các mã đã biết (đột biến đỏ 141·4). Không bắt việc dời quanh PIN / ví (xem LỖI).
+2. K4 — Không có đường song song mới. Bản sửa vòng 2 chỉ đổi thứ tự trong `xuLyLoi`. Nhánh quà vẫn theo khuôn nạp: `laLoiNap` ở datDon.js:140, cùng `datMonLoi`.
+3. K5 — Ở thẻ quà, các luồng đi qua nhánh quà (ThanhToan.jsx:160) là POST /don trả 4xx có `code`, trừ:
+   - `loiGiao` (không có giao), GIA_DA_DOI, QUA_NHIEU_LAN, `NGOAI_GIO` / `QUA_GIO_NHAN_DON` (dòng 44), `MA_THE` / `MA_NAP`, `MA_MON` — các mã này return trước;
+   - `KHONG_BIET` (trước, dòng 183), `CHUA_MO` (không có `status`, datDon.js:13), `MA_PIN` (ném trước, dòng 193; đơn quà luôn QR nên không tới);
+   - `cu && QUA_NHIEU_LAN` → vẫn tới nhánh đếm ngược;
+   - `cu && GIA_DA_DOI` → return trước.
+   Đi vào nhánh quà nay có thêm `CHUA_CO_PIN` / `CACH_KHONG_KHOP` (khoá + "Về Thẻ quà", không mời PIN), cùng 401 / GIFT_* / mã lạ như trước. Chế độ không phải quà không đổi (điều kiện `cheDoQua`; bài MUA1b / MUA1c xanh).
+4. K1 — Hồ sơ khớp code HEAD, trừ dòng 54 (xem LỖI). trang_thai.md chưa ghi kết quả `--day-du` 85·0 ở 5773bb7. Chỉ có tên commit a8962a2 nói "sau --day-du"; nên ghi số cụ thể khi lập báo cáo.
+5. Đường tiền — Không đổi:
+   - App không tự tính tiền; đơn quà chỉ QR; `tuyGui` không có mã giảm;
+   - nhánh lỗi chỉ khoá nút (đi theo hướng an toàn), không xoá / gửi lại gì thêm;
+   - bản ghi "chưa rõ" vẫn xử lý trước `xuLyLoi`.
+6. P1 — Không có `dist/` trong `git diff b2beeec^ HEAD --name-only` (đếm 0).
+7. Nghiệm thu — xem dưới.
+8. Đơn giản — Bản sửa vòng 2 là tối thiểu (dời 2 dòng + 2 dòng chú thích), không thêm code. Phần "code nắn theo bài cũ đọc chữ nguồn" (`khoaTt`, `tuy` / `tuyGui`) vẫn như vòng 1 / 2 đã ghi.
+
+NGHIỆM THU: 9/11 · mục thiếu: K3 (một phần), K4. Cả hai chỉ thiếu vì phiên chính chưa chạy cổng / chưa thử tay, tách khỏi lỗi code.
+- A1–A7 có bằng chứng (ca trong thu_KHQUA1 / thu_KHDOI1, canTuPos 3 cửa, so_anh 390 / 360 / 430 + doi_chieu_demo.md). A3: đường cầu nối hoãn theo C5 đã duyệt.
+- K1: đỏ trên gốc (3·11 / 30·44), xanh ở HEAD (51·0 / 145·0 — tôi đã chạy lại).
+- K2: 17 đột biến, 17/17 ĐỎ ở 5773bb7; có ca K5 cho đường hợp lệ (mua QR, nhập đúng mã, 3 mã đã biết). Thiếu đột biến cho nửa "TRƯỚC PIN" (LỖI ở trên).
+- K3: `--day-du` 85·0 theo lời phiên chính (chưa ghi số vào trang_thai.md), so_anh có. THIẾU: cổng `tinh` + `chay`, `HEAD ĐÃ KIỂM` — phiên chính ghi sau vòng soát này.
+- K4: THIẾU — chờ POS gộp + bật thẻ quà. 1–3 thao tác thử tay (LUAT §6.4) phiên chính sẽ ghi sau.
+
+CHƯA SOÁT ĐƯỢC:
+- Chạy lại bài thử trên gốc; `dot_bien.py`; `--day-du`; `npm test` toàn bộ; `tu_chay/cong.js` — theo dặn.
+- Hành vi POS thật (mã lỗi thật cho đơn gift, có bao giờ trả `CHUA_CO_PIN` cho đơn QR không).
+- Thử tay trên điện thoại / trình duyệt Zalo / App iPhone.
+
+BÀI HỌC:
+- KHOÁ: mỗi lần đổi thứ tự nhánh lỗi ở đường tiền thì đổi hành vi ở CẢ HAI phía. Cần một ca + một đột biến cho mỗi phía, và bảng "Chỗ vá → đột biến" chỉ được gán mỗi đột biến cho đúng phần nó bắt.
+- NGUYÊN TẮC: ca K5 kiểu phủ định ("không hiện X") phải kèm ít nhất một kiểm khẳng định rằng yêu cầu đã gửi và lỗi đã được xử lý (vd đếm POST, lời lỗi hiện ra), để không xanh suông khi bấm trượt hoặc POS giả trả chậm.
+```
+
+## Sửa sau soát vòng 3 (commit b0ba853 — chỉ bài thử + đột biến, src/ không đổi) — hết 3 vòng sửa
+- Chọn cách (a): ca Chromium "thẻ quà: POS trả CHUA_CO_PIN → có "Về Thẻ quà tặng", KHÔNG "Đặt mã PIN", đúng một POST /don"; đột biến `BV-qua-pin-truoc` (đặt lại `CHUA_CO_PIN` lên trên nhánh quà) → ĐỎ 149·1.
+- 3 ca K5 thêm kiểm khẳng định: đúng MỘT POST /don và lời lỗi POS đã hiện (GIA_DA_DOI: nút đặt mở lại) — chờ bằng `doi` thay `waitForTimeout(800)`.
+- Bảng Chỗ vá tách hai dòng: `VS-qua-loi-truoc` (nửa "SAU mã đã biết"), `BV-qua-pin-truoc` (nửa "TRƯỚC PIN").
+- Chạy lại: bài 150·0 (Chromium) / 51·0 (không trình duyệt); trên gốc 31·45 / 3·11; `dot_bien.py` 18/18 ĐỎ ở b0ba853.
+- Đã dùng đủ 3 vòng soát (`so_vong_sua_toi_da`); không mở vòng 4. Phần sửa vòng 3 chỉ là bài thử + đột biến đúng như người soát đề xuất (a), có bằng chứng chạy thật ở trên — chat soát cuối xem lại.
+
+## Thao tác thử tay cho chủ quán (sau khi POS gộp + bật QUA-TANG-1) — K4
+1. Đăng nhập App → Ví → "Thẻ quà tặng" → chọn mệnh giá 100.000 → "Mua thẻ" → màn Thanh toán chỉ có Quét QR (không ví / mã giảm / điểm) → trả bằng app ngân hàng → đơn chuyển "Thẻ quà sẵn sàng" → "Xem thẻ đã mua".
+2. Ở thẻ vừa mua bấm "Chia sẻ" → gửi qua Zalo cho máy khác → máy kia mở link (chưa đăng nhập) → thanh địa chỉ chỉ còn `/nhanqua` (không còn mã) → "Đăng nhập để nhận" → đăng nhập / đăng ký → quay lại đúng màn, ô mã đã điền → bấm "Nhận" → "Đã cộng X vào tài khoản", số dư Ví tăng đúng X.
+3. Trên máy thứ hai, dán lại CÙNG mã (thử thêm dấu cách giữa các nhóm) → bấm "Nhận" → POS báo mã đã dùng (không cộng lần hai).
+
+## Báo cáo 7 mục
+**VIỆC** — KH-QUA-1 Thẻ quà tặng (phiếu bản 2, phương án A mọi mục): mua thẻ bằng QR, Thẻ đã mua + Chia sẻ, nhập mã ở Ví và link `/nhanqua?ma=`, dòng `gift_card` ở lịch sử Ví.
+
+**ĐÃ SỬA** — `src/api.js` (3 cửa), `src/datDon.js`, `src/gio.js`, `src/viTien.js`, `src/App.jsx` (tuyến `thequa` / `thanhtoanqua` / `nhanqua`, mã link), `src/duongDan.js`, `src/pages/TheQua.jsx` (mới), `src/components/NhapMaQua.jsx` (mới),
+`src/pages/ViTien.jsx`, `src/pages/ThanhToan.jsx` (khối nạp dùng chung cho quà, `dungLayMoi`), `src/pages/TheoDoiDon.jsx`, `src/pages/Don.jsx`, `src/giaoDien/the_qua.css` (mới), `src/noiDung/nd/viTien.js` (khoá `gc.*`, công tắc `hien.gc.*` / `hien.vt.*`), `src/noiDung/manNhom.js`,
+`src/kiemKhop/canTuPos.js`, `kiem_tra_truoc_khi_giao.js` (`DA_HEN_POS` +3). Số dòng code: +516 / −70 trên 17 tệp (danh mục nội dung chiếm +83) — trong mức ≤ 600 (1,5 × 400) kế hoạch đã nêu.
+Mọi thứ mới có khoá + `data-nd`, sửa được ở /admin; mục mới tới được ở /admin: Đi tới màn (`thequa`, `thanhtoanqua`, `nhanqua`) → Chữ của màn này / Tìm chữ (bài `thu_KHADMIN2` xanh).
+
+**BÀI THỬ** — mới `cong_cu/thu_KHQUA1.js`: gốc 3·11 (không trình duyệt) / 31·45 (Chromium) → đã vá 51·0 / 150·0. Bài cũ sửa `cong_cu/thu_KHDOI1.js` (K8 6 → 9 cửa): gốc 63·1 → 64·0 / 182·0.
+18 đột biến, 18/18 ĐỎ. `--day-du` 85·0 (5773bb7). Cổng: xem mục dưới.
+Nghiệm thu, từng mục:
+- A1 có — ca "A1 api.js ×3", "DA_HEN_POS 3 cửa / giữ cửa cũ" (thu_KHQUA1), K8 9 cửa (thu_KHDOI1).
+- A2 có — ca "A2 thân bao-gia / POST /don không pin / ma_giam / vouchers", "Quét QR · 200.000đ dù ví đủ", "bấm đúp → MỘT POST", dungViCho; đột biến VS-qua-tra-vi.
+- A3 có — ca "4 thẻ đã mua", Chia sẻ chỉ `chua_nhap`, chiaSeQua ×6, navigator.share đúng link; cầu nối iPhone hoãn theo C5 (Phát hiện).
+- A4 có — /nhanqua xoá `?ma=`, ô điền sẵn trước / sau đăng nhập, không POST khi chưa bấm, bấm hai lần → một POST, 4 mã lỗi, chưa rõ không tự gửi lại, 401 ở lại, mã có dấu cách, kho trình duyệt không chứa mã.
+- A5 có — "nhanLoaiVi", "dòng gift_card → Nhận thẻ quà tặng, +120.000đ".
+- A6 có — "A6 canTuPos ×2" + 3 dòng `co:false` `viec_pos: 'QUA-TANG-1'`.
+- A7 có — `so_anh/` 390 / 360 / 430 (demo, App, lech_*) + `doi_chieu_demo.md`.
+- K1 có — đỏ trên gốc / xanh sau vá như trên, chạy cả `KHONG_TRINH_DUYET=1`.
+- K2 có — 18 đột biến VS / BV, 18/18 ĐỎ; ca K5 đường hợp lệ (mua QR khi quán đóng, nhập đúng mã, mã đã biết GIA_DA_DOI / QUA_NHIEU_LAN / NGOAI_GIO).
+- K3 có — `--day-du` 85·0; cổng `chay` (mục dưới); `HEAD ĐÃ KIỂM` ở cuối tệp.
+- K4 THIẾU (chờ POS) — 3 thao tác thử tay ghi ở trên; máy không thử được trên điện thoại thật.
+
+**ĐÃ RÀ K4** — grep `laNap|laDonChiNap|cheDoNap|coDoUong|dungViCho|monDatLai|tenGui|laThe(|laDonChiThe`: ~25 dòng / 7 tệp; nhánh `gift` có ở gio.js, datDon.js, ThanhToan.jsx, TheoDoiDon.jsx, Don.jsx; không cần ở baoDonXong.js, boDongDaGui, `dongNapCuaDon`, sw.js.
+Khuôn lấy dữ liệu: Thanh toán lấy mệnh giá MỚI như gói nạp (`dungLayMoi` dùng chung).
+
+**CHƯA KIỂM** — POS thật (QUA-TANG-1 chưa gộp): mã lỗi thật cho đơn gift, 404 khi chưa bật, P1–P7; phiếu bản 3 / bản trả lời POS 05.12 (không có trong kho — xem `## Câu hỏi`). Thử tay điện thoại, trình duyệt Zalo, App iPhone (Chia sẻ đi `navigator.share`).
+Mã từ link mất nếu đăng nhập làm tải lại trang (Zalo / iOS) — chưa thử được. Luật C4 có thể báo "đã nhận" sai khi một thẻ chia cho nhiều người (bản 3 P6 chữa).
+
+**GIT** — nhánh `viec/KH-QUA-1`, mọi commit đã push; không gộp, không PR. Mốc `b2beeec`.
+
+**BÀI HỌC** — xem mục `## Bài học`.
+
+## Bài học
+| Sự cố | Ngăn | Việc / đề xuất |
+|---|---|---|
+| 4 bài CŨ đỏ vì đọc CHỮ NGUỒN (regex): `thu_KHVC2.js:134`, `thu_KHUI3d.js:82`, `thu_KHXEM1.js:121`, `thu_KHADMIN2.js` (bảng `TEP_MAN` viết tay, `'qr.phu'`) → code phải viết vòng (`tuy`/`tuyGui`, `khoaTt`, if/else `donPhien`) | **KHOÁ** (đề xuất, ngoài Phạm vi việc này) | Việc sau: chuyển 4 bài sang kiểm hành vi (gọi hàm / Chromium); `thu_KHADMIN2` suy `TEP_MAN` từ `App.jsx` thay bảng tay. Ca đỏ: thêm tuyến mới dùng lại màn cũ (như `thanhtoanqua` → ThanhToan) mà không sửa bài → hiện ĐỎ oan. Luật soát: "commit sửa code chỉ để khớp regex bài cũ → sửa bài". |
+| `thu_KHDOI1` ghim `DA_HEN_POS` ĐÚNG 6 cửa, trái phiếu A1 (thêm 3) — chỉ lộ ở `--day-du` | **NGUYÊN TẮC** (đề xuất `KHUON_LOI.md` K11) | "Đã gây: KH-QUA-1. Dấu hiệu: phiếu thêm cửa `DA_HEN_POS`. Chặn: phiếu ghi `thu_KHDOI1.js` vào Phạm vi + sửa ca K8 trong cùng việc." |
+| Soát vòng 1: NHẬN thẻ (khách đã trả tiền) bị gắn vào danh sách đang BÁN; Thanh toán quà đọc kho chung trong khi khuôn nạp lấy mới | **NGUYÊN TẮC** (đề xuất `KHUON_LOI.md`) + **KHOÁ** (đã làm: ca rỗng / 503, đột biến VS-qua-nhan-theo-ban, VS-qua-menh-gia-cu) | "Đã gây: KH-QUA-1 vòng 1. Dấu hiệu: điều kiện hiện phần nhận / dùng đọc danh sách bán; đường song song chép giao diện mà không chép cách lấy dữ liệu. Chặn: ca POS rỗng / 5xx vẫn nhận; chép cả cách lấy dữ liệu của khuôn gốc." |
+| Nhánh bắt "mọi 4xx có code" ở đường tiền: thiếu ca K5 cho mã đã biết (vòng 2) và cho phía "trước PIN" (vòng 3) | **KHOÁ** (đã làm: 4 ca + VS-qua-loi-truoc, BV-qua-pin-truoc) | Nguyên tắc kèm: đổi thứ tự nhánh lỗi thì mỗi phía một ca + một đột biến; ca phủ định phải có kiểm khẳng định (đếm POST, lời lỗi). |
+| Sửa code "nhỏ" (595e770) mà không chạy lại đột biến / không sửa hồ sơ, chú thích | **KHOÁ** (đề xuất, `tu_chay/` đóng băng) | Cổng so commit ghi trong `bang_chung_do.txt` (dòng đột biến) với commit cuối đổi `src/`; lệch → ✗. |
+| `BV-qua-khoa-gui` xanh lần đầu: `.btn-disabled{pointer-events:none}` chặn bấm đúp trước khi tới khoá gửi | **KHOÁ** (đã làm trong bài: `element.click()` ×2 + POS giả chậm 300 ms) | Bài thử khoá gửi các việc sau dùng cùng cách. |
+| 2 đột biến kế hoạch TƯƠNG ĐƯƠNG (VS-qua-ma-giam, BV-qua-giu-ma-dia-chi) | **BỎ** | Đã thay bằng đột biến có nghĩa; ghi lý do. |
+| Phiếu đổi bản giữa chừng (bản 3 lên origin rồi bị gỡ) → nhánh lệch, máy dừng; tệp trả lời POS bản 3 không có trong kho | **NGUYÊN TẮC** (quy trình cho chat App KH) | Đẩy phiếu mới kèm mọi tệp nó dẫn; gỡ phiếu thì ghi một dòng lý do. Máy: câu hỏi bản 2 ↔ bản 3 vẫn mở ở `## Câu hỏi`. |
+| Người gác chặn: `$'…'`, lệnh script ghép (`;` / hai `node`), tệp có cụm bí mật chưa commit, chữ cụm bí mật trong heredoc, `git add` thư mục, `until` / `pgrep` / `gh`, `merge` / `fetch main` | **BỎ** | Luật đã rõ trong skill; lỗi do máy viết lệnh, đã làm theo hướng dẫn. |
