@@ -74,7 +74,7 @@ const CHU_MAY = ['anh', 'chị', 'cô', 'chú', 'bác', 'em', 'bạn']; // XUNG_
   const chuyenMon = ['tn.the', 'tnl.cauHoi', 'tnk.the', 'tnk.diem'];
   k('A2 nội dung chuyên môn trắc nghiệm (9 thể, câu hỏi, cách chấm, lời khuyên) là mục KHOÁ tutinh + chỉ đường "thay bằng bản trắc nghiệm mới"', chuyenMon.every((x) => theo.get(x)?.khoaBoi === 'tutinh' && /chuyên môn.*bản trắc nghiệm mới/.test(theo.get(x).chiDuong))
     && theo.get('tk.tracNghiem.kq')?.khoaBoi === 'tutinh' && theo.get('tnk.mon')?.khoaBoi === 'tutinh');
-  k('A2 src/tracNghiem.js, tracNghiem.json, tracNghiemMenu.json KHÔNG đổi (số chữ cứng tracNghiem.js còn 62; json còn đủ 62 câu = 60 mỗi giới)', ((H) => H && H.docNo(GOC)['src/tracNghiem.js'] === 62 && H.demChuCung(doc('src/tracNghiem.js')) === 62)((() => { try { return require(tep('cong_cu/ha_no_chu.js')); } catch { return null; } })())
+  k('A2 src/tracNghiem.js, tracNghiem.json, tracNghiemMenu.json KHÔNG đổi (số chữ cứng tracNghiem.js còn 60 — KH-TN-1 bản 2 bỏ dòng "Tình trạng đặc biệt"; json còn đủ 62 câu = 60 mỗi giới)', ((H) => H && H.docNo(GOC)['src/tracNghiem.js'] === 60 && H.demChuCung(doc('src/tracNghiem.js')) === 60)((() => { try { return require(tep('cong_cu/ha_no_chu.js')); } catch { return null; } })())
     && JSON.parse(doc('src/noiDung/tracNghiem.json')).questions.length === 62);
   // macDinh = chữ đang chạy (chép nguyên từ mã cũ) — mẫu tay
   const GOC_CHU = {
@@ -108,8 +108,9 @@ const CHU_MAY = ['anh', 'chị', 'cô', 'chú', 'bác', 'em', 'bạn']; // XUNG_
   const thieu = [];
   // KH-THE-2 bỏ thẻ hạng cũ ở Ưu đãi (bảng mọi hạng, dòng gói "N tháng — giá", "% món thường", "Thẻ hết hạn:") — các chữ chỉ thuộc thẻ đó không còn trong danh mục
   const BO_THE2 = [' · nhóm đặc biệt ', '% món thường', 'Thẻ hết hạn:', '— giảm', ' tháng — '];
+  const BO_TN1 = ['Hai câu cuối', 'Câu an toàn', 'Bạn có đang ở tình trạng nào dưới đây không?', 'Chọn tất cả ô đúng với bạn. Không có thì bỏ trống.', '. Gợi ý chỉ nên dùng thức uống tính bình', 'Vì bạn đang có tình trạng đặc biệt', 'Gợi ý tạm thời']; // KH-TN-1 bản 2 (chủ quán 05.12): bỏ cảnh báo an toàn + câu hỏi tình trạng đặc biệt; "Hai câu cuối" → "Câu cuối"; "Gợi ý tạm thời" → "Thể tham khảo"
   const BO_MK1 = ['Nhận mã đăng nhập qua Zalo']; // KH-MK-1 bỏ bước 1 "SĐT → mã": bước 1 là mật khẩu, nút "Nhận mã qua Zalo" (dn.mk.zalo)
-  for (const [f, ds] of Object.entries(gocJson)) for (const s of ds) { if (f === 'src/noiDung/dangNhap.js' && CHU_MAY.includes(s)) continue; if (['src/pages/UuDai.jsx', 'src/giaHang.js'].includes(f) && BO_THE2.includes(s)) continue; if (f === 'src/noiDung/dangNhap.js' && BO_MK1.includes(s)) continue; if (!kho.includes(s.trim())) thieu.push(`${f}: ${s.slice(0, 50)}`); }
+  for (const [f, ds] of Object.entries(gocJson)) for (const s of ds) { if (f === 'src/noiDung/dangNhap.js' && CHU_MAY.includes(s)) continue; if (['src/pages/UuDai.jsx', 'src/giaHang.js'].includes(f) && BO_THE2.includes(s)) continue; if (f === 'src/noiDung/dangNhap.js' && BO_MK1.includes(s)) continue; if (f === 'src/noiDung/tracNghiemChu.js' && BO_TN1.some((x) => s.trim().startsWith(x))) continue; if (!kho.includes(s.trim())) thieu.push(`${f}: ${s.slice(0, 50)}`); }
   const tongGoc = Object.values(gocJson).reduce((a, b) => a + b.length, 0);
   k(`A1 mọi chữ có dấu của 17 tệp A1 ở bản trước việc (${tongGoc} chuỗi) còn trong danh mục (trừ 7 chữ xưng hô của mã gửi POS)`, tongGoc > 200 && thieu.length === 0, thieu.slice(0, 6).join(' | '));
 
