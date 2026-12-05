@@ -71,8 +71,9 @@ const NHOM = 'Trang /tai (mã QR hoá đơn)';
   const ap = code('src/App.jsx'), tai = code('src/pages/TaiApp.jsx'), cs = code('src/caiApp.js');
   const khoiMa = (/function docVaXoaMaTrenDiaChi\(\) \{[\s\S]*?\n\}/.exec(ap) || [''])[0];
   const dangDoc = /docMaTuDiaChi\(|URLSearchParams|searchParams|\.(?:get|has)\(\s*['"]ma['"]\s*\)/;
-  const ngoai = lietKe('src').filter((f) => /\.(js|jsx)$/.test(f) && !/^src[\\/](maBill\.js|App\.jsx)$/.test(f.replace(/\\/g, '/')) && !/^src[\\/]noiDung[\\/]/.test(f)).filter((f) => /docMaTuDiaChi\(|\.(?:get|has)\(\s*['"]ma['"]\s*\)/.test(code(f)));
-  k('A1 `docMaTuDiaChi(` gọi đúng MỘT lần, ở App.jsx; không tệp nào khác trong src/ đọc tham số ma của địa chỉ', (ap.match(/docMaTuDiaChi\(/g) || []).length === 1 && ngoai.length === 0, ngoai.join(','));
+  const ngoai = lietKe('src').filter((f) => /\.(js|jsx)$/.test(f) && !/^src[\\/](maBill\.js|App\.jsx|luongDangNhap\.js)$/.test(f.replace(/\\/g, '/')) && !/^src[\\/]noiDung[\\/]/.test(f)).filter((f) => /docMaTuDiaChi\(|\.(?:get|has)\(\s*['"]ma['"]\s*\)/.test(code(f)));
+  // luongDangNhap.js được miễn: KH-GT-1 docMaLinkMoi đọc MÃ GIỚI THIỆU của link /moi (không phải mã hoá đơn) — chat gộp 05.12.
+  k('A1 `docMaTuDiaChi(` chỉ ở App.jsx — đúng HAI chỗ: địa chỉ lúc mở trang + moDuongKhung của App iPhone (KH-IOS-WEB-1, gộp 05.12); không tệp nào khác trong src/ đọc tham số ma của địa chỉ', (ap.match(/docMaTuDiaChi\(/g) || []).length === 2 && ngoai.length === 0, ngoai.join(','));
   k('A1 App.jsx: docVaXoaMaTrenDiaChi vẫn xoá ?ma= bằng replaceState và có nhánh /tai (ở lại /tai, không đẩy sang /uudai)', /replaceState/.test(khoiMa) && /'\/tai'/.test(khoiMa) && /'\/uudai'/.test(khoiMa), khoiMa.slice(0, 200));
   k('A1/D2 App.jsx: nhánh /tai vẫn xoá mã khỏi thanh địa chỉ — dựng đích bằng boMaKhoiDiaChi (không ghép window.location.search nguyên)', /'\/tai'\s*\+\s*boMaKhoiDiaChi\(/.test(khoiMa) && !/'\/tai'\s*\+\s*window\.location\.search/.test(khoiMa));
   const luuMa = lietKe('src').filter((f) => /\.(js|jsx)$/.test(f)).filter((f) => /(?:localStorage|sessionStorage|document\.cookie)[^;\n]*\b(?:MA_TU_LINK|maCho|maSan|docMaTuDiaChi)\b|\b(?:MA_TU_LINK|maCho|maSan|docMaTuDiaChi)\b[^;\n]*(?:localStorage|sessionStorage|document\.cookie)/.test(code(f)));

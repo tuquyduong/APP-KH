@@ -50,7 +50,7 @@ const DA_MUA = [
     const kt = docTho('kiem_tra_truoc_khi_giao.js'), hen = /const DA_HEN_POS = \[([^\]]*)\]/.exec(kt);
     const ds = hen ? [...hen[1].matchAll(/'([^']+)'/g)].map((m) => m[1]) : [];
     k('A1 DA_HEN_POS có 3 cửa thẻ quà', ['GET /gift-card', 'GET /gift-card/da-mua', 'POST /gift-card/nhap'].every((c) => ds.includes(c)), ds.join(', '));
-    k('A1 DA_HEN_POS giữ nguyên các cửa cũ (chỉ thêm)', ['GET /kho-qua', 'POST /doi-diem', 'GET /qua-cua-toi', 'GET /toi/truoc-khi-xoa', 'POST /toi/xoa-tai-khoan', 'POST /toi/dong-y'].every((c) => ds.includes(c)));
+    k('A1 DA_HEN_POS giữ nguyên các cửa cũ (chỉ thêm; 3 cửa DOI-DIEM-1 đã gỡ ở KH-DOI-2 — gộp 05.12)', ['GET /toi/truoc-khi-xoa', 'POST /toi/xoa-tai-khoan', 'POST /toi/dong-y'].every((c) => ds.includes(c)));
   });
 
   await thu('A6', async () => {
