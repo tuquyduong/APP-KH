@@ -1,0 +1,21 @@
+KH-TAI-1 — bằng chứng bài thử ĐỎ trên code gốc, XANH sau khi vá
+
+Bài thử: cong_cu/thu_KHTAI1.js (mới). Code gốc = HEAD feb3457 (đã gộp main có KH-CAI-1; chưa có trang /tai, nhanhTai, laKhungIphone, tai_app.css, danh mục tai.*). Gốc dựng bằng `git archive HEAD` vào thư mục nháp, chạy đúng bản bài thử cuối.
+
+[1] Chạy trên code GỐC:
+  KHONG_TRINH_DUYET=1 node cong_cu/thu_KHTAI1.js  →  3 đạt · 26 hỏng    (ĐỎ)
+  có Playwright, đủ ca trình duyệt                  →  14 đạt · 51 hỏng   (ĐỎ)
+  (Ca "đạt" trên gốc là ca chỉ cần đường dẫn / mã cũ còn nguyên: /cai-app, /uudai, /trangchu không đổi; `docMaTuDiaChi(` gọi đúng một lần; danh mục cũ hợp lệ; trong App iPhone / máy tính không có lời mời.)
+
+[2] Chạy trên code ĐÃ VÁ (HEAD của nhánh):
+  KHONG_TRINH_DUYET=1 node cong_cu/thu_KHTAI1.js  →  29 đạt · 0 hỏng    (XANH)
+  có Playwright, đủ ca trình duyệt                  →  71 đạt · 0 hỏng    (XANH)
+
+[3] Đột biến tay (viec/KH-TAI-1/dot_bien_tay.js --trinh-duyet): đối chứng XANH (29 và 71), 14/14 đột biến bị bắt, "TẤT CẢ ĐỘT BIẾN BỊ BẮT" (7 hàm thuần / đọc nguồn + 7 trình duyệt).
+  VS-DOC-MA-BANG-HAM-RIENG (27/2 hỏng) · VS-LUU-MA-VAO-LOCALSTORAGE (28/1) · VS-TRONG-APP-IPHONE-VAN-MOI-TAI (27/2) · VS-IPAD-GIA-UA-MAC-KHONG-NHAN (28/1) · VS-LINK-APP-STORE-KHONG-CHOT-DANG (28/1) · BV-BO-MA-KHOI-MAC-CHO (28/1) · BV-BO-CONG-TAT-KHOI-MA (27/2)
+  VS-GIU-MA-TREN-DIA-CHI (68/3) · BV-TAI-BI-DAY-SANG-UUDAI (43/22) · VS-IPHONE-CO-LINK-KHONG-HIEN-MA (60/9) · VS-NUT-CAI-VIET-LAI-KHONG-QUA-CHAMVAO (69/2) · VS-SAO-CHEP-BAO-XONG-KHI-LOI (69/2) · VS-TRONG-APP-THEM-LICH-SU (68/3) · VS-NUT-WEB-KHONG-QUA-MA (68/3)
+
+[4] Soát kế hoạch (agent phụ chỉ đọc) bắt thêm 4 điều TRƯỚC khi viết code, đã sửa: (a) thu_KHUI3d.js:82 đòi nguyên cụm `'/uudai' + boMaKhoiDiaChi` ở App.jsx → giữ cụm đó, không sửa bài cũ; (b) thu_KHCAI1.js:160 đòi mọi lớp trong cai_app.css bắt đầu `.cai-` → CSS riêng tai_app.css; (c) dùng docDuongDan(...).trang === 'tai' (nhận /Tai/); (d) iPadOS giả UA Mac → thêm chamDuoc vào laKhungIphone.
+[5] Bài thử cũ: `npm test` (KHONG_TRINH_DUYET=1) không bài cũ nào đỏ sau khi vá (không sửa bài cũ nào → không cần `## Bài thử cũ sửa`).
+
+SỐ CA cong_cu/thu_KHTAI1.js: 29
