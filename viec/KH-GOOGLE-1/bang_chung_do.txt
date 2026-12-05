@@ -10,4 +10,7 @@ Bài thử cong_cu/thu_KHGOOGLE1.js chạy trên code GỐC (commit d856b47: ch�
 3 đạt · 19 hỏng
 
 Sau khi vá (commit cada97c): KHONG_TRINH_DUYET=1 → 23 đạt · 0 hỏng; có Chromium (máy làm việc) → 70 đạt · 0 hỏng.
-SỐ CA thu_KHGOOGLE1: 23
+Sau sửa vòng soát 1 (commit a3a6f62, thêm 2 ca tĩnh + 1 ca Chromium "popup-chan"): KHONG_TRINH_DUYET=1 → 25 đạt · 0 hỏng; có Chromium → 76 đạt · 0 hỏng.
+SỐ CA thu_KHGOOGLE1: 25
+
+Bài cũ cong_cu/thu_KHND3c.js sửa 2 chỗ (thêm 'src/components/TheDanhGia.jsx' vào DUNG_TEP; thêm 'hien.tk.danhGia' vào KHONG_GAN — như 'hien.ud.the'): không thêm ca mới, chỉ khai danh sách tệp / khoá cho khoá mới (bài này chưa chạy lại trên code gốc — mã gốc không có khoá mới nên không có gì để đỏ). Trên code đã vá nhưng CHƯA sửa bài: 78 đạt · 2 hỏng (D1: khoá mới của taiKhoan.js chưa thấy chỗ dùng; rồi 79 · 1 sau khi thêm tệp); sau sửa đủ hai chỗ: 80 đạt · 0 hỏng.
