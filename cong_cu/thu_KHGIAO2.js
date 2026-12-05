@@ -202,9 +202,13 @@ async function trinhDuyet(pw) {
       k(`F1 [${rong}] không tràn ngang`, !(await tranNgang(t)));
       await chup(t, `khoa-sai_${rong}`);
       if (rong !== 390) return;
+      S.ghiBg = []; // chỉ đếm báo giá SAU khi bấm nút (soát vòng 3: nhật ký cũ làm ca xanh giả)
       await t.locator('.gh-ve-quay').click();
       await sanSang(t);
-      k('A3 bấm "Nhận tại quầy" → chọn Lấy tại quầy, khối giao đóng, báo giá lại theo tại quầy và trả được; không báo giá giao nào được gửi', /Lấy tại quầy/.test(await chu(t, '#checkout .mode-opt.active')) && (await t.locator('.gh-khoi').count()) === 0 && (S.ghiBg || []).length > 0 && (S.ghiBg || []).every((x) => x && x.cach_nhan !== 'giao'), J((S.ghiBg || []).map((x) => x && x.cach_nhan)));
+      k('A3 bấm "Nhận tại quầy" → chọn Lấy tại quầy, khối giao đóng, báo giá lại theo tại quầy và trả được; không báo giá giao nào được gửi', /Lấy tại quầy/.test(await chu(t, '#checkout .mode-opt.active')) && (await t.locator('.gh-khoi').count()) === 0 && S.ghiBg.length > 0 && S.ghiBg.every((x) => x && x.cach_nhan === 'tai_quan'), J(S.ghiBg.map((x) => x && x.cach_nhan)));
+      await t.locator('#checkout .mode-opt', { hasText: 'Giao tận nơi' }).click(); // chọn lại Giao: câu "tạm ngưng" của lần trước KHÔNG được treo lại
+      await doi(t, async () => (await t.locator('.gh-khoi').count()) === 1);
+      k('A3 (soát vòng 3) chuyển sang quầy rồi chọn lại Giao → khối giao sạch: không còn câu "tạm ngưng", không nút Nhận tại quầy', (await t.locator('.gh-loi').count()) === 0 && (await t.locator('.gh-ve-quay').count()) === 0, await van(t, '.gh-khoi'));
     });
   }
   them('loi-ahamove-loi-390', { rong: 390, S0: { vi: [], loiPhi: { st: 502, o: { error: 'Lời POS AHAMOVE_LOI', code: 'AHAMOVE_LOI' } } } }, async ({ t }) => {
