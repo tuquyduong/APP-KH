@@ -24,7 +24,7 @@ const DS = [
   // trừ hai lần: lấy phí ĐÃ trừ mã làm "phí gốc" rồi trừ tiếp ở dòng Mã Ahamove
   ['VS-TRU-HAI-LAN', [[D, '{ phi: d.phi_giao, sau:', '{ phi: d.phi_giao - g.filter(laGiamPhiGiao).reduce((a, x) => a + x.soTien, 0), sau:']]],
   ['VS-TU-SAP-DONG-GIAM', [[D, 'sau: g.filter(laGiamPhiGiao) }', 'sau: g.filter(laGiamPhiGiao).sort((a, b) => b.loai.localeCompare(a.loai)) }']]],
-  ['VS-DOAN-PHI-GOC-KHI-THIEU', [[D, '&& so(d.phi_giao) ? {', '? {']]],
+  ['VS-DOAN-PHI-GOC-KHI-THIEU', [[D, ' && so(d.phi_giao) && d.phi_giao > 0 ? {', ' ? {']]],
   ['VS-VE-MA-0-DONG', [[D, " && !(g.loai === 'ma_ahamove' && g.so_tien <= 0)", '']]],
   ['VS-VOUCHER-SHIP-KHONG-SAU-PHI', [[D, " || g.loai === 'voucher_ship')", ')']]],
   ['BV-DON-KHONG-DOC-TIEN-GIAO', [[D, '    tienGiao: tienGiaoDon(d),', '    tienGiao: null,']]],
