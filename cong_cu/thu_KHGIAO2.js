@@ -3,7 +3,8 @@
 // App KHÔNG tự trừ, KHÔNG tính lại `tong`, KHÔNG hiện mã; thứ tự: Phí giao (gốc) → Mã Ahamove → voucher ship (mảng POS, không tự sắp).
 // Phần 1: hàm thuần + đọc nguồn + danh mục + canTuPos · Phần 2: App thật trong Chromium 360 · 390 · 430 (máy giả của thu_KHMUA1b.js; bài này đè /giao/*, /gio/bao-gia, /toi, /don/:ma).
 // KHONG_TRINH_DUYET=1 hoặc không có Playwright → phần 2 BỎ QUA (không tính hỏng). Chạy: node cong_cu/thu_KHGIAO2.js → dòng cuối "n đạt · m hỏng".
-// Chưa kiểm ở đây (CHỜ file ngoài phạm vi vào phiếu): AHAMOVE_KHOA_SAI + nút Lấy tại quầy (A3), dòng nhỏ "Mã Ahamove của quán giảm X" ở báo phí (mục 4) — xem trang_thai.md › Câu hỏi.
+// Bản 3 (phiếu thêm giaoHang.js, KhoiGiao.jsx): AHAMOVE_KHOA_SAI (502 ở báo phí) → câu của App (sửa được ở /admin) + nút "Nhận tại quầy" có sẵn (A3);
+// báo phí có `giam_ma_ahamove` > 0 → dòng nhỏ "Mã Ahamove của quán giảm X" (mục 4) — App chỉ HIỆN, không trừ vào `phi`.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -87,7 +88,27 @@ const HoaDon = () => [{ loai: 'mon', trai: 'Trà Lục Bảo x2', phai: '60.000�
   k('A5 kiemDanhMuc sạch (khoá mới đủ khuôn, không trùng)', ND.kiemDanhMuc(IDX.DANH_MUC).length === 0, ND.kiemDanhMuc(IDX.DANH_MUC).slice(0, 3).join(' | '));
   k('Cấm: không chữ "nợ" ở mục mới', !/\bnợ\b/i.test(String((DM['giam.maAhamove'] || {}).macDinh)));
 
+  // ── Bản 3: mục 1 + A3 (AHAMOVE_KHOA_SAI), mục 4 (giam_ma_ahamove ở báo phí) ──
+  const GH = await nap('src/giaoHang.js');
+  const BAO_PHI = (them = {}) => ({ success: true, ma_bao_phi: 'BP1', phi: 18000, km: 3.2, het_han: '2026-10-30T21:00:00', dia_chi: '12 nguyen hue q1', dia_chi_ahamove: AHA, can_xac_nhan: true, ...them });
+  await thu('A3 viecLoiGiao: AHAMOVE_KHOA_SAI → "quay" (mời Nhận tại quầy); lỗi cũ giữ nguyên (AHAMOVE_LOI / AHAMOVE_PHI_0 "tinhLai", QUA_KHOANG_CACH "quay"), mã lạ ""', () => [
+    GH.viecLoiGiao('AHAMOVE_KHOA_SAI') === 'quay' && GH.viecLoiGiao('AHAMOVE_LOI') === 'tinhLai' && GH.viecLoiGiao('AHAMOVE_PHI_0') === 'tinhLai' && GH.viecLoiGiao('QUA_KHOANG_CACH') === 'quay' && GH.viecLoiGiao('MA_LA') === '',
+    J(['AHAMOVE_KHOA_SAI', 'AHAMOVE_LOI'].map(GH.viecLoiGiao))]);
+  await thu('mục 4 docBaoPhi.giamMaAhamove: số > 0 → giữ nguyên; null / 0 / âm / chuỗi / thiếu → null; các trường cũ không đổi', () => {
+    const g = (v) => GH.docBaoPhi(BAO_PHI(v === undefined ? {} : { giam_ma_ahamove: v }));
+    const a = g(5000), cu = GH.docBaoPhi(BAO_PHI());
+    return [!!a && a.giamMaAhamove === 5000 && a.phi === 18000 && a.ma === 'BP1' && a.km === 3.2 && [null, 0, -5, '5000', undefined].every((v) => g(v).giamMaAhamove === null) && !!cu && cu.giamMaAhamove === null && cu.phi === 18000, J([a, cu])];
+  });
+  const MUC_CHU = (kh, mac) => !!DM[kh] && DM[kh].loai === 'chu' && !DM[kh].khoaBoi && DM[kh].macDinh === mac;
+  k('A5 danh mục: loi.AHAMOVE_KHOA_SAI là mục chữ SỬA ĐƯỢC, mặc định = câu của phiếu (khớp tên tuỳ chọn "Lấy tại quầy" ở Thanh toán)', MUC_CHU('loi.AHAMOVE_KHOA_SAI', 'Giao hàng đang tạm ngưng, quán đang xử lý — bạn có thể chọn Lấy tại quầy'), J(DM['loi.AHAMOVE_KHOA_SAI']));
+  k('A5 danh mục: gh.phi.giamMa là mục chữ SỬA ĐƯỢC có chỗ điền {so}; nd() điền đúng số', MUC_CHU('gh.phi.giamMa', 'Mã Ahamove của quán giảm {so}') && ND.nd('gh.phi.giamMa', { so: '5.000đ' }) === 'Mã Ahamove của quán giảm 5.000đ', String(DM['gh.phi.giamMa'] && DM['gh.phi.giamMa'].macDinh));
+  k('Cấm: không chữ "nợ" ở mục mới (bản 3)', !/\bnợ\b/i.test(String((DM['loi.AHAMOVE_KHOA_SAI'] || {}).macDinh) + String((DM['gh.phi.giamMa'] || {}).macDinh)));
+
   // ── đọc nguồn ──
+  const kg = boChuThich(docTho('src/components/KhoiGiao.jsx'));
+  k("A3 KhoiGiao.nhanLoi: AHAMOVE_KHOA_SAI hiện câu CỦA APP (nd('loi.AHAMOVE_KHOA_SAI')), không phải e.message của POS; nút Nhận tại quầy dùng gh.veQuay có sẵn (không khoá chữ mới)", /e\.code === 'AHAMOVE_KHOA_SAI'[^;]*nd\('loi\.AHAMOVE_KHOA_SAI'\)/.test(kg) && /viec === 'quay' && <Chu k="gh\.veQuay"/.test(kg), '');
+  k('mục 4 KhoiGiao: dòng nhỏ giamMaAhamove đứng trong hộp .gh-phi, có data-nd gh.phi.giamMa, chỉ khi số > 0; App không trừ (không "bp.phi - …")',
+    /bp\.giamMaAhamove\s*&&[^]*?ndDau\('gh\.phi\.giamMa'\)/.test(kg) && !/bp\.phi\s*-\s*bp\.giamMaAhamove|giamMaAhamove\s*-/.test(kg + boChuThich(docTho('src/giaoHang.js'))), '');
   const gh = boChuThich(docTho('src/pages/GioHang.jsx')), dd = boChuThich(docTho('src/datDon.js'));
   const iTruoc = gh.indexOf('!laGiamPhiGiao'), iPhi = gh.indexOf('bg.phiGiao > 0'), iSau = gh.indexOf('.filter(laGiamPhiGiao)');
   k('A1 BangTien: dòng giảm trước phí → dòng Phí giao → dòng giảm phí giao (đúng thứ tự trong mã nguồn)', iTruoc > 0 && iPhi > iTruoc && iSau > iPhi, `${iTruoc} ${iPhi} ${iSau}`);
@@ -115,9 +136,11 @@ async function trinhDuyet(pw) {
   const datDe = async ({ ctx, S }) => {
     await ctx.route(/\/api\/kh\/giao\/cai-dat$/, (r) => json(r, 200, CAI_DAT));
     await ctx.route(/\/api\/kh\/giao\/dia-chi/, (r) => json(r, 200, { success: true, goi_y: true, data: [] }));
-    await ctx.route(/\/api\/kh\/giao\/bao-phi$/, (r) => json(r, 200, BP('BP1')));
+    // S.loiPhi = { st, o }: báo phí trả lỗi (bản 3); S.bpThem = trường thêm của báo phí (vd giam_ma_ahamove).
+    await ctx.route(/\/api\/kh\/giao\/bao-phi$/, (r) => (S.loiPhi ? json(r, S.loiPhi.st, S.loiPhi.o) : json(r, 200, { ...BP('BP1'), ...(S.bpThem || {}) })));
     await ctx.route(/\/api\/kh\/gio\/bao-gia$/, (r) => {
       let than = null; try { than = JSON.parse(r.request().postData()); } catch { /* */ }
+      (S.ghiBg = S.ghiBg || []).push(than);
       const giao = than && than.cach_nhan === 'giao';
       return json(r, 200, { success: true, dong: [{ ma: 'TLB', so_luong: 2, don_gia: 30000, thanh_tien: 60000 }, { ma: 'CFM', so_luong: 1, don_gia: 39000, thanh_tien: 39000 }], tam_tinh: 99000,
         giam: giao ? S.giam : [], phi_giao: giao ? 18000 : 0, tong: giao ? S.tong : 99000, ma_giam_loi: null, voucher_loi: [] });
@@ -161,6 +184,45 @@ async function trinhDuyet(pw) {
     k('K5 không có phần tử ma_ahamove → KHÔNG dòng "Mã Ahamove"; voucher ship vẫn hiện (sau Phí giao)', !ds.some((s) => /^Mã Ahamove/.test(s)) && viTri(ds, /^Giảm phí giao/) === viTri(ds, /Phí giao Ahamove/) + 1, J(ds));
     await chup(t, 'thanh-toan-khong-ma_390');
   });
+  // ── Bản 3: A3 (AHAMOVE_KHOA_SAI) + mục 4 (dòng nhỏ giam_ma_ahamove ở báo phí) ──
+  const CAU_KHOA_SAI = 'Giao hàng đang tạm ngưng, quán đang xử lý — bạn có thể chọn Lấy tại quầy';
+  const chonGiaoTay = async (t) => { // chọn Giao tận nơi → Tính phí (không bấm "Đúng địa chỉ này")
+    await doi(t, async () => (await t.locator('#checkout .mode-opt', { hasText: 'Giao tận nơi' }).count()) === 1);
+    await t.locator('#checkout .mode-opt', { hasText: 'Giao tận nơi' }).click();
+    await doi(t, async () => (await t.locator('.gh-khoi').count()) === 1);
+    await t.locator('.gh-tinh').click();
+  };
+  for (const rong of [360, 390, 430]) {
+    them(`khoa-sai-${rong}`, { rong, S0: { vi: [], loiPhi: { st: 502, o: { error: 'Khoá Ahamove của quán không hợp lệ (lời POS)', code: 'AHAMOVE_KHOA_SAI' } } } }, async ({ t, S }) => {
+      await moTT(t); await chonGiaoTay(t);
+      await doi(t, async () => (await t.locator('.gh-loi').count()) === 1);
+      const tx = await van(t, '.gh-loi');
+      k(`A3 [${rong}] AHAMOVE_KHOA_SAI → câu CỦA APP (không chữ của POS), có data-nd loi.AHAMOVE_KHOA_SAI (sửa được ở /admin)`, tx.includes(CAU_KHOA_SAI) && !/lời POS|Khoá Ahamove/.test(tx) && (await t.locator('.gh-loi [data-nd="loi.AHAMOVE_KHOA_SAI"]').count()) === 1, tx);
+      k(`A3 [${rong}] có nút "Nhận tại quầy" (nút sẵn gh.veQuay); không có nút "Tính phí lại" trong lỗi`, (await t.locator('.gh-loi .gh-ve-quay').count()) === 1 && /Nhận tại quầy/.test(await chu(t, '.gh-ve-quay')) && !/Tính phí lại/.test(tx), tx);
+      k(`F1 [${rong}] không tràn ngang`, !(await tranNgang(t)));
+      await chup(t, `khoa-sai_${rong}`);
+      if (rong !== 390) return;
+      await t.locator('.gh-ve-quay').click();
+      await sanSang(t);
+      k('A3 bấm "Nhận tại quầy" → chọn Lấy tại quầy, khối giao đóng, báo giá lại theo tại quầy và trả được; không báo giá giao nào được gửi', /Lấy tại quầy/.test(await chu(t, '#checkout .mode-opt.active')) && (await t.locator('.gh-khoi').count()) === 0 && (S.ghiBg || []).length > 0 && (S.ghiBg || []).every((x) => x && x.cach_nhan !== 'giao'), J((S.ghiBg || []).map((x) => x && x.cach_nhan)));
+    });
+  }
+  them('loi-ahamove-loi-390', { rong: 390, S0: { vi: [], loiPhi: { st: 502, o: { error: 'Lời POS AHAMOVE_LOI', code: 'AHAMOVE_LOI' } } } }, async ({ t }) => {
+    await moTT(t); await chonGiaoTay(t);
+    await doi(t, async () => (await t.locator('.gh-loi').count()) === 1);
+    const tx = await van(t, '.gh-khoi');
+    k('K5 AHAMOVE_LOI giữ như hôm nay: lời POS nguyên văn + "Tính phí lại", KHÔNG nút Nhận tại quầy, KHÔNG câu khoá sai', tx.includes('Lời POS AHAMOVE_LOI') && !tx.includes(CAU_KHOA_SAI) && /Tính phí lại/.test(await chu(t, '.gh-tinh')) && (await t.locator('.gh-ve-quay').count()) === 0, tx);
+  });
+  for (const [ten, them_, cau] of [['co-giam', { giam_ma_ahamove: 5000 }, true], ['null', { giam_ma_ahamove: null }, false], ['0', { giam_ma_ahamove: 0 }, false], ['thieu', {}, false]]) {
+    them(`bao-phi-${ten}-390`, { rong: 390, S0: { vi: [], bpThem: them_ } }, async ({ t }) => {
+      await moTT(t); await chonGiaoTay(t);
+      await doi(t, async () => (await t.locator('.gh-phi').count()) === 1);
+      const tx = await van(t, '.gh-phi');
+      k(`mục 4 báo phí giam_ma_ahamove ${J(them_.giam_ma_ahamove)}: ${cau ? 'dòng nhỏ "Mã Ahamove của quán giảm 5.000đ" (có data-nd), phí giao POS giữ nguyên 18.000đ' : 'KHÔNG dòng Mã Ahamove'}`,
+        cau ? /Phí giao 18\.000đ/.test(tx) && /Mã Ahamove của quán giảm 5\.000đ/.test(tx) && (await t.locator('.gh-phi [data-nd="gh.phi.giamMa"]').count()) === 1 && !/13\.000đ/.test(tx) : /Phí giao 18\.000đ/.test(tx) && !/Mã Ahamove/.test(tx), tx);
+      if (cau) await chup(t, 'bao-phi-co-giam_390');
+    });
+  }
   const DON = (them = {}) => ({ ma: 'TQD77', so_hd: 'TQD77', ngay: '2026-10-30T20:31:00', tong: 98000, da_tra: 98000, trang_thai: null, thanh_toan: null, tien_trinh: 'dang_lam', qr: null, tien_ve_cho_doi_soat: false,
     mon: [{ ma: 'TLB', ten: 'Trà Lục Bảo', so_luong: 2, don_gia: 30000, thanh_tien: 60000, ghi_chu: '' }], cach_tra: 'qr', giu_vi: 0, con_lai: 98000, cach_nhan: 'giao',
     giao: { trang_thai: 'dang_pha', dia_chi: AHA, phi: 3000, tai_xe: null, cap_nhat_luc: '2026-10-30T20:40:00' }, ...them });
