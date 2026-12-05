@@ -20,6 +20,7 @@ import { Ico, IcoVe } from '../components/BieuTuong.jsx';
 import HoaDonKhach, { DongTopping } from '../components/HoaDonKhach.jsx';
 import TheQR from '../components/TheQR.jsx';
 import { TheGiao } from '../components/KhoiGiao.jsx';
+import { DongGiam } from './GioHang.jsx';
 import { ghiDiaChiDaGiao, ketThucGiao } from '../giaoHang.js';
 import { TheHoiVienChung, TheHoiVienToi } from '../components/TheHoiVien.jsx';
 import '../giaoDien/the_hang.css';
@@ -200,7 +201,9 @@ export default function TheoDoiDon({ ma, lui, daTra, daHuy, veThanhToan, soMonGi
                 <div className="cart-info" {...ndDau('td.tien')}><div className="cart-name">{m.ten} ×{m.so_luong}</div>{m.ghi_chu && <div className="cart-opt">“{m.ghi_chu}”</div>}<div className="cart-price">{dinhDangGia(m.thanh_tien)}</div><DongTopping ds={m.topping} /></div>
               </div>
             ))}
-            {giao && giao.phi !== null && <div className="card the-tong"><div className="summary-row"><Chu k="gh.td.phi" /><span {...ndDau('td.tien')}>{dinhDangGia(giao.phi)}</span></div></div>}
+            {giao && don.tienGiao ? ( // GIAO-MA-1: phí GỐC → Mã Ahamove → voucher ship (POS đã xếp); đơn cũ / thiếu `phi_giao` → dòng cũ bên dưới
+              <div className="card the-tong"><div className="summary-row"><Chu k="gh.td.phi" /><span {...ndDau('td.tien')}>{dinhDangGia(don.tienGiao.phi)}</span></div>{don.tienGiao.sau.map((g, i) => <DongGiam key={i} g={g} />)}</div>
+            ) : giao && giao.phi !== null && <div className="card the-tong"><div className="summary-row"><Chu k="gh.td.phi" /><span {...ndDau('td.tien')}>{dinhDangGia(giao.phi)}</span></div></div>}
             {don.tong !== null && <div className="card the-tong"><div className="summary-row total"><Chu k="td.tong" /><span {...ndDau('td.tien')}>{dinhDangGia(don.tong)}</span></div></div>}
           </>}
           {loiHuy && <div className="nt-state" role="alert"><Ico ten="warning" s={16} /><div {...ndDau('td.loiPos')}>{loiHuy}</div></div>}

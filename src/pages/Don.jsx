@@ -10,7 +10,8 @@ import Man, { DauManCon } from '../components/Man.jsx';
 import TrangTai, { KhungLoi } from '../components/TrangTai.jsx';
 import { Ico } from '../components/BieuTuong.jsx';
 import HoaDonKhach, { DongTopping } from '../components/HoaDonKhach.jsx';
-import { toppingDong } from '../datDon.js';
+import { tienGiaoDon, toppingDong } from '../datDon.js';
+import { DongGiam } from './GioHang.jsx';
 import { docGiao } from '../giaoHang.js';
 import { nhanChip } from '../diaChiGiao.js';
 import { cauTienVe, docHoaDon, lyDoHuy, soDon, soHoan } from '../hoaDon.js';
@@ -29,13 +30,14 @@ function NhanDon({ don }) {
 
 // Đơn giao tận nơi (KH-MUA-2, v23): "Giao tận nơi · <địa chỉ>" + "Phí giao" (giao.phi — phí khách trả sau voucher ship) CHỈ khi không có tờ hoá đơn POS
 // (tờ POS đã in phí gốc + "Giảm phí giao" — không vẽ thêm dòng tiền cạnh nó). Đơn tại quầy (giao null) → không gì.
-function DongGiao({ giao, gon, coPhi = true }) {
+function DongGiao({ giao, gon, coPhi = true, tien = null }) {
   if (!giao) return null;
   if (gon) return <div className="gh-don" {...ndDau('gh.ct.giao')}>{nd('gh.ct.giao', { diaChi: nhanChip(giao.diaChi) })}</div>;
   return (
     <>
       <div className="summary-row" {...ndDau('gh.ct.giao')}><span>{nd('gh.ct.giao', { diaChi: nhanChip(giao.diaChi) })}</span></div>
-      {coPhi && giao.phi !== null && <div className="summary-row"><Chu k="gh.ct.phi" /><span {...ndDau('dh.tien')}>{dinhDangGia(giao.phi)}</span></div>}
+      {coPhi && tien ? <><div className="summary-row"><Chu k="gh.ct.phi" /><span {...ndDau('dh.tien')}>{dinhDangGia(tien.phi)}</span></div>{tien.sau.map((g, i) => <DongGiam key={i} g={g} />)}</>
+        : coPhi && giao.phi !== null && <div className="summary-row"><Chu k="gh.ct.phi" /><span {...ndDau('dh.tien')}>{dinhDangGia(giao.phi)}</span></div>}
     </>
   );
 }
@@ -56,7 +58,7 @@ export function ChiTietDon({ ma, lui, moVi }) {
               <NhanDon don={don} />
             </div>
             {don.tien_trinh === 'da_huy' && <DonHuy lyDo={lyDoHuy(don)} hoan={soHoan(don)} moVi={moVi} />}
-            <DongGiao giao={docGiao(don.giao)} coPhi={docHoaDon(don).length === 0} />
+            <DongGiao giao={docGiao(don.giao)} coPhi={docHoaDon(don).length === 0} tien={tienGiaoDon(don)} />
             {cauTienVe(don) && <div className="nt-state" role="alert"><Ico ten="warning" s={16} /><div {...ndDau('dh.cauTienVe')}>{cauTienVe(don)}</div></div>}
             {docHoaDon(don).length > 0 ? <HoaDonKhach don={don} /> : <>
               {don.mon.map((m, i) => (
