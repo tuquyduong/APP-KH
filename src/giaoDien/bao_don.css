@@ -1,4 +1,7 @@
 /* Dải báo đơn xong (KH-BAO-1) — màu / chữ lấy từ khuôn .nt-state.on của demo; chỉ thêm bố cục. Nằm TRÊN cùng .phone (flex cột) nhờ order:-1. */
-.phone .bao-don{ order:-1; flex-shrink:0; margin:8px 12px 0; padding:10px 12px; position:relative; z-index:5; }
+.phone .bao-don{ order:-1; flex-shrink:0; margin:calc(8px + var(--an-tren)) 12px 0; padding:10px 12px; position:relative; z-index:5; }
+/* KH-IOS-WEB-4: dải trên cùng gánh --an-tren; dải thứ hai (báo đơn + nhắc việc) và mọi thứ trong .screens nằm DƯỚI nó thì không cộng lần hai. */
+.phone .bao-don ~ .bao-don{ margin-top:8px; }
+.phone:has(> .bao-don) .screens{ --an-tren:0px; }
 .bao-don .bao-don-xem{ flex-shrink:0; min-height:36px; padding:0 12px; border:none; border-radius:10px; background:transparent; color:inherit; font:inherit; font-weight:700; text-decoration:underline; cursor:pointer; }
 .bao-don .bao-don-tat{ flex-shrink:0; width:36px; height:36px; display:flex; align-items:center; justify-content:center; border:none; background:transparent; color:inherit; cursor:pointer; }
