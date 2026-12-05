@@ -40,12 +40,14 @@ const LA = [null, undefined, '20000', -5000, 2000.5, NaN, Infinity, {}, [], true
       k(`A1 ${ten}: null / chuỗi / âm / lẻ / NaN / vô cùng / đối tượng → 0`, sai.length === 0, sai.map(String).join(','));
     }
     k('A1 docSoQua (MỘT quy tắc dùng chung): 5000 → 5000, "5000" → 0, -1 → 0', !!D.docSoQua && D.docSoQua(5000) === 5000 && D.docSoQua('5000') === 0 && D.docSoQua(-1) === 0);
-    const don = D.docDon && D.docDon({ don: { ma: 'D1', tong: 60000, mon: [], tra_qua_chao_mung: 20000 } });
-    k('A3 `tong` KHÔNG đổi khi có quà (App không tự trừ)', !!don && don.tong === 60000, String(don && don.tong));
-    const don2 = Don => Don; // giữ cú pháp gọn
-    void don2;
+    // Đường tiền: App không tự trừ — `tong` của MỌI hàm đọc giữ nguyên số POS khi có quà (đối chứng thuần, chạy cả ở cổng không trình duyệt)
+    const tongBg = D.docBaoGia && D.docBaoGia({ tong: 60000, tam_tinh: 60000, qua_chao_mung_dung_duoc: 20000 });
+    const tongDd = D.docDatDon && D.docDatDon({ ma_don: 'D1', tong: 60000, con_lai: 40000, tra_qua_chao_mung: 20000 });
+    const tongDn = D.docDon && D.docDon({ don: { ma: 'D1', tong: 60000, mon: [], tra_qua_chao_mung: 20000 } });
+    k('A3 `tong` KHÔNG đổi khi có quà ở docBaoGia / docDatDon / docDon (App không tự trừ)', !!tongBg && !!tongDd && !!tongDn && tongBg.tong === 60000 && tongBg.tamTinh === 60000 && tongDd.tong === 60000 && tongDd.conLai === 40000 && tongDn.tong === 60000,
+      JSON.stringify([tongBg && tongBg.tong, tongDd && tongDd.tong, tongDn && tongDn.tong]));
     const donJsx = doc('src/pages/Don.jsx');
-    k('A1 Chi tiết đơn (đọc thô layChiTietDon) cũng dùng docSoQua — không chép quy tắc', /docSoQua\(\s*don\.tra_qua_chao_mung\s*\)/.test(donJsx));
+    k('A1 Chi tiết đơn (đọc thô layChiTietDon) dùng docSoQua MỘT lần, không đọc trường thô ở chỗ khác — không chép quy tắc', /so=\{docSoQua\(don\.tra_qua_chao_mung\)\}/.test(donJsx) && (donJsx.match(/tra_qua_chao_mung/g) || []).length === 1);
   });
 
   // A4 (canTuPos): KHÔNG làm được — thu_KHMUA1b A2 cấm mục `moi` trên GET /don/:ma ngoài 4 việc POS đã liệt kê; gỡ cần `## Bài thử cũ sửa` (xem trang_thai.md › Câu hỏi 2).
@@ -139,6 +141,10 @@ async function trinhDuyet(pw) {
       if (duong === '/gio/bao-gia') return json(200, { success: true, dong: [], tam_tinh: 60000, giam: [], phi_giao: 0, tong: 60000, ma_giam_loi: null, voucher_loi: [], ...(S.qua === 'khong' ? {} : { qua_chao_mung_dung_duoc: S.qua }) });
       if (duong.startsWith('/don/') && pt === 'GET') return json(200, { success: true, don: S.don });
       if (duong === '/don' && pt === 'GET') return json(200, { success: true, trang: 1, con_nua: false, data: [] });
+      if (duong === '/don' && pt === 'POST') { // đặt đơn: POS trả tra_qua_chao_mung = 0 lúc vừa đặt (vi_qr chưa chốt, bản 2); đơn thành chờ trả để Theo dõi hỏi lại
+        S.dat = (S.dat || 0) + 1; S.don = { ...S.don, tien_trinh: 'cho_tra', cach_tra: 'vi_qr', giu_vi: 20000, con_lai: 40000, tra_qua_chao_mung: 0, qr: { chuoi: '00020101021238570010A000000727', het_han: '2026-12-08T10:15:00' } };
+        return json(200, { success: true, ma_don: 'DA1', tong: 60000, giu_vi: 20000, con_lai: 40000, tien_trinh: 'cho_tra', tra_qua_chao_mung: 0, qr: S.don.qr });
+      }
       return json(500, { error: 'chưa giả', code: 'LOI_MAY_CHU' });
     });
     const t = await ctx.newPage(); t.on('pageerror', (e) => S.loiTrang.push(e.message)); t.setDefaultTimeout(6000);
@@ -234,6 +240,44 @@ async function trinhDuyet(pw) {
     S.don = { ...S.don, tien_trinh: 'da_tra', tra_qua_chao_mung: 20000 };
     await t.clock.fastForward('00:04');
     k('A3 tiền QR về, GET /don/:ma có số 20.000 → dòng hiện (đọc lại từ đơn, không lấy số báo giá)', await doi(t, () => co(t, `#tracking ${DONG_DON}`)));
+  });
+
+  // Luồng thật: Thanh toán (vi_qr, thấy dòng quà −20.000đ) → nhập PIN → POST /don trả 0 → Theo dõi đơn KHÔNG vẽ (không lấy số báo giá) → POS có số → vẽ ở lần hỏi lại
+  them('A3 luồng Thanh toán → đặt đơn vi_qr → Theo dõi đơn', { vi: 20000, luu: BAT_VI }, async (t, S) => {
+    await mo(t, '/thanhtoan'); await doiChu(t, '#checkout .nut-dat', /Trừ ví 20\.000đ \+ QR 40\.000đ/);
+    k('A2 trước khi đặt: dòng "Trả bằng Quà chào mừng −20.000đ" có ở Thanh toán', await doi(t, () => co(t, DONG_TT)));
+    await t.locator('#checkout .nut-dat').click();
+    await t.waitForSelector('.pin-pad');
+    for (const c of '1234') await t.locator('.pin-pad button', { hasText: new RegExp(`^${c}$`) }).click();
+    await t.locator('.pin-pad button', { hasText: 'Xác nhận' }).click();
+    k('A3 đặt đơn thành công → sang Theo dõi đơn (/don/DA1)', await doi(t, async () => new URL(t.url()).pathname === '/don/DA1'), new URL(t.url()).pathname);
+    await doiChu(t, '#tracking', /40\.000đ/); await t.waitForTimeout(500);
+    k('A3 POST /don trả tra_qua_chao_mung = 0 → màn xác nhận KHÔNG vẽ dòng, và KHÔNG lấy số báo giá (20.000đ) vẽ thay', S.dat === 1 && !(await co(t, `#tracking ${DONG_DON}`)));
+    S.don = { ...S.don, tien_trinh: 'da_tra', tra_qua_chao_mung: 20000 };
+    await t.clock.fastForward('00:04');
+    k('A3 tiền QR về → lần hỏi lại GET /don/:ma có số → dòng "Đã trả bằng Quà chào mừng 20.000đ"', await doi(t, () => co(t, `#tracking ${DONG_DON}`)));
+  });
+
+  // Tờ hoá đơn POS (hoa_don[]): dòng quà nằm sau tờ, vẫn hiện; 0 → không
+  const HOA_DON = [{ loai: 'dong', trai: 'Trà Lục Bảo ×2', phai: '60.000đ' }, { loai: 'tong', trai: 'Tổng cộng', phai: '60.000đ', dam: true }];
+  for (const [man, duong, goc] of MAN) {
+    them(`A3 ${man}: có tờ hoá đơn POS + quà`, { don: { ...DON0, hoa_don: HOA_DON, tra_qua_chao_mung: 20000 } }, async (t) => {
+      await mo(t, duong('DA1'));
+      k(`A3 ${man}: tờ hoá đơn POS vẽ (không mất) VÀ dòng quà hiện`, (await doiChu(t, goc, /Trà Lục Bảo ×2/)) && (await doi(t, () => co(t, `${goc} ${DONG_DON}`))));
+    });
+    them(`A3 ${man}: có tờ hoá đơn POS, quà 0`, { don: { ...DON0, hoa_don: HOA_DON, tra_qua_chao_mung: 0 } }, async (t) => {
+      await mo(t, duong('DA1')); await doiChu(t, goc, /Trà Lục Bảo ×2/); await t.waitForTimeout(500);
+      k(`A3 ${man}: tờ hoá đơn POS + quà 0 → KHÔNG dòng quà`, !(await co(t, `${goc} ${DONG_DON}`)));
+    });
+    // Công tắc ẩn / hiện khối (CLAUDE.md §11): hien.don.qua = false trong bản nội dung (kh_nd_ban) → dòng ẩn, phần còn lại của màn vẫn vẽ
+    them(`A5 ${man}: tắt công tắc hien.don.qua`, { luu: { kh_nd_ban: JSON.stringify({ so_ban: 1, gia_tri: { 'hien.don.qua': false } }) }, don: { ...DON0, tra_qua_chao_mung: 20000 } }, async (t) => {
+      await mo(t, duong('DA1')); await doiChu(t, goc, /60\.000đ/); await t.waitForTimeout(500);
+      k(`A5 ${man}: hien.don.qua tắt → KHÔNG dòng quà, tổng đơn vẫn có`, !(await co(t, `${goc} ${DONG_DON}`)) && /60\.000đ/.test(await chu(t, goc)));
+    });
+  }
+  them('A5 Thanh toán: tắt công tắc hien.don.qua', { vi: 180600, luu: { ...BAT_VI, kh_nd_ban: JSON.stringify({ so_ban: 1, gia_tri: { 'hien.don.qua': false } }) } }, async (t) => {
+    await mo(t, '/thanhtoan'); await sanSang(t); await t.waitForTimeout(500);
+    k('A5 Thanh toán: hien.don.qua tắt → KHÔNG dòng quà, nút trả vẫn có', !(await co(t, DONG_TT)) && /Trừ ví 60\.000đ/.test(await chu(t, '#checkout .nut-dat')));
   });
 
   const chay = async (ds, n) => { for (let i = 0; i < ds.length; i += n) await Promise.all(ds.slice(i, i + n).map((f) => f())); };

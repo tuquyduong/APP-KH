@@ -40,6 +40,9 @@ function DongGiao({ giao, gon, coPhi = true }) {
   );
 }
 
+// Phần đơn đã trả bằng Quà chào mừng (KH-VI-2b, bản hẹn POS VI-QUA-2): số POS trả > 0 mới vẽ (0 / thiếu / kiểu lạ → docSoQua = 0). App không tự trừ.
+const DongQuaDaTra = ({ so }) => (so > 0 && ndHien('hien.don.qua') ? <div className="summary-row"><Chu k="vt.qua.daTra" /><span {...ndDau('dh.tien')}>{dinhDangGia(so)}</span></div> : null);
+
 export function ChiTietDon({ ma, lui, moVi }) {
   const tai = dungTai(useCallback(() => layChiTietDon(ma), [ma]));
   // Đơn quán huỷ đã hoàn vào ví: làm mới số dư ngầm MỘT lần khi biết số hoàn (ô Số dư ở Ưu đãi / Tài khoản đúng ngay)
@@ -70,7 +73,7 @@ export function ChiTietDon({ ma, lui, moVi }) {
               ))}
               <div className="summary-row total"><Chu k="dh.ct.tong" /><span {...ndDau('dh.tien')}>{dinhDangGia(don.tong)}</span></div>
             </>}
-            {docSoQua(don.tra_qua_chao_mung) > 0 && ndHien('hien.don.qua') && <div className="summary-row"><Chu k="vt.qua.daTra" /><span {...ndDau('dh.tien')}>{dinhDangGia(docSoQua(don.tra_qua_chao_mung))}</span></div>}
+            <DongQuaDaTra so={docSoQua(don.tra_qua_chao_mung)} />
           </div>
         )}
       </TrangTai>
