@@ -19,7 +19,6 @@ function GhiChu({ kl, moHoTro }) {
     <div>
       {kl.conflict && <div className="tc-note"><Ico ten="chat" s={16} /><div><Chu k="tnk.xungDot" />{lienKet}</div></div>}
       {kl.many && <div className="tc-note"><Ico ten="warning" s={16} /><div><Chu k="tnk.nhieuThe" />{lienKet}</div></div>}
-      {kl.anToan.length > 0 && <div className="tc-note warn"><Ico ten="warning" s={16} /><div><Chu k="tnk.anToanTruoc" />{' '}<b {...ndDau('tnl.cauHoi')}>{kl.anToan.join('; ')}</b><Chu k="tnk.anToanSau" /></div></div>}
     </div>
   );
 }
@@ -116,7 +115,7 @@ export default function TracNghiemKetQua({ tn, menu, lui, lamLai, chonMon, moHoT
       {coGoiY && <div className="card tcr-sec" style={{ marginTop: 12 }}>
         <Chu k="tnk.nenChon" as="div" className="tt" /><ul className="tb-ul ok" {...ndDau('tnk.mon')}>{gy.nen.map((x) => <li key={x}>{x}</li>)}</ul>
         {gy.tranh.length > 0 && <><Chu k="tnk.nenHanChe" as="div" className="tt" /><ul className="tb-ul no" {...ndDau('tnk.mon')}>{gy.tranh.map((x) => <li key={x}>{x}</li>)}</ul></>}
-        <Chu k={gy.an ? 'tnk.luuYAnToan' : 'tnk.luuYThuong'} as="div" className="care-disclaimer" />
+        <Chu k="tnk.luuYThuong" as="div" className="care-disclaimer" />
       </div>}
 
       <div className="card tcr-sec">

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { DL } from '../noiDung/theChat.js';
 import { nd, ndPhan, ndDs, ndDau } from '../noiDung/nd.js';
 import Chu from '../components/Chu.jsx';
 import Man from '../components/Man.jsx';
@@ -23,7 +22,7 @@ function HoiThoat({ thoat, o }) {
   );
 }
 
-// Màn câu hỏi (demo `tcq`): thanh tiến độ, 4 mức A–D, quay lại câu trước; "Hai câu cuối" = kiểm tra chéo nóng / lạnh + tình trạng đặc biệt theo giới.
+// Màn câu hỏi (demo `tcq`): thanh tiến độ, 4 mức A–D, quay lại câu trước; "Câu cuối" = kiểm tra chéo nóng / lạnh (bỏ câu tình trạng đặc biệt theo chủ quán 05.12).
 // Bấm quay lại ở câu đầu → hỏi xác nhận rồi thoát (bài chưa làm xong không được lưu).
 export default function TracNghiemLam({ tn, thoat, xemKetQua }) {
   const b = tn.bai;
@@ -56,11 +55,6 @@ export default function TracNghiemLam({ tn, thoat, xemKetQua }) {
           <div className="tcq-card safe"><Chu k="tnl.kiemTraCheo" as="div" className="k" /><Chu k="tnl.hoiKhiHau" as="div" className="q" /></div>
           <div className="tcq-opts">
             {ndDs('tnl.khiHau').map(({ ma: v, nhan }) => <button type="button" key={v} className={`tc-opt${b.khiHau === v ? ' on' : ''}`} aria-pressed={b.khiHau === v} onClick={() => tn.datKhiHau(v)} {...ndDau('tnl.khiHau')}><i className="rd" />{nhan}</button>)}
-            <div className="tcq-card safe" style={{ marginTop: 14, minHeight: 0 }}><Chu k="tnl.cauAnToan" as="div" className="k" /><Chu k="tnl.hoiAnToan" as="div" className="q" style={{ fontSize: 16 }} /><Chu k="tnl.chuAnToan" as="div" className="tcq-sub" /></div>
-            {DL.safetyChecklist[b.gioiTinh].map((t) => {
-              const bat = b.anToan.includes(t);
-              return <button type="button" key={t} className={`tc-opt chkopt${bat ? ' on' : ''}`} aria-pressed={bat} onClick={() => tn.batTatAnToan(t)}><i className="cb">{bat ? '✓' : ''}</i><span {...ndDau('tnl.cauHoi')}>{t}</span></button>;
-            })}
             <button type="button" className="checkout-btn giua" onClick={() => { tn.xong(); xemKetQua(); }} {...ndDau('tnl.xemKetQua')}>{nd('tnl.xemKetQua')}</button>
           </div>
         </>
