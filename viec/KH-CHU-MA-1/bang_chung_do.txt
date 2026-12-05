@@ -1,0 +1,53 @@
+KH-CHU-MA-1 — bằng chứng ĐỎ trên code gốc (commit e975f62 = chỉ thêm bài thử, chưa có src/noiDung/nd/loiQuay.js, loiTheoCode còn thứ tự cũ).
+Chạy đầy đủ (có Chromium) ở máy làm việc; phần dưới là NGUYÊN đầu ra trên code gốc. Cổng GitHub chạy KHONG_TRINH_DUYET=1.
+
+SỐ CA cong_cu/thu_KHCHUMA1.js: 22
+(N = số ca bài in ở dòng tổng khi chạy trên code ĐÃ VÁ với KHONG_TRINH_DUYET=1: 22 đạt · 0 hỏng. Có Chromium: 35 đạt · 0 hỏng.)
+
+=== cong_cu/thu_KHCHUMA1.js (MỚI) trên code gốc → 26 đạt · 9 hỏng (7 ca thuần + 2 ca Chromium đỏ)
+Phần 1 — hàm thuần + danh mục
+  ✓ A1 hợp đồng đọc được: có danh sách mã lỗi (ma_loi)
+  ✓ A1 mọi mã "không làm ô" đều là mã có thật của hợp đồng (bảng không lạc)
+  ✗ A2 có tệp nd/loiQuay.js, nạp được  — Cannot find module '/home/user/APP-KH/src/noiDung/nd/loiQuay.js' imported from /home/user/APP-KH/cong_cu/thu_KHCHUMA1.js
+  ✗ A2 mỗi mã khách thấy chữ có ĐÚNG MỘT mục loiQuay.<MÃ>  — KH_CHUA_CAU_HINH,SDT_KHONG_HOP_LE,QUA_NHIEU_LAN,MA_SAI,MA_HET_HAN,TEN_KHONG_HOP_LE,XUNG_HO_SAI,DIA_CHI_QUA_DAI,KHONG_THAY_DON,KHONG_TIM_THAY,YEU_CAU_KHONG_HOP_LE,LOI_MAY_CHU,PIN_K
+  ✓ A2 không mục thừa: mã "không hiện" / mã App tự sinh / mã ngoài hợp đồng KHÔNG có ô
+  ✗ A2 nhóm danh mục = "Báo lỗi từ quầy", loại chu, mặc định rỗng, toiDa 200, không chỗ điền {bien}
+  ✗ A2 tên mục: "<nghĩa lời thường> (<MÃ>) — trống = dùng lời của quầy", bắt đầu bằng nghĩa (không bằng mã)
+  ✓ A2 kiemDanhMuc(toàn danh mục) → không lỗi
+  ✓ A3 (1) không code → lời máy chủ bận (cả khi ô của mã khác đang có chữ)
+  ✗ A3 (2) ô có chữ → chữ đó (thắng cả lời của quầy)  — Lời POS dài dòng|Có lỗi xảy ra. Thử lại sau.|Có lỗi xảy ra. Thử lại sau.
+  ✓ A3 (2) ô chỉ dấu cách → coi như trống (rơi xuống lời quầy)
+  ✗ A3 (2) ô có chữ thừa dấu cách hai đầu → hiện chữ đã cắt  — "Lời POS"
+  ✓ A3 ô chỉ ảnh hưởng ĐÚNG mã của nó (mã khác vẫn lời quầy)
+  ✓ A3 ô có chỗ điền {…} → không hợp lệ, KHÔNG dùng (lời quầy giữ nguyên)
+  ✓ A3 (3) ô trống + có error → nguyên error của quầy (như cũ)
+  ✓ A3 (4) ô trống + không error + mã trong LOI_DU_PHONG → câu loi.<mã>
+  ✓ A3 (5) mã không có ô / mã lạ / mã App tự sinh, không error → lời chung, KHÔNG ném
+  ✓ A3 mã trong hợp đồng mà không có ô (bảng "không làm ô") → loiTheoCode vẫn chạy, không ném
+  ✓ A5/K5 mọi ô trống: MỌI mã của hợp đồng — có error → nguyên error; không error → như cũ (loi.<mã> nếu có trong LOI_DU_PHONG, không thì loi.chung)
+  ✗ A3 mỗi mục loiQuay.* gõ chữ vào thì loiTheoCode đúng mã đó hiện chữ ấy (không mục nào "chết")
+  ✓ A5 chữ POS gửi trong dữ liệu (thong_bao_tien_ve, ly_do_huy, thong_bao…) không đi qua loiQuay: chỉ dinhDang.js nhắc loiQuay
+  ✓ A3 api.js không đổi cách gọi: vẫn `new Error(loiTheoCode(code, error))`
+Phần 2 — App thật trong Chromium
+  ✓ K1 [390] đơn QR sẵn sàng bấm
+  ✓ K1/K5 [390] ô trống → khách thấy nguyên lời quầy "X"
+  ✓ K1 [390] không tràn ngang
+  ✓ D4 [qr-mac-dinh-390] không có PIN trong localStorage / sessionStorage
+  ✓ [qr-mac-dinh-390] trang không báo lỗi JS
+  ✗ K1 [390] gõ đè loiQuay.VI_KHONG_DU → khách thấy chữ mới  — Thanh toán
+Chọn cách nhận hàng & trả tiền
+Hình thức nhận hàng
+Lấy tại quầy
+Miễn phí giao
+ Quán Tứ Quý Đường
+Khi tới quầy
+  ✗ K1 [390] gõ đè → KHÔNG còn lời quầy trên màn
+  ✓ K1 [390] không tràn ngang sau khi gõ đè
+  ✓ D4 [qr-go-de-390] không có PIN trong localStorage / sessionStorage
+  ✓ [qr-go-de-390] trang không báo lỗi JS
+  ✓ K5 [390] ô của mã khác → mã này vẫn lời quầy
+  ✓ D4 [qr-o-ma-khac-390] không có PIN trong localStorage / sessionStorage
+  ✓ [qr-o-ma-khac-390] trang không báo lỗi JS
+  (chạy hết 8 giây)
+
+26 đạt · 9 hỏng

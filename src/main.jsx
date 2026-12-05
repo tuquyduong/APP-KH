@@ -10,14 +10,18 @@ import './giaoDien/cho.css'
 import './giaoDien/topping.css'
 import './giaoDien/mat_khau.css'
 import './giaoDien/giao_hang.css'
+import './giaoDien/cai_app.css'
 import App from './App.jsx'
 import QuanTri from './pages/QuanTri.jsx'
 import { dangKySW } from './dangKySW.js'
 import { docDuongDan } from './duongDan.js'
 import { batDauNoiDung } from './noiDung/khoNoiDung.js'
+import { batDauNghe } from './caiApp.js'
 
 // Bản nội dung trên máy nạp ĐỒNG BỘ trước lần vẽ đầu (không chớp chữ mặc định) + chặn ghi nếu đang Chế độ sửa (KH-ADMIN-1 B2, D7).
 batDauNoiDung()
+// Sự kiện cài App của Android (KH-CAI-1) có thể tới trước khi màn vẽ: bắt NGAY, trước createRoot.
+batDauNghe()
 // /admin* (KH-ADMIN-1) dựng riêng, không mount vỏ App khách: vỏ (khi mount) tự gọi /hang, /gio-vang, /menu… và có thanh tab.
 const duong = docDuongDan(window.location.pathname + window.location.search)
 createRoot(document.getElementById('root')).render(duong.quanTri ? <QuanTri duong={duong} /> : <App />)

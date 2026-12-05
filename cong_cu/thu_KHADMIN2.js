@@ -60,12 +60,12 @@ globalThis.document = { visibilityState: 'visible', addEventListener: () => {}, 
     k('C1(e) mọi khoá danh mục viết thẳng trong src/pages/<màn>.jsx thuộc nhóm đã gắn cho tuyến của màn đó (gắn lệch → nêu tệp + nhóm thiếu)', lech.length === 0 && Object.keys(theoTep).length > 20, lech.join(' | '));
     k('A1 mỗi tuyến chỉ liệt kê nhóm một lần', Object.entries(MN.NHOM_THEO_TRANG).every(([, ds]) => new Set(ds).size === ds.length));
     const ht = MN.nhomCuaTrang('hotro');
-    k('A2 nhomCuaTrang("hotro") → "Hỗ trợ" ĐẦU, "Khung chung" CUỐI', ht[0] === 'Hỗ trợ' && ht[ht.length - 1] === 'Khung chung', JSON.stringify(ht));
+    k('A2 nhomCuaTrang("hotro") → "Hỗ trợ" ĐẦU, "Khung chung" CUỐI', ht[0] === 'Hỗ trợ' && ht[ht.length - 1] === 'Khung chung' && ht.includes('Báo lỗi từ quầy'), JSON.stringify(ht));
     const tk = MN.nhomCuaTrang('taikhoan');
     k('A2 nhomCuaTrang("taikhoan") có Tài khoản + Hỗ trợ trước Khung chung', tk.indexOf('Tài khoản') >= 0 && tk.indexOf('Hỗ trợ') >= 0 && tk.indexOf('Hỗ trợ') < tk.indexOf('Khung chung'), JSON.stringify(tk));
     const gb = MN.nhomCuaTrang('hotro', ['Menu', 'Khung chung', 'Hỗ trợ']);
-    k('A2 nhóm của bút đang thấy được GIỮ (hành vi cũ): sau nhóm của màn, trước nhóm mọi màn, không trùng', JSON.stringify(gb) === JSON.stringify(['Hỗ trợ', 'Menu', 'Khung chung']), JSON.stringify(gb));
-    k('A2 tuyến lạ → chỉ nhóm bút + mọi màn (không vỡ)', JSON.stringify(MN.nhomCuaTrang('khongthay', ['Menu'])) === JSON.stringify(['Menu', 'Khung chung']));
+    k('A2 nhóm của bút đang thấy được GIỮ (hành vi cũ): sau nhóm của màn, trước nhóm mọi màn, không trùng', JSON.stringify(gb) === JSON.stringify(['Hỗ trợ', 'Menu', 'Báo lỗi từ quầy', 'Khung chung']), JSON.stringify(gb));
+    k('A2 tuyến lạ → chỉ nhóm bút + mọi màn (không vỡ)', JSON.stringify(MN.nhomCuaTrang('khongthay', ['Menu'])) === JSON.stringify(['Menu', 'Báo lỗi từ quầy', 'Khung chung']));
   });
 
   console.log('Phần 1 — B. Hàm tìm chữ (timChu)');

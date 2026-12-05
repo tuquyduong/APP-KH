@@ -44,6 +44,7 @@ import MonTheoDuong from './pages/MonTheoDuong.jsx';
 import KhongTimThay from './pages/KhongTimThay.jsx';
 import UuDai from './pages/UuDai.jsx';
 import TaiKhoan from './pages/TaiKhoan.jsx';
+import CaiApp from './pages/CaiApp.jsx';
 import HoSo from './pages/HoSo.jsx';
 import HoTro from './pages/HoTro.jsx';
 import ManQR from './pages/ManQR.jsx';
@@ -305,6 +306,7 @@ export default function App() {
         {dangNhap && trang === 'thongtin' && <HoSo lui={luiVe} />}
         {dangNhap && trang === 'matkhau' && <MatKhauPin lui={luiVe} />}
         {trang === 'hotro' && <HoTro lui={luiVe} />}
+        {trang === 'caiapp' && <CaiApp vao={() => di(taoDuongDan('trangchu'))} />}
         {(trang === 'khongthay' || r.giuCho) && <KhongTimThay chon={() => vaoTab('trangchu')} />}
       </div>
       <ThanhTab tab={r.tab || tabCuoi.current} chon={chonTab} soMon={demMon(gio)} />

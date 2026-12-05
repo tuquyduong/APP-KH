@@ -1,7 +1,7 @@
 {
   "he": "APP-KH",
   "tep_nay_thuoc_ve": "Kho App KH (tuquyduong/APP-KH · Cloudflare · tuquyduong.com) — dat o goc, ngang hang package.json",
-  "phien_ban_so": 89,
+  "phien_ban_so": 91,
   "cap_nhat": "2026-12-05",
   "cach_dung": "Nguon su that duy nhat ve tien do App KH. May khong ghi so: chu quan ghi bang script chat soan (kiem dung phien_ban_so truoc khi ghi). Viec phia POS ghi o TIEN_DO_POS.json kho POS.",
   "viec": [
@@ -530,14 +530,16 @@
     },
     {
       "ma": "KH-ND-2",
-      "ten": "Doc anh, nhom nhu cau, hop the chat, mo ta ngan, cong dung, thanh phan tu /menu (POS); bo ban tam src/noiDung/mon.js; muc Ban chay (chu quan tu chon) + Uu dai nhieu nhat",
+      "ten": "Thong tin mon day du tu POS /menu (bo mon.js tam) + gioi thieu / video YouTube tung mon o /admin + Video huong dan dung App + Ban chay | Uu dai nhieu nhat (gop KH-VIDEO-1)",
       "loai": "Th",
-      "model": "Sonnet",
-      "trang_thai": "cho",
+      "model": "Opus",
+      "trang_thai": "dang_mo",
       "phu_thuoc": [
         "POS: thong tin ngan cua mon (YEU_CAU_APPKH_GUI_POS_30102026_c.md muc 2)"
       ],
-      "ghi_chu": "chu quan chot 30.10: noi dung sua trong cai dat, khong sua code | 31.10 ma CHUNG hai he (POS giu, TRA_LOI_POS_31102026_d): nhu_cau ngu_ngon dep_da am_bung tinh_tao bo_khi giai_nhiet; the_chat binh_hoa khi_hu duong_hu am_hu dam_thap thap_nhiet huyet_u khi_uat dac_bam (App doi qua khoa bh..db o MOT cho); ma la → bo qua; KH-SP-1 = hop dong v4 | 31.10: POS nhan KH-QUAY-2 (o cap ma dang nhap App cho SDT moi o man Khach hang) — truoc khai truong, sau BH-CKTAY-1 | 04.12 chu quan: thong tin mon chi tiet NHAP O /admin (nhom D), khong o POS"
+      "ghi_chu": "chu quan chot 30.10: noi dung sua trong cai dat, khong sua code | 31.10 ma CHUNG hai he (POS giu, TRA_LOI_POS_31102026_d): nhu_cau ngu_ngon dep_da am_bung tinh_tao bo_khi giai_nhiet; the_chat binh_hoa khi_hu duong_hu am_hu dam_thap thap_nhiet huyet_u khi_uat dac_bam (App doi qua khoa bh..db o MOT cho); ma la → bo qua; KH-SP-1 = hop dong v4 | 31.10: POS nhan KH-QUAY-2 (o cap ma dang nhap App cho SDT moi o man Khach hang) — truoc khai truong, sau BH-CKTAY-1 | 04.12 chu quan: thong tin mon chi tiet NHAP O /admin (nhom D), khong o POS | 05.12 MO (Opus), gop KH-VIDEO-1; khong cho duyet (chu quan 05.12 13:22)",
+      "ngay": "2026-12-05",
+      "han": "2026-12-08"
     },
     {
       "ma": "KH-CF-1",
@@ -838,14 +840,15 @@
       "ma": "KH-CHU-MA-1",
       "loai": "Th",
       "model": "Sonnet",
-      "trang_thai": "dang_mo",
+      "trang_thai": "xong",
       "phu_thuoc": [
         "POS CHU-KHACH-1 (cuoi danh sach, gui danh sach ma)"
       ],
       "ten": "Cau POS tra cho khach doc nguyen van (thong_bao_tien_ve, ly_do…) -> POS tra MA, App lay chu tu danh muc noi dung (sua duoc o /admin); giu doc truong cau cu khi chua co ma",
-      "ghi_chu": "11.11 POS dong y tu van App (thu 11.11 a muc 3): POS giu truong cau cu mot thoi gian de App cu khong hong | 03.12 chu quan 13:02 mo lan A (thu POS 03122026): chat kiem ranh gioi: CHI chu loi theo ma loi POS (loiQuay.<MA>, trong = loi quay); chu POS gui trong du lieu (thong_bao_tien_ve, ly_do_huy, tin bao don) = CHU-KHACH-1 o Cai dat POS T6 11.12; POS khong can lam them | MO (Sonnet), phieu o viec/KH-CHU-MA-1/",
+      "ghi_chu": "11.11 POS dong y tu van App (thu 11.11 a muc 3): POS giu truong cau cu mot thoi gian de App cu khong hong | 03.12 chu quan 13:02 mo lan A (thu POS 03122026): chat kiem ranh gioi: CHI chu loi theo ma loi POS (loiQuay.<MA>, trong = loi quay); chu POS gui trong du lieu (thong_bao_tien_ve, ly_do_huy, tin bao don) = CHU-KHACH-1 o Cai dat POS T6 11.12; POS khong can lam them | MO (Sonnet), phieu o viec/KH-CHU-MA-1/ | 05.12 GOP (chat tu gop, khai truong lui): cong tinh + chay DAT, --day-du cay gop 84 dat + MUA1b chap chon (chay rieng 260/0); gan nhom Bao loi tu quay (manNhom) + 8 o loi v32",
       "ngay": "2026-12-03",
-      "han": "2026-12-06"
+      "han": "2026-12-06",
+      "ngay_xong": "2026-12-05"
     },
     {
       "ma": "KH-ND-1",
@@ -1208,7 +1211,7 @@
       "ma": "KH-VIDEO-1",
       "loai": "Th",
       "model": "Sonnet",
-      "trang_thai": "cho",
+      "trang_thai": "bo",
       "phu_thuoc": [
         "KH-ND-2 (Thong tin mon o /admin)",
         "Chinh sach rieng tu ban 2 co cau YouTube"
@@ -1216,7 +1219,7 @@
       "ngay": "2026-12-04",
       "han": "2026-12-14",
       "ten": "Video YouTube nhung trong App: o \"Link YouTube\" o /admin cho tung mon (Trang mon) + Video huong dan dung App o Trang chu; co link thi hien, trong thi an",
-      "ghi_chu": "chu quan chot 04.12 18:35: NHUNG YouTube (youtube-nocookie, playsinline, khong tu phat, goi y chi kenh quan); khong tai video len may chu; video phai Cong khai / Khong cong khai | lam sau 10.12"
+      "ghi_chu": "chu quan chot 04.12 18:35: NHUNG YouTube (youtube-nocookie, playsinline, khong tu phat, goi y chi kenh quan); khong tai video len may chu; video phai Cong khai / Khong cong khai | lam sau 10.12 | 05.12 GOP vao KH-ND-2 (cung Trang mon)"
     },
     {
       "ma": "KH-GIAO-2",

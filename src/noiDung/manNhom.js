@@ -3,15 +3,15 @@
 // Thêm nhóm `man` mới vào danh mục, hoặc tuyến mới vào DS_MAN → gắn MỘT dòng ở đây (bài thu_KHADMIN2 đỏ khi thiếu).
 import { boDau } from '../menuLoc.js';
 
-/** Nhóm hiện ở MỌI màn (thanh tab, thương hiệu, màn mở, tên tab, lời báo lỗi, lời chào…) — xếp CUỐI danh sách. */
-export const NHOM_MOI_MAN = ['Khung chung'];
+/** Nhóm hiện ở MỌI màn (thanh tab, thương hiệu, màn mở, tên tab, lời báo lỗi, lời chào…; 'Báo lỗi từ quầy' — KH-CHU-MA-1: câu lỗi đi qua mọi màn) — xếp CUỐI danh sách. */
+export const NHOM_MOI_MAN = ['Báo lỗi từ quầy', 'Khung chung'];
 
 const KE_HOACH = ['Kế hoạch', 'Kế hoạch › Việc của ngày', 'Kế hoạch › Lặp lại, nhắc, hạn', 'Kế hoạch › Việc quá hạn', 'Kế hoạch › Ngày cần nhớ', 'Kế hoạch › Ngày lễ và tiết khí'];
 const THE = ['Thẻ hội viên (khối thẻ dùng chung)'];
 
 /** Tên tuyến (`trang` của DS_MAN) → các nhóm danh mục màn đó dùng. */
 export const NHOM_THEO_TRANG = {
-  trangchu: ['Trang chủ', 'Kế hoạch › Ngày lễ và tiết khí'],
+  trangchu: ['Trang chủ', 'Kế hoạch › Ngày lễ và tiết khí', 'Cài App'],
   menu: ['Menu', 'Trang chủ', 'Ví của tôi', 'Bảng chọn gói nạp'],
   mon: ['Trang món', 'Menu', 'Trang chủ'],
   giohang: ['Giỏ hàng', 'Thanh toán', 'Ưu đãi'],
@@ -25,7 +25,8 @@ export const NHOM_THEO_TRANG = {
   doiqua: ['Kho quà (Đổi quà bằng điểm)', 'Đã đổi quà'],
   quatoi: ['Quà của tôi', 'Kho quà (Đổi quà bằng điểm)'],
   phieuqua: ['Phiếu quà', 'Kho quà (Đổi quà bằng điểm)'],
-  taikhoan: ['Tài khoản', 'Hỗ trợ'],
+  taikhoan: ['Tài khoản', 'Hỗ trợ', 'Cài App'],
+  caiapp: ['Cài App'],
   thongtin: ['Hồ sơ'],
   matkhau: ['Mật khẩu & mã PIN', 'Đăng nhập'],
   donhang: ['Đơn hàng'],
