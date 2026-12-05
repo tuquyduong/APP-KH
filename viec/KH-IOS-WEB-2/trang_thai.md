@@ -1,5 +1,13 @@
 # KH-IOS-WEB-2 — trạng thái
 
+## Đối chiếu bản chụp (05.12.2026, phiên làm tiếp — /lam-viec KH-IOS-WEB-2 tiep)
+- Nhánh: `viec/KH-IOS-WEB-2` · `git rev-parse --short HEAD FETCH_HEAD` → `aa1cd74` · `aa1cd74` (bằng nhau, không kéo gì)
+- `git log --oneline -3`:
+  - `aa1cd74 PHIEU: KH-IOS-WEB-2 - chu quan duyet cau hoi Q1 03.12: them ## Bai thu cu sua (thu_KHMK1, thu_KHUI3b, thu_KHND3c chi doi phan trinh duyet)`
+  - `6518ee0 PHIEU: KH-IOS-WEB-2 - chu quan 03.12 07:33: trang Chinh sach kieu van ban phap ly, chu cua App ...`
+  - `9a03096 PHIEU: KH-IOS-WEB-2 - chu quan 02.12 19:09: them A5 thong tin quan o man Ho tro ...`
+- Phiếu đã đổi sau bản kế hoạch 02.12 (thêm A5 Hỗ trợ, A3 kiểu pháp lý, `## Bài thử cũ sửa`) → cập nhật `ke_hoach.md`. Chưa có dòng code nào của việc (chỉ `ke_hoach.md`, `trang_thai.md`).
+
 ## Đối chiếu bản chụp (02.12.2026, bước 1 của /lam-viec)
 - Nhánh: `viec/KH-IOS-WEB-2` · `git rev-parse --short HEAD FETCH_HEAD` → `f049ec8` · `f049ec8` (bằng nhau, không kéo gì)
 - `git log --oneline -3`:

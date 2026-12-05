@@ -63,3 +63,12 @@ chưa có `/toi/truoc-khi-xoa` (404) không làm vỡ Tài khoản; POS chưa g�
 
 ## Câu hỏi nghiệp vụ
 Không có. Hai điểm kỹ thuật ngoài văn bản phiếu (B ở trên; CSS nhập từ component vì `main.jsx` ngoài Phạm vi) ghi ở `trang_thai.md` › `## Phát hiện`.
+
+## Cập nhật 05.12.2026 (phiếu đổi sau 02.12: A5, A3 kiểu pháp lý, `## Bài thử cũ sửa`)
+Không đổi phương án (B: `import.meta.glob` bọc `try/catch`). Thêm:
+- **A3 kiểu pháp lý**: `khoiChinhSach` có thêm khối `phu` / `mo` / `hieuLuc` (theo VỊ TRÍ / MẪU: `phu` = đoạn ngay sau `#` mà cả đoạn là `*(…)*`; `mo` = đoạn trước `##` đầu; `hieuLuc` = đoạn bắt đầu `**Ngày có hiệu lực`) và đoạn nghiêng `*…*` (lồng `**…**` → đậm nghiêng). CSS `csrt-` trong `chinh_sach.css` (+ ~25 dòng): chữ Inter của App, justify, h1/h2 hồng đậm, phu căn giữa + đường kẻ, hieuLuc căn phải.
+- **A5 Hỗ trợ** (`HoTro.jsx` + `lienHe.js` + `nd/taiKhoan.js`): `LIEN_HE.diaChi` (`ht.diaChi`, mặc định "Liền kề 4 - 129 Trương Định, phường Tương Mai, Hà Nội"); hàng chỉ biểu tượng `Med` 48 + GIÁ TRỊ, `aria-label` = tên hàng; `phone` / `chat` / `mail` / `pin`; link bản đồ `https://www.google.com/maps?q=<mã hoá>`; `ht.zalo` dạng `https://zalo.me/…` dùng nguyên, dạng số → `zalo.me/<số>` như cũ; hàng "Chính sách riêng tư" cuối (biểu tượng `name`). `coLienHe` giữ 3 mục cũ (không đếm `diaChi`) → mục Hỗ trợ ở Tài khoản vẫn ẩn khi chỉ có địa chỉ mặc định (thu_KHND3c A1 ghim).
+- **C2 kiểu number**: `dong_y_chinh_sach` chỉ có khi đã đồng ý (bỏ HẲN trường nếu không có số, không bao giờ `null`).
+- **Bài cũ sửa (đã duyệt Q1, chỉ phần trình duyệt)**: `thu_KHMK1`, `thu_KHUI3b` (đánh ô đồng ý ở bước đăng ký), `thu_KHND3c` (hàng Hỗ trợ không còn chữ tên hàng + ô đồng ý). Ca thuần không đổi.
+- **CSS trong bài thử trình duyệt**: `dungMay` chỉ nạp CSS nhập ở `main.jsx`; `chinh_sach.css` nhập từ component → bài mới tự nối thêm tệp CSS này vào HTML khi cần xét kiểu (căn đều / căn phải).
+- **Bài trình duyệt mới** tiêm chữ chính sách cho bản dựng esbuild bằng plugin thay lời gọi `import.meta.glob(...)` bằng đối tượng chữ thật của tệp `chinh_sach_v1.md` (Vite thật dựng ở ca riêng bằng `vite.build` vào bộ nhớ).
