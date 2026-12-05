@@ -135,7 +135,7 @@ const GT = { ma: 'TQD-LINH88', da_moi: 7, da_thuong_thang: 2, tran_thang: 5, bat
 })().catch((e) => { console.error(e); console.log(`\n${dat} đạt · ${hong + 1} hỏng`); process.exit(1); });
 
 // ── POS giả: cửa đăng nhập + /toi có `gioi_thieu` (đè lên POS giả của thu_KHMUA1b.js; cửa khác chuyển tiếp kèm tok-A nếu token còn hợp lệ) ──
-const KHACH = (M) => ({ sdt: SDT, ten: 'Linh', ngay_tao: '2026-10-30T08:00:00', xung_ho: 'chi', dia_chi: null, ngay_sinh: null, qr: 'QR', hang: null, so_du_vi: 0, co_mat_khau: M.coMk, co_pin: true, ...(M.gt !== undefined ? { gioi_thieu: M.gt } : {}) });
+const KHACH = (M) => ({ sdt: SDT, ten: M.ten === undefined ? 'Linh' : M.ten, ngay_tao: '2026-10-30T08:00:00', xung_ho: 'chi', dia_chi: null, ngay_sinh: null, qr: 'QR', hang: null, so_du_vi: 0, co_mat_khau: M.coMk, co_pin: true, ...(M.gt !== undefined ? { gioi_thieu: M.gt } : {}) });
 const CONG_KHAI = ['/hang', '/gio-vang', '/gio-hoat-dong', '/chuong-trinh', '/quang-cao', '/goi-nap', '/menu'];
 async function giaPos(ctx, M) {
   await ctx.route(/\/api\/kh\//, async (r) => {
@@ -392,6 +392,13 @@ async function trinhDuyet(pw) {
     await mo(t, '/taikhoan/moiban'); await toiXong(t, M); await t.waitForSelector('#referral .ref-code-box');
     const so = await t.evaluate(() => ((document.querySelector('#referral .ref-line') || {}).innerText || '').replace(/\s+/g, ' ').trim());
     k('C1 thiếu số nào → bỏ phần đó (chỉ còn "Đã mời: 7 người", không "Tháng này…")', so === 'Đã mời: 7 người', JSON.stringify(so));
+  });
+  them('chia-khong-ten-390', { dn: true }, { gt: GT, ten: '  ' }, async ({ ctx, t, M }) => {
+    await gieoChia(ctx, 'ok', 'ok');
+    await mo(t, '/taikhoan/moiban'); await toiXong(t, M); await t.waitForSelector('#referral .ref-code-box');
+    await bamChia(t);
+    const c = await t.evaluate(() => window.__chia);
+    k('C2 App chưa có tên khách → câu chia sẻ KHÔNG tên: "Mời bạn dùng App Tứ Quý Đường — nhập mã … " (không "undefined", không mở đầu bằng " mời")', c.length === 1 && c[0].text === 'Mời bạn dùng App Tứ Quý Đường — nhập mã TQD-LINH88 khi tạo tài khoản để nhận quà: https://tuquyduong.com/moi?ma=TQD-LINH88', JSON.stringify(c));
   });
   them('chia-ten-390', { dn: true }, { gt: GT }, async ({ ctx, t, M }) => {
     await gieoChia(ctx, 'ok', 'ok');
