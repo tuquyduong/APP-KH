@@ -74,18 +74,18 @@ const GT = { ma: 'TQD-LINH88', da_moi: 7, da_thuong_thang: 2, tran_thang: 5, bat
     const a = D.docDuongDan('/moi?ma=ab12'), b = D.docDuongDan('/taikhoan/moiban');
     return [a.trang === 'dangnhap' && a.chuan === '/dangnhap' && !a.canDN && b.trang === 'moibanbe' && b.canDN && b.cha === '/taikhoan' && D.taoDuongDan('moibanbe') === '/taikhoan/moiban' && D.DS_MAN.some((e) => e.trang === 'moibanbe') && D.taoDuongDan('dangnhap') === '/dangnhap'];
   });
-  await thu('§11 manNhom: tuyến moibanbe gắn nhóm "Mời bạn bè"; Tài khoản + Trang chủ + Đăng nhập cũng liệt kê nhóm của mục mới', () => {
+  await thu('§11 manNhom: tuyến moibanbe gắn nhóm "Mời bạn bè" (chữ ở Tài khoản / Trang chủ / Đăng nhập nằm trong nhóm sẵn có của các màn đó)', () => {
     const m = MN.NHOM_THEO_TRANG;
-    return [(m.moibanbe || []).includes('Mời bạn bè') && m.taikhoan.includes('Mời bạn bè') && m.trangchu.includes('Mời bạn bè')];
+    return [(m.moibanbe || []).includes('Mời bạn bè')];
   });
   await thu('§11 danh mục hợp lệ (kiemDanhMuc) + có đủ mục: nhãn ô, câu chia sẻ, hero, thẻ Trang chủ, tên tab, hien.tk.moi / hien.home.ref / hien.dn.gt, mục khoá gt.ma / gt.so', () => {
     const loi = ND.kiemDanhMuc(N.DANH_MUC);
     const co = (x) => N.DANH_MUC.some((m) => m.khoa === x);
-    const thieu = ['dn.tt.gt', 'dn.tt.gtGhiChu', 'gt.tieuDe', 'gt.hero.t', 'gt.hero.s', 'gt.ma.nhan', 'gt.chia', 'gt.chiaSe', 'gt.daMoi', 'gt.thuong', 'gt.daSaoChep', 'gt.khongSaoChep', 'tk.moi', 'tk.moi.phu', 'home.refb', 'home.refs', 'home.refn', 'tieuDe.moibanbe', 'hien.tk.moi', 'hien.home.ref', 'hien.dn.gt', 'gt.ma', 'gt.so'].filter((x) => !co(x));
+    const thieu = ['dn.tt.gt', 'dn.tt.gtGhiChu', 'gt.tieuDe', 'rf.h', 'rf.s', 'gt.ma.nhan', 'gt.chia', 'gt.chiaSe', 'gt.daMoi', 'gt.thuong', 'gt.daSaoChep', 'gt.khongSaoChep', 'tk.moi', 'tk.moi.phu', 'home.refb', 'home.refs', 'home.refn', 'tieuDe.moibanbe', 'hien.tk.moi', 'hien.home.ref', 'hien.dn.gt', 'gt.ma', 'gt.so'].filter((x) => !co(x));
     return [loi.length === 0 && thieu.length === 0, `${loi.join('; ')} thiếu: ${thieu.join(',')}`];
   });
   await thu('§11 mặc định câu mời KHÔNG có số tiền (phiếu mục 4) và không có chữ "nợ"', () => {
-    const chu = N.DANH_MUC.filter((m) => /^(gt\.|dn\.tt\.gt|tk\.moi|home\.ref)/.test(m.khoa) && typeof m.macDinh === 'string').map((m) => m.macDinh).join(' | ');
+    const chu = N.DANH_MUC.filter((m) => /^(gt\.|rf\.|dn\.tt\.gt|tk\.moi|home\.ref)/.test(m.khoa) && typeof m.macDinh === 'string').map((m) => m.macDinh).join(' | ');
     return [chu.length > 0 && !/\d{1,3}(\.\d{3})+\s*đ|\d+\s*k\b/i.test(chu) && !/\bnợ\b/i.test(chu), chu.slice(0, 120)];
   });
   await thu('A4 canTuPos: GET /toi → khach.gioi_thieu và POST /dang-nhap/xac-minh → ma_gioi_thieu, đều co:false, moi:true, viec_pos GIOI-THIEU-1', () => {
