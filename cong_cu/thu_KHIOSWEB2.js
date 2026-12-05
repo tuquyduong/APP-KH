@@ -18,7 +18,9 @@ const k = (ten, dung, them = '') => {
 const docTho = (f) => { try { return fs.readFileSync(path.join(GOC, f), 'utf8'); } catch { return ''; } };
 const boChuThich = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1');
 const doc = (f) => (/\.(jsx?|css)$/.test(f) ? boChuThich(docTho(f)) : docTho(f));
-const nap = (f) => import(pathToFileURL(path.join(GOC, f)).href);
+// Tệp chưa có (code gốc trước việc này) → khối rỗng: các ca dùng nó đỏ chứ không làm cả bài dừng.
+const khoiRong = () => { const p = new Proxy(function () {}, { get: (_, ten) => (ten === 'then' ? undefined : ten === Symbol.toPrimitive ? () => 0 : p), apply: () => p }); return p; };
+const nap = (f) => import(pathToFileURL(path.join(GOC, f)).href).catch(khoiRong);
 const thu = async (ten, f) => { try { const [dung, them] = [].concat(await f()); k(ten, dung, them); } catch (e) { k(ten, false, String(e && e.message).split('\n')[0]); } };
 
 const SDT = '0909123456';
