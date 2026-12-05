@@ -2,7 +2,7 @@
 // chủ quán duyệt 16.11). Khuôn mục và luật: src/noiDung/nd.js (CLAUDE.md §11). Tên gói, số tiền, số dư, ghi chú dòng ví → mục KHOÁ `pos`.
 // Không import tệp nào nhập src/dinhDang.js (vòng nạp — bài thử thu_KHND3a canh).
 
-const V = 'Ví của tôi', G = 'Bảng chọn gói nạp', T = 'Thanh toán nạp', D = 'Đã nạp (Theo dõi đơn chỉ nạp)', U = 'Ưu đãi', Q = 'Bảng Quà chào mừng';
+const V = 'Ví của tôi', G = 'Bảng chọn gói nạp', T = 'Thanh toán nạp', D = 'Đã nạp (Theo dõi đơn chỉ nạp)', U = 'Ưu đãi', QCM = 'Bảng Quà chào mừng';
 const chu = (khoa, ten, macDinh, them = {}, man = V) => ({ khoa, man, ten, loai: 'chu', macDinh, ...them });
 const hien = (khoa, ten, man = V) => ({ khoa, man, ten: `Hiện khối: ${ten}`, loai: 'battat', macDinh: true });
 const khoa = (k, ten, khoaBoi, chiDuong, man = V) => ({ khoa: k, man, ten, khoaBoi, chiDuong });
@@ -45,11 +45,11 @@ export const VI_TIEN = [
   chu('vt.qua.nhac', 'Dòng nhắc dưới ô số dư (khi còn quà)', 'Quà chào mừng trả được đồ uống, không dùng cho thẻ hạng, nạp tiền, gift card, gói trả trước. Phần trả bằng quà không tích điểm.'),
   hien('hien.vi.quaChao', 'dòng quà chào mừng + dòng nhắc ở ô số dư và ở Thanh toán đơn có thẻ / nạp'),
   chu('tt.qua.nhac', 'Đơn có thẻ hạng / nạp tiền, khách đang có quà chào mừng: dòng nhắc', 'Quà chào mừng trong ví không dùng cho thẻ hạng, nạp tiền, gift card, gói trả trước.', {}, 'Thanh toán'),
-  chu('vt.qua.bang.t', 'Tiêu đề bảng báo (hiện một lần khi có quà)', 'Bạn được tặng Quà chào mừng {so}', { bien: ['so'] }, Q),
-  chu('vt.qua.bang.p', 'Dòng dưới tiêu đề', 'Quà đã vào ví, dùng được trong {con} để trả đồ uống ở quầy và trên App.', { bien: ['con'] }, Q),
-  chu('vt.qua.bang.xem', 'Nút chính', 'Xem ví', {}, Q),
-  chu('vt.qua.bang.sau', 'Nút phụ', 'Để sau', {}, Q),
-  hien('hien.vi.quaBao', 'bảng báo Quà chào mừng lần đầu', Q),
+  chu('vt.qua.bang.t', 'Tiêu đề bảng báo (hiện một lần khi có quà)', 'Bạn được tặng Quà chào mừng {so}', { bien: ['so'] }, QCM),
+  chu('vt.qua.bang.p', 'Dòng dưới tiêu đề', 'Quà đã vào ví, dùng được trong {con} để trả đồ uống ở quầy và trên App.', { bien: ['con'] }, QCM),
+  chu('vt.qua.bang.xem', 'Nút chính', 'Xem ví', {}, QCM),
+  chu('vt.qua.bang.sau', 'Nút phụ', 'Để sau', {}, QCM),
+  hien('hien.vi.quaBao', 'bảng báo Quà chào mừng lần đầu', QCM),
   // Bảng chọn gói
   chu('vt.goi.tieuDe', 'Tiêu đề bảng', 'Chọn gói nạp', {}, G),
   chu('vt.goi.phu', 'Dòng phụ dưới tiêu đề', 'Tiền vào ví ngay khi quán nhận được chuyển khoản.', {}, G),
