@@ -11,6 +11,10 @@ dd62785 TIEN-DO: mo KH-ND-2 (Opus, gop KH-VIDEO-1); so v91
 ## Tiến độ
 - Bước 3 kế hoạch (ke_hoach.md) + soát agent phụ chỉ đọc — xong. Bước 4 bài thử `cong_cu/thu_KHND2.js` đỏ trên gốc (bang_chung_do.txt) — xong.
 - Bước 5 sửa code — xong; bài mới 118/118 (Chromium) · 23/23 (KHONG_TRINH_DUYET=1).
+- Bước 8 soát vòng 1: KHÔNG ĐẠT (báo cáo nguyên văn ở `## Soát vòng 1`). Đã sửa: Ưu đãi theo D5 (bỏ món đang Giờ vàng, chặn giá 0 / âm), regex YouTube
+  nhận live/ · embed/ · music. · www.youtu.be · chữ hoa, `gioi_thieu` loại "doan" + bảng sửa /admin vẽ textarea cho trường "doan" của danh sách, nhớ tab
+  Bán chạy / Ưu đãi như demo (`kh_trang_chu_seg`), `key` cho VideoYT theo món, ảnh bìa `referrerPolicy="no-referrer"`, nhãn ca "constructor" của thu_KHUI2.
+  Bài thử thêm ca (đỏ trên gốc) → 124/124 · 26/26; đột biến 16/16.
 - Commit `56e8572` (monPos.js) mang theo luôn việc xoá `src/noiDung/mon.js` (đã `git rm` trước đó, nằm sẵn trong chỉ mục) — không sửa lịch sử (luật: không amend);
   commit "bo ban tam noiDung/mon.js" vì vậy không thành.
 
@@ -29,7 +33,11 @@ dd62785 TIEN-DO: mo KH-ND-2 (Opus, gop KH-VIDEO-1); so v91
 | TrangMon vẽ video | BV-TRANG-MON-BO-VIDEO |
 | TheHuongDan × nhớ trên máy | BV-AN-THE-KHONG-NHO |
 | TheHuongDan ẩn khi không link | VS-THE-HIEN-KHI-KHONG-LINK |
-Kết quả `node viec/KH-ND-2/dot_bien_tay.js --trinh-duyet`: ĐỐI CHỨNG XANH (118 đạt · 0 hỏng); 12/12 BẮT ĐƯỢC — "TẤT CẢ ĐỘT BIẾN BỊ BẮT".
+| monPos.js Ưu đãi bỏ món đang Giờ vàng (D5) — vòng soát 1 | VS-UU-DAI-BO-QUA-GIO-VANG |
+| nd/menu.js gioi_thieu loại "doan" → /admin ô nhiều dòng — vòng soát 1 | BV-O-GIOI-THIEU-MOT-DONG |
+| youTube.js nhận live/ · embed/ — vòng soát 1 | BV-YOUTUBE-BO-LIVE-EMBED |
+| TrangChu nhớ tab Bán chạy / Ưu đãi — vòng soát 1 | BV-KHONG-NHO-TAB |
+Kết quả `node viec/KH-ND-2/dot_bien_tay.js --trinh-duyet` (sau vòng soát 1): ĐỐI CHỨNG XANH (124 đạt · 0 hỏng); 16/16 BẮT ĐƯỢC — "TẤT CẢ ĐỘT BIẾN BỊ BẮT".
 
 ## Bài thử cũ sửa
 (phiếu K3: chat duyệt khi soát — cổng A11 đọc mục này trong PHIẾU, nên xin chat chép vào phiếu, xem ## Câu hỏi)
@@ -65,3 +73,81 @@ Kết quả `node viec/KH-ND-2/dot_bien_tay.js --trinh-duyet`: ĐỐI CHỨNG XA
   (youtube.com / youtube-nocookie.com) — bài thử đếm đúng hai tên miền đó.
 - Thẻ "Xem cách dùng app": ✕ của demo kèm lời nhắc "Xem lại ở Tài khoản › Hỗ trợ" — Hỗ trợ chưa có danh sách video → App không nhắc (việc sau).
 - Chú thích `src/noiDung/nd.js` dòng 44 còn nhắc `home.feat.mon` (tệp ngoài Phạm vi — sửa khi chạm tới).
+- Mã nhu cầu / thể chất LẠ bị BỎ QUA (phiếu QĐ 1) — hợp đồng `thiet_ke/HOP_DONG_API_KH.md` dòng 370 ghi App "hiện nguyên mã lạ". Làm theo phiếu (sổ chủ quán
+  thắng hồ sơ); nếu chủ quán muốn hiện mã lạ thì đổi `doiMa` trong `src/monPos.js` (một chỗ). Chat xin chép lại hợp đồng cho khớp.
+- Ảnh bìa i.ytimg.com tải trước khi bấm (phiếu QĐ 4) → Google thấy IP khách; đã thêm `referrerPolicy="no-referrer"` (không lộ đường dẫn /mon/…).
+  Muốn tuyệt đối không gọi Google trước khi bấm thì phải tự lưu ảnh bìa (việc sau, cần kho ảnh /admin).
+- "Tiết kiệm −x" ở Ưu đãi = giá thường − giá hạng (hai số đều của POS, App trừ để HIỆN như demo; không gửi đi đâu). Muốn POS tính sẵn thì là việc POS.
+- Đổi khoá `home.feat.mon` → `home.banChay` không chuyển dữ liệu: nếu kho nội dung thật đã có bản cập nhật chứa `home.feat.mon`, sau gộp cần chọn lại
+  "Bán chạy" ở /admin (chưa ai chọn thì không ảnh hưởng — khi trống, khối chỉ còn "Ưu đãi").
+- `.yt-khung` dùng `aspect-ratio` (CSS của demo dùng khắp nơi) — WebView rất cũ (iOS < 15) chưa thử; nút `.gc-x` 30 px, `.hseg` ~35 px chép nguyên demo (< 44 px).
+- (soát) `THE_CHAT_POS` có thể dời sang `src/noiDung/theChat.js` cạnh `THE_CHAT`; `video.css` chứa cả khối Trang chủ / Trang món — để nguyên (đơn giản, một tệp CSS
+  của việc này), đổi tên khi chạm tới.
+
+## Thử tay (K4) — trên điện thoại
+1. /admin (đăng nhập POS) → Bật Chế độ sửa → Đi tới màn Trang món → Chữ của màn này → "Giới thiệu + video từng món" → Thêm dòng: mã món POS, vài dòng giới thiệu,
+   link YouTube (watch?v= / youtu.be / shorts) → Lưu → Cập nhật toàn bộ.
+2. Mở App ở chế độ khách → Menu → chạm đúng món đó: thấy mô tả / thành phần / công dụng / chip nhu cầu, "Hợp: …" từ POS, đoạn giới thiệu xuống dòng đúng,
+   khung video có ảnh bìa → bấm ▶: video phát ngay tại chỗ (iPhone không bung toàn màn).
+3. /admin › Trang chủ › "Video hướng dẫn" thêm một dòng (tên, thời lượng, link) và "Bán chạy" chọn vài mã → Cập nhật toàn bộ → Trang chủ: thẻ "Xem cách dùng app"
+   → bấm → danh sách → bấm video phát; bấm ✕ thì thẻ ẩn và mở lại App vẫn ẩn; "Bán chạy nhất | Ưu đãi nhiều nhất" chuyển qua lại, mở lại nhớ tab.
+
+## Soát vòng 1 (agent độc lập, báo cáo nguyên văn)
+```
+KHÔNG ĐẠT
+
+Kết luận ngắn: code chạy được. Mọi bài thử tôi chạy đều xanh: thu_KHND2 cho 118/0 khi có Chromium và 23/0 khi đặt KHONG_TRINH_DUYET=1; npm test cho 83/0; --day-du cho 86/0; thu_KHADMIN2 cho 30/0; dot_bien_tay --trinh-duyet bắt cả 12/12 đột biến. Nhưng có 3 lý do không đạt: cổng `chay` ĐỎ ở HEAD; Ưu đãi nhiều nhất bỏ qua luật Giờ vàng D5; K3 và K4 của phiếu không có bằng chứng.
+
+LỖI TÌM ĐƯỢC:
+- src/monPos.js:45-52 + src/pages/TrangChu.jsx:113, 159-168 — "Ưu đãi nhiều nhất" vẫn hiện giá hạng cho món ĐANG Giờ vàng. Ở các đường song song, MonO.jsx:47 và TrangMon.jsx:36 đều có luật D5 (`gv.pha === 'dang'` thì không hiện giá hạng). Hợp đồng HOP_DONG_API_KH.md:443 ghi quầy KHÔNG giảm hạng khi đơn có món giờ vàng. Hậu quả: khách thấy giá mà quầy sẽ không tính. Không có ca thử Giờ vàng nào, cũng không có đột biến cho chỗ này. Thuộc K4 và đường tiền.
+- Cổng `node tu_chay/cong.js chay . 5745434^ HEAD viec/KH-ND-2` (tôi đã chạy) báo "✗ [A11] thu_KHNAP2.js / thu_KHND3b.js XANH trên code gốc → CỔNG ĐỎ (CHẠY) — 2 lý do". Phiếu chưa có mục `## Bài thử cũ sửa`; trang_thai.md đang ghi xin chat chép vào. trang_thai.md không ghi kết quả npm test, --day-du, cổng tinh/chay, cũng không có `HEAD ĐÃ KIỂM`. Nghiệm thu K3 của phiếu chưa thoả. Thuộc K3.
+- src/components/CheDoSuaBang.jsx:166 — mọi trường của danh sách ở /admin là `<input>` một dòng, nên `mon.chiTiet.gioi_thieu` ("đoạn giới thiệu dài", phiếu QĐ3) không xuống dòng được. Vậy mà video.css:33 đặt `white-space:pre-line`, và ca cong_cu/thu_KHND2.js:195 "giữ xuống dòng" thử một trạng thái mà /admin không bao giờ tạo ra (bài thử gieo thẳng `\n` vào kh_nd_ban). Bài thử xanh trên đường không có thật. Thuộc K3/K5. CheDoSuaBang.jsx nằm trong Phạm vi `src/components/*.jsx`, nên sửa được trong việc này.
+- src/youTube.js:5 — chặn oan link hợp lệ, không báo gì cho chủ quán: `youtube.com/live/<id>` (nút Chia sẻ của video phát trực tiếp đã lưu cho ra dạng này), `/embed/<id>`, `music.youtube.com`, chữ HOA trong tên miền (`YouTube.com`, `HTTPS://`), `www.youtu.be`. Tôi kiểm bằng script nháp: tất cả trả "". Phiếu chỉ đòi 3 dạng, nhưng /admin không báo "link không nhận" — dán sai thì video lặng lẽ biến mất. Thuộc K5.
+- src/monPos.js:21 (bỏ mã lạ) trái với hợp đồng HOP_DONG_API_KH.md:370 ("App hiện nguyên mã lạ (đừng báo lỗi)"). Phiếu QĐ1 chọn "bỏ qua", nhưng chỗ lệch hợp đồng không được ghi `## Câu hỏi`/`## Phát hiện`. Thuộc K1.
+- viec/KH-ND-2/doi_chieu_demo.md, bảng Trang chủ, dòng hseg: "demo nhớ tab — App không nhớ (đơn giản)". Lý do này nằm ngoài (a)–(e) của CLAUDE.md §5, nên phải là `## Câu hỏi`, không tự quyết.
+
+NGHI NGỜ:
+- src/pages/TrangMon.jsx:77 — `<VideoYT>` không có `key` theo mã món (TheHuongDan.jsx:30 thì có `key`). Nếu TrangMon đổi món mà không gỡ ra (App.jsx:300 không đặt key), `bam=true` giữ lại và video món mới tự phát không cần bấm. Tôi chưa tìm thấy thao tác nào đổi /mon/a sang /mon/b mà không qua màn khác, nên chưa kết luận lỗi.
+- VideoYT.jsx:20 và TheHuongDan.jsx:34 — ảnh bìa i.ytimg.com tải TRƯỚC khi bấm, gửi IP và Referer (đường dẫn /mon/...) cho Google; không có `referrerPolicy="no-referrer"`. Phiếu QĐ4 tự mâu thuẫn ("ảnh bìa trước" và "không tải gì của YouTube trước khi bấm"); máy tự hiểu theo một cách (trang_thai.md, Phát hiện). Nên hỏi chủ quán.
+- src/monPos.js:50 — `tiet = m.gia - re.gia` là số App tự trừ rồi hiện ra ("−10.000đ", TrangChu.jsx:165). Hai số gốc đều của POS và demo có hiện, nhưng phiếu QĐ6 ghi "chỉ sắp, không bịa số". Hơi lệch LUAT §2 ("màn hình chỉ hiển thị").
+- monPos.js:47 nhận `gia` = 0 hoặc giá hạng âm: script nháp của tôi ra `giaUuDai: -5`. Hợp đồng dòng 443 cam kết POS không gửi, nên rủi ro thấp.
+- Đổi `home.feat.mon` sang `home.banChay` mà không chuyển dữ liệu: nếu bản nội dung đã cập nhật có `home.feat.mon`, khối "Món nổi bật" sẽ âm thầm thành chỉ còn Ưu đãi, hoặc ẩn hẳn. Từ đây tôi không xem được kho /api/nd thật.
+- video.css:34 dùng `aspect-ratio`: WebView cũ (iOS < 15, bản Zalo cũ) không hỗ trợ, khung cao 0 vì con đều `absolute`. Chưa thử.
+- CHECKLIST C2: `.gc-x` 30 px và nút `.hseg` khoảng 35 px, dưới 44 px. Chép đúng demo.
+
+NGHIỆM THU: 8/10 mục có bằng chứng · thiếu: K3, K4
+- A1 có: thu_KHND2 ca trang-mon-360/390/430 + mon-thieu (dòng 186-226).
+- A2 có: ca A2 dòng 76-83 + loc-nhu-cau.
+- A3 có một phần: danh mục, hopLe, ndDs từ bản đã cập nhật (dòng 86-112, 195). Luồng Lưu nháp → Cập nhật toàn bộ qua giao diện /admin chỉ dựa vào bài cũ KHADMIN1. Ô giới thiệu một dòng: xem lỗi ở trên.
+- A4 có: dòng 118-133 + ca trình duyệt (chưa bấm thì 0 lời gọi youtube.com/nocookie; i.ytimg được loại ra có chủ ý).
+- A5 có: canTuPos.js:15 (đã có từ trước, ca dòng 147 khoá lại).
+- A6 có: so_anh/ 36 ảnh + doi_chieu_demo.md.
+- K1 có: bang_chung_do.txt; cổng A16 xác nhận gốc in 25 ca, đỏ.
+- K2 có: 12 đột biến bị bắt; "tự phát" và "nạp iframe trước khi bấm" gộp thành một đột biến VS-NAP-IFRAME-TRUOC-KHI-BAM.
+- K3 THIẾU: cổng chay ĐỎ A11; trang_thai không có npm test / --day-du / cổng / HEAD ĐÃ KIỂM.
+- K4 THIẾU: không có dòng thao tác thử tay nào trong trang_thai.md (grep "Thử tay|K4" không ra).
+
+Các mục soát theo thứ tự:
+1. K3: bài thử đỏ trên gốc thật (2/25 ở KHONG_TRINH_DUYET, 36/99 có trình duyệt). Bài kiểm sự VẮNG mặt mẫu nguy hiểm: link sai không vẽ, không iframe trước bấm, không chữ mẫu, mon.js đã xoá. Marker suông không làm xanh được vì đột biến bắt cả 12. Chỗ yếu: ca "giữ xuống dòng" (dòng 195) và ca thu_KHUI2.js:86 (truyền 'constructor' làm TÊN NHÓM, không phải mã POS — nhãn ca nói sai).
+2. K4: grep src/ tìm `noiDungMon|noiDung/mon|MON|feat.mon|nhu_cau|the_chat|youtube` ra 0 chỗ còn đọc mon.js. Đã chuyển đủ 5 chỗ: MonO, menuLoc, Menu, TrangChu, TrangMon. Chưa xử lý: (i) luật D5 Giờ vàng ở Ưu đãi (lỗi ở trên); (ii) Trắc nghiệm / Kế hoạch ghép món theo TÊN qua TU_KHOA_MON (tracNghiem.js:86, TracNghiemKetQua.jsx:49), là nguồn thể chất thứ hai — đã ghi Phát hiện; (iii) chú thích nd.js:44 còn nhắc home.feat.mon.
+3. K5: luồng đi qua điều kiện mới — 7 dạng link đúng nhận được (dòng 118); 5 dạng hợp lệ bị chặn (ở trên); lọc mã lạ thì đúng hợp đồng về mã nhưng trái câu "hiện nguyên"; lọc Ưu đãi bỏ hết hàng, bỏ hạng không có trong /hang, bỏ giá hạng ≥ giá thường — hợp lý.
+4. K1: các câu trong trang_thai tôi kiểm đều đúng (iphone.js không có; nd.js:39-42 khoaCauTruc; KHADMIN2 xanh; 12/12 đột biến). Không dẫn được: tỉ lệ lệch ảnh "17–19 % / 23–24 % / 25–26 %" trong doi_chieu_demo.md, vì công cụ ở nháp, không lệnh nào chạy lại được.
+5. Đường tiền: App không giữ tiền, giá đều lấy từ POS, chỉ trừ ra số "tiết kiệm" (monPos.js:50). Lỗi thật là bỏ qua D5 Giờ vàng.
+6. P1: dist/ nằm trong .gitignore (dòng 2), `git ls-files dist` rỗng, diff không có dist. Bản dựng có URL YouTube ngoài api.js; K2d vẫn đạt; không có CSP chặn (public/_headers chỉ có Cache-Control).
+7. §11: chữ mới đều qua nd() + data-nd; K10 xanh trong npm test. `.gc-x` chỉ có aria-label qua nd('guide.dong'), không có data-nd, nhưng tới được qua "Chữ của màn này".
+
+ĐƠN GIẢN:
+- monPos.js:10 `THE_CHAT_POS` nằm ở monPos, còn bảng nhu cầu `NHOM_THEO_MA_POS` nằm ở noiDung/nhuCau.js:26. Hai bảng đổi mã cùng loại mà ở hai kiểu chỗ khác nhau. Gọn hơn: đưa THE_CHAT_POS vào noiDung/theChat.js (trong Phạm vi), cạnh THE_CHAT.
+- TrangChu.jsx:159-168: dòng Ưu đãi viết JSX thẳng trong TrangChu. Tách thành `DongUuDai` (cùng chỗ MonO) để gắn luật Giờ vàng một lần.
+- video.css chứa cả `.mon-gt`, `.benefit-chip.tc`, `.hseg`, `.deal-*` — không phải video. Tên tệp gây hiểu nhầm; nên đặt `monChiTiet.css`/`trangChuKhoi.css` hoặc đổi tên.
+- TrangMon.jsx nạp video.css lần nữa, dù VideoYT.jsx đã nạp. Vô hại.
+
+CHƯA SOÁT ĐƯỢC: thử tay trên điện thoại thật / trình duyệt Zalo / App iPhone; luồng /admin thật (đăng nhập POS → Lưu → Cập nhật toàn bộ) với kho /api/nd thật; bản nội dung đang chạy có `home.feat.mon` hay không; YouTube thật (video Không công khai, chặn nhúng); so ảnh bằng mắt từng cặp.
+
+BÀI HỌC:
+- KHOÁ: bài thử chung "mọi chỗ hiện giá hạng phải tôn trọng D5 Giờ vàng". Ví dụ: hàm `giaHangHien(mon, tt, maGv)` dùng chung cho MonO / TrangMon / Ưu đãi, và bài thử grep cấm đọc `gia_hang` ngoài giaHang.js/monPos qua hàm đó.
+- KHOÁ: bài thử danh mục — trường `danhsach` có `white-space:pre-line` hoặc mô tả "đoạn" thì bảng /admin phải có textarea (hoặc khuôn có loại trường `doan`).
+- NGUYÊN TẮC (KHUON_LOI): "Bài thử không được gieo dữ liệu mà giao diện nhập không tạo ra được" — đây là xanh giả kiểu K3.
+- NGUYÊN TẮC: phiếu lệch hợp đồng /api/kh (vd mã lạ "hiện nguyên" và "bỏ qua") phải ghi Câu hỏi, dù phiếu đã chốt.
+- KHOÁ quy trình: báo xong chỉ khi `cong.js chay` ĐẠT ở HEAD và trang_thai có `HEAD ĐÃ KIỂM`. Mục `## Bài thử cũ sửa` phải có trong phiếu TRƯỚC khi báo xong; xin chat sau là để cổng đỏ.
+```
