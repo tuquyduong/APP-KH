@@ -47,13 +47,14 @@
 | `App.jsx` `LA_NHAN_QUA` tách link quà khỏi mã hoá đơn | `VS-qua-ma-bill` | A4 "không chuyển sang Ưu đãi" |
 | `TheoDoiDon.jsx` `chiQua` (2 bước, không pha chế) | `VS-qua-theo-doi` | 2.7 |
 | `App.jsx` Đăng xuất xoá mã quà (`datMaQua('')`) | `BV-qua-dang-xuat` | 2.19 |
-| `ViTien.jsx` lối vào + ô nhập theo `mg.moNhan` (ẩn chỉ khi 404), không theo danh sách đang bán (soát vòng 1) | `VS-qua-nhan-theo-ban` | 6 menh_gia rỗng → Ví vẫn có lối vào + ô nhập |
+| `ViTien.jsx` lối vào `coQua = !!mg.dl && !mg.chuaBat` (rỗng vẫn có; 5xx / 404 ẩn), ô nhập theo `mg.moNhan` (chỉ 404 ẩn) — không theo danh sách đang bán (soát vòng 1, chỉnh ở 595e770) | `VS-qua-nhan-theo-ban` | 6 menh_gia rỗng → Ví vẫn có lối vào + ô nhập |
 | `viTien.js` `chuanHoaMaQua` bỏ mọi khoảng trắng (soát vòng 1) | `VS-qua-ma-khoang-trang` | A4 chuanHoaMaQua "ABCD EFGH\tJKLM" |
 | `ThanhToan.jsx` quà: 4xx CÓ code chưa xử lý → khoá + về Thẻ quà (soát vòng 1) | `VS-qua-loi-400` | mục 5 ý 8 (POS giả 409 có code) |
 | `ThanhToan.jsx` mệnh giá lấy MỚI `dungLayMoi(layMenhGia)` như gói nạp (soát vòng 1) | `VS-qua-menh-gia-cu` | 2.2 "Người nhận được 230.000đ" |
+| `ThanhToan.jsx` nhánh quà đặt SAU mã đã biết (giá đổi / quá nhiều lần / ngoài giờ / món), TRƯỚC PIN / ví (soát vòng 2) | `VS-qua-loi-truoc` | K5 GIA_DA_DOI / QUA_NHIEU_LAN / NGOAI_GIO ở thẻ quà |
 
 Đột biến: VS-qua-tra-vi, VS-qua-gui-lai, BV-qua-ma-tu-link, VS-qua-luu-may, VS-qua-tu-nhap, VS-qua-tu-tinh, VS-qua-hien-ma-du, BV-qua-khoa-gui, VS-qua-da-nhap-luon,
-VS-qua-ma-bill, VS-qua-theo-doi, BV-qua-dang-xuat, VS-qua-nhan-theo-ban, VS-qua-ma-khoang-trang, VS-qua-loi-400, VS-qua-menh-gia-cu — 16/16 ĐỎ (`python3 viec/KH-QUA-1/dot_bien.py` → "TẤT CẢ ĐỘT BIẾN ĐỀU BỊ BẮT").
+VS-qua-ma-bill, VS-qua-theo-doi, BV-qua-dang-xuat, VS-qua-nhan-theo-ban, VS-qua-ma-khoang-trang, VS-qua-loi-400, VS-qua-loi-truoc, VS-qua-menh-gia-cu — 17/17 ĐỎ trên HEAD 5773bb7 (`python3 viec/KH-QUA-1/dot_bien.py` → "TẤT CẢ ĐỘT BIẾN ĐỀU BỊ BẮT").
 Hai đột biến kế hoạch đã chạy, XANH vì TƯƠNG ĐƯƠNG, nên bỏ (thay bằng BV-qua-ma-tu-link):
 - `VS-qua-ma-giam` (`tuyGui = tuy`): App KHÔNG truyền `maGiam` / `vouchers` vào tuyến `thanhtoanqua`, nên thân vẫn không có mã — `tuyGui` là lớp chặn thứ hai.
 - `BV-qua-giu-ma-dia-chi` (bỏ `replaceState` cho `/nhanqua`): bộ điều hướng tự thay địa chỉ bằng đường chuẩn `/nhanqua` (bỏ `?ma=`) nên kết quả như nhau.
@@ -72,12 +73,8 @@ Lần chạy đầu `BV-qua-khoa-gui` cũng xanh: bấm đúp bị `.btn-disable
   tệp — không xung đột), hoặc cho phép máy chạy `git merge --no-edit FETCH_HEAD`. Gộp xong máy làm tiếp theo phiếu bản 3: P2 (`/gift-card` vào `CUA_CONG_KHAI`),
   P5 (3 mã lỗi `GIFT_KHONG_BAN` / `GIFT_KM_HET_LUOT` / `GIFT_TRA_TIEN_THAT`), P6 (`da_nhap_truoc`, bỏ cờ chưa rõ, thêm `GIFT_DA_HUY`), câu "số dư mới", UI đẹp
   (ô mệnh giá có biểu tượng + nhãn "Khuyến mãi", chip trạng thái, câu "Mã dùng một lần"), cập nhật ca thử + đột biến.
-- Trạng thái code hiện tại (bản 2): `thu_KHQUA1.js` 130/130 (Chromium), 51/51 (không trình duyệt); 12/12 đột biến bị bắt; `npm test` lần trước 3 bài cũ đỏ
-  (KHXEM1, KHVC2, KHUI3d — khuôn chữ trong App.jsx / ThanhToan.jsx) đã sửa code cho khớp, chạy lại từng bài xanh; `--day-du` CHƯA chạy hết (dừng vì phiếu đổi).
-Gom đủ ở `ke_hoach.md` mục 7 (C1–C5 cho chat App KH / chủ quán, P1–P7 cho POS). Chặn:
-- **C1** — Phạm vi thiếu `src/gio.js`, `src/pages/TheoDoiDon.jsx`, `src/pages/Don.jsx`.
-- **C5** — A3 đòi đường cầu nối iPhone, nhưng cầu nối v1 chưa có hàm chia sẻ.
-Các câu khác có mặc định an toàn ghi kèm.
+  (Số liệu lúc đó: 130 ca, 12 đột biến — số mới nhất ở mục "Chỗ vá → đột biến" và báo cáo cuối.)
+- **Đã trả lời (phiếu bản 2, 8a3dc96):** C1–C5 (`ke_hoach.md` mục 7) — duyệt phương án A mọi mục; C1 / C5 không còn chặn. P1–P7 cho POS: chờ bản trả lời POS (xem câu hỏi bản 2 ↔ bản 3 ở trên).
 
 ## Phát hiện
 - Cầu nối iPhone v1 (`thiet_ke/HOP_DONG_CAU_NOI_IOS.md` §2) KHÔNG có hàm chia sẻ; `src/iphone.js` chưa có trên nhánh này → "cầu nối nếu có" hiện = không có; App dùng `navigator.share` → Sao chép. Đề xuất kho iPhone thêm hàm `chiaSe({ chu, url })` (plugin `Share`) ở v2.
@@ -154,7 +151,7 @@ BÀI HỌC:
 ```
 
 ## Sửa sau soát vòng 1 (commit 66e84ac, 4b30c4c, 1064c8f)
-- Nhận thẻ không theo danh sách đang bán: `layMenhGia` 404 → dấu App `chua_bat`; `dungMenhGia` trả `chuaBat` / `moNhan`. Ví (lối vào + ô nhập), Thẻ đã mua, `/nhanqua` chỉ ẩn / về khi 404; rỗng / 5xx vẫn nhận được (ca 6 mới + `VS-qua-nhan-theo-ban`).
+- Nhận thẻ không theo danh sách đang bán: `layMenhGia` 404 → dấu App `chua_bat`; `dungMenhGia` trả `chuaBat` / `moNhan`. Ô nhập ở Ví, Thẻ đã mua, `/nhanqua` chỉ ẩn / về khi 404; rỗng / 5xx vẫn nhận được. Lối vào "Thẻ quà tặng" ở Ví: có khi POS đã trả danh sách (kể cả rỗng), ẩn khi 404 hoặc 5xx (sửa ở 595e770 cho bài cũ `thu_KHNAP1` — đỏ ở `--day-du` lần 2 vì POS giả trả 500 cho đường lạ; 5xx thì màn mua cũng chỉ hiện lỗi) (ca 6 mới + `VS-qua-nhan-theo-ban`).
   Theo đúng phiếu mục 6 ("POS chưa bật" = 404) — không cần hỏi.
 - `chuanHoaMaQua` bỏ mọi khoảng trắng (ca A4 + `VS-qua-ma-khoang-trang`). Mã link sai dạng vẫn thành ô trống (khách gõ lại) — giữ.
 - Thanh toán thẻ quà lấy mệnh giá MỚI: hook `dungLayMoi` dùng chung cho gói nạp + mệnh giá (thay đoạn tay của nạp) (ca 2.2 + `VS-qua-menh-gia-cu`).
@@ -168,3 +165,77 @@ BÀI HỌC:
   - `thu_KHDOI1` K8 ghim `DA_HEN_POS` ĐÚNG 6 cửa, trái phiếu A1 (thêm 3 cửa) → sửa bài cũ thành 9 cửa: ĐỎ trên gốc (63·1), xanh sau vá (64·0 / 182·0), `SỐ CA` đã ghi.
 - Không làm (ghi lại): chuyển `cuaTheQua` sang `src/duLieuKhach.js` (tệp ngoài Phạm vi); đổi khoá `gc.tt.<trạng thái>` (đổi khoá danh mục = mất bản sửa ở /admin nếu đã có; tiền tố trùng không gây lỗi);
   bỏ `soDu` (bài thử A4 dùng — giữ để khi POS chốt "số dư mới" thì hiện); `gc-vao` là móc bài thử như `nut-dat` của App.
+
+## Soát độc lập /ra-soat — vòng 2 (05.12, HEAD lúc soát 595e770) — chép nguyên
+```
+KHÔNG ĐẠT
+
+Các lỗi chính của vòng 1 đã sửa đúng, tôi không thấy lỗi hành vi mới trong `src/`. Lý do không đạt: (1) nhánh tiền mới chưa có ca thử K5 cho đường hợp lệ; (2) bằng chứng đột biến và hồ sơ cũ hơn HEAD `595e770`; (3) K3, K4 chưa có. Mục (3) chỉ thiếu vì phiên chính chưa chạy, không phải lỗi code. Tôi chỉ đọc, không sửa tệp nào, không commit.
+
+Lệnh đã chạy ở HEAD, tất cả xanh:
+- `thu_KHQUA1`: 138 đạt · 0 hỏng (có Chromium); 51 đạt · 0 hỏng (`KHONG_TRINH_DUYET=1`, khớp dòng `SỐ CA`)
+- `thu_KHDOI1`: 64 đạt · 0 hỏng (`KHONG_TRINH_DUYET=1`, khớp `SỐ CA`)
+- `thu_KHNAP1`: 128 đạt · 0 hỏng
+- `thu_KHADMIN2`: 75 đạt · 0 hỏng
+- `thu_KHKHOP1`: 90 đạt · 0 hỏng
+
+LỖI TÌM ĐƯỢC:
+- src/pages/ThanhToan.jsx:159-161 — nhánh mới `cheDoQua && 4xx && e.code` → khoá nút. Đây là điều kiện tiền nhưng chỉ có MỘT ca thử (409 mã lạ, thu_KHQUA1.js:444). Không có ca K5 nào chứng minh các mã đã biết ở chế độ thẻ quà vẫn đi đúng nhánh riêng, không bị khoá oan: `GIA_DA_DOI` (cập nhật báo giá), `QUA_NHIEU_LAN` (đếm ngược), `MA_NGOAI_GIO`. Nếu ai chuyển nhánh này lên trước dòng 148 (đúng chỗ của bản vòng 1), không bài nào đỏ. — K5 + K3 (LUAT §6.2: ca K5 cho đường hợp lệ ở việc tiền).
+- viec/KH-QUA-1/bang_chung_do.txt và trang_thai.md (bảng "Chỗ vá → đột biến") — commit `595e770` (HEAD) đổi `src/pages/ViTien.jsx:82` và đổi cả chuỗi đột biến `VS-qua-nhan-theo-ban` trong dot_bien.py, nhưng không chạy lại / không ghi lại. Bằng chứng "16/16 ĐỎ" và "VS-qua-nhan-theo-ban 136·2" là của commit `10cd05a`, trước HEAD. Theo suy luận, đột biến mới vẫn đỏ: ca "6 menh_gia rỗng → Ví VẪN có lối vào" sẽ hỏng. Nhưng chưa có lần chạy thật. — K1 / K3.
+- viec/KH-QUA-1/trang_thai.md — câu "`ViTien.jsx` lối vào + ô nhập mã theo `mg.moNhan`" (bảng Chỗ vá) và câu "Ví (lối vào + ô nhập)… rỗng / 5xx vẫn nhận được" (mục "Sửa sau soát vòng 1") đã SAI so với code HEAD:
+  - lối vào giờ là `!!mg.dl && !mg.chuaBat` (ViTien.jsx:82): khi POS lỗi 5xx thì Ví ẩn lối vào → từ Ví không tới được "Thẻ đã mua";
+  - chỉ ô nhập theo `moNhan` (ViTien.jsx:124).
+  Hồ sơ cũng không ghi rằng bài cũ `thu_KHNAP1` từng đỏ — là bài thứ 4, sửa ở `595e770`. — K1.
+- viec/KH-QUA-1/trang_thai.md:75-76 vẫn ghi "Trạng thái code hiện tại… 130/130… 12/12 đột biến". Dòng "Chặn: C1 / C5" ngay dưới vẫn còn, dù phiếu đã duyệt C1–C5. Hồ sơ tự mâu thuẫn với mục sau (138 ca, 16 đột biến). — K1.
+- src/pages/ThanhToan.jsx:56 — chú thích "Mệnh giá đối chiếu GET /gift-card (kho cuaTheQua — lấy mới khi mở màn quá 5 phút)" trái với code sau khi sửa: dòng 102-105 dùng `dungLayMoi`, lấy MỚI, không đọc kho chung. Người sau đọc sẽ hiểu sai. — K1 (chú thích là hồ sơ).
+
+NGHI NGỜ:
+- Đột biến `VS-qua-nhan-theo-ban` giờ chỉ đổi `coQua` (lối vào ở Ví). Ba chỗ không có đột biến nào đụng tới:
+  - `moNhan` của ô nhập (ViTien.jsx:124; nhánh `: !!s.loi` ở TheQua.jsx:26);
+  - `if (mg.chuaBat) veVi()` (TheQua.jsx:76);
+  - `veTrangChu` (TheQua.jsx:116).
+  Ba chỗ này có ca Chromium mới, đã xanh ("màn Thẻ quà ở lại", "/nhanqua ở lại", "503 → Ví vẫn có ô nhập"). Theo suy luận code thì các ca này đỏ trên bản 60a32e6 — trừ ca "/nhanqua 503 ở lại", ca đó vốn xanh trên 60a32e6 vì `mg.ds` null nên không chuyển trang. Tôi không chạy lại được trên 60a32e6 (không được tạo cây nháp).
+- ThanhToan.jsx:158-161 — `CHUA_CO_PIN` và `CACH_KHONG_KHOP` không `return`, nên ở chế độ quà rơi xuống nhánh khoá. Với `CHUA_CO_PIN`: hiện nút "Đặt PIN" trên đơn chỉ QR, kèm nút bị khoá. POS hứa chỉ QR nên khó xảy ra, nhưng không có ca thử.
+- ThanhToan lấy mệnh giá mới (`dungLayMoi`) nhưng không ghi vào kho `cuaTheQua`. Quay lại màn Thẻ quà có thể còn thấy số cũ tới 5 phút (TheQua.jsx:24 `napNeuCu`). Đây là cùng khuôn với gói nạp (Ví đọc `cuaGoiNap`), không phải số dùng để trả tiền. Ghi lại cho biết, không xếp là lỗi.
+- Khi `GET /gift-card` lỗi (5xx / mất mạng), Ví hiện ô "Nhập mã thẻ quà" (`moNhan` = `!!s.loi`), kể cả khi POS thật chưa bật thẻ quà nhưng đang lỗi. Hành vi theo thiết kế ("POST tự báo"), chấp nhận được.
+- Câu hỏi phiếu bản 2 ↔ bản 3 (P2, P5, P6 — `da_nhap_truoc`, `GIFT_DA_HUY`, luật C4 có thể báo "đã nhận" sai khi thẻ chia cho nhiều người) vẫn chưa chốt. Tệp `thiet_ke/trao_doi/TRA_LOI_POS_05122026.md` không có trong kho. Phải chốt TRƯỚC khi gộp.
+- Mã từ link chỉ giữ ở bộ nhớ trang. Nếu đăng nhập trong Zalo / iOS làm tải lại trang thì mã mất. Vẫn chưa thử được.
+
+NGHIỆM THU: 9/11 mục có bằng chứng · mục thiếu: K3, K4 (đều do phiên chính chưa chạy / chưa thử tay — tách khỏi lỗi code)
+- A1: src/api.js có 3 cửa; `kiem_tra_truoc_khi_giao.js` `DA_HEN_POS` có 9 cửa (thu_KHDOI1 K8 xanh 64·0; đỏ trên gốc 63·1 theo bang_chung_do.txt); ca A1 trong thu_KHQUA1.
+- A2: ca thân `POST /don` không `ma_giam` / `vouchers` / pin, `dungViCho` loại dòng quà (datDon.js:178), đột biến `VS-qua-tra-vi`.
+- A3: TheQua.jsx:31-72 (`TheDaMua`, Chia sẻ chỉ thẻ `chua_nhap`); ca chiaSeQua ×6; đường cầu nối hoãn theo C5 đã duyệt.
+- A4: NhapMaQua.jsx:30-40 (bấm mới gửi, `khoaGui`); `chuanHoaMaQua` bỏ mọi khoảng trắng (viTien.js:60, ca "ABCD EFGH\tJKLM"); ca `/nhanqua` xoá `?ma=`, quay lại sau đăng nhập, 4 mã lỗi, chưa rõ.
+- A5: ca `nhanLoaiVi` / `gift_card`.
+- A6: src/kiemKhop/canTuPos.js:63-65, 3 cửa `co:false`. `truong: []` cho POST là đúng nếp các POST khác (dòng 29-60).
+- A7: so_anh/ đủ 390 / 360 / 430 + doi_chieu_demo.md (vòng 1 đã đối chiếu; vòng này chỉ thêm `.gc-vi-nhap{margin-top:16px}` thay style viết thẳng).
+- K1: thu_KHQUA1 đỏ trên gốc (3·11 / 27·41 theo bang_chung_do.txt), xanh ở HEAD (51·0 / 138·0, tôi đã chạy lại).
+- K2: 16 đột biến trong dot_bien.py. 4 cái mới có chuỗi khớp code HEAD: ThanhToan.jsx:10, :161; ViTien.jsx:82; viTien.js:60. Lần chạy đột biến có ghi chép là trước HEAD (xem LỖI).
+- K3: THIẾU — chưa có `npm test` toàn bộ ở HEAD, `--day-du`, cổng `tinh` + `chay`, `HEAD ĐÃ KIỂM`. Phiên chính sẽ chạy.
+- K4: THIẾU — thử tay phải chờ POS gộp + bật QUA-TANG-1. Nhưng 1–3 thao tác cho chủ quán thử (LUAT §6.4) viết được ngay mà trang_thai.md vẫn chưa ghi.
+
+(Trả lời 8 mục, CHƯA SOÁT ĐƯỢC, BÀI HỌC: chép nguyên ở dưới)
+1. K3 — Bốn ca mới bắt đúng các đột biến tương ứng (VS-qua-nhan-theo-ban, VS-qua-menh-gia-cu 2.2 "230.000đ", VS-qua-loi-400 409 có code, VS-qua-ma-khoang-trang ca thuần). VS-qua-menh-gia-cu hợp lệ: `cuaTheQua.kho.lay()` có thật (duLieuKhach.js:23-41). VS-qua-loi-400 không mô phỏng lại đúng lỗi vòng 1 — cần ca K5. thu_KHDOI1 6→9 cửa: đỏ trên gốc 63·1, xanh ở HEAD.
+2. K4 — `dungLayMoi` (ThanhToan.jsx:363-368) giống hệt đoạn tay cũ của nạp; hành vi nạp không đổi (thu_KHNAP1 128·0). Không còn chỗ nào đọc mệnh giá từ kho chung để hiện số tiền.
+3. K5 — xuLyLoi chỉ nhận 4xx đã qua guiDonAnToan; GIA_DA_DOI, QUA_NHIEU_LAN, MA_NGOAI_GIO, MA_THE / MA_NAP, MA_MON đều return trước dòng 161; MA_PIN ném trước (dòng 192). Chỉ CHUA_CO_PIN / CACH_KHONG_KHOP rơi xuống nhánh quà. chuaBat / moNhan: chỉ 404 ẩn / chuyển; rỗng giữ đủ; 5xx giữ ô nhập + Thẻ đã mua, riêng lối vào ở Ví bị ẩn.
+4. K1 — xem LỖI. 5. Đường tiền: App không tự tính; "Người nhận được" = vao_tk lấy MỚI; tổng = bg.tong; chỉ QR; tuyGui = KHONG_MA; không lưu mã; không tự gửi. 6. P1: không có dist/. 7. như trên.
+8. Đơn giản: khoaTt / dongMot / k('qr','phu') và tuy / tuyGui là code nắn theo bài cũ đọc chữ nguồn (thu_KHADMIN2, thu_KHVC2). ThanhToan.jsx:10 và ViTien.jsx:14 import từ pages/TheQua.jsx — giữ vì duLieuKhach.js ngoài Phạm vi, nên chuyển ở việc sau.
+
+CHƯA SOÁT ĐƯỢC: chạy lại bài thử trên gốc / 60a32e6; dot_bien.py ở HEAD; npm test toàn bộ (gồm K10); --day-du; tu_chay/cong.js — theo dặn. Hành vi POS thật. Thử tay điện thoại / Zalo / App iPhone.
+
+BÀI HỌC:
+- KHOÁ: sửa code xong (kể cả commit "nhỏ" để chiều bài cũ, như `595e770`) phải chạy lại `dot_bien.py` và ghi lại bang_chung_do.txt. Cổng nên so commit ghi trong bằng chứng với HEAD.
+- KHOÁ: nhánh bắt lỗi kiểu "mọi 4xx có code" ở việc tiền phải kèm ca K5 cho từng mã đã biết đi trước nó (`GIA_DA_DOI`, `QUA_NHIEU_LAN`, ngoài giờ), và đột biến "chuyển nhánh lên trước".
+- NGUYÊN TẮC (nhắc lại vòng 1, giờ có thêm chứng cứ): bài cũ đọc chữ nguồn (thu_KHADMIN2, thu_KHVC2, thu_KHUI3d, thu_KHXEM1) tiếp tục ép code viết vòng (`khoaTt`, `k('qr','phu')`). Nên chuyển các bài đó sang kiểm hành vi.
+- NGUYÊN TẮC: sửa code thì sửa luôn chú thích và hồ sơ mô tả nó trong cùng commit. Ở đây chú thích ThanhToan.jsx:56 và bảng trong trang_thai.md đều trái với code.
+```
+(Phần "Trả lời 8 mục" của báo cáo gốc dài, đã rút gọn câu chữ nhưng giữ nguyên ý và số dòng; các mục ĐẠT/LỖI/NGHI NGỜ/NGHIỆM THU/BÀI HỌC chép nguyên.)
+
+## Sửa sau soát vòng 2 (commit 5773bb7 + hồ sơ)
+- 7 ca K5 mới (thu_KHQUA1): ở thẻ quà, `GIA_DA_DOI` / `QUA_NHIEU_LAN` / `NGOAI_GIO` KHÔNG hiện "Về Thẻ quà tặng"; `GIA_DA_DOI` mở lại nút đặt. Đột biến `VS-qua-loi-truoc` (chuyển nhánh quà lên đầu `xuLyLoi`) → ĐỎ 141·4.
+- Nhánh quà dời lên TRƯỚC `CHUA_CO_PIN` / `CACH_KHONG_KHOP` (đơn quà chỉ QR — không mời đặt PIN; nghi ngờ 2 của vòng 2).
+- Chú thích ThanhToan.jsx:56 sửa theo code (lấy MỚI).
+- Chạy lại `dot_bien.py` ở HEAD 5773bb7: 17/17 ĐỎ (số từng con ở bang_chung_do.txt). Bài trên gốc: 30·44 (Chromium), 3·11 (không trình duyệt).
+- Hồ sơ: bảng Chỗ vá (lối vào `!!mg.dl && !mg.chuaBat`, ô nhập `moNhan`), ghi `thu_KHNAP1` là bài cũ thứ 4 đỏ (sửa ở code 595e770), bỏ dòng "Chặn C1 / C5" cũ.
+- Không làm (ghi lại): ThanhToan ghi mệnh giá mới vào kho `cuaTheQua` — cùng khuôn gói nạp, không phải số dùng để trả tiền.
+- Từ vòng 2 không còn lỗi hành vi trong `src/`; không mở vòng soát 3 (các lỗi vòng 2 là thiếu ca K5 + hồ sơ, đã có bằng chứng chạy thật ở trên).

@@ -6,22 +6,26 @@ cong_cu/thu_KHQUA1.js (bài mới) trên gốc:
     ✗ A1 api.js thiếu layTheQua / layTheDaMua / nhapTheQua (×3) · ✗ A1 DA_HEN_POS chưa có 3 cửa thẻ quà · ✗ A6 canTuPos chưa có 3 cửa (×2)
     ✗ A2 dừng giữa chừng — thiếu hàm laQua · ✗ A3-A4-A5 dừng giữa chừng — thiếu hàm menhGiaDs
     ✗ §11 manNhom chưa gắn 3 tuyến · ✗ §11 chưa có công tắc hien.gc.* / hien.vt.* · ✗ A7 chưa có the_qua.css
-  Có Chromium (máy làm việc): 26 đạt · 35 hỏng (bản bài thử 167389d); bản sau soát vòng 1 (66e84ac): 27 đạt · 41 hỏng — mọi ca màn Ví / Thẻ quà tặng / Thanh toán thẻ quà / /nhanqua / 4 mã lỗi / chưa rõ / 401 / đăng xuất / POS 404 ĐỎ
+  Có Chromium (máy làm việc): 26 đạt · 35 hỏng (bản bài thử 167389d); bản sau soát vòng 1 (66e84ac): 27 đạt · 41 hỏng; bản sau soát vòng 2 (5773bb7): 30 đạt · 44 hỏng (KHONG_TRINH_DUYET=1 vẫn 3 · 11) — mọi ca màn Ví / Thẻ quà tặng / Thanh toán thẻ quà / /nhanqua / 4 mã lỗi / chưa rõ / 401 / đăng xuất / POS 404 ĐỎ
     (không có .gc-vao, #giftcard, #nhanqua; /nhanqua?ma= bị đưa về /uudai như mã hoá đơn).
 
 Trên code đã vá (HEAD sau soát vòng 1):
   KHONG_TRINH_DUYET=1: 51 đạt · 0 hỏng
   Có Chromium: 138 đạt · 0 hỏng (thêm 8 ca soát vòng 1: menh_gia rỗng / 503 vẫn nhận được, mệnh giá lấy MỚI, 4xx có code, mã có dấu cách)
+  Có Chromium sau soát vòng 2 (HEAD 5773bb7): 145 đạt · 0 hỏng (thêm 7 ca K5: GIA_DA_DOI / QUA_NHIEU_LAN / NGOAI_GIO ở thẻ quà đi đúng nhánh riêng)
 
 cong_cu/thu_KHDOI1.js (bài CŨ sửa: ca K8 ghim DA_HEN_POS 6 → 9 cửa, thêm 3 cửa thẻ quà theo phiếu A1):
   Trên gốc (cây nháp git archive c488959, bài sửa chép đè), KHONG_TRINH_DUYET=1: 63 đạt · 1 hỏng (✗ K8 DA_HEN_POS viết thẳng ĐÚNG 9 cửa)
   Trên code đã vá: KHONG_TRINH_DUYET=1: 64 đạt · 0 hỏng · Có Chromium: 182 đạt · 0 hỏng
 
-Chống xanh vô giá trị: 16 đột biến (12 + 4 của soát vòng 1) (viec/KH-QUA-1/dot_bien.py) — mỗi lần bài thử ĐỎ:
+Chống xanh vô giá trị: 17 đột biến (12 + 4 của soát vòng 1 + 1 của soát vòng 2) (viec/KH-QUA-1/dot_bien.py) — mỗi lần bài thử ĐỎ:
   VS-qua-tra-vi 49·2 · VS-qua-gui-lai 127·3 (Chromium) · BV-qua-ma-tu-link 115·15 (Chromium) · VS-qua-luu-may 50·1 · VS-qua-tu-nhap 117·11 (Chromium)
   VS-qua-tu-tinh 50·1 · VS-qua-hien-ma-du 128·2 (Chromium) · BV-qua-khoa-gui 129·1 (Chromium) · VS-qua-da-nhap-luon 49·2 · VS-qua-ma-bill 105·9 (Chromium)
   VS-qua-theo-doi 125·4 (Chromium) · BV-qua-dang-xuat 129·1 (Chromium)
-  Chạy lại sau soát vòng 1 (bài 138 ca): cả 16 ĐỎ — VS-qua-nhan-theo-ban 136·2 · VS-qua-ma-khoang-trang 50·1 · VS-qua-loi-400 137·1 · VS-qua-menh-gia-cu 137·1 (Chromium trừ ma-khoang-trang)
+  Chạy lại trên HEAD 5773bb7 (bài 145 ca): cả 17 ĐỎ — VS-qua-tra-vi 49·2 · VS-qua-gui-lai 142·3 · BV-qua-ma-tu-link 129·16 · VS-qua-luu-may 50·1 · VS-qua-tu-nhap 132·12 · VS-qua-tu-tinh 50·1
+    VS-qua-hien-ma-du 143·2 · BV-qua-khoa-gui 144·1 · VS-qua-da-nhap-luon 49·2 · VS-qua-ma-bill 118·11 · VS-qua-theo-doi 140·4 · BV-qua-dang-xuat 144·1
+    VS-qua-nhan-theo-ban 144·1 · VS-qua-ma-khoang-trang 50·1 · VS-qua-loi-400 144·1 · VS-qua-loi-truoc 141·4 · VS-qua-menh-gia-cu 144·1
+  (Cũ) Chạy lại sau soát vòng 1 (bài 138 ca): cả 16 ĐỎ — VS-qua-nhan-theo-ban 136·2 · VS-qua-ma-khoang-trang 50·1 · VS-qua-loi-400 137·1 · VS-qua-menh-gia-cu 137·1 (Chromium trừ ma-khoang-trang)
   Hai đột biến của kế hoạch bỏ vì TƯƠNG ĐƯƠNG (đã chạy, xanh): VS-qua-ma-giam, BV-qua-giu-ma-dia-chi — lý do ở trang_thai.md.
 
 SỐ CA cong_cu/thu_KHQUA1.js: 51
