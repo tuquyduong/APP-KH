@@ -41,7 +41,7 @@ const TREN = 'Trên 80%', DUOI = 'Dưới 80%';
 const HOI = 'Bạn cảm thấy kết quả phù hợp với bạn bao nhiêu %?';
 const MON_QUAN = 'Thức uống gợi ý tại quán', NEN_CHON = 'Nên chọn', THUC_UONG = 'Thức uống gợi ý:', CHAM_SOC = 'Gợi ý chăm sóc', DAC_DIEM = 'Đặc điểm thường gặp';
 // Bản 2 (chủ quán 05.12): không còn cảnh báo mang thai / dị ứng / tình trạng đặc biệt ở đâu cả.
-const DAU_AN_TOAN = ['tránh sơn tra', 'sơn tra', 'bác sĩ', 'tình trạng đặc biệt', 'Cà phê, rượu bia', 'rượu bia'];
+const DAU_AN_TOAN = ['tránh sơn tra', 'sơn tra', 'bác sĩ', 'tình trạng đặc biệt', 'Cà phê, rượu bia', 'rượu bia', 'mang thai', 'cho con bú']; // chữ người dùng nhìn thấy (không chỉ tên khoá): cảnh báo viết lại bằng chữ khác vẫn bị bắt. KHÔNG thêm "dị ứng": thể Đặc bẩm hợp lệ có chữ "Dễ dị ứng"
 
 (async () => {
   console.log('Phần 1 — tracNghiemLuu.js (hàm thuần, kho giả)');

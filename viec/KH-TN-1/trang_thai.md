@@ -1,5 +1,7 @@
 # KH-TN-1 — trạng thái
 
+> **ĐỌC TRƯỚC:** từ đây tới dòng `# BẢN 2` là LỊCH SỬ BẢN 1 (03–04.12). Phiếu bản 2 (05.12) đã THAY: mọi chỗ nói "lời nhắc an toàn / khung vàng / `luuYAnToan` / câu hỏi tình trạng đặc biệt", đột biến `VS-AN-CA-LOI-NHAC-AN-TOAN-KHI-DUOI80`, `## Câu hỏi` 1–5 (đã được trả lời ở phiếu bản 2 mục 7), số dòng cũ, `## Thử tay` bản 1, `## Cổng` / báo cáo 7 mục bản 1 (HEAD `bbcb278`) — KHÔNG còn đúng với code. Sự thật hiện tại: phần `# BẢN 2` ở cuối file.
+
 ## Bước 1 (đối chiếu bản chụp)
 - HEAD = FETCH_HEAD = dbafb0e (không kéo, đã đồng bộ), nhánh `viec/KH-TN-1`.
 ```
@@ -163,7 +165,7 @@ Gỡ `VS-AN-CA-LOI-NHAC-AN-TOAN-KHI-DUOI80` (phần đã bỏ). Giữ 26 đột 
 - 2 `goiYMon` không đổi, không "cà phê, rượu bia", không `luuYAnToan` — B2; ảnh `6_ban_cu_goi_y*.png`.
 - 3 bỏ câu tình trạng, giữ nóng / lạnh — B3 + Chromium `lam-bai` ("Câu cuối", không `.chkopt`); ảnh `4_cau_cuoi*.png`.
 - 4 bản lưu không ghi `anToan`, bản cũ bỏ qua, ghi lại làm mất; sao chép bỏ dòng — B4, B5 + Chromium `ban-cu-co-an-toan`.
-- 5 dị ứng không thêm lời nhắc — B1 (không "dị ứng" nào thêm; khối thể nguyên như bản 1: đặc điểm luôn hiện, chăm sóc + thức uống chỉ khi Trên 80%).
+- 5 dị ứng không thêm lời nhắc — KHÔNG có ca thử riêng cho thể Đặc bẩm (chữ "Dễ dị ứng" là đặc điểm hợp lệ ở `theChat.js:20`, nên B1 không dò "dị ứng"; soát bản 2 đã bắt câu dẫn sai này). Bằng chứng: `src/components/KhoiTheChat.jsx` KHÔNG đổi ở bản 2 (`git diff 7214b8c HEAD -- src/components/KhoiTheChat.jsx` rỗng) + B1 dò thêm "mang thai" / "cho con bú" / "bác sĩ" / "sơn tra" trên trang kết quả.
 - 6 danh mục: 6 khoá xoá, `tnk.nenHanChe` giữ, K10 hạ 62 → 60 (`no_chu_cung.txt`, `ha_no_chu.js`: 1723 → 1721) — B6, B7.
 - 7 trả lời Câu hỏi bản 1: (1) giữ chặn — đúng, không đổi; (3) hết đối tượng; (4) nhãn → "Thể tham khảo"; (5) công tắc như cũ.
 - 8 CLAUDE.md không sửa.
