@@ -258,7 +258,7 @@ async function trinhDuyet(pw, luu, BAN) {
   const dauVet = (await nap('src/luuMay.js')).dauVet;
   const gieo = (ban) => ({ [KHOA]: JSON.stringify(ban), kh_chu: dauVet(SDT), kh_token: 'tok-' + SDT });
   // Vào kết quả như khách: Trang chủ → ô "Xem kết quả" (mở thẳng /tracnghiem/ketqua khi chưa biết khách thì App đưa về /tracnghiem — hành vi có sẵn, không thuộc việc này).
-  const vaoKetQua = async (t) => { await mo(t, '/trangchu'); await t.getByText('Xem kết quả').first().click(); };
+  const vaoKetQua = async (t) => { await mo(t, '/trangchu'); await t.getByText('Xem kết quả').locator('visible=true').first().click(); };
 
   // Bản đã lưu trước (không / có phuHop) → mở màn kết quả.
   const BAN_LUU = { ...BAN, diem: { ...BAN.diem } };
@@ -339,7 +339,7 @@ async function trinhDuyet(pw, luu, BAN) {
     const l1 = JSON.parse(await doc_(t, KHOA));
     k('K1 (Chromium) bấm "Đồng ý lưu": bản lưu mang phuHop = duoi80', l1 && l1.phuHop === 'duoi80');
     // Lưu xong rồi mở lại bản lưu NGAY TRONG PHIÊN (không tải lại trang): không bị hỏi lại, vẫn nhớ Dưới 80%.
-    await t.getByText('Trang chủ', { exact: true }).first().click(); await t.getByText('Xem kết quả').first().click();
+    await t.locator('[data-nd="tab.trangchu"]:visible').first().click(); await t.getByText('Xem kết quả').locator('visible=true').first().click(); // KH-UI-4 thêm thanh trên màn rộng (ẩn ở 390) cũng có chữ 'Trang chủ' → chọn cái đang hiện (chat gộp 05.12)
     await t.getByText('Bạn đã chọn: Dưới 80%').waitFor({ timeout: 8000 });
     k('K1 (Chromium) lưu xong, ra Trang chủ rồi mở lại kết quả trong cùng phiên: vẫn "Bạn đã chọn: Dưới 80%", không hỏi lại, không gợi ý', !(await chu(t)).includes(HOI) && !(await chu(t)).includes(NEN_CHON));
     await t.getByText('Đổi', { exact: true }).click(); await t.getByRole('button', { name: TREN }).click(); await cho(t);
