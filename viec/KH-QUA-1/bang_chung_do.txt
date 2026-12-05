@@ -1,0 +1,18 @@
+Bài thử KH-QUA-1 — bằng chứng ĐỎ trên code chưa sửa (commit c488959 = bài thử mới trên gốc 8a3dc96 PHIEU bản 2; src/ chưa đổi).
+Cách chạy: `git archive c488959` vào thư mục nháp, node_modules nối vào.
+
+cong_cu/thu_KHQUA1.js (bài mới) trên gốc:
+  KHONG_TRINH_DUYET=1 (cùng điều kiện GitHub): 3 đạt · 11 hỏng
+    ✗ A1 api.js thiếu layTheQua / layTheDaMua / nhapTheQua (×3) · ✗ A1 DA_HEN_POS chưa có 3 cửa thẻ quà · ✗ A6 canTuPos chưa có 3 cửa (×2)
+    ✗ A2 dừng giữa chừng — thiếu hàm laQua · ✗ A3-A4-A5 dừng giữa chừng — thiếu hàm menhGiaDs
+    ✗ §11 manNhom chưa gắn 3 tuyến · ✗ §11 chưa có công tắc hien.gc.* / hien.vt.* · ✗ A7 chưa có the_qua.css
+  Có Chromium (máy làm việc): 26 đạt · 35 hỏng — mọi ca màn Ví / Thẻ quà tặng / Thanh toán thẻ quà / /nhanqua / 4 mã lỗi / chưa rõ / 401 / đăng xuất / POS 404 ĐỎ
+    (không có .gc-vao, #giftcard, #nhanqua; /nhanqua?ma= bị đưa về /uudai như mã hoá đơn).
+
+Trên code đã vá:
+  KHONG_TRINH_DUYET=1: 51 đạt · 0 hỏng
+  Có Chromium: 130 đạt · 0 hỏng
+
+Chống xanh vô giá trị: 13 đột biến (viec/KH-QUA-1/dot_bien.py) — kết quả ở trang_thai.md.
+
+SỐ CA cong_cu/thu_KHQUA1.js: 51

@@ -19,6 +19,9 @@
 
 ## Tiến độ
 - 05.12 — Bước 2 (đọc) xong. Bước 3: `ke_hoach.md` viết xong, agent phụ soát: lần 1 CẦN SỬA 5 điểm, đã sửa cả 5 (`ke_hoach.md` mục 8). **DỪNG — chờ duyệt kế hoạch** (phiếu: việc tiền).
+- 05.12 (làm tiếp, kế hoạch đã duyệt — phiếu bản 2, phương án A mọi mục) — Bước 4: `cong_cu/thu_KHQUA1.js` commit `c488959`, ĐỎ trên gốc (`bang_chung_do.txt`).
+  Bước 5: code xong (commit cc767de → HEAD), bài thử XANH: 51/51 (KHONG_TRINH_DUYET=1), 130/130 có Chromium. So ảnh demo ↔ App: `so_anh/` (cặp `demo_*` / App, `lech_*` tô chỗ lệch,
+  390 / 360 / 430) + `doi_chieu_demo.md`.
 
 ## Câu hỏi
 Gom đủ ở `ke_hoach.md` mục 7 (C1–C5 cho chat App KH / chủ quán, P1–P7 cho POS). Chặn:
@@ -29,4 +32,7 @@ Các câu khác có mặc định an toàn ghi kèm.
 ## Phát hiện
 - Cầu nối iPhone v1 (`thiet_ke/HOP_DONG_CAU_NOI_IOS.md` §2) KHÔNG có hàm chia sẻ; `src/iphone.js` chưa có trên nhánh này → "cầu nối nếu có" hiện = không có; App dùng `navigator.share` → Sao chép. Đề xuất kho iPhone thêm hàm `chiaSe({ chu, url })` (plugin `Share`) ở v2.
 - `App.jsx` đọc `?ma=` trên MỌI đường dẫn làm mã hoá đơn và chuyển `/uudai` → link `/nhanqua?ma=` sẽ bị nuốt thành mã bill nếu không tách (kế hoạch mục 2.4 xử lý).
+- **Cầu nối iPhone chờ v2** (C5 đã duyệt): Chia sẻ trong App iPhone hiện đi `navigator.share` (WKWebView có) → Sao chép → ô tự chép; khi cầu nối v2 có
+  `chiaSe({ chu, url })` thì thêm nhánh ở `src/iphone.js` và gọi trước `navigator.share` trong `chiaSeQua` (`src/viTien.js`) — việc sau, ngoài phạm vi.
+- `/nhanqua` khi POS chưa bật thẻ quà (GET /gift-card 404 / rỗng) → về Trang chủ (phiếu chỉ nói "màn tự ẩn"; Trang chủ chọn vì khách mở link có thể chưa đăng nhập).
 - Khi KH-IOS-WEB-1 gộp: `khiMoTuLink` (Universal Link) phải đưa `/nhanqua?ma=` qua CÙNG hàm đọc + xoá mã của việc này (không tự đọc `?ma=`).
