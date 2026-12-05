@@ -36,7 +36,7 @@ const DS = [
   // Bản 3 (phiếu thêm giaoHang.js, KhoiGiao.jsx): AHAMOVE_KHOA_SAI + dòng nhỏ giam_ma_ahamove ở báo phí
   ['BV-KHOA-SAI-KHONG-VE-QUAY', [[GJ, "AHAMOVE_KHOA_SAI: 'quay', // v28: khoá Ahamove của quán sai — khách bấm lại không được", '']]],
   ['VS-KHOA-SAI-HIEN-CHU-POS', [[KG, "{ chu: nd('loi.AHAMOVE_KHOA_SAI'), viec, khoa: 'loi.AHAMOVE_KHOA_SAI' }", '{ chu: e.message, viec }']]],
-  ['BV-BAO-PHI-KHONG-DOC-GIAM-MA', [[GJ, 'giamMaAhamove: so(r.giam_ma_ahamove) && r.giam_ma_ahamove > 0 ? r.giam_ma_ahamove : null,', 'giamMaAhamove: null,']]],
+  ['BV-BAO-PHI-KHONG-DOC-GIAM-MA', [[GJ, '...(so(r.giam_ma_ahamove) && r.giam_ma_ahamove > 0 ? { giamMaAhamove: r.giam_ma_ahamove } : {}),', '']]],
   ['VS-BAO-PHI-GIAM-MA-0-HOAC-AM', [[GJ, ' && r.giam_ma_ahamove > 0 ?', ' ?']]],
   ['BV-DONG-NHO-KHONG-DATA-ND', [[KG, " {...ndDau('gh.phi.giamMa')}", '']]],
 ];
