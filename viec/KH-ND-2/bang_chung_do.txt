@@ -1,7 +1,7 @@
 # KH-ND-2 — bằng chứng ĐỎ trên code gốc (cây 27a5810 = PHIEU + kế hoạch + bài thử, chưa sửa src/; git archive ra thư mục nháp) — 05.12.2026
 
 ## node cong_cu/thu_KHND2.js (có Chromium) — dòng tổng
-36 đạt · 66 hỏng  (chạy lại 05.12 sau khi thêm ca vòng soát 1; toàn bộ log: viec/KH-ND-2/do_goc_trinh_duyet.txt)
+38 đạt · 67 hỏng  (chạy lại 05.12 sau khi thêm ca vòng soát 1 + 2 — ca uu-dai-gio-vang đỏ: gốc không có Ưu đãi; toàn bộ log: viec/KH-ND-2/do_goc_trinh_duyet.txt)
 (đỏ: không có monPos.js / youTube.js; nhu cầu đọc từ bảng tạm mon.js, không từ nhu_cau[] POS; Trang món không mô tả / thành phần / công dụng / chip
 "Hợp:" POS; không giới thiệu, không video; Trang chủ không thẻ "Xem cách dùng app", không "Bán chạy | Ưu đãi"; danh mục thiếu mon.chiTiet, guide.*, home.banChay)
 
@@ -12,7 +12,7 @@
   ✓ (xanh trên gốc có chủ đích): kiemDanhMuc sạch · canTuPos menu_sp đã co true đủ 6 trường (A5 — hợp đồng đã có, chỉ khoá lại)
 
 ## Sau vá (cùng bài thử)
-có Chromium: 124 đạt · 0 hỏng  (vòng soát 1 thêm ca nhớ tab ×3 cỡ màn)
+có Chromium: 128 đạt · 0 hỏng  (vòng soát 1 thêm ca nhớ tab ×3 cỡ màn; vòng 2 thêm ca D5 trên màn thật + ✕ ẩn khi sửa)
 KHONG_TRINH_DUYET=1: 26 đạt · 0 hỏng
 
 ## Bài thử cũ đổi theo (số ca với KHONG_TRINH_DUYET=1, code đã vá)
