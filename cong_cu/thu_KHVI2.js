@@ -69,6 +69,15 @@ const KHOA_MOI = ['vt.qua.dong', 'vt.qua.ngay', 'vt.qua.gio', 'vt.qua.duoi', 'vt
     const THE = { loai: 'the', hang_id: 2, so_thang: 3 }, NAP = { loai: 'nap', ma_goi: 1 }, LY1 = { ma: 'TLB', so_luong: 1 };
     k('A4 canNhacQua: giỏ có thẻ / nạp / lẫn ly + thẻ + có quà → true', nq([THE], coQua, may) === true && nq([NAP], coQua, may) === true && nq([LY1, THE], coQua, may) === true);
     k('A4 canNhacQua: chỉ đồ uống → false; không quà → false; giỏ rỗng / hỏng → false', nq([LY1], coQua, may) === false && nq([THE], khongQua, may) === false && nq([], coQua, may) === false && nq(null, coQua, may) === false);
+    // Bản 2 (chủ quán 05.12): PIN bắt buộc ở Ví / Thanh toán chỉ theo số dư KHÔNG kể quà; quà thiếu / hỏng → quà = 0 (giữ hành vi cũ)
+    const sd = Q.soDuKhongQua || (() => 'thiếu');
+    k('P1 soDuKhongQua: chỉ có quà (so_du_vi = quà) → 0', sd({ so_du_vi: 20000, qua_chao_mung: { so_tien: 20000, het_han: '2026-12-31T09:00:00' } }) === 0);
+    k('P1 soDuKhongQua: quà + tiền nạp → phần nạp', sd({ so_du_vi: 120000, qua_chao_mung: { so_tien: 20000, het_han: '2026-12-31T09:00:00' } }) === 100000);
+    const hongQ = [null, undefined, {}, { so_tien: '20000', het_han: '2026-12-31T09:00:00' }, { so_tien: 20000 }, { so_tien: 20000, het_han: '2026-12-31 09:00:00' }];
+    k('P1 soDuKhongQua: quà null / thiếu / kiểu lạ → coi quà = 0 (= so_du_vi, như cũ)', hongQ.every((x) => sd({ so_du_vi: 20000, qua_chao_mung: x }) === 20000), JSON.stringify(hongQ.map((x) => sd({ so_du_vi: 20000, qua_chao_mung: x }))));
+    k('P1 soDuKhongQua: so_du_vi thiếu → không > 0 (không mở bảng, như cũ)', !(sd({ qua_chao_mung: null }) > 0) && !(sd({}) > 0));
+    const pb = doc('src/components/PinBatBuoc.jsx');
+    k('P1 PinBatBuoc: nhánh Ví / Thanh toán dùng soDuKhongQua(k) > 0; nhánh sauNap GIỮ NGUYÊN coPin !== true', /import \{[^}]*soDuKhongQua[^}]*\} from '\.\.\/quaChaoMung\.js'/.test(pb) && pb.includes('(sauNap ? coPin !== true : coPin === false && soDuKhongQua(k) > 0)'));
     const ND0 = await nap('src/noiDung/nd.js');
     const cc = Q.chuCon || (() => '');
     k('A2 chuCon: "2 ngày 3 giờ" / "3 giờ" / "dưới 1 giờ"', cc({ ngay: 2, gio: 3 }) === '2 ngày 3 giờ' && cc({ ngay: 0, gio: 3 }) === '3 giờ' && cc({ ngay: 0, gio: 0 }) === 'dưới 1 giờ' && typeof ND0.nd === 'function');
@@ -213,7 +222,7 @@ async function trinhDuyet(pw) {
       if (duong === '/goi-nap') return json(200, { success: true, data: GOI });
       if (duong === '/giao/cai-dat') return json(200, { success: true, mo: false });
       if (!/tok-A/.test(auth)) return json(401, { error: 'Phiên đăng nhập đã hết', code: 'KH_TOKEN_SAI' });
-      if (duong === '/toi') return json(200, { success: true, khach: { sdt: S.sdt, ten: 'Linh', xung_ho: 'chi', dia_chi: null, qr: 'QR', hang: null, so_du_vi: S.vi, qua_chao_mung: S.qua, co_pin: true } });
+      if (duong === '/toi') return json(200, { success: true, khach: { sdt: S.sdt, ten: 'Linh', xung_ho: 'chi', dia_chi: null, qr: 'QR', hang: null, so_du_vi: S.vi, qua_chao_mung: S.qua, co_pin: S.coPin ?? true } });
       if (duong === '/diem') return json(200, { success: true, points: 0, history: [] });
       if (duong === '/voucher') return json(200, { success: true, data: [], ma_khach_moi: [] });
       if (duong === '/gia-han') return json(200, { success: true, token: 'tok-A', het_han: '2027-01-04T08:00:00' });
@@ -340,6 +349,16 @@ async function trinhDuyet(pw) {
     await t.waitForTimeout(400);
     k('A4 đơn nạp + KHÔNG quà → không nhắc', !(await co(t, '#checkout [data-nd="tt.qua.nhac"]')));
   });
+
+  // Bản 2: chưa có PIN — chỉ có quà → KHÔNG bắt PIN; quà + tiền nạp → bắt như cũ; không quà → như cũ (KH-MK-1)
+  for (const [ten, S0, mo1] of [['P1 chỉ có quà', { vi: 20000 }, false], ['P1 quà + tiền nạp', { vi: 120000 }, true], ['P1 không quà', { vi: 120000, qua: null }, true]]) {
+    them(ten, { luu: DA_BAO, coPin: false, ...S0 }, async (t) => {
+      await mo(t, '/uudai/vi'); await doiChu(t, '#wallet .vt-hero', /\d+\.000đ/);
+      const coBangPin = mo1 ? await doi(t, () => co(t, '.pin-sheet')) : (await t.waitForTimeout(900), await co(t, '.pin-sheet'));
+      k(`P1 [${ten}] Ví, chưa có PIN → ${mo1 ? 'MỞ' : 'KHÔNG mở'} bảng PIN bắt buộc`, coBangPin === mo1);
+      if (ten === 'P1 chỉ có quà') await chup(t, 'vi_chi_qua_khong_pin');
+    });
+  }
 
   const chay = async (ds, n) => { for (let i = 0; i < ds.length; i += n) await Promise.all(ds.slice(i, i + n).map((f) => f())); };
   await chay(CA, 4);
