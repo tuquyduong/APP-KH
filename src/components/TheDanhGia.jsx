@@ -3,6 +3,7 @@ import { layDanhGia, moDanhGia, daDanhGia, dangCheDoSua } from '../api.js';
 import { nd, ndDau } from '../noiDung/nd.js';
 import Chu from './Chu.jsx';
 import { bam } from './bam.js';
+import { trongAppIphone, moNgoai } from '../iphone.js';
 
 // Thẻ mời đánh giá quán trên Google ở Tài khoản (hợp đồng v29, KH-GOOGLE-1). POS giữ cài đặt, bảng lời mời, luật mời — App chỉ hỏi `moi` và gửi hai sự kiện.
 // `moi` null / lỗi → KHÔNG vẽ gì (cả chỗ trống). Câu `cau_moi` hiện NGUYÊN VĂN (chữ, không HTML).
@@ -12,8 +13,9 @@ const LINK_DUOC_MO = ['https://g.page/', 'https://search.google.com/local/writer
 export const linkGoogleHopLe = (link) => typeof link === 'string' && LINK_DUOC_MO.some((p) => link.startsWith(p));
 
 /** Mở link ở tab ngoài. Tab được mở NGAY khi khách bấm (còn trong cú bấm — Safari / Zalo chặn tab mở sau khi chờ mạng), địa chỉ gán sau.
- *  MỘT chỗ: App iPhone dùng cầu nối `moNgoai` (KH-IOS-WEB-1) → thay thân hàm này khi `src/iphone.js` có. */
+ *  MỘT chỗ: trong App iPhone dùng cầu nối `moNgoai` (KH-IOS-WEB-1, đã có). */
 function moTabNgoai() {
+  if (trongAppIphone()) return { mo: (link) => { moNgoai(link); }, dong: () => {} }; // App iPhone: WKWebView không mở tab mới → mở bằng cầu nối (Safari / App Google Maps); chat gộp 05.12
   const tab = window.open('', '_blank');
   if (!tab) return null; // trình duyệt / WebView chặn cửa sổ → người gọi báo lỗi, KHÔNG ghi "đã mở" lên POS
   return { mo: (link) => { tab.opener = null; tab.location.href = link; }, dong: () => tab.close() };
