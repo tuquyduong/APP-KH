@@ -83,7 +83,7 @@ function kichThuocPng(f) {
   k('menu không món nào có nhu_cau → không món nào, mọi ô nhu cầu ẩn', l.locTheoNhuCau(ds, 'Ngủ ngon').length === 0 && l.nhuCauCoMon(nc, ds).length === 0);
   k('món có nhu_cau → lọc đúng', l.locTheoNhuCau(dsNc, 'Ngủ ngon').map((x) => x.ma).join() === 'A1' && l.locTheoNhuCau(dsNc, 'Tỉnh táo').map((x) => x.ma).join() === 'A2');
   k('chỉ giữ ô có món', l.nhuCauCoMon(nc, dsNc).map((x) => x.ten).join() === 'Ngủ ngon,Ấm bụng,Tỉnh táo');
-  k('mã nhu cầu lạ / "constructor" không nổ, bỏ qua', l.locTheoNhuCau(dsNc, 'constructor').length === 0);
+  k('mã POS lạ "constructor" bị bỏ; lọc theo tên nhóm "constructor" không nổ → 0 món', l.locTheoNhuCau(dsNc, 'constructor').length === 0);
   k('6 nhóm nhu cầu như demo', nc.length === 6 && nc.every((n) => n.ten && fs.existsSync(path.join(GOC, 'public', n.anh))));
   const lh = (await nap('src/noiDung/lienHe.js')).LIEN_HE;
   k('liên hệ để trống (chưa có số thật)', !lh.dienThoai && !lh.zalo && !lh.email);
