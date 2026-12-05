@@ -24,7 +24,7 @@ const DS = [
   ['VS-SO-KHONG-PHAI-SO-VAN-HIEN', [[L, "typeof v === 'number' && Number.isFinite(v) ? v : null", 'v']]],
   ['VS-HUY-CHIA-SE-VAN-SAO-CHEP', [[MB, "if (e && e.name === 'AbortError') return 'huy'; ", '']]],
   ['VS-VOUCHER-CU-NHAT', [[L, 'so(v) > so(tot)', 'so(v) < so(tot)']]],
-  ['BV-CHAO-MUNG-BO-CONG-TAC', [[DN, "daGuiMa.current && ndHien('hien.dn.cm')", 'daGuiMa.current']]],
+  ['VS-CHON-VOUCHER-KHONG-XET-NGUON', [[L, 'const co = tuMoi.length ? tuMoi : moi;', 'const co = moi;']]],
   ['VS-LINK-MOI-KHONG-CHUAN-HOA-HOA', [[L, 'chuanHoaMaGioiThieu(new URLSearchParams(String(tim || \'\')).get(\'ma\') || \'\')', 'new URLSearchParams(String(tim || \'\')).get(\'ma\') || \'\'']]],
 ];
 const TRINH_DUYET = [
@@ -36,6 +36,8 @@ const TRINH_DUYET = [
   ['VS-GUI-MA-O-BUOC-MA', [[DN, "r = await xacMinh(sdt.trim(), ma.trim(), buoc === 'thongtin' ? ten.trim() : undefined, them);", "r = await xacMinh(sdt.trim(), ma.trim(), buoc === 'thongtin' ? ten.trim() : undefined, buoc === 'thongtin' ? them : truongThem('', '', maGt));"]]],
   ['BV-KHONG-XOA-MA-KHI-DA-DANG-NHAP', [[A, "{ xoaMaGioiThieu(); thay(layDichSau() || dichSauDangNhap(r.tham.tiep, maCho)); }", "{ thay(dichSauDangNhap(r.tham.tiep, maCho)); }"]]],
   ['VS-GUI-NGAM-KHI-O-BI-AN', [[DN, "ndHien('hien.dn.gt') ? maGt : ''", 'maGt']]],
+  ['BV-CHAO-MUNG-BO-CONG-TAC', [[DN, "daGuiMa.current && ndHien('hien.dn.cm')", 'daGuiMa.current']]],
+  ['VS-LUU-TOKEN-SOM', [[DN, 'datTokenTam(token); tokenMoi.current = token;', 'luuToken(token); datTokenTam(token); tokenMoi.current = token;']]],
   ['VS-CHAO-MUNG-KHI-KHONG-CO-MA', [[DN, "daGuiMa.current && ndHien('hien.dn.cm')", "ndHien('hien.dn.cm')"]]],
   ['VS-VOUCHER-LOI-HIEN-LOI', [[DN, "catch { /* ví lỗi → chỉ lời chào + nút */ }", "catch (e) { throw e; }"]]],
   ['VS-XEM-VI-VE-TRANG-CHU', [[DN, "datDichSau('/uudai')", "datDichSau('/trangchu')"]]],
