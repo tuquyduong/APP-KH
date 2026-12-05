@@ -149,7 +149,7 @@ async function giaPos(ctx, M) {
     const req = r.request(), duong = new URL(req.url()).pathname.slice('/api/kh'.length), pt = req.method();
     let than = {}; try { than = JSON.parse(req.postData() || '{}'); } catch { /* không thân */ }
     const tok = ((req.headers().authorization || '').match(/^Bearer (.+)$/) || [])[1] || '';
-    M.goi.push({ pt, duong, than, tok });
+    M.goi.push({ pt, duong, than, tok, tim: new URL(req.url()).search });
     const json = (st, o) => r.fulfill({ status: st, contentType: 'application/json', body: JSON.stringify(o) }).catch(() => {});
     const moi = () => { const x = `tok-${++M.so}`; M.tok.add(x); return x; };
     if (CONG_KHAI.includes(duong)) return r.fallback();
@@ -294,7 +294,7 @@ async function trinhDuyet(pw) {
       k(`B2 [${rong}] đúng MỘT thẻ voucher — voucher MỚI NHẤT (id lớn nhất) với câu của POS nguyên văn, không voucher cũ`, cm.the.length === 1 && /Giảm 10\.000đ cho đơn từ 50\.000đ · HSD 04\/01\/2027/.test(cm.the[0]) && !/voucher cũ/.test(cm.the[0]), JSON.stringify(cm.the));
       k(`B2 [${rong}] dòng hạn "Hạn 04/01/2027 · nằm trong Ví voucher" + câu "Voucher dùng khi đặt món trên App hoặc đọc số điện thoại ở quầy." + nút "Xem Ví voucher"`, cm.han === 'Hạn 04/01/2027 · nằm trong Ví voucher' && cm.cau === 'Voucher dùng khi đặt món trên App hoặc đọc số điện thoại ở quầy.' && cm.nut === 'Xem Ví voucher', JSON.stringify([cm.han, cm.cau, cm.nut]));
       k(`B2 [${rong}] chữ sửa được: có data-nd; không tràn ngang; mẫu không số tiền ở chữ của App`, cm.dn >= 4 && !(await tranNgang(t)) && !/\d\.\d{3}\s*đ/.test(cm.h1 + cm.cau + cm.han + cm.nut));
-      k(`B1 [${rong}] ở màn Chào mừng App CHƯA đăng nhập thật: không có khoá token trong máy (token mới chỉ ở bộ nhớ), ví hỏi đúng MỘT lần`, (await khoaToken(t)) === 0 && M.goi.filter((g) => g.duong === '/voucher').length === 1, `${await khoaToken(t)} / ${M.goi.filter((g) => g.duong === '/voucher').length}`);
+      k(`B1 [${rong}] ở màn Chào mừng App CHƯA đăng nhập thật: không có khoá token trong máy (token mới chỉ ở bộ nhớ), ví hỏi đúng MỘT lần, chỉ voucher còn dùng được (không ?all=1)`, (await khoaToken(t)) === 0 && M.goi.filter((g) => g.duong === '/voucher').length === 1 && M.goi.filter((g) => g.duong === '/voucher').every((g) => !g.tim), `${await khoaToken(t)} / ${M.goi.filter((g) => g.duong === '/voucher').map((g) => g.tim || '-')}`);
       await chup(t, `gt-chao-mung_${rong}`);
       if (rong !== 390) return;
       await t.locator('#login .chao-mung .checkout-btn').click();
