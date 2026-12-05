@@ -32,7 +32,7 @@ const DS = [
   ['BV-VIEC-KHONG-GIU-TIENG-KHI-DOC', [[KHP, '  if (tieng) ra.tieng = tieng;', '']]],
   ['VS-GIU-TIENG-KHI-KHONG-NHAC', [[KHP, 'const tieng = ra.nhac === null ? null : tiengDoc(v.tieng);', 'const tieng = tiengDoc(v.tieng);']]],
   ['VS-TIENG-DOC-GIU-AM-THANH', [[TN, "return ten ? { id: t.id, ten, lan: soLanLap(t.lan) } : null;", "return ten ? { id: t.id, ten, lan: soLanLap(t.lan), blob: t.blob } : null;"]]],
-  ['BV-XOA-KE-HOACH-KHONG-XOA-KHO-TIENG', [[DKH, ' xoaKhoTieng(); }', ' }']]],
+  ['BV-XOA-KE-HOACH-KHONG-XOA-KHO-TIENG', [[DKH, ' if (ok) xoaKhoTieng();', '']]],
   ['VS-THIEU-TEP-PHAT-BAO-LOI-IM', [[TN, "return dsId.includes(tieng.id) ? { phat: true, thieu: '' } : { phat: false, thieu: tieng.ten };", "return { phat: true, thieu: '' };"]]],
   ['VS-GETUSERMEDIA-NGOAI-TIENGNHAC', [[TJ, '  const bao = (chu, loi = false)', "  const xinMic = () => navigator.mediaDevices.getUserMedia({ audio: true });\n  const bao = (chu, loi = false)"]]],
 ];

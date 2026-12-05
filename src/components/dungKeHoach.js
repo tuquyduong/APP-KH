@@ -32,7 +32,7 @@ export function dungKeHoach(san = true) {
   return {
     bang: san ? b : KHONG,
     luu: (moi) => { if (!san) return false; bang = moi; const ok = ghiKeHoach(moi); phat(); if (ok) dongBoNhac(moi); return ok; },
-    xoaHet: () => { const ok = xoaKeHoach(); bang = null; phat(); if (ok) { dongBoNhac(KHONG); xoaKhoTieng(); } return ok; }, // xoá Kế hoạch thì xoá cả tiếng nhắc tự ghi âm (KH-NHAC-2)
+    xoaHet: () => { const ok = xoaKeHoach(); bang = null; phat(); if (ok) dongBoNhac(KHONG); if (ok) xoaKhoTieng(); return ok; }, // xoá Kế hoạch thì xoá cả tiếng nhắc tự ghi âm (KH-NHAC-2)
   };
 }
 
