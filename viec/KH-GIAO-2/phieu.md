@@ -41,6 +41,8 @@ Quán có kho mã giảm phí Ahamove; khách phải thấy phí gốc, phần g
 - cong_cu/thu_KHGIAO2.js
 - cong_cu/thu_*.js
 - cong_cu/no_chu_cung.txt
+- src/hoaDon.js
+- src/components/HoaDonKhach.jsx
 
 ## Ngân sách
 ~80 dòng + ~200 dòng thử. **Phương án đơn giản nhất đã xét:** thêm một loại vào `tenGiam` + một nhánh lỗi; không màn mới.
@@ -54,3 +56,14 @@ không
 ## Cấm
 - KHÔNG sửa `thiet_ke/**`, `CHECKLIST_CODE.md`, `tu_chay/**`, `public/**`, `index.html`; không sửa kho POS / kho iPhone. Không bịa trường ngoài bản hẹn / hợp đồng — thiếu → `## Câu hỏi`.
 - Chỉ push `git push -u origin viec/KH-GIAO-2`. Không đụng `main`, không merge, không tạo PR.
+
+## Bản 2 (chat App KH, 05.12.2026 12:30) — POS ĐÍNH CHÍNH tên trường GIAO-MA-1 (`thiet_ke/trao_doi/DINH_CHINH_POS_GUI_APPKH_05122026.md`)
+Thư 04.12 mục 1.2 ghi `giam[]` ở `POST /don` và `GET /don/:ma` — SAI. Đúng:
+- `POST /giao/bao-phi` → `giam_ma_ahamove` (không đổi) · `POST /gio/bao-gia` → `giam[] { loai: "ma_ahamove", so_tien }` trước voucher ship (không đổi — phần Giỏ / Thanh toán máy làm GIỮ).
+- `POST /don` → KHÔNG thêm gì. `GET /don/:ma` → KHÔNG có mảng `giam[]` (`giam` là MỘT con số tổng); phần mã Ahamove là một dòng trong tờ hoá đơn `hoa_don[]` với `loai: "ma_ahamove"` (tên dòng + số âm như các dòng giảm khác).
+Việc phải sửa:
+1. BỎ đường đọc `giam[]` của đơn: `tienGiaoDon` và chỗ dùng ở `Don.jsx`, `TheoDoiDon.jsx` (đọc sai trường — với dữ liệu thật luôn ra `null`, thành code chết). Khôi phục hai màn như main nếu không còn gì khác cần đổi.
+2. Chi tiết / theo dõi đơn: dòng "Mã Ahamove" đến từ tờ hoá đơn POS — `src/hoaDon.js`: xếp `ma_ahamove` vào nhóm dòng GIẢM (vẽ như các dòng giảm, chữ / số NGUYÊN POS). Không tự dựng dòng.
+3. `canTuPos.js`: ghi đúng: `POST /gio/bao-gia` `giam[].loai "ma_ahamove"`, `GET /don/:ma` `hoa_don[].loai "ma_ahamove"` (`co: false` tới khi vào hợp đồng).
+4. Bài thử / đột biến: bỏ ca `giam[]` trên `/don`; thêm ca `hoa_don[]` có dòng `ma_ahamove` vẽ ở nhóm giảm; đột biến "đọc `giam[]` của GET /don" phải ĐỎ.
+Làm tiếp: `/lam-viec KH-GIAO-2 tiep`.
