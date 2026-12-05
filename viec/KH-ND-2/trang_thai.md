@@ -43,7 +43,9 @@ Kết quả `node viec/KH-ND-2/dot_bien_tay.js --trinh-duyet` (sau vòng soát 1
 (phiếu K3: chat duyệt khi soát — cổng A11 đọc mục này trong PHIẾU, nên xin chat chép vào phiếu, xem ## Câu hỏi)
 - cong_cu/thu_KHND3b.js — món mẫu juice_1 thêm `nhu_cau: ['dep_da', 'bo_khi']` (nhu cầu nay từ POS, bỏ bảng tạm noiDung/mon.js — KH-ND-2 QĐ 2); không đổi ca, số ca giữ 21
 - cong_cu/thu_KHNAP2.js — món mẫu juice_1 thêm `nhu_cau: ['dep_da', 'bo_khi']` (như trên); không đổi ca, số ca giữ 21
+- cong_cu/thu_KHND3a.js — món mẫu juice_1 thêm `nhu_cau: ['dep_da', 'bo_khi']` (ca Chromium E1 chờ khối nhu cầu); không đổi ca, số ca giữ 73
 - (đỏ trên gốc, không cần miễn) cong_cu/thu_KHUI2.js D2 đọc nhu_cau[] POS; cong_cu/thu_KHADMIN1.js F2 / D4 dùng home.banChay thay home.feat.mon
+  (vòng soát 1 thêm: ca Chromium D3 điền dòng trùng theo số trường của danh sách — guide.ds 3 trường; E2 nhận tên mới của home.feat)
 
 ## Câu hỏi
 1. (không chặn việc — phiếu cho chat duyệt khi soát) Xin chat chép vào `viec/KH-ND-2/phieu.md` mục:
@@ -51,6 +53,7 @@ Kết quả `node viec/KH-ND-2/dot_bien_tay.js --trinh-duyet` (sau vòng soát 1
    ## Bài thử cũ sửa
    - cong_cu/thu_KHND3b.js — món mẫu thêm nhu_cau[] POS (bỏ noiDung/mon.js, KH-ND-2 QĐ 2); không đổi ca
    - cong_cu/thu_KHNAP2.js — món mẫu thêm nhu_cau[] POS (bỏ noiDung/mon.js, KH-ND-2 QĐ 2); không đổi ca
+   - cong_cu/thu_KHND3a.js — món mẫu thêm nhu_cau[] POS (bỏ noiDung/mon.js, KH-ND-2 QĐ 2); không đổi ca
    ```
    Thiếu thì cổng `chay` báo ✗ [A11] hai bài này xanh trên gốc.
 
