@@ -125,6 +125,7 @@ export const VI_TIEN = [
   chu('gc.nhap.dn', 'Ô nhập mã: nút khi chưa đăng nhập', 'Đăng nhập để nhận', {}, NM),
   chu('gc.nhan.xong', 'Nhận thành công (số = số POS cộng; POS không trả số dư)', 'Đã cộng {so} vào tài khoản', { bien: ['so'] }, NM),
   chu('gc.nhan.xongSoDu', 'Nhận thành công kèm số dư mới (số POS)', 'Đã cộng {so} vào tài khoản · số dư mới {soDu}', { bien: ['so', 'soDu'] }, NM),
+  chu('gc.nhan.xongKhongSo', 'Nhận thành công nhưng POS không trả số tiền (không bịa số)', 'Đã nhận thẻ quà vào tài khoản', {}, NM),
   chu('gc.nhan.daNhan', 'Chính bạn nhập lại mã đã nhận (POS không trả số)', 'Thẻ này đã được nhận vào tài khoản của bạn', {}, NM),
   chu('gc.nhan.daNhanSo', 'Chính bạn nhập lại mã đã nhận (số = số POS đã cộng lần trước)', 'Thẻ này đã được nhận vào tài khoản của bạn ({so})', { bien: ['so'] }, NM),
   chu('gc.nhan.chuaRo', 'Mất mạng khi nhận: chưa rõ', 'Chưa rõ đã nhận được chưa — xem số dư, hoặc bấm Nhận lại.', {}, NM),

@@ -89,7 +89,7 @@ export const MA_LOI_QUA = ['GIFT_KHONG_CO', 'GIFT_DA_NHAP', 'GIFT_DA_HUY', 'GIFT
 export const MA_LOI_DON_QUA = ['GIFT_KHONG_BAN', 'GIFT_KM_HET_LUOT', 'GIFT_TRA_TIEN_THAT'];
 /**
  * Kết quả một lần `POST /gift-card/nhap` (`r` trả lời, `e` lỗi) — phiếu bản 3 P6:
- * { loai: 'xong', vao, soDu } · { loai: 'da_nhan', vao, soDu } (200 `da_nhap_truoc: true` — CHÍNH khách nhập lại, POS không cộng lần hai; hoặc 200 thiếu vao_tk)
+ * { loai: 'xong', vao, soDu } (lần nhận đầu; thiếu vao_tk → vao null, màn báo câu không số) · { loai: 'da_nhan', vao, soDu } (200 `da_nhap_truoc: true` — CHÍNH khách nhập lại, POS không cộng lần hai)
  * · { loai: 'chua_ro' } (mất mạng, 5xx, 4xx không mã, 200 thiếu success — KHÔNG tự gửi lại; bấm lại → POS trả 200 da_nhap_truoc nếu lần trước đã vào)
  * · { loai: 'loi', khoa } (mã bản hẹn; 409 GIFT_DA_NHAP = NGƯỜI KHÁC đã nhập) · { loai: 'loi', chu } (lỗi khác: lời POS). vao / soDu null khi POS không trả số.
  */
@@ -97,7 +97,7 @@ export function ketQuaNhap(r, e) {
   if (!e) {
     if (!r || r.success !== true) return { loai: 'chua_ro' };
     const vao = soNguyen(r.vao_tk) ? r.vao_tk : null, soDu = soNguyen(r.so_du_vi) ? r.so_du_vi : null;
-    return { loai: r.da_nhap_truoc === true || vao === null ? 'da_nhan' : 'xong', vao, soDu };
+    return { loai: r.da_nhap_truoc === true ? 'da_nhan' : 'xong', vao, soDu };
   }
   if (MA_LOI_QUA.includes(e.code)) return { loai: 'loi', khoa: `gc.loi.${e.code}` };
   if (!e.status || e.status >= 500 || !e.code) return { loai: 'chua_ro' };

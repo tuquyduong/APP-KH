@@ -44,7 +44,7 @@ const MA_PIN = ['PIN_SAI', 'PIN_DANG_KHOA'];      // bảng PIN hiện lời POS
 const MA_NGOAI_GIO = ['NGOAI_GIO', 'QUA_GIO_NHAN_DON'];
 const MA_MON = { HET_HANG: 'tt.monHetHang', MON_KHONG_BAN: 'tt.monKhongBan' }; // mã POS → khoá chữ nhãn món (danh mục nội dung)
 const layDonDau = () => layDon(1);
-const KHOA_LOI_APP = ['loi.GIA_DA_DOI', 'loi.GIA_DA_DOI_CU', 'loi.CHUA_MO', 'loi.CHUA_RO', 'loi.NGOAI_GIO']; // câu App tự viết (sửa được); câu khác là lời POS (🔒 tt.thongBao)
+const KHOA_LOI_APP = ['loi.GIA_DA_DOI', 'loi.GIA_DA_DOI_CU', 'loi.CHUA_MO', 'loi.CHUA_RO', 'loi.NGOAI_GIO', ...MA_LOI_DON_QUA.map((c) => `gc.loi.${c}`)]; // câu App tự viết (sửa được); câu khác là lời POS (🔒 tt.thongBao)
 const khoaLoi = (s) => KHOA_LOI_APP.find((k) => nd(k) === s) || 'tt.thongBao';
 
 // Thanh toán thẻ (/uudai/hang/thanhtoan, KH-THE-2 — bản thiết kế 14.11 Màn 3): prop `the` (dòng thẻ dựng từ đường dẫn; null = tham số sai) → CHÍNH màn này với "giỏ"
@@ -157,7 +157,9 @@ export default function ThanhToan({ gio: gioCa, the, nap, qua, ds, maGiam, vouch
     }
     // Thẻ quà: POS chưa có mã lỗi riêng (P5) → 4xx CÓ code chưa xử lý ở trên = POS từ chối đơn này: khoá nút + nút "Về Thẻ quà tặng" (kế hoạch mục 5 ý 8).
     // Đặt SAU các mã đã biết (giá đổi, quá nhiều lần, ngoài giờ, món) và TRƯỚC PIN / ví (đơn quà chỉ QR — không mời đặt PIN).
-    if (cheDoQua && e.status >= 400 && e.status < 500 && e.code) { datMonLoi(true); datThongBao(chuLoiQua(e.code, e.message)); return; }
+    // P5: 3 mã riêng của dòng thẻ quà → câu danh mục ở MỌI chế độ (đơn quà chưa rõ có thể được gửi lại từ Thanh toán chế độ khác — soát bản 3 vòng 1).
+    if (MA_LOI_DON_QUA.includes(e.code)) { datMonLoi(true); datThongBao(chuLoiQua(e.code, e.message)); return; }
+    if (cheDoQua && e.status >= 400 && e.status < 500 && e.code) { datMonLoi(true); datThongBao(e.message); return; }
     if (e.code === 'CHUA_CO_PIN') datCanPin(true);
     if (e.code === 'CACH_KHONG_KHOP') toi.taiLai(); // số dư mới đủ → công tắc đang bật tự thành trả ví
     datThongBao(e.message);
@@ -391,7 +393,7 @@ function KhoiNap({ tt = 'nap', goi, bg, loi, khongBan, loiGoi, thuLai, canhBao }
       </div>
       <div className="the-khoa"><Ico ten="card" s={16} /><Chu k={k('khoa')} /></div>
       <div className="card bang-tien">
-        {loi && <div className="nt-state" role="alert"><Ico ten="warning" s={16} /><div {...ndDau('tt.thongBao')}>{loi}</div></div>}
+        {loi && <div className="nt-state" role="alert"><Ico ten="warning" s={16} /><div {...ndDau(khoaLoi(loi))}>{loi}</div></div>}
         {bg ? (
           <>
             {bg.tamTinh !== null && <div className="summary-row"><Chu k={k('tienNap')} /><span {...pos}>{dinhDangGia(bg.tamTinh)}</span></div>}

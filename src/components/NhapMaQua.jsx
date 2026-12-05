@@ -21,7 +21,7 @@ export default function NhapMaQua({ dangNhap, maSan = '', moDangNhap, khiXong })
   const bao = (lop, khoa, bien) => datTb({ lop, khoa, chu: nd(khoa, bien) });
   const ketQua = (kq) => {
     const bien = { so: dinhDangGia(kq.vao), soDu: dinhDangGia(kq.soDu) };
-    if (kq.loai === 'xong') bao('ok', kq.soDu === null ? 'gc.nhan.xong' : 'gc.nhan.xongSoDu', bien);
+    if (kq.loai === 'xong') bao('ok', kq.vao === null ? 'gc.nhan.xongKhongSo' : kq.soDu === null ? 'gc.nhan.xong' : 'gc.nhan.xongSoDu', bien);
     else if (kq.loai === 'da_nhan') bao('ok', kq.vao === null ? 'gc.nhan.daNhan' : 'gc.nhan.daNhanSo', bien);
     else if (kq.loai === 'chua_ro') bao('', 'gc.nhan.chuaRo');
     else datTb({ lop: 'loi', khoa: kq.khoa || 'gc.nhap.pos', chu: kq.khoa ? nd(kq.khoa) : kq.chu });
