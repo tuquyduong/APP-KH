@@ -223,4 +223,15 @@ Dọn: `KHUON_LOI.md` 18 dòng ≤ `khuon_loi_toi_da` 120; chưa có lời dặn
 6. **GIT** — nhánh `viec/KH-TN-1`, đã push; không merge, không PR.
 7. **BÀI HỌC** — mục `## Bài học (bản 2)` ở trên.
 
+## Phiên tiếp (`/lam-viec KH-TN-1 tiep`, 05.12.2026) — bước 1 đối chiếu
+- Hook mở phiên báo "máy và origin lệch nhau" vì kho nông (phiên nạp bản cũ `dbafb0e`, không thấy tổ tiên chung). `git fetch -q --unshallow origin viec/KH-TN-1` rồi so lại: HEAD `dbafb0e` là tổ tiên của FETCH_HEAD `e2eccd1` → `git pull --no-rebase --ff-only` (không merge, không reset). Sau đó HEAD = origin = `e2eccd1`, cây sạch.
+```
+e2eccd1 KH-TN-1: trang_thai bản 2 — soát, cổng, bài học, báo cáo 7 mục, HEAD ĐÃ KIỂM
+0d2db18 KH-TN-1: soát bản 2 — B1 dò thêm chữ 'mang thai' / 'cho con bú'; đánh dấu bản 1 đã thay, sửa ý 5
+49800c5 KH-TN-1: trang_thai bản 2 + ảnh Câu cuối / bản cũ (390, 360, 430)
+```
+- Commit `PHIEU: KH-TN-1` có trong lịch sử (`dbafb0e`, và bản 2 `7214b8c`).
+- Không còn bước dở: bản 2 đã xong tới bước 11. Chạy lại `KHONG_TRINH_DUYET=1 node cong_cu/thu_KHTN1.js` → 71 đạt · 0 hỏng (khớp `SỐ CA`). `e2eccd1` chỉ đổi `viec/KH-TN-1/trang_thai.md` nên `HEAD ĐÃ KIỂM: 0d2db18` vẫn đúng với cổng A19. Không đổi code ở phiên này.
+- Còn chờ chủ quán (không phải máy làm): A11-(d) của `thu_KHUI5a` / `thu_KHUI5f` (xem `## Cổng bản 2`), thử tay trên điện thoại, chat App KH so ảnh lần cuối.
+
 HEAD ĐÃ KIỂM: 0d2db18
