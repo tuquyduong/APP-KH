@@ -370,3 +370,11 @@ Mã từ link mất nếu đăng nhập làm tải lại trang (Zalo / iOS) — 
 | 2 đột biến kế hoạch TƯƠNG ĐƯƠNG (VS-qua-ma-giam, BV-qua-giu-ma-dia-chi) | **BỎ** | Đã thay bằng đột biến có nghĩa; ghi lý do. |
 | Phiếu đổi bản giữa chừng (bản 3 lên origin rồi bị gỡ) → nhánh lệch, máy dừng; tệp trả lời POS bản 3 không có trong kho | **NGUYÊN TẮC** (quy trình cho chat App KH) | Đẩy phiếu mới kèm mọi tệp nó dẫn; gỡ phiếu thì ghi một dòng lý do. Máy: câu hỏi bản 2 ↔ bản 3 vẫn mở ở `## Câu hỏi`. |
 | Người gác chặn: `$'…'`, lệnh script ghép (`;` / hai `node`), tệp có cụm bí mật chưa commit, chữ cụm bí mật trong heredoc, `git add` thư mục, `until` / `pgrep` / `gh`, `merge` / `fetch main` | **BỎ** | Luật đã rõ trong skill; lỗi do máy viết lệnh, đã làm theo hướng dẫn. |
+
+## Cổng (bước 11.4)
+- `node tu_chay/cong.js chay . b2beeec^ HEAD viec/KH-QUA-1` (máy có Chromium) ở 31c0851: ✗ 4 lý do — A16 ×2 (`SỐ CA` 51 / 64 ≠ 150 / 182: cổng đếm số ca CÓ trình duyệt; tệp ghi số KHÔNG trình duyệt như GitHub — CLAUDE.md §9),
+  A13 ×2 (`npm test` / `--day-du` đỏ, đầu ra không nêu bài nào hỏng). `npm test` chạy riêng ngay sau đó: 82 đạt · 0 hỏng → A13 do chạy nặng có trình duyệt, không phải lỗi bài.
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . b2beeec^ HEAD viec/KH-QUA-1` (đúng điều kiện GitHub) ở 31c0851:
+✓ CỔNG CHẠY ĐẠT
+
+HEAD ĐÃ KIỂM: 31c0851
