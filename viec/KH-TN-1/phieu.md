@@ -47,6 +47,9 @@ Kết quả trắc nghiệm chỉ là gợi ý dưỡng sinh. Nếu khách thấ
 - cong_cu/thu_KHTN1.js
 - cong_cu/thu_*.js
 - cong_cu/no_chu_cung.txt
+- src/pages/TracNghiemLam.jsx
+- src/noiDung/nd/taiKhoan.js
+- src/noiDung/tracNghiemMenu.json
 
 ## Ngân sách
 ~150 dòng + ~200 dòng thử. **Phương án đơn giản nhất đã xét:** thêm một trường vào bản lưu đã có + một khối hai nút + một điều kiện ở nơi gợi ý. Vượt 1,5 lần thì giải thích.
@@ -60,3 +63,21 @@ không
 ## Cấm
 - KHÔNG gửi bất cứ dữ liệu trắc nghiệm nào ra mạng; không thêm cửa POS; không lưu thêm câu trả lời từng câu. Không sửa `thiet_ke/**`, `CHECKLIST_CODE.md`, `kiem_tra_truoc_khi_giao.js`, `tu_chay/**`, `public/**`, `index.html`, `src/api.js`; không sửa kho POS.
 - Chỉ push `git push -u origin viec/KH-TN-1`. Không đụng `main`, không merge, không tạo PR.
+
+## Bản 2 (chat App KH, 05.12.2026 11:45 — chủ quán chốt 05.12 11:15)
+**Quyết định chủ quán:** "bỏ qua các cảnh báo về mang thai và dị ứng vì chúng ta là đồ ăn — không phải hỏi nhân viên hay thử gì hết". Lượng dược liệu trong đồ uống rất nhỏ (vd linh chi 5 g / 2.000 ml) → App KHÔNG cảnh báo.
+1. BỎ khung vàng "Bạn đã chọn: … tránh sơn tra, hoa hồng, quế, cam thảo, ý dĩ, linh chi… Hỏi ý kiến bác sĩ…" (`tnk.anToanTruoc`, `tnk.anToanSau`) — không còn hiện ở đâu.
+2. BỎ nhánh "tình trạng đặc biệt" của gợi ý: `goiYMon` không còn đổi sang danh sách an toàn (`safeSolution`, `MENU.anToan`), không còn "Nên hạn chế: … cà phê, rượu bia", không còn `tnk.luuYAnToan`. Khách nào cũng nhận gợi ý theo thể như nhau (vẫn chỉ khi "Trên 80%").
+3. BỎ câu hỏi "tình trạng đặc biệt" (danh sách chọn `anToan` ở `TracNghiemLam.jsx`) — không còn dùng vào việc gì → bớt một bước cho khách. Giữ câu chịu nóng / lạnh (`khiHau`).
+4. Bản lưu `kh_tracnghiem`: không ghi `anToan` nữa; bản cũ có `anToan` → bỏ qua trường đó (không vỡ, không hiện). "Sao chép kết quả và góp ý": bỏ dòng "Tình trạng đặc biệt".
+5. Dị ứng (thể Đặc bẩm): KHÔNG thêm lời nhắc nào; khối thể giữ như bản 1 (đặc điểm luôn hiện; gợi ý chăm sóc + thức uống chỉ khi "Trên 80%").
+6. Mục danh mục bỏ dùng (`tnk.anToanTruoc`, `tnk.anToanSau`, `tnk.luuYAnToan`, `tnk.nenHanChe` nếu không còn chỗ dùng, mục chữ câu hỏi tình trạng) → XOÁ khỏi danh mục (không để khoá chết); hạ số K10 nếu giảm.
+7. Trả lời Câu hỏi bản 1: (1) giữ chặn "Gợi ý chăm sóc" cùng thức uống khi chưa "Trên 80%" — đúng; (3) hết đối tượng (bỏ hẳn phần an toàn); (4) đổi chữ mặc định nhãn `tnk.goiYTam` cho khớp nội dung khi chỉ còn "Đặc điểm thường gặp" — máy chọn chữ ngắn, ghi vào `trang_thai.md`; (5) công tắc `hien.tnk.phuHop` TẮT = ẩn khối hỏi VÀ không gợi ý — đúng như máy làm.
+8. CLAUDE.md §8 câu "bản lưu giữ `anToan` … lời nhắc an toàn" HẾT HIỆU LỰC theo quyết định này (sổ quyết định thắng); máy KHÔNG sửa CLAUDE.md.
+
+## Bài thử cũ sửa
+- cong_cu/thu_KHUI5a.js — các ca đổi theo KH-TN-1 bản 1 (máy đã ghi ở `trang_thai.md`) + ca liên quan khung an toàn / câu hỏi tình trạng đặc biệt bỏ theo bản 2.
+- cong_cu/thu_KHUI5f.js — như trên (cổng A11).
+- cong_cu/thu_*.js khác đang kiểm khung an toàn / `safeSolution` / câu hỏi tình trạng (máy grep, liệt kê từng ca ở `trang_thai.md`) — sửa ca theo bản 2, số ca ghi đúng.
+
+Làm tiếp: `/lam-viec KH-TN-1 tiep` — sửa theo bản 2, chạy lại đột biến (bỏ đột biến của phần đã bỏ, thêm ≥ 3: khung vàng còn hiện · gợi ý đổi theo tình trạng · câu hỏi tình trạng còn), ảnh 390 / 360 / 430, `--day-du`, cổng.
