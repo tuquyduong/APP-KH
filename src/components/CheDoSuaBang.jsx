@@ -163,7 +163,9 @@ export default function CheDoSuaBang({ m, nhap, soBan, coSua, canhBao, khiGo, kh
                 <div className="cs-l">{t}{kc.includes(t) ? ` · ${qt('khoaCauTruc')}` : ''}</div>
                 {m.truong[t] === 'anh' && !kc.includes(t)
                   ? <ChonAnh v={d[t]} tiLe={m.tiLe || '1:1'} doi={(x) => doiDong(i, t, x)} bao={bao} nho />
-                  : <input className="cs-in" value={d[t] ?? ''} readOnly={kc.includes(t)} onChange={(e) => doiDong(i, t, e.target.value)} aria-label={t} />}
+                  : m.truong[t] === 'doan' && !kc.includes(t)
+                    ? <textarea className="cs-in" rows={4} value={d[t] ?? ''} onChange={(e) => doiDong(i, t, e.target.value)} aria-label={t} />
+                    : <input className="cs-in" value={d[t] ?? ''} readOnly={kc.includes(t)} onChange={(e) => doiDong(i, t, e.target.value)} aria-label={t} />}
               </div>
             ))}
             {!kc.length && (
