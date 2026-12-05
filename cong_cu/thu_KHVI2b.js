@@ -168,7 +168,8 @@ async function trinhDuyet(pw) {
   const them = (ten, S0, f) => CA.push(() => may(ten, S0, f));
 
   // ── A2 Thanh toán
-  them('A2 trả bằng ví (số dư đủ)', { vi: 180600 }, async (t, S) => {
+  const BAT_VI = { kh_dung_vi: '1' }; // công tắc "Trừ từ số dư ví" nhớ lần trước = bật
+  them('A2 trả bằng ví (số dư đủ)', { vi: 180600, luu: BAT_VI }, async (t, S) => {
     await mo(t, '/thanhtoan'); await sanSang(t);
     const ok = await doi(t, () => co(t, DONG_TT));
     k('A2 vi + 20.000đ → dòng "Trả bằng Quà chào mừng −20.000đ"', ok && /Trả bằng Quà chào mừng\s*−20\.000đ/.test((await chu(t, DONG_TT + ' >> xpath=..')).replace(/\s+/g, ' ')), await chu(t, DONG_TT + ' >> xpath=..'));
@@ -185,28 +186,27 @@ async function trinhDuyet(pw) {
     await gomNd(t);
   });
 
-  them('A2 vi_qr (số dư thiếu)', { vi: 20000 }, async (t) => {
+  them('A2 vi_qr (số dư thiếu)', { vi: 20000, luu: BAT_VI }, async (t) => {
     await mo(t, '/thanhtoan'); await doiChu(t, '#checkout .nut-dat', /Trừ ví 20\.000đ \+ QR 40\.000đ/);
     k('A2 vi_qr + 20.000đ → dòng hiện', await doi(t, () => co(t, DONG_TT)));
     await chup(t, 'tt_qua_vi_qr');
   });
 
-  them('A2 trả QR (số dư 0, ví tắt)', { vi: 0 }, async (t) => {
+  them('A2 trả QR (số dư 0)', { vi: 0, luu: BAT_VI }, async (t) => {
     await mo(t, '/thanhtoan'); await sanSang(t); await t.waitForTimeout(500);
-    k('A2 trả QR + báo giá có quà → KHÔNG dòng', !(await co(t, DONG_TT)));
+    k('A2 số dư 0 → trả QR + báo giá có quà → KHÔNG dòng', !(await co(t, DONG_TT)));
+  });
+  them('A2 trả QR (ví tắt, số dư đủ)', { vi: 180600 }, async (t) => {
+    await mo(t, '/thanhtoan'); await sanSang(t); await t.waitForTimeout(500);
+    k('A2 ví đang tắt (mặc định) + báo giá có quà → KHÔNG dòng', !(await co(t, DONG_TT)) && /Thanh toán qua QR/.test(await chu(t, '#checkout .nut-dat')));
   });
 
   for (const [ten, qua] of [['0', 0], ['thiếu trường', 'khong'], ['chuỗi "20000"', '20000'], ['âm', -5000], ['lẻ 2000.5', 2000.5], ['null', null]]) {
-    them(`A2 quà ${ten}`, { qua }, async (t) => {
+    them(`A2 quà ${ten}`, { qua, luu: BAT_VI }, async (t) => {
       await mo(t, '/thanhtoan'); await sanSang(t); await t.waitForTimeout(500);
       k(`A2 qua_chao_mung_dung_duoc ${ten} + trả ví → KHÔNG dòng, không số bịa`, !(await co(t, DONG_TT)) && !/Quà chào mừng/.test(await chu(t, '#checkout')));
     });
   }
-
-  them('A5 công tắc hien.don.qua tắt (Thanh toán)', { luu: {} }, async (t) => {
-    await mo(t, '/thanhtoan'); await sanSang(t);
-    k('A5 (đối chứng) mặc định bật → có dòng', await doi(t, () => co(t, DONG_TT)));
-  });
 
   // ── A3 Xác nhận đơn (Theo dõi đơn) + Chi tiết đơn
   const MAN = [['Theo dõi đơn', (ma) => `/don/${ma}`, '#tracking'], ['Chi tiết đơn', (ma) => `/taikhoan/donhang/${ma}`, '#orderdetail']];
