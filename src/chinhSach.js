@@ -21,8 +21,8 @@ export const chinhSachHienTai = () => BANG_CHINH_SACH[PHIEN_BAN_CHINH_SACH] || '
  * Vắng khoá `dong_y_phien_ban` (POS chưa gộp DONG-Y-1, hoặc bản tóm tắt trên máy) → KHÔNG; `null` hoặc số nhỏ hơn bản hiện tại → CÓ; còn lại → không.
  */
 export function canHoiDongY(khach) {
-  if (!khach || typeof khach !== 'object' || !Object.prototype.hasOwnProperty.call(khach, 'dong_y_phien_ban')) return false;
-  const v = khach.dong_y_phien_ban;
+  if (!khach || typeof khach !== 'object') return false;
+  const v = khach.dong_y_phien_ban; // vắng khoá → undefined → rơi xuống "không hỏi" (chỉ `null` thật mới hỏi)
   return v === null || (typeof v === 'number' && Number.isFinite(v) && v < PHIEN_BAN_CHINH_SACH);
 }
 

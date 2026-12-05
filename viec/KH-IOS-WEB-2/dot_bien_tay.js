@@ -26,7 +26,7 @@ const DS = [
   ['VS-GUI-DONG-Y-DANG-CHUOI', [[LD, 'if (dongY === true) t.dong_y_chinh_sach = PHIEN_BAN_CHINH_SACH;', 'if (dongY === true) t.dong_y_chinh_sach = String(PHIEN_BAN_CHINH_SACH);']]],
   ['VS-GUI-DONG-Y-CA-O-BUOC-MA', [[DN, "buoc === 'thongtin' ? truongThem(xungHo, diaChi, dongY) : undefined", 'truongThem(xungHo, diaChi, dongY)']]],
   // C3 — khi nào hỏi khách cũ
-  ['VS-HOI-KHI-VANG-KHOA', [[CS, " || !Object.prototype.hasOwnProperty.call(khach, 'dong_y_phien_ban')", '']]],
+  ['VS-HOI-KHI-VANG-KHOA', [[CS, 'return v === null || (typeof v', 'return v == null || (typeof v']]],
   ['BV-NULL-KHONG-HOI', [[CS, 'return v === null || (typeof v', 'return (typeof v']]],
   ['VS-BAN-HIEN-TAI-HOI-LAI', [[CS, 'v < PHIEN_BAN_CHINH_SACH);', 'v <= PHIEN_BAN_CHINH_SACH);']]],
   ['BV-MAN-DONG-Y-CHE-CA-TRANG-CHINH-SACH', [[A, " && trang !== 'chinhsach' && !coVe()", ' && !coVe()']]],
