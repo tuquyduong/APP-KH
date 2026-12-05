@@ -107,3 +107,32 @@
 - BỎ: thu_KHLUU1 B5 đếm cứng số setItem — ràng buộc cố ý (canh số điện thoại thô), đổi đúng cách khi thêm khoá.
 
 HEAD ĐÃ KIỂM: 12afa5d
+
+## Bản 2 (phiếu b49a67e — chủ quán 05.12: chỉ có tiền Quà chào mừng thì KHÔNG bắt đặt PIN) — /lam-viec KH-VI-2 tiep
+- Đối chiếu bản chụp: nhánh viec/KH-VI-2, cây sạch, HEAD b49a67e = FETCH_HEAD b49a67e (không kéo). git log --oneline -3:
+  - b49a67e PHIEU: KH-VI-2 ban 2 - chi co tien qua chao mung thi khong bat dat PIN (chu quan 05.12)
+  - 7340bac KH-VI-2: trang thai - soat doc lap, ket qua kiem, bao cao 7 muc, bai hoc, HEAD DA KIEM
+  - 12afa5d KH-VI-2: soat vong 2 - chung tu theo ban cuoi (do goc, dot bien K2), nghiem thu 11, phat hien; sua chu thich bai thu
+- ĐÃ SỬA: `src/quaChaoMung.js` + `soDuKhongQua(khach)` = so_du_vi − quà (docQua; null / hỏng → 0 → hành vi cũ) · `src/components/PinBatBuoc.jsx` nhánh KHÔNG
+  sauNap: `coPin === false && soDuKhongQua(k) > 0`; nhánh sauNap giữ `coPin !== true`. 5 dòng code. Ví và Thanh toán (cùng `<PinBatBuoc />`) đều theo.
+- BÀI THỬ (thu_KHVI2 P1): soDuKhongQua chỉ quà → 0 · quà + nạp → phần nạp · quà null / thiếu / kiểu lạ → = so_du_vi · so_du_vi thiếu → không > 0 · nguồn
+  PinBatBuoc khớp nguyên biểu thức (sauNap giữ) · Chromium Ví chưa PIN: chỉ quà → KHÔNG mở; quà + nạp → mở; không quà → mở (K5).
+  Đỏ trên code trước Bản 2 (9609bda): 95 · 5; trên gốc aafdd49: 3 · 35; vá xong: 53 · 0 (KHONG_TRINH_DUYET=1) / 100 · 0 (Chromium). SỐ CA 53.
+  sauNap "như cũ": ca đọc nguồn + thu_KHMK1 C1 (Chromium) + thu_KHNAP1 — xanh.
+- Bài thử cũ sửa: KHÔNG có (thu_KHMK1 C2 / K5 POS giả không trả qua_chao_mung → vẫn đúng nghĩa mới; thu_KHNAP1 chỉ khoá nhánh sauNap).
+- ĐỘT BIẾN (phiếu ≥ 3): BV-PIN-BO-TRU-QUA (bỏ trừ quà) · VS-PIN-TRU-QUA-SAU-NAP (trừ quà ở nhánh sauNap) · VS-PIN-QUA-THIEU-BAT-PIN (quà thiếu → bắt PIN cả khi số dư
+  thiếu) · VS-PIN-QUA-THIEU-KHONG-BAT (quà thiếu → coi cả số dư là quà) · VS-PIN-QUA-KHONG-KIEM (đọc quà thô không qua docQua). `dot_bien_tay.js --trinh-duyet`:
+  đối chứng xanh 100 · 0, 19/19 bị bắt (bang_chung_do.txt).
+- Soát kế hoạch (agent phụ chỉ đọc): ĐẠT — không ngoài Phạm vi, không sót đường song song (chỉ PinBatBuoc quyết bảng bắt buộc). Gợi ý tuỳ chọn: thêm ca Chromium
+  Thanh toán chỉ quà → không mở — không thêm (cùng component, cùng điều kiện; ca Ví đã khoá hành vi).
+- KIỂM: `npm test` 82 · 0 · `--day-du` 85 · 0 (vite build, K2d) · `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . aafdd49^ HEAD viec/KH-VI-2` ở bee7911:
+  ✓ CỔNG CHẠY ĐẠT (· CẢNH BÁO A16: thu_KHVI2 gốc 38 ca ≠ 53 — bài dừng sớm trên gốc, như trước).
+- Thử tay (thêm vào K4): khách mới chỉ có quà, chưa PIN → vào Ví KHÔNG bị bảng "Đặt mã PIN cho ví"; nạp tiền lần đầu → màn "Đã nạp" bắt đặt PIN như cũ.
+- CHƯA KIỂM: điện thoại thật / trình duyệt Zalo; POS thật đang tắt quà. `soDuKhongQua` không trừ phần ví đang giữ cho đơn chờ (hợp đồng v32 không có trường) —
+  gần đúng như phiếu cho phép.
+- Phát hiện vòng 2 "hai bảng chồng" (bảng quà + bảng PIN ở Ví): hết với khách chỉ có quà.
+- BÀI HỌC: BỎ — Bản 2 không có sự cố mới ngoài lệnh bị người gác chặn đúng luật (B-BIMAT-CHU chạy bài chưa commit → commit trước; B-CD-VITRI / GIT-TUYCHON khi
+  dựng gốc ở nháp → tách lệnh; B-CHUONGTRINH `until` trong Monitor → chờ thông báo nền). `npm test` vượt 10 phút khi chạy tiền cảnh → chạy nền.
+- GIT: nhánh viec/KH-VI-2, commit 9609bda (bài đỏ) · 7852a3d (vá + đột biến) · d69a5fc (kế hoạch) · bee7911 (bằng chứng) + commit này. Không merge, không PR.
+
+HEAD ĐÃ KIỂM: bee7911
