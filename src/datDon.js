@@ -59,7 +59,7 @@ export function taoKhoaGui(cr = globalThis.crypto) {
   return Array.from(cr.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-/** giam[] của báo giá / đơn → [{ loai, soTien, ma? }] giữ thứ tự mảng POS; chỉ dòng có số tiền; "Mã Ahamove" 0 đồng không vẽ (bản hẹn GIAO-MA-1: phần tử KHÔNG có `ma`). */
+/** giam[] của báo giá (đơn đã đặt KHÔNG có giam[] — bản 2) →[{ loai, soTien, ma? }] giữ thứ tự mảng POS; chỉ dòng có số tiền; "Mã Ahamove" 0 đồng không vẽ (bản hẹn GIAO-MA-1: phần tử KHÔNG có `ma`). */
 const docGiam = (a) => (Array.isArray(a) ? a : []).filter((g) => g && so(g.so_tien) && !(g.loai === 'ma_ahamove' && g.so_tien <= 0))
   .map((g) => ({ loai: chu(g.loai), soTien: g.so_tien, ...(chu(g.ma) ? { ma: chu(g.ma) } : {}) }));
 
