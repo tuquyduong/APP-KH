@@ -77,6 +77,11 @@ const GT = { ma: 'TQD-LINH88', da_moi: 7, da_thuong_thang: 2, tran_thang: 5, bat
     const d = f([{ id: 3, code: 'A' }, { id: '12', code: 'B' }]);
     return [a && a.code === 'B' && b && b.code === 'P' && c && c.code === 'Z' && d && d.code === 'B' && f([]) === null && f(null) === null && f(undefined) === null && f([{ id: 1 }]) === null && f('x') === null];
   });
+  await thu('B6 datDichSau / layDichSau: đặt → đọc MỘT lần (đọc xong rỗng); không phải chuỗi → rỗng', () => {
+    L.datDichSau('/uudai'); const a = L.layDichSau(), b = L.layDichSau();
+    L.datDichSau(5); const c = L.layDichSau();
+    return [a === '/uudai' && b === '' && c === ''];
+  });
   await thu('C2 mặc định: rf.h / rf.s (dòng hero cũ) đã bỏ; câu chia sẻ có {ten} + bản không tên', () => {
     const m = (x) => N.DANH_MUC.find((e) => e.khoa === x);
     return [!m('rf.h') && !m('rf.s') && m('gt.chiaSe') && m('gt.chiaSeKhongTen') && (m('gt.chiaSe').bien || []).includes('ten') && !(m('gt.chiaSeKhongTen').bien || []).includes('ten') && /\{ma\}/.test(m('gt.chiaSe').macDinh) && /\{link\}/.test(m('gt.chiaSeKhongTen').macDinh)];
