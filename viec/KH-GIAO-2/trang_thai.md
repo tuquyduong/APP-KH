@@ -74,3 +74,10 @@ Xử lý vòng 2: (2) sửa chú thích (`999172f`); (1)(3)(5) ghi `## Phát hi�
 - **ĐỀ XUẤT KHOÁ (ngoài Phạm vi)**: `canTuPos.js` cho phép ghi `truong` dạng nhãn (`giam[].loai=…`) nhưng `kiemTruong` đọc như đường dẫn → `thu_KHKHOP1.js` thêm ca "mục `co:true` không có `truong` chứa `=`" để người lật cờ không dính bẫy.
 - **BỎ**: `sed -i` / `cd` giữa lệnh / `git checkout <rev> -- file` bị người gác chặn (dùng Edit, lệnh đơn); lần sửa xoá nhầm dấu `};` của `docDon` (bắt ngay bằng `node --check`) — chỉ một lần.
 - Dọn `KHUON_LOI.md`: không có lời dặn nào cần xoá.
+
+## Cổng `node tu_chay/cong.js chay . 369d2d3^ HEAD viec/KH-GIAO-2` (máy mây, HEAD `18de19a`, cây sạch) — ĐỎ, 5 dòng (nguyên dòng ✗)
+- `✗ [A11] bài thử cong_cu/thu_KHKHOP1.js XANH trên code gốc — bài thử vô giá trị (K3), phải đỏ trước khi vá` và `✗ [A11] bài thử cong_cu/thu_KHMUA1b.js XANH trên code gốc — …` — **chờ chủ quán**: thêm `## Bài thử cũ sửa` (hai file trên) vào phiếu (C2); máy không tự sửa phiếu.
+- `✗ [A13] npm test đỏ:` và `✗ [A13] node kiem_tra_truoc_khi_giao.js --day-du đỏ:` — đầu ra cổng chỉ chép 20 dòng cuối, mọi bài in ra đều xanh, KHÔNG có dòng ✗ nào và không tới dòng tổng; giống lần trước (bản 1). Nghi: vượt hạn 900 s mỗi lệnh của cổng (`tu_chay/cong.js:295`) vì máy mây chạy chậm — CHƯA chứng minh. Đối chứng cùng cây, chạy riêng: `npm test` = `82 đạt · 0 hỏng`, `--day-du` = `85 đạt · 0 hỏng`. Cần chạy lại cổng ở nơi nhanh hơn / GitHub để xác nhận.
+- `✗ [A16] bang_chung_do.txt ghi "SỐ CA cong_cu/thu_KHGIAO2.js: 15" ≠ 57 ca ở head` — đã biết (CLAUDE.md §9): máy có Chromium đếm 57, GitHub không trình duyệt đếm 15 (`KHONG_TRINH_DUYET=1`); giữ 15. Chủ quán không sửa tay.
+
+HEAD ĐÃ KIỂM: 18de19a
