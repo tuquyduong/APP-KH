@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { dinhDangGia } from '../dinhDang.js';
-import { noiDungMon, bieuTuongMon, tenNhom, toppingCua, ghiChuNhanh, TOI_DA_PHAN_TRAN } from '../menuLoc.js';
-import { MON } from '../noiDung/mon.js';
-import { nd, ndPhan, ndDau, ndDs } from '../noiDung/nd.js';
+import { bieuTuongMon, tenNhom, toppingCua, ghiChuNhanh, TOI_DA_PHAN_TRAN } from '../menuLoc.js';
+import { chuMon, nhuCauMon, theChatMon, chiTietMon } from '../monPos.js';
+import { THE_CHAT } from '../noiDung/theChat.js';
+import VideoYT from '../components/VideoYT.jsx';
+import '../giaoDien/video.css';
+import { nd, ndPhan, ndDau, ndDs, ndAnh } from '../noiDung/nd.js';
 import Chu from '../components/Chu.jsx';
 import Man, { NutQR } from '../components/Man.jsx';
 import { AnhMon, DongTonCu } from '../components/MonO.jsx';
@@ -13,7 +16,8 @@ import { bacThang } from '../giaHang.js';
 import { GHI_CHU_TOI_DA, giaHinhDung, hangTopCua, ghiChuNhanhCo, doiGhiChuNhanh } from '../gio.js';
 import { giaChoKhach } from '../giaHang.js';
 
-// Trang món theo demo (detail): ảnh, nhóm, tên, giá, nhãn nhu cầu, mô tả, thành phần, công dụng — từ noiDung/mon.js theo mã món.
+// Trang món theo demo (detail): ảnh, nhóm, tên, giá, nhãn nhu cầu + thể chất hợp, mô tả, thành phần, công dụng — đọc từ POS (monPos.js, thiếu → ẩn);
+// dưới đó phần giới thiệu + video YouTube chủ quán nhập ở /admin (mon.chiTiet, KH-ND-2).
 // Thêm vào giỏ như demo (KH-MUA-1): ghi chú cho quán (≤ 200 ký tự), số lượng, nút "Thêm vào giỏ" kèm giá hình dung (ly + topping) × số lượng.
 // Topping + nút ghi chú nhanh (KH-TOPPING-1, hợp đồng v20): `mon.tops` / `mon.toiDa` do App gắn (menuLoc.monChoTrang); topping đang chọn là state của màn này.
 // Chưa chọn cỡ / đường (COMBO-1a). Món chưa có nội dung: chỉ tên + giá + nhóm.
@@ -30,7 +34,10 @@ export default function TrangMon({ mon, lui, moQR, them }) {
   const giaTop = (t) => giaChoKhach(t, hangTop(t.ma));
   const gv = tt && maGv.has(mon.ma) ? tt : null;
   const bac = gv && gv.pha === 'dang' ? null : bacThang(dsHang, mon, hangToi); // D5: đang Giờ vàng → không giá hạng
-  const ndMon = noiDungMon(MON, mon.ma);
+  const moTa = chuMon(mon, 'mo_ta'), thanhPhan = chuMon(mon, 'thanh_phan'), congDung = chuMon(mon, 'cong_dung');
+  const hop = theChatMon(mon).map((x) => THE_CHAT[x].ten);
+  const ct = chiTietMon(ndDs('mon.chiTiet'), mon.ma);
+  const gt = ct && typeof ct.gioi_thieu === 'string' ? ct.gioi_thieu.trim() : '';
   const nhom = bieuTuongMon(mon);
   const gia = dinhDangGia(mon.gia);
   const het = mon.con_hang === false;
@@ -39,7 +46,7 @@ export default function TrangMon({ mon, lui, moQR, them }) {
   const giaMotLy = dsChon.reduce((s, t) => s + giaTop(tops.find((x) => x.ma === t.ma)) * t.so_phan, 0);
   const nhanh = ghiChuNhanh(mon);
   const goc = ndDs('home.need'); // MỘT nguồn nhãn nhu cầu với Trang chủ: `ten` khớp món, `nhan` để hiện
-  const nhuCau = (ndMon?.nhuCau || []).map((t) => goc.find((n) => n.ten === t)).filter(Boolean);
+  const nhuCau = nhuCauMon(mon).map((t) => goc.find((n) => n.ten === t)).filter(Boolean);
   return (
     <Man id="detail">
       <div className="topbar">
@@ -57,14 +64,17 @@ export default function TrangMon({ mon, lui, moQR, them }) {
       {bac ? <BacGiaChiTiet bac={bac} /> : gia && <div className="detail-price-row"><span className="now">{gia}</span></div>}
       {gv && <GhiChuGioVang tt={gv} />}
       <DongTonCu mon={mon} />
-      {nhuCau.length > 0 && (
-        <div className="benefit-row">
+      {(nhuCau.length > 0 || hop.length > 0) && (
+        <div className="benefit-row" {...ndDau('mon.thongTin')}>
           {nhuCau.map((n) => <div className="benefit-chip" key={n.ten}><Ico ten={n.bieuTuong} s={14} lop="ico-pink" /> {n.nhan}</div>)}
+          {hop.length > 0 && <div className="benefit-chip tc"><img className="en" src={ndAnh('home.q.anh')} width={16} height={16} alt="" /> <span {...ndDau('mon.hop')}>{nd('mon.hop', { ds: hop.join(', ') })}</span></div>}
         </div>
       )}
-      {ndMon?.moTa && <div className="detail-desc">{ndMon.moTa}</div>}
-      {ndMon?.thanhPhan && <div className="detail-ingr"><Chu k="mon.thanhPhan" as="b" /> {ndMon.thanhPhan}</div>}
-      {ndMon?.congDung && <div className="detail-ingr"><Chu k="mon.congDung" as="b" /> {ndMon.congDung}</div>}
+      {moTa && <div className="detail-desc" {...ndDau('mon.thongTin')}>{moTa}</div>}
+      {thanhPhan && <div className="detail-ingr"><Chu k="mon.thanhPhan" as="b" /> <span {...ndDau('mon.thongTin')}>{thanhPhan}</span></div>}
+      {congDung && <div className="detail-ingr"><Chu k="mon.congDung" as="b" /> <span {...ndDau('mon.thongTin')}>{congDung}</span></div>}
+      {gt && <div className="mon-gt" {...ndDau('mon.chiTiet')}>{gt}</div>}
+      {ct && <VideoYT link={ct.youtube} ten={mon.ten} khoa="mon.chiTiet" />}
       {them && (
         <>
           {tops.length > 0 && (
