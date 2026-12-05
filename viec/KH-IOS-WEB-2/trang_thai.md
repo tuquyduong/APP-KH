@@ -93,3 +93,10 @@ Việc chỉ đổi `src/` (không `server/`, không `client/src/`) → không `
 - **NGUYÊN TẮC (đề xuất, ngoài Phạm vi — `KHUON_LOI.md` K9 trở đi):** K-mới "Mã kiểm lọt marker" — đột biến sót `VS-HOI-KHI-VANG-KHOA` lộ ra `hasOwnProperty` là mã chết; chạy đột biến tay trước khi tin điều kiện phòng thủ; và một sửa cuộc đua (GET bay trước lệnh ghi) chỉ canh bằng regex trên mã nguồn thì đột biến "đỏ" không chứng minh hành vi → cần POS giả có độ trễ thật. Đề xuất chat soát duyệt.
 - **BỎ (một lần):** `{ ... , // ghi chú dangTai: false })` — ghi chú `//` giữa dòng nuốt phần còn lại của dòng (vỡ bản dựng, bắt ngay bởi ca Vite); lệnh bị người gác chặn vài lần (`npx`, lệnh ghép, biến môi trường nối nhiều lệnh, mã `TOKEN` trong bài thử khi chưa commit) — đều xử lý theo hướng dẫn của người gác, không lách.
 - **Dọn:** không có lời dặn trong `KHUON_LOI.md` / `CLAUDE.md` nào đã có phép kiểm làm thay trong việc này.
+
+## Kết quả cổng (05.12.2026, đứng ở HEAD `d8a66c3`, cây sạch)
+- `node tu_chay/cong.js tinh . f049ec8^ HEAD viec/KH-IOS-WEB-2`: chỉ còn `✗ [A19]` (chưa có dòng `HEAD ĐÃ KIỂM`, ghi ngay dưới) — mọi cổng tĩnh khác xanh.
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . f049ec8^ HEAD viec/KH-IOS-WEB-2` (cách GitHub chạy: không trình duyệt) → **`✓ CỔNG CHẠY ĐẠT`**. Lần chạy ở kho nông đỏ A13 vì `thu_KHND3e` (ca B1 `datDon.js` so với bản gốc cần lịch sử đủ); sau `git fetch --unshallow origin viec/KH-IOS-WEB-2` bài đó xanh (24 đạt · 0 hỏng) và cổng ĐẠT. Chạy cổng KHÔNG đặt `KHONG_TRINH_DUYET=1` ở máy có Playwright thì đỏ A16 / A11 (đếm cả ca trình duyệt, CLAUDE.md §9) — không phải lỗi mã.
+- Ở máy có Chromium: `thu_KHIOSWEB2` 307 · `thu_KHMK1` 208 · `thu_KHUI3b` 176 · `thu_KHND3c` 80, mọi bài 0 hỏng; `--day-du` 80 đạt (chỉ `thu_KHND3e` đỏ khi kho nông).
+
+HEAD ĐÃ KIỂM: d8a66c3
