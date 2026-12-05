@@ -32,6 +32,13 @@ GỐC 6fcb5bb với bài đã sửa, KHONG_TRINH_DUYET=1: 53 đạt · 0 hỏng 
 ĐÃ VÁ, KHONG_TRINH_DUYET=1: 53 đạt · 0 hỏng · đủ trình duyệt: 90 đạt · 0 hỏng
 Lý do sửa: bản hẹn A4 đòi mục `ma_gioi_thieu` trên POST /dang-nhap/xac-minh (cửa ĐÃ có trong hợp đồng) co:false; hai luật cũ mâu thuẫn với một mục như vậy — A2 (dòng 50) đòi cửa có trong hợp đồng thì phải `moi:true` + `truong` khác rỗng, còn A2 (dòng 57) đòi POST/PUT `truong` rỗng. Chỉ nới dòng 57.
 
-SỐ CA cong_cu/thu_KHGT1.js: 20
+== BẢN 2 (phiếu bản 2 — chào mừng sau đăng ký, màn Giới thiệu theo mẫu, câu chia sẻ có tên) — gốc = src/ ở commit 2419417 (bản 1 đã xong)
+cong_cu/thu_KHGT1.js (bài đã thêm ca bản 2): GỐC 2419417, KHONG_TRINH_DUYET=1: 19 đạt · 5 hỏng (voucherMoiNhat, datDichSau / layDichSau, câu chia sẻ, danh mục khoá, DangNhap.jsx bước chaomung); đủ trình duyệt: 135 đạt · 22 hỏng (chào mừng 360/390/430, thẻ voucher, không voucher, ví lỗi, mã to, dòng số, câu chia sẻ có / không tên, nhãn + câu nhỏ ô mã)
+ĐÃ VÁ, KHONG_TRINH_DUYET=1: 24 đạt · 0 hỏng · đủ trình duyệt: 170 đạt · 0 hỏng
+cong_cu/thu_KHND3c.js (nhãn ô "Mã giới thiệu (nếu có)"): GỐC 2419417, KHONG_TRINH_DUYET=1: 41 đạt · 2 hỏng → ĐÃ VÁ 43 đạt · 0 hỏng (đủ trình duyệt 80 đạt)
+Đột biến bản 2 (viec/KH-GT-1/dot_bien_tay.js, đối chứng xanh): tổng 26 đột biến (11 thuần + 15 trình duyệt), TẤT CẢ BỊ BẮT. Thêm ở bản 2: VS-VOUCHER-CU-NHAT, BV-CHAO-MUNG-BO-CONG-TAC, VS-CHAO-MUNG-KHI-KHONG-CO-MA, VS-VOUCHER-LOI-HIEN-LOI, VS-XEM-VI-VE-TRANG-CHU, VS-DEM-SO-BIA-0, VS-CAU-CHIA-SE-LUON-CO-TEN.
+Bài cũ KHÔNG đổi mà bản 2 làm đỏ lúc đầu: thu_KHLUU1 (B3) và thu_KHNHANH1 (B2) kiểm NGUỒN `khiXong(khach)` / `khiXong={(k) => …}` — đã trả chữ ký về như cũ, "điểm đến sau đăng ký" chuyển sang `datDichSau / layDichSau` (luongDangNhap.js) → hai bài cũ xanh, KHÔNG sửa bài cũ (34 / 231 đạt · 0 hỏng).
+
+SỐ CA cong_cu/thu_KHGT1.js: 24
 SỐ CA cong_cu/thu_KHND3c.js: 43
 SỐ CA cong_cu/thu_KHKHOP1.js: 53
