@@ -53,3 +53,12 @@ không
 ## Cấm
 - KHÔNG sửa `thiet_ke/**`, `CHECKLIST_CODE.md`, `tu_chay/**`, `public/**`, `index.html`; không sửa kho POS / kho iPhone. Không bịa trường ngoài bản hẹn / hợp đồng — thiếu → `## Câu hỏi`.
 - Không sửa `src/api.js` (`xacMinh` đã nhận `them`). Chỉ push `git push -u origin viec/KH-GT-1`. Không đụng `main`, không merge, không tạo PR.
+
+## Bản 2 (chat App KH, 05.12.2026 11:45) — chủ quán duyệt mẫu 05.12 11:08, dặn "làm UI đẹp trên App" (thư POS `thiet_ke/trao_doi/TRA_LOI_POS_05122026.md` mục 2)
+Mẫu chủ quán duyệt (artifact "Mẫu màn mới đợt B", tab ②, chat chép ý — dựng đẹp theo phong cách App, không cần giống từng pixel):
+- (a) **Tạo tài khoản:** ô "Mã giới thiệu (nếu có)" không bắt buộc + câu nhỏ dưới ô "Bạn bè gửi mã cho bạn? Nhập để nhận quà." (sửa được ở /admin).
+- (b) **Ngay sau khi đăng ký** (khách mới, có gửi mã): màn / bảng chào mừng "Chào mừng {xưng hô} {tên}" + thẻ voucher vừa nhận (viền vàng chấm, tên voucher, mô tả giảm, "Hạn … · nằm trong Ví voucher") + câu "Voucher dùng khi đặt món trên App hoặc đọc số điện thoại ở quầy." + nút "Xem Ví voucher". Lấy voucher từ cửa ĐANG CÓ `GET /voucher` (không thêm cửa): hiện voucher mới nhất của khách; không có voucher nào → chỉ lời chào + nút (không bịa). Nếu App đã có màn chào mừng sau đăng ký thì thêm khối vào đó, không làm màn thứ hai.
+- (c) **Tài khoản › "Giới thiệu bạn bè":** "Mã của bạn" + mã TO (chữ lớn, giãn chữ, nền hồng nhạt theo màu demo) + nút "Chia sẻ mã" + ô giải thích "Bạn bè nhận quà khi tạo tài khoản. Bạn nhận quà khi bạn bè mua đơn đầu." (chữ chung, KHÔNG ghi số tiền — tên / mức quà ở POS) + "Đã mời: {n} người · Tháng này đã nhận quà: {k} / {N}" (từ `gioi_thieu.da_moi`, `da_thuong_thang`, `tran_thang`; thiếu số nào → bỏ phần đó).
+- Câu chia sẻ: "{tên} mời bạn dùng App Tứ Quý Đường — nhập mã {ma} khi tạo tài khoản để nhận quà: https://tuquyduong.com/moi?ma={ma}" (sửa được ở /admin).
+- Mọi chữ mới khai danh mục; ảnh 390 / 360 / 430 cả ba màn vào `so_anh/` (chat so ảnh lần cuối).
+Làm tiếp: `/lam-viec KH-GT-1 tiep` (máy đã xong bản 1 → thêm phần (b) và làm đẹp (a), (c) theo mẫu; chạy lại kiểm).
