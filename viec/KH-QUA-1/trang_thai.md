@@ -17,6 +17,15 @@
   b2beeec PHIEU: KH-QUA-1
   ```
 
+## Đối chiếu bản chụp — làm tiếp lần 3 (`tiep`, 05.12)
+- HEAD `60a32e6`, FETCH_HEAD `9a146cc` (origin đã bỏ `b62022d` — FETCH_HEAD là tổ tiên của HEAD) → không kéo, push `9a146cc..60a32e6` được.
+  ```
+  60a32e6 KH-QUA-1: cau hoi - nhanh lech hai phia (phieu ban 3 tren origin), xin chu quan gop
+  3c64789 KH-QUA-1: bang chung do + bang dot bien 12/12
+  167389d KH-QUA-1: bai thu - bam hai lan lien bang element.click (kiem khoa gui, khong nho CSS)
+  ```
+- Câu hỏi "nhánh lệch" HẾT chặn. Phiếu trên nhánh là bản 2 (bản 3 chưa có trong lịch sử) → làm tiếp theo bản 2.
+
 ## Tiến độ
 - 05.12 — Bước 2 (đọc) xong. Bước 3: `ke_hoach.md` viết xong, agent phụ soát: lần 1 CẦN SỬA 5 điểm, đã sửa cả 5 (`ke_hoach.md` mục 8). **DỪNG — chờ duyệt kế hoạch** (phiếu: việc tiền).
 - 05.12 (làm tiếp, kế hoạch đã duyệt — phiếu bản 2, phương án A mọi mục) — Bước 4: `cong_cu/thu_KHQUA1.js` commit `c488959`, ĐỎ trên gốc (`bang_chung_do.txt`).
