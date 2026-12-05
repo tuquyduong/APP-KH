@@ -99,7 +99,7 @@ const GT = { ma: 'TQD-LINH88', da_moi: 7, da_thuong_thang: 2, tran_thang: 5, bat
   k('A1 DangNhap.jsx: ô #ma-gioi-thieu nằm ở bước thongtin, gọi truongThem với mã, xoá bộ nhớ phiên khi xác minh xong', /id="ma-gioi-thieu"/.test(dn) && /truongThem\(xungHo, diaChi, maGt\)/.test(dn) && /xoaMaGioiThieu\(\)/.test(dn) && /hien\.dn\.gt/.test(dn));
   k('Cấm: mã giới thiệu KHÔNG vào localStorage / sessionStorage ở bất kỳ nguồn nào của việc', ![ld, dn, ap, mb].some((s) => /(localStorage|sessionStorage|ghiKho|luuMay)[^\n;]*(gioi_?thieu|GioiThieu|maGt)/i.test(s) || /(gioi_?thieu|GioiThieu|maGt)[^\n;]*(localStorage|sessionStorage)\.setItem/i.test(s)));
   k('Cấm: mã sai KHÔNG có lời báo — nguồn không có nhánh báo lỗi riêng cho mã giới thiệu', ![ld, dn].some((s) => /(datLoi|throw new Error|nd\('loi\.)[^\n;]*(thiệu|gioi|Gioi|MA_GT)|MA_GIOI_THIEU|GIOI_THIEU_SAI/.test(s)));
-  k('Cấm: chữ cứng — MoiBanBe.jsx và phần mới ở DangNhap.jsx không có chữ tiếng Việt viết thẳng (đọc qua nd())', mb.length > 0 && !/[À-ỹ]/.test(mb.replace(/\/\/[^\n]*/g, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '')));
+  k('Cấm: chữ cứng — MoiBanBe.jsx và phần mới ở DangNhap.jsx không có chữ tiếng Việt viết thẳng (đọc qua nd())', mb.length > 0 && !/[À-ỹ]/.test(mb.replace(/\/\/[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '')));
   const dungKhoa = [...new Set([mb, dn].flatMap((s) => [...s.matchAll(/\b(?:nd|ndHien|ndNut|ndAnh|ndDau)\('([\w.]+)'/g)].map((m) => m[1]).concat([...s.matchAll(/\bk="([\w.]+)"/g)].map((m) => m[1]))))];
   const lac = N ? dungKhoa.filter((x) => !N.DANH_MUC.some((m) => m.khoa === x) && !/^[\w]+\.\$/.test(x)) : ['(chưa nạp danh mục)'];
   k('§11 mọi khoá nội dung dùng ở MoiBanBe.jsx / DangNhap.jsx có trong danh mục', mb.length > 0 && lac.length === 0, lac.join(', '));
