@@ -5,6 +5,7 @@
 import { LUNAR, TERM_TIPS, tipTiet } from './lich.js';
 import { nd, ndDs } from './noiDung/nd.js';
 import { SEASON, WD, THU_NGAN } from './noiDung/coDinh/lich.js';
+import { tiengDoc } from './tiengNhac.js';
 import { docNgay, ngayChuoi, viecNgay, cacLan, daXongLan as daXong, jd as jdNgay, chuoiJd, GIO_RE, HAN_NHAC, LAN_XONG_TOI_DA, chuNhac, nhacTuPhut, gioPhut, amSangDuong, ngayKeTiep, soNgayThang, lichAm, CHU_KY, sapHang, trangThaiHang, trangThaiGiay, homNayThuoc, chuKyHomNay, trangThaiXe, chuHang, chuGiay, gioThuocChuaUong, chuKyTrong } from './kehoachLap.js';
 export { themXe, suaXe, datKmXe, xoaXe, doiNhacXe, ghiXongHang, ghiLanSua, luuHang, xoaHang, datNgayGiay, themThuoc, xoaThuoc, doiNhacThuoc, doiUong, bayNgayThuoc } from './kehoachXe.js';
 export { chuHang, chuGiay, chuLich, chuXe, gioThuocChuaUong, chuKyTrong, batChuKy, tatChuKy, ghiKyMoi, doiDaiChuKy, doiHanhChuKy, doiNhacChuKy } from './kehoachLap.js';
@@ -226,6 +227,8 @@ function viecDoc(v) {
     ra.lanXong = (Array.isArray(v.lanXong) ? v.lanXong.filter((x) => !!docNgay(x)) : []).sort().slice(-LAN_XONG_TOI_DA);
     if (docNgay(v.moc)) ra.moc = v.moc;
   }
+  const tieng = ra.nhac === null ? null : tiengDoc(v.tieng); // tiếng nhắc tự ghi âm (KH-NHAC-2): chỉ { id, ten, lan }, và chỉ khi việc có nhắc
+  if (tieng) ra.tieng = tieng;
   return ra;
 }
 
@@ -286,11 +289,11 @@ export function xoaKeHoach(k = kho) {
 }
 
 /** Chuẩn hoá phần nhập của một việc; tiêu đề trống / ngày sai → null (màn nhắc lại). `nhac` = phút hoặc null; `lap` = { k, n, den }|null. */
-function viecTuNhap({ ngay, gio, tieu, nhac, lap }) {
+function viecTuNhap({ ngay, gio, tieu, nhac, lap, tieng }) {
   const t = String(tieu || '').trim().slice(0, DAI_TIEU_DE), g = GIO_RE.test(gio) ? gio : '';
-  const l = lap ? lapDoc(lap) : undefined, nh = typeof nhac === 'number' && nhacHopLe(nhac) ? nhac : null;
+  const l = lap ? lapDoc(lap) : undefined, nh = typeof nhac === 'number' && nhacHopLe(nhac) ? nhac : null, tg = nh === null ? null : tiengDoc(tieng);
   if (!t || !docNgay(ngay)) return null;
-  return { ngay, gio: g, tieu: t, nhac: nh, xong: false, ...(l ? { lap: l, lanXong: [] } : {}) };
+  return { ngay, gio: g, tieu: t, nhac: nh, xong: false, ...(tg ? { tieng: tg } : {}), ...(l ? { lap: l, lanXong: [] } : {}) };
 }
 /** Thêm việc: tiêu đề trống → null; không giờ = việc cả ngày. */
 export function themViec(bang, nhap) {

@@ -5,6 +5,7 @@ import { KHOA_TOM_TAT } from './tomTatLuu.js';
 import { KHOA_DON_GUI, quenBoNho } from './datDon.js';
 import { KHOA_KE_HOACH } from './kehoach.js';
 import { KHOA_DIA_CHI_GIAO } from './giaoHang.js';
+import { xoaKhoTieng } from './tiengNhac.js';
 
 // Dữ liệu của khách lưu TRÊN MÁY (localStorage) — quy tắc giữ / xoá ở MỘT chỗ (KH-LUU-1, chủ quán chốt 30.10):
 //   hết phiên (401) → GIỮ; bấm "Đăng xuất" → XOÁ hết; người đăng nhập sau KHÁC người trước → XOÁ.
@@ -40,6 +41,7 @@ export function docChu(k = kho) {
   try { return lay(k).getItem(KHOA_CHU) || null; } catch { return null; }
 }
 function xoaDuLieu(k) {
+  xoaKhoTieng(); // tiếng nhắc tự ghi âm (KH-NHAC-2) ở IndexedDB, không nằm trong localStorage: cùng đường xoá với các khoá bên dưới
   KHOA_DU_LIEU.forEach((x) => { try { lay(k).removeItem(x); } catch { /* kho chặn: không có gì để xoá */ } });
 }
 function coDuLieu(k) {

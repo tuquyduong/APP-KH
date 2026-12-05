@@ -6,6 +6,7 @@ import { taoDuongDan } from '../duongDan.js';
 import { nd, ndHien } from '../noiDung/nd.js';
 import { trongAppIphone, dongBoNhacMay } from '../iphone.js';
 import { dsNhacMay } from '../nhacMay.js';
+import { xoaKhoTieng } from '../tiengNhac.js';
 
 // Bản Kế hoạch (kh_kehoach) giữ ở MỘT chỗ trong bộ nhớ trang để ô Trang chủ, màn Kế hoạch, màn tiện ích cùng thấy một bản.
 // `san` = đã biết khách là ai (luuMay.doiKhach xong, như trắc nghiệm): chưa biết thì CHƯA hiện / CHƯA ghi bản của người trước.
@@ -31,7 +32,7 @@ export function dungKeHoach(san = true) {
   return {
     bang: san ? b : KHONG,
     luu: (moi) => { if (!san) return false; bang = moi; const ok = ghiKeHoach(moi); phat(); if (ok) dongBoNhac(moi); return ok; },
-    xoaHet: () => { const ok = xoaKeHoach(); bang = null; phat(); if (ok) dongBoNhac(KHONG); return ok; },
+    xoaHet: () => { const ok = xoaKeHoach(); bang = null; phat(); if (ok) { dongBoNhac(KHONG); xoaKhoTieng(); } return ok; }, // xoá Kế hoạch thì xoá cả tiếng nhắc tự ghi âm (KH-NHAC-2)
   };
 }
 
