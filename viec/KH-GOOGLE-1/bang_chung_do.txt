@@ -9,4 +9,5 @@ Bài thử cong_cu/thu_KHGOOGLE1.js chạy trên code GỐC (commit d856b47: ch�
 
 3 đạt · 19 hỏng
 
-Sau khi vá: xem SỐ CA bên dưới.
+Sau khi vá (commit cada97c): KHONG_TRINH_DUYET=1 → 23 đạt · 0 hỏng; có Chromium (máy làm việc) → 70 đạt · 0 hỏng.
+SỐ CA thu_KHGOOGLE1: 23
