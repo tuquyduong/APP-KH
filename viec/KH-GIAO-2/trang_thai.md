@@ -20,3 +20,48 @@
 
 ## Phát hiện (ngoài phạm vi, không sửa)
 - Đơn có tờ hoá đơn POS (`hoa_don[]`): dòng "Mã Ahamove" nếu có do POS dựng sẵn; `HoaDonKhach.jsx` tô kiểu giảm chỉ khi `loai` bắt đầu bằng `giam_` — hỏi POS tên `loai` của dòng này (App không đoán).
+- `GET /don/:ma` (hợp đồng v12, "Ghi chú v12"): `giam` ở `GET /don` và `GET /don/:ma` là SỐ (tổng tiền đã giảm); bản hẹn GIAO-MA-1 nói là MẢNG `giam[]`. **Xung đột kiểu** (bổ sung vào C4): hỏi POS rõ — `GET /don/:ma` trả `giam` mảng hay số? Máy xử lý an toàn: `giam` không phải mảng → `tienGiaoDon` trả null → vẽ như cũ.
+- `voucher_ship` âm vẫn vẽ "−−5" (vốn có từ trước, ngoài việc này; POS không trả số âm).
+
+## Khoá mới đã thêm (A5) + mục tới được ở /admin
+- `giam.maAhamove` (`src/noiDung/nd/donHang.js:71`, nhóm `man` "Thanh toán"/"Đơn hàng" như các `giam.*` cũ — chữ "Mã Ahamove", sửa được; dòng vẽ có `data-nd="giam.maAhamove"` ở `DongGiam` (`src/pages/GioHang.jsx`)). Tới được ở /admin: Đi tới màn → Chữ của màn này / Tìm chữ (nhóm `man` đã gắn `manNhom.js` từ trước; `npm test` gồm `thu_KHADMIN2` xanh).
+- CHƯA khai (chờ C1): `loi.AHAMOVE_KHOA_SAI`, `giam.maAhamove.baoPhi` (dòng nhỏ mục 4).
+- `canTuPos.js`: mục `giao_ma_ahamove` (`POST /giao/bao-phi`, `giam_ma_ahamove`, `co:false`, `moi:true`, `viec_pos:'GIAO-MA-1'`).
+
+## Thao tác thử tay cho chủ quán (K4 — chờ POS GIAO-MA-1 gộp + bật kho mã)
+1. Đăng nhập, thêm món, Thanh toán → chọn Giao tận nơi → nhập địa chỉ → Tính phí → "Đúng địa chỉ này".
+2. Nhìn bảng tiền: "Phí giao Ahamove (… km)" (phí gốc) → "Mã Ahamove −…" → ("Giảm phí giao −…" nếu có voucher ship) → Tổng đúng số POS.
+3. Đặt đơn → Theo dõi đơn thấy cùng thứ tự dòng. Khi quán tắt kho mã / hết mã → không có dòng Mã Ahamove.
+
+## Nghiệm thu — từng mục, bằng chứng
+- A1 ✓ `cong_cu/thu_KHGIAO2.js` ca "A1 tenGiam", "A1 docBaoGia", "A1 laGiamPhiGiao", "A1 BangTien thứ tự nguồn" + Chromium 360/390/430 "A1/A2 Thanh toán giao".
+- A2 ✓ ca "A2 tienGiaoDon" (×2 + biên: phi_giao 0 / âm / giam là số / giao null), "A2 docDon mang tienGiao", Chromium: Thanh toán, Theo dõi đơn có mã + đơn cũ, Chi tiết đơn có mã + đơn cũ; ca nguồn "A2 Don.jsx truyền tien=…".
+- A3 ✗ THIẾU — chờ C1 (file ngoài Phạm vi).
+- A4 ✓ ca "A4 canTuPos" + `thu_KHKHOP1.js` 53 đạt (cần `## Bài thử cũ sửa`, C2).
+- A5 ✓ khoá `giam.maAhamove` ghi ở trên; ca "A5 danh mục", "A5 dòng Mã Ahamove có data-nd". Phần mục 4 chờ C1.
+- K1 ◐ bài mới đỏ trên gốc (`bang_chung_do.txt`); thiếu ca `AHAMOVE_KHOA_SAI` (C1).
+- K2 ◐ 13 đột biến nhóm hàm thuần + 2 nhóm Chromium, đối chứng XANH, đều bị bắt (`dot_bien_tay.js`); thiếu "không có nút Lấy tại quầy" (C1).
+- K3 ✓ `npm test` 82 đạt · 0 hỏng; `--day-du` 85 đạt · 0 hỏng; ảnh `so_anh/` (Thanh toán 360/390/430 có mã, 390 không mã, Theo dõi đơn có mã); ảnh "lỗi khoá sai" chờ C1; cổng `tinh` / `chay`: xem cuối file.
+- K4 — chờ POS (thao tác thử tay ở trên).
+
+## Báo cáo soát độc lập (`/ra-soat`, vòng 1 — chép nguyên phần kết luận)
+KHÔNG ĐẠT. LỖI TÌM ĐƯỢC: (1) `thu_KHGIAO2.js` ca "A2 Don.jsx và TheoDoiDon.jsx đọc tienGiaoDon" chỉ là marker suông (khớp dòng import) — K3; (2) `trang_thai.md` thiếu khoá mới (A5) — K1; (3) thiếu kết quả K3 (`--day-du`, cổng, HEAD ĐÃ KIỂM) và thao tác thử tay — K1; (4) `tienGiaoDon` nhận `phi_giao` 0 / âm và không kiểm `d.giao` — K3; (5) `docGiam` bỏ `ma_ahamove` ≤ 0 nhưng `voucher_ship` âm vẽ "−−5" (vốn có, ngoài việc) — K3; (6) JSDoc `BangTien` lạc sang `DongGiam` (`GioHang.jsx:24-27`); (7) `thu_KHKHOP1.js:57` nới quá rộng, nên `!(m.moi && !m.co)`. NGHI NGỜ: `GET /don/:ma` `giam` số (v12) so với mảng (bản hẹn), `phi_giao` gốc hay đã trừ (đưa vào C4); đơn có `hoa_don[]` kèm `ma_ahamove` chưa có ca. NGHIỆM THU: 3/9 (A1, A2, A4); thiếu A3 (C1), A5 (sót thật), K1/K2 một phần (C1), K3 (sót thật), K4 (chờ POS). BÀI HỌC: ca "đọc nguồn" bằng `regex.test(tệp)` dễ khớp dòng import — neo vào biểu thức thật + đột biến riêng; đọc trường POS ở cửa mới phải đối chiếu KIỂU dữ liệu với hợp đồng hiện hành; mỗi mục nghiệm thu "ghi vào trang_thai.md" cần dòng riêng.
+Xử lý vòng 1: (1) neo ca vào `tien={tienGiaoDon(don)}` / `don.tienGiao.sau.map(… <DongGiam`, thêm đột biến BV-CHI-TIET-KHONG-VE-DONG-MA, BV-THEO-DOI-KHONG-VE-DONG-MA-NGUON; (2)(3) mục này; (4) `phi_giao > 0` và `d.giao` bắt buộc + 2 đột biến + ca biên; (5) giữ nguyên (ngoài việc, ghi Phát hiện); (6) đã chuyển; (7) đã chặt lại. Sau sửa: `thu_KHGIAO2.js` 14 / 50 đạt · 0 hỏng; `thu_KHKHOP1.js` 53 đạt; `npm test` 82 · 0; `--day-du` 85 · 0.
+
+## Bảng chỗ vá → đột biến (việc chỉ đổi `src/`, không `dot_bien.py`)
+`tenGiam` nhánh ma_ahamove → BV-KHONG-NHAN-MA-AHAMOVE · VS-HIEN-MA · `BangTien` thứ tự → VS-DAO-THU-TU-DONG · `laGiamPhiGiao` → VS-VOUCHER-SHIP-KHONG-SAU-PHI · `docGiam` → VS-VE-MA-0-DONG · `tienGiaoDon` → VS-TRU-HAI-LAN · VS-TU-SAP-DONG-GIAM · VS-DOAN-PHI-GOC-KHI-THIEU · VS-PHI-GOC-0-HOAC-AM · VS-DON-QUAY-CO-DONG-GIAO · `docDon.tienGiao` → BV-DON-KHONG-DOC-TIEN-GIAO · `Don.jsx` → BV-CHI-TIET-KHONG-VE-DONG-MA · `TheoDoiDon.jsx` → BV-THEO-DOI-KHONG-VE-DONG-MA · BV-THEO-DOI-KHONG-VE-DONG-MA-NGUON · `data-nd` → BV-MA-AHAMOVE-KHONG-SUA-DUOC.
+
+## Báo cáo 7 mục
+1. **VIỆC**: KH-GIAO-2 — dòng "Mã Ahamove −X" (đã làm); `AHAMOVE_KHOA_SAI` + nút + dòng nhỏ báo phí (CHƯA — chờ C1).
+2. **ĐÃ SỬA**: `src/datDon.js` (`docGiam`, `laGiamPhiGiao`, `tienGiaoDon`, `tenGiam`, `docDon.tienGiao`), `src/pages/GioHang.jsx` (`DongGiam`, thứ tự `BangTien`), `TheoDoiDon.jsx`, `Don.jsx`, `nd/donHang.js` (khoá mới), `canTuPos.js`, `thu_KHKHOP1.js` (nới 1 điều kiện), `cong_cu/thu_KHGIAO2.js` (mới). ~50 dòng code + ~190 dòng thử.
+3. **BÀI THỬ**: gốc 4·10 / 31·19; nhánh 14·0 (SỐ CA 14) / 50·0; đột biến 15/15 bị bắt, đối chứng xanh.
+4. **ĐÃ RÀ K4**: grep `giam` / `phiGiao` / `giao.phi` / `tenGiam` trong `src/` — 4 nơi vẽ (Giỏ hàng + Thanh toán chung `BangTien`, `Don.jsx`, `TheoDoiDon.jsx`) đều qua `laGiamPhiGiao` / `DongGiam`; `HoaDonKhach` do POS dựng; lịch sử đơn không vẽ phí.
+5. **CHƯA KIỂM**: hành vi POS thật (`giam` mảng hay số ở `GET /don/:ma`, `phi_giao` gốc hay đã trừ — C4); đơn có `hoa_don[]` kèm `ma_ahamove`; ảnh so với demo (demo không có dòng này); cổng GitHub thật.
+6. **GIT**: nhánh `viec/KH-GIAO-2`, đã push; không merge, không PR.
+7. **BÀI HỌC**: xem dưới.
+
+## Bài học
+- **KHOÁ (đã làm trong Phạm vi)**: ca đọc nguồn `thu_KHGIAO2.js` neo vào biểu thức thật (`tien={tienGiaoDon(don)}`) + đột biến riêng cho mỗi màn — marker suông từ regex khớp dòng import (soát vòng 1, lỗi 1).
+- **NGUYÊN TẮC (đề xuất, ngoài Phạm vi — `KHUON_LOI.md`, K4 trở đi)**: "Đọc trường POS ở cửa mới: đối chiếu KIỂU dữ liệu với hợp đồng hiện hành (`giam` số ở v12 / mảng theo bản hẹn) — câu hỏi gửi POS nêu xung đột kiểu, không chỉ trường thiếu" · "Phiếu ghi tên file theo trí nhớ: kiểm `grep` file thật chứa logic TRƯỚC khi chốt `## Phạm vi` (phiếu này ghi `ThanhToan.jsx` nhưng logic ở `KhoiGiao.jsx` / `giaoHang.js` → chặn mục 1, 4)" — gợi ý cho chat soạn phiếu.
+- **BỎ**: `sed -i` / `cd` giữa lệnh bị người gác chặn (dùng Edit, lệnh đơn) — chỉ một lần, đã có thông báo của người gác.
+- Dọn `KHUON_LOI.md`: không có lời dặn nào cần xoá.
