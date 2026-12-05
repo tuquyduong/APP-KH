@@ -118,4 +118,71 @@ Dọn: `KHUON_LOI.md` hiện 18 dòng (`wc -l`), không vượt `khuon_loi_toi_d
 6. **GIT** — nhánh `viec/KH-TN-1`, đã push; không merge, không PR.
 7. **BÀI HỌC** — xem mục `## Bài học` ở trên.
 
-HEAD ĐÃ KIỂM: bbcb278
+---
+# BẢN 2 (05.12.2026 — chủ quán chốt 11:15: bỏ cảnh báo mang thai / dị ứng, bỏ câu hỏi "tình trạng đặc biệt")
+
+## Bước 1 (đối chiếu bản chụp — phiên tiếp)
+- Nhánh `viec/KH-TN-1`; HEAD = FETCH_HEAD = `7214b8c` (không kéo, đã đồng bộ).
+```
+7214b8c PHIEU: KH-TN-1 ban 2 - bo canh bao mang thai / di ung + cau hoi tinh trang dac biet (chu quan 05.12); Bai thu cu sua (A11)
+3c868f5 KH-TN-1: trang_thai — cổng, bài học, báo cáo 7 mục, HEAD ĐÃ KIỂM
+bbcb278 KH-TN-1: bang_chung_do — dòng SỐ CA đúng dạng đường dẫn (cổng A16)
+```
+- Kế hoạch bản 2: `ke_hoach.md` (phần "BẢN 2"). Phiếu không chờ duyệt.
+
+## Mọi chỗ dính "tình trạng đặc biệt" (grep `\banToan\b|safeSolution|safetyChecklist|luuYAnToan|anToanTruoc|anToanSau` trong `src/`) và xử lý
+| Chỗ | Xử lý |
+|---|---|
+| `tracNghiem.js` `ketLuan` (`anToan` vào / ra) | bỏ |
+| `tracNghiem.js` `goiYMon` nhánh `kl.anToan.length` → `safeSolution` / `MENU.anToan`, trường `an` | bỏ (mọi khách như nhau) |
+| `tracNghiem.js` `soanGopY` dòng "Tình trạng đặc biệt" | bỏ |
+| `tracNghiemLuu.js` `rutGon` / `docKetQua` | không ghi / không đọc `anToan`; bản cũ có trường đó → bỏ qua (B4) |
+| `dungTracNghiem.js` `bai.anToan`, `batTatAnToan`, `luuLai` / `datLuu` | bỏ |
+| `TracNghiemKetQua.jsx` khung vàng ở `GhiChu`; `gy.an ? luuYAnToan : luuYThuong` | bỏ khung; luôn `tnk.luuYThuong` |
+| `TracNghiemLam.jsx` "Câu an toàn" + danh sách ô | bỏ; còn một câu nóng / lạnh; tên màn "Câu cuối" |
+| `taiKhoan.js` `tnk.anToanTruoc` · `tnk.anToanSau` · `tnk.luuYAnToan` · `tnl.cauAnToan` · `tnl.hoiAnToan` · `tnl.chuAnToan` | XOÁ (6 khoá). GIỮ `tnk.nenHanChe` (vẫn dùng cho "Nên hạn chế" của thể) |
+| `taiKhoan.js` `tnk.goiYTam` "Gợi ý tạm thời" → **"Thể tham khảo"** (máy chọn chữ ngắn, đúng Trả lời 7.4) · `tnl.cuoi` "Hai câu cuối" → **"Câu cuối"** · mô tả `tnl.cauHoi` | đổi chữ |
+| `tracNghiemMenu.json` khoá `anToan` (= TQD_SAFE_MENU) | bỏ (Phạm vi cho) |
+| `noiDung/tracNghiem.json` `safeSolution`, `safetyChecklist` | KHÔNG sửa (ngoài Phạm vi, chép nguyên từ demo, mục chuyên môn 🔒): còn như dữ liệu không ai đọc — Phát hiện 4 |
+| `KhoiTheChat.jsx`, `luuMay.js`, `api.js` | không đổi |
+`guiDonAnToan` (datDon.js, DoiQua / ThanhToan) = "gửi đơn an toàn khi lỗi mạng", KHÔNG liên quan — giữ.
+
+## Chỗ vá → đột biến bản 2 (`node viec/KH-TN-1/dot_bien_tay.js --trinh-duyet`: đối chứng xanh 71 ca; 37 đột biến, MỌI cái ĐỎ — "TẤT CẢ ĐỘT BIẾN BỊ BẮT")
+Gỡ `VS-AN-CA-LOI-NHAC-AN-TOAN-KHI-DUOI80` (phần đã bỏ). Giữ 26 đột biến bản 1 (đã đổi chỗ vá `anToan: ban.anToan, phuHop…` → `khiHau: ban.khiHau, phuHop…` ở VS-LUU-LAI-STATE-PHUHOP-NULL). Thêm 11:
+| Chỗ vá | Đột biến (tên) |
+|---|---|
+| khung vàng không còn | VS-KHUNG-VANG-CON-HIEN |
+| gợi ý không đổi theo tình trạng | VS-GOI-Y-DOI-THEO-TINH-TRANG |
+| màn "Câu cuối" không còn danh sách tình trạng | BV-CAU-HOI-TINH-TRANG-CON · VS-CAU-CUOI-VAN-GHI-HAI-CAU |
+| bản lưu không ghi / không đọc `anToan`; ghi lại làm mất | VS-BAN-LUU-CON-GHI-ANTOAN · VS-DOC-BAN-CU-TRA-ANTOAN · VS-GHI-LAI-GIU-ANTOAN-CU (Chromium) |
+| sao chép không còn dòng tình trạng | VS-SAO-CHEP-CON-DONG-TINH-TRANG |
+| danh mục / menu / nhãn | VS-DANH-MUC-CON-KHUNG-VANG · VS-MENU-CON-DANH-SACH-AN-TOAN · VS-NHAN-GOI-Y-TAM-CU |
+
+## Nghiệm thu bản 2 (bằng chứng — Phiếu bản 2 mục 1–8)
+- 1 khung vàng bỏ — `thu_KHTN1` B1 (kết xuất, 3 trạng thái `phuHop`) + Chromium `ban-cu-co-an-toan`, `lam-bai`; ảnh `so_anh/5_ban_cu_dau_ket_qua*.png`.
+- 2 `goiYMon` không đổi, không "cà phê, rượu bia", không `luuYAnToan` — B2; ảnh `6_ban_cu_goi_y*.png`.
+- 3 bỏ câu tình trạng, giữ nóng / lạnh — B3 + Chromium `lam-bai` ("Câu cuối", không `.chkopt`); ảnh `4_cau_cuoi*.png`.
+- 4 bản lưu không ghi `anToan`, bản cũ bỏ qua, ghi lại làm mất; sao chép bỏ dòng — B4, B5 + Chromium `ban-cu-co-an-toan`.
+- 5 dị ứng không thêm lời nhắc — B1 (không "dị ứng" nào thêm; khối thể nguyên như bản 1: đặc điểm luôn hiện, chăm sóc + thức uống chỉ khi Trên 80%).
+- 6 danh mục: 6 khoá xoá, `tnk.nenHanChe` giữ, K10 hạ 62 → 60 (`no_chu_cung.txt`, `ha_no_chu.js`: 1723 → 1721) — B6, B7.
+- 7 trả lời Câu hỏi bản 1: (1) giữ chặn — đúng, không đổi; (3) hết đối tượng; (4) nhãn → "Thể tham khảo"; (5) công tắc như cũ.
+- 8 CLAUDE.md không sửa.
+- A1–A6, K1–K4 của bản 1 vẫn đạt (`thu_KHTN1` 71 ca không trình duyệt / 98 có Chromium; ca "A3 có tình trạng đặc biệt: lời nhắc an toàn LUÔN hiện" của bản 1 được thay bằng B1).
+
+## Bài thử cũ sửa (bản 2)
+- `cong_cu/thu_KHUI5a.js` (357 → 356 ca; mẫu `thu_KHUI5a_mau.json` do demo sinh KHÔNG sửa, bài chuẩn hoá): `tracNghiemMenu.json` không còn `TQD_SAFE_MENU` · 3 ca "gợi ý" kiểu an toàn (thai / nam / hai tình trạng) đổi thành "gợi ý như khách không có tình trạng" · ca ghi / đọc bỏ `anToan` khỏi danh sách khoá, ca "tình trạng đặc biệt đọc lại đúng" + "lạ bị lọc" → "bản cũ có `anToan` đọc bỏ qua" · hai ca "hai câu cuối" + "checklist" → "câu cuối" + "không còn danh sách" · ghi chú: bỏ khung "Bạn đã chọn:" khỏi mẫu demo, nhãn "Gợi ý tạm thời" → "Thể tham khảo" · sao chép bỏ dòng "Tình trạng đặc biệt". Trên code mới chưa sửa bài: 306 đạt · 51 hỏng.
+- `cong_cu/thu_KHLUU1.js` (22 ca không trình duyệt): B4 không còn `anToan` trong hook; C1(g) (Chromium) "mở lại kết quả cũ" không còn khung vàng. Chưa sửa: 21 · 1 hỏng.
+- `cong_cu/thu_KHND3c.js` (43 ca): A1 danh sách chữ cũ bỏ 7 chuỗi của phần đã bỏ (`BO_TN1`) · A2 số chữ cứng `tracNghiem.js` 62 → 60. Chưa sửa: 40 · 3 hỏng.
+- `cong_cu/thu_KHUI5f.js`: không đổi lần này (84 ca, xanh). Phiếu bản 2 liệt kê nhưng không có ca nào đỏ.
+(`thu_*` khác grep `anToan|safeSolution|luuYAnToan|Hai câu cuối|Gợi ý tạm thời` ở `cong_cu/`: chỉ 5 tệp trên + `thu_KHTN1`.)
+
+## Phát hiện bản 2 (ngoài Phạm vi, không sửa)
+4. `src/noiDung/tracNghiem.json` còn `safeSolution` + `safetyChecklist` (dữ liệu chép từ demo, `thu_KHUI5a` ghim từng byte với `TQDQ`); App không đọc nữa. Dọn khi có việc tải "bản trắc nghiệm mới" (cần sửa bài ghim demo).
+5. `thiet_ke/` (demo, đặc tả) vẫn mô tả khung vàng + câu an toàn; CLAUDE.md §8 câu "giữ `anToan`" hết hiệu lực (phiếu bản 2 mục 8) — chủ quán / chat KH sửa tài liệu.
+6. Ảnh bản 1 (`1_…`–`3b_…`) vẫn đúng: màn đó không đổi hình (chỉ mất khung vàng khi có tình trạng).
+
+## Thử tay bản 2 (2 thao tác)
+1. Làm trắc nghiệm → ở "Câu cuối" chỉ còn câu chịu lạnh / nóng (không danh sách "Đang mang thai…") → Xem kết quả → không có khung vàng nào.
+2. Chọn "Trên 80%" → gợi ý theo thể hiện bình thường, không dòng "tránh sơn tra… hỏi bác sĩ".
+
+## Soát / kiểm bản 2 (xem `## Cổng` bản 2 và báo cáo ở cuối)
