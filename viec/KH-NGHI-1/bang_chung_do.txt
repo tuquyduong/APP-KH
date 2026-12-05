@@ -1,24 +1,28 @@
-BẰNG CHỨNG ĐỎ KH-NGHI-1 — chạy trên code GỐC (HEAD 974e7bd, chưa sửa src/) + bài thử mới cong_cu/thu_KHNGHI1.js
+BẰNG CHỨNG ĐỎ KH-NGHI-1 — chạy trên code GỐC (cây `git archive 974e7bd^`, dựng ngoài kho, chưa sửa src/) + bài thử mới cong_cu/thu_KHNGHI1.js (bản sau soát vòng 1)
 
 == thu_KHNGHI1.js (bài mới) trên gốc, KHONG_TRINH_DUYET=1
-3 đạt · 17 hỏng
-  ✗ A1 gioHoatDong.js xuất baoNghi · 9 ca baoNghi (nguyên văn, trim, '', khoảng trắng, thiếu, kiểu lạ, 200, 201, 500, không đụng thong_bao / ngay_nghi)
+3 đạt · 18 hỏng
+  ✗ A1 gioHoatDong.js xuất baoNghi · các ca baoNghi (nguyên văn, trim, '', khoảng trắng, thiếu, kiểu lạ, 200, 201, 500, emoji, không đụng thong_bao / ngay_nghi)
   ✗ A2 TrangChu.jsx gọi baoNghi( sau lời chào · đọc kho giờ hoạt động có sẵn
   ✗ A5 dòng gắn ndDau('home.baoNghi') + ndHien('hien.home.baoNghi') · mục khoá home.baoNghi · công tắc hien.home.baoNghi
   ✗ A6 canTuPos gio_hoat_dong có bao_nghi
 
 == thu_KHNGHI1.js trên gốc, có Chromium (Playwright)
-9 đạt · 29 hỏng — thêm các ca đỏ trong trình duyệt:
+9 đạt · 30 hỏng — thêm các ca đỏ trong trình duyệt:
   ✗ A2 POS trả bao_nghi → hiện đúng chữ (kết quả null: không có phần tử .bao-nghi)
   ✗ A5 data-nd="home.baoNghi" + data-nd-khoa="pos"
   ✗ A4 chưa đăng nhập vẫn hiện
   ✗ K5 thong_bao + bao_nghi hiện riêng
   ✗ A2 làm mới theo nhịp App (đổi chữ giữa hai lượt hỏi)
-  ✗ A3 360 / 390 / 430 px dòng dài + 360 px chuỗi dính liền + chữ to 200% (đều null)
+  ✗ A3 360 / 390 / 430 px dòng dài + 360 px chuỗi dính liền + dòng phụ gấp đôi cỡ (đều null)
   (xanh trên gốc vì đúng ý: '' / thiếu / kiểu lạ → không có phần tử; công tắc tắt → ẩn; Authorization không gửi)
 
-SỐ CA cong_cu/thu_KHNGHI1.js: 20
+SỐ CA cong_cu/thu_KHNGHI1.js: 21
 
-== trên code ĐÃ VÁ
-KHONG_TRINH_DUYET=1: 20 đạt · 0 hỏng
-có Chromium: 39 đạt · 0 hỏng
+== trên code ĐÃ VÁ (HEAD eed2410)
+KHONG_TRINH_DUYET=1: 21 đạt · 0 hỏng
+có Chromium: 40 đạt · 0 hỏng
+
+== Đột biến tay (node viec/KH-NGHI-1/dot_bien_tay.js) — 9/9 ĐỎ, đối chứng (code chưa đột biến) xanh 40/0
+VS-HIEN-KHI-RONG 36/4 · VS-DOI-CHU-POS 15/6 · VS-HIEN-O-GIO-HANG 20/1 · VS-TU-DUNG-CAU-TU-NGAY-NGHI 19/2 · BV-CONG-TAC-AN-HIEN 38/2
+VS-CAT-QUA-NGAN 15/6 · VS-KIEU-LA-VAN-HIEN 20/1 · BV-BO-LUAT-CSS-XUONG-HANG 39/1 · VS-CAT-DOI-EMOJI 20/1  (đạt/hỏng)
