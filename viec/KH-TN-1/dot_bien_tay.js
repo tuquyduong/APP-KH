@@ -15,6 +15,9 @@ for (const d of ['src', 'cong_cu', 'thiet_ke', 'package.json', 'index.html']) fs
 fs.symlinkSync(path.join(GOC, 'node_modules'), path.join(NHAP, 'node_modules'));
 
 const L = 'src/tracNghiemLuu.js', H = 'src/dungTracNghiem.js', M = 'src/pages/TracNghiemKetQua.jsx', T = 'src/components/KhoiTheChat.jsx';
+const TN = 'src/tracNghiem.js', LAM = 'src/pages/TracNghiemLam.jsx', TK = 'src/noiDung/nd/taiKhoan.js', MENU = 'src/noiDung/tracNghiemMenu.json';
+// Bản 2: đưa ketLuan nhận / trả lại `anToan` — nền cho các đột biến "phần an toàn còn sống" (ketLuan phải mang nó thì khung vàng / gợi ý an toàn mới có chỗ dựa).
+const KL_NHAN_AN_TOAN = [[TN, 'export function ketLuan(DL, t, { gioiTinh, khiHau }) {', 'export function ketLuan(DL, t, { gioiTinh, khiHau, anToan = [] }) {'], [TN, 'many: main.length >= 3, khiHau, gioiTinh,', 'many: main.length >= 3, khiHau, anToan: anToan.slice(), gioiTinh,']];
 const DS = [
   // Gợi ý hiện sai lúc
   ['VS-GOI-Y-HIEN-KHI-DUOI80', [[L, "hienGoiYTheChat = (phuHop) => phuHop === 'tren80'", "hienGoiYTheChat = (phuHop) => phuHop === 'tren80' || phuHop === 'duoi80'"]]],
@@ -25,10 +28,20 @@ const DS = [
   ['BV-GOI-Y-CHAM-SOC-LUON-HIEN', [[T, '        goiY && (\n          <>\n            <div className="tt">{CHU.chamSoc}</div>', '        true && (\n          <>\n            <div className="tt">{CHU.chamSoc}</div>']]],
   ['VS-GHI-DE-BAN-TAB-KHAC', [[H, 'const l = { ...may, phuHop: gt };', 'const l = { ...luu, phuHop: gt };']]],
   ['BV-CAU-MUC-NHE-LUON-HIEN', [[T, 'goiY && <div className="tx">{CHU.mucNhe}', '<div className="tx">{CHU.mucNhe}']]],
-  ['VS-AN-CA-LOI-NHAC-AN-TOAN-KHI-DUOI80', [[M, '<GhiChu kl={kl} moHoTro={moHoTro} />', '{coGoiY && <GhiChu kl={kl} moHoTro={moHoTro} />}']]],
   ['VS-CONG-TAT-KHONG-CHAN-GOI-Y', [[M, "ndHien('hien.tnk.phuHop') && hienGoiYTheChat(hien.phuHop)", 'hienGoiYTheChat(hien.phuHop)']]],
+  // BẢN 2 (chủ quán 05.12): không còn cảnh báo mang thai / dị ứng, không còn câu hỏi "tình trạng đặc biệt"
+  ['VS-KHUNG-VANG-CON-HIEN', [...KL_NHAN_AN_TOAN, [M, '<div><Chu k="tnk.nhieuThe" />{lienKet}</div></div>}\n', '<div><Chu k="tnk.nhieuThe" />{lienKet}</div></div>}\n      {kl.anToan && kl.anToan.length > 0 && <div className="tc-note warn"><div>Bạn đã chọn: {kl.anToan.join(\'; \')}. Gợi ý chỉ nên dùng thức uống tính bình; tránh sơn tra, hoa hồng, quế. Hỏi ý kiến bác sĩ.</div></div>}\n']]],
+  ['VS-GOI-Y-DOI-THEO-TINH-TRANG', [...KL_NHAN_AN_TOAN, [TN, '  const nen = [], tranh = [];', '  if (kl.anToan && kl.anToan.length) return { nen: DL.safeSolution.nen, tranh: DL.safeSolution.tranh, mon: [], an: true };\n  const nen = [], tranh = [];']]],
+  ['BV-CAU-HOI-TINH-TRANG-CON', [[LAM, "import { useEffect, useRef, useState } from 'react';", "import { useEffect, useRef, useState } from 'react';\nimport { DL } from '../noiDung/theChat.js';"], [LAM, '            <button type="button" className="checkout-btn giua" onClick={() => { tn.xong();', '            {DL.safetyChecklist[b.gioiTinh].map((t) => <button type="button" key={t} className="tc-opt chkopt"><span>{t}</span></button>)}\n            <button type="button" className="checkout-btn giua" onClick={() => { tn.xong();']]],
+  ['VS-BAN-LUU-CON-GHI-ANTOAN', [[L, 'khiHau: kl.khiHau, chinh:', 'khiHau: kl.khiHau, anToan: [], chinh:']]],
+  ['VS-DOC-BAN-CU-TRA-ANTOAN', [[L, 'khiHau: o.khiHau, phuHop: hopLe(o.phuHop) }', 'khiHau: o.khiHau, anToan: o.anToan || [], phuHop: hopLe(o.phuHop) }']]],
+  ['VS-SAO-CHEP-CON-DONG-TINH-TRANG', [[TN, "    'Chịu nóng/lạnh: '", "    'Tình trạng đặc biệt: không',\n    'Chịu nóng/lạnh: '"]]],
+  ['VS-DANH-MUC-CON-KHUNG-VANG', [[TK, "  cN('tnk.nenHanChe',", "  cN('tnk.anToanTruoc', 'Kết quả: ghi chú an toàn', 'Bạn đã chọn:'),\n  cN('tnk.nenHanChe',"]]],
+  ['VS-MENU-CON-DANH-SACH-AN-TOAN', [[MENU, '{\n "nhom": {', '{\n "anToan": {},\n "nhom": {']]],
+  ['VS-CAU-CUOI-VAN-GHI-HAI-CAU', [[TK, "'Câu cuối'),", "'Hai câu cuối'),"]]],
+  ['VS-NHAN-GOI-Y-TAM-CU', [[TK, "'Thể tham khảo'),", "'Gợi ý tạm thời'),"]]],
   // Lưu
-  ['VS-LUU-LAI-STATE-PHUHOP-NULL', [[H, 'anToan: ban.anToan, phuHop: ban.phuHop ?? null', 'anToan: ban.anToan, phuHop: null']]],
+  ['VS-LUU-LAI-STATE-PHUHOP-NULL', [[H, 'khiHau: ban.khiHau, phuHop: ban.phuHop ?? null', 'khiHau: ban.khiHau, phuHop: null']]],
   ['VS-HIEN-TU-BAN-LUU-ROI-PHUHOP', [[H, 'daLuu: true, phuHop: luu.phuHop }', 'daLuu: true }']]],
   ['VS-GHI-NHAN-GIA-TRI-LA', [[L, 'hopLe(phuHop) ? { ...con, phuHop } : con', 'phuHop !== undefined ? { ...con, phuHop } : con']]],
   ['VS-DOC-NHAN-GIA-TRI-LA', [[L, 'phuHop: hopLe(o.phuHop) }', 'phuHop: o.phuHop ?? null }']]],
@@ -50,6 +63,7 @@ const TRINH_DUYET = [
   ['VS-GHI-LAI-KET-QUA-DA-XOA', [[H, 'if (!may || may.ngay !== luu.ngay)', 'if (may && may.ngay !== luu.ngay)'], [H, 'const l = { ...may, phuHop: gt };', 'const l = { ...(may || luu), phuHop: gt };']]],
   ['VS-GAN-NHAM-KET-QUA-MOI-TAB-KHAC', [[H, 'if (!may || may.ngay !== luu.ngay)', 'if (!may)']]],
   ['VS-LAM-LAI-CHUA-LUU-GHI-DE-BAN-CU', [[H, 'if ((moi && !moi.daLuu) || !luu) return true;', 'if (!luu) return true;']]],
+  ['VS-GHI-LAI-GIU-ANTOAN-CU', [[H, 'const l = { ...may, phuHop: gt };', "const l = { ...may, anToan: ['Đang mang thai'], phuHop: gt };"]]],
   ['VS-DOI-KHONG-MO-LAI-NUT', [[M, 'onClick={() => datDoi(true)}', 'onClick={() => {}}']]],
 ];
 
