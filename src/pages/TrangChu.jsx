@@ -42,6 +42,10 @@ function NhacGiaHan({ hang, moHang }) {
   return <div className="nt-state" role="button" tabIndex={0} onClick={() => moHang(nh.id)} onKeyDown={(e) => { if (e.key === 'Enter') moHang(nh.id); }}><Ico ten="warning" s={16} /><div {...ndDau(k)}>{nd(k, { hang: nh.ten, so: nh.soNgay })}</div></div>;
 }
 
+// Nút đang chọn của "Bán chạy | Ưu đãi" — nhớ trên máy như demo (tqd.homev); khoá của MÁY, không phải dữ liệu khách.
+const KHOA_SEG = 'kh_trang_chu_seg';
+const docSeg = () => { try { return localStorage.getItem(KHOA_SEG) || 'ban'; } catch { return 'ban'; } };
+
 function DauChung({ chao, moQR, the, ke, nhac }) {
   const quan = trangThaiQuan(dungKho(khoGioHoatDong));
   return (
@@ -108,10 +112,11 @@ export default function TrangChu({ quangCao, moQuangCao, menu, dangNhap, daBiet 
   const ds = menu.dl ? menu.dl.data : [];
   const ke = <OKeHoachTrangChu dangNhap={dangNhap} daBiet={daBiet} moKeHoach={moKeHoach} moDangNhapTai={moDangNhapTai} />;
   const nhuCau = nhuCauCoMon(ndDs('home.need'), ds);
-  const { dsHang } = dungGia();
+  const { dsHang, tt, maGv } = dungGia();
   const banChay = dsBanChay(ndDs('home.banChay'), ds);
-  const uuDai = uuDaiNhieuNhat(ds, dsHang);
-  const [chonSeg, datSeg] = useState('ban');
+  const uuDai = uuDaiNhieuNhat(ds, dsHang, tt && tt.pha === 'dang' ? maGv : new Set()); // D5: món đang Giờ vàng không có giá hạng
+  const [chonSeg, datSegMay] = useState(docSeg);
+  const datSeg = (ma) => { datSegMay(ma); try { localStorage.setItem(KHOA_SEG, ma); } catch { /* kho chặn: chỉ nhớ lượt này */ } };
   const seg = [['ban', 'home.seg.ban', banChay.length], ['uu', 'home.seg.uu', uuDai.length]].filter((x) => x[2] > 0);
   const dangSeg = seg.some((x) => x[0] === chonSeg) ? chonSeg : seg.length ? seg[0][0] : '';
   const fmore = ndNut('home.fmore');
