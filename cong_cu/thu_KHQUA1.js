@@ -443,15 +443,27 @@ async function trinhDuyet(pw) {
 
   // K5: mã ĐÃ BIẾT ở chế độ thẻ quà đi đúng nhánh riêng — không bị nhánh "4xx có code → khoá + về Thẻ quà" nuốt (đột biến VS-qua-loi-truoc).
   for (const [ten, st, o] of [['GIA_DA_DOI', 409, { error: 'Giá vừa đổi', code: 'GIA_DA_DOI' }], ['QUA_NHIEU_LAN', 429, { error: 'Lời POS: thử quá nhiều lần', code: 'QUA_NHIEU_LAN', thu_lai_sau_giay: 2 }], ['NGOAI_GIO', 400, { error: 'Lời POS: ngoài giờ nhận đơn', code: 'NGOAI_GIO' }]]) {
-    them(`K5 thẻ quà: ${ten} đi đúng nhánh riêng`, { kich: [{ st, o }] }, async (t) => {
+    them(`K5 thẻ quà: ${ten} đi đúng nhánh riêng`, { kich: [{ st, o }] }, async (t, S) => {
       await mo(t, '/uudai/thequa/mua?menh=2');
       await doi(t, async () => !(await nutKhoa(t)));
-      await nutDat(t).click(); await t.waitForTimeout(800);
+      await nutDat(t).click();
+      const daXuLy = await doi(t, async () => S.datDon.length === 1 && (ten === 'GIA_DA_DOI' || (await chu(t, '#checkout')).includes(o.error)));
+      k(`K5 ${ten} ở thẻ quà: đúng MỘT POST /don và lỗi đã hiện (kiểm khẳng định, không xanh suông)`, daXuLy, `${S.datDon.length} · ${(await chu(t, '#checkout')).slice(0, 200)}`);
+      await t.waitForTimeout(300);
       const c = await chu(t, '#checkout');
       k(`K5 ${ten} ở thẻ quà → KHÔNG nút "Về Thẻ quà tặng"`, !/Về Thẻ quà tặng/.test(c), c.slice(0, 300));
       if (ten === 'GIA_DA_DOI') k('K5 GIA_DA_DOI ở thẻ quà → nút đặt mở lại (không khoá như lỗi đơn)', await doi(t, async () => !(await nutKhoa(t))));
     });
   }
+
+  // Nhánh quà đứng TRƯỚC CHUA_CO_PIN / CACH_KHONG_KHOP: đơn quà chỉ QR — không mời đặt PIN (đột biến BV-qua-pin-truoc).
+  them('thẻ quà: POS trả CHUA_CO_PIN → về Thẻ quà, KHÔNG mời đặt PIN', { kich: [{ st: 400, o: { error: 'Lời POS: chưa có PIN', code: 'CHUA_CO_PIN' } }] }, async (t, S) => {
+    await mo(t, '/uudai/thequa/mua?menh=2');
+    await doi(t, async () => !(await nutKhoa(t)));
+    await nutDat(t).click();
+    const c = (await doiChu(t, '#checkout', /Về Thẻ quà tặng/)) ? await chu(t, '#checkout') : '';
+    k('thẻ quà CHUA_CO_PIN: một POST /don, có "Về Thẻ quà tặng", KHÔNG nút "Đặt mã PIN"', S.datDon.length === 1 && /Về Thẻ quà tặng/.test(c) && !/Đặt mã PIN/.test(c), c.slice(0, 300) || await chu(t, '#checkout'));
+  });
 
   them('Thanh toán thẻ quà lấy mệnh giá MỚI + 4xx có code → về Thẻ quà', { kich: [{ st: 409, o: { error: 'Lời POS: mệnh giá tạm ngừng', code: 'MA_LA_CHUA_BIET' } }] }, async (t, S) => {
     await mo(t, '/uudai/thequa'); await doi(t, async () => (await t.locator('#giftcard .denom-opt').count()) === 2);
