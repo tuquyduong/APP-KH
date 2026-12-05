@@ -48,6 +48,14 @@ Lần chạy đầu `BV-qua-khoa-gui` cũng xanh: bấm đúp bị `.btn-disable
 `element.click()` + POS giả trả chậm 300 ms (commit 2ae0988, 167389d); chạy lại bài thử trên gốc vẫn ĐỎ, số ca không đổi.
 
 ## Câu hỏi
+- **05.12 (mới, CHẶN) — nhánh lệch hai phía, máy không gộp được.** Đang làm thì `origin/viec/KH-QUA-1` có thêm `b62022d PHIEU: KH-QUA-1 ban 3` (chỉ đổi `phieu.md`);
+  máy có các commit chưa push từ `3ce1380` tới HEAD (sửa khuôn cho bài cũ, bài thử chặt hơn, đột biến 12/12, giấy tờ). Push bị từ chối (không fast-forward);
+  người gác cấm `git merge` / `pull` không `--ff-only` ("gộp là việc của chủ quán"). Xin chủ quán / chat App KH gộp `b62022d` vào nhánh máy (hai phía không đụng cùng
+  tệp — không xung đột), hoặc cho phép máy chạy `git merge --no-edit FETCH_HEAD`. Gộp xong máy làm tiếp theo phiếu bản 3: P2 (`/gift-card` vào `CUA_CONG_KHAI`),
+  P5 (3 mã lỗi `GIFT_KHONG_BAN` / `GIFT_KM_HET_LUOT` / `GIFT_TRA_TIEN_THAT`), P6 (`da_nhap_truoc`, bỏ cờ chưa rõ, thêm `GIFT_DA_HUY`), câu "số dư mới", UI đẹp
+  (ô mệnh giá có biểu tượng + nhãn "Khuyến mãi", chip trạng thái, câu "Mã dùng một lần"), cập nhật ca thử + đột biến.
+- Trạng thái code hiện tại (bản 2): `thu_KHQUA1.js` 130/130 (Chromium), 51/51 (không trình duyệt); 12/12 đột biến bị bắt; `npm test` lần trước 3 bài cũ đỏ
+  (KHXEM1, KHVC2, KHUI3d — khuôn chữ trong App.jsx / ThanhToan.jsx) đã sửa code cho khớp, chạy lại từng bài xanh; `--day-du` CHƯA chạy hết (dừng vì phiếu đổi).
 Gom đủ ở `ke_hoach.md` mục 7 (C1–C5 cho chat App KH / chủ quán, P1–P7 cho POS). Chặn:
 - **C1** — Phạm vi thiếu `src/gio.js`, `src/pages/TheoDoiDon.jsx`, `src/pages/Don.jsx`.
 - **C5** — A3 đòi đường cầu nối iPhone, nhưng cầu nối v1 chưa có hàm chia sẻ.
