@@ -1,7 +1,7 @@
 {
   "he": "APP-KH",
   "tep_nay_thuoc_ve": "Kho App KH (tuquyduong/APP-KH · Cloudflare · tuquyduong.com) — dat o goc, ngang hang package.json",
-  "phien_ban_so": 93,
+  "phien_ban_so": 94,
   "cap_nhat": "2026-12-05",
   "cach_dung": "Nguon su that duy nhat ve tien do App KH. May khong ghi so: chu quan ghi bang script chat soan (kiem dung phien_ban_so truoc khi ghi). Viec phia POS ghi o TIEN_DO_POS.json kho POS.",
   "viec": [
@@ -378,7 +378,7 @@
       "ten": "Man rong >= 1024 px kieu A (giong website thuong hieu): thanh tren co logo + 4 muc, noi dung trai rong, Menu loc ben trai + luoi, mon / QR / don mo dang bang noi — dung NGUYEN thanh phan demo + lop bo cuc man rong, theo mau chu quan duyet (thiet_ke/mau_man_to/)",
       "loai": "Th",
       "model": "Opus",
-      "trang_thai": "dang_mo",
+      "trang_thai": "xong",
       "phu_thuoc": [
         "KH-LINK-1",
         "KH-UI-5a",
@@ -387,7 +387,8 @@
       ],
       "han": "2026-12-08",
       "ngay": "2026-12-03",
-      "ghi_chu": "03.12 chu quan 13:02 mo lan A (thu POS 03122026): theo mau man to duyet 29.10; luat moi o man_rong.css (@media >= 1024px), < 1024 khong doi diem anh; gop SAU lo CN 06.12 (dung App.jsx) | MO (Opus), phieu o viec/KH-UI-4/"
+      "ghi_chu": "03.12 chu quan 13:02 mo lan A (thu POS 03122026): theo mau man to duyet 29.10; luat moi o man_rong.css (@media >= 1024px), < 1024 khong doi diem anh; gop SAU lo CN 06.12 (dung App.jsx) | MO (Opus), phieu o viec/KH-UI-4/ | 05.12 GOP lo 3 (chat): --day-du cay gop + sua sau gop (canTuPos/KiemKhop hop; Man rong vao NHOM_MOI_MAN; SUA1 bo man_rong; Google mo bang moNgoai trong App iPhone)",
+      "ngay_xong": "2026-12-05"
     },
     {
       "ma": "KH-UI-3a",
@@ -770,15 +771,16 @@
       "ma": "KH-HOSO-1",
       "ten": "Ho so: them Email + Gioi tinh (khong bat buoc) + cau ngay sinh moi; hien.hoso.thongTinThem mac dinh TAT toi khi co Chinh sach rieng tu ban 2 (~12.12); khong lam thong tin xuat hoa don",
       "loai": "Th",
-      "trang_thai": "dang_mo",
-      "ghi_chu": "02.11: ngay sinh tach sang KH-SINH-1 (truoc khai truong); phan con lai van sau khai truong | 06.11 tu soat KH-SINH-1 (nghi ngo may ghi, chua sua): (1) NGAY_SINH_DA_CO ma doc lai /toi hong mang → khach bam Luu khong thay phan hoi; (2) Hoan tac chi cho mon xoa cuoi; (3) nut xoa mon vung cham 28px (nho hon 44px) — xem lai neu chu quan bam nham tren iPhone | 04.12 MO (Sonnet), phieu o viec/KH-HOSO-1/ | lam xong nhung TAT (hien.hoso.thongTinThem) toi khi Chinh sach ban 2 ~12.12; cau ngay sinh moi doi NGAY | doi voi KH-SUA-2: cung sua HoSo.jsx, chat gop main vao nhanh | gop T4 09",
+      "trang_thai": "xong",
+      "ghi_chu": "02.11: ngay sinh tach sang KH-SINH-1 (truoc khai truong); phan con lai van sau khai truong | 06.11 tu soat KH-SINH-1 (nghi ngo may ghi, chua sua): (1) NGAY_SINH_DA_CO ma doc lai /toi hong mang → khach bam Luu khong thay phan hoi; (2) Hoan tac chi cho mon xoa cuoi; (3) nut xoa mon vung cham 28px (nho hon 44px) — xem lai neu chu quan bam nham tren iPhone | 04.12 MO (Sonnet), phieu o viec/KH-HOSO-1/ | lam xong nhung TAT (hien.hoso.thongTinThem) toi khi Chinh sach ban 2 ~12.12; cau ngay sinh moi doi NGAY | doi voi KH-SUA-2: cung sua HoSo.jsx, chat gop main vao nhanh | gop T4 09 | 05.12 GOP lo 3 (chat): --day-du cay gop + sua sau gop (canTuPos/KiemKhop hop; Man rong vao NHOM_MOI_MAN; SUA1 bo man_rong; Google mo bang moNgoai trong App iPhone)",
       "model": "Sonnet",
       "phu_thuoc": [
         "POS HO-SO-2 (da gop, hop dong v30)",
         "Chinh sach rieng tu ban 2 (~12.12) de BAT cong tac"
       ],
       "ngay": "2026-12-04",
-      "han": "2026-12-09"
+      "han": "2026-12-09",
+      "ngay_xong": "2026-12-05"
     },
     {
       "ma": "KH-OTP-1",
@@ -807,13 +809,14 @@
       "ten": "The Danh gia quan tren Google o Tai khoan (cua POS v29 DANH-GIA-1, mac dinh TAT)",
       "loai": "Th",
       "model": "Sonnet",
-      "trang_thai": "dang_mo",
+      "trang_thai": "xong",
       "phu_thuoc": [
         "POS DG-GOOGLE-1 (hop dong)"
       ],
-      "ghi_chu": "sau khai truong; thiet_ke/DANH_GIA_GOOGLE.md (doc ghi chu dau file) | 04.12: KHONG con cho POS - hop dong v29 da co GET /danh-gia, POST /danh-gia/mo, POST /danh-gia/da-danh-gia (mac dinh TAT); mo duoc lo sau | 04.12 MO (Sonnet), phieu o viec/KH-GOOGLE-1/, ban hen thiet_ke/trao_doi/TRA_LOI_POS_04122026.md",
+      "ghi_chu": "sau khai truong; thiet_ke/DANH_GIA_GOOGLE.md (doc ghi chu dau file) | 04.12: KHONG con cho POS - hop dong v29 da co GET /danh-gia, POST /danh-gia/mo, POST /danh-gia/da-danh-gia (mac dinh TAT); mo duoc lo sau | 04.12 MO (Sonnet), phieu o viec/KH-GOOGLE-1/, ban hen thiet_ke/trao_doi/TRA_LOI_POS_04122026.md | 05.12 GOP lo 3 (chat): --day-du cay gop + sua sau gop (canTuPos/KiemKhop hop; Man rong vao NHOM_MOI_MAN; SUA1 bo man_rong; Google mo bang moNgoai trong App iPhone)",
       "ngay": "2026-12-04",
-      "han": "2026-12-08"
+      "han": "2026-12-08",
+      "ngay_xong": "2026-12-05"
     },
     {
       "ma": "KH-SAU-1",
@@ -974,15 +977,16 @@
       "ma": "KH-DOI-2",
       "loai": "T",
       "model": "Opus",
-      "trang_thai": "dang_mo",
+      "trang_thai": "xong",
       "phu_thuoc": [
         "KH-DOI-1",
         "POS DOI-DIEM-1 (da gop, hop dong v31)"
       ],
       "ten": "Doi qua theo cua THAT cua POS v31: GET /qua, POST /qua/:id/doi (voucher, KHONG PIN, ma_bam; DA_DOI_ROI = da doi), GET /qua-da-doi (ma phieu bang chu, khong QR); qua hien vat chi doi o quay; 8 viec ky thuat cua KH-DOI-1 xet lai (khoa_gui -> ma_bam); bo ten cua cu /kho-qua /doi-diem /qua-cua-toi",
-      "ghi_chu": "29.11 tao tu soat vong 5 KH-DOI-1; lam TRUOC khi chu quan bat hien.dq (sau khi POS gop DOI-DIEM-1, sau khai truong) | 04.12 MO (Opus), phieu o viec/KH-DOI-2/ | PHAT HIEN 04.12: KH-DOI-1 lam theo ban hen cu 16.11 (/kho-qua, /doi-diem co PIN, /qua-cua-toi QR), POS that lam khac (v31) -> DOI-2 la viec DOI CUA, hien.dq GIU TAT toi khi chu quan thu | gop T2 07",
+      "ghi_chu": "29.11 tao tu soat vong 5 KH-DOI-1; lam TRUOC khi chu quan bat hien.dq (sau khi POS gop DOI-DIEM-1, sau khai truong) | 04.12 MO (Opus), phieu o viec/KH-DOI-2/ | PHAT HIEN 04.12: KH-DOI-1 lam theo ban hen cu 16.11 (/kho-qua, /doi-diem co PIN, /qua-cua-toi QR), POS that lam khac (v31) -> DOI-2 la viec DOI CUA, hien.dq GIU TAT toi khi chu quan thu | gop T2 07 | 05.12 GOP lo 3 (chat): --day-du cay gop + sua sau gop (canTuPos/KiemKhop hop; Man rong vao NHOM_MOI_MAN; SUA1 bo man_rong; Google mo bang moNgoai trong App iPhone)",
       "ngay": "2026-12-04",
-      "han": "2026-12-07"
+      "han": "2026-12-07",
+      "ngay_xong": "2026-12-05"
     },
     {
       "ma": "KH-IOS-1",
