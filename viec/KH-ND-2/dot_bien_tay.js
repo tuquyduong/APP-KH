@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Đột biến chạy tay cho KH-ND-2 (việc chỉ đổi src/ — không server/ client/src/ → không dot_bien.py, như KH-TOPPING-1): mỗi cái PHẢI làm
 // cong_cu/thu_KHND2.js ĐỎ; bản không đột biến (ĐỐI CHỨNG) phải XANH. Nhóm DS bị bắt cả khi KHONG_TRINH_DUYET=1; nhóm TRINH_DUYET chỉ chạy kèm --trinh-duyet.
-// Một đột biến có thể sửa nhiều chỗ: [tên, [[tệp, từ, thành], …]]. Bản sao trong thư mục nháp; kho không bị sửa.
+// Một đột biến có thể sửa nhiều chỗ: [tên, [[tệp, từ, thành], …], bài?] — `bài` (mặc định cong_cu/thu_KHND2.js) cho chỗ vá do bài khác canh. Bản sao trong thư mục nháp; kho không bị sửa.
 // Chạy: node viec/KH-ND-2/dot_bien_tay.js [--trinh-duyet] → mỗi dòng "✓ BẮT ĐƯỢC <tên>"; dòng cuối "TẤT CẢ ĐỘT BIẾN BỊ BẮT" hoặc "SÓT n".
 'use strict';
 const fs = require('fs');
@@ -36,10 +36,11 @@ const TRINH_DUYET = [
   ['VS-TRANG-CHU-BO-QUA-GIO-VANG', [[TC, "uuDaiNhieuNhat(ds, dsHang, tt && tt.pha === 'dang' ? maGv : new Set())", 'uuDaiNhieuNhat(ds, dsHang)']]],
   ['BV-CMS-HIEN-NUT-X', [[VC, '.cms-on .gc-x{ display:none; }', '']]],
   ['BV-KHONG-NHO-TAB', [[TC, 'localStorage.setItem(KHOA_SEG, ma);', '']]],
+  ['VS-O-NHIEU-DONG-KHONG-VE', [[CS, "m.truong[t] === 'doan' && !kc.includes(t)", "m.truong[t] === 'doan' && false"]], 'cong_cu/thu_KHADMIN1.js'],
   ['VS-THE-HIEN-KHI-KHONG-LINK', [[HD, "ndDs('guide.ds').filter((v) => maYouTube(v.youtube))", "ndDs('guide.ds')"]]],
 ];
 
-function chay(ten, sua, trinhDuyet) {
+function chay(ten, sua, trinhDuyet, bai = 'cong_cu/thu_KHND2.js') {
   const goc = new Map();
   for (const [tep, tu, den] of sua) {
     const f = path.join(NHAP, tep), cu = goc.get(f) ?? fs.readFileSync(f, 'utf8');
@@ -48,7 +49,7 @@ function chay(ten, sua, trinhDuyet) {
     if (!nay.includes(tu)) { console.log(`? ${ten}: KHÔNG tìm thấy chỗ vá trong ${tep}`); for (const [g, v] of goc) fs.writeFileSync(g, v); return false; }
     fs.writeFileSync(f, nay.replace(tu, den));
   }
-  const r = spawnSync(process.execPath, ['cong_cu/thu_KHND2.js'], { cwd: NHAP, encoding: 'utf8', timeout: 500000, env: { ...process.env, KHONG_TRINH_DUYET: trinhDuyet ? '' : '1' } });
+  const r = spawnSync(process.execPath, [bai], { cwd: NHAP, encoding: 'utf8', timeout: 500000, env: { ...process.env, KHONG_TRINH_DUYET: trinhDuyet ? '' : '1' } });
   for (const [g, v] of goc) fs.writeFileSync(g, v);
   const dong = (r.stdout || '').trim().split('\n').pop() || '';
   return { hong: r.status !== 0, dong };
@@ -57,8 +58,8 @@ const td = process.argv.includes('--trinh-duyet');
 const doiChung = chay('ĐỐI CHỨNG', [], td);
 console.log(`${doiChung.hong ? '✗ ĐỐI CHỨNG ĐỎ' : '✓ ĐỐI CHỨNG XANH'}  (${doiChung.dong})`);
 let sot = doiChung.hong ? 1 : 0;
-for (const [ten, sua] of [...DS, ...(td ? TRINH_DUYET : [])]) {
-  const r = chay(ten, sua, td && TRINH_DUYET.some((x) => x[0] === ten));
+for (const [ten, sua, bai] of [...DS, ...(td ? TRINH_DUYET : [])]) {
+  const r = chay(ten, sua, td && TRINH_DUYET.some((x) => x[0] === ten), bai);
   console.log(`${r.hong ? '✓ BẮT ĐƯỢC' : '✗ SÓT    '} ${ten}  (${r.dong})`);
   if (!r.hong) sot++;
 }
