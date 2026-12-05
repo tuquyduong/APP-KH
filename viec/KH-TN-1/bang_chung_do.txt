@@ -22,14 +22,14 @@ Trên code ĐÃ VÁ:
   KHONG_TRINH_DUYET=1 node cong_cu/thu_KHTN1.js → 55 đạt · 0 hỏng
   node cong_cu/thu_KHTN1.js (có Chromium)        → 77 đạt · 0 hỏng (sau soát vòng 3: +3 ca hai tab / làm lại chưa lưu)
 
-SỐ CA cong_cu/thu_KHTN1.js: 55
+(bản 1: thu_KHTN1 từng 55 ca — nay thay bằng số bản 2 ở cuối file)
 
 --- Bài thử CŨ phải sửa theo (soát vòng 1 bắt; xem trang_thai.md › Bài thử cũ sửa) ---
 cong_cu/thu_KHUI5a.js trên code ĐÃ VÁ, CHƯA sửa bài: 330 đạt · 27 hỏng (hienTu không có phuHop → màn không còn "Nên chọn"/lưới món; regex rutGon cũ)
 cong_cu/thu_KHUI5a.js sau khi sửa (phuHop mặc định tren80, regex rutGon mới): 357 đạt · 0 hỏng
 cong_cu/thu_KHUI5f.js trên code ĐÃ VÁ, CHƯA sửa bài (có Chromium): 174 đạt · 1 hỏng (F4 "mục thừa": 7 khoá tnk.phuHop* / hien.tnk.phuHop trong tienIch.js)
 cong_cu/thu_KHUI5f.js sau khi sửa (cho phép (hien.)tnk.*), KHONG_TRINH_DUYET=1: 84 đạt · 0 hỏng
-SỐ CA cong_cu/thu_KHUI5a.js: 357
+(bản 1: thu_KHUI5a từng 357 ca — nay thay bằng số bản 2 ở cuối file)
 SỐ CA cong_cu/thu_KHUI5f.js: 84
 
 =====================================================================================================
