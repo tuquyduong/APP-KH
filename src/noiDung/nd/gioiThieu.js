@@ -29,7 +29,7 @@ export const GIOI_THIEU = [
   // ── Màn Giới thiệu bạn bè ──
   cM('gt.tieuDe', 'Mời bạn bè: tên màn', 'Giới thiệu bạn bè'),
   cM('rf.h', 'Mời bạn bè: dòng lớn đầu màn', 'Tặng nhau voucher'),
-  dM('rf.s', 'Mời bạn bè: lời giải thích đầu màn (mức thưởng do POS tính — không ghi số tiền ở đây)', 'Bạn bè đăng ký bằng mã của bạn sẽ nhận voucher chào mừng. Khi đơn đầu tiên của họ hoàn tất, bạn nhận voucher thưởng — xem trong ví voucher.'),
+  dM('rf.s', 'Mời bạn bè: lời giải thích đầu màn (mức thưởng do POS tính — không ghi số tiền ở đây)', 'Bạn bè đăng ký bằng mã của bạn được voucher chào mừng; đơn đầu của họ xong, bạn nhận voucher thưởng.'),
   cM('gt.ma.nhan', 'Mời bạn bè: nhãn trên mã của khách', 'Mã giới thiệu của bạn'),
   cM('gt.chia', 'Mời bạn bè: nút Chia sẻ', 'Chia sẻ'),
   dM('gt.chiaSe', 'Mời bạn bè: câu gửi bạn bè khi bấm Chia sẻ (có mã và link)', 'Mời bạn dùng app Tứ Quý Đường — nhập mã {ma} khi đăng ký nhé: {link}', { bien: ['ma', 'link'] }),
