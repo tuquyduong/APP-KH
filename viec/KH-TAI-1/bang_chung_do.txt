@@ -22,4 +22,8 @@ Bài thử: cong_cu/thu_KHTAI1.js (mới). Code gốc = HEAD feb3457 (đã gộp
   (3) K5/K3: thêm ca riêng cho "trong App + chưa đăng nhập + có mã", "link App Store về sau lần vẽ đầu", "appinstalled sau khi bấm Cài".
 [6] Bài thử cũ: `npm test` (KHONG_TRINH_DUYET=1) không bài cũ nào đỏ sau khi vá (không sửa bài cũ nào → không cần `## Bài thử cũ sửa`).
 
+[7] Ba bài thử dưới đây KHÔNG do việc này viết: chúng vào phạm vi so sánh của cổng vì chat gộp `main` (KH-CAI-1, KH-CHU-MA-1) vào nhánh sau mốc `PHIEU`; trên mốc^ chúng chưa có / bản cũ nên "đỏ" → cổng A16 đòi dòng SỐ CA. Số ghi = số ca khi chạy với KHONG_TRINH_DUYET=1 (đúng cách GitHub đếm, CLAUDE.md §9) ở HEAD.
+SỐ CA cong_cu/thu_KHADMIN2.js: 30
+SỐ CA cong_cu/thu_KHCAI1.js: 51
+SỐ CA cong_cu/thu_KHCHUMA1.js: 22
 SỐ CA cong_cu/thu_KHTAI1.js: 31
