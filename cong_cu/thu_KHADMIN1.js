@@ -658,6 +658,15 @@ async function trinhDuyet(pw) {
     k('D6 "Đi tới màn" liệt kê màn khách (tên = tieuDe), có Món', dsDi.length >= 15 && dsDi.includes('Món') && dsDi.includes('Menu'), dsDi.join(','));
     await t.click('#sheetCms .cs-go button:text-is("Món")');
     k('D6 bấm "Món" → /mon/<món có thật đầu tiên>', await doi(t, async () => (await tren(t)) === '/mon/tra-luc-bao'));
+    // KH-ND-2 A3: danh sách có trường "doan" (mon.chiTiet.gioi_thieu) → bảng sửa vẽ ô NHIỀU DÒNG (textarea .cs-ta), gõ được xuống dòng
+    await t.click(`.cms-bar button:has-text("${QT.qt('chuMan')}")`); await t.locator('[data-chu-man="mon.chiTiet"]').click();
+    await t.locator('[data-bang-sua="mon.chiTiet"]').waitFor();
+    await t.locator(`[data-bang-sua="mon.chiTiet"] .cs-undo:has-text("${QT.qt('themDong')}")`).click();
+    const oGt = t.locator('[data-bang-sua="mon.chiTiet"] .cs-dong textarea.cs-ta[aria-label="gioi_thieu"]');
+    if (await oGt.count()) await oGt.first().fill('Dòng một\nDòng hai');
+    k('A3 (KH-ND-2) /admin › Món › "Giới thiệu + video": ô giới thiệu nhiều dòng, giữ xuống dòng; mã món / link vẫn một dòng',
+      (await oGt.count()) === 1 && (await oGt.first().inputValue()) === 'Dòng một\nDòng hai' && (await t.locator('[data-bang-sua="mon.chiTiet"] .cs-dong input.cs-in[aria-label="youtube"]').count()) === 1);
+    await t.click('[data-bang-sua="mon.chiTiet"] .cs-h button');
     // D2 chạm chỗ khác App chạy như khách; 🔒 chỉ đường POS
     await t.goto(URL0 + '/menu'); await t.locator('.cms-bar').waitFor(); await t.locator('.prod-card').first().waitFor();
     await doi(t, async () => (await but(t, 'menu.mon').count()) > 0);
