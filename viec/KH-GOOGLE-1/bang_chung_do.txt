@@ -1,0 +1,12 @@
+Bài thử cong_cu/thu_KHGOOGLE1.js chạy trên code GỐC (commit d856b47: chưa có src/components/TheDanhGia.jsx, src/api.js chưa có 3 cửa /danh-gia, canTuPos còn mục co:false), KHONG_TRINH_DUYET=1:
+
+  ✗ A1 api.js: layDanhGia = GET /danh-gia · ✗ A1 api.js: moDanhGia / daDanhGia
+  ✗ dựng được src/components/TheDanhGia.jsx (Build failed) → ✗ linkGoogleHopLe, ✗ 6 ca thẻ dựng tĩnh (renderToStaticMarkup null)
+  ✗ A2 nối dây TaiKhoan.jsx · ✗ A2 TheDanhGia.jsx (3 ca đọc nguồn)
+  ✗ A3 canTuPos · ✗ A3 KiemKhop.jsx
+  ✗ A4 danh mục (3 ca: loại mục, chữ mặc định, cau_moi khoá pos)
+  (✓ chỉ 3 ca không phụ thuộc code mới: hợp đồng v29 có 3 cửa, kiemDanhMuc sạch, manNhom taikhoan)
+
+3 đạt · 19 hỏng
+
+Sau khi vá: xem SỐ CA bên dưới.
