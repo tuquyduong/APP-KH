@@ -23,6 +23,30 @@
   Bước 5: code xong (commit cc767de → HEAD), bài thử XANH: 51/51 (KHONG_TRINH_DUYET=1), 130/130 có Chromium. So ảnh demo ↔ App: `so_anh/` (cặp `demo_*` / App, `lech_*` tô chỗ lệch,
   390 / 360 / 430) + `doi_chieu_demo.md`.
 
+## Chỗ vá → đột biến (cổng A17 / A18)
+| Chỗ vá | Đột biến | Bài thử bắt (ca) |
+|---|---|---|
+| `datDon.js` `dungViCho` loại dòng quà (chỉ QR) | `VS-qua-tra-vi` | 2.x dungViCho + "Quét QR · 200.000đ" dù ví đủ |
+| `NhapMaQua.jsx` chưa rõ → KHÔNG tự gửi lại | `VS-qua-gui-lai` | mục 4 "vẫn 1 yêu cầu sau 2,5 giây" |
+| `App.jsx` mã của `/nhanqua` vào `MA_QUA_TU_LINK` | `BV-qua-ma-tu-link` | A4 ô mã điền sẵn (trước / sau đăng nhập) |
+| `NhapMaQua.jsx` mã chỉ ở state (không kho trình duyệt) | `VS-qua-luu-may` | A4 nguồn không localStorage / sessionStorage |
+| `NhapMaQua.jsx` chỉ gửi khi khách BẤM | `VS-qua-tu-nhap` | A4 "chưa bấm Nhận → không POST" |
+| `viTien.js` `ketQuaNhap` "Đã cộng" = `vao_tk` POS | `VS-qua-tu-tinh` | A4 ketQuaNhap thành công |
+| `TheQua.jsx` chỉ thẻ `chua_nhap` có nút Chia sẻ | `VS-qua-hien-ma-du` | A3 da_nhap / het_han / da_huy không Chia sẻ |
+| `NhapMaQua.jsx` `khoaGui(nhapTheQua)` | `BV-qua-khoa-gui` | A4 "bấm hai lần liền → đúng MỘT POST" |
+| `viTien.js` GIFT_DA_NHAP = "đã nhận" CHỈ sau lần chưa rõ | `VS-qua-da-nhap-luon` | A4 mục 4 |
+| `App.jsx` `LA_NHAN_QUA` tách link quà khỏi mã hoá đơn | `VS-qua-ma-bill` | A4 "không chuyển sang Ưu đãi" |
+| `TheoDoiDon.jsx` `chiQua` (2 bước, không pha chế) | `VS-qua-theo-doi` | 2.7 |
+| `App.jsx` Đăng xuất xoá mã quà (`datMaQua('')`) | `BV-qua-dang-xuat` | 2.19 |
+
+Đột biến: VS-qua-tra-vi, VS-qua-gui-lai, BV-qua-ma-tu-link, VS-qua-luu-may, VS-qua-tu-nhap, VS-qua-tu-tinh, VS-qua-hien-ma-du, BV-qua-khoa-gui, VS-qua-da-nhap-luon,
+VS-qua-ma-bill, VS-qua-theo-doi, BV-qua-dang-xuat — 12/12 ĐỎ (`python3 viec/KH-QUA-1/dot_bien.py` → "TẤT CẢ ĐỘT BIẾN ĐỀU BỊ BẮT").
+Hai đột biến kế hoạch đã chạy, XANH vì TƯƠNG ĐƯƠNG, nên bỏ (thay bằng BV-qua-ma-tu-link):
+- `VS-qua-ma-giam` (`tuyGui = tuy`): App KHÔNG truyền `maGiam` / `vouchers` vào tuyến `thanhtoanqua`, nên thân vẫn không có mã — `tuyGui` là lớp chặn thứ hai.
+- `BV-qua-giu-ma-dia-chi` (bỏ `replaceState` cho `/nhanqua`): bộ điều hướng tự thay địa chỉ bằng đường chuẩn `/nhanqua` (bỏ `?ma=`) nên kết quả như nhau.
+Lần chạy đầu `BV-qua-khoa-gui` cũng xanh: bấm đúp bị `.btn-disabled{pointer-events:none}` chặn trước khi tới khoá gửi → bài thử đổi sang bấm hai lần bằng
+`element.click()` + POS giả trả chậm 300 ms (commit 2ae0988, 167389d); chạy lại bài thử trên gốc vẫn ĐỎ, số ca không đổi.
+
 ## Câu hỏi
 Gom đủ ở `ke_hoach.md` mục 7 (C1–C5 cho chat App KH / chủ quán, P1–P7 cho POS). Chặn:
 - **C1** — Phạm vi thiếu `src/gio.js`, `src/pages/TheoDoiDon.jsx`, `src/pages/Don.jsx`.

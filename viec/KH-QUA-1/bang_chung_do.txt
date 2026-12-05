@@ -1,5 +1,5 @@
 Bài thử KH-QUA-1 — bằng chứng ĐỎ trên code chưa sửa (commit c488959 = bài thử mới trên gốc 8a3dc96 PHIEU bản 2; src/ chưa đổi).
-Cách chạy: `git archive c488959` vào thư mục nháp, node_modules nối vào.
+Cách chạy: `git archive c488959` vào thư mục nháp, chép BÀI THỬ bản cuối (167389d — thêm POS trả chậm + bấm hai lần liền) đè lên, node_modules nối vào.
 
 cong_cu/thu_KHQUA1.js (bài mới) trên gốc:
   KHONG_TRINH_DUYET=1 (cùng điều kiện GitHub): 3 đạt · 11 hỏng
@@ -13,6 +13,10 @@ Trên code đã vá:
   KHONG_TRINH_DUYET=1: 51 đạt · 0 hỏng
   Có Chromium: 130 đạt · 0 hỏng
 
-Chống xanh vô giá trị: 13 đột biến (viec/KH-QUA-1/dot_bien.py) — kết quả ở trang_thai.md.
+Chống xanh vô giá trị: 12 đột biến (viec/KH-QUA-1/dot_bien.py) — mỗi lần bài thử ĐỎ:
+  VS-qua-tra-vi 49·2 · VS-qua-gui-lai 127·3 (Chromium) · BV-qua-ma-tu-link 115·15 (Chromium) · VS-qua-luu-may 50·1 · VS-qua-tu-nhap 117·11 (Chromium)
+  VS-qua-tu-tinh 50·1 · VS-qua-hien-ma-du 128·2 (Chromium) · BV-qua-khoa-gui 129·1 (Chromium) · VS-qua-da-nhap-luon 49·2 · VS-qua-ma-bill 105·9 (Chromium)
+  VS-qua-theo-doi 125·4 (Chromium) · BV-qua-dang-xuat 129·1 (Chromium)
+  Hai đột biến của kế hoạch bỏ vì TƯƠNG ĐƯƠNG (đã chạy, xanh): VS-qua-ma-giam, BV-qua-giu-ma-dia-chi — lý do ở trang_thai.md.
 
 SỐ CA cong_cu/thu_KHQUA1.js: 51
