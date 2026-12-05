@@ -558,14 +558,8 @@ async function trinhDuyet(pw) {
     define: { 'process.env.NODE_ENV': '"production"', 'import.meta.env.VITE_POS_API': '""', ...(prod ? { 'import.meta.env.PROD': 'true' } : {}) },
   })).outputFiles[0].text;
   const boProd = await dungBo(GOC, true);
-  // Cây "trước" (commit phiếu) để so ảnh ngoài khung; không lấy được (không có git / không có commit) → ca đó BỎ QUA có ghi.
-  let boGoc = null;
-  const thuGoc = fs.mkdtempSync(path.join(os.tmpdir(), 'kh-goc-'));
-  try {
-    execFileSync('sh', ['-c', `git -C "${GOC}" archive ${MOC_PHIEU} src index.html public | tar -x -C "${thuGoc}"`], { stdio: 'pipe' });
-    fs.symlinkSync(path.join(GOC, 'node_modules'), path.join(thuGoc, 'node_modules'));
-    boGoc = await dungBo(thuGoc, false);
-  } catch (e) { console.log(`  (không dựng được cây ${MOC_PHIEU} để so ảnh: ${String(e.message).split('\n')[0]})`); }
+  // Cây "trước" để so ảnh ngoài khung: BỎ (KH-THU-2 — bài thử không gọi git / đọc .git; chat gộp 05.12). Các ca dùng boGoc tự BỎ QUA có ghi.
+  const boGoc = null;
 
   const luu = (them = {}) => ({ kh_chu: LM.dauVet(SDT), kh_kehoach: JSON.stringify(KE_HOACH), ...them });
   const gieo = (t, l) => t.addInitScript((luuMay) => { if (sessionStorage.getItem('da_gieo2')) return; sessionStorage.setItem('da_gieo2', '1'); for (const [x, v] of Object.entries(luuMay)) localStorage.setItem(x, v); }, l);

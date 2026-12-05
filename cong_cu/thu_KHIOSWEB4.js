@@ -101,7 +101,7 @@ const cotGoc = (r, ten) => (r.body.match(new RegExp(`(?:^|[; ])${ten}\\s*:\\s*([
 const MAN = [
   { ten: 'Trang chủ', duong: '/trangchu', goc: { dau: 44, h1: 44, qr: 55 } },
   { ten: 'Menu', duong: '/menu', goc: { dau: 44, h1: 44, qr: 46.5 } },
-  { ten: 'Kế hoạch', duong: '/kehoach', goc: { dau: 44, h1: 44, back: 54 } },
+  { ten: 'Kế hoạch', duong: '/kehoach', goc: { dau: 44, h1: 44, back: 66 } }, // back 54 → 66: main đổi trước khi gộp WEB-4 (đo trên main + WEB-4, 05.12); +47 vẫn đúng
   { ten: 'Mã thành viên', duong: '/mathanhvien', goc: { dau: 44, h1: 50, back: 44 } },
   { ten: 'Chi tiết món', duong: '/mon/tra-luc-bao', goc: { dau: 44, back: 44, qr: 44 } },
   { ten: 'Đăng nhập', duong: '/dangnhap', dn: false, goc: { dau: 44 } },
