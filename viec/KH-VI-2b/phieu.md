@@ -34,6 +34,7 @@
 - cong_cu/thu_KHVI2b.js
 - cong_cu/thu_*.js
 - cong_cu/no_chu_cung.txt
+- src/pages/GioHang.jsx
 
 ## Ngân sách
 ~50 dòng + ~150 dòng thử.
@@ -54,3 +55,8 @@ không
 - Đơn huỷ / hoàn vẫn có số đã trừ lúc trả → hiện như POS trả (không tự giấu).
 - Thêm ca thử: `vi_qr` vừa đặt 0 → không vẽ; `GET /don/:ma` sau khi trả > 0 → vẽ; đơn huỷ có số → vẽ.
 Bắt đầu SAU KH-VI-2 gộp (chat báo).
+
+## Bản 3 (chat App KH, 05.12.2026 19:30 — trả lời Câu hỏi 1–2, chủ quán giao chat duyệt thay)
+- Câu 1: dòng "Trả bằng Quà chào mừng −X" nằm TRONG bảng tiền, ngay TRÊN dòng "Tổng cộng" (cùng kiểu các dòng giảm) — đã thêm `src/pages/GioHang.jsx` vào Phạm vi: thêm tham số `dongQua` cho `BangTien` (~4 dòng). BỎ thẻ `.card.bang-tien` riêng bên dưới. "Dòng tổng phải trả từ tài khoản" = "Tổng cộng" (POS đã trừ quà trong `tong` khi trả bằng tài khoản — App KHÔNG trừ thêm).
+- Câu 2: BỎ A4 (không ghi `canTuPos.js` cho hai trường này) — chat thêm khi chép hợp đồng POS có VI-QUA-2. Không sửa `thu_KHKHOP1.js`, `thu_KHMUA1b.js`.
+Làm tiếp: `/lam-viec KH-VI-2b tiep`.
