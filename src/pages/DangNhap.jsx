@@ -82,7 +82,12 @@ export default function DangNhap({ khiXong, dong, coMaHoaDon }) {
     const h = setTimeout(() => datConLai((c) => c - 1), 1000);
     return () => clearTimeout(h);
   }, [conLai]);
-  useEffect(() => () => { if (khachTam.current && !daXong.current) xoaToken(); }, []); // rời màn khi chưa tạo mật khẩu → bỏ token tạm
+  const khiXongMoi = useRef(khiXong); khiXongMoi.current = khiXong;
+  useEffect(() => () => {
+    if (!khachTam.current || daXong.current) return;
+    if (tokenMoi.current) { luuToken(tokenMoi.current); khiXongMoi.current(khachTam.current); } // rời màn Chào mừng bằng thanh tab / Back: mật khẩu ĐÃ tạo ở POS → đăng nhập luôn, không mất phiên
+    else xoaToken(); // rời màn khi chưa tạo mật khẩu → bỏ token tạm
+  }, []);
   // Bước Tạo mật khẩu: Back của máy → về bước 1 + bỏ token tạm (A5). Xong (đăng nhập) → gỡ mục đệm trước khi App chuyển trang (Back sau đó về đúng trang trước).
   const boDem = dungGiuBack(buoc === 'tao', () => { xoaToken(); khachTam.current = null; datMkMoi(''); datLai(''); veBuoc1(); });
 
@@ -131,7 +136,7 @@ export default function DangNhap({ khiXong, dong, coMaHoaDon }) {
     const r = await datMatKhau(mkMoi);
     if (daGuiMa.current && ndHien('hien.dn.cm')) vaoChaoMung(r.token); else xong(r.token, khachTam.current);
   });
-  // Màn Chào mừng (KH-GT-1 bản 2): hiện NGAY (không chờ POS). Token mới chỉ giữ trong bộ nhớ (như token tạm) tới khi khách bấm nút — tải lại / Back ở đây = chưa đăng nhập, không token mồ côi.
+  // Màn Chào mừng (KH-GT-1 bản 2): hiện NGAY (không chờ POS). Token mới chỉ giữ trong bộ nhớ (như token tạm) tới khi khách rời màn: bấm nút → lưu + đăng nhập; chạm tab / Back → cleanup ở trên lưu + đăng nhập; tải lại → chưa đăng nhập, không token mồ côi (khách vào lại bằng mật khẩu vừa tạo).
   // Ví voucher hỏi NỀN: về → hiện thẻ voucher mới nhất; lỗi / ví trống → chỉ lời chào + nút (không bịa, không hộp lỗi).
   const vaoChaoMung = (token) => {
     datTokenTam(token); tokenMoi.current = token;
