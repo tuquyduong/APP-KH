@@ -62,7 +62,7 @@ export function ChiTietDon({ ma, lui, moVi }) {
               {don.mon.map((m, i) => (
                 <Fragment key={i}>
                   <div className="summary-row" {...ndDau('dh.tien')}>
-                    <span>{m.loai === 'nap' ? tachBieuTuong(m.ten).chu : <>{m.so_luong} × {m.ten}</>}{m.ghi_chu && <div className="date">{m.ghi_chu}</div>}</span>
+                    <span>{m.loai === 'nap' || m.loai === 'gift' ? tachBieuTuong(m.ten).chu : <>{m.so_luong} × {m.ten}</>}{m.ghi_chu && <div className="date">{m.ghi_chu}</div>}</span>
                     <span>{dinhDangGia(m.thanh_tien)}</span>
                   </div>
                   <DongTopping ds={toppingDong(m)} />

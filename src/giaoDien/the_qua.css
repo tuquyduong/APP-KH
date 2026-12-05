@@ -1,0 +1,50 @@
+/* Thẻ quà tặng (KH-QUA-1) — CHÉP NGUYÊN khối "THẺ QUÀ TẶNG" + huy hiệu của demo (thiet_ke/app_kh_demo.html, patch39). Lớp gc-* là phần App thêm (ô nhập mã,
+   nút mua, nút chia sẻ, dòng báo) — kiểu lấy từ style viết thẳng trong HTML demo của màn #giftcard (ô SĐT, nút "Mua & Tặng ngay", nút "Đổi vào Ví nội bộ"). Màu CHỈ biến demo (K9). */
+.giftcard-hero{
+  background:linear-gradient(135deg, var(--lavender), var(--peach-dark));
+  border-radius:18px; padding:20px; color:#fff; margin-bottom:16px; text-align:center;
+}
+.giftcard-hero .ic{ font-size:32px; margin-bottom:6px; }
+.giftcard-hero .t{ font-size:14px; font-weight:700; }
+.giftcard-hero .s{ font-size:11px; opacity:.9; margin-top:4px; }
+.denom-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
+.denom-opt{ background:var(--white); border-radius:12px; padding:14px 8px; text-align:center; box-shadow:0 1px 4px rgba(26,54,93,.08); border:2px solid transparent; font-weight:700; color:var(--navy); font-size:14px; }
+.denom-opt.active{ border-color:var(--pink-dark); color:var(--pink-dark); }
+.giftcard-received{ display:flex; align-items:center; gap:12px; background:var(--white); border-radius:14px; padding:12px; margin-bottom:10px; box-shadow:0 1px 4px rgba(26,54,93,.08); }
+.giftcard-received .ic{ width:44px;height:44px;border-radius:12px;background:var(--cream);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0; }
+.giftcard-received .info{ flex:1; }
+.giftcard-received .t{ font-size:12.5px; font-weight:600; color:var(--ink); }
+.giftcard-received .d{ font-size:10.5px; color:var(--muted); margin-top:2px; }
+.giftcard-received .amt{ font-size:13px; font-weight:700; color:var(--pink-dark); }
+.giftcard-received .ic .ico{ width:22px; height:22px; color:var(--pink-deep); }
+.giftcard-hero .ic .ico{ width:40px; height:40px; color:#fff; --ic-soft:#fff; }
+.giftcard-received .ic{ background:none !important; }
+.giftcard-received .ic{ width:52px; height:52px; }
+.giftcard-hero .ic{ width:64px; height:64px; margin:0 auto 6px; }
+
+/* Phần App thêm */
+.denom-opt{ cursor:pointer; font-family:inherit; }
+.denom-opt small{ display:block; font-size:11px; font-weight:500; color:var(--muted); margin-top:4px; }
+.gc-mua{ display:block; text-align:center; width:100%; background:var(--pink-dark); color:#fff; border:none; border-radius:12px; padding:12px; font-size:13px; font-weight:700; font-family:inherit; margin-bottom:20px; cursor:pointer; }
+.gc-mua.btn-disabled{ opacity:.6; cursor:default; }
+.giftcard-received .info{ min-width:0; }
+.gc-ma{ font-size:12px; font-weight:700; color:var(--navy); letter-spacing:.5px; overflow-wrap:anywhere; margin-top:2px; }
+.gc-chia{ flex:none; background:var(--mint-dark); color:#fff; border:none; border-radius:10px; padding:8px 12px; font-size:12px; font-weight:700; font-family:inherit; cursor:pointer; }
+.gc-tu-chep{ width:100%; border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-family:inherit; font-size:12px; margin:-4px 0 12px; background:var(--white); color:var(--ink); }
+.gc-nhap{ margin-bottom:16px; }
+.gc-nhap-o{ display:flex; gap:8px; }
+.gc-nhap input{ flex:1; min-width:0; border:1px solid var(--line); border-radius:12px; padding:12px 14px; font-family:inherit; font-size:13px; background:var(--white); color:var(--ink); }
+.gc-nhan, .gc-dn{ flex:none; background:var(--mint-dark); color:#fff; border:none; border-radius:10px; padding:10px 14px; font-size:12px; font-weight:700; font-family:inherit; cursor:pointer; }
+.gc-nhan.btn-disabled{ opacity:.6; cursor:default; }
+.gc-tb{ font-size:12px; font-weight:600; margin-top:8px; line-height:1.45; color:var(--muted); }
+.gc-tb.ok{ color:var(--mint-dark); }
+.gc-tb.loi{ color:var(--pink-dark); }
+.gc-vi-nhap{margin-top:16px}
+/* Bản 3 (chủ quán 05.12 "UI đẹp"): ô mệnh giá có biểu tượng quà + nhãn "Khuyến mãi" (kiểu .pill demo), nhãn trạng thái thẻ (xanh = chưa nhập: màu ô xanh của demo; còn lại xám) */
+.denom-opt{ position:relative; }
+.gc-menh-ic{ display:flex; justify-content:center; margin-bottom:6px; }
+.gc-km{ position:absolute; top:6px; right:6px; font-size:9px; font-weight:600; padding:2px 7px; border-radius:8px; white-space:nowrap; } /* cỡ / đệm chép `.prod-tags .pill` demo — `.pill` trần chỉ có màu */
+.gc-giu-kin{ font-size:11px; color:var(--muted); margin:-6px 0 10px; }
+.gc-ben{ flex:none; display:flex; flex-direction:column; align-items:flex-end; gap:6px; }
+.gc-chip{ font-size:10px; font-weight:600; padding:3px 8px; border-radius:10px; white-space:nowrap; background:#e7f8f1; color:var(--mint-dark); }
+.gc-chip.xam{ background:var(--cream); color:var(--muted); }

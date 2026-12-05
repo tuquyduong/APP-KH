@@ -69,6 +69,10 @@ export const CAN_TU_POS = [
   { ma: 'kho_qua', ten: 'Kho quà đổi điểm', cua: 'GET /qua', token: true, truong: ['diem', 'data[].id', 'data[].ten', 'data[].loai', 'data[].diem', 'data[].du_diem', 'data[].con', 'data[].mo_ta', 'data[].doi_o'], khi: S, co: true, viec_pos: 'DOI-DIEM-1' },
   { ma: 'doi_diem', ten: 'Đổi điểm lấy voucher (không PIN, ma_bam)', cua: 'POST /qua/:id/doi', token: true, truong: [], khi: S, co: true, viec_pos: 'DOI-DIEM-1' },
   { ma: 'qua_cua_toi', ten: 'Quà đã đổi (mã phiếu bằng chữ)', cua: 'GET /qua-da-doi', token: true, truong: ['data[].id', 'data[].ten', 'data[].loai', 'data[].diem', 'data[].ma', 'data[].het_han', 'data[].trang_thai'], khi: S, co: true, viec_pos: 'DOI-DIEM-1' },
+  // Thẻ quà tặng (KH-QUA-1): hợp đồng ĐÃ HẸN (thư POS 04.12 mục 1.3a) — POS ghi vào HOP_DONG khi QUA-TANG-1 gộp thì đổi `co` thành true.
+  { ma: 'the_qua', ten: 'Mệnh giá thẻ quà tặng', cua: 'GET /gift-card', token: 'tuy_chon', truong: ['menh_gia[].ma', 'menh_gia[].ten', 'menh_gia[].khach_tra', 'menh_gia[].vao_tk'], khi: S, co: false, viec_pos: 'QUA-TANG-1' },
+  { ma: 'the_qua_da_mua', ten: 'Thẻ quà khách đã mua', cua: 'GET /gift-card/da-mua', token: true, truong: ['data[].ma_the', 'data[].menh_gia', 'data[].mua_luc', 'data[].trang_thai', 'data[].het_han_nhap'], khi: S, co: false, viec_pos: 'QUA-TANG-1' },
+  { ma: 'nhap_the_qua', ten: 'Nhập mã thẻ quà', cua: 'POST /gift-card/nhap', token: true, truong: [], khi: S, co: false, viec_pos: 'QUA-TANG-1' },
   { ma: 'vi_lich_su', ten: 'Sổ ví, nạp ví, đổi quà', cua: 'chưa chốt tên cửa', token: true, truong: [], khi: S, co: false, viec_pos: 'P3b' },
   { ma: 'ho_so_them', ten: 'Nhiều địa chỉ', cua: 'chưa chốt tên cửa', token: true, truong: [], khi: S, co: false, viec_pos: 'KH-HOSO-1' },
   { ma: 'danh_gia', ten: 'Lời mời đánh giá Google', cua: 'GET /danh-gia', token: true, truong: ['moi.link', 'moi.cau_moi', 'moi.moi_luc', 'moi.het_han', 'moi.da_mo'], khi: S, co: true, viec_pos: 'DANH-GIA-1' },
