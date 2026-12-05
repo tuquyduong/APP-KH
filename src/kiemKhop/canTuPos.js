@@ -62,4 +62,7 @@ export const CAN_TU_POS = [
   { ma: 'qua_cua_toi', ten: 'Quà đã đổi (mã phiếu bằng chữ)', cua: 'GET /qua-da-doi', token: true, truong: ['data[].id', 'data[].ten', 'data[].loai', 'data[].diem', 'data[].ma', 'data[].het_han', 'data[].trang_thai'], khi: S, co: true, viec_pos: 'DOI-DIEM-1' },
   { ma: 'vi_lich_su', ten: 'Sổ ví, nạp ví, đổi quà', cua: 'chưa chốt tên cửa', token: true, truong: [], khi: S, co: false, viec_pos: 'P3b' },
   { ma: 'ho_so_them', ten: 'Nhiều địa chỉ', cua: 'chưa chốt tên cửa', token: true, truong: [], khi: S, co: false, viec_pos: 'KH-HOSO-1' },
+  { ma: 'danh_gia', ten: 'Lời mời đánh giá Google', cua: 'GET /danh-gia', token: true, truong: ['moi.link', 'moi.cau_moi', 'moi.moi_luc', 'moi.het_han', 'moi.da_mo'], khi: S, co: true, viec_pos: 'DANH-GIA-1' },
+  { ma: 'danh_gia_mo', ten: 'Mở trang đánh giá Google (ghi giờ mở)', cua: 'POST /danh-gia/mo', token: true, truong: [], khi: S, co: true, viec_pos: 'DANH-GIA-1' },
+  { ma: 'danh_gia_da', ten: 'Khách bấm "Tôi đã đánh giá"', cua: 'POST /danh-gia/da-danh-gia', token: true, truong: [], khi: S, co: true, viec_pos: 'DANH-GIA-1' },
 ];

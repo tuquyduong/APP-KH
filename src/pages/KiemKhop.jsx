@@ -8,8 +8,7 @@ import { CAN_TU_POS } from '../kiemKhop/canTuPos.js';
 import { trangThaiMuc, xepNhom, cuaCanGoi, phanLoaiKetNoi, doLechGiay } from '../kiemKhop/kiemKhop.js';
 import Man from '../components/Man.jsx';
 
-const GOI = { 'GET /hang': layHang, 'GET /gio-vang': layGioVang, 'GET /gio-hoat-dong': layGioHoatDong, 'GET /toi': layToi, 'GET /menu': layMenu, 'GET /diem': layDiem, 'GET /voucher': () => layVoucher(false), 'GET /don': () => layDon(1), 'GET /chuong-trinh': layChuongTrinh, 'GET /quang-cao': layQuangCao, 'GET /goi-nap': layGoiNap, 'GET /vi': () => layVi(1), 'GET /giao/cai-dat': layCaiDatGiao, 'GET /qua': layKhoQua, 'GET /qua-da-doi': layQuaDaDoi }; // KH-DOI-2: đổi quà v31
-const GOI = { 'GET /hang': layHang, 'GET /gio-vang': layGioVang, 'GET /gio-hoat-dong': layGioHoatDong, 'GET /toi': layToi, 'GET /menu': layMenu, 'GET /diem': layDiem, 'GET /voucher': () => layVoucher(false), 'GET /don': () => layDon(1), 'GET /chuong-trinh': layChuongTrinh, 'GET /quang-cao': layQuangCao, 'GET /goi-nap': layGoiNap, 'GET /vi': () => layVi(1), 'GET /giao/cai-dat': layCaiDatGiao, 'GET /danh-gia': layDanhGia };
+const GOI = { 'GET /hang': layHang, 'GET /gio-vang': layGioVang, 'GET /gio-hoat-dong': layGioHoatDong, 'GET /toi': layToi, 'GET /menu': layMenu, 'GET /diem': layDiem, 'GET /voucher': () => layVoucher(false), 'GET /don': () => layDon(1), 'GET /chuong-trinh': layChuongTrinh, 'GET /quang-cao': layQuangCao, 'GET /goi-nap': layGoiNap, 'GET /vi': () => layVi(1), 'GET /giao/cai-dat': layCaiDatGiao, 'GET /qua': layKhoQua, 'GET /qua-da-doi': layQuaDaDoi, 'GET /danh-gia': layDanhGia };
 const CUA_CHI_TIET = 'GET /don/:ma'; // mã đơn lấy từ /don vừa gọi; không hiện, không lưu
 const MS_CHONG_DON = 5000;
 const DAU = { ok: '✓', thieu: '✗', loi: '✗', cho: '⏳', rong: '?', hd: '•', dn: '–', dang: '…' };
