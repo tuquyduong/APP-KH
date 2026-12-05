@@ -26,7 +26,7 @@ const DS = [
   ['VS-LINK-MOI-KHONG-CHUAN-HOA-HOA', [[L, 'chuanHoaMaGioiThieu(new URLSearchParams(String(tim || \'\')).get(\'ma\') || \'\')', 'new URLSearchParams(String(tim || \'\')).get(\'ma\') || \'\'']]],
 ];
 const TRINH_DUYET = [
-  ['VS-GIU-MA-TREN-DIA-CHI', [[A, "'/moi' + boMaKhoiDiaChi(window.location.search) + window.location.hash", "'/moi' + window.location.search + window.location.hash"]]],
+  ['BV-KHONG-GIU-MA-TRONG-BO-NHO', [[A, 'datMaGioiThieu(docMaLinkMoi(window.location.pathname, window.location.search));', '']]], // (thanh địa chỉ: bộ định tuyến cũng chuẩn hoá /moi?ma= về /dangnhap → xoá replaceState một mình không đổi kết quả; đó là lớp phòng thủ thứ hai, không đột biến riêng)
   ['VS-LINK-MOI-LA-MA-HOA-DON', [[A, String.raw`if (/^\/moi\/?$/i.test(window.location.pathname)) {`, 'if (false) {']]],
   ['VS-HIEN-MUC-KHI-BAT-FALSE-O-APP', [[A, 'daBiet && toiKho.dl ? docGioiThieu(toiKho.dl.khach) : null', "daBiet && toiKho.dl ? { ma: 'X', daMoi: null, daThuong: null, tran: null } : null"]]],
   ['VS-BAO-DA-SAO-CHEP-KHI-HONG', [[MB, "else if (kq === 'loi') datThongBao(nd('gt.khongSaoChep'));", "else if (kq === 'loi') datThongBao(nd('gt.daSaoChep'));"]]],
