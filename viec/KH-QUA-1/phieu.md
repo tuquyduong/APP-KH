@@ -43,6 +43,9 @@
 - src/pages/ViTien.jsx
 - src/pages/UuDai.jsx
 - src/pages/ThanhToan.jsx
+- src/gio.js
+- src/pages/TheoDoiDon.jsx
+- src/pages/Don.jsx
 - src/pages/GioHang.jsx
 - src/components/*.jsx
 - src/noiDung/nd/*.js
@@ -67,3 +70,13 @@ không
 - KHÔNG sửa `thiet_ke/**`, `CHECKLIST_CODE.md`, `tu_chay/**`, `public/**`, `index.html`; không sửa kho POS / kho iPhone. Không bịa trường ngoài bản hẹn / hợp đồng — thiếu → `## Câu hỏi`.
 - KHÔNG tự tính tiền / khuyến mãi; không lưu mã thẻ trên máy; không cho trả bằng tài khoản.
 - Chỉ push `git push -u origin viec/KH-QUA-1`. Không đụng `main`, không merge, không tạo PR.
+
+## Duyệt kế hoạch (chat App KH, 05.12.2026 11:05 — theo quyền chủ quán giao)
+**ĐÃ DUYỆT** `viec/KH-QUA-1/ke_hoach.md` (commit fc066e2), phương án A ở mọi mục. Trả lời câu hỏi:
+- C1: ĐỒNG Ý — đã thêm `src/gio.js`, `src/pages/TheoDoiDon.jsx`, `src/pages/Don.jsx` vào Phạm vi (chỉ sửa đúng các chỗ kế hoạch mục 2.1, 2.7).
+- C2: lối vào CHỈ từ Ví (đúng demo).
+- C3: mã từ link giữ ở bộ nhớ trang (state App), KHÔNG sessionStorage / localStorage.
+- C4: ĐỒNG Ý — "Thẻ đã được nhận vào tài khoản" không kèm số tiền + tải lại số dư.
+- C5: ĐỒNG Ý — A3 = bảng chia sẻ của máy + Sao chép + ô tự chép; đường cầu nối iPhone ghi "chờ cầu nối v2" ở `## Phát hiện` (chat App KH gửi chat iPhone). Không gọi `window.Capacitor`.
+- P1–P7: làm theo mặc định an toàn trong kế hoạch; chat App KH đã chuyển câu hỏi cho POS — POS trả lời khác mặc định thì chat báo bằng phiếu bản 3.
+Làm tiếp từ bước 4 của `/lam-viec`.
