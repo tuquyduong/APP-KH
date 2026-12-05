@@ -119,6 +119,10 @@ export const layQuangCao = () => goi('GET', '/quang-cao'); // v16 QC-APP-1 — k
 export const layGioHoatDong = () => goi('GET', '/gio-hoat-dong');
 export const layGoiNap = () => goi('GET', '/goi-nap'); // v17 KH-NAP-1 — không token (CUA_CONG_KHAI): gói nạp đang bật, thứ tự quầy
 export const layVi = (trang) => goi('GET', `/vi?trang=${trang}`); // v17 KH-NAP-1 — lịch sử tài khoản của chính khách (20 dòng / trang)
+// Thẻ quà tặng (KH-QUA-1 — bản hẹn POS QUA-TANG-1, thư 04.12 mục 1.3a; DA_HEN_POS). /gift-card gửi token khi có (bản hẹn không ghi — đúng cả hai cách).
+export const layTheQua = () => goi('GET', '/gift-card');
+export const layTheDaMua = () => goi('GET', '/gift-card/da-mua');
+export const nhapTheQua = (ma) => goi('POST', '/gift-card/nhap', { ma });
 export const layToi = () => goi('GET', '/toi');
 // `truong` = đúng các khoá cần đổi trong { ten, xung_ho, dia_chi } — thân yêu cầu chỉ chứa chúng (hợp đồng v3 "Hồ sơ").
 export const suaHoSo = (truong) => goi('PUT', '/toi', truong);
