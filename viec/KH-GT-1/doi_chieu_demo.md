@@ -50,11 +50,12 @@ Mẫu là artifact của chat App KH — máy này KHÔNG mở được (K1: kh�
 | Khối trong mẫu | Đã làm | Khác gì, lý do |
 |---|---|---|
 | "Chào mừng {xưng hô} {tên}" | `dn.cm.t` — "Chào mừng anh Linh" (xưng hô + chữ cuối của tên, như lời chào Trang chủ) | Giống. |
-| Thẻ voucher vừa nhận, viền vàng chấm, tên voucher, mô tả giảm | Thẻ `.voucher` của demo (có sọc màu bên trái), viền vàng nét đứt `#D7B981` (màu có sẵn trong demo), câu tả = `mo_ta` của POS NGUYÊN VĂN | **(a)** POS chưa có tên riêng cho voucher chào mừng: hiện `mo_ta` (không có thì `reward_name`, không có nữa thì tên chung). Voucher "mới nhất" = `id` lớn nhất (hợp đồng không nói thứ tự — `## Câu hỏi`). |
+| Thẻ voucher vừa nhận, viền vàng chấm, tên voucher, mô tả giảm | Thẻ `.voucher` của demo (có sọc màu bên trái), viền vàng nét đứt `#D7B981` (màu có sẵn trong demo), câu tả = `mo_ta` của POS NGUYÊN VĂN | **(a)** POS chưa có tên riêng cho voucher chào mừng: hiện `mo_ta` (không có thì `reward_name`, không có nữa thì tên chung). Voucher "mới nhất": ưu tiên dòng `nguon: "gioi_thieu"` (có trong hợp đồng), rồi `id` số lớn nhất, rồi dòng đầu (hợp đồng không nói thứ tự / `id` — `## Câu hỏi`). Voucher tải NGẦM sau khi vào màn: khách không phải đợi, chưa về thì chỉ lời chào + nút. |
 | "Hạn … · nằm trong Ví voucher" | `dn.cm.han` (hạn lấy từ `expires_at`, dạng ngày); không có hạn → `dn.cm.hanKhong` | Giống. |
 | "Voucher dùng khi đặt món trên App hoặc đọc số điện thoại ở quầy." | `dn.cm.cau` — chỉ hiện khi CÓ voucher | Ví trống / POS lỗi → chỉ lời chào + nút (không bịa). |
 | Nút "Xem Ví voucher" | `dn.cm.nut` → vào `/uudai` (Ví voucher) | Giống. |
-| (không có trong mẫu) liên kết "Vào trang chủ" | `dn.cm.sau` | THÊM một liên kết nhỏ để khách không bị buộc vào Ví; chủ quán bỏ được bằng cách sửa chữ ở /admin hoặc báo để máy bỏ. |
+| (không có trong mẫu) liên kết "Để sau" | `dn.cm.sau` → Trang chủ | THÊM một liên kết nhỏ để khách không bị buộc vào Ví; chủ quán sửa chữ ở /admin được. |
+Phiên đăng nhập (token) chỉ được LƯU vào máy khi khách rời màn Chào mừng (bấm nút hoặc "Để sau"); trong lúc xem màn này token chỉ ở bộ nhớ (bấm Back / tải lại giữa chừng không để lại phiên nửa vời).
 Khi hiện: khách MỚI + đã điền mã (thân `xac-minh` thật có `ma_gioi_thieu`) + công tắc `hien.dn.cm` bật. Khách không điền mã → như bản 1 (về Trang chủ).
 
 ## (c) Tài khoản › Giới thiệu bạn bè (`gt-man_*`) — `src/components/MoiBanBe.jsx`
