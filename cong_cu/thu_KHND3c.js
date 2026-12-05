@@ -385,9 +385,9 @@ async function trinhDuyet(pw) {
       await t.locator('#account .acc-it', { hasText: 'Hỗ trợ' }).click();
       await t.waitForSelector('#support .support-row');
       const ht = await t.evaluate(() => ({ h1: document.querySelector('#support h1')?.textContent, hang: [...document.querySelectorAll('#support .support-row')].map((e) => e.innerText.replace(/\s+/g, ' ').trim()), href: document.querySelector('#support .support-row')?.getAttribute('href'), nd: document.querySelectorAll('#support [data-nd]').length }));
-      k('E1 Hỗ trợ: chỉ hàng có giá trị ("Nhắn Zalo 0901 234 567", href zalo.me), tên màn "Liên hệ hỗ trợ", có data-nd (≥ 2)', ht.h1 === 'Liên hệ hỗ trợ' && ht.hang.length === 1 && /^Nhắn Zalo 0901 234 567$/.test(ht.hang[0]) && ht.href === 'https://zalo.me/0901234567' && ht.nd >= 2, JSON.stringify(ht));
+      k('E1 Hỗ trợ: chỉ hàng có giá trị (số Zalo "0901 234 567" — KH-IOS-WEB-2: hàng chỉ biểu tượng + giá trị — href zalo.me, rồi địa chỉ quán và Chính sách riêng tư), tên màn "Liên hệ hỗ trợ", có data-nd (≥ 2)', ht.h1 === 'Liên hệ hỗ trợ' && ht.hang.length === 3 && ht.hang[0] === '0901 234 567' && /^Liền kề 4 - 129 /.test(ht.hang[1]) && ht.hang[2] === 'Chính sách riêng tư' && ht.href === 'https://zalo.me/0901234567' && ht.nd >= 2, JSON.stringify(ht));
       await lamRong(t);
-      await t.waitForFunction(() => document.querySelectorAll('#support .support-row').length === 0);
+      await t.waitForFunction(() => document.querySelectorAll('#support .support-row').length === 2 && !/0901/.test(document.querySelector('#support').innerText));
       k('E1 bản rỗng → liên hệ trống lại (hết hàng), không lỗi trang', loi.length === 0, loi.join('|'));
     });
     await ca('Hồ sơ', { dn: true }, async (t, loi) => {
@@ -435,7 +435,7 @@ async function trinhDuyet(pw) {
       await lamRong(t);
       await t.waitForFunction(() => document.querySelector('#login h1')?.textContent === 'Thông tin của bạn');
       const b3r = await t.evaluate(() => ({ nut: document.querySelector('#login .checkout-btn')?.textContent, lbl: [...document.querySelectorAll('#login label')].map((e) => e.textContent), q: document.querySelector('#login .otp-re b')?.textContent }));
-      k('E1 bản rỗng → bước 3 như cũ: "Hoàn tất", nhãn Tên / Cách xưng hô / địa chỉ, "Quay lại"; không lỗi trang', b3r.nut === 'Hoàn tất' && b3r.lbl.join('|') === 'Tên|Cách xưng hô|Địa chỉ nhận hàng (không bắt buộc)' && b3r.q === 'Quay lại' && loi.length === 0, JSON.stringify(b3r) + loi.join('|'));
+      k('E1 bản rỗng → bước 3 như cũ: "Hoàn tất", nhãn Tên / Cách xưng hô / địa chỉ, "Quay lại"; không lỗi trang', b3r.nut === 'Hoàn tất' && b3r.lbl.join('|') === 'Tên|Cách xưng hô|Địa chỉ nhận hàng (không bắt buộc)|Tôi đã đọc và đồng ý với Chính sách riêng tư' && b3r.q === 'Quay lại' && loi.length === 0, JSON.stringify(b3r) + loi.join('|'));
     });
     // ── Mã thành viên (B) ──
     await ca('Mã thành viên', { dn: true, wake: true }, async (t, loi) => {
