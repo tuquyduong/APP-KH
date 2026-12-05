@@ -14,29 +14,29 @@ const NHAP = fs.mkdtempSync(path.join(require('os').tmpdir(), 'dot-bien-kh-giao-
 for (const d of ['src', 'cong_cu', 'thiet_ke', 'public', 'package.json', 'index.html']) fs.cpSync(path.join(GOC, d), path.join(NHAP, d), { recursive: true });
 fs.symlinkSync(path.join(GOC, 'node_modules'), path.join(NHAP, 'node_modules'));
 
-const D = 'src/datDon.js', G = 'src/pages/GioHang.jsx', T = 'src/pages/TheoDoiDon.jsx', DN = 'src/pages/Don.jsx';
+const D = 'src/datDon.js', G = 'src/pages/GioHang.jsx', H = 'src/hoaDon.js', HK = 'src/components/HoaDonKhach.jsx';
+// Bản 2 (POS đính chính 05.12): báo giá có giam[]; đơn đã đặt chỉ có tờ hoá đơn hoa_don[] (loai "ma_ahamove") → đột biến cho cả hai đường.
 const DS = [
   ['BV-KHONG-NHAN-MA-AHAMOVE', [[D, "if (loai === 'ma_ahamove') return nd('giam.maAhamove');", '']]],
   // đảo thứ tự dòng: mọi dòng giảm vẽ TRƯỚC Phí giao (voucher ship / mã Ahamove không còn đứng sau)
   ['VS-DAO-THU-TU-DONG', [[G, 'bg.giam.filter((g) => !laGiamPhiGiao(g)).map(', 'bg.giam.map('], [G, 'bg.giam.filter(laGiamPhiGiao).map(', '[].map(']]],
   // hiện mã (POS lỡ gửi `ma`) cạnh tên dòng
   ['VS-HIEN-MA', [[D, "return nd('giam.maAhamove');", "return nd('giam.maAhamove') + (chu(g.ma) ? ` ${chu(g.ma)}` : '');"]]],
-  // trừ hai lần: lấy phí ĐÃ trừ mã làm "phí gốc" rồi trừ tiếp ở dòng Mã Ahamove
-  ['VS-TRU-HAI-LAN', [[D, '{ phi: d.phi_giao, sau:', '{ phi: d.phi_giao - g.filter(laGiamPhiGiao).reduce((a, x) => a + x.soTien, 0), sau:']]],
-  ['VS-TU-SAP-DONG-GIAM', [[D, 'sau: g.filter(laGiamPhiGiao) }', 'sau: g.filter(laGiamPhiGiao).sort((a, b) => b.loai.localeCompare(a.loai)) }']]],
-  ['VS-DOAN-PHI-GOC-KHI-THIEU', [[D, ' && so(d.phi_giao) && d.phi_giao > 0 ? {', ' ? {']]],
+  // App tự trừ lại `tong` của báo giá
+  ['VS-TRU-LAI-TONG', [[D, '    tong: r.tong,', '    tong: r.tong - docGiam(r.giam).filter(laGiamPhiGiao).reduce((a, x) => a + x.soTien, 0),']]],
   ['VS-VE-MA-0-DONG', [[D, " && !(g.loai === 'ma_ahamove' && g.so_tien <= 0)", '']]],
   ['VS-VOUCHER-SHIP-KHONG-SAU-PHI', [[D, " || g.loai === 'voucher_ship')", ')']]],
-  ['BV-DON-KHONG-DOC-TIEN-GIAO', [[D, '    tienGiao: tienGiaoDon(d),', '    tienGiao: null,']]],
-  // vòng sửa 1 (/ra-soat): ca nguồn neo vào biểu thức thật; phi_giao 0 / âm; đơn nhận tại quán
-  ['BV-CHI-TIET-KHONG-VE-DONG-MA', [[DN, 'tien={tienGiaoDon(don)}', 'tien={null}']]],
-  ['BV-THEO-DOI-KHONG-VE-DONG-MA-NGUON', [[T, 'don.tienGiao.sau.map((g, i) => <DongGiam key={i} g={g} />)', '[]']]],
-  ['VS-PHI-GOC-0-HOAC-AM', [[D, ' && d.phi_giao > 0', '']]],
-  ['VS-DON-QUAY-CO-DONG-GIAO', [[D, 'd && d.giao ? docGiam(d.giam)', 'd ? docGiam(d.giam)']]],
+  // bản 2: App đọc giam[] của GET /don/:ma (POS KHÔNG gửi — code chết / đoán trường)
+  ['VS-DOC-GIAM-CUA-DON', [[D, '    giao: docGiao(d.giao), // v23: null = nhận tại quán', '    giam: docGiam(d.giam),\n    giao: docGiao(d.giao), // v23: null = nhận tại quán']]],
+  // tờ hoá đơn: dòng ma_ahamove không còn thuộc nhóm tiền; không tô GIẢM; tô cả Phí giao
+  ['BV-HOADON-KHONG-NHOM-TIEN', [[H, "'giam_ma', 'ma_ahamove', 'phi_giao'", "'giam_ma', 'phi_giao'"]]],
+  ['VS-LA-DONG-GIAM-THIEU-MA-AHAMOVE', [[H, " || loai === 'ma_ahamove');", ');']]],
+  ['VS-LA-DONG-GIAM-CA-PHI-GIAO', [[H, " || loai === 'ma_ahamove');", " || loai === 'ma_ahamove' || loai === 'phi_giao');"]]],
+  ['BV-HOADON-KHACH-KHONG-GOI-LA-DONG-GIAM', [[HK, 'const giam = laDongGiam(d.loai);', "const giam = d.loai.startsWith('giam_');"]]],
 ];
 const TRINH_DUYET = [
   ['BV-MA-AHAMOVE-KHONG-SUA-DUOC', [[G, "g.loai === 'ma_ahamove' ? ndDau('giam.maAhamove') : {}", '{}']]],
-  ['BV-THEO-DOI-KHONG-VE-DONG-MA', [[T, '{giao && don.tienGiao ? (', '{false ? (']]],
+  ['BV-HOADON-KHACH-KHONG-TO-DISCOUNT', [[HK, "${giam ? ' discount' : ''}", '']]],
 ];
 
 function chay(ten, sua, trinhDuyet) {
