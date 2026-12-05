@@ -595,6 +595,40 @@ BÀI HỌC:
 
 ### Sửa sau soát bản 3 vòng 2 (lỗi nhẹ — người soát ghi "sửa không cần soát lại")
 - `ThanhToan.jsx` chú thích nhánh quà cập nhật theo P5 bản 3; `viTien.js` chú thích `MA_LOI_DON_QUA` ghi đúng nút theo màn.
-- `the_qua.css`: bỏ quy tắc chết `.gc-menh-ic .ico`; `.gc-km` chỉ giữ vị trí (kiểu chữ / màu / bo do `.pill` của demo).
+- `the_qua.css`: bỏ quy tắc chết `.gc-menh-ic .ico` (commit 9c31f6c). `.gc-km` GIỮ cỡ / đệm / bo: người soát cho là lặp `.pill`, nhưng `.pill` trần (demo_1.css:212) chỉ có màu —
+  cỡ / đệm nằm ở `.prod-tags .pill` (demo_1.css:30), nhãn không nằm trong `.prod-tags` → bỏ đi thì nhãn mất kiểu; thêm chú thích nguồn.
 - `ke_hoach.md` mục 9 dòng P5 cập nhật theo phần sửa vòng 1.
 - Nghi ngờ "nút đặt đồ uống còn khoá sau P5 gửi lại khác chế độ": cùng khuôn đơn nạp sẵn có (`laLoiNap`), không sai tiền → ghi `## Phát hiện`, không vá trong việc này. `khoaLoi` tra theo chữ: có từ trước, ghi Phát hiện.
+
+### Kết quả --day-du bản 3
+- HEAD dc6546c (trước soát): 85 đạt · 0 hỏng. HEAD 9c31f6c (sau sửa vòng 1 + vòng 2, src/ cuối): 85 đạt · 0 hỏng (thu_KHQUA1.js có Chromium 185 · 0).
+
+### Thao tác thử tay bản 3 (sau khi POS gộp + bật QUA-TANG-1)
+1. Ưu đãi › Thẻ quà tặng: ô mệnh giá có quà + nhãn "Khuyến mãi" ở ô tặng thêm; "Thẻ đã mua": thẻ chưa nhập thấy mã đủ + chip xanh "Chưa nhập" + Chia sẻ, thẻ đã nhập thấy `••••-••••-XXXX` + "Đã nhập".
+2. Nhập một mã chưa dùng ở Ví → "Đã cộng X vào tài khoản · số dư mới Y"; nhập lại CHÍNH mã đó → "Thẻ này đã được nhận vào tài khoản của bạn (X)", số dư không tăng.
+3. Máy khác (khách khác) nhập mã đã dùng → "Mã này đã được dùng."; ở /admin bật Chế độ sửa, gây lỗi P5 (vd mệnh giá khuyến mãi hết lượt) → câu có ✎ (không 🔒).
+
+### Báo cáo 7 mục — BẢN 3
+- **VIỆC:** KH-QUA-1 bản 3 (phiếu 05.12 15:45 "BẢN 3 LÀ CHUẨN") — P2, P3, P5, P6, P7 + UI "đẹp" trên nền bản 2.
+- **ĐÃ SỬA:** `src/api.js` (P2 `/gift-card` vào `CUA_CONG_KHAI`) · `src/viTien.js` (`ketQuaNhap` theo P6: `da_nhap_truoc` → đã nhận, 409 GIFT_DA_NHAP / GIFT_DA_HUY = lỗi, bỏ cờ chưa rõ; `maHienThe`; `MA_LOI_DON_QUA`)
+  · `src/components/NhapMaQua.jsx` (bỏ ref chưa rõ, câu "số dư mới", câu không số) · `src/pages/ThanhToan.jsx` (P5 câu `gc.loi.<MÃ>` ở mọi chế độ, đúng khoá /admin cả báo giá lẫn đặt đơn)
+  · `src/pages/TheQua.jsx` + `src/giaoDien/the_qua.css` (biểu tượng + nhãn Khuyến mãi, chip, mã che, câu giữ kín) · `src/noiDung/nd/viTien.js` (13 khoá mới / đổi — `doi_chieu_demo.md`).
+  Bài thử `cong_cu/thu_KHQUA1.js`; đột biến `viec/KH-QUA-1/dot_bien.py` (27).
+- **BÀI THỬ:** bài bản 3 ĐỎ trên code bản 2 (40·5 / 144·19) và các ca vòng 1 ĐỎ trên dc6546c (180·5); XANH 55·0 (KHONG_TRINH_DUYET=1) / 185·0 (Chromium); 27/27 đột biến ĐỎ;
+  `--day-du` 85·0 (cả trước và sau sửa vòng 2 — xem dòng kết quả dưới); `SỐ CA cong_cu/thu_KHQUA1.js: 55`.
+- **ĐÃ RÀ K4:** mọi chỗ hiện lỗi `/don` và `/gio/bao-gia` (xuLyLoi mọi chế độ, `canhBao` qua `khoaLoi`, `KhoiNap loi`, `loiGio`, `BangTien` không có dòng quà); không còn `gc.tt.<trạng thái>`, `chuaRo` / `daChuaRo`;
+  `CUA_CONG_KHAI` so khớp nguyên chuỗi (`/gift-card/da-mua`, `/nhap` vẫn gửi phiên — ca P2 Chromium).
+- **CHƯA KIỂM:** POS thật chưa bật QUA-TANG-1 → chưa thử với POS thật (mã HTTP của P5 chưa ghi trong thư POS — App xử lý theo `code`); hợp đồng `/api/kh` chưa ghi trường bản 3 (App dựa bản hẹn `DA_HEN_POS` + thư POS 05.12);
+  /admin thật chưa mở để nhìn ✎ trên câu P5 (bài thử kiểm `data-nd` đúng khoá); trình duyệt Zalo / iPhone chưa thử tay.
+- **GIT:** nhánh `viec/KH-QUA-1`, commit bản 3: 9e8eba8, 9e03ca2, … 9c31f6c (+ hồ sơ); đã push. Không merge, không PR.
+- **BÀI HỌC:** mục dưới.
+
+### Bài học — BẢN 3
+| Sự cố | Ngăn | Lý do / đề xuất |
+|---|---|---|
+| Câu App mới (P5) gắn khoá 🔒 `tt.thongBao` vì bảng tra `KHOA_LOI_APP` không mở rộng; ca §11 chỉ kiểm "khoá có trong danh mục" nên xanh | **KHOÁ** (đã làm trong Phạm vi cho câu P5: ca "gắn ĐÚNG khoá data-nd") · đề xuất KHOÁ chung ngoài Phạm vi | Đề xuất `cong_cu/kiemDanhMuc` / ca §11 chung: với mỗi phần tử `[data-nd]` đang hiện mà khoá có `macDinh` không biến, đòi `textContent === nd(khoa)`; câu App gắn khoá POS → đỏ. Ca đỏ: dc6546c (P5 gắn `tt.thongBao`). |
+| Đổi câu lỗi P5 chỉ ở chế độ quà, sót đường "gửi lại đơn chưa rõ" từ chế độ khác | **NGUYÊN TẮC** (đề xuất `KHUON_LOI.md` K4-mở rộng, ngoài Phạm vi) | "Đã gây: KH-QUA-1 bản 3 vòng 1. Dấu hiệu: nhánh lỗi gác bằng chế độ màn (`cheDoQua`). Chặn: mã lỗi của một LOẠI DÒNG xử lý theo mã ở mọi chế độ; grep mọi chỗ hiện `e.message` của cùng cửa." |
+| Chú thích "POS chưa có mã riêng" còn sót sau khi hành vi đổi; CSS chết `.gc-menh-ic .ico` | **BỎ** | Lỗi một lần, đã sửa; người soát vòng 2 bắt. Đề xuất (ngoài Phạm vi, chat duyệt): bộ kiểm bộ chọn CSS mới phải khớp ít nhất một phần tử khi bài thử chụp màn. |
+| Đột biến không áp được sau khi sửa chuỗi gốc (`VS-qua-bo-da-nhap-truoc`) | **KHOÁ** (có sẵn — `dot_bien.py` báo "KHÔNG ÁP ĐƯỢC" và tính là còn sống) | Đã thêm tham số chọn tên đột biến để chạy lại riêng, khỏi chạy cả 45 phút. |
+| Người gác chặn: `cd` sau `;`/giữa lệnh, `git -C`, vòng `for`, cụm bí mật trong lệnh grep, `$'…'` do `$` trong regex grep | **BỎ** | Luật đã rõ; viết lại lệnh đơn giản theo hướng dẫn. |
+| Stop hook "uncommitted changes" bắn khi `dot_bien.py` đang tạm sửa `src/` | **BỎ** | Kiểm `git status` trước khi commit: không commit tệp đột biến tạm. |
