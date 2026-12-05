@@ -42,6 +42,11 @@ const DS = [
   ['VS-BO-CHU-NGHIENG', [[CS, 'else nghieng = !nghieng;', 'else nghieng = false;']]],
   ['VS-CSS-KHONG-CAN-DEU', [[CSS, '.csrt-p, .csrt-mo{ margin:0 0 10px; text-align:justify; }', '.csrt-p, .csrt-mo{ margin:0 0 10px; text-align:left; }']]],
   ['VS-CSS-NGAY-HIEU-LUC-CAN-TRAI', [[CSS, '.csrt-hieuLuc{ text-align:right;', '.csrt-hieuLuc{ text-align:left;']]],
+  // vòng sửa 1 (/ra-soat): bảng chính sách rời màn, bỏ "Để sau", GET /toi bay trước lệnh ghi, ô đồng ý còn đánh sau khi quay lại
+  ['BV-BANG-CHINH-SACH-ROI-MAN-DANG-KY', [[DN, 'onClick={() => datDocCs(true)}', "onClick={() => window.location.assign('/chinh-sach-rieng-tu')}"]]],
+  ['BV-BO-NUT-DE-SAU', [[MD, `<button type="button" className="ghost-btn" disabled={dang} onClick={deSau} {...ndDau('dy.deSau')}>{nd('dy.deSau')}</button>`, '']]],
+  ['BV-DONG-Y-KHONG-BO-GET-CU', [[MD, '      cuaToi.layMoi();', '']]],
+  ['VS-QUAY-LAI-GIU-O-DONG-Y', [[DN, 'datConLai(0); datDongY(false); };', 'datConLai(0); };']]],
   // A5 — Hỗ trợ
   ['VS-HOTRO-MAT-NHAN-DOC-MAN-HINH', [[HT, 'aria-label={nd(h.ten)}', '']]],
   // C4 — hai nút cùng cỡ
@@ -54,6 +59,11 @@ const TRINH_DUYET = [
   ['BV-DONG-Y-BAM-DUP-GUI-HAI-LAN', [[MD, '    if (ban.current) return;\n', '']], 'khach-cu-bam-dup'],
   ['VS-DE-SAU-KHONG-DANG-XUAT', [[A, 'const deSauDongY = () => { dangXuat(); thay(', 'const deSauDongY = () => { thay(']], 'khach-cu-de-sau'],
   ['VS-O-DONG-Y-KHONG-KHOA-NUT', [[DN, 'const hoanTatDuoc = duDieuKienHoanTat({ ten, xungHo, dongY });', 'const hoanTatDuoc = duDieuKienHoanTat({ ten, xungHo });']], 'dang-ky-390'],
+  ['BV-BO-KIEM-DA-XOA', [[XT, "if (!r || r.da_xoa !== true) throw new Error(nd('loi.chung'));", '']], 'xoa-tk-pos-thieu-da-xoa'],
+  ['VS-NUT-XOA-KHONG-CAN-O-DANH-DAU', [[XT, 'disabled={dang || !hieu || !du} onClick={xoa}', 'disabled={dang || !du} onClick={xoa}']], 'xoa-tk-co-mat-khau-390'],
+  ['VS-404-CHI-TINH-JSON', [[XT, 'tamDong: e.status === 404,', "tamDong: e.status === 404 && e.code === 'KHONG_TIM_THAY',"]], 'xoa-tk-404-trang'],
+  ['VS-CSS-CANH-GIUA-CAT-MAT-TIEU-DE', [[CSS, '.dy-man::before, .dy-man::after, .xtk-xong::before, .xtk-xong::after{ content:""; margin:auto; }', '.dy-man, .xtk-xong{ justify-content:center; }']], 'man-dong-y-man-thap'],
+  ['BV-QUAY-LAI-GIU-O-DONG-Y-TRINH-DUYET', [[DN, 'datConLai(0); datDongY(false); };', 'datConLai(0); };']], 'dang-ky-doi-so'],
   ['VS-HOTRO-DIA-CHI-KHONG-THANH-LINK-BAN-DO', [[HT, 'linkBanDo(', 'linkBanDoSai(']], 'ho-tro-mac-dinh-390'],
 ];
 

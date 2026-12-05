@@ -4,9 +4,8 @@ import { cuaToi, gopToi } from '../duLieuKhach.js';
 import { PHIEN_BAN_CHINH_SACH } from '../chinhSach.js';
 import { nd, ndDau } from '../noiDung/nd.js';
 import Chu from './Chu.jsx';
-import BangNoi from './BangNoi.jsx';
 import { Ico } from './BieuTuong.jsx';
-import { VanBan } from '../pages/ChinhSach.jsx';
+import { BangChinhSach } from '../pages/ChinhSach.jsx';
 import '../giaoDien/chinh_sach.css';
 
 // Màn che toàn trang cho khách cũ / khách quầy tạo hộ chưa đồng ý bản chính sách hiện tại (KH-IOS-WEB-2 C3–C5). App.jsx quyết định HIỆN bằng `canHoiDongY(khach)`.
@@ -22,6 +21,7 @@ export default function ManDongY({ deSau }) {
     try {
       const r = await dongYChinhSach(PHIEN_BAN_CHINH_SACH);
       gopToi(cuaToi, { dong_y_phien_ban: r && Number.isFinite(r.dong_y_phien_ban) ? r.dong_y_phien_ban : PHIEN_BAN_CHINH_SACH });
+      cuaToi.layMoi(); // bỏ lệnh GET /toi đang bay từ TRƯỚC lệnh ghi (bản cũ còn `null` sẽ đè số vừa gộp → màn che hiện lại)
     } catch (e) { datLoi(e.message); } finally { ban.current = false; datDang(false); }
   };
   return (
@@ -33,7 +33,7 @@ export default function ManDongY({ deSau }) {
       <button type="button" className="ghost-btn" disabled={dang} onClick={deSau} {...ndDau('dy.deSau')}>{nd('dy.deSau')}</button>
       <Chu k="dy.deSau.phu" as="div" className="dy-phu" />
       {loi && <div className="nt-state dy-loi" role="alert"><Ico ten="warning" s={16} /><div {...ndDau('dy.loi')}>{loi}</div></div>}
-      {doc && <BangNoi tieuDe={nd('csrt.tieuDe')} dong={() => datDoc(false)}><div className="csrt-bang"><VanBan /></div></BangNoi>}
+      {doc && <BangChinhSach dong={() => datDoc(false)} />}
     </div>
   );
 }

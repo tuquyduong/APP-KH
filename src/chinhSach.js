@@ -49,7 +49,7 @@ function doanDong(dong) {
 export function khoiChinhSach(md) {
   const khoi = [];
   let doan = [];
-  const dong = (s) => doanDong(s);
+  const dong = doanDong;
   const chotDoan = () => { if (doan.length) khoi.push({ loai: 'p', tho: doan, dong: doan.map(dong) }); doan = []; };
   for (const d of String(md || '').replace(/\r/g, '').split('\n')) {
     const h = /^(#{1,2}) (.*)$/.exec(d);

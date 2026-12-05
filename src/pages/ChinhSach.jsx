@@ -2,6 +2,7 @@ import { Fragment } from 'react';
 import { chinhSachHienTai, khoiChinhSach } from '../chinhSach.js';
 import { nd } from '../noiDung/nd.js';
 import Man, { DauManCon } from '../components/Man.jsx';
+import BangNoi from '../components/BangNoi.jsx';
 import '../giaoDien/chinh_sach.css';
 
 // Trang Chính sách riêng tư (KH-IOS-WEB-2 A3): nội dung CỐ ĐỊNH trong mã (chinhSach.js), trình bày kiểu văn bản pháp lý bằng chữ của App.
@@ -17,8 +18,13 @@ function Dong({ doan }) {
   });
 }
 
-export function VanBan({ md }) {
-  const khoi = khoiChinhSach(md === undefined ? chinhSachHienTai() : md);
+/** Bảng nổi đọc chính sách (màn đăng ký, màn đồng ý của khách cũ): không rời màn đang đứng. */
+export function BangChinhSach({ dong }) {
+  return <BangNoi tieuDe={nd('csrt.tieuDe')} dong={dong}><div className="csrt-bang"><VanBan /></div></BangNoi>;
+}
+
+export function VanBan() {
+  const khoi = khoiChinhSach(chinhSachHienTai());
   return (
     <div className="csrt-van">
       {khoi.map((k, i) => {

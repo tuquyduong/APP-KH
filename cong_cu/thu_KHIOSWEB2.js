@@ -117,7 +117,8 @@ if (require.main === module) (async () => {
   });
   const dn = doc('src/pages/DangNhap.jsx');
   k('C1 DangNhap.jsx: ô đồng ý KHÔNG đánh sẵn (useState(false)), chỉ ở bước thongtin; truongThem nhận cờ; xacMinh bước ma không gửi trường', /const \[dongY, datDongY\] = useState\(false\)/.test(dn) && /truongThem\(xungHo, diaChi, dongY\)/.test(dn) && /buoc === 'thongtin' \? truongThem\(/.test(dn) && /type="checkbox" checked=\{dongY\}/.test(dn));
-  k('C1 DangNhap.jsx: bảng nổi chính sách (BangNoi + VanBan) KHÔNG rời màn — không điều hướng, không đánh dấu khi đóng', /<BangNoi tieuDe=\{nd\('csrt\.tieuDe'\)\} dong=\{\(\) => datDocCs\(false\)\}>/.test(dn) && !/window\.location|history\.|di\(taoDuongDan\('chinhsach'/.test(dn) && !/datDongY\(true\)/.test(dn));
+  k('C1 DangNhap.jsx: bảng nổi chính sách (BangChinhSach) KHÔNG rời màn — không điều hướng (location / history / di / thay), không đánh dấu khi đóng; bấm chữ chính sách chỉ mở bảng', /<BangChinhSach dong=\{\(\) => datDocCs\(false\)\} \/>/.test(dn) && /className="dy-lk"[^>]*onClick=\{\(\) => datDocCs\(true\)\}|onClick=\{\(\) => datDocCs\(true\)\}[^>]*className="dy-lk"/.test(dn) && !/location|history\.|\bdi\(|\bthay\(|taoDuongDan\('chinhsach'/.test(dn.replace(/taoDuongDan\('(?!chinhsach)[^)]*\)/g, '')) && !/datDongY\(true\)/.test(dn));
+  k('C1 veBuoc1 (đổi số / quay lại) đặt lại ô đồng ý — người khác có thể ngồi trước máy', /const veBuoc1 = \(\) => \{[^}]*datDongY\(false\)/.test(dn));
 
   // ── A3 đường dẫn ──
   const r1 = DUONG.docDuongDan('/chinh-sach-rieng-tu');
@@ -164,8 +165,8 @@ if (require.main === module) (async () => {
   k('B6 App.jsx: xoá xong = dangXuat() + xoaSdtMay() + cờ daXoa (không viết quy tắc xoá mới); màn "Đã xoá" là lớp phủ của App', /const xoaXongTK = \(\) => \{ dangXuat\(\); xoaSdtMay\(\); datDaXoa\(true\); \}/.test(app) && /\{daXoa && <DaXoaTaiKhoan ve=\{\(\) => datDaXoa\(false\)\} \/>\}/.test(app));
   k('C5 App.jsx: "Để sau" = dangXuat() rồi vào Menu, KHÔNG xoaSdtMay (giữ số máy nhớ)', /const deSauDongY = \(\) => \{ dangXuat\(\); thay\(taoDuongDan\('menu'\)\); \}/.test(app) && !/deSauDongY[^\n]*xoaSdtMay/.test(app));
   const mdy = doc('src/components/ManDongY.jsx');
-  k('C4 ManDongY.jsx: nút chính "Đồng ý và tiếp tục" + nút phụ "Để sau" CÙNG cỡ (ghost-btn ép cùng padding / cỡ chữ), KHÔNG ô đánh dấu, đường dẫn đọc chính sách mở bảng nổi', /dy\.dongY/.test(mdy) && /dy\.deSau/.test(mdy) && !/type="checkbox"/.test(mdy) && /dy\.doc/.test(mdy) && /<BangNoi/.test(mdy) && /\.dy-man \.checkout-btn, \.dy-man \.ghost-btn\{[^}]*min-height:48px[^}]*font-size:14px/.test(docTho('src/giaoDien/chinh_sach.css')));
-  k('C5 ManDongY.jsx: POST /toi/dong-y gửi PHIEN_BAN_CHINH_SACH, ghi số vào bản /toi đang nhớ bằng gopToi (không tải lại App)', /dongYChinhSach\(PHIEN_BAN_CHINH_SACH\)/.test(mdy) && /gopToi\(cuaToi, \{ dong_y_phien_ban:/.test(mdy));
+  k('C4 ManDongY.jsx: nút chính "Đồng ý và tiếp tục" + nút phụ "Để sau" CÙNG cỡ (ghost-btn ép cùng padding / cỡ chữ), KHÔNG ô đánh dấu, đường dẫn đọc chính sách mở bảng nổi', /dy\.dongY/.test(mdy) && /dy\.deSau/.test(mdy) && !/type="checkbox"/.test(mdy) && /dy\.doc/.test(mdy) && /<BangChinhSach dong=\{\(\) => datDoc\(false\)\} \/>/.test(mdy) && /<button type="button" className="ghost-btn"[^>]*onClick=\{deSau\}/.test(mdy) && /\.dy-man \.checkout-btn, \.dy-man \.ghost-btn\{[^}]*min-height:48px[^}]*font-size:14px/.test(docTho('src/giaoDien/chinh_sach.css')));
+  k('C5 ManDongY.jsx: POST /toi/dong-y gửi PHIEN_BAN_CHINH_SACH, ghi số vào bản /toi đang nhớ bằng gopToi (không tải lại App)', /dongYChinhSach\(PHIEN_BAN_CHINH_SACH\)/.test(mdy) && /gopToi\(cuaToi, \{ dong_y_phien_ban:/.test(mdy) && /gopToi\([^\n]*\n\s*cuaToi\.layMoi\(\);/.test(mdy));
 
   // ── C6 / E danh mục + chữ cứng + CSS ──
   k('C6 kiemDanhMuc sạch', ND.kiemDanhMuc(IDX.DANH_MUC).length === 0, ND.kiemDanhMuc(IDX.DANH_MUC).slice(0, 3).join(' | '));
@@ -227,11 +228,15 @@ async function giaPos(ctx, M) {
     if (!M.tok.has(tok)) return json(401, { error: 'Phiên đăng nhập đã hết', code: 'KH_TOKEN_SAI' });
     if (duong === '/toi' && pt === 'GET') return json(200, { success: true, khach: KHACH(M) });
     if (duong === '/gia-han') return json(200, { success: true, token: tok, het_han: '2027-01-30T08:00:00' });
-    if (duong === '/toi/truoc-khi-xoa' && pt === 'GET') return M.xoaTruoc ? json(200, M.xoaTruoc) : loi(404, 'KHONG_TIM_THAY');
+    if (duong === '/toi/truoc-khi-xoa' && pt === 'GET') {
+      if (M.xoa404Html) return r.fulfill({ status: 404, contentType: 'text/html', body: '<!DOCTYPE html><h1>Cannot GET /api/kh/toi/truoc-khi-xoa</h1>' }).catch(() => {});
+      return M.xoaTruoc ? json(200, M.xoaTruoc) : loi(404, 'KHONG_TIM_THAY');
+    }
     if (duong === '/toi/xoa-tai-khoan' && pt === 'POST') {
       if (M.treXoa) await new Promise((x) => setTimeout(x, M.treXoa));
       if (than.xac_nhan !== 'XOA') return loi(400, 'XAC_NHAN_SAI');
       if (M.coMk ? than.mat_khau !== MK : than.ma !== MA) return loi(400, M.coMk ? 'MAT_KHAU_SAI' : 'MA_SAI');
+      if (M.thieuDaXoa) return json(200, { success: true }); // POS trả success mà KHÔNG nói đã xoá (da_xoa) → App không được coi là đã xoá
       M.tok.clear(); M.daXoa = true;
       return json(200, { success: true, da_xoa: true });
     }
@@ -295,7 +300,7 @@ async function trinhDuyet(pw) {
     await t.waitForSelector('#login #ma'); await t.fill('#login #ma', MA);
     await t.locator('#login .checkout-btn', { hasText: 'Xác nhận' }).click();
   };
-  const KHUNG = [360, 390, 430];
+  const KHUNG = [360, 390, 430, 768];
 
   // ── C1 / C2: đăng ký — ô đồng ý ──
   for (const rong of KHUNG) {
@@ -569,7 +574,40 @@ async function trinhDuyet(pw) {
       k(`B3 chan = ${chan} → hiện lý do, KHÔNG phần xác nhận (không ô đánh dấu, mật khẩu, nút xoá)`, (await chu(t, '#xoatk')).includes(cau) && (await dem(t, '#xoatk input')) === 0 && (await dem(t, '#xoatk .xtk-nut')) === 0 && goiCua(M, '/toi/xoa-tai-khoan').length === 0, await chu(t, '#xoatk'));
     });
   }
-  them('xoa-tk-che-do-khach', { rong: 390, dn: false }, {}, async ({ t }) => {
+  them('xoa-tk-404-trang-may-chu', { rong: 390 }, { xoa404Html: true }, async ({ t, M }) => {
+    await toXoa(t);
+    await doiChu(t, '#xoatk', /đang tạm đóng/);
+    k('B1 POS chưa gộp mà trả 404 KHÔNG phải JSON (trang của máy chủ) → vẫn khối "đang tạm đóng" + nút Hỗ trợ, không câu lỗi kỹ thuật', (await dem(t, '#xoatk .xtk-nut')) === 0 && (await dem(t, '#xoatk button:has-text("Hỗ trợ")')) === 1 && !/Cannot GET/.test(await chu(t, '#xoatk')) && goiCua(M, '/toi/truoc-khi-xoa', 'GET').length >= 1);
+  });
+  them('xoa-tk-pos-thieu-da-xoa', { rong: 390 }, { coMk: true, xoaTruoc: XOA_RONG, thieuDaXoa: true }, async ({ t, M }) => {
+    await toXoa(t);
+    await doiChu(t, '#xoatk', /không còn số dư/);
+    await t.locator('#xoatk label.xtk-hieu input').check(); await t.locator('#xoatk #xtk-mat-khau').fill(MK);
+    await t.locator('#xoatk .xtk-nut').click();
+    await doi(t, async () => goiCua(M, '/toi/xoa-tai-khoan').length === 1);
+    await doiChu(t, '#xoatk .xtk-loi', /./);
+    k('B6 POS trả success nhưng KHÔNG da_xoa:true → App KHÔNG đăng xuất, KHÔNG màn "Đã xoá"; hiện câu lỗi chung, vẫn có token', (await dem(t, '.xtk-xong')) === 0 && (await kho(t, 'kh_token')) === 'tok-A' && (await dem(t, '#xoatk .xtk-nut')) === 1);
+  });
+  them('dang-ky-doi-so-dat-lai-o', { dn: false, rong: 390 }, { moi: true, coMk: false }, async ({ t }) => {
+    await mo(t, '/dangnhap');
+    await t.waitForSelector('#login #sdt'); await t.fill('#login #sdt', SDT);
+    await quaMa(t);
+    await t.waitForSelector('#login #ten');
+    await t.locator('#login label.dy-o input').check();
+    await t.locator('#login .otp-re b', { hasText: 'Quay lại' }).click();
+    await t.waitForSelector('#login #sdt');
+    await quaMa(t);
+    await t.waitForSelector('#login #ten');
+    k('C1 đã đánh ô → bấm Quay lại → vào lại bước thông tin: ô đồng ý TRỐNG và nút Hoàn tất mờ (không "nhớ" lần đánh của người trước)', !(await t.locator('#login label.dy-o input').isChecked()) && await t.locator('#login .checkout-btn', { hasText: 'Hoàn tất' }).isDisabled());
+  });
+  them('man-dong-y-man-thap-chu-to', { rong: 360 }, { dongY: null }, async ({ t }) => {
+    await t.setViewportSize({ width: 360, height: 300 });
+    await mo(t, '/trangchu');
+    await t.waitForSelector('.dy-man');
+    const o = await t.evaluate(() => { const m = document.querySelector('.dy-man'), h = document.querySelector('.dy-man h1').getBoundingClientRect(), mr = m.getBoundingClientRect(); m.scrollTop = m.scrollHeight; const n = document.querySelector('.dy-man .ghost-btn').getBoundingClientRect(), p = document.querySelector('.dy-phu').getBoundingClientRect(); return { cao: m.scrollHeight > m.clientHeight, dauTren: h.top >= mr.top - 0.5, cuoiDuoi: p.bottom <= mr.bottom + 1 && n.top >= mr.top }; });
+    k('C4 màn thấp / chữ to: nội dung cao hơn màn → tiêu đề KHÔNG bị cắt phía trên (đầu màn thấy được), cuộn xuống thấy hết nút "Để sau" + dòng nhỏ', o.cao && o.dauTren && o.cuoiDuoi, JSON.stringify(o));
+  });
+  them('xoa-tk-che-do-khach',{ rong: 390, dn: false }, {}, async ({ t }) => {
     await mo(t, '/taikhoan/xoa');
     k('B1 chưa đăng nhập mở /taikhoan/xoa → màn Đăng nhập (đi tiếp sau khi đăng nhập), không lộ màn xoá', await doi(t, async () => /^\/dangnhap/.test(url(t))) && (await dem(t, '#xoatk')) === 0, url(t));
   });

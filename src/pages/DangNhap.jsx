@@ -10,8 +10,7 @@ import Man from '../components/Man.jsx';
 import { Ico } from '../components/BieuTuong.jsx';
 import { bam } from '../components/bam.js';
 import { dungGiuBack } from '../components/PinBatBuoc.jsx';
-import BangNoi from '../components/BangNoi.jsx';
-import { VanBan } from './ChinhSach.jsx';
+import { BangChinhSach } from './ChinhSach.jsx';
 import '../giaoDien/chinh_sach.css';
 
 /** Ô mật khẩu + nút "Hiện" / "Ẩn" (KH-MK-1). `ac` = loại tự điền: current-password (đăng nhập) · new-password (tạo / đổi) — iPhone / Android tự điền, Face ID.
@@ -128,7 +127,7 @@ export default function DangNhap({ khiXong, dong, coMaHoaDon }) {
     xong(r.token, khachTam.current);
   });
 
-  const veBuoc1 = () => { datBuoc('mk'); datMa(''); datLoi(''); datHetHan(false); datConLai(0); };
+  const veBuoc1 = () => { datBuoc('mk'); datMa(''); datLoi(''); datHetHan(false); datConLai(0); datDongY(false); }; // đổi số = người khác có thể ngồi trước máy: ô đồng ý đánh lại từ đầu
   const khongPhai = () => { xoaSdtMay(); datSdtNho(''); datSdt(''); datMk(''); datLoi(''); };
   const choGuiLai = hetHan || conLai <= 0;
   const hoanTatDuoc = duDieuKienHoanTat({ ten, xungHo, dongY });
@@ -234,7 +233,7 @@ export default function DangNhap({ khiXong, dong, coMaHoaDon }) {
         )}
         {loi && <div className="nt-state" role="alert"><Ico ten="warning" s={16} /><div {...ndDau('dn.loi')}>{loi}</div></div>}
       </form>
-      {docCs && <BangNoi tieuDe={nd('csrt.tieuDe')} dong={() => datDocCs(false)}><div className="csrt-bang"><VanBan /></div></BangNoi>}
+      {docCs && <BangChinhSach dong={() => datDocCs(false)} />}
     </Man>
   );
 }

@@ -94,7 +94,7 @@ export default function XoaTaiKhoan({ lui, moHoTro, xoaXong }) {
     datTai((t) => ({ ...t, loi: '', dangTai: true }));
     layTruocKhiXoa().then(
       (dl) => datTai({ dl, loi: '', tamDong: false, dangTai: false }),
-      (e) => datTai({ dl: null, loi: e.message, tamDong: e.status === 404 && e.code === 'KHONG_TIM_THAY', dangTai: false }),
+      (e) => datTai({ dl: null, loi: e.message, tamDong: e.status === 404, // POS chưa có cửa: 404 JSON (KHONG_TIM_THAY) hoặc 404 trang của máy chủ — đều là "chưa mở" dangTai: false }),
     );
   }, []);
   useEffect(() => { taiLai(); }, [taiLai]);
