@@ -38,7 +38,7 @@ DOT_BIEN = [
     ('VS-qua-menh-gia-cu', THANHTOAN, "import { layMenhGia } from './TheQua.jsx';", "import { cuaTheQua } from './TheQua.jsx';\nconst layMenhGia = () => Promise.resolve(cuaTheQua.kho.lay().dl || cuaTheQua.lay());", True),
     # Phiếu bản 3 (P2, P5, P6, UI)
     ('VS-qua-da-nhap-cua-minh', VITIEN, "  if (MA_LOI_QUA.includes(e.code))", "  if (e.code === 'GIFT_DA_NHAP') return { loai: 'da_nhan', vao: null, soDu: null };\n  if (MA_LOI_QUA.includes(e.code))", False),
-    ('VS-qua-bo-da-nhap-truoc', VITIEN, "r.da_nhap_truoc === true || vao === null ? 'da_nhan'", "vao === null ? 'da_nhan'", False),
+    ('VS-qua-bo-da-nhap-truoc', VITIEN, "r.da_nhap_truoc === true ? 'da_nhan'", "vao === null ? 'da_nhan'", False),
     ('VS-qua-da-huy', VITIEN, "'GIFT_DA_NHAP', 'GIFT_DA_HUY', 'GIFT_HET_HAN'", "'GIFT_DA_NHAP', 'GIFT_HET_HAN'", False),
     ('BV-qua-cong-khai', 'src/api.js', "'/giao/cai-dat', '/gift-card'];", "'/giao/cai-dat'];", False),
     ('BV-qua-loi-don', THANHTOAN, "const chuLoiQua = (ma, chu) => (MA_LOI_DON_QUA.includes(ma) ? nd(`gc.loi.${ma}`) : chu);", "const chuLoiQua = (ma, chu) => chu;", True),
@@ -62,7 +62,10 @@ def chay_thu(trinh_duyet):
 
 def main():
     xanh = []
+    chon = sys.argv[1:]  # tuỳ chọn: chỉ chạy các tên đột biến đưa vào
     for ten, tep, cu, moi, trinh_duyet in DOT_BIEN:
+        if chon and ten not in chon:
+            continue
         with open(tep, encoding='utf8') as f:
             goc = f.read()
         if goc.count(cu) != 1:
