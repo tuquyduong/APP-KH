@@ -13,7 +13,7 @@ const NHAP = fs.mkdtempSync(path.join(require('os').tmpdir(), 'dot-bien-kh-vi-2b
 for (const d of ['src', 'cong_cu', 'thiet_ke', 'public', 'package.json', 'index.html']) fs.cpSync(path.join(GOC, d), path.join(NHAP, d), { recursive: true });
 fs.symlinkSync(path.join(GOC, 'node_modules'), path.join(NHAP, 'node_modules'));
 
-const DD = 'src/datDon.js', T = 'src/pages/ThanhToan.jsx', TD = 'src/pages/TheoDoiDon.jsx', DJ = 'src/pages/Don.jsx', V = 'src/noiDung/nd/viTien.js', M = 'src/noiDung/manNhom.js', C = 'src/kiemKhop/canTuPos.js';
+const DD = 'src/datDon.js', T = 'src/pages/ThanhToan.jsx', TD = 'src/pages/TheoDoiDon.jsx', DJ = 'src/pages/Don.jsx', V = 'src/noiDung/nd/viTien.js', M = 'src/noiDung/manNhom.js';
 const DS = [
   // 4 đột biến phiếu K2
   ['VS-HIEN-KHI-TRA-QR', [[T, "cachTra !== 'qr' && bg.quaDung > 0", 'bg.quaDung > 0']]],
@@ -32,7 +32,6 @@ const DS = [
   ['VS-CHI-TIET-CHEP-QUY-TAC', [[DJ, 'docSoQua(don.tra_qua_chao_mung) > 0', 'don.tra_qua_chao_mung > 0']]],
   ['BV-KHONG-GAN-MAN-NHOM-DON', [[M, "don: ['Đơn hàng', 'Quà chào mừng ở đơn'],", "don: ['Đơn hàng'],"]]],
   ['BV-KHONG-CO-KHOA-HIEN', [[V, "  hien('hien.don.qua', 'dòng Quà chào mừng ở Thanh toán, Theo dõi đơn, Chi tiết đơn', QD),\n", '']]],
-  ['BV-CAN-TU-POS-DA-CO', [[C, "khi: T, co: false, moi: true, viec_pos: 'VI-QUA-2' }", "khi: T, co: true, moi: true, viec_pos: 'VI-QUA-2' }"]]],
 ];
 const TRINH_DUYET = [
   ['VS-HIEN-THEO-BAO-GIA-DON', [[TD, "{don.traQua > 0 && ndHien('hien.don.qua') && <div className=\"card the-tong\"><div className=\"summary-row\"><Chu k=\"vt.qua.daTra\" /><span {...ndDau('td.tien')}>{dinhDangGia(don.traQua)}", "{don.tong > 0 && ndHien('hien.don.qua') && <div className=\"card the-tong\"><div className=\"summary-row\"><Chu k=\"vt.qua.daTra\" /><span {...ndDau('td.tien')}>{dinhDangGia(20000)}"]]],

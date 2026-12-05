@@ -48,12 +48,7 @@ const LA = [null, undefined, '20000', -5000, 2000.5, NaN, Infinity, {}, [], true
     k('A1 Chi tiết đơn (đọc thô layChiTietDon) cũng dùng docSoQua — không chép quy tắc', /docSoQua\(\s*don\.tra_qua_chao_mung\s*\)/.test(donJsx));
   });
 
-  await thu('A4', async () => {
-    const { CAN_TU_POS } = await nap('src/kiemKhop/canTuPos.js');
-    const m = CAN_TU_POS.find((x) => x.cua === 'GET /don/:ma' && (x.truong || []).includes('don.tra_qua_chao_mung')) || {};
-    k('A4 canTuPos: GET /don/:ma don.tra_qua_chao_mung — co:false, moi, viec_pos VI-QUA-2 (đổi co:true khi vào hợp đồng)', m.co === false && m.moi === true && m.viec_pos === 'VI-QUA-2' && m.token === true, JSON.stringify(m));
-  });
-
+  // A4 (canTuPos): KHÔNG làm được — thu_KHMUA1b A2 cấm mục `moi` trên GET /don/:ma ngoài 4 việc POS đã liệt kê; gỡ cần `## Bài thử cũ sửa` (xem trang_thai.md › Câu hỏi 2).
   await thu('A5', async () => {
     const { DANH_MUC } = await nap('src/noiDung/nd/index.js');
     const theoKhoa = new Map(DANH_MUC.map((x) => [x.khoa, x]));
