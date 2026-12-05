@@ -4,7 +4,7 @@ import { dungTai } from '../dungTai.js';
 import { hienCua, taoCua } from '../duLieuKhach.js';
 import { dungKho } from '../kho.js';
 import { dinhDangGia, dinhDangNgay } from '../dinhDang.js';
-import { chiaSeQua, docTheDaMua, linkNhanQua, menhGiaDs } from '../viTien.js';
+import { chiaSeQua, docTheDaMua, linkNhanQua, maHienThe, menhGiaDs } from '../viTien.js';
 import { nd, ndDau, ndHien } from '../noiDung/nd.js';
 import Chu from '../components/Chu.jsx';
 import Man, { DauManCon } from '../components/Man.jsx';
@@ -42,8 +42,8 @@ function TheDaMua() {
       {t.dangTai && <div className="khung-tai" aria-busy="true" />}
       {t.loi && <KhungLoi loi={t.loi} thuLai={t.taiLai} />}
       {t.dl && !ds.length && <Chu k="gc.daMua.rong" as="div" className="empty-note" />}
+      {ds.length > 0 && <Chu k="gc.daMua.giuKin" as="div" className="gc-giu-kin" />}
       {ds.map((x, i) => {
-        const tt = x.trangThai ? nd(`gc.tt.${x.trangThai}`) : '';
         const cho = x.trangThai === 'chua_nhap';
         return (
           <div key={`${i}|${x.ma}`}>
@@ -51,11 +51,16 @@ function TheDaMua() {
               <div className="ic"><Med ten="gift" s={44} /></div>
               <div className="info">
                 <div className="t" {...ndDau('gc.the.t')}>{nd('gc.the.t', { menh: dinhDangGia(x.menhGia) })}</div>
-                <div className="gc-ma" {...pos}>{x.ma}</div>
-                <div className="d" {...ndDau('gc.the.mua')}>{nd('gc.the.mua', { ngay: ngay(x.muaLuc), trangThai: tt })}</div>
-                {cho && x.hetHan && <div className="d" {...ndDau('gc.the.han')}>{nd('gc.the.han', { ngay: ngay(x.hetHan) })}</div>}
+                <div className="gc-ma" {...pos}>{maHienThe(x.ma, x.trangThai)}</div>
+                <div className="d">
+                  <span {...ndDau('gc.the.mua')}>{nd('gc.the.mua', { ngay: ngay(x.muaLuc) })}</span>
+                  {cho && x.hetHan && <span {...ndDau('gc.the.han')}>{' · '}{nd('gc.the.han', { ngay: ngay(x.hetHan) })}</span>}
+                </div>
               </div>
-              {cho && <Chu k="gc.chiaSe" as="button" type="button" className="gc-chia" onClick={() => chiaSe(x, i)} />}
+              <div className="gc-ben">
+                {x.trangThai && <Chu k={`gc.chip.${x.trangThai}`} className={`gc-chip${cho ? '' : ' xam'}`} />}
+                {cho && <Chu k="gc.chiaSe" as="button" type="button" className="gc-chia" onClick={() => chiaSe(x, i)} />}
+              </div>
             </div>
             {chia && chia.i === i && chia.kq === 'da_chep' && <Chu k="gc.chiaSe.daChep" as="div" className="gc-tb ok" />}
             {chia && chia.i === i && chia.kq === 'tu_chep' && (
@@ -91,9 +96,12 @@ export default function TheQua({ dangNhap, lui, mua, veVi }) {
           <div className="sec-head" style={{ marginTop: 0 }}><Chu k="gc.chon" as="h2" /></div>
           <div className="denom-grid" role="radiogroup" aria-label={nd('gc.chon')}>
             {mg.ds.map((x) => {
-              const kSo = x.vao === x.tra ? 'gc.menh.so' : 'gc.menh.khuyenMai';
+              const km = x.vao > x.tra;
+              const kSo = km ? 'gc.menh.khuyenMai' : 'gc.menh.so';
               return (
                 <button type="button" key={x.ma} className={`denom-opt${x.ma === chon ? ' active' : ''}`} role="radio" aria-checked={x.ma === chon} onClick={() => datChon(x.ma)}>
+                  {km && <Chu k="gc.menh.km" className="pill gc-km" />}
+                  <span className="gc-menh-ic"><Med ten="gift" s={28} /></span>
                   <span {...pos}>{x.ten}</span>
                   <small {...ndDau(kSo)}>{nd(kSo, { tra: dinhDangGia(x.tra), vao: dinhDangGia(x.vao) })}</small>
                 </button>

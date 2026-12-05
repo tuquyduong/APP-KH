@@ -6,7 +6,7 @@ import { khoGioHoatDong } from '../gioHoatDong.js';
 import { dinhDangGia } from '../dinhDang.js';
 import { duocThanhToan, laNap, laQua, laThe, trangThaiDong } from '../gio.js';
 import { toppingCua } from '../menuLoc.js';
-import { goiNapDs, menhGiaDs } from '../viTien.js';
+import { MA_LOI_DON_QUA, goiNapDs, menhGiaDs } from '../viTien.js';
 import { layMenhGia } from './TheQua.jsx';
 import { dungGia } from '../heThong.js';
 import { tenDongThe, khoaDongThe } from '../giaHang.js';
@@ -157,7 +157,7 @@ export default function ThanhToan({ gio: gioCa, the, nap, qua, ds, maGiam, vouch
     }
     // Thẻ quà: POS chưa có mã lỗi riêng (P5) → 4xx CÓ code chưa xử lý ở trên = POS từ chối đơn này: khoá nút + nút "Về Thẻ quà tặng" (kế hoạch mục 5 ý 8).
     // Đặt SAU các mã đã biết (giá đổi, quá nhiều lần, ngoài giờ, món) và TRƯỚC PIN / ví (đơn quà chỉ QR — không mời đặt PIN).
-    if (cheDoQua && e.status >= 400 && e.status < 500 && e.code) { datMonLoi(true); datThongBao(e.message); return; }
+    if (cheDoQua && e.status >= 400 && e.status < 500 && e.code) { datMonLoi(true); datThongBao(chuLoiQua(e.code, e.message)); return; }
     if (e.code === 'CHUA_CO_PIN') datCanPin(true);
     if (e.code === 'CACH_KHONG_KHOP') toi.taiLai(); // số dư mới đủ → công tắc đang bật tự thành trả ví
     datThongBao(e.message);
@@ -270,7 +270,7 @@ export default function ThanhToan({ gio: gioCa, the, nap, qua, ds, maGiam, vouch
         </>
       )}
       {cheDoNap ? <KhoiNap goi={nap && goiCua(nap)} bg={bg} loi={loi} khongBan={khongBan} loiGoi={khoGoi.loi} thuLai={khoGoi.tai} canhBao={canhBao} />
-      : cheDoQua ? <KhoiNap tt="gc" goi={qua && quaCua(qua)} bg={bg} loi={loi} khongBan={khongBan} loiGoi={mg.loi} thuLai={mg.tai} canhBao={canhBao} />
+      : cheDoQua ? <KhoiNap tt="gc" goi={qua && quaCua(qua)} bg={bg} loi={loi && chuLoiQua(loiMa, loi)} khongBan={khongBan} loiGoi={mg.loi} thuLai={mg.tai} canhBao={canhBao} />
       : cheDoThe ? <KhoiThe the={the} dsHang={dsHang} bg={bg} khongBan={khongBan} canhBao={canhBao} /> : (
         <>
         <div className="sec-head" style={chuaRo || donKhac || donCho ? undefined : { marginTop: 0 }}><Chu k="tt.nhan.tieuDe" as="h2" /></div>
@@ -367,6 +367,8 @@ function dungLayMoi(lay, can) {
   useEffect(() => { if (can) tai(); }, [can]);
   return { ...s, tai };
 }
+// P5: mã lỗi riêng của dòng thẻ quà (báo giá / đặt đơn) → câu sửa được ở /admin; mã khác → lời POS nguyên văn.
+const chuLoiQua = (ma, chu) => (MA_LOI_DON_QUA.includes(ma) ? nd(`gc.loi.${ma}`) : chu);
 const khoaTt = (tt, ...x) => [tt, 'tt', ...x].join('.'); // khoá chữ của khối nạp / thẻ quà (tt = 'nap' | 'gc')
 function KhoiNap({ tt = 'nap', goi, bg, loi, khongBan, loiGoi, thuLai, canhBao }) {
   const k = (...x) => khoaTt(tt, ...x);

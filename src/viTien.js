@@ -55,7 +55,7 @@ export function docTheDaMua(dl) {
   }));
 }
 
-/** Mã khách gõ / mã trên link: cắt khoảng trắng, giữ nguyên chữ (POS chưa chốt dạng — P3); sai dạng → ''. */
+/** Mã khách gõ / mã trên link: bỏ khoảng trắng, giữ nguyên chữ (P3: POS tự bỏ khoảng trắng / gạch, không phân biệt hoa thường); sai dạng → ''. */
 export function chuanHoaMaQua(s) {
   const ma = typeof s === 'string' ? s.replace(/\s+/g, '') : ''; // mã dán từ tin nhắn hay có dấu cách giữa nhóm ("ABCD EFGH") → bỏ hết khoảng trắng
   return /^[A-Za-z0-9-]{4,64}$/.test(ma) ? ma : '';
@@ -77,15 +77,28 @@ export async function chiaSeQua({ chu, url }, nav = globalThis.navigator) {
   try { await n.clipboard.writeText(`${chu} ${url}`); return 'da_chep'; } catch { return 'tu_chep'; }
 }
 
-export const MA_LOI_QUA = ['GIFT_KHONG_CO', 'GIFT_DA_NHAP', 'GIFT_HET_HAN', 'QUA_NHIEU_LAN'];
+/** Mã thẻ ở "Thẻ đã mua": chưa ai nhận → đủ (để chia sẻ); đã nhận / hết hạn / huỷ → che, chỉ giữ 4 ký tự cuối (phiếu bản 3 — UI). */
+export function maHienThe(ma, trangThai) {
+  if (trangThai === 'chua_nhap') return ma;
+  const kyTu = chuoi(ma).replace(/[^A-Za-z0-9]/g, '');
+  return `••••-••••-${kyTu.slice(-4)}`;
+}
+
+export const MA_LOI_QUA = ['GIFT_KHONG_CO', 'GIFT_DA_NHAP', 'GIFT_DA_HUY', 'GIFT_HET_HAN', 'QUA_NHIEU_LAN'];
+/** Mã lỗi riêng của dòng thẻ quà ở /gio/bao-gia và /don (P5) — câu riêng gc.loi.<MÃ>, khoá nút đặt + nút "Về Thẻ quà tặng". */
+export const MA_LOI_DON_QUA = ['GIFT_KHONG_BAN', 'GIFT_KM_HET_LUOT', 'GIFT_TRA_TIEN_THAT'];
 /**
- * Kết quả một lần `POST /gift-card/nhap` (`r` trả lời, `e` lỗi, `daChuaRo` = lần trước của CHÍNH khối này với CÙNG mã là "chưa rõ") — phiếu mục 3–4:
- * { loai: 'xong', vao, soDu } · { loai: 'da_nhan' } (GIFT_DA_NHAP sau lần chưa rõ, hoặc 200 thiếu vao_tk — không ghi số tiền) · { loai: 'chua_ro' }
- * (mất mạng, 5xx, 4xx không mã, 200 thiếu success — KHÔNG tự gửi lại) · { loai: 'loi', khoa } (4 mã bản hẹn) · { loai: 'loi', chu } (lỗi khác: lời POS).
+ * Kết quả một lần `POST /gift-card/nhap` (`r` trả lời, `e` lỗi) — phiếu bản 3 P6:
+ * { loai: 'xong', vao, soDu } · { loai: 'da_nhan', vao, soDu } (200 `da_nhap_truoc: true` — CHÍNH khách nhập lại, POS không cộng lần hai; hoặc 200 thiếu vao_tk)
+ * · { loai: 'chua_ro' } (mất mạng, 5xx, 4xx không mã, 200 thiếu success — KHÔNG tự gửi lại; bấm lại → POS trả 200 da_nhap_truoc nếu lần trước đã vào)
+ * · { loai: 'loi', khoa } (mã bản hẹn; 409 GIFT_DA_NHAP = NGƯỜI KHÁC đã nhập) · { loai: 'loi', chu } (lỗi khác: lời POS). vao / soDu null khi POS không trả số.
  */
-export function ketQuaNhap(r, e, daChuaRo) {
-  if (!e) return r && r.success === true ? (soNguyen(r.vao_tk) ? { loai: 'xong', vao: r.vao_tk, soDu: soNguyen(r.so_du_vi) ? r.so_du_vi : null } : { loai: 'da_nhan' }) : { loai: 'chua_ro' };
-  if (e.code === 'GIFT_DA_NHAP' && daChuaRo) return { loai: 'da_nhan' };
+export function ketQuaNhap(r, e) {
+  if (!e) {
+    if (!r || r.success !== true) return { loai: 'chua_ro' };
+    const vao = soNguyen(r.vao_tk) ? r.vao_tk : null, soDu = soNguyen(r.so_du_vi) ? r.so_du_vi : null;
+    return { loai: r.da_nhap_truoc === true || vao === null ? 'da_nhan' : 'xong', vao, soDu };
+  }
   if (MA_LOI_QUA.includes(e.code)) return { loai: 'loi', khoa: `gc.loi.${e.code}` };
   if (!e.status || e.status >= 500 || !e.code) return { loai: 'chua_ro' };
   return { loai: 'loi', chu: e.message };

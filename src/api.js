@@ -33,7 +33,7 @@ function loiApi(status, code, error, duLieu = null) {
 }
 
 // Cửa công khai của hợp đồng v2 (token: không): không gửi kèm phiên, nên phiên hết hạn không bị xoá oan vì chúng.
-const CUA_CONG_KHAI = ['/hang', '/gio-vang', '/gio-hoat-dong', '/chuong-trinh', '/quang-cao', '/goi-nap', '/giao/cai-dat'];
+const CUA_CONG_KHAI = ['/hang', '/gio-vang', '/gio-hoat-dong', '/chuong-trinh', '/quang-cao', '/goi-nap', '/giao/cai-dat', '/gift-card'];
 // Cửa không bắt token nhưng CÓ token thì POS trả thêm phần riêng (KH-DOI-1: /kho-qua) — vẫn gửi token; 401 ở đây KHÔNG thoát phiên (màn tự báo lỗi;
 // phiên hết thật thì /diem gọi cùng lúc ở màn đó đẩy ra đăng nhập theo đường chung).
 const CUA_401_GIU_PHIEN = ['/kho-qua'];
@@ -119,8 +119,8 @@ export const layQuangCao = () => goi('GET', '/quang-cao'); // v16 QC-APP-1 — k
 export const layGioHoatDong = () => goi('GET', '/gio-hoat-dong');
 export const layGoiNap = () => goi('GET', '/goi-nap'); // v17 KH-NAP-1 — không token (CUA_CONG_KHAI): gói nạp đang bật, thứ tự quầy
 export const layVi = (trang) => goi('GET', `/vi?trang=${trang}`); // v17 KH-NAP-1 — lịch sử tài khoản của chính khách (20 dòng / trang)
-// Thẻ quà tặng (KH-QUA-1 — bản hẹn POS QUA-TANG-1, thư 04.12 mục 1.3a; DA_HEN_POS). /gift-card gửi token khi có (bản hẹn không ghi — đúng cả hai cách).
-export const layTheQua = () => goi('GET', '/gift-card');
+// Thẻ quà tặng (KH-QUA-1 — bản hẹn POS QUA-TANG-1, thư 04.12 mục 1.3a + thư 05.12 P2; DA_HEN_POS).
+export const layTheQua = () => goi('GET', '/gift-card'); // không token (CUA_CONG_KHAI — P2): vãng lai xem mệnh giá, không bị coi là hết phiên
 export const layTheDaMua = () => goi('GET', '/gift-card/da-mua');
 export const nhapTheQua = (ma) => goi('POST', '/gift-card/nhap', { ma });
 export const layToi = () => goi('GET', '/toi');
