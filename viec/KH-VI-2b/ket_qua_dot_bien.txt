@@ -1,6 +1,3 @@
-KH-VI-2b — kết quả `node viec/KH-VI-2b/dot_bien_tay.js` (chạy ở máy làm việc có Chromium, sau vòng sửa 1 của /ra-soat)
-Chế độ cổng = KHONG_TRINH_DUYET=1 (đúng cách GitHub chạy); chế độ Chromium = có Playwright.
-
 ✓ ĐỐI CHỨNG XANH (cổng)  (18 đạt · 0 hỏng)
 ✓ ĐỐI CHỨNG XANH (Chromium)  (103 đạt · 0 hỏng)
 ✓ CHỈ BẮT Ở CHROMIUM VS-HIEN-KHI-TRA-QR  (100 đạt · 3 hỏng)
@@ -21,6 +18,8 @@ Chế độ cổng = KHONG_TRINH_DUYET=1 (đúng cách GitHub chạy); chế đ�
 ✓ BẮT Ở CỔNG         BV-KHONG-GAN-MAN-NHOM-DON  (17 đạt · 1 hỏng)
 ✓ BẮT Ở CỔNG         BV-KHONG-CO-KHOA-HIEN  (15 đạt · 3 hỏng)
 ✓ CHỈ BẮT Ở CHROMIUM VS-HIEN-THEO-BAO-GIA-DON  (94 đạt · 9 hỏng)
+✓ CHỈ BẮT Ở CHROMIUM BV-BO-TO-HOA-DON-O-THEO-DOI-DON  (101 đạt · 2 hỏng)
+✓ CHỈ BẮT Ở CHROMIUM BV-BO-TO-HOA-DON-O-CHI-TIET-DON  (101 đạt · 2 hỏng)
 ✓ CHỈ BẮT Ở CHROMIUM VS-HIEN-DAU-CONG  (102 đạt · 1 hỏng)
 ✓ CHỈ BẮT Ở CHROMIUM VS-LAY-SO-BAO-GIA-VE-DON  (102 đạt · 1 hỏng)
-BẮT Ở CỔNG 14 · CHỈ BẮT Ở CHROMIUM 6 · SÓT 0
+BẮT Ở CỔNG 14 · CHỈ BẮT Ở CHROMIUM 8 · SÓT 0

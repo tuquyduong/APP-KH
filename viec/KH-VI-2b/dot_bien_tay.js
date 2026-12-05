@@ -76,4 +76,5 @@ for (const [ten, sua] of DS) {
   if (b && b.status !== 0) { chiTd++; console.log(`✓ CHỈ BẮT Ở CHROMIUM ${ten}  (${dongCuoi(b)})`); } else { sot++; console.log(`✗ SÓT                ${ten}  (${b ? dongCuoi(b) : '?'})`); }
 }
 console.log(`BẮT Ở CỔNG ${cong} · CHỈ BẮT Ở CHROMIUM ${chiTd} · SÓT ${sot}`);
+fs.rmSync(NHAP, { recursive: true, force: true }); // dọn bản chép (node_modules chỉ là liên kết — rmSync gỡ liên kết, không xoá thư viện thật)
 process.exit(sot ? 1 : 0);

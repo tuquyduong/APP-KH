@@ -29,8 +29,9 @@
 - Điều kiện vẽ dòng quà ở Thanh toán không loại `cheDoThe`: trang mua thẻ luôn `cachTra = 'qr'` (`dungViCho`) nên không vẽ; nếu POS sau này cho trả thẻ bằng tài khoản thì dòng tự hiện đúng số POS trả (đơn thẻ / nạp POS hiện hẹn trả 0 — App không tự đoán loại đơn).
 - Ở Theo dõi đơn dòng quà nằm SAU nhánh chào mừng / Đã nạp / tờ hoá đơn POS: nếu POS in dòng quà ngay trong `hoa_don[]` thì App vẽ trùng — chưa có căn cứ (bản hẹn không nói); bài thử khoá cả hai cách (có / không tờ hoá đơn).
 
-## Bảng chỗ vá → đột biến (`dot_bien_tay.js`: 20 đột biến; kết quả đủ ở `ket_qua_dot_bien.txt` — 14 bắt ở CỔNG (KHONG_TRINH_DUYET=1), 6 CHỈ bắt với Chromium, 0 sót; đối chứng xanh cả hai chế độ)
-Phần vẽ màn (có / không dòng ở đúng cách trả, ở từng màn, đúng số, đúng dấu) chỉ thử được bằng Chromium thật → cổng GitHub KHÔNG bắt 6 đột biến đánh dấu (C) — hợp CLAUDE.md §9, đã ghi ở CHƯA KIỂM.
+## Bảng chỗ vá → đột biến (`dot_bien_tay.js`: 22 đột biến; kết quả đủ ở `ket_qua_dot_bien.txt` — 14 bắt ở CỔNG (KHONG_TRINH_DUYET=1), 8 CHỈ bắt với Chromium, 0 sót; đối chứng xanh cả hai chế độ)
+Phần vẽ màn (có / không dòng ở đúng cách trả, ở từng màn, đúng số, đúng dấu, tờ hoá đơn POS còn vẽ) chỉ thử được bằng Chromium thật → cổng GitHub KHÔNG bắt 8 đột biến đánh dấu (C) — hợp CLAUDE.md §9, ghi ở CHƯA KIỂM.
+Lưu ý trung thực: 3 đột biến `BV-BO-CONG-TAC-*` "bắt ở cổng" thực chất do bài đọc nguồn (regex), không phải ca hành vi; ca hành vi tắt công tắc chạy ở Chromium (soát vòng 2 đã thử riêng: bỏ `ndHien` ở 3 màn → 3 ca hỏng).
 | Chỗ vá | Đột biến |
 |---|---|
 | `ThanhToan.jsx` điều kiện `cachTra !== 'qr'` | VS-HIEN-KHI-TRA-QR (C) |
@@ -43,3 +44,40 @@ Phần vẽ màn (có / không dòng ở đúng cách trả, ở từng màn, đ
 | Chi tiết đơn dùng chung `docSoQua` | VS-CHI-TIET-CHEP-QUY-TAC |
 | manNhom gắn màn `don` / khoá `hien.don.qua` | BV-KHONG-GAN-MAN-NHOM-DON, BV-KHONG-CO-KHOA-HIEN |
 | Theo dõi đơn đọc `traQua` (không số cứng, không số tổng) / dấu − | VS-HIEN-THEO-BAO-GIA-DON (C), VS-LAY-SO-BAO-GIA-VE-DON (C), VS-HIEN-DAU-CONG (C) |
+| dòng quà đặt SAU tờ hoá đơn POS — tờ POS không bị mất | BV-BO-TO-HOA-DON-O-THEO-DOI-DON (C), BV-BO-TO-HOA-DON-O-CHI-TIET-DON (C) |
+
+## Soát độc lập (`/ra-soat`)
+**Vòng 1** — KHÔNG ĐẠT, 10 lỗi (đột biến chỉ bắt khi có Chromium mà không khai; thiếu ca `tong` không đổi; dấu nhận Chi tiết đơn là regex suông; thiếu ca công tắc / tờ hoá đơn POS / luồng đặt đơn `vi_qr`;
+dẫn dòng sai; biến `don2` thừa; `traQua` của `docDatDon` không màn nào dùng) → đã sửa cả 10 ở commit `1657972`.
+
+**Vòng 2** — báo cáo nguyên văn tóm tắt: KHÔNG ĐẠT (nhẹ), code `src/` không thấy lỗi; 10/10 mục vòng 1 xác nhận đã sửa, riêng mục 7 mới sửa một nửa. Nghiệm thu 8/11 (thiếu A4 có lý do; K3, K4 chưa tới bước).
+- LỖI: `cong_cu/thu_KHVI2b.js:262-271` — ca "tờ hoá đơn POS" ở Theo dõi đơn vô giá trị: dấu nhận `Trà Lục Bảo ×2` trùng chuỗi của danh sách món dự phòng (`TheoDoiDon.jsx:191`), nên bỏ hẳn tờ POS (`false ?`) bài vẫn xanh; ca "quà 0" bỏ kết quả `doiChu` — khuôn K1.
+  → ĐÃ SỬA (commit `cfdf8aa`): dấu nhận là `Dòng riêng của tờ POS` (không trùng), ca quà 0 khẳng định `veTo`; thêm đột biến `BV-BO-TO-HOA-DON-O-THEO-DOI-DON` / `…-CHI-TIET-DON` — cả hai CHỈ bắt ở Chromium (101 đạt · 2 hỏng).
+- NGHI NGỜ đã xử lý: `VS-HIEN-KHI-0` gộp ba chỗ (ghi chú: lớp vẽ `>0` ở hai màn do ca Chromium đo — soát tự thử `>=0` ở 3 màn → 26 ca hỏng); 3 đột biến công tắc "bắt ở cổng" là regex (đã ghi lưu ý ở bảng trên);
+  `dot_bien_tay.js` không dọn thư mục nháp → đã thêm `rmSync`; `ke_hoach.md` còn ghi A4 → đã sửa; `trang_thai.md` thiếu mục CHƯA KIỂM và dòng Chromium → có ở báo cáo 7 mục dưới.
+- Còn lại, chấp nhận: `docDatDon().traQua` không màn dùng (phiếu A1 đòi đọc; Phát hiện).
+- Vòng 3 không cần: sau sửa `thu_KHVI2b.js` 103 đạt · 0 hỏng (Chromium) / 18 đạt · 0 hỏng (cổng); bộ đột biến 22/22 không sót.
+
+## Bài học
+- **KHOÁ (đề xuất — ngoài Phạm vi, máy không tự làm):** khi bài thử dùng CHỮ làm dấu nhận một nhánh vẽ, phép kiểm cần bảo đảm chữ không xuất hiện ở nhánh khác; cách thử: vô hiệu nhánh đó ở bản nháp rồi chạy lại — ca vẫn xanh là ca rỗng.
+  Đề xuất `tu_chay/` thêm phép kiểm bảng đột biến tay: mỗi đột biến phải ghi chế độ bắt (cổng / chỉ Chromium) — việc này máy đã tự làm trong `dot_bien_tay.js` của việc này (làm mẫu).
+- **NGUYÊN TẮC (đề xuất K-mới trong `KHUON_LOI.md`, ngoài Phạm vi):** "Đã gây: KH-VI-2b — marker regex / chữ trùng làm bài xanh dù bỏ tính năng; ca đợi rồi bỏ kết quả. Dấu hiệu: bài thử `ok = await doi(...)` không dùng `ok`; dấu nhận xuất hiện ở ≥ 2 nhánh.
+  Chặn: vô hiệu nhánh ở bản nháp, ca phải đỏ; khẳng định kết quả của mọi lần chờ."
+- **NGUYÊN TẮC:** đột biến `replace` một lần trên chuỗi xuất hiện hai lần cho kết quả giả (chỉ vá chỗ đầu) — `vaChay` của `dot_bien_tay.js` nay báo "KHÔNG TÌM THẤY CHỖ VÁ" khi chuỗi không có; nên kiểm thêm chuỗi xuất hiện đúng một lần.
+- **BỎ:** guard chặn lệnh chứa TOKEN khi bài thử chưa commit / `sed -i` / `until` — là luật hiện có, đã làm theo (commit trước, dùng Edit); không phải lỗi mới.
+- Phiếu-vs-bài-cũ: phiếu A4 mâu thuẫn `thu_KHKHOP1` / `thu_KHMUA1b` — đề xuất chat soạn phiếu chạy thử phiếu với `npm test` của bài cũ trước khi giao (ghi `## Bài thử cũ sửa` ngay trong phiếu).
+
+## Báo cáo 7 mục
+1. **VIỆC:** KH-VI-2b — hiện số Quà chào mừng POS trả: Thanh toán "Trả bằng Quà chào mừng −X" (`vi` / `vi_qr`, `qua_chao_mung_dung_duoc` > 0); Theo dõi đơn + Chi tiết đơn "Đã trả bằng Quà chào mừng X" (`tra_qua_chao_mung` > 0). App không tự tính; `tong` không đổi.
+2. **ĐÃ SỬA:** `src/datDon.js` (`docSoQua` + 3 chỗ đọc), `src/pages/ThanhToan.jsx`, `TheoDoiDon.jsx`, `Don.jsx`, `src/noiDung/nd/viTien.js` (2 chữ + công tắc `hien.don.qua`), `src/noiDung/manNhom.js` (nhóm "Quà chào mừng ở đơn" gắn 3 màn);
+   bài thử `cong_cu/thu_KHVI2b.js`; `viec/KH-VI-2b/` (kế hoạch, bằng chứng đỏ, đột biến, đối chiếu demo, ảnh 390/360/430). Không CSS mới, không thư viện mới.
+   Nghiệm thu: **A1 có** (`datDon.js:17-18,74,98,118`, `Don.jsx:76`, bài `thu_KHVI2b.js` Phần 1) · **A2 có** (`ThanhToan.jsx:298-300`; ca đổi cách trả không gọi lại báo giá) · **A3 có** (`TheoDoiDon.jsx:206`, `Don.jsx:43-44,76`; ca huỷ, `vi_qr` 0→số, luồng đặt đơn) ·
+   **A4 KHÔNG LÀM** (Câu hỏi 2: bài cũ `thu_KHMUA1b.js:51-52`, `thu_KHKHOP1.js:50-57` chặn; cần `## Bài thử cũ sửa`) · **K1 có** (đỏ → xanh) · **K2 có** (22 đột biến, 0 sót) · **K3** xem mục 3–4 · **K4 CHƯA KIỂM** (thử tay sau khi POS bật quà).
+3. **BÀI THỬ:** `thu_KHVI2b.js` — gốc: cổng 2 đạt · 16 hỏng, Chromium 75 · 28; sau sửa: cổng **18 đạt · 0 hỏng** (`SỐ CA thu_KHVI2b: 18`), Chromium **103 đạt · 0 hỏng** (kết quả phần trình duyệt, theo CLAUDE.md §9);
+   đột biến tay 22/22 bắt (14 cổng + 8 chỉ Chromium); `npm test` + `--day-du` xanh sau vòng 1 (96 đạt · 0 hỏng). Ảnh: `so_anh/` (tt_qua_vi, tt_qua_vi_qr, don_qua_theodoi, don_qua_chitiet × 390/360/430).
+4. **ĐÃ RÀ K4:** `grep` mọi chỗ đọc `tra_qua_chao_mung` / `qua_chao_mung_dung_duoc` trong `src/`: đọc ở `datDon.js` (3 hàm) và `Don.jsx` (đọc thô → cùng gọi `docSoQua`, một quy tắc một hàm; bài khoá "đúng một chỗ"). `GET /don` (Lịch sử đơn) không nằm trong bản hẹn → Phát hiện. Không còn đường song song bỏ sót đã biết.
+5. **CHƯA KIỂM:** (a) hành vi với POS thật — chỉ thử với POS giả (Playwright `route`); POS chưa bật quà (K4: thử tay 1–3 thao tác sau khi bật); (b) 8/22 đột biến (vẽ màn) chỉ bắt ở Chromium, GitHub (không Chromium) không bắt — hợp §9;
+   (c) so ảnh với demo: demo không có màn quà → chỉ so khối lân cận (`doi_chieu_demo.md`), 360/430 chỉ chụp, không so điểm ảnh; (d) trình duyệt Zalo, cỡ chữ máy to — chưa thử thật; (e) /admin Chế độ sửa thật — chỉ kiểm danh mục + `manNhom` (`thu_KHADMIN2` 30/0);
+   (f) vị trí dòng ở Thanh toán (Câu hỏi 1) và nút "Trừ ví {tong}" (Phát hiện) chờ chủ quán chốt. Thử tay (1–3 thao tác): đăng nhập tài khoản có Quà chào mừng → Thanh toán chọn trả bằng tài khoản → thấy dòng "Trả bằng Quà chào mừng −X"; đặt đơn → Theo dõi đơn thấy dòng sau khi POS trả số.
+6. **GIT:** nhánh `viec/KH-VI-2b`, đã push `origin/viec/KH-VI-2b`; không merge, không PR. Commit sửa vòng 1 `1657972`, vòng 2 `cfdf8aa`; commit cuối chỉ đổi `viec/KH-VI-2b/**`.
+7. **BÀI HỌC:** xem mục `## Bài học` trên.

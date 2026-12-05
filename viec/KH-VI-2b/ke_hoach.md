@@ -23,8 +23,9 @@ THẲNG, không qua `docDon`), `src/dungDatDon.js:41` (Theo dõi đơn = `GET /d
 - Chữ: một nhóm mới "Quà chào mừng ở đơn" (`manNhom.js` gắn vào `thanhtoan`, `theodoi`, `don`): `tt.qua.tra`, `vt.qua.daTra` (dùng chung hai màn đơn), `hien.don.qua` (ẩn / hiện cả ba dòng). Số tiền dùng khoá chỗ POS sẵn có (`gio.tien`, `td.tien`, `dh.tien`).
 
 ## Phần 4 — canTuPos (A4)
-- Thêm dòng `GET /don/:ma` `don.tra_qua_chao_mung` (`co: false, moi: true, viec_pos: 'VI-QUA-2'`). Hai dòng POST (`/gio/bao-gia`, `/don`) KHÔNG thêm được: luật cũ `thu_KHKHOP1` A2
-  "mục POST/PUT không có truong" + "co:false không nằm trong hợp đồng" chặn → ghi `## Câu hỏi` (sửa bài cũ cần `## Bài thử cũ sửa` do chủ quán thêm).
+- **KẾT QUẢ (đã đổi so với kế hoạch đầu): KHÔNG làm A4.** Kế hoạch đầu định thêm dòng `GET /don/:ma` (`co: false, moi: true, viec_pos: 'VI-QUA-2'`), nhưng khi chạy `npm test` bài cũ
+  `thu_KHMUA1b.js:51-52` đỏ (mục `moi` trên `GET /don/:ma` chỉ cho 4 việc POS cũ) → đã GỠ dòng, `canTuPos.js` về bản gốc. Hai dòng POST (`/gio/bao-gia`, `/don`) cũng không thêm được:
+  `thu_KHKHOP1.js:57` (POST/PUT phải `truong` rỗng) + `:50-52` (`co:false` chỉ hợp lệ khi `truong` không rỗng). Sửa bài cũ cần `## Bài thử cũ sửa` do chủ quán thêm vào phiếu → `trang_thai.md › Câu hỏi 2`.
 
 ## Ca thử ↔ nghiệm thu (`cong_cu/thu_KHVI2b.js`; Phần 1 luôn chạy, Phần 2 Chromium 390×844)
 | Nghiệm thu | Ca |
@@ -32,7 +33,7 @@ THẲNG, không qua `docDon`), `src/dungDatDon.js:41` (Theo dõi đơn = `GET /d
 | A1 | P1: `docBaoGia` / `docDatDon` / `docDon` với 20000, 0, thiếu, null, '20000', -5, 2000.5, NaN, {}, [] → 20000 hoặc 0; `Don.jsx` gọi `docSoQua` (đọc nguồn) |
 | A2 | Chromium /thanhtoan: `vi` (số dư đủ) + 20000 → dòng "Trả bằng Quà chào mừng −20.000đ"; `vi_qr` (số dư thiếu) → hiện; tắt công tắc ví (`qr`) → mất ngay, số lần gọi `/gio/bao-gia` KHÔNG tăng; bật lại → hiện lại; 0 / thiếu / kiểu lạ → không; không số dư (qr cố định) → không |
 | A3 | Chromium /don/:ma (Theo dõi) + /taikhoan/donhang/:ma (Chi tiết): >0 → "Đã trả bằng Quà chào mừng 20.000đ"; 0 / thiếu / lạ → không; đơn huỷ có số → hiện; `vi_qr` cho_tra số 0 rồi POS đổi 20000 → hiện sau lần hỏi lại; `tong` không đổi |
-| A4 | P1 `canTuPos` có dòng GET /don/:ma `co:false`; `thu_KHKHOP1` vẫn xanh |
+| A4 | KHÔNG LÀM (xem Phần 4 — chờ chủ quán thêm `## Bài thử cũ sửa`); `canTuPos.js` giữ nguyên, `thu_KHKHOP1` + `thu_KHMUA1b` vẫn xanh |
 | A5 (§11) | mọi `data-nd` trong danh mục; khoá mới có trong danh mục + gắn `manNhom` (`thu_KHADMIN2`); `hien.don.qua` tắt → cả ba dòng ẩn |
 | §5 | không chữ "nợ" |
 
