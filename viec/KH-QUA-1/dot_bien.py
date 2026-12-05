@@ -43,6 +43,11 @@ DOT_BIEN = [
     ('BV-qua-cong-khai', 'src/api.js', "'/giao/cai-dat', '/gift-card'];", "'/giao/cai-dat'];", False),
     ('BV-qua-loi-don', THANHTOAN, "const chuLoiQua = (ma, chu) => (MA_LOI_DON_QUA.includes(ma) ? nd(`gc.loi.${ma}`) : chu);", "const chuLoiQua = (ma, chu) => chu;", True),
     ('VS-qua-ma-khong-che', THEQUA, "maHienThe(x.ma, x.trangThai)", "x.ma", True),
+    # Soát bản 3 vòng 1
+    ('BV-qua-khoa-loi-don', THANHTOAN, ", ...MA_LOI_DON_QUA.map((c) => `gc.loi.${c}`)];", "];", True),
+    ('BV-qua-khoa-bao-gia', THANHTOAN, "<div {...ndDau(khoaLoi(loi))}>{loi}</div>", "<div {...ndDau('tt.thongBao')}>{loi}</div>", True),
+    ('BV-qua-p5-moi-che-do', THANHTOAN, "    if (MA_LOI_DON_QUA.includes(e.code)) { datMonLoi(true); datThongBao(chuLoiQua(e.code, e.message)); return; }\n", "", True),
+    ('VS-qua-xong-khong-so', VITIEN, "r.da_nhap_truoc === true ? 'da_nhan'", "r.da_nhap_truoc === true || vao === null ? 'da_nhan'", False),
 ]
 
 
