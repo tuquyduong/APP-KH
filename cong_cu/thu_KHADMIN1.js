@@ -598,9 +598,9 @@ async function trinhDuyet(pw) {
       if (l === 'danhsach' && !(m.khoaCauTruc || []).length) {
         await t.locator(`[data-bang-sua="${m.khoa}"] .cs-undo:has-text("${QT.qt('themDong')}")`).click();
         await t.locator(`[data-bang-sua="${m.khoa}"] .cs-undo:has-text("${QT.qt('themDong')}")`).click();
-        const o2 = t.locator(`[data-bang-sua="${m.khoa}"] .cs-dong input.cs-in`);
-        const nT = Object.keys(m.truong || {}).length || 1; // ô đầu của dòng 2 nằm sau nT ô của dòng 1 (danh sách nhiều trường, vd guide.ds — KH-ND-2)
-        await o2.nth(0).fill('TLB'); await o2.nth(nT).fill('TLB');
+        const t0 = Object.keys(m.truong || {})[0]; // ô theo TÊN trường đầu, không theo chỉ số (danh sách nhiều trường / có ô nhiều dòng — KH-ND-2)
+        const o2 = t.locator(`[data-bang-sua="${m.khoa}"] .cs-dong [aria-label="${t0}"]`);
+        await o2.nth(0).fill('TLB'); await o2.nth(1).fill('TLB');
         k(`F2/D3 danh sách ${m.khoa}: hai dòng trùng → Lưu mờ + "hai dòng giống hệt"`, (await t.locator(`[data-bang-sua="${m.khoa}"] .cs-next`).isDisabled()) && /giống hệt/.test(await chu(t, `[data-bang-sua="${m.khoa}"]`)));
       }
       await t.click(`[data-bang-sua="${m.khoa}"] .cs-h button`);
