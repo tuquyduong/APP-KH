@@ -80,3 +80,22 @@ không
 - C5: ĐỒNG Ý — A3 = bảng chia sẻ của máy + Sao chép + ô tự chép; đường cầu nối iPhone ghi "chờ cầu nối v2" ở `## Phát hiện` (chat App KH gửi chat iPhone). Không gọi `window.Capacitor`.
 - P1–P7: làm theo mặc định an toàn trong kế hoạch; chat App KH đã chuyển câu hỏi cho POS — POS trả lời khác mặc định thì chat báo bằng phiếu bản 3.
 Làm tiếp từ bước 4 của `/lam-viec`.
+
+## Bản 3 (chat App KH, 05.12.2026 11:45) — POS trả lời P1–P7 (`thiet_ke/trao_doi/TRA_LOI_POS_05122026.md` mục 1) + chủ quán dặn "UI đẹp"
+- P1 đúng mặc định: dòng `mon[]` có `loai: "gift"`, `ten` = tên mệnh giá, `so_luong`; tiền về → `tien_trinh` `xong` ngay như đơn nạp. Mã thẻ vừa mua KHÔNG nằm trong `/don` — đọc ở `GET /gift-card/da-mua` (nút "Xem thẻ đã mua" ở Theo dõi đơn như kế hoạch).
+- P2 `GET /gift-card` KHÔNG cần token (công khai) → THÊM `/gift-card` vào `CUA_CONG_KHAI` ở `src/api.js` (vãng lai xem mệnh giá không bị coi là hết phiên).
+- P3 mã 12 ký tự `XXXX-XXXX-XXXX` (bảng không có 0 O 1 I L), POS tự bỏ khoảng trắng / gạch, không phân biệt hoa thường → giữ mặc định; ô nhập có thể gợi ý dạng `XXXX-XXXX-XXXX`.
+- P4 `menh_gia[].ma` là SỐ → gửi nguyên số; 1 thẻ / đơn, không gửi `so_luong`.
+- P5 lỗi riêng ở `/gio/bao-gia`, `/don`: `GIFT_KHONG_BAN`, `GIFT_KM_HET_LUOT`, `GIFT_TRA_TIEN_THAT` → câu riêng sửa được ở /admin (`gc.loi.<MÃ>`), khoá nút đặt + nút "Về Thẻ quà tặng".
+- P6 POS ĐỒNG Ý: chính khách đã nhập mã đó nhập lại → **200** `{ success: true, vao_tk, so_du_vi, da_nhap_truoc: true }` (không cộng lần hai) → App báo "Thẻ này đã được nhận vào tài khoản của bạn (X)" và tải lại số dư. 409 `GIFT_DA_NHAP` từ nay CHỈ là người khác đã nhập → "Mã này đã được dùng". BỎ cờ `chuaRo` / luật C4 của kế hoạch (không cần đoán nữa); vẫn KHÔNG tự gửi lại khi mất mạng. Thêm 409 `GIFT_DA_HUY` → "Mã này đã bị huỷ".
+- P7 giờ VN đúng mặc định; dòng `GET /vi` loại `gift_card`: `ma_don` null, `ghi_chu` "Gift card <4 ký tự cuối>" → hiện `ghi_chu` của POS dưới "Nhận thẻ quà tặng".
+- Link `https://tuquyduong.com/nhanqua?ma=<ma_the>` — POS in QR phiếu gift card bằng ĐÚNG link này.
+- **UI (chủ quán 05.12):** "làm UI đẹp" — chép demo khối Thẻ quà tặng + mẫu chủ quán duyệt (artifact "Mẫu màn mới đợt B" tab ①, chat đã chép ý): thẻ mệnh giá dạng ô có biểu tượng quà, ô khuyến mãi có nhãn "Khuyến mãi"; "Thẻ đã mua" mỗi thẻ một hàng: mã (đủ khi chưa nhập, che khi đã nhập), mệnh giá, chip trạng thái ("Chưa nhập" xanh / "Đã nhập" / "Hết hạn" / "Đã huỷ"), "hạn …", nút Chia sẻ; câu nhỏ "Mã dùng một lần — giữ kín như tiền mặt". Thành công khi nhập: "Đã cộng X vào tài khoản · số dư mới Y".
+- Ca thử / đột biến cập nhật theo P2, P5, P6 (bỏ `VS-qua-da-nhap-luon` cũ; thêm: coi 409 `GIFT_DA_NHAP` là của mình · bỏ `/gift-card` khỏi cửa công khai · `GIFT_DA_HUY` không có câu).
+
+## Trả lời "bản 2 hay bản 3" (chat App KH, 05.12.2026 15:45)
+- **BẢN 3 LÀ CHUẨN.** Bản 3 bị gỡ khỏi nhánh lúc 13:20 CHỈ để máy đẩy được commit (nhánh lệch) — nội dung không đổi, nay đặt lại.
+- Thư POS mà bản 3 dẫn tới: `thiet_ke/trao_doi/TRA_LOI_POS_05122026.md` (đã ở main; chat đã gộp main vào nhánh này cùng commit phiếu).
+- Chỗ sai của bản 2 máy nêu (thẻ chia cho nhiều người, người nhận sau bị báo "đã nhận" sai) HẾT theo P6: 409 `GIFT_DA_NHAP` từ nay CHỈ là người khác đã nhập → "Mã này đã được dùng"; chính khách nhập lại → 200 `da_nhap_truoc: true`.
+- Làm 4 chỗ máy đã liệt kê ở `## Câu hỏi` + phần UI bản 3; chạy lại kiểm, soát độc lập vòng mới (bản 3 là phạm vi mới — đếm lại từ vòng 1), cổng, `HEAD ĐÃ KIỂM`.
+Làm tiếp: `/lam-viec KH-QUA-1 tiep`.
