@@ -123,8 +123,8 @@ const quetFiles = (thuMuc) => fs.readdirSync(path.join(GOC, thuMuc), { recursive
   const nhom = docTho('src/noiDung/manNhom.js'), nd = docTho('src/noiDung/nd/keHoach.js');
   k('A5 nhóm danh mục "Kế hoạch › Tiếng nhắc" gắn vào manNhom.js (KE_HOACH) — tới được ở /admin', /'Kế hoạch › Tiếng nhắc'/.test(nhom) && /'Kế hoạch › Tiếng nhắc'/.test(nd));
   k('A5 khối hien.kh.ghiAm (battat, mặc định BẬT) có trong danh mục', /khoa:\s*'hien\.kh\.ghiAm'[^}]*loai:\s*'battat'[^}]*macDinh:\s*true/.test(nd.replace(/\s+/g, ' ')) || /hien\('kh\.ghiAm'/.test(nd));
-  const khoaDung = [...new Set([...(tj + dnv + bng).matchAll(/\bnd(?:Phan|Dau|Nut|Hien)?\(\s*'(kh\.tieng\.[A-Za-z]+|hien\.kh\.ghiAm)'/g)].map((m) => m[1]))];
-  k('A5 mọi khoá kh.tieng.* dùng trong màn đều có mục danh mục (không chữ viết cứng)', khoaDung.length >= 15 && khoaDung.every((x) => nd.includes(`'${x}'`) || /kh\.tieng\./.test(x) && nd.includes(`'${x.replace(/^kh\./, '')}'`)), khoaDung.filter((x) => !nd.includes(`'${x}'`)).join());
+  const khoaDung = [...new Set([...(tj + dnv + bng).matchAll(/\bnd(?:Phan|Dau|Nut|Hien)?\(\s*'(tieng\.[A-Za-z]+|hien\.kh\.ghiAm)'/g)].map((m) => m[1]))];
+  k('A5 mọi khoá tieng.* dùng trong màn đều có mục danh mục (không chữ viết cứng)', khoaDung.length >= 15 && khoaDung.every((x) => nd.includes(`'${x}'`) || /tieng\./.test(x) && nd.includes(`'${x.replace(/^kh\./, '')}'`)), khoaDung.filter((x) => !nd.includes(`'${x}'`)).join());
   k('A5 mọi chữ trong TiengNhac.jsx đi qua nd() — không chữ Việt viết thẳng (kể cả aria-label / placeholder)', !/[À-ỹ]/.test(tj.replace(/\{\/\*[\s\S]*?\*\/\}/g, '')) && !/[À-ỹ]/.test(tn));
 
   console.log('Phần 2 — Chromium (micro giả)');

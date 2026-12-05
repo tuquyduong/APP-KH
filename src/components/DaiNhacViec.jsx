@@ -52,7 +52,7 @@ export default function DaiNhacViec({ san, moNgay }) {
   return (
     <div className="nt-state on bao-don dai-nhac" role="status">
       <Ico ten="bell" s={18} />
-      <div {...ndDau('dnv.nhac')}>{ndPhan('dnv.nhac', { chu: dai.chu })}{dai.thieu && <small className="dai-nhac-thieu" {...ndDau('kh.tieng.thieu')}>{nd('kh.tieng.thieu', { ten: dai.thieu })}</small>}</div>
+      <div {...ndDau('dnv.nhac')}>{ndPhan('dnv.nhac', { chu: dai.chu })}{dai.thieu && <small className="dai-nhac-thieu" {...ndDau('tieng.thieu')}>{nd('tieng.thieu', { ten: dai.thieu })}</small>}</div>
       <button type="button" className="bao-don-xem" onClick={() => { if (dai.di) diDen(taoDuongDan('tienich', { tienich: dai.di })); else { datNgayMo(dai.ngay, true); moNgay(); } dungTieng(); datDai(null); }} {...ndDau('dnv.xem')}>{nd('dnv.xem')}</button>
       <button type="button" className="bao-don-tat" aria-label={nd('dnv.tat')} {...ndDau('dnv.tat')} onClick={() => { dungTieng(); datDai(null); }}><Ico ten="close" s={14} /></button>
     </div>
