@@ -29,6 +29,11 @@ const ICO_NHUNG = {
       <path className="tq-d" d="M11 3.6l1.7 5 5 1.7-5 1.7-1.7 5-1.7-5-5-1.7 5-1.7z" /><path className="tq-s" d="M11 3.6l1.7 5 5 1.7-5 1.7-1.7 5-1.7-5-5-1.7 5-1.7z" /><path className="tq-g" d="M18.4 15.4v3.6M16.6 17.2h3.6" />
     </>
   ),
+  invite: (
+    <>
+      <circle className="tq-d" cx="9.6" cy="8.6" r="3.4" /><circle className="tq-s" cx="9.6" cy="8.6" r="3.4" /><path className="tq-s" d="M3.4 19.8c.5-3.4 3-5.3 6.2-5.3s5.7 1.9 6.2 5.3" /><path className="tq-g" d="M18.6 7.6v5M16.1 10.1h5" />
+    </>
+  ),
   help: (
     <>
       <circle className="tq-d" cx="12" cy="12" r="8.6" /><circle className="tq-s" cx="12" cy="12" r="8.6" /><path className="tq-s" d="M9.6 9.6a2.5 2.5 0 114 1.9c-.9.7-1.6 1.1-1.6 2.3" /><circle className="tq-f" cx="12" cy="16.8" r="0.95" />

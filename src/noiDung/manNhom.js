@@ -26,6 +26,7 @@ export const NHOM_THEO_TRANG = {
   quatoi: ['Quà của tôi', 'Kho quà (Đổi quà bằng điểm)'],
   phieuqua: ['Phiếu quà', 'Kho quà (Đổi quà bằng điểm)'],
   taikhoan: ['Tài khoản', 'Hỗ trợ'],
+  moibanbe: ['Mời bạn bè'],
   thongtin: ['Hồ sơ'],
   matkhau: ['Mật khẩu & mã PIN', 'Đăng nhập'],
   donhang: ['Đơn hàng'],

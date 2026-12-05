@@ -30,7 +30,7 @@ export const KHUNG_CHUNG = [
   // Tên màn trên tab trình duyệt: "<tên màn> · Tứ Quý Đường"
   chu('tieuDe.mau', 'Tên tab trình duyệt (khung)', '{man} · Tứ Quý Đường', { bien: ['man'] }),
   tieuDe('trangchu', 'Trang chủ'), tieuDe('menu', 'Menu'), tieuDe('mon', 'Món'), tieuDe('giohang', 'Giỏ hàng'), tieuDe('thanhtoan', 'Thanh toán'),
-  tieuDe('theodoi', 'Theo dõi đơn'), tieuDe('uudai', 'Ưu đãi'), tieuDe('taikhoan', 'Tài khoản'), tieuDe('thongtin', 'Thông tin cá nhân'), tieuDe('matkhau', 'Mật khẩu & mã PIN'), tieuDe('donhang', 'Đơn hàng'),
+  tieuDe('theodoi', 'Theo dõi đơn'), tieuDe('uudai', 'Ưu đãi'), tieuDe('taikhoan', 'Tài khoản'), tieuDe('moibanbe', 'Giới thiệu bạn bè'), tieuDe('thongtin', 'Thông tin cá nhân'), tieuDe('matkhau', 'Mật khẩu & mã PIN'), tieuDe('donhang', 'Đơn hàng'),
   tieuDe('don', 'Chi tiết đơn'), tieuDe('hotro', 'Hỗ trợ'), tieuDe('qr', 'Mã thành viên'), tieuDe('dangnhap', 'Đăng nhập'), tieuDe('tracnghiem', 'Trắc nghiệm'),
   tieuDe('tracnghiemketqua', 'Kết quả thể trạng'), tieuDe('kiemkhop', 'Kiểm khớp POS'), tieuDe('kehoach', 'Kế hoạch và nhắc việc'),
   tieuDe('vankhan', 'Văn khấn và lễ cúng'), tieuDe('khongthay', 'Không tìm thấy trang'),

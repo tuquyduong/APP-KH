@@ -24,7 +24,7 @@ function DongMenu({ bieuTuong, ten, phu, chon }) {
   );
 }
 
-export default function TaiKhoan({ luu, klLuu, moDon, moQR, moHoSo, moHoTro, moTracNghiem, moUuDai, moVi, moMatKhau, dangXuat }) {
+export default function TaiKhoan({ luu, klLuu, moDon, moQR, moHoSo, moHoTro, moTracNghiem, moUuDai, moVi, moMatKhau, moMoiBan, dangXuat }) {
   const tai = dungCua(cuaToi);
   const diem = dungCua(cuaDiem);
   const voucher = dungCua(cuaVoucher);
@@ -52,6 +52,7 @@ export default function TaiKhoan({ luu, klLuu, moDon, moQR, moHoSo, moHoTro, moT
             </div>
             <Chu k="tk.nhomCuaToi" as="div" className="acc-g" />
             <DongMenu bieuTuong="package" ten="tk.donHang" phu="tk.donHang.phu" chon={moDon} />
+            {moMoiBan && ndHien('hien.tk.moi') && <DongMenu bieuTuong="gift" ten="tk.moi" phu="tk.moi.phu" chon={moMoiBan} />}
             <Chu k="tk.nhomSucKhoe" as="div" className="acc-g" />
             <div className="menu-item acc-it" {...bam(moTracNghiem)}>
               <div className="ic"><img className="en" src={ndAnh('tk.tracNghiem.anh')} width="40" height="40" alt="" {...ndDau('tk.tracNghiem.anh')} /></div>

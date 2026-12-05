@@ -25,6 +25,7 @@ import { tenXungHo } from '../noiDung/dangNhap.js';
 import { dungGia } from '../heThong.js';
 import { nhacGiaHan } from '../giaHang.js';
 import { Ico } from '../components/BieuTuong.jsx';
+import { TheMoiBan } from '../components/MoiBanBe.jsx';
 
 // Trang chủ theo demo, đúng thứ tự khối. Khối thuộc VIỆC SAU để TRỐNG (không thay bằng gì):
 //   thẻ "Xem cách dùng app" (chưa có video) · Mời bạn bè, combo → sau khai trương. Ô "Kế hoạch và nhắc việc" (KH-UI-5b) nằm cạnh thẻ hội viên như demo.
@@ -101,7 +102,7 @@ function DauHoiVien({ moQR, moUuDai, ke, moHang }) {
 }
 
 // `menu` = menu của App (tải một chỗ, kể cả khi chưa đăng nhập). Chưa đăng nhập: "Chào bạn!" + thẻ mời thay thẻ hội viên; khối cần dữ liệu riêng của khách bị ẩn.
-export default function TrangChu({ quangCao, moQuangCao, menu, dangNhap, daBiet = false, klLuu, moQR, moMenu, moGioVang, moUuDai, moDangNhap, moDangNhapTai, moTracNghiem, moKeHoach, locNhuCau, chonMon, moHang }) {
+export default function TrangChu({ quangCao, moQuangCao, menu, dangNhap, daBiet = false, klLuu, moQR, moMenu, moGioVang, moUuDai, moDangNhap, moDangNhapTai, moTracNghiem, moKeHoach, locNhuCau, chonMon, moHang, moMoiBan }) {
   const ds = menu.dl ? menu.dl.data : [];
   const ke = <OKeHoachTrangChu dangNhap={dangNhap} daBiet={daBiet} moKeHoach={moKeHoach} moDangNhapTai={moDangNhapTai} />;
   const nhuCau = nhuCauCoMon(ndDs('home.need'), ds, MON);
@@ -147,6 +148,7 @@ export default function TrangChu({ quangCao, moQuangCao, menu, dangNhap, daBiet 
           <div className="more-l"><span role="button" tabIndex={0} onClick={di(fmore.dich)} onKeyDown={(e) => { if (e.key === 'Enter') di(fmore.dich)(); }} {...ndDau('home.fmore')}>{fmore.chu}</span></div>
         </>
       )}
+      {dangNhap && moMoiBan && ndHien('hien.home.ref') && <TheMoiBan mo={moMoiBan} />}
     </Man>
   );
 }

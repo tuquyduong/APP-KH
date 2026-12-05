@@ -31,6 +31,7 @@ const BANG = [
   { trang: 'quatoi', mau: '/uudai/qua', tab: 'uudai', canDN: true, tieuDe: 'tieuDe.quatoi', cha: '/uudai/doi-qua' },
   { trang: 'phieuqua', mau: '/uudai/qua/:ma', tab: 'uudai', canDN: true, tieuDe: 'tieuDe.phieuqua', cha: '/uudai/qua' },
   { trang: 'taikhoan', mau: '/taikhoan', tab: 'taikhoan', canDN: true, tieuDe: 'tieuDe.taikhoan' },
+  { trang: 'moibanbe', mau: '/taikhoan/moiban', tab: 'taikhoan', canDN: true, tieuDe: 'tieuDe.moibanbe', cha: '/taikhoan' }, // KH-GT-1: Giới thiệu bạn bè (chỉ khi POS bật)
   { trang: 'thongtin', mau: '/taikhoan/thongtin', tab: 'taikhoan', canDN: true, tieuDe: 'tieuDe.thongtin', cha: '/taikhoan' },
   { trang: 'matkhau', mau: '/taikhoan/matkhau', tab: 'taikhoan', canDN: true, tieuDe: 'tieuDe.matkhau', cha: '/taikhoan' }, // KH-MK-1
   { trang: 'donhang', mau: '/taikhoan/donhang', tab: 'taikhoan', canDN: true, tieuDe: 'tieuDe.donhang', cha: '/taikhoan' },
@@ -38,6 +39,7 @@ const BANG = [
   { trang: 'hotro', mau: '/taikhoan/hotro', tab: 'taikhoan', tieuDe: 'tieuDe.hotro', cha: '/taikhoan' },
   { trang: 'qr', mau: '/mathanhvien', tab: null, canDN: true, tieuDe: 'tieuDe.qr' },
   { trang: 'dangnhap', mau: '/dangnhap', tab: null, tieuDe: 'tieuDe.dangnhap' },
+  { trang: 'dangnhap', mau: '/moi', tab: null, tieuDe: 'tieuDe.dangnhap' }, // KH-GT-1: link mời bạn bè `/moi?ma=<mã>` — chuẩn hoá về /dangnhap (App.jsx giữ mã trong bộ nhớ phiên)
   { trang: 'tracnghiem', mau: '/tracnghiem', tab: null, canDN: true, tieuDe: 'tieuDe.tracnghiem' },
   { trang: 'tracnghiemlam', mau: '/tracnghiem/lam', tab: null, canDN: true, tieuDe: 'tieuDe.tracnghiem', cha: '/tracnghiem' },
   { trang: 'tracnghiemketqua', mau: '/tracnghiem/ketqua', tab: null, canDN: true, tieuDe: 'tieuDe.tracnghiemketqua' },
