@@ -14,7 +14,7 @@ const NHAP = fs.mkdtempSync(path.join(require('os').tmpdir(), 'dot-bien-kh-giao-
 for (const d of ['src', 'cong_cu', 'thiet_ke', 'public', 'package.json', 'index.html']) fs.cpSync(path.join(GOC, d), path.join(NHAP, d), { recursive: true });
 fs.symlinkSync(path.join(GOC, 'node_modules'), path.join(NHAP, 'node_modules'));
 
-const D = 'src/datDon.js', G = 'src/pages/GioHang.jsx', H = 'src/hoaDon.js', HK = 'src/components/HoaDonKhach.jsx', GJ = 'src/giaoHang.js', KG = 'src/components/KhoiGiao.jsx';
+const D = 'src/datDon.js', G = 'src/pages/GioHang.jsx', H = 'src/hoaDon.js', HK = 'src/components/HoaDonKhach.jsx', GJ = 'src/giaoHang.js', KG = 'src/components/KhoiGiao.jsx', TT = 'src/pages/ThanhToan.jsx';
 // Bản 2 (POS đính chính 05.12): báo giá có giam[]; đơn đã đặt chỉ có tờ hoá đơn hoa_don[] (loai "ma_ahamove") → đột biến cho cả hai đường.
 const DS = [
   ['BV-KHONG-NHAN-MA-AHAMOVE', [[D, "if (loai === 'ma_ahamove') return nd('giam.maAhamove');", '']]],
@@ -46,6 +46,8 @@ const TRINH_DUYET = [
   ['VS-TRU-PHI-BAO-PHI', [[KG, 'dinhDangGia(bp.phi) })}</b>', 'dinhDangGia(bp.phi - (bp.giamMaAhamove || 0)) })}</b>']]],
   ['VS-KHOA-SAI-KHONG-DATA-ND', [[KG, "ndDau(loi.khoa || 'tt.thongBao')", "ndDau('tt.thongBao')"]]],
   ['VS-DONG-NHO-HIEN-KHI-KHONG-CO-MA', [[KG, '{bp.giamMaAhamove && <small', '{true && <small']]],
+  // soát vòng 3: bấm "Nhận tại quầy" phải xoá lỗi cũ (chọn lại Giao không còn câu "tạm ngưng")
+  ['BV-VE-QUAY-KHONG-XOA-LOI', [[TT, 'veQuay={() => { kg.sua(); datChonGiao(false); }}', 'veQuay={() => datChonGiao(false)}']]],
 ];
 
 function chay(ten, sua, trinhDuyet) {
