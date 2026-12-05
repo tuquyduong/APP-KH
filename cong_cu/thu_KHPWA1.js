@@ -260,8 +260,8 @@ const HTML_BAN = (js, css) => `<!DOCTYPE html><html><head><link rel="manifest" h
       if (!d.trim() || d.trim().startsWith('#')) continue;
       if (!/^\s/.test(d)) { p = d.trim(); luat[p] = luat[p] || []; } else if (p) luat[p].push(d.trim());
     }
-    const mong = { '/sw.js': ['Cache-Control: no-cache'], '/index.html': ['Cache-Control: no-cache'], '/': ['Cache-Control: no-cache'], '/assets/*': ['Cache-Control: public, max-age=31536000, immutable'] };
-    k('A5 public/_headers đúng 3 luật (sw.js · index.html + / · assets), không thừa', JSON.stringify(luat) === JSON.stringify(mong), JSON.stringify(luat));
+    const mong = { '/sw.js': ['Cache-Control: no-cache'], '/index.html': ['Cache-Control: no-cache'], '/': ['Cache-Control: no-cache'], '/assets/*': ['Cache-Control: public, max-age=31536000, immutable'], '/.well-known/apple-app-site-association': ['Content-Type: application/json'] };
+    k('A5 public/_headers đúng 5 luật (sw.js · index.html + / · assets · apple-app-site-association), không thừa', JSON.stringify(luat) === JSON.stringify(mong), JSON.stringify(luat));
   });
 
   const hd = docTho('viec/KH-PWA-1/huong_dan_kiem_tay.md').trim().split('\n');
