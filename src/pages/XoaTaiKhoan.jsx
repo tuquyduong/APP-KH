@@ -12,7 +12,7 @@ import { Ico } from '../components/BieuTuong.jsx';
 import { OMatKhau, OSdtAn } from './DangNhap.jsx';
 import '../giaoDien/chinh_sach.css';
 
-// Tài khoản › "Xoá tài khoản" (KH-IOS-WEB-2 B — Apple 5.1.1(v), hợp đồng ĐÃ HẸN XOA-TK-1). Mở màn → GET /toi/truoc-khi-xoa; POS chưa có cửa (404 KHONG_TIM_THAY) → "đang tạm đóng".
+// Tài khoản › "Xoá tài khoản" (KH-IOS-WEB-2 B — Apple 5.1.1(v), hợp đồng ĐÃ HẸN XOA-TK-1). Mở màn → GET /toi/truoc-khi-xoa; POS chưa có cửa (mọi 404) → "đang tạm đóng".
 // Xoá xong (`da_xoa: true`) → App đăng xuất như bấm "Đăng xuất" + quên số máy nhớ (`xoaXong`), rồi hiện DaXoaTaiKhoan.
 const CHAN_BIET = ['CON_DON_DANG_LAM', 'TK_GIA_DINH'];
 const duong = (x) => typeof x === 'number' && Number.isFinite(x) && x > 0;
