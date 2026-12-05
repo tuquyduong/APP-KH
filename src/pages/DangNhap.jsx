@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { xinMa, xacMinh, luuToken, xoaToken, datTokenTam, dangNhapMatKhau, datMatKhau, layToi, layVoucher, dangCheDoSua } from '../api.js';
 import { cheSdt, chiaLoiChao } from '../dinhDang.js';
-import { buocSauXinMa, buocSauLoiXacMinh, duDieuKienHoanTat, truongThem, docMaGioiThieu, xoaMaGioiThieu, voucherMoiNhat, sdtMay, xoaSdtMay, kiemMatKhau, buocSauMa, soMatKhau } from '../luongDangNhap.js';
+import { buocSauXinMa, buocSauLoiXacMinh, duDieuKienHoanTat, truongThem, docMaGioiThieu, xoaMaGioiThieu, voucherMoiNhat, datDichSau, sdtMay, xoaSdtMay, kiemMatKhau, buocSauMa, soMatKhau } from '../luongDangNhap.js';
 import { tenNhoTrenMay } from '../duLieuKhach.js';
 import { XUNG_HO, DIA_CHI_TOI_DA, GIAY_CHO_GUI_LAI, loiMa, tenXungHo } from '../noiDung/dangNhap.js';
 import { nd, ndPhan, ndAnh, ndDau, ndHien } from '../noiDung/nd.js';
@@ -89,7 +89,7 @@ export default function DangNhap({ khiXong, dong, coMaHoaDon }) {
     datDang(true); datLoi('');
     try { await viec(); } catch (e) { datLoi(e.message); } finally { datDang(false); }
   }
-  const xong = (token, khach, dich) => { boDem(); luuToken(token); daXong.current = true; khiXong(khach, dich); };
+  const xong = (token, khach) => { boDem(); luuToken(token); daXong.current = true; khiXong(khach); };
 
   // POS không nói số có tồn tại hay không: MAT_KHAU_SAI → MỘT câu chung của danh mục; mã khác (429…) → nguyên lời POS.
   const vaoBangMk = () => lam(async () => {
@@ -247,7 +247,7 @@ export default function DangNhap({ khiXong, dong, coMaHoaDon }) {
         {buoc === 'chaomung' && chao && (
           <div className="chao-mung">
             {chao.voucher && <ChaoMungVoucher v={chao.voucher} />}
-            <button type="button" className="checkout-btn giua" onClick={() => xong(tokenMoi.current, khachTam.current, '/uudai')} {...ndDau('dn.cm.nut')}>{nd('dn.cm.nut')}</button>
+            <button type="button" className="checkout-btn giua" onClick={() => { datDichSau('/uudai'); xong(tokenMoi.current, khachTam.current); }} {...ndDau('dn.cm.nut')}>{nd('dn.cm.nut')}</button>
             <div className="otp-re"><b {...bam(() => xong(tokenMoi.current, khachTam.current))} {...ndDau('dn.cm.sau')}>{nd('dn.cm.sau')}</b></div>
           </div>
         )}
