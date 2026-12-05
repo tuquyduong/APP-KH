@@ -48,6 +48,7 @@ const KHONG_GAN = {
   'hs.tieuDe': 'tên màn do DauManCon (Man.jsx) vẽ', 'hs.phu': 'DauManCon', 'ht.tieuDe': 'DauManCon', 'mqr.tieuDe': 'DauManCon', 'tn.tieuDe': 'DauManCon', 'tn.phu': 'DauManCon', 'tnk.tieuDe': 'DauManCon', 'tnk.phu': 'DauManCon',
   'tnk.gopYMau': 'placeholder ô góp ý', 'gia.donVi': 'hàm thuần dinhDangGia (không có phần tử)', 'gia.giam': 'hàm thuần moTaGiam',
   'dn.ma.quay': 'lời của hàm loiMa (dangNhap.js); màn gắn ndDau theo loại', 'dn.ma.zalo': 'như trên', 'dn.ma.zaloChung': 'như trên',
+  'hien.hoso.thongTinThem': 'mục bật / tắt thẻ Email + Giới tính (ndHien, KH-HOSO-1) — không phải chữ, không có phần tử riêng',
   'hien.ud.the': 'mục bật / tắt khối thẻ hội viên (ndHien) — không phải chữ, không có phần tử riêng', // KH-THE-2 (ud.hang.goi / ud.hang.db bỏ cùng thẻ cũ)
   'ud.voucher.donTu': 'ghép vào dòng phụ của thẻ voucher (data-nd="ud.khach")', 'ud.voucher.han': 'như trên',
   'tnk.duaTren': 'KhoiTheChat.jsx (ngoài Phạm vi) đọc qua getter trong tracNghiemChu.js — chưa gắn data-nd; ghi ở ## Phát hiện', 'tnk.khongNoiBat': 'như trên', 'tnk.dacDiem': 'như trên', 'tnk.chamSoc': 'như trên', 'tnk.thucUong': 'như trên', 'tnk.mucNhe': 'như trên',
@@ -82,7 +83,7 @@ const CHU_MAY = ['anh', 'chị', 'cô', 'chú', 'bác', 'em', 'bạn']; // XUNG_
     'ud.ct.chuc': 'Chúc mừng sinh nhật! Mời bạn đến quán, đưa căn cước để nhận ưu đãi hôm nay.', 'ud.ct.moiNhap': 'Nhập ngày sinh ở Thông tin cá nhân để nhận ưu đãi sinh nhật',
     'ud.moi.p': 'Đăng nhập để xem điểm, ví và voucher', 'ud.voucher.donTu': 'đơn từ {gia}', 'ud.voucher.han': 'hạn dùng đến {ngay}',
     'nm.loiDang': 'Mã chỉ gồm chữ và số (tối đa 32 ký tự). Kiểm tra lại mã trên hoá đơn.', 'nm.daNhanMoi': 'Đã nhận ưu đãi khách mới: mã {ma} {giam}', 'nm.goiY': 'Dán hoặc gõ mã trên hoá đơn',
-    'hs.ns.hoi': 'Ngày sinh {ngay} — sau khi lưu bạn không tự sửa được. Lưu?', 'hs.ns.goiY': 'Nhập đúng như căn cước — quán đối chiếu khi áp ưu đãi sinh nhật. Chỉ nhập được một lần.',
+    'hs.ns.hoi': 'Ngày sinh {ngay} — sau khi lưu bạn không tự sửa được. Lưu?', 'hs.ns.goiY': 'Ngày sinh — để Tứ Quý Đường gửi bạn món quà sinh nhật dành riêng cho bạn. Ngày sinh chỉ nhập một lần và không thay đổi được sau đó, bạn vui lòng nhập thật chính xác. Khi nhận quà, quán sẽ nhờ bạn cho xem giấy tờ có ngày sinh — chỉ để quà đến đúng tay bạn.',
     'hs.dc.goiY': 'Địa chỉ này dùng chung với quầy và được in trên hoá đơn. Để trống rồi lưu là xoá địa chỉ.', 'hs.pin.phu': '4 số · đặt hoặc đổi mã PIN của bạn', 'hs.pin.ghiChu': 'Nhân viên quán không xem được mã PIN của bạn.',
     'dn.tt.dcGhiChu': 'Dùng làm địa chỉ giao hàng mặc định khi bạn đặt online; sửa được trong Tài khoản.', 'dn.maHoaDon': 'Đăng nhập để nhận điểm cho hoá đơn này', 'dn.ma.quay': 'Hỏi nhân viên quầy để lấy mã đăng nhập',
     'dn.ma.zalo': 'Mã đã gửi qua Zalo tới số {sdt}', 'dn.mk.hoi': 'Khách mới, máy mới chưa đặt mật khẩu, hoặc quên mật khẩu?', 'dn.mk.zalo': 'Nhận mã qua Zalo', /* KH-MK-1: bước 1 là mật khẩu */ 'dn.tt.dc': 'Địa chỉ nhận hàng (không bắt buộc)', 'mqr.dua': 'Đưa mã này cho nhân viên quầy', 'mqr.chua': 'Chưa có mã QR. Thử lại sau.',
@@ -109,7 +110,8 @@ const CHU_MAY = ['anh', 'chị', 'cô', 'chú', 'bác', 'em', 'bạn']; // XUNG_
   // KH-THE-2 bỏ thẻ hạng cũ ở Ưu đãi (bảng mọi hạng, dòng gói "N tháng — giá", "% món thường", "Thẻ hết hạn:") — các chữ chỉ thuộc thẻ đó không còn trong danh mục
   const BO_THE2 = [' · nhóm đặc biệt ', '% món thường', 'Thẻ hết hạn:', '— giảm', ' tháng — '];
   const BO_MK1 = ['Nhận mã đăng nhập qua Zalo']; // KH-MK-1 bỏ bước 1 "SĐT → mã": bước 1 là mật khẩu, nút "Nhận mã qua Zalo" (dn.mk.zalo)
-  for (const [f, ds] of Object.entries(gocJson)) for (const s of ds) { if (f === 'src/noiDung/dangNhap.js' && CHU_MAY.includes(s)) continue; if (['src/pages/UuDai.jsx', 'src/giaHang.js'].includes(f) && BO_THE2.includes(s)) continue; if (f === 'src/noiDung/dangNhap.js' && BO_MK1.includes(s)) continue; if (!kho.includes(s.trim())) thieu.push(`${f}: ${s.slice(0, 50)}`); }
+  const BO_SINH2 = ['Nhập đúng như căn cước — quán đối chiếu khi áp ưu đãi sinh nhật. Chỉ nhập được một lần.']; // KH-HOSO-1 mục 4: câu ngày sinh MỚI thay câu cũ (hs.ns.goiY)
+  for (const [f, ds] of Object.entries(gocJson)) for (const s of ds) { if (f === 'src/noiDung/dangNhap.js' && CHU_MAY.includes(s)) continue; if (['src/pages/UuDai.jsx', 'src/giaHang.js'].includes(f) && BO_THE2.includes(s)) continue; if (f === 'src/noiDung/dangNhap.js' && BO_MK1.includes(s)) continue; if (f === 'src/pages/HoSo.jsx' && BO_SINH2.includes(s)) continue; if (!kho.includes(s.trim())) thieu.push(`${f}: ${s.slice(0, 50)}`); }
   const tongGoc = Object.values(gocJson).reduce((a, b) => a + b.length, 0);
   k(`A1 mọi chữ có dấu của 17 tệp A1 ở bản trước việc (${tongGoc} chuỗi) còn trong danh mục (trừ 7 chữ xưng hô của mã gửi POS)`, tongGoc > 200 && thieu.length === 0, thieu.slice(0, 6).join(' | '));
 
