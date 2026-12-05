@@ -72,7 +72,8 @@ const LA_NHAN_QUA = /^\/nhanqua\/?$/.test(window.location.pathname);
 function docVaXoaMaTrenDiaChi() {
   const ma = LA_NHAN_QUA ? chuanHoaMaQua(new URLSearchParams(window.location.search).get('ma') || '') : docMaTuDiaChi(window.location.search);
   if (new URLSearchParams(window.location.search).has('ma')) {
-    window.history.replaceState(window.history.state, '', (LA_NHAN_QUA ? '/nhanqua' : '/uudai') + boMaKhoiDiaChi(window.location.search) + window.location.hash);
+    window.history.replaceState(window.history.state, '', LA_NHAN_QUA ? '/nhanqua' + boMaKhoiDiaChi(window.location.search) + window.location.hash
+      : '/uudai' + boMaKhoiDiaChi(window.location.search) + window.location.hash);
   }
   return ma;
 }
@@ -183,7 +184,8 @@ export default function App() {
   // 401 giữa phiên / đăng xuất: về chế độ khách VÀ về Trang chủ (không giữ trang của người trước). `maCho` giữ để nhận sau khi đăng nhập lại.
   // Dọn phiên ở MỘT chỗ cho cả đăng xuất lẫn 401 (hai đường từng dọn khác nhau). Bản menu lưu trên máy cũng xoá (có thể mang giá theo hạng của khách trước).
   // Giỏ và bản ghi lần gửi đơn (kh_don_gui) GIỮ khi hết phiên (như dữ liệu trên máy, §8); mã giảm thuộc phiên → dọn cùng chỗ.
-  const donPhien = () => { thay(trang === 'nhanqua' ? '/nhanqua' : '/trangchu'); /* 401 khi đang nhận thẻ quà: ở lại, mã còn trong ô */ datMaGiam(''); datChonVc(CHON_RONG); xoaMenuLuu(); datDangNhap(false); datDaVaoMenu(false); datNhuCau(''); quayLaiMenu.current = false; viTriMenu.current = 0; datDaBiet(false); tnGoc.donBoNho(); xoaKhoKhach(); quenKeHoach(); };
+  // 401 khi đang nhận thẻ quà (/nhanqua, KH-QUA-1): ở lại màn đó, mã còn trong ô, mời đăng nhập.
+  const donPhien = () => { if (trang === 'nhanqua') thay('/nhanqua'); else thay('/trangchu'); datMaGiam(''); datChonVc(CHON_RONG); xoaMenuLuu(); datDangNhap(false); datDaVaoMenu(false); datNhuCau(''); quayLaiMenu.current = false; viTriMenu.current = 0; datDaBiet(false); tnGoc.donBoNho(); xoaKhoKhach(); quenKeHoach(); };
   useEffect(() => { datKhiHetPhien(donPhien); });
 
   // Mỗi lần có phiên (mở app khi còn token, hoặc vừa đăng nhập): hiện ngay bản tóm tắt của đúng khách, tải trước CẢ BỐN cửa khách cùng lúc (KH-NHANH-1 B);

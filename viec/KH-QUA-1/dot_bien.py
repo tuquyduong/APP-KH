@@ -16,7 +16,7 @@ THEODOI = 'src/pages/TheoDoiDon.jsx'
 
 DOT_BIEN = [
     ('VS-qua-tra-vi', DATDON, "laThe(d) || laNap(d) || laQua(d));", "laThe(d) || laNap(d));", False),
-    ('VS-qua-ma-giam', THANHTOAN, "const tuy = cheDoThe || motDong ? KHONG_MA", "const tuy = cheDoThe || cheDoNap ? KHONG_MA", True),
+    ('VS-qua-ma-giam', THANHTOAN, "const tuyGui = cheDoQua ? KHONG_MA : tuy;", "const tuyGui = tuy;", True),
     ('VS-qua-gui-lai', NHAPMA, "chuaRo.current = kq.loai === 'chua_ro' ? m : '';", "chuaRo.current = kq.loai === 'chua_ro' ? m : ''; if (kq.loai === 'chua_ro') setTimeout(() => nhapTheQua(m).catch(() => {}), 500);", True),
     ('BV-qua-giu-ma-dia-chi', APP, "  if (new URLSearchParams(window.location.search).has('ma')) {", "  if (!LA_NHAN_QUA && new URLSearchParams(window.location.search).has('ma')) {", True),
     ('VS-qua-luu-may', NHAPMA, "const [ma, datMa] = useState(maSan);", "const [ma, datMa] = useState(() => { try { sessionStorage.setItem('kh_ma_qua', maSan); } catch { /* */ } return maSan; });", False),
