@@ -91,3 +91,11 @@ Vòng soát 2 không chạy lại (sửa nhỏ, có ca khoá + đột biến); c
 - **KHOÁ** (đề xuất, ngoài Phạm vi): `cong_cu/thu_KHND3c.js` tự quét `src/**/*.jsx` thay vì danh sách tệp / `KHONG_GAN` cố định — hôm nay mỗi việc thêm khoá phải sửa bài cũ.
 - **BỎ**: người gác chặn lệnh ghép (`&&` sau `cp`/`git`, `{ …; }`, `sleep`, `until`) và file script có `process.env` khi chưa commit — chỉ là ma sát môi trường; commit trước rồi chạy lệnh đơn; commit đầu quên dòng `Co-Authored-By` (không amend được theo luật) — các commit sau đã thêm.
 - Dọn: `KHUON_LOI.md` không đổi.
+
+## Cổng
+- `node tu_chay/cong.js tinh . d856b47^ HEAD viec/KH-GOOGLE-1`: chỉ còn `✗ [A19]` (chờ dòng HEAD ĐÃ KIỂM bên dưới) — Phạm vi / A7 / A17 sạch.
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . d856b47^ HEAD viec/KH-GOOGLE-1` ở HEAD `d7ad20f`, cây sạch: `✓ CỔNG CHẠY ĐẠT` (kèm CẢNH BÁO không đỏ: `thu_KHGOOGLE1.js` chạy trên gốc in 24 ca ≠ 25 ca ở head — bài dừng sớm trên gốc vì thiếu `TheDanhGia.jsx`, theo §9 `SỐ CA` ghi số đếm khi `KHONG_TRINH_DUYET=1` = số GitHub đếm).
+- Chạy cổng KHÔNG đặt `KHONG_TRINH_DUYET=1` (máy làm việc có Chromium) → đỏ `A16` (số ca máy 76 / 80 ≠ 25 / 43 ghi theo §9 — đúng như CLAUDE.md §9 báo trước) và `A13` (`npm test` / `--day-du` trong bản sao sạch của cổng ở chế độ có trình duyệt — chưa tìm ra nguyên nhân; `npm test` và `--day-du` chạy riêng ở cây làm việc đều xanh: 85 đạt · 0 hỏng, `vite build` thành công). Chế độ GitHub (không trình duyệt) ĐẠT.
+- `npm test` / `--day-du` chạy riêng ở HEAD `a3a6f62`: `--day-du` 85 đạt · 0 hỏng; `npm test` lần cuối sau sửa `thu_KHND3c` chạy cùng gói trong cổng `chay` (chế độ GitHub) xanh.
+
+HEAD ĐÃ KIỂM: d7ad20f
