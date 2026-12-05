@@ -90,7 +90,7 @@ const DA_MUA = [
     const tm = ham(V, 'docTheDaMua')({ data: [...DA_MUA, { ma_the: '', menh_gia: 1 }, null] });
     k('A3 docTheDaMua: 4 thẻ, mã NGUYÊN như POS (đã che thì giữ che), trạng thái / ngày nguyên chuỗi', tm.length === 4 && tm[0].ma === 'QT-7K2M-9PXA' && tm[1].ma === 'QT-****-4BCD' && tm[0].trangThai === 'chua_nhap' && tm[0].menhGia === 200000 && tm[0].muaLuc === '2026-12-01T09:15:00' && tm[0].hetHan === '2027-03-01T23:59:59', JSON.stringify(tm[0]));
     const c = ham(V, 'chuanHoaMaQua');
-    k('A4 chuanHoaMaQua: cắt khoảng trắng, giữ nguyên chữ; sai dạng → ""', c('  QT-7K2M-9PXA ') === 'QT-7K2M-9PXA' && c('abc123') === 'abc123' && c('ab') === '' && c('a b c d') === '' && c('<script>') === '' && c(undefined) === '' && c('x'.repeat(65)) === '');
+    k('A4 chuanHoaMaQua: bỏ mọi khoảng trắng (cả giữa nhóm), giữ nguyên chữ; sai dạng → ""', c('  QT-7K2M-9PXA ') === 'QT-7K2M-9PXA' && c('abc123') === 'abc123' && c('ab') === '' && c('ABCD EFGH\tJKLM') === 'ABCDEFGHJKLM' && c('a b') === '' && c('<script>') === '' && c(undefined) === '' && c('x'.repeat(65)) === '');
     k('A3 linkNhanQua: https://tuquyduong.com/nhanqua?ma=<mã đã mã hoá>', ham(V, 'linkNhanQua')('QT-7K2M') === 'https://tuquyduong.com/nhanqua?ma=QT-7K2M' && V.linkNhanQua('a&b') === 'https://tuquyduong.com/nhanqua?ma=a%26b');
     const cs = ham(V, 'chiaSeQua'), goi = [];
     const navShare = { share: async (o) => { goi.push(['share', o]); }, clipboard: { writeText: async (s) => { goi.push(['chep', s]); } } };
@@ -201,7 +201,7 @@ async function trinhDuyet(pw) {
       if (duong === '/menu') return json(200, { success: true, data: [{ ma: 'TLB', ten: 'Trà Lục Bảo', nhom: 'Trà', gia: 30000, con_hang: true, gia_hang: [] }] });
       if (duong === '/chuong-trinh' || duong === '/quang-cao') return json(200, { success: true, bay_gio: BAY('20:30:00'), data: [] });
       if (duong === '/goi-nap') return json(200, { success: true, data: [] });
-      if (duong === '/gift-card' && pt === 'GET') return S.qua404 ? json(404, { error: 'Không thấy', code: 'KHONG_THAY' }) : json(200, { success: true, menh_gia: S.menh });
+      if (duong === '/gift-card' && pt === 'GET') return S.qua404 ? json(404, { error: 'Không thấy', code: 'KHONG_THAY' }) : S.qua5xx ? json(503, { error: 'Bận', code: 'LOI_MAY_CHU' }) : json(200, { success: true, menh_gia: S.menh });
       if (duong === '/dang-nhap/xin-ma') return json(200, { success: true });
       if (duong === '/dang-nhap/xac-minh') return json(200, { success: true, token: 'tok-A', khach: { sdt: than.sdt, ten: 'Khách', xung_ho: 'chi' } });
       if (!/tok-A/.test(auth)) return json(401, { error: 'Phiên đăng nhập đã hết', code: 'KH_TOKEN_SAI' });
@@ -427,7 +427,28 @@ async function trinhDuyet(pw) {
     k('6 mở thẳng /uudai/thequa → về /uudai/vi', await doiUrl(t, /^\/uudai\/vi$/), duongDan(t));
     S.qua404 = false; S.menh = [];
     await mo(t, '/uudai/vi'); await doi(t, async () => (await t.locator('#wallet .tx-item').count()) === 2); await t.waitForTimeout(500);
-    k('6 menh_gia rỗng → Ví không có lối vào', !(await co(t, '#wallet .gc-vao')));
+    k('6 menh_gia rỗng (POS đã bật, tạm không bán) → Ví VẪN có lối vào + ô nhập mã (thẻ đã trả tiền vẫn nhận / xem được)', (await co(t, '#wallet .gc-vao')) && (await co(t, '#wallet .gc-nhap input')));
+    await mo(t, '/uudai/thequa'); await doiChu(t, '#giftcard', /Thẻ đã mua/); await t.waitForTimeout(300);
+    k('6 menh_gia rỗng → màn Thẻ quà ở lại, không ô mệnh giá, vẫn có Thẻ đã mua', duongDan(t) === '/uudai/thequa' && !(await co(t, '#giftcard .denom-opt')) && /Thẻ đã mua/.test(await chu(t, '#giftcard')), duongDan(t));
+    await mo(t, '/nhanqua?ma=ABC123'); await t.waitForSelector('#nhanqua .gc-nhap input'); await t.waitForTimeout(500);
+    k('6 menh_gia rỗng → /nhanqua ở lại, ô mã điền sẵn', duongDan(t) === '/nhanqua' && (await t.locator('#nhanqua .gc-nhap input').inputValue()) === 'ABC123', duongDan(t));
+  });
+
+  them('phiếu mục 6: GET /gift-card lỗi 5xx — không chặn phần nhận', { qua5xx: true }, async (t) => {
+    await mo(t, '/uudai/vi'); await doi(t, async () => (await t.locator('#wallet .tx-item').count()) === 2); await t.waitForTimeout(500);
+    k('6 /gift-card 503 → Ví vẫn có ô nhập mã', await co(t, '#wallet .gc-nhap input'));
+    await mo(t, '/nhanqua?ma=ABC123'); await t.waitForSelector('#nhanqua .gc-nhap input'); await t.waitForTimeout(500);
+    k('6 /gift-card 503 → /nhanqua ở lại (không về Trang chủ)', duongDan(t) === '/nhanqua', duongDan(t));
+  });
+
+  them('Thanh toán thẻ quà lấy mệnh giá MỚI + 4xx có code → về Thẻ quà', { kich: [{ st: 409, o: { error: 'Lời POS: mệnh giá tạm ngừng', code: 'MA_LA_CHUA_BIET' } }] }, async (t, S) => {
+    await mo(t, '/uudai/thequa'); await doi(t, async () => (await t.locator('#giftcard .denom-opt').count()) === 2);
+    S.menh = [MENH[0], { ...MENH[1], vao_tk: 230000 }];
+    await t.locator('#giftcard .denom-opt').nth(1).click(); await t.locator('#giftcard .gc-mua').click();
+    k('2.2 Thanh toán thẻ quà gọi GET /gift-card MỚI: "Người nhận được 230.000đ" (không số cũ 220.000đ của kho chung)', await doiChu(t, '#checkout .the-tom', /230\.000đ/), await chu(t, '#checkout .the-tom'));
+    await doi(t, async () => !(await nutKhoa(t)));
+    await nutDat(t).click();
+    k('mục 5 ý 8: POST /don 4xx có code → lời POS + nút "Về Thẻ quà tặng", nút đặt khoá', (await doiChu(t, '#checkout', /mệnh giá tạm ngừng/)) && (await doiChu(t, '#checkout', /Về Thẻ quà tặng/)) && (await nutKhoa(t)), await chu(t, '#checkout'));
   });
 
   const CHUA_RO = JSON.stringify({ khoa_gui: 'K'.repeat(24), than: { mon: [QUA(2)], cach_nhan: 'tai_quan', cach_tra: 'qr', khoa_gui: 'K'.repeat(24), tong_da_xem: 200000 }, cach_tra: 'qr', luc: Date.parse('2026-12-05T20:20:00+07:00') });

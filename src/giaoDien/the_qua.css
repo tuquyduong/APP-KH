@@ -39,3 +39,4 @@
 .gc-tb{ font-size:12px; font-weight:600; margin-top:8px; line-height:1.45; color:var(--muted); }
 .gc-tb.ok{ color:var(--mint-dark); }
 .gc-tb.loi{ color:var(--pink-dark); }
+.gc-vi-nhap{margin-top:16px}

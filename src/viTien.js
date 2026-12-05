@@ -57,7 +57,7 @@ export function docTheDaMua(dl) {
 
 /** Mã khách gõ / mã trên link: cắt khoảng trắng, giữ nguyên chữ (POS chưa chốt dạng — P3); sai dạng → ''. */
 export function chuanHoaMaQua(s) {
-  const ma = typeof s === 'string' ? s.trim() : '';
+  const ma = typeof s === 'string' ? s.replace(/\s+/g, '') : ''; // mã dán từ tin nhắn hay có dấu cách giữa nhóm ("ABCD EFGH") → bỏ hết khoảng trắng
   return /^[A-Za-z0-9-]{4,64}$/.test(ma) ? ma : '';
 }
 

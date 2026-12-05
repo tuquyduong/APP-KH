@@ -14,14 +14,16 @@ import NhapMaQua from '../components/NhapMaQua.jsx';
 import '../giaoDien/the_qua.css';
 
 // Thẻ quà tặng (KH-QUA-1) — chép demo #giftcard. Mệnh giá, số tiền, mã thẻ, trạng thái NGUYÊN POS (GET /gift-card, /gift-card/da-mua); App không tính khuyến mãi.
-// POS chưa bật (GET /gift-card 404 hoặc menh_gia rỗng) → lối vào ở Ví ẩn, mở thẳng màn này thì về Ví. Thông tin công khai của quán: kho riêng, không xoá khi đăng xuất.
-const layMenhGia = () => layTheQua().catch((e) => { if (e.status === 404) return { menh_gia: [] }; throw e; });
+// POS CHƯA BẬT (GET /gift-card 404) → lối vào ở Ví + ô nhập mã ẩn, mở thẳng màn này thì về Ví, /nhanqua về Trang chủ.
+// Danh sách đang bán rỗng / POS lỗi KHÔNG chặn phần của thẻ đã trả tiền (nhập mã, thẻ đã mua) — chỉ không có ô mệnh giá. Thông tin công khai: kho riêng, không xoá khi đăng xuất.
+export const layMenhGia = () => layTheQua().catch((e) => { if (e.status === 404) return { menh_gia: [], chua_bat: true }; throw e; }); // chua_bat: dấu của App, không phải trường POS
 export const cuaTheQua = taoCua(layMenhGia);
-/** Danh sách mệnh giá đang bán; null = chưa biết (đang tải / lỗi mạng / `can` tắt). `can` = có cần hỏi POS (Thanh toán chỉ hỏi khi liên quan thẻ quà). */
-export function dungMenhGia(can = true) {
+/** ds: mệnh giá đang bán (null = chưa biết). moNhan: hiện phần của thẻ đã trả tiền — POS đã trả lời mà không phải 404, hoặc POS lỗi (POST nhập mã tự báo). chuaBat: 404. */
+export function dungMenhGia() {
   const s = hienCua(dungKho(cuaTheQua.kho));
-  useEffect(() => { if (can) cuaTheQua.napNeuCu(); }, [can]);
-  return { ...s, taiLai: cuaTheQua.lay, ds: s.dl ? menhGiaDs(s.dl) : null };
+  useEffect(() => { cuaTheQua.napNeuCu(); }, []);
+  const chuaBat = !!(s.dl && s.dl.chua_bat);
+  return { ...s, taiLai: cuaTheQua.lay, ds: s.dl ? menhGiaDs(s.dl) : null, chuaBat, moNhan: s.dl ? !chuaBat : !!s.loi };
 }
 const ngay = (s) => dinhDangNgay(String(s || '').slice(0, 10));
 const pos = ndDau('gc.pos');
@@ -71,7 +73,7 @@ function TheDaMua() {
 
 export default function TheQua({ dangNhap, lui, mua, veVi }) {
   const mg = dungMenhGia();
-  useEffect(() => { if (mg.ds && !mg.ds.length) veVi(); }, [mg.ds && mg.ds.length]);
+  useEffect(() => { if (mg.chuaBat) veVi(); }, [mg.chuaBat]);
   const [chon, datChon] = useState(null);
   const g = (mg.ds || []).find((x) => x.ma === chon) || null;
   return (
@@ -103,15 +105,15 @@ export default function TheQua({ dangNhap, lui, mua, veVi }) {
           </button>
         </>
       )}
-      {dangNhap && mg.ds && mg.ds.length > 0 && ndHien('hien.gc.daMua') && <TheDaMua />}
+      {dangNhap && mg.moNhan && ndHien('hien.gc.daMua') && <TheDaMua />}
     </Man>
   );
 }
 
-/** Màn /nhanqua — link người tặng gửi. Mã điền sẵn (bộ nhớ trang của App); khách BẤM "Nhận" mới gửi. POS chưa bật → về Trang chủ. */
+/** Màn /nhanqua — link người tặng gửi. Mã điền sẵn (bộ nhớ trang của App); khách BẤM "Nhận" mới gửi. POS chưa bật (404) → về Trang chủ. */
 export function NhanQua({ dangNhap, maSan, lui, moDangNhap, khiXong, moVi, veTrangChu }) {
   const mg = dungMenhGia();
-  useEffect(() => { if (mg.ds && !mg.ds.length) veTrangChu(); }, [mg.ds && mg.ds.length]);
+  useEffect(() => { if (mg.chuaBat) veTrangChu(); }, [mg.chuaBat]);
   const [xong, datXong] = useState(false);
   return (
     <Man id="nhanqua">
