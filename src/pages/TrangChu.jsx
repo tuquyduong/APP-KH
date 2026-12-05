@@ -1,12 +1,14 @@
 import { dungCua, cuaToi, cuaDiem } from '../duLieuKhach.js';
-import { loiChao, dinhDangSo } from '../dinhDang.js';
+import { useState } from 'react';
+import { loiChao, dinhDangSo, dinhDangGia } from '../dinhDang.js';
 import { bayGio, coBayGio } from '../bayGio.js';
-import { nhuCauCoMon } from '../menuLoc.js';
-import { MON } from '../noiDung/mon.js';
+import { nhuCauCoMon, bieuTuongMon } from '../menuLoc.js';
+import { dsBanChay, uuDaiNhieuNhat } from '../monPos.js';
 import { nd, ndNut, ndAnh, ndDs, ndHien, ndDau } from '../noiDung/nd.js';
 import Chu from '../components/Chu.jsx';
 import Man, { NutQR } from '../components/Man.jsx';
-import MonO from '../components/MonO.jsx';
+import MonO, { AnhMon } from '../components/MonO.jsx';
+import TheHuongDan from '../components/TheHuongDan.jsx';
 import BannerHomNay from '../components/BannerHomNay.jsx';
 import TheMoi from '../components/TheMoi.jsx';
 import OTracNghiem from '../components/OTracNghiem.jsx';
@@ -27,7 +29,7 @@ import { nhacGiaHan } from '../giaHang.js';
 import { Ico } from '../components/BieuTuong.jsx';
 
 // Trang chủ theo demo, đúng thứ tự khối. Khối thuộc VIỆC SAU để TRỐNG (không thay bằng gì):
-//   thẻ "Xem cách dùng app" (chưa có video) · Mời bạn bè, combo → sau khai trương. Ô "Kế hoạch và nhắc việc" (KH-UI-5b) nằm cạnh thẻ hội viên như demo.
+//   Mời bạn bè, combo → sau khai trương. Thẻ "Xem cách dùng app" + "Bán chạy | Ưu đãi" (KH-ND-2) theo demo. Ô "Kế hoạch và nhắc việc" (KH-UI-5b) nằm cạnh thẻ hội viên như demo.
 // Demo không có dòng "quán đang mở / đóng": thêm MỘT dòng nhỏ (kiểu `.sub`) dưới lời chào, chữ lấy từ `/gio-hoat-dong` (xem `## Phát hiện` của KH-UI-3a).
 // Mọi chữ / ảnh / nút đọc qua nd() (danh mục src/noiDung/nd/trangChu.js); phần POS / tự tính gắn ndDau(<mục khoá>). Khối ẩn / hiện theo `hien.<mã SECS demo>`.
 // Đầu Trang chủ (lời chào + QR + thẻ). Tách hai bản để chỉ khách ĐÃ đăng nhập mới gọi /toi và /diem.
@@ -52,6 +54,7 @@ function DauChung({ chao, moQR, the, ke, nhac }) {
         </div>
         <div className="topbar-right"><NutQR moQR={moQR} /></div>
       </div>
+      {ndHien('hien.home.guide') && <TheHuongDan />}
       <div className="top-row">{ndHien('hien.home.member') && the}{ndHien('hien.home.cal') && ke}</div>
       {nhac}
     </>
@@ -104,8 +107,13 @@ function DauHoiVien({ moQR, moUuDai, ke, moHang }) {
 export default function TrangChu({ quangCao, moQuangCao, menu, dangNhap, daBiet = false, klLuu, moQR, moMenu, moGioVang, moUuDai, moDangNhap, moDangNhapTai, moTracNghiem, moKeHoach, locNhuCau, chonMon, moHang }) {
   const ds = menu.dl ? menu.dl.data : [];
   const ke = <OKeHoachTrangChu dangNhap={dangNhap} daBiet={daBiet} moKeHoach={moKeHoach} moDangNhapTai={moDangNhapTai} />;
-  const nhuCau = nhuCauCoMon(ndDs('home.need'), ds, MON);
-  const noiBat = ndDs('home.feat.mon').map((x) => ds.find((m) => m.ma === x.ma)).filter(Boolean);
+  const nhuCau = nhuCauCoMon(ndDs('home.need'), ds);
+  const { dsHang } = dungGia();
+  const banChay = dsBanChay(ndDs('home.banChay'), ds);
+  const uuDai = uuDaiNhieuNhat(ds, dsHang);
+  const [chonSeg, datSeg] = useState('ban');
+  const seg = [['ban', 'home.seg.ban', banChay.length], ['uu', 'home.seg.uu', uuDai.length]].filter((x) => x[2] > 0);
+  const dangSeg = seg.some((x) => x[0] === chonSeg) ? chonSeg : seg.length ? seg[0][0] : '';
   const fmore = ndNut('home.fmore');
   const DICH = { menu: moMenu, giovang: moGioVang, tracnghiem: moTracNghiem, kehoach: moKeHoach, uudai: moUuDai, hang: moHang }; // mọi mã trong DICH (noiDung/nd/index.js)
   const di = (dich) => () => DICH[dich]();
@@ -140,10 +148,24 @@ export default function TrangChu({ quangCao, moQuangCao, menu, dangNhap, daBiet 
         </>
       )}
 
-      {ndHien('hien.home.feat') && noiBat.length > 0 && (
+      {ndHien('hien.home.feat') && seg.length > 0 && (
         <>
-          <div className="sec-head"><Chu k="home.feat" as="h2" /></div>
-          <div className="grid2" {...ndDau('home.mon')}>{noiBat.map((m) => <MonO key={m.ma} mon={m} chon={chonMon} />)}</div>
+          <div className="hseg" role="tablist" aria-label={nd('home.feat')}>
+            {seg.map(([ma, k]) => <button type="button" role="tab" key={ma} aria-selected={dangSeg === ma} className={dangSeg === ma ? 'on' : ''} onClick={() => datSeg(ma)} {...ndDau(k)}>{nd(k)}</button>)}
+          </div>
+          {dangSeg === 'ban'
+            ? <div className="grid2" {...ndDau('home.mon')}>{banChay.map((m, i) => <MonO key={m.ma} mon={m} chon={chonMon} hang={i + 1} />)}</div>
+            : (
+              <div className="deal-list" {...ndDau('home.deal.so')}>
+                {uuDai.map((x) => (
+                  <div key={x.mon.ma} className="dr" role="button" tabIndex={0} onClick={() => chonMon(x.mon)} onKeyDown={(e) => { if (e.key === 'Enter') chonMon(x.mon); }}>
+                    <div className="dr-im" style={{ background: bieuTuongMon(x.mon).bg }}><AnhMon mon={x.mon} s={46} phu /></div>
+                    <div className="dr-t"><span className="dr-tag" {...ndDau('home.deal.tag')}>{nd('home.deal.tag', { hang: x.hang })}</span><b {...ndDau('home.mon')}>{x.mon.ten}</b></div>
+                    <div className="dr-p"><s>{dinhDangGia(x.gia)}</s><b>{dinhDangGia(x.giaUuDai)}</b><em {...ndDau('home.deal.tiet')}>{nd('home.deal.tiet', { gia: dinhDangGia(x.tiet) })}</em></div>
+                  </div>
+                ))}
+              </div>
+            )}
           <div className="more-l"><span role="button" tabIndex={0} onClick={di(fmore.dich)} onKeyDown={(e) => { if (e.key === 'Enter') di(fmore.dich)(); }} {...ndDau('home.fmore')}>{fmore.chu}</span></div>
         </>
       )}
