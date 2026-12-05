@@ -106,6 +106,7 @@ const DA_MUA = [
     k('A3 (C5) cầu nối iPhone chưa có hàm chia sẻ: có window.Capacitor giả vẫn đi navigator.share', (await cs({ chu: 'T', url: 'U' }, { ...navShare, Capacitor: { isNativePlatform: () => true } })) === 'da_chia');
     const kq = ham(V, 'ketQuaNhap'), e = (status, code) => ({ status, code, message: `POS: ${code}` });
     k('A4 ketQuaNhap thành công → { xong, vao = vao_tk POS, soDu = so_du_vi POS }', bang(kq({ success: true, vao_tk: 120000, so_du_vi: 300600 }, null), { loai: 'xong', vao: 120000, soDu: 300600 }));
+    k('P6 ketQuaNhap 200 KHÔNG da_nhap_truoc, thiếu vao_tk → xong (lần đầu) với vao null — không thành "đã nhận từ trước", không bịa số', bang(kq({ success: true }, null), { loai: 'xong', vao: null, soDu: null }));
     k('P6 ketQuaNhap 200 da_nhap_truoc:true (chính khách nhập lại) → da_nhan + số POS, KHÔNG "xong"', bang(kq({ success: true, vao_tk: 120000, so_du_vi: 300600, da_nhap_truoc: true }, null), { loai: 'da_nhan', vao: 120000, soDu: 300600 }));
     const MA5 = ['GIFT_KHONG_CO', 'GIFT_DA_NHAP', 'GIFT_DA_HUY', 'GIFT_HET_HAN', 'QUA_NHIEU_LAN'];
     k('A4 ketQuaNhap 5 mã lỗi (thêm GIFT_DA_HUY) → khoá câu gc.loi.<MÃ>', MA5.every((c) => bang(kq(null, e(409, c)), { loai: 'loi', khoa: `gc.loi.${c}` })));
@@ -153,7 +154,7 @@ const DA_MUA = [
 // ───────────── Phần 2 ─────────────
 const BAY = (g) => `2026-12-05T${g}`;
 const VI_1 = [
-  { ngay: BAY('10:05:00'), loai: 'gift_card', so_tien: 120000, thuong: 0, ma_don: null, ghi_chu: 'Thẻ QT-****-4BCD' },
+  { ngay: BAY('10:05:00'), loai: 'gift_card', so_tien: 120000, thuong: 0, ma_don: null, ghi_chu: 'Gift card 4BCD' },
   { ngay: BAY('09:12:00'), loai: 'tra_don', so_tien: -58200, thuong: 0, ma_don: 'TQD5', ghi_chu: 'Trả đơn APP0051' },
 ];
 
@@ -292,6 +293,7 @@ async function trinhDuyet(pw) {
     k('A4 ô nhập mã thẻ quà ở Ví', await co(t, '#wallet .gc-nhap input') && await co(t, '#wallet .gc-nhap .gc-nhan'));
     const d0 = await t.evaluate(() => { const e = document.querySelector('#wallet .tx-item'); return { t: e.querySelector('.t')?.textContent, so: e.querySelector('.amt')?.textContent }; });
     k('A5 dòng gift_card → "Nhận thẻ quà tặng", +120.000đ', d0.t === 'Nhận thẻ quà tặng' && d0.so === '+120.000đ', JSON.stringify(d0));
+    k('P7 dòng gift_card hiện NGUYÊN ghi_chu POS "Gift card 4BCD" dưới tên dòng', /Gift card 4BCD/.test(await chu(t, '#wallet .tx-item')), await chu(t, '#wallet .tx-item'));
     await chup(t, 'vi_390'); await gomNd(t);
     for (const w of [360, 430]) { await t.setViewportSize({ width: w, height: 844 }); await t.waitForTimeout(150); k(`A7 Ví ${w}px không tràn ngang`, !(await tran(t))); await chup(t, `vi_${w}`); }
     await t.setViewportSize({ width: 390, height: 844 });
@@ -420,13 +422,14 @@ async function trinhDuyet(pw) {
     k('P6 không "đã được nhận vào tài khoản của bạn", không "Đã cộng"', !/tài khoản của bạn|Đã cộng/.test(await chu(t, '#wallet .gc-tb')) && S.nhap.length === 2);
   });
 
-  for (const [ten, S0, mau] of [['bao-gia GIFT_KM_HET_LUOT', { bgKich: Array(6).fill({ st: 409, o: { error: 'Lời POS', code: 'GIFT_KM_HET_LUOT' } }) }, /Thẻ khuyến mãi tháng này đã hết lượt/], ['POST /don GIFT_KHONG_BAN', { kich: [{ st: 409, o: { error: 'Lời POS', code: 'GIFT_KHONG_BAN' } }] }, /Mệnh giá này hiện không bán/]]) {
+  for (const [ten, S0, mau] of [['bao-gia GIFT_KM_HET_LUOT', { bgKich: Array(6).fill({ st: 409, o: { error: 'Lời POS', code: 'GIFT_KM_HET_LUOT' } }) }, /Thẻ khuyến mãi tháng này đã hết lượt/], ['POST /don GIFT_KHONG_BAN', { kich: [{ st: 409, o: { error: 'Lời POS', code: 'GIFT_KHONG_BAN' } }] }, /Mệnh giá này hiện không bán/], ['POST /don GIFT_TRA_TIEN_THAT', { kich: [{ st: 400, o: { error: 'Lời POS', code: 'GIFT_TRA_TIEN_THAT' } }] }, /Thẻ quà chỉ trả bằng chuyển khoản QR/]]) {
     them(`P5 ${ten} → câu riêng + khoá nút + "Về Thẻ quà tặng"`, S0, async (t, S) => {
-      const code = S0.bgKich ? 'GIFT_KM_HET_LUOT' : 'GIFT_KHONG_BAN';
+      const code = S0.bgKich ? 'GIFT_KM_HET_LUOT' : S0.kich[0].o.code;
       await mo(t, '/uudai/thequa/mua?menh=2');
       if (S0.kich) { await doi(t, async () => !(await nutKhoa(t))); await nutDat(t).click(); }
       const tb = await doiChu(t, '#checkout', mau);
       k(`P5 ${code} → câu danh mục gc.loi.${code} (không lời POS)`, tb && !/Lời POS/.test(await chu(t, '#checkout')), await chu(t, '#checkout'));
+      k(`P5 ${code} → câu gắn ĐÚNG khoá data-nd="gc.loi.${code}" (sửa được ở /admin, không 🔒 tt.thongBao)`, await t.evaluate(([kh, re]) => [...document.querySelectorAll('#checkout [data-nd]')].some((e) => e.dataset.nd === kh && !e.dataset.ndKhoa && new RegExp(re).test(e.textContent)), [`gc.loi.${code}`, mau.source]));
       k(`P5 ${code} → nút đặt khoá`, await nutKhoa(t));
       k(`P5 ${code} → có nút "Về Thẻ quà tặng"`, /Về Thẻ quà tặng/.test(await chu(t, '#checkout')));
       k(`P5 ${code} → đúng một POST /don (không tự gửi lại)`, S.datDon.length === (S0.kich ? 1 : 0), String(S.datDon.length));
@@ -515,6 +518,15 @@ async function trinhDuyet(pw) {
   them('mục 5: đơn thẻ quà chưa rõ', { luu: { kh_don_gui: CHUA_RO } }, async (t) => {
     await mo(t, '/thanhtoan');
     k('2.18 Thanh toán đồ uống: khối "chưa rõ" hiện tên mệnh giá, chặn đặt mới', (await doiChu(t, '#checkout .bang-tien', /Thẻ 200K tặng 10%/)) && !/undefined/.test(await chu(t, '#checkout')), await chu(t, '#checkout .bang-tien'));
+    await gomNd(t);
+  });
+
+  them('P5 gửi lại đơn quà chưa rõ từ Thanh toán đồ uống → POS GIFT_KM_HET_LUOT → câu danh mục, không lời POS', { luu: { kh_don_gui: CHUA_RO }, kich: [{ st: 409, o: { error: 'Lời POS', code: 'GIFT_KM_HET_LUOT' } }] }, async (t, S) => {
+    await mo(t, '/thanhtoan');
+    await doiChu(t, '#checkout .bang-tien', /Thẻ 200K tặng 10%/);
+    await t.locator('#checkout button', { hasText: 'Gửi lại đúng đơn này' }).click();
+    k('P5 gửi lại khác chế độ: đúng một POST /don, thân là ĐƠN QUÀ cũ', await doi(t, async () => S.datDon.length === 1) && bang(S.datDon[0].mon, [QUA(2)]), JSON.stringify(S.datDon));
+    k('P5 gửi lại khác chế độ → câu gc.loi.GIFT_KM_HET_LUOT (không lời POS)', (await doiChu(t, '#checkout', /Thẻ khuyến mãi tháng này đã hết lượt/)) && !/Lời POS/.test(await chu(t, '#checkout')), await chu(t, '#checkout'));
     await gomNd(t);
   });
 
