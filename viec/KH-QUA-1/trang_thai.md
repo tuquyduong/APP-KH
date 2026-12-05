@@ -26,6 +26,15 @@
   ```
 - Câu hỏi "nhánh lệch" HẾT chặn. Phiếu trên nhánh là bản 2 (bản 3 chưa có trong lịch sử) → làm tiếp theo bản 2.
 
+## Đối chiếu bản chụp — làm tiếp lần 4 (`tiep`, 05.12)
+- HEAD `0bfda01` = FETCH_HEAD `0bfda01` (bằng nhau, không kéo). Phiếu trên nhánh vẫn là bản 2 (`8a3dc96`); bản 3 chưa được đẩy lại.
+  ```
+  0bfda01 KH-QUA-1: cong chay DAT (KHONG_TRINH_DUYET=1), HEAD DA KIEM 31c0851
+  31c0851 KH-QUA-1: bao cao ra-soat vong 3, ket qua --day-du, thu tay, bao cao 7 muc, bai hoc
+  b0ba853 KH-QUA-1: soat vong 3 - ca the qua CHUA_CO_PIN (khong moi dat PIN) + dot bien BV-qua-pin-truoc; ca K5 kiem khang dinh POST + loi hien
+  ```
+- Mọi bước 1–11 đã xong ở lần trước (cổng ĐẠT, `HEAD ĐÃ KIỂM: 31c0851`). Không có việc mới: chỉ còn chờ chủ quán chốt câu hỏi bản 2 ↔ bản 3 (`## Câu hỏi`) và thử tay K4 khi POS bật QUA-TANG-1. Dừng.
+
 ## Tiến độ
 - 05.12 — Bước 2 (đọc) xong. Bước 3: `ke_hoach.md` viết xong, agent phụ soát: lần 1 CẦN SỬA 5 điểm, đã sửa cả 5 (`ke_hoach.md` mục 8). **DỪNG — chờ duyệt kế hoạch** (phiếu: việc tiền).
 - 05.12 (làm tiếp, kế hoạch đã duyệt — phiếu bản 2, phương án A mọi mục) — Bước 4: `cong_cu/thu_KHQUA1.js` commit `c488959`, ĐỎ trên gốc (`bang_chung_do.txt`).
