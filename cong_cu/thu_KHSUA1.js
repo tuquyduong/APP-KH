@@ -36,7 +36,8 @@ function lopGocTheoTep(cssTheoTep) {
   console.log('Phần 1 — đọc nguồn');
   const teps = lietKeCss('src');
   const css = Object.fromEntries(teps.map((f) => [f, docTho(f)]));
-  const trung = Object.entries(lopGocTheoTep(css)).filter(([, s]) => s.size >= 2).map(([l, s]) => `.${l} ở ${[...s].join(' + ')}`);
+  // man_rong.css (KH-UI-4): MỌI luật nằm trong @media (min-width:1024px) — cố ý ghi đè lớp gốc ở màn rộng, không phải định nghĩa lần hai (chat gộp 05.12).
+  const trung = Object.entries(lopGocTheoTep(Object.fromEntries(Object.entries(css).filter(([f]) => !f.endsWith('man_rong.css'))))).filter(([, s]) => s.size >= 2).map(([l, s]) => `.${l} ở ${[...s].join(' + ')}`);
   k('A0 tìm thấy tệp css để canh (không chỉ demo)', teps.length >= 10, String(teps.length));
   k('A1 canh chung: không lớp gốc nào định nghĩa ở ≥ 2 tệp css (ngoài demo*.css)', trung.length === 0, trung.join(' | '));
   // đối chứng: thuật toán thật sự bắt trùng, và không báo nhầm lớp ghép / lớp ở một tệp

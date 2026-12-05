@@ -1,0 +1,92 @@
+KH-VI-2 — bằng chứng bài thử ĐỎ trên code gốc (aafdd49 = commit PHIEU: KH-VI-2), XANH trên code đã vá. Mọi đầu ra dưới đây là của BẢN CUỐI các bài thử.
+Cách chạy gốc: git archive aafdd49 → thư mục nháp, chép bản cuối của bài thử vào cong_cu/, node_modules nối tới kho; KHONG_TRINH_DUYET=1 (đúng như GitHub).
+
+== cong_cu/thu_KHVI2.js (MỚI) trên GỐC ==
+  ✗ nạp src/quaChaoMung.js  — Cannot find module '/tmp/claude-0/s/677894364047/scratchpad/goc/src/quaChaoMung.js' imported from /tmp/claude-0/s/677894364047/scratchpad/goc/cong_cu/thu_KHVI2.js
+  ✗ A1 docQua hợp lệ → { soTien, hetHan }
+  ✗ A1 docQua trường hỏng / thiếu / không nguyên / ≤ 0 / sai dạng giờ VN → null (không số bịa)  — [null,null,0,"x",[],{},{"so_tien":20000},{"het_han":"2026-12-31T23:59:59"},{"so_tien":0,"het_han":"2026-12-31T23:59:59"},{"so_tien":-5000,"het_han":"2026-12-31T23:59:59"},{"so_tien":2000.5,"het_han":"2026-12-31T23:59:59"},{"so_tien":"20000","het_han":"2026-12-31T23:59:59"},{"so_tien":20000,"het_han":"2026-12-31 23:59:59"},{"so_tien":20000,"het_han":"2026-12-31T23:59:59Z"},{"so_tien":20000,"het_han":"2026-12-31T23:59"},{"so_tien":20000,"het_han":""},{"so_tien":20000,"het_han":1767225599000}]
+  ✗ A1 còn đúng 30 ngày → 30 ngày 0 giờ  — "thiếu"
+  ✗ A1 29 ngày 23 giờ 59 phút → 29 ngày 23 giờ (làm tròn xuống, không hứa nhiều hơn)  — "thiếu"
+  ✗ A1 3 giờ 30 phút → 0 ngày 3 giờ
+  ✗ A1 59 phút → 0 ngày 0 giờ
+  ✗ A1 bay_gio dạng có dấu cách ("YYYY-MM-DD HH:mm:ss" của bayGio()) đọc được
+  ✗ A1 ĐÚNG mốc het_han → null (đã hết)
+  ✗ A1 quá mốc 1 giây / 1 ngày → null
+  ✗ A1 bay_gio hỏng / rỗng → null (không đoán theo đồng hồ máy)
+  ✗ A1 qua null / hỏng → null
+  ✗ A1 quaChaoMung.js không new Date / Date.now (giờ POS, CLAUDE.md §6)
+  ✗ A1 quaBayGio: chưa có bay_gio POS (coBayGio) → null; có → theo bayGio()
+  ✗ A1 quaBayGio khi chưa nhận bay_gio POS → null
+  ✗ A1 quaBayGio đếm theo bay_gio POS (2 ngày 3 giờ 30 phút), KHÔNG theo đồng hồ máy (đã quá hạn)
+  ✗ A1 quaBayGio(khách null / không trường) → null
+  ✗ A3 quaCanBao: chưa báo + còn quà → quà; ĐÃ báo → null; không quà → null
+  ✗ A4 canNhacQua: giỏ có thẻ / nạp / lẫn ly + thẻ + có quà → true
+  ✗ A4 canNhacQua: chỉ đồ uống → false; không quà → false; giỏ rỗng / hỏng → false
+  ✗ P1 soDuKhongQua: chỉ có quà (so_du_vi = quà) → 0
+  ✗ P1 soDuKhongQua: quà + tiền nạp → phần nạp
+  ✗ P1 soDuKhongQua: quà null / thiếu / kiểu lạ → coi quà = 0 (= so_du_vi, như cũ)  — ["thiếu","thiếu","thiếu","thiếu","thiếu","thiếu"]
+  ✓ P1 soDuKhongQua: so_du_vi thiếu → không > 0 (không mở bảng, như cũ)
+  ✗ P1 PinBatBuoc: nhánh Ví / Thanh toán dùng soDuKhongQua(k) > 0; nhánh sauNap GIỮ NGUYÊN coPin !== true
+  ✗ A2 chuCon: "2 ngày 3 giờ" / "3 giờ" / "dưới 1 giờ"
+  ✗ A2 dừng giữa chừng  — nd: khoá "null" không có trong danh mục nội dung (src/noiDung/nd/)
+  ✗ A3 luuMay: KHOA_QUA_BAO = kh_qua_bao, docQuaBao / ghiQuaBao
+  ✓ A4 ThanhToan: cách trả KHÔNG đổi
+  ✗ A4 ThanhToan: nhắc tt.qua.nhac theo canNhacQua(gio, khách)
+  ✗ A4 dừng giữa chừng  — nd: khoá "tt.qua.nhac" không có trong danh mục nội dung (src/noiDung/nd/)
+  ✗ A5 mọi khoá mới có trong danh mục  — vt.qua.dong, vt.qua.ngay, vt.qua.gio, vt.qua.duoi, vt.qua.nhac, hien.vi.quaChao, vt.loai.qua_chao_mung, vt.loai.qua_het_han, tt.qua.nhac, vt.qua.bang.t, vt.qua.bang.p, vt.qua.bang.xem, vt.qua.bang.sau, hien.vi.quaBao
+  ✓ A5 kiemDanhMuc sạch
+  ✗ A5 hien.vi.quaChao / hien.vi.quaBao là công tắc (battat, mặc định bật)
+  ✗ A5 nhóm của mọi khoá mới gắn trong manNhom (tới được ở /admin › Chữ của màn này)
+  ✗ A5 nhóm "Bảng Quà chào mừng" gắn ở trangchu + vi
+  ✗ A5 canTuPos: GET /toi khach.qua_chao_mung.so_tien/het_han, co: true, VI-QUA-1
+  ✗ A5 dừng giữa chừng  — nd: khoá "vt.qua.dong" không có trong danh mục nội dung (src/noiDung/nd/)
+  3 đạt · 35 hỏng
+
+== cong_cu/thu_KHVI2.js — Bản 2 (PIN theo số dư không kể quà) trên code TRƯỚC Bản 2 (9609bda: bài mới, src chưa vá), có Chromium ==
+  ✗ P1 soDuKhongQua: chỉ có quà (so_du_vi = quà) → 0
+  ✗ P1 soDuKhongQua: quà + tiền nạp → phần nạp
+  ✗ P1 soDuKhongQua: quà null / thiếu / kiểu lạ → coi quà = 0 (= so_du_vi, như cũ)  — ["thiếu","thiếu","thiếu","thiếu","thiếu","thiếu"]
+  ✗ P1 PinBatBuoc: nhánh Ví / Thanh toán dùng soDuKhongQua(k) > 0; nhánh sauNap GIỮ NGUYÊN coPin !== true
+  ✗ P1 [P1 chỉ có quà] Ví, chưa có PIN → KHÔNG mở bảng PIN bắt buộc
+  95 đạt · 5 hỏng
+
+== cong_cu/thu_KHNAP1.js (CŨ sửa: qua_chao_mung thành loại đã biết, v32) trên GỐC ==
+  ✗ A3 nhanLoaiVi: qua_chao_mung đã là loại biết (KH-VI-2, v32) → khoá chữ; loại lạ khác / rỗng → null
+  41 đạt · 1 hỏng
+(ca trình duyệt B2 "tên dòng … 'Quà chào mừng'" cũng đổi kỳ vọng — chạy ở máy có Playwright)
+
+== cong_cu/thu_KHLUU1.js (CŨ sửa: luuMay có thêm setItem cờ đã báo quà '1' — không phải số điện thoại) trên GỐC ==
+  ✗ B5 số điện thoại thô không vào localStorage ở luuMay.js
+  21 đạt · 1 hỏng
+
+== Trên code đã vá ==
+thu_KHVI2.js  KHONG_TRINH_DUYET=1: 53 đạt · 0 hỏng · có Chromium: 100 đạt · 0 hỏng
+thu_KHNAP1.js KHONG_TRINH_DUYET=1: 42 đạt · 0 hỏng · có Chromium: 128 đạt · 0 hỏng
+thu_KHLUU1.js KHONG_TRINH_DUYET=1: 22 đạt · 0 hỏng · có Chromium: 34 đạt · 0 hỏng
+
+== Đột biến tay (K2) — node viec/KH-VI-2/dot_bien_tay.js --trinh-duyet, bản cuối ==
+✓ ĐỐI CHỨNG XANH  (100 đạt · 0 hỏng)
+✓ BẮT ĐƯỢC VS-CONG-QUA-VAO-SO-DU  (96 đạt · 4 hỏng)
+✓ BẮT ĐƯỢC VS-DEM-THEO-DONG-HO-MAY  (80 đạt · 16 hỏng)
+✓ BẮT ĐƯỢC VS-HIEN-DONG-KHI-QUA-NULL  (92 đạt · 8 hỏng)
+✓ BẮT ĐƯỢC BV-DANG-XUAT-GIU-CO  (99 đạt · 1 hỏng)
+✓ BẮT ĐƯỢC VS-TRU-SO-DU-KHI-HET-HAN  (97 đạt · 3 hỏng)
+✓ BẮT ĐƯỢC BV-KHACH-KHAC-GIU-CO  (95 đạt · 5 hỏng)
+✓ BẮT ĐƯỢC VS-LAM-TRON-LEN  (99 đạt · 1 hỏng)
+✓ BẮT ĐƯỢC BV-BANG-HIEN-MOI-LAN-MO  (96 đạt · 4 hỏng)
+✓ BẮT ĐƯỢC VS-DUNG-MOC-CON-HAN  (97 đạt · 3 hỏng)
+✓ BẮT ĐƯỢC VS-NHAC-MOI-DON  (98 đạt · 2 hỏng)
+✓ BẮT ĐƯỢC VS-NHAC-CHI-KHI-NAP  (98 đạt · 2 hỏng)
+✓ BẮT ĐƯỢC BV-PIN-BO-TRU-QUA  (98 đạt · 2 hỏng)
+✓ BẮT ĐƯỢC VS-PIN-TRU-QUA-SAU-NAP  (99 đạt · 1 hỏng)
+✓ BẮT ĐƯỢC VS-PIN-QUA-THIEU-BAT-PIN  (99 đạt · 1 hỏng)
+✓ BẮT ĐƯỢC VS-PIN-QUA-THIEU-KHONG-BAT  (98 đạt · 2 hỏng)
+✓ BẮT ĐƯỢC VS-PIN-QUA-KHONG-KIEM  (99 đạt · 1 hỏng)
+✓ BẮT ĐƯỢC BV-BANG-DOC-CO-SAI  (96 đạt · 4 hỏng)
+✓ BẮT ĐƯỢC BV-THANH-TOAN-KHONG-NHAC  (98 đạt · 2 hỏng)
+✓ BẮT ĐƯỢC BV-BANG-KHONG-GHI-CO  (97 đạt · 3 hỏng)
+TẤT CẢ ĐỘT BIẾN BỊ BẮT
+
+SỐ CA cong_cu/thu_KHVI2.js: 53
+SỐ CA cong_cu/thu_KHNAP1.js: 42
+SỐ CA cong_cu/thu_KHLUU1.js: 22

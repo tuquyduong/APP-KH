@@ -10,6 +10,7 @@ export const CAN_TU_POS = [
   { ma: 'gio_hoat_dong', ten: 'Giờ mở cửa, nhận đơn', cua: 'GET /gio-hoat-dong', token: false, truong: ['bay_gio', 'dang_mo', 'nhan_don', 'hom_nay', 'lich_tuan[].thu', 'lich_tuan[].mo', 'lich_tuan[].dong'], khi: T, co: true },
   { ma: 'toi', ten: 'Hồ sơ khách, số dư ví', cua: 'GET /toi', token: true, truong: ['khach.sdt', 'khach.ten', 'khach.qr', 'khach.so_du_vi'], khi: T, co: true },
   { ma: 'toi_v9', ten: 'Ngày sinh', cua: 'GET /toi', token: true, truong: ['khach.ngay_sinh'], khi: T, co: true, moi: true, viec_pos: 'CT-1a' },
+  { ma: 'toi_v30', ten: 'Email và giới tính (không bắt buộc)', cua: 'GET /toi', token: true, truong: ['khach.email', 'khach.gioi_tinh'], khi: T, co: true, moi: true, viec_pos: 'HO-SO-2' }, // KH-HOSO-1 — hợp đồng v30
   { ma: 'toi_v3', ten: 'Xưng hô và địa chỉ giao hàng', cua: 'GET /toi', token: true, truong: ['khach.xung_ho', 'khach.dia_chi'], khi: T, co: true },
   { ma: 'menu', ten: 'Menu và giá từng hạng', cua: 'GET /menu', token: 'tuy_chon', truong: ['data[].ma', 'data[].ten', 'data[].nhom', 'data[].gia', 'data[].con_hang', 'data[].gia_hang[].hang_id', 'data[].gia_hang[].gia'], khi: T, co: true },
   { ma: 'menu_sp', ten: 'Thông tin món: nhu cầu, thể chất, công dụng', cua: 'GET /menu', token: 'tuy_chon', truong: ['data[].nhu_cau', 'data[].the_chat', 'data[].mo_ta', 'data[].cong_dung', 'data[].thanh_phan', 'data[].anh'], khi: T, co: true },
@@ -32,13 +33,14 @@ export const CAN_TU_POS = [
   { ma: 'quang_cao', ten: 'Chữ dải quảng cáo + banner Trang chủ do chủ quán đặt', cua: 'GET /quang-cao', token: false, truong: ['bay_gio', 'data[].id', 'data[].chu_dai', 'data[].tieu_de', 'data[].phu', 'data[].chu_nut', 'data[].dich', 'data[].ma_mon', 'data[].tu_gio', 'data[].den_gio', 'data[].uu_tien'], khi: T, co: true, viec_pos: 'QC-APP-1' },
   { ma: 'goi_nap', ten: 'Gói nạp tiền vào ví', cua: 'GET /goi-nap', token: false, truong: ['data[].ma', 'data[].ten', 'data[].tra', 'data[].vao'], khi: T, co: true, viec_pos: 'KH-NAP-1' },
   { ma: 'vi_v17', ten: 'Lịch sử ví (tiền vào, ra)', cua: 'GET /vi', token: true, truong: ['trang', 'con_nua', 'data[].ngay', 'data[].loai', 'data[].so_tien', 'data[].thuong', 'data[].ma_don', 'data[].ghi_chu'], khi: T, co: true, viec_pos: 'KH-NAP-1' },
+  { ma: 'qua_chao_mung', ten: 'Quà chào mừng trong ví (số tiền, hạn)', cua: 'GET /toi', token: true, truong: ['khach.qua_chao_mung.so_tien', 'khach.qua_chao_mung.het_han'], khi: T, co: true, moi: true, viec_pos: 'VI-QUA-1' }, // KH-VI-2 (v32)
   { ma: 'xin_ma', ten: 'Xin mã đăng nhập', cua: 'POST /dang-nhap/xin-ma', token: false, truong: [], khi: T, co: true },
   { ma: 'dn_mat_khau', ten: 'Đăng nhập bằng mật khẩu', cua: 'POST /dang-nhap/mat-khau', token: false, truong: [], khi: T, co: true, viec_pos: 'MATKHAU-1' }, // KH-MK-1
   { ma: 'mat_khau', ten: 'Đặt / đổi mật khẩu', cua: 'PUT /mat-khau', token: true, truong: [], khi: T, co: true, viec_pos: 'MATKHAU-1' }, // KH-MK-1
   { ma: 'toi_v22', ten: 'Khách đã có mật khẩu chưa', cua: 'GET /toi', token: true, truong: ['khach.co_mat_khau'], khi: T, co: true, viec_pos: 'MATKHAU-1' }, // KH-MK-1
   { ma: 'toi_co_pin', ten: 'Khách đã có mã PIN chưa', cua: 'GET /toi', token: true, truong: ['khach.co_pin'], khi: T, co: true, moi: true, viec_pos: 'MATKHAU-1' }, // KH-MK-1 — hợp đồng v25/v26 đã có (KH-MUA-3)
   { ma: 'xac_minh', ten: 'Xác minh mã, đăng ký', cua: 'POST /dang-nhap/xac-minh', token: false, truong: [], khi: T, co: true },
-  { ma: 'sua_toi', ten: 'Sửa tên, xưng hô, địa chỉ', cua: 'PUT /toi', token: true, truong: [], khi: T, co: true },
+  { ma: 'sua_toi', ten: 'Sửa tên, xưng hô, địa chỉ, email, giới tính', cua: 'PUT /toi', token: true, truong: [], khi: T, co: true },
   { ma: 'dat_pin', ten: 'Đặt mã PIN ví', cua: 'PUT /pin', token: true, truong: [], khi: T, co: true },
   { ma: 'nhan_ma_bill', ten: 'Nhận mã trên hoá đơn', cua: 'POST /nhan-ma-bill', token: true, truong: [], khi: T, co: true },
   { ma: 'nhan_diem', ten: 'Nhận điểm', cua: 'POST /nhan-diem', token: true, truong: [], khi: T, co: true },
@@ -55,11 +57,13 @@ export const CAN_TU_POS = [
   { ma: 'don_ds_giao_v23', ten: 'Giao tận nơi trong Lịch sử đơn', cua: 'GET /don', token: true, truong: ['data[].giao'], khi: T, co: true, viec_pos: 'KH-MUA-2' },
   { ma: 'topping', ten: 'Topping + nút ghi chú nhanh theo món', cua: 'GET /menu', token: 'tuy_chon', truong: ['data[].topping', 'data[].ghi_chu_nhanh', 'topping_toi_da_phan'], khi: T, co: true, moi: true, viec_pos: 'TOPPING-1' },
   { ma: 'combo', ten: 'Combo', cua: 'chưa chốt tên cửa', token: 'tuy_chon', truong: [], khi: T, co: false, viec_pos: 'COMBO-1a' },
-  // Đổi điểm (KH-DOI-1): hợp đồng ĐÃ HẸN (thư POS 16.11) — POS ghi vào HOP_DONG khi DOI-DIEM-1 gộp (v18) thì đổi `co` thành true.
-  { ma: 'kho_qua', ten: 'Kho quà đổi điểm', cua: 'GET /kho-qua', token: 'tuy_chon', truong: ['data[].ma', 'data[].ten', 'data[].loai', 'data[].diem_can', 'data[].anh', 'data[].mo_ta', 'data[].con', 'data[].thu_tu'], khi: S, co: false, viec_pos: 'DOI-DIEM-1' },
-  { ma: 'doi_diem', ten: 'Đổi điểm lấy quà (có PIN)', cua: 'POST /doi-diem', token: true, truong: [], khi: S, co: false, viec_pos: 'DOI-DIEM-1' },
-  { ma: 'qua_cua_toi', ten: 'Phiếu quà của khách (QR nhận tại quầy)', cua: 'GET /qua-cua-toi', token: true, truong: ['data[].ma', 'data[].ten', 'data[].qr', 'data[].trang_thai', 'data[].het_han', 'data[].nhac'], khi: S, co: false, viec_pos: 'DOI-DIEM-1' },
+  // Đổi điểm lấy quà (hợp đồng v31 DOI-DIEM-1 — KH-DOI-2 đổi từ tên hẹn cũ /kho-qua, /doi-diem, /qua-cua-toi sang cửa thật).
+  { ma: 'kho_qua', ten: 'Kho quà đổi điểm', cua: 'GET /qua', token: true, truong: ['diem', 'data[].id', 'data[].ten', 'data[].loai', 'data[].diem', 'data[].du_diem', 'data[].con', 'data[].mo_ta', 'data[].doi_o'], khi: S, co: true, viec_pos: 'DOI-DIEM-1' },
+  { ma: 'doi_diem', ten: 'Đổi điểm lấy voucher (không PIN, ma_bam)', cua: 'POST /qua/:id/doi', token: true, truong: [], khi: S, co: true, viec_pos: 'DOI-DIEM-1' },
+  { ma: 'qua_cua_toi', ten: 'Quà đã đổi (mã phiếu bằng chữ)', cua: 'GET /qua-da-doi', token: true, truong: ['data[].id', 'data[].ten', 'data[].loai', 'data[].diem', 'data[].ma', 'data[].het_han', 'data[].trang_thai'], khi: S, co: true, viec_pos: 'DOI-DIEM-1' },
   { ma: 'vi_lich_su', ten: 'Sổ ví, nạp ví, đổi quà', cua: 'chưa chốt tên cửa', token: true, truong: [], khi: S, co: false, viec_pos: 'P3b' },
-  { ma: 'ho_so_them', ten: 'Nhiều địa chỉ, email', cua: 'chưa chốt tên cửa', token: true, truong: [], khi: S, co: false, viec_pos: 'KH-HOSO-1' },
-  { ma: 'danh_gia_google', ten: 'Lời mời đánh giá Google', cua: 'chưa chốt tên cửa', token: true, truong: [], khi: S, co: false, viec_pos: 'DG-GOOGLE-1' },
+  { ma: 'ho_so_them', ten: 'Nhiều địa chỉ', cua: 'chưa chốt tên cửa', token: true, truong: [], khi: S, co: false, viec_pos: 'KH-HOSO-1' },
+  { ma: 'danh_gia', ten: 'Lời mời đánh giá Google', cua: 'GET /danh-gia', token: true, truong: ['moi.link', 'moi.cau_moi', 'moi.moi_luc', 'moi.het_han', 'moi.da_mo'], khi: S, co: true, viec_pos: 'DANH-GIA-1' },
+  { ma: 'danh_gia_mo', ten: 'Mở trang đánh giá Google (ghi giờ mở)', cua: 'POST /danh-gia/mo', token: true, truong: [], khi: S, co: true, viec_pos: 'DANH-GIA-1' },
+  { ma: 'danh_gia_da', ten: 'Khách bấm "Tôi đã đánh giá"', cua: 'POST /danh-gia/da-danh-gia', token: true, truong: [], khi: S, co: true, viec_pos: 'DANH-GIA-1' },
 ];

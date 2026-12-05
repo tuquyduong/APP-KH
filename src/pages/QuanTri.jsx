@@ -9,6 +9,7 @@ import { nd } from '../noiDung/nd.js';
 import { coVe, docVe, coQuyen, dangNhapQT, thoatQuanTri, batSua, layBanDangChay, layNhap, layDsPhienBan, layPhienBan, quayLai, xuatToanBo, nhapToanBo, GIOI_HAN } from '../noiDung/khoNoiDung.js';
 import { docDuongDan, tiepHopLe } from '../duongDan.js';
 import { qt } from '../noiDung/quanTri.js';
+import { trongAppIphone } from '../iphone.js';
 import Man from '../components/Man.jsx';
 import Thongbao from '../components/Thongbao.jsx';
 import KiemKhop from './KiemKhop.jsx';
@@ -184,7 +185,17 @@ function XuatNhap({ bao, xong }) {
   );
 }
 
-export default function QuanTri({ duong }) {
+/** Trong khung App iPhone không có khu quản trị (KH-IOS-WEB-1 B3): về Trang chủ. */
+function VeTrangChu() {
+  useEffect(() => { window.location.replace('/trangchu'); }, []);
+  return null;
+}
+
+export default function QuanTri(p) {
+  return trongAppIphone() ? <VeTrangChu /> : <QuanTriThat {...p} />;
+}
+
+function QuanTriThat({ duong }) {
   const [co, datCo] = useState(coVe);
   const [tb, datTb] = useState('');
   const trang = duong.trang;

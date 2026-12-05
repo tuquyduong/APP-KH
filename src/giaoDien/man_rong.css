@@ -1,0 +1,85 @@
+/* MÀN RỘNG ≥ 1024 px — kiểu A "website thương hiệu" (KH-UI-4). Chép lớp phủ của MẪU MÀN TO chủ quán duyệt 29.10
+   (thiet_ke/mau_man_to/mau_man_to.html, khối "LỚP PHỦ MÀN RỘNG"): chỉ SẮP XẾP lại thành phần, màu, hoạ tiết của demo.
+   Khác mẫu: (1) mẫu cho cả trang cuộn; App giữ .screens là khung cuộn (App nhớ / đặt vị trí cuộn trên nó — dieuHuong.js), thanh trên đứng yên trên khung;
+   (2) mẫu bọc `.screen > div` — App là `.screen > .trong-man`; (3) màn không có trong mẫu: một cột giữa ≤ 760 px.
+   MỌI luật nằm trong @media (min-width:1024px): dưới 1024 px tệp này không đổi gì. Thanh trên / chân trang có thuộc tính `hidden` — chỉ hiện ở đây. */
+@media (min-width:1024px){
+  /* ===== khung ===== */
+  :root{ --khung-rong:none; } /* khung .phone (giaoDien.css: max-width:var(--khung-rong)) phủ hết bề rộng — đổi biến, không định nghĩa lại lớp .phone */
+  .screen{ padding:28px 0 64px; }
+  .screen > .trong-man{ max-width:760px; margin:0 auto; }
+  :is(#home, #catalog, #detail, #rewards, #account) > .trong-man{ max-width:1200px; padding:0 32px; }
+  /* thanh trên là con ĐẦU của .phone → bộ chọn anh em (~), không cần :has() (trình duyệt cũ / Zalo). Tắt hien.mr.tren → không có .mr-tren → thanh tab dưới, thanh sửa về như cũ. */
+  .mr-tren ~ .tabbar{ display:none; }
+  .mr-tren ~ .screens .screen .topbar :is(.qr-header-btn, .topbar-right){ display:none; }
+
+  /* ===== thanh trên cùng (mẫu .dau-to) ===== */
+  .mr-tren{ display:block; flex:none; position:relative; z-index:60; background:var(--white); border-bottom:1px solid var(--line); box-shadow:0 2px 10px rgba(122,38,71,.06); }
+  .mr-tren .mr-tr{ max-width:1200px; margin:0 auto; padding:0 32px; height:72px; display:flex; align-items:center; gap:36px; }
+  .mr-logo{ display:flex; align-items:center; gap:10px; cursor:pointer; }
+  .mr-logo img{ height:42px; display:block; }
+  .mr-tren nav{ display:flex; gap:4px; flex:1; }
+  .mr-tren nav button{ position:relative; border:0; background:none; padding:10px 16px; border-radius:999px; font:500 15px 'Inter',sans-serif; color:var(--ink); cursor:pointer; display:flex; align-items:center; gap:8px; }
+  .mr-tren nav button svg{ width:22px; height:22px; }
+  .mr-tren nav button.on{ background:var(--line); color:var(--forest); font-weight:700; }
+  .mr-tren nav .tab-so{ top:2px; left:30px; margin-left:0; }
+  .mr-tren{ order:-2; } /* dải báo đơn / nhắc việc (.bao-don, order:-1) nằm DƯỚI thanh trên */
+  .phone .bao-don{ align-self:center; width:calc(100% - 64px); max-width:1136px; margin:8px 0 0; }
+  .screens > .dai-qc{ width:calc(100% - 64px); max-width:1136px; margin:12px auto 0; }
+  .mr-qr{ display:flex; align-items:center; gap:8px; border:1.5px solid var(--forest); color:var(--forest); border-radius:999px; padding:8px 16px; font-weight:600; cursor:pointer; }
+
+  /* ===== chân trang màu mận (mẫu .chan-to) ===== */
+  .mr-tren ~ .screens .mr-chan{ display:block; } /* chân trang đi cùng thanh trên: tắt hien.mr.tren = về bố cục điện thoại, không chồng thanh tab / thanh sửa */
+  .mr-chan{ background:var(--navy); color:#fff; }
+  .mr-chan .mr-tr{ max-width:1200px; margin:0 auto; padding:36px 32px; display:grid; grid-template-columns:2fr 1fr 1fr; gap:24px; font-size:14px; }
+  .mr-chan b{ display:block; margin-bottom:8px; color:#F8D789; text-transform:uppercase; }
+  .mr-chan .mr-tr > div:not(:first-child) b{ text-transform:none; }
+
+  /* ===== Trang chủ: 2 cột [thẻ hội viên + Kế hoạch | khối Hôm nay], 6 ô nhu cầu một hàng, món 4 cột ===== */
+  #home > .trong-man{ display:grid; grid-auto-flow:row dense; grid-template-columns:5fr 7fr; column-gap:24px; align-items:start; }
+  #home > .trong-man > *{ grid-column:1/-1; }
+  #home > .trong-man > .top-row{ grid-column:1; margin-bottom:0; height:100%; align-self:stretch; }
+  #home > .trong-man > .hb-one{ grid-column:2; margin-bottom:0; }
+  #home .need-grid{ grid-template-columns:repeat(6,1fr); gap:16px; }
+  #home .grid2{ grid-template-columns:repeat(4,1fr); gap:20px; }
+  #home > .trong-man > .sec-head{ margin-top:28px; }
+
+  /* ===== Menu: ô nhóm một hàng, món 4 cột (thẻ hạng 3 cột như combo của mẫu) ===== */
+  #catalog .cat-tiles{ grid-template-columns:none !important; grid-auto-flow:column; grid-auto-columns:1fr; gap:12px; }
+  #catalog .search-box{ max-width:520px; }
+  #catalog .grid2{ grid-template-columns:repeat(4,1fr); gap:20px; }
+  #catalog .the-luoi{ grid-template-columns:repeat(3,1fr); gap:20px; }
+  #catalog .cat-mini{ left:0; right:0; border-radius:0 0 14px 14px; }
+
+  /* ===== Trang món: 2 cột — ảnh trái dính, chi tiết phải ===== */
+  #detail > .trong-man{ display:grid; grid-template-columns:1fr 1fr; column-gap:40px; align-items:start; }
+  #detail > .trong-man > *{ grid-column:2; }
+  #detail > .trong-man > .topbar{ grid-column:1/-1; }
+  #detail > .trong-man > .detail-hero{ grid-column:1; grid-row:2 / span 30; position:sticky; top:24px; height:460px; }
+
+  /* ===== Ưu đãi + Tài khoản: 2 cột — thẻ trái (dính), các khối còn lại phải ===== */
+  #rewards > .trong-man{ display:grid; grid-auto-flow:row dense; grid-template-columns:1fr 1fr; column-gap:24px; align-items:start; }
+  #account > .trong-man{ display:grid; grid-auto-flow:row dense; grid-template-columns:5fr 7fr; column-gap:24px; align-items:start; }
+  :is(#rewards, #account) > .trong-man > *{ grid-column:2; }
+  :is(#rewards, #account) > .trong-man > .topbar{ grid-column:1/-1; }
+  #rewards > .trong-man > :is(.ud-the, .tier-card), #account > .trong-man > .acc-card{ grid-column:1; grid-row:2 / span 30; position:sticky; top:24px; }
+  #rewards .grid2{ grid-template-columns:repeat(3,1fr); }
+
+  /* ===== bảng nổi + lớp phủ: bảng ≤ 560 px giữa màn, nền mờ phủ kín ===== */
+  .sheet{ align-items:center; justify-content:center; }
+  .sheet .panel{ max-width:560px; border-radius:22px; }
+  /* thanh Chế độ sửa: thanh tab dưới đã ẩn → hạ xuống đáy, giữa màn, rộng như cột 760 */
+  .cms-on .mr-chan{ padding-bottom:84px; } /* chân trang (sau .screen) không bị thanh sửa che khi cuộn tới cuối */
+  .mr-tren ~ .cms-bar{ left:50%; right:auto; transform:translateX(-50%); width:min(760px, calc(100% - 64px)); bottom:24px; }
+
+  /* ===== Màn mở: nền đỏ demo phủ kín, "cổng" Mái đình giữ tỉ lệ điện thoại ở giữa (mẫu .mo-nen).
+     Cổng = hộp nội dung của chính màn mở (đệm hai bên --mr-le): đơn vị cq của demo tính theo cổng; phần định vị theo mép trái / phải cộng thêm --mr-le. ===== */
+  .splash-screen.e3s{ --mr-le:calc((100% - min(100%, 56vh)) / 2); padding:0 var(--mr-le);
+    background:radial-gradient(ellipse 32% 48% at 50% 46%, rgba(214,84,62,.85) 0%, rgba(214,84,62,0) 70%), linear-gradient(180deg,#6A150D 0%,#9E281B 40%,#8A2116 66%,#4E0F09 100%); }
+  .splash-screen.e3s::after{ left:calc(var(--mr-le) + 12px); right:calc(var(--mr-le) + 12px); }
+  .e3s .e3-roof{ left:calc(var(--mr-le) + 6cqw); }
+  .e3s .e3-col.l{ left:calc(var(--mr-le) + 14cqw); }
+  .e3s .e3-col.r{ right:calc(var(--mr-le) + 14cqw); }
+  .e3s .e3-skip{ right:calc(var(--mr-le) + 26px); }
+  .e3s .e3-snd{ left:calc(var(--mr-le) + 26px); }
+}

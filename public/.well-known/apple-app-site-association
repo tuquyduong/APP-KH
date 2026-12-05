@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["H63NR49G2U.com.tuquyduong.app"],
+        "components": [
+          { "/": "/admin*", "exclude": true, "comment": "trang quản trị không mở trong App" },
+          { "/": "/*" }
+        ]
+      }
+    ]
+  }
+}

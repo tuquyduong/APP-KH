@@ -57,6 +57,8 @@ const TEN_DAI = 'Nguyễn Thị Phương Linh Trần Hoàng Bảo Anh Khôi Nguy
   await thu('A', async () => {
     const hs = doc('src/pages/HoSo.jsx');
     k('A1 thẻ "Ngày sinh" khuôn `card pf-card` trong HoSo.jsx, đặt sau <SuaTen>', /<Chu k="hs\.ns\.t" as="div" className="tt" \/>/.test(hs) && hs.indexOf('<SuaTen') < hs.indexOf('<NgaySinh') && hs.indexOf('<NgaySinh') > 0);
+    const goiY = (await nap('src/noiDung/nd/taiKhoan.js')).TAI_KHOAN.find((m) => m.khoa === 'hs.ns.goiY');
+    k('A2 (KH-HOSO-1 mục 4) danh mục: câu dưới ô ngày sinh là câu mới "Ngày sinh — để Tứ Quý Đường gửi bạn món quà…", không còn câu "Nhập đúng như căn cước"', !!goiY && goiY.macDinh.startsWith('Ngày sinh — để Tứ Quý Đường gửi bạn món quà sinh nhật dành riêng cho bạn.') && !/căn cước — quán đối chiếu/.test(goiY.macDinh), goiY && goiY.macDinh);
     k('A3 gửi `suaHoSo({ ngay_sinh` riêng (không gộp khoá khác)', /luu\(\{ ngay_sinh: [a-zA-Z.]+ \}\)/.test(hs));
     k('A4 xử lý mã NGAY_SINH_DA_CO (đọc lại /toi)', /NGAY_SINH_DA_CO/.test(hs) && /lamMoi\(\[cuaToi\]\)/.test(hs));
     k('A8 chú thích đầu không còn "ngày sinh" trong danh sách Bỏ', !/Bỏ:[^\n]*ngày sinh/.test(hs));
@@ -158,7 +160,7 @@ async function trinhDuyet(pw) {
       const nhan = String(rong);
       await mo(t, '/taikhoan/thongtin');
       k(`A1 [${nhan}] thẻ "Ngày sinh" nằm sau thẻ Thông tin, trước Giao hàng`, await t.evaluate(() => { const ts = [...document.querySelectorAll('.pf-card .tt')].map((e) => e.textContent); return ts.indexOf('Ngày sinh') === ts.indexOf('Thông tin') + 1; }));
-      k(`A2 [${nhan}] ô chọn ngày + dòng nhỏ "Nhập đúng như căn cước…" + nút Lưu`, (await t.locator(NS).count()) === 1 && /Nhập đúng như căn cước — quán đối chiếu khi áp ưu đãi sinh nhật\. Chỉ nhập được một lần\./.test(await chu(t, '.pf-card:has(#ngay-sinh)')) && (await the(t).getByRole('button', { name: 'Lưu', exact: true }).count()) === 1);
+      k(`A2 [${nhan}] ô chọn ngày + dòng nhỏ "Ngày sinh — để Tứ Quý Đường gửi bạn món quà…" (KH-HOSO-1 mục 4) + nút Lưu`, (await t.locator(NS).count()) === 1 && /Ngày sinh — để Tứ Quý Đường gửi bạn món quà sinh nhật dành riêng cho bạn\. Ngày sinh chỉ nhập một lần và không thay đổi được sau đó, bạn vui lòng nhập thật chính xác\. Khi nhận quà, quán sẽ nhờ bạn cho xem giấy tờ có ngày sinh — chỉ để quà đến đúng tay bạn\./.test(await chu(t, '.pf-card:has(#ngay-sinh)')) && (await the(t).getByRole('button', { name: 'Lưu', exact: true }).count()) === 1);
       k(`A6 [${nhan}] ô chọn ngày không cho chọn ngày tương lai (max = hôm nay 2026-11-05)`, (await t.locator(NS).getAttribute('max')) === '2026-11-05', await t.locator(NS).getAttribute('max'));
       k(`A2 [${nhan}] chưa nhập → nút Lưu tắt`, await the(t).getByRole('button', { name: 'Lưu', exact: true }).isDisabled());
       await chup(t, `hoso_chua-co_${rong}`);

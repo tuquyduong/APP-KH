@@ -11,12 +11,13 @@ import { Ico, DenLong } from '../components/BieuTuong.jsx';
 import { AnhMon } from '../components/MonO.jsx';
 import BangNgay, { HangViec } from '../components/BangNgay.jsx';
 import BangQuaHan from '../components/BangQuaHan.jsx';
-import { nd, ndPhan, ndDau } from '../noiDung/nd.js';
+import { nd, ndPhan, ndDau, ndHien } from '../noiDung/nd.js';
+import { quyenNhacMay, xinQuyenNhacMay } from '../iphone.js';
 import { THU_NGAN } from '../noiDung/coDinh/lich.js';
 import Thongbao from '../components/Thongbao.jsx';
 import { bam } from '../components/bam.js';
 import { TranhTienIch } from '../components/BieuTuongTienIch.jsx';
-import { dungKeHoach, dungPhut, layNgayMo, SU_KIEN_MO_NGAY, hoSoKhach, moMucSapToi, tienIchCuaNhac, ocHien } from '../components/dungKeHoach.js';
+import { dungKeHoach, dungPhut, layNgayMo, SU_KIEN_MO_NGAY, hoSoKhach, moMucSapToi, tienIchCuaNhac, ocHien, dongBoNhac } from '../components/dungKeHoach.js';
 
 // Lưới 6 ô của demo (patch35 TOOLS): [mã tiện ích, tên, biểu tượng, mã nhãn chuThich].
 const TIEN_ICH = [['theomua', 'fan', 'mua'], ['vankhan', 'book', 'vk'], ['ngaycannho', 'gift', 'ngay'], ['xeco', 'scooter', 'xe'], ['uongthuoc', 'mortar', 'thuoc'], ['chuky', 'moon', 'chuky']]; // tên ô: khoá kh.o.<mã>
@@ -50,6 +51,10 @@ export default function KeHoach({ san = true, lui, moTienIch, moTracNghiem, coKe
   const [tim, datTim] = useState('');
   const [tb, datTb] = useState('');
   const [hoiXoa, datHoiXoa] = useState(false);
+  // Nhắc trên điện thoại (KH-IOS-WEB-1 C3): CHỈ trong khung App iPhone (ngoài khung quyenNhacMay() trả { bo_qua } → không dải). 'hoi' = chưa hỏi quyền · 'huongdan' = khách vừa từ chối (không hỏi lại).
+  const [dai, datDai] = useState(null);
+  useEffect(() => { let huy = false; quyenNhacMay().then((r) => { if (!huy && r && r.quyen === 'chua_hoi') datDai('hoi'); }); return () => { huy = true; }; }, []);
+  const batNhacMay = () => xinQuyenNhacMay().then((r) => { if (r.quyen === 'cho_phep') { datDai(null); dongBoNhac(bang); } else if (r.quyen === 'tu_choi') datDai('huongdan'); });
 
   // Lưu + báo (chủ quán 09.11: xoá rồi thì xoá luôn; tick nhầm thì bấm lại ô tròn).
   const lam = (moi, chu) => {
@@ -88,6 +93,9 @@ export default function KeHoach({ san = true, lui, moTienIch, moTracNghiem, coKe
       <div id="calNoti">
         {nhac.map((x) => <div key={x.v.id + x.ngay} className="nt-bar on" {...bam(() => { const di = tienIchCuaNhac(x.v); if (di) { moTienIch(di); return; } const n = docNgay(x.ngay); moNgay(n.d, n.m, n.y); })}><span>🔔 {x.chu}</span></div>)}
       </div>
+      {dai && ndHien('hien.ip.dai') && bangNhac.viec.some((v) => typeof v.nhac === 'number') && (dai === 'hoi'
+        ? <div className="nt-bar" id="iphoneNhac"><span {...ndDau('ip.dai.chu')}>{nd('ip.dai.chu')}</span><b {...bam(batNhacMay)} {...ndDau('ip.dai.nut')}>{nd('ip.dai.nut')}</b></div>
+        : <div className="nt-bar" id="iphoneNhacTuChoi"><span {...ndDau('ip.dai.tuChoi')}>{nd('ip.dai.tuChoi')}</span></div>)}
       {nQua > 0 && <div className="nt-state qua-han" id="calQuaHan" role="button" tabIndex={0} {...bam(() => datBangQua(true))}><span {...ndDau('kh.quaHan')}>{ndPhan('kh.quaHan', { so: nQua })}</span><span>›</span></div>}
       <div className="tim-viec"><input type="search" id="timViec" placeholder={nd('kh.timGoiY')} aria-label={nd('kh.timAria')} value={tim} onChange={(e) => datTim(e.target.value)} /></div>
       {tim.trim() && (

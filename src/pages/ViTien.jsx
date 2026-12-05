@@ -5,6 +5,7 @@ import { dungCua, cuaToi, cuaGoiNap } from '../duLieuKhach.js';
 import { dinhDangGia } from '../dinhDang.js';
 import { nd, ndDau, ndHien, ndPhan } from '../noiDung/nd.js';
 import { dongVi, gioNgayVi, goiNapDs, khoaDongVi, nhanLoaiVi, thuongGoi } from '../viTien.js';
+import { chuCon, quaBayGio } from '../quaChaoMung.js';
 import Chu from '../components/Chu.jsx';
 import Man, { DauManCon } from '../components/Man.jsx';
 import { KhungLoi } from '../components/TrangTai.jsx';
@@ -99,14 +100,19 @@ export default function ViTien({ nap, lui, moNap, dongNap, chonGoi, moDon }) {
     }
   }
   const soDu = toi.dl && toi.dl.khach ? dinhDangGia(toi.dl.khach.so_du_vi) : '';
+  // Số dư ĐÃ gồm quà còn hạn (v32) — không cộng thêm; hết hạn thì POS tự bớt ở lần tải sau, App không trừ. Đếm ngược: App.jsx nghe khoGioHoatDong
+  // (heThong.js hỏi lại /gio-hoat-dong mỗi phút) → màn vẽ lại, qua mốc het_han thì dòng tự ẩn.
+  const qua = ndHien('hien.vi.quaChao') && toi.dl && !toi.dl.tuMay ? quaBayGio(toi.dl.khach) : null;
   return (
     <Man id="wallet">
       <DauManCon tieuDe={nd('vt.tieuDe')} phu={nd('vt.phu')} lui={lui} canTrai />
       <div className="vt-hero">
         <Chu k="vt.soDu" as="div" className="lbl" />
         <div className="amt" {...(soDu ? pos : ndDau('vt.chuaSo'))}>{soDu || nd('vt.chuaSo')}</div>
+        {qua && <div className="vt-cong-nhan" {...ndDau('vt.qua.dong')}>{nd('vt.qua.dong', { so: dinhDangGia(qua.soTien), con: chuCon(qua) })}</div>}
         {coNap && <button type="button" className="vt-hero-nut" onClick={moNap} {...ndDau('vt.nap')}><Ico ten="plus" s={18} />{nd('vt.nap')}</button>}
       </div>
+      {qua && <Chu k="vt.qua.nhac" as="div" className="vt-luat" />}
       {ndHien('hien.vt.luat') && <Chu k="vt.luat" as="div" className="vt-luat" />}
       <div className="sec-head"><Chu k="vt.lichSu" as="h2" /></div>
       {ds.length === 0 && !dang && !loi && <Chu k="vt.rong" as="div" className="empty-note" />}
