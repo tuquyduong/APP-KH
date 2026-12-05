@@ -16,7 +16,7 @@ const DOT_BIEN = [
   ['BV-CONG-TAC-AN-HIEN', TC, "ndHien('hien.home.baoNghi') ? baoNghi(gh) : ''", 'baoNghi(gh)', true],
   ['VS-CAT-QUA-NGAN', GH, 'BAO_NGHI_TOI_DA = 200;', 'BAO_NGHI_TOI_DA = 20;', false],
   ['VS-KIEU-LA-VAN-HIEN', GH, "typeof gh.bao_nghi === 'string' ? gh.bao_nghi.trim() : ''", "gh.bao_nghi != null ? String(gh.bao_nghi).trim() : ''", false],
-  ['BV-BO-LUAT-CSS-XUONG-HANG', GD, '.topbar .bao-nghi{ overflow-wrap:anywhere; }', '', true],
+  ['BV-BO-LUAT-CSS-XUONG-HANG', GD, '.topbar .bao-nghi{ overflow-wrap:anywhere; }', '', false],
   ['VS-CAT-DOI-EMOJI', GH, 'const kyTu = Array.from(s);', "const kyTu = s.split('');", false],
 ];
 

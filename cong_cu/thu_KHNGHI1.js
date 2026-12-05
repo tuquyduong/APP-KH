@@ -43,6 +43,7 @@ const CAU = 'Quán nghỉ Tết từ 28/01 đến 03/02 — hẹn gặp lại!';
   k('A2 đọc từ kho giờ hoạt động có sẵn (khoGioHoatDong), không thêm fetch / api mới', /baoNghi/.test(tc) && /khoGioHoatDong/.test(tc) && !/\bfetch\(|from '\.\.\/api\.js'/.test(tc));
   k('A5 dòng gắn ndDau(\'home.baoNghi\') và công tắc ndHien(\'hien.home.baoNghi\')', /ndDau\('home\.baoNghi'\)/.test(tc) && /ndHien\('hien\.home\.baoNghi'\)/.test(tc));
   k('K2 CHỈ Trang chủ: Giỏ hàng / Thanh toán / Menu không dùng baoNghi', ['GioHang', 'ThanhToan', 'Menu', 'TrangMon'].every((t) => !/baoNghi/.test(doc(`src/pages/${t}.jsx`))));
+  k('A3 giaoDien.css giữ luật xuống hàng `.topbar .bao-nghi{ overflow-wrap:anywhere` (phần 1 cũng canh, cổng không trình duyệt thấy)', /\.topbar \.bao-nghi\s*\{\s*overflow-wrap:\s*anywhere/.test(doc('src/giaoDien/giaoDien.css')));
   k('K2 App không dựng câu từ ngay_nghi ở nơi nào trong src/', !/ngay_nghi/.test(doc('src/pages/TrangChu.jsx') + doc('src/gioHoatDong.js')));
 
   console.log('A5 — danh mục /admin');
@@ -165,7 +166,7 @@ async function trinhDuyet(pw) {
     const o = await tran(t);
     k('A3 360px: một chuỗi dính liền 150 ký tự cũng không tràn (đo trên chính dòng: scrollWidth ≤ clientWidth)', !!o && o.sw <= o.cw + 1 && o.doc <= o.mh + 1 && o.phai <= o.mh + 1, JSON.stringify(o));
   });
-  await ca('chữ to theo cài đặt máy', { gh: POS({ bao_nghi: DAI.slice(0, 190) }), token: true, rong: 360 }, async (t) => {
+  await ca('chữ to theo cài đặt máy', { gh: POS({ bao_nghi: 'N'.repeat(80) }), token: true, rong: 360 }, async (t) => { // chuỗi dính liền: bỏ luật xuống hàng thì ca này đỏ
     await mo(t);
     await t.addStyleTag({ content: '.topbar .sub{ font-size:24px !important; }' }); // demo đặt cỡ bằng px (12) nên cỡ gốc 200% không tác dụng: gấp đôi thẳng cỡ dòng phụ
     const o = await tran(t);
