@@ -129,6 +129,7 @@ HEAD ĐÃ KIỂM: b17f03a
   - `2419417 KH-GT-1: trang_thai: ket qua kiem cuoi + cong chay + HEAD DA KIEM`
   - `b17f03a KH-GT-1: trang_thai: cau hoi, phat hien, soat vong 1, bao cao 7 muc`
 - Thấy commit `PHIEU: KH-GT-1` (và phiếu bản 2). ✓
+- Vào lại lần nữa (`/lam-viec KH-GT-1 tiep`, sau khi bản 2 xong): nhánh `viec/KH-GT-1`, cây sạch; HEAD `d90242f` · FETCH_HEAD `d90242f` (bằng nhau); `git log --oneline -3`: `d90242f KH-GT-1 ban 2: trang_thai — kiem cuoi, cong chay, HEAD DA KIEM` · `62d8eae KH-GT-1 ban 2: trang_thai — buoc 1, cau hoi, phat hien, soat 2 vong, bao cao 7 muc` · `a684cb7 KH-GT-1 ban 2: bang chung do vong soat 2, 32 dot bien`. Phiếu không đổi từ `29f979b` (`git log -1 -- viec/KH-GT-1/phieu.md`) → không có việc mới; chờ chủ quán trả lời Câu hỏi 1–5.
 
 ## Câu hỏi bản 2 (cho chủ quán / chat App KH — không chặn việc, nhưng cần trả lời; Câu hỏi 1–3 ở trên vẫn mở)
 4. **Trường dòng của `GET /voucher` ngoài hợp đồng.** `thiet_ke/HOP_DONG_API_KH.md` (dòng 247–248) chỉ ghi `mo_ta`, `nguon`, `kieu` cho `data[]`. Màn Chào mừng còn đọc `id`, `code`, `reward_name`, `expires_at` (chỉ có trong code cũ: `src/pages/UuDai.jsx:77`, `voucherGio.js`) và hợp đồng không nói THỨ TỰ của mảng hay "mới nhất" nghĩa là gì. Máy chọn: dòng có `nguon: "gioi_thieu"` → trong nhóm `id` SỐ lớn nhất → không có `id` số thì dòng đầu → không dòng nào thì chỉ lời chào + nút (`src/luongDangNhap.js:56-64`). Nhờ POS xác nhận (hoặc thêm trường `tao_luc` / ghi thứ tự vào hợp đồng); nếu POS ghi khác, đổi MỘT hàm `voucherMoiNhat`.
