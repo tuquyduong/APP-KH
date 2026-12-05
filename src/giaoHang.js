@@ -31,13 +31,13 @@ export function kiemNguoiNhan(ten, sdt) {
 
 /**
  * POST /giao/bao-phi → { ma, phi, km, hetHan, diaChi, diaChiAhamove, canXacNhan, giamMaAhamove }; thiếu mã / phí không phải số → null.
- * `giamMaAhamove` (bản hẹn POS GIAO-MA-1): số đồng > 0 mã Ahamove của quán sẽ giảm — CHỈ để hiện dòng nhỏ; App không trừ vào `phi`. null / 0 / sai kiểu → null.
+ * `giamMaAhamove` (bản hẹn POS GIAO-MA-1): số đồng > 0 mã Ahamove của quán sẽ giảm — CHỈ để hiện dòng nhỏ; App không trừ vào `phi`. null / 0 / âm / sai kiểu / thiếu → KHÔNG có khoá (như `ma` ở `docGiam`).
  */
 export function docBaoPhi(r) {
   if (!r || !chu(r.ma_bao_phi) || !so(r.phi)) return null;
   return {
     ma: chu(r.ma_bao_phi), phi: r.phi, km: so(r.km) ? r.km : null, hetHan: chu(r.het_han), diaChi: chu(r.dia_chi), diaChiAhamove: chu(r.dia_chi_ahamove) || null, canXacNhan: r.can_xac_nhan === true,
-    giamMaAhamove: so(r.giam_ma_ahamove) && r.giam_ma_ahamove > 0 ? r.giam_ma_ahamove : null,
+    ...(so(r.giam_ma_ahamove) && r.giam_ma_ahamove > 0 ? { giamMaAhamove: r.giam_ma_ahamove } : {}),
   };
 }
 /** Báo phí còn hạn so với "bây giờ" (`bay` = giờ VN của POS, bayGio()). het_han đọc không được → coi còn hạn (POS vẫn chặn BAO_PHI_HET_HAN). */
