@@ -1,0 +1,52 @@
+// Thông tin ngắn của món — đọc từ POS (`GET /menu`, hợp đồng v4 KH-SP-1: nhu_cau[], the_chat[], mo_ta, cong_dung, thanh_phan; ảnh v21 ở menuLoc.duongAnhMon).
+// Nhóm A (CLAUDE.md §11): App chỉ đọc; thiếu / null / [] → ẩn mục (không chữ mẫu); mã lạ → bỏ qua (POS thêm mã mới thì App chưa biết, không báo lỗi).
+// Phần chi tiết thêm (giới thiệu, link YouTube) nhập ở /admin (mục mon.chiTiet) — chiTietMon. Hàm thuần, bài thử cong_cu/thu_KHND2.js nạp thẳng.
+import { NHOM_THEO_MA_POS } from './noiDung/nhuCau.js';
+
+const coKhoa = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const mang = (x) => (Array.isArray(x) ? x : []);
+
+/** Mã thể chất CHUNG của POS (hợp đồng v4) → khoá nhóm của App (tracNghiem.json bh…db) — MỘT chỗ đổi mã. */
+export const THE_CHAT_POS = {
+  binh_hoa: 'bh', khi_hu: 'kh', duong_hu: 'dh', am_hu: 'ah', dam_thap: 'dt', thap_nhiet: 'tn', huyet_u: 'hu', khi_uat: 'ku', dac_bam: 'db',
+};
+
+/** Chữ POS của món (`mo_ta`, `cong_dung`, `thanh_phan`) đã cắt; thiếu / không phải chữ → "". */
+export function chuMon(mon, truong) {
+  const v = mon && mon[truong];
+  return typeof v === 'string' ? v.trim() : '';
+}
+
+/** Mã trong mảng POS → giá trị theo bảng; mã lạ bỏ, trùng bỏ, giữ thứ tự POS. */
+const doiMa = (ds, bang) => [...new Set(mang(ds).filter((m) => typeof m === 'string' && coKhoa(bang, m)).map((m) => bang[m]))];
+
+/** Tên nhóm nhu cầu của món (theo nhuCau.js) từ `nhu_cau[]` POS. */
+export const nhuCauMon = (mon) => doiMa(mon && mon.nhu_cau, NHOM_THEO_MA_POS);
+
+/** Khoá thể chất App (bh…db) của món từ `the_chat[]` POS. */
+export const theChatMon = (mon) => doiMa(mon && mon.the_chat, THE_CHAT_POS);
+
+/** Dòng chi tiết (mục danh sách mon.chiTiet ở /admin) của món theo MÃ POS — dòng đầu thắng; không có → null. */
+export function chiTietMon(ds, ma) {
+  return mang(ds).find((d) => d && typeof d.ma_mon === 'string' && d.ma_mon.trim() === ma) || null;
+}
+
+/** Món "Bán chạy nhất": theo thứ tự mã chủ quán chọn ở /admin (home.banChay), bỏ mã không có trên menu. */
+export function dsBanChay(dsMa, menu) {
+  return mang(dsMa).map((x) => mang(menu).find((m) => x && m.ma === x.ma)).filter(Boolean);
+}
+
+export const UU_DAI_TOI_DA = 5; // demo dealList().slice(0, 5)
+
+/**
+ * "Ưu đãi nhiều nhất": món còn bán có giá hạng (POS `gia_hang[]`, hạng có trong /hang) THẤP HƠN giá thường; sắp theo tiền tiết kiệm (giá thường − giá hạng thấp nhất).
+ * App chỉ sắp — mọi số là số POS. → [{ mon, gia, giaUuDai, hang, tiet }].
+ */
+export function uuDaiNhieuNhat(menu, dsHang, toiDa = UU_DAI_TOI_DA) {
+  const hang = new Map(mang(dsHang).filter((h) => h).map((h) => [h.id, h.ten]));
+  return mang(menu).filter((m) => m && m.con_hang !== false && Number.isFinite(m.gia)).map((m) => {
+    const re = mang(m.gia_hang).filter((d) => d && hang.has(d.hang_id) && typeof d.gia === 'number' && Number.isFinite(d.gia) && d.gia < m.gia)
+      .reduce((a, d) => (!a || d.gia < a.gia ? d : a), null);
+    return re && { mon: m, gia: m.gia, giaUuDai: re.gia, hang: hang.get(re.hang_id), tiet: m.gia - re.gia };
+  }).filter(Boolean).sort((a, b) => b.tiet - a.tiet).slice(0, toiDa);
+}
