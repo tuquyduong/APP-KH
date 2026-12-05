@@ -14,6 +14,7 @@ export const TRANG_CHU = [
   chu('home.sub', 'Dòng dưới lời chào', 'Tứ Quý Đường — {khauHieu}', { bien: ['khauHieu'] }),
   chu('home.mo', 'Dòng "quán đang mở"', 'Quán đang mở cửa'),
   khoa('home.quan', 'Thông báo quán đóng / mở lại', 'pos', 'POS › Cài đặt › Giờ hoạt động'),
+  khoa('home.baoNghi', 'Báo trước kỳ nghỉ lễ (dưới lời chào)', 'pos', 'POS › Cài đặt › Giờ mở cửa'),
   // Thẻ hội viên / thẻ mời
   { khoa: 'home.logo', man: M, ten: 'Logo nhỏ trên thẻ hội viên', loai: 'anh', macDinh: '/anh/logo-nho.webp', tiLe: '1:1' },
   chu('home.the.nhan', 'Thẻ hội viên: tên quán', 'TỨ QUÝ ĐƯỜNG'),
@@ -73,6 +74,6 @@ export const TRANG_CHU = [
   chu('home.nhac.homNay', 'Nhắc gia hạn thẻ (hết hạn hôm nay)', 'Thẻ {hang} hết hạn hôm nay — Gia hạn ›', { bien: ['hang'] }),
   khoa('home.nhac.so', 'Số ngày còn của thẻ (đếm theo giờ quán)', 'tutinh', 'App tự tính từ hạn thẻ của POS'),
   { khoa: 'hien.nhacGiaHan', man: M, ten: 'Hiện khối: nhắc gia hạn thẻ hạng', loai: 'battat', macDinh: true },
-  hien('home.member', 'Thẻ hội viên'), hien('home.cal', 'Thẻ Kế hoạch và nhắc việc'), hien('home.hb', 'Banner + Giờ vàng + Trắc nghiệm'),
+  hien('home.baoNghi', 'Báo trước kỳ nghỉ lễ'), hien('home.member', 'Thẻ hội viên'), hien('home.cal', 'Thẻ Kế hoạch và nhắc việc'), hien('home.hb', 'Banner + Giờ vàng + Trắc nghiệm'),
   hien('home.gv', 'Ô Giờ vàng'), hien('home.quiz', 'Ô Trắc nghiệm'), hien('home.needs', 'Chăm sóc theo nhu cầu'), hien('home.feat', 'Món nổi bật'),
 ];
