@@ -275,8 +275,8 @@ async function trinhDuyet(pw) {
     them(`chao-mung-${rong}`, { rong, dn: false }, { moi: true, vc: [{ ...VC, id: 5, code: 'CU1', mo_ta: 'Giảm 5% — voucher cũ' }, VC] }, async ({ t, M }) => {
       await mo(t, '/moi?ma=ab12cd'); await t.waitForSelector('#login');
       await hoanTatDangKy(t);
-      await t.waitForSelector('#login .cm');
-      const cm = await t.evaluate(() => ({ h1: document.querySelector('#login h1').innerText.trim(), the: [...document.querySelectorAll('#login .cm .voucher')].map((e) => e.innerText.replace(/\s+/g, ' ').trim()), han: ((document.querySelector('#login .cm .cm-han') || {}).innerText || '').trim(), cau: ((document.querySelector('#login .cm .cm-cau') || {}).innerText || '').trim(), nut: ((document.querySelector('#login .cm .checkout-btn') || {}).innerText || '').trim(), dn: document.querySelectorAll('#login .cm [data-nd]').length, form: !!document.querySelector('#login #mat-khau-moi') }));
+      await t.waitForSelector('#login .chao-mung');
+      const cm = await t.evaluate(() => ({ h1: document.querySelector('#login h1').innerText.trim(), the: [...document.querySelectorAll('#login .chao-mung .voucher')].map((e) => e.innerText.replace(/\s+/g, ' ').trim()), han: ((document.querySelector('#login .chao-mung .chao-mung-han') || {}).innerText || '').trim(), cau: ((document.querySelector('#login .chao-mung .chao-mung-cau') || {}).innerText || '').trim(), nut: ((document.querySelector('#login .chao-mung .checkout-btn') || {}).innerText || '').trim(), dn: document.querySelectorAll('#login .chao-mung [data-nd]').length, form: !!document.querySelector('#login #mat-khau-moi') }));
       k(`B1 [${rong}] sau Tạo mật khẩu → "Chào mừng anh Linh" (xưng hô + tên), KHÔNG còn ô mật khẩu`, cm.h1 === 'Chào mừng anh Linh' && !cm.form, JSON.stringify([cm.h1, cm.form]));
       k(`B2 [${rong}] đúng MỘT thẻ voucher — voucher MỚI NHẤT (id lớn nhất) với câu của POS nguyên văn, không voucher cũ`, cm.the.length === 1 && /Giảm 10\.000đ cho đơn từ 50\.000đ · HSD 04\/01\/2027/.test(cm.the[0]) && !/voucher cũ/.test(cm.the[0]), JSON.stringify(cm.the));
       k(`B2 [${rong}] dòng hạn "Hạn 04/01/2027 · nằm trong Ví voucher" + câu "Voucher dùng khi đặt món trên App hoặc đọc số điện thoại ở quầy." + nút "Xem Ví voucher"`, cm.han === 'Hạn 04/01/2027 · nằm trong Ví voucher' && cm.cau === 'Voucher dùng khi đặt món trên App hoặc đọc số điện thoại ở quầy.' && cm.nut === 'Xem Ví voucher', JSON.stringify([cm.han, cm.cau, cm.nut]));
@@ -284,26 +284,26 @@ async function trinhDuyet(pw) {
       k(`B1 [${rong}] token đã lưu ngay (không đòi đăng nhập lại), chưa rời màn chào mừng, ví hỏi đúng MỘT lần`, (await t.evaluate(() => !!localStorage.getItem('kh_token') || !!sessionStorage.getItem('kh_token') || Object.keys(localStorage).some((x) => /token/i.test(x)))) && M.goi.filter((g) => g.duong === '/voucher').length === 1, `${M.goi.filter((g) => g.duong === '/voucher').length}`);
       await chup(t, `gt-chao-mung_${rong}`);
       if (rong !== 390) return;
-      await t.locator('#login .cm .checkout-btn').click();
+      await t.locator('#login .chao-mung .checkout-btn').click();
       await doi(t, async () => duong(t) === '/uudai');
       k('B6 bấm "Xem Ví voucher" → đã đăng nhập, ở /uudai (Ví voucher), không còn màn Đăng nhập', duong(t) === '/uudai' && (await t.locator('#login').count()) === 0, duong(t));
     });
   }
   them('chao-mung-khong-voucher-390', { dn: false }, { moi: true, vc: [] }, async ({ t }) => {
     await mo(t, '/moi?ma=ab12cd'); await t.waitForSelector('#login');
-    await hoanTatDangKy(t); await t.waitForSelector('#login .cm');
-    const cm = await t.evaluate(() => ({ h1: document.querySelector('#login h1').innerText.trim(), the: document.querySelectorAll('#login .cm .voucher').length, cau: !!document.querySelector('#login .cm .cm-cau'), han: !!document.querySelector('#login .cm .cm-han'), nut: ((document.querySelector('#login .cm .checkout-btn') || {}).innerText || '').trim(), loi: document.querySelectorAll('#login .nt-state').length }));
+    await hoanTatDangKy(t); await t.waitForSelector('#login .chao-mung');
+    const cm = await t.evaluate(() => ({ h1: document.querySelector('#login h1').innerText.trim(), the: document.querySelectorAll('#login .chao-mung .voucher').length, cau: !!document.querySelector('#login .chao-mung .chao-mung-cau'), han: !!document.querySelector('#login .chao-mung .chao-mung-han'), nut: ((document.querySelector('#login .chao-mung .checkout-btn') || {}).innerText || '').trim(), loi: document.querySelectorAll('#login .nt-state').length }));
     k('B3 không có voucher nào → CHỈ lời chào + nút: không thẻ, không câu / dòng hạn về voucher, không hộp lỗi', cm.h1 === 'Chào mừng anh Linh' && cm.the === 0 && !cm.cau && !cm.han && cm.nut === 'Xem Ví voucher' && cm.loi === 0, JSON.stringify(cm));
   });
   them('chao-mung-voucher-loi-390', { dn: false }, { moi: true, vcLoi: true }, async ({ t }) => {
     await mo(t, '/moi?ma=ab12cd'); await t.waitForSelector('#login');
-    await hoanTatDangKy(t); await t.waitForSelector('#login .cm');
-    k('B4 POS lỗi khi hỏi ví voucher → vẫn chào mừng + nút, KHÔNG hộp lỗi, không số bịa', (await t.locator('#login .cm .voucher').count()) === 0 && (await t.locator('#login .nt-state').count()) === 0 && (await t.locator('#login .cm .checkout-btn').count()) === 1);
+    await hoanTatDangKy(t); await t.waitForSelector('#login .chao-mung');
+    k('B4 POS lỗi khi hỏi ví voucher → vẫn chào mừng + nút, KHÔNG hộp lỗi, không số bịa', (await t.locator('#login .chao-mung .voucher').count()) === 0 && (await t.locator('#login .nt-state').count()) === 0 && (await t.locator('#login .chao-mung .checkout-btn').count()) === 1);
   });
   them('chao-mung-khong-ma-390', { dn: false }, { moi: true, vc: [VC] }, async ({ t, M }) => {
     await mo(t, '/dangnhap'); await hoanTatDangKy(t);
     await doi(t, async () => duong(t) === '/trangchu');
-    k('B5 khách mới KHÔNG điền mã → không chào mừng, về Trang chủ như bản 1 (ví voucher chỉ do App hỏi như mọi khách đã đăng nhập)', duong(t) === '/trangchu' && (await t.locator('#login .cm').count()) === 0 && xacMinh(M).every((g) => !('ma_gioi_thieu' in g.than)), duong(t));
+    k('B5 khách mới KHÔNG điền mã → không chào mừng, về Trang chủ như bản 1 (ví voucher chỉ do App hỏi như mọi khách đã đăng nhập)', duong(t) === '/trangchu' && (await t.locator('#login .chao-mung').count()) === 0 && xacMinh(M).every((g) => !('ma_gioi_thieu' in g.than)), duong(t));
   });
   them('ma-hoa-don-390', { dn: false }, {}, async ({ t, M }) => { // hồi quy K5: ?ma= trên đường dẫn khác /moi vẫn là mã hoá đơn
     await mo(t, '/trangchu?ma=hd123');
