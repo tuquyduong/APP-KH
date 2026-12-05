@@ -53,9 +53,12 @@ export function docGioiThieu(khach) {
   const so = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
   return { ma: g.ma.trim(), daMoi: so(g.da_moi), daThuong: so(g.da_thuong_thang), tran: so(g.tran_thang) };
 }
-/** Voucher "vừa nhận" trong ví (`data[]` của GET /voucher): dòng có `code` và `id` SỐ lớn nhất; không dòng nào có id số → dòng đầu; không dòng nào → null (chỉ lời chào, không bịa). */
+/** Voucher "vừa nhận" trong ví (`data[]` của GET /voucher): có voucher `nguon: "gioi_thieu"` (quà chào mừng của lời mời) thì chọn trong số đó; không thì mọi dòng. Trong nhóm: dòng có `code` và `id` SỐ lớn nhất;
+ *  không dòng nào có id số → dòng đầu; không dòng nào → null (chỉ lời chào, không bịa). */
 export function voucherMoiNhat(ds) {
-  const co = (Array.isArray(ds) ? ds : []).filter((v) => v && typeof v.code === 'string' && v.code.trim());
+  const moi = (Array.isArray(ds) ? ds : []).filter((v) => v && typeof v.code === 'string' && v.code.trim());
+  const tuMoi = moi.filter((v) => v.nguon === 'gioi_thieu');
+  const co = tuMoi.length ? tuMoi : moi;
   const so = (v) => (v.id !== null && v.id !== '' && Number.isFinite(Number(v.id)) ? Number(v.id) : -Infinity);
   return co.reduce((tot, v) => (!tot || so(v) > so(tot) ? v : tot), null);
 }
