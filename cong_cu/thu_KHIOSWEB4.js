@@ -69,7 +69,7 @@ const cotGoc = (r, ten) => (r.body.match(new RegExp(`(?:^|[; ])${ten}\\s*:\\s*([
     const hang = moiCss.flatMap((f) => luat(css(f)).map((r) => ({ ...r, f })));
     const codinh = hang.filter((r) => /position\s*:\s*fixed/.test(r.body) && /(^|[; ])(top|inset)\s*:/.test(r.body));
     k('A3 không luật `position:fixed` nào neo mép trên (top / inset) — thêm lớp cố định mép trên phải xét --an-tren rồi mới cập nhật bài này', codinh.length === 0, codinh.map((r) => r.sel).join(' · '));
-    const dinh = hang.filter((r) => /position\s*:\s*sticky/.test(r.body)).map((r) => r.sel);
+    const dinh = hang.filter((r) => /position\s*:\s*sticky/.test(r.body) && !r.f.endsWith('che_do_sua.css')).map((r) => r.sel); // che_do_sua.css = bảng /admin (KH-ADMIN-2 `.cs-dau` dính trong bảng cuộn, không phải mép màn; /admin không mở trong App iPhone)
     k('A3 duy nhất `.cat-mini-wrap` là `position:sticky` (dính mép trên của .screens)', JSON.stringify(dinh) === JSON.stringify(['.cat-mini-wrap']), dinh.join(' · '));
     const mini = hang.filter((r) => r.sel === '.cat-mini' && r.f.endsWith('giaoDien.css'));
     k('A3 giaoDien.css: `.cat-mini{ padding-top: calc(8px + var(--an-tren)) }` (nền vẫn kéo tới mép trên, chỉ ô nhỏ xuống)', mini.some((r) => /padding-top\s*:\s*calc\(\s*8px\s*\+\s*var\(--an-tren\)\s*\)/.test(r.body)));

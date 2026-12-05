@@ -25,7 +25,7 @@ export const NHOM_THEO_TRANG = {
   doiqua: ['Kho quà (Đổi quà bằng điểm)', 'Đã đổi quà'],
   quatoi: ['Quà của tôi', 'Kho quà (Đổi quà bằng điểm)'],
   phieuqua: ['Phiếu quà', 'Kho quà (Đổi quà bằng điểm)'],
-  taikhoan: ['Tài khoản', 'Hỗ trợ', 'Cài App'],
+  taikhoan: ['Tài khoản', 'Hỗ trợ', 'Cài App', 'App iPhone'],
   caiapp: ['Cài App'],
   thongtin: ['Hồ sơ'],
   matkhau: ['Mật khẩu & mã PIN', 'Đăng nhập'],
@@ -37,7 +37,7 @@ export const NHOM_THEO_TRANG = {
   tracnghiem: ['Trắc nghiệm'],
   tracnghiemlam: ['Trắc nghiệm'],
   tracnghiemketqua: ['Trắc nghiệm'],
-  kehoach: [...KE_HOACH, 'Kế hoạch › Tiện ích'],
+  kehoach: [...KE_HOACH, 'Kế hoạch › Tiện ích', 'App iPhone'],
   tienich: [...KE_HOACH, 'Kế hoạch › Tiện ích'],
 };
 
