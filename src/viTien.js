@@ -85,7 +85,7 @@ export function maHienThe(ma, trangThai) {
 }
 
 export const MA_LOI_QUA = ['GIFT_KHONG_CO', 'GIFT_DA_NHAP', 'GIFT_DA_HUY', 'GIFT_HET_HAN', 'QUA_NHIEU_LAN'];
-/** Mã lỗi riêng của dòng thẻ quà ở /gio/bao-gia và /don (P5) — câu riêng gc.loi.<MÃ>, khoá nút đặt + nút "Về Thẻ quà tặng". */
+/** Mã lỗi riêng của dòng thẻ quà ở /gio/bao-gia và /don (P5) — câu riêng gc.loi.<MÃ> ở mọi chế độ Thanh toán, khoá nút đặt (nút "Về Thẻ quà tặng" ở màn thẻ quà). */
 export const MA_LOI_DON_QUA = ['GIFT_KHONG_BAN', 'GIFT_KM_HET_LUOT', 'GIFT_TRA_TIEN_THAT'];
 /**
  * Kết quả một lần `POST /gift-card/nhap` (`r` trả lời, `e` lỗi) — phiếu bản 3 P6:

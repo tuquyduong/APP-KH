@@ -155,7 +155,7 @@ export default function ThanhToan({ gio: gioCa, the, nap, qua, ds, maGiam, vouch
       danhDauMon({ ma: dl.ma, chu: nd(MA_MON[e.code]) });
       return;
     }
-    // Thẻ quà: POS chưa có mã lỗi riêng (P5) → 4xx CÓ code chưa xử lý ở trên = POS từ chối đơn này: khoá nút + nút "Về Thẻ quà tặng" (kế hoạch mục 5 ý 8).
+    // Thẻ quà: 3 mã P5 có câu riêng (dòng dưới); 4xx CÓ code KHÁC chưa xử lý ở trên = POS từ chối đơn quà: lời POS + khoá nút + nút "Về Thẻ quà tặng" (kế hoạch mục 5 ý 8).
     // Đặt SAU các mã đã biết (giá đổi, quá nhiều lần, ngoài giờ, món) và TRƯỚC PIN / ví (đơn quà chỉ QR — không mời đặt PIN).
     // P5: 3 mã riêng của dòng thẻ quà → câu danh mục ở MỌI chế độ (đơn quà chưa rõ có thể được gửi lại từ Thanh toán chế độ khác — soát bản 3 vòng 1).
     if (MA_LOI_DON_QUA.includes(e.code)) { datMonLoi(true); datThongBao(chuLoiQua(e.code, e.message)); return; }

@@ -43,8 +43,7 @@
 /* Bản 3 (chủ quán 05.12 "UI đẹp"): ô mệnh giá có biểu tượng quà + nhãn "Khuyến mãi" (kiểu .pill demo), nhãn trạng thái thẻ (xanh = chưa nhập: màu ô xanh của demo; còn lại xám) */
 .denom-opt{ position:relative; }
 .gc-menh-ic{ display:flex; justify-content:center; margin-bottom:6px; }
-.gc-menh-ic .ico{ width:28px; height:28px; color:var(--pink-deep); }
-.gc-km{ position:absolute; top:6px; right:6px; font-size:9px; font-weight:600; padding:2px 7px; border-radius:8px; white-space:nowrap; }
+.gc-km{ position:absolute; top:6px; right:6px; font-size:9px; font-weight:600; padding:2px 7px; border-radius:8px; white-space:nowrap; } /* cỡ / đệm chép `.prod-tags .pill` demo — `.pill` trần chỉ có màu */
 .gc-giu-kin{ font-size:11px; color:var(--muted); margin:-6px 0 10px; }
 .gc-ben{ flex:none; display:flex; flex-direction:column; align-items:flex-end; gap:6px; }
 .gc-chip{ font-size:10px; font-weight:600; padding:3px 8px; border-radius:10px; white-space:nowrap; background:#e7f8f1; color:var(--mint-dark); }
