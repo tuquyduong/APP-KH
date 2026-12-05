@@ -13,7 +13,7 @@ const NHAP = fs.mkdtempSync(path.join(require('os').tmpdir(), 'dot-bien-kh-vi-2-
 for (const d of ['src', 'cong_cu', 'thiet_ke', 'public', 'package.json', 'index.html']) fs.cpSync(path.join(GOC, d), path.join(NHAP, d), { recursive: true });
 fs.symlinkSync(path.join(GOC, 'node_modules'), path.join(NHAP, 'node_modules'));
 
-const QC = 'src/quaChaoMung.js', L = 'src/luuMay.js', V = 'src/pages/ViTien.jsx', B = 'src/components/BangQuaChao.jsx', T = 'src/pages/ThanhToan.jsx';
+const QC = 'src/quaChaoMung.js', L = 'src/luuMay.js', V = 'src/pages/ViTien.jsx', B = 'src/components/BangQuaChao.jsx', T = 'src/pages/ThanhToan.jsx', P = 'src/components/PinBatBuoc.jsx';
 const SO_DU = 'dinhDangGia(toi.dl.khach.so_du_vi)';
 const DS = [
   // 6 đột biến phiếu K2
@@ -29,6 +29,12 @@ const DS = [
   ['VS-DUNG-MOC-CON-HAN', [[QC, 'if (con <= 0) return null;', 'if (con < 0) return null;']]],
   ['VS-NHAC-MOI-DON', [[QC, 'gio.some((m) => laThe(m) || laNap(m))', 'gio.length > 0']]],
   ['VS-NHAC-CHI-KHI-NAP', [[QC, 'laThe(m) || laNap(m)', 'laNap(m)']]],
+  // Bản 2 (chủ quán 05.12): PIN bắt buộc theo số dư KHÔNG kể quà
+  ['BV-PIN-BO-TRU-QUA', [[P, 'coPin === false && soDuKhongQua(k) > 0', 'coPin === false && k.so_du_vi > 0']]],
+  ['VS-PIN-TRU-QUA-SAU-NAP', [[P, 'sauNap ? coPin !== true :', 'sauNap ? coPin !== true && soDuKhongQua(k) > 0 :']]],
+  ['VS-PIN-QUA-THIEU-BAT-PIN', [[QC, '(docQua(khach.qua_chao_mung) || {}).soTien || 0', '(docQua(khach.qua_chao_mung) || { soTien: -Infinity }).soTien']]],
+  ['VS-PIN-QUA-THIEU-KHONG-BAT', [[QC, '(docQua(khach.qua_chao_mung) || {}).soTien || 0', '(docQua(khach.qua_chao_mung) || { soTien: khach.so_du_vi }).soTien']]],
+  ['VS-PIN-QUA-KHONG-KIEM', [[QC, '(docQua(khach.qua_chao_mung) || {}).soTien || 0', '(khach.qua_chao_mung || {}).so_tien || 0']]],
 ];
 const TRINH_DUYET = [
   ['BV-BANG-DOC-CO-SAI', [[B, 'quaCanBao(dl.khach, docQuaBao())', 'quaCanBao(dl.khach, false)']]],

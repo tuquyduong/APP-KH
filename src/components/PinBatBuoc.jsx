@@ -5,6 +5,7 @@ import { docCoPin } from '../luongDangNhap.js';
 import { nd, ndDau, ndHien } from '../noiDung/nd.js';
 import Chu from './Chu.jsx';
 import PinSheet from './PinSheet.jsx';
+import { soDuKhongQua } from '../quaChaoMung.js';
 
 let soGiu = 0;
 /**
@@ -32,7 +33,8 @@ export function dungGiuBack(bat, khiBack) {
 
 // PIN bắt buộc sau lần nạp đầu (KH-MK-1 C, chủ quán 30.11 "3a"). Tự đọc kho /toi (GET /toi `co_pin`, `so_du_vi`):
 //   `sauNap` (màn "Đã nạp") → mở khi `co_pin` chưa là true (chưa biết: POS trả CAN_PIN_CU thì đóng êm); `so` = số vừa nạp (chữ) cho dòng "✓ Đã nạp".
-//   không `sauNap` (Ví, Thanh toán bật trả bằng số dư) → chỉ mở khi `co_pin === false` và số dư > 0 (khách thoát giữa chừng lần trước).
+//   không `sauNap` (Ví, Thanh toán bật trả bằng số dư) → chỉ mở khi `co_pin === false` và số dư KHÔNG kể Quà chào mừng > 0 (khách thoát giữa
+//   chừng lần trước; chỉ có quà thì không bắt — chủ quán 05.12, KH-VI-2 bản 2).
 // Không nút đóng; chạm nền / Esc không đóng (PinSheet `batBuoc`); Back của máy không đóng (dungGiuBack); đặt xong gỡ mục đệm.
 // Đặt xong → lấy lại /toi ngầm (PinSheet đã ghi `co_pin: true` vào kho).
 export default function PinBatBuoc({ sauNap = false, so = '' }) {
@@ -40,7 +42,7 @@ export default function PinBatBuoc({ sauNap = false, so = '' }) {
   const coPin = docCoPin(k);
   const [het, datHet] = useState(false);
   const daMo = useRef(false); // đã mở thì giữ tới khi khách bấm Xong (đặt xong kho /toi thành co_pin: true — không được tắt trước màn "Đã lưu")
-  if (!!k && ndHien('hien.vt.pinBatBuoc') && !dangCheDoSua() /* /admin chặn PUT /pin — bảng không đóng được sẽ kẹt người sửa */ && (sauNap ? coPin !== true : coPin === false && k.so_du_vi > 0)) daMo.current = true;
+  if (!!k && ndHien('hien.vt.pinBatBuoc') && !dangCheDoSua() /* /admin chặn PUT /pin — bảng không đóng được sẽ kẹt người sửa */ && (sauNap ? coPin !== true : coPin === false && soDuKhongQua(k) > 0)) daMo.current = true;
   const mo = !het && daMo.current;
   const boDem = dungGiuBack(mo);
   if (!mo) return null;

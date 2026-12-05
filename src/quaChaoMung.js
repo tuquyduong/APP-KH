@@ -36,3 +36,6 @@ export const quaCanBao = (khach, daBao, mayMs) => (!daBao && ndHien('hien.vi.qua
 
 /** Thanh toán: giỏ có thẻ hạng / nạp VÀ khách còn quà (công tắc dòng quà bật) → hiện dòng nhắc. Không đổi cách trả. */
 export const canNhacQua = (gio, khach, mayMs) => ndHien('hien.vi.quaChao') && Array.isArray(gio) && gio.some((m) => laThe(m) || laNap(m)) && !!quaBayGio(khach, mayMs);
+
+/** Số dư KHÔNG kể quà (chủ quán 05.12 — PIN bắt buộc giữ tiền khách tự bỏ ra): so_du_vi − quà POS trả; quà null / hỏng → quà = 0 (như cũ). */
+export const soDuKhongQua = (khach) => khach.so_du_vi - ((docQua(khach.qua_chao_mung) || {}).soTien || 0);
