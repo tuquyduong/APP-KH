@@ -74,7 +74,7 @@ export default function TrangMon({ mon, lui, moQR, them }) {
       {thanhPhan && <div className="detail-ingr"><Chu k="mon.thanhPhan" as="b" /> <span {...ndDau('mon.thongTin')}>{thanhPhan}</span></div>}
       {congDung && <div className="detail-ingr"><Chu k="mon.congDung" as="b" /> <span {...ndDau('mon.thongTin')}>{congDung}</span></div>}
       {gt && <div className="mon-gt" {...ndDau('mon.chiTiet')}>{gt}</div>}
-      {ct && <VideoYT link={ct.youtube} ten={mon.ten} khoa="mon.chiTiet" />}
+      {ct && <VideoYT key={mon.ma} link={ct.youtube} ten={mon.ten} khoa="mon.chiTiet" />}
       {them && (
         <>
           {tops.length > 0 && (
