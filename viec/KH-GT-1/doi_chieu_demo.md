@@ -55,7 +55,7 @@ Mẫu là artifact của chat App KH — máy này KHÔNG mở được (K1: kh�
 | "Voucher dùng khi đặt món trên App hoặc đọc số điện thoại ở quầy." | `dn.cm.cau` — chỉ hiện khi CÓ voucher | Ví trống / POS lỗi → chỉ lời chào + nút (không bịa). |
 | Nút "Xem Ví voucher" | `dn.cm.nut` → vào `/uudai` (Ví voucher) | Giống. |
 | (không có trong mẫu) liên kết "Để sau" | `dn.cm.sau` → Trang chủ | THÊM một liên kết nhỏ để khách không bị buộc vào Ví; chủ quán sửa chữ ở /admin được. |
-Phiên đăng nhập (token) chỉ được LƯU vào máy khi khách rời màn Chào mừng (bấm nút hoặc "Để sau"); trong lúc xem màn này token chỉ ở bộ nhớ (bấm Back / tải lại giữa chừng không để lại phiên nửa vời).
+Phiên đăng nhập (token) chỉ được LƯU vào máy khi khách rời màn Chào mừng: bấm nút / "Để sau", hoặc chạm thanh tab dưới / Back (lưu + đăng nhập luôn — vòng soát 2, ca B9); trong lúc xem màn này token chỉ ở bộ nhớ nên tải lại giữa chừng không để lại phiên nửa vời (khách vào lại bằng mật khẩu vừa tạo).
 Khi hiện: khách MỚI + đã điền mã (thân `xac-minh` thật có `ma_gioi_thieu`) + công tắc `hien.dn.cm` bật. Khách không điền mã → như bản 1 (về Trang chủ).
 
 ## (c) Tài khoản › Giới thiệu bạn bè (`gt-man_*`) — `src/components/MoiBanBe.jsx`
