@@ -38,7 +38,7 @@ const cotGoc = (r, ten) => (r.body.match(new RegExp(`(?:^|[; ])${ten}\\s*:\\s*([
     const them = khai.filter((x) => x.sel !== ':root');
     k('A1 chỗ gán lại duy nhất: `.phone:has(> .bao-don) .screens{ --an-tren:0px }` (có dải báo đơn trên cùng → thứ nằm dưới nó không cộng lần hai)', them.length === 1 && them[0].f.endsWith('bao_don.css') && them[0].sel === '.phone:has(> .bao-don) .screens' && them[0].v.trim() === '0px', JSON.stringify(them));
     const goiThang = moiCss.flatMap((f) => (css(f).match(/env\(safe-area-inset-top/g) || []).map(() => f));
-    const la = goiThang.filter((f) => !f.endsWith('giaoDien.css') && !f.endsWith('demo_1.css'));
+    const la = goiThang.filter((f) => !f.endsWith('giaoDien.css') && !f.endsWith('demo_1.css') && !f.endsWith('man_rong.css'));
     k('A1 không tệp CSS nào khác gọi thẳng env(safe-area-inset-top (chỉ --an-tren + 2 lớp màn chào .e3-skip / .e3-snd của demo_1.css)', la.length === 0 && goiThang.filter((f) => f.endsWith('demo_1.css')).length === 2 && goiThang.filter((f) => f.endsWith('giaoDien.css')).length === 1, goiThang.join(', '));
   });
 
@@ -59,7 +59,7 @@ const cotGoc = (r, ten) => (r.body.match(new RegExp(`(?:^|[; ])${ten}\\s*:\\s*([
     const dung = (d) => fs.readdirSync(path.join(GOC, d), { withFileTypes: true }).flatMap((e) => e.isDirectory() ? dung(path.join(d, e.name)) : /\.jsx?$/.test(e.name) ? [path.join(d, e.name)] : []);
     const tao = dung('src').filter((f) => /className=(\{`|["'])screen[ `"'$]/.test(docTho(f)));
     k('A2 mọi màn khách đi qua MỘT chỗ tạo `.screen` (components/Man.jsx) — hưởng luật chung, không màn nào tự đặt khung riêng', tao.length === 1 && tao[0].endsWith('Man.jsx'), tao.join(', '));
-    const rieng = moiCss.flatMap((f) => luat(css(f)).filter((r) => /(^|[ ,>~+])\.screen(\.active)?$/.test(r.sel) && /padding(-top)?\s*:/.test(r.body) && !f.endsWith('demo_1.css')).map((r) => `${path.basename(f)}: ${r.sel}`));
+    const rieng = moiCss.flatMap((f) => luat(css(f)).filter((r) => /(^|[ ,>~+])\.screen(\.active)?$/.test(r.sel) && /padding(-top)?\s*:/.test(r.body) && !f.endsWith('demo_1.css') && !f.endsWith('man_rong.css')).map((r) => `${path.basename(f)}: ${r.sel}`));
     k('A2 ngoài demo_1.css chỉ có đúng 2 luật đặt đệm trên của .screen: `.screen` (giaoDien.css) và `.dai-qc ~ .screen` (dai_quang_cao.css)', JSON.stringify(rieng.sort()) === JSON.stringify(['dai_quang_cao.css: .dai-qc ~ .screen', 'giaoDien.css: .screen']), rieng.join(' | '));
     const lop = (css('src/giaoDien/che_do_sua.css').match(/\.cms-(bar|lop)\{[^}]*\}/g) || []).join(' ') + css('src/giaoDien/demo_tracnghiem.css');
     k('A3 thông báo nổi `.toast` và thanh Chế độ sửa `.cms-bar` neo ĐÁY (bottom), không neo mép trên', /\.toast\{[^}]*bottom:/.test(lop) && /\.cms-bar\{[^}]*bottom:/.test(lop) && !/\.(toast|cms-bar)\{[^}]*[; ]top:/.test(lop));
@@ -69,7 +69,7 @@ const cotGoc = (r, ten) => (r.body.match(new RegExp(`(?:^|[; ])${ten}\\s*:\\s*([
     const hang = moiCss.flatMap((f) => luat(css(f)).map((r) => ({ ...r, f })));
     const codinh = hang.filter((r) => /position\s*:\s*fixed/.test(r.body) && /(^|[; ])(top|inset)\s*:/.test(r.body));
     k('A3 không luật `position:fixed` nào neo mép trên (top / inset) — thêm lớp cố định mép trên phải xét --an-tren rồi mới cập nhật bài này', codinh.length === 0, codinh.map((r) => r.sel).join(' · '));
-    const dinh = hang.filter((r) => /position\s*:\s*sticky/.test(r.body) && !r.f.endsWith('che_do_sua.css')).map((r) => r.sel); // che_do_sua.css = bảng /admin (KH-ADMIN-2 `.cs-dau` dính trong bảng cuộn, không phải mép màn; /admin không mở trong App iPhone)
+    const dinh = hang.filter((r) => /position\s*:\s*sticky/.test(r.body) && !r.f.endsWith('che_do_sua.css') && !r.f.endsWith('man_rong.css')).map((r) => r.sel); // man_rong.css = màn ≥ 1024 px (KH-UI-4), iPhone không tới cỡ đó; che_do_sua.css = bảng /admin (KH-ADMIN-2 `.cs-dau` dính trong bảng cuộn, không phải mép màn; /admin không mở trong App iPhone)
     k('A3 duy nhất `.cat-mini-wrap` là `position:sticky` (dính mép trên của .screens)', JSON.stringify(dinh) === JSON.stringify(['.cat-mini-wrap']), dinh.join(' · '));
     const mini = hang.filter((r) => r.sel === '.cat-mini' && r.f.endsWith('giaoDien.css'));
     k('A3 giaoDien.css: `.cat-mini{ padding-top: calc(8px + var(--an-tren)) }` (nền vẫn kéo tới mép trên, chỉ ô nhỏ xuống)', mini.some((r) => /padding-top\s*:\s*calc\(\s*8px\s*\+\s*var\(--an-tren\)\s*\)/.test(r.body)));
