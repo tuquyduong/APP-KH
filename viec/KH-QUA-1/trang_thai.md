@@ -632,3 +632,9 @@ BÀI HỌC:
 | Đột biến không áp được sau khi sửa chuỗi gốc (`VS-qua-bo-da-nhap-truoc`) | **KHOÁ** (có sẵn — `dot_bien.py` báo "KHÔNG ÁP ĐƯỢC" và tính là còn sống) | Đã thêm tham số chọn tên đột biến để chạy lại riêng, khỏi chạy cả 45 phút. |
 | Người gác chặn: `cd` sau `;`/giữa lệnh, `git -C`, vòng `for`, cụm bí mật trong lệnh grep, `$'…'` do `$` trong regex grep | **BỎ** | Luật đã rõ; viết lại lệnh đơn giản theo hướng dẫn. |
 | Stop hook "uncommitted changes" bắn khi `dot_bien.py` đang tạm sửa `src/` | **BỎ** | Kiểm `git status` trước khi commit: không commit tệp đột biến tạm. |
+
+### Cổng bản 3 (bước 11.4)
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . b2beeec^ HEAD viec/KH-QUA-1` (đúng điều kiện GitHub) ở c8a46d0, cây sạch — cảnh báo A16 (bài trên gốc dừng sớm 14 ca ≠ 55: đúng, gốc chưa có hàm thẻ quà):
+✓ CỔNG CHẠY ĐẠT
+
+HEAD ĐÃ KIỂM: c8a46d0
