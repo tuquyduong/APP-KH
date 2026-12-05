@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Đột biến KH-QUA-1: sửa cố ý code đã vá, chạy cong_cu/thu_KHQUA1.js, bài thử PHẢI đỏ; luôn khôi phục file sau mỗi lần.
 VS- = vá sai (bản vá làm sai cách); BV- = bỏ vá (gỡ chỗ vá). Chạy: python3 viec/KH-QUA-1/dot_bien.py (từ gốc kho).
-Cột cuối: True = cần trình duyệt (Chromium) mới bắt được, chạy cả phần 2; False = phần 1 đủ (đặt KHONG_TRINH_DUYET=1 cho nhanh)."""
+Cột cuối: True = cần trình duyệt (Chromium) mới bắt được, chạy cả phần 2; False = phần 1 đủ (đặt KHONG_TRINH_DUYET=1 cho nhanh).
+Bỏ khỏi danh sách vì TƯƠNG ĐƯƠNG (đã chạy, xanh — ghi ở trang_thai.md): VS-qua-ma-giam (App không truyền maGiam / vouchers vào tuyến thanhtoanqua nên tuyGui = tuy
+vẫn gửi thân không mã), BV-qua-giu-ma-dia-chi (bộ điều hướng tự thay địa chỉ bằng đường chuẩn /nhanqua — ?ma= vẫn mất)."""
 import os
 import subprocess
 import sys
@@ -16,9 +18,8 @@ THEODOI = 'src/pages/TheoDoiDon.jsx'
 
 DOT_BIEN = [
     ('VS-qua-tra-vi', DATDON, "laThe(d) || laNap(d) || laQua(d));", "laThe(d) || laNap(d));", False),
-    ('VS-qua-ma-giam', THANHTOAN, "const tuyGui = cheDoQua ? KHONG_MA : tuy;", "const tuyGui = tuy;", True),
     ('VS-qua-gui-lai', NHAPMA, "chuaRo.current = kq.loai === 'chua_ro' ? m : '';", "chuaRo.current = kq.loai === 'chua_ro' ? m : ''; if (kq.loai === 'chua_ro') setTimeout(() => nhapTheQua(m).catch(() => {}), 500);", True),
-    ('BV-qua-giu-ma-dia-chi', APP, "  if (new URLSearchParams(window.location.search).has('ma')) {", "  if (!LA_NHAN_QUA && new URLSearchParams(window.location.search).has('ma')) {", True),
+    ('BV-qua-ma-tu-link', APP, "const MA_QUA_TU_LINK = LA_NHAN_QUA ? MA_DOC : '';", "const MA_QUA_TU_LINK = '';", True),
     ('VS-qua-luu-may', NHAPMA, "const [ma, datMa] = useState(maSan);", "const [ma, datMa] = useState(() => { try { sessionStorage.setItem('kh_ma_qua', maSan); } catch { /* */ } return maSan; });", False),
     ('VS-qua-tu-nhap', NHAPMA, "const [ma, datMa] = useState(maSan);", "const [ma, datMa] = useState(() => { if (dangNhap && maSan) nhapTheQua(maSan).catch(() => {}); return maSan; });", True),
     ('VS-qua-tu-tinh', VITIEN, "{ loai: 'xong', vao: r.vao_tk,", "{ loai: 'xong', vao: r.so_du_vi,", False),

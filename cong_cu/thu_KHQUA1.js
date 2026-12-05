@@ -214,6 +214,7 @@ async function trinhDuyet(pw) {
       if (duong === '/gift-card/da-mua') return json(200, { success: true, data: S.daMua });
       if (duong === '/gift-card/nhap' && pt === 'POST') {
         S.nhap.push(than);
+        await new Promise((x) => setTimeout(x, 300)); // POS trả chậm: lần bấm thứ hai của bấm đúp tới khi lần đầu còn chờ
         const x = S.nhapKich.shift();
         if (x === 'mat_mang') return r.abort('internetdisconnected');
         if (x) return json(x.st, x.o);
