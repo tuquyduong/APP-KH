@@ -53,7 +53,7 @@ const khoaLoi = (s) => KHOA_LOI_APP.find((k) => nd(k) === s) || 'tt.thongBao';
 // Thanh toán nạp (/uudai/vi/nap?goi=, KH-NAP-1 — bản thiết kế 16.11 Màn 4): prop `nap` (dòng nạp dựng từ đường dẫn; null = tham số sai) → CÙNG khuôn "một dòng" của thẻ:
 // không giỏ, không mã giảm, cách trả LUÔN QR (dungViCho), giỏ chỉ nạp đặt mọi giờ (chanDatGio). Gói đối chiếu GET /goi-nap (gọi mới khi mở màn).
 // Thanh toán thẻ quà (/uudai/thequa/mua?menh=, KH-QUA-1): prop `qua` → CÙNG khuôn của nạp (khối KhoiNap, chữ gc.tt.*): chỉ QR, không mã giảm / voucher / điểm / ví.
-// Mệnh giá đối chiếu GET /gift-card (kho cuaTheQua — lấy mới khi mở màn quá 5 phút).
+// Mệnh giá đối chiếu GET /gift-card — lấy MỚI mỗi lần mở màn (dungLayMoi, như gói nạp), không đọc kho chung cuaTheQua.
 const KHONG_MA = { maGiam: '' };
 const laSo = (x) => typeof x === 'number' && Number.isFinite(x);
 export default function ThanhToan({ gio: gioCa, the, nap, qua, ds, maGiam, vouchers, vouchersGiao, lui, xong, moLichSu, moDon, veGio, veHang, veVi, veQua, danhDauMon, sauHuy, daTra }) {
@@ -155,10 +155,11 @@ export default function ThanhToan({ gio: gioCa, the, nap, qua, ds, maGiam, vouch
       danhDauMon({ ma: dl.ma, chu: nd(MA_MON[e.code]) });
       return;
     }
+    // Thẻ quà: POS chưa có mã lỗi riêng (P5) → 4xx CÓ code chưa xử lý ở trên = POS từ chối đơn này: khoá nút + nút "Về Thẻ quà tặng" (kế hoạch mục 5 ý 8).
+    // Đặt SAU các mã đã biết (giá đổi, quá nhiều lần, ngoài giờ, món) và TRƯỚC PIN / ví (đơn quà chỉ QR — không mời đặt PIN).
+    if (cheDoQua && e.status >= 400 && e.status < 500 && e.code) { datMonLoi(true); datThongBao(e.message); return; }
     if (e.code === 'CHUA_CO_PIN') datCanPin(true);
     if (e.code === 'CACH_KHONG_KHOP') toi.taiLai(); // số dư mới đủ → công tắc đang bật tự thành trả ví
-    // Thẻ quà: POS chưa có mã lỗi riêng (P5) → 4xx CÓ code chưa xử lý ở trên = POS từ chối đơn này: khoá nút + nút "Về Thẻ quà tặng" (kế hoạch mục 5 ý 8).
-    if (cheDoQua && e.status >= 400 && e.status < 500 && e.code) { datMonLoi(true); datThongBao(e.message); return; }
     datThongBao(e.message);
   }
 

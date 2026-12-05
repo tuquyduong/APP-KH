@@ -441,6 +441,18 @@ async function trinhDuyet(pw) {
     k('6 /gift-card 503 → /nhanqua ở lại (không về Trang chủ)', duongDan(t) === '/nhanqua', duongDan(t));
   });
 
+  // K5: mã ĐÃ BIẾT ở chế độ thẻ quà đi đúng nhánh riêng — không bị nhánh "4xx có code → khoá + về Thẻ quà" nuốt (đột biến VS-qua-loi-truoc).
+  for (const [ten, st, o] of [['GIA_DA_DOI', 409, { error: 'Giá vừa đổi', code: 'GIA_DA_DOI' }], ['QUA_NHIEU_LAN', 429, { error: 'Lời POS: thử quá nhiều lần', code: 'QUA_NHIEU_LAN', thu_lai_sau_giay: 2 }], ['NGOAI_GIO', 400, { error: 'Lời POS: ngoài giờ nhận đơn', code: 'NGOAI_GIO' }]]) {
+    them(`K5 thẻ quà: ${ten} đi đúng nhánh riêng`, { kich: [{ st, o }] }, async (t) => {
+      await mo(t, '/uudai/thequa/mua?menh=2');
+      await doi(t, async () => !(await nutKhoa(t)));
+      await nutDat(t).click(); await t.waitForTimeout(800);
+      const c = await chu(t, '#checkout');
+      k(`K5 ${ten} ở thẻ quà → KHÔNG nút "Về Thẻ quà tặng"`, !/Về Thẻ quà tặng/.test(c), c.slice(0, 300));
+      if (ten === 'GIA_DA_DOI') k('K5 GIA_DA_DOI ở thẻ quà → nút đặt mở lại (không khoá như lỗi đơn)', await doi(t, async () => !(await nutKhoa(t))));
+    });
+  }
+
   them('Thanh toán thẻ quà lấy mệnh giá MỚI + 4xx có code → về Thẻ quà', { kich: [{ st: 409, o: { error: 'Lời POS: mệnh giá tạm ngừng', code: 'MA_LA_CHUA_BIET' } }] }, async (t, S) => {
     await mo(t, '/uudai/thequa'); await doi(t, async () => (await t.locator('#giftcard .denom-opt').count()) === 2);
     S.menh = [MENH[0], { ...MENH[1], vao_tk: 230000 }];

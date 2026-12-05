@@ -34,6 +34,7 @@ DOT_BIEN = [
     ('VS-qua-nhan-theo-ban', VITIEN_MAN, "const coQua = !!mg.dl && !mg.chuaBat;", "const coQua = !!mg.ds && mg.ds.length > 0;", True),
     ('VS-qua-ma-khoang-trang', VITIEN, "s.replace(/\\s+/g, '')", "s.trim()", False),
     ('VS-qua-loi-400', THANHTOAN, "cheDoQua && e.status >= 400 && e.status < 500 && e.code", "cheDoQua && e.status === 400", True),
+    ('VS-qua-loi-truoc', THANHTOAN, "    if (e.code === 'GIA_DA_DOI') {", "    if (cheDoQua && e.status >= 400 && e.status < 500 && e.code) { datMonLoi(true); datThongBao(e.message); return; }\n    if (e.code === 'GIA_DA_DOI') {", True),
     ('VS-qua-menh-gia-cu', THANHTOAN, "import { layMenhGia } from './TheQua.jsx';", "import { cuaTheQua } from './TheQua.jsx';\nconst layMenhGia = () => Promise.resolve(cuaTheQua.kho.lay().dl || cuaTheQua.lay());", True),
 ]
 
