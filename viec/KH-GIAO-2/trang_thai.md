@@ -65,3 +65,11 @@ Xử lý vòng 1: (1) neo ca vào `tien={tienGiaoDon(don)}` / `don.tienGiao.sau.
 - **NGUYÊN TẮC (đề xuất, ngoài Phạm vi — `KHUON_LOI.md`, K4 trở đi)**: "Đọc trường POS ở cửa mới: đối chiếu KIỂU dữ liệu với hợp đồng hiện hành (`giam` số ở v12 / mảng theo bản hẹn) — câu hỏi gửi POS nêu xung đột kiểu, không chỉ trường thiếu" · "Phiếu ghi tên file theo trí nhớ: kiểm `grep` file thật chứa logic TRƯỚC khi chốt `## Phạm vi` (phiếu này ghi `ThanhToan.jsx` nhưng logic ở `KhoiGiao.jsx` / `giaoHang.js` → chặn mục 1, 4)" — gợi ý cho chat soạn phiếu.
 - **BỎ**: `sed -i` / `cd` giữa lệnh bị người gác chặn (dùng Edit, lệnh đơn) — chỉ một lần, đã có thông báo của người gác.
 - Dọn `KHUON_LOI.md`: không có lời dặn nào cần xoá.
+
+## Cổng `node tu_chay/cong.js chay . 369d2d3^ HEAD viec/KH-GIAO-2` (máy mây, HEAD `73153fc`, cây sạch) — ĐỎ, 4 lý do (nguyên dòng ✗)
+- `✗ [A11] bài thử cong_cu/thu_KHKHOP1.js XANH trên code gốc — bài thử vô giá trị (K3), phải đỏ trước khi vá` — **chờ chủ quán**: thêm `## Bài thử cũ sửa` (`cong_cu/thu_KHKHOP1.js`) vào phiếu (C2); không tự sửa phiếu.
+- `✗ [A13] npm test đỏ:` và `✗ [A13] node kiem_tra_truoc_khi_giao.js --day-du đỏ:` — đầu ra của cổng dừng ở `thu_KHUI5c.js xanh (102 đạt · 0 hỏng · 50 s)`, chưa tới dòng tổng; mọi bài in ra đều xanh. Nghi: vượt hạn 900 s mỗi lệnh của cổng (`tu_chay/cong.js:295`) vì máy mây chạy chậm — CHƯA chứng minh. Đối chứng: cùng HEAD, `npm test` chạy riêng (nền) 2 lần = `82 đạt · 0 hỏng`, `--day-du` = `85 đạt · 0 hỏng`. Cần chạy lại cổng ở nơi nhanh hơn / GitHub để xác nhận.
+- `✗ [A16] viec/KH-GIAO-2/bang_chung_do.txt ghi "SỐ CA cong_cu/thu_KHGIAO2.js: 14" ≠ 50 ca ở head` — đã biết (CLAUDE.md §9): máy có Chromium đếm 50, GitHub không trình duyệt đếm 14 (`KHONG_TRINH_DUYET=1`); giữ 14 như KH-VC-2. Chủ quán không sửa tay.
+- Cổng `tinh` (trước vòng sửa): chỉ `A19` (chưa có HEAD ĐÃ KIỂM) — nay đã ghi.
+
+HEAD ĐÃ KIỂM: 73153fc
