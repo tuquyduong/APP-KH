@@ -47,3 +47,10 @@ không
 ## Cấm
 - KHÔNG sửa `thiet_ke/**`, `CHECKLIST_CODE.md`, `tu_chay/**`, `public/**`, `index.html`; không sửa kho POS / kho iPhone. Không bịa trường ngoài bản hẹn / hợp đồng — thiếu → `## Câu hỏi`.
 - Chỉ push `git push -u origin viec/KH-VI-2b`. Không đụng `main`, không merge, không tạo PR.
+
+## Bản 2 (chat App KH, 05.12.2026 12:30) — POS VI-QUA-2 ĐÃ XONG (thư đính chính 05.12 mục 2, gộp POS từ CN 06; nhánh ghi hợp đồng v35 tạm)
+- Tên trường đúng như bản 1: `POST /gio/bao-gia` `qua_chao_mung_dung_duoc`; `POST /don`, `GET /don/:ma` `tra_qua_chao_mung`.
+- **Lưu ý `vi_qr`** (tài khoản + QR): lúc vừa đặt, `POST /don` trả `tra_qua_chao_mung = 0` (đơn chưa chốt); sau khi tiền QR về, `GET /don/:ma` mới có số đúng → màn xác nhận ngay sau đặt KHÔNG vẽ dòng (0 = không vẽ, đúng luật bản 1); chi tiết / theo dõi đơn đọc lại `GET /don/:ma` mới hiện. KHÔNG tự lấy `qua_chao_mung_dung_duoc` của báo giá để vẽ thay ở màn đơn.
+- Đơn huỷ / hoàn vẫn có số đã trừ lúc trả → hiện như POS trả (không tự giấu).
+- Thêm ca thử: `vi_qr` vừa đặt 0 → không vẽ; `GET /don/:ma` sau khi trả > 0 → vẽ; đơn huỷ có số → vẽ.
+Bắt đầu SAU KH-VI-2 gộp (chat báo).
