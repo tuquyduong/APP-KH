@@ -105,3 +105,15 @@ Thao tác thử tay (1–3, sau khi POS bật `bat`): (1) mở `https://tuquyduo
 - **KHOÁ (đề xuất, ngoài Phạm vi — chat soát / phiếu `HOC-<n>`):** (a) cổng `tu_chay/cong.js` chạy bản MỐC của bài cũ trên code mới ngay ở bước `tinh` để thấy sớm xung đột kiểu `thu_KHKHOP1` dòng 52 ↔ 57; (b) phiếu có trường MỚI trên cửa POST/PUT đã có trong hợp đồng phải khai `## Bài thử cũ sửa` ngay lúc soạn phiếu.
 - **NGUYÊN TẮC (đề xuất `KHUON_LOI.md`, K-mới):** "cùng một tham số địa chỉ, hai nghĩa" — `?ma=` vừa là mã hoá đơn vừa là mã giới thiệu; đường dẫn quyết nghĩa, không phải tên tham số; mọi chỗ đọc tham số phải đi qua MỘT hàm theo đường dẫn. Cùng nguyên tắc: mọi câu "luồng cũ đã chặn / không đụng" trong kế hoạch phải dẫn file:dòng (kế hoạch ghi sai về `api.js:44`); công tắc `hien.*` phải chặn cả dữ liệu đi ra, không chỉ giấu giao diện.
 - **BỎ:** lệnh bị người gác chặn do chạy script chứa chữ TOKEN khi chưa commit — đã biết, chỉ cần commit trước.
+
+## Kiểm cuối (05.12.2026, đứng ở `b17f03a`, cây sạch)
+- `node kiem_tra_truoc_khi_giao.js --day-du` (chạy sau vòng sửa 1, trước khi ghi báo cáo): `85 đạt · 0 hỏng`, thoát 0 (dựng được, `dist/` đúng, bản dựng chỉ gọi `/api/kh` và `/api/nd`).
+- `npm test` chạy riêng sau vòng sửa 1: không dòng `✗` nào, không bài nào hỏng.
+- `node tu_chay/cong.js tinh . 6fcb5bb^ HEAD viec/KH-GT-1`: chỉ còn `✗ [A19]` (chờ dòng cuối `HEAD ĐÃ KIỂM`, ghi ngay dưới đây).
+- `node tu_chay/cong.js chay . 6fcb5bb^ HEAD viec/KH-GT-1` — **CỔNG ĐỎ (CHẠY) — 5 lý do**, nguyên văn:
+  - `✗ [A11] bài thử `cong_cu/thu_KHKHOP1.js` XANH trên code gốc — bài thử vô giá trị (K3), phải đỏ trước khi vá` → Câu hỏi 1 (chờ chủ quán thêm `## Bài thử cũ sửa`).
+  - `✗ [A13] `npm test` đỏ:` và `✗ [A13] `node kiem_tra_truoc_khi_giao.js --day-du` đỏ:` → cổng chạy mỗi lệnh với giới hạn 900 000 ms (`tu_chay/cong.js:295`); ở máy này `npm test` (có phần trình duyệt) chạy ~20 phút nên quá giờ, KHÔNG phải bài hỏng — cả hai lệnh chạy trực tiếp đều xanh như trên. GitHub chạy không có trình duyệt nên nhanh hơn.
+  - `✗ [A16] viec/KH-GT-1/bang_chung_do.txt ghi "SỐ CA cong_cu/thu_KHGT1.js: 20" ≠ 120 ca ở head` và `… "SỐ CA cong_cu/thu_KHND3c.js: 43" ≠ 80 ca ở head` → cổng ở máy này đếm cả phần trình duyệt (120 / 80); GitHub đếm với `KHONG_TRINH_DUYET=1` = 20 / 43 (CLAUDE.md §9). Giữ số 20 / 43; chủ quán KHÔNG sửa tay.
+- Không sửa được ở máy này (phải chủ quán): A11 của `thu_KHKHOP1.js`. Các dòng A13 / A16 là hệ quả của máy có trình duyệt.
+
+HEAD ĐÃ KIỂM: b17f03a
