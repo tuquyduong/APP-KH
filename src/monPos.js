@@ -40,12 +40,12 @@ export const UU_DAI_TOI_DA = 5; // demo dealList().slice(0, 5)
 
 /**
  * "Ưu đãi nhiều nhất": món còn bán có giá hạng (POS `gia_hang[]`, hạng có trong /hang) THẤP HƠN giá thường; sắp theo tiền tiết kiệm (giá thường − giá hạng thấp nhất).
- * App chỉ sắp — mọi số là số POS. → [{ mon, gia, giaUuDai, hang, tiet }].
+ * App chỉ sắp — mọi số là số POS. `boMa` = mã món đang Giờ vàng (luật D5: món đang Giờ vàng không có giá hạng — hợp đồng v5) → bỏ. → [{ mon, gia, giaUuDai, hang, tiet }].
  */
-export function uuDaiNhieuNhat(menu, dsHang, toiDa = UU_DAI_TOI_DA) {
+export function uuDaiNhieuNhat(menu, dsHang, boMa = new Set(), toiDa = UU_DAI_TOI_DA) {
   const hang = new Map(mang(dsHang).filter((h) => h).map((h) => [h.id, h.ten]));
-  return mang(menu).filter((m) => m && m.con_hang !== false && Number.isFinite(m.gia)).map((m) => {
-    const re = mang(m.gia_hang).filter((d) => d && hang.has(d.hang_id) && typeof d.gia === 'number' && Number.isFinite(d.gia) && d.gia < m.gia)
+  return mang(menu).filter((m) => m && m.con_hang !== false && !boMa.has(m.ma) && Number.isFinite(m.gia) && m.gia > 0).map((m) => {
+    const re = mang(m.gia_hang).filter((d) => d && hang.has(d.hang_id) && typeof d.gia === 'number' && Number.isFinite(d.gia) && d.gia >= 0 && d.gia < m.gia)
       .reduce((a, d) => (!a || d.gia < a.gia ? d : a), null);
     return re && { mon: m, gia: m.gia, giaUuDai: re.gia, hang: hang.get(re.hang_id), tiet: m.gia - re.gia };
   }).filter(Boolean).sort((a, b) => b.tiet - a.tiet).slice(0, toiDa);
