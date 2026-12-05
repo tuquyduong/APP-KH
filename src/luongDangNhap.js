@@ -59,6 +59,10 @@ export function voucherMoiNhat(ds) {
   const so = (v) => (v.id !== null && v.id !== '' && Number.isFinite(Number(v.id)) ? Number(v.id) : -Infinity);
   return co.reduce((tot, v) => (!tot || so(v) > so(tot) ? v : tot), null);
 }
+// Nơi đi sau khi đăng nhập xong do chính màn Đăng nhập chọn ("Xem Ví voucher" ở màn Chào mừng → /uudai). Biến của module, đọc MỘT lần (không lưu máy).
+let dichSauPhien = '';
+export const datDichSau = (duong) => { dichSauPhien = typeof duong === 'string' ? duong : ''; };
+export const layDichSau = () => { const d = dichSauPhien; dichSauPhien = ''; return d; };
 /** Link gửi bạn bè. */
 export const linkMoi = (ma) => `${GOC_LINK}/moi?ma=${encodeURIComponent(ma)}`;
 
