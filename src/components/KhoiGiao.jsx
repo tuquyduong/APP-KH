@@ -86,7 +86,8 @@ export function dungGiao(kh, { veCaiDat = () => {} } = {}) {
     if (viec === 'caiDat') { boBaoPhi(); veCaiDat(e); return true; } // MỘT đường cho mọi cửa (bao-phi, bao-gia, don)
     if (viec === 'boBaoPhi' || viec === 'tinhLai' || viec === 'diaChi' || viec === 'quay') boBaoPhi();
     if (viec === 'cho') datChoDen(Date.now() + (Number(e.duLieu && e.duLieu.thu_lai_sau_giay) || 60) * 1000);
-    datLoi({ chu: e.message, viec });
+    // AHAMOVE_KHOA_SAI (lỗi khoá phía quán — chủ quán chốt KH-GIAO-2): câu CỦA APP (sửa được ở /admin) thay `error` kỹ thuật của POS; `khoa` để dòng lỗi gắn đúng data-nd.
+    datLoi(e.code === 'AHAMOVE_KHOA_SAI' ? { chu: nd('loi.AHAMOVE_KHOA_SAI'), viec, khoa: 'loi.AHAMOVE_KHOA_SAI' } : { chu: e.message, viec });
     return true;
   };
   const thieuSo = !dv && nhacSo && !coSoNha(o.duong);
@@ -239,7 +240,7 @@ export default function KhoiGiao({ g, veQuay }) {
         <div className="pf-row"><Chu k="gh.ghiChu" as="label" />{o_('ghiChu', 'gh-ghi-chu', { maxLength: 300, placeholder: nd('gh.ghiChu.goiY') })}</div>
         {loi && (
           <div className="nt-state gh-loi" role="alert"><Ico ten="warning" s={16} />
-            <div><span {...ndDau('tt.thongBao')}>{loi.chu}</span>{loi.viec === 'quay' && <Chu k="gh.veQuay" as="button" type="button" className="gh-ve-quay" onClick={veQuay} />}</div>
+            <div><span {...ndDau(loi.khoa || 'tt.thongBao')}>{loi.chu}</span>{loi.viec === 'quay' && <Chu k="gh.veQuay" as="button" type="button" className="gh-ve-quay" onClick={veQuay} />}</div>
           </div>
         )}
         {g.hetHan && <Chu k="gh.hetHan" as="div" className="nt-state gh-loi" role="alert" />}
@@ -248,6 +249,7 @@ export default function KhoiGiao({ g, veQuay }) {
             <div>
               <b {...ndDau('gh.phi')}>{nd('gh.phi', { phi: dinhDangGia(bp.phi) })}</b>
               <small {...ndDau('gh.phi.phu')}>{nd('gh.phi.phu', { km: dinhDangKm(bp.km), gio: gioPhut(bp.hetHan) })}</small>
+              {bp.giamMaAhamove && <small {...ndDau('gh.phi.giamMa')}>{nd('gh.phi.giamMa', { so: dinhDangGia(bp.giamMaAhamove) })}</small>}
               {!dv && bp.ghim && <a className="gh-ghim" href={duongBanDo(bp.ghim)} target="_blank" rel="noopener" {...ndDau('gh.ghim')}><Ico ten="pin" s={16} />{nd('gh.ghim')}</a>}
             </div>
             <Chu k="gh.doi" as="button" type="button" className="gh-doi" onClick={g.boBaoPhi} />
