@@ -39,6 +39,8 @@ const DS = [
   ['BV-KHONG-GAN-MAN-NHOM-DON', [[M, "don: ['Đơn hàng', 'Quà chào mừng ở đơn'],", "don: ['Đơn hàng'],"]]],
   ['BV-KHONG-CO-KHOA-HIEN', [[V, "  hien('hien.don.qua', 'dòng Quà chào mừng ở Thanh toán, Theo dõi đơn, Chi tiết đơn', QD),\n", '']]],
   ['VS-HIEN-THEO-BAO-GIA-DON', [[TD, "{don.traQua > 0 && ndHien('hien.don.qua') && <div className=\"card the-tong\"><div className=\"summary-row\"><Chu k=\"vt.qua.daTra\" /><span {...ndDau('td.tien')}>{dinhDangGia(don.traQua)}", "{don.tong > 0 && ndHien('hien.don.qua') && <div className=\"card the-tong\"><div className=\"summary-row\"><Chu k=\"vt.qua.daTra\" /><span {...ndDau('td.tien')}>{dinhDangGia(20000)}"]]],
+  ['BV-BO-TO-HOA-DON-O-THEO-DOI-DON', [[TD, 'chaoMung || daNap ? null : docHoaDon(don).length > 0 ?', 'chaoMung || daNap ? null : false ?']]],
+  ['BV-BO-TO-HOA-DON-O-CHI-TIET-DON', [[DJ, '{docHoaDon(don).length > 0 ? <HoaDonKhach', '{false ? <HoaDonKhach']]],
   ['VS-HIEN-DAU-CONG', [[T, '−{dinhDangGia(bg.quaDung)}', '+{dinhDangGia(bg.quaDung)}']]],
   ['VS-LAY-SO-BAO-GIA-VE-DON', [[TD, 'dinhDangGia(don.traQua)', 'dinhDangGia(don.tong)']]],
 ];

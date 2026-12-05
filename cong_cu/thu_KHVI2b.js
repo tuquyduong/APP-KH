@@ -259,15 +259,16 @@ async function trinhDuyet(pw) {
   });
 
   // Tờ hoá đơn POS (hoa_don[]): dòng quà nằm sau tờ, vẫn hiện; 0 → không
-  const HOA_DON = [{ loai: 'dong', trai: 'Trà Lục Bảo ×2', phai: '60.000đ' }, { loai: 'tong', trai: 'Tổng cộng', phai: '60.000đ', dam: true }];
+  const DAU_TO = 'Dòng riêng của tờ POS'; // chữ KHÔNG trùng danh sách món dự phòng (don.mon) → thấy chữ này = tờ POS thật được vẽ
+  const HOA_DON = [{ loai: 'dong', trai: DAU_TO, phai: '60.000đ' },{ loai: 'tong', trai: 'Tổng cộng', phai: '60.000đ', dam: true }];
   for (const [man, duong, goc] of MAN) {
     them(`A3 ${man}: có tờ hoá đơn POS + quà`, { don: { ...DON0, hoa_don: HOA_DON, tra_qua_chao_mung: 20000 } }, async (t) => {
       await mo(t, duong('DA1'));
-      k(`A3 ${man}: tờ hoá đơn POS vẽ (không mất) VÀ dòng quà hiện`, (await doiChu(t, goc, /Trà Lục Bảo ×2/)) && (await doi(t, () => co(t, `${goc} ${DONG_DON}`))));
+      k(`A3 ${man}: tờ hoá đơn POS vẽ (không mất) VÀ dòng quà hiện`, (await doiChu(t, goc, new RegExp(DAU_TO))) && (await doi(t, () => co(t, `${goc} ${DONG_DON}`))));
     });
     them(`A3 ${man}: có tờ hoá đơn POS, quà 0`, { don: { ...DON0, hoa_don: HOA_DON, tra_qua_chao_mung: 0 } }, async (t) => {
-      await mo(t, duong('DA1')); await doiChu(t, goc, /Trà Lục Bảo ×2/); await t.waitForTimeout(500);
-      k(`A3 ${man}: tờ hoá đơn POS + quà 0 → KHÔNG dòng quà`, !(await co(t, `${goc} ${DONG_DON}`)));
+      await mo(t, duong('DA1')); const veTo = await doiChu(t, goc, new RegExp(DAU_TO)); await t.waitForTimeout(500);
+      k(`A3 ${man}: tờ hoá đơn POS vẽ + quà 0 → KHÔNG dòng quà`, veTo && !(await co(t, `${goc} ${DONG_DON}`)));
     });
     // Công tắc ẩn / hiện khối (CLAUDE.md §11): hien.don.qua = false trong bản nội dung (kh_nd_ban) → dòng ẩn, phần còn lại của màn vẫn vẽ
     them(`A5 ${man}: tắt công tắc hien.don.qua`, { luu: { kh_nd_ban: JSON.stringify({ so_ban: 1, gia_tri: { 'hien.don.qua': false } }) }, don: { ...DON0, tra_qua_chao_mung: 20000 } }, async (t) => {
