@@ -9,10 +9,13 @@ Gốc, có Chromium:           63 đạt · 32 hỏng
 
 Trước bản 3 (HEAD defc3af, đã có bản 1–2, CHƯA sửa giaoHang.js / KhoiGiao.jsx), có Chromium: 81 đạt · 14 hỏng — 14 ca hỏng đều là ca của bản 3 (viecLoiGiao, docBaoPhi, 2 khoá danh mục, 2 ca đọc nguồn, khoa-sai 360/390/430 gồm 1 ca dừng giữa chừng ở 390, báo phí có giam_ma_ahamove): bài đỏ vì thiếu code bản 3, không vì lý do khác.
 
-Nhánh (0919f30 + code), KHONG_TRINH_DUYET=1: 22 đạt · 0 hỏng
-Nhánh (0919f30 + code), có Chromium:          95 đạt · 0 hỏng
+Soát vòng 3 (bài thử thêm ca "chuyển sang quầy rồi chọn lại Giao → khối giao sạch" + chặt ca báo giá lại bằng S.ghiBg = []): trên code CHƯA sửa ThanhToan.jsx → 95 đạt · 1 hỏng (đúng ca mới: lỗi "tạm ngưng" treo lại sau khi chọn Giao lần nữa); ca lỗi này không nằm trong phần KHONG_TRINH_DUYET=1.
+Gốc đo lại với bài thử bản 3 + vòng 3 (thư mục nháp, cây 369d2d3): KHONG_TRINH_DUYET=1 7 đạt · 15 hỏng; có Chromium 63 đạt · 32 hỏng (cùng số như trên — ca khoa-sai dừng giữa chừng nên ca vòng 3 chưa tới được).
+
+Nhánh (HEAD da0fcca), KHONG_TRINH_DUYET=1: 22 đạt · 0 hỏng
+Nhánh (HEAD da0fcca), có Chromium:          96 đạt · 0 hỏng
 SỐ CA cong_cu/thu_KHGIAO2.js: 22
 
 Bài cũ sửa (phiếu bản 3 đã có `## Bài thử cũ sửa`): cong_cu/thu_KHKHOP1.js (nới 1 điều kiện dòng 57), cong_cu/thu_KHMUA1b.js (thêm GIAO-MA-1 vào danh sách viec_pos được moi, dòng 51–52) — xanh trên gốc, xanh sau sửa.
 
-Đột biến (viec/KH-GIAO-2/dot_bien_tay.js --trinh-duyet): đối chứng XANH (95 · 0); 21/21 BỊ BẮT — BV-KHONG-NHAN-MA-AHAMOVE · VS-DAO-THU-TU-DONG · VS-HIEN-MA · VS-TRU-LAI-TONG · VS-VE-MA-0-DONG · VS-VOUCHER-SHIP-KHONG-SAU-PHI · VS-DOC-GIAM-CUA-DON · BV-HOADON-KHONG-NHOM-TIEN · VS-LA-DONG-GIAM-THIEU-MA-AHAMOVE · VS-LA-DONG-GIAM-CA-PHI-GIAO · BV-HOADON-KHACH-KHONG-GOI-LA-DONG-GIAM · BV-KHOA-SAI-KHONG-VE-QUAY · VS-KHOA-SAI-HIEN-CHU-POS · BV-BAO-PHI-KHONG-DOC-GIAM-MA · VS-BAO-PHI-GIAM-MA-0-HOAC-AM · BV-DONG-NHO-KHONG-DATA-ND · BV-MA-AHAMOVE-KHONG-SUA-DUOC · BV-HOADON-KHACH-KHONG-TO-DISCOUNT · VS-TRU-PHI-BAO-PHI · VS-KHOA-SAI-KHONG-DATA-ND · VS-DONG-NHO-HIEN-KHI-KHONG-CO-MA
+Đột biến (viec/KH-GIAO-2/dot_bien_tay.js --trinh-duyet): đối chứng XANH (96 · 0); 22/22 BỊ BẮT (thêm BV-VE-QUAY-KHONG-XOA-LOI, vòng 3: 95 đạt · 1 hỏng) — BV-KHONG-NHAN-MA-AHAMOVE · VS-DAO-THU-TU-DONG · VS-HIEN-MA · VS-TRU-LAI-TONG · VS-VE-MA-0-DONG · VS-VOUCHER-SHIP-KHONG-SAU-PHI · VS-DOC-GIAM-CUA-DON · BV-HOADON-KHONG-NHOM-TIEN · VS-LA-DONG-GIAM-THIEU-MA-AHAMOVE · VS-LA-DONG-GIAM-CA-PHI-GIAO · BV-HOADON-KHACH-KHONG-GOI-LA-DONG-GIAM · BV-KHOA-SAI-KHONG-VE-QUAY · VS-KHOA-SAI-HIEN-CHU-POS · BV-BAO-PHI-KHONG-DOC-GIAM-MA · VS-BAO-PHI-GIAM-MA-0-HOAC-AM · BV-DONG-NHO-KHONG-DATA-ND · BV-MA-AHAMOVE-KHONG-SUA-DUOC · BV-HOADON-KHACH-KHONG-TO-DISCOUNT · VS-TRU-PHI-BAO-PHI · VS-KHOA-SAI-KHONG-DATA-ND · VS-DONG-NHO-HIEN-KHI-KHONG-CO-MA · BV-VE-QUAY-KHONG-XOA-LOI
