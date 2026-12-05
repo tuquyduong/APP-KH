@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { dongYChinhSach } from '../api.js';
 import { cuaToi, gopToi } from '../duLieuKhach.js';
 import { PHIEN_BAN_CHINH_SACH } from '../chinhSach.js';
@@ -15,13 +15,14 @@ export default function ManDongY({ deSau }) {
   const [dang, datDang] = useState(false);
   const [loi, datLoi] = useState('');
   const [doc, datDoc] = useState(false);
+  const ban = useRef(false); // cờ đồng bộ: bấm đúp không gửi hai lần
   const dongY = async () => {
-    if (dang) return;
-    datDang(true); datLoi('');
+    if (ban.current) return;
+    ban.current = true; datDang(true); datLoi('');
     try {
       const r = await dongYChinhSach(PHIEN_BAN_CHINH_SACH);
       gopToi(cuaToi, { dong_y_phien_ban: r && Number.isFinite(r.dong_y_phien_ban) ? r.dong_y_phien_ban : PHIEN_BAN_CHINH_SACH });
-    } catch (e) { datLoi(e.message); } finally { datDang(false); }
+    } catch (e) { datLoi(e.message); } finally { ban.current = false; datDang(false); }
   };
   return (
     <div className="dy-man" role="dialog" aria-modal="true" aria-labelledby="dy-tieu">

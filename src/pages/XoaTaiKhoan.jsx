@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { layTruocKhiXoa, xoaTaiKhoan, xinMa } from '../api.js';
 import { dungCua, cuaToi } from '../duLieuKhach.js';
 import { dinhDangGia, dinhDangSo, dinhDangNgay } from '../dinhDang.js';
@@ -25,7 +25,7 @@ export function dongSeMat(dl) {
   if (duong(dl.diem)) d.push(['xtk.mat.diem', { so: dinhDangSo(dl.diem) }]);
   if (duong(dl.voucher_chua_dung)) d.push(['xtk.mat.voucher', { so: dinhDangSo(dl.voucher_chua_dung) }]);
   const the = dl.the;
-  if (the && typeof the === 'object' && the.hang_ten) d.push(the.het_han ? ['xtk.mat.theHan', { hang: the.hang_ten, het: dinhDangNgay(the.het_han) }] : ['xtk.mat.the', { hang: the.hang_ten }]);
+  if (the && typeof the === 'object' && the.hang_ten) d.push(the.het_han ? ['xtk.mat.theHan', { hang: the.hang_ten, het: dinhDangNgay(String(the.het_han).slice(0, 10)) }] : ['xtk.mat.the', { hang: the.hang_ten }]);
   for (const g of Array.isArray(dl.goi_tra_truoc_con) ? dl.goi_tra_truoc_con : []) if (g && g.ten && duong(g.con_lai)) d.push(['xtk.mat.goi', { ten: g.ten, so: dinhDangSo(g.con_lai) }]);
   return d;
 }
@@ -40,15 +40,16 @@ function NoiDungXoa({ dl, khach, xoaXong }) {
   const [conLai, datConLai] = useState(0);
   const [dang, datDang] = useState(false);
   const [loi, datLoi] = useState('');
+  const ban = useRef(false); // đang gửi: cờ đồng bộ (state còn cũ trong cùng một lượt bấm) — không gửi hai lần
   useEffect(() => {
     if (conLai <= 0) return undefined;
     const h = setTimeout(() => datConLai((c) => c - 1), 1000);
     return () => clearTimeout(h);
   }, [conLai]);
   async function lam(viec) {
-    if (dang) return;
-    datDang(true); datLoi('');
-    try { await viec(); } catch (e) { datLoi(e.message); } finally { datDang(false); }
+    if (ban.current) return;
+    ban.current = true; datDang(true); datLoi('');
+    try { await viec(); } catch (e) { datLoi(e.message); } finally { ban.current = false; datDang(false); }
   }
   const guiMa = () => lam(async () => { datTaiQuay(buocSauXinMa(await xinMa(khach.sdt)).taiQuay); datDaGui(true); datConLai(GIAY_CHO_GUI_LAI); });
   const xoa = () => lam(async () => {
