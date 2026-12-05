@@ -78,3 +78,6 @@
 - **NGUYÊN TẮC nhỏ** (đề xuất): cắt chuỗi hiển thị theo code point, không theo đơn vị UTF-16, khi chữ từ POS có thể chứa emoji.
 - **BỎ**: `sleep` / chờ nền bị người gác chặn (`B-PHANTICH`, `B-CHUONGTRINH`) → dùng `tail --pid` — chỉ cách làm việc, một lần. Chạy `dot_bien_tay.js` sau khi sửa phải commit trước (người gác `B-BIMAT-CHU` đọc file có `process.env`) — đã có sẵn trong lời dặn của skill.
 - **Dọn**: không có lời dặn nào trong `KHUON_LOI.md` / `CLAUDE.md` đủ điều kiện đề xuất xoá ở việc này.
+
+✓ CỔNG CHẠY ĐẠT (`KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 974e7bd^ HEAD viec/KH-NGHI-1` ở 05d092b, cây sạch; `npm test -- --day-du` 85/0 ở 1cd1ab5, bộ kiểm tĩnh 82/0 ở fa25d84).
+HEAD ĐÃ KIỂM: 05d092b
