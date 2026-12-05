@@ -364,9 +364,9 @@ async function trinhDuyet(pw) {
     k('A4 chưa bấm "Nhận" → KHÔNG có POST /gift-card/nhap', S.nhap.length === 0, String(S.nhap.length));
     k('A4 mã vẫn không nằm trong kho trình duyệt', !(await khoMay(t)).includes('QTABC123'));
     const toi0 = S.goi.filter((x) => x.duong === '/toi').length;
-    await t.locator('#nhanqua .gc-nhan').dblclick();
+    await t.locator('#nhanqua .gc-nhan').evaluate((b) => { b.click(); b.click(); }); // hai lần bấm liền (bỏ qua pointer-events của .btn-disabled — kiểm chính khoá gửi)
     k('A4 thành công → "Đã cộng 120.000đ vào tài khoản" (vao_tk POS)', await doiChu(t, '#nhanqua .gc-tb', /Đã cộng 120\.000đ vào tài khoản/), await chu(t, '#nhanqua'));
-    k('A4 bấm đúp → đúng MỘT POST /gift-card/nhap { ma }', S.nhap.length === 1 && bang(S.nhap[0], { ma: 'QTABC123' }), JSON.stringify(S.nhap));
+    k('A4 bấm hai lần liền → đúng MỘT POST /gift-card/nhap { ma }', S.nhap.length === 1 && bang(S.nhap[0], { ma: 'QTABC123' }), JSON.stringify(S.nhap));
     k('A4 số dư tải lại (GET /toi gọi thêm)', await doi(t, async () => S.goi.filter((x) => x.duong === '/toi').length > toi0));
     await gomNd(t);
   });
