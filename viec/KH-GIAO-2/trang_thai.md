@@ -53,7 +53,7 @@ Cả hai bài XANH trên code gốc (nới, không siết) → cổng A11 đòi 
 - Bản 2 mục 1 ✓ `tienGiaoDon` / `tienGiao` không còn trong `src/` (grep rỗng); Don.jsx, TheoDoiDon.jsx = bản gốc. Mục 2 ✓ `hoaDon.js` `laDongGiam` + `HoaDonKhach.jsx`. Mục 3 ✓ `canTuPos.js`. Mục 4 ✓ ca `hoa_don[]` + đột biến VS-DOC-GIAM-CUA-DON.
 - K1 ✓ bài mới đỏ trên gốc (`bang_chung_do.txt`: 7·15 / 63·32; riêng bản 3 đỏ 81·14 trên code trước bản 3), xanh sau sửa 22·0 / 95·0, `SỐ CA` 22; có ca `AHAMOVE_KHOA_SAI` → câu + nút, Chromium 390×844 (cả 360, 430).
 - K2 ✓ 21 đột biến (16 hàm thuần / đọc nguồn + 5 Chromium), đối chứng XANH 95·0, đều bị bắt (`dot_bien_tay.js --trinh-duyet`); gồm ≥ 4 của phiếu: đảo thứ tự dòng (VS-DAO-THU-TU-DONG) · hiện mã (VS-HIEN-MA) · trừ hai lần vào tổng (VS-TRU-LAI-TONG, VS-TRU-PHI-BAO-PHI) · không có nút quầy (BV-KHOA-SAI-KHONG-VE-QUAY).
-- K3 ✓ `npm test` KQ_NPM; `--day-du` KQ_DAYDU; ảnh `so_anh/` (Thanh toán 360/390/430 có mã, 390 không mã, Theo dõi đơn / Chi tiết đơn có mã, lỗi khoá sai 360/390/430, báo phí có mã 390); cổng: xem cuối file.
+- K3 ✓ `npm test` 82 đạt · 0 hỏng; `--day-du` 85 đạt · 0 hỏng (HEAD `ec01025`; lần chạy đầu của bản 3 đỏ `thu_KHMUA2.js` + `thu_KHMUA3.js` vì `docBaoPhi` thêm khoá `giamMaAhamove: null` làm hình dạng báo phí đổi → sửa: chỉ thêm khoá khi POS có số > 0, hai bài cũ KHÔNG phải sửa); ảnh `so_anh/` (Thanh toán 360/390/430 có mã, 390 không mã, Theo dõi đơn / Chi tiết đơn có mã, lỗi khoá sai 360/390/430, báo phí có mã 390); cổng: xem cuối file.
 - K4 — chờ POS (thao tác thử tay ở trên).
 
 ## Báo cáo soát độc lập (`/ra-soat`)
@@ -68,7 +68,7 @@ Bản 3: `VIEC_LOI.AHAMOVE_KHOA_SAI` → BV-KHOA-SAI-KHONG-VE-QUAY · `nhanLoi` 
 ## Báo cáo 7 mục
 1. **VIỆC**: KH-GIAO-2 (bản 3, trọn phiếu) — dòng "Mã Ahamove −X" ở Thanh toán / báo giá, và ở Theo dõi / Chi tiết đơn qua tờ hoá đơn POS; `AHAMOVE_KHOA_SAI` → câu của App + nút "Nhận tại quầy"; dòng nhỏ "Mã Ahamove của quán giảm X" ở báo phí.
 2. **ĐÃ SỬA**: `src/datDon.js` (`docGiam`, `laGiamPhiGiao`, `tenGiam`), `src/pages/GioHang.jsx` (`DongGiam`, thứ tự `BangTien`), `src/hoaDon.js` + `src/components/HoaDonKhach.jsx` (`laDongGiam`, nhóm tiền), `src/giaoHang.js` (`VIEC_LOI`, `docBaoPhi`), `src/components/KhoiGiao.jsx` (`nhanLoi`, dòng nhỏ `.gh-phi`), `nd/donHang.js` + `nd/giaoHang.js` (3 khoá mới), `canTuPos.js` (3 mục), `thu_KHKHOP1.js` + `thu_KHMUA1b.js` (mỗi bài nới 1 chỗ), `cong_cu/thu_KHGIAO2.js` (mới). `Don.jsx`, `TheoDoiDon.jsx` = bản gốc. ~45 dòng code + ~260 dòng thử.
-3. **BÀI THỬ**: gốc 7·15 / 63·32; nhánh 22·0 (SỐ CA 22) / 95·0; đột biến 21/21 bị bắt, đối chứng xanh; `npm test` KQ_NPM; `--day-du` KQ_DAYDU.
+3. **BÀI THỬ**: gốc 7·15 / 63·32; nhánh 22·0 (SỐ CA 22) / 95·0; đột biến 21/21 bị bắt, đối chứng xanh; `npm test` 82·0; `--day-du` 85·0.
 4. **ĐÃ RÀ K4**: grep `giam` / `phiGiao` / `giao.phi` / `tenGiam` / `startsWith('giam_')` trong `src/` — nơi vẽ: Giỏ hàng + Thanh toán chung `BangTien` (`laGiamPhiGiao` / `DongGiam`), Theo dõi + Chi tiết đơn qua `HoaDonKhach` (`laDongGiam`), nhánh không có tờ hoá đơn (`giao.phi` như cũ); lịch sử đơn không vẽ phí.
 5. **CHƯA KIỂM**: hành vi POS thật (đơn có `hoa_don[]` `ma_ahamove` thật hay chưa; `giam_ma_ahamove` ở báo phí và `AHAMOVE_KHOA_SAI` do POS trả thật — bản hẹn chưa vào hợp đồng, `co:false`); ảnh so với demo (demo không có các dòng này); cổng GitHub thật (A13 nghi quá 900 s trên máy mây — chủ quán ghi nhận ở phiếu bản 3, chat chạy lại khi gộp); thao tác thử tay K4 chờ POS GIAO-MA-1.
 6. **GIT**: nhánh `viec/KH-GIAO-2`, đã push; không merge, không PR.
