@@ -31,3 +31,34 @@ cong_cu/thu_KHUI5f.js trên code ĐÃ VÁ, CHƯA sửa bài (có Chromium): 174 
 cong_cu/thu_KHUI5f.js sau khi sửa (cho phép (hien.)tnk.*), KHONG_TRINH_DUYET=1: 84 đạt · 0 hỏng
 SỐ CA cong_cu/thu_KHUI5a.js: 357
 SỐ CA cong_cu/thu_KHUI5f.js: 84
+
+=====================================================================================================
+BẢN 2 (05.12.2026 — bỏ cảnh báo mang thai / dị ứng + câu hỏi tình trạng đặc biệt)
+KH-TN-1 bản 2 — bằng chứng ĐỎ: bài thử cong_cu/thu_KHTN1.js (bản cuối, có Phần 1e B1–B7 + B6) trên code GỐC bản 2
+(commit phiếu bản 2 7214b8c; 7 tệp src do bản 2 sửa lấy lại từ commit đó)
+Lệnh: node viec/KH-TN-1/chay_tren_goc.js --ban-2 --khong-trinh-duyet   (KHONG_TRINH_DUYET=1 — đúng như GitHub)
+
+Phần 1e — BẢN 2
+  ✗ B1 khung vàng: màn kết quả KHÔNG có khung vàng (sơn tra / bác sĩ / tên tình trạng)
+  ✗ B2 goiYMon không đổi theo tình trạng đặc biệt · màn Trên 80% không "cà phê, rượu bia" / "Vì bạn đang có tình trạng đặc biệt"
+  ✗ B3 màn "Câu cuối": không câu an toàn, không chkopt; tên màn "Câu cuối"
+  ✗ B4 rutGon không anToan · bản CŨ có anToan đọc bỏ qua · mở lại bản cũ không khung vàng
+  ✗ B5 sao chép góp ý không còn dòng "Tình trạng đặc biệt"
+  ✗ B7 src/ không còn anToan / safeSolution / safetyChecklist / khoá an toàn · hook / màn làm bài không còn danh sách tình trạng
+Phần 1d — ✗ B6 6 khoá danh mục bỏ · nhãn tnk.goiYTam / tnl.cuoi đổi chữ · mô tả tnl.cauHoi
+Phần 2 — Chromium: BỎ QUA (KHONG_TRINH_DUYET=1)
+
+56 đạt · 15 hỏng      (không trình duyệt, code gốc bản 2)
+
+Trên code ĐÃ SỬA:
+  KHONG_TRINH_DUYET=1 node cong_cu/thu_KHTN1.js → 71 đạt · 0 hỏng
+  node cong_cu/thu_KHTN1.js (có Chromium)        → 98 đạt · 0 hỏng
+
+--- Bài thử CŨ sửa theo bản 2 (xanh trên gốc bản 1 vì chỉ đổi ca; xem trang_thai.md › Bản 2 › Bài thử cũ sửa) ---
+cong_cu/thu_KHUI5a.js trên code ĐÃ SỬA, CHƯA sửa bài: 306 đạt · 51 hỏng → sau sửa: 356 đạt · 0 hỏng
+cong_cu/thu_KHLUU1.js trên code ĐÃ SỬA, CHƯA sửa bài: 21 đạt · 1 hỏng → sau sửa: 22 đạt · 0 hỏng (KHONG_TRINH_DUYET=1; có Chromium 34 · 0)
+cong_cu/thu_KHND3c.js trên code ĐÃ SỬA, CHƯA sửa bài: 40 đạt · 3 hỏng → sau sửa: 43 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHTN1.js: 71
+SỐ CA cong_cu/thu_KHUI5a.js: 356
+SỐ CA cong_cu/thu_KHLUU1.js: 22
+SỐ CA cong_cu/thu_KHND3c.js: 43
