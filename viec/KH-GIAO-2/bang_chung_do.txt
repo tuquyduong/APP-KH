@@ -1,15 +1,18 @@
-KH-GIAO-2 — bằng chứng đỏ → xanh, BẢN 2 (cong_cu/thu_KHGIAO2.js, commit bài 674fc8b; code gốc = bản cây 369d2d3 + 34afef3 chưa sửa src/, bài thử bản 2 chạy trên đó)
+KH-GIAO-2 — bằng chứng đỏ → xanh, BẢN 3 (cong_cu/thu_KHGIAO2.js, commit bài 0919f30; code gốc = bản cây 369d2d3 + 34afef3 chưa sửa src/, bài thử bản 3 chạy trên đó)
 
-Gốc, KHONG_TRINH_DUYET=1:   6 đạt · 9 hỏng
-Gốc, có Chromium:           39 đạt · 18 hỏng
+Gốc, KHONG_TRINH_DUYET=1:   7 đạt · 15 hỏng
+Gốc, có Chromium:           63 đạt · 32 hỏng
   ✗ A1 tenGiam ma_ahamove ("Giảm giá" thay vì "Mã Ahamove") · ✗ A1 laGiamPhiGiao · ✗ A1 K5 · ✗ A2 hoaDon nhomHoaDon/laDongGiam · ✗ A4 canTuPos (bao-phi) · ✗ A4 canTuPos (bản 2: giam[] báo giá + hoa_don[] đơn)
-  ✗ A5 danh mục · ✗ A1 BangTien thứ tự nguồn · ✗ A2 HoaDonKhach tô giảm bằng laDongGiam · ✗ Thanh toán 360/390/430 thứ tự dòng + data-nd · ✗ K5 voucher ship sau Phí giao
-  ✗ Theo dõi đơn có tờ hoá đơn ma_ahamove (kiểu GIẢM) · ✗ Chi tiết đơn có tờ hoá đơn ma_ahamove (kiểu GIẢM)
+  ✗ A5 danh mục giam.maAhamove · ✗ A1 BangTien thứ tự nguồn · ✗ A2 HoaDonKhach tô giảm bằng laDongGiam · ✗ Thanh toán 360/390/430 thứ tự dòng + data-nd · ✗ K5 voucher ship sau Phí giao
+  ✗ Theo dõi đơn / Chi tiết đơn có tờ hoá đơn ma_ahamove (kiểu GIẢM)
+  ✗ (bản 3) A3 viecLoiGiao(AHAMOVE_KHOA_SAI) · ✗ docBaoPhi.giamMaAhamove · ✗ A5 danh mục loi.AHAMOVE_KHOA_SAI + gh.phi.giamMa · ✗ A3 / mục 4 đọc nguồn KhoiGiao · ✗ Chromium khoa-sai 360/390/430 (câu App + nút Nhận tại quầy + bấm → Lấy tại quầy) · ✗ báo phí có giam_ma_ahamove → dòng nhỏ
 
-Nhánh (674fc8b), KHONG_TRINH_DUYET=1: 15 đạt · 0 hỏng
-Nhánh (674fc8b), có Chromium:          57 đạt · 0 hỏng
-SỐ CA cong_cu/thu_KHGIAO2.js: 15
+Trước bản 3 (HEAD defc3af, đã có bản 1–2, CHƯA sửa giaoHang.js / KhoiGiao.jsx), có Chromium: 81 đạt · 14 hỏng — 14 ca hỏng đều là ca của bản 3 (viecLoiGiao, docBaoPhi, 2 khoá danh mục, 2 ca đọc nguồn, khoa-sai 360/390/430 gồm 1 ca dừng giữa chừng ở 390, báo phí có giam_ma_ahamove): bài đỏ vì thiếu code bản 3, không vì lý do khác.
 
-Bài cũ sửa: cong_cu/thu_KHKHOP1.js (nới 1 điều kiện dòng 57) — xanh trên gốc, xanh sau sửa → xin `## Bài thử cũ sửa` (trang_thai.md › Câu hỏi C2).
+Nhánh (0919f30 + code), KHONG_TRINH_DUYET=1: 22 đạt · 0 hỏng
+Nhánh (0919f30 + code), có Chromium:          95 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHGIAO2.js: 22
 
-Đột biến (viec/KH-GIAO-2/dot_bien_tay.js --trinh-duyet): đối chứng XANH (57 · 0); 13/13 BỊ BẮT — BV-KHONG-NHAN-MA-AHAMOVE · VS-DAO-THU-TU-DONG · VS-HIEN-MA · VS-TRU-LAI-TONG · VS-VE-MA-0-DONG · VS-VOUCHER-SHIP-KHONG-SAU-PHI · VS-DOC-GIAM-CUA-DON · BV-HOADON-KHONG-NHOM-TIEN · VS-LA-DONG-GIAM-THIEU-MA-AHAMOVE · VS-LA-DONG-GIAM-CA-PHI-GIAO · BV-HOADON-KHACH-KHONG-GOI-LA-DONG-GIAM · BV-MA-AHAMOVE-KHONG-SUA-DUOC · BV-HOADON-KHACH-KHONG-TO-DISCOUNT
+Bài cũ sửa (phiếu bản 3 đã có `## Bài thử cũ sửa`): cong_cu/thu_KHKHOP1.js (nới 1 điều kiện dòng 57), cong_cu/thu_KHMUA1b.js (thêm GIAO-MA-1 vào danh sách viec_pos được moi, dòng 51–52) — xanh trên gốc, xanh sau sửa.
+
+Đột biến (viec/KH-GIAO-2/dot_bien_tay.js --trinh-duyet): đối chứng XANH (95 · 0); 21/21 BỊ BẮT — BV-KHONG-NHAN-MA-AHAMOVE · VS-DAO-THU-TU-DONG · VS-HIEN-MA · VS-TRU-LAI-TONG · VS-VE-MA-0-DONG · VS-VOUCHER-SHIP-KHONG-SAU-PHI · VS-DOC-GIAM-CUA-DON · BV-HOADON-KHONG-NHOM-TIEN · VS-LA-DONG-GIAM-THIEU-MA-AHAMOVE · VS-LA-DONG-GIAM-CA-PHI-GIAO · BV-HOADON-KHACH-KHONG-GOI-LA-DONG-GIAM · BV-KHOA-SAI-KHONG-VE-QUAY · VS-KHOA-SAI-HIEN-CHU-POS · BV-BAO-PHI-KHONG-DOC-GIAM-MA · VS-BAO-PHI-GIAM-MA-0-HOAC-AM · BV-DONG-NHO-KHONG-DATA-ND · BV-MA-AHAMOVE-KHONG-SUA-DUOC · BV-HOADON-KHACH-KHONG-TO-DISCOUNT · VS-TRU-PHI-BAO-PHI · VS-KHOA-SAI-KHONG-DATA-ND · VS-DONG-NHO-HIEN-KHI-KHONG-CO-MA
