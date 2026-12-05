@@ -32,5 +32,17 @@ Chống xanh vô giá trị: 18 đột biến (12 + 4 của soát vòng 1 + 1 c�
   (Cũ) Chạy lại sau soát vòng 1 (bài 138 ca): cả 16 ĐỎ — VS-qua-nhan-theo-ban 136·2 · VS-qua-ma-khoang-trang 50·1 · VS-qua-loi-400 137·1 · VS-qua-menh-gia-cu 137·1 (Chromium trừ ma-khoang-trang)
   Hai đột biến của kế hoạch bỏ vì TƯƠNG ĐƯƠNG (đã chạy, xanh): VS-qua-ma-giam, BV-qua-giu-ma-dia-chi — lý do ở trang_thai.md.
 
-SỐ CA cong_cu/thu_KHQUA1.js: 51
+BẢN 3 (phiếu 05.12 15:45 — P2 / P5 / P6 / UI; bài thử 9e03ca2):
+  Bài bản 3 trên code BẢN 2 (cây nháp git archive 31c0851, bài thử chép đè):
+    KHONG_TRINH_DUYET=1: 40 đạt · 5 hỏng
+      ✗ A1 bản 3 P2: '/gift-card' nằm trong CUA_CONG_KHAI · ✗ P6 ketQuaNhap 200 da_nhap_truoc → da_nhan · ✗ A4 ketQuaNhap 5 mã lỗi (thêm GIFT_DA_HUY)
+      ✗ P6 409 GIFT_DA_NHAP LUÔN là lỗi "người khác đã dùng" · ✗ A3-A4-A5 dừng giữa chừng — khoá gc.loi.GIFT_DA_HUY không có trong danh mục
+    Có Chromium: 144 đạt · 19 hỏng
+  Bài bản 3 trên code đã vá (HEAD 9e03ca2): KHONG_TRINH_DUYET=1: 54 đạt · 0 hỏng · Có Chromium: 172 đạt · 0 hỏng
+  Đột biến bản 3 (23 — bỏ VS-qua-da-nhap-luon theo phiếu; thêm 6): cả 23 ĐỎ — VS-qua-tra-vi 52·2 · VS-qua-gui-lai 167·5 · BV-qua-ma-tu-link 154·18 · VS-qua-luu-may 53·1
+    VS-qua-tu-nhap 156·14 · VS-qua-tu-tinh 52·2 · VS-qua-hien-ma-du 170·2 · BV-qua-khoa-gui 170·2 · VS-qua-ma-bill 143·12 · VS-qua-theo-doi 167·4 · BV-qua-dang-xuat 171·1
+    VS-qua-nhan-theo-ban 171·1 · VS-qua-ma-khoang-trang 53·1 · VS-qua-loi-400 168·4 · VS-qua-loi-truoc 167·5 · BV-qua-pin-truoc 171·1 · VS-qua-menh-gia-cu 171·1
+    VS-qua-da-nhap-cua-minh 52·2 · VS-qua-bo-da-nhap-truoc 53·1 · VS-qua-da-huy 53·1 · BV-qua-cong-khai 53·1 · BV-qua-loi-don 170·2 · VS-qua-ma-khong-che 170·2
+
+SỐ CA cong_cu/thu_KHQUA1.js: 54
 SỐ CA cong_cu/thu_KHDOI1.js: 64

@@ -181,3 +181,19 @@ Lần 1: CẦN SỬA, 5 điểm. Đã sửa cả 5 trong bản này:
 (4) thêm ca cho `het_han` / `da_huy`, bản ghi chưa rõ có dòng quà, đăng xuất, lỗi 401 (2.3, 1.20, 2.18–2.20, `BV-qua-dang-xuat`);
 (5) `canGoi` ở ThanhToan.jsx 96 đưa vào mục 5 ý 7.
 Tệp ngoài Phạm vi: chỉ có 3 tệp, đã xin ở câu C1. Không có cách nào ngắn hơn đáng kể; ngân sách ~480 dòng, dưới mức 600.
+
+## 9. Bản 3 (phiếu 05.12 15:45 — "BẢN 3 LÀ CHUẨN") — phạm vi mới
+Việc thường trên nền bản 2 đã duyệt (không đổi đường tiền: App vẫn không tự tính, vẫn chỉ QR, không lưu mã). Chọn phương án ít dòng nhất cho từng chỗ:
+| Mục | A (chọn) | B (bỏ) |
+|---|---|---|
+| P2 cửa công khai | thêm `'/gift-card'` vào `CUA_CONG_KHAI` (`src/api.js`, 1 dòng) — so khớp đúng bằng `includes`, nên `/gift-card/da-mua`, `/gift-card/nhap` vẫn gửi phiên | danh sách cửa theo tiền tố — dễ mở nhầm cửa có phiên |
+| P3 gợi ý dạng | đổi chữ `gc.nhap.o` → `XXXX-XXXX-XXXX` (danh mục, sửa được ở /admin); `chuanHoaMaQua` giữ (POS tự bỏ gạch, không phân biệt hoa thường) | tự chèn gạch khi gõ — thêm code, POS đã tự chuẩn hoá |
+| P5 3 mã lỗi đơn quà | `MA_LOI_DON_QUA` (`viTien.js`) + `chuLoiQua` (`ThanhToan.jsx`) đổi lời POS thành `gc.loi.<MÃ>` ở CẢ nhánh `/don` (xuLyLoi) lẫn `/gio/bao-gia` (KhoiNap `loi`); khoá nút + "Về Thẻ quà tặng" dùng nhánh bản 2 sẵn có | nhánh riêng cho từng mã — trùng nhánh "4xx có code" |
+| P6 da_nhap_truoc | `ketQuaNhap` đọc `da_nhap_truoc` → `da_nhan` (kèm số POS); bỏ tham số / ref `chuaRo`; 409 `GIFT_DA_NHAP`, `GIFT_DA_HUY` vào `MA_LOI_QUA` | giữ cờ chuaRo song song — phiếu bảo bỏ |
+| UI | `TheQua.jsx` + `the_qua.css`: biểu tượng quà `Med ten="gift"` + nhãn `.pill` "Khuyến mãi" khi `vao > tra` (nhãn, không tính tiền); `maHienThe` che mã khác `chua_nhap`; chip `gc.chip.<trạng thái>`; câu `gc.daMua.giuKin`; "Đã cộng X · số dư mới Y" (`gc.nhan.xongSoDu`, `so_du_vi` POS) | vẽ thẻ mới không có trong demo — K9 chặn |
+Khoá danh mục mới / đổi (đều sửa được ở /admin, màn Thẻ quà tặng / Nhận thẻ quà / Thanh toán thẻ quà đã gắn ở `manNhom.js`): `gc.menh.km`, `gc.daMua.giuKin`, `gc.chip.chua_nhap|da_nhap|het_han|da_huy` (thay `gc.tt.*`),
+`gc.nhan.xongSoDu`, `gc.nhan.daNhanSo`, `gc.loi.GIFT_DA_HUY`, `gc.loi.GIFT_KHONG_BAN`, `gc.loi.GIFT_KM_HET_LUOT`, `gc.loi.GIFT_TRA_TIEN_THAT`; đổi chữ `gc.loi.GIFT_DA_NHAP`, `gc.nhan.daNhan`, `gc.the.mua`, `gc.the.han`, `gc.nhap.o`.
+Ca thử mới / sửa (bài `cong_cu/thu_KHQUA1.js`): A1 P2 (thuần) + P2 GET /gift-card không Authorization, /da-mua có (Chromium); P6 `da_nhap_truoc` → da_nhan (thuần + Chromium "Thẻ này đã được nhận… (120.000đ)");
+P6 409 sau chưa rõ → "Mã này đã được dùng"; 5 mã lỗi (thêm `GIFT_DA_HUY`); P5 bao-gia `GIFT_KM_HET_LUOT` + POST /don `GIFT_KHONG_BAN` → câu danh mục, khoá, "Về Thẻ quà tặng"; UI chip / mã che / nhãn Khuyến mãi / câu giữ kín / số dư mới.
+Đột biến: bỏ `VS-qua-da-nhap-luon`; thêm `VS-qua-da-nhap-cua-minh`, `VS-qua-bo-da-nhap-truoc`, `VS-qua-da-huy`, `BV-qua-cong-khai`, `BV-qua-loi-don`, `VS-qua-ma-khong-che`; sửa chuỗi `VS-qua-gui-lai`, `VS-qua-tu-tinh`.
+K5: mọi ca bản 2 giữ (K5 GIA_DA_DOI / QUA_NHIEU_LAN / NGOAI_GIO / CHUA_CO_PIN ở thẻ quà); mã ngoài `MA_LOI_DON_QUA` vẫn hiện lời POS (ca "mục 5 ý 8").
