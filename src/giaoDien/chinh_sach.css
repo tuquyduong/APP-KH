@@ -12,7 +12,7 @@
 .csrt-h2{ font-size:15.5px; line-height:1.4; font-weight:800; color:var(--pink-dark); margin:24px 0 8px; }
 .csrt-li{ position:relative; margin:0 0 6px; padding-left:1.5em; text-align:justify; }
 .csrt-li::before{ content:"–"; position:absolute; left:.35em; }
-.csrt-hl{ text-align:right; font-weight:800; font-style:italic; color:var(--pink-dark); margin:24px 0 0; }
+.csrt-hieuLuc{ text-align:right; font-weight:800; font-style:italic; color:var(--pink-dark); margin:24px 0 0; }
 .csrt-bang{ max-height:60vh; overflow-y:auto; padding:4px 2px 0; -webkit-overflow-scrolling:touch; }
 
 /* ── Hàng Hỗ trợ: chỉ biểu tượng men + giá trị (chủ quán 03.12) ── */
