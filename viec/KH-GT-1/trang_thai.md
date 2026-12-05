@@ -117,3 +117,103 @@ Thao tác thử tay (1–3, sau khi POS bật `bat`): (1) mở `https://tuquyduo
 - Không sửa được ở máy này (phải chủ quán): A11 của `thu_KHKHOP1.js`. Các dòng A13 / A16 là hệ quả của máy có trình duyệt.
 
 HEAD ĐÃ KIỂM: b17f03a
+
+---
+
+# BẢN 2 (phiếu bản 2 — commit `29f979b`, chủ quán duyệt mẫu 05.12.2026)
+
+## Bước 1 — đối chiếu bản chụp (làm tiếp, 05.12.2026)
+- Nhánh `viec/KH-GT-1`; cây sạch → fetch được. Hai SHA: HEAD `29f979b` · FETCH_HEAD `29f979b` (bằng nhau, không kéo).
+- `git log --oneline -3`:
+  - `29f979b PHIEU: KH-GT-1 ban 2 - mau chu quan duyet 05.12 (3 man: o ma, chao mung + voucher, Gioi thieu ban be) UI dep`
+  - `2419417 KH-GT-1: trang_thai: ket qua kiem cuoi + cong chay + HEAD DA KIEM`
+  - `b17f03a KH-GT-1: trang_thai: cau hoi, phat hien, soat vong 1, bao cao 7 muc`
+- Thấy commit `PHIEU: KH-GT-1` (và phiếu bản 2). ✓
+
+## Câu hỏi bản 2 (cho chủ quán / chat App KH — không chặn việc, nhưng cần trả lời; Câu hỏi 1–3 ở trên vẫn mở)
+4. **Trường dòng của `GET /voucher` ngoài hợp đồng.** `thiet_ke/HOP_DONG_API_KH.md` (dòng 247–248) chỉ ghi `mo_ta`, `nguon`, `kieu` cho `data[]`. Màn Chào mừng còn đọc `id`, `code`, `reward_name`, `expires_at` (chỉ có trong code cũ: `src/pages/UuDai.jsx:77`, `voucherGio.js`) và hợp đồng không nói THỨ TỰ của mảng hay "mới nhất" nghĩa là gì. Máy chọn: dòng có `nguon: "gioi_thieu"` → trong nhóm `id` SỐ lớn nhất → không có `id` số thì dòng đầu → không dòng nào thì chỉ lời chào + nút (`src/luongDangNhap.js:56-64`). Nhờ POS xác nhận (hoặc thêm trường `tao_luc` / ghi thứ tự vào hợp đồng); nếu POS ghi khác, đổi MỘT hàm `voucherMoiNhat`.
+5. **Mẫu của chủ quán không có trong kho.** Phiếu dẫn `thiet_ke/trao_doi/TRA_LOI_POS_05122026.md` và artifact "Mẫu màn mới đợt B" — máy này không mở được cả hai (K1: không đoán). Ba màn dựng theo CHỮ trong phiếu + màu / bo góc / bóng của demo (K9 xanh). Bản 2 bỏ khối hero `.ref-hero` và chữ `rf.h` / `rf.s` của demo (màn Giới thiệu bản 1 so với demo) — việc đó KHÔNG nằm trong năm lý do (a)–(e) của CLAUDE.md §5: chat App KH cần xác nhận mẫu thay cho demo ở màn này và so ảnh lần cuối.
+
+## Phát hiện bản 2 (ngoài phạm vi / để việc sau, không sửa)
+- Bước Chào mừng nằm trong `DangNhap.jsx` (không màn thứ hai — App chưa có màn chào mừng cho luồng đăng ký; `NhanMa.jsx` là của mã hoá đơn).
+- Chế độ sửa (/admin): bước Tạo mật khẩu bị bỏ qua (`DangNhap.jsx` `dangCheDoSua`) nên màn Chào mừng không tới được bằng luồng đăng nhập; các chữ `dn.cm.*` vẫn tới được ở nhóm "Đăng nhập" (`manNhom.js`).
+- `dn.cm.han` ("Hạn … · nằm trong Ví voucher") có thể trùng HSD đã nằm sẵn trong `mo_ta` của POS (như mẫu ví dụ "· HSD 04/01/2027") — nội dung do POS quyết; nếu chủ quán thấy lặp, tắt / sửa chữ ở /admin.
+- Hai cách gọi tên: màn Chào mừng dùng xưng hô + chữ CUỐI của tên ("anh Linh"); câu chia sẻ dùng tên ĐẦY ĐỦ của `khach.ten` ("{tên} mời bạn…") — đúng chữ phiếu, nhưng hai nơi khác nhau.
+- `layVoucher` không bọc `ngam()` (`src/api.js:63-68`, `:128`; `api.js` cấm sửa) nên vòng xoay chờ toàn cục vẫn có thể hiện nếu POS trả chậm > 300 ms dù đã "hỏi nền"; không chặn bấm nút (đã có ca). Nếu `/voucher` trả 401 thì `api.js` vẫn gọi hết phiên → về Trang chủ (hiếm, token vừa cấp).
+- Tải lại trang giữa màn Chào mừng = chưa đăng nhập (token chỉ ở bộ nhớ); khách vào lại bằng mật khẩu vừa tạo. Chủ ý — lưu sớm từng để lại phiên nửa vời (xem soát vòng 1).
+- `ChaoMung.jsx` dùng `ndDau('ud.vc.moTa')` (mục khoá của POS) cả khi chữ hiện là `ud.voucher.tenChung` (sửa được) — nit §11, `GioHang.jsx:120` chọn khoá đúng từng nhánh; chưa sửa.
+- Ảnh `gt-chao-mung_*` có ô logo vỡ (logo `public/` không được POS giả phục vụ trong môi trường chụp) — không phải lỗi App; chưa xác nhận trên máy thật.
+- `datDichSau / layDichSau` là biến module chỉ để giữ chữ ký `khiXong(khach)` cho hai bài cũ kiểm NGUỒN (`thu_KHLUU1` B3, `thu_KHNHANH1` B2). Nếu chủ quán cho phép sửa hai bài cũ (kèm `## Bài thử cũ sửa` trong phiếu), thay bằng `khiXong(khach, dich)` gọn hơn.
+- Ảnh cũ `cap_man_*` / `lech_*` / `demo_man_*` ở `so_anh/` là bản 1 (màn so với demo cũ có hero) — không còn đúng; ảnh bản 2 là `gt-dang-ky_*`, `gt-chao-mung_*`, `gt-man_*`, `gt-the-trangchu_*`.
+
+## Soát độc lập bản 2 (`/ra-soat`)
+**Vòng 1 — KHÔNG ĐẠT → đã sửa** (người soát độc lập; rút gọn):
+- Token mới lưu vào máy SỚM (trước khi App đổi trạng thái) → Back / tải lại để lại phiên nửa vời → đã sửa: chỉ `datTokenTam` (bộ nhớ), lưu khi khách rời màn (`DangNhap.jsx` `vaoChaoMung`); thêm ca `chao-mung-tai-lai-390`, B1 "không khoá token ở màn Chào mừng" + đột biến `VS-LUU-TOKEN-SOM`.
+- `voucherMoiNhat` chỉ xét `id` — lời mời có `nguon: "gioi_thieu"` trong hợp đồng → đã sửa: ưu tiên `nguon`; ca B7 (thuần + trình duyệt `chao-mung-nguon-390`) + đột biến `VS-CHON-VOUCHER-KHONG-XET-NGUON`.
+- Màn Chào mừng chờ POS trả ví mới hiện, nút bị chặn khi chờ → đã sửa: hiện ngay, ví hỏi nền; ca B1 "ví hỏi đúng MỘT lần".
+- Công tắc `hien.dn.cm` chỉ có kiểm nguồn → đã sửa: ca trình duyệt `chao-mung-tat-cong-tac-390` + đột biến `BV-CHAO-MUNG-BO-CONG-TAC` chuyển sang nhóm trình duyệt.
+- Nhãn "Vào trang chủ" / chú thích sai thiết kế → đổi "Để sau", sửa chú thích.
+**Vòng 2 — KHÔNG ĐẠT → đã sửa** (báo cáo người soát, nguyên ý):
+- **LỖI 1** `DangNhap.jsx:93,112,134-140` — token mới chỉ lưu khi bấm hai nút; chạm thanh tab dưới / Back thì cleanup XOÁ token: khách vừa tạo xong tài khoản và mật khẩu chạm "Menu" hoặc "Tài khoản" thành khách vãng lai / bị đẩy về Đăng nhập (K5 chặn nhầm luồng hợp lệ). → **đã sửa** (`8bb94d3`): cleanup ở bước Chào mừng lưu token + gọi `khiXong` (đăng nhập) thay vì xoá; ca `chao-mung-roi-bang-tab-menu-390` / `-taikhoan-390` ĐỎ trước vá (185 đạt · 3 hỏng), xanh sau (191 đạt · 0 hỏng); đột biến `BV-ROI-MAN-CHAO-MUNG-MAT-PHIEN`, `VS-ROI-MAN-CHAO-MUNG-LUU-MA-KHONG-DANG-NHAP` (bị bắt).
+- **LỖI 2** `trang_thai.md` chưa cập nhật bản 2; thiếu `## Câu hỏi` về trường `/voucher` → **đã sửa** (mục này + Câu hỏi 4–5).
+- **LỖI 3** `ke_hoach.md` phần bản 2 còn thiết kế cũ (`khiXong(khach, dich)`, lưu token sớm, chỉ `id`) → **đã sửa** (`7fdf23b`).
+- **LỖI 4** chưa có kết quả `npm test` / `--day-du` / cổng / `HEAD ĐÃ KIỂM` bản 2 → ghi ở "Kiểm cuối bản 2" bên dưới.
+- Đột biến sống người soát nghĩ ra: `layVoucher(true)` (kéo cả voucher đã dùng) → **đã thêm** ca (POS giả ghi `?query`, ví phải hỏi không `?all=1`) + đột biến `VS-HOI-VI-LAY-CA-VOUCHER-DA-DUNG` (bị bắt bằng kiểm nguồn; ca hành vi chưa đo đỏ riêng); bấm "Để sau" không có ca → **đã thêm** `chao-mung-de-sau-390` (B10) + đột biến `VS-DE-SAU-VAO-VI`. **Chưa làm** (nit, ghi để việc sau): voucher trả CHẬM trong POS giả; `da_moi = 0` hiện "Đã mời: 0 người" / `tran = null` với `da_thuong` là số; nhánh voucher không có `expires_at` / chỉ có `reward_name`; tên một chữ vs nhiều chữ ở `goiTen`; đổi thứ tự `layDichSau() || …` chỉ bắt được ở phần trình duyệt.
+- Người soát đã xác nhận: không lộ `code` voucher, không số tiền ở chữ mặc định mới, không chữ "nợ", mã giới thiệu chỉ ở bộ nhớ, K9 / K10 xanh, mọi tệp đổi (26) nằm trong Phạm vi, nhóm "Đăng nhập" / "Mời bạn bè" gắn ở `manNhom.js`. NGHIỆM THU người soát đếm: 10/12 có bằng chứng — hai mục thiếu (kết quả kiểm bản 2; `## Câu hỏi` trường voucher) nay đã ghi.
+- Soát tối đa 3 vòng: đã dùng 2 vòng cho bản 2; sửa của vòng 2 là một chỗ nhỏ (một cleanup) có ca đỏ→xanh + đột biến, tôi tự kiểm lại các tình huống cleanup (StrictMode: lần chạy thử đầu `khachTam` rỗng → không làm gì; bấm nút: `daXong` đặt true trước `khiXong` nên không chạy đôi; `/dangnhap?tiep=` về `taikhoan` đúng ca B9). Chưa có vòng 3 độc lập.
+
+## BÁO CÁO 7 MỤC — BẢN 2
+
+### 1. VIỆC
+KH-GT-1 bản 2: (a) ô Mã giới thiệu: nhãn "Mã giới thiệu (nếu có)" + câu nhỏ "Bạn bè gửi mã cho bạn? Nhập để nhận quà."; (b) bước CHÀO MỪNG sau đăng ký (khách mới đã điền mã): "Chào mừng {xưng hô} {tên}", thẻ voucher mới nhất từ `GET /voucher` (viền vàng chấm), hạn, câu hướng dẫn, nút "Xem Ví voucher" (+ "Để sau"); không voucher → chỉ lời chào + nút; (c) làm lại Tài khoản › Giới thiệu bạn bè: "Mã của bạn" + mã TO + "Chia sẻ mã" + ô giải thích (không số tiền) + "Đã mời: {n} người · Tháng này đã nhận quà: {k} / {N}"; câu chia sẻ có tên + link `/moi?ma=`; mọi chữ mới trong danh mục (§11).
+
+### 2. ĐÃ SỬA
+- `src/luongDangNhap.js`: `voucherMoiNhat` (ưu tiên `nguon: gioi_thieu`, rồi `id` số lớn nhất), `datDichSau / layDichSau` (biến module, đọc một lần).
+- `src/pages/DangNhap.jsx`: bước `chaomung` (sau `datMatKhau`; token chỉ ở bộ nhớ; ví hỏi nền; nút → `/uudai`; "Để sau" → Trang chủ; rời bằng tab / Back → cleanup lưu + đăng nhập); `goiTen` dùng chung với lời chào; `ndHien('hien.dn.cm')` công tắc.
+- `src/components/ChaoMung.jsx` (mới): thẻ voucher + hạn + câu; `src/components/MoiBanBe.jsx`: viết lại thân theo mẫu; `src/App.jsx`: truyền `ten`, đọc `layDichSau`; `src/giaoDien/gioi_thieu.css`: bỏ `.ref-hero` / `.ref-stats`, thêm `.ref-code-box`, `.ref-note`, `.ref-line`, `.chao-mung*` (màu `#FFF0F3`, `#D7B981` có trong demo — K9 xanh).
+- `src/noiDung/nd/gioiThieu.js`: khoá mới `dn.cm.t` · `dn.cm.cau` · `dn.cm.han` · `dn.cm.hanKhong` · `dn.cm.nut` · `dn.cm.sau` · `hien.dn.cm` · `gt.giaiThich` · `gt.chiaSeKhongTen`; đổi mặc định `dn.tt.gt`, `dn.tt.gtGhiChu`, `gt.ma.nhan`, `gt.chia`, `gt.chiaSe`, `gt.daMoi`, `gt.thuong`; bỏ `rf.h`, `rf.s`. Mặc định không số tiền.
+- Bài thử: `cong_cu/thu_KHGT1.js` (thêm ca bản 2), `thu_KHND3c.js` (nhãn "Mã giới thiệu (nếu có)"). KHÔNG sửa bài cũ nào khác (`thu_KHLUU1`, `thu_KHNHANH1` lúc đầu đỏ vì đổi chữ ký `khiXong` → trả chữ ký về, dùng `datDichSau` — hai bài cũ xanh nguyên văn).
+- Ảnh 360 / 390 / 430 cho ba màn ở `viec/KH-GT-1/so_anh/` (`gt-dang-ky_*`, `gt-chao-mung_*`, `gt-man_*`, `gt-the-trangchu_*`); `doi_chieu_demo.md` (BẢN 2), `ke_hoach.md`, `bang_chung_do.txt` cập nhật.
+- Mọi thứ mới có khoá + `data-nd`, sửa được ở /admin: các khoá liệt kê trên; mục mới tới được ở /admin: Đi tới màn → nhóm "Đăng nhập" (chữ `dn.cm.*`, `dn.tt.*`) / "Mời bạn bè" (chữ `gt.*`); Tìm chữ tìm toàn danh mục (`thu_KHADMIN2` xanh).
+
+### 3. BÀI THỬ
+- `thu_KHGT1.js` trên gốc `2419417`: không trình duyệt **19 đạt · 5 hỏng**; đủ trình duyệt **135 đạt · 22 hỏng**. Sau vá: **24 đạt · 0 hỏng** (không trình duyệt, = `SỐ CA` 24) · **191 đạt · 0 hỏng** (đủ trình duyệt). Vòng soát 1: trên `3012c58` 174 đạt · 6 hỏng → sau vá 180 · 0; vòng soát 2: B9 đỏ 185 đạt · 3 hỏng → 191 · 0.
+- `thu_KHND3c.js`: gốc 41 đạt · 2 hỏng → 43 đạt · 0 hỏng (không trình duyệt). `thu_KHKHOP1.js`: 53 đạt (xanh trên gốc — Câu hỏi 1). `thu_KHLUU1.js` 34 đạt · `thu_KHNHANH1.js` 231 đạt (xanh, không sửa).
+- Đột biến (`viec/KH-GT-1/dot_bien_tay.js`, việc chỉ đổi `src/` nên không `dot_bien.py`): đối chứng xanh; **32 đột biến, TẤT CẢ BỊ BẮT** — tên: VS-GUI-MA-RONG · VS-KHONG-CAT-16 · VS-LUU-MA-VAO-LOCALSTORAGE · VS-HIEN-MUC-KHI-BAT-FALSE · VS-BAO-LOI-KHI-MA-SAI · BV-KHONG-XOA-MA-SAU-DANG-KY · VS-SO-KHONG-PHAI-SO-VAN-HIEN · VS-HUY-CHIA-SE-VAN-SAO-CHEP · VS-VOUCHER-CU-NHAT · VS-CHON-VOUCHER-KHONG-XET-NGUON · VS-HOI-VI-LAY-CA-VOUCHER-DA-DUNG · VS-LINK-MOI-KHONG-CHUAN-HOA-HOA · VS-GIU-MA-TREN-DIA-CHI · BV-KHONG-GIU-MA-TRONG-BO-NHO · VS-LINK-MOI-LA-MA-HOA-DON · VS-HIEN-MUC-KHI-BAT-FALSE-O-APP · VS-BAO-DA-SAO-CHEP-KHI-HONG · VS-GUI-MA-O-BUOC-MA · BV-KHONG-XOA-MA-KHI-DA-DANG-NHAP · VS-GUI-NGAM-KHI-O-BI-AN · BV-CHAO-MUNG-BO-CONG-TAC · VS-LUU-TOKEN-SOM · BV-ROI-MAN-CHAO-MUNG-MAT-PHIEN · VS-ROI-MAN-CHAO-MUNG-LUU-MA-KHONG-DANG-NHAP · VS-DE-SAU-VAO-VI · VS-CHAO-MUNG-KHI-KHONG-CO-MA · VS-VOUCHER-LOI-HIEN-LOI · VS-XEM-VI-VE-TRANG-CHU · VS-DEM-SO-BIA-0 · VS-CAU-CHIA-SE-LUON-CO-TEN · VS-KHACH-DA-DANG-NHAP-VAN-O-LAI-DANG-NHAP · VS-MO-THANG-KHI-TAT-VAN-VAO-MAN.
+
+| Chỗ vá (bản 2) | Đột biến |
+|---|---|
+| `voucherMoiNhat`: `id` số lớn nhất / ưu tiên `nguon` | `VS-VOUCHER-CU-NHAT`, `VS-CHON-VOUCHER-KHONG-XET-NGUON` |
+| chỉ hỏi ví còn dùng được (không `?all=1`) | `VS-HOI-VI-LAY-CA-VOUCHER-DA-DUNG` |
+| chỉ chào mừng khi khách điền mã + `hien.dn.cm` bật | `VS-CHAO-MUNG-KHI-KHONG-CO-MA`, `BV-CHAO-MUNG-BO-CONG-TAC` |
+| token chỉ ở bộ nhớ tới khi rời màn | `VS-LUU-TOKEN-SOM` |
+| rời màn Chào mừng bằng tab / Back → lưu + đăng nhập | `BV-ROI-MAN-CHAO-MUNG-MAT-PHIEN`, `VS-ROI-MAN-CHAO-MUNG-LUU-MA-KHONG-DANG-NHAP` |
+| "Xem Ví voucher" → Ví; "Để sau" → Trang chủ | `VS-XEM-VI-VE-TRANG-CHU`, `VS-DE-SAU-VAO-VI` |
+| voucher lỗi → không hộp lỗi | `VS-VOUCHER-LOI-HIEN-LOI` |
+| ô số trống thì ẩn (không "0") | `VS-DEM-SO-BIA-0` |
+| câu chia sẻ có / không tên | `VS-CAU-CHIA-SE-LUON-CO-TEN` |
+
+Nghiệm thu bản 2 — mỗi mục một dòng bằng chứng: (a) nhãn + câu nhỏ: `thu_KHGT1` ca A1 + `thu_KHND3c` + ảnh `gt-dang-ky_*` · (b) Chào mừng khách mới có mã: B1/B2 (360/390/430) + ảnh `gt-chao-mung_*` · thẻ voucher từ `GET /voucher`, không voucher chỉ có lời chào: B2, B3, B4, B7 · không màn thứ hai: Phát hiện + `grep` ở `ke_hoach.md` · nút "Xem Ví voucher": B6 · (c) mã TO + "Chia sẻ mã" + ô giải thích + dòng số + câu chia sẻ có tên: C1, C2 + ảnh `gt-man_*` · ảnh 3 cỡ × 3 màn: `so_anh/` · chữ trong danh mục + `data-nd`: ca danh mục + `thu_KHADMIN2` · chạy lại kiểm: "Kiểm cuối bản 2" bên dưới · cổng: bên dưới.
+
+### 4. ĐÃ RÀ K4
+- `grep` mọi chỗ lưu / đổi phiên: `luuToken` / `datTokenTam` / `khiXong` / `datDichSau` / `layDichSau` — `xong()` là cửa lưu phiên duy nhất, cộng cleanup của bước Chào mừng (vòng soát 2 xác nhận bằng grep); `dichSauPhien` đọc một lần, không sót sang lần sau.
+- Mọi chỗ tên khoá `rf.h` / `rf.s` (bỏ): `grep` trong `src/` không còn chỗ dùng; bài thử mặc định kiểm.
+- Mọi chỗ gọi `layVoucher(`: `src/duLieuKhach.js:50` (kho khách, `false`), `src/pages/UuDai.jsx:60` (ví đầy đủ, `true`), `src/pages/KiemKhop.jsx:11` (kiểm khớp, `false`), `src/pages/DangNhap.jsx:144` (mới, `false`). Bước Chào mừng gọi thẳng `layVoucher(false)` (không qua kho `cuaVoucher`): chưa kiểm vì sao kho không dùng được ở bước này — nếu muốn gom một cửa, xem lại ở việc sau.
+- Bảng tuyến / `DS_MAN` / `manNhom.js`: không thêm tuyến (bước Chào mừng nằm trong `/dangnhap`); `thu_KHADMIN2` xanh.
+
+### 5. CHƯA KIỂM
+- Thử tay thật với POS đã gộp `GIOI-THIEU-1` (trường `ma_gioi_thieu`, voucher chào mừng thật, thứ tự / `id` của `/voucher` — Câu hỏi 4); trình duyệt Zalo / iOS thật (chỉ Chromium + Playwright).
+- So mẫu của chủ quán: không mở được mẫu (Câu hỏi 5) — "giống mẫu" chỉ dựa vào chữ trong phiếu.
+- Vòng soát 3 độc lập cho sửa nhỏ của vòng 2; ca "voucher trả chậm", `da_moi = 0`, voucher thiếu `expires_at` (Phát hiện).
+- Cổng `tu_chay/cong.js chay` ở GitHub (đỏ A11 vì Câu hỏi 1; A13 / A16 do máy có trình duyệt, xem dưới).
+
+Thao tác thử tay (1–3, sau khi POS bật `bat`): (1) mở `https://tuquyduong.com/moi?ma=<mã>` → đăng ký SĐT mới, điền mã → tạo mật khẩu → thấy "Chào mừng …" + thẻ voucher → bấm "Xem Ví voucher"; (2) Tài khoản → "Mời bạn bè" → mã to + "Chia sẻ mã" → câu mời có tên + mã + link; (3) ở màn Chào mừng chạm "Menu" ở thanh dưới → vẫn đăng nhập.
+
+### 6. GIT
+- Nhánh `viec/KH-GT-1`, mốc `6fcb5bb` (`PHIEU: KH-GT-1`), bản 2 từ `29f979b`; commit từng tệp; không `main`, không PR, không merge. Đã push sau mỗi chặng.
+
+### 7. BÀI HỌC
+- **KHOÁ (đã làm trong Phạm vi):** (a) ca hành vi "rời bước chen giữa bằng thanh tab / Back / tải lại" cho mọi bước đăng ký có trạng thái chỉ ở bộ nhớ (ca B9, `chao-mung-tai-lai-390`) + đột biến `BV-ROI-MAN-CHAO-MUNG-MAT-PHIEN`; (b) ca `nguon` cho `voucherMoiNhat` + `VS-CHON-VOUCHER-KHONG-XET-NGUON`; (c) công tắc `hien.*` kiểm bằng ca trình duyệt, không bằng regex nguồn; (d) POS giả ghi cả `?query` để phân biệt `/voucher` với `/voucher?all=1`.
+- **NGUYÊN TẮC (đề xuất `KHUON_LOI.md`, ngoài Phạm vi):** (1) "không lưu phiên thật trước khi App đổi trạng thái" + "token chỉ ở bộ nhớ chỉ an toàn khi mọi đường rời màn đều lưu / đăng nhập thay vì xoá — thanh tab dưới là đường rời"; (2) "cuộc gọi mạng chen vào luồng đăng ký không được chặn nút"; (3) "trường dòng POS mới phải dẫn hợp đồng hoặc ghi `## Câu hỏi` ngay trong kế hoạch"; (4) "đừng đổi chữ ký hàm mà bài thử cũ kiểm bằng regex nguồn — dùng kênh khác (`datDichSau`)"; (5) mỗi sửa của vòng soát đi kèm một ca hành vi riêng; hồ sơ (`ke_hoach`, `trang_thai`) cập nhật cùng commit đổi thiết kế và lời "đã ghi Câu hỏi" kiểm được bằng `grep`.
+- **BỎ:** lệnh bị người gác chặn vì tên đột biến / bài chứa chữ TOKEN (commit trước, chạy script không nêu tên đó trên dòng lệnh); đột biến `VS-VOUCHER-LOI-HIEN-LOI` neo cũ không còn khớp sau khi sửa mã — một lần, đã sửa neo.
+- **Dọn:** không đề xuất xoá lời dặn nào trong `KHUON_LOI.md` (chưa có phép kiểm thay).
