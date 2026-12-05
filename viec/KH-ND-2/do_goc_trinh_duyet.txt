@@ -92,7 +92,10 @@ Phần 2 — App thật trong Chromium
   ✗ ca trang-chu-430 dừng giữa chừng  — locator.click: Timeout 6000ms exceeded.
   ✓ D4 [trang-chu-430] không có PIN trong localStorage / sessionStorage
   ✓ [trang-chu-430] trang không báo lỗi JS
-  ✗ ca huong-dan dừng giữa chừng  — locator.click: Timeout 6000ms exceeded.
+  ✗ ca uu-dai-gio-vang dừng giữa chừng  — locator.click: Timeout 6000ms exceeded.
+  ✓ D4 [uu-dai-gio-vang] không có PIN trong localStorage / sessionStorage
+  ✓ [uu-dai-gio-vang] trang không báo lỗi JS
+  ✗ ca huong-dan dừng giữa chừng  — page.evaluate: TypeError: Cannot read properties of null (reading 'closest')
   ✓ D4 [huong-dan] không có PIN trong localStorage / sessionStorage
   ✓ [huong-dan] trang không báo lỗi JS
   ✓ A6 không link YouTube đúng nào → ẩn thẻ hướng dẫn
@@ -102,6 +105,8 @@ Phần 2 — App thật trong Chromium
   ✗ ca loc-nhu-cau dừng giữa chừng  — locator.click: Timeout 6000ms exceeded.
   ✓ D4 [loc-nhu-cau] không có PIN trong localStorage / sessionStorage
   ✓ [loc-nhu-cau] trang không báo lỗi JS
-  (chạy hết 219 giây — bộ kiểm cắt ở 120 giây)
+  (chạy hết 225 giây — bộ kiểm cắt ở 120 giây)
 
-36 đạt · 66 hỏng
+38 đạt · 67 hỏng
+
+[exited with code 0]
