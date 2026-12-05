@@ -22,7 +22,7 @@ const DS = [
   ['VS-XOA-KHO-TIENG-KHI-401', [[APP, 'useEffect(() => { datKhiHetPhien(donPhien); });', "useEffect(() => { datKhiHetPhien(() => { donPhien(); import('./tiengNhac.js').then((m) => m.xoaKhoTieng()); }); });"]]],
   ['VS-LAP-QUA-3-LAN', [[TN, 'export const LAP_TOI_DA = 3;', 'export const LAP_TOI_DA = 5;']]],
   ['BV-TAT-KHONG-DUNG-TIENG', [[DNV, '<button type="button" className="bao-don-tat" aria-label={nd(\'dnv.tat\')} {...ndDau(\'dnv.tat\')} onClick={() => { dungTieng(); datDai(null); }}>', '<button type="button" className="bao-don-tat" aria-label={nd(\'dnv.tat\')} {...ndDau(\'dnv.tat\')} onClick={() => { datDai(null); }}>']]],
-  ['VS-XIN-MIC-LUC-MO-APP', [[TJ, '  useEffect(() => { lamMoi();', "  useEffect(() => { navigator.mediaDevices.getUserMedia({ audio: true }).catch(() => {}); lamMoi();"]]],
+  ['VS-XIN-MIC-LUC-MO-APP', [[TJ, '    daGo.current = false;\n', "    daGo.current = false;\n    navigator.mediaDevices.getUserMedia({ audio: true }).catch(() => {});\n"]]],
   // ----- thêm -----
   ['VS-KHONG-KEP-25-GIAY', [[TN, 'export const TIENG_TOI_DA_GIAY = 25;', 'export const TIENG_TOI_DA_GIAY = 250;']]],
   ['VS-LAP-CACH-10-GIAY', [[TN, 'export const LAP_GIAY = 30;', 'export const LAP_GIAY = 10;']]],
