@@ -39,7 +39,7 @@ const TRINH_DUYET = [
   ['BV-CHAO-MUNG-BO-CONG-TAC', [[DN, "daGuiMa.current && ndHien('hien.dn.cm')", 'daGuiMa.current']]],
   ['VS-LUU-TOKEN-SOM', [[DN, 'datTokenTam(token); tokenMoi.current = token;', 'luuToken(token); datTokenTam(token); tokenMoi.current = token;']]],
   ['VS-CHAO-MUNG-KHI-KHONG-CO-MA', [[DN, "daGuiMa.current && ndHien('hien.dn.cm')", "ndHien('hien.dn.cm')"]]],
-  ['VS-VOUCHER-LOI-HIEN-LOI', [[DN, "catch { /* ví lỗi → chỉ lời chào + nút */ }", "catch (e) { throw e; }"]]],
+  ['VS-VOUCHER-LOI-HIEN-LOI', [[DN, '.then((r) => datChao({ voucher: voucherMoiNhat(r && r.data) })).catch(() => {});', '.then((r) => datChao({ voucher: voucherMoiNhat(r && r.data) }));']]],
   ['VS-XEM-VI-VE-TRANG-CHU', [[DN, "datDichSau('/uudai')", "datDichSau('/trangchu')"]]],
   ['VS-DEM-SO-BIA-0', [[MB, 'gt.daThuong === null ? null :', "gt.daThuong === null ? '0' :"]]],
   ['VS-CAU-CHIA-SE-LUON-CO-TEN', [[MB, "ten ? nd('gt.chiaSe', { ...bien, ten })", "true ? nd('gt.chiaSe', { ...bien, ten })"]]],
