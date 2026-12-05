@@ -13,8 +13,8 @@ Gốc, có Chromium (05.12.2026):             2 đạt · 23 hỏng   (bó thứ
   ✗ A4 getUserMedia chỉ có ở MỘT tệp (src/tiengNhac.js) · TiengNhac.jsx chỉ gọi batDauGhiAm khi bấm nút · ẩn khi ghiAmDuocPhep sai / công tắc tắt
   ✗ A2 BangNgay.jsx đặt khối tiếng · DaiNhacViec.jsx phát tiếng và dừng khi Tắt / Xem / gỡ
   ✗ A5 nhóm "Kế hoạch › Tiếng nhắc" gắn vào manNhom.js · hien.kh.ghiAm có trong danh mục · mọi khoá tieng.* có mục danh mục
-Đã vá, có Chromium (micro giả):            76 đạt · 0 hỏng
-Đã vá, KHONG_TRINH_DUYET=1:                38 đạt · 0 hỏng
+Đã vá, có Chromium (micro giả):            81 đạt · 0 hỏng   (sau soát vòng 1: thêm ca xoá qua giao diện, bấm đúp, rò micro ×2; lần đầu 76)
+Đã vá, KHONG_TRINH_DUYET=1:                38 đạt · 0 hỏng   (ca thêm ở vòng 1 đều là ca trình duyệt)
 
 SỐ CA cong_cu/thu_KHNHAC2.js: 38
 
@@ -30,7 +30,8 @@ SỐ CA cong_cu/thu_KHNHAC2.js: 38
 ✓ BẮT ĐƯỢC VS-KHONG-KEP-25-GIAY · VS-LAP-CACH-10-GIAY · VS-BAO-DA-LUU-KHI-KHO-CHAN · VS-IPHONE-KHONG-AN-GHI-AM · VS-GHI-AM-KHONG-CAN-MEDIARECORDER
 ✓ BẮT ĐƯỢC BV-VIEC-KHONG-GIU-TIENG-KHI-DOC · VS-GIU-TIENG-KHI-KHONG-NHAC · VS-TIENG-DOC-GIU-AM-THANH · BV-XOA-KE-HOACH-KHONG-XOA-KHO-TIENG · VS-THIEU-TEP-PHAT-BAO-LOI-IM · VS-GETUSERMEDIA-NGOAI-TIENGNHAC
 ✓ BẮT ĐƯỢC (nhóm trình duyệt) BV-TAT-KHONG-DUNG-TIENG-CHO-TRINH-DUYET (73 đạt · 3 hỏng) · VS-KHONG-BAO-THIEU-TIENG-O-DAI (75 · 1) · VS-KHONG-HUY-LAN-LAP-KHI-GO-DAI (74 · 2) · VS-PHAT-1-LAN-DU-LAN-2 (72 · 4)
-TẤT CẢ ĐỘT BIẾN BỊ BẮT (21 đột biến: 17 tĩnh + 4 trình duyệt). Sau đó sửa dòng xoaHet (đổi chữ vá của BV-XOA-KE-HOACH-…) và đổi khoá tieng.* — bài thử lại 76 · 0 và 38 · 0.
+✓ BẮT ĐƯỢC (vòng 1, trình duyệt) VS-KHONG-CHONG-BAM-DUP-GHI-AM (80 · 1) · VS-KHONG-NHA-MIC-KHI-GO-LUC-CHO-QUYEN (80 · 1) · BV-GO-KHUNG-KHONG-HUY-BAN-GHI (80 · 1) · VS-XOA-TIENG-KHONG-HOI-LAI (79 · 2)
+TẤT CẢ ĐỘT BIẾN BỊ BẮT (25 đột biến: 17 tĩnh + 8 trình duyệt; chạy lại đủ sau vòng 1, đối chứng 38 · 0 / 81 · 0). Giữa chừng sửa dòng xoaHet (đổi chữ vá của BV-XOA-KE-HOACH-…) và đổi khoá tieng.*.
 
 == Bài cũ chạm tới ==
 thu_KHIOSWEB1.js: đỏ 1 ca sau lần vá đầu (dòng xoaHet đổi mẫu `if (ok) dongBoNhac(KHONG)`) → sửa CODE (giữ mẫu), bài cũ KHÔNG sửa.
