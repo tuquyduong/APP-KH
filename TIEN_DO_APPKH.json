@@ -1,7 +1,7 @@
 {
   "he": "APP-KH",
   "tep_nay_thuoc_ve": "Kho App KH (tuquyduong/APP-KH · Cloudflare · tuquyduong.com) — dat o goc, ngang hang package.json",
-  "phien_ban_so": 89,
+  "phien_ban_so": 90,
   "cap_nhat": "2026-12-05",
   "cach_dung": "Nguon su that duy nhat ve tien do App KH. May khong ghi so: chu quan ghi bang script chat soan (kiem dung phien_ban_so truoc khi ghi). Viec phia POS ghi o TIEN_DO_POS.json kho POS.",
   "viec": [
@@ -838,14 +838,15 @@
       "ma": "KH-CHU-MA-1",
       "loai": "Th",
       "model": "Sonnet",
-      "trang_thai": "dang_mo",
+      "trang_thai": "xong",
       "phu_thuoc": [
         "POS CHU-KHACH-1 (cuoi danh sach, gui danh sach ma)"
       ],
       "ten": "Cau POS tra cho khach doc nguyen van (thong_bao_tien_ve, ly_do…) -> POS tra MA, App lay chu tu danh muc noi dung (sua duoc o /admin); giu doc truong cau cu khi chua co ma",
-      "ghi_chu": "11.11 POS dong y tu van App (thu 11.11 a muc 3): POS giu truong cau cu mot thoi gian de App cu khong hong | 03.12 chu quan 13:02 mo lan A (thu POS 03122026): chat kiem ranh gioi: CHI chu loi theo ma loi POS (loiQuay.<MA>, trong = loi quay); chu POS gui trong du lieu (thong_bao_tien_ve, ly_do_huy, tin bao don) = CHU-KHACH-1 o Cai dat POS T6 11.12; POS khong can lam them | MO (Sonnet), phieu o viec/KH-CHU-MA-1/",
+      "ghi_chu": "11.11 POS dong y tu van App (thu 11.11 a muc 3): POS giu truong cau cu mot thoi gian de App cu khong hong | 03.12 chu quan 13:02 mo lan A (thu POS 03122026): chat kiem ranh gioi: CHI chu loi theo ma loi POS (loiQuay.<MA>, trong = loi quay); chu POS gui trong du lieu (thong_bao_tien_ve, ly_do_huy, tin bao don) = CHU-KHACH-1 o Cai dat POS T6 11.12; POS khong can lam them | MO (Sonnet), phieu o viec/KH-CHU-MA-1/ | 05.12 GOP (chat tu gop, khai truong lui): cong tinh + chay DAT, --day-du cay gop 84 dat + MUA1b chap chon (chay rieng 260/0); gan nhom Bao loi tu quay (manNhom) + 8 o loi v32",
       "ngay": "2026-12-03",
-      "han": "2026-12-06"
+      "han": "2026-12-06",
+      "ngay_xong": "2026-12-05"
     },
     {
       "ma": "KH-ND-1",
