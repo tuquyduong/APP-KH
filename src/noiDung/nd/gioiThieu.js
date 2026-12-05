@@ -13,9 +13,18 @@ const cM = chu(M), dM = doan(M);
 
 export const GIOI_THIEU = [
   // ── Ô ở màn Đăng nhập, bước 3 (chỉ khách MỚI) ──
-  chu('Đăng nhập')('dn.tt.gt', 'Đăng nhập: bước 3, nhãn ô Mã giới thiệu', 'Mã giới thiệu (không bắt buộc)'),
-  doan('Đăng nhập')('dn.tt.gtGhiChu', 'Đăng nhập: bước 3, ghi chú dưới ô Mã giới thiệu', 'Bạn được bạn bè mời? Nhập mã của họ ở đây — không có cũng không sao.'),
+  chu('Đăng nhập')('dn.tt.gt', 'Đăng nhập: bước 3, nhãn ô Mã giới thiệu', 'Mã giới thiệu (nếu có)'),
+  doan('Đăng nhập')('dn.tt.gtGhiChu', 'Đăng nhập: bước 3, ghi chú dưới ô Mã giới thiệu', 'Bạn bè gửi mã cho bạn? Nhập để nhận quà.'),
   bat('Đăng nhập')('hien.dn.gt', 'ô Mã giới thiệu ở bước Thông tin của bạn'),
+
+  // ── Chào mừng sau đăng ký (khách MỚI có điền mã giới thiệu): lời chào + voucher vừa nhận (từ ví voucher của POS) ──
+  chu('Đăng nhập')('dn.cm.t', 'Chào mừng sau đăng ký: tên màn ({ten} = xưng hô + tên)', 'Chào mừng {ten}', { bien: ['ten'] }),
+  doan('Đăng nhập')('dn.cm.cau', 'Chào mừng sau đăng ký: câu dưới thẻ voucher (chỉ hiện khi có voucher)', 'Voucher dùng khi đặt món trên App hoặc đọc số điện thoại ở quầy.'),
+  chu('Đăng nhập')('dn.cm.han', 'Chào mừng sau đăng ký: dòng hạn voucher ({ngay} do POS)', 'Hạn {ngay} · nằm trong Ví voucher', { bien: ['ngay'] }),
+  chu('Đăng nhập')('dn.cm.hanKhong', 'Chào mừng sau đăng ký: dòng khi voucher không có hạn', 'Nằm trong Ví voucher'),
+  chu('Đăng nhập')('dn.cm.nut', 'Chào mừng sau đăng ký: nút mở Ví voucher', 'Xem Ví voucher'),
+  chu('Đăng nhập')('dn.cm.sau', 'Chào mừng sau đăng ký: liên kết vào Trang chủ', 'Vào trang chủ'),
+  bat('Đăng nhập')('hien.dn.cm', 'màn Chào mừng sau đăng ký (khách mới có mã giới thiệu)'),
 
   // ── Tài khoản + Trang chủ (chỉ khi POS bật giới thiệu cho khách) ──
   chu('Tài khoản')('tk.moi', 'Tài khoản: dòng Mời bạn bè', 'Mời bạn bè'),
@@ -28,13 +37,13 @@ export const GIOI_THIEU = [
 
   // ── Màn Giới thiệu bạn bè ──
   cM('gt.tieuDe', 'Mời bạn bè: tên màn', 'Giới thiệu bạn bè'),
-  cM('rf.h', 'Mời bạn bè: dòng lớn đầu màn', 'Tặng nhau voucher'),
-  dM('rf.s', 'Mời bạn bè: lời giải thích đầu màn (mức thưởng do POS tính — không ghi số tiền ở đây)', 'Bạn bè đăng ký bằng mã của bạn được voucher chào mừng; đơn đầu của họ xong, bạn nhận voucher thưởng.'),
-  cM('gt.ma.nhan', 'Mời bạn bè: nhãn trên mã của khách', 'Mã giới thiệu của bạn'),
-  cM('gt.chia', 'Mời bạn bè: nút Chia sẻ', 'Chia sẻ'),
-  dM('gt.chiaSe', 'Mời bạn bè: câu gửi bạn bè khi bấm Chia sẻ (có mã và link)', 'Mời bạn dùng app Tứ Quý Đường — nhập mã {ma} khi đăng ký nhé: {link}', { bien: ['ma', 'link'] }),
-  cM('gt.daMoi', 'Mời bạn bè: nhãn số bạn đã mời', 'Đã mời'),
-  cM('gt.thuong', 'Mời bạn bè: nhãn thưởng tháng này (đã nhận / trần)', 'Thưởng tháng này'),
+  cM('gt.ma.nhan', 'Mời bạn bè: nhãn trên mã của khách', 'Mã của bạn'),
+  cM('gt.chia', 'Mời bạn bè: nút Chia sẻ', 'Chia sẻ mã'),
+  dM('gt.giaiThich', 'Mời bạn bè: ô giải thích (chữ chung — tên / mức quà do POS quyết, KHÔNG ghi số tiền ở đây)', 'Bạn bè nhận quà khi tạo tài khoản. Bạn nhận quà khi bạn bè mua đơn đầu.'),
+  dM('gt.chiaSe', 'Mời bạn bè: câu gửi bạn bè khi bấm Chia sẻ mã (có tên khách, mã và link)', '{ten} mời bạn dùng App Tứ Quý Đường — nhập mã {ma} khi tạo tài khoản để nhận quà: {link}', { bien: ['ten', 'ma', 'link'] }),
+  dM('gt.chiaSeKhongTen', 'Mời bạn bè: câu gửi bạn bè khi App chưa có tên khách (có mã và link)', 'Mời bạn dùng App Tứ Quý Đường — nhập mã {ma} khi tạo tài khoản để nhận quà: {link}', { bien: ['ma', 'link'] }),
+  cM('gt.daMoi', 'Mời bạn bè: dòng số bạn đã mời', 'Đã mời: {so} người', { bien: ['so'] }),
+  cM('gt.thuong', 'Mời bạn bè: dòng thưởng tháng này (đã nhận / trần)', 'Tháng này đã nhận quà: {so}', { bien: ['so'] }),
   cM('gt.daSaoChep', 'Mời bạn bè: báo khi đã sao chép lời mời', 'Đã sao chép lời mời — dán vào Zalo hoặc tin nhắn'),
   cM('gt.khongSaoChep', 'Mời bạn bè: báo khi máy không cho chia sẻ cũng không sao chép được', 'Chưa sao chép được, bạn thử lại nhé'),
   { khoa: 'gt.ma', man: M, ten: 'Mã giới thiệu của khách', khoaBoi: 'pos', chiDuong: POS },
