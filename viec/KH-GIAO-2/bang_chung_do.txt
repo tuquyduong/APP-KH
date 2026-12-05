@@ -1,0 +1,14 @@
+KH-GIAO-2 — bằng chứng đỏ → xanh (cong_cu/thu_KHGIAO2.js, commit bài 6ae9e89; code gốc = 369d2d3 + 34afef3, chưa sửa src/)
+
+Gốc, KHONG_TRINH_DUYET=1:   4 đạt · 10 hỏng
+Gốc, có Chromium:           31 đạt · 19 hỏng
+  ✗ A1 tenGiam ma_ahamove ("Giảm giá" thay vì "Mã Ahamove") · ✗ A1 laGiamPhiGiao · ✗ A1 K5 · ✗ A2 tienGiaoDon (×2) · ✗ A2 docDon.tienGiao · ✗ A4 canTuPos · ✗ A5 danh mục
+  ✗ A1 BangTien thứ tự nguồn · ✗ A2 Don/TheoDoiDon đọc tienGiaoDon · ✗ Thanh toán 360/390/430 thứ tự dòng + data-nd · ✗ K5 voucher ship sau Phí giao · ✗ Theo dõi đơn có mã · ✗ Chi tiết đơn có mã
+
+Nhánh (d482b81), KHONG_TRINH_DUYET=1: 14 đạt · 0 hỏng
+Nhánh (d482b81), có Chromium:          50 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHGIAO2.js: 14
+
+Bài cũ sửa: cong_cu/thu_KHKHOP1.js (nới 1 điều kiện dòng 57) — xanh trên gốc, xanh sau sửa → xin `## Bài thử cũ sửa` (trang_thai.md › Câu hỏi C2).
+
+Đột biến (viec/KH-GIAO-2/dot_bien_tay.js --trinh-duyet): đối chứng XANH (50 · 0); 11/11 BỊ BẮT — BV-KHONG-NHAN-MA-AHAMOVE · VS-DAO-THU-TU-DONG · VS-HIEN-MA · VS-TRU-HAI-LAN · VS-TU-SAP-DONG-GIAM · VS-DOAN-PHI-GOC-KHI-THIEU · VS-VE-MA-0-DONG · VS-VOUCHER-SHIP-KHONG-SAU-PHI · BV-DON-KHONG-DOC-TIEN-GIAO · BV-MA-AHAMOVE-KHONG-SUA-DUOC · BV-THEO-DOI-KHONG-VE-DONG-MA
