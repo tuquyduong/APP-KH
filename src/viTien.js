@@ -13,8 +13,11 @@ export function goiNapDs(dl) {
   return ds.filter((g) => g && soNguyen(g.ma) && g.ma >= 1 && chuoi(g.ten) && soNguyen(g.tra) && soNguyen(g.vao)).map((g) => ({ ma: g.ma, ten: chuoi(g.ten), tra: g.tra, vao: g.vao }));
 }
 
-const NHAN = { nap: 'vt.loai.nap', tra_don: 'vt.loai.tra_don', hoan_don: 'vt.loai.hoan_don', dieu_chinh: 'vt.loai.dieu_chinh' };
-/** Loại dòng /vi → KHOÁ chữ tên dòng (danh mục nội dung); loại lạ (vd qua_chao_mung của QUA-1) → null: màn hiện nguyên `ghi_chu` POS làm tên. */
+const NHAN = {
+  nap: 'vt.loai.nap', tra_don: 'vt.loai.tra_don', hoan_don: 'vt.loai.hoan_don', dieu_chinh: 'vt.loai.dieu_chinh',
+  qua_chao_mung: 'vt.loai.qua_chao_mung', qua_het_han: 'vt.loai.qua_het_han', // v32 (KH-VI-2)
+};
+/** Loại dòng /vi → KHOÁ chữ tên dòng (danh mục nội dung); loại lạ (POS thêm sau) → null: màn hiện nguyên `ghi_chu` POS làm tên. */
 export const nhanLoaiVi = (loai) => NHAN[loai] || null;
 
 /** Một dòng /vi → { ngay, loai, soTien, thuong, maDon, ghiChu }; `so_tien` không phải số nguyên → null (bỏ dòng, màn không vỡ). */

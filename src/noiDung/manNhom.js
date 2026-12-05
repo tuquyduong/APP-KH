@@ -11,16 +11,16 @@ const THE = ['Thẻ hội viên (khối thẻ dùng chung)'];
 
 /** Tên tuyến (`trang` của DS_MAN) → các nhóm danh mục màn đó dùng. */
 export const NHOM_THEO_TRANG = {
-  trangchu: ['Trang chủ', 'Kế hoạch › Ngày lễ và tiết khí', 'Cài App'],
+  trangchu: ['Trang chủ', 'Kế hoạch › Ngày lễ và tiết khí', 'Cài App', 'Bảng Quà chào mừng'],
   menu: ['Menu', 'Trang chủ', 'Ví của tôi', 'Bảng chọn gói nạp'],
   mon: ['Trang món', 'Menu', 'Trang chủ'],
   giohang: ['Giỏ hàng', 'Thanh toán', 'Ưu đãi'],
   thanhtoan: ['Thanh toán', 'Giỏ hàng', 'Bảng PIN'],
   theodoi: ['Theo dõi đơn', 'Theo dõi đơn chỉ thẻ', 'Đã nạp (Theo dõi đơn chỉ nạp)', 'Chào mừng hội viên', 'Bảng PIN'],
-  uudai: ['Ưu đãi', 'Ví của tôi', 'Trang chủ', ...THE],
+  uudai: ['Ưu đãi', 'Ví của tôi', 'Trang chủ', ...THE, 'Bảng Quà chào mừng'],
   hang: ['Hạng thành viên', ...THE],
   thanhtoanthe: ['Thanh toán thẻ', 'Thanh toán', 'Bảng PIN'],
-  vi: ['Ví của tôi', 'Bảng chọn gói nạp', 'Bảng PIN sau nạp'],
+  vi: ['Ví của tôi', 'Bảng chọn gói nạp', 'Bảng PIN sau nạp', 'Bảng Quà chào mừng'],
   napvi: ['Thanh toán nạp', 'Thanh toán', 'Bảng PIN'],
   doiqua: ['Kho quà (Đổi quà bằng điểm)', 'Đã đổi quà'],
   quatoi: ['Quà của tôi', 'Kho quà (Đổi quà bằng điểm)'],
