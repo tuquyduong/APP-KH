@@ -1,7 +1,7 @@
 {
   "he": "APP-KH",
   "tep_nay_thuoc_ve": "Kho App KH (tuquyduong/APP-KH · Cloudflare · tuquyduong.com) — dat o goc, ngang hang package.json",
-  "phien_ban_so": 91,
+  "phien_ban_so": 92,
   "cap_nhat": "2026-12-05",
   "cach_dung": "Nguon su that duy nhat ve tien do App KH. May khong ghi so: chu quan ghi bang script chat soan (kiem dung phien_ban_so truoc khi ghi). Viec phia POS ghi o TIEN_DO_POS.json kho POS.",
   "viec": [
@@ -999,12 +999,13 @@
       "ma": "KH-CAI-1",
       "loai": "Th",
       "model": "Sonnet",
-      "trang_thai": "dang_mo",
+      "trang_thai": "xong",
       "phu_thuoc": [],
       "ten": "Dua App ra man hinh chinh: KHONG bat cai (QR + Zalo OA de quay lai); Android nut \"Cai App\" (beforeinstallprompt); iPhone video noi Picture-in-Picture co giong doc (≡ -> Chia se -> Xem them -> Them vao Man hinh chinh -> keo khung xuong, bam Them); nhan Zalo / Facebook trong app -> chi mo trinh duyet; man \"Da cai ✓\"",
-      "ghi_chu": "28.11 chu quan: khach tu thao tac (bo nhan vien cai giup); thu that iPhone iOS 26: PiP noi de menu Safari, phong to gan het be ngang o phan tren, de nut Them. Ban thu Artifact https://claude.ai/artifact/8TFeYMBxhQXquLghdmvWYa (con ve ⋯, that la ≡). Cho: chu quan quay man hinh + chon giong doc + chot huong | 03.12 chu quan 13:02 mo lan A (thu POS 03122026): Android nut \"Cai App\" (beforeinstallprompt) + iPhone bang 5 buoc co hinh + nut App Store khi co link (/admin) + bang mo trinh duyet trong Zalo / FB; video noi de dot sau | mau viec/KH-CAI-1/mau.html (Artifact GHNPWqVA3uP6X1cGACu4xA) | MO (Sonnet), phieu o viec/KH-CAI-1/",
+      "ghi_chu": "28.11 chu quan: khach tu thao tac (bo nhan vien cai giup); thu that iPhone iOS 26: PiP noi de menu Safari, phong to gan het be ngang o phan tren, de nut Them. Ban thu Artifact https://claude.ai/artifact/8TFeYMBxhQXquLghdmvWYa (con ve ⋯, that la ≡). Cho: chu quan quay man hinh + chon giong doc + chot huong | 03.12 chu quan 13:02 mo lan A (thu POS 03122026): Android nut \"Cai App\" (beforeinstallprompt) + iPhone bang 5 buoc co hinh + nut App Store khi co link (/admin) + bang mo trinh duyet trong Zalo / FB; video noi de dot sau | mau viec/KH-CAI-1/mau.html (Artifact GHNPWqVA3uP6X1cGACu4xA) | MO (Sonnet), phieu o viec/KH-CAI-1/ | 05.12 GOP (chat): cong tinh DAT, --day-du cay gop 86/0; gan nhom Cai App (manNhom)",
       "ngay": "2026-12-03",
-      "han": "2026-12-06"
+      "han": "2026-12-06",
+      "ngay_xong": "2026-12-05"
     },
     {
       "ma": "KH-MUA-3",
