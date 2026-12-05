@@ -43,7 +43,7 @@ const DS = [
   ['VS-CSS-KHONG-CAN-DEU', [[CSS, '.csrt-p, .csrt-mo{ margin:0 0 10px; text-align:justify; }', '.csrt-p, .csrt-mo{ margin:0 0 10px; text-align:left; }']]],
   ['VS-CSS-NGAY-HIEU-LUC-CAN-TRAI', [[CSS, '.csrt-hieuLuc{ text-align:right;', '.csrt-hieuLuc{ text-align:left;']]],
   // vòng sửa 1 (/ra-soat): bảng chính sách rời màn, bỏ "Để sau", GET /toi bay trước lệnh ghi, ô đồng ý còn đánh sau khi quay lại
-  ['BV-BANG-CHINH-SACH-ROI-MAN-DANG-KY', [[DN, 'onClick={() => datDocCs(true)}', "onClick={() => window.location.assign('/chinh-sach-rieng-tu')}"]]],
+  ['BV-BANG-CHINH-SACH-ROI-MAN-DANG-KY', [[DN, 'onClick={(e) => { e.preventDefault(); datDocCs(true); }}', "onClick={() => window.location.assign('/chinh-sach-rieng-tu')}"]]],
   ['BV-BO-NUT-DE-SAU', [[MD, `<button type="button" className="ghost-btn" disabled={dang} onClick={deSau} {...ndDau('dy.deSau')}>{nd('dy.deSau')}</button>`, '']]],
   ['BV-DONG-Y-KHONG-BO-GET-CU', [[MD, '      cuaToi.layMoi();', '']]],
   ['VS-QUAY-LAI-GIU-O-DONG-Y', [[DN, 'datConLai(0); datDongY(false); };', 'datConLai(0); };']]],

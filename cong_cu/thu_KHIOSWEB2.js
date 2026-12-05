@@ -117,7 +117,7 @@ if (require.main === module) (async () => {
   });
   const dn = doc('src/pages/DangNhap.jsx');
   k('C1 DangNhap.jsx: ô đồng ý KHÔNG đánh sẵn (useState(false)), chỉ ở bước thongtin; truongThem nhận cờ; xacMinh bước ma không gửi trường', /const \[dongY, datDongY\] = useState\(false\)/.test(dn) && /truongThem\(xungHo, diaChi, dongY\)/.test(dn) && /buoc === 'thongtin' \? truongThem\(/.test(dn) && /type="checkbox" checked=\{dongY\}/.test(dn));
-  k('C1 DangNhap.jsx: bảng nổi chính sách (BangChinhSach) KHÔNG rời màn — không điều hướng (location / history / di / thay), không đánh dấu khi đóng; bấm chữ chính sách chỉ mở bảng', /<BangChinhSach dong=\{\(\) => datDocCs\(false\)\} \/>/.test(dn) && /className="dy-lk"[^>]*onClick=\{\(\) => datDocCs\(true\)\}|onClick=\{\(\) => datDocCs\(true\)\}[^>]*className="dy-lk"/.test(dn) && !/location|history\.|\bdi\(|\bthay\(|taoDuongDan\('chinhsach'/.test(dn.replace(/taoDuongDan\('(?!chinhsach)[^)]*\)/g, '')) && !/datDongY\(true\)/.test(dn));
+  k('C1 DangNhap.jsx: bảng nổi chính sách (BangChinhSach) KHÔNG rời màn — không điều hướng (location / history / di / thay), không đánh dấu khi đóng; bấm chữ chính sách chỉ mở bảng', /<BangChinhSach dong=\{\(\) => datDocCs\(false\)\} \/>/.test(dn) && /className="dy-lk" onClick=\{\(e\) => \{ e\.preventDefault\(\); datDocCs\(true\); \}\}/.test(dn) && !/location|history\.|\bdi\(|\bthay\(|taoDuongDan\('chinhsach'/.test(dn.replace(/taoDuongDan\('(?!chinhsach)[^)]*\)/g, '')) && !/datDongY\(true\)/.test(dn));
   k('C1 veBuoc1 (đổi số / quay lại) đặt lại ô đồng ý — người khác có thể ngồi trước máy', /const veBuoc1 = \(\) => \{[^}]*datDongY\(false\)/.test(dn));
 
   // ── A3 đường dẫn ──
