@@ -17,7 +17,7 @@ export default function VideoYT({ link, ten, khoa, phat = false }) {
         ? <iframe src={linkNhung(ma)} title={ten} loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
         : (
           <button type="button" aria-label={nd('video.xem', { ten })} onClick={() => datBam(true)}>
-            <img src={anhBia(ma)} alt="" loading="lazy" decoding="async" />
+            <img src={anhBia(ma)} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" />
             <i aria-hidden="true">▶</i>
           </button>
         )}
