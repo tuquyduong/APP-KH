@@ -330,6 +330,13 @@ async function trinhDuyet(pw) {
       k(`B9 phiên của tài khoản vừa tạo được LƯU (có khoá token trong máy) — không mất phiên`, (await khoaToken(t)) >= 1, `${await khoaToken(t)}`);
     });
   }
+  them('chao-mung-de-sau-390', { dn: false }, { moi: true, vc: [VC] }, async ({ t, M }) => { // "Để sau" → vào Trang chủ (không phải Ví), đã đăng nhập, phiên được lưu
+    await mo(t, '/moi?ma=ab12cd'); await t.waitForSelector('#login');
+    await hoanTatDangKy(t); await chaoMungXong(t, M);
+    await t.locator('#login .chao-mung .otp-re b').click();
+    await doi(t, async () => (await t.locator('#login').count()) === 0 && duong(t) === '/trangchu');
+    k('B10 bấm "Để sau" → Trang chủ (không vào Ví voucher), không còn màn Đăng nhập, phiên đã lưu', duong(t) === '/trangchu' && (await t.locator('#login').count()) === 0 && (await khoaToken(t)) >= 1, `${duong(t)} / ${await khoaToken(t)}`);
+  });
   them('chao-mung-nguon-390', { dn: false }, { moi: true, vc: [{ ...VC, id: 40, code: 'DOI1', mo_ta: 'Giảm 3% — đổi điểm', nguon: 'doi_diem' }, { ...VC, id: 8, code: 'GT1', mo_ta: 'Giảm 7.000đ — quà chào mừng', nguon: 'gioi_thieu' }] }, async ({ t, M }) => {
     await mo(t, '/moi?ma=ab12cd'); await t.waitForSelector('#login');
     await hoanTatDangKy(t); await chaoMungXong(t, M);
