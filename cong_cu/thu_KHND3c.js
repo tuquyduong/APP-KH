@@ -435,7 +435,7 @@ async function trinhDuyet(pw) {
       await lamRong(t);
       await t.waitForFunction(() => document.querySelector('#login h1')?.textContent === 'Thông tin của bạn');
       const b3r = await t.evaluate(() => ({ nut: document.querySelector('#login .checkout-btn')?.textContent, lbl: [...document.querySelectorAll('#login label')].map((e) => e.textContent), q: document.querySelector('#login .otp-re b')?.textContent }));
-      k('E1 bản rỗng → bước 3 như cũ: "Hoàn tất", nhãn Tên / Cách xưng hô / địa chỉ / Mã giới thiệu (KH-GT-1), "Quay lại"; không lỗi trang', b3r.nut === 'Hoàn tất' && b3r.lbl.join('|') === 'Tên|Cách xưng hô|Địa chỉ nhận hàng (không bắt buộc)|Mã giới thiệu (không bắt buộc)' && b3r.q === 'Quay lại' && loi.length === 0, JSON.stringify(b3r) + loi.join('|'));
+      k('E1 bản rỗng → bước 3 như cũ: "Hoàn tất", nhãn Tên / Cách xưng hô / địa chỉ / Mã giới thiệu (KH-GT-1), "Quay lại"; không lỗi trang', b3r.nut === 'Hoàn tất' && b3r.lbl.join('|') === 'Tên|Cách xưng hô|Địa chỉ nhận hàng (không bắt buộc)|Mã giới thiệu (nếu có)' && b3r.q === 'Quay lại' && loi.length === 0, JSON.stringify(b3r) + loi.join('|'));
     });
     // ── Mã thành viên (B) ──
     await ca('Mã thành viên', { dn: true, wake: true }, async (t, loi) => {
