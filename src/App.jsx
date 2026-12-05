@@ -20,7 +20,7 @@ import { giaHanNeuCan } from './giaHan.js';
 import { bayGio, coBayGio } from './bayGio.js';
 import { khoGioHoatDong } from './gioHoatDong.js';
 import { dungKho } from './kho.js';
-import { canDangNhap, dichSauDangNhap, ghiSdtMay, docMaLinkMoi, datMaGioiThieu, xoaMaGioiThieu, docGioiThieu } from './luongDangNhap.js';
+import { canDangNhap, dichSauDangNhap, ghiSdtMay, laDuongMoi, docMaLinkMoi, datMaGioiThieu, xoaMaGioiThieu, docGioiThieu } from './luongDangNhap.js';
 import { docGio, ghiGio, themMon, demMon, boDongDaGui, dongTheTuDuongDan, dongNapTuDuongDan } from './gio.js';
 import { banGhiCuaDon, docGuiDo, ghiGuiDo, maDonDaTra, moTheoDoi, monDatLai, thamTaoMaMoi } from './datDon.js';
 import { DAT_ONLINE } from './noiDung/caiDat.js';
@@ -68,7 +68,7 @@ import { coVe } from './noiDung/khoNoiDung.js';
 // giữ mã trong bộ nhớ trang (không lưu localStorage).
 // Ngoại lệ (KH-GT-1): link mời `/moi?ma=<mã>` — mã là MÃ GIỚI THIỆU, không phải mã hoá đơn → giữ trong bộ nhớ phiên cho ô ở màn đăng ký, xoá khỏi địa chỉ, không đi Ưu đãi.
 function docVaXoaMaTrenDiaChi() {
-  if (/^\/moi\/?$/i.test(window.location.pathname)) {
+  if (laDuongMoi(window.location.pathname)) {
     datMaGioiThieu(docMaLinkMoi(window.location.pathname, window.location.search));
     window.history.replaceState(window.history.state, '', '/moi' + boMaKhoiDiaChi(window.location.search) + window.location.hash);
     return '';
