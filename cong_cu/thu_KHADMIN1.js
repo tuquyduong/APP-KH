@@ -239,17 +239,17 @@ const HEX = 'a'.repeat(64);
     k('D3 chữ thiếu chip {biến} → không hợp lệ', !ND.hopLe(coBien, coBien.macDinh.replace(`{${b}}`, '')));
     k('D3 chữ thừa chip {lạ} → không hợp lệ', !ND.hopLe(coBien, coBien.macDinh + ' {la}'));
     k('D3 dấu cách đầu / cuối là chữ hợp lệ (không cắt)', ND.hopLe(m('home.feat'), '  Món nổi bật  '));
-    k('F2 danh sách có hai dòng giống hệt → không hợp lệ (mọi danh sách)', !ND.hopLe(m('home.feat.mon'), [{ ma: 'A' }, { ma: 'A' }]) && ND.hopLe(m('home.feat.mon'), [{ ma: 'A' }, { ma: 'B' }]));
-    ND.datBanNoiDung({ so_ban: 5, gia_tri: { 'home.feat.mon': [{ ma: 'A' }, { ma: 'A' }] } });
-    k('F2 bản cập nhật có dòng trùng → khách dùng macDinh của mục đó', JSON.stringify(ND.ndDs('home.feat.mon')) === JSON.stringify(m('home.feat.mon').macDinh));
+    k('F2 danh sách có hai dòng giống hệt → không hợp lệ (mọi danh sách)', !ND.hopLe(m('home.banChay'), [{ ma: 'A' }, { ma: 'A' }]) && ND.hopLe(m('home.banChay'), [{ ma: 'A' }, { ma: 'B' }]));
+    ND.datBanNoiDung({ so_ban: 5, gia_tri: { 'home.banChay': [{ ma: 'A' }, { ma: 'A' }] } });
+    k('F2 bản cập nhật có dòng trùng → khách dùng macDinh của mục đó', JSON.stringify(ND.ndDs('home.banChay')) === JSON.stringify(m('home.banChay').macDinh));
     k('F2 toàn bộ danh mục vẫn hợp lệ (kiemDanhMuc rỗng)', ND.kiemDanhMuc(DM).length === 0, ND.kiemDanhMuc(DM).slice(0, 3).join(' | '));
     // lớp nháp
     ND.datBanNoiDung({ so_ban: 5, gia_tri: { 'home.feat': 'Bản chạy' } });
     k('D4 nd.js có lớp nháp datLopNhap', typeof ND.datLopNhap === 'function');
     if (typeof ND.datLopNhap === 'function') {
       const p0 = ND.phienNoiDung();
-      ND.datLopNhap({ 'home.feat': 'Nháp đang gõ', 'home.feat.mon': [{ ma: 'X' }, { ma: 'X' }] });
-      k('D4 lớp nháp: nháp → bản đang chạy → macDinh; nháp sai luật bị bỏ; báo người nghe vẽ lại', ND.nd('home.feat') === 'Nháp đang gõ' && ND.ndDs('home.feat.mon').length === 0 && ND.phienNoiDung() > p0);
+      ND.datLopNhap({ 'home.feat': 'Nháp đang gõ', 'home.banChay': [{ ma: 'X' }, { ma: 'X' }] });
+      k('D4 lớp nháp: nháp → bản đang chạy → macDinh; nháp sai luật bị bỏ; báo người nghe vẽ lại', ND.nd('home.feat') === 'Nháp đang gõ' && ND.ndDs('home.banChay').length === 0 && ND.phienNoiDung() > p0);
       ND.datLopNhap(null);
       k('D4 bỏ lớp nháp → về bản đang chạy', ND.nd('home.feat') === 'Bản chạy');
     }
