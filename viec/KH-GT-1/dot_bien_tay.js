@@ -25,6 +25,7 @@ const DS = [
   ['VS-HUY-CHIA-SE-VAN-SAO-CHEP', [[MB, "if (e && e.name === 'AbortError') return 'huy'; ", '']]],
   ['VS-VOUCHER-CU-NHAT', [[L, 'so(v) > so(tot)', 'so(v) < so(tot)']]],
   ['VS-CHON-VOUCHER-KHONG-XET-NGUON', [[L, 'const co = tuMoi.length ? tuMoi : moi;', 'const co = moi;']]],
+  ['VS-HOI-VI-LAY-CA-VOUCHER-DA-DUNG', [[DN, 'layVoucher(false).then', 'layVoucher(true).then']]],
   ['VS-LINK-MOI-KHONG-CHUAN-HOA-HOA', [[L, 'chuanHoaMaGioiThieu(new URLSearchParams(String(tim || \'\')).get(\'ma\') || \'\')', 'new URLSearchParams(String(tim || \'\')).get(\'ma\') || \'\'']]],
 ];
 const TRINH_DUYET = [
