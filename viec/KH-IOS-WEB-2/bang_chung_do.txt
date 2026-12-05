@@ -45,9 +45,10 @@ Phần 1 — hàm thuần, đọc nguồn, danh mục, bản dựng Vite
 Phần 2 — App thật trong Chromium
   BỎ QUA: KHONG_TRINH_DUYET=1 — các ca trong trình duyệt không chạy ở đây
 9 đạt · 37 hỏng
+(Sau vòng sửa 1 của /ra-soat bài thử có thêm 1 ca ở phần 1 — C1 veBuoc1 — và siết hai ca; chạy lại trên gốc aa1cd74: 9 đạt · 38 hỏng, cùng 9 ca xanh sẵn như trên.)
 
 == Phần trình duyệt (máy làm việc, Chromium + Playwright) — trên code ĐÃ VÁ ==
-node cong_cu/thu_KHIOSWEB2.js → 283 đạt · 0 hỏng (46 ca phần 1 + 237 ca phần 2: đăng ký 360/390/430, trang chính sách 360/390/430/768, Hỗ trợ, màn đồng ý khách cũ ×4 cỡ, xoá tài khoản)
+node cong_cu/thu_KHIOSWEB2.js → 307 đạt · 0 hỏng (47 ca phần 1 + 260 ca phần 2: đăng ký 360/390/430/768, trang chính sách 360/390/430/768, Hỗ trợ, màn đồng ý khách cũ ×4 cỡ + màn thấp chữ to, xoá tài khoản + 404 trang máy chủ + POS thiếu da_xoa)
 Trên gốc phần trình duyệt không chạy được (thiếu trang / ô / cửa) — mọi ca bấm vào màn mới đều hết giờ.
 
 == Bài thử cũ sửa (phần trình duyệt, đã duyệt Q1) — số ca KHÔNG đổi khi KHONG_TRINH_DUYET=1, nên xanh ở cả hai cây ==
@@ -55,7 +56,7 @@ thu_KHMK1  : gốc 21 đạt · 0 hỏng ; đã vá 21 đạt · 0 hỏng   (có
 thu_KHUI3b : gốc 59 đạt · 0 hỏng ; đã vá 59 đạt · 0 hỏng   (có trình duyệt, đã vá: 176 đạt · 0 hỏng)
 thu_KHND3c : gốc 43 đạt · 0 hỏng ; đã vá 43 đạt · 0 hỏng   (có trình duyệt, đã vá: 80 đạt · 0 hỏng)
 
-SỐ CA thu_KHIOSWEB2: 46
-SỐ CA thu_KHMK1: 21
-SỐ CA thu_KHUI3b: 59
-SỐ CA thu_KHND3c: 43
+SỐ CA cong_cu/thu_KHIOSWEB2.js: 47
+SỐ CA cong_cu/thu_KHMK1.js: 21
+SỐ CA cong_cu/thu_KHUI3b.js: 59
+SỐ CA cong_cu/thu_KHND3c.js: 43
