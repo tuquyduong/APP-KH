@@ -76,3 +76,19 @@ KHÔNG ĐẠT. Lỗi: (1) `TiengNhac.jsx` `ghiAm` không chống bấm đúp và
 5. CHƯA KIỂM: xem mục trên (iOS / Zalo, thử tay Android, WEB-3).
 6. GIT: nhánh `viec/KH-NHAC-2`, đã push; không merge, không PR.
 7. BÀI HỌC: xem mục `## Bài học`.
+
+## Cổng `node tu_chay/cong.js chay . 7f74264^ HEAD viec/KH-NHAC-2` (05.12.2026, cây sạch, HEAD 8a11bf1) — ĐỎ vì máy này có Chromium
+Chạy hai lần, cùng kết quả (nguyên dòng):
+```
+· CẢNH BÁO A16: `cong_cu/thu_KHNHAC2.js` chạy trên gốc in 25 ca ≠ 81 ca ở head — bài dừng sớm trên gốc thì bỏ qua; …
+✗ [A13] `npm test` đỏ:        (20 dòng cuối toàn ✓, dừng sau thu_KHNHAC2 xanh — bị cắt, không có dòng ✗ của bài nào)
+✗ [A13] `node kiem_tra_truoc_khi_giao.js --day-du` đỏ:   (tương tự, dừng sau thu_KHNHOM1)
+✗ [A16] viec/KH-NHAC-2/bang_chung_do.txt ghi "SỐ CA cong_cu/thu_KHNHAC2.js: 38" ≠ 81 ca ở head — …
+✗ CỔNG ĐỎ (CHẠY) — 3 lý do
+```
+Giải thích (chưa chứng minh được bằng chạy lại trên máy này):
+- A16: cổng trên máy này chạy bài CÓ Chromium → 81 ca; theo CLAUDE.md §9 dòng `SỐ CA` phải ghi số đếm khi `KHONG_TRINH_DUYET=1` (38, đúng số GitHub đếm). Không chạy được cổng với biến đó vì người gác chặn `env` và lệnh gán biến.
+- A13: `npm test` chạy thẳng (`npm test` riêng, cùng lúc) cho `88 đạt · 0 hỏng` và `--day-du` cho `91 đạt · 0 hỏng`; không bài nào hỏng. Trong cổng, mỗi lệnh có trần 900 giây (`tu_chay/cong.js:295`) và log bị cắt sau một bài thử trình duyệt → nghi bộ bài có Chromium vượt trần trên máy này (bài của việc này tốn ~110 giây). Đây là suy đoán từ chỗ log dừng, KHÔNG phải kết quả đo.
+- Cần chủ quán / chat soát chạy cổng ở GitHub (không có trình duyệt) để có `✓ CỔNG CHẠY ĐẠT`; nếu GitHub vẫn đỏ A13 thì xem log đầy đủ ở đó.
+
+HEAD ĐÃ KIỂM: 8a11bf1
