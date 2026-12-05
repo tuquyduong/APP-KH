@@ -3,15 +3,16 @@ KH-VI-2b — bằng chứng ĐỎ trên code gốc (commit 5a30779, chưa sửa 
 == Gốc, KHONG_TRINH_DUYET=1 (đúng cách cổng GitHub chạy) ==
   ✗ A1 docBaoGia.quaDung / docDatDon.traQua / docDon.traQua (9 ca: 20000, 0 + thiếu, kiểu lạ) — undefined
   ✗ A1 docSoQua; ✗ A1 Chi tiết đơn dùng docSoQua
-  ✗ A4 canTuPos có dòng GET /don/:ma don.tra_qua_chao_mung
   ✗ A5 danh mục 3 khoá mới (tt.qua.tra, vt.qua.daTra, hien.don.qua); chữ mặc định; công tắc bật sẵn; manNhom gắn 3 màn; ba màn đọc qua danh mục
-  2 đạt · 17 hỏng
+  2 đạt · 16 hỏng
 
 == Gốc, có Chromium (máy làm việc) ==
-  60 đạt · 25 hỏng   (thêm các ca Thanh toán / Theo dõi đơn / Chi tiết đơn: không có dòng quà)
+  60 đạt · 24 hỏng   (thêm các ca Thanh toán / Theo dõi đơn / Chi tiết đơn: không có dòng quà)
 
 == Sau khi sửa ==
-  KHONG_TRINH_DUYET=1: 19 đạt · 0 hỏng
-  Có Chromium: 85 đạt · 0 hỏng
+  KHONG_TRINH_DUYET=1: 18 đạt · 0 hỏng
+  Có Chromium: 84 đạt · 0 hỏng
 
-SỐ CA thu_KHVI2b: 19
+(A4 canTuPos không làm: thu_KHMUA1b A2 chặn — xem trang_thai.md › Câu hỏi 2.)
+
+SỐ CA thu_KHVI2b: 18
