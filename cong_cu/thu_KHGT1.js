@@ -320,6 +320,16 @@ async function trinhDuyet(pw) {
     await t.reload(); await t.waitForSelector('#login');
     k('B1 tải lại ở màn Chào mừng → màn Đăng nhập (chưa đăng nhập), KHÔNG token mồ côi trong máy, không rơi vào App như đã đăng nhập', (await khoaToken(t)) === 0 && (await t.locator('#login').count()) === 1, `${await khoaToken(t)}`);
   });
+  for (const [tenCa, chi, dich] of [['menu', 1, '/menu'], ['taikhoan', 4, '/taikhoan']]) {
+    them(`chao-mung-roi-bang-tab-${tenCa}-390`, { dn: false }, { moi: true, vc: [VC] }, async ({ t, M }) => { // thanh tab dưới vẫn hiện ở màn Chào mừng → chạm tab = rời màn: tài khoản ĐÃ tạo, phải được đăng nhập (không mất phiên, không về Đăng nhập)
+      await mo(t, '/moi?ma=ab12cd'); await t.waitForSelector('#login');
+      await hoanTatDangKy(t); await chaoMungXong(t, M);
+      await t.locator('.tabbar .tab').nth(chi).click();
+      await doi(t, async () => (await t.locator('#login').count()) === 0 && duong(t) === dich);
+      k(`B9 chạm tab "${tenCa}" ở màn Chào mừng → tới ${dich}, KHÔNG còn màn Đăng nhập (đã đăng nhập, không bị đẩy về Đăng nhập)`, duong(t) === dich && (await t.locator('#login').count()) === 0, duong(t));
+      k(`B9 phiên của tài khoản vừa tạo được LƯU (có khoá token trong máy) — không mất phiên`, (await khoaToken(t)) >= 1, `${await khoaToken(t)}`);
+    });
+  }
   them('chao-mung-nguon-390', { dn: false }, { moi: true, vc: [{ ...VC, id: 40, code: 'DOI1', mo_ta: 'Giảm 3% — đổi điểm', nguon: 'doi_diem' }, { ...VC, id: 8, code: 'GT1', mo_ta: 'Giảm 7.000đ — quà chào mừng', nguon: 'gioi_thieu' }] }, async ({ t, M }) => {
     await mo(t, '/moi?ma=ab12cd'); await t.waitForSelector('#login');
     await hoanTatDangKy(t); await chaoMungXong(t, M);
