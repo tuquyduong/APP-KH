@@ -22,14 +22,17 @@ const DS = [
   ['VS-BAO-LOI-KHI-404', [[T, "if (e.code === 'KHONG_TIM_THAY') datMoi(null); else datLoi(e.message);", "if (e.code === 'KHONG_TIM_THAY') datLoi(e.message); else datLoi(e.message);"]]],
   ['VS-DA-DANH-GIA-SAI-DUONG', [[A, "goi('POST', '/danh-gia/da-danh-gia')", "goi('POST', '/danh-gia/da')"]]],
   ['VS-CAU-MOI-KHONG-KHOA-POS', [[ND, "'POS › Đánh giá'", "'POS › Cài đặt'"]]],
+  ['VS-POPUP-CHAN-VAN-GOI-POS', [[T, 'if (moLink && !sua && !tab) { datLoi(true); return; }', 'if (moLink && !sua && !tab) { datLoi(true); }']]],
+  ['VS-CAU-MOI-KHONG-CHUOI', [[T, "typeof moi.cau_moi === 'string' && moi.cau_moi && <div", 'moi.cau_moi && <div']]],
   ['BV-THE-KHONG-THEO-CONG-TAT', [[TK, "{ndHien('hien.tk.danhGia') && <TheDanhGia />}", '<TheDanhGia />']]],
   ['BV-KIEMKHOP-KHONG-GOI-GET', [[KK, ", 'GET /danh-gia': layDanhGia", '']]],
 ];
 const TRINH_DUYET = [
   ['VS-HIEN-KHI-MOI-NULL', [[T, "if (!huy && r && r.moi && typeof r.moi === 'object') datMoi(r.moi);", 'if (!huy && r) datMoi(r.moi || {});']]],
   ['BV-DA-DANH-GIA-KHONG-AN-THE', [[T, 'if (!moLink) datMoi(null);', 'if (!moLink) datLoi("");']]],
-  ['VS-KHONG-DONG-TAB-KHI-LINK-SAI', [[T, 'else { tab.dong(); datLoi(true); }', 'else { datLoi(true); }']]],
-  ['VS-THE-BIEN-MAT-SAU-KHI-MO', [[T, 'else if (linkGoogleHopLe(r && r.link)) tab.mo(r.link);', 'else if (linkGoogleHopLe(r && r.link)) { tab.mo(r.link); datMoi(null); }']]],
+  ['VS-KHONG-DONG-TAB-KHI-LINK-SAI', [[T, 'else { if (tab) tab.dong(); datLoi(true); }', 'else { datLoi(true); }']]],
+  ['VS-THE-BIEN-MAT-SAU-KHI-MO', [[T, 'else if (tab && linkGoogleHopLe(r && r.link)) tab.mo(r.link);', 'else if (tab && linkGoogleHopLe(r && r.link)) { tab.mo(r.link); datMoi(null); }']]],
+  ['VS-POPUP-CHAN-NHUNG-VAN-BAM', [[T, 'if (!tab) return null;', 'if (!tab) return { mo() {}, dong() {} };']]],
   ['VS-KHOA-NUT-KHONG-MO-LAI', [[T, '    datDang(false);\n  };', '  };']]],
   ['BV-KHONG-DONG-TAB-KHI-LOI', [[T, '      if (tab) tab.dong();\n      if (e.code', '      if (e.code']]],
 ];

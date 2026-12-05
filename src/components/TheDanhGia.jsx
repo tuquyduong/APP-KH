@@ -15,10 +15,8 @@ export const linkGoogleHopLe = (link) => typeof link === 'string' && LINK_DUOC_M
  *  MỘT chỗ: App iPhone dùng cầu nối `moNgoai` (KH-IOS-WEB-1) → thay thân hàm này khi `src/iphone.js` có. */
 function moTabNgoai() {
   const tab = window.open('', '_blank');
-  return {
-    mo: (link) => { if (tab) { tab.opener = null; tab.location.href = link; } else window.open(link, '_blank', 'noopener'); },
-    dong: () => { if (tab) tab.close(); },
-  };
+  if (!tab) return null; // trình duyệt / WebView chặn cửa sổ → người gọi báo lỗi, KHÔNG ghi "đã mở" lên POS
+  return { mo: (link) => { tab.opener = null; tab.location.href = link; }, dong: () => tab.close() };
 }
 
 /** Phần vẽ (thuần): `loi` = chữ lỗi của POS, hoặc `true` = liên kết không mở được. */
@@ -27,7 +25,7 @@ export function TheDanhGiaHien({ moi, dang, loi, khiMo, khiDa }) {
     <>
       <Chu k="tk.danhGia.tieuDe" as="div" className="acc-g" />
       <div className="order-card dg-the">
-        {moi.cau_moi && <div className="items" {...ndDau('tk.danhGia.cau')}>{moi.cau_moi}</div>}
+        {typeof moi.cau_moi === 'string' && moi.cau_moi && <div className="items" {...ndDau('tk.danhGia.cau')}>{moi.cau_moi}</div>}
         <Chu k="tk.danhGia.nut" as="button" type="button" className={`checkout-btn giua${dang ? ' btn-disabled' : ''}`} disabled={dang} onClick={khiMo} />
         {loi && <div className="nt-state" role="alert">{loi === true ? <span {...ndDau('tk.danhGia.loiLink')}>{nd('tk.danhGia.loiLink')}</span> : loi}</div>}
         <Chu k="tk.danhGia.da" as="div" className="acc-out" {...bam(khiDa)} />
@@ -51,13 +49,15 @@ export default function TheDanhGia() {
   // `moLink`: true = nút "Đánh giá" (mở link POS trả ra); false = nút "Tôi đã đánh giá" (ẩn thẻ). 404 KHONG_TIM_THAY = POS tắt / hết lời mời → ẩn thẻ, không báo lỗi.
   const gui = async (moLink) => {
     if (dang) return;
-    const tab = moLink && !dangCheDoSua() ? moTabNgoai() : null;
+    const sua = dangCheDoSua(); // Chế độ sửa: không mở tab, để goiThat chặn POST (423) và báo
+    const tab = moLink && !sua ? moTabNgoai() : null;
+    if (moLink && !sua && !tab) { datLoi(true); return; }
     datDang(true); datLoi('');
     try {
       const r = await (moLink ? moDanhGia() : daDanhGia());
       if (!moLink) datMoi(null);
-      else if (linkGoogleHopLe(r && r.link)) tab.mo(r.link);
-      else { tab.dong(); datLoi(true); }
+      else if (tab && linkGoogleHopLe(r && r.link)) tab.mo(r.link);
+      else { if (tab) tab.dong(); datLoi(true); }
     } catch (e) {
       if (tab) tab.dong();
       if (e.code === 'KHONG_TIM_THAY') datMoi(null); else datLoi(e.message);

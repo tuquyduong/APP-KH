@@ -64,6 +64,8 @@ async function dungThe() {
     return [h.includes('Cảm ơn bạn đã ghé Tứ Quý Đường! Mời bạn chấm sao cho quán nhé &lt;b&gt;&amp;&lt;/b&gt;') && /<button[^>]*>Đánh giá trên Google<\/button>/.test(h) && t.includes('Tôi đã đánh giá') && !/<b>/.test(h), t.slice(0, 200)];
   });
   await thu('A2 thẻ: cau_moi rỗng / thiếu → không dựng dòng câu (vẫn đủ hai nút)', () => [[{ ...MOI, cau_moi: '' }, { ...MOI, cau_moi: undefined }].every((moi) => { const h = ve({ moi }); return !/class="items"/.test(h) && /Đánh giá trên Google/.test(h) && /Tôi đã đánh giá/.test(h); })]);
+  await thu('A2 thẻ: cau_moi không phải chuỗi (số / đối tượng / mảng) → không dựng dòng câu, KHÔNG ném lỗi (không làm sập Tài khoản)', () => [[42, {}, [1], true].every((cau_moi) => { const h = ve({ moi: { ...MOI, cau_moi } }); return !/class="items"/.test(h) && /Đánh giá trên Google/.test(h); })]);
+  k('A2 popup bị chặn (window.open trả null) → moTabNgoai trả null, bấm báo lỗi NGAY và KHÔNG gọi POST /mo (không ghi "đã mở" khi không mở được); không mở link sau await', /if \(!tab\) return null/.test(the) && /moLink && !sua && !tab\) \{ datLoi\(true\); return; \}/.test(the) && !/window\.open\(link/.test(the));
   await thu('A2 thẻ: da_mo true vẫn đủ thẻ (Google không báo đã đánh giá — thẻ còn)', () => [/Đánh giá trên Google/.test(ve({ moi: { ...MOI, da_mo: true } }))]);
   await thu('A2 thẻ: lỗi chữ → hộp nt-state role=alert; lỗi link (true) → câu tk.danhGia.loiLink; không lỗi → không hộp', () => {
     const a = ve({ loi: 'Mạng chập chờn' }), b = ve({ loi: true }), c = ve({});
@@ -183,6 +185,15 @@ async function trinhDuyet(pw) {
     const [tab] = await Promise.all([ctx.waitForEvent('page'), nutChinh(t).click()]);
     await doi(t, async () => tab.isClosed());
     k('A2 (2) POS trả link lạ → KHÔNG mở: tab trống đóng, không yêu cầu nào tới host lạ, hiện lời báo, thẻ còn', tab.isClosed() && P.ngoai.length === 0 && (await co(t)) === 1 && (await doi(t, async () => (await t.locator('#account .dg-the .nt-state').count()) === 1)), JSON.stringify(P.ngoai));
+  });
+  them('popup-chan', { gio: [] }, async ({ t, ctx }) => {
+    const P = await giaPos(ctx, { moi: MOI });
+    await ctx.addInitScript(() => { window.open = () => null; }); // WebView / Zalo chặn cửa sổ
+    await vaoTk(t);
+    await nutChinh(t).click();
+    k('A2 (2) cửa sổ bị chặn → hiện lời báo, thẻ còn, KHÔNG gọi POST /mo (POS không ghi "đã mở")', (await doi(t, async () => (await t.locator('#account .dg-the .nt-state').count()) === 1)) && (await co(t)) === 1 && P.mo === 0 && !P.tab.length);
+    await t.waitForTimeout(400);
+    k('K5 sau lời báo nút vẫn bấm lại được (không kẹt khoá)', await nutChinh(t).isEnabled());
   });
   them('mo-404', { gio: [] }, async ({ t, ctx }) => {
     const P = await giaPos(ctx, { moi: MOI, mo: KHONG('KHONG_TIM_THAY') });
