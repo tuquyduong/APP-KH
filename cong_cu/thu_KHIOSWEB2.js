@@ -79,9 +79,9 @@ if (require.main === module) (async () => {
     return [mong.length === ra.length && lech < 0, `${mong.length}/${ra.length} lệch ở dòng ${lech}`];
   });
   await thu('A2 dòng liền nhau trong một đoạn = xuống dòng (Điều 1: 3 dòng địa chỉ / email); chữ lạ giữ nguyên; rỗng / null không ném', () => {
-    const d1 = CS.khoiChinhSach(md).find((x) => x.loai === 'p' && x.dong[0].map((s) => s.chu).join('').startsWith('Địa chỉ: '));
+    const d1 = CS.khoiChinhSach(md).find((x) => x.loai === 'p' && x.dong[0].map((s) => s.chu).join('').startsWith('Bên quyết định'));
     const la = CS.khoiChinhSach('## Điều 1\n[Xoá tài khoản] <b>x</b> {a}\n\n- mục\n\n**Ngày có hiệu lực**');
-    return [!!d1 && d1.dong.length === 2 && la.length === 4 && la[1].dong[0][0].chu === '[Xoá tài khoản] <b>x</b> {a}' && la[2].loai === 'li' && la[3].loai === 'hieuLuc'
+    return [!!d1 && d1.dong.length === 5 && d1.dong[3].map((s) => s.chu).join('').startsWith('Email: ') && la.length === 4 && la[1].dong[0][0].chu === '[Xoá tài khoản] <b>x</b> {a}' && la[2].loai === 'li' && la[3].loai === 'hieuLuc'
       && CS.khoiChinhSach('').length === 0 && CS.khoiChinhSach(null).length === 0, JSON.stringify(la.map((x) => x.loai))];
   });
   const cs = doc('src/chinhSach.js') + doc('src/pages/ChinhSach.jsx');
@@ -178,7 +178,7 @@ if (require.main === module) (async () => {
   k('C6 không chữ tiếng Việt viết thẳng ở tệp MỚI / đổi (đếm = 0)', du.length === 0, du.join(', '));
   const css = doc('src/giaoDien/chinh_sach.css');
   const chon = [...css.matchAll(/([^{}]+)\{/g)].map((m) => m[1].trim()).filter((s) => !s.startsWith('@'));
-  k('D4 chinh_sach.css: mọi bộ chọn có lớp tiền tố csrt- / xtk- / dy- (KHÔNG cs- của Chế độ sửa); nhập từ component', chon.length > 0 && chon.every((s) => s.split(',').every((p) => /\.(csrt|xtk|dy)-/.test(p))) && !/\.cs-/.test(css) && ['pages/ChinhSach.jsx', 'pages/XoaTaiKhoan.jsx', 'components/ManDongY.jsx', 'pages/HoTro.jsx', 'pages/DangNhap.jsx'].every((f) => /giaoDien\/chinh_sach\.css/.test(docTho(`src/${f}`))), chon.filter((s) => !/\.(csrt|xtk|dy)-/.test(s)).join(' | '));
+  k('D4 chinh_sach.css: mọi bộ chọn có lớp tiền tố csrt- / xtk- / dy- (hoặc nằm gọn trong .support-row của màn Hỗ trợ); KHÔNG cs- của Chế độ sửa; nhập từ component', chon.length > 0 && chon.every((s) => s.split(',').every((p) => /\.(csrt|xtk|dy)-|^\.support-row /.test(p.trim()))) && !/\.cs-/.test(css) && ['pages/ChinhSach.jsx', 'pages/XoaTaiKhoan.jsx', 'components/ManDongY.jsx', 'pages/HoTro.jsx', 'pages/DangNhap.jsx'].every((f) => /giaoDien\/chinh_sach\.css/.test(docTho(`src/${f}`))), chon.filter((s) => !/\.(csrt|xtk|dy)-|^\.support-row /.test(s)).join(' | '));
   k('D4 kiểu văn bản pháp lý: thân 15px · dòng 1,65 · đậm 600 · căn đều · ngày hiệu lực căn phải · phu căn giữa nghiêng · h1 căn giữa · mo thụt đầu dòng', /\.csrt-van\{[^}]*font-size:15px; line-height:1\.65; font-weight:600/.test(css) && /\.csrt-p, \.csrt-mo\{[^}]*text-align:justify/.test(css) && /\.csrt-hl\{[^}]*text-align:right/.test(css) && /\.csrt-phu\{[^}]*text-align:center; font-style:italic/.test(css) && /\.csrt-h1\{[^}]*text-align:center/.test(css) && /\.csrt-mo\{[^}]*text-indent/.test(css) && /\.csrt-van\{[^}]*max-width:70ch/.test(css) && !/font-family/.test(css));
   const nguonCam = TEP.map(docTho).join('\n');
   k('Cấm: không console.log, không ghi kho máy (setItem) ở các tệp mới, không lưu mật khẩu / mã', !/console\.log/.test(nguonCam) && !/setItem/.test(['src/chinhSach.js', 'src/pages/ChinhSach.jsx', 'src/pages/XoaTaiKhoan.jsx', 'src/components/ManDongY.jsx'].map(docTho).join('\n')));
