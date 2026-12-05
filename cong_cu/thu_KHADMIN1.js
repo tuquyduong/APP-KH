@@ -599,7 +599,8 @@ async function trinhDuyet(pw) {
         await t.locator(`[data-bang-sua="${m.khoa}"] .cs-undo:has-text("${QT.qt('themDong')}")`).click();
         await t.locator(`[data-bang-sua="${m.khoa}"] .cs-undo:has-text("${QT.qt('themDong')}")`).click();
         const o2 = t.locator(`[data-bang-sua="${m.khoa}"] .cs-dong input.cs-in`);
-        await o2.nth(0).fill('TLB'); await o2.nth(1).fill('TLB');
+        const nT = Object.keys(m.truong || {}).length || 1; // ô đầu của dòng 2 nằm sau nT ô của dòng 1 (danh sách nhiều trường, vd guide.ds — KH-ND-2)
+        await o2.nth(0).fill('TLB'); await o2.nth(nT).fill('TLB');
         k(`F2/D3 danh sách ${m.khoa}: hai dòng trùng → Lưu mờ + "hai dòng giống hệt"`, (await t.locator(`[data-bang-sua="${m.khoa}"] .cs-next`).isDisabled()) && /giống hệt/.test(await chu(t, `[data-bang-sua="${m.khoa}"]`)));
       }
       await t.click(`[data-bang-sua="${m.khoa}"] .cs-h button`);
@@ -736,7 +737,7 @@ async function trinhDuyet(pw) {
     k('E1 danh sách mọi bản (mới trước): số, lúc, người, tóm tắt, "đang chạy", "từ bản X"', n === K.ban.length && /đang chạy/.test(await chu(t, `[data-ban="${K.dangChay}"]`)) && /Chủ quán Linh/.test(await chu(t, '#qt-lich-su')), n);
     await anh(t, '390_lich_su');
     await t.locator('[data-ban="1"] .cs-hi').click(); await t.locator('#qt-mot-ban').waitFor();
-    k('E2 "Xem" bản 1: các mục đã sửa (tên tiếng Việt + giá trị)', /Banner Hôm nay: tiêu đề mặc định/.test(await chu(t, '#qt-mot-ban')) || /Món nổi bật/.test(await chu(t, '#qt-mot-ban')));
+    k('E2 "Xem" bản 1: các mục đã sửa (tên tiếng Việt + giá trị)', /Banner Hôm nay: tiêu đề mặc định/.test(await chu(t, '#qt-mot-ban')) || /Món nổi bật|Bán chạy \| Ưu đãi/.test(await chu(t, '#qt-mot-ban')));
     await t.click(`#qt-mot-ban button:has-text("${QT.qt('lsSo')}")`);
     k('E2 "So với bản đang chạy": mục khác cũ ↔ mới', await doi(t, async () => (await t.locator('#qt-mot-ban [data-khac="today.t"]').count()) === 1 && /Chào mùa đông/.test(await chu(t, '#qt-mot-ban [data-khac="today.t"] del'))));
     const [tai] = await Promise.all([t.waitForEvent('download'), t.click(`#qt-mot-ban button:has-text("${QT.qt('lsTai')}")`)]);
