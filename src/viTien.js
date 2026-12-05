@@ -13,7 +13,7 @@ export function goiNapDs(dl) {
   return ds.filter((g) => g && soNguyen(g.ma) && g.ma >= 1 && chuoi(g.ten) && soNguyen(g.tra) && soNguyen(g.vao)).map((g) => ({ ma: g.ma, ten: chuoi(g.ten), tra: g.tra, vao: g.vao }));
 }
 
-const NHAN = { nap: 'vt.loai.nap', tra_don: 'vt.loai.tra_don', hoan_don: 'vt.loai.hoan_don', dieu_chinh: 'vt.loai.dieu_chinh' };
+const NHAN = { nap: 'vt.loai.nap', tra_don: 'vt.loai.tra_don', hoan_don: 'vt.loai.hoan_don', dieu_chinh: 'vt.loai.dieu_chinh', gift_card: 'vt.loai.gift_card' };
 /** Loại dòng /vi → KHOÁ chữ tên dòng (danh mục nội dung); loại lạ (vd qua_chao_mung của QUA-1) → null: màn hiện nguyên `ghi_chu` POS làm tên. */
 export const nhanLoaiVi = (loai) => NHAN[loai] || null;
 
@@ -35,4 +35,58 @@ export function gioNgayVi(s) {
 export function dongNapCuaDon(dl, ma) {
   const ds = dl && Array.isArray(dl.data) ? dl.data.map(dongVi).filter(Boolean) : [];
   return ds.find((d) => d.loai === 'nap' && d.maDon !== null && d.maDon === String(ma)) || null;
+}
+
+// ───── Thẻ quà tặng (KH-QUA-1, bản hẹn POS QUA-TANG-1 — thư 04.12 mục 1.3a). App KHÔNG tính tiền: khach_tra, vao_tk, menh_gia, so_du_vi NGUYÊN POS. ─────
+const coMa = (m) => (soNguyen(m) && m >= 1) || /^[\w-]{1,40}$/.test(chuoi(m));
+
+/** GET /gift-card → [{ ma, ten, tra (= khach_tra), vao (= vao_tk) }] đúng thứ tự POS (cùng dạng gói nạp — Thanh toán dùng chung khối); bỏ dòng hỏng. */
+export function menhGiaDs(dl) {
+  const ds = dl && Array.isArray(dl.menh_gia) ? dl.menh_gia : [];
+  return ds.filter((g) => g && coMa(g.ma) && chuoi(g.ten) && soNguyen(g.khach_tra) && soNguyen(g.vao_tk)).map((g) => ({ ma: g.ma, ten: chuoi(g.ten), tra: g.khach_tra, vao: g.vao_tk }));
+}
+
+export const TRANG_THAI_THE = ['chua_nhap', 'da_nhap', 'het_han', 'da_huy'];
+/** GET /gift-card/da-mua → [{ ma (NGUYÊN ma_the — đã che thì giữ che), menhGia, muaLuc, trangThai, hetHan }]; bỏ dòng hỏng. */
+export function docTheDaMua(dl) {
+  const ds = dl && Array.isArray(dl.data) ? dl.data : [];
+  return ds.filter((x) => x && chuoi(x.ma_the) && soNguyen(x.menh_gia)).map((x) => ({
+    ma: chuoi(x.ma_the), menhGia: x.menh_gia, muaLuc: chuoi(x.mua_luc), trangThai: TRANG_THAI_THE.includes(x.trang_thai) ? x.trang_thai : '', hetHan: chuoi(x.het_han_nhap),
+  }));
+}
+
+/** Mã khách gõ / mã trên link: cắt khoảng trắng, giữ nguyên chữ (POS chưa chốt dạng — P3); sai dạng → ''. */
+export function chuanHoaMaQua(s) {
+  const ma = typeof s === 'string' ? s.trim() : '';
+  return /^[A-Za-z0-9-]{4,64}$/.test(ma) ? ma : '';
+}
+
+// Hằng: trong App iPhone `location.origin` là capacitor:// — link chia sẻ luôn trỏ trang thật.
+const GOC_LINK = 'https://tuquyduong.com';
+export const linkNhanQua = (ma) => `${GOC_LINK}/nhanqua?ma=${encodeURIComponent(ma)}`;
+
+/**
+ * Chia sẻ mã thẻ quà (A3, chat App KH duyệt C5): bảng chia sẻ của máy → Sao chép → khách tự chép. Cầu nối iPhone v1 chưa có hàm chia sẻ (chờ cầu nối v2,
+ * sẽ thêm ở src/iphone.js) — KHÔNG gọi window.Capacitor ở đây. Trả 'da_chia' | 'huy' (khách đóng bảng — không sao chép thay) | 'da_chep' | 'tu_chep'.
+ */
+export async function chiaSeQua({ chu, url }, nav = globalThis.navigator) {
+  const n = nav || {};
+  if (typeof n.share === 'function') {
+    try { await n.share({ text: chu, url }); return 'da_chia'; } catch (e) { if (e && e.name === 'AbortError') return 'huy'; }
+  }
+  try { await n.clipboard.writeText(`${chu} ${url}`); return 'da_chep'; } catch { return 'tu_chep'; }
+}
+
+export const MA_LOI_QUA = ['GIFT_KHONG_CO', 'GIFT_DA_NHAP', 'GIFT_HET_HAN', 'QUA_NHIEU_LAN'];
+/**
+ * Kết quả một lần `POST /gift-card/nhap` (`r` trả lời, `e` lỗi, `daChuaRo` = lần trước của CHÍNH khối này với CÙNG mã là "chưa rõ") — phiếu mục 3–4:
+ * { loai: 'xong', vao, soDu } · { loai: 'da_nhan' } (GIFT_DA_NHAP sau lần chưa rõ, hoặc 200 thiếu vao_tk — không ghi số tiền) · { loai: 'chua_ro' }
+ * (mất mạng, 5xx, 4xx không mã, 200 thiếu success — KHÔNG tự gửi lại) · { loai: 'loi', khoa } (4 mã bản hẹn) · { loai: 'loi', chu } (lỗi khác: lời POS).
+ */
+export function ketQuaNhap(r, e, daChuaRo) {
+  if (!e) return r && r.success === true ? (soNguyen(r.vao_tk) ? { loai: 'xong', vao: r.vao_tk, soDu: soNguyen(r.so_du_vi) ? r.so_du_vi : null } : { loai: 'da_nhan' }) : { loai: 'chua_ro' };
+  if (e.code === 'GIFT_DA_NHAP' && daChuaRo) return { loai: 'da_nhan' };
+  if (MA_LOI_QUA.includes(e.code)) return { loai: 'loi', khoa: `gc.loi.${e.code}` };
+  if (!e.status || e.status >= 500 || !e.code) return { loai: 'chua_ro' };
+  return { loai: 'loi', chu: e.message };
 }
