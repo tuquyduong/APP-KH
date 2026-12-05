@@ -27,6 +27,7 @@ export const NHOM_THEO_TRANG = {
   phieuqua: ['Phiếu quà', 'Kho quà (Đổi quà bằng điểm)'],
   taikhoan: ['Tài khoản', 'Hỗ trợ', 'Cài App', 'App iPhone'],
   caiapp: ['Cài App'],
+  moibanbe: ['Mời bạn bè'],
   thongtin: ['Hồ sơ'],
   matkhau: ['Mật khẩu & mã PIN', 'Đăng nhập'],
   donhang: ['Đơn hàng'],

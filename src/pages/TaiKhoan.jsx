@@ -40,7 +40,7 @@ function PhienBanApp() {
   return <div className="care-disclaimer" {...ndDau('ip.phienBan')}>{nd('ip.phienBan', { phienBan: tt.phien_ban_app, goi: String(tt.ma_goi_web).slice(0, 7) })}</div>;
 }
 
-export default function TaiKhoan({ luu, klLuu, moDon, moQR, moHoSo, moHoTro, moTracNghiem, moUuDai, moVi, moMatKhau, dangXuat }) {
+export default function TaiKhoan({ luu, klLuu, moDon, moQR, moHoSo, moHoTro, moTracNghiem, moUuDai, moVi, moMatKhau, moMoiBan, dangXuat }) {
   const tai = dungCua(cuaToi);
   const diem = dungCua(cuaDiem);
   const voucher = dungCua(cuaVoucher);
@@ -69,6 +69,7 @@ export default function TaiKhoan({ luu, klLuu, moDon, moQR, moHoSo, moHoTro, moT
             {ndHien('hien.tk.danhGia') && <TheDanhGia />}
             <Chu k="tk.nhomCuaToi" as="div" className="acc-g" />
             <DongMenu bieuTuong="package" ten="tk.donHang" phu="tk.donHang.phu" chon={moDon} />
+            {moMoiBan && ndHien('hien.tk.moi') && <DongMenu bieuTuong="gift" ten="tk.moi" phu="tk.moi.phu" chon={moMoiBan} />}
             <Chu k="tk.nhomSucKhoe" as="div" className="acc-g" />
             <div className="menu-item acc-it" {...bam(moTracNghiem)}>
               <div className="ic"><img className="en" src={ndAnh('tk.tracNghiem.anh')} width="40" height="40" alt="" {...ndDau('tk.tracNghiem.anh')} /></div>
