@@ -48,6 +48,7 @@ Khách mới thật đăng ký lần đầu được quán tặng tiền vào t�
 - cong_cu/thu_KHVI2.js
 - cong_cu/thu_*.js
 - cong_cu/no_chu_cung.txt
+- src/components/PinBatBuoc.jsx
 
 ## Ngân sách
 ~250 dòng + ~250 dòng thử. **Phương án đơn giản nhất đã xét:** thêm một hàm thuần đọc `qua_chao_mung` + một dòng trong `ViTien.jsx` + một bảng nhỏ; không động vào luồng đặt đơn. Vượt 1,5 lần thì giải thích.
@@ -61,3 +62,10 @@ không
 ## Cấm
 - KHÔNG tự tính tiền quà, không cộng / trừ số dư, không đoán tên trường "trả bằng quà". Không đổi nạp tiền (KH-NAP-1/2). Không sửa `thiet_ke/**`, `CHECKLIST_CODE.md`, `kiem_tra_truoc_khi_giao.js`, `tu_chay/**`, `public/**`, `index.html`; không sửa kho POS.
 - Chỉ push `git push -u origin viec/KH-VI-2`. Không đụng `main`, không merge, không tạo PR.
+
+## Bản 2 (chat App KH, 05.12.2026 11:45 — chủ quán duyệt Câu hỏi 1, 05.12 08:27 "đồng ý")
+**Quyết định:** tài khoản CHỈ có tiền Quà chào mừng thì KHÔNG bắt đặt mã PIN. PIN để giữ tiền khách tự bỏ ra; khách nạp tiền thật thì mới bắt như cũ.
+- `src/components/PinBatBuoc.jsx` (nhánh KHÔNG `sauNap`): điều kiện "số dư > 0" đổi thành "số dư KHÔNG kể quà > 0" = `so_du_vi − (qua_chao_mung?.so_tien ‖ 0) > 0` (hàm thuần trong `src/quaChaoMung.js`, kiểu lạ / thiếu → coi quà = 0 → giữ hành vi cũ). Nhánh `sauNap` (màn "Đã nạp") KHÔNG đổi.
+- Không thêm trường POS. Ca thử: chỉ quà → không mở; quà + tiền nạp → mở; không quà (null) → như cũ; `sauNap` → như cũ. Đột biến ≥ 3 (bỏ trừ quà · trừ quà ở nhánh sauNap · quà thiếu → bắt PIN), mỗi cái ĐỎ, đối chứng XANH.
+- Sửa bài cũ nếu có ca khoá điều kiện cũ (ghi `## Bài thử cũ sửa` vào `trang_thai.md`, chat duyệt khi soát).
+Làm tiếp: `/lam-viec KH-VI-2 tiep`.
