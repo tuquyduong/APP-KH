@@ -59,9 +59,9 @@ export const MENU = [
   kT('mon.thongTin', 'Ảnh, mô tả, công dụng, thành phần, nhu cầu, thể chất của món', 'pos', 'POS › Món (Cài đặt › Sản phẩm › Thông tin món)'),
   {
     khoa: 'mon.chiTiet', man: 'Trang món', ten: 'Giới thiệu dài + video YouTube của từng món', loai: 'danhsach',
-    truong: { ma_mon: 'chu', gioi_thieu: 'chu', youtube: 'chu' }, macDinh: [],
-    goiY: 'Mỗi dòng một món. "ma_mon": mã món POS (unique_id, vd juice_1 — không phải mã in CT1). "gioi_thieu": đoạn giới thiệu hiện dưới thông tin POS ở Trang món (để trống = không hiện). '
-      + '"youtube": link video (youtube.com/watch?v=…, youtu.be/…, youtube.com/shorts/…; video để Công khai hoặc Không công khai). Món không có dòng → Trang món như cũ.',
+    truong: { ma_mon: 'chu', gioi_thieu: 'doan', youtube: 'chu' }, macDinh: [],
+    goiY: 'Mỗi dòng một món. "ma_mon": mã món POS (unique_id, vd juice_1 — không phải mã in CT1). "gioi_thieu": đoạn giới thiệu hiện dưới thông tin POS ở Trang món (để trống = không hiện; xuống dòng được). '
+      + '"youtube": link video (youtube.com/watch?v=…, youtu.be/…, youtube.com/shorts/…, youtube.com/live/…; video để Công khai hoặc Không công khai). Món không có dòng → Trang món như cũ.',
   },
   cT('mon.ghiChu', 'Trang món: tiêu đề ô ghi chú cho quán (và tên đọc cho máy đọc màn hình)', 'Ghi chú cho quán'),
   cT('mon.ghiChuGoiY', 'Trang món: gợi ý trong ô ghi chú', 'VD: ít ngọt hơn…'),
