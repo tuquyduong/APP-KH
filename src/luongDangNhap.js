@@ -37,9 +37,10 @@ export function truongThem(xungHo, diaChi, maGioiThieu) {
 const MA_GT_TOI_DA = 16;
 const GOC_LINK = 'https://tuquyduong.com';
 /** Mã giới thiệu gửi POS: cắt khoảng trắng, IN HOA, tối đa 16 ký tự; không phải chữ → ''. */
-export const chuanHoaMaGioiThieu = (chuoi) => (typeof chuoi === 'string' ? chuoi.trim().toUpperCase().slice(0, MA_GT_TOI_DA) : '');
+export const chuanHoaMaGioiThieu = (chuoi) => (typeof chuoi === 'string' ? chuoi.trim().toUpperCase().slice(0, MA_GT_TOI_DA).trim() : '');
 /** Mã trên link mời `/moi?ma=<mã>` (duongTho = pathname, tim = phần `?…`); đường dẫn khác /moi → '' (đó là mã hoá đơn). */
-export const docMaLinkMoi = (duongTho, tim) => (/^\/moi\/?$/i.test(String(duongTho || '')) ? chuanHoaMaGioiThieu(new URLSearchParams(String(tim || '')).get('ma') || '') : '');
+export const laDuongMoi = (duongTho) => /^\/moi\/?$/i.test(String(duongTho || ''));
+export const docMaLinkMoi = (duongTho, tim) => (laDuongMoi(duongTho) ? chuanHoaMaGioiThieu(new URLSearchParams(String(tim || '')).get('ma') || '') : '');
 // Mã giữ trong BỘ NHỚ PHIÊN (biến của module, không localStorage) từ lúc mở link tới khi đăng ký xong.
 let maGtPhien = '';
 export const datMaGioiThieu = (ma) => { maGtPhien = chuanHoaMaGioiThieu(ma); };
