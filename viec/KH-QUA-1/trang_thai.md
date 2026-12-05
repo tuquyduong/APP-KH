@@ -1,0 +1,24 @@
+# KH-QUA-1 — trạng thái
+
+## Đối chiếu bản chụp (bước 1)
+- Nhánh: `viec/KH-QUA-1` · cây sạch · HEAD `b2beeec` = FETCH_HEAD `b2beeec` (bằng nhau, không kéo).
+- `git log --oneline -3`:
+  ```
+  b2beeec PHIEU: KH-QUA-1
+  1d7f211 TIEN-DO: mo lo 2 theo ban hen POS 04.12 - KH-GIAO-2, KH-VI-2b, KH-GT-1, KH-GOOGLE-1 (Sonnet), KH-QUA-1 (Opus, cho duyet ke hoach); chep thu POS vao thiet_ke/trao_doi; so v88
+  893f502 TIEN-DO: KH-VIDEO-1 (cho, Sonnet) nhung YouTube - chu quan chot 04.12; KH-ND-2 nhap o /admin; KH-GOOGLE-1 het cho POS (v29); KH-DOI-2 phieu ban 2; so v87
+  ```
+
+## Tiến độ
+- 05.12 — Bước 2 (đọc) xong. Bước 3: `ke_hoach.md` viết xong, agent phụ soát: lần 1 CẦN SỬA 5 điểm, đã sửa cả 5 (`ke_hoach.md` mục 8). **DỪNG — chờ duyệt kế hoạch** (phiếu: việc tiền).
+
+## Câu hỏi
+Gom đủ ở `ke_hoach.md` mục 7 (C1–C5 cho chat App KH / chủ quán, P1–P7 cho POS). Chặn:
+- **C1** — Phạm vi thiếu `src/gio.js`, `src/pages/TheoDoiDon.jsx`, `src/pages/Don.jsx`.
+- **C5** — A3 đòi đường cầu nối iPhone, nhưng cầu nối v1 chưa có hàm chia sẻ.
+Các câu khác có mặc định an toàn ghi kèm.
+
+## Phát hiện
+- Cầu nối iPhone v1 (`thiet_ke/HOP_DONG_CAU_NOI_IOS.md` §2) KHÔNG có hàm chia sẻ; `src/iphone.js` chưa có trên nhánh này → "cầu nối nếu có" hiện = không có; App dùng `navigator.share` → Sao chép. Đề xuất kho iPhone thêm hàm `chiaSe({ chu, url })` (plugin `Share`) ở v2.
+- `App.jsx` đọc `?ma=` trên MỌI đường dẫn làm mã hoá đơn và chuyển `/uudai` → link `/nhanqua?ma=` sẽ bị nuốt thành mã bill nếu không tách (kế hoạch mục 2.4 xử lý).
+- Khi KH-IOS-WEB-1 gộp: `khiMoTuLink` (Universal Link) phải đưa `/nhanqua?ma=` qua CÙNG hàm đọc + xoá mã của việc này (không tự đọc `?ma=`).
