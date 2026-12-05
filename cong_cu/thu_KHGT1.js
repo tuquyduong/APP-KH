@@ -303,7 +303,7 @@ async function trinhDuyet(pw) {
   them('chao-mung-khong-ma-390', { dn: false }, { moi: true, vc: [VC] }, async ({ t, M }) => {
     await mo(t, '/dangnhap'); await hoanTatDangKy(t);
     await doi(t, async () => duong(t) === '/trangchu');
-    k('B5 khách mới KHÔNG điền mã → không chào mừng, không hỏi ví voucher, về Trang chủ như cũ', duong(t) === '/trangchu' && (await t.locator('#login .cm').count()) === 0 && !M.goi.some((g) => g.duong === '/voucher'), duong(t));
+    k('B5 khách mới KHÔNG điền mã → không chào mừng, về Trang chủ như bản 1 (ví voucher chỉ do App hỏi như mọi khách đã đăng nhập)', duong(t) === '/trangchu' && (await t.locator('#login .cm').count()) === 0 && xacMinh(M).every((g) => !('ma_gioi_thieu' in g.than)), duong(t));
   });
   them('ma-hoa-don-390', { dn: false }, {}, async ({ t, M }) => { // hồi quy K5: ?ma= trên đường dẫn khác /moi vẫn là mã hoá đơn
     await mo(t, '/trangchu?ma=hd123');
