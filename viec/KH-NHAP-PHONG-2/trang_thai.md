@@ -64,6 +64,7 @@ Kiểm tĩnh kèm theo: mọi luật `font-size` nhắm ô nhập trong `src/gia
 | /kehoach/ngaycannho — người thân | input.tl-in[text] · .tl-in[number] | 16 · 16 | chạm "Thêm" |
 | /kehoach/xeco — xe | input.tl-in[text] ×2 · .tl-in[number] | 16 | chạm "Thêm" |
 | /kehoach/xeco — nhật ký km / km nhanh | input.tl-in[number] (.sheet) · input[number] (.car-km) | 16 · 16 | ô dò |
+| /kehoach/xeco — hạng mục bảo dưỡng (`XeCo.jsx:68, 72, 73`) và nhật ký: việc khác / phí / nơi (`XeCo.jsx:102, 104, 105`) | input.tl-in[text] · .tl-in[number] ×2 · .tl-in[text] · .tl-in[number] · .tl-in[text] | 16 ×6 | cùng lớp `.tl-in` đã đo (ô dò `.sheet .tl-in` và "Thêm" xe = 16) + kiểm tĩnh (luật `.tl-in` 14px (0,1,0) thua luật 16px (1,1,1)) |
 | /kehoach/uongthuoc — thuốc | input.tl-in[text] ×3 | 16 | chạm "Thêm" |
 | /kehoach/vankhan — văn khấn | input[text] ×3 (tín chủ…) · input#vk-nm | 16 | mở tuyến / chạm "Thêm" |
 | /tracnghiem/ketqua — góp ý | textarea.note-in (.card.tcr-sec.tcr-det) | 16 | ô dò |
@@ -83,25 +84,28 @@ Tiện ích theomua / ngayle / saptoi / chuky: không có ô nhập (mở tuyế
 - **Quy tắc nhận máy iOS nay ở 3 chỗ** (agent soát bắt): `src/khungNhin.js` `laMayIOS` (mới), `src/caiApp.js:23` (trong `loaiMay`) và `src/caiApp.js:34` (`laKhungIphone`) — cùng biểu thức
   `/iPhone|iPad|iPod/ || (/Macintosh/ && cảm ứng)`. Không dùng lại được `loaiMay` (Zalo / trình duyệt nhỏ đi nhánh `trinh-duyet-nho` TRƯỚC khi xét iOS — `caiApp.js:21`), sửa `caiApp.js` thì ra ngoài Phạm vi.
   Đề xuất việc sau: `caiApp.js` gọi `laMayIOS` của `khungNhin.js` (hoặc chuyển hàm về một tệp chung) + phép kiểm tĩnh chặn biểu thức `iPhone|iPad|iPod` xuất hiện ở hơn MỘT tệp `src/`.
+- (soát vòng 2) Sau việc này iOS không tự phóng nữa, nên "đang phóng" trên iOS chỉ còn do khách TỰ chụm. Đường rời ô nhập (KH-NHAP-PHONG-1, `src/khungNhin.js` `sauKhiRoiO`) vì thế sẽ
+  thu lại cả phóng CÓ CHỦ Ý: khách chụm để đọc ô địa chỉ, gõ xong rời ô → 300 ms sau màn bật về. Phiếu dặn giữ đường này làm lớp dự phòng nên KHÔNG đổi; chủ quán xem khi thử tay — thấy phiền thì
+  việc sau có thể tắt đường rời ô trên iOS (giữ trên Android).
 - Bước thử tay K4(2) của phiếu nói "Giỏ hàng → ô ghi chú": Giỏ hàng chỉ có ô mã giảm (`src/pages/GioHang.jsx:178`); ghi chú món ở Trang món (`src/pages/TrangMon.jsx:113`). Đã chỉnh trong mục Thử tay dưới đây.
 
 ## Câu hỏi
 - **Khung App iPhone và Zalo / Facebook trên iPhone có thể MẤT chụm phóng** (agent soát nêu; máy không thử được). Safari bỏ qua `maximum-scale` với thao tác chụm (nên phiếu nói "vẫn chụm phóng được"),
-  nhưng khung App iPhone (Capacitor) và trình duyệt trong Zalo / Facebook là WKWebView — mặc định WKWebView TÔN TRỌNG `maximum-scale` (cài đặt `ignoresViewportScaleLimits` mặc định tắt) → ở đó
+  nhưng khung App iPhone (Capacitor), trình duyệt trong Zalo / Facebook / Messenger và Chrome / Firefox / Edge trên iPhone (đều có UA "iPhone" → `laMayIOS` đặt maximum-scale=1) là WKWebView — mặc định WKWebView TÔN TRỌNG `maximum-scale` (cài đặt `ignoresViewportScaleLimits` mặc định tắt) → ở đó
   chạm ô nhập hết tự phóng, nhưng khách cũng KHÔNG chụm phóng được (giống Android nếu đặt). Hợp đồng cầu nối (`thiet_ke/HOP_DONG_CAU_NOI_IOS.md`) không nói khung có bật cài đặt đó.
   Máy làm ĐÚNG phiếu (A1 ghi rõ "khung App iPhone"); chủ quán chọn sau khi thử tay bước (4) dưới đây:
   (a) giữ như bây giờ — hết tự phóng ở mọi nơi trên iPhone; trong App iPhone / Zalo không chụm phóng được;
   (b) như (a) + nhờ kho iPhone bật `ignoresViewportScaleLimits = true` cho khung App (khi đó App iPhone vẫn chụm phóng được; Zalo thì App không điều khiển được) — đề xuất của máy;
-  (c) chỉ đặt trên Safari, bỏ khung App / Zalo (App iPhone sẽ còn tự phóng như lỗi chủ quán báo 06.12).
+  (c) chỉ đặt trên Safari, bỏ khung App / Zalo / Chrome iOS (App iPhone sẽ còn tự phóng như lỗi chủ quán báo 06.12).
 
 ## Bài thử cũ sửa
 Không sửa bài cũ: `thu_KHNHAP1` (28 · 0), `thu_KHIOSWEB5` (337 · 0) xanh nguyên — máy giả của hai bài không có `navigator` và Chromium không phải iOS → đi đường "máy khác" (cách cũ).
 
 ## Thử tay cho chủ quán (iPhone — đóng hẳn App / tải lại một lần cho bản mới)
-1. Safari mở `tuquyduong.com`: Menu → chạm ô tìm món; Trang món → ô ghi chú; Thanh toán → Giao tận nơi → ô địa chỉ; Ví → ô nhập mã thẻ quà; Đăng nhập → ô mã 6 số: màn KHÔNG phóng.
-2. Vẫn Safari: chụm hai ngón → phóng to được; thả, kéo về bình thường.
+Làm trong **Safari**, **App iPhone** và **Zalo** (mở link tuquyduong.com trong Zalo); nơi nào chụm phóng KHÔNG được thì ghi lại (cho mục Câu hỏi).
+1. Menu → chạm ô tìm món; Trang món → ô ghi chú; Thanh toán → Giao tận nơi → ô địa chỉ; Ví → ô nhập mã thẻ quà; Đăng nhập → ô mã 6 số: màn KHÔNG phóng.
+2. Chụm hai ngón → phóng to được; thả, kéo về bình thường.
 3. Đang phóng (chụm) → vuốt về màn hình chính → mở lại: màn trở về bình thường (lớp dự phòng KH-IOS-WEB-5).
-4. Làm lại bước 1–2 trong **App iPhone** và trong **Zalo** (mở link tuquyduong.com trong Zalo) — ghi lại chụm phóng còn được hay không (cho mục Câu hỏi).
 
 ## Soát độc lập — vòng 1 (agent soát, chép nguyên)
 ```
