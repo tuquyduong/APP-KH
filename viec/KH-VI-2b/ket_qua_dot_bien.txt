@@ -1,31 +1,34 @@
 ✓ ĐỐI CHỨNG XANH (cổng)  (20 đạt · 0 hỏng)
 ✓ ĐỐI CHỨNG XANH (Chromium)  (108 đạt · 0 hỏng)
-✓ BẮT Ở CỔNG         VS-HIEN-KHI-TRA-QR  (19 đạt · 1 hỏng)
-✓ BẮT Ở CỔNG         VS-TRA-BANG-TAI-KHOAN-BO-SO-DU  (19 đạt · 1 hỏng)
-✓ BẮT Ở CỔNG         VS-HIEN-QUA-THEO-BAO-GIA  (19 đạt · 1 hỏng)
-✓ BẮT Ở CỔNG         VS-TRU-THEM-VAO-TONG  (19 đạt · 1 hỏng)
-✓ BẮT Ở CỔNG         VS-HIEN-KHI-0  (16 đạt · 4 hỏng)
-✓ BẮT Ở CỔNG         BV-BO-DONG-O-CHI-TIET-DON  (19 đạt · 1 hỏng)
+✓ BẮT Ở CỔNG         VS-HIEN-KHI-TRA-QR  (19 đạt · 1 hỏng)  · Chromium cũng bắt: 104 đạt · 4 hỏng
+✓ BẮT Ở CỔNG         VS-TRA-BANG-TAI-KHOAN-BO-SO-DU  (19 đạt · 1 hỏng)  · Chromium cũng bắt: 106 đạt · 2 hỏng
+✓ BẮT Ở CỔNG         VS-HIEN-QUA-THEO-BAO-GIA  (19 đạt · 1 hỏng)  · Chromium cũng bắt: 107 đạt · 1 hỏng
+✓ BẮT Ở CỔNG         VS-TRU-THEM-VAO-TONG  (19 đạt · 1 hỏng)  · Chromium cũng bắt: 103 đạt · 5 hỏng
+✓ BẮT Ở CỔNG         VS-HIEN-KHI-0  (16 đạt · 4 hỏng)  · Chromium cũng bắt: 91 đạt · 17 hỏng
+✓ BẮT Ở CỔNG         BV-BO-DONG-O-CHI-TIET-DON  (19 đạt · 1 hỏng)  · Chromium cũng bắt: 104 đạt · 4 hỏng
 ✓ CHỈ BẮT Ở CHROMIUM BV-BO-DONG-O-THEO-DOI-DON  (103 đạt · 5 hỏng)
 ✓ CHỈ BẮT Ở CHROMIUM BV-BO-DONG-O-THANH-TOAN  (99 đạt · 5 hỏng)
 ✓ CHỈ BẮT Ở CHROMIUM VS-DONG-QUA-SAU-TONG-CONG  (106 đạt · 2 hỏng)
-✓ BẮT Ở CỔNG         BV-BO-CONG-TAC-O-CHI-TIET-DON  (19 đạt · 1 hỏng)
-✓ BẮT Ở CỔNG         BV-BO-CONG-TAC-O-THEO-DOI-DON  (19 đạt · 1 hỏng)
-✓ BẮT Ở CỔNG         BV-BO-CONG-TAC-O-THANH-TOAN  (19 đạt · 1 hỏng)
-✓ BẮT Ở CỔNG         VS-GIO-HANG-TRUYEN-HIENQUA  (19 đạt · 1 hỏng)
-✓ BẮT Ở CỔNG         VS-GIO-HANG-MAC-DINH-HIEN-QUA  (19 đạt · 1 hỏng)
-✓ BẮT Ở CỔNG         VS-DOC-CHUOI-THANH-SO  (16 đạt · 4 hỏng)
-✓ BẮT Ở CỔNG         VS-DOC-SO-LE  (17 đạt · 3 hỏng)
-✓ BẮT Ở CỔNG         VS-DON-DOC-TRUONG-SAI-TEN  (19 đạt · 1 hỏng)
-✓ BẮT Ở CỔNG         VS-DAT-DON-DOC-TRUONG-SAI-TEN  (19 đạt · 1 hỏng)
-✓ BẮT Ở CỔNG         VS-BAO-GIA-DOC-TRUONG-SAI-TEN  (19 đạt · 1 hỏng)
-✓ BẮT Ở CỔNG         VS-CHI-TIET-CHEP-QUY-TAC  (19 đạt · 1 hỏng)
-✓ BẮT Ở CỔNG         BV-KHONG-GAN-MAN-NHOM-DON  (19 đạt · 1 hỏng)
-✓ BẮT Ở CỔNG         BV-KHONG-GAN-MAN-NHOM-GIOHANG  (19 đạt · 1 hỏng)
-✓ BẮT Ở CỔNG         BV-KHONG-CO-KHOA-HIEN  (17 đạt · 3 hỏng)
+✓ CHỈ BẮT Ở CHROMIUM VS-DONG-QUA-LA-DONG-GIAM  (107 đạt · 1 hỏng)
+✓ CHỈ BẮT Ở CHROMIUM VS-DAU-TRU-O-THEO-DOI-DON  (107 đạt · 1 hỏng)
+✓ CHỈ BẮT Ở CHROMIUM VS-DAU-TRU-O-CHI-TIET-DON  (107 đạt · 1 hỏng)
+✓ BẮT Ở CỔNG         BV-BO-CONG-TAC-O-CHI-TIET-DON  (19 đạt · 1 hỏng)  · Chromium cũng bắt: 106 đạt · 2 hỏng
+✓ BẮT Ở CỔNG         BV-BO-CONG-TAC-O-THEO-DOI-DON  (19 đạt · 1 hỏng)  · Chromium cũng bắt: 106 đạt · 2 hỏng
+✓ BẮT Ở CỔNG         BV-BO-CONG-TAC-O-THANH-TOAN  (19 đạt · 1 hỏng)  · Chromium cũng bắt: 106 đạt · 2 hỏng
+✓ BẮT Ở CỔNG         VS-GIO-HANG-TRUYEN-HIENQUA  (19 đạt · 1 hỏng)  · Chromium cũng bắt: 106 đạt · 2 hỏng
+✓ BẮT Ở CỔNG         VS-GIO-HANG-MAC-DINH-HIEN-QUA  (19 đạt · 1 hỏng)  · Chromium cũng bắt: 106 đạt · 2 hỏng
+✓ BẮT Ở CỔNG         VS-DOC-CHUOI-THANH-SO  (16 đạt · 4 hỏng)  · Chromium cũng bắt: 98 đạt · 10 hỏng
+✓ BẮT Ở CỔNG         VS-DOC-SO-LE  (17 đạt · 3 hỏng)  · Chromium cũng bắt: 102 đạt · 6 hỏng
+✓ BẮT Ở CỔNG         VS-DON-DOC-TRUONG-SAI-TEN  (19 đạt · 1 hỏng)  · Chromium cũng bắt: 102 đạt · 6 hỏng
+✓ BẮT Ở CỔNG         VS-DAT-DON-DOC-TRUONG-SAI-TEN  (19 đạt · 1 hỏng)  · Chromium cũng bắt: 107 đạt · 1 hỏng
+✓ BẮT Ở CỔNG         VS-BAO-GIA-DOC-TRUONG-SAI-TEN  (19 đạt · 1 hỏng)  · Chromium cũng bắt: 98 đạt · 6 hỏng
+✓ BẮT Ở CỔNG         VS-CHI-TIET-CHEP-QUY-TAC  (19 đạt · 1 hỏng)  · Chromium cũng bắt: 105 đạt · 3 hỏng
+✓ BẮT Ở CỔNG         BV-KHONG-GAN-MAN-NHOM-DON  (19 đạt · 1 hỏng)  · Chromium cũng bắt: 107 đạt · 1 hỏng
+✓ BẮT Ở CỔNG         BV-KHONG-GAN-MAN-NHOM-GIOHANG  (19 đạt · 1 hỏng)  · Chromium cũng bắt: 107 đạt · 1 hỏng
+✓ BẮT Ở CỔNG         BV-KHONG-CO-KHOA-HIEN  (17 đạt · 3 hỏng)  · Chromium cũng bắt: 65 đạt · 32 hỏng
 ✓ CHỈ BẮT Ở CHROMIUM VS-HIEN-THEO-BAO-GIA-DON  (99 đạt · 9 hỏng)
 ✓ CHỈ BẮT Ở CHROMIUM BV-BO-TO-HOA-DON-O-THEO-DOI-DON  (106 đạt · 2 hỏng)
 ✓ CHỈ BẮT Ở CHROMIUM BV-BO-TO-HOA-DON-O-CHI-TIET-DON  (106 đạt · 2 hỏng)
-✓ CHỈ BẮT Ở CHROMIUM VS-HIEN-DAU-CONG  (107 đạt · 1 hỏng)
+✓ CHỈ BẮT Ở CHROMIUM VS-HIEN-DAU-CONG  (106 đạt · 2 hỏng)
 ✓ CHỈ BẮT Ở CHROMIUM VS-LAY-SO-BAO-GIA-VE-DON  (107 đạt · 1 hỏng)
-BẮT Ở CỔNG 20 · CHỈ BẮT Ở CHROMIUM 8 · SÓT 0
+BẮT Ở CỔNG 20 · CHỈ BẮT Ở CHROMIUM 11 · SÓT 0
