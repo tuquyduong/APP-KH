@@ -1,8 +1,8 @@
 {
   "he": "APP-KH",
   "tep_nay_thuoc_ve": "Kho App KH (tuquyduong/APP-KH · Cloudflare · tuquyduong.com) — dat o goc, ngang hang package.json",
-  "phien_ban_so": 106,
-  "cap_nhat": "2026-12-06",
+  "phien_ban_so": 107,
+  "cap_nhat": "2026-12-07",
   "cach_dung": "Nguon su that duy nhat ve tien do App KH. May khong ghi so: chu quan ghi bang script chat soan (kiem dung phien_ban_so truoc khi ghi). Viec phia POS ghi o TIEN_DO_POS.json kho POS.",
   "viec": [
     {
@@ -1361,12 +1361,13 @@
       "ma": "KH-NHU-CAU-2",
       "loai": "Th",
       "model": "Sonnet",
-      "trang_thai": "dang_mo",
+      "trang_thai": "xong",
       "phu_thuoc": [],
       "ngay": "2026-12-06",
       "han": "2026-12-09",
-      "ten": "Nhu cau mon do quan tu dat ten / anh / thu tu o POS (nhu_cau_ds[] trong GET /menu)",
-      "ghi_chu": "06.12 cho POS (chu quan duyet mau); App tra loi truong can o thu TRA_LOI_APPKH_GUI_POS_06122026 | 06.12 POS gop NHU-CAU-1 (v37) -> phieu viec/KH-NHU-CAU-2 (them nhan Moi)"
+      "ten": "Nhu cau mon do quan tu dat ten / anh / thu tu o POS (nhu_cau_ds[] trong GET /menu) + nhan Moi + mon het hang lam mo \"Da ban het\"",
+      "ghi_chu": "06.12 cho POS (chu quan duyet mau); App tra loi truong can o thu TRA_LOI_APPKH_GUI_POS_06122026 | 06.12 POS gop NHU-CAU-1 (v37) -> phieu viec/KH-NHU-CAU-2 (them nhan Moi) | 06.12 22:16 chu quan: het hang lam mo + Da ban het, khong an nhom | may chat mo 22:26, gop 07.12 (gop-16)",
+      "ngay_xong": "2026-12-07"
     },
     {
       "ma": "KH-HD-36",
