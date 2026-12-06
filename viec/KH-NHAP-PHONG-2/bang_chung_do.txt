@@ -1,0 +1,59 @@
+KH-NHAP-PHONG-2 — bằng chứng bài thử ĐỎ trên code gốc (9b1f494 = commit PHIEU: KH-NHAP-PHONG-2), XANH trên code đã vá. Mọi đầu ra dưới đây là của BẢN CUỐI bài thử (sau vòng soát 1).
+Cách chạy gốc: git archive 9b1f494 (src, index.html, package.json) → thư mục nháp, chép bản cuối cong_cu/thu_KHNHAP2.js + thu_KHMUA1b.js vào, node_modules nối tới kho.
+Bài cũ thu_KHNHAP1 / thu_KHIOSWEB5 KHÔNG sửa (xanh nguyên trên code đã vá).
+
+== cong_cu/thu_KHNHAP2.js (MỚI) trên GỐC, KHONG_TRINH_DUYET=1 (đúng như GitHub) ==
+Phần 1 — src/khungNhin.js (hàm thuần)
+  ✗ A1 có hàm laMayIOS(navigator)
+  ✗ A1 có hàm khoaTuPhongIOS(win, doc)
+  ✓ A1 có hàm theoDoiKhungNhin
+  ✗ A1 [iPhone] mở App (theoDoiKhungNhin) → meta CÓ maximum-scale  — width=device-width, initial-scale=1.0, viewport-fit=cover
+  ✓ A2 [android] mở App (theoDoiKhungNhin) → meta KHÔNG có maximum-scale
+A4. index.html giữ nguyên viewport gốc
+  ✓ A4 index.html: <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"> (không maximum-scale)
+Phần 2 — App thật trong Chromium (đổi userAgent)
+  BỎ QUA: KHONG_TRINH_DUYET=1 — các ca trong trình duyệt không chạy ở đây
+
+3 đạt · 3 hỏng
+
+== cong_cu/thu_KHNHAP2.js trên GỐC, có Chromium (máy làm việc) — các dòng ✗ ==
+  ✗ A1 có hàm laMayIOS(navigator)
+  ✗ A1 có hàm khoaTuPhongIOS(win, doc)
+  ✗ A1 [iPhone] mở App (theoDoiKhungNhin) → meta CÓ maximum-scale  — width=device-width, initial-scale=1.0, viewport-fit=cover
+  ✗ A1 Chromium [iPhone] mở /menu → meta có maximum-scale=1  — width=device-width, initial-scale=1.0, viewport-fit=cover
+  ✗ A1 Chromium [iPhone] đang phóng → quay lại App + rời ô nhập → mọi lần ghi VẪN có maximum-scale=1, cuối cùng đúng bản cố định  — {"sau":"width=device-width, initial-scale=1.0, viewport-fit=cover","ghi":[… "…, maximum-scale=1", "…viewport-fit=cover" …]}
+  ✗ A1 Chromium [iPadOS] mở /menu → meta có maximum-scale=1  — width=device-width, initial-scale=1.0, viewport-fit=cover
+  ✗ A1 Chromium [iPadOS] đang phóng → quay lại App + rời ô nhập → mọi lần ghi VẪN có maximum-scale=1, cuối cùng đúng bản cố định  — (như trên)
+13 đạt · 7 hỏng
+
+== Vòng soát 1: bản vá ĐẦU (8014869, iOS ghi lại y hệt bản cố định) với bản cuối bài thử ==
+  bài bắt hai lỗi của bản vá đầu (ca "có ghi chuỗi KHÁC bản cố định") — đột biến BV-IOS-GHI-LAI-Y-HET tái hiện đúng bản đó: 28 đạt · 2 hỏng.
+  Bản sửa giữa chừng (thêm minimum-scale nhưng chỉ lọc maximum-scale) → hai lần gọi nối nhau dính minimum-scale=1:
+  ✗ A1 [iPhone] đang phóng 1,3 → chuanLaiKhungNhin (gọi nối hai lần, chạy hết hẹn giờ) → mọi lần ghi VẪN có maximum-scale=1, cuối cùng đúng bản cố định — [..., "…viewport-fit=cover, minimum-scale=1, maximum-scale=1"]
+  (đột biến VS-LOC-THIEU-MINIMUM-SCALE tái hiện: 28 đạt · 2 hỏng)
+
+== Trên code đã vá (bản cuối) ==
+node cong_cu/thu_KHNHAP2.js                       → 44 đạt · 0 hỏng (có Chromium)
+KHONG_TRINH_DUYET=1 node cong_cu/thu_KHNHAP2.js   → 30 đạt · 0 hỏng
+node cong_cu/thu_KHNHAP1.js                       → 28 đạt · 0 hỏng (bài cũ, không sửa)
+node cong_cu/thu_KHIOSWEB5.js                     → 337 đạt · 0 hỏng (bài cũ, không sửa, có Chromium)
+
+== Đột biến tay (K2) — node viec/KH-NHAP-PHONG-2/dot_bien_tay.js --trinh-duyet ==
+✓ ĐỐI CHỨNG XANH  (44 đạt · 0 hỏng)
+✓ BẮT ĐƯỢC BV-BO-DONG-THEM-MAXIMUM-SCALE  (41 đạt · 3 hỏng)
+✓ BẮT ĐƯỢC VS-DAT-CA-TREN-ANDROID  (38 đạt · 6 hỏng)
+✓ BẮT ĐƯỢC BV-CHUAN-LAI-LOC-MAT-BAN-CO-DINH  (40 đạt · 4 hỏng)
+✓ BẮT ĐƯỢC VS-NHAN-NHAM-IPADOS  (38 đạt · 6 hỏng)
+✓ BẮT ĐƯỢC VS-MAC-THAT-LA-IOS  (42 đạt · 2 hỏng)
+✓ BẮT ĐƯỢC BV-BO-KHUNG-APP-IPHONE  (43 đạt · 1 hỏng)
+✓ BẮT ĐƯỢC VS-NHAN-DOI-MAXIMUM-SCALE  (41 đạt · 3 hỏng)
+✓ BẮT ĐƯỢC BV-IOS-GHI-LAI-Y-HET  (40 đạt · 4 hỏng)
+✓ BẮT ĐƯỢC VS-LOC-THIEU-MINIMUM-SCALE  (42 đạt · 2 hỏng)
+TẤT CẢ ĐỘT BIẾN BỊ BẮT
+(không trình duyệt: đối chứng 30 đạt · 0 hỏng; cả 9 đột biến cũng bị bắt)
+
+== Chạy lại sau vòng soát 2 (bài chỉ đổi chú thích đầu tệp) ==
+trên GỐC (cây 9b1f494 + bản cuối bài), KHONG_TRINH_DUYET=1 → 3 đạt · 3 hỏng (cùng 3 dòng ✗ như trên)
+trên code đã vá, KHONG_TRINH_DUYET=1               → 30 đạt · 0 hỏng
+
+SỐ CA cong_cu/thu_KHNHAP2.js: 30
