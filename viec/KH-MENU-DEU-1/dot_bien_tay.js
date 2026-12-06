@@ -18,6 +18,9 @@ const DS = [
   ['BV-BO-AN-NHOM-HET-HANG-O-MENU', [[MN, 'boNhomHetHang(tai.dl ? tai.dl.data : [])', '(tai.dl ? tai.dl.data : [])']]],
   ['VS-AN-NHOM-NULL-LA-HET-HANG', [[L, 'm.con_hang !== false).map(khoaNhom)', 'm.con_hang === true).map(khoaNhom)']]],
   ['VS-AN-NHOM-CHI-BO-MON-HET-HANG', [[L, 'return mang.filter((m) => conBan.has(khoaNhom(m)));', 'return mang.filter((m) => m.con_hang !== false);']]],
+  ['VS-NHU-CAU-LOC-TREN-DS-DA-BO-NHOM', [[MN, 'locTheoNhuCau(dsDay, nhuCau)', 'locTheoNhuCau(ds, nhuCau)']]],
+  ['VS-GIO-VANG-LOC-TREN-DS-DA-BO-NHOM', [[MN, 'chonGv && !q ? dsDay : ds', 'ds']]],
+  ['VS-CA-MENU-HET-HANG-AN-HET', [[L, 'return conBan.size ? mang.filter((m) => conBan.has(khoaNhom(m))) : mang;', 'return mang.filter((m) => conBan.has(khoaNhom(m)));']]],
   ['BV-BO-NAP-CSS-CAN-DOI', [[MN, "import '../giaoDien/menu_deu.css';", '']]],
 ];
 const TRINH_DUYET = [
