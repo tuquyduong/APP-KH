@@ -127,7 +127,7 @@ const ma = (r) => r.mon.map((m) => m.ma);
   // ---- A3 (tĩnh): màn kết quả ----
   console.log('— A3 màn kết quả (kết xuất tĩnh)');
   const gom = (h) => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-  const luoi = (h) => { const i = h.indexOf('class="grid2"'); if (i < 0) return ''; const j = h.indexOf('</div></div>', i); return gom(h.slice(i, j > 0 ? j : i + 4000)); };
+  const luoi = (h) => { const i = h.indexOf('class="grid2"'); if (i < 0) return ''; const j = h.indexOf('card tcr-sec', i); return gom(h.slice(i, j > 0 ? j : i + 4000)); };
   const veMan = (dsMon, phuHop = 'tren80', kl = KH) => {
     const tn = { hien: { kl, ds: null, tra: null, daLuu: true, ngay: '2026-12-04T10:00:00', phuHop }, luuLai: () => true, xoa() {}, datPhuHop: () => true };
     try { return T.renderToStaticMarkup(T.React.createElement(T.TracNghiemKetQua, { tn, menu: { dl: { data: dsMon } }, lui() {}, lamLai() {}, chonMon() {}, moHoTro: null, veGioiThieu() {} })); } catch (e) { return 'LOI:' + e.message; }
