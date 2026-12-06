@@ -52,4 +52,8 @@ node cong_cu/thu_KHIOSWEB5.js                     → 337 đạt · 0 hỏng (b�
 TẤT CẢ ĐỘT BIẾN BỊ BẮT
 (không trình duyệt: đối chứng 30 đạt · 0 hỏng; cả 9 đột biến cũng bị bắt)
 
+== Chạy lại sau vòng soát 2 (bài chỉ đổi chú thích đầu tệp) ==
+trên GỐC (cây 9b1f494 + bản cuối bài), KHONG_TRINH_DUYET=1 → 3 đạt · 3 hỏng (cùng 3 dòng ✗ như trên)
+trên code đã vá, KHONG_TRINH_DUYET=1               → 30 đạt · 0 hỏng
+
 SỐ CA cong_cu/thu_KHNHAP2.js: 30
