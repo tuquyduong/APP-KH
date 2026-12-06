@@ -17,12 +17,15 @@ const DS = [
   // 4 đột biến phiếu K2
   ['BV-BO-DONG-THEM-MAXIMUM-SCALE', [[KN, '  khoaTuPhongIOS(window, document);\n', '']]],
   ['VS-DAT-CA-TREN-ANDROID', [[KN, 'const the = mayIOS(win) && doc.querySelector', 'const the = doc.querySelector']]],
-  ['BV-CHUAN-LAI-LOC-MAT-BAN-CO-DINH', [[KN, 'if (!mayIOS(win)) win.setTimeout', 'win.setTimeout']]],
+  ['BV-CHUAN-LAI-LOC-MAT-BAN-CO-DINH', [[KN, 'the.setAttribute(\'content\', ios ? tam : goc)', 'the.setAttribute(\'content\', goc)']]],
   ['VS-NHAN-NHAM-IPADOS', [[KN, " || (/Macintosh/.test(ua) && nav.maxTouchPoints > 1)", '']]],
   // thêm
   ['VS-MAC-THAT-LA-IOS', [[KN, 'nav.maxTouchPoints > 1', 'nav.maxTouchPoints >= 0']]],
   ['BV-BO-KHUNG-APP-IPHONE', [[KN, 'laMayIOS(win && win.navigator) || trongAppIphone()', 'laMayIOS(win && win.navigator)']]],
-  ['VS-NHAN-DOI-MAXIMUM-SCALE', [[KN, '`${boMax(the.getAttribute(\'content\') || \'\')}, maximum-scale=1`', '`${the.getAttribute(\'content\') || \'\'}, maximum-scale=1`']]],
+  ['VS-NHAN-DOI-MAXIMUM-SCALE', [[KN, '`${boGioiHan(the.getAttribute(\'content\') || \'\')}, maximum-scale=1`', '`${the.getAttribute(\'content\') || \'\'}, maximum-scale=1`']]],
+  // vòng soát 1: lớp dự phòng KH-IOS-WEB-5 trên iOS phải ghi chuỗi KHÁC, và bản tạm không được dính lại
+  ['BV-IOS-GHI-LAI-Y-HET', [[KN, 'ios ? `${tam}, minimum-scale=1` : tam', 'tam']]],
+  ['VS-LOC-THIEU-MINIMUM-SCALE', [[KN, '(maximum|minimum)-scale', 'maximum-scale']]],
 ];
 
 const chayBai = (trinhDuyet) => spawnSync(process.execPath, ['cong_cu/thu_KHNHAP2.js'], { cwd: NHAP, encoding: 'utf8', timeout: 300000, env: { ...process.env, KHONG_TRINH_DUYET: trinhDuyet ? '' : '1' } });
