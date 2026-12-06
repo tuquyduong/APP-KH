@@ -7,6 +7,7 @@ import { Ico, En } from './BieuTuong.jsx';
 import { dungGia } from '../heThong.js';
 import { bacThang } from '../giaHang.js';
 import { BacGia, NhanGioVang } from './GiaMon.jsx';
+
 const ANH_HONG = new Set(); // URL ảnh đã lỗi trong lượt chạy này → không thử lại (không nhấp nháy)
 const GOC_POS = (import.meta.env || {}).VITE_POS_API;
 
