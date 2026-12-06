@@ -25,4 +25,4 @@ KH-VI-2b — bằng chứng ĐỎ trên code gốc (commit 5a30779, chưa sửa 
 
 (A4 canTuPos không làm: thu_KHMUA1b A2 chặn — xem trang_thai.md › Câu hỏi 2.)
 
-SỐ CA thu_KHVI2b: 20
+SỐ CA cong_cu/thu_KHVI2b.js: 20
