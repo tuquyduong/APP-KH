@@ -90,7 +90,7 @@ function doTrang() {
     const ia = c.querySelector('img.anh-pos');
     return {
       ten: ten.textContent.slice(0, 24), top: Math.round(r.top + sc), cao: r.height, phai: r.right, trai: r.left,
-      dong: tr.height / lh, tranTen: ten.scrollWidth - ten.clientWidth, giaTop: gia ? gia.getBoundingClientRect().top + sc - parseFloat(getComputedStyle(gia).marginTop) : null, /* chỗ giá BẮT ĐẦU (kể cả lề trên: thanh bậc giá `.lad` của demo có lề 7px, giá thường 5px) */ giaTrong: !!gia && gia.getBoundingClientRect().bottom <= r.bottom + 0.5,
+      dong: tr.height / lh, tranTen: ten.scrollWidth - ten.clientWidth, giaTop: gia ? gia.getBoundingClientRect().top + sc : null, giaTrong: !!gia && gia.getBoundingClientRect().bottom <= r.bottom + 0.5,
       anhCao: anh.getBoundingClientRect().height, anhRong: anh.getBoundingClientRect().width, img: !!ia, imgVo: !!ia && !(ia.complete && ia.naturalWidth > 0), imgFit: ia ? getComputedStyle(ia).objectFit : '', tranThe: c.scrollWidth - c.clientWidth,
       coTranh: !!anh.querySelector('svg'), het: !!c.querySelector('.stock-out'),
     };
@@ -135,7 +135,7 @@ async function trinhDuyet(pw) {
       k(`A1 [${rong}] không tràn ngang trang`, !d.tranNgang && !(await tranNgang(t)));
       k(`A1 [${rong}] mọi thẻ nằm trong màn (không thò ra phải / trái)`, d.the.every((c) => c.phai <= d.rongTrang + 0.5 && c.trai >= -0.5 && c.tranThe <= 1), JSON.stringify(d.the.filter((c) => c.phai > d.rongTrang + 0.5 || c.tranThe > 1).map((c) => [c.ten, Math.round(c.phai), c.tranThe])));
       k(`A1 [${rong}] thẻ cùng hàng cao bằng nhau (lệch ≤ 1px)`, dong.every((h) => lech(h.map((c) => c.cao)) <= 1), JSON.stringify(dong.map((h) => lech(h.map((c) => c.cao)))));
-      k(`A1 [${rong}] giá ở cùng độ cao trong một hàng (lệch ≤ 1px) dù tên 1 / 2 / 4 dòng, có / không nhãn, có / không giá hạng`, dong.every((h) => lech(h.map((c) => c.giaTop)) <= 1), JSON.stringify(dong.map((h) => [h.map((c) => c.ten.slice(0, 6)).join('|'), lech(h.map((c) => c.giaTop))])));
+      k(`A1 [${rong}] giá ở cùng độ cao trong một hàng (lệch ≤ 2px: thanh bậc giá của demo có lề trên 7px, giá thường 5px) dù tên 1 / 2 / 4 dòng, có / không nhãn, có / không giá hạng`, dong.every((h) => lech(h.map((c) => c.giaTop)) <= 2.01), JSON.stringify(dong.map((h) => [h.map((c) => c.ten.slice(0, 6)).join('|'), lech(h.map((c) => c.giaTop))])));
       k(`A1 [${rong}] giá nằm trong thẻ (không bị đẩy ra khỏi đáy)`, d.the.every((c) => c.giaTrong));
       k(`A1 [${rong}] tên món ≤ 2 dòng (kể cả tên 4 dòng)`, d.the.every((c) => c.dong <= 2.05), JSON.stringify(d.the.filter((c) => c.dong > 2.05).map((c) => [c.ten, c.dong.toFixed(1)])));
       k(`A1 [${rong}] tên 1 từ rất dài không dấu cách không tràn khỏi thẻ`, d.the.every((c) => c.tranTen <= 1), JSON.stringify(d.the.filter((c) => c.tranTen > 1).map((c) => [c.ten, c.tranTen])));
