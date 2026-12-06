@@ -18,6 +18,7 @@ import { dungKho } from '../kho.js';
 import { goiNapDs, thuongGoi } from '../viTien.js';
 import '../giaoDien/vi_tien.css';
 import '../giaoDien/menu_nap.css';
+import '../giaoDien/menu_deu.css'; // cân đối thẻ món / ô nhóm — CSS toàn cục: Trang chủ (cùng MonO) cũng hưởng
 
 // Menu theo demo: ô tìm + lưới ô nhóm món (nhóm của POS) + lưới món theo nhóm. Màn này luôn được giữ nguyên khi vào một món rồi quay lại
 // (App giữ nó trong cây, chỉ ẩn) nên ô tìm, nhóm đang chọn và vị trí cuộn còn nguyên. Topping của demo → TOPPING-1.

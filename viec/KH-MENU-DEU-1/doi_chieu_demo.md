@@ -22,5 +22,5 @@ Demo chỉ có dữ liệu mẫu ngắn, không có tên dài / liền chữ / n
 | Nhóm không còn món đang bán | không có ô, không có khối (hàm `boNhomHetHang`, `src/menuLoc.js`) | (a) POS đổi số liệu: nhóm toàn `con_hang === false` — demo không có trường hợp này. Nhóm còn ≥ 1 món bán giữ cả món hết hàng (nhãn "Hết hàng") |
 
 ## Trang chủ (Bán chạy | Ưu đãi)
-Dùng chung `MonO` + `.grid2` với Menu → hưởng cùng CSS (`menu_deu.css` nạp ở `MonO.jsx`). Bán chạy lấy danh sách mã món từ nội dung `/admin` (`home.banChay`, mặc định rỗng) nên bài thử Chromium
+Dùng chung `MonO` + `.grid2` với Menu → hưởng cùng CSS (`menu_deu.css` nạp ở `Menu.jsx`, CSS toàn cục). Bán chạy lấy danh sách mã món từ nội dung `/admin` (`home.banChay`, mặc định rỗng) nên bài thử Chromium
 không dựng được khối này; chỉ khoá bằng kiểm nguồn (cùng một thẻ MonO). Hàng "Ưu đãi" (`.dr`) không đổi.

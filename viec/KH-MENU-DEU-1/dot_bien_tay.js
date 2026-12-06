@@ -13,12 +13,12 @@ const NHAP = fs.mkdtempSync(path.join(require('os').tmpdir(), 'dot-bien-kh-menu-
 for (const d of ['src', 'cong_cu', 'thiet_ke', 'package.json', 'index.html']) fs.cpSync(path.join(GOC, d), path.join(NHAP, d), { recursive: true });
 fs.symlinkSync(path.join(GOC, 'node_modules'), path.join(NHAP, 'node_modules'));
 
-const L = 'src/menuLoc.js', MN = 'src/pages/Menu.jsx', MO = 'src/components/MonO.jsx', CSS = 'src/giaoDien/menu_deu.css';
+const L = 'src/menuLoc.js', MN = 'src/pages/Menu.jsx', CSS = 'src/giaoDien/menu_deu.css';
 const DS = [
   ['BV-BO-AN-NHOM-HET-HANG-O-MENU', [[MN, 'boNhomHetHang(tai.dl ? tai.dl.data : [])', '(tai.dl ? tai.dl.data : [])']]],
   ['VS-AN-NHOM-NULL-LA-HET-HANG', [[L, 'm.con_hang !== false).map(khoaNhom)', 'm.con_hang === true).map(khoaNhom)']]],
   ['VS-AN-NHOM-CHI-BO-MON-HET-HANG', [[L, 'return mang.filter((m) => conBan.has(khoaNhom(m)));', 'return mang.filter((m) => m.con_hang !== false);']]],
-  ['BV-BO-NAP-CSS-CAN-DOI', [[MO, "import '../giaoDien/menu_deu.css';", '']]],
+  ['BV-BO-NAP-CSS-CAN-DOI', [[MN, "import '../giaoDien/menu_deu.css';", '']]],
 ];
 const TRINH_DUYET = [
   ['BV-BO-CAT-TEN-2-DONG', [[CSS, '.prod-card .prod-name{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2;', '.prod-card .prod-name{ display:block;']]],

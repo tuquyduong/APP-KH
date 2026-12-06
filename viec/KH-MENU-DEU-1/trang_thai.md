@@ -38,7 +38,7 @@ Kết quả: trước `68 đạt · 35 hỏng`; sau `103 đạt · 0 hỏng` (Ch
 | Chỗ vá | Đột biến |
 |---|---|
 | `boNhomHetHang` + gọi ở `Menu.jsx` | BV-BO-AN-NHOM-HET-HANG-O-MENU · VS-AN-NHOM-NULL-LA-HET-HANG · VS-AN-NHOM-CHI-BO-MON-HET-HANG |
-| `MonO.jsx` nạp `menu_deu.css` | BV-BO-NAP-CSS-CAN-DOI |
+| `Menu.jsx` nạp `menu_deu.css` | BV-BO-NAP-CSS-CAN-DOI |
 | `.prod-name` cắt 2 dòng | BV-BO-CAT-TEN-2-DONG |
 | `.prod-name` chừa 2 dòng (giá cùng hàng) | VS-DAY-GIA-LECH-HANG-BO-CHO-2-DONG |
 | bẻ chữ liền (`overflow-wrap`) | VS-TEN-LIEN-CHU-NOI-COT-LUOI |

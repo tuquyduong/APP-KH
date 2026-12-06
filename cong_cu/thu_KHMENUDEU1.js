@@ -64,7 +64,7 @@ const SVG = (r, c, mau) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0
   const nguon = { menu: docTho('src/pages/Menu.jsx'), mon: docTho('src/components/MonO.jsx'), tc: docTho('src/pages/TrangChu.jsx') };
   k('A2 Menu.jsx lọc nhóm hết hàng MỘT chỗ (boNhomHetHang), trước khi chia ô nhóm / khối', /boNhomHetHang\(/.test(nguon.menu) && (nguon.menu.match(/boNhomHetHang\(/g) || []).length === 1);
   k('A1 Trang chủ (Bán chạy) dùng CHUNG thẻ MonO với Menu — một khuôn', /<MonO\b/.test(nguon.tc) && /<MonO\b/.test(nguon.menu));
-  k('A2 CSS cân đối thẻ ở `src/giaoDien/menu_deu.css`, nạp từ MonO.jsx (dùng chung Menu + Trang chủ), không ràng riêng #catalog', /giaoDien\/menu_deu\.css/.test(nguon.mon) && !/#catalog/.test(docTho('src/giaoDien/menu_deu.css')) && fs.existsSync(path.join(GOC, 'src/giaoDien/menu_deu.css')));
+  k('A2 CSS cân đối thẻ ở `src/giaoDien/menu_deu.css`, nạp từ Menu.jsx (CSS toàn cục — Trang chủ dùng chung thẻ MonO cũng hưởng; MonO.jsx KHÔNG nạp để bài dựng riêng thu_KHUI5a không vỡ), không ràng riêng #catalog', /giaoDien\/menu_deu\.css/.test(nguon.menu) && !/\.css/.test(nguon.mon) && !/#catalog/.test(docTho('src/giaoDien/menu_deu.css')) && fs.existsSync(path.join(GOC, 'src/giaoDien/menu_deu.css')));
   k('A4 không viết chữ cứng cho khách ở Menu.jsx / MonO.jsx (không thêm khoá mới: việc chỉ đổi CSS + lọc)', !/['"`][A-ZÀ-Ỵ][a-zà-ỹ]+ [a-zà-ỹ]+['"`]/.test(nguon.mon.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\s\/\/.*$/gm, '').replace(/import[^\n]*/g, '')));
 
   console.log('Phần 2 — App thật trong Chromium');
