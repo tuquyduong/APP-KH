@@ -88,10 +88,11 @@ const GT = { ma: 'TQD-LINH88', da_moi: 7, da_thuong_thang: 2, tran_thang: 5, bat
     const chu = N.DANH_MUC.filter((m) => /^(gt\.|rf\.|dn\.tt\.gt|tk\.moi|home\.ref)/.test(m.khoa) && typeof m.macDinh === 'string').map((m) => m.macDinh).join(' | ');
     return [chu.length > 0 && !/\d{1,3}(\.\d{3})+\s*đ|\d+\s*k\b/i.test(chu) && !/\bnợ\b/i.test(chu), chu.slice(0, 120)];
   });
-  await thu('A4 canTuPos: GET /toi → khach.gioi_thieu và POST /dang-nhap/xac-minh → ma_gioi_thieu, đều co:false, moi:true, viec_pos GIOI-THIEU-1', () => {
-    const a = CT.CAN_TU_POS.find((m) => m.cua === 'GET /toi' && m.truong.includes('khach.gioi_thieu'));
-    const b = CT.CAN_TU_POS.find((m) => m.cua === 'POST /dang-nhap/xac-minh' && m.truong.includes('ma_gioi_thieu'));
-    return [!!a && !!b && a.co === false && b.co === false && a.moi === true && b.moi === true && a.viec_pos === 'GIOI-THIEU-1' && b.viec_pos === 'GIOI-THIEU-1' && a.token === true && b.token === false];
+  // KH-HD-36: GIOI-THIEU-1 đã vào hợp đồng v36 → hai mục co:true; mục POST bỏ khai trường (luật thu_KHKHOP1 A2) — tìm theo `ma`.
+  await thu('A4 canTuPos: toi_gioi_thieu (GET /toi, khach.gioi_thieu.*) và xac_minh_gioi_thieu (POST /dang-nhap/xac-minh) đều co:true (v36), moi:true, viec_pos GIOI-THIEU-1', () => {
+    const a = CT.CAN_TU_POS.find((m) => m.ma === 'toi_gioi_thieu' && m.cua === 'GET /toi' && m.truong.includes('khach.gioi_thieu.ma'));
+    const b = CT.CAN_TU_POS.find((m) => m.ma === 'xac_minh_gioi_thieu' && m.cua === 'POST /dang-nhap/xac-minh');
+    return [!!a && !!b && a.co === true && b.co === true && a.moi === true && b.moi === true && a.viec_pos === 'GIOI-THIEU-1' && b.viec_pos === 'GIOI-THIEU-1' && a.token === true && b.token === false];
   });
 
   // Đọc nguồn

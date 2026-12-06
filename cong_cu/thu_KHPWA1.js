@@ -83,6 +83,7 @@ const HTML_BAN = (js, css) => `<!DOCTYPE html><html><head><link rel="manifest" h
       ['/sw.js', G('/sw.js')], ['đường lạ /x.txt', G('/x.txt')],
     ].filter(([, v]) => v !== null);
     k('A2 KHÔNG đụng: /api…, khác miền, không GET, /sw.js, đường lạ → null (KH-SUA-2 B3: /kiemkhop đã đóng công khai — không còn đường riêng ở sw.js)', khongDung.length === 0, khongDung.map(([t, v]) => `${t}=${v}`).join(', '));
+    k('A2 (06.12, thư POS mục 0) /.well-known/* → null kể cả điều hướng (không trả vỏ App cho tệp AASA)', G('/.well-known/apple-app-site-association', { mode: 'navigate' }) === null && G('/.well-known/assetlinks.json') === null);
     k('A2 (KH-SUA-2 B3) /kiemkhop không còn đường riêng ở sw.js: mở như trang thường (vỏ App rồi App tự chuyển), không đi thẳng mạng', G('/kiemkhop', { mode: 'navigate' }) !== null, String(G('/kiemkhop', { mode: 'navigate' })));
     // Sự kiện fetch: nhánh null không gọi respondWith (yêu cầu đi thẳng mạng như hôm nay).
     let goiRespond = 0;

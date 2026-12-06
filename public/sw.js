@@ -15,6 +15,7 @@ function chienLuoc(url, cach) {
   if (cach.method !== 'GET' || u.origin !== self.location.origin) return null;
   const p = u.pathname.toLowerCase().replace(/\/+$/, '');
   if (/^\/api(\/|$)/.test(p) || p === '/sw.js') return null;
+  if (p.startsWith('/.well-known/')) return null; // tệp cho Apple / Android (AASA…): luôn đi thẳng mạng, kể cả khi mở bằng thanh địa chỉ (thư POS 06.12 mục 0)
   if (cach.mode === 'navigate') return 'trang';
   if (p.startsWith('/assets/')) return 'luuTruoc';
   return TINH.test(p) ? 'luuRoiCapNhat' : null;
