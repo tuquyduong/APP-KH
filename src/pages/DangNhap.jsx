@@ -10,6 +10,8 @@ import Man from '../components/Man.jsx';
 import { Ico } from '../components/BieuTuong.jsx';
 import { bam } from '../components/bam.js';
 import { dungGiuBack } from '../components/PinBatBuoc.jsx';
+import { BangChinhSach } from './ChinhSach.jsx';
+import '../giaoDien/chinh_sach.css';
 
 /** Ô mật khẩu + nút "Hiện" / "Ẩn" (KH-MK-1). `ac` = loại tự điền: current-password (đăng nhập) · new-password (tạo / đổi) — iPhone / Android tự điền, Face ID.
  *  `sang` = id ô kế: Enter chuyển xuống ô đó thay vì gửi form (KH-GD-1 4a); `roi` / `vao` = ô mất / lấy lại tiêu điểm (chuyển sang nút "Hiện" của chính ô không tính là rời; chạm "Hiện" không đoạt tiêu điểm của ô — iOS Safari không đưa tiêu điểm vào nút khi chạm nên `relatedTarget` rỗng). */
@@ -62,6 +64,8 @@ export default function DangNhap({ khiXong, dong, coMaHoaDon }) {
   const [ten, datTen] = useState('');
   const [xungHo, datXungHo] = useState('');
   const [diaChi, datDiaChi] = useState('');
+  const [dongY, datDongY] = useState(false); // ô đồng ý Chính sách riêng tư (KH-IOS-WEB-2 C1): KHÔNG đánh sẵn
+  const [docCs, datDocCs] = useState(false); // bảng nổi chính sách — không rời màn, chữ đã gõ còn nguyên
   const [maGt, datMaGt] = useState(docMaGioiThieu); // KH-GT-1: điền sẵn khi mở link /moi?ma= (mã giữ trong bộ nhớ phiên)
   const [buoc, datBuoc] = useState('mk');
   const [coMk, datCoMk] = useState(false); // đã có mật khẩu mà vào bằng mã → "Đặt mật khẩu mới"
@@ -101,7 +105,7 @@ export default function DangNhap({ khiXong, dong, coMaHoaDon }) {
   const xacNhan = () => lam(async () => {
     let r;
     try {
-      r = await xacMinh(sdt.trim(), ma.trim(), buoc === 'thongtin' ? ten.trim() : undefined, buoc === 'thongtin' ? truongThem(xungHo, diaChi, ndHien('hien.dn.gt') ? maGt : '') : undefined); // ô bị ẩn ở /admin thì mã từ link cũng không gửi ngầm
+      r = await xacMinh(sdt.trim(), ma.trim(), buoc === 'thongtin' ? ten.trim() : undefined, buoc === 'thongtin' ? truongThem(xungHo, diaChi, ndHien('hien.dn.gt') ? maGt : '', dongY) : undefined); // ô mã giới thiệu bị ẩn ở /admin thì mã từ link cũng không gửi ngầm
     } catch (e) {
       const kq = buocSauLoiXacMinh(e, buoc);
       datBuoc(kq.buoc); datHetHan(kq.hetHan);
@@ -125,10 +129,10 @@ export default function DangNhap({ khiXong, dong, coMaHoaDon }) {
     xong(r.token, khachTam.current);
   });
 
-  const veBuoc1 = () => { datBuoc('mk'); datMa(''); datLoi(''); datHetHan(false); datConLai(0); };
+  const veBuoc1 = () => { datBuoc('mk'); datMa(''); datLoi(''); datHetHan(false); datConLai(0); datDongY(false); }; // đổi số = người khác có thể ngồi trước máy: ô đồng ý đánh lại từ đầu
   const khongPhai = () => { xoaSdtMay(); datSdtNho(''); datSdt(''); datMk(''); datLoi(''); };
   const choGuiLai = hetHan || conLai <= 0;
-  const hoanTatDuoc = duDieuKienHoanTat({ ten, xungHo });
+  const hoanTatDuoc = duDieuKienHoanTat({ ten, xungHo, dongY });
   const gui = (e) => {
     e.preventDefault();
     if (dang) return;
@@ -211,6 +215,11 @@ export default function DangNhap({ khiXong, dong, coMaHoaDon }) {
                 <Chu k="dn.tt.gtGhiChu" as="small" />
               </div>
             )}
+            <label className="dy-o">
+              <input type="checkbox" checked={dongY} onChange={(e) => datDongY(e.target.checked)} />
+              <span><span {...ndDau('dy.dk.truoc')}>{nd('dy.dk.truoc')}</span>{' '}<button type="button" className="dy-lk" onClick={(e) => { e.preventDefault(); datDocCs(true); }} {...ndDau('dy.dk.lienKet')}>{nd('dy.dk.lienKet')}</button></span>
+            </label>
+            {!dongY && <Chu k="dy.dk.can" as="div" className="dy-can" />}
             {hetHan && <div className="nt-state" role="alert"><Ico ten="warning" s={16} /><Chu k="dn.ma.hetHan" as="div" /></div>}
             {hetHan
               ? <button type="button" className="checkout-btn giua" disabled={dang} onClick={xinMaMoi} {...ndDau('dn.ma.guiLai')}>{nd('dn.ma.guiLai')}</button>
@@ -233,6 +242,7 @@ export default function DangNhap({ khiXong, dong, coMaHoaDon }) {
         )}
         {loi && <div className="nt-state" role="alert"><Ico ten="warning" s={16} /><div {...ndDau('dn.loi')}>{loi}</div></div>}
       </form>
+      {docCs && <BangChinhSach dong={() => datDocCs(false)} />}
     </Man>
   );
 }

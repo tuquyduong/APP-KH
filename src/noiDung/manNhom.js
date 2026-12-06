@@ -28,7 +28,7 @@ export const NHOM_THEO_TRANG = {
   doiqua: ['Kho quà (Đổi quà bằng điểm)', 'Đã đổi quà'],
   quatoi: ['Quà của tôi', 'Kho quà (Đổi quà bằng điểm)'],
   phieuqua: ['Phiếu quà', 'Kho quà (Đổi quà bằng điểm)'],
-  taikhoan: ['Tài khoản', 'Hỗ trợ', 'Cài App', 'App iPhone'],
+  taikhoan: ['Tài khoản', 'Hỗ trợ', 'Cài App', 'App iPhone', 'Chính sách riêng tư', 'Xoá tài khoản'],
   caiapp: ['Cài App'],
   moibanbe: ['Mời bạn bè'],
   tai: ['Trang /tai (mã QR hoá đơn)', 'Cài App'],
@@ -37,8 +37,10 @@ export const NHOM_THEO_TRANG = {
   donhang: ['Đơn hàng'],
   don: ['Đơn hàng', 'Quà chào mừng ở đơn'],
   hotro: ['Hỗ trợ'],
+  chinhsach: ['Chính sách riêng tư'], // KH-IOS-WEB-2
+  xoatk: ['Xoá tài khoản'],
   qr: ['Mã thành viên'],
-  dangnhap: ['Đăng nhập', 'Mật khẩu & mã PIN'],
+  dangnhap: ['Đăng nhập', 'Mật khẩu & mã PIN', 'Đồng ý chính sách'], // 'Đồng ý chính sách': ô ở bước đăng ký + màn hỏi khách cũ (KH-IOS-WEB-2)
   tracnghiem: ['Trắc nghiệm'],
   tracnghiemlam: ['Trắc nghiệm'],
   tracnghiemketqua: ['Trắc nghiệm'],

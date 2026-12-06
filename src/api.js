@@ -155,6 +155,10 @@ export const datMatKhau = (moi, cu) => goi('PUT', '/mat-khau', { mat_khau_moi: m
 export const layDanhGia = () => ngam(() => goi('GET', '/danh-gia'));
 export const moDanhGia = () => goi('POST', '/danh-gia/mo');
 export const daDanhGia = () => goi('POST', '/danh-gia/da-danh-gia');
+// KH-IOS-WEB-2 — xoá tài khoản (XOA-TK-1: hợp đồng ĐÃ HẸN, DA_HEN_POS — POS chưa gộp → 404 KHONG_TIM_THAY, App tự xử) và đồng ý chính sách (DONG-Y-1: đã có ở hợp đồng v39).
+export const layTruocKhiXoa = () => goi('GET', '/toi/truoc-khi-xoa');
+export const xoaTaiKhoan = (than) => goi('POST', '/toi/xoa-tai-khoan', than);
+export const dongYChinhSach = (phienBan) => goi('POST', '/toi/dong-y', { phien_ban: phienBan });
 
 // KH-MUA-2 — giao tận nơi bằng Ahamove (hợp đồng v23). /giao/cai-dat không token (CUA_CONG_KHAI); App KHÔNG gọi /giao/dia-chi (chủ quán 30.11: một cách "Ahamove hiểu là").
 export const layCaiDatGiao = () => goi('GET', '/giao/cai-dat');

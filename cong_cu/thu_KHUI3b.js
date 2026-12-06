@@ -482,10 +482,11 @@ async function trinhDuyet(pw) {
     k('G1 khách mới: CAN_TEN → màn "Thông tin của bạn" (Tên, Cách xưng hô, Địa chỉ)', /Thông tin của bạn/.test(await t.locator('#login h1').innerText()) && (await t.locator('.xh').count()) === 7);
     k('G1 chưa đủ Tên + xưng hô thì nút "Hoàn tất" khoá', await t.getByRole('button', { name: 'Hoàn tất' }).isDisabled());
     await t.locator('#ten').fill('Lê Hoa'); await t.locator('.xh', { hasText: 'Cô' }).click();
+    await t.locator('#login label.dy-o input').check(); // KH-IOS-WEB-2: đăng ký phải đánh ô đồng ý Chính sách riêng tư
     await t.getByRole('button', { name: 'Hoàn tất' }).click();
     await t.waitForSelector('#login #mat-khau-moi'); await t.fill('#login #mat-khau-moi', 'matKhau1'); await t.fill('#login #mat-khau-lai', 'matKhau1'); await t.locator('#login .checkout-btn').click(); await yen(t);
     const xm = S.goi.filter((g) => g.duong === '/dang-nhap/xac-minh');
-    k('G1 gửi ten + xung_ho, địa chỉ trống thì KHÔNG gửi dia_chi → vào app', xm.length === 2 && JSON.stringify(xm[1].than) === '{"sdt":"0909123456","ma":"123456","ten":"Lê Hoa","xung_ho":"co"}' && (await t.locator('#login').count()) === 0, JSON.stringify(xm[1]));
+    k('G1 gửi ten + xung_ho, địa chỉ trống thì KHÔNG gửi dia_chi → vào app', xm.length === 2 && JSON.stringify(xm[1].than) === '{"sdt":"0909123456","ma":"123456","ten":"Lê Hoa","xung_ho":"co","dong_y_chinh_sach":1}' && (await t.locator('#login').count()) === 0, JSON.stringify(xm[1]));
   });
   for (const [code, error] of [['XUNG_HO_SAI', 'Cách xưng hô không hợp lệ'], ['DIA_CHI_QUA_DAI', 'Địa chỉ quá dài'], ['TEN_KHONG_HOP_LE', 'Tên không hợp lệ']]) {
     await ca(`dang-ky-${code}`, { token: '', pos: { khachMoi: true, loiBuoc3: { code, error } } }, async (t) => {
@@ -494,6 +495,7 @@ async function trinhDuyet(pw) {
       await t.locator('#ma').fill('123456'); await t.getByRole('button', { name: 'Xác nhận' }).click();
       await t.waitForSelector('#ten');
       await t.locator('#ten').fill('Lê Hoa'); await t.locator('.xh', { hasText: 'Chị' }).click(); await t.locator('#dia-chi').fill('12 Lê Lợi');
+      await t.locator('#login label.dy-o input').check(); // KH-IOS-WEB-2: ô đồng ý Chính sách riêng tư
       await t.getByRole('button', { name: 'Hoàn tất' }).click(); await yen(t);
       k(`G1 ${code} ở bước 3 → hiện lời của POS, GIỮ chữ đã nhập`, (await t.locator('[role=alert]').first().innerText()).includes(error) && await t.locator('#ten').inputValue() === 'Lê Hoa' && await t.locator('#dia-chi').inputValue() === '12 Lê Lợi' && await t.locator('.xh.on').innerText() === 'chị');
     });

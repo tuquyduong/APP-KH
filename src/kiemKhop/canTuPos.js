@@ -76,6 +76,11 @@ export const CAN_TU_POS = [
   { ma: 'the_qua', ten: 'Mệnh giá thẻ quà tặng', cua: 'GET /gift-card', token: false, truong: ['menh_gia[].ma', 'menh_gia[].ten', 'menh_gia[].khach_tra', 'menh_gia[].vao_tk'], khi: S, co: true, viec_pos: 'QUA-TANG-1' },
   { ma: 'the_qua_da_mua', ten: 'Thẻ quà khách đã mua', cua: 'GET /gift-card/da-mua', token: true, truong: ['data[].ma_the', 'data[].menh_gia', 'data[].mua_luc', 'data[].trang_thai', 'data[].het_han_nhap'], khi: S, co: true, viec_pos: 'QUA-TANG-1' },
   { ma: 'nhap_the_qua', ten: 'Nhập mã thẻ quà', cua: 'POST /gift-card/nhap', token: true, truong: [], khi: S, co: true, viec_pos: 'QUA-TANG-1' },
+  // KH-IOS-WEB-2: xoá tài khoản (XOA-TK-1 — hợp đồng ĐÃ HẸN, POS gộp thì đổi `co`) + đồng ý chính sách (DONG-Y-1 — đã có ở hợp đồng v39).
+  { ma: 'toi_truoc_khi_xoa', ten: 'Xem trước những thứ mất khi xoá tài khoản', cua: 'GET /toi/truoc-khi-xoa', token: true, truong: ['so_du_vi', 'qua_chao_mung', 'diem', 'voucher_chua_dung', 'the', 'goi_tra_truoc_con', 'don_dang_lam', 'chan'], khi: S, co: false, viec_pos: 'XOA-TK-1' },
+  { ma: 'xoa_tai_khoan', ten: 'Khách tự xoá tài khoản (mật khẩu hoặc mã xác nhận)', cua: 'POST /toi/xoa-tai-khoan', token: true, truong: [], khi: S, co: false, viec_pos: 'XOA-TK-1' },
+  { ma: 'dong_y', ten: 'Khách đồng ý Chính sách riêng tư (số phiên bản)', cua: 'POST /toi/dong-y', token: true, truong: [], khi: S, co: true, viec_pos: 'DONG-Y-1' },
+  { ma: 'toi_dong_y', ten: 'Số phiên bản chính sách khách đã đồng ý', cua: 'GET /toi', token: true, truong: ['khach.dong_y_phien_ban'], khi: S, co: true, moi: true, viec_pos: 'DONG-Y-1' },
   { ma: 'vi_lich_su', ten: 'Sổ ví, nạp ví, đổi quà', cua: 'chưa chốt tên cửa', token: true, truong: [], khi: S, co: false, viec_pos: 'P3b' },
   { ma: 'ho_so_them', ten: 'Nhiều địa chỉ', cua: 'chưa chốt tên cửa', token: true, truong: [], khi: S, co: false, viec_pos: 'KH-HOSO-1' },
   { ma: 'danh_gia', ten: 'Lời mời đánh giá Google', cua: 'GET /danh-gia', token: true, truong: ['moi.link', 'moi.cau_moi', 'moi.moi_luc', 'moi.het_han', 'moi.da_mo'], khi: S, co: true, viec_pos: 'DANH-GIA-1' },
