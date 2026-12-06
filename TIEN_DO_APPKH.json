@@ -1,8 +1,8 @@
 {
   "he": "APP-KH",
   "tep_nay_thuoc_ve": "Kho App KH (tuquyduong/APP-KH · Cloudflare · tuquyduong.com) — dat o goc, ngang hang package.json",
-  "phien_ban_so": 98,
-  "cap_nhat": "2026-12-05",
+  "phien_ban_so": 99,
+  "cap_nhat": "2026-12-06",
   "cach_dung": "Nguon su that duy nhat ve tien do App KH. May khong ghi so: chu quan ghi bang script chat soan (kiem dung phien_ban_so truoc khi ghi). Viec phia POS ghi o TIEN_DO_POS.json kho POS.",
   "viec": [
     {
@@ -1305,6 +1305,18 @@
       "ghi_chu": "06.12 chat chot theo demo (Cau hoi 2 KH-ND-2); phieu o viec/KH-ND-2b/",
       "ngay": "2026-12-06",
       "han": "2026-12-07"
+    },
+    {
+      "ma": "KH-HD-35",
+      "loai": "Th",
+      "model": "Opus",
+      "trang_thai": "xong",
+      "phu_thuoc": [],
+      "ngay": "2026-12-06",
+      "han": "2026-12-06",
+      "ten": "Chep hop dong POS v35 (v33 GIAO-MA-1, v34 VI-QUA-2, v35 QUA-TANG-1) + canTuPos, DA_HEN_POS, loiQuay, bai cu",
+      "ghi_chu": "06.12 chat tu lam + gop vao main (gop-7); App gift card da khop v35, khong can sua code",
+      "ngay_xong": "2026-12-06"
     }
   ]
 }

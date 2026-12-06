@@ -65,6 +65,9 @@
 - **04.12 19:30 — POS trả lời thư 04.12 (bản hẹn tên trường, `thiet_ke/trao_doi/TRA_LOI_POS_04122026.md`) → mở lô 2:** KH-GIAO-2 (Sonnet: `AHAMOVE_KHOA_SAI` + dòng "Mã Ahamove −X", phí giao vẫn là phí gốc, KHÔNG hiện mã) · KH-VI-2b (Sonnet: "Trả bằng Quà chào mừng −X" chỉ khi trả bằng tài khoản; bắt đầu sau KH-VI-2) · KH-QUA-1 (Opus, CHỜ DUYỆT KẾ HOẠCH: mua thẻ quà chỉ QR qua luồng đơn nạp, "Thẻ đã mua" + Chia sẻ link `/nhanqua?ma=`, nhập mã ở Ví; khách bấm Nhận mới gửi) · KH-GT-1 (Sonnet: ô "Mã giới thiệu" không bắt buộc ở bước Thông tin, link `/moi?ma=`; mã sai App không báo gì — POS không cho dò mã; mục "Mời bạn bè" chỉ khi `gioi_thieu.bat`) · KH-GOOGLE-1 (Sonnet: thẻ ở Tài khoản theo cửa v29). Cửa chưa vào hợp đồng → `DA_HEN_POS`; POS đổi tên phải báo bằng file. THONG-BAO-1 vẫn gộp tối CN 06 → KH-TB-WEB + KH-TB-1 mở sau đó.
 
 ## 06.12.2026
+- **06.12 — Chép hợp đồng POS v35** (main POS 03362bc; v33 GIAO-MA-1, v34 VI-QUA-2, v35 QUA-TANG-1) vào `thiet_ke/HOP_DONG_API_KH.md` + `viec/KH-HD-35/hop_dong_v35.md` (chat tự làm, gộp gop-7).
+  `canTuPos`: gift card + GIAO-MA-1 đổi `co: true`, thêm 2 mục VI-QUA-2; `DA_HEN_POS` gỡ 3 cửa gift card; `loiQuay` thêm `MA_AHA_DA_HET`, `GIFT_KHONG_GOP` (7 mã `GIFT_*` khác App tự viết câu `gc.loi.*`).
+  App gift card (KH-QUA-1) đã khớp v35 — không sửa code. Ghi chú v34 xác nhận: `tong` báo giá KHÔNG trừ quà (đúng bản 4 KH-VI-2b).
 - **Ô nhập làm màn phóng to mà không thu lại (chủ quán 06.12 10:00, thử trên iPhone Safari):** chọn "GIỮ chữ như demo, tự thu lại" (KHÔNG đổi ô nhập lên 16px). Rời ô nhập mà không
   sang ô nhập khác → App chuẩn lại khung nhìn (cùng cách KH-IOS-WEB-5: tạm `maximum-scale=1` rồi trả lại — vẫn chụm phóng được). Một chỗ `src/khungNhin.js` (`laONhap`, `sauKhiRoiO`,
   nghe `focusout`) → giống nhau ở Safari, App trên màn hình chính, App iPhone, Android. Bài `cong_cu/thu_KHNHAP1.js`. Chat App KH tự làm + gộp (KH-NHAP-PHONG-1).
