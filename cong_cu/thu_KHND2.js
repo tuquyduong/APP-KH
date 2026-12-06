@@ -56,8 +56,9 @@ const BAN_ND = { so_ban: 7, gia_tri: { 'mon.chiTiet': CHI_TIET, 'guide.ds': GUID
     const r = [P.chuMon(MENU[0], 'mo_ta'), P.chuMon(MENU[1], 'mo_ta'), P.chuMon(MENU[1], 'cong_dung'), P.chuMon(MENU[1], 'thanh_phan'), P.chuMon({ mo_ta: 5 }, 'mo_ta'), P.chuMon(null, 'mo_ta')];
     return [J(r) === J(['Trà ủ lâu năm, vị êm.', '', '', '', '', '']), J(r)];
   });
-  await thu('A1 nhuCauMon: mã POS → tên nhóm App theo nhuCau.js; mã lạ bỏ qua, trùng bỏ, giữ thứ tự POS; thiếu / không mảng → []', () => {
-    const r = [P.nhuCauMon(MENU[0]), P.nhuCauMon(MENU[1]), P.nhuCauMon({ nhu_cau: ['dep_da', 'dep_da', 7] }), P.nhuCauMon({}), P.nhuCauMon({ nhu_cau: 'ngu_ngon' }), P.nhuCauMon(null)];
+  await thu('A1 nhuCauMon(mon, danh sách nhu cầu): mã POS → nhu cầu (6 cũ khi POS chưa có v37); mã lạ bỏ qua, trùng bỏ, giữ thứ tự POS; thiếu / không mảng → [] (KH-NHU-CAU-2)', () => {
+    const cu = L.layNhuCauDs({ data: [] }), t = (m) => P.nhuCauMon(m, cu).map((x) => x.ten);
+    const r = [t(MENU[0]), t(MENU[1]), t({ nhu_cau: ['dep_da', 'dep_da', 7] }), t({}), t({ nhu_cau: 'ngu_ngon' }), t(null)];
     return [J(r) === J([['Ngủ ngon', 'Đẹp da'], [], ['Đẹp da'], [], [], []]), J(r)];
   });
   await thu('A1 theChatMon: mã chung POS → khoá App (bh…db) ở MỘT bảng; mã lạ bỏ qua; đủ 9 mã của hợp đồng v4', () => {
@@ -72,8 +73,8 @@ const BAN_ND = { so_ban: 7, gia_tri: { 'mon.chiTiet': CHI_TIET, 'guide.ds': GUID
   k('A1 bỏ bản tạm: src/noiDung/mon.js đã xoá, không tệp nào còn đọc (noiDungMon / noiDung/mon.js)', !fs.existsSync(path.join(GOC, 'src/noiDung/mon.js')) && dungMonJs.length === 0, dungMonJs.join(', '));
 
   // ── A2 lọc nhu cầu ──
-  await thu('A2 locTheoNhuCau(ds, tên): theo nhu_cau[] POS; món không mã nào không vào', () => {
-    const r = [L.locTheoNhuCau(MENU, 'Đẹp da').map((m) => m.ma), L.locTheoNhuCau(MENU, 'Tỉnh táo').map((m) => m.ma), L.locTheoNhuCau(MENU, 'Bổ khí').map((m) => m.ma)];
+  await thu('A2 locTheoNhuCau(ds, MÃ): theo nhu_cau[] POS; món không mã nào không vào (KH-NHU-CAU-2: lọc theo mã, không theo tên)', () => {
+    const r = [L.locTheoNhuCau(MENU, 'dep_da').map((m) => m.ma), L.locTheoNhuCau(MENU, 'tinh_tao').map((m) => m.ma), L.locTheoNhuCau(MENU, 'bo_khi').map((m) => m.ma)];
     return [J(r) === J([['TPN', 'DN'], ['CF'], []]), J(r)];
   });
   await thu('A2 nhuCauCoMon(dsNhuCau, ds): chỉ giữ ô có món (Ngủ ngon, Đẹp da, Tỉnh táo); menu rỗng → []', () => {

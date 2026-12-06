@@ -306,7 +306,7 @@ async function trinhDuyet(pw) {
 
   await ca('het-hang', { gio: [{ ma: 'TLB', so_luong: 1, ghi_chu: '' }, { ma: 'HET', so_luong: 1, ghi_chu: '' }], pos: { loiBg: { error: 'Trà Hết đã hết hàng hôm nay', code: 'HET_HANG' } } }, async (t) => {
     await mo(t, '/giohang');
-    k('A3 giỏ: món hết hàng được đánh dấu; Tiếp tục khoá', /Hết hàng/.test(await t.locator('.cart-item', { hasText: 'Trà Hết' }).innerText()) && /btn-disabled/.test(await t.locator('#cart .checkout-btn').getAttribute('class')));
+    k('A3 giỏ: món hết hàng được đánh dấu "Đã bán hết"; Tiếp tục khoá', /Đã bán hết/.test(await t.locator('.cart-item', { hasText: 'Trà Hết' }).innerText()) && /btn-disabled/.test(await t.locator('#cart .checkout-btn').getAttribute('class')));
     await t.evaluate(() => localStorage.setItem('kh_gio', '[{"ma":"TLB","so_luong":1,"ghi_chu":""}]')); // trên máy món còn bán, POS báo hết
     await mo(t, '/thanhtoan'); await gop(t);
     k('B6 POS trả HET_HANG → hiện nguyên câu error, nút Xác nhận khoá, không hiện tổng', /Trà Hết đã hết hàng hôm nay/.test(await chu(t, '#checkout')) && /btn-disabled/.test(await t.locator('#checkout .checkout-btn').getAttribute('class')) && /Tổng tiền sẽ hiện khi quán xác nhận/.test(await chu(t, '#checkout')));

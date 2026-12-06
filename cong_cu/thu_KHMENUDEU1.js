@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // THỬ KH-MENU-DEU-1 — Menu luôn cân đối khi quán thêm món / nhóm ở POS (tên dài, món không ảnh, nhóm 1 món, nhóm toàn hết hàng).
-// Phần 1: hàm thuần `boNhomHetHang` + đọc nguồn (chạy ở mọi nơi) · Phần 2: App thật trong Chromium 360 · 390 · 430 · 1280 (POS giả của thu_KHMUA1b.js, đè `/menu` + ảnh POS).
+// Phần 1: hàm thuần (boNhomHetHang đã bỏ ở KH-NHU-CAU-2) + đọc nguồn (chạy ở mọi nơi) · Phần 2: App thật trong Chromium 360 · 390 · 430 · 1280 (POS giả của thu_KHMUA1b.js, đè `/menu` + ảnh POS).
 // KHONG_TRINH_DUYET=1 hoặc không có Playwright → phần 2 BỎ QUA (không tính hỏng).
 // Chạy: node cong_cu/thu_KHMENUDEU1.js → dòng cuối "n đạt · m hỏng". LUU_ANH_DIR=<thư mục> để lưu ảnh chụp; BANG_DO=1 in bảng đo từng cỡ.
 'use strict';
@@ -49,32 +49,18 @@ const SVG = (r, c, mau) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0
   const L = await nap('src/menuLoc.js');
   const mon = (nhom, con) => ({ nhom, nhom_ten: nhom, con_hang: con });
 
-  await thu('A2 boNhomHetHang: nhóm có ≥ 1 món bán giữ NGUYÊN (cả món hết hàng); nhóm toàn hết hàng → bỏ hết món của nhóm', () => {
-    const ds = [mon('a', true), mon('a', false), mon('b', false), mon('b', false), mon('c', true), mon('c', null)];
-    const ra = L.boNhomHetHang(ds);
-    return [typeof L.boNhomHetHang === 'function' && ra.length === 4 && ra.every((m) => m.nhom !== 'b') && ra.includes(ds[1]), JSON.stringify(ra && ra.map && ra.map((m) => m.nhom))];
-  });
-  await thu('A2 boNhomHetHang: con_hang null / thiếu = còn bán (chỉ === false mới là hết); nhóm một món bán giữ; không món → []', () => [typeof L.boNhomHetHang === 'function' && L.boNhomHetHang([{ nhom: 'x', nhom_ten: 'X' }]).length === 1 && L.boNhomHetHang([mon('x', null)]).length === 1 && L.boNhomHetHang([mon('x', null), mon('y', false)]).length === 1 && L.boNhomHetHang([mon('x', undefined), mon('y', false)]).length === 1 && L.boNhomHetHang([]).length === 0]);
-  await thu('K5 boNhomHetHang: CẢ MENU hết hàng (không nhóm nào còn bán) → giữ nguyên hết (khách thấy món "Hết hàng", không bị "Chưa có món nào")', () => {
-    const ds = [mon('x', false), mon('y', false), mon('y', false)];
-    const ra = typeof L.boNhomHetHang === 'function' ? L.boNhomHetHang(ds) : null;
-    return [!!ra && ra.length === 3 && ra.every((m, i) => m === ds[i])];
-  });
-  await thu('A2 boNhomHetHang: món không nhóm gom theo "Khác" như khoaNhom; không phải mảng → []; giữ thứ tự POS', () => {
-    const ds = [{ ma: '1', con_hang: false }, { ma: '2', con_hang: true }, { ma: '3', nhom: 'z', con_hang: false }, { ma: '4', nhom: 'y', con_hang: true }];
-    const ra = typeof L.boNhomHetHang === 'function' ? L.boNhomHetHang(ds) : null;
-    return [!!ra && ra.map((m) => m.ma).join() === '1,2,4' && L.boNhomHetHang(null).length === 0 && L.boNhomHetHang(undefined).length === 0, ra && JSON.stringify(ra.map((m) => m.ma))];
-  });
+  // KH-NHU-CAU-2 (chủ quán 06.12): bỏ luật ẩn nhóm hết hàng — món hết hàng làm mờ + "Đã bán hết", nhóm toàn món hết VẪN hiện (ca chi tiết ở thu_KHNHUCAU2.js).
+  k('A7 (KH-NHU-CAU-2) hàm boNhomHetHang đã bỏ khỏi menuLoc.js — không còn lọc nhóm hết hàng', L.boNhomHetHang === undefined);
 
   const nguon = { menu: docTho('src/pages/Menu.jsx'), mon: docTho('src/components/MonO.jsx'), tc: docTho('src/pages/TrangChu.jsx') };
-  k('A2 Menu.jsx lọc nhóm hết hàng MỘT chỗ (boNhomHetHang), trước khi chia ô nhóm / khối', /boNhomHetHang\(/.test(nguon.menu) && (nguon.menu.match(/boNhomHetHang\(/g) || []).length === 1);
+  k('A7 Menu.jsx không còn lọc nhóm hết hàng (nhóm toàn món hết vẫn có ô + khối)', !/boNhomHetHang/.test(nguon.menu));
   k('A1 Trang chủ (Bán chạy) dùng CHUNG thẻ MonO với Menu — một khuôn', /<MonO\b/.test(nguon.tc) && /<MonO\b/.test(nguon.menu));
   k('A2 CSS cân đối thẻ ở `src/giaoDien/menu_deu.css`, nạp từ Menu.jsx (CSS toàn cục — Trang chủ dùng chung thẻ MonO cũng hưởng; MonO.jsx KHÔNG nạp để bài dựng riêng thu_KHUI5a không vỡ), không ràng riêng #catalog', /giaoDien\/menu_deu\.css/.test(nguon.menu) && !/\.css/.test(nguon.mon) && !/#catalog/.test(docTho('src/giaoDien/menu_deu.css')) && fs.existsSync(path.join(GOC, 'src/giaoDien/menu_deu.css')));
   const boChuThich = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\s\/\/.*$/gm, '');
   const coChuViet = (s) => /(['"`])[^'"`\n]*[À-ỹ][^'"`\n]*\1/.test(boChuThich(s)); // chuỗi trong code có chữ có dấu tiếng Việt
-  k('A4 không viết chữ cứng cho khách ở Menu.jsx / MonO.jsx / hàm boNhomHetHang (không thêm khoá mới: việc chỉ đổi CSS + lọc)', !coChuViet(nguon.menu) && !coChuViet(nguon.mon) && !coChuViet((docTho('src/menuLoc.js').split('export function boNhomHetHang')[1] || '').split('/**')[0]));
+  k('A4 không viết chữ cứng cho khách ở Menu.jsx / MonO.jsx (việc chỉ đổi CSS + lọc)', !coChuViet(nguon.menu) && !coChuViet(nguon.mon));
   k('A2 App.jsx nạp Menu.jsx TĨNH (không lazy) — CSS menu_deu.css (toàn cục, nạp từ Menu.jsx) luôn có cho Trang chủ', /^import Menu from '\.\/pages\/Menu\.jsx';/m.test(docTho('src/App.jsx')));
-  k('K5 Menu.jsx: lọc nhu cầu + Giờ vàng lấy từ menu ĐẦY ĐỦ (cùng số với Trang chủ), chỉ ô nhóm / khối / tìm dùng `ds` đã bỏ nhóm hết hàng', /locTheoNhuCau\(dsDay, nhuCau\)/.test(nguon.menu) && /chonGv && !q \? dsDay : ds/.test(nguon.menu));
+  k('K5 Menu.jsx: lọc nhu cầu + Giờ vàng + ô nhóm + tìm cùng đọc MỘT danh sách `ds` (menu đầy đủ, cùng số với Trang chủ)', /locTheoNhuCau\(ds, nhuCau\)/.test(nguon.menu) && /chonGv && !q \? dsDay : ds/.test(nguon.menu) === false && !/dsDay/.test(nguon.menu));
 
   console.log('Phần 2 — App thật trong Chromium');
   let pw = null;
@@ -158,8 +144,8 @@ async function trinhDuyet(pw) {
       k(`A1 [${rong}] tiêu đề nhóm (tên rất dài / liền chữ) không tràn; "n món" không vỡ dòng`, d.tieuDe.every((x) => x.tran <= 1 && x.phai <= d.rongTrang + 0.5 && x.caoSo <= 20), JSON.stringify(d.tieuDe.filter((x) => x.tran > 1 || x.caoSo > 20).map((x) => [x.ten, x.tran, Math.round(x.caoSo)])));
       const tenO = (await t.locator('.cat-tiles .ct b').allInnerTexts()).map((x) => x.trim());
       const tieu = (await t.locator('#catGrid .cat-title').allInnerTexts()).map((x) => x.replace(/\s*\d+ món.*/s, '').trim());
-      k(`A2 [${rong}] nhóm toàn món hết hàng: KHÔNG có ô nhóm, KHÔNG có khối, món của nó không hiện`, !tenO.some((x) => /Hết Hàng Cả Nhóm/.test(x)) && !tieu.some((x) => /Hết Hàng Cả Nhóm/.test(x)) && !d.the.some((c) => /Món hết/.test(c.ten)), `${tenO.join('|')} // ${tieu.join('|')}`);
-      k(`K5 [${rong}] nhóm lẫn (còn + hết): vẫn có ô + khối, món hết hàng giữ nhãn "Hết hàng"`, tenO.some((x) => /Nhóm Lẫn/.test(x)) && tieu.some((x) => /Nhóm Lẫn/.test(x)) && tenTheo('Món đã hết') && tenTheo('Món đã hết').het && !tenTheo('Món còn bán').het);
+      k(`A7 [${rong}] nhóm toàn món hết hàng VẪN hiện: có ô nhóm + khối + 2 món, mọi thẻ mờ (opacity < 1) kèm "Đã bán hết"`, tenO.some((x) => /Hết Hàng Cả Nhóm/.test(x)) && tieu.some((x) => /Hết Hàng Cả Nhóm/.test(x)) && ['Món hết A', 'Món hết B'].every((n) => tenTheo(n) && tenTheo(n).het), `${tenO.join('|')} // ${tieu.join('|')}`);
+      k(`K5 [${rong}] nhóm lẫn (còn + hết): vẫn có ô + khối, món hết hàng giữ nhãn "Đã bán hết"`, tenO.some((x) => /Nhóm Lẫn/.test(x)) && tieu.some((x) => /Nhóm Lẫn/.test(x)) && tenTheo('Món đã hết') && tenTheo('Món đã hết').het && !tenTheo('Món còn bán').het);
       k(`K5 [${rong}] nhóm 1 món (Cà phê): có ô + khối + thẻ`, tenO.includes('Cà phê') && tieu.includes('Cà phê') && !!tenTheo('Cà phê Muối'));
       k(`K5 [${rong}] nhóm mới theo nhom_thu_tu của POS: Trà → Cà phê → Nhóm Lẫn → nhóm tên dài`, ds([tieu.indexOf('Trà'), tieu.indexOf('Cà phê'), tieu.indexOf('Nhóm Lẫn'), tieu.indexOf(NHOM_DAI)]).every((v, i, a) => v >= 0 && (i === 0 || v > a[i - 1])), tieu.join('|'));
       await chup(t, `kho-menu_${rong}`);
@@ -178,7 +164,7 @@ async function trinhDuyet(pw) {
     await mo(t, '/menu');
     await doi(t, async () => (await t.locator('#catGrid .prod-card').count()) === 2);
     const o = (await t.locator('.cat-tiles .ct b').allInnerTexts()).map((x) => x.trim());
-    k('K5 cả menu hết hàng: vẫn hiện 2 món nhãn "Hết hàng" + ô nhóm, KHÔNG "Chưa có món nào"', (await t.locator('#catGrid .stock-out').count()) === 2 && o.includes('Nhóm X') && o.includes('Nhóm Y') && !/Chưa có món nào/.test(await t.locator('#catGrid').innerText()), o.join('|'));
+    k('K5 cả menu hết hàng: vẫn hiện 2 món nhãn "Đã bán hết" + ô nhóm, KHÔNG "Chưa có món nào"', (await t.locator('#catGrid .stock-out').count()) === 2 && o.includes('Nhóm X') && o.includes('Nhóm Y') && !/Chưa có món nào/.test(await t.locator('#catGrid').innerText()), o.join('|'));
   });
   const GV = { dang_chay: true, bat_dau: '20:00', ket_thuc: '22:00', phan_tram: 20, mon: ['C1'] }; // C1 nằm trong "Nhóm Hết Hàng Cả Nhóm" (ẩn ở Tất cả)
   them('gio-vang-nhóm-ẩn', { gio: [], gv: GV, S0: { menu: KHO } }, async ({ t }) => {
@@ -196,10 +182,10 @@ async function trinhDuyet(pw) {
     const ten = (await t.locator('#catGrid .prod-name').allInnerTexts()).map((x) => x.trim());
     k('K5 nhu cầu Trang chủ đếm món nhóm đã ẩn → bấm vào Menu vẫn ra món đó (không "Chưa có món phù hợp")', ten.join('|') === 'Món ngủ ngon hết' && !/Chưa có món phù hợp/.test(await t.locator('#catGrid').innerText()), ten.join('|'));
   });
-  them('link-nhóm-đã-ẩn', { gio: [], S0: { menu: KHO } }, async ({ t }) => {
+  them('link-nhóm-hết-hàng', { gio: [], S0: { menu: KHO } }, async ({ t }) => {
     await mo(t, '/menu/het');
     await doi(t, async () => (await t.locator('#catGrid .prod-card').count()) > 0);
-    k('K5 mở link nhóm đã ẩn (/menu/het): không lỗi, rơi về "Tất cả" đủ món (như link nhóm không có)', (await t.locator('.cat-tiles .ct.on b').first().innerText()).trim() === 'Tất cả' && (await t.locator('#catGrid .prod-card').count()) >= 10);
+    k('A7 mở link nhóm toàn món hết (/menu/het): nhóm đó được chọn, hiện đủ 2 món (không còn rơi về "Tất cả")', (await t.locator('.cat-tiles .ct.on b').first().innerText()).trim() === 'Nhóm Hết Hàng Cả Nhóm' && (await t.locator('#catGrid .prod-card').count()) === 2);
   });
 
   // 12 nhóm: ô nhóm không vỡ dòng thanh ô, không tràn ngang

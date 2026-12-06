@@ -60,8 +60,9 @@ const SECS_APP = ['home.member', 'home.cal', 'home.hb', 'home.gv', 'home.quiz', 
     SECS_APP.filter((s) => theo.get('hien.' + s)?.loai !== 'battat').join(','));
   const nc = theo.get('home.need');
   const NHU_CAU = (await nap('src/noiDung/nhuCau.js')).NHU_CAU || [];
-  k('A1 danhsach nhu cầu: tên lọc món là khoaCauTruc, chữ hiện (nhan) = tên đang chạy', nc?.loai === 'danhsach' && (nc.khoaCauTruc || []).includes('ten')
-    && nc.macDinh.length === NHU_CAU.length && nc.macDinh.every((x, i) => x.ten === NHU_CAU[i].ten && x.nhan === NHU_CAU[i].ten && x.anh === NHU_CAU[i].anh));
+  k('A1 home.need (KH-NHU-CAU-2): mục KHOÁ nhóm POS — danh sách nhu cầu do quán đặt ở POS, không còn sửa ở App', nc?.khoaBoi === 'pos' && /App khách hàng/.test(nc.chiDuong || '') && nc.macDinh === undefined);
+  const LS = theo.get('tnl.khiHau'); // danh sách còn lại có khoaCauTruc — thay home.need cho các ca B2
+  k('A1 danhsach (tnl.khiHau): mã đáp án là khoaCauTruc, chữ hiện (nhan) sửa được', LS?.loai === 'danhsach' && (LS.khoaCauTruc || []).includes('ma') && LS.macDinh.length > 0);
   k('A1 macDinh = chữ đang chạy: brand.slogan = KHAU_HIEU, home.sub, home.disc, today.t', theo.get('brand.slogan')?.macDinh === (await nap('src/noiDung/thuongHieu.js')).KHAU_HIEU
     && theo.get('home.sub')?.macDinh === 'Tứ Quý Đường — {khauHieu}' && /^Chỉ mang tính gợi ý theo dịp dùng — TQD/.test(theo.get('home.disc')?.macDinh || '')
     && theo.get('today.t')?.macDinh === 'Hôm nay bạn muốn uống gì?');
@@ -93,26 +94,24 @@ const SECS_APP = ['home.member', 'home.cal', 'home.hb', 'home.gv', 'home.quiz', 
     k('B1 nd thiếu biến → giữ nguyên {so} (không bịa số)', ND.nd('tab.soMon') === '{so} món trong giỏ');
     k('B1 khoá lạ khi chạy thử → ném lỗi rõ', /không có trong danh mục/.test(nem(() => ND.nd('khong.co'))));
     k('B1 ndNut / ndAnh / ndDs / ndHien trả mặc định', ND.ndNut('today.cta').dich === 'menu' && ND.ndAnh('today.bg') === '/anh/banner-trang-chu.webp'
-      && ND.ndDs('home.need').length === NHU_CAU.length && ND.ndHien('hien.home.needs') === true);
+      && ND.ndDs('tnl.khiHau').length === LS.macDinh.length && ND.ndHien('hien.home.needs') === true);
     const nghe = []; const bo = ND.ngheNoiDung(() => nghe.push(ND.phienNoiDung()));
     const p0 = ND.phienNoiDung();
     ND.datBanNoiDung({ so_ban: 3, gia_tri: { 'home.needs': 'Nhu cầu của bạn', 'today.cta': { chu: 'Đi Menu', dich: 'uudai' }, 'hien.home.feat': false, 'tab.soMon': '{so} món' } });
     k('B2 bản hợp lệ thay chữ / nút / bật tắt', ND.nd('home.needs') === 'Nhu cầu của bạn' && ND.ndNut('today.cta').dich === 'uudai' && ND.ndHien('hien.home.feat') === false && ND.nd('tab.soMon', { so: 2 }) === '2 món');
     k('B2 báo người nghe, phiên tăng', nghe.length === 1 && ND.phienNoiDung() === p0 + 1);
     ND.datBanNoiDung({ so_ban: 4, gia_tri: { 'home.needs': 5, 'tab.soMon': 'món trong giỏ', 'today.cta': { chu: 'Đi', dich: 'khongco' }, 'hien.home.feat': 'không',
-      'home.need': [{ ten: 'Bịa', nhan: 'x', anh: '/a.webp', bieuTuong: 'need-moon' }], 'brand.slogan': 'x'.repeat(500) } });
+      'tnl.khiHau': [{ ma: 'bia', nhan: 'x' }], 'brand.slogan': 'x'.repeat(500) } });
     k('B2 sai loại / mất chỗ điền / đích lạ / bật tắt sai → macDinh', ND.nd('home.needs') === 'Chăm sóc theo nhu cầu' && ND.nd('tab.soMon', { so: 1 }) === '1 món trong giỏ'
       && ND.ndNut('today.cta').dich === 'menu' && ND.ndHien('hien.home.feat') === true);
-    k('B2 danhsach đổi tên lọc (khoaCauTruc) → macDinh; quá toiDa → macDinh', ND.ndDs('home.need')[0].ten === NHU_CAU[0].ten && ND.nd('brand.slogan') === theo.get('brand.slogan').macDinh);
-    ND.datBanNoiDung({ so_ban: 5, gia_tri: { 'home.need': NHU_CAU.map((n) => ({ ten: n.ten, nhan: n.ten + '!', anh: n.anh, bieuTuong: n.bieuTuong })) } });
-    k('B2 danhsach đổi chữ hiện (giữ tên lọc) → nhận', ND.ndDs('home.need')[0].nhan === NHU_CAU[0].ten + '!');
-    const ds2 = NHU_CAU.map((n) => ({ ten: n.ten, nhan: n.ten, anh: n.anh, bieuTuong: n.bieuTuong }));
-    ND.datBanNoiDung({ so_ban: 6, gia_tri: { 'home.need': [{ ...ds2[0], anh: '' }] } });
-    const anhRong = ND.ndDs('home.need').length === NHU_CAU.length;
-    ND.datBanNoiDung({ so_ban: 7, gia_tri: { 'home.need': [ds2[0], ds2[0]] } });
-    k('B2 danhsach có ảnh rỗng / trùng tên lọc (khoá React) → macDinh', anhRong && ND.ndDs('home.need').length === NHU_CAU.length);
+    k('B2 danhsach đổi tên lọc (khoaCauTruc) → macDinh; quá toiDa → macDinh', ND.ndDs('tnl.khiHau')[0].ma === LS.macDinh[0].ma && ND.nd('brand.slogan') === theo.get('brand.slogan').macDinh);
+    ND.datBanNoiDung({ so_ban: 5, gia_tri: { 'tnl.khiHau': LS.macDinh.map((n) => ({ ma: n.ma, nhan: n.nhan + '!' })) } });
+    k('B2 danhsach đổi chữ hiện (giữ tên lọc) → nhận', ND.ndDs('tnl.khiHau')[0].nhan === LS.macDinh[0].nhan + '!');
+    const ds2 = LS.macDinh.map((n) => ({ ma: n.ma, nhan: n.nhan }));
+    ND.datBanNoiDung({ so_ban: 7, gia_tri: { 'tnl.khiHau': [ds2[0], ds2[0]] } });
+    k('B2 danhsach trùng khoá lọc (khoá React) → macDinh', ND.ndDs('tnl.khiHau').length === LS.macDinh.length);
     ND.datBanNoiDung({ so_ban: 0, gia_tri: {} }); ND.datBanNoiDung(null);
-    k('B2 bản rỗng / null → mặc định', ND.nd('home.needs') === 'Chăm sóc theo nhu cầu' && ND.ndDs('home.need')[0].nhan === NHU_CAU[0].ten);
+    k('B2 bản rỗng / null → mặc định', ND.nd('home.needs') === 'Chăm sóc theo nhu cầu' && ND.ndDs('tnl.khiHau')[0].nhan === LS.macDinh[0].nhan);
     bo();
     k('B3 ndDau: mục thường → data-nd; mục khoá → thêm data-nd-khoa', JSON.stringify(ND.ndDau('home.needs')) === '{"data-nd":"home.needs"}'
       && ND.ndDau('home.diem.so')['data-nd-khoa'] === 'pos');
@@ -249,7 +248,7 @@ const SECS_APP = ['home.member', 'home.cal', 'home.hb', 'home.gv', 'home.quiz', 
   const bangDich = (/const DICH = \{([^}]*)\}/.exec(tc) || [])[1] || '';
   const maTc = [...bangDich.matchAll(/(\w+):/g)].map((m) => m[1]).sort().join(',');
   k('A1 mọi trang đích trong DICH (nd/index.js) đều có hàm mở ở Trang chủ (bảng DICH của màn khớp từng mã)', DICH.length > 0 && maTc === DICH.map((d) => d[0]).sort().join(','), maTc);
-  k('D1 Trang chủ không đọc thẳng NHU_CAU / KHAU_HIEU / THE_MOI (qua nd)', !/NHU_CAU|KHAU_HIEU|THE_MOI/.test(tc) && /ndDs\('home\.need'\)/.test(tc));
+  k('D1 Trang chủ không đọc thẳng NHU_CAU / KHAU_HIEU / THE_MOI (qua nd)', !/NHU_CAU|KHAU_HIEU|THE_MOI/.test(tc) && /dungNhuCauTuMenu\(/.test(tc));
   k('D1 Trang chủ ẩn / hiện từng khối qua ndHien', SECS_APP.every((s) => tc.includes(`ndHien('hien.${s}')`) || boChuThich(doc('src/components/OGioVang.jsx')).includes(`ndHien('hien.${s}')`)));
   k('D1 phần POS / tự tính gắn data-nd-khoa (điểm, hạng, Giờ vàng, lịch, quán)', ['home.diem.so', 'home.hang.ten', 'home.quan', 'home.mon'].every((x) => tc.includes(`ndDau('${x}')`))
     && /ndDau\('home\.gv\.so'\)/.test(boChuThich(doc('src/components/OGioVang.jsx'))) && /ndDau\('home\.lich'\)/.test(boChuThich(doc('src/components/OKeHoach.jsx'))));

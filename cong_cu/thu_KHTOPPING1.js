@@ -359,7 +359,7 @@ async function trinhDuyet(pw) {
     await t.locator('#checkout button', { hasText: 'Về giỏ hàng' }).click();
     await doi(t, async () => (await t.locator('#cart .cart-item').count()) === 2);
     const dong = await t.locator('#cart .cart-item').allInnerTexts();
-    k('B3/C4 giỏ: dòng CÓ Táo đỏ báo "Hết Táo đỏ" + nút "Bỏ topping này"; dòng kia không; không dòng nào "Hết hàng" (mã món)', /Hết Táo đỏ/.test(dong[0]) && /Bỏ topping này/.test(dong[0]) && !/Hết/.test(dong[1]) && !/Hết hàng/.test(dong.join(' ')), dong.join(' / '));
+    k('B3/C4 giỏ: dòng CÓ Táo đỏ báo "Hết Táo đỏ" + nút "Bỏ topping này"; dòng kia không; không dòng nào "Đã bán hết" (mã món)', /Hết Táo đỏ/.test(dong[0]) && /Bỏ topping này/.test(dong[0]) && !/Hết/.test(dong[1]) && !/Đã bán hết/.test(dong.join(' ')), dong.join(' / '));
     k('C4 dòng còn lỗi → không cho tiếp tục', (await t.locator('#cart .checkout-btn').getAttribute('aria-disabled')) === 'true');
     await chup(t, 'gio-het-topping_390');
     await t.locator('#cart button', { hasText: 'Bỏ topping này' }).first().click();
@@ -404,7 +404,7 @@ async function trinhDuyet(pw) {
     await mo(t, '/giohang');
     await doi(t, async () => (await t.locator('#cart .cart-item').count()) === 1);
     const chu = await t.locator('#cart .cart-item').first().innerText();
-    k('C4 (soát vòng 1) món hết + topping cũng hết → giỏ báo CẢ "Hết hàng" của món lẫn "Hết Tuyết Yến"', /Hết hàng/.test(chu) && /Hết Tuyết Yến/.test(chu), chu);
+    k('C4 (soát vòng 1) món hết + topping cũng hết → giỏ báo CẢ "Đã bán hết" của món lẫn "Hết Tuyết Yến"', /Đã bán hết/.test(chu) && /Hết Tuyết Yến/.test(chu), chu);
   });
 
   them('pos-cu', { gio: [], S0: { menu: MENU_CU } }, async ({ t }) => {
