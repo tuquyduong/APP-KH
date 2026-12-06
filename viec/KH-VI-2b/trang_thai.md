@@ -141,3 +141,10 @@ Lệnh: `node tu_chay/cong.js chay . 5a30779 HEAD viec/KH-VI-2b` (mốc 5a30779 
 - CHƯA KIỂM: cổng chạy KHÔNG đặt `KHONG_TRINH_DUYET=1` (có Chromium) vẫn đỏ A13 lần 1, chưa chạy lại; GitHub chạy không Chromium nên theo lần 2.
 
 HEAD ĐÃ KIỂM: d48e6c6
+
+## Cổng `chay` — bản 4 sau soát vòng 1 (bước 11.4, lần chạy mới)
+Lệnh: `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 5a30779 HEAD viec/KH-VI-2b`, đứng ở HEAD `d2304be`, cây sạch (đúng điều kiện GitHub, không Chromium) → **`✓ CỔNG CHẠY ĐẠT`**.
+Các dòng `HEAD ĐÃ KIỂM: d48e6c6` và mục "Cổng `chay`" ở trên là của bản 3 (lịch sử); dòng cuối file là của lần chạy này. Commit đổi `src/` cuối cùng của việc: `123a4dc` (chỉ chú thích), trước `d2304be`.
+CHƯA KIỂM: cổng chạy CÓ Chromium (không đặt `KHONG_TRINH_DUYET`) — lần 1 bản 3 từng đỏ A13 chưa rõ nguyên nhân, chưa chạy lại; `npm test` 93/0 và `--day-du` 96/0 riêng lẻ có Chromium đều xanh.
+
+HEAD ĐÃ KIỂM: d2304be
