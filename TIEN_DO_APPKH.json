@@ -1,7 +1,7 @@
 {
   "he": "APP-KH",
   "tep_nay_thuoc_ve": "Kho App KH (tuquyduong/APP-KH · Cloudflare · tuquyduong.com) — dat o goc, ngang hang package.json",
-  "phien_ban_so": 99,
+  "phien_ban_so": 100,
   "cap_nhat": "2026-12-06",
   "cach_dung": "Nguon su that duy nhat ve tien do App KH. May khong ghi so: chu quan ghi bang script chat soan (kiem dung phien_ban_so truoc khi ghi). Viec phia POS ghi o TIEN_DO_POS.json kho POS.",
   "viec": [
@@ -549,9 +549,10 @@
       "ma": "KH-CF-1",
       "ten": "Cloudflare Pages noi kho + bien VITE_POS_API + ten mien tuquyduong.com; chu quan dan dia chi vao Cai dat POS (HD-1) ngay 06.11",
       "loai": "chu_quan",
-      "trang_thai": "cho",
+      "trang_thai": "xong",
       "han": "2026-12-04",
-      "ghi_chu": "29.10: Cloudflare Pages app-kh (app-kh.pages.dev) da noi kho + VITE_POS_API; con gan ten mien 06.11 | 30.10: chu quan noi tuquyduong.com co the trien khai MOI (khong giu trang cu) → gan thang vao Pages app-kh | 02.12 chu quan chot: chuyen tuquyduong.com tu du an Pages \"tuquyduong\" (trang cu, KHONG xoa) sang \"app-kh\" toi T6 04.12 sau gio dong cua; chat App KH soan huong dan bam (thu chat iPhone TRA_LOI_IOS_GUI_APPKH_02122026.md muc 2)"
+      "ghi_chu": "29.10: Cloudflare Pages app-kh (app-kh.pages.dev) da noi kho + VITE_POS_API; con gan ten mien 06.11 | 30.10: chu quan noi tuquyduong.com co the trien khai MOI (khong giu trang cu) → gan thang vao Pages app-kh | 02.12 chu quan chot: chuyen tuquyduong.com tu du an Pages \"tuquyduong\" (trang cu, KHONG xoa) sang \"app-kh\" toi T6 04.12 sau gio dong cua; chat App KH soan huong dan bam (thu chat iPhone TRA_LOI_IOS_GUI_APPKH_02122026.md muc 2) | 06.12 12:10 chat POS chuyen ten mien (Pages app-kh); POS doi QR hoa don sang /tai",
+      "ngay_xong": "2026-12-06"
     },
     {
       "ma": "KH-TACH-1",
@@ -1297,14 +1298,15 @@
       "ma": "KH-ND-2b",
       "loai": "Th",
       "model": "Sonnet",
-      "trang_thai": "dang_mo",
+      "trang_thai": "xong",
       "phu_thuoc": [
         "KH-ND-2"
       ],
       "ten": "Video YouTube mo bang lop phu toan man nhu demo (Trang mon + video huong dan)",
-      "ghi_chu": "06.12 chat chot theo demo (Cau hoi 2 KH-ND-2); phieu o viec/KH-ND-2b/",
+      "ghi_chu": "06.12 chat chot theo demo (Cau hoi 2 KH-ND-2); phieu o viec/KH-ND-2b/ | 06.12 chat gop vao main (gop-8)",
       "ngay": "2026-12-06",
-      "han": "2026-12-07"
+      "han": "2026-12-07",
+      "ngay_xong": "2026-12-06"
     },
     {
       "ma": "KH-HD-35",
@@ -1317,6 +1319,50 @@
       "ten": "Chep hop dong POS v35 (v33 GIAO-MA-1, v34 VI-QUA-2, v35 QUA-TANG-1) + canTuPos, DA_HEN_POS, loiQuay, bai cu",
       "ghi_chu": "06.12 chat tu lam + gop vao main (gop-7); App gift card da khop v35, khong can sua code",
       "ngay_xong": "2026-12-06"
+    },
+    {
+      "ma": "KH-NHAP-PHONG-2",
+      "loai": "Th",
+      "model": "Opus",
+      "trang_thai": "dang_mo",
+      "phu_thuoc": [],
+      "ngay": "2026-12-06",
+      "han": "2026-12-07",
+      "ten": "iPhone: cham o nhap khong phong to (iOS luon maximum-scale=1, khong Android) + ra co chu moi o nhap",
+      "ghi_chu": "06.12 chu quan bao 12:24 van phong; phieu o viec/KH-NHAP-PHONG-2/"
+    },
+    {
+      "ma": "KH-MENU-DEU-1",
+      "loai": "Th",
+      "model": "Sonnet",
+      "trang_thai": "dang_mo",
+      "phu_thuoc": [],
+      "ngay": "2026-12-06",
+      "han": "2026-12-08",
+      "ten": "Menu ngay hang khi quan them mon / nhom (ten dai, khong anh, nhom rong an)",
+      "ghi_chu": "06.12 chu quan hoi qua thu POS muc 3"
+    },
+    {
+      "ma": "KH-TN-2",
+      "loai": "Th",
+      "model": "Sonnet",
+      "trang_thai": "dang_mo",
+      "phu_thuoc": [],
+      "ngay": "2026-12-06",
+      "han": "2026-12-08",
+      "ten": "Trac nghiem goi y mon theo the_chat[] POS (du phong ghep ten khi POS chua gan)",
+      "ghi_chu": "06.12 tu Phat hien KH-ND-2"
+    },
+    {
+      "ma": "KH-NHU-CAU-2",
+      "loai": "Th",
+      "model": "Sonnet",
+      "trang_thai": "cho",
+      "phu_thuoc": [],
+      "ngay": "2026-12-06",
+      "han": "2026-12-09",
+      "ten": "Nhu cau mon do quan tu dat ten / anh / thu tu o POS (nhu_cau_ds[] trong GET /menu)",
+      "ghi_chu": "06.12 cho POS (chu quan duyet mau); App tra loi truong can o thu TRA_LOI_APPKH_GUI_POS_06122026"
     }
   ]
 }

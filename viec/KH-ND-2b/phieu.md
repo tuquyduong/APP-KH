@@ -50,7 +50,7 @@ Demo (bản chuẩn) mở video bằng lớp phủ đen toàn màn: ✕ đóng, 
 - cong_cu/no_chu_cung.txt
 
 ## Bài thử cũ sửa
-(máy ghi khi sửa bài cũ)
+- cong_cu/thu_KHND2.js — ca video tại chỗ (khung .yt-khung, VideoYT, linkNhung một tham số) → ca lớp phủ toàn màn (LopPhuVideo); đỏ trên gốc (chat chép theo Câu hỏi 1 của máy, 06.12)
 
 ## Ngân sách
 ~150 dòng + ~120 dòng thử. **Phương án đơn giản nhất đã xét:** một thành phần lớp phủ dùng chung, CSS chép nguyên demo.

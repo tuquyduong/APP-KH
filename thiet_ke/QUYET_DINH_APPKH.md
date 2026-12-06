@@ -65,6 +65,13 @@
 - **04.12 19:30 — POS trả lời thư 04.12 (bản hẹn tên trường, `thiet_ke/trao_doi/TRA_LOI_POS_04122026.md`) → mở lô 2:** KH-GIAO-2 (Sonnet: `AHAMOVE_KHOA_SAI` + dòng "Mã Ahamove −X", phí giao vẫn là phí gốc, KHÔNG hiện mã) · KH-VI-2b (Sonnet: "Trả bằng Quà chào mừng −X" chỉ khi trả bằng tài khoản; bắt đầu sau KH-VI-2) · KH-QUA-1 (Opus, CHỜ DUYỆT KẾ HOẠCH: mua thẻ quà chỉ QR qua luồng đơn nạp, "Thẻ đã mua" + Chia sẻ link `/nhanqua?ma=`, nhập mã ở Ví; khách bấm Nhận mới gửi) · KH-GT-1 (Sonnet: ô "Mã giới thiệu" không bắt buộc ở bước Thông tin, link `/moi?ma=`; mã sai App không báo gì — POS không cho dò mã; mục "Mời bạn bè" chỉ khi `gioi_thieu.bat`) · KH-GOOGLE-1 (Sonnet: thẻ ở Tài khoản theo cửa v29). Cửa chưa vào hợp đồng → `DA_HEN_POS`; POS đổi tên phải báo bằng file. THONG-BAO-1 vẫn gộp tối CN 06 → KH-TB-WEB + KH-TB-1 mở sau đó.
 
 ## 06.12.2026
+- **06.12 — gộp KH-ND-2b** (gop-8, chat tự gộp): video món + video hướng dẫn mở bằng lớp phủ toàn màn như demo. Chat trả lời 3 câu của máy: chép `## Bài thử cũ sửa`;
+  CHẤP NHẬN đo hình học thay ảnh tô chỗ lệch (hai bên khác dữ liệu mẫu — chat đã so ảnh 390 demo ↔ App); chữ 130 % để chủ quán thử tay.
+- **Tên miền tuquyduong.com XONG (KH-CF-1, 06.12 12:10)** — chat POS làm Cloudflare (chủ quán đồng ý); POS đổi QR hoá đơn sang `tuquyduong.com/tai?ma={ma}`.
+- **iPhone vẫn phóng khi chạm ô nhập (chủ quán 12:24) → KH-NHAP-PHONG-2 (chat chốt):** trên iOS thẻ viewport LUÔN có `maximum-scale=1` (iOS vẫn cho chụm phóng bằng tay),
+  Android không đổi; KHÔNG đổi cỡ chữ (giữ quyết định 10:00). Mở thêm KH-MENU-DEU-1 (menu ngay hàng khi quán thêm món / nhóm), KH-TN-2 (trắc nghiệm theo `the_chat[]` POS).
+- **Nhu cầu món tuỳ chỉnh (POS đề xuất, chủ quán đang duyệt mẫu):** App trả lời POS: danh sách `nhu_cau_ds[] { id, ten, anh, icon, thu_tu }` trong `GET /menu`; 6 mã biểu tượng App
+  `moon blossom flame sun swirl drop` (+ `leaf heart tea` nếu chủ quán muốn); ảnh tròn 64px. Khi có → KH-NHU-CAU-2, tên / ảnh nhu cầu chuyển từ /admin sang POS (nhóm A).
 - **06.12 — Chép hợp đồng POS v35** (main POS 03362bc; v33 GIAO-MA-1, v34 VI-QUA-2, v35 QUA-TANG-1) vào `thiet_ke/HOP_DONG_API_KH.md` + `viec/KH-HD-35/hop_dong_v35.md` (chat tự làm, gộp gop-7).
   `canTuPos`: gift card + GIAO-MA-1 đổi `co: true`, thêm 2 mục VI-QUA-2; `DA_HEN_POS` gỡ 3 cửa gift card; `loiQuay` thêm `MA_AHA_DA_HET`, `GIFT_KHONG_GOP` (7 mã `GIFT_*` khác App tự viết câu `gc.loi.*`).
   App gift card (KH-QUA-1) đã khớp v35 — không sửa code. Ghi chú v34 xác nhận: `tong` báo giá KHÔNG trừ quà (đúng bản 4 KH-VI-2b).
