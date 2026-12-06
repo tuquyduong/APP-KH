@@ -1,0 +1,15 @@
+# KH-THU-TONG-1 — bằng chứng bài thử (06.12.2026)
+# Bài mới cong_cu/thu_KHTONG1.js là BÀI KHOÁ (phiếu mục 3 + Kiểm K1): việc KHÔNG đổi src/, nên bài phải XANH trên code App hiện tại — không có "đỏ vì lỗi App".
+# Lý do bài vẫn ĐỎ trên cây gốc (git archive c4cb522^ + bài của head): bài nạp POS giả viec/KH-THU-TONG-1/pos_gia.js — tệp do chính việc này tạo, cây gốc chưa có.
+# Đỏ này KHÔNG chứng minh hành vi App nào; ghi rõ để chat soát không hiểu nhầm (xem trang_thai.md § Câu hỏi: cổng chưa có lối miễn A11 cho bài khoá).
+
+## KHONG_TRINH_DUYET=1 node cong_cu/thu_KHTONG1.js — trên cây gốc c4cb522^ (+ bài của head)
+Phần 1 — POS giả ↔ hợp đồng, cửa api.js
+  ✗ nạp POS giả viec/KH-THU-TONG-1/pos_gia.js
+0 đạt · 1 hỏng   (thoát 1)
+
+## Trên code ĐÃ có POS giả (HEAD của việc — src/ giống hệt gốc)
+KHONG_TRINH_DUYET=1: 6 đạt · 0 hỏng
+có Chromium (390 × 844, luồng 1, 2, 3, 7): 52 đạt · 0 hỏng, 3 dòng "BIẾT LỖI: T-01 / T-02 / T-03" (không tính) — chạy 50–75 giây
+
+SỐ CA cong_cu/thu_KHTONG1.js: 6
