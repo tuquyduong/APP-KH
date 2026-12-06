@@ -78,7 +78,7 @@ export default function TrangMon({ mon, lui, moQR, them }) {
       {moTa && <div className="detail-desc" {...ndDau('mon.thongTin')}>{moTa}</div>}
       {thanhPhan && <div className="detail-ingr"><Chu k="mon.thanhPhan" as="b" /> <span {...ndDau('mon.thongTin')}>{thanhPhan}</span></div>}
       {congDung && <div className="detail-ingr"><Chu k="mon.congDung" as="b" /> <span {...ndDau('mon.thongTin')}>{congDung}</span></div>}
-      {gt && <div className="mon-gt" {...ndDau('mon.chiTiet')}>{gt}</div>}
+      {ct && <div className="mon-gt" {...ndDau('mon.chiTiet')}>{gt}</div>}{/* rỗng vẫn vẽ: ở Chế độ sửa là chỗ bấm ✎ sửa link video (nút ▶ ẩn khi sửa) */}
       {them && (
         <>
           {tops.length > 0 && (

@@ -33,6 +33,7 @@
 .benefit-chip.tc .en{ display:inline-block; }
 
 .mon-gt{ font-size:13px; color:var(--ink); line-height:1.6; margin:6px 2px 10px; white-space:pre-line; overflow-wrap:anywhere; }
+.cms-on .mon-gt:empty{ min-height:26px; } /* KH-ND-2b: chỗ ✎ sửa link video của món chưa có đoạn giới thiệu */
 .cms-on .v-play{ display:none; } /* demo: nút chỉ vẽ khi !CMS.on (dòng 3433) */
 
 .v-play{ position:absolute; z-index:5; left:12px; bottom:12px; border:none; font:inherit; font-size:12.5px; font-weight:800; padding:8px 13px; border-radius:20px;

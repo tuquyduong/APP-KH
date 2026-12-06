@@ -279,6 +279,7 @@ async function trinhDuyet(pw) {
     await doi(t, async () => (await t.locator('.prod-card').count()) === 1);
     await t.locator('.prod-card').first().click();
     await doi(t, async () => (await t.locator('.detail-name').count()) === 1);
+    k('A6 món có link nhưng chưa có đoạn giới thiệu: vẫn có chỗ gắn data-nd="mon.chiTiet" (Chế độ sửa bấm ✎ sửa link; nút ▶ ẩn khi sửa)', (await t.locator('.mon-gt[data-nd="mon.chiTiet"]').count()) === 1);
     await t.locator('.detail-hero .v-play').click();
     k('A1 giá POS không đọc được → dải dưới chỉ có tên món + nút, KHÔNG hiện giá / số bịa (K3)', await doi(t, async () => (await t.locator('.vp-b.yt b').count()) === 1) && (await chu(t, '.vp-b.yt b')) === 'Món Chưa Giá'
       && (await t.locator('.vp-b.yt span').count()) === 0 && !/NaN|undefined|null|0đ/.test(await chu(t, '.vp-b.yt')), await chu(t, '.vp-b.yt'));
