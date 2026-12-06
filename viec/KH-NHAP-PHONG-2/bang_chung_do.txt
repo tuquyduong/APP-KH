@@ -1,0 +1,47 @@
+KH-NHAP-PHONG-2 — bằng chứng bài thử ĐỎ trên code gốc (9b1f494 = commit PHIEU: KH-NHAP-PHONG-2, src/khungNhin.js chưa sửa), XANH trên code đã vá.
+Bài thử dưới đây là BẢN CUỐI (cong_cu/thu_KHNHAP2.js không đổi sau lần chạy gốc). Bài cũ thu_KHNHAP1 / thu_KHIOSWEB5 KHÔNG sửa (xanh nguyên trên code đã vá).
+
+== cong_cu/thu_KHNHAP2.js (MỚI) trên GỐC, KHONG_TRINH_DUYET=1 (đúng như GitHub) ==
+Phần 1 — src/khungNhin.js (hàm thuần)
+  ✗ A1 có hàm laMayIOS(navigator)
+  ✗ A1 có hàm khoaTuPhongIOS(win, doc)
+  ✓ A1 có hàm theoDoiKhungNhin
+  ✗ A1 [iPhone] mở App (theoDoiKhungNhin) → meta CÓ maximum-scale  — width=device-width, initial-scale=1.0, viewport-fit=cover
+  ✓ A2 [android] mở App (theoDoiKhungNhin) → meta KHÔNG có maximum-scale
+A4. index.html giữ nguyên viewport gốc
+  ✓ A4 index.html: <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"> (không maximum-scale)
+Phần 2 — App thật trong Chromium (đổi userAgent)
+  BỎ QUA: KHONG_TRINH_DUYET=1 — các ca trong trình duyệt không chạy ở đây
+
+3 đạt · 3 hỏng
+
+== cong_cu/thu_KHNHAP2.js trên GỐC, có Chromium (máy làm việc) — các dòng ✗ ==
+  ✗ A1 có hàm laMayIOS(navigator)
+  ✗ A1 có hàm khoaTuPhongIOS(win, doc)
+  ✗ A1 [iPhone] mở App (theoDoiKhungNhin) → meta CÓ maximum-scale  — width=device-width, initial-scale=1.0, viewport-fit=cover
+  ✗ A1 Chromium [iPhone] mở /menu → meta có maximum-scale=1  — width=device-width, initial-scale=1.0, viewport-fit=cover
+  ✗ A1 Chromium [iPhone] đang phóng → quay lại App + rời ô nhập → meta VẪN có maximum-scale=1  — width=device-width, initial-scale=1.0, viewport-fit=cover
+  ✗ A1 Chromium [iPadOS] mở /menu → meta có maximum-scale=1  — width=device-width, initial-scale=1.0, viewport-fit=cover
+  ✗ A1 Chromium [iPadOS] đang phóng → quay lại App + rời ô nhập → meta VẪN có maximum-scale=1  — width=device-width, initial-scale=1.0, viewport-fit=cover
+11 đạt · 7 hỏng
+
+== Trên code đã vá ==
+node cong_cu/thu_KHNHAP2.js                       → 40 đạt · 0 hỏng (có Chromium)
+KHONG_TRINH_DUYET=1 node cong_cu/thu_KHNHAP2.js   → 28 đạt · 0 hỏng
+node cong_cu/thu_KHNHAP1.js                       → 28 đạt · 0 hỏng (bài cũ, không sửa)
+node cong_cu/thu_KHIOSWEB5.js                     → 337 đạt · 0 hỏng (bài cũ, không sửa, có Chromium)
+node cong_cu/thu_KHCAI1.js                        → 120 đạt · 0 hỏng (bài cũ dùng userAgent iPhone — không kiểm thẻ meta, vẫn xanh)
+
+== Đột biến tay (K2) — node viec/KH-NHAP-PHONG-2/dot_bien_tay.js --trinh-duyet ==
+✓ ĐỐI CHỨNG XANH  (40 đạt · 0 hỏng)
+✓ BẮT ĐƯỢC BV-BO-DONG-THEM-MAXIMUM-SCALE  (37 đạt · 3 hỏng)
+✓ BẮT ĐƯỢC VS-DAT-CA-TREN-ANDROID  (34 đạt · 6 hỏng)
+✓ BẮT ĐƯỢC BV-CHUAN-LAI-LOC-MAT-BAN-CO-DINH  (36 đạt · 4 hỏng)
+✓ BẮT ĐƯỢC VS-NHAN-NHAM-IPADOS  (34 đạt · 6 hỏng)
+✓ BẮT ĐƯỢC VS-MAC-THAT-LA-IOS  (38 đạt · 2 hỏng)
+✓ BẮT ĐƯỢC BV-BO-KHUNG-APP-IPHONE  (39 đạt · 1 hỏng)
+✓ BẮT ĐƯỢC VS-NHAN-DOI-MAXIMUM-SCALE  (37 đạt · 3 hỏng)
+TẤT CẢ ĐỘT BIẾN BỊ BẮT
+(không trình duyệt: đối chứng 28 đạt · 0 hỏng; cả 7 đột biến cũng bị bắt)
+
+SỐ CA cong_cu/thu_KHNHAP2.js: 28
