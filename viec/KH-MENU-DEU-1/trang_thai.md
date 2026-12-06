@@ -70,7 +70,17 @@ Báo cáo (chép các ý chính, mốc 7888fcf, cây d1449f4):
 - NGHIỆM THU 6/8 có bằng chứng; thiếu K3 (cổng, HEAD ĐÃ KIỂM — làm ở bước 11) và K4 (thử tay — chủ quán).
 - CHƯA SOÁT ĐƯỢC: máy thật / Zalo cũ (`-webkit-line-clamp`); code POS; người soát không chạy được `dot_bien_tay.js` (tôi chạy: 12/12).
 - BÀI HỌC (người soát): đổi một nguồn dùng chung thì kiểm mọi chỗ đếm / lọc độc lập trên cùng dữ liệu gốc; nới ngưỡng bài sau khi đo gốc thì đo lại gốc.
-Ca mới vòng 1 đỏ trên cây d1449f4: `113 đạt · 5 hỏng`; sau sửa `118 đạt · 0 hỏng`. Soát vòng 2: xem mục sau (nếu có).
+Ca mới vòng 1 đỏ trên cây d1449f4: `113 đạt · 5 hỏng`; sau sửa `118 đạt · 0 hỏng`.
+
+## Soát độc lập (`/ra-soat`) — vòng 2: ĐẠT
+Báo cáo (chép các ý chính, cây 0571e23 + docs):
+- ĐẠT, có nghi ngờ nhẹ, không lỗi chặn. Ba lỗi K5 vòng 1 sửa đúng; không có đường song song nào làm số đếm lệch với Menu (grep `con_hang|nhomTheoTen|boNhomHetHang|locTheoNhuCau|timMon` trong `src/`: chỉ `Menu.jsx` lọc / chia nhóm).
+- Chạy lại: `thu_KHMENUDEU1.js` 118 đạt · 0 hỏng (Chromium) · 10 đạt · 0 hỏng (`KHONG_TRINH_DUYET=1`), khớp `SỐ CA`.
+- Nghi ngờ nhẹ (không sửa, đã chấp nhận): (1) `Menu.jsx:85-86` — ô tìm trần đọc `ds` (không ra món nhóm ẩn), còn tìm khi đang lọc nhu cầu / Giờ vàng đọc `dsDay`: không đồng đều nhưng là hệ quả của "ẩn nhóm ra khỏi tìm" (đã ghi `## Phát hiện`); (2) khi lọc nhu cầu vẫn vẽ khối nhóm đã ẩn kèm nhãn "Hết hàng" — đúng vì Trang chủ đã đếm món đó, có ca khoá; (3) `boNhomHetHang` không bảo vệ phần tử null — không hồi quy (MonO / timMon / nhomTheoTen vốn vậy); (4) Bán chạy / Ưu đãi / nhu cầu ở Trang chủ không lọc nhóm ẩn — đúng phiếu.
+- CSS: `.ct small` (badge Giờ vàng) là anh em của `b`, `.ct` không `overflow` → `overflow:hidden` ở `.ct b` không cắt badge; `.prod-tag` trong `.prod-img` vốn `overflow:hidden`; `.rk` inline-block trong thân không flex; thứ tự nạp CSS đúng.
+- NGHIỆM THU 6/8 · thiếu: K3 (cổng `tinh` + `chay`, `HEAD ĐÃ KIỂM` — bước 11) và K4 (thử tay chủ quán).
+- CHƯA SOÁT ĐƯỢC: máy thật / Zalo cũ (`-webkit-line-clamp`), Bán chạy `.rk` trong Chromium, giao diện /admin.
+- BÀI HỌC (người soát): ghi rõ một dòng trong `Menu.jsx` chỗ nào đọc nguồn đầy đủ và chỗ nào đọc nguồn đã lọc (đã làm sau khi `--day-du` xong).
 
 ## Ghi chú (tiếp)
 - Agent phụ soát kế hoạch (4 câu): trong Phạm vi; đường song song đã rà (`TracNghiemKetQua` dùng chung MonO, `.ct` / `.cat-title` chỉ ở Menu). Đã ghi các điểm lệch phiếu vào `## Phát hiện`.
