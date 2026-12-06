@@ -76,3 +76,17 @@ không
 - KHÔNG sửa `src/iphone.js` (không gọi hàm 9–10 cầu nối v2), `index.html`, `thiet_ke/**`, `tu_chay/**`, `kiem_tra_truoc_khi_giao.js`, `src/khungNhin.js`; không sửa kho POS / iPhone.
 - Không gửi dữ liệu nào khác về POS ngoài thân `POST /thiet-bi` theo hợp đồng. Không hỏi quyền thông báo khi khách chưa chạm công tắc.
 - Chỉ push `git push -u origin viec/KH-TB-WEB`. Không đụng `main`, không merge, không tạo PR.
+
+## Bổ sung trước khi chạy (chủ quán 06.12 22:16) — mời bật thông báo KHÉO LÉO, đúng lúc khách thấy có lợi
+Chủ quán: "phần bật thông báo nên lồng ghép khéo léo… để khách thấy bật lên có lợi". Giữ quyết định 3 (KHÔNG tự bật hộp hỏi của trình duyệt khi mở App). Thêm **thẻ mời nhỏ** (cùng khuôn thẻ / nút có sẵn
+trong demo, không màu mới) xuất hiện ĐÚNG LÚC có lợi, bấm "Bật thông báo" mới hỏi quyền; "Để sau" thì ẩn:
+1. **Ngay sau khi đặt đơn NHẬN TẠI QUÁN thành công** (màn Theo dõi đơn của đơn đó, đơn đang chờ làm): "Đồ uống làm xong, App báo ngay cho bạn — không phải đứng chờ ở quầy."
+2. **Theo dõi đơn** đơn đang làm (khách mở lại): cùng thẻ, câu ngắn hơn.
+3. **Tài khoản**: công tắc "Thông báo đơn sẵn sàng" như quyết định 3, kèm một dòng lợi ích.
+- Chỉ hiện khi: hỗ trợ Web Push + quán bật (khoá có) + quyền chưa "granted" / chưa từ chối hẳn + chưa nhận tin. "Để sau" → không hiện lại 7 ngày; tối đa 3 lần rồi thôi (chỉ còn ở Tài khoản).
+  Quyền bị từ chối → không mời nữa, Tài khoản hiện câu hướng dẫn mở lại trong cài đặt trình duyệt. Lưu đếm / ngày ở khoá máy trong `luuMay.js`.
+- **KHÔNG hứa điều App web chưa làm được:** POS hiện chỉ gửi tin "đơn sẵn sàng"; nhắc lịch / Kế hoạch trên App web KHÔNG gửi được khi App đóng (chỉ App iPhone có nhắc trên máy) —
+  không đưa nhắc lịch vào câu mời. Chữ câu mời là mục danh mục sửa được ở /admin để sau này thêm loại tin khác thì chủ quán sửa câu.
+- Thêm nghiệm thu: A8 thẻ mời hiện sau đặt đơn nhận tại quán (không hiện với đơn giao / khi đã bật / khi trình duyệt không hỗ trợ / trong App iPhone); "Để sau" → 7 ngày không hiện; quá 3 lần → thôi;
+  chưa bấm "Bật" thì `requestPermission` = 0 lần. Đột biến thêm: "thẻ mời hiện cả khi đã bật" · "hỏi quyền ngay khi thẻ hiện".
+- Phạm vi thêm: `src/pages/TheoDoiDon.jsx`.
