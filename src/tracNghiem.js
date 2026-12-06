@@ -103,11 +103,10 @@ export function goiYMon(DL, MENU, tuKhoa, kl, dsMenu, gio) {
   kl.picks.forEach((g) => MENU.nhom[g].nen.forEach((x) => mNen.push(x)));
   if (kl.khiHau === 'lanh' && !tranh.some((x) => /lạnh|đá/.test(x))) tranh.push('Đồ uống đá, lạnh (vì bạn sợ lạnh)');
   if (kl.khiHau === 'nong' && !tranh.some((x) => /cay|ấm|quế/.test(x))) tranh.push('Món cay ấm, nhiều quế gừng (vì bạn sợ nóng)');
-  // Chủ quán đã gắn thể trạng cho món ở POS (`the_chat[]`) → chỉ theo đó (KH-TN-2); POS chưa nhập món nào → dự phòng ghép tên cũ để màn không trống.
-  const coTheChat = (dsMenu || []).some((m) => theChatMon(m).length);
-  const mon = coTheChat
-    ? dsMenu.filter((m) => m.con_hang !== false && !/^combo\b/.test(boDau(m.ten)) && theChatMon(m).some((g) => kl.picks.includes(g)))
-    : ghepMon(dsMenu, mNen, tuKhoa);
+  // Món chủ quán gắn thể trạng ở POS (`the_chat[]`) hợp kết luận → chỉ theo đó (KH-TN-2). Chưa có món nào hợp (POS chưa nhập, hoặc đang nhập dần) → dự phòng
+  // ghép tên cũ để màn không trống (chat chốt 06.12 khi gộp, Phát hiện 1 của máy: công tắc "cả menu" làm khách thấy lưới rỗng lúc POS mới gắn vài món).
+  const theoThe = (dsMenu || []).filter((m) => m.con_hang !== false && !/^combo\b/.test(boDau(m.ten)) && theChatMon(m).some((g) => kl.picks.includes(g)));
+  const mon = theoThe.length ? theoThe : ghepMon(dsMenu, mNen, tuKhoa);
   const tiet = kl.picks[0] === 'bh' ? tietKhiNgay(gio) : null;
   if (tiet) {
     TERM_TIPS[tiet.idx][1].forEach((id) => ghepMon(dsMenu, [tuKhoa[id]], tuKhoa).forEach((m) => mon.includes(m) || mon.unshift(m)));

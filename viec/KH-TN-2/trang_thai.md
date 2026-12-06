@@ -81,3 +81,10 @@ Xử lý vòng 1: ghi K3 / K4 (dưới) + `## Phát hiện` 1–2 + sửa ghi ch
 ✓ CỔNG CHẠY ĐẠT (`KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 9eee3bc^ HEAD viec/KH-TN-2`, HEAD 55a7718)
 
 HEAD ĐÃ KIỂM: 55a7718
+
+## Chat App KH khi gộp (06.12.2026)
+- Phát hiện 1 → CHAT CHỐT: dự phòng theo KẾT QUẢ thay cho công tắc "cả menu": món còn bán, không combo, có `the_chat` hợp thể của khách → chỉ những món đó; KHÔNG món nào hợp
+  (POS chưa nhập / đang nhập dần / thể đó chưa có món) → ghép tên cũ. Lý do: chủ quán đang nhập thể trạng dần cho món — công tắc "cả menu" làm khách thấy lưới rỗng.
+  Sửa `src/tracNghiem.js` (goiYMon) + `cong_cu/thu_KHTN2.js`: 2 ca A2 mới (món gắn thể duy nhất đang hết; chỉ gắn thể khác), ca K5 "không món hợp thể" đổi kỳ vọng sang ghép tên.
+  Đỏ trên bản máy (3 ca hỏng), xanh sau: 32 đạt · 0 hỏng (KHONG_TRINH_DUYET=1), 37 · 0 (Chromium). `SỐ CA` 31 → 32.
+- Phát hiện 2 (tiết khí khi Bình hòa ghép tên): giữ như phiếu.

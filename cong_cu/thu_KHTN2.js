@@ -116,12 +116,17 @@ const ma = (r) => r.mon.map((m) => m.ma);
     k(`A2 (${ten}): kết quả GIỐNG cách ghép tên cũ (Khí hư, Khí hư + Dương hư, Bình hòa, Dương hư)`, kqTen);
   }
   k('A2 (đối chứng không rỗng): cách cũ trên menu này có món — Khí hư ra Canh Đại Bổ, Linh Chi, Trà Phổ Nhĩ (không Cà phê đen, combo, món hết)', J(ma(goi(KH, TEN_CU))) === J(['c1', 'c2', 'c3']), J(ma(goi(KH, TEN_CU))));
-  k('A2 "có the_chat" tính trên cả menu như phiếu (KHÔNG món nào có the_chat mới dự phòng): chỉ có một món HẾT gắn thể → dùng the_chat, kết quả rỗng', J(ma(goi(KH, [...TEN_CU, M('h1', 'Nước Hết', { the_chat: ['khi_hu'], con_hang: false })]))) === '[]');
+  // Chat chốt 06.12 khi gộp: dự phòng theo KẾT QUẢ (không món còn bán nào hợp thể → ghép tên cũ), không theo "cả menu" — POS nhập dần không làm lưới rỗng.
+  { const ds = [...TEN_CU, M('h1', 'Nước Hết', { the_chat: ['khi_hu'], con_hang: false })];
+    k('A2 dự phòng theo kết quả: món gắn thể duy nhất đang HẾT → ghép tên cũ (không rỗng)', ma(goi(KH, ds)).length > 0 && J(ma(goi(KH, ds))) === J(monCu(KH, ds)), J(ma(goi(KH, ds)))); }
+  { const ds = [...TEN_CU, M('d1', 'Nước Dương', { the_chat: ['duong_hu'] })];
+    k('A2 dự phòng theo kết quả: POS mới gắn thể cho món của thể KHÁC → khách Khí hư vẫn thấy món ghép tên cũ', ma(goi(KH, ds)).length > 0 && !ma(goi(KH, ds)).includes('d1') && J(ma(goi(KH, ds))) === J(monCu(KH, ds)), J(ma(goi(KH, ds)))); }
   k('A2 Bình hòa + tiết khí: dự phòng giữ đúng cách cũ', ngayTiet ? J(ma(goi(BH, [...TEN_CU, M('t1', 'Nước ' + TU_KHOA_MON[idTiet])], ngayTiet))) === J(monCu(BH, [...TEN_CU, M('t1', 'Nước ' + TU_KHOA_MON[idTiet])], ngayTiet)) : false);
   k('A2 không có menu (null / undefined / rỗng): mon = [] nhưng vẫn có chữ nên / tránh, không món giả', [null, undefined, []].every((ds) => { const r = goi(KH, ds); return r.mon.length === 0 && r.nen.length > 0; }));
   // Chỉ cần MỘT món có the_chat là chuyển sang the_chat: món không gắn thể không còn được gợi ý theo tên.
   k('K5 chỉ MỘT món gắn thể (Khí hư) trong menu còn lại là tên cũ: chỉ dùng the_chat → không gợi ý theo tên nữa (quyết định 2 của phiếu)', J(ma(goi(KH, [...TEN_CU, M('p1', 'Nước Một Mình', { the_chat: ['khi_hu'] })]))) === '["p1"]', J(ma(goi(KH, [...TEN_CU, M('p1', 'Nước Một Mình', { the_chat: ['khi_hu'] })]))));
-  k('K5 có the_chat nhưng KHÔNG món nào hợp thể của khách (vd Dương hư không món) → rỗng, không rơi về tên (màn hiện "hỏi nhân viên")', J(ma(goi(klTu({ dh: 70 }), [M('p1', 'Canh Đại Bổ', { the_chat: ['khi_hu'] })]))) === '[]');
+  { const dh = klTu({ dh: 70 }), ds = [M('p1', 'Canh Đại Bổ', { the_chat: ['khi_hu'] })];
+    k('K5 có the_chat nhưng KHÔNG món nào hợp thể của khách (vd Dương hư) → rơi về ghép tên cũ (chat chốt 06.12; tên không khớp thì mới rỗng → "hỏi nhân viên")', J(ma(goi(dh, ds))) === J(monCu(dh, ds)), J([ma(goi(dh, ds)), monCu(dh, ds)])); }
   k('K5 không đổi dsMenu đầu vào (không sắp xếp / xoá tại chỗ)', (() => { const cp = J(DS); goi(KH_DH, DS); goi(BH, DS, ngayTiet || GIO); return J(DS) === cp; })());
 
   // ---- A3 (tĩnh): màn kết quả ----
