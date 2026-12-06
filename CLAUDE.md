@@ -131,6 +131,9 @@ GitHub chạy cổng KHÔNG có trình duyệt (Playwright). Máy làm việc c�
   (không để "việc sau"): chữ / ảnh / nút / danh sách là mục sửa được, khối mới có mục `hien.<khối>` để ẩn / hiện, phần lấy từ POS / App tự tính là mục khoá có chỉ đường.
   Phiếu có giao diện mới PHẢI có dòng nghiệm thu "mọi thứ mới có khoá + `data-nd`, sửa được ở /admin" và ghi các khoá đã thêm; danh mục kiểm bằng `kiemDanhMuc` (bài thử chung);
   chat soát cuối kiểm — thiếu là KHÔNG ĐẠT.
+- **Mọi mục danh mục phải TỚI ĐƯỢC ở /admin** (chủ quán 02.12, KH-ADMIN-2) — kể cả mục đang ẩn vì trống (vd số điện thoại Hỗ trợ): mỗi nhóm `man` của danh mục và mỗi tuyến
+  `DS_MAN` gắn trong `src/noiDung/manNhom.js` ("Chữ của màn này" liệt kê theo màn đang đứng; ô "Tìm chữ" tìm toàn danh mục). Việc nào thêm nhóm / tuyến / màn thì gắn NGAY
+  trong việc đó (bài `thu_KHADMIN2` đỏ khi thiếu); phiếu có giao diện mới ghi dòng nghiệm thu "mục mới tới được ở /admin: Đi tới màn → Chữ của màn này / Tìm chữ".
 - **Chế độ sửa (/admin, KH-ADMIN-1, TRƯỚC khai trương):** đăng nhập tài khoản POS · bật Chế độ sửa: chỗ sửa được có viền vàng + nút bút ✎, chỗ khoá có 🔒 + lý do · bấm ✎ → bảng sửa hiện lên
   (bảng TỰ SINH từ danh mục, không làm tay từng màn) · **mỗi bảng có nút "Lưu"** (lưu nháp, khách chưa thấy) · **"Cập nhật toàn bộ"** mới đổi giao diện khách (thành một PHIÊN BẢN mới) ·
   **mọi phiên bản trước được giữ**: xem lại, so cũ ↔ mới, **quay lại bản cũ** bất cứ lúc nào · ẩn / hiện từng khối.

@@ -26,11 +26,16 @@ const BANG = [
   { trang: 'thanhtoanthe', mau: '/uudai/hang/thanhtoan', tab: 'uudai', canDN: true, tieuDe: 'tieuDe.thanhtoan', cha: '/uudai/hang', tv: { h: null, thang: null }, chaTv: ['h'] }, // KH-THE-2: Thanh toán thẻ (chỉ QR)
   { trang: 'vi', mau: '/uudai/vi', tab: 'uudai', canDN: true, tieuDe: 'tieuDe.vi', cha: '/uudai', tv: { nap: ['1'] } }, // KH-NAP-1: Ví (?nap=1 = bảng chọn gói đang mở)
   { trang: 'napvi', mau: '/uudai/vi/nap', tab: 'uudai', canDN: true, tieuDe: 'tieuDe.napvi', cha: '/uudai/vi', tv: { goi: null } }, // KH-NAP-1: Thanh toán nạp (chỉ QR)
+  // KH-QUA-1: Thẻ quà tặng (vãng lai xem mệnh giá), Thanh toán thẻ quà (chỉ QR), Nhận thẻ quà (link /nhanqua?ma= — App.jsx đọc mã rồi xoá khỏi địa chỉ)
+  { trang: 'thequa', mau: '/uudai/thequa', tab: 'uudai', tieuDe: 'tieuDe.thequa', cha: '/uudai/vi' },
+  { trang: 'thanhtoanqua', mau: '/uudai/thequa/mua', tab: 'uudai', canDN: true, tieuDe: 'tieuDe.thanhtoanqua', cha: '/uudai/thequa', tv: { menh: null } },
+  { trang: 'nhanqua', mau: '/nhanqua', tab: 'uudai', tieuDe: 'tieuDe.nhanqua', cha: '/uudai/vi' },
   // KH-DOI-1: Kho quà · Quà của tôi · Phiếu quà (công tắc `hien.dq` tắt → App.jsx thay về /uudai)
   { trang: 'doiqua', mau: '/uudai/doi-qua', tab: 'uudai', canDN: true, tieuDe: 'tieuDe.doiqua', cha: '/uudai' },
   { trang: 'quatoi', mau: '/uudai/qua', tab: 'uudai', canDN: true, tieuDe: 'tieuDe.quatoi', cha: '/uudai/doi-qua' },
   { trang: 'phieuqua', mau: '/uudai/qua/:ma', tab: 'uudai', canDN: true, tieuDe: 'tieuDe.phieuqua', cha: '/uudai/qua' },
   { trang: 'taikhoan', mau: '/taikhoan', tab: 'taikhoan', canDN: true, tieuDe: 'tieuDe.taikhoan' },
+  { trang: 'moibanbe', mau: '/taikhoan/moiban', tab: 'taikhoan', canDN: true, tieuDe: 'tieuDe.moibanbe', cha: '/taikhoan' }, // KH-GT-1: Giới thiệu bạn bè (chỉ khi POS bật)
   { trang: 'thongtin', mau: '/taikhoan/thongtin', tab: 'taikhoan', canDN: true, tieuDe: 'tieuDe.thongtin', cha: '/taikhoan' },
   { trang: 'matkhau', mau: '/taikhoan/matkhau', tab: 'taikhoan', canDN: true, tieuDe: 'tieuDe.matkhau', cha: '/taikhoan' }, // KH-MK-1
   { trang: 'donhang', mau: '/taikhoan/donhang', tab: 'taikhoan', canDN: true, tieuDe: 'tieuDe.donhang', cha: '/taikhoan' },
@@ -40,6 +45,9 @@ const BANG = [
   { trang: 'hotro', mau: '/taikhoan/hotro', tab: 'taikhoan', tieuDe: 'tieuDe.hotro', cha: '/taikhoan' },
   { trang: 'qr', mau: '/mathanhvien', tab: null, canDN: true, tieuDe: 'tieuDe.qr' },
   { trang: 'dangnhap', mau: '/dangnhap', tab: null, tieuDe: 'tieuDe.dangnhap' },
+  { trang: 'caiapp', mau: '/cai-app', tab: null, tieuDe: 'tieuDe.caiapp', tv: { may: ['iphone', 'android'] } }, // KH-CAI-1: đích 2 mã QR ở quầy (?may chỉ để thống kê, trang tự nhận máy)
+  { trang: 'dangnhap', mau: '/moi', tab: null, tieuDe: 'tieuDe.dangnhap' }, // KH-GT-1: link mời bạn bè `/moi?ma=<mã>` — chuẩn hoá về /dangnhap (App.jsx giữ mã trong bộ nhớ phiên)
+  { trang: 'tai', mau: '/tai', tab: null, tieuDe: 'tieuDe.tai' }, // KH-TAI-1: đích MỘT mã QR trên hoá đơn (tải App + nhận điểm); `?ma=` do App.jsx đọc, không nằm trong đường dẫn chuẩn
   { trang: 'tracnghiem', mau: '/tracnghiem', tab: null, canDN: true, tieuDe: 'tieuDe.tracnghiem' },
   { trang: 'tracnghiemlam', mau: '/tracnghiem/lam', tab: null, canDN: true, tieuDe: 'tieuDe.tracnghiem', cha: '/tracnghiem' },
   { trang: 'tracnghiemketqua', mau: '/tracnghiem/ketqua', tab: null, canDN: true, tieuDe: 'tieuDe.tracnghiemketqua' },

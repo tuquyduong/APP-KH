@@ -6,12 +6,12 @@ import { dinhDangGia } from '../dinhDang.js';
 import { bieuTuongMon, toppingCua } from '../menuLoc.js';
 import { boTopping, boToppingKhongCon, chenDong, demMon, doiSoLuong, duocThanhToan, giaHinhDung, hangTopCua, khoaDong, trangThaiDong, xoaDong } from '../gio.js';
 import { dungBaoGia } from '../dungDatDon.js';
-import { tenGiam } from '../datDon.js';
+import { laGiamPhiGiao, tenGiam } from '../datDon.js';
 import { coMa, laShip, trangThaiVoucher } from '../voucherGio.js';
 import { dungGia } from '../heThong.js';
 import Man from '../components/Man.jsx';
 import Chu from '../components/Chu.jsx';
-import { nd, ndPhan, ndDau } from '../noiDung/nd.js';
+import { nd, ndPhan, ndDau, ndHien } from '../noiDung/nd.js';
 import { AnhMon } from '../components/MonO.jsx';
 import { DongTopping } from '../components/HoaDonKhach.jsx';
 import { Ico, En } from '../components/BieuTuong.jsx';
@@ -21,12 +21,19 @@ import { Ico, En } from '../components/BieuTuong.jsx';
 // App KHÔNG tính tiền: giá trên dòng = giá một ly (như Menu) × số lượng, chỉ để hình dung; tạm tính / giảm / phí / tổng CHỈ từ báo giá POS.
 // Voucher (KH-VC-2, Màn 7): App gửi MỘT mảng `vouchers` (App.jsx tính bằng dsGui) — ô tích CHỈ khi POS tính; POS không tính → câu POS màu đỏ; khách bỏ tay → không tích.
 
+// Một dòng giảm (tên theo `loai`, số của POS). "Mã Ahamove" gắn data-nd để sửa chữ ở /admin (KH-GIAO-2).
+function DongGiam({ g, hang }) {
+  return <div className="summary-row discount"><span {...(g.loai === 'ma_ahamove' ? ndDau('giam.maAhamove') : {})}>{tenGiam(g, hang)}</span><span>−{dinhDangGia(g.soTien)}</span></div>;
+}
+
 /**
  * Bảng tiền (demo cartSum / bảng ở checkout): mọi số lấy nguyên từ báo giá POS; không hỏi được → một dòng chờ, không số. Đang tính lại (KH-NHANH-2 B1): còn
  * báo giá cũ của màn → hiện số cũ MỜ + vòng nhỏ trước Tổng (nút trả tiền vẫn theo báo giá mới); chưa từng có → "Đang tính tiền…". Lỗi → không số cũ.
+ * Thứ tự (KH-GIAO-2): dòng giảm tiền món → Phí giao (gốc) → dòng trừ phí giao (Mã Ahamove, voucher ship) — đúng thứ tự mảng POS.
  */
 // `phiChu` (KH-MUA-2): tên dòng phí giao của Thanh toán giao tận nơi ("Phí giao Ahamove (3,2 km)"); không có → mục chung gio.phiGiao.
-export function BangTien({ bg, loi, bgCu, dangTinh, tenMon, phiChu }) {
+// `hienQua` (KH-VI-2b): chỉ Thanh toán truyền, khi khách trả bằng tài khoản → thêm dòng THÔNG TIN "Trong đó trả bằng Quà chào mừng X" (X = số POS báo `quaDung`) NGAY DƯỚI Tổng cộng, không dấu −, không lớp discount (quà là MỘT PHẦN tiền trả bằng tài khoản, không phải khoản giảm — phiếu bản 4). App không trừ, tổng giữ nguyên.
+export function BangTien({ bg, loi, bgCu, dangTinh, tenMon, phiChu, hienQua }) {
   const { hangToi } = dungGia();
   const cu = dangTinh && !bg && !loi ? bgCu : null;
   if (cu) bg = cu;
@@ -39,9 +46,11 @@ export function BangTien({ bg, loi, bgCu, dangTinh, tenMon, phiChu }) {
             <Fragment key={i}><div className="summary-row" {...ndDau('gio.tien')}><span>{`${tenMon(d.ma)} ×${d.soLuong}`}</span><span>{dinhDangGia(d.thanhTien)}</span></div><DongTopping ds={d.topping} /></Fragment>
           ))}
           {bg.tamTinh !== null && <div className="summary-row"><Chu k="gio.tienHang" /><span {...ndDau('gio.tien')}>{dinhDangGia(bg.tamTinh)}</span></div>}
-          {bg.giam.map((g, i) => <div className="summary-row discount" key={i}><span>{tenGiam(g, hangToi && hangToi.ten)}</span><span>−{dinhDangGia(g.soTien)}</span></div>)}
+          {bg.giam.filter((g) => !laGiamPhiGiao(g)).map((g, i) => <DongGiam key={i} g={g} hang={hangToi && hangToi.ten} />)}
           {bg.phiGiao > 0 && <div className="summary-row">{phiChu ? <span {...ndDau('gh.tien.phi')}>{phiChu}</span> : <Chu k="gio.phiGiao" />}<span {...ndDau('gio.tien')}>{dinhDangGia(bg.phiGiao)}</span></div>}
+          {bg.giam.filter(laGiamPhiGiao).map((g, i) => <DongGiam key={`p${i}`} g={g} hang={hangToi && hangToi.ten} />)}
           <div className="summary-row total"><Chu k="gio.tong" /><span>{cu && <span className="cho-xoay" aria-hidden="true" />}<span {...ndDau('gio.tien')}>{dinhDangGia(bg.tong)}</span></span></div>
+          {hienQua && bg.quaDung > 0 && ndHien('hien.don.qua') && <div className="summary-row"><Chu k="tt.qua.tra" /><span {...ndDau('gio.tien')}>{dinhDangGia(bg.quaDung)}</span></div>}
         </>
       ) : dangTinh ? <div className="summary-row"><span className="cho-tinh"><span className="cho-xoay" aria-hidden="true" /><Chu k="gio.dangTinh" /></span></div>
         : <div className="summary-row"><Chu k="gio.chuaTong" /></div>}
@@ -82,7 +91,7 @@ function DongGio({ dong, i, gio, ds, doi, monLoi, xoa }) {
   const canhBao = loiPos || (monHet ? (mon ? nd('gio.hetHang') : nd('gio.khongCon')) : ''); // loiPos: POS vừa báo HET_HANG / MON_KHONG_BAN cho mã món này
   return (
     <div className="cart-item">
-      <button type="button" className="cart-xoa" aria-label={nd('gio.xoaAria')} onClick={() => xoa(i)}><Ico ten="close" s={14} /></button>
+      <button type="button" className="cart-xoa" aria-label={nd('gio.xoaAria')} {...ndDau('gio.xoaAria')} onClick={() => xoa(i)}><Ico ten="close" s={14} /></button>
       <div className="cart-thumb" style={mon ? { background: bieuTuongMon(mon).bg } : undefined}>{mon ? <AnhMon mon={mon} s={40} phu /> : <Ico ten="package" s={28} />}</div>
       <div className="cart-info">
         <div className="cart-name" {...ndDau(mon ? 'gio.mon' : coMenu ? 'gio.ngungBan' : 'gio.mon')}>{mon ? mon.ten : coMenu ? nd('gio.ngungBan') : dong.ma}</div>
@@ -104,17 +113,18 @@ function DongGio({ dong, i, gio, ds, doi, monLoi, xoa }) {
  * Mục "Voucher của bạn" (Màn 7): mỗi voucher của ví một ô chạm. Ô tích CHỈ theo báo giá POS (`bg` — khi đang chờ báo giá mới, GioHang đưa báo giá CUỐI để không
  * nhấp nháy; báo giá lỗi / không hỏi → không ô nào tích). App không tích trước khi POS trả lời. Voucher ship → mờ, không chạm. Ví chưa tải / trống → không có mục.
  */
-function VoucherGio({ vi, bg, boTay, cham }) {
+function VoucherGio({ vi, bg, boTay, cham, maGiam }) {
   if (!vi || !vi.length) return null;
   return (
     <>
       <div className="sec-head"><Chu k="gio.vc.tieuDe" as="h2" /><Chu k="gio.vc.phai" className="vc-dau-phai" /></div>
       {vi.map((v) => {
-        const ship = laShip(v), bo = coMa(boTay, v.code), tt = trangThaiVoucher(v.code, bg);
+        const ship = laShip(v), bo = coMa(boTay, v.code), tt = trangThaiVoucher(v.code, bg, maGiam);
         const tich = !ship && !bo && tt === 'dung';
+        const theoMa = tich && coMa([maGiam], v.code); // mã đang áp bằng ô mã: gỡ ở ô mã, không chạm ở đây
         const loi = !ship && !bo && !tich && tt.loi;
         return (
-          <button type="button" key={v.id ?? v.code} className={`vc-chon${tich ? ' vc-co' : ''}${ship ? ' vc-tat' : ''}`} aria-pressed={tich} disabled={ship} onClick={() => cham(v.code, tich)}>
+          <button type="button" key={v.id ?? v.code} className={`vc-chon${tich ? ' vc-co' : ''}${ship ? ' vc-tat' : ''}`} aria-pressed={tich} disabled={ship || theoMa} onClick={() => cham(v.code, tich)}>
             <span className="vc-o">{tich && <Ico ten="check" s={14} />}</span>
             <span className="vc-than">
               <span className="vc-t" {...ndDau(v.mo_ta || v.reward_name ? 'gio.vc.moTa' : 'ud.voucher.tenChung')}>{v.mo_ta || v.reward_name || nd('ud.voucher.tenChung')}</span>
@@ -164,7 +174,7 @@ export default function GioHang({ gio, ds, doi, dangNhap, maGiam, datMaGiam, tie
         <>
           {daBoTop && <div className="nt-state" role="status"><Ico ten="warning" s={16} /><div {...ndDau('gio.top.boLa')}>{nd('gio.top.boLa')}</div></div>}
           {gio.map((d, i) => <DongGio key={khoaDong(d)} dong={d} i={i} gio={gio} ds={ds} doi={doi} monLoi={monLoi} xoa={xoaMon} />)}
-          {dangNhap && <VoucherGio vi={vi} bg={bgVc} boTay={boTay} cham={chamVc} />}
+          {dangNhap && <VoucherGio vi={vi} bg={bgVc} boTay={boTay} cham={chamVc} maGiam={maGiam} />}
           <div className="sec-head vc-dau-ma"><Chu k="gio.ma.tieuDe" as="h2" /><Chu k="gio.ma.mot" className="vc-dau-phai" /></div>
           <div className="promo-box">
             <input placeholder={nd('gio.ma.goiYKm')} aria-label={nd('gio.ma.aria')} {...ndDau('gio.ma.goiYKm')} maxLength={30} value={o} onChange={(e) => datO(e.target.value)} />

@@ -5,12 +5,15 @@ import { dungCua, cuaToi, cuaGoiNap } from '../duLieuKhach.js';
 import { dinhDangGia } from '../dinhDang.js';
 import { nd, ndDau, ndHien, ndPhan } from '../noiDung/nd.js';
 import { dongVi, gioNgayVi, goiNapDs, khoaDongVi, nhanLoaiVi, thuongGoi } from '../viTien.js';
+import { chuCon, quaBayGio } from '../quaChaoMung.js';
 import Chu from '../components/Chu.jsx';
 import Man, { DauManCon } from '../components/Man.jsx';
 import { KhungLoi } from '../components/TrangTai.jsx';
 import BangNoi from '../components/BangNoi.jsx';
 import PinBatBuoc from '../components/PinBatBuoc.jsx';
-import { Ico, IcoVe } from '../components/BieuTuong.jsx';
+import NhapMaQua from '../components/NhapMaQua.jsx';
+import { dungMenhGia } from './TheQua.jsx';
+import { Ico, IcoVe, Med } from '../components/BieuTuong.jsx';
 import { bam } from '../components/bam.js';
 import '../giaoDien/vi_tien.css';
 
@@ -70,10 +73,14 @@ function BangGoi({ ds, dong, chon }) {
   );
 }
 
-export default function ViTien({ nap, lui, moNap, dongNap, chonGoi, moDon }) {
+// Thẻ quà tặng (KH-QUA-1): hàng mở màn + ô nhập mã chỉ khi POS đang bán thẻ quà (GET /gift-card có mệnh giá) — POS chưa bật → tự ẩn.
+export default function ViTien({ nap, lui, moNap, dongNap, chonGoi, moDon, moTheQua }) {
   const toi = dungCua(cuaToi);
   const dsGoi = goiNapDs(dungCua(cuaGoiNap).dl);
   const coNap = dsGoi.length > 0 && ndHien('hien.vt.nap');
+  const mg = dungMenhGia();
+  // Không theo danh sách đang bán: rỗng vẫn có lối vào (xem / chia sẻ thẻ đã mua) + ô nhập. POS lỗi: chỉ ô nhập (POST tự báo). 404 (chưa bật): ẩn cả hai.
+  const coQua = !!mg.dl && !mg.chuaBat;
   const dau = dungTai(layTrang1);
   const [sau, datSau] = useState(TRANG_SAU_RONG);
   // Trang 1 tải lại mà danh sách ĐỔI (dòng mới đẩy dòng cũ sang trang sau — OFFSET): bỏ các trang sau đã xem (khuôn Lịch sử đơn).
@@ -99,15 +106,28 @@ export default function ViTien({ nap, lui, moNap, dongNap, chonGoi, moDon }) {
     }
   }
   const soDu = toi.dl && toi.dl.khach ? dinhDangGia(toi.dl.khach.so_du_vi) : '';
+  // Số dư ĐÃ gồm quà còn hạn (v32) — không cộng thêm; hết hạn thì POS tự bớt ở lần tải sau, App không trừ. Đếm ngược: App.jsx nghe khoGioHoatDong
+  // (heThong.js hỏi lại /gio-hoat-dong mỗi phút) → màn vẽ lại, qua mốc het_han thì dòng tự ẩn.
+  const qua = ndHien('hien.vi.quaChao') && toi.dl && !toi.dl.tuMay ? quaBayGio(toi.dl.khach) : null;
   return (
     <Man id="wallet">
       <DauManCon tieuDe={nd('vt.tieuDe')} phu={nd('vt.phu')} lui={lui} canTrai />
+      {coQua && ndHien('hien.vt.theQua') && (
+        <div className="menu-item acc-it gc-vao" style={{ marginBottom: 12 }} {...bam(moTheQua)}>
+          <div className="ic"><Med ten="gift" s={44} /></div>
+          <div className="t"><span {...ndDau('vt.theQua')}>{nd('vt.theQua')}</span><small {...ndDau('vt.theQua.phu')}>{nd('vt.theQua.phu')}</small></div>
+          <div className="chev">›</div>
+        </div>
+      )}
       <div className="vt-hero">
         <Chu k="vt.soDu" as="div" className="lbl" />
         <div className="amt" {...(soDu ? pos : ndDau('vt.chuaSo'))}>{soDu || nd('vt.chuaSo')}</div>
+        {qua && <div className="vt-cong-nhan" {...ndDau('vt.qua.dong')}>{nd('vt.qua.dong', { so: dinhDangGia(qua.soTien), con: chuCon(qua) })}</div>}
         {coNap && <button type="button" className="vt-hero-nut" onClick={moNap} {...ndDau('vt.nap')}><Ico ten="plus" s={18} />{nd('vt.nap')}</button>}
       </div>
+      {qua && <Chu k="vt.qua.nhac" as="div" className="vt-luat" />}
       {ndHien('hien.vt.luat') && <Chu k="vt.luat" as="div" className="vt-luat" />}
+      {mg.moNhan && ndHien('hien.vt.nhapQua') && <div className="gc-vi-nhap"><NhapMaQua dangNhap khiXong={dau.taiLai} /></div>}
       <div className="sec-head"><Chu k="vt.lichSu" as="h2" /></div>
       {ds.length === 0 && !dang && !loi && <Chu k="vt.rong" as="div" className="empty-note" />}
       {ds.length > 0 && <div className="card vt-ds">{ds.map((d) => <DongVi key={khoaDongVi(d)} d={d} moDon={moDon} />)}</div>}

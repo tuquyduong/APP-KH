@@ -8,7 +8,7 @@ import { baoPhiGiao } from '../api.js';
 import { bayGio } from '../bayGio.js';
 import { dinhDangGia } from '../dinhDang.js';
 import { buocGiao, conHan, dinhDangKm, docBaoPhi, dsDiaChiDaGiao, duocTra, ghepGhiChu, gioPhut, kiemNguoiNhan, viecLoiGiao } from '../giaoHang.js';
-import { chuChia, chuCu, coSoNha, dinhVi, sachDuong, docToaDo, DUONG_TOI_DA, DUONG_TOI_THIEU, duongBanDo, ghepDiaChi, lechXa, nhanChip, tachDiaChi, tenCuBiChia, tenDayDu, timPhuong } from '../diaChiGiao.js';
+import { boMaCuoi, chuChia, chuCu, coSoNha, coTenHuyenCu, dinhVi, sachDuong, docToaDo, DUONG_TOI_DA, DUONG_TOI_THIEU, duongBanDo, ghepDiaChi, lechXa, nhanChip, tachDiaChi, tenCuBiChia, tenDayDu, timPhuong } from '../diaChiGiao.js';
 import { layViTriGiao } from '../viTri.js';
 import { nd, ndDau, ndHien } from '../noiDung/nd.js';
 import Chu from './Chu.jsx';
@@ -46,8 +46,9 @@ export function dungGiao(kh, { veCaiDat = () => {} } = {}) {
     if (!kh || daDien.current) return;
     daDien.current = true;
     const t = tachDiaChi(kh.dia_chi);
-    datO((x) => ({ ...x, duong: x.duong || t.duong, phuong: x.phuong || t.phuong, ten: x.ten || String(kh.ten || ''), sdt: x.sdt || String(kh.sdt || '') }));
-    if (t.ma) datDv((d) => d || { ma: t.ma, gps: null });
+    const trong = !o.duong && !o.phuong && !dv; // khách đã gõ / chọn / định vị trước khi /toi về → không ghi đè, không "Đã định vị" theo mã hồ sơ
+    datO((x) => ({ ...x, ...(trong ? { duong: t.duong, phuong: t.phuong } : {}), ten: x.ten || String(kh.ten || ''), sdt: x.sdt || String(kh.sdt || '') }));
+    if (trong && t.ma) datDv({ ma: t.ma, gps: null });
   }, [kh]);
   const boBaoPhi = () => { luot.current++; datBp(null); datXacNhan(null); datDang(false); };
   const kiemHan = () => { if (bp && !conHan(bp, bayGio())) { boBaoPhi(); datHetHan(true); return false; } return true; };
@@ -85,7 +86,8 @@ export function dungGiao(kh, { veCaiDat = () => {} } = {}) {
     if (viec === 'caiDat') { boBaoPhi(); veCaiDat(e); return true; } // MỘT đường cho mọi cửa (bao-phi, bao-gia, don)
     if (viec === 'boBaoPhi' || viec === 'tinhLai' || viec === 'diaChi' || viec === 'quay') boBaoPhi();
     if (viec === 'cho') datChoDen(Date.now() + (Number(e.duLieu && e.duLieu.thu_lai_sau_giay) || 60) * 1000);
-    datLoi({ chu: e.message, viec });
+    // AHAMOVE_KHOA_SAI (lỗi khoá phía quán — chủ quán chốt KH-GIAO-2): câu CỦA APP (sửa được ở /admin) thay `error` kỹ thuật của POS; `khoa` để dòng lỗi gắn đúng data-nd.
+    datLoi(e.code === 'AHAMOVE_KHOA_SAI' ? { chu: nd('loi.AHAMOVE_KHOA_SAI'), viec, khoa: 'loi.AHAMOVE_KHOA_SAI' } : { chu: e.message, viec });
     return true;
   };
   const thieuSo = !dv && nhacSo && !coSoNha(o.duong);
@@ -175,6 +177,7 @@ export default function KhoiGiao({ g, veQuay }) {
   const { o, bp, loi, nguoi, dv } = g;
   const pos = ndDau('gh.pos');
   const coGps = ndHien('hien.gh.gps');
+  const nhacHuyen = ndHien('hien.gh.huyenCu') && !dv && !o.phuong && coTenHuyenCu(o.duong); // tên quận / huyện cũ trong ô đường, chưa chọn Phường, chưa định vị — nhắc, không chặn
   const chuaXacNhan = bp && bp.canXacNhan && g.xacNhan !== bp.ma;
   const banDo = dv ? duongBanDo((bp && bp.ghim) || dv.gps) : '';
   const oLoi = (k) => (loi && ((loi.viec === 'diaChi' && k === 'duong') || (loi.viec === 'nguoiNhan' && (k === 'ten' || k === 'sdt')))) || (k === 'duong' && g.thieuSo) || (bp && g.xacNhan === bp.ma && nguoi.loi === k);
@@ -212,12 +215,13 @@ export default function KhoiGiao({ g, veQuay }) {
           <Chu k="gh.diaChi" as="label" className="gh-bat" />
           {o_('duong', 'gh-dia-chi', { maxLength: DUONG_TOI_DA, placeholder: nd('gh.diaChi.goiY'), autoComplete: 'address-line1' })}
           {g.thieuSo && <BaoDong k="gh.thieuSo" lop="gh-bao-so" />}
+          {nhacHuyen && <BaoDong k="gh.huyenCu" lop="gh-bao-huyen" />}
         </div>
         <div className="pf-row"><Chu k="gh.phuong" as="label" /><OPhuong gt={o.phuong} chon={(p) => g.dat('phuong', p)} /></div>
         {chuaXacNhan && (bp.diaChiAhamove ? (
           <div className="gh-hieu">
             <Chu k="gh.hieu" as="small" />
-            <b {...pos}>{bp.diaChiAhamove}</b>
+            <b {...pos}>{boMaCuoi(bp.diaChiAhamove)}</b>
             <div className="gh-hieu-nut">
               <button type="button" className="gh-dung" onClick={g.xacNhanDung}><Ico ten="check" s={14} /><Chu k="gh.dung" /></button>
               <Chu k="gh.sua" as="button" type="button" className="gh-sua" onClick={g.sua} />
@@ -236,7 +240,7 @@ export default function KhoiGiao({ g, veQuay }) {
         <div className="pf-row"><Chu k="gh.ghiChu" as="label" />{o_('ghiChu', 'gh-ghi-chu', { maxLength: 300, placeholder: nd('gh.ghiChu.goiY') })}</div>
         {loi && (
           <div className="nt-state gh-loi" role="alert"><Ico ten="warning" s={16} />
-            <div><span {...ndDau('tt.thongBao')}>{loi.chu}</span>{loi.viec === 'quay' && <Chu k="gh.veQuay" as="button" type="button" className="gh-ve-quay" onClick={veQuay} />}</div>
+            <div><span {...ndDau(loi.khoa || 'tt.thongBao')}>{loi.chu}</span>{loi.viec === 'quay' && <Chu k="gh.veQuay" as="button" type="button" className="gh-ve-quay" onClick={veQuay} />}</div>
           </div>
         )}
         {g.hetHan && <Chu k="gh.hetHan" as="div" className="nt-state gh-loi" role="alert" />}
@@ -245,6 +249,7 @@ export default function KhoiGiao({ g, veQuay }) {
             <div>
               <b {...ndDau('gh.phi')}>{nd('gh.phi', { phi: dinhDangGia(bp.phi) })}</b>
               <small {...ndDau('gh.phi.phu')}>{nd('gh.phi.phu', { km: dinhDangKm(bp.km), gio: gioPhut(bp.hetHan) })}</small>
+              {bp.giamMaAhamove && <small {...ndDau('gh.phi.giamMa')}>{nd('gh.phi.giamMa', { so: dinhDangGia(bp.giamMaAhamove) })}</small>}
               {!dv && bp.ghim && <a className="gh-ghim" href={duongBanDo(bp.ghim)} target="_blank" rel="noopener" {...ndDau('gh.ghim')}><Ico ten="pin" s={16} />{nd('gh.ghim')}</a>}
             </div>
             <Chu k="gh.doi" as="button" type="button" className="gh-doi" onClick={g.boBaoPhi} />

@@ -3,6 +3,7 @@
 // `DL` (= noiDung/tracNghiem.json) để bài thử nạp thẳng file này. Bài thử cong_cu/thu_KHUI5a.js so từng kết quả với chính hàm của demo.
 import { boDau } from './menuLoc.js';
 import { TERM_TIPS, tietKhiNgay } from './lich.js';
+import { theChatMon } from './monPos.js';
 
 const NGUONG_CO = 40;        // điểm quy đổi từ đây = có xu hướng rõ
 const NGUONG_THIEN_HUONG = 30;
@@ -33,10 +34,10 @@ export const mucDiem = (diem) => (diem >= NGUONG_CO ? 'có' : diem >= NGUONG_THI
 const mauThuan = (g, khiHau) => (khiHau === 'lanh' && (g === 'ah' || g === 'tn')) || (khiHau === 'nong' && g === 'dh');
 
 /**
- * Điểm 9 nhóm + câu trả lời kiểm tra chéo + tình trạng đặc biệt → kết luận (demo tcScore + tcFinish):
+ * Điểm 9 nhóm + câu trả lời kiểm tra chéo nóng / lạnh → kết luận (demo tcScore + tcFinish; bỏ phần tình trạng đặc biệt theo chủ quán 05.12):
  * kind 'main' (xu hướng rõ) · 'tend' (mới thiên hướng) · 'binh' (Bình hòa) · 'none' (chưa rõ); picks = tối đa 2 nhóm (khoá nhóm file dữ liệu).
  */
-export function ketLuan(DL, t, { gioiTinh, khiHau, anToan }) {
+export function ketLuan(DL, t, { gioiTinh, khiHau }) {
   const offs = nhomLech(DL);
   const muc = {};
   offs.forEach((g) => { muc[g] = mucDiem(t[g]); });
@@ -61,7 +62,7 @@ export function ketLuan(DL, t, { gioiTinh, khiHau, anToan }) {
   else { kind = mainOk.length ? 'main' : 'tend'; picks = (mainOk.length ? mainOk : tendOk).slice(0, 2); }
   return {
     t, muc, bhLevel, ranked, main, tend, conflict, dropped, mainOk, tendOk, bhOk, kind, picks,
-    many: main.length >= 3, khiHau, anToan: anToan.slice(), gioiTinh,
+    many: main.length >= 3, khiHau, gioiTinh,
   };
 }
 
@@ -91,13 +92,10 @@ export function ghepMon(dsMenu, dong, tuKhoa) {
 
 /**
  * Giải pháp + món của quán cho một kết luận (demo tcPicks, bỏ topping vì /menu chưa có topping — TOPPING-1).
- * { nen, tranh } = chữ nên chọn / nên hạn chế; mon = món POS còn bán hợp với "nên"; an = có tình trạng đặc biệt (chỉ món tính bình).
+ * { nen, tranh } = chữ nên chọn / nên hạn chế; mon = món POS còn bán hợp với "nên". Mọi khách nhận gợi ý theo thể như nhau (chủ quán 05.12: không đổi theo tình trạng đặc biệt).
  * `gio` = giờ VN "YYYY-MM-DD…" để chọn món hợp tiết khí hôm nay khi Bình hòa.
  */
 export function goiYMon(DL, MENU, tuKhoa, kl, dsMenu, gio) {
-  if (kl.anToan.length) {
-    return { nen: DL.safeSolution.nen, tranh: DL.safeSolution.tranh, mon: ghepMon(dsMenu, MENU.anToan.nen, tuKhoa), an: true };
-  }
   const nen = [], tranh = [];
   kl.picks.forEach((g) => DL.groups[g].solution.nen.forEach((x) => nen.includes(x) || nen.push(x)));
   kl.picks.forEach((g) => DL.groups[g].solution.tranh.forEach((x) => (tranh.includes(x) || nen.includes(x)) || tranh.push(x)));
@@ -105,12 +103,15 @@ export function goiYMon(DL, MENU, tuKhoa, kl, dsMenu, gio) {
   kl.picks.forEach((g) => MENU.nhom[g].nen.forEach((x) => mNen.push(x)));
   if (kl.khiHau === 'lanh' && !tranh.some((x) => /lạnh|đá/.test(x))) tranh.push('Đồ uống đá, lạnh (vì bạn sợ lạnh)');
   if (kl.khiHau === 'nong' && !tranh.some((x) => /cay|ấm|quế/.test(x))) tranh.push('Món cay ấm, nhiều quế gừng (vì bạn sợ nóng)');
-  const mon = ghepMon(dsMenu, mNen, tuKhoa);
+  // Món chủ quán gắn thể trạng ở POS (`the_chat[]`) hợp kết luận → chỉ theo đó (KH-TN-2). Chưa có món nào hợp (POS chưa nhập, hoặc đang nhập dần) → dự phòng
+  // ghép tên cũ để màn không trống (chat chốt 06.12 khi gộp, Phát hiện 1 của máy: công tắc "cả menu" làm khách thấy lưới rỗng lúc POS mới gắn vài món).
+  const theoThe = (dsMenu || []).filter((m) => m.con_hang !== false && !/^combo\b/.test(boDau(m.ten)) && theChatMon(m).some((g) => kl.picks.includes(g)));
+  const mon = theoThe.length ? theoThe : ghepMon(dsMenu, mNen, tuKhoa);
   const tiet = kl.picks[0] === 'bh' ? tietKhiNgay(gio) : null;
   if (tiet) {
     TERM_TIPS[tiet.idx][1].forEach((id) => ghepMon(dsMenu, [tuKhoa[id]], tuKhoa).forEach((m) => mon.includes(m) || mon.unshift(m)));
   }
-  return { nen, tranh, mon, an: false };
+  return { nen, tranh, mon };
 }
 
 /** Chữ phần đầu màn kết quả (demo renderTcResult): tiêu đề, dòng phụ, huy hiệu mức và kết luận tổng thể. */
@@ -149,7 +150,6 @@ export function soanGopY(DL, kl, tra, gopY) {
     'Nhóm ≥40: ' + (kl.main.length ? ten(kl.main) : 'không') + ' | Thiên hướng: ' + (kl.tend.length ? ten(kl.tend) : 'không') + ' | Bình hòa: ' + kl.bhLevel,
     'Kết luận: ' + kl.picks.map((g) => G[g].name).join(' + '),
     'Chịu nóng/lạnh: ' + (kl.khiHau === 'lanh' ? 'sợ lạnh' : kl.khiHau === 'nong' ? 'sợ nóng' : 'như nhau'),
-    'Tình trạng đặc biệt: ' + (kl.anToan.length ? kl.anToan.join('; ') : 'không'),
   ];
   if (tra) dong.push('Trả lời: ' + tra.map((a, i) => (i + 1) + '=' + a).join(' '));
   dong.push('Góp ý: ' + (gopY || '(chưa ghi)'));

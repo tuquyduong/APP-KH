@@ -91,3 +91,6 @@ button.ss-cot{ border:none; cursor:pointer; font:inherit; font-size:12.5px; min-
 /* Dòng thẻ ở Chi tiết đơn (KH-THE-3): thẻ nhỏ 72 px đúng mẫu thay ô hộp. */
 .the-dong{ align-items:center; }
 .the-dong .thv.mini{ width:72px; border-radius:9px; }
+
+/* Nút "Xem ví" của đơn QUÁN huỷ (DonHuy, KH-SUA-2 B17): cách khối các bước bên dưới 12px — bằng .nt-state của demo. */
+.huy-vi{ margin-bottom:12px; }

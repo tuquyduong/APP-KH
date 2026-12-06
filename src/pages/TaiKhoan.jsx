@@ -1,14 +1,18 @@
+import { useEffect, useState } from 'react';
 import { dungCua, cuaToi, cuaDiem, cuaVoucher } from '../duLieuKhach.js';
+import { thongTinKhung } from '../iphone.js';
 import { cheSdt, dinhDangSo, dinhDangGia, dinhDangNgay } from '../dinhDang.js';
 import { THE_CHAT } from '../noiDung/theChat.js';
 import { LIEN_HE, coLienHe } from '../noiDung/lienHe.js';
 import { nd, ndAnh, ndDau, ndHien } from '../noiDung/nd.js';
 import Chu from '../components/Chu.jsx';
 import Man, { NutQR } from '../components/Man.jsx';
+import TheDanhGia from '../components/TheDanhGia.jsx';
 import TrangTai from '../components/TrangTai.jsx';
 import { Med } from '../components/BieuTuong.jsx';
 import { bam } from '../components/bam.js';
 import '../giaoDien/chinh_sach.css';
+import DongCaiApp from '../components/DongCaiApp.jsx';
 
 // Tài khoản theo demo (account): thẻ tên + 3 ô nhanh, nhóm "Của tôi" / "Cài đặt", đăng xuất.
 // Bỏ: Ví & Thẻ quà tặng (nạp / tặng thẻ → KH-MUA-1), Gia đình (sau khai trương), Thông báo & âm thanh, Quản trị (không thuộc app khách).
@@ -25,7 +29,19 @@ function DongMenu({ bieuTuong, ten, phu, chon }) {
   );
 }
 
-export default function TaiKhoan({ luu, klLuu, moDon, moQR, moHoSo, moHoTro, moTracNghiem, moUuDai, moVi, moMatKhau, moChinhSach, moXoaTK, dangXuat }) {
+/** Trong khung App iPhone: dòng nhỏ "Phiên bản App … · <7 ký tự gói web>" (KH-IOS-WEB-1 B4); ngoài khung / khung báo lỗi → ẩn. */
+function PhienBanApp() {
+  const [tt, datTt] = useState(null);
+  useEffect(() => {
+    let huy = false;
+    thongTinKhung().then((r) => { if (!huy && r && r.phien_ban_app && r.ma_goi_web) datTt(r); }, () => {});
+    return () => { huy = true; };
+  }, []);
+  if (!tt || !ndHien('hien.ip.phienBan')) return null;
+  return <div className="care-disclaimer" {...ndDau('ip.phienBan')}>{nd('ip.phienBan', { phienBan: tt.phien_ban_app, goi: String(tt.ma_goi_web).slice(0, 7) })}</div>;
+}
+
+export default function TaiKhoan({ luu, klLuu, moDon, moQR, moHoSo, moHoTro, moTracNghiem, moUuDai, moVi, moMatKhau, moMoiBan, moChinhSach, moXoaTK, dangXuat }) {
   const tai = dungCua(cuaToi);
   const diem = dungCua(cuaDiem);
   const voucher = dungCua(cuaVoucher);
@@ -51,8 +67,10 @@ export default function TaiKhoan({ luu, klLuu, moDon, moQR, moHoSo, moHoTro, moT
                 </div>
               )}
             </div>
+            {ndHien('hien.tk.danhGia') && <TheDanhGia />}
             <Chu k="tk.nhomCuaToi" as="div" className="acc-g" />
             <DongMenu bieuTuong="package" ten="tk.donHang" phu="tk.donHang.phu" chon={moDon} />
+            {moMoiBan && ndHien('hien.tk.moi') && <DongMenu bieuTuong="gift" ten="tk.moi" phu="tk.moi.phu" chon={moMoiBan} />}
             <Chu k="tk.nhomSucKhoe" as="div" className="acc-g" />
             <div className="menu-item acc-it" {...bam(moTracNghiem)}>
               <div className="ic"><img className="en" src={ndAnh('tk.tracNghiem.anh')} width="40" height="40" alt="" {...ndDau('tk.tracNghiem.anh')} /></div>
@@ -61,11 +79,13 @@ export default function TaiKhoan({ luu, klLuu, moDon, moQR, moHoSo, moHoTro, moT
             </div>
             <Chu k="tk.nhomCaiDat" as="div" className="acc-g" />
             <DongMenu bieuTuong="name" ten="tk.thongTin" phu="tk.thongTin.phu" chon={moHoSo} />
+            <DongCaiApp />
             {ndHien('hien.tk.mk') && <DongMenu bieuTuong="name" ten="tk.mk" phu={khach.co_mat_khau === false ? 'tk.mk.phuChua' : 'tk.mk.phu'} chon={moMatKhau} />}
             {coLienHe(LIEN_HE) && <DongMenu bieuTuong="chat" ten="tk.hoTro" phu="tk.hoTro.phu" chon={moHoTro} />}
             <DongMenu bieuTuong="name" ten="tk.chinhSach" phu="tk.chinhSach.phu" chon={moChinhSach} />
             <Chu k="tk.dangXuat" as="div" className="acc-out" {...bam(dangXuat)} />
             {ndHien('hien.xoaTK') && <Chu k="xtk.lien" as="div" className="xtk-lien" {...bam(moXoaTK)} />}
+            <PhienBanApp />
           </>
         )}
       </TrangTai>

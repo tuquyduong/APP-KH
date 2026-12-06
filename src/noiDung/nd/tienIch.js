@@ -2,6 +2,7 @@
 // macDinh = chữ lấy NGUYÊN từ demo (thiet_ke/app_kh_demo.html, PATCH35 + nhánh med / cyc của renderTool) hoặc theo phiếu KH-UI-5f. Không import tệp kéo theo src/dinhDang.js (vòng nạp).
 const M = 'Kế hoạch › Tiện ích';
 const c = (khoa, ten, macDinh, bien, loai = 'chu') => ({ khoa, man: M, ten, loai, macDinh, ...(bien ? { bien } : {}) });
+const tn = (khoa, ten, macDinh, bien, loai = 'chu') => ({ khoa, man: 'Trắc nghiệm', ten, loai, macDinh, ...(bien ? { bien } : {}) });
 const hien = (ma, ten) => ({ khoa: `hien.${ma}`, man: M, ten: `Hiện khối: ${ten}`, loai: 'battat', macDinh: true });
 const ds = (khoa, ten, macDinh, truong, khoaCauTruc) => ({ khoa, man: M, ten, loai: 'danhsach', macDinh, truong, ...(khoaCauTruc ? { khoaCauTruc } : {}) });
 
@@ -139,4 +140,10 @@ c('mua.nhan.tang', 'Theo mùa · nhãn: Tạng cần dưỡng', "Tạng cần d�
     { mua: "Thu", tang: "Phế (Kim)", an: "Món nhuận: lê, nấm tuyết, củ sen, mật ong, mè, bách hợp.", uong: "Nước ấm, trà nhuận; uống đều trong ngày vì trời hanh khô.", sh: "Ngủ sớm dậy sớm; giữ ấm cổ họng buổi sáng; dưỡng ẩm da.", tt: "Lạc quan, tránh buồn bã kéo dài.", han: "Đồ cay, đồ nướng khô, thuốc lá.", p: "ds-sup-le,tra-duong-nhan" },
     { mua: "Đông", tang: "Thận (Thuỷ)", an: "Món ấm và bổ: đậu đen, óc chó, táo đỏ, gừng, canh hầm.", uong: "Trà ấm, nước gừng; tránh đồ uống lạnh.", sh: "Ngủ sớm, dậy muộn hơn một chút; giữ ấm chân, lưng, bụng; vận động vừa đủ, không ra mồ hôi nhiều.", tt: "Tĩnh, giữ gìn sức lực.", han: "Đồ sống lạnh, thức khuya.", p: "ds-canh-dai-bo,tra-pho-nhi" },
   ], { mua: 'chu', tang: 'chu', an: 'chu', uong: 'chu', sh: 'chu', tt: 'chu', han: 'chu', p: 'chu' }, ['mua']),
+  // ----- Trắc nghiệm: câu hỏi "kết quả phù hợp bao nhiêu %" (KH-TN-1; nhóm `man` 'Trắc nghiệm' đã gắn ở manNhom.js) -----
+  tn('tnk.phuHopHoi', 'Kết quả: câu hỏi "phù hợp bao nhiêu %"', 'Bạn cảm thấy kết quả phù hợp với bạn bao nhiêu %?'),
+  tn('tnk.phuHopPhu', 'Kết quả: lời giải thích dưới câu hỏi "phù hợp bao nhiêu %"', 'Chọn "Trên 80%" để xem gợi ý theo thể chất. Câu trả lời chỉ lưu trên máy của bạn, không gửi cho quán.', null, 'doan'),
+  tn('tnk.phuHopTren', 'Kết quả: nút "Trên 80%"', 'Trên 80%'), tn('tnk.phuHopDuoi', 'Kết quả: nút "Dưới 80%"', 'Dưới 80%'),
+  tn('tnk.phuHopDaChon', 'Kết quả: dòng sau khi đã chọn (chỗ {lua} là nút đã chọn)', 'Bạn đã chọn: {lua}', ['lua']), tn('tnk.phuHopDoi', 'Kết quả: chữ bấm đổi câu đã chọn', 'Đổi'),
+  { khoa: 'hien.tnk.phuHop', man: 'Trắc nghiệm', ten: 'Hiện khối: câu hỏi "phù hợp bao nhiêu %" ở kết quả (ẩn → không bao giờ hiện gợi ý theo thể chất)', loai: 'battat', macDinh: true },
 ];

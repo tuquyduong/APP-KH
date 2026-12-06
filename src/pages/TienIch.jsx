@@ -52,17 +52,18 @@ function TheoMua({ homNay, ds, chonMon, veLich }) {
 
 // "Ngày lễ" (nhánh 'hol'): sắp theo ngày gần nhất; bật / tắt nhắc từng ngày. Gợi ý quà chỉ là chữ (chưa có thẻ quà — không nút mua).
 function NgayLe({ homNay, bang, doiNhac }) {
+  const coQua = leCoQua();
   return (
     <>
       <div className="tl-note" {...ndDau('ngc.leGhiChu')}>{nd('ngc.leGhiChu')}</div>
       {holList(homNay).map((h) => {
-        const bat = !!bang.leNhac[h.n];
+        const bat = !!bang.leNhac[h.ma];
         return (
-          <div className="tl-row" key={h.n}>
+          <div className="tl-row" key={h.ma}>
             <div className="tl-date"><b>{dayThang(h.j)}</b><small>{conLai(h.j, homNay)}</small></div>
             <div className="tl-rt"><b>{h.n}</b><small>{h.cal} · {thuNgayNgan(h.j, homNay)}</small>
-              {leCoQua().includes(h.n) && <div className="tl-acts"><span style={{ cursor: 'default' }} {...ndDau('ngc.goiYQua')}>{nd('ngc.goiYQua')}</span></div>}</div>
-            <button type="button" className={`tl-rm${bat ? ' on' : ''}`} aria-pressed={bat} onClick={() => doiNhac(h.n)} {...ndDau(bat ? 'kh.dangNhac' : 'kh.coNhac')}><Ico ten="bell" s={12} /> {nd(bat ? 'kh.dangNhac' : 'kh.coNhac')}</button>
+              {coQua.includes(h.n) && <div className="tl-acts"><span style={{ cursor: 'default' }} {...ndDau('ngc.goiYQua')}>{nd('ngc.goiYQua')}</span></div>}</div>
+            <button type="button" className={`tl-rm${bat ? ' on' : ''}`} aria-pressed={bat} onClick={() => doiNhac(h.ma)} {...ndDau(bat ? 'kh.dangNhac' : 'kh.coNhac')}><Ico ten="bell" s={12} /> {nd(bat ? 'kh.dangNhac' : 'kh.coNhac')}</button>
           </div>
         );
       })}
@@ -123,7 +124,7 @@ function TienIchChung({ id, san = true, veLich, moTienIch, ds = [], chonMon, hom
           <>
             <div className="ss-tabs">{[['ppl', 'ngc.tabNguoi'], ['hol', 'ngc.tabLe']].map(([k, khoa]) => <button type="button" key={k} className={k === tab ? 'on' : ''} onClick={() => datTab(k)} {...ndDau(khoa)}>{nd(khoa)}</button>)}</div>
             {tab === 'ppl' && <DanhSachNguoi homNay={homNay} bang={bang} luu={luuVaBao} moSua={(nguoi) => datForm({ nguoi })} moVanKhanGio={moVanKhanGio} />}
-            {tab === 'hol' && <NgayLe homNay={homNay} bang={bang} doiNhac={(ten) => luuVaBao(doiNhacLe(bang, ten), nd(bang.leNhac[ten] ? 'kh.daTatNhac' : 'kh.daBatNhac'))} />}
+            {tab === 'hol' && <NgayLe homNay={homNay} bang={bang} doiNhac={(ma) => luuVaBao(doiNhacLe(bang, ma), nd(bang.leNhac[ma] ? 'kh.daTatNhac' : 'kh.daBatNhac'))} />}
           </>
         )}
         {id === 'vankhan' && !dipMo && <DanhSachDip homNay={homNay} bang={bang} luu={luuVaBao} moDip={moDip} hoSo={hoSo} />}

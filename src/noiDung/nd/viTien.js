@@ -2,12 +2,15 @@
 // chủ quán duyệt 16.11). Khuôn mục và luật: src/noiDung/nd.js (CLAUDE.md §11). Tên gói, số tiền, số dư, ghi chú dòng ví → mục KHOÁ `pos`.
 // Không import tệp nào nhập src/dinhDang.js (vòng nạp — bài thử thu_KHND3a canh).
 
-const V = 'Ví của tôi', G = 'Bảng chọn gói nạp', T = 'Thanh toán nạp', D = 'Đã nạp (Theo dõi đơn chỉ nạp)', U = 'Ưu đãi';
+const V = 'Ví của tôi', G = 'Bảng chọn gói nạp', T = 'Thanh toán nạp', D = 'Đã nạp (Theo dõi đơn chỉ nạp)', U = 'Ưu đãi', QCM = 'Bảng Quà chào mừng', QD = 'Quà chào mừng ở đơn';
 const chu = (khoa, ten, macDinh, them = {}, man = V) => ({ khoa, man, ten, loai: 'chu', macDinh, ...them });
 const hien = (khoa, ten, man = V) => ({ khoa, man, ten: `Hiện khối: ${ten}`, loai: 'battat', macDinh: true });
 const khoa = (k, ten, khoaBoi, chiDuong, man = V) => ({ khoa: k, man, ten, khoaBoi, chiDuong });
 const POS_VI = 'POS › Khách hàng › Ví (số dư, sổ ví)';
 const POS_GOI = 'POS › Cài đặt › Gói nạp';
+// KH-QUA-1: nhóm màn thẻ quà tặng
+const Q = 'Thẻ quà tặng', NM = 'Nhập mã thẻ quà', NQ = 'Nhận thẻ quà', TQ = 'Thanh toán thẻ quà', DQ = 'Đã mua thẻ quà (Theo dõi đơn chỉ thẻ quà)';
+const POS_QUA = 'POS › Thẻ quà tặng (mệnh giá, thẻ đã bán)';
 
 export const VI_TIEN = [
   chu('tieuDe.vi', 'Tên màn trên tab trình duyệt: Ví', 'Ví của tôi'),
@@ -31,7 +34,26 @@ export const VI_TIEN = [
   chu('vt.loai.hoan_don', 'Tên dòng: hoàn tiền', 'Hoàn tiền'),
   chu('vt.loai.dieu_chinh', 'Tên dòng: quán điều chỉnh', 'Quán điều chỉnh'),
   chu('vt.dong.thuong', 'Dòng nạp có thưởng: dòng nhỏ', 'gồm {thuong} tiền thưởng', { bien: ['thuong'] }),
-  khoa('vt.pos', 'Số dư, giờ, ghi chú, số tiền từng dòng ví; tên dòng loại mới (vd quà chào mừng)', 'pos', POS_VI),
+  chu('vt.loai.qua_chao_mung', 'Tên dòng: quà chào mừng vào ví', 'Quà chào mừng'),
+  chu('vt.loai.qua_het_han', 'Tên dòng: quà chào mừng hết hạn', 'Quà chào mừng hết hạn'),
+  khoa('vt.pos', 'Số dư, giờ, ghi chú, số tiền từng dòng ví, số tiền quà chào mừng; tên dòng loại mới POS thêm sau', 'pos', POS_VI),
+  // Quà chào mừng (KH-VI-2, hợp đồng v32) — số tiền, hạn từ POS; "còn …" App tự tính theo giờ POS
+  chu('vt.qua.dong', 'Ô số dư: dòng quà chào mừng (khi còn quà)', 'Trong đó Quà chào mừng {so} — còn {con}', { bien: ['so', 'con'] }),
+  chu('vt.qua.ngay', 'Dòng quà: thời gian còn (từ 1 ngày)', '{ngay} ngày {gio} giờ', { bien: ['ngay', 'gio'] }),
+  chu('vt.qua.gio', 'Dòng quà: thời gian còn (dưới 1 ngày)', '{gio} giờ', { bien: ['gio'] }),
+  chu('vt.qua.duoi', 'Dòng quà: thời gian còn (dưới 1 giờ)', 'dưới 1 giờ'),
+  chu('vt.qua.nhac', 'Dòng nhắc dưới ô số dư (khi còn quà)', 'Quà chào mừng trả được đồ uống, không dùng cho thẻ hạng, nạp tiền, gift card, gói trả trước. Phần trả bằng quà không tích điểm.'),
+  hien('hien.vi.quaChao', 'dòng quà chào mừng + dòng nhắc ở ô số dư và ở Thanh toán đơn có thẻ / nạp'),
+  chu('tt.qua.nhac', 'Đơn có thẻ hạng / nạp tiền, khách đang có quà chào mừng: dòng nhắc', 'Quà chào mừng trong ví không dùng cho thẻ hạng, nạp tiền, gift card, gói trả trước.', {}, 'Thanh toán'),
+  chu('vt.qua.bang.t', 'Tiêu đề bảng báo (hiện một lần khi có quà)', 'Bạn được tặng Quà chào mừng {so}', { bien: ['so'] }, QCM),
+  chu('vt.qua.bang.p', 'Dòng dưới tiêu đề', 'Quà đã vào ví, dùng được trong {con} để trả đồ uống ở quầy và trên App.', { bien: ['con'] }, QCM),
+  chu('vt.qua.bang.xem', 'Nút chính', 'Xem ví', {}, QCM),
+  chu('vt.qua.bang.sau', 'Nút phụ', 'Để sau', {}, QCM),
+  hien('hien.vi.quaBao', 'bảng báo Quà chào mừng lần đầu', QCM),
+  // Quà chào mừng ở Thanh toán + đơn (KH-VI-2b, bản hẹn POS VI-QUA-2) — số tiền do POS trả (khoá chỗ POS sẵn có của từng màn)
+  chu('tt.qua.tra', 'Thanh toán, trả bằng tài khoản: dòng dưới Tổng cộng — phần tài khoản trả bằng quà (số tiền hiện sau chữ này)', 'Trong đó trả bằng Quà chào mừng', {}, QD),
+  chu('vt.qua.daTra', 'Theo dõi đơn + Chi tiết đơn: dòng phần đơn đã trả bằng quà (số tiền hiện sau chữ này)', 'Đã trả bằng Quà chào mừng', {}, QD),
+  hien('hien.don.qua', 'dòng Quà chào mừng ở Thanh toán, Theo dõi đơn, Chi tiết đơn', QD),
   // Bảng chọn gói
   chu('vt.goi.tieuDe', 'Tiêu đề bảng', 'Chọn gói nạp', {}, G),
   chu('vt.goi.phu', 'Dòng phụ dưới tiêu đề', 'Tiền vào ví ngay khi quán nhận được chuyển khoản.', {}, G),
@@ -79,4 +101,88 @@ export const VI_TIEN = [
   chu('vt.pin.t', 'Bảng đặt PIN sau nạp: tiêu đề', 'Đặt mã PIN cho ví', {}, 'Bảng PIN sau nạp'),
   chu('vt.pin.p', 'Bảng đặt PIN sau nạp: câu giải thích', 'Mã PIN 4 số dùng khi trả bằng số dư ví — người khác cầm máy bạn cũng không tiêu được tiền. Quán không biết mã này.', {}, 'Bảng PIN sau nạp'),
   hien('hien.vt.pinBatBuoc', 'bảng bắt đặt mã PIN sau lần nạp đầu (tắt → khách tự đặt khi trả bằng số dư)', 'Bảng PIN sau nạp'),
+  // ───── Thẻ quà tặng (KH-QUA-1) — chữ hero / tiêu đề chép demo #giftcard (data-cms gc.t, gc.s); mệnh giá, số tiền, mã thẻ, trạng thái → mục khoá POS ─────
+  chu('tieuDe.thequa', 'Tên màn trên tab trình duyệt: Thẻ quà tặng', 'Thẻ quà tặng', {}, Q),
+  chu('tieuDe.thanhtoanqua', 'Tên màn trên tab trình duyệt: Mua thẻ quà', 'Mua thẻ quà tặng', {}, TQ),
+  chu('tieuDe.nhanqua', 'Tên màn trên tab trình duyệt: Nhận thẻ quà', 'Nhận thẻ quà', {}, NQ),
+  chu('vt.theQua', 'Ví: hàng mở Thẻ quà tặng (tên)', 'Thẻ quà tặng'),
+  chu('vt.theQua.phu', 'Ví: hàng mở Thẻ quà tặng (dòng nhỏ)', 'Tặng, nhận và dùng thẻ quà'),
+  hien('hien.vt.theQua', 'hàng mở Thẻ quà tặng ở Ví (tự ẩn khi POS chưa bật thẻ quà)'),
+  hien('hien.vt.nhapQua', 'ô nhập mã thẻ quà ở Ví (tự ẩn khi POS chưa bật thẻ quà)'),
+  chu('vt.loai.gift_card', 'Tên dòng: nhận thẻ quà', 'Nhận thẻ quà tặng'),
+  chu('gc.tieuDe', 'Đầu màn: tiêu đề', 'Thẻ quà tặng', {}, Q),
+  chu('gc.t', 'Khối đầu màn: dòng đậm', 'Mua thẻ quà tặng điện tử', {}, Q),
+  chu('gc.s', 'Khối đầu màn: dòng nhỏ', 'Gửi tặng người thân — mã đổi 1 lần, cộng thẳng vào Ví nội bộ người nhận, dùng dần khi thanh toán', {}, Q),
+  chu('gc.chon', 'Tiêu đề chọn mệnh giá', 'Chọn mệnh giá', {}, Q),
+  chu('gc.menh.so', 'Mỗi mệnh giá: dòng nhỏ (trả = người nhận)', 'Trả {tra}', { bien: ['tra'] }, Q),
+  chu('gc.menh.khuyenMai', 'Mỗi mệnh giá: dòng nhỏ (người nhận được nhiều hơn số trả)', 'Trả {tra} · nhận {vao}', { bien: ['tra', 'vao'] }, Q),
+  chu('gc.menh.km', 'Nhãn trên ô mệnh giá khuyến mãi', 'Khuyến mãi', {}, Q),
+  chu('gc.mua', 'Nút mua (đã chọn mệnh giá)', 'Mua & Tặng ngay', {}, Q),
+  chu('gc.muaChon', 'Nút mua (chưa chọn mệnh giá)', 'Chọn một mệnh giá', {}, Q),
+  hien('hien.gc.mua', 'phần chọn mệnh giá + nút mua', Q),
+  chu('gc.daMua', 'Tiêu đề Thẻ đã mua', 'Thẻ đã mua', {}, Q),
+  chu('gc.daMua.rong', 'Thẻ đã mua: chưa có thẻ', 'Bạn chưa mua thẻ quà nào', {}, Q),
+  chu('gc.daMua.giuKin', 'Thẻ đã mua: câu nhỏ dưới tiêu đề', 'Mã dùng một lần — giữ kín như tiền mặt', {}, Q),
+  chu('gc.the.t', 'Mỗi thẻ: tên', 'Thẻ quà {menh}', { bien: ['menh'] }, Q),
+  chu('gc.the.mua', 'Mỗi thẻ: ngày mua', 'Mua {ngay}', { bien: ['ngay'] }, Q),
+  chu('gc.the.han', 'Mỗi thẻ chưa ai nhận: hạn nhận', 'Hạn {ngay}', { bien: ['ngay'] }, Q),
+  chu('gc.chip.chua_nhap', 'Nhãn trạng thái thẻ: chưa ai nhận (xanh)', 'Chưa nhập', {}, Q),
+  chu('gc.chip.da_nhap', 'Nhãn trạng thái thẻ: đã nhận', 'Đã nhập', {}, Q),
+  chu('gc.chip.het_han', 'Nhãn trạng thái thẻ: hết hạn', 'Hết hạn', {}, Q),
+  chu('gc.chip.da_huy', 'Nhãn trạng thái thẻ: đã huỷ', 'Đã huỷ', {}, Q),
+  chu('gc.chiaSe', 'Mỗi thẻ chưa ai nhận: nút Chia sẻ', 'Chia sẻ', {}, Q),
+  chu('gc.chiaSe.chu', 'Câu gửi kèm link khi chia sẻ', 'Tặng bạn thẻ quà {menh} của Tứ Quý Đường — bấm link để nhận:', { bien: ['menh'] }, Q),
+  chu('gc.chiaSe.daChep', 'Chia sẻ: đã sao chép (máy không có bảng chia sẻ)', 'Đã sao chép mã và link — dán vào Zalo hoặc tin nhắn để gửi', {}, Q),
+  chu('gc.chiaSe.tuChep', 'Chia sẻ: máy không sao chép được — mời tự chép', 'Bạn chép đoạn dưới đây để gửi:', {}, Q),
+  hien('hien.gc.daMua', 'phần Thẻ đã mua', Q),
+  khoa('gc.pos', 'Tên mệnh giá, số khách trả, số người nhận, mã thẻ, ngày mua, hạn nhận', 'pos', POS_QUA, Q),
+  // Ô nhập mã (Ví + màn Nhận thẻ quà)
+  chu('gc.nhap.t', 'Ô nhập mã: tiêu đề', 'Nhập mã thẻ quà', {}, NM),
+  chu('gc.nhap.o', 'Ô nhập mã: chữ mờ trong ô (dạng mã POS)', 'XXXX-XXXX-XXXX', {}, NM),
+  chu('gc.nhap.nut', 'Ô nhập mã: nút Nhận', 'Nhận', {}, NM),
+  chu('gc.nhap.dang', 'Ô nhập mã: nút khi đang gửi', 'Đang nhận…', {}, NM),
+  chu('gc.nhap.dn', 'Ô nhập mã: nút khi chưa đăng nhập', 'Đăng nhập để nhận', {}, NM),
+  chu('gc.nhan.xong', 'Nhận thành công (số = số POS cộng; POS không trả số dư)', 'Đã cộng {so} vào tài khoản', { bien: ['so'] }, NM),
+  chu('gc.nhan.xongSoDu', 'Nhận thành công kèm số dư mới (số POS)', 'Đã cộng {so} vào tài khoản · số dư mới {soDu}', { bien: ['so', 'soDu'] }, NM),
+  chu('gc.nhan.xongKhongSo', 'Nhận thành công nhưng POS không trả số tiền (không bịa số)', 'Đã nhận thẻ quà vào tài khoản', {}, NM),
+  chu('gc.nhan.daNhan', 'Chính bạn nhập lại mã đã nhận (POS không trả số)', 'Thẻ này đã được nhận vào tài khoản của bạn', {}, NM),
+  chu('gc.nhan.daNhanSo', 'Chính bạn nhập lại mã đã nhận (số = số POS đã cộng lần trước)', 'Thẻ này đã được nhận vào tài khoản của bạn ({so})', { bien: ['so'] }, NM),
+  chu('gc.nhan.chuaRo', 'Mất mạng khi nhận: chưa rõ', 'Chưa rõ đã nhận được chưa — xem số dư, hoặc bấm Nhận lại.', {}, NM),
+  chu('gc.loi.GIFT_KHONG_CO', 'Lỗi: mã không có', 'Mã thẻ quà không đúng — bạn kiểm tra lại giúp quán nhé.', {}, NM),
+  chu('gc.loi.GIFT_DA_NHAP', 'Lỗi: mã đã có người khác nhận', 'Mã này đã được dùng.', {}, NM),
+  chu('gc.loi.GIFT_DA_HUY', 'Lỗi: mã quán đã huỷ', 'Mã này đã bị huỷ.', {}, NM),
+  chu('gc.loi.GIFT_HET_HAN', 'Lỗi: thẻ hết hạn nhận', 'Thẻ quà này đã hết hạn nhận.', {}, NM),
+  chu('gc.loi.QUA_NHIEU_LAN', 'Lỗi: thử quá nhiều lần', 'Bạn thử quá nhiều lần — đợi một lát rồi thử lại nhé.', {}, NM),
+  khoa('gc.nhap.pos', 'Lời POS cho lỗi khác', 'pos', POS_QUA, NM),
+  // Màn Nhận thẻ quà (/nhanqua)
+  chu('gc.nq.tieuDe', 'Đầu màn: tiêu đề', 'Nhận thẻ quà', {}, NQ),
+  chu('gc.nq.t', 'Khối đầu màn: dòng đậm', 'Bạn được tặng thẻ quà', {}, NQ),
+  chu('gc.nq.s', 'Khối đầu màn: dòng nhỏ', 'Bấm Nhận để cộng tiền vào tài khoản Tứ Quý Đường của bạn.', {}, NQ),
+  chu('gc.nq.xemVi', 'Nút xem ví sau khi nhận', 'Xem ví', {}, NQ),
+  // Thanh toán thẻ quà (chung khối với Thanh toán nạp)
+  chu('gc.tt.phu', 'Đầu màn: dòng phụ', 'Mua thẻ quà tặng', {}, TQ),
+  chu('gc.tt.vao', 'Thẻ tóm tắt: số người nhận được', 'Người nhận được {vao}', { bien: ['vao'] }, TQ),
+  chu('gc.tt.ngay', 'Dòng xanh dưới thẻ tóm tắt', 'Mã thẻ hiện ở Thẻ đã mua ngay khi quán nhận được chuyển khoản.', {}, TQ),
+  chu('gc.tt.tra', 'Tiêu đề cách trả', 'Cách trả tiền', {}, TQ),
+  chu('gc.tt.qr', 'Lựa chọn trả: tên', 'Chuyển khoản QR', {}, TQ),
+  chu('gc.tt.qr.phu', 'Lựa chọn trả: dòng nhỏ', 'Quét mã bằng app ngân hàng bất kỳ', {}, TQ),
+  chu('gc.tt.khoa', 'Dòng khoá dưới cách trả', 'Thẻ quà chỉ trả bằng chuyển khoản, không dùng số dư ví và không dùng mã giảm giá.', {}, TQ),
+  chu('gc.tt.tienNap', 'Bảng tiền: giá thẻ', 'Giá thẻ', {}, TQ),
+  chu('gc.tt.tong', 'Bảng tiền: tổng', 'Tổng cộng', {}, TQ),
+  chu('gc.tt.vaoSau', 'Bảng tiền: dòng xanh số người nhận được', 'Người nhận được', {}, TQ),
+  chu('gc.tt.chuaTong', 'Bảng tiền: khi chưa có báo giá', 'Tổng tiền sẽ hiện khi quán xác nhận', {}, TQ),
+  chu('gc.tt.nut', 'Nút trả', 'Quét QR · {tong}', { bien: ['tong'] }, TQ),
+  chu('gc.tt.khongBan', 'Mệnh giá không còn bán: dòng đậm', 'Mệnh giá này không còn bán', {}, TQ),
+  chu('gc.tt.khongBan.p', 'Mệnh giá không còn bán: dòng nhỏ', 'Mời bạn chọn lại ở Thẻ quà tặng.', {}, TQ),
+  chu('gc.tt.ve', 'Nút phụ: về Thẻ quà tặng', 'Về Thẻ quà tặng', {}, TQ),
+  chu('gc.loi.GIFT_KHONG_BAN', 'Lỗi đặt thẻ: mệnh giá không có / đang tắt', 'Mệnh giá này hiện không bán — bạn chọn mệnh giá khác nhé.', {}, TQ),
+  chu('gc.loi.GIFT_KM_HET_LUOT', 'Lỗi đặt thẻ: hết lượt thẻ khuyến mãi tháng này', 'Thẻ khuyến mãi tháng này đã hết lượt — bạn chọn mệnh giá khác nhé.', {}, TQ),
+  chu('gc.loi.GIFT_TRA_TIEN_THAT', 'Lỗi đặt thẻ: chỉ trả chuyển khoản', 'Thẻ quà chỉ trả bằng chuyển khoản QR, không dùng số dư hay mã giảm giá.', {}, TQ),
+  chu('gc.tt.dong', 'Đơn chưa rõ: tên dòng thẻ quà khi không còn thấy mệnh giá', 'Thẻ quà tặng', {}, TQ),
+  khoa('gc.tt.pos', 'Tên mệnh giá, số người nhận, giá, tổng (báo giá POS)', 'pos', POS_QUA, TQ),
+  // Theo dõi đơn chỉ thẻ quà
+  chu('gc.td.sanSang', 'Các bước đơn thẻ quà: bước 2', 'Thẻ quà sẵn sàng', {}, DQ),
+  chu('gc.td.sanSang.s', 'Các bước đơn thẻ quà: bước 2, dòng nhỏ', 'Mã thẻ hiện ở Thẻ đã mua — chia sẻ cho người nhận.', {}, DQ),
+  chu('gc.td.xem', 'Nút khi đơn xong', 'Xem thẻ đã mua', {}, DQ),
+  khoa('gc.td.pos', 'Tên dòng thẻ quà ở Theo dõi đơn / Chi tiết đơn', 'pos', POS_QUA, DQ),
 ];

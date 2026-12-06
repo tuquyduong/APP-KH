@@ -1,0 +1,32 @@
+KH-VI-2b — bằng chứng ĐỎ trên code gốc (commit 5a30779, chưa sửa src/), bài thử cong_cu/thu_KHVI2b.js (bản sau vòng sửa 1 của /ra-soat)
+
+== Gốc, KHONG_TRINH_DUYET=1 (đúng cách cổng GitHub chạy) ==
+  ✗ A1 docBaoGia.quaDung / docDatDon.traQua / docDon.traQua (9 ca: 20000, 0 + thiếu, kiểu lạ) — undefined
+  ✗ A1 docSoQua; ✗ A1 Chi tiết đơn dùng docSoQua một lần
+  ✗ A5 danh mục 3 khoá mới (tt.qua.tra, vt.qua.daTra, hien.don.qua); chữ mặc định; công tắc bật sẵn; manNhom gắn 3 màn; ba màn đọc qua danh mục
+  2 đạt · 16 hỏng
+
+== Gốc, có Chromium (máy làm việc) ==
+  75 đạt · 28 hỏng   (thêm các ca Thanh toán / Theo dõi đơn / Chi tiết đơn / tờ hoá đơn POS / công tắc tắt / luồng đặt đơn vi_qr)
+
+== Sau khi sửa ==
+  KHONG_TRINH_DUYET=1: 18 đạt · 0 hỏng
+  Có Chromium: 103 đạt · 0 hỏng
+
+== Bản 3 (phiếu bản 3: dòng quà TRONG BangTien, trên Tổng cộng; bỏ A4) — bài thử cập nhật ==
+  Đỏ trên code bản 2 (commit bca2c96, cùng bài mới):  KHONG_TRINH_DUYET=1: 17 đạt · 2 hỏng (A5 ba màn đọc chữ qua danh mục; A2 Thanh toán chỉ truyền hienQua) · Chromium: 101 đạt · 4 hỏng (thêm: dòng nằm TRONG bảng trên Tổng cộng; là dòng giảm)
+  Sau khi làm bản 3:  KHONG_TRINH_DUYET=1: 19 đạt · 0 hỏng · Chromium: 105 đạt · 0 hỏng
+  (số ca của bài với KHONG_TRINH_DUYET=1 đổi 18 → 19 vì thêm 1 ca đọc nguồn)
+
+== Bản 4 (phiếu bản 4, 06.12: dòng quà THÔNG TIN ngay DƯỚI Tổng cộng, không dấu −, không lớp discount; chữ "Trong đó trả bằng Quà chào mừng") ==
+  Đỏ trên code bản 3 (commit b56f92e, cùng bài mới):  KHONG_TRINH_DUYET=1: 19 đạt · 1 hỏng (A5 chữ mặc định "Trong đó trả bằng Quà chào mừng") · Chromium: 104 đạt · 4 hỏng (dòng "Trong đó…" không dấu −; dòng NGAY DƯỚI Tổng cộng; không lớp discount / không dấu −)
+  Sau khi làm bản 4:  KHONG_TRINH_DUYET=1: 20 đạt · 0 hỏng · Chromium: 108 đạt · 0 hỏng (số ca không đổi)
+
+== Soát vòng 3 (hienQua không đọc báo giá `traBangTaiKhoan`; ca Giỏ hàng; manNhom gắn Giỏ hàng) ==
+  Đỏ trên code trước vòng 3 (commit f34a4fe...f9e0e98, cùng bài mới): hàm `traBangTaiKhoan` chưa có → ca A2 traBangTaiKhoan + ca đọc nguồn hienQua hỏng; `thu_KHADMIN2` C1(e) đỏ (GioHang.jsx [giohang] thiếu nhóm "Quà chào mừng ở đơn")
+  (đột biến `VS-GIO-HANG-MAC-DINH-HIEN-QUA` trên code cũ: SÓT 105 đạt · 0 hỏng — bằng chứng thiếu ca hành vi Giỏ hàng trước khi thêm).
+  Sau vòng 3:  KHONG_TRINH_DUYET=1: 20 đạt · 0 hỏng · Chromium: 108 đạt · 0 hỏng · thu_KHADMIN2 75 đạt · 0 hỏng · --day-du 96 đạt · 0 hỏng
+
+(A4 canTuPos không làm: thu_KHMUA1b A2 chặn — xem trang_thai.md › Câu hỏi 2.)
+
+SỐ CA cong_cu/thu_KHVI2b.js: 20

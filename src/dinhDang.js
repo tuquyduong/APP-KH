@@ -1,5 +1,6 @@
 // Hàm thuần của App KH (không đụng DOM / mạng) — bài thử cong_cu/thu_KHUNG.js nạp thẳng file này.
 import { nd } from './noiDung/nd.js';
+import { MA_LOI_QUAY } from './noiDung/nd/loiQuay.js';
 
 /** 25000 → "25.000đ". Không phải số → "" (không bịa số, CLAUDE.md §5.8). Đơn vị tiền: danh mục `gia.donVi`. */
 export function dinhDangGia(n) {
@@ -36,9 +37,14 @@ const LOI_DU_PHONG = ['MANG_LOI', 'KH_CHUA_CAU_HINH', 'KH_TOKEN_SAI', 'LOI_MAY_C
   'GOI_Y_KHONG_CO', 'DIA_CHI_TRONG', 'QUA_KHOANG_CACH', 'AHAMOVE_PHI_0', 'AHAMOVE_LOI', 'DA_TRA_GOI_QUAN', 'CHUA_GIAO',
   'XAC_NHAN_SAI', 'CON_DON_DANG_LAM', 'TK_GIA_DINH', 'CHUA_DONG_Y']; // KH-IOS-WEB-2: xoá tài khoản (XOA-TK-1) + đồng ý chính sách (DONG-Y-1)
 
-/** Chọn lời hiện cho khách: có `code` + `error` của POS → nguyên `error`; KHÔNG có `code` (vd 500 chỉ { error }, lời máy) → lời chung LOI_MAY_CHU. */
+/**
+ * Chọn lời hiện cho khách, theo thứ tự (KH-CHU-MA-1): (1) KHÔNG có `code` (vd 500 chỉ { error }, lời máy) → lời chung LOI_MAY_CHU; (2) ô `loiQuay.<code>` chủ quán đã gõ chữ (sau trim) → chữ đó;
+ * (3) `error` của POS có chữ → nguyên `error`; (4) mã trong LOI_DU_PHONG → `loi.<code>`; (5) `loi.chung`. Mã không có ô (mã lạ, mã App tự xử lý) bỏ qua (2).
+ */
 export function loiTheoCode(code, error) {
   if (!code) return nd('loi.LOI_MAY_CHU');
+  const chuQuan = MA_LOI_QUAY.has(code) ? nd(`loiQuay.${code}`).trim() : '';
+  if (chuQuan) return chuQuan;
   if (typeof error === 'string' && error.trim()) return error;
   return nd(LOI_DU_PHONG.includes(code) ? `loi.${code}` : 'loi.chung');
 }

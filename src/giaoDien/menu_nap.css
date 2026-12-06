@@ -1,0 +1,6 @@
+/* KH-NAP-2: nhóm "Nạp tiền vào ví" trong Menu — thẻ gói dùng lại lớp vt-goi* (vi_tien.css), chỉ thêm dòng phụ + nút Nạp + màu ví. Màu chỉ từ demo. */
+.mn-nap-ico{ color:var(--pink-dark); }
+.mn-nap-phu{ font-size:12.5px; color:var(--muted); margin:-4px 0 10px; line-height:1.45; overflow-wrap:anywhere; }
+.mn-nap-goi{ cursor:default; }
+.mn-nap-goi .vt-goi-chu{ overflow-wrap:anywhere; }
+.mn-nap-nut{ flex:none; min-height:44px; padding:0 18px; border:0; border-radius:999px; background:var(--pink-dark); color:var(--white); font:inherit; font-size:13.5px; font-weight:700; cursor:pointer; }

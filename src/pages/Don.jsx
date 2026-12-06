@@ -10,8 +10,9 @@ import Man, { DauManCon } from '../components/Man.jsx';
 import TrangTai, { KhungLoi } from '../components/TrangTai.jsx';
 import { Ico } from '../components/BieuTuong.jsx';
 import HoaDonKhach, { DongTopping } from '../components/HoaDonKhach.jsx';
-import { toppingDong } from '../datDon.js';
+import { docSoQua, toppingDong } from '../datDon.js';
 import { docGiao } from '../giaoHang.js';
+import { nhanChip } from '../diaChiGiao.js';
 import { cauTienVe, docHoaDon, lyDoHuy, soDon, soHoan } from '../hoaDon.js';
 import { tachBieuTuong } from '../quangCao.js';
 
@@ -30,14 +31,17 @@ function NhanDon({ don }) {
 // (tờ POS đã in phí gốc + "Giảm phí giao" — không vẽ thêm dòng tiền cạnh nó). Đơn tại quầy (giao null) → không gì.
 function DongGiao({ giao, gon, coPhi = true }) {
   if (!giao) return null;
-  if (gon) return <div className="gh-don" {...ndDau('gh.ct.giao')}>{nd('gh.ct.giao', { diaChi: giao.diaChi })}</div>;
+  if (gon) return <div className="gh-don" {...ndDau('gh.ct.giao')}>{nd('gh.ct.giao', { diaChi: nhanChip(giao.diaChi) })}</div>;
   return (
     <>
-      <div className="summary-row" {...ndDau('gh.ct.giao')}><span>{nd('gh.ct.giao', { diaChi: giao.diaChi })}</span></div>
+      <div className="summary-row" {...ndDau('gh.ct.giao')}><span>{nd('gh.ct.giao', { diaChi: nhanChip(giao.diaChi) })}</span></div>
       {coPhi && giao.phi !== null && <div className="summary-row"><Chu k="gh.ct.phi" /><span {...ndDau('dh.tien')}>{dinhDangGia(giao.phi)}</span></div>}
     </>
   );
 }
+
+// Phần đơn đã trả bằng Quà chào mừng (KH-VI-2b, bản hẹn POS VI-QUA-2): số POS trả > 0 mới vẽ (0 / thiếu / kiểu lạ → docSoQua = 0). App không tự trừ.
+const DongQuaDaTra = ({ so }) => (so > 0 && ndHien('hien.don.qua') ? <div className="summary-row"><Chu k="vt.qua.daTra" /><span {...ndDau('dh.tien')}>{dinhDangGia(so)}</span></div> : null);
 
 export function ChiTietDon({ ma, lui, moVi }) {
   const tai = dungTai(useCallback(() => layChiTietDon(ma), [ma]));
@@ -61,7 +65,7 @@ export function ChiTietDon({ ma, lui, moVi }) {
               {don.mon.map((m, i) => (
                 <Fragment key={i}>
                   <div className="summary-row" {...ndDau('dh.tien')}>
-                    <span>{m.loai === 'nap' ? tachBieuTuong(m.ten).chu : <>{m.so_luong} × {m.ten}</>}{m.ghi_chu && <div className="date">{m.ghi_chu}</div>}</span>
+                    <span>{m.loai === 'nap' || m.loai === 'gift' ? tachBieuTuong(m.ten).chu : <>{m.so_luong} × {m.ten}</>}{m.ghi_chu && <div className="date">{m.ghi_chu}</div>}</span>
                     <span>{dinhDangGia(m.thanh_tien)}</span>
                   </div>
                   <DongTopping ds={toppingDong(m)} />
@@ -69,6 +73,7 @@ export function ChiTietDon({ ma, lui, moVi }) {
               ))}
               <div className="summary-row total"><Chu k="dh.ct.tong" /><span {...ndDau('dh.tien')}>{dinhDangGia(don.tong)}</span></div>
             </>}
+            <DongQuaDaTra so={docSoQua(don.tra_qua_chao_mung)} />
           </div>
         )}
       </TrangTai>

@@ -12,8 +12,8 @@ const boMa = (ds, ma) => (ds || []).filter((x) => hoa(x) !== hoa(ma));
 /** Voucher giảm phí giao: nhận tại quầy → không gửi, hiện mờ; đang chọn giao tận nơi (KH-MUA-2) → gửi như voucher thường (dsGui `giao`). */
 export const laShip = (v) => !!v && (v.kieu === 'ship_tien' || v.kieu === 'ship_phan_tram' || (Number(v.giam_ship) || 0) !== 0);
 
-// Hạn là chuỗi giờ VN của POS (`YYYY-MM-DDTHH:mm:ss`) — so chuỗi, không `new Date` (CLAUDE.md §6). Không hạn / sai dạng → sau cùng.
-const han = (v) => (/^\d{4}-\d{2}-\d{2}/.test(String(v.expires_at || '')) ? String(v.expires_at) : '￿');
+// Hạn là chuỗi giờ VN của POS (`YYYY-MM-DDTHH:mm:ss`) — so chuỗi, không `new Date` (CLAUDE.md §6). Hạn CHỈ NGÀY = hết ngày đó (cuối ngày). Không hạn / sai dạng → sau cùng.
+const han = (v) => { const s = String(v.expires_at || ''); return /^\d{4}-\d{2}-\d{2}$/.test(s) ? `${s}T23:59:59` : /^\d{4}-\d{2}-\d{2}/.test(s) ? s : '\uFFFF'; };
 
 /** Mảng mã gửi POS từ ví (`data[]` của GET /voucher): bỏ ship (trừ khi `giao`), bỏ mã bỏ tay; chọn tay trước (đúng thứ tự `chonTay`), rồi hạn sớm; không trùng; ≤ 10. */
 export function dsGui(vi, { boTay = [], chonTay = [] } = {}, { giao = false } = {}) {
@@ -26,10 +26,14 @@ export function dsGui(vi, { boTay = [], chonTay = [] } = {}, { giao = false } = 
   return ra;
 }
 
-/** Trạng thái một mã theo báo giá đã đọc (docBaoGia): 'dung' (POS tính) · { loi } (POS báo lý do) · 'cho' (chưa có báo giá / không gửi). */
-export function trangThaiVoucher(ma, bg) {
+/**
+ * Trạng thái một mã theo báo giá đã đọc (docBaoGia): 'dung' (POS tính) · { loi } (POS báo lý do) · 'cho' (chưa có báo giá / không gửi).
+ * `maGiam` = mã đang ở ô mã: mã đó đi bằng `ma_giam` (không nằm trong `vouchers`), POS trả dòng giảm `ma_giam` chứ không phải dòng `voucher` → ô voucher cùng mã vẫn 'dung'.
+ */
+export function trangThaiVoucher(ma, bg, maGiam) {
   if (!bg) return 'cho';
   if ((bg.giam || []).some((g) => g.loai === 'voucher' && hoa(g.ma) === hoa(ma))) return 'dung';
+  if (hoa(maGiam) && hoa(maGiam) === hoa(ma) && (bg.giam || []).some((g) => g.loai === 'ma_giam')) return 'dung';
   const l = (bg.voucherLoi || []).find((x) => hoa(x.ma) === hoa(ma));
   return l ? { loi: l.error } : 'cho';
 }

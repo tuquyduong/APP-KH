@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { xinMa, xacMinh, luuToken, xoaToken, datTokenTam, dangNhapMatKhau, datMatKhau, layToi, dangCheDoSua } from '../api.js';
 import { cheSdt, chiaLoiChao } from '../dinhDang.js';
-import { buocSauXinMa, buocSauLoiXacMinh, duDieuKienHoanTat, truongThem, sdtMay, xoaSdtMay, kiemMatKhau, buocSauMa, soMatKhau } from '../luongDangNhap.js';
+import { buocSauXinMa, buocSauLoiXacMinh, duDieuKienHoanTat, truongThem, docMaGioiThieu, xoaMaGioiThieu, sdtMay, xoaSdtMay, kiemMatKhau, buocSauMa, soMatKhau } from '../luongDangNhap.js';
 import { tenNhoTrenMay } from '../duLieuKhach.js';
 import { XUNG_HO, DIA_CHI_TOI_DA, GIAY_CHO_GUI_LAI, loiMa, tenXungHo } from '../noiDung/dangNhap.js';
-import { nd, ndPhan, ndAnh, ndDau } from '../noiDung/nd.js';
+import { nd, ndPhan, ndAnh, ndDau, ndHien } from '../noiDung/nd.js';
 import Chu from '../components/Chu.jsx';
 import Man from '../components/Man.jsx';
 import { Ico } from '../components/BieuTuong.jsx';
@@ -66,6 +66,7 @@ export default function DangNhap({ khiXong, dong, coMaHoaDon }) {
   const [diaChi, datDiaChi] = useState('');
   const [dongY, datDongY] = useState(false); // ô đồng ý Chính sách riêng tư (KH-IOS-WEB-2 C1): KHÔNG đánh sẵn
   const [docCs, datDocCs] = useState(false); // bảng nổi chính sách — không rời màn, chữ đã gõ còn nguyên
+  const [maGt, datMaGt] = useState(docMaGioiThieu); // KH-GT-1: điền sẵn khi mở link /moi?ma= (mã giữ trong bộ nhớ phiên)
   const [buoc, datBuoc] = useState('mk');
   const [coMk, datCoMk] = useState(false); // đã có mật khẩu mà vào bằng mã → "Đặt mật khẩu mới"
   const [taiQuay, datTaiQuay] = useState(false);
@@ -104,13 +105,14 @@ export default function DangNhap({ khiXong, dong, coMaHoaDon }) {
   const xacNhan = () => lam(async () => {
     let r;
     try {
-      r = await xacMinh(sdt.trim(), ma.trim(), buoc === 'thongtin' ? ten.trim() : undefined, buoc === 'thongtin' ? truongThem(xungHo, diaChi, dongY) : undefined);
+      r = await xacMinh(sdt.trim(), ma.trim(), buoc === 'thongtin' ? ten.trim() : undefined, buoc === 'thongtin' ? truongThem(xungHo, diaChi, ndHien('hien.dn.gt') ? maGt : '', dongY) : undefined); // ô mã giới thiệu bị ẩn ở /admin thì mã từ link cũng không gửi ngầm
     } catch (e) {
       const kq = buocSauLoiXacMinh(e, buoc);
       datBuoc(kq.buoc); datHetHan(kq.hetHan);
       if (kq.buoc !== buoc || kq.hetHan) { datLoi(''); return; } // CAN_TEN / hết hạn: đã có chỗ báo riêng, KHÔNG xoá chữ khách đã nhập
       throw e;
     }
+    xoaMaGioiThieu(); // đăng ký xong (hoặc khách cũ) — mã rời bộ nhớ; lỗi ở trên thì mã còn nguyên để gửi lại
     datTokenTam(r.token); khachTam.current = r.khach;
     if (dangCheDoSua()) { xong(r.token, r.khach); return; } // Chế độ sửa (/admin): chỉ đi tới màn kế, không đặt mật khẩu thật
     let co = false;
@@ -206,6 +208,13 @@ export default function DangNhap({ khiXong, dong, coMaHoaDon }) {
               <input id="dia-chi" autoComplete="street-address" maxLength={DIA_CHI_TOI_DA} value={diaChi} onChange={(e) => datDiaChi(e.target.value)} />
               <Chu k="dn.tt.dcGhiChu" as="small" />
             </div>
+            {ndHien('hien.dn.gt') && (
+              <div className="pf-row">
+                <Chu k="dn.tt.gt" as="label" htmlFor="ma-gioi-thieu" />
+                <input id="ma-gioi-thieu" autoCapitalize="characters" autoComplete="off" spellCheck={false} maxLength={16} value={maGt} onChange={(e) => datMaGt(e.target.value)} />
+                <Chu k="dn.tt.gtGhiChu" as="small" />
+              </div>
+            )}
             <label className="dy-o">
               <input type="checkbox" checked={dongY} onChange={(e) => datDongY(e.target.checked)} />
               <span><span {...ndDau('dy.dk.truoc')}>{nd('dy.dk.truoc')}</span>{' '}<button type="button" className="dy-lk" onClick={(e) => { e.preventDefault(); datDocCs(true); }} {...ndDau('dy.dk.lienKet')}>{nd('dy.dk.lienKet')}</button></span>

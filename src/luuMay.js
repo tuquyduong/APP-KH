@@ -5,6 +5,7 @@ import { KHOA_TOM_TAT } from './tomTatLuu.js';
 import { KHOA_DON_GUI, quenBoNho } from './datDon.js';
 import { KHOA_KE_HOACH } from './kehoach.js';
 import { KHOA_DIA_CHI_GIAO } from './giaoHang.js';
+import { xoaKhoTieng } from './tiengNhac.js';
 
 // Dữ liệu của khách lưu TRÊN MÁY (localStorage) — quy tắc giữ / xoá ở MỘT chỗ (KH-LUU-1, chủ quán chốt 30.10):
 //   hết phiên (401) → GIỮ; bấm "Đăng xuất" → XOÁ hết; người đăng nhập sau KHÁC người trước → XOÁ.
@@ -13,7 +14,8 @@ import { KHOA_DIA_CHI_GIAO } from './giaoHang.js';
 const KHOA_CHU = 'kh_chu';
 /** Mọi khoá dữ liệu khách. Tính năng mới lưu trên máy (kế hoạch và nhắc việc `kh_kehoach`…) thêm khoá của mình vào đây. */
 export const KHOA_DUNG_VI = 'kh_dung_vi'; // công tắc "Trừ từ số dư ví" lần trước: '1' / '0' (KH-BAO-1 C1) — không nhớ PIN, không nhớ số tiền
-const KHOA_DU_LIEU = [KHOA_TRAC_NGHIEM, KHOA_GIO, KHOA_GIA_HAN, KHOA_TOM_TAT, KHOA_DON_GUI, KHOA_DUNG_VI, KHOA_KE_HOACH, KHOA_DIA_CHI_GIAO];
+export const KHOA_QUA_BAO = 'kh_qua_bao'; // đã hiện bảng báo Quà chào mừng lần đầu: '1' (KH-VI-2) — xoá khi Đăng xuất / khách khác như mọi khoá ở đây
+const KHOA_DU_LIEU = [KHOA_TRAC_NGHIEM, KHOA_GIO, KHOA_GIA_HAN, KHOA_TOM_TAT, KHOA_DON_GUI, KHOA_DUNG_VI, KHOA_KE_HOACH, KHOA_DIA_CHI_GIAO, KHOA_QUA_BAO];
 /** Khoá không tính là "dữ liệu chưa biết của ai": giỏ của khách vãng lai phải còn khi khách đăng nhập lần đầu (KH-MUA-1 A4); ngày gia hạn không phải dữ liệu của khách (KH-UI-3b D3). */
 const KHOA_VANG_LAI = [KHOA_GIO, KHOA_GIA_HAN];
 const kho = () => localStorage;
@@ -40,6 +42,7 @@ export function docChu(k = kho) {
   try { return lay(k).getItem(KHOA_CHU) || null; } catch { return null; }
 }
 function xoaDuLieu(k) {
+  xoaKhoTieng(); // tiếng nhắc tự ghi âm (KH-NHAC-2) ở IndexedDB, không nằm trong localStorage: cùng đường xoá với các khoá bên dưới
   KHOA_DU_LIEU.forEach((x) => { try { lay(k).removeItem(x); } catch { /* kho chặn: không có gì để xoá */ } });
 }
 function coDuLieu(k) {
@@ -83,4 +86,13 @@ export function docDungVi(k = kho) {
 /** Nhớ công tắc ví (khách vừa bấm). Kho chặn → không nhớ, không vỡ. */
 export function ghiDungVi(bat, k = kho) {
   try { lay(k).setItem(KHOA_DUNG_VI, bat ? '1' : '0'); } catch { /* kho chặn: chỉ không nhớ */ }
+}
+
+/** Bảng báo Quà chào mừng đã hiện với khách đang giữ máy chưa; chưa / kho chặn → false. */
+export function docQuaBao(k = kho) {
+  try { return lay(k).getItem(KHOA_QUA_BAO) === '1'; } catch { return false; }
+}
+/** Nhớ đã báo (bảng vừa hiện). Kho chặn → không nhớ, không vỡ. */
+export function ghiQuaBao(k = kho) {
+  try { lay(k).setItem(KHOA_QUA_BAO, '1'); } catch { /* kho chặn: chỉ không nhớ */ }
 }

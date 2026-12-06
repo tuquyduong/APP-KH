@@ -54,7 +54,7 @@ const chuan = (d) => String(d).split('?')[0].replace(/:[A-Za-z_]+/g, ':x');
     k('A2 trường mới (moi:true) ghi viec_pos', sai3.length === 0, sai3.join(','));
     const sai4 = ds.filter((m) => m.co && !m.moi && m.cua.startsWith('GET') && m.truong.some((t) => !(cuaHd.get(khoaCua(m)).tra || []).includes(t))).map((m) => m.ma);
     k('A2 trường của mục cũ (không moi) đều có trong "tra" của hợp đồng', sai4.length === 0, sai4.join(','));
-    k('A2 mục POST/PUT chỉ ghi "có trong hợp đồng" (không có truong để kiểm)', ds.filter((m) => /^(POST|PUT)/.test(m.cua)).every((m) => m.truong.length === 0));
+    k('A2 mục POST/PUT chỉ ghi "có trong hợp đồng" (không có truong để kiểm) — trừ trường MỚI trên cửa đã có đang chờ POS (co:false, moi:true, có viec_pos; KH-GT-1: ma_gioi_thieu; KH-GIAO-2)', ds.filter((m) => /^(POST|PUT)/.test(m.cua)).every((m) => m.truong.length === 0 || (m.co === false && m.moi === true && !!m.viec_pos)));
     const kk = doc('src/pages/KiemKhop.jsx');
     const thieuGoi = [...new Set(ds.filter((m) => m.co && m.cua.startsWith('GET ') && m.cua !== 'GET /don/:ma').map((m) => m.cua))].filter((c) => !kk.includes(`'${c}'`));
     k("A2 KH-QC-1: /kiemkhop có hàm gọi 'GET /quang-cao' (layQuangCao) — ca TĨNH", kk.includes("'GET /quang-cao': layQuangCao") && /import \{[^}]*layQuangCao[^}]*\} from '\.\.\/api\.js'/.test(kk));
@@ -117,7 +117,7 @@ const chuan = (d) => String(d).split('?')[0].replace(/:[A-Za-z_]+/g, ':x');
 
   // B3, B4, B5, B6 — đọc nguồn
   const kk = doc('src/pages/KiemKhop.jsx');
-  k('B6 đầu tệp trang ghi: TẠM công khai tới KH-ADMIN-1, việc đó chuyển vào /admin và XOÁ đường dẫn công khai', /KH-ADMIN-1/.test(kk.split('\n').slice(0, 8).join('\n')) && /công khai/i.test(kk.split('\n').slice(0, 8).join('\n')) && /\/admin/.test(kk.split('\n').slice(0, 8).join('\n')));
+  k('B6 đầu tệp trang ghi đúng hiện trạng (KH-SUA-2 B7): trang nằm ở /admin/kiemkhop, đường công khai /kiemkhop đã đóng', /\/admin\/kiemkhop/.test(kk.split('\n').slice(0, 8).join('\n')) && /đã đóng/i.test(kk.split('\n').slice(0, 8).join('\n')) && !/TẠM, CÔNG KHAI/.test(kk));
   k('B3 trang chỉ gọi mạng qua src/api.js (không fetch trực tiếp, không XMLHttpRequest)', kk.length > 0 && !/\bfetch\(|XMLHttpRequest|sendBeacon/.test(kk + doc('src/kiemKhop/kiemKhop.js')));
   k('B3 không gọi hàm POST/PUT của api.js (xinMa, xacMinh, suaHoSo, giaHan, nhanMaBill, nhanDiem, datPin)', kk.length > 0 && !/\b(xinMa|xacMinh|suaHoSo|giaHan|nhanMaBill|nhanDiem|datPin)\b/.test(kk));
   k('B4 không setInterval / visibilitychange / gọi nền trong trang', kk.length > 0 && !/setInterval|visibilitychange/.test(kk));
@@ -203,7 +203,7 @@ async function trinhDuyet(pw) {
   };
   const chu = (t) => t.locator('#kiemkhop').innerText();
   const dem = (P, pt, d) => P.goi.filter((g) => g.pt === pt && g.duong === d).length;
-  const CUA_GET = ['/gio-hoat-dong', '/hang', '/gio-vang', '/menu', '/chuong-trinh', '/quang-cao', '/goi-nap', '/giao/cai-dat']; // KH-NAP-1: + /goi-nap (v17, không token); KH-MUA-2: + /giao/cai-dat (v23, không token)
+  const CUA_GET = ['/gio-hoat-dong', '/hang', '/gio-vang', '/menu', '/chuong-trinh', '/quang-cao', '/goi-nap', '/giao/cai-dat', '/gift-card']; // KH-HD-35: + /gift-card (v35, không token); KH-NAP-1: + /goi-nap (v17, không token); KH-MUA-2: + /giao/cai-dat (v23, không token)
   const hang = (t, ten) => t.locator('#kiemkhop .muc', { hasText: ten }).first();
 
   await ca('thong-vang-lai', {}, async (t, loi, P) => {

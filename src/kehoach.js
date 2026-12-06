@@ -4,7 +4,9 @@
 // Chữ ở danh mục noiDung/nd/keHoach.js (đọc qua nd()); thứ / Can / Chi / tiết khí cố định ở noiDung/coDinh/lich.js; LUNAR + tipTiet ở lich.js.
 import { LUNAR, TERM_TIPS, tipTiet } from './lich.js';
 import { nd, ndDs } from './noiDung/nd.js';
+import { KE_HOACH } from './noiDung/nd/keHoach.js';
 import { SEASON, WD, THU_NGAN } from './noiDung/coDinh/lich.js';
+import { tiengDoc } from './tiengNhac.js';
 import { docNgay, ngayChuoi, viecNgay, cacLan, daXongLan as daXong, jd as jdNgay, chuoiJd, GIO_RE, HAN_NHAC, LAN_XONG_TOI_DA, chuNhac, nhacTuPhut, gioPhut, amSangDuong, ngayKeTiep, soNgayThang, lichAm, CHU_KY, sapHang, trangThaiHang, trangThaiGiay, homNayThuoc, chuKyHomNay, trangThaiXe, chuHang, chuGiay, gioThuocChuaUong, chuKyTrong } from './kehoachLap.js';
 export { themXe, suaXe, datKmXe, xoaXe, doiNhacXe, ghiXongHang, ghiLanSua, luuHang, xoaHang, datNgayGiay, themThuoc, xoaThuoc, doiNhacThuoc, doiUong, bayNgayThuoc } from './kehoachXe.js';
 export { chuHang, chuGiay, chuLich, chuXe, gioThuocChuaUong, chuKyTrong, batChuKy, tatChuKy, ghiKyMoi, doiDaiChuKy, doiHanhChuKy, doiNhacChuKy } from './kehoachLap.js';
@@ -18,20 +20,32 @@ export const SO_NGAY_SAP_TOI = 30;
 // Ngày lễ (danh mục kh.leDuong / kh.leAmLich — sửa được ở /admin): bảng tra { 'd/m': tên }. Dòng sai dạng (không phải d/m trong lịch) bị BỎ QUA; trùng ngày thì dòng đầu thắng.
 const DANG_NGAY = /^(\d{1,2})\/(\d{1,2})$/;
 const nhoLe = new WeakMap();
+// MÃ lễ (KH-SUA-2 B1) = tên MẶC ĐỊNH của dòng cùng ngày d/m trong danh mục: đổi tên ở /admin không đổi mã; các dòng cùng mã là MỘT lễ (ba ngày Tết 1–3/1 âm); gợi ý quà
+// (`kh.leQua`) khớp theo mã. Ngày /admin thêm mới (không có ở mặc định) → mã là tên hiện tại. Không thêm cột vào danh mục: bản nội dung đã lưu (không có cột đó) vẫn hợp lệ.
+function maMacDinh(khoa) {
+  const ra = {};
+  KE_HOACH.find((m) => m.khoa === khoa).macDinh.forEach(({ ngay, ten }) => { const t = DANG_NGAY.exec(ngay), k = +t[1] + '/' + +t[2]; if (!(k in ra)) ra[k] = ten; });
+  return ra;
+}
+const MA_LE = { 'kh.leDuong': maMacDinh('kh.leDuong'), 'kh.leAmLich': maMacDinh('kh.leAmLich') };
 function bangLe(khoa, toiDaNgay) {
   const ds = ndDs(khoa);
   let b = nhoLe.get(ds);
   if (!b) {
-    b = {};
-    ds.forEach(({ ngay, ten }) => { const t = DANG_NGAY.exec(String(ngay).trim()); if (t && +t[1] >= 1 && +t[1] <= toiDaNgay && +t[2] >= 1 && +t[2] <= 12 && String(ten).trim()) { const k = +t[1] + '/' + +t[2]; if (!(k in b)) b[k] = ten; } });
+    b = { ten: {}, ma: {} };
+    ds.forEach(({ ngay, ten }) => { const t = DANG_NGAY.exec(String(ngay).trim()); if (t && +t[1] >= 1 && +t[1] <= toiDaNgay && +t[2] >= 1 && +t[2] <= 12 && String(ten).trim()) { const k = +t[1] + '/' + +t[2]; if (!(k in b.ten)) { b.ten[k] = ten; b.ma[k] = MA_LE[khoa][k] ?? ten; } } });
     nhoLe.set(ds, b);
   }
   return b;
 }
-export const leDuong = () => bangLe('kh.leDuong', 31);
-export const leAmLich = () => bangLe('kh.leAmLich', 30);
-/** Tên các ngày lễ có gợi ý quà tặng. */
-export const leCoQua = () => ndDs('kh.leQua').map((x) => x.ten);
+export const leDuong = () => bangLe('kh.leDuong', 31).ten;
+export const leAmLich = () => bangLe('kh.leAmLich', 30).ten;
+/** Tên HIỆN TẠI của các ngày lễ có gợi ý quà tặng (khớp theo mã trong `kh.leQua`; không có lễ nào mang mã đó → giữ chữ của dòng). */
+export function leCoQua() {
+  const tenTheoMa = new Map();
+  for (const b of [bangLe('kh.leDuong', 31), bangLe('kh.leAmLich', 30)]) for (const k of Object.keys(b.ten)) if (!tenTheoMa.has(b.ma[k])) tenTheoMa.set(b.ma[k], b.ten[k]);
+  return ndDs('kh.leQua').map((x) => tenTheoMa.get(x.ten) ?? x.ten);
+}
 const DAI_TIEU_DE = 120;
 const TOI_DA_VIEC = 500;
 // demo upList: các lễ này đã có ở tiện ích Cúng — nhận theo NGÀY ÂM (Tết 1–3/1, Đoan ngọ 5/5, Vu Lan 15/7, Trung thu 15/8), KHÔNG theo tên: chủ quán đổi tên lễ ở /admin vẫn lọc đúng (KH-ADMIN-1 F1)
@@ -93,11 +107,11 @@ export function luoiThang(y, m, homNay, chon, coViec = () => false) {
 
 /** "Ngày lễ trong tháng" của demo: [{ d, n, al }]. */
 export function leTrongThang(y, m) {
-  const le = [], soNgay = new Date(y, m, 0).getDate();
+  const le = [], daCo = new Set(), soNgay = new Date(y, m, 0).getDate(), bd = bangLe('kh.leDuong', 31), ba = bangLe('kh.leAmLich', 30);
   for (let d = 1; d <= soNgay; d++) {
-    const l = LUNAR.solar2lunar(d, m, y);
-    [leDuong()[d + '/' + m], !l.leap && leAmLich()[l.d + '/' + l.m]].filter(Boolean).forEach((n) => {
-      if (!le.find((z) => z.n === n)) le.push({ d, n, al: leDuong()[d + '/' + m] === n ? '' : nd('kh.leAm', { d: l.d, m: l.m }) });
+    const l = LUNAR.solar2lunar(d, m, y), kd = d + '/' + m, ka = l.d + '/' + l.m;
+    [kd in bd.ten && { n: bd.ten[kd], ma: bd.ma[kd], al: '' }, !l.leap && ka in ba.ten && { n: ba.ten[ka], ma: ba.ma[ka], al: nd('kh.leAm', { d: l.d, m: l.m }) }].filter(Boolean).forEach(({ n, ma, al }) => {
+      if (!daCo.has(ma)) { daCo.add(ma); le.push({ d, n, al }); }
     });
   }
   return le;
@@ -117,13 +131,14 @@ function tiepDuong(d, m, homNay) {
 
 /** Demo holList: ngày lễ gần nhất trước — [{ n, j, cal }]. */
 export function holList(homNay) {
-  const a = Object.entries(leDuong()).map(([k, n]) => { const [d, m] = k.split('/').map(Number); return { n, j: tiepDuong(d, m, homNay), cal: nd('kh.calDuong', { d, m }) }; });
-  const thay = {};
-  Object.entries(leAmLich()).forEach(([k, n]) => {
-    if (thay[n]) return;
-    thay[n] = 1;
+  const bd = bangLe('kh.leDuong', 31), ba = bangLe('kh.leAmLich', 30);
+  const a = Object.entries(bd.ten).map(([k, n]) => { const [d, m] = k.split('/').map(Number); return { n, ma: bd.ma[k], j: tiepDuong(d, m, homNay), cal: nd('kh.calDuong', { d, m }) }; });
+  const thay = new Set();
+  Object.entries(ba.ten).forEach(([k, n]) => {
+    if (thay.has(ba.ma[k])) return;
+    thay.add(ba.ma[k]);
     const [d, m] = k.split('/').map(Number), j = tiepAm(d, m, homNay);
-    if (j) a.push({ n, j, cal: nd('kh.calAm', { d, m }) });
+    if (j) a.push({ n, ma: ba.ma[k], j, cal: nd('kh.calAm', { d, m }) });
   });
   return a.sort((x, y) => x.j - y.j);
 }
@@ -189,14 +204,20 @@ export function chuThich(id, homNay, bang) {
 
 // ----- LƯU TRÊN MÁY (D1) -----
 // Một bản duy nhất ở khoá kh_kehoach: { v:1, viec:[{ id, ngay, gio ('' = cả ngày), tieu, nhac (phút từ 00:00 của ngày việc, âm = trước; null = không), xong,
-// lap:{ k, n, den }|null, lanXong:['YYYY-MM-DD'…≤24], moc }], leNhac:{ <tên lễ>:true },
+// lap:{ k, n, den }|null, lanXong:['YYYY-MM-DD'…≤24], moc }], leNhac:{ <mã lễ — tên mặc định của lễ, xem MA_LE>:true },
 // nguoi:[{ id, loai:'sn'|'gio', ten, cal:'duong'|'am', d, m, nam (năm sinh|null), nhac (phút như việc cả ngày: 480 = 8h cùng ngày, -240 = 20h hôm trước, -3840 = 8h trước 3 ngày; null = không) }]  (KH-UI-5e),
 // vk:{ ten, ho, dc, nm, fs (cỡ chữ 14–26), tick:{ '<dịp>:<năm>':[chỉ số lễ vật đã sắm] }, nhac:{ <dịp>:true } } }. Thiếu nguoi / vk (bản 5b–5d) → mặc định. (Bản cũ có trường anBanner — nút ✕ đã bỏ ở KH-UI-5d — đọc bỏ qua.)
 // Bản 5b cũ (không có lap / lanXong; nhac là true / false) đọc được: nhac true → đúng giờ của việc. Không gửi gì lên máy chủ.
 // Quy tắc xoá (đăng xuất / đổi khách) ở luuMay.js. Kho tiêm vào để thử.
 const kho = () => localStorage;
 const lay = (k) => (typeof k === 'function' ? k() : k);
-const tenLe = () => new Set([...Object.values(leDuong()), ...Object.values(leAmLich())]);
+/** Khoá nhắc lễ → MÃ lễ hiện có. Nhận MÃ, hoặc TÊN hiện tại của một lễ (bản lưu cũ khoá theo tên, kể cả tên đã đổi ở /admin); mã thắng tên; khoá lạ → không có. */
+function maTheoKhoa() {
+  const bang = [bangLe('kh.leDuong', 31), bangLe('kh.leAmLich', 30)], ra = new Map();
+  bang.forEach((b) => Object.keys(b.ten).forEach((k) => ra.set(b.ma[k], b.ma[k])));
+  bang.forEach((b) => Object.keys(b.ten).forEach((k) => { if (!ra.has(b.ten[k])) ra.set(b.ten[k], b.ma[k]); }));
+  return ra;
+}
 export const TOI_DA_NGUOI = 100;
 export const TEN_NGUOI_TOI_DA = 40;
 export const CO_CHU = { nho: 14, lon: 26, mac: 17, buoc: 2 };
@@ -226,6 +247,8 @@ function viecDoc(v) {
     ra.lanXong = (Array.isArray(v.lanXong) ? v.lanXong.filter((x) => !!docNgay(x)) : []).sort().slice(-LAN_XONG_TOI_DA);
     if (docNgay(v.moc)) ra.moc = v.moc;
   }
+  const tieng = ra.nhac === null ? null : tiengDoc(v.tieng); // tiếng nhắc tự ghi âm (KH-NHAC-2): chỉ { id, ten, lan }, và chỉ khi việc có nhắc
+  if (tieng) ra.tieng = tieng;
   return ra;
 }
 
@@ -263,7 +286,7 @@ export function docKeHoach(k = kho) {
     const ids = new Set();
     tho.viec.filter(viecHopLe).forEach((v) => { if (!ids.has(v.id) && bang.viec.length < TOI_DA_VIEC) { ids.add(v.id); bang.viec.push(viecDoc(v)); } });
   }
-  if (tho.leNhac && typeof tho.leNhac === 'object' && !Array.isArray(tho.leNhac)) Object.keys(tho.leNhac).forEach((n) => { if (tho.leNhac[n] === true && tenLe().has(n)) bang.leNhac[n] = true; });
+  if (tho.leNhac && typeof tho.leNhac === 'object' && !Array.isArray(tho.leNhac)) { const tuKhoa = maTheoKhoa(); Object.keys(tho.leNhac).forEach((khoa) => { const ma = tuKhoa.get(khoa); if (ma && tho.leNhac[khoa] === true) bang.leNhac[ma] = true; }); }
   if (Array.isArray(tho.nguoi)) {
     const ids = new Set();
     tho.nguoi.forEach((p) => { const x = nguoiDoc(p); if (x && !ids.has(x.id) && bang.nguoi.length < TOI_DA_NGUOI) { ids.add(x.id); bang.nguoi.push(x); } });
@@ -286,11 +309,11 @@ export function xoaKeHoach(k = kho) {
 }
 
 /** Chuẩn hoá phần nhập của một việc; tiêu đề trống / ngày sai → null (màn nhắc lại). `nhac` = phút hoặc null; `lap` = { k, n, den }|null. */
-function viecTuNhap({ ngay, gio, tieu, nhac, lap }) {
+function viecTuNhap({ ngay, gio, tieu, nhac, lap, tieng }) {
   const t = String(tieu || '').trim().slice(0, DAI_TIEU_DE), g = GIO_RE.test(gio) ? gio : '';
-  const l = lap ? lapDoc(lap) : undefined, nh = typeof nhac === 'number' && nhacHopLe(nhac) ? nhac : null;
+  const l = lap ? lapDoc(lap) : undefined, nh = typeof nhac === 'number' && nhacHopLe(nhac) ? nhac : null, tg = nh === null ? null : tiengDoc(tieng);
   if (!t || !docNgay(ngay)) return null;
-  return { ngay, gio: g, tieu: t, nhac: nh, xong: false, ...(l ? { lap: l, lanXong: [] } : {}) };
+  return { ngay, gio: g, tieu: t, nhac: nh, xong: false, ...(tg ? { tieng: tg } : {}), ...(l ? { lap: l, lanXong: [] } : {}) };
 }
 /** Thêm việc: tiêu đề trống → null; không giờ = việc cả ngày. */
 export function themViec(bang, nhap) {
@@ -308,9 +331,10 @@ export function suaViec(bang, id, nhap) {
   return { ...bang, viec: bang.viec.map((x) => (x.id === id ? moi : x)) };
 }
 export const xoaViec = (bang, id) => ({ ...bang, viec: bang.viec.filter((v) => v.id !== id) });
-export const doiNhacLe = (bang, ten) => {
-  const le = { ...bang.leNhac };
-  if (le[ten]) delete le[ten]; else if (tenLe().has(ten)) le[ten] = true;
+/** Bật / tắt nhắc một ngày lễ theo MÃ lễ (`holList(...)[i].ma`), không theo tên — đổi tên ở /admin không làm mất nhắc. */
+export const doiNhacLe = (bang, khoa) => {
+  const le = { ...bang.leNhac }, ma = maTheoKhoa().get(khoa);
+  if (le[khoa]) delete le[khoa]; else if (ma && le[ma]) delete le[ma]; else if (ma) le[ma] = true;
   return { ...bang, leNhac: le };
 };
 
@@ -384,6 +408,9 @@ export function bangCoNhac(bang, homNay, xung) {
   }
   return ao.length ? { ...bang, viec: [...bang.viec, ...ao] } : bang;
 }
+
+/** Việc ảo của dải / thanh nhắc (id do bangCoNhac đặt) → tiện ích cần mở (thuốc · xe · chu kỳ); việc khác → null (mở bảng ngày). */
+export const tienIchCuaNhac = (v) => (!v.ao ? null : /^th:/.test(v.id) ? 'uongthuoc' : /^xe/.test(v.id) ? 'xeco' : v.id === 'ck' ? 'chuky' : null);
 
 // ----- VĂN KHẤN: giá trị điền sẵn (E1) -----
 /** Chữ đầu của họ tên ("Nguyễn Văn An" → "Nguyễn"). */

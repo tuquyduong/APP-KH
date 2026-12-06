@@ -29,10 +29,16 @@ export function kiemNguoiNhan(ten, sdt) {
   return { ten: t, sdt: s, loi: t.length < 1 || t.length > 100 ? 'ten' : /^0\d{8,10}$/.test(s) ? '' : 'sdt' };
 }
 
-/** POST /giao/bao-phi → { ma, phi, km, hetHan, diaChi, diaChiAhamove, canXacNhan }; thiếu mã / phí không phải số → null. */
+/**
+ * POST /giao/bao-phi → { ma, phi, km, hetHan, diaChi, diaChiAhamove, canXacNhan, giamMaAhamove }; thiếu mã / phí không phải số → null.
+ * `giamMaAhamove` (bản hẹn POS GIAO-MA-1): số đồng > 0 mã Ahamove của quán sẽ giảm — CHỈ để hiện dòng nhỏ; App không trừ vào `phi`. null / 0 / âm / sai kiểu / thiếu → KHÔNG có khoá (như `ma` ở `docGiam`).
+ */
 export function docBaoPhi(r) {
   if (!r || !chu(r.ma_bao_phi) || !so(r.phi)) return null;
-  return { ma: chu(r.ma_bao_phi), phi: r.phi, km: so(r.km) ? r.km : null, hetHan: chu(r.het_han), diaChi: chu(r.dia_chi), diaChiAhamove: chu(r.dia_chi_ahamove) || null, canXacNhan: r.can_xac_nhan === true };
+  return {
+    ma: chu(r.ma_bao_phi), phi: r.phi, km: so(r.km) ? r.km : null, hetHan: chu(r.het_han), diaChi: chu(r.dia_chi), diaChiAhamove: chu(r.dia_chi_ahamove) || null, canXacNhan: r.can_xac_nhan === true,
+    ...(so(r.giam_ma_ahamove) && r.giam_ma_ahamove > 0 ? { giamMaAhamove: r.giam_ma_ahamove } : {}),
+  };
 }
 /** Báo phí còn hạn so với "bây giờ" (`bay` = giờ VN của POS, bayGio()). het_han đọc không được → coi còn hạn (POS vẫn chặn BAO_PHI_HET_HAN). */
 export function conHan(bp, bay) {
@@ -89,9 +95,9 @@ export function docGiao(g) {
   return { trangThai: chu(g.trang_thai), diaChi: chu(g.dia_chi), phi: so(g.phi) ? g.phi : null, taiXe: tx, capNhatLuc: chu(g.cap_nhat_luc) };
 }
 
-// Lỗi POS (thư POS mục 2) → việc App làm thêm; lời hiện cho khách vẫn là nguyên `error` của POS.
+// Lỗi POS (thư POS mục 2) → việc App làm thêm; lời hiện cho khách là nguyên `error` của POS (riêng AHAMOVE_KHOA_SAI: câu của App, KhoiGiao.nhanLoi — chủ quán chốt ở phiếu KH-GIAO-2).
 const VIEC_LOI = {
-  AHAMOVE_CHUA_CAI: 'quay', CHUA_CAI_DIEM_LAY: 'quay', QUA_KHOANG_CACH: 'quay', DIA_CHI_PHAI_CHON_GOI_Y: 'quay', GOI_Y_KHONG_CO: 'quay',
+  AHAMOVE_CHUA_CAI: 'quay', CHUA_CAI_DIEM_LAY: 'quay', QUA_KHOANG_CACH: 'quay', DIA_CHI_PHAI_CHON_GOI_Y: 'quay', GOI_Y_KHONG_CO: 'quay', AHAMOVE_KHOA_SAI: 'quay', // v28: khoá Ahamove của quán sai — khách bấm lại không được
   NGOAI_GIO_GIAO: 'caiDat', DIA_CHI_TRONG: 'diaChi', AHAMOVE_PHI_0: 'tinhLai', AHAMOVE_LOI: 'tinhLai', QUA_NHIEU_LAN: 'cho',
   BAO_PHI_KHONG_HOP_LE: 'boBaoPhi', BAO_PHI_HET_HAN: 'boBaoPhi', BAO_PHI_DA_DUNG: 'boBaoPhi', GIAO_THIEU_NGUOI_NHAN: 'nguoiNhan',
 };

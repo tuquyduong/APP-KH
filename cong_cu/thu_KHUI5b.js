@@ -98,8 +98,9 @@ const khong = process.env.KHONG_TRINH_DUYET === '1'; // phần so ảnh bằng C
   let leLech = [];
   for (const [t, a] of Object.entries(mau.hol)) {
     const [y, m, d] = t.split('-').map(Number);
-    if (!bang(KH.holList({ d, m, y }), a)) leLech.push(t);
+    if (!bang(KH.holList({ d, m, y }).map(({ ma, ...con }) => con), a)) leLech.push(t); // `ma` (KH-SUA-2 B1) là trường thêm của app, demo không có
   }
+  k('A3 (KH-SUA-2 B1) mỗi mục holList mang `ma` (mã lễ) — khoá nhắc lễ theo mã, không theo tên', KH.holList({ d: 1, m: 1, y: 2027 }).every((h) => typeof h.ma === 'string' && h.ma));
   k(`A3 holList ở ${Object.keys(mau.hol).length} "hôm nay" (đầu năm, trước Tết, sau Tết, Trung thu, 20.11, cuối năm) khớp demo`, leLech.length === 0 && Object.keys(mau.hol).length >= 6, leLech.join(', '));
   let upLech = [], bLech = [];
   const L2 = await nap('src/lich.js');

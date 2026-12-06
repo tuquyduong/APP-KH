@@ -17,13 +17,18 @@ export function luuToken(t) {
   tokenBoNho = t;
   try { localStorage.setItem(KHOA_TOKEN, t); } catch { /* chỉ giữ trong bộ nhớ */ }
 }
+// Đời phiên trong trang này: tăng khi phiên bị xoá (đăng xuất, hết phiên 401) hoặc đặt phiên tạm (xác minh mã) — KHÔNG tăng khi gia hạn / đổi mật khẩu (luuToken).
+// Lệnh tự gửi lại (đổi quà) chụp số này lúc bắt đầu: khác → không gửi bằng phiên đang có (có thể của khách khác vừa đăng nhập).
+let doiPhien = 0;
+export const docDoiPhien = () => doiPhien;
 export function xoaToken() {
+  doiPhien++;
   tokenBoNho = '';
   try { localStorage.removeItem(KHOA_TOKEN); } catch { /* không có gì để xoá */ }
 }
 export const datKhiHetPhien = (f) => { khiHetPhien = f; };
 /** KH-MK-1: token vừa xác minh mã khi CHƯA tạo mật khẩu — chỉ giữ trong bộ nhớ trang (tắt App / rời màn → mất, không vào App khi chưa có mật khẩu). */
-export const datTokenTam = (t) => { tokenBoNho = t; };
+export const datTokenTam = (t) => { doiPhien++; tokenBoNho = t; };
 
 // `duLieu` = nguyên thân lỗi POS (vd `bao_gia` của GIA_DA_DOI, `thu_lai_sau_giay`, `ma` của món hết hàng).
 function loiApi(status, code, error, duLieu = null) {
@@ -33,10 +38,7 @@ function loiApi(status, code, error, duLieu = null) {
 }
 
 // Cửa công khai của hợp đồng v2 (token: không): không gửi kèm phiên, nên phiên hết hạn không bị xoá oan vì chúng.
-const CUA_CONG_KHAI = ['/hang', '/gio-vang', '/gio-hoat-dong', '/chuong-trinh', '/quang-cao', '/goi-nap', '/giao/cai-dat'];
-// Cửa không bắt token nhưng CÓ token thì POS trả thêm phần riêng (KH-DOI-1: /kho-qua) — vẫn gửi token; 401 ở đây KHÔNG thoát phiên (màn tự báo lỗi;
-// phiên hết thật thì /diem gọi cùng lúc ở màn đó đẩy ra đăng nhập theo đường chung).
-const CUA_401_GIU_PHIEN = ['/kho-qua'];
+const CUA_CONG_KHAI = ['/hang', '/gio-vang', '/gio-hoat-dong', '/chuong-trinh', '/quang-cao', '/goi-nap', '/giao/cai-dat', '/gift-card'];
 
 // Chế độ sửa (/admin, KH-ADMIN-1 D7): MỌI lệnh GHI /api/kh bị chặn ở đây (không gửi), trừ báo giá + đăng nhập khách (để xem các màn). Lỗi chặn là 4xx có `code`
 // → datDon.loaiLoi coi là "chưa tạo" (không tự gửi lại, không kẹt bản ghi "chưa rõ").
@@ -86,7 +88,7 @@ async function goiThat(phuongThuc, duong, than, choMs) {
     clearTimeout(hen);
   }
   if (!res.ok || !dl) {
-    if (res.status === 401 && token && !CUA_401_GIU_PHIEN.includes(duong)) { xoaToken(); khiHetPhien(); }
+    if (res.status === 401 && token) { xoaToken(); khiHetPhien(); }
     throw loiApi(res.status, dl && dl.code, dl && dl.error, dl);
   }
   return dl;
@@ -119,6 +121,10 @@ export const layQuangCao = () => goi('GET', '/quang-cao'); // v16 QC-APP-1 — k
 export const layGioHoatDong = () => goi('GET', '/gio-hoat-dong');
 export const layGoiNap = () => goi('GET', '/goi-nap'); // v17 KH-NAP-1 — không token (CUA_CONG_KHAI): gói nạp đang bật, thứ tự quầy
 export const layVi = (trang) => goi('GET', `/vi?trang=${trang}`); // v17 KH-NAP-1 — lịch sử tài khoản của chính khách (20 dòng / trang)
+// Thẻ quà tặng (KH-QUA-1 — bản hẹn POS QUA-TANG-1, thư 04.12 mục 1.3a + thư 05.12 P2; DA_HEN_POS).
+export const layTheQua = () => goi('GET', '/gift-card'); // không token (CUA_CONG_KHAI — P2): vãng lai xem mệnh giá, không bị coi là hết phiên
+export const layTheDaMua = () => goi('GET', '/gift-card/da-mua');
+export const nhapTheQua = (ma) => goi('POST', '/gift-card/nhap', { ma });
 export const layToi = () => goi('GET', '/toi');
 // `truong` = đúng các khoá cần đổi trong { ten, xung_ho, dia_chi } — thân yêu cầu chỉ chứa chúng (hợp đồng v3 "Hồ sơ").
 export const suaHoSo = (truong) => goi('PUT', '/toi', truong);
@@ -136,16 +142,20 @@ const MS_CHO_DAT_DON = 20000;
 export const baoGiaGio = (than) => goi('POST', '/gio/bao-gia', than);
 export const datDonApp = (than) => goi('POST', '/don', than, MS_CHO_DAT_DON);
 export const huyDonApp = (ma) => goi('POST', `/don/${encodeURIComponent(ma)}/huy`);
-// Đổi điểm lấy quà (KH-DOI-1 — hợp đồng POS ĐÃ HẸN DOI-DIEM-1, chưa chạy trên POS thật; App để tắt bằng `hien.dq`). Thân `POST /doi-diem` dựng ở DoiQua.jsx
-// ({ ma_qua, khoa_gui, pin }), gửi qua datDon.guiDonAnToan (gửi lại CÙNG thân khi chưa rõ) — cùng giờ chờ như POST /don.
-export const layKhoQua = () => goi('GET', '/kho-qua');
-export const layQuaCuaToi = () => goi('GET', '/qua-cua-toi');
-export const doiDiemApp = (than) => goi('POST', '/doi-diem', than, MS_CHO_DAT_DON);
+// Đổi điểm lấy quà (hợp đồng v31 DOI-DIEM-1, KH-DOI-2; App để tắt bằng `hien.dq`): cả ba cửa CÓ token. Đổi = chỉ voucher, KHÔNG PIN; `ma_bam` (DoiQua.jsx — một mã cho
+// một lần mở hộp) chống trừ hai lần: gửi lại cùng mã → POS 409 DA_DOI_ROI. Gửi qua datDon.guiDonAnToan (tự gửi lại khi chưa rõ) — cùng giờ chờ như POST /don.
+export const layKhoQua = () => goi('GET', '/qua');
+export const layQuaDaDoi = () => goi('GET', '/qua-da-doi');
+export const doiDiemApp = (id, maBam) => goi('POST', `/qua/${encodeURIComponent(id)}/doi`, { ma_bam: maBam }, MS_CHO_DAT_DON);
 // KH-MK-1 (hợp đồng v22): đăng nhập bằng mật khẩu; đặt / đổi mật khẩu → POS trả token MỚI (người gọi luuToken ngay — mọi token cũ hết hạn).
 export const dangNhapMatKhau = (sdt, matKhau) => goi('POST', '/dang-nhap/mat-khau', { sdt, mat_khau: matKhau });
 export const datMatKhau = (moi, cu) => goi('PUT', '/mat-khau', { mat_khau_moi: moi, ...(cu ? { mat_khau_cu: cu } : {}) });
 
-// KH-IOS-WEB-2 — xoá tài khoản (XOA-TK-1) và đồng ý chính sách (DONG-Y-1): hợp đồng ĐÃ HẸN (DA_HEN_POS), POS chưa gộp → 404 KHONG_TIM_THAY, App tự xử.
+// KH-GOOGLE-1 (hợp đồng v29) — mời đánh giá Google: khách luôn lấy từ token (không gửi SĐT / mã). GET là thẻ phụ → ngầm. Hai POST 404 KHONG_TIM_THAY khi POS tắt / hết lời mời.
+export const layDanhGia = () => ngam(() => goi('GET', '/danh-gia'));
+export const moDanhGia = () => goi('POST', '/danh-gia/mo');
+export const daDanhGia = () => goi('POST', '/danh-gia/da-danh-gia');
+// KH-IOS-WEB-2 — xoá tài khoản (XOA-TK-1: hợp đồng ĐÃ HẸN, DA_HEN_POS — POS chưa gộp → 404 KHONG_TIM_THAY, App tự xử) và đồng ý chính sách (DONG-Y-1: đã có ở hợp đồng v39).
 export const layTruocKhiXoa = () => goi('GET', '/toi/truoc-khi-xoa');
 export const xoaTaiKhoan = (than) => goi('POST', '/toi/xoa-tai-khoan', than);
 export const dongYChinhSach = (phienBan) => goi('POST', '/toi/dong-y', { phien_ban: phienBan });

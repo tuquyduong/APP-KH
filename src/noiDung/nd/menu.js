@@ -1,12 +1,12 @@
 // Danh mục nội dung — MENU, TRANG MÓN, GIỎ HÀNG và phần dùng chung của ô món / giá / Giờ vàng (KH-ND-3b). Khuôn mục và luật: src/noiDung/nd.js (CLAUDE.md §11).
-// macDinh = chữ đang chạy (chép nguyên). Demo (patch39) không có khoá data-cms cho Menu / Trang món / Giỏ hàng (chỉ có p.* theo món, ở noiDung/mon.js) → khoá đặt theo màn.
+// macDinh = chữ đang chạy (chép nguyên). Demo (patch39) không có khoá data-cms cho Menu / Trang món / Giỏ hàng (chỉ có p.* theo món — nay là POS + mon.chiTiet) → khoá đặt theo màn.
 // Không import tệp nào nhập src/dinhDang.js (vòng nạp — bài thử thu_KHND3a canh).
 
 const chuCua = (man) => (khoa, ten, macDinh, them = {}) => ({ khoa, man, ten, loai: 'chu', macDinh, ...them });
 const khoaCua = (man) => (khoa, ten, khoaBoi, chiDuong) => ({ khoa, man, ten, khoaBoi, chiDuong });
 
 const cM = chuCua('Menu'), kM = khoaCua('Menu');
-const cT = chuCua('Trang món');
+const cT = chuCua('Trang món'), kT = khoaCua('Trang món');
 const cG = chuCua('Giỏ hàng'), kG = khoaCua('Giỏ hàng');
 const cC = chuCua('Khung chung');
 
@@ -36,6 +36,12 @@ export const MENU = [
   cM('menu.the.ariaKhongGiam', 'Menu: thẻ hạng không có giảm giá, câu đọc cho máy đọc màn hình', 'Thẻ {hang}, từ {gia} {donVi}, xem chi tiết', { bien: ['hang', 'gia', 'donVi'] }),
   { khoa: 'hien.menu.the', man: 'Menu', ten: 'Hiện khối: nhóm Thẻ thành viên', loai: 'battat', macDinh: true },
   kM('menu.the.pos', 'Tên hạng, giá gói tháng của thẻ', 'pos', 'POS › Cài đặt › Hạng thành viên'),
+  cM('menu.nap.ten', 'Menu: ô nhóm Nạp tiền (tên ô)', 'Nạp tiền'),
+  cM('menu.nap.tieuDe', 'Menu: nhóm Nạp tiền vào ví (tiêu đề nhóm)', 'Nạp tiền vào ví'),
+  cM('menu.nap.phu', 'Menu: nhóm Nạp tiền vào ví (dòng phụ dưới tiêu đề)', 'Nạp trước, trả bằng số dư khi mua — gói lớn có thưởng.'),
+  cM('menu.nap.nut', 'Menu: nút Nạp trên mỗi gói', 'Nạp'),
+  cM('menu.nap.aria', 'Menu: nút Nạp, câu đọc cho máy đọc màn hình', 'Nạp {ten}, trả {tra}, vào ví {vao}', { bien: ['ten', 'tra', 'vao'] }),
+  { khoa: 'hien.menu.nap', man: 'Menu', ten: 'Hiện khối: ô và nhóm Nạp tiền vào ví (còn cần nút Nạp tiền ở Ví bật và quán có gói nạp)', loai: 'battat', macDinh: true },
   cM('menu.gv.dau', 'Menu: đầu khối Giờ vàng, dòng đậm', 'Giờ vàng cuối ngày'),
   cM('menu.gv.khung', 'Menu: đầu khối Giờ vàng, khung giờ và % giảm', 'Hôm nay {batDau}–{ketThuc} · giảm {phanTram}%', { bien: GIO }),
   { khoa: 'menu.gv.luuY', man: 'Menu', ten: 'Menu: lưu ý cuối khối Giờ vàng', loai: 'doan', macDinh: 'Giá Giờ vàng là giá khuyến mãi cuối cùng: không cộng thêm giá hội viên hay voucher. Hết giờ, món trở về giá thường.' },
@@ -49,6 +55,17 @@ export const MENU = [
   cT('mon.gvNhan', 'Trang món: nhãn góc ảnh khi đang Giờ vàng', '-{phanTram}% Giờ vàng', { bien: GV }),
   cT('mon.thanhPhan', 'Trang món: nhãn dòng Thành phần', 'Thành phần:'),
   cT('mon.congDung', 'Trang món: nhãn dòng Công dụng', 'Công dụng:'),
+  cT('mon.hop', 'Trang món: chip thể chất hợp với món (tên thể chất từ POS)', 'Hợp: {ds}', { bien: ['ds'] }),
+  cT('video.xemGT', 'Trang món: nút trên ảnh mở video giới thiệu (chỉ món có link YouTube; ẩn khi Chế độ sửa)', '▶ Xem giới thiệu'),
+  cT('video.datMon', 'Lớp phủ video món: nút dưới cùng (đóng video, ở lại Trang món)', 'Đặt món này'),
+  kT('video.gia', 'Lớp phủ video món: giá cạnh tên món (cùng giá khách thấy ở Trang món)', 'pos', 'POS › Món (Cài đặt › Sản phẩm), giá hạng và Giờ vàng'),
+  kT('mon.thongTin', 'Ảnh, mô tả, công dụng, thành phần, nhu cầu, thể chất của món', 'pos', 'POS › Món (Cài đặt › Sản phẩm › Thông tin món)'),
+  {
+    khoa: 'mon.chiTiet', man: 'Trang món', ten: 'Giới thiệu dài + video YouTube của từng món', loai: 'danhsach',
+    truong: { ma_mon: 'chu', gioi_thieu: 'doan', youtube: 'chu' }, macDinh: [],
+    goiY: 'Mỗi dòng một món. "ma_mon": mã món POS (unique_id, vd juice_1 — không phải mã in CT1). "gioi_thieu": đoạn giới thiệu hiện dưới thông tin POS ở Trang món (để trống = không hiện; xuống dòng được). '
+      + '"youtube": link video (youtube.com/watch?v=…, youtu.be/…, youtube.com/shorts/…, youtube.com/live/…; video để Công khai hoặc Không công khai). Món không có dòng → Trang món như cũ.',
+  },
   cT('mon.ghiChu', 'Trang món: tiêu đề ô ghi chú cho quán (và tên đọc cho máy đọc màn hình)', 'Ghi chú cho quán'),
   cT('mon.ghiChuGoiY', 'Trang món: gợi ý trong ô ghi chú', 'VD: ít ngọt hơn…'),
   cT('mon.soLuong', 'Trang món: nhãn số lượng', 'Số lượng'),
@@ -101,6 +118,8 @@ export const MENU = [
   cC('mon.tonCu', 'Dòng dưới món khi tồn là số cũ', 'theo số lúc {ngay}', { bien: ['ngay'] }),
   cC('khung.bot', 'Nút bớt số lượng (máy đọc màn hình)', 'Bớt một'),
   cC('khung.them', 'Nút thêm số lượng (máy đọc màn hình)', 'Thêm một'),
+  cC('video.dong', 'Lớp phủ video: nút ✕ (máy đọc màn hình)', 'Đóng'),
+  cC('video.gioiThieu', 'Lớp phủ video món: tên video (máy đọc màn hình)', 'Video giới thiệu {ten}', { bien: ['ten'] }),
   cC('khung.dangCho', 'Vòng xoay giữa màn khi đang chờ quán (máy đọc màn hình)', 'Đang tải'),
   cC('gia.thuong', 'Bậc giá: cột giá thường', 'Thường'),
   cC('gia.cuaBan', 'Bậc giá: nhãn dưới giá của khách', 'Giá của bạn'),

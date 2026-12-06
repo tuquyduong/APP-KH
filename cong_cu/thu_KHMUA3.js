@@ -236,7 +236,8 @@ const CA_OLC = [[20.3700625, 2.7821875, '7FG49QCJ+2V'], [47.0000625, 8.0000625, 
   await thu('D3 duongBanDo → https://www.google.com/maps?q=<lat>,<lng>; null → ""', () => [DC.duongBanDo({ lat: 21.01, lng: 105.8 }) === 'https://www.google.com/maps?q=21.01,105.8' && DC.duongBanDo(null) === '']);
   // ── D1 ──
   const hd = docTho('thiet_ke/HOP_DONG_API_KH.md');
-  k('D1 thiet_ke/HOP_DONG_API_KH.md = bản v26 chép NGUYÊN (viec/KH-MUA-3/hop_dong_v26.md)', hd.length > 1000 && hd === docTho('viec/KH-MUA-3/hop_dong_v26.md') && /PHIEN_BAN: 26/.test(hd));
+  const banMoi = fs.readdirSync(path.join(GOC, 'viec')).flatMap((v) => { try { return fs.readdirSync(path.join(GOC, 'viec', v)).filter((x) => /^hop_dong_v\d+\.md$/.test(x)).map((x) => ({ f: path.join('viec', v, x), n: Number(/\d+/.exec(x)[0]) })); } catch { return []; } }).sort((x, y) => y.n - x.n)[0];
+  k('D1 bản v26 của việc này còn nguyên (viec/KH-MUA-3/hop_dong_v26.md) và thiet_ke/HOP_DONG_API_KH.md = bản hop_dong_v<N> MỚI NHẤT (N ≥ 26) từng byte', docTho('viec/KH-MUA-3/hop_dong_v26.md').length > 1000 && /PHIEN_BAN: 26/.test(docTho('viec/KH-MUA-3/hop_dong_v26.md')) && !!banMoi && banMoi.n >= 26 && hd === docTho(banMoi.f) && new RegExp('PHIEN_BAN: ' + banMoi.n).test(hd), banMoi && banMoi.f);
   await thu('D1 canTuPos: POST /giao/bao-phi co: true, tên ghi toa_do (mục POST không có truong — thu_KHKHOP1); GET /toi khach.co_pin co: true (không còn "mới chờ POS")', () => {
     const bp = C.CAN_TU_POS.filter((m) => m.cua === 'POST /giao/bao-phi'), pin = C.CAN_TU_POS.filter((m) => m.truong.includes('khach.co_pin'));
     return [bp.some((m) => m.co && m.truong.length === 0 && /toa_do/.test(m.ten)) && pin.length === 1 && pin[0].co === true, J(pin)];

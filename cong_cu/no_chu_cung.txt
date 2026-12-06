@@ -54,6 +54,6 @@ src/pages/TracNghiemLam.jsx 0
 
 src/pages/UuDai.jsx 0
 
-src/tracNghiem.js 62
+src/tracNghiem.js 60
 
 src/vanKhan.js 0

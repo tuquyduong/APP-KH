@@ -355,7 +355,7 @@ async function trinhDuyet(pw) {
     await mo(t, '/taikhoan/thongtin');
     k('H4.2 tải lại trang → địa chỉ vẫn còn (lấy từ POS)', await t.locator('#dia-chi-toi').inputValue() === '45 Hai Bà Trưng');
     await mo(t, '/taikhoan');
-    k('B6 Tài khoản: dòng phụ "Thông tin cá nhân" nêu xưng hô, mã PIN, địa chỉ', /xưng hô/i.test(await t.locator('.acc-it', { hasText: 'Thông tin cá nhân' }).innerText()) && /địa chỉ/i.test(await t.locator('.acc-it', { hasText: 'Thông tin cá nhân' }).innerText()) && /PIN/.test(await t.locator('.acc-it', { hasText: 'Thông tin cá nhân' }).innerText()));
+    k('B6 Tài khoản: dòng phụ "Thông tin cá nhân" nêu xưng hô, địa chỉ (KH-SUA-2 B19: bỏ chữ "mã PIN" — Hồ sơ không còn lối PIN)', /xưng hô/i.test(await t.locator('.acc-it', { hasText: 'Thông tin cá nhân' }).innerText()) && /địa chỉ/i.test(await t.locator('.acc-it', { hasText: 'Thông tin cá nhân' }).innerText()) && !/PIN/.test(await t.locator('.acc-it', { hasText: 'Thông tin cá nhân' }).innerText()));
   });
 
   // C — lời chào Trang chủ

@@ -4,6 +4,7 @@
 const M = 'Kế hoạch';
 const mx = (man) => (khoa, ten, macDinh, bien, loai = 'chu') => ({ khoa, man, ten, loai, macDinh, ...(bien ? { bien } : {}) });
 const c = mx(M), bn = mx('Kế hoạch › Việc của ngày'), qh = mx('Kế hoạch › Việc quá hạn'), ngc = mx('Kế hoạch › Ngày cần nhớ'), lap = mx('Kế hoạch › Lặp lại, nhắc, hạn');
+const tn = mx('Kế hoạch › Tiếng nhắc');
 const ds = (khoa, ten, macDinh, truong, khoaCauTruc) => ({ khoa, man: 'Kế hoạch › Ngày lễ và tiết khí', ten, loai: 'danhsach', macDinh, truong, ...(khoaCauTruc ? { khoaCauTruc } : {}) });
 
 export const KE_HOACH = [
@@ -94,6 +95,24 @@ export const KE_HOACH = [
   // ----- dải nhắc việc -----
   c('dnv.nhac', 'Dải nhắc việc · câu nhắc', 'Nhắc việc: {chu}', ['chu']), c('dnv.nhieu', 'Dải nhắc việc · nhiều việc cùng lúc', '{so} việc cần nhớ — {tieu}', ['so', 'tieu']),
   c('dnv.xem', 'Dải nhắc việc · nút Xem', 'Xem'), c('dnv.tat', 'Dải nhắc việc · nút tắt (máy đọc màn hình)', 'Tắt thông báo'),
+  // ----- tiếng nhắc tự ghi âm (KH-NHAC-2): khối trong khung "Hẹn giờ nhắc" của bảng việc + báo ở dải nhắc -----
+  { khoa: 'hien.kh.ghiAm', man: 'Kế hoạch › Tiếng nhắc', ten: 'Hiện khối: tiếng nhắc tự ghi âm (trong khung Hẹn giờ nhắc)', loai: 'battat', macDinh: true },
+  tn('tieng.nhan', 'Tiếng nhắc · tiêu đề khối', 'Tiếng nhắc'), tn('tieng.chuong', 'Tiếng nhắc · lựa chọn mặc định', 'Chuông của App'),
+  tn('tieng.ghiAm', 'Tiếng nhắc · nút Ghi âm', '🎙 Ghi âm tiếng mới'), tn('tieng.dung', 'Tiếng nhắc · nút Dừng', '⏹ Dừng'),
+  tn('tieng.dangGhi', 'Tiếng nhắc · đang ghi', '● Đang ghi… tối đa {giay} giây', ['giay']), tn('tieng.nghe', 'Tiếng nhắc · nút Nghe thử', '▶ Nghe thử'),
+  tn('tieng.tenAria', 'Tiếng nhắc · ô tên (máy đọc màn hình)', 'Tên tiếng nhắc'), tn('tieng.tenGoiY', 'Tiếng nhắc · gợi ý ô tên', 'Đặt tên, vd: Uống thuốc tối'),
+  tn('tieng.tenMau', 'Tiếng nhắc · tên điền sẵn', 'Tiếng nhắc {so}', ['so']), tn('tieng.luu', 'Tiếng nhắc · nút Lưu tiếng', 'Lưu tiếng'),
+  tn('tieng.ghiLai', 'Tiếng nhắc · nút Ghi lại', 'Ghi lại'), tn('tieng.xoa', 'Tiếng nhắc · nút Xoá tiếng đang chọn', '🗑 Xoá tiếng này'),
+  tn('tieng.xoaHoiLai', 'Tiếng nhắc · bấm lần nữa để xoá', 'Bấm lần nữa để xoá tiếng này'),
+  tn('tieng.lanNhan', 'Tiếng nhắc · nhãn số lần lặp', 'Lặp lại'), tn('tieng.lan', 'Tiếng nhắc · chọn số lần', '{so} lần', ['so']),
+  tn('tieng.giay', 'Tiếng nhắc · thời lượng bên tên tiếng', '{giay} giây', ['giay']), tn('tieng.chuaCo', 'Tiếng nhắc · chip tiếng chưa có trên máy này', ' (chưa có trên máy)'),
+  tn('tieng.micGiaiThich', 'Tiếng nhắc · giải thích trước khi xin micro', 'Micro chỉ dùng để bạn tự ghi tiếng nhắc việc; tiếng ghi âm chỉ lưu trên điện thoại này.', null, 'doan'),
+  tn('tieng.gioiHan', 'Tiếng nhắc · giới hạn của trình duyệt', 'Tiếng ghi âm phát khi App đang mở. App đóng thì điện thoại báo bằng chuông thông báo thường.', null, 'doan'),
+  tn('tieng.tuChoi', 'Tiếng nhắc · báo không cho dùng micro', 'Không dùng được micro. Bạn vẫn dùng được Chuông của App.'), tn('tieng.loiGhi', 'Tiếng nhắc · báo lỗi ghi âm', 'Không ghi âm được trên máy này. Bạn vẫn dùng được Chuông của App.'),
+  tn('tieng.khongLuu', 'Tiếng nhắc · báo máy không cho lưu', 'Không lưu được tiếng ghi âm trên máy này (cửa sổ riêng tư?) — tiếng chưa được lưu'),
+  tn('tieng.daLuu', 'Tiếng nhắc · báo đã lưu', 'Đã lưu tiếng “{ten}”', ['ten']), tn('tieng.daXoa', 'Tiếng nhắc · báo đã xoá', 'Đã xoá tiếng “{ten}”', ['ten']),
+  tn('tieng.daDay', 'Tiếng nhắc · đủ số tiếng', 'Đã đủ {so} tiếng trên máy này, xoá bớt tiếng cũ nhé', ['so']),
+  tn('tieng.thieu', 'Tiếng nhắc · báo tiếng chưa có trên máy này (máy mới / đã xoá)', 'Tiếng “{ten}” chưa có trên máy này — ghi lại', ['ten']),
   // ----- khoá tiện ích -----
   c('kh.khoa', 'Khoá tiện ích · lời mời đăng nhập', 'Đăng nhập để mở khoá chức năng'),
   // ----- Ngày cần nhớ -----
@@ -112,8 +131,8 @@ export const KE_HOACH = [
   ngc('sap.tieuDe', 'Sắp tới · tiêu đề màn', 'Sắp tới'), ngc('sap.phu', 'Sắp tới · dòng phụ', '30 ngày tới · gộp từ mọi tiện ích'), ngc('sap.trong', 'Sắp tới · khi trống', '30 ngày tới chưa có việc gì.'),
   // ----- ngày lễ, ngày lễ gợi ý quà, lời dưỡng sinh theo 24 tiết khí -----
   ds('kh.leDuong', 'Ngày lễ dương lịch (ngày: d/m)', [{ ngay: "1/1", ten: "Tết Dương lịch" }, { ngay: "14/2", ten: "Lễ Tình nhân" }, { ngay: "8/3", ten: "Quốc tế Phụ nữ" }, { ngay: "30/4", ten: "Giải phóng miền Nam" }, { ngay: "1/5", ten: "Quốc tế Lao động" }, { ngay: "1/6", ten: "Quốc tế Thiếu nhi" }, { ngay: "2/9", ten: "Quốc khánh" }, { ngay: "20/10", ten: "Phụ nữ Việt Nam" }, { ngay: "20/11", ten: "Nhà giáo Việt Nam" }, { ngay: "24/12", ten: "Đêm Giáng sinh" }], { ngay: 'chu', ten: 'chu' }),
-  ds('kh.leAmLich', 'Ngày lễ âm lịch (ngày: d/m)', [{ ngay: "1/1", ten: "Tết Nguyên đán" }, { ngay: "2/1", ten: "Tết Nguyên đán" }, { ngay: "3/1", ten: "Tết Nguyên đán" }, { ngay: "15/1", ten: "Tết Nguyên tiêu" }, { ngay: "10/3", ten: "Giỗ Tổ Hùng Vương" }, { ngay: "5/5", ten: "Tết Đoan ngọ" }, { ngay: "15/7", ten: "Lễ Vu Lan" }, { ngay: "15/8", ten: "Tết Trung thu" }, { ngay: "23/12", ten: "Ông Công ông Táo" }], { ngay: 'chu', ten: 'chu' }),
-  ds('kh.leQua', 'Ngày lễ có gợi ý quà tặng (tên đúng như ở danh sách ngày lễ)', [{ ten: "Quốc tế Phụ nữ" },{ ten: "Phụ nữ Việt Nam" },{ ten: "Nhà giáo Việt Nam" },{ ten: "Lễ Tình nhân" },{ ten: "Tết Trung thu" },{ ten: "Tết Nguyên đán" }], { ten: 'chu' }),
+  ds('kh.leAmLich', 'Ngày lễ âm lịch (ngày: d/m; ba ngày Tết 1–3/1 là MỘT lễ — đổi tên một dòng không làm Tết hiện hai lần)', [{ ngay: "1/1", ten: "Tết Nguyên đán" }, { ngay: "2/1", ten: "Tết Nguyên đán" }, { ngay: "3/1", ten: "Tết Nguyên đán" }, { ngay: "15/1", ten: "Tết Nguyên tiêu" }, { ngay: "10/3", ten: "Giỗ Tổ Hùng Vương" }, { ngay: "5/5", ten: "Tết Đoan ngọ" }, { ngay: "15/7", ten: "Lễ Vu Lan" }, { ngay: "15/8", ten: "Tết Trung thu" }, { ngay: "23/12", ten: "Ông Công ông Táo" }], { ngay: 'chu', ten: 'chu' }),
+  ds('kh.leQua', 'Ngày lễ có gợi ý quà tặng (tên như ở danh sách ngày lễ lúc đầu — đổi tên lễ ở trên vẫn khớp, không cần sửa ở đây)', [{ ten: "Quốc tế Phụ nữ" },{ ten: "Phụ nữ Việt Nam" },{ ten: "Nhà giáo Việt Nam" },{ ten: "Lễ Tình nhân" },{ ten: "Tết Trung thu" },{ ten: "Tết Nguyên đán" }], { ten: 'chu' }),
   ds('kh.tiet', 'Lời dưỡng sinh theo 24 tiết khí (mon: mã món gợi ý, cách nhau dấu phẩy; mã không có trong menu thì bỏ qua)', [
     { tiet: "Xuân phân", loi: "Ngày đêm dài bằng nhau, giữ nếp ngủ dậy đều giờ; ăn uống cân bằng, không quá nóng hay quá lạnh.", mon: "tra-luc-bao,tra-ngoc-thanh" },
     { tiet: "Thanh minh", loi: "Trời ấm, ẩm dần; đi bộ ngoài trời, ăn rau xanh, giữ nhà cửa khô thoáng.", mon: "tra-luc-bao,ep-thanh-tan-duong" },

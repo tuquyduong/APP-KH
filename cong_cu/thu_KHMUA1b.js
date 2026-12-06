@@ -48,8 +48,8 @@ if (require.main === module) (async () => {
     const { CAN_TU_POS } = await nap('src/kiemKhop/canTuPos.js');
     const m = (ma) => CAN_TU_POS.find((x) => x.ma === ma) || {};
     k('A2 ba cửa đặt đơn co:true (bao_gia, dat_don, huy_don)', ['bao_gia', 'dat_don', 'huy_don'].every((x) => m(x).co === true));
-    const conMoi = CAN_TU_POS.filter((x) => x.moi && /^GET \/(don|menu)\b/.test(x.cua) && !['HD-KH-1', 'SOHD-1', 'HUY-1', 'TOPPING-1'].includes(x.viec_pos)).map((x) => x.ma);
-    k('A2 mục của /don, /don/:ma, /menu không còn moi (v4, v5 đã có; trừ trường v7 HD-KH-1 của KH-MUA-1c, v11 SOHD-1 của KH-SOHD-1, v14 HUY-1 của KH-HUY-1 và v20 TOPPING-1 của KH-TOPPING-1)', conMoi.length === 0, conMoi.join(','));
+    const conMoi = CAN_TU_POS.filter((x) => x.moi && /^GET \/(don|menu)\b/.test(x.cua) && !['HD-KH-1', 'SOHD-1', 'HUY-1', 'TOPPING-1', 'GIAO-MA-1'].includes(x.viec_pos)).map((x) => x.ma);
+    k('A2 mục của /don, /don/:ma, /menu không còn moi (v4, v5 đã có; trừ trường v7 HD-KH-1 của KH-MUA-1c, v11 SOHD-1 của KH-SOHD-1, v14 HUY-1 của KH-HUY-1, v20 TOPPING-1 của KH-TOPPING-1 và dòng hoá đơn GIAO-MA-1 của KH-GIAO-2)', conMoi.length === 0, conMoi.join(','));
     const tp = m('topping');
     k('A2 KH-TOPPING-1: dòng topping (v20) co:true, moi:true, cửa GET /menu, viec_pos TOPPING-1 (phiếu C8)', tp.co === true && tp.moi === true && tp.cua === 'GET /menu' && tp.viec_pos === 'TOPPING-1', JSON.stringify(tp));
     k('A2 KH-HUY-1: hai trường v14 (ly_do_huy, hoan_vao_tai_khoan) khai moi ở /don/:ma và /don (viec_pos HUY-1)', ['don_huy_v14', 'don_ds_huy_v14'].every((x) => m(x).moi === true && m(x).viec_pos === 'HUY-1'));
@@ -183,7 +183,20 @@ if (require.main === module) (async () => {
   process.exit(hong ? 1 : 0);
 })().catch((e) => { console.error(e); console.log(`\n${dat} đạt · ${hong + 1} hỏng`); process.exit(1); });
 
-module.exports = { dungMay, MA_DAT_DON, BG, GIO };
+module.exports = { dungMay, cssNhuApp, MA_DAT_DON, BG, GIO };
+
+// CSS như App thật (KH-THU-2): để esbuild tự gom MỌI `import '….css'` (main.jsx + trang + thành phần + @import) theo đúng thứ tự nó gặp, thay cho đọc tay main.jsx.
+// Trả { css, tep } — tep = tệp CSS (đường dẫn từ gốc kho) esbuild đi qua. `url(/anh/…)`, `url(/fonts/…)` tuyệt đối giữ nguyên như bản dựng thật.
+async function cssNhuApp() {
+  const kq = await require('esbuild').build({
+    stdin: { contents: `import './main.jsx';`, resolveDir: path.join(GOC, 'src'), loader: 'jsx' },
+    bundle: true, write: false, metafile: true, absWorkingDir: GOC, outdir: 'dist_thu', format: 'iife', jsx: 'automatic', logLevel: 'silent',
+    loader: { '.json': 'json' }, define: { 'process.env.NODE_ENV': '"production"', 'import.meta.env.VITE_POS_API': '""' },
+    plugins: [{ name: 'url-tuyet-doi', setup(b) { b.onResolve({ filter: /^\// }, (a) => (/\.css$/.test(a.importer) ? { path: a.path, external: true } : undefined)); } }],
+  });
+  const ra = Object.keys(kq.metafile.outputs).find((x) => x.endsWith('.css'));
+  return { css: kq.outputFiles.find((f) => f.path.endsWith('.css')).text, tep: Object.keys(kq.metafile.outputs[ra].inputs).map((x) => x.replace(/\\/g, '/')) };
+}
 
 // Máy giả dùng chung (thu_KHMUA1c.js dùng lại): App thật dựng bằng esbuild + POS giả theo hợp đồng. `k` = hàm ghi ca của bài gọi.
 async function dungMay(pw, k) {
@@ -197,8 +210,7 @@ async function dungMay(pw, k) {
   const goiApp = await dung(false), goiLienHe = await dung(true);
   let goiTatCo = null; // bản dựng ép DAT_ONLINE = false (KH-BAO-1 C3), dựng khi ca cần
   const layTatCo = async () => goiTatCo || (goiTatCo = await dung(false, true));
-  const cssTron = (f) => doc(f).replace(/@import\s+'\.\/([^']+)';/g, (_, t) => cssTron(path.posix.join(path.posix.dirname(f), t)));
-  const css = [...doc('src/main.jsx').matchAll(/import '\.\/(giaoDien\/[^']+\.css)'/g)].map((m) => cssTron('src/' + m[1])).join('\n');
+  const { css } = await cssNhuApp();
   const trinh = await pw.chromium.launch({ args: ['--no-sandbox'] });
   const URL0 = 'http://kh.test';
   const HTML = doc('index.html').replace(/<script type="module"[^>]*><\/script>/, '<script src="/bundle.js"></script>').replace('</head>', `<style>${css}</style></head>`);

@@ -103,7 +103,7 @@ const LY = { ma: 'TLB', so_luong: 2, ghi_chu: '' };
     k('A3 nhanLoaiVi: 4 loại → khoá chữ "Nạp tiền" / "Trả đơn" / "Hoàn tiền" / "Quán điều chỉnh"', ['nap', 'tra_don', 'hoan_don', 'dieu_chinh'].every((l) => typeof n(l) === 'string' && n(l)));
     const ND = await nap('src/noiDung/nd.js');
     k('A3 nhanLoaiVi: chữ mặc định đúng phiếu', bang(['nap', 'tra_don', 'hoan_don', 'dieu_chinh'].map((l) => ND.nd(n(l))), ['Nạp tiền', 'Trả đơn', 'Hoàn tiền', 'Quán điều chỉnh']));
-    k('A3 nhanLoaiVi: loại lạ (qua_chao_mung) / rỗng → null', n('qua_chao_mung') === null && n('') === null && n(undefined) === null);
+    k('A3 nhanLoaiVi: qua_chao_mung đã là loại biết (KH-VI-2, v32) → khoá chữ; loại lạ khác / rỗng → null', n('qua_chao_mung') === 'vt.loai.qua_chao_mung' && n('loai_moi_x') === null && n('') === null && n(undefined) === null);
     const dv = V.dongVi || (() => 'x');
     const r = dv({ ngay: '2026-11-16T14:05:00', loai: 'nap', so_tien: 105000, thuong: 5000, ma_don: 'N1', ghi_chu: 'Nạp gói 100K' });
     k('A3 dongVi: dòng hợp lệ → bản sạch', r && r.soTien === 105000 && r.thuong === 5000 && r.maDon === 'N1' && r.ghiChu === 'Nạp gói 100K' && r.loai === 'nap', JSON.stringify(r));
@@ -311,7 +311,7 @@ async function trinhDuyet(pw) {
     k('B2 ô số dư = so_du_vi của /toi, nút "Nạp tiền" có', /180\.600đ/.test(await chu(t, '#wallet .vt-hero')) && /Nạp tiền/.test(await chu(t, '#wallet .vt-hero-nut')));
     k('B2 dòng nhắc luật', all.includes('Số dư trả được đồ uống ở quầy và trên App. Thẻ hội viên chỉ trả bằng chuyển khoản hoặc tiền mặt.'));
     const dong = await t.evaluate(() => [...document.querySelectorAll('#wallet .tx-item')].map((e) => ({ t: e.querySelector('.t')?.textContent, d: e.querySelector('.d')?.textContent, so: e.querySelector('.amt')?.textContent, tx: e.textContent, mo: e.getAttribute('role') === 'button' })));
-    k('B2 tên dòng: 4 loại theo khoá chữ, loại lạ = ghi_chu POS', bang(dong.map((x) => x.t), ['Nạp tiền', 'Trả đơn', 'Hoàn tiền', 'Quán điều chỉnh', 'Quà chào mừng thành viên']), JSON.stringify(dong.map((x) => x.t)));
+    k('B2 tên dòng: 4 loại + quà chào mừng (KH-VI-2) theo khoá chữ', bang(dong.map((x) => x.t), ['Nạp tiền', 'Trả đơn', 'Hoàn tiền', 'Quán điều chỉnh', 'Quà chào mừng']), JSON.stringify(dong.map((x) => x.t)));
     k('B2 dòng 2 = "HH:mm · dd/mm/yyyy · ghi_chu"', dong[0].d === '14:05 · 16/11/2026 · Nạp gói 100K' && dong[1].d === '09:12 · 16/11/2026 · Trả đơn APP0051', JSON.stringify(dong.slice(0, 2).map((x) => x.d)));
     k('B2 dòng nạp có thưởng → "gồm 5.000đ tiền thưởng"; dòng khác không', /gồm 5\.000đ tiền thưởng/.test(dong[0].tx) && dong.slice(1).every((x) => !/tiền thưởng/.test(x.tx)));
     k('B2 số tiền có dấu đúng so_tien', bang(dong.map((x) => x.so), ['+105.000đ', '−58.200đ', '+29.100đ', '−400đ', '+20.000đ']), JSON.stringify(dong.map((x) => x.so)));

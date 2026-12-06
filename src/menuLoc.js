@@ -1,5 +1,6 @@
 // Lọc / tìm món (hàm thuần, không đụng DOM).
 import { nd } from './noiDung/nd.js';
+import { nhuCauMon } from './monPos.js';
 
 /** Bỏ dấu, chữ thường: "Trà Đông Y" → "tra dong y". */
 export function boDau(chuoi) {
@@ -12,19 +13,14 @@ export function timMon(ds, tuKhoa) {
   return k ? ds.filter((m) => boDau(m.ten).includes(k)) : ds;
 }
 
-/** Nội dung trang trí của món theo MÃ món POS (bảng `noiDung/mon.js`); không có → null. */
-export function noiDungMon(bang, ma) {
-  return Object.prototype.hasOwnProperty.call(bang, ma) ? bang[ma] : null;
-}
-
-/** Món có nhu cầu này trong bảng nội dung. Bảng rỗng → []. */
-export function locTheoNhuCau(ds, bang, nhuCau) {
-  return ds.filter((m) => (noiDungMon(bang, m.ma)?.nhuCau || []).includes(nhuCau));
+/** Món có nhu cầu (tên nhóm App) này trong `nhu_cau[]` POS. */
+export function locTheoNhuCau(ds, nhuCau) {
+  return ds.filter((m) => nhuCauMon(m).includes(nhuCau));
 }
 
 /** Chỉ giữ nhu cầu có ít nhất một món (nhóm không có món → ẩn ô). */
-export function nhuCauCoMon(dsNhuCau, ds, bang) {
-  return dsNhuCau.filter((n) => locTheoNhuCau(ds, bang, n.ten).length > 0);
+export function nhuCauCoMon(dsNhuCau, ds) {
+  return dsNhuCau.filter((n) => locTheoNhuCau(ds, n.ten).length > 0);
 }
 
 // Biểu tượng + màu nền ô món theo nhóm (demo CATS: gaiwan / drop / phin / jar / fruit). Khớp theo TÊN nhóm POS; nhóm lạ → mặc định (không bịa).
@@ -50,6 +46,16 @@ export const maNhom = (m) => (m && typeof m.nhom === 'string' ? m.nhom.trim() : 
 export function tenNhom(m) {
   const ten = m && typeof m.nhom_ten === 'string' ? m.nhom_ten.trim() : '';
   return ten || maNhom(m) || nd('menu.nhomKhac');
+}
+
+/**
+ * Bỏ món của nhóm KHÔNG còn món đang bán (mọi món `con_hang === false`) → ô nhóm + khối nhóm đó ẩn; nhóm còn ≥ 1 món bán giữ nguyên cả món hết hàng.
+ * Cả menu hết hàng (không nhóm nào còn bán) → giữ nguyên hết (khách thấy món "Hết hàng", không phải "Chưa có món nào"). Không phải mảng → [].
+ */
+export function boNhomHetHang(ds) {
+  const mang = Array.isArray(ds) ? ds : [];
+  const conBan = new Set(mang.filter((m) => m.con_hang !== false).map(khoaNhom));
+  return conBan.size ? mang.filter((m) => conBan.has(khoaNhom(m))) : mang;
 }
 
 /** Thứ tự nhóm POS (nhỏ đứng trước); không phải số hữu hạn → 9999 (cuối). */

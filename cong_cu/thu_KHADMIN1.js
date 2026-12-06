@@ -239,17 +239,17 @@ const HEX = 'a'.repeat(64);
     k('D3 chữ thiếu chip {biến} → không hợp lệ', !ND.hopLe(coBien, coBien.macDinh.replace(`{${b}}`, '')));
     k('D3 chữ thừa chip {lạ} → không hợp lệ', !ND.hopLe(coBien, coBien.macDinh + ' {la}'));
     k('D3 dấu cách đầu / cuối là chữ hợp lệ (không cắt)', ND.hopLe(m('home.feat'), '  Món nổi bật  '));
-    k('F2 danh sách có hai dòng giống hệt → không hợp lệ (mọi danh sách)', !ND.hopLe(m('home.feat.mon'), [{ ma: 'A' }, { ma: 'A' }]) && ND.hopLe(m('home.feat.mon'), [{ ma: 'A' }, { ma: 'B' }]));
-    ND.datBanNoiDung({ so_ban: 5, gia_tri: { 'home.feat.mon': [{ ma: 'A' }, { ma: 'A' }] } });
-    k('F2 bản cập nhật có dòng trùng → khách dùng macDinh của mục đó', JSON.stringify(ND.ndDs('home.feat.mon')) === JSON.stringify(m('home.feat.mon').macDinh));
+    k('F2 danh sách có hai dòng giống hệt → không hợp lệ (mọi danh sách)', !ND.hopLe(m('home.banChay'), [{ ma: 'A' }, { ma: 'A' }]) && ND.hopLe(m('home.banChay'), [{ ma: 'A' }, { ma: 'B' }]));
+    ND.datBanNoiDung({ so_ban: 5, gia_tri: { 'home.banChay': [{ ma: 'A' }, { ma: 'A' }] } });
+    k('F2 bản cập nhật có dòng trùng → khách dùng macDinh của mục đó', JSON.stringify(ND.ndDs('home.banChay')) === JSON.stringify(m('home.banChay').macDinh));
     k('F2 toàn bộ danh mục vẫn hợp lệ (kiemDanhMuc rỗng)', ND.kiemDanhMuc(DM).length === 0, ND.kiemDanhMuc(DM).slice(0, 3).join(' | '));
     // lớp nháp
     ND.datBanNoiDung({ so_ban: 5, gia_tri: { 'home.feat': 'Bản chạy' } });
     k('D4 nd.js có lớp nháp datLopNhap', typeof ND.datLopNhap === 'function');
     if (typeof ND.datLopNhap === 'function') {
       const p0 = ND.phienNoiDung();
-      ND.datLopNhap({ 'home.feat': 'Nháp đang gõ', 'home.feat.mon': [{ ma: 'X' }, { ma: 'X' }] });
-      k('D4 lớp nháp: nháp → bản đang chạy → macDinh; nháp sai luật bị bỏ; báo người nghe vẽ lại', ND.nd('home.feat') === 'Nháp đang gõ' && ND.ndDs('home.feat.mon').length === 0 && ND.phienNoiDung() > p0);
+      ND.datLopNhap({ 'home.feat': 'Nháp đang gõ', 'home.banChay': [{ ma: 'X' }, { ma: 'X' }] });
+      k('D4 lớp nháp: nháp → bản đang chạy → macDinh; nháp sai luật bị bỏ; báo người nghe vẽ lại', ND.nd('home.feat') === 'Nháp đang gõ' && ND.ndDs('home.banChay').length === 0 && ND.phienNoiDung() > p0);
       ND.datLopNhap(null);
       k('D4 bỏ lớp nháp → về bản đang chạy', ND.nd('home.feat') === 'Bản chạy');
     }
@@ -296,9 +296,11 @@ const HEX = 'a'.repeat(64);
         ['tk.dangXuat', 'hx.xoa', 'tnk.xoa', 'kh.xoaHoiLai'].every((x) => nut.includes(x)) && nut.every((x) => m(x) && (nguon.includes(`'${x}'`) || nguon.includes(`"${x}"`))), JSON.stringify(nut));
       // ĐỦ: mọi khoá data-nd kiểu xoá / đăng xuất gắn trong màn phải nằm trong danh sách, hoặc thuộc nhóm KHÔNG xoá dữ liệu (lý do từng khoá)
       const KHONG_XOA = { 'bn.xoaViec': 'chỉ mở HoiXoa', 'thuoc.xoa': 'chỉ mở HoiXoa', 'xe.xoaXe': 'chỉ mở HoiXoa', 'kh.xoaHet': 'chỉ mở hỏi lại kh.xoaHoiLai',
-        'pin.xoa': 'phím xoá số PIN đang gõ', 'menu.xoaLoc': 'bỏ bộ lọc menu', 'gio.daXoa': 'chữ báo đã xoá (không phải nút)' };
+        'pin.xoa': 'phím xoá số PIN đang gõ', 'menu.xoaLoc': 'bỏ bộ lọc menu', 'gio.daXoa': 'chữ báo đã xoá (không phải nút)',
+        'gio.xoaAria': 'KH-SUA-2 B2: nút bỏ món khỏi giỏ — chỉ đổi giỏ trên máy, không gọi POS; chủ quán quyết có khoá khi sửa hay không (trang_thai.md ## Câu hỏi 5)' };
       const khoaXoa = [...new Set([...nguon.matchAll(/(?:ndDau\('|k=")([\w.]*(?:[xX]oa|dangXuat)[\w.]*)['"]/g)].map((x) => x[1]))];
       const thieu = khoaXoa.filter((x) => !nut.includes(x) && !(x in KHONG_XOA));
+      k('D7 (KH-SUA-2 B2) nút xoá dòng giỏ gắn data-nd bằng khoá CÓ SẴN gio.xoaAria — đã nêu trong nhóm KHÔNG xoá dữ liệu, chờ chủ quán quyết khoá khi sửa', khoaXoa.includes('gio.xoaAria') && 'gio.xoaAria' in KHONG_XOA && !nut.includes('gio.xoaAria'));
       const cd = doc('src/components/CheDoSua.jsx');
       k('D7 / K5 khoá dùng chung (hx.xoa — BangQuaHan, NguoiThan chỉ MỞ hỏi lại) chỉ khoá TRONG hộp hỏi lại .hoi-xoa', (QT.NUT_CHI_TRONG_HOI_LAI || []).includes('hx.xoa') && /NUT_CHI_TRONG_HOI_LAI\.includes\(el\.dataset\.nd\) && !el\.closest\('\.hoi-xoa'\)/.test(cd) && /className="hoi-xoa"/.test(doc('src/components/HoiXoa.jsx')));
       k('D7 danh sách nút khoá khi sửa ĐỦ: mọi khoá xoá / đăng xuất trong màn đều khoá hoặc chỉ mở hỏi lại (xe.hangXoa, ti.xoaNgay xoá thẳng)', khoaXoa.length >= 10 && thieu.length === 0 && nut.includes('xe.hangXoa') && nut.includes('ti.xoaNgay'), thieu.join(','));
@@ -581,7 +583,8 @@ async function trinhDuyet(pw) {
     await t.locator('[data-chu-man]').first().waitFor();
     const coRow = new Set(await t.locator('[data-chu-man]').evaluateAll((ds) => ds.map((d) => d.dataset.chuMan)));
     const can = DM.filter((m) => manThay.has(m.man)).map((m) => m.khoa);
-    k('D5 "Chữ của màn này" = MỌI mục danh mục cùng `man` với phần tử đang hiện (gồm công tắc hien.*, chữ thỉnh thoảng mới hiện)', can.length === coRow.size && can.every((x) => coRow.has(x)) && can.some((x) => x.startsWith('hien.')), `${can.length} ≠ ${coRow.size}`);
+    // KH-ADMIN-2 A2: danh sách = nhóm của MÀN đang đứng (manNhom.js, kể cả mục đang ẩn) HỢP nhóm của bút đang thấy → có thể NHIỀU HƠN tập bút thấy, không bao giờ ít hơn
+    k('D5 "Chữ của màn này" có MỌI mục danh mục cùng `man` với phần tử đang hiện (gồm công tắc hien.*, chữ thỉnh thoảng mới hiện)', can.length > 0 && can.every((x) => coRow.has(x)) && can.some((x) => x.startsWith('hien.')), `${can.length} > ${coRow.size}`);
     await anh(t, '390_chu_cua_man');
     // D3 sáu loại bảng sửa (mở từ danh sách)
     const loai = { chu: 'input.cs-in', doan: 'textarea.cs-ta', nut: 'select', anh: '.cs-up input[type="file"]', danhsach: '.cs-dong, .cs-undo', battat: 'input[type="checkbox"]' };
@@ -597,7 +600,8 @@ async function trinhDuyet(pw) {
       if (l === 'danhsach' && !(m.khoaCauTruc || []).length) {
         await t.locator(`[data-bang-sua="${m.khoa}"] .cs-undo:has-text("${QT.qt('themDong')}")`).click();
         await t.locator(`[data-bang-sua="${m.khoa}"] .cs-undo:has-text("${QT.qt('themDong')}")`).click();
-        const o2 = t.locator(`[data-bang-sua="${m.khoa}"] .cs-dong input.cs-in`);
+        const t0 = Object.keys(m.truong || {})[0]; // ô theo TÊN trường đầu, không theo chỉ số (danh sách nhiều trường / có ô nhiều dòng — KH-ND-2)
+        const o2 = t.locator(`[data-bang-sua="${m.khoa}"] .cs-dong [aria-label="${t0}"]`);
         await o2.nth(0).fill('TLB'); await o2.nth(1).fill('TLB');
         k(`F2/D3 danh sách ${m.khoa}: hai dòng trùng → Lưu mờ + "hai dòng giống hệt"`, (await t.locator(`[data-bang-sua="${m.khoa}"] .cs-next`).isDisabled()) && /giống hệt/.test(await chu(t, `[data-bang-sua="${m.khoa}"]`)));
       }
@@ -656,6 +660,15 @@ async function trinhDuyet(pw) {
     k('D6 "Đi tới màn" liệt kê màn khách (tên = tieuDe), có Món', dsDi.length >= 15 && dsDi.includes('Món') && dsDi.includes('Menu'), dsDi.join(','));
     await t.click('#sheetCms .cs-go button:text-is("Món")');
     k('D6 bấm "Món" → /mon/<món có thật đầu tiên>', await doi(t, async () => (await tren(t)) === '/mon/tra-luc-bao'));
+    // KH-ND-2 A3: danh sách có trường "doan" (mon.chiTiet.gioi_thieu) → bảng sửa vẽ ô NHIỀU DÒNG (textarea .cs-ta), gõ được xuống dòng
+    await t.click(`.cms-bar button:has-text("${QT.qt('chuMan')}")`); await t.locator('[data-chu-man="mon.chiTiet"]').click();
+    await t.locator('[data-bang-sua="mon.chiTiet"]').waitFor();
+    await t.locator(`[data-bang-sua="mon.chiTiet"] .cs-undo:has-text("${QT.qt('themDong')}")`).click();
+    const oGt = t.locator('[data-bang-sua="mon.chiTiet"] .cs-dong textarea.cs-ta[aria-label="gioi_thieu"]');
+    if (await oGt.count()) await oGt.first().fill('Dòng một\nDòng hai');
+    k('A3 (KH-ND-2) /admin › Món › "Giới thiệu + video": ô giới thiệu nhiều dòng, giữ xuống dòng; mã món / link vẫn một dòng',
+      (await oGt.count()) === 1 && (await oGt.first().inputValue()) === 'Dòng một\nDòng hai' && (await t.locator('[data-bang-sua="mon.chiTiet"] .cs-dong input.cs-in[aria-label="youtube"]').count()) === 1);
+    await t.click('[data-bang-sua="mon.chiTiet"] .cs-h button');
     // D2 chạm chỗ khác App chạy như khách; 🔒 chỉ đường POS
     await t.goto(URL0 + '/menu'); await t.locator('.cms-bar').waitFor(); await t.locator('.prod-card').first().waitFor();
     await doi(t, async () => (await but(t, 'menu.mon').count()) > 0);
@@ -735,7 +748,7 @@ async function trinhDuyet(pw) {
     k('E1 danh sách mọi bản (mới trước): số, lúc, người, tóm tắt, "đang chạy", "từ bản X"', n === K.ban.length && /đang chạy/.test(await chu(t, `[data-ban="${K.dangChay}"]`)) && /Chủ quán Linh/.test(await chu(t, '#qt-lich-su')), n);
     await anh(t, '390_lich_su');
     await t.locator('[data-ban="1"] .cs-hi').click(); await t.locator('#qt-mot-ban').waitFor();
-    k('E2 "Xem" bản 1: các mục đã sửa (tên tiếng Việt + giá trị)', /Banner Hôm nay: tiêu đề mặc định/.test(await chu(t, '#qt-mot-ban')) || /Món nổi bật/.test(await chu(t, '#qt-mot-ban')));
+    k('E2 "Xem" bản 1: các mục đã sửa (tên tiếng Việt + giá trị)', /Banner Hôm nay: tiêu đề mặc định/.test(await chu(t, '#qt-mot-ban')) || /Món nổi bật|Bán chạy \| Ưu đãi/.test(await chu(t, '#qt-mot-ban')));
     await t.click(`#qt-mot-ban button:has-text("${QT.qt('lsSo')}")`);
     k('E2 "So với bản đang chạy": mục khác cũ ↔ mới', await doi(t, async () => (await t.locator('#qt-mot-ban [data-khac="today.t"]').count()) === 1 && /Chào mùa đông/.test(await chu(t, '#qt-mot-ban [data-khac="today.t"] del'))));
     const [tai] = await Promise.all([t.waitForEvent('download'), t.click(`#qt-mot-ban button:has-text("${QT.qt('lsTai')}")`)]);

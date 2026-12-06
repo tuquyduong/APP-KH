@@ -2,6 +2,7 @@
   "name": "Tứ Quý Đường",
   "short_name": "Tứ Quý Đường",
   "lang": "vi",
+  "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

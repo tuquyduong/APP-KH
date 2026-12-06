@@ -26,14 +26,39 @@ export function buocSauLoiXacMinh(loi, buocHienTai) {
 export const duDieuKienHoanTat = ({ ten, xungHo, dongY = true }) => !!String(ten || '').trim() && !!xungHo && dongY === true;
 
 /** Trường gửi thêm ở xac-minh (hợp đồng v3): xung_ho = mã không dấu; dia_chi chỉ gửi khi có chữ. Trước v3 POS bỏ qua, không báo lỗi.
- *  `dongY` true (đã đánh ô) → thêm `dong_y_chinh_sach` = SỐ phiên bản (kiểu number — POS 03.12: gửi null / chuỗi = 400); không đồng ý → BỎ HẲN trường. */
-export function truongThem(xungHo, diaChi, dongY = false) {
+ *  `dongY` true (đã đánh ô) → thêm `dong_y_chinh_sach` = SỐ phiên bản (kiểu number, hợp đồng v39 — gửi null / chuỗi = 400); không đồng ý → BỎ HẲN trường. */
+export function truongThem(xungHo, diaChi, maGioiThieu, dongY = false) {
   const t = { xung_ho: xungHo };
   const dc = String(diaChi || '').trim();
   if (dc) t.dia_chi = dc;
+  const gt = chuanHoaMaGioiThieu(maGioiThieu);
+  if (gt) t.ma_gioi_thieu = gt; // KH-GT-1: chỉ khi có chữ; POS không báo lỗi mã sai nên App cũng không báo gì
   if (dongY === true) t.dong_y_chinh_sach = PHIEN_BAN_CHINH_SACH;
   return t;
 }
+
+// ── KH-GT-1: giới thiệu bạn bè (bản hẹn POS 04.12 mục 1.3b) ──
+const MA_GT_TOI_DA = 16;
+const GOC_LINK = 'https://tuquyduong.com';
+/** Mã giới thiệu gửi POS: cắt khoảng trắng, IN HOA, tối đa 16 ký tự; không phải chữ → ''. */
+export const chuanHoaMaGioiThieu = (chuoi) => (typeof chuoi === 'string' ? chuoi.trim().toUpperCase().slice(0, MA_GT_TOI_DA).trim() : '');
+/** Mã trên link mời `/moi?ma=<mã>` (duongTho = pathname, tim = phần `?…`); đường dẫn khác /moi → '' (đó là mã hoá đơn). */
+export const laDuongMoi = (duongTho) => /^\/moi\/?$/i.test(String(duongTho || ''));
+export const docMaLinkMoi = (duongTho, tim) => (laDuongMoi(duongTho) ? chuanHoaMaGioiThieu(new URLSearchParams(String(tim || '')).get('ma') || '') : '');
+// Mã giữ trong BỘ NHỚ PHIÊN (biến của module, không localStorage) từ lúc mở link tới khi đăng ký xong.
+let maGtPhien = '';
+export const datMaGioiThieu = (ma) => { maGtPhien = chuanHoaMaGioiThieu(ma); };
+export const docMaGioiThieu = () => maGtPhien;
+export const xoaMaGioiThieu = () => { maGtPhien = ''; };
+/** `khach.gioi_thieu` của GET /toi → { ma, daMoi, daThuong, tran } (số không phải số → null); `bat` khác true / thiếu / mã không phải chữ → null (ẩn hẳn). */
+export function docGioiThieu(khach) {
+  const g = khach && khach.gioi_thieu;
+  if (!g || g.bat !== true || typeof g.ma !== 'string' || !g.ma.trim()) return null;
+  const so = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+  return { ma: g.ma.trim(), daMoi: so(g.da_moi), daThuong: so(g.da_thuong_thang), tran: so(g.tran_thang) };
+}
+/** Link gửi bạn bè. */
+export const linkMoi = (ma) => `${GOC_LINK}/moi?ma=${encodeURIComponent(ma)}`;
 
 // ── KH-MK-1: đăng nhập bằng mật khẩu (hợp đồng v22) ──
 // Máy nhớ số (khoá riêng `kh_sdt_may`, CHỈ số — không mật khẩu): ghi sau mỗi lần đăng nhập xong; "Đăng xuất" GIỮ (không thuộc luuMay.js); "Không phải bạn?" xoá.

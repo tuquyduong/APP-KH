@@ -1,0 +1,50 @@
+/* KH-ND-2 — CHÉP từ thiet_ke/app_kh_demo.html (patch39): thẻ "Xem cách dùng app" + dòng video (.guide-card .gc-* .gd-*, dòng 1589–1602),
+   "Bán chạy nhất | Ưu đãi nhiều nhất" (.hseg .rk .deal-list .dr*, dòng 1781–1791), chip "Hợp: …" (.benefit-chip.tc, dòng 719–720).
+   KH-ND-2b: lớp phủ video toàn màn + nút "Xem giới thiệu" trên ảnh món (.v-play, .vp*, demo dòng 1528–1529, 1533–1546, 1563–1566 — đổi chỗ phát tại chỗ bằng lớp phủ như demo).
+   Thêm cho App: đoạn giới thiệu món (.mon-gt, theo .detail-desc dòng 205) và chừa vùng tai thỏ cho ✕ (--an-tren, KH-IOS-WEB-4).
+   Màu chỉ lấy từ bảng demo (K9). */
+.guide-card{ display:flex; align-items:center; gap:11px; margin:0 0 12px; padding:10px 10px 10px 12px; border-radius:16px; background:#FFFDFB;
+  box-shadow:0 0 0 1px rgba(215,185,129,.55), 0 4px 14px rgba(122,38,71,.06); cursor:pointer; position:relative; }
+.gc-play{ flex:none; width:38px; height:38px; border-radius:50%; display:grid; place-items:center; color:#fff; background:linear-gradient(135deg,#C38C40,#9E5A12); }
+.gc-t{ flex:1; min-width:0; } .gc-t b{ display:block; font-size:13.5px; color:var(--pink-deep); } .gc-t small{ display:block; font-size:11.5px; color:var(--muted); margin-top:1px; }
+.gc-x{ flex:none; border:none; background:transparent; color:var(--muted); font-size:13px; width:30px; height:30px; border-radius:50%; cursor:pointer; }
+.cms-on .guide-card{ display:flex !important; } .cms-on .gc-x{ display:none; } /* demo dòng 1595: Chế độ sửa không bấm được ✕ (không ẩn thẻ trên máy người sửa) */
+.gd-list{ display:flex; flex-direction:column; gap:8px; margin-bottom:6px; }
+.gd-row{ display:flex; align-items:center; gap:12px; padding:8px; border-radius:14px; background:#FFFDFB; box-shadow:0 0 0 1px rgba(215,185,129,.45); cursor:pointer; position:relative; }
+.gd-th{ position:relative; flex:none; width:76px; height:48px; border-radius:10px; overflow:hidden; background:linear-gradient(135deg,#F7E3D3,#F3CFDC); display:grid; place-items:center; }
+.gd-th img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.gd-th i{ position:relative; font-style:normal; font-size:11px; color:#fff; width:24px; height:24px; border-radius:50%; display:grid; place-items:center; background:rgba(46,36,48,.7); }
+.gd-i{ flex:1; min-width:0; } .gd-i b{ display:block; font-size:13px; color:var(--ink); } .gd-i small{ font-size:11px; color:var(--muted); }
+
+.hseg{ display:flex; background:#F1E6EA; border-radius:14px; padding:3px; margin:22px 0 12px; }
+.hseg button{ flex:1; border:none; background:none; font:inherit; padding:9px 4px; border-radius:11px; font-weight:700; font-size:13px; color:var(--muted); cursor:pointer; }
+.hseg button{ text-align:center; } /* demo: <button> mặc định = chữ giữa; App có :where(button){ text-align:inherit } (giaoDien.css, như .pin-pad) */
+.hseg button.on{ background:#fff; color:var(--pink-deep); box-shadow:0 1px 4px rgba(142,27,76,.15); }
+.rk{ display:inline-block; font-size:10.5px; font-weight:800; color:#fff; background:var(--pink-deep); border-radius:8px; padding:1px 7px; margin-bottom:3px; }
+.deal-list{ display:flex; flex-direction:column; gap:8px; }
+.dr{ display:flex; align-items:center; gap:10px; background:#FFFDFB; border-radius:16px; padding:10px; box-shadow:0 0 0 1px rgba(215,185,129,.45); cursor:pointer; }
+.dr-im{ flex:none; width:60px; height:60px; display:grid; place-items:center; border-radius:12px; overflow:hidden; }
+.dr-t{ flex:1; min-width:0; } .dr-t b{ display:block; font-size:13.5px; color:var(--ink); } .dr-t small{ display:block; font-size:11px; color:var(--muted); line-height:1.35; }
+.dr-tag{ display:inline-block; font-size:9.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; padding:2px 6px; border-radius:6px; background:#F7E7EC; color:var(--pink-deep); margin-bottom:2px; }
+.dr-p{ text-align:right; flex:none; } .dr-p s{ display:block; font-size:10.5px; color:#A8949C; } .dr-p b{ display:block; font-size:15px; color:var(--pink-deep); } .dr-p em{ font-style:normal; font-size:10.5px; font-weight:800; color:#2F6B3A; }
+.dr-im .anh-pos{ position:static; width:100%; height:100%; object-fit:cover; }
+
+.benefit-chip.tc{ display:inline-flex; align-items:center; gap:4px; }
+.benefit-chip.tc .en{ display:inline-block; }
+
+.mon-gt{ font-size:13px; color:var(--ink); line-height:1.6; margin:6px 2px 10px; white-space:pre-line; overflow-wrap:anywhere; }
+.mon-gt:empty{ margin:0; } .cms-on .mon-gt:empty{ margin:6px 2px 10px; min-height:26px; } /* KH-ND-2b: chỗ ✎ sửa link video của món chưa có đoạn giới thiệu */
+.cms-on .v-play{ display:none; } /* demo: nút chỉ vẽ khi !CMS.on (dòng 3433) */
+
+.v-play{ position:absolute; z-index:5; left:12px; bottom:12px; border:none; font:inherit; font-size:12.5px; font-weight:800; padding:8px 13px; border-radius:20px;
+  background:rgba(46,36,48,.78); color:#fff; cursor:pointer; backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); }
+.vp{ display:none; position:absolute; inset:0; z-index:99; background:#000; }
+.vp.show{ display:block; }
+.vp-x{ position:absolute; top:calc(50px + var(--an-tren)); right:14px; border:none; font:inherit; font-weight:700; color:#fff; background:rgba(0,0,0,.45); border-radius:20px; cursor:pointer; width:38px; height:38px; font-size:16px; }
+.vp-b{ position:absolute; left:0; right:0; bottom:0; padding:18px 16px 34px; background:linear-gradient(transparent, rgba(0,0,0,.75)); color:#fff; display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; }
+.vp-b b{ width:100%; font-size:17px; } .vp-b span{ flex:1; font-weight:800; font-size:15px; } .vp-b small{ font-weight:500; font-size:11px; opacity:.8; }
+.vp-b button{ border:none; font:inherit; font-weight:800; font-size:14px; padding:11px 18px; border-radius:14px; background:#C38C40; color:#fff; cursor:pointer; }
+.vp-x, .vp-b button{ text-align:center; } /* demo: <button> mặc định = chữ giữa; App có :where(button){ text-align:inherit } (giaoDien.css) — như .hseg button */
+.vp.yt{ display:none; flex-direction:column; background:#111; } .vp.yt.show{ display:flex; }
+.vp-yt{ flex:1; min-height:0; padding-top:calc(96px + var(--an-tren)); } .vp-yt iframe{ width:100%; height:100%; border:0; display:block; }
+.vp-b.yt{ position:static; background:#111; padding:14px 16px 30px; }

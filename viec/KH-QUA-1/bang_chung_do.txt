@@ -1,0 +1,58 @@
+Bài thử KH-QUA-1 — bằng chứng ĐỎ trên code chưa sửa (commit c488959 = bài thử mới trên gốc 8a3dc96 PHIEU bản 2; src/ chưa đổi).
+Cách chạy: `git archive c488959` vào thư mục nháp, chép BÀI THỬ bản cuối (167389d — thêm POS trả chậm + bấm hai lần liền) đè lên, node_modules nối vào.
+
+cong_cu/thu_KHQUA1.js (bài mới) trên gốc:
+  KHONG_TRINH_DUYET=1 (cùng điều kiện GitHub): 3 đạt · 11 hỏng
+    ✗ A1 api.js thiếu layTheQua / layTheDaMua / nhapTheQua (×3) · ✗ A1 DA_HEN_POS chưa có 3 cửa thẻ quà · ✗ A6 canTuPos chưa có 3 cửa (×2)
+    ✗ A2 dừng giữa chừng — thiếu hàm laQua · ✗ A3-A4-A5 dừng giữa chừng — thiếu hàm menhGiaDs
+    ✗ §11 manNhom chưa gắn 3 tuyến · ✗ §11 chưa có công tắc hien.gc.* / hien.vt.* · ✗ A7 chưa có the_qua.css
+  Có Chromium (máy làm việc): 26 đạt · 35 hỏng (bản bài thử 167389d); bản sau soát vòng 1 (66e84ac): 27 đạt · 41 hỏng; bản sau soát vòng 2 (5773bb7): 30 đạt · 44 hỏng; bản sau soát vòng 3 (b0ba853): 31 đạt · 45 hỏng (KHONG_TRINH_DUYET=1 vẫn 3 · 11) — mọi ca màn Ví / Thẻ quà tặng / Thanh toán thẻ quà / /nhanqua / 4 mã lỗi / chưa rõ / 401 / đăng xuất / POS 404 ĐỎ
+    (không có .gc-vao, #giftcard, #nhanqua; /nhanqua?ma= bị đưa về /uudai như mã hoá đơn).
+
+Trên code đã vá (HEAD sau soát vòng 1):
+  KHONG_TRINH_DUYET=1: 51 đạt · 0 hỏng
+  Có Chromium: 138 đạt · 0 hỏng (thêm 8 ca soát vòng 1: menh_gia rỗng / 503 vẫn nhận được, mệnh giá lấy MỚI, 4xx có code, mã có dấu cách)
+  Có Chromium sau soát vòng 3 (HEAD b0ba853): 150 đạt · 0 hỏng (thêm ca CHUA_CO_PIN ở thẻ quà + kiểm khẳng định ở 3 ca K5) — KHONG_TRINH_DUYET=1 vẫn 51 · 0
+  Có Chromium sau soát vòng 2 (HEAD 5773bb7): 145 đạt · 0 hỏng (thêm 7 ca K5: GIA_DA_DOI / QUA_NHIEU_LAN / NGOAI_GIO ở thẻ quà đi đúng nhánh riêng)
+
+cong_cu/thu_KHDOI1.js (bài CŨ sửa: ca K8 ghim DA_HEN_POS 6 → 9 cửa, thêm 3 cửa thẻ quà theo phiếu A1):
+  Trên gốc (cây nháp git archive c488959, bài sửa chép đè), KHONG_TRINH_DUYET=1: 63 đạt · 1 hỏng (✗ K8 DA_HEN_POS viết thẳng ĐÚNG 9 cửa)
+  Trên code đã vá: KHONG_TRINH_DUYET=1: 64 đạt · 0 hỏng · Có Chromium: 182 đạt · 0 hỏng
+
+Chống xanh vô giá trị: 18 đột biến (12 + 4 của soát vòng 1 + 1 của soát vòng 2 + 1 của soát vòng 3) (viec/KH-QUA-1/dot_bien.py) — mỗi lần bài thử ĐỎ:
+  VS-qua-tra-vi 49·2 · VS-qua-gui-lai 127·3 (Chromium) · BV-qua-ma-tu-link 115·15 (Chromium) · VS-qua-luu-may 50·1 · VS-qua-tu-nhap 117·11 (Chromium)
+  VS-qua-tu-tinh 50·1 · VS-qua-hien-ma-du 128·2 (Chromium) · BV-qua-khoa-gui 129·1 (Chromium) · VS-qua-da-nhap-luon 49·2 · VS-qua-ma-bill 105·9 (Chromium)
+  VS-qua-theo-doi 125·4 (Chromium) · BV-qua-dang-xuat 129·1 (Chromium)
+  Chạy lại trên HEAD b0ba853 (bài 150 ca, src/ như 5773bb7): cả 18 ĐỎ — VS-qua-tra-vi 49·2 · VS-qua-gui-lai 147·3 · BV-qua-ma-tu-link 134·16 · VS-qua-luu-may 50·1 · VS-qua-tu-nhap 137·11 · VS-qua-tu-tinh 50·1
+    VS-qua-hien-ma-du 148·2 · BV-qua-khoa-gui 149·1 · VS-qua-da-nhap-luon 49·2 · VS-qua-ma-bill 123·11 · VS-qua-theo-doi 145·4 · BV-qua-dang-xuat 149·1
+    VS-qua-nhan-theo-ban 149·1 · VS-qua-ma-khoang-trang 50·1 · VS-qua-loi-400 149·1 · VS-qua-loi-truoc 146·4 · BV-qua-pin-truoc 149·1 · VS-qua-menh-gia-cu 149·1
+  (Cũ) Chạy lại trên HEAD 5773bb7 (bài 145 ca): cả 17 ĐỎ — VS-qua-tra-vi 49·2 · VS-qua-gui-lai 142·3 · BV-qua-ma-tu-link 129·16 · VS-qua-luu-may 50·1 · VS-qua-tu-nhap 132·12 · VS-qua-tu-tinh 50·1
+    VS-qua-hien-ma-du 143·2 · BV-qua-khoa-gui 144·1 · VS-qua-da-nhap-luon 49·2 · VS-qua-ma-bill 118·11 · VS-qua-theo-doi 140·4 · BV-qua-dang-xuat 144·1
+    VS-qua-nhan-theo-ban 144·1 · VS-qua-ma-khoang-trang 50·1 · VS-qua-loi-400 144·1 · VS-qua-loi-truoc 141·4 · VS-qua-menh-gia-cu 144·1
+  (Cũ) Chạy lại sau soát vòng 1 (bài 138 ca): cả 16 ĐỎ — VS-qua-nhan-theo-ban 136·2 · VS-qua-ma-khoang-trang 50·1 · VS-qua-loi-400 137·1 · VS-qua-menh-gia-cu 137·1 (Chromium trừ ma-khoang-trang)
+  Hai đột biến của kế hoạch bỏ vì TƯƠNG ĐƯƠNG (đã chạy, xanh): VS-qua-ma-giam, BV-qua-giu-ma-dia-chi — lý do ở trang_thai.md.
+
+BẢN 3 (phiếu 05.12 15:45 — P2 / P5 / P6 / UI; bài thử 9e03ca2):
+  Bài bản 3 trên code BẢN 2 (cây nháp git archive 31c0851, bài thử chép đè):
+    KHONG_TRINH_DUYET=1: 40 đạt · 5 hỏng
+      ✗ A1 bản 3 P2: '/gift-card' nằm trong CUA_CONG_KHAI · ✗ P6 ketQuaNhap 200 da_nhap_truoc → da_nhan · ✗ A4 ketQuaNhap 5 mã lỗi (thêm GIFT_DA_HUY)
+      ✗ P6 409 GIFT_DA_NHAP LUÔN là lỗi "người khác đã dùng" · ✗ A3-A4-A5 dừng giữa chừng — khoá gc.loi.GIFT_DA_HUY không có trong danh mục
+    Có Chromium: 144 đạt · 19 hỏng
+  Bài bản 3 trên code đã vá (HEAD 9e03ca2): KHONG_TRINH_DUYET=1: 54 đạt · 0 hỏng · Có Chromium: 172 đạt · 0 hỏng
+  Đột biến bản 3 (23 — bỏ VS-qua-da-nhap-luon theo phiếu; thêm 6): cả 23 ĐỎ — VS-qua-tra-vi 52·2 · VS-qua-gui-lai 167·5 · BV-qua-ma-tu-link 154·18 · VS-qua-luu-may 53·1
+    VS-qua-tu-nhap 156·14 · VS-qua-tu-tinh 52·2 · VS-qua-hien-ma-du 170·2 · BV-qua-khoa-gui 170·2 · VS-qua-ma-bill 143·12 · VS-qua-theo-doi 167·4 · BV-qua-dang-xuat 171·1
+    VS-qua-nhan-theo-ban 171·1 · VS-qua-ma-khoang-trang 53·1 · VS-qua-loi-400 168·4 · VS-qua-loi-truoc 167·5 · BV-qua-pin-truoc 171·1 · VS-qua-menh-gia-cu 171·1
+    VS-qua-da-nhap-cua-minh 52·2 · VS-qua-bo-da-nhap-truoc 53·1 · VS-qua-da-huy 53·1 · BV-qua-cong-khai 53·1 · BV-qua-loi-don 170·2 · VS-qua-ma-khong-che 170·2
+
+Soát bản 3 vòng 1 (ca mới: khoá data-nd câu P5 ×3, GIFT_TRA_TIEN_THAT, gửi lại khác chế độ, P7 ghi_chu, 200 thiếu vao_tk; bài 709ecdd):
+  Trên code trước vá (git archive dc6546c, bài chép đè), Chromium: 180 đạt · 5 hỏng
+    ✗ P6 ketQuaNhap 200 thiếu vao_tk → xong · ✗ P5 GIFT_KM_HET_LUOT / GIFT_TRA_TIEN_THAT / GIFT_KHONG_BAN gắn ĐÚNG khoá data-nd · ✗ P5 gửi lại khác chế độ → câu danh mục
+  Trên code đã vá (HEAD 709ecdd): KHONG_TRINH_DUYET=1: 55 đạt · 0 hỏng · Có Chromium: 185 đạt · 0 hỏng
+  Đột biến sau vòng 1 (27, HEAD 6ff5acc + sửa chuỗi VS-qua-bo-da-nhap-truoc): cả 27 ĐỎ — VS-qua-tra-vi 53·2 · VS-qua-gui-lai 180·5 · BV-qua-ma-tu-link 167·18 · VS-qua-luu-may 54·1
+    VS-qua-tu-nhap 169·14 · VS-qua-tu-tinh 53·2 · VS-qua-hien-ma-du 183·2 · BV-qua-khoa-gui 183·2 · VS-qua-ma-bill 156·12 · VS-qua-theo-doi 180·4 · BV-qua-dang-xuat 184·1
+    VS-qua-nhan-theo-ban 184·1 · VS-qua-ma-khoang-trang 54·1 · VS-qua-loi-400 184·1 · VS-qua-loi-truoc 177·8 · BV-qua-pin-truoc 184·1 · VS-qua-menh-gia-cu 184·1
+    VS-qua-da-nhap-cua-minh 53·2 · VS-qua-bo-da-nhap-truoc 53·2 · VS-qua-da-huy 54·1 · BV-qua-cong-khai 54·1 · BV-qua-loi-don 178·7 · VS-qua-ma-khong-che 183·2
+    BV-qua-khoa-loi-don 182·3 · BV-qua-khoa-bao-gia 184·1 · BV-qua-p5-moi-che-do 180·5 · VS-qua-xong-khong-so 54·1
+
+SỐ CA cong_cu/thu_KHQUA1.js: 55
+SỐ CA cong_cu/thu_KHDOI1.js: 64

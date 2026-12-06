@@ -1,6 +1,6 @@
 // Service worker App KH (KH-PWA-1) — tự viết, không thư viện. Tệp này chép nguyên vào dist/ (Cloudflare: /sw.js không đệm — public/_headers).
 // Ba luật: trang = mạng trước (chờ 3 giây, rồi vỏ đã lưu) · /assets (tên có mã băm, không bao giờ đổi nội dung) = lưu trước ·
-// phông / ảnh / manifest = trả bản lưu, lấy mới ở nền. KHÔNG đụng /api, khác miền, không GET, /kiemkhop, /sw.js, /am_thanh (nhạc: Safari iPhone
+// phông / ảnh / manifest = trả bản lưu, lấy mới ở nền. KHÔNG đụng /api, khác miền, không GET, /sw.js, /am_thanh (nhạc: Safari iPhone
 // phát bằng yêu cầu Range — đi thẳng mạng, KH-PWA-2). Trang mà mạng trả 5xx / 404 / không phải HTML → mở vỏ đã lưu; HTML không có tệp JS chính thì không lưu.
 // SAU NÀY: nếu App chia code tải dần (React.lazy / import động) thì tepCuaBan phải biết các tệp tải dần đó, kẻo mất mạng là thiếu tệp.
 // Bài thử cong_cu/thu_KHPWA1.js nạp tệp này bằng vm với `self` giả và thử thẳng các hàm dưới.
@@ -14,7 +14,8 @@ function chienLuoc(url, cach) {
   const u = new URL(url);
   if (cach.method !== 'GET' || u.origin !== self.location.origin) return null;
   const p = u.pathname.toLowerCase().replace(/\/+$/, '');
-  if (/^\/api(\/|$)/.test(p) || p === '/kiemkhop' || p === '/sw.js') return null;
+  if (/^\/api(\/|$)/.test(p) || p === '/sw.js') return null;
+  if (p.startsWith('/.well-known/')) return null; // tệp cho Apple / Android (AASA…): luôn đi thẳng mạng, kể cả khi mở bằng thanh địa chỉ (thư POS 06.12 mục 0)
   if (cach.mode === 'navigate') return 'trang';
   if (p.startsWith('/assets/')) return 'luuTruoc';
   return TINH.test(p) ? 'luuRoiCapNhat' : null;

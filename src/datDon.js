@@ -6,7 +6,7 @@ import { baoGiaGio, datDonApp, huyDonApp, layChiTietDon } from './api.js';
 import { mocTuChuoi } from './bayGio.js';
 import { cauTienVe, soHoan, lyDoHuy } from './hoaDon.js';
 import { nd } from './noiDung/nd.js';
-import { laThe, laNap, coDoUong } from './gio.js';
+import { laThe, laNap, laQua, coDoUong } from './gio.js';
 import { toppingCua } from './menuLoc.js';
 import { buocGiao, docGiao } from './giaoHang.js';
 
@@ -14,6 +14,8 @@ const canMo = (f) => (...a) => (DAT_ONLINE ? f(...a) : Promise.reject(Object.ass
 
 const so = (n) => typeof n === 'number' && Number.isFinite(n);
 const chu = (s) => String(s || '').trim();
+/** Số quà chào mừng POS trả (`qua_chao_mung_dung_duoc` / `tra_qua_chao_mung`, bản hẹn VI-QUA-2): số nguyên đồng ≥ 0; thiếu / kiểu lạ / âm / lẻ → 0 (không vẽ, không số bịa). MỘT quy tắc cho cả ba cửa. */
+export const docSoQua = (n) => (Number.isInteger(n) && n > 0 ? n : 0);
 
 /**
  * Một dòng giỏ → dòng thân: nạp ĐÚNG { loai, ma_goi } (v17); thẻ ĐÚNG { loai, hang_id, so_thang } (v13 — không ma / ghi chú / giá / số lượng);
@@ -21,6 +23,7 @@ const chu = (s) => String(s || '').trim();
  */
 function dongGui(d) {
   if (laNap(d)) return { loai: 'nap', ma_goi: d.ma_goi };
+  if (laQua(d)) return { loai: 'gift', ma_menh_gia: d.ma_menh_gia }; // thẻ quà (QUA-TANG-1): một thẻ / đơn, không so_luong
   if (laThe(d)) return { loai: 'the', hang_id: d.hang_id, so_thang: d.so_thang };
   const tp = Array.isArray(d.topping) ? d.topping.map((t) => ({ ma: t.ma, so_phan: t.so_phan })) : [];
   return { ma: d.ma, so_luong: d.so_luong, ...(chu(d.ghi_chu) ? { ghi_chu: d.ghi_chu } : {}), ...(tp.length ? { topping: tp } : {}) };
@@ -38,7 +41,10 @@ export const toppingDong = (x) => (x && Array.isArray(x.topping) ? x.topping : [
 export function thanBaoGia(gio, { maGiam, vouchers, giao } = {}) {
   const t = { mon: gio.map(dongGui) };
   if (chu(maGiam)) t.ma_giam = chu(maGiam);
-  if (Array.isArray(vouchers) && vouchers.length) t.vouchers = vouchers;
+  // mã ở ô mã đã đi bằng `ma_giam` → không gửi lần nữa trong `vouchers` (so không phân hoa / thường): POS không cộng giảm hai lần
+  const trungMa = (v) => !!t.ma_giam && String(v).toUpperCase() === t.ma_giam.toUpperCase();
+  const dsVoucher = Array.isArray(vouchers) ? vouchers.filter((v) => !trungMa(v)) : [];
+  if (dsVoucher.length) t.vouchers = dsVoucher;
   t.cach_nhan = giao ? 'giao' : 'tai_quan';
   if (giao) t.giao = { ma_bao_phi: giao.ma_bao_phi, ten: giao.ten, sdt: giao.sdt, ...(chu(giao.ghi_chu) ? { ghi_chu: giao.ghi_chu } : {}) };
   return t;
@@ -59,16 +65,24 @@ export function taoKhoaGui(cr = globalThis.crypto) {
   return Array.from(cr.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-/** Trả lời báo giá → { dong[] { ma, soLuong, thanhTien, topping[] }, tamTinh, giam[] { loai, soTien, ma? }, phiGiao, tong, maGiamLoi { code, error } | null, voucherLoi[] { ma, code, error } }. Không có `tong` là số → null. */
+/** giam[] của báo giá (đơn đã đặt KHÔNG có giam[] — bản 2) →[{ loai, soTien, ma? }] giữ thứ tự mảng POS; chỉ dòng có số tiền; "Mã Ahamove" 0 đồng không vẽ (bản hẹn GIAO-MA-1: phần tử KHÔNG có `ma`). */
+const docGiam = (a) => (Array.isArray(a) ? a : []).filter((g) => g && so(g.so_tien) && !(g.loai === 'ma_ahamove' && g.so_tien <= 0))
+  .map((g) => ({ loai: chu(g.loai), soTien: g.so_tien, ...(chu(g.ma) ? { ma: chu(g.ma) } : {}) }));
+
+/** Dòng trừ PHÍ GIAO (mã Ahamove của quán, voucher ship) của BÁO GIÁ: màn vẽ SAU dòng "Phí giao" (phí gốc), đúng thứ tự mảng POS; mọi dòng giảm khác vẽ trước. (Đơn đã đặt: dòng này nằm trong tờ hoá đơn POS `hoa_don[]`.) */
+export const laGiamPhiGiao = (g) => !!g && (g.loai === 'ma_ahamove' || g.loai === 'voucher_ship');
+
+/** Trả lời báo giá → { dong[] { ma, soLuong, thanhTien, topping[] }, tamTinh, giam[] { loai, soTien, ma? }, phiGiao, tong, quaDung, maGiamLoi { code, error } | null, voucherLoi[] { ma, code, error } }. Không có `tong` là số → null. */
 export function docBaoGia(r) {
   if (!r || !so(r.tong)) return null;
   const ml = r.ma_giam_loi;
   return {
     dong: (Array.isArray(r.dong) ? r.dong : []).filter(Boolean).map((d) => ({ ma: chu(d.ma), soLuong: d.so_luong, thanhTien: so(d.thanh_tien) ? d.thanh_tien : null, topping: toppingDong(d) })),
     tamTinh: so(r.tam_tinh) ? r.tam_tinh : null,
-    giam: (Array.isArray(r.giam) ? r.giam : []).filter((g) => g && so(g.so_tien)).map((g) => ({ loai: chu(g.loai), soTien: g.so_tien, ...(chu(g.ma) ? { ma: chu(g.ma) } : {}) })),
+    giam: docGiam(r.giam),
     phiGiao: so(r.phi_giao) ? r.phi_giao : null,
     tong: r.tong,
+    quaDung: docSoQua(r.qua_chao_mung_dung_duoc),
     maGiamLoi: ml && chu(ml.error) ? { code: chu(ml.code), error: chu(ml.error) } : null,
     voucherLoi: (Array.isArray(r.voucher_loi) ? r.voucher_loi : []).filter((x) => x && chu(x.ma) && chu(x.error)).map((x) => ({ ma: chu(x.ma), code: chu(x.code), error: chu(x.error) })),
   };
@@ -79,6 +93,7 @@ export function tenGiam(g, tenHang) {
   const loai = g && g.loai;
   if (loai === 'voucher' && chu(g.ma)) return nd('giam.voucherMa', { ma: chu(g.ma) }); // POS thiếu mã → "Giảm giá" (không hiện "Voucher " trống)
   if (loai === 'voucher_ship') return nd('giam.ship');
+  if (loai === 'ma_ahamove') return nd('giam.maAhamove'); // mã của quán giảm phí giao — KHÔNG hiện mã
   if (loai === 'ma_giam') return nd('giam.voucher');
   if (loai === 'hang') return chu(tenHang) ? nd('giam.hang', { hang: chu(tenHang) }) : nd('giam.hangTron');
   if (loai === 'gio_vang') return nd('giam.gioVang');
@@ -87,22 +102,23 @@ export function tenGiam(g, tenHang) {
 
 const docQR = (q) => (q && chu(q.chuoi) ? { chuoi: String(q.chuoi), hetHan: chu(q.het_han) } : null);
 
-/** Trả lời `POST /don` → { ma, tong, giuVi, conLai, tienTrinh, qr, trung }; thiếu ma_don → null (= "chưa rõ"). */
+/** Trả lời `POST /don` → { ma, tong, giuVi, conLai, tienTrinh, qr, trung, traQua }; thiếu ma_don → null (= "chưa rõ"). */
 export function docDatDon(r) {
   if (!r || !chu(r.ma_don)) return null;
   return {
     ma: String(r.ma_don), tong: so(r.tong) ? r.tong : null, giuVi: so(r.giu_vi) ? r.giu_vi : null, conLai: so(r.con_lai) ? r.con_lai : null,
-    tienTrinh: chu(r.tien_trinh), qr: docQR(r.qr), trung: r.trung === true,
+    tienTrinh: chu(r.tien_trinh), qr: docQR(r.qr), trung: r.trung === true, traQua: docSoQua(r.tra_qua_chao_mung),
   };
 }
 
 /**
- * Trả lời `GET /don/:ma` → { ma, soHd, ngay, tong, tienTrinh, qr, thanhToan, tienVeChoDoiSoat, cauTienVe, mon[], cachTra, giuVi, conLai }. Bước đơn chỉ đọc `tien_trinh`.
+ * Trả lời `GET /don/:ma` → { ma, soHd, ngay, tong, tienTrinh, qr, thanhToan, tienVeChoDoiSoat, cauTienVe, mon[], cachTra, giuVi, conLai, traQua }. Bước đơn chỉ đọc `tien_trinh`.
  * v7: `cach_tra` / `giu_vi` / `con_lai` — POS cũ chưa trả → cachTra undefined (màn dùng bản ghi trên máy); đơn quầy / giá trị lạ → null.
  */
 export function docDon(r) {
   const d = r && r.don;
   if (!d || !chu(d.ma)) return null;
+  const huy = d.tien_trinh === 'da_huy';
   const mon = (Array.isArray(d.mon) ? d.mon : []).map((m) => ({ ma: chu(m.ma), ten: chu(m.ten), so_luong: m.so_luong, thanh_tien: m.thanh_tien, ghi_chu: chu(m.ghi_chu), loai: chu(m.loai), topping: toppingDong(m) }));
   return {
     ma: String(d.ma), soHd: chu(d.so_hd) || null, cauTienVe: cauTienVe(d), ngay: chu(d.ngay), tong: so(d.tong) ? d.tong : null, tienTrinh: chu(d.tien_trinh), qr: docQR(d.qr),
@@ -110,8 +126,9 @@ export function docDon(r) {
     cachTra: d.cach_tra === undefined ? undefined : CACH_TRA.includes(d.cach_tra) ? d.cach_tra : null,
     giuVi: so(d.giu_vi) ? d.giu_vi : null, conLai: so(d.con_lai) ? d.con_lai : null,
     // v14: chỉ đọc khi quán huỷ (da_huy); đơn khác mang trường lạ → null
-    hoanVaoTaiKhoan: d.tien_trinh === 'da_huy' ? soHoan(d) : null, lyDoHuy: d.tien_trinh === 'da_huy' ? lyDoHuy(d) : null,
+    hoanVaoTaiKhoan: huy ? soHoan(d) : null, lyDoHuy: huy ? lyDoHuy(d) : null,
     giao: docGiao(d.giao), // v23: null = nhận tại quán
+    traQua: docSoQua(d.tra_qua_chao_mung), // VI-QUA-2: phần đã trả bằng Quà chào mừng (0 = không dùng; đơn huỷ / hoàn vẫn mang số đã trừ)
   };
 }
 
@@ -146,7 +163,7 @@ export function loaiLoi(e) {
 const choThat = (ms) => new Promise((x) => setTimeout(x, ms));
 
 /**
- * Gửi `POST /don` an toàn (đổi quà KH-DOI-1 dùng chung: `gui` = POST /doi-diem, `doc` = docKetQuaDoi — trả null = "chưa rõ"): MỌI lần gửi dùng ĐÚNG đối tượng `than` (cùng khoa_gui, cùng thân, cùng PIN trong bộ nhớ của lần gọi này).
+ * Gửi `POST /don` an toàn (đổi quà KH-DOI-2 dùng chung: `gui` = POST /qua/:id/doi, `doc` = docKetQuaDoi — trả null = "chưa rõ"): MỌI lần gửi dùng ĐÚNG đối tượng `than` (đơn: cùng khoa_gui, cùng thân; đổi quà: cùng ma_bam).
  * Nhận đơn (kể cả trung) → trả đơn; 'chua_tao' ở lần gửi ĐẦU → ném lỗi POS; 'khong_biet' → chờ ~2 giây gửi lại (đếm lượt theo mã);
  * còn lại → ném { code: 'KHONG_BIET', goc: mã POS } (người gọi GIỮ bản ghi): 'dung', hết lượt, và 4xx đến SAU một lần chưa rõ — chuỗi đã có lần
  * POS có thể chạy dở nên 4xx sau đó không chứng minh chưa tạo (chủ quán 05.11).
@@ -174,13 +191,19 @@ export async function guiDonAnToan(than, { gui = canMo(datDonApp), cho = choThat
  * Đơn sắp gửi có được dùng ví không — MỘT luật (chủ quán 14.11: thẻ hạng không trả bằng số dư — tiền nạp có thưởng): đơn có dòng thẻ hoặc dòng nạp (v17
  * `NAP_CHI_TIEN_MAT_QR`) → KHÔNG BAO GIỜ (kể cả công tắc nhớ `kh_dung_vi` đang bật) → cách trả 'qr'; đơn đồ uống → theo công tắc (`congTac`) như cũ.
  */
-export const dungViCho = (gio, congTac) => !!congTac && !gio.some((d) => laThe(d) || laNap(d));
+export const dungViCho = (gio, congTac) => !!congTac && !gio.some((d) => laThe(d) || laNap(d) || laQua(d)); // thẻ quà: chỉ QR (QĐ "Nạp tiền và thẻ quà chỉ trả bằng tiền thật")
 
 /** Cách trả được chọn theo số dư /toi mới và tổng báo giá: ví đủ → vi; 0 < dư < tổng → vi_qr. Số thật (giu_vi, con_lai) do POS trả. */
 export function cachTraDuoc(tong, soDu) {
   const co = so(tong) && so(soDu);
   return { vi: co && soDu >= tong, viQr: co && soDu > 0 && soDu < tong };
 }
+
+/**
+ * Khách đang TRẢ BẰNG TÀI KHOẢN (công tắc ví bật + số dư > 0) → Thanh toán được vẽ dòng "Trong đó trả bằng Quà chào mừng" (KH-VI-2b). Cùng nghĩa `cachTra !== 'qr'` khi có báo giá,
+ * nhưng KHÔNG đọc báo giá: lúc tính lại (bg = null, bảng mờ báo giá cũ) dòng quà không biến rồi hiện lại.
+ */
+export const traBangTaiKhoan = (dungVi, soDu) => !!dungVi && Number.isFinite(soDu) && soDu > 0;
 
 /** Ví còn thiếu bao nhiêu so với tổng POS báo (0 = đủ). Thiếu số → null. */
 export const viThieu = (tong, soDu) => (so(tong) && so(soDu) ? Math.max(0, tong - soDu) : null);
@@ -266,6 +289,8 @@ export function hangCuaDon(g, dsHang) {
 export function thamTaoMaMoi(g) {
   const nap = g && g.than && laDonChiNap(g.than) ? g.than.mon[0] : null;
   if (nap) return { trang: 'napvi', tham: { goi: nap.ma_goi } };
+  const qua = g && g.than && laDonChiQua(g.than) ? g.than.mon[0] : null;
+  if (qua) return { trang: 'thanhtoanqua', tham: { menh: qua.ma_menh_gia } };
   const the = g && g.than && laDonChiThe(g.than) ? theCuaBanGhi(g) : null;
   return the ? { trang: 'thanhtoanthe', tham: { h: the.hang_id, thang: the.so_thang } } : { trang: 'thanhtoan', tham: {} };
 }
@@ -273,6 +298,8 @@ export function thamTaoMaMoi(g) {
 export const laDonChiThe = (don) => !!don && Array.isArray(don.mon) && don.mon.length > 0 && don.mon.every((m) => m && m.loai === 'the');
 /** Đơn CHỈ có dòng nạp (v17: đơn nạp có đúng một dòng). */
 export const laDonChiNap = (don) => !!don && Array.isArray(don.mon) && don.mon.length > 0 && don.mon.every(laNap);
+/** Đơn CHỈ có dòng thẻ quà (`mon[]` loai "gift" — P1: tên POS hẹn theo khuôn dòng nạp). */
+export const laDonChiQua = (don) => !!don && Array.isArray(don.mon) && don.mon.length > 0 && don.mon.every(laQua);
 /** Chữ hạn mới của thẻ — NGUYÊN `ghi_chu` POS ở dòng `hoa_don[]` loai "the"; không có → ''. */
 export const hanMoiThe = (don) => chu(((don && Array.isArray(don.hoa_don) ? don.hoa_don : []).find((d) => d && d.loai === 'the') || {}).ghi_chu);
 
@@ -312,9 +339,11 @@ const BUOC = {
   da_huy: { t: 'td.buoc.da_huy', ic: 'close' },
   the_kich_hoat: { t: 'the.td.kichHoat', ic: 'bolt' }, // đơn CHỈ thẻ: bước 2 (KH-THE-3); dòng phụ theo có biết mức giảm hay không
   nap_vao_vi: { t: 'nap.td.vaoVi', s: 'nap.td.vaoVi.s', ic: 'wallet' }, // đơn CHỈ nạp: bước 2 (KH-NAP-1)
+  qua_san_sang: { t: 'gc.td.sanSang', s: 'gc.td.sanSang.s', ic: 'check' }, // đơn CHỈ thẻ quà: bước 2 (KH-QUA-1)
 };
 const THE_CHI = ['cho_tra', 'the_kich_hoat'];
 const NAP_CHI = ['cho_tra', 'nap_vao_vi'];
+const QUA_CHI = ['cho_tra', 'qua_san_sang'];
 const TAI_QUAN = ['cho_tra', 'da_tra', 'dang_lam', 'xong'];
 const GIAO = ['cho_tra', 'da_tra', 'dang_lam', 'dang_giao', 'da_giao'];
 const KET_THUC = ['xong', 'da_giao', 'da_huy'];
@@ -325,14 +354,14 @@ const DA_XONG = ['da_tra', 'xong', 'da_giao']; // trạng thái là "đã làm x
  * Đơn CHỈ thẻ (`chiThe`, KH-THE-3): hai bước "Chờ thanh toán" → "Thẻ kích hoạt" (POS đi thẳng chờ trả → xong, không pha chế / ra quầy); `phanTram` (mức giảm của hạng) có thì
  * dòng phụ nói thêm "đơn đồ uống tiếp theo được giảm …%". Đơn CHỈ nạp (`chiNap`, KH-NAP-1): "Chờ thanh toán" → "Đã vào ví". Đơn đồ uống không đổi.
  */
-export function buocTienTrinh(tt, { chiThe = false, chiNap = false, phanTram = null, giao = '' } = {}) {
+export function buocTienTrinh(tt, { chiThe = false, chiNap = false, chiQua = false, phanTram = null, giao = '' } = {}) {
   const dung = (ma) => ma.map((m) => ({ ma: m, t: nd(BUOC[m].t), ic: BUOC[m].ic, kt: BUOC[m].t, ...(BUOC[m].s ? { s: nd(BUOC[m].s), ks: BUOC[m].s } : {}) }));
   // Đơn giao (v23): 5 bước vẽ theo `giao.trang_thai` (tien_trinh có thể đã "xong" khi tài xế còn trên đường); mã giao lạ → theo tien_trinh như cũ.
   const bg = giao && tt !== 'da_huy' && giao !== 'da_huy' ? buocGiao(giao) : null;
   if (bg && bg.hien >= 0) return { ds: dung(GIAO), hien: bg.hien, xongBuocHien: bg.xong };
   if (giao === 'da_huy') return { ds: dung(['da_huy']), hien: 0, xongBuocHien: false };
-  if (chiNap && tt !== 'da_huy') {
-    return { ds: dung(NAP_CHI), hien: tt === 'cho_tra' || !tt ? 0 : 1, xongBuocHien: tt === 'xong' }; // chỉ tích "Đã vào ví" khi POS báo xong
+  if ((chiNap || chiQua) && tt !== 'da_huy') { // thẻ quà (KH-QUA-1): cùng khuôn hai bước của nạp
+    return { ds: dung(chiQua ? QUA_CHI : NAP_CHI), hien: tt === 'cho_tra' || !tt ? 0 : 1, xongBuocHien: tt === 'xong' }; // chỉ tích "Đã vào ví" khi POS báo xong
   }
   if (chiThe && tt !== 'da_huy') {
     const ks = so(phanTram) ? 'the.td.kichHoat.sPhanTram' : 'the.td.kichHoat.s';
@@ -355,7 +384,7 @@ export function monDatLai(don, ds) {
     const mon = m.ma ? (ds || []).find((x) => x.ma === m.ma) : null;
     const topping = toppingDong(m).filter((t) => toppingCua(mon).some((x) => x.ma === t.ma)).map((t) => ({ ma: t.ma, so_phan: t.so_phan }));
     if (mon && Number.isInteger(m.so_luong) && m.so_luong > 0) them.push({ ma: m.ma, so_luong: m.so_luong, ghi_chu: chu(m.ghi_chu), ...(topping.length ? { topping } : {}) });
-    else if (m.loai !== 'the' && m.loai !== 'nap') boQua++;
+    else if (!['the', 'nap', 'gift'].includes(m.loai)) boQua++;
   });
   return { them, boQua };
 }

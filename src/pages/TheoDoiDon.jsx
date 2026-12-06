@@ -8,7 +8,7 @@ import Chu from '../components/Chu.jsx';
 import DonHuy from '../components/DonHuy.jsx';
 import PinBatBuoc from '../components/PinBatBuoc.jsx';
 import { bayGio } from '../bayGio.js';
-import { banGhiCuaDon, buocTienTrinh, conLaiQR, daThanhToan, hangCuaDon, hanMoiThe, hetHanTuChu, huyDon, laDonChiNap, laDonChiThe, theCuaBanGhi, xongChua } from '../datDon.js';
+import { banGhiCuaDon, buocTienTrinh, conLaiQR, daThanhToan, hangCuaDon, hanMoiThe, hetHanTuChu, huyDon, laDonChiNap, laDonChiQua, laDonChiThe, theCuaBanGhi, xongChua } from '../datDon.js';
 import { dungGia } from '../heThong.js';
 import { dungTheoDoi } from '../dungDatDon.js';
 import { tachBieuTuong } from '../quangCao.js';
@@ -16,7 +16,7 @@ import { docHoaDon, soDon } from '../hoaDon.js';
 import { LIEN_HE } from '../noiDung/lienHe.js';
 import Man, { DauManCon } from '../components/Man.jsx';
 import { KhungLoi } from '../components/TrangTai.jsx';
-import { Ico, IcoVe } from '../components/BieuTuong.jsx';
+import { Ico, IcoVe, Med } from '../components/BieuTuong.jsx';
 import HoaDonKhach, { DongTopping } from '../components/HoaDonKhach.jsx';
 import TheQR from '../components/TheQR.jsx';
 import { TheGiao } from '../components/KhoiGiao.jsx';
@@ -53,8 +53,8 @@ function TraQR({ qr, soTra, soHd, taoMaMoi, dang }) {
   );
 }
 
-function CacBuoc({ tt, chiThe, chiNap, phanTram, giao }) {
-  const { ds, hien, xongBuocHien } = buocTienTrinh(tt, { chiThe, chiNap, phanTram, giao });
+function CacBuoc({ tt, chiThe, chiNap, chiQua, phanTram, giao }) {
+  const { ds, hien, xongBuocHien } = buocTienTrinh(tt, { chiThe, chiNap, chiQua, phanTram, giao });
   return ds.map((b, i) => {
     const xongBuoc = i < hien || (i === hien && xongBuocHien);
     const lop = xongBuoc ? 'done' : i === hien ? 'cur' : '';
@@ -76,7 +76,7 @@ function ChaoMung({ don, hang, soMonGio, veGio, moMenu }) {
   return (
     <>
       <div className="cm-dau">
-        <TheHoiVienToi hang={hang} het_han={hetHan} tang={!!hang && hang.chi_cap === true} chieu thay={han && <div className="cm-han" {...pos}>{han}</div>} />
+        <TheHoiVienToi hang={hang} het_han={hetHan} tang={!!hang && hang.chi_cap === true} chieu thay={hetHan !== undefined && han && <div className="cm-han" {...pos}>{han}</div>} />
         {han && hetHan === undefined && <div className="cm-han" {...pos}>{han}</div>}
         <h2 {...ndDau(hang ? 'the.cm.t' : 'the.cm.chung')}>{hang ? nd('the.cm.t', { hang: hang.ten }) : nd('the.cm.chung')}</h2>
         {hang && typeof hang.phan_tram === 'number' && <p {...ndDau('the.cm.p')}>{nd('the.cm.p', { phanTram: hang.phan_tram })}</p>}
@@ -93,13 +93,15 @@ const viNap = (dl) => (dl && dl.khach ? dl.khach.so_du_vi : null);
 
 // Đơn CHỈ nạp đã trả (v17: tiền về đủ → `xong` ngay) → màn "Đã nạp" (bản thiết kế 16.11 Màn 5, khuôn Chào mừng). Số đã nạp + thưởng = dòng `nap` của ĐÚNG đơn này trong
 // GET /vi (đọc khi mở màn); không thấy → tiêu đề chung, không số. Số dư mới = `so_du_vi` của GET /toi gọi MỚI khi màn mở (không đọc kho chung — có thể là số cũ).
-function DaNap({ don, moMenu, moVi }) {
+// `hien` (khối hien.nap.dn) chỉ ẩn phần chữ chúc mừng; bảng PIN bắt buộc luôn đứng riêng — bản nội dung mới đổi khối khi bảng đang mở không được gỡ nó.
+function DaNap({ don, moMenu, moVi, hien }) {
   const toiMoi = viNap(dungTai(layToi).dl);
   const dong = dongNapCuaDon(dungTai(layViDau).dl, don.ma);
   const pos = ndDau('nap.dn.pos');
   const so = dong && dinhDangGia(dong.soTien);
   return (
     <>
+      {hien && <>
       <div className="cm-dau">
         {typeof toiMoi === 'number' && (
           <div className="vt-hero vt-moi">
@@ -114,6 +116,7 @@ function DaNap({ don, moMenu, moVi }) {
       </div>
       <Chu k="nap.dn.nut" as="button" type="button" className="checkout-btn cm-nut" onClick={moMenu} />
       <Chu k="nap.dn.xemVi" as="button" type="button" className="ghost-btn cm-gio" onClick={moVi} />
+      </>}
       <PinBatBuoc sauNap so={so} />
     </>
   );
@@ -134,7 +137,7 @@ function DongThe({ m, hang, soThang }) {
   );
 }
 
-export default function TheoDoiDon({ ma, lui, daTra, daHuy, veThanhToan, soMonGio = 0, veGio, moMenu, moVi }) {
+export default function TheoDoiDon({ ma, lui, daTra, daHuy, veThanhToan, soMonGio = 0, veGio, moMenu, moVi, moTheQua }) {
   const { don, loi, taiLai } = dungTheoDoi(ma);
   const { dsHang } = dungGia();
   const [loiHuy, datLoiHuy] = useState('');
@@ -170,6 +173,8 @@ export default function TheoDoiDon({ ma, lui, daTra, daHuy, veThanhToan, soMonGi
   const chiNap = !!don && laDonChiNap(don); // đơn chỉ nạp: 2 bước, không pha chế / ra quầy / số đơn ra quầy (KH-NAP-1)
   const napXong = chiNap && tt === 'xong';
   const daNap = napXong && ndHien('hien.nap.dn');
+  const chiQua = !!don && laDonChiQua(don); // đơn chỉ thẻ quà (KH-QUA-1): 2 bước như nạp; xong → nút xem Thẻ đã mua (mã thẻ ở đó)
+  const motDong = chiNap || chiQua;
   return (
     <Man id="tracking">
       <DauManCon tieuDe={don ? nd('td.tieuDe', { so: soDon(don.soHd, don.ma) }) : nd('td.tieuDe.cho')} phu={don && dinhDangNgay(don.ngay) ? nd('td.phu', { ngay: dinhDangNgay(don.ngay) }) : ''} lui={lui} canTrai />
@@ -182,17 +187,18 @@ export default function TheoDoiDon({ ma, lui, daTra, daHuy, veThanhToan, soMonGi
           {choTra && viQr && <div className="care-disclaimer qr-chu qr-vi" {...ndDau('td.vi.giu')}>{ndPhan('td.vi.giu', { giu: <b key="giu" {...ndDau('td.tien')}>{dinhDangGia(tra.giu_vi)}</b>, qr: <b key="qr" {...ndDau('td.tien')}>{dinhDangGia(tra.con_lai)}</b> })}</div>}
           {(don.cauTienVe || don.tienVeChoDoiSoat) && <div className="nt-state" role="alert"><Ico ten="warning" s={16} /><div {...ndDau(don.cauTienVe ? 'td.cauTienVe' : 'td.tienVe')}>{don.cauTienVe || nd('td.tienVe')}</div></div>}
           {chaoMung && <ChaoMung don={don} hang={hangDon} soMonGio={soMonGio} veGio={veGio} moMenu={moMenu} />}
-          {daNap && <DaNap don={don} moMenu={moMenu} moVi={moVi} />}
-          {!theXong && !chiNap && !giao && tt && !choTra && tt !== 'da_huy' && <div className="pick-num"><Chu k="td.soDon" as="div" className="pick-chu" /><div className="n" {...ndDau('td.so')}>{soDon(don.soHd, don.ma)}</div></div>}
-          {tt === 'xong' && !theXong && !chiNap && !giao && <div className="nt-state on" role="status"><Ico ten="check" s={18} /><Chu k="td.xong" as="div" /></div>}
-          {(tt === 'da_tra' || tt === 'dang_lam') && !chiNap && !giao && <Chu k="td.giuApp" as="div" className="care-disclaimer qr-chu" />}
-          {!theXong && !napXong && <div className="card the-buoc"><CacBuoc tt={tt} chiThe={laDonChiThe(don)} chiNap={chiNap} phanTram={phanTramThe} giao={gtt} /></div>}
+          {napXong && <DaNap don={don} moMenu={moMenu} moVi={moVi} hien={daNap} />}
+          {!theXong && !motDong && !giao && tt && !choTra && tt !== 'da_huy' && <div className="pick-num"><Chu k="td.soDon" as="div" className="pick-chu" /><div className="n" {...ndDau('td.so')}>{soDon(don.soHd, don.ma)}</div></div>}
+          {tt === 'xong' && !theXong && !motDong && !giao && <div className="nt-state on" role="status"><Ico ten="check" s={18} /><Chu k="td.xong" as="div" /></div>}
+          {(tt === 'da_tra' || tt === 'dang_lam') && !motDong && !giao && <Chu k="td.giuApp" as="div" className="care-disclaimer qr-chu" />}
+          {!theXong && !napXong && <div className="card the-buoc"><CacBuoc tt={tt} chiThe={laDonChiThe(don)} chiNap={chiNap} chiQua={chiQua} phanTram={phanTramThe} giao={gtt} /></div>}
+          {chiQua && tt === 'xong' && <Chu k="gc.td.xem" as="button" type="button" className="checkout-btn" onClick={moTheQua} />}
           {chaoMung || daNap ? null : docHoaDon(don).length > 0 ? <div className="order-card"><HoaDonKhach don={don} /></div> : <>
             {don.mon.length > 0 && <div className="sec-head" style={{ marginTop: 0 }}><Chu k="td.chiTiet" as="h2" /></div>}
-            {don.mon.map((m, i) => m.loai === 'the' ? <DongThe key={i} m={m} hang={hangDon} soThang={theDon && theDon.so_thang} /> : m.loai === 'nap' ? (
+            {don.mon.map((m, i) => m.loai === 'the' ? <DongThe key={i} m={m} hang={hangDon} soThang={theDon && theDon.so_thang} /> : m.loai === 'nap' || m.loai === 'gift' ? (
               <div className="cart-item" key={i}>
-                <div className="cart-thumb vt-thumb"><IcoVe ten="wallet" s={28} /></div>
-                <div className="cart-info" {...ndDau('nap.dn.pos')}><div className="cart-name">{tachBieuTuong(m.ten).chu}</div><div className="cart-price">{dinhDangGia(m.thanh_tien)}</div></div>
+                <div className="cart-thumb vt-thumb">{m.loai === 'gift' ? <Med ten="gift" s={34} /> : <IcoVe ten="wallet" s={28} />}</div>
+                <div className="cart-info" {...ndDau(m.loai === 'gift' ? 'gc.td.pos' : 'nap.dn.pos')}><div className="cart-name">{tachBieuTuong(m.ten).chu}</div><div className="cart-price">{dinhDangGia(m.thanh_tien)}</div></div>
               </div>
             ) : (
               <div className="cart-item" key={i}>
@@ -203,10 +209,11 @@ export default function TheoDoiDon({ ma, lui, daTra, daHuy, veThanhToan, soMonGi
             {giao && giao.phi !== null && <div className="card the-tong"><div className="summary-row"><Chu k="gh.td.phi" /><span {...ndDau('td.tien')}>{dinhDangGia(giao.phi)}</span></div></div>}
             {don.tong !== null && <div className="card the-tong"><div className="summary-row total"><Chu k="td.tong" /><span {...ndDau('td.tien')}>{dinhDangGia(don.tong)}</span></div></div>}
           </>}
+          {don.traQua > 0 && ndHien('hien.don.qua') && <div className="card the-tong"><div className="summary-row"><Chu k="vt.qua.daTra" /><span {...ndDau('td.tien')}>{dinhDangGia(don.traQua)}</span></div></div>}
           {loiHuy && <div className="nt-state" role="alert"><Ico ten="warning" s={16} /><div {...ndDau('td.loiPos')}>{loiHuy}</div></div>}
           {choTra && <button type="button" className={`ghost-btn nut-huy${dangHuy ? ' btn-disabled' : ''}`} onClick={dangHuy ? undefined : huy} {...ndDau('td.huy')}>{nd('td.huy')}</button>}
           {giao && !choTra && tt !== 'da_huy' && !ketThucGiao(gtt) && <Chu k="gh.td.daTra" as="div" className="care-disclaimer qr-chu" />}
-          {!choTra && !xongChua(tt) && !chiNap && LIEN_HE.dienThoai && <a className="ghost-btn nut-huy" href={`tel:${LIEN_HE.dienThoai.replace(/[^\d+]/g, '')}`} {...ndDau('td.goi')}>{nd('td.goi')}</a>}
+          {!choTra && !xongChua(tt) && !motDong && LIEN_HE.dienThoai && <a className="ghost-btn nut-huy" href={`tel:${LIEN_HE.dienThoai.replace(/[^\d+]/g, '')}`} {...ndDau('td.goi')}>{nd('td.goi')}</a>}
         </>
       )}
     </Man>

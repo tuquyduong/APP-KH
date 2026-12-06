@@ -1,0 +1,17 @@
+Bài thử cong_cu/thu_KHGOOGLE1.js chạy trên code GỐC (commit d856b47: chưa có src/components/TheDanhGia.jsx, src/api.js chưa có 3 cửa /danh-gia, canTuPos còn mục co:false), KHONG_TRINH_DUYET=1:
+
+  ✗ A1 api.js: layDanhGia = GET /danh-gia · ✗ A1 api.js: moDanhGia / daDanhGia
+  ✗ dựng được src/components/TheDanhGia.jsx (Build failed) → ✗ linkGoogleHopLe, ✗ 6 ca thẻ dựng tĩnh (renderToStaticMarkup null)
+  ✗ A2 nối dây TaiKhoan.jsx · ✗ A2 TheDanhGia.jsx (3 ca đọc nguồn)
+  ✗ A3 canTuPos · ✗ A3 KiemKhop.jsx
+  ✗ A4 danh mục (3 ca: loại mục, chữ mặc định, cau_moi khoá pos)
+  (✓ chỉ 3 ca không phụ thuộc code mới: hợp đồng v29 có 3 cửa, kiemDanhMuc sạch, manNhom taikhoan)
+
+3 đạt · 19 hỏng
+
+Sau khi vá (commit cada97c): KHONG_TRINH_DUYET=1 → 23 đạt · 0 hỏng; có Chromium (máy làm việc) → 70 đạt · 0 hỏng.
+Sau sửa vòng soát 1 (commit a3a6f62, thêm 2 ca tĩnh + 1 ca Chromium "popup-chan"): KHONG_TRINH_DUYET=1 → 25 đạt · 0 hỏng; có Chromium → 76 đạt · 0 hỏng.
+SỐ CA cong_cu/thu_KHGOOGLE1.js: 25
+SỐ CA cong_cu/thu_KHND3c.js: 43
+
+Bài cũ cong_cu/thu_KHND3c.js sửa 2 chỗ (thêm 'src/components/TheDanhGia.jsx' vào DUNG_TEP; thêm 'hien.tk.danhGia' vào KHONG_GAN — như 'hien.ud.the'): không thêm ca mới, chỉ khai danh sách tệp / khoá cho khoá mới (bài này chưa chạy lại trên code gốc — mã gốc không có khoá mới nên không có gì để đỏ). Trên code đã vá nhưng CHƯA sửa bài: 78 đạt · 2 hỏng (D1: khoá mới của taiKhoan.js chưa thấy chỗ dùng; rồi 79 · 1 sau khi thêm tệp); sau sửa đủ hai chỗ: 80 đạt · 0 hỏng.

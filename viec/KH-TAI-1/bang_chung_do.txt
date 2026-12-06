@@ -1,0 +1,29 @@
+KH-TAI-1 — bằng chứng bài thử ĐỎ trên code gốc, XANH sau khi vá
+
+Bài thử: cong_cu/thu_KHTAI1.js (mới). Code gốc = HEAD feb3457 (đã gộp main có KH-CAI-1; chưa có trang /tai, nhanhTai, laKhungIphone, tai_app.css, danh mục tai.*). Gốc dựng bằng `git archive HEAD` vào thư mục nháp, chạy đúng bản bài thử CUỐI (sau soát vòng 1).
+
+[1] Chạy trên code GỐC:
+  KHONG_TRINH_DUYET=1 node cong_cu/thu_KHTAI1.js  →  4 đạt · 27 hỏng    (ĐỎ)
+  có Playwright, đủ ca trình duyệt                  →  16 đạt · 56 hỏng   (ĐỎ)
+  (Ca "đạt" trên gốc là ca chỉ cần đường dẫn / mã cũ còn nguyên: /cai-app, /uudai, /trangchu không đổi; `docMaTuDiaChi(` gọi đúng một lần; không tệp nào lưu mã ra máy; danh mục cũ hợp lệ; trong App iPhone / máy tính không có lời mời. Một số ca trình duyệt dừng giữa chừng trên gốc vì trang /tai chưa có nên tổng < số ca bản vá.)
+
+[2] Chạy trên code ĐÃ VÁ (HEAD của nhánh):
+  KHONG_TRINH_DUYET=1 node cong_cu/thu_KHTAI1.js  →  31 đạt · 0 hỏng    (XANH)
+  có Playwright, đủ ca trình duyệt                  →  78 đạt · 0 hỏng    (XANH)
+
+[3] Đột biến tay (viec/KH-TAI-1/dot_bien_tay.js --trinh-duyet): đối chứng XANH (31 và 78), 16/16 đột biến bị bắt, "TẤT CẢ ĐỘT BIẾN BỊ BẮT" (9 hàm thuần / đọc nguồn + 7 trình duyệt).
+  VS-DOC-MA-BANG-HAM-RIENG (29/2 hỏng) · VS-LUU-MA-VAO-LOCALSTORAGE (30/1) · VS-TRONG-APP-IPHONE-VAN-MOI-TAI (29/2) · VS-IPAD-GIA-UA-MAC-KHONG-NHAN (30/1) · VS-LINK-APP-STORE-KHONG-CHOT-DANG (30/1) · BV-BO-MA-KHOI-MAC-CHO (30/1) · BV-BO-CONG-TAT-KHOI-MA (29/2) · VS-GIU-MA-TREN-DIA-CHI (30/1) · VS-LUU-MA-CHO-VAO-LOCALSTORAGE-O-APP (30/1)
+  VS-NUT-CHE-DO-SUA-BI-DA-RA (77/1) · BV-TAI-BI-DAY-SANG-UUDAI (46/26) · VS-IPHONE-CO-LINK-KHONG-HIEN-MA (66/10) · VS-NUT-CAI-VIET-LAI-KHONG-QUA-CHAMVAO (76/2) · VS-SAO-CHEP-BAO-XONG-KHI-LOI (76/2) · VS-TRONG-APP-THEM-LICH-SU (75/3) · VS-NUT-WEB-KHONG-QUA-MA (75/3)
+
+[4] Soát kế hoạch (agent phụ chỉ đọc) bắt thêm 4 điều TRƯỚC khi viết code, đã sửa: (a) thu_KHUI3d.js:82 đòi nguyên cụm `'/uudai' + boMaKhoiDiaChi` ở App.jsx → giữ cụm đó, không sửa bài cũ; (b) thu_KHCAI1.js:160 đòi mọi lớp trong cai_app.css bắt đầu `.cai-` → CSS riêng tai_app.css; (c) dùng docDuongDan(...).trang === 'tai' (nhận /Tai/); (d) iPadOS giả UA Mac → thêm chamDuoc vào laKhungIphone.
+[5] Soát độc lập (/ra-soat, vòng 1) bắt 3 lỗi, đã sửa ở commit 3ef0148:
+  (1) K5: nhánh 'trong-app' chưa chừa Chế độ sửa (dangSua()) → PWA / App iPhone vào /admin bị đá khỏi /tai. Ca mới "trong PWA + Chế độ sửa" ĐỎ trên mã trước sửa (đột biến VS-NUT-CHE-DO-SUA-BI-DA-RA tái tạo: 77 đạt · 1 hỏng); xanh sau vá.
+  (2) K3: hai vi phạm §7 / D2 chỉ bị bắt khi có Chromium (CI GitHub không có) → thêm 2 ca tĩnh: dựng đích /tai bằng boMaKhoiDiaChi (không ghép location.search), và không tệp nào trong src/ ghi MA_TU_LINK / maCho / maSan ra localStorage / sessionStorage / cookie. Đột biến VS-GIU-MA-TREN-DIA-CHI và VS-LUU-MA-CHO-VAO-LOCALSTORAGE-O-APP nay bị bắt cả khi KHONG_TRINH_DUYET=1 (30 đạt · 1 hỏng); trước vòng 1 bản bài thử tĩnh vẫn 29/29 xanh = lỗ hổng.
+  (3) K5/K3: thêm ca riêng cho "trong App + chưa đăng nhập + có mã", "link App Store về sau lần vẽ đầu", "appinstalled sau khi bấm Cài".
+[6] Bài thử cũ: `npm test` (KHONG_TRINH_DUYET=1) không bài cũ nào đỏ sau khi vá (không sửa bài cũ nào → không cần `## Bài thử cũ sửa`).
+
+[7] Ba bài thử dưới đây KHÔNG do việc này viết: chúng vào phạm vi so sánh của cổng vì chat gộp `main` (KH-CAI-1, KH-CHU-MA-1) vào nhánh sau mốc `PHIEU`; trên mốc^ chúng chưa có / bản cũ nên "đỏ" → cổng A16 đòi dòng SỐ CA. Số ghi = số ca khi chạy với KHONG_TRINH_DUYET=1 (đúng cách GitHub đếm, CLAUDE.md §9) ở HEAD.
+SỐ CA cong_cu/thu_KHADMIN2.js: 30
+SỐ CA cong_cu/thu_KHCAI1.js: 51
+SỐ CA cong_cu/thu_KHCHUMA1.js: 22
+SỐ CA cong_cu/thu_KHTAI1.js: 31

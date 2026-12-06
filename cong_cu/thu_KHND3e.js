@@ -6,7 +6,6 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { spawnSync } = require('child_process');
 const { pathToFileURL } = require('url');
 
 const GOC = path.join(__dirname, '..');
@@ -92,20 +91,19 @@ const GOC_CHU = {
     k('B1 guiDonAnToan hết lượt: ném lỗi "Chưa rõ quán đã nhận đơn chưa." (code KHONG_BIET)', e && e.code === 'KHONG_BIET' && e.message === 'Chưa rõ quán đã nhận đơn chưa.', String(e && e.message));
   } else k('B1 nạp được src/datDon.js', false, D.loiNap || '');
   k('B1 tieuDeXong như cũ', typeof B.tieuDeXong === 'function' && B.tieuDeXong('A7') === '(Xong) Đơn A7 — Tứ Quý Đường', B.loiNap || '');
-  // datDon.js: việc này chỉ đổi dòng có chữ (commit PHIEU → commit KH-ND-3e CUỐI đụng datDon.js) — đọc nguồn, không đổi tên hàm / phép tính / lời gọi api.js.
+  // datDon.js: việc này chỉ đổi dòng có chữ (bản ở commit "PHIEU: KH-ND-3e" → bản ở commit KH-ND-3e CUỐI đụng datDon.js) — đọc nguồn, không đổi tên hàm / phép tính / lời gọi api.js.
+  // Hai bản chép sẵn vào cong_cu/mau/ (KH-THU-2: bài thử không đọc lịch sử git — cây gốc của cổng dựng bằng `git archive`, không có .git).
   // Ca 1 so tới commit cuối của việc (việc sau — KH-THE-1 thêm hàm thẻ — được đổi datDon.js). Ca 2 gác CÂY HIỆN TẠI bằng phép ⊆ (soát KH-THE-1 v2):
   // tên hàm xuất và lời gọi api.js của bản gốc vẫn còn đủ — việc sau được THÊM, không được bỏ / đổi tên hàm hay cửa mạng KH-ND-3e đã giữ.
-  const goc = spawnSync('git', ['log', '--format=%H', '--grep=^PHIEU: KH-ND-3e$', '-1'], { cwd: GOC, encoding: 'utf8' }).stdout.trim();
-  const cuoi = spawnSync('git', ['log', '--format=%H', '--grep=^KH-ND-3e:', '-1', '--', 'src/datDon.js'], { cwd: GOC, encoding: 'utf8' }).stdout.trim();
-  const diff = goc && cuoi ? spawnSync('git', ['diff', '-U0', goc, cuoi, '--', 'src/datDon.js'], { cwd: GOC, encoding: 'utf8' }).stdout.split('\n') : [];
+  const nguonGoc = docTho('cong_cu/mau/KHND3e_datDon_goc.js.txt'), nguonCuoi = docTho('cong_cu/mau/KHND3e_datDon_cuoi.js.txt');
+  const khacDong = (x, y) => { const dem = new Map(); for (const l of y) dem.set(l, (dem.get(l) || 0) + 1); return x.filter((l) => !(dem.get(l) > 0 && dem.set(l, dem.get(l) - 1))); };
+  const dongGoc = nguonGoc.split('\n').filter((l) => l.trim()), dongCuoi = nguonCuoi.split('\n').filter((l) => l.trim());
   const coDau = (s) => /[̀-ͯ]|[đĐ]/.test(s.normalize('NFD'));
-  const bo = diff.filter((l) => /^-(?!--)/.test(l)).map((l) => l.slice(1)), them = diff.filter((l) => /^\+(?!\+\+)/.test(l)).map((l) => l.slice(1));
+  const bo = khacDong(dongGoc, dongCuoi), them = khacDong(dongCuoi, dongGoc);
   const boLa = bo.filter((l) => !coDau(l) && !/CHU_CHUA_MO|CHU_CHUA_RO|ds: ma\.map\(/.test(l));
   const themLa = them.filter((l) => !/\bnd\(|td\.buoc\.|^import \{ nd \}|^\s*(\/\/|\/\*\*)/.test(l));
-  k('B1 datDon.js so với bản gốc: mọi dòng bị bỏ đều có chữ (hoặc là hằng/lời gọi chữ), mọi dòng thêm là nd() / khoá / chú thích', !!goc && diff.length > 3 && boLa.length === 0 && themLa.length === 0, `${goc.slice(0, 7)} | bỏ lạ: ${boLa.join(' ¦ ')} | thêm lạ: ${themLa.join(' ¦ ')}`);
+  k('B1 datDon.js so với bản gốc: mọi dòng bị bỏ đều có chữ (hoặc là hằng/lời gọi chữ), mọi dòng thêm là nd() / khoá / chú thích', bo.length + them.length > 3 && boLa.length === 0 && themLa.length === 0, `bỏ lạ: ${boLa.join(' ¦ ')} | thêm lạ: ${themLa.join(' ¦ ')}`);
   const apiGoc = (s) => (s.match(/\b(baoGiaGio|datDonApp|huyDonApp|layChiTietDon)\(/g) || []).sort().join();
-  const nguonGoc = goc ? spawnSync('git', ['show', `${goc}:src/datDon.js`], { cwd: GOC, encoding: 'utf8' }).stdout : '';
-  const nguonCuoi = cuoi ? spawnSync('git', ['show', `${cuoi}:src/datDon.js`], { cwd: GOC, encoding: 'utf8' }).stdout : '';
   const tenHam = (s) => [...s.matchAll(/^export (?:async )?(?:function|const) (\w+)/gm)].map((m) => m[1]).filter((x) => !/^CHU_CHUA_/.test(x));
   const hienTai = docTho('src/datDon.js'), thieuHam = tenHam(nguonGoc).filter((x) => !tenHam(hienTai).includes(x));
   const cua = (s) => [...new Set(s.match(/\b(baoGiaGio|datDonApp|huyDonApp|layChiTietDon)\(/g) || [])];

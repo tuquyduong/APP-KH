@@ -80,19 +80,20 @@ const HTML_BAN = (js, css) => `<!DOCTYPE html><html><head><link rel="manifest" h
       ['khác miền (POS)', G('https://pos-tuquyduong.io.vn/api/kh/menu')], ['ảnh món POS', G('https://pos-tuquyduong.io.vn/anh/mon.webp')],
       ['Google Fonts', G('https://fonts.googleapis.com/css2?family=Inter')], ['POST cùng miền', G('/anh/x.webp', { method: 'POST' })],
       ['POST trang', G('/menu', { method: 'POST', mode: 'navigate' })],
-      ['/kiemkhop', G('/kiemkhop', { mode: 'navigate' })], ['/KiemKhop/', G('/KiemKhop/', { mode: 'navigate' })],
       ['/sw.js', G('/sw.js')], ['đường lạ /x.txt', G('/x.txt')],
     ].filter(([, v]) => v !== null);
-    k('A2 KHÔNG đụng: /api…, khác miền, không GET, /kiemkhop, /sw.js, đường lạ → null', khongDung.length === 0, khongDung.map(([t, v]) => `${t}=${v}`).join(', '));
+    k('A2 KHÔNG đụng: /api…, khác miền, không GET, /sw.js, đường lạ → null (KH-SUA-2 B3: /kiemkhop đã đóng công khai — không còn đường riêng ở sw.js)', khongDung.length === 0, khongDung.map(([t, v]) => `${t}=${v}`).join(', '));
+    k('A2 (06.12, thư POS mục 0) /.well-known/* → null kể cả điều hướng (không trả vỏ App cho tệp AASA)', G('/.well-known/apple-app-site-association', { mode: 'navigate' }) === null && G('/.well-known/assetlinks.json') === null);
+    k('A2 (KH-SUA-2 B3) /kiemkhop không còn đường riêng ở sw.js: mở như trang thường (vỏ App rồi App tự chuyển), không đi thẳng mạng', G('/kiemkhop', { mode: 'navigate' }) !== null, String(G('/kiemkhop', { mode: 'navigate' })));
     // Sự kiện fetch: nhánh null không gọi respondWith (yêu cầu đi thẳng mạng như hôm nay).
     let goiRespond = 0;
     const suKien = (url, them = {}) => ({ request: { url, method: 'GET', mode: 'cors', ...them }, respondWith: () => { goiRespond++; }, waitUntil: () => {} });
     if (typeof nghe.fetch === 'function') {
-      for (const u of ['/api/kh/menu', '/kiemkhop', '/sw.js', '/am_thanh/man_dau.mp3']) nghe.fetch(suKien(MIEN + u, u === '/kiemkhop' ? { mode: 'navigate' } : {}));
+      for (const u of ['/api/kh/menu', '/sw.js', '/am_thanh/man_dau.mp3']) nghe.fetch(suKien(MIEN + u));
       nghe.fetch(suKien('https://pos-tuquyduong.io.vn/api/kh/toi'));
       nghe.fetch(suKien(MIEN + '/anh/x.webp', { method: 'POST' }));
     }
-    k('A2 sự kiện fetch: /api, khác miền, POST, /kiemkhop, /sw.js → KHÔNG respondWith', typeof nghe.fetch === 'function' && goiRespond === 0, String(goiRespond));
+    k('A2 sự kiện fetch: /api, khác miền, POST, /sw.js → KHÔNG respondWith', typeof nghe.fetch === 'function' && goiRespond === 0, String(goiRespond));
     if (typeof nghe.fetch === 'function') nghe.fetch(suKien(MIEN + '/assets/index-a.js'));
     k('A2 sự kiện fetch: /assets → có respondWith (đối chứng)', goiRespond === 1, String(goiRespond));
   });
@@ -260,8 +261,8 @@ const HTML_BAN = (js, css) => `<!DOCTYPE html><html><head><link rel="manifest" h
       if (!d.trim() || d.trim().startsWith('#')) continue;
       if (!/^\s/.test(d)) { p = d.trim(); luat[p] = luat[p] || []; } else if (p) luat[p].push(d.trim());
     }
-    const mong = { '/sw.js': ['Cache-Control: no-cache'], '/index.html': ['Cache-Control: no-cache'], '/': ['Cache-Control: no-cache'], '/assets/*': ['Cache-Control: public, max-age=31536000, immutable'] };
-    k('A5 public/_headers đúng 3 luật (sw.js · index.html + / · assets), không thừa', JSON.stringify(luat) === JSON.stringify(mong), JSON.stringify(luat));
+    const mong = { '/sw.js': ['Cache-Control: no-cache'], '/index.html': ['Cache-Control: no-cache'], '/': ['Cache-Control: no-cache'], '/assets/*': ['Cache-Control: public, max-age=31536000, immutable'], '/.well-known/apple-app-site-association': ['Content-Type: application/json'] };
+    k('A5 public/_headers đúng 5 luật (sw.js · index.html + / · assets · apple-app-site-association), không thừa', JSON.stringify(luat) === JSON.stringify(mong), JSON.stringify(luat));
   });
 
   const hd = docTho('viec/KH-PWA-1/huong_dan_kiem_tay.md').trim().split('\n');
