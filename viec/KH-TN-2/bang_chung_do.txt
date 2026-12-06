@@ -9,5 +9,9 @@
 ## KHONG_TRINH_DUYET=1 node cong_cu/thu_KHTN2.js
 17 đạt · 14 hỏng
 
-## Sau vá (cùng bài thử) — điền sau bước 5
-SỐ CA cong_cu/thu_KHTN2.js: (điền)
+## Sau vá (cùng bài thử, src/tracNghiem.js đã sửa, commit 308fa01)
+có Chromium: 36 đạt · 0 hỏng
+KHONG_TRINH_DUYET=1: 31 đạt · 0 hỏng
+Đột biến (viec/KH-TN-2/dot_bien_tay.js): đối chứng xanh · 7/7 bị bắt
+
+SỐ CA cong_cu/thu_KHTN2.js: 31
