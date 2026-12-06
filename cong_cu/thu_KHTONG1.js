@@ -42,7 +42,9 @@ const SDT = '0909123456';
   const api = docTho('src/api.js').replace(/\/\/[^\n]*/g, '');
   const cuaApi = [...api.matchAll(/goi\('(GET|POST|PUT|DELETE)', [`'](\/[^`'?]*)/g)].map((m) => `${m[1]} ${m[2].replace(/\$\{[^}]+\}/g, ':x')}`);
   const khop = (a) => may.cua.some((c) => `${c.pt} ${c.duong.replace(/:\w+/g, ':x')}` === a);
-  const la = cuaApi.filter((a) => !khop(a));
+  // Cửa POS ĐÃ HẸN (DA_HEN_POS ở kiem_tra_truoc_khi_giao.js — chưa vào hợp đồng, App tự xử 404) không tính là lạ.
+  const daHen = ((/const DA_HEN_POS = \[([^\]]*)\]/.exec(docTho('kiem_tra_truoc_khi_giao.js')) || [])[1] || '').match(/'[^']+'/g)?.map((x) => x.slice(1, -1).replace(/:\w+/g, ':x')) || [];
+  const la = cuaApi.filter((a) => !khop(a) && !daHen.includes(a));
   k(`mọi cửa src/api.js gọi (${cuaApi.length}) có trong hợp đồng`, cuaApi.length >= 30 && la.length === 0, la.join(', '));
   const P2 = PG.taoPos();
   const bg = P2.traLoiKh('POST', '/gio/bao-gia', new URLSearchParams(), { mon: [{ ma: 'TLB', so_luong: 2 }], ma_giam: 'GIAM10', cach_nhan: 'tai_quan' }, `Bearer ${P2.capToken(SDT)}`);
@@ -138,6 +140,8 @@ async function trinhDuyet(pw) {
     await t.fill('#ma', '123456'); await t.click('form button[type="submit"]');
     k('L2 khách mới → màn "Thông tin của bạn" (Tên + xưng hô bắt buộc)', await doi(t, async () => (await t.locator('#ten').count()) === 1) && await t.locator('form button[type="submit"]').isDisabled());
     await t.fill('#ten', 'Mai'); await t.locator('.xh-hang button', { hasText: 'chị' }).click(); await t.fill('#dia-chi', '12 Lê Lợi');
+    k('L2 chưa đánh ô đồng ý Chính sách → nút Hoàn tất mờ (KH-IOS-WEB-2)', await t.locator('form button[type="submit"]').isDisabled());
+    await t.check('.dy-o input[type="checkbox"]');
     await t.click('form button[type="submit"]');
     await t.locator('#mat-khau-moi').waitFor();
     await t.fill('#mat-khau-moi', 'maimai88'); await t.fill('#mat-khau-lai', 'maimai87');

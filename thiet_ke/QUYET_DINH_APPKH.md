@@ -65,6 +65,10 @@
 - **04.12 19:30 — POS trả lời thư 04.12 (bản hẹn tên trường, `thiet_ke/trao_doi/TRA_LOI_POS_04122026.md`) → mở lô 2:** KH-GIAO-2 (Sonnet: `AHAMOVE_KHOA_SAI` + dòng "Mã Ahamove −X", phí giao vẫn là phí gốc, KHÔNG hiện mã) · KH-VI-2b (Sonnet: "Trả bằng Quà chào mừng −X" chỉ khi trả bằng tài khoản; bắt đầu sau KH-VI-2) · KH-QUA-1 (Opus, CHỜ DUYỆT KẾ HOẠCH: mua thẻ quà chỉ QR qua luồng đơn nạp, "Thẻ đã mua" + Chia sẻ link `/nhanqua?ma=`, nhập mã ở Ví; khách bấm Nhận mới gửi) · KH-GT-1 (Sonnet: ô "Mã giới thiệu" không bắt buộc ở bước Thông tin, link `/moi?ma=`; mã sai App không báo gì — POS không cho dò mã; mục "Mời bạn bè" chỉ khi `gioi_thieu.bat`) · KH-GOOGLE-1 (Sonnet: thẻ ở Tài khoản theo cửa v29). Cửa chưa vào hợp đồng → `DA_HEN_POS`; POS đổi tên phải báo bằng file. THONG-BAO-1 vẫn gộp tối CN 06 → KH-TB-WEB + KH-TB-1 mở sau đó.
 
 ## 07.12.2026
+- **07.12 07:00 — gộp KH-THU-TONG-1** (gop-18): rà toàn App với POS giả — 0 lỗi CHẶN (tiền / đơn đúng mọi ca), 5 NÊN, 7 nhỏ (`viec/KH-THU-TONG-1/bao_cao_loi.md`).
+  Bài khoá `thu_KHTONG1.js` + POS giả `viec/KH-THU-TONG-1/pos_gia.js` vào main; chat sửa POS giả (cửa `POST /toi/dong-y`, `dong_y_phien_ban`) và bài / công cụ đi luồng (đánh ô đồng ý khi đăng ký,
+  không tính cửa `DA_HEN_POS`) cho khớp KH-IOS-WEB-2. Chia việc sửa KHÔNG chồng tệp: KH-SUA-TONG-4 (lặt vặt: T-06/08/09/11/12) chạy song song KH-TB-WEB;
+  KH-SUA-TONG-1 (T-01…T-04 tiền / đơn + hết phiên — gộp T-02 vào vì cùng sửa `thu_KHTONG1.js`) sau TB-WEB + SUA-TONG-4; KH-SUA-TONG-3 (/admin T-05/07/10) khi chủ quán chọn a/b cho T-05.
 - **07.12 01:30 — gộp KH-IOS-WEB-2 bản 2** (gop-17): ô "Tôi đồng ý Chính sách riêng tư" ở bước Thông tin khi đăng ký (không đánh sẵn; gửi `dong_y_chinh_sach` = số bản, DONG-Y-1 v39);
   khách cũ / khách quầy tạo hộ chưa đồng ý → màn hỏi một lần ("Để sau" = thoát như hết phiên, giữ dữ liệu trên máy); trang Chính sách riêng tư (bản 1 cố định trong mã) ở Tài khoản + Hỗ trợ;
   "Xoá tài khoản" ở cuối Tài khoản — POS chưa gộp XOA-TK-1 nên hiện màn "tạm đóng", POS gộp thì chạy thật. Chat duyệt Q2 của máy: thêm `manNhom.js` vào phạm vi và 2 bài cũ

@@ -1,7 +1,7 @@
 {
   "he": "APP-KH",
   "tep_nay_thuoc_ve": "Kho App KH (tuquyduong/APP-KH · Cloudflare · tuquyduong.com) — dat o goc, ngang hang package.json",
-  "phien_ban_so": 108,
+  "phien_ban_so": 109,
   "cap_nhat": "2026-12-07",
   "cach_dung": "Nguon su that duy nhat ve tien do App KH. May khong ghi so: chu quan ghi bang script chat soan (kiem dung phien_ban_so truoc khi ghi). Viec phia POS ghi o TIEN_DO_POS.json kho POS.",
   "viec": [
@@ -1422,12 +1422,13 @@
       "ma": "KH-THU-TONG-1",
       "loai": "Th",
       "model": "Opus",
-      "trang_thai": "dang_mo",
+      "trang_thai": "xong",
       "phu_thuoc": [],
       "ngay": "2026-12-06",
       "han": "2026-12-08",
       "ten": "Chay thu toan bo App nhu khach that (POS gia) + /admin, lap danh sach loi - chi kiem",
-      "ghi_chu": "06.12 chu quan 03.12 muon thu toan bo truoc khai truong; phieu viec/KH-THU-TONG-1"
+      "ghi_chu": "06.12 chu quan 03.12 muon thu toan bo truoc khai truong; phieu viec/KH-THU-TONG-1 | 07.12 xong: 0 CHAN, 5 NEN, 7 nho (bao_cao_loi.md) -> KH-SUA-TONG-1 (T-01..T-04), KH-SUA-TONG-3 (T-05/07/10, cho chu quan chon a/b), KH-SUA-TONG-4 (T-06/08/09/11/12) | gop-18: chat sua POS gia + bai theo KH-IOS-WEB-2 (o dong y, DA_HEN_POS)",
+      "ngay_xong": "2026-12-07"
     }
   ]
 }

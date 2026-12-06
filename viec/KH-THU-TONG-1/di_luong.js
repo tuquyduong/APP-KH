@@ -90,6 +90,7 @@ async function luong2(S) {
   await t.fill('#ma', '111111'); await S.nut('form button[type="submit"]'); await S.buoc('ma_sai', 500);
   await t.fill('#ma', '123456'); await S.nut('form button[type="submit"]'); await S.buoc('thong_tin_cua_ban', 500);
   await t.fill('#ten', 'Mai'); await S.bam('chị', { exact: true, trong: '.xh-hang' }); await t.fill('#dia-chi', '12 Lê Lợi, Quận 1');
+  await t.check('.dy-o input[type="checkbox"]'); // KH-IOS-WEB-2: ô đồng ý Chính sách riêng tư bắt buộc (chat thêm khi gộp 07.12)
   await S.buoc('thong_tin_da_dien');
   await S.nut('form button[type="submit"]'); await S.buoc('tao_mat_khau', 600);
   await t.fill('#mat-khau-moi', '123'); await t.fill('#mat-khau-lai', '124'); await S.buoc('mk_lech');

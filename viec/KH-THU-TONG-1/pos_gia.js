@@ -184,7 +184,7 @@ function taoPos() {
         let kh = P.khach.get(than.sdt);
         if (!kh) {
           if (!than.ten || !than.xung_ho) return loi(400, 'CAN_TEN');
-          themKhach({ sdt: than.sdt, ten: than.ten, xung_ho: than.xung_ho, dia_chi: than.dia_chi || null, ngay_tao: gio(), qua_chao_mung: { so_tien: 30000, het_han: '2026-12-16T10:30:00' }, so_du_vi: 30000,
+          themKhach({ sdt: than.sdt, ten: than.ten, xung_ho: than.xung_ho, dia_chi: than.dia_chi || null, ngay_tao: gio(), dong_y: Number.isInteger(than.dong_y_chinh_sach) ? than.dong_y_chinh_sach : null, qua_chao_mung: { so_tien: 30000, het_han: '2026-12-16T10:30:00' }, so_du_vi: 30000,
             vc: than.ma_gioi_thieu ? [VC('GT15', 'Voucher giới thiệu: giảm 15.000đ', 'tien', { nguon: 'gioi_thieu' })] : [] });
           kh = P.khach.get(than.sdt);
         }
@@ -195,7 +195,12 @@ function taoPos() {
     }
     const chan = can(); if (chan) return chan;
     switch (key) {
-      case 'GET /toi': return ok({ khach: raKhach(k, { qr: `KH-${k.sdt}`, hang: k.hang, so_du_vi: k.so_du_vi, qua_chao_mung: k.qua_chao_mung, co_mat_khau: !!k.mk, co_pin: !!k.pin, gioi_thieu: k.gioi_thieu }) });
+      case 'GET /toi': return ok({ khach: raKhach(k, { qr: `KH-${k.sdt}`, hang: k.hang, so_du_vi: k.so_du_vi, qua_chao_mung: k.qua_chao_mung, co_mat_khau: !!k.mk, co_pin: !!k.pin, gioi_thieu: k.gioi_thieu, dong_y_phien_ban: Number.isFinite(k.dong_y) ? k.dong_y : 1 }) }); // v39: khách mẫu coi như đã đồng ý bản 1
+      case 'POST /toi/dong-y': { // v39 DONG-Y-1 (chat App KH thêm khi gộp 07.12 — sau KH-IOS-WEB-2)
+        const pb = than && than.phien_ban;
+        if (!Number.isInteger(pb) || pb < 1) return loi(400, 'PHIEN_BAN_KHONG_HOP_LE');
+        k.dong_y = pb; return ok({ dong_y_phien_ban: pb });
+      }
       case 'PUT /toi': {
         if (!than || !Object.keys(than).length) return loi(400, 'YEU_CAU_KHONG_HOP_LE');
         if ('ten' in than && !String(than.ten || '').trim()) return loi(400, 'TEN_KHONG_HOP_LE');
