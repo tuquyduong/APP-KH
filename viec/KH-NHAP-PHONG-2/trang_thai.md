@@ -24,8 +24,8 @@
 ## Bảng "chỗ vá → đột biến" (`viec/KH-NHAP-PHONG-2/dot_bien_tay.js`, việc chỉ đổi `src/` → đột biến tay như KH-VI-2)
 | Chỗ vá | Đột biến | Kết quả |
 |---|---|---|
-| `theoDoiKhungNhin` gọi `khoaTuPhongIOS` lúc mở App | BV-BO-DONG-THEM-MAXIMUM-SCALE | bắt (37 · 3) |
-| `khoaTuPhongIOS` chỉ trên iOS | VS-DAT-CA-TREN-ANDROID | bắt (34 · 6) |
+| `theoDoiKhungNhin` gọi `khoaTuPhongIOS` lúc mở App | BV-BO-DONG-THEM-MAXIMUM-SCALE | bắt (41 · 3) |
+| `khoaTuPhongIOS` chỉ trên iOS | VS-DAT-CA-TREN-ANDROID | bắt (38 · 6) |
 | `chuanLaiKhungNhin` không trả gốc trên iOS | BV-CHUAN-LAI-LOC-MAT-BAN-CO-DINH | bắt (40 · 4) |
 | `laMayIOS` nhận iPadOS | VS-NHAN-NHAM-IPADOS | bắt (38 · 6) |
 | `laMayIOS` không nhận Mac thật | VS-MAC-THAT-LA-IOS | bắt (42 · 2) |
@@ -93,7 +93,7 @@ Tiện ích theomua / ngayle / saptoi / chuky: không có ô nhập (mở tuyế
 - **Khung App iPhone và Zalo / Facebook trên iPhone có thể MẤT chụm phóng** (agent soát nêu; máy không thử được). Safari bỏ qua `maximum-scale` với thao tác chụm (nên phiếu nói "vẫn chụm phóng được"),
   nhưng khung App iPhone (Capacitor), trình duyệt trong Zalo / Facebook / Messenger và Chrome / Firefox / Edge trên iPhone (đều có UA "iPhone" → `laMayIOS` đặt maximum-scale=1) là WKWebView — mặc định WKWebView TÔN TRỌNG `maximum-scale` (cài đặt `ignoresViewportScaleLimits` mặc định tắt) → ở đó
   chạm ô nhập hết tự phóng, nhưng khách cũng KHÔNG chụm phóng được (giống Android nếu đặt). Hợp đồng cầu nối (`thiet_ke/HOP_DONG_CAU_NOI_IOS.md`) không nói khung có bật cài đặt đó.
-  Máy làm ĐÚNG phiếu (A1 ghi rõ "khung App iPhone"); chủ quán chọn sau khi thử tay bước (4) dưới đây:
+  Máy làm ĐÚNG phiếu (A1 ghi rõ "khung App iPhone"); chủ quán chọn sau khi thử tay bước 2 (làm trong Safari, App iPhone, Zalo — mục Thử tay dưới đây):
   (a) giữ như bây giờ — hết tự phóng ở mọi nơi trên iPhone; trong App iPhone / Zalo không chụm phóng được;
   (b) như (a) + nhờ kho iPhone bật `ignoresViewportScaleLimits = true` cho khung App (khi đó App iPhone vẫn chụm phóng được; Zalo thì App không điều khiển được) — đề xuất của máy;
   (c) chỉ đặt trên Safari, bỏ khung App / Zalo / Chrome iOS (App iPhone sẽ còn tự phóng như lỗi chủ quán báo 06.12).
@@ -179,7 +179,200 @@ BÀI HỌC:
 
 ### Xử lý vòng 1
 - Lỗi 2 (ghi lại y hệt trên iOS) → SỬA trong Phạm vi: tạm ghi chuỗi khác (`…, minimum-scale=1`) rồi trả bản cố định; bài thêm ca "có ghi chuỗi KHÁC" (máy giả + Chromium); bài bắt thêm lỗi dính `minimum-scale` của bản sửa giữa chừng → `boGioiHan` lọc cả hai. Đột biến +2.
-- Lỗi 1 (WKWebView) → `## Câu hỏi` (phiếu chốt A1 gồm khung App; chủ quán chọn sau thử tay bước 4).
+- Lỗi 1 (WKWebView) → `## Câu hỏi` (phiếu chốt A1 gồm khung App; chủ quán chọn sau thử tay bước 2 trong Safari / App iPhone / Zalo).
 - Lỗi 3 (quy tắc iOS 3 chỗ) → `## Phát hiện` (caiApp.js ngoài Phạm vi).
 - K3 / HEAD ĐÃ KIỂM / thử tay / bước Giỏ hàng → ghi trong tệp này.
 - Đơn giản: bỏ `return !!the`; sửa nhãn ca Windows / Mac. Giữ: `trongAppIphone()` đọc `window` toàn cục (hàm của `iphone.js`, không sửa ngoài Phạm vi); thư mục tạm của đột biến (cùng khuôn KH-VI-2, chỉ ở /tmp).
+
+## Soát độc lập — vòng 2 (agent soát, chép nguyên)
+```
+KHÔNG ĐẠT (chỉ vì K3 chưa ghi. Phiên chính đang chạy và sẽ ghi K3 sau, nên nếu K3 xanh và có dòng HEAD ĐÃ KIỂM thì việc này thành ĐẠT có điều kiện, kèm các sửa nhẹ dưới đây. Không tìm thấy lỗi nặng trong code.)
+
+LỖI TÌM ĐƯỢC:
+- Chú thích trong code còn ghi một câu mà vòng 1 đã thừa nhận là sai với WKWebView (khuôn K1, nhẹ):
+  - src/khungNhin.js:21-22 ghi "khách vẫn chụm phóng được (iOS bỏ qua maximum-scale…)", không có điều kiện gì.
+  - Cùng ý đó ở src/khungNhin.js:31 và cong_cu/thu_KHNHAP2.js:3.
+  - Trong khi đó trang_thai.md:89-91 (## Câu hỏi) đã nhận câu này chỉ đúng với Safari. mayIOS (khungNhin.js:18) cố ý gồm cả khung App và Zalo.
+  - Cách sửa: ghi "Safari" và trỏ tới Câu hỏi.
+- src/khungNhin.js:42 vẫn ghi "nội dung đã LỌC maximum-scale", nhưng boGioiHan (dòng 19) nay lọc cả minimum-scale. Chú thích cũ (K1, rất nhẹ).
+- Câu hỏi WKWebView (trang_thai.md:89-95) và bước thử tay 4 (dòng 104) bỏ sót một luồng cùng khuôn (K4/K5):
+  - Chrome, Firefox, Edge trên iPhone (CriOS/FxiOS/EdgiOS, đã được nhận riêng là 'ios-khac' ở src/caiApp.js:24) cũng là WKWebView.
+  - Facebook và Messenger được nêu trong Câu hỏi nhưng không có bước thử tay.
+  - Tất cả đều có UA "iPhone", nên laMayIOS (khungNhin.js:16) đặt maximum-scale=1 cho chúng. Chụm phóng ở đó cũng chưa biết còn hay mất.
+  - Nên thêm vào Câu hỏi và bước 4 (gộp lại để giữ 1–3 thao tác).
+- Thử tay trong trang_thai.md:100-104 có 4 bước, trong khi LUAT §6.4 ghi "đúng 1–3 thao tác". Gộp bước 4 vào bước 1–2 (ghi "làm trong Safari, App iPhone, Zalo"). Nhẹ.
+- Bảng A3 (trang_thai.md:65-66) chưa đủ các ô ở màn Xe cộ (A3, nhẹ):
+  - Đã có XeCo.jsx:44-46, 99, 149.
+  - Còn thiếu XeCo.jsx:68, 72, 73 (hạng mục bảo dưỡng) và 102, 104, 105 (nhật ký: việc khác, phí, nơi).
+  - Phép kiểm tĩnh ở trang_thai.md:42-43 vẫn suy ra 16px cho các ô này. Nhưng phiếu A3 đòi "có số px từng ô", nên nên thêm dòng (ghi là "ô dò" hoặc "suy từ luật").
+
+NGHI NGỜ:
+- Cách xử lý lỗi 2 (tạm ghi `…, maximum-scale=1, minimum-scale=1` rồi 100 ms sau trả về bản cố định, khungNhin.js:43-46): logic đúng.
+  - Gọi nối hai lần vẫn đúng nhờ boGioiHan (dòng 19).
+  - Trên máy không phải iOS thì không bao giờ có minimum-scale.
+  - Trong WKWebView vốn tôn trọng giới hạn, tỉ lệ luôn là 1, nên nhánh đặt lại thẻ meta không chạy.
+  - Tác hại của minimum-scale=1 trong 100 ms: không thấy. Với width=device-width, bề rộng bố cục không đổi. Cùng lắm trang tính lại bố cục một lần.
+  - Việc Safari (vốn bỏ qua giới hạn tỉ lệ với thao tác người dùng) có thật sự thu về 1 khi đổi thẻ meta hay không thì không kiểm được. Điều này cũng đúng với cách cũ của KH-IOS-WEB-5 trên iOS ≥ 10. Thử tay bước 3 phủ chuyện này, và trang_thai.md:21 đã ghi rõ.
+- Hệ quả mới trên iOS Safari: sau khi vá, iOS không tự phóng nữa, nên tỉ lệ khác 1 chỉ còn do khách TỰ chụm. Vì vậy đường rời ô nhập (khungNhin.js:66-68, 76) giờ chỉ còn tác dụng xoá phóng CÓ CHỦ Ý của khách: khách chụm để đọc ô địa chỉ, gõ xong, sau 300 ms màn bật về. Phiếu dặn "giữ làm lớp dự phòng" nên đây không phải lỗi. Nên ghi Phát hiện để chủ quán biết sau thử tay K4.
+- Lỗi 1, chuyển thành Câu hỏi: hợp lý, vì phiếu A1 ghi rõ "khung App iPhone" và máy không thử được. Câu "mặc định WKWebView tôn trọng maximum-scale (ignoresViewportScaleLimits = false)" là tài liệu Apple, kho không có nguồn. grep `ignoresViewport|zoom|scale|WKWebView` trong thiet_ke/HOP_DONG_CAU_NOI_IOS.md cho 0 dòng, khớp với lời trang_thai. Tôi không xác minh được Capacitor hay Zalo có bật cài đặt đó không.
+- Lỗi 3, chuyển thành Phát hiện: hợp lý.
+  - caiApp.js nằm ngoài Phạm vi.
+  - loaiMay xét 'trinh-duyet-nho' trước iOS (caiApp.js:21-22) nên không dùng lại được.
+  - laKhungIphone (caiApp.js:32-35) cũng không dùng thay được.
+
+NGHIỆM THU: 6/8 mục có bằng chứng · mục thiếu: K3 (phiên chính đang chạy, ghi sau), K4 (thử tay chủ quán, chờ).
+- A1 — thu_KHNHAP2.js:49-104 (máy giả) và :146-148 (Chromium iPhone + iPadOS). Tôi chạy: 44 đạt · 0 hỏng có Chromium; 30 · 0 với KHONG_TRINH_DUYET=1. Chỉ kiểm chuỗi trong thẻ meta, không kiểm phóng thật.
+- A2 — thu_KHNHAP2.js:68-77, 82-88 (Android), 105-108, 150-151. Tôi chạy lại thu_KHNHAP1: 28 · 0. thu_KHIOSWEB5 tôi không tự chạy; trang_thai.md:98 ghi 337 · 0.
+- A3 — trang_thai.md:40-74 (thiếu vài ô Xe cộ, xem trên).
+- A4 — thu_KHNHAP2.js:111-114, xanh.
+- K1 — tôi chạy trên cây gốc (/tmp/claude-0/s/838305370037/scratchpad/cay_goc, src/khungNhin.js giống `git show 9b1f494^`, bài thử giống hệt bản HEAD theo `diff -q`): 3 đạt · 3 hỏng, khớp bang_chung_do.txt:5-17.
+  - Ca đỏ có ca hành vi, không chỉ ca "có hàm": dòng 10, theoDoiKhungNhin trên iPhone mà meta chưa có maximum-scale.
+  - Bài kiểm sự VẮNG mặt mẫu nguy hiểm: Android / Windows / Mac / Capacitor Android không bị ghi (thu_KHNHAP2.js:71, 76). maximum-scale không nhân đôi (dòng 40-41, coDinh). Mọi lần ghi trên iOS đều còn maximum-scale=1 (dòng 98). Có ghi chuỗi KHÁC bản cố định (dòng 99-100).
+  - Điểm yếu nhỏ: ca "chuỗi KHÁC" chỉ so `!==`, nên một đột biến ghi thêm dấu cách vẫn lọt.
+- K2 — tôi chạy `node viec/KH-NHAP-PHONG-2/dot_bien_tay.js`: đối chứng xanh 30 · 0, bắt cả 9/9 đột biến (phiếu đòi ≥ 4).
+- K3 — THIẾU, đúng như dự kiến.
+  - Cổng tĩnh: `node tu_chay/cong.js tinh . 9b1f494^ HEAD viec/KH-NHAP-PHONG-2` → chỉ đỏ một lý do "[A19] thiếu HEAD ĐÃ KIỂM".
+  - Tôi đã chạy `node kiem_tra_truoc_khi_giao.js --day-du` nhưng nó bị DỪNG khi hết hạn chạy nền 10 phút, không có kết quả. Lúc đó npm test của phiên chính chạy song song, nên hai lần dựng có thể tranh nhau. Tôi không chạy lại. Cây vẫn sạch (`git status` rỗng).
+  - Phiên chính phải ghi kết quả npm test, --day-du, cổng chay và HEAD ĐÃ KIỂM.
+- K4 — chờ chủ quán (trang_thai.md:100-104).
+
+Trả lời 8 mục:
+1. K3 bài thử: có giá trị, đỏ trên gốc (chi tiết ở dòng K1 trên).
+2. K4 đường song song:
+   - grep `viewport|maximum-scale|minimum-scale|user-scalable|visualViewport|iPhone\|iPad|Macintosh|maxTouchPoints` trong src/, index.html, public/.
+   - Chỗ GHI thẻ meta viewport: chỉ src/khungNhin.js:25 và :45-46, cả hai đã xử lý. index.html:5 giữ nguyên.
+   - QuanTri.jsx:204 và KiemKhop.jsx:27 chỉ thêm meta robots, không liên quan.
+   - visualViewport chỉ ở khungNhin.js:35.
+   - Ba sự kiện visibilitychange, pageshow, focusout đều đi qua chuanLaiKhungNhin (khungNhin.js:73-76), một chỗ sửa phủ cả ba.
+   - Quy tắc nhận iOS theo UA: 3 chỗ có cùng biểu thức (khungNhin.js:16, caiApp.js:23, caiApp.js:34) và 2 chỗ chỉ đọc maxTouchPoints (caiApp.js:100, TaiApp.jsx:41). Đã ghi Phát hiện.
+3. K5 chặn nhầm:
+   - Android, máy tính, Mac thật (maxTouchPoints 0), Capacitor Android, không có navigator: thẻ meta không đổi.
+   - iPhone, iPad, iPod, iPadOS: có maximum-scale=1.
+   - Khung App iPhone, Zalo, Facebook, Chrome iOS: có thể mất chụm phóng (Câu hỏi; còn thiếu Chrome iOS).
+   - Gọi nối visibilitychange + pageshow + focusout: hai hẹn giờ đều trả về bản cố định. Bản tạm không dính lại, nhờ boGioiHan, và đã có đột biến kiểm.
+   - minimum-scale=1 tạm 100 ms: không thấy tác hại (xem Nghi ngờ).
+4. K1: các trích dẫn trong ke_hoach.md và bang_chung_do.txt khớp code.
+   - "Bản vá ĐẦU (8014869)" là commit trang_thai; code của bản vá đầu ở c77c41d, nhưng cây tại 8014869 chứa đúng code đó, nên chấp nhận được.
+   - Chỗ chưa đúng: các chú thích nêu ở LỖI.
+5. Tiền: không đụng. Thay đổi trong src/ chỉ có khungNhin.js; grep các từ tiền, điểm, ví, /api/kh trong phần thêm vào cho 0 dòng.
+6. P1 dist: `.gitignore:2 dist/`, `git ls-files dist` rỗng, không commit dist. Không cần dựng lại để commit; --day-du tự dựng thử.
+7. Nghiệm thu: xem dòng NGHIỆM THU.
+8. Đơn giản:
+   - Code gọn: khoảng 20 dòng, một tệp, đúng Phạm vi.
+   - Gộp bước thử tay 4 vào 1–2.
+   - Sửa 3 chú thích cũ.
+   - dot_bien_tay.js:11 tạo thư mục tạm bằng mkdtemp mà không dọn (vòng 1 đã nêu, giữ lại có lý do; chấp nhận).
+
+CHƯA SOÁT ĐƯỢC:
+- Hành vi thật trên iPhone: còn tự phóng hay không; trong Safari, App iPhone, Zalo, Chrome iOS còn chụm phóng được không; minimum-scale tạm có thu màn về 1 không.
+- Kết quả --day-du (bị dừng vì hết giờ).
+- thu_KHIOSWEB5 (tôi không chạy lại).
+- Bảng A3 (công cụ quét ở nháp, tôi không chạy lại).
+- Cổng trên GitHub.
+
+BÀI HỌC:
+- NGUYÊN TẮC: khi đã thừa nhận một khẳng định là sai hoặc có điều kiện (đưa vào Câu hỏi), phải sửa luôn chú thích trong code và bài thử nói khẳng định đó. Không để code nói một đằng, trang_thai nói một nẻo.
+- NGUYÊN TẮC: nhận máy theo UA "iPhone" là gồm MỌI WebView trên iPhone (Safari, Chrome/Firefox/Edge iOS, Zalo, Facebook, khung App). Câu hỏi và bước thử tay phải liệt kê đủ các luồng này.
+- KHOÁ (đề xuất lại từ vòng 1): phép kiểm tĩnh chặn biểu thức `iPhone|iPad|iPod` xuất hiện ở hơn một tệp trong src/.
+```
+
+### Xử lý vòng 2
+- Chú thích `src/khungNhin.js` (Safari / WKWebView + trỏ Câu hỏi; lọc max/min) và đầu `cong_cu/thu_KHNHAP2.js` → sửa (chỉ chú thích; bài chạy lại trên gốc 3 · 3 hỏng, vá 30 · 0 — `bang_chung_do.txt`).
+- Câu hỏi thêm Chrome / Firefox / Edge iOS, Facebook / Messenger; thử tay gộp còn 3 bước (làm trong Safari, App iPhone, Zalo); bảng A3 thêm 6 ô Xe cộ; Phát hiện "đường rời ô nhập thu cả phóng có chủ ý trên iOS".
+- Điểm yếu nhỏ "chuỗi KHÁC chỉ so !==": giữ (đột biến chỉ thêm dấu cách không phải lỗi có thật; ca đã bắt BV-IOS-GHI-LAI-Y-HET).
+- K3: chạy ở HEAD sau sửa (xem mục K3).
+
+## Soát độc lập — vòng 3 (agent soát, chép nguyên)
+```
+ĐẠT. Code và bài thử đúng. Còn 3 lỗi chữ trong giấy tờ, không đụng code. Nên sửa cùng lúc ghi K3 và dòng HEAD ĐÃ KIỂM vào trang_thai.md, không phải chạy lại bài.
+
+LỖI TÌM ĐƯỢC:
+- viec/KH-NHAP-PHONG-2/trang_thai.md:96 (và :182) — Mục Câu hỏi bảo chủ quán "chọn sau khi thử tay bước (4) dưới đây". Nhưng mục Thử tay nay chỉ còn 3 bước, vì vòng 2 rút xuống theo luật 1–3. Bước (4) không có, chủ quán sẽ đi tìm. Việc thử WKWebView thật ra nằm ở câu dẫn ("Làm trong Safari, App iPhone và Zalo… nơi nào chụm phóng KHÔNG được thì ghi lại") cộng với bước 2. Sửa thành "sau khi thử tay bước 2 (trong Safari, App iPhone, Zalo)". — K1
+- viec/KH-NHAP-PHONG-2/trang_thai.md:27-28 — Bảng "chỗ vá → đột biến" ghi BV-BO-DONG-THEM-MAXIMUM-SCALE "37 · 3" và VS-DAT-CA-TREN-ANDROID "34 · 6". Hai số này của bản bài cũ (40 ca). bang_chung_do.txt ghi 41 · 3 và 38 · 6 (tổng 44), khớp đối chứng 44 · 0. Bảy dòng còn lại đã khớp. — K1, số cũ
+- viec/KH-NHAP-PHONG-2/ke_hoach.md:39 — Vẫn còn câu "iOS vẫn chụm phóng (Apple bỏ qua maximum-scale với thao tác người dùng)" không nói điều kiện. Vòng 1 đã nêu đúng dòng này. Vòng 2 đã sửa ở khungNhin.js:21-23 và thu_KHNHAP2.js:3, nhưng bỏ sót ke_hoach.md. Chỉ đúng với Safari; WKWebView xem mục Câu hỏi. — K1, nhẹ (tệp kế hoạch)
+
+NGHI NGỜ:
+- src/khungNhin.js:49-50 — Chú thích của `sauKhiRoiO` vẫn tả lý do cũ: "iPhone tự phóng khi chạm ô < 16px… KHÔNG tự thu lại". Đây là lịch sử của KH-NHAP-PHONG-1 nên không sai. Nhưng sau việc này, trên iOS đường đó chỉ còn thu phóng do khách tự chụm. Ý này đã ghi ở Phát hiện, chú thích code thì chưa. Không bắt buộc sửa.
+- Có chuẩn lại thật trên iOS hay không vẫn chưa ai chứng minh: ghi tạm `…, maximum-scale=1, minimum-scale=1` rồi trả về bản cố định. Bài thử chỉ so chuỗi thẻ meta. Đã đưa vào thử tay bước 3, nên hợp lệ.
+- Tôi tự lần qua đường gọi nối nhau (visibilitychange + pageshow trong 100 ms): lần ghi thứ hai trùng chuỗi đang có, cả hai hẹn giờ đều trả về `tam`, không dính `minimum-scale`. Đúng như ca thu_KHNHAP2.js:85-90.
+
+Kết quả soát theo 8 mục:
+1. K3, bài thử có giá trị: có.
+   - Chạy bài cuối trên cây gốc (/tmp/claude-0/s/838305370037/scratchpad/cay_goc; đã kiểm src/khungNhin.js trùng `git show 9b1f494` và bài trùng HEAD) với `KHONG_TRINH_DUYET=1` → 3 đạt · 3 hỏng, đúng 3 dòng ✗ trong bang_chung_do.txt.
+   - Có một ca đỏ về hành vi: [iPhone] mở App → meta chưa có maximum-scale.
+   - Trên code đã vá: 30 · 0 khi không có trình duyệt, 44 · 0 khi có Chromium.
+   - Dòng `SỐ CA … 30` đúng với số GitHub đếm.
+   - dot_bien_tay.js khi không có trình duyệt: đối chứng xanh 30 · 0, bắt đủ 9/9 đột biến.
+2. K4, đường song song: grep `viewport|maximum-scale|minimum-scale|visualViewport` trong src/ và index.html. Chỉ khungNhin.js và index.html:5 đụng thẻ meta. Cả ba đường (visibilitychange, pageshow, focusout) đều đi qua `chuanLaiKhungNhin`. Cách nhận máy iOS bị chép ở caiApp.js:23 và :34; đã ghi Phát hiện vì ngoài Phạm vi.
+3. K5, chặn nhầm: Android, Windows, Mac thật, khung Capacitor Android và trường hợp không có navigator đều không đụng thẻ meta (bài kiểm). thu_KHNHAP1 28 · 0, thu_KHIOSWEB5 31 · 0 (không trình duyệt), không sửa bài cũ. Chuyện WKWebView mất chụm phóng đã ghi ở Câu hỏi.
+4. K1: các sửa vòng 2 đã đúng.
+   - khungNhin.js:21-23 và 32-33 nói Safari / WKWebView, và nói lọc cả max lẫn min ở dòng 43.
+   - thu_KHNHAP2.js:3 đã sửa.
+   - Câu hỏi có đủ Zalo / Facebook / Messenger, Chrome / Firefox / Edge trên iPhone, và khớp chú thích code.
+   - Bảng A3 có XeCo.jsx:68,72,73,102,104,105 (tệp ở src/components/XeCo.jsx); tôi đã soát grep từng dòng.
+   - Lớp CSS dẫn trong A3 đúng: giaoDien.css:141 (1,1,1), tien_ich.css:27 `.tl-in` 14px, demo_1.css:373 và :399.
+   - Phát hiện "đường rời ô nhập thu cả phóng có chủ ý" đã có.
+   - Còn sai: 3 lỗi chữ ở trên.
+5. Tiền: không đụng. Diff chỉ có khungNhin.js, bài thử và giấy tờ việc.
+6. dist: không commit (`git diff --name-only | grep dist/` → 0), cây sạch.
+7. Nghiệm thu: xem dòng NGHIỆM THU.
+8. Đơn giản: code khoảng 20 dòng trong 1 tệp, đúng Phạm vi, không thấy cách gọn hơn.
+
+NGHIỆM THU:    7/8 mục có bằng chứng.
+- A1, A2, A4: thu_KHNHAP2, tôi chạy lại 44 · 0.
+- A3: bảng ở trang_thai.md. Công cụ đo ở nháp nên tôi không chạy lại, chỉ kiểm từng dòng bằng grep và đọc CSS.
+- K1: tôi tái hiện được trên gốc.
+- K2: 9/9 bị bắt.
+- K3: theo kết quả --day-du 106 · 0 phiên chính báo, cộng cổng chay sẽ ghi. Lưu ý: ở HEAD 0f4fb38, trang_thai.md chưa có mục K3 và dòng HEAD ĐÃ KIỂM. Cổng `tinh` hiện chỉ đỏ A19 (tôi đã chạy).
+- Mục thiếu: K4 (chủ quán thử tay, đang chờ, hợp lệ).
+
+CHƯA SOÁT ĐƯỢC:
+- Hành vi thật trên iPhone: Safari, khung App, Zalo, Chrome iOS (tự phóng, chụm phóng, thu lại khi mở lại).
+- Chạy lại công cụ đo A3 (không có trong kho).
+- dot_bien_tay.js `--trinh-duyet` (tôi chỉ chạy bản không trình duyệt).
+- Cổng chay và cổng trên GitHub (theo lệnh, không chạy).
+
+BÀI HỌC:
+- Bớt hay đánh số lại các bước thử tay thì phải grep mọi chỗ trỏ tới số bước ("bước (n)") trong trang_thai.md, ke_hoach.md và Câu hỏi.
+- Sửa một khẳng định theo lời soát thì grep câu đó ở MỌI tệp của việc (code, bài thử, ke_hoach, trang_thai), không chỉ sửa ở tệp người soát dẫn.
+- Bảng số đột biến trong trang_thai.md nên chép từ đầu ra của lần chạy cuối (bang_chung_do.txt), không giữ số của bản bài cũ.
+```
+
+### Xử lý vòng 3
+- Ba lỗi chữ đã sửa: Câu hỏi trỏ "bước 2 (Safari, App iPhone, Zalo)" (cả dòng Xử lý vòng 1); bảng đột biến 41 · 3 / 38 · 6; `ke_hoach.md` câu chụm phóng nói rõ Safari / WKWebView.
+- Chú thích `sauKhiRoiO` (nghi ngờ, không bắt buộc): giữ — đổi `src/` thì phải chạy lại toàn bộ kiểm; ý đã nằm ở Phát hiện.
+
+## K3 — kiểm (ở HEAD 0f4fb38; các commit sau chỉ đổi tệp trong viec/KH-NHAP-PHONG-2/)
+- `node kiem_tra_truoc_khi_giao.js --day-du` (gồm toàn bộ `npm test` + dựng app) ở 36d65b0 (commit đổi code cuối; 0f4fb38 chỉ thêm bang_chung_do) → **106 đạt · 0 hỏng**: K10 chữ cứng xanh, thu_KHNHAP1 28 · 0, thu_KHNHAP2 44 · 0, thu_KHIOSWEB5 337 · 0, vite build thành công, K2d xanh.
+- `node tu_chay/cong.js chay . 9b1f494^ HEAD viec/KH-NHAP-PHONG-2` lần 1 (CÓ trình duyệt — sai cách, phiếu dặn KHONG_TRINH_DUYET=1) → CỔNG ĐỎ 3 lý do: [A16] SỐ CA 30 ≠ 44 (đếm có Chromium);
+  [A13] thu_KHNAP1 127 · 1 (bài nạp ví chập chờn khi máy bận — chạy riêng ngay sau: 128 · 0; trong --day-du: 128 · 0; không liên quan khungNhin).
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 9b1f494^ HEAD viec/KH-NHAP-PHONG-2` (đúng như GitHub) → dòng cuối:
+
+✓ CỔNG CHẠY ĐẠT
+
+## Bài học
+| Sự cố | Ngăn | Lý do / đề xuất |
+|---|---|---|
+| Bản vá đầu: iOS ghi lại thẻ meta y hệt → lớp thu màn KH-IOS-WEB-5 mất tác dụng (soát vòng 1) | **KHOÁ** (đã làm, trong Phạm vi) | ca "có ghi chuỗi KHÁC bản cố định" trong `thu_KHNHAP2.js` (máy giả + Chromium) + đột biến `BV-IOS-GHI-LAI-Y-HET` |
+| Bản sửa giữa chừng dính `minimum-scale=1` khi hai lần gọi nối nhau (bài tự bắt) | **KHOÁ** (đã làm) | ca "mọi lần ghi … cuối cùng đúng bản cố định" + đột biến `VS-LOC-THIEU-MINIMUM-SCALE` |
+| Khẳng định "iOS vẫn chụm phóng" chỉ đúng Safari, không đúng WKWebView (khung App, Zalo, Chrome iOS) — vòng 1, rồi còn sót trong chú thích / kế hoạch ở vòng 2, 3 | **NGUYÊN TẮC** (ngoài Phạm vi → đề xuất) | `KHUON_LOI.md` mục mới K4-bis/K9: "Đã gây: KH-NHAP-PHONG-2 06.12 — coi Safari = mọi trình duyệt iPhone. Dấu hiệu: khẳng định hành vi trình duyệt / WebView không nguồn, không thử máy thật. Chặn: ghi rõ luồng (Safari / khung App / Zalo / Chrome iOS) + mỗi luồng một dòng thử tay; sửa khẳng định thì grep nó ở MỌI tệp của việc." Giữ ≤ 120 dòng: gộp vào K1 nếu cần. |
+| Quy tắc nhận máy iOS nay ở 3 chỗ (`khungNhin.js`, `caiApp.js:23`, `:34`) | **KHOÁ** (ngoài Phạm vi → đề xuất) | bộ kiểm `kiem_tra_truoc_khi_giao.js` thêm phép "biểu thức `iPhone\|iPad\|iPod` chỉ ở MỘT tệp `src/`"; ca đỏ = cây hiện tại (3 chỗ); việc sau gộp `caiApp.js` dùng `laMayIOS` |
+| Ô mã `.otp-in` 13.5px (demo 26px) vì `.pf-card input` đè | BỎ (không phải bài học quy trình) | đã ghi `## Phát hiện` để chủ quán mở việc CSS |
+| Chạy cổng `chay` có trình duyệt → A16 đỏ (đếm 44 thay 30) | **BỎ** | CLAUDE.md §9 + phiếu K3 đã dặn KHONG_TRINH_DUYET=1; lỗi tay một lần |
+| Người gác chặn: B-PHANTICH ×3 (nối lệnh sau `node <script>`), B-CHUONGTRINH ×2 (xargs, until), B-CD-VITRI ×1 (cd giữa lệnh), SED-I ×1, B-BIMAT-CHU ×1 (chạy dot_bien_tay.js có `process.env` trước khi commit) | **BỎ** | luật đã ghi trong skill `/lam-viec`; làm lại đúng dạng ngay |
+| `npm test` tiền cảnh quá 600 s bị đẩy nền, chạy trên bản cũ → phải chạy lại | **BỎ** | thao tác; dùng `--day-du` chạy nền một lần ở HEAD cuối |
+| Bảng đột biến / số bước thử tay lệch sau khi sửa (soát vòng 3) | gộp vào NGUYÊN TẮC trên | "chép số từ lần chạy cuối; đổi số bước thì grep mọi chỗ trỏ tới" |
+Dọn: không có lời dặn nào trong `KHUON_LOI.md` / `CLAUDE.md` vừa có phép kiểm làm thay.
+
+## Báo cáo 7 mục
+- **VIỆC:** KH-NHAP-PHONG-2 — iPhone chạm ô nhập không tự phóng màn; không đổi cỡ chữ demo.
+- **ĐÃ SỬA:** `src/khungNhin.js` (~25 dòng): `laMayIOS`, `khoaTuPhongIOS` (máy iOS luôn có `maximum-scale=1`, gọi từ `theoDoiKhungNhin` lúc mở App), `chuanLaiKhungNhin` trên iOS không gỡ bản cố định và tạm ghi chuỗi khác để chuẩn lại; Android / máy tính như cũ. `index.html`, CSS, `main.jsx` không đổi.
+- **BÀI THỬ:** `cong_cu/thu_KHNHAP2.js` mới — gốc 3 · 3 hỏng (7 hỏng có Chromium), vá 30 · 0 (44 · 0 có Chromium); SỐ CA 30. Đột biến tay 9/9 bị bắt. Bài cũ thu_KHNHAP1 / thu_KHIOSWEB5 / thu_KHCAI1 xanh, không sửa. `--day-du` 106 · 0; ✓ CỔNG CHẠY ĐẠT.
+- **ĐÃ RÀ K4:** chỗ ghi thẻ meta chỉ `khungNhin.js` (+ `index.html:5` không đổi); 3 đường visibilitychange / pageshow / focusout cùng qua `chuanLaiKhungNhin`. Quy tắc nhận iOS lặp ở `caiApp.js:23, :34` → Phát hiện. Rà MỌI ô nhập (A3): tất cả 16px trừ ô mã `.otp-in` 13.5px → Phát hiện.
+- **CHƯA KIỂM:** hành vi thật trên iPhone (máy không có WebKit / iOS): còn tự phóng không, chụm phóng còn được không (đặc biệt App iPhone, Zalo, Chrome iOS — `## Câu hỏi`), đang phóng mở lại có thu về không. Chủ quán thử tay 3 bước ở mục Thử tay.
+- **GIT:** nhánh `viec/KH-NHAP-PHONG-2`, mốc `9b1f494` (PHIEU); các commit KH-NHAP-PHONG-2 từ `19e4daf` tới HEAD; đã push. Không merge, không PR.
+- **BÀI HỌC:** xem mục Bài học — 2 KHOÁ đã làm trong bài thử; 1 NGUYÊN TẮC (Safari ≠ WKWebView, grep khẳng định ở mọi tệp) và 1 KHOÁ (quy tắc iOS một tệp) đề xuất cho chat soát vì ngoài Phạm vi.
+
+Nghiệm thu từng mục: A1 ✓ (thu_KHNHAP2 ca iPhone / iPad / iPadOS / khung App + Chromium iPhone, iPadOS) · A2 ✓ (ca Android / Windows / Mac / Capacitor Android + Chromium Android; thu_KHNHAP1 28 · 0, thu_KHIOSWEB5 337 · 0) · A3 ✓ (bảng rà ô nhập ở trên, 390 px, số px từng ô) · A4 ✓ (ca A4 đọc index.html) · K1 ✓ (bang_chung_do.txt) · K2 ✓ (9 đột biến ≥ 4, đủ 4 loại phiếu đòi) · K3 ✓ (--day-du 106 · 0, cổng chay ĐẠT, HEAD ĐÃ KIỂM dưới đây) · K4 ⏳ chờ chủ quán thử tay.
+
+HEAD ĐÃ KIỂM: 0f4fb38
