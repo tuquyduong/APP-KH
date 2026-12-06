@@ -20,7 +20,9 @@ fs.symlinkSync(path.join(GOC, 'node_modules'), path.join(NHAP, 'node_modules'));
 const DD = 'src/datDon.js', T = 'src/pages/ThanhToan.jsx', GH = 'src/pages/GioHang.jsx', TD = 'src/pages/TheoDoiDon.jsx', DJ = 'src/pages/Don.jsx', V = 'src/noiDung/nd/viTien.js', M = 'src/noiDung/manNhom.js';
 const DS = [
   // 4 đột biến phiếu K2
-  ['VS-HIEN-KHI-TRA-QR', [[T, "hienQua={cachTra !== 'qr'}", 'hienQua={true}']]],
+  ['VS-HIEN-KHI-TRA-QR', [[T, 'hienQua={traBangTaiKhoan(dungVi, soDu)}', 'hienQua={true}']]],
+  ['VS-TRA-BANG-TAI-KHOAN-BO-SO-DU', [[DD, '!!dungVi && Number.isFinite(soDu) && soDu > 0', '!!dungVi']]],
+  ['VS-HIEN-QUA-THEO-BAO-GIA', [[T, 'hienQua={traBangTaiKhoan(dungVi, soDu)}', "hienQua={cachTra !== 'qr'}"]]], // chỉ bắt bằng đọc nguồn (hành vi y hệt khi có báo giá — không dựng được trạng thái "tính lại" ở bản dựng thử)
   ['VS-TRU-THEM-VAO-TONG', [[DD, 'tong: r.tong,\n    quaDung', 'tong: r.tong - docSoQua(r.qua_chao_mung_dung_duoc),\n    quaDung']]],
   ['VS-HIEN-KHI-0', [[DD, 'export const docSoQua = (n) => (Number.isInteger(n) && n > 0 ? n : 0);', 'export const docSoQua = (n) => (Number.isInteger(n) ? n : 0);'], [TD, 'don.traQua > 0 &&', 'don.traQua >= 0 &&'], [GH, 'hienQua && bg.quaDung > 0 &&', 'hienQua && bg.quaDung >= 0 &&']]],
   ['BV-BO-DONG-O-CHI-TIET-DON', [[DJ, "so > 0 && ndHien('hien.don.qua') ?", 'false ?']]],
@@ -31,7 +33,8 @@ const DS = [
   ['BV-BO-CONG-TAC-O-CHI-TIET-DON', [[DJ, "so > 0 && ndHien('hien.don.qua') ?", 'so > 0 ?']]],
   ['BV-BO-CONG-TAC-O-THEO-DOI-DON', [[TD, "don.traQua > 0 && ndHien('hien.don.qua') &&", 'don.traQua > 0 &&']]],
   ['BV-BO-CONG-TAC-O-THANH-TOAN', [[GH, "bg.quaDung > 0 && ndHien('hien.don.qua') &&", 'bg.quaDung > 0 &&']]],
-  ['VS-GIO-HANG-HIEN-DONG-QUA', [[T, "hienQua={cachTra !== 'qr'}", 'hienQua={true}'], [GH, '<BangTien bg={bg} loi={loi} bgCu={bgCu} dangTinh={dangTinh} />', '<BangTien bg={bg} loi={loi} bgCu={bgCu} dangTinh={dangTinh} hienQua />']]],
+  ['VS-GIO-HANG-TRUYEN-HIENQUA', [[GH, '<BangTien bg={bg} loi={loi} bgCu={bgCu} dangTinh={dangTinh} />', '<BangTien bg={bg} loi={loi} bgCu={bgCu} dangTinh={dangTinh} hienQua />']]],
+  ['VS-GIO-HANG-MAC-DINH-HIEN-QUA', [[GH, 'phiChu, hienQua })', 'phiChu, hienQua = true })']]],
   ['VS-DOC-CHUOI-THANH-SO', [[DD, 'Number.isInteger(n) && n > 0 ? n : 0', 'Number(n) > 0 ? Number(n) : 0']]],
   ['VS-DOC-SO-LE', [[DD, 'Number.isInteger(n) && n > 0 ? n : 0', 'Number.isFinite(n) && n > 0 ? n : 0']]],
   ['VS-DON-DOC-TRUONG-SAI-TEN', [[DD, 'traQua: docSoQua(d.tra_qua_chao_mung)', 'traQua: docSoQua(d.qua_chao_mung_dung_duoc)']]],

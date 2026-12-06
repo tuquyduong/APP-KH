@@ -46,6 +46,9 @@ const LA = [null, undefined, '20000', -5000, 2000.5, NaN, Infinity, {}, [], true
     const tongDn = D.docDon && D.docDon({ don: { ma: 'D1', tong: 60000, mon: [], tra_qua_chao_mung: 20000 } });
     k('A3 `tong` KHÔNG đổi khi có quà ở docBaoGia / docDatDon / docDon (App không tự trừ)', !!tongBg && !!tongDd && !!tongDn && tongBg.tong === 60000 && tongBg.tamTinh === 60000 && tongDd.tong === 60000 && tongDd.conLai === 40000 && tongDn.tong === 60000,
       JSON.stringify([tongBg && tongBg.tong, tongDd && tongDd.tong, tongDn && tongDn.tong]));
+    const tb = D.traBangTaiKhoan;
+    k('A2 traBangTaiKhoan: ví bật + số dư > 0 → có; ví tắt / số dư 0 / thiếu / chuỗi / NaN → không (không đọc báo giá)', typeof tb === 'function' && tb(true, 20000) === true && tb(true, 1) === true && tb(false, 180600) === false && tb(true, 0) === false && tb(true, null) === false && tb(true, undefined) === false && tb(true, '20000') === false && tb(true, NaN) === false && tb(true, -5) === false,
+      typeof tb === 'function' ? JSON.stringify([tb(true, 20000), tb(false, 180600), tb(true, 0), tb(true, null), tb(true, '20000'), tb(true, NaN)]) : 'chưa có hàm');
     const donJsx = doc('src/pages/Don.jsx');
     k('A1 Chi tiết đơn (đọc thô layChiTietDon) dùng docSoQua MỘT lần, không đọc trường thô ở chỗ khác — không chép quy tắc', /so=\{docSoQua\(don\.tra_qua_chao_mung\)\}/.test(donJsx) && (donJsx.match(/tra_qua_chao_mung/g) || []).length === 1);
   });
@@ -64,7 +67,7 @@ const LA = [null, undefined, '20000', -5000, 2000.5, NaN, Infinity, {}, [], true
     k('A5 mục mới tới được ở /admin: nhóm của chúng gắn vào Thanh toán, Theo dõi đơn, Chi tiết đơn (manNhom.js)', toi.length === 0, toi.join(','));
     const gh = doc('src/pages/GioHang.jsx'), tt = doc('src/pages/ThanhToan.jsx'), td = doc('src/pages/TheoDoiDon.jsx'), dj = doc('src/pages/Don.jsx');
     k('A5 ba màn đọc chữ qua danh mục (tt.qua.tra trong BangTien, vt.qua.daTra) + công tắc hien.don.qua, không viết thẳng', /tt\.qua\.tra/.test(gh) && /vt\.qua\.daTra/.test(td) && /vt\.qua\.daTra/.test(dj) && [gh, td, dj].every((s) => /hien\.don\.qua/.test(s)));
-    k('A2 Thanh toán chỉ truyền hienQua khi KHÔNG trả QR (bản 3: dòng quà nằm TRONG BangTien); Giỏ hàng không truyền', /<BangTien[^>]*hienQua=\{cachTra !== 'qr'\}/.test(tt) && !/<BangTien[^>]*hienQua/.test(gh));
+    k('A2 Thanh toán chỉ truyền hienQua khi KHÔNG trả QR (bản 3: dòng quà nằm TRONG BangTien); Giỏ hàng không truyền', /<BangTien[^>]*hienQua=\{traBangTaiKhoan\(dungVi, soDu\)\}/.test(tt) && !/<BangTien[^>]*hienQua/.test(gh) && !/hienQua\s*=\s*(true|\{true\})/.test(gh));
     k('A5 không chữ "nợ" trong chữ mặc định mới', KHOA_MOI.every((x) => !/(^|[^\p{L}])nợ([^\p{L}]|$)/iu.test(String((theoKhoa.get(x) || {}).macDinh || ''))));
   });
 
@@ -210,6 +213,12 @@ async function trinhDuyet(pw) {
       k(`A2 qua_chao_mung_dung_duoc ${ten} + trả ví → KHÔNG dòng, không số bịa`, !(await co(t, DONG_TT)) && !/Quà chào mừng/.test(await chu(t, '#checkout')));
     });
   }
+
+  // Giỏ hàng cũng dùng BangTien nhưng KHÔNG truyền hienQua → báo giá có quà vẫn KHÔNG dòng quà (kể cả ví bật, số dư đủ)
+  them('A2 Giỏ hàng: không dòng quà', { vi: 180600, luu: BAT_VI }, async (t) => {
+    await mo(t, '/giohang'); const vebang = await doiChu(t, '#cart .bang-tien', /Tổng cộng\s*60\.000đ/); await t.waitForTimeout(500);
+    k('A2 Giỏ hàng: bảng tiền vẽ (Tổng cộng 60.000đ) VÀ không có dòng "Trả bằng Quà chào mừng"', vebang && !(await co(t, '[data-nd="tt.qua.tra"]')) && !/Quà chào mừng/.test(await chu(t, '#cart')), await chu(t, '#cart .bang-tien'));
+  });
 
   // ── A3 Xác nhận đơn (Theo dõi đơn) + Chi tiết đơn
   const MAN = [['Theo dõi đơn', (ma) => `/don/${ma}`, '#tracking'], ['Chi tiết đơn', (ma) => `/taikhoan/donhang/${ma}`, '#orderdetail']];
