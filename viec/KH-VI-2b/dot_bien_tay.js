@@ -17,19 +17,21 @@ const NHAP = fs.mkdtempSync(path.join(require('os').tmpdir(), 'dot-bien-kh-vi-2b
 for (const d of ['src', 'cong_cu', 'thiet_ke', 'public', 'package.json', 'index.html']) fs.cpSync(path.join(GOC, d), path.join(NHAP, d), { recursive: true });
 fs.symlinkSync(path.join(GOC, 'node_modules'), path.join(NHAP, 'node_modules'));
 
-const DD = 'src/datDon.js', T = 'src/pages/ThanhToan.jsx', TD = 'src/pages/TheoDoiDon.jsx', DJ = 'src/pages/Don.jsx', V = 'src/noiDung/nd/viTien.js', M = 'src/noiDung/manNhom.js';
+const DD = 'src/datDon.js', T = 'src/pages/ThanhToan.jsx', GH = 'src/pages/GioHang.jsx', TD = 'src/pages/TheoDoiDon.jsx', DJ = 'src/pages/Don.jsx', V = 'src/noiDung/nd/viTien.js', M = 'src/noiDung/manNhom.js';
 const DS = [
   // 4 đột biến phiếu K2
-  ['VS-HIEN-KHI-TRA-QR', [[T, "cachTra !== 'qr' && bg.quaDung > 0", 'bg.quaDung > 0']]],
+  ['VS-HIEN-KHI-TRA-QR', [[T, "hienQua={cachTra !== 'qr'}", 'hienQua={true}']]],
   ['VS-TRU-THEM-VAO-TONG', [[DD, 'tong: r.tong,\n    quaDung', 'tong: r.tong - docSoQua(r.qua_chao_mung_dung_duoc),\n    quaDung']]],
-  ['VS-HIEN-KHI-0', [[DD, 'export const docSoQua = (n) => (Number.isInteger(n) && n > 0 ? n : 0);', 'export const docSoQua = (n) => (Number.isInteger(n) ? n : 0);'], [TD, 'don.traQua > 0 &&', 'don.traQua >= 0 &&'], [T, 'bg.quaDung > 0 &&', 'bg.quaDung >= 0 &&']]],
+  ['VS-HIEN-KHI-0', [[DD, 'export const docSoQua = (n) => (Number.isInteger(n) && n > 0 ? n : 0);', 'export const docSoQua = (n) => (Number.isInteger(n) ? n : 0);'], [TD, 'don.traQua > 0 &&', 'don.traQua >= 0 &&'], [GH, 'hienQua && bg.quaDung > 0 &&', 'hienQua && bg.quaDung >= 0 &&']]],
   ['BV-BO-DONG-O-CHI-TIET-DON', [[DJ, "so > 0 && ndHien('hien.don.qua') ?", 'false ?']]],
   // thêm
   ['BV-BO-DONG-O-THEO-DOI-DON', [[TD, 'don.traQua > 0 && ndHien', 'false && ndHien']]],
-  ['BV-BO-DONG-O-THANH-TOAN', [[T, 'bg.quaDung > 0 && ndHien', 'false && ndHien']]],
+  ['BV-BO-DONG-O-THANH-TOAN', [[GH, 'hienQua && bg.quaDung > 0 && ndHien', 'false && ndHien']]],
+  ['VS-DONG-QUA-SAU-TONG-CONG', [[GH, 'hienQua && bg.quaDung > 0 && ndHien', 'false && ndHien'], [GH, '</span></div>\n        </>\n      ) : dangTinh', '</span></div>\n          {hienQua && bg.quaDung > 0 && <div className="summary-row discount"><Chu k="tt.qua.tra" /><span>−{dinhDangGia(bg.quaDung)}</span></div>}\n        </>\n      ) : dangTinh']]],
   ['BV-BO-CONG-TAC-O-CHI-TIET-DON', [[DJ, "so > 0 && ndHien('hien.don.qua') ?", 'so > 0 ?']]],
   ['BV-BO-CONG-TAC-O-THEO-DOI-DON', [[TD, "don.traQua > 0 && ndHien('hien.don.qua') &&", 'don.traQua > 0 &&']]],
-  ['BV-BO-CONG-TAC-O-THANH-TOAN', [[T, "bg.quaDung > 0 && ndHien('hien.don.qua') &&", 'bg.quaDung > 0 &&']]],
+  ['BV-BO-CONG-TAC-O-THANH-TOAN', [[GH, "bg.quaDung > 0 && ndHien('hien.don.qua') &&", 'bg.quaDung > 0 &&']]],
+  ['VS-GIO-HANG-HIEN-DONG-QUA', [[T, "hienQua={cachTra !== 'qr'}", 'hienQua={true}'], [GH, '<BangTien bg={bg} loi={loi} bgCu={bgCu} dangTinh={dangTinh} />', '<BangTien bg={bg} loi={loi} bgCu={bgCu} dangTinh={dangTinh} hienQua />']]],
   ['VS-DOC-CHUOI-THANH-SO', [[DD, 'Number.isInteger(n) && n > 0 ? n : 0', 'Number(n) > 0 ? Number(n) : 0']]],
   ['VS-DOC-SO-LE', [[DD, 'Number.isInteger(n) && n > 0 ? n : 0', 'Number.isFinite(n) && n > 0 ? n : 0']]],
   ['VS-DON-DOC-TRUONG-SAI-TEN', [[DD, 'traQua: docSoQua(d.tra_qua_chao_mung)', 'traQua: docSoQua(d.qua_chao_mung_dung_duoc)']]],
@@ -41,7 +43,7 @@ const DS = [
   ['VS-HIEN-THEO-BAO-GIA-DON', [[TD, "{don.traQua > 0 && ndHien('hien.don.qua') && <div className=\"card the-tong\"><div className=\"summary-row\"><Chu k=\"vt.qua.daTra\" /><span {...ndDau('td.tien')}>{dinhDangGia(don.traQua)}", "{don.tong > 0 && ndHien('hien.don.qua') && <div className=\"card the-tong\"><div className=\"summary-row\"><Chu k=\"vt.qua.daTra\" /><span {...ndDau('td.tien')}>{dinhDangGia(20000)}"]]],
   ['BV-BO-TO-HOA-DON-O-THEO-DOI-DON', [[TD, 'chaoMung || daNap ? null : docHoaDon(don).length > 0 ?', 'chaoMung || daNap ? null : false ?']]],
   ['BV-BO-TO-HOA-DON-O-CHI-TIET-DON', [[DJ, '{docHoaDon(don).length > 0 ? <HoaDonKhach', '{false ? <HoaDonKhach']]],
-  ['VS-HIEN-DAU-CONG', [[T, '−{dinhDangGia(bg.quaDung)}', '+{dinhDangGia(bg.quaDung)}']]],
+  ['VS-HIEN-DAU-CONG', [[GH, '−{dinhDangGia(bg.quaDung)}', '+{dinhDangGia(bg.quaDung)}']]],
   ['VS-LAY-SO-BAO-GIA-VE-DON', [[TD, 'dinhDangGia(don.traQua)', 'dinhDangGia(don.tong)']]],
 ];
 
