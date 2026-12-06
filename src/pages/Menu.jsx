@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { dinhDangNgay, dinhDangGia } from '../dinhDang.js';
 import { ngam } from '../api.js';
 import { slug } from '../duongDan.js';
-import { timMon, locTheoNhuCau, nhomTheoTen, khoaNhom, bieuTuongNhom, NHOM_MAC_DINH } from '../menuLoc.js';
+import { timMon, locTheoNhuCau, nhomTheoTen, khoaNhom, bieuTuongNhom, boNhomHetHang, NHOM_MAC_DINH } from '../menuLoc.js';
 import Man, { NutQR } from '../components/Man.jsx';
 import TrangTai from '../components/TrangTai.jsx';
 import MonO from '../components/MonO.jsx';
@@ -43,7 +43,7 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonMon, moQ
   const [mini, datMini] = useState(false);
   const oNhom = useRef(null);
   const luoi = useRef(null);
-  const ds = tai.dl ? tai.dl.data : [];
+  const ds = boNhomHetHang(tai.dl ? tai.dl.data : []); // nhóm không còn món bán → không ô, không khối (KH-MENU-DEU-1)
 
   useEffect(() => {
     const el = oNhom.current;
