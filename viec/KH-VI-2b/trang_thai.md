@@ -115,3 +115,12 @@ dẫn dòng sai; biến `don2` thừa; `traQua` của `docDatDon` không màn n�
    (f) **Câu hỏi 3: `tong` của báo giá đã trừ quà chưa** (phiếu nói đã trừ; hợp đồng / thư POS không ghi) + nút "Trừ ví {tong}" — chờ chat POS / chủ quán chốt khi thử tay với POS thật; (g) hết 3 vòng sửa: các sửa của vòng 3 kiểm bằng bài thử + `--day-du`, KHÔNG có soát độc lập vòng 4; (h) bài thử ~300 dòng, vượt ngân sách phiếu (~150) vì ca hành vi 3 màn + hồi quy soát. Thử tay (1–3 thao tác): đăng nhập tài khoản có Quà chào mừng → Thanh toán chọn trả bằng tài khoản → thấy dòng "Trả bằng Quà chào mừng −X"; đặt đơn → Theo dõi đơn thấy dòng sau khi POS trả số.
 6. **GIT:** nhánh `viec/KH-VI-2b`, đã push `origin/viec/KH-VI-2b`; không merge, không PR. Commit sửa vòng 1 `1657972`, vòng 2 `cfdf8aa`, bản 3 `1beca98` / `55db813`, vòng 3 `2e55e8e` / `bdc74af`; commit cuối chỉ đổi `viec/KH-VI-2b/**` (dòng `HEAD ĐÃ KIỂM`).
 7. **BÀI HỌC:** xem mục `## Bài học` trên.
+
+## Cổng `chay` (bước 11.4)
+Lệnh: `node tu_chay/cong.js chay . 5a30779 HEAD viec/KH-VI-2b` (mốc 5a30779 = HEAD lúc mở việc sau khi gộp main, để loại nhiễu A6 / A10 của các commit gộp từ main; mốc `4eda0f1^` ra hàng trăm dòng nhiễu).
+- Lần 1 (máy có Chromium, KHÔNG đặt `KHONG_TRINH_DUYET`, HEAD `c6b0a9a`): `✗ [A13] npm test đỏ`, `✗ [A13] --day-du đỏ` (cổng chỉ in 20 dòng cuối, không thấy bài hỏng; `npm test` riêng và `--day-du` riêng cùng mã đều XANH 93/0 và 96/0 — chưa tìm ra nguyên nhân, nghi bài có phần Chromium chạy trong bản sao sạch của cổng quá giờ / tranh CPU),
+  `✗ [A16] bang_chung_do.txt thiếu dòng "SỐ CA cong_cu/thu_KHVI2b.js: <N>"` (ghi sai tên bài — ĐÃ SỬA ở `d48e6c6`: dòng đúng khuôn `SỐ CA cong_cu/thu_KHVI2b.js: 20`).
+- Lần 2 (đúng điều kiện GitHub: `KHONG_TRINH_DUYET=1`, HEAD `d48e6c6`): **`✓ CỔNG CHẠY ĐẠT`**.
+- CHƯA KIỂM: cổng chạy KHÔNG đặt `KHONG_TRINH_DUYET=1` (có Chromium) vẫn đỏ A13 lần 1, chưa chạy lại; GitHub chạy không Chromium nên theo lần 2.
+
+HEAD ĐÃ KIỂM: d48e6c6
