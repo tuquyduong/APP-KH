@@ -43,6 +43,7 @@ const DS = [
   ['VS-BAO-GIA-DOC-TRUONG-SAI-TEN', [[DD, 'quaDung: docSoQua(r.qua_chao_mung_dung_duoc)', 'quaDung: docSoQua(r.tra_qua_chao_mung)']]],
   ['VS-CHI-TIET-CHEP-QUY-TAC', [[DJ, 'so={docSoQua(don.tra_qua_chao_mung)}', 'so={don.tra_qua_chao_mung}']]],
   ['BV-KHONG-GAN-MAN-NHOM-DON', [[M, "don: ['Đơn hàng', 'Quà chào mừng ở đơn'],", "don: ['Đơn hàng'],"]]],
+  ['BV-KHONG-GAN-MAN-NHOM-GIOHANG', [[M, "giohang: ['Giỏ hàng', 'Thanh toán', 'Ưu đãi', 'Quà chào mừng ở đơn'],", "giohang: ['Giỏ hàng', 'Thanh toán', 'Ưu đãi'],"]]],
   ['BV-KHONG-CO-KHOA-HIEN', [[V, "  hien('hien.don.qua', 'dòng Quà chào mừng ở Thanh toán, Theo dõi đơn, Chi tiết đơn', QD),\n", '']]],
   ['VS-HIEN-THEO-BAO-GIA-DON', [[TD, "{don.traQua > 0 && ndHien('hien.don.qua') && <div className=\"card the-tong\"><div className=\"summary-row\"><Chu k=\"vt.qua.daTra\" /><span {...ndDau('td.tien')}>{dinhDangGia(don.traQua)}", "{don.tong > 0 && ndHien('hien.don.qua') && <div className=\"card the-tong\"><div className=\"summary-row\"><Chu k=\"vt.qua.daTra\" /><span {...ndDau('td.tien')}>{dinhDangGia(20000)}"]]],
   ['BV-BO-TO-HOA-DON-O-THEO-DOI-DON', [[TD, 'chaoMung || daNap ? null : docHoaDon(don).length > 0 ?', 'chaoMung || daNap ? null : false ?']]],

@@ -63,8 +63,8 @@ const LA = [null, undefined, '20000', -5000, 2000.5, NaN, Infinity, {}, [], true
     k('A5 hien.don.qua là công tắc bật sẵn', (theoKhoa.get('hien.don.qua') || {}).loai === 'battat' && (theoKhoa.get('hien.don.qua') || {}).macDinh === true);
     const nhom = (await nap('src/noiDung/manNhom.js')).NHOM_THEO_TRANG;
     const manCua = (kh) => (theoKhoa.get(kh) || {}).man;
-    const toi = ['thanhtoan', 'theodoi', 'don'].filter((t) => !(nhom[t] || []).includes(manCua('tt.qua.tra')) || !(nhom[t] || []).includes(manCua('vt.qua.daTra')) || !(nhom[t] || []).includes(manCua('hien.don.qua')));
-    k('A5 mục mới tới được ở /admin: nhóm của chúng gắn vào Thanh toán, Theo dõi đơn, Chi tiết đơn (manNhom.js)', toi.length === 0, toi.join(','));
+    const toi = ['giohang', 'thanhtoan', 'theodoi', 'don'].filter((t) => !(nhom[t] || []).includes(manCua('tt.qua.tra')) || !(nhom[t] || []).includes(manCua('vt.qua.daTra')) || !(nhom[t] || []).includes(manCua('hien.don.qua')));
+    k('A5 mục mới tới được ở /admin: nhóm của chúng gắn vào Giỏ hàng (BangTien đọc khoá), Thanh toán, Theo dõi đơn, Chi tiết đơn (manNhom.js)', toi.length === 0, toi.join(','));
     const gh = doc('src/pages/GioHang.jsx'), tt = doc('src/pages/ThanhToan.jsx'), td = doc('src/pages/TheoDoiDon.jsx'), dj = doc('src/pages/Don.jsx');
     k('A5 ba màn đọc chữ qua danh mục (tt.qua.tra trong BangTien, vt.qua.daTra) + công tắc hien.don.qua, không viết thẳng', /tt\.qua\.tra/.test(gh) && /vt\.qua\.daTra/.test(td) && /vt\.qua\.daTra/.test(dj) && [gh, td, dj].every((s) => /hien\.don\.qua/.test(s)));
     k('A2 Thanh toán chỉ truyền hienQua khi KHÔNG trả QR (bản 3: dòng quà nằm TRONG BangTien); Giỏ hàng không truyền', /<BangTien[^>]*hienQua=\{traBangTaiKhoan\(dungVi, soDu\)\}/.test(tt) && !/<BangTien[^>]*hienQua/.test(gh) && !/hienQua\s*=\s*(true|\{true\})/.test(gh));

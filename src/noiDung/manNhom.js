@@ -14,7 +14,7 @@ export const NHOM_THEO_TRANG = {
   trangchu: ['Trang chủ', 'Kế hoạch › Ngày lễ và tiết khí', 'Cài App', 'Bảng Quà chào mừng'],
   menu: ['Menu', 'Trang chủ', 'Ví của tôi', 'Bảng chọn gói nạp'],
   mon: ['Trang món', 'Menu', 'Trang chủ'],
-  giohang: ['Giỏ hàng', 'Thanh toán', 'Ưu đãi'],
+  giohang: ['Giỏ hàng', 'Thanh toán', 'Ưu đãi', 'Quà chào mừng ở đơn'],
   thanhtoan: ['Thanh toán', 'Giỏ hàng', 'Bảng PIN', 'Quà chào mừng ở đơn'],
   theodoi: ['Theo dõi đơn', 'Theo dõi đơn chỉ thẻ', 'Đã nạp (Theo dõi đơn chỉ nạp)', 'Chào mừng hội viên', 'Bảng PIN', 'Quà chào mừng ở đơn'],
   uudai: ['Ưu đãi', 'Ví của tôi', 'Trang chủ', ...THE, 'Bảng Quà chào mừng'],
