@@ -1,0 +1,58 @@
+Bài thử cong_cu/thu_KHTBWEB.js chạy trên code GỐC (commit 3a8b1c3 — chưa có src/thongBaoDay.js, 3 cửa /thiet-bi ở api.js, công tắc / thẻ mời, nhánh push của sw.js, danh mục tb.*), KHONG_TRINH_DUYET=1 (worktree nháp /tmp/may_tbweb_goc + bài thử mới):
+
+  ✗ A2 api.js: layKhoaWeb = GET /thiet-bi/khoa-web (ngầm)
+  ✗ A2 api.js: dangKyThietBi(than) = POST /thiet-bi với đúng thân được đưa (ngầm)
+  ✗ A3 api.js: xoaThietBi(id) = DELETE /thiet-bi/<id> (mã hoá id, ngầm)
+  ✗ nạp được src/thongBaoDay.js  — Cannot find module '/tmp/may_tbweb_goc/src/thongBaoDay.js' imported from /tmp/may_tbweb_goc/cong_cu/thu_KHTBWEB.js
+  ✗ A1 GET khoa-web 200 → trả khoá; hỏi lần hai KHÔNG gọi lại (nhớ trong trang)  — Cannot find module '/tmp/may_tbweb_goc/src/thongBaoDay.js' imported from /tmp/may_tbweb_goc/cong_cu/thu_KHTBWEB.js
+  ✗ A1 404 KHONG_TIM_THAY (quán tắt) → "" (ẩn), không báo lỗi, KHÔNG gọi thêm lần hai  — Cannot find module '/tmp/may_tbweb_goc/src/thongBaoDay.js' imported from /tmp/may_tbweb_goc/cong_cu/thu_KHTBWEB.js
+  ✗ A1 khoa_cong_khai null → ""; khoá sai dạng (số, chuỗi ngắn, ký tự lạ) → ""  — Cannot find module '/tmp/may_tbweb_goc/src/thongBaoDay.js' imported from /tmp/may_tbweb_goc/cong_cu/thu_KHTBWEB.js
+  ✗ A1 400 → "" và không hỏi lại trong phiên; 500 / mất mạng → "" nhưng lần sau HỎI LẠI (không kẹt ẩn vì lỗi tạm)  — Cannot find module '/tmp/may_tbweb_goc/src/thongBaoDay.js' imported from /tmp/may_tbweb_goc/cong_cu/thu_KHTBWEB.js
+  ✗ A2 tenMay: "Chrome · Android", "Safari · iPhone", "Edge · Windows", "Firefox · Linux", "Zalo · Android", "Coc Coc · Windows"; không phải chuỗi → ""; luôn ≤ 40  — thongBaoDay.js thiếu hàm tenMay
+  ✗ A2 khoaThanhMang: base64url → đúng 65 byte của khoá (không dùng atob)  — thongBaoDay.js thiếu hàm khoaThanhMang
+  ✗ A2 batNhan: hỏi quyền ĐÚNG 1 lần → subscribe (userVisibleOnly, khoá quán) → ĐÚNG 1 POST /thiet-bi đủ thân hợp đồng → nhớ { id, bat: true }  — Cannot find module '/tmp/may_tbweb_goc/src/thongBaoDay.js' imported from /tmp/may_tbweb_goc/cong_cu/thu_KHTBWEB.js
+  ✗ A2 bật xong gửi chữ tin mặc định (mục danh mục tb.sw.*) cho service worker  — Cannot find module '/tmp/may_tbweb_goc/src/thongBaoDay.js' imported from /tmp/may_tbweb_goc/cong_cu/thu_KHTBWEB.js
+  ✗ A2 khách từ chối quyền → KHÔNG subscribe, KHÔNG POST; trả quyen denied (màn hiện câu hướng dẫn)  — Cannot find module '/tmp/may_tbweb_goc/src/thongBaoDay.js' imported from /tmp/may_tbweb_goc/cong_cu/thu_KHTBWEB.js
+  ✗ K5 máy có subscription cũ khoá KHÁC (quán đổi khoá) → gỡ cũ rồi đăng ký lại bằng khoá mới  — Cannot find module '/tmp/may_tbweb_goc/src/thongBaoDay.js' imported from /tmp/may_tbweb_goc/cong_cu/thu_KHTBWEB.js
+  ✗ K5 quyền đã "granted" sẵn + subscription cùng khoá → bật được (không subscribe lại), POST true  — Cannot find module '/tmp/may_tbweb_goc/src/thongBaoDay.js' imported from /tmp/may_tbweb_goc/cong_cu/thu_KHTBWEB.js
+  ✗ A1 POST /thiet-bi 404 (quán vừa tắt) → ẩn (quanBat false), không báo lỗi; khoá sau đó không hỏi lại  — Cannot find module '/tmp/may_tbweb_goc/src/thongBaoDay.js' imported from /tmp/may_tbweb_goc/cong_cu/thu_KHTBWEB.js
+  ✗ A1 POST 400 → ẩn, không thử lại trong phiên (layKhoa trả "" không gọi mạng)  — Cannot find module '/tmp/may_tbweb_goc/src/thongBaoDay.js' imported from /tmp/may_tbweb_goc/cong_cu/thu_KHTBWEB.js
+  ✗ K5 POST lỗi khác (500 / mất mạng) → lời báo tb.loi, công tắc chưa bật, quán vẫn coi là bật (bấm lại được)  — Cannot find module '/tmp/may_tbweb_goc/src/thongBaoDay.js' imported from /tmp/may_tbweb_goc/cong_cu/thu_KHTBWEB.js
+  ✗ A3 tatNhan → POST /thiet-bi cùng subscription, cho_phep.don_san_sang false (giữ máy); nhớ bat false; không hỏi quyền  — Cannot find module '/tmp/may_tbweb_goc/src/thongBaoDay.js' imported from /tmp/may_tbweb_goc/cong_cu/thu_KHTBWEB.js
+  ✗ A3 guiLaiKhiMo: quyền granted + có subscription + đang nhận → ĐÚNG 1 POST (cho_phep true), không hỏi quyền  — Cannot find module '/tmp/may_tbweb_goc/src/thongBaoDay.js' imported from /tmp/may_tbweb_goc/cong_cu/thu_KHTBWEB.js
+  ✗ A3 guiLaiKhiMo: máy có subscription nhưng KHÔNG có bản ghi của khách đang đăng nhập (khách khác vừa đăng nhập — luuMay đã xoá) → POST cho_phep FALSE (không tự bật tin cho người chưa chọn)  — Cannot find module '/tmp/may_tbweb_goc/src/thongBaoDay.js' imported from /tmp/may_tbweb_goc/cong_cu/thu_KHTBWEB.js
+  ✗ A6 guiLaiKhiMo: quyền chưa cấp (default / denied) hoặc không có subscription → 0 lời gọi, 0 lần hỏi quyền  — Cannot find module '/tmp/may_tbweb_goc/src/thongBaoDay.js' imported from /tmp/may_tbweb_goc/cong_cu/thu_KHTBWEB.js
+  ✗ A3 huyKhiDangXuat → DELETE /thiet-bi/7 bắt đầu NGAY (còn token khách) + unsubscribe; lỗi mạng bỏ qua (không ném)  — Cannot find module '/tmp/may_tbweb_goc/src/thongBaoDay.js' imported from /tmp/may_tbweb_goc/cong_cu/thu_KHTBWEB.js
+  ✗ A3 luuMay: kh_thong_bao nằm trong dữ liệu khách — "Đăng xuất" (xoaTatCa) XOÁ; khách khác đăng nhập (doiKhach) XOÁ
+  ✗ A5 trong khung App iPhone (window.Capacitor ios) → layKhoa "", batNhan / tatNhan / guiLaiKhiMo / huyKhiDangXuat: 0 lời gọi /thiet-bi, 0 lần hỏi quyền  — Cannot find module '/tmp/may_tbweb_goc/src/thongBaoDay.js' imported from /tmp/may_tbweb_goc/cong_cu/thu_KHTBWEB.js
+  ✗ A5 hoTroDay: thiếu PushManager / serviceWorker / Notification → false; đủ → true  — thongBaoDay.js thiếu hàm hoTroDay
+  ✗ K5 Chế độ sửa (/admin): batNhan không hỏi quyền, không gọi POS  — Cannot find module '/tmp/may_tbweb_goc/src/thongBaoDay.js' imported from /tmp/may_tbweb_goc/cong_cu/thu_KHTBWEB.js
+  ✗ A8 nenMoi: chỉ khi hỗ trợ + quán bật + quyền "default" + chưa nhận + < 3 lần "Để sau" + ≥ 7 ngày từ lần cuối  — thongBaoDay.js thiếu hàm nenMoi
+  ✗ A8 deSauMoi: tăng lần, ghi lúc (giữ id / bat)  — Cannot find module '/tmp/may_tbweb_goc/src/thongBaoDay.js' imported from /tmp/may_tbweb_goc/cong_cu/thu_KHTBWEB.js
+  ✗ A8 docLuu: bản lưu hỏng / sai kiểu → rỗng an toàn (không ném)  — Cannot find module '/tmp/may_tbweb_goc/src/thongBaoDay.js' imported from /tmp/may_tbweb_goc/cong_cu/thu_KHTBWEB.js
+  ✗ A6 Notification.requestPermission chỉ có ở src/thongBaoDay.js (không chỗ nào khác tự hỏi quyền)
+  ✗ A6 batNhan: requestPermission là lời gọi ĐẦU (trước mọi await — còn trong cú chạm của khách, Safari đòi)
+  ✗ A3 App.jsx: dangXuat gọi huyKhiDangXuat() TRƯỚC xoaToken() (DELETE còn token)
+  ✗ A3 App.jsx: đã đăng nhập + biết khách (daBiet) → guiLaiKhiMo() một lần mỗi phiên
+  ✗ A2 TaiKhoan.jsx: dòng <DongThongBao /> ngay sau <DongCaiApp /> (nhóm Cài đặt)
+  ✗ A8 TheoDoiDon.jsx: thẻ mời CHỈ ở đơn nhận tại quán đã trả (da_tra → câu dài, dang_lam → câu ngắn), không đơn giao / đơn một dòng
+  ✗ canTuPos: 3 mục THONG-BAO-1 co:true, token; GET có trường khoa_cong_khai; POST / DELETE truong []
+  ✗ KiemKhop.jsx: 'GET /thiet-bi/khoa-web': layKhoaWeb; KHÔNG gọi POST / DELETE
+  ✗ A7 danh mục: đủ 15 mục tb.* / hien.tb.* đúng loại, nhóm "Thông báo đơn sẵn sàng"  — hien.tb.tk,hien.tb.moi,tb.tk.ten,tb.tk.loiIch,tb.tk.chan,tb.tk.themApp,tb.loi,tb.moi.tieuDe,tb.moi.datXong,tb.moi.dangLam,tb.moi.bat,tb.moi.deSau,tb.moi.daBat,tb.sw.tieuDe,tb.sw.noiDung
+  ✗ A7 chữ mặc định theo phiếu: "Thêm App ra màn hình chính để nhận thông báo", "Bật thông báo", "Để sau", câu mời sau đặt đơn
+  ✗ A8 câu mời KHÔNG hứa nhắc lịch / Kế hoạch (App web không gửi được khi App đóng)
+  ✗ A7 tới được ở /admin: nhóm "Thông báo đơn sẵn sàng" gắn ở tuyến taikhoan VÀ theodoi (Chữ của màn này)
+  ✗ A7 tìm được ở ô Tìm chữ: "thong bao don" ra tb.tk.ten
+  ✗ A7 mọi khoá giao diện mới được dùng trong ThongBaoDon.jsx (Chu / ndDau / ndHien) — tb.sw.* dùng ở thongBaoDay.js  — hien.tb.tk,hien.tb.moi,tb.tk.ten,tb.tk.loiIch,tb.tk.chan,tb.tk.themApp,tb.loi,tb.moi.tieuDe,tb.moi.datXong,tb.moi.dangLam,tb.moi.bat,tb.moi.deSau,tb.moi.daBat
+  ✗ A4 sw.js: push JSON đúng → showNotification(tieu_de, { body: noi_dung, icon, tag: ma_don, data.ma_don })  — []
+  ✗ A4 sw.js: JSON hỏng / không dữ liệu → tin MẶC ĐỊNH (= chữ mặc định tb.sw.* của danh mục), KHÔNG mã đơn, không ném  — nd: khoá "tb.sw.tieuDe" không có trong danh mục nội dung (src/noiDung/nd/)
+  ✗ A4 sw.js: thiếu tiêu đề → tiêu đề mặc định; ma_don lạ ("../x", số) → không mã  — []
+  ✗ A4 sw.js: trang gửi chữ tin mặc định (message chuTin) → JSON hỏng dùng chữ đó; message sai dạng bị bỏ qua  — []
+  ✗ A4 sw.js: chạm tin → đóng tin, không có cửa sổ App → openWindow(<miền>/don/TQD42)  — {"tin":[],"mo":[],"focus":0,"dieu":[],"dong":0,"cuaSo":[],"navLoi":false}
+  ✗ A4 sw.js: đang có cửa sổ App → focus + chuyển tới /don/TQD42 (không mở cửa sổ thứ hai)  — {"tin":[],"mo":[],"focus":0,"dieu":[],"dong":0,"cuaSo":["https://tuquyduong.com/menu","https://khac.example/x"],"navLoi":false}
+  ✗ A4 sw.js: cửa sổ không chuyển được (navigate lỗi) → mở cửa sổ mới đúng đường
+  ✗ A4 sw.js: tin không mã / mã lạ → mở /trangchu (không ghép đường lạ)  — []
+  ✗ A4 sw.js: tin "kiemBan" cũ vẫn trả lời (không bị nhánh chuTin chặn)
+
+2 đạt · 53 hỏng
+(✓ chỉ 2 ca không phụ thuộc code mới: deSauDongY không gỡ máy — luồng cũ phải giữ; kiemDanhMuc sạch)
