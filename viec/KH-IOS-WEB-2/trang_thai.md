@@ -20,7 +20,21 @@
 - `KHONG_TRINH_DUYET=1 npm test` trên code gốc: **76 đạt · 1 hỏng** — hỏng sẵn: `thu_KHND3e.js` (2 ca B1 "datDon.js so với bản gốc") — cần lịch sử git đủ; kho ở máy này nông (`git rev-parse --is-shallow-repository`). Không thuộc việc này.
 
 ## Câu hỏi
-(chưa có)
+**Q2 (bản 2, 06.12 — máy dừng ở đây, chờ một commit `PHIEU: KH-IOS-WEB-2 …`).** Phiếu bản 2 cho sửa `src/noiDung/manNhom.js` và "chỉnh nếu đỏ" `thu_KHADMIN2.js`, `thu_KHIOSWEB5.js`,
+nhưng hai mục máy đọc (`## Phạm vi`, `## Bài thử cũ sửa`) chưa có chúng → cổng đỏ đúng 3 dòng (mọi phép khác ĐẠT; mốc = `origin/main` e8cf15a, như PR trên GitHub):
+```
+✗ [A6] file `src/noiDung/manNhom.js` không có trong Phạm vi của phiếu
+✗ [A11] bài thử `cong_cu/thu_KHADMIN2.js` XANH trên code gốc — bài thử vô giá trị (K3), phải đỏ trước khi vá
+✗ [A11] bài thử `cong_cu/thu_KHIOSWEB5.js` XANH trên code gốc — bài thử vô giá trị (K3), phải đỏ trước khi vá
+```
+Xin chủ quán (chat App KH soạn) thêm vào phiếu, KHÔNG đổi gì khác:
+- mục `## Phạm vi`: dòng `- src/noiDung/manNhom.js` (bắt buộc: `thu_KHADMIN2` C1 đòi tuyến `chinhsach`, `xoatk` và nhóm `Chính sách riêng tư`, `Xoá tài khoản`, `Đồng ý chính sách` gắn ở đây — thiếu thì `npm test` đỏ);
+- mục `## Bài thử cũ sửa` hai dòng:
+  - `- cong_cu/thu_KHADMIN2.js — màn Hỗ trợ có hàng địa chỉ mặc định (A5) và nhóm Hỗ trợ thêm ht.diaChi.t / ht.diaChi / csrt.dongHoTro → 3 ca trình duyệt "Chữ của màn này" ở Hỗ trợ đổi theo (hết "7 mục", hết "không hàng nào"); chỉ phần trình duyệt đổi`
+  - `- cong_cu/thu_KHIOSWEB5.js — danh sách quét tràn ngang thêm 2 tuyến mới chinhsach, xoatk (ca A1 "phủ MỌI trang"); chỉ phần trình duyệt đổi`
+Không cần gì thêm: bản gốc hai bài này chạy trên code PR không trình duyệt đều xanh (`thu_KHADMIN2` 30 đạt, `thu_KHIOSWEB5` 31 đạt — đúng phép HOC-1 (d)). `thu_KHGT1` cũng đổi nhưng
+ĐỎ trên main (đọc nguồn đòi chỗ gọi `truongThem(…, dongY)`) → hợp lệ A11, có `SỐ CA` — không cần miễn. Sau commit PHIEU: chat / máy chạy lại `cong.js chay . origin/main HEAD viec/KH-IOS-WEB-2`
+(không cần sửa code). Lệnh soát cũ `<mốc>^` (= f049ec8^) KHÔNG dùng được sau `git merge origin/main`: merge-base thành 180d54a → diff gồm cả ~700 tệp main mang vào (A6 hàng loạt); mốc đúng là `origin/main`.
 
 ## Phát hiện
 - Phiếu viết `?raw`; bài thử cũ dựng App bằng esbuild không hiểu `?raw` → dùng `import.meta.glob(… query '?raw' …)` có `try/catch` (xem `ke_hoach.md`).
@@ -106,3 +120,77 @@ HEAD ĐÃ KIỂM: d8a66c3 (bản máy)
 - `thu_KHIOSWEB2.js`: C5 tĩnh đổi mẫu (số ca không đổi: 47 khi `KHONG_TRINH_DUYET=1`); thêm 1 ca trình duyệt "Để sau GIỮ dữ liệu trên máy". Có Chromium: 308 đạt · 0 hỏng.
 - Bằng chứng đỏ: đặt lại `dangXuat()` → 2 ca đỏ (C5 tĩnh + C5 giữ dữ liệu). Đột biến mới `VS-DE-SAU-XOA-DU-LIEU-MAY` trong `dot_bien_tay.js`.
 HEAD ĐÃ KIỂM: 430c28ac
+
+## Bản 2 (06.12.2026, Opus — /lam-viec KH-IOS-WEB-2 tiep)
+### Đối chiếu bản chụp
+- Nhánh `viec/KH-IOS-WEB-2` · `git rev-parse --short HEAD FETCH_HEAD` → `d228822` · `d228822` (bằng nhau, không kéo); kho KHÔNG nông.
+- `git log --oneline -3`: `d228822 PHIEU: KH-IOS-WEB-2 ban 2` · `a4cba03 KH-IOS-WEB-2: HEAD DA KIEM 430c28ac` · `430c28a KH-IOS-WEB-2: "De sau" giu du lieu tren may nhu het phien (chu quan 05.12)`.
+- `origin/main` lúc gộp = `e8cf15a` (phiếu ghi `51e135e`; main thêm 1 commit chỉ đổi `thiet_ke/QUYET_DINH_APPKH.md`) → gộp bản mới nhất.
+
+### Đã làm
+1. `git merge origin/main` → commit `2fb7150` (2 cha: d228822, e8cf15a). 8 tệp đụng, giải giữ cả hai phía đúng phiếu: `App.jsx` (khung iPhone + `moibanbe` / `caiapp` / `tai` của main + `moChinhSach` / `xoaXongTK` / `deSauDongY`, tuyến `chinhsach`, `xoatk`, import gộp);
+   `api.js` (đánh giá Google + 3 cửa; chú thích DONG-Y-1 v39 / XOA-TK-1 còn hẹn); `canTuPos.js` (mục DOI-DIEM v31 + thẻ quà của main; bỏ mục `/kho-qua` cũ của nhánh; `dong_y`, `toi_dong_y` → `co: true`; 2 mục XOA-TK-1 `co: false`);
+   `luongDangNhap.js` `truongThem(xungHo, diaChi, maGioiThieu, dongY)`; `DangNhap.jsx` (Tên · Xưng hô · Địa chỉ · Mã giới thiệu · ô đồng ý · nút); `TaiKhoan.jsx` (`DongCaiApp` + `PhienBanApp` + dòng Chính sách + "Xoá tài khoản", props gộp);
+   `nd/index.js` (đủ nhóm main + `CHINH_SACH`); `thu_KHND3c.js` E1 (nhãn có cả "Mã giới thiệu" và ô đồng ý). `src/noiDung/mon.js` main xoá — nhánh không dùng.
+2. Sau gộp chỉnh vì đỏ: `src/noiDung/manNhom.js` (tuyến `chinhsach`, `xoatk`; nhóm mới gắn ở `taikhoan`, `dangnhap`); `csrt.dongHoTro` chuyển sang nhóm `Hỗ trợ` (giữ nguyên danh sách nhóm của `hotro` mà `thu_KHADMIN2` A2 ghim);
+   tên mục `ht.zalo` giữ chữ "số Zalo" (ca trình duyệt KH-ADMIN-2 đọc tên trên bảng sửa). `thu_KHGT1` (đọc nguồn + phần trình duyệt đánh ô đồng ý), `thu_KHADMIN2`, `thu_KHIOSWEB5` (phần trình duyệt — xem Q2).
+3. Ca mới (`thu_KHIOSWEB2`): C2 bản 2 `truongThem` 4 đối số (mã + đồng ý cùng đi, đúng kiểu; thiếu cái nào bỏ hẳn trường đó) · C1 bản 2 thứ tự khối bước Thông tin · D2 DONG-Y-1 `co:true` (v39) ·
+   ca trình duyệt `dang-ky-ma-gioi-thieu-va-dong-y` (có mã mà chưa đánh ô → nút khoá, ép bấm không gửi; đánh ô → thân xac-minh có `ma_gioi_thieu: "AB12"` VÀ `dong_y_chinh_sach: 1` số). Ca "Cấm AASA" đổi: tệp
+   `.well-known/apple-app-site-association` nay là của KH-AASA-1 (main) → chỉ chặn tệp AASA ở gốc `public/` và đòi đi cùng `thu_KHAASA1`.
+4. Đột biến tay: 42 (thêm `VS-DONG-Y-DE-MAT-MA-GIOI-THIEU`, `BV-DANG-KY-KHONG-TRUYEN-DONG-Y`, `VS-DONG-Y-1-VAN-LA-HEN`, `BV-DANG-KY-BO-MA-GIOI-THIEU-KHI-DONG-Y`, `VS-DANG-KY-GUI-KHI-CHUA-DONG-Y`; sửa chỗ vá `VS-GUI-DONG-Y-CA-O-BUOC-MA`).
+
+### Kiểm (bản 2)
+- `KHONG_TRINH_DUYET=1 npm test` → **107 đạt · 0 hỏng**. `thu_KHIOSWEB2` 49 (không trình duyệt) · **317 đạt · 0 hỏng** có Chromium.
+- `--day-du` có Chromium (máy tải nặng, load ~20 trên 2 lõi): 105 đạt · 5 hỏng → chạy riêng từng bài: `thu_KHADMIN2` 12 hỏng THẬT (Hỗ trợ có hàng địa chỉ — đã sửa bài, 75 đạt · 0 hỏng); `thu_KHIOSWEB5` thiếu 2 tuyến mới (đã thêm; mọi ca `chinhsach` / `xoatk` xanh, còn lại chỉ `page.goto: Timeout 5000ms` do tải máy — 0 lỗi khác);
+  `thu_KHUI5f` 175 đạt · 0 hỏng khi chạy riêng (quá giờ 120 s trong bộ kiểm vì tải); `thu_KHMUA1b` 1 ca thời gian (Đ3 "nút khoá khi GET /don chưa về") và `thu_KHNHANH1` A3 "chuyển tab < 300 ms" (đo 99–600 ms) — hai ca đo thời gian, đỏ vì máy quá tải,
+  không chạm mã của việc này. Chạy lại lúc máy bớt tải: `thu_KHMUA1b` **260 đạt · 0 hỏng** (main e8cf15a cũng 260 · 0); `thu_KHNHANH1` vẫn 2–3 ca A3 đỏ — **main e8cf15a trên cùng máy cũng đỏ y hệt**
+(229 đạt · 2 hỏng, A3 [390]/[430] 82–366 ms) → ca đo thời gian của máy này, không do việc này. `vite build`, `dist/index.html`, `K2d` xanh. Bài đăng ký khác chạy riêng: `thu_KHGT1` 120 · `thu_KHGD1` 211 · `thu_KHND3c` 80 · `thu_KHMK1` 208 · `thu_KHUI3b` 176 (0 hỏng).
+- Ảnh đăng ký 360 · 390 · 430 · 768 chụp lại (có ô Mã giới thiệu) ở `so_anh/dang-ky-dong-y_*.png`; `doi_chieu_demo.md` cập nhật.
+
+### Soát độc lập (/ra-soat) bản 2
+**Báo cáo không về**: phiên máy này không có công cụ khởi chạy agent phụ (Agent / Task) — KHÔNG có soát độc lập cho bản 2. Máy tự rà theo 8 mục (không thay được người soát):
+K3 — bài mới đỏ trên main (49 ca: 9 đạt · 40 hỏng), `thu_KHGT1` đỏ trên main (19 · 1); K4 — `xacMinh` vẫn 2 chỗ gọi (`DangNhap.jsx:108` gửi cờ; `MatKhauPin.jsx:41` đặt lại mật khẩu khách cũ, không tạo tài khoản), `dong_y_chinh_sach` chỉ sinh ở `luongDangNhap.js:36`;
+K5 — đăng ký có mã + đồng ý gửi đủ, đăng ký không mã vẫn chạy, khách cũ bước `ma` không gửi, ô Mã giới thiệu bị ẩn ở /admin → không gửi mã (giữ nguyên của KH-GT-1); đường tiền: không đụng.
+**Chat App KH soát lại bản 2 trước khi gộp.**
+
+### Phát hiện (bản 2)
+- `viec/KH-GT-1/dot_bien_tay.js` (việc cũ, ngoài Phạm vi) đột biến `VS-GUI-MA-O-BUOC-MA` tìm NGUYÊN dòng gọi `xacMinh` cũ (chưa có `, dongY`) → chạy lại sẽ báo "KHÔNG tìm thấy chỗ vá". Không sửa.
+- Lệnh `/ra-soat` bước 1 và skill bước 4 dùng mốc `<PHIEU đầu>^`: sau `git merge origin/main` mốc này sai (diff gồm mọi tệp main) — cổng trên GitHub dùng merge-base với main nên đúng. Đề xuất (khung, sau khai trương): khi nhánh đã gộp main thì mốc = `git merge-base origin/main HEAD`.
+
+### Đột biến tay (bản 2)
+`NODE_PATH=$(npm root -g) node viec/KH-IOS-WEB-2/dot_bien_tay.js --trinh-duyet` → **42/42 BẮT ĐƯỢC** ("TẤT CẢ ĐỘT BIẾN BỊ BẮT"). Bảng chỗ vá → đột biến ở trên, thêm hàng bản 2:
+| Chỗ vá | Đột biến |
+|---|---|
+| Đăng ký có cả mã giới thiệu + ô đồng ý (`luongDangNhap.js`, `DangNhap.jsx`) | VS-DONG-Y-DE-MAT-MA-GIOI-THIEU · BV-DANG-KY-KHONG-TRUYEN-DONG-Y · BV-DANG-KY-BO-MA-GIOI-THIEU-KHI-DONG-Y · VS-DANG-KY-GUI-KHI-CHUA-DONG-Y |
+| `canTuPos.js` DONG-Y-1 đã lên v39 | VS-DONG-Y-1-VAN-LA-HEN |
+
+### Nghiệm thu bản 2 — từng mục
+- **1 gộp main, giữ cả hai phía**: commit `2fb7150` (2 cha d228822 + e8cf15a); `npm test` 107 · 0; ca `C1 bản 2` thứ tự khối; D2; `thu_KHND3c` E1 nhãn mới (80 · 0 có trình duyệt); main giữ nguyên ngoài chỗ đụng (`git diff origin/main HEAD --stat` chỉ tệp của việc này + `manNhom.js`, `nd/taiKhoan.js`, 6 bài thử).
+- **2 đăng ký có CẢ mã + ô đồng ý → thân đủ hai trường đúng kiểu; không đánh → khoá, không gửi**: ca `C2 bản 2 truongThem` + ca trình duyệt `dang-ky-ma-gioi-thieu-va-dong-y` (3 phép) + `dang-ky-khong-dong-y-khong-gui`; đột biến 4 cái trên.
+- **3 `/toi` `dong_y_phien_ban` < bản App / null → màn đồng ý; vắng → không; XOA-TK-1 404 → tạm đóng**: ca C3 `canHoiDongY` + `khach-cu-chua-dong-y-*`, `khach-cu-vang-khoa`, `khach-da-dong-y-*`, `xoa-tk-404-tam-dong` (trong 317 ca xanh).
+- **4 `npm test`, `--day-du`, cổng `tinh` + `chay`, `HEAD ĐÃ KIỂM`**: dòng dưới. Cổng còn 3 dòng ✗ chờ Q2 (Phạm vi / Bài thử cũ sửa) — chưa ĐẠT.
+- **5 thử tay**: chủ quán (mục "Thử tay" ở trên, bước 2 nay thấy thêm ô Mã giới thiệu trên ô đồng ý).
+
+### Báo cáo 7 mục (bản 2)
+**VIỆC** — KH-IOS-WEB-2 bản 2: gộp main `e8cf15a` vào nhánh, dùng DONG-Y-1 thật (hợp đồng v39), đăng ký gửi cả `ma_gioi_thieu` và `dong_y_chinh_sach`. Không merge vào main, không PR.
+**ĐÃ SỬA** — commit gộp `2fb7150` (8 tệp đụng); `src/noiDung/manNhom.js`, `src/noiDung/nd/chinhSach.js` (nhóm của `csrt.dongHoTro`), `src/noiDung/nd/taiKhoan.js` (tên mục `ht.zalo`); bài thử `thu_KHIOSWEB2`, `thu_KHGT1`, `thu_KHADMIN2`, `thu_KHIOSWEB5`, `thu_KHND3c`;
+`viec/KH-IOS-WEB-2/{dot_bien_tay.js, bang_chung_do.txt, doi_chieu_demo.md, so_anh/dang-ky-dong-y_*.png, trang_thai.md}`.
+**BÀI THỬ** — `thu_KHIOSWEB2` 49 / 317 (đỏ trên main 9 · 40); `thu_KHGT1` 20 / 120 (đỏ trên main 19 · 1); `npm test` 107 · 0; đột biến 42/42; `--day-du`: xem "Kiểm (bản 2)".
+**ĐÃ RÀ K4** — `xacMinh` 2 chỗ gọi; `truongThem` gọi ở `DangNhap.jsx` + 4 bài thử (`thu_KHGT1`, `thu_KHXEM1`, `thu_KHUI3b`, `thu_KHIOSWEB2` — đối số 4 mặc định false nên 3 bài cũ giữ nghĩa); mọi tuyến `DS_MAN` có trong `manNhom.js` và danh sách quét `thu_KHIOSWEB5`.
+**CHƯA KIỂM** — (1) POS thật: DONG-Y-1 đã ở hợp đồng v39 nhưng máy chưa gọi POS thật; XOA-TK-1 vẫn hẹn (App báo "tạm đóng"). (2) iPhone / Safari / Zalo thật. (3) Soát độc lập bản 2 KHÔNG có (không công cụ agent phụ) — chat soát.
+(4) `thu_KHNHANH1` A3 (đo thời gian) đỏ ở máy này cả trên main. (5) Cổng chưa ĐẠT: chờ Q2.
+**GIT** — nhánh `viec/KH-IOS-WEB-2`, `git push -u origin viec/KH-IOS-WEB-2` sau mỗi nhóm commit; `git add` từng tệp; không đụng main.
+**BÀI HỌC** — dưới.
+
+### Bài học (bản 2)
+- **NGUYÊN TẮC (đề xuất, ngoài Phạm vi — `KHUON_LOI.md`)**: "Phiếu thêm Phạm vi / bài thử cũ ở mục văn xuôi" — Đã gây: bản 2 ghi "Phạm vi bản 2 thêm: … manNhom.js", "chỉnh nếu đỏ thu_KHADMIN2, thu_KHIOSWEB5" trong `## Bản 2`, cổng chỉ đọc `## Phạm vi` / `## Bài thử cũ sửa` → A6 + A11 đỏ, phải hỏi Q2. Chặn: phiếu bản sau CHỈ thêm dòng vào đúng hai mục máy đọc.
+- **KHOÁ (đề xuất khung, sau khai trương)**: mốc soát / cổng ở `/ra-soat` và skill bước 4 = `git merge-base origin/main HEAD` khi nhánh đã gộp main (mốc `<PHIEU>^` cho diff ~700 tệp).
+- **BỎ**: bộ kiểm cắt bài ở 120 s và các ca đo thời gian đỏ khi máy chạy song song (load ~20 / 2 lõi) — chạy riêng / so với main là đủ.
+
+### Kết quả cổng (bản 2, 07.12.2026 ~00:00, đứng ở HEAD `320781b`, cây sạch; mốc `origin/main` = e8cf15a như PR GitHub)
+- `node tu_chay/cong.js tinh . origin/main HEAD viec/KH-IOS-WEB-2`: `✗ [A6] file `src/noiDung/manNhom.js` không có trong Phạm vi của phiếu` · `✗ [A19]` (dòng HEAD ĐÃ KIỂM cũ — ghi mới ngay dưới).
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . origin/main HEAD viec/KH-IOS-WEB-2`:
+  `✗ [A11] bài thử `cong_cu/thu_KHADMIN2.js` XANH trên code gốc — bài thử vô giá trị (K3), phải đỏ trước khi vá`
+  `✗ [A11] bài thử `cong_cu/thu_KHIOSWEB5.js` XANH trên code gốc — bài thử vô giá trị (K3), phải đỏ trước khi vá`
+  `✗ CỔNG ĐỎ (CHẠY) — 2 lý do` — A12, A13 (npm test + --day-du không trình duyệt), A16 và HOC-1 (d) (bản gốc `thu_KHMK1`, `thu_KHUI3b`, `thu_KHND3c` xanh trên code PR) đều qua. Ba dòng ✗ chờ Q2.
+HEAD ĐÃ KIỂM: 320781b
