@@ -1,6 +1,6 @@
 // Danh mục nội dung — TRANG CHỦ (demo #home). Khoá theo demo data-cms khi demo có; ẩn / hiện khối theo demo SECS (tiền tố "hien.").
 // Không import tệp nào nhập src/dinhDang.js (dinhDang → nd.js → danh mục): vòng nạp làm sập khi nạp danh mục trước (bài thử thu_KHND3a canh).
-// Khối demo chưa có ở App (Video hướng dẫn home.guide, Mời bạn bè home.ref) KHÔNG khai — xem viec/KH-ND-3a/doi_chieu_demo.md.
+// Khối demo chưa có ở App (Mời bạn bè home.ref) KHÔNG khai — xem viec/KH-ND-3a/doi_chieu_demo.md. Video hướng dẫn home.guide + Bán chạy | Ưu đãi: KH-ND-2.
 import { NHU_CAU } from '../nhuCau.js';
 
 const M = 'Trang chủ';
@@ -15,6 +15,15 @@ export const TRANG_CHU = [
   chu('home.mo', 'Dòng "quán đang mở"', 'Quán đang mở cửa'),
   khoa('home.quan', 'Thông báo quán đóng / mở lại', 'pos', 'POS › Cài đặt › Giờ hoạt động'),
   khoa('home.baoNghi', 'Báo trước kỳ nghỉ lễ (dưới lời chào)', 'pos', 'POS › Cài đặt › Giờ mở cửa'),
+  // Thẻ "Xem cách dùng app" (demo guide-card, KH-ND-2): không có link YouTube đúng nào → ẩn thẻ
+  chu('guide.t', 'Thẻ video hướng dẫn: dòng đậm', 'Xem cách dùng app trong 60 giây'),
+  chu('guide.s', 'Thẻ video hướng dẫn: dòng phụ', 'Đặt món, trả bằng ví, Giờ vàng, nhắc việc'),
+  chu('guide.dong', 'Thẻ video hướng dẫn: nút × ẩn thẻ (máy đọc màn hình)', 'Ẩn'),
+  chu('guide.tieuDe', 'Bảng video hướng dẫn: tiêu đề', 'Video hướng dẫn'),
+  {
+    khoa: 'guide.ds', man: M, ten: 'Video hướng dẫn dùng App (link YouTube)', loai: 'danhsach', truong: { ten: 'chu', thoi_luong: 'chu', youtube: 'chu' }, macDinh: [],
+    goiY: 'Mỗi dòng một video: "ten" (vd Đặt món & chọn topping), "thoi_luong" (vd 1 phút), "youtube" (link youtube.com/watch?v=…, youtu.be/…, youtube.com/shorts/…; video để Công khai hoặc Không công khai). Không có link đúng nào → ẩn thẻ.',
+  },
   // Thẻ hội viên / thẻ mời
   { khoa: 'home.logo', man: M, ten: 'Logo nhỏ trên thẻ hội viên', loai: 'anh', macDinh: '/anh/logo-nho.webp', tiLe: '1:1' },
   chu('home.the.nhan', 'Thẻ hội viên: tên quán', 'TỨ QUÝ ĐƯỜNG'),
@@ -63,10 +72,16 @@ export const TRANG_CHU = [
   },
   { khoa: 'home.disc', man: M, ten: 'Chú thích dưới mục nhu cầu', loai: 'doan',
     macDinh: 'Chỉ mang tính gợi ý theo dịp dùng — TQD kinh doanh thực phẩm thông thường, không phải thực phẩm bảo vệ sức khỏe.' },
-  // Món nổi bật
-  chu('home.feat', 'Tiêu đề mục Món nổi bật', 'Món nổi bật'),
-  { khoa: 'home.feat.mon', man: M, ten: 'Món nổi bật (mã món POS; trống = ẩn mục)', loai: 'danhsach', truong: { ma: 'chu' }, macDinh: [],
-    goiY: 'Mã món POS (unique_id, vd juice_1).' },
+  // Bán chạy nhất | Ưu đãi nhiều nhất (demo homeSeg / homeFeatured — KH-ND-2; thay "Món nổi bật")
+  chu('home.feat', 'Khối Bán chạy | Ưu đãi: tên đọc cho máy đọc màn hình', 'Món nổi bật'),
+  chu('home.seg.ban', 'Nút chọn: Bán chạy nhất', 'Bán chạy nhất'),
+  chu('home.seg.uu', 'Nút chọn: Ưu đãi nhiều nhất', 'Ưu đãi nhiều nhất'),
+  { khoa: 'home.banChay', man: M, ten: 'Bán chạy nhất (mã món POS theo thứ tự; trống = chỉ còn Ưu đãi)', loai: 'danhsach', truong: { ma: 'chu' }, macDinh: [],
+    goiY: 'Mã món POS (unique_id, vd juice_1), món bán chạy nhất đứng đầu.' },
+  chu('home.rk', 'Bán chạy: nhãn thứ hạng trên thẻ món', '#{so}', { bien: ['so'] }),
+  chu('home.deal.tag', 'Ưu đãi: nhãn trên dòng (tên hạng có giá thấp nhất)', 'Giá {hang}', { bien: ['hang'] }),
+  chu('home.deal.tiet', 'Ưu đãi: số tiền tiết kiệm', '−{gia}', { bien: ['gia'] }),
+  khoa('home.deal.so', 'Giá thường, giá hạng, thứ tự Ưu đãi', 'tutinh', 'App tự xếp theo giá thường và giá từng hạng của POS (POS › Cài đặt › Hạng thành viên)'),
   { khoa: 'home.fmore', man: M, ten: 'Món nổi bật: nút xem tất cả', loai: 'nut', macDinh: { chu: 'Xem tất cả', dich: 'menu' } },
   khoa('home.mon', 'Tên, giá, ảnh món', 'pos', 'POS › Sản phẩm'),
   // Ẩn / hiện khối (demo SECS)
@@ -75,5 +90,5 @@ export const TRANG_CHU = [
   khoa('home.nhac.so', 'Số ngày còn của thẻ (đếm theo giờ quán)', 'tutinh', 'App tự tính từ hạn thẻ của POS'),
   { khoa: 'hien.nhacGiaHan', man: M, ten: 'Hiện khối: nhắc gia hạn thẻ hạng', loai: 'battat', macDinh: true },
   hien('home.baoNghi', 'Báo trước kỳ nghỉ lễ'), hien('home.member', 'Thẻ hội viên'), hien('home.cal', 'Thẻ Kế hoạch và nhắc việc'), hien('home.hb', 'Banner + Giờ vàng + Trắc nghiệm'),
-  hien('home.gv', 'Ô Giờ vàng'), hien('home.quiz', 'Ô Trắc nghiệm'), hien('home.needs', 'Chăm sóc theo nhu cầu'), hien('home.feat', 'Món nổi bật'),
+  hien('home.gv', 'Ô Giờ vàng'), hien('home.quiz', 'Ô Trắc nghiệm'), hien('home.needs', 'Chăm sóc theo nhu cầu'), hien('home.feat', 'Bán chạy | Ưu đãi'), hien('home.guide', 'Video hướng dẫn'),
 ];

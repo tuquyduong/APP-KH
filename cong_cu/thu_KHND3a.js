@@ -267,7 +267,7 @@ const SECS_APP = ['home.member', 'home.cal', 'home.hb', 'home.gv', 'home.quiz', 
 })();
 
 const BAY = (g) => `2026-10-30T${g}`;
-const MENU = { success: true, data: [{ ma: 'juice_1', ten: 'Nước ép Hồng Tân Sinh', nhom: 'Nước ép', gia: 35000, con_hang: true, ton_cu: false, ton_luc: null, gia_hang: [] }] };
+const MENU = { success: true, data: [{ ma: 'juice_1', ten: 'Nước ép Hồng Tân Sinh', nhom: 'Nước ép', gia: 35000, con_hang: true, ton_cu: false, ton_luc: null, gia_hang: [], nhu_cau: ['dep_da', 'bo_khi'] }] }; // nhu_cau POS (KH-ND-2 bỏ noiDung/mon.js)
 const GHD = { success: true, bay_gio: BAY('20:30:00'), dang_mo: true, nhan_don: true, hom_nay: { mo: '08:00', dong: '22:00' }, mo_lai_luc: null, thong_bao: '', lich_tuan: [], ngay_nghi: [] };
 
 async function trinhDuyet(pw) {

@@ -1,0 +1,40 @@
+/* KH-ND-2 — CHÉP từ thiet_ke/app_kh_demo.html (patch39): thẻ "Xem cách dùng app" + dòng video (.guide-card .gc-* .gd-*, dòng 1589–1602),
+   "Bán chạy nhất | Ưu đãi nhiều nhất" (.hseg .rk .deal-list .dr*, dòng 1781–1791), chip "Hợp: …" (.benefit-chip.tc, dòng 719–720).
+   Thêm cho App: khung video 16:9 tại chỗ (.yt-khung — nền / nút theo .vp-yt, .v-play của demo dòng 1528, 1563–1564) và đoạn giới thiệu món (.mon-gt, theo .detail-desc dòng 205).
+   Màu chỉ lấy từ bảng demo (K9). */
+.guide-card{ display:flex; align-items:center; gap:11px; margin:0 0 12px; padding:10px 10px 10px 12px; border-radius:16px; background:#FFFDFB;
+  box-shadow:0 0 0 1px rgba(215,185,129,.55), 0 4px 14px rgba(122,38,71,.06); cursor:pointer; position:relative; }
+.gc-play{ flex:none; width:38px; height:38px; border-radius:50%; display:grid; place-items:center; color:#fff; background:linear-gradient(135deg,#C38C40,#9E5A12); }
+.gc-t{ flex:1; min-width:0; } .gc-t b{ display:block; font-size:13.5px; color:var(--pink-deep); } .gc-t small{ display:block; font-size:11.5px; color:var(--muted); margin-top:1px; }
+.gc-x{ flex:none; border:none; background:transparent; color:var(--muted); font-size:13px; width:30px; height:30px; border-radius:50%; cursor:pointer; }
+.cms-on .guide-card{ display:flex !important; } .cms-on .gc-x{ display:none; } /* demo dòng 1595: Chế độ sửa không bấm được ✕ (không ẩn thẻ trên máy người sửa) */
+.gd-list{ display:flex; flex-direction:column; gap:8px; margin-bottom:6px; }
+.gd-row{ display:flex; align-items:center; gap:12px; padding:8px; border-radius:14px; background:#FFFDFB; box-shadow:0 0 0 1px rgba(215,185,129,.45); cursor:pointer; position:relative; }
+.gd-th{ position:relative; flex:none; width:76px; height:48px; border-radius:10px; overflow:hidden; background:linear-gradient(135deg,#F7E3D3,#F3CFDC); display:grid; place-items:center; }
+.gd-th img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.gd-th i{ position:relative; font-style:normal; font-size:11px; color:#fff; width:24px; height:24px; border-radius:50%; display:grid; place-items:center; background:rgba(46,36,48,.7); }
+.gd-i{ flex:1; min-width:0; } .gd-i b{ display:block; font-size:13px; color:var(--ink); } .gd-i small{ font-size:11px; color:var(--muted); }
+
+.hseg{ display:flex; background:#F1E6EA; border-radius:14px; padding:3px; margin:22px 0 12px; }
+.hseg button{ flex:1; border:none; background:none; font:inherit; padding:9px 4px; border-radius:11px; font-weight:700; font-size:13px; color:var(--muted); cursor:pointer; }
+.hseg button{ text-align:center; } /* demo: <button> mặc định = chữ giữa; App có :where(button){ text-align:inherit } (giaoDien.css, như .pin-pad) */
+.hseg button.on{ background:#fff; color:var(--pink-deep); box-shadow:0 1px 4px rgba(142,27,76,.15); }
+.rk{ display:inline-block; font-size:10.5px; font-weight:800; color:#fff; background:var(--pink-deep); border-radius:8px; padding:1px 7px; margin-bottom:3px; }
+.deal-list{ display:flex; flex-direction:column; gap:8px; }
+.dr{ display:flex; align-items:center; gap:10px; background:#FFFDFB; border-radius:16px; padding:10px; box-shadow:0 0 0 1px rgba(215,185,129,.45); cursor:pointer; }
+.dr-im{ flex:none; width:60px; height:60px; display:grid; place-items:center; border-radius:12px; overflow:hidden; }
+.dr-t{ flex:1; min-width:0; } .dr-t b{ display:block; font-size:13.5px; color:var(--ink); } .dr-t small{ display:block; font-size:11px; color:var(--muted); line-height:1.35; }
+.dr-tag{ display:inline-block; font-size:9.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; padding:2px 6px; border-radius:6px; background:#F7E7EC; color:var(--pink-deep); margin-bottom:2px; }
+.dr-p{ text-align:right; flex:none; } .dr-p s{ display:block; font-size:10.5px; color:#A8949C; } .dr-p b{ display:block; font-size:15px; color:var(--pink-deep); } .dr-p em{ font-style:normal; font-size:10.5px; font-weight:800; color:#2F6B3A; }
+.dr-im .anh-pos{ position:static; width:100%; height:100%; object-fit:cover; }
+
+.benefit-chip.tc{ display:inline-flex; align-items:center; gap:4px; }
+.benefit-chip.tc .en{ display:inline-block; }
+
+.mon-gt{ font-size:13px; color:var(--ink); line-height:1.6; margin:6px 2px 10px; white-space:pre-line; overflow-wrap:anywhere; }
+.yt-khung{ position:relative; width:100%; aspect-ratio:16 / 9; border-radius:14px; overflow:hidden; background:#111; margin:4px 0 14px; }
+.yt-khung button{ position:absolute; inset:0; width:100%; height:100%; border:none; padding:0; background:transparent; cursor:pointer; display:grid; place-items:center; }
+.yt-khung button img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.yt-khung button i{ position:relative; font-style:normal; font-size:16px; color:#fff; width:52px; height:52px; border-radius:50%; display:grid; place-items:center; background:rgba(46,36,48,.78); }
+.yt-khung iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; display:block; }
+.bang-noi .yt-khung{ margin:0 0 12px; }

@@ -1,0 +1,112 @@
+Phần 1 — hàm thuần, đọc nguồn, danh mục
+  ✗ A1 nạp src/monPos.js  — Cannot find module '/tmp/claude-0/s/849622283437/scratchpad/goc/src/monPos.js' imported from /tmp/claude-0/s/849622283437/scratchpad/goc/cong_cu/thu_KHND2.js
+  ✗ A4 nạp src/youTube.js  — Cannot find module '/tmp/claude-0/s/849622283437/scratchpad/goc/src/youTube.js' imported from /tmp/claude-0/s/849622283437/scratchpad/goc/cong_cu/thu_KHND2.js
+  ✗ A1 chuMon: chữ POS đã cắt; null / "" / chỉ dấu cách / không phải chữ → "" (ẩn, không chữ mẫu)  — P.chuMon is not a function
+  ✗ A1 nhuCauMon: mã POS → tên nhóm App theo nhuCau.js; mã lạ bỏ qua, trùng bỏ, giữ thứ tự POS; thiếu / không mảng → []  — P.nhuCauMon is not a function
+  ✗ A1 theChatMon: mã chung POS → khoá App (bh…db) ở MỘT bảng; mã lạ bỏ qua; đủ 9 mã của hợp đồng v4  — P.theChatMon is not a function
+  ✗ A1 6 nhóm nhu cầu có mã POS (`ma`) đúng hợp đồng v4  — [null,null,null,null,null,null]
+  ✗ A1 bỏ bản tạm: src/noiDung/mon.js đã xoá, không tệp nào còn đọc (noiDungMon / noiDung/mon.js)  — src/menuLoc.js, src/components/MonO.jsx, src/pages/Menu.jsx, src/pages/TrangChu.jsx, src/pages/TrangMon.jsx, src/noiDung/nd/menu.js
+  ✗ A2 locTheoNhuCau(ds, tên): theo nhu_cau[] POS; món không mã nào không vào  — [[],[],[]]
+  ✗ A2 nhuCauCoMon(dsNhuCau, ds): chỉ giữ ô có món (Ngủ ngon, Đẹp da, Tỉnh táo); menu rỗng → []  — Cannot convert undefined or null to object
+  ✗ A3 mon.chiTiet: danh sách { ma_mon, gioi_thieu, youtube }, màn Trang món, macDinh [], không khoaCauTruc (chủ quán thêm dòng được)
+  ✗ A3 guide.ds: danh sách { ten, thoi_luong, youtube } ở Trang chủ, macDinh [] (không link → ẩn thẻ); guide.t / guide.s theo demo; hien.home.guide
+  ✗ A3 home.banChay: danh sách mã món { ma } (thay home.feat.mon); khối vẫn bật / tắt bằng hien.home.feat (khoá SECS của demo)
+  ✗ A3 mon.thongTin: mục khoá 🔒 "POS › Món"
+  ✗ A3 chữ mới đều có mục: home.seg.ban / home.seg.uu (demo), home.rk, home.deal.tag, home.deal.tiet, mon.hop, guide.tieuDe, guide.dong, video.xem
+  ✓ A3 kiemDanhMuc sạch
+  ✗ A3 tới được ở /admin: Trang món ↔ tuyến mon, Trang chủ ↔ trangchu (manNhom.js)
+  ✗ A3 dòng mới chủ quán thêm hợp lệ; bản đã cập nhật → khách đọc được (ndDs) → chiTietMon theo mã POS (dòng đầu thắng, mã lạ → null)  — nd: khoá "mon.chiTiet" không có trong danh mục nội dung (src/noiDung/nd/)
+  ✗ A3 dsBanChay: theo thứ tự chủ quán chọn, bỏ mã không có trên menu  — P.dsBanChay is not a function
+  ✗ A4 maYouTube: watch?v= · youtu.be/ · shorts/ (+ www., m., tham số) → mã 11 ký tự  — Y.maYouTube is not a function
+  ✗ A4 maYouTube: sai dạng / tên miền giả / mã ngắn / không phải chữ → "" (không vẽ)  — Y.maYouTube is not a function
+  ✗ A4 maYouTube: live/ · embed/ · music. · www.youtu.be · chữ hoa ở tên miền → mã 11 ký tự (chủ quán dán link nào của YouTube cũng nhận)  — Y.maYouTube is not a function
+  ✗ A4 linkNhung: youtube-nocookie.com/embed, playsinline=1, rel=0, modestbranding=1, autoplay=1 (chỉ dựng sau khi bấm)
+  ✗ A4 anhBia: https://i.ytimg.com/vi/<mã>/hqdefault.jpg
+  ✗ Ưu đãi: sắp theo giá thường − giá hạng thấp nhất (POS gia_hang), thiếu giá hạng / giá hạng không thấp hơn / hết hàng → không có; tối đa 5  — P.uuDaiNhieuNhat is not a function
+  ✗ Ưu đãi D5: món đang Giờ vàng (boMa) bỏ khỏi Ưu đãi; giá thường 0 / giá hạng âm → không có  — P.uuDaiNhieuNhat is not a function
+  ✗ A3 mon.chiTiet.gioi_thieu là "doan" (nhiều dòng) và bảng sửa /admin vẽ ô nhiều dòng (textarea) cho trường "doan" của danh sách
+  ✓ A5 canTuPos menu_sp: co true, đủ nhu_cau, the_chat, mo_ta, cong_dung, thanh_phan (v4) + anh (v21)
+  ✗ Nguồn: VideoYT dựng iframe CHỈ khi đã bấm; allowfullscreen, loading="lazy", allow autoplay; encrypted-media; picture-in-picture
+Phần 2 — App thật trong Chromium
+  ✗ A1 [360] Trang món: mô tả POS
+  ✗ A1 [360] thành phần + công dụng POS  — []
+  ✗ A1 [360] chip nhu cầu từ nhu_cau[] (mã lạ bỏ) + "Hợp: Khí hư, Dương hư" từ the_chat[]  — []
+  ✗ A1 [360] phần POS gắn 🔒 mon.thongTin
+  ✗ A3 [360] giới thiệu (nhập ở /admin) hiện dưới thông tin POS, giữ xuống dòng
+  ✗ A4 [360] ảnh bìa i.ytimg.com, phủ khung (object-fit cover)
+  ✓ A4 [360] chưa bấm: 0 iframe, 0 lời gọi tới youtube.com / youtube-nocookie.com
+  ✗ ca trang-mon-360 dừng giữa chừng  — locator.boundingBox: Timeout 6000ms exceeded.
+  ✓ D4 [trang-mon-360] không có PIN trong localStorage / sessionStorage
+  ✓ [trang-mon-360] trang không báo lỗi JS
+  ✗ A1 [390] Trang món: mô tả POS
+  ✗ A1 [390] thành phần + công dụng POS  — []
+  ✗ A1 [390] chip nhu cầu từ nhu_cau[] (mã lạ bỏ) + "Hợp: Khí hư, Dương hư" từ the_chat[]  — []
+  ✗ A1 [390] phần POS gắn 🔒 mon.thongTin
+  ✗ A3 [390] giới thiệu (nhập ở /admin) hiện dưới thông tin POS, giữ xuống dòng
+  ✗ A4 [390] ảnh bìa i.ytimg.com, phủ khung (object-fit cover)
+  ✓ A4 [390] chưa bấm: 0 iframe, 0 lời gọi tới youtube.com / youtube-nocookie.com
+  ✗ ca trang-mon-390 dừng giữa chừng  — locator.boundingBox: Timeout 6000ms exceeded.
+  ✓ D4 [trang-mon-390] không có PIN trong localStorage / sessionStorage
+  ✓ [trang-mon-390] trang không báo lỗi JS
+  ✗ A1 [430] Trang món: mô tả POS
+  ✗ A1 [430] thành phần + công dụng POS  — []
+  ✗ A1 [430] chip nhu cầu từ nhu_cau[] (mã lạ bỏ) + "Hợp: Khí hư, Dương hư" từ the_chat[]  — []
+  ✗ A1 [430] phần POS gắn 🔒 mon.thongTin
+  ✗ A3 [430] giới thiệu (nhập ở /admin) hiện dưới thông tin POS, giữ xuống dòng
+  ✗ A4 [430] ảnh bìa i.ytimg.com, phủ khung (object-fit cover)
+  ✓ A4 [430] chưa bấm: 0 iframe, 0 lời gọi tới youtube.com / youtube-nocookie.com
+  ✗ ca trang-mon-430 dừng giữa chừng  — locator.boundingBox: Timeout 6000ms exceeded.
+  ✓ D4 [trang-mon-430] không có PIN trong localStorage / sessionStorage
+  ✓ [trang-mon-430] trang không báo lỗi JS
+  ✓ A1 món POS thiếu mọi thông tin (mã nhu cầu lạ, mô tả chỉ dấu cách) → không mô tả, không thành phần / công dụng, không chip
+  ✓ A1 không chữ mẫu khi POS thiếu ("đang cập nhật", "chưa có")
+  ✓ A3 món không có dòng giới thiệu → không vẽ gì thêm
+  ✗ A4 link sai dạng → giới thiệu vẫn hiện, KHÔNG vẽ video
+  ✓ A4 không lời gọi YouTube nào
+  ✓ D4 [mon-thieu] không có PIN trong localStorage / sessionStorage
+  ✓ [mon-thieu] trang không báo lỗi JS
+  ✗ A6 [360] thẻ video hướng dẫn: chữ guide.t / guide.s của demo
+  ✗ A2 [360] ô nhu cầu chỉ nhóm có món theo nhu_cau[] POS  — []
+  ✗ A6 [360] "Bán chạy nhất | Ưu đãi nhiều nhất"  — []
+  ✗ A3 [360] Bán chạy = danh sách mã ở /admin theo thứ tự (mã lạ bỏ), nhãn #1 #2  — []
+  ✓ A4 [360] Trang chủ chưa bấm video: 0 lời gọi youtube.com / nocookie
+  ✓ A6 [360] không tràn ngang
+  ✗ ca trang-chu-360 dừng giữa chừng  — locator.click: Timeout 6000ms exceeded.
+  ✓ D4 [trang-chu-360] không có PIN trong localStorage / sessionStorage
+  ✓ [trang-chu-360] trang không báo lỗi JS
+  ✗ A6 [390] thẻ video hướng dẫn: chữ guide.t / guide.s của demo
+  ✗ A2 [390] ô nhu cầu chỉ nhóm có món theo nhu_cau[] POS  — []
+  ✗ A6 [390] "Bán chạy nhất | Ưu đãi nhiều nhất"  — []
+  ✗ A3 [390] Bán chạy = danh sách mã ở /admin theo thứ tự (mã lạ bỏ), nhãn #1 #2  — []
+  ✓ A4 [390] Trang chủ chưa bấm video: 0 lời gọi youtube.com / nocookie
+  ✓ A6 [390] không tràn ngang
+  ✗ ca trang-chu-390 dừng giữa chừng  — locator.click: Timeout 6000ms exceeded.
+  ✓ D4 [trang-chu-390] không có PIN trong localStorage / sessionStorage
+  ✓ [trang-chu-390] trang không báo lỗi JS
+  ✗ A6 [430] thẻ video hướng dẫn: chữ guide.t / guide.s của demo
+  ✗ A2 [430] ô nhu cầu chỉ nhóm có món theo nhu_cau[] POS  — []
+  ✗ A6 [430] "Bán chạy nhất | Ưu đãi nhiều nhất"  — []
+  ✗ A3 [430] Bán chạy = danh sách mã ở /admin theo thứ tự (mã lạ bỏ), nhãn #1 #2  — []
+  ✓ A4 [430] Trang chủ chưa bấm video: 0 lời gọi youtube.com / nocookie
+  ✓ A6 [430] không tràn ngang
+  ✗ ca trang-chu-430 dừng giữa chừng  — locator.click: Timeout 6000ms exceeded.
+  ✓ D4 [trang-chu-430] không có PIN trong localStorage / sessionStorage
+  ✓ [trang-chu-430] trang không báo lỗi JS
+  ✗ ca uu-dai-gio-vang dừng giữa chừng  — locator.click: Timeout 6000ms exceeded.
+  ✓ D4 [uu-dai-gio-vang] không có PIN trong localStorage / sessionStorage
+  ✓ [uu-dai-gio-vang] trang không báo lỗi JS
+  ✗ ca huong-dan dừng giữa chừng  — page.evaluate: TypeError: Cannot read properties of null (reading 'closest')
+  ✓ D4 [huong-dan] không có PIN trong localStorage / sessionStorage
+  ✓ [huong-dan] trang không báo lỗi JS
+  ✓ A6 không link YouTube đúng nào → ẩn thẻ hướng dẫn
+  ✗ A3 home.banChay trống → chỉ còn "Ưu đãi nhiều nhất"
+  ✓ D4 [khong-link] không có PIN trong localStorage / sessionStorage
+  ✓ [khong-link] trang không báo lỗi JS
+  ✗ ca loc-nhu-cau dừng giữa chừng  — locator.click: Timeout 6000ms exceeded.
+  ✓ D4 [loc-nhu-cau] không có PIN trong localStorage / sessionStorage
+  ✓ [loc-nhu-cau] trang không báo lỗi JS
+  (chạy hết 225 giây — bộ kiểm cắt ở 120 giây)
+
+38 đạt · 67 hỏng
+
+[exited with code 0]

@@ -39,7 +39,7 @@ const GOI_DAI = [{ ma: 7, ten: 'Gói nạp thành viên vàng mùa lễ hội 20
 const HANG = [{ id: 2, ten: 'Vàng', phan_tram: 3, phan_tram_nhom_dac_biet: 4, chi_cap: false, goi: [{ so_thang: 3, gia: 295000 }], thu_bac: 2, gia_the: 100000, thu_tu: 2, quyen_loi: [] }];
 const MENU = [
   { ma: 'TLB', ten: 'Trà Lục Bảo', nhom: 'Trà Đông Y', gia: 30000, con_hang: true, ton_cu: false, ton_luc: null, gia_hang: [] },
-  { ma: 'juice_1', ten: 'Hồng Tân Sinh', nhom: 'Trà Đông Y', gia: 35000, con_hang: true, ton_cu: false, ton_luc: null, gia_hang: [] }, // có nhu cầu "Đẹp da" / "Bổ khí" trong noiDung/mon.js → Trang chủ hiện ô nhu cầu
+  { ma: 'juice_1', ten: 'Hồng Tân Sinh', nhom: 'Trà Đông Y', gia: 35000, con_hang: true, ton_cu: false, ton_luc: null, gia_hang: [], nhu_cau: ['dep_da', 'bo_khi'] }, // nhu cầu "Đẹp da" / "Bổ khí" từ POS (KH-ND-2; trước: noiDung/mon.js) → Trang chủ hiện ô nhu cầu
   { ma: 'CFM', ten: 'Cà phê Muối', nhom: 'Cà phê', gia: 39000, con_hang: true, ton_cu: false, ton_luc: null, gia_hang: [] },
 ];
 const SDT = '0909123456';

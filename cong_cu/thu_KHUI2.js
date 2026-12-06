@@ -76,14 +76,14 @@ function kichThuocPng(f) {
   k('nhóm theo nhom, thiếu → Khác', JSON.stringify(l.nhomTheoTen([...ds, { ma: 'A4', ten: 'X' }]).map(([t, v]) => [t, v.length])) === '[["Trà",1],["Cà phê",1],["Khác",2]]');
 
   console.log('— D2 lọc theo nhu cầu');
-  const mon = (await nap('src/noiDung/mon.js')).MON;
+  // KH-ND-2: nhu cầu từng món đọc từ `nhu_cau[]` của POS (bỏ bảng tạm noiDung/mon.js) — chi tiết ở thu_KHND2.js.
   const nc = (await nap('src/noiDung/nhuCau.js')).NHU_CAU;
-  const bang = { A1: { nhuCau: ['Ngủ ngon', 'Ấm bụng'] }, A2: { nhuCau: ['Tỉnh táo'] } };
-  k('bảng nội dung thật: mã dạng unique_id POS, mọi nhu cầu thuộc 6 nhóm (KH-ND-1)', Object.entries(mon).every(([ma, v]) => /^[a-z]+_\d+$/.test(ma) && Array.isArray(v.nhuCau) && v.nhuCau.length > 0 && v.nhuCau.every((t) => nc.some((n) => n.ten === t))));
-  k('bảng rỗng → không món nào, mọi ô nhu cầu ẩn', l.locTheoNhuCau(ds, {}, 'Ngủ ngon').length === 0 && l.nhuCauCoMon(nc, ds, {}).length === 0);
-  k('bảng có món → lọc đúng', l.locTheoNhuCau(ds, bang, 'Ngủ ngon').map((x) => x.ma).join() === 'A1' && l.locTheoNhuCau(ds, bang, 'Tỉnh táo').map((x) => x.ma).join() === 'A2');
-  k('chỉ giữ ô có món', l.nhuCauCoMon(nc, ds, bang).map((x) => x.ten).join() === 'Ngủ ngon,Ấm bụng,Tỉnh táo');
-  k('mã món lạ / "constructor" không nổ', l.noiDungMon(bang, 'constructor') === null && l.noiDungMon(bang, 'ZZ') === null);
+  const dsNc = [{ ...ds[0], nhu_cau: ['ngu_ngon', 'am_bung'] }, { ...ds[1], nhu_cau: ['tinh_tao', 'constructor'] }, ds[2]];
+  k('bản tạm noiDung/mon.js đã bỏ (KH-ND-2)', !fs.existsSync(path.join(GOC, 'src/noiDung/mon.js')));
+  k('menu không món nào có nhu_cau → không món nào, mọi ô nhu cầu ẩn', l.locTheoNhuCau(ds, 'Ngủ ngon').length === 0 && l.nhuCauCoMon(nc, ds).length === 0);
+  k('món có nhu_cau → lọc đúng', l.locTheoNhuCau(dsNc, 'Ngủ ngon').map((x) => x.ma).join() === 'A1' && l.locTheoNhuCau(dsNc, 'Tỉnh táo').map((x) => x.ma).join() === 'A2');
+  k('chỉ giữ ô có món', l.nhuCauCoMon(nc, dsNc).map((x) => x.ten).join() === 'Ngủ ngon,Ấm bụng,Tỉnh táo');
+  k('mã POS lạ "constructor" bị bỏ; lọc theo tên nhóm "constructor" không nổ → 0 món', l.locTheoNhuCau(dsNc, 'constructor').length === 0);
   k('6 nhóm nhu cầu như demo', nc.length === 6 && nc.every((n) => n.ten && fs.existsSync(path.join(GOC, 'public', n.anh))));
   const lh = (await nap('src/noiDung/lienHe.js')).LIEN_HE;
   k('liên hệ để trống (chưa có số thật)', !lh.dienThoai && !lh.zalo && !lh.email);
