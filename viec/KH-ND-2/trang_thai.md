@@ -1,6 +1,13 @@
 # KH-ND-2 — trạng thái
 
 ## Đối chiếu bản chụp (bước 1)
+- Phiên 06.12 (mở lại): máy mở từ bản chụp cũ HEAD 5745434 · FETCH_HEAD 2d7a18b; kho nông → `fetch --unshallow`; HEAD là tổ tiên → `pull --ff-only` tới 2d7a18b.
+  Việc đã xong ở phiên trước (báo cáo 7 mục, `HEAD ĐÃ KIỂM: 80de5cb`); phiên này không sửa code. Log sau khi kéo:
+  ```
+  2d7a18b KH-ND-2: ket qua kiem cuoi, bao cao 7 muc, bai hoc, HEAD DA KIEM
+  80de5cb KH-ND-2: trang thai soat vong 3 + vong sua 3
+  2a39896 KH-ND-2: dot bien o nhieu dong khong ve (bai thu_KHADMIN1)
+  ```
 - HEAD 5745434 · FETCH_HEAD 5745434 (bằng nhau, không kéo)
 ```
 5745434 PHIEU: KH-ND-2
