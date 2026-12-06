@@ -14,6 +14,8 @@ const canMo = (f) => (...a) => (DAT_ONLINE ? f(...a) : Promise.reject(Object.ass
 
 const so = (n) => typeof n === 'number' && Number.isFinite(n);
 const chu = (s) => String(s || '').trim();
+/** Số quà chào mừng POS trả (`qua_chao_mung_dung_duoc` / `tra_qua_chao_mung`, bản hẹn VI-QUA-2): số nguyên đồng ≥ 0; thiếu / kiểu lạ / âm / lẻ → 0 (không vẽ, không số bịa). MỘT quy tắc cho cả ba cửa. */
+export const docSoQua = (n) => (Number.isInteger(n) && n > 0 ? n : 0);
 
 /**
  * Một dòng giỏ → dòng thân: nạp ĐÚNG { loai, ma_goi } (v17); thẻ ĐÚNG { loai, hang_id, so_thang } (v13 — không ma / ghi chú / giá / số lượng);
@@ -70,7 +72,7 @@ const docGiam = (a) => (Array.isArray(a) ? a : []).filter((g) => g && so(g.so_ti
 /** Dòng trừ PHÍ GIAO (mã Ahamove của quán, voucher ship) của BÁO GIÁ: màn vẽ SAU dòng "Phí giao" (phí gốc), đúng thứ tự mảng POS; mọi dòng giảm khác vẽ trước. (Đơn đã đặt: dòng này nằm trong tờ hoá đơn POS `hoa_don[]`.) */
 export const laGiamPhiGiao = (g) => !!g && (g.loai === 'ma_ahamove' || g.loai === 'voucher_ship');
 
-/** Trả lời báo giá → { dong[] { ma, soLuong, thanhTien, topping[] }, tamTinh, giam[] { loai, soTien, ma? }, phiGiao, tong, maGiamLoi { code, error } | null, voucherLoi[] { ma, code, error } }. Không có `tong` là số → null. */
+/** Trả lời báo giá → { dong[] { ma, soLuong, thanhTien, topping[] }, tamTinh, giam[] { loai, soTien, ma? }, phiGiao, tong, quaDung, maGiamLoi { code, error } | null, voucherLoi[] { ma, code, error } }. Không có `tong` là số → null. */
 export function docBaoGia(r) {
   if (!r || !so(r.tong)) return null;
   const ml = r.ma_giam_loi;
@@ -80,6 +82,7 @@ export function docBaoGia(r) {
     giam: docGiam(r.giam),
     phiGiao: so(r.phi_giao) ? r.phi_giao : null,
     tong: r.tong,
+    quaDung: docSoQua(r.qua_chao_mung_dung_duoc),
     maGiamLoi: ml && chu(ml.error) ? { code: chu(ml.code), error: chu(ml.error) } : null,
     voucherLoi: (Array.isArray(r.voucher_loi) ? r.voucher_loi : []).filter((x) => x && chu(x.ma) && chu(x.error)).map((x) => ({ ma: chu(x.ma), code: chu(x.code), error: chu(x.error) })),
   };
@@ -99,17 +102,17 @@ export function tenGiam(g, tenHang) {
 
 const docQR = (q) => (q && chu(q.chuoi) ? { chuoi: String(q.chuoi), hetHan: chu(q.het_han) } : null);
 
-/** Trả lời `POST /don` → { ma, tong, giuVi, conLai, tienTrinh, qr, trung }; thiếu ma_don → null (= "chưa rõ"). */
+/** Trả lời `POST /don` → { ma, tong, giuVi, conLai, tienTrinh, qr, trung, traQua }; thiếu ma_don → null (= "chưa rõ"). */
 export function docDatDon(r) {
   if (!r || !chu(r.ma_don)) return null;
   return {
     ma: String(r.ma_don), tong: so(r.tong) ? r.tong : null, giuVi: so(r.giu_vi) ? r.giu_vi : null, conLai: so(r.con_lai) ? r.con_lai : null,
-    tienTrinh: chu(r.tien_trinh), qr: docQR(r.qr), trung: r.trung === true,
+    tienTrinh: chu(r.tien_trinh), qr: docQR(r.qr), trung: r.trung === true, traQua: docSoQua(r.tra_qua_chao_mung),
   };
 }
 
 /**
- * Trả lời `GET /don/:ma` → { ma, soHd, ngay, tong, tienTrinh, qr, thanhToan, tienVeChoDoiSoat, cauTienVe, mon[], cachTra, giuVi, conLai }. Bước đơn chỉ đọc `tien_trinh`.
+ * Trả lời `GET /don/:ma` → { ma, soHd, ngay, tong, tienTrinh, qr, thanhToan, tienVeChoDoiSoat, cauTienVe, mon[], cachTra, giuVi, conLai, traQua }. Bước đơn chỉ đọc `tien_trinh`.
  * v7: `cach_tra` / `giu_vi` / `con_lai` — POS cũ chưa trả → cachTra undefined (màn dùng bản ghi trên máy); đơn quầy / giá trị lạ → null.
  */
 export function docDon(r) {
@@ -125,6 +128,7 @@ export function docDon(r) {
     // v14: chỉ đọc khi quán huỷ (da_huy); đơn khác mang trường lạ → null
     hoanVaoTaiKhoan: huy ? soHoan(d) : null, lyDoHuy: huy ? lyDoHuy(d) : null,
     giao: docGiao(d.giao), // v23: null = nhận tại quán
+    traQua: docSoQua(d.tra_qua_chao_mung), // VI-QUA-2: phần đã trả bằng Quà chào mừng (0 = không dùng; đơn huỷ / hoàn vẫn mang số đã trừ)
   };
 }
 
@@ -194,6 +198,12 @@ export function cachTraDuoc(tong, soDu) {
   const co = so(tong) && so(soDu);
   return { vi: co && soDu >= tong, viQr: co && soDu > 0 && soDu < tong };
 }
+
+/**
+ * Khách đang TRẢ BẰNG TÀI KHOẢN (công tắc ví bật + số dư > 0) → Thanh toán được vẽ dòng "Trong đó trả bằng Quà chào mừng" (KH-VI-2b). Cùng nghĩa `cachTra !== 'qr'` khi có báo giá,
+ * nhưng KHÔNG đọc báo giá: lúc tính lại (bg = null, bảng mờ báo giá cũ) dòng quà không biến rồi hiện lại.
+ */
+export const traBangTaiKhoan = (dungVi, soDu) => !!dungVi && Number.isFinite(soDu) && soDu > 0;
 
 /** Ví còn thiếu bao nhiêu so với tổng POS báo (0 = đủ). Thiếu số → null. */
 export const viThieu = (tong, soDu) => (so(tong) && so(soDu) ? Math.max(0, tong - soDu) : null);

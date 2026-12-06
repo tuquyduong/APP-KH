@@ -209,6 +209,7 @@ export default function TheoDoiDon({ ma, lui, daTra, daHuy, veThanhToan, soMonGi
             {giao && giao.phi !== null && <div className="card the-tong"><div className="summary-row"><Chu k="gh.td.phi" /><span {...ndDau('td.tien')}>{dinhDangGia(giao.phi)}</span></div></div>}
             {don.tong !== null && <div className="card the-tong"><div className="summary-row total"><Chu k="td.tong" /><span {...ndDau('td.tien')}>{dinhDangGia(don.tong)}</span></div></div>}
           </>}
+          {don.traQua > 0 && ndHien('hien.don.qua') && <div className="card the-tong"><div className="summary-row"><Chu k="vt.qua.daTra" /><span {...ndDau('td.tien')}>{dinhDangGia(don.traQua)}</span></div></div>}
           {loiHuy && <div className="nt-state" role="alert"><Ico ten="warning" s={16} /><div {...ndDau('td.loiPos')}>{loiHuy}</div></div>}
           {choTra && <button type="button" className={`ghost-btn nut-huy${dangHuy ? ' btn-disabled' : ''}`} onClick={dangHuy ? undefined : huy} {...ndDau('td.huy')}>{nd('td.huy')}</button>}
           {giao && !choTra && tt !== 'da_huy' && !ketThucGiao(gtt) && <Chu k="gh.td.daTra" as="div" className="care-disclaimer qr-chu" />}
