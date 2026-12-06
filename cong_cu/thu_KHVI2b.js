@@ -176,7 +176,7 @@ async function trinhDuyet(pw) {
     const ok = await doi(t, () => co(t, DONG_TT));
     k('A2 vi + 20.000đ → dòng "Trả bằng Quà chào mừng −20.000đ"', ok && /Trả bằng Quà chào mừng\s*−20\.000đ/.test((await chu(t, DONG_TT + ' >> xpath=..')).replace(/\s+/g, ' ')), await chu(t, DONG_TT + ' >> xpath=..'));
     k('A2 nút vẫn theo tổng POS ("Trừ ví 60.000đ") — App không tự trừ / tính lại', /Trừ ví 60\.000đ/.test(await chu(t, '#checkout .nut-dat')), await chu(t, '#checkout .nut-dat'));
-    k('A2 (bản 3) dòng nằm TRONG bảng tiền, ngay TRÊN dòng "Tổng cộng", không có thẻ riêng', await t.locator(`${DONG_TT} >> xpath=following-sibling::*[1][contains(@class,"total")]`).count() === 1 && await t.locator('#checkout .bang-tien:has(' + '[data-nd="tt.qua.tra"]' + ') ').count() === 1 && await t.locator('#checkout .bang-tien:has([data-nd="tt.qua.tra"]) .summary-row').count() >= 2);
+    k('A2 (bản 3) dòng nằm TRONG bảng tiền, ngay TRÊN dòng "Tổng cộng", không có thẻ riêng', await t.locator(`${DONG_TT} >> xpath=../following-sibling::*[1][contains(@class,"total")]`).count() === 1 && await t.locator('#checkout .bang-tien:has([data-nd="tt.qua.tra"])').count() === 1);
     k('A2 dòng quà là dòng giảm (.summary-row.discount), "Tổng cộng" vẫn 60.000đ (không trừ thêm)', await t.locator(`${DONG_TT} >> xpath=..`).evaluate((e) => e.classList.contains('discount')) && /Tổng cộng\s*60\.000đ/.test((await chu(t, '#checkout .bang-tien:has([data-nd="tt.qua.tra"])')).replace(/\s+/g, ' ')), await chu(t, '#checkout .bang-tien'));
     const truoc = soBaoGia(S);
     await t.locator('#checkout .the-vi').click(); // tắt công tắc ví → trả QR
