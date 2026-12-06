@@ -3,6 +3,7 @@ import { Ico } from './BieuTuong.jsx';
 import { bam } from './bam.js';
 import BangNoi from './BangNoi.jsx';
 import HoiXoa from './HoiXoa.jsx';
+import TiengNhac from './TiengNhac.jsx';
 import { BanhGio, BanhNhac, BanhNgay } from './BanhXoay.jsx';
 import { WD } from '../noiDung/coDinh/lich.js';
 import { nd, ndPhan, ndDau } from '../noiDung/nd.js';
@@ -41,6 +42,7 @@ function BieuMau({ homNay, viec, gui, xoa, thoat }) {
   const [gio, datGio] = useState(viec ? viec.gio : '');
   const [nhac, datNhac] = useState(viec ? nhacTuPhut(viec.nhac, viec.gio) : null); // dạng tương đối; đổi ra phút khi lưu
   const [lap, datLap] = useState(viec && viec.lap ? viec.lap : null);
+  const [tieng, datTieng] = useState(viec && viec.tieng ? viec.tieng : null); // tiếng nhắc tự ghi âm (KH-NHAC-2): { id, ten, lan } | null = Chuông của App
   const [mo, datMo] = useState(''); // khung đang mở: '' | 'gio' | 'nhac' | 'lap'
   const [khac, datKhac] = useState(false);
   const [moiN, datMoiN] = useState(!!(viec && viec.lap && viec.lap.n > 1 && viec.lap.k !== 'sau'));
@@ -57,10 +59,10 @@ function BieuMau({ homNay, viec, gui, xoa, thoat }) {
   };
   const boGio = () => { datGio(''); datMo(''); if (nhac && nhac.k === 'truoc') datNhac(null); };
   const luu = () => {
-    const nhap = viec ? { tieu, ngay, gio, nhac: nhacRaPhut(nhac, gio), lap } : { ...tachNhanh(tieu, homNay, boNgay), gio, nhac: nhacRaPhut(nhac, gio), lap };
+    const nhap = viec ? { tieu, ngay, gio, nhac: nhacRaPhut(nhac, gio), lap, tieng } : { ...tachNhanh(tieu, homNay, boNgay), gio, nhac: nhacRaPhut(nhac, gio), lap, tieng };
     const l = gui(nhap);
     if (l) { datLoi(l); return; }
-    if (!viec) { datTieu(''); datGio(''); datNhac(null); datLap(null); datMo(''); datMoiN(false); datLoi(''); datBoNgay(false); if (oTen.current) oTen.current.focus(); }
+    if (!viec) { datTieu(''); datGio(''); datNhac(null); datLap(null); datTieng(null); datMo(''); datMoiN(false); datLoi(''); datBoNgay(false); if (oTen.current) oTen.current.focus(); }
   };
   const datL = (k, n) => datLap({ k, n, den: lap ? lap.den : '' });
   const modeLap = !lap ? 'khong' : lap.k === 'amlich' ? 'amlich' : lap.k === 'sau' ? 'sau' : moiN || lap.n > 1 ? 'moi' : 'hang';
@@ -100,6 +102,7 @@ function BieuMau({ homNay, viec, gui, xoa, thoat }) {
             <Chip on={!nhac} f={() => { datNhac(null); datKhac(false); }} {...ndDau('kh.khongNhac')}>{nd('kh.khongNhac')}</Chip>
           </div>
           {khac && nhac && nhac.k === 'luc' && <BanhNhac k={nhac} doi={(x) => datNhac({ k: 'luc', ...x })} />}
+          {nhac && <TiengNhac tieng={tieng} datTieng={datTieng} />}
           <div className="bn-cuoi"><small {...ndDau('bn.nhacGhiChu')}>{nd('bn.nhacGhiChu')}</small>{khungDong}</div>
         </div>
       )}

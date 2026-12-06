@@ -1,0 +1,39 @@
+KH-NHAC-2 — bằng chứng bài thử ĐỎ trên code gốc, XANH trên code đã vá.
+Gốc = src/ tại 7f74264 (PHIEU: KH-NHAC-2): chưa có src/tiengNhac.js, src/components/TiengNhac.jsx; kehoach.js / luuMay.js / BangNgay.jsx / DaiNhacViec.jsx / danh mục chưa sửa. Bài thử cong_cu/thu_KHNHAC2.js (MỚI) chép vào bản export của 7f74264 ở thư mục nháp (git archive) rồi chạy.
+
+== cong_cu/thu_KHNHAC2.js (MỚI) ==
+Gốc, KHONG_TRINH_DUYET=1:                  2 đạt · 22 hỏng   (2 ca xanh trên gốc là ca "không có tệp mới thì không vi phạm" — không tính là bằng chứng)
+Gốc, có Chromium (05.12.2026):             2 đạt · 23 hỏng   (bó thứ hai của bài, "src/tiengNhac.js", không dựng được → ca trình duyệt đỏ)
+  ✗ A1 có src/tiengNhac.js  — Cannot find module '…/src/tiengNhac.js'
+  ✗ A2 soLanLap / lichLap / tiengDoc / chonTiengPhat; A4 ghiAmDuocPhep; A1 luuTieng kho chặn  — Cannot find module
+  ✗ A2 themViec + ghi + đọc lại: việc giữ tieng { id, ten, lan }
+  ✗ A3 Đăng xuất (xoaTatCa) → xoá kho tiếng đúng 1 lần  — []
+  ✗ A3 người đăng nhập sau KHÁC khách → xoá kho tiếng  — []
+  ✗ A3 chỉ luuMay.js và dungKeHoach.js gọi xoaKhoTieng
+  ✗ A4 getUserMedia chỉ có ở MỘT tệp (src/tiengNhac.js) · TiengNhac.jsx chỉ gọi batDauGhiAm khi bấm nút · ẩn khi ghiAmDuocPhep sai / công tắc tắt
+  ✗ A2 BangNgay.jsx đặt khối tiếng · DaiNhacViec.jsx phát tiếng và dừng khi Tắt / Xem / gỡ
+  ✗ A5 nhóm "Kế hoạch › Tiếng nhắc" gắn vào manNhom.js · hien.kh.ghiAm có trong danh mục · mọi khoá tieng.* có mục danh mục
+Đã vá, có Chromium (micro giả):            81 đạt · 0 hỏng   (sau soát vòng 1: thêm ca xoá qua giao diện, bấm đúp, rò micro ×2; lần đầu 76)
+Đã vá, KHONG_TRINH_DUYET=1:                38 đạt · 0 hỏng   (ca thêm ở vòng 1 đều là ca trình duyệt)
+
+SỐ CA cong_cu/thu_KHNHAC2.js: 38
+
+== Đột biến tay (viec/KH-NHAC-2/dot_bien_tay.js --trinh-duyet) ==
+Đối chứng không đổi: 38 đạt · 0 hỏng (tĩnh) · 76 đạt · 0 hỏng (Chromium) — XANH
+(dòng "✗ SÓT DOI-CHUNG-…" của script chỉ là cách in đối chứng; ngay sau đó là "đối chứng XANH — đúng")
+✓ BẮT ĐƯỢC VS-LUU-TIENG-O-LOCALSTORAGE  (37 đạt · 1 hỏng)
+✓ BẮT ĐƯỢC BV-DANG-XUAT-KHONG-XOA-KHO-TIENG  (32 đạt · 6 hỏng)
+✓ BẮT ĐƯỢC VS-XOA-KHO-TIENG-KHI-401  (37 đạt · 1 hỏng)
+✓ BẮT ĐƯỢC VS-LAP-QUA-3-LAN  (34 đạt · 4 hỏng)
+✓ BẮT ĐƯỢC BV-TAT-KHONG-DUNG-TIENG  (37 đạt · 1 hỏng)
+✓ BẮT ĐƯỢC VS-XIN-MIC-LUC-MO-APP  (37 đạt · 1 hỏng)
+✓ BẮT ĐƯỢC VS-KHONG-KEP-25-GIAY · VS-LAP-CACH-10-GIAY · VS-BAO-DA-LUU-KHI-KHO-CHAN · VS-IPHONE-KHONG-AN-GHI-AM · VS-GHI-AM-KHONG-CAN-MEDIARECORDER
+✓ BẮT ĐƯỢC BV-VIEC-KHONG-GIU-TIENG-KHI-DOC · VS-GIU-TIENG-KHI-KHONG-NHAC · VS-TIENG-DOC-GIU-AM-THANH · BV-XOA-KE-HOACH-KHONG-XOA-KHO-TIENG · VS-THIEU-TEP-PHAT-BAO-LOI-IM · VS-GETUSERMEDIA-NGOAI-TIENGNHAC
+✓ BẮT ĐƯỢC (nhóm trình duyệt) BV-TAT-KHONG-DUNG-TIENG-CHO-TRINH-DUYET (73 đạt · 3 hỏng) · VS-KHONG-BAO-THIEU-TIENG-O-DAI (75 · 1) · VS-KHONG-HUY-LAN-LAP-KHI-GO-DAI (74 · 2) · VS-PHAT-1-LAN-DU-LAN-2 (72 · 4)
+✓ BẮT ĐƯỢC (vòng 1, trình duyệt) VS-KHONG-CHONG-BAM-DUP-GHI-AM (80 · 1) · VS-KHONG-NHA-MIC-KHI-GO-LUC-CHO-QUYEN (80 · 1) · BV-GO-KHUNG-KHONG-HUY-BAN-GHI (80 · 1) · VS-XOA-TIENG-KHONG-HOI-LAI (79 · 2)
+TẤT CẢ ĐỘT BIẾN BỊ BẮT (25 đột biến: 17 tĩnh + 8 trình duyệt; chạy lại đủ sau vòng 1, đối chứng 38 · 0 / 81 · 0). Giữa chừng sửa dòng xoaHet (đổi chữ vá của BV-XOA-KE-HOACH-…) và đổi khoá tieng.*.
+
+== Bài cũ chạm tới ==
+thu_KHIOSWEB1.js: đỏ 1 ca sau lần vá đầu (dòng xoaHet đổi mẫu `if (ok) dongBoNhac(KHONG)`) → sửa CODE (giữ mẫu), bài cũ KHÔNG sửa.
+thu_KHND3d.js: đỏ 1 ca (A1 mọi khoá kh.* mới phải có data-nd / KHONG_GAN) → đổi tiền tố khoá sang `tieng.*`, bài cũ KHÔNG sửa.
+Không có bài thử cũ nào bị sửa → không cần mục "## Bài thử cũ sửa".

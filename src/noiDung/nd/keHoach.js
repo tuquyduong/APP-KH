@@ -4,6 +4,7 @@
 const M = 'Kế hoạch';
 const mx = (man) => (khoa, ten, macDinh, bien, loai = 'chu') => ({ khoa, man, ten, loai, macDinh, ...(bien ? { bien } : {}) });
 const c = mx(M), bn = mx('Kế hoạch › Việc của ngày'), qh = mx('Kế hoạch › Việc quá hạn'), ngc = mx('Kế hoạch › Ngày cần nhớ'), lap = mx('Kế hoạch › Lặp lại, nhắc, hạn');
+const tn = mx('Kế hoạch › Tiếng nhắc');
 const ds = (khoa, ten, macDinh, truong, khoaCauTruc) => ({ khoa, man: 'Kế hoạch › Ngày lễ và tiết khí', ten, loai: 'danhsach', macDinh, truong, ...(khoaCauTruc ? { khoaCauTruc } : {}) });
 
 export const KE_HOACH = [
@@ -94,6 +95,24 @@ export const KE_HOACH = [
   // ----- dải nhắc việc -----
   c('dnv.nhac', 'Dải nhắc việc · câu nhắc', 'Nhắc việc: {chu}', ['chu']), c('dnv.nhieu', 'Dải nhắc việc · nhiều việc cùng lúc', '{so} việc cần nhớ — {tieu}', ['so', 'tieu']),
   c('dnv.xem', 'Dải nhắc việc · nút Xem', 'Xem'), c('dnv.tat', 'Dải nhắc việc · nút tắt (máy đọc màn hình)', 'Tắt thông báo'),
+  // ----- tiếng nhắc tự ghi âm (KH-NHAC-2): khối trong khung "Hẹn giờ nhắc" của bảng việc + báo ở dải nhắc -----
+  { khoa: 'hien.kh.ghiAm', man: 'Kế hoạch › Tiếng nhắc', ten: 'Hiện khối: tiếng nhắc tự ghi âm (trong khung Hẹn giờ nhắc)', loai: 'battat', macDinh: true },
+  tn('tieng.nhan', 'Tiếng nhắc · tiêu đề khối', 'Tiếng nhắc'), tn('tieng.chuong', 'Tiếng nhắc · lựa chọn mặc định', 'Chuông của App'),
+  tn('tieng.ghiAm', 'Tiếng nhắc · nút Ghi âm', '🎙 Ghi âm tiếng mới'), tn('tieng.dung', 'Tiếng nhắc · nút Dừng', '⏹ Dừng'),
+  tn('tieng.dangGhi', 'Tiếng nhắc · đang ghi', '● Đang ghi… tối đa {giay} giây', ['giay']), tn('tieng.nghe', 'Tiếng nhắc · nút Nghe thử', '▶ Nghe thử'),
+  tn('tieng.tenAria', 'Tiếng nhắc · ô tên (máy đọc màn hình)', 'Tên tiếng nhắc'), tn('tieng.tenGoiY', 'Tiếng nhắc · gợi ý ô tên', 'Đặt tên, vd: Uống thuốc tối'),
+  tn('tieng.tenMau', 'Tiếng nhắc · tên điền sẵn', 'Tiếng nhắc {so}', ['so']), tn('tieng.luu', 'Tiếng nhắc · nút Lưu tiếng', 'Lưu tiếng'),
+  tn('tieng.ghiLai', 'Tiếng nhắc · nút Ghi lại', 'Ghi lại'), tn('tieng.xoa', 'Tiếng nhắc · nút Xoá tiếng đang chọn', '🗑 Xoá tiếng này'),
+  tn('tieng.xoaHoiLai', 'Tiếng nhắc · bấm lần nữa để xoá', 'Bấm lần nữa để xoá tiếng này'),
+  tn('tieng.lanNhan', 'Tiếng nhắc · nhãn số lần lặp', 'Lặp lại'), tn('tieng.lan', 'Tiếng nhắc · chọn số lần', '{so} lần', ['so']),
+  tn('tieng.giay', 'Tiếng nhắc · thời lượng bên tên tiếng', '{giay} giây', ['giay']), tn('tieng.chuaCo', 'Tiếng nhắc · chip tiếng chưa có trên máy này', ' (chưa có trên máy)'),
+  tn('tieng.micGiaiThich', 'Tiếng nhắc · giải thích trước khi xin micro', 'Micro chỉ dùng để bạn tự ghi tiếng nhắc việc; tiếng ghi âm chỉ lưu trên điện thoại này.', null, 'doan'),
+  tn('tieng.gioiHan', 'Tiếng nhắc · giới hạn của trình duyệt', 'Tiếng ghi âm phát khi App đang mở. App đóng thì điện thoại báo bằng chuông thông báo thường.', null, 'doan'),
+  tn('tieng.tuChoi', 'Tiếng nhắc · báo không cho dùng micro', 'Không dùng được micro. Bạn vẫn dùng được Chuông của App.'), tn('tieng.loiGhi', 'Tiếng nhắc · báo lỗi ghi âm', 'Không ghi âm được trên máy này. Bạn vẫn dùng được Chuông của App.'),
+  tn('tieng.khongLuu', 'Tiếng nhắc · báo máy không cho lưu', 'Không lưu được tiếng ghi âm trên máy này (cửa sổ riêng tư?) — tiếng chưa được lưu'),
+  tn('tieng.daLuu', 'Tiếng nhắc · báo đã lưu', 'Đã lưu tiếng “{ten}”', ['ten']), tn('tieng.daXoa', 'Tiếng nhắc · báo đã xoá', 'Đã xoá tiếng “{ten}”', ['ten']),
+  tn('tieng.daDay', 'Tiếng nhắc · đủ số tiếng', 'Đã đủ {so} tiếng trên máy này, xoá bớt tiếng cũ nhé', ['so']),
+  tn('tieng.thieu', 'Tiếng nhắc · báo tiếng chưa có trên máy này (máy mới / đã xoá)', 'Tiếng “{ten}” chưa có trên máy này — ghi lại', ['ten']),
   // ----- khoá tiện ích -----
   c('kh.khoa', 'Khoá tiện ích · lời mời đăng nhập', 'Đăng nhập để mở khoá chức năng'),
   // ----- Ngày cần nhớ -----
