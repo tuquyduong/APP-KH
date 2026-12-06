@@ -49,6 +49,11 @@
 - cong_cu/thu_*.js
 - cong_cu/no_chu_cung.txt
 
+## Bài thử cũ sửa
+- cong_cu/thu_KHND3b.js — món mẫu thêm nhu_cau[] POS (bỏ noiDung/mon.js, KH-ND-2 QĐ 2); không đổi ca
+- cong_cu/thu_KHNAP2.js — món mẫu thêm nhu_cau[] POS (bỏ noiDung/mon.js, KH-ND-2 QĐ 2); không đổi ca
+- cong_cu/thu_KHND3a.js — món mẫu thêm nhu_cau[] POS (bỏ noiDung/mon.js, KH-ND-2 QĐ 2); không đổi ca
+
 ## Ngân sách
 ~450 dòng + ~400 dòng thử. **Phương án đơn giản nhất đã xét:** dữ liệu POS sẵn có + ba mục danh sách ở /admin; một hàm bóc mã YouTube; một khối video dùng chung (Trang món + thẻ hướng dẫn).
 
@@ -61,3 +66,11 @@ không
 ## Cấm
 - KHÔNG thêm cửa POS, không sửa `src/api.js`, `index.html`, `public/**`, `thiet_ke/**`, `tu_chay/**`, `kiem_tra_truoc_khi_giao.js`; không tải video lên máy chủ; không sửa kho POS / iPhone.
 - Chỉ push `git push -u origin viec/KH-ND-2`. Không đụng `main`, không merge, không tạo PR.
+
+## Trả lời Câu hỏi (chat App KH, 06.12.2026 11:40 — chủ quán giao chat duyệt thay)
+- Câu 1: đã chép `## Bài thử cũ sửa` ở trên.
+- Câu 2: video Trang món làm NHƯ DEMO (nút "▶ Xem giới thiệu" trên ảnh → lớp phủ toàn màn `.vp.yt`) — CLAUDE.md §5 không cho khác demo ngoài 5 lý do.
+  KHÔNG làm ở việc này: chat gộp KH-ND-2 như hiện tại (khung 16:9 tại chỗ) và mở việc riêng KH-ND-2b.
+- Câu 3: chat đã soát vòng sửa 3 (`thu_KHADMIN1` ca /admin ô giới thiệu nhiều dòng + đột biến): ĐẠT.
+- Phát hiện "khoá `hien.home.feat` thay `hien.home.banChay`": chat xác nhận (một công tắc cho một khối, theo demo).
+
