@@ -13,8 +13,8 @@
 - B: gọi từ `main.jsx` riêng một dòng + hàm ở khungNhin.js. 2 file, ~16 dòng; không lợi gì (theoDoiKhungNhin đã là "lúc mở App"). Bỏ.
 
 ## Phần 2 — `chuanLaiKhungNhin` không gỡ bản cố định trên iOS
-- **A (chọn):** giữ nguyên dòng đặt tạm `…, maximum-scale=1` (trên iOS chính là bản cố định — đặt lại cũng làm iOS tính lại khung nhìn, lớp dự phòng KH-NHAP-PHONG-1 vẫn chạy);
-  chỉ hẹn "trả lại goc" khi KHÔNG phải iOS. 1 dòng sửa.
+- ~~A: giữ dòng đặt tạm, chỉ hẹn "trả lại goc" khi không phải iOS~~ — vòng soát 1 bác: trên iOS ghi lại y hệt bản cố định thì không đổi gì → lớp dự phòng mất tác dụng.
+- **A' (chọn sau soát):** iOS đang phóng → tạm ghi chuỗi KHÁC `…, maximum-scale=1, minimum-scale=1` rồi trả về bản cố định; máy khác như cũ. Lọc cả `minimum-scale` khi lấy gốc. ~4 dòng.
 - B: nhánh riêng cho iOS (không đụng thẻ meta). Nhiều dòng hơn, mất tác dụng "đặt lại meta để iOS thu lại". Bỏ.
 
 ## Phần 3 — rà ô nhập (A3)
