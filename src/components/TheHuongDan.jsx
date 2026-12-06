@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { nd, ndDs, ndDau } from '../noiDung/nd.js';
 import { maYouTube, anhBia } from '../youTube.js';
 import BangNoi from './BangNoi.jsx';
-import VideoYT from './VideoYT.jsx';
+import LopPhuVideo from './VideoYT.jsx';
 import '../giaoDien/video.css';
 
 // Thẻ "Xem cách dùng app" (demo guide-card, KH-ND-2): danh sách guide.ds ở /admin; chỉ video có link YouTube đúng; không có → ẩn thẻ.
-// Nút × ẩn thẻ, nhớ trên máy (khoá của MÁY, không phải dữ liệu khách — không thuộc luuMay.js). Bấm thẻ → bảng danh sách; bấm một video → phát (VideoYT).
+// Nút × ẩn thẻ, nhớ trên máy (khoá của MÁY, không phải dữ liệu khách — không thuộc luuMay.js). Bấm thẻ → bảng danh sách; bấm một video → lớp phủ toàn màn (LopPhuVideo, KH-ND-2b).
 const KHOA_AN = 'kh_an_huong_dan';
 const daAn = () => { try { return localStorage.getItem(KHOA_AN) === '1'; } catch { return false; } };
 
@@ -27,7 +27,6 @@ export default function TheHuongDan() {
       </div>
       {mo && (
         <BangNoi tieuDe={nd('guide.tieuDe')} dong={dong}>
-          {dang && <VideoYT key={dang.youtube} link={dang.youtube} ten={dang.ten} khoa="guide.ds" phat />}
           <div className="gd-list" {...ndDau('guide.ds')}>
             {ds.map((v) => (
               <div key={v.youtube + v.ten} className="gd-row" role="button" tabIndex={0} onClick={() => datDang(v)} onKeyDown={(e) => { if (e.key === 'Enter') datDang(v); }}>
@@ -37,6 +36,10 @@ export default function TheHuongDan() {
             ))}
           </div>
         </BangNoi>
+      )}
+      {dang && (
+        <LopPhuVideo key={dang.youtube} ma={maYouTube(dang.youtube)} ten={dang.ten} tieuDe={dang.ten} khoaTieuDe="guide.ds" nut="guide.daHieu" dong={() => datDang(null)}
+          phu={<span><small {...ndDau('guide.nhan')}>{nd('guide.nhan')}</small></span>} />
       )}
     </>
   );

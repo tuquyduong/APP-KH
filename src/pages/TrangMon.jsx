@@ -3,7 +3,8 @@ import { dinhDangGia } from '../dinhDang.js';
 import { bieuTuongMon, tenNhom, toppingCua, ghiChuNhanh, TOI_DA_PHAN_TRAN } from '../menuLoc.js';
 import { chuMon, nhuCauMon, theChatMon, chiTietMon } from '../monPos.js';
 import { THE_CHAT } from '../noiDung/theChat.js';
-import VideoYT from '../components/VideoYT.jsx';
+import LopPhuVideo from '../components/VideoYT.jsx';
+import { maYouTube } from '../youTube.js';
 import '../giaoDien/video.css';
 import { nd, ndPhan, ndDau, ndDs, ndAnh } from '../noiDung/nd.js';
 import Chu from '../components/Chu.jsx';
@@ -17,7 +18,7 @@ import { GHI_CHU_TOI_DA, giaHinhDung, hangTopCua, ghiChuNhanhCo, doiGhiChuNhanh 
 import { giaChoKhach } from '../giaHang.js';
 
 // Trang món theo demo (detail): ảnh, nhóm, tên, giá, nhãn nhu cầu + thể chất hợp, mô tả, thành phần, công dụng — đọc từ POS (monPos.js, thiếu → ẩn);
-// dưới đó phần giới thiệu + video YouTube chủ quán nhập ở /admin (mon.chiTiet, KH-ND-2).
+// dưới đó phần giới thiệu chủ quán nhập ở /admin (mon.chiTiet, KH-ND-2); món có link YouTube đúng → nút "Xem giới thiệu" trên ảnh → lớp phủ video toàn màn như demo (KH-ND-2b).
 // Thêm vào giỏ như demo (KH-MUA-1): ghi chú cho quán (≤ 200 ký tự), số lượng, nút "Thêm vào giỏ" kèm giá hình dung (ly + topping) × số lượng.
 // Topping + nút ghi chú nhanh (KH-TOPPING-1, hợp đồng v20): `mon.tops` / `mon.toiDa` do App gắn (menuLoc.monChoTrang); topping đang chọn là state của màn này.
 // Chưa chọn cỡ / đường (COMBO-1a). Món chưa có nội dung: chỉ tên + giá + nhóm.
@@ -26,6 +27,7 @@ export default function TrangMon({ mon, lui, moQR, them }) {
   const [so, datSo] = useState(1);
   const [ghiChu, datGhiChu] = useState('');
   const [chon, datChon] = useState({}); // { mã topping: số phần }
+  const [xemVideo, datXemVideo] = useState(false);
   const tops = mon.tops || toppingCua(mon);
   const toiDa = mon.toiDa || TOI_DA_PHAN_TRAN; // null = không giới hạn (POS) → vẫn chặn ở 99
   const hangTop = hangTopCua(tt, maGv, hangToi);
@@ -38,9 +40,11 @@ export default function TrangMon({ mon, lui, moQR, them }) {
   const hop = theChatMon(mon).map((x) => THE_CHAT[x].ten);
   const ct = chiTietMon(ndDs('mon.chiTiet'), mon.ma);
   const gt = ct && typeof ct.gioi_thieu === 'string' ? ct.gioi_thieu.trim() : '';
+  const maVideo = ct ? maYouTube(ct.youtube) : '';
   const nhom = bieuTuongMon(mon);
   const gia = dinhDangGia(mon.gia);
   const het = mon.con_hang === false;
+  const giaVideo = giaHinhDung(mon, gv && gv.pha === 'dang' ? null : hangToi, 1, [], hangTop); // đúng giá khách thấy ở trên (hạng / Giờ vàng); không đọc được → ẩn
   const giaNut = giaHinhDung(mon, gv && gv.pha === 'dang' ? null : hangToi, so, dsChon, hangTop);
   const phanTop = dsChon.reduce((s, t) => s + t.so_phan, 0);
   const giaMotLy = dsChon.reduce((s, t) => s + giaTop(tops.find((x) => x.ma === t.ma)) * t.so_phan, 0);
@@ -56,6 +60,7 @@ export default function TrangMon({ mon, lui, moQR, them }) {
       <div className="detail-hero" style={{ background: nhom.bg }}>
         <AnhMon mon={mon} s={120} phu />
         <i className="ring" />
+        {maVideo && <button type="button" className="v-play" {...ndDau('video.xemGT')} onClick={(e) => { e.stopPropagation(); datXemVideo(true); }}>{nd('video.xemGT')}</button>}
         {gv && gv.pha === 'dang' && <span className="tag" {...ndDau('mon.gvNhan')}>{ndPhan('mon.gvNhan', { phanTram: gv.phanTram })}</span>}
         {mon.con_hang === false && <div className="stock-out" {...ndDau('mon.hetHang')}>{nd('mon.hetHang')}</div>}
       </div>
@@ -74,7 +79,6 @@ export default function TrangMon({ mon, lui, moQR, them }) {
       {thanhPhan && <div className="detail-ingr"><Chu k="mon.thanhPhan" as="b" /> <span {...ndDau('mon.thongTin')}>{thanhPhan}</span></div>}
       {congDung && <div className="detail-ingr"><Chu k="mon.congDung" as="b" /> <span {...ndDau('mon.thongTin')}>{congDung}</span></div>}
       {gt && <div className="mon-gt" {...ndDau('mon.chiTiet')}>{gt}</div>}
-      {ct && <VideoYT key={mon.ma} link={ct.youtube} ten={mon.ten} khoa="mon.chiTiet" />}
       {them && (
         <>
           {tops.length > 0 && (
@@ -121,6 +125,10 @@ export default function TrangMon({ mon, lui, moQR, them }) {
             <span {...ndDau(het ? 'mon.nutHet' : 'mon.nutThem')}>{nd(het ? 'mon.nutHet' : 'mon.nutThem')}</span><span>{giaNut !== null ? `${dinhDangGia(giaNut)} →` : '→'}</span>
           </button>
         </>
+      )}
+      {xemVideo && maVideo && (
+        <LopPhuVideo key={mon.ma} ma={maVideo} lap ten={nd('video.gioiThieu', { ten: mon.ten })} tieuDe={mon.ten} khoaTieuDe="menu.mon" nut="video.datMon" dong={() => datXemVideo(false)}
+          phu={giaVideo !== null && <span {...ndDau('video.gia')}>{dinhDangGia(giaVideo)}</span>} />
       )}
     </Man>
   );

@@ -1,6 +1,7 @@
 /* KH-ND-2 — CHÉP từ thiet_ke/app_kh_demo.html (patch39): thẻ "Xem cách dùng app" + dòng video (.guide-card .gc-* .gd-*, dòng 1589–1602),
    "Bán chạy nhất | Ưu đãi nhiều nhất" (.hseg .rk .deal-list .dr*, dòng 1781–1791), chip "Hợp: …" (.benefit-chip.tc, dòng 719–720).
-   Thêm cho App: khung video 16:9 tại chỗ (.yt-khung — nền / nút theo .vp-yt, .v-play của demo dòng 1528, 1563–1564) và đoạn giới thiệu món (.mon-gt, theo .detail-desc dòng 205).
+   KH-ND-2b: lớp phủ video toàn màn + nút "Xem giới thiệu" trên ảnh món (.v-play, .vp*, demo dòng 1528–1529, 1533–1546, 1563–1566 — đổi chỗ phát tại chỗ bằng lớp phủ như demo).
+   Thêm cho App: đoạn giới thiệu món (.mon-gt, theo .detail-desc dòng 205) và chừa vùng tai thỏ cho ✕ (--an-tren, KH-IOS-WEB-4).
    Màu chỉ lấy từ bảng demo (K9). */
 .guide-card{ display:flex; align-items:center; gap:11px; margin:0 0 12px; padding:10px 10px 10px 12px; border-radius:16px; background:#FFFDFB;
   box-shadow:0 0 0 1px rgba(215,185,129,.55), 0 4px 14px rgba(122,38,71,.06); cursor:pointer; position:relative; }
@@ -32,9 +33,17 @@
 .benefit-chip.tc .en{ display:inline-block; }
 
 .mon-gt{ font-size:13px; color:var(--ink); line-height:1.6; margin:6px 2px 10px; white-space:pre-line; overflow-wrap:anywhere; }
-.yt-khung{ position:relative; width:100%; aspect-ratio:16 / 9; border-radius:14px; overflow:hidden; background:#111; margin:4px 0 14px; }
-.yt-khung button{ position:absolute; inset:0; width:100%; height:100%; border:none; padding:0; background:transparent; cursor:pointer; display:grid; place-items:center; }
-.yt-khung button img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-.yt-khung button i{ position:relative; font-style:normal; font-size:16px; color:#fff; width:52px; height:52px; border-radius:50%; display:grid; place-items:center; background:rgba(46,36,48,.78); }
-.yt-khung iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; display:block; }
-.bang-noi .yt-khung{ margin:0 0 12px; }
+.cms-on .v-play{ display:none; } /* demo: nút chỉ vẽ khi !CMS.on (dòng 3433) */
+
+.v-play{ position:absolute; z-index:5; left:12px; bottom:12px; border:none; font:inherit; font-size:12.5px; font-weight:800; padding:8px 13px; border-radius:20px;
+  background:rgba(46,36,48,.78); color:#fff; cursor:pointer; backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); }
+.vp{ display:none; position:absolute; inset:0; z-index:99; background:#000; }
+.vp.show{ display:block; }
+.vp-x{ position:absolute; top:calc(50px + var(--an-tren)); right:14px; border:none; font:inherit; font-weight:700; color:#fff; background:rgba(0,0,0,.45); border-radius:20px; cursor:pointer; width:38px; height:38px; font-size:16px; }
+.vp-b{ position:absolute; left:0; right:0; bottom:0; padding:18px 16px 34px; background:linear-gradient(transparent, rgba(0,0,0,.75)); color:#fff; display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; }
+.vp-b b{ width:100%; font-size:17px; } .vp-b span{ flex:1; font-weight:800; font-size:15px; } .vp-b small{ font-weight:500; font-size:11px; opacity:.8; }
+.vp-b button{ border:none; font:inherit; font-weight:800; font-size:14px; padding:11px 18px; border-radius:14px; background:#C38C40; color:#fff; cursor:pointer; }
+.vp-x, .vp-b button{ text-align:center; } /* demo: <button> mặc định = chữ giữa; App có :where(button){ text-align:inherit } (giaoDien.css) — như .hseg button */
+.vp.yt{ display:none; flex-direction:column; background:#111; } .vp.yt.show{ display:flex; }
+.vp-yt{ flex:1; min-height:0; padding-top:calc(96px + var(--an-tren)); } .vp-yt iframe{ width:100%; height:100%; border:0; display:block; }
+.vp-b.yt{ position:static; background:#111; padding:14px 16px 30px; }
