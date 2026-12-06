@@ -2,7 +2,7 @@
 
 ## node cong_cu/thu_KHMENUDEU1.js (có Chromium 360 · 390 · 430 · 1280) — trên code gốc
 68 đạt · 35 hỏng
-Đỏ (đo thật): tên món 3–6 dòng (không cắt 2 dòng) ở cả 4 cỡ; tên liền chữ làm thẻ thò khỏi màn (phải 342 > 360, 421 > 390 …); giá lệch 18–81px giữa các thẻ cùng hàng
+Đỏ (đo thật): tên món 3–6 dòng (không cắt 2 dòng) ở cả 4 cỡ; tên liền chữ tràn khỏi thẻ 313–436px (bị cắt cụt) ở cả 4 cỡ; giá lệch 18–81px giữa các thẻ cùng hàng
 (tên 1 / 2 / 4 dòng); ô nhóm tên dài làm cả hàng ô cao 244px (360–430) / 118px (1280) và thò khỏi màn; tiêu đề nhóm liền chữ tràn 179–249px, "n món" vỡ dòng; nhóm "Nhóm Hết Hàng Cả Nhóm" vẫn có ô + khối + món.
 Xanh trên gốc có chủ đích (đối chứng K5 — luồng hợp lệ không bị chặn): không tràn ngang trang, thẻ cùng hàng cao bằng nhau (lưới giãn sẵn), ảnh dọc / ngang cover, ảnh 404 + không ảnh → tranh nhóm,
 nhóm lẫn còn + hết giữ nhãn "Hết hàng", nhóm 1 món, thứ tự nhom_thu_tu, 12 nhóm (A1 — bài khoá).
