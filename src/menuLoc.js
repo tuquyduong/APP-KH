@@ -48,6 +48,16 @@ export function tenNhom(m) {
   return ten || maNhom(m) || nd('menu.nhomKhac');
 }
 
+/**
+ * Bỏ món của nhóm KHÔNG còn món đang bán (mọi món `con_hang === false`) → ô nhóm + khối nhóm đó ẩn; nhóm còn ≥ 1 món bán giữ nguyên cả món hết hàng.
+ * Cả menu hết hàng (không nhóm nào còn bán) → giữ nguyên hết (khách thấy món "Hết hàng", không phải "Chưa có món nào"). Không phải mảng → [].
+ */
+export function boNhomHetHang(ds) {
+  const mang = Array.isArray(ds) ? ds : [];
+  const conBan = new Set(mang.filter((m) => m.con_hang !== false).map(khoaNhom));
+  return conBan.size ? mang.filter((m) => conBan.has(khoaNhom(m))) : mang;
+}
+
 /** Thứ tự nhóm POS (nhỏ đứng trước); không phải số hữu hạn → 9999 (cuối). */
 export const thuTuNhom = (m) => (m && Number.isFinite(m.nhom_thu_tu) ? m.nhom_thu_tu : 9999);
 

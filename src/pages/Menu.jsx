@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { dinhDangNgay, dinhDangGia } from '../dinhDang.js';
 import { ngam } from '../api.js';
 import { slug } from '../duongDan.js';
-import { timMon, locTheoNhuCau, nhomTheoTen, khoaNhom, bieuTuongNhom, NHOM_MAC_DINH } from '../menuLoc.js';
+import { timMon, locTheoNhuCau, nhomTheoTen, khoaNhom, bieuTuongNhom, boNhomHetHang, NHOM_MAC_DINH } from '../menuLoc.js';
 import Man, { NutQR } from '../components/Man.jsx';
 import TrangTai from '../components/TrangTai.jsx';
 import MonO from '../components/MonO.jsx';
@@ -18,6 +18,7 @@ import { dungKho } from '../kho.js';
 import { goiNapDs, thuongGoi } from '../viTien.js';
 import '../giaoDien/vi_tien.css';
 import '../giaoDien/menu_nap.css';
+import '../giaoDien/menu_deu.css'; // cân đối thẻ món / ô nhóm — CSS toàn cục: Trang chủ (cùng MonO) cũng hưởng
 
 // Menu theo demo: ô tìm + lưới ô nhóm món (nhóm của POS) + lưới món theo nhóm. Màn này luôn được giữ nguyên khi vào một món rồi quay lại
 // (App giữ nó trong cây, chỉ ẩn) nên ô tìm, nhóm đang chọn và vị trí cuộn còn nguyên. Topping của demo → TOPPING-1.
@@ -43,7 +44,9 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonMon, moQ
   const [mini, datMini] = useState(false);
   const oNhom = useRef(null);
   const luoi = useRef(null);
-  const ds = tai.dl ? tai.dl.data : [];
+  // Quy tắc nguồn: nhu cầu / Giờ vàng đọc `dsDay` (menu đầy đủ, cùng số với Trang chủ); ô nhóm, khối, "Tất cả" và tìm trần đọc `ds` (đã bỏ nhóm hết hàng).
+  const dsDay = tai.dl ? tai.dl.data : [];
+  const ds = boNhomHetHang(dsDay); // nhóm không còn món bán → không ô, không khối ở "Tất cả" / nhóm / tìm (KH-MENU-DEU-1)
 
   useEffect(() => {
     const el = oNhom.current;
@@ -80,7 +83,7 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonMon, moQ
   const chonNap = oNap.length > 0 && nhomSlug === NAP_SLUG;
   const nhom = chonGv ? GV_SLUG : chonThe ? THE_SLUG : chonNap ? NAP_SLUG : (nhomCo.find((n) => slug(n.id) === nhomSlug) || TAT_CA).id;
   const q = tu.trim();
-  let loc = nhuCau ? locTheoNhuCau(ds, nhuCau) : ds;
+  let loc = nhuCau ? locTheoNhuCau(dsDay, nhuCau) : chonGv && !q ? dsDay : ds;
   loc = timMon(loc, tu);
   if (chonGv && !q) loc = loc.filter((m) => maGv.has(m.ma));
   else if (nhom && !q) loc = loc.filter((m) => khoaNhom(m) === nhom);
