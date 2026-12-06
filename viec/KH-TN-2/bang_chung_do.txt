@@ -1,0 +1,13 @@
+# KH-TN-2 — bằng chứng ĐỎ trên code gốc (src/ chưa sửa, HEAD 54fc7b2 + bài thử cong_cu/thu_KHTN2.js) — 06.12.2026
+
+## node cong_cu/thu_KHTN2.js (có Chromium) — dòng tổng
+20 đạt · 16 hỏng
+(đỏ: goiYMon vẫn ghép theo TÊN — món tên lạ gắn Khí hư không ra; Canh Đại Bổ (gắn Âm hư) vẫn ra; Bình hòa không lấy món binh_hoa; menu có the_chat vẫn rơi về tên;
+ tracNghiem.js chưa gọi theChatMon; lưới màn kết quả (kết xuất tĩnh + Chromium 390) sai món.
+ xanh trên gốc có chủ đích: A2 dự phòng (menu không the_chat → GIỐNG cách cũ) ×4 biến thể + Chromium dự phòng — khoá để vá không phá đường cũ)
+
+## KHONG_TRINH_DUYET=1 node cong_cu/thu_KHTN2.js
+17 đạt · 14 hỏng
+
+## Sau vá (cùng bài thử) — điền sau bước 5
+SỐ CA cong_cu/thu_KHTN2.js: (điền)
