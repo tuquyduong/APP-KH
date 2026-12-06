@@ -1,7 +1,9 @@
 // Thông tin ngắn của món — đọc từ POS (`GET /menu`, hợp đồng v4 KH-SP-1: nhu_cau[], the_chat[], mo_ta, cong_dung, thanh_phan; ảnh v21 ở menuLoc.duongAnhMon).
 // Nhóm A (CLAUDE.md §11): App chỉ đọc; thiếu / null / [] → ẩn mục (không chữ mẫu); mã lạ → bỏ qua (POS thêm mã mới thì App chưa biết, không báo lỗi).
 // Phần chi tiết thêm (giới thiệu, link YouTube) nhập ở /admin (mục mon.chiTiet) — chiTietMon. Hàm thuần, bài thử cong_cu/thu_KHND2.js nạp thẳng.
-import { NHOM_THEO_MA_POS } from './noiDung/nhuCau.js';
+import { useEffect, useMemo, useSyncExternalStore } from 'react';
+import { taoKho } from './kho.js';
+import { layNhuCauDs } from './menuLoc.js';
 
 const coKhoa = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const mang = (x) => (Array.isArray(x) ? x : []);
@@ -20,8 +22,30 @@ export function chuMon(mon, truong) {
 /** Mã trong mảng POS → giá trị theo bảng; mã lạ bỏ, trùng bỏ, giữ thứ tự POS. */
 const doiMa = (ds, bang) => [...new Set(mang(ds).filter((m) => typeof m === 'string' && coKhoa(bang, m)).map((m) => bang[m]))];
 
-/** Tên nhóm nhu cầu của món (theo nhuCau.js) từ `nhu_cau[]` POS. */
-export const nhuCauMon = (mon) => doiMa(mon && mon.nhu_cau, NHOM_THEO_MA_POS);
+/** Nhu cầu của món theo danh sách của quán (`layNhuCauDs`): mã POS có trong danh sách → mục nhu cầu; mã lạ bỏ, trùng bỏ, giữ thứ tự `nhu_cau[]` của món. */
+export function nhuCauMon(mon, dsNhuCau) {
+  const theoMa = new Map(mang(dsNhuCau).map((n) => [n.ma, n]));
+  return [...new Set(mang(mon && mon.nhu_cau))].map((m) => theoMa.get(m)).filter(Boolean);
+}
+
+/** Nhãn "Mới" (hợp đồng v37 `moi`): chỉ khi đúng `true`. */
+export const laMonMoi = (mon) => !!mon && mon.moi === true;
+
+// Danh sách nhu cầu của menu đang giữ — Trang chủ / Menu ghi vào, thẻ món (MonO) và Trang món đọc (không phải truyền qua từng màn).
+const khoNhuCauDs = taoKho(null);
+
+/** Gọi ở màn có menu (Trang chủ, Menu): đọc `nhu_cau_ds` của menu, ghi vào kho cho thẻ món; trả danh sách. */
+export function dungNhuCauTuMenu(dl) {
+  const ds = useMemo(() => layNhuCauDs(dl), [dl]);
+  useEffect(() => { khoNhuCauDs.dat(ds); }, [ds]);
+  return ds;
+}
+
+/** Danh sách nhu cầu cho thẻ món / Trang món: của chính món (`nhuCauDs`, monChoTrang) nếu có, không thì của kho. */
+export function dungNhuCauDs(mon) {
+  const kho = useSyncExternalStore(khoNhuCauDs.dangKy, khoNhuCauDs.lay, khoNhuCauDs.lay); // getServerSnapshot: bài dựng chuỗi (SSR) không có kho → rỗng
+  return (mon && mon.nhuCauDs) || kho || [];
+}
 
 /** Khoá thể chất App (bh…db) của món từ `the_chat[]` POS. */
 export const theChatMon = (mon) => doiMa(mon && mon.the_chat, THE_CHAT_POS);

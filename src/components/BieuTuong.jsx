@@ -4,6 +4,22 @@ const bien = (lop, ten) => `#${lop}-${ten}`;
 
 // Biểu tượng nét đơn của demo chưa có trong bộ <symbol> của index.html (chép nguyên <symbol> của demo), dùng qua IcoVe.
 const ICO_NHUNG = {
+  // 3 biểu tượng nhu cầu vẽ thêm (KH-NHU-CAU-2): cùng nét / lớp tq-* như need-* của demo
+  'need-leaf': (
+    <>
+      <path className="tq-d" d="M5 19c0-8 4.8-13.4 14-14 .4 9.2-5 14.6-13 14z" /><path className="tq-s" d="M5 19c0-8 4.8-13.4 14-14 .4 9.2-5 14.6-13 14z" /><path className="tq-g" d="M5.4 18.6c3.4-4 6.6-7 10-9.6" />
+    </>
+  ),
+  'need-heart': (
+    <>
+      <path className="tq-d" d="M12 19.4C6.4 15.6 4.4 12.6 4.4 9.8A3.8 3.8 0 0112 8.2a3.8 3.8 0 017.6 1.6c0 2.8-2 5.8-7.6 9.6z" /><path className="tq-s" d="M12 19.4C6.4 15.6 4.4 12.6 4.4 9.8A3.8 3.8 0 0112 8.2a3.8 3.8 0 017.6 1.6c0 2.8-2 5.8-7.6 9.6z" /><path className="tq-g" d="M17.6 3.8v3M16.1 5.3h3" />
+    </>
+  ),
+  'need-tea': (
+    <>
+      <path className="tq-d" d="M5 10.4h11v3.2a5.5 5.5 0 01-5.5 5.5A5.5 5.5 0 015 13.6z" /><path className="tq-s" d="M5 10.4h11v3.2a5.5 5.5 0 01-5.5 5.5A5.5 5.5 0 015 13.6z" /><path className="tq-s" d="M16 11.4h1.2a2.2 2.2 0 010 4.4H15.4" /><path className="tq-g" d="M8.2 4.6c-.8 1 .8 1.8 0 2.8M11.8 4.6c-.8 1 .8 1.8 0 2.8" />
+    </>
+  ),
   wallet: (
     <>
       <path className="tq-d" d="M4 8.6A2.6 2.6 0 016.6 6H18a2 2 0 012 2v9.2a2.6 2.6 0 01-2.6 2.6H6.6A2.6 2.6 0 014 17.2z" /><path className="tq-s" d="M4 8.6A2.6 2.6 0 016.6 6H18a2 2 0 012 2v9.2a2.6 2.6 0 01-2.6 2.6H6.6A2.6 2.6 0 014 17.2z" /><path className="tq-s" d="M4 9.4h13.4" /><rect className="tq-s" x="14.4" y="12.6" width="5.6" height="3.6" rx="1.3" /><circle className="tq-f" cx="16.5" cy="14.4" r="0.7" />
@@ -42,6 +58,7 @@ const ICO_NHUNG = {
 };
 
 export function Ico({ ten, s = 18, lop = '' }) {
+  if (ICO_NHUNG[ten]) return <IcoVe ten={ten} s={s} lop={lop} />; // biểu tượng vẽ thẳng (chưa có trong bộ <symbol> của index.html)
   return <svg className={`ico ${lop}`} width={s} height={s} viewBox="0 0 24 24" aria-hidden="true"><use href={bien('i', ten)} /></svg>;
 }
 

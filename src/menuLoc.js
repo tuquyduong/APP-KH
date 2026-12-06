@@ -1,6 +1,6 @@
 // Lọc / tìm món (hàm thuần, không đụng DOM).
 import { nd } from './noiDung/nd.js';
-import { nhuCauMon } from './monPos.js';
+import { NHU_CAU } from './noiDung/nhuCau.js';
 
 /** Bỏ dấu, chữ thường: "Trà Đông Y" → "tra dong y". */
 export function boDau(chuoi) {
@@ -13,14 +13,37 @@ export function timMon(ds, tuKhoa) {
   return k ? ds.filter((m) => boDau(m.ten).includes(k)) : ds;
 }
 
-/** Món có nhu cầu (tên nhóm App) này trong `nhu_cau[]` POS. */
-export function locTheoNhuCau(ds, nhuCau) {
-  return ds.filter((m) => nhuCauMon(m).includes(nhuCau));
+const GOC_POS = (import.meta.env || {}).VITE_POS_API;
+const BIEU_TUONG_NHU_CAU = new Set(['moon', 'blossom', 'flame', 'sun', 'swirl', 'drop', 'leaf', 'heart', 'tea']); // hợp đồng v37: 6 có sẵn + 3 App vẽ thêm (BieuTuong.jsx)
+export const BIEU_TUONG_NHU_CAU_MAC_DINH = 'need-swirl'; // mã icon lạ
+
+/**
+ * Danh sách nhu cầu của quán (hợp đồng v37, cấp ngoài `nhu_cau_ds` của /menu) → [{ ma, ten, anh, bieuTuong }] giữ ĐÚNG thứ tự POS.
+ * `anh` = đường ảnh riêng ghép gốc POS ("" nếu không có / sai dạng — khi đó vẽ biểu tượng). Mục hỏng (thiếu id / tên, id trùng) bỏ.
+ * Chưa có menu → []; POS cũ (vắng trường) → 6 nhu cầu cũ ở nhuCau.js; [] → [] (ẩn khối).
+ */
+export function layNhuCauDs(dl, goc = GOC_POS) {
+  if (!dl || typeof dl !== 'object') return [];
+  if (!Array.isArray(dl.nhu_cau_ds)) return NHU_CAU.map((n) => ({ ma: n.ma, ten: n.ten, anh: n.anh, bieuTuong: n.bieuTuong }));
+  const thay = new Set();
+  const ra = [];
+  for (const n of dl.nhu_cau_ds) {
+    const ma = n && typeof n.id === 'string' ? n.id.trim() : '', ten = n && typeof n.ten === 'string' ? n.ten.trim() : '';
+    if (!ma || !ten || thay.has(ma)) continue;
+    thay.add(ma);
+    ra.push({ ma, ten, anh: duongAnhMon(n, goc), bieuTuong: BIEU_TUONG_NHU_CAU.has(n.icon) ? `need-${n.icon}` : BIEU_TUONG_NHU_CAU_MAC_DINH });
+  }
+  return ra;
 }
 
-/** Chỉ giữ nhu cầu có ít nhất một món (nhóm không có món → ẩn ô). */
+/** Món có nhu cầu (MÃ POS) này trong `nhu_cau[]`. */
+export function locTheoNhuCau(ds, ma) {
+  return ds.filter((m) => Array.isArray(m.nhu_cau) && m.nhu_cau.includes(ma));
+}
+
+/** Chỉ giữ nhu cầu có ít nhất một món (nhóm không có món → ẩn ô); giữ thứ tự POS. */
 export function nhuCauCoMon(dsNhuCau, ds) {
-  return dsNhuCau.filter((n) => locTheoNhuCau(ds, n.ten).length > 0);
+  return dsNhuCau.filter((n) => locTheoNhuCau(ds, n.ma).length > 0);
 }
 
 // Biểu tượng + màu nền ô món theo nhóm (demo CATS: gaiwan / drop / phin / jar / fruit). Khớp theo TÊN nhóm POS; nhóm lạ → mặc định (không bịa).
@@ -46,16 +69,6 @@ export const maNhom = (m) => (m && typeof m.nhom === 'string' ? m.nhom.trim() : 
 export function tenNhom(m) {
   const ten = m && typeof m.nhom_ten === 'string' ? m.nhom_ten.trim() : '';
   return ten || maNhom(m) || nd('menu.nhomKhac');
-}
-
-/**
- * Bỏ món của nhóm KHÔNG còn món đang bán (mọi món `con_hang === false`) → ô nhóm + khối nhóm đó ẩn; nhóm còn ≥ 1 món bán giữ nguyên cả món hết hàng.
- * Cả menu hết hàng (không nhóm nào còn bán) → giữ nguyên hết (khách thấy món "Hết hàng", không phải "Chưa có món nào"). Không phải mảng → [].
- */
-export function boNhomHetHang(ds) {
-  const mang = Array.isArray(ds) ? ds : [];
-  const conBan = new Set(mang.filter((m) => m.con_hang !== false).map(khoaNhom));
-  return conBan.size ? mang.filter((m) => conBan.has(khoaNhom(m))) : mang;
 }
 
 /** Thứ tự nhóm POS (nhỏ đứng trước); không phải số hữu hạn → 9999 (cuối). */
@@ -111,10 +124,10 @@ export function duongAnhMon(mon, goc) {
   return `${typeof goc === 'string' ? goc.trim().replace(/\/+$/, '') : ''}${a}`;
 }
 
-/** Món ở Trang món: thêm `tops` (topping + `anh` của món nhom "topping" cùng tên trên /menu) và `toiDa` (toiDaPhan). */
+/** Món ở Trang món: thêm `tops` (topping + `anh` của món nhom "topping" cùng tên trên /menu), `toiDa` (toiDaPhan) và `nhuCauDs` (nhu cầu của quán — mở thẳng /mon/… vẫn có nhãn). */
 export function monChoTrang(mon, dl) {
   if (!mon) return mon;
   const ds = dl && Array.isArray(dl.data) ? dl.data : [];
   const anhCua = (ten) => (ds.find((m) => m && m.nhom === 'topping' && m.anh && boDau(chuSach(m.ten)) === boDau(ten)) || {}).anh || null;
-  return { ...mon, tops: toppingCua(mon).map((t) => ({ ...t, anh: anhCua(t.ten) })), toiDa: toiDaPhan(dl) };
+  return { ...mon, tops: toppingCua(mon).map((t) => ({ ...t, anh: anhCua(t.ten) })), toiDa: toiDaPhan(dl), nhuCauDs: layNhuCauDs(dl) };
 }

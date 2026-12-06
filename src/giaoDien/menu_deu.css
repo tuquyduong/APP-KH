@@ -10,3 +10,12 @@
 /* Tiêu đề nhóm: tên dài xuống dòng trong khung; "n món" giữ một dòng. */
 .cat-title{ min-width:0; overflow-wrap:anywhere; }
 .cat-title span{ flex-shrink:0; white-space:nowrap; }
+
+/* KH-NHU-CAU-2 — nhu cầu do quán đặt ở POS + nhãn "Mới" + món hết hàng làm mờ. Chỉ opacity / vị trí / biến màu CÓ SẴN của demo (K9). */
+.need-ph{ object-fit:cover; }
+.need .em.ph-need.ph-ico{ display:flex; align-items:center; justify-content:center; background:var(--pink); } /* nhu cầu không ảnh: biểu tượng trong vòng tròn 64px như ô ảnh */
+.need .em.ph-need.ph-ico .ico{ color:var(--pink-deep); --ic-soft:#fff; }
+.prod-card.het{ opacity:.55; } /* món hết hàng: CẢ thẻ mờ, nhãn "Đã bán hết" giữ khuôn .stock-out; vẫn bấm xem được */
+.prod-tag.moi{ left:auto; right:6px; } /* nhãn "Mới" (kiểu .prod-tag của demo) bên phải ảnh — nhãn -% Giờ vàng ở bên trái */
+.detail-hero.het{ opacity:.55; }
+.detail-hero .tag.moi{ left:auto; right:12px; }

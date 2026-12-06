@@ -75,7 +75,7 @@ export const MENU = [
   cT('mon.top.gia', 'Trang món: giá thêm trên thẻ topping', '+{gia}', { bien: ['gia'] }),
   cT('mon.top.het', 'Trang món: thẻ topping đã hết', 'Hết hôm nay'),
   cT('mon.nutThem', 'Trang món: nút thêm vào giỏ', 'Thêm vào giỏ'),
-  cT('mon.nutHet', 'Trang món: nút khi món hết hàng', 'Hết hàng'),
+  cT('mon.nutHet', 'Trang món: nút khi món hết hàng', 'Đã bán hết'),
   cT('mon.khongThay.t', 'Món không còn: tên màn', 'Không tìm thấy món'),
   cT('mon.khongThay.nut', 'Món không còn: nút', 'Xem Menu'),
   cT('khongthay.t', 'Đường dẫn lạ: tên màn', 'Không tìm thấy trang'),
@@ -89,7 +89,7 @@ export const MENU = [
   cG('gio.rong.s', 'Giỏ trống: dòng phụ', 'Chọn một món trà hợp tiết trời hôm nay nhé'),
   cG('gio.rong.nut', 'Giỏ trống: nút (mở Menu)', 'Xem Menu'),
   cG('gio.xoaAria', 'Giỏ hàng: nút xoá món (máy đọc màn hình)', 'Xoá món'),
-  cG('gio.hetHang', 'Giỏ hàng: cảnh báo món hết hàng', 'Hết hàng'),
+  cG('gio.hetHang', 'Giỏ hàng: cảnh báo món hết hàng', 'Đã bán hết'),
   cG('gio.khongCon', 'Giỏ hàng: cảnh báo món không còn trong menu', 'Không còn trong menu'),
   cG('gio.ngungBan', 'Giỏ hàng: tên món đã ngừng bán', 'Món đã ngừng bán'),
   cG('gio.monChung', 'Giỏ hàng: gọi món chưa rõ tên (thông báo xoá)', 'món'),
@@ -114,7 +114,8 @@ export const MENU = [
   kG('gio.maLoi', 'Lời báo khi mã giảm giá không dùng được', 'pos', 'POS › Mã giảm giá'),
 
   // ── Dùng chung: ô món, giá, Giờ vàng, thứ trong tuần ──
-  cC('mon.hetHang', 'Nhãn "Hết hàng" trên ảnh món (Menu, Trang chủ, Trang món)', 'Hết hàng'),
+  cC('mon.hetHang', 'Nhãn "Đã bán hết" trên ảnh món (Menu, Trang chủ, Trang món)', 'Đã bán hết'),
+  cC('mon.moi', 'Nhãn "Mới" trên ảnh món mới thêm (Menu, Trang chủ, Trang món; POS quyết món nào là mới)', 'Mới'),
   cC('mon.tonCu', 'Dòng dưới món khi tồn là số cũ', 'theo số lúc {ngay}', { bien: ['ngay'] }),
   cC('khung.bot', 'Nút bớt số lượng (máy đọc màn hình)', 'Bớt một'),
   cC('khung.them', 'Nút thêm số lượng (máy đọc màn hình)', 'Thêm một'),
