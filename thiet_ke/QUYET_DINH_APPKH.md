@@ -65,6 +65,10 @@
 - **04.12 19:30 — POS trả lời thư 04.12 (bản hẹn tên trường, `thiet_ke/trao_doi/TRA_LOI_POS_04122026.md`) → mở lô 2:** KH-GIAO-2 (Sonnet: `AHAMOVE_KHOA_SAI` + dòng "Mã Ahamove −X", phí giao vẫn là phí gốc, KHÔNG hiện mã) · KH-VI-2b (Sonnet: "Trả bằng Quà chào mừng −X" chỉ khi trả bằng tài khoản; bắt đầu sau KH-VI-2) · KH-QUA-1 (Opus, CHỜ DUYỆT KẾ HOẠCH: mua thẻ quà chỉ QR qua luồng đơn nạp, "Thẻ đã mua" + Chia sẻ link `/nhanqua?ma=`, nhập mã ở Ví; khách bấm Nhận mới gửi) · KH-GT-1 (Sonnet: ô "Mã giới thiệu" không bắt buộc ở bước Thông tin, link `/moi?ma=`; mã sai App không báo gì — POS không cho dò mã; mục "Mời bạn bè" chỉ khi `gioi_thieu.bat`) · KH-GOOGLE-1 (Sonnet: thẻ ở Tài khoản theo cửa v29). Cửa chưa vào hợp đồng → `DA_HEN_POS`; POS đổi tên phải báo bằng file. THONG-BAO-1 vẫn gộp tối CN 06 → KH-TB-WEB + KH-TB-1 mở sau đó.
 
 ## 07.12.2026
+- **07.12 01:30 — gộp KH-IOS-WEB-2 bản 2** (gop-17): ô "Tôi đồng ý Chính sách riêng tư" ở bước Thông tin khi đăng ký (không đánh sẵn; gửi `dong_y_chinh_sach` = số bản, DONG-Y-1 v39);
+  khách cũ / khách quầy tạo hộ chưa đồng ý → màn hỏi một lần ("Để sau" = thoát như hết phiên, giữ dữ liệu trên máy); trang Chính sách riêng tư (bản 1 cố định trong mã) ở Tài khoản + Hỗ trợ;
+  "Xoá tài khoản" ở cuối Tài khoản — POS chưa gộp XOA-TK-1 nên hiện màn "tạm đóng", POS gộp thì chạy thật. Chat duyệt Q2 của máy: thêm `manNhom.js` vào phạm vi và 2 bài cũ
+  (thu_KHADMIN2, thu_KHIOSWEB5) — mục "Bản 2" của phiếu đã cho phép, cổng chỉ đọc hai mục chuẩn (giấy tờ, không đổi hành vi). Chat soát thay /ra-soat.
 - **07.12 00:30 — gộp KH-NHU-CAU-2** (gop-16): Trang chủ / Menu / Trang món đọc nhu cầu do quán đặt ở POS (`nhu_cau_ds`, hợp đồng v37 — tên, ảnh, biểu tượng, thứ tự; POS cũ chưa có thì dùng 6 nhu cầu cũ);
   mục `home.need` ở /admin thành 🔒 "POS › Cài đặt quán › App khách hàng"; nhãn "Mới" (`moi` của POS, chữ sửa được ở /admin `mon.moi`); món hết hàng: CẢ thẻ mờ + "Đã bán hết", vẫn bấm xem,
   KHÔNG còn ẩn nhóm hết hàng (bỏ luật KH-MENU-DEU-1). Chữ "Hết hàng" ở thẻ / Trang món / giỏ đổi thành "Đã bán hết". Chat soát thay /ra-soat (máy nền không có agent phụ);

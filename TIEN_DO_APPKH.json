@@ -1,7 +1,7 @@
 {
   "he": "APP-KH",
   "tep_nay_thuoc_ve": "Kho App KH (tuquyduong/APP-KH · Cloudflare · tuquyduong.com) — dat o goc, ngang hang package.json",
-  "phien_ban_so": 107,
+  "phien_ban_so": 108,
   "cap_nhat": "2026-12-07",
   "cach_dung": "Nguon su that duy nhat ve tien do App KH. May khong ghi so: chu quan ghi bang script chat soan (kiem dung phien_ban_so truoc khi ghi). Viec phia POS ghi o TIEN_DO_POS.json kho POS.",
   "viec": [
@@ -1078,16 +1078,17 @@
     {
       "ma": "KH-IOS-WEB-2",
       "loai": "T",
-      "model": "Sonnet",
-      "trang_thai": "dang_mo",
+      "model": "Opus",
+      "trang_thai": "xong",
       "phu_thuoc": [
         "POS XOA-TK-1 (ban chot o \"Da hen\")",
         "POS DONG-Y-1 (thu POS 02.12 18:30)"
       ],
       "ngay": "2026-12-01",
       "ten": "Xoa tai khoan (hien.xoaTK BAT, POS chua co -> man tam dong) + trang Chinh sach rieng tu co dinh trong ma (v1) + o dong y khi dang ky + khach cu hoi mot lan",
-      "ghi_chu": "Ma loi POS: MAT_KHAU_SAI / MA_SAI / MA_HET_HAN + CON_DON_DANG_LAM 409, XAC_NHAN_SAI 400, TK_GIA_DINH 409; xac nhan bang mat_khau hoac ma; truoc-khi-xoa them diem, voucher_chua_dung (thu POS 01.12c) | chinh sach ghi: du lieu da xoa co the con trong ban sao luu toi da 12 thang; vi tri chi lay khi bam nut lay dia chi giao | cua POS chua vao hop dong -> DA_HEN_POS (K8) | 02.12 chu quan chot: lam CHUNG o dong y (KH-DONGY-1 tren bang), chinh sach co dinh trong ma, bo AASA (can Team ID) | MO (Sonnet) 02.12 toi, GOP toi CN 06.12 TRUOC POS DONG-Y-1 | 05.12 22:05 chu quan dong y \"De sau\" giu du lieu tren may — chat sua tren nhanh (a4cba03); gop toi CN 06 sau POS XOA-TK-1 + DONG-Y-1 | 06.12 22:00 ban 2: gop main moi + DONG-Y-1 that (v39); XOA-TK-1 van 404 -> man tam dong",
-      "han": "2026-12-06"
+      "ghi_chu": "Ma loi POS: MAT_KHAU_SAI / MA_SAI / MA_HET_HAN + CON_DON_DANG_LAM 409, XAC_NHAN_SAI 400, TK_GIA_DINH 409; xac nhan bang mat_khau hoac ma; truoc-khi-xoa them diem, voucher_chua_dung (thu POS 01.12c) | chinh sach ghi: du lieu da xoa co the con trong ban sao luu toi da 12 thang; vi tri chi lay khi bam nut lay dia chi giao | cua POS chua vao hop dong -> DA_HEN_POS (K8) | 02.12 chu quan chot: lam CHUNG o dong y (KH-DONGY-1 tren bang), chinh sach co dinh trong ma, bo AASA (can Team ID) | MO (Sonnet) 02.12 toi, GOP toi CN 06.12 TRUOC POS DONG-Y-1 | 05.12 22:05 chu quan dong y \"De sau\" giu du lieu tren may — chat sua tren nhanh (a4cba03); gop toi CN 06 sau POS XOA-TK-1 + DONG-Y-1 | 06.12 22:00 ban 2: gop main moi + DONG-Y-1 that (v39); XOA-TK-1 van 404 -> man tam dong | may chat mo 22:26 (Opus), gop 07.12 (gop-17); chat duyet Q2 (manNhom.js + 2 bai cu: giay to cong, Ban 2 da cho phep)",
+      "han": "2026-12-06",
+      "ngay_xong": "2026-12-07"
     },
     {
       "ma": "KH-TB-WEB",

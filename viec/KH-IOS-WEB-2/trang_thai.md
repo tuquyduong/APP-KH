@@ -194,3 +194,8 @@ K5 — đăng ký có mã + đồng ý gửi đủ, đăng ký không mã vẫn 
   `✗ [A11] bài thử `cong_cu/thu_KHIOSWEB5.js` XANH trên code gốc — bài thử vô giá trị (K3), phải đỏ trước khi vá`
   `✗ CỔNG ĐỎ (CHẠY) — 2 lý do` — A12, A13 (npm test + --day-du không trình duyệt), A16 và HOC-1 (d) (bản gốc `thu_KHMK1`, `thu_KHUI3b`, `thu_KHND3c` xanh trên code PR) đều qua. Ba dòng ✗ chờ Q2.
 HEAD ĐÃ KIỂM: 320781b
+
+## Chat App KH khi gộp (07.12.2026 01:30, gop-17)
+- Q2: DUYỆT. `src/noiDung/manNhom.js` và hai bài cũ `cong_cu/thu_KHADMIN2.js`, `cong_cu/thu_KHIOSWEB5.js` đã được mục "## Bản 2" của phiếu cho phép; ba dòng ✗ (A6, A11 ×2) là giấy tờ — gộp thẳng vào main, không qua PR.
+- Soát độc lập: chat App KH đọc diff `src/` (App.jsx, api.js, luongDangNhap.js, DangNhap.jsx, ManDongY.jsx, TaiKhoan.jsx, canTuPos.js, manNhom.js) — ĐẠT.
+- Kiểm sau gộp (cùng KH-NHU-CAU-2 đã ở main): `KHONG_TRINH_DUYET=1` 108 đạt · 0 hỏng; `--day-du` 111 đạt · 0 hỏng.
