@@ -1,0 +1,20 @@
+# KH-MENU-DEU-1 — bằng chứng ĐỎ trên code gốc (cây e106b15 = PHIEU + kế hoạch + bài thử; src/ CHƯA sửa) — 06.12.2026
+
+## node cong_cu/thu_KHMENUDEU1.js (có Chromium 360 · 390 · 430 · 1280) — trên code gốc
+68 đạt · 35 hỏng
+Đỏ (đo thật): tên món 3–6 dòng (không cắt 2 dòng) ở cả 4 cỡ; tên liền chữ làm thẻ thò khỏi màn (phải 342 > 360, 421 > 390 …); giá lệch 18–81px giữa các thẻ cùng hàng
+(tên 1 / 2 / 4 dòng); ô nhóm tên dài làm cả hàng ô cao 244px (360–430) / 118px (1280) và thò khỏi màn; tiêu đề nhóm liền chữ tràn 179–249px, "n món" vỡ dòng; nhóm "Nhóm Hết Hàng Cả Nhóm" vẫn có ô + khối + món.
+Xanh trên gốc có chủ đích (đối chứng K5 — luồng hợp lệ không bị chặn): không tràn ngang trang, thẻ cùng hàng cao bằng nhau (lưới giãn sẵn), ảnh dọc / ngang cover, ảnh 404 + không ảnh → tranh nhóm,
+nhóm lẫn còn + hết giữ nhãn "Hết hàng", nhóm 1 món, thứ tự nhom_thu_tu, 12 nhóm (A1 — bài khoá).
+
+## KHONG_TRINH_DUYET=1 node cong_cu/thu_KHMENUDEU1.js — trên code gốc
+2 đạt · 5 hỏng
+  ✗ boNhomHetHang (chưa có) ×3 ca hàm thuần · Menu.jsx chưa lọc nhóm hết hàng · chưa có src/giaoDien/menu_deu.css nạp từ MonO.jsx
+
+## Sau vá (cùng bài thử, HEAD d001737)
+có Chromium: 103 đạt · 0 hỏng
+KHONG_TRINH_DUYET=1: 7 đạt · 0 hỏng
+
+SỐ CA cong_cu/thu_KHMENUDEU1.js: 7
+
+## Đột biến tay: node viec/KH-MENU-DEU-1/dot_bien_tay.js --trinh-duyet (xem trang_thai.md)
