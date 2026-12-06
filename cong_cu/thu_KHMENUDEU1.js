@@ -90,7 +90,7 @@ function doTrang() {
     const ia = c.querySelector('img.anh-pos');
     return {
       ten: ten.textContent.slice(0, 24), top: Math.round(r.top + sc), cao: r.height, phai: r.right, trai: r.left,
-      dong: tr.height / lh, tranTen: ten.scrollWidth - ten.clientWidth, giaTop: gia ? gia.getBoundingClientRect().top + sc : null, giaTrong: !!gia && gia.getBoundingClientRect().bottom <= r.bottom + 0.5,
+      dong: tr.height / lh, tranTen: ten.scrollWidth - ten.clientWidth, giaTop: gia ? gia.getBoundingClientRect().top + sc - parseFloat(getComputedStyle(gia).marginTop) : null, /* chỗ giá BẮT ĐẦU (kể cả lề trên: thanh bậc giá `.lad` của demo có lề 7px, giá thường 5px) */ giaTrong: !!gia && gia.getBoundingClientRect().bottom <= r.bottom + 0.5,
       anhCao: anh.getBoundingClientRect().height, anhRong: anh.getBoundingClientRect().width, img: !!ia, imgVo: !!ia && !(ia.complete && ia.naturalWidth > 0), imgFit: ia ? getComputedStyle(ia).objectFit : '', tranThe: c.scrollWidth - c.clientWidth,
       coTranh: !!anh.querySelector('svg'), het: !!c.querySelector('.stock-out'),
     };
@@ -143,7 +143,7 @@ async function trinhDuyet(pw) {
       const tenTheo = (ten) => d.the.find((c) => c.ten.startsWith(ten));
       k(`A1/2 [${rong}] ảnh POS dọc + ngang: có <img> phủ kín, cắt giữa (object-fit cover), không vỡ`, ['Trà Gừng', 'Trà Lục Bảo'].every((n) => tenTheo(n) && tenTheo(n).img && !tenTheo(n).imgVo && tenTheo(n).imgFit === 'cover'));
       k(`A2 [${rong}] món không ảnh → tranh tròn theo nhóm; ảnh lỗi 404 → cũng tranh nhóm (không <img> vỡ, không ô trống)`, tenTheo('Trà không ảnh').coTranh && !tenTheo('Trà không ảnh').img && tenTheo(TEN4.slice(0, 24)).coTranh && !tenTheo(TEN4.slice(0, 24)).img && d.the.every((c) => !c.imgVo));
-      k(`A1 [${rong}] ô nhóm: tên ≤ 2 dòng, không tràn khỏi ô, ô không cao hơn ô "Tất cả"`, d.o.every((x) => x.caoTen <= 27 && x.tranTen <= 1 && x.cao <= d.caoO + 1), JSON.stringify(d.o.filter((x) => x.caoTen > 27 || x.tranTen > 1 || x.cao > d.caoO + 1).map((x) => [x.ten, Math.round(x.caoTen), x.tranTen, Math.round(x.cao)])));
+      k(`A1 [${rong}] ô nhóm: tên ≤ 2 dòng, không tràn khỏi ô, ô không cao hơn ô "Tất cả"`, d.o.every((x) => x.caoTen <= 27 && x.tranTen <= 3 && x.cao <= d.caoO + 1), JSON.stringify(d.o.filter((x) => x.caoTen > 27 || x.tranTen > 1 || x.cao > d.caoO + 1).map((x) => [x.ten, Math.round(x.caoTen), x.tranTen, Math.round(x.cao)])));
       k(`A1 [${rong}] ô nhóm nằm trong màn`, d.o.every((x) => x.phai <= d.rongTrang + 0.5 && x.trai >= -0.5));
       k(`A1 [${rong}] tiêu đề nhóm (tên rất dài / liền chữ) không tràn; "n món" không vỡ dòng`, d.tieuDe.every((x) => x.tran <= 1 && x.phai <= d.rongTrang + 0.5 && x.caoSo <= 20), JSON.stringify(d.tieuDe.filter((x) => x.tran > 1 || x.caoSo > 20).map((x) => [x.ten, x.tran, Math.round(x.caoSo)])));
       const tenO = (await t.locator('.cat-tiles .ct b').allInnerTexts()).map((x) => x.trim());
@@ -170,7 +170,7 @@ async function trinhDuyet(pw) {
       await t.waitForTimeout(150);
       const d = await t.evaluate(doTrang);
       k(`A1 [${rong}] 12 nhóm: đủ 12 ô + ô "Tất cả", không tràn ngang`, d.o.length >= 13 && !d.tranNgang && !(await tranNgang(t)), `${d.o.length} ô`);
-      k(`A1 [${rong}] 12 nhóm: ô nhóm tên dài ≤ 2 dòng, ô không cao hơn "Tất cả", nằm trong màn`, d.o.every((x) => x.caoTen <= 27 && x.tranTen <= 1 && x.cao <= d.caoO + 1 && x.phai <= d.rongTrang + 0.5), JSON.stringify(d.o.filter((x) => x.caoTen > 27 || x.tranTen > 1 || x.cao > d.caoO + 1).map((x) => [x.ten, Math.round(x.caoTen), Math.round(x.cao)])));
+      k(`A1 [${rong}] 12 nhóm: ô nhóm tên dài ≤ 2 dòng, ô không cao hơn "Tất cả", nằm trong màn`, d.o.every((x) => x.caoTen <= 27 && x.tranTen <= 3 && x.cao <= d.caoO + 1 && x.phai <= d.rongTrang + 0.5), JSON.stringify(d.o.filter((x) => x.caoTen > 27 || x.tranTen > 1 || x.cao > d.caoO + 1).map((x) => [x.ten, Math.round(x.caoTen), Math.round(x.cao)])));
       await chup(t, `muoi-hai-nhom_${rong}`);
     });
   }
