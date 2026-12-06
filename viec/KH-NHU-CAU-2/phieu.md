@@ -70,3 +70,14 @@ không
 - KHÔNG sửa `src/api.js`, `index.html`, `public/**`, `thiet_ke/**`, `tu_chay/**`, `kiem_tra_truoc_khi_giao.js`, `src/khungNhin.js`; không sửa kho POS / iPhone.
 - Không đụng trắc nghiệm thể trạng (`the_chat`, `src/tracNghiem.js`). Màu / phông chỉ trong demo (K9).
 - Chỉ push `git push -u origin viec/KH-NHU-CAU-2`. Không đụng `main`, không merge, không tạo PR.
+
+## Bổ sung trước khi chạy (chủ quán 06.12 22:16) — món hết hàng: LÀM MỜ + "Đã bán hết", KHÔNG ẩn
+Chủ quán: "món nào hết hàng thay vì ẩn thì làm mờ và có chữ 'Đã bán hết'".
+1. **Bỏ luật ẩn nhóm** của KH-MENU-DEU-1 (`src/menuLoc.js` — hàm bỏ món của nhóm không còn món bán): nhóm toàn món hết hàng VẪN hiện ô nhóm + khối như nhóm thường.
+   Sửa bài `cong_cu/thu_KHMENUDEU1.js` ca ẩn nhóm → ca "nhóm toàn món hết vẫn hiện, mọi thẻ mờ" (ghi `## Bài thử cũ sửa`).
+2. **Thẻ món hết hàng** (`con_hang === false`, mọi chỗ dùng `MonO` + Trang món): CẢ THẺ mờ (dùng `opacity`, không màu mới — K9) + nhãn trên ảnh giữ khuôn `.stock-out` của demo
+   với chữ mặc định **"Đã bán hết"** (đổi `macDinh` của `mon.hetHang`; nút Trang món `mon.nutHet` → "Đã bán hết"; giỏ `gio.hetHang` → "Đã bán hết"). Chữ vẫn sửa được ở /admin.
+   Thẻ vẫn bấm vào xem được (Trang món), chỉ không thêm vào giỏ (như hiện tại). Thứ tự món giữ nguyên như POS.
+3. Thêm nghiệm thu: A7 nhóm toàn món hết → hiện, thẻ mờ + "Đã bán hết" (360 / 390 / 430 / 1280; thẻ cùng hàng vẫn cao bằng nhau); món hết trong nhóm còn bán → mờ, không ẩn.
+   Thêm đột biến: "ẩn lại nhóm hết hàng" · "bỏ mờ thẻ hết".
+4. Phạm vi thêm: `cong_cu/thu_KHMENUDEU1.js` (đã có `cong_cu/thu_*.js`).
