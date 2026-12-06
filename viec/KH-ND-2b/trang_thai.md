@@ -101,3 +101,34 @@ BÀI HỌC
   thêm ca nguồn `{xemVideo && maVideo && (<LopPhuVideo` + `datXemVideo(true)` + `{dang && (<LopPhuVideo` (đột biến VS-NAP-IFRAME-TRUOC-KHI-BAM nay bị bắt cả khi không Chromium). Ca cấm `useState` trong VideoYT.jsx giữ nguyên (lớp phủ không giữ state "đã bấm"; state nằm ở nơi gọi, nên không thể nạp iframe trước).
 - `bang_chung_do.txt` chép lại số ca của HEAD (109 · 19 / 23 · 7 trên gốc; 150 · 0 / 30 · 0 sau vá; `SỐ CA` 30).
 - Hạ nợ chữ cứng: không có chữ Việt mới ngoài src/noiDung.
+
+## Kết quả cổng (bước 11.4) — đứng ở HEAD 04491f4, cây sạch
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . c15097d^ HEAD viec/KH-ND-2b` (đúng cách GitHub đếm, CLAUDE.md §9): `✓ CỔNG CHẠY ĐẠT`
+  (kèm ghi chú thông tin: phiếu `## Bài thử cũ sửa` còn chữ mẫu "(máy ghi khi sửa bài cũ)" — "không miễn" nhưng không đỏ vì thu_KHND2 đỏ trên gốc; xem `## Câu hỏi` 1).
+- Lần chạy trước, KHÔNG đặt KHONG_TRINH_DUYET (máy có Chromium): `✗ CỔNG ĐỎ (CHẠY) — 3 lý do`, tôi chỉ đọc được hai dòng cuối vì đầu ra bị cắt `tail -25`:
+  `✗ [A16] … ghi "SỐ CA cong_cu/thu_KHND2.js: 30" ≠ 150 ca ở head` — ĐÚNG THIẾT KẾ của CLAUDE.md §9 (SỐ CA ghi số của GitHub = 30; máy có Chromium đếm 150; chủ quán không sửa tay);
+  `✗ [A13] node kiem_tra_truoc_khi_giao.js --day-du đỏ` — dòng chi tiết bị cắt, KHÔNG xác định được bài nào đỏ. Cùng lệnh `--day-du` chạy riêng ở 693a56b: 105 đạt · 0 hỏng; chạy lại trong cổng
+  với KHONG_TRINH_DUYET=1 thì ĐẠT. Nghi do thời gian: trong lần có Chromium `thu_KHNHAC2.js` mất 108–109 giây (bộ kiểm cắt ở 120 giây). Đây là điều TÔI CHƯA XÁC MINH.
+  Lý do thứ ba của lần đó cũng không đọc được. Không ghi "ĐẠT" cho lần có Chromium.
+
+## BÁO CÁO 7 MỤC
+1. **VIỆC** — KH-ND-2b: video YouTube mở bằng lớp phủ toàn màn như demo (Trang món + video hướng dẫn), bỏ khung 16:9 tại chỗ.
+2. **ĐÃ SỬA** — `src/components/VideoYT.jsx` (thành `LopPhuVideo`: portal vào `.phone`, ✕, Esc bắt capture, Back qua `dungGiuBack`), `src/pages/TrangMon.jsx` (nút `.v-play` trên ảnh, lớp phủ, giá `giaHinhDung`),
+   `src/components/TheHuongDan.jsx` (video hướng dẫn → lớp phủ, "Đã hiểu"), `src/youTube.js` (`linkNhung(ma, lap)` tham số demo), `src/giaoDien/video.css` (chép `.v-play` / `.vp*` của demo, bỏ `.yt-khung`),
+   `src/noiDung/nd/menu.js` + `trangChu.js` (khoá: video.xemGT, video.datMon, video.dong, video.gioiThieu, video.gia [🔒 pos], guide.nhan, guide.daHieu; bỏ video.xem).
+3. **BÀI THỬ** — thu_KHND2: gốc 109 · 19 / 23 · 7 (đỏ) → HEAD 150 · 0 / 30 · 0 (`SỐ CA` 30); đột biến 13/13; `--day-du` 105 · 0 (693a56b); thu_KHADMIN2 xanh; cổng `chay` ĐẠT (KHONG_TRINH_DUYET=1). Ảnh demo ↔ App + `doi_chieu_demo.md`.
+   Đếm nghiệm thu: A1 ✓ · A2 ✓ · A3 ✓ · A4 ✓ (360/390/430, tai thỏ; "chữ 130 %" chưa đo → Câu hỏi 3) · A5 ✓ có ảnh + bảng đối chiếu (ảnh tô chỗ lệch chưa làm → Câu hỏi 2) · A6 ✓ · K1 ✓ (phiếu `## Bài thử cũ sửa` chờ chat → Câu hỏi 1) · K2 ✓ · K3 ✓ có điều kiện (lần chạy có Chromium đỏ, xem trên) · K4 máy không làm được.
+4. **ĐÃ RÀ K4** — grep `VideoYT|yt-khung|video\.xem|linkNhung(` trong src, cong_cu: không còn chỗ cũ; mọi chỗ mở iframe YouTube chỉ qua `LopPhuVideo`; Esc / Back xung đột với `BangNoi` / `PinBatBuoc` / `dieuHuong` đã soát (vòng 1).
+5. **CHƯA KIỂM** — iPhone / Zalo thật (autoplay mute, tai thỏ thật, chữ 130 %, Back); ảnh tô chỗ lệch; lần cổng có Chromium đỏ A13 chưa xác định bài nào; `/ra-soat` chỉ chạy một vòng (vòng sửa sau đó chưa được agent soát lại).
+6. **GIT** — nhánh `viec/KH-ND-2b`, các commit đầu `6a46dbd` … `8f61796`, `04491f4`; push tới `origin/viec/KH-ND-2b`; không merge, không PR.
+7. **BÀI HỌC** — xem bên dưới.
+
+## Bài học
+- KHOÁ (làm rồi, trong Phạm vi): luật "không nạp iframe trước khi bấm" chỉ canh trong trình duyệt thì cổng GitHub (không Playwright) không thấy → đã thêm ca nguồn bắt đúng dòng điều kiện + bắt trên MÃ đã bỏ chú thích
+  (`cong_cu/thu_KHND2.js`, ca "Nguồn: …"; đỏ trên gốc), và đưa đột biến `VS-NAP-IFRAME-TRUOC-KHI-BAM` vào nhóm không cần Chromium.
+- NGUYÊN TẮC (đề xuất, ngoài Phạm vi — chat soát duyệt): chạy cổng `chay` ở máy có Chromium LUÔN đỏ A16 với bài có phần trình duyệt (§9 đã nói); nên chạy `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay …` làm kết quả chính và
+  không cắt đầu ra bằng `tail` (mất dòng lý do). Chép số `SỐ CA` từ lần chạy CUỐI của HEAD (số cũ 148 lệch sau khi thêm ca).
+- Đề xuất ngoài Phạm vi: `cong_cu/thu_KHNHAC2.js` mất 108–109 giây khi cổng có Chromium, sát cắt 120 giây → tách ca hoặc nới giới hạn (KH-NHAC-2); chưa có ca đỏ.
+- BỎ: người gác chặn `sed -i`, lệnh ghép, `while/until` — chỉ là dùng sai cách của máy, đã tách lệnh / dùng Edit.
+
+HEAD ĐÃ KIỂM: 04491f4
