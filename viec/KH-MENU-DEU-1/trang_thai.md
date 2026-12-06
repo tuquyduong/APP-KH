@@ -13,7 +13,7 @@
 ## Phát hiện
 - **"Ô ảnh vuông" (phiếu §Quyết định 1) lệch demo:** demo `.prod-img{ height:100px }` (rộng theo thẻ, không vuông); CLAUDE.md §5 bắt chép nguyên demo → GIỮ 100px, ảnh POS vẫn `object-fit: cover` cắt giữa; mọi thẻ cùng ô ảnh → vẫn cân đối. Chủ quán muốn vuông thật thì là quyết định giao diện mới (đổi demo), không làm ở đây.
 - **"Giá + nút luôn ở ĐÁY thẻ":** thẻ App không có nút thêm (thêm món ở Trang món); thứ tự khối demo là tên → giá → nhãn nhu cầu → dòng tồn cũ, nên giá KHÔNG sát đáy khi thẻ có nhãn. Đã làm: tên luôn chiếm đúng 2 dòng → giá bắt đầu cùng độ cao ở mọi thẻ cùng hàng (lệch ≤ 2px: thanh bậc giá demo lề 7px, giá thường 5px) và hai thẻ cao bằng nhau. Muốn giá sát đáy thật phải đổi thứ tự khối (nhãn lên trên giá) — trái demo, chưa làm.
-- **Ẩn nhóm hết hàng ẩn luôn món của nhóm** ở Menu: ô tìm không còn ra món hết hàng của nhóm đã ẩn (đúng ý "ẩn khối"). Trang món mở qua link vẫn thấy món. Trang chủ (Bán chạy / Ưu đãi / nhu cầu) KHÔNG đổi: nhu cầu không phải nhóm POS.
+- **Ẩn nhóm hết hàng** chỉ tác dụng ở ô nhóm + khối + "Tất cả" + ô tìm của Menu (ô tìm không còn ra món hết hàng của nhóm đã ẩn — đúng ý "ẩn khối"). Lọc nhu cầu và Giờ vàng đọc menu ĐẦY ĐỦ (cùng số với Trang chủ / ô Giờ vàng) nên không mất món oan (soát vòng 1). Cả menu hết hàng → không ẩn gì, khách thấy các món "Hết hàng". Link `/menu/<nhóm đã ẩn>` rơi về "Tất cả" như link nhóm không có (đã có ca thử). Trang món mở qua link vẫn thấy món. Trang chủ (Bán chạy / Ưu đãi / nhu cầu) KHÔNG đổi.
 - **Nhãn "Mới" N ngày (phiếu §Quyết định 5): KHÔNG làm** — hợp đồng `/api/kh/menu` chưa có trường ngày tạo món. Cần POS thêm `ngay_tao` cho món (chủ quán chuyển chat POS) nếu muốn.
 - `TracNghiemKetQua.jsx` cũng vẽ thẻ bằng `MonO` + `.grid2` → hưởng CSS mới (chỉ cân đối hơn, không có ca thử riêng).
 - Bài cũ phụ thuộc selector Menu (`thu_KHNHOM1.js`, `thu_KHUI4.js`) không đổi, phải xanh trong `npm test`.
@@ -32,19 +32,22 @@
 | Nhóm toàn món hết hàng | còn ô + khối + món | ẩn |
 | Nhóm lẫn / nhóm 1 món / thứ tự `nhom_thu_tu` | đạt | đạt |
 | 12 nhóm | đạt | đạt (bài khoá) |
-Kết quả: trước `68 đạt · 35 hỏng`; sau `103 đạt · 0 hỏng` (Chromium) · `7 đạt · 0 hỏng` (`KHONG_TRINH_DUYET=1`).
+Kết quả (bản bài cuối, sau vòng soát 1): gốc `80 đạt · 38 hỏng` (Chromium) · `3 đạt · 7 hỏng` (`KHONG_TRINH_DUYET=1`); sau vá `118 đạt · 0 hỏng` · `10 đạt · 0 hỏng`. (Bảng đo cỡ / số trên là của bản đo đầu, cùng các ca A1.)
 
 ## Bảng "chỗ vá → đột biến" (`dot_bien_tay.js`, việc chỉ đổi `src/` nên không có `dot_bien.py`)
 | Chỗ vá | Đột biến |
 |---|---|
 | `boNhomHetHang` + gọi ở `Menu.jsx` | BV-BO-AN-NHOM-HET-HANG-O-MENU · VS-AN-NHOM-NULL-LA-HET-HANG · VS-AN-NHOM-CHI-BO-MON-HET-HANG |
+| cả menu hết hàng giữ nguyên | VS-CA-MENU-HET-HANG-AN-HET |
+| nhu cầu / Giờ vàng đọc menu đầy đủ (`dsDay`) | VS-NHU-CAU-LOC-TREN-DS-DA-BO-NHOM · VS-GIO-VANG-LOC-TREN-DS-DA-BO-NHOM |
 | `Menu.jsx` nạp `menu_deu.css` | BV-BO-NAP-CSS-CAN-DOI |
 | `.prod-name` cắt 2 dòng | BV-BO-CAT-TEN-2-DONG |
 | `.prod-name` chừa 2 dòng (giá cùng hàng) | VS-DAY-GIA-LECH-HANG-BO-CHO-2-DONG |
 | bẻ chữ liền (`overflow-wrap`) | VS-TEN-LIEN-CHU-NOI-COT-LUOI |
 | `.ct b` cắt 2 dòng | BV-BO-CAT-TEN-O-NHOM |
 | `.cat-title span` một dòng | VS-SO-MON-TIEU-DE-VO-DONG |
-Kết quả: `node viec/KH-MENU-DEU-1/dot_bien_tay.js --trinh-duyet` → "TẤT CẢ ĐỘT BIẾN BỊ BẮT" (9/9).
+Kết quả: `node viec/KH-MENU-DEU-1/dot_bien_tay.js --trinh-duyet` → "TẤT CẢ ĐỘT BIẾN BỊ BẮT" (12/12; chạy lại sau vòng sửa 1 ở HEAD 0571e23).
+Danh sách tên đột biến: BV-BO-AN-NHOM-HET-HANG-O-MENU, VS-AN-NHOM-NULL-LA-HET-HANG, VS-AN-NHOM-CHI-BO-MON-HET-HANG, VS-NHU-CAU-LOC-TREN-DS-DA-BO-NHOM, VS-GIO-VANG-LOC-TREN-DS-DA-BO-NHOM, VS-CA-MENU-HET-HANG-AN-HET, BV-BO-NAP-CSS-CAN-DOI, BV-BO-CAT-TEN-2-DONG, VS-DAY-GIA-LECH-HANG-BO-CHO-2-DONG, VS-TEN-LIEN-CHU-NOI-COT-LUOI, BV-BO-CAT-TEN-O-NHOM, VS-SO-MON-TIEU-DE-VO-DONG.
 
 ## Bài cũ
 - Không sửa bài cũ; bài mới `thu_KHMENUDEU1.js` tự đè đường `/menu` + ảnh POS của POS giả `thu_KHMUA1b.js` (không đụng bài đó). Không dùng `## Bài thử cũ sửa`.
@@ -54,4 +57,20 @@ Kết quả: `node viec/KH-MENU-DEU-1/dot_bien_tay.js --trinh-duyet` → "TẤT 
 
 ## Ghi chú
 - Ảnh trước / sau 360 · 390 · 430 · 1280: `so_anh/truoc`, `so_anh/sau`; đối chiếu: `doi_chieu_demo.md`.
+## Soát độc lập (`/ra-soat`) — vòng 1: KHÔNG ĐẠT → đã sửa
+Báo cáo (chép các ý chính, mốc 7888fcf, cây d1449f4):
+- KHÔNG ĐẠT — không vỡ giao diện, nhưng 3 luồng K5 mất oan / lệch mà bài thử không phủ.
+- Lỗi 1 (`Menu.jsx:47` + `TrangChu.jsx:120`): ô nhu cầu Trang chủ đếm trên menu đầy đủ, Menu lọc nhu cầu trên `ds` đã bỏ nhóm → bấm vào ra "Chưa có món phù hợp". → SỬA: `locTheoNhuCau(dsDay, nhuCau)`.
+- Lỗi 2 (`Menu.jsx:73,86`): `maGv` / ô Giờ vàng đếm trên menu đầy đủ, nhưng `/menu/gio-vang` lọc trên `ds` đã bỏ nhóm → món Giờ vàng trong nhóm ẩn mất. → SỬA: `chonGv && !q ? dsDay : ds`.
+- Lỗi 3 (`Menu.jsx:140`): cả menu hết hàng → `ds = []` → "Chưa có món nào" thay vì món nhãn "Hết hàng". → SỬA: `boNhomHetHang` giữ nguyên khi không nhóm nào còn bán.
+- Lỗi 4 (nhẹ): link `/menu/<nhóm đã ẩn>` rơi về "Tất cả" không báo. → như link nhóm không có (hành vi cũ, `thu_KHNHOM1`); thêm ca thử + ghi `## Phát hiện`.
+- Lỗi 5 (nhẹ, K3): ngưỡng bài nới sau khi đo gốc; số "68/35" đo bằng bản bài cũ. → ĐO LẠI gốc bằng bản bài cuối (80/38 và 3/7), ghi `bang_chung_do.txt`.
+- Lỗi 6 (nhẹ): ca A4 chỉ quét MonO.jsx, regex yếu. → quét Menu.jsx + MonO.jsx + thân `boNhomHetHang`, bắt mọi chuỗi có chữ có dấu.
+- Lỗi 7 (nhẹ): CSS toàn cục nạp từ Menu.jsx — nếu Menu thành lazy thì Trang chủ mất cân đối. → thêm ca khoá `App.jsx` nạp Menu tĩnh.
+- NGHIỆM THU 6/8 có bằng chứng; thiếu K3 (cổng, HEAD ĐÃ KIỂM — làm ở bước 11) và K4 (thử tay — chủ quán).
+- CHƯA SOÁT ĐƯỢC: máy thật / Zalo cũ (`-webkit-line-clamp`); code POS; người soát không chạy được `dot_bien_tay.js` (tôi chạy: 12/12).
+- BÀI HỌC (người soát): đổi một nguồn dùng chung thì kiểm mọi chỗ đếm / lọc độc lập trên cùng dữ liệu gốc; nới ngưỡng bài sau khi đo gốc thì đo lại gốc.
+Ca mới vòng 1 đỏ trên cây d1449f4: `113 đạt · 5 hỏng`; sau sửa `118 đạt · 0 hỏng`. Soát vòng 2: xem mục sau (nếu có).
+
+## Ghi chú (tiếp)
 - Agent phụ soát kế hoạch (4 câu): trong Phạm vi; đường song song đã rà (`TracNghiemKetQua` dùng chung MonO, `.ct` / `.cat-title` chỉ ở Menu). Đã ghi các điểm lệch phiếu vào `## Phát hiện`.

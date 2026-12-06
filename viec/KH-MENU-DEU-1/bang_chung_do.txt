@@ -1,20 +1,26 @@
-# KH-MENU-DEU-1 — bằng chứng ĐỎ trên code gốc (cây e106b15 = PHIEU + kế hoạch + bài thử; src/ CHƯA sửa) — 06.12.2026
+# KH-MENU-DEU-1 — bằng chứng ĐỎ trên code gốc (src/ của cây e106b15 = PHIEU + kế hoạch, CHƯA sửa) — 06.12.2026
+# Số liệu dưới đây đo bằng BẢN BÀI THỬ CUỐI (cong_cu/thu_KHMENUDEU1.js ở HEAD 0571e23), chép vào cây gốc rồi chạy (đo lại sau vòng soát 1 — bản đo đầu dùng bài cũ hơn).
 
 ## node cong_cu/thu_KHMENUDEU1.js (có Chromium 360 · 390 · 430 · 1280) — trên code gốc
-68 đạt · 35 hỏng
+80 đạt · 38 hỏng
 Đỏ (đo thật): tên món 3–6 dòng (không cắt 2 dòng) ở cả 4 cỡ; tên liền chữ tràn khỏi thẻ 313–436px (bị cắt cụt) ở cả 4 cỡ; giá lệch 18–81px giữa các thẻ cùng hàng
-(tên 1 / 2 / 4 dòng); ô nhóm tên dài làm cả hàng ô cao 244px (360–430) / 118px (1280) và thò khỏi màn; tiêu đề nhóm liền chữ tràn 179–249px, "n món" vỡ dòng; nhóm "Nhóm Hết Hàng Cả Nhóm" vẫn có ô + khối + món.
+(tên 1 / 2 / 4 dòng); ô nhóm tên dài làm cả hàng ô cao 244px (360–430) / 118px (1280) và thò khỏi màn; tiêu đề nhóm liền chữ tràn 179–249px, "n món" vỡ dòng;
+nhóm "Nhóm Hết Hàng Cả Nhóm" vẫn có ô + khối + món; chưa có boNhomHetHang / menu_deu.css.
 Xanh trên gốc có chủ đích (đối chứng K5 — luồng hợp lệ không bị chặn): không tràn ngang trang, thẻ cùng hàng cao bằng nhau (lưới giãn sẵn), ảnh dọc / ngang cover, ảnh 404 + không ảnh → tranh nhóm,
-nhóm lẫn còn + hết giữ nhãn "Hết hàng", nhóm 1 món, thứ tự nhom_thu_tu, 12 nhóm (A1 — bài khoá).
+nhóm lẫn còn + hết giữ nhãn "Hết hàng", nhóm 1 món, thứ tự nhom_thu_tu, 12 nhóm (bài khoá), cả menu hết hàng, Giờ vàng, nhu cầu Trang chủ, link nhóm ẩn (trên gốc chưa ẩn gì nên xanh).
 
 ## KHONG_TRINH_DUYET=1 node cong_cu/thu_KHMENUDEU1.js — trên code gốc
-2 đạt · 5 hỏng
-  ✗ boNhomHetHang (chưa có) ×3 ca hàm thuần · Menu.jsx chưa lọc nhóm hết hàng · chưa có src/giaoDien/menu_deu.css nạp từ MonO.jsx
+3 đạt · 7 hỏng
+  ✗ boNhomHetHang (chưa có) ×4 ca hàm thuần · Menu.jsx chưa lọc nhóm hết hàng · chưa có menu_deu.css nạp từ Menu.jsx · Menu.jsx chưa lấy nhu cầu / Giờ vàng từ menu đầy đủ
 
-## Sau vá (cùng bài thử, HEAD d001737)
-có Chromium: 103 đạt · 0 hỏng
-KHONG_TRINH_DUYET=1: 7 đạt · 0 hỏng
+## Sau vá (cùng bài thử, vòng 1 soát xong, HEAD 0571e23)
+có Chromium: 118 đạt · 0 hỏng
+KHONG_TRINH_DUYET=1: 10 đạt · 0 hỏng
 
-SỐ CA cong_cu/thu_KHMENUDEU1.js: 7
+## Bài soát vòng 1 bắt thêm 3 lỗi K5 (ca mới đỏ trên cây d1449f4 = trước vòng sửa): 113 đạt · 5 hỏng
+  ✗ cả menu hết hàng hiện "Chưa có món nào" · ✗ Giờ vàng: món trong nhóm ẩn mất ở /menu/gio-vang · ✗ nhu cầu Trang chủ: bấm vào ra "Chưa có món phù hợp" · ✗ hàm giữ nguyên khi cả menu hết · ✗ Menu.jsx lọc nhu cầu / Giờ vàng trên ds đã bỏ nhóm
+  → đã sửa (Menu.jsx: `dsDay` cho nhu cầu + Giờ vàng; menuLoc.js: cả menu hết hàng giữ nguyên); sau sửa 118 đạt · 0 hỏng.
 
-## Đột biến tay: node viec/KH-MENU-DEU-1/dot_bien_tay.js --trinh-duyet (xem trang_thai.md)
+SỐ CA cong_cu/thu_KHMENUDEU1.js: 10
+
+## Đột biến tay (node viec/KH-MENU-DEU-1/dot_bien_tay.js --trinh-duyet): 12/12 bị bắt (xem trang_thai.md)
