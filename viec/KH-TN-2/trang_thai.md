@@ -61,3 +61,23 @@ Xử lý vòng 1: ghi K3 / K4 (dưới) + `## Phát hiện` 1–2 + sửa ghi ch
 | K2 đột biến ≥ 3 | 7 đột biến, bảng trên, 7/7 bị bắt |
 | K3 | `npm test` 103/0 · `--day-du` 106/0 · cổng `tinh` (chỉ A19) · cổng `chay` + HEAD ĐÃ KIỂM (cuối file) |
 | K4 thử tay | máy KHÔNG thử được (không có POS thật). Bản thay thế: ca Chromium với POS giả gắn `khi_hu` cho "Nước Nắng Mai" → món có trong gợi ý. Thao tác thử tay cho chủ quán: ① POS › món › gắn thể "Khí hư" cho một món; ② App: làm trắc nghiệm ra Khí hư, chọn "Trên 80%"; ③ món đó có trong "Thức uống gợi ý tại quán", món khác không gắn Khí hư thì không |
+
+## Bài học (bước 11)
+- Sự cố gom được: (1) người gác chặn lệnh ghép `heredoc > file && node file` và `node a; sed b` (B-PHANTICH) 3 lần — lệnh chạy script phải đứng một mình; (2) `npm test` và `--day-du` chạy quá 600 s nên chuyển nền (bình thường, có Chromium); (3) ca kỳ vọng "đối chứng không rỗng" tôi tự viết sai (cách cũ ra thêm Trà Phổ Nhĩ) — phát hiện nhờ chạy trên gốc trước; (4) agent soát: KHÔNG ĐẠT vòng 1 chỉ vì hồ sơ chưa ghi K3 / K4 — code đạt; 1 vòng sửa (hồ sơ).
+- BỎ: (1), (2), (3) — chỉ xảy ra một lần / đã có luật trong skill.
+- NGUYÊN TẮC (đề xuất, ngoài Phạm vi — chat soát duyệt, mở K4 trong `KHUON_LOI.md`): *công tắc "có dữ liệu ở BẤT KỲ bản ghi nào thì chỉ dùng dữ liệu đó" gặp nguồn nhập dần (POS gắn `the_chat` từng món)* — Đã gây: KH-TN-2 (phiếu quyết định 2) khiến lưới gợi ý rỗng khi mới gắn 1 món; Dấu hiệu: dự phòng bật / tắt theo `.some()` trên cả danh sách; Chặn: phiếu phải nêu ngưỡng chuyển (vd "≥ 1 món còn bán, không combo") và có ca "nhập dở dang". Chưa viết vào khuôn vì chủ quán chưa chốt ngưỡng (xem `## Phát hiện` 1).
+- KHOÁ: ca "chỉ MỘT món gắn thể" và "một món HẾT gắn thể" ở `thu_KHTN2.js` đã khoá hành vi hiện tại; đổi ngưỡng thì sửa hai ca này.
+- Dọn `KHUON_LOI.md`: không có lời dặn nào đã có phép kiểm làm thay.
+
+## Báo cáo 7 mục
+1. **VIỆC** — KH-TN-2: trắc nghiệm gợi ý món theo `the_chat[]` chủ quán gắn ở POS, không ghép theo tên.
+2. **ĐÃ SỬA** — `src/tracNghiem.js` (+5 dòng code, +1 import `theChatMon`): `goiYMon` — menu có món nào có `the_chat` → món còn bán, không combo, có thể trùng một thể của `kl.picks`, giữ thứ tự menu; không món nào có → ghép tên cũ (`ghepMon`). Tiết khí Bình hòa, chữ nên / tránh, Luật 80%, `TracNghiemKetQua.jsx`, `monPos.js` không đổi (không cần). Thêm `cong_cu/thu_KHTN2.js`, `viec/KH-TN-2/dot_bien_tay.js`.
+3. **BÀI THỬ** — `thu_KHTN2.js` đỏ trên gốc (17/14 · 20/16) → xanh (31/0 · 36/0); đột biến 7/7; `npm test` 103/0; `--day-du` 106/0; cổng `tinh` + `chay` ĐẠT.
+4. **ĐÃ RÀ K4** — `goiYMon` chỉ gọi ở `TracNghiemKetQua.jsx:73`; `ghepMon` còn ở `KeHoach.jsx:87`, `TienIch.jsx:34` ("theo mùa", phiếu cấm đổi); `theChatMon` dùng thêm ở `TrangMon.jsx:38`.
+5. **CHƯA KIỂM** — thử tay K4 với POS thật (máy không có POS; thay bằng ca Chromium POS giả); dsMenu không phải mảng / phần tử null vẫn nổ như gốc (không hồi quy); `src/api.js` có bảo đảm mảng không — chưa đọc.
+6. **GIT** — nhánh `viec/KH-TN-2`; commit: 54fc7b2 (kế hoạch), 3fd21f8 (bài thử đỏ), 308fa01 (vá + đột biến), 4af0d2e (bằng chứng), 55a7718 (trạng thái); push `origin viec/KH-TN-2`; không PR, không merge.
+7. **BÀI HỌC** — mục trên; đề xuất NGUYÊN TẮC "công tắc dữ liệu nhập dần" chờ chat soát.
+
+✓ CỔNG CHẠY ĐẠT (`KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 9eee3bc^ HEAD viec/KH-TN-2`, HEAD 55a7718)
+
+HEAD ĐÃ KIỂM: 55a7718
