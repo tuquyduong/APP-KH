@@ -59,3 +59,10 @@ Báo cáo không về (không có công cụ subagent trong phiên). Chưa có k
 - Đừng mở `phieu.md` để ghi chú: chỉ commit PHIEU được sửa; ghi mọi thứ vào `trang_thai.md` (A7 kiểm từng commit, không sửa lại được).
 - Dữ liệu dùng chung nhiều màn mà một hook ngoài phạm vi cần (TracNghiemKetQua) → kho `taoKho` + `useSyncExternalStore` có `getServerSnapshot`, tránh sửa file ngoài phạm vi.
 - Bài cũ khoá hành vi bị bỏ: thêm ca ĐỎ-trên-gốc ngay trong bài cũ để A11 không đòi `## Bài thử cũ sửa`.
+
+## Cổng (KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 17419f8^ HEAD viec/KH-NHU-CAU-2)
+· dòng hỏng ở ## Bài thử cũ sửa: "(máy ghi khi sửa bài cũ)" — thiếu đường dẫn hoặc lý do sau —, không miễn
+· CẢNH BÁO A16: `cong_cu/thu_KHADMIN1.js` chạy trên gốc in 88 ca ≠ 87 ca ở head — bài dừng sớm trên gốc thì bỏ qua; không thì xem lại bằng chứng đỏ (dạng "… phép · … chỗ hỏng" không tách được số ca nên không so)
+✓ CỔNG CHẠY ĐẠT
+
+HEAD ĐÃ KIỂM: 2cc9022
