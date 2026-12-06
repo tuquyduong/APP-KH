@@ -13,6 +13,11 @@ KH-VI-2b — bằng chứng ĐỎ trên code gốc (commit 5a30779, chưa sửa 
   KHONG_TRINH_DUYET=1: 18 đạt · 0 hỏng
   Có Chromium: 103 đạt · 0 hỏng
 
+== Bản 3 (phiếu bản 3: dòng quà TRONG BangTien, trên Tổng cộng; bỏ A4) — bài thử cập nhật ==
+  Đỏ trên code bản 2 (commit bca2c96, cùng bài mới):  KHONG_TRINH_DUYET=1: 17 đạt · 2 hỏng (A5 ba màn đọc chữ qua danh mục; A2 Thanh toán chỉ truyền hienQua) · Chromium: 101 đạt · 4 hỏng (thêm: dòng nằm TRONG bảng trên Tổng cộng; là dòng giảm)
+  Sau khi làm bản 3:  KHONG_TRINH_DUYET=1: 19 đạt · 0 hỏng · Chromium: 105 đạt · 0 hỏng
+  (số ca của bài với KHONG_TRINH_DUYET=1 đổi 18 → 19 vì thêm 1 ca đọc nguồn)
+
 (A4 canTuPos không làm: thu_KHMUA1b A2 chặn — xem trang_thai.md › Câu hỏi 2.)
 
-SỐ CA thu_KHVI2b: 18
+SỐ CA thu_KHVI2b: 19
