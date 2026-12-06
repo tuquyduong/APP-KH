@@ -44,7 +44,8 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonMon, moQ
   const [mini, datMini] = useState(false);
   const oNhom = useRef(null);
   const luoi = useRef(null);
-  const ds = boNhomHetHang(tai.dl ? tai.dl.data : []); // nhóm không còn món bán → không ô, không khối (KH-MENU-DEU-1)
+  const dsDay = tai.dl ? tai.dl.data : []; // menu đầy đủ của POS: lọc nhu cầu / Giờ vàng vẫn đếm trên đây (cùng số với Trang chủ)
+  const ds = boNhomHetHang(dsDay); // nhóm không còn món bán → không ô, không khối ở "Tất cả" / nhóm / tìm (KH-MENU-DEU-1)
 
   useEffect(() => {
     const el = oNhom.current;
@@ -81,7 +82,7 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonMon, moQ
   const chonNap = oNap.length > 0 && nhomSlug === NAP_SLUG;
   const nhom = chonGv ? GV_SLUG : chonThe ? THE_SLUG : chonNap ? NAP_SLUG : (nhomCo.find((n) => slug(n.id) === nhomSlug) || TAT_CA).id;
   const q = tu.trim();
-  let loc = nhuCau ? locTheoNhuCau(ds, nhuCau) : ds;
+  let loc = nhuCau ? locTheoNhuCau(dsDay, nhuCau) : chonGv && !q ? dsDay : ds;
   loc = timMon(loc, tu);
   if (chonGv && !q) loc = loc.filter((m) => maGv.has(m.ma));
   else if (nhom && !q) loc = loc.filter((m) => khoaNhom(m) === nhom);
