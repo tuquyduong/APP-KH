@@ -159,11 +159,11 @@ function thanhPhan(tep) {
   // ───────── B5, B9, B13, B22, B23 — nguồn (phần trình duyệt ở Phần 2) ─────────
   const td = doc('src/pages/TheoDoiDon.jsx');
   k('B5 ChaoMung: chữ hạn thay thẻ chỉ dựng khi hạn đọc được (hetHan !== undefined) — hạn không đọc được đã có dòng chữ riêng dưới thẻ', /thay=\{hetHan !== undefined && han && /.test(td));
-  k('B11 (đã đúng — không sửa) đơn chỉ nạp xong KHÔNG có câu td.xong, dù tắt hay bật hien.nap.dn; giống thẻ (!theXong && !chiNap)', /tt === 'xong' && !theXong && !chiNap && !giao/.test(td) && /const daNap = napXong && ndHien\('hien\.nap\.dn'\)/.test(td));
+  k('B11 (đã đúng — không sửa) đơn chỉ nạp xong KHÔNG có câu td.xong, dù tắt hay bật hien.nap.dn; giống thẻ (!theXong && !chiNap — sau KH-QUA-1 là motDong = chiNap || chiQua)', /tt === 'xong' && !theXong && !(chiNap|motDong) && !giao/.test(td) && /const daNap = napXong && ndHien\('hien\.nap\.dn'\)/.test(td));
   // B19 (phiếu bản 2, chủ quán 03.12 14:51) — bỏ lối đặt / đổi PIN thứ hai ở Hồ sơ; PinSheet và khoá danh mục giữ
   const hsSrc = docTho('src/pages/HoSo.jsx');
   k('B19 HoSo.jsx không còn lối đặt / đổi PIN (PinSheet, hs.pin.*, thẻ Bảo mật hs.bm.*)', !/PinSheet|hs\.pin\.|hs\.bm\./.test(hsSrc));
-  k('B19 PinSheet.jsx KHÔNG xoá: Mật khẩu & mã PIN, Thanh toán, Đổi quà còn dùng', fs.existsSync(path.join(GOC, 'src/components/PinSheet.jsx')) && ['src/pages/MatKhauPin.jsx', 'src/pages/ThanhToan.jsx', 'src/pages/DoiQua.jsx'].every((f) => /<PinSheet\b/.test(docTho(f))));
+  k('B19 PinSheet.jsx KHÔNG xoá: Mật khẩu & mã PIN, Thanh toán còn dùng (Đổi quà bỏ PIN ở KH-DOI-2 — gộp 06.12)', fs.existsSync(path.join(GOC, 'src/components/PinSheet.jsx')) && ['src/pages/MatKhauPin.jsx', 'src/pages/ThanhToan.jsx'].every((f) => /<PinSheet\b/.test(docTho(f))));
   ND.datBanNoiDung(null);
   k('B19 tk.thongTin.phu bỏ chữ "mã PIN" (Xưng hô, địa chỉ)', !/PIN/i.test(ND.nd('tk.thongTin.phu')) && /địa chỉ/.test(ND.nd('tk.thongTin.phu')), ND.nd('tk.thongTin.phu'));
   k('B19 hs.phu (dòng dưới tên màn Hồ sơ) không còn nhắc "PIN" mà vẫn nói xưng hô, tên, địa chỉ', !/PIN/i.test(ND.nd('hs.phu')) && /Xưng hô/.test(ND.nd('hs.phu')) && /địa chỉ/.test(ND.nd('hs.phu')), ND.nd('hs.phu'));
@@ -178,7 +178,7 @@ function thanhPhan(tep) {
   k('B13 dungBaoGia: không hỏi nữa (bat false) → huỷ lượt đuôi đang chờ (gop.current.huy())', /if \(!bat\) \{ gop\.current\.huy\(\);/.test(dung));
   const tt = doc('src/pages/ThanhToan.jsx');
   k('B23 ThanhToan: nút trả khoá khi mở sẵn Giao mà /giao/cai-dat chưa về (chonGiao && caiDat === null)', /chonGiao && !cheDoThe && !cheDoNap && caiDat === null/.test(tt));
-  k('B23 (K5) chỉ khoá ở Thanh toán đơn thường: chế độ trả thẻ / nạp ví KHÔNG tải /giao/cai-dat (effect `!cheDoThe && !cheDoNap`) nên không bị khoá chờ nó', /if \(!cheDoThe && !cheDoNap\) taiCaiDat\(\)/.test(tt) && /chonGiao && !cheDoThe && !cheDoNap && caiDat === null/.test(tt));
+  k('B23 (K5) chỉ khoá ở Thanh toán đơn thường: chế độ trả thẻ / nạp ví KHÔNG tải /giao/cai-dat (effect `!cheDoThe && !cheDoNap`) nên không bị khoá chờ nó', /if \(!cheDoThe && !(cheDoNap|motDong)\) taiCaiDat\(\)/.test(tt) && /chonGiao && !cheDoThe && !cheDoNap && caiDat === null/.test(tt));
 
   let pw = null;
   if (process.env.KHONG_TRINH_DUYET === '1') console.log('  BỎ QUA: KHONG_TRINH_DUYET=1 — các ca trong trình duyệt không chạy ở đây');
