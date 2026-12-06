@@ -65,6 +65,9 @@
 - **04.12 19:30 — POS trả lời thư 04.12 (bản hẹn tên trường, `thiet_ke/trao_doi/TRA_LOI_POS_04122026.md`) → mở lô 2:** KH-GIAO-2 (Sonnet: `AHAMOVE_KHOA_SAI` + dòng "Mã Ahamove −X", phí giao vẫn là phí gốc, KHÔNG hiện mã) · KH-VI-2b (Sonnet: "Trả bằng Quà chào mừng −X" chỉ khi trả bằng tài khoản; bắt đầu sau KH-VI-2) · KH-QUA-1 (Opus, CHỜ DUYỆT KẾ HOẠCH: mua thẻ quà chỉ QR qua luồng đơn nạp, "Thẻ đã mua" + Chia sẻ link `/nhanqua?ma=`, nhập mã ở Ví; khách bấm Nhận mới gửi) · KH-GT-1 (Sonnet: ô "Mã giới thiệu" không bắt buộc ở bước Thông tin, link `/moi?ma=`; mã sai App không báo gì — POS không cho dò mã; mục "Mời bạn bè" chỉ khi `gioi_thieu.bat`) · KH-GOOGLE-1 (Sonnet: thẻ ở Tài khoản theo cửa v29). Cửa chưa vào hợp đồng → `DA_HEN_POS`; POS đổi tên phải báo bằng file. THONG-BAO-1 vẫn gộp tối CN 06 → KH-TB-WEB + KH-TB-1 mở sau đó.
 
 ## 06.12.2026
+- **Chủ quán 06.12 22:16:** (1) món hết hàng KHÔNG ẩn — cả thẻ làm mờ + chữ "Đã bán hết" (nhóm toàn món hết vẫn hiện) → bổ sung vào phiếu KH-NHU-CAU-2, bỏ luật ẩn nhóm của KH-MENU-DEU-1.
+  (2) Mời bật thông báo phải KHÉO, đúng lúc khách thấy có lợi (sau khi đặt đơn nhận tại quán, ở Theo dõi đơn, công tắc ở Tài khoản; "Để sau" 7 ngày, tối đa 3 lần) → bổ sung phiếu KH-TB-WEB;
+  không hứa nhắc lịch qua App web (chỉ App iPhone nhắc được khi đóng App). (3) Phần kết quả trắc nghiệm + món gợi ý cho khách < 80 % / chưa làm trắc nghiệm: chủ quán muốn tư vấn thêm — nhắc 07.12 sáng.
 - **06.12 22:00 — Hợp đồng POS v39** (KH-HD-39, DONG-Y-1): `POST /toi/dong-y` gỡ khỏi `DA_HEN_POS` (còn 2 cửa XOA-TK-1). KH-IOS-WEB-2 bản 2 (Opus): ghép main mới vào nhánh, dùng DONG-Y-1 thật;
   xoá tài khoản vẫn hiện màn "tạm đóng" tới khi POS gộp XOA-TK-1 (đã chốt ở phiếu). Gộp ngay khi máy xong — cần cho bản App iPhone nộp Apple.
 - **06.12 — KH-THU-TONG-1** (Opus, chỉ kiểm): chạy thử toàn bộ App như khách thật + /admin với POS giả, lập danh sách lỗi theo mức (CHẶN / NÊN / nhỏ) để chia việc sửa trước 09.12.
