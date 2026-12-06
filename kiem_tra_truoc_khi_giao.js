@@ -152,7 +152,7 @@ if (hd && Array.isArray(hd.cua)) {
   // 05.12 (KH-QUA-1): QUA-TANG-1 (thư POS 04.12 mục 1.3a) — 06.12 (KH-HD-35): đã vào hợp đồng v35, gỡ 3 cửa gift card.
   // 02.12 (KH-IOS-WEB-2): XOA-TK-1 (mục "ĐÃ HẸN — App iPhone" của hợp đồng v26) + DONG-Y-1 (thư POS 02.12 18:30) — gộp tối CN 06.12.
   // 04.12 (KH-DOI-2): gỡ 3 cửa hẹn DOI-DIEM-1 — POS thật (hợp đồng v31) đặt tên GET /qua, POST /qua/:id/doi, GET /qua-da-doi (đã ở bảng cửa).
-  const DA_HEN_POS = ['GET /toi/truoc-khi-xoa', 'POST /toi/xoa-tai-khoan', 'POST /toi/dong-y'];
+  const DA_HEN_POS = ['GET /toi/truoc-khi-xoa', 'POST /toi/xoa-tai-khoan']; // 06.12 KH-HD-39: POST /toi/dong-y đã vào hợp đồng v39 (DONG-Y-1)
   const hen = new Set(DA_HEN_POS.map((c) => { const [pt, d] = c.split(' '); return `${pt} ${chuan(d)}`; }));
   const conLech = lech.filter((c) => !hen.has(c.replace(/^(\S+) (.*)$/, (_, pt, d) => `${pt} ${chuan(d)}`)));
   k('K8 mọi lời gọi src/api.js có trong hợp đồng (hoặc DA_HEN_POS)', n > 0 && conLech.length === 0, conLech.join(', '));

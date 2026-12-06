@@ -65,6 +65,9 @@
 - **04.12 19:30 — POS trả lời thư 04.12 (bản hẹn tên trường, `thiet_ke/trao_doi/TRA_LOI_POS_04122026.md`) → mở lô 2:** KH-GIAO-2 (Sonnet: `AHAMOVE_KHOA_SAI` + dòng "Mã Ahamove −X", phí giao vẫn là phí gốc, KHÔNG hiện mã) · KH-VI-2b (Sonnet: "Trả bằng Quà chào mừng −X" chỉ khi trả bằng tài khoản; bắt đầu sau KH-VI-2) · KH-QUA-1 (Opus, CHỜ DUYỆT KẾ HOẠCH: mua thẻ quà chỉ QR qua luồng đơn nạp, "Thẻ đã mua" + Chia sẻ link `/nhanqua?ma=`, nhập mã ở Ví; khách bấm Nhận mới gửi) · KH-GT-1 (Sonnet: ô "Mã giới thiệu" không bắt buộc ở bước Thông tin, link `/moi?ma=`; mã sai App không báo gì — POS không cho dò mã; mục "Mời bạn bè" chỉ khi `gioi_thieu.bat`) · KH-GOOGLE-1 (Sonnet: thẻ ở Tài khoản theo cửa v29). Cửa chưa vào hợp đồng → `DA_HEN_POS`; POS đổi tên phải báo bằng file. THONG-BAO-1 vẫn gộp tối CN 06 → KH-TB-WEB + KH-TB-1 mở sau đó.
 
 ## 06.12.2026
+- **06.12 22:00 — Hợp đồng POS v39** (KH-HD-39, DONG-Y-1): `POST /toi/dong-y` gỡ khỏi `DA_HEN_POS` (còn 2 cửa XOA-TK-1). KH-IOS-WEB-2 bản 2 (Opus): ghép main mới vào nhánh, dùng DONG-Y-1 thật;
+  xoá tài khoản vẫn hiện màn "tạm đóng" tới khi POS gộp XOA-TK-1 (đã chốt ở phiếu). Gộp ngay khi máy xong — cần cho bản App iPhone nộp Apple.
+- **06.12 — KH-THU-TONG-1** (Opus, chỉ kiểm): chạy thử toàn bộ App như khách thật + /admin với POS giả, lập danh sách lỗi theo mức (CHẶN / NÊN / nhỏ) để chia việc sửa trước 09.12.
 - **06.12 20:40 — Hợp đồng POS v38** (KH-HD-38): v37 NHU-CAU-1, v38 THONG-BAO-1. Mở KH-NHU-CAU-2 (Sonnet: nhu cầu từ POS + nhãn "Mới"; tên / ảnh nhu cầu ở /admin thành 🔒 POS)
   và KH-TB-WEB (Opus: Web Push "Đơn đã sẵn sàng", công tắc ở Tài khoản, KHÔNG tự hỏi quyền khi mở App; trong App iPhone ẩn — APNs làm sau ở KH-TB-IOS khi có cầu nối v2).
 - **06.12 — gộp KH-MENU-DEU-1** (gop-12): thẻ món Menu tên luôn 2 dòng (cắt "…"), thẻ cùng hàng cao bằng nhau, nhóm không còn món bán → ẩn (cả menu hết thì không ẩn).
