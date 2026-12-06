@@ -2,13 +2,13 @@
 // Đường công khai /kiemkhop đã đóng (duongDan.js) — khách không thấy trang này.
 // Chỉ ĐỌC: mỗi cửa GET một lần mỗi lần mở / bấm "Kiểm lại"; không POST/PUT, không gọi theo giờ, không hiện hay lưu dữ liệu khách.
 import { useEffect, useState } from 'react';
-import { docToken, layHang, layGioVang, layGioHoatDong, layToi, layMenu, layDiem, layVoucher, layDon, layChiTietDon, layChuongTrinh, layQuangCao, layGoiNap, layVi, layCaiDatGiao, layKhoQua, layQuaDaDoi, layDanhGia } from '../api.js';
+import { docToken, layHang, layGioVang, layGioHoatDong, layToi, layMenu, layDiem, layVoucher, layDon, layChiTietDon, layChuongTrinh, layQuangCao, layGoiNap, layVi, layCaiDatGiao, layKhoQua, layQuaDaDoi, layDanhGia, layTheQua, layTheDaMua } from '../api.js';
 import { ghepDiaChi } from '../dinhDang.js';
 import { CAN_TU_POS } from '../kiemKhop/canTuPos.js';
 import { trangThaiMuc, xepNhom, cuaCanGoi, phanLoaiKetNoi, doLechGiay } from '../kiemKhop/kiemKhop.js';
 import Man from '../components/Man.jsx';
 
-const GOI = { 'GET /hang': layHang, 'GET /gio-vang': layGioVang, 'GET /gio-hoat-dong': layGioHoatDong, 'GET /toi': layToi, 'GET /menu': layMenu, 'GET /diem': layDiem, 'GET /voucher': () => layVoucher(false), 'GET /don': () => layDon(1), 'GET /chuong-trinh': layChuongTrinh, 'GET /quang-cao': layQuangCao, 'GET /goi-nap': layGoiNap, 'GET /vi': () => layVi(1), 'GET /giao/cai-dat': layCaiDatGiao, 'GET /qua': layKhoQua, 'GET /qua-da-doi': layQuaDaDoi, 'GET /danh-gia': layDanhGia };
+const GOI = { 'GET /hang': layHang, 'GET /gio-vang': layGioVang, 'GET /gio-hoat-dong': layGioHoatDong, 'GET /toi': layToi, 'GET /menu': layMenu, 'GET /diem': layDiem, 'GET /voucher': () => layVoucher(false), 'GET /don': () => layDon(1), 'GET /chuong-trinh': layChuongTrinh, 'GET /quang-cao': layQuangCao, 'GET /goi-nap': layGoiNap, 'GET /vi': () => layVi(1), 'GET /giao/cai-dat': layCaiDatGiao, 'GET /qua': layKhoQua, 'GET /qua-da-doi': layQuaDaDoi, 'GET /danh-gia': layDanhGia, 'GET /gift-card': layTheQua, 'GET /gift-card/da-mua': layTheDaMua };
 const CUA_CHI_TIET = 'GET /don/:ma'; // mã đơn lấy từ /don vừa gọi; không hiện, không lưu
 const MS_CHONG_DON = 5000;
 const DAU = { ok: '✓', thieu: '✗', loi: '✗', cho: '⏳', rong: '?', hd: '•', dn: '–', dang: '…' };

@@ -82,8 +82,8 @@ const docMau = (txt) => {
     // Chạy BỘ KIỂM THẬT trên bản sao tạm KHÔNG có cong_cu/thu_*.js (chỉ phần tĩnh chạy — không đệ quy), đọc dòng K8 / K8d.
     const kt = docTho('kiem_tra_truoc_khi_giao.js');
     const hang = /const DA_HEN_POS = \[([^\]]*)\]/.exec(kt);
-    k("K8 DA_HEN_POS viết thẳng ĐÚNG 6 cửa (XOA-TK-1 2 cửa + DONG-Y-1 1 cửa; QUA-TANG-1 3 cửa — phiếu KH-QUA-1 A1; 3 cửa hẹn DOI-DIEM-1 đã gỡ — KH-DOI-2) (không đọc canTuPos.js)",
-      !!hang && bang([...hang[1].matchAll(/'([^']*)'/g)].map((m) => m[1]), ['GET /toi/truoc-khi-xoa', 'POST /toi/xoa-tai-khoan', 'POST /toi/dong-y', 'GET /gift-card', 'GET /gift-card/da-mua', 'POST /gift-card/nhap']) && !/canTuPos/.test(boChuThich(kt)), hang && hang[1]);
+    k("K8 DA_HEN_POS viết thẳng ĐÚNG 3 cửa (XOA-TK-1 2 cửa + DONG-Y-1 1 cửa; 3 cửa QUA-TANG-1 đã gỡ — hợp đồng v35, KH-HD-35; 3 cửa hẹn DOI-DIEM-1 đã gỡ — KH-DOI-2) (không đọc canTuPos.js)",
+      !!hang && bang([...hang[1].matchAll(/'([^']*)'/g)].map((m) => m[1]), ['GET /toi/truoc-khi-xoa', 'POST /toi/xoa-tai-khoan', 'POST /toi/dong-y']) && !/canTuPos/.test(boChuThich(kt)), hang && hang[1]);
     const { spawnSync } = require('child_process');
     const os = require('os');
     const chayKiem = (sua = []) => {

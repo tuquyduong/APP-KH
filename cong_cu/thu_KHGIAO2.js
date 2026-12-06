@@ -79,11 +79,12 @@ const HoaDon = () => [{ loai: 'mon', trai: 'Trà Lục Bảo x2', phai: '60.000�
   });
 
   // ── A4 / A5: canTuPos + danh mục ──
-  const mCt = (t) => C.CAN_TU_POS.find((m) => (m.truong || []).includes(t));
-  const dungMuc = (t, cua) => { const m = mCt(t); return !!m && m.cua === cua && m.co === false && m.moi === true && m.viec_pos === 'GIAO-MA-1'; };
-  k('A4 canTuPos: `giam_ma_ahamove` trên POST /giao/bao-phi — co:false, moi:true, viec_pos GIAO-MA-1', dungMuc('giam_ma_ahamove', 'POST /giao/bao-phi'), J(mCt('giam_ma_ahamove')));
-  k('A4 (bản 2) canTuPos: dòng giam[] loai "ma_ahamove" trên POST /gio/bao-gia và dòng hoa_don[] loai "ma_ahamove" trên GET /don/:ma (co:false); KHÔNG mục nào ghi giam[] cho POST /don hay GET /don/:ma',
-    dungMuc('giam[].loai=ma_ahamove', 'POST /gio/bao-gia') && dungMuc('don.hoa_don[].loai=ma_ahamove', 'GET /don/:ma') && !C.CAN_TU_POS.some((m) => /^(POST \/don|GET \/don\/:ma)$/.test(m.cua) && (m.truong || []).some((t) => /^(don\.)?giam\[\]/.test(t))));
+  // KH-HD-35: GIAO-MA-1 đã vào hợp đồng v33 → ba mục co:true; mục POST không còn khai trường (luật thu_KHKHOP1 A2), tìm theo `ma`.
+  const mMa = (ma) => C.CAN_TU_POS.find((m) => m.ma === ma);
+  const dungMuc = (ma, cua) => { const m = mMa(ma); return !!m && m.cua === cua && m.co === true && m.moi === true && m.viec_pos === 'GIAO-MA-1'; };
+  k('A4 canTuPos: giao_ma_ahamove trên POST /giao/bao-phi — co:true (hợp đồng v33), moi:true, viec_pos GIAO-MA-1', dungMuc('giao_ma_ahamove', 'POST /giao/bao-phi'), J(mMa('giao_ma_ahamove')));
+  k('A4 (bản 2) canTuPos: dòng giảm "ma_ahamove" ở POST /gio/bao-gia và dòng hoá đơn ở GET /don/:ma (co:true); KHÔNG mục nào ghi giam[] cho POST /don hay GET /don/:ma',
+    dungMuc('giao_ma_ahamove_bg', 'POST /gio/bao-gia') && dungMuc('giao_ma_ahamove_hd', 'GET /don/:ma') && !C.CAN_TU_POS.some((m) => /^(POST \/don|GET \/don\/:ma)$/.test(m.cua) && (m.truong || []).some((t) => /^(don\.)?giam\[\]/.test(t))));
   k('A5 danh mục: giam.maAhamove là mục chữ SỬA ĐƯỢC (không khoá), mặc định "Mã Ahamove"', !!DM['giam.maAhamove'] && DM['giam.maAhamove'].loai === 'chu' && !DM['giam.maAhamove'].khoaBoi && DM['giam.maAhamove'].macDinh === 'Mã Ahamove');
   k('A5 kiemDanhMuc sạch (khoá mới đủ khuôn, không trùng)', ND.kiemDanhMuc(IDX.DANH_MUC).length === 0, ND.kiemDanhMuc(IDX.DANH_MUC).slice(0, 3).join(' | '));
   k('Cấm: không chữ "nợ" ở mục mới', !/\bnợ\b/i.test(String((DM['giam.maAhamove'] || {}).macDinh)));

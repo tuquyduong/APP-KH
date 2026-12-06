@@ -99,10 +99,13 @@ const NGHIA = {
   AHAMOVE_PHI_0: 'Chưa tính được phí giao',
   AHAMOVE_LOI: 'Dịch vụ giao hàng gặp lỗi',
   AHAMOVE_KHOA_SAI: 'Giao hàng tạm ngưng, quầy đang xử lý',
+  MA_AHA_DA_HET: 'Mã giảm phí giao Ahamove vừa hết', // v33
   // Đổi điểm lấy quà (POS v31)
   QUA_KHONG_CO: 'Quà không còn hoặc đã tắt',
   QUA_DOI_O_QUAY: 'Quà này chỉ đổi tại quầy',
   KHONG_DU_DIEM: 'Chưa đủ điểm để đổi quà',
+  // Thẻ quà tặng (POS v35) — 7 mã GIFT_* khác App tự viết câu (gc.loi.*, src/viTien.js), không có ô ở đây
+  GIFT_KHONG_GOP: 'Thẻ quà phải mua riêng một đơn',
 };
 
 /** Các mã có ô sửa (dinhDang.loiTheoCode chỉ tra `loiQuay.<mã>` cho mã trong tập này — mã khác không có khoá trong danh mục). */

@@ -26,6 +26,7 @@ const APP_TU_XU_LY = ['KH_TOKEN_SAI', // 401 → xoá phiên, về đăng nhập
   'KHO_BAN', 'DANG_XU_LY', 'KHOA_GUI_DA_DUNG', // datDon.guiDonAnToan: tự gửi lại / "chưa rõ" → khách thấy `loi.CHUA_RO` (đã sửa được), không thấy lời quầy
   'CAN_TEN', // luongDangNhap: chuyển sang màn "Thông tin của bạn"
   'MA_TRUNG', 'PIN_DA_CO', // hợp đồng ghi "không còn trả"
+  'GIFT_KHONG_CO', 'GIFT_DA_NHAP', 'GIFT_DA_HUY', 'GIFT_HET_HAN', 'GIFT_KHONG_BAN', 'GIFT_KM_HET_LUOT', 'GIFT_TRA_TIEN_THAT', // v35: App tự viết câu gc.loi.* (viTien.js MA_LOI_QUA / MA_LOI_DON_QUA — KH-QUA-1)
   'DA_DOI_ROI', // v31: gửi lại cùng ma_bam → App coi như đã đổi, tải lại "Quà đã đổi" (KH-DOI-2) — khách không thấy lời quầy
   'HET_QUA']; // v31: chỉ trả ở quầy (quà hiện vật), App không có đường đổi hiện vật
 const KHONG_LAM_O = [...BAO_GIA, ...APP_TU_XU_LY];

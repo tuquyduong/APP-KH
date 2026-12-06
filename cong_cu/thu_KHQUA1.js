@@ -49,14 +49,14 @@ const DA_MUA = [
     k("A1 bản 3 P2: '/gift-card' (đúng cửa mệnh giá, KHÔNG '/gift-card/da-mua') nằm trong CUA_CONG_KHAI — không token", !!cong && /'\/gift-card'/.test(cong[1]) && !/da-mua|\/nhap/.test(cong[1]), cong && cong[1]);
     const kt = docTho('kiem_tra_truoc_khi_giao.js'), hen = /const DA_HEN_POS = \[([^\]]*)\]/.exec(kt);
     const ds = hen ? [...hen[1].matchAll(/'([^']+)'/g)].map((m) => m[1]) : [];
-    k('A1 DA_HEN_POS có 3 cửa thẻ quà', ['GET /gift-card', 'GET /gift-card/da-mua', 'POST /gift-card/nhap'].every((c) => ds.includes(c)), ds.join(', '));
+    k('A1 DA_HEN_POS KHÔNG còn 3 cửa thẻ quà (đã vào hợp đồng v35 — KH-HD-35)', ['GET /gift-card', 'GET /gift-card/da-mua', 'POST /gift-card/nhap'].every((c) => !ds.includes(c)), ds.join(', '));
     k('A1 DA_HEN_POS giữ nguyên các cửa cũ (chỉ thêm; 3 cửa DOI-DIEM-1 đã gỡ ở KH-DOI-2 — gộp 05.12)', ['GET /toi/truoc-khi-xoa', 'POST /toi/xoa-tai-khoan', 'POST /toi/dong-y'].every((c) => ds.includes(c)));
   });
 
   await thu('A6', async () => {
     const { CAN_TU_POS } = await nap('src/kiemKhop/canTuPos.js');
     const m = (cua) => CAN_TU_POS.filter((x) => x.cua === cua && x.viec_pos === 'QUA-TANG-1');
-    k('A6 canTuPos: GET /gift-card, GET /gift-card/da-mua, POST /gift-card/nhap — co: false, viec_pos QUA-TANG-1', ['GET /gift-card', 'GET /gift-card/da-mua', 'POST /gift-card/nhap'].every((c) => m(c).length === 1 && m(c)[0].co === false));
+    k('A6 canTuPos: GET /gift-card, GET /gift-card/da-mua, POST /gift-card/nhap — co: true (hợp đồng v35, KH-HD-35), viec_pos QUA-TANG-1', ['GET /gift-card', 'GET /gift-card/da-mua', 'POST /gift-card/nhap'].every((c) => m(c).length === 1 && m(c)[0].co === true));
     k('A6 canTuPos: GET /gift-card/da-mua và POST /gift-card/nhap cần token', m('GET /gift-card/da-mua')[0]?.token === true && m('POST /gift-card/nhap')[0]?.token === true);
   });
 
