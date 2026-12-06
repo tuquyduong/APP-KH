@@ -35,7 +35,7 @@ Cách làm: dựng bằng các lớp / biến màu / phông CÓ SẴN của demo
 ## Ô đồng ý ở đăng ký (bước "Thông tin của bạn") — `so_anh/dang-ky-dong-y_*.png`
 | Khối | Đã làm | Khác gì / lý do |
 |---|---|---|
-| Ô vuông + "Tôi đã đọc và đồng ý với **Chính sách riêng tư**" (chữ đậm bấm được → bảng nổi, không rời màn) | dưới ô địa chỉ, trên nút "Hoàn tất" | (a) |
+| Ô vuông + "Tôi đã đọc và đồng ý với **Chính sách riêng tư**" (chữ đậm bấm được → bảng nổi, không rời màn) | bản 2 (06.12, gộp main): dưới ô Mã giới thiệu (KH-GT-1), trên nút "Hoàn tất" — thứ tự Tên · Xưng hô · Địa chỉ · Mã giới thiệu · ô đồng ý · nút (ảnh chụp lại 06.12) | (a) |
 | Chưa đánh | nút "Hoàn tất" mờ + dòng nhỏ xám "Cần đồng ý Chính sách riêng tư để tạo tài khoản." | (a) |
 
 ## Hỗ trợ (A5) — `so_anh/ho-tro_*.png`

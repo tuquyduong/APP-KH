@@ -56,7 +56,63 @@ thu_KHMK1  : gốc 21 đạt · 0 hỏng ; đã vá 21 đạt · 0 hỏng   (có
 thu_KHUI3b : gốc 59 đạt · 0 hỏng ; đã vá 59 đạt · 0 hỏng   (có trình duyệt, đã vá: 176 đạt · 0 hỏng)
 thu_KHND3c : gốc 43 đạt · 0 hỏng ; đã vá 43 đạt · 0 hỏng   (có trình duyệt, đã vá: 80 đạt · 0 hỏng)
 
-SỐ CA cong_cu/thu_KHIOSWEB2.js: 47
+SỐ CA cong_cu/thu_KHIOSWEB2.js: 49
 SỐ CA cong_cu/thu_KHMK1.js: 21
 SỐ CA cong_cu/thu_KHUI3b.js: 59
 SỐ CA cong_cu/thu_KHND3c.js: 43
+SỐ CA cong_cu/thu_KHGT1.js: 20
+
+BẰNG CHỨNG ĐỎ — BẢN 2 (06.12.2026, sau `git merge origin/main`)
+Mốc của cổng trên GitHub = merge-base(main, nhánh) = e8cf15a (origin/main). Cây gốc = `git archive origin/main` (e8cf15a) giải nén vào nháp, thêm đúng bản
+cong_cu/thu_KHIOSWEB2.js và cong_cu/thu_KHGT1.js ở HEAD, node_modules nối vào. Lệnh (đứng ở cây gốc): KHONG_TRINH_DUYET=1 node cong_cu/<bài>.js
+
+== thu_KHIOSWEB2 trên CODE GỐC (main e8cf15a) == 9 đạt · 40 hỏng
+  ✗ A1 src/noiDung/coDinh/chinh_sach_v1.md = bản chủ quán duyệt 03.12 07:35: 13 641 byte, sha256 ghim  — src/noiDung/coDinh/chinh_sach_v1.md
+  ✗ A1 giống từng byte tệp ở viec/KH-IOS-WEB-2/chinh_sach_v1.md (chat soạn)
+  ✗ A1 tệp có đủ 12 mục "## Điều" và dòng "Ngày có hiệu lực", KHÔNG số điện thoại ở Điều 1
+  ✗ A2 PHIEN_BAN_CHINH_SACH = 1; khoiChinhSach trên v1: 1 h1, 1 phu, 2 mo, 1 hieuLuc, 12 h2, 24 li  — [null,null,null,null,null,null,null]
+  ✗ A2 khối riêng theo VỊ TRÍ / MẪU: phu ngay sau h1; mo trước h2 đầu; hieuLuc là khối cuối  — 0
+  ✗ A2 nghiêng *…* và đậm nghiêng lồng nhau: phu nghiêng cả đoạn; đoạn mở đầu có "Tứ Quý Đường" đậm + nghiêng, chữ quanh nó nghiêng không đậm
+  ✗ A2 chữ đậm mục con "2.1. …" là đậm (không nghiêng); ngày hiệu lực đậm
+  ✗ A2 không mất ký tự nào: ghép lại chữ từng dòng = chữ tệp bỏ dấu markdown (# ## - *), dòng trống bỏ  — 0/0 lệch ở dòng -1
+  ✗ A2 dòng liền nhau trong một đoạn = xuống dòng (Điều 1: 3 dòng địa chỉ / email); chữ lạ giữ nguyên; rỗng / null không ném
+  ✗ A2 bảng phiên bản: Node / esbuild không có glob → bảng rỗng, hàm không vỡ (bài thử dựng App cũ không bị phá)
+  ✗ A2 Vite THẬT dựng ra bản có đủ chữ chính sách (glob ?raw chạy): bảng có v1 = tệp, trong bản dựng có tiêu đề Điều 12 + ngày hiệu lực  — dài 1791986
+  ✗ C3 canHoiDongY: vắng khoá → không · null → có · 0 → có · 1 → không · 2 → không · lạ → không · không khách → không  — [[{},false],[{"ten":"x"},false],[{"dong_y_phien_ban":null},true],[{"dong_y_phien_ban":0},true],[{"dong_y_phien_ban":1},false],[{"dong_y_phien_ban":2},false],[{"dong_y_phien_ban":"1"},false],[{"dong_y_phien_ban":null},false],[null,false],[null,false]]
+  ✗ C2 truongThem: đã đồng ý → dong_y_chinh_sach là SỐ 1 (kiểu number); chưa / không truyền → BỎ HẲN trường (không null, không chuỗi)  — [{"xung_ho":"chi","dia_chi":"12 Phố X"},{"xung_ho":"chi"},{"xung_ho":"chi"}]
+  ✗ C2 bản 2 truongThem(xungHo, diaChi, maGioiThieu, dongY): mã giới thiệu VÀ đồng ý cùng đi, đúng kiểu; thiếu cái nào thì bỏ HẲN trường đó  — [{"xung_ho":"chi","ma_gioi_thieu":"AB12"},{"xung_ho":"chi","ma_gioi_thieu":"AB12"},{"xung_ho":"chi"}]
+  ✗ C1 duDieuKienHoanTat: chưa đánh ô đồng ý → KHÔNG; đánh + đủ tên, xưng hô → có; thiếu tên / xưng hô → không; chỗ gọi cũ (2 đối số) giữ nghĩa
+  ✗ C1 DangNhap.jsx: ô đồng ý KHÔNG đánh sẵn (useState(false)), chỉ ở bước thongtin; truongThem nhận cờ; xacMinh bước ma không gửi trường
+  ✗ C1 bản 2 bước "Thông tin của bạn": thứ tự Tên → Xưng hô → Địa chỉ → Mã giới thiệu → ô đồng ý → nút Hoàn tất
+  ✗ C1 DangNhap.jsx: bảng nổi chính sách (BangChinhSach) KHÔNG rời màn — không điều hướng (location / history / di / thay), không đánh dấu khi đóng; bấm chữ chính sách chỉ mở bảng
+  ✗ C1 veBuoc1 (đổi số / quay lại) đặt lại ô đồng ý — người khác có thể ngồi trước máy
+  ✗ A3 /chinh-sach-rieng-tu: trang chinhsach, KHÔNG cần đăng nhập, nút lùi về Trang chủ, tên tab riêng  — {"trang":"khongthay","tham":{},"chuan":"/chinh-sach-rieng-tu","tab":null,"canDN":false,"cha":"/trangchu","giuCho":false}
+  ✗ B1 /taikhoan/xoa: trang xoatk, tab taikhoan, CẦN đăng nhập, nút lùi về /taikhoan  — {"trang":"khongthay","tham":{},"chuan":"/taikhoan/xoa","tab":null,"canDN":false,"cha":"/trangchu","giuCho":false}
+  ✗ A4 ChinhSach.jsx: đầu màn DauManCon + nút lùi (luiVe) như các màn khác; App.jsx gắn tuyến, KHÔNG che /chinh-sach-rieng-tu bằng ManDongY
+  ✗ A4 Tài khoản: dòng "Chính sách riêng tư" LUÔN hiện (không nằm trong coLienHe), đặt sau dòng Hỗ trợ; Hỗ trợ có dòng cuối Chính sách riêng tư
+  ✗ B1 Tài khoản: chữ "Xoá tài khoản" ngay dưới Đăng xuất, công tắc hien.xoaTK mặc định BẬT
+  ✗ A5 mặc định: ht.diaChi = "Liền kề 4 - 129 Trương Định, phường Tương Mai, Hà Nội"; điện thoại / Zalo / email TRỐNG; LIEN_HE.diaChi đọc được
+  ✗ A5 linkZalo: https://zalo.me/… dùng NGUYÊN (chữ hiện bỏ https://) · số → zalo.me/<chữ số> như cũ · rỗng / rác → null  — DD.linkZalo is not a function
+  ✗ A5 linkBanDo: https://www.google.com/maps?q=<địa chỉ mã hoá>, KHÔNG có chữ "api" (K2)  — DD.linkBanDo is not a function
+  ✗ A5 HoTro.jsx: hàng chỉ Med cỡ 48 + giá trị (không nd(h.ten) làm chữ hiện), aria-label = tên hàng, biểu tượng phone / chat / mail / pin, hàng Chính sách dùng biểu tượng name
+  ✗ A5 ba tên hàng cũ + tên hàng Đến quán vẫn là mục sửa được (ht.goi, ht.zalo.t, ht.email.t, ht.diaChi.t); ht.diaChi là mục mới
+  ✗ D1 api.js: ba cửa viết thẳng goi('GET','/toi/truoc-khi-xoa'), goi('POST','/toi/xoa-tai-khoan', …), goi('POST','/toi/dong-y', …)
+  ✗ D2 canTuPos: 2 cửa XOA-TK-1 co:false (còn hẹn) · POST /toi/dong-y + trường khach.dong_y_phien_ban của GET /toi (moi:true) DONG-Y-1 co:true (hợp đồng v39)
+  ✗ B5 mã lỗi mới: POS không kèm lời → câu danh mục riêng (không câu chung); có lời → nguyên lời POS  — XAC_NHAN_SAI,CON_DON_DANG_LAM,TK_GIA_DINH,CHUA_DONG_Y
+  ✗ B6 App.jsx: xoá xong = dangXuat() + xoaSdtMay() + cờ daXoa (không viết quy tắc xoá mới); màn "Đã xoá" là lớp phủ của App
+  ✗ C5 App.jsx: "Để sau" = thoát phiên như hết phiên (xoaToken + donPhien, KHÔNG dangXuat — giữ dữ liệu trên máy, chủ quán 05.12) rồi vào Menu, KHÔNG xoaSdtMay
+  ✗ C4 ManDongY.jsx: nút chính "Đồng ý và tiếp tục" + nút phụ "Để sau" CÙNG cỡ (ghost-btn ép cùng padding / cỡ chữ), KHÔNG ô đánh dấu, đường dẫn đọc chính sách mở bảng nổi
+  ✗ C5 ManDongY.jsx: POST /toi/dong-y gửi PHIEN_BAN_CHINH_SACH, ghi số vào bản /toi đang nhớ bằng gopToi (không tải lại App)
+  ✗ C6 các khoá phiếu yêu cầu đều có (mọi thứ mới khách thấy sửa được ở /admin)  — xtk.lien,hien.xoaTK,tk.chinhSach,tk.chinhSach.phu,csrt.tieuDe,csrt.dongHoTro,xtk.tieuDe,xtk.nut,xtk.hieu,xtk.loi,dy.tieuDe,dy.p,dy.doc,dy.dongY,dy.deSau,dy.deSau.phu,dy.dk.truoc,dy.dk.lienKet,dy.dk.can,dy.loi,ht.diaChi,ht.diaChi.t,loi.XAC_NHAN_SAI,loi.CON_DON_DANG_LAM,loi.TK_GIA_DINH,loi.CHUA_DONG_Y,tieuDe.chinhsach,tieuDe.xoatk
+  ✗ C6 không chữ tiếng Việt viết thẳng ở tệp MỚI / đổi (đếm = 0)  — src/chinhSach.js, src/pages/ChinhSach.jsx, src/components/ManDongY.jsx
+  ✗ D4 chinh_sach.css: mọi bộ chọn có lớp tiền tố csrt- / xtk- / dy- (hoặc nằm gọn trong .support-row của màn Hỗ trợ); KHÔNG cs- của Chế độ sửa; nhập từ component
+  ✗ D4 kiểu văn bản pháp lý: thân 15px · dòng 1,65 · đậm 600 · căn đều · ngày hiệu lực căn phải · phu căn giữa nghiêng · h1 căn giữa · mo thụt đầu dòng
+
+== thu_KHGT1 (bản HEAD — chỗ gọi truongThem có thêm cờ dongY) trên CODE GỐC (main e8cf15a) == 19 đạt · 1 hỏng
+  ✗ §11 công tắc hien.dn.gt tắt → mã từ link cũng KHÔNG gửi ngầm (cổng ở chỗ gửi, không chỉ ở chỗ vẽ ô)
+(Bản 2 đổi thu_KHGT1: phép đọc nguồn đòi `truongThem(xungHo, diaChi, ndHien('hien.dn.gt') ? maGt : '', dongY)` — đỏ trên main vì main chưa có cờ đồng ý; phần trình duyệt
+đánh thêm ô đồng ý ở hàm dienThongTin. Có trình duyệt, đã vá: 120 đạt · 0 hỏng.)
+
+== Trên code ĐÃ VÁ (HEAD bản 2), KHONG_TRINH_DUYET=1 ==
+thu_KHIOSWEB2 49 đạt · 0 hỏng · thu_KHGT1 20 · thu_KHMK1 21 · thu_KHUI3b 59 · thu_KHND3c 43 (đều 0 hỏng)
+Có Chromium: thu_KHIOSWEB2 317 đạt · 0 hỏng (thêm ca `dang-ky-ma-gioi-thieu-va-dong-y`) · thu_KHGT1 120 · thu_KHND3c 80 · thu_KHGD1 211 (0 hỏng)
