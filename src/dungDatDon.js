@@ -24,11 +24,11 @@ export function dungBaoGia(gio, tuy, bat) {
   if (!gop.current) gop.current = taoGop(MS_GOP);
   useEffect(() => {
     datTt({ bg: null, loi: '', khoa, xong: false });
-    if (!bat) return undefined;
+    if (!bat) { gop.current.huy(); return undefined; }
     let huy = false;
     gop.current(() => baoGia(thanBaoGia(gio, tuy)).then(
       (bg) => { if (!huy) datTt({ bg, loi: '', khoa, xong: true }); },
-      (e) => { if (!huy) datTt({ bg: null, loi: e.code === 'CHUA_MO' ? '' : e.message, ma: e.code || '', khoa, xong: true }); },
+      (e) => { if (!huy) { cu.current = null; datTt({ bg: null, loi: e.code === 'CHUA_MO' ? '' : e.message, ma: e.code || '', khoa, xong: true }); } },
     ));
     return () => { huy = true; };
   }, [khoa]);

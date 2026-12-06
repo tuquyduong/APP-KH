@@ -55,7 +55,7 @@ export const TAI_KHOAN = [
   { khoa: 'tk.tracNghiem.anh', man: 'Tài khoản', ten: 'Tài khoản: hình dòng Thể trạng của tôi', loai: 'anh', macDinh: '/anh/the-chat-scale.svg', tiLe: '1:1' },
   cT('tk.nhomCaiDat', 'Tài khoản: tên nhóm Cài đặt', 'Cài đặt'),
   cT('tk.thongTin', 'Tài khoản: dòng Thông tin cá nhân', 'Thông tin cá nhân'),
-  cT('tk.thongTin.phu', 'Tài khoản: dòng phụ Thông tin cá nhân', 'Xưng hô, mã PIN, địa chỉ'),
+  cT('tk.thongTin.phu', 'Tài khoản: dòng phụ Thông tin cá nhân', 'Xưng hô, địa chỉ'),
   cT('tk.mk', 'Tài khoản: dòng Mật khẩu & mã PIN', 'Mật khẩu & mã PIN'),
   cT('tk.mk.phu', 'Tài khoản: dòng phụ Mật khẩu & mã PIN (đã có mật khẩu)', 'Đổi mật khẩu · đổi mã PIN'),
   cT('tk.mk.phuChua', 'Tài khoản: dòng phụ Mật khẩu & mã PIN (chưa có mật khẩu)', 'Đặt mật khẩu · mã PIN'),
@@ -83,7 +83,7 @@ export const TAI_KHOAN = [
   cU('ud.the.chuaCo', 'Thẻ hội viên (chưa có hạng): nhãn góc', 'Chưa có thẻ'),
   cU('ud.the.moi', 'Thẻ hội viên (chưa có hạng): dòng trên tên hạng', 'Trở thành hội viên'),
   cU('ud.the.chipGiam', 'Thẻ hội viên (chưa có hạng): chip mức giảm', 'Giảm {phanTram}% mọi đơn', { bien: ['phanTram'] }),
-  cU('ud.the.chipDb', 'Thẻ hội viên (chưa có hạng): chip nhóm đặc biệt', 'Món đặc biệt giảm {phanTram}%', { bien: ['phanTram'] }),
+  cU('ud.the.chipDb', 'Thẻ hội viên (cả chưa có hạng lẫn có hạng): chip nhóm đặc biệt', 'Món đặc biệt giảm {phanTram}%', { bien: ['phanTram'] }),
   cU('ud.the.tu', 'Thẻ hội viên (chưa có hạng): chữ trước giá', 'Từ'),
   cU('ud.the.moiThang', 'Thẻ hội viên (chưa có hạng): đơn vị giá gói 1 tháng', ' / tháng'),
   cU('ud.the.moiNThang', 'Thẻ hội viên (chưa có hạng): đơn vị giá gói nhiều tháng', ' / {so} tháng', { bien: ['so'] }),
@@ -151,7 +151,7 @@ export const TAI_KHOAN = [
 
   // ── Hồ sơ (Thông tin cá nhân) ──
   cH('hs.tieuDe', 'Hồ sơ: tên màn', 'Thông tin cá nhân'),
-  cH('hs.phu', 'Hồ sơ: dòng dưới tên màn', 'Xưng hô, tên, địa chỉ và mã PIN'),
+  cH('hs.phu', 'Hồ sơ: dòng dưới tên màn', 'Xưng hô, tên và địa chỉ'),
   cH('hs.xh.t', 'Hồ sơ: tiêu đề thẻ xưng hô', 'Quán gọi bạn là'),
   cH('hs.xh.daLuu', 'Hồ sơ: báo đã lưu cách xưng hô', 'Đã lưu cách xưng hô'),
   kH('hs.xh.chu', 'Các cách xưng hô (anh, chị, cô, chú, bác, em, bạn)', 'tutinh', XUNG_HO_KHOA),
@@ -193,11 +193,11 @@ export const TAI_KHOAN = [
   cH('hs.gt.loi', 'Hồ sơ: câu dự phòng khi POS báo GIOI_TINH_SAI', 'Chưa lưu được giới tính, bạn chọn lại giúp mình.'),
   cH('hs.tt.nut', 'Hồ sơ: nút Lưu thông tin thêm', 'Lưu'),
   cH('hs.tt.daLuu', 'Hồ sơ: báo đã lưu thông tin thêm', 'Đã lưu thông tin thêm'),
-  cH('hs.bm.t', 'Hồ sơ: tiêu đề thẻ Bảo mật', 'Bảo mật'),
-  cH('hs.pin.t', 'Hồ sơ: dòng Mã PIN', 'Mã PIN'),
-  cH('hs.pin.phu', 'Hồ sơ: dòng phụ Mã PIN', '4 số · đặt hoặc đổi mã PIN của bạn'),
-  cH('hs.pin.nut', 'Hồ sơ: chữ bấm đặt / đổi PIN', 'Đặt / đổi ›'),
-  cH('hs.pin.ghiChu', 'Hồ sơ: ghi chú dưới Mã PIN', 'Nhân viên quán không xem được mã PIN của bạn.'),
+  cH('hs.bm.t', 'Hồ sơ: tiêu đề thẻ Bảo mật (KHÔNG CÒN DÙNG — đặt / đổi PIN chỉ ở Tài khoản › Mật khẩu & mã PIN)', 'Bảo mật'),
+  cH('hs.pin.t', 'Hồ sơ: dòng Mã PIN (KHÔNG CÒN DÙNG)', 'Mã PIN'),
+  cH('hs.pin.phu', 'Hồ sơ: dòng phụ Mã PIN (KHÔNG CÒN DÙNG)', '4 số · đặt hoặc đổi mã PIN của bạn'),
+  cH('hs.pin.nut', 'Hồ sơ: chữ bấm đặt / đổi PIN (KHÔNG CÒN DÙNG)', 'Đặt / đổi ›'),
+  cH('hs.pin.ghiChu', 'Hồ sơ: ghi chú dưới Mã PIN (KHÔNG CÒN DÙNG)', 'Nhân viên quán không xem được mã PIN của bạn.'),
   kH('hs.loi', 'Lời POS trả khi lưu hồ sơ không được', 'pos', 'POS › mã lỗi /toi'),
 
   // ── Hỗ trợ ──

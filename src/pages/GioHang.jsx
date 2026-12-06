@@ -89,7 +89,7 @@ function DongGio({ dong, i, gio, ds, doi, monLoi, xoa }) {
   const canhBao = loiPos || (monHet ? (mon ? nd('gio.hetHang') : nd('gio.khongCon')) : ''); // loiPos: POS vừa báo HET_HANG / MON_KHONG_BAN cho mã món này
   return (
     <div className="cart-item">
-      <button type="button" className="cart-xoa" aria-label={nd('gio.xoaAria')} onClick={() => xoa(i)}><Ico ten="close" s={14} /></button>
+      <button type="button" className="cart-xoa" aria-label={nd('gio.xoaAria')} {...ndDau('gio.xoaAria')} onClick={() => xoa(i)}><Ico ten="close" s={14} /></button>
       <div className="cart-thumb" style={mon ? { background: bieuTuongMon(mon).bg } : undefined}>{mon ? <AnhMon mon={mon} s={40} phu /> : <Ico ten="package" s={28} />}</div>
       <div className="cart-info">
         <div className="cart-name" {...ndDau(mon ? 'gio.mon' : coMenu ? 'gio.ngungBan' : 'gio.mon')}>{mon ? mon.ten : coMenu ? nd('gio.ngungBan') : dong.ma}</div>
@@ -111,17 +111,18 @@ function DongGio({ dong, i, gio, ds, doi, monLoi, xoa }) {
  * Mục "Voucher của bạn" (Màn 7): mỗi voucher của ví một ô chạm. Ô tích CHỈ theo báo giá POS (`bg` — khi đang chờ báo giá mới, GioHang đưa báo giá CUỐI để không
  * nhấp nháy; báo giá lỗi / không hỏi → không ô nào tích). App không tích trước khi POS trả lời. Voucher ship → mờ, không chạm. Ví chưa tải / trống → không có mục.
  */
-function VoucherGio({ vi, bg, boTay, cham }) {
+function VoucherGio({ vi, bg, boTay, cham, maGiam }) {
   if (!vi || !vi.length) return null;
   return (
     <>
       <div className="sec-head"><Chu k="gio.vc.tieuDe" as="h2" /><Chu k="gio.vc.phai" className="vc-dau-phai" /></div>
       {vi.map((v) => {
-        const ship = laShip(v), bo = coMa(boTay, v.code), tt = trangThaiVoucher(v.code, bg);
+        const ship = laShip(v), bo = coMa(boTay, v.code), tt = trangThaiVoucher(v.code, bg, maGiam);
         const tich = !ship && !bo && tt === 'dung';
+        const theoMa = tich && coMa([maGiam], v.code); // mã đang áp bằng ô mã: gỡ ở ô mã, không chạm ở đây
         const loi = !ship && !bo && !tich && tt.loi;
         return (
-          <button type="button" key={v.id ?? v.code} className={`vc-chon${tich ? ' vc-co' : ''}${ship ? ' vc-tat' : ''}`} aria-pressed={tich} disabled={ship} onClick={() => cham(v.code, tich)}>
+          <button type="button" key={v.id ?? v.code} className={`vc-chon${tich ? ' vc-co' : ''}${ship ? ' vc-tat' : ''}`} aria-pressed={tich} disabled={ship || theoMa} onClick={() => cham(v.code, tich)}>
             <span className="vc-o">{tich && <Ico ten="check" s={14} />}</span>
             <span className="vc-than">
               <span className="vc-t" {...ndDau(v.mo_ta || v.reward_name ? 'gio.vc.moTa' : 'ud.voucher.tenChung')}>{v.mo_ta || v.reward_name || nd('ud.voucher.tenChung')}</span>
@@ -171,7 +172,7 @@ export default function GioHang({ gio, ds, doi, dangNhap, maGiam, datMaGiam, tie
         <>
           {daBoTop && <div className="nt-state" role="status"><Ico ten="warning" s={16} /><div {...ndDau('gio.top.boLa')}>{nd('gio.top.boLa')}</div></div>}
           {gio.map((d, i) => <DongGio key={khoaDong(d)} dong={d} i={i} gio={gio} ds={ds} doi={doi} monLoi={monLoi} xoa={xoaMon} />)}
-          {dangNhap && <VoucherGio vi={vi} bg={bgVc} boTay={boTay} cham={chamVc} />}
+          {dangNhap && <VoucherGio vi={vi} bg={bgVc} boTay={boTay} cham={chamVc} maGiam={maGiam} />}
           <div className="sec-head vc-dau-ma"><Chu k="gio.ma.tieuDe" as="h2" /><Chu k="gio.ma.mot" className="vc-dau-phai" /></div>
           <div className="promo-box">
             <input placeholder={nd('gio.ma.goiYKm')} aria-label={nd('gio.ma.aria')} {...ndDau('gio.ma.goiYKm')} maxLength={30} value={o} onChange={(e) => datO(e.target.value)} />

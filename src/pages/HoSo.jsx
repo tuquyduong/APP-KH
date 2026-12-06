@@ -8,11 +8,10 @@ import { nd, ndDau, ndHien } from '../noiDung/nd.js';
 import Chu from '../components/Chu.jsx';
 import Man, { DauManCon } from '../components/Man.jsx';
 import TrangTai from '../components/TrangTai.jsx';
-import PinSheet from '../components/PinSheet.jsx';
 import { Ico } from '../components/BieuTuong.jsx';
 
 // Thông tin cá nhân theo demo (profile): "Quán gọi bạn là" (xưng hô), Thông tin (tên, số điện thoại che giữa), Ngày sinh (nhập MỘT lần — KH-SINH-1),
-// Giao hàng (một địa chỉ), Bảo mật (mã PIN).
+// Giao hàng (một địa chỉ). Đặt / đổi mã PIN chỉ ở Tài khoản › Mật khẩu & mã PIN (KH-SUA-2 B19: bỏ lối thứ hai ở đây).
 // Email + Giới tính (KH-HOSO-1, hợp đồng v30): thẻ riêng sau công tắc `hien.hoso.thongTinThem` (TẮT mặc định), chỉ gửi khoá ĐÃ SỬA, hai giá trị chỉ ở POS (không lưu trên máy).
 // Bỏ: nhiều địa chỉ, hoá đơn công ty, quên PIN bằng OTP, thiết bị đăng nhập, xoá tài khoản — POS chưa có cửa.
 // Mọi nút lưu cùng đi `suaHoSo({ khoá_đổi })`: thân PUT /toi chỉ có khoá đang sửa.
@@ -194,7 +193,6 @@ function DiaChi({ ho, doi }) {
 
 export default function HoSo({ lui }) {
   const tai = dungCua(cuaToi, { that: true }); // ô sửa cần hồ sơ thật (sdt, địa chỉ): bản tóm tắt trên máy không đủ
-  const [moPin, datMoPin] = useState(false);
   const doi = (k) => gopToi(cuaToi, k); // hồ sơ POS vừa trả → gộp vào kho chung: thẻ xem trước, Trang chủ, Tài khoản đổi theo, không gọi lại
   return (
     <Man id="profile">
@@ -207,17 +205,9 @@ export default function HoSo({ lui }) {
             {ndHien('hien.hoso.thongTinThem') && <ThongTinThem ho={ho} doi={doi} />}
             <NgaySinh ho={ho} doi={doi} />
             <DiaChi ho={ho} doi={doi} />
-            <div className="card pf-card">
-              <Chu k="hs.bm.t" as="div" className="tt" />
-              <div className="pf-link" role="button" tabIndex={0} onClick={() => datMoPin(true)} onKeyDown={(e) => { if (e.key === 'Enter') datMoPin(true); }}>
-                <Ico ten="card" s={16} /> <span><Chu k="hs.pin.t" /><Chu k="hs.pin.phu" as="small" /></span><Chu k="hs.pin.nut" as="b" />
-              </div>
-              <Chu k="hs.pin.ghiChu" as="div" className="pf-note" />
-            </div>
           </>
         )}
       </TrangTai>
-      {moPin && <PinSheet dong={() => datMoPin(false)} />}
     </Man>
   );
 }

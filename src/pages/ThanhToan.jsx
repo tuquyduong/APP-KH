@@ -143,7 +143,7 @@ export default function ThanhToan({ gio: gioCa, the, nap, qua, ds, maGiam, vouch
   const maXong = dsDon.dl ? maDonDaTra(guiDo, dsDon.dl.data) : '';
   useEffect(() => { if (maXong) daTra(maXong); }, [maXong]);
   const chan = chanDatGio(gh, gio) || chanPos; // giỏ chỉ thẻ đặt mọi giờ (v13)
-  const khoa = !DAT_ONLINE || !!chan || !coThe || !bg || dang || dsDon.dangTai || chuaRo || !!donKhac || !!donCho || conGiay > 0 || monLoi || (giao && !kg.than) || !!maXong;
+  const khoa = !DAT_ONLINE || !!chan || !coThe || !bg || dang || dsDon.dangTai || chuaRo || !!donKhac || !!donCho || conGiay > 0 || monLoi || (giao && !kg.than) || (chonGiao && !cheDoThe && !cheDoNap && caiDat === null) || !!maXong;
 
   function xuLyLoi(e) {
     const dl = e.duLieu || {};

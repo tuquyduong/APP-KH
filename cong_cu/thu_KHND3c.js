@@ -41,6 +41,7 @@ const A1 = [
 const MAN = ['Tài khoản', 'Ưu đãi', 'Hồ sơ', 'Hỗ trợ', 'Đăng nhập', 'Mã thành viên', 'Trắc nghiệm', 'Khung chung', 'Mật khẩu & mã PIN'];
 // Khoá cố ý KHÔNG gắn `data-nd` (chữ đi vào chỗ không có phần tử riêng: thông báo nổi, thuộc tính aria / placeholder, tên màn do DauManCon vẽ — Man.jsx ngoài Phạm vi) → lý do.
 const KHONG_GAN = {
+  'hs.bm.t': 'KH-SUA-2 B19: Hồ sơ bỏ lối đặt / đổi PIN — khoá GIỮ để bản /admin đã lưu không mất (chủ quán 03.12 14:51)', 'hs.pin.t': 'như hs.bm.t', 'hs.pin.phu': 'như hs.bm.t', 'hs.pin.nut': 'như hs.bm.t', 'hs.pin.ghiChu': 'như hs.bm.t',
   'dn.mk.goiY': 'placeholder ô mật khẩu (KH-MK-1)', 'mk.tieuDe': 'tiêu đề DauManCon (KH-MK-1, như vt.tieuDe)', 'mk.pin.cu.t': 'khoá bước trong KHOA_BUOC của PinSheet — <Chu k={kTieuDe}> gắn', 'mk.pin.cu.p': 'như trên (<Chu k={kPhu}>)',
   'app.daThem': 'thông báo nổi (Thongbao.jsx nhận chuỗi, ngoài Phạm vi)', 'app.daThemNhieu': 'thông báo nổi', 'app.boQua': 'thông báo nổi', 'app.menuChua': 'thông báo nổi', 'app.donRong': 'thông báo nổi',
   'tnk.daLuuToast': 'thông báo nổi', 'tnk.khongLuuDuoc': 'thông báo nổi', 'tnk.daSaoChep': 'thông báo nổi', 'tnk.chuanBiGopY': 'thông báo nổi',
@@ -80,7 +81,7 @@ const CHU_MAY = ['anh', 'chị', 'cô', 'chú', 'bác', 'em', 'bạn']; // XUNG_
     && JSON.parse(doc('src/noiDung/tracNghiem.json')).questions.length === 62);
   // macDinh = chữ đang chạy (chép nguyên từ mã cũ) — mẫu tay
   const GOC_CHU = {
-    'tk.nhomSucKhoe': 'Sức khỏe', 'tk.tracNghiem.chua': 'Làm trắc nghiệm 7–8 phút', 'tk.donHang.phu': 'Lịch sử các đơn đã mua', 'tk.thongTin.phu': 'Xưng hô, mã PIN, địa chỉ', 'tk.hoTro.phu': 'Gọi, nhắn Zalo cho quán',
+    'tk.nhomSucKhoe': 'Sức khỏe', 'tk.tracNghiem.chua': 'Làm trắc nghiệm 7–8 phút', 'tk.donHang.phu': 'Lịch sử các đơn đã mua', 'tk.thongTin.phu': 'Xưng hô, địa chỉ', /* KH-SUA-2 B19: bỏ chữ "mã PIN" */ 'tk.hoTro.phu': 'Gọi, nhắn Zalo cho quán',
     'ud.ct.chuc': 'Chúc mừng sinh nhật! Mời bạn đến quán, đưa căn cước để nhận ưu đãi hôm nay.', 'ud.ct.moiNhap': 'Nhập ngày sinh ở Thông tin cá nhân để nhận ưu đãi sinh nhật',
     'ud.moi.p': 'Đăng nhập để xem điểm, ví và voucher', 'ud.voucher.donTu': 'đơn từ {gia}', 'ud.voucher.han': 'hạn dùng đến {ngay}',
     'nm.loiDang': 'Mã chỉ gồm chữ và số (tối đa 32 ký tự). Kiểm tra lại mã trên hoá đơn.', 'nm.daNhanMoi': 'Đã nhận ưu đãi khách mới: mã {ma} {giam}', 'nm.goiY': 'Dán hoặc gõ mã trên hoá đơn',
@@ -111,9 +112,11 @@ const CHU_MAY = ['anh', 'chị', 'cô', 'chú', 'bác', 'em', 'bạn']; // XUNG_
   // KH-THE-2 bỏ thẻ hạng cũ ở Ưu đãi (bảng mọi hạng, dòng gói "N tháng — giá", "% món thường", "Thẻ hết hạn:") — các chữ chỉ thuộc thẻ đó không còn trong danh mục
   const BO_THE2 = [' · nhóm đặc biệt ', '% món thường', 'Thẻ hết hạn:', '— giảm', ' tháng — '];
   const BO_TN1 = ['Hai câu cuối', 'Câu an toàn', 'Bạn có đang ở tình trạng nào dưới đây không?', 'Chọn tất cả ô đúng với bạn. Không có thì bỏ trống.', '. Gợi ý chỉ nên dùng thức uống tính bình', 'Vì bạn đang có tình trạng đặc biệt', 'Gợi ý tạm thời']; // KH-TN-1 bản 2 (chủ quán 05.12): bỏ cảnh báo an toàn + câu hỏi tình trạng đặc biệt; "Hai câu cuối" → "Câu cuối"; "Gợi ý tạm thời" → "Thể tham khảo"
+  const BO_SUA2 = ['Xưng hô, mã PIN, địa chỉ']; // KH-SUA-2 B19: dòng phụ Thông tin cá nhân bỏ chữ "mã PIN" (Hồ sơ không còn lối PIN)
+  const BO_SUA2_HS = ['Xưng hô, tên, địa chỉ và mã PIN']; // KH-SUA-2 B19 (soát v1): dòng dưới tên màn Hồ sơ (hs.phu) cũng bỏ "mã PIN"
   const BO_MK1 = ['Nhận mã đăng nhập qua Zalo']; // KH-MK-1 bỏ bước 1 "SĐT → mã": bước 1 là mật khẩu, nút "Nhận mã qua Zalo" (dn.mk.zalo)
   const BO_SINH2 = ['Nhập đúng như căn cước — quán đối chiếu khi áp ưu đãi sinh nhật. Chỉ nhập được một lần.']; // KH-HOSO-1 mục 4: câu ngày sinh MỚI thay câu cũ (hs.ns.goiY)
-  for (const [f, ds] of Object.entries(gocJson)) for (const s of ds) { if (f === 'src/noiDung/dangNhap.js' && CHU_MAY.includes(s)) continue; if (['src/pages/UuDai.jsx', 'src/giaHang.js'].includes(f) && BO_THE2.includes(s)) continue; if (f === 'src/noiDung/dangNhap.js' && BO_MK1.includes(s)) continue; if (f === 'src/pages/HoSo.jsx' && BO_SINH2.includes(s)) continue; if (f === 'src/noiDung/tracNghiemChu.js' && BO_TN1.some((x) => s.trim().startsWith(x))) continue; if (!kho.includes(s.trim())) thieu.push(`${f}: ${s.slice(0, 50)}`); }
+  for (const [f, ds] of Object.entries(gocJson)) for (const s of ds) { if (f === 'src/noiDung/dangNhap.js' && CHU_MAY.includes(s)) continue; if (['src/pages/UuDai.jsx', 'src/giaHang.js'].includes(f) && BO_THE2.includes(s)) continue; if (f === 'src/noiDung/dangNhap.js' && BO_MK1.includes(s)) continue; if (f === 'src/pages/HoSo.jsx' && BO_SINH2.includes(s)) continue; if (f === 'src/noiDung/tracNghiemChu.js' && BO_TN1.some((x) => s.trim().startsWith(x))) continue; if (f === 'src/pages/TaiKhoan.jsx' && BO_SUA2.includes(s)) continue; if (f === 'src/pages/HoSo.jsx' && BO_SUA2_HS.includes(s)) continue; if (!kho.includes(s.trim())) thieu.push(`${f}: ${s.slice(0, 50)}`); }
   const tongGoc = Object.values(gocJson).reduce((a, b) => a + b.length, 0);
   k(`A1 mọi chữ có dấu của 17 tệp A1 ở bản trước việc (${tongGoc} chuỗi) còn trong danh mục (trừ 7 chữ xưng hô của mã gửi POS)`, tongGoc > 200 && thieu.length === 0, thieu.slice(0, 6).join(' | '));
 
@@ -138,7 +141,7 @@ const CHU_MAY = ['anh', 'chị', 'cô', 'chú', 'bác', 'em', 'bạn']; // XUNG_
   const dong = ['tn.nam.t', 'tn.nam.phu', 'tn.nu.t', 'tn.nu.phu', 'tn.meta1', 'tn.meta2', 'tn.meta3', 'tnl.cuoi', 'tnl.cau'];
   k('C1 khoá ghép chuỗi / mảng (tn.<nam|nu>.t|phu, tn.meta1-3, tnl.cau|cuoi) có đủ trong danh mục và mã ghép đúng', dong.every((x) => theo.has(x)) && /`tn\.\$\{ma\}\.t`/.test(doc('src/pages/TracNghiem.jsx')) && /'tn\.meta1', 'tn\.meta2', 'tn\.meta3'/.test(doc('src/pages/TracNghiem.jsx')));
   // Mỗi khoá của taiKhoan.js có chỗ dùng trong mã; khoá không gắn phải khai cờ + lý do (bài học KH-ND-3b)
-  const chuaDung = TK.filter((m) => !dung_.has(m.khoa) && !['tn.nam.t', 'tn.nam.phu', 'tn.nu.t', 'tn.nu.phu', 'tn.meta1', 'tn.meta2', 'tn.meta3'].includes(m.khoa)).map((m) => m.khoa);
+  const chuaDung = TK.filter((m) => !dung_.has(m.khoa) && !['tn.nam.t', 'tn.nam.phu', 'tn.nu.t', 'tn.nu.phu', 'tn.meta1', 'tn.meta2', 'tn.meta3', ...Object.keys(KHONG_GAN).filter((x) => /^hs\.(bm|pin)\./.test(x)) /* KH-SUA-2 B19: khoá giữ dù Hồ sơ bỏ lối PIN */].includes(m.khoa)).map((m) => m.khoa);
   k('D1 mỗi khoá mới của taiKhoan.js CÓ chỗ dùng trong mã (nd / Chu / ndDau / ndAnh / ndDs / khoá truyền qua prop)', chuaDung.length === 0, chuaDung.join(', '));
   const khongGan = [];
   const DONG = ['tn.nam.t', 'tn.nam.phu', 'tn.nu.t', 'tn.nu.phu']; // ghép chuỗi `tn.${ma}.t` — đã kiểm ở ca "khoá ghép chuỗi"
@@ -398,11 +401,11 @@ async function trinhDuyet(pw) {
       await mo(t, '/taikhoan/thongtin'); await t.waitForSelector('#profile .pf-card');
       const lay = () => t.evaluate(() => ({ tt: [...document.querySelectorAll('#profile .pf-card > .tt')].map((e) => e.textContent), xh: document.querySelector('#profile .pf-prev span')?.textContent, luu: [...document.querySelectorAll('#profile .hq-b')].map((e) => e.textContent), lbl: [...document.querySelectorAll('#profile label')].map((e) => e.textContent) }));
       const v0 = await lay(), d0 = await dau(t, '#profile');
-      k('E1 Hồ sơ mặc định như cũ: 5 thẻ (Quán gọi bạn là, Thông tin, Ngày sinh, Giao hàng, Bảo mật), lời chào xem trước "Chào buổi sáng, chị Linh!", nút Lưu tên / Lưu / Lưu địa chỉ; có data-nd (≥ 20) và data-nd-khoa (≥ 4: xưng hô, tên, SĐT, địa chỉ)', v0.tt.join('|') === 'Quán gọi bạn là|Thông tin|Ngày sinh|Giao hàng|Bảo mật' && /^“Chào buổi sáng, chị Linh!”$/.test(v0.xh || '') && v0.luu.join('|') === 'Lưu tên|Lưu|Lưu địa chỉ' && d0.nd >= 20 && d0.khoa >= 4, JSON.stringify({ v0, d0 }));
-      await datBan(t, { 'hs.xh.t': 'Gọi tôi là', 'hs.ten.nut': 'Cập nhật tên', 'hs.dc.nhan': 'Nơi giao', 'hs.bm.t': 'An toàn', 'chao.dau': 'Xin chào' });
+      k('E1 Hồ sơ mặc định như cũ: 4 thẻ (Quán gọi bạn là, Thông tin, Ngày sinh, Giao hàng — KH-SUA-2 B19 bỏ thẻ Bảo mật), lời chào xem trước "Chào buổi sáng, chị Linh!", nút Lưu tên / Lưu / Lưu địa chỉ; có data-nd (≥ 19) và data-nd-khoa (≥ 4: xưng hô, tên, SĐT, địa chỉ)', v0.tt.join('|') === 'Quán gọi bạn là|Thông tin|Ngày sinh|Giao hàng' && /^“Chào buổi sáng, chị Linh!”$/.test(v0.xh || '') && v0.luu.join('|') === 'Lưu tên|Lưu|Lưu địa chỉ' && d0.nd >= 19 && d0.khoa >= 4, JSON.stringify({ v0, d0 }));
+      await datBan(t, { 'hs.xh.t': 'Gọi tôi là', 'hs.ten.nut': 'Cập nhật tên', 'hs.dc.nhan': 'Nơi giao', 'chao.dau': 'Xin chào' });
       await t.waitForFunction(() => document.querySelector('#profile .pf-card > .tt')?.textContent === 'Gọi tôi là');
       const v1 = await lay();
-      k('E1 bản giả đổi 4 khoá Hồ sơ (tiêu đề thẻ, nút, nhãn ô, thẻ Bảo mật) → đổi theo', v1.tt[0] === 'Gọi tôi là' && v1.tt[4] === 'An toàn' && v1.luu[0] === 'Cập nhật tên' && v1.lbl.includes('Nơi giao'), JSON.stringify(v1));
+      k('E1 bản giả đổi 3 khoá Hồ sơ (tiêu đề thẻ, nút, nhãn ô) → đổi theo', v1.tt[0] === 'Gọi tôi là' && v1.luu[0] === 'Cập nhật tên' && v1.lbl.includes('Nơi giao'), JSON.stringify(v1));
       k('A4 đổi chữ chao.dau thành "Xin chào" (có giờ POS) → xem trước "Xin chào buổi sáng, chị Linh!" — dấu phẩy đúng', /^“Xin chào buổi sáng, chị Linh!”$/.test(v1.xh || ''), v1.xh);
       await lamRong(t);
       await t.waitForFunction(() => document.querySelector('#profile .pf-card > .tt')?.textContent === 'Quán gọi bạn là');
