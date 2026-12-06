@@ -29,3 +29,18 @@
 ## Câu hỏi
 - (không chặn việc) T-05: "Đi tới màn" ở /admin với màn cần đăng nhập khách — chủ quán chọn (a) đánh dấu 🔒 "cần đăng nhập khách" trong danh sách, hay (b) làm dữ liệu mẫu (QĐ 14.11 đang hoãn).
 - (không chặn việc) Màn đăng ký chưa có ô đồng ý Điều khoản / Chính sách dữ liệu cá nhân — có cần trước khai trương?
+
+## Soát độc lập (/ra-soat)
+- **Báo cáo không về.** Lệnh `/ra-soat` đòi khởi chạy agent độc lập bằng công cụ Agent; phiên máy này KHÔNG có công cụ đó (đã tìm bằng ToolSearch — chỉ có
+  SendMessage / TaskStop). Máy KHÔNG tự kết luận ĐẠT. Chat soát làm thay, theo 8 mục của lệnh.
+- Máy tự đối chiếu lại (KHÔNG thay soát độc lập): mọi file:dòng trong `bao_cao_loi.md` đọc lại bằng `grep -n` / `sed -n` ở HEAD (đã sửa T-01 thành `:196-210`);
+  `git diff --name-only c4cb522^ HEAD` = 20 tệp, ngoài `viec/KH-THU-TONG-1/` chỉ `cong_cu/thu_KHTONG1.js` (A4).
+
+## Kiểm (bước 6)
+- `NODE_PATH=$(npm root -g) LUU_ANH_DIR=/tmp/may_thutong_anh2 node kiem_tra_truoc_khi_giao.js --day-du` (06.12 23:00–23:55, máy 2 lõi, load average 15–27 vì nhiều máy chạy song song):
+  `104 đạt · 6 hỏng` — vite build ✓, dist ✓, K2d ✓; 6 hỏng đều do máy bận: `thu_KHIOSWEB5`, `thu_KHNHAC2`, `thu_KHUI5d`, `thu_KHUI5f` QUÁ GIỜ 120 s;
+  `thu_KHNHANH1` 3 hỏng (A3 "chuyển tab < 300 ms" — đo thời gian); `thu_KHTONG1` 45 đạt · 2 hỏng (chờ 6 s không đủ khi load 27).
+- Chạy riêng từng bài sau đó: `thu_KHIOSWEB5` 337 đạt · 0 hỏng (218 s — chạy riêng không có giới hạn 120 s) · `thu_KHNHAC2` 81/0 · `thu_KHUI5d` 84/0 · `thu_KHUI5f` 175/0 ·
+  `thu_KHTONG1` 52/0 (44 s) · `thu_KHNHANH1` 228 đạt · 3 hỏng (vẫn A3 đo < 300 ms, load ≈ 8; bài cũ, `src/` không đổi — đỏ vì máy chậm, không vì việc này).
+- Sửa sau lần kiểm: `thu_KHTONG1.js` chờ tối đa 15 s mỗi bước (trước 6 s) — xong sớm thì đi tiếp, không chậm thêm khi máy rảnh.
+- CHƯA chạy lại `--day-du` trọn vẹn ở máy rảnh (mỗi lần ≈ 55 phút khi máy bận); cổng `chay` chạy như GitHub (`KHONG_TRINH_DUYET=1`) — kết quả ở dưới.
