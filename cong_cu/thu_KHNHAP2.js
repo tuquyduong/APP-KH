@@ -73,7 +73,7 @@ const coDinh = (c) => soMax(c) === 1 && /maximum-scale=1$/.test(c) && c.startsWi
     for (const ten of ['android', 'windows', 'mac']) {
       const x = mayGia(NAV[ten]);
       khoaTuPhongIOS(x.win, x.docu);
-      k(`A2 [${ten}] khoaTuPhongIOS KHÔNG đụng thẻ meta (Android: giữ chụm phóng)`, x.ghi.length === 0 && x.the._c === GOC_META, J(x.ghi));
+      k(`A2 [${ten}] khoaTuPhongIOS KHÔNG đụng thẻ meta (máy không phải iOS giữ nguyên)`, x.ghi.length === 0 && x.the._c === GOC_META, J(x.ghi));
     }
   }
 
@@ -91,9 +91,13 @@ const coDinh = (c) => soMax(c) === 1 && /maximum-scale=1$/.test(c) && c.startsWi
   if (typeof chuanLaiKhungNhin === 'function' && typeof khoaTuPhongIOS === 'function') {
     for (const ten of ['iPhone', 'iPadOS']) {
       const m = mayGia(NAV[ten], { scale: 1.3, scrollX: 20 });
-      khoaTuPhongIOS(m.win, m.docu);
+      khoaTuPhongIOS(m.win, m.docu); const coDinhIOS = m.the._c, truocCL = m.ghi.length;
       chuanLaiKhungNhin(m.win, m.docu); chuanLaiKhungNhin(m.win, m.docu); m.chayHen();
-      k(`A1 [${ten}] đang phóng 1,3 → chuanLaiKhungNhin (gọi nối hai lần, chạy hết hẹn giờ) → meta VẪN có maximum-scale=1`, coDinh(m.the._c) && m.ghi.every(coDinh), J(m.ghi));
+      const ghiCL = m.ghi.slice(truocCL);
+      k(`A1 [${ten}] đang phóng 1,3 → chuanLaiKhungNhin (gọi nối hai lần, chạy hết hẹn giờ) → mọi lần ghi VẪN có maximum-scale=1, cuối cùng đúng bản cố định`,
+        m.the._c === coDinhIOS && coDinh(m.the._c) && ghiCL.every((c) => /maximum-scale=1\b/.test(c) && c.startsWith(GOC_META)), J(ghiCL));
+      k(`A1 [${ten}] … và có ghi một chuỗi KHÁC bản cố định (ghi lại y hệt thì iOS không chuẩn lại — lớp dự phòng KH-IOS-WEB-5 phải còn tác dụng)`,
+        ghiCL.some((c) => c !== coDinhIOS), J(ghiCL));
       const b = mayGia(NAV[ten]);
       khoaTuPhongIOS(b.win, b.docu); const truoc = b.ghi.length;
       k(`A1 [${ten}] không phóng → chuanLaiKhungNhin không đụng thẻ meta`, chuanLaiKhungNhin(b.win, b.docu) === false && (b.chayHen(), b.ghi.length === truoc && coDinh(b.the._c)), J(b.ghi));
@@ -129,19 +133,22 @@ async function trinhDuyet(pw) {
     await mo(t, '/menu');
     const luc = await t.evaluate(() => document.querySelector('meta[name=viewport]').getAttribute('content'));
     // giả "đang phóng 1,2" rồi quay lại App (visibilitychange + pageshow) và rời ô tìm món (focusout) → chuanLaiKhungNhin chạy
-    const sau = await t.evaluate(async () => {
+    const { sau, ghi } = await t.evaluate(async () => {
+      const meta = document.querySelector('meta[name=viewport]'), ghi = [];
+      new MutationObserver(() => ghi.push(meta.getAttribute('content'))).observe(meta, { attributes: true });
       Object.defineProperty(window, 'visualViewport', { configurable: true, get: () => ({ scale: 1.2, addEventListener() {}, removeEventListener() {} }) });
       document.dispatchEvent(new Event('visibilitychange')); window.dispatchEvent(new Event('pageshow'));
       const o = document.querySelector('input'); if (o) { o.focus(); o.blur(); }
       await new Promise((x) => setTimeout(x, 600));
-      return document.querySelector('meta[name=viewport]').getAttribute('content');
+      return { sau: meta.getAttribute('content'), ghi };
     });
     if (mong) {
       k(`A1 Chromium [${ten}] mở /menu → meta có maximum-scale=1`, coDinh(luc), luc);
-      k(`A1 Chromium [${ten}] đang phóng → quay lại App + rời ô nhập → meta VẪN có maximum-scale=1`, coDinh(sau), sau);
+      k(`A1 Chromium [${ten}] đang phóng → quay lại App + rời ô nhập → mọi lần ghi VẪN có maximum-scale=1, cuối cùng đúng bản cố định`, coDinh(sau) && ghi.every((c) => /maximum-scale=1\b/.test(c)), J({ sau, ghi }));
+      k(`A1 Chromium [${ten}] … và có ghi chuỗi KHÁC bản cố định (chuẩn lại thật)`, ghi.some((c) => c !== sau), J(ghi));
     } else {
       k(`A2 Chromium [${ten}] mở /menu → meta KHÔNG có maximum-scale`, luc === GOC_META, luc);
-      k(`A2 Chromium [${ten}] đang phóng → quay lại App → trả lại đúng meta gốc`, sau === GOC_META, sau);
+      k(`A2 Chromium [${ten}] đang phóng → quay lại App → tạm thêm maximum-scale=1 rồi trả lại đúng meta gốc`, sau === GOC_META && ghi.some((c) => /maximum-scale=1/.test(c)), J({ sau, ghi }));
     }
   });
   await doMeta('iPhone', NAV.iPhone, true);
