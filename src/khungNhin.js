@@ -16,21 +16,20 @@ export function laMayIOS(nav) {
   return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && nav.maxTouchPoints > 1);
 }
 const mayIOS = (win) => laMayIOS(win && win.navigator) || trongAppIphone();
-const boMax = (c) => c.replace(/,\s*maximum-scale=[^,]*/g, '');
+const boGioiHan = (c) => c.replace(/,\s*(maximum|minimum)-scale=[^,]*/g, ''); // bỏ giới hạn tỉ lệ App tự thêm (bản gốc index.html không có)
 
 /** KH-NHAP-PHONG-2: máy iOS → thẻ meta LUÔN có maximum-scale=1: iOS không tự phóng khi chạm ô nhập, khách vẫn chụm phóng được
  *  (iOS bỏ qua maximum-scale với thao tác người dùng). Máy khác không đổi (Android tôn trọng maximum-scale → khoá chụm phóng). */
 export function khoaTuPhongIOS(win, doc) {
   const the = mayIOS(win) && doc.querySelector('meta[name="viewport"]');
-  if (the) the.setAttribute('content', `${boMax(the.getAttribute('content') || '')}, maximum-scale=1`);
-  return !!the;
+  if (the) the.setAttribute('content', `${boGioiHan(the.getAttribute('content') || '')}, maximum-scale=1`);
 }
 
 // Vùng cuộn của App (demo_1.css): .phone overflow:hidden (lệnh / iOS tự cuộn tới ô nhập vẫn đặt được scrollLeft) và .screens overflow-y:auto.
 const VUNG_CUON = ['.phone', '.screens'];
 
 /** Chuẩn lại khung nhìn nếu lệch. Đang phóng: tạm thêm maximum-scale=1 vào thẻ meta rồi trả lại nội dung không có maximum-scale — khách vẫn chụm phóng được.
- *  Máy iOS: giữ maximum-scale=1 (bản cố định của khoaTuPhongIOS), không trả lại. */
+ *  Máy iOS: không bao giờ gỡ maximum-scale=1 (bản cố định của khoaTuPhongIOS). */
 export function chuanLaiKhungNhin(win, doc) {
   if (doc.visibilityState === 'hidden') return false;
   const scale = win.visualViewport ? win.visualViewport.scale : undefined;
@@ -41,9 +40,10 @@ export function chuanLaiKhungNhin(win, doc) {
   const the = khungNhinLech({ scale }) && doc.querySelector('meta[name="viewport"]');
   if (the) {
     // gốc = nội dung đã LỌC maximum-scale: hai lần gọi nối nhau (visibilitychange + pageshow) không lấy bản đang tạm làm gốc
-    const goc = boMax(the.getAttribute('content') || '');
-    the.setAttribute('content', `${goc}, maximum-scale=1`);
-    if (!mayIOS(win)) win.setTimeout(() => the.setAttribute('content', goc), 100);
+    const goc = boGioiHan(the.getAttribute('content') || ''), tam = `${goc}, maximum-scale=1`, ios = mayIOS(win);
+    // iOS đã có sẵn `tam` (bản cố định): phải ghi chuỗi KHÁC thì mới chuẩn lại được → tạm thêm minimum-scale=1, rồi trả về bản cố định
+    the.setAttribute('content', ios ? `${tam}, minimum-scale=1` : tam);
+    win.setTimeout(() => the.setAttribute('content', ios ? tam : goc), 100);
   }
   return true;
 }
