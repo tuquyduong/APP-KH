@@ -19,10 +19,10 @@ const DS = [
   ['BV-BO-AUTOPLAY-MUTE', [[YT, '?autoplay=1&mute=1&playsinline=1', '?playsinline=1']]],
   ['BV-BO-LOOP-VIDEO-MON', [[YT, "${lap ? `&loop=1&playlist=${ma}` : ''}", '']]],
   ['BV-BO-GIU-BACK', [[VY, 'dungGiuBack(true, dong);', '']]],
+  ['VS-NAP-IFRAME-TRUOC-KHI-BAM', [[TM, '{xemVideo && maVideo && (', '{maVideo && (']]], // bị bắt cả không Chromium (ca nguồn) lẫn trong trình duyệt (0 iframe trước khi bấm)
   ['VS-ESC-KHONG-CHAN-BANG-DUOI', [[VY, 'e.stopImmediatePropagation(); ', '']]],
 ];
 const TRINH_DUYET = [
-  ['VS-NAP-IFRAME-TRUOC-KHI-BAM', [[TM, '{xemVideo && maVideo && (', '{maVideo && (']]],
   ['VS-DONG-KHONG-GO-IFRAME', [[TM, 'dong={() => datXemVideo(false)}', 'dong={() => {}}']]],
   ['BV-NUT-HIEN-KHI-SUA', [[VC, '.cms-on .v-play{ display:none; }', '']]],
   ['VS-GIA-LECH-GIA-HANG', [[TM, "const giaVideo = giaHinhDung(mon, gv && gv.pha === 'dang' ? null : hangToi, 1, [], hangTop);", 'const giaVideo = mon.gia;']]],

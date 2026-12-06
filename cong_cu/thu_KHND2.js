@@ -167,7 +167,12 @@ const BAN_ND = { so_ban: 7, gia_tri: { 'mon.chiTiet': CHI_TIET, 'guide.ds': GUID
   k('Nguồn: LopPhuVideo dựng iframe nocookie CHỈ khi lớp phủ mở (không nạp trước); allowfullscreen; allow autoplay; encrypted-media; picture-in-picture; fullscreen; không còn khung tại chỗ',
     /export default function LopPhuVideo/.test(vt) && /<iframe/.test(vt) && /allowFullScreen/.test(vt) && /allow="autoplay; encrypted-media; picture-in-picture; fullscreen"/.test(vt) && /linkNhung\(/.test(vt)
       && !/yt-khung|useState/.test(vt) && !/yt-khung/.test(docTho('src/giaoDien/video.css')) && !/<VideoYT\b/.test(docTho('src/pages/TrangMon.jsx') + docTho('src/components/TheHuongDan.jsx')));
-  k('Nguồn: lớp phủ đóng bằng Esc (bắt trước bảng bên dưới) và Back của máy (dungGiuBack)', /Escape/.test(vt) && /dungGiuBack\(/.test(vt) && /stopImmediatePropagation/.test(vt));
+  const maVt = vt.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filter((d) => !/^\s*(\/\/|\*)/.test(d)).join('\n'); // chỉ mã, không chú thích (chú thích không làm ca xanh)
+  k('Nguồn: lớp phủ đóng bằng Esc bắt ở window pha capture + stopImmediatePropagation (trước bảng bên dưới) và Back của máy (dungGiuBack)',
+    /e\.key === 'Escape'\) \{ e\.stopImmediatePropagation\(\); dong\(\)/.test(maVt) && /window\.addEventListener\('keydown', phim, true\)/.test(maVt) && /^\s*dungGiuBack\(true, dong\);/m.test(maVt));
+  k('Nguồn: iframe CHỈ vẽ sau khi khách bấm — TrangMon `{xemVideo && maVideo && (<LopPhuVideo` và nút ▶ đặt state; TheHuongDan `{dang && (<LopPhuVideo` (cổng GitHub không có Chromium vẫn đỏ khi nạp trước)',
+    /\{xemVideo && maVideo && \(\s*<LopPhuVideo/.test(docTho('src/pages/TrangMon.jsx')) && /onClick=\{\(e\) => \{ e\.stopPropagation\(\); datXemVideo\(true\); \}\}/.test(docTho('src/pages/TrangMon.jsx'))
+      && /\{dang && \(\s*<LopPhuVideo/.test(docTho('src/components/TheHuongDan.jsx')));
 
   console.log('Phần 2 — App thật trong Chromium');
   let pw = null;
