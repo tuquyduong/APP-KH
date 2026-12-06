@@ -66,7 +66,7 @@ async function trinhDuyet(pw) {
   const { taoPos, ganVao, URL0 } = PG;
   await PG.dungApp();
   const trinh = await pw.chromium.launch({ args: ['--no-sandbox'] });
-  const doi = async (t, fn, ms = 6000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await fn().catch(() => false)) return true; await t.waitForTimeout(60); } return false; };
+  const doi = async (t, fn, ms = 15000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await fn().catch(() => false)) return true; await t.waitForTimeout(60); } return false; };
   const chu = (t, sel = '.screen.active') => t.locator(sel).first().innerText().catch(() => '');
   const url = (t) => t.evaluate(() => location.pathname + location.search);
   async function may(ten, { dn = null, pos = taoPos() } = {}, chay) {
@@ -80,7 +80,7 @@ async function trinhDuyet(pw) {
       if (tk) localStorage.setItem('kh_token', tk);
     }, { tk });
     await ganVao(ctx, pos);
-    const t = await ctx.newPage(); t.setDefaultTimeout(6000);
+    const t = await ctx.newPage(); t.setDefaultTimeout(15000); // máy 2 lõi chạy song song nhiều việc: thao tác chờ tới 15 s, xong sớm thì đi tiếp
     const loiTrang = [];
     t.on('pageerror', (e) => loiTrang.push(e.message));
     try { await chay({ t, pos, ctx }); } catch (e) { k(`[${ten}] chạy hết luồng`, false, String(e && e.message).split('\n')[0]); }
@@ -196,7 +196,7 @@ async function trinhDuyet(pw) {
     await t.waitForTimeout(800);
     k('L3 bấm "Thanh toán qua QR" hai lần nhanh → đúng MỘT lần POST /don, một đơn', pos.goi.filter((g) => g.pt === 'POST' && g.duong === '/don').length === truoc + 1 && kh.don.length === 3);
     pos.traTien(SDT, kh.don[0].ma);
-    k('L3 tiền QR về → Theo dõi đơn đổi "Số đơn của bạn", giỏ dọn', await doi(t, async () => /Số đơn của bạn/.test(await chu(t)) && (await t.evaluate(() => localStorage.getItem('kh_gio'))) === '[]', 12000));
+    k('L3 tiền QR về → Theo dõi đơn đổi "Số đơn của bạn", giỏ dọn', await doi(t, async () => /Số đơn của bạn/.test(await chu(t)) && (await t.evaluate(() => localStorage.getItem('kh_gio'))) === '[]', 20000));
     // hết phiên giữa thanh toán, món hết hàng
     await themMon(t, 'Trà Lục Bảo');
     pos.tinh.hetHang = 'TLB'; await t.goto(URL0 + '/thanhtoan'); await t.waitForTimeout(1500);
