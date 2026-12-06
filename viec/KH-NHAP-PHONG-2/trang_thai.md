@@ -376,3 +376,8 @@ Dọn: không có lời dặn nào trong `KHUON_LOI.md` / `CLAUDE.md` vừa có 
 Nghiệm thu từng mục: A1 ✓ (thu_KHNHAP2 ca iPhone / iPad / iPadOS / khung App + Chromium iPhone, iPadOS) · A2 ✓ (ca Android / Windows / Mac / Capacitor Android + Chromium Android; thu_KHNHAP1 28 · 0, thu_KHIOSWEB5 337 · 0) · A3 ✓ (bảng rà ô nhập ở trên, 390 px, số px từng ô) · A4 ✓ (ca A4 đọc index.html) · K1 ✓ (bang_chung_do.txt) · K2 ✓ (9 đột biến ≥ 4, đủ 4 loại phiếu đòi) · K3 ✓ (--day-du 106 · 0, cổng chay ĐẠT, HEAD ĐÃ KIỂM dưới đây) · K4 ⏳ chờ chủ quán thử tay.
 
 HEAD ĐÃ KIỂM: 0f4fb38
+
+## Chat App KH khi gộp (06.12.2026)
+- Câu hỏi chụm phóng → CHAT CHỐT (a): giữ như bản này — trên mọi máy iOS (Safari, App iPhone, Zalo / Chrome iOS) chạm ô nhập không còn tự phóng; trong App iPhone / Zalo có thể
+  không chụm phóng được (như app thường). Không nhờ kho iPhone đổi gì lúc này (đơn giản, kịp khai trương); chủ quán thử tay xong muốn chụm phóng trong App iPhone thì làm (b) sau.
+- Bảng rà ô nhập: mọi ô gõ chữ đo được đều 16px (giaoDien.css KH-GD-1 thắng) → lỗi phóng chủ quán gặp nhiều khả năng do bản cũ ở `app-kh.pages.dev`; việc này chặn hẳn ở iOS.

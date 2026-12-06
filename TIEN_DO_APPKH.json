@@ -1,7 +1,7 @@
 {
   "he": "APP-KH",
   "tep_nay_thuoc_ve": "Kho App KH (tuquyduong/APP-KH · Cloudflare · tuquyduong.com) — dat o goc, ngang hang package.json",
-  "phien_ban_so": 102,
+  "phien_ban_so": 103,
   "cap_nhat": "2026-12-06",
   "cach_dung": "Nguon su that duy nhat ve tien do App KH. May khong ghi so: chu quan ghi bang script chat soan (kiem dung phien_ban_so truoc khi ghi). Viec phia POS ghi o TIEN_DO_POS.json kho POS.",
   "viec": [
@@ -1325,12 +1325,13 @@
       "ma": "KH-NHAP-PHONG-2",
       "loai": "Th",
       "model": "Opus",
-      "trang_thai": "dang_mo",
+      "trang_thai": "xong",
       "phu_thuoc": [],
       "ngay": "2026-12-06",
       "han": "2026-12-07",
       "ten": "iPhone: cham o nhap khong phong to (iOS luon maximum-scale=1, khong Android) + ra co chu moi o nhap",
-      "ghi_chu": "06.12 chu quan bao 12:24 van phong; phieu o viec/KH-NHAP-PHONG-2/"
+      "ghi_chu": "06.12 chu quan bao 12:24 van phong; phieu o viec/KH-NHAP-PHONG-2/ | 06.12 chat chot (a), gop vao main (gop-11)",
+      "ngay_xong": "2026-12-06"
     },
     {
       "ma": "KH-MENU-DEU-1",

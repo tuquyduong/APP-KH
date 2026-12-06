@@ -65,6 +65,9 @@
 - **04.12 19:30 — POS trả lời thư 04.12 (bản hẹn tên trường, `thiet_ke/trao_doi/TRA_LOI_POS_04122026.md`) → mở lô 2:** KH-GIAO-2 (Sonnet: `AHAMOVE_KHOA_SAI` + dòng "Mã Ahamove −X", phí giao vẫn là phí gốc, KHÔNG hiện mã) · KH-VI-2b (Sonnet: "Trả bằng Quà chào mừng −X" chỉ khi trả bằng tài khoản; bắt đầu sau KH-VI-2) · KH-QUA-1 (Opus, CHỜ DUYỆT KẾ HOẠCH: mua thẻ quà chỉ QR qua luồng đơn nạp, "Thẻ đã mua" + Chia sẻ link `/nhanqua?ma=`, nhập mã ở Ví; khách bấm Nhận mới gửi) · KH-GT-1 (Sonnet: ô "Mã giới thiệu" không bắt buộc ở bước Thông tin, link `/moi?ma=`; mã sai App không báo gì — POS không cho dò mã; mục "Mời bạn bè" chỉ khi `gioi_thieu.bat`) · KH-GOOGLE-1 (Sonnet: thẻ ở Tài khoản theo cửa v29). Cửa chưa vào hợp đồng → `DA_HEN_POS`; POS đổi tên phải báo bằng file. THONG-BAO-1 vẫn gộp tối CN 06 → KH-TB-WEB + KH-TB-1 mở sau đó.
 
 ## 06.12.2026
+- **06.12 — gộp KH-NHAP-PHONG-2** (gop-11): máy iOS (iPhone, iPad, App iPhone, Zalo / Chrome trên iPhone) thẻ viewport LUÔN `maximum-scale=1` → chạm ô nhập không tự phóng;
+  Android / máy tính không đổi. Rà mọi ô gõ chữ ở 390 px: tất cả 16px. Chat chốt (a): trong App iPhone / Zalo có thể không chụm phóng được — chấp nhận (như app thường);
+  muốn chụm phóng trong App iPhone thì sau này nhờ kho iPhone bật `ignoresViewportScaleLimits`.
 - **06.12 — gộp KH-TN-2** (gop-10): trắc nghiệm gợi ý món theo thể trạng chủ quán gắn ở POS (`the_chat[]`). **Chat chốt khi gộp** (Phát hiện 1 của máy): dự phòng theo KẾT QUẢ —
   có món còn bán hợp thể của khách → chỉ những món đó; không có (POS chưa nhập / đang nhập dần / thể chưa có món) → ghép tên cũ, để khách không thấy lưới rỗng.
   Tiết khí khi Bình hòa vẫn ghép tên như cũ.
