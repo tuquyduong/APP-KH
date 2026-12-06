@@ -1,0 +1,30 @@
+# KH-NHU-CAU-2 — bằng chứng ĐỎ trên code gốc (cây e70eb6c = PHIEU + bổ sung, CHƯA sửa src/) — 06.12.2026
+# Bài thử cuối (cong_cu/thu_KHNHUCAU2.js + các bài cũ đã sửa) chép vào bản chép của cây gốc rồi chạy.
+
+## node cong_cu/thu_KHNHUCAU2.js (có Chromium 360 · 390 · 430 · 1280) — trên code gốc
+47 đạt · 58 hỏng
+Đỏ (đo thật): chưa có layNhuCauDs / laMonMoi / dungNhuCauDs; Trang chủ còn 6 ô cứng (ảnh /anh/…, tên cố định), ô nhu cầu theo nhu_cau_ds của POS không hiện;
+nhãn "Mới" không có; thẻ món hết hàng không mờ, chữ "Hết hàng"; nhóm toàn món hết bị ẩn khỏi Menu; home.need còn là danh sách sửa ở App; canTuPos chưa có nhu_cau_ds.
+Xanh trên gốc có chủ đích (đối chứng K5 — luồng hợp lệ không bị chặn): không tràn ngang trang, ô nhu cầu có ảnh nạp được, thẻ món Menu cùng hàng cao bằng nhau.
+
+## KHONG_TRINH_DUYET=1 node cong_cu/thu_KHNHUCAU2.js — trên code gốc
+3 đạt · 24 hỏng
+
+## Bài thử cũ đã sửa — KHONG_TRINH_DUYET=1, bản đã sửa chạy trên code gốc
+thu_KHMENUDEU1.js 4 đạt · 3 hỏng · thu_KHADMIN1.js 87 đạt · 1 hỏng · thu_KHMUA1b.js 53 đạt · 1 hỏng · thu_KHND2.js 28 đạt · 2 hỏng · thu_KHND3a.js 72 đạt · 2 hỏng
+thu_KHND3b.js 20 đạt · 1 hỏng · thu_KHUI2.js 76 đạt · 2 hỏng
+thu_KHMUA1.js 57 đạt · 0 hỏng · thu_KHTOPPING1.js 40 đạt · 0 hỏng (chỉ khác ở phần Chromium: "Hết hàng" → "Đã bán hết") → có ở mục "## Bài thử cũ sửa" của phiếu.
+
+## Sau vá (HEAD cuối)
+thu_KHNHUCAU2.js: có Chromium 109 đạt · 0 hỏng; KHONG_TRINH_DUYET=1 27 đạt · 0 hỏng.
+
+SỐ CA cong_cu/thu_KHNHUCAU2.js: 27
+SỐ CA cong_cu/thu_KHMENUDEU1.js: 7
+SỐ CA cong_cu/thu_KHADMIN1.js: 87
+SỐ CA cong_cu/thu_KHMUA1b.js: 54
+SỐ CA cong_cu/thu_KHND2.js: 30
+SỐ CA cong_cu/thu_KHND3a.js: 74
+SỐ CA cong_cu/thu_KHND3b.js: 21
+SỐ CA cong_cu/thu_KHUI2.js: 78
+
+## Đột biến tay (node viec/KH-NHU-CAU-2/dot_bien_tay.js --trinh-duyet): 14/14 bị bắt (xem trang_thai.md)

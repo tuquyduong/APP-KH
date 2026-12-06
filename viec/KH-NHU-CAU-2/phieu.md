@@ -55,7 +55,15 @@
 - cong_cu/no_chu_cung.txt
 
 ## Bài thử cũ sửa
-(máy ghi khi sửa bài cũ)
+- cong_cu/thu_KHMUA1.js — chữ cảnh báo món hết hàng ở giỏ đổi "Hết hàng" → "Đã bán hết" (bổ sung chủ quán 06.12); chỉ khác ở phần Chromium.
+- cong_cu/thu_KHTOPPING1.js — như trên (dòng giỏ báo "Đã bán hết" của món; topping vẫn "Hết <tên>"); chỉ khác ở phần Chromium.
+- cong_cu/thu_KHMENUDEU1.js — bỏ luật ẩn nhóm hết hàng (bổ sung 06.12): ca ẩn nhóm → ca "nhóm toàn món hết vẫn hiện, thẻ mờ".
+- cong_cu/thu_KHND2.js — nhu cầu của món / lọc đọc theo danh sách + MÃ của POS (v37), không theo bảng tên cứng.
+- cong_cu/thu_KHND3a.js — home.need thành mục khoá (POS): ca danh sách sửa được chuyển sang danh sách còn lại (tnl.khiHau).
+- cong_cu/thu_KHND3b.js — MonO / TrangMon / Menu đọc nhu cầu của POS, chữ hết hàng mặc định "Đã bán hết".
+- cong_cu/thu_KHUI2.js — lọc nhu cầu theo mã POS.
+- cong_cu/thu_KHADMIN1.js — ca ảnh trong danh sách không còn dùng home.need (đã sang POS).
+- cong_cu/thu_KHMUA1b.js — ngoại lệ NHU-CAU-1 của ca "mục /menu không còn moi" (hợp đồng v37).
 
 ## Ngân sách
 ~150 dòng + 3 biểu tượng SVG + ~200 dòng thử. **Phương án đơn giản nhất đã xét:** một hàm đọc danh sách POS, các màn đọc qua hàm đó; nhãn Mới một chỗ trong `MonO`.
