@@ -56,3 +56,12 @@ Bài thử cong_cu/thu_KHTBWEB.js chạy trên code GỐC (commit 3a8b1c3 — ch
 
 2 đạt · 53 hỏng
 (✓ chỉ 2 ca không phụ thuộc code mới: deSauDongY không gỡ máy — luồng cũ phải giữ; kiemDanhMuc sạch)
+
+Sau khi vá (HEAD 120c6a0): KHONG_TRINH_DUYET=1 → 54 đạt · 0 hỏng; có Chromium (máy làm việc, --day-du) → 135 đạt · 0 hỏng.
+SỐ CA cong_cu/thu_KHTBWEB.js: 54
+
+Bài cũ sửa cong_cu/thu_KHTOPPING1.js — chỉ đổi SW_BAM theo public/sw.js mới (phiếu Quyết định 4). Trên code GỐC (3a8b1c3) với băm mới, KHONG_TRINH_DUYET=1:
+  ✗ C6 public/sw.js KHÔNG đổi (băm như gốc 8c43c49)  — 3a71e43447837300
+40 đạt · 1 hỏng
+Sau vá: KHONG_TRINH_DUYET=1 → 41 đạt · 0 hỏng; có Chromium → 158 đạt · 0 hỏng.
+SỐ CA cong_cu/thu_KHTOPPING1.js: 41
