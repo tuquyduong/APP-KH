@@ -32,7 +32,7 @@ THẲNG, không qua `docDon`), `src/dungDatDon.js:41` (Theo dõi đơn = `GET /d
 | Nghiệm thu | Ca |
 |---|---|
 | A1 | P1: `docBaoGia` / `docDatDon` / `docDon` với 20000, 0, thiếu, null, '20000', -5, 2000.5, NaN, {}, [] → 20000 hoặc 0; `Don.jsx` gọi `docSoQua` (đọc nguồn) |
-| A2 | Chromium /thanhtoan: `vi` (số dư đủ) + 20000 → dòng "Trả bằng Quà chào mừng −20.000đ"; `vi_qr` (số dư thiếu) → hiện; tắt công tắc ví (`qr`) → mất ngay, số lần gọi `/gio/bao-gia` KHÔNG tăng; bật lại → hiện lại; 0 / thiếu / kiểu lạ → không; không số dư (qr cố định) → không |
+| A2 | Chromium /thanhtoan: `vi` (số dư đủ) + 20000 → dòng thông tin "Trong đó trả bằng Quà chào mừng 20.000đ" ngay dưới Tổng cộng (bản 4: không dấu −, không lớp discount / total); `vi_qr` (số dư thiếu) → hiện; tắt công tắc ví (`qr`) → mất ngay, số lần gọi `/gio/bao-gia` KHÔNG tăng; bật lại → hiện lại; 0 / thiếu / kiểu lạ → không; không số dư (qr cố định) → không |
 | A3 | Chromium /don/:ma (Theo dõi) + /taikhoan/donhang/:ma (Chi tiết): >0 → "Đã trả bằng Quà chào mừng 20.000đ"; 0 / thiếu / lạ → không; đơn huỷ có số → hiện; `vi_qr` cho_tra số 0 rồi POS đổi 20000 → hiện sau lần hỏi lại; `tong` không đổi |
 | A4 | KHÔNG LÀM (xem Phần 4 — chờ chủ quán thêm `## Bài thử cũ sửa`); `canTuPos.js` giữ nguyên, `thu_KHKHOP1` + `thu_KHMUA1b` vẫn xanh |
 | A5 (§11) | mọi `data-nd` trong danh mục; khoá mới có trong danh mục + gắn `manNhom` (`thu_KHADMIN2`); `hien.don.qua` tắt → cả ba dòng ẩn |

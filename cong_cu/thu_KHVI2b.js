@@ -181,7 +181,7 @@ async function trinhDuyet(pw) {
     k('A2 nút vẫn theo tổng POS ("Trừ ví 60.000đ") — App không tự trừ / tính lại', /Trừ ví 60\.000đ/.test(await chu(t, '#checkout .nut-dat')), await chu(t, '#checkout .nut-dat'));
     k('A2 (bản 4) dòng nằm TRONG bảng tiền, NGAY DƯỚI dòng "Tổng cộng", không có thẻ riêng', await t.locator(`${DONG_TT} >> xpath=../preceding-sibling::*[1][contains(@class,"total")]`).count() === 1 && await t.locator('#checkout .bang-tien:has([data-nd="tt.qua.tra"])').count() === 1 && await t.locator(`${DONG_TT} >> xpath=../following-sibling::*`).count() === 0);
     const banTien = (await chu(t, '#checkout .bang-tien:has([data-nd="tt.qua.tra"])')).replace(/\s+/g, ' ');
-    k('A2 dòng quà là dòng THÔNG TIN (không lớp discount, không dấu −); "Tổng cộng" vẫn 60.000đ (không trừ thêm)', !(await t.locator(`${DONG_TT} >> xpath=..`).evaluate((e) => e.classList.contains('discount'))) && !/−/.test(banTien) && /Tổng cộng\s*60\.000đ/.test(banTien), banTien);
+    k('A2 dòng quà là dòng THÔNG TIN (không lớp discount, không lớp total = chữ thường cỡ dòng phụ, không dấu −); "Tổng cộng" vẫn 60.000đ (không trừ thêm)', !(await t.locator(`${DONG_TT} >> xpath=..`).evaluate((e) => e.classList.contains('discount') || e.classList.contains('total'))) && !/−/.test(banTien) && /Tổng cộng\s*60\.000đ/.test(banTien), banTien);
     const truoc = soBaoGia(S);
     await t.locator('#checkout .the-vi').click(); // tắt công tắc ví → trả QR
     k('A2 tắt ví (trả QR) → dòng MẤT ngay', await doi(t, async () => !(await co(t, DONG_TT))));
@@ -254,7 +254,7 @@ async function trinhDuyet(pw) {
     k('A3 tiền QR về, GET /don/:ma có số 20.000 → dòng hiện (đọc lại từ đơn, không lấy số báo giá)', await doi(t, () => co(t, `#tracking ${DONG_DON}`)));
   });
 
-  // Luồng thật: Thanh toán (vi_qr, thấy dòng quà −20.000đ) → nhập PIN → POST /don trả 0 → Theo dõi đơn KHÔNG vẽ (không lấy số báo giá) → POS có số → vẽ ở lần hỏi lại
+  // Luồng thật: Thanh toán (vi_qr, thấy dòng "Trong đó trả bằng Quà chào mừng 20.000đ") → nhập PIN → POST /don trả 0 → Theo dõi đơn KHÔNG vẽ (không lấy số báo giá) → POS có số → vẽ ở lần hỏi lại
   them('A3 luồng Thanh toán → đặt đơn vi_qr → Theo dõi đơn', { vi: 20000, luu: BAT_VI }, async (t, S) => {
     await mo(t, '/thanhtoan'); await doiChu(t, '#checkout .nut-dat', /Trừ ví 20\.000đ \+ QR 40\.000đ/);
     k('A2 trước khi đặt: dòng "Trong đó trả bằng Quà chào mừng 20.000đ" có ở Thanh toán', await doi(t, () => co(t, DONG_TT)));

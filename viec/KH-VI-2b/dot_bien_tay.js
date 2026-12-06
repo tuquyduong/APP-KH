@@ -33,6 +33,7 @@ const DS = [
   // bản 4: dòng quà phải nằm NGAY DƯỚI Tổng cộng → đột biến dời nó LÊN TRÊN Tổng cộng (bản 3 cũ) phải đỏ
   ['VS-DONG-QUA-SAU-TONG-CONG', [[GH, 'hienQua && bg.quaDung > 0 && ndHien', 'false && ndHien'], [GH, '          <div className="summary-row total">','          {hienQua && bg.quaDung > 0 && <div className="summary-row"><Chu k="tt.qua.tra" /><span>{dinhDangGia(bg.quaDung)}</span></div>}\n          <div className="summary-row total">']]],
   ['VS-DONG-QUA-LA-DONG-GIAM', [[GH, '<div className="summary-row"><Chu k="tt.qua.tra" />', '<div className="summary-row discount"><Chu k="tt.qua.tra" />']]],
+  ['VS-DONG-QUA-LA-DONG-TONG', [[GH, '<div className="summary-row"><Chu k="tt.qua.tra" />', '<div className="summary-row total"><Chu k="tt.qua.tra" />']]], // soát bản 4: dòng quà phải chữ thường (không lớp total) — đột biến chữ đậm 15px
   ['VS-DAU-TRU-O-THEO-DOI-DON', [[TD, '>{dinhDangGia(don.traQua)}', '>−{dinhDangGia(don.traQua)}']]],
   ['VS-DAU-TRU-O-CHI-TIET-DON', [[DJ, '>{dinhDangGia(so)}', '>−{dinhDangGia(so)}']]],
   ['BV-BO-CONG-TAC-O-CHI-TIET-DON', [[DJ, "so > 0 && ndHien('hien.don.qua') ?", 'so > 0 ?']]],

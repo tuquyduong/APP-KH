@@ -293,7 +293,7 @@ export default function ThanhToan({ gio: gioCa, the, nap, ds, maGiam, vouchers, 
       )}
 
       {nhacQua && !khongBan && <Chu k="tt.qua.nhac" as="div" className="vt-luat" />}
-      {/* VI-QUA-2: dòng quà TRONG bảng tiền, trên Tổng cộng — chỉ khi trả bằng tài khoản (vi / vi_qr); số lấy từ báo giá đã có, đổi cách trả không gọi lại. App không trừ, không đổi tổng. */}
+      {/* VI-QUA-2: dòng thông tin "Trong đó trả bằng Quà chào mừng" TRONG bảng tiền, ngay DƯỚI Tổng cộng (không dấu −) — chỉ khi trả bằng tài khoản (vi / vi_qr); số lấy từ báo giá đã có, đổi cách trả không gọi lại. App không trừ, không đổi tổng. */}
       {!khongBan && !cheDoNap && <BangTien bg={bg} loi={loi} bgCu={bgCu} dangTinh={dangTinh} tenMon={tenMon} hienQua={traBangTaiKhoan(dungVi, soDu)} phiChu={giao && kg.bp && kg.bp.km !== null ? nd('gh.tien.phi', { km: dinhDangKm(kg.bp.km) }) : ''} />}
       {!cheDoThe && !cheDoNap && bg && bg.voucherLoi.length > 0 && (
         <div className="vc-chua"><Chu k="tt.vc.chua" as="div" className="vc-chua-t" />{bg.voucherLoi.map((x) => <div key={x.ma} className="vc-loi" {...ndDau('tt.vc.dong')}>{ndPhan('tt.vc.dong', { ma: x.ma, loi: <span key="loi" {...ndDau('gio.vc.loi')}>{x.error}</span> })}</div>)}</div>

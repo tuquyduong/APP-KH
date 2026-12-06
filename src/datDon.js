@@ -187,7 +187,7 @@ export function cachTraDuoc(tong, soDu) {
 }
 
 /**
- * Khách đang TRẢ BẰNG TÀI KHOẢN (công tắc ví bật + số dư > 0) → Thanh toán được vẽ dòng "Trả bằng Quà chào mừng" (KH-VI-2b). Cùng nghĩa `cachTra !== 'qr'` khi có báo giá,
+ * Khách đang TRẢ BẰNG TÀI KHOẢN (công tắc ví bật + số dư > 0) → Thanh toán được vẽ dòng "Trong đó trả bằng Quà chào mừng" (KH-VI-2b). Cùng nghĩa `cachTra !== 'qr'` khi có báo giá,
  * nhưng KHÔNG đọc báo giá: lúc tính lại (bg = null, bảng mờ báo giá cũ) dòng quà không biến rồi hiện lại.
  */
 export const traBangTaiKhoan = (dungVi, soDu) => !!dungVi && Number.isFinite(soDu) && soDu > 0;
