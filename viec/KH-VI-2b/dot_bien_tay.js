@@ -30,7 +30,11 @@ const DS = [
   // thêm
   ['BV-BO-DONG-O-THEO-DOI-DON', [[TD, 'don.traQua > 0 && ndHien', 'false && ndHien']]],
   ['BV-BO-DONG-O-THANH-TOAN', [[GH, 'hienQua && bg.quaDung > 0 && ndHien', 'false && ndHien']]],
-  ['VS-DONG-QUA-SAU-TONG-CONG', [[GH, 'hienQua && bg.quaDung > 0 && ndHien', 'false && ndHien'], [GH, '</span></div>\n        </>\n      ) : dangTinh', '</span></div>\n          {hienQua && bg.quaDung > 0 && <div className="summary-row discount"><Chu k="tt.qua.tra" /><span>−{dinhDangGia(bg.quaDung)}</span></div>}\n        </>\n      ) : dangTinh']]],
+  // bản 4: dòng quà phải nằm NGAY DƯỚI Tổng cộng → đột biến dời nó LÊN TRÊN Tổng cộng (bản 3 cũ) phải đỏ
+  ['VS-DONG-QUA-SAU-TONG-CONG', [[GH, 'hienQua && bg.quaDung > 0 && ndHien', 'false && ndHien'], ['          <div className="summary-row total">', '          {hienQua && bg.quaDung > 0 && <div className="summary-row"><Chu k="tt.qua.tra" /><span>{dinhDangGia(bg.quaDung)}</span></div>}\n          <div className="summary-row total">']]],
+  ['VS-DONG-QUA-LA-DONG-GIAM', [[GH, '<div className="summary-row"><Chu k="tt.qua.tra" />', '<div className="summary-row discount"><Chu k="tt.qua.tra" />']]],
+  ['VS-DAU-TRU-O-THEO-DOI-DON', [[TD, '>{dinhDangGia(don.traQua)}', '>−{dinhDangGia(don.traQua)}']]],
+  ['VS-DAU-TRU-O-CHI-TIET-DON', [[DJ, '>{dinhDangGia(so)}', '>−{dinhDangGia(so)}']]],
   ['BV-BO-CONG-TAC-O-CHI-TIET-DON', [[DJ, "so > 0 && ndHien('hien.don.qua') ?", 'so > 0 ?']]],
   ['BV-BO-CONG-TAC-O-THEO-DOI-DON', [[TD, "don.traQua > 0 && ndHien('hien.don.qua') &&", 'don.traQua > 0 &&']]],
   ['BV-BO-CONG-TAC-O-THANH-TOAN', [[GH, "bg.quaDung > 0 && ndHien('hien.don.qua') &&", 'bg.quaDung > 0 &&']]],
@@ -48,7 +52,7 @@ const DS = [
   ['VS-HIEN-THEO-BAO-GIA-DON', [[TD, "{don.traQua > 0 && ndHien('hien.don.qua') && <div className=\"card the-tong\"><div className=\"summary-row\"><Chu k=\"vt.qua.daTra\" /><span {...ndDau('td.tien')}>{dinhDangGia(don.traQua)}", "{don.tong > 0 && ndHien('hien.don.qua') && <div className=\"card the-tong\"><div className=\"summary-row\"><Chu k=\"vt.qua.daTra\" /><span {...ndDau('td.tien')}>{dinhDangGia(20000)}"]]],
   ['BV-BO-TO-HOA-DON-O-THEO-DOI-DON', [[TD, 'chaoMung || daNap ? null : docHoaDon(don).length > 0 ?', 'chaoMung || daNap ? null : false ?']]],
   ['BV-BO-TO-HOA-DON-O-CHI-TIET-DON', [[DJ, '{docHoaDon(don).length > 0 ? <HoaDonKhach', '{false ? <HoaDonKhach']]],
-  ['VS-HIEN-DAU-CONG', [[GH, '−{dinhDangGia(bg.quaDung)}', '+{dinhDangGia(bg.quaDung)}']]],
+  ['VS-HIEN-DAU-CONG', [[GH, '>{dinhDangGia(bg.quaDung)}', '>−{dinhDangGia(bg.quaDung)}']]], // bản 4: thêm dấu − (quà không phải khoản giảm) phải đỏ
   ['VS-LAY-SO-BAO-GIA-VE-DON', [[TD, 'dinhDangGia(don.traQua)', 'dinhDangGia(don.tong)']]],
 ];
 
