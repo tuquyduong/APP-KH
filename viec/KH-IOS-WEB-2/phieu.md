@@ -150,3 +150,25 @@ không — không thư viện Markdown (K6).
 - KHÔNG sửa `src/noiDung/coDinh/chinh_sach_v1.md` sau khi chép (chỉ chép lại nguyên khi chat thay tệp ở `viec/`). Không đưa nội dung chính sách vào danh mục /admin.
 - KHÔNG làm: thông báo đẩy / thẻ Ví (KH-TB-WEB), chuyển dữ liệu (KH-IOS-WEB-3), bắt buộc đồng ý phía POS (`CHUA_DONG_Y` — việc sau).
 - Chỉ push `git push -u origin viec/KH-IOS-WEB-2`. Không đụng `main`, không merge, không tạo PR.
+
+## Bản 2 (chat App KH, 06.12.2026 22:05) — **Opus**: ghép main mới nhất vào nhánh + dùng DONG-Y-1 thật (hợp đồng v39)
+Nhánh dựng trên main cũ (04–05.12); main nay `51e135e` đã có thêm: KH-GT-1 (ô Mã giới thiệu ở đăng ký), KH-QUA-1 (thẻ quà), KH-TAI-1, KH-CAI-1, KH-IOS-WEB-1/4/5 (khối khung iPhone ở App.jsx,
+`PhienBanApp` ở Tài khoản), KH-DOI-2, KH-GOOGLE-1, hợp đồng v39 (`thiet_ke/HOP_DONG_API_KH.md` — DONG-Y-1 đã lên: `dong_y_chinh_sach`, `khach.dong_y_phien_ban`, `POST /toi/dong-y`;
+XOA-TK-1 CHƯA lên — vẫn trong `DA_HEN_POS` 2 cửa).
+1. `git merge origin/main` vào nhánh, giải đụng GIỮ CẢ HAI phía (chat đã thử gộp — 8 tệp đụng):
+   - `src/App.jsx`: giữ nguyên khối khung iPhone của main + thêm `moChinhSach` / `xoaXongTK` / `deSauDongY` và tuyến `chinhsach`, `xoatk`; giữ `moibanbe`, `caiapp`, `tai` của main. Import gộp cả hai.
+   - `src/api.js`: giữ cửa đánh giá Google (main) + 3 cửa của việc này (sửa chú thích: DONG-Y-1 đã có ở v39, XOA-TK-1 còn hẹn).
+   - `src/kiemKhop/canTuPos.js`: giữ ĐÚNG các mục của main (DOI-DIEM-1 v31 `/qua`…, gift card co:true…) — BỎ mục DOI-DIEM cũ `/kho-qua`… của nhánh; thêm 4 mục của việc này:
+     `dong_y` (POST /toi/dong-y) và `toi_dong_y` (GET /toi `khach.dong_y_phien_ban`) → `co: true` (v39); hai mục XOA-TK-1 → `co: false`.
+   - `src/luongDangNhap.js`: `truongThem(xungHo, diaChi, maGioiThieu, dongY)` gửi CẢ `ma_gioi_thieu` (khi có) và `dong_y_chinh_sach` (khi đánh ô) — sửa mọi nơi gọi + bài thử.
+   - `src/pages/DangNhap.jsx`: bước "Thông tin của bạn" có CẢ ô Mã giới thiệu (main, `hien.dn.gt`) VÀ ô đồng ý chính sách (nhánh) — thứ tự: Tên, Xưng hô, Địa chỉ, Mã giới thiệu, ô đồng ý, nút.
+   - `src/pages/TaiKhoan.jsx`: giữ `DongCaiApp` + `PhienBanApp` (main) + dòng "Xoá tài khoản" và css chính sách (nhánh); props gộp (`moMoiBan` + `moChinhSach`, `moXoaTK`).
+   - `src/noiDung/nd/index.js`: DANH_MUC có đủ nhóm của main + `CHINH_SACH`.
+   - `cong_cu/thu_KHND3c.js` (ca E1 nhãn bước 3): nhãn gồm cả "Mã giới thiệu" và ô đồng ý theo thứ tự mới.
+   - Sau gộp chỉnh nếu đỏ: `src/noiDung/manNhom.js` (tuyến `chinhsach`, `xoatk`), `thu_KHIOSWEB5.js` (quét mọi tuyến), `thu_KHADMIN2.js`, `thu_KHKHOP1.js`, `src/pages/KiemKhop.jsx`.
+2. Ca thử mới: đăng ký khách mới có CẢ mã giới thiệu và ô đồng ý → thân xac-minh có đủ hai trường đúng kiểu; không đánh ô → nút Hoàn tất khoá (như bản 1) và không gửi `dong_y_chinh_sach`.
+3. `GET /toi` có `dong_y_phien_ban` < bản App (hoặc null) → màn đồng ý; trường VẮNG → không hỏi (như bản 1). XOA-TK-1 404 → khối "tạm đóng" (như bản 1).
+4. `npm test`, `--day-du`, cổng `tinh` + `chay` (`KHONG_TRINH_DUYET=1`); `HEAD ĐÃ KIỂM`. Phạm vi bản 2 thêm: `src/App.jsx`, `src/api.js`, `src/kiemKhop/canTuPos.js`, `src/luongDangNhap.js`,
+   `src/pages/DangNhap.jsx`, `src/pages/TaiKhoan.jsx`, `src/noiDung/nd/index.js`, `src/noiDung/manNhom.js`, `src/pages/KiemKhop.jsx`, `cong_cu/thu_*.js`, `cong_cu/no_chu_cung.txt`
+   và mọi tệp main mang vào qua `git merge` (không sửa nội dung tệp main ngoài chỗ đụng).
+5. Thử tay (chủ quán): đăng ký số mới trên tuquyduong.com → bước thông tin có ô Mã giới thiệu + ô đồng ý; khách cũ mở App → màn đồng ý một lần; "Để sau" → về Menu, dữ liệu trên máy còn.
