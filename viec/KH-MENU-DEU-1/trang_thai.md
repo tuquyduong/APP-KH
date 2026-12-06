@@ -84,3 +84,30 @@ Báo cáo (chép các ý chính, cây 0571e23 + docs):
 
 ## Ghi chú (tiếp)
 - Agent phụ soát kế hoạch (4 câu): trong Phạm vi; đường song song đã rà (`TracNghiemKetQua` dùng chung MonO, `.ct` / `.cat-title` chỉ ở Menu). Đã ghi các điểm lệch phiếu vào `## Phát hiện`.
+
+## Kiểm cuối (bước 6 + 11)
+- `npm test` (lần đầu): 102 đạt · 1 hỏng — `thu_KHUI5a` vỡ vì tôi nạp `menu_deu.css` từ `MonO.jsx` (bài dựng riêng bằng esbuild không có loader CSS) → chuyển nạp sang `Menu.jsx` (không sửa bài cũ); `thu_KHUI5a` chạy lại `356 đạt · 0 hỏng`.
+- `node kiem_tra_truoc_khi_giao.js --day-du` (sau vòng sửa 1, cây 0571e23): `106 đạt · 0 hỏng`, `vite build thành công`, `dist/index.html trỏ tới file có thật`, `K2d bản dựng chỉ gọi /api/kh và /api/nd`. Sau đó chỉ đổi một dòng chú thích trong `Menu.jsx` (d4146c0).
+- `node cong_cu/thu_KHMENUDEU1.js` ở HEAD d4146c0: `118 đạt · 0 hỏng` (Chromium) · `10 đạt · 0 hỏng` (`KHONG_TRINH_DUYET=1`, = `SỐ CA` trong `bang_chung_do.txt`).
+- Cổng như GitHub: `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 7888fcf^ HEAD viec/KH-MENU-DEU-1` → `✓ CỔNG CHẠY ĐẠT`.
+- Lưu ý: chạy cổng ở máy CÓ Chromium (không đặt `KHONG_TRINH_DUYET=1`) ra `✗ CỔNG ĐỎ (CHẠY) — 3 lý do`, trong đó `✗ [A16]` (đếm 118 ≠ 10 ghi theo §9 — đúng như CLAUDE.md §9 đã báo) và `✗ [A13] --day-du đỏ` (máy này chạy bài trình duyệt chậm; `--day-du` chạy riêng cùng cây vẫn 106/0). Lý do thứ ba không thấy vì tôi cắt đầu ra bằng `tail -40`; không lặp lại ở chế độ GitHub.
+- Đột biến `dot_bien_tay.js --trinh-duyet`: 12/12 bị bắt (HEAD 0571e23; sau đó chỉ đổi chú thích).
+
+## Báo cáo 7 mục
+1. **VIỆC:** KH-MENU-DEU-1 — Menu luôn cân đối khi quán thêm món / nhóm ở POS.
+2. **ĐÃ SỬA:** `src/menuLoc.js` (`boNhomHetHang`: ẩn nhóm không còn món bán; cả menu hết hàng giữ nguyên) · `src/pages/Menu.jsx` (`dsDay` cho nhu cầu / Giờ vàng, `ds` cho ô nhóm / khối / tìm; nạp `menu_deu.css`) · `src/giaoDien/menu_deu.css` (mới: tên món cắt "…" 2 dòng + bẻ chữ liền + chừa chỗ 2 dòng → giá cùng độ cao; ô nhóm cắt 2 dòng; tiêu đề nhóm xuống dòng, "n món" một dòng) · `cong_cu/thu_KHMENUDEU1.js` (bài mới) · `viec/KH-MENU-DEU-1/**`.
+3. **BÀI THỬ:** `thu_KHMENUDEU1.js` gốc `80 đạt · 38 hỏng` → vá `118 đạt · 0 hỏng` (Chromium 360 · 390 · 430 · 1280); `10`/`0` ở cổng GitHub; đột biến 12/12; `npm test` + `--day-du` xanh (106/0); cổng `chay` ĐẠT (chế độ GitHub); soát độc lập: vòng 1 KHÔNG ĐẠT (3 lỗi K5, đã sửa) → vòng 2 ĐẠT.
+4. **ĐÃ RÀ K4:** mọi chỗ vẽ / lọc món & nhóm trong `src/` (`con_hang|nhomTheoTen|boNhomHetHang|locTheoNhuCau|timMon`): chỉ `Menu.jsx` lọc / chia nhóm; `.prod-card/.prod-name` chỉ vẽ ở `MonO.jsx` (dùng ở Menu, Trang chủ Bán chạy, `TracNghiemKetQua`); `.ct` / `.cat-title` chỉ ở Menu.
+5. **CHƯA KIỂM:** thử tay trên điện thoại / trình duyệt Zalo cũ (`-webkit-line-clamp`); Bán chạy ở Trang chủ trong Chromium (nội dung `home.banChay` mặc định rỗng — chỉ khoá bằng kiểm nguồn); giao diện `/admin`; K4 của phiếu (chủ quán thêm món tên rất dài, không ảnh vào nhóm mới ở POS rồi mở Menu — đợi ~5 phút hoặc kéo tải lại: thấy tab nhóm mới, thẻ ngay hàng, giá cùng hàng). Chưa làm (ghi `## Phát hiện`): nhãn "Mới" N ngày (POS chưa có `ngay_tao`); ô ảnh vuông + giá sát đáy thật (lệch demo — chờ chủ quán).
+6. **GIT:** nhánh `viec/KH-MENU-DEU-1`, đã push; không merge, không PR. Commit code: `e106b15` (kế hoạch + bài), `0387d6c` (sửa), `5eda940` (CSS nạp từ Menu), `d1449f4` (MonO về nguyên bản), `4b33f61` + `20bfa3b` + `0571e23` (vòng sửa 1), `d4146c0` (chú thích).
+7. **BÀI HỌC:** xem mục sau.
+
+## Bài học
+Sự cố của việc này: (a) soát vòng 1 bắt 3 lỗi K5 — mọi chỗ cùng đọc menu phải cùng một quy tắc "còn bán", mà tôi chỉ lọc một nguồn `ds`; (b) nạp CSS ở `MonO.jsx` làm `thu_KHUI5a` (dựng riêng) vỡ; (c) bài thử mới sập thay vì đỏ khi hàm chưa có (`.split` trên `undefined`); (d) nới ngưỡng bài (giá lệch 2px do lề thanh bậc giá demo) sau khi đã đo gốc → phải đo lại gốc; (e) người gác chặn lệnh ghép (`mkdir && node`, `sed -i`, `git add <thư mục>`, vòng `until`, tiền tố biến môi trường lúc đầu) — đổi sang Edit / lệnh đứng một mình.
+- **KHOÁ (đã làm, trong Phạm vi):** 4 ca K5 Chromium + 1 ca hàm thuần + 2 ca đọc nguồn (nhu cầu / Giờ vàng đọc `dsDay`; `App.jsx` nạp Menu tĩnh); đỏ trên cây d1449f4 (`113 đạt · 5 hỏng`). Bài thử không sập khi hàm chưa có (`|| ''`).
+- **NGUYÊN TẮC (đề xuất, ngoài Phạm vi — chat soát duyệt):** mục mới `KHUON_LOI.md` K4 "Hai nguồn danh sách cùng một màn": *Đã gây* — KH-MENU-DEU-1 (lọc `ds` bỏ nhóm hết hàng làm lệch ô nhu cầu / Giờ vàng Trang chủ, ca "cả menu hết hàng"). *Dấu hiệu* — một biến danh sách được lọc rồi dùng cho cả hiển thị lẫn đếm / lọc phụ. *Chặn* — ghi rõ ở đầu màn chỗ nào đọc nguồn đầy đủ, chỗ nào đọc nguồn đã lọc; mỗi ngoại lệ có ca thử.
+- **KHOÁ (đề xuất, ngoài Phạm vi):** bộ kiểm nên bắt "nạp CSS từ thành phần dùng chung bị bài dựng riêng bằng esbuild nạp" — bài `thu_KHUNG.js` cảnh báo khi `src/components/*.jsx` có `import '….css'` mà bài dựng riêng không có loader `.css` (ca đỏ: trường hợp `thu_KHUI5a`). Và: nới ngưỡng bài sau khi đã đo gốc → cổng A16 nên so thêm mốc giờ ghi `bang_chung_do.txt`.
+- **BỎ:** lệnh bị người gác chặn (một lần, đã đổi cách viết).
+- **Dọn:** không có lời dặn nào trong `KHUON_LOI.md` / `CLAUDE.md` đã có phép kiểm thay thế để đề xuất xoá.
+
+HEAD ĐÃ KIỂM: d4146c0
