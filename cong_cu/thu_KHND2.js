@@ -92,9 +92,12 @@ const BAN_ND = { so_ban: 7, gia_tri: { 'mon.chiTiet': CHI_TIET, 'guide.ds': GUID
   k('A3 home.banChay: danh sách mã món { ma } (thay home.feat.mon); khối vẫn bật / tắt bằng hien.home.feat (khoá SECS của demo)',
     m3('home.banChay').loai === 'danhsach' && J(Object.keys(m3('home.banChay').truong || {})) === '["ma"]' && !DM['home.feat.mon'] && m3('hien.home.feat').loai === 'battat');
   k('A3 mon.thongTin: mục khoá 🔒 "POS › Món"', m3('mon.thongTin').khoaBoi === 'pos' && /^POS › Món/.test(m3('mon.thongTin').chiDuong || ''), m3('mon.thongTin').chiDuong);
-  k('A3 chữ mới đều có mục: home.seg.ban / home.seg.uu (demo), home.rk, home.deal.tag, home.deal.tiet, mon.hop, guide.tieuDe, guide.dong, video.xem',
-    ['home.seg.ban', 'home.seg.uu', 'home.rk', 'home.deal.tag', 'home.deal.tiet', 'mon.hop', 'guide.tieuDe', 'guide.dong', 'video.xem'].every((x) => DM[x] && DM[x].loai === 'chu')
-      && m3('home.seg.ban').macDinh === 'Bán chạy nhất' && m3('home.seg.uu').macDinh === 'Ưu đãi nhiều nhất');
+  k('A3 chữ mới đều có mục: home.seg.ban / home.seg.uu (demo), home.rk, home.deal.tag, home.deal.tiet, mon.hop, guide.tieuDe, guide.dong, lớp phủ video (video.xemGT / datMon / dong / gioiThieu, guide.nhan / daHieu)',
+    ['home.seg.ban', 'home.seg.uu', 'home.rk', 'home.deal.tag', 'home.deal.tiet', 'mon.hop', 'guide.tieuDe', 'guide.dong', 'video.xemGT', 'video.datMon', 'video.dong', 'video.gioiThieu', 'guide.nhan', 'guide.daHieu'].every((x) => DM[x] && DM[x].loai === 'chu')
+      && m3('home.seg.ban').macDinh === 'Bán chạy nhất' && m3('home.seg.uu').macDinh === 'Ưu đãi nhiều nhất'
+      && m3('video.xemGT').macDinh === '▶ Xem giới thiệu' && m3('video.datMon').macDinh === 'Đặt món này' && m3('guide.daHieu').macDinh === 'Đã hiểu'
+      && m3('guide.nhan').macDinh === 'Video hướng dẫn · Tứ Quý Đường' && !DM['video.xem']);
+  k('A3 video.gia: mục khoá 🔒 "POS › …" (giá trên dải dưới lớp phủ lấy từ POS, không sửa ở /admin)', m3('video.gia').khoaBoi === 'pos' && /^POS ›/.test(m3('video.gia').chiDuong || ''), m3('video.gia').chiDuong);
   k('A3 kiemDanhMuc sạch', ND.kiemDanhMuc(IDX.DANH_MUC).length === 0, ND.kiemDanhMuc(IDX.DANH_MUC).slice(0, 3).join(' | '));
   k('A3 tới được ở /admin: Trang món ↔ tuyến mon, Trang chủ ↔ trangchu (manNhom.js)', MN.NHOM_THEO_TRANG.mon.includes(m3('mon.chiTiet').man) && MN.NHOM_THEO_TRANG.trangchu.includes(m3('guide.ds').man) && MN.NHOM_THEO_TRANG.trangchu.includes(m3('home.banChay').man));
   await thu('A3 dòng mới chủ quán thêm hợp lệ; bản đã cập nhật → khách đọc được (ndDs) → chiTietMon theo mã POS (dòng đầu thắng, mã lạ → null)', () => {
@@ -129,8 +132,10 @@ const BAN_ND = { so_ban: 7, gia_tri: { 'mon.chiTiet': CHI_TIET, 'guide.ds': GUID
     const sai = tot.filter((u) => Y.maYouTube(u) !== ID);
     return [sai.length === 0, J(sai)];
   });
-  k('A4 linkNhung: youtube-nocookie.com/embed, playsinline=1, rel=0, modestbranding=1, autoplay=1 (chỉ dựng sau khi bấm)',
-    Y.linkNhung && Y.linkNhung(ID) === `https://www.youtube-nocookie.com/embed/${ID}?playsinline=1&rel=0&modestbranding=1&autoplay=1`, Y.linkNhung && Y.linkNhung(ID));
+  k('A4 linkNhung (Trang món, như demo openVideo): nocookie + autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1&loop=1&playlist=<mã>',
+    Y.linkNhung && Y.linkNhung(ID, true) === `https://www.youtube-nocookie.com/embed/${ID}?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1&loop=1&playlist=${ID}`, Y.linkNhung && Y.linkNhung(ID, true));
+  k('A4 linkNhung (video hướng dẫn, như demo openGuide): không loop / playlist',
+    Y.linkNhung && Y.linkNhung(ID) === `https://www.youtube-nocookie.com/embed/${ID}?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1`, Y.linkNhung && Y.linkNhung(ID));
   k('A4 anhBia: https://i.ytimg.com/vi/<mã>/hqdefault.jpg', Y.anhBia && Y.anhBia(ID) === `https://i.ytimg.com/vi/${ID}/hqdefault.jpg`);
 
   // ── Ưu đãi nhiều nhất ──
@@ -159,7 +164,10 @@ const BAN_ND = { so_ban: 7, gia_tri: { 'mon.chiTiet': CHI_TIET, 'guide.ds': GUID
 
   // ── nguồn ──
   const vt = docTho('src/components/VideoYT.jsx');
-  k('Nguồn: VideoYT dựng iframe CHỈ khi đã bấm; allowfullscreen, loading="lazy", allow autoplay; encrypted-media; picture-in-picture', /<iframe/.test(vt) && /allowFullScreen/.test(vt) && /loading="lazy"/.test(vt) && /allow="autoplay; encrypted-media; picture-in-picture"/.test(vt) && /linkNhung\(/.test(vt));
+  k('Nguồn: LopPhuVideo dựng iframe nocookie CHỈ khi lớp phủ mở (không nạp trước); allowfullscreen; allow autoplay; encrypted-media; picture-in-picture; fullscreen; không còn khung tại chỗ',
+    /export default function LopPhuVideo/.test(vt) && /<iframe/.test(vt) && /allowFullScreen/.test(vt) && /allow="autoplay; encrypted-media; picture-in-picture; fullscreen"/.test(vt) && /linkNhung\(/.test(vt)
+      && !/yt-khung|useState/.test(vt) && !/yt-khung/.test(docTho('src/giaoDien/video.css')) && !/<VideoYT\b/.test(docTho('src/pages/TrangMon.jsx') + docTho('src/components/TheHuongDan.jsx')));
+  k('Nguồn: lớp phủ đóng bằng Esc (bắt trước bảng bên dưới) và Back của máy (dungGiuBack)', /Escape/.test(vt) && /dungGiuBack\(/.test(vt) && /stopImmediatePropagation/.test(vt));
 
   console.log('Phần 2 — App thật trong Chromium');
   let pw = null;
@@ -202,6 +210,7 @@ async function trinhDuyet(pw) {
   for (const rong of [360, 390, 430]) {
     them(`trang-mon-${rong}`, { rong, gio: [] }, async ({ t, S }) => {
       await vaoMon(t, 'Trà Phổ Nhĩ');
+      S.giaMon = (await t.locator('.ladd .me b, .detail-price-row .now').first().innerText().catch(() => '')).trim();
       k(`A1 [${rong}] Trang món: mô tả POS`, (await chu(t, '.detail-desc')) === MENU[0].mo_ta, await chu(t, '.detail-desc'));
       const ingr = await t.locator('.detail-ingr').allInnerTexts();
       k(`A1 [${rong}] thành phần + công dụng POS`, ingr.length === 2 && ingr[0].includes(MENU[0].thanh_phan) && ingr[1].includes(MENU[0].cong_dung), J(ingr));
@@ -209,31 +218,70 @@ async function trinhDuyet(pw) {
       k(`A1 [${rong}] chip nhu cầu từ nhu_cau[] (mã lạ bỏ) + "Hợp: Khí hư, Dương hư" từ the_chat[]`, J(chip.map((x) => x.trim())) === J(['Ngủ ngon', 'Đẹp da', 'Hợp: Khí hư, Dương hư']), J(chip));
       k(`A1 [${rong}] phần POS gắn 🔒 mon.thongTin`, (await t.locator('.detail-desc[data-nd="mon.thongTin"]').count()) === 1);
       k(`A3 [${rong}] giới thiệu (nhập ở /admin) hiện dưới thông tin POS, giữ xuống dòng`, /Câu chuyện Phổ Nhĩ\.\s*\n\s*Dùng nóng ngon hơn\./.test(await chu(t, '.mon-gt')) && (await t.locator('.mon-gt[data-nd="mon.chiTiet"]').count()) === 1, await chu(t, '.mon-gt'));
-      const bia = t.locator('.yt-khung img').first();
-      k(`A4 [${rong}] ảnh bìa i.ytimg.com, phủ khung (object-fit cover)`, await doi(t, () => bia.evaluate((e) => e.complete && e.naturalWidth > 0 && e.src === 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg' && getComputedStyle(e).objectFit === 'cover').catch(() => false)));
+      const play = t.locator('.detail-hero .v-play');
+      k(`A1 [${rong}] nút "▶ Xem giới thiệu" nằm TRÊN ảnh món (góc dưới trái, như demo), sửa được ở /admin (video.xemGT); không còn khung video tại chỗ`,
+        (await play.count()) === 1 && (await chu(t, '.detail-hero .v-play')) === '▶ Xem giới thiệu' && (await play.getAttribute('data-nd')) === 'video.xemGT' && (await t.locator('.yt-khung').count()) === 0
+        && await play.evaluate((e) => { const h = e.parentElement.getBoundingClientRect(), b = e.getBoundingClientRect(); return Math.abs(b.left - h.left - 12) < 1.5 && Math.abs(h.bottom - b.bottom - 12) < 1.5; }));
       await t.waitForTimeout(400);
-      k(`A4 [${rong}] chưa bấm: 0 iframe, 0 lời gọi tới youtube.com / youtube-nocookie.com`, (await t.locator('iframe').count()) === 0 && ytPhat(S).length === 0, J(ytPhat(S)));
-      const khung = await t.locator('.yt-khung').first().boundingBox();
-      k(`A4 [${rong}] khung 16:9, nằm trong màn`, !!khung && Math.abs(khung.width / khung.height - 16 / 9) < 0.03 && khung.x >= 0 && khung.x + khung.width <= rong, J(khung));
+      k(`A3 [${rong}] chưa bấm: 0 iframe, 0 lời gọi tới youtube.com / youtube-nocookie.com`, (await t.locator('iframe').count()) === 0 && ytPhat(S).length === 0, J(ytPhat(S)));
       await chup(t, `trang-mon_${rong}`);
-      await t.locator('.yt-khung button').first().click();
-      const ifr = t.locator('.yt-khung iframe');
-      k(`A4 [${rong}] bấm → iframe nocookie (playsinline, rel=0, autoplay sau khi bấm), allowfullscreen, lazy`, await doi(t, async () => (await ifr.count()) === 1)
-        && (await ifr.getAttribute('src')) === `https://www.youtube-nocookie.com/embed/${ID}?playsinline=1&rel=0&modestbranding=1&autoplay=1` && (await ifr.getAttribute('allowfullscreen')) !== null
-        && (await ifr.getAttribute('loading')) === 'lazy' && /picture-in-picture/.test(await ifr.getAttribute('allow')), await ifr.getAttribute('src').catch(() => ''));
-      k(`A4 [${rong}] sau khi bấm mới có lời gọi tới youtube-nocookie.com (không youtube.com)`, await doi(t, async () => ytPhat(S).length > 0) && ytPhat(S).every((u) => /^https:\/\/www\.youtube-nocookie\.com\//.test(u)), J(ytPhat(S)));
-      k(`A4 [${rong}] không tràn ngang`, !(await tranNgang(t)));
+      await play.click();
+      const lop = t.locator('.phone > .vp.yt'), ifr = lop.locator('iframe');
+      k(`A1 [${rong}] bấm → lớp phủ toàn màn trong .phone, iframe nocookie đúng tham số demo (autoplay mute playsinline rel modestbranding loop playlist), allowfullscreen`,
+        await doi(t, async () => (await ifr.count()) === 1)
+        && (await ifr.getAttribute('src')) === `https://www.youtube-nocookie.com/embed/${ID}?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1&loop=1&playlist=${ID}` && (await ifr.getAttribute('allowfullscreen')) !== null
+        && /picture-in-picture/.test(await ifr.getAttribute('allow')) && await lop.evaluate((e) => { const a = e.getBoundingClientRect(), b = e.parentElement.getBoundingClientRect(); return Math.abs(a.width - b.width) < 1 && Math.abs(a.height - b.height) < 1 && getComputedStyle(e).backgroundColor === 'rgb(17, 17, 17)'; }),
+        await ifr.getAttribute('src').catch(() => ''));
+      k(`A3 [${rong}] sau khi bấm mới có lời gọi tới youtube-nocookie.com (không youtube.com)`, await doi(t, async () => ytPhat(S).length > 0) && ytPhat(S).every((u) => /^https:\/\/www\.youtube-nocookie\.com\//.test(u)), J(ytPhat(S)));
+      const dai = lop.locator('.vp-b.yt');
+      const gia = (await chu(t, '.vp-b.yt span')).trim();
+      k(`A1 [${rong}] dải dưới: tên món · giá khách thấy (cùng giá Trang món: ${S.giaMon}) · nút "Đặt món này"; ✕ có nhãn "Đóng"`,
+        (await chu(t, '.vp-b.yt b')) === 'Trà Phổ Nhĩ' && gia === S.giaMon && (await chu(t, '.vp-b.yt button')) === 'Đặt món này' && (await lop.locator('.vp-x').getAttribute('aria-label')) === 'Đóng'
+        && (await lop.locator('.vp-b.yt button').getAttribute('data-nd')) === 'video.datMon' && (await dai.locator('span').getAttribute('data-nd-khoa')) === 'pos', gia);
+      k(`A4 [${rong}] không tràn ngang; ✕ và dải dưới nằm trọn trong màn`, !(await tranNgang(t)) && await lop.evaluate((e) => { const p = e.getBoundingClientRect(); return ['.vp-x', '.vp-b'].every((q) => { const r = e.querySelector(q).getBoundingClientRect(); return r.left >= p.left - 0.5 && r.right <= p.right + 0.5 && r.top >= p.top && r.bottom <= p.bottom + 0.5; }); }));
+      await t.evaluate(() => document.documentElement.style.setProperty('--an-tren', '47px'));
+      k(`A4 [${rong}] vùng tai thỏ (--an-tren 47px): ✕ hạ xuống tránh tai thỏ, không bị che`, (await lop.locator('.vp-x').boundingBox()).y >= 47 + 50 - 0.5);
+      await t.evaluate(() => document.documentElement.style.removeProperty('--an-tren'));
       await chup(t, `trang-mon-video_${rong}`);
+      await lop.locator('.vp-x').click();
+      k(`A1 [${rong}] ✕ đóng: lớp phủ và iframe gỡ hết (video dừng), ở lại Trang món`, await doi(t, async () => (await t.locator('.vp').count()) === 0 && (await t.locator('iframe').count()) === 0) && (await t.locator('.detail-name').count()) === 1);
+      if (rong === 390) {
+        await play.click(); await doi(t, async () => (await ifr.count()) === 1);
+        await t.keyboard.press('Escape');
+        k('A1 [390] Esc đóng lớp phủ, gỡ iframe', await doi(t, async () => (await t.locator('.vp').count()) === 0 && (await t.locator('iframe').count()) === 0));
+        const dc = t.url();
+        await play.click(); await doi(t, async () => (await ifr.count()) === 1);
+        await t.goBack();
+        k('A1 [390] Back của máy đóng lớp phủ, gỡ iframe, vẫn ở đúng Trang món (cùng địa chỉ)', await doi(t, async () => (await t.locator('.vp').count()) === 0 && (await t.locator('iframe').count()) === 0) && t.url() === dc && (await t.locator('.detail-name').count()) === 1, t.url());
+        await play.click(); await doi(t, async () => (await ifr.count()) === 1);
+        await lop.locator('.vp-b.yt button').click();
+        k('A1 [390] "Đặt món này" đóng lớp phủ, ở lại Trang món (khách đang ở đó rồi)', await doi(t, async () => (await t.locator('.vp').count()) === 0 && (await t.locator('iframe').count()) === 0) && (await t.locator('.detail-name').count()) === 1);
+        await t.goBack();
+        k('A1 [390] lịch sử không bị dư: Back sau khi đóng bằng nút quay về màn trước (Menu), không kẹt ở Trang món', await doi(t, async () => (await t.locator('.detail-name').count()) === 0 && (await t.locator('.prod-card').count()) > 0), t.url());
+        await vaoMon(t, 'Trà Phổ Nhĩ');
+        await t.evaluate(() => document.querySelector('.phone').classList.add('cms-on'));
+        k('A1 [390] Chế độ sửa (cms-on): nút ▶ ẩn như demo (!CMS.on)', !(await play.isVisible()));
+        await t.evaluate(() => document.querySelector('.phone').classList.remove('cms-on'));
+      }
     });
   }
   them('mon-thieu', { gio: [] }, async ({ t, S }) => {
     await vaoMon(t, 'Trà Lục Bảo');
     k('A1 món POS thiếu mọi thông tin (mã nhu cầu lạ, mô tả chỉ dấu cách) → không mô tả, không thành phần / công dụng, không chip', (await t.locator('.detail-desc, .detail-ingr, .benefit-row').count()) === 0);
     k('A1 không chữ mẫu khi POS thiếu ("đang cập nhật", "chưa có")', !/đang cập nhật|chưa có, chạm/.test(await chu(t, '#detail')));
-    k('A3 món không có dòng giới thiệu → không vẽ gì thêm', (await t.locator('.mon-gt, .yt-khung').count()) === 0);
+    k('A3 món không có dòng giới thiệu → không vẽ gì thêm', (await t.locator('.mon-gt, .v-play').count()) === 0);
     await vaoMon(t, 'Cà Phê Đen');
-    k('A4 link sai dạng → giới thiệu vẫn hiện, KHÔNG vẽ video', (await t.locator('.mon-gt').count()) === 1 && (await t.locator('.yt-khung').count()) === 0);
+    k('A4 link sai dạng → giới thiệu vẫn hiện, KHÔNG vẽ video', (await t.locator('.mon-gt').count()) === 1 && (await t.locator('.v-play').count()) === 0);
     k('A4 không lời gọi YouTube nào', S.yt.length === 0, J(S.yt));
+  });
+  them('mon-khong-gia', { gio: [], S0: { menu: [MON('KG', 'Món Chưa Giá', { gia: null })], ban: { so_ban: 9, gia_tri: { 'mon.chiTiet': [{ ma_mon: 'KG', gioi_thieu: '', youtube: `https://youtu.be/${ID}` }] } } } }, async ({ t }) => {
+    await mo(t, '/menu');
+    await doi(t, async () => (await t.locator('.prod-card').count()) === 1);
+    await t.locator('.prod-card').first().click();
+    await doi(t, async () => (await t.locator('.detail-name').count()) === 1);
+    await t.locator('.detail-hero .v-play').click();
+    k('A1 giá POS không đọc được → dải dưới chỉ có tên món + nút, KHÔNG hiện giá / số bịa (K3)', await doi(t, async () => (await t.locator('.vp-b.yt b').count()) === 1) && (await chu(t, '.vp-b.yt b')) === 'Món Chưa Giá'
+      && (await t.locator('.vp-b.yt span').count()) === 0 && !/NaN|undefined|null|0đ/.test(await chu(t, '.vp-b.yt')), await chu(t, '.vp-b.yt'));
   });
   for (const rong of [360, 390, 430]) {
     them(`trang-chu-${rong}`, { rong, gio: [] }, async ({ t, S }) => {
@@ -282,9 +330,18 @@ async function trinhDuyet(pw) {
     k('A4 mở bảng: chưa có iframe, chưa gọi trình phát', (await t.locator('iframe').count()) === 0 && ytPhat(S).length === 0, J(ytPhat(S)));
     await chup(t, 'huong-dan-bang_390');
     await hang.click();
-    k('A4 bấm một video → iframe nocookie trong bảng', await doi(t, async () => (await t.locator('.bang-noi iframe').count()) === 1) && /^https:\/\/www\.youtube-nocookie\.com\/embed\/dQw4w9WgXcQ\?playsinline=1/.test(await t.locator('.bang-noi iframe').getAttribute('src')));
-    k('A4 bảng có video không tràn ngang', !(await tranNgang(t)));
+    const lop = t.locator('.phone > .vp.yt'), ifr = lop.locator('iframe');
+    k('A2 bấm một video → lớp phủ toàn màn (cùng lớp phủ Trang món) với iframe nocookie đúng tham số demo (không loop)', await doi(t, async () => (await ifr.count()) === 1)
+      && (await ifr.getAttribute('src')) === `https://www.youtube-nocookie.com/embed/${ID}?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1` && (await t.locator('.bang-noi iframe').count()) === 0, await ifr.getAttribute('src').catch(() => ''));
+    k('A2 dải dưới: tên video · "Video hướng dẫn · Tứ Quý Đường" · nút "Đã hiểu" (sửa được ở /admin)', (await chu(t, '.vp-b.yt b')) === 'Đặt món và trả bằng ví' && /Video hướng dẫn · Tứ Quý Đường/.test(await chu(t, '.vp-b.yt span'))
+      && (await chu(t, '.vp-b.yt button')) === 'Đã hiểu' && (await lop.locator('.vp-b.yt button').getAttribute('data-nd')) === 'guide.daHieu' && (await lop.locator('.vp-b.yt small').getAttribute('data-nd')) === 'guide.nhan');
+    k('A4 lớp phủ video hướng dẫn không tràn ngang', !(await tranNgang(t)));
     await chup(t, 'huong-dan-phat_390');
+    await t.keyboard.press('Escape');
+    k('A2 Esc đóng lớp phủ trước (gỡ iframe), bảng danh sách vẫn mở', await doi(t, async () => (await t.locator('.vp').count()) === 0 && (await t.locator('iframe').count()) === 0) && (await t.locator('.bang-noi').count()) === 1);
+    await hang.click(); await doi(t, async () => (await ifr.count()) === 1);
+    await lop.locator('.vp-b.yt button').click();
+    k('A2 "Đã hiểu" đóng lớp phủ, gỡ iframe, quay về bảng danh sách', await doi(t, async () => (await t.locator('.vp').count()) === 0 && (await t.locator('iframe').count()) === 0) && (await t.locator('.bang-noi').count()) === 1);
     await t.keyboard.press('Escape');
     await doi(t, async () => (await t.locator('.bang-noi').count()) === 0);
     await t.locator('.guide-card .gc-x').click();

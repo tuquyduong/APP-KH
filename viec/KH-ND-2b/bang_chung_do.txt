@@ -1,0 +1,20 @@
+# KH-ND-2b — bằng chứng ĐỎ trên code gốc (cây c15097d = PHIEU: KH-ND-2b, chưa sửa src/; git archive ra thư mục nháp, chép bài thử MỚI vào) — 06.12.2026
+
+## node cong_cu/thu_KHND2.js (có Chromium) — dòng tổng
+109 đạt · 17 hỏng
+(đỏ: danh mục thiếu 8 mục chữ / khoá mới (video.xemGT, video.datMon, video.dong, video.gioiThieu, video.gia, guide.nhan, guide.daHieu; video.xem còn); linkNhung chưa có tham số
+mute / loop / playlist của demo; VideoYT còn khung tại chỗ, không có LopPhuVideo / Esc / Back; trong trình duyệt: không có nút ".v-play" trên ảnh món (3 cỡ 360 / 390 / 430),
+bấm video hướng dẫn chỉ phát trong bảng (không có lớp phủ ".vp.yt"), ca mon-khong-gia không mở được lớp phủ)
+
+## KHONG_TRINH_DUYET=1 node cong_cu/thu_KHND2.js
+23 đạt · 6 hỏng
+  ✗ chữ mới của lớp phủ có mục danh mục · video.gia mục khoá pos · linkNhung (có loop / không loop) · Nguồn LopPhuVideo · Nguồn Esc + dungGiuBack
+
+## Sau vá (cùng bài thử)
+có Chromium: 148 đạt · 0 hỏng
+KHONG_TRINH_DUYET=1: 29 đạt · 0 hỏng
+
+## Bài thử cũ đổi theo
+(không — chỉ sửa cong_cu/thu_KHND2.js, bài của chính việc KH-ND-2 gần nhất; xem ## Bài thử cũ sửa trong phiếu)
+
+SỐ CA cong_cu/thu_KHND2.js: 29
