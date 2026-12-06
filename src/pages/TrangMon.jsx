@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { dinhDangGia } from '../dinhDang.js';
 import { bieuTuongMon, tenNhom, toppingCua, ghiChuNhanh, TOI_DA_PHAN_TRAN } from '../menuLoc.js';
-import { chuMon, nhuCauMon, theChatMon, chiTietMon } from '../monPos.js';
+import { chuMon, nhuCauMon, theChatMon, chiTietMon, laMonMoi, dungNhuCauDs } from '../monPos.js';
 import { THE_CHAT } from '../noiDung/theChat.js';
 import LopPhuVideo from '../components/VideoYT.jsx';
 import { maYouTube } from '../youTube.js';
@@ -49,20 +49,20 @@ export default function TrangMon({ mon, lui, moQR, them }) {
   const phanTop = dsChon.reduce((s, t) => s + t.so_phan, 0);
   const giaMotLy = dsChon.reduce((s, t) => s + giaTop(tops.find((x) => x.ma === t.ma)) * t.so_phan, 0);
   const nhanh = ghiChuNhanh(mon);
-  const goc = ndDs('home.need'); // MỘT nguồn nhãn nhu cầu với Trang chủ: `ten` khớp món, `nhan` để hiện
-  const nhuCau = nhuCauMon(mon).map((t) => goc.find((n) => n.ten === t)).filter(Boolean);
+  const nhuCau = nhuCauMon(mon, dungNhuCauDs(mon)); // nhu cầu do quán đặt ở POS (cùng nguồn với Trang chủ / thẻ món)
   return (
     <Man id="detail">
       <div className="topbar">
         <button type="button" className="back-btn" aria-label={nd('khung.quayLai')} onClick={lui}><Ico ten="back" s={18} /></button>
         <NutQR moQR={moQR} />
       </div>
-      <div className="detail-hero" style={{ background: nhom.bg }}>
+      <div className={`detail-hero${het ? ' het' : ''}`} style={{ background: nhom.bg }}>
         <AnhMon mon={mon} s={120} phu />
         <i className="ring" />
         {maVideo && <button type="button" className="v-play" {...ndDau('video.xemGT')} onClick={(e) => { e.stopPropagation(); datXemVideo(true); }}>{nd('video.xemGT')}</button>}
         {gv && gv.pha === 'dang' && <span className="tag" {...ndDau('mon.gvNhan')}>{ndPhan('mon.gvNhan', { phanTram: gv.phanTram })}</span>}
-        {mon.con_hang === false && <div className="stock-out" {...ndDau('mon.hetHang')}>{nd('mon.hetHang')}</div>}
+        {laMonMoi(mon) && <span className="tag moi" {...ndDau('mon.moi')}>{nd('mon.moi')}</span>}
+        {het && <div className="stock-out" {...ndDau('mon.hetHang')}>{nd('mon.hetHang')}</div>}
       </div>
       <div className="detail-cat" {...ndDau('menu.nhom')}><En ten={nhom.ic} s={14} /> {tenNhom(mon)}</div>
       <div className="detail-name" {...ndDau('menu.mon')}>{mon.ten}</div>
@@ -71,7 +71,7 @@ export default function TrangMon({ mon, lui, moQR, them }) {
       <DongTonCu mon={mon} />
       {(nhuCau.length > 0 || hop.length > 0) && (
         <div className="benefit-row" {...ndDau('mon.thongTin')}>
-          {nhuCau.map((n) => <div className="benefit-chip" key={n.ten}><Ico ten={n.bieuTuong} s={14} lop="ico-pink" /> {n.nhan}</div>)}
+          {nhuCau.map((n) => <div className="benefit-chip" key={n.ma}><Ico ten={n.bieuTuong} s={14} lop="ico-pink" /> {n.ten}</div>)}
           {hop.length > 0 && <div className="benefit-chip tc"><img className="en" src={ndAnh('home.q.anh')} width={16} height={16} alt="" /> <span {...ndDau('mon.hop')}>{nd('mon.hop', { ds: hop.join(', ') })}</span></div>}
         </div>
       )}

@@ -80,10 +80,10 @@ function kichThuocPng(f) {
   const nc = (await nap('src/noiDung/nhuCau.js')).NHU_CAU;
   const dsNc = [{ ...ds[0], nhu_cau: ['ngu_ngon', 'am_bung'] }, { ...ds[1], nhu_cau: ['tinh_tao', 'constructor'] }, ds[2]];
   k('bản tạm noiDung/mon.js đã bỏ (KH-ND-2)', !fs.existsSync(path.join(GOC, 'src/noiDung/mon.js')));
-  k('menu không món nào có nhu_cau → không món nào, mọi ô nhu cầu ẩn', l.locTheoNhuCau(ds, 'Ngủ ngon').length === 0 && l.nhuCauCoMon(nc, ds).length === 0);
-  k('món có nhu_cau → lọc đúng', l.locTheoNhuCau(dsNc, 'Ngủ ngon').map((x) => x.ma).join() === 'A1' && l.locTheoNhuCau(dsNc, 'Tỉnh táo').map((x) => x.ma).join() === 'A2');
+  k('menu không món nào có nhu_cau → không món nào, mọi ô nhu cầu ẩn', l.locTheoNhuCau(ds, 'ngu_ngon').length === 0 && l.nhuCauCoMon(nc, ds).length === 0);
+  k('món có nhu_cau → lọc đúng', l.locTheoNhuCau(dsNc, 'ngu_ngon').map((x) => x.ma).join() === 'A1' && l.locTheoNhuCau(dsNc, 'tinh_tao').map((x) => x.ma).join() === 'A2');
   k('chỉ giữ ô có món', l.nhuCauCoMon(nc, dsNc).map((x) => x.ten).join() === 'Ngủ ngon,Ấm bụng,Tỉnh táo');
-  k('mã POS lạ "constructor" bị bỏ; lọc theo tên nhóm "constructor" không nổ → 0 món', l.locTheoNhuCau(dsNc, 'constructor').length === 0);
+  k('mã POS lạ "constructor" không thuộc danh sách nhu cầu → bỏ, không nổ (nhuCauMon tra bằng Map)', (await nap('src/monPos.js')).nhuCauMon(dsNc[1], nc).map((x) => x.ten).join() === 'Tỉnh táo');
   k('6 nhóm nhu cầu như demo', nc.length === 6 && nc.every((n) => n.ten && fs.existsSync(path.join(GOC, 'public', n.anh))));
   const lh = (await nap('src/noiDung/lienHe.js')).LIEN_HE;
   k('liên hệ để trống (chưa có số thật)', !lh.dienThoai && !lh.zalo && !lh.email);

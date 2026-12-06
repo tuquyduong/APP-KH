@@ -79,9 +79,9 @@ const TIEN_TO = 'menu|mon|gio|khongthay|gv|gia|khung|thu|home|tieuDe|tab';
   k('A1 nhóm khác còn nguyên (Trang chủ: khoá hien.* và home.need); DICH chỉ thêm đích hang của KH-THE-1', trongKhoa >= 7 && !!theo.get('home.need') && dich === 'menu,giovang,tracnghiem,kehoach,uudai,hang', dich);
   const nc = (s) => /NHU_CAU/.test(boChuThich(s));
   const docSrcNC = ['src/components/MonO.jsx', 'src/pages/TrangMon.jsx', 'src/pages/Menu.jsx'].filter((f) => nc(doc(f)));
-  k("A2 MonO / TrangMon / Menu không còn đọc NHU_CAU; đọc ndDs('home.need') (nhan để hiện, ten để lọc)", docSrcNC.length === 0 && /ndDs\('home\.need'\)/.test(doc('src/components/MonO.jsx')) && /ndDs\('home\.need'\)/.test(doc('src/pages/TrangMon.jsx'))
-    && /ndDs\('home\.need'\)/.test(doc('src/pages/Menu.jsx')) && /n\.nhan/.test(doc('src/components/MonO.jsx')) && /n\.nhan/.test(doc('src/pages/TrangMon.jsx')), docSrcNC.join(', '));
-  k('A2 không tệp nào ngoài noiDung đọc NHU_CAU để hiện chữ', (() => { const ra = []; const di = (d) => fs.readdirSync(tep(d), { withFileTypes: true }).forEach((e) => { const p = `${d}/${e.name}`; if (e.isDirectory()) { if (p !== 'src/noiDung') di(p); } else if (/\.jsx?$/.test(e.name) && nc(doc(p))) ra.push(p); }); di('src'); return ra.length === 0; })());
+  k("A2 MonO / TrangMon / Menu không còn đọc NHU_CAU; đọc nhu cầu của POS qua dungNhuCauDs / dungNhuCauTuMenu (n.ten để hiện, n.ma để lọc) — KH-NHU-CAU-2", docSrcNC.length === 0 && /dungNhuCauDs\(/.test(doc('src/components/MonO.jsx')) && /dungNhuCauDs\(/.test(doc('src/pages/TrangMon.jsx'))
+    && /dungNhuCauTuMenu\(/.test(doc('src/pages/Menu.jsx')) && /n\.ten/.test(doc('src/components/MonO.jsx')) && /n\.ten/.test(doc('src/pages/TrangMon.jsx')), docSrcNC.join(', '));
+  k('A2 không tệp nào ngoài noiDung và menuLoc.js (dự phòng POS cũ) đọc NHU_CAU để hiện chữ', (() => { const ra = []; const di = (d) => fs.readdirSync(tep(d), { withFileTypes: true }).forEach((e) => { const p = `${d}/${e.name}`; if (e.isDirectory()) { if (p !== 'src/noiDung') di(p); } else if (/\.jsx?$/.test(e.name) && p !== 'src/menuLoc.js' && nc(doc(p))) ra.push(p); }); di('src'); return ra.length === 0; })());
   k('A1 Menu / Trang món / Giỏ hàng gắn data-nd (ndDau / Chu) cho chữ và data-nd-khoa cho phần POS', ['src/pages/Menu.jsx', 'src/pages/TrangMon.jsx', 'src/pages/GioHang.jsx'].every((f) => /ndDau\(|<Chu /.test(doc(f)))
     && /ndDau\('menu\.mon'\)/.test(doc('src/components/MonO.jsx')) && /ndDau\('gio\.tien'\)/.test(doc('src/pages/GioHang.jsx')) && /ndDau\(khoaDem\(tt, 'tile'\)\)/.test(doc('src/pages/Menu.jsx')) && /'menu\.gv\.dem'/.test(doc('src/pages/Menu.jsx'))
     && /ndDau\(mon \? 'gio\.hetHang' : 'gio\.khongCon'\)/.test(doc('src/pages/GioHang.jsx')));
@@ -172,21 +172,19 @@ async function trinhDuyet(pw) {
     const d0 = await dau();
     const tv = await t.evaluate(() => ({ h1: document.querySelector('#catalog h1')?.textContent, sub: document.querySelector('#catalog .sub')?.textContent, ph: document.querySelector('.search-box input')?.placeholder, tat: [...document.querySelectorAll('.ct b')].map((b) => b.textContent),
       nhom: [...document.querySelectorAll('.cat-title')].map((e) => e.textContent), het: document.querySelectorAll('#catGrid .stock-out')[0]?.textContent, pill: document.querySelector('#catGrid .prod-tags')?.textContent.replace(/\s+/g, ' ').trim() }));
-    k('E1 Menu mặc định như cũ: "Menu", "2 món đang có", ô tìm, ô Giờ vàng + Tất cả, nhóm "Khác", "Hết hàng", nhãn nhu cầu', tv.h1 === 'Menu' && tv.sub === '2 món đang có' && tv.ph === 'Tìm món, ví dụ: phổ nhĩ…'
-      && tv.tat.includes('Giờ vàng') && tv.tat.includes('Tất cả') && tv.nhom.some((x) => /^\s*Khác\s*1 món$/.test(x)) && tv.het === 'Hết hàng' && /Đẹp da/.test(tv.pill || ''), JSON.stringify(tv));
+    k('E1 Menu mặc định như cũ: "Menu", "2 món đang có", ô tìm, ô Giờ vàng + Tất cả, nhóm "Khác", "Đã bán hết", nhãn nhu cầu', tv.h1 === 'Menu' && tv.sub === '2 món đang có' && tv.ph === 'Tìm món, ví dụ: phổ nhĩ…'
+      && tv.tat.includes('Giờ vàng') && tv.tat.includes('Tất cả') && tv.nhom.some((x) => /^\s*Khác\s*1 món$/.test(x)) && tv.het === 'Đã bán hết' && /Đẹp da/.test(tv.pill || ''), JSON.stringify(tv));
     k('E1 Menu có data-nd (≥ 12) và data-nd-khoa (≥ 4: tên món, nhóm, Giờ vàng)', d0.nd >= 12 && d0.khoa >= 4, JSON.stringify(d0));
-    await datBan({ 'menu.tieuDe': 'Thực đơn', 'menu.tatCa': 'Mọi nhóm', 'menu.timGoiY': 'Gõ tên món', 'menu.nhomKhac': 'Món chưa xếp', 'mon.hetHang': 'Đã hết', 'menu.soMon': '{so} loại',
-      'home.need': [{ ten: 'Ngủ ngon', nhan: 'Ngủ ngon', anh: '/anh/nhucau-ngu.webp', bieuTuong: 'need-moon' }, { ten: 'Đẹp da', nhan: 'Da đẹp', anh: '/anh/nhucau-da.webp', bieuTuong: 'need-blossom' }, { ten: 'Ấm bụng', nhan: 'Ấm bụng', anh: '/anh/nhucau-am.webp', bieuTuong: 'need-flame' },
-        { ten: 'Tỉnh táo', nhan: 'Tỉnh táo', anh: '/anh/nhucau-tinh.webp', bieuTuong: 'need-sun' }, { ten: 'Bổ khí', nhan: 'Bổ khí', anh: '/anh/nhucau-bo.webp', bieuTuong: 'need-swirl' }, { ten: 'Giải nhiệt', nhan: 'Giải nhiệt', anh: '/anh/nhucau-nhiet.webp', bieuTuong: 'need-drop' }] });
+    await datBan({ 'menu.tieuDe': 'Thực đơn', 'menu.tatCa': 'Mọi nhóm', 'menu.timGoiY': 'Gõ tên món', 'menu.nhomKhac': 'Món chưa xếp', 'mon.hetHang': 'Đã hết', 'menu.soMon': '{so} loại' });
     await t.waitForFunction(() => document.querySelector('#catalog h1')?.textContent === 'Thực đơn');
     const m1 = await t.evaluate(() => ({ ph: document.querySelector('.search-box input')?.placeholder, tat: [...document.querySelectorAll('.ct b')].map((b) => b.textContent), nhom: [...document.querySelectorAll('.cat-title')].map((e) => e.textContent), het: document.querySelectorAll('#catGrid .stock-out')[0]?.textContent, pill: document.querySelector('#catGrid .prod-tags')?.textContent.replace(/\s+/g, ' ').trim() }));
-    k('E1 bản giả đổi 6 khoá Menu (tên màn, Tất cả, gợi ý ô tìm, nhóm khác, Hết hàng, số món) + nhãn nhu cầu → Menu đổi theo', m1.ph === 'Gõ tên món' && m1.tat.includes('Mọi nhóm') && m1.nhom.some((x) => /Món chưa xếp\s*1 loại/.test(x)) && m1.het === 'Đã hết' && /Da đẹp/.test(m1.pill || '') && !/Đẹp da/.test(m1.pill || ''), JSON.stringify(m1));
+    k('E1 bản giả đổi 6 khoá Menu (tên màn, Tất cả, gợi ý ô tìm, nhóm khác, Hết hàng, số món) → Menu đổi theo (nhãn nhu cầu do POS đặt, không đổi ở App)', m1.ph === 'Gõ tên món' && m1.tat.includes('Mọi nhóm') && m1.nhom.some((x) => /Món chưa xếp\s*1 loại/.test(x)) && m1.het === 'Đã hết' && /Đẹp da/.test(m1.pill || ''), JSON.stringify(m1));
     // ── Trang món ──
     await t.click('#catGrid .prod-card');
     await t.waitForSelector('.detail-name');
     const tm = await t.evaluate(() => ({ chip: document.querySelector('.benefit-chip')?.textContent.trim(), nut: document.querySelector('.detail-addcart span')?.textContent, ghiChu: document.querySelector('.opt-title')?.textContent, sl: document.querySelector('.sl-chu')?.textContent,
       tag: document.querySelector('.detail-hero .tag')?.textContent, gv: document.querySelector('.gv-note')?.textContent.replace(/\s+/g, ' ').trim(), nd: document.querySelectorAll('#detail [data-nd]').length }));
-    k('E1 Trang món (nhãn nhu cầu từ bản giả, nút, ghi chú, số lượng, nhãn Giờ vàng, ghi chú Giờ vàng) đọc từ danh mục', tm.chip === 'Da đẹp' && tm.nut === 'Thêm vào giỏ' && tm.ghiChu === 'Ghi chú cho quán' && tm.sl === 'Số lượng' && tm.tag === '-50% Giờ vàng'
+    k('E1 Trang món (nhãn nhu cầu từ POS, nút, ghi chú, số lượng, nhãn Giờ vàng, ghi chú Giờ vàng) đọc từ danh mục', tm.chip === 'Đẹp da' && tm.nut === 'Thêm vào giỏ' && tm.ghiChu === 'Ghi chú cho quán' && tm.sl === 'Số lượng' && tm.tag === '-50% Giờ vàng'
       && /^Giờ vàng −50% · Còn \d+:\d\d:\d\d\. Giá Giờ vàng áp khi thanh toán, không cộng thêm ưu đãi khác\.$/.test(tm.gv || '') && tm.nd >= 8, JSON.stringify(tm));
     await datBan({ 'mon.nutThem': 'Cho vào giỏ', 'mon.soLuong': 'Mấy ly', 'mon.ghiChu': 'Dặn quán', 'mon.gvNhan': 'GV {phanTram}%', 'gv.ghi.dangDuoi': 'Chỉ áp khi trả tiền.', 'gv.ghi.dangB': 'GV giảm {phanTram}%' });
     await t.waitForFunction(() => document.querySelector('.detail-addcart span')?.textContent === 'Cho vào giỏ');
@@ -200,7 +198,7 @@ async function trinhDuyet(pw) {
     await t.locator('#catGrid .prod-card', { hasText: 'Hết Hàng' }).click();
     await t.waitForSelector('.detail-name');
     const het = await t.evaluate(() => ({ nhan: document.querySelector('.detail-hero .stock-out')?.textContent, nut: document.querySelector('.detail-addcart span')?.textContent, ton: document.querySelector('.care-disclaimer')?.textContent.replace(/\s+/g, ' ').trim() }));
-    k('E1 Trang món hết hàng: nhãn "Hết hàng", nút "Hết hàng", dòng "theo số lúc …" như cũ', het.nhan === 'Hết hàng' && het.nut === 'Hết hàng' && /^theo số lúc /.test(het.ton || ''), JSON.stringify(het));
+    k('E1 Trang món hết hàng: nhãn "Đã bán hết", nút "Đã bán hết", dòng "theo số lúc …" như cũ', het.nhan === 'Đã bán hết' && het.nut === 'Đã bán hết' && /^theo số lúc /.test(het.ton || ''), JSON.stringify(het));
     await datBan({ 'mon.nutHet': 'Tạm hết', 'mon.hetHang': 'Hết rồi', 'mon.tonCu': 'số cũ lúc {ngay}' });
     await t.waitForFunction(() => document.querySelector('.detail-addcart span')?.textContent === 'Tạm hết');
     const het1 = await t.evaluate(() => ({ nhan: document.querySelector('.detail-hero .stock-out')?.textContent, ton: document.querySelector('.care-disclaimer')?.textContent.replace(/\s+/g, ' ').trim() }));

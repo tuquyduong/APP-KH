@@ -151,6 +151,7 @@ const BG = { success: true, dong: [{ ma: 'TLB', so_luong: 2, don_gia: 27000, tha
   k('B7 vẽ QR trả tiền bằng thẻ thương hiệu TheQR (KH-SOHD-1); ManQR vẫn giữ VeQR cho mã thành viên', /export function VeQR/.test(doc('src/pages/ManQR.jsx')) && /<TheQR /.test(doc('src/pages/TheoDoiDon.jsx')) && !/VeQR/.test(doc('src/pages/TheoDoiDon.jsx')));
   k('C2 số gọi quán lấy ở noiDung/lienHe.js', /LIEN_HE/.test(doc('src/pages/TheoDoiDon.jsx')));
 
+  k('A3 (KH-NHU-CAU-2) chữ mặc định món hết hàng ở giỏ = "Đã bán hết" (danh mục gio.hetHang)', /cG\('gio\.hetHang'[^\n]*'Đã bán hết'\)/.test(fs.readFileSync(path.join(GOC, 'src/noiDung/nd/menu.js'), 'utf8')));
   console.log('Phần 2 — App thật trong Chromium');
   let pw = null;
   if (process.env.KHONG_TRINH_DUYET === '1') console.log('  BỎ QUA: KHONG_TRINH_DUYET=1 — các ca trong trình duyệt không chạy ở đây');
@@ -306,7 +307,7 @@ async function trinhDuyet(pw) {
 
   await ca('het-hang', { gio: [{ ma: 'TLB', so_luong: 1, ghi_chu: '' }, { ma: 'HET', so_luong: 1, ghi_chu: '' }], pos: { loiBg: { error: 'Trà Hết đã hết hàng hôm nay', code: 'HET_HANG' } } }, async (t) => {
     await mo(t, '/giohang');
-    k('A3 giỏ: món hết hàng được đánh dấu; Tiếp tục khoá', /Hết hàng/.test(await t.locator('.cart-item', { hasText: 'Trà Hết' }).innerText()) && /btn-disabled/.test(await t.locator('#cart .checkout-btn').getAttribute('class')));
+    k('A3 giỏ: món hết hàng được đánh dấu "Đã bán hết"; Tiếp tục khoá', /Đã bán hết/.test(await t.locator('.cart-item', { hasText: 'Trà Hết' }).innerText()) && /btn-disabled/.test(await t.locator('#cart .checkout-btn').getAttribute('class')));
     await t.evaluate(() => localStorage.setItem('kh_gio', '[{"ma":"TLB","so_luong":1,"ghi_chu":""}]')); // trên máy món còn bán, POS báo hết
     await mo(t, '/thanhtoan'); await gop(t);
     k('B6 POS trả HET_HANG → hiện nguyên câu error, nút Xác nhận khoá, không hiện tổng', /Trà Hết đã hết hàng hôm nay/.test(await chu(t, '#checkout')) && /btn-disabled/.test(await t.locator('#checkout .checkout-btn').getAttribute('class')) && /Tổng tiền sẽ hiện khi quán xác nhận/.test(await chu(t, '#checkout')));

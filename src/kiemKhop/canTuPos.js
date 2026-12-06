@@ -62,6 +62,7 @@ export const CAN_TU_POS = [
   { ma: 'giao_dat_don', ten: 'Đặt đơn giao tận nơi (khối giao)', cua: 'POST /don', token: true, truong: [], khi: T, co: true, viec_pos: 'KH-MUA-2' },
   { ma: 'don_giao_v23', ten: 'Theo dõi giao: trạng thái Ahamove, tài xế', cua: 'GET /don/:ma', token: true, truong: ['don.giao'], khi: T, co: true, viec_pos: 'KH-MUA-2' },
   { ma: 'don_ds_giao_v23', ten: 'Giao tận nơi trong Lịch sử đơn', cua: 'GET /don', token: true, truong: ['data[].giao'], khi: T, co: true, viec_pos: 'KH-MUA-2' },
+  { ma: 'nhu_cau_ds', ten: 'Nhu cầu do quán đặt (tên, ảnh, biểu tượng, thứ tự) + nhãn Mới của món', cua: 'GET /menu', token: 'tuy_chon', truong: ['nhu_cau_ds[].id', 'nhu_cau_ds[].ten', 'nhu_cau_ds[].anh', 'nhu_cau_ds[].icon', 'nhu_cau_ds[].thu_tu', 'data[].moi'], khi: T, co: true, moi: true, viec_pos: 'NHU-CAU-1' }, // KH-NHU-CAU-2 — hợp đồng v37
   { ma: 'topping', ten: 'Topping + nút ghi chú nhanh theo món', cua: 'GET /menu', token: 'tuy_chon', truong: ['data[].topping', 'data[].ghi_chu_nhanh', 'topping_toi_da_phan'], khi: T, co: true, moi: true, viec_pos: 'TOPPING-1' },
   // KH-GT-1: giới thiệu bạn bè — GIOI-THIEU-1 đã vào hợp đồng v36 (KH-HD-36).
   { ma: 'toi_gioi_thieu', ten: 'Mã giới thiệu, số bạn đã mời, thưởng tháng này, bật / tắt', cua: 'GET /toi', token: true, truong: ['khach.gioi_thieu.ma', 'khach.gioi_thieu.bat'], khi: S, co: true, moi: true, viec_pos: 'GIOI-THIEU-1' },
