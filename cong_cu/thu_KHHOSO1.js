@@ -174,7 +174,7 @@ async function trinhDuyet(pw) {
       const nhan = `TẮT ${rong}`;
       await mo(t);
       k(`A3 [${nhan}] không có thẻ "Thông tin thêm", không có ô email`, (await the(t).count()) === 0 && (await t.locator(EM).count()) === 0 && !(await tieuDe(t)).some((x) => /thêm/.test(x)), (await tieuDe(t)).join('|'));
-      k(`A3 [${nhan}] thứ tự thẻ như cũ: Quán gọi bạn là · Thông tin · Ngày sinh · Giao hàng · Bảo mật`, JSON.stringify(await tieuDe(t)) === JSON.stringify(['Quán gọi bạn là', 'Thông tin', 'Ngày sinh', 'Giao hàng', 'Bảo mật']), JSON.stringify(await tieuDe(t)));
+      k(`A3 [${nhan}] thứ tự thẻ như cũ: Quán gọi bạn là · Thông tin · Ngày sinh · Giao hàng` + ' (thẻ Bảo mật bỏ ở KH-SUA-2 B19 — gộp 06.12)', JSON.stringify(await tieuDe(t)) === JSON.stringify(['Quán gọi bạn là', 'Thông tin', 'Ngày sinh', 'Giao hàng']), JSON.stringify(await tieuDe(t)));
       const ns = await t.locator('.pf-card', { hasText: 'Ngày sinh' }).first().innerText();
       k(`A4 [${nhan}] thẻ Ngày sinh hiện câu mới nguyên văn (công tắc TẮT vẫn đổi)`, ns.replace(/\s+/g, ' ').includes(CAU_SINH) && !/Nhập đúng như căn cước/.test(ns), ns.slice(0, 160));
       k(`A2 [${nhan}] không tràn ngang`, await khongTran(t));
@@ -194,7 +194,7 @@ async function trinhDuyet(pw) {
   await ca('tat-co-du-lieu', { pos: { khach: { email: 'a@b.vn', gioi_tinh: 'nu' } } }, async (t, S) => {
     await mo(t);
     const chu = await t.locator('.phone').innerText();
-    k('A3 [TẮT, POS đã trả email + gioi_tinh] Hồ sơ vẽ đủ 5 thẻ, không hiện email, không có ô email', JSON.stringify(await tieuDe(t)) === JSON.stringify(['Quán gọi bạn là', 'Thông tin', 'Ngày sinh', 'Giao hàng', 'Bảo mật']) && !/a@b\.vn/.test(chu) && (await t.locator(EM).count()) === 0, JSON.stringify(await tieuDe(t)));
+    k('A3 [TẮT, POS đã trả email + gioi_tinh] Hồ sơ vẽ đủ 4 thẻ (thẻ Bảo mật bỏ ở KH-SUA-2 B19), không hiện email, không có ô email', JSON.stringify(await tieuDe(t)) === JSON.stringify(['Quán gọi bạn là', 'Thông tin', 'Ngày sinh', 'Giao hàng']) && !/a@b\.vn/.test(chu) && (await t.locator(EM).count()) === 0, JSON.stringify(await tieuDe(t)));
     await t.locator('#ten-toi').fill('Linh B');
     await t.getByRole('button', { name: 'Lưu tên' }).click(); await t.waitForTimeout(400);
     k('A3 [TẮT, POS đã trả email] lưu tên → thân PUT chỉ { ten }, không mang email / gioi_tinh về POS', puts(S).length >= 1 && puts(S).every((g) => !('email' in g.than) && !('gioi_tinh' in g.than)), goiLuu(S));
@@ -205,7 +205,7 @@ async function trinhDuyet(pw) {
     await ca(`bat-${rong}`, { rong, bat: true }, async (t, S) => {
       const nhan = `BẬT ${rong}`;
       await mo(t);
-      k(`A2 [${nhan}] thẻ "Thông tin thêm" nằm sau thẻ Thông tin, trước Ngày sinh`, JSON.stringify(await tieuDe(t)) === JSON.stringify(['Quán gọi bạn là', 'Thông tin', 'Thông tin thêm', 'Ngày sinh', 'Giao hàng', 'Bảo mật']), JSON.stringify(await tieuDe(t)));
+      k(`A2 [${nhan}] thẻ "Thông tin thêm" nằm sau thẻ Thông tin, trước Ngày sinh`, JSON.stringify(await tieuDe(t)) === JSON.stringify(['Quán gọi bạn là', 'Thông tin', 'Thông tin thêm', 'Ngày sinh', 'Giao hàng']), JSON.stringify(await tieuDe(t)));
       k(`A1 [${nhan}] ô email (type=email) + gợi ý + 4 lựa chọn giới tính đúng thứ tự`, (await t.locator(EM).getAttribute('type')) === 'email' && /nếu bạn muốn/.test(await the(t).innerText())
         && JSON.stringify(await the(t).locator('.pf-chips button').allInnerTexts()) === JSON.stringify(['Nữ', 'Nam', 'Khác', 'Không muốn nói']), JSON.stringify(await the(t).locator('.pf-chips button').allInnerTexts()));
       k(`A2 [${nhan}] chưa sửa gì → nút Lưu tắt`, await luu(t).isDisabled());

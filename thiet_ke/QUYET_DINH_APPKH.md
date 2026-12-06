@@ -68,6 +68,11 @@
 - **Ô nhập làm màn phóng to mà không thu lại (chủ quán 06.12 10:00, thử trên iPhone Safari):** chọn "GIỮ chữ như demo, tự thu lại" (KHÔNG đổi ô nhập lên 16px). Rời ô nhập mà không
   sang ô nhập khác → App chuẩn lại khung nhìn (cùng cách KH-IOS-WEB-5: tạm `maximum-scale=1` rồi trả lại — vẫn chụm phóng được). Một chỗ `src/khungNhin.js` (`laONhap`, `sauKhiRoiO`,
   nghe `focusout`) → giống nhau ở Safari, App trên màn hình chính, App iPhone, Android. Bài `cong_cu/thu_KHNHAP1.js`. Chat App KH tự làm + gộp (KH-NHAP-PHONG-1).
+- **06.12 — gộp lô 6: KH-ND-2, KH-SUA-2, KH-NHAC-2** (chat tự gộp; bài cũ chỉnh theo main: thu_KHSUA2 `motDong`, thu_KHHOSO1 bỏ thẻ Bảo mật, thu_KHUI4 `nhu_cau[]` POS + khoá `home.banChay`).
+- **KH-ND-2 Câu 2 (chat 06.12 11:40):** video Trang món làm NHƯ DEMO (nút "▶ Xem giới thiệu" trên ảnh → lớp phủ toàn màn) → việc KH-ND-2b; lô 6 gộp bản khung tại chỗ trước.
+- **KH-VI-2b bản 4 (chat 06.12):** POS KHÔNG trừ quà vào `tong` (code POS `donApp.js` + hợp đồng Ghi chú v34) — dòng quà ở Thanh toán là dòng thông tin
+  "Trong đó trả bằng Quà chào mừng X" DƯỚI Tổng cộng, không dấu −. Bản 3 (dòng −X trên Tổng cộng) là sai của chat.
+- **Dữ liệu nhu cầu món nay ở POS** (`nhu_cau[]`): chủ quán / chat POS nhập lại theo bảng tạm 30.10 (thư `TRA_LOI_APPKH_KEHOACH_05122026.md` mục POS cần làm).
 
 ## 05.12.2026
 - **05.12 13:21 — Chủ quán LÙI khai trương → bỏ lệnh ngừng gộp; "triển khai cấp tập"; 13:22: App KH XONG HẾT trước T4 09.12, chạy nhiều máy cùng lúc, việc cần duyệt thì chat DUYỆT LUÔN (không dừng chờ chủ quán).** Chat gộp ngay khi soát đạt; việc tiền vẫn có đột biến + soát độc lập, chat duyệt kế hoạch thay.

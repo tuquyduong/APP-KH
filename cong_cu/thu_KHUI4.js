@@ -92,7 +92,9 @@ if (require.main === module) (async () => {
 })().catch((e) => { console.error(e); console.log(`\n${dat} đạt · ${hong + 1} hỏng`); process.exit(1); });
 
 // ───────────────────────── Phần 2 ─────────────────────────
-const M = (ma, ten, nhom, nhom_ten, tt, gia) => ({ ma, ten, nhom, nhom_ten, nhom_thu_tu: tt, gia, con_hang: true, ton_cu: false, ton_luc: null, gia_hang: [{ hang_id: 2, gia: Math.round(gia * 0.9) }] });
+// KH-ND-2 (gộp 06.12): nhu cầu đọc từ `nhu_cau[]` POS (bỏ src/noiDung/mon.js) — chép đúng bảng tạm cũ để 6 nhu cầu đủ món
+const NHU = { tea_1: ['dep_da'], tea_2: ['giai_nhiet', 'dep_da'], tea_3: ['ngu_ngon'], juice_1: ['dep_da', 'bo_khi'], juice_5: ['giai_nhiet'], juice_7: ['am_bung'], caphe_1: ['tinh_tao'] };
+const M = (ma, ten, nhom, nhom_ten, tt, gia) => ({ ma, ten, nhom, nhom_ten, nhom_thu_tu: tt, gia, con_hang: true, ton_cu: false, ton_luc: null, gia_hang: [{ hang_id: 2, gia: Math.round(gia * 0.9) }], nhu_cau: NHU[ma] || [] });
 // Mã món THẬT của src/noiDung/mon.js (6 nhu cầu đủ món) — như dữ liệu mẫu của demo
 const MENU = [
   M('tea_1', 'Trà Dưỡng Nhan', 'TRA', 'Trà Đông Y', 1, 39000), M('tea_2', 'Trà Ngọc Thanh Thơm Người', 'TRA', 'Trà Đông Y', 1, 39000),
@@ -141,7 +143,7 @@ async function dungMayRong(pw, goc = GOC) {
       if (p === '/bundle.js') return r.fulfill({ contentType: 'text/javascript', body: goi.js });
       if (p === '/bundle.css') return r.fulfill({ contentType: 'text/css', body: goi.css });
       if (/^\/(anh|fonts|am_thanh)\//.test(p)) { const f = path.join(goc, 'public', decodeURIComponent(p)); return fs.existsSync(f) ? r.fulfill({ path: f }) : r.fulfill({ status: 404, body: '' }); }
-      if (p.startsWith('/api/nd/ban-dang-chay')) return json(200, { success: true, so_ban: 7, gia_tri: { 'home.feat.mon': [{ ma: 'caphe_3' }, { ma: 'tea_1' }, { ma: 'tea_3' }, { ma: 'dt_1' }], ...nd } });
+      if (p.startsWith('/api/nd/ban-dang-chay')) return json(200, { success: true, so_ban: 7, gia_tri: { 'home.banChay': [{ ma: 'caphe_3' }, { ma: 'tea_1' }, { ma: 'tea_3' }, { ma: 'dt_1' }], ...nd } });
       if (p.startsWith('/api/nd')) return json(200, { success: true, data: [] });
       if (!p.startsWith('/api/kh')) return /\.[a-z0-9]+$/.test(p) ? r.fulfill({ status: 204, body: '' }) : r.fulfill({ contentType: 'text/html', body: goi.html });
       const d = p.slice('/api/kh'.length);

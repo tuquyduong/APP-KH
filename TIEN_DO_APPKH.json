@@ -1,7 +1,7 @@
 {
   "he": "APP-KH",
   "tep_nay_thuoc_ve": "Kho App KH (tuquyduong/APP-KH · Cloudflare · tuquyduong.com) — dat o goc, ngang hang package.json",
-  "phien_ban_so": 97,
+  "phien_ban_so": 98,
   "cap_nhat": "2026-12-05",
   "cach_dung": "Nguon su that duy nhat ve tien do App KH. May khong ghi so: chu quan ghi bang script chat soan (kiem dung phien_ban_so truoc khi ghi). Viec phia POS ghi o TIEN_DO_POS.json kho POS.",
   "viec": [
@@ -360,7 +360,7 @@
       "ma": "KH-SUA-2",
       "loai": "Th",
       "model": "Sonnet",
-      "trang_thai": "dang_mo",
+      "trang_thai": "xong",
       "phu_thuoc": [
         "KH-THE-3",
         "KH-ADMIN-1",
@@ -370,8 +370,9 @@
       ],
       "ngay": "2026-12-03",
       "ten": "Gom loi nho sau ADMIN-1 / THE-3 / QC-1: (1) doi ten le o /admin mat goi y qua (kh.leQua khop TEN) + doi ten 1 trong 3 ngay Tet -> Tet hien 2 lan (holList gop TEN) -> khop theo ma; (2) nut xoa dong gio (GioHang.jsx cart-xoa) gan data-nd; (3) public/sw.js bo /kiemkhop; (4) quangCao.js viet \\uFE0F / \\u200D; (5) Chao mung: the khong ve duoc + han POS khong doc duoc -> chu han hien 2 lan; (6) nhan admin ud.the.chipDb \"(chua co hang)\" sai nghia; (7) chu thich dau KiemKhop.jsx; (8) VC-2: ca thu \"da bao gia -> thoi hoi POS -> khong o nao tich\" + dot bien dieu kien hoi; (9) VC-2: GioHang.jsx xoa bgCu khi bao gia loi (thoang hien tich / cau do cu luc cho); (10) App loai ma dang o o ma khoi vouchers (chong giam 2 lan); (11) NAP-1: tat hien.nap.dn o /admin thi khong cau \"da xong\" (nhu hien.the.cm) — xem lai cung the; (12) NHANH-2: bao gia chua co choMs (4G treo -> Gio khoa + vong mai) -> dat han cho; (13) NHANH-2: vong loe khi xoa mon cuoi trong 600 ms; (14) NHANH-2: CUA_NGAM / ngam() trong api.js -> chuyen ve heThong.js / giaHan.js; (15) POS 19.11: ma o o ma trung voucher -> POS bao o dong giam loai ma_giam (khong co dong voucher) -> o voucher do phai hien \"dang dung\" (trangThaiVoucher hom nay ra \"cho\") + ca thu; (16) ca thu expires_at dang CHI NGAY YYYY-MM-DD (bai thu VC-2 dung dang co gio); (17) HUY-1: nut \"Xem vi\" o Theo doi don sat the cac buoc ben duoi (thieu khoang cach); (18) HUY-1: bieu tuong DonHuy co 18 (check) vs 16 (warning) - thong nhat; gop 2 bieu thuc ba ngoi lap o datDon.js docDon; (19) MK-1: Ho so > Bao mat con loi dat / doi PIN thu hai (PinSheet, HoSo.jsx) canh \"Mat khau & ma PIN\" — hoi chu quan bo khoi PIN o Ho so (tk.thongTin.phu con chu \"ma PIN\"); (20) MK-1: bam \"Luu mat khau\" roi Back khi PUT /toi/mat-khau dang chay -> loi tra ve muon van vao App -> bo ket qua neu khach tam da xoa; (21) MK-1: OMatKhau / OSdtAn tu pages/DangNhap.jsx ra components/, dungGiuBack tach tep rieng khoi PinBatBuoc.jsx; (22) MK-1: PinBatBuoc bi go khi bang dang mo (TheoDoiDon doi khoi) -> them ca; (23) MUA-2: nut tra bat thoang qua truoc khi /giao/cai-dat ve khi mo san Giao",
-      "ghi_chu": "16.11 chat gom tu Phat hien ADMIN-1, THE-3, soat cuoi QC-1 / THE-3. Chu quan: tam DUNG doi ten ngay le / Tet o /admin toi khi xong viec nay | 17.11 them (8)-(11) tu soat cuoi KH-VC-2 / KH-NAP-1 (chat de xuat gom vao day; VC-2 da gop) | 26.11 them (12)-(14) tu soat KH-NHANH-2 + (15)(16) tu thu POS 19.11 (TRA_LOI_POS_19112026) | 27.11 them (17)(18) tu soat cuoi KH-HUY-1; mo SAU khi KH-DOI-1 gop (cung dung UuDai / api.js) | 01.12 them (19)-(23) tu soat KH-MK-1 / KH-MUA-2 | 03.12 chu quan 13:02 mo lan A (thu POS 03122026): lam 21 muc; HOAN (14)(21) (doi code giua tep, sau CN 06.12); (19) cho chu quan (de xuat bo khoi PIN o Ho so) | MO (Sonnet), phieu o viec/KH-SUA-2/ | 05.12 kiem lai: da go ket tu 03.12, may xong, cho gop",
-      "han": "2026-12-07"
+      "ghi_chu": "16.11 chat gom tu Phat hien ADMIN-1, THE-3, soat cuoi QC-1 / THE-3. Chu quan: tam DUNG doi ten ngay le / Tet o /admin toi khi xong viec nay | 17.11 them (8)-(11) tu soat cuoi KH-VC-2 / KH-NAP-1 (chat de xuat gom vao day; VC-2 da gop) | 26.11 them (12)-(14) tu soat KH-NHANH-2 + (15)(16) tu thu POS 19.11 (TRA_LOI_POS_19112026) | 27.11 them (17)(18) tu soat cuoi KH-HUY-1; mo SAU khi KH-DOI-1 gop (cung dung UuDai / api.js) | 01.12 them (19)-(23) tu soat KH-MK-1 / KH-MUA-2 | 03.12 chu quan 13:02 mo lan A (thu POS 03122026): lam 21 muc; HOAN (14)(21) (doi code giua tep, sau CN 06.12); (19) cho chu quan (de xuat bo khoi PIN o Ho so) | MO (Sonnet), phieu o viec/KH-SUA-2/ | 05.12 kiem lai: da go ket tu 03.12, may xong, cho gop | 06.12 chat gop vao main (lo 6)",
+      "han": "2026-12-07",
+      "ngay_xong": "2026-12-06"
     },
     {
       "ma": "KH-UI-4",
@@ -535,13 +536,14 @@
       "ten": "Thong tin mon day du tu POS /menu (bo mon.js tam) + gioi thieu / video YouTube tung mon o /admin + Video huong dan dung App + Ban chay | Uu dai nhieu nhat (gop KH-VIDEO-1)",
       "loai": "Th",
       "model": "Opus",
-      "trang_thai": "dang_mo",
+      "trang_thai": "xong",
       "phu_thuoc": [
         "POS: thong tin ngan cua mon (YEU_CAU_APPKH_GUI_POS_30102026_c.md muc 2)"
       ],
-      "ghi_chu": "chu quan chot 30.10: noi dung sua trong cai dat, khong sua code | 31.10 ma CHUNG hai he (POS giu, TRA_LOI_POS_31102026_d): nhu_cau ngu_ngon dep_da am_bung tinh_tao bo_khi giai_nhiet; the_chat binh_hoa khi_hu duong_hu am_hu dam_thap thap_nhiet huyet_u khi_uat dac_bam (App doi qua khoa bh..db o MOT cho); ma la → bo qua; KH-SP-1 = hop dong v4 | 31.10: POS nhan KH-QUAY-2 (o cap ma dang nhap App cho SDT moi o man Khach hang) — truoc khai truong, sau BH-CKTAY-1 | 04.12 chu quan: thong tin mon chi tiet NHAP O /admin (nhom D), khong o POS | 05.12 MO (Opus), gop KH-VIDEO-1; khong cho duyet (chu quan 05.12 13:22)",
+      "ghi_chu": "chu quan chot 30.10: noi dung sua trong cai dat, khong sua code | 31.10 ma CHUNG hai he (POS giu, TRA_LOI_POS_31102026_d): nhu_cau ngu_ngon dep_da am_bung tinh_tao bo_khi giai_nhiet; the_chat binh_hoa khi_hu duong_hu am_hu dam_thap thap_nhiet huyet_u khi_uat dac_bam (App doi qua khoa bh..db o MOT cho); ma la → bo qua; KH-SP-1 = hop dong v4 | 31.10: POS nhan KH-QUAY-2 (o cap ma dang nhap App cho SDT moi o man Khach hang) — truoc khai truong, sau BH-CKTAY-1 | 04.12 chu quan: thong tin mon chi tiet NHAP O /admin (nhom D), khong o POS | 05.12 MO (Opus), gop KH-VIDEO-1; khong cho duyet (chu quan 05.12 13:22) | 06.12 chat gop vao main (lo 6)",
       "ngay": "2026-12-05",
-      "han": "2026-12-08"
+      "han": "2026-12-08",
+      "ngay_xong": "2026-12-06"
     },
     {
       "ma": "KH-CF-1",
@@ -1260,7 +1262,7 @@
       "ngay": "2026-12-04",
       "han": "2026-12-09",
       "ten": "Thanh toan + chi tiet don: dong \"Tra bang Qua chao mung -X\" (qua_chao_mung_dung_duoc, tra_qua_chao_mung) theo ban hen POS VI-QUA-2",
-      "ghi_chu": "04.12 MO (Sonnet), phieu o viec/KH-VI-2b/, ban hen thiet_ke/trao_doi/TRA_LOI_POS_04122026.md | BAT DAU SAU KH-VI-2 gop | 05.12 KH-VI-2 da gop -> mo may (main da gop vao nhanh)"
+      "ghi_chu": "04.12 MO (Sonnet), phieu o viec/KH-VI-2b/, ban hen thiet_ke/trao_doi/TRA_LOI_POS_04122026.md | BAT DAU SAU KH-VI-2 gop | 05.12 KH-VI-2 da gop -> mo may (main da gop vao nhanh) | 06.12 phieu ban 4: dong qua DUOI Tong cong, khong dau tru (POS khong tru qua vao tong)"
     },
     {
       "ma": "KH-TAI-1",
@@ -1281,14 +1283,28 @@
       "ma": "KH-NHAC-2",
       "loai": "Th",
       "model": "Sonnet",
-      "trang_thai": "dang_mo",
+      "trang_thai": "xong",
       "phu_thuoc": [
         "KH-IOS-WEB-1"
       ],
       "ngay": "2026-12-05",
       "han": "2026-12-08",
       "ten": "Nhac viec bang tieng khach tu ghi am (lap 1-3 lan, mac dinh 2) - phan App web; App iPhone an khi cau_noi < 2",
-      "ghi_chu": "05.12 MO (Sonnet); quyet dinh chu quan 03.12; tieng chi tren may (IndexedDB)"
+      "ghi_chu": "05.12 MO (Sonnet); quyet dinh chu quan 03.12; tieng chi tren may (IndexedDB) | 06.12 chat gop vao main (lo 6)",
+      "ngay_xong": "2026-12-06"
+    },
+    {
+      "ma": "KH-ND-2b",
+      "loai": "Th",
+      "model": "Sonnet",
+      "trang_thai": "dang_mo",
+      "phu_thuoc": [
+        "KH-ND-2"
+      ],
+      "ten": "Video YouTube mo bang lop phu toan man nhu demo (Trang mon + video huong dan)",
+      "ghi_chu": "06.12 chat chot theo demo (Cau hoi 2 KH-ND-2); phieu o viec/KH-ND-2b/",
+      "ngay": "2026-12-06",
+      "han": "2026-12-07"
     }
   ]
 }
