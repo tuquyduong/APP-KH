@@ -20,6 +20,8 @@ export const TRANG_CHU = [
   chu('guide.s', 'Thẻ video hướng dẫn: dòng phụ', 'Đặt món, trả bằng ví, Giờ vàng, nhắc việc'),
   chu('guide.dong', 'Thẻ video hướng dẫn: nút × ẩn thẻ (máy đọc màn hình)', 'Ẩn'),
   chu('guide.tieuDe', 'Bảng video hướng dẫn: tiêu đề', 'Video hướng dẫn'),
+  chu('guide.nhan', 'Lớp phủ video hướng dẫn: dòng phụ dưới tên video', 'Video hướng dẫn · Tứ Quý Đường'),
+  chu('guide.daHieu', 'Lớp phủ video hướng dẫn: nút dưới cùng (đóng video)', 'Đã hiểu'),
   {
     khoa: 'guide.ds', man: M, ten: 'Video hướng dẫn dùng App (link YouTube)', loai: 'danhsach', truong: { ten: 'chu', thoi_luong: 'chu', youtube: 'chu' }, macDinh: [],
     goiY: 'Mỗi dòng một video: "ten" (vd Đặt món & chọn topping), "thoi_luong" (vd 1 phút), "youtube" (link youtube.com/watch?v=…, youtu.be/…, youtube.com/shorts/…; video để Công khai hoặc Không công khai). Không có link đúng nào → ẩn thẻ.',
