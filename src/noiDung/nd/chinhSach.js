@@ -15,7 +15,7 @@ export const CHINH_SACH = [
   cC('csrt.tieuDe', 'Chính sách riêng tư: tên màn (và tiêu đề bảng nổi ở màn đăng ký, màn đồng ý)', 'Chính sách riêng tư'),
   cC('tk.chinhSach', 'Tài khoản: dòng Chính sách riêng tư', 'Chính sách riêng tư'),
   cC('tk.chinhSach.phu', 'Tài khoản: dòng phụ Chính sách riêng tư', 'Dữ liệu của bạn được dùng và bảo vệ thế nào'),
-  cC('csrt.dongHoTro', 'Hỗ trợ: dòng Chính sách riêng tư (cuối màn)', 'Chính sách riêng tư'),
+  chuCua('Hỗ trợ')('csrt.dongHoTro', 'Hỗ trợ: dòng Chính sách riêng tư (cuối màn)', 'Chính sách riêng tư'), // nhóm 'Hỗ trợ' để /admin › Chữ của màn Hỗ trợ có dòng này (manNhom.js)
 
   // ── Xoá tài khoản ──
   cX('xtk.lien', 'Tài khoản: chữ nhỏ "Xoá tài khoản" dưới Đăng xuất', 'Xoá tài khoản'),
