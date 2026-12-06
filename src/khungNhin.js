@@ -30,9 +30,29 @@ export function chuanLaiKhungNhin(win, doc) {
   return true;
 }
 
+// Ô nhập (KH-NHAP-PHONG-1, chủ quán 06.12): iPhone tự phóng khi chạm ô có chữ < 16px (App giữ cỡ chữ demo) và KHÔNG tự thu lại khi nhập xong
+// → rời ô nhập mà không sang ô nhập khác thì chuẩn lại khung nhìn. Cùng một chỗ cho Safari, App trên màn hình chính, App iPhone, Android.
+const KIEU_KHONG_GO = /^(checkbox|radio|button|submit|reset|range|color|file|hidden|image)$/i;
+export const CHO_ROI_O = 300; // ms — đủ để sang ô kế (focusout rồi focusin) và bàn phím bắt đầu đóng
+
+/** true khi `el` là chỗ gõ chữ làm iPhone tự phóng: input gõ chữ, textarea, select, vùng contenteditable. */
+export function laONhap(el) {
+  if (!el || typeof el.tagName !== 'string') return false;
+  const ten = el.tagName.toUpperCase();
+  if (ten === 'TEXTAREA' || ten === 'SELECT') return true;
+  if (ten === 'INPUT') return !KIEU_KHONG_GO.test(el.type || 'text');
+  return el.isContentEditable === true;
+}
+
+/** Sau khi rời một ô nhập: chờ CHO_ROI_O; đang ở ô nhập khác thì để yên (đang nhập tiếp), không thì chuẩn lại khung nhìn. */
+export function sauKhiRoiO(win, doc) {
+  win.setTimeout(() => { if (!laONhap(doc.activeElement)) chuanLaiKhungNhin(win, doc); }, CHO_ROI_O);
+}
+
 /** Gọi một lần lúc mở App (main.jsx). */
 export function theoDoiKhungNhin() {
   const chay = () => chuanLaiKhungNhin(window, document);
   document.addEventListener('visibilitychange', chay);
   window.addEventListener('pageshow', chay);
+  document.addEventListener('focusout', (e) => { if (laONhap(e.target)) sauKhiRoiO(window, document); }, true);
 }

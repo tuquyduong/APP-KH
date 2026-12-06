@@ -64,6 +64,11 @@
 - **04.12 18:40 — KH-DOI-2 phiếu bản 2 (chủ quán duyệt Câu hỏi của máy):** thêm `src/pages/KiemKhop.jsx` + `src/App.jsx` vào Phạm vi.
 - **04.12 19:30 — POS trả lời thư 04.12 (bản hẹn tên trường, `thiet_ke/trao_doi/TRA_LOI_POS_04122026.md`) → mở lô 2:** KH-GIAO-2 (Sonnet: `AHAMOVE_KHOA_SAI` + dòng "Mã Ahamove −X", phí giao vẫn là phí gốc, KHÔNG hiện mã) · KH-VI-2b (Sonnet: "Trả bằng Quà chào mừng −X" chỉ khi trả bằng tài khoản; bắt đầu sau KH-VI-2) · KH-QUA-1 (Opus, CHỜ DUYỆT KẾ HOẠCH: mua thẻ quà chỉ QR qua luồng đơn nạp, "Thẻ đã mua" + Chia sẻ link `/nhanqua?ma=`, nhập mã ở Ví; khách bấm Nhận mới gửi) · KH-GT-1 (Sonnet: ô "Mã giới thiệu" không bắt buộc ở bước Thông tin, link `/moi?ma=`; mã sai App không báo gì — POS không cho dò mã; mục "Mời bạn bè" chỉ khi `gioi_thieu.bat`) · KH-GOOGLE-1 (Sonnet: thẻ ở Tài khoản theo cửa v29). Cửa chưa vào hợp đồng → `DA_HEN_POS`; POS đổi tên phải báo bằng file. THONG-BAO-1 vẫn gộp tối CN 06 → KH-TB-WEB + KH-TB-1 mở sau đó.
 
+## 06.12.2026
+- **Ô nhập làm màn phóng to mà không thu lại (chủ quán 06.12 10:00, thử trên iPhone Safari):** chọn "GIỮ chữ như demo, tự thu lại" (KHÔNG đổi ô nhập lên 16px). Rời ô nhập mà không
+  sang ô nhập khác → App chuẩn lại khung nhìn (cùng cách KH-IOS-WEB-5: tạm `maximum-scale=1` rồi trả lại — vẫn chụm phóng được). Một chỗ `src/khungNhin.js` (`laONhap`, `sauKhiRoiO`,
+  nghe `focusout`) → giống nhau ở Safari, App trên màn hình chính, App iPhone, Android. Bài `cong_cu/thu_KHNHAP1.js`. Chat App KH tự làm + gộp (KH-NHAP-PHONG-1).
+
 ## 05.12.2026
 - **05.12 13:21 — Chủ quán LÙI khai trương → bỏ lệnh ngừng gộp; "triển khai cấp tập"; 13:22: App KH XONG HẾT trước T4 09.12, chạy nhiều máy cùng lúc, việc cần duyệt thì chat DUYỆT LUÔN (không dừng chờ chủ quán).** Chat gộp ngay khi soát đạt; việc tiền vẫn có đột biến + soát độc lập, chat duyệt kế hoạch thay.
 - **05.12 — KH-CHU-MA-1 gộp** (chat tự gộp; nhóm "Báo lỗi từ quầy" gắn manNhom; 8 ô lỗi mới của hợp đồng v32).
