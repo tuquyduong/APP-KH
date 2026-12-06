@@ -26,5 +26,7 @@ SỐ CA cong_cu/thu_KHND2.js: 30
 SỐ CA cong_cu/thu_KHND3a.js: 74
 SỐ CA cong_cu/thu_KHND3b.js: 21
 SỐ CA cong_cu/thu_KHUI2.js: 78
+SỐ CA cong_cu/thu_KHMUA1.js: 58
+SỐ CA cong_cu/thu_KHTOPPING1.js: 41
 
 ## Đột biến tay (node viec/KH-NHU-CAU-2/dot_bien_tay.js --trinh-duyet): 14/14 bị bắt (xem trang_thai.md)
