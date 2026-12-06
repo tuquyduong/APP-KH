@@ -5,7 +5,7 @@
 
 ## Phần 1 — goiYMon dùng the_chat
 - **A (chọn):** trong `goiYMon` thay dòng `const mon = ghepMon(...)` bằng: nếu có món nào `theChatMon(m).length` → lọc `dsMenu` (còn bán, bỏ combo, `theChatMon` giao `kl.picks`, giữ thứ tự); không thì `ghepMon` như cũ.
-  Tách `monBanDuoc(m)` (còn bán + không combo) dùng chung cho `ghepMon` và nhánh mới. 1 file (`tracNghiem.js`) + 1 import, ~+12 dòng. Rủi ro thấp; chữ tiết khí giữ nguyên (đi sau, dùng `mon`).
+  ~~Tách `monBanDuoc(m)` dùng chung cho `ghepMon`~~ — KHÔNG làm (agent soát kế hoạch: động `ghepMon` thì nở rủi ro cho "theo mùa"; viết thẳng điều kiện trong `goiYMon` ngắn hơn). 1 file (`tracNghiem.js`) + 1 import, +5 dòng code. Rủi ro thấp; chữ tiết khí giữ nguyên (đi sau, dùng `mon`; phiếu quyết định 1).
 - B: hàm riêng `goiYTheoTheChat` xuất ra + gọi ở trang → thêm file/đường vào trang, ~+25 dòng, không có lợi. Bỏ.
 - `TracNghiemKetQua.jsx`, `monPos.js`: KHÔNG phải sửa (trang đã truyền dữ liệu POS nguyên; `theChatMon` có sẵn). Không chữ mới → không khoá `/admin` mới.
 
