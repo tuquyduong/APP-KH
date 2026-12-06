@@ -159,6 +159,11 @@ export const daDanhGia = () => goi('POST', '/danh-gia/da-danh-gia');
 export const layTruocKhiXoa = () => goi('GET', '/toi/truoc-khi-xoa');
 export const xoaTaiKhoan = (than) => goi('POST', '/toi/xoa-tai-khoan', than);
 export const dongYChinhSach = (phienBan) => goi('POST', '/toi/dong-y', { phien_ban: phienBan });
+// KH-TB-WEB — máy nhận thông báo "Đơn đã sẵn sàng" (hợp đồng v38 THONG-BAO-1): công tắc POS tắt → cả ba 404 KHONG_TIM_THAY (App ẩn mục). Thẻ phụ, khách không đợi → ngầm.
+// Thân POST dựng ở thongBaoDay.js (chỉ đúng các trường của hợp đồng). DELETE gọi lúc Đăng xuất, TRƯỚC khi xoá token.
+export const layKhoaWeb = () => ngam(() => goi('GET', '/thiet-bi/khoa-web'));
+export const dangKyThietBi = (than) => ngam(() => goi('POST', '/thiet-bi', than));
+export const xoaThietBi = (id) => ngam(() => goi('DELETE', `/thiet-bi/${encodeURIComponent(id)}`));
 
 // KH-MUA-2 — giao tận nơi bằng Ahamove (hợp đồng v23). /giao/cai-dat không token (CUA_CONG_KHAI); App KHÔNG gọi /giao/dia-chi (chủ quán 30.11: một cách "Ahamove hiểu là").
 export const layCaiDatGiao = () => goi('GET', '/giao/cai-dat');

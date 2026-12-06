@@ -21,6 +21,7 @@ import { khoGioHoatDong } from './gioHoatDong.js';
 import { dungKho } from './kho.js';
 import { canDangNhap, dichSauDangNhap, ghiSdtMay, xoaSdtMay, laDuongMoi, docMaLinkMoi, datMaGioiThieu, xoaMaGioiThieu, docGioiThieu } from './luongDangNhap.js';
 import { canHoiDongY } from './chinhSach.js';
+import { guiLaiKhiMo, huyKhiDangXuat } from './thongBaoDay.js';
 import { docGio, ghiGio, themMon, demMon, boDongDaGui, dongTheTuDuongDan, dongNapTuDuongDan, dongQuaTuDuongDan } from './gio.js';
 import { chuanHoaMaQua } from './viTien.js';
 import { banGhiCuaDon, docGuiDo, ghiGuiDo, maDonDaTra, moTheoDoi, monDatLai, thamTaoMaMoi } from './datDon.js';
@@ -212,6 +213,9 @@ export default function App() {
 
   // Mỗi lần có phiên (mở app khi còn token, hoặc vừa đăng nhập): hiện ngay bản tóm tắt của đúng khách, tải trước CẢ BỐN cửa khách cùng lúc (KH-NHANH-1 B);
   // /toi về → biết khách là ai → khác khách trước thì xoá dữ liệu trên máy (luuMay.js), rồi nạp bản lưu. `cuaToi.lay()` dùng chung lệnh vừa gửi (không gọi trùng).
+  // Thông báo đơn sẵn sàng (KH-TB-WEB): đã biết khách → máy đã đăng ký đẩy thì gửi lại POST /thiet-bi MỘT lần mỗi phiên (thongBaoDay.js — không hỏi gì).
+  useEffect(() => { if (dangNhap && daBiet) guiLaiKhiMo(); }, [dangNhap, daBiet]);
+
   useLayoutEffect(() => {
     if (!dangNhap) return undefined;
     let huy = false;
@@ -255,7 +259,7 @@ export default function App() {
   };
   const chonTab = (t) => { datNhuCau(''); vaoTab(t); };
   const moDangNhap = (tiep) => di(taoDuongDan('dangnhap', { tiep }));
-  const dangXuat = () => { xoaToken(); xoaTatCa(); ghiGuiDo(null) /* cả bản trong bộ nhớ trang khi kho bị chặn */; datGio([]); datMaCho(''); datMaQua(''); donPhien(); };
+  const dangXuat = () => { huyKhiDangXuat(); xoaToken(); xoaTatCa(); ghiGuiDo(null) /* cả bản trong bộ nhớ trang khi kho bị chặn */; datGio([]); datMaCho(''); datMaQua(''); donPhien(); };
   const luiVe = () => lui(r.cha);
   const moChinhSach = () => di(taoDuongDan('chinhsach'));
   const xoaXongTK = () => { dangXuat(); xoaSdtMay(); datDaXoa(true); }; // như "Đăng xuất" + quên số máy nhớ (KH-IOS-WEB-2 B6)

@@ -115,3 +115,57 @@ self.addEventListener('message', (e) => {
   if (!e.data || e.data.loai !== 'kiemBan' || !e.ports[0]) return;
   e.waitUntil(layVo('no-store').then(tenBan, () => '').then((ten) => e.ports[0].postMessage(ten)));
 });
+
+// ── Thông báo "Đơn đã sẵn sàng" (KH-TB-WEB, hợp đồng v38 THONG-BAO-1) ──
+// POS đẩy JSON { tieu_de, noi_dung, loai, ma_don } → hiện tin; chạm tin → mở Theo dõi đơn /don/<ma_don> (tuyến `theodoi` của src/duongDan.js).
+// Tin hỏng / thiếu tiêu đề → tin MẶC ĐỊNH: chữ là mục danh mục tb.sw.* — trang gửi qua message 'chuTin' (src/thongBaoDay.js), cất trong kho đệm; chưa có → CHU_DU_PHONG (= macDinh).
+const CHU_TIN = '/__tb_chu';
+const CHU_DU_PHONG = { tieuDe: 'Tứ Quý Đường', noiDung: 'Đơn của bạn đã sẵn sàng' };
+const ANH_TIN = '/anh/bieu-tuong-192.png';
+const MA_DON = /^[A-Za-z0-9_-]{1,64}$/;
+const chuoiCo = (x) => (typeof x === 'string' && x.trim() ? x : '');
+const maDon = (x) => (typeof x === 'string' && MA_DON.test(x) ? x : '');
+
+async function chuMacDinh() {
+  try {
+    const r = await (await caches.open(KHO)).match(CHU_TIN);
+    const c = r ? await r.json() : null;
+    if (c && chuoiCo(c.tieuDe)) return { tieuDe: c.tieuDe, noiDung: chuoiCo(c.noiDung) };
+  } catch { /* kho hỏng: dùng chữ dự phòng */ }
+  return CHU_DU_PHONG;
+}
+
+/** Dữ liệu đẩy → { tieuDe, noiDung, ma }. JSON hỏng → tin mặc định KHÔNG mã; thiếu tiêu đề → tiêu đề / nội dung mặc định, giữ mã hợp lệ. */
+async function docTin(data) {
+  let d = null;
+  try { d = data ? data.json() : null; } catch { /* JSON hỏng */ }
+  if (!d || typeof d !== 'object') return { ...(await chuMacDinh()), ma: '' };
+  const ma = maDon(d.ma_don);
+  return chuoiCo(d.tieu_de) ? { tieuDe: d.tieu_de, noiDung: chuoiCo(d.noi_dung), ma } : { ...(await chuMacDinh()), ma };
+}
+
+self.addEventListener('push', (e) => {
+  e.waitUntil(docTin(e.data).then((t) => self.registration.showNotification(t.tieuDe, { body: t.noiDung, icon: ANH_TIN, ...(t.ma ? { tag: t.ma } : {}), data: { ma_don: t.ma } })));
+});
+
+/** Mở đơn: có cửa sổ App (cùng miền) → focus + chuyển tới; không có / không chuyển được → mở cửa sổ mới. Mã lạ → Trang chủ. */
+async function moDon(ma) {
+  const url = new URL(maDon(ma) ? `/don/${ma}` : '/trangchu', self.location.origin).href;
+  const ds = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  const cuaSo = ds.find((c) => new URL(c.url).origin === self.location.origin);
+  if (cuaSo) {
+    try { await cuaSo.focus(); await cuaSo.navigate(url); return; } catch { /* cửa sổ không do sw này điều khiển */ }
+  }
+  await self.clients.openWindow(url);
+}
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil(moDon(e.notification.data && e.notification.data.ma_don));
+});
+
+self.addEventListener('message', (e) => {
+  if (!e.data || e.data.loai !== 'chuTin' || !chuoiCo(e.data.tieuDe)) return;
+  const c = { tieuDe: e.data.tieuDe.slice(0, 80), noiDung: chuoiCo(e.data.noiDung).slice(0, 200) };
+  e.waitUntil(caches.open(KHO).then((k) => k.put(CHU_TIN, new Response(JSON.stringify(c), { headers: { 'content-type': 'application/json' } }))).catch(() => {}));
+});

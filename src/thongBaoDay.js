@@ -1,0 +1,166 @@
+// Thông báo "Đơn đã sẵn sàng" qua Web Push (KH-TB-WEB; hợp đồng v38 THONG-BAO-1 — thiet_ke/HOP_DONG_API_KH.md "Ghi chú v38"). MỘT chỗ cho mọi luật của tính năng:
+// máy có nhận được không, quán bật chưa (GET /thiet-bi/khoa-web), bật / tắt / gửi lại khi mở / gỡ khi Đăng xuất, khi nào mời bật.
+// KHÔNG tự hỏi quyền: Notification.requestPermission chỉ ở batNhan — lời gọi ĐẦU của cú chạm (Safari đòi đúng cú chạm). Trong khung App iPhone: không làm gì (APNs → KH-TB-IOS).
+// Trên máy chỉ lưu { id, bat, lan, luc } ở khoá kh_thong_bao (luật xoá ở luuMay.js) — endpoint / keys chỉ trình duyệt giữ. Hàm nhận `w` (cửa sổ) để bài thử tiêm trình duyệt giả.
+import { layKhoaWeb, dangKyThietBi, xoaThietBi, dangCheDoSua } from './api.js';
+import { trongAppIphone } from './iphone.js';
+import { KHOA_THONG_BAO } from './luuMay.js';
+import { nd } from './noiDung/nd.js';
+
+export const NGAY_HOAN_MOI = 7; // "Để sau" → thẻ mời không hiện lại ngần này ngày
+export const SO_LAN_MOI = 3; // bấm "Để sau" ngần này lần → thôi mời (chỉ còn công tắc ở Tài khoản)
+const NGAY_MS = 86400000;
+const TEN_MAY_TOI_DA = 40; // hợp đồng v38: ten_may ≤ 40 ký tự
+const KHOA_DANG = /^[A-Za-z0-9_-]{80,100}$/; // khoá VAPID công khai: 65 byte → 87 ký tự base64url
+const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+
+/** Máy nhận được Web Push không (iPhone Safari chưa thêm App ra màn hình chính: không PushManager). */
+export const hoTroDay = (w = globalThis) => !!w.navigator && 'serviceWorker' in w.navigator && 'PushManager' in w && 'Notification' in w && !!w.Notification;
+/** 'default' | 'granted' | 'denied'. */
+export function quyenThongBao(w = globalThis) {
+  try { return w.Notification.permission || 'default'; } catch { return 'default'; }
+}
+
+/** Bản lưu trên máy; hỏng / sai kiểu → rỗng. */
+export function docLuu() {
+  let v = null;
+  try { v = JSON.parse(localStorage.getItem(KHOA_THONG_BAO)); } catch { /* hỏng / kho chặn */ }
+  const o = v && typeof v === 'object' ? v : {};
+  return { id: Number.isInteger(o.id) ? o.id : null, bat: o.bat === true, lan: Number.isInteger(o.lan) && o.lan > 0 ? o.lan : 0, luc: Number.isFinite(o.luc) ? o.luc : 0 };
+}
+function ghiLuu(them) {
+  try { localStorage.setItem(KHOA_THONG_BAO, JSON.stringify({ ...docLuu(), ...them })); } catch { /* kho chặn: chỉ không nhớ */ }
+}
+/** Máy này đang nhận tin đơn sẵn sàng (khách đã bật + trình duyệt còn cho phép). */
+export const dangNhanMay = (w = globalThis) => docLuu().bat && quyenThongBao(w) === 'granted';
+
+// Khoá của quán — hỏi tối đa MỘT lần mỗi lần mở trang. 404 (quán tắt) / 400 / POST bị 404, 400 → thôi trong lần mở này; mạng, 5xx, 401 → lần sau hỏi lại.
+let hoiKhoa = null, biChan = false;
+/** Khoá VAPID công khai của quán, hoặc '' = quán chưa bật (ẩn mục, không báo lỗi). */
+export function layKhoa() {
+  if (trongAppIphone() || biChan) return Promise.resolve('');
+  if (!hoiKhoa) {
+    hoiKhoa = layKhoaWeb().then((r) => (r && typeof r.khoa_cong_khai === 'string' && KHOA_DANG.test(r.khoa_cong_khai) ? r.khoa_cong_khai : ''), (e) => {
+      if (e.status === 404 || e.status === 400) biChan = true; else hoiKhoa = null;
+      return '';
+    });
+  }
+  return hoiKhoa;
+}
+
+const TRINH_DUYET = [['Zalo', /Zalo/], ['Coc Coc', /coc_coc/i], ['Edge', /Edg(A|iOS)?\//], ['Samsung', /SamsungBrowser/], ['Opera', /OPR\//], ['Firefox', /Firefox|FxiOS/], ['Chrome', /Chrome|CriOS/], ['Safari', /Safari/]];
+const HE_MAY = [['Android', /Android/], ['iPhone', /iPhone|iPod/], ['iPad', /iPad/], ['Windows', /Windows/], ['Mac', /Macintosh|Mac OS X/], ['Linux', /Linux|CrOS/]];
+const ten = (ds, ua) => (ds.find(([, re]) => re.test(ua)) || [''])[0];
+/** Tên máy cho POS ("Chrome · Android") từ user-agent; không nhận ra → ''. */
+export function tenMay(ua) {
+  const u = typeof ua === 'string' ? ua : '';
+  return [ten(TRINH_DUYET, u), ten(HE_MAY, u)].filter(Boolean).join(' · ').slice(0, TEN_MAY_TOI_DA);
+}
+
+/** Khoá base64url → mảng byte (applicationServerKey). */
+export function khoaThanhMang(s) {
+  const ra = [];
+  let dem = 0, bit = 0;
+  for (const c of String(s)) {
+    const v = B64.indexOf(c);
+    if (v < 0) continue;
+    dem = ((dem << 6) | v) & 0xffff; bit += 6;
+    if (bit >= 8) { bit -= 8; ra.push((dem >> bit) & 255); }
+  }
+  return new Uint8Array(ra);
+}
+const cungKhoa = (sub, mang) => {
+  const k = sub.options && sub.options.applicationServerKey;
+  if (!k) return true; // trình duyệt không cho đọc khoá → coi như cùng
+  const a = new Uint8Array(k);
+  return a.length === mang.length && a.every((x, i) => x === mang[i]);
+};
+
+async function laySub(w) {
+  if (!hoTroDay(w)) return null;
+  const dk = await w.navigator.serviceWorker.getRegistration();
+  return dk ? dk.pushManager.getSubscription() : null;
+}
+// Chữ tin mặc định (khi tin của quán hỏng) là mục danh mục → đưa cho sw.js (nó không đọc được danh mục).
+function guiChuTin(w) {
+  Promise.resolve(w.navigator.serviceWorker.ready).then((dk) => dk && dk.active && dk.active.postMessage({ loai: 'chuTin', tieuDe: nd('tb.sw.tieuDe'), noiDung: nd('tb.sw.noiDung') })).catch(() => {});
+}
+// POST /thiet-bi — CHỈ các trường của hợp đồng v38. Nhớ id POS trả (để DELETE khi Đăng xuất).
+async function gui(sub, bat, w) {
+  const tm = tenMay(w.navigator.userAgent);
+  const r = await dangKyThietBi({ loai: 'webpush', subscription: sub.toJSON(), ...(tm ? { ten_may: tm } : {}), cho_phep: { don_san_sang: bat } });
+  ghiLuu({ bat, ...(r && Number.isInteger(r.id) ? { id: r.id } : {}) });
+  guiChuTin(w);
+}
+// 404 (quán vừa tắt) / 400 → ẩn, không thử lại trong lần mở này; lỗi khác → lời báo, khách bấm lại được.
+function theoLoi(e) {
+  if (e && (e.status === 404 || e.status === 400)) { biChan = true; return { quanBat: false }; }
+  return { loi: nd('tb.loi') };
+}
+
+/** Khách chạm "Bật": hỏi quyền → đăng ký đẩy (khoá của quán) → POST cho_phep true. Trả phần trạng thái mới { quyen, dangNhan, loi?, quanBat? }. */
+export async function batNhan(khoa, w = globalThis) {
+  if (trongAppIphone() || dangCheDoSua() || !hoTroDay(w) || !khoa) return {};
+  const quyen = await w.Notification.requestPermission();
+  if (quyen !== 'granted') return { quyen, dangNhan: false };
+  try {
+    const sw = w.navigator.serviceWorker;
+    if (!(await sw.getRegistration())) throw new Error('sw');
+    const dk = await sw.ready;
+    const mang = khoaThanhMang(khoa);
+    let sub = await dk.pushManager.getSubscription();
+    if (sub && !cungKhoa(sub, mang)) { await sub.unsubscribe(); sub = null; } // quán đổi khoá
+    if (!sub) sub = await dk.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: mang });
+    await gui(sub, true, w);
+    return { quyen, dangNhan: true };
+  } catch (e) {
+    return { quyen, dangNhan: false, ...theoLoi(e) };
+  }
+}
+
+/** Khách tắt: giữ máy ở POS, chỉ không nhận tin (cho_phep false). */
+export async function tatNhan(w = globalThis) {
+  if (trongAppIphone() || dangCheDoSua()) return {};
+  try {
+    const sub = await laySub(w);
+    if (sub) await gui(sub, false, w); else ghiLuu({ bat: false });
+    return { dangNhan: false };
+  } catch (e) {
+    return theoLoi(e);
+  }
+}
+
+/**
+ * Mỗi lần mở App (đã đăng nhập + đã biết khách): có subscription và quyền còn → POST lại (trình duyệt có thể đổi endpoint), không hỏi gì.
+ * Máy không có bản ghi của khách đang đăng nhập (khách KHÁC vừa đăng nhập — luuMay đã xoá) → gửi cho_phep false: POS chuyển máy sang khách này,
+ * khách trước thôi nhận tin trên máy này, và không tự bật tin cho người chưa chọn.
+ */
+export async function guiLaiKhiMo(w = globalThis) {
+  if (trongAppIphone() || quyenThongBao(w) !== 'granted') return;
+  try {
+    const sub = await laySub(w);
+    const l = docLuu();
+    if (sub) await gui(sub, l.bat, w);
+    else if (l.id !== null || l.bat) ghiLuu({ id: null, bat: false });
+  } catch (e) {
+    theoLoi(e);
+  }
+}
+
+/** "Đăng xuất": DELETE máy (gọi TRƯỚC khi App xoá token — lời gọi bắt đầu ngay, còn token) + gỡ đăng ký đẩy. Lỗi bỏ qua. */
+export function huyKhiDangXuat(w = globalThis) {
+  if (trongAppIphone()) return;
+  const { id } = docLuu();
+  if (id !== null) xoaThietBi(id).catch(() => {});
+  laySub(w).then((s) => s && s.unsubscribe()).catch(() => {});
+}
+
+/** Thẻ mời bật thông báo hiện không. `bay` = giờ POS (ms), `luu` = docLuu(). */
+export function nenMoi({ hoTro, quanBat, quyen, dangNhan, luu, bay }) {
+  return !!hoTro && quanBat === true && quyen === 'default' && !dangNhan && !trongAppIphone()
+    && luu.lan < SO_LAN_MOI && (!luu.luc || bay - luu.luc >= NGAY_HOAN_MOI * NGAY_MS);
+}
+/** Khách bấm "Để sau". */
+export function deSauMoi(bay) {
+  ghiLuu({ lan: docLuu().lan + 1, luc: bay });
+}
