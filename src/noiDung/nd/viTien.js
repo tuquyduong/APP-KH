@@ -48,7 +48,7 @@ export const VI_TIEN = [
   chu('vt.qua.bang.sau', 'Nút phụ', 'Để sau', {}, Q),
   hien('hien.vi.quaBao', 'bảng báo Quà chào mừng lần đầu', Q),
   // Quà chào mừng ở Thanh toán + đơn (KH-VI-2b, bản hẹn POS VI-QUA-2) — số tiền do POS trả (khoá chỗ POS sẵn có của từng màn)
-  chu('tt.qua.tra', 'Thanh toán, trả bằng tài khoản: dòng quà sẽ trừ (số tiền hiện sau chữ này, có dấu −)', 'Trả bằng Quà chào mừng', {}, QD),
+  chu('tt.qua.tra', 'Thanh toán, trả bằng tài khoản: dòng dưới Tổng cộng — phần tài khoản trả bằng quà (số tiền hiện sau chữ này)', 'Trong đó trả bằng Quà chào mừng', {}, QD),
   chu('vt.qua.daTra', 'Theo dõi đơn + Chi tiết đơn: dòng phần đơn đã trả bằng quà (số tiền hiện sau chữ này)', 'Đã trả bằng Quà chào mừng', {}, QD),
   hien('hien.don.qua', 'dòng Quà chào mừng ở Thanh toán, Theo dõi đơn, Chi tiết đơn', QD),
   // Bảng chọn gói

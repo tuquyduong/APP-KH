@@ -26,7 +26,7 @@ import { Ico, En } from '../components/BieuTuong.jsx';
  * báo giá cũ của màn → hiện số cũ MỜ + vòng nhỏ trước Tổng (nút trả tiền vẫn theo báo giá mới); chưa từng có → "Đang tính tiền…". Lỗi → không số cũ.
  */
 // `phiChu` (KH-MUA-2): tên dòng phí giao của Thanh toán giao tận nơi ("Phí giao Ahamove (3,2 km)"); không có → mục chung gio.phiGiao.
-// `hienQua` (KH-VI-2b): chỉ Thanh toán truyền, khi khách trả bằng tài khoản → thêm dòng "Trả bằng Quà chào mừng −X" (X = số POS báo `quaDung`) NGAY TRÊN Tổng cộng. App không trừ, tổng giữ nguyên.
+// `hienQua` (KH-VI-2b): chỉ Thanh toán truyền, khi khách trả bằng tài khoản → thêm dòng THÔNG TIN "Trong đó trả bằng Quà chào mừng X" (X = số POS báo `quaDung`) NGAY DƯỚI Tổng cộng, không dấu −, không lớp discount (quà là MỘT PHẦN tiền trả bằng tài khoản, không phải khoản giảm — phiếu bản 4). App không trừ, tổng giữ nguyên.
 export function BangTien({ bg, loi, bgCu, dangTinh, tenMon, phiChu, hienQua }) {
   const { hangToi } = dungGia();
   const cu = dangTinh && !bg && !loi ? bgCu : null;
@@ -42,8 +42,8 @@ export function BangTien({ bg, loi, bgCu, dangTinh, tenMon, phiChu, hienQua }) {
           {bg.tamTinh !== null && <div className="summary-row"><Chu k="gio.tienHang" /><span {...ndDau('gio.tien')}>{dinhDangGia(bg.tamTinh)}</span></div>}
           {bg.giam.map((g, i) => <div className="summary-row discount" key={i}><span>{tenGiam(g, hangToi && hangToi.ten)}</span><span>−{dinhDangGia(g.soTien)}</span></div>)}
           {bg.phiGiao > 0 && <div className="summary-row">{phiChu ? <span {...ndDau('gh.tien.phi')}>{phiChu}</span> : <Chu k="gio.phiGiao" />}<span {...ndDau('gio.tien')}>{dinhDangGia(bg.phiGiao)}</span></div>}
-          {hienQua && bg.quaDung > 0 && ndHien('hien.don.qua') && <div className="summary-row discount"><Chu k="tt.qua.tra" /><span {...ndDau('gio.tien')}>−{dinhDangGia(bg.quaDung)}</span></div>}
           <div className="summary-row total"><Chu k="gio.tong" /><span>{cu && <span className="cho-xoay" aria-hidden="true" />}<span {...ndDau('gio.tien')}>{dinhDangGia(bg.tong)}</span></span></div>
+          {hienQua && bg.quaDung > 0 && ndHien('hien.don.qua') && <div className="summary-row"><Chu k="tt.qua.tra" /><span {...ndDau('gio.tien')}>{dinhDangGia(bg.quaDung)}</span></div>}
         </>
       ) : dangTinh ? <div className="summary-row"><span className="cho-tinh"><span className="cho-xoay" aria-hidden="true" /><Chu k="gio.dangTinh" /></span></div>
         : <div className="summary-row"><Chu k="gio.chuaTong" /></div>}

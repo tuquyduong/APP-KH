@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// THỬ KH-VI-2b — dòng Quà chào mừng ở Thanh toán ("Trả bằng Quà chào mừng −X") và ở đơn ("Đã trả bằng Quà chào mừng X").
+// THỬ KH-VI-2b — dòng Quà chào mừng ở Thanh toán (bản 4: dòng THÔNG TIN "Trong đó trả bằng Quà chào mừng X" NGAY DƯỚI Tổng cộng, không dấu −) và ở đơn ("Đã trả bằng Quà chào mừng X").
 // Nguồn trường: bản hẹn POS VI-QUA-2 (thiet_ke/trao_doi/TRA_LOI_POS_04122026.md mục 1.1, DINH_CHINH_POS_GUI_APPKH_05122026.md mục 2) — chưa vào hợp đồng.
 // App CHỈ HIỆN số POS trả: POST /gio/bao-gia → qua_chao_mung_dung_duoc; POST /don, GET /don/:ma → tra_qua_chao_mung (số nguyên đồng; kiểu lạ → 0 → không vẽ).
 // Phần 1 (luôn chạy, kể cả KHONG_TRINH_DUYET=1): hàm thuần + đọc nguồn + danh mục · Phần 2: App thật trong Chromium 390×844, POS giả.
@@ -59,7 +59,7 @@ const LA = [null, undefined, '20000', -5000, 2000.5, NaN, Infinity, {}, [], true
     const theoKhoa = new Map(DANH_MUC.map((x) => [x.khoa, x]));
     const thieu = KHOA_MOI.filter((x) => !theoKhoa.has(x));
     k('A5 danh mục có đủ 3 khoá mới (tt.qua.tra, vt.qua.daTra, hien.don.qua)', thieu.length === 0, thieu.join(','));
-    k('A5 chữ mặc định đúng phiếu: "Trả bằng Quà chào mừng" / "Đã trả bằng Quà chào mừng"', (theoKhoa.get('tt.qua.tra') || {}).macDinh === 'Trả bằng Quà chào mừng' && (theoKhoa.get('vt.qua.daTra') || {}).macDinh === 'Đã trả bằng Quà chào mừng');
+    k('A5 chữ mặc định đúng phiếu bản 4: "Trong đó trả bằng Quà chào mừng" / "Đã trả bằng Quà chào mừng"', (theoKhoa.get('tt.qua.tra') || {}).macDinh === 'Trong đó trả bằng Quà chào mừng' && (theoKhoa.get('vt.qua.daTra') || {}).macDinh === 'Đã trả bằng Quà chào mừng');
     k('A5 hien.don.qua là công tắc bật sẵn', (theoKhoa.get('hien.don.qua') || {}).loai === 'battat' && (theoKhoa.get('hien.don.qua') || {}).macDinh === true);
     const nhom = (await nap('src/noiDung/manNhom.js')).NHOM_THEO_TRANG;
     const manCua = (kh) => (theoKhoa.get(kh) || {}).man;
@@ -67,7 +67,7 @@ const LA = [null, undefined, '20000', -5000, 2000.5, NaN, Infinity, {}, [], true
     k('A5 mục mới tới được ở /admin: nhóm của chúng gắn vào Giỏ hàng (BangTien đọc khoá), Thanh toán, Theo dõi đơn, Chi tiết đơn (manNhom.js)', toi.length === 0, toi.join(','));
     const gh = doc('src/pages/GioHang.jsx'), tt = doc('src/pages/ThanhToan.jsx'), td = doc('src/pages/TheoDoiDon.jsx'), dj = doc('src/pages/Don.jsx');
     k('A5 ba màn đọc chữ qua danh mục (tt.qua.tra trong BangTien, vt.qua.daTra) + công tắc hien.don.qua, không viết thẳng', /tt\.qua\.tra/.test(gh) && /vt\.qua\.daTra/.test(td) && /vt\.qua\.daTra/.test(dj) && [gh, td, dj].every((s) => /hien\.don\.qua/.test(s)));
-    k('A2 Thanh toán chỉ truyền hienQua khi KHÔNG trả QR (bản 3: dòng quà nằm TRONG BangTien); Giỏ hàng không truyền', /<BangTien[^>]*hienQua=\{traBangTaiKhoan\(dungVi, soDu\)\}/.test(tt) && !/<BangTien[^>]*hienQua/.test(gh) && !/hienQua\s*=\s*(true|\{true\})/.test(gh));
+    k('A2 Thanh toán chỉ truyền hienQua khi KHÔNG trả QR (bản 4: dòng quà thông tin nằm TRONG BangTien, dưới Tổng cộng); Giỏ hàng không truyền', /<BangTien[^>]*hienQua=\{traBangTaiKhoan\(dungVi, soDu\)\}/.test(tt) && !/<BangTien[^>]*hienQua/.test(gh) && !/hienQua\s*=\s*(true|\{true\})/.test(gh));
     k('A5 không chữ "nợ" trong chữ mặc định mới', KHOA_MOI.every((x) => !/(^|[^\p{L}])nợ([^\p{L}]|$)/iu.test(String((theoKhoa.get(x) || {}).macDinh || ''))));
   });
 
@@ -177,10 +177,11 @@ async function trinhDuyet(pw) {
   them('A2 trả bằng ví (số dư đủ)', { vi: 180600, luu: BAT_VI }, async (t, S) => {
     await mo(t, '/thanhtoan'); await sanSang(t);
     const ok = await doi(t, () => co(t, DONG_TT));
-    k('A2 vi + 20.000đ → dòng "Trả bằng Quà chào mừng −20.000đ"', ok && /Trả bằng Quà chào mừng\s*−20\.000đ/.test((await chu(t, DONG_TT + ' >> xpath=..')).replace(/\s+/g, ' ')), await chu(t, DONG_TT + ' >> xpath=..'));
+    k('A2 vi + 20.000đ → dòng "Trong đó trả bằng Quà chào mừng 20.000đ" (KHÔNG dấu −)', ok && /^Trong đó trả bằng Quà chào mừng\s*20\.000đ$/.test((await chu(t, DONG_TT + ' >> xpath=..')).replace(/\s+/g, ' ').trim()), await chu(t, DONG_TT + ' >> xpath=..'));
     k('A2 nút vẫn theo tổng POS ("Trừ ví 60.000đ") — App không tự trừ / tính lại', /Trừ ví 60\.000đ/.test(await chu(t, '#checkout .nut-dat')), await chu(t, '#checkout .nut-dat'));
-    k('A2 (bản 3) dòng nằm TRONG bảng tiền, ngay TRÊN dòng "Tổng cộng", không có thẻ riêng', await t.locator(`${DONG_TT} >> xpath=../following-sibling::*[1][contains(@class,"total")]`).count() === 1 && await t.locator('#checkout .bang-tien:has([data-nd="tt.qua.tra"])').count() === 1);
-    k('A2 dòng quà là dòng giảm (.summary-row.discount), "Tổng cộng" vẫn 60.000đ (không trừ thêm)', await t.locator(`${DONG_TT} >> xpath=..`).evaluate((e) => e.classList.contains('discount')) && /Tổng cộng\s*60\.000đ/.test((await chu(t, '#checkout .bang-tien:has([data-nd="tt.qua.tra"])')).replace(/\s+/g, ' ')), await chu(t, '#checkout .bang-tien'));
+    k('A2 (bản 4) dòng nằm TRONG bảng tiền, NGAY DƯỚI dòng "Tổng cộng", không có thẻ riêng', await t.locator(`${DONG_TT} >> xpath=../preceding-sibling::*[1][contains(@class,"total")]`).count() === 1 && await t.locator('#checkout .bang-tien:has([data-nd="tt.qua.tra"])').count() === 1 && await t.locator(`${DONG_TT} >> xpath=../following-sibling::*`).count() === 0);
+    const banTien = (await chu(t, '#checkout .bang-tien:has([data-nd="tt.qua.tra"])')).replace(/\s+/g, ' ');
+    k('A2 dòng quà là dòng THÔNG TIN (không lớp discount, không dấu −); "Tổng cộng" vẫn 60.000đ (không trừ thêm)', !(await t.locator(`${DONG_TT} >> xpath=..`).evaluate((e) => e.classList.contains('discount'))) && !/−/.test(banTien) && /Tổng cộng\s*60\.000đ/.test(banTien), banTien);
     const truoc = soBaoGia(S);
     await t.locator('#checkout .the-vi').click(); // tắt công tắc ví → trả QR
     k('A2 tắt ví (trả QR) → dòng MẤT ngay', await doi(t, async () => !(await co(t, DONG_TT))));
@@ -217,7 +218,7 @@ async function trinhDuyet(pw) {
   // Giỏ hàng cũng dùng BangTien nhưng KHÔNG truyền hienQua → báo giá có quà vẫn KHÔNG dòng quà (kể cả ví bật, số dư đủ)
   them('A2 Giỏ hàng: không dòng quà', { vi: 180600, luu: BAT_VI }, async (t) => {
     await mo(t, '/giohang'); const vebang = await doiChu(t, '#cart .bang-tien', /Tổng cộng\s*60\.000đ/); await t.waitForTimeout(500);
-    k('A2 Giỏ hàng: bảng tiền vẽ (Tổng cộng 60.000đ) VÀ không có dòng "Trả bằng Quà chào mừng"', vebang && !(await co(t, '[data-nd="tt.qua.tra"]')) && !/Quà chào mừng/.test(await chu(t, '#cart')), await chu(t, '#cart .bang-tien'));
+    k('A2 Giỏ hàng: bảng tiền vẽ (Tổng cộng 60.000đ) VÀ không có dòng "Trong đó trả bằng Quà chào mừng"', vebang && !(await co(t, '[data-nd="tt.qua.tra"]')) && !/Quà chào mừng/.test(await chu(t, '#cart')), await chu(t, '#cart .bang-tien'));
   });
 
   // ── A3 Xác nhận đơn (Theo dõi đơn) + Chi tiết đơn
@@ -226,7 +227,7 @@ async function trinhDuyet(pw) {
     them(`A3 ${man}: có quà`, { don: { ...DON0, tra_qua_chao_mung: 20000 } }, async (t) => {
       await mo(t, duong('DA1'));
       const ok = await doi(t, () => co(t, `${goc} ${DONG_DON}`));
-      k(`A3 ${man}: tra_qua_chao_mung 20.000 → "Đã trả bằng Quà chào mừng 20.000đ"`, ok && /Đã trả bằng Quà chào mừng\s*20\.000đ/.test((await chu(t, `${goc} ${DONG_DON} >> xpath=..`)).replace(/\s+/g, ' ')), await chu(t, `${goc} ${DONG_DON} >> xpath=..`));
+      k(`A3 ${man}: tra_qua_chao_mung 20.000 → "Đã trả bằng Quà chào mừng 20.000đ" (KHÔNG dấu −)`, ok && /^Đã trả bằng Quà chào mừng\s*20\.000đ$/.test((await chu(t, `${goc} ${DONG_DON} >> xpath=..`)).replace(/\s+/g, ' ').trim()), await chu(t, `${goc} ${DONG_DON} >> xpath=..`));
       k(`A3 ${man}: tổng đơn vẫn 60.000đ (không trừ quà)`, /60\.000đ/.test(await chu(t, goc)));
       k(`A3 ${man}: không chữ "nợ"`, await khongNo(t));
       await chup(t, man === 'Theo dõi đơn' ? 'don_qua_theodoi' : 'don_qua_chitiet');
@@ -256,7 +257,7 @@ async function trinhDuyet(pw) {
   // Luồng thật: Thanh toán (vi_qr, thấy dòng quà −20.000đ) → nhập PIN → POST /don trả 0 → Theo dõi đơn KHÔNG vẽ (không lấy số báo giá) → POS có số → vẽ ở lần hỏi lại
   them('A3 luồng Thanh toán → đặt đơn vi_qr → Theo dõi đơn', { vi: 20000, luu: BAT_VI }, async (t, S) => {
     await mo(t, '/thanhtoan'); await doiChu(t, '#checkout .nut-dat', /Trừ ví 20\.000đ \+ QR 40\.000đ/);
-    k('A2 trước khi đặt: dòng "Trả bằng Quà chào mừng −20.000đ" có ở Thanh toán', await doi(t, () => co(t, DONG_TT)));
+    k('A2 trước khi đặt: dòng "Trong đó trả bằng Quà chào mừng 20.000đ" có ở Thanh toán', await doi(t, () => co(t, DONG_TT)));
     await t.locator('#checkout .nut-dat').click();
     await t.waitForSelector('.pin-pad');
     for (const c of '1234') await t.locator('.pin-pad button', { hasText: new RegExp(`^${c}$`) }).click();
