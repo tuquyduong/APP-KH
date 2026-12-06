@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // THỬ KH-NHAP-PHONG-2 (chủ quán 06.12) — iPhone: chạm ô nhập KHÔNG được tự phóng màn, không đổi cỡ chữ demo.
-// Cách chắc chắn: trên máy iOS thẻ meta viewport LUÔN có maximum-scale=1 (iOS vẫn cho chụm phóng, không tự phóng khi chạm ô nhập); Android / máy tính không đổi.
+// Cách chắc chắn: trên máy iOS thẻ meta viewport LUÔN có maximum-scale=1 (không tự phóng khi chạm ô nhập; Safari vẫn cho chụm phóng — WKWebView thì chờ thử tay, xem trang_thai.md); Android / máy tính không đổi.
+// Bài chỉ kiểm chuỗi thẻ meta (máy giả + Chromium) — việc iOS phóng / thu thật chỉ thử tay được.
 // Phần 1 (luôn chạy): hàm thuần src/khungNhin.js với navigator / document giả. Phần 2 (Chromium, đổi userAgent): App thật mở /menu.
 // Chạy: node cong_cu/thu_KHNHAP2.js → dòng cuối "n đạt · m hỏng". KHONG_TRINH_DUYET=1 → bỏ Phần 2.
 'use strict';
