@@ -236,6 +236,7 @@ const MENU_CU = [{ ma: 'TPN', ten: 'Trà Phổ Nhĩ', nhom: 'tea', nhom_ten: 'Tr
   k('C9 menu.mon: chỉ đường "POS › Sản phẩm (ảnh, topping, ghi chú nhanh)"', !!DM['menu.mon'] && DM['menu.mon'].chiDuong === 'POS › Sản phẩm (ảnh, topping, ghi chú nhanh)', DM['menu.mon'] && DM['menu.mon'].chiDuong);
   k('C9 kiemDanhMuc sạch', ND.kiemDanhMuc(IDX.DANH_MUC).length === 0, ND.kiemDanhMuc(IDX.DANH_MUC).slice(0, 3).join(' | '));
 
+  k('C4 (KH-NHU-CAU-2) chữ mặc định món hết hàng ở giỏ = "Đã bán hết" (danh mục gio.hetHang)', /cG\('gio\.hetHang'[^\n]*'Đã bán hết'\)/.test(fs.readFileSync(path.join(GOC, 'src/noiDung/nd/menu.js'), 'utf8')));
   console.log('Phần 2 — App thật trong Chromium');
   let pw = null;
   if (process.env.KHONG_TRINH_DUYET === '1') console.log('  BỎ QUA: KHONG_TRINH_DUYET=1 — các ca trong trình duyệt không chạy ở đây');

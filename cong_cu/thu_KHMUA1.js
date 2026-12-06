@@ -151,6 +151,7 @@ const BG = { success: true, dong: [{ ma: 'TLB', so_luong: 2, don_gia: 27000, tha
   k('B7 vẽ QR trả tiền bằng thẻ thương hiệu TheQR (KH-SOHD-1); ManQR vẫn giữ VeQR cho mã thành viên', /export function VeQR/.test(doc('src/pages/ManQR.jsx')) && /<TheQR /.test(doc('src/pages/TheoDoiDon.jsx')) && !/VeQR/.test(doc('src/pages/TheoDoiDon.jsx')));
   k('C2 số gọi quán lấy ở noiDung/lienHe.js', /LIEN_HE/.test(doc('src/pages/TheoDoiDon.jsx')));
 
+  k('A3 (KH-NHU-CAU-2) chữ mặc định món hết hàng ở giỏ = "Đã bán hết" (danh mục gio.hetHang)', /cG\('gio\.hetHang'[^\n]*'Đã bán hết'\)/.test(fs.readFileSync(path.join(GOC, 'src/noiDung/nd/menu.js'), 'utf8')));
   console.log('Phần 2 — App thật trong Chromium');
   let pw = null;
   if (process.env.KHONG_TRINH_DUYET === '1') console.log('  BỎ QUA: KHONG_TRINH_DUYET=1 — các ca trong trình duyệt không chạy ở đây');
