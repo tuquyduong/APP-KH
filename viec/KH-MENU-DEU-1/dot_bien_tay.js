@@ -15,9 +15,9 @@ fs.symlinkSync(path.join(GOC, 'node_modules'), path.join(NHAP, 'node_modules'));
 
 const L = 'src/menuLoc.js', MN = 'src/pages/Menu.jsx', CSS = 'src/giaoDien/menu_deu.css';
 const DS = [
-  ['BV-BO-AN-NHOM-HET-HANG-O-MENU', [[MN, 'boNhomHetHang(tai.dl ? tai.dl.data : [])', '(tai.dl ? tai.dl.data : [])']]],
+  ['BV-BO-AN-NHOM-HET-HANG-O-MENU', [[MN, 'boNhomHetHang(dsDay)', 'dsDay']]],
   ['VS-AN-NHOM-NULL-LA-HET-HANG', [[L, 'm.con_hang !== false).map(khoaNhom)', 'm.con_hang === true).map(khoaNhom)']]],
-  ['VS-AN-NHOM-CHI-BO-MON-HET-HANG', [[L, 'return mang.filter((m) => conBan.has(khoaNhom(m)));', 'return mang.filter((m) => m.con_hang !== false);']]],
+  ['VS-AN-NHOM-CHI-BO-MON-HET-HANG', [[L, 'mang.filter((m) => conBan.has(khoaNhom(m))) : mang;', 'mang.filter((m) => m.con_hang !== false) : mang;']]],
   ['VS-NHU-CAU-LOC-TREN-DS-DA-BO-NHOM', [[MN, 'locTheoNhuCau(dsDay, nhuCau)', 'locTheoNhuCau(ds, nhuCau)']]],
   ['VS-GIO-VANG-LOC-TREN-DS-DA-BO-NHOM', [[MN, 'chonGv && !q ? dsDay : ds', 'ds']]],
   ['VS-CA-MENU-HET-HANG-AN-HET', [[L, 'return conBan.size ? mang.filter((m) => conBan.has(khoaNhom(m))) : mang;', 'return mang.filter((m) => conBan.has(khoaNhom(m)));']]],

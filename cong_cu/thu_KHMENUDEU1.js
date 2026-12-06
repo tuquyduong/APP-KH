@@ -54,7 +54,7 @@ const SVG = (r, c, mau) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0
     const ra = L.boNhomHetHang(ds);
     return [typeof L.boNhomHetHang === 'function' && ra.length === 4 && ra.every((m) => m.nhom !== 'b') && ra.includes(ds[1]), JSON.stringify(ra && ra.map && ra.map((m) => m.nhom))];
   });
-  await thu('A2 boNhomHetHang: con_hang null / thiếu = còn bán (chỉ === false mới là hết); nhóm một món bán giữ; không món → []', () => [typeof L.boNhomHetHang === 'function' && L.boNhomHetHang([{ nhom: 'x', nhom_ten: 'X' }]).length === 1 && L.boNhomHetHang([mon('x', null)]).length === 1 && L.boNhomHetHang([]).length === 0]);
+  await thu('A2 boNhomHetHang: con_hang null / thiếu = còn bán (chỉ === false mới là hết); nhóm một món bán giữ; không món → []', () => [typeof L.boNhomHetHang === 'function' && L.boNhomHetHang([{ nhom: 'x', nhom_ten: 'X' }]).length === 1 && L.boNhomHetHang([mon('x', null)]).length === 1 && L.boNhomHetHang([mon('x', null), mon('y', false)]).length === 1 && L.boNhomHetHang([mon('x', undefined), mon('y', false)]).length === 1 && L.boNhomHetHang([]).length === 0]);
   await thu('K5 boNhomHetHang: CẢ MENU hết hàng (không nhóm nào còn bán) → giữ nguyên hết (khách thấy món "Hết hàng", không bị "Chưa có món nào")', () => {
     const ds = [mon('x', false), mon('y', false), mon('y', false)];
     const ra = typeof L.boNhomHetHang === 'function' ? L.boNhomHetHang(ds) : null;
