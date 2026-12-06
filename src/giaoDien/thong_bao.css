@@ -5,4 +5,3 @@
 .tb-dong.dim .switch{ opacity:.55; } /* demo .notif-row.dim .switch */
 .tb-moi .hq-btns{ flex-wrap:wrap; }
 .tb-moi .hq-b.ghost{ background:#fff; color:var(--pink-dark); } /* demo .hq-b.ghost */
-.tb-moi > .ico{ flex-shrink:0; align-self:flex-start; margin-top:1px; }
