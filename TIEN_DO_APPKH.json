@@ -1,7 +1,7 @@
 {
   "he": "APP-KH",
   "tep_nay_thuoc_ve": "Kho App KH (tuquyduong/APP-KH · Cloudflare · tuquyduong.com) — dat o goc, ngang hang package.json",
-  "phien_ban_so": 100,
+  "phien_ban_so": 101,
   "cap_nhat": "2026-12-06",
   "cach_dung": "Nguon su that duy nhat ve tien do App KH. May khong ghi so: chu quan ghi bang script chat soan (kiem dung phien_ban_so truoc khi ghi). Viec phia POS ghi o TIEN_DO_POS.json kho POS.",
   "viec": [
@@ -1256,14 +1256,15 @@
       "ma": "KH-VI-2b",
       "loai": "Th",
       "model": "Sonnet",
-      "trang_thai": "dang_mo",
+      "trang_thai": "xong",
       "phu_thuoc": [
         "KH-VI-2"
       ],
       "ngay": "2026-12-04",
       "han": "2026-12-09",
       "ten": "Thanh toan + chi tiet don: dong \"Tra bang Qua chao mung -X\" (qua_chao_mung_dung_duoc, tra_qua_chao_mung) theo ban hen POS VI-QUA-2",
-      "ghi_chu": "04.12 MO (Sonnet), phieu o viec/KH-VI-2b/, ban hen thiet_ke/trao_doi/TRA_LOI_POS_04122026.md | BAT DAU SAU KH-VI-2 gop | 05.12 KH-VI-2 da gop -> mo may (main da gop vao nhanh) | 06.12 phieu ban 4: dong qua DUOI Tong cong, khong dau tru (POS khong tru qua vao tong)"
+      "ghi_chu": "04.12 MO (Sonnet), phieu o viec/KH-VI-2b/, ban hen thiet_ke/trao_doi/TRA_LOI_POS_04122026.md | BAT DAU SAU KH-VI-2 gop | 05.12 KH-VI-2 da gop -> mo may (main da gop vao nhanh) | 06.12 phieu ban 4: dong qua DUOI Tong cong, khong dau tru (POS khong tru qua vao tong) | 06.12 ban 4 (dong thong tin duoi Tong cong) chat gop vao main (gop-9)",
+      "ngay_xong": "2026-12-06"
     },
     {
       "ma": "KH-TAI-1",

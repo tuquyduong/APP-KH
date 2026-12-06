@@ -65,6 +65,8 @@
 - **04.12 19:30 — POS trả lời thư 04.12 (bản hẹn tên trường, `thiet_ke/trao_doi/TRA_LOI_POS_04122026.md`) → mở lô 2:** KH-GIAO-2 (Sonnet: `AHAMOVE_KHOA_SAI` + dòng "Mã Ahamove −X", phí giao vẫn là phí gốc, KHÔNG hiện mã) · KH-VI-2b (Sonnet: "Trả bằng Quà chào mừng −X" chỉ khi trả bằng tài khoản; bắt đầu sau KH-VI-2) · KH-QUA-1 (Opus, CHỜ DUYỆT KẾ HOẠCH: mua thẻ quà chỉ QR qua luồng đơn nạp, "Thẻ đã mua" + Chia sẻ link `/nhanqua?ma=`, nhập mã ở Ví; khách bấm Nhận mới gửi) · KH-GT-1 (Sonnet: ô "Mã giới thiệu" không bắt buộc ở bước Thông tin, link `/moi?ma=`; mã sai App không báo gì — POS không cho dò mã; mục "Mời bạn bè" chỉ khi `gioi_thieu.bat`) · KH-GOOGLE-1 (Sonnet: thẻ ở Tài khoản theo cửa v29). Cửa chưa vào hợp đồng → `DA_HEN_POS`; POS đổi tên phải báo bằng file. THONG-BAO-1 vẫn gộp tối CN 06 → KH-TB-WEB + KH-TB-1 mở sau đó.
 
 ## 06.12.2026
+- **06.12 — gộp KH-VI-2b bản 4** (gop-9, chat tự gộp, chat so ảnh lần cuối): Thanh toán (trả bằng tài khoản) có dòng "Trong đó trả bằng Quà chào mừng X" DƯỚI Tổng cộng, chữ thường,
+  không dấu −; Theo dõi đơn + Chi tiết đơn "Đã trả bằng Quà chào mừng X". Gộp với main: `ThanhToan.jsx` giữ `motDong` (KH-QUA-1), `nd/viTien.js` dùng `QCM` + nhóm mới `QD`.
 - **06.12 — gộp KH-ND-2b** (gop-8, chat tự gộp): video món + video hướng dẫn mở bằng lớp phủ toàn màn như demo. Chat trả lời 3 câu của máy: chép `## Bài thử cũ sửa`;
   CHẤP NHẬN đo hình học thay ảnh tô chỗ lệch (hai bên khác dữ liệu mẫu — chat đã so ảnh 390 demo ↔ App); chữ 130 % để chủ quán thử tay.
 - **Tên miền tuquyduong.com XONG (KH-CF-1, 06.12 12:10)** — chat POS làm Cloudflare (chủ quán đồng ý); POS đổi QR hoá đơn sang `tuquyduong.com/tai?ma={ma}`.
