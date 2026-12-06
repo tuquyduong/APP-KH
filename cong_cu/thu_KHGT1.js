@@ -175,6 +175,7 @@ async function trinhDuyet(pw) {
     await t.waitForSelector('#login #ten'); await t.fill('#login #ten', 'Linh');
     await t.locator('#login .xh').first().click();
     if (ma !== undefined) await t.fill('#login #ma-gioi-thieu', ma);
+    await t.locator('#login label.dy-o input').check(); // KH-IOS-WEB-2 bản 2: bước Thông tin có thêm ô đồng ý Chính sách (không đánh sẵn)
     await t.locator('#login .checkout-btn', { hasText: 'Hoàn tất' }).click();
   };
   const bamChia = async (t) => { await t.locator('#referral .ref-share button').first().click(); await t.waitForTimeout(150); };

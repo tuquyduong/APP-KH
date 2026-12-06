@@ -24,7 +24,11 @@ const DS = [
   ['VS-HOAN-TAT-KHONG-CAN-DONG-Y', [[LD, "!!xungHo && dongY === true;", "!!xungHo;"]]],
   ['BV-GUI-DONG-Y-LUON-KE-CA-KHI-KHONG', [[LD, 'if (dongY === true) t.dong_y_chinh_sach = PHIEN_BAN_CHINH_SACH;', 't.dong_y_chinh_sach = dongY === true ? PHIEN_BAN_CHINH_SACH : null;']]],
   ['VS-GUI-DONG-Y-DANG-CHUOI', [[LD, 'if (dongY === true) t.dong_y_chinh_sach = PHIEN_BAN_CHINH_SACH;', 'if (dongY === true) t.dong_y_chinh_sach = String(PHIEN_BAN_CHINH_SACH);']]],
-  ['VS-GUI-DONG-Y-CA-O-BUOC-MA', [[DN, "buoc === 'thongtin' ? truongThem(xungHo, diaChi, dongY) : undefined", 'truongThem(xungHo, diaChi, dongY)']]],
+  ['VS-GUI-DONG-Y-CA-O-BUOC-MA', [[DN, "buoc === 'thongtin' ? truongThem(xungHo, diaChi, ndHien('hien.dn.gt') ? maGt : '', dongY) : undefined", "truongThem(xungHo, diaChi, ndHien('hien.dn.gt') ? maGt : '', dongY)"]]],
+  // Bản 2 (gộp main: ô Mã giới thiệu KH-GT-1 + ô đồng ý cùng bước; DONG-Y-1 đã ở hợp đồng v39)
+  ['VS-DONG-Y-DE-MAT-MA-GIOI-THIEU', [[LD, 'if (gt) t.ma_gioi_thieu = gt;', 'if (gt && dongY !== true) t.ma_gioi_thieu = gt;']]],
+  ['BV-DANG-KY-KHONG-TRUYEN-DONG-Y', [[DN, "ndHien('hien.dn.gt') ? maGt : '', dongY)", "ndHien('hien.dn.gt') ? maGt : '')"]]],
+  ['VS-DONG-Y-1-VAN-LA-HEN', [['src/kiemKhop/canTuPos.js', "cua: 'POST /toi/dong-y', token: true, truong: [], khi: S, co: true", "cua: 'POST /toi/dong-y', token: true, truong: [], khi: S, co: false"]]],
   // C3 — khi nào hỏi khách cũ
   ['VS-HOI-KHI-VANG-KHOA', [[CS, 'return v === null || (typeof v', 'return v == null || (typeof v']]],
   ['BV-NULL-KHONG-HOI', [[CS, 'return v === null || (typeof v', 'return (typeof v']]],
@@ -65,6 +69,8 @@ const TRINH_DUYET = [
   ['VS-404-CHI-TINH-JSON', [[XT, 'tamDong: e.status === 404,', "tamDong: e.status === 404 && e.code === 'KHONG_TIM_THAY',"]], 'xoa-tk-404-trang'],
   ['VS-CSS-CANH-GIUA-CAT-MAT-TIEU-DE', [[CSS, '.dy-man::before, .dy-man::after, .xtk-xong::before, .xtk-xong::after{ content:""; margin:auto; }', '.dy-man, .xtk-xong{ justify-content:center; }']], 'man-dong-y-man-thap'],
   ['BV-QUAY-LAI-GIU-O-DONG-Y-TRINH-DUYET', [[DN, 'datConLai(0); datDongY(false); };', 'datConLai(0); };']], 'dang-ky-doi-so'],
+  ['BV-DANG-KY-BO-MA-GIOI-THIEU-KHI-DONG-Y', [[LD, 'if (gt) t.ma_gioi_thieu = gt;', '']], 'dang-ky-ma-gioi-thieu-va-dong-y'],
+  ['VS-DANG-KY-GUI-KHI-CHUA-DONG-Y', [[DN, 'const hoanTatDuoc = duDieuKienHoanTat({ ten, xungHo, dongY });', 'const hoanTatDuoc = duDieuKienHoanTat({ ten, xungHo });']], 'dang-ky-ma-gioi-thieu-va-dong-y'],
   ['VS-HOTRO-DIA-CHI-KHONG-THANH-LINK-BAN-DO', [[HT, 'linkBanDo(', 'linkBanDoSai(']], 'ho-tro-mac-dinh-390'],
 ];
 
