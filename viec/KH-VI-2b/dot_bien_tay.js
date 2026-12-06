@@ -31,7 +31,7 @@ const DS = [
   ['BV-BO-DONG-O-THEO-DOI-DON', [[TD, 'don.traQua > 0 && ndHien', 'false && ndHien']]],
   ['BV-BO-DONG-O-THANH-TOAN', [[GH, 'hienQua && bg.quaDung > 0 && ndHien', 'false && ndHien']]],
   // bản 4: dòng quà phải nằm NGAY DƯỚI Tổng cộng → đột biến dời nó LÊN TRÊN Tổng cộng (bản 3 cũ) phải đỏ
-  ['VS-DONG-QUA-SAU-TONG-CONG', [[GH, 'hienQua && bg.quaDung > 0 && ndHien', 'false && ndHien'], ['          <div className="summary-row total">', '          {hienQua && bg.quaDung > 0 && <div className="summary-row"><Chu k="tt.qua.tra" /><span>{dinhDangGia(bg.quaDung)}</span></div>}\n          <div className="summary-row total">']]],
+  ['VS-DONG-QUA-SAU-TONG-CONG', [[GH, 'hienQua && bg.quaDung > 0 && ndHien', 'false && ndHien'], [GH, '          <div className="summary-row total">','          {hienQua && bg.quaDung > 0 && <div className="summary-row"><Chu k="tt.qua.tra" /><span>{dinhDangGia(bg.quaDung)}</span></div>}\n          <div className="summary-row total">']]],
   ['VS-DONG-QUA-LA-DONG-GIAM', [[GH, '<div className="summary-row"><Chu k="tt.qua.tra" />', '<div className="summary-row discount"><Chu k="tt.qua.tra" />']]],
   ['VS-DAU-TRU-O-THEO-DOI-DON', [[TD, '>{dinhDangGia(don.traQua)}', '>−{dinhDangGia(don.traQua)}']]],
   ['VS-DAU-TRU-O-CHI-TIET-DON', [[DJ, '>{dinhDangGia(so)}', '>−{dinhDangGia(so)}']]],
