@@ -24,6 +24,9 @@
      (`npm test` 92 đạt · 1 hỏng, ca `don_qua_chao_mung`) → ĐÃ GỠ mục, `src/kiemKhop/canTuPos.js` về đúng bản gốc.
    Muốn làm A4: chủ quán thêm `## Bài thử cũ sửa` vào phiếu cho `thu_KHMUA1b.js` (thêm 'VI-QUA-2' vào danh sách ngoại lệ) và `thu_KHKHOP1.js` (cho phép mục POST có `truong`), hoặc bỏ A4.
 
+3. **`tong` của `POST /gio/bao-gia` đã trừ `qua_chao_mung_dung_duoc` hay chưa (khi trả bằng tài khoản)?** Phiếu bản 3 nói đã trừ; hợp đồng / thư POS không ghi (xem Phát hiện — dòng "Số `tong` có đã trừ quà chưa"). Việc ĐÃ làm đúng phiếu (dòng trong bảng tiền,
+   kiểu dòng giảm, App không trừ). Nếu thực tế `tong` CHƯA trừ: bảng sẽ "Tiền hàng 60.000, Quà −20.000, Tổng cộng 60.000" (không cộng ra) → cần chat POS chốt: (a) POS trả thêm số phải trả sau quà, hoặc (b) đổi kiểu dòng quà thành dòng thông tin (không dấu trừ, ngoài tổng). Chủ quán / chat App KH chốt khi thử tay K4 với POS thật; máy KHÔNG đoán.
+
 ## Phát hiện (ngoài phạm vi, không sửa)
 - Nút trả ở Thanh toán (`tt.nut.vi` "Trừ ví {tong}", `src/pages/ThanhToan.jsx:221`) hiện nguyên `tong`; khi POS trừ quà, số thật rút từ ví ít hơn `tong` (quà trừ trước). Dòng quà mới nói rõ phần
   quà, nhưng chữ nút có thể gây hiểu nhầm — chủ quán / POS chốt cách POS trả "số trừ ví" để App đổi chữ nút (App không tự tính, K3).
@@ -31,9 +34,12 @@
 - **Số `tra_qua_chao_mung` của `POST /don` không màn nào vẽ** (phiếu mục 2 viết "xác nhận đơn": sau khi đặt, `ThanhToan.jsx` `xong(don)` chuyển thẳng sang Theo dõi đơn, màn này đọc `GET /don/:ma` qua `docDon`).
   `docDatDon().traQua` (`src/datDon.js:98`) chỉ có để đủ A1 và để bài thử canh "kiểu lạ → 0"; không có dòng nào của App dùng nó. Bản 2 cũng dặn vi_qr lúc đặt luôn 0 nên không mất gì.
   Chủ quán muốn bỏ trường này cùng ca thử thì gỡ ở việc sau.
-- (Bản 3: hết) Dòng quà nay nằm trong `BangTien` và đọc `bg.quaDung` của đúng báo giá bảng đang vẽ (kể cả báo giá cũ MỜ khi tính lại) → không còn nhảy bố cục.
-- Số mẫu của POS giả trong bài thử: `tam_tinh` 60.000 = `tong` 60.000 và quà 20.000 → trên ảnh dòng "−20.000đ" không cộng ra "Tổng cộng" theo kiểu số học (đúng phiếu: App KHÔNG trừ; POS đã trừ quà trong `tong`
-  khi trả bằng tài khoản). Với POS thật số liệu tự cộng đúng — thử tay K4 cần xem một đơn thật.
+- (Bản 3, soát vòng 3) Dòng quà nằm trong `BangTien`, số lấy từ `bg.quaDung` của bảng đang vẽ (kể cả báo giá cũ MỜ khi tính lại); điều kiện hiện `traBangTaiKhoan(dungVi, soDu)` KHÔNG đọc báo giá
+  (bản đầu dùng `cachTra`, mà `cachTra` về 'qr' lúc `bg` = null → dòng quà biến rồi hiện lại — soát vòng 3 bắt). Hành vi "đang tính lại" không dựng được trong bản dựng thử (đổi giỏ / mã chỉ ở màn khác) → chỉ khoá bằng ca đọc nguồn + hàm thuần (CHƯA KIỂM bằng trình duyệt).
+- **Số `tong` có đã trừ quà chưa — chưa có căn cứ trong hợp đồng:** phiếu bản 3 viết "POS đã trừ quà trong `tong` khi trả bằng tài khoản", nhưng `thiet_ke/HOP_DONG_API_KH.md:107` chỉ nói POS trừ quà TRƯỚC khi trả bằng tài khoản,
+  `trao_doi/TRA_LOI_POS_04122026.md:7` + `DINH_CHINH_POS_GUI_APPKH_05122026.md:12` chỉ nói `qua_chao_mung_dung_duoc` là số quà "SẼ trừ nếu trả bằng tài khoản", và `thanBaoGia` (`src/datDon.js:40-47`) không gửi `cach_tra` nên `tong` của báo giá không thể đổi theo cách trả.
+  Với POS giả (tong 60.000 = tam_tinh 60.000, quà 20.000) ảnh cho "Tiền hàng 60.000 / Trả bằng Quà −20.000 / Tổng cộng 60.000" — không cộng ra. App KHÔNG trừ (đúng phiếu, bài thử khoá `tong` không đổi) → ghi `## Câu hỏi` 3.
+- Hai đoạn Phát hiện đầu của mục này (nút "Trừ ví {tong}") và đoạn trên là CÙNG một câu hỏi: nếu `tong` chưa trừ quà thì nút "Trừ ví 60.000đ" đúng là số tiền hoá đơn nhưng số rút ví thật ít hơn.
 - Điều kiện vẽ dòng quà ở Thanh toán không loại `cheDoThe`: trang mua thẻ luôn `cachTra = 'qr'` (`dungViCho`) nên không vẽ; nếu POS sau này cho trả thẻ bằng tài khoản thì dòng tự hiện đúng số POS trả (đơn thẻ / nạp POS hiện hẹn trả 0 — App không tự đoán loại đơn).
 - Ở Theo dõi đơn dòng quà nằm SAU nhánh chào mừng / Đã nạp / tờ hoá đơn POS: nếu POS in dòng quà ngay trong `hoa_don[]` thì App vẽ trùng — chưa có căn cứ (bản hẹn không nói); bài thử khoá cả hai cách (có / không tờ hoá đơn).
 

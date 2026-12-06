@@ -6,7 +6,8 @@
 //   "SÓT"                = xanh cả hai → bài thử phải sửa
 // Đối chứng (không đột biến) phải XANH ở cả hai chế độ. Bản sao trong thư mục nháp; kho không bị sửa.
 // Một đột biến có thể sửa nhiều chỗ: [tên, [[tệp, từ, thành], …]]. `--chi-cong` chỉ chạy chế độ cổng (nhanh, không đo Chromium).
-// Chạy: node viec/KH-VI-2b/dot_bien_tay.js [--chi-cong] → dòng cuối "BẮT Ở CỔNG n · CHỈ BẮT Ở CHROMIUM m · SÓT k"; kết quả lưu ở ket_qua_dot_bien.txt.
+// `--ca-hai`: đột biến đã bắt ở cổng còn được đo thêm bằng Chromium (cho biết ca HÀNH VI có bắt không, hay chỉ ca đọc nguồn).
+// Chạy: node viec/KH-VI-2b/dot_bien_tay.js [--chi-cong] [--ca-hai] → dòng cuối "BẮT Ở CỔNG n · CHỈ BẮT Ở CHROMIUM m · SÓT k"; kết quả lưu ở ket_qua_dot_bien.txt.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -75,7 +76,12 @@ let cong = 0, chiTd = 0, sot = (dcCong.status === 0 ? 0 : 1) + (dcTd && dcTd.sta
 for (const [ten, sua] of DS) {
   const a = vaChay(ten, sua, false);
   if (!a) { console.log(`? KHÔNG TÌM THẤY CHỖ VÁ ${ten}`); sot++; continue; }
-  if (a.status !== 0) { cong++; console.log(`✓ BẮT Ở CỔNG         ${ten}  (${dongCuoi(a)})`); continue; }
+  if (a.status !== 0) {
+    cong++;
+    // --ca-hai: đo THÊM bằng Chromium cho đột biến đã bắt ở cổng → biết ca hành vi (không chỉ đọc nguồn) có bắt được không
+    const them = process.argv.includes('--ca-hai') ? (() => { const c = vaChay(ten, sua, true); return c && c.status !== 0 ? `  · Chromium cũng bắt: ${dongCuoi(c)}` : '  · Chromium KHÔNG bắt (chỉ bắt bằng đọc nguồn)'; })() : '';
+    console.log(`✓ BẮT Ở CỔNG         ${ten}  (${dongCuoi(a)})${them}`); continue;
+  }
   if (chiCong) { chiTd++; console.log(`· xanh ở cổng (chưa đo Chromium) ${ten}`); continue; }
   const b = vaChay(ten, sua, true);
   if (b && b.status !== 0) { chiTd++; console.log(`✓ CHỈ BẮT Ở CHROMIUM ${ten}  (${dongCuoi(b)})`); } else { sot++; console.log(`✗ SÓT                ${ten}  (${b ? dongCuoi(b) : '?'})`); }
