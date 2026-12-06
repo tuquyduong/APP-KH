@@ -18,6 +18,11 @@ KH-VI-2b — bằng chứng ĐỎ trên code gốc (commit 5a30779, chưa sửa 
   Sau khi làm bản 3:  KHONG_TRINH_DUYET=1: 19 đạt · 0 hỏng · Chromium: 105 đạt · 0 hỏng
   (số ca của bài với KHONG_TRINH_DUYET=1 đổi 18 → 19 vì thêm 1 ca đọc nguồn)
 
+== Soát vòng 3 (hienQua không đọc báo giá `traBangTaiKhoan`; ca Giỏ hàng; manNhom gắn Giỏ hàng) ==
+  Đỏ trên code trước vòng 3 (commit f34a4fe...f9e0e98, cùng bài mới): hàm `traBangTaiKhoan` chưa có → ca A2 traBangTaiKhoan + ca đọc nguồn hienQua hỏng; `thu_KHADMIN2` C1(e) đỏ (GioHang.jsx [giohang] thiếu nhóm "Quà chào mừng ở đơn")
+  (đột biến `VS-GIO-HANG-MAC-DINH-HIEN-QUA` trên code cũ: SÓT 105 đạt · 0 hỏng — bằng chứng thiếu ca hành vi Giỏ hàng trước khi thêm).
+  Sau vòng 3:  KHONG_TRINH_DUYET=1: 20 đạt · 0 hỏng · Chromium: 108 đạt · 0 hỏng · thu_KHADMIN2 75 đạt · 0 hỏng · --day-du 96 đạt · 0 hỏng
+
 (A4 canTuPos không làm: thu_KHMUA1b A2 chặn — xem trang_thai.md › Câu hỏi 2.)
 
-SỐ CA thu_KHVI2b: 19
+SỐ CA thu_KHVI2b: 20

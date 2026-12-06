@@ -21,10 +21,11 @@
 ✓ BẮT Ở CỔNG         VS-BAO-GIA-DOC-TRUONG-SAI-TEN  (19 đạt · 1 hỏng)
 ✓ BẮT Ở CỔNG         VS-CHI-TIET-CHEP-QUY-TAC  (19 đạt · 1 hỏng)
 ✓ BẮT Ở CỔNG         BV-KHONG-GAN-MAN-NHOM-DON  (19 đạt · 1 hỏng)
+✓ BẮT Ở CỔNG         BV-KHONG-GAN-MAN-NHOM-GIOHANG  (19 đạt · 1 hỏng)
 ✓ BẮT Ở CỔNG         BV-KHONG-CO-KHOA-HIEN  (17 đạt · 3 hỏng)
 ✓ CHỈ BẮT Ở CHROMIUM VS-HIEN-THEO-BAO-GIA-DON  (99 đạt · 9 hỏng)
 ✓ CHỈ BẮT Ở CHROMIUM BV-BO-TO-HOA-DON-O-THEO-DOI-DON  (106 đạt · 2 hỏng)
 ✓ CHỈ BẮT Ở CHROMIUM BV-BO-TO-HOA-DON-O-CHI-TIET-DON  (106 đạt · 2 hỏng)
 ✓ CHỈ BẮT Ở CHROMIUM VS-HIEN-DAU-CONG  (107 đạt · 1 hỏng)
 ✓ CHỈ BẮT Ở CHROMIUM VS-LAY-SO-BAO-GIA-VE-DON  (107 đạt · 1 hỏng)
-BẮT Ở CỔNG 19 · CHỈ BẮT Ở CHROMIUM 8 · SÓT 0
+BẮT Ở CỔNG 20 · CHỈ BẮT Ở CHROMIUM 8 · SÓT 0
