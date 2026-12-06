@@ -106,9 +106,14 @@ if (require.main === module) (async () => {
 
   // ── C2 / C1 luồng đăng ký ──
   await thu('C2 truongThem: đã đồng ý → dong_y_chinh_sach là SỐ 1 (kiểu number); chưa / không truyền → BỎ HẲN trường (không null, không chuỗi)', () => {
-    const co = L.truongThem('chi', '12 Phố X', true), khong = L.truongThem('chi', '', false), macDinh = L.truongThem('chi', '');
+    const co = L.truongThem('chi', '12 Phố X', '', true), khong = L.truongThem('chi', '', '', false), macDinh = L.truongThem('chi', '');
     return [co.dong_y_chinh_sach === 1 && typeof co.dong_y_chinh_sach === 'number' && co.xung_ho === 'chi' && co.dia_chi === '12 Phố X'
       && !('dong_y_chinh_sach' in khong) && !('dong_y_chinh_sach' in macDinh) && !Object.values({ ...co, ...khong, ...macDinh }).includes(null), JSON.stringify([co, khong, macDinh])];
+  });
+  await thu('C2 bản 2 truongThem(xungHo, diaChi, maGioiThieu, dongY): mã giới thiệu VÀ đồng ý cùng đi, đúng kiểu; thiếu cái nào thì bỏ HẲN trường đó', () => {
+    const ca = L.truongThem('chi', '', ' ab12 ', true), chiMa = L.truongThem('chi', '', 'ab12', false), chiDy = L.truongThem('chi', '', '  ', true);
+    return [ca.ma_gioi_thieu === 'AB12' && ca.dong_y_chinh_sach === 1 && typeof ca.dong_y_chinh_sach === 'number'
+      && chiMa.ma_gioi_thieu === 'AB12' && !('dong_y_chinh_sach' in chiMa) && chiDy.dong_y_chinh_sach === 1 && !('ma_gioi_thieu' in chiDy), JSON.stringify([ca, chiMa, chiDy])];
   });
   await thu('C1 duDieuKienHoanTat: chưa đánh ô đồng ý → KHÔNG; đánh + đủ tên, xưng hô → có; thiếu tên / xưng hô → không; chỗ gọi cũ (2 đối số) giữ nghĩa', () => {
     const f = L.duDieuKienHoanTat;
@@ -116,7 +121,8 @@ if (require.main === module) (async () => {
       && f({ ten: 'Linh', xungHo: '', dongY: true }) === false && f({ ten: 'Linh', xungHo: 'chi' }) === true && f({ ten: 'Linh', xungHo: 'chi', dongY: 'true' }) === false];
   });
   const dn = doc('src/pages/DangNhap.jsx');
-  k('C1 DangNhap.jsx: ô đồng ý KHÔNG đánh sẵn (useState(false)), chỉ ở bước thongtin; truongThem nhận cờ; xacMinh bước ma không gửi trường', /const \[dongY, datDongY\] = useState\(false\)/.test(dn) && /truongThem\(xungHo, diaChi, dongY\)/.test(dn) && /buoc === 'thongtin' \? truongThem\(/.test(dn) && /type="checkbox" checked=\{dongY\}/.test(dn));
+  k('C1 DangNhap.jsx: ô đồng ý KHÔNG đánh sẵn (useState(false)), chỉ ở bước thongtin; truongThem nhận cờ; xacMinh bước ma không gửi trường', /const \[dongY, datDongY\] = useState\(false\)/.test(dn) && /truongThem\(xungHo, diaChi, ndHien\('hien\.dn\.gt'\) \? maGt : '', dongY\)/.test(dn) && /buoc === 'thongtin' \? truongThem\(/.test(dn) && /type="checkbox" checked=\{dongY\}/.test(dn));
+  k('C1 bản 2 bước "Thông tin của bạn": thứ tự Tên → Xưng hô → Địa chỉ → Mã giới thiệu → ô đồng ý → nút Hoàn tất', ['id="ten"', 'dn.tt.xh', 'id="dia-chi"', 'id="ma-gioi-thieu"', 'className="dy-o"', "ndDau('dn.tt.nut')"].map((x) => dn.indexOf(x)).every((v, i, a) => v > 0 && (i === 0 || v > a[i - 1])));
   k('C1 DangNhap.jsx: bảng nổi chính sách (BangChinhSach) KHÔNG rời màn — không điều hướng (location / history / di / thay), không đánh dấu khi đóng; bấm chữ chính sách chỉ mở bảng', /<BangChinhSach dong=\{\(\) => datDocCs\(false\)\} \/>/.test(dn) && /className="dy-lk" onClick=\{\(e\) => \{ e\.preventDefault\(\); datDocCs\(true\); \}\}/.test(dn) && !/location|history\.|\bdi\(|\bthay\(|taoDuongDan\('chinhsach'/.test(dn.replace(/taoDuongDan\('(?!chinhsach)[^)]*\)/g, '')) && !/datDongY\(true\)/.test(dn));
   k('C1 veBuoc1 (đổi số / quay lại) đặt lại ô đồng ý — người khác có thể ngồi trước máy', /const veBuoc1 = \(\) => \{[^}]*datDongY\(false\)/.test(dn));
 
@@ -151,9 +157,9 @@ if (require.main === module) (async () => {
   k("D1 api.js: ba cửa viết thẳng goi('GET','/toi/truoc-khi-xoa'), goi('POST','/toi/xoa-tai-khoan', …), goi('POST','/toi/dong-y', …)", /layTruocKhiXoa = \(\) => goi\('GET', '\/toi\/truoc-khi-xoa'\)/.test(api) && /xoaTaiKhoan = \(than\) => goi\('POST', '\/toi\/xoa-tai-khoan', than\)/.test(api) && /dongYChinhSach = \(phienBan\) => goi\('POST', '\/toi\/dong-y', \{ phien_ban: phienBan \}\)/.test(api));
   k('D1 api.js: không thêm lối fetch (vẫn đúng 2 chỗ); xacMinh giữ chữ ký (sdt, ma, ten, them)', (api.match(/\bfetch\(/g) || []).length === 2 && /xacMinh = \(sdt, ma, ten, them\) => goi\('POST', '\/dang-nhap\/xac-minh', \{ sdt, ma, ten, \.\.\.them \}\)/.test(api));
   const cuaCtp = (c) => CTP.CAN_TU_POS.find((x) => x.cua === c);
-  k('D2 canTuPos: 3 cửa mới co:false (XOA-TK-1 ×2, DONG-Y-1) + trường khach.dong_y_phien_ban của GET /toi (moi:true, DONG-Y-1, co:false)',
-    ['GET /toi/truoc-khi-xoa', 'POST /toi/xoa-tai-khoan'].every((c) => cuaCtp(c) && cuaCtp(c).co === false && cuaCtp(c).viec_pos === 'XOA-TK-1' && cuaCtp(c).token === true) && cuaCtp('POST /toi/dong-y').co === false && cuaCtp('POST /toi/dong-y').viec_pos === 'DONG-Y-1'
-    && CTP.CAN_TU_POS.some((x) => x.cua === 'GET /toi' && x.truong.includes('khach.dong_y_phien_ban') && x.moi === true && x.viec_pos === 'DONG-Y-1' && x.co === false));
+  k('D2 canTuPos: 2 cửa XOA-TK-1 co:false (còn hẹn) · POST /toi/dong-y + trường khach.dong_y_phien_ban của GET /toi (moi:true) DONG-Y-1 co:true (hợp đồng v39)',
+    ['GET /toi/truoc-khi-xoa', 'POST /toi/xoa-tai-khoan'].every((c) => cuaCtp(c) && cuaCtp(c).co === false && cuaCtp(c).viec_pos === 'XOA-TK-1' && cuaCtp(c).token === true) && cuaCtp('POST /toi/dong-y').co === true && cuaCtp('POST /toi/dong-y').viec_pos === 'DONG-Y-1'
+    && CTP.CAN_TU_POS.some((x) => x.cua === 'GET /toi' && x.truong.includes('khach.dong_y_phien_ban') && x.moi === true && x.viec_pos === 'DONG-Y-1' && x.co === true));
   await thu('B5 mã lỗi mới: POS không kèm lời → câu danh mục riêng (không câu chung); có lời → nguyên lời POS', () => {
     const chung = ND.nd('loi.chung');
     const sai = ['XAC_NHAN_SAI', 'CON_DON_DANG_LAM', 'TK_GIA_DINH', 'CHUA_DONG_Y'].filter((c) => { const x = DD.loiTheoCode(c, ''); return !x || x === chung || x !== ND.nd(`loi.${c}`); });
@@ -186,7 +192,7 @@ if (require.main === module) (async () => {
   k('D4 kiểu văn bản pháp lý: thân 15px · dòng 1,65 · đậm 600 · căn đều · ngày hiệu lực căn phải · phu căn giữa nghiêng · h1 căn giữa · mo thụt đầu dòng', /\.csrt-van\{[^}]*font-size:15px; line-height:1\.65; font-weight:600/.test(css) && /\.csrt-p, \.csrt-mo\{[^}]*text-align:justify/.test(css) && /\.csrt-hieuLuc\{[^}]*text-align:right/.test(css) && /\.csrt-phu\{[^}]*text-align:center; font-style:italic/.test(css) && /\.csrt-h1\{[^}]*text-align:center/.test(css) && /\.csrt-mo\{[^}]*text-indent/.test(css) && /\.csrt-van\{[^}]*max-width:70ch/.test(css) && !/font-family/.test(css));
   const nguonCam = TEP.map(docTho).join('\n');
   k('Cấm: không console.log, không ghi kho máy (setItem) ở các tệp mới, không lưu mật khẩu / mã', !/console\.log/.test(nguonCam) && !/setItem/.test(['src/chinhSach.js', 'src/pages/ChinhSach.jsx', 'src/pages/XoaTaiKhoan.jsx', 'src/components/ManDongY.jsx'].map(docTho).join('\n')));
-  k('Cấm: KHÔNG thêm apple-app-site-association; không đụng src/luuMay.js (việc KH-IOS-WEB-3)', !fs.existsSync(path.join(GOC, 'public/apple-app-site-association')) && !fs.existsSync(path.join(GOC, 'public/.well-known/apple-app-site-association')));
+  k('Cấm: việc này KHÔNG thêm apple-app-site-association (tệp ở .well-known là của KH-AASA-1, đi cùng bài thu_KHAASA1); src/luuMay.js không mang gì của việc này (KH-IOS-WEB-3)', !fs.existsSync(path.join(GOC, 'public/apple-app-site-association')) && (!fs.existsSync(path.join(GOC, 'public/.well-known/apple-app-site-association')) || fs.existsSync(path.join(GOC, 'cong_cu/thu_KHAASA1.js'))) && !/dong_?y|xoaTaiKhoan|chinhSach/i.test(docTho('src/luuMay.js')));
 
   console.log('Phần 2 — App thật trong Chromium');
   let pw = null;
@@ -345,6 +351,26 @@ async function trinhDuyet(pw) {
     await t.locator('#login .checkout-btn', { hasText: 'Hoàn tất' }).click({ force: true, timeout: 800 }).catch(() => {}); // nút mờ — bấm cưỡng bức cũng không gửi
     await t.waitForTimeout(300);
     k('C1 chưa đánh ô mà ép bấm Hoàn tất → KHÔNG gửi xac-minh lần hai (không tạo tài khoản khi chưa đồng ý)', goiCua(M, '/dang-nhap/xac-minh').length === 1, String(goiCua(M, '/dang-nhap/xac-minh').length));
+  });
+  // ── Bản 2: ô Mã giới thiệu (KH-GT-1, main) + ô đồng ý cùng một bước ──
+  them('dang-ky-ma-gioi-thieu-va-dong-y', { dn: false, rong: 390 }, { moi: true, coMk: false }, async ({ t, M }) => {
+    await mo(t, '/dangnhap');
+    await t.waitForSelector('#login #sdt'); await t.fill('#login #sdt', SDT);
+    await quaMa(t);
+    await t.waitForSelector('#login #ten');
+    const thuTu = await t.evaluate(() => ['#ten', '#dia-chi', '#ma-gioi-thieu', 'label.dy-o', '.checkout-btn'].map((s) => { const e = document.querySelector('#login ' + s); return e ? e.getBoundingClientRect().top : -1; }));
+    k('Bản 2 bước "Thông tin của bạn" có CẢ ô Mã giới thiệu và ô đồng ý, xếp Tên → Địa chỉ → Mã giới thiệu → ô đồng ý → nút', thuTu.every((v, i, a) => v >= 0 && (i === 0 || v > a[i - 1])), JSON.stringify(thuTu));
+    await t.fill('#login #ten', 'Linh'); await t.locator('#login .xh', { hasText: 'chị' }).click(); await t.fill('#login #ma-gioi-thieu', ' ab12 ');
+    const hoanTat = t.locator('#login .checkout-btn', { hasText: 'Hoàn tất' });
+    k('Bản 2 có mã giới thiệu mà chưa đánh ô đồng ý → nút Hoàn tất vẫn khoá', await hoanTat.isDisabled());
+    await hoanTat.click({ force: true, timeout: 800 }).catch(() => {});
+    await t.waitForTimeout(300);
+    k('Bản 2 chưa đánh ô mà ép bấm → KHÔNG gửi xac-minh lần hai (không gửi dong_y_chinh_sach)', goiCua(M, '/dang-nhap/xac-minh').length === 1);
+    await t.locator('#login label.dy-o input[type=checkbox]').check();
+    await hoanTat.click();
+    await doi(t, async () => goiCua(M, '/dang-nhap/xac-minh').length >= 2);
+    const b = (goiCua(M, '/dang-nhap/xac-minh')[1] || {}).than || {};
+    k('Bản 2 thân xac-minh có ĐỦ ma_gioi_thieu = "AB12" (chuỗi đã chuẩn hoá) và dong_y_chinh_sach = 1 (SỐ)', b.ma_gioi_thieu === 'AB12' && b.dong_y_chinh_sach === 1 && typeof b.dong_y_chinh_sach === 'number' && b.ten === 'Linh' && b.xung_ho === 'chi', JSON.stringify(b));
   });
 
   // ── A3 / A4: trang Chính sách ──
