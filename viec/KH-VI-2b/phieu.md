@@ -60,3 +60,20 @@ Bắt đầu SAU KH-VI-2 gộp (chat báo).
 - Câu 1: dòng "Trả bằng Quà chào mừng −X" nằm TRONG bảng tiền, ngay TRÊN dòng "Tổng cộng" (cùng kiểu các dòng giảm) — đã thêm `src/pages/GioHang.jsx` vào Phạm vi: thêm tham số `dongQua` cho `BangTien` (~4 dòng). BỎ thẻ `.card.bang-tien` riêng bên dưới. "Dòng tổng phải trả từ tài khoản" = "Tổng cộng" (POS đã trừ quà trong `tong` khi trả bằng tài khoản — App KHÔNG trừ thêm).
 - Câu 2: BỎ A4 (không ghi `canTuPos.js` cho hai trường này) — chat thêm khi chép hợp đồng POS có VI-QUA-2. Không sửa `thu_KHKHOP1.js`, `thu_KHMUA1b.js`.
 Làm tiếp: `/lam-viec KH-VI-2b tiep`.
+
+## Bản 4 (chat App KH, 06.12.2026 11:45 — trả lời Câu hỏi 3 của máy; chủ quán giao chat duyệt thay)
+**Câu 3 — POS KHÔNG trừ quà vào `tong`.** Chat đã đọc code POS (`server/utils/donApp.js` dòng 261–264, 305: `tong: ct.total`, `qua_chao_mung_dung_duoc =
+quaDungDuoc(…, ct.total)`) và hợp đồng "Ghi chú v34" (`thiet_ke/HOP_DONG_API_KH.md` bản POS dòng 138–139: quà = nhỏ hơn của quà còn hạn và PHẦN TÀI KHOẢN
+SẼ GIỮ = nhỏ hơn của số dư khả dụng và `tong`). Quà là MỘT PHẦN của tiền trả bằng tài khoản, KHÔNG phải khoản giảm. Bản 3 (dòng "−X" TRÊN Tổng cộng) là sai
+của chat → bảng không cộng ra.
+
+### Sửa (thay Câu 1 của bản 3)
+1. Thanh toán: dòng quà dời xuống **NGAY DƯỚI "Tổng cộng"**, là dòng THÔNG TIN: **không dấu −, không lớp `discount`**, chữ thường cỡ dòng phụ:
+   "Trong đó trả bằng Quà chào mừng  20.000đ". Điều kiện hiện giữ nguyên (trả bằng tài khoản + `quaDung > 0` + `hien.don.qua`). `tong` vẫn không đổi.
+2. `src/noiDung/nd/viTien.js`: `tt.qua.tra` macDinh → `Trong đó trả bằng Quà chào mừng`; tên mục → "Thanh toán, trả bằng tài khoản: dòng dưới Tổng cộng —
+   phần tài khoản trả bằng quà (số tiền hiện sau chữ này)".
+3. Theo dõi đơn + Chi tiết đơn ("Đã trả bằng Quà chào mừng X"): giữ như bản 3 (không dấu −). Kiểm lại cho chắc không có dấu −.
+4. Bài thử + đột biến đổi theo: A2 "dòng nằm NGAY DƯỚI Tổng cộng, không dấu −"; đột biến `VS-DONG-QUA-SAU-TONG-CONG` → đảo thành dời dòng LÊN TRÊN Tổng cộng
+   phải đỏ; `VS-HIEN-DAU-CONG` → thêm dấu "−" phải đỏ. Giữ ca "`tong` không đổi". Ảnh so_anh/ chụp lại 3 cỡ. Cập nhật `SỐ CA` nếu đổi số ca.
+
+Phạm vi, Ngân sách, Cấm: như bản 3. Làm tiếp: `/lam-viec KH-VI-2b tiep`.
