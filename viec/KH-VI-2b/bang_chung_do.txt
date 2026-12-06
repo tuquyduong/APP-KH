@@ -18,6 +18,10 @@ KH-VI-2b — bằng chứng ĐỎ trên code gốc (commit 5a30779, chưa sửa 
   Sau khi làm bản 3:  KHONG_TRINH_DUYET=1: 19 đạt · 0 hỏng · Chromium: 105 đạt · 0 hỏng
   (số ca của bài với KHONG_TRINH_DUYET=1 đổi 18 → 19 vì thêm 1 ca đọc nguồn)
 
+== Bản 4 (phiếu bản 4, 06.12: dòng quà THÔNG TIN ngay DƯỚI Tổng cộng, không dấu −, không lớp discount; chữ "Trong đó trả bằng Quà chào mừng") ==
+  Đỏ trên code bản 3 (commit b56f92e, cùng bài mới):  KHONG_TRINH_DUYET=1: 19 đạt · 1 hỏng (A5 chữ mặc định "Trong đó trả bằng Quà chào mừng") · Chromium: 104 đạt · 4 hỏng (dòng "Trong đó…" không dấu −; dòng NGAY DƯỚI Tổng cộng; không lớp discount / không dấu −)
+  Sau khi làm bản 4:  KHONG_TRINH_DUYET=1: 20 đạt · 0 hỏng · Chromium: 108 đạt · 0 hỏng (số ca không đổi)
+
 == Soát vòng 3 (hienQua không đọc báo giá `traBangTaiKhoan`; ca Giỏ hàng; manNhom gắn Giỏ hàng) ==
   Đỏ trên code trước vòng 3 (commit f34a4fe...f9e0e98, cùng bài mới): hàm `traBangTaiKhoan` chưa có → ca A2 traBangTaiKhoan + ca đọc nguồn hienQua hỏng; `thu_KHADMIN2` C1(e) đỏ (GioHang.jsx [giohang] thiếu nhóm "Quà chào mừng ở đơn")
   (đột biến `VS-GIO-HANG-MAC-DINH-HIEN-QUA` trên code cũ: SÓT 105 đạt · 0 hỏng — bằng chứng thiếu ca hành vi Giỏ hàng trước khi thêm).

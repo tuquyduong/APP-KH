@@ -24,7 +24,7 @@
      (`npm test` 92 đạt · 1 hỏng, ca `don_qua_chao_mung`) → ĐÃ GỠ mục, `src/kiemKhop/canTuPos.js` về đúng bản gốc.
    Muốn làm A4: chủ quán thêm `## Bài thử cũ sửa` vào phiếu cho `thu_KHMUA1b.js` (thêm 'VI-QUA-2' vào danh sách ngoại lệ) và `thu_KHKHOP1.js` (cho phép mục POST có `truong`), hoặc bỏ A4.
 
-3. **`tong` của `POST /gio/bao-gia` đã trừ `qua_chao_mung_dung_duoc` hay chưa (khi trả bằng tài khoản)?** Phiếu bản 3 nói đã trừ; hợp đồng / thư POS không ghi (xem Phát hiện — dòng "Số `tong` có đã trừ quà chưa"). Việc ĐÃ làm đúng phiếu (dòng trong bảng tiền,
+3. **[ĐÃ TRẢ LỜI bản 4 (06.12): POS KHÔNG trừ quà vào `tong` — quà là MỘT PHẦN tiền trả bằng tài khoản, không phải khoản giảm; dòng dời xuống NGAY DƯỚI "Tổng cộng", không dấu −, chữ "Trong đó trả bằng Quà chào mừng"; ĐÃ LÀM, bài thử + đột biến + ảnh theo bản 4]** **`tong` của `POST /gio/bao-gia` đã trừ `qua_chao_mung_dung_duoc` hay chưa (khi trả bằng tài khoản)?** Phiếu bản 3 nói đã trừ; hợp đồng / thư POS không ghi (xem Phát hiện — dòng "Số `tong` có đã trừ quà chưa"). Việc ĐÃ làm đúng phiếu (dòng trong bảng tiền,
    kiểu dòng giảm, App không trừ). Nếu thực tế `tong` CHƯA trừ: bảng sẽ "Tiền hàng 60.000, Quà −20.000, Tổng cộng 60.000" (không cộng ra) → cần chat POS chốt: (a) POS trả thêm số phải trả sau quà, hoặc (b) đổi kiểu dòng quà thành dòng thông tin (không dấu trừ, ngoài tổng). Chủ quán / chat App KH chốt khi thử tay K4 với POS thật; máy KHÔNG đoán.
 
 ## Phát hiện (ngoài phạm vi, không sửa)
@@ -36,7 +36,7 @@
   Chủ quán muốn bỏ trường này cùng ca thử thì gỡ ở việc sau.
 - (Bản 3, soát vòng 3) Dòng quà nằm trong `BangTien`, số lấy từ `bg.quaDung` của bảng đang vẽ (kể cả báo giá cũ MỜ khi tính lại); điều kiện hiện `traBangTaiKhoan(dungVi, soDu)` KHÔNG đọc báo giá
   (bản đầu dùng `cachTra`, mà `cachTra` về 'qr' lúc `bg` = null → dòng quà biến rồi hiện lại — soát vòng 3 bắt). Hành vi "đang tính lại" không dựng được trong bản dựng thử (đổi giỏ / mã chỉ ở màn khác) → chỉ khoá bằng ca đọc nguồn + hàm thuần (CHƯA KIỂM bằng trình duyệt).
-- **Số `tong` có đã trừ quà chưa — chưa có căn cứ trong hợp đồng:** phiếu bản 3 viết "POS đã trừ quà trong `tong` khi trả bằng tài khoản", nhưng `thiet_ke/HOP_DONG_API_KH.md:107` chỉ nói POS trừ quà TRƯỚC khi trả bằng tài khoản,
+- **(Đã giải quyết bằng phiếu bản 4 — POS không trừ quà vào `tong`; đoạn dưới là lịch sử.)** **Số `tong` có đã trừ quà chưa — chưa có căn cứ trong hợp đồng:** phiếu bản 3 viết "POS đã trừ quà trong `tong` khi trả bằng tài khoản", nhưng `thiet_ke/HOP_DONG_API_KH.md:107` chỉ nói POS trừ quà TRƯỚC khi trả bằng tài khoản,
   `trao_doi/TRA_LOI_POS_04122026.md:7` + `DINH_CHINH_POS_GUI_APPKH_05122026.md:12` chỉ nói `qua_chao_mung_dung_duoc` là số quà "SẼ trừ nếu trả bằng tài khoản", và `thanBaoGia` (`src/datDon.js:40-47`) không gửi `cach_tra` nên `tong` của báo giá không thể đổi theo cách trả.
   Với POS giả (tong 60.000 = tam_tinh 60.000, quà 20.000) ảnh cho "Tiền hàng 60.000 / Trả bằng Quà −20.000 / Tổng cộng 60.000" — không cộng ra. App KHÔNG trừ (đúng phiếu, bài thử khoá `tong` không đổi) → ghi `## Câu hỏi` 3.
 - Hai đoạn Phát hiện đầu của mục này (nút "Trừ ví {tong}") và đoạn trên là CÙNG một câu hỏi: nếu `tong` chưa trừ quà thì nút "Trừ ví 60.000đ" đúng là số tiền hoá đơn nhưng số rút ví thật ít hơn.

@@ -12,10 +12,11 @@ THẲNG, không qua `docDon`), `src/dungDatDon.js:41` (Theo dõi đơn = `GET /d
 - B: chuyển `Don.jsx` sang `docDon` — đổi cả kiểu dữ liệu của màn (m.so_luong → soLuong…), nhiều dòng hơn, rủi ro hồi quy. Chọn A.
 
 ## Phần 2 — Thanh toán (A2)
-- Điều kiện vẽ: `bg && cachTra !== 'qr' && bg.quaDung > 0` (cachTra đã là biến sẵn có, đổi công tắc → vẽ lại, KHÔNG gọi lại báo giá). Không tự đoán loại đơn (thẻ / nạp POS trả 0).
+- Điều kiện vẽ (bản 3 + soát vòng 3): `traBangTaiKhoan(dungVi, soDu)` (ví bật + số dư > 0; không đọc báo giá) VÀ `bg.quaDung > 0` — đổi công tắc → vẽ lại, KHÔNG gọi lại báo giá. Không tự đoán loại đơn (thẻ / nạp POS trả 0).
 - A (bản 2, ĐÃ BỎ): vẽ trong `ThanhToan.jsx`, thẻ `.card.bang-tien` riêng ngay dưới `BangTien`. ~3 dòng.
-- B (phiếu bản 3 chọn, đã làm): tham số `hienQua` cho `BangTien` (`GioHang.jsx`) — dòng `.summary-row.discount` TRONG bảng, ngay trên "Tổng cộng"; `ThanhToan.jsx` truyền `hienQua={cachTra !== 'qr'}`;
-  Giỏ hàng không truyền. Số lấy từ `bg.quaDung` của chính bảng (cả báo giá cũ mờ khi đang tính lại → hết nhảy bố cục). ~4 dòng.
+- B (phiếu bản 3 chọn, đã làm): tham số `hienQua` cho `BangTien` (`GioHang.jsx`) — dòng TRONG bảng; `ThanhToan.jsx` truyền `hienQua={traBangTaiKhoan(dungVi, soDu)}`; Giỏ hàng không truyền.
+  Số lấy từ `bg.quaDung` của chính bảng (cả báo giá cũ mờ khi đang tính lại). ~4 dòng.
+- **Bản 4 (06.12, thay vị trí / kiểu của bản 3):** POS KHÔNG trừ quà vào `tong` → dòng quà là dòng THÔNG TIN `.summary-row` thường, không dấu −, không lớp `discount`, NGAY DƯỚI "Tổng cộng", chữ "Trong đó trả bằng Quà chào mừng". Chỉ đổi 1 dòng JSX + 1 chữ mặc định + bài thử / đột biến.
 
 ## Phần 3 — Xác nhận đơn + chi tiết đơn (A3)
 - `TheoDoiDon.jsx` (màn sau khi đặt, đọc `GET /don/:ma` mỗi 3 giây khi chờ trả → `vi_qr` có số khi tiền QR về) và `Don.jsx` (Chi tiết đơn): `traQua > 0` → `.summary-row` "Đã trả bằng Quà chào mừng X"

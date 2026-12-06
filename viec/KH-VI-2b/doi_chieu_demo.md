@@ -1,14 +1,14 @@
 # KH-VI-2b — đối chiếu demo
 
 Demo `thiet_ke/app_kh_demo.html` KHÔNG có Quà chào mừng (đã ghi ở `viec/KH-VI-2/doi_chieu_demo.md`) → không có bản demo để so từng điểm ảnh. Các dòng mới chỉ dùng lớp / màu / phông ĐÃ CÓ
-của demo (không CSS mới, K9 không đổi): `.summary-row.discount` (dòng giảm TRONG bảng tiền `.card.bang-tien`), `.card.the-tong` + `.summary-row` (khối tổng của Theo dõi đơn), `.summary-row` (Chi tiết đơn).
+của demo (không CSS mới, K9 không đổi): `.summary-row` thường (dòng thông tin TRONG bảng tiền `.card.bang-tien`, bản 4), `.card.the-tong` + `.summary-row` (khối tổng của Theo dõi đơn), `.summary-row` (Chi tiết đơn).
 Ảnh 390 × 844 ở `so_anh/`: `tt_qua_vi.png`, `tt_qua_vi_qr.png`, `don_qua_theodoi.png`, `don_qua_chitiet.png`.
 
 ## Thanh toán — `tt_qua_vi.png`, `tt_qua_vi_qr.png`
 | Khối | Đã làm | Khác demo / lý do |
 |---|---|---|
 | Bảng tiền (tạm tính, giảm, tổng) | không đổi — số POS | như KH-MUA-1 |
-| Dòng "Trả bằng Quà chào mừng −X" | (phiếu bản 3) dòng `.summary-row.discount` TRONG bảng tiền (`BangTien`, tham số `hienQua`), ngay TRÊN "Tổng cộng", cùng kiểu các dòng giảm; chỉ khi trả bằng tài khoản (`vi` / `vi_qr`) VÀ POS báo số > 0; Giỏ hàng không truyền → không vẽ | khối mới (phiếu KH-VI-2b, hợp đồng POS chưa có — bản hẹn VI-QUA-2); lý do (a) dữ liệu mới của POS. Không còn thẻ riêng (bản 2 cũ) |
+| Dòng "Trong đó trả bằng Quà chào mừng X" | (phiếu bản 4) dòng THÔNG TIN `.summary-row` thường (không lớp `discount`, không dấu −; cỡ 13px thường — nhỏ hơn "Tổng cộng" 15px đậm) TRONG bảng tiền (`BangTien`, tham số `hienQua`), NGAY DƯỚI "Tổng cộng"; chỉ khi trả bằng tài khoản (`vi` / `vi_qr`) VÀ POS báo số > 0; Giỏ hàng không truyền → không vẽ | khối mới (phiếu KH-VI-2b, bản hẹn VI-QUA-2); lý do (a) dữ liệu mới của POS. Quà là MỘT PHẦN tiền trả bằng tài khoản, không phải khoản giảm (POS không trừ vào `tong`) → bản 3 (dấu −, trên Tổng cộng) đã bỏ. Không CSS mới |
 | Nút "Trừ ví …" | không đổi — số POS (`tong`) | App không tự trừ / tính lại |
 
 ## Theo dõi đơn (xác nhận sau khi đặt) — `don_qua_theodoi.png`
