@@ -208,7 +208,7 @@ export const TAI_KHOAN = [
   cS('ht.email.t', 'Hỗ trợ: tên hàng Email (chỉ máy đọc màn hình đọc)', 'Email'),
   cS('ht.diaChi.t', 'Hỗ trợ: tên hàng Đến quán (chỉ máy đọc màn hình đọc)', 'Đến quán'),
   cS('ht.dienThoai', 'Hỗ trợ: số điện thoại quán (trống = ẩn hàng này; cả ba trống = ẩn mục Hỗ trợ)', ''),
-  cS('ht.zalo', 'Hỗ trợ: Zalo của quán — số, hoặc đường dẫn Zalo OA dạng https://zalo.me/… (trống = ẩn hàng này)', ''),
+  cS('ht.zalo', 'Hỗ trợ: số Zalo của quán, hoặc đường dẫn Zalo OA dạng https://zalo.me/… (trống = ẩn hàng này)', ''),
   cS('ht.email', 'Hỗ trợ: email của quán (trống = ẩn hàng này)', ''),
   cS('ht.diaChi', 'Hỗ trợ: địa chỉ quán — bấm mở bản đồ (trống = ẩn hàng này)', 'Liền kề 4 - 129 Trương Định, phường Tương Mai, Hà Nội'),
 

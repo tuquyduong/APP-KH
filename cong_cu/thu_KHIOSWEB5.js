@@ -147,6 +147,7 @@ const MAN = [
   ['taikhoan', '/taikhoan', true], ['thongtin', '/taikhoan/thongtin', true], ['matkhau', '/taikhoan/matkhau', true],
   ['donhang', '/taikhoan/donhang', true], ['don', '/taikhoan/donhang/TQD41', true], ['hotro', '/taikhoan/hotro', true],
   ['qr', '/mathanhvien', true], ['caiapp', '/cai-app', false], ['moibanbe', '/taikhoan/moiban', true], // KH-GT-1 (gộp 05.12) // KH-CAI-1 (gộp 05.12)
+  ['chinhsach', '/chinh-sach-rieng-tu', false], ['xoatk', '/taikhoan/xoa', true], // KH-IOS-WEB-2 (bản 2 gộp 06.12)
   ['tai', '/tai', false], ['thequa', '/uudai/thequa', false], ['thanhtoanqua', '/uudai/thequa/mua?menh=1', true], ['nhanqua', '/nhanqua', false], // KH-TAI-1, KH-QUA-1 (gộp 05.12)
   ['dangnhap', '/dangnhap', false], ['dangky-ma', '/dangnhap', false, 'ma'], ['dangky-thongtin', '/dangnhap', false, 'thongtin'],
   ['tracnghiem', '/tracnghiem', true], ['tracnghiemlam', '/tracnghiem/lam', true], ['tracnghiemketqua', '/tracnghiem/ketqua', true],
