@@ -36,7 +36,7 @@
 | K1 | chạy `thu_KHNHAP2.js` trên code gốc → ĐỎ (chưa có laMayIOS / khoaTuPhongIOS), lưu `bang_chung_do.txt`; sau vá xanh |
 | K2 | `viec/KH-NHAP-PHONG-2/dot_bien_tay.js`: bỏ dòng gọi khoaTuPhongIOS · bỏ điều kiện iOS (đặt cả Android) · chuanLai trả goc cả trên iOS · bỏ nhánh Macintosh+cảm ứng (nhận nhầm iPadOS) · thêm: coi Mac thật là iOS (bỏ `> 1`) |
 
-Luồng hợp lệ không bị chặn (K5): Android / máy tính không đổi thẻ meta (khách Android vẫn chụm phóng); iOS vẫn chụm phóng (Apple bỏ qua maximum-scale với thao tác người dùng — chỉ thử tay được, K4 của phiếu).
+Luồng hợp lệ không bị chặn (K5): Android / máy tính không đổi thẻ meta (khách Android vẫn chụm phóng); iOS Safari vẫn chụm phóng (bỏ qua maximum-scale với thao tác người dùng); WKWebView (khung App iPhone, Zalo, Chrome iOS…) có thể KHÔNG — xem `## Câu hỏi` của trang_thai.md (sửa sau soát vòng 1–3). Chỉ thử tay được (K4 của phiếu).
 Đường song song: `visibilitychange`, `pageshow`, `focusout` đều đi qua `chuanLaiKhungNhin` → một chỗ sửa phủ cả ba.
 
 Soát kế hoạch (agent phụ chỉ đọc): không ra ngoài Phạm vi; không cách ngắn hơn; thiếu ca K1 → đã thêm; không đường song song nào khác đụng thẻ meta (chỉ khungNhin.js). Lưu ý: không viết chữ "Capacitor" trong khungNhin.js (K12); hàm không đọc `navigator` toàn cục.
