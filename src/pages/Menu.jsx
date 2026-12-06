@@ -44,7 +44,8 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonMon, moQ
   const [mini, datMini] = useState(false);
   const oNhom = useRef(null);
   const luoi = useRef(null);
-  const dsDay = tai.dl ? tai.dl.data : []; // menu đầy đủ của POS: lọc nhu cầu / Giờ vàng vẫn đếm trên đây (cùng số với Trang chủ)
+  // Quy tắc nguồn: nhu cầu / Giờ vàng đọc `dsDay` (menu đầy đủ, cùng số với Trang chủ); ô nhóm, khối, "Tất cả" và tìm trần đọc `ds` (đã bỏ nhóm hết hàng).
+  const dsDay = tai.dl ? tai.dl.data : [];
   const ds = boNhomHetHang(dsDay); // nhóm không còn món bán → không ô, không khối ở "Tất cả" / nhóm / tìm (KH-MENU-DEU-1)
 
   useEffect(() => {
