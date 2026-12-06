@@ -72,7 +72,7 @@ const SVG = (r, c, mau) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0
   k('A2 CSS cân đối thẻ ở `src/giaoDien/menu_deu.css`, nạp từ Menu.jsx (CSS toàn cục — Trang chủ dùng chung thẻ MonO cũng hưởng; MonO.jsx KHÔNG nạp để bài dựng riêng thu_KHUI5a không vỡ), không ràng riêng #catalog', /giaoDien\/menu_deu\.css/.test(nguon.menu) && !/\.css/.test(nguon.mon) && !/#catalog/.test(docTho('src/giaoDien/menu_deu.css')) && fs.existsSync(path.join(GOC, 'src/giaoDien/menu_deu.css')));
   const boChuThich = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\s\/\/.*$/gm, '');
   const coChuViet = (s) => /(['"`])[^'"`\n]*[À-ỹ][^'"`\n]*\1/.test(boChuThich(s)); // chuỗi trong code có chữ có dấu tiếng Việt
-  k('A4 không viết chữ cứng cho khách ở Menu.jsx / MonO.jsx / hàm boNhomHetHang (không thêm khoá mới: việc chỉ đổi CSS + lọc)', !coChuViet(nguon.menu) && !coChuViet(nguon.mon) && !coChuViet(docTho('src/menuLoc.js').split('export function boNhomHetHang')[1].split('/**')[0]));
+  k('A4 không viết chữ cứng cho khách ở Menu.jsx / MonO.jsx / hàm boNhomHetHang (không thêm khoá mới: việc chỉ đổi CSS + lọc)', !coChuViet(nguon.menu) && !coChuViet(nguon.mon) && !coChuViet((docTho('src/menuLoc.js').split('export function boNhomHetHang')[1] || '').split('/**')[0]));
   k('A2 App.jsx nạp Menu.jsx TĨNH (không lazy) — CSS menu_deu.css (toàn cục, nạp từ Menu.jsx) luôn có cho Trang chủ', /^import Menu from '\.\/pages\/Menu\.jsx';/m.test(docTho('src/App.jsx')));
   k('K5 Menu.jsx: lọc nhu cầu + Giờ vàng lấy từ menu ĐẦY ĐỦ (cùng số với Trang chủ), chỉ ô nhóm / khối / tìm dùng `ds` đã bỏ nhóm hết hàng', /locTheoNhuCau\(dsDay, nhuCau\)/.test(nguon.menu) && /chonGv && !q \? dsDay : ds/.test(nguon.menu));
 
