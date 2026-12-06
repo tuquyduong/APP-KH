@@ -1,0 +1,70 @@
+// Chính sách riêng tư (KH-IOS-WEB-2): nội dung CỐ ĐỊNH trong mã App — mỗi phiên bản một tệp `noiDung/coDinh/chinh_sach_v<N>.md`, KHÔNG sửa đè bản đã phát hành
+// (chủ quán 02.12: git giữ nguyên văn mọi bản = bằng chứng khách đồng ý nội dung gì). Hàm thuần, không React — bài thử cong_cu/thu_KHIOSWEB2.js nạp thẳng.
+// Tệp chữ nạp bằng `import.meta.glob` (Vite) bọc try/catch: bản dựng thử bằng esbuild / Node không có glob → bảng rỗng, KHÔNG làm vỡ các bài thử dựng App.
+
+/** Số phiên bản chính sách App đang dùng — CHỈ trong mã, không hiện trên trang. Đổi chính sách = tệp `v<N+1>` + tăng số này (việc sau). */
+export const PHIEN_BAN_CHINH_SACH = 1;
+
+let NGUON = {};
+try { NGUON = import.meta.glob('./noiDung/coDinh/chinh_sach_v*.md', { query: '?raw', import: 'default', eager: true }); } catch { /* không phải Vite */ }
+
+/** { <số phiên bản>: <chữ markdown> } suy từ TÊN tệp. */
+export const BANG_CHINH_SACH = Object.fromEntries(Object.entries(NGUON)
+  .map(([duong, chu]) => [Number((/chinh_sach_v(\d+)\.md$/.exec(duong) || [])[1]), chu])
+  .filter(([so, chu]) => so > 0 && typeof chu === 'string'));
+
+/** Chữ chính sách của phiên bản đang dùng; chưa nạp được → ''. */
+export const chinhSachHienTai = () => BANG_CHINH_SACH[PHIEN_BAN_CHINH_SACH] || '';
+
+/**
+ * Có phải hỏi khách cũ đồng ý (màn che ManDongY) không? `khach` = khối `khach` của GET /toi.
+ * Vắng khoá `dong_y_phien_ban` (POS chưa gộp DONG-Y-1, hoặc bản tóm tắt trên máy) → KHÔNG; `null` hoặc số nhỏ hơn bản hiện tại → CÓ; còn lại → không.
+ */
+export function canHoiDongY(khach) {
+  if (!khach || typeof khach !== 'object') return false;
+  const v = khach.dong_y_phien_ban; // vắng khoá → undefined → rơi xuống "không hỏi" (chỉ `null` thật mới hỏi)
+  return v === null || (typeof v === 'number' && Number.isFinite(v) && v < PHIEN_BAN_CHINH_SACH);
+}
+
+/** Một dòng markdown → các đoạn { chu, dam, nghieng }. `**` bật / tắt đậm, `*` bật / tắt nghiêng (lồng nhau được); ký tự khác giữ nguyên. */
+function doanDong(dong) {
+  const ra = [];
+  let dam = false, nghieng = false, chu = '';
+  const chot = () => { if (chu) ra.push({ chu, dam, nghieng }); chu = ''; };
+  for (let i = 0; i < dong.length; i++) {
+    if (dong[i] !== '*') { chu += dong[i]; continue; }
+    chot();
+    if (dong[i + 1] === '*') { dam = !dam; i++; } else nghieng = !nghieng;
+  }
+  chot();
+  return ra;
+}
+
+/**
+ * Markdown của chính sách → mảng khối { loai, dong: [[{ chu, dam, nghieng }]] } (mỗi dòng của khối là một mảng đoạn).
+ * Hiểu đúng những gì tệp dùng: `# ` · `## ` · `- ` · `**đậm**` · `*nghiêng*` · dòng trống tách đoạn · dòng liền nhau trong một đoạn = xuống dòng.
+ * Loại khối: h1 · h2 · li · p; riêng theo VỊ TRÍ / MẪU (không đoán chữ): phu = đoạn ngay sau `# ` mà cả đoạn là `*(…)*` · mo = các đoạn trước `## ` đầu tiên ·
+ * hieuLuc = đoạn bắt đầu `**Ngày có hiệu lực`. Không thư viện, không HTML thô.
+ */
+export function khoiChinhSach(md) {
+  const khoi = [];
+  let doan = [];
+  const dong = doanDong;
+  const chotDoan = () => { if (doan.length) khoi.push({ loai: 'p', tho: doan, dong: doan.map(dong) }); doan = []; };
+  for (const d of String(md || '').replace(/\r/g, '').split('\n')) {
+    const h = /^(#{1,2}) (.*)$/.exec(d);
+    if (h) { chotDoan(); khoi.push({ loai: h[1] === '#' ? 'h1' : 'h2', dong: [dong(h[2])] }); continue; }
+    if (d.startsWith('- ')) { chotDoan(); khoi.push({ loai: 'li', dong: [dong(d.slice(2))] }); continue; }
+    if (!d.trim()) { chotDoan(); continue; }
+    doan.push(d);
+  }
+  chotDoan();
+  const h2Dau = khoi.findIndex((x) => x.loai === 'h2');
+  return khoi.map(({ tho, ...x }, i) => {
+    if (x.loai !== 'p') return x;
+    const dau = tho[0];
+    if (i > 0 && khoi[i - 1].loai === 'h1' && tho.length === 1 && /^\*\(.*\)\*$/.test(dau)) return { ...x, loai: 'phu' };
+    if (/^\*\*Ngày có hiệu lực/.test(dau)) return { ...x, loai: 'hieuLuc' };
+    return h2Dau < 0 || i < h2Dau ? { ...x, loai: 'mo' } : x;
+  });
+}

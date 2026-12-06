@@ -202,12 +202,15 @@ export const TAI_KHOAN = [
 
   // ── Hỗ trợ ──
   cS('ht.tieuDe', 'Hỗ trợ: tên màn', 'Liên hệ hỗ trợ'),
-  cS('ht.goi', 'Hỗ trợ: hàng Gọi quán', 'Gọi quán'),
-  cS('ht.zalo.t', 'Hỗ trợ: hàng Nhắn Zalo', 'Nhắn Zalo'),
-  cS('ht.email.t', 'Hỗ trợ: hàng Email', 'Email'),
+  // Hàng Hỗ trợ chỉ hiện biểu tượng + GIÁ TRỊ (chủ quán 03.12); tên hàng không hiện, chỉ là tên đọc cho máy đọc màn hình (aria-label).
+  cS('ht.goi', 'Hỗ trợ: tên hàng Gọi quán (chỉ máy đọc màn hình đọc)', 'Gọi quán'),
+  cS('ht.zalo.t', 'Hỗ trợ: tên hàng Nhắn Zalo (chỉ máy đọc màn hình đọc)', 'Nhắn Zalo'),
+  cS('ht.email.t', 'Hỗ trợ: tên hàng Email (chỉ máy đọc màn hình đọc)', 'Email'),
+  cS('ht.diaChi.t', 'Hỗ trợ: tên hàng Đến quán (chỉ máy đọc màn hình đọc)', 'Đến quán'),
   cS('ht.dienThoai', 'Hỗ trợ: số điện thoại quán (trống = ẩn hàng này; cả ba trống = ẩn mục Hỗ trợ)', ''),
-  cS('ht.zalo', 'Hỗ trợ: số Zalo của quán (trống = ẩn hàng này)', ''),
+  cS('ht.zalo', 'Hỗ trợ: số Zalo của quán, hoặc đường dẫn Zalo OA dạng https://zalo.me/… (trống = ẩn hàng này)', ''),
   cS('ht.email', 'Hỗ trợ: email của quán (trống = ẩn hàng này)', ''),
+  cS('ht.diaChi', 'Hỗ trợ: địa chỉ quán — bấm mở bản đồ (trống = ẩn hàng này)', 'Liền kề 4 - 129 Trương Định, phường Tương Mai, Hà Nội'),
 
   // ── Đăng nhập / Đăng ký ──
   cD('dn.dong', 'Đăng nhập: nút đóng (máy đọc màn hình)', 'Đóng'),

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { loiChao, dinhDangSo, dinhDangGia } from '../dinhDang.js';
 import { bayGio, coBayGio } from '../bayGio.js';
 import { nhuCauCoMon, bieuTuongMon } from '../menuLoc.js';
-import { dsBanChay, uuDaiNhieuNhat } from '../monPos.js';
+import { dsBanChay, uuDaiNhieuNhat, dungNhuCauTuMenu } from '../monPos.js';
 import { nd, ndNut, ndAnh, ndDs, ndHien, ndDau } from '../noiDung/nd.js';
 import Chu from '../components/Chu.jsx';
 import Man, { NutQR } from '../components/Man.jsx';
@@ -113,11 +113,18 @@ function DauHoiVien({ moQR, moUuDai, ke, moHang }) {
   );
 }
 
+/** Hình ô nhu cầu: có ảnh riêng (POS) → ảnh tròn; không ảnh / ảnh lỗi → biểu tượng của nhu cầu. */
+function AnhNhuCau({ nhu }) {
+  const [loi, datLoi] = useState('');
+  if (nhu.anh && loi !== nhu.anh) return <div className="em ph-need"><img className="need-ph" src={nhu.anh} alt="" loading="lazy" onError={() => datLoi(nhu.anh)} /></div>;
+  return <div className="em ph-need ph-ico"><Ico ten={nhu.bieuTuong} s={34} /></div>;
+}
+
 // `menu` = menu của App (tải một chỗ, kể cả khi chưa đăng nhập). Chưa đăng nhập: "Chào bạn!" + thẻ mời thay thẻ hội viên; khối cần dữ liệu riêng của khách bị ẩn.
 export default function TrangChu({ quangCao, moQuangCao, menu, dangNhap, daBiet = false, klLuu, moQR, moMenu, moGioVang, moUuDai, moDangNhap, moDangNhapTai, moTracNghiem, moKeHoach, locNhuCau, chonMon, moHang, moMoiBan }) {
   const ds = menu.dl ? menu.dl.data : [];
   const ke = <OKeHoachTrangChu dangNhap={dangNhap} daBiet={daBiet} moKeHoach={moKeHoach} moDangNhapTai={moDangNhapTai} />;
-  const nhuCau = nhuCauCoMon(ndDs('home.need'), ds);
+  const nhuCau = nhuCauCoMon(dungNhuCauTuMenu(menu.dl), ds); // nhu cầu do quán đặt ở POS (nhu_cau_ds), đúng thứ tự POS
   const { dsHang, tt, maGv } = dungGia();
   const banChay = dsBanChay(ndDs('home.banChay'), ds);
   const uuDai = uuDaiNhieuNhat(ds, dsHang, tt && tt.pha === 'dang' ? maGv : new Set()); // D5: món đang Giờ vàng không có giá hạng
@@ -149,9 +156,9 @@ export default function TrangChu({ quangCao, moQuangCao, menu, dangNhap, daBiet 
           <div className="sec-head"><Chu k="home.needs" as="h2" /></div>
           <div className="need-grid" {...ndDau('home.need')}>
             {nhuCau.map((n) => (
-              <div key={n.ten} className="need" role="button" tabIndex={0} onClick={() => locNhuCau(n.ten)} onKeyDown={(e) => { if (e.key === 'Enter') locNhuCau(n.ten); }}>
-                <div className="em ph-need"><img className="need-ph" src={n.anh} alt="" /></div>
-                <div className="t">{n.nhan}</div>
+              <div key={n.ma} className="need" role="button" tabIndex={0} onClick={() => locNhuCau(n.ma)} onKeyDown={(e) => { if (e.key === 'Enter') locNhuCau(n.ma); }}>
+                <AnhNhuCau nhu={n} />
+                <div className="t">{n.ten}</div>
               </div>
             ))}
           </div>

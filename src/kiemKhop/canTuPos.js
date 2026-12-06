@@ -62,6 +62,7 @@ export const CAN_TU_POS = [
   { ma: 'giao_dat_don', ten: 'Đặt đơn giao tận nơi (khối giao)', cua: 'POST /don', token: true, truong: [], khi: T, co: true, viec_pos: 'KH-MUA-2' },
   { ma: 'don_giao_v23', ten: 'Theo dõi giao: trạng thái Ahamove, tài xế', cua: 'GET /don/:ma', token: true, truong: ['don.giao'], khi: T, co: true, viec_pos: 'KH-MUA-2' },
   { ma: 'don_ds_giao_v23', ten: 'Giao tận nơi trong Lịch sử đơn', cua: 'GET /don', token: true, truong: ['data[].giao'], khi: T, co: true, viec_pos: 'KH-MUA-2' },
+  { ma: 'nhu_cau_ds', ten: 'Nhu cầu do quán đặt (tên, ảnh, biểu tượng, thứ tự) + nhãn Mới của món', cua: 'GET /menu', token: 'tuy_chon', truong: ['nhu_cau_ds[].id', 'nhu_cau_ds[].ten', 'nhu_cau_ds[].anh', 'nhu_cau_ds[].icon', 'nhu_cau_ds[].thu_tu', 'data[].moi'], khi: T, co: true, moi: true, viec_pos: 'NHU-CAU-1' }, // KH-NHU-CAU-2 — hợp đồng v37
   { ma: 'topping', ten: 'Topping + nút ghi chú nhanh theo món', cua: 'GET /menu', token: 'tuy_chon', truong: ['data[].topping', 'data[].ghi_chu_nhanh', 'topping_toi_da_phan'], khi: T, co: true, moi: true, viec_pos: 'TOPPING-1' },
   // KH-GT-1: giới thiệu bạn bè — GIOI-THIEU-1 đã vào hợp đồng v36 (KH-HD-36).
   { ma: 'toi_gioi_thieu', ten: 'Mã giới thiệu, số bạn đã mời, thưởng tháng này, bật / tắt', cua: 'GET /toi', token: true, truong: ['khach.gioi_thieu.ma', 'khach.gioi_thieu.bat'], khi: S, co: true, moi: true, viec_pos: 'GIOI-THIEU-1' },
@@ -75,6 +76,11 @@ export const CAN_TU_POS = [
   { ma: 'the_qua', ten: 'Mệnh giá thẻ quà tặng', cua: 'GET /gift-card', token: false, truong: ['menh_gia[].ma', 'menh_gia[].ten', 'menh_gia[].khach_tra', 'menh_gia[].vao_tk'], khi: S, co: true, viec_pos: 'QUA-TANG-1' },
   { ma: 'the_qua_da_mua', ten: 'Thẻ quà khách đã mua', cua: 'GET /gift-card/da-mua', token: true, truong: ['data[].ma_the', 'data[].menh_gia', 'data[].mua_luc', 'data[].trang_thai', 'data[].het_han_nhap'], khi: S, co: true, viec_pos: 'QUA-TANG-1' },
   { ma: 'nhap_the_qua', ten: 'Nhập mã thẻ quà', cua: 'POST /gift-card/nhap', token: true, truong: [], khi: S, co: true, viec_pos: 'QUA-TANG-1' },
+  // KH-IOS-WEB-2: xoá tài khoản (XOA-TK-1 — hợp đồng ĐÃ HẸN, POS gộp thì đổi `co`) + đồng ý chính sách (DONG-Y-1 — đã có ở hợp đồng v39).
+  { ma: 'toi_truoc_khi_xoa', ten: 'Xem trước những thứ mất khi xoá tài khoản', cua: 'GET /toi/truoc-khi-xoa', token: true, truong: ['so_du_vi', 'qua_chao_mung', 'diem', 'voucher_chua_dung', 'the', 'goi_tra_truoc_con', 'don_dang_lam', 'chan'], khi: S, co: false, viec_pos: 'XOA-TK-1' },
+  { ma: 'xoa_tai_khoan', ten: 'Khách tự xoá tài khoản (mật khẩu hoặc mã xác nhận)', cua: 'POST /toi/xoa-tai-khoan', token: true, truong: [], khi: S, co: false, viec_pos: 'XOA-TK-1' },
+  { ma: 'dong_y', ten: 'Khách đồng ý Chính sách riêng tư (số phiên bản)', cua: 'POST /toi/dong-y', token: true, truong: [], khi: S, co: true, viec_pos: 'DONG-Y-1' },
+  { ma: 'toi_dong_y', ten: 'Số phiên bản chính sách khách đã đồng ý', cua: 'GET /toi', token: true, truong: ['khach.dong_y_phien_ban'], khi: S, co: true, moi: true, viec_pos: 'DONG-Y-1' },
   { ma: 'vi_lich_su', ten: 'Sổ ví, nạp ví, đổi quà', cua: 'chưa chốt tên cửa', token: true, truong: [], khi: S, co: false, viec_pos: 'P3b' },
   { ma: 'ho_so_them', ten: 'Nhiều địa chỉ', cua: 'chưa chốt tên cửa', token: true, truong: [], khi: S, co: false, viec_pos: 'KH-HOSO-1' },
   { ma: 'danh_gia', ten: 'Lời mời đánh giá Google', cua: 'GET /danh-gia', token: true, truong: ['moi.link', 'moi.cau_moi', 'moi.moi_luc', 'moi.het_han', 'moi.da_mo'], khi: S, co: true, viec_pos: 'DANH-GIA-1' },

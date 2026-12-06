@@ -64,7 +64,24 @@
 - **04.12 18:40 — KH-DOI-2 phiếu bản 2 (chủ quán duyệt Câu hỏi của máy):** thêm `src/pages/KiemKhop.jsx` + `src/App.jsx` vào Phạm vi.
 - **04.12 19:30 — POS trả lời thư 04.12 (bản hẹn tên trường, `thiet_ke/trao_doi/TRA_LOI_POS_04122026.md`) → mở lô 2:** KH-GIAO-2 (Sonnet: `AHAMOVE_KHOA_SAI` + dòng "Mã Ahamove −X", phí giao vẫn là phí gốc, KHÔNG hiện mã) · KH-VI-2b (Sonnet: "Trả bằng Quà chào mừng −X" chỉ khi trả bằng tài khoản; bắt đầu sau KH-VI-2) · KH-QUA-1 (Opus, CHỜ DUYỆT KẾ HOẠCH: mua thẻ quà chỉ QR qua luồng đơn nạp, "Thẻ đã mua" + Chia sẻ link `/nhanqua?ma=`, nhập mã ở Ví; khách bấm Nhận mới gửi) · KH-GT-1 (Sonnet: ô "Mã giới thiệu" không bắt buộc ở bước Thông tin, link `/moi?ma=`; mã sai App không báo gì — POS không cho dò mã; mục "Mời bạn bè" chỉ khi `gioi_thieu.bat`) · KH-GOOGLE-1 (Sonnet: thẻ ở Tài khoản theo cửa v29). Cửa chưa vào hợp đồng → `DA_HEN_POS`; POS đổi tên phải báo bằng file. THONG-BAO-1 vẫn gộp tối CN 06 → KH-TB-WEB + KH-TB-1 mở sau đó.
 
+## 07.12.2026
+- **07.12 01:30 — gộp KH-IOS-WEB-2 bản 2** (gop-17): ô "Tôi đồng ý Chính sách riêng tư" ở bước Thông tin khi đăng ký (không đánh sẵn; gửi `dong_y_chinh_sach` = số bản, DONG-Y-1 v39);
+  khách cũ / khách quầy tạo hộ chưa đồng ý → màn hỏi một lần ("Để sau" = thoát như hết phiên, giữ dữ liệu trên máy); trang Chính sách riêng tư (bản 1 cố định trong mã) ở Tài khoản + Hỗ trợ;
+  "Xoá tài khoản" ở cuối Tài khoản — POS chưa gộp XOA-TK-1 nên hiện màn "tạm đóng", POS gộp thì chạy thật. Chat duyệt Q2 của máy: thêm `manNhom.js` vào phạm vi và 2 bài cũ
+  (thu_KHADMIN2, thu_KHIOSWEB5) — mục "Bản 2" của phiếu đã cho phép, cổng chỉ đọc hai mục chuẩn (giấy tờ, không đổi hành vi). Chat soát thay /ra-soat.
+- **07.12 00:30 — gộp KH-NHU-CAU-2** (gop-16): Trang chủ / Menu / Trang món đọc nhu cầu do quán đặt ở POS (`nhu_cau_ds`, hợp đồng v37 — tên, ảnh, biểu tượng, thứ tự; POS cũ chưa có thì dùng 6 nhu cầu cũ);
+  mục `home.need` ở /admin thành 🔒 "POS › Cài đặt quán › App khách hàng"; nhãn "Mới" (`moi` của POS, chữ sửa được ở /admin `mon.moi`); món hết hàng: CẢ thẻ mờ + "Đã bán hết", vẫn bấm xem,
+  KHÔNG còn ẩn nhóm hết hàng (bỏ luật KH-MENU-DEU-1). Chữ "Hết hàng" ở thẻ / Trang món / giỏ đổi thành "Đã bán hết". Chat soát thay /ra-soat (máy nền không có agent phụ);
+  A7 đỏ trên nhánh vì máy sửa rồi khôi phục nguyên `phieu.md` — chat chấp nhận (nội dung phiếu không đổi).
+- **07.12 — chủ quán 22:25: "Bạn mở luôn các phiên cho tôi"** → chat mở máy chạy nền trong máy làm việc của chat, mỗi việc một thư mục riêng, chỉ push nhánh việc. Chủ quán dời lời nhắc tư vấn trắc nghiệm sang 09:00.
+
 ## 06.12.2026
+- **Chủ quán 06.12 22:16:** (1) món hết hàng KHÔNG ẩn — cả thẻ làm mờ + chữ "Đã bán hết" (nhóm toàn món hết vẫn hiện) → bổ sung vào phiếu KH-NHU-CAU-2, bỏ luật ẩn nhóm của KH-MENU-DEU-1.
+  (2) Mời bật thông báo phải KHÉO, đúng lúc khách thấy có lợi (sau khi đặt đơn nhận tại quán, ở Theo dõi đơn, công tắc ở Tài khoản; "Để sau" 7 ngày, tối đa 3 lần) → bổ sung phiếu KH-TB-WEB;
+  không hứa nhắc lịch qua App web (chỉ App iPhone nhắc được khi đóng App). (3) Phần kết quả trắc nghiệm + món gợi ý cho khách < 80 % / chưa làm trắc nghiệm: chủ quán muốn tư vấn thêm — nhắc 07.12 sáng.
+- **06.12 22:00 — Hợp đồng POS v39** (KH-HD-39, DONG-Y-1): `POST /toi/dong-y` gỡ khỏi `DA_HEN_POS` (còn 2 cửa XOA-TK-1). KH-IOS-WEB-2 bản 2 (Opus): ghép main mới vào nhánh, dùng DONG-Y-1 thật;
+  xoá tài khoản vẫn hiện màn "tạm đóng" tới khi POS gộp XOA-TK-1 (đã chốt ở phiếu). Gộp ngay khi máy xong — cần cho bản App iPhone nộp Apple.
+- **06.12 — KH-THU-TONG-1** (Opus, chỉ kiểm): chạy thử toàn bộ App như khách thật + /admin với POS giả, lập danh sách lỗi theo mức (CHẶN / NÊN / nhỏ) để chia việc sửa trước 09.12.
 - **06.12 20:40 — Hợp đồng POS v38** (KH-HD-38): v37 NHU-CAU-1, v38 THONG-BAO-1. Mở KH-NHU-CAU-2 (Sonnet: nhu cầu từ POS + nhãn "Mới"; tên / ảnh nhu cầu ở /admin thành 🔒 POS)
   và KH-TB-WEB (Opus: Web Push "Đơn đã sẵn sàng", công tắc ở Tài khoản, KHÔNG tự hỏi quyền khi mở App; trong App iPhone ẩn — APNs làm sau ở KH-TB-IOS khi có cầu nối v2).
 - **06.12 — gộp KH-MENU-DEU-1** (gop-12): thẻ món Menu tên luôn 2 dòng (cắt "…"), thẻ cùng hàng cao bằng nhau, nhóm không còn món bán → ẩn (cả menu hết thì không ẩn).

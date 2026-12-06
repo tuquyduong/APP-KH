@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { dinhDangNgay, dinhDangGia } from '../dinhDang.js';
 import { ngam } from '../api.js';
 import { slug } from '../duongDan.js';
-import { timMon, locTheoNhuCau, nhomTheoTen, khoaNhom, bieuTuongNhom, boNhomHetHang, NHOM_MAC_DINH } from '../menuLoc.js';
+import { timMon, locTheoNhuCau, nhomTheoTen, khoaNhom, bieuTuongNhom, NHOM_MAC_DINH } from '../menuLoc.js';
 import Man, { NutQR } from '../components/Man.jsx';
 import TrangTai from '../components/TrangTai.jsx';
 import MonO from '../components/MonO.jsx';
@@ -10,11 +10,12 @@ import { Ico, IcoVe, En, DenLong } from '../components/BieuTuong.jsx';
 import GvDem from '../components/GvDem.jsx';
 import { dungGia } from '../heThong.js';
 import Chu from '../components/Chu.jsx';
-import { nd, ndPhan, ndDau, ndDs, ndHien } from '../noiDung/nd.js';
+import { nd, ndPhan, ndDau, ndHien } from '../noiDung/nd.js';
 import { hangBanDuoc, giaCot } from '../giaHang.js';
 import { TheHoiVienChung } from '../components/TheHoiVien.jsx';
 import { cuaGoiNap } from '../duLieuKhach.js';
 import { dungKho } from '../kho.js';
+import { dungNhuCauTuMenu } from '../monPos.js';
 import { goiNapDs, thuongGoi } from '../viTien.js';
 import '../giaoDien/vi_tien.css';
 import '../giaoDien/menu_nap.css';
@@ -44,9 +45,9 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonMon, moQ
   const [mini, datMini] = useState(false);
   const oNhom = useRef(null);
   const luoi = useRef(null);
-  // Quy tắc nguồn: nhu cầu / Giờ vàng đọc `dsDay` (menu đầy đủ, cùng số với Trang chủ); ô nhóm, khối, "Tất cả" và tìm trần đọc `ds` (đã bỏ nhóm hết hàng).
-  const dsDay = tai.dl ? tai.dl.data : [];
-  const ds = boNhomHetHang(dsDay); // nhóm không còn món bán → không ô, không khối ở "Tất cả" / nhóm / tìm (KH-MENU-DEU-1)
+  // Món hết hàng KHÔNG ẩn (chủ quán 06.12): thẻ làm mờ + "Đã bán hết"; nhóm toàn món hết vẫn có ô + khối.
+  const ds = tai.dl ? tai.dl.data : [];
+  const dsNhuCau = dungNhuCauTuMenu(tai.dl); // nhu cầu do quán đặt ở POS (nhu_cau_ds), cùng nguồn với Trang chủ
 
   useEffect(() => {
     const el = oNhom.current;
@@ -83,7 +84,7 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonMon, moQ
   const chonNap = oNap.length > 0 && nhomSlug === NAP_SLUG;
   const nhom = chonGv ? GV_SLUG : chonThe ? THE_SLUG : chonNap ? NAP_SLUG : (nhomCo.find((n) => slug(n.id) === nhomSlug) || TAT_CA).id;
   const q = tu.trim();
-  let loc = nhuCau ? locTheoNhuCau(dsDay, nhuCau) : chonGv && !q ? dsDay : ds;
+  let loc = nhuCau ? locTheoNhuCau(ds, nhuCau) : ds;
   loc = timMon(loc, tu);
   if (chonGv && !q) loc = loc.filter((m) => maGv.has(m.ma));
   else if (nhom && !q) loc = loc.filter((m) => khoaNhom(m) === nhom);
@@ -93,7 +94,7 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonMon, moQ
   const hienThe = !q && !nhuCau && (chonThe || !nhom) && dsThe.length > 0; // nhóm thẻ: khi chọn ô thẻ, và ở cuối "Tất cả"; không khi đang tìm / lọc nhu cầu
   const hienNap = !q && !nhuCau && (chonNap || !nhom) && coNap; // như nhóm thẻ: khi chọn ô Nạp, và ở cuối "Tất cả" (sau nhóm thẻ)
   const conHang = ds.filter((m) => m.con_hang !== false).length;
-  const nhanNhuCau = (ndDs('home.need').find((n) => n.ten === nhuCau) || { nhan: nhuCau }).nhan; // `ten` để lọc, `nhan` để hiện (một nguồn với Trang chủ)
+  const nhanNhuCau = (dsNhuCau.find((n) => n.ma === nhuCau) || { ten: '' }).ten; // `ma` để lọc, `ten` để hiện (một nguồn với Trang chủ)
 
   return (
     <Man id="catalog" hien={hien}>

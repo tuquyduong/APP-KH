@@ -1,0 +1,59 @@
+// Danh mục nội dung — CHÍNH SÁCH RIÊNG TƯ, XOÁ TÀI KHOẢN, ĐỒNG Ý CHÍNH SÁCH (KH-IOS-WEB-2). Khuôn mục và luật: src/noiDung/nd.js (CLAUDE.md §11).
+// KHÔNG có ở đây: NỘI DUNG chính sách (tệp cố định `noiDung/coDinh/chinh_sach_v<N>.md` — chủ quán 02.12, ngoại lệ §11: mỗi bản một tệp, không sửa đè, không sửa ở /admin).
+// Dòng "Chính sách riêng tư" (Tài khoản, Hỗ trợ) và màn đồng ý khách cũ KHÔNG có công tắc ẩn: Apple 5.1.1 + Luật BVDLCN 91/2025 bắt buộc có. Chữ của chúng vẫn sửa được.
+
+const chuCua = (man) => (khoa, ten, macDinh, them = {}) => ({ khoa, man, ten, loai: 'chu', macDinh, ...them });
+const doanCua = (man) => (khoa, ten, macDinh, them = {}) => ({ khoa, man, ten, loai: 'doan', macDinh, ...them });
+
+const cC = chuCua('Chính sách riêng tư'), cX = chuCua('Xoá tài khoản'), dX = doanCua('Xoá tài khoản'), cY = chuCua('Đồng ý chính sách'), dY = doanCua('Đồng ý chính sách');
+
+const khoaCua = (man) => (khoa, ten, chiDuong) => ({ khoa, man, ten, khoaBoi: 'pos', chiDuong });
+const kX = khoaCua('Xoá tài khoản'), kY = khoaCua('Đồng ý chính sách');
+
+export const CHINH_SACH = [
+  // ── Chính sách riêng tư (trang + lối vào) ──
+  cC('csrt.tieuDe', 'Chính sách riêng tư: tên màn (và tiêu đề bảng nổi ở màn đăng ký, màn đồng ý)', 'Chính sách riêng tư'),
+  cC('tk.chinhSach', 'Tài khoản: dòng Chính sách riêng tư', 'Chính sách riêng tư'),
+  cC('tk.chinhSach.phu', 'Tài khoản: dòng phụ Chính sách riêng tư', 'Dữ liệu của bạn được dùng và bảo vệ thế nào'),
+  chuCua('Hỗ trợ')('csrt.dongHoTro', 'Hỗ trợ: dòng Chính sách riêng tư (cuối màn)', 'Chính sách riêng tư'), // nhóm 'Hỗ trợ' để /admin › Chữ của màn Hỗ trợ có dòng này (manNhom.js)
+
+  // ── Xoá tài khoản ──
+  cX('xtk.lien', 'Tài khoản: chữ nhỏ "Xoá tài khoản" dưới Đăng xuất', 'Xoá tài khoản'),
+  { khoa: 'hien.xoaTK', man: 'Xoá tài khoản', ten: 'Hiện chữ "Xoá tài khoản" ở Tài khoản (Apple bắt buộc có — chỉ tắt khi quán chưa mở chức năng)', loai: 'battat', macDinh: true },
+  cX('xtk.tieuDe', 'Xoá tài khoản: tên màn', 'Xoá tài khoản'),
+  dX('xtk.tamDong', 'Xoá tài khoản: câu khi chức năng chưa mở (POS chưa có cửa)', 'Chức năng xoá tài khoản trên App đang tạm đóng. Bạn liên hệ quán qua Hỗ trợ để được xoá.'),
+  cX('xtk.hoTro', 'Xoá tài khoản: nút mở Hỗ trợ', 'Mở Hỗ trợ'),
+  cX('xtk.mat.tieuDe', 'Xoá tài khoản: đầu khối những thứ sẽ mất', 'Khi xoá, bạn sẽ mất'),
+  cX('xtk.mat.vi', 'Xoá tài khoản: dòng số dư ví', 'Số dư ví: {so}', { bien: ['so'] }),
+  cX('xtk.mat.quaChao', 'Xoá tài khoản: dòng quà chào mừng', 'Quà chào mừng: {so}', { bien: ['so'] }),
+  cX('xtk.mat.diem', 'Xoá tài khoản: dòng điểm tích luỹ', 'Điểm tích luỹ: {so}', { bien: ['so'] }),
+  cX('xtk.mat.voucher', 'Xoá tài khoản: dòng voucher chưa dùng', 'Voucher chưa dùng: {so}', { bien: ['so'] }),
+  cX('xtk.mat.the', 'Xoá tài khoản: dòng thẻ hạng (không có hạn)', 'Thẻ hạng {hang}', { bien: ['hang'] }),
+  cX('xtk.mat.theHan', 'Xoá tài khoản: dòng thẻ hạng còn hạn', 'Thẻ hạng {hang} (còn hạn đến {het})', { bien: ['hang', 'het'] }),
+  cX('xtk.mat.goi', 'Xoá tài khoản: dòng gói trả trước còn', '{ten} · còn {so} lượt', { bien: ['ten', 'so'] }),
+  cX('xtk.mat.khongCo', 'Xoá tài khoản: câu khi không còn gì để mất', 'Tài khoản không còn số dư, điểm, quà hay gói nào.'),
+  dX('xtk.mat.cuoi', 'Xoá tài khoản: câu cố định dưới khối', 'Đơn và hoá đơn cũ được giữ ở dạng không còn nhận ra bạn. Thao tác này không hoàn tác được.'),
+  dX('xtk.chan.CON_DON_DANG_LAM', 'Xoá tài khoản: lý do chưa xoá được — còn đơn đang làm', 'Bạn còn đơn đang làm. Hãy chờ đơn xong rồi quay lại xoá tài khoản.'),
+  dX('xtk.chan.TK_GIA_DINH', 'Xoá tài khoản: lý do chưa xoá được — đang dùng ví gia đình', 'Tài khoản đang dùng ví gia đình. Nhờ quầy gỡ ví gia đình trước rồi quay lại xoá tài khoản.'),
+  dX('xtk.chan.khac', 'Xoá tài khoản: lý do chưa xoá được — lý do POS báo mà App chưa biết', 'Hiện chưa xoá được tài khoản này. Bạn liên hệ quán qua Hỗ trợ.'),
+  cX('xtk.hieu', 'Xoá tài khoản: ô xác nhận (không đánh sẵn)', 'Tôi hiểu những thứ trên sẽ mất và không lấy lại được'),
+  cX('xtk.mk', 'Xoá tài khoản: nhãn ô Mật khẩu', 'Mật khẩu'),
+  cX('xtk.guiMa', 'Xoá tài khoản: nút gửi mã xác nhận (khách chưa có mật khẩu)', 'Gửi mã xác nhận'),
+  cX('xtk.nut', 'Xoá tài khoản: nút đỏ xoá vĩnh viễn', 'Xoá tài khoản vĩnh viễn'),
+  kX('xtk.loi', 'Lời POS trả khi xoá tài khoản không được', 'POS › mã lỗi xoá tài khoản; câu App tự viết sửa ở các mục loi.*'),
+  cX('xtk.xong.tieuDe', 'Đã xoá tài khoản: tiêu đề', 'Đã xoá tài khoản'),
+  dX('xtk.xong.p', 'Đã xoá tài khoản: một câu', 'Tài khoản của bạn đã được xoá. Cảm ơn bạn đã dùng Tứ Quý Đường.'),
+  cX('xtk.xong.nut', 'Đã xoá tài khoản: nút', 'Về Trang chủ'),
+
+  // ── Đồng ý chính sách: ô lúc đăng ký + màn khách cũ ──
+  cY('dy.dk.truoc', 'Đăng ký: chữ trước đường dẫn ở ô đồng ý (ô KHÔNG đánh sẵn)', 'Tôi đã đọc và đồng ý với'),
+  cY('dy.dk.lienKet', 'Đăng ký: đường dẫn mở chính sách (chữ đậm)', 'Chính sách riêng tư'),
+  cY('dy.dk.can', 'Đăng ký: dòng nhỏ khi chưa đánh ô đồng ý', 'Cần đồng ý Chính sách riêng tư để tạo tài khoản.'),
+  cY('dy.tieuDe', 'Màn đồng ý (khách cũ): tiêu đề', 'Chính sách riêng tư'),
+  dY('dy.p', 'Màn đồng ý (khách cũ): lời nói rõ', 'Tứ Quý Đường đã cập nhật Chính sách riêng tư theo quy định mới về bảo vệ dữ liệu cá nhân. Để tiếp tục dùng tài khoản, bạn vui lòng đọc và đồng ý.'),
+  cY('dy.doc', 'Màn đồng ý (khách cũ): đường dẫn đọc chính sách', 'Đọc Chính sách riêng tư'),
+  cY('dy.dongY', 'Màn đồng ý (khách cũ): nút chính', 'Đồng ý và tiếp tục'),
+  cY('dy.deSau', 'Màn đồng ý (khách cũ): nút phụ cùng cỡ', 'Để sau'),
+  dY('dy.deSau.phu', 'Màn đồng ý (khách cũ): dòng nhỏ dưới nút Để sau', 'Chưa đồng ý thì bạn vẫn xem Menu được, nhưng chưa đặt món, dùng ví và tích điểm bằng tài khoản.'),
+  kY('dy.loi', 'Lời POS trả khi ghi đồng ý chính sách không được', 'POS › mã lỗi đồng ý chính sách; câu App tự viết sửa ở các mục loi.*'),
+];

@@ -249,6 +249,7 @@ async function trinhDuyet(pw) {
       await quaMa(t);
       await t.waitForSelector('#login #ten');
       await t.fill('#login #ten', 'Linh'); await t.locator('#login .xh', { hasText: 'chị' }).click();
+      await t.locator('#login label.dy-o input').check(); // KH-IOS-WEB-2: đăng ký phải đánh ô đồng ý Chính sách riêng tư
       await t.locator('#login .checkout-btn', { hasText: 'Hoàn tất' }).click();
       k(`A5 [${rong}] khách mới sau thông tin → "Tạo mật khẩu", không ✕`, await doiChu(t, '#login h1', /^Tạo mật khẩu$/) && (await t.locator('#login .dn-hd').count()) === 0, await chu(t, '#login h1'));
       const o = await t.evaluate(() => ({ ac: document.querySelector('#login #mat-khau-moi') && document.querySelector('#login #mat-khau-moi').autocomplete, an: (document.querySelector('#login input[autocomplete="username"]') || {}).value }));

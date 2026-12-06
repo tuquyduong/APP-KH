@@ -33,7 +33,7 @@ export const KHUNG_CHUNG = [
   tieuDe('theodoi', 'Theo dõi đơn'), tieuDe('uudai', 'Ưu đãi'), tieuDe('taikhoan', 'Tài khoản'), tieuDe('moibanbe', 'Giới thiệu bạn bè'), tieuDe('thongtin', 'Thông tin cá nhân'), tieuDe('matkhau', 'Mật khẩu & mã PIN'), tieuDe('donhang', 'Đơn hàng'),
   tieuDe('don', 'Chi tiết đơn'), tieuDe('hotro', 'Hỗ trợ'), tieuDe('qr', 'Mã thành viên'), tieuDe('dangnhap', 'Đăng nhập'), tieuDe('tracnghiem', 'Trắc nghiệm'),
   tieuDe('tracnghiemketqua', 'Kết quả thể trạng'), tieuDe('kiemkhop', 'Kiểm khớp POS'), tieuDe('kehoach', 'Kế hoạch và nhắc việc'),
-  tieuDe('vankhan', 'Văn khấn và lễ cúng'), tieuDe('khongthay', 'Không tìm thấy trang'),
+  tieuDe('vankhan', 'Văn khấn và lễ cúng'), tieuDe('khongthay', 'Không tìm thấy trang'), tieuDe('chinhsach', 'Chính sách riêng tư'), tieuDe('xoatk', 'Xoá tài khoản'),
   // Quảng cáo: dải mảnh ở đầu các trang + banner "Hôm nay" Trang chủ dùng CHUNG khung câu (chữ POS: tên chương trình, chữ quảng cáo, % và giờ Giờ vàng → khoá)
   chu('qc.xem', 'Quảng cáo: nút khi bấm được (dải và banner)', 'Xem ›'),
   chu('qc.dai.gv', 'Dải quảng cáo: câu Giờ vàng đang chạy', '⏰ Giờ vàng: giảm {phanTram}% đến {ketThuc}', { bien: ['phanTram', 'ketThuc'] }),
@@ -60,6 +60,10 @@ export const KHUNG_CHUNG = [
   chu('loi.MAT_KHAU_TRUNG_SDT', 'Báo lỗi: mật khẩu trùng số điện thoại', 'Mật khẩu không được trùng số điện thoại.'),
   chu('loi.CAN_MAT_KHAU_CU', 'Báo lỗi: cần mật khẩu hiện tại', 'Cần mật khẩu hiện tại, hoặc nhận mã qua Zalo để đặt lại.'),
   chu('loi.CAN_PIN_CU', 'Báo lỗi: cần mã PIN hiện tại', 'Cần mã PIN hiện tại để đổi mã PIN.'),
+  chu('loi.XAC_NHAN_SAI', 'Báo lỗi: xác nhận xoá tài khoản chưa đúng', 'Xác nhận chưa đúng. Hãy thử lại.'),
+  chu('loi.CON_DON_DANG_LAM', 'Báo lỗi: còn đơn đang làm nên chưa xoá được tài khoản', 'Bạn còn đơn đang làm. Hãy chờ đơn xong rồi xoá tài khoản.'),
+  chu('loi.TK_GIA_DINH', 'Báo lỗi: đang dùng ví gia đình nên chưa xoá được tài khoản', 'Tài khoản đang dùng ví gia đình. Nhờ quầy gỡ trước rồi xoá tài khoản.'),
+  chu('loi.CHUA_DONG_Y', 'Báo lỗi: chưa đồng ý Chính sách riêng tư', 'Bạn cần đồng ý Chính sách riêng tư để tiếp tục.'),
   chu('loi.chung', 'Báo lỗi: lỗi khác', 'Có lỗi xảy ra. Thử lại sau.'),
   // Lời chào (Trang chủ, Hồ sơ): buổi + xưng hô do app tự chọn theo giờ POS; chữ từng phần sửa được.
   chu('chao.dau', 'Lời chào: chữ mở đầu', 'Chào'),

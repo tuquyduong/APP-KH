@@ -98,7 +98,7 @@ const GT = { ma: 'TQD-LINH88', da_moi: 7, da_thuong_thang: 2, tran_thang: 5, bat
   // Đọc nguồn
   const dn = docTho('src/pages/DangNhap.jsx'), ld = docTho('src/luongDangNhap.js'), ap = docTho('src/App.jsx'), mb = docTho('src/components/MoiBanBe.jsx');
   k('A1 DangNhap.jsx: ô #ma-gioi-thieu nằm ở bước thongtin, gọi truongThem với mã, xoá bộ nhớ phiên khi xác minh xong', /id="ma-gioi-thieu"/.test(dn) && /truongThem\(xungHo, diaChi, /.test(dn) && /xoaMaGioiThieu\(\)/.test(dn) && /hien\.dn\.gt/.test(dn) && /ndHien\('hien\.dn\.gt'\) \? maGt : ''/.test(dn));
-  k('§11 công tắc hien.dn.gt tắt → mã từ link cũng KHÔNG gửi ngầm (cổng ở chỗ gửi, không chỉ ở chỗ vẽ ô)', /truongThem\(xungHo, diaChi, ndHien\('hien\.dn\.gt'\) \? maGt : ''\)/.test(dn));
+  k('§11 công tắc hien.dn.gt tắt → mã từ link cũng KHÔNG gửi ngầm (cổng ở chỗ gửi, không chỉ ở chỗ vẽ ô)', /truongThem\(xungHo, diaChi, ndHien\('hien\.dn\.gt'\) \? maGt : '', dongY\)/.test(dn));
   k('Cấm: mã giới thiệu KHÔNG vào localStorage / sessionStorage ở bất kỳ nguồn nào của việc', ![ld, dn, ap, mb].some((s) => /(localStorage|sessionStorage|ghiKho|luuMay)[^\n;]*(gioi_?thieu|GioiThieu|maGt)/i.test(s) || /(gioi_?thieu|GioiThieu|maGt)[^\n;]*(localStorage|sessionStorage)\.setItem/i.test(s)));
   k('Cấm: mã sai KHÔNG có lời báo — nguồn không có nhánh báo lỗi riêng cho mã giới thiệu', ![ld, dn].some((s) => /(datLoi|throw new Error|nd\('loi\.)[^\n;]*(thiệu|gioi|Gioi|MA_GT)|MA_GIOI_THIEU|GIOI_THIEU_SAI/.test(s)));
   k('Cấm: chữ cứng — MoiBanBe.jsx và phần mới ở DangNhap.jsx không có chữ tiếng Việt viết thẳng (đọc qua nd())', mb.length > 0 && !/[À-ỹ]/.test(mb.replace(/\/\/[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '')));
@@ -175,6 +175,7 @@ async function trinhDuyet(pw) {
     await t.waitForSelector('#login #ten'); await t.fill('#login #ten', 'Linh');
     await t.locator('#login .xh').first().click();
     if (ma !== undefined) await t.fill('#login #ma-gioi-thieu', ma);
+    await t.locator('#login label.dy-o input').check(); // KH-IOS-WEB-2 bản 2: bước Thông tin có thêm ô đồng ý Chính sách (không đánh sẵn)
     await t.locator('#login .checkout-btn', { hasText: 'Hoàn tất' }).click();
   };
   const bamChia = async (t) => { await t.locator('#referral .ref-share button').first().click(); await t.waitForTimeout(150); };

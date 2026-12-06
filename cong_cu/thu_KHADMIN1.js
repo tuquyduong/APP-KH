@@ -170,12 +170,18 @@ const HEX = 'a'.repeat(64);
     if (typeof ND.datGocAnh === 'function') {
       ND.datGocAnh('https://www.pos.test/api/nd');
       k('B3 gốc kho khác cùng gốc → ndAnh ghép đủ địa chỉ', lap(`/api/nd/anh/${HEX}`) === `https://www.pos.test/api/nd/anh/${HEX}`);
-      const can = ND.ndDs('home.need')[0];
-      ND.datBanNoiDung({ so_ban: 9, gia_tri: { 'home.need': ND.ndDs('home.need').map((x, i) => (i ? x : { ...x, anh: `/api/nd/anh/${HEX}` })) } });
-      const ds1 = ND.ndDs('home.need'), ds2 = ND.ndDs('home.need');
-      k('B3 trường ảnh trong danh sách cũng ghép gốc kho; mảng giữ nguyên danh tính giữa hai lần đọc', ds1[0].anh === `https://www.pos.test/api/nd/anh/${HEX}` && ds1 === ds2, ds1[0] && ds1[0].anh);
-      ND.datBanNoiDung({ so_ban: 9, gia_tri: { 'home.need': ND.ndDs('home.need').map((x, i) => (i ? x : { ...x, anh: 'javascript:alert(1)' })) } });
-      k('B3 trường ảnh lạ trong danh sách → cả mục về macDinh', ND.ndDs('home.need')[0].anh === can.anh);
+      // KH-NHU-CAU-2: home.need chuyển sang POS (mục khoá) → không còn mục danh sách nào có trường ảnh; logic ghép gốc chỉ kiểm khi còn mục như vậy.
+      const IDXA = await import(pathToFileURL(path.join(GOC, 'src/noiDung/nd/index.js')).href);
+      const mucAnh = IDXA.DANH_MUC.find((m) => m.loai === 'danhsach' && Object.values(m.truong || {}).includes('anh'));
+      if (mucAnh) {
+        const can = ND.ndDs(mucAnh.khoa)[0];
+        ND.datBanNoiDung({ so_ban: 9, gia_tri: { [mucAnh.khoa]: ND.ndDs(mucAnh.khoa).map((x, i) => (i ? x : { ...x, anh: `/api/nd/anh/${HEX}` })) } });
+        const ds1 = ND.ndDs(mucAnh.khoa), ds2 = ND.ndDs(mucAnh.khoa);
+        k('B3 trường ảnh trong danh sách cũng ghép gốc kho; mảng giữ nguyên danh tính giữa hai lần đọc', ds1[0].anh === `https://www.pos.test/api/nd/anh/${HEX}` && ds1 === ds2, ds1[0] && ds1[0].anh);
+        ND.datBanNoiDung({ so_ban: 9, gia_tri: { [mucAnh.khoa]: ND.ndDs(mucAnh.khoa).map((x, i) => (i ? x : { ...x, anh: 'javascript:alert(1)' })) } });
+        k('B3 trường ảnh lạ trong danh sách → cả mục về macDinh', ND.ndDs(mucAnh.khoa)[0].anh === can.anh);
+      } else k('B3 không còn mục danh sách nào có trường ảnh (logic ghép gốc ảnh vẫn ở nd.js)', true);
+      k('B3 home.need (nhu cầu) không còn là danh sách sửa ở App — đã sang POS (KH-NHU-CAU-2)', !IDXA.DANH_MUC.some((m) => m.khoa === 'home.need' && m.loai === 'danhsach'));
       ND.datGocAnh('/api/nd');
     }
     ND.datBanNoiDung({ so_ban: 9, gia_tri: { 'home.feat': '<img src=x onerror=alert(1)>' } });

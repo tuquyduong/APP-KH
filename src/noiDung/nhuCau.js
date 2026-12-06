@@ -1,5 +1,5 @@
-// 6 nhóm "Chăm sóc theo nhu cầu" như demo. `ma` = mã nhu cầu của POS (`nhu_cau[]` trong /menu, hợp đồng v4); `ten` = tên nhóm App (khoá cấu trúc của
-// danh sách home.need ở /admin); `bieuTuong` = nhãn nhỏ trên thẻ món (demo NEED_IC). Đổi mã POS ↔ tên nhóm App: chỉ ở đây (đọc qua src/monPos.js).
+// 6 nhu cầu CŨ như demo — chỉ là DỰ PHÒNG khi POS chưa trả `nhu_cau_ds` (hợp đồng v37; menuLoc.layNhuCauDs). Từ v37 danh sách nhu cầu là dữ liệu của POS
+// (Cài đặt quán › App khách hàng). `ma` = mã nhu cầu POS gieo sẵn; `bieuTuong` = nhãn nhỏ trên thẻ món (demo NEED_IC). Bỏ được khi mọi POS đã có v37.
 export const NHU_CAU = [
   { ma: 'ngu_ngon', ten: 'Ngủ ngon', anh: '/anh/nhucau-ngu.webp', bieuTuong: 'need-moon' },
   { ma: 'dep_da', ten: 'Đẹp da', anh: '/anh/nhucau-da.webp', bieuTuong: 'need-blossom' },
@@ -9,5 +9,3 @@ export const NHU_CAU = [
   { ma: 'giai_nhiet', ten: 'Giải nhiệt', anh: '/anh/nhucau-nhiet.webp', bieuTuong: 'need-drop' },
 ];
 
-/** Mã nhu cầu POS → `ten` nhóm App (khoá để khớp món với ô home.need; chữ hiện là `nhan` của danh mục) — src/monPos.js đọc. */
-export const NHOM_THEO_MA_POS = Object.fromEntries(NHU_CAU.map((n) => [n.ma, n.ten]));

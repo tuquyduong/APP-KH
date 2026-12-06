@@ -40,6 +40,8 @@ const BANG = [
   { trang: 'matkhau', mau: '/taikhoan/matkhau', tab: 'taikhoan', canDN: true, tieuDe: 'tieuDe.matkhau', cha: '/taikhoan' }, // KH-MK-1
   { trang: 'donhang', mau: '/taikhoan/donhang', tab: 'taikhoan', canDN: true, tieuDe: 'tieuDe.donhang', cha: '/taikhoan' },
   { trang: 'don', mau: '/taikhoan/donhang/:ma', tab: 'taikhoan', canDN: true, tieuDe: 'tieuDe.don', cha: '/taikhoan/donhang' },
+  { trang: 'xoatk', mau: '/taikhoan/xoa', tab: 'taikhoan', canDN: true, tieuDe: 'tieuDe.xoatk', cha: '/taikhoan' }, // KH-IOS-WEB-2
+  { trang: 'chinhsach', mau: '/chinh-sach-rieng-tu', tab: null, tieuDe: 'tieuDe.chinhsach' }, // KH-IOS-WEB-2: ai cũng đọc được (Apple bắt buộc); nút lùi về trang trước, mở thẳng thì Trang chủ
   { trang: 'hotro', mau: '/taikhoan/hotro', tab: 'taikhoan', tieuDe: 'tieuDe.hotro', cha: '/taikhoan' },
   { trang: 'qr', mau: '/mathanhvien', tab: null, canDN: true, tieuDe: 'tieuDe.qr' },
   { trang: 'dangnhap', mau: '/dangnhap', tab: null, tieuDe: 'tieuDe.dangnhap' },

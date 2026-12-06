@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { dinhDangGia, dinhDangNgay } from '../dinhDang.js';
 import { bieuTuongMon, duongAnhMon } from '../menuLoc.js';
-import { nhuCauMon } from '../monPos.js';
-import { nd, ndPhan, ndDau, ndDs } from '../noiDung/nd.js';
+import { nhuCauMon, laMonMoi, dungNhuCauDs } from '../monPos.js';
+import { nd, ndPhan, ndDau } from '../noiDung/nd.js';
 import { Ico, En } from './BieuTuong.jsx';
 import { dungGia } from '../heThong.js';
 import { bacThang } from '../giaHang.js';
@@ -26,10 +26,9 @@ export function AnhMon({ mon, s, phu = false, lop = '' }) {
 
 /** Nhãn của món (demo prod-tags): nhãn Giờ vàng (nếu món đang trong Giờ vàng) rồi nhãn nhu cầu theo `nhu_cau[]` của POS. */
 export function NhanNhuCau({ mon, gv }) {
-  const goc = ndDs('home.need'); // MỘT nguồn nhãn nhu cầu: `ten` để khớp với món, `nhan` để hiện
-  const ds = nhuCauMon(mon).map((t) => goc.find((n) => n.ten === t)).filter(Boolean);
+  const ds = nhuCauMon(mon, dungNhuCauDs(mon)); // nhu cầu do quán đặt ở POS (nhu_cau_ds): tên mới, bỏ mã không có trong danh sách
   if (!ds.length && !gv) return null;
-  return <div className="prod-tags">{gv && <NhanGioVang tt={gv} />}{ds.map((n) => <span className="pill" key={n.ten}><Ico ten={n.bieuTuong} s={11} /> {n.nhan}</span>)}</div>;
+  return <div className="prod-tags">{gv && <NhanGioVang tt={gv} />}{ds.map((n) => <span className="pill" key={n.ma}><Ico ten={n.bieuTuong} s={11} /> {n.ten}</span>)}</div>;
 }
 
 /** Dòng "theo số lúc …" khi tồn là số cũ. */
@@ -37,7 +36,7 @@ export function DongTonCu({ mon }) {
   return mon.ton_cu && mon.ton_luc ? <div className="care-disclaimer" {...ndDau('mon.tonCu')}>{ndPhan('mon.tonCu', { ngay: dinhDangNgay(mon.ton_luc) })}</div> : null;
 }
 
-/** Thẻ món trong lưới Menu / Trang chủ (demo prodCard). con_hang === false → "Hết hàng"; null / true → không hiện chữ. `hang` = số thứ hạng "Bán chạy" (demo .rk). */
+/** Thẻ món trong lưới Menu / Trang chủ (demo prodCard). con_hang === false → làm mờ + "Đã bán hết"; null / true → không hiện chữ. `hang` = số thứ hạng "Bán chạy" (demo .rk). */
 export default function MonO({ mon, chon, hang }) {
   const { tt, maGv, dsHang, hangToi } = dungGia();
   const het = mon.con_hang === false;
@@ -46,10 +45,11 @@ export default function MonO({ mon, chon, hang }) {
   const dangGv = !!gv && gv.pha === 'dang';
   const bac = dangGv ? null : bacThang(dsHang, mon, hangToi); // D5: món đang Giờ vàng không hiện giá hạng
   return (
-    <div className="prod-card" role="button" tabIndex={0} onClick={() => chon(mon)} onKeyDown={(e) => { if (e.key === 'Enter') chon(mon); }}>
-      <div className={`prod-img${het ? ' dim' : ''}`} style={{ background: bieuTuongMon(mon).bg }}>
+    <div className={`prod-card${het ? ' het' : ''}`} role="button" tabIndex={0} onClick={() => chon(mon)} onKeyDown={(e) => { if (e.key === 'Enter') chon(mon); }}>
+      <div className="prod-img" style={{ background: bieuTuongMon(mon).bg }}>
         <AnhMon mon={mon} s={64} phu />
         {dangGv && <span className="prod-tag">-{gv.phanTram}%</span>}
+        {laMonMoi(mon) && <span className="prod-tag moi" {...ndDau('mon.moi')}>{nd('mon.moi')}</span>}
         {het && <div className="stock-out" {...ndDau('mon.hetHang')}>{nd('mon.hetHang')}</div>}
       </div>
       <div className="prod-body">

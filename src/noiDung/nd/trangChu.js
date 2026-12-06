@@ -1,8 +1,6 @@
 // Danh mục nội dung — TRANG CHỦ (demo #home). Khoá theo demo data-cms khi demo có; ẩn / hiện khối theo demo SECS (tiền tố "hien.").
 // Không import tệp nào nhập src/dinhDang.js (dinhDang → nd.js → danh mục): vòng nạp làm sập khi nạp danh mục trước (bài thử thu_KHND3a canh).
 // Khối demo chưa có ở App (Mời bạn bè home.ref) KHÔNG khai — xem viec/KH-ND-3a/doi_chieu_demo.md. Video hướng dẫn home.guide + Bán chạy | Ưu đãi: KH-ND-2.
-import { NHU_CAU } from '../nhuCau.js';
-
 const M = 'Trang chủ';
 const chu = (khoa, ten, macDinh, them = {}) => ({ khoa, man: M, ten, loai: 'chu', macDinh, ...them });
 const hien = (ma, ten) => ({ khoa: `hien.${ma}`, man: M, ten: `Hiện khối: ${ten}`, loai: 'battat', macDinh: true });
@@ -66,12 +64,7 @@ export const TRANG_CHU = [
   chu('home.q.xem', 'Ô Trắc nghiệm: dòng mở kết quả', 'Xem kết quả ›'),
   // Chăm sóc theo nhu cầu
   chu('home.needs', 'Tiêu đề mục Chăm sóc theo nhu cầu', 'Chăm sóc theo nhu cầu'),
-  {
-    khoa: 'home.need', man: M, ten: 'Các ô nhu cầu', loai: 'danhsach',
-    truong: { ten: 'chu', nhan: 'chu', anh: 'anh', bieuTuong: 'chu' }, khoaCauTruc: ['ten', 'bieuTuong'],
-    goiY: '"ten" là nhóm để lọc món (khớp nhu cầu của món) — không sửa; "nhan" là chữ hiện trên ô.',
-    macDinh: NHU_CAU.map((n) => ({ ten: n.ten, nhan: n.ten, anh: n.anh, bieuTuong: n.bieuTuong })),
-  },
+  khoa('home.need', 'Các ô nhu cầu (tên, ảnh, biểu tượng, thứ tự, thêm / bớt / ẩn)', 'pos', 'POS › Cài đặt quán › App khách hàng'),
   { khoa: 'home.disc', man: M, ten: 'Chú thích dưới mục nhu cầu', loai: 'doan',
     macDinh: 'Chỉ mang tính gợi ý theo dịp dùng — TQD kinh doanh thực phẩm thông thường, không phải thực phẩm bảo vệ sức khỏe.' },
   // Bán chạy nhất | Ưu đãi nhiều nhất (demo homeSeg / homeFeatured — KH-ND-2; thay "Món nổi bật")
