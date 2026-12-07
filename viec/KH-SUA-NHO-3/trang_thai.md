@@ -33,3 +33,8 @@ Không còn câu hỏi mở.
 5. CHƯA KIỂM: trên iPhone thật (vùng an toàn thật; chỉ giả 34 px bằng cách thay `env()` trong CSS khi thử); vòng đua 401 thật ngoài mạng; chưa có soát độc lập (`/ra-soat`) vì máy không khởi chạy được agent phụ — đã tự rà diff.
 6. GIT: nhánh `viec/KH-SUA-NHO-3`, push từng bước; không merge / PR / force.
 7. BÀI HỌC: (KHOÁ) đã có `thu_KHSUANHO3` khoá cả ba lỗi. (NGUYÊN TẮC, đề xuất ngoài Phạm vi) số cứng "đáy = 86/96/150/170 px" tính theo thanh cũ lặp ở nhiều tệp → mỗi lần đổi thanh tab là phát sinh lỗi; nay dồn về biến `--thanh-khe-*` — đề xuất mục K9 trong `KHUON_LOI.md`: "mọi thứ nổi ở đáy màn đặt theo `--thanh-cao`, không số cứng". (BỎ) bài KHADMIN1 chỉ nạp CSS của main.jsx — đã nêu ở Phát hiện, làm sau nếu cần.
+
+## Cổng cuối (KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . origin/main HEAD viec/KH-SUA-NHO-3)
+✓ CỔNG CHẠY ĐẠT
+
+HEAD ĐÃ KIỂM: 48cb267
