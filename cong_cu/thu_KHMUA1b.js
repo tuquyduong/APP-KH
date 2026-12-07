@@ -545,7 +545,7 @@ async function trinhDuyet(pw) {
     await bam(t).catch(() => {}); await t.waitForTimeout(300);
     k('D3(b) bấm Đặt lúc đó → không đơn thứ hai', S.guiDon.length === 1 && S.don.size === 1);
     await chup(t, 'thanhtoan-dontruoc-390');
-    await t.locator('#checkout button', { hasText: 'Huỷ đơn đó' }).click();
+    await t.locator('#checkout button', { hasText: 'Huỷ đơn đó' }).click(); await t.locator('.hoi-xoa .bn-xoa').click(); // KH-SUA-TONG-1 T-04: hỏi lại một lần trước khi huỷ
     k('D3(b) "Huỷ đơn đó" → POS huỷ, nút đặt mở lại', await doi(t, async () => S.don.get('TQD42').tt === 'da_huy') && await sanSang(t));
   });
   them('d3d-hai-tab', { S0: { kich: ['treo'] } }, async ({ t, S, trang }) => {
@@ -656,7 +656,7 @@ async function trinhDuyet(pw) {
   them('huy', {}, async ({ t, S }) => {
     await mo(t, '/thanhtoan'); await sanSang(t); await bam(t);
     await doi(t, async () => /\/don\/TQD42$/.test(t.url()));
-    await t.locator('#tracking button', { hasText: 'Huỷ đơn' }).click();
+    await t.locator('#tracking button', { hasText: 'Huỷ đơn' }).click(); await t.locator('.hoi-xoa .bn-xoa').click(); // KH-SUA-TONG-1 T-04: hỏi lại một lần trước khi huỷ
     k('F4 Huỷ đơn chờ trả → POST /don/TQD42/huy, màn hiện Đã huỷ', await doi(t, async () => S.don.get('TQD42').tt === 'da_huy' && /Đã huỷ/.test(await chu(t, '#tracking'))));
     await mo(t, '/taikhoan/donhang');
     k('F4/F6 Lịch sử sau khi huỷ: thẻ TQD42 "Đã huỷ" (kho /don làm mới)', await doi(t, async () => /Đã huỷ/.test(await t.locator('.order-card', { hasText: '#TQD42' }).innerText().catch(() => ''))));
@@ -667,7 +667,7 @@ async function trinhDuyet(pw) {
       await mo(t, '/don/TQD60');
       await doi(t, async () => (await t.locator('#tracking button', { hasText: 'Huỷ đơn' }).count()) > 0);
       S.don.get('TQD60').tt = 'da_tra';
-      await t.locator('#tracking button', { hasText: 'Huỷ đơn' }).click();
+      await t.locator('#tracking button', { hasText: 'Huỷ đơn' }).click(); await t.locator('.hoi-xoa .bn-xoa').click(); // KH-SUA-TONG-1 T-04: hỏi lại một lần trước khi huỷ
       const ok = await doiChu(t, '#tracking', /gọi quán để huỷ/);
       await doi(t, async () => /Số đơn của bạn/.test(await chu(t, '#tracking')));
       const tel = await t.locator('#tracking a[href^="tel:"]').count();

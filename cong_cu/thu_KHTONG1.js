@@ -2,7 +2,7 @@
 // THỬ KH-THU-TONG-1 — bài KHOÁ: đi lại luồng 1 (khách vãng lai), 2 (đăng ký → mật khẩu), 3 (đặt đơn nhận tại quán: ví / ví + QR / huỷ / bấm Đặt hai lần),
 // 7 (/admin: sửa chữ → Lưu → Cập nhật → khách thấy → Quay lại) trên App thật trong Chromium, POS giả MỘT chỗ viec/KH-THU-TONG-1/pos_gia.js (hợp đồng /api/kh + /api/nd).
 // Phần 1 (luôn chạy): POS giả trả lời ĐỦ mọi cửa của khối máy đọc hợp đồng; mọi cửa api.js gọi có trong hợp đồng. Phần 2 (Chromium): bốn luồng.
-// Ca "BIẾT LỖI: T-xx" = lỗi thật đã ghi ở viec/KH-THU-TONG-1/bao_cao_loi.md — in ra, KHÔNG tính hỏng; chat sửa xong thì đổi thành ca thường.
+// Ca "BIẾT LỖI: T-01 / T-02 / T-03" (viec/KH-THU-TONG-1/bao_cao_loi.md) đã thành ca thường ở KH-SUA-TONG-1.
 // KHONG_TRINH_DUYET=1 hoặc không có Playwright → phần 2 BỎ QUA (không tính hỏng). Chạy: node cong_cu/thu_KHTONG1.js → dòng cuối "n đạt · m hỏng".
 'use strict';
 const fs = require('fs');
@@ -13,7 +13,6 @@ let dat = 0, hong = 0;
 const k = (ten, dung, them = '') => {
   if (dung) { dat++; console.log(`  ✓ ${ten}`); } else { hong++; console.log(`  ✗ ${ten}${them ? '  — ' + them : ''}`); }
 };
-const bietLoi = (ma, ten, dung) => console.log(dung ? `  ✓ (đã hết ${ma} — đổi thành ca thường) ${ten}` : `  BIẾT LỖI: ${ma} — ${ten}`);
 const docTho = (f) => { try { return fs.readFileSync(path.join(GOC, f), 'utf8'); } catch { return ''; } };
 const tong = () => { console.log(`  (chạy hết ${Math.round(process.uptime())} giây — bộ kiểm cắt ở 120 giây)`); console.log(`\n${dat} đạt · ${hong} hỏng`); process.exit(hong ? 1 : 0); };
 
@@ -178,7 +177,7 @@ async function trinhDuyet(pw) {
     await t.click('.nut-dat'); await pin(t, '1357');
     k('L3 đặt trả ví → Theo dõi đơn APP0016; POS: cach_tra vi, giữ đủ, có ma_giam + voucher', await doi(t, async () => (await url(t)) === '/don/A1001') && kh.don[0].cach_tra === 'vi' && kh.don[0].than.ma_giam === 'GIAM10' && kh.don[0].than.vouchers.includes('VC20K'));
     await doi(t, async () => /Tổng cộng/.test(await chu(t)));
-    bietLoi('T-01', 'Theo dõi đơn khi POS chưa có tờ hoá đơn (hoa_don rỗng — đơn chờ trả): Chi tiết đơn có dòng giảm để 35.000 + 25.000 khớp Tổng 34.000', /−\s?\d|Giảm|Voucher|Mã khuyến mãi/.test(await chu(t)));
+    k('L3 T-01 Theo dõi đơn khi POS chưa có tờ hoá đơn (hoa_don rỗng): Chi tiết đơn có dòng "Đã giảm −26.000đ" (giam POS) để 35.000 + 25.000 khớp Tổng 34.000', await doi(t, async () => /Đã giảm\s*−26\.000đ/.test(await chu(t)) && /Tổng cộng\s*34\.000đ/.test(await chu(t)), 5000));
     k('L3 giỏ dọn sau đơn đã trả', await doi(t, async () => (await t.evaluate(() => localStorage.getItem('kh_gio'))) === '[]'));
     // ví còn 16.000 → đơn 25.000 = ví + QR; PIN sai rồi đúng; huỷ → ví nhả
     await themMon(t, 'Tàu hũ Gừng'); await t.goto(URL0 + '/thanhtoan'); await t.locator('.nut-dat').waitFor();
@@ -188,7 +187,7 @@ async function trinhDuyet(pw) {
     k('L3 PIN sai → lời POS trong bảng PIN, chưa tạo đơn', await doi(t, async () => /PIN_SAI/.test(await chu(t, '.pin-sheet'))) && kh.don.length === 1);
     await t.keyboard.type('1357'); await t.keyboard.press('Enter');
     k('L3 đơn ví + QR: QR 9.000đ, "Đã giữ 16.000đ trong ví"', await doi(t, async () => /Đã giữ 16\.000đ/.test(await chu(t))) && kh.don[0].cach_tra === 'vi_qr' && kh.so_du_vi === 0);
-    await t.click('.nut-huy');
+    await t.click('.nut-huy'); await t.locator('.hoi-xoa .bn-xoa').click(); // T-04 (KH-SUA-TONG-1): hỏi lại một lần trước khi huỷ
     k('L3 huỷ đơn chờ → "Đã huỷ", POS nhả ví 16.000đ', await doi(t, async () => kh.don[0].tien_trinh === 'da_huy' && kh.so_du_vi === 16000 && /Đã huỷ/.test(await chu(t))));
     // bấm "Đặt" hai lần → MỘT POST /don
     await t.goto(URL0 + '/thanhtoan'); await t.locator('.nut-dat').waitFor();
@@ -204,12 +203,11 @@ async function trinhDuyet(pw) {
     // hết phiên giữa thanh toán, món hết hàng
     await themMon(t, 'Trà Lục Bảo');
     pos.tinh.hetHang = 'TLB'; await t.goto(URL0 + '/thanhtoan'); await t.waitForTimeout(1500);
-    bietLoi('T-03', 'Thanh toán khi giỏ có món vừa hết hàng: báo món nào hết + nút về giỏ', /hết/i.test(await chu(t)) && (await t.locator('.screen.active .ghost-btn').count()) > 0);
+    k('L3 T-03 Thanh toán khi giỏ có món vừa hết hàng: báo món nào hết + nút về giỏ', await doi(t, async () => /Trà Lục Bảo vừa hết/.test(await chu(t)) && (await t.locator('.screen.active .ghost-btn', { hasText: 'Về giỏ hàng' }).count()) > 0, 5000));
     pos.tinh.hetHang = ''; await t.goto(URL0 + '/thanhtoan'); await t.locator('.nut-dat').waitFor(); await doi(t, async () => /QR|ví/.test(await chu(t, '.nut-dat')));
     pos.tinh.hetPhien = true; await t.click('.nut-dat'); if (await t.locator('.pin-sheet').count()) await pin(t, '1357');
-    k('L3 401 giữa Thanh toán → về /trangchu chế độ khách; giỏ GIỮ', await doi(t, async () => (await url(t)) === '/trangchu') && /TLB/.test(await t.evaluate(() => localStorage.getItem('kh_gio'))));
-    await t.waitForTimeout(400);
-    bietLoi('T-02', 'hết phiên giữa Thanh toán: có lời báo "phiên đăng nhập hết, đăng nhập lại"', (await t.locator('.toast.show, [role="alert"]').filter({ visible: true }).count()) > 0);
+    k('L3 401 giữa Thanh toán → mời đăng nhập lại /dangnhap?tiep=%2Fthanhtoan (KH-SUA-TONG-1 T-02); giỏ GIỮ', await doi(t, async () => (await url(t)) === '/dangnhap?tiep=%2Fthanhtoan') && /TLB/.test(await t.evaluate(() => localStorage.getItem('kh_gio'))));
+    k('L3 T-02 hết phiên giữa Thanh toán: có lời báo "Phiên đăng nhập đã hết — đăng nhập lại để tiếp tục"', await doi(t, async () => /Phiên đăng nhập đã hết — đăng nhập lại để tiếp tục/.test(await t.locator('.toast.show').first().innerText().catch(() => '')), 3000));
   });
 
   // ── Luồng 7: /admin ──

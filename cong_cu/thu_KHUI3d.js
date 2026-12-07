@@ -272,7 +272,7 @@ async function trinhDuyet(pw) {
   await ca('het-phien', { pos: { het401: true } }, async (t) => {
     await mo(t, '/uudai');
     await yen(t);
-    k('B5 hết phiên (401) khi đang ở /uudai → về Trang chủ, chế độ khách ("Chào bạn!")', new URL(t.url()).pathname === '/trangchu' && (await chu(t, '#home h1')) === 'Chào bạn!', t.url());
+    k('B5 hết phiên (401) khi đang ở /uudai (ai cũng xem) → Ở LẠI /uudai, bản vãng lai + lời báo hết phiên (KH-SUA-TONG-1 T-02)', new URL(t.url()).pathname === '/uudai' && (await co(t, '#rewards .the-moi')) && !(await co(t, '#rewards .wallet-row')) && /Phiên đăng nhập đã hết/.test(await t.locator('.toast.show').first().innerText().catch(() => '')), t.url());
     await t.locator('.tabbar .tab', { hasText: 'Ưu đãi' }).click(); await yen(t);
     k('B5 bấm tab Ưu đãi lần nữa → bản vãng lai (không đăng nhập)', new URL(t.url()).pathname === '/uudai' && (await co(t, '#rewards .the-moi')) && !(await co(t, '#rewards .wallet-row')));
   });

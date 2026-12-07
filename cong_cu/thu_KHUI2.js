@@ -168,7 +168,7 @@ function kichThuocPng(f) {
   const tk = doc('src/pages/TaiKhoan.jsx');
   k('số Voucher không dựa trường `status` ngoài hợp đồng', !/status/.test(tk) && !/status === 'available'/.test(doc('src/pages/UuDai.jsx')));
   k('Menu tự làm mới khi bấm tab (lanVao), không khi quay lại từ màn con', /lanTruoc\.current !== lanVao/.test(doc('src/pages/Menu.jsx')) && /datLanVaoMenu/.test(app));
-  k('đăng xuất và 401 dùng chung donPhien', /datKhiHetPhien\(donPhien\)/.test(app) && /donPhien\(\);\s*\};/.test(app.replace(/\n/g, ' ')));
+  k('đăng xuất và 401 dùng chung donPhien (401 qua hetPhien — KH-SUA-TONG-1 T-02: báo rồi gọi donPhien)', /datKhiHetPhien\(hetPhien\)/.test(app) && /const hetPhien = \(\) => \{[^\n]*donPhien\(\); \};/.test(app) && /donPhien\(\);\s*\};/.test(app.replace(/\n/g, ' ')));
 
   console.log('— V9 biểu tượng, nhóm món');
   k('nhóm món theo tên: Trà / Ép / Cà phê / Dưỡng sinh / Hoa quả → biểu tượng demo', [['Trà Đông Y', 'gaiwan'], ['Nước ép Rau Củ Quả Thực Dưỡng', 'drop'], ['Cà phê', 'phin'], ['Dưỡng Sinh – Dưỡng Thể', 'jar'], ['Hoa quả', 'fruit']].every(([n, ic]) => l.bieuTuongNhom(n).ic === ic));

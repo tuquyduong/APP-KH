@@ -317,7 +317,8 @@ async function trinhDuyet(pw) {
     await mo(t, '/thanhtoan');
     await t.locator('#checkout .checkout-btn').click(); await yen(t);
     k('B7 QR hết hạn chưa trả → "Tạo mã mới" + "Huỷ đơn"', /Tạo mã mới/.test(await chu(t, '#tracking')) && /Huỷ đơn/.test(await chu(t, '#tracking')));
-    await t.locator('#tracking button', { hasText: 'Huỷ đơn' }).click(); await yen(t);
+    await t.locator('#tracking button', { hasText: 'Huỷ đơn' }).click(); await t.locator('.hoi-xoa .bn-xoa').click(); // KH-SUA-TONG-1 T-04: hỏi lại một lần trước khi huỷ
+    await yen(t);
     k('C2 huỷ đơn chờ trả → POST /don/TQD42/huy đúng 1 lần, hiện "Đã huỷ"', dem(P, 'POST', '/don/TQD42/huy') === 1 && /Đã huỷ/.test(await chu(t, '#tracking')));
   });
 
