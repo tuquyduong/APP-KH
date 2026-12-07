@@ -1,0 +1,27 @@
+# Bằng chứng ĐỎ trên code gốc (70e545c) — bài cong_cu/thu_KHSUATONG4.js
+
+## Gốc, có Chromium (máy làm việc)
+  ✗ T-06 mọi đường vẽ d= trong bieuTuongMua.js (49) có đủ toạ độ cho từng lệnh (kể cả cung A/a đủ 7 số)  — cung thiếu số: … 2.2 0 01-4.4 0 2.2 2.2 0 010z
+  ✗ T-08 không còn chữ "hủy" trong src/noiDung/** (19 tệp nd/*.js đã quét) — chuẩn là "huỷ"  — src/noiDung/nd/donHang.js:138
+  ✗ T-08 nhãn đơn dh.nhan.huy mặc định = "Đã huỷ" (khoá giữ nguyên)
+  ✗ T-12 CSS: gợi ý ô mã (::placeholder) cỡ 12.5px của demo + nút Tiếp tục ≤ 380px bớt lề ngang
+  ✗ T-06 mở App (Hỗ trợ, Menu): console KHÔNG có lỗi `attribute d`  — Error: <path> attribute d: Expected number, "… 0 2.2 2.2 0 010z".
+  ✗ T-11 gõ 1234 → đủ 4 chấm; Enter → sang bước nhập lại (như chạm "Xác nhận")  — Đặt mã PIN mới
+  ✗ T-11 gõ lại 1234 + Enter → POS nhận PIN, bảng hiện "Xong"
+  ✗ T-11 màn "Đã lưu": Enter = Xong, bảng đóng và KHÔNG mở lại
+  ✗ T-12 360px: nút Tiếp tục — chữ + giá mỗi phần MỘT dòng (cao 64px)  — [2,2]
+  ✗ T-12 360px: gợi ý ô mã vừa ô (226 ≤ 183px), không tràn ngang  — {"so_dong":[2,2],"cao":64,"chu_ph":226.3046875,"cho":183,"ngang":360}
+  ✗ T-12 390px: gợi ý ô mã vừa ô (226 ≤ 213px), không tràn ngang  — {"so_dong":[1,1],"cao":47,"chu_ph":226.3046875,"cho":213,"ngang":390}
+15 đạt · 11 hỏng
+
+## Gốc, KHONG_TRINH_DUYET=1 (đúng cách GitHub chạy)
+  ✗ T-06 mọi đường vẽ d= trong bieuTuongMua.js (49) có đủ toạ độ cho từng lệnh (kể cả cung A/a đủ 7 số)  — cung thiếu số: … 2.2 0 01-4.4 0 2.2 2.2 0 010z
+  ✗ T-08 không còn chữ "hủy" trong src/noiDung/** (19 tệp nd/*.js đã quét) — chuẩn là "huỷ"  — src/noiDung/nd/donHang.js:138
+  ✗ T-08 nhãn đơn dh.nhan.huy mặc định = "Đã huỷ" (khoá giữ nguyên)
+  ✗ T-12 CSS: gợi ý ô mã (::placeholder) cỡ 12.5px của demo + nút Tiếp tục ≤ 380px bớt lề ngang
+2 đạt · 4 hỏng
+
+## Đã vá, KHONG_TRINH_DUYET=1
+6 đạt · 0 hỏng
+
+SỐ CA thu_KHSUATONG4: 6
