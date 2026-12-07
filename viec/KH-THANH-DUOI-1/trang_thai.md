@@ -53,3 +53,8 @@ Ghi chú: commit đầu `fe1f55e` (bài thử + bằng chứng đỏ) không có
 - KHOÁ (đề xuất): cỡ thanh dưới đã có bài `thu_KHTHANHDUOI1.js` + chữ 130 % ở 360 px; số cứng `bottom` đặt trên thanh (`.cms-bar`, `.toast`) nên có phép kiểm "bottom ≥ --thanh-cao" khi sửa việc sau.
 - BỎ: quên trailer Co-Authored-By ở commit đầu — chỉ một lần.
 - Bài `thu_KHSUA1` cấm lớp gốc ở 2 tệp: ghi đè lớp gốc của tệp khác dùng `.cha :where(.lop)`.
+
+## Cổng
+✓ CỔNG CHẠY ĐẠT (KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . origin/main HEAD viec/KH-THANH-DUOI-1; có một dòng ghi chú "dòng hỏng ở ## Bài thử cũ sửa" của phiếu, không phải ✗)
+
+HEAD ĐÃ KIỂM: 7f3c724
