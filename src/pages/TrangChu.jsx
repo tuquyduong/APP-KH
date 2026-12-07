@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { loiChao, dinhDangSo, dinhDangGia } from '../dinhDang.js';
 import { bayGio, coBayGio } from '../bayGio.js';
 import { nhuCauCoMon, bieuTuongMon } from '../menuLoc.js';
-import { dsBanChay, uuDaiNhieuNhat, dungNhuCauTuMenu } from '../monPos.js';
+import { dsBanChay, dungNhuCauTuMenu } from '../monPos.js';
 import { nd, ndNut, ndAnh, ndDs, ndHien, ndDau } from '../noiDung/nd.js';
 import Chu from '../components/Chu.jsx';
 import Man, { NutQR } from '../components/Man.jsx';
@@ -14,7 +14,7 @@ import TheMoi from '../components/TheMoi.jsx';
 import OTracNghiem from '../components/OTracNghiem.jsx';
 import OGioVang from '../components/OGioVang.jsx';
 import { IcoVe } from '../components/BieuTuong.jsx';
-import { GoiYHomNay } from '../components/KhoiGoiYMon.jsx';
+import { GoiYHomNay, dungUuDai } from '../components/KhoiGoiYMon.jsx';
 import OKeHoach from '../components/OKeHoach.jsx';
 import KhoaTienIch from '../components/KhoaTienIch.jsx';
 import DaiCaiApp from '../components/DaiCaiApp.jsx';
@@ -126,9 +126,8 @@ export default function TrangChu({ quangCao, moQuangCao, menu, dangNhap, daBiet 
   const ds = menu.dl ? menu.dl.data : [];
   const ke = <OKeHoachTrangChu dangNhap={dangNhap} daBiet={daBiet} moKeHoach={moKeHoach} moDangNhapTai={moDangNhapTai} />;
   const nhuCau = nhuCauCoMon(dungNhuCauTuMenu(menu.dl), ds); // nhu cầu do quán đặt ở POS (nhu_cau_ds), đúng thứ tự POS
-  const { dsHang, tt, maGv } = dungGia();
   const banChay = dsBanChay(ndDs('home.banChay'), ds);
-  const uuDai = uuDaiNhieuNhat(ds, dsHang, tt && tt.pha === 'dang' ? maGv : new Set()); // D5: món đang Giờ vàng không có giá hạng
+  const uuDai = dungUuDai(ds);
   const [chonSeg, datSegMay] = useState(docSeg);
   const datSeg = (ma) => { datSegMay(ma); try { localStorage.setItem(KHOA_SEG, ma); } catch { /* kho chặn: chỉ nhớ lượt này */ } };
   const seg = [['ban', 'home.seg.ban', banChay.length], ['uu', 'home.seg.uu', uuDai.length]].filter((x) => x[2] > 0);

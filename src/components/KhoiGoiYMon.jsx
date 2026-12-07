@@ -31,11 +31,16 @@ export default function KhoiGoiYMon({ khoaTieuDe, bien, phan, chonMon, cuoi = nu
   );
 }
 
+/** "Ưu đãi nhiều nhất" của menu `ds` (một chỗ cho Trang chủ và màn kết quả): món đang Giờ vàng bỏ (luật D5: không có giá hạng). */
+export function dungUuDai(ds) {
+  const { dsHang, tt, maGv } = dungGia();
+  return uuDaiNhieuNhat(ds, dsHang, tt && tt.pha === 'dang' ? maGv : new Set());
+}
+
 /** Màn kết quả trắc nghiệm, khách Dưới 80% / chưa trả lời: Quán giới thiệu · Bán chạy nhất · Ưu đãi nhiều nhất (phần trống ẩn, cả ba trống → không khối). `ds` = menu của App. */
 export function GoiYKetQua({ ds, chonMon }) {
-  const { dsHang, tt, maGv } = dungGia();
+  const uuDai = dungUuDai(ds);
   if (!ndHien('hien.tnk.goiYChung') || !ds) return null;
-  const uuDai = uuDaiNhieuNhat(ds, dsHang, tt && tt.pha === 'dang' ? maGv : new Set()); // D5: món đang Giờ vàng không có giá hạng
   const phan = phanGoiYChung(ds, { quan: ndDs('goiY.mon'), banChay: ndDs('home.banChay'), uuDai });
   return <KhoiGoiYMon khoaTieuDe="goiY.kq.tieuDe" phan={phan} chonMon={chonMon} />;
 }
