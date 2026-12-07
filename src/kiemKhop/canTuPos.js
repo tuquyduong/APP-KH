@@ -86,7 +86,7 @@ export const CAN_TU_POS = [
   { ma: 'thiet_bi', ten: 'Đăng ký máy nhận thông báo, bật / tắt tin đơn sẵn sàng', cua: 'POST /thiet-bi', token: true, truong: [], khi: S, co: true, viec_pos: 'THONG-BAO-1' },
   { ma: 'thiet_bi_xoa', ten: 'Gỡ máy nhận thông báo khi Đăng xuất', cua: 'DELETE /thiet-bi/:id', token: true, truong: [], khi: S, co: true, viec_pos: 'THONG-BAO-1' },
   // KH-HD-43: ảnh nhóm / ô cố định / hạng / gói / quà + thông tin quán — hợp đồng v43 (ANH-APP-1, POS gộp 07.12 22:32).
-  { ma: 'menu_nhom_v43', ten: 'Ảnh + thứ tự nhóm món, ảnh ô Tất cả / Nạp tiền / Thẻ thành viên', cua: 'GET /menu', token: 'tuy_chon', truong: ['nhom_ds[].ma', 'nhom_ds[].ten', 'nhom_ds[].anh', 'nhom_ds[].thu_tu', 'o_co_dinh.tat_ca', 'o_co_dinh.nap', 'o_co_dinh.the'], khi: T, co: true, moi: true, viec_pos: 'ANH-APP-1' },
+  { ma: 'menu_nhom_v43', ten: 'Ảnh + thứ tự nhóm món, ảnh ô Tất cả / Nạp tiền / Thẻ thành viên', cua: 'GET /menu', token: 'tuy_chon', truong: ['nhom_ds[].ma', 'nhom_ds[].ten', 'nhom_ds[].anh', 'nhom_ds[].thu_tu', 'o_co_dinh.tat_ca', 'o_co_dinh.nap', 'o_co_dinh.the'], khi: T, co: true, viec_pos: 'ANH-APP-1' },
   { ma: 'hang_anh_v43', ten: 'Ảnh thẻ của từng hạng', cua: 'GET /hang', token: false, truong: ['data[].anh'], khi: T, co: true, moi: true, viec_pos: 'ANH-APP-1' },
   { ma: 'goi_nap_anh_v43', ten: 'Ảnh gói nạp', cua: 'GET /goi-nap', token: false, truong: ['data[].anh'], khi: T, co: true, moi: true, viec_pos: 'ANH-APP-1' },
   { ma: 'qua_anh_v43', ten: 'Ảnh quà đổi điểm', cua: 'GET /qua', token: true, truong: ['data[].anh'], khi: S, co: true, moi: true, viec_pos: 'ANH-APP-1' },
