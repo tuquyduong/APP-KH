@@ -1108,7 +1108,8 @@
       "ma": "KH-IOS-WEB-3",
       "loai": "Th",
       "model": "Sonnet",
-      "trang_thai": "xong", "ngay_xong": "2026-12-07",
+      "trang_thai": "xong",
+      "ngay_xong": "2026-12-07",
       "phu_thuoc": [],
       "ngay": "2026-12-01",
       "han": "2026-12-08",
@@ -1600,6 +1601,18 @@
       "ngay_xong": "2026-12-07",
       "ten": "Chep hop dong POS v42: gioi thieu dai + video mon doc tu POS; bo muc /admin mon.chiTiet",
       "ghi_chu": "07.12 21:25 chat tu lam (gop-36); go truongLoc (KH-GT-MON-1) vi khong con dung"
+    },
+    {
+      "ma": "KH-HD-43",
+      "loai": "Th",
+      "model": "opus",
+      "trang_thai": "xong",
+      "phu_thuoc": [],
+      "ngay": "2026-12-07",
+      "han": "2026-12-09",
+      "ngay_xong": "2026-12-07",
+      "ten": "Anh nhom mon / o Tat ca / Nap tien / The thanh vien, anh the hang, anh goi nap, anh qua + thong tin quan (GET /quan) doc tu POS (hop dong v43)",
+      "ghi_chu": "may lam san 07.12; POS gop ANH-APP-1 22:32; chat gop (gop-39): chep v43, go DA_HEN_POS, canTuPos co:true, chi duong theo thu POS 07.12h"
     }
   ]
 }

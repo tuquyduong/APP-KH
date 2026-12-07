@@ -100,3 +100,13 @@
   ✗ CỔNG ĐỎ (CHẠY) — 4 lý do
   → cả 4 hết khi phiếu có `## Bài thử cũ sửa` (Câu hỏi 1, nội dung dán sẵn). (Chạy `chay` CÓ Chromium ở máy làm việc thì A16 lệch số ca — đúng như CLAUDE.md §9, SỐ CA ghi theo KHONG_TRINH_DUYET=1.)
 HEAD ĐÃ KIỂM: 80b1c4a9
+
+## Chat App KH khi gộp (07.12.2026, gop-39)
+- POS gộp ANH-APP-1 (PR #190, hợp đồng v43) lúc 22:32 → chép v43 vào `viec/KH-HD-43/hop_dong_v43.md` + `thiet_ke/HOP_DONG_API_KH.md` (đúng từng byte), NGUON.md.
+- Tên trường khớp phần máy làm sẵn (nhom_ds[] ma/ten/anh/thu_tu, o_co_dinh tat_ca/nap/the, data[].anh, /quan cấp ngoài) — không phải sửa code đọc.
+- `DA_HEN_POS = []`; canTuPos 5 dòng ANH-APP-1 co:true (dòng /menu bỏ `moi` vì POS đã trả); thu_KHDOI1 / thu_KHQUA1 / thu_KHHD43 A6–A7 theo trạng thái đã gộp.
+- Chỉ đường 🔒 theo thư POS 07.12h §3: menu.nhom.anh → Kho › Thiết lập › Món & công thức (Nạp: Khách & thẻ › Gói nạp tiền; Thẻ: Khách & thẻ › Hạng thành viên);
+  the.thv.anh → Quản lý › Khách & thẻ › Hạng thành viên; vt.goi.anh → … › Gói nạp tiền; dq.anh → … › Điểm & quà › Kho quà; ht.pos → "thông tin cửa hàng (POS đang làm ô sửa)".
+- Phiếu: ghi `## Bài thử cũ sửa` bằng commit "PHIEU: KH-HD-43" (chat).
+- Kiểm: kiem_tra 119/0 · build ✓ · Chromium: KHHD43 68/0, KHQUA1 185/0, KHADMIN2 75/0, KHIOSWEB2 317/0, KHMUA1b 261/0, KHUI3d 177/0, KHTONG1 56/0, KHTHEMON1 32/0, KHND2 151/0, KHDOI1 20/0 · `node tu_chay/cong.js chay` ĐẠT.
+- Câu hỏi máy để lại (Trang chủ thẻ hội viên dùng ảnh hạng, /admin "Chữ của màn này" khoá ht.*, menuLuu giữ nhom_ds, độ đọc chữ trên ảnh thẻ) → ghi việc sau, báo chủ quán.
