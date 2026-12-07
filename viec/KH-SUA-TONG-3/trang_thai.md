@@ -50,3 +50,6 @@ Chưa có soát độc lập (không khởi chạy được agent phụ) — t�
 - BỎ: bài `thu_KHIOSWEB5` đỏ giả khi máy chạy 3 bộ kiểm cùng lúc (`page.goto` 5 s) — chỉ xảy ra vì tải máy; đề xuất ngoài Phạm vi: phiếu sau nên chạy `--day-du` khi máy nhàn, hoặc bài đó nới hạn goto (chat soát duyệt).
 - NGUYÊN TẮC (đề xuất, ngoài Phạm vi `KHUON_LOI.md`): chữ có `{luc}` luôn đi qua một hàm định dạng ở một chỗ (đã làm trong `qt`), để màn mới không quên — hiện chưa có phép kiểm tổng quát cho mọi `{luc}` mới ở `quanTri.js`; bài `thu_KHSUATONG3` canh 3 tệp /admin.
 - KHOÁ: đã có (thu_KHSUATONG3 + đột biến).
+
+## Câu hỏi
+- CHỈ LÀ GIẤY TỜ (đã làm tiếp, chat duyệt khi gộp): cổng `chay` ghi `✗ [A11] thu_KHADMIN1.js XANH trên code gốc`. Lý do: ở cổng (`KHONG_TRINH_DUYET=1`) hai ca giờ D3 / B3 của `thu_KHADMIN1.js` nằm trong phần Chromium nên không chạy; ở máy có Chromium chúng ĐỎ trên gốc (174 đạt · 2 hỏng) và xanh sau vá (176 đạt · 0 hỏng) — bằng chứng ở `bang_chung_do.txt`. Dòng `## Bài thử cũ sửa` của phiếu viết dạng "a.js, b.js — nếu …" nên cổng báo "thiếu đường dẫn hoặc lý do sau —" và không miễn. Máy không sửa được phiếu. Đề nghị chat thêm vào phiếu đúng dạng `- cong_cu/thu_KHADMIN1.js — đổi 2 ca khoá chuỗi giờ thô sang giờ dễ đọc (T-07)` rồi chạy lại cổng khi gộp.

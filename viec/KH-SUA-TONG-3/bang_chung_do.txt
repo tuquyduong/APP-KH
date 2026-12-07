@@ -48,8 +48,8 @@ Phần 2 — App thật trong Chromium
 
 == XANH sau vá ==
 18 đạt · 0 hỏng
-SỐ CA thu_KHSUATONG3: 18
+SỐ CA cong_cu/thu_KHSUATONG3.js: 18
 (thu_KHADMIN1 sửa 2 ca giờ: 176 đạt · 0 hỏng; trên gốc 2 ca đó xanh nhưng ca giờ mới của thu_KHSUATONG3 đỏ)
 == Bài cũ sửa thu_KHADMIN1 (2 ca giờ D3 / B3) — ĐỎ trên code gốc (Chromium): 174 đạt · 2 hỏng; XANH sau vá: 176 đạt · 0 hỏng ==
-SỐ CA thu_KHADMIN1: 87
-SỐ CA thu_KHADMIN2: 30
+SỐ CA cong_cu/thu_KHADMIN1.js: 87
+SỐ CA cong_cu/thu_KHADMIN2.js: 30
