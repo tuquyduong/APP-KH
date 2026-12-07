@@ -1,5 +1,8 @@
 // Chữ của KHU QUẢN TRỊ (/admin, Chế độ sửa) — cho nhân viên, không phải khách (KH-ADMIN-1 G1): hằng ở MỘT chỗ, KHÔNG vào danh mục nội dung,
 // KHÔNG sửa ở /admin. Chỗ điền {…} thay bằng qt(khoa, { … }).
+import { DS_MAN, taoDuongDan, slugMon } from '../duongDan.js';
+import { nd } from './nd.js';
+import { dinhDangNgay } from '../dinhDang.js';
 
 /** Lời chặn khi bấm nút làm thật trong Chế độ sửa (api.js chặn lệnh ghi /api/kh; CheDoSua chặn nút không qua mạng). */
 export const CHAN_KHI_SUA = 'Đang ở Chế độ sửa — nút này chỉ để xem';
@@ -104,6 +107,12 @@ const CHU = {
   chuManTimGoiY: 'Gõ tên mục, tên nhóm, khoá hoặc chữ đang chạy (từ 2 ký tự) — tìm trong toàn bộ App',
   chuManKhongThay: 'Không thấy chữ nào',
   chuManConNua: 'Còn {so} mục nữa — gõ thêm cho gọn',
+  canDangNhapKhach: 'cần đăng nhập khách',
+  // chữ phân biệt hai màn khách cùng tên trong "Đi tới màn" (T-10) — khoá `pb.<trang>`
+  'pb.thanhtoan': 'đơn hàng',
+  'pb.thanhtoanthe': 'thẻ hạng',
+  'pb.tracnghiem': 'giới thiệu',
+  'pb.tracnghiemlam': 'đang làm',
   // Lịch sử
   lsTieu: 'Lịch sử phiên bản',
   lsTrong: 'Chưa có phiên bản nào',
@@ -131,4 +140,39 @@ const CHU = {
 };
 
 /** Chữ khu quản trị theo khoá, điền {…}. */
-export const qt = (khoa, bien) => String(CHU[khoa] ?? khoa).replace(/\{(\w+)\}/g, (x, t) => (bien && bien[t] != null ? String(bien[t]) : x));
+export const qt = (khoa, bien) => String(CHU[khoa] ?? khoa).replace(/\{(\w+)\}/g, (x, t) => (bien && bien[t] != null ? String(t === 'luc' ? gioDeDoc(bien[t]) : bien[t]) : x));
+
+/** Giờ POS / kho trả (`YYYY-MM-DDTHH:mm:ss`, giờ VN) → "HH:mm dd/mm/yyyy" (CLAUDE.md §6: không `new Date`); dạng lạ giữ nguyên. */
+export const gioDeDoc = (chuoi) => dinhDangNgay(chuoi) || String(chuoi);
+
+/** Tên tiện ích của Kế hoạch ở danh sách "Đi tới màn": khoá chữ của ô tiện ích (kh.o.<mã>); ngayle / saptoi chưa có ô riêng → tiêu đề màn. */
+const KHOA_TEN_TIEN_ICH = { ngayle: 'ngc.tieuDe', saptoi: 'sap.tieuDe' };
+
+/** Đường dẫn cho "Đi tới màn": tham số lấy giá trị có thật đầu tiên; không có → bỏ màn đó. Tên không trùng, không lộ mã thô; `dn` = màn cần đăng nhập khách. */
+export function dsManDi(ds, don) {
+  const ra = [], da = new Set();
+  for (const e of DS_MAN) {
+    const tham = {};
+    const ok = [...e.mau.matchAll(/:(\w+)/g)].every(([, t]) => {
+      if (t === 'slug') tham.slug = ds && ds[0] ? slugMon(ds[0], ds) : '';
+      else if (t === 'ma') tham.ma = e.trang !== 'phieuqua' && don && don[0] ? don[0].ma : ''; // :ma = mã ĐƠN; Phiếu quà (KH-DOI-1) không có mã mẫu → bỏ khỏi danh sách
+      else if (e.cho) tham[t] = (Array.isArray(e.cho) ? e.cho : e.cho[t] || [])[0] || '';
+      return !!tham[t];
+    });
+    const duong = ok && taoDuongDan(e.trang, tham);
+    if (!duong || da.has(duong)) continue;
+    da.add(duong);
+    let ten = nd(e.tieuDe);
+    const tenTi = tham.tienich ? nd(KHOA_TEN_TIEN_ICH[tham.tienich] || `kh.o.${tham.tienich}`) : '';
+    if (tenTi && !ten.toLowerCase().includes(tenTi.toLowerCase())) ten += ` · ${tenTi}`; // "Văn khấn và lễ cúng" đã nói đủ → không thêm
+    ra.push({ duong, ten, dn: !!e.canDN, trang: e.trang });
+  }
+  const dem = {};
+  ra.forEach((x) => { dem[x.ten] = (dem[x.ten] || 0) + 1; });
+  for (const x of ra) {
+    if (dem[x.ten] < 2) continue;
+    const pb = qt(`pb.${x.trang}`);
+    x.ten += pb === `pb.${x.trang}` ? ` (${x.duong})` : ` (${pb})`; // chưa có chữ phân biệt → hiện đường dẫn, vẫn không trùng
+  }
+  return ra;
+}

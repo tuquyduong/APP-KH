@@ -8,7 +8,7 @@ import { DANH_MUC } from '../noiDung/nd/index.js';
 import { nd } from '../noiDung/nd.js';
 import { coVe, docVe, coQuyen, dangNhapQT, thoatQuanTri, batSua, layBanDangChay, layNhap, layDsPhienBan, layPhienBan, quayLai, xuatToanBo, nhapToanBo, GIOI_HAN } from '../noiDung/khoNoiDung.js';
 import { docDuongDan, tiepHopLe } from '../duongDan.js';
-import { qt } from '../noiDung/quanTri.js';
+import { qt, gioDeDoc } from '../noiDung/quanTri.js';
 import { trongAppIphone } from '../iphone.js';
 import Man from '../components/Man.jsx';
 import Thongbao from '../components/Thongbao.jsx';
@@ -121,7 +121,7 @@ function LichSu({ bao }) {
         <div key={b.so_ban} data-ban={b.so_ban}>
           <div className="cs-hi" role="button" tabIndex={0} onClick={() => moBan(b.so_ban, 'xem')}>
             <i className={b.dang_chay ? 'live' : ''}>{b.so_ban}</i>
-            <div><b>{b.tom_tat || b.ghi_chu || '—'}</b><small>{b.luc} · {tenNguoi(b.nguoi)}{b.dang_chay ? ` · ${qt('lsDangChay')}` : ''}{b.tu_ban ? ` · ${qt('lsTuBan', { so: b.tu_ban })}` : ''}{b.ghi_chu && b.tom_tat ? ` · ${b.ghi_chu}` : ''}</small></div>
+            <div><b>{b.tom_tat || b.ghi_chu || '—'}</b><small>{gioDeDoc(b.luc)} · {tenNguoi(b.nguoi)}{b.dang_chay ? ` · ${qt('lsDangChay')}` : ''}{b.tu_ban ? ` · ${qt('lsTuBan', { so: b.tu_ban })}` : ''}{b.ghi_chu && b.tom_tat ? ` · ${b.ghi_chu}` : ''}</small></div>
           </div>
           {mo && mo.ban.so_ban === b.so_ban && (
             <div className="cs-dong" id="qt-mot-ban">

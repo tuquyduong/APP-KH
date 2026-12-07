@@ -63,6 +63,7 @@
 
 /* dòng của bảng danh sách / chữ của màn (khung theo .cs-todo, .cs-ch của demo) */
 .cs-dong{ padding:10px 12px; border-radius:14px; background:#fff; box-shadow:0 0 0 1px rgba(215,185,129,.6); margin-bottom:8px; display:grid; gap:6px; }
+.cs-go button small{ font-size:10.5px; font-weight:600; color:var(--muted); margin-left:5px; }
 .cs-dong .cs-go{ justify-content:flex-end; }
 .cs-bat{ display:flex; align-items:center; gap:10px; font-weight:700; font-size:14px; }
 

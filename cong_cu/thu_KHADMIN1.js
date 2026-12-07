@@ -641,7 +641,7 @@ async function trinhDuyet(pw) {
     if (await hienBut(t, 'home.mo')) {
       await but(t, 'home.mo').first().click();
       await t.locator('[data-bang-sua="home.mo"]').waitFor();
-      k('D3 mở bảng đọc lại nháp: người khác vừa lưu → báo "Người khác vừa lưu chỗ này lúc …"', /Người khác vừa lưu chỗ này lúc 2026-10-30T20:59:00 \(lan\)/.test(await chu(t, '[data-bang-sua="home.mo"]')));
+      k('D3 mở bảng đọc lại nháp: người khác vừa lưu → báo "Người khác vừa lưu chỗ này lúc …"', /Người khác vừa lưu chỗ này lúc 20:59 30\/10\/2026 \(lan\)/.test(await chu(t, '[data-bang-sua="home.mo"]')));
       await t.click('[data-bang-sua="home.mo"] .cs-h button');
     } else k('D3 (Người khác vừa lưu) cần bút home.mo trên Trang chủ', false);
     K.nhap.set('home.mo', { khoa: 'home.mo', gia_tri: 'Chính tôi lưu ở tab khác', nguoi: { ten_dang_nhap: 'linh', ten_hien: null }, luc: '2026-10-30T20:59:30', ban_goc: 2 });
@@ -657,7 +657,7 @@ async function trinhDuyet(pw) {
     K.nhap.set('today.bg', { khoa: 'today.bg', gia_tri: 'http://evil.test/a.png', nguoi: { ten_dang_nhap: 'lan', ten_hien: null }, luc: '2026-10-30T20:58:30', ban_goc: 2 });
     await t.click(`.cms-bar button:has-text("${QT.qt('xemLai')}")`);
     await t.locator('[data-xem-lai="today.bg"]').waitFor();
-    k('B3 / G5 Xem lại: ảnh lạ trong nháp KHÔNG vẽ (cùng luật anhDung); tên người dạng object hiện chữ ("lan")', (await t.locator('#sheetCms img[src*="evil"]').count()) === 0 && /lan · 2026-10-30T20:58:30/.test(await chu(t, '[data-xem-lai="today.bg"]')));
+    k('B3 / G5 Xem lại: ảnh lạ trong nháp KHÔNG vẽ (cùng luật anhDung); tên người dạng object hiện chữ ("lan")', (await t.locator('#sheetCms img[src*="evil"]').count()) === 0 && /lan · 20:58 30\/10\/2026/.test(await chu(t, '[data-xem-lai="today.bg"]')));
     await t.click('#sheetCms .cs-h button');
     K.nhap.delete('today.cta'); K.nhap.delete('today.bg');
     // D6 Đi tới màn

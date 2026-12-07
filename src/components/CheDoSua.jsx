@@ -6,11 +6,11 @@ import { createPortal } from 'react-dom';
 import { DANH_MUC } from '../noiDung/nd/index.js';
 import { nd, banDangDung, datLopNhap, ngheNoiDung } from '../noiDung/nd.js';
 import { dangSua, batSua, coQuyen, docVe, layNhap, capNhat, boNhap, hoiBanMoi, GIOI_HAN } from '../noiDung/khoNoiDung.js';
-import { DS_MAN, taoDuongDan, slugMon, docDuongDan } from '../duongDan.js';
+import { docDuongDan } from '../duongDan.js';
 import { nhomCuaTrang, timChu, hoiHopLe, TIM_TOI_DA } from '../noiDung/manNhom.js';
 import { cuaDon } from '../duLieuKhach.js';
 import { dungKho } from '../kho.js';
-import { qt, NUT_KHOA_KHI_SUA, NUT_CHI_TRONG_HOI_LAI, CHAN_KHI_SUA } from '../noiDung/quanTri.js';
+import { qt, gioDeDoc, dsManDi, NUT_KHOA_KHI_SUA, NUT_CHI_TRONG_HOI_LAI, CHAN_KHI_SUA } from '../noiDung/quanTri.js';
 import Thongbao from './Thongbao.jsx';
 import CheDoSuaBang, { hienGiaTri, giaTriChay, tenNguoi, laToi } from './CheDoSuaBang.jsx';
 
@@ -32,25 +32,6 @@ function quetBut(phone) {
     if (!h || !(el === h || el.contains(h) || h.closest('.cms-lop'))) return;
     ra.push({ khoa: el.dataset.nd, khoaBoi: el.dataset.ndKhoa || '', x: Math.round(Math.min(r.right - p.left - 12, p.width - 24)), y: Math.round(Math.max(r.top - p.top - 10, 0)), nho: r.height < 40 });
   });
-  return ra;
-}
-
-/** Đường dẫn cho "Đi tới màn": tham số lấy giá trị có thật đầu tiên; không có → bỏ màn đó. */
-function dsManDi(ds, don) {
-  const ra = [], da = new Set();
-  for (const e of DS_MAN) {
-    const tham = {};
-    const ok = [...e.mau.matchAll(/:(\w+)/g)].every(([, t]) => {
-      if (t === 'slug') tham.slug = ds && ds[0] ? slugMon(ds[0], ds) : '';
-      else if (t === 'ma') tham.ma = e.trang !== 'phieuqua' && don && don[0] ? don[0].ma : ''; // :ma = mã ĐƠN; Phiếu quà (KH-DOI-1) không có mã mẫu → bỏ khỏi danh sách
-      else if (e.cho) tham[t] = (Array.isArray(e.cho) ? e.cho : e.cho[t] || [])[0] || '';
-      return !!tham[t];
-    });
-    const duong = ok && taoDuongDan(e.trang, tham);
-    if (!duong || da.has(duong)) continue;
-    da.add(duong);
-    ra.push({ duong, ten: nd(e.tieuDe) + (tham.tienich ? ` · ${tham.tienich}` : ''), dn: !!e.canDN });
-  }
   return ra;
 }
 
@@ -183,7 +164,7 @@ export default function CheDoSua({ di, ds }) {
           return (
             <div className="cs-ch" key={x.khoa} data-xem-lai={x.khoa}>
               <div className="cs-cw"><b>{m ? m.ten : x.khoa}</b><div><del>{m ? hienGiaTri(m, giaTriChay(m)) : null}</del></div><div><ins>{hienGiaTri(m, x.gia_tri)}</ins></div>
-                <small>{tenNguoi(x.nguoi)} · {x.luc}</small></div>
+                <small>{tenNguoi(x.nguoi)} · {gioDeDoc(x.luc)}</small></div>
               <div className="cs-cb"><button type="button" onClick={() => toiCho(x.khoa)}>{qt('toiCho')}</button><button type="button" className="dg" disabled={!coQuyen('nd_sua')} onClick={() => bo(x.khoa)}>{qt('bo')}</button></div>
             </div>
           );
@@ -204,7 +185,7 @@ export default function CheDoSua({ di, ds }) {
     noi = (
       <Tam dong={() => datBang(null)} lop="cao">
         <div className="cs-dau"><div className="cs-h"><b>{qt('diToiTieu')}</b><button type="button" onClick={() => datBang(null)}>{qt('dong')}</button></div></div>
-        <div className="cs-go">{dsManDi(ds, khoDon.dl && khoDon.dl.data).map((x) => <button type="button" key={x.duong} onClick={() => { datBang(null); di(x.duong); }}>{x.ten}</button>)}</div>
+        <div className="cs-go">{dsManDi(ds, khoDon.dl && khoDon.dl.data).map((x) => <button type="button" key={x.duong} onClick={() => { datBang(null); di(x.duong); }}>{x.ten}{x.dn && <small data-dn="1">🔒 {qt('canDangNhapKhach')}</small>}</button>)}</div>
       </Tam>
     );
   } else if (bang && bang.loai === 'chuMan') {
