@@ -2,7 +2,9 @@
 // Dựng theo thiet_ke/HOP_DONG_API_KH.md (bản chép v38 — PHIEN_BAN trong kho) + thiet_ke/HOP_DONG_API_ND.md v1. Có trạng thái: khách, ví, điểm, voucher, đơn, kho nội dung.
 // Công tắc tình huống (pos.tinh.*): dong (quán đóng) · hetHang (mã món hết) · loi500 (mọi cửa /api/kh trả 500) · cham (ms trễ mỗi lượt, vd 3000) ·
 //   hetPhien (mọi cửa có token trả 401) · tat404 (cửa tuỳ chọn tắt: giao, gift, qua, danh-gia, thiet-bi → 404 KHONG_TIM_THAY) ·
-//   thongBao (KH-SUA-TONG-1: GET /thiet-bi/khoa-web trả khoá — quán bật Web Push, thẻ mời ở Theo dõi đơn hiện được; mặc định tắt → 404).
+//   thongBao (KH-SUA-TONG-1: GET /thiet-bi/khoa-web trả khoá — quán bật Web Push, thẻ mời ở Theo dõi đơn hiện được; mặc định tắt → 404) ·
+//   anhV43 (KH-HD-43, hẹn v43 ANH-APP-1: ảnh nhóm / ô cố định / hạng / gói / quà có ảnh thật — xem ANH_V43, có cả null và ảnh 404 — + /quan có số, địa chỉ) ·
+//   v42 (POS cũ: /menu không nhom_ds / o_co_dinh, /hang /goi-nap /qua không `anh`, GET /quan 404). Mặc định: trường v43 có, ảnh null, /quan chỉ có tên.
 // Khuôn dựng App (esbuild main.jsx + CSS gộp vào index.html) chép từ cong_cu/thu_KHADMIN1.js (trinhDuyet).
 'use strict';
 const fs = require('fs');
@@ -35,21 +37,36 @@ function menuGoc() {
       MON('TCH', 'Trân châu', 'topping', 'Topping', 9, 8000, { gia_hang: [] }),
     ],
     nhu_cau_ds: NHU_CAU_DS, topping_toi_da_phan: 10,
+    nhom_ds: tr(NHOM_DS), o_co_dinh: { tat_ca: null, nap: null, the: null }, // v43 (hẹn)
   };
 }
-const HANG = [
-  { id: 1, ten: 'Bạc', phan_tram: 5, phan_tram_nhom_dac_biet: 0, chi_cap: false, goi: [{ so_thang: 6, gia: 150000 }, { so_thang: 12, gia: 250000 }], thu_bac: 1, gia_the: 150000, thu_tu: 1, quyen_loi: ['Giảm 5% mọi món', 'Tích điểm x1,5'] },
-  { id: 2, ten: 'Vàng', phan_tram: 10, phan_tram_nhom_dac_biet: 5, chi_cap: false, goi: [{ so_thang: 12, gia: 450000 }], thu_bac: 2, gia_the: 450000, thu_tu: 2, quyen_loi: ['Giảm 10% mọi món'] },
-  { id: 3, ten: 'Kim cương', phan_tram: 15, phan_tram_nhom_dac_biet: 10, chi_cap: true, goi: [], thu_bac: 3, gia_the: null, thu_tu: 3, quyen_loi: [] },
+// v43 (ANH-APP-1, CHƯA vào hợp đồng — tên trường chép nguyên thư POS 07.12 18:30): mọi nhóm đang có món bán, kể cả topping.
+const NHOM_DS = [
+  { ma: 'tra', ten: 'Trà Đông Y', anh: null, thu_tu: 1 }, { ma: 'nuoc-ep', ten: 'Nước ép', anh: null, thu_tu: 2 }, { ma: 'ca-phe', ten: 'Cà phê', anh: null, thu_tu: 3 },
+  { ma: 'an-vat', ten: 'Ăn vặt', anh: null, thu_tu: 4 }, { ma: 'topping', ten: 'Topping', anh: null, thu_tu: 9 },
 ];
-const GOI_NAP = [{ ma: 1, ten: 'Nạp 100.000đ', tra: 100000, vao: 105000 }, { ma: 2, ten: 'Nạp 200.000đ', tra: 200000, vao: 215000 }];
+const ANH_POS = (ten) => `/api/pos/anh-app/${ten}/v1`; // đường ảnh công khai có phiên bản như ảnh món v21
+// Ảnh khi bật tinh.anhV43: có ảnh · null · ảnh 404 (an-vat — App phải về biểu tượng cũ). Tệp thật lấy từ public/anh (chỉ để có điểm ảnh).
+const ANH_V43 = {
+  nhom: { tra: 'nhom-tra', 'nuoc-ep': 'nhom-ep', 'ca-phe': null, 'an-vat': 'nhom-hong', topping: 'nhom-topping' },
+  o: { tat_ca: 'o-tat-ca', nap: 'o-nap', the: null }, hang: { 1: 'the-bac', 2: 'the-vang', 3: null }, goi: { 1: 'goi-1', 2: null }, qua: { 1: 'qua-1', 2: null },
+};
+const TEP_ANH = { 'nhom-tra': 'nhucau-am.webp', 'nhom-ep': 'nhucau-nhiet.webp', 'nhom-topping': 'nhucau-bo.webp', 'o-tat-ca': 'logo-bieu-tuong.webp', 'o-nap': 'nhucau-tinh.webp',
+  'the-bac': 'banner-trang-chu.webp', 'the-vang': 'banner-trang-chu.webp', 'goi-1': 'nhucau-da.webp', 'qua-1': 'nhucau-ngu.webp' };
+const QUAN = { ten: 'Tứ Quý Đường', dia_chi: 'Số 9 phố Thử, Hà Nội', dien_thoai: '0900 000 111', zalo: null, email: null };
+const HANG = [
+  { id: 1, anh: null, ten: 'Bạc', phan_tram: 5, phan_tram_nhom_dac_biet: 0, chi_cap: false, goi: [{ so_thang: 6, gia: 150000 }, { so_thang: 12, gia: 250000 }], thu_bac: 1, gia_the: 150000, thu_tu: 1, quyen_loi: ['Giảm 5% mọi món', 'Tích điểm x1,5'] },
+  { id: 2, anh: null, ten: 'Vàng', phan_tram: 10, phan_tram_nhom_dac_biet: 5, chi_cap: false, goi: [{ so_thang: 12, gia: 450000 }], thu_bac: 2, gia_the: 450000, thu_tu: 2, quyen_loi: ['Giảm 10% mọi món'] },
+  { id: 3, anh: null, ten: 'Kim cương', phan_tram: 15, phan_tram_nhom_dac_biet: 10, chi_cap: true, goi: [], thu_bac: 3, gia_the: null, thu_tu: 3, quyen_loi: [] },
+];
+const GOI_NAP = [{ ma: 1, ten: 'Nạp 100.000đ', tra: 100000, vao: 105000, anh: null }, { ma: 2, ten: 'Nạp 200.000đ', tra: 200000, vao: 215000, anh: null }];
 const MENH_GIA = [{ ma: 1, ten: 'Thẻ quà 100.000đ', khach_tra: 100000, vao_tk: 100000 }, { ma: 2, ten: 'Thẻ quà 200.000đ (khuyến mãi)', khach_tra: 200000, vao_tk: 220000 }];
 const VC = (code, mo_ta, kieu = 'tien', them = {}) => ({ code, mo_ta, nguon: 'khach_moi', kieu, min_order: 0, giam_ship: 0, ap_dung: 'tat_ca', chinh_chu: 1, status: 'available', discount_type: kieu === 'tien' ? 'fixed' : 'percent', discount_value: 20000, expires_at: '2026-12-31T23:59:59', ...them });
 
 /** Tạo một POS giả mới (mỗi lần chạy / mỗi ca một bản — không dùng chung trạng thái). */
 function taoPos() {
   const P = {
-    tinh: { dong: false, hetHang: '', loi500: false, cham: 0, hetPhien: false, tat404: false, thongBao: false },
+    tinh: { dong: false, hetHang: '', loi500: false, cham: 0, hetPhien: false, tat404: false, thongBao: false, anhV43: false, v42: false },
     menu: menuGoc(), luc: 0, goi: [], ngoaiHopDong: [], token: new Map(), vuaMa: new Set(), maGui: new Map(), baoPhi: new Map(), soDon: 0,
     khach: new Map(),
     nd: { ban: [], dangChay: 0, nhap: new Map(), anh: new Map(), ve: new Map() },
@@ -155,8 +172,26 @@ function taoPos() {
     return true;
   };
 
+  // ---- v43 (hẹn ANH-APP-1): POS cũ bỏ trường mới; anhV43 điền ảnh. Chỉ sửa BẢN SAO trả ra (tr), không sửa hằng. ----
+  function v43(key, x) {
+    const o = x && x.o, ds = o && Array.isArray(o.data) ? o.data : [];
+    if (!o || x.st !== 200 || !['GET /menu', 'GET /hang', 'GET /goi-nap', 'GET /qua'].includes(key)) return x;
+    if (P.tinh.v42) { delete o.nhom_ds; delete o.o_co_dinh; if (key !== 'GET /menu') ds.forEach((d) => { delete d.anh; }); return x; }
+    if (!P.tinh.anhV43) return x;
+    const a = (t) => (t ? ANH_POS(t) : null);
+    if (key === 'GET /menu') { (o.nhom_ds || []).forEach((n) => { n.anh = a(ANH_V43.nhom[n.ma]); }); o.o_co_dinh = { tat_ca: a(ANH_V43.o.tat_ca), nap: a(ANH_V43.o.nap), the: a(ANH_V43.o.the) }; }
+    const bang = { 'GET /hang': [ANH_V43.hang, 'id'], 'GET /goi-nap': [ANH_V43.goi, 'ma'], 'GET /qua': [ANH_V43.qua, 'id'] }[key];
+    if (bang) ds.forEach((d) => { d.anh = a(bang[0][d[bang[1]]]); });
+    return x;
+  }
+  P.tepAnh = (duong) => { const m = /^\/api\/pos\/anh-app\/([\w-]+)\/v1$/.exec(duong); return m && TEP_ANH[m[1]] ? path.join(GOC, 'public', 'anh', TEP_ANH[m[1]]) : null; };
+
   // ---- /api/kh ----
   function traLoiKh(pt, duong, tv, than, auth) {
+    const key = `${pt} ${duong}`;
+    return v43(key, traLoiKhGoc(pt, duong, tv, than, auth));
+  }
+  function traLoiKhGoc(pt, duong, tv, than, auth) {
     P.goi.push({ pt, duong, tv: String(tv), than, auth });
     if (P.tinh.loi500) return loi(500, 'LOI_MAY_CHU');
     const tok = (auth || '').replace(/^Bearer /, '');
@@ -166,6 +201,7 @@ function taoPos() {
     const key = `${pt} ${duong.replace(/^\/don\/[^/]+\/huy$/, '/don/:ma/huy').replace(/^\/don\/[^/]+$/, '/don/:ma').replace(/^\/qua\/[^/]+\/doi$/, '/qua/:id/doi').replace(/^\/thiet-bi\/(?!khoa-web$)[^/]+$/, '/thiet-bi/:id')}`;
     switch (key) {
       case 'GET /gio-hoat-dong': return { st: 200, o: gioHd() };
+      case 'GET /quan': return P.tinh.v42 ? loi(404, 'KHONG_TIM_THAY') : ok(P.tinh.anhV43 ? tr(QUAN) : { ...tr(QUAN), dia_chi: null, dien_thoai: null }); // v43 hẹn (ANH-APP-1), không token
       case 'GET /gio-vang': return ok({ dang_chay: false, bat_dau: null, ket_thuc: null, phan_tram: 0, mon: [] });
       case 'GET /hang': return ok({ data: tr(HANG) });
       case 'GET /chuong-trinh': return ok({ data: [{ ma: 'SN', ten: 'Mừng sinh nhật', mo_ta: 'Giảm 20% trong tháng sinh nhật — áp dụng tại quán', loai: 'sinh_nhat', dang_bat: true }] });
@@ -272,7 +308,7 @@ function taoPos() {
       }
       case 'POST /nhan-diem': return than && than.ma === 'BILL123' ? (k.diem += 25, ok({ diem_cong: 25 })) : loi(404, 'MA_KHONG_TON_TAI');
       case 'POST /nhan-ma-bill': return loi(400, 'KHACH_DA_CO_TAI_KHOAN');
-      case 'GET /qua': return tat() || ok({ diem: k.diem, data: [{ id: 1, ten: 'Voucher 10.000đ', loai: 'voucher', diem: 100, du_diem: k.diem >= 100, con: null, mo_ta: 'Giảm 10.000đ cho đơn từ 0đ', doi_o: 'app' }, { id: 2, ten: 'Bình giữ nhiệt', loai: 'hien_vat', diem: 500, du_diem: false, con: 3, mo_ta: null, doi_o: 'quay' }] });
+      case 'GET /qua': return tat() || ok({ diem: k.diem, data: [{ id: 1, ten: 'Voucher 10.000đ', loai: 'voucher', diem: 100, du_diem: k.diem >= 100, con: null, mo_ta: 'Giảm 10.000đ cho đơn từ 0đ', doi_o: 'app', anh: null }, { id: 2, ten: 'Bình giữ nhiệt', loai: 'hien_vat', diem: 500, du_diem: false, con: 3, mo_ta: null, doi_o: 'quay', anh: null }] });
       case 'POST /qua/:id/doi': { if (tat()) return tat(); if (k.diem < 100) return loi(400, 'KHONG_DU_DIEM'); k.diem -= 100; const ma = 'DD' + crypto.randomBytes(3).toString('hex').toUpperCase(); k.vc.push(VC(ma, 'Giảm 10.000đ cho đơn từ 0đ', 'tien', { nguon: 'doi_diem' })); return ok({ data: { ma, loai: 'voucher', ten: 'Voucher 10.000đ', het_han: '2026-12-31', diem_da_tru: 100, diem_con: k.diem } }); }
       case 'GET /qua-da-doi': return tat() || ok({ data: [] });
       case 'GET /gift-card/da-mua': return tat() || ok({ data: tr(k.gift) });
@@ -369,6 +405,7 @@ async function ganVao(ctx, pos) {
       const x = pos.traLoiKh(pt, p.slice(7), u.searchParams, than, req.headers().authorization || '');
       return json(x.st, x.o);
     }
+    if (p.startsWith('/api/pos/anh-app/') && pos.tepAnh(p)) return r.fulfill({ path: pos.tepAnh(p), headers: { 'Cache-Control': 'public, max-age=31536000, immutable' } });
     if (p.startsWith('/api/')) return json(404, { error: 'không có', code: 'ANH_KHONG_CO' });
     const f = tepTinh(p.replace(/^\//, ''));
     if (f && p !== '/sw.js') return r.fulfill({ path: f });
@@ -377,4 +414,4 @@ async function ganVao(ctx, pos) {
   });
 }
 
-module.exports = { taoPos, dungApp, ganVao, URL0, BAY_GIO, HANG, GOI_NAP, MENH_GIA, menuGoc };
+module.exports = { taoPos, dungApp, ganVao, URL0, BAY_GIO, HANG, GOI_NAP, MENH_GIA, menuGoc, NHOM_DS, ANH_V43, QUAN };
