@@ -78,3 +78,42 @@ Máy nền KHÔNG có công cụ khởi chạy agent phụ (`/ra-soat` bước 2
 - `NODE_PATH=$(npm root -g) node kiem_tra_truoc_khi_giao.js --day-du` ở HEAD `120c6a0`: **112 đạt · 0 hỏng** (K1, K9, K10 xanh; vite build + dist + K2d xanh).
   `thu_KHTBWEB.js` 135 · 0 (Chromium), `thu_KHTOPPING1.js` 158 · 0, `thu_KHMK1.js` 208 · 0 (lần 1 hỏng 1 ca lúc máy bận chụp so ảnh song song — lần này xanh).
 - Phần trình duyệt của `thu_KHTBWEB.js` chạy thật ở máy: 135 đạt · 0 hỏng (A1–A8 trong Chromium, 360 / 390 / 430).
+
+## Cổng
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . origin/main HEAD viec/KH-TB-WEB` ở HEAD `953c4ae`: **✓ CỔNG CHẠY ĐẠT**. Cảnh báo (không chặn):
+  - `dòng hỏng ở ## Bài thử cũ sửa: "(máy ghi khi sửa bài cũ)"` — chờ chat ghi mục (Câu hỏi Q2).
+  - `CẢNH BÁO A16: thu_KHTBWEB.js chạy trên gốc in 55 ca ≠ 54 ca ở head` — trên gốc có thêm ca "nạp được src/thongBaoDay.js" (tệp chưa có); bằng chứng đỏ đúng.
+- `… cong.js tinh …`: `✗ [A6] src/pages/TheoDoiDon.jsx không có trong Phạm vi` (Câu hỏi Q1 — phiếu bổ sung đã cho, chờ chat chép vào `## Phạm vi`) · `✗ [A19]` (dòng HEAD ĐÃ KIỂM ghi ở cuối tệp này).
+
+## Báo cáo 7 mục
+1. **VIỆC:** KH-TB-WEB — Web Push "Đơn đã sẵn sàng" (hợp đồng v38 THONG-BAO-1): công tắc ở Tài khoản, thẻ mời khéo ở Theo dõi đơn (bổ sung 06.12), sw.js hiện tin + chạm mở đơn.
+2. **ĐÃ SỬA:** `src/thongBaoDay.js` (mới — mọi luật), `src/components/ThongBaoDon.jsx` (mới — DongThongBao, TheMoiThongBao), `src/giaoDien/thong_bao.css` (mới), `src/noiDung/nd/thongBao.js` (mới — 15 mục),
+   `src/api.js` (layKhoaWeb / dangKyThietBi / xoaThietBi), `src/luuMay.js` (`KHOA_THONG_BAO`), `src/App.jsx` (gửi lại khi mở, gỡ máy khi Đăng xuất), `src/pages/TaiKhoan.jsx`, `src/pages/TheoDoiDon.jsx`,
+   `src/components/BieuTuong.jsx` (MedVe + huy hiệu m-bell của demo), `src/noiDung/nd/index.js`, `src/noiDung/manNhom.js`, `src/kiemKhop/canTuPos.js` (3 mục co:true), `src/pages/KiemKhop.jsx`, `public/sw.js`,
+   `cong_cu/thu_KHTBWEB.js` (mới), `cong_cu/thu_KHTOPPING1.js` (SW_BAM).
+   Khoá danh mục đã thêm: hien.tb.tk, hien.tb.moi, tb.tk.ten, tb.tk.loiIch, tb.tk.chan, tb.tk.themApp, tb.loi, tb.moi.tieuDe, tb.moi.datXong, tb.moi.dangLam, tb.moi.bat, tb.moi.deSau, tb.moi.daBat, tb.sw.tieuDe, tb.sw.noiDung
+   — nhóm "Thông báo đơn sẵn sàng", tới được ở /admin: Đi tới màn Tài khoản / Theo dõi đơn → Chữ của màn này; Tìm chữ.
+3. **BÀI THỬ:** `thu_KHTBWEB.js` đỏ trên gốc (2 · 53) → 54 · 0 (không trình duyệt) / 135 · 0 (Chromium). `--day-du` 112 · 0. Đột biến 17/17 bị bắt + đối chứng xanh. Nghiệm thu (đếm đủ):
+   - A1 404 / khoá null → ẩn, 1 lời gọi: ca node "A1 404…", "A1 khoa_cong_khai null…", "A1 400…/500…", "A1 POST 404/400"; Chromium `tk-404`, `tk-null`.
+   - A2 bật → 1 POST đủ thân: ca node "A2 batNhan…", "A2 tenMay", "A2 khoaThanhMang", "A2 từ chối quyền"; Chromium `tk-bat-360/390/430`, `tk-chan`.
+   - A3 tắt / mở lại / Đăng xuất: node "A3 tatNhan", "A3 guiLaiKhiMo…" (2 ca), "A3 huyKhiDangXuat", "A3 luuMay"; tĩnh "A3 App.jsx" (2 ca); Chromium `tk-bat-390` (tắt, tải lại POST lại 1 lần, Đăng xuất DELETE /thiet-bi/7 + xoá khoá + unsubscribe).
+   - A4 sw.js: 9 ca vm (push đúng / hỏng / thiếu tiêu đề / chữ mặc định qua message / chạm mở /don/TQD42 / có cửa sổ / navigate lỗi / mã lạ → /trangchu / kiemBan còn).
+   - A5 iPhone / không PushManager: node "A5 trong khung App iPhone…", "A5 hoTroDay"; Chromium `iphone`, `tk-khong-push`.
+   - A6 không tự hỏi quyền: tĩnh "A6 requestPermission chỉ ở thongBaoDay.js", "A6 lời gọi ĐẦU"; node "A6 guiLaiKhiMo…"; Chromium `trang-chu-khong-hoi`, `tk-*` (hoi === 0 trước khi chạm).
+   - A7 chữ mới có khoá + data-nd, tới /admin: 7 ca tĩnh (danh mục, mặc định, kiemDanhMuc, manNhom, Tìm chữ, khoá dùng trong component) + Chromium data-nd ở dòng và thẻ.
+   - A8 thẻ mời: node "A8 nenMoi" (11 dòng bảng), "A8 deSauMoi", "A8 docLuu"; tĩnh "A8 TheoDoiDon.jsx", "A8 không hứa nhắc lịch"; Chromium `moi-*` (hiện sau đặt đơn, câu ngắn khi đang làm, không ở đơn giao / chờ trả / đã bật / không hỗ trợ / iPhone, "Để sau" 7 ngày, quá 3 lần thôi, bấm Bật mới hỏi quyền).
+4. **ĐÃ RÀ K4:** thoát phiên (dangXuat / xoaXongTK gỡ máy; deSauDongY / 401 giữ), mọi chỗ hỏi quyền (chỉ thongBaoDay.js), màn đơn (chỉ TheoDoiDon), Chế độ sửa (/admin).
+5. **CHƯA KIỂM:** đẩy tin THẬT (VAPID thật, FCM / Apple / Mozilla) — trình duyệt giả trong Chromium (kh.test không phải ngữ cảnh an toàn); iPhone đã thêm App (Safari 16.4+) và Zalo; `WindowClient.navigate` trên Safari;
+   POS thật trả `id` / 404 khi công tắc tắt; chưa có soát độc lập (máy nền không chạy được agent phụ). Thử tay K4 của phiếu cần chủ quán dán khoá VAPID ở Render + bật công tắc POS.
+6. **GIT:** nhánh `viec/KH-TB-WEB`, đã push (GitHub báo kho đã dời sang `tuquyduong/APP-KH` — push vẫn nhận). Không PR, không main.
+7. **BÀI HỌC:** xem mục dưới.
+
+## Bài học
+- Máy chủ phiên khởi động lại giữa `--day-du` (30 phút) → mất lệnh nền; commit chưa push suýt mất. **NGUYÊN TẮC** (đã có ý ở SKILL bước 9 "push sau mỗi bước" khi được dặn): push ngay sau mỗi nhóm commit, đừng đợi cuối việc. BỎ khỏi KHOÁ — không phải lỗi code.
+- `thu_KHMK1.js` hỏng 1 ca khi máy chạy song song công cụ chụp ảnh → **BỎ** (một lần; chạy lại xanh). Cách làm: không chạy Chromium song song với `--day-du`.
+- Playwright coi `aria-disabled="true"` là không bấm được (ca `tk-chan` dừng vì chờ) → **BỎ** (đã sửa bằng `click({ force: true })` trong bài, ghi chú tại chỗ).
+- Huy hiệu demo chưa có trong sprite index.html (cấm sửa) → bài `thu_KHUI2` đọc `<Med ten=…>` đòi có `<symbol>`. Đã giải bằng `MedVe` (như `IcoVe`). **NGUYÊN TẮC** đề xuất (ngoài phạm vi, chat duyệt):
+  thêm vào KHUON_LOI "biểu tượng demo chưa có trong sprite → vẽ thẳng qua IcoVe / MedVe, không `<use>`".
+- Đề xuất **KHOÁ** (ngoài phạm vi): bộ kiểm thêm phép "chỉ `src/thongBaoDay.js` được gọi `Notification.requestPermission`" (hiện ca A6 của `thu_KHTBWEB.js` canh).
+
+HEAD ĐÃ KIỂM: 953c4ae
