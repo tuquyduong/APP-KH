@@ -120,7 +120,7 @@ async function trinhDuyet(pw) {
       const o = await t.evaluate(DO, false);
       k(`A1 [${rong}px, an toàn ${AN_TOAN}] thanh sửa nằm TRÊN thanh tab, hở ≈ 33 px (đáy ${Math.round(o.barDay)} ≤ đỉnh thanh tab ${Math.round(o.tbTop)})`, o.kheBar >= 32 && o.kheBar <= 34, JSON.stringify(o));
       k(`A2 [${rong}px, an toàn ${AN_TOAN}] lời báo nổi nằm TRÊN thanh tab, hở ≈ 43 px`, o.kheToast >= 42 && o.kheToast <= 44, JSON.stringify(o));
-      k(`A1/A2 [${rong}px] thanh tab cao hơn bản cũ (≥ 59 + vùng an toàn)`, o.tbCao >= 59 + AN_TOAN - 1, o.tbCao);
+      k(`A1/A2 [${rong}px] thanh tab = phần nội dung (≥ 53) + vùng an toàn, KHÔNG đệm thêm khi có vùng an toàn (chủ quán chọn C 07.12)`, o.tbCao >= 53 + AN_TOAN - 1 && o.tbCao <= 56 + AN_TOAN, o.tbCao);
     });
     await may(rong, async (t) => {
       await t.goto(URL0 + '/trangchu'); await t.waitForSelector('.tabbar'); await t.waitForTimeout(700);

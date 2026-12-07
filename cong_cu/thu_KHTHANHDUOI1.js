@@ -30,6 +30,7 @@ const CU = { bieuTuong: 28, chu: 10, cao: 52.5 };
   k('A1 biến --thanh-bieutuong trong [32,2 ; 33,6] px (+15–20 % so với 28 px)', bt >= CU.bieuTuong * 1.15 && bt <= CU.bieuTuong * 1.2, bien('thanh-bieutuong'));
   k('A1 biến --thanh-chu to hơn 1–2 px so với 10 px', chu >= CU.chu + 1 && chu <= CU.chu + 2, bien('thanh-chu'));
   k('A1 có biến --thanh-cao (chiều cao thanh, một chỗ) và gồm env(safe-area-inset-bottom)', /--thanh-cao\s*:[^;]*env\(safe-area-inset-bottom/.test(css));
+  k('C (chủ quán 07.12 14:27) đệm đáy THÊM = max(0, 6px − vùng an toàn): App iPhone / máy có vạch vuốt thêm 0, web giữ 6 px', /--thanh-dem-duoi\s*:\s*max\(\s*0px\s*,\s*calc\(\s*6px\s*-\s*env\(safe-area-inset-bottom/.test(css));
   k('A1 .tabbar giữ vùng an toàn đáy iPhone (env(safe-area-inset-bottom))', /\.tabbar\s*\{[^}]*env\(safe-area-inset-bottom/.test(css));
   k('A2 đệm đáy .screen tính theo --thanh-cao', /\.screens :where\(\.screen\)\s*\{[^}]*padding-bottom\s*:\s*calc\([^}]*var\(--thanh-cao\)/.test(css));
   k('A1 số trên thanh KHÔNG đặt lệch ở thanh trên màn rộng (luật .tab-so chỉ trong .tabbar)', !/(^|[,}])\s*\.tab-so\s*\{/.test(css) && /\.tabbar\s+\.tab-so/.test(css));
