@@ -109,3 +109,10 @@ Kiểm: `--day-du` có Chromium chạy 72 bài đầu (đỏ duy nhất KHND3d �
 (Chỉ còn [A11] của 5 bài thuộc ## Câu hỏi 1 — chờ chat thêm tên vào `## Bài thử cũ sửa` của phiếu; dòng phiếu `cong_cu/thu_*.js` cổng không nhận. Mọi phép khác đạt: A12 / A16 / A13 `npm test` + `--day-du` / A19.)
 
 HEAD ĐÃ KIỂM: f40bc11
+
+## Chat App KH khi gộp (07.12.2026 10:00, gop-23)
+- Q1 (5 bài cũ A11: KHMUA1, KHMUA1b, KHUI3b, KHUI3d, KHVC2 — chỉ đổi phần Chromium theo hành vi mới 401 / huỷ hỏi lại): DUYỆT, giấy tờ. Q2 (KHUI2, KHGIAO2 A2, KHTBWEB A8): DUYỆT.
+  Q3 (POS giả thêm công tắc `thongBao`, mặc định tắt): DUYỆT. Q4 (toast hết phiên qua Thongbao.jsx, khoá `app.hetPhien` sửa được qua Chữ của màn này / Tìm chữ): DUYỆT. Q5 (khoá `hh.*` ở khungChung.js): DUYỆT.
+- Phát hiện → thư POS `claude/YEU_CAU_APPKH_GUI_POS_07122026.md`: `giam` (v12) có gồm mã giảm phí Ahamove không.
+- Kiểm sau gộp: `KHONG_TRINH_DUYET=1` 114 đạt · 0 hỏng; `vite build` đạt; `--day-du` có trình duyệt: phần đầu (tới thu_KHND2) xanh rồi phiên bị khởi động lại, 55 bài còn lại chạy riêng đều xanh.
+- Soát: chat đọc diff `src/` (App.jsx hetPhien / donPhien, dungMenu.js làm mới ngầm, menuLuu.js, datDon.js giam / kenh, ThanhToan, TheoDoiDon, HoiXoa) — ĐẠT; App không tự tính tiền.
