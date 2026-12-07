@@ -20,15 +20,15 @@ const DS = [
   ['VS-401-MUON-CHI-BAO-HET-PHIEN', [[API, 'res.status === 401 && token && docToken() === token) { xoaToken(); khiHetPhien(); }', 'res.status === 401 && token) { if (docToken() === token) xoaToken(); khiHetPhien(); }']]],
   ['VS-401-HIEN-TAI-KHONG-XOA', [[API, 'docToken() === token) { xoaToken(); khiHetPhien(); }', 'docToken() === token) { khiHetPhien(); }']]],
   // A1 — thanh sửa
-  ['BV-THANH-SUA-VE-86PX', [[CS, 'bottom:calc(var(--thanh-cao) + var(--thanh-khe-sua));', 'bottom:86px;']]],
-  ['VS-THANH-SUA-THIEU-KHE', [[CS, 'bottom:calc(var(--thanh-cao) + var(--thanh-khe-sua));', 'bottom:var(--thanh-cao);']]],
+  ['BV-THANH-SUA-VE-86PX', [[CS, 'bottom:calc(var(--thanh-cao, 52.5px) + var(--thanh-khe-sua, 33px));', 'bottom:86px;']]],
+  ['VS-THANH-SUA-THIEU-KHE', [[CS, 'bottom:calc(var(--thanh-cao, 52.5px) + var(--thanh-khe-sua, 33px));', 'bottom:var(--thanh-cao);']]],
   ['VS-THANH-SUA-KHE-QUA-LON', [[TD, '--thanh-khe-sua:33px;', '--thanh-khe-sua:60px;']]],
   // A2 — lời báo nổi
-  ['BV-TOAST-VE-96PX', [[TN, 'bottom:calc(var(--thanh-cao) + var(--thanh-khe-toast));', 'bottom:96px;']]],
+  ['BV-TOAST-VE-96PX', [[TN, 'bottom:calc(var(--thanh-cao, 52.5px) + var(--thanh-khe-toast, 43px));', 'bottom:96px;']]],
   ['VS-TOAST-KHE-QUA-NHO', [[TD, '--thanh-khe-toast:43px;', '--thanh-khe-toast:10px;']]],
   ['VS-TOAST-MAN-RONG-DOI', [[TN, '@media (min-width:1024px){.toast{bottom:96px;}}', '@media (min-width:1024px){.toast{bottom:var(--thanh-cao);}}']]],
-  ['BV-TOAST-SUA-VE-150PX', [[CS, '.cms-on .toast{ bottom:calc(var(--thanh-cao) + var(--thanh-khe-toast-sua)); }', '.cms-on .toast{ bottom:150px; }']]],
-  ['BV-DEM-CUOI-MAN-SUA-VE-170PX', [[CS, '.cms-on .screen{ padding-bottom:calc(var(--thanh-cao) + var(--thanh-khe-man-sua)); }', '.cms-on .screen{ padding-bottom:170px; }']]],
+  ['BV-TOAST-SUA-VE-150PX', [[CS, '.cms-on .toast{ bottom:calc(var(--thanh-cao, 52.5px) + var(--thanh-khe-toast-sua, 97px)); }', '.cms-on .toast{ bottom:150px; }']]],
+  ['BV-DEM-CUOI-MAN-SUA-VE-170PX', [[CS, '.cms-on .screen{ padding-bottom:calc(var(--thanh-cao, 52.5px) + var(--thanh-khe-man-sua, 117px)); }', '.cms-on .screen{ padding-bottom:170px; }']]],
 ];
 
 const chayBai = (trinhDuyet) => spawnSync(process.execPath, ['cong_cu/thu_KHSUANHO3.js'], { cwd: NHAP, encoding: 'utf8', timeout: 500000, env: { ...process.env, KHONG_TRINH_DUYET: trinhDuyet ? '' : '1' } });

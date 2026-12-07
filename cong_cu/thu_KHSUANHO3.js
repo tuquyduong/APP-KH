@@ -26,11 +26,11 @@ const thu = async (ten, f) => { try { const [dung, them] = [].concat(await f());
   k('A1 biến --thanh-khe-sua = 33 px (86 − 52,5, làm tròn) ở thanh_duoi.css', Math.abs(bien('thanh-khe-sua') - 33) <= 1, bien('thanh-khe-sua'));
   k('A2 biến --thanh-khe-toast = 43 px (96 − 52,5, làm tròn) ở thanh_duoi.css', Math.abs(bien('thanh-khe-toast') - 43) <= 1, bien('thanh-khe-toast'));
   const luatBar = (sua.match(/\.cms-bar\s*\{[^}]*\}/) || [''])[0];
-  k('A1 .cms-bar đặt bottom theo var(--thanh-cao) + var(--thanh-khe-sua), không số cứng 86px', /bottom\s*:\s*calc\(\s*var\(--thanh-cao\)\s*\+\s*var\(--thanh-khe-sua\)\s*\)/.test(luatBar) && !/bottom\s*:\s*86px/.test(sua), luatBar.slice(0, 160));
+  k('A1 .cms-bar đặt bottom theo var(--thanh-cao) + var(--thanh-khe-sua), không số cứng 86px', /bottom\s*:\s*calc\(\s*var\(--thanh-cao[^)]*\)\s*\+\s*var\(--thanh-khe-sua[^)]*\)\s*\)/.test(luatBar) && !/bottom\s*:\s*86px/.test(sua), luatBar.slice(0, 160));
   const luatToast = (tn.match(/(^|\})\s*\.toast\s*\{[^}]*\}/) || [''])[0];
-  k('A2 .toast đặt bottom theo var(--thanh-cao) + var(--thanh-khe-toast), không số cứng 96px ngoài @media màn rộng', /bottom\s*:\s*calc\(\s*var\(--thanh-cao\)\s*\+\s*var\(--thanh-khe-toast\)\s*\)/.test(luatToast), luatToast.slice(0, 160));
+  k('A2 .toast đặt bottom theo var(--thanh-cao) + var(--thanh-khe-toast), không số cứng 96px ngoài @media màn rộng', /bottom\s*:\s*calc\(\s*var\(--thanh-cao[^)]*\)\s*\+\s*var\(--thanh-khe-toast[^)]*\)\s*\)/.test(luatToast), luatToast.slice(0, 160));
   k('A1/A2 Chế độ sửa: đệm cuối màn + .toast cũng theo --thanh-cao (không 170px / 150px ngoài @media màn rộng)',
-    /\.cms-on \.screen\s*\{[^}]*var\(--thanh-cao\)/.test(sua) && /\.cms-on \.toast\s*\{[^}]*var\(--thanh-cao\)/.test(sua));
+    /\.cms-on \.screen\s*\{[^}]*var\(--thanh-cao/.test(sua) && /\.cms-on \.toast\s*\{[^}]*var\(--thanh-cao/.test(sua));
   k('A1/A2 màn rộng ≥ 1024 px giữ số cũ (@media min-width:1024px có bottom:96px của .toast và 24px thanh sửa ở man_rong.css)',
     /@media\s*\(min-width:1024px\)\s*\{\s*\.toast\s*\{\s*bottom:96px/.test(tn) && /mr-tren ~ \.cms-bar[^}]*bottom:24px/.test(docTho('src/giaoDien/man_rong.css')));
 
