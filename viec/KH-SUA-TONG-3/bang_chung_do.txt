@@ -1,0 +1,55 @@
+== ĐỎ trên code GỐC (b8647da + chỉ tách dsManDi sang quanTri.js để nạp được; hành vi y hệt) — KHONG_TRINH_DUYET=1 ==
+Phần 1 — hàm thuần + nguồn
+  ✓ A0 src/noiDung/quanTri.js nạp được, xuất dsManDi / qt / gioDeDoc
+  ✗ T-10 mọi tên trong "Đi tới màn" khác nhau  — TRÙNG: Thanh toán | Trắc nghiệm
+  ✗ T-10 không lộ mã thô (theomua, vankhan…) trong tên  — Kế hoạch và nhắc việc · theomua | Văn khấn và lễ cúng · vankhan
+  ✗ T-10 hai "Thanh toán" phân biệt bằng chữ: (đơn hàng) / (thẻ hạng)  — Thanh toán | Thanh toán
+  ✗ T-10 hai "Trắc nghiệm" phân biệt: (giới thiệu) / (đang làm)  — Trắc nghiệm | Trắc nghiệm
+  ✗ T-10 Kế hoạch tiện ích hiện tên người đọc: "… · Theo mùa"; Văn khấn không còn đuôi mã  — Kế hoạch và nhắc việc | Kế hoạch và nhắc việc · theomua | Văn khấn và lễ cúng · vankhan
+  ✓ K5 thứ tự + số mục "Đi tới màn" không đổi so với code gốc (35 đường dẫn)
+  ✗ T-05 cờ dn của từng mục = cờ canDN của tuyến (Tài khoản có, Trang chủ không, ≥ 15 mục có)  — 22
+  ✓ K5 dsManDi chạy lại cho cùng kết quả (hàm thuần)
+  ✗ T-05 chữ "cần đăng nhập khách" là mục của quanTri.js (qt canDangNhapKhach)  — canDangNhapKhach
+  ✗ T-07 qt hetHan: giờ máy → "22:30 09/12/2026"  — Phiên quản trị hết hạn lúc 2026-12-09T22:30:00
+  ✗ T-07 qt nguoiKhacLuu + coNhap: giờ dễ đọc, người giữ nguyên
+  ✗ T-07 giờ dạng lạ (rỗng / không phải giờ POS) giữ nguyên, không vỡ
+  ✓ K5 qt không có {luc} giữ nguyên chữ cũ (soNhap, banChay)
+  ✗ T-07 K4 không còn giờ thô {b.luc} / {x.luc} / {nhap.luc} đưa thẳng ra màn trong /admin (QuanTri, CheDoSua, CheDoSuaBang)  — {b.luc},{x.luc}
+  ✓ T-07 K4 không `new Date(` trên giờ POS trong /admin
+  ✗ T-05 CheDoSua.jsx vẽ 🔒 theo cờ dn, chữ qua qt (không viết thẳng tiếng Việt)
+  ✓ T-05 K5 bấm mục 🔒 vẫn đi tới (onClick gọi di(x.duong), không có nhánh chặn theo dn)
+Phần 2 — App thật trong Chromium
+  BỎ QUA: KHONG_TRINH_DUYET=1 — các ca trong trình duyệt không chạy ở đây
+  (chạy hết 0 giây — bộ kiểm cắt ở 120 giây)
+
+6 đạt · 12 hỏng
+
+== Cả Chromium trên code gốc ==
+  ✗ T-10 mọi tên trong "Đi tới màn" khác nhau  — TRÙNG: Thanh toán | Trắc nghiệm
+  ✗ T-10 không lộ mã thô (theomua, vankhan…) trong tên  — Kế hoạch và nhắc việc · theomua | Văn khấn và lễ cúng · vankhan
+  ✗ T-10 hai "Thanh toán" phân biệt bằng chữ: (đơn hàng) / (thẻ hạng)  — Thanh toán | Thanh toán
+  ✗ T-10 hai "Trắc nghiệm" phân biệt: (giới thiệu) / (đang làm)  — Trắc nghiệm | Trắc nghiệm
+  ✗ T-10 Kế hoạch tiện ích hiện tên người đọc: "… · Theo mùa"; Văn khấn không còn đuôi mã  — Kế hoạch và nhắc việc | Kế hoạch và nhắc việc · theomua 
+  ✗ T-05 cờ dn của từng mục = cờ canDN của tuyến (Tài khoản có, Trang chủ không, ≥ 15 mục có)  — 22
+  ✗ T-05 chữ "cần đăng nhập khách" là mục của quanTri.js (qt canDangNhapKhach)  — canDangNhapKhach
+  ✗ T-07 qt hetHan: giờ máy → "22:30 09/12/2026"  — Phiên quản trị hết hạn lúc 2026-12-09T22:30:00
+  ✗ T-07 qt nguoiKhacLuu + coNhap: giờ dễ đọc, người giữ nguyên
+  ✗ T-07 giờ dạng lạ (rỗng / không phải giờ POS) giữ nguyên, không vỡ
+  ✗ T-07 K4 không còn giờ thô {b.luc} / {x.luc} / {nhap.luc} đưa thẳng ra màn trong /admin (QuanTri, CheDoSua, CheDoSuaBang)  — {b.luc},{x.luc}
+  ✗ T-05 CheDoSua.jsx vẽ 🔒 theo cờ dn, chữ qua qt (không viết thẳng tiếng Việt)
+  ✗ T-10 (Chromium) tên các nút "Đi tới màn" khác nhau, không lộ mã thô  — Thanh toán | Trắc nghiệm
+  ✗ T-05 (Chromium) mục "Tài khoản" có 🔒 "cần đăng nhập khách"
+  ✗ T-07 (Chromium) "Người khác vừa lưu chỗ này lúc 10:38 09/12/2026 (lan)" — không giờ máy  — Dòng "quán đang mở"XongNgười khác vừa lưu chỗ này lúc 2026-12-09T10:
+  ✗ T-07 (Chromium) "Xem lại": "lan · 10:38 09/12/2026"  — Dòng "quán đang mở"Quán đang mở cửaMón của người kháclan · 2026-12-09T10:38:00Tới chỗ nàyBỏ
+  ✗ T-07 (Chromium) bảng sửa: "Có nháp chưa cập nhật · … · 10:39 09/12/2026"  — Dòng "quán đang mở"XongCó nháp chưa cập nhật · Chủ quán Linh · 2026-12-09T10:39:0013
+  ✗ T-07 (Chromium) /admin: "Phiên quản trị hết hạn lúc 22:30 09/12/2026"  — Xin chào, Chủ quán LinhBản 1 đang chạyKhông có thay đổi chờ cập nhậtPhiên quản trị h
+  ✗ T-07 (Chromium) Lịch sử phiên bản: "10:38 09/12/2026 · Chủ quán Linh"  — 12 mục2026-12-09T10:38:00 · Chủ quán Linh · đang chạy
+12 đạt · 19 hỏng
+
+== XANH sau vá ==
+18 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHSUATONG3.js: 18
+(thu_KHADMIN1 sửa 2 ca giờ: 176 đạt · 0 hỏng; trên gốc 2 ca đó xanh nhưng ca giờ mới của thu_KHSUATONG3 đỏ)
+== Bài cũ sửa thu_KHADMIN1 (2 ca giờ D3 / B3) — ĐỎ trên code gốc (Chromium): 174 đạt · 2 hỏng; XANH sau vá: 176 đạt · 0 hỏng ==
+SỐ CA cong_cu/thu_KHADMIN1.js: 88
+SỐ CA cong_cu/thu_KHADMIN2.js: 30
