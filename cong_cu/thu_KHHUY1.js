@@ -170,7 +170,7 @@ async function trinhDuyet(pw) {
       await t.locator('.order-card').first().click();
       const co = await doiChu(t, '#orderdetail', /Đã hoàn/);
       const x = await chu(t, '#orderdetail');
-      k(`B3 (2) [${rong}] Chi tiết: lý do + "Đã hoàn 35.000đ vào ví của bạn", dưới mã đơn / nhãn "Đã hủy"`, co && x.includes('Quán đã huỷ đơn · Hết nguyên liệu') && x.includes('Đã hoàn 35.000đ vào ví của bạn') && x.indexOf('Đã hủy') < x.indexOf('Quán đã huỷ đơn'), x.slice(0, 200));
+      k(`B3 (2) [${rong}] Chi tiết: lý do + "Đã hoàn 35.000đ vào ví của bạn", dưới mã đơn / nhãn "Đã huỷ"`, co && x.includes('Quán đã huỷ đơn · Hết nguyên liệu') && x.includes('Đã hoàn 35.000đ vào ví của bạn') && x.indexOf('Đã hủy') < x.indexOf('Quán đã huỷ đơn'), x.slice(0, 200));
       await t.waitForTimeout(500);
       k(`B6 (2) [${rong}] mở Chi tiết đơn huỷ có hoàn → đúng MỘT lượt GET /toi (ngầm)`, demToi(S) - truoc === 1, `thêm ${demToi(S) - truoc}`);
       k(`B3 (2) [${rong}] không tràn ngang`, !(await tranNgang(t)));

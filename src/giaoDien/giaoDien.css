@@ -140,6 +140,11 @@ button:disabled{ opacity:.45; cursor:default; }
    tien_ich, che_do_sua…) mà không phải sửa từng tệp. Ô mã .otp-in (26px) giữ nguyên. Nhãn ô 13px, dòng nhắc dưới ô 12px. ===== */
 :is(#root, body) :is(input:not([type=checkbox], [type=radio], [type=range], [type=hidden], [type=file], .otp-in), textarea, select){ font-size:16px; min-width:0; }
 .pf-row label{ font-size:13px; }
+/* ===== KH-SUA-TONG-4 (T-12): Giỏ hàng ở 360px. Gợi ý ô mã khuyến mãi dùng cỡ 12.5px của ô mã trong demo (chữ người gõ vẫn 16px ở luật trên) → không bị cắt giữa chữ;
+   nút "Tiếp tục · chọn cách nhận hàng …đ →" bớt lề ngang 20 → 15px (padding của .checkout-btn trong demo) ở màn hẹp → chữ và giá mỗi phần một dòng. ===== */
+.promo-box input::placeholder{ font-size:12.5px; }
+@media (max-width:380px){ .checkout-btn{ padding-left:15px; padding-right:15px; } }
+
 .pf-row small{ font-size:12px; line-height:1.45; }
 
 /* ===== KH-ND-3c C4 — vệt sáng LUÔN chạy (chủ quán 12.11): kể cả máy khách bật "giảm chuyển động" (máy tính chủ quán đang bật nên không thấy vệt sáng).

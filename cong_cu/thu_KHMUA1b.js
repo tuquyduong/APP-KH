@@ -659,7 +659,7 @@ async function trinhDuyet(pw) {
     await t.locator('#tracking button', { hasText: 'Huỷ đơn' }).click();
     k('F4 Huỷ đơn chờ trả → POST /don/TQD42/huy, màn hiện Đã huỷ', await doi(t, async () => S.don.get('TQD42').tt === 'da_huy' && /Đã huỷ/.test(await chu(t, '#tracking'))));
     await mo(t, '/taikhoan/donhang');
-    k('F4/F6 Lịch sử sau khi huỷ: thẻ TQD42 "Đã hủy" (kho /don làm mới)', await doi(t, async () => /Đã hủy/.test(await t.locator('.order-card', { hasText: '#TQD42' }).innerText().catch(() => ''))));
+    k('F4/F6 Lịch sử sau khi huỷ: thẻ TQD42 "Đã huỷ" (kho /don làm mới)', await doi(t, async () => /Đã huỷ/.test(await t.locator('.order-card', { hasText: '#TQD42' }).innerText().catch(() => ''))));
   });
   for (const lh of [false, true]) {
     them(`huy-da-tra-${lh ? 'co' : 'khong'}-so`, { lienHe: lh, S0: { vi: 100000 } }, async ({ t, S }) => {
@@ -692,7 +692,7 @@ async function trinhDuyet(pw) {
     k('F6 cho_tra / da_tra / dang_lam → /don/<mã>; xong / da_huy / bill quầy → /taikhoan/donhang/<mã>', den.TQD51 === '/don/TQD51' && den.TQD52 === '/don/TQD52' && den.TQD53 === '/don/TQD53' && den.TQD54 === '/taikhoan/donhang/TQD54' && den.TQD55 === '/taikhoan/donhang/TQD55' && den.HD7 === '/taikhoan/donhang/HD7', JSON.stringify(den));
     await mo(t, '/taikhoan/donhang');
     await doi(t, async () => (await t.locator('.order-card').count()) === 6);
-    k('F6 nhãn đơn App: "Chờ thanh toán", "Đã thanh toán", "Đã hủy"', /Chờ thanh toán/.test(await t.locator('.order-card', { hasText: '#TQD51' }).innerText()) && /Đã thanh toán/.test(await t.locator('.order-card', { hasText: '#TQD53' }).innerText()) && /Đã hủy/.test(await t.locator('.order-card', { hasText: '#TQD55' }).innerText()));
+    k('F6 nhãn đơn App: "Chờ thanh toán", "Đã thanh toán", "Đã huỷ"', /Chờ thanh toán/.test(await t.locator('.order-card', { hasText: '#TQD51' }).innerText()) && /Đã thanh toán/.test(await t.locator('.order-card', { hasText: '#TQD53' }).innerText()) && /Đã huỷ/.test(await t.locator('.order-card', { hasText: '#TQD55' }).innerText()));
   });
   them('401', {}, async ({ t, S }) => {
     await mo(t, '/thanhtoan'); await sanSang(t);
