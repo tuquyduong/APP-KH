@@ -212,7 +212,7 @@ export const TAI_KHOAN = [
   cS('ht.email', 'Hỗ trợ: email của quán (trống = ẩn hàng này)', ''),
   cS('ht.diaChi', 'Hỗ trợ: địa chỉ quán — bấm mở bản đồ; CHỈ dùng khi POS › Cài đặt quán chưa có địa chỉ (trống = ẩn hàng này)', 'Liền kề 4 - 129 Trương Định, phường Tương Mai, Hà Nội'),
   // KH-HD-43: POS (GET /quan, hẹn v43) đã có số / địa chỉ / Zalo / email thì hàng đó lấy của POS và gắn mục khoá này (lienHe.js dauLienHe).
-  { khoa: 'ht.pos', man: 'Hỗ trợ', ten: 'Số điện thoại, địa chỉ, Zalo, email của quán khi POS đã có (thắng các mục Hỗ trợ ở đây)', khoaBoi: 'pos', chiDuong: 'POS › Cài đặt quán' },
+  { khoa: 'ht.pos', man: 'Hỗ trợ', ten: 'Số điện thoại, địa chỉ, Zalo, email của quán khi POS đã có (thắng các mục Hỗ trợ ở đây)', khoaBoi: 'pos', chiDuong: 'POS › thông tin cửa hàng (POS đang làm ô sửa — tới khi có, sửa ở đây)' },
 
   // ── Đăng nhập / Đăng ký ──
   cD('dn.dong', 'Đăng nhập: nút đóng (máy đọc màn hình)', 'Đóng'),

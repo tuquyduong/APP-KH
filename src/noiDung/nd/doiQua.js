@@ -31,7 +31,7 @@ export const DOI_QUA = [
   chu('dq.nut.quay', 'Thẻ quà hiện vật: nút mở Mã thành viên để quầy quét thẻ', 'Đổi tại quầy'),
   chu('dq.ghiChu', 'Ghi chú cuối Kho quà', 'Quà tại quầy: đưa Mã thành viên cho nhân viên, nhập PIN ở quầy để đổi. Đổi xong không trả lại điểm.'),
   khoa('dq.pos', 'Tên quà, mô tả, số điểm cần, hạn, mã phiếu và mã voucher', POS_QUA),
-  khoa('dq.anh', 'Ảnh quà đổi điểm (không ảnh → huy hiệu vé / hộp quà của App)', `${POS_QUA} (ảnh quà)`), // KH-HD-43 (hẹn v43)
+  khoa('dq.anh', 'Ảnh quà đổi điểm (không ảnh → huy hiệu vé / hộp quà của App)', 'POS › Quản lý › Khách & thẻ › Điểm & quà › Kho quà (ô ảnh tròn trước tên quà)'), // KH-HD-43 (hẹn v43)
   khoa('dq.diemPos', 'Số điểm của khách, điểm còn lại sau đổi', POS_DIEM),
   // Hộp xác nhận đổi voucher (KHÔNG PIN — chủ quán 03.12) + lỗi
   chu('dq.hop.hoi', 'Hộp xác nhận: câu hỏi', 'Đổi {so} điểm lấy {ten}?', { bien: ['so', 'ten'] }),

@@ -85,12 +85,12 @@ export const CAN_TU_POS = [
   { ma: 'thiet_bi_khoa_web', ten: 'Khoá Web Push của quán (quán bật gửi thông báo chưa)', cua: 'GET /thiet-bi/khoa-web', token: true, truong: ['khoa_cong_khai'], khi: S, co: true, viec_pos: 'THONG-BAO-1' },
   { ma: 'thiet_bi', ten: 'Đăng ký máy nhận thông báo, bật / tắt tin đơn sẵn sàng', cua: 'POST /thiet-bi', token: true, truong: [], khi: S, co: true, viec_pos: 'THONG-BAO-1' },
   { ma: 'thiet_bi_xoa', ten: 'Gỡ máy nhận thông báo khi Đăng xuất', cua: 'DELETE /thiet-bi/:id', token: true, truong: [], khi: S, co: true, viec_pos: 'THONG-BAO-1' },
-  // KH-HD-43: ảnh nhóm / ô cố định / hạng / gói / quà + thông tin quán — hẹn v43 (thư POS 07.12 18:30, việc ANH-APP-1, CHƯA gộp). POS gộp → chat lật co:true (và gỡ DA_HEN_POS).
-  { ma: 'menu_nhom_v43', ten: 'Ảnh + thứ tự nhóm món, ảnh ô Tất cả / Nạp tiền / Thẻ thành viên', cua: 'GET /menu', token: 'tuy_chon', truong: ['nhom_ds[].ma', 'nhom_ds[].ten', 'nhom_ds[].anh', 'nhom_ds[].thu_tu', 'o_co_dinh.tat_ca', 'o_co_dinh.nap', 'o_co_dinh.the'], khi: T, co: false, moi: true, viec_pos: 'ANH-APP-1' },
-  { ma: 'hang_anh_v43', ten: 'Ảnh thẻ của từng hạng', cua: 'GET /hang', token: false, truong: ['data[].anh'], khi: T, co: false, moi: true, viec_pos: 'ANH-APP-1' },
-  { ma: 'goi_nap_anh_v43', ten: 'Ảnh gói nạp', cua: 'GET /goi-nap', token: false, truong: ['data[].anh'], khi: T, co: false, moi: true, viec_pos: 'ANH-APP-1' },
-  { ma: 'qua_anh_v43', ten: 'Ảnh quà đổi điểm', cua: 'GET /qua', token: true, truong: ['data[].anh'], khi: S, co: false, moi: true, viec_pos: 'ANH-APP-1' },
-  { ma: 'quan', ten: 'Thông tin quán: tên, địa chỉ, số điện thoại, Zalo, email', cua: 'GET /quan', token: false, truong: ['ten', 'dia_chi', 'dien_thoai', 'zalo', 'email'], khi: T, co: false, viec_pos: 'ANH-APP-1' },
+  // KH-HD-43: ảnh nhóm / ô cố định / hạng / gói / quà + thông tin quán — hợp đồng v43 (ANH-APP-1, POS gộp 07.12 22:32).
+  { ma: 'menu_nhom_v43', ten: 'Ảnh + thứ tự nhóm món, ảnh ô Tất cả / Nạp tiền / Thẻ thành viên', cua: 'GET /menu', token: 'tuy_chon', truong: ['nhom_ds[].ma', 'nhom_ds[].ten', 'nhom_ds[].anh', 'nhom_ds[].thu_tu', 'o_co_dinh.tat_ca', 'o_co_dinh.nap', 'o_co_dinh.the'], khi: T, co: true, moi: true, viec_pos: 'ANH-APP-1' },
+  { ma: 'hang_anh_v43', ten: 'Ảnh thẻ của từng hạng', cua: 'GET /hang', token: false, truong: ['data[].anh'], khi: T, co: true, moi: true, viec_pos: 'ANH-APP-1' },
+  { ma: 'goi_nap_anh_v43', ten: 'Ảnh gói nạp', cua: 'GET /goi-nap', token: false, truong: ['data[].anh'], khi: T, co: true, moi: true, viec_pos: 'ANH-APP-1' },
+  { ma: 'qua_anh_v43', ten: 'Ảnh quà đổi điểm', cua: 'GET /qua', token: true, truong: ['data[].anh'], khi: S, co: true, moi: true, viec_pos: 'ANH-APP-1' },
+  { ma: 'quan', ten: 'Thông tin quán: tên, địa chỉ, số điện thoại, Zalo, email', cua: 'GET /quan', token: false, truong: ['ten', 'dia_chi', 'dien_thoai', 'zalo', 'email'], khi: T, co: true, viec_pos: 'ANH-APP-1' },
   { ma: 'vi_lich_su', ten: 'Sổ ví, nạp ví, đổi quà', cua: 'chưa chốt tên cửa', token: true, truong: [], khi: S, co: false, viec_pos: 'P3b' },
   { ma: 'ho_so_them', ten: 'Nhiều địa chỉ', cua: 'chưa chốt tên cửa', token: true, truong: [], khi: S, co: false, viec_pos: 'KH-HOSO-1' },
   { ma: 'danh_gia', ten: 'Lời mời đánh giá Google', cua: 'GET /danh-gia', token: true, truong: ['moi.link', 'moi.cau_moi', 'moi.moi_luc', 'moi.het_han', 'moi.da_mo'], khi: S, co: true, viec_pos: 'DANH-GIA-1' },

@@ -131,12 +131,12 @@ const A = (t) => `/api/pos/anh-app/${t}/v1`;
 
   // ── A6 ──
   const daHen = (/const DA_HEN_POS = \[([^\]]*)\]/.exec(docTho('kiem_tra_truoc_khi_giao.js')) || [])[1] || '';
-  k("A6 DA_HEN_POS có 'GET /quan' (chưa vào hợp đồng)", /'GET \/quan'/.test(daHen), daHen);
+  k("A6 DA_HEN_POS không còn 'GET /quan' (đã vào hợp đồng v43 — chat gộp 07.12)", !/'GET \/quan'/.test(daHen), daHen);
   const ds = (CT.CAN_TU_POS || []).filter((m) => m.viec_pos === 'ANH-APP-1');
-  const coTr = (cua, t) => ds.some((m) => m.cua === cua && m.co === false && m.truong.includes(t));
-  k('A6 canTuPos: mục ANH-APP-1 co:false cho nhom_ds / o_co_dinh (/menu), /hang, /goi-nap, /qua `anh`, GET /quan (không token)',
+  const coTr = (cua, t) => ds.some((m) => m.cua === cua && m.co === true && m.truong.includes(t));
+  k('A6 canTuPos: mục ANH-APP-1 co:true (POS gộp v43) cho nhom_ds / o_co_dinh (/menu), /hang, /goi-nap, /qua `anh`, GET /quan (không token)',
     coTr('GET /menu', 'nhom_ds[].anh') && coTr('GET /menu', 'o_co_dinh.tat_ca') && coTr('GET /hang', 'data[].anh') && coTr('GET /goi-nap', 'data[].anh') && coTr('GET /qua', 'data[].anh')
-    && ds.some((m) => m.cua === 'GET /quan' && m.co === false && m.token === false && m.truong.includes('dien_thoai')), J(ds.map((m) => m.ma)));
+    && ds.some((m) => m.cua === 'GET /quan' && m.co === true && m.token === false && m.truong.includes('dien_thoai')), J(ds.map((m) => m.ma)));
   k("A6 KiemKhop.jsx có hàm gọi 'GET /quan' (chat chỉ cần lật co khi POS gộp)", /'GET \/quan': layQuan/.test(docTho('src/pages/KiemKhop.jsx')));
   await thu('A6 POS giả: mặc định có trường v43 (ảnh null, /quan chỉ tên); anhV43 có ảnh + null; v42 bỏ trường, /quan 404', () => {
     const P = PG.taoPos(), q = new URLSearchParams(), g = (d) => P.traLoiKh('GET', d, q, undefined, '');
@@ -154,7 +154,7 @@ const A = (t) => `/api/pos/anh-app/${t}/v1`;
   const manCo = new Set(Object.values(MN.NHOM_THEO_TRANG || {}).flat());
   k(`A7 danh mục có ${MOI.length} mục khoá POS mới (${MOI.join(', ')}), chỉ đường "POS › …", nhóm màn có ở manNhom (tới được ở /admin)`,
     muc.length === MOI.length && muc.every((m) => m.khoaBoi === 'pos' && /^POS › /.test(m.chiDuong) && manCo.has(m.man)), J(muc));
-  k('A7 ht.pos chỉ đường "POS › Cài đặt quán"; kiemDanhMuc toàn danh mục không lỗi', (muc.find((m) => m.khoa === 'ht.pos') || {}).chiDuong === 'POS › Cài đặt quán' && ND.kiemDanhMuc && ND.kiemDanhMuc(DM.DANH_MUC).length === 0);
+  k('A7 ht.pos chỉ đường "POS › thông tin cửa hàng…" (thư POS 07.12h §3); kiemDanhMuc toàn danh mục không lỗi', /^POS › thông tin cửa hàng/.test((muc.find((m) => m.khoa === 'ht.pos') || {}).chiDuong || '') && ND.kiemDanhMuc && ND.kiemDanhMuc(DM.DANH_MUC).length === 0);
 
   console.log('Phần 2 — App thật trong Chromium');
   if (process.env.KHONG_TRINH_DUYET === '1') console.log('  BỎ QUA: KHONG_TRINH_DUYET=1 — các ca trong trình duyệt không chạy ở đây');

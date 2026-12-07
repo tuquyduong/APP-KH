@@ -47,7 +47,7 @@ export const MENU = [
   { khoa: 'menu.gv.luuY', man: 'Menu', ten: 'Menu: lưu ý cuối khối Giờ vàng', loai: 'doan', macDinh: 'Giá Giờ vàng là giá khuyến mãi cuối cùng: không cộng thêm giá hội viên hay voucher. Hết giờ, món trở về giá thường.' },
   kM('menu.mon', 'Tên món, giá, ảnh, topping, nút ghi chú nhanh', 'pos', 'POS › Sản phẩm (ảnh, topping, ghi chú nhanh)'),
   kM('menu.nhom', 'Tên nhóm món', 'pos', 'POS › Quản lý › Giá bán & nhóm món (tên + thứ tự)'),
-  kM('menu.nhom.anh', 'Ảnh nhóm món và ô Tất cả / Nạp tiền / Thẻ thành viên (không ảnh → biểu tượng của App)', 'pos', 'POS › Quản lý › Giá bán & nhóm món (ảnh nhóm, ảnh ô cố định)'), // KH-HD-43 (hẹn v43 ANH-APP-1) — chat sửa đúng chữ chỉ đường khi POS gộp
+  kM('menu.nhom.anh', 'Ảnh nhóm món và ô Tất cả / Nạp tiền / Thẻ thành viên (không ảnh → biểu tượng của App)', 'pos', 'POS › Kho › Thiết lập › Món & công thức (✎ cạnh tên nhóm; ô Tất cả dưới hàng nút) · ô Nạp tiền: Quản lý › Khách & thẻ › Gói nạp tiền · ô Thẻ thành viên: Quản lý › Khách & thẻ › Hạng thành viên'), // KH-HD-43 (hẹn v43 ANH-APP-1) — chat sửa đúng chữ chỉ đường khi POS gộp
   kM('menu.gv.so', 'Giờ vàng: có chạy không, % giảm, khung giờ, món áp dụng', 'pos', 'POS › Giờ vàng'),
   kM('menu.gv.dem', 'Giờ vàng: đồng hồ đếm ngược', 'tutinh', 'App tự tính theo giờ POS'),
 
