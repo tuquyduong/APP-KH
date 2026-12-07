@@ -4,6 +4,9 @@ import { dungCua, cuaToi, gopToi, lamMoi } from '../duLieuKhach.js';
 import { cheSdt, chiaLoiChao, hienNgaySinh, tachNgaySinh } from '../dinhDang.js';
 import { bayGio, coBayGio } from '../bayGio.js';
 import { XUNG_HO, DIA_CHI_TOI_DA, tenXungHo } from '../noiDung/dangNhap.js';
+import { layViTriGiao } from '../viTri.js';
+import { boMa, dinhVi } from '../diaChiGiao.js';
+import { NgamGps } from '../components/KhoiGiao.jsx';
 import { nd, ndDau, ndHien } from '../noiDung/nd.js';
 import Chu from '../components/Chu.jsx';
 import Man, { DauManCon } from '../components/Man.jsx';
@@ -174,16 +177,39 @@ function ThongTinThem({ ho, doi }) {
   );
 }
 
+/** Ô địa chỉ + mã vị trí vừa lấy → mã ở ĐẦU (như màn Giao tận nơi), bỏ mã cũ nếu có. Hàm thuần (bài thu_KHHOSO2). */
+export const ghepMaVaoDiaChi = (ma, dc) => [ma, boMa(dc)].filter(Boolean).join(', ');
+
 function DiaChi({ ho, doi }) {
   const [dc, datDc] = useState(ho.dia_chi || '');
+  const [vt, datVt] = useState(''); // '' | 'dang' | 'TU_CHOI' | 'LOI'
   const s = dungLuu((khach) => { datDc(khach.dia_chi || ''); doi(khach); });
+  // KH-GIAO-TK-1 (thư POS 08.12): cùng nút lấy vị trí của Giao tận nơi (viTri.js + dinhVi — không đường thứ hai). Lấy được → mã vào ô; khách bấm "Lưu địa chỉ".
+  const layViTri = () => {
+    if (vt === 'dang') return;
+    datVt('dang');
+    layViTriGiao().then((v) => {
+      if (v.loi) { datVt(v.loi === 'TU_CHOI' ? 'TU_CHOI' : 'LOI'); return; }
+      datVt(''); datDc((x) => ghepMaVaoDiaChi(dinhVi(v).ma, x)); s.boXong();
+    });
+  };
+  const kBao = vt === 'TU_CHOI' ? 'gh.viTri.tuChoi' : vt === 'LOI' ? 'gh.viTri.loi' : '';
   return (
     <div className="card pf-card">
       <Chu k="hs.dc.t" as="div" className="tt" />
+      {ndHien('hien.gh.gps') && (
+        <>
+          <button type="button" className="gh-gps" aria-disabled={vt === 'dang'} onClick={layViTri}>
+            {vt === 'dang' ? <span className="cho-xoay" aria-hidden="true" /> : <NgamGps />}<Chu k={vt === 'dang' ? 'gh.gps.dang' : 'gh.gps'} />
+          </button>
+          {kBao && <div className="gh-bao gh-bao-vi-tri" role="alert"><Ico ten="warning" s={16} /><span {...ndDau(kBao)}>{nd(kBao)}</span></div>}
+        </>
+      )}
       <div className="pf-row">
         <Chu k="hs.dc.nhan" as="label" htmlFor="dia-chi-toi" />
         <input id="dia-chi-toi" autoComplete="street-address" maxLength={DIA_CHI_TOI_DA} {...ndDau('hs.khach')} value={dc} onChange={(e) => { datDc(e.target.value); s.boXong(); }} />
         <Chu k="hs.dc.goiY" as="small" />
+        <Chu k="hs.dc.ma" as="small" />
       </div>
       <div className="hq-btns"><button type="button" className="hq-b" disabled={s.dang} onClick={() => s.luu({ dia_chi: dc.trim() })} {...ndDau('hs.dc.nut')}>{nd('hs.dc.nut')}</button></div>
       <Bao s={s} chu="hs.dc.daLuu" />

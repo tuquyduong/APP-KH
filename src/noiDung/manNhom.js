@@ -32,7 +32,7 @@ export const NHOM_THEO_TRANG = {
   caiapp: ['Cài App'],
   moibanbe: ['Mời bạn bè'],
   tai: ['Trang /tai (mã QR hoá đơn)', 'Cài App'],
-  thongtin: ['Hồ sơ'],
+  thongtin: ['Hồ sơ', 'Thanh toán'], // KH-GIAO-TK-1: nút lấy vị trí dùng chung chữ gh.gps / gh.viTri.* của Giao tận nơi
   matkhau: ['Mật khẩu & mã PIN', 'Đăng nhập'],
   donhang: ['Đơn hàng'],
   don: ['Đơn hàng', 'Quà chào mừng ở đơn'],

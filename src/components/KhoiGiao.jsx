@@ -124,7 +124,7 @@ export function dungGiao(kh, { veCaiDat = () => {} } = {}) {
 const DAU = '\u0001';
 const chen = (chuoi, giua, The) => { const [a, b = ''] = chuoi.split(DAU); return <>{a}<The>{giua}</The>{b}</>; };
 // Biểu tượng ngắm của nút vị trí — chép từ mẫu thiết kế chủ quán duyệt (viec/KH-MUA-3/mau.html).
-const NgamGps = ({ lop = '' }) => (
+export const NgamGps = ({ lop = '' }) => (
   <svg className={`ico ${lop}`} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="2.5" fill="currentColor" /><path d="M12 1v4M12 19v4M1 12h4M19 12h4" /></svg>
 );
 const BaoDong = ({ k, lop }) => <div className={`gh-bao ${lop}`} role="alert"><Ico ten="warning" s={16} /><span {...ndDau(k)}>{nd(k)}</span></div>;

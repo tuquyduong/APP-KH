@@ -1625,6 +1625,18 @@
       "ngay_xong": "2026-12-08",
       "ten": "Chep hop dong POS v44 (khach.the_vi - the Vi Apple dung duoc chua) + doi chu chi duong o nhap mo ta mon theo ten moi cua POS",
       "ghi_chu": "gop-40; sua bai KHKHOP1 them /quan (bo sot o gop-39)"
+    },
+    {
+      "ma": "KH-GIAO-TK-1",
+      "loai": "Th",
+      "model": "chat",
+      "trang_thai": "xong",
+      "phu_thuoc": [],
+      "ngay": "2026-12-08",
+      "han": "2026-12-09",
+      "ngay_xong": "2026-12-08",
+      "ten": "Nut lay vi tri o Tai khoan > Giao hang (cung ham, cung chu voi Giao tan noi)",
+      "ghi_chu": "thu POS 08.12 06:30; gop-41"
     }
   ]
 }
