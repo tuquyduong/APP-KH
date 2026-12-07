@@ -227,6 +227,7 @@ async function trinhDuyet(pw) {
     await doi(t, async () => (await t.locator('.screen.active .ud-the .thv').count()) > 0);
     await t.waitForTimeout(300);
     const ud = await ev(t, () => { const x = document.querySelector('.screen.active .ud-the .thv'); const i = x && x.querySelector('img.thv-anh'); const ten = x && x.querySelector('.thv-ten'); const ri = ten && ten.getBoundingClientRect(), rx = x && x.getBoundingClientRect();
+      if (i) i.style.pointerEvents = 'auto'; // ảnh có pointer-events:none — bật lại để elementFromPoint thấy nó nếu nó nằm TRÊN chữ
       const tren = ri && document.elementFromPoint(ri.left + ri.width / 2, ri.top + ri.height / 2);
       return x && { co: x.classList.contains('co-anh'), src: i && i.getAttribute('src'), ten: ten && ten.innerText, trong: ri && ri.top >= rx.top && ri.bottom <= rx.bottom, chuTren: !!tren && !!tren.closest('.thv-ten') }; });
     k('A3 Ưu đãi: thẻ hội viên (hạng Vàng, khách có id) dùng ảnh /hang; chữ "Vàng" nằm trên thẻ và ĐÈ lên ảnh (điểm giữa chữ là chữ, không phải ảnh)', !!ud && ud.co && ud.src === A('the-vang') && ud.ten === 'Vàng' && ud.trong && ud.chuTren, J(ud));

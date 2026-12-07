@@ -4,7 +4,7 @@
 //   "CHỈ BẮT Ở CHROMIUM" = xanh ở cổng nhưng đỏ khi có Chromium (phần vẽ màn chỉ thử được bằng trình duyệt thật — CLAUDE.md §9)
 //   "SÓT"                = xanh cả hai → bài thử phải sửa
 // Đối chứng (không đột biến) phải XANH ở cả hai chế độ. Bản chép trong thư mục nháp; kho không bị sửa. Mỗi đột biến: [tên, [[tệp, từ, thành], …]].
-// Chạy: NODE_PATH=$(npm root -g) node viec/KH-HD-43/dot_bien_tay.js [--chi-cong] → dòng cuối "BẮT Ở CỔNG n · CHỈ BẮT Ở CHROMIUM m · SÓT k".
+// Chạy: NODE_PATH=$(npm root -g) node viec/KH-HD-43/dot_bien_tay.js [--chi-cong] [--chi=<TÊN>] → dòng cuối "BẮT Ở CỔNG n · CHỈ BẮT Ở CHROMIUM m · SÓT k".
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -78,11 +78,12 @@ function vaChay(sua, trinhDuyet) {
 }
 
 const chiCong = process.argv.includes('--chi-cong');
+const chi = (process.argv.find((x) => x.startsWith('--chi=')) || '').slice(6); // --chi=<TÊN>: chỉ chạy một đột biến (đo lại sau khi sửa bài thử)
 const dcCong = chayBai(false), dcTd = chiCong ? null : chayBai(true);
 console.log(`${dcCong.status === 0 ? '✓ ĐỐI CHỨNG XANH (cổng)' : '✗ ĐỐI CHỨNG ĐỎ (cổng)'}  (${dongCuoi(dcCong)})`);
 if (dcTd) console.log(`${dcTd.status === 0 ? '✓ ĐỐI CHỨNG XANH (Chromium)' : '✗ ĐỐI CHỨNG ĐỎ (Chromium)'}  (${dongCuoi(dcTd)})`);
 let cong = 0, chiTd = 0, sot = (dcCong.status === 0 ? 0 : 1) + (dcTd && dcTd.status !== 0 ? 1 : 0);
-for (const [ten, sua] of DS) {
+for (const [ten, sua] of DS.filter(([t]) => !chi || t === chi)) {
   const a = vaChay(sua, false);
   if (!a) { console.log(`? KHÔNG TÌM THẤY CHỖ VÁ ${ten}`); sot++; continue; }
   if (a.status !== 0) { cong++; console.log(`✓ BẮT Ở CỔNG         ${ten}  (${dongCuoi(a)})`); continue; }

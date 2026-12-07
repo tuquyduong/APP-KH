@@ -1,0 +1,20 @@
+KH-HD-43 — bằng chứng ĐỎ trên code gốc (mốc origin/main 9901cfa8, `git archive` vào nháp + bài thử của nhánh), XANH sau khi làm.
+
+== cong_cu/thu_KHHD43.js (bài MỚI) ==
+Gốc, KHONG_TRINH_DUYET=1 (đúng cách cổng GitHub chạy; POS giả của gốc chưa có công tắc v43):  0 đạt · 24 hỏng
+  (vd ✗ A1 anhNhomPos … L.anhNhomPos is not a function · ✗ A3 anhHang … · ✗ A5 docQuan … · ✗ A5 api.js layQuan … · ✗ A6 DA_HEN_POS có 'GET /quan' · ✗ A7 danh mục có 5 mục khoá POS mới …)
+Gốc, có Chromium (POS giả của nhánh chép vào bản gốc để có công tắc anhV43 / v42):  25 đạt · 43 hỏng
+  đỏ: mọi ca A1–A5 có ảnh / có /quan (ô nhóm, ô cố định, tiêu đề, thanh thu nhỏ, thẻ Menu / Ưu đãi / Hạng, gói Ví / Menu, quà, Hỗ trợ số POS + 🔒, /quan không token, kh_quan, Tài khoản có dòng Hỗ trợ, bản lưu khi POS lỗi)
+  xanh (đúng — ca hồi quy K5 / ảnh lỗi): K5 v42 + K5 macdinh (Menu, Ưu đãi, Ví, Đổi quà, Hỗ trợ, Tài khoản y như cũ), ảnh null / 404 → biểu tượng cũ, không lỗi JS
+Sau khi làm:  KHONG_TRINH_DUYET=1: 24 đạt · 0 hỏng · Chromium: 68 đạt · 0 hỏng (≈ 50 giây)
+SỐ CA cong_cu/thu_KHHD43.js: 24
+
+== Bài cũ sửa (phiếu › ## Bài thử cũ sửa) — chạy trên gốc với KHONG_TRINH_DUYET=1 ==
+cong_cu/thu_KHDOI1.js   gốc: 18 đạt · 2 hỏng (✗ K8 DA_HEN_POS chỉ còn 'GET /quan' · ✗ K8d … KHÔNG thấy chỗ sửa) → sau: 20 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHDOI1.js: 20
+cong_cu/thu_KHQUA1.js   gốc: 54 đạt · 1 hỏng (✗ A1 DA_HEN_POS chỉ còn 'GET /quan' — []) → sau: 55 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHQUA1.js: 55
+cong_cu/thu_KHMUA1b.js  gốc: 54 đạt · 0 hỏng (xanh — chỉ thêm 'ANH-APP-1' vào danh sách + tên trong bản giả lienHe.js) → sau: 54 đạt · 0 hỏng (Chromium: xanh)
+cong_cu/thu_KHIOSWEB2.js gốc: 49 đạt · 0 hỏng (xanh — chỉ thêm tên trong bản giả lienHe.js) → sau: 49 đạt · 0 hỏng (Chromium: xanh)
+cong_cu/thu_KHADMIN2.js gốc: 30 đạt · 0 hỏng (xanh ở cổng; ca sửa là ca Chromium: 10 → 11 mục Hỗ trợ) → sau: 30 đạt · 0 hỏng · Chromium 75 đạt · 0 hỏng
+cong_cu/thu_KHUI3d.js   gốc: 37 đạt · 0 hỏng (xanh ở cổng; ca sửa là ca Chromium B4: thêm '/quan') → sau: 37 đạt · 0 hỏng · Chromium 177 đạt · 0 hỏng
