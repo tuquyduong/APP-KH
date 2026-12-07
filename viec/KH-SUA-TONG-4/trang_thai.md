@@ -43,3 +43,8 @@
 ✗ CỔNG ĐỎ (CHẠY) — 3 lý do (chỉ còn A11, thuộc ## Câu hỏi 1: chờ chat thêm tên bài vào `## Bài thử cũ sửa` của phiếu; mọi cổng khác đạt)
 
 HEAD ĐÃ KIỂM: b12d1a2
+
+## Chat App KH khi gộp (07.12.2026 08:15, gop-20)
+- Câu hỏi 1 (bài cũ sửa thu_KHHD1, thu_KHHUY1, thu_KHMUA1b, thu_KHND3e — chỉ chữ "Đã hủy" → "Đã huỷ"): DUYỆT, giấy tờ. Câu hỏi 2 (nút giỏ 360 px khác demo theo phiếu): DUYỆT.
+- Soát: chat đọc diff `src/` (PinSheet pha bắt, giaoDien.css, i-store, donHang.js) — ĐẠT.
+- Kiểm sau gộp (cùng KH-TB-WEB đã ở main): `KHONG_TRINH_DUYET=1` 111 đạt · 0 hỏng; `vite build` đạt; Chromium riêng: KHSUATONG4 26/0, KHTBWEB 135/0, KHHUY1 99/0, KHHD1 87/0, KHND3e 43/0, KHTHU2 9/0, KHTONG1 53/0.
