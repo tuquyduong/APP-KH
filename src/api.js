@@ -88,7 +88,8 @@ async function goiThat(phuongThuc, duong, than, choMs) {
     clearTimeout(hen);
   }
   if (!res.ok || !dl) {
-    if (res.status === 401 && token) { xoaToken(); khiHetPhien(); }
+    // 401 về MUỘN của lệnh gửi bằng token CŨ (khách đã đăng xuất / đăng nhập lại / gia hạn trong lúc chờ) không được xoá phiên MỚI (KH-SUA-NHO-3).
+    if (res.status === 401 && token && docToken() === token) { xoaToken(); khiHetPhien(); }
     throw loiApi(res.status, dl && dl.code, dl && dl.error, dl);
   }
   return dl;

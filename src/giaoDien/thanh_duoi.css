@@ -12,6 +12,10 @@
   --thanh-khe:2px;         /* khe giữa biểu tượng và chữ */
   --thanh-dong:1.15;       /* chiều cao dòng chữ nhãn */
   --thanh-cao:calc(var(--thanh-dem-tren) + var(--thanh-bieutuong) + var(--thanh-khe) + var(--thanh-chu) * var(--thanh-dong) + var(--thanh-dem-duoi) + env(safe-area-inset-bottom, 0px));
+  --thanh-khe-sua:33px;    /* khoảng hở từ mép trên thanh tab tới đáy thanh "Chế độ sửa" /admin (cũ: 86 − 52,5) */
+  --thanh-khe-toast:43px;  /* ... tới đáy lời báo nổi .toast (cũ: 96 − 52,5) */
+  --thanh-khe-toast-sua:97px; /* ... tới đáy .toast khi đang Chế độ sửa (cũ: 150 − 52,5) — nằm trên thanh sửa */
+  --thanh-khe-man-sua:117px;  /* ... đệm cuối màn khi đang Chế độ sửa (cũ: 170 − 52,5) */
   --thanh-chua:26px;       /* khoảng thở giữa cuối nội dung và mép trên thanh (như cũ: 78 − 52) */
 }
 .tabbar{ padding:var(--thanh-dem-tren) var(--thanh-dem-ngang) calc(var(--thanh-dem-duoi) + env(safe-area-inset-bottom, 0px)) !important; }
