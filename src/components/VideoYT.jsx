@@ -10,7 +10,7 @@ import '../giaoDien/video.css';
  * Dùng chung cho Trang món (`lap`: demo openVideo) và video hướng dẫn (demo openGuide). Component CHỈ được vẽ khi khách đã bấm — đóng (bỏ vẽ) thì iframe gỡ, video dừng;
  * trước đó không tải gì của YouTube. Đóng bằng ✕ · nút dưới · Esc (bắt trước bảng bên dưới, vd bảng danh sách video) · Back của máy (dungGiuBack, địa chỉ không đổi).
  */
-export default function LopPhuVideo({ ma, ten, tieuDe, khoaTieuDe, phu, nut, lap = false, dong }) {
+export default function LopPhuVideo({ ma, ten, tieuDe, khoaTieuDe, phu, nut, lap = false, dong, bamNut }) { // bamNut: nút dưới (mặc định = đóng); từ thẻ món = đóng + vào Trang món (demo openVideo)
   useEffect(() => {
     const phim = (e) => { if (e.key === 'Escape') { e.stopImmediatePropagation(); dong(); } };
     window.addEventListener('keydown', phim, true);
@@ -26,7 +26,7 @@ export default function LopPhuVideo({ ma, ten, tieuDe, khoaTieuDe, phu, nut, lap
       <div className="vp-b yt">
         <b {...ndDau(khoaTieuDe)}>{tieuDe}</b>
         {phu}
-        <button type="button" {...ndDau(nut)} onClick={dong}>{nd(nut)}</button>
+        <button type="button" {...ndDau(nut)} onClick={bamNut || dong}>{nd(nut)}</button>
       </div>
     </div>
   );

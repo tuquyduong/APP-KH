@@ -57,7 +57,11 @@ export const MENU = [
   cT('mon.congDung', 'Trang món: nhãn dòng Công dụng', 'Công dụng:'),
   cT('mon.hop', 'Trang món: chip thể chất hợp với món (tên thể chất từ POS)', 'Hợp: {ds}', { bien: ['ds'] }),
   cT('video.xemGT', 'Trang món: nút trên ảnh mở video giới thiệu (chỉ món có link YouTube; ẩn khi Chế độ sửa)', '▶ Xem giới thiệu'),
-  cT('video.datMon', 'Lớp phủ video món: nút dưới cùng (đóng video, ở lại Trang món)', 'Đặt món này'),
+  cT('video.datMon', 'Lớp phủ video món: nút dưới cùng (mở từ Trang món: đóng video, ở lại; mở từ nút ▶ trên thẻ món: đóng video, vào Trang món)', 'Đặt món này'),
+  cM('video.theMon', 'Thẻ món (Menu, Trang chủ): tên đọc cho nút ▶ trên ảnh — chỉ món có link YouTube; ẩn khi Chế độ sửa', 'Xem video giới thiệu'),
+  { khoa: 'hien.menu.moTa', man: 'Menu', ten: 'Hiện khối: mô tả ngắn (2 dòng) trên thẻ món ở Menu — chữ lấy từ POS', loai: 'battat', macDinh: true },
+  cT('mon.nghe', 'Trang món: nút đọc to mô tả (chỉ món có mô tả, máy có giọng đọc; ẩn khi Chế độ sửa)', '🔊 Nghe giới thiệu'),
+  { khoa: 'hien.mon.nghe', man: 'Trang món', ten: 'Hiện khối: nút "Nghe giới thiệu" ở Trang món', loai: 'battat', macDinh: true },
   kT('video.gia', 'Lớp phủ video món: giá cạnh tên món (cùng giá khách thấy ở Trang món)', 'pos', 'POS › Món (Cài đặt › Sản phẩm), giá hạng và Giờ vàng'),
   kT('mon.thongTin', 'Ảnh, mô tả, công dụng, thành phần, nhu cầu, thể chất của món', 'pos', 'POS › Món (Cài đặt › Sản phẩm › Thông tin món)'),
   {

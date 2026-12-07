@@ -25,7 +25,7 @@ function dung(tep, xuat) {
   const esbuild = require('esbuild');
   const kq = esbuild.buildSync({
     stdin: { contents: xuat, resolveDir: path.join(GOC, 'src'), loader: 'jsx' },
-    bundle: true, platform: 'node', format: 'cjs', jsx: 'automatic', write: false, logLevel: 'silent', loader: { '.json': 'json' },
+    bundle: true, platform: 'node', format: 'cjs', jsx: 'automatic', write: false, logLevel: 'silent', loader: { '.json': 'json', '.css': 'empty' } /* KH-THE-MON-1: MonO giờ nạp VideoYT (có import CSS) */,
     define: { 'process.env.NODE_ENV': '"production"' },
   });
   const m = { exports: {} };

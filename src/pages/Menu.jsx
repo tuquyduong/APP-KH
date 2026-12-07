@@ -155,7 +155,7 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonMon, moQ
                     </div>
                   )}
                   {ten && ten !== GV_SLUG && <div className="cat-title" {...ndDau('menu.nhom')}><En ten={bieuTuongNhom(ten).ic} s={22} /> {ten}<span {...ndDau('menu.soMon')}>{ndPhan('menu.soMon', { so: mon.length })}</span></div>}
-                  <div className="grid2">{mon.map((m) => <MonO key={m.ma} mon={m} chon={chonMon} />)}</div>
+                  <div className="grid2">{mon.map((m) => <MonO key={m.ma} mon={m} chon={chonMon} moTa />)}</div>
                   {ten === GV_SLUG && <Chu k="menu.gv.luuY" as="div" className="care-disclaimer" style={{ marginTop: 10 }} />}
                 </div>
               ))}

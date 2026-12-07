@@ -1552,6 +1552,18 @@
       "ngay_xong": "2026-12-07",
       "ten": "Plus Code dat DAU dia chi giao (Ahamove bo qua ma cuoi voi dia chi ngach/ngo)",
       "ghi_chu": "thu YEU_CAU_THU_AHAMOVE 07.12; chat tu lam (gop-29); doc ca ma dau + ma cuoi; boMa thay boMaCuoi"
+    },
+    {
+      "ma": "KH-THE-MON-1",
+      "loai": "T",
+      "model": "chat",
+      "trang_thai": "xong",
+      "phu_thuoc": [],
+      "ngay": "2026-12-07",
+      "han": "2026-12-07",
+      "ngay_xong": "2026-12-07",
+      "ten": "Mo ta 2 dong tren the mon Menu (Mau A) + nut video tren the + nut Nghe gioi thieu",
+      "ghi_chu": "chu quan chon Mau A 17:15; chat tu lam (gop-31); bai thu_KHTHEMON1 32 dat; linkVideoMon doi sang mon.youtube khi POS v42"
     }
   ]
 }

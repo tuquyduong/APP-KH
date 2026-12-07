@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { dinhDangGia } from '../dinhDang.js';
 import { bieuTuongMon, tenNhom, toppingCua, ghiChuNhanh, TOI_DA_PHAN_TRAN } from '../menuLoc.js';
-import { chuMon, nhuCauMon, theChatMon, chiTietMon, laMonMoi, dungNhuCauDs } from '../monPos.js';
+import { chuMon, nhuCauMon, theChatMon, chiTietMon, laMonMoi, dungNhuCauDs, linkVideoMon } from '../monPos.js';
+import { docTo, coDocTo } from '../docTo.js';
 import { THE_CHAT } from '../noiDung/theChat.js';
 import LopPhuVideo from '../components/VideoYT.jsx';
 import { maYouTube } from '../youTube.js';
 import '../giaoDien/video.css';
-import { nd, ndPhan, ndDau, ndDs, ndAnh } from '../noiDung/nd.js';
+import { nd, ndPhan, ndDau, ndDs, ndAnh, ndHien } from '../noiDung/nd.js';
 import Chu from '../components/Chu.jsx';
 import { qt } from '../noiDung/quanTri.js';
 import Man, { NutQR } from '../components/Man.jsx';
@@ -41,7 +42,7 @@ export default function TrangMon({ mon, lui, moQR, them }) {
   const hop = theChatMon(mon).map((x) => THE_CHAT[x].ten);
   const ct = chiTietMon(ndDs('mon.chiTiet'), mon.ma);
   const gt = ct && typeof ct.gioi_thieu === 'string' ? ct.gioi_thieu.trim() : '';
-  const maVideo = ct ? maYouTube(ct.youtube) : '';
+  const maVideo = maYouTube(linkVideoMon(mon, ndDs('mon.chiTiet')));
   const nhom = bieuTuongMon(mon);
   const gia = dinhDangGia(mon.gia);
   const het = mon.con_hang === false;
@@ -78,6 +79,7 @@ export default function TrangMon({ mon, lui, moQR, them }) {
       )}
       {moTa ? <div className="detail-desc" {...ndDau('mon.thongTin')}>{moTa}</div>
         : !thanhPhan && !congDung && <div className="detail-desc trong" {...ndDau('mon.thongTin')}><span className="desc-wait">{qt('moTaTrong')}</span></div>}{/* KH-GT-MON-1: chỗ demo đặt mô tả — chỉ hiện ở Chế độ sửa (CSS .cms-on), khách không thấy */}
+      {moTa && coDocTo() && ndHien('hien.mon.nghe') && <button type="button" className="v-say" {...ndDau('mon.nghe')} onClick={() => docTo([mon.ten, moTa, thanhPhan && `${nd('mon.thanhPhan')} ${thanhPhan}`].filter(Boolean).join('. '))}>{nd('mon.nghe')}</button>}
       {thanhPhan && <div className="detail-ingr"><Chu k="mon.thanhPhan" as="b" /> <span {...ndDau('mon.thongTin')}>{thanhPhan}</span></div>}
       {congDung && <div className="detail-ingr"><Chu k="mon.congDung" as="b" /> <span {...ndDau('mon.thongTin')}>{congDung}</span></div>}
       <div className={`mon-gt${gt ? '' : ' trong'}`} {...ndDau('mon.chiTiet')} data-nd-loc={mon.ma}>{gt || <span className="desc-wait">{qt('gioiThieuTrong')}</span>}</div>{/* KH-GT-MON-1: luôn vẽ; trống → chỉ hiện ở Chế độ sửa (✎ mở đúng dòng món này) */}

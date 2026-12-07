@@ -54,6 +54,11 @@ export const theChatMon = (mon) => doiMa(mon && mon.the_chat, THE_CHAT_POS);
 export function chiTietMon(ds, ma) {
   return mang(ds).find((d) => d && typeof d.ma_mon === 'string' && d.ma_mon.trim() === ma) || null;
 }
+/** Link YouTube của món — MỘT chỗ đọc (Trang món, nút ▶ trên thẻ món). Hiện: dòng /admin mon.chiTiet; khi POS v42 (THONG-TIN-MON-1) gộp → đổi sang `mon.youtube` tại đây. */
+export function linkVideoMon(mon, dsChiTiet) {
+  const ct = mon ? chiTietMon(dsChiTiet, mon.ma) : null;
+  return ct && typeof ct.youtube === 'string' ? ct.youtube.trim() : '';
+}
 
 /** Món "Bán chạy nhất": theo thứ tự mã chủ quán chọn ở /admin (home.banChay), bỏ mã không có trên menu. */
 export function dsBanChay(dsMa, menu) {

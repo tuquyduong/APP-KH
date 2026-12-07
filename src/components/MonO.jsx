@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { dinhDangGia, dinhDangNgay } from '../dinhDang.js';
 import { bieuTuongMon, duongAnhMon } from '../menuLoc.js';
-import { nhuCauMon, laMonMoi, dungNhuCauDs } from '../monPos.js';
-import { nd, ndPhan, ndDau } from '../noiDung/nd.js';
+import { nhuCauMon, laMonMoi, dungNhuCauDs, chuMon, linkVideoMon } from '../monPos.js';
+import { nd, ndPhan, ndDau, ndDs, ndHien } from '../noiDung/nd.js';
+import { maYouTube } from '../youTube.js';
+import { giaHinhDung, hangTopCua } from '../gio.js';
+import LopPhuVideo from './VideoYT.jsx';
 import { Ico, En } from './BieuTuong.jsx';
 import { dungGia } from '../heThong.js';
 import { bacThang } from '../giaHang.js';
@@ -37,8 +40,12 @@ export function DongTonCu({ mon }) {
 }
 
 /** Thẻ món trong lưới Menu / Trang chủ (demo prodCard). con_hang === false → làm mờ + "Đã bán hết"; null / true → không hiện chữ. `hang` = số thứ hạng "Bán chạy" (demo .rk). */
-export default function MonO({ mon, chon, hang }) {
+/** Ô món (demo prodCard). `moTa`: hiện 2 dòng mô tả POS dưới tên (Menu — chủ quán chọn Mẫu A 07.12, KH-THE-MON-1). Nút ▶ trên ảnh = demo vCard (món có link YouTube). */
+export default function MonO({ mon, chon, hang, moTa = false }) {
   const { tt, maGv, dsHang, hangToi } = dungGia();
+  const [xem, datXem] = useState(false);
+  const maVideo = maYouTube(linkVideoMon(mon, ndDs('mon.chiTiet')));
+  const mt = moTa && ndHien('hien.menu.moTa') ? chuMon(mon, 'mo_ta') : '';
   const het = mon.con_hang === false;
   const gia = dinhDangGia(mon.gia);
   const gv = tt && maGv.has(mon.ma) ? tt : null;
@@ -51,14 +58,21 @@ export default function MonO({ mon, chon, hang }) {
         {dangGv && <span className="prod-tag">-{gv.phanTram}%</span>}
         {laMonMoi(mon) && <span className="prod-tag moi" {...ndDau('mon.moi')}>{nd('mon.moi')}</span>}
         {het && <div className="stock-out" {...ndDau('mon.hetHang')}>{nd('mon.hetHang')}</div>}
+        {maVideo && <button type="button" className="v-card" aria-label={nd('video.theMon')} {...ndDau('video.theMon')} onClick={(e) => { e.stopPropagation(); datXem(true); }} onKeyDown={(e) => e.stopPropagation()}>▶</button>}
       </div>
       <div className="prod-body">
         {hang && <span className="rk" {...ndDau('home.rk')}>{nd('home.rk', { so: hang })}</span>}
         <div className="prod-name" {...ndDau('menu.mon')}>{mon.ten}</div>
+        {moTa && ndHien('hien.menu.moTa') && <div className="prod-mt" {...ndDau('mon.thongTin')}>{mt}</div>}
         {bac ? <BacGia bac={bac} /> : gia && <div className="prod-price"><span className="now">{gia}</span></div>}
         <NhanNhuCau mon={mon} gv={gv} />
         <DongTonCu mon={mon} />
       </div>
+      {xem && (
+        <span onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>{/* lớp phủ vẽ qua portal: chặn sự kiện React nổi lên thẻ món (không chuyển màn khi bấm ✕) */}<LopPhuVideo key={mon.ma} ma={maVideo} lap ten={nd('video.gioiThieu', { ten: mon.ten })} tieuDe={mon.ten} khoaTieuDe="menu.mon" nut="video.datMon"
+          dong={() => datXem(false)} bamNut={() => { datXem(false); chon(mon); }}
+          phu={(() => { const g = giaHinhDung(mon, dangGv ? null : hangToi, 1, [], hangTopCua(tt, maGv, hangToi)); return g !== null && <span {...ndDau('video.gia')}>{dinhDangGia(g)}</span>; })()} /></span>
+      )}
     </div>
   );
 }

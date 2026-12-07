@@ -65,6 +65,8 @@
 - **04.12 19:30 — POS trả lời thư 04.12 (bản hẹn tên trường, `thiet_ke/trao_doi/TRA_LOI_POS_04122026.md`) → mở lô 2:** KH-GIAO-2 (Sonnet: `AHAMOVE_KHOA_SAI` + dòng "Mã Ahamove −X", phí giao vẫn là phí gốc, KHÔNG hiện mã) · KH-VI-2b (Sonnet: "Trả bằng Quà chào mừng −X" chỉ khi trả bằng tài khoản; bắt đầu sau KH-VI-2) · KH-QUA-1 (Opus, CHỜ DUYỆT KẾ HOẠCH: mua thẻ quà chỉ QR qua luồng đơn nạp, "Thẻ đã mua" + Chia sẻ link `/nhanqua?ma=`, nhập mã ở Ví; khách bấm Nhận mới gửi) · KH-GT-1 (Sonnet: ô "Mã giới thiệu" không bắt buộc ở bước Thông tin, link `/moi?ma=`; mã sai App không báo gì — POS không cho dò mã; mục "Mời bạn bè" chỉ khi `gioi_thieu.bat`) · KH-GOOGLE-1 (Sonnet: thẻ ở Tài khoản theo cửa v29). Cửa chưa vào hợp đồng → `DA_HEN_POS`; POS đổi tên phải báo bằng file. THONG-BAO-1 vẫn gộp tối CN 06 → KH-TB-WEB + KH-TB-1 mở sau đó.
 
 ## 07.12.2026
+- **07.12 17:15 — chủ quán chọn Mẫu A: mô tả ngắn 2 dòng trên thẻ món ở Menu** (giữ 2 cột; ngoài demo). Cùng lượt thêm phần demo còn thiếu: nút ▶ trên ảnh thẻ món có video,
+  nút "🔊 Nghe giới thiệu" ở Trang món (KH-THE-MON-1, gop-31). Mô tả nên ~1 câu, dưới 80 ký tự để hiện trọn trên thẻ (POS cho tối đa 160).
 - **07.12 15:51 — chủ quán: "làm luôn mô tả ở POS quản lý luôn cho tiện"** → MỌI thông tin món cho khách nhập ở MỘT chỗ trong POS (Kho › Thiết lập › Món & công thức › món):
   mô tả ngắn, thành phần, công dụng, nhu cầu, thể chất **và giới thiệu dài + link video YouTube** (trước ở /admin `mon.chiTiet`). Thư POS `claude/YEU_CAU_APPKH_GUI_POS_07122026c.md`
   (bản 15:55): `/menu` thêm `gioi_thieu`, `youtube` (bản hợp đồng mới). POS gộp → App chép hợp đồng, Trang món đọc từ `/menu`, mục /admin thành 🔒; sửa bảng §11 CLAUDE.md
