@@ -1576,6 +1576,18 @@
       "ngay_xong": "2026-12-07",
       "ten": "Chep hop dong POS v41 (WALLET-1: GET /the-vi .pkpass)",
       "ghi_chu": "07.12 18:10 chat tu lam (gop-33); App web chua goi /the-vi (nut Vi chi o App iPhone); THE_VI_CHUA_CAI vao danh sach App tu xu ly; POS gia 404"
+    },
+    {
+      "ma": "KH-CAT-ANH-1",
+      "loai": "T",
+      "model": "chat",
+      "trang_thai": "xong",
+      "phu_thuoc": [],
+      "ngay": "2026-12-07",
+      "han": "2026-12-07",
+      "ngay_xong": "2026-12-07",
+      "ten": "Cat anh mon lech xuong 3/4 (thay giua) de thay tron ly",
+      "ghi_chu": "chu quan chon 18:21 sau demo; chat tu lam (gop-35)"
     }
   ]
 }

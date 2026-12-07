@@ -65,6 +65,7 @@
 - **04.12 19:30 — POS trả lời thư 04.12 (bản hẹn tên trường, `thiet_ke/trao_doi/TRA_LOI_POS_04122026.md`) → mở lô 2:** KH-GIAO-2 (Sonnet: `AHAMOVE_KHOA_SAI` + dòng "Mã Ahamove −X", phí giao vẫn là phí gốc, KHÔNG hiện mã) · KH-VI-2b (Sonnet: "Trả bằng Quà chào mừng −X" chỉ khi trả bằng tài khoản; bắt đầu sau KH-VI-2) · KH-QUA-1 (Opus, CHỜ DUYỆT KẾ HOẠCH: mua thẻ quà chỉ QR qua luồng đơn nạp, "Thẻ đã mua" + Chia sẻ link `/nhanqua?ma=`, nhập mã ở Ví; khách bấm Nhận mới gửi) · KH-GT-1 (Sonnet: ô "Mã giới thiệu" không bắt buộc ở bước Thông tin, link `/moi?ma=`; mã sai App không báo gì — POS không cho dò mã; mục "Mời bạn bè" chỉ khi `gioi_thieu.bat`) · KH-GOOGLE-1 (Sonnet: thẻ ở Tài khoản theo cửa v29). Cửa chưa vào hợp đồng → `DA_HEN_POS`; POS đổi tên phải báo bằng file. THONG-BAO-1 vẫn gộp tối CN 06 → KH-TB-WEB + KH-TB-1 mở sau đó.
 
 ## 07.12.2026
+- **07.12 18:21 — chủ quán chọn cắt ảnh món lệch xuống 3/4** (thay giữa ảnh — ly nằm phần dưới ảnh): KH-CAT-ANH-1, gop-35.
 - **07.12 18:01 — chủ quán chọn (b):** "Bán chạy nhất" và "Món quán giới thiệu" ở Trang chủ GIỮ tự chọn ở /admin (không lấy doanh số POS). Không thư POS.
 - **07.12 18:10 — Hợp đồng POS v41** (KH-HD-41, WALLET-1): thêm `GET /the-vi` (thẻ hội viên trong Ví Apple, tệp .pkpass, công tắc POS mặc định TẮT). App web không gọi;
   nút "Thêm vào Ví" làm ở App iPhone khi cầu nối có hàm 11. Rà đồng bộ POS ↔ App (chủ quán 17:54) → thư POS e bản 18:05 thêm ảnh quà (`/qua[].anh`) + thông tin quán.
