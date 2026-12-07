@@ -84,9 +84,9 @@ export default function TaiKhoan({ luu, klLuu, moDon, moQR, moHoSo, moHoTro, moT
             <DongCaiApp />
             <DongThongBao />
             {ndHien('hien.tk.mk') && <DongMenu bieuTuong="name" ten="tk.mk" phu={khach.co_mat_khau === false ? 'tk.mk.phuChua' : 'tk.mk.phu'} chon={moMatKhau} />}
-            {coLienHe(LIEN_HE) && <DongMenu bieuTuong="chat" ten="tk.hoTro" phu="tk.hoTro.phu" chon={moHoTro} />}
-            <DongMenu bieuTuong="name" ten="tk.chinhSach" phu="tk.chinhSach.phu" chon={moChinhSach} />
             {ndHien('hien.tk.dulieu') && <DuLieuMay sdt={khach.sdt} />}
+            {coLienHe(LIEN_HE) && <DongMenu bieuTuong="chat" ten="tk.hoTro" phu="tk.hoTro.phu" chon={moHoTro} />}
+            <DongMenu bieuTuong="name" ten="tk.chinhSach" phu="tk.chinhSach.phu" chon={moChinhSach} />{/* Hỗ trợ → Chính sách → Đăng xuất liền nhau (KH-IOS-WEB-2 A4/B1); 2 dòng dữ liệu tệp (KH-IOS-WEB-3) đặt trên Hỗ trợ */}
             <Chu k="tk.dangXuat" as="div" className="acc-out" {...bam(dangXuat)} />
             {ndHien('hien.xoaTK') && <Chu k="xtk.lien" as="div" className="xtk-lien" {...bam(moXoaTK)} />}
             <PhienBanApp />

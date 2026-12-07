@@ -128,3 +128,8 @@ HEAD ĐÃ KIỂM: 8b8cd5b
 - Tệp chuyển dữ liệu chỉ lấy `KHOA_CHUYEN` (Kế hoạch, trắc nghiệm, địa chỉ giao) → KHÔNG mang `kh_thong_bao` (gắn với máy, KH-TB-WEB) — đúng, không phải sửa.
 - `chuyenDuLieu.js`: hàm tạm `trongAppIphone` thay bằng hàm chung của `src/iphone.js` (KH-IOS-WEB-1 đã ở main); `thu_KHIOSWEB3.js` nhận cả hai dạng + điền ô "Nhập lại mật khẩu" của main.
 - Kiểm: `KHONG_TRINH_DUYET=1` 115 đạt · 0 hỏng (sau sửa bài); Chromium riêng KHIOSWEB3 47/0, KHADMIN2 75/0, KHTBWEB 135/0, KHLUU1 34/0.
+
+## Chat App KH khi gộp (07.12.2026 21:40, gop-37)
+- Ghép nhánh chuẩn bị `chuan-bi/gop-KH-IOS-WEB-3` vào main 7ad5014 — không xung đột. Đổi thứ tự Tài khoản: 2 dòng tệp lên trên Hỗ trợ (giữ Hỗ trợ → Chính sách → Đăng xuất liền nhau, bài KHIOSWEB2 A4/B1).
+- Tĩnh 118 đạt; build; Chromium: KHIOSWEB3 47 · KHLUU1 34 · KHIOSWEB2 317 · KHADMIN2 75 · KHTONG1 56 · KHMK1 208 · KHSUATONG3 31 — 0 hỏng.
+- Thử tay: Tài khoản › "Lưu dữ liệu ra tệp" → bảng xác nhận → tải tệp; máy khác (cùng SĐT) › "Nhập dữ liệu từ tệp" → chọn tệp → dữ liệu Kế hoạch / trắc nghiệm hiện lại.
