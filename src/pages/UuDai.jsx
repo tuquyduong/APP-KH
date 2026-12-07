@@ -188,7 +188,7 @@ function TheHang({ hangKhach, moHang, khach }) {
   return (
     <div className="ud-the">
       <Chu k="ud.the.cua" as="div" className="ud-nho" />
-      <TheHoiVienChung hang={{ ten: h.ten, phan_tram: pt }} khach={khach} het_han={h.het_han} tang={tang} />
+      <TheHoiVienChung hang={{ id: h.id, ten: h.ten, phan_tram: pt }} khach={khach} het_han={h.het_han} tang={tang} />
       <div className={`ud-duoi${mauThe(h.ten) === 'kc' ? ' kc-chip' : ''}`}>
         <div className="ud-hang">
           <div className="ud-chip">{so(pt) && <span {...ndDau('ud.the.giam')}>{nd('ud.the.giam', { phanTram: pt })}</span>}{db > 0 && <span {...ndDau('ud.the.chipDb')}>{nd('ud.the.chipDb', { phanTram: db })}</span>}</div>

@@ -71,8 +71,8 @@ export function tenNhom(m) {
   return ten || maNhom(m) || nd('menu.nhomKhac');
 }
 
-/** Thứ tự nhóm POS (nhỏ đứng trước); không phải số hữu hạn → 9999 (cuối). */
-export const thuTuNhom = (m) => (m && Number.isFinite(m.nhom_thu_tu) ? m.nhom_thu_tu : 9999);
+/** Thứ tự nhóm POS (nhỏ đứng trước): `nhom_thu_tu` của món; thiếu → `bangThuTu` theo mã (nhom_ds[].thu_tu, v43 — anhNhomPos); không có → 9999 (cuối). */
+export const thuTuNhom = (m, bangThuTu) => (m && Number.isFinite(m.nhom_thu_tu) ? m.nhom_thu_tu : (bangThuTu && bangThuTu.get(maNhom(m))) ?? 9999);
 
 /** Khoá ổn định của nhóm (mã; món không mã → tên "Khác") — dùng cho ô chọn, đường dẫn, lọc. */
 export const khoaNhom = (m) => maNhom(m) || tenNhom(m);
@@ -81,13 +81,13 @@ export const khoaNhom = (m) => maNhom(m) || tenNhom(m);
 export const bieuTuongMon = (m) => bieuTuongNhom(tenNhom(m));
 
 /** Nhóm món theo MÃ POS → [tên, món[], khoá]; xếp theo thứ tự nhóm POS (bằng nhau giữ thứ tự xuất hiện); món trong nhóm giữ thứ tự POS. */
-export function nhomTheoTen(ds) {
+export function nhomTheoTen(ds, bangThuTu) {
   const ban = new Map();
   for (const m of ds) {
     const khoa = khoaNhom(m); // mã; món không mã gom theo tên ("Khác" — cùng nhóm với POS cũ đặt tên "Khác")
-    if (!ban.has(khoa)) ban.set(khoa, { ten: tenNhom(m), thuTu: thuTuNhom(m), khoa, mon: [] });
+    if (!ban.has(khoa)) ban.set(khoa, { ten: tenNhom(m), thuTu: thuTuNhom(m, bangThuTu), khoa, mon: [] });
     const g = ban.get(khoa);
-    g.thuTu = Math.min(g.thuTu, thuTuNhom(m)); // món đầu thiếu số mà món sau có → nhóm vẫn theo số của POS
+    g.thuTu = Math.min(g.thuTu, thuTuNhom(m, bangThuTu)); // món đầu thiếu số mà món sau có → nhóm vẫn theo số của POS
     g.mon.push(m);
   }
   return [...ban.values()].sort((a, b) => a.thuTu - b.thuTu).map((g) => [g.ten, g.mon, g.khoa]);
@@ -117,11 +117,33 @@ export function toiDaPhan(dl) {
   return Number.isInteger(n) && n >= 1 ? Math.min(n, TOI_DA_PHAN_TRAN) : null;
 }
 
-/** URL ảnh món POS: `anh` tương đối dạng "/…" (không "//", không "\") ghép sau gốc VITE_POS_API (bỏ "/" cuối); sai dạng / null → "". */
+/** URL ảnh POS (món v21, nhu cầu v37, nhóm / hạng / gói / quà v43 — MỌI bản ghi có `anh`): `anh` tương đối dạng "/…" (không "//", không "\") ghép sau gốc VITE_POS_API (bỏ "/" cuối); sai dạng / null → "". */
 export function duongAnhMon(mon, goc) {
   const a = mon && typeof mon.anh === 'string' ? mon.anh : '';
   if (!/^\/(?![/\\])[^\\]*$/.test(a)) return '';
   return `${typeof goc === 'string' ? goc.trim().replace(/\/+$/, '') : ''}${a}`;
+}
+
+/** Ảnh của bản ghi POS có `truong` = `gt` trong `ds` (gói nạp theo `ma`, quà theo `id` — các hàm đọc /goi-nap, /qua bỏ `anh`); không có → "". */
+export function anhTheoMa(ds, truong, gt, goc = GOC_POS) {
+  return duongAnhMon(Array.isArray(ds) ? ds.find((x) => x && x[truong] === gt) : null, goc);
+}
+
+/**
+ * Ảnh nhóm + ô cố định của Menu (hẹn hợp đồng v43, việc POS ANH-APP-1): `nhom_ds[] { ma, anh, thu_tu }` → `nhom` (Map mã → URL), `thuTu` (Map mã → số);
+ * `o_co_dinh { tat_ca, nap, the }` → `tatCa / nap / the` (URL). Thiếu / null / sai dạng → "" (vẽ biểu tượng cũ); mã trùng giữ dòng đầu. POS cũ → Map rỗng.
+ */
+export function anhNhomPos(dl, goc = GOC_POS) {
+  const nhom = new Map(), thuTu = new Map();
+  for (const n of dl && Array.isArray(dl.nhom_ds) ? dl.nhom_ds : []) {
+    const ma = n && typeof n.ma === 'string' ? n.ma.trim() : '';
+    if (!ma || nhom.has(ma)) continue;
+    nhom.set(ma, duongAnhMon(n, goc));
+    if (Number.isFinite(n.thu_tu)) thuTu.set(ma, n.thu_tu);
+  }
+  const o = dl && dl.o_co_dinh && typeof dl.o_co_dinh === 'object' ? dl.o_co_dinh : {};
+  const co = (k) => duongAnhMon({ anh: o[k] }, goc);
+  return { nhom, thuTu, tatCa: co('tat_ca'), nap: co('nap'), the: co('the') };
 }
 
 /** Món ở Trang món: thêm `tops` (topping + `anh` của món nhom "topping" cùng tên trên /menu), `toiDa` (toiDaPhan) và `nhuCauDs` (nhu cầu của quán — mở thẳng /mon/… vẫn có nhãn). */

@@ -92,6 +92,7 @@ export const THE_HANG = [
   chu('the.thv.khongHan', 'Thẻ: không thời hạn', 'Không thời hạn', {}, V),
   chu('the.thv.aria', 'Thẻ: câu đọc cho người dùng đọc màn hình (đầu câu)', 'Thẻ hội viên {hang}', { bien: ['hang'] }, V),
   khoa('the.thv.pos', 'Tên hạng, mức giảm, ngày hết hạn trên thẻ', 'pos', 'POS › Cài đặt › Hạng thành viên', V),
+  khoa('the.thv.anh', 'Ảnh thẻ của hạng (nền thẻ; không ảnh → thẻ tô màu của App)', 'pos', 'POS › Cài đặt › Hạng thành viên (ảnh thẻ)', V), // KH-HD-43 (hẹn v43)
   khoa('the.thv.khach', 'Tên khách + 4 số cuối số điện thoại trên thẻ', 'khach', 'Hồ sơ của khách (Tài khoản › Hồ sơ)', V),
 
   // Theo dõi đơn chỉ thẻ: hai bước + dòng thẻ ở Chi tiết đơn

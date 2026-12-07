@@ -15,7 +15,10 @@ import NhapMaQua from '../components/NhapMaQua.jsx';
 import { dungMenhGia } from './TheQua.jsx';
 import { Ico, IcoVe, Med } from '../components/BieuTuong.jsx';
 import { bam } from '../components/bam.js';
+import { AnhPos } from '../components/MonO.jsx';
+import { anhTheoMa } from '../menuLoc.js';
 import '../giaoDien/vi_tien.css';
+import '../giaoDien/anh_pos.css'; // ảnh gói nạp POS (KH-HD-43)
 
 // Ví của tôi (/uudai/vi, KH-NAP-1 — bản thiết kế 16.11 Màn 2–3): số dư (/toi), nút Nạp tiền (ẩn khi /goi-nap đang tải / lỗi / rỗng — N4 a), lịch sử ví
 // (GET /vi trang 1 khi mở màn, "Xem thêm" nối trang sau, khuôn Lịch sử đơn), bảng chọn gói (`nap` = đường dẫn có ?nap=1 — Back của điện thoại đóng bảng).
@@ -44,8 +47,8 @@ function DongVi({ d, moDon }) {
   );
 }
 
-/** Bảng chọn gói (Màn 3, N2 a): mỗi gói một ô chọn theo đúng thứ tự /goi-nap; chưa chọn → nút mờ. Không có ô tự gõ số tiền. */
-function BangGoi({ ds, dong, chon }) {
+/** Bảng chọn gói (Màn 3, N2 a): mỗi gói một ô chọn theo đúng thứ tự /goi-nap; chưa chọn → nút mờ. Không có ô tự gõ số tiền. `goc` = bản /goi-nap thô (ảnh gói, hẹn v43). */
+function BangGoi({ ds, goc, dong, chon }) {
   const [ma, datMa] = useState(null);
   const g = ds.find((x) => x.ma === ma) || null;
   return (
@@ -56,6 +59,7 @@ function BangGoi({ ds, dong, chon }) {
           return (
             <div key={x.ma} className={`vt-goi${dang ? ' chon' : ''}`} {...bam(() => datMa(x.ma))} role="radio" aria-checked={dang}>
               <span className="vt-goi-o">{dang && <Ico ten="check" s={14} />}</span>
+              <AnhPos duong={anhTheoMa(goc, 'ma', x.ma)} lop="vt-goi-anh" dau={ndDau('vt.goi.anh')} />
               <div className="vt-goi-chu">
                 <div className="vt-goi-ten" {...ndDau('vt.goi.pos')}>{x.ten}</div>
                 <div className="vt-goi-so" {...ndDau('vt.goi.so')}>{ndPhan('vt.goi.so', { tra: dinhDangGia(x.tra), vao: <b key="vao" {...ndDau('vt.goi.pos')}>{dinhDangGia(x.vao)}</b> })}</div>
@@ -76,7 +80,8 @@ function BangGoi({ ds, dong, chon }) {
 // Thẻ quà tặng (KH-QUA-1): hàng mở màn + ô nhập mã chỉ khi POS đang bán thẻ quà (GET /gift-card có mệnh giá) — POS chưa bật → tự ẩn.
 export default function ViTien({ nap, lui, moNap, dongNap, chonGoi, moDon, moTheQua }) {
   const toi = dungCua(cuaToi);
-  const dsGoi = goiNapDs(dungCua(cuaGoiNap).dl);
+  const goiPos = dungCua(cuaGoiNap).dl;
+  const dsGoi = goiNapDs(goiPos);
   const coNap = dsGoi.length > 0 && ndHien('hien.vt.nap');
   const mg = dungMenhGia();
   // Không theo danh sách đang bán: rỗng vẫn có lối vào (xem / chia sẻ thẻ đã mua) + ô nhập. POS lỗi: chỉ ô nhập (POST tự báo). 404 (chưa bật): ẩn cả hai.
@@ -134,7 +139,7 @@ export default function ViTien({ nap, lui, moNap, dongNap, chonGoi, moDon, moThe
       {dang && <div className="khung-tai" aria-busy="true" />}
       {loi && <KhungLoi loi={loi} thuLai={dau.loi ? dau.taiLai : xemThem} />}
       {conNua && !dang && !loi && <Chu k="vt.xemThem" as="button" type="button" className="ghost-btn vt-them" onClick={xemThem} />}
-      {nap && coNap && <BangGoi ds={dsGoi} dong={dongNap} chon={chonGoi} />}
+      {nap && coNap && <BangGoi ds={dsGoi} goc={goiPos && goiPos.data} dong={dongNap} chon={chonGoi} />}
       <PinBatBuoc />
     </Man>
   );

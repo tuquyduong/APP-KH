@@ -11,7 +11,7 @@ import { dungTracNghiem } from './dungTracNghiem.js';
 import { dungHeThong, dungNguCanhGia, NguCanhGia, khoGioVang } from './heThong.js';
 import { chonQuangCao, coDai } from './quangCao.js';
 import { docChuongTrinh } from './chuongTrinh.js';
-import { LIEN_HE, coLienHe } from './noiDung/lienHe.js';
+import { LIEN_HE, coLienHe, napQuan, dungQuan } from './noiDung/lienHe.js';
 import { xoaMenuLuu } from './menuLuu.js';
 import { monChoTrang } from './menuLoc.js';
 import { doiKhach, xoaTatCa } from './luuMay.js';
@@ -130,6 +130,8 @@ export default function App() {
   const menu = dungMenu(dangNhap, trang); // làm mới ngầm món còn / hết theo trang đang đứng (dungMenu.js)
   const tnGoc = dungTracNghiem();
   dungHeThong(); // hạng, Giờ vàng, giờ hoạt động + "bây giờ" của POS: nạp một lần ở đây, các màn chỉ đọc
+  useEffect(() => { napQuan(); }, []); // thông tin quán của POS (/quan, KH-HD-43): đọc khi mở App, lỗi → bản lưu / /admin
+  dungQuan();
   dungLamMoiNgam(dangNhap); // dữ liệu khách (duLieuKhach.js): quay lại app sau 60 giây / mỗi 5 phút → lấy lại ngầm
   const coGioPos = dungKho(khoGioHoatDong) !== null && coBayGio();
   // Tự gia hạn đăng nhập (KH-UI-3b D): có phiên + đã biết giờ POS → giaHan.js tự giữ "tối đa một lần mỗi ngày"; không chặn màn nào.

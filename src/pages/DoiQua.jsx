@@ -13,6 +13,8 @@ import Man, { DauManCon } from '../components/Man.jsx';
 import TrangTai from '../components/TrangTai.jsx';
 import { Med } from '../components/BieuTuong.jsx';
 import AnhQua from '../components/AnhQua.jsx';
+import { AnhPos } from '../components/MonO.jsx';
+import { anhTheoMa } from '../menuLoc.js';
 import '../giaoDien/the_hang.css';
 import '../giaoDien/doi_qua.css';
 
@@ -37,11 +39,11 @@ const layMoiSauDoi = () => [cuaDiem, cuaVoucher, cuaQuaDaDoi].forEach((c) => c.l
 /** Chữ lỗi: POS gửi lời → nguyên văn; không gửi mà là mã đổi quà → chữ danh mục (sửa được ở /admin); còn lại → lời chung của api.js. */
 const loiDoi = (e) => (e.duLieu && typeof e.duLieu.error === 'string' && e.duLieu.error.trim() ? e.message : LOI_APP.includes(e.code) ? nd(`dq.loi.${e.code}`) : e.message);
 
-function TheQua({ q, doi, quay }) {
+function TheQua({ q, anh, doi, quay }) {
   const duoc = q.nut !== 'thieu';
   return (
     <div className={`dq-the${duoc ? '' : ' mo'}`}>
-      <div className="ic"><AnhQua anh={null} loai={q.loai} /></div>
+      <div className="ic"><AnhPos duong={anh} lop="" dau={ndDau('dq.anh')} thay={<AnhQua anh={null} loai={q.loai} />} /></div>
       <div className="info">
         <div className="t"><span {...POS}>{q.ten}</span>{q.loai === 'hien_vat' && <Chu k="dq.chip" className="dq-chip" />}</div>
         {q.moTa && <div className="m" {...POS}>{q.moTa}</div>}
@@ -135,7 +137,7 @@ export default function DoiQua({ lui, moQuaToi, moQR }) {
           <TrangTai tai={kho}>
             {(dl) => {
               const { ds } = docKhoQua(dl);
-              return ds.length === 0 ? <Chu k="dq.kho.rong" as="div" className="empty-note" /> : ds.map((q) => <TheQua key={q.id} q={q} doi={moHop} quay={moQR} />);
+              return ds.length === 0 ? <Chu k="dq.kho.rong" as="div" className="empty-note" /> : ds.map((q) => <TheQua key={q.id} q={q} anh={anhTheoMa(dl.data, 'id', q.id)} doi={moHop} quay={moQR} />);
             }}
           </TrangTai>
           <Chu k="dq.ghiChu" as="div" className="care-disclaimer qr-chu dq-ghi" />

@@ -3,7 +3,7 @@ import { dungCua, cuaToi, cuaDiem, cuaVoucher } from '../duLieuKhach.js';
 import { thongTinKhung } from '../iphone.js';
 import { cheSdt, dinhDangSo, dinhDangGia, dinhDangNgay } from '../dinhDang.js';
 import { THE_CHAT } from '../noiDung/theChat.js';
-import { LIEN_HE, coLienHe } from '../noiDung/lienHe.js';
+import { LIEN_HE, coLienHe, dungQuan } from '../noiDung/lienHe.js';
 import { nd, ndAnh, ndDau, ndHien } from '../noiDung/nd.js';
 import Chu from '../components/Chu.jsx';
 import Man, { NutQR } from '../components/Man.jsx';
@@ -45,6 +45,7 @@ function PhienBanApp() {
 
 export default function TaiKhoan({ luu, klLuu, moDon, moQR, moHoSo, moHoTro, moTracNghiem, moUuDai, moVi, moMatKhau, moMoiBan, moChinhSach, moXoaTK, dangXuat }) {
   const tai = dungCua(cuaToi);
+  dungQuan(); // số / Zalo / email của quán từ /quan (KH-HD-43) về → dòng Hỗ trợ hiện ngay
   const diem = dungCua(cuaDiem);
   const voucher = dungCua(cuaVoucher);
   // `/voucher` không `?all` chỉ trả mã còn dùng (hợp đồng) → đếm thẳng, không dựa trường trạng thái ngoài hợp đồng.

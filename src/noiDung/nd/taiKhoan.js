@@ -207,10 +207,12 @@ export const TAI_KHOAN = [
   cS('ht.zalo.t', 'Hỗ trợ: tên hàng Nhắn Zalo (chỉ máy đọc màn hình đọc)', 'Nhắn Zalo'),
   cS('ht.email.t', 'Hỗ trợ: tên hàng Email (chỉ máy đọc màn hình đọc)', 'Email'),
   cS('ht.diaChi.t', 'Hỗ trợ: tên hàng Đến quán (chỉ máy đọc màn hình đọc)', 'Đến quán'),
-  cS('ht.dienThoai', 'Hỗ trợ: số điện thoại quán (trống = ẩn hàng này; cả ba trống = ẩn mục Hỗ trợ)', ''),
+  cS('ht.dienThoai', 'Hỗ trợ: số điện thoại quán — CHỈ dùng khi POS › Cài đặt quán chưa có số (trống = ẩn hàng này; cả ba trống = ẩn mục Hỗ trợ)', ''),
   cS('ht.zalo', 'Hỗ trợ: số Zalo của quán, hoặc đường dẫn Zalo OA dạng https://zalo.me/… (trống = ẩn hàng này)', ''),
   cS('ht.email', 'Hỗ trợ: email của quán (trống = ẩn hàng này)', ''),
-  cS('ht.diaChi', 'Hỗ trợ: địa chỉ quán — bấm mở bản đồ (trống = ẩn hàng này)', 'Liền kề 4 - 129 Trương Định, phường Tương Mai, Hà Nội'),
+  cS('ht.diaChi', 'Hỗ trợ: địa chỉ quán — bấm mở bản đồ; CHỈ dùng khi POS › Cài đặt quán chưa có địa chỉ (trống = ẩn hàng này)', 'Liền kề 4 - 129 Trương Định, phường Tương Mai, Hà Nội'),
+  // KH-HD-43: POS (GET /quan, hẹn v43) đã có số / địa chỉ / Zalo / email thì hàng đó lấy của POS và gắn mục khoá này (lienHe.js dauLienHe).
+  { khoa: 'ht.pos', man: 'Hỗ trợ', ten: 'Số điện thoại, địa chỉ, Zalo, email của quán khi POS đã có (thắng các mục Hỗ trợ ở đây)', khoaBoi: 'pos', chiDuong: 'POS › Cài đặt quán' },
 
   // ── Đăng nhập / Đăng ký ──
   cD('dn.dong', 'Đăng nhập: nút đóng (máy đọc màn hình)', 'Đóng'),

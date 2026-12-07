@@ -2,6 +2,9 @@
 import { dinhDangNgay } from './dinhDang.js';
 import { tenXungHo } from './noiDung/dangNhap.js';
 import { nd } from './noiDung/nd.js';
+import { duongAnhMon } from './menuLoc.js';
+
+const GOC_POS = (import.meta.env || {}).VITE_POS_API;
 
 const boDau = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').toLowerCase();
 const chuHoaDau = (s) => (s ? s[0].toUpperCase() + s.slice(1) : '');
@@ -10,6 +13,19 @@ const chuHoaDau = (s) => (s ? s[0].toUpperCase() + s.slice(1) : '');
 export function mauThe(tenHang) {
   const s = typeof tenHang === 'string' ? boDau(tenHang) : '';
   return s.includes('kim cuong') ? 'kc' : s.includes('vang') ? 'vang' : 'hong';
+}
+
+/**
+ * Ảnh thẻ của hạng (hẹn hợp đồng v43, `/hang[].anh`): `anh` của chính bản ghi (thẻ bán ở Menu, Hạng thành viên đưa bản /hang) → bản /hang cùng `id`
+ * → cùng tên (thẻ chỉ có tên, vd Theo dõi đơn). URL đã ghép gốc POS; không có → "" (thẻ tô màu như cũ — mauThe).
+ */
+export function anhHang(hang, dsHang, goc = GOC_POS) {
+  if (!hang || typeof hang !== 'object') return '';
+  if (typeof hang.anh === 'string') return duongAnhMon(hang, goc);
+  const ds = Array.isArray(dsHang) ? dsHang.filter(Boolean) : [];
+  const ten = typeof hang.ten === 'string' ? hang.ten.trim() : '';
+  const h = (hang.id != null && ds.find((x) => x.id === hang.id)) || (ten && ds.find((x) => typeof x.ten === 'string' && x.ten.trim() === ten));
+  return duongAnhMon(h || null, goc);
 }
 
 /** "<Xưng hô> <Tên> · •••• <4 số cuối SĐT>". Thiếu tên → chỉ phần SĐT; thiếu SĐT → chỉ tên; thiếu cả hai → ''. SĐT thô không giữ — chỉ 4 số cuối. */

@@ -265,7 +265,7 @@ async function trinhDuyet(pw) {
     await mo('/uudai');
     await doi(t, async () => (await t.locator('.screen.active .ud-the .thv').count()) > 0);
     await t.waitForTimeout(600);
-    const x = await ev(t, () => { const e = document.querySelector('.screen.active .ud-the .thv'); return e && [e.className, !!e.querySelector('img'), getComputedStyle(e.querySelector('.thv-van')).display]; });
+    const x = await ev(t, () => { const e = document.querySelector('.screen.active .ud-the .thv'); return e && [e.className, !!e.querySelector('img.thv-anh'), getComputedStyle(e.querySelector('.thv-van')).display]; });
     k('A3 ảnh thẻ lỗi (404) → về thẻ tô màu cũ (không co-anh, không img, vân hiện)', !!x && /\bvang\b/.test(x[0]) && !/co-anh/.test(x[0]) && !x[1] && x[2] !== 'none', J(x));
   });
 

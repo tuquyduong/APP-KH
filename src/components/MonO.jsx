@@ -14,17 +14,29 @@ import { BacGia, NhanGioVang } from './GiaMon.jsx';
 const ANH_HONG = new Set(); // URL ảnh đã lỗi trong lượt chạy này → không thử lại (không nhấp nháy)
 const GOC_POS = (import.meta.env || {}).VITE_POS_API;
 
+/** Ảnh POS còn dùng được: [URL ("" nếu trống / đã lỗi), hàm gọi khi ảnh lỗi] — MỘT chỗ nhớ ảnh lỗi cho mọi ảnh POS (món, nhóm, thẻ hạng, gói nạp, quà). */
+export function dungAnhPos(duong) {
+  const [, ve] = useState(0);
+  const anh = duong && !ANH_HONG.has(duong) ? duong : '';
+  return [anh, () => { ANH_HONG.add(anh); ve((x) => x + 1); }];
+}
+
+/**
+ * Ảnh POS dùng chung (KH-HD-43): có ảnh → <img>; trống / lỗi (404 ANH_KHONG_CO…) → `thay` (biểu tượng cũ, y như khi POS chưa có ảnh).
+ * `duong` = URL đã ghép gốc POS (duongAnhMon / anhNhomPos / anhTheoMa) · `s` = cỡ vuông (px) · `lop` = lớp CSS (mặc định `pimg` — ảnh tròn của demo) · `dau` = data-nd của mục danh mục.
+ */
+export function AnhPos({ duong, thay = null, s, lop = 'pimg', alt = '', dau }) {
+  const [anh, loi] = dungAnhPos(duong);
+  if (!anh) return thay;
+  return <img className={lop || undefined} src={anh} alt={alt} loading="lazy" decoding="async" onError={loi} style={s ? { width: s, height: s } : undefined} {...dau} />;
+}
+
 /**
  * Hình món — MỘT chỗ cho mọi ô ảnh: ảnh POS (`anh` v21) → tranh tròn theo nhóm món (demo PIMG). Ảnh lỗi (404 ANH_KHONG_CO…) → mức sau.
  * `phu` = phủ kín ô lớn (Menu, Trang món, Giỏ — object-fit cover); không `phu` = ảnh tròn cỡ `s` (ô nhỏ Tiện ích / Kế hoạch, thẻ topping).
  */
 export function AnhMon({ mon, s, phu = false, lop = '' }) {
-  const [, ve] = useState(0);
-  const goc = duongAnhMon(mon, GOC_POS);
-  const anh = goc && !ANH_HONG.has(goc) ? goc : '';
-  if (!anh) return <En ten={bieuTuongMon(mon).ic} s={s} lop={lop} />;
-  const loi = () => { ANH_HONG.add(anh); ve((x) => x + 1); };
-  return <img className={phu ? 'anh-pos' : `pimg ${lop}`} src={anh} alt={mon.ten} loading="lazy" decoding="async" onError={loi} style={phu ? undefined : { width: s, height: s }} />;
+  return <AnhPos duong={duongAnhMon(mon, GOC_POS)} thay={<En ten={bieuTuongMon(mon).ic} s={s} lop={lop} />} lop={phu ? 'anh-pos' : `pimg ${lop}`} s={phu ? undefined : s} alt={mon.ten} />;
 }
 
 /** Nhãn của món (demo prod-tags): nhãn Giờ vàng (nếu món đang trong Giờ vàng) rồi nhãn nhu cầu theo `nhu_cau[]` của POS. */

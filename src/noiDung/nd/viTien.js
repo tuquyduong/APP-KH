@@ -63,6 +63,7 @@ export const VI_TIEN = [
   chu('vt.goi.tiep', 'Nút khi đã chọn gói', 'Tiếp tục · trả {tra}', { bien: ['tra'] }, G),
   chu('vt.goi.nho', 'Dòng nhỏ cuối bảng', 'Chỉ trả bằng chuyển khoản QR. Tiền đã nạp không hoàn lại.', {}, G),
   khoa('vt.goi.pos', 'Tên gói, số tiền trả, số vào ví, thứ tự gói', 'pos', POS_GOI, G),
+  khoa('vt.goi.anh', 'Ảnh gói nạp (không ảnh → không hiện ảnh)', 'pos', `${POS_GOI} (ảnh gói)`, G), // KH-HD-43 (hẹn v43)
   // Thanh toán nạp
   chu('nap.tt.phu', 'Đầu màn: dòng phụ', 'Nạp tiền vào ví', {}, T),
   chu('nap.tt.vao', 'Thẻ tóm tắt: số vào ví', 'Vào ví {vao}', { bien: ['vao'] }, T),

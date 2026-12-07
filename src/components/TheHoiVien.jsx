@@ -1,15 +1,19 @@
 import { nd, ndAnh, ndDau } from '../noiDung/nd.js';
 import Chu from './Chu.jsx';
 import { dungCua, cuaToi } from '../duLieuKhach.js';
-import { mauThe, nguoiTrenThe, hanTrenThe } from '../theHoiVien.js';
+import { mauThe, nguoiTrenThe, hanTrenThe, anhHang } from '../theHoiVien.js';
+import { dungGia } from '../heThong.js';
+import { dungAnhPos } from './MonO.jsx';
 import '../giaoDien/the_hoi_vien.css';
 import '../giaoDien/chu_hang.css'; // chữ tên hạng khắc chìm (KH-GD-1) — PHẢI sau the_hoi_vien.css để đè đúng
+import '../giaoDien/anh_pos.css'; // ảnh thẻ của POS (KH-HD-43) — sau the_hoi_vien.css
 
 // Khối thẻ hội viên DÙNG CHUNG (KH-THE-3, bản thiết kế chủ quán duyệt 15.11): đúng tỉ lệ thẻ thật 85,6 × 54, ba cỡ.
 //   co="lon"  — thẻ đủ chữ (Ưu đãi, Chào mừng); role="img" + aria-label đọc tên hạng, người, hạn.
 //   co="vua"  — 64 px (Thanh toán thẻ)   ·   co="nho" — 56 px mặc định (So sánh nhanh 44 px, dòng thẻ ở Chi tiết đơn 72 px; chỉnh bằng css của nơi dùng): KHÔNG chữ, aria-hidden.
 // hang = { ten, phan_tram? } (bản ghi /hang hoặc hạng của khách); khach = { xung_ho, ten, sdt }; het_han: chuỗi giờ POS | null (không thời hạn) | undefined (POS không gửi — bỏ dòng hạn);
 // tang: hạng quán tặng; chieu: màn Chào mừng — ánh lướt chạy MỘT lần.
+// Ảnh thẻ (KH-HD-43, hẹn v43 `/hang[].anh`): có ảnh → ảnh làm NỀN phủ kín thẻ (lớp co-anh ẩn vân / hoa văn), chữ App vẫn đè lên như cũ; ảnh lỗi → thẻ tô màu cũ.
 // ban = { gia, donVi, mo } (KH-GD-1, thẻ bán ở Menu): chân thẻ đổi thành "Giá thẻ / Từ <giá> <đơn vị>" + "Xem chi tiết ›"; cả thẻ là NÚT (role="button", Enter / Space) mở màn hạng.
 const KIM_CUONG = (
   <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
@@ -20,15 +24,19 @@ const so = (x) => typeof x === 'number' && Number.isFinite(x);
 
 export function TheHoiVienChung({ hang, co = 'lon', khach, het_han, tang = false, chieu = false, ban = null }) {
   const mau = mauThe(hang && hang.ten);
-  if (co !== 'lon') return <span className={`thv mini ${mau}${co === 'vua' ? ' vua' : ''}`} aria-hidden="true"><i className="thv-van" /></span>;
+  const [anh, loiAnh] = dungAnhPos(anhHang(hang, dungGia().dsHang));
+  const lopAnh = anh ? ' co-anh' : '';
+  const nen = anh && <img className="thv-anh" src={anh} alt="" loading="lazy" decoding="async" onError={loiAnh} {...ndDau('the.thv.anh')} />;
+  if (co !== 'lon') return <span className={`thv mini ${mau}${co === 'vua' ? ' vua' : ''}${lopAnh}`} aria-hidden="true"><i className="thv-van" />{nen}</span>;
   const khoaNhan = typeof het_han === 'string' ? 'the.thv.hetHan' : tang ? 'the.thv.tang' : 'the.thv.khongHan'; // khoá của chữ nhãn hạn (hanTrenThe)
   const ten = (hang && hang.ten) || '', nguoi = nguoiTrenThe(khach), han = hanTrenThe(het_han, tang);
   const nhan = [nd('the.thv.aria', { hang: ten }), nguoi, han && [han.nhan, han.gia_tri].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   const thuocTinh = ban ? { role: 'button', tabIndex: 0, onClick: ban.mo, onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ban.mo(); } } } : { role: 'img' };
   const coGiam = so(hang && hang.phan_tram) && hang.phan_tram > 0; // hạng không giảm → câu đọc bỏ cụm "giảm X%"
   return (
-    <div className={`thv ${mau}${chieu ? ' chieu' : ''}`} {...thuocTinh} {...(ban ? ndDau('menu.the.pos') : {})} aria-label={ban ? nd(coGiam ? 'menu.the.aria' : 'menu.the.ariaKhongGiam', { hang: ten, phanTram: hang.phan_tram, gia: ban.gia, donVi: ban.donVi }) : nhan}>
+    <div className={`thv ${mau}${chieu ? ' chieu' : ''}${lopAnh}`} {...thuocTinh} {...(ban ? ndDau('menu.the.pos') : {})} aria-label={ban ? nd(coGiam ? 'menu.the.aria' : 'menu.the.ariaKhongGiam', { hang: ten, phanTram: hang.phan_tram, gia: ban.gia, donVi: ban.donVi }) : nhan}>
       <i className="thv-van" />
+      {nen}
       {mau === 'kc' && <span className="thv-lap"><i /><i /><i /></span>}
       <i className="thv-sang" />
       <div className="thv-than">
