@@ -114,7 +114,6 @@ export default function ThanhToan({ gio: gioCa, the, nap, qua, ds, maGiam, vouch
   }, []);
   const [dangHuy, datDangHuy] = useState(false);
   const [hoiHuy, datHoiHuy] = useState(false); // T-04: "Huỷ đơn đó" hỏi lại một lần (khuôn HoiXoa, như Theo dõi đơn)
-  const goiHuy = useRef(false);
   const gui = useRef(null);
   if (!gui.current) gui.current = khoaGui((than) => guiDonAnToan(than, { khiGuiLai: () => datGuiLai(true) }));
 
@@ -216,9 +215,8 @@ export default function ThanhToan({ gio: gioCa, the, nap, qua, ds, maGiam, vouch
   const boQua = () => { ghiGuiDo(null); ve((x) => x + 1); };
   const datThem = () => { daThay.current = guiDo.khoa_gui; ve((x) => x + 1); };
   const huyDonCho = () => {
-    if (goiHuy.current) return;
-    goiHuy.current = true; datHoiHuy(false); datDangHuy(true); datThongBao('');
-    const xong = () => { goiHuy.current = false; datDangHuy(false); dsDon.taiLai(); };
+    datHoiHuy(false); datDangHuy(true); datThongBao('');
+    const xong = () => { datDangHuy(false); dsDon.taiLai(); };
     huyDon(donCho.ma).then(() => { sauHuy(); xong(); }, (e) => { datThongBao(e.message); xong(); });
   };
   const khongGuiLai = guiDo && (guiDo.quaHan || guiDo.da_dung || !canGuiLai(guiDo)); // POS không nhận lại khoá này / đơn giao đã tải lại trang (khối giao không lưu) → chỉ xem Lịch sử / bỏ qua

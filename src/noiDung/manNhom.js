@@ -15,8 +15,8 @@ export const NHOM_THEO_TRANG = {
   menu: ['Menu', 'Trang chủ', 'Ví của tôi', 'Bảng chọn gói nạp'],
   mon: ['Trang món', 'Menu', 'Trang chủ'],
   giohang: ['Giỏ hàng', 'Thanh toán', 'Ưu đãi', 'Quà chào mừng ở đơn'],
-  thanhtoan: ['Thanh toán', 'Giỏ hàng', 'Bảng PIN', 'Quà chào mừng ở đơn', 'Hỏi huỷ đơn'], // 'Hỏi huỷ đơn' (KH-SUA-TONG-1): hỏi lại trước "Huỷ đơn đó"
-  theodoi: ['Theo dõi đơn', 'Theo dõi đơn chỉ thẻ', 'Đã nạp (Theo dõi đơn chỉ nạp)', 'Đã mua thẻ quà (Theo dõi đơn chỉ thẻ quà)', 'Chào mừng hội viên', 'Bảng PIN', 'Quà chào mừng ở đơn', 'Thông báo đơn sẵn sàng', 'Hỏi huỷ đơn'],
+  thanhtoan: ['Thanh toán', 'Giỏ hàng', 'Bảng PIN', 'Quà chào mừng ở đơn'],
+  theodoi: ['Theo dõi đơn', 'Theo dõi đơn chỉ thẻ', 'Đã nạp (Theo dõi đơn chỉ nạp)', 'Đã mua thẻ quà (Theo dõi đơn chỉ thẻ quà)', 'Chào mừng hội viên', 'Bảng PIN', 'Quà chào mừng ở đơn', 'Thông báo đơn sẵn sàng'],
   uudai: ['Ưu đãi', 'Ví của tôi', 'Trang chủ', ...THE, 'Bảng Quà chào mừng'],
   hang: ['Hạng thành viên', ...THE],
   thanhtoanthe: ['Thanh toán thẻ', 'Thanh toán', 'Bảng PIN'],

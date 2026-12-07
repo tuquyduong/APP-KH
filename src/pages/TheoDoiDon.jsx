@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { layToi, layVi } from '../api.js';
 import { dungTai } from '../dungTai.js';
 import { dongNapCuaDon } from '../viTien.js';
@@ -144,8 +144,8 @@ export default function TheoDoiDon({ ma, lui, daTra, daHuy, veThanhToan, soMonGi
   const { dsHang } = dungGia();
   const [loiHuy, datLoiHuy] = useState('');
   const [dangHuy, datDangHuy] = useState(false);
-  const [hoiHuy, datHoiHuy] = useState(false); // T-04: "Huỷ đơn" hỏi lại một lần (nút gốc giữ chỗ, khung hỏi ngay dưới — chạm đúp không trúng nút "Huỷ")
-  const goiHuy = useRef(false); // đã gọi huyDon, đang chờ: bấm thêm không gọi lần hai
+  // T-04: "Huỷ đơn" hỏi lại một lần — nút gốc giữ chỗ, khung hỏi ngay dưới (chạm đúp không trúng nút "Huỷ"); bấm "Huỷ" là khung tắt + nút khoá (dangHuy) → không gọi hai lần.
+  const [hoiHuy, datHoiHuy] = useState(false);
   const tt = don ? don.tienTrinh : '';
   const choTra = tt === 'cho_tra';
   // Cách trả + số ví đã giữ: POS trước (v7), không có trường thì bản ghi trên máy; đơn quầy (cach_tra null) → null.
@@ -167,9 +167,8 @@ export default function TheoDoiDon({ ma, lui, daTra, daHuy, veThanhToan, soMonGi
     huyDon(ma).then(() => { daHuy(); veThanhToan(!!(don && don.giao)); }, (e) => { datDangHuy(false); datLoiHuy(e.message); taiLai(); });
   };
   const huy = () => {
-    if (goiHuy.current) return;
-    goiHuy.current = true; datHoiHuy(false); datDangHuy(true); datLoiHuy('');
-    const xong = () => { goiHuy.current = false; datDangHuy(false); taiLai(); };
+    datHoiHuy(false); datDangHuy(true); datLoiHuy('');
+    const xong = () => { datDangHuy(false); taiLai(); };
     huyDon(ma).then(xong, (e) => { datLoiHuy(e.message); xong(); });
   };
   const banGhi = banGhiCuaDon(ma), hangDon = hangCuaDon(banGhi, dsHang), theDon = theCuaBanGhi(banGhi);
