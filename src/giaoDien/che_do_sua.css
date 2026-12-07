@@ -4,8 +4,9 @@
 /* viền chỗ sửa (demo [data-cms] / [data-lock]) — chỉ viền, không đổi bố cục */
 .cms-on [data-nd]{ outline:1.5px dashed #C38C40; outline-offset:2px; }
 .cms-on [data-nd-khoa]{ outline:1px dotted rgba(138,126,120,.45); outline-offset:2px; }
-.cms-on .screen{ padding-bottom:170px; }
-.cms-on .toast{ bottom:150px; }
+.cms-on .screen{ padding-bottom:calc(var(--thanh-cao) + var(--thanh-khe-man-sua)); }
+.cms-on .toast{ bottom:calc(var(--thanh-cao) + var(--thanh-khe-toast-sua)); }
+@media (min-width:1024px){ .cms-on .screen{ padding-bottom:170px; } .cms-on .toast{ bottom:150px; } } /* màn rộng: không có thanh tab dưới, giữ số cũ */
 
 /* lớp phủ bút ✎ / 🔒 (demo .cms-pen — ở lớp riêng, không chèn vào màn) */
 .cms-lop{ position:absolute; inset:0; z-index:65; pointer-events:none; overflow:hidden; }
@@ -16,7 +17,7 @@
 .cms-lop .cms-pen.nho{ width:20px; height:20px; font-size:10.5px; box-shadow:0 0 0 2px #fff; }
 
 /* thanh nổi (demo .cms-bar) */
-.cms-bar{ display:none; position:absolute; left:10px; right:10px; bottom:86px; z-index:70; align-items:center; gap:6px; padding:8px 8px 8px 12px; border-radius:16px;
+.cms-bar{ display:none; position:absolute; left:10px; right:10px; bottom:calc(var(--thanh-cao) + var(--thanh-khe-sua)); z-index:70; align-items:center; gap:6px; padding:8px 8px 8px 12px; border-radius:16px;
   background:#2E2430; color:#fff; box-shadow:0 6px 18px rgba(40,10,20,.3); }
 .cms-bar.show{ display:flex; flex-wrap:wrap; }
 .cms-bar .cb-t{ flex:1; min-width:0; font-size:12.5px; font-weight:700; } .cms-bar .cb-t small{ display:block; font-size:10.5px; font-weight:500; color:#D9CFC6; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }

@@ -1,0 +1,32 @@
+# KH-SUA-NHO-3 — bằng chứng ĐỎ trên code gốc (origin/main, trước khi sửa src/), chạy có Chromium 07.12.2026
+# Lệnh: git stash push -- src && node cong_cu/thu_KHSUANHO3.js (NODE_PATH=npm root -g)
+Phần 1 — nguồn CSS + api.js
+  ✗ A1 biến --thanh-khe-sua = 33 px (86 − 52,5, làm tròn) ở thanh_duoi.css
+  ✗ A2 biến --thanh-khe-toast = 43 px (96 − 52,5, làm tròn) ở thanh_duoi.css
+  ✗ A1 .cms-bar đặt bottom theo var(--thanh-cao) + var(--thanh-khe-sua), không số cứng 86px  — .cms-bar{ display:none; position:absolute; left:10px; right:10px; bottom:86px; z-index:70; align-items:center; gap:6px; padding:8px 8px 8px 12px; border-
+  ✗ A2 .toast đặt bottom theo var(--thanh-cao) + var(--thanh-khe-toast), không số cứng 96px ngoài @media màn rộng  — }
+.toast{position:absolute; left:50%; bottom:96px; transform:translate(-50%,10px); background:var(--pink-deep); color:#fff; font-size:12px; font-weight:600; pad
+  ✗ A1/A2 Chế độ sửa: đệm cuối màn + .toast cũng theo --thanh-cao (không 170px / 150px ngoài @media màn rộng)
+  ✗ A1/A2 màn rộng ≥ 1024 px giữ số cũ (@media min-width:1024px có bottom:96px của .toast và 24px thanh sửa ở man_rong.css)
+  ✗ A3 401 muộn của token CŨ (đã đăng xuất + đăng nhập lại) KHÔNG xoá token mới, KHÔNG gọi khiHetPhien  — {"kq":401,"token":"","hetPhien":1}
+  ✓ A3 (K5) 401 của token HIỆN TẠI vẫn xoá token + báo hết phiên
+  ✗ A3 (K5) 401 muộn khi khách ĐÃ đăng xuất (không còn token) không gọi khiHetPhien thêm  — {"kq":401,"hetPhien":1}
+Phần 2 — App thật trong Chromium
+  ✗ A1 [360px, an toàn 34] thanh sửa nằm TRÊN thanh tab, hở ≈ 33 px (đáy 758 ≤ đỉnh thanh tab 749)  — {"tbTop":749.359375,"tbCao":94.640625,"barDay":758,"barTop":722,"toastDay":748,"kheBar":-8.640625,"kheToast":1.359375}
+  ✗ A2 [360px, an toàn 34] lời báo nổi nằm TRÊN thanh tab, hở ≈ 43 px  — {"tbTop":749.359375,"tbCao":94.640625,"barDay":758,"barTop":722,"toastDay":748,"kheBar":-8.640625,"kheToast":1.359375}
+  ✓ A1/A2 [360px] thanh tab cao hơn bản cũ (≥ 59 + vùng an toàn)
+  ✓ A2 [360px] đang Chế độ sửa: lời báo nổi nằm trên thanh sửa (đáy toast 694 ≤ đỉnh thanh sửa 722)
+  ✗ A1 [390px, an toàn 34] thanh sửa nằm TRÊN thanh tab, hở ≈ 33 px (đáy 758 ≤ đỉnh thanh tab 749)  — {"tbTop":749.359375,"tbCao":94.640625,"barDay":758,"barTop":722,"toastDay":748,"kheBar":-8.640625,"kheToast":1.359375}
+  ✗ A2 [390px, an toàn 34] lời báo nổi nằm TRÊN thanh tab, hở ≈ 43 px  — {"tbTop":749.359375,"tbCao":94.640625,"barDay":758,"barTop":722,"toastDay":748,"kheBar":-8.640625,"kheToast":1.359375}
+  ✓ A1/A2 [390px] thanh tab cao hơn bản cũ (≥ 59 + vùng an toàn)
+  ✓ A2 [390px] đang Chế độ sửa: lời báo nổi nằm trên thanh sửa (đáy toast 694 ≤ đỉnh thanh sửa 722)
+  ✗ A1 [430px, an toàn 34] thanh sửa nằm TRÊN thanh tab, hở ≈ 33 px (đáy 758 ≤ đỉnh thanh tab 749)  — {"tbTop":749.359375,"tbCao":94.640625,"barDay":758,"barTop":722,"toastDay":748,"kheBar":-8.640625,"kheToast":1.359375}
+  ✗ A2 [430px, an toàn 34] lời báo nổi nằm TRÊN thanh tab, hở ≈ 43 px  — {"tbTop":749.359375,"tbCao":94.640625,"barDay":758,"barTop":722,"toastDay":748,"kheBar":-8.640625,"kheToast":1.359375}
+  ✓ A1/A2 [430px] thanh tab cao hơn bản cũ (≥ 59 + vùng an toàn)
+  ✓ A2 [430px] đang Chế độ sửa: lời báo nổi nằm trên thanh sửa (đáy toast 694 ≤ đỉnh thanh sửa 722)
+  ✓ A1/A2 [1280px] màn rộng không đổi: .toast bottom 96 px, thanh sửa bottom 24 px
+
+8 đạt · 14 hỏng
+
+# Đã vá, có Chromium: 22 đạt · 0 hỏng. Đã vá, KHONG_TRINH_DUYET=1: 9 đạt · 0 hỏng.
+SỐ CA thu_KHSUANHO3: 9
