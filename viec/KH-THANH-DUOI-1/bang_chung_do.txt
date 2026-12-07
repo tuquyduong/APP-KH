@@ -1,0 +1,36 @@
+# Bằng chứng ĐỎ trên code gốc (03a8495) — bài cong_cu/thu_KHTHANHDUOI1.js
+
+## Gốc, chế độ cổng (KHONG_TRINH_DUYET=1)
+  ✗ A1 có src/giaoDien/thanh_duoi.css
+  ✗ A1 biến --thanh-bieutuong trong [32,2 ; 33,6] px (+15–20 % so với 28 px)
+  ✗ A1 biến --thanh-chu to hơn 1–2 px so với 10 px
+  ✗ A1 có biến --thanh-cao (chiều cao thanh, một chỗ) và gồm env(safe-area-inset-bottom)
+  ✗ A1 .tabbar giữ vùng an toàn đáy iPhone (env(safe-area-inset-bottom))
+  ✗ A2 đệm đáy .screen tính theo --thanh-cao
+  ✗ A1 số trên thanh KHÔNG đặt lệch ở thanh trên màn rộng (luật .tab-so chỉ trong .tabbar)
+  ✗ A1 ThanhTab.jsx nạp thanh_duoi.css
+1 đạt · 8 hỏng
+
+## Gốc, có Chromium (máy làm việc) — số liệu thật của gốc: biểu tượng 28 px, chữ 10 px, thanh 52,5 px (phiếu ghi 32 px là số cũ; demo_1.css dòng 300-305 đè bằng !important)
+  ✗ A1 có src/giaoDien/thanh_duoi.css
+  ✗ A1 biến --thanh-bieutuong trong [32,2 ; 33,6] px (+15–20 % so với 28 px)
+  ✗ A1 biến --thanh-chu to hơn 1–2 px so với 10 px
+  ✗ A1 có biến --thanh-cao (chiều cao thanh, một chỗ) và gồm env(safe-area-inset-bottom)
+  ✗ A1 .tabbar giữ vùng an toàn đáy iPhone (env(safe-area-inset-bottom))
+  ✗ A2 đệm đáy .screen tính theo --thanh-cao
+  ✗ A1 số trên thanh KHÔNG đặt lệch ở thanh trên màn rộng (luật .tab-so chỉ trong .tabbar)
+  ✗ A1 ThanhTab.jsx nạp thanh_duoi.css
+  ✗ A1 thứ tự nạp CSS: demo_1.css < thanh_duoi.css < man_rong.css  — {"iDemo":0,"iTD":-1,"iRong":39}
+  ✗ A1 [360px chữ 100%] biểu tượng 28×28 px: +15–20 % so với 28 px
+  ✗ A1 [360px chữ 100%] chữ nhãn 10 px: to hơn 1–2 px so với 10 px
+  ✗ A1 [360px chữ 100%] thanh cao 52.5 px, cao hơn cũ (52.5) ít nhất 6 px; số món hiện
+  ✗ A1 [390px chữ 100%] biểu tượng 28×28 px: +15–20 % so với 28 px
+  ✗ A1 [390px chữ 100%] chữ nhãn 10 px: to hơn 1–2 px so với 10 px
+  ✗ A1 [390px chữ 100%] thanh cao 52.5 px, cao hơn cũ (52.5) ít nhất 6 px; số món hiện
+  ✗ A1 [430px chữ 100%] biểu tượng 28×28 px: +15–20 % so với 28 px
+  ✗ A1 [430px chữ 100%] chữ nhãn 10 px: to hơn 1–2 px so với 10 px
+  ✗ A1 [430px chữ 100%] thanh cao 52.5 px, cao hơn cũ (52.5) ít nhất 6 px; số món hiện
+33 đạt · 18 hỏng
+
+## Số ca (đếm khi KHONG_TRINH_DUYET=1 trên code ĐÃ VÁ — đúng số GitHub đếm)
+SỐ CA cong_cu/thu_KHTHANHDUOI1.js: 9
