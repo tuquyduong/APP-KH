@@ -227,8 +227,9 @@ async function trinhDuyet(pw) {
     await doi(t, async () => (await t.locator('.screen.active .ud-the .thv').count()) > 0);
     await t.waitForTimeout(300);
     const ud = await ev(t, () => { const x = document.querySelector('.screen.active .ud-the .thv'); const i = x && x.querySelector('img.thv-anh'); const ten = x && x.querySelector('.thv-ten'); const ri = ten && ten.getBoundingClientRect(), rx = x && x.getBoundingClientRect();
-      return x && { co: x.classList.contains('co-anh'), src: i && i.getAttribute('src'), ten: ten && ten.innerText, trong: ri && ri.top >= rx.top && ri.bottom <= rx.bottom, z: ten && getComputedStyle(x.querySelector('.thv-than')).zIndex }; });
-    k('A3 Ưu đãi: thẻ hội viên (hạng Vàng, khách có id) dùng ảnh /hang; chữ "Vàng" vẫn nằm trên thẻ (lớp chữ z-index 2)', !!ud && ud.co && ud.src === A('the-vang') && ud.ten === 'Vàng' && ud.trong && ud.z === '2', J(ud));
+      const tren = ri && document.elementFromPoint(ri.left + ri.width / 2, ri.top + ri.height / 2);
+      return x && { co: x.classList.contains('co-anh'), src: i && i.getAttribute('src'), ten: ten && ten.innerText, trong: ri && ri.top >= rx.top && ri.bottom <= rx.bottom, chuTren: !!tren && !!tren.closest('.thv-ten') }; });
+    k('A3 Ưu đãi: thẻ hội viên (hạng Vàng, khách có id) dùng ảnh /hang; chữ "Vàng" nằm trên thẻ và ĐÈ lên ảnh (điểm giữa chữ là chữ, không phải ảnh)', !!ud && ud.co && ud.src === A('the-vang') && ud.ten === 'Vàng' && ud.trong && ud.chuTren, J(ud));
     await mo('/uudai/hang');
     await doi(t, async () => (await t.locator('.screen.active .thv.mini').count()) > 0);
     const mn = await ev(t, () => [...document.querySelectorAll('.screen.active .thv.mini')].map((x) => [x.classList.contains('co-anh'), (x.querySelector('img') || { getAttribute: () => null }).getAttribute('src')]));

@@ -61,7 +61,13 @@
 - cong_cu/no_chu_cung.txt
 
 ## Bài thử cũ sửa
-(máy ghi nếu cần)
+<!-- máy ghi (phiếu dặn "máy ghi nếu cần") — mọi bài dưới đây xanh trên gốc, đỏ trên code việc này vì cửa hẹn / mục mới; chỉ sửa đúng chỗ đó. -->
+- cong_cu/thu_KHDOI1.js — K8: DA_HEN_POS nay có 'GET /quan' (hẹn v43, A6 của phiếu) thay vì rỗng; ca K8d dựng bản lỗi từ dòng DA_HEN_POS mới
+- cong_cu/thu_KHQUA1.js — A1: DA_HEN_POS chỉ còn 'GET /quan' (hẹn v43, A6) thay vì rỗng
+- cong_cu/thu_KHMUA1b.js — A2: mục canTuPos `moi` trên GET /menu thêm việc POS 'ANH-APP-1' (A6: nhom_ds / o_co_dinh); bản giả lienHe.js của máy dựng chung thêm napQuan / dungQuan / tuPos (A5) — thiếu thì esbuild không dựng được App cho ~36 bài dùng dungMay
+- cong_cu/thu_KHIOSWEB2.js — bản giả lienHe.js thêm napQuan / dungQuan / tuPos (A5) — thiếu thì không dựng được App
+- cong_cu/thu_KHUI3d.js — B4: danh sách cửa App gọi khi mở Ưu đãi thêm '/quan' (A5: đọc thông tin quán khi mở App)
+- cong_cu/thu_KHADMIN2.js — A2: nhóm "Hỗ trợ" có thêm mục khoá ht.pos (A5/A7) → 11 mục thay vì 10
 
 ## Ngân sách
 ~250 dòng code + ~400 dòng thử. Vượt 1,5 lần thì giải thích. Phương án đơn giản nhất: MỘT hàm ảnh POS dùng chung (đã có `duongAnhMon` — tổng quát hoá), mọi chỗ "có ảnh thì ảnh, không thì như cũ".
