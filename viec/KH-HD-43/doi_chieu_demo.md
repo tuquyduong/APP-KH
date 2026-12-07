@@ -28,7 +28,7 @@ Không màu mới (K9 xanh): ảnh nhóm dùng lớp `pimg` của demo (ảnh tr
 | Thẻ lớn 85,6 × 54 | **Lựa chọn: ảnh POS làm NỀN** phủ kín thẻ (`object-fit: cover`, bo góc theo thẻ — `overflow:hidden` sẵn có), ẩn vân / hoa văn / lấp lánh; chữ App (logo, tên hạng, −%, hội viên, hạn, giá) ĐÈ lên như thẻ hiện nay (lớp chữ z-index 2 — bài thử kiểm điểm giữa chữ "Vàng" là chữ, không phải ảnh) | (a). Ảnh lỗi → thẻ tô màu cũ |
 | Thẻ nhỏ (mini / vừa) | cùng ảnh nền | (a) |
 | Ảnh thẻ của quán có CHỮ in sẵn | App không dò được chữ trong ảnh → đề nghị quán tải ảnh nền trơn (xem Câu hỏi trong trang_thai.md) | — |
-| Trang chủ — khối hạng (`.tier-card`) | KHÔNG đổi: không phải TheHoiVien và `TrangChu.jsx` ngoài Phạm vi; Tài khoản không có thẻ | Câu hỏi |
+| Trang chủ — khối hội viên (`.points-card.pc-mini`) | KHÔNG đổi: không phải TheHoiVien và `TrangChu.jsx` ngoài Phạm vi; Tài khoản không có thẻ | Câu hỏi |
 
 ## Ví — `moi_vi_goi_*` · Đổi quà — `moi_doiqua_*`
 | Khối | Đã làm | Khác / lý do |

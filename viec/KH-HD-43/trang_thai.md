@@ -23,8 +23,8 @@
    - cong_cu/thu_KHUI3d.js — B4: danh sách cửa App gọi khi mở Ưu đãi thêm '/quan' (A5: đọc thông tin quán khi mở App)
    - cong_cu/thu_KHADMIN2.js — A2: nhóm "Hỗ trợ" có thêm mục khoá ht.pos (A5/A7) → 11 mục thay vì 10
    ```
-2. **Thẻ hạng ở Trang chủ và Tài khoản (A3).** Phiếu ghi "TheHoiVien — Trang chủ, Ưu đãi, Tài khoản, Mua thẻ". Thực tế (đọc code): Trang chủ vẽ khối hạng riêng `.tier-card`
-   (`src/pages/TrangChu.jsx:101-108` — không phải TheHoiVien, tệp NGOÀI Phạm vi); Tài khoản KHÔNG có thẻ (chỉ chữ "· Hạng Vàng", `src/pages/TaiKhoan.jsx:61`). Đã làm mọi chỗ dùng TheHoiVien
+2. **Thẻ hạng ở Trang chủ và Tài khoản (A3).** Phiếu ghi "TheHoiVien — Trang chủ, Ưu đãi, Tài khoản, Mua thẻ". Thực tế (đọc code): Trang chủ vẽ khối hội viên riêng `.points-card.pc-mini`
+   (`src/pages/TrangChu.jsx:101-107` — không phải TheHoiVien, tệp NGOÀI Phạm vi); Tài khoản KHÔNG có thẻ (chỉ chữ "· Hạng Vàng", `src/pages/TaiKhoan.jsx:61`). Đã làm mọi chỗ dùng TheHoiVien
    (Ưu đãi, Menu › Thẻ thành viên, Hạng thành viên, Thanh toán thẻ, Theo dõi đơn chỉ thẻ). Muốn Trang chủ dùng ảnh thẻ → việc sau, thêm `TrangChu.jsx` vào Phạm vi; Tài khoản có thêm thẻ không → chủ quán chốt.
 3. **Ảnh thẻ: ảnh làm NỀN, chữ App đè lên.** Ảnh rối / sáng (ảnh thử `moi_uudai_390.png`) làm chữ hạn / tên khách khó đọc; App không dò được chữ in sẵn trong ảnh. Đề nghị quán tải ảnh nền trơn
    (không chữ) đúng tỉ lệ 85,6 × 54. Nếu chủ quán muốn App phủ lớp tối mờ để chữ luôn đọc được → cần màu phủ (K9 chỉ cho màu demo) — chủ quán chốt.
