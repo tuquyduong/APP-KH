@@ -38,3 +38,7 @@ Không còn câu hỏi mở.
 ✓ CỔNG CHẠY ĐẠT
 
 HEAD ĐÃ KIỂM: 48cb267
+
+## Chat App KH khi gộp (07.12.2026 13:00, gop-25)
+- Soát: chat đọc diff `src/` (api.js, thanh_duoi.css, che_do_sua.css, demo_tracnghiem.css) — ĐẠT; đổi thêm `.cms-on .screen` / `.cms-on .toast` cùng tệp: DUYỆT.
+- Kiểm sau gộp (cùng KH-TN-3): `KHONG_TRINH_DUYET=1` 116/0; build đạt; Chromium KHSUANHO3 22/0, KHTHANHDUOI1 51/0, KHSUATONG1 51/0, KHADMIN1 177/0, KHTN3 61/0.
