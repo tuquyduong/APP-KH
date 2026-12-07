@@ -20,6 +20,7 @@ import { Ico, IcoVe, Med } from '../components/BieuTuong.jsx';
 import HoaDonKhach, { DongTopping } from '../components/HoaDonKhach.jsx';
 import TheQR from '../components/TheQR.jsx';
 import { TheGiao } from '../components/KhoiGiao.jsx';
+import { TheMoiThongBao } from '../components/ThongBaoDon.jsx';
 import { ghiDiaChiDaGiao, ketThucGiao } from '../giaoHang.js';
 import { TheHoiVienChung, TheHoiVienToi } from '../components/TheHoiVien.jsx';
 import '../giaoDien/the_hang.css';
@@ -191,6 +192,7 @@ export default function TheoDoiDon({ ma, lui, daTra, daHuy, veThanhToan, soMonGi
           {!theXong && !motDong && !giao && tt && !choTra && tt !== 'da_huy' && <div className="pick-num"><Chu k="td.soDon" as="div" className="pick-chu" /><div className="n" {...ndDau('td.so')}>{soDon(don.soHd, don.ma)}</div></div>}
           {tt === 'xong' && !theXong && !motDong && !giao && <div className="nt-state on" role="status"><Ico ten="check" s={18} /><Chu k="td.xong" as="div" /></div>}
           {(tt === 'da_tra' || tt === 'dang_lam') && !motDong && !giao && <Chu k="td.giuApp" as="div" className="care-disclaimer qr-chu" />}
+          {(tt === 'da_tra' || tt === 'dang_lam') && !motDong && !giao && <TheMoiThongBao cau={tt === 'da_tra' ? 'datXong' : 'dangLam'} />}
           {!theXong && !napXong && <div className="card the-buoc"><CacBuoc tt={tt} chiThe={laDonChiThe(don)} chiNap={chiNap} chiQua={chiQua} phanTram={phanTramThe} giao={gtt} /></div>}
           {chiQua && tt === 'xong' && <Chu k="gc.td.xem" as="button" type="button" className="checkout-btn" onClick={moTheQua} />}
           {chaoMung || daNap ? null : docHoaDon(don).length > 0 ? <div className="order-card"><HoaDonKhach don={don} /></div> : <>

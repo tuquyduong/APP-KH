@@ -67,6 +67,24 @@ export function IcoVe({ ten, s = 18, lop = '' }) {
   return <svg className={`ico ${lop}`} width={s} height={s} viewBox="0 0 24 24" aria-hidden="true">{ICO_NHUNG[ten]}</svg>;
 }
 
+// Huy hiệu tròn của demo chưa có trong bộ <symbol> của index.html (chép nguyên <symbol> của demo; gradient bgPc / gG / gGr / gPlum / mClip có sẵn ở index.html).
+const MED_NHUNG = {
+  bell: ( // demo m-bell — dòng "Thông báo" ở Tài khoản (KH-TB-WEB)
+    <>
+      <circle cx="32" cy="32" r="30" fill="url(#bgPc)" /><g clipPath="url(#mClip)"><path d="M0 45 C9 38 16 43 25 40 S45 34 64 43 V64 H0Z" fill="#fff" opacity=".34" /><path d="M0 52 C12 46 23 52 35 48 S54 44 64 50 V64 H0Z" fill="#fff" opacity=".5" />
+      <ellipse cx="32" cy="52.6" rx="15" ry="2.4" fill="#7A2647" opacity=".13" /><path d="M32 18v4" stroke="url(#gG)" strokeWidth="2" strokeLinecap="round" /><circle cx="32" cy="17.6" r="2.2" fill="none" stroke="url(#gG)" strokeWidth="1.4" />
+      <path d="M22.5 41c1.4-1.2 2.2-4.4 2.2-9.2 0-5.6 3-9.6 7.3-9.6s7.3 4 7.3 9.6c0 4.8.8 8 2.2 9.2z" fill="url(#gG)" /><rect x="20.8" y="40.6" width="22.4" height="3.4" rx="1.7" fill="#C9A25A" /><circle cx="32" cy="46.6" r="2.7" fill="url(#gPlum)" />
+      <path d="M28 26c-1.6 2-2.2 5-2.2 8" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" opacity=".7" fill="none" /><path d="M46 25c1.8 2 2.2 4 2 6M17 25c-1.8 2-2.2 4-2 6" stroke="url(#gGr)" strokeWidth="1.1" strokeLinecap="round" fill="none" /></g>
+      <circle cx="32" cy="32" r="30" fill="none" stroke="url(#gGr)" strokeWidth="1.7" /><circle cx="32" cy="32" r="27.7" fill="none" stroke="url(#gGr)" strokeWidth=".55" opacity=".75" /><path d="M4.3 28v8M59.7 28v8" stroke="url(#gGr)" strokeWidth="1.1" strokeLinecap="round" />
+    </>
+  ),
+};
+
+/** Huy hiệu tròn vẽ thẳng (không qua sprite): chỉ những cái trong MED_NHUNG. */
+export function MedVe({ ten, s = 24, lop = '' }) {
+  return <svg className={`med ${lop}`} width={s} height={s} viewBox="0 0 64 64" aria-hidden="true">{MED_NHUNG[ten]}</svg>;
+}
+
 export function Med({ ten, s = 24, lop = '' }) {
   return <svg className={`med ${lop}`} width={s} height={s} viewBox="0 0 64 64" aria-hidden="true"><use href={bien('m', ten)} /></svg>;
 }

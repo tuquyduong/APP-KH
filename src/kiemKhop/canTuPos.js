@@ -81,6 +81,10 @@ export const CAN_TU_POS = [
   { ma: 'xoa_tai_khoan', ten: 'Khách tự xoá tài khoản (mật khẩu hoặc mã xác nhận)', cua: 'POST /toi/xoa-tai-khoan', token: true, truong: [], khi: S, co: false, viec_pos: 'XOA-TK-1' },
   { ma: 'dong_y', ten: 'Khách đồng ý Chính sách riêng tư (số phiên bản)', cua: 'POST /toi/dong-y', token: true, truong: [], khi: S, co: true, viec_pos: 'DONG-Y-1' },
   { ma: 'toi_dong_y', ten: 'Số phiên bản chính sách khách đã đồng ý', cua: 'GET /toi', token: true, truong: ['khach.dong_y_phien_ban'], khi: S, co: true, moi: true, viec_pos: 'DONG-Y-1' },
+  // KH-TB-WEB: máy nhận thông báo "Đơn đã sẵn sàng" (THONG-BAO-1 — hợp đồng v38). Công tắc POS tắt → cả ba 404 KHONG_TIM_THAY (App ẩn mục, /kiemkhop báo ✗ là đúng).
+  { ma: 'thiet_bi_khoa_web', ten: 'Khoá Web Push của quán (quán bật gửi thông báo chưa)', cua: 'GET /thiet-bi/khoa-web', token: true, truong: ['khoa_cong_khai'], khi: S, co: true, viec_pos: 'THONG-BAO-1' },
+  { ma: 'thiet_bi', ten: 'Đăng ký máy nhận thông báo, bật / tắt tin đơn sẵn sàng', cua: 'POST /thiet-bi', token: true, truong: [], khi: S, co: true, viec_pos: 'THONG-BAO-1' },
+  { ma: 'thiet_bi_xoa', ten: 'Gỡ máy nhận thông báo khi Đăng xuất', cua: 'DELETE /thiet-bi/:id', token: true, truong: [], khi: S, co: true, viec_pos: 'THONG-BAO-1' },
   { ma: 'vi_lich_su', ten: 'Sổ ví, nạp ví, đổi quà', cua: 'chưa chốt tên cửa', token: true, truong: [], khi: S, co: false, viec_pos: 'P3b' },
   { ma: 'ho_so_them', ten: 'Nhiều địa chỉ', cua: 'chưa chốt tên cửa', token: true, truong: [], khi: S, co: false, viec_pos: 'KH-HOSO-1' },
   { ma: 'danh_gia', ten: 'Lời mời đánh giá Google', cua: 'GET /danh-gia', token: true, truong: ['moi.link', 'moi.cau_moi', 'moi.moi_luc', 'moi.het_han', 'moi.da_mo'], khi: S, co: true, viec_pos: 'DANH-GIA-1' },
