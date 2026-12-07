@@ -11,7 +11,7 @@ const THE = ['Thẻ hội viên (khối thẻ dùng chung)'];
 
 /** Tên tuyến (`trang` của DS_MAN) → các nhóm danh mục màn đó dùng. */
 export const NHOM_THEO_TRANG = {
-  trangchu: ['Trang chủ', 'Kế hoạch › Ngày lễ và tiết khí', 'Cài App', 'Bảng Quà chào mừng'],
+  trangchu: ['Trang chủ', 'Gợi ý món', 'Kế hoạch › Ngày lễ và tiết khí', 'Cài App', 'Bảng Quà chào mừng'],
   menu: ['Menu', 'Trang chủ', 'Ví của tôi', 'Bảng chọn gói nạp'],
   mon: ['Trang món', 'Menu', 'Trang chủ'],
   giohang: ['Giỏ hàng', 'Thanh toán', 'Ưu đãi', 'Quà chào mừng ở đơn'],
@@ -43,7 +43,7 @@ export const NHOM_THEO_TRANG = {
   dangnhap: ['Đăng nhập', 'Mật khẩu & mã PIN', 'Đồng ý chính sách'], // 'Đồng ý chính sách': ô ở bước đăng ký + màn hỏi khách cũ (KH-IOS-WEB-2)
   tracnghiem: ['Trắc nghiệm'],
   tracnghiemlam: ['Trắc nghiệm'],
-  tracnghiemketqua: ['Trắc nghiệm'],
+  tracnghiemketqua: ['Trắc nghiệm', 'Gợi ý món'],
   kehoach: [...KE_HOACH, 'Kế hoạch › Tiện ích', 'App iPhone'],
   tienich: [...KE_HOACH, 'Kế hoạch › Tiện ích'],
 };

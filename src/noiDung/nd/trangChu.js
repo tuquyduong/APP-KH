@@ -2,6 +2,7 @@
 // Không import tệp nào nhập src/dinhDang.js (dinhDang → nd.js → danh mục): vòng nạp làm sập khi nạp danh mục trước (bài thử thu_KHND3a canh).
 // Khối demo chưa có ở App (Mời bạn bè home.ref) KHÔNG khai — xem viec/KH-ND-3a/doi_chieu_demo.md. Video hướng dẫn home.guide + Bán chạy | Ưu đãi: KH-ND-2.
 const M = 'Trang chủ';
+const G = 'Gợi ý món'; // nhóm riêng, gắn cho cả Trang chủ và màn kết quả trắc nghiệm (manNhom.js)
 const chu = (khoa, ten, macDinh, them = {}) => ({ khoa, man: M, ten, loai: 'chu', macDinh, ...them });
 const hien = (ma, ten) => ({ khoa: `hien.${ma}`, man: M, ten: `Hiện khối: ${ten}`, loai: 'battat', macDinh: true });
 const khoa = (k, ten, khoaBoi, chiDuong) => ({ khoa: k, man: M, ten, khoaBoi, chiDuong });
@@ -86,4 +87,13 @@ export const TRANG_CHU = [
   { khoa: 'hien.nhacGiaHan', man: M, ten: 'Hiện khối: nhắc gia hạn thẻ hạng', loai: 'battat', macDinh: true },
   hien('home.baoNghi', 'Báo trước kỳ nghỉ lễ'), hien('home.member', 'Thẻ hội viên'), hien('home.cal', 'Thẻ Kế hoạch và nhắc việc'), hien('home.hb', 'Banner + Giờ vàng + Trắc nghiệm'),
   hien('home.gv', 'Ô Giờ vàng'), hien('home.quiz', 'Ô Trắc nghiệm'), hien('home.needs', 'Chăm sóc theo nhu cầu'), hien('home.feat', 'Bán chạy | Ưu đãi'), hien('home.guide', 'Video hướng dẫn'),
+  // ----- Gợi ý món (KH-TN-3, chủ quán chọn 07.12): khối "Gợi ý hôm nay" ở Trang chủ + khối "Món quán gợi ý cho bạn" ở màn kết quả trắc nghiệm (Dưới 80% / chưa trả lời) -----
+  { khoa: 'goiY.mon', man: G, ten: 'Món quán giới thiệu (mã món POS theo thứ tự; trống = ẩn phần "Quán giới thiệu" và khối Gợi ý hôm nay)', loai: 'danhsach', truong: { ma: 'chu' }, macDinh: [],
+    goiY: 'Mã món POS (unique_id, vd juice_1), món muốn giới thiệu đứng đầu. Mã không có trong menu thì bỏ.' },
+  { khoa: 'goiY.tieuDe.quan', man: G, ten: 'Trang chủ: tiêu đề khối gợi ý (khách chưa làm trắc nghiệm / Dưới 80%)', loai: 'chu', macDinh: 'Quán gợi ý hôm nay' },
+  { khoa: 'goiY.tieuDe.the', man: G, ten: 'Trang chủ: tiêu đề khối gợi ý theo thể (khách Trên 80%; chỗ {the} là tên thể)', loai: 'chu', macDinh: 'Hợp với thể {the} của bạn', bien: ['the'] },
+  { khoa: 'goiY.kq.tieuDe', man: G, ten: 'Màn kết quả trắc nghiệm: tiêu đề khối món (Dưới 80% / chưa trả lời)', loai: 'chu', macDinh: 'Món quán gợi ý cho bạn' },
+  { khoa: 'goiY.seg.quan', man: G, ten: 'Màn kết quả: nút chọn "Quán giới thiệu"', loai: 'chu', macDinh: 'Quán giới thiệu' },
+  { khoa: 'hien.home.goiY', man: G, ten: 'Hiện khối: Gợi ý hôm nay (Trang chủ)', loai: 'battat', macDinh: true },
+  { khoa: 'hien.tnk.goiYChung', man: G, ten: 'Hiện khối: Món quán gợi ý cho bạn (màn kết quả, Dưới 80% / chưa trả lời)', loai: 'battat', macDinh: true },
 ];

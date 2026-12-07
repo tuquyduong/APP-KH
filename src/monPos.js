@@ -74,3 +74,15 @@ export function uuDaiNhieuNhat(menu, dsHang, boMa = new Set(), toiDa = UU_DAI_TO
     return re && { mon: m, gia: m.gia, giaUuDai: re.gia, hang: hang.get(re.hang_id), tiet: m.gia - re.gia };
   }).filter(Boolean).sort((a, b) => b.tiet - a.tiet).slice(0, toiDa);
 }
+
+/**
+ * Các phần gợi ý chung cho khách chưa được gợi ý theo thể (KH-TN-3): [{ ma, khoa, mon }] theo thứ tự Quán giới thiệu → Bán chạy nhất → Ưu đãi nhiều nhất.
+ * `quan` / `banChay` = danh sách { ma } chủ quán chọn ở /admin; `uuDai` = kết quả uuDaiNhieuNhat. Mã lạ bỏ; phần nào trống thì bỏ phần đó (cả ba trống → []).
+ */
+export function phanGoiYChung(menu, { quan, banChay, uuDai }) {
+  return [
+    ['quan', 'goiY.seg.quan', dsBanChay(quan, menu)],
+    ['ban', 'home.seg.ban', dsBanChay(banChay, menu)],
+    ['uu', 'home.seg.uu', mang(uuDai).map((x) => x.mon)],
+  ].filter((p) => p[2].length).map(([ma, khoa, mon]) => ({ ma, khoa, mon }));
+}

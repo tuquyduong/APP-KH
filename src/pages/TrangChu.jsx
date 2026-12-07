@@ -14,6 +14,7 @@ import TheMoi from '../components/TheMoi.jsx';
 import OTracNghiem from '../components/OTracNghiem.jsx';
 import OGioVang from '../components/OGioVang.jsx';
 import { IcoVe } from '../components/BieuTuong.jsx';
+import { GoiYHomNay } from '../components/KhoiGoiYMon.jsx';
 import OKeHoach from '../components/OKeHoach.jsx';
 import KhoaTienIch from '../components/KhoaTienIch.jsx';
 import DaiCaiApp from '../components/DaiCaiApp.jsx';
@@ -150,6 +151,8 @@ export default function TrangChu({ quangCao, moQuangCao, menu, dangNhap, daBiet 
         <div className="hb-tiles">{ndHien('hien.home.gv') && <OGioVang mo={moGioVang} />}{ndHien('hien.home.quiz') && <OTracNghiem dangNhap={dangNhap} klLuu={klLuu} mo={moTracNghiem} moDangNhap={moDangNhapTai} />}</div>
       </div>
       )}
+
+      <GoiYHomNay dangNhap={dangNhap} klLuu={klLuu} ds={ds} chonMon={chonMon} moKetQua={moTracNghiem} />
 
       {ndHien('hien.home.needs') && nhuCau.length > 0 && (
         <>

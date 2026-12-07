@@ -14,6 +14,8 @@ export const PHU_HOP = ['tren80', 'duoi80'];
 const hopLe = (x) => (PHU_HOP.includes(x) ? x : null);
 /** Có hiện "Gợi ý theo thể chất" không — MỘT chỗ quyết định: chỉ khi khách đã chọn "Trên 80%" (chưa trả lời = chưa hiện). */
 export const hienGoiYTheChat = (phuHop) => phuHop === 'tren80';
+/** Khối "Gợi ý hôm nay" ở Trang chủ (KH-TN-3): 'the' (theo thể, món = goiYMon) chỉ khi khách ĐÃ ĐĂNG NHẬP và kết quả `klLuu` mang phuHop Trên 80%; mọi trường hợp khác 'quan' (danh sách quán giới thiệu). Kết quả chỉ đọc khi đã đăng nhập (§8). */
+export const kieuGoiYHomNay = (dangNhap, klLuu) => (dangNhap && klLuu && hienGoiYTheChat(klLuu.phuHop) ? 'the' : 'quan');
 const MAU_NGAY = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}$/;
 
 /** Kết luận (tracNghiem.ketLuan) + giờ VN → bản lưu. */

@@ -7,6 +7,7 @@ import { bayGio } from '../bayGio.js';
 import { PHU_HOP, hienGoiYTheChat } from '../tracNghiemLuu.js';
 import Man, { DauManCon } from '../components/Man.jsx';
 import MonO from '../components/MonO.jsx';
+import { GoiYKetQua } from '../components/KhoiGoiYMon.jsx';
 import KhoiTheChat from '../components/KhoiTheChat.jsx';
 import AnhTheChat from '../components/AnhTheChat.jsx';
 import Thongbao from '../components/Thongbao.jsx';
@@ -103,6 +104,8 @@ export default function TracNghiemKetQua({ tn, menu, lui, lamLai, chonMon, moHoT
       )}
 
       <KhoiPhuHop phuHop={hien.phuHop} chon={chonPhuHop} />
+
+      {!coGoiY && <GoiYKetQua ds={dsMenu} chonMon={chonMon} />}
 
       {coGoiY && dsMenu && (
         <>
