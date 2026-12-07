@@ -76,8 +76,8 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonMon, moQ
   const dsThe = ndHien('hien.menu.the') ? hangBanDuoc(dsHang) : [];
   // Gói nạp: lần đầu + MỖI lần bấm tab Menu (Menu nằm trong cây, không tự gắn lại) hỏi POS NGẦM (bản mới dưới 5 phút thì bỏ qua; lỗi → hỏi lại). Lỗi / chưa tải → rỗng → ẩn lặng.
   useEffect(() => { ngam(() => cuaGoiNap.napNeuCu()); }, [lanVao]);
-  const goiPos = dungKho(cuaGoiNap.kho).dl;
-  const dsGoi = goiNapDs(goiPos);
+  const dsGoi = goiNapDs(dungKho(cuaGoiNap.kho).dl);
+  const goiPos = dungKho(cuaGoiNap.kho).dl; // bản /goi-nap thô — ảnh gói (hẹn v43; goiNapDs bỏ `anh`)
   const coNap = dsGoi.length > 0 && ndHien('hien.vt.nap') && ndHien('hien.menu.nap');
   const coGv = !!tt && (!coMenu || maGv.size > 0); // Giờ vàng tắt / không món ghép được → ẩn mọi chỗ
   const chonGv = coGv && nhomSlug === GV_SLUG;
@@ -173,7 +173,7 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonMon, moQ
               )}
               {hienNap && (
                 <div className="mn-nap">
-                  <div className="cat-title" {...ndDau('menu.nap.tieuDe')}><HinhO o={{ ve: 'wallet', anh: anh.nap }} s={22} /> {nd('menu.nap.tieuDe')}</div>
+                  <div className="cat-title" {...ndDau('menu.nap.tieuDe')}><AnhPos duong={anh.nap} s={22} dau={ANH_NHOM} thay={<IcoVe ten="wallet" s={22} lop="mn-nap-ico" />} /> {nd('menu.nap.tieuDe')}</div>
                   <Chu k="menu.nap.phu" as="div" className="mn-nap-phu" />
                   {dsGoi.map((g) => {
                     const th = thuongGoi(g), tra = dinhDangGia(g.tra), vao = dinhDangGia(g.vao);

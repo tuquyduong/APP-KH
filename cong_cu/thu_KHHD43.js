@@ -93,11 +93,11 @@ const A = (t) => `/api/pos/anh-app/${t}/v1`;
     const s = [LH.LIEN_HE.dienThoai, LH.LIEN_HE.diaChi];
     return [r[0] === '0900 111' && r[1] === ND.nd('ht.diaChi').trim() && r[1] !== '' && r[2] === 'q@x.vn' && r[3] === true && s[0] === ND.nd('ht.dienThoai').trim() && s[1] === r[1], J([r, s])];
   });
-  await thu('A5/A7 dauLienHe: POS đang trả → mục khoá 🔒 ht.pos (data-nd-khoa pos); POS trống → mục /admin ht.<x> (sửa được)', () => {
+  await thu('A5 tuPos: giá trị POS của từng cách liên hệ (khác rỗng = hàng lấy của POS, 🔒 ht.pos); POS chưa có → ""', () => {
     LH.khoQuan.dat({ dienThoai: '0900', diaChi: '', zalo: '', email: '' });
-    const a = LH.dauLienHe('dienThoai'), b = LH.dauLienHe('diaChi'), c = LH.dauLienHe('zalo');
+    const r = [LH.tuPos('dienThoai'), LH.tuPos('diaChi'), LH.tuPos('zalo')];
     LH.khoQuan.dat(null);
-    return [J(a) === J({ 'data-nd': 'ht.pos', 'data-nd-khoa': 'pos' }) && J(b) === J({ 'data-nd': 'ht.diaChi' }) && J(c) === J({ 'data-nd': 'ht.zalo' }), J([a, b, c])];
+    return [J(r) === J(['0900', '', '']) && LH.tuPos('dienThoai') === '', J(r)];
   });
   await thu('A5 napQuan: về được → kho + lưu máy (kh_quan); lỗi mạng → GIỮ bản đang có, không ném; kho máy bị chặn → không vỡ', async () => {
     const m = new Map(), kho = { getItem: (x) => (m.has(x) ? m.get(x) : null), setItem: (x, v) => m.set(x, String(v)) };
@@ -118,7 +118,7 @@ const A = (t) => `/api/pos/anh-app/${t}/v1`;
   const app = boCT(docTho('src/App.jsx')), lh = boCT(docTho('src/noiDung/lienHe.js'));
   k('A5 App.jsx đọc /quan khi mở App (napQuan) và vẽ lại khi về (dungQuan); lienHe.js là MỘT chỗ gộp POS + /admin', /napQuan\(\)/.test(app) && /dungQuan\(\)/.test(app) && /khoQuan/.test(lh) && /ngam\(/.test(lh));
   const hoTro = boCT(docTho('src/pages/HoTro.jsx')), tk = boCT(docTho('src/pages/TaiKhoan.jsx'));
-  k('A5/A7 HoTro.jsx gắn dauLienHe cho từng giá trị (không còn ndDau(h.so)); HoTro + TaiKhoan nghe dungQuan()', /dauLienHe\(/.test(hoTro) && !/ndDau\(h\.so\)/.test(hoTro) && /dungQuan\(\)/.test(hoTro) && /dungQuan\(\)/.test(tk));
+  k('A5/A7 HoTro.jsx: hàng có giá trị POS (pos: tuPos(…)) gắn mục khoá ht.pos, không thì mục /admin (ndDau(h.so)); HoTro + TaiKhoan nghe dungQuan()', /h\.pos \? ndDau\('ht\.pos'\) : ndDau\(h\.so\)/.test(hoTro) && (hoTro.match(/pos: tuPos\('(dienThoai|zalo|email|diaChi)'\)/g) || []).length === 4 && /dungQuan\(\)/.test(hoTro) && /dungQuan\(\)/.test(tk));
   const menu = boCT(docTho('src/pages/Menu.jsx')), monO = boCT(docTho('src/components/MonO.jsx')), thv = boCT(docTho('src/components/TheHoiVien.jsx'));
   const vi = boCT(docTho('src/pages/ViTien.jsx')), dq = boCT(docTho('src/pages/DoiQua.jsx')), ud = boCT(docTho('src/pages/UuDai.jsx'));
   k('A1 MỘT hàm ảnh dùng chung: MonO.jsx xuất AnhPos + dungAnhPos; AnhMon đi qua AnhPos; Menu / Ví / Đổi quà dùng AnhPos, thẻ dùng dungAnhPos',

@@ -50,7 +50,7 @@ const DA_MUA = [
     const kt = docTho('kiem_tra_truoc_khi_giao.js'), hen = /const DA_HEN_POS = \[([^\]]*)\]/.exec(kt);
     const ds = hen ? [...hen[1].matchAll(/'([^']+)'/g)].map((m) => m[1]) : [];
     k('A1 DA_HEN_POS KHÔNG còn 3 cửa thẻ quà (đã vào hợp đồng v35 — KH-HD-35)', ['GET /gift-card', 'GET /gift-card/da-mua', 'POST /gift-card/nhap'].every((c) => !ds.includes(c)), ds.join(', '));
-    k('A1 DA_HEN_POS không còn cửa nào (DOI-DIEM-1 gỡ ở KH-DOI-2; dong-y ở KH-HD-39 v39; 2 cửa XOA-TK-1 ở KH-HD-40 v40)', ds.length === 0, JSON.stringify(ds));
+    k("A1 DA_HEN_POS chỉ còn 'GET /quan' (hẹn v43 — KH-HD-43; DOI-DIEM-1 gỡ ở KH-DOI-2; dong-y ở KH-HD-39 v39; 2 cửa XOA-TK-1 ở KH-HD-40 v40)", JSON.stringify(ds) === JSON.stringify(['GET /quan']), JSON.stringify(ds));
   });
 
   await thu('A6', async () => {

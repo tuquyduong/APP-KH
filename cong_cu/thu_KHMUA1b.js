@@ -48,9 +48,9 @@ if (require.main === module) (async () => {
     const { CAN_TU_POS } = await nap('src/kiemKhop/canTuPos.js');
     const m = (ma) => CAN_TU_POS.find((x) => x.ma === ma) || {};
     k('A2 ba cửa đặt đơn co:true (bao_gia, dat_don, huy_don)', ['bao_gia', 'dat_don', 'huy_don'].every((x) => m(x).co === true));
-    const conMoi = CAN_TU_POS.filter((x) => x.moi && /^GET \/(don|menu)\b/.test(x.cua) && !['HD-KH-1', 'SOHD-1', 'HUY-1', 'TOPPING-1', 'GIAO-MA-1', 'NHU-CAU-1'].includes(x.viec_pos)).map((x) => x.ma);
+    const conMoi = CAN_TU_POS.filter((x) => x.moi && /^GET \/(don|menu)\b/.test(x.cua) && !['HD-KH-1', 'SOHD-1', 'HUY-1', 'TOPPING-1', 'GIAO-MA-1', 'NHU-CAU-1', 'ANH-APP-1'].includes(x.viec_pos)).map((x) => x.ma);
     k('A2 (KH-NHU-CAU-2) hợp đồng v37: canTuPos có nhu_cau_ds + data[].moi (GET /menu, co:true) — viec_pos NHU-CAU-1', m('nhu_cau_ds').co === true && m('nhu_cau_ds').cua === 'GET /menu' && (m('nhu_cau_ds').truong || []).includes('data[].moi'));
-    k('A2 mục của /don, /don/:ma, /menu không còn moi (v4, v5 đã có; trừ trường v7 HD-KH-1 của KH-MUA-1c, v11 SOHD-1 của KH-SOHD-1, v14 HUY-1 của KH-HUY-1, v20 TOPPING-1 của KH-TOPPING-1, v37 NHU-CAU-1 của KH-NHU-CAU-2 và dòng hoá đơn GIAO-MA-1 của KH-GIAO-2)', conMoi.length === 0, conMoi.join(','));
+    k('A2 mục của /don, /don/:ma, /menu không còn moi (v4, v5 đã có; trừ trường v7 HD-KH-1 của KH-MUA-1c, v11 SOHD-1 của KH-SOHD-1, v14 HUY-1 của KH-HUY-1, v20 TOPPING-1 của KH-TOPPING-1, v37 NHU-CAU-1 của KH-NHU-CAU-2, dòng hoá đơn GIAO-MA-1 của KH-GIAO-2 và v43 hẹn ANH-APP-1 của KH-HD-43)', conMoi.length === 0, conMoi.join(','));
     const tp = m('topping');
     k('A2 KH-TOPPING-1: dòng topping (v20) co:true, moi:true, cửa GET /menu, viec_pos TOPPING-1 (phiếu C8)', tp.co === true && tp.moi === true && tp.cua === 'GET /menu' && tp.viec_pos === 'TOPPING-1', JSON.stringify(tp));
     k('A2 KH-HUY-1: hai trường v14 (ly_do_huy, hoan_vao_tai_khoan) khai moi ở /don/:ma và /don (viec_pos HUY-1)', ['don_huy_v14', 'don_ds_huy_v14'].every((x) => m(x).moi === true && m(x).viec_pos === 'HUY-1'));

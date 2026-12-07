@@ -2,7 +2,7 @@
 // (ht.dienThoai, ht.zalo, ht.email, ht.diaChi — src/noiDung/nd/taiKhoan.js); POS chưa có / null / cửa lỗi → mục /admin như cũ. /admin ĐỂ TRỐNG tới khi chủ quán điền số thật —
 // trống thì hàng đó ẩn. Không dùng số / email mẫu của demo. `LIEN_HE` đọc mỗi lần (POS / nội dung đổi thì đổi theo).
 // Bản /quan gần nhất lưu nhẹ trên máy (`kh_quan` — thông tin CÔNG KHAI của quán như `kh_menu`, không phải dữ liệu khách nên không thuộc luuMay.js) để mở App mất mạng vẫn có.
-import { nd, ndDau } from './nd.js';
+import { nd } from './nd.js';
 import { layQuan, ngam } from '../api.js';
 import { taoKho, dungKho } from '../kho.js';
 
@@ -38,18 +38,15 @@ export function napQuan(goi = layQuan, k = kho) {
 /** Màn có liên hệ gọi để vẽ lại khi /quan về. */
 export const dungQuan = () => dungKho(khoQuan);
 
-const tuPos = (x) => (khoQuan.lay() || {})[x] || '';
-const lay = (x) => tuPos(x) || nd(`ht.${x}`).trim();
+/** Giá trị POS (/quan) của một cách liên hệ ('dienThoai' | 'diaChi' | 'zalo' | 'email'); POS chưa có → "". Khác rỗng = hàng đó lấy của POS (🔒 ht.pos). */
+export const tuPos = (x) => (khoQuan.lay() || {})[x] || '';
 
 export const LIEN_HE = {
-  get dienThoai() { return lay('dienThoai'); },
-  get zalo() { return lay('zalo'); },
-  get email() { return lay('email'); },
-  get diaChi() { return lay('diaChi'); }, // KH-IOS-WEB-2 A5 — KHÔNG tính vào coLienHe (mục Hỗ trợ ở Tài khoản vẫn ẩn tới khi quán khai số / Zalo / email)
+  get dienThoai() { return tuPos('dienThoai') || nd('ht.dienThoai').trim(); },
+  get zalo() { return tuPos('zalo') || nd('ht.zalo').trim(); },
+  get email() { return tuPos('email') || nd('ht.email').trim(); },
+  get diaChi() { return tuPos('diaChi') || nd('ht.diaChi').trim(); }, // KH-IOS-WEB-2 A5 — KHÔNG tính vào coLienHe (mục Hỗ trợ ở Tài khoản vẫn ẩn tới khi quán khai số / Zalo / email)
 };
-
-/** Đánh dấu Chế độ sửa cho một cách liên hệ: POS đang trả giá trị → mục khoá 🔒 `ht.pos` ("POS › Cài đặt quán"); không → mục /admin `ht.<x>` (sửa được). */
-export const dauLienHe = (x) => ndDau(tuPos(x) ? 'ht.pos' : `ht.${x}`);
 
 /** Có ít nhất một cách liên hệ thì mới hiện mục Hỗ trợ. */
 export const coLienHe = (lh) => !!(lh && (lh.dienThoai || lh.zalo || lh.email));
