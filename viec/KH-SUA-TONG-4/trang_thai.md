@@ -35,3 +35,11 @@
 1. Điện thoại 360px: thêm 2 món → Giỏ hàng: nút "Tiếp tục · chọn cách nhận hàng …đ →" một dòng, gợi ý ô mã đọc trọn.
 2. Máy tính: Tài khoản › Mật khẩu & mã PIN › Đặt mã PIN → gõ 1234 Enter → nhập lại 1234 Enter → xong.
 3. Tài khoản › Đơn hàng: đơn đã huỷ ghi "Đã huỷ".
+
+## Cổng `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . origin/main HEAD viec/KH-SUA-TONG-4`
+✗ [A11] bài thử `cong_cu/thu_KHHD1.js` XANH trên code gốc — bài thử vô giá trị (K3), phải đỏ trước khi vá
+✗ [A11] bài thử `cong_cu/thu_KHHUY1.js` XANH trên code gốc — bài thử vô giá trị (K3), phải đỏ trước khi vá
+✗ [A11] bài thử `cong_cu/thu_KHMUA1b.js` XANH trên code gốc — bài thử vô giá trị (K3), phải đỏ trước khi vá
+✗ CỔNG ĐỎ (CHẠY) — 3 lý do (chỉ còn A11, thuộc ## Câu hỏi 1: chờ chat thêm tên bài vào `## Bài thử cũ sửa` của phiếu; mọi cổng khác đạt)
+
+HEAD ĐÃ KIỂM: b12d1a2
