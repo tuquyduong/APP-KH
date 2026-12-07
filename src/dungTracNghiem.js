@@ -68,7 +68,7 @@ export function dungTracNghiem() {
   /** Đã biết khách là ai (luuMay.doiKhach xong): đọc lại bản lưu trên máy — sau hết phiên + đăng nhập lại cùng khách thì kết quả hiện lại. */
   const nap = () => { const l = docKetQua(DL); datLuu(l); datGioiTinh((g) => (l ? l.gioiTinh : g)); };
 
-  const klLuu = luu ? ketLuan(DL, luu.diem, luu) : null;
+  const klLuu = luu ? { ...ketLuan(DL, luu.diem, luu), phuHop: luu.phuHop } : null; // phuHop: khối "Gợi ý hôm nay" ở Trang chủ đọc (KH-TN-3)
   const hien = moi || (luu ? { kl: klLuu, ds: null, tra: null, ngay: luu.ngay, daLuu: true, phuHop: luu.phuHop } : null);
   return { luu, klLuu, hien, gioiTinh, datGioiTinh, bai, batDau, chon, tiep, lui, datKhiHau, bo, xong, luuLai, datPhuHop, xoa, xemBanLuu, donBoNho, nap };
 }

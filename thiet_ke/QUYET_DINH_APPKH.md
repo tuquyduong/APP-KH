@@ -65,6 +65,9 @@
 - **04.12 19:30 — POS trả lời thư 04.12 (bản hẹn tên trường, `thiet_ke/trao_doi/TRA_LOI_POS_04122026.md`) → mở lô 2:** KH-GIAO-2 (Sonnet: `AHAMOVE_KHOA_SAI` + dòng "Mã Ahamove −X", phí giao vẫn là phí gốc, KHÔNG hiện mã) · KH-VI-2b (Sonnet: "Trả bằng Quà chào mừng −X" chỉ khi trả bằng tài khoản; bắt đầu sau KH-VI-2) · KH-QUA-1 (Opus, CHỜ DUYỆT KẾ HOẠCH: mua thẻ quà chỉ QR qua luồng đơn nạp, "Thẻ đã mua" + Chia sẻ link `/nhanqua?ma=`, nhập mã ở Ví; khách bấm Nhận mới gửi) · KH-GT-1 (Sonnet: ô "Mã giới thiệu" không bắt buộc ở bước Thông tin, link `/moi?ma=`; mã sai App không báo gì — POS không cho dò mã; mục "Mời bạn bè" chỉ khi `gioi_thieu.bat`) · KH-GOOGLE-1 (Sonnet: thẻ ở Tài khoản theo cửa v29). Cửa chưa vào hợp đồng → `DA_HEN_POS`; POS đổi tên phải báo bằng file. THONG-BAO-1 vẫn gộp tối CN 06 → KH-TB-WEB + KH-TB-1 mở sau đó.
 
 ## 07.12.2026
+- **07.12 12:35 — gộp KH-TN-3** (gop-24): màn kết quả Dưới 80 % / chưa trả lời có "Món quán gợi ý cho bạn" (Quán giới thiệu · Bán chạy nhất · Ưu đãi nhiều nhất); Trang chủ có "Gợi ý hôm nay"
+  (đã đăng nhập + Trên 80 %: "Hợp với thể … của bạn"; còn lại: "Quán gợi ý hôm nay" từ danh sách /admin `goiY.mon`, trống thì ẩn). Chat sửa `src/dungTracNghiem.js` (klLuu mang `phuHop`) + ca thử.
+  KH-IOS-WEB-3 đã ghép sẵn ở nhánh `chuan-bi/gop-KH-IOS-WEB-3` — gộp ngay sau khi nộp Apple. Mở KH-SUA-NHO-3 (Sonnet).
 - **07.12 10:35 — chủ quán chọn (trắc nghiệm / món gợi ý)**: khách "Dưới 80 %" hoặc bỏ qua câu % → màn kết quả hiện món Quán giới thiệu (danh sách mới ở /admin) · Bán chạy nhất · Ưu đãi nhiều nhất
   (không gợi ý theo thể); Trang chủ thêm khối "Gợi ý hôm nay" cho MỌI khách (Trên 80 % đã đăng nhập: theo thể của khách; còn lại: Quán giới thiệu, trống thì ẩn). Mở KH-TN-3 (Sonnet).
 - **07.12 10:00 — gộp KH-SUA-TONG-1** (gop-23): Theo dõi đơn chờ trả có dòng "Đã giảm" (`giam` v12, POS tính) khi chưa có tờ hoá đơn; hết phiên (401) → báo "Phiên đăng nhập đã hết…",

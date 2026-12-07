@@ -171,6 +171,7 @@ const ma = (mon) => mon.map((m) => m.ma);
   k('A3 Trang chủ: khối đặt SAU hàng Giờ vàng / Trắc nghiệm, TRƯỚC "Chăm sóc theo nhu cầu"', iHb > 0 && iGy > iHb && iNhu > iGy, J([iHb, iGy, iNhu]));
   const nguon = fs.existsSync(path.join(GOC, 'src/components/KhoiGoiYMon.jsx')) ? doc('src/components/KhoiGoiYMon.jsx') : '';
   k('A3 khối đọc kết quả qua klLuu App truyền vào: không đọc localStorage / docKetQua / khoá kh_tracnghiem', nguon.length > 0 && !/localStorage|docKetQua|kh_tracnghiem|sessionStorage/.test(nguon + trangChu.replace(/kh_trang_chu_seg/g, '').replace(/localStorage\.(get|set)Item\(KHOA_SEG[^)]*\)/g, '')));
+  k('A3 klLuu App truyền vào Trang chủ mang phuHop của bản lưu (chat thêm khi gộp 07.12 — không có thì khách Trên 80 % không bao giờ thấy "Hợp với thể")', /phuHop: luu\.phuHop/.test((doc('src/dungTracNghiem.js').match(/const klLuu = [^\n]*/) || [''])[0]));
   k('K4 khối dùng lại thẻ MonO + khuôn đoạn hseg / sec-head / grid2 (không tự vẽ thẻ món)', /import MonO from '\.\/MonO\.jsx'/.test(nguon) && /hseg/.test(nguon) && /grid2/.test(nguon));
   k('K4 App KH không gửi kết quả đi đâu: khối không gọi api.js / fetch', nguon.length > 0 && !/fetch\(|from '\.\.\/api\.js'|from '\.\/api\.js'/.test(nguon));
   k('A4 chữ cho khách trong khối đều qua nd() / <Chu> (không chữ tiếng Việt viết thẳng trong KhoiGoiYMon.jsx)', nguon.length > 0 && !/[À-ỹ]{2}/.test(nguon.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '')));

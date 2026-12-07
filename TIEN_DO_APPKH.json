@@ -1,7 +1,7 @@
 {
   "he": "APP-KH",
   "tep_nay_thuoc_ve": "Kho App KH (tuquyduong/APP-KH · Cloudflare · tuquyduong.com) — dat o goc, ngang hang package.json",
-  "phien_ban_so": 115,
+  "phien_ban_so": 116,
   "cap_nhat": "2026-12-07",
   "cach_dung": "Nguon su that duy nhat ve tien do App KH. May khong ghi so: chu quan ghi bang script chat soan (kiem dung phien_ban_so truoc khi ghi). Viec phia POS ghi o TIEN_DO_POS.json kho POS.",
   "viec": [
@@ -1485,12 +1485,24 @@
       "ma": "KH-TN-3",
       "loai": "T",
       "model": "Sonnet",
-      "trang_thai": "dang_mo",
+      "trang_thai": "xong",
       "phu_thuoc": [],
       "ngay": "2026-12-07",
       "han": "2026-12-08",
       "ten": "Goi y mon cho khach duoi 80 % / chua lam trac nghiem (Quan gioi thieu, Ban chay, Uu dai nhieu) + khoi Goi y hom nay o Trang chu cho moi khach",
-      "ghi_chu": "07.12 10:35 chu quan chon sau khi chat tu van"
+      "ghi_chu": "07.12 10:35 chu quan chon sau khi chat tu van | gop 07.12 (gop-24); chat sua dungTracNghiem.js: klLuu mang phuHop (Cau hoi 1 cua may) + ca thu",
+      "ngay_xong": "2026-12-07"
+    },
+    {
+      "ma": "KH-SUA-NHO-3",
+      "loai": "T",
+      "model": "Sonnet",
+      "trang_thai": "dang_mo",
+      "phu_thuoc": [],
+      "ngay": "2026-12-07",
+      "han": "2026-12-08",
+      "ten": "Thanh Che do sua /admin + loi bao noi khong de thanh tab duoi moi; 401 ve muon khong xoa phien moi",
+      "ghi_chu": "07.12 tu Phat hien KH-THANH-DUOI-1, KH-TB-WEB; may chat mo 12:25"
     }
   ]
 }

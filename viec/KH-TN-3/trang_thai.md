@@ -56,3 +56,7 @@ Dùng lại: `home.seg.ban`, `home.seg.uu`, `home.banChay`, `home.disc`, `home.q
 7. BÀI HỌC: (KHOÁ) bài thử dựng bó React MỚI riêng cho từng module thì hook vỡ — gom mọi import vào MỘT bó (đã làm, thu_KHTN3); (BỎ) phiên máy khởi động lại làm mất lệnh nền — chạy bộ kiểm theo phần ≤ 9 phút; (NGUYÊN TẮC, đề xuất) phiếu có khối đọc dữ liệu từ trạng thái App phải kê luôn tệp tạo ra dữ liệu đó trong Phạm vi (ở đây `dungTracNghiem.js` thiếu → Câu hỏi 1).
 
 HEAD ĐÃ KIỂM: f5bea3e
+
+## Chat App KH khi gộp (07.12.2026 12:35, gop-24)
+- Câu hỏi 1: DUYỆT + chat làm: `src/dungTracNghiem.js` `klLuu = { ...ketLuan(...), phuHop: luu.phuHop }`; thêm ca tĩnh vào `thu_KHTN3.js` (đỏ khi bỏ dòng sửa, xanh khi có).
+- Soát: chat đọc diff `src/` — ĐẠT. Kiểm: `KHONG_TRINH_DUYET=1` 115/0; Chromium KHTN3 61/0, KHTN1 98/0, KHTN2 37/0, KHND3a 80/0.
