@@ -17,7 +17,7 @@ export const KHOA_DUNG_VI = 'kh_dung_vi'; // công tắc "Trừ từ số dư v�
 export const KHOA_QUA_BAO = 'kh_qua_bao'; // đã hiện bảng báo Quà chào mừng lần đầu: '1' (KH-VI-2) — xoá khi Đăng xuất / khách khác như mọi khoá ở đây
 // Thông báo đơn sẵn sàng (KH-TB-WEB, thongBaoDay.js): { id máy POS trả, bat, lan / luc "Để sau" } — gắn với MÁY này (không đưa vào tệp chuyển dữ liệu); không endpoint / keys.
 export const KHOA_THONG_BAO = 'kh_thong_bao';
-const KHOA_DU_LIEU = [KHOA_TRAC_NGHIEM, KHOA_GIO, KHOA_GIA_HAN, KHOA_TOM_TAT, KHOA_DON_GUI, KHOA_DUNG_VI, KHOA_KE_HOACH, KHOA_DIA_CHI_GIAO, KHOA_QUA_BAO, KHOA_THONG_BAO];
+export const KHOA_DU_LIEU = [KHOA_TRAC_NGHIEM, KHOA_GIO, KHOA_GIA_HAN, KHOA_TOM_TAT, KHOA_DON_GUI, KHOA_DUNG_VI, KHOA_KE_HOACH, KHOA_DIA_CHI_GIAO, KHOA_QUA_BAO, KHOA_THONG_BAO]; // export: chuyenDuLieu / bài thử đọc (KH-IOS-WEB-3) — tệp chuyển dữ liệu chỉ lấy KHOA_CHUYEN, không gồm kh_thong_bao (gắn với máy)
 /** Khoá không tính là "dữ liệu chưa biết của ai": giỏ của khách vãng lai phải còn khi khách đăng nhập lần đầu (KH-MUA-1 A4); ngày gia hạn không phải dữ liệu của khách (KH-UI-3b D3). */
 const KHOA_VANG_LAI = [KHOA_GIO, KHOA_GIA_HAN];
 const kho = () => localStorage;
