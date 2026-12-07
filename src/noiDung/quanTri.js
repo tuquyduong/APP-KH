@@ -92,7 +92,7 @@ const CHU = {
   bo: 'Bỏ',
   oMan: 'Chỗ này ở màn: {man}',
   // Ô trống chỉ hiện ở Chế độ sửa (KH-GT-MON-1 → KH-HD-42: mọi thông tin món nhập ở POS) — khách không thấy
-  moTaTrong: 'Mô tả, thành phần, công dụng, giới thiệu, video: chưa có — nhập ở POS › Kho › Thiết lập › Món & công thức › (món) › Thông tin cho khách (App)',
+  moTaTrong: 'Mô tả, thành phần, công dụng, giới thiệu, video: chưa có — nhập ở POS › Kho › Thiết lập › Món & công thức › (món) › Mô tả hiển thị trên web',
   ghiChu: 'Ghi chú cho bản mới (không bắt buộc)',
   ghiChuDai: 'Ghi chú dài quá {toiDa} ký tự',
   capNhatBan: 'Cập nhật toàn bộ ({so}) · bản {ban}',

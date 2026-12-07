@@ -64,7 +64,7 @@ export const MENU = [
   cT('mon.nghe', 'Trang món: nút đọc to mô tả (chỉ món có mô tả, máy có giọng đọc; ẩn khi Chế độ sửa)', '🔊 Nghe giới thiệu'),
   { khoa: 'hien.mon.nghe', man: 'Trang món', ten: 'Hiện khối: nút "Nghe giới thiệu" ở Trang món', loai: 'battat', macDinh: true },
   kT('video.gia', 'Lớp phủ video món: giá cạnh tên món (cùng giá khách thấy ở Trang món)', 'pos', 'POS › Món (Cài đặt › Sản phẩm), giá hạng và Giờ vàng'),
-  kT('mon.thongTin', 'Ảnh, mô tả, công dụng, thành phần, nhu cầu, thể chất, giới thiệu dài, video YouTube của món', 'pos', 'POS › Kho › Thiết lập › Món & công thức › (món) › Thông tin cho khách (App)'), // v42 (KH-HD-42): giới thiệu + video chuyển từ /admin (mon.chiTiet) sang POS — chủ quán 07.12 15:51
+  kT('mon.thongTin', 'Ảnh, mô tả, công dụng, thành phần, nhu cầu, thể chất, giới thiệu dài, video YouTube của món', 'pos', 'POS › Kho › Thiết lập › Món & công thức › (món) › Mô tả hiển thị trên web'), // v42 (KH-HD-42): giới thiệu + video chuyển từ /admin (mon.chiTiet) sang POS — chủ quán 07.12 15:51
   cT('mon.ghiChu', 'Trang món: tiêu đề ô ghi chú cho quán (và tên đọc cho máy đọc màn hình)', 'Ghi chú cho quán'),
   cT('mon.ghiChuGoiY', 'Trang món: gợi ý trong ô ghi chú', 'VD: ít ngọt hơn…'),
   cT('mon.soLuong', 'Trang món: nhãn số lượng', 'Số lượng'),
