@@ -65,6 +65,9 @@
 - **04.12 19:30 — POS trả lời thư 04.12 (bản hẹn tên trường, `thiet_ke/trao_doi/TRA_LOI_POS_04122026.md`) → mở lô 2:** KH-GIAO-2 (Sonnet: `AHAMOVE_KHOA_SAI` + dòng "Mã Ahamove −X", phí giao vẫn là phí gốc, KHÔNG hiện mã) · KH-VI-2b (Sonnet: "Trả bằng Quà chào mừng −X" chỉ khi trả bằng tài khoản; bắt đầu sau KH-VI-2) · KH-QUA-1 (Opus, CHỜ DUYỆT KẾ HOẠCH: mua thẻ quà chỉ QR qua luồng đơn nạp, "Thẻ đã mua" + Chia sẻ link `/nhanqua?ma=`, nhập mã ở Ví; khách bấm Nhận mới gửi) · KH-GT-1 (Sonnet: ô "Mã giới thiệu" không bắt buộc ở bước Thông tin, link `/moi?ma=`; mã sai App không báo gì — POS không cho dò mã; mục "Mời bạn bè" chỉ khi `gioi_thieu.bat`) · KH-GOOGLE-1 (Sonnet: thẻ ở Tài khoản theo cửa v29). Cửa chưa vào hợp đồng → `DA_HEN_POS`; POS đổi tên phải báo bằng file. THONG-BAO-1 vẫn gộp tối CN 06 → KH-TB-WEB + KH-TB-1 mở sau đó.
 
 ## 07.12.2026
+- **07.12 21:50 — chủ quán chọn "Đưa cả 3 vào bản nộp đầu"**: bản App iPhone nộp Apple đầu tiên có luôn cầu nối v2 — báo "đơn sẵn sàng" (APNs), nút "Thêm vào Ví Apple",
+  lưu tệp qua bảng Chia sẻ. Thư iPhone `claude/YEU_CAU_APPKH_GUI_IOS_07122026b.md` (hàm 9–14), thư POS `…_POS_07122026g.md` (cờ `the_vi` trong `/toi`). App KH đổi `cau_noi` lên 2
+  CHỈ khi khung v2 có trên TestFlight. Song song: máy KH-HD-43 làm sẵn ảnh nhóm / hạng / gói / quà + thông tin quán (nhánh, gộp khi POS gộp v43).
 - **07.12 21:40 — gộp KH-IOS-WEB-3** (chuyển dữ liệu máy bằng tệp: Tài khoản › "Lưu dữ liệu ra tệp" / "Nhập dữ liệu từ tệp"): trước hẹn gộp SAU khi nộp Apple; chủ quán 21:15 hoãn nộp
   để hoàn thiện → gộp ngay để có trong bản nộp. Thứ tự Tài khoản: … Mật khẩu · 2 dòng dữ liệu tệp · Hỗ trợ · Chính sách · Đăng xuất · Xoá tài khoản.
 - **07.12 21:25 — Hợp đồng POS v42** (KH-HD-42, THONG-TIN-MON-1): giới thiệu dài + link video món đọc từ `/menu` (`gioi_thieu`, `youtube`); mục /admin `mon.chiTiet` BỎ,
