@@ -58,3 +58,8 @@ Chưa có soát độc lập (không khởi chạy được agent phụ) — t�
 `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . origin/main HEAD viec/KH-SUA-TONG-3` → ✓ CỔNG CHẠY ĐẠT (cảnh báo A16 "5 ca trên gốc ≠ 18" là bình thường: trên gốc bài dừng sớm do thiếu hàm). `cong.js tinh` chỉ thiếu dòng HEAD ĐÃ KIỂM (ghi dưới đây).
 
 HEAD ĐÃ KIỂM: 6fd8225
+
+## Chat App KH khi gộp (07.12.2026 08:45, gop-21)
+- Giấy tờ `## Bài thử cũ sửa` (dòng chung): máy đã tự thêm ca thuần đỏ trên gốc vào `thu_KHADMIN1.js` — không cần sửa phiếu.
+- Soát: chat đọc diff `src/` (quanTri.js `dsManDi` / `gioDeDoc`, CheDoSua.jsx, QuanTri.jsx, che_do_sua.css) — ĐẠT; nạp `nd.js` / `dinhDang.js` từ quanTri.js không gây vòng nạp (KHND3a 80/0).
+- Kiểm sau gộp: `KHONG_TRINH_DUYET=1` 112 đạt · 0 hỏng; `vite build` đạt; Chromium riêng: KHSUATONG3 31/0, KHADMIN1 177/0, KHADMIN2 75/0, KHND3a 80/0.

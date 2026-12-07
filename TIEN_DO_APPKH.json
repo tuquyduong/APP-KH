@@ -1,7 +1,7 @@
 {
   "he": "APP-KH",
   "tep_nay_thuoc_ve": "Kho App KH (tuquyduong/APP-KH · Cloudflare · tuquyduong.com) — dat o goc, ngang hang package.json",
-  "phien_ban_so": 111,
+  "phien_ban_so": 112,
   "cap_nhat": "2026-12-07",
   "cach_dung": "Nguon su that duy nhat ve tien do App KH. May khong ghi so: chu quan ghi bang script chat soan (kiem dung phien_ban_so truoc khi ghi). Viec phia POS ghi o TIEN_DO_POS.json kho POS.",
   "viec": [
@@ -1447,12 +1447,13 @@
       "ma": "KH-SUA-TONG-3",
       "loai": "T",
       "model": "Sonnet",
-      "trang_thai": "dang_mo",
+      "trang_thai": "xong",
       "phu_thuoc": [],
       "ngay": "2026-12-07",
       "han": "2026-12-08",
       "ten": "/admin: Di toi man danh dau man can dang nhap khach (chu quan chon a), gio de doc, ten man khong trung (T-05/07/10)",
-      "ghi_chu": "07.12 07:15 chu quan chon (a); may chat mo 07:40 sau khi TB-WEB xong"
+      "ghi_chu": "07.12 07:15 chu quan chon (a); may chat mo 07:40 sau khi TB-WEB xong | gop 07.12 (gop-21)",
+      "ngay_xong": "2026-12-07"
     },
     {
       "ma": "KH-SUA-TONG-1",
@@ -1466,6 +1467,17 @@
       "han": "2026-12-08",
       "ten": "Don / tien ro rang: dong giam o man cho tra, het phien co loi bao, mon vua het o Thanh toan co ly do + nut ve gio, Huy don hoi lai (T-01..T-04) + Menu tu lam moi mon con / het (thu POS 07.12)",
       "ghi_chu": "07.12 gom T-02 vao (cung sua thu_KHTONG1.js); mo sau khi gop KH-SUA-TONG-4; them: the moi thong bao khong hien o don quay (Phat hien KH-TB-WEB)"
+    },
+    {
+      "ma": "KH-THANH-DUOI-1",
+      "loai": "T",
+      "model": "Sonnet",
+      "trang_thai": "dang_mo",
+      "phu_thuoc": [],
+      "ngay": "2026-12-07",
+      "han": "2026-12-08",
+      "ten": "Thanh dieu huong duoi to hon mot chut (bieu tuong +15-20 %, chu +1-2 px, thanh cao hon; man rong khong doi)",
+      "ghi_chu": "07.12 07:58 chu quan (qua thu POS YEU_CAU_POS_GUI_APPKH_07122026b); khac demo vi chu quan yeu cau; may chat mo 08:40"
     }
   ]
 }
