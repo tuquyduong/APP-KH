@@ -8,6 +8,7 @@ import { maYouTube } from '../youTube.js';
 import '../giaoDien/video.css';
 import { nd, ndPhan, ndDau, ndDs, ndAnh } from '../noiDung/nd.js';
 import Chu from '../components/Chu.jsx';
+import { qt } from '../noiDung/quanTri.js';
 import Man, { NutQR } from '../components/Man.jsx';
 import { AnhMon, DongTonCu } from '../components/MonO.jsx';
 import { Ico, En } from '../components/BieuTuong.jsx';
@@ -75,10 +76,11 @@ export default function TrangMon({ mon, lui, moQR, them }) {
           {hop.length > 0 && <div className="benefit-chip tc"><img className="en" src={ndAnh('home.q.anh')} width={16} height={16} alt="" /> <span {...ndDau('mon.hop')}>{nd('mon.hop', { ds: hop.join(', ') })}</span></div>}
         </div>
       )}
-      {moTa && <div className="detail-desc" {...ndDau('mon.thongTin')}>{moTa}</div>}
+      {moTa ? <div className="detail-desc" {...ndDau('mon.thongTin')}>{moTa}</div>
+        : !thanhPhan && !congDung && <div className="detail-desc trong" {...ndDau('mon.thongTin')}><span className="desc-wait">{qt('moTaTrong')}</span></div>}{/* KH-GT-MON-1: chỗ demo đặt mô tả — chỉ hiện ở Chế độ sửa (CSS .cms-on), khách không thấy */}
       {thanhPhan && <div className="detail-ingr"><Chu k="mon.thanhPhan" as="b" /> <span {...ndDau('mon.thongTin')}>{thanhPhan}</span></div>}
       {congDung && <div className="detail-ingr"><Chu k="mon.congDung" as="b" /> <span {...ndDau('mon.thongTin')}>{congDung}</span></div>}
-      {ct && <div className="mon-gt" {...ndDau('mon.chiTiet')}>{gt}</div>}{/* rỗng vẫn vẽ: ở Chế độ sửa là chỗ bấm ✎ sửa link video (nút ▶ ẩn khi sửa) */}
+      <div className={`mon-gt${gt ? '' : ' trong'}`} {...ndDau('mon.chiTiet')} data-nd-loc={mon.ma}>{gt || <span className="desc-wait">{qt('gioiThieuTrong')}</span>}</div>{/* KH-GT-MON-1: luôn vẽ; trống → chỉ hiện ở Chế độ sửa (✎ mở đúng dòng món này) */}
       {them && (
         <>
           {tops.length > 0 && (

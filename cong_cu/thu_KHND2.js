@@ -273,9 +273,12 @@ async function trinhDuyet(pw) {
   }
   them('mon-thieu', { gio: [] }, async ({ t, S }) => {
     await vaoMon(t, 'Trà Lục Bảo');
-    k('A1 món POS thiếu mọi thông tin (mã nhu cầu lạ, mô tả chỉ dấu cách) → không mô tả, không thành phần / công dụng, không chip', (await t.locator('.detail-desc, .detail-ingr, .benefit-row').count()) === 0);
+    k('A1 món POS thiếu mọi thông tin (mã nhu cầu lạ, mô tả chỉ dấu cách) → khách KHÔNG THẤY mô tả, thành phần / công dụng, chip (ô trống chỉ hiện ở Chế độ sửa — KH-GT-MON-1)', (await t.locator('.detail-desc:visible, .detail-ingr:visible, .benefit-row:visible').count()) === 0);
     k('A1 không chữ mẫu khi POS thiếu ("đang cập nhật", "chưa có")', !/đang cập nhật|chưa có, chạm/.test(await chu(t, '#detail')));
-    k('A3 món không có dòng giới thiệu → không vẽ gì thêm', (await t.locator('.mon-gt, .v-play').count()) === 0);
+    k('A3 món không có dòng giới thiệu → khách không thấy gì thêm (ô .mon-gt.trong ẩn ngoài Chế độ sửa — KH-GT-MON-1)', (await t.locator('.mon-gt:visible, .v-play').count()) === 0 && (await t.locator('.mon-gt.trong').count()) === 1);
+    await t.evaluate(() => document.querySelector('.phone').classList.add('cms-on'));
+    k('A3 Chế độ sửa (cms-on): ô Giới thiệu trống HIỆN, gắn data-nd="mon.chiTiet" + data-nd-loc = mã món (KH-GT-MON-1)', (await t.locator('.mon-gt.trong:visible[data-nd="mon.chiTiet"][data-nd-loc]').count()) === 1 && (await t.locator('.detail-desc.trong:visible').count()) === 1);
+    await t.evaluate(() => document.querySelector('.phone').classList.remove('cms-on'));
     await vaoMon(t, 'Cà Phê Đen');
     k('A4 link sai dạng → giới thiệu vẫn hiện, KHÔNG vẽ video', (await t.locator('.mon-gt').count()) === 1 && (await t.locator('.v-play').count()) === 0);
     k('A4 không lời gọi YouTube nào', S.yt.length === 0, J(S.yt));

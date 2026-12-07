@@ -120,7 +120,7 @@ function lyDo(m, v) {
 }
 
 /** Bảng sửa một mục. `nhap` = nháp trên máy chủ của khoá này (nếu có); `khiGo(v)` = xem trước trên trang; `khiDaLuu()` = tải lại nháp. */
-export default function CheDoSuaBang({ m, nhap, soBan, coSua, canhBao, khiGo, khiDaLuu, bao, dong }) {
+export default function CheDoSuaBang({ m, nhap, soBan, coSua, canhBao, khiGo, khiDaLuu, bao, dong, loc = '' }) {
   const [v, datV] = useState(() => sao(nhap && hopLe(m, nhap.gia_tri) ? nhap.gia_tri : giaTriChay(m))); // nháp sai dạng (danh mục đổi loại…) → không vỡ bảng
   const [dang, datDang] = useState(false);
   const doi = (x) => { datV(x); khiGo(x); };
@@ -152,11 +152,16 @@ export default function CheDoSuaBang({ m, nhap, soBan, coSua, canhBao, khiGo, kh
     o = <label className="cs-bat"><input type="checkbox" checked={v !== false} onChange={(e) => doi(e.target.checked)} /> {v !== false ? qt('hien') : qt('an')}</label>;
   } else if (m.loai === 'danhsach') {
     const kc = m.khoaCauTruc || [];
-    const doiDong = (i, t, x) => doi(v.map((d, j) => (j === i ? { ...d, [t]: x } : d)));
+    const tl = m.truongLoc && loc ? m.truongLoc : ''; // KH-GT-MON-1: mở từ ✎ của một món → chỉ dòng của món đó (chưa có → dòng mới, mã tự điền)
+    const dongTrong = () => ({ ...Object.fromEntries(Object.keys(m.truong).map((t) => [t, ''])), [tl]: loc });
+    const chiSo = tl ? v.map((d, i) => (d && d[tl] === loc ? i : -1)).filter((i) => i >= 0) : v.map((_, i) => i);
+    const doiDong = (i, t, x) => (i >= v.length ? doi([...v, { ...dongTrong(), [t]: x }]) : doi(v.map((d, j) => (j === i ? { ...d, [t]: x } : d))));
     const doiCho = (i, j) => { const a = v.slice(); [a[i], a[j]] = [a[j], a[i]]; doi(a); };
+    const hien = tl && !chiSo.length ? [[dongTrong(), v.length]] : chiSo.map((i) => [v[i], i]);
     o = (
       <div>
-        {v.map((d, i) => (
+        {tl && <div className="cs-hint">{qt('chiMon', { ma: loc })}</div>}
+        {hien.map(([d, i]) => (
           <div className="cs-dong" key={i}>
             {Object.keys(m.truong).map((t) => (
               <div key={t}>
@@ -165,10 +170,10 @@ export default function CheDoSuaBang({ m, nhap, soBan, coSua, canhBao, khiGo, kh
                   ? <ChonAnh v={d[t]} tiLe={m.tiLe || '1:1'} doi={(x) => doiDong(i, t, x)} bao={bao} nho />
                   : m.truong[t] === 'doan' && !kc.includes(t)
                     ? <textarea className="cs-ta" rows={4} value={d[t] ?? ''} onChange={(e) => doiDong(i, t, e.target.value)} aria-label={t} />
-                    : <input className="cs-in" value={d[t] ?? ''} readOnly={kc.includes(t)} onChange={(e) => doiDong(i, t, e.target.value)} aria-label={t} />}
+                    : <input className="cs-in" value={d[t] ?? ''} readOnly={kc.includes(t) || t === tl} onChange={(e) => doiDong(i, t, e.target.value)} aria-label={t} />}
               </div>
             ))}
-            {!kc.length && (
+            {!kc.length && !tl && (
               <div className="cs-go">
                 <button type="button" disabled={i === 0} onClick={() => doiCho(i, i - 1)} aria-label={qt('len')}>{qt('len')}</button>
                 <button type="button" disabled={i === v.length - 1} onClick={() => doiCho(i, i + 1)} aria-label={qt('xuong')}>{qt('xuong')}</button>
@@ -177,7 +182,7 @@ export default function CheDoSuaBang({ m, nhap, soBan, coSua, canhBao, khiGo, kh
             )}
           </div>
         ))}
-        {!kc.length && <button type="button" className="cs-undo" onClick={() => doi([...v, Object.fromEntries(Object.keys(m.truong).map((t) => [t, '']))])}>{qt('themDong')}</button>}
+        {!kc.length && !tl && <button type="button" className="cs-undo" onClick={() => doi([...v, Object.fromEntries(Object.keys(m.truong).map((t) => [t, '']))])}>{qt('themDong')}</button>}
       </div>
     );
   }

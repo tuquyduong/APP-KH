@@ -1,7 +1,7 @@
 // Đọc nội dung App KH — MỘT chỗ (CLAUDE.md §11). Màn hình chỉ lấy chữ / ảnh / nút / danh sách / bật tắt qua các hàm ở đây và gắn `ndDau(khoa)`.
 // Thứ tự lấy: (Chế độ sửa) lớp nháp → bản đã cập nhật (datBanNoiDung — khoNoiDung.js tải từ kho /api/nd) → `macDinh` trong danh mục. Giá trị hỏng → `macDinh` (một chữ hỏng không làm hỏng màn).
 //
-// Khuôn mục (src/noiDung/nd/<nhóm>.js): { khoa, man, ten, loai, macDinh, toiDa?, bien?, goiY?, truong?, khoaCauTruc?, tiLe? }
+// Khuôn mục (src/noiDung/nd/<nhóm>.js): { khoa, man, ten, loai, macDinh, toiDa?, bien?, goiY?, truong?, khoaCauTruc?, truongLoc?, tiLe? }
 //   loai: chu (một dòng) · doan (nhiều dòng, "\n" = xuống dòng) · anh (đường dẫn, kèm tiLe) · nut ({ chu, dich } — dich thuộc DICH)
 //         · danhsach (mảng đối tượng; `truong` khai mọi trường; `khoaCauTruc` = trường máy cần, không cho sửa) · battat (ẩn / hiện khối)
 //   bien: tên chỗ điền {…} trong chữ — bản cập nhật phải giữ đủ.
@@ -74,6 +74,7 @@ export function kiemDanhMuc(ds) {
       const la = laDoiTuong(m.truong) && Array.isArray(m.macDinh) ? [...new Set(m.macDinh.flatMap((x) => Object.keys(x)))].filter((x) => !(x in m.truong)) : [];
       if (!laDoiTuong(m.truong)) bao('danhsach thiếu truong'); else if (la.length) bao(`danhsach có trường không khai: ${la}`);
       if ((m.khoaCauTruc || []).some((x) => !laDoiTuong(m.truong) || !(x in m.truong))) bao('khoaCauTruc có trường không khai');
+      if (m.truongLoc && !(laDoiTuong(m.truong) && m.truongLoc in m.truong)) bao('truongLoc không có trong truong'); // KH-GT-MON-1: ✎ ở màn mở đúng dòng của chỗ đó (data-nd-loc)
     }
     if (!loi.some((x) => x.startsWith(t)) && !hopLe(m, m.macDinh)) bao(`macDinh sai loại ${m.loai}`);
   }

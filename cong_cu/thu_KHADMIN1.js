@@ -822,6 +822,29 @@ async function trinhDuyet(pw) {
     k('D4 tắt sửa khi nháp còn đang tải → lời trả muộn KHÔNG bật lại lớp nháp (trang không hiện nháp)', (await chu(t, '[data-nd="today.k"]')) !== 'NHÁP TRẢ MUỘN' && (await t.locator('.cms-bar').count()) === 0, await chu(t, '[data-nd="today.k"]'));
   });
   K.treNhap = 0; K.nhap.delete('today.k');
+  // ---- KH-GT-MON-1 (chủ quán 07.12 15:21): Trang món luôn có ô Giới thiệu ở Chế độ sửa; ✎ mở ĐÚNG dòng món đó, mã tự điền, dòng món khác giữ nguyên ----
+  K.nhap.set('mon.chiTiet', { khoa: 'mon.chiTiet', gia_tri: [{ ma_mon: 'XYZ', gioi_thieu: 'Món khác', youtube: '' }], nguoi: { ten_dang_nhap: 'linh', ten_hien: 'Chủ quán Linh' }, luc: '2026-10-30T20:00:00', ban_goc: K.dangChay });
+  await may('gioi-thieu-mon', { dn: false, ve: { ve: [...K.ve.entries()].find(([, a]) => a === 'linh')[0], het_han: '', quyen: ['nd_xem', 'nd_sua', 'nd_cap_nhat'], nguoi: { ten_dang_nhap: 'linh', ten_hien: 'Chủ quán Linh' } }, sua: true }, async ({ t }) => {
+    await t.goto(URL0 + '/mon/tra-luc-bao'); await t.locator('.cms-bar').waitFor(); await t.locator('#detail').waitFor();
+    k('GT1 món chưa có mô tả / giới thiệu: Chế độ sửa hiện 2 ô trống (chữ .desc-wait của demo) ở chỗ demo đặt mô tả', await doi(t, async () => (await t.locator('.detail-desc.trong:visible').count()) === 1 && (await t.locator('.mon-gt.trong:visible').count()) === 1)
+      && (await chu(t, '.detail-desc.trong')) === QT.qt('moTaTrong') && (await chu(t, '.mon-gt.trong')) === QT.qt('gioiThieuTrong'));
+    k('GT1 ô mô tả là 🔒 (POS), ô giới thiệu có ✎ mang mã món (data-but-loc="TLB")', await hienBut(t, 'mon.chiTiet') && (await t.locator('.cms-lop .cms-pen[data-but="mon.chiTiet"][data-but-loc="TLB"]').count()) === 1
+      && (await t.locator('.cms-lop .cms-pen.khoa[data-but="mon.thongTin"]').count()) >= 1);
+    await anh(t, '390_mon_gioi_thieu_trong');
+    await moBut(t, 'mon.chiTiet');
+    const B = '[data-bang-sua="mon.chiTiet"]';
+    k('GT2 bảng chỉ MỘT dòng (của món này, dòng XYZ không hiện), mã món tự điền + khoá, không nút Thêm dòng / Lên / Xuống', (await t.locator(`${B} .cs-dong`).count()) === 1
+      && (await t.locator(`${B} input[aria-label="ma_mon"]`).inputValue()) === 'TLB' && (await t.locator(`${B} input[aria-label="ma_mon"]`).getAttribute('readonly')) !== null
+      && (await t.locator(`${B} button:has-text("${QT.qt('themDong')}")`).count()) === 0 && (await t.locator(`${B} .cs-go`).count()) === 0
+      && (await chu(t, B)).includes(QT.qt('chiMon', { ma: 'TLB' })));
+    await t.locator(`${B} textarea[aria-label="gioi_thieu"]`).fill('Trà thơm, dịu.');
+    k('GT2 gõ tới đâu Trang món đổi tới đó', await doi(t, async () => (await chu(t, '.mon-gt')) === 'Trà thơm, dịu.' && (await t.locator('.mon-gt.trong').count()) === 0));
+    await anh(t, '390_mon_gioi_thieu_bang');
+    await t.click(`${B} .cs-next`);
+    k('GT3 Lưu → PUT /nhap mon.chiTiet = dòng XYZ giữ nguyên + dòng mới { ma_mon: "TLB", gioi_thieu, youtube: "" }', await doi(t, async () => goiKho('PUT', '/nhap').some((g) => g.than.khoa === 'mon.chiTiet'
+      && JSON.stringify(g.than.gia_tri) === JSON.stringify([{ ma_mon: 'XYZ', gioi_thieu: 'Món khác', youtube: '' }, { ma_mon: 'TLB', gioi_thieu: 'Trà thơm, dịu.', youtube: '' }]))));
+  });
+  K.nhap.delete('mon.chiTiet');
   await may('tiep-ra-ngoai', { dn: false }, async ({ t }) => {
     for (const tiep of ['//evil.test/x', 'https://evil.test/', '/\\evil.test']) {
       await t.goto(URL0 + '/admin?tiep=' + encodeURIComponent(tiep)); await t.locator('#qt-dang-nhap').waitFor();
