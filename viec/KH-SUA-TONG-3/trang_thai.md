@@ -53,3 +53,8 @@ Chưa có soát độc lập (không khởi chạy được agent phụ) — t�
 
 ## Câu hỏi
 - Không còn câu hỏi chặn. Ghi chú giấy tờ: dòng `## Bài thử cũ sửa` của phiếu không đúng dạng "- <tệp> — <lý do>" nên cổng không miễn A11; máy xử lý bằng cách thêm vào `thu_KHADMIN1.js` MỘT ca phần 1 (không cần Chromium) "T-07 chữ Người khác vừa lưu hiện giờ dễ đọc" — ĐỎ trên gốc, xanh sau vá (88 ca ở cổng). Hai ca Chromium D3 / B3 đã đổi chuỗi giờ (đỏ trên gốc 174 đạt · 2 hỏng; xanh sau vá 177 đạt · 0 hỏng).
+
+## Cổng (mốc origin/main = 9e32966)
+`KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . origin/main HEAD viec/KH-SUA-TONG-3` → ✓ CỔNG CHẠY ĐẠT (cảnh báo A16 "5 ca trên gốc ≠ 18" là bình thường: trên gốc bài dừng sớm do thiếu hàm). `cong.js tinh` chỉ thiếu dòng HEAD ĐÃ KIỂM (ghi dưới đây).
+
+HEAD ĐÃ KIỂM: 6fd8225
