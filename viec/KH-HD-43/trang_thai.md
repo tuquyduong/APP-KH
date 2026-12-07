@@ -52,7 +52,7 @@
 - `npm test` phần tĩnh (KHONG_TRINH_DUYET=1): **119 đạt · 0 hỏng**; `--day-du` (dựng + dist): **122 đạt · 0 hỏng**; `npm run build` xanh.
 - Cả 95 bài `cong_cu/thu_*.js` CÓ Chromium (máy làm việc): xanh hết (10 bài đỏ ở lượt song song đầu: 8 do bản giả lienHe.js / danh sách cửa / số mục Hỗ trợ → đã sửa bài cũ, 2 bài nhạy máy bận → chạy lại một mình xanh).
 - So ảnh K5: `so_anh/truoc_*` ↔ `so_anh/sau_*` (POS v42) 28/30 cặp 0 điểm ảnh lệch; 2 cặp 430 lệch 81 / 19 điểm ở hiệu ứng dải quảng cáo (không thuộc việc). Ảnh mới có ảnh POS: `so_anh/moi_*`. `doi_chieu_demo.md`.
-- Cổng `tinh` (mốc 9901cfa8): ✗ A7 ×3 (Câu hỏi 1) + ✗ A19 (trước khi ghi dòng HEAD ĐÃ KIỂM). Cổng `chay`: xem mục dưới.
+- Cổng: xem mục "Cổng" cuối tệp.
 
 ## Nghiệm thu
 - A1 ĐẠT — ô nhóm + tiêu đề + thanh thu nhỏ dùng `nhom_ds[].anh` qua MỘT hàm (`duongAnhMon` → `anhNhomPos`, `AnhPos` ở MonO.jsx, AnhMon đi qua AnhPos); null / sai dạng / 404 → biểu tượng cũ; thứ tự `nhom_thu_tu` thắng, `nhom_ds[].thu_tu` chỉ khi món thiếu.
@@ -89,3 +89,14 @@
 3. **Phiếu "(máy ghi nếu cần)" ở `## Bài thử cũ sửa` mâu thuẫn với cổng A7** (chỉ commit "PHIEU: <MÃ>" được sửa phiếu) — máy ghi rồi phải trả lại, để lại hai commit đỏ A7. NGUYÊN TẮC (đề xuất cho chat soạn phiếu):
    máy KHÔNG BAO GIỜ sửa phiếu kể cả khi phiếu mời; ghi nội dung đề nghị vào `## Câu hỏi` của trang_thai.md. Mẫu phiếu nên bỏ chữ "(máy ghi nếu cần)".
 4. Chạy cả bộ bài Chromium song song 2 luồng trên máy 2 nhân làm 2 bài nhạy thời gian đỏ giả — chạy lại một mình trước khi kết luận. BỎ.
+
+## Cổng (mốc 9901cfa8, HEAD 80b1c4a9, cây sạch)
+- `node tu_chay/cong.js tinh . 9901cfa8 HEAD viec/KH-HD-43`: ✗ [A7] ×3 — phiếu đổi ở commit 3073b9d, 6aca226 (máy ghi rồi trả lại) và d5b6211 (commit phiếu của chat, tiêu đề "PHIEU KH-HD-43" thiếu ":") → Câu hỏi 1. (✗ [A19] trước khi ghi dòng dưới.)
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 9901cfa8 HEAD viec/KH-HD-43` (đúng cách GitHub chạy): A13 (`npm test`, `--day-du`) ĐẠT, A16 ĐẠT; còn
+  ✗ [A11] bài thử `cong_cu/thu_KHADMIN2.js` XANH trên code gốc — bài thử vô giá trị (K3), phải đỏ trước khi vá
+  ✗ [A11] bài thử `cong_cu/thu_KHIOSWEB2.js` XANH trên code gốc — bài thử vô giá trị (K3), phải đỏ trước khi vá
+  ✗ [A11] bài thử `cong_cu/thu_KHMUA1b.js` XANH trên code gốc — bài thử vô giá trị (K3), phải đỏ trước khi vá
+  ✗ [A11] bài thử `cong_cu/thu_KHUI3d.js` XANH trên code gốc — bài thử vô giá trị (K3), phải đỏ trước khi vá
+  ✗ CỔNG ĐỎ (CHẠY) — 4 lý do
+  → cả 4 hết khi phiếu có `## Bài thử cũ sửa` (Câu hỏi 1, nội dung dán sẵn). (Chạy `chay` CÓ Chromium ở máy làm việc thì A16 lệch số ca — đúng như CLAUDE.md §9, SỐ CA ghi theo KHONG_TRINH_DUYET=1.)
+HEAD ĐÃ KIỂM: 80b1c4a9
