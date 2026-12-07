@@ -135,7 +135,7 @@ export const DON_HANG = [
   dh('dh.datLai', 'Nút đặt lại đơn cũ', 'Đặt lại'),
   dh('dh.xemThem', 'Nút xem thêm', 'Xem thêm'),
   dh('dh.huy.hoan', 'Lịch sử đơn: dòng nhỏ đơn quán huỷ đã hoàn ({so} = số tiền)', 'Đã hoàn {so}', bien('so')),
-  dh('dh.nhan.huy', 'Nhãn đơn: đã hủy', 'Đã hủy'),
+  dh('dh.nhan.huy', 'Nhãn đơn: đã huỷ', 'Đã huỷ'),
   dh('dh.nhan.cho', 'Nhãn đơn: chờ thanh toán', 'Chờ thanh toán'),
   dh('dh.nhan.tra', 'Nhãn đơn: đã thanh toán', 'Đã thanh toán'),
   dh('dh.ct.tieuDe', 'Tên màn Chi tiết đơn ({so} = số đơn)', 'Đơn {so}', bien('so')),

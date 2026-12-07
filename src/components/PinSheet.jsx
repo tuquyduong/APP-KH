@@ -37,8 +37,9 @@ export default function PinSheet({ dong, gui, khoaTieuDe, tren, dau: khoiDau, do
       if (/^\d$/.test(e.key)) nhan(e.key); else if (e.key === 'Backspace') xoa(); else if (e.key === 'Escape') dongNeuRanh();
       else if (e.key === 'Enter') { e.preventDefault(); if (xong) dong(); else xacNhan(); } // màn "Đã lưu": Enter = Xong, không gửi PIN lần hai // không để Enter bấm hộ nút số đang được chạm
     };
-    window.addEventListener('keydown', phim);
-    return () => window.removeEventListener('keydown', phim);
+    // Pha BẮT (true): dòng phía sau bảng (bam()) chặn Enter nổi lên window → ở pha nổi bảng không nghe được (KH-SUA-TONG-4, T-11)
+    window.addEventListener('keydown', phim, true);
+    return () => window.removeEventListener('keydown', phim, true);
   });
 
   function xacNhan() {

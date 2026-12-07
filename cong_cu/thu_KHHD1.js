@@ -143,7 +143,7 @@ async function trinhDuyet(pw) {
     const { t, ctx, loiTrang } = await mo(360, 'HUY0001');
     const dau = await t.locator('#orderdetail .order-card > *').nth(1).evaluate((e) => e.className + '|' + e.textContent).catch(() => '');
     k('B1 đơn huỷ: cảnh báo ĐƠN ĐÃ HUỶ ở trên cùng (ngay sau dòng đầu thẻ), khuôn nt-state', /^nt-state\|.*ĐƠN ĐÃ HUỶ/.test(dau), dau);
-    k('B3 đơn huỷ: nhãn "Đã hủy" giữ', /Đã hủy/.test(await t.locator('#orderdetail .order-status').innerText()));
+    k('B3 đơn huỷ: nhãn "Đã huỷ" giữ', /Đã huỷ/.test(await t.locator('#orderdetail .order-status').innerText()));
     await chup(t, '2_don_huy', 360);
     k('đơn huỷ: không lỗi JS', loiTrang.length === 0, loiTrang[0]);
     await ctx.close();

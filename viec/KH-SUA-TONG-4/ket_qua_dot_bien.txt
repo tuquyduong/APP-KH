@@ -1,0 +1,12 @@
+✓ ĐỐI CHỨNG XANH (cổng)  (6 đạt · 0 hỏng)
+✓ ĐỐI CHỨNG XANH (Chromium)  (26 đạt · 0 hỏng)
+✓ BẮT Ở CỔNG         BV-T06-BO-VA-CUNG-CUOI  (5 đạt · 1 hỏng)
+✓ BẮT Ở CỔNG         VS-T06-CUNG-THIEU-Y  (5 đạt · 1 hỏng)
+✓ BẮT Ở CỔNG         BV-T08-DA-HUY-NHAN  (4 đạt · 2 hỏng)
+✓ BẮT Ở CỔNG         VS-T08-HUY-O-MO-TA  (5 đạt · 1 hỏng)
+✓ CHỈ BẮT Ở CHROMIUM BV-T11-PHA-NOI  (23 đạt · 3 hỏng)
+✓ CHỈ BẮT Ở CHROMIUM VS-T11-ENTER-KHONG-XAC-NHAN  (23 đạt · 3 hỏng)
+✓ BẮT Ở CỔNG         BV-T12-GOI-Y-CO-16  (5 đạt · 1 hỏng)
+✓ BẮT Ở CỔNG         VS-T12-GOI-Y-CO-14  (5 đạt · 1 hỏng)
+✓ BẮT Ở CỔNG         BV-T12-NUT-LE-20  (5 đạt · 1 hỏng)
+BẮT Ở CỔNG 7 · CHỈ BẮT Ở CHROMIUM 2 · SÓT 0
