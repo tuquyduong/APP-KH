@@ -198,6 +198,7 @@ const HEX = 'a'.repeat(64);
       && ['/admin', '/admin/lichsu', '/admin/kiemkhop'].every((p) => r(p).quanTri === true && r(p).tab === null && r(p).chuan === p), JSON.stringify(r('/admin')));
     k('C1 /Admin/ và /admin/<lạ> → /admin', r('/Admin/').chuan === '/admin' && r('/admin/xyz').trang === 'quantri' && r('/admin/xyz').chuan === '/admin');
     k('C1 trang khách KHÔNG có cờ quanTri', !r('/trangchu').quanTri && !r('/menu').quanTri);
+    { const QTR = await nap('src/noiDung/quanTri.js'); k('T-07 (KH-SUA-TONG-3) chữ "Người khác vừa lưu … lúc {luc}" hiện giờ dễ đọc, không giờ máy', !!QTR.qt && QTR.qt('nguoiKhacLuu', { luc: '2026-10-30T20:59:00', nguoi: 'lan' }) === 'Người khác vừa lưu chỗ này lúc 20:59 30/10/2026 (lan)', QTR.loiNap); }
     k('C1 /kiemkhop công khai đã đóng → Trang chủ', r('/kiemkhop').trang === 'trangchu' && r('/kiemkhop').chuan === '/trangchu' && r('/KiemKhop/').chuan === '/trangchu');
     k('C1 đăng nhập KHÁCH không quay về trang quản trị (tiepHopLe)', D.tiepHopLe('/admin') === '' && D.tiepHopLe('/admin/lichsu') === '' && D.tiepHopLe('/uudai') === '/uudai');
     k('C1 DS_MAN (Đi tới màn) có màn khách, không có màn quản trị / giữ chỗ', Array.isArray(D.DS_MAN) && D.DS_MAN.some((e) => e.trang === 'menu') && !D.DS_MAN.some((e) => e.quanTri || e.giuCho));
