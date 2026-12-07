@@ -9,10 +9,11 @@ export const HOI_HUY = { hoi: 'hh.hoi', khong: 'hh.khong', co: 'hh.co', aria: 'h
  */
 export default function HoiXoa({ tieu, lap, xoa, huy, loai, khoa: bo }) {
   const k = bo || { hoi: lap ? 'hx.lap' : 'hx.thuong', khong: 'hx.huy', co: 'hx.xoa', aria: 'hx.aria' };
+  const dauKhong = bo ? ndDau(bo.khong) : ndDau('hx.huy'); // khoá mặc định viết thẳng (bài thu_KHND3d dò data-nd của từng khoá hx.*)
   return (
     <div className="hoi-xoa" role="alertdialog" aria-label={nd(k.aria)}>
       <div {...ndDau(k.hoi)}>{nd(k.hoi, { tieu, loai: loai ?? nd('hx.loaiViec') })}</div>
-      <div className="bn-cuoi"><button type="button" className="bn-phu" onClick={huy} {...ndDau(k.khong)}>{nd(k.khong)}</button><button type="button" className="bn-phu bn-xoa" onClick={xoa} {...ndDau(k.co)}>{nd(k.co)}</button></div>
+      <div className="bn-cuoi"><button type="button" className="bn-phu" onClick={huy} {...dauKhong}>{nd(k.khong)}</button><button type="button" className="bn-phu bn-xoa" onClick={xoa} {...ndDau(k.co)}>{nd(k.co)}</button></div>
     </div>
   );
 }
