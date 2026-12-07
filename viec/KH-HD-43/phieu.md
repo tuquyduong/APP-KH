@@ -63,7 +63,7 @@
 ## Bài thử cũ sửa
 - cong_cu/thu_KHDOI1.js — K8: DA_HEN_POS rỗng lại (GET /quan vào hợp đồng v43 khi chat gộp); ca K8d dựng bản lỗi bằng 'GET /quan' (đã có trong hợp đồng → K8d phải đỏ)
 - cong_cu/thu_KHQUA1.js — A1: DA_HEN_POS rỗng (GET /quan vào v43)
-- cong_cu/thu_KHMUA1b.js — A2: mục canTuPos `moi` trên GET /menu thêm việc POS 'ANH-APP-1' (A6); bản giả lienHe.js của máy dựng chung thêm napQuan / dungQuan / tuPos (A5) — thiếu thì esbuild không dựng được App
+- cong_cu/thu_KHMUA1b.js — bản giả lienHe.js của máy dựng chung thêm napQuan / dungQuan / tuPos (A5) — thiếu thì esbuild không dựng được App
 - cong_cu/thu_KHIOSWEB2.js — bản giả lienHe.js thêm napQuan / dungQuan / tuPos (A5) — thiếu thì không dựng được App
 - cong_cu/thu_KHUI3d.js — B4: danh sách cửa App gọi khi mở Ưu đãi thêm '/quan' (A5: đọc thông tin quán khi mở App)
 - cong_cu/thu_KHADMIN2.js — A2: nhóm "Hỗ trợ" có thêm mục khoá ht.pos (A5/A7) → 11 mục thay vì 10
