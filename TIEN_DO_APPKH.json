@@ -1564,6 +1564,18 @@
       "ngay_xong": "2026-12-07",
       "ten": "Mo ta 2 dong tren the mon Menu (Mau A) + nut video tren the + nut Nghe gioi thieu",
       "ghi_chu": "chu quan chon Mau A 17:15; chat tu lam (gop-31); bai thu_KHTHEMON1 32 dat; linkVideoMon doi sang mon.youtube khi POS v42"
+    },
+    {
+      "ma": "KH-HD-41",
+      "loai": "Th",
+      "model": "chat",
+      "trang_thai": "xong",
+      "phu_thuoc": [],
+      "ngay": "2026-12-07",
+      "han": "2026-12-07",
+      "ngay_xong": "2026-12-07",
+      "ten": "Chep hop dong POS v41 (WALLET-1: GET /the-vi .pkpass)",
+      "ghi_chu": "07.12 18:10 chat tu lam (gop-33); App web chua goi /the-vi (nut Vi chi o App iPhone); THE_VI_CHUA_CAI vao danh sach App tu xu ly; POS gia 404"
     }
   ]
 }
