@@ -29,4 +29,4 @@ Phần 2 — App thật trong Chromium
 8 đạt · 14 hỏng
 
 # Đã vá, có Chromium: 22 đạt · 0 hỏng. Đã vá, KHONG_TRINH_DUYET=1: 9 đạt · 0 hỏng.
-SỐ CA thu_KHSUANHO3: 9
+SỐ CA cong_cu/thu_KHSUANHO3.js: 9
