@@ -1,0 +1,25 @@
+KH-TN-3 — bằng chứng ĐỎ trên code gốc (commit 2cd0b39 PHIEU: KH-TN-3, chưa sửa src/), bài thử cong_cu/thu_KHTN3.js
+
+== Gốc (bài thử chép vào bản kiểm xuất của 2cd0b39), KHONG_TRINH_DUYET=1 — đúng cách cổng GitHub chạy ==
+  (không dựng được KhoiGoiYMon.jsx: tệp chưa có → các ca khối Trang chủ không chạy được, bị bỏ khỏi số đếm)
+  ✗ A1 mục "goiY.mon" có thật: loại danhsach, trường { ma }, mặc định rỗng, nhóm "Gợi ý món"
+  ✗ A3 công tắc hien.home.goiY (Trang chủ) và hien.tnk.goiYChung (màn kết quả)
+  ✗ A4 chữ mới là mục sửa được (tiêu đề kết quả / Trang chủ, "Quán giới thiệu")
+  ✗ A4 tới được ở /admin: nhóm "Gợi ý món" gắn cho trangchu và tracnghiemketqua
+  ✗ A4 mọi mục mới thuộc nhóm đã gắn
+  ✗ A2 phanGoiYChung có thật; ✗ A3 kieuGoiYHomNay có thật
+  ✗ A2 Dưới 80%: có khối "Món quán gợi ý cho bạn" + ba nút + món phần đầu + data-nd
+  ✗ A2 chưa trả lời câu %: cũng có khối
+  ✗ A2 chỉ phần Bán chạy có món → vẫn có khối, không nút "Quán giới thiệu"
+  ✗ A2 phần Ưu đãi lấy giá hạng POS → khối đứng bằng Ưu đãi
+  ✗ A3 component KhoiGoiYMon.jsx có thật
+  ✗ A3 Trang chủ: khối đặt sau hàng Giờ vàng / Trắc nghiệm, trước "Chăm sóc theo nhu cầu"
+  ✗ A3 khối đọc kết quả qua klLuu; ✗ K4 dùng lại MonO / hseg / grid2; ✗ K4 không gọi api; ✗ A4 không chữ viết thẳng
+  8 đạt · 17 hỏng
+
+== Sau vá (HEAD), KHONG_TRINH_DUYET=1 ==
+  44 đạt · 0 hỏng
+== Sau vá, có Chromium (máy làm việc) ==
+  60 đạt · 0 hỏng
+
+SỐ CA cong_cu/thu_KHTN3.js: 44
