@@ -32,12 +32,12 @@ const CU = '12 Nguyễn Chí Thanh, Láng Thượng, Đống Đa';
   const DM = Object.fromEntries((IDX.DANH_MUC || []).map((m) => [m.khoa, m]));
 
   // ── A2 ──
-  await thu('A2 boMaCuoi: bỏ mã ở CUỐI + dấu phẩy / khoảng trắng thừa; chữ còn lại giữ nguyên', () => {
-    const a = DC.boMaCuoi(DC_MA), b = DC.boMaCuoi(`12 Ngõ 74/3 Trường Chinh, Khương Đình, Hà Nội ${MA} `), c = DC.boMaCuoi(MA);
-    return [a === '12 Láng Hạ, Phường Láng, Hà Nội' && b === '12 Ngõ 74/3 Trường Chinh, Khương Đình, Hà Nội' && c === '', J([a, b, c])];
+  await thu('A2 boMa: bỏ mã ở CUỐI (dạng cũ) hoặc ĐẦU (dạng mới 07.12) + dấu phẩy / khoảng trắng thừa; chữ còn lại giữ nguyên', () => {
+    const a = DC.boMa(DC_MA), b = DC.boMa(`12 Ngõ 74/3 Trường Chinh, Khương Đình, Hà Nội ${MA} `), c = DC.boMa(MA), e = DC.boMa(`${MA}, 12 Láng Hạ, Phường Láng, Hà Nội`);
+    return [a === '12 Láng Hạ, Phường Láng, Hà Nội' && b === '12 Ngõ 74/3 Trường Chinh, Khương Đình, Hà Nội' && c === '' && e === '12 Láng Hạ, Phường Láng, Hà Nội', J([a, b, c, e])];
   });
-  await thu('A2 boMaCuoi: không mã → nguyên (chỉ cắt khoảng trắng đầu / cuối); mã giữa chuỗi / mã ngắn giữ nguyên; null → ""', () => {
-    const a = DC.boMaCuoi(' 25 Liễu Giai, Hà Nội '), b = DC.boMaCuoi(`x ${MA} y`), c = DC.boMaCuoi('x 7PG7XR+RC'), d = DC.boMaCuoi(null);
+  await thu('A2 boMa: không mã → nguyên (chỉ cắt khoảng trắng đầu / cuối); mã giữa chuỗi / mã ngắn giữ nguyên; null → ""', () => {
+    const a = DC.boMa(' 25 Liễu Giai, Hà Nội '), b = DC.boMa(`x ${MA} y`), c = DC.boMa('x 7PG7XR+RC'), d = DC.boMa(null);
     return [a === '25 Liễu Giai, Hà Nội' && b === `x ${MA} y` && c === 'x 7PG7XR+RC' && d === '', J([a, b, c, d])];
   });
   // ── A1 ──
@@ -66,7 +66,7 @@ const CU = '12 Nguyễn Chí Thanh, Láng Thượng, Đống Đa';
   // ── Đọc nguồn ──
   const don = boChuThich(docTho('src/pages/Don.jsx')), kg = boChuThich(docTho('src/components/KhoiGiao.jsx'));
   k('A1 Don.jsx: cả 2 chỗ gh.ct.giao hiện nhanChip(giao.diaChi), không còn giao.diaChi nguyên chữ', (don.match(/nhanChip\(giao\.diaChi\)/g) || []).length === 2 && !/diaChi: giao\.diaChi/.test(don));
-  k('A2 KhoiGiao.jsx: hộp "Ahamove hiểu là" hiện boMaCuoi(bp.diaChiAhamove)', /boMaCuoi\(bp\.diaChiAhamove\)/.test(kg) && !/<b \{\.\.\.pos\}>\{bp\.diaChiAhamove\}/.test(kg));
+  k('A2 KhoiGiao.jsx: hộp "Ahamove hiểu là" hiện boMa(bp.diaChiAhamove)', /boMa\(bp\.diaChiAhamove\)/.test(kg) && !/<b \{\.\.\.pos\}>\{bp\.diaChiAhamove\}/.test(kg));
   k('A4 KhoiGiao.jsx dùng coTenHuyenCu + ndHien("hien.gh.huyenCu"); không chữ nhắc viết thẳng', /coTenHuyenCu\(/.test(kg) && /hien\.gh\.huyenCu/.test(kg) && !/quận \/ huyện cũ/.test(kg));
 
   console.log('Phần 2 — App thật trong Chromium');

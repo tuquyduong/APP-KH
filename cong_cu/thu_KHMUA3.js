@@ -111,14 +111,24 @@ const CA_OLC = [[20.3700625, 2.7821875, '7FG49QCJ+2V'], [47.0000625, 8.0000625, 
     const a = DC.ghepDiaChi({ duong: ' 12  ngõ 74/3 Trường Chinh ,, ', phuong: P('Khương Đình'), ma: '' });
     return [a === '12 ngõ 74/3 Trường Chinh, Phường Khương Đình, Hà Nội', a];
   });
-  await thu('B3 ghepDiaChi: mã LUÔN ở cuối; không phường → không đoạn phường; xã → "Xã …"', () => {
+  await thu('B3 ghepDiaChi: mã LUÔN ở ĐẦU (chat thử Ahamove 07.12 — mã cuối bị bỏ qua với "ngách … ngõ …"); không phường → không đoạn phường; xã → "Xã …"', () => {
     const a = DC.ghepDiaChi({ duong: '12 ngõ 74/3 Trường Chinh', phuong: P('Khương Đình'), ma: MA }), b = DC.ghepDiaChi({ duong: '25 Liễu Giai', phuong: null, ma: '' }), c = DC.ghepDiaChi({ duong: 'Thôn 3', phuong: P('Phúc Thọ'), ma: MA });
-    return [a === `12 ngõ 74/3 Trường Chinh, Phường Khương Đình, Hà Nội, ${MA}` && b === '25 Liễu Giai, Hà Nội' && c === `Thôn 3, Xã Phúc Thọ, Hà Nội, ${MA}`, J([a, b, c])];
+    return [a === `${MA}, 12 ngõ 74/3 Trường Chinh, Phường Khương Đình, Hà Nội` && b === '25 Liễu Giai, Hà Nội' && c === `${MA}, Thôn 3, Xã Phúc Thọ, Hà Nội`, J([a, b, c])];
   });
   await thu('B3 tổng ≤ 200 ký tự với đường 120 + tên phường dài nhất + mã', () => {
     const dai = [...DL.PHUONG_HN].sort((x, y) => DC.tenDayDu(y).length - DC.tenDayDu(x).length)[0];
     const s = DC.ghepDiaChi({ duong: 'x'.repeat(DC.DUONG_TOI_DA), phuong: dai, ma: MA });
-    return [DC.DUONG_TOI_DA === 120 && s.length <= 200 && s.endsWith(`, ${MA}`), `${s.length} ${DC.tenDayDu(dai)}`];
+    return [DC.DUONG_TOI_DA === 120 && s.length <= 200 && s.startsWith(`${MA}, `), `${s.length} ${DC.tenDayDu(dai)}`];
+  });
+  await thu('B6 tachDiaChi nhận mã ĐẦU (dạng mới) và mã CUỐI (địa chỉ lưu trước 07.12); ghép lại → mã ĐẦU', () => {
+    const moi = DC.tachDiaChi(`${MA}, Số 8 ngách 74/3 ngõ 74 Trường Chinh, Phường Kim Liên, Hà Nội`), cu = DC.tachDiaChi(`Số 8 ngách 74/3 ngõ 74 Trường Chinh, Phường Kim Liên, Hà Nội, ${MA}`);
+    const ok = (t) => t.ma === MA && t.duong === 'Số 8 ngách 74/3 ngõ 74 Trường Chinh' && t.phuong === P('Kim Liên');
+    const lai = DC.ghepDiaChi(cu);
+    return [ok(moi) && ok(cu) && lai === `${MA}, Số 8 ngách 74/3 ngõ 74 Trường Chinh, Phường Kim Liên, Hà Nội`, J([moi.duong, cu.duong, lai])];
+  });
+  await thu('B6 mã ĐẦU chỉ nhận khi đứng riêng (sau là dấu phẩy / khoảng trắng / hết chuỗi); mã ngắn / dính chữ không nhận', () => {
+    const a = DC.tachDiaChi(`${MA}`), b = DC.tachDiaChi(`${MA}Z, 12 Láng Hạ`), c = DC.tachDiaChi('7PG7XR+RC, 12 Láng Hạ'), d = DC.tachDiaChi(`${MA.toLowerCase()} 12 Láng Hạ`);
+    return [a.ma === MA && a.duong === '' && b.ma === '' && c.ma === '' && d.ma === MA && d.duong === '12 Láng Hạ', J([a, b.ma, c.ma, d])];
   });
   // ── B5 ──
   await thu('B5 coSoNha: 6 ca của phiếu', () => {
@@ -426,7 +436,7 @@ async function trinhDuyet(pw) {
     k('C4 chip có mã, chưa báo phí → KHÔNG "Xem vị trí trên bản đồ" (App không giải mã ngược)', (await t.locator('.gh-ban-do').count()) === 0);
     S.bp = (n) => BP(`BP${n}`, { toa_do: XA500 });
     await tinh(t, S);
-    k('B3 chip có mã → thân báo phí có mã ở CUỐI', cuoi(S) === `${HO_SO}, ${MA}`, cuoi(S));
+    k('B3 chip địa chỉ CŨ (lưu dạng mã cuối) → thân báo phí ghép lại mã ở ĐẦU (thử Ahamove 07.12)', cuoi(S) === `${MA}, ${HO_SO}`, cuoi(S));
     k('C5 mã từ chip (không gps vừa lấy) → không tự kiểm lệch: vẫn "Đã định vị · Cách quán 3,2 km" + bản đồ tại toa_do', /Đã định vị · Cách quán 3,2 km/.test(await chu(t, '.gh-da-wrap')) && (await t.locator('.gh-da-wrap .gh-ban-do').count()) === 1 && (await t.locator('.gh-phi .gh-ghim').count()) === 0);
   });
 
@@ -442,14 +452,14 @@ async function trinhDuyet(pw) {
       && (await t.locator('.gh-gps, .gh-gps-phu, .gh-hoac').count()) === 0 && await t.evaluate(() => window.__geo) === 1);
     k('C4 ngay sau định vị (chưa báo phí) → "Xem vị trí trên bản đồ ›" tại gps vừa lấy', (await t.locator('.gh-da-wrap .gh-ban-do').getAttribute('href')) === `https://www.google.com/maps?q=${GPS.lat},${GPS.lng}` && /Xem vị trí trên bản đồ ›/.test(await chu(t, '.gh-ban-do')));
     await tinh(t, S);
-    k('C3 thân báo phí: mã Plus Code ở CUỐI dia_chi', cuoi(S) === `${HO_SO}, ${MA}`, cuoi(S));
+    k('C3 thân báo phí: mã Plus Code ở ĐẦU dia_chi (07.12)', cuoi(S) === `${MA}, ${HO_SO}`, cuoi(S));
     k('C4 có báo phí → "Đã định vị · Cách quán 3,2 km"; bản đồ theo toa_do; hộp phí KHÔNG lặp "Xem chỗ ghim"', /Đã định vị · Cách quán 3,2 km/.test(await chu(t, '.gh-da-wrap'))
       && (await t.locator('.gh-ban-do').getAttribute('href')) === `https://www.google.com/maps?q=${GAN.lat},${GAN.lng}` && (await t.locator('.gh-phi .gh-ghim').count()) === 0);
     await chup(t, 'd3_390');
     const s = await kho(t);
     k('C3 toạ độ / mã KHÔNG nằm trong localStorage / sessionStorage', !s.includes('105.83') && !s.includes('20.99') && !s.includes('7PG7XRXQ'), s.slice(0, 200));
     await t.locator('.gh-doi').click(); await t.locator('.gh-dia-chi').fill('Ngõ 5 Láng Hạ');
-    k('B5 đã định vị → không nhắc số nhà: bấm một lần là gọi POS', await tinh(t, S) && cuoi(S) === `Ngõ 5 Láng Hạ, Phường Khương Đình, Hà Nội, ${MA}` && (await t.locator('.gh-bao-so').count()) === 0, cuoi(S));
+    k('B5 đã định vị → không nhắc số nhà: bấm một lần là gọi POS', await tinh(t, S) && cuoi(S) === `${MA}, Ngõ 5 Láng Hạ, Phường Khương Đình, Hà Nội` && (await t.locator('.gh-bao-so').count()) === 0, cuoi(S));
     await t.locator('.gh-bo-vi-tri').click();
     k('C4 "Bỏ vị trí" → về nút GPS, bỏ báo phí, GIỮ chữ các ô', (await t.locator('.gh-gps').count()) === 1 && (await t.locator('.gh-da-wrap, .gh-phi').count()) === 0 && (await giaTri(t, '.gh-dia-chi')) === 'Ngõ 5 Láng Hạ' && (await giaTri(t, '.gh-phuong')) === 'Phường Khương Đình');
     const goi1 = await tinh(t, S, false);

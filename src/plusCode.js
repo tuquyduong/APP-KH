@@ -16,3 +16,5 @@ export function maPlus(lat, lng) {
 
 /** Mã 10 ký tự ở CUỐI chữ (đứng đầu, hoặc sau khoảng trắng / dấu phẩy) — nhóm 1 là mã. */
 export const MA_PLUS_CUOI = new RegExp(`(?:^|[\\s,])([${CHU}]{8}\\+[${CHU}]{2})\\s*$`, 'i');
+/** Mã 10 ký tự ở ĐẦU chữ (rồi dấu phẩy / khoảng trắng hoặc hết chuỗi) — dạng App gửi từ 07.12 (thử Ahamove: mã đầu luôn được theo; mã cuối bị bỏ qua với địa chỉ "ngách … ngõ …"). */
+export const MA_PLUS_DAU = new RegExp(`^\\s*([${CHU}]{8}\\+[${CHU}]{2})(?=[\\s,]|$)[\\s,]*`, 'i');

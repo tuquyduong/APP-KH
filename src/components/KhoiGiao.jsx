@@ -8,7 +8,7 @@ import { baoPhiGiao } from '../api.js';
 import { bayGio } from '../bayGio.js';
 import { dinhDangGia } from '../dinhDang.js';
 import { buocGiao, conHan, dinhDangKm, docBaoPhi, dsDiaChiDaGiao, duocTra, ghepGhiChu, gioPhut, kiemNguoiNhan, viecLoiGiao } from '../giaoHang.js';
-import { boMaCuoi, chuChia, chuCu, coSoNha, coTenHuyenCu, dinhVi, sachDuong, docToaDo, DUONG_TOI_DA, DUONG_TOI_THIEU, duongBanDo, ghepDiaChi, lechXa, nhanChip, tachDiaChi, tenCuBiChia, tenDayDu, timPhuong } from '../diaChiGiao.js';
+import { boMa, chuChia, chuCu, coSoNha, coTenHuyenCu, dinhVi, sachDuong, docToaDo, DUONG_TOI_DA, DUONG_TOI_THIEU, duongBanDo, ghepDiaChi, lechXa, nhanChip, tachDiaChi, tenCuBiChia, tenDayDu, timPhuong } from '../diaChiGiao.js';
 import { layViTriGiao } from '../viTri.js';
 import { nd, ndDau, ndHien } from '../noiDung/nd.js';
 import Chu from './Chu.jsx';
@@ -221,7 +221,7 @@ export default function KhoiGiao({ g, veQuay }) {
         {chuaXacNhan && (bp.diaChiAhamove ? (
           <div className="gh-hieu">
             <Chu k="gh.hieu" as="small" />
-            <b {...pos}>{boMaCuoi(bp.diaChiAhamove)}</b>
+            <b {...pos}>{boMa(bp.diaChiAhamove)}</b>
             <div className="gh-hieu-nut">
               <button type="button" className="gh-dung" onClick={g.xacNhanDung}><Ico ten="check" s={14} /><Chu k="gh.dung" /></button>
               <Chu k="gh.sua" as="button" type="button" className="gh-sua" onClick={g.sua} />

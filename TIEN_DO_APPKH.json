@@ -1540,6 +1540,18 @@
       "ngay_xong": "2026-12-07",
       "ten": "O gioi thieu mon luon co o Che do sua (but mo dung dong mon, ma tu dien) + dong khoa mo ta POS",
       "ghi_chu": "chu quan 07.12 15:21; chat tu lam (gop-28); truongLoc moi cho danh sach; thu KHADMIN1 GT1-3, KHND2 A3"
+    },
+    {
+      "ma": "KH-MUA-5",
+      "loai": "T",
+      "model": "chat",
+      "trang_thai": "xong",
+      "phu_thuoc": [],
+      "ngay": "2026-12-07",
+      "han": "2026-12-07",
+      "ngay_xong": "2026-12-07",
+      "ten": "Plus Code dat DAU dia chi giao (Ahamove bo qua ma cuoi voi dia chi ngach/ngo)",
+      "ghi_chu": "thu YEU_CAU_THU_AHAMOVE 07.12; chat tu lam (gop-29); doc ca ma dau + ma cuoi; boMa thay boMaCuoi"
     }
   ]
 }

@@ -2,7 +2,7 @@
 // Dạng gửi POS (thử Ahamove 01.12: ghim đúng 7/7): "<số nhà, ngõ, đường>[, <Phường|Xã> <tên MỚI>], Hà Nội[, <Plus Code>]" — mã LUÔN ở cuối (Ahamove theo mã).
 // Tên phường / xã cũ chỉ để TÌM (không bao giờ vào dia_chi). Mọi hàm toạ độ (vị trí vừa lấy, toa_do của báo phí v26, bản đồ) cũng ở đây — một chỗ.
 import { PHUONG_HN, TEN_LOAI, TINH } from './duLieu/phuongHaNoi.js';
-import { maPlus, MA_PLUS_CUOI } from './plusCode.js';
+import { maPlus, MA_PLUS_CUOI, MA_PLUS_DAU } from './plusCode.js';
 import { nd } from './noiDung/nd.js';
 
 export const DUONG_TOI_DA = 120;  // ô "Số nhà, ngõ / ngách, tên đường" (≤ 200 cả chuỗi: 120 + phường dài nhất + tỉnh + mã)
@@ -72,9 +72,18 @@ export const chuChia = (c, ten = c.ten) => nd('gh.chia', { loai: TEN_LOAI[c.loai
 
 /** Chữ ô đường đã làm sạch (gộp khoảng trắng, bỏ dấu phẩy thừa cuối) — kiểm độ dài trên chữ này. */
 export const sachDuong = (s) => String(s || '').replace(/\s+/g, ' ').replace(/^[\s,]+|[\s,]+$/g, '');
-/** dia_chi gửi POST /giao/bao-phi (dạng (a)). `phuong` = mục PHUONG_HN hoặc null; `ma` = Plus Code hoặc ''. */
+/** dia_chi gửi POST /giao/bao-phi: "<mã>, <đường>, <Phường …>, Hà Nội". `phuong` = mục PHUONG_HN hoặc null; `ma` = Plus Code hoặc ''.
+ *  Mã ĐẦU (chat thử Ahamove 07.12: mã cuối bị Ahamove bỏ qua với địa chỉ "ngách … ngõ …"; mã đầu được theo 3/3). */
 export function ghepDiaChi({ duong, phuong, ma }) {
-  return [sachDuong(duong), phuong ? tenDayDu(phuong) : '', TINH, ma || ''].filter(Boolean).join(', ');
+  return [ma || '', sachDuong(duong), phuong ? tenDayDu(phuong) : '', TINH].filter(Boolean).join(', ');
+}
+/** Tách Plus Code ở ĐẦU (dạng mới) hoặc CUỐI (địa chỉ lưu trước 07.12) → { ma, con } (con = chữ còn lại, bỏ dấu phẩy / khoảng trắng thừa). */
+function tachMa(s) {
+  const t = String(s == null ? '' : s).normalize('NFC').trim();
+  const d = MA_PLUS_DAU.exec(t);
+  if (d) return { ma: d[1].toUpperCase(), con: t.slice(d[0].length).trim() };
+  const m = MA_PLUS_CUOI.exec(t);
+  return m ? { ma: m[1].toUpperCase(), con: t.slice(0, m.index).trim().replace(/,$/, '') } : { ma: '', con: t };
 }
 
 // Cụm số nhà: số (12, 12A, 12/3, 12-14) KHÔNG đứng ngay sau các chữ dưới (đó là số ngõ / tầng / tòa…).
@@ -94,9 +103,8 @@ const DAU_LOAI = /^(?:phuong|xa|thi tran)\s+/;
 const HUYEN_CU = new Set(PHUONG_HN.flatMap((p) => p.cu.map((c) => boDau(c[3]))));
 /** Ngược ghepDiaChi: chữ địa chỉ (hồ sơ, chip đã giao) → { duong, phuong (mục | null), ma }. Không tách được → cả chuỗi vào đường (cắt `toiDa`, mặc định 120 — ô nhập). */
 export function tachDiaChi(s, toiDa = DUONG_TOI_DA) {
-  let con = String(s == null ? '' : s).normalize('NFC').trim(), ma = '';
-  const m = MA_PLUS_CUOI.exec(con);
-  if (m) { ma = m[1].toUpperCase(); con = con.slice(0, m.index).trim().replace(/,$/, ''); }
+  const tm = tachMa(s), { ma } = tm;
+  let { con } = tm;
   const t = DUOI_TINH.exec(boDauGiu(con));
   if (t) con = con.slice(0, t.index);
   let phuong = null;
@@ -111,11 +119,8 @@ export function tachDiaChi(s, toiDa = DUONG_TOI_DA) {
 }
 /** Chữ địa chỉ cho khách xem (chip đã giao, Chi tiết / Lịch sử đơn): "<đường>, <Phường …>" — không mã, không tỉnh; không cắt chữ dài. */
 export const nhanChip = (s) => { const t = tachDiaChi(s, Infinity); return [t.duong, tenDayDu(t.phuong)].filter(Boolean).join(', '); };
-/** Bỏ Plus Code ở CUỐI chữ địa chỉ (khách không cần thấy) cùng dấu phẩy / khoảng trắng thừa — hộp "Ahamove hiểu là". */
-export function boMaCuoi(s) {
-  const t = String(s == null ? '' : s).trim(), m = MA_PLUS_CUOI.exec(t);
-  return m ? t.slice(0, m.index).trim().replace(/,$/, '') : t;
-}
+/** Bỏ Plus Code ở ĐẦU hoặc CUỐI chữ địa chỉ (khách không cần thấy) cùng dấu phẩy / khoảng trắng thừa — hộp "Ahamove hiểu là". */
+export const boMa = (s) => tachMa(s).con;
 const DAU_HUYEN = /^(?:(?:quan|huyen|thi xa)\s+|[qh]\.\s*)/;
 /** true khi ô đường có một đoạn SAU dấu phẩy là tên quận / huyện / thị xã cũ (kèm hay không chữ "Quận / Huyện / Thị xã / Q. / H.") — địa chỉ kiểu cũ, cần chọn Phường / Xã mới. */
 export const coTenHuyenCu = (duong) => String(duong || '').split(',').slice(1).some((d) => { const x = boDau(d); return HUYEN_CU.has(x) || HUYEN_CU.has(x.replace(DAU_HUYEN, '')); });
