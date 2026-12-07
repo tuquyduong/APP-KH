@@ -58,3 +58,7 @@ Ghi chú: commit đầu `fe1f55e` (bài thử + bằng chứng đỏ) không có
 ✓ CỔNG CHẠY ĐẠT (KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . origin/main HEAD viec/KH-THANH-DUOI-1; có một dòng ghi chú "dòng hỏng ở ## Bài thử cũ sửa" của phiếu, không phải ✗)
 
 HEAD ĐÃ KIỂM: 7f3c724
+
+## Chat App KH khi gộp (07.12.2026 09:45, gop-22)
+- Ghi chú giấy tờ: số "32 px" trong phiếu là nhầm (code thật 28 px) — máy đã tính từ 28 px, đúng. Quyết định chủ quán đã ghi vào `thiet_ke/QUYET_DINH_APPKH.md`.
+- Soát: chat đọc diff (`thanh_duoi.css`, `ThanhTab.jsx`) — ĐẠT. Kiểm sau gộp: `KHONG_TRINH_DUYET=1` 113 đạt · 0 hỏng; `vite build` đạt; Chromium riêng KHTHANHDUOI1 51/0, KHSUA1 27/0, KHUI4 142/0, KHIOSWEB4 89/0.
