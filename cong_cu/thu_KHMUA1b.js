@@ -545,7 +545,7 @@ async function trinhDuyet(pw) {
     await bam(t).catch(() => {}); await t.waitForTimeout(300);
     k('D3(b) bấm Đặt lúc đó → không đơn thứ hai', S.guiDon.length === 1 && S.don.size === 1);
     await chup(t, 'thanhtoan-dontruoc-390');
-    await t.locator('#checkout button', { hasText: 'Huỷ đơn đó' }).click();
+    await t.locator('#checkout button', { hasText: 'Huỷ đơn đó' }).click(); await t.locator('.hoi-xoa .bn-xoa').click(); // KH-SUA-TONG-1 T-04: hỏi lại một lần trước khi huỷ
     k('D3(b) "Huỷ đơn đó" → POS huỷ, nút đặt mở lại', await doi(t, async () => S.don.get('TQD42').tt === 'da_huy') && await sanSang(t));
   });
   them('d3d-hai-tab', { S0: { kich: ['treo'] } }, async ({ t, S, trang }) => {
@@ -656,7 +656,7 @@ async function trinhDuyet(pw) {
   them('huy', {}, async ({ t, S }) => {
     await mo(t, '/thanhtoan'); await sanSang(t); await bam(t);
     await doi(t, async () => /\/don\/TQD42$/.test(t.url()));
-    await t.locator('#tracking button', { hasText: 'Huỷ đơn' }).click();
+    await t.locator('#tracking button', { hasText: 'Huỷ đơn' }).click(); await t.locator('.hoi-xoa .bn-xoa').click(); // KH-SUA-TONG-1 T-04: hỏi lại một lần trước khi huỷ
     k('F4 Huỷ đơn chờ trả → POST /don/TQD42/huy, màn hiện Đã huỷ', await doi(t, async () => S.don.get('TQD42').tt === 'da_huy' && /Đã huỷ/.test(await chu(t, '#tracking'))));
     await mo(t, '/taikhoan/donhang');
     k('F4/F6 Lịch sử sau khi huỷ: thẻ TQD42 "Đã huỷ" (kho /don làm mới)', await doi(t, async () => /Đã huỷ/.test(await t.locator('.order-card', { hasText: '#TQD42' }).innerText().catch(() => ''))));
@@ -667,7 +667,7 @@ async function trinhDuyet(pw) {
       await mo(t, '/don/TQD60');
       await doi(t, async () => (await t.locator('#tracking button', { hasText: 'Huỷ đơn' }).count()) > 0);
       S.don.get('TQD60').tt = 'da_tra';
-      await t.locator('#tracking button', { hasText: 'Huỷ đơn' }).click();
+      await t.locator('#tracking button', { hasText: 'Huỷ đơn' }).click(); await t.locator('.hoi-xoa .bn-xoa').click(); // KH-SUA-TONG-1 T-04: hỏi lại một lần trước khi huỷ
       const ok = await doiChu(t, '#tracking', /gọi quán để huỷ/);
       await doi(t, async () => /Số đơn của bạn/.test(await chu(t, '#tracking')));
       const tel = await t.locator('#tracking a[href^="tel:"]').count();
@@ -697,9 +697,9 @@ async function trinhDuyet(pw) {
   them('401', {}, async ({ t, S }) => {
     await mo(t, '/thanhtoan'); await sanSang(t);
     S.chetDon = true; await bam(t);
-    const ve = await doi(t, async () => /\/trangchu$/.test(t.url()));
+    const ve = await doi(t, async () => /\/dangnhap\?tiep=%2Fthanhtoan$/.test(t.url())); // KH-SUA-TONG-1 T-02: 401 ở Thanh toán → mời đăng nhập lại, về đúng trang
     const g = JSON.parse((await luu(t)) || '{}');
-    k('S1 401 ngay lần gửi đầu → hết phiên, về Trang chủ, GIỮ bản ghi chưa rõ (cùng khoá), không tự gửi lại', ve && g.khoa_gui === khoa(S.guiDon[0]) && !g.ma_don && S.guiDon.length === 1, `${t.url()} ${await luu(t)} ${S.guiDon.length}`);
+    k('S1 401 ngay lần gửi đầu → hết phiên, mời đăng nhập lại (/dangnhap?tiep=/thanhtoan), GIỮ bản ghi chưa rõ (cùng khoá), không tự gửi lại', ve && g.khoa_gui === khoa(S.guiDon[0]) && !g.ma_don && S.guiDon.length === 1, `${t.url()} ${await luu(t)} ${S.guiDon.length}`);
     S.chetDon = false; await t.evaluate(() => localStorage.setItem('kh_token', 'tok-A')); // đăng nhập lại, cùng khách
     await mo(t, '/thanhtoan');
     k('S1 đăng nhập lại → Thanh toán hiện "Lần đặt trước chưa rõ kết quả" + "Gửi lại đúng đơn này", nút đặt khoá', await doi(t, async () => /Lần đặt trước chưa rõ kết quả/.test(await chu(t, '#checkout')) && /Gửi lại đúng đơn này/.test(await chu(t, '#checkout'))) && await nutKhoa(t));
@@ -707,7 +707,7 @@ async function trinhDuyet(pw) {
   them('401-gui-lai', { S0: { kich: ['tao+502', { st: 401, o: { error: 'Phiên đăng nhập đã hết', code: 'KH_TOKEN_SAI' } }] } }, async ({ t, S }) => {
     await mo(t, '/thanhtoan'); await sanSang(t); await bam(t);
     await t.clock.fastForward(3000);
-    const ve = await doi(t, async () => /\/trangchu$/.test(t.url()), 8000);
+    const ve = await doi(t, async () => /\/dangnhap\?tiep=%2Fthanhtoan$/.test(t.url()), 8000); // KH-SUA-TONG-1 T-02
     const g = JSON.parse((await luu(t)) || '{}');
     k('S1 lần 1 đã tạo nhưng mất trả lời, tự gửi lại nhận 401 → dừng (2 lần gửi), GIỮ bản ghi chưa rõ', ve && S.guiDon.length === 2 && g.khoa_gui === khoa(S.guiDon[0]) && !g.ma_don, `${t.url()} ${S.guiDon.length} ${await luu(t)}`);
     await t.evaluate(() => localStorage.setItem('kh_token', 'tok-A'));

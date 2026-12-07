@@ -393,7 +393,7 @@ async function trinhDuyet(pw) {
     await doi(t, async () => /\/don\/TQD42$/.test(t.url()) && (await t.locator('.nut-huy').count()) > 0);
     await t.waitForTimeout(500);
     const truoc = S.goi.filter((x) => x === 'GET /voucher').length;
-    await t.locator('.nut-huy').click();
+    await t.locator('.nut-huy').click(); await t.locator('.hoi-xoa .bn-xoa').click(); // KH-SUA-TONG-1 T-04: hỏi lại một lần trước khi huỷ
     k('B4 huỷ đơn chờ trả (voucher được nhả) → làm mới ví voucher', await doi(t, async () => S.daHuy && S.goi.filter((x) => x === 'GET /voucher').length > truoc), `${truoc} → ${S.goi.filter((x) => x === 'GET /voucher').length}`);
   });
 

@@ -1,0 +1,99 @@
+# Bằng chứng ĐỎ trên code gốc (f990e76 = origin/main b5aa14f + phiếu) — bài thử ở bản đã vá chạy trên cây gốc (git archive + bài thử + POS giả mới), như cổng A11
+
+## cong_cu/thu_KHSUATONG1.js — gốc, KHONG_TRINH_DUYET=1 (đúng cách GitHub chạy)
+  ✗ T-01 docDon giữ `giam` POS là số (v12), chữ / vắng → null (K3: không hiện số bịa)  — [null,null,null]
+  ✗ T-TB docDon giữ `kenh` (app / quay / giá trị lạ nguyên văn); vắng / rỗng → null
+  ✗ LM hằng số GIAY_LAM_MOI_MENU (≈ 60 giây) đặt một chỗ ở menuLuu.js
+  ✗ LM menuGiong: cùng nội dung → true (không vẽ lại); đổi con_hang / chưa có bản → false
+  ✗ LM dungMenu: làm mới ngầm (ngam) khi visibilitychange, theo GIAY_LAM_MOI_MENU, khi vào Thanh toán; giống thì giữ nguyên trạng thái
+  ✗ T-02 401 gọi hetPhien: báo app.hetPhien, dọn bằng donPhien, KHÔNG tự chuyển trang (trang cần đăng nhập → canDangNhap đưa tới /dangnhap?tiep=)
+  ✗ T-02 Đăng xuất tự bấm → Trang chủ, KHÔNG lời báo hết phiên
+  ✗ danh mục có đủ khoá mới (app.hetPhien, td.giam, tt.hetMon, hh.hoi, hh.khong, hh.co, hh.aria), sửa được (không khoá POS)  — app.hetPhien, td.giam, tt.hetMon, hh.hoi, hh.khong, hh.co, hh.aria
+  ✗ chữ mặc định: hết phiên / vừa hết ({mon}) / hỏi huỷ ({tieu})
+  ✗ khoá mới tới được ở /admin "Chữ của màn này" từ Thanh toán + Theo dõi đơn (manNhom.nhomCuaTrang)
+  ✗ màn gắn data-nd cho chữ mới (td.giam, tt.hetMon) và hỏi huỷ dùng HoiXoa ở CẢ HAI màn (K4)
+  ✗ T-TB thẻ mời thông báo chỉ cho đơn App (kenh app / vắng)
+2 đạt · 12 hỏng
+
+## cong_cu/thu_KHSUATONG1.js — gốc, có Chromium (phần 2)
+  ✗ T-01 đơn chờ trả, hoa_don rỗng: dòng "Đã giảm −20.000đ" (giam POS) gắn data-nd td.giam
+  ✗ T-04 chạm (kể cả đúp) "Huỷ đơn" → hỏi lại một lần, CHƯA gọi huỷ
+  ✗ [T-01 / T-04 Theo dõi đơn] chạy hết luồng  — locator.click: Timeout 15000ms exceeded.
+  ✗ T-TB đơn quầy (kenh quay) → KHÔNG thẻ mời
+  ✗ T-03 mở thẳng /thanhtoan, giỏ có món hết → "Trà Lục Bảo vừa hết — bỏ món này khỏi giỏ để đặt tiếp" + nút "Về giỏ hàng"
+  ✗ LM ở Thanh toán: POS bán lại → làm mới ngầm khi App hiện lại, lời "vừa hết" mất, KHÔNG tải lại trang
+  ✗ LM ở Thanh toán: POS hết lại → lời "vừa hết" hiện lại không tải trang
+  ✗ [T-03 / T-04 Thanh toán] chạy hết luồng  — locator.click: Timeout 15000ms exceeded.
+  ✗ T-02 401 lúc bấm Đặt ở Thanh toán → /dangnhap?tiep=%2Fthanhtoan
+  ✗ T-02 hiện lời "Phiên đăng nhập đã hết — đăng nhập lại để tiếp tục"
+  ✗ T-02 đăng nhập lại → về đúng /thanhtoan
+  ✗ T-02 401 ở Menu (ai cũng xem) → Ở LẠI /menu, chỉ báo
+  ✗ LM App hiện lại → gọi lại GET /menu (bỏ mốc 5 phút); dữ liệu GIỐNG → lưới món không đổi gì  — 0 lần, 0 đổi
+  ✗ LM POS đổi con_hang → App hiện lại → thẻ món mờ "Đã bán hết", KHÔNG tải lại trang
+  ✗ LM đang ở Menu: sau ~60 giây tự lấy lại → thẻ món bán lại
+  ✗ LM đang ở Giỏ: ~60 giây sau dòng giỏ "Đã bán hết", "Tiếp tục" khoá, giỏ KHÔNG tự xoá
+19 đạt · 28 hỏng
+
+## Bài cũ sửa ĐỎ trên gốc ở cổng (KHONG_TRINH_DUYET=1)
+[cong_cu/thu_KHUI2.js]
+  ✗ đăng xuất và 401 dùng chung donPhien (401 qua hetPhien — KH-SUA-TONG-1 T-02: báo rồi gọi donPhien)
+77 đạt · 1 hỏng
+[cong_cu/thu_KHGIAO2.js]
+  ✗ A2 App KHÔNG đọc giam[] (mảng) của GET /don/:ma (code chết): không còn tienGiaoDon; docDon không mang tienGiao; `giam` mảng → null (chỉ nhận tổng số v12)  — ["ma","soHd","cauTienVe","ngay","tong","tienTrinh","qr","thanhToan","t
+21 đạt · 1 hỏng
+[cong_cu/thu_KHTBWEB.js]
+  ✗ A8 TheoDoiDon.jsx: thẻ mời CHỈ ở đơn nhận tại quán đã trả (da_tra → câu dài, dang_lam → câu ngắn), không đơn giao / đơn một dòng / đơn quầy (donApp — KH-SUA-TONG-1 T-TB)
+53 đạt · 1 hỏng
+
+## Bài cũ sửa chỉ ĐỎ trên gốc khi có Chromium (ở cổng XANH trên gốc → cần ## Bài thử cũ sửa — xem trang_thai.md ## Câu hỏi 1)
+[cong_cu/thu_KHTONG1.js]
+  ✗ L3 T-01 Theo dõi đơn khi POS chưa có tờ hoá đơn (hoa_don rỗng): Chi tiết đơn có dòng "Đã giảm −26.000đ" (giam POS) để 35.000 + 25.000 khớp Tổng 34.000
+  ✗ [L3 đặt đơn] chạy hết luồng  — locator.click: Timeout 15000ms exceeded.
+49 đạt · 2 hỏng
+[cong_cu/thu_KHMUA1.js]
+  ✗ ca qr-het-han dừng giữa chừng  — locator.click: Timeout 4000ms exceeded.
+  ✗ ca co-390-130% dừng giữa chừng  — page.goto: Timeout 4000ms exceeded.
+126 đạt · 2 hỏng
+[cong_cu/thu_KHMUA1b.js]
+  ✗ ca vi dừng giữa chừng  — page.goto: Timeout 6000ms exceeded.
+  ✗ ca vi_qr-360 dừng giữa chừng  — page.goto: Timeout 6000ms exceeded.
+  ✗ D2 DANG_XU_LY 4 lần (quá 3) vẫn gửi lại cùng khoá tới khi nhận đơn  — 5
+  ✗ ca gia_da_doi dừng giữa chừng  — page.goto: Timeout 6000ms exceeded.
+  ✗ ca d3b-back-qr dừng giữa chừng  — locator.click: Timeout 6000ms exceeded.
+  ✗ ca huy dừng giữa chừng  — locator.click: Timeout 6000ms exceeded.
+  ✗ ca huy-da-tra-khong-so dừng giữa chừng  — locator.click: Timeout 6000ms exceeded.
+  ✗ ca huy-da-tra-co-so dừng giữa chừng  — locator.click: Timeout 6000ms exceeded.
+245 đạt · 8 hỏng
+[cong_cu/thu_KHVC2.js]
+  ✗ ca huy-don dừng giữa chừng  — locator.click: Timeout 6000ms exceeded.
+102 đạt · 1 hỏng
+[cong_cu/thu_KHUI3d.js]
+  ✗ B5 hết phiên (401) khi đang ở /uudai (ai cũng xem) → Ở LẠI /uudai, bản vãng lai + lời báo hết phiên (KH-SUA-TONG-1 T-02)  — http://kh.test/trangchu
+176 đạt · 1 hỏng
+[cong_cu/thu_KHUI3b.js]
+  ✗ E3 đã ở trạng thái chưa đăng nhập, Ở LẠI /menu + lời báo hết phiên; không chữ lỗi / thẻ mời menu
+175 đạt · 1 hỏng
+(KHMUA1 co-390-130%, KHMUA1b vi / vi_qr-360 / gia_da_doi / D2: page.goto quá giờ vì máy tải — không phải ca đổi; ca đổi: qr-het-han, d3b-back-qr, huy, huy-da-tra-*, 401, 401-gui-lai)
+
+## Đã vá, KHONG_TRINH_DUYET=1
+thu_KHSUATONG1.js: 14 đạt · 0 hỏng
+thu_KHTONG1.js: 6 đạt · 0 hỏng
+thu_KHUI2.js: 78 đạt · 0 hỏng
+thu_KHMUA1.js: 58 đạt · 0 hỏng
+thu_KHMUA1b.js: 54 đạt · 0 hỏng
+thu_KHVC2.js: 29 đạt · 0 hỏng
+thu_KHUI3d.js: 37 đạt · 0 hỏng
+thu_KHUI3b.js: 59 đạt · 0 hỏng
+thu_KHGIAO2.js: 22 đạt · 0 hỏng
+thu_KHTBWEB.js: 54 đạt · 0 hỏng
+
+SỐ CA cong_cu/thu_KHSUATONG1.js: 14
+SỐ CA cong_cu/thu_KHTONG1.js: 6
+SỐ CA cong_cu/thu_KHUI2.js: 78
+SỐ CA cong_cu/thu_KHMUA1.js: 58
+SỐ CA cong_cu/thu_KHMUA1b.js: 54
+SỐ CA cong_cu/thu_KHVC2.js: 29
+SỐ CA cong_cu/thu_KHUI3d.js: 37
+SỐ CA cong_cu/thu_KHUI3b.js: 59
+SỐ CA cong_cu/thu_KHGIAO2.js: 22
+SỐ CA cong_cu/thu_KHTBWEB.js: 54

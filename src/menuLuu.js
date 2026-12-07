@@ -4,6 +4,11 @@ const kho = () => localStorage;
 
 export const PHUT_MENU_CON_MOI = 5; // trong ngần này phút kể từ lần lấy gần nhất thì không gọi lại /menu
 
+export const GIAY_LAM_MOI_MENU = 60; // đang ở Menu / Trang món / Giỏ (tab hiện): lấy lại /menu ngầm mỗi ngần này giây — món còn / hết đổi ở POS hiện ra không cần tải lại trang
+
+/** Hai bản menu cùng nội dung? (làm mới ngầm về GIỐNG bản đang hiện → giữ nguyên, không vẽ lại.) Chưa có bản → false. */
+export const menuGiong = (a, b) => !!a && !!b && JSON.stringify(a) === JSON.stringify(b);
+
 /** Bản lấy lúc `at` (ms) còn mới so với `bay` (ms)? */
 export const menuConMoi = (at, bay) => typeof at === 'number' && bay >= at && bay - at < PHUT_MENU_CON_MOI * 60000;
 

@@ -291,8 +291,8 @@ const luuTb = () => { try { return JSON.parse(khoMay.get('kh_thong_bao')); } cat
   k('A3 App.jsx: đã đăng nhập + biết khách (daBiet) → guiLaiKhiMo() một lần mỗi phiên', /useEffect\(\(\) => \{ if \(dangNhap && daBiet\) guiLaiKhiMo\(\); \}, \[dangNhap, daBiet\]\);/.test(app));
   k('K5 App.jsx: "Để sau" ở màn đồng ý chính sách (thoát như hết phiên) KHÔNG gỡ máy', /const deSauDongY = \(\) => \{ xoaToken\(\);/.test(app));
   k('A2 TaiKhoan.jsx: dòng <DongThongBao /> ngay sau <DongCaiApp /> (nhóm Cài đặt)', /<DongCaiApp \/>\s*<DongThongBao \/>/.test(tk) && /import \{[^}]*DongThongBao[^}]*\} from '\.\.\/components\/ThongBaoDon\.jsx'/.test(tk));
-  k('A8 TheoDoiDon.jsx: thẻ mời CHỈ ở đơn nhận tại quán đã trả (da_tra → câu dài, dang_lam → câu ngắn), không đơn giao / đơn một dòng',
-    /\{\(tt === 'da_tra' \|\| tt === 'dang_lam'\) && !motDong && !giao && <TheMoiThongBao cau=\{tt === 'da_tra' \? 'datXong' : 'dangLam'\} \/>\}/.test(td));
+  k('A8 TheoDoiDon.jsx: thẻ mời CHỈ ở đơn nhận tại quán đã trả (da_tra → câu dài, dang_lam → câu ngắn), không đơn giao / đơn một dòng / đơn quầy (donApp — KH-SUA-TONG-1 T-TB)',
+    /\{\(tt === 'da_tra' \|\| tt === 'dang_lam'\) && !motDong && !giao && donApp && <TheMoiThongBao cau=\{tt === 'da_tra' \? 'datXong' : 'dangLam'\} \/>\}/.test(td));
   const mc = (cua) => CAN_TU_POS.find((x) => x.cua === cua);
   k('canTuPos: 3 mục THONG-BAO-1 co:true, token; GET có trường khoa_cong_khai; POST / DELETE truong []', !!mc('GET /thiet-bi/khoa-web') && mc('GET /thiet-bi/khoa-web').co === true && mc('GET /thiet-bi/khoa-web').token === true
     && JSON.stringify(mc('GET /thiet-bi/khoa-web').truong) === '["khoa_cong_khai"]' && ['POST /thiet-bi', 'DELETE /thiet-bi/:id'].every((c) => mc(c) && mc(c).co === true && mc(c).token === true && mc(c).truong.length === 0 && mc(c).viec_pos === 'THONG-BAO-1'));

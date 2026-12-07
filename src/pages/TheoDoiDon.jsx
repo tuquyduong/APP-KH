@@ -6,6 +6,7 @@ import { dinhDangGia, dinhDangNgay } from '../dinhDang.js';
 import { nd, ndAnh, ndDau, ndHien, ndPhan } from '../noiDung/nd.js';
 import Chu from '../components/Chu.jsx';
 import DonHuy from '../components/DonHuy.jsx';
+import HoiXoa, { HOI_HUY } from '../components/HoiXoa.jsx';
 import PinBatBuoc from '../components/PinBatBuoc.jsx';
 import { bayGio } from '../bayGio.js';
 import { banGhiCuaDon, buocTienTrinh, conLaiQR, daThanhToan, hangCuaDon, hanMoiThe, hetHanTuChu, huyDon, laDonChiNap, laDonChiQua, laDonChiThe, theCuaBanGhi, xongChua } from '../datDon.js';
@@ -143,6 +144,8 @@ export default function TheoDoiDon({ ma, lui, daTra, daHuy, veThanhToan, soMonGi
   const { dsHang } = dungGia();
   const [loiHuy, datLoiHuy] = useState('');
   const [dangHuy, datDangHuy] = useState(false);
+  // T-04: "Huỷ đơn" hỏi lại một lần — nút gốc giữ chỗ, khung hỏi ngay dưới (chạm đúp không trúng nút "Huỷ"); bấm "Huỷ" là khung tắt + nút khoá (dangHuy) → không gọi hai lần.
+  const [hoiHuy, datHoiHuy] = useState(false);
   const tt = don ? don.tienTrinh : '';
   const choTra = tt === 'cho_tra';
   // Cách trả + số ví đã giữ: POS trước (v7), không có trường thì bản ghi trên máy; đơn quầy (cach_tra null) → null.
@@ -164,8 +167,9 @@ export default function TheoDoiDon({ ma, lui, daTra, daHuy, veThanhToan, soMonGi
     huyDon(ma).then(() => { daHuy(); veThanhToan(!!(don && don.giao)); }, (e) => { datDangHuy(false); datLoiHuy(e.message); taiLai(); });
   };
   const huy = () => {
-    datDangHuy(true); datLoiHuy('');
-    huyDon(ma).then(() => { datDangHuy(false); taiLai(); }, (e) => { datDangHuy(false); datLoiHuy(e.message); taiLai(); });
+    datHoiHuy(false); datDangHuy(true); datLoiHuy('');
+    const xong = () => { datDangHuy(false); taiLai(); };
+    huyDon(ma).then(xong, (e) => { datLoiHuy(e.message); xong(); });
   };
   const banGhi = banGhiCuaDon(ma), hangDon = hangCuaDon(banGhi, dsHang), theDon = theCuaBanGhi(banGhi);
   const phanTramThe = hangDon && typeof hangDon.phan_tram === 'number' ? hangDon.phan_tram : null; // mức giảm của hạng đang mua (bản ghi lần gửi); không biết → bỏ câu nói mức giảm
@@ -176,6 +180,7 @@ export default function TheoDoiDon({ ma, lui, daTra, daHuy, veThanhToan, soMonGi
   const daNap = napXong && ndHien('hien.nap.dn');
   const chiQua = !!don && laDonChiQua(don); // đơn chỉ thẻ quà (KH-QUA-1): 2 bước như nạp; xong → nút xem Thẻ đã mua (mã thẻ ở đó)
   const motDong = chiNap || chiQua;
+  const donApp = !!don && (!don.kenh || don.kenh === 'app'); // v12: thẻ mời bật thông báo chỉ cho đơn đặt từ App (đơn quầy `quay` không có tin "sẵn sàng")
   return (
     <Man id="tracking">
       <DauManCon tieuDe={don ? nd('td.tieuDe', { so: soDon(don.soHd, don.ma) }) : nd('td.tieuDe.cho')} phu={don && dinhDangNgay(don.ngay) ? nd('td.phu', { ngay: dinhDangNgay(don.ngay) }) : ''} lui={lui} canTrai />
@@ -192,7 +197,7 @@ export default function TheoDoiDon({ ma, lui, daTra, daHuy, veThanhToan, soMonGi
           {!theXong && !motDong && !giao && tt && !choTra && tt !== 'da_huy' && <div className="pick-num"><Chu k="td.soDon" as="div" className="pick-chu" /><div className="n" {...ndDau('td.so')}>{soDon(don.soHd, don.ma)}</div></div>}
           {tt === 'xong' && !theXong && !motDong && !giao && <div className="nt-state on" role="status"><Ico ten="check" s={18} /><Chu k="td.xong" as="div" /></div>}
           {(tt === 'da_tra' || tt === 'dang_lam') && !motDong && !giao && <Chu k="td.giuApp" as="div" className="care-disclaimer qr-chu" />}
-          {(tt === 'da_tra' || tt === 'dang_lam') && !motDong && !giao && <TheMoiThongBao cau={tt === 'da_tra' ? 'datXong' : 'dangLam'} />}
+          {(tt === 'da_tra' || tt === 'dang_lam') && !motDong && !giao && donApp && <TheMoiThongBao cau={tt === 'da_tra' ? 'datXong' : 'dangLam'} />}
           {!theXong && !napXong && <div className="card the-buoc"><CacBuoc tt={tt} chiThe={laDonChiThe(don)} chiNap={chiNap} chiQua={chiQua} phanTram={phanTramThe} giao={gtt} /></div>}
           {chiQua && tt === 'xong' && <Chu k="gc.td.xem" as="button" type="button" className="checkout-btn" onClick={moTheQua} />}
           {chaoMung || daNap ? null : docHoaDon(don).length > 0 ? <div className="order-card"><HoaDonKhach don={don} /></div> : <>
@@ -209,11 +214,13 @@ export default function TheoDoiDon({ ma, lui, daTra, daHuy, veThanhToan, soMonGi
               </div>
             ))}
             {giao && giao.phi !== null && <div className="card the-tong"><div className="summary-row"><Chu k="gh.td.phi" /><span {...ndDau('td.tien')}>{dinhDangGia(giao.phi)}</span></div></div>}
+            {don.giam > 0 && <div className="card the-tong"><div className="summary-row discount"><Chu k="td.giam" /><span {...ndDau('td.tien')}>−{dinhDangGia(don.giam)}</span></div></div>}
             {don.tong !== null && <div className="card the-tong"><div className="summary-row total"><Chu k="td.tong" /><span {...ndDau('td.tien')}>{dinhDangGia(don.tong)}</span></div></div>}
           </>}
           {don.traQua > 0 && ndHien('hien.don.qua') && <div className="card the-tong"><div className="summary-row"><Chu k="vt.qua.daTra" /><span {...ndDau('td.tien')}>{dinhDangGia(don.traQua)}</span></div></div>}
           {loiHuy && <div className="nt-state" role="alert"><Ico ten="warning" s={16} /><div {...ndDau('td.loiPos')}>{loiHuy}</div></div>}
-          {choTra && <button type="button" className={`ghost-btn nut-huy${dangHuy ? ' btn-disabled' : ''}`} onClick={dangHuy ? undefined : huy} {...ndDau('td.huy')}>{nd('td.huy')}</button>}
+          {choTra && <button type="button" className={`ghost-btn nut-huy${dangHuy ? ' btn-disabled' : ''}`} onClick={dangHuy ? undefined : () => datHoiHuy(true)} {...ndDau('td.huy')}>{nd('td.huy')}</button>}
+          {choTra && hoiHuy && !dangHuy && <HoiXoa khoa={HOI_HUY} tieu={soDon(don.soHd, don.ma)} xoa={huy} huy={() => datHoiHuy(false)} />}
           {giao && !choTra && tt !== 'da_huy' && !ketThucGiao(gtt) && <Chu k="gh.td.daTra" as="div" className="care-disclaimer qr-chu" />}
           {!choTra && !xongChua(tt) && !motDong && LIEN_HE.dienThoai && <a className="ghost-btn nut-huy" href={`tel:${LIEN_HE.dienThoai.replace(/[^\d+]/g, '')}`} {...ndDau('td.goi')}>{nd('td.goi')}</a>}
         </>

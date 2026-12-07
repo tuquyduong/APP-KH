@@ -1,7 +1,8 @@
 // POS giả MỘT chỗ cho KH-THU-TONG-1 (dùng ở cong_cu/thu_KHTONG1.js và viec/KH-THU-TONG-1/di_luong.js).
 // Dựng theo thiet_ke/HOP_DONG_API_KH.md (bản chép v38 — PHIEN_BAN trong kho) + thiet_ke/HOP_DONG_API_ND.md v1. Có trạng thái: khách, ví, điểm, voucher, đơn, kho nội dung.
 // Công tắc tình huống (pos.tinh.*): dong (quán đóng) · hetHang (mã món hết) · loi500 (mọi cửa /api/kh trả 500) · cham (ms trễ mỗi lượt, vd 3000) ·
-//   hetPhien (mọi cửa có token trả 401) · tat404 (cửa tuỳ chọn tắt: giao, gift, qua, danh-gia, thiet-bi → 404 KHONG_TIM_THAY).
+//   hetPhien (mọi cửa có token trả 401) · tat404 (cửa tuỳ chọn tắt: giao, gift, qua, danh-gia, thiet-bi → 404 KHONG_TIM_THAY) ·
+//   thongBao (KH-SUA-TONG-1: GET /thiet-bi/khoa-web trả khoá — quán bật Web Push, thẻ mời ở Theo dõi đơn hiện được; mặc định tắt → 404).
 // Khuôn dựng App (esbuild main.jsx + CSS gộp vào index.html) chép từ cong_cu/thu_KHADMIN1.js (trinhDuyet).
 'use strict';
 const fs = require('fs');
@@ -48,7 +49,7 @@ const VC = (code, mo_ta, kieu = 'tien', them = {}) => ({ code, mo_ta, nguon: 'kh
 /** Tạo một POS giả mới (mỗi lần chạy / mỗi ca một bản — không dùng chung trạng thái). */
 function taoPos() {
   const P = {
-    tinh: { dong: false, hetHang: '', loi500: false, cham: 0, hetPhien: false, tat404: false },
+    tinh: { dong: false, hetHang: '', loi500: false, cham: 0, hetPhien: false, tat404: false, thongBao: false },
     menu: menuGoc(), luc: 0, goi: [], ngoaiHopDong: [], token: new Map(), vuaMa: new Set(), maGui: new Map(), baoPhi: new Map(), soDon: 0,
     khach: new Map(),
     nd: { ban: [], dangChay: 0, nhap: new Map(), anh: new Map(), ve: new Map() },
@@ -276,7 +277,8 @@ function taoPos() {
       }
       case 'GET /danh-gia': return ok({ moi: null });
       case 'POST /danh-gia/mo': case 'POST /danh-gia/da-danh-gia': return loi(404, 'KHONG_TIM_THAY');
-      case 'GET /thiet-bi/khoa-web': case 'POST /thiet-bi': case 'DELETE /thiet-bi/:id': return loi(404, 'KHONG_TIM_THAY');
+      case 'GET /thiet-bi/khoa-web': if (P.tinh.thongBao) return ok({ khoa_cong_khai: 'B' + 'PosGiaKhoaCongKhai0'.repeat(5).slice(0, 86) }); return loi(404, 'KHONG_TIM_THAY');
+      case 'POST /thiet-bi': case 'DELETE /thiet-bi/:id': return loi(404, 'KHONG_TIM_THAY');
       default: P.ngoaiHopDong.push(`${pt} ${duong}`); return loi(404, 'KHONG_TIM_THAY');
     }
   }

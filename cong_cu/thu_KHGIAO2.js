@@ -71,11 +71,12 @@ const HoaDon = () => [{ loai: 'mon', trai: 'Trà Lục Bảo x2', phai: '60.000�
     const ds = H.docHoaDon({ hoa_don: HD });
     return [J(ds.map((x) => x.loai)) === '["mon","phi_giao","ma_ahamove","giam_ship","tong"]' && ds[2].trai === 'Mã Ahamove' && ds[2].phai === '-5.000đ', J(ds.map((x) => [x.loai, x.trai, x.phai]))];
   });
-  await thu('A2 App KHÔNG đọc giam[] của GET /don/:ma (code chết): không còn tienGiaoDon; docDon không mang tienGiao; nguồn Don.jsx / TheoDoiDon.jsx / docDon không đọc `.giam` của đơn', () => {
+  // KH-SUA-TONG-1 T-01: đơn có `giam` = TỔNG số đã giảm (hợp đồng v12) và Theo dõi đơn hiện nó — App vẫn KHÔNG đọc mảng giam[] (mảng → null).
+  await thu('A2 App KHÔNG đọc giam[] (mảng) của GET /don/:ma (code chết): không còn tienGiaoDon; docDon không mang tienGiao; `giam` mảng → null (chỉ nhận tổng số v12)', () => {
     const d = D.docDon({ don: { ma: 'TQD77', tien_trinh: 'dang_lam', tong: 103000, mon: [], giam: [{ loai: 'ma_ahamove', so_tien: 5000 }], phi_giao: 18000, giao: { trang_thai: 'dang_pha', dia_chi: AHA, phi: 3000, tai_xe: null, cap_nhat_luc: '2026-10-30T20:40:00' } } });
     const docDonNguon = (/export function docDon\(r\)[\s\S]*?\n}\n/.exec(boChuThich(docTho('src/datDon.js'))) || [''])[0];
     const nguon = boChuThich(docTho('src/pages/Don.jsx') + docTho('src/pages/TheoDoiDon.jsx')) + docDonNguon;
-    return [D.tienGiaoDon === undefined && !!d && !('tienGiao' in d) && docDonNguon.length > 200 && !/\b(don|d)\.giam\b|tienGiao/.test(nguon), J(d && Object.keys(d))];
+    return [D.tienGiaoDon === undefined && !!d && !('tienGiao' in d) && docDonNguon.length > 200 && !/tienGiao/.test(nguon) && d.giam === null, J(d && Object.keys(d))];
   });
 
   // ── A4 / A5: canTuPos + danh mục ──
