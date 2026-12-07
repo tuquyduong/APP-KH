@@ -1,7 +1,7 @@
 /* KH-ND-2 — CHÉP từ thiet_ke/app_kh_demo.html (patch39): thẻ "Xem cách dùng app" + dòng video (.guide-card .gc-* .gd-*, dòng 1589–1602),
    "Bán chạy nhất | Ưu đãi nhiều nhất" (.hseg .rk .deal-list .dr*, dòng 1781–1791), chip "Hợp: …" (.benefit-chip.tc, dòng 719–720).
    KH-ND-2b: lớp phủ video toàn màn + nút "Xem giới thiệu" trên ảnh món (.v-play, .vp*, demo dòng 1528–1529, 1533–1546, 1563–1566 — đổi chỗ phát tại chỗ bằng lớp phủ như demo).
-   Thêm cho App: đoạn giới thiệu món (.mon-gt, theo .detail-desc dòng 205) và chừa vùng tai thỏ cho ✕ (--an-tren, KH-IOS-WEB-4).
+   Thêm cho App: đoạn giới thiệu món (.mon-gt — POS `gioi_thieu` v42, theo .detail-desc dòng 205) và chừa vùng tai thỏ cho ✕ (--an-tren, KH-IOS-WEB-4).
    Màu chỉ lấy từ bảng demo (K9). */
 .guide-card{ display:flex; align-items:center; gap:11px; margin:0 0 12px; padding:10px 10px 10px 12px; border-radius:16px; background:#FFFDFB;
   box-shadow:0 0 0 1px rgba(215,185,129,.55), 0 4px 14px rgba(122,38,71,.06); cursor:pointer; position:relative; }
@@ -33,7 +33,7 @@
 .benefit-chip.tc .en{ display:inline-block; }
 
 .mon-gt{ font-size:13px; color:var(--ink); line-height:1.6; margin:6px 2px 10px; white-space:pre-line; overflow-wrap:anywhere; }
-.mon-gt.trong, .detail-desc.trong{ display:none; } .cms-on .mon-gt.trong, .cms-on .detail-desc.trong{ display:block; min-height:26px; } /* KH-GT-MON-1: ô trống chỉ ở Chế độ sửa (chữ .desc-wait của demo) — khách không thấy */
+.detail-desc.trong{ display:none; } .cms-on .detail-desc.trong{ display:block; min-height:26px; } /* KH-GT-MON-1: ô trống chỉ ở Chế độ sửa (chữ .desc-wait của demo) — khách không thấy */
 .desc-wait{ color:var(--muted); font-style:italic; font-size:12px; } /* chép nguyên demo dòng 956 */
 .cms-on .v-play{ display:none; } /* demo: nút chỉ vẽ khi !CMS.on (dòng 3433) */
 

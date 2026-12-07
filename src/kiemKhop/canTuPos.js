@@ -13,7 +13,7 @@ export const CAN_TU_POS = [
   { ma: 'toi_v30', ten: 'Email và giới tính (không bắt buộc)', cua: 'GET /toi', token: true, truong: ['khach.email', 'khach.gioi_tinh'], khi: T, co: true, moi: true, viec_pos: 'HO-SO-2' }, // KH-HOSO-1 — hợp đồng v30
   { ma: 'toi_v3', ten: 'Xưng hô và địa chỉ giao hàng', cua: 'GET /toi', token: true, truong: ['khach.xung_ho', 'khach.dia_chi'], khi: T, co: true },
   { ma: 'menu', ten: 'Menu và giá từng hạng', cua: 'GET /menu', token: 'tuy_chon', truong: ['data[].ma', 'data[].ten', 'data[].nhom', 'data[].gia', 'data[].con_hang', 'data[].gia_hang[].hang_id', 'data[].gia_hang[].gia'], khi: T, co: true },
-  { ma: 'menu_sp', ten: 'Thông tin món: nhu cầu, thể chất, công dụng', cua: 'GET /menu', token: 'tuy_chon', truong: ['data[].nhu_cau', 'data[].the_chat', 'data[].mo_ta', 'data[].cong_dung', 'data[].thanh_phan', 'data[].anh'], khi: T, co: true },
+  { ma: 'menu_sp', ten: 'Thông tin món: nhu cầu, thể chất, công dụng', cua: 'GET /menu', token: 'tuy_chon', truong: ['data[].nhu_cau', 'data[].the_chat', 'data[].mo_ta', 'data[].cong_dung', 'data[].thanh_phan', 'data[].anh', 'data[].gioi_thieu', 'data[].youtube'], khi: T, co: true }, // v42 KH-HD-42: + giới thiệu dài, video
   { ma: 'diem', ten: 'Điểm tích luỹ', cua: 'GET /diem', token: true, truong: ['points', 'history'], khi: T, co: true },
   { ma: 'voucher', ten: 'Voucher', cua: 'GET /voucher', token: true, truong: ['data', 'ma_khach_moi'], khi: T, co: true },
   { ma: 'don', ten: 'Lịch sử đơn', cua: 'GET /don', token: true, truong: ['trang', 'con_nua', 'data[].ma', 'data[].tong', 'data[].trang_thai'], khi: T, co: true },

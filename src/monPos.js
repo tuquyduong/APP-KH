@@ -1,6 +1,6 @@
 // Thông tin ngắn của món — đọc từ POS (`GET /menu`, hợp đồng v4 KH-SP-1: nhu_cau[], the_chat[], mo_ta, cong_dung, thanh_phan; ảnh v21 ở menuLoc.duongAnhMon).
 // Nhóm A (CLAUDE.md §11): App chỉ đọc; thiếu / null / [] → ẩn mục (không chữ mẫu); mã lạ → bỏ qua (POS thêm mã mới thì App chưa biết, không báo lỗi).
-// Phần chi tiết thêm (giới thiệu, link YouTube) nhập ở /admin (mục mon.chiTiet) — chiTietMon. Hàm thuần, bài thử cong_cu/thu_KHND2.js nạp thẳng.
+// Giới thiệu dài (`gioi_thieu`) + link YouTube (`youtube`) cũng từ POS /menu (v42, KH-HD-42). Hàm thuần, bài thử cong_cu/thu_KHND2.js nạp thẳng.
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { taoKho } from './kho.js';
 import { layNhuCauDs } from './menuLoc.js';
@@ -50,14 +50,9 @@ export function dungNhuCauDs(mon) {
 /** Khoá thể chất App (bh…db) của món từ `the_chat[]` POS. */
 export const theChatMon = (mon) => doiMa(mon && mon.the_chat, THE_CHAT_POS);
 
-/** Dòng chi tiết (mục danh sách mon.chiTiet ở /admin) của món theo MÃ POS — dòng đầu thắng; không có → null. */
-export function chiTietMon(ds, ma) {
-  return mang(ds).find((d) => d && typeof d.ma_mon === 'string' && d.ma_mon.trim() === ma) || null;
-}
-/** Link YouTube của món — MỘT chỗ đọc (Trang món, nút ▶ trên thẻ món). Hiện: dòng /admin mon.chiTiet; khi POS v42 (THONG-TIN-MON-1) gộp → đổi sang `mon.youtube` tại đây. */
-export function linkVideoMon(mon, dsChiTiet) {
-  const ct = mon ? chiTietMon(dsChiTiet, mon.ma) : null;
-  return ct && typeof ct.youtube === 'string' ? ct.youtube.trim() : '';
+/** Link YouTube của món — MỘT chỗ đọc (Trang món, nút ▶ trên thẻ món). Từ v42 (THONG-TIN-MON-1) POS trả `youtube` trong /menu (trước: dòng /admin mon.chiTiet). */
+export function linkVideoMon(mon) {
+  return chuMon(mon, 'youtube');
 }
 
 /** Món "Bán chạy nhất": theo thứ tự mã chủ quán chọn ở /admin (home.banChay), bỏ mã không có trên menu. */

@@ -30,7 +30,7 @@ function quetBut(phone) {
     if (cx < p.left || cx > p.right || cy < p.top || cy > p.bottom) return;
     const h = document.elementFromPoint(cx, cy);
     if (!h || !(el === h || el.contains(h) || h.closest('.cms-lop'))) return;
-    ra.push({ khoa: el.dataset.nd, khoaBoi: el.dataset.ndKhoa || '', loc: el.dataset.ndLoc || '', x: Math.round(Math.min(r.right - p.left - 12, p.width - 24)), y: Math.round(Math.max(r.top - p.top - 10, 0)), nho: r.height < 40 });
+    ra.push({ khoa: el.dataset.nd, khoaBoi: el.dataset.ndKhoa || '', x: Math.round(Math.min(r.right - p.left - 12, p.width - 24)), y: Math.round(Math.max(r.top - p.top - 10, 0)), nho: r.height < 40 });
   });
   return ra;
 }
@@ -115,17 +115,17 @@ export default function CheDoSua({ di, ds }) {
   const n = Object.keys(nhap).length;
   const tat = () => { batSua(false); datBang(null); datBat(false); datTb(qt('tatSuaXong')); };
   const dongBang = () => { datBang(null); datLopNhap(giaTriNhap(nhapRef.current)); };
-  const moSua = async (khoa, loc = '') => { // loc: giá trị trường truongLoc của chỗ vừa chạm (data-nd-loc) → bảng chỉ dòng đó
+  const moSua = async (khoa) => {
     const cu = nhapRef.current[khoa];
     const moi = (await taiNhap())[khoa];
     const doi = moi && (!cu || cu.luc !== moi.luc) && !laToi(moi.nguoi, docVe()); // nháp đổi do NGƯỜI KHÁC từ lần đọc trước
-    datBang({ loai: 'sua', khoa, loc, canhBao: doi ? qt('nguoiKhacLuu', { luc: moi.luc, nguoi: tenNguoi(moi.nguoi) }) : '' });
+    datBang({ loai: 'sua', khoa, canhBao: doi ? qt('nguoiKhacLuu', { luc: moi.luc, nguoi: tenNguoi(moi.nguoi) }) : '' });
   };
   // nhóm chụp LÚC BẤM (bảng nổi che màn → lớp bút tính lại thành rỗng): nhóm của MÀN đang đứng (kể cả mục đang ẩn vì trống) + nhóm của bút đang thấy (manNhom.js)
   const moChuMan = () => datBang({ loai: 'chuMan', hoi: '', man: nhomCuaTrang(docDuongDan(window.location.pathname + window.location.search).trang, [...new Set(buts.map((b) => (MUC.get(b.khoa) || {}).man).filter(Boolean))]) });
   const moXemLai = async () => { await taiNhap(); datBang({ loai: 'xemLai' }); }; // đọc lại nháp: người khác có thể vừa lưu
   const chamDong = (m) => (m.khoaBoi ? datTb(loiKhoa(m)) : moSua(m.khoa));
-  const chamBut = (b) => (b.khoaBoi ? datTb(loiKhoa(MUC.get(b.khoa))) : moSua(b.khoa, b.loc));
+  const chamBut = (b) => (b.khoaBoi ? datTb(loiKhoa(MUC.get(b.khoa))) : moSua(b.khoa));
   const toiCho = (khoa) => {
     const el = phone.querySelector(`[data-nd="${CSS.escape(khoa)}"]`);
     if (el) { datBang(null); el.scrollIntoView({ block: 'center' }); } else datTb(qt('oMan', { man: (MUC.get(khoa) || {}).man }));
@@ -149,7 +149,7 @@ export default function CheDoSua({ di, ds }) {
     const m = MUC.get(bang.khoa);
     noi = (
       <Tam dong={dongBang}>
-        <CheDoSuaBang key={bang.khoa + (bang.loc || '') + (nhap[bang.khoa] ? nhap[bang.khoa].luc : '')} m={m} loc={bang.loc || ''} nhap={nhap[bang.khoa]} soBan={soBan} coSua={coQuyen('nd_sua')} canhBao={bang.canhBao}
+        <CheDoSuaBang key={bang.khoa + (nhap[bang.khoa] ? nhap[bang.khoa].luc : '')} m={m} nhap={nhap[bang.khoa]} soBan={soBan} coSua={coQuyen('nd_sua')} canhBao={bang.canhBao}
           khiGo={(v) => datLopNhap({ ...giaTriNhap(nhapRef.current), ...(v === undefined ? {} : { [m.khoa]: v }) })} khiDaLuu={async () => { await taiNhap(); datBang((b) => (b && b.loai === 'sua' ? { ...b, canhBao: '' } : b)); }} bao={datTb} dong={dongBang} />
       </Tam>
     );
@@ -218,7 +218,7 @@ export default function CheDoSua({ di, ds }) {
       <div className="cms-lop" aria-hidden={false}>
         {buts.map((b, i) => (
           <button type="button" key={b.khoa + i} className={`cms-pen${b.khoaBoi ? ' khoa' : nhap[b.khoa] ? ' ch' : ''}${b.nho ? ' nho' : ''}`} style={{ left: b.x, top: b.y }}
-            data-but={b.khoa} data-but-loc={b.loc || undefined} aria-label={(MUC.get(b.khoa) || {}).ten} onClick={() => chamBut(b)}>{b.khoaBoi ? '🔒' : '✎'}</button>
+            data-but={b.khoa} aria-label={(MUC.get(b.khoa) || {}).ten} onClick={() => chamBut(b)}>{b.khoaBoi ? '🔒' : '✎'}</button>
         ))}
       </div>
       <div className="cms-bar show" role="toolbar" aria-label={qt('dangSua')}>

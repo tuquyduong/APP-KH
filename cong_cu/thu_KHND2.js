@@ -23,20 +23,17 @@ const ID = 'dQw4w9WgXcQ';
 const MON = (ma, ten, them = {}) => ({ ma, ten, nhom: 'tea', nhom_ten: 'Trà', nhom_thu_tu: 1, gia: 45000, con_hang: true, ton_cu: false, ton_luc: null, gia_hang: [], nhu_cau: [], the_chat: [], mo_ta: null, cong_dung: null, thanh_phan: null, anh: null, ghi_chu_nhanh: [], topping: [], ...them });
 const MENU = [
   MON('TPN', 'Trà Phổ Nhĩ', { gia_hang: [{ hang_id: 2, gia: 40000 }], nhu_cau: ['ngu_ngon', 'ma_la', 'dep_da'], the_chat: ['khi_hu', 'khong_co', 'duong_hu'],
-    mo_ta: 'Trà ủ lâu năm, vị êm.', cong_dung: 'Ấm bụng sau bữa ăn.', thanh_phan: 'Lá trà phổ nhĩ, táo đỏ.' }),
+    mo_ta: 'Trà ủ lâu năm, vị êm.', cong_dung: 'Ấm bụng sau bữa ăn.', thanh_phan: 'Lá trà phổ nhĩ, táo đỏ.',
+    gioi_thieu: 'Câu chuyện Phổ Nhĩ.\nDùng nóng ngon hơn.', youtube: `https://youtube.com/shorts/${ID}` }), // v42: giới thiệu + video từ POS
   MON('TLB', 'Trà Lục Bảo', { gia: 30000, nhu_cau: ['khong_ro'], mo_ta: '   ', cong_dung: null, thanh_phan: '' }),
-  MON('CF', 'Cà Phê Đen', { nhom: 'cf', nhom_ten: 'Cà phê', gia: 30000, gia_hang: [{ hang_id: 2, gia: 20000 }], nhu_cau: ['tinh_tao'] }),
+  MON('CF', 'Cà Phê Đen', { nhom: 'cf', nhom_ten: 'Cà phê', gia: 30000, gia_hang: [{ hang_id: 2, gia: 20000 }], nhu_cau: ['tinh_tao'], gioi_thieu: 'Cà phê rang mộc.', youtube: 'https://evil.example/watch?v=dQw4w9WgXcQ' }),
   MON('DN', 'Dưỡng Nhan Lộ', { gia: 50000, gia_hang: [{ hang_id: 2, gia: 45000 }], nhu_cau: ['dep_da'] }),
-];
-const CHI_TIET = [
-  { ma_mon: 'TPN', gioi_thieu: 'Câu chuyện Phổ Nhĩ.\nDùng nóng ngon hơn.', youtube: `https://youtube.com/shorts/${ID}` },
-  { ma_mon: 'CF', gioi_thieu: 'Cà phê rang mộc.', youtube: 'https://evil.example/watch?v=dQw4w9WgXcQ' },
 ];
 const GUIDE = [
   { ten: 'Đặt món và trả bằng ví', thoi_luong: '1 phút', youtube: `https://www.youtube.com/watch?v=${ID}` },
   { ten: 'Video hỏng', thoi_luong: '30 giây', youtube: 'khong-phai-link' },
 ];
-const BAN_ND = { so_ban: 7, gia_tri: { 'mon.chiTiet': CHI_TIET, 'guide.ds': GUIDE, 'home.banChay': [{ ma: 'CF' }, { ma: 'KHONG_CO' }, { ma: 'TPN' }] } };
+const BAN_ND = { so_ban: 7, gia_tri: { 'guide.ds': GUIDE, 'home.banChay': [{ ma: 'CF' }, { ma: 'KHONG_CO' }, { ma: 'TPN' }] } };
 
 (async () => {
   console.log('Phần 1 — hàm thuần, đọc nguồn, danh mục');
@@ -84,15 +81,13 @@ const BAN_ND = { so_ban: 7, gia_tri: { 'mon.chiTiet': CHI_TIET, 'guide.ds': GUID
 
   // ── A3 /admin ──
   const m3 = (x) => DM[x] || {};
-  k('A3 mon.chiTiet: danh sách { ma_mon, gioi_thieu, youtube }, màn Trang món, macDinh [], không khoaCauTruc (chủ quán thêm dòng được)',
-    m3('mon.chiTiet').loai === 'danhsach' && J(Object.keys(m3('mon.chiTiet').truong || {})) === J(['ma_mon', 'gioi_thieu', 'youtube']) && m3('mon.chiTiet').man === 'Trang món'
-      && J(m3('mon.chiTiet').macDinh) === '[]' && !(m3('mon.chiTiet').khoaCauTruc || []).length && /mã món/i.test(m3('mon.chiTiet').goiY || ''));
+  k('A3 v42 (KH-HD-42): mục /admin mon.chiTiet đã BỎ — giới thiệu dài + video nhập ở POS (chủ quán 07.12 15:51)', !DM['mon.chiTiet']);
   k('A3 guide.ds: danh sách { ten, thoi_luong, youtube } ở Trang chủ, macDinh [] (không link → ẩn thẻ); guide.t / guide.s theo demo; hien.home.guide',
     m3('guide.ds').loai === 'danhsach' && J(Object.keys(m3('guide.ds').truong || {})) === J(['ten', 'thoi_luong', 'youtube']) && J(m3('guide.ds').macDinh) === '[]' && m3('guide.ds').man === 'Trang chủ'
       && m3('guide.t').macDinh === 'Xem cách dùng app trong 60 giây' && m3('guide.s').macDinh === 'Đặt món, trả bằng ví, Giờ vàng, nhắc việc' && m3('hien.home.guide').loai === 'battat');
   k('A3 home.banChay: danh sách mã món { ma } (thay home.feat.mon); khối vẫn bật / tắt bằng hien.home.feat (khoá SECS của demo)',
     m3('home.banChay').loai === 'danhsach' && J(Object.keys(m3('home.banChay').truong || {})) === '["ma"]' && !DM['home.feat.mon'] && m3('hien.home.feat').loai === 'battat');
-  k('A3 mon.thongTin: mục khoá 🔒 "POS › Món"', m3('mon.thongTin').khoaBoi === 'pos' && /^POS › Món/.test(m3('mon.thongTin').chiDuong || ''), m3('mon.thongTin').chiDuong);
+  k('A3 mon.thongTin: mục khoá 🔒 chỉ đúng chỗ POS (v42: Kho › Thiết lập › Món & công thức › (món) › Thông tin cho khách (App)), gồm cả giới thiệu dài + video', m3('mon.thongTin').khoaBoi === 'pos' && m3('mon.thongTin').chiDuong === 'POS › Kho › Thiết lập › Món & công thức › (món) › Thông tin cho khách (App)' && /giới thiệu dài, video/.test(m3('mon.thongTin').ten || ''), m3('mon.thongTin').chiDuong);
   k('A3 chữ mới đều có mục: home.seg.ban / home.seg.uu (demo), home.rk, home.deal.tag, home.deal.tiet, mon.hop, guide.tieuDe, guide.dong, lớp phủ video (video.xemGT / datMon / dong / gioiThieu, guide.nhan / daHieu)',
     ['home.seg.ban', 'home.seg.uu', 'home.rk', 'home.deal.tag', 'home.deal.tiet', 'mon.hop', 'guide.tieuDe', 'guide.dong', 'video.xemGT', 'video.datMon', 'video.dong', 'video.gioiThieu', 'guide.nhan', 'guide.daHieu'].every((x) => DM[x] && DM[x].loai === 'chu')
       && m3('home.seg.ban').macDinh === 'Bán chạy nhất' && m3('home.seg.uu').macDinh === 'Ưu đãi nhiều nhất'
@@ -100,14 +95,11 @@ const BAN_ND = { so_ban: 7, gia_tri: { 'mon.chiTiet': CHI_TIET, 'guide.ds': GUID
       && m3('guide.nhan').macDinh === 'Video hướng dẫn · Tứ Quý Đường' && !DM['video.xem']);
   k('A3 video.gia: mục khoá 🔒 "POS › …" (giá trên dải dưới lớp phủ lấy từ POS, không sửa ở /admin)', m3('video.gia').khoaBoi === 'pos' && /^POS ›/.test(m3('video.gia').chiDuong || ''), m3('video.gia').chiDuong);
   k('A3 kiemDanhMuc sạch', ND.kiemDanhMuc(IDX.DANH_MUC).length === 0, ND.kiemDanhMuc(IDX.DANH_MUC).slice(0, 3).join(' | '));
-  k('A3 tới được ở /admin: Trang món ↔ tuyến mon, Trang chủ ↔ trangchu (manNhom.js)', MN.NHOM_THEO_TRANG.mon.includes(m3('mon.chiTiet').man) && MN.NHOM_THEO_TRANG.trangchu.includes(m3('guide.ds').man) && MN.NHOM_THEO_TRANG.trangchu.includes(m3('home.banChay').man));
-  await thu('A3 dòng mới chủ quán thêm hợp lệ; bản đã cập nhật → khách đọc được (ndDs) → chiTietMon theo mã POS (dòng đầu thắng, mã lạ → null)', () => {
-    const ok = ND.hopLe(m3('mon.chiTiet'), CHI_TIET) && ND.hopLe(m3('guide.ds'), GUIDE) && ND.hopLe(m3('home.banChay'), BAN_ND.gia_tri['home.banChay']);
-    ND.datBanNoiDung({ so_ban: 7, gia_tri: { ...BAN_ND.gia_tri, 'mon.chiTiet': [...CHI_TIET, { ma_mon: 'TPN', gioi_thieu: 'dòng sau', youtube: '' }] } });
-    const ct = ND.ndDs('mon.chiTiet');
-    const r = [P.chiTietMon(ct, 'TPN'), P.chiTietMon(ct, 'KHONG'), P.chiTietMon(ct, 'constructor'), P.chiTietMon(null, 'TPN')];
-    ND.datBanNoiDung(null);
-    return [ok && r[0] && r[0].gioi_thieu === CHI_TIET[0].gioi_thieu && r[0].youtube === CHI_TIET[0].youtube && r[1] === null && r[2] === null && r[3] === null, J(r)];
+  k('A3 tới được ở /admin: Trang món ↔ tuyến mon, Trang chủ ↔ trangchu (manNhom.js)', MN.NHOM_THEO_TRANG.mon.includes(m3('mon.thongTin').man) && MN.NHOM_THEO_TRANG.trangchu.includes(m3('guide.ds').man) && MN.NHOM_THEO_TRANG.trangchu.includes(m3('home.banChay').man));
+  await thu('A3 v42: giới thiệu + link video đọc từ /menu (chuMon / linkVideoMon); chỉ chuỗi, cắt khoảng trắng; thiếu → ""', () => {
+    const ok = ND.hopLe(m3('guide.ds'), GUIDE) && ND.hopLe(m3('home.banChay'), BAN_ND.gia_tri['home.banChay']);
+    const r = [P.chuMon(MENU[0], 'gioi_thieu'), P.linkVideoMon(MENU[0]), P.linkVideoMon({ youtube: '  https://youtu.be/x  ' }), P.linkVideoMon({ youtube: 5 }), P.linkVideoMon({}), P.linkVideoMon(null)];
+    return [ok && r[0] === 'Câu chuyện Phổ Nhĩ.\nDùng nóng ngon hơn.' && r[1] === `https://youtube.com/shorts/${ID}` && r[2] === 'https://youtu.be/x' && r[3] === '' && r[4] === '' && r[5] === '', J(r)];
   });
   await thu('A3 dsBanChay: theo thứ tự chủ quán chọn, bỏ mã không có trên menu', () => {
     const r = P.dsBanChay(BAN_ND.gia_tri['home.banChay'], MENU).map((m) => m.ma);
@@ -156,12 +148,11 @@ const BAN_ND = { so_ban: 7, gia_tri: { 'mon.chiTiet': CHI_TIET, 'guide.ds': GUID
     return [J(r.map((x) => x.mon.ma)) === J(['TPN', 'DN']), J(r.map((x) => x.mon.ma))];
   });
   const csb = docTho('src/components/CheDoSuaBang.jsx');
-  k('A3 mon.chiTiet.gioi_thieu là "doan" (nhiều dòng) và bảng sửa /admin vẽ ô nhiều dòng (textarea) cho trường "doan" của danh sách',
-    (m3('mon.chiTiet').truong || {}).gioi_thieu === 'doan' && /truong\[t\] === 'doan'[\s\S]{0,80}<textarea className="cs-ta"/.test(csb), (m3('mon.chiTiet').truong || {}).gioi_thieu);
+  k('A3 bảng sửa /admin vẽ ô nhiều dòng (textarea) cho trường "doan" của danh sách', /truong\[t\] === 'doan'[\s\S]{0,80}<textarea className="cs-ta"/.test(csb));
 
   // ── A5 ──
   const sp = C.CAN_TU_POS.find((x) => x.ma === 'menu_sp');
-  k('A5 canTuPos menu_sp: co true, đủ nhu_cau, the_chat, mo_ta, cong_dung, thanh_phan (v4) + anh (v21)', !!sp && sp.co === true && J(sp.truong) === J(['data[].nhu_cau', 'data[].the_chat', 'data[].mo_ta', 'data[].cong_dung', 'data[].thanh_phan', 'data[].anh']));
+  k('A5 canTuPos menu_sp: co true, đủ nhu_cau, the_chat, mo_ta, cong_dung, thanh_phan (v4) + anh (v21) + gioi_thieu, youtube (v42)', !!sp && sp.co === true && J(sp.truong) === J(['data[].nhu_cau', 'data[].the_chat', 'data[].mo_ta', 'data[].cong_dung', 'data[].thanh_phan', 'data[].anh', 'data[].gioi_thieu', 'data[].youtube']));
 
   // ── nguồn ──
   const vt = docTho('src/components/VideoYT.jsx');
@@ -223,7 +214,7 @@ async function trinhDuyet(pw) {
       const chip = await t.locator('.benefit-row .benefit-chip').allInnerTexts();
       k(`A1 [${rong}] chip nhu cầu từ nhu_cau[] (mã lạ bỏ) + "Hợp: Khí hư, Dương hư" từ the_chat[]`, J(chip.map((x) => x.trim())) === J(['Ngủ ngon', 'Đẹp da', 'Hợp: Khí hư, Dương hư']), J(chip));
       k(`A1 [${rong}] phần POS gắn 🔒 mon.thongTin`, (await t.locator('.detail-desc[data-nd="mon.thongTin"]').count()) === 1);
-      k(`A3 [${rong}] giới thiệu (nhập ở /admin) hiện dưới thông tin POS, giữ xuống dòng`, /Câu chuyện Phổ Nhĩ\.\s*\n\s*Dùng nóng ngon hơn\./.test(await chu(t, '.mon-gt')) && (await t.locator('.mon-gt[data-nd="mon.chiTiet"]').count()) === 1, await chu(t, '.mon-gt'));
+      k(`A3 [${rong}] giới thiệu dài (POS gioi_thieu, v42) hiện dưới thông tin POS, giữ xuống dòng, 🔒 mon.thongTin`, /Câu chuyện Phổ Nhĩ\.\s*\n\s*Dùng nóng ngon hơn\./.test(await chu(t, '.mon-gt')) && (await t.locator('.mon-gt[data-nd="mon.thongTin"]').count()) === 1, await chu(t, '.mon-gt'));
       const play = t.locator('.detail-hero .v-play');
       k(`A1 [${rong}] nút "▶ Xem giới thiệu" nằm TRÊN ảnh món (góc dưới trái, như demo), sửa được ở /admin (video.xemGT); không còn khung video tại chỗ`,
         (await play.count()) === 1 && (await chu(t, '.detail-hero .v-play')) === '▶ Xem giới thiệu' && (await play.getAttribute('data-nd')) === 'video.xemGT' && (await t.locator('.yt-khung').count()) === 0
@@ -273,22 +264,22 @@ async function trinhDuyet(pw) {
   }
   them('mon-thieu', { gio: [] }, async ({ t, S }) => {
     await vaoMon(t, 'Trà Lục Bảo');
-    k('A1 món POS thiếu mọi thông tin (mã nhu cầu lạ, mô tả chỉ dấu cách) → khách KHÔNG THẤY mô tả, thành phần / công dụng, chip (ô trống chỉ hiện ở Chế độ sửa — KH-GT-MON-1)', (await t.locator('.detail-desc:visible, .detail-ingr:visible, .benefit-row:visible').count()) === 0);
+    k('A1 món POS thiếu mọi thông tin (mã nhu cầu lạ, mô tả chỉ dấu cách) → khách KHÔNG THẤY mô tả, thành phần / công dụng, chip (ô trống chỉ hiện ở Chế độ sửa — KH-GT-MON-1 / v42)', (await t.locator('.detail-desc:visible, .detail-ingr:visible, .benefit-row:visible').count()) === 0);
     k('A1 không chữ mẫu khi POS thiếu ("đang cập nhật", "chưa có")', !/đang cập nhật|chưa có, chạm/.test(await chu(t, '#detail')));
-    k('A3 món không có dòng giới thiệu → khách không thấy gì thêm (ô .mon-gt.trong ẩn ngoài Chế độ sửa — KH-GT-MON-1)', (await t.locator('.mon-gt:visible, .v-play').count()) === 0 && (await t.locator('.mon-gt.trong').count()) === 1);
+    k('A3 món không có giới thiệu → không vẽ .mon-gt, không nút ▶', (await t.locator('.mon-gt, .v-play').count()) === 0);
     await t.evaluate(() => document.querySelector('.phone').classList.add('cms-on'));
-    k('A3 Chế độ sửa (cms-on): ô Giới thiệu trống HIỆN, gắn data-nd="mon.chiTiet" + data-nd-loc = mã món (KH-GT-MON-1)', (await t.locator('.mon-gt.trong:visible[data-nd="mon.chiTiet"][data-nd-loc]').count()) === 1 && (await t.locator('.detail-desc.trong:visible').count()) === 1);
+    k('A3 Chế độ sửa (cms-on): MỘT ô trống 🔒 mon.thongTin chỉ đường POS (v42 — không còn ô ✎ Giới thiệu)', (await t.locator('.detail-desc.trong:visible[data-nd="mon.thongTin"]').count()) === 1 && (await t.locator('.mon-gt').count()) === 0);
     await t.evaluate(() => document.querySelector('.phone').classList.remove('cms-on'));
     await vaoMon(t, 'Cà Phê Đen');
     k('A4 link sai dạng → giới thiệu vẫn hiện, KHÔNG vẽ video', (await t.locator('.mon-gt').count()) === 1 && (await t.locator('.v-play').count()) === 0);
     k('A4 không lời gọi YouTube nào', S.yt.length === 0, J(S.yt));
   });
-  them('mon-khong-gia', { gio: [], S0: { menu: [MON('KG', 'Món Chưa Giá', { gia: null })], ban: { so_ban: 9, gia_tri: { 'mon.chiTiet': [{ ma_mon: 'KG', gioi_thieu: '', youtube: `https://youtu.be/${ID}` }] } } } }, async ({ t }) => {
+  them('mon-khong-gia', { gio: [], S0: { menu: [MON('KG', 'Món Chưa Giá', { gia: null, youtube: `https://youtu.be/${ID}` })] } }, async ({ t }) => {
     await mo(t, '/menu');
     await doi(t, async () => (await t.locator('.prod-card').count()) === 1);
     await t.locator('.prod-card').first().click();
     await doi(t, async () => (await t.locator('.detail-name').count()) === 1);
-    k('A6 món có link nhưng chưa có đoạn giới thiệu: vẫn có chỗ gắn data-nd="mon.chiTiet" (Chế độ sửa bấm ✎ sửa link; nút ▶ ẩn khi sửa)', (await t.locator('.mon-gt[data-nd="mon.chiTiet"]').count()) === 1);
+    k('A6 món có link nhưng chưa có giới thiệu: không .mon-gt, vẫn có nút ▶', (await t.locator('.mon-gt').count()) === 0 && (await t.locator('.detail-hero .v-play').count()) === 1);
     await t.locator('.detail-hero .v-play').click();
     k('A1 giá POS không đọc được → dải dưới chỉ có tên món + nút, KHÔNG hiện giá / số bịa (K3)', await doi(t, async () => (await t.locator('.vp-b.yt b').count()) === 1) && (await chu(t, '.vp-b.yt b')) === 'Món Chưa Giá'
       && (await t.locator('.vp-b.yt span').count()) === 0 && !/NaN|undefined|null|0đ/.test(await chu(t, '.vp-b.yt')), await chu(t, '.vp-b.yt'));

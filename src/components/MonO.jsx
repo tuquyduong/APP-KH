@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { dinhDangGia, dinhDangNgay } from '../dinhDang.js';
 import { bieuTuongMon, duongAnhMon } from '../menuLoc.js';
 import { nhuCauMon, laMonMoi, dungNhuCauDs, chuMon, linkVideoMon } from '../monPos.js';
-import { nd, ndPhan, ndDau, ndDs, ndHien } from '../noiDung/nd.js';
+import { nd, ndPhan, ndDau, ndHien } from '../noiDung/nd.js';
 import { maYouTube } from '../youTube.js';
 import { giaHinhDung, hangTopCua } from '../gio.js';
 import LopPhuVideo from './VideoYT.jsx';
@@ -44,7 +44,7 @@ export function DongTonCu({ mon }) {
 export default function MonO({ mon, chon, hang, moTa = false }) {
   const { tt, maGv, dsHang, hangToi } = dungGia();
   const [xem, datXem] = useState(false);
-  const maVideo = maYouTube(linkVideoMon(mon, ndDs('mon.chiTiet')));
+  const maVideo = maYouTube(linkVideoMon(mon));
   const mt = moTa && ndHien('hien.menu.moTa') ? chuMon(mon, 'mo_ta') : '';
   const het = mon.con_hang === false;
   const gia = dinhDangGia(mon.gia);

@@ -22,7 +22,7 @@ const NHU_CAU_DS = [
 const TOP = (ma, ten, gia, con = true) => ({ ma, ten, gia, gia_hang: [{ hang_id: 2, gia: Math.round(gia * 0.9) }], con_hang: con });
 const MON = (ma, ten, nhom, nhomTen, thuTu, gia, them = {}) => ({
   ma, ten, nhom, nhom_ten: nhomTen, nhom_thu_tu: thuTu, gia, con_hang: true, ton_cu: false, ton_luc: null, gia_hang: [{ hang_id: 1, gia: Math.round(gia * 0.95) }, { hang_id: 2, gia: Math.round(gia * 0.9) }],
-  nhu_cau: [], the_chat: [], mo_ta: null, cong_dung: null, thanh_phan: null, anh: null, moi: false, ghi_chu_nhanh: [], topping: [], ...them,
+  nhu_cau: [], the_chat: [], mo_ta: null, cong_dung: null, thanh_phan: null, anh: null, gioi_thieu: null, youtube: null /* v42 */, moi: false, ghi_chu_nhanh: [], topping: [], ...them,
 });
 function menuGoc() {
   return {

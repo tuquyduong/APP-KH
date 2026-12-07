@@ -21,14 +21,14 @@ const MON = (ma, ten, them = {}) => ({ ma, ten, nhom: 'tea', nhom_ten: 'Trà', n
   mo_ta: null, cong_dung: null, thanh_phan: null, anh: null, ghi_chu_nhanh: [], topping: [], ...them });
 const DAI = 'Phổ nhĩ ủ lâu năm phối cúc hoa, kỷ tử, quyết minh tử — vị êm, hậu ngọt, thơm nhẹ mùi hoa, hợp uống chiều.';
 const MENU = [
-  MON('TPN', 'Trà Phổ Nhĩ Minh Mục', { mo_ta: DAI, thanh_phan: 'Lá phổ nhĩ, cúc hoa' }),
+  MON('TPN', 'Trà Phổ Nhĩ Minh Mục', { mo_ta: DAI, thanh_phan: 'Lá phổ nhĩ, cúc hoa', youtube: `https://youtu.be/${ID}` }), // v42: video từ POS
   MON('TLB', 'Trà Lục Bảo', { mo_ta: null }),
   MON('TDN', 'Trà Dưỡng Nhan', { mo_ta: 'Hoa hồng, táo đỏ.' }),
   MON('TAB', 'Trà Ấm Bụng', { mo_ta: '   ' }),
   MON('CF', 'Cà Phê Đen', { nhom: 'cf', nhom_ten: 'Cà phê', nhom_thu_tu: 2 }),
   MON('CS', 'Cà Phê Sữa', { nhom: 'cf', nhom_ten: 'Cà phê', nhom_thu_tu: 2 }),
 ];
-const BAN = { so_ban: 3, gia_tri: { 'mon.chiTiet': [{ ma_mon: 'TPN', gioi_thieu: '', youtube: `https://youtu.be/${ID}` }], 'home.banChay': [{ ma: 'TPN' }, { ma: 'TDN' }] } };
+const BAN = { so_ban: 3, gia_tri: { 'home.banChay': [{ ma: 'TPN' }, { ma: 'TDN' }] } };
 const ANH = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 27"><rect width="48" height="27" fill="#8A6420"/></svg>';
 
 (async () => {
@@ -39,11 +39,10 @@ const ANH = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 27"><rect w
     DM['video.theMon'] && DM['video.theMon'].loai === 'chu' && DM['hien.menu.moTa'] && DM['hien.menu.moTa'].loai === 'battat' && DM['hien.menu.moTa'].macDinh === true
     && DM['mon.nghe'] && DM['mon.nghe'].macDinh === '🔊 Nghe giới thiệu' && DM['hien.mon.nghe'] && DM['hien.mon.nghe'].loai === 'battat');
   const P = await nap('src/monPos.js');
-  k('D2 linkVideoMon: một chỗ đọc link video (dòng mon.chiTiet theo mã; không dòng / không chuỗi → "")',
-    P.linkVideoMon({ ma: 'A' }, [{ ma_mon: 'A', youtube: ' https://youtu.be/x ' }]) === 'https://youtu.be/x' && P.linkVideoMon({ ma: 'B' }, [{ ma_mon: 'A', youtube: 'y' }]) === ''
-    && P.linkVideoMon({ ma: 'A' }, [{ ma_mon: 'A', youtube: 5 }]) === '' && P.linkVideoMon(null, []) === '');
+  k('D2 linkVideoMon (v42): một chỗ đọc link video = `youtube` của món POS (cắt khoảng trắng; không chuỗi → "")',
+    P.linkVideoMon({ ma: 'A', youtube: ' https://youtu.be/x ' }) === 'https://youtu.be/x' && P.linkVideoMon({ ma: 'B' }) === '' && P.linkVideoMon({ youtube: 5 }) === '' && P.linkVideoMon(null) === '');
   const tm = docTho('src/pages/TrangMon.jsx'), mo = docTho('src/components/MonO.jsx'), me = docTho('src/pages/Menu.jsx');
-  k('D2 Trang món + thẻ món cùng đọc linkVideoMon (không tự đọc ct.youtube)', /linkVideoMon\(mon, ndDs\('mon\.chiTiet'\)\)/.test(tm) && /linkVideoMon\(mon, ndDs\('mon\.chiTiet'\)\)/.test(mo) && !/ct\.youtube/.test(tm));
+  k('D2 Trang món + thẻ món cùng đọc linkVideoMon(mon) (không tự đọc .youtube, không còn mon.chiTiet)', /linkVideoMon\(mon\)/.test(tm) && /linkVideoMon\(mon\)/.test(mo) && !/\.youtube/.test(tm + mo) && !/mon\.chiTiet/.test(tm + mo));
   k('D3 chỉ Menu bật mô tả trên thẻ (moTa); Trang chủ / gợi ý không', /<MonO [^>]*moTa \/>/.test(me) && !/moTa/.test(docTho('src/pages/TrangChu.jsx')) && !/moTa/.test(docTho('src/components/KhoiGoiYMon.jsx')));
   const css = docTho('src/giaoDien/video.css');
   k('D4 CSS: .v-card chép nguyên demo (rgba(46,36,48,.78), 30px) · .v-say chép demo (#FFF1DC / #9E5A12) · ẩn cả hai khi .cms-on',

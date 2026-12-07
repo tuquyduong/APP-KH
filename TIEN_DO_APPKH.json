@@ -1588,6 +1588,18 @@
       "ngay_xong": "2026-12-07",
       "ten": "Cat anh mon lech xuong 3/4 (thay giua) de thay tron ly",
       "ghi_chu": "chu quan chon 18:21 sau demo; chat tu lam (gop-35)"
+    },
+    {
+      "ma": "KH-HD-42",
+      "loai": "Th",
+      "model": "chat",
+      "trang_thai": "xong",
+      "phu_thuoc": [],
+      "ngay": "2026-12-07",
+      "han": "2026-12-09",
+      "ngay_xong": "2026-12-07",
+      "ten": "Chep hop dong POS v42: gioi thieu dai + video mon doc tu POS; bo muc /admin mon.chiTiet",
+      "ghi_chu": "07.12 21:25 chat tu lam (gop-36); go truongLoc (KH-GT-MON-1) vi khong con dung"
     }
   ]
 }

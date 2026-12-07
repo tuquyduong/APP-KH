@@ -1,5 +1,5 @@
 // Danh mục nội dung — MENU, TRANG MÓN, GIỎ HÀNG và phần dùng chung của ô món / giá / Giờ vàng (KH-ND-3b). Khuôn mục và luật: src/noiDung/nd.js (CLAUDE.md §11).
-// macDinh = chữ đang chạy (chép nguyên). Demo (patch39) không có khoá data-cms cho Menu / Trang món / Giỏ hàng (chỉ có p.* theo món — nay là POS + mon.chiTiet) → khoá đặt theo màn.
+// macDinh = chữ đang chạy (chép nguyên). Demo (patch39) không có khoá data-cms cho Menu / Trang món / Giỏ hàng (chỉ có p.* theo món — nay là POS, kể cả giới thiệu + video từ v42) → khoá đặt theo màn.
 // Không import tệp nào nhập src/dinhDang.js (vòng nạp — bài thử thu_KHND3a canh).
 
 const chuCua = (man) => (khoa, ten, macDinh, them = {}) => ({ khoa, man, ten, loai: 'chu', macDinh, ...them });
@@ -63,13 +63,7 @@ export const MENU = [
   cT('mon.nghe', 'Trang món: nút đọc to mô tả (chỉ món có mô tả, máy có giọng đọc; ẩn khi Chế độ sửa)', '🔊 Nghe giới thiệu'),
   { khoa: 'hien.mon.nghe', man: 'Trang món', ten: 'Hiện khối: nút "Nghe giới thiệu" ở Trang món', loai: 'battat', macDinh: true },
   kT('video.gia', 'Lớp phủ video món: giá cạnh tên món (cùng giá khách thấy ở Trang món)', 'pos', 'POS › Món (Cài đặt › Sản phẩm), giá hạng và Giờ vàng'),
-  kT('mon.thongTin', 'Ảnh, mô tả, công dụng, thành phần, nhu cầu, thể chất của món', 'pos', 'POS › Món (Cài đặt › Sản phẩm › Thông tin món)'),
-  {
-    khoa: 'mon.chiTiet', man: 'Trang món', ten: 'Giới thiệu dài + video YouTube của từng món', loai: 'danhsach',
-    truong: { ma_mon: 'chu', gioi_thieu: 'doan', youtube: 'chu' }, truongLoc: 'ma_mon', macDinh: [],
-    goiY: 'Mỗi dòng một món. "ma_mon": mã món POS (unique_id, vd juice_1 — không phải mã in CT1). "gioi_thieu": đoạn giới thiệu hiện dưới thông tin POS ở Trang món (để trống = không hiện; xuống dòng được). '
-      + '"youtube": link video (youtube.com/watch?v=…, youtu.be/…, youtube.com/shorts/…, youtube.com/live/…; video để Công khai hoặc Không công khai). Món không có dòng → Trang món như cũ.',
-  },
+  kT('mon.thongTin', 'Ảnh, mô tả, công dụng, thành phần, nhu cầu, thể chất, giới thiệu dài, video YouTube của món', 'pos', 'POS › Kho › Thiết lập › Món & công thức › (món) › Thông tin cho khách (App)'), // v42 (KH-HD-42): giới thiệu + video chuyển từ /admin (mon.chiTiet) sang POS — chủ quán 07.12 15:51
   cT('mon.ghiChu', 'Trang món: tiêu đề ô ghi chú cho quán (và tên đọc cho máy đọc màn hình)', 'Ghi chú cho quán'),
   cT('mon.ghiChuGoiY', 'Trang món: gợi ý trong ô ghi chú', 'VD: ít ngọt hơn…'),
   cT('mon.soLuong', 'Trang món: nhãn số lượng', 'Số lượng'),

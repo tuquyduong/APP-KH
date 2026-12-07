@@ -184,7 +184,7 @@ async function trinhDuyet(pw) {
       if (duong === '/menu') {
         if (P.menuCanDN && !/tok-A/.test(auth)) return json(401, { error: 'Cần đăng nhập', code: 'KH_TOKEN_SAI' });
         const m = { ma: 'TLB', ten: 'Trà Lục Bảo', nhom: 'Trà', gia: 30000, con_hang: true, ton_cu: false, ton_luc: null, gia_hang: [{ hang_id: 1, gia: 27000 }] };
-        return json(200, { success: true, data: [{ ...m, nhu_cau: ['ngu_ngon'], the_chat: ['am_hu'], mo_ta: 'a', cong_dung: 'b', thanh_phan: 'c', anh: 'd' }] }); // v4: trường thông tin món luôn có
+        return json(200, { success: true, data: [{ ...m, nhu_cau: ['ngu_ngon'], the_chat: ['am_hu'], mo_ta: 'a', cong_dung: 'b', thanh_phan: 'c', anh: 'd', gioi_thieu: null, youtube: null }] }); // v4: trường thông tin món luôn có (v42: + gioi_thieu, youtube — null vẫn là có khoá)
       }
       if (!/tok-A/.test(auth)) return json(401, { error: 'Cần đăng nhập', code: 'KH_TOKEN_SAI' });
       if (duong === '/toi') return json(200, { success: true, khach: { sdt: SDT, ten: TEN, ngay_tao: BAY, qr: 'QR', so_du_vi: 100000, hang: null } });

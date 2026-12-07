@@ -117,7 +117,7 @@ GitHub chạy cổng KHÔNG có trình duyệt (Playwright). Máy làm việc c�
 - **Ranh giới — mỗi thứ CHỈ có một chỗ sửa:**
   | Nhóm | Gồm | Sửa ở đâu |
   |---|---|---|
-  | A. POS | món, giá, size, topping, nhóm món, tồn · giá hạng, gói thẻ, quyền lợi hạng · Giờ vàng · chương trình · voucher · điểm, ví, đơn, hoá đơn · giờ mở cửa · quảng cáo theo giờ (QC-APP-1) · thông tin ngắn của món (KH-ND-2) · giới thiệu bạn bè | **POS** — App chỉ đọc; ở /admin hiện 🔒 "Lấy từ POS — sửa ở POS › …" |
+  | A. POS | món, giá, size, topping, nhóm món, tồn · giá hạng, gói thẻ, quyền lợi hạng · Giờ vàng · chương trình · voucher · điểm, ví, đơn, hoá đơn · giờ mở cửa · quảng cáo theo giờ (QC-APP-1) · thông tin món (KH-ND-2; từ v42 cả giới thiệu dài + video YouTube) · ảnh nhóm / hạng / gói / quà (v43) · giới thiệu bạn bè | **POS** — App chỉ đọc; ở /admin hiện 🔒 "Lấy từ POS — sửa ở POS › …" |
   | B. App tự tính | lịch âm, can chi, tiết khí, đếm ngược, tổng tiền, phần buổi / xưng hô trong lời chào | không ai sửa — 🔒 "App tự tính" |
   | C. Dữ liệu khách | việc, người thân, tín chủ, thuốc, chu kỳ, xe… | khách, trên máy khách — không hiện ở /admin |
   | D. Nội dung App | MỌI chữ, ảnh, nút, danh sách trình bày cho khách — kể cả chữ nút, tên màn, câu báo lỗi (chủ quán 10.11: "mở hết") | **/admin — Chế độ sửa của App KH** |

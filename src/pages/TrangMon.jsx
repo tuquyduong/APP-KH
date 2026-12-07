@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { dinhDangGia } from '../dinhDang.js';
 import { bieuTuongMon, tenNhom, toppingCua, ghiChuNhanh, TOI_DA_PHAN_TRAN } from '../menuLoc.js';
-import { chuMon, nhuCauMon, theChatMon, chiTietMon, laMonMoi, dungNhuCauDs, linkVideoMon } from '../monPos.js';
+import { chuMon, nhuCauMon, theChatMon, laMonMoi, dungNhuCauDs, linkVideoMon } from '../monPos.js';
 import { docTo, coDocTo } from '../docTo.js';
 import { THE_CHAT } from '../noiDung/theChat.js';
 import LopPhuVideo from '../components/VideoYT.jsx';
@@ -20,7 +20,7 @@ import { GHI_CHU_TOI_DA, giaHinhDung, hangTopCua, ghiChuNhanhCo, doiGhiChuNhanh 
 import { giaChoKhach } from '../giaHang.js';
 
 // Trang món theo demo (detail): ảnh, nhóm, tên, giá, nhãn nhu cầu + thể chất hợp, mô tả, thành phần, công dụng — đọc từ POS (monPos.js, thiếu → ẩn);
-// dưới đó phần giới thiệu chủ quán nhập ở /admin (mon.chiTiet, KH-ND-2); món có link YouTube đúng → nút "Xem giới thiệu" trên ảnh → lớp phủ video toàn màn như demo (KH-ND-2b).
+// dưới đó giới thiệu dài (POS `gioi_thieu`, v42); món có link YouTube đúng → nút "Xem giới thiệu" trên ảnh → lớp phủ video toàn màn như demo (KH-ND-2b).
 // Thêm vào giỏ như demo (KH-MUA-1): ghi chú cho quán (≤ 200 ký tự), số lượng, nút "Thêm vào giỏ" kèm giá hình dung (ly + topping) × số lượng.
 // Topping + nút ghi chú nhanh (KH-TOPPING-1, hợp đồng v20): `mon.tops` / `mon.toiDa` do App gắn (menuLoc.monChoTrang); topping đang chọn là state của màn này.
 // Chưa chọn cỡ / đường (COMBO-1a). Món chưa có nội dung: chỉ tên + giá + nhóm.
@@ -40,9 +40,8 @@ export default function TrangMon({ mon, lui, moQR, them }) {
   const bac = gv && gv.pha === 'dang' ? null : bacThang(dsHang, mon, hangToi); // D5: đang Giờ vàng → không giá hạng
   const moTa = chuMon(mon, 'mo_ta'), thanhPhan = chuMon(mon, 'thanh_phan'), congDung = chuMon(mon, 'cong_dung');
   const hop = theChatMon(mon).map((x) => THE_CHAT[x].ten);
-  const ct = chiTietMon(ndDs('mon.chiTiet'), mon.ma);
-  const gt = ct && typeof ct.gioi_thieu === 'string' ? ct.gioi_thieu.trim() : '';
-  const maVideo = maYouTube(linkVideoMon(mon, ndDs('mon.chiTiet')));
+  const gt = chuMon(mon, 'gioi_thieu'); // v42: giới thiệu dài nhập ở POS
+  const maVideo = maYouTube(linkVideoMon(mon));
   const nhom = bieuTuongMon(mon);
   const gia = dinhDangGia(mon.gia);
   const het = mon.con_hang === false;
@@ -78,11 +77,11 @@ export default function TrangMon({ mon, lui, moQR, them }) {
         </div>
       )}
       {moTa ? <div className="detail-desc" {...ndDau('mon.thongTin')}>{moTa}</div>
-        : !thanhPhan && !congDung && <div className="detail-desc trong" {...ndDau('mon.thongTin')}><span className="desc-wait">{qt('moTaTrong')}</span></div>}{/* KH-GT-MON-1: chỗ demo đặt mô tả — chỉ hiện ở Chế độ sửa (CSS .cms-on), khách không thấy */}
+        : !thanhPhan && !congDung && !gt && <div className="detail-desc trong" {...ndDau('mon.thongTin')}><span className="desc-wait">{qt('moTaTrong')}</span></div>}{/* KH-GT-MON-1: chỗ demo đặt mô tả — chỉ hiện ở Chế độ sửa (CSS .cms-on), khách không thấy */}
       {moTa && coDocTo() && ndHien('hien.mon.nghe') && <button type="button" className="v-say" {...ndDau('mon.nghe')} onClick={() => docTo([mon.ten, moTa, thanhPhan && `${nd('mon.thanhPhan')} ${thanhPhan}`].filter(Boolean).join('. '))}>{nd('mon.nghe')}</button>}
       {thanhPhan && <div className="detail-ingr"><Chu k="mon.thanhPhan" as="b" /> <span {...ndDau('mon.thongTin')}>{thanhPhan}</span></div>}
       {congDung && <div className="detail-ingr"><Chu k="mon.congDung" as="b" /> <span {...ndDau('mon.thongTin')}>{congDung}</span></div>}
-      <div className={`mon-gt${gt ? '' : ' trong'}`} {...ndDau('mon.chiTiet')} data-nd-loc={mon.ma}>{gt || <span className="desc-wait">{qt('gioiThieuTrong')}</span>}</div>{/* KH-GT-MON-1: luôn vẽ; trống → chỉ hiện ở Chế độ sửa (✎ mở đúng dòng món này) */}
+      {gt && <div className="mon-gt" {...ndDau('mon.thongTin')}>{gt}</div>}{/* v42 KH-HD-42: giới thiệu dài từ POS (🔒), giữ xuống dòng */}
       {them && (
         <>
           {tops.length > 0 && (
