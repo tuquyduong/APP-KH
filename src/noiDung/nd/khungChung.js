@@ -65,6 +65,7 @@ export const KHUNG_CHUNG = [
   chu('loi.TK_GIA_DINH', 'Báo lỗi: đang dùng ví gia đình nên chưa xoá được tài khoản', 'Tài khoản đang dùng ví gia đình. Nhờ quầy gỡ trước rồi xoá tài khoản.'),
   chu('loi.CHUA_DONG_Y', 'Báo lỗi: chưa đồng ý Chính sách riêng tư', 'Bạn cần đồng ý Chính sách riêng tư để tiếp tục.'),
   chu('loi.chung', 'Báo lỗi: lỗi khác', 'Có lỗi xảy ra. Thử lại sau.'),
+  chu('app.hetPhien', 'Thông báo nổi: phiên đăng nhập hết giữa lúc dùng (trang cần đăng nhập thì mở màn Đăng nhập, xong về đúng trang)', 'Phiên đăng nhập đã hết — đăng nhập lại để tiếp tục'),
   // Lời chào (Trang chủ, Hồ sơ): buổi + xưng hô do app tự chọn theo giờ POS; chữ từng phần sửa được.
   chu('chao.dau', 'Lời chào: chữ mở đầu', 'Chào'),
   chu('chao.sang', 'Lời chào: buổi sáng (5–11 giờ)', 'buổi sáng'),

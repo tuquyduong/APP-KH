@@ -112,7 +112,8 @@ export function docDatDon(r) {
 }
 
 /**
- * Trả lời `GET /don/:ma` → { ma, soHd, ngay, tong, tienTrinh, qr, thanhToan, tienVeChoDoiSoat, cauTienVe, mon[], cachTra, giuVi, conLai, traQua }. Bước đơn chỉ đọc `tien_trinh`.
+ * Trả lời `GET /don/:ma` → { ma, soHd, ngay, tong, tienTrinh, qr, thanhToan, tienVeChoDoiSoat, cauTienVe, mon[], cachTra, giuVi, conLai, traQua, giam, kenh }. Bước đơn chỉ đọc `tien_trinh`.
+ * v12: `giam` = tổng đã giảm POS tính (không phải số → null, không hiện); `kenh` app / quay / giá trị lạ nguyên văn (vắng → null).
  * v7: `cach_tra` / `giu_vi` / `con_lai` — POS cũ chưa trả → cachTra undefined (màn dùng bản ghi trên máy); đơn quầy / giá trị lạ → null.
  */
 export function docDon(r) {
@@ -129,6 +130,7 @@ export function docDon(r) {
     hoanVaoTaiKhoan: huy ? soHoan(d) : null, lyDoHuy: huy ? lyDoHuy(d) : null,
     giao: docGiao(d.giao), // v23: null = nhận tại quán
     traQua: docSoQua(d.tra_qua_chao_mung), // VI-QUA-2: phần đã trả bằng Quà chào mừng (0 = không dùng; đơn huỷ / hoàn vẫn mang số đã trừ)
+    giam: so(d.giam) ? d.giam : null, kenh: chu(d.kenh) || null,
   };
 }
 

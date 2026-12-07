@@ -127,7 +127,7 @@ export default function App() {
   const { duong: r, di, thay, lui } = dungDuongDan();
   const trang = r.trang;
   const banNoiDung = useSyncExternalStore(ngheNoiDung, phienNoiDung); // bản nội dung mới (noiDung/nd.js) → vẽ lại cả cây, đổi tên tab trình duyệt
-  const menu = dungMenu(dangNhap);
+  const menu = dungMenu(dangNhap, trang); // làm mới ngầm món còn / hết theo trang đang đứng (dungMenu.js)
   const tnGoc = dungTracNghiem();
   dungHeThong(); // hạng, Giờ vàng, giờ hoạt động + "bây giờ" của POS: nạp một lần ở đây, các màn chỉ đọc
   dungLamMoiNgam(dangNhap); // dữ liệu khách (duLieuKhach.js): quay lại app sau 60 giây / mỗi 5 phút → lấy lại ngầm
@@ -204,12 +204,13 @@ export default function App() {
   if (trang === 'menu') nhomCuoi.current = r.tham.nhom || '';
   const monLink = useMemo(() => (trang === 'mon' ? monChoTrang(timMonTheoSlug(ds, r.tham.slug), menu.dl) : null), [trang, ds, r.tham.slug, menu.dl]); // + topping, giới hạn phần (v20)
 
-  // 401 giữa phiên / đăng xuất: về chế độ khách VÀ về Trang chủ (không giữ trang của người trước). `maCho` giữ để nhận sau khi đăng nhập lại.
-  // Dọn phiên ở MỘT chỗ cho cả đăng xuất lẫn 401 (hai đường từng dọn khác nhau). Bản menu lưu trên máy cũng xoá (có thể mang giá theo hạng của khách trước).
-  // Giỏ và bản ghi lần gửi đơn (kh_don_gui) GIỮ khi hết phiên (như dữ liệu trên máy, §8); mã giảm thuộc phiên → dọn cùng chỗ.
-  // 401 khi đang nhận thẻ quà (/nhanqua, KH-QUA-1): ở lại màn đó, mã còn trong ô, mời đăng nhập.
-  const donPhien = () => { if (trang === 'nhanqua') thay('/nhanqua'); else thay('/trangchu'); datMaGiam(''); datChonVc(CHON_RONG); xoaMenuLuu(); datDangNhap(false); datDaVaoMenu(false); datNhuCau(''); quayLaiMenu.current = false; viTriMenu.current = 0; datDaBiet(false); tnGoc.donBoNho(); xoaKhoKhach(); quenKeHoach(); };
-  useEffect(() => { datKhiHetPhien(donPhien); });
+  // Dọn phiên ở MỘT chỗ cho cả đăng xuất lẫn 401 (hai đường từng dọn khác nhau) — chỉ dọn, không chuyển trang. Bản menu lưu trên máy cũng xoá (có thể mang giá theo hạng của khách trước).
+  // Giỏ và bản ghi lần gửi đơn (kh_don_gui) GIỮ khi hết phiên (như dữ liệu trên máy, §8); mã giảm thuộc phiên → dọn cùng chỗ. `maCho` giữ để nhận sau khi đăng nhập lại.
+  // Đăng xuất (dangXuat) → về Trang chủ, không báo. 401 giữa phiên (hetPhien, KH-SUA-TONG-1 T-02) → báo "Phiên đăng nhập đã hết…" và ĐỨNG YÊN: trang cần đăng nhập
+  // (Thanh toán, Tài khoản…) được effect canDangNhap bên dưới đưa tới /dangnhap?tiep=<trang>, đăng nhập lại về đúng trang; trang ai cũng xem (Trang chủ, Menu, /nhanqua) ở lại.
+  const donPhien = () => { datMaGiam(''); datChonVc(CHON_RONG); xoaMenuLuu(); datDangNhap(false); datDaVaoMenu(false); datNhuCau(''); quayLaiMenu.current = false; viTriMenu.current = 0; datDaBiet(false); tnGoc.donBoNho(); xoaKhoKhach(); quenKeHoach(); };
+  const hetPhien = () => { datThongBao(nd('app.hetPhien')); donPhien(); };
+  useEffect(() => { datKhiHetPhien(hetPhien); });
 
   // Mỗi lần có phiên (mở app khi còn token, hoặc vừa đăng nhập): hiện ngay bản tóm tắt của đúng khách, tải trước CẢ BỐN cửa khách cùng lúc (KH-NHANH-1 B);
   // /toi về → biết khách là ai → khác khách trước thì xoá dữ liệu trên máy (luuMay.js), rồi nạp bản lưu. `cuaToi.lay()` dùng chung lệnh vừa gửi (không gọi trùng).
@@ -259,7 +260,7 @@ export default function App() {
   };
   const chonTab = (t) => { datNhuCau(''); vaoTab(t); };
   const moDangNhap = (tiep) => di(taoDuongDan('dangnhap', { tiep }));
-  const dangXuat = () => { huyKhiDangXuat(); xoaToken(); xoaTatCa(); ghiGuiDo(null) /* cả bản trong bộ nhớ trang khi kho bị chặn */; datGio([]); datMaCho(''); datMaQua(''); donPhien(); };
+  const dangXuat = () => { huyKhiDangXuat(); xoaToken(); xoaTatCa(); ghiGuiDo(null) /* cả bản trong bộ nhớ trang khi kho bị chặn */; datGio([]); datMaCho(''); datMaQua(''); thay('/trangchu'); donPhien(); };
   const luiVe = () => lui(r.cha);
   const moChinhSach = () => di(taoDuongDan('chinhsach'));
   const xoaXongTK = () => { dangXuat(); xoaSdtMay(); datDaXoa(true); }; // như "Đăng xuất" + quên số máy nhớ (KH-IOS-WEB-2 B6)

@@ -22,6 +22,7 @@ import { dungBaoGia } from '../dungDatDon.js';
 import Man, { DauManCon } from '../components/Man.jsx';
 import PinSheet from '../components/PinSheet.jsx';
 import PinBatBuoc from '../components/PinBatBuoc.jsx';
+import HoiXoa, { HOI_HUY } from '../components/HoiXoa.jsx';
 import { Ico, IcoVe, Med } from '../components/BieuTuong.jsx';
 import { KhungLoi } from '../components/TrangTai.jsx';
 import { bam } from '../components/bam.js';
@@ -112,6 +113,8 @@ export default function ThanhToan({ gio: gioCa, the, nap, qua, ds, maGiam, vouch
     return () => window.removeEventListener('storage', nghe);
   }, []);
   const [dangHuy, datDangHuy] = useState(false);
+  const [hoiHuy, datHoiHuy] = useState(false); // T-04: "Huỷ đơn đó" hỏi lại một lần (khuôn HoiXoa, như Theo dõi đơn)
+  const goiHuy = useRef(false);
   const gui = useRef(null);
   if (!gui.current) gui.current = khoaGui((than) => guiDonAnToan(than, { khiGuiLai: () => datGuiLai(true) }));
 
@@ -124,6 +127,8 @@ export default function ThanhToan({ gio: gioCa, the, nap, qua, ds, maGiam, vouch
   }, [conGiay > 0]);
 
   const coThe = duocThanhToan(gio, ds, dsHang, dsGoi, dsQua);
+  // T-03: giỏ đồ uống có món / topping con_hang false trên menu (mở thẳng, tải lại, Back, menu vừa làm mới) → tên POS của món đó; khoá nút vẫn do `coThe`.
+  const hetMon = cheDoThe || motDong ? '' : gio.map((d) => trangThaiDong(d, ds)).map((x) => (x.monHet ? x.mon && x.mon.ten : (x.topHet || [])[0] && x.topHet[0].ten)).find(Boolean) || '';
   // tham số sai / hạng hoặc gói (thẻ, nạp) không còn bán: không báo giá, không đặt
   const khongBan = cheDoThe ? (!the || (Array.isArray(dsHang) && !coThe)) : cheDoNap ? (!nap || (!!dsGoi && !coThe)) : cheDoQua && (!qua || (!!dsQua && !coThe));
   const { bg, bgCu, dangTinh, loi, loiMa, datBg } = dungBaoGia(gio, tuyGui, coThe && (!giao || !!kg.than)); // giao: chỉ báo giá khi có báo phí còn hạn + đã xác nhận
@@ -211,8 +216,10 @@ export default function ThanhToan({ gio: gioCa, the, nap, qua, ds, maGiam, vouch
   const boQua = () => { ghiGuiDo(null); ve((x) => x + 1); };
   const datThem = () => { daThay.current = guiDo.khoa_gui; ve((x) => x + 1); };
   const huyDonCho = () => {
-    datDangHuy(true); datThongBao('');
-    huyDon(donCho.ma).then(() => { datDangHuy(false); sauHuy(); dsDon.taiLai(); }, (e) => { datDangHuy(false); datThongBao(e.message); dsDon.taiLai(); });
+    if (goiHuy.current) return;
+    goiHuy.current = true; datHoiHuy(false); datDangHuy(true); datThongBao('');
+    const xong = () => { goiHuy.current = false; datDangHuy(false); dsDon.taiLai(); };
+    huyDon(donCho.ma).then(() => { sauHuy(); xong(); }, (e) => { datThongBao(e.message); xong(); });
   };
   const khongGuiLai = guiDo && (guiDo.quaHan || guiDo.da_dung || !canGuiLai(guiDo)); // POS không nhận lại khoá này / đơn giao đã tải lại trang (khối giao không lưu) → chỉ xem Lịch sử / bỏ qua
   const tenMon = (ma) => (ds.find((m) => m.ma === ma) || {}).ten || ma;
@@ -271,7 +278,8 @@ export default function ThanhToan({ gio: gioCa, the, nap, qua, ds, maGiam, vouch
         <>
           {canhBao(nd('tt.donCho.t', { don: nhanDon(donCho.ma) }), nd('tt.donCho.p'), 'tt.donCho.t', 'tt.donCho.p')}
           <button type="button" className="checkout-btn" onClick={() => moDon(donCho.ma)}><Chu k="tt.donCho.tiep" bien={{ don: nhanDon(donCho.ma) }} /><span>→</span></button>
-          <Chu k="tt.donCho.huy" as="button" type="button" className={`ghost-btn${dangHuy ? ' btn-disabled' : ''}`} aria-disabled={dangHuy} onClick={dangHuy ? undefined : huyDonCho} />
+          <Chu k="tt.donCho.huy" as="button" type="button" className={`ghost-btn${dangHuy ? ' btn-disabled' : ''}`} aria-disabled={dangHuy} onClick={dangHuy ? undefined : () => datHoiHuy(true)} />
+          {hoiHuy && !dangHuy && <HoiXoa khoa={HOI_HUY} tieu={nhanDon(donCho.ma)} xoa={huyDonCho} huy={() => datHoiHuy(false)} />}
         </>
       )}
       {cheDoNap ? <KhoiNap goi={nap && goiCua(nap)} bg={bg} loi={loi} khongBan={khongBan} loiGoi={khoGoi.loi} thuLai={khoGoi.tai} canhBao={canhBao} />
@@ -315,6 +323,7 @@ export default function ThanhToan({ gio: gioCa, the, nap, qua, ds, maGiam, vouch
         <div className="vc-chua"><Chu k="tt.vc.chua" as="div" className="vc-chua-t" />{bg.voucherLoi.map((x) => <div key={x.ma} className="vc-loi" {...ndDau('tt.vc.dong')}>{ndPhan('tt.vc.dong', { ma: x.ma, loi: <span key="loi" {...ndDau('gio.vc.loi')}>{x.error}</span> })}</div>)}</div>
       )}
       {chan && canhBao(chan, '', khoaLoi(chan))}
+      {hetMon && !monLoi && canhBao(nd('tt.hetMon', { mon: hetMon }), '', 'tt.hetMon')}
       {dang && guiLai && canhBao(nd('tt.mang.t'), nd('tt.mang.p'), 'tt.mang.t', 'tt.mang.p')}
       {thongBao && canhBao(thongBao, '', khoaLoi(thongBao))}
       {loiGio && canhBao(loiGio, '', 'tt.thongBao')}
@@ -327,7 +336,7 @@ export default function ThanhToan({ gio: gioCa, the, nap, qua, ds, maGiam, vouch
       {cheDoNap ? (monLoi || khongBan || !!loi || !!khoGoi.loi) && <Chu k="nap.tt.veVi" as="button" type="button" className="ghost-btn" onClick={veVi} />
         : cheDoQua ? (monLoi || khongBan || !!loi || !!mg.loi) && <Chu k={khoaTt('gc', 've')} as="button" type="button" className="ghost-btn" onClick={veQua} />
         : cheDoThe ? (monLoi || khongBan || !!loi) && <Chu k="the.tt.veHang" as="button" type="button" className="ghost-btn" onClick={veHang} />
-        : monLoi && <Chu k="tt.veGio" as="button" type="button" className="ghost-btn" onClick={veGio} />}
+        : (monLoi || !!hetMon) && <Chu k="tt.veGio" as="button" type="button" className="ghost-btn" onClick={veGio} />}
       {canPin && <Chu k="tt.datPin" as="button" type="button" className="ghost-btn" onClick={() => datMoDatPin(true)} />}
       {moPin && <PinSheet gui={(pin) => guiDon(pin, moPin.cu)} dong={() => datMoPin(null)} />}
       {moDatPin && <PinSheet dong={() => { datMoDatPin(false); datCanPin(false); }} />}

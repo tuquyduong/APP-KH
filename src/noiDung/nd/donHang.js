@@ -2,12 +2,12 @@
 // Chat tạo sẵn 11.11.2026 (mảng rỗng) để các việc chạy song song không sửa chung src/noiDung/nd/index.js. Không import tệp kéo theo src/dinhDang.js (vòng nạp).
 // Tiền, số đơn, giờ, lời POS trả → mục KHOÁ `pos` (App chỉ hiện nguyên văn). Chữ khung quanh chúng → mục sửa được.
 
-const TT = 'Thanh toán', TD = 'Theo dõi đơn', DH = 'Đơn hàng', PIN = 'Bảng PIN', KC = 'Khung chung', GH = 'Giỏ hàng';
+const TT = 'Thanh toán', TD = 'Theo dõi đơn', DH = 'Đơn hàng', PIN = 'Bảng PIN', KC = 'Khung chung', GH = 'Giỏ hàng', HH = 'Hỏi huỷ đơn';
 const mk = (man) => (khoa, ten, macDinh, them = {}) => ({ khoa, man, ten, loai: 'chu', macDinh, ...them });
 const bien = (...b) => ({ bien: b });
 const khoa = (man, k, ten, chiDuong) => ({ khoa: k, man, ten, khoaBoi: 'pos', chiDuong });
 const hien = (khoa, ten, man) => ({ khoa, man, ten: `Hiện khối: ${ten}`, loai: 'battat', macDinh: true });
-const tt = mk(TT), td = mk(TD), dh = mk(DH), pin = mk(PIN), kc = mk(KC), gh = mk(GH);
+const tt = mk(TT), td = mk(TD), dh = mk(DH), pin = mk(PIN), kc = mk(KC), gh = mk(GH), hh = mk(HH);
 
 export const DON_HANG = [
   // ===== Thanh toán =====
@@ -38,6 +38,7 @@ export const DON_HANG = [
   tt('tt.nut.viQr', 'Nút đặt đơn: ví + QR', 'Trừ ví {vi} + QR {qr}', bien('vi', 'qr')),
   tt('tt.mang.t', 'Báo mạng chậm: dòng đậm', 'Mạng chậm, đang gửi lại…'),
   tt('tt.mang.p', 'Báo mạng chậm: dòng nhỏ', 'Bạn chờ chút nhé, không cần bấm lại.'),
+  tt('tt.hetMon', 'Giỏ có món / topping vừa hết hàng ({mon} = tên POS)', '{mon} vừa hết — bỏ món này khỏi giỏ để đặt tiếp', bien('mon')),
   tt('tt.daDung.t', 'Đơn có thể đã đặt (khoá đã dùng): câu báo', 'Đơn này có thể đã đặt trước đó — mời bạn xem Lịch sử đơn'),
   tt('tt.quaHan.t', 'Lần đặt trước quá 24 giờ: dòng đậm', 'Lần đặt trước (hơn 24 giờ) chưa rõ kết quả'),
   tt('tt.quaHan.p', 'Lần đặt trước quá 24 giờ: dòng nhỏ', 'Bạn xem Lịch sử đơn trước khi đặt đơn mới nhé.'),
@@ -102,6 +103,7 @@ export const DON_HANG = [
   td('td.giuApp', 'Dặn giữ App mở', 'Giữ App mở để được báo khi đồ uống xong'),
   td('td.chiTiet', 'Tiêu đề mục Chi tiết đơn', 'Chi tiết đơn'),
   td('td.tong', 'Dòng Tổng cộng', 'Tổng cộng'),
+  td('td.giam', 'Chi tiết đơn (chưa có tờ hoá đơn): dòng tổng tiền đã giảm (số của POS)', 'Đã giảm'),
   td('td.huy', 'Nút huỷ đơn', 'Huỷ đơn'),
   td('td.goi', 'Nút gọi quán để huỷ', 'Gọi quán để huỷ'),
   td('td.huy.lyDo', 'Đơn quán huỷ: câu lý do ({lyDo} = nhãn lý do của POS)', 'Quán đã huỷ đơn · {lyDo}', bien('lyDo')),
@@ -121,6 +123,11 @@ export const DON_HANG = [
   khoa(TD, 'td.huy.nhan', 'Nhãn lý do quán huỷ đơn (Pha nhầm món, Hết nguyên liệu…)', 'POS › Đơn hàng · lý do huỷ (nhãn POS)'),
   hien('hien.don.huy', 'lý do + số tiền đã hoàn của đơn quán huỷ (Theo dõi đơn, Chi tiết đơn)', DH),
   khoa(TD, 'td.loiPos', 'Lời POS khi huỷ đơn không được', 'POS · lời POS trả nguyên văn'),
+  // Hỏi lại trước khi huỷ đơn chờ trả (Theo dõi đơn "Huỷ đơn", Thanh toán "Huỷ đơn đó" — KH-SUA-TONG-1 T-04)
+  hh('hh.hoi', 'Câu hỏi lại ({tieu} = số đơn)', 'Bạn chắc chắn huỷ đơn {tieu}?', bien('tieu')),
+  hh('hh.khong', 'Nút giữ đơn (đóng câu hỏi)', 'Không'),
+  hh('hh.co', 'Nút huỷ đơn thật', 'Huỷ'),
+  hh('hh.aria', 'Tên hộp hỏi lại (máy đọc màn hình)', 'Xác nhận huỷ đơn'),
   td('qr.ten', 'Thẻ QR: tên quán', 'Tứ Quý Đường'),
   td('qr.phu', 'Thẻ QR: dòng dưới tên quán', 'Quét mã để thanh toán'),
   td('qr.aria', 'Thẻ QR: tên hình mã (máy đọc màn hình)', 'Mã QR trả tiền'),
