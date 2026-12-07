@@ -96,3 +96,16 @@ Kiểm: `--day-du` có Chromium chạy 72 bài đầu (đỏ duy nhất KHND3d �
 1. Đặt một đơn QR có voucher / mã → ở màn QR kéo xuống "Chi tiết đơn": có dòng "Đã giảm −…", món − giảm (+ phí giao) = Tổng cộng. Bấm "Huỷ đơn" → hiện "Bạn chắc chắn huỷ đơn …?" — bấm "Không" đơn còn; bấm lại "Huỷ đơn" → "Huỷ" → Đã huỷ.
 2. Giỏ có một món → ở POS tắt món đó (hết hàng / "Bán không kiểm kho") → trên điện thoại chuyển sang app khác rồi quay lại (không tải lại): Menu hiện "Đã bán hết"; mở Thanh toán thấy "<món> vừa hết — …" + "Về giỏ hàng".
 3. Đang ở Thanh toán, đăng xuất phiên ở máy khác / chờ hết hạn (hoặc đổi mật khẩu ở máy khác) → bấm đặt: hiện "Phiên đăng nhập đã hết — đăng nhập lại để tiếp tục", mở Đăng nhập; đăng nhập xong về lại Thanh toán.
+
+## Cổng `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . origin/main HEAD viec/KH-SUA-TONG-1` (ở HEAD f40bc11, cây sạch)
+· dòng hỏng ở ## Bài thử cũ sửa: "- cong_cu/thu_*.js — bài cũ khoá cứng hành vi "Huỷ đơn một chạm" hoặc "401 về Trang chủ im lặng": chỉ đổi đúng ca đó, ghi tên bài + ca vào `trang_thai.md`." — không có trong kho, không miễn
+· miễn A11 (bài thử cũ sửa): cong_cu/thu_KHTONG1.js — ca "BIẾT LỖI: T-01 / T-02 / T-03" thành ca thường (đỏ trên gốc vì lỗi còn).
+✗ [A11] bài thử `cong_cu/thu_KHMUA1.js` XANH trên code gốc — bài thử vô giá trị (K3), phải đỏ trước khi vá
+✗ [A11] bài thử `cong_cu/thu_KHMUA1b.js` XANH trên code gốc — bài thử vô giá trị (K3), phải đỏ trước khi vá
+✗ [A11] bài thử `cong_cu/thu_KHUI3b.js` XANH trên code gốc — bài thử vô giá trị (K3), phải đỏ trước khi vá
+✗ [A11] bài thử `cong_cu/thu_KHUI3d.js` XANH trên code gốc — bài thử vô giá trị (K3), phải đỏ trước khi vá
+✗ [A11] bài thử `cong_cu/thu_KHVC2.js` XANH trên code gốc — bài thử vô giá trị (K3), phải đỏ trước khi vá
+✗ CỔNG ĐỎ (CHẠY) — 5 lý do
+(Chỉ còn [A11] của 5 bài thuộc ## Câu hỏi 1 — chờ chat thêm tên vào `## Bài thử cũ sửa` của phiếu; dòng phiếu `cong_cu/thu_*.js` cổng không nhận. Mọi phép khác đạt: A12 / A16 / A13 `npm test` + `--day-du` / A19.)
+
+HEAD ĐÃ KIỂM: f40bc11
