@@ -1,0 +1,11 @@
+Đối chứng (không đột biến): cổng XANH, Chromium XANH
+  ✓ BV-BO-NAP-CSS: BẮT Ở CỔNG
+  ✓ BV-BO-DEM-DAY-MAN: BẮT Ở CỔNG
+  ✓ VS-BIEUTUONG-QUA-TO: BẮT Ở CỔNG
+  ✓ VS-BIEUTUONG-NHU-CU: BẮT Ở CỔNG
+  ✓ VS-CHU-QUA-TO: BẮT Ở CỔNG
+  ✓ VS-MAT-VUNG-AN-TOAN: BẮT Ở CỔNG
+  ✓ VS-DEM-NGANG-4PX: CHỈ BẮT Ở CHROMIUM
+  ✓ VS-SO-MON-LUAT-CHUNG: BẮT Ở CỔNG
+
+BẮT Ở CỔNG 7 · CHỈ BẮT Ở CHROMIUM 1 · SÓT 0
