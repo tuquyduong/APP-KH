@@ -58,7 +58,9 @@ const SDT = '0909123456';
   const loi = ND.kiemDanhMuc ? ND.kiemDanhMuc(DM.DANH_MUC || []) : ['không nạp được'];
   k('danh mục hợp lệ (kiemDanhMuc)', loi.length === 0, loi.slice(0, 3).join(' | '));
   const nhomHh = muc('hh.hoi') && muc('hh.hoi').man;
-  k('nhóm hỏi huỷ đơn tới được ở /admin từ Thanh toán + Theo dõi đơn (manNhom)', !!nhomHh && !!MN.NHOM_THEO_TRANG && MN.NHOM_THEO_TRANG.thanhtoan.includes(nhomHh) && MN.NHOM_THEO_TRANG.theodoi.includes(nhomHh));
+  k('khoá mới tới được ở /admin "Chữ của màn này" từ Thanh toán + Theo dõi đơn (manNhom.nhomCuaTrang)', !!MN.nhomCuaTrang
+    && [['hh.hoi', 'thanhtoan', 'theodoi'], ['hh.khong', 'thanhtoan', 'theodoi'], ['hh.co', 'thanhtoan', 'theodoi'], ['tt.hetMon', 'thanhtoan'], ['td.giam', 'theodoi'], ['app.hetPhien', 'thanhtoan', 'menu', 'dangnhap']]
+      .every(([x, ...ds]) => muc(x) && ds.every((tr) => MN.nhomCuaTrang(tr).includes(muc(x).man))), nhomHh);
   const td = docTho('src/pages/TheoDoiDon.jsx'), tt = docTho('src/pages/ThanhToan.jsx');
   k('màn gắn data-nd cho chữ mới (td.giam, tt.hetMon) và hỏi huỷ dùng HoiXoa ở CẢ HAI màn (K4)', /k="td\.giam"/.test(td) && /'tt\.hetMon'/.test(tt) && /<HoiXoa[^>]*khoa=\{HOI_HUY\}/.test(td) && /<HoiXoa[^>]*khoa=\{HOI_HUY\}/.test(tt));
   k('T-TB thẻ mời thông báo chỉ cho đơn App (kenh app / vắng)', /donApp && <TheMoiThongBao/.test(td) && /const donApp = [^;\n]*!don\.kenh \|\| don\.kenh === 'app'/.test(td));

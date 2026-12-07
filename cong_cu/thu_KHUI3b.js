@@ -407,7 +407,9 @@ async function trinhDuyet(pw) {
     await yen(t);
     const menus = S.goi.filter((g) => g.duong === '/menu');
     k('E3 token sai: /menu 401 KH_TOKEN_SAI → api.js xoá token → hết phiên → gọi lại KHÔNG Authorization', menus.length === 2 && menus[0].auth === 'Bearer tok-hong' && menus[1].auth === '' && await t.evaluate(() => localStorage.getItem('kh_token')) === null, JSON.stringify(menus));
-    k('E3 đã ở trạng thái chưa đăng nhập ("Chào bạn!"), không chữ lỗi / thẻ mời menu', await t.locator('#home h1').innerText() === 'Chào bạn!' && !/Phiên đăng nhập đã hết|Đăng nhập để xem menu|Không kết nối|Có lỗi/.test(await t.locator('body').innerText()));
+    // KH-SUA-TONG-1 T-02: hết phiên ở trang ai cũng xem → ĐỨNG YÊN ở /menu (không về Trang chủ), chỉ một lời báo "Phiên đăng nhập đã hết — …"
+    k('E3 đã ở trạng thái chưa đăng nhập, Ở LẠI /menu + lời báo hết phiên; không chữ lỗi / thẻ mời menu', new URL(t.url()).pathname === '/menu' && /Phiên đăng nhập đã hết/.test(await t.locator('.toast.show').first().innerText().catch(() => ''))
+      && !/Đăng nhập để xem menu|Không kết nối|Có lỗi/.test(await t.locator('body').innerText()));
     await t.locator('.tabbar .tab', { hasText: 'Menu' }).click(); await yen(t);
     const m = await t.locator('#catalog').innerText();
     k('E3 vào Menu: khách thấy menu, không chữ lỗi, không thẻ mời đăng nhập', /Trà Lục Bảo/.test(m) && !/Đăng nhập để xem menu|Phiên đăng nhập đã hết|Không kết nối|Có lỗi/.test(m), m.slice(0, 200));

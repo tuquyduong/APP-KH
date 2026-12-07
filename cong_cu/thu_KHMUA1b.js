@@ -697,9 +697,9 @@ async function trinhDuyet(pw) {
   them('401', {}, async ({ t, S }) => {
     await mo(t, '/thanhtoan'); await sanSang(t);
     S.chetDon = true; await bam(t);
-    const ve = await doi(t, async () => /\/trangchu$/.test(t.url()));
+    const ve = await doi(t, async () => /\/dangnhap\?tiep=%2Fthanhtoan$/.test(t.url())); // KH-SUA-TONG-1 T-02: 401 ở Thanh toán → mời đăng nhập lại, về đúng trang
     const g = JSON.parse((await luu(t)) || '{}');
-    k('S1 401 ngay lần gửi đầu → hết phiên, về Trang chủ, GIỮ bản ghi chưa rõ (cùng khoá), không tự gửi lại', ve && g.khoa_gui === khoa(S.guiDon[0]) && !g.ma_don && S.guiDon.length === 1, `${t.url()} ${await luu(t)} ${S.guiDon.length}`);
+    k('S1 401 ngay lần gửi đầu → hết phiên, mời đăng nhập lại (/dangnhap?tiep=/thanhtoan), GIỮ bản ghi chưa rõ (cùng khoá), không tự gửi lại', ve && g.khoa_gui === khoa(S.guiDon[0]) && !g.ma_don && S.guiDon.length === 1, `${t.url()} ${await luu(t)} ${S.guiDon.length}`);
     S.chetDon = false; await t.evaluate(() => localStorage.setItem('kh_token', 'tok-A')); // đăng nhập lại, cùng khách
     await mo(t, '/thanhtoan');
     k('S1 đăng nhập lại → Thanh toán hiện "Lần đặt trước chưa rõ kết quả" + "Gửi lại đúng đơn này", nút đặt khoá', await doi(t, async () => /Lần đặt trước chưa rõ kết quả/.test(await chu(t, '#checkout')) && /Gửi lại đúng đơn này/.test(await chu(t, '#checkout'))) && await nutKhoa(t));
@@ -707,7 +707,7 @@ async function trinhDuyet(pw) {
   them('401-gui-lai', { S0: { kich: ['tao+502', { st: 401, o: { error: 'Phiên đăng nhập đã hết', code: 'KH_TOKEN_SAI' } }] } }, async ({ t, S }) => {
     await mo(t, '/thanhtoan'); await sanSang(t); await bam(t);
     await t.clock.fastForward(3000);
-    const ve = await doi(t, async () => /\/trangchu$/.test(t.url()), 8000);
+    const ve = await doi(t, async () => /\/dangnhap\?tiep=%2Fthanhtoan$/.test(t.url()), 8000); // KH-SUA-TONG-1 T-02
     const g = JSON.parse((await luu(t)) || '{}');
     k('S1 lần 1 đã tạo nhưng mất trả lời, tự gửi lại nhận 401 → dừng (2 lần gửi), GIỮ bản ghi chưa rõ', ve && S.guiDon.length === 2 && g.khoa_gui === khoa(S.guiDon[0]) && !g.ma_don, `${t.url()} ${S.guiDon.length} ${await luu(t)}`);
     await t.evaluate(() => localStorage.setItem('kh_token', 'tok-A'));
