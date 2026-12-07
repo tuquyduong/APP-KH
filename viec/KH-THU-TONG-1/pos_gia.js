@@ -202,6 +202,14 @@ function taoPos() {
         if (!Number.isInteger(pb) || pb < 1) return loi(400, 'PHIEN_BAN_KHONG_HOP_LE');
         k.dong_y = pb; return ok({ dong_y_phien_ban: pb });
       }
+      case 'GET /toi/truoc-khi-xoa': // v40 XOA-TK-1 (chat App KH thêm khi gộp KH-HD-40 07.12)
+        return ok({ so_du_vi: k.so_du_vi || 0, qua_chao_mung: k.qua_chao_mung || null, diem: 0, voucher_chua_dung: (k.vc || []).length, the: null, goi_tra_truoc_con: [], don_dang_lam: 0, chan: null });
+      case 'POST /toi/xoa-tai-khoan': {
+        if (!than || than.xac_nhan !== 'XOA') return loi(400, 'XAC_NHAN_SAI');
+        if (k.mk ? than.mat_khau !== k.mk : than.ma !== '123456') return loi(400, k.mk ? 'MAT_KHAU_SAI' : 'MA_SAI');
+        for (const [t, s2] of [...P.token]) if (s2 === k.sdt) P.token.delete(t);
+        P.khach.delete(k.sdt); return ok({ da_xoa: true });
+      }
       case 'PUT /toi': {
         if (!than || !Object.keys(than).length) return loi(400, 'YEU_CAU_KHONG_HOP_LE');
         if ('ten' in than && !String(than.ten || '').trim()) return loi(400, 'TEN_KHONG_HOP_LE');

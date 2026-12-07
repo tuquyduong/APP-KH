@@ -106,6 +106,10 @@ const NGHIA = {
   KHONG_DU_DIEM: 'Chưa đủ điểm để đổi quà',
   // Thẻ quà tặng (POS v35) — 7 mã GIFT_* khác App tự viết câu (gc.loi.*, src/viTien.js), không có ô ở đây
   GIFT_KHONG_GOP: 'Thẻ quà phải mua riêng một đơn',
+  // Khách tự xoá tài khoản (POS v40, XOA-TK-1 — KH-HD-40)
+  XAC_NHAN_SAI: 'Xoá tài khoản: chữ xác nhận chưa đúng',
+  CON_DON_DANG_LAM: 'Xoá tài khoản: còn đơn đang làm',
+  TK_GIA_DINH: 'Xoá tài khoản: đang dùng ví gia đình',
 };
 
 /** Các mã có ô sửa (dinhDang.loiTheoCode chỉ tra `loiQuay.<mã>` cho mã trong tập này — mã khác không có khoá trong danh mục). */

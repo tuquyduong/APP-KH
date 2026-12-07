@@ -65,6 +65,9 @@
 - **04.12 19:30 — POS trả lời thư 04.12 (bản hẹn tên trường, `thiet_ke/trao_doi/TRA_LOI_POS_04122026.md`) → mở lô 2:** KH-GIAO-2 (Sonnet: `AHAMOVE_KHOA_SAI` + dòng "Mã Ahamove −X", phí giao vẫn là phí gốc, KHÔNG hiện mã) · KH-VI-2b (Sonnet: "Trả bằng Quà chào mừng −X" chỉ khi trả bằng tài khoản; bắt đầu sau KH-VI-2) · KH-QUA-1 (Opus, CHỜ DUYỆT KẾ HOẠCH: mua thẻ quà chỉ QR qua luồng đơn nạp, "Thẻ đã mua" + Chia sẻ link `/nhanqua?ma=`, nhập mã ở Ví; khách bấm Nhận mới gửi) · KH-GT-1 (Sonnet: ô "Mã giới thiệu" không bắt buộc ở bước Thông tin, link `/moi?ma=`; mã sai App không báo gì — POS không cho dò mã; mục "Mời bạn bè" chỉ khi `gioi_thieu.bat`) · KH-GOOGLE-1 (Sonnet: thẻ ở Tài khoản theo cửa v29). Cửa chưa vào hợp đồng → `DA_HEN_POS`; POS đổi tên phải báo bằng file. THONG-BAO-1 vẫn gộp tối CN 06 → KH-TB-WEB + KH-TB-1 mở sau đó.
 
 ## 07.12.2026
+- **07.12 15:15 — Hợp đồng POS v40** (KH-HD-40, XOA-TK-1 — POS gộp PR #178, main `b121eae`): nút **Xoá tài khoản** chạy thật (App làm sẵn ở KH-IOS-WEB-2 — trước
+  đây hiện "tạm đóng"). `DA_HEN_POS` giờ RỖNG; 3 mã lỗi mới (XAC_NHAN_SAI, CON_DON_DANG_LAM, TK_GIA_DINH) có ô ở /admin › Báo lỗi từ quầy; POS tắt công tắc → 404 → App
+  tự về "tạm đóng". Không đổi giao diện. Đây là điều Apple bắt buộc (5.1.1(v)) cho bản nộp.
 - **07.12 14:27 — chủ quán chọn C (qua chat iPhone): hạ thanh tab dưới 6 điểm** trong App iPhone → gop-26: `--thanh-dem-duoi: max(0px, calc(6px - env(safe-area-inset-bottom)))`
   (máy có vạch vuốt: đệm thêm 0; web / máy không vạch vuốt: giữ 6 px), ◆ dưới mục đang chọn nhích lên 2 px. Đi theo tự cập nhật, không nộp lại Apple.
   Chat iPhone đã sửa lỗi App không nhận gói (Cloudflare không phục vụ `_headers`) — 14:02 App đã chạy gói `ab31761`, tai thỏ ĐẠT.

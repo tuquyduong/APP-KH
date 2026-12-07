@@ -157,8 +157,8 @@ if (require.main === module) (async () => {
   k("D1 api.js: ba cửa viết thẳng goi('GET','/toi/truoc-khi-xoa'), goi('POST','/toi/xoa-tai-khoan', …), goi('POST','/toi/dong-y', …)", /layTruocKhiXoa = \(\) => goi\('GET', '\/toi\/truoc-khi-xoa'\)/.test(api) && /xoaTaiKhoan = \(than\) => goi\('POST', '\/toi\/xoa-tai-khoan', than\)/.test(api) && /dongYChinhSach = \(phienBan\) => goi\('POST', '\/toi\/dong-y', \{ phien_ban: phienBan \}\)/.test(api));
   k('D1 api.js: không thêm lối fetch (vẫn đúng 2 chỗ); xacMinh giữ chữ ký (sdt, ma, ten, them)', (api.match(/\bfetch\(/g) || []).length === 2 && /xacMinh = \(sdt, ma, ten, them\) => goi\('POST', '\/dang-nhap\/xac-minh', \{ sdt, ma, ten, \.\.\.them \}\)/.test(api));
   const cuaCtp = (c) => CTP.CAN_TU_POS.find((x) => x.cua === c);
-  k('D2 canTuPos: 2 cửa XOA-TK-1 co:false (còn hẹn) · POST /toi/dong-y + trường khach.dong_y_phien_ban của GET /toi (moi:true) DONG-Y-1 co:true (hợp đồng v39)',
-    ['GET /toi/truoc-khi-xoa', 'POST /toi/xoa-tai-khoan'].every((c) => cuaCtp(c) && cuaCtp(c).co === false && cuaCtp(c).viec_pos === 'XOA-TK-1' && cuaCtp(c).token === true) && cuaCtp('POST /toi/dong-y').co === true && cuaCtp('POST /toi/dong-y').viec_pos === 'DONG-Y-1'
+  k('D2 canTuPos: 2 cửa XOA-TK-1 co:true (hợp đồng v40, KH-HD-40) · POST /toi/dong-y + trường khach.dong_y_phien_ban của GET /toi (moi:true) DONG-Y-1 co:true (hợp đồng v39)',
+    ['GET /toi/truoc-khi-xoa', 'POST /toi/xoa-tai-khoan'].every((c) => cuaCtp(c) && cuaCtp(c).co === true /* KH-HD-40: POS gộp XOA-TK-1 v40 */ && cuaCtp(c).viec_pos === 'XOA-TK-1' && cuaCtp(c).token === true) && cuaCtp('POST /toi/dong-y').co === true && cuaCtp('POST /toi/dong-y').viec_pos === 'DONG-Y-1'
     && CTP.CAN_TU_POS.some((x) => x.cua === 'GET /toi' && x.truong.includes('khach.dong_y_phien_ban') && x.moi === true && x.viec_pos === 'DONG-Y-1' && x.co === true));
   await thu('B5 mã lỗi mới: POS không kèm lời → câu danh mục riêng (không câu chung); có lời → nguyên lời POS', () => {
     const chung = ND.nd('loi.chung');

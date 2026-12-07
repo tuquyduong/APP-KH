@@ -1516,6 +1516,18 @@
       "ngay_xong": "2026-12-07",
       "ten": "Ha thanh tab duoi 6 diem trong App iPhone (chu quan chon C 14:27, thu YEU_CAU_IOS_GUI_APPKH_07122026)",
       "ghi_chu": "chat tu lam (gop-26): --thanh-dem-duoi = max(0, 6px - vung an toan) — iPhone dem them 0, web giu 6 px; dau ◆ nhich len 2 px; bai KHTHANHDUOI1 + KHSUANHO3 theo"
+    },
+    {
+      "ma": "KH-HD-40",
+      "loai": "Th",
+      "model": "chat",
+      "trang_thai": "xong",
+      "phu_thuoc": [],
+      "ngay": "2026-12-07",
+      "han": "2026-12-07",
+      "ngay_xong": "2026-12-07",
+      "ten": "Chep hop dong POS v40 (XOA-TK-1) + go 2 cua xoa tai khoan khoi DA_HEN_POS",
+      "ghi_chu": "07.12 15:15 chat tu lam (gop-27): nut Xoa tai khoan chay that; 3 o loiQuay moi; POS gia co 2 cua; DA_HEN_POS rong"
     }
   ]
 }

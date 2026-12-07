@@ -82,8 +82,8 @@ const docMau = (txt) => {
     // Chạy BỘ KIỂM THẬT trên bản sao tạm KHÔNG có cong_cu/thu_*.js (chỉ phần tĩnh chạy — không đệ quy), đọc dòng K8 / K8d.
     const kt = docTho('kiem_tra_truoc_khi_giao.js');
     const hang = /const DA_HEN_POS = \[([^\]]*)\]/.exec(kt);
-    k("K8 DA_HEN_POS viết thẳng ĐÚNG 2 cửa (XOA-TK-1 2 cửa; DONG-Y-1 đã gỡ — hợp đồng v39, KH-HD-39; 3 cửa QUA-TANG-1 đã gỡ — hợp đồng v35, KH-HD-35; 3 cửa hẹn DOI-DIEM-1 đã gỡ — KH-DOI-2) (không đọc canTuPos.js)",
-      !!hang && bang([...hang[1].matchAll(/'([^']*)'/g)].map((m) => m[1]), ['GET /toi/truoc-khi-xoa', 'POST /toi/xoa-tai-khoan']) && !/canTuPos/.test(boChuThich(kt)), hang && hang[1]);
+    k("K8 DA_HEN_POS viết thẳng, RỖNG (XOA-TK-1 2 cửa đã gỡ — hợp đồng v40, KH-HD-40; DONG-Y-1 đã gỡ — hợp đồng v39, KH-HD-39; 3 cửa QUA-TANG-1 đã gỡ — hợp đồng v35, KH-HD-35; 3 cửa hẹn DOI-DIEM-1 đã gỡ — KH-DOI-2) (không đọc canTuPos.js)",
+      !!hang && bang([...hang[1].matchAll(/'([^']*)'/g)].map((m) => m[1]), []) && !/canTuPos/.test(boChuThich(kt)), hang && hang[1]);
     const { spawnSync } = require('child_process');
     const os = require('os');
     const chayKiem = (sua = []) => {
@@ -104,7 +104,7 @@ const docMau = (txt) => {
     k('K8 cửa lạ trong api.js (không hợp đồng, không DA_HEN_POS) → vẫn ✗ K8, nêu tên cửa; cửa đổi quà thật không bị nêu', /✗ K8 mọi lời gọi.*GET \/cua-la/.test(dong(r1, 'K8')) && !/\/qua\b/.test(dong(r1, 'K8')), dong(r1, 'K8'));
     const r3 = chayKiem([['src/api.js', "export const layKhoQua = () => goi('GET', '/qua');", "export const layKhoQua = () => goi('GET', '/kho-qua');"]]);
     k('K8 tên cửa hẹn CŨ (/kho-qua) quay lại api.js → ✗ K8 (không còn được nhận)', /✗ K8 mọi lời gọi.*GET \/kho-qua/.test(dong(r3, 'K8')), dong(r3, 'K8'));
-    const r2 = chayKiem([['thiet_ke/HOP_DONG_API_KH.md', '"cua": [', '"cua": [\n    { "pt": "POST", "duong": "/toi/xoa-tai-khoan" },']]);
+    const r2 = chayKiem([['kiem_tra_truoc_khi_giao.js', 'const DA_HEN_POS = [];', "const DA_HEN_POS = ['POST /toi/xoa-tai-khoan'];"]]); // KH-HD-40: cửa đã vào hợp đồng v40 mà còn ghi đã hẹn → K8d phải đỏ
     k('K8d cửa đã hẹn đã vào hợp đồng → ✗ K8d nhắc gỡ khỏi DA_HEN_POS', /✗ K8d .*POST \/toi\/xoa-tai-khoan/.test(dong(r2, 'K8d')), dong(r2, 'K8d') || r2.split('\n').find((d) => /KHÔNG thấy/.test(d)) || 'không có dòng K8d');
   });
 
