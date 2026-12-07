@@ -31,7 +31,7 @@ const GOC_CHU = {
   'tt.guiLai.nut': 'Gửi lại đúng đơn này', 'tt.boQua': 'Bỏ qua, đặt đơn mới', 'tt.daDung.t': 'Đơn này có thể đã đặt trước đó — mời bạn xem Lịch sử đơn',
   'loi.GIA_DA_DOI': 'Giá vừa thay đổi, mời bạn xem lại', 'loi.GIA_DA_DOI_CU': 'Giá đã đổi so với lần đặt trước — đơn đó chưa tạo, mời bạn đặt lại',
   'loi.CHUA_MO': 'Đặt online sắp mở — mời bạn đặt tại quầy', 'loi.CHUA_RO': 'Chưa rõ quán đã nhận đơn chưa.', 'td.giuApp': 'Giữ App mở để được báo khi đồ uống xong',
-  'td.xong': 'Đơn đã xong — mời bạn ra quầy', 'td.soDon': 'Số đơn của bạn — đọc cho nhân viên', 'td.goi': 'Gọi quán để huỷ', 'dh.tieuDe': 'Lịch sử đơn hàng', 'dh.nhan.huy': 'Đã hủy',
+  'td.xong': 'Đơn đã xong — mời bạn ra quầy', 'td.soDon': 'Số đơn của bạn — đọc cho nhân viên', 'td.goi': 'Gọi quán để huỷ', 'dh.tieuDe': 'Lịch sử đơn hàng', 'dh.nhan.huy': 'Đã huỷ',
   'pin.moi.p': '4 số, không dùng số dễ đoán', 'pin.tra.p': 'Để trả bằng Ví nội bộ', 'pin.khongKhop': 'Hai lần nhập không khớp, đặt lại nhé', 'qr.phu': 'Quét mã để thanh toán',
   'bao.tieuDe': '(Xong) Đơn {don} — Tứ Quý Đường', 'bao.chu': 'Đơn {don} đã sẵn sàng — mời bạn ra quầy', 'khung.thuLai': 'Thử lại',
 };
