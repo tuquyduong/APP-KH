@@ -24,4 +24,5 @@
 ## Đã vá, KHONG_TRINH_DUYET=1
 6 đạt · 0 hỏng
 
-SỐ CA thu_KHSUATONG4: 6
+SỐ CA cong_cu/thu_KHSUATONG4.js: 6
+SỐ CA cong_cu/thu_KHND3e.js: 24
