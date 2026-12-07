@@ -30,4 +30,5 @@
 /* Ảnh món POS (v21, ảnh vuông): phủ kín ô, cắt trên / dưới ở ô ngang; nhãn Giờ vàng / Hết hàng / vòng vẫn nằm trên. */
 .anh-pos{ display:block; width:100%; height:100%; object-fit:cover; object-position:center 75%; border-radius:inherit; } /* KH-CAT-ANH-1 (chủ quán chọn 07.12 18:21): ảnh món của quán có ly ở phần dưới — khung dẹt lấy lệch xuống 3/4 thay vì giữa, thấy trọn ly */
 .prod-img > .anh-pos, .detail-hero > .anh-pos{ position:absolute; inset:0; z-index:0; }
+.detail-hero > .anh-pos ~ .ring{ display:none; } /* KH-VONG-ANH-1 (chủ quán 07.12 18:25): Trang món có ảnh thật → bỏ vòng tròn trang trí (vòng chỉ dành cho tranh biểu tượng khi món chưa có ảnh) */
 .prod-img > .anh-pos{ z-index:1; } /* trên lớp sáng ::before + vòng ::after của khung tranh; nhãn Giờ vàng / Hết hàng (z-index 2) vẫn trên ảnh */
