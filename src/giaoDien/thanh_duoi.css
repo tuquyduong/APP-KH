@@ -1,0 +1,22 @@
+/* THANH TAB DƯỚI to hơn một chút (KH-THANH-DUOI-1, chủ quán 07.12.2026: "Thanh ở dưới cho to lên 1 chút").
+   KHÁC DEMO có chủ ý (CLAUDE.md §5 — quyết định của chủ quán): demo_1.css dòng ~300-305 đặt biểu tượng 28 px, chữ 10 px.
+   Mọi số của thanh đặt MỘT chỗ ở đây (bốn biến đầu); chiều cao thanh --thanh-cao TÍNH từ chúng, và đệm đáy .screen theo --thanh-cao.
+   Nạp SAU demo*.css (ThanhTab.jsx import) và TRƯỚC man_rong.css (main.jsx nạp sau cùng): luật cũ ở demo_1.css dùng `!important`
+   (padding, gap, cỡ chữ, cỡ biểu tượng, vòng sáng, dấu ◆) nên các luật dưới đây buộc phải `!important` để đè — cùng độ ưu tiên, nạp sau thì thắng. */
+:root{
+  --thanh-bieutuong:33px;  /* biểu tượng tròn của tab (trước 28 px, +18 %) */
+  --thanh-chu:11px;        /* chữ nhãn (trước 10 px); 11 px vì chữ 130 % ở 360 px: "Trang chủ" 71 px phải vừa tab 72 px */
+  --thanh-dem-tren:7px;    /* đệm trên của thanh (trước 6 px) */
+  --thanh-dem-duoi:6px;    /* đệm dưới, chưa kể vùng an toàn iPhone (trước 5 px) */
+  --thanh-dem-ngang:0px;   /* đệm hai bên (trước 4 px) — nhường chỗ cho chữ to theo cài đặt máy */
+  --thanh-khe:2px;         /* khe giữa biểu tượng và chữ */
+  --thanh-dong:1.15;       /* chiều cao dòng chữ nhãn */
+  --thanh-cao:calc(var(--thanh-dem-tren) + var(--thanh-bieutuong) + var(--thanh-khe) + var(--thanh-chu) * var(--thanh-dong) + var(--thanh-dem-duoi) + env(safe-area-inset-bottom, 0px));
+  --thanh-chua:26px;       /* khoảng thở giữa cuối nội dung và mép trên thanh (như cũ: 78 − 52) */
+}
+.tabbar{ padding:var(--thanh-dem-tren) var(--thanh-dem-ngang) calc(var(--thanh-dem-duoi) + env(safe-area-inset-bottom, 0px)) !important; }
+.tab{ gap:var(--thanh-khe) !important; font-size:var(--thanh-chu) !important; line-height:var(--thanh-dong); min-width:0; white-space:nowrap; }
+.tab .tabmed{ width:var(--thanh-bieutuong) !important; height:var(--thanh-bieutuong) !important; }
+.tab.active::before{ top:-5px !important; width:calc(var(--thanh-bieutuong) * 1.5) !important; height:calc(var(--thanh-bieutuong) * 1.5) !important; margin-left:calc(var(--thanh-bieutuong) * -.75) !important; }
+.tabbar .tab-so{ margin-left:8px; } /* số món lệch theo biểu tượng to hơn; thanh trên màn rộng (.mr-tren) không đổi */
+.screens :where(.screen){ padding-bottom:calc(var(--thanh-cao) + var(--thanh-chua)); } /* đệm cuối màn đi theo chiều cao thanh (trước: 78 px cứng). :where() giữ độ ưu tiên bằng `.screen` (man_rong.css, .cms-on .screen vẫn đè đúng) mà không là "lớp gốc" định nghĩa lần hai (bài thu_KHSUA1) */

@@ -3,6 +3,7 @@
 // Tên tab: danh mục nội dung `tab.<mã>` (src/noiDung/nd/khungChung.js).
 import { nd } from '../noiDung/nd.js';
 import Chu from './Chu.jsx';
+import '../giaoDien/thanh_duoi.css'; // cỡ thanh dưới (KH-THANH-DUOI-1) — nạp sau demo*.css, trước man_rong.css
 
 export const CAC_TAB = [
   ['trangchu', 'nhA-tho', '#C98712'],
