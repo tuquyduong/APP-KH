@@ -117,3 +117,11 @@ Máy nền KHÔNG có công cụ khởi chạy agent phụ (`/ra-soat` bước 2
 - Đề xuất **KHOÁ** (ngoài phạm vi): bộ kiểm thêm phép "chỉ `src/thongBaoDay.js` được gọi `Notification.requestPermission`" (hiện ca A6 của `thu_KHTBWEB.js` canh).
 
 HEAD ĐÃ KIỂM: 953c4ae
+
+## Chat App KH khi gộp (07.12.2026, gop-19)
+- Q1, Q2: DUYỆT (giấy tờ — `src/pages/TheoDoiDon.jsx` đã được phần bổ sung của phiếu cho phép; `cong_cu/thu_KHTOPPING1.js` chỉ đổi `SW_BAM`). Gộp thẳng main, không PR.
+- Q3: DUYỆT cả 3 chỗ khác demo (theo phiếu + ý chủ quán 06.12 22:16 "mời khéo"). Q4: DUYỆT bỏ `badge`.
+- Soát độc lập: chat App KH đọc diff `thongBaoDay.js`, `ThongBaoDon.jsx`, `sw.js`, `App.jsx`, `api.js`, `luuMay.js`, `TaiKhoan.jsx`, `TheoDoiDon.jsx` — ĐẠT.
+- Phát hiện → KH-SUA-TONG-1 (thẻ mời ở đơn quầy) và ghi nhớ cho KH-IOS-WEB-3 (bỏ `kh_thong_bao` khỏi tệp chuyển dữ liệu).
+- Kiểm sau gộp (gop-19, máy chạy 3 bộ kiểm cùng lúc, load ≈ 12): `KHONG_TRINH_DUYET=1` 110 đạt · 0 hỏng; `--day-du` 107 đạt · 6 hỏng — chạy riêng: KHNAP2 91/0, KHMUA4 58/0, KHNHANH2 72/0,
+  KHNHAC2 81/0; KHIOSWEB5 322 đạt · 27 hỏng, TẤT CẢ là `page.goto: Timeout 5000ms` (máy bận, gồm cả màn việc này không đụng) — không có ca sai giao diện; KHNHANH1 ca đo < 300 ms (main cũng đỏ).
