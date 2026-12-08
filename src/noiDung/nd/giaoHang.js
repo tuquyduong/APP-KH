@@ -53,7 +53,7 @@ export const GIAO_HANG = [
   tt('gh.sdt.goiY', 'Người nhận: chữ mờ trong ô số điện thoại', 'Số điện thoại'),
   tt('gh.ten.loi', 'Người nhận: báo tên chưa đúng', 'Tên người nhận cần từ 1 đến 100 ký tự'),
   tt('gh.sdt.loi', 'Người nhận: báo số điện thoại chưa đúng', 'Số điện thoại người nhận chưa đúng'),
-  tt('gh.ghiChu', 'Ô ghi chú cho tài xế: tên ô', 'Ghi chú cho tài xế'),
+  tt('gh.ghiChu', 'Ô ghi chú cho shipper: tên ô (cả Tài khoản › Giao hàng)', 'Ghi chú cho shipper'),
   tt('gh.ghiChu.goiY', 'Ô ghi chú cho tài xế: chữ mờ trong ô', 'VD: gọi cửa, để ở bảo vệ…'),
   tt('gh.gc.chiTiet', 'Ghi chú gửi tài xế: phần chi tiết ({ct} = chữ khách gõ ở ô Số nhà, hẻm…)', 'Chi tiết: {ct}', bien('ct')),
   tt('gh.tinh', 'Nút Tính phí giao', 'Tính phí giao'),

@@ -5,6 +5,7 @@ import { cheSdt, chiaLoiChao, hienNgaySinh, tachNgaySinh } from '../dinhDang.js'
 import { bayGio, coBayGio } from '../bayGio.js';
 import { XUNG_HO, tenXungHo } from '../noiDung/dangNhap.js';
 import { layViTriGiao } from '../viTri.js';
+import { docGhiChuGiao, GHI_CHU_TOI_DA, luuGhiChuGiao } from '../giaoHang.js';
 import { boMa, dinhVi, duongBanDo, DUONG_TOI_DA, ghepDiaChi, sachDuong, tachDiaChi } from '../diaChiGiao.js';
 import { NgamGps, OPhuong } from '../components/KhoiGiao.jsx';
 import { nd, ndDau, ndHien } from '../noiDung/nd.js';
@@ -184,9 +185,9 @@ export const tachMaDuong = (v) => { const ma = boMa(v) !== String(v || '').trim(
 
 function DiaChi({ ho, doi }) {
   const dau = () => { const t = tachDiaChi(ho.dia_chi || ''); return { duong: t.duong, phuong: t.phuong, dv: t.ma ? { ma: t.ma, gps: null } : null }; };
-  const [o, datO] = useState(dau);
+  const [o, datO] = useState(() => ({ ...dau(), ghiChu: docGhiChuGiao() }));
   const [vt, datVt] = useState(''); // '' | 'dang' | 'TU_CHOI' | 'LOI'
-  const s = dungLuu((khach) => { const t = tachDiaChi(khach.dia_chi || ''); datO({ duong: t.duong, phuong: t.phuong, dv: t.ma ? { ma: t.ma, gps: null } : null }); doi(khach); });
+  const s = dungLuu((khach) => { const t = tachDiaChi(khach.dia_chi || ''); datO((y) => ({ ...y, duong: t.duong, phuong: t.phuong, dv: t.ma ? { ma: t.ma, gps: null } : null })); doi(khach); });
   const dat = (x) => { datO((y) => ({ ...y, ...x })); s.boXong(); };
   const layViTri = () => {
     if (vt === 'dang') return;
@@ -199,6 +200,7 @@ function DiaChi({ ho, doi }) {
   const goDuong = (v) => { const t = tachMaDuong(v); dat(t.ma ? { duong: t.duong, dv: { ma: t.ma, gps: null } } : { duong: v }); };
   const luu = () => {
     const duong = sachDuong(o.duong), ma = o.dv && o.dv.ma;
+    luuGhiChuGiao(o.ghiChu); // KH-GIAO-TK-3: chỉ trên máy tới khi POS có sổ địa chỉ
     s.luu({ dia_chi: duong || o.phuong || ma ? ghepDiaChi({ duong, phuong: o.phuong, ma }) : '' });
   };
   const kBao = vt === 'TU_CHOI' ? 'gh.viTri.tuChoi' : vt === 'LOI' ? 'gh.viTri.loi' : '';
@@ -233,6 +235,10 @@ function DiaChi({ ho, doi }) {
       </div>
       {/* Đã có vị trí → Ahamove ghim theo vị trí, không cần Phường (chủ quán 08.12 07:38); Phường đã lưu vẫn giữ trong địa chỉ. */}
       {!o.dv && <div className="pf-row"><Chu k="gh.phuong" as="label" /><OPhuong gt={o.phuong} chon={(p) => dat({ phuong: p })} /></div>}
+      <div className="pf-row">
+        <Chu k="gh.ghiChu" as="label" htmlFor="ghi-chu-giao" />
+        <input id="ghi-chu-giao" className="gh-ghi-chu" maxLength={GHI_CHU_TOI_DA} placeholder={nd('hs.dc.ghiChu.goiY')} {...ndDau('hs.dc.ghiChu.goiY')} value={o.ghiChu} onChange={(e) => dat({ ghiChu: e.target.value })} />
+      </div>
       <div className="pf-row"><Chu k="hs.dc.goiY" as="small" /></div>
       <div className="hq-btns"><button type="button" className="hq-b" disabled={s.dang} onClick={luu} {...ndDau('hs.dc.nut')}>{nd('hs.dc.nut')}</button></div>
       <Bao s={s} chu="hs.dc.daLuu" />

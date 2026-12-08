@@ -175,6 +175,7 @@ export const TAI_KHOAN = [
   dH('hs.dc.goiY', 'Hồ sơ: ghi chú dưới ô địa chỉ', 'Địa chỉ này dùng chung với quầy và được in trên hoá đơn. Để trống rồi lưu là xoá địa chỉ.'),
   dH('hs.dc.ma', 'Hồ sơ: dòng nhỏ về mã vị trí dưới ô địa chỉ (KH-GIAO-TK-1)', 'Có mã vị trí từ Google Maps (vd 7PG7XRXQ+RC)? Dán vào ô trên, App tự nhận làm vị trí giao hàng.'),
   cH('hs.dc.layLai', 'Hồ sơ: nút lấy lại vị trí (khi đã có vị trí) — KH-GIAO-TK-2', 'Lấy lại vị trí'),
+  cH('hs.dc.ghiChu.goiY', 'Hồ sơ: chữ mờ trong ô Ghi chú cho shipper (KH-GIAO-TK-3)', 'VD: Toà B tầng 5, gọi trước khi tới'),
   cH('hs.dc.nut', 'Hồ sơ: nút Lưu địa chỉ', 'Lưu địa chỉ'),
   cH('hs.dc.daLuu', 'Hồ sơ: báo đã lưu địa chỉ', 'Đã lưu địa chỉ'),
   // KH-HOSO-1 (hợp đồng v30): Email + Giới tính, không bắt buộc. Chỉ hiện khi công tắc BẬT — chủ quán bật sau khi Chính sách riêng tư bản 2 đã đăng.

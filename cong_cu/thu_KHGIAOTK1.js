@@ -38,6 +38,15 @@ const MA_RE = /^[23456789CFGHJMPQRVWX]{8}\+[23456789CFGHJMPQRVWX]{2,3}/;
       /ghepDiaChi\(\{ duong, phuong: o\.phuong, ma \}\)/.test(hs) && /tachDiaChi\(ho\.dia_chi/.test(hs) && /<OPhuong /.test(hs) && /export function OPhuong/.test(doc('src/components/KhoiGiao.jsx'))
       && !/s\.luu\(/.test(hs.slice(hs.indexOf('const layViTri'), hs.indexOf('const goDuong'))));
     k('A1 (TK-2) chữ "Đã xác định được vị trí giao hàng" (gh.da) — không còn "Đã định vị" trong danh mục', /'Đã xác định được vị trí giao hàng'/.test(doc('src/noiDung/nd/giaoHang.js')) && !/'Đã định vị/.test(doc('src/noiDung/nd/giaoHang.js')));
+    k('A4 (TK-3) ghi chú cho shipper: lưu TRÊN MÁY (giaoHang.js kh_ghi_chu_giao, có trong KHOA_DU_LIEU — Đăng xuất / khách khác xoá); khối Giao đến điền sẵn',
+      /KHOA_GHI_CHU_GIAO = 'kh_ghi_chu_giao'/.test(doc('src/giaoHang.js')) && /KHOA_DU_LIEU = \[[^\]]*KHOA_GHI_CHU_GIAO/.test(doc('src/luuMay.js'))
+      && /ghiChu: docGhiChuGiao\(\)/.test(doc('src/components/KhoiGiao.jsx')) && /luuGhiChuGiao\(o\.ghiChu\)/.test(hs));
+    const gh = await nap('src/giaoHang.js');
+    const kg = new Map(), kho = { getItem: (x) => (kg.has(x) ? kg.get(x) : null), setItem: (x, v) => kg.set(x, String(v)), removeItem: (x) => kg.delete(x) };
+    const chan = { getItem: () => { throw new Error('chặn'); }, setItem: () => { throw new Error('chặn'); }, removeItem: () => { throw new Error('chặn'); } };
+    k('A4 luu / doc ghi chú: cắt khoảng trắng, rỗng = xoá, cắt 300 ký tự, kho chặn → false / ""', gh.luuGhiChuGiao('  Gọi trước  ', kho) && gh.docGhiChuGiao(kho) === 'Gọi trước'
+      && gh.luuGhiChuGiao('x'.repeat(400), kho) && gh.docGhiChuGiao(kho).length === 300 && gh.luuGhiChuGiao('', kho) && !kg.has('kh_ghi_chu_giao')
+      && gh.luuGhiChuGiao('a', chan) === false && gh.docGhiChuGiao(chan) === '');
     const { DANH_MUC } = await nap('src/noiDung/nd/index.js');
     const m = DANH_MUC.find((x) => x.khoa === 'hs.dc.ma') || {};
     k('A2 mục hs.dc.ma (màn Hồ sơ): dán mã Google Maps vào ô, App tự nhận', m.man === 'Hồ sơ' && /7PG7XRXQ\+RC/.test(m.macDinh || '') && /tự nhận/.test(m.macDinh || '') && /data-nd|Chu k="hs\.dc\.ma"/.test(hs), JSON.stringify(m));
@@ -165,6 +174,19 @@ async function trinhDuyet(pw, MA) {
     await the(t).getByRole('button', { name: 'Lưu địa chỉ' }).click();
     await t.waitForTimeout(400);
     k('B3 lưu sau khi bỏ vị trí → không còn mã', (puts(S)[1] || { than: {} }).than.dia_chi === 'Số 3 Tràng Tiền, Phường Tương Mai, Hà Nội', JSON.stringify(puts(S)[1] && puts(S)[1].than));
+  });
+
+  await ca('ghi-chu', {}, async (t, S) => {
+    await mo(t);
+    const o = t.locator('#ghi-chu-giao');
+    k('B7 ô "Ghi chú cho shipper" + chữ mờ gợi ý kiểu Grab', await the(t).locator('label', { hasText: 'Ghi chú cho shipper' }).count() === 1 && /gọi trước khi tới/.test(await o.getAttribute('placeholder')));
+    await o.fill('Cổng sau, gọi trước khi tới');
+    await the(t).getByRole('button', { name: 'Lưu địa chỉ' }).click();
+    await t.waitForTimeout(400);
+    k('B7 Lưu → ghi chú lưu trên máy (kh_ghi_chu_giao), KHÔNG gửi POS (thân PUT chỉ dia_chi)', await t.evaluate(() => localStorage.getItem('kh_ghi_chu_giao')) === JSON.stringify('Cổng sau, gọi trước khi tới')
+      && puts(S).every((g) => Object.keys(g.than).join() === 'dia_chi'));
+    await mo(t);
+    k('B7 mở lại màn → ghi chú vẫn còn', await t.locator('#ghi-chu-giao').inputValue() === 'Cổng sau, gọi trước khi tới');
   });
 
   await ca('dan-ma', {}, async (t) => {

@@ -67,6 +67,18 @@ export function dsDiaChiDaGiao(k = khoMay) {
     return Array.isArray(ds) ? ds.filter((x) => x && chu(x.dia_chi)).slice(0, SO_DIA_CHI) : [];
   } catch { return []; }
 }
+// Ghi chú cho shipper khách lưu ở Tài khoản › Giao hàng (KH-GIAO-TK-3, chủ quán 08.12 08:10) — CHỈ trên máy tới khi POS có sổ địa chỉ (SO-DIA-CHI-1, thư 08.12c);
+// điền sẵn ô "Ghi chú cho shipper" khi đặt đơn giao. Lưu dạng chuỗi JSON. Xoá theo luuMay.js.
+export const KHOA_GHI_CHU_GIAO = 'kh_ghi_chu_giao';
+/** Ghi chú đã lưu; chưa có / kho chặn / hỏng → ''. */
+export function docGhiChuGiao(k = khoMay) {
+  try { const v = JSON.parse(layKho(k).getItem(KHOA_GHI_CHU_GIAO)); return typeof v === 'string' ? v : ''; } catch { return ''; }
+}
+/** Lưu (rỗng = xoá); cắt ở GHI_CHU_TOI_DA. Kho chặn → false. */
+export function luuGhiChuGiao(s, k = khoMay) {
+  const t = chu(s).slice(0, GHI_CHU_TOI_DA);
+  try { if (t) layKho(k).setItem(KHOA_GHI_CHU_GIAO, JSON.stringify(t)); else layKho(k).removeItem(KHOA_GHI_CHU_GIAO); return true; } catch { return false; }
+}
 /** Ghi một đơn đã giao: cùng mã đơn đã có → thôi; bỏ trùng theo chữ chuẩn hoá; tối đa 3. Kho chặn → false (không báo đã lưu). */
 export function ghiDiaChiDaGiao({ diaChi, chiTiet, ma }, k = khoMay) {
   if (!chu(diaChi)) return false;

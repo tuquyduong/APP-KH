@@ -13,3 +13,10 @@ Thử tay: Tài khoản › Thông tin cá nhân › Giao hàng → bấm nút v
 - Đã xác định vị trí → ẨN ô Phường / Xã + dòng "dán mã Google Maps" (đỡ rối; Phường đã lưu vẫn giữ trong địa chỉ) — ở cả Tài khoản và khối "Giao đến" khi đặt đơn.
 - Bài cũ sửa: thu_KHMUA3 (B6/C3 chip có mã), thu_KHMUA4 (A3 đối chứng, A3 đã định vị) — mong đợi ô Phường ẩn thay vì có giá trị.
 - Kiểm: KHGIAOTK1 25/0 · KHMUA3 185/0 · KHMUA4 58/0 · KHGIAO2 96/0 · KHTONG1 56/0.
+
+## KH-GIAO-TK-3 — Ghi chú cho shipper (chủ quán 08.12 08:10, "như kiểu Grab")
+- Tài khoản › Giao hàng thêm ô "Ghi chú cho shipper" (chữ mờ `hs.dc.ghiChu.goiY` "VD: Toà B tầng 5, gọi trước khi tới"). Tên ô dùng chung `gh.ghiChu` (đổi "tài xế" → "shipper" ở cả khối Giao đến).
+- POS chưa có chỗ lưu ghi chú (chờ sổ địa chỉ SO-DIA-CHI-1, thư 08.12c) → lưu TRÊN MÁY `kh_ghi_chu_giao` (giaoHang.js; có trong KHOA_DU_LIEU của luuMay.js — Đăng xuất / khách khác xoá). Không gửi POS.
+- Khối "Giao đến" khi đặt đơn điền sẵn ghi chú đã lưu (sửa được) → đi vào ghi_chu đơn như cũ.
+- Kiểm: thu_KHGIAOTK1 9 / 30 ca · KHMUA3/4, KHGIAO2, KHIOSWEB3, KHLUU1, KHND3c, KHADMIN2, KHHOSO1 xanh.
+SỐ CA cong_cu/thu_KHGIAOTK1.js: 9

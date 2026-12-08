@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { baoPhiGiao } from '../api.js';
 import { bayGio } from '../bayGio.js';
 import { dinhDangGia } from '../dinhDang.js';
-import { buocGiao, conHan, dinhDangKm, docBaoPhi, dsDiaChiDaGiao, duocTra, ghepGhiChu, gioPhut, kiemNguoiNhan, viecLoiGiao } from '../giaoHang.js';
+import { buocGiao, conHan, dinhDangKm, docBaoPhi, docGhiChuGiao, dsDiaChiDaGiao, duocTra, ghepGhiChu, gioPhut, kiemNguoiNhan, viecLoiGiao } from '../giaoHang.js';
 import { boMa, chuChia, chuCu, coSoNha, coTenHuyenCu, dinhVi, sachDuong, docToaDo, DUONG_TOI_DA, DUONG_TOI_THIEU, duongBanDo, ghepDiaChi, lechXa, nhanChip, tachDiaChi, tenCuBiChia, tenDayDu, timPhuong } from '../diaChiGiao.js';
 import { layViTriGiao } from '../viTri.js';
 import { nd, ndDau, ndHien } from '../noiDung/nd.js';
@@ -27,7 +27,7 @@ const DOI_BO_PHI = ['duong', 'phuong', 'ten', 'sdt']; // đổi địa chỉ / n
 
 /** Trạng thái khối giao. `kh` = khách của GET /toi (điền sẵn địa chỉ hồ sơ, tên, SĐT — một lần); `veCaiDat(e)` = NGOAI_GIO_GIAO → màn về bước chọn cách nhận. */
 export function dungGiao(kh, { veCaiDat = () => {} } = {}) {
-  const [o, datO] = useState(RONG);
+  const [o, datO] = useState(() => ({ ...RONG, ghiChu: docGhiChuGiao() })); // ghi chú cho shipper khách lưu ở Tài khoản (KH-GIAO-TK-3) — điền sẵn, sửa được
   const [bp, datBp] = useState(null);         // báo phí POS đang giữ (docBaoPhi + ghim = toạ độ v26 | null)
   const [xacNhan, datXacNhan] = useState(null); // ma_bao_phi khách đã bấm "Đúng địa chỉ này"
   const [dang, datDang] = useState(false);
