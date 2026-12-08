@@ -1685,6 +1685,18 @@
       "ngay_xong": "2026-12-08",
       "ten": "The hang: anh POS hoan chinh + khung -% theo hang (Vang / Kim Cuong / khac); hang chi cap cuoi Menu 'The khach hang dac biet · Khong ban'",
       "ghi_chu": "chu quan 08.12 11:35; gop-47"
+    },
+    {
+      "ma": "KH-BAO-IOS-1",
+      "loai": "Th",
+      "model": "chat",
+      "trang_thai": "xong",
+      "phu_thuoc": [],
+      "ngay": "2026-12-08",
+      "han": "2026-12-08",
+      "ngay_xong": "2026-12-08",
+      "ten": "Main APP-KH doi -> bao kho iPhone phat goi (bao_iphone.yml, can IOS_GOI_TOKEN)",
+      "ghi_chu": "thu iPhone 08.12 10:50, chu quan chon A; gop-48"
     }
   ]
 }
