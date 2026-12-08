@@ -57,6 +57,7 @@
 .gh-da > span{ flex:1; min-width:0; }
 .gh-da .ico{ flex:none; }
 .gh-bo-vi-tri{ flex:none; border:none; background:none; color:var(--pink-dark); font-family:inherit; font-size:13px; font-weight:700; min-height:44px; padding:0 2px; cursor:pointer; }
+.gh-da-nut{ display:flex; align-items:center; flex-wrap:wrap; column-gap:20px; } /* KH-GIAO-TK-2: Xem bản đồ · Lấy lại vị trí cùng một hàng, thẳng nhau */
 .gh-ghim{ display:inline-flex; align-items:center; gap:4px; font-size:13px; font-weight:700; color:var(--pink-dark); text-decoration:none; min-height:44px; }
 .gh-ghim .ico{ flex:none; }
 .gh-bao{ display:flex; gap:6px; font-size:12.5px; line-height:1.5; color:var(--pink-deep); font-weight:600; margin-top:8px; }

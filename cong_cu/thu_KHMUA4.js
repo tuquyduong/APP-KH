@@ -168,14 +168,14 @@ async function trinhDuyet(pw) {
   them('a3-doi-chung', { S0: { vi: [], hoSo: HO_SO } }, async ({ t }) => {
     await moTT(t); await chonGiao(t);
     await doi(t, async () => (await giaTri(t, '.gh-dia-chi')) !== '');
-    k('A3 đối chứng: hai ô còn trống → điền hồ sơ như cũ (đường, Phường) + "Đã định vị" theo mã hồ sơ', (await giaTri(t, '.gh-dia-chi')) === '12 Láng Hạ' && (await giaTri(t, '.gh-phuong')) === 'Phường Láng' && (await t.locator('.gh-da-wrap').count()) === 1);
+    k('A3 đối chứng: hai ô còn trống → điền hồ sơ như cũ (đường, Phường) + "Đã định vị" theo mã hồ sơ', (await giaTri(t, '.gh-dia-chi')) === '12 Láng Hạ' && (await t.locator('.gh-phuong').count()) === 0 /* KH-GIAO-TK-2: có vị trí → ẩn ô Phường */ && (await t.locator('.gh-da-wrap').count()) === 1);
   });
 
   them('a3-da-dinh-vi', { S0: { vi: [], hoSo: HO_SO, treToi: 900, geo: GPS } }, async ({ t }) => {
     await moTT(t); await chonGiao(t);
     await t.locator('.gh-gps').click(); await doi(t, async () => (await t.locator('.gh-da-wrap').count()) === 1);
     k('A3 (chứng cứ) /toi đã về sau khi khách định vị: tên hồ sơ "Linh" được điền', await doi(t, async () => (await giaTri(t, '.gh-ten')) === 'Linh', 8000));
-    k('A3 khách đã bấm lấy vị trí trước khi /toi về → không điền chữ hồ sơ (tránh ghép chữ hồ sơ với mã vị trí mới)', (await giaTri(t, '.gh-dia-chi')) === '' && (await giaTri(t, '.gh-phuong')) === '' && (await t.locator('.gh-da-wrap').count()) === 1);
+    k('A3 khách đã bấm lấy vị trí trước khi /toi về → không điền chữ hồ sơ (tránh ghép chữ hồ sơ với mã vị trí mới)', (await giaTri(t, '.gh-dia-chi')) === '' && (await t.locator('.gh-phuong').count()) === 0 && (await t.locator('.gh-da-wrap').count()) === 1);
   });
 
   // A4: nhắc chọn Phường / Xã mới

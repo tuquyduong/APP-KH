@@ -432,7 +432,7 @@ async function trinhDuyet(pw) {
     k('B6 chip chuỗi cũ → cả chuỗi vào ô đường, Phường rỗng, chưa định vị', (await giaTri(t, '.gh-dia-chi')) === '25 nguyen hue q1' && (await giaTri(t, '.gh-phuong')) === '' && (await t.locator('.gh-gps').count()) === 1);
     await t.locator('.gh-chip').nth(0).click();
     k('B6/C3 chạm chip có mã → "Đã định vị" (mã đã lưu), KHÔNG hỏi vị trí; ô điền đường + Phường + Tòa', (await t.locator('.gh-da-wrap').count()) === 1 && /Đã xác định được vị trí giao hàng/.test(await chu(t, '.gh-da-wrap')) && await t.evaluate(() => window.__geo) === 0
-      && (await giaTri(t, '.gh-dia-chi')) === '12 ngõ 74/3 Trường Chinh' && (await giaTri(t, '.gh-phuong')) === 'Phường Khương Đình' && (await giaTri(t, '.gh-chi-tiet')) === 'Tầng 3');
+      && (await giaTri(t, '.gh-dia-chi')) === '12 ngõ 74/3 Trường Chinh' && (await t.locator('.gh-phuong').count()) === 0 /* KH-GIAO-TK-2: đã xác định vị trí → ẩn ô Phường (chủ quán 08.12) */ && (await giaTri(t, '.gh-chi-tiet')) === 'Tầng 3');
     k('C4 chip có mã, chưa báo phí → KHÔNG "Xem vị trí trên bản đồ" (App không giải mã ngược)', (await t.locator('.gh-ban-do').count()) === 0);
     S.bp = (n) => BP(`BP${n}`, { toa_do: XA500 });
     await tinh(t, S);

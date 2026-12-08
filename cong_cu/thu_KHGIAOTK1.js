@@ -135,9 +135,12 @@ async function trinhDuyet(pw, MA) {
     await chup(t, 'tk_giao_390');
     await nut(t).click();
     await da(t).waitFor();
+    const lech2 = await da(t).evaluate((w) => { const r = [...w.querySelector('.gh-da-nut').children].map((x) => x.getBoundingClientRect()); return r.length === 2 ? Math.abs((r[0].top + r[0].bottom) / 2 - (r[1].top + r[1].bottom) / 2) : -1; });
+    k('B2 "Xem vị trí trên bản đồ" và "Lấy lại vị trí" cùng một hàng, thẳng nhau (ảnh chủ quán 07:37 lệch)', lech2 >= 0 && lech2 <= 2, String(lech2));
     k('B2 lấy được vị trí → ô xanh KHOÁ "Đã xác định được vị trí giao hàng" + Bỏ vị trí + Lấy lại vị trí + Xem trên bản đồ; nút GPS ẩn',
       /Đã xác định được vị trí giao hàng/.test(await da(t).innerText()) && /Bỏ vị trí/.test(await da(t).innerText()) && /Lấy lại vị trí/.test(await da(t).innerText()) && await da(t).locator('a.gh-ban-do').count() === 1 && await nut(t).count() === 0);
     k('B2 mã vị trí KHÔNG hiện ở đâu cho khách (KH-MUA-4); ô số nhà vẫn trống; chưa gửi POS', !(await coMa(t)) && await t.locator('#dia-chi-toi').inputValue() === '' && puts(S).length === 0);
+    await chup(t, 'tk_giao_vua_lay_390');
     await t.locator('#dia-chi-toi').fill('Số 12 ngõ 5 Hàng Bông');
     await the(t).getByRole('button', { name: 'Lưu địa chỉ' }).click();
     await t.waitForTimeout(400);
@@ -149,14 +152,16 @@ async function trinhDuyet(pw, MA) {
 
   await ca('co-dia-chi-ma-cu', { khach: { dia_chi: 'Số 3 Tràng Tiền, Phường Tương Mai, Hà Nội, 7PH7V4X2+22' } }, async (t, S) => {
     await mo(t);
-    k('B3 địa chỉ cũ (mã ở cuối) → "Đã xác định…" (khoá), ô số nhà = chữ không mã, Phường điền sẵn', await da(t).count() === 1 && await t.locator('#dia-chi-toi').inputValue() === 'Số 3 Tràng Tiền'
-      && /Tương Mai/.test(await t.locator('input.gh-phuong').inputValue()) && !(await coMa(t)), await t.locator('#dia-chi-toi').inputValue());
+    k('B3 địa chỉ cũ (mã ở cuối) → "Đã xác định…" (khoá), ô số nhà = chữ không mã; ĐÃ có vị trí → ẩn ô Phường (chủ quán 08.12 07:38)', await da(t).count() === 1 && await t.locator('#dia-chi-toi').inputValue() === 'Số 3 Tràng Tiền'
+      && await t.locator('input.gh-phuong').count() === 0 && !(await coMa(t)), await t.locator('#dia-chi-toi').inputValue());
+    const lech = await da(t).evaluate((w) => { const a = w.querySelector('.gh-da-nut'); if (!a) return 'thiếu hàng nút'; const r = [...a.children].map((x) => x.getBoundingClientRect()); return r.length < 1 ? 'rỗng' : Math.max(...r.map((x) => Math.abs((x.top + x.bottom) / 2 - (r[0].top + r[0].bottom) / 2))); });
+    k('B3 hàng nút (Xem bản đồ · Lấy lại vị trí) thẳng hàng', typeof lech === 'number' && lech <= 2, String(lech));
     await the(t).getByRole('button', { name: 'Lưu địa chỉ' }).click();
     await t.waitForTimeout(400);
     k('B3 lưu lại → mã lên ĐẦU (dạng mới), giữ chữ + Phường', (puts(S)[0] || { than: {} }).than.dia_chi === '7PH7V4X2+22, Số 3 Tràng Tiền, Phường Tương Mai, Hà Nội', JSON.stringify(puts(S)[0] && puts(S)[0].than));
     await nut(t).count();
     await da(t).getByRole('button', { name: 'Bỏ vị trí' }).click();
-    k('B3 Bỏ vị trí → hiện lại nút lấy vị trí', await nut(t).count() === 1 && await da(t).count() === 0);
+    k('B3 Bỏ vị trí → hiện lại nút lấy vị trí + ô Phường (giữ Tương Mai đã lưu)', await nut(t).count() === 1 && await da(t).count() === 0 && /Tương Mai/.test(await t.locator('input.gh-phuong').inputValue()));
     await the(t).getByRole('button', { name: 'Lưu địa chỉ' }).click();
     await t.waitForTimeout(400);
     k('B3 lưu sau khi bỏ vị trí → không còn mã', (puts(S)[1] || { than: {} }).than.dia_chi === 'Số 3 Tràng Tiền, Phường Tương Mai, Hà Nội', JSON.stringify(puts(S)[1] && puts(S)[1].than));

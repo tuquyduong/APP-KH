@@ -213,8 +213,12 @@ function DiaChi({ ho, doi }) {
             <Ico ten="check" s={16} /><Chu k="gh.da" />
             <Chu k="gh.boViTri" as="button" type="button" className="gh-bo-vi-tri" onClick={() => dat({ dv: null })} />
           </div>
-          {banDo && <a className="gh-ghim gh-ban-do" href={banDo} target="_blank" rel="noopener" {...ndDau('gh.banDo')}><Ico ten="pin" s={16} />{nd('gh.banDo')}</a>}
-          {coGps && <Chu k="hs.dc.layLai" as="button" type="button" className="gh-bo-vi-tri hs-lay-lai" onClick={layViTri} />}
+          {(banDo || coGps) && (
+            <div className="gh-da-nut">
+              {banDo && <a className="gh-ghim gh-ban-do" href={banDo} target="_blank" rel="noopener" {...ndDau('gh.banDo')}><Ico ten="pin" s={16} />{nd('gh.banDo')}</a>}
+              {coGps && <Chu k="hs.dc.layLai" as="button" type="button" className="gh-bo-vi-tri hs-lay-lai" onClick={layViTri} />}
+            </div>
+          )}
         </div>
       ) : coGps && (
         <button type="button" className="gh-gps" aria-disabled={vt === 'dang'} onClick={layViTri}>
@@ -225,9 +229,11 @@ function DiaChi({ ho, doi }) {
       <div className="pf-row">
         <Chu k="hs.dc.nhan" as="label" htmlFor="dia-chi-toi" />
         <input id="dia-chi-toi" className="gh-dia-chi" autoComplete="address-line1" maxLength={DUONG_TOI_DA} placeholder={nd('gh.diaChi.goiY')} {...ndDau('hs.khach')} value={o.duong} onChange={(e) => goDuong(e.target.value)} />
-        <Chu k="hs.dc.ma" as="small" />
+        {!o.dv && <Chu k="hs.dc.ma" as="small" />}
       </div>
-      <div className="pf-row"><Chu k="gh.phuong" as="label" /><OPhuong gt={o.phuong} chon={(p) => dat({ phuong: p })} /><Chu k="hs.dc.goiY" as="small" /></div>
+      {/* Đã có vị trí → Ahamove ghim theo vị trí, không cần Phường (chủ quán 08.12 07:38); Phường đã lưu vẫn giữ trong địa chỉ. */}
+      {!o.dv && <div className="pf-row"><Chu k="gh.phuong" as="label" /><OPhuong gt={o.phuong} chon={(p) => dat({ phuong: p })} /></div>}
+      <div className="pf-row"><Chu k="hs.dc.goiY" as="small" /></div>
       <div className="hq-btns"><button type="button" className="hq-b" disabled={s.dang} onClick={luu} {...ndDau('hs.dc.nut')}>{nd('hs.dc.nut')}</button></div>
       <Bao s={s} chu="hs.dc.daLuu" />
     </div>

@@ -217,7 +217,7 @@ export default function KhoiGiao({ g, veQuay }) {
           {g.thieuSo && <BaoDong k="gh.thieuSo" lop="gh-bao-so" />}
           {nhacHuyen && <BaoDong k="gh.huyenCu" lop="gh-bao-huyen" />}
         </div>
-        <div className="pf-row"><Chu k="gh.phuong" as="label" /><OPhuong gt={o.phuong} chon={(p) => g.dat('phuong', p)} /></div>
+        {!dv && <div className="pf-row"><Chu k="gh.phuong" as="label" /><OPhuong gt={o.phuong} chon={(p) => g.dat('phuong', p)} /></div>} {/* đã xác định vị trí → không hỏi Phường (chủ quán 08.12 07:39: đỡ rối) */}
         {chuaXacNhan && (bp.diaChiAhamove ? (
           <div className="gh-hieu">
             <Chu k="gh.hieu" as="small" />
