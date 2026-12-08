@@ -4,6 +4,11 @@
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
 ## 08.12.2026
+- **18:25–19:02 — Thông báo cho khách (thay "MỘT công tắc" lúc 16:46):** HAI công tắc như Shopee — "Đơn hàng" và "Ưu đãi & tin mới". Chạm tin (màn khoá / hộp tin) mở ĐÚNG việc:
+  chương trình, mã săn sale (điền sẵn), Giờ vàng (Menu › Giờ vàng, đếm ngược chạy), món, đơn. Hộp tin trong App: chuông 🔔 Trang chủ (≤ "9+"), 3 nhóm Ưu đãi / Đơn hàng / Tin quán,
+  giữ 30 ngày, tin hết hạn mờ, khách tắt thông báo vẫn thấy trong hộp; đã đọc lưu trên máy. POS làm bảng điều khiển "Thông báo cho khách" (soạn, chọn "Mở tới" từ danh sách, xem trước,
+  gửi thử, nhóm khách, hẹn giờ, giờ yên lặng 21:00–08:00, trần 2 tin ưu đãi / ngày, thống kê chạm mở) — thư `YEU_CAU_APPKH_GUI_POS_08122026e.md`. Mời đánh giá App Store: hàm 15
+  khung (API Apple), sau đơn thứ 2 hoàn thành, 1 lần / 120 ngày / máy, không thưởng; dòng "Đánh giá App" ở Tài khoản có công tắc /admin (mặc định tắt tới khi App lên Store, App ID 6842761817).
 - **17:47 — Khai trương lùi sang T5 10.12** (thông báo POS 18:00): 09.12 vẫn gộp cả ngày, ngừng gộp 20:00 09.12 rồi thử tổng; 10.12 sáng dọn dữ liệu thử → khai trương.
 - **18:30 — v45 Thông tin quán (KH-HD-45):** POS có ô sửa + tích "Hiện trên web" → POS đã trả /quan thì POS là NGUỒN DUY NHẤT của SĐT / Zalo / email / địa chỉ (trống / bỏ tích = ẩn,
   không lấy /admin thay; 4 mục /admin khoá 🔒). Hỗ trợ: hàng địa chỉ mở link chỉ đường của POS + "Chỉ đường ›".
