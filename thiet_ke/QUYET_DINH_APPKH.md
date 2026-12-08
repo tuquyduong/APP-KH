@@ -4,6 +4,9 @@
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
 ## 08.12.2026
+- **15:08–16:46 (qua chat iPhone, thư 08.12b) — Email chỉ để gửi hoá đơn, liên hệ đơn hàng** (không gửi ưu đãi qua email): chữ dưới ô Email Hồ sơ đổi thành
+  "Để quán gửi hoá đơn và liên hệ về đơn hàng. Để trống rồi lưu là xoá email." (KH-EMAIL-CHU-1). MỘT công tắc "Nhận thông báo" (đơn sẵn sàng + khuyến mãi, quà tặng; mặc định tắt)
+  và xin quyền thông báo đúng lúc dùng nhắc việc — làm cùng KH-CN2 / KH-CS-2, gộp T6 11.12.
 - **10:24–11:35 — Thẻ hạng dùng ảnh POS hoàn chỉnh** (KH-THE-ANH-1): có ảnh thẻ ở POS → App chỉ hiện ảnh + khung −% (số % theo POS), không ghi chữ nào khác lên ảnh
   (trước đó HD-43 ghi chữ App lên ảnh → chữ 2 lớp). Khung: Vàng viên nâu đậm chữ vàng kem, Kim Cương viên trắng ánh xanh chữ xanh đậm (mẫu chủ quán 11:32), hạng khác nền mờ chữ trắng.
   Ảnh thẻ không in sẵn −% (POS đã thay 11:31). Ưu đãi chào mừng là mã voucher, không phải thẻ. Hạng chỉ cấp (Kim Cương) hiện ở cuối Menu › Thẻ thành viên, dưới ghi

@@ -182,7 +182,7 @@ export const TAI_KHOAN = [
   { khoa: 'hien.hoso.thongTinThem', man: 'Hồ sơ', ten: 'Hiện thẻ: Thông tin thêm (Email, Giới tính) ở Hồ sơ — chỉ bật khi Chính sách riêng tư bản 2 đã đăng', loai: 'battat', macDinh: false },
   cH('hs.tt.t', 'Hồ sơ: tiêu đề thẻ Thông tin thêm', 'Thông tin thêm'),
   cH('hs.em.nhan', 'Hồ sơ: nhãn ô Email', 'Email (không bắt buộc)'),
-  dH('hs.em.goiY', 'Hồ sơ: ghi chú dưới ô Email', 'Để quán gửi ưu đãi / hoá đơn nếu bạn muốn. Để trống rồi lưu là xoá email.'),
+  dH('hs.em.goiY', 'Hồ sơ: ghi chú dưới ô Email', 'Để quán gửi hoá đơn và liên hệ về đơn hàng. Để trống rồi lưu là xoá email.'),
   cH('hs.em.sai', 'Hồ sơ: báo email chưa đúng dạng (App nhắc trước khi gửi, và khi POS báo EMAIL_SAI)', 'Email chưa đúng dạng, ví dụ ten@gmail.com'),
   cH('hs.em.goHoi', 'Hồ sơ: hỏi lại trước khi xoá email đã lưu', 'Xoá email {email} khỏi hồ sơ?', { bien: ['email'] }),
   cH('hs.em.go', 'Hồ sơ: nút Xoá email', 'Xoá email'),
