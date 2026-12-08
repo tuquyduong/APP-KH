@@ -431,13 +431,13 @@ async function trinhDuyet(pw) {
     await t.locator('.gh-chip').nth(1).click();
     k('B6 chip chuỗi cũ → cả chuỗi vào ô đường, Phường rỗng, chưa định vị', (await giaTri(t, '.gh-dia-chi')) === '25 nguyen hue q1' && (await giaTri(t, '.gh-phuong')) === '' && (await t.locator('.gh-gps').count()) === 1);
     await t.locator('.gh-chip').nth(0).click();
-    k('B6/C3 chạm chip có mã → "Đã định vị" (mã đã lưu), KHÔNG hỏi vị trí; ô điền đường + Phường + Tòa', (await t.locator('.gh-da-wrap').count()) === 1 && /Đã định vị/.test(await chu(t, '.gh-da-wrap')) && await t.evaluate(() => window.__geo) === 0
+    k('B6/C3 chạm chip có mã → "Đã định vị" (mã đã lưu), KHÔNG hỏi vị trí; ô điền đường + Phường + Tòa', (await t.locator('.gh-da-wrap').count()) === 1 && /Đã xác định được vị trí giao hàng/.test(await chu(t, '.gh-da-wrap')) && await t.evaluate(() => window.__geo) === 0
       && (await giaTri(t, '.gh-dia-chi')) === '12 ngõ 74/3 Trường Chinh' && (await giaTri(t, '.gh-phuong')) === 'Phường Khương Đình' && (await giaTri(t, '.gh-chi-tiet')) === 'Tầng 3');
     k('C4 chip có mã, chưa báo phí → KHÔNG "Xem vị trí trên bản đồ" (App không giải mã ngược)', (await t.locator('.gh-ban-do').count()) === 0);
     S.bp = (n) => BP(`BP${n}`, { toa_do: XA500 });
     await tinh(t, S);
     k('B3 chip địa chỉ CŨ (lưu dạng mã cuối) → thân báo phí ghép lại mã ở ĐẦU (thử Ahamove 07.12)', cuoi(S) === `${MA}, ${HO_SO}`, cuoi(S));
-    k('C5 mã từ chip (không gps vừa lấy) → không tự kiểm lệch: vẫn "Đã định vị · Cách quán 3,2 km" + bản đồ tại toa_do', /Đã định vị · Cách quán 3,2 km/.test(await chu(t, '.gh-da-wrap')) && (await t.locator('.gh-da-wrap .gh-ban-do').count()) === 1 && (await t.locator('.gh-phi .gh-ghim').count()) === 0);
+    k('C5 mã từ chip (không gps vừa lấy) → không tự kiểm lệch: vẫn "Đã định vị · Cách quán 3,2 km" + bản đồ tại toa_do', /Đã xác định được vị trí giao hàng · Cách quán 3,2 km/.test(await chu(t, '.gh-da-wrap')) && (await t.locator('.gh-da-wrap .gh-ban-do').count()) === 1 && (await t.locator('.gh-phi .gh-ghim').count()) === 0);
   });
 
   them('gps-duoc', { rong: 390, S0: { vi: [], geo: { tra: { ...GPS, acc: 15 }, tre: 400 }, bp: (n) => BP(`BP${n}`, { toa_do: GAN }) } }, async ({ t, S }) => {
@@ -448,12 +448,12 @@ async function trinhDuyet(pw) {
     await t.locator('.gh-gps').click({ force: true }).catch(() => {});
     k('C3 bấm nút → "Đang lấy vị trí…", khoá (bấm lặp không gọi lại)', /Đang lấy vị trí…/.test(dang) && (await t.locator('.gh-gps').getAttribute('aria-disabled')) === 'true', dang);
     await doi(t, async () => (await t.locator('.gh-da-wrap').count()) === 1);
-    k('C3 được → ô xanh "Đã định vị" + "Bỏ vị trí"; nút GPS, câu, vạch biến mất; vị trí hỏi đúng 1 lần', /Đã định vị/.test(await chu(t, '.gh-da-wrap')) && /Bỏ vị trí/.test(await chu(t, '.gh-da-wrap'))
+    k('C3 được → ô xanh "Đã định vị" + "Bỏ vị trí"; nút GPS, câu, vạch biến mất; vị trí hỏi đúng 1 lần', /Đã xác định được vị trí giao hàng/.test(await chu(t, '.gh-da-wrap')) && /Bỏ vị trí/.test(await chu(t, '.gh-da-wrap'))
       && (await t.locator('.gh-gps, .gh-gps-phu, .gh-hoac').count()) === 0 && await t.evaluate(() => window.__geo) === 1);
     k('C4 ngay sau định vị (chưa báo phí) → "Xem vị trí trên bản đồ ›" tại gps vừa lấy', (await t.locator('.gh-da-wrap .gh-ban-do').getAttribute('href')) === `https://www.google.com/maps?q=${GPS.lat},${GPS.lng}` && /Xem vị trí trên bản đồ ›/.test(await chu(t, '.gh-ban-do')));
     await tinh(t, S);
     k('C3 thân báo phí: mã Plus Code ở ĐẦU dia_chi (07.12)', cuoi(S) === `${MA}, ${HO_SO}`, cuoi(S));
-    k('C4 có báo phí → "Đã định vị · Cách quán 3,2 km"; bản đồ theo toa_do; hộp phí KHÔNG lặp "Xem chỗ ghim"', /Đã định vị · Cách quán 3,2 km/.test(await chu(t, '.gh-da-wrap'))
+    k('C4 có báo phí → "Đã định vị · Cách quán 3,2 km"; bản đồ theo toa_do; hộp phí KHÔNG lặp "Xem chỗ ghim"', /Đã xác định được vị trí giao hàng · Cách quán 3,2 km/.test(await chu(t, '.gh-da-wrap'))
       && (await t.locator('.gh-ban-do').getAttribute('href')) === `https://www.google.com/maps?q=${GAN.lat},${GAN.lng}` && (await t.locator('.gh-phi .gh-ghim').count()) === 0);
     await chup(t, 'd3_390');
     const s = await kho(t);

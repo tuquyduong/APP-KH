@@ -130,7 +130,7 @@ export const NgamGps = ({ lop = '' }) => (
 const BaoDong = ({ k, lop }) => <div className={`gh-bao ${lop}`} role="alert"><Ico ten="warning" s={16} /><span {...ndDau(k)}>{nd(k)}</span></div>;
 
 /** Ô Phường / Xã: hộp chọn có ô gõ (combobox) — chỉ nhận giá trị trong danh sách 126 đơn vị mới; gõ cả tên cũ. `gt` = mục đã chọn | null. */
-function OPhuong({ gt, chon }) {
+export function OPhuong({ gt, chon }) {
   const [q, datQ] = useState(null); // null = không đang gõ (ô hiện tên đã chọn)
   const [hl, datHl] = useState(-1);
   const ID = 'gh-ds-phuong';

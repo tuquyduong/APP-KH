@@ -1637,6 +1637,18 @@
       "ngay_xong": "2026-12-08",
       "ten": "Nut lay vi tri o Tai khoan > Giao hang (cung ham, cung chu voi Giao tan noi)",
       "ghi_chu": "thu POS 08.12 06:30; gop-41"
+    },
+    {
+      "ma": "KH-GIAO-TK-2",
+      "loai": "Th",
+      "model": "chat",
+      "trang_thai": "xong",
+      "phu_thuoc": [],
+      "ngay": "2026-12-08",
+      "han": "2026-12-08",
+      "ngay_xong": "2026-12-08",
+      "ten": "Tai khoan > Giao hang: vi tri khoa (khong hien ma) + o so nha / Phuong sua duoc; chu 'Da xac dinh duoc vi tri giao hang'",
+      "ghi_chu": "chu quan chon cach A lam ngay, cach B (so dia chi) gui POS 08.12; gop-42"
     }
   ]
 }

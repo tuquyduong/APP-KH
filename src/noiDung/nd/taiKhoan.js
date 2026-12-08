@@ -171,9 +171,10 @@ export const TAI_KHOAN = [
   dH('hs.ns.goiY', 'Hồ sơ: ghi chú dưới ô chọn ngày sinh', 'Ngày sinh — để Tứ Quý Đường gửi bạn món quà sinh nhật dành riêng cho bạn. Ngày sinh chỉ nhập một lần và không thay đổi được sau đó, bạn vui lòng nhập thật chính xác. Khi nhận quà, quán sẽ nhờ bạn cho xem giấy tờ có ngày sinh — chỉ để quà đến đúng tay bạn.'),
   cH('hs.ns.daLuu', 'Hồ sơ: báo đã lưu ngày sinh', 'Đã lưu ngày sinh'),
   cH('hs.dc.t', 'Hồ sơ: tiêu đề thẻ Giao hàng', 'Giao hàng'),
-  cH('hs.dc.nhan', 'Hồ sơ: nhãn ô địa chỉ', 'Địa chỉ nhận hàng'),
+  cH('hs.dc.nhan', 'Hồ sơ: nhãn ô số nhà, đường (KH-GIAO-TK-2: tách khỏi vị trí)', 'Số nhà, ngõ / ngách, tên đường'),
   dH('hs.dc.goiY', 'Hồ sơ: ghi chú dưới ô địa chỉ', 'Địa chỉ này dùng chung với quầy và được in trên hoá đơn. Để trống rồi lưu là xoá địa chỉ.'),
-  dH('hs.dc.ma', 'Hồ sơ: dòng nhỏ về mã vị trí dưới ô địa chỉ (KH-GIAO-TK-1)', 'Có mã vị trí từ Google Maps (vd 7PG7XRXQ+RC)? Dán vào ô này ở chỗ nào cũng được.'),
+  dH('hs.dc.ma', 'Hồ sơ: dòng nhỏ về mã vị trí dưới ô địa chỉ (KH-GIAO-TK-1)', 'Có mã vị trí từ Google Maps (vd 7PG7XRXQ+RC)? Dán vào ô trên, App tự nhận làm vị trí giao hàng.'),
+  cH('hs.dc.layLai', 'Hồ sơ: nút lấy lại vị trí (khi đã có vị trí) — KH-GIAO-TK-2', 'Lấy lại vị trí'),
   cH('hs.dc.nut', 'Hồ sơ: nút Lưu địa chỉ', 'Lưu địa chỉ'),
   cH('hs.dc.daLuu', 'Hồ sơ: báo đã lưu địa chỉ', 'Đã lưu địa chỉ'),
   // KH-HOSO-1 (hợp đồng v30): Email + Giới tính, không bắt buộc. Chỉ hiện khi công tắc BẬT — chủ quán bật sau khi Chính sách riêng tư bản 2 đã đăng.

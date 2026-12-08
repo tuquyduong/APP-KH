@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// THỬ KH-GIAO-TK-1 — Tài khoản › Thông tin cá nhân › Giao hàng: nút "Lấy địa chỉ giao hàng bằng vị trí của tôi" (thư POS 08.12 06:30).
-// Dùng lại đúng hàm của Giao tận nơi (viTri.js layViTriGiao + diaChiGiao.js dinhVi), cùng chữ gh.gps / gh.viTri.*; mã vị trí vào ĐẦU ô, bỏ mã cũ; khách bấm "Lưu địa chỉ".
+// THỬ KH-GIAO-TK-1 + KH-GIAO-TK-2 — Tài khoản › Thông tin cá nhân › Giao hàng: nút lấy vị trí (thư POS 08.12 06:30) + cách A (chủ quán 08.12 07:21):
+// vị trí KHOÁ, mã không hiện cho khách ("Đã xác định được vị trí giao hàng" · Bỏ vị trí · Lấy lại vị trí); hai ô sửa được (số nhà, đường · Phường / Xã);
+// lưu ghepDiaChi (mã ĐẦU). Dùng lại hàm của Giao tận nơi (viTri.js layViTriGiao + diaChiGiao.js dinhVi / ghepDiaChi / tachDiaChi, KhoiGiao OPhuong / NgamGps).
 // Phần 1: đọc nguồn + danh mục (không trình duyệt) · Phần 2: App thật trong Chromium + POS giả + vị trí giả.
 // Chạy: node cong_cu/thu_KHGIAOTK1.js → dòng cuối "n đạt · m hỏng". KHONG_TRINH_DUYET=1 hoặc không có Playwright → phần 2 BỎ QUA (không tính hỏng).
 // LUU_ANH_DIR=<thư mục> → lưu ảnh chụp.
@@ -30,13 +31,16 @@ const MA_RE = /^[23456789CFGHJMPQRVWX]{8}\+[23456789CFGHJMPQRVWX]{2,3}/;
   const { maPlus } = await nap('src/plusCode.js');
   const MA = maPlus(VT.lat, VT.lng);
   await thu('A1', async () => {
-    k('A1 HoSo.jsx gọi layViTriGiao (viTri.js) + dinhVi (diaChiGiao.js) — không gọi vị trí lần thứ hai', /from '\.\.\/viTri\.js'/.test(hs) && /layViTriGiao\(\)/.test(hs) && /dinhVi\(v\)\.ma/.test(hs) && !/navigator\.geolocation/.test(hs));
+    k('A1 HoSo.jsx gọi layViTriGiao (viTri.js) + dinhVi (diaChiGiao.js) — không gọi vị trí lần thứ hai', /from '\.\.\/viTri\.js'/.test(hs) && /layViTriGiao\(\)/.test(hs) && /dv: dinhVi\(v\)/.test(hs) && !/navigator\.geolocation/.test(hs));
     k('A1 cùng chữ với Giao tận nơi: gh.gps, gh.gps.dang, gh.viTri.tuChoi, gh.viTri.loi; cùng công tắc hien.gh.gps; cùng biểu tượng NgamGps',
-      ['gh.gps', 'gh.gps.dang', 'gh.viTri.tuChoi', 'gh.viTri.loi', 'hien.gh.gps'].every((x) => hs.includes(`'${x}'`)) && /import \{ NgamGps \} from '\.\.\/components\/KhoiGiao\.jsx'/.test(hs) && /export const NgamGps/.test(doc('src/components/KhoiGiao.jsx')));
-    k('A1 lấy được vị trí → chỉ điền ô (mã ĐẦU, bỏ mã cũ), KHÔNG tự lưu', /\[ma, boMa\(dc\)\]\.filter\(Boolean\)\.join\(', '\)/.test(hs) && !/layViTriGiao\(\)\.then\([^]*?s\.luu\(/.test(hs.slice(hs.indexOf('const layViTri'), hs.indexOf('const kBao'))));
+      ['gh.gps', 'gh.gps.dang', 'gh.viTri.tuChoi', 'gh.viTri.loi', 'hien.gh.gps'].every((x) => hs.includes(`'${x}'`)) && /import \{ NgamGps, OPhuong \} from '\.\.\/components\/KhoiGiao\.jsx'/.test(hs) && /export const NgamGps/.test(doc('src/components/KhoiGiao.jsx')));
+    k('A1 (TK-2) lưu bằng ghepDiaChi (mã ĐẦU, cùng dạng đơn giao); đọc hồ sơ bằng tachDiaChi; ô Phường dùng OPhuong của Giao tận nơi; KHÔNG tự lưu khi lấy vị trí',
+      /ghepDiaChi\(\{ duong, phuong: o\.phuong, ma \}\)/.test(hs) && /tachDiaChi\(ho\.dia_chi/.test(hs) && /<OPhuong /.test(hs) && /export function OPhuong/.test(doc('src/components/KhoiGiao.jsx'))
+      && !/s\.luu\(/.test(hs.slice(hs.indexOf('const layViTri'), hs.indexOf('const goDuong'))));
+    k('A1 (TK-2) chữ "Đã xác định được vị trí giao hàng" (gh.da) — không còn "Đã định vị" trong danh mục', /'Đã xác định được vị trí giao hàng'/.test(doc('src/noiDung/nd/giaoHang.js')) && !/'Đã định vị/.test(doc('src/noiDung/nd/giaoHang.js')));
     const { DANH_MUC } = await nap('src/noiDung/nd/index.js');
     const m = DANH_MUC.find((x) => x.khoa === 'hs.dc.ma') || {};
-    k('A2 mục mới hs.dc.ma (màn Hồ sơ) đúng chữ đề xuất của POS', m.man === 'Hồ sơ' && /7PG7XRXQ\+RC/.test(m.macDinh || '') && /data-nd|Chu k="hs\.dc\.ma"/.test(hs), JSON.stringify(m));
+    k('A2 mục hs.dc.ma (màn Hồ sơ): dán mã Google Maps vào ô, App tự nhận', m.man === 'Hồ sơ' && /7PG7XRXQ\+RC/.test(m.macDinh || '') && /tự nhận/.test(m.macDinh || '') && /data-nd|Chu k="hs\.dc\.ma"/.test(hs), JSON.stringify(m));
     k('A2 tuyến thongtin gắn nhóm "Thanh toán" (chữ gh.* tới được ở /admin › Chữ của màn này)', /thongtin: \['Hồ sơ', 'Thanh toán'\]/.test(doc('src/noiDung/manNhom.js')));
     k('A3 mã mẫu đúng dạng Plus Code', MA_RE.test(MA), MA);
   });
@@ -118,32 +122,51 @@ async function trinhDuyet(pw, MA) {
   const puts = (S) => S.goi.filter((g) => g.pt === 'PUT' && g.duong === '/toi');
   const chup = async (t, ten) => { if (luuAnh) await t.screenshot({ path: path.join(luuAnh, ten + '.png'), fullPage: true }); };
 
+  const da = (t) => the(t).locator('.gh-da-wrap');
+  const coMa = (t) => t.evaluate(() => [...document.querySelectorAll('#profile input')].some((i) => /[23456789CFGHJMPQRVWX]{4,8}\+[23456789CFGHJMPQRVWX]{2}/.test(i.value)) || /[23456789CFGHJMPQRVWX]{8}\+/.test(document.querySelector('#profile').innerText.replace(/7PG7XRXQ\+RC/g, '')));
   await ca('o-trong', {}, async (t, S) => {
     await mo(t);
     const chu = (await nut(t).innerText()).trim();
-    k('B1 thẻ Giao hàng có nút "Lấy địa chỉ giao hàng bằng vị trí của tôi" (đứng TRÊN ô địa chỉ) + biểu tượng ngắm', chu === 'Lấy địa chỉ giao hàng bằng vị trí của tôi'
+    k('B1 thẻ Giao hàng có nút "Lấy địa chỉ giao hàng bằng vị trí của tôi" (đứng TRÊN ô số nhà) + biểu tượng ngắm', chu === 'Lấy địa chỉ giao hàng bằng vị trí của tôi'
       && await nut(t).locator('svg').count() === 1
       && await t.evaluate(() => { const b = document.querySelector('.pf-card button.gh-gps'), o = document.querySelector('#dia-chi-toi'); return !!(b && o && (b.compareDocumentPosition(o) & Node.DOCUMENT_POSITION_FOLLOWING)); }), chu);
-    k('B1 dòng nhỏ về mã Google Maps dưới ô (data-nd hs.dc.ma)', /Dán vào ô này ở chỗ nào cũng được/.test(await the(t).locator('[data-nd="hs.dc.ma"]').innerText()));
+    k('B1 hai ô sửa được: "Số nhà, ngõ / ngách, tên đường" + Phường / Xã (ô chọn của Giao tận nơi); dòng nhỏ hs.dc.ma', await the(t).locator('label', { hasText: 'Số nhà, ngõ / ngách, tên đường' }).count() === 1 && await the(t).locator('input.gh-phuong').count() === 1
+      && /tự nhận/.test(await the(t).locator('[data-nd="hs.dc.ma"]').innerText()));
     await chup(t, 'tk_giao_390');
     await nut(t).click();
-    await t.waitForFunction(() => /\+/.test(document.querySelector('#dia-chi-toi').value));
-    const v = await t.locator('#dia-chi-toi').inputValue();
-    k('B2 lấy được vị trí → ô = đúng mã vị trí (dinhVi), chưa gửi POS (khách bấm Lưu)', v === MA && puts(S).length === 0, `${v} · PUT ${puts(S).length}`);
-    await t.locator('#dia-chi-toi').fill(`${v}, Số 12 ngõ 5 Hàng Bông`);
+    await da(t).waitFor();
+    k('B2 lấy được vị trí → ô xanh KHOÁ "Đã xác định được vị trí giao hàng" + Bỏ vị trí + Lấy lại vị trí + Xem trên bản đồ; nút GPS ẩn',
+      /Đã xác định được vị trí giao hàng/.test(await da(t).innerText()) && /Bỏ vị trí/.test(await da(t).innerText()) && /Lấy lại vị trí/.test(await da(t).innerText()) && await da(t).locator('a.gh-ban-do').count() === 1 && await nut(t).count() === 0);
+    k('B2 mã vị trí KHÔNG hiện ở đâu cho khách (KH-MUA-4); ô số nhà vẫn trống; chưa gửi POS', !(await coMa(t)) && await t.locator('#dia-chi-toi').inputValue() === '' && puts(S).length === 0);
+    await t.locator('#dia-chi-toi').fill('Số 12 ngõ 5 Hàng Bông');
     await the(t).getByRole('button', { name: 'Lưu địa chỉ' }).click();
     await t.waitForTimeout(400);
     const p = puts(S)[0];
-    k('B2 bấm "Lưu địa chỉ" → PUT /toi { dia_chi } có mã ở đầu', !!p && p.than.dia_chi === `${MA}, Số 12 ngõ 5 Hàng Bông`, JSON.stringify(p && p.than));
+    k('B2 bấm "Lưu địa chỉ" → PUT /toi { dia_chi } = mã ĐẦU + số nhà (ghepDiaChi, cùng dạng đơn giao)', !!p && p.than.dia_chi.startsWith(`${MA}, Số 12 ngõ 5 Hàng Bông`), JSON.stringify(p && p.than));
+    k('B2 sau lưu vẫn "Đã xác định…", ô số nhà giữ chữ, mã không hiện', await da(t).count() === 1 && await t.locator('#dia-chi-toi').inputValue() === 'Số 12 ngõ 5 Hàng Bông' && !(await coMa(t)));
     await chup(t, 'tk_giao_da_lay_390');
   });
 
-  await ca('co-dia-chi-ma-cu', { khach: { dia_chi: 'Số 3 Tràng Tiền, Phường Hoàn Kiếm, Hà Nội, 7PH7V4X2+22' } }, async (t) => {
+  await ca('co-dia-chi-ma-cu', { khach: { dia_chi: 'Số 3 Tràng Tiền, Phường Tương Mai, Hà Nội, 7PH7V4X2+22' } }, async (t, S) => {
     await mo(t);
-    await nut(t).click();
-    await t.waitForFunction((m) => document.querySelector('#dia-chi-toi').value.startsWith(m), MA);
-    const v = await t.locator('#dia-chi-toi').inputValue();
-    k('B3 ô đã có địa chỉ (mã cũ ở cuối) → mã mới lên ĐẦU, bỏ mã cũ, giữ chữ', v === `${MA}, Số 3 Tràng Tiền, Phường Hoàn Kiếm, Hà Nội`, v);
+    k('B3 địa chỉ cũ (mã ở cuối) → "Đã xác định…" (khoá), ô số nhà = chữ không mã, Phường điền sẵn', await da(t).count() === 1 && await t.locator('#dia-chi-toi').inputValue() === 'Số 3 Tràng Tiền'
+      && /Tương Mai/.test(await t.locator('input.gh-phuong').inputValue()) && !(await coMa(t)), await t.locator('#dia-chi-toi').inputValue());
+    await the(t).getByRole('button', { name: 'Lưu địa chỉ' }).click();
+    await t.waitForTimeout(400);
+    k('B3 lưu lại → mã lên ĐẦU (dạng mới), giữ chữ + Phường', (puts(S)[0] || { than: {} }).than.dia_chi === '7PH7V4X2+22, Số 3 Tràng Tiền, Phường Tương Mai, Hà Nội', JSON.stringify(puts(S)[0] && puts(S)[0].than));
+    await nut(t).count();
+    await da(t).getByRole('button', { name: 'Bỏ vị trí' }).click();
+    k('B3 Bỏ vị trí → hiện lại nút lấy vị trí', await nut(t).count() === 1 && await da(t).count() === 0);
+    await the(t).getByRole('button', { name: 'Lưu địa chỉ' }).click();
+    await t.waitForTimeout(400);
+    k('B3 lưu sau khi bỏ vị trí → không còn mã', (puts(S)[1] || { than: {} }).than.dia_chi === 'Số 3 Tràng Tiền, Phường Tương Mai, Hà Nội', JSON.stringify(puts(S)[1] && puts(S)[1].than));
+  });
+
+  await ca('dan-ma', {}, async (t) => {
+    await mo(t);
+    await t.locator('#dia-chi-toi').fill('7PH7V4X2+22, Số 5 Hàng Bài');
+    await da(t).waitFor();
+    k('B3 dán mã Google Maps vào ô số nhà → App tách mã thành vị trí (khoá), ô còn "Số 5 Hàng Bài"', await t.locator('#dia-chi-toi').inputValue() === 'Số 5 Hàng Bài' && !(await coMa(t)), await t.locator('#dia-chi-toi').inputValue());
   });
 
   await ca('tu-choi', { vt: { maLoi: 1 }, khach: { dia_chi: 'Số 3 Tràng Tiền' } }, async (t, S) => {
