@@ -5,7 +5,7 @@ import { cheSdt, chiaLoiChao, hienNgaySinh, tachNgaySinh } from '../dinhDang.js'
 import { bayGio, coBayGio } from '../bayGio.js';
 import { XUNG_HO, tenXungHo } from '../noiDung/dangNhap.js';
 import { layViTriGiao } from '../viTri.js';
-import { docGhiChuGiao, GHI_CHU_TOI_DA, luuGhiChuGiao } from '../giaoHang.js';
+import { docGhiChuGiao, GHI_CHU_DIA_CHI_TOI_DA, luuGhiChuGiao } from '../giaoHang.js';
 import { boMa, dinhVi, duongBanDo, DUONG_TOI_DA, ghepDiaChi, sachDuong, tachDiaChi } from '../diaChiGiao.js';
 import { NgamGps, OPhuong } from '../components/KhoiGiao.jsx';
 import { nd, ndDau, ndHien } from '../noiDung/nd.js';
@@ -237,7 +237,7 @@ function DiaChi({ ho, doi }) {
       {!o.dv && <div className="pf-row"><Chu k="gh.phuong" as="label" /><OPhuong gt={o.phuong} chon={(p) => dat({ phuong: p })} /></div>}
       <div className="pf-row">
         <Chu k="gh.ghiChu" as="label" htmlFor="ghi-chu-giao" />
-        <input id="ghi-chu-giao" className="gh-ghi-chu" maxLength={GHI_CHU_TOI_DA} placeholder={nd('hs.dc.ghiChu.goiY')} {...ndDau('hs.dc.ghiChu.goiY')} value={o.ghiChu} onChange={(e) => dat({ ghiChu: e.target.value })} />
+        <input id="ghi-chu-giao" className="gh-ghi-chu" maxLength={GHI_CHU_DIA_CHI_TOI_DA} placeholder={nd('hs.dc.ghiChu.goiY')} {...ndDau('hs.dc.ghiChu.goiY')} value={o.ghiChu} onChange={(e) => dat({ ghiChu: e.target.value })} />
       </div>
       <div className="pf-row"><Chu k="hs.dc.goiY" as="small" /></div>
       <div className="hq-btns"><button type="button" className="hq-b" disabled={s.dang} onClick={luu} {...ndDau('hs.dc.nut')}>{nd('hs.dc.nut')}</button></div>

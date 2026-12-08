@@ -44,8 +44,8 @@ const MA_RE = /^[23456789CFGHJMPQRVWX]{8}\+[23456789CFGHJMPQRVWX]{2,3}/;
     const gh = await nap('src/giaoHang.js');
     const kg = new Map(), kho = { getItem: (x) => (kg.has(x) ? kg.get(x) : null), setItem: (x, v) => kg.set(x, String(v)), removeItem: (x) => kg.delete(x) };
     const chan = { getItem: () => { throw new Error('chặn'); }, setItem: () => { throw new Error('chặn'); }, removeItem: () => { throw new Error('chặn'); } };
-    k('A4 luu / doc ghi chú: cắt khoảng trắng, rỗng = xoá, cắt 300 ký tự, kho chặn → false / ""', gh.luuGhiChuGiao('  Gọi trước  ', kho) && gh.docGhiChuGiao(kho) === 'Gọi trước'
-      && gh.luuGhiChuGiao('x'.repeat(400), kho) && gh.docGhiChuGiao(kho).length === 300 && gh.luuGhiChuGiao('', kho) && !kg.has('kh_ghi_chu_giao')
+    k('A4 luu / doc ghi chú: cắt khoảng trắng, rỗng = xoá, cắt 200 ký tự (ghi_chu sổ địa chỉ POS ≤ 200), kho chặn → false / ""', gh.luuGhiChuGiao('  Gọi trước  ', kho) && gh.docGhiChuGiao(kho) === 'Gọi trước'
+      && gh.luuGhiChuGiao('x'.repeat(400), kho) && gh.docGhiChuGiao(kho).length === 200 && gh.luuGhiChuGiao('', kho) && !kg.has('kh_ghi_chu_giao')
       && gh.luuGhiChuGiao('a', chan) === false && gh.docGhiChuGiao(chan) === '');
     const { DANH_MUC } = await nap('src/noiDung/nd/index.js');
     const m = DANH_MUC.find((x) => x.khoa === 'hs.dc.ma') || {};
