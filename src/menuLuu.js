@@ -12,18 +12,21 @@ export const menuGiong = (a, b) => !!a && !!b && JSON.stringify(a) === JSON.stri
 /** Bản lấy lúc `at` (ms) còn mới so với `bay` (ms)? */
 export const menuConMoi = (at, bay) => typeof at === 'number' && bay >= at && bay - at < PHUT_MENU_CON_MOI * 60000;
 
-/** Đọc bản đã lưu → { dl: { data }, luc, at } hoặc null (không có / hỏng / sai dạng / rỗng / kho bị chặn). */
+// Ngoài món: giữ cả ảnh nhóm / ô cố định của POS (v43 `nhom_ds`, `o_co_dinh`) để mất mạng Menu vẫn có ảnh nhóm (KH-DON-3). POS cũ không có → không ghi khoá đó.
+const phanThem = (o) => ({ ...(Array.isArray(o.nhom_ds) ? { nhom_ds: o.nhom_ds } : {}), ...(o.o_co_dinh && typeof o.o_co_dinh === 'object' ? { o_co_dinh: o.o_co_dinh } : {}) });
+
+/** Đọc bản đã lưu → { dl: { data, topping_toi_da_phan, nhom_ds?, o_co_dinh? }, luc, at } hoặc null (không có / hỏng / sai dạng / rỗng / kho bị chặn). */
 export function docMenuLuu(k = kho) {
   try {
     const o = JSON.parse((typeof k === 'function' ? k() : k).getItem(KHOA_MENU));
     if (!o || typeof o.luc !== 'string' || !Array.isArray(o.data) || o.data.length === 0) return null;
-    return { dl: { data: o.data, topping_toi_da_phan: o.topping_toi_da_phan }, luc: o.luc, at: typeof o.at === 'number' ? o.at : 0 };
+    return { dl: { data: o.data, topping_toi_da_phan: o.topping_toi_da_phan, ...phanThem(o) }, luc: o.luc, at: typeof o.at === 'number' ? o.at : 0 };
   } catch { return null; }
 }
 
 /** Lưu bản menu; kho bị chặn thì thôi (menu vẫn hiện từ bộ nhớ trang). */
 export function ghiMenuLuu(dl, luc, at, k = kho) {
-  try { (typeof k === 'function' ? k() : k).setItem(KHOA_MENU, JSON.stringify({ luc, at, data: dl.data, topping_toi_da_phan: dl.topping_toi_da_phan })); } catch { /* không lưu được */ }
+  try { (typeof k === 'function' ? k() : k).setItem(KHOA_MENU, JSON.stringify({ luc, at, data: dl.data, topping_toi_da_phan: dl.topping_toi_da_phan, ...phanThem(dl) })); } catch { /* không lưu được */ }
 }
 
 export function xoaMenuLuu(k = kho) {

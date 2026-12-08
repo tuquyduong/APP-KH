@@ -325,8 +325,8 @@ async function trinhDuyet(pw) {
         k(`B1 [${nhan}] xem trước dùng tên mới, gọi chữ cuối (Trần Minh → "anh Minh" — KH-UI-5g)`, /anh\s*Minh!/.test(await t.locator('.pf-prev').innerText()));
         await t.locator('#dia-chi-toi').fill('12 Lê Lợi, Q.1'); await t.getByRole('button', { name: 'Lưu địa chỉ' }).click(); await yen(t);
         const pu3 = them(S, 'PUT', '/toi');
-        k(`B3 [${nhan}] Lưu địa chỉ → PUT /toi chỉ { dia_chi }`, pu3.length === 3 && JSON.stringify(pu3[2].than) === '{"dia_chi":"12 Lê Lợi, Q.1"}', JSON.stringify(pu3));
-        k(`B3 [${nhan}] có dòng báo địa chỉ dùng chung với quầy, in trên hoá đơn; ô giới hạn 300`, /quầy/.test(await t.locator('body').innerText()) && /hoá đơn/.test(await t.locator('body').innerText()) && await t.locator('#dia-chi-toi').getAttribute('maxlength') === '300');
+        k(`B3 [${nhan}] Lưu địa chỉ → PUT /toi chỉ { dia_chi } (KH-GIAO-TK: App ghép thêm tỉnh "Hà Nội" khi chưa có Phường)`, pu3.length === 3 && JSON.stringify(pu3[2].than) === '{"dia_chi":"12 Lê Lợi, Q.1, Hà Nội"}', JSON.stringify(pu3));
+        k(`B3 [${nhan}] có dòng báo địa chỉ dùng chung với quầy, in trên hoá đơn; ô số nhà / đường giới hạn 120 (KH-GIAO-TK: DUONG_TOI_DA)`, /quầy/.test(await t.locator('body').innerText()) && /hoá đơn/.test(await t.locator('body').innerText()) && await t.locator('#dia-chi-toi').getAttribute('maxlength') === '120');
         await t.locator('#dia-chi-toi').fill(''); await t.getByRole('button', { name: 'Lưu địa chỉ' }).click(); await yen(t);
         const pu4 = them(S, 'PUT', '/toi');
         k(`B3 [${nhan}] ô trống mà lưu → gửi ""`, pu4.length === 4 && pu4[3].than.dia_chi === '' && S.khach.dia_chi === null, JSON.stringify(pu4[3]));

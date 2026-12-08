@@ -41,6 +41,10 @@ export const dungQuan = () => dungKho(khoQuan);
 /** Giá trị POS (/quan) của một cách liên hệ ('dienThoai' | 'diaChi' | 'zalo' | 'email'); POS chưa có → "". Khác rỗng = hàng đó lấy của POS (🔒 ht.pos). */
 export const tuPos = (x) => (khoQuan.lay() || {})[x] || '';
 
+/** Mục /admin của một cách liên hệ (ht.dienThoai…) đang bị POS thay (POS đã có giá trị) → true: ở "Chữ của màn này" hiện 🔒 như ht.pos, không cho sửa vô ích. */
+const MUC_LIEN_HE = { 'ht.dienThoai': 'dienThoai', 'ht.zalo': 'zalo', 'ht.email': 'email', 'ht.diaChi': 'diaChi' };
+export const posThayMuc = (khoa) => !!MUC_LIEN_HE[khoa] && !!tuPos(MUC_LIEN_HE[khoa]);
+
 export const LIEN_HE = {
   get dienThoai() { return tuPos('dienThoai') || nd('ht.dienThoai').trim(); },
   get zalo() { return tuPos('zalo') || nd('ht.zalo').trim(); },

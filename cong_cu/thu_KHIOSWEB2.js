@@ -273,7 +273,7 @@ async function trinhDuyet(pw) {
         loader: { '.css': 'empty', '.json': 'json' }, define: { 'process.env.NODE_ENV': '"production"', 'import.meta.env.VITE_POS_API': '""' },
         plugins: [
           { name: 'chinh-sach', setup(b) { b.onLoad({ filter: /src[\\/]chinhSach\.js$/ }, (a) => ({ contents: fs.readFileSync(a.path, 'utf8').replace(/import\.meta\.glob\([^;]*\)(?=;)/, JSON.stringify({ './noiDung/coDinh/chinh_sach_v1.md': cs })), loader: 'js' })); } },
-          ...(lienHe ? [{ name: 'lien-he', setup(b) { b.onLoad({ filter: /lienHe\.js$/ }, () => ({ contents: `export const LIEN_HE = ${JSON.stringify(lienHe)}; export const coLienHe = (lh) => !!(lh && (lh.dienThoai || lh.zalo || lh.email)); export const napQuan = () => {}; export const dungQuan = () => null; export const tuPos = () => '';` /* KH-HD-43: + /quan */, loader: 'js' })); } }] : []),
+          ...(lienHe ? [{ name: 'lien-he', setup(b) { b.onLoad({ filter: /lienHe\.js$/ }, () => ({ contents: `export const LIEN_HE = ${JSON.stringify(lienHe)}; export const coLienHe = (lh) => !!(lh && (lh.dienThoai || lh.zalo || lh.email)); export const napQuan = () => {}; export const dungQuan = () => null; export const tuPos = () => ''; export const posThayMuc = () => false;` /* KH-HD-43: + /quan · KH-DON-3: + posThayMuc */, loader: 'js' })); } }] : []),
         ],
       })).outputFiles[0].text);
     }
