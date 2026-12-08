@@ -7,14 +7,28 @@ import { layQuan, ngam } from '../api.js';
 import { taoKho, dungKho } from '../kho.js';
 
 const KHOA_QUAN = 'kh_quan';
-const TRUONG = { dienThoai: 'dien_thoai', diaChi: 'dia_chi', zalo: 'zalo', email: 'email' }; // tên App → tên trường POS (thư POS 07.12 18:30)
+const TRUONG = { dienThoai: 'dien_thoai', diaChi: 'dia_chi', zalo: 'zalo', email: 'email', banDo: 'ban_do' }; // tên App → tên trường POS (thư POS 07.12 18:30; ban_do v45)
 const kho = () => localStorage;
 const chu = (x) => (typeof x === 'string' ? x.trim() : '');
 
-/** Trả lời GET /quan → { dienThoai, diaChi, zalo, email } (chữ đã cắt; null / thiếu / không phải chữ → ""); không phải đối tượng → null. */
+// v45 `ban_do`: chỉ nhận https:// tới Google Maps (hợp đồng "Ghi chú v45": maps.app.goo.gl · maps.google.com · goo.gl/maps… · (www.)google.com/maps…), ≤ 500 ký tự; khác → "" (không hiện nút).
+export function linkChiDuong(x) {
+  const s = chu(x);
+  if (!s || s.length > 500) return '';
+  try {
+    const u = new URL(s);
+    if (u.protocol !== 'https:') return '';
+    const h = u.hostname.toLowerCase(), p = u.pathname;
+    return h === 'maps.app.goo.gl' || h === 'maps.google.com' || ((h === 'goo.gl' || h === 'google.com' || h === 'www.google.com') && p.startsWith('/maps')) ? u.href : '';
+  } catch { return ''; }
+}
+
+/** Trả lời GET /quan → { dienThoai, diaChi, zalo, email, banDo } (chữ đã cắt; null / thiếu / không phải chữ → ""; banDo không hợp lệ → ""); không phải đối tượng → null. */
 export function docQuan(dl) {
   if (!dl || typeof dl !== 'object' || Array.isArray(dl)) return null;
-  return Object.fromEntries(Object.entries(TRUONG).map(([k, t]) => [k, chu(dl[t])]));
+  const q = Object.fromEntries(Object.entries(TRUONG).map(([k, t]) => [k, chu(dl[t])]));
+  q.banDo = linkChiDuong(q.banDo);
+  return q;
 }
 
 /** Bản /quan đã lưu trên máy (hỏng / không có / kho bị chặn → null). */
@@ -41,15 +55,21 @@ export const dungQuan = () => dungKho(khoQuan);
 /** Giá trị POS (/quan) của một cách liên hệ ('dienThoai' | 'diaChi' | 'zalo' | 'email'); POS chưa có → "". Khác rỗng = hàng đó lấy của POS (🔒 ht.pos). */
 export const tuPos = (x) => (khoQuan.lay() || {})[x] || '';
 
-/** Mục /admin của một cách liên hệ (ht.dienThoai…) đang bị POS thay (POS đã có giá trị) → true: ở "Chữ của màn này" hiện 🔒 như ht.pos, không cho sửa vô ích. */
+// v45 (QUAN-TT-1): POS có ô sửa cả 6 trường + tích "Hiện trên web" → khi POS đã trả lời /quan, POS là NGUỒN DUY NHẤT: trường "" (trống / bỏ tích) = KHÔNG hiện,
+// không lấy mục /admin thay. POS chưa từng trả lời (cũ / lỗi, chưa có bản lưu) → mục /admin như trước.
+const coQuan = () => !!khoQuan.lay();
+const lay = (x) => (coQuan() ? tuPos(x) : nd(`ht.${x}`).trim());
+
+/** Mục /admin của một cách liên hệ (ht.dienThoai…) đã bị POS thay (POS đã trả lời /quan) → true: ở "Chữ của màn này" hiện 🔒 như ht.pos, không cho sửa vô ích. */
 const MUC_LIEN_HE = { 'ht.dienThoai': 'dienThoai', 'ht.zalo': 'zalo', 'ht.email': 'email', 'ht.diaChi': 'diaChi' };
-export const posThayMuc = (khoa) => !!MUC_LIEN_HE[khoa] && !!tuPos(MUC_LIEN_HE[khoa]);
+export const posThayMuc = (khoa) => !!MUC_LIEN_HE[khoa] && coQuan();
 
 export const LIEN_HE = {
-  get dienThoai() { return tuPos('dienThoai') || nd('ht.dienThoai').trim(); },
-  get zalo() { return tuPos('zalo') || nd('ht.zalo').trim(); },
-  get email() { return tuPos('email') || nd('ht.email').trim(); },
-  get diaChi() { return tuPos('diaChi') || nd('ht.diaChi').trim(); }, // KH-IOS-WEB-2 A5 — KHÔNG tính vào coLienHe (mục Hỗ trợ ở Tài khoản vẫn ẩn tới khi quán khai số / Zalo / email)
+  get dienThoai() { return lay('dienThoai'); },
+  get zalo() { return lay('zalo'); },
+  get email() { return lay('email'); },
+  get diaChi() { return lay('diaChi'); }, // KH-IOS-WEB-2 A5 — KHÔNG tính vào coLienHe (mục Hỗ trợ ở Tài khoản vẫn ẩn tới khi quán khai số / Zalo / email)
+  get banDo() { return tuPos('banDo'); }, // v45 — chỉ POS có (không mục /admin)
 };
 
 /** Có ít nhất một cách liên hệ thì mới hiện mục Hỗ trợ. */

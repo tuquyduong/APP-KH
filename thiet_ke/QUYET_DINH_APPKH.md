@@ -4,6 +4,9 @@
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
 ## 08.12.2026
+- **17:47 — Khai trương lùi sang T5 10.12** (thông báo POS 18:00): 09.12 vẫn gộp cả ngày, ngừng gộp 20:00 09.12 rồi thử tổng; 10.12 sáng dọn dữ liệu thử → khai trương.
+- **18:30 — v45 Thông tin quán (KH-HD-45):** POS có ô sửa + tích "Hiện trên web" → POS đã trả /quan thì POS là NGUỒN DUY NHẤT của SĐT / Zalo / email / địa chỉ (trống / bỏ tích = ẩn,
+  không lấy /admin thay; 4 mục /admin khoá 🔒). Hỗ trợ: hàng địa chỉ mở link chỉ đường của POS + "Chỉ đường ›".
 - **15:08–16:46 (qua chat iPhone, thư 08.12b) — Email chỉ để gửi hoá đơn, liên hệ đơn hàng** (không gửi ưu đãi qua email): chữ dưới ô Email Hồ sơ đổi thành
   "Để quán gửi hoá đơn và liên hệ về đơn hàng. Để trống rồi lưu là xoá email." (KH-EMAIL-CHU-1). MỘT công tắc "Nhận thông báo" (đơn sẵn sàng + khuyến mãi, quà tặng; mặc định tắt)
   và xin quyền thông báo đúng lúc dùng nhắc việc — làm cùng KH-CN2 / KH-CS-2, gộp T6 11.12.

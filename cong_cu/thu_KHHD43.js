@@ -84,14 +84,14 @@ const A = (t) => `/api/pos/anh-app/${t}/v1`;
   // ── A5: thông tin quán ──
   await thu('A5 docQuan: { dienThoai, diaChi, zalo, email } đã cắt; null / thiếu / không phải chữ → ""; không phải đối tượng → null', () => {
     const q = LH.docQuan({ ten: 'Q', dia_chi: ' 9 phố ', dien_thoai: '0900', zalo: null, email: 5 });
-    return [J(q) === J({ dienThoai: '0900', diaChi: '9 phố', zalo: '', email: '' }) && LH.docQuan(null) === null && LH.docQuan([1]) === null && LH.docQuan('x') === null, J(q)];
+    return [J(q) === J({ dienThoai: '0900', diaChi: '9 phố', zalo: '', email: '', banDo: '' }) && LH.docQuan(null) === null && LH.docQuan([1]) === null && LH.docQuan('x') === null, J(q)];
   });
-  await thu('A5 LIEN_HE: số / địa chỉ POS THẮNG /admin; POS null → /admin (ht.diaChi mặc định); coLienHe theo số POS', () => {
+  await thu('A5 LIEN_HE (v45 KH-HD-45): POS đã trả /quan → POS là nguồn duy nhất, trường trống / bỏ tích = KHÔNG hiện (không lấy /admin); POS chưa trả → /admin; coLienHe theo số POS', () => {
     LH.khoQuan.dat({ dienThoai: '0900 111', diaChi: '', zalo: '', email: 'q@x.vn' });
     const r = [LH.LIEN_HE.dienThoai, LH.LIEN_HE.diaChi, LH.LIEN_HE.email, LH.coLienHe(LH.LIEN_HE)];
     LH.khoQuan.dat(null);
     const s = [LH.LIEN_HE.dienThoai, LH.LIEN_HE.diaChi];
-    return [r[0] === '0900 111' && r[1] === ND.nd('ht.diaChi').trim() && r[1] !== '' && r[2] === 'q@x.vn' && r[3] === true && s[0] === ND.nd('ht.dienThoai').trim() && s[1] === r[1], J([r, s])];
+    return [r[0] === '0900 111' && r[1] === '' && r[2] === 'q@x.vn' && r[3] === true && s[0] === ND.nd('ht.dienThoai').trim() && s[1] === ND.nd('ht.diaChi').trim() && s[1] !== '', J([r, s])];
   });
   await thu('A5 tuPos: giá trị POS của từng cách liên hệ (khác rỗng = hàng lấy của POS, 🔒 ht.pos); POS chưa có → ""', () => {
     LH.khoQuan.dat({ dienThoai: '0900', diaChi: '', zalo: '', email: '' });
@@ -154,7 +154,7 @@ const A = (t) => `/api/pos/anh-app/${t}/v1`;
   const manCo = new Set(Object.values(MN.NHOM_THEO_TRANG || {}).flat());
   k(`A7 danh mục có ${MOI.length} mục khoá POS mới (${MOI.join(', ')}), chỉ đường "POS › …", nhóm màn có ở manNhom (tới được ở /admin)`,
     muc.length === MOI.length && muc.every((m) => m.khoaBoi === 'pos' && /^POS › /.test(m.chiDuong) && manCo.has(m.man)), J(muc));
-  k('A7 ht.pos chỉ đường "POS › thông tin cửa hàng…" (thư POS 07.12h §3); kiemDanhMuc toàn danh mục không lỗi', /^POS › thông tin cửa hàng/.test((muc.find((m) => m.khoa === 'ht.pos') || {}).chiDuong || '') && ND.kiemDanhMuc && ND.kiemDanhMuc(DM.DANH_MUC).length === 0);
+  k('A7 ht.pos chỉ đường "POS › Cài đặt › Thông tin quán…" (v45 QUAN-TT-1); kiemDanhMuc toàn danh mục không lỗi', /^POS › Cài đặt › Thông tin quán/.test((muc.find((m) => m.khoa === 'ht.pos') || {}).chiDuong || '') && ND.kiemDanhMuc && ND.kiemDanhMuc(DM.DANH_MUC).length === 0);
 
   console.log('Phần 2 — App thật trong Chromium');
   if (process.env.KHONG_TRINH_DUYET === '1') console.log('  BỎ QUA: KHONG_TRINH_DUYET=1 — các ca trong trình duyệt không chạy ở đây');
@@ -308,7 +308,8 @@ async function trinhDuyet(pw) {
       await doi(t, async () => (await t.locator('.screen.active a.support-row').count()) > 0);
       await t.waitForTimeout(400);
       const ht = await ev(t, () => [...document.querySelectorAll('.screen.active a.support-row .csrt-gt')].map((v) => [v.innerText, v.dataset.nd, v.dataset.ndKhoa || '']));
-      k(`K5 ${che}: Hỗ trợ — địa chỉ /admin (ht.diaChi, sửa được), không hàng số (POS + /admin trống), không 🔒`, J(ht) === J([['Liền kề 4 - 129 Trương Định, phường Tương Mai, Hà Nội', 'ht.diaChi', '']]), J(ht));
+      if (che === 'v42') k(`K5 ${che}: Hỗ trợ — POS chưa có /quan → địa chỉ /admin (ht.diaChi, sửa được), không hàng số (/admin trống), không 🔒`, J(ht) === J([['Liền kề 4 - 129 Trương Định, phường Tương Mai, Hà Nội', 'ht.diaChi', '']]), J(ht));
+      else k(`K5 ${che}: Hỗ trợ — POS trả /quan với địa chỉ, SĐT null (bỏ tích) → KHÔNG hiện chữ địa chỉ / số (v45: không lấy /admin thay)`, J(ht) === '[]', J(ht));
       if (che === 'v42') k('K5 v42: GET /quan 404 không làm App báo lỗi / vỡ (đã hỏi, lặng lẽ dùng /admin)', pos.goi.some((g) => g.duong === '/quan'));
       await mo('/taikhoan');
       await doi(t, async () => (await t.locator('.screen.active').innerText().catch(() => '')).length > 20);

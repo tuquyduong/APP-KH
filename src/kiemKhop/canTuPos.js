@@ -91,7 +91,7 @@ export const CAN_TU_POS = [
   { ma: 'hang_anh_v43', ten: 'Ảnh thẻ của từng hạng', cua: 'GET /hang', token: false, truong: ['data[].anh'], khi: T, co: true, moi: true, viec_pos: 'ANH-APP-1' },
   { ma: 'goi_nap_anh_v43', ten: 'Ảnh gói nạp', cua: 'GET /goi-nap', token: false, truong: ['data[].anh'], khi: T, co: true, moi: true, viec_pos: 'ANH-APP-1' },
   { ma: 'qua_anh_v43', ten: 'Ảnh quà đổi điểm', cua: 'GET /qua', token: true, truong: ['data[].anh'], khi: S, co: true, moi: true, viec_pos: 'ANH-APP-1' },
-  { ma: 'quan', ten: 'Thông tin quán: tên, địa chỉ, số điện thoại, Zalo, email', cua: 'GET /quan', token: false, truong: ['ten', 'dia_chi', 'dien_thoai', 'zalo', 'email'], khi: T, co: true, viec_pos: 'ANH-APP-1' },
+  { ma: 'quan', ten: 'Thông tin quán: tên, địa chỉ, số điện thoại, Zalo, email', cua: 'GET /quan', token: false, truong: ['ten', 'dia_chi', 'dien_thoai', 'zalo', 'email', 'ban_do'], khi: T, co: true, viec_pos: 'ANH-APP-1' }, // v45 QUAN-TT-1: + ban_do
   { ma: 'vi_lich_su', ten: 'Sổ ví, nạp ví, đổi quà', cua: 'chưa chốt tên cửa', token: true, truong: [], khi: S, co: false, viec_pos: 'P3b' },
   { ma: 'ho_so_them', ten: 'Nhiều địa chỉ', cua: 'chưa chốt tên cửa', token: true, truong: [], khi: S, co: false, viec_pos: 'KH-HOSO-1' },
   { ma: 'danh_gia', ten: 'Lời mời đánh giá Google', cua: 'GET /danh-gia', token: true, truong: ['moi.link', 'moi.cau_moi', 'moi.moi_luc', 'moi.het_han', 'moi.da_mo'], khi: S, co: true, viec_pos: 'DANH-GIA-1' },

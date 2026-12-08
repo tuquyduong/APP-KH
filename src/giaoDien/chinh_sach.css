@@ -18,6 +18,7 @@
 /* ── Hàng Hỗ trợ: chỉ biểu tượng men + giá trị (chủ quán 03.12) ── */
 .support-row .csrt-gt{ font-size:15px; font-weight:600; line-height:1.4; color:var(--ink); overflow-wrap:anywhere; }
 .support-row .info{ min-width:0; }
+.support-row .csrt-cd{ font-size:13px; font-weight:800; color:var(--pink-dark); margin-top:2px; } /* v45 "Chỉ đường ›" dưới địa chỉ khi POS có link bản đồ */
 
 /* ── Ô đồng ý lúc đăng ký (không đánh sẵn) ── */
 .dy-o{ display:flex; align-items:flex-start; gap:10px; margin-top:14px; font-size:13px; line-height:1.5; color:var(--ink); cursor:pointer; }

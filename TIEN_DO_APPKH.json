@@ -1721,6 +1721,18 @@
       "ngay_xong": "2026-12-08",
       "ten": "Chu duoi o Email Ho so: chi gui hoa don, lien he don hang (bo 'uu dai')",
       "ghi_chu": "thu iPhone 08.12b muc 3; gop-50"
+    },
+    {
+      "ma": "KH-HD-45",
+      "loai": "Th",
+      "model": "chat",
+      "trang_thai": "xong",
+      "phu_thuoc": [],
+      "ngay": "2026-12-08",
+      "han": "2026-12-08",
+      "ngay_xong": "2026-12-08",
+      "ten": "Chep hop dong v45: Thong tin quan tu POS (nguon duy nhat), nut Chi duong theo ban_do",
+      "ghi_chu": "thu POS 08.12d + thong bao 18:00; gop-51"
     }
   ]
 }

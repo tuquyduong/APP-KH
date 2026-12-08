@@ -53,7 +53,7 @@ const ANH_V43 = {
 };
 const TEP_ANH = { 'nhom-tra': 'nhucau-am.webp', 'nhom-ep': 'nhucau-nhiet.webp', 'nhom-topping': 'nhucau-bo.webp', 'o-tat-ca': 'logo-bieu-tuong.webp', 'o-nap': 'nhucau-tinh.webp',
   'the-bac': 'banner-trang-chu.webp', 'the-vang': 'banner-trang-chu.webp', 'goi-1': 'nhucau-da.webp', 'qua-1': 'nhucau-ngu.webp' };
-const QUAN = { ten: 'Tứ Quý Đường', dia_chi: 'Số 9 phố Thử, Hà Nội', dien_thoai: '0900 000 111', zalo: null, email: null };
+const QUAN = { ten: 'Tứ Quý Đường', dia_chi: 'Số 9 phố Thử, Hà Nội', dien_thoai: '0900 000 111', zalo: null, email: null, ban_do: 'https://maps.app.goo.gl/TqdThu9' }; // v45: + ban_do
 const HANG = [
   { id: 1, anh: null, ten: 'Bạc', phan_tram: 5, phan_tram_nhom_dac_biet: 0, chi_cap: false, goi: [{ so_thang: 6, gia: 150000 }, { so_thang: 12, gia: 250000 }], thu_bac: 1, gia_the: 150000, thu_tu: 1, quyen_loi: ['Giảm 5% mọi món', 'Tích điểm x1,5'] },
   { id: 2, anh: null, ten: 'Vàng', phan_tram: 10, phan_tram_nhom_dac_biet: 5, chi_cap: false, goi: [{ so_thang: 12, gia: 450000 }], thu_bac: 2, gia_the: 450000, thu_tu: 2, quyen_loi: ['Giảm 10% mọi món'] },

@@ -206,7 +206,7 @@ async function trinhDuyet(pw) {
       const nhan = `BẬT ${rong}`;
       await mo(t);
       k(`A2 [${nhan}] thẻ "Thông tin thêm" nằm sau thẻ Thông tin, trước Ngày sinh`, JSON.stringify(await tieuDe(t)) === JSON.stringify(['Quán gọi bạn là', 'Thông tin', 'Thông tin thêm', 'Ngày sinh', 'Giao hàng']), JSON.stringify(await tieuDe(t)));
-      k(`A1 [${nhan}] ô email (type=email) + gợi ý + 4 lựa chọn giới tính đúng thứ tự`, (await t.locator(EM).getAttribute('type')) === 'email' && /nếu bạn muốn/.test(await the(t).innerText())
+      k(`A1 [${nhan}] ô email (type=email) + gợi ý + 4 lựa chọn giới tính đúng thứ tự`, (await t.locator(EM).getAttribute('type')) === 'email' && /gửi hoá đơn và liên hệ về đơn hàng/.test(await the(t).innerText()) /* KH-EMAIL-CHU-1: chữ mới */
         && JSON.stringify(await the(t).locator('.pf-chips button').allInnerTexts()) === JSON.stringify(['Nữ', 'Nam', 'Khác', 'Không muốn nói']), JSON.stringify(await the(t).locator('.pf-chips button').allInnerTexts()));
       k(`A2 [${nhan}] chưa sửa gì → nút Lưu tắt`, await luu(t).isDisabled());
       await t.locator(EM).fill('nguyen.thi.phuong.linh.tran.hoang.bao@ten-mien-rat-dai-dung-de-thu.com.vn');

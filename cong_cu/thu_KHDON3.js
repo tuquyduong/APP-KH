@@ -47,7 +47,7 @@ try { PG = require(path.join(GOC, 'viec/KH-THU-TONG-1/pos_gia.js')); } catch { /
   LH.khoQuan && LH.khoQuan.dat({ dien_thoai: 'x', dienThoai: '0900 000 111', diaChi: 'Số 9 phố Thử', zalo: '', email: null });
   const sau = LH.posThayMuc ? ['ht.dienThoai', 'ht.diaChi', 'ht.zalo', 'ht.email', 'ht.tieuDe', 'menu.the.ten'].map(LH.posThayMuc) : null;
   k('B1 posThayMuc: POS chưa có gì → không mục nào bị khoá', J(truoc) === J([false, false, false, false]), LH.loiNap || J(truoc));
-  k('B1 posThayMuc: POS có SĐT + địa chỉ → khoá ht.dienThoai, ht.diaChi; Zalo / email trống vẫn sửa được; mục khác không đụng', J(sau) === J([true, true, false, false, false, false]), J(sau));
+  k('B1 posThayMuc (v45 KH-HD-45): POS đã trả /quan → khoá cả 4 mục liên hệ /admin (POS là nguồn duy nhất, kể cả trường trống); mục khác không đụng', J(sau) === J([true, true, true, true, false, false]), J(sau));
   const cds = boCT(docTho('src/components/CheDoSua.jsx'));
   k('B2 CheDoSua: danh sách "Chữ của màn này" + "Tìm chữ" đi qua mucHien (posThayMuc → khoaBoi pos, chỉ đường của ht.pos)',
     /const mucHien = \(m\) => \(posThayMuc\(m\.khoa\) \? \{ \.\.\.m, khoaBoi: 'pos', chiDuong: \(MUC\.get\('ht\.pos'\) \|\| \{\}\)\.chiDuong \} : m\)/.test(cds) && /\.slice\(0, TIM_TOI_DA\) : ds2\)\.map\(mucHien\)/.test(cds));

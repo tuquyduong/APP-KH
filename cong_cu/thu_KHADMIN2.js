@@ -160,6 +160,7 @@ globalThis.document = { visibilityState: 'visible', addEventListener: () => {}, 
         }
         if (!pa.startsWith('/api/kh')) return /\.[a-z0-9]+$/.test(pa) ? r.fulfill({ status: 204, body: '' }) : r.fulfill({ contentType: 'text/html', body: HTML });
         const duong = pa.slice('/api/kh'.length);
+        if (duong === '/quan') return json(404, { error: 'Không tìm thấy', code: 'KHONG_TIM_THAY' }); // POS chưa có /quan → mục liên hệ /admin sửa được (v45: POS trả /quan thì khoá)
         if (duong === '/gio-vang') return json(200, { success: true, dang_chay: false, bat_dau: null, ket_thuc: null, phan_tram: 0, mon: [] });
         if (duong === '/hang' || duong === '/chuong-trinh') return json(200, { success: true, data: [] });
         if (duong === '/gio-hoat-dong') return json(200, { success: true, bay_gio: '2026-12-02T20:30:00', dang_mo: true, nhan_don: true, hom_nay: { mo: '08:00', dong: '22:00' }, mo_lai_luc: null, thong_bao: '', lich_tuan: [], ngay_nghi: [] });
@@ -189,7 +190,7 @@ globalThis.document = { visibilityState: 'visible', addEventListener: () => {}, 
         k(`[${rong}] màn Hỗ trợ khi chưa có liên hệ: KHÔNG có hàng gọi / Zalo / email (chỉ còn hàng địa chỉ mặc định → bản đồ, KH-IOS-WEB-2 A5), KHÔNG có bút ht.dienThoai (trường hợp lỗi chủ quán gặp)`, (await t.locator('a.support-row').count()) === (await t.locator('a.support-row[href^="https://www.google.com/maps?q="]').count()) && (await t.locator('.cms-lop .cms-pen[data-but="ht.dienThoai"]').count()) === 0);
         await moChuMan(t);
         const khoa = await khoaHang(t);
-        k(`[${rong}] A2 "Chữ của màn này" ở Hỗ trợ (trống) có đủ mục nhóm Hỗ trợ (7 mục ht.* cũ + ht.diaChi.t, ht.diaChi, csrt.dongHoTro của KH-IOS-WEB-2 + mục khoá ht.pos của KH-HD-43)`, HT.length === 11 && HT.includes('ht.pos') && HT.every((x) => khoa.includes(x)), khoa.slice(0, 10).join(','));
+        k(`[${rong}] A2 "Chữ của màn này" ở Hỗ trợ (trống) có đủ mục nhóm Hỗ trợ (7 mục ht.* cũ + ht.diaChi.t, ht.diaChi, csrt.dongHoTro của KH-IOS-WEB-2 + mục khoá ht.pos của KH-HD-43 + ht.chiDuong v45)`, HT.length === 12 && HT.includes('ht.pos') && HT.includes('ht.chiDuong') && HT.every((x) => khoa.includes(x)), khoa.slice(0, 10).join(','));
         k(`[${rong}] A2 mục nhóm Hỗ trợ đứng ĐẦU danh sách; nhóm Khung chung ở cuối`, HT.every((x) => khoa.slice(0, HT.length).includes(x)) && DM.find((m) => m.khoa === khoa[khoa.length - 1]).man === 'Khung chung', khoa.slice(0, 8).join(','));
         k(`[${rong}] "số điện thoại quán", "số Zalo", "email" đều hiện tên trên bảng`, await doi(t, async () => { const tx = await t.locator('#sheetCms').textContent(); return /số điện thoại quán/.test(tx) && /số Zalo/.test(tx) && /email của quán/.test(tx); }));
         const dau = await t.evaluate(() => { const p = document.querySelector('#sheetCms .panel'), n = p.querySelector('.cs-dau'); const r = p.getBoundingClientRect(); return { khung: window.innerHeight, cao: r.height, daiHon: p.scrollHeight > p.clientHeight, ngang: p.scrollWidth <= p.clientWidth + 1 && document.documentElement.scrollWidth <= window.innerWidth + 1, hasDau: !!n }; });
