@@ -48,6 +48,9 @@
 .thv.hong{color:#FFFFFF;background:linear-gradient(135deg,#B23D6B,#B25E1E);box-shadow:0 10px 22px rgba(178,61,107,.32),inset 0 0 0 1px rgba(255,255,255,.2)}
 .thv.hong::after{opacity:.16}
 .thv.hong .thv-giam{background:rgba(255,255,255,.18)}
+/* Khung −% trên ẢNH POS (KH-THE-ANH-1, mẫu chủ quán duyệt 08.12): Vàng viên nâu đậm chữ vàng kem; Kim Cương viên trắng ánh xanh chữ xanh đậm; hạng khác giữ nền mờ chữ trắng (dòng trên). */
+.thv.vang.chi-anh .thv-giam{background:#3F2412;color:#F8E9BD;box-shadow:inset 0 0 0 1px #CFA55C}
+.thv.kc.chi-anh .thv-giam{background:#EEF1F7;color:#1F2E52;box-shadow:0 4px 10px rgba(0,0,0,.18)}
 
 /* Cỡ nhỏ: chỉ màu + biểu tượng, không chữ */
 .thv.mini{width:56px;flex:none;border-radius:7px;cursor:default;container-type:normal}

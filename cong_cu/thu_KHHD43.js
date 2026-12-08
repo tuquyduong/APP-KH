@@ -220,17 +220,17 @@ async function trinhDuyet(pw) {
     k('A1 thanh nhóm thu nhỏ cùng ảnh', (mini || []).includes(A('nhom-tra')) && (mini || []).includes(A('o-tat-ca')), J(mini));
     await mo('/menu/the-thanh-vien');
     await doi(t, async () => (await t.locator('.screen.active .the-luoi .thv').count()) > 0);
-    const the = await ev(t, () => [...document.querySelectorAll('.screen.active .the-luoi .thv')].map((x) => { const i = x.querySelector('img.thv-anh'); const r = i && i.getBoundingClientRect(), R = x.getBoundingClientRect(); return { ten: x.querySelector('.thv-ten').innerText, co: x.classList.contains('co-anh'), src: i && i.getAttribute('src'), kin: !!r && Math.abs(r.width - R.width) < 1 && Math.abs(r.height - R.height) < 1, fit: i && getComputedStyle(i).objectFit, khoa: i && i.dataset.ndKhoa, van: getComputedStyle(x.querySelector('.thv-van')).display }; }));
-    const bac = (the || []).find((x) => x.ten === 'Bạc') || {};
-    k('A3 Menu › Thẻ thành viên: thẻ Bạc có ảnh POS phủ kín (object-fit cover), lớp co-anh, ẩn vân; data-nd-khoa pos; chữ hạng vẫn trên thẻ', bac.co && bac.src === A('the-bac') && bac.kin && bac.fit === 'cover' && bac.khoa === 'pos' && bac.van === 'none', J(the));
+    const the = await ev(t, () => [...document.querySelectorAll('.screen.active .the-luoi .thv')].map((x) => { const i = x.querySelector('img.thv-anh'); const r = i && i.getBoundingClientRect(), R = x.getBoundingClientRect(); const g = x.querySelector('.thv-giam'); return { ten: x.getAttribute('aria-label'), co: x.classList.contains('co-anh') && x.classList.contains('chi-anh'), src: i && i.getAttribute('src'), kin: !!r && Math.abs(r.width - R.width) < 1 && Math.abs(r.height - R.height) < 1, fit: i && getComputedStyle(i).objectFit, khoa: i && i.dataset.ndKhoa, chuApp: !!x.querySelector('.thv-than, .thv-van'), giam: g && g.innerText }; }));
+    const bac = (the || []).find((x) => /Bạc/.test(x.ten || '')) || {};
+    k('A3 Menu › Thẻ thành viên: thẻ Bạc có ảnh POS phủ kín (object-fit cover), lớp co-anh chi-anh; data-nd-khoa pos; KH-THE-ANH-1: không chữ App trên ảnh, chỉ khung −5%', bac.co && bac.src === A('the-bac') && bac.kin && bac.fit === 'cover' && bac.khoa === 'pos' && !bac.chuApp && bac.giam === '−5%', J(the));
     await mo('/uudai');
     await doi(t, async () => (await t.locator('.screen.active .ud-the .thv').count()) > 0);
     await t.waitForTimeout(300);
-    const ud = await ev(t, () => { const x = document.querySelector('.screen.active .ud-the .thv'); const i = x && x.querySelector('img.thv-anh'); const ten = x && x.querySelector('.thv-ten'); const ri = ten && ten.getBoundingClientRect(), rx = x && x.getBoundingClientRect();
-      if (i) i.style.pointerEvents = 'auto'; // ảnh có pointer-events:none — bật lại để elementFromPoint thấy nó nếu nó nằm TRÊN chữ
-      const tren = ri && document.elementFromPoint(ri.left + ri.width / 2, ri.top + ri.height / 2);
-      return x && { co: x.classList.contains('co-anh'), src: i && i.getAttribute('src'), ten: ten && ten.innerText, trong: ri && ri.top >= rx.top && ri.bottom <= rx.bottom, chuTren: !!tren && !!tren.closest('.thv-ten') }; });
-    k('A3 Ưu đãi: thẻ hội viên (hạng Vàng, khách có id) dùng ảnh /hang; chữ "Vàng" nằm trên thẻ và ĐÈ lên ảnh (điểm giữa chữ là chữ, không phải ảnh)', !!ud && ud.co && ud.src === A('the-vang') && ud.ten === 'Vàng' && ud.trong && ud.chuTren, J(ud));
+    const ud = await ev(t, () => { const x = document.querySelector('.screen.active .ud-the .thv'); const i = x && x.querySelector('img.thv-anh'); const g = x && x.querySelector('.thv-giam'); const rg = g && g.getBoundingClientRect(), rx = x && x.getBoundingClientRect();
+      if (i) i.style.pointerEvents = 'auto'; // ảnh có pointer-events:none — bật lại để elementFromPoint thấy nó nếu nó nằm TRÊN khung %
+      const tren = rg && document.elementFromPoint(rg.left + rg.width / 2, rg.top + rg.height / 2);
+      return x && { co: x.classList.contains('chi-anh'), src: i && i.getAttribute('src'), giam: g && g.innerText, trong: rg && rg.top >= rx.top && rg.right <= rx.right, giamTren: !!tren && !!tren.closest('.thv-giam'), chuApp: !!x.querySelector('.thv-than') }; });
+    k('A3 Ưu đãi: thẻ hội viên (hạng Vàng, khách có id) dùng ảnh /hang; KH-THE-ANH-1: chỉ ảnh + khung "−10%" nằm trong thẻ, ĐÈ lên ảnh; không chữ App khác', !!ud && ud.co && ud.src === A('the-vang') && ud.giam === '−10%' && ud.trong && ud.giamTren && !ud.chuApp, J(ud));
     await mo('/uudai/hang');
     await doi(t, async () => (await t.locator('.screen.active .thv.mini').count()) > 0);
     const mn = await ev(t, () => [...document.querySelectorAll('.screen.active .thv.mini')].map((x) => [x.classList.contains('co-anh'), (x.querySelector('img') || { getAttribute: () => null }).getAttribute('src')]));

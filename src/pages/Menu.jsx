@@ -11,7 +11,7 @@ import GvDem from '../components/GvDem.jsx';
 import { dungGia } from '../heThong.js';
 import Chu from '../components/Chu.jsx';
 import { nd, ndPhan, ndDau, ndHien } from '../noiDung/nd.js';
-import { hangBanDuoc, giaCot } from '../giaHang.js';
+import { hangMenuThe, giaCot } from '../giaHang.js';
 import { TheHoiVienChung } from '../components/TheHoiVien.jsx';
 import { cuaGoiNap } from '../duLieuKhach.js';
 import { dungKho } from '../kho.js';
@@ -73,7 +73,7 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonMon, moQ
   };
 
   const { tt, maGv, coMenu, dsHang } = dungGia();
-  const dsThe = ndHien('hien.menu.the') ? hangBanDuoc(dsHang) : [];
+  const dsThe = ndHien('hien.menu.the') ? hangMenuThe(dsHang) : []; // bán được trước, thẻ khách hàng đặc biệt (chỉ cấp) cuối
   // Gói nạp: lần đầu + MỖI lần bấm tab Menu (Menu nằm trong cây, không tự gắn lại) hỏi POS NGẦM (bản mới dưới 5 phút thì bỏ qua; lỗi → hỏi lại). Lỗi / chưa tải → rỗng → ẩn lặng.
   useEffect(() => { ngam(() => cuaGoiNap.napNeuCu()); }, [lanVao]);
   const dsGoi = goiNapDs(dungKho(cuaGoiNap.kho).dl);
@@ -168,7 +168,11 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonMon, moQ
               {hienThe && (
                 <div>
                   <div className="cat-title" {...ndDau('menu.the.ten')}><HinhO o={{ ic: 'member', anh: anh.the }} s={22} /> {nd('menu.the.ten')}</div>
-                  <div className="the-luoi">{dsThe.map((h) => { const c = giaCot(h); return <TheHoiVienChung key={h.id} hang={h} co="lon" ban={{ gia: dinhDangGia(c.gia), donVi: nd(c.k, { so: c.so }), mo: () => moHang(h.id) }} />; })}</div>
+                  <div className="the-luoi">{dsThe.map((h) => {
+                    const mo = () => moHang(h.id);
+                    if (h.chi_cap === true) return <div key={h.id}><TheHoiVienChung hang={h} co="lon" ban={{ khongBan: true, mo }} /><Chu k="menu.the.khongBan" as="div" className="the-khong-ban" /></div>;
+                    const c = giaCot(h); return <TheHoiVienChung key={h.id} hang={h} co="lon" ban={{ gia: dinhDangGia(c.gia), donVi: nd(c.k, { so: c.so }), mo }} />;
+                  })}</div>
                 </div>
               )}
               {hienNap && (

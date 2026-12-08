@@ -170,7 +170,7 @@ const LY = (ma = 'TLB', so_luong = 1, ghi_chu = '') => ({ ma, so_luong, ghi_chu 
     k('E1 giaRe = giá gói rẻ nhất', H.giaRe(HANG[1]) === 79000 && H.giaRe(HANG[2]) === null);
     const M = await nap('src/menuLoc.js');
     k('E1 tìm kiếm món không ra thẻ (thẻ không nằm trong danh sách món)', M.timMon(MENU_DS, 'thẻ').length === 0);
-    k('E1 Menu có ô nhóm "Thẻ thành viên" (slug the-thanh-vien) vẽ từ hangBanDuoc', /the-thanh-vien/.test(doc('src/pages/Menu.jsx')) && /hangBanDuoc\(/.test(doc('src/pages/Menu.jsx')));
+    k('E1 Menu có ô nhóm "Thẻ thành viên" (slug the-thanh-vien) vẽ từ hangMenuThe (bán được + chỉ cấp cuối — KH-THE-ANH-1)', /the-thanh-vien/.test(doc('src/pages/Menu.jsx')) && /hangMenuThe\(/.test(doc('src/pages/Menu.jsx')));
   });
 
   await thu('R', async () => {
@@ -372,9 +372,9 @@ async function trinhDuyet(pw) {
     k('E1 CR tìm kiếm không ra thẻ', await doi(t, async () => (await t.locator('#catGrid .thv').count()) === 0));
     await t.locator('#catalog .search-box input').fill('');
     await t.locator('#catalog .cat-tiles .ct', { hasText: 'Thẻ thành viên' }).click();
-    k('E1 CR chọn ô → /menu/the-thanh-vien, chỉ thẻ (không món)', await doi(t, async () => /\/menu\/the-thanh-vien$/.test(t.url())) && (await t.locator('#catGrid .thv').count()) === 1 && !/Trà Lục Bảo/.test(await chu(t, '#catGrid')));
+    k('E1 CR chọn ô → /menu/the-thanh-vien, chỉ thẻ (không món)', await doi(t, async () => /\/menu\/the-thanh-vien$/.test(t.url())) && (await t.locator('#catGrid .thv').count()) === 2 && !/Trà Lục Bảo/.test(await chu(t, '#catGrid')));
     await chup(t, 'menu_the');
-    await t.locator('#catGrid .thv').click();
+    await t.locator('#catGrid .thv.vang').click();
     k('E1 CR bấm thẻ → /uudai/hang?h=2', await doi(t, async () => /\/uudai\/hang\?h=2$/.test(t.url())));
   });
   await trinh.close();

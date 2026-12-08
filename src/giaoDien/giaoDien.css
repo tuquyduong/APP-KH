@@ -82,6 +82,7 @@ button:disabled{ opacity:.45; cursor:default; }
 .the-moi .nut{ width:100%; box-sizing:border-box; justify-content:center; text-align:center; background:var(--pink-dark); color:#fff; border-radius:11px; padding:10px 14px; min-height:44px; display:inline-flex; align-items:center; font-size:12px; font-weight:700; }
 
 .the-luoi{ display:grid; grid-template-columns:1fr; gap:14px; } /* Menu › Thẻ thành viên (3a): một cột, mỗi hạng một thẻ lớn */
+.the-khong-ban{ text-align:center; font-size:12px; font-weight:600; color:var(--muted); margin-top:8px; } /* nhãn dưới thẻ khách hàng đặc biệt (chỉ cấp) — KH-THE-ANH-1 */
 
 /* ===== Mã thành viên (demo chưa có màn này; dùng viền vàng + thẻ ngà của demo) ===== */
 /* KH-ND-3c B1 (POS QUET-1): quầy quét mã bằng camera trước của máy tính bảng → mã to gần hết bề ngang, thẻ NỀN TRẮNG kể cả giao diện tối; viền trắng quanh mã do VeQR vẽ (≥ 4 ô mã). */

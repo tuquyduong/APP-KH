@@ -4,6 +4,10 @@
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
 ## 08.12.2026
+- **10:24–11:35 — Thẻ hạng dùng ảnh POS hoàn chỉnh** (KH-THE-ANH-1): có ảnh thẻ ở POS → App chỉ hiện ảnh + khung −% (số % theo POS), không ghi chữ nào khác lên ảnh
+  (trước đó HD-43 ghi chữ App lên ảnh → chữ 2 lớp). Khung: Vàng viên nâu đậm chữ vàng kem, Kim Cương viên trắng ánh xanh chữ xanh đậm (mẫu chủ quán 11:32), hạng khác nền mờ chữ trắng.
+  Ảnh thẻ không in sẵn −% (POS đã thay 11:31). Ưu đãi chào mừng là mã voucher, không phải thẻ. Hạng chỉ cấp (Kim Cương) hiện ở cuối Menu › Thẻ thành viên, dưới ghi
+  "Thẻ khách hàng đặc biệt · Không bán". Không ảnh → thẻ App tự vẽ như cũ. (Công tắc bật / tắt −% ở POS: chủ quán nêu 10:28, chưa làm — cần POS thêm trường.)
 - **08:51 — Ngày giỗ LUÔN theo âm lịch** ("Phần nhắc lịch giỗ là nhớ phải theo lịch âm"): form Người thân chọn Ngày giỗ → không còn nút Dương / Âm (hiện "Ngày giỗ tính theo âm lịch");
   thêm / sửa giỗ dương bị từ chối; giỗ dương lưu trước đó vẫn đọc, mở ra sửa thì đổi sang ngày âm của lần giỗ tới. Sinh nhật vẫn chọn Dương / Âm. (KH-GIO-AM-1; khác demo pplForm vì quyết định này.)
 - **07:21–08:21 — Địa chỉ giao:** cách A ở Tài khoản (vị trí khoá "Đã xác định được vị trí giao hàng", không hiện mã; có vị trí thì ẩn Phường; "Ghi chú cho shipper" — tạm lưu trên máy);

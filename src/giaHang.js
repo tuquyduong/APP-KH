@@ -48,6 +48,8 @@ export const goiBan = (h) => (h && h.chi_cap !== true && Array.isArray(h.goi) ? 
 export const goiMacDinh = (h) => goiBan(h).reduce((a, g) => (!a || g.so_thang > a.so_thang ? g : a), null);
 /** Hạng bán được trên App: có giảm, không chỉ cấp, có gói. */
 export const hangBanDuoc = (ds) => hangCoGiam(ds).filter((h) => goiBan(h).length > 0);
+/** Menu › Thẻ thành viên (KH-THE-ANH-1, chủ quán 08.12): hạng bán được trước, rồi hạng CHỈ CẤP có giảm (thẻ khách hàng đặc biệt, không bán) xếp cuối. */
+export const hangMenuThe = (ds) => [...hangBanDuoc(ds), ...hangCoGiam(ds).filter((h) => h.chi_cap === true)];
 /** Giá gói rẻ nhất; không gói → null. */
 export const giaRe = (h) => (goiBan(h).length ? Math.min(...goiBan(h).map((g) => g.gia)) : null);
 /** "Tiết kiệm" của gói `g` so với mua lẻ gói ĐẦU (ngắn nhất) cho đủ số tháng; ≤ 0 hoặc chính gói đầu → null. */

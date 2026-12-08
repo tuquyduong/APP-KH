@@ -13,8 +13,10 @@ import '../giaoDien/anh_pos.css'; // ảnh thẻ của POS (KH-HD-43) — sau th
 //   co="vua"  — 64 px (Thanh toán thẻ)   ·   co="nho" — 56 px mặc định (So sánh nhanh 44 px, dòng thẻ ở Chi tiết đơn 72 px; chỉnh bằng css của nơi dùng): KHÔNG chữ, aria-hidden.
 // hang = { ten, phan_tram? } (bản ghi /hang hoặc hạng của khách); khach = { xung_ho, ten, sdt }; het_han: chuỗi giờ POS | null (không thời hạn) | undefined (POS không gửi — bỏ dòng hạn);
 // tang: hạng quán tặng; chieu: màn Chào mừng — ánh lướt chạy MỘT lần.
-// Ảnh thẻ (KH-HD-43, hẹn v43 `/hang[].anh`): có ảnh → ảnh làm NỀN phủ kín thẻ (lớp co-anh ẩn vân / hoa văn), chữ App vẫn đè lên như cũ; ảnh lỗi → thẻ tô màu cũ.
+// Ảnh thẻ (KH-HD-43, hẹn v43 `/hang[].anh`): ảnh POS là thẻ HOÀN CHỈNH (chủ quán 08.12, KH-THE-ANH-1) → thẻ lớn chỉ hiện ảnh + khung −% (kiểu theo hạng: mauThe),
+//   App không ghi chữ nào khác lên ảnh; thẻ nhỏ = ảnh. Không ảnh / ảnh lỗi → thẻ App tự vẽ như cũ.
 // ban = { gia, donVi, mo } (KH-GD-1, thẻ bán ở Menu): chân thẻ đổi thành "Giá thẻ / Từ <giá> <đơn vị>" + "Xem chi tiết ›"; cả thẻ là NÚT (role="button", Enter / Space) mở màn hạng.
+//   ban = { khongBan: true, mo }: hạng chỉ cấp (thẻ khách hàng đặc biệt) — chân thẻ tự vẽ chỉ còn "Xem chi tiết ›"; nhãn "không bán" do nơi dùng đặt dưới thẻ.
 const KIM_CUONG = (
   <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
     <path d="M8 5h16l6 8-14 15L2 13z" /><path d="M2 13h28M12 5l-4 8 8 15 8-15-4-8M12 5l4 8 4-8" />
@@ -33,10 +35,13 @@ export function TheHoiVienChung({ hang, co = 'lon', khach, het_han, tang = false
   const nhan = [nd('the.thv.aria', { hang: ten }), nguoi, han && [han.nhan, han.gia_tri].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   const thuocTinh = ban ? { role: 'button', tabIndex: 0, onClick: ban.mo, onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ban.mo(); } } } : { role: 'img' };
   const coGiam = so(hang && hang.phan_tram) && hang.phan_tram > 0; // hạng không giảm → câu đọc bỏ cụm "giảm X%"
+  const khoaDoc = !ban ? null : ban.khongBan ? 'menu.the.ariaKhongBan' : coGiam ? 'menu.the.aria' : 'menu.the.ariaKhongGiam';
+  const doc = ban ? nd(khoaDoc, { hang: ten, phanTram: hang.phan_tram, gia: ban.gia, donVi: ban.donVi }) : nhan;
+  const giam = coGiam && <span className="thv-giam" {...ndDau('the.thv.giam')}>{nd('the.thv.giam', { phanTram: hang.phan_tram })}</span>;
+  if (anh) return <div className={`thv ${mau} co-anh chi-anh`} {...thuocTinh} {...(ban ? ndDau('menu.the.pos') : {})} aria-label={doc}>{nen}{giam}</div>;
   return (
-    <div className={`thv ${mau}${chieu ? ' chieu' : ''}${lopAnh}`} {...thuocTinh} {...(ban ? ndDau('menu.the.pos') : {})} aria-label={ban ? nd(coGiam ? 'menu.the.aria' : 'menu.the.ariaKhongGiam', { hang: ten, phanTram: hang.phan_tram, gia: ban.gia, donVi: ban.donVi }) : nhan}>
+    <div className={`thv ${mau}${chieu ? ' chieu' : ''}`} {...thuocTinh} {...(ban ? ndDau('menu.the.pos') : {})} aria-label={doc}>
       <i className="thv-van" />
-      {nen}
       {mau === 'kc' && <span className="thv-lap"><i /><i /><i /></span>}
       <i className="thv-sang" />
       <div className="thv-than">
@@ -45,12 +50,12 @@ export function TheHoiVienChung({ hang, co = 'lon', khach, het_han, tang = false
             <img src={ndAnh('home.logo')} alt="" {...ndDau('home.logo')} />
             <div><Chu k="home.the.nhan" as="b" /><Chu k="home.the.phu" as="small" /></div>
           </div>
-          {coGiam && <span className="thv-giam" {...ndDau('the.thv.giam')}>{nd('the.thv.giam', { phanTram: hang.phan_tram })}</span>}
+          {giam}
         </div>
         <div className="thv-ten">{mau === 'kc' && KIM_CUONG}<span {...ndDau('the.thv.pos')}>{ten}</span></div>
         {ban ? (
           <div className="thv-chan">
-            <div><Chu k="menu.the.nhanGia" as="small" /><Chu k="menu.the.gia" as="b" bien={{ gia: ban.gia, donVi: ban.donVi }} /></div>
+            <div>{!ban.khongBan && <><Chu k="menu.the.nhanGia" as="small" /><Chu k="menu.the.gia" as="b" bien={{ gia: ban.gia, donVi: ban.donVi }} /></>}</div>
             <div className="phai"><Chu k="menu.the.xem" as="b" /></div>
           </div>
         ) : (

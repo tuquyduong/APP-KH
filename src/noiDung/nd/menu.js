@@ -35,6 +35,8 @@ export const MENU = [
   cM('menu.the.aria', 'Menu: thẻ hạng, câu đọc cho máy đọc màn hình', 'Thẻ {hang}, giảm {phanTram}%, từ {gia} {donVi}, xem chi tiết', { bien: ['hang', 'phanTram', 'gia', 'donVi'] }),
   cM('menu.the.ariaKhongGiam', 'Menu: thẻ hạng không có giảm giá, câu đọc cho máy đọc màn hình', 'Thẻ {hang}, từ {gia} {donVi}, xem chi tiết', { bien: ['hang', 'gia', 'donVi'] }),
   { khoa: 'hien.menu.the', man: 'Menu', ten: 'Hiện khối: nhóm Thẻ thành viên', loai: 'battat', macDinh: true },
+  cM('menu.the.khongBan', 'Menu: nhãn dưới thẻ hạng chỉ chủ quán cấp (không bán)', 'Thẻ khách hàng đặc biệt · Không bán'),
+  cM('menu.the.ariaKhongBan', 'Menu: thẻ hạng chỉ cấp (không bán), câu đọc cho máy đọc màn hình', 'Thẻ {hang}, giảm {phanTram}%, thẻ khách hàng đặc biệt, không bán, xem chi tiết', { bien: ['hang', 'phanTram'] }),
   kM('menu.the.pos', 'Tên hạng, giá gói tháng của thẻ', 'pos', 'POS › Cài đặt › Hạng thành viên'),
   cM('menu.nap.ten', 'Menu: ô nhóm Nạp tiền (tên ô)', 'Nạp tiền'),
   cM('menu.nap.tieuDe', 'Menu: nhóm Nạp tiền vào ví (tiêu đề nhóm)', 'Nạp tiền vào ví'),

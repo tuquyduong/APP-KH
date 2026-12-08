@@ -1673,6 +1673,18 @@
       "ngay_xong": "2026-12-08",
       "ten": "Ngay gio luon theo am lich (form khong cho chon duong; gio duong cu doi sang am khi sua)",
       "ghi_chu": "chu quan 08.12 08:51; gop-46"
+    },
+    {
+      "ma": "KH-THE-ANH-1",
+      "loai": "Th",
+      "model": "chat",
+      "trang_thai": "xong",
+      "phu_thuoc": [],
+      "ngay": "2026-12-08",
+      "han": "2026-12-08",
+      "ngay_xong": "2026-12-08",
+      "ten": "The hang: anh POS hoan chinh + khung -% theo hang (Vang / Kim Cuong / khac); hang chi cap cuoi Menu 'The khach hang dac biet · Khong ban'",
+      "ghi_chu": "chu quan 08.12 11:35; gop-47"
     }
   ]
 }
