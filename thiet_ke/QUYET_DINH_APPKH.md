@@ -3,6 +3,12 @@
 <!-- Chat App KH ghi theo lời chủ quán. Nguồn sự thật cho mọi chat App KH và máy App KH: quyết định ở đây THẮNG ghi chú cũ trong phiếu / đặc tả.
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
+## 08.12.2026
+- **08:51 — Ngày giỗ LUÔN theo âm lịch** ("Phần nhắc lịch giỗ là nhớ phải theo lịch âm"): form Người thân chọn Ngày giỗ → không còn nút Dương / Âm (hiện "Ngày giỗ tính theo âm lịch");
+  thêm / sửa giỗ dương bị từ chối; giỗ dương lưu trước đó vẫn đọc, mở ra sửa thì đổi sang ngày âm của lần giỗ tới. Sinh nhật vẫn chọn Dương / Âm. (KH-GIO-AM-1; khác demo pplForm vì quyết định này.)
+- **07:21–08:21 — Địa chỉ giao:** cách A ở Tài khoản (vị trí khoá "Đã xác định được vị trí giao hàng", không hiện mã; có vị trí thì ẩn Phường; "Ghi chú cho shipper" — tạm lưu trên máy);
+  cách B Sổ địa chỉ do POS làm (SO-DIA-CHI-1, từ 09.12; bản 46). Chữ / thứ tự ô đồng nhất App ↔ POS (thư 08.12d, POS nhận hết 08.12c). Có vị trí thì ô chữ không bắt buộc (07:54) — App bỏ chặn khi máy chủ POS nhận.
+
 ## 02.12.2026
 - **Địa chỉ giao (KH-MUA-3, chủ quán duyệt trang "Địa chỉ giao hàng mới" bản 2: 1a 2a 3a 4a):** khối Giao đến = nút "Lấy địa chỉ giao hàng bằng vị trí của tôi" (trên cùng)
   + 3 ô: Số nhà, ngõ / ngách, tên đường (bắt buộc) · Phường / Xã (chọn trong 126 đơn vị mới, gõ tên cũ cũng ra; KHÔNG bắt buộc) · Tòa, tầng, phòng (cho tài xế). Phường cũ

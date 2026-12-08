@@ -440,7 +440,7 @@ const lap = (n, f) => Array.from({ length: n }, (_, i) => f(i));
   });
   await thu('C1 sinh nhật / giỗ người thân: theo nhắc đã chọn (8h cùng ngày) ; không chọn nhắc → không ; mở ngày đó', async () => {
     let b = KH.themNguoi(trong(), { loai: 'sn', ten: 'Bà Tư', cal: 'duong', d: 5, m: 11, nam: 1950, nhac: 480 });
-    b = KH.themNguoi(b, { loai: 'gio', ten: 'Ông Năm', cal: 'duong', d: 6, m: 11, nam: null, nhac: null });
+    b = KH.themNguoi(b, { loai: 'gio', ten: 'Ông Năm', cal: 'am', d: 6, m: 11, nam: null, nhac: null }); // 08.12: giỗ luôn âm lịch
     const r = ds(b);
     return [r.length >= 1 && r[0].luc === '2026-11-05T08:00' && /Bà Tư/.test(r[0].tieu_de) && r[0].duong_dan === '/kehoach?ngay=2026-11-05' && !r.some((x) => /Ông Năm/.test(x.tieu_de)), J(r.slice(0, 2))];
   });

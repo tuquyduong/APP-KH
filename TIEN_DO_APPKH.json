@@ -1661,6 +1661,18 @@
       "ngay_xong": "2026-12-08",
       "ten": "Ghi chu cho shipper o Tai khoan > Giao hang (luu tren may, dien san khi dat don)",
       "ghi_chu": "cho POS so dia chi de luu o POS; gop-44"
+    },
+    {
+      "ma": "KH-GIO-AM-1",
+      "loai": "Th",
+      "model": "chat",
+      "trang_thai": "xong",
+      "phu_thuoc": [],
+      "ngay": "2026-12-08",
+      "han": "2026-12-08",
+      "ngay_xong": "2026-12-08",
+      "ten": "Ngay gio luon theo am lich (form khong cho chon duong; gio duong cu doi sang am khi sua)",
+      "ghi_chu": "chu quan 08.12 08:51; gop-46"
     }
   ]
 }

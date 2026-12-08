@@ -345,12 +345,14 @@ function nguoiTuNhap({ loai, ten, cal, d, m, nam, nhac }) {
   const x = nguoiDoc({ id: 'x', loai, ten, cal, d: +d, m: +m, nam: nam ? +nam : null, nhac: nhac === undefined ? null : nhac });
   return x && { loai: x.loai, ten: x.ten, cal: x.cal, d: x.d, m: x.m, nam: x.nam, nhac: x.nhac };
 }
+/** Giỗ LUÔN tính theo âm lịch (chủ quán 08.12 08:51): nhập giỗ dương lịch → từ chối (form đã đổi sang âm trước khi lưu). */
+const hopLoaiLich = (x) => x && (x.loai !== 'gio' || x.cal === 'am') ? x : null;
 export function themNguoi(bang, nhap) {
-  const x = nguoiTuNhap(nhap);
+  const x = hopLoaiLich(nguoiTuNhap(nhap));
   return x && bang.nguoi.length < TOI_DA_NGUOI ? { ...bang, nguoi: [...bang.nguoi, { id: idMoi(), ...x }] } : null;
 }
 export function suaNguoi(bang, id, nhap) {
-  const x = nguoiTuNhap(nhap);
+  const x = hopLoaiLich(nguoiTuNhap(nhap));
   return x && bang.nguoi.some((p) => p.id === id) ? { ...bang, nguoi: bang.nguoi.map((p) => (p.id === id ? { id, ...x } : p)) } : null;
 }
 export const xoaNguoi = (bang, id) => ({ ...bang, nguoi: bang.nguoi.filter((p) => p.id !== id) });

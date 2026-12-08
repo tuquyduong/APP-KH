@@ -4,7 +4,7 @@ import { bam } from './bam.js';
 import BangNoi from './BangNoi.jsx';
 import HoiXoa from './HoiXoa.jsx';
 import { BanhNgayThang } from './BanhXoay.jsx';
-import { soNgayThang } from '../kehoachLap.js';
+import { soNgayThang, ngayKeTiep, lichAm } from '../kehoachLap.js';
 import { nd, ndDau } from '../noiDung/nd.js';
 import { themNguoi, suaNguoi, xoaNguoi, nguoiSapXep, tronTuoi, thuNgayNgan, dayThang, conLai, nhacNguoi, TEN_NGUOI_TOI_DA, TOI_DA_NGUOI } from '../kehoach.js';
 
@@ -44,12 +44,19 @@ export function DanhSachNguoi({ homNay, bang, luu, moSua, moVanKhanGio }) {
   );
 }
 
+/** Ngày của người thân đưa vào form: giỗ đã lưu theo dương lịch (trước 08.12) → đổi sang ngày âm của lần giỗ tới (khách xem lại rồi Lưu). */
+function veAmNeuGio(p, homNay) {
+  if (p.loai !== 'gio' || p.cal === 'am') return { cal: p.cal, d: p.d, m: p.m };
+  const j = ngayKeTiep('duong', p.d, p.m, homNay), l = j === null ? null : lichAm(j);
+  return l ? { cal: 'am', d: l.d, m: l.m } : { cal: 'am', d: Math.min(p.d, 30), m: p.m };
+}
+
 /** Bảng nổi "Thêm sinh nhật hoặc ngày giỗ" (demo pplForm) — cũng dùng để sửa (`nguoi` có = đang sửa). `luu(bangMoi, chữ)` trả true nếu ghi được. */
 export function FormNguoi({ homNay, bang, nguoi, luu, dong }) {
-  const [f, datF] = useState(() => (nguoi ? { loai: nguoi.loai, ten: nguoi.ten, cal: nguoi.cal, nam: nguoi.nam ? String(nguoi.nam) : '', nhac: nguoi.nhac, d: nguoi.d, m: nguoi.m } : { ...MAC_DINH, d: homNay.d, m: homNay.m }));
+  const [f, datF] = useState(() => (nguoi ? { loai: nguoi.loai, ten: nguoi.ten, nam: nguoi.nam ? String(nguoi.nam) : '', nhac: nguoi.nhac, ...veAmNeuGio(nguoi, homNay) } : { ...MAC_DINH, d: homNay.d, m: homNay.m }));
   const [loi, datLoi] = useState('');
   const doi = (o) => datF({ ...f, ...o });
-  const doiLoai = (loai) => { const cal = nguoi ? f.cal : loai === 'gio' ? 'am' : 'duong'; doi({ loai, cal, d: Math.min(f.d, cal === 'am' ? 30 : soNgayThang(f.m, 2000)) }); }; // giỗ mặc định Âm, sinh nhật mặc định Dương (B3)
+  const doiLoai = (loai) => { const cal = loai === 'gio' ? 'am' : nguoi && nguoi.loai === 'sn' ? nguoi.cal : 'duong'; doi({ loai, cal, d: Math.min(f.d, cal === 'am' ? 30 : soNgayThang(f.m, 2000)) }); }; // giỗ LUÔN Âm (chủ quán 08.12), sinh nhật mặc định Dương (B3)
   const doiLich = (cal) => doi({ cal, d: Math.min(f.d, cal === 'am' ? 30 : soNgayThang(f.m, 2000)) });
   const gui = () => {
     const nhap = { ...f, nam: f.loai === 'sn' ? f.nam : '' };
@@ -62,7 +69,9 @@ export function FormNguoi({ homNay, bang, nguoi, luu, dong }) {
       <div className="pf-chips sm" style={{ marginTop: 12 }}><Chip on={f.loai === 'sn'} f={() => doiLoai('sn')}>{nd('ngt.chipSn')}</Chip><Chip on={f.loai === 'gio'} f={() => doiLoai('gio')}>{nd('ngt.chipGio')}</Chip></div>
       <label className="tl-lb" {...ndDau('ngt.ten')}>{nd('ngt.ten')}</label>
       <input className="tl-in" type="text" aria-label={nd('ngt.tenAria')} placeholder={nd('ngt.tenGoiY')} maxLength={TEN_NGUOI_TOI_DA} value={f.ten} onChange={(e) => { doi({ ten: e.target.value }); datLoi(''); }} />
-      <div className="pf-chips sm" style={{ marginTop: 10 }}><Chip on={f.cal === 'duong'} f={() => doiLich('duong')}>{nd('ngt.chipDuong')}</Chip><Chip on={f.cal === 'am'} f={() => doiLich('am')}>{nd('ngt.chipAm')}</Chip></div>
+      {f.loai === 'sn'
+        ? <div className="pf-chips sm" style={{ marginTop: 10 }}><Chip on={f.cal === 'duong'} f={() => doiLich('duong')}>{nd('ngt.chipDuong')}</Chip><Chip on={f.cal === 'am'} f={() => doiLich('am')}>{nd('ngt.chipAm')}</Chip></div>
+        : <div className="tl-lb" style={{ marginTop: 10 }} {...ndDau('ngt.gioAm')}>{nd('ngt.gioAm')}</div>}
       <BanhNgayThang d={f.d} m={f.m} cal={f.cal} doi={(d, m) => doi({ d, m })} />
       {f.loai === 'sn' && (
         <>
