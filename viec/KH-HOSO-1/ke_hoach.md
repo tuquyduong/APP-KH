@@ -50,4 +50,4 @@ HoSo.jsx ~+75, taiKhoan.js ~+18, canTuPos.js ~+3, thử ~220. Trong 180 + 220.
 - `thu_KHND3c.js` còn hai phép kiểm nữa đỏ khi đổi câu ngày sinh / thêm công tắc: A1 (`chu_goc.json` ngoài Phạm vi giữ câu cũ → thêm ngoại lệ `BO_SINH2` ở bài thử) và D1 (`KHONG_GAN['hien.hoso.thongTinThem']`; chip giới tính khai bằng `{ ma, khoa }` để có dấu hiệu gắn). Cả hai sửa trong `thu_KHND3c.js` (đúng Phạm vi).
 - `thu_KHSINH1.js:65` cấm chữ `localStorage` trong nguồn thô của HoSo.jsx kể cả chú thích → chú thích mới không dùng chữ đó.
 - Thêm ca: công tắc TẮT mà POS đã trả `email` / `gioi_tinh` (phiếu mục 3) — không vỡ, không hiện, không gửi.
-- K3 `--day-du`, cổng `tinh` + `chay`, `HEAD ĐÃ KIỂM`: làm ở bước 6 / 11. K4 thử tay: để chủ quán (sau khi bật công tắc ~12.12). A5 ở /admin dựa thêm vào `thu_KHADMIN1` / `thu_KHADMIN2` (tổng quát) + ca tĩnh `manNhom`.
+- K3 `--day-du`, cổng `tinh` + `chay`, `HEAD ĐÃ KIỂM`: làm ở bước 6 / 11. K4 thử tay: để chủ quán (sau khi công tắc bật cùng Chính sách bản 3, tối T7 12.12). A5 ở /admin dựa thêm vào `thu_KHADMIN1` / `thu_KHADMIN2` (tổng quát) + ca tĩnh `manNhom`.

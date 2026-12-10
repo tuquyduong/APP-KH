@@ -11,7 +11,7 @@
   THAY dòng "Chính sách riêng tư" (chính sách một chạm trong trang này; Hỗ trợ vẫn có dòng cuối Chính sách).
 - Thư 10.12b: BỎ dòng "Đặt hàng là bạn đồng ý…" ở Thanh toán (chủ quán 14:44) — không làm.
 - Chính sách riêng tư bản 3 (POS): tệp `src/noiDung/coDinh/chinh_sach_v2.md` (số phiên bản đồng ý 2 — bản 2 chưa từng đăng) ĐÃ CÓ nhưng `PHIEN_BAN_CHINH_SACH` vẫn 1:
-  đổi sang 2 ở lần gộp tối 11.12 khi POS gộp THONG-BAO-KM-1 / SO-DIA-CHI-1 / XOA-TB-1 (chữ bản 3 tả các chức năng đó). Trình đọc hiểu thêm mục con `  - ` (li2).
+  đổi sang 2 ở lần gộp cuối 19:30 T7 12.12 (lịch khai trương 14.12, thư POS 10.12b) khi POS gộp THONG-BAO-KM-1 / SO-DIA-CHI-1 / XOA-TB-1 (chữ bản 3 tả các chức năng đó). Trình đọc hiểu thêm mục con `  - ` (li2).
 - Mục mới (tới được ở /admin: Đi tới màn → Chữ của màn này / Tìm chữ): nhóm "Chân trang" (mọi màn — NHOM_MOI_MAN): `hien.ct`, `ct.*`, `pl.*`, khoá 🔒 `ct.pos`;
   nhóm "Về Tứ Quý Đường & chính sách" (tuyến `vetqd`, Tài khoản): `ve.*`; `tieuDe.vetqd`. Gỡ: `mr.chan.*`, `hien.mr.chan`, `tk.chinhSach(.phu)`.
 - Bài cũ sửa theo: thu_KHUI4 (chân trang mới), thu_KHIOSWEB2 (A4 qua trang Về), thu_KHADMIN2 (nhóm mọi màn), thu_KHSUATONG3 (+1 tuyến), thu_KHHD43 (docQuan thêm trường),

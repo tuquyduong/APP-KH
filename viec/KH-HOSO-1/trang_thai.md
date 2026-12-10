@@ -40,7 +40,7 @@
 | K2 đột biến ≥ 5 | bảng trên, 9/9 |
 | K3 `npm test` + `--day-du` | `--day-du` 85 đạt · 0 hỏng (lần cuối, sau soát vòng 2). Ảnh 390×844 (chụp lại sau vòng sửa 2): `so_anh/hoso_tat_*`, `hoso_bat_*`, `hoso_loi-email_390`, `hoso_hoi-xoa-email_390` |
 | K3 cổng `tinh` + `chay`, `HEAD ĐÃ KIỂM` | xem mục "Cổng" bên dưới |
-| K4 thử tay | CHƯA — để chủ quán sau khi bật công tắc (~12.12) |
+| K4 thử tay | CHƯA — để chủ quán sau khi công tắc bật cùng Chính sách bản 3, tối T7 12.12 |
 
 ## Câu hỏi
 (chưa có)
@@ -91,7 +91,7 @@ Dọn: `KHUON_LOI.md` 18 dòng (≤ 120); chưa có lời dặn nào có phép k
 2. **ĐÃ SỬA:** `src/pages/HoSo.jsx` (thẻ `ThongTinThem`, `emailSoBo`, `LoiO`), `src/noiDung/nd/taiKhoan.js` (công tắc + 16 khoá, câu ngày sinh mới), `src/kiemKhop/canTuPos.js` (`toi_v30`, `sua_toi`, `ho_so_them`); bài thử: `thu_KHHOSO1.js` (mới), `thu_KHND3c.js`, `thu_KHSINH1.js` (cũ, đổi theo câu mới); `viec/KH-HOSO-1/` (kế hoạch, bằng chứng đỏ, đột biến, ảnh, đối chiếu demo). Không đụng api.js, đăng ký, `hoa_don`, khối PIN, localStorage.
 3. **BÀI THỬ:** `thu_KHHOSO1` đỏ trên gốc (4/16 → 15/43 có Chromium), xanh 78 (Chromium) / 22 (không trình duyệt); `thu_KHND3c` 43, `thu_KHSINH1` 25 (cũ sửa, đỏ trên gốc); đột biến 9/9 ĐỎ, đối chứng XANH; `--day-du` 85 đạt · 0 hỏng; cổng `chay` ĐẠT; 2 vòng soát độc lập (vòng 1 bắt 4 lỗi hành vi, vòng 2 bắt thiếu `doi_chieu_demo.md` — đã sửa hết).
 4. **ĐÃ RÀ K4:** `suaHoSo` chỉ gọi ở `HoSo.jsx`; `email` / `gioi_tinh` chỉ ở `HoSo.jsx`, `taiKhoan.js`, `canTuPos.js`; câu ngày sinh cũ không còn trong `src/` (còn ở `viec/KH-ND-3c/chu_goc.json`, ngoài Phạm vi → ngoại lệ `BO_SINH2` ở bài thử); luồng đăng ký (`luongDangNhap.js`) không đụng hai trường.
-5. **CHƯA KIỂM:** thử tay trên điện thoại / Zalo / iOS (autofill email, bàn phím) và K4 (sau khi chủ quán bật công tắc ~12.12); hành vi POS thật (`EMAIL_SAI`, PUT có trả khoá `email`); ảnh demo ↔ app cạnh nhau (chat App KH so lần cuối); `/admin` thật (chỉ kiểm qua bài thử tĩnh `manNhom` / danh mục + `thu_KHADMIN1/2`); cỡ chữ 130% cho câu ngày sinh mới; nút "Xoá email" chưa khoá trực quan ở Chế độ sửa (PUT đã bị chặn ở api).
+5. **CHƯA KIỂM:** thử tay trên điện thoại / Zalo / iOS (autofill email, bàn phím) và K4 (sau khi công tắc bật cùng Chính sách bản 3, tối T7 12.12); hành vi POS thật (`EMAIL_SAI`, PUT có trả khoá `email`); ảnh demo ↔ app cạnh nhau (chat App KH so lần cuối); `/admin` thật (chỉ kiểm qua bài thử tĩnh `manNhom` / danh mục + `thu_KHADMIN1/2`); cỡ chữ 130% cho câu ngày sinh mới; nút "Xoá email" chưa khoá trực quan ở Chế độ sửa (PUT đã bị chặn ở api).
 6. **GIT:** nhánh `viec/KH-HOSO-1`, đã push; không merge, không PR.
 7. **BÀI HỌC:** xem mục "Bài học (bước 11)" ở trên — chính: state cục bộ của thẻ sửa phải hiển thị hồ sơ POS khi chưa gõ; việc giao diện cần `doi_chieu_demo.md`; đề xuất KHUON_LOI K4 + phép kiểm `doi_chieu_demo.md` (ngoài Phạm vi, chat soát duyệt).
 

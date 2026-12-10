@@ -4,6 +4,12 @@
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
 ## 10.12.2026
+- **19:25 — KHAI TRƯƠNG LÙI SANG T2 14.12** (thư POS `THONG_BAO_POS_GUI_APPKH_IOS_10122026b`; chủ quán: "lùi khai trương đến ngày 14 để chúng ta hoàn thành tất cả mọi việc",
+  chat KH + chat iPhone bảo đảm tiến độ). THAY mọi mốc "T7 12.12 khai trương" / "ngừng gộp 20:00 11.12" / "bật Chính sách bản 3 tối 11.12" trước đó:
+  T6 11.12 App vẽ phần POS đã gộp + ảnh thử Menu Highlands trưa · **T7 12.12 20:00 hết gộp tính năng**; lần gộp cuối 19:30 bật Chính sách bản 3 (`PHIEN_BAN_CHINH_SACH` = 2)
+  + Điều kiện giao dịch chung + thẻ Hồ sơ "Email, Giới tính" mặc định BẬT (bản 3 đã tả hai ô) · CN 13.12 sáng thử tổng, chiều sửa lỗi · T2 14.12 sáng POS dọn dữ liệu → App kiểm bản thật
+  → khai trương. Sau 20:00 12.12 chỉ gộp sửa lỗi chặn khai trương; từ 14.12 chỉ gộp ngoài giờ bán. KHÔNG tự cắt tính năng — trễ thì báo ngay bằng thư + cách bù, chủ quán quyết.
+  Lịch từng việc + rủi ro: `trao_doi/TRA_LOI_APPKH_GUI_POS_10122026b.md`.
 - **14:44–14:51 — Chân trang web + "Về Tứ Quý Đường & chính sách"** (thư POS 10.12 / 10.12b): chân trang 3 tầng ở mọi trang web, mọi cỡ màn (không trong App iPhone); trang
   `/ve-tu-quy-duong` thay dòng Chính sách riêng tư ở Tài khoản. BỎ dòng "Đặt hàng là bạn đồng ý…" ở Thanh toán (đồng ý một lần lúc đăng ký / màn hỏi khách cũ). KH-PHAP-LY-1.
 - **14:30–14:51 — Menu kiểu Highlands làm TRƯỚC khai trương; GIỮ mục "Kiểu Menu" (Hiện tại / Highlands) trong /admin** — chủ quán giữ quyết định này dù thư POS 10.12b mục 2.5

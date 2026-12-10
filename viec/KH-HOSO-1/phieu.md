@@ -1,7 +1,7 @@
 # KH-HOSO-1 — Hồ sơ: thêm Email + Giới tính (không bắt buộc) + câu ngày sinh mới — làm xong nhưng TẮT tới khi có Chính sách riêng tư bản 2
 
 <!-- Chat App KH soạn 04.12.2026. **Sonnet**, KHÔNG chờ duyệt kế hoạch (chủ quán duyệt trang "duyệt một lần" 03.12, phiếu 4; "1a 2a"). Gộp T4 09.12.
-     HOÀN TOÀN TẮT khi gộp: công tắc `hien.hoso.thongTinThem` mặc định TẮT; chủ quán bật khi Chính sách riêng tư bản 2 (~12.12, chat iPhone soạn) đã đăng — chỉ khi đó App mới thu email / giới tính.
+     HOÀN TOÀN TẮT khi gộp: công tắc `hien.hoso.thongTinThem` mặc định TẮT; chủ quán bật khi Chính sách riêng tư bản 3 đã đăng (19:30 T7 12.12 — App đổi mặc định sang BẬT trong lần gộp đó) — chỉ khi đó App mới thu email / giới tính.
      Hợp đồng v32 "Ghi chú v30" (HO-SO-2): `khach.email` (chuỗi chữ thường | null), `khach.gioi_tinh` (`nu` | `nam` | `khac` | `khong_noi` | null); `PUT /toi` nhận `email?` (rỗng / null = xoá; sai → 400 `EMAIL_SAI`), `gioi_tinh?` (`null` = bỏ; sai → 400 `GIOI_TINH_SAI`); mọi kiểm chạy TRƯỚC khi ghi.
      `hoa_don` (thông tin xuất hoá đơn): POS làm sẵn nhưng ẨN — App KHÔNG làm phần này (khoá `hoa_don` không có trong `GET /toi` khi quán tắt).
      Đọc CLAUDE.md §4, §5, §8, §11; `src/pages/HoSo.jsx` (ô Ngày sinh nhập MỘT lần, KH-SINH-1), `src/api.js` (`suaHoSo`), `src/noiDung/nd/taiKhoan.js`, `src/luongDangNhap.js`. KH-SUA-2 (nhánh khác) cũng sửa `HoSo.jsx` (gỡ dòng "Mã PIN thanh toán") — chat gộp main vào nhánh này khi SUA-2 vào; máy chỉ THÊM ô, không dời / sửa dòng PIN. -->
@@ -29,7 +29,7 @@ Quán muốn biết email (gửi hoá đơn / ưu đãi nếu khách muốn) và
 - K1 Bài MỚI `cong_cu/thu_KHHOSO1.js` (cả `KHONG_TRINH_DUYET=1`): POS giả v30 — lưu email + giới tính, `EMAIL_SAI` giữ ô, bỏ chọn giới tính → `null`, công tắc TẮT không gửi; Chromium 390×844. Đỏ trên gốc.
 - K2 Đột biến `viec/KH-HOSO-1/dot_bien_tay.js` ≥ 5, mỗi cái ĐỎ, đối chứng XANH: công tắc mặc định BẬT · gửi `email` khi công tắc tắt · không bỏ qua trường rỗng khi Lưu một ô khác · mất ô khi lỗi · lưu email / giới tính vào `localStorage`.
 - K3 `npm test`, `--day-du` (chỉ Hồ sơ đổi chữ ngày sinh; ảnh khác KHÔNG đổi khi công tắc tắt), cổng `tinh` + `chay` ĐẠT; ảnh 390×844: Hồ sơ TẮT, Hồ sơ BẬT (ảnh chụp bằng bật công tắc trong bản thử), lỗi email vào `viec/KH-HOSO-1/so_anh/`; `trang_thai.md` + `HEAD ĐÃ KIỂM: <SHA>`.
-- K4 Thử tay (sau khi chủ quán bật công tắc ~12.12): Hồ sơ nhập email sai → báo lỗi; nhập đúng + chọn Nữ → Lưu → tải lại vẫn còn; ở POS xem khách thấy đúng.
+- K4 Thử tay (sau khi công tắc bật cùng Chính sách bản 3, tối T7 12.12): Hồ sơ nhập email sai → báo lỗi; nhập đúng + chọn Nữ → Lưu → tải lại vẫn còn; ở POS xem khách thấy đúng.
 
 ## Phạm vi
 - viec/KH-HOSO-1/**

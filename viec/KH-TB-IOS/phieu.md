@@ -1,6 +1,6 @@
 # KH-TB-IOS — App iPhone bản 2: phần App web cho khung v2 (TestFlight bản 9)
 
-<!-- Chat App KH tự làm (chủ quán 10.12 16:50 "bắt đầu"). Nhánh viec/KH-TB-IOS — GỘP khi TestFlight bản 9 có (11.12, trước 20:00).
+<!-- Chat App KH tự làm (chủ quán 10.12 16:50 "bắt đầu"). Nhánh viec/KH-TB-IOS — GỘP khi TestFlight bản 9 có — đã gộp 10.12 19:20 (bản dựng 21).
      Nguồn: claude/phieu_IOS-5.md (bảng hàm v2), claude/phieu_IOS-6.md + TRA_LOI_IOS_GUI_APPKH_08122026 (hàm 12 TQDKhung.luuTep, hàm 15),
      YEU_CAU_IOS_GUI_APPKH_08122026b (xin quyền đúng lúc), sổ quyết định 08.12 (mời đánh giá App Store, công tắc /admin mặc định tắt). -->
 
