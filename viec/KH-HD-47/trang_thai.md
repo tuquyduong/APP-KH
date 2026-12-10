@@ -15,3 +15,7 @@ SỐ CA cong_cu/thu_KHHD47.js: 8
 SỐ CA cong_cu/thu_KHHD45.js: 9
 SỐ CA cong_cu/thu_KHPHAPLY1.js: 5
 SỐ CA cong_cu/thu_KHIOSWEB5.js: 31
+- Cổng `KHONG_TRINH_DUYET=1 cong.js chay`: ĐỎ A11 ×2 (thu_KHHD45, thu_KHIOSWEB5 — bài CŨ sửa theo, xanh trên gốc khi không trình duyệt; KHIOSWEB5 đỏ trên gốc khi có Chromium 348/1)
+  — luật quy trình, không phải lỗi code; A16 đã thêm `bang_chung_do.txt`. `cong.js chay` có trình duyệt vượt 15 phút ở máy chat (bị cắt).
+- Soát độc lập (agent, 10.12 ~21:40): **ĐẠT** — hợp đồng trùng từng byte (sha256 8f2e241d…), không còn chỗ đổi dạng ngày cấp, `vite build` xanh, kiemKhop coi trường `null` là có
+  (POS trả null không báo oan). Ghi nhận: mục `quan` không gắn `moi` → nếu máy POS thật chưa chạy v47 thì /kiemkhop đỏ "Thiếu ten_ho_kd…" (POS đã gộp PR #205 nên không gắn).

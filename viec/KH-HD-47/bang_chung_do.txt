@@ -1,0 +1,20 @@
+Bài thử chạy trên code GỐC (main b9130c6), KHONG_TRINH_DUYET=1:
+
+cong_cu/thu_KHHD47.js:
+  ✗ A1 thiet_ke/HOP_DONG_API_KH.md là v47, đúng từng byte bản chép viec/KH-HD-47/hop_dong_v47.md, có Ghi chú v46 + v47
+  ✗ A2 kiểm khớp GET /quan đòi đủ 6 ô hộ kinh doanh v47  — ["ten","dia_chi","dien_thoai","zalo","email","ban_do"]
+  ✗ A2 kiểm khớp GET /toi/truoc-khi-xoa đòi `qua_hien_vat_cho_nhan` v46  — ["so_du_vi","qua_chao_mung","diem","voucher_chua_dung","the.hang_ten","the.het_han","goi_tra_truoc_con","don_dang_lam","chan"]
+  ✗ A3 ngày cấp "2024-03-05" hiện nguyên văn (không đổi thành 05/03/2024)  — 05/03/2024
+4 đạt · 4 hỏng
+
+cong_cu/thu_KHPHAPLY1.js:
+  ✗ A2 ngày cấp hiện NGUYÊN VĂN chữ quán gõ (hợp đồng v47 — KH-HD-47 bỏ ngayVn)
+4 đạt · 1 hỏng
+
+Sau khi vá: thu_KHHD47 8 đạt · 0 hỏng · thu_KHPHAPLY1 5 đạt · 0 hỏng (KHONG_TRINH_DUYET=1).
+
+Ghi chú A11: thu_KHHD45 (chỉ nới A1/A7 cho hợp đồng ≥ v45) và thu_KHIOSWEB5 (thêm tuyến vetqd — đỏ trên gốc CHỈ khi có trình duyệt: 348/1) là bài CŨ sửa theo, không phải bài chứng minh lỗi.
+SỐ CA thu_KHHD47: 8
+SỐ CA thu_KHPHAPLY1: 5
+SỐ CA thu_KHHD45: 9
+SỐ CA thu_KHIOSWEB5: 31
