@@ -28,7 +28,7 @@ const BAN_DO = 'https://maps.app.goo.gl/TqdThu9';
 (async () => {
   console.log('Phần 1 — hợp đồng, hàm thuần, nguồn, danh mục');
   const hd = docTho('thiet_ke/HOP_DONG_API_KH.md');
-  k('A1 thiet_ke/HOP_DONG_API_KH.md là v45, đúng từng byte bản chép viec/KH-HD-45/hop_dong_v45.md', /^PHIEN_BAN: 45$/m.test(hd) && hd === docTho('viec/KH-HD-45/hop_dong_v45.md') && /Ghi chú v45/.test(hd));
+  k('A1 bản chép v45 còn nguyên; thiet_ke/HOP_DONG_API_KH.md từ v45 trở lên và còn "Ghi chú v45" (KH-HD-47 chép v47)', /^PHIEN_BAN: 45$/m.test(docTho('viec/KH-HD-45/hop_dong_v45.md')) && Number((/^PHIEN_BAN: (\d+)$/m.exec(hd) || [])[1]) >= 45 && /Ghi chú v45/.test(hd));
   const LH = await nap('src/noiDung/lienHe.js');
   const L = LH.linkChiDuong || (() => 'thiếu');
   const dung = ['https://maps.app.goo.gl/abc', 'https://maps.google.com/?q=1', 'https://goo.gl/maps/xyz', 'https://www.google.com/maps/place/x', 'https://google.com/maps?q=y'];
@@ -45,7 +45,7 @@ const BAN_DO = 'https://maps.app.goo.gl/TqdThu9';
   const DM = await nap('src/noiDung/nd/index.js');
   const muc = (x) => (DM.DANH_MUC || []).find((m) => m.khoa === x) || {};
   k('A6 danh mục: ht.chiDuong "Chỉ đường ›" (Hỗ trợ, sửa được); ht.pos chỉ đường POS › Cài đặt › Thông tin quán', muc('ht.chiDuong').macDinh === 'Chỉ đường ›' && muc('ht.chiDuong').man === 'Hỗ trợ' && /^POS › Cài đặt › Thông tin quán/.test(muc('ht.pos').chiDuong || ''), J([muc('ht.chiDuong'), muc('ht.pos').chiDuong]));
-  k('A7 canTuPos: GET /quan có trường ban_do', /cua: 'GET \/quan', token: false, truong: \['ten', 'dia_chi', 'dien_thoai', 'zalo', 'email', 'ban_do'\]/.test(docTho('src/kiemKhop/canTuPos.js')));
+  k('A7 canTuPos: GET /quan có trường ban_do (v47 thêm 6 ô sau nó)', /cua: 'GET \/quan', token: false, truong: \['ten', 'dia_chi', 'dien_thoai', 'zalo', 'email', 'ban_do'[\],]/.test(docTho('src/kiemKhop/canTuPos.js')));
 
   console.log('Phần 2 — App thật trong Chromium');
   if (process.env.KHONG_TRINH_DUYET === '1') console.log('  BỎ QUA: KHONG_TRINH_DUYET=1 — các ca trong trình duyệt không chạy ở đây');

@@ -13,6 +13,7 @@ const k = (ten, dung, them = '') => {
 };
 const nap = async (f) => { try { return await import(pathToFileURL(path.join(GOC, f)).href); } catch (e) { return { loiNap: String(e && e.message).split('\n')[0] }; } };
 const J = (x) => JSON.stringify(x);
+const docTho = (f) => { try { return fs.readFileSync(path.join(GOC, f), 'utf8'); } catch { return ''; } };
 let PG = null;
 try { PG = require(path.join(GOC, 'viec/KH-THU-TONG-1/pos_gia.js')); } catch { /* thiếu POS giả */ }
 const LINK = 'https://online.gov.vn/Home/WebDetails/123456';
@@ -23,7 +24,7 @@ const LINK = 'https://online.gov.vn/Home/WebDetails/123456';
   const b = L.linkBct || (() => 'thiếu');
   k('A1 linkBct: nhận link online.gov.vn (http → https, có / không www)', b(LINK) === LINK && b('http://online.gov.vn/Home/WebDetails/9') === 'https://online.gov.vn/Home/WebDetails/9' && b('http://www.online.gov.vn/x.png') === 'https://www.online.gov.vn/x.png', L.loiNap);
   k('A1 linkBct: chặn mọi nơi khác (giả mạo / javascript: / trống / quá dài)', ['https://online.gov.vn.evil.com/x', 'https://evil.com/online.gov.vn', 'javascript:alert(1)', '', '   ', null, 'https://online.gov.vn/' + 'a'.repeat(300)].every((x) => b(x) === ''));
-  k('A2 ngày cấp YYYY-MM-DD → DD/MM/YYYY; dạng khác giữ nguyên', L.ngayVn && L.ngayVn('2026-10-01') === '01/10/2026' && L.ngayVn('01/10/2026') === '01/10/2026' && L.ngayVn(null) === '');
+  k('A2 ngày cấp hiện NGUYÊN VĂN chữ quán gõ (hợp đồng v47 — KH-HD-47 bỏ ngayVn)', !('ngayVn' in L) && /get ngayCap\(\) \{ return tuPos\('ngayCapDkhkd'\); \}/.test(docTho('src/noiDung/lienHe.js')));
   const IDX = await nap('src/noiDung/nd/index.js');
   const DM = Object.fromEntries((IDX.DANH_MUC || []).map((m) => [m.khoa, m]));
   k('A3 biểu tượng BCT mặc định TRỐNG link (chưa được duyệt → không hiện); ảnh mặc định là ảnh của online.gov.vn', DM['ct.bct.link'] && DM['ct.bct.link'].macDinh === '' && b(DM['ct.bct.anh'] && DM['ct.bct.anh'].macDinh) !== '');

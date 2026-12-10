@@ -24,7 +24,7 @@ export function dongSeMat(dl) {
   if (dl.qua_chao_mung && typeof dl.qua_chao_mung === 'object') d.push(['xtk.mat.quaChao', { so: dinhDangGia(dl.qua_chao_mung.so_tien) }]);
   if (duong(dl.diem)) d.push(['xtk.mat.diem', { so: dinhDangSo(dl.diem) }]);
   if (duong(dl.voucher_chua_dung)) d.push(['xtk.mat.voucher', { so: dinhDangSo(dl.voucher_chua_dung) }]);
-  if (duong(dl.qua_hien_vat_cho_nhan)) d.push(['xtk.mat.quaDoi', { so: dinhDangSo(dl.qua_hien_vat_cho_nhan) }]); // XOA-TB-1 (POS, hợp đồng sắp tăng bản): quà đổi điểm chưa nhận; POS cũ chưa có trường → bỏ qua
+  if (duong(dl.qua_hien_vat_cho_nhan)) d.push(['xtk.mat.quaDoi', { so: dinhDangSo(dl.qua_hien_vat_cho_nhan) }]); // XOA-TB-1 (hợp đồng v46): quà đổi điểm chờ nhận; POS cũ chưa có trường → bỏ qua
   const the = dl.the;
   if (the && typeof the === 'object' && the.hang_ten) d.push(the.het_han ? ['xtk.mat.theHan', { hang: the.hang_ten, het: dinhDangNgay(String(the.het_han).slice(0, 10)) }] : ['xtk.mat.the', { hang: the.hang_ten }]);
   for (const g of Array.isArray(dl.goi_tra_truoc_con) ? dl.goi_tra_truoc_con : []) if (g && g.ten && duong(g.con_lai)) d.push(['xtk.mat.goi', { ten: g.ten, so: dinhDangSo(g.con_lai) }]);
