@@ -79,6 +79,7 @@ async function trinhDuyet(pw) {
 
   await may('mac-dinh', {}, async (t) => {
     await t.goto(URL0 + '/menu'); await t.locator('#catalog .cat-tiles').waitFor();
+    k('B0 khách thường không thấy nhãn "Kiểu Menu" của Chế độ sửa', !(await t.locator('.cms-chi').isVisible()));
     k('B1 mặc định (chưa bật ở /admin): Menu hiện tại — có ô nhóm + ô tìm, không nút chọn nhóm', (await t.locator('#catalog .hl-chon').count()) === 0 && (await t.locator('#catalog > .trong-man > .search-box').count()) === 1);
   });
 
@@ -88,8 +89,12 @@ async function trinhDuyet(pw) {
     k('B2 Highlands: không ô nhóm / ô tìm cũ; nút chọn nhóm ghi nhóm ĐẦU của thứ tự (Bán chạy)', (await t.locator('#catalog .cat-tiles').count()) === 0 && (await t.locator('#catalog .hl-chon-ten').textContent()) === 'Bán chạy');
     const ten = await t.locator('#catGrid .prod-name').allTextContents();
     k('B2 nhóm Bán chạy: đúng món chủ quán chọn, đúng thứ tự (home.banChay)', J(ten) === J(['Trà Lục Bảo', 'Trà Phổ Nhĩ Táo Đỏ']), J(ten));
+    k('B3b nút + tròn trên ảnh mỗi thẻ món còn hàng; chạm → mở Trang món (chọn ghi chú, topping, số lượng)', (await t.locator('#catGrid .prod-card .hl-cong').count()) === 2);
     k('B3 nhãn nhu cầu ở góc ảnh (Trà Lục Bảo → Ngủ ngon), không còn dòng nhãn nhu cầu dưới giá', /Ngủ ngon/.test(await t.locator('#catGrid .prod-card').first().locator('.prod-img .hl-nhan-anh').textContent()) && (await t.locator('#catGrid .prod-body .prod-tags .pill').count()) === 0);
     await anh(t, 'hl_390_mo');
+    await t.locator('#catGrid .prod-card .hl-cong').first().click();
+    k('B3b chạm + → Trang món của món đó', await doi(t, async () => /^\/mon\//.test(url(t))), url(t));
+    await t.goBack(); await t.locator('#catalog .hl-chon').waitFor();
     await t.locator('#catalog .hl-chon').click();
     await t.locator('.hl-tam').waitFor();
     const nhom = await t.locator('.hl-tam .hl-o').allTextContents();
@@ -136,9 +141,9 @@ async function trinhDuyet(pw) {
     await t.locator('#qt-bang button', { hasText: 'Bật Chế độ sửa' }).click();
     await t.locator('.cms-bar').waitFor();
     await t.goto(URL0 + '/menu'); await t.locator('.cms-bar').waitFor(); await t.locator('#catalog .cat-tiles').waitFor();
-    await t.locator('.cms-bar button', { hasText: 'Chữ của màn này' }).click(); await t.locator('#sheetCms .cs-tim').waitFor();
-    await t.locator('#sheetCms .cs-tim').fill('kiểu menu');
-    await t.locator('#sheetCms [data-chu-man="menu.kieuHL"]').click();
+    k('C0 Chế độ sửa: đầu Menu có nhãn "Kiểu Menu: Menu hiện tại ✎" (khách không thấy) + bút ✎ riêng', await doi(t, async () => (await t.locator('.cms-chi').isVisible()) && /Kiểu Menu: Menu hiện tại/.test(await t.locator('.cms-chi').textContent()) && (await t.locator('.cms-lop .cms-pen[data-but="menu.kieuHL"]').count()) === 1));
+    await anh(t, 'admin_menu_nhan_kieu');
+    await t.locator('.cms-lop .cms-pen[data-but="menu.kieuHL"]').click();
     const bang = t.locator('[data-bang-sua="menu.kieuHL"]');
     await bang.waitFor();
     k('C1 bảng sửa "Kiểu Menu": hai thẻ Menu hiện tại / Kiểu Highlands, đang chọn Menu hiện tại', J(await bang.locator('.cs-chon button').allTextContents()) === J(['Menu hiện tại', 'Kiểu Highlands']) && (await bang.locator('.cs-chon button.on').textContent()) === 'Menu hiện tại');

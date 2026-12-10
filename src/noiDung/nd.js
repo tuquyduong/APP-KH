@@ -125,6 +125,8 @@ export function ndDs(khoa) {
   if (!nhoAnh.has(v)) nhoAnh.set(v, v.map((x) => ({ ...x, ...Object.fromEntries(tAnh.map((t) => [t, duongAnh(x[t])])) })));
   return nhoAnh.get(v);
 }
+/** Mục bật / tắt có hai thẻ chọn (`chon`, vd Kiểu Menu) → chữ của lựa chọn đang dùng; mục khác → ''. */
+export const ndChon = (khoa) => { const m = muc(khoa); return m && Array.isArray(m.chon) ? m.chon[lay(khoa) === false ? 0 : 1] : ''; };
 /** Bật / tắt khối (khoá lạ ở bản thật → hiện). */
 export const ndHien = (khoa) => lay(khoa) !== false;
 /** Thuộc tính đánh dấu chỗ sửa: { 'data-nd': khoá } (+ 'data-nd-khoa' cho mục khoá) — Chế độ sửa dựa vào đây để viền vàng / hiện 🔒. */

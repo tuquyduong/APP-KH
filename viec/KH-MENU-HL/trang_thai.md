@@ -12,9 +12,11 @@
   - Nhãn nhu cầu ĐẦU của món ở góc dưới trái ảnh (🌙 Ngủ ngon…); dòng nhãn nhu cầu dưới giá bỏ ở kiểu này (nhãn Giờ vàng giữ). POS chưa gắn nhu cầu → không nhãn.
   - Lưới món 2 cột (thẻ món sẵn có — giá hạng, mô tả, video, "Mới", hết hàng giữ nguyên).
 - Khác demo Highlands của POS (lý do): màu / phông theo demo App (K9); ô Lưới / Dòng của demo không làm (chủ quán chốt Lưới); "Bán chạy" lấy danh sách /admin có sẵn.
+- Bổ sung 10.12 15:20 (chủ quán): (a) nhãn "Kiểu Menu: … ✎" ở đầu Menu CHỈ khi đang Chế độ sửa (`.cms-chi`, khoá `menu.kieuHL.chi` + `ndChon` trong nd.js) — chạm ✎ mở thẳng
+  mục Kiểu Menu, không phải tìm; (b) nút + tròn trên ảnh mỗi thẻ món (như demo Highlands) — chạm mở Trang món để chọn ghi chú / topping / số lượng rồi Thêm vào giỏ (khoá `menu.hl.them`).
 - Mục mới (tới được ở /admin › Đi tới màn Menu › Chữ của màn này / Tìm chữ — nhóm "Menu"): `menu.kieuHL`, `menu.hl.thuTu`, `menu.hl.banChay`, `menu.hl.uuDai`, `menu.hl.moi`,
   `menu.hl.chon`, `menu.hl.tam`, `menu.hl.phanNhom`, `menu.hl.phanNhuCau`, `menu.hl.tim`, `menu.hl.huy`, `menu.hl.goiY.t`, `menu.hl.goiY`. Nhu cầu: khoá 🔒 `home.need` (POS).
-- Kiểm (Chromium, máy chat): thu_KHMENUHL 37/0 (360 · 390 · 430 · 1440 + /admin đổi kiểu → Cập nhật toàn bộ) · KHMENUDEU1 115/0 · KHNHUCAU2 109/0 · KHTHEMON1 32/0 · KHGD1 211/0 ·
+- Kiểm (Chromium, máy chat): thu_KHMENUHL 41/0 (360 · 390 · 430 · 1440 + /admin đổi kiểu → Cập nhật toàn bộ) · KHMENUDEU1 115/0 · KHNHUCAU2 109/0 · KHTHEMON1 32/0 · KHGD1 211/0 ·
   KHND3c 80/0 · KHADMIN1 179/0 · KHUI4 142/0 · KHNHANH1 231/0 · bộ kiểm 126/0. Bài cũ sửa: thu_KHIOSWEB4 (thêm `.hl-dinh` sticky), thu_KHTHEMON1 (MonO nhanAnh).
 - Thử tay (chủ quán): (1) /admin › Bật Chế độ sửa › Menu › "Chữ của màn này" › gõ "kiểu menu" › chạm "Kiểu Highlands" › Lưu › Xem lại › Cập nhật toàn bộ ·
   (2) điện thoại mở Menu: bấm nút nhóm → chọn nhóm / nhu cầu; bấm 🔍 → chạm gợi ý · (3) muốn về Menu cũ: làm lại (1) chọn "Menu hiện tại".

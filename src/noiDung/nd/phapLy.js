@@ -9,7 +9,7 @@ const c = chu(CT), v = chu(VE), kc = khoa(CT);
 export const PHAP_LY = [
   // ── Chân trang (mọi trang web) ──
   { khoa: 'hien.ct', man: CT, ten: 'Hiện khối: chân trang web (luật TMĐT bắt buộc có thông tin người bán — chỉ tắt khi thật cần)', loai: 'battat', macDinh: true },
-  c('ct.moTa', 'Tầng trên: câu dưới tên quán', 'Trà thảo mộc theo thể trạng — {khauHieu}', { bien: ['khauHieu'] }),
+  c('ct.moTa', 'Tầng trên: câu dưới tên quán (chủ quán 10.12: chỉ khẩu hiệu)', '{khauHieu}', { bien: ['khauHieu'] }),
   c('ct.appStore', 'Tầng trên: nút tải App (hiện khi có link App Store ở mục Cài App)', 'Tải App trên App Store'),
   c('ct.zalo', 'Tầng trên: nút Zalo (hiện khi POS có Zalo)', 'Zalo'),
   c('ct.banQuyen', 'Dòng cuối: bản quyền (tên hộ kinh doanh lấy từ POS)', '© 2026 {ten}', { bien: ['ten'] }),
@@ -46,7 +46,16 @@ export const PHAP_LY = [
   // ── Trang "Về Tứ Quý Đường & chính sách" (Tài khoản) ──
   v('ve.tieuDe', 'Tên màn (và dòng ở Tài khoản)', 'Về Tứ Quý Đường & chính sách'),
   v('ve.phu', 'Tài khoản: dòng phụ dưới "Về Tứ Quý Đường & chính sách"', 'Thông tin quán và các chính sách'),
-  v('ve.goi', 'Nút Gọi', 'Gọi'),
-  v('ve.zalo', 'Nút Nhắn Zalo', 'Nhắn Zalo'),
-  v('ve.chiDuong', 'Nút Chỉ đường', 'Chỉ đường'),
+  v('ve.goi', 'Dòng Gọi điện (dưới là số của POS)', 'Gọi điện'),
+  v('ve.zalo', 'Dòng Nhắn Zalo', 'Nhắn Zalo'),
+  v('ve.email', 'Dòng Email', 'Email'),
+  v('ve.chiDuong', 'Dòng Chỉ đường (dưới là địa chỉ, mở Google Maps)', 'Chỉ đường'),
+  v('ve.gio', 'Dòng Giờ mở cửa', 'Giờ mở cửa'),
+  v('ve.gio.phu', 'Dòng Giờ mở cửa: giờ hôm nay (giờ lấy từ POS)', 'Hôm nay {mo} – {dong}', { bien: ['mo', 'dong'] }),
+  v('ve.hkd.ten', 'Hộ kinh doanh: nhãn tên', 'Tên hộ kinh doanh'),
+  v('ve.hkd.diaChi', 'Hộ kinh doanh: nhãn địa chỉ', 'Địa chỉ'),
+  v('ve.hkd.dk', 'Hộ kinh doanh: nhãn giấy chứng nhận', 'Giấy chứng nhận đăng ký hộ kinh doanh'),
+  v('ve.hkd.cap', 'Hộ kinh doanh: nơi cấp, ngày cấp (nối sau số)', ' · {noi} cấp ngày {ngay}', { bien: ['noi', 'ngay'] }),
+  v('ve.hkd.mst', 'Hộ kinh doanh: nhãn mã số thuế', 'Mã số thuế'),
+  v('ve.hkd.daiDien', 'Hộ kinh doanh: nhãn người đại diện', 'Người đại diện'),
 ];

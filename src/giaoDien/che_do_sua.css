@@ -75,3 +75,6 @@
 .qt-khung{ padding:18px 16px 40px; display:grid; gap:10px; align-content:start; }
 .qt-khung h1{ font-size:20px; color:var(--pink-deep); }
 .qt-khung .cs-hi{ cursor:pointer; }
+/* KH-MENU-HL: nhãn "Kiểu Menu" ở đầu Menu — chỉ hiện khi đang ở Chế độ sửa (chạm ✎ của nó mở mục Kiểu Menu) */
+.cms-chi{ display:none; }
+.cms-on .cms-chi{ display:inline-flex; align-items:center; margin:0 0 10px; padding:6px 12px; border:1.5px dashed var(--golden); border-radius:99px; background:var(--white); color:var(--ink); font-size:13px; font-weight:700; }

@@ -10,7 +10,7 @@ import { Ico, IcoVe, En, Med, DenLong } from '../components/BieuTuong.jsx';
 import GvDem from '../components/GvDem.jsx';
 import { dungGia } from '../heThong.js';
 import Chu from '../components/Chu.jsx';
-import { nd, ndPhan, ndDau, ndHien, ndDs } from '../noiDung/nd.js';
+import { nd, ndPhan, ndDau, ndHien, ndDs, ndChon } from '../noiDung/nd.js';
 import { hangMenuThe, giaCot } from '../giaHang.js';
 import { TheHoiVienChung } from '../components/TheHoiVien.jsx';
 import { cuaGoiNap } from '../duLieuKhach.js';
@@ -129,6 +129,8 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonNhuCau, 
         <div className="hl-nut-dau">{hl && <button type="button" className="qr-header-btn hl-tim-nut" aria-label={nd('menu.hl.tim')} {...ndDau('menu.hl.tim')} onClick={() => datTim(true)}><Ico ten="search" s={20} /></button>}<NutQR moQR={moQR} /></div>
       </div>
       )}
+      {/* Chế độ sửa (/admin): nhãn chỉ hiện khi đang sửa — chạm ✎ mở mục "Kiểu Menu" (khách không thấy) */}
+      <div className="cms-chi" {...ndDau('menu.kieuHL')}>{nd('menu.kieuHL.chi', { kieu: ndChon('menu.kieuHL') })}</div>
       <div className={`active-filter-bar${nhuCau ? ' show' : ''}`}>
         <span {...ndDau('menu.dangLoc')}>{ndPhan('menu.dangLoc', { nhuCau: nhanNhuCau })}</span>
         <span className="x" role="button" tabIndex={0} onClick={boNhuCau} onKeyDown={(e) => { if (e.key === 'Enter') boNhuCau(); }} {...ndDau('menu.xoaLoc')}>{nd('menu.xoaLoc')} <Ico ten="close" s={12} /></span>

@@ -26,6 +26,19 @@ function dungGioHomNay() {
   return gh && gh.hom_nay && typeof gh.hom_nay.mo === 'string' && typeof gh.hom_nay.dong === 'string' ? gh.hom_nay : null;
 }
 
+/** Các dòng Chính sách (khoá chữ + việc khi chạm): Điều kiện giao dịch chung chưa đăng → chỉ Chính sách riêng tư. Dùng chung chân trang + trang Về Tứ Quý Đường. */
+export const dsChinhSach = (mo) => [
+  ...(DIEU_KIEN ? CS_DIEU_KIEN.slice(0, 4).map((k) => ({ khoa: k, chon: () => mo(DIEU_KIEN) })) : []),
+  { khoa: 'pl.cs.riengTu', chon: () => mo('chinhsach') },
+  ...(DIEU_KIEN ? [{ khoa: 'pl.cs.khieuNai', chon: () => mo(DIEU_KIEN) }] : []),
+];
+/** Các dòng Hỗ trợ khách hàng: Tra cứu đơn · Góp ý & khiếu nại (khi quán có cách liên hệ). */
+export const dsHoTro = (mo) => [
+  { khoa: 'pl.ht.don', chon: () => mo('donhang'), bt: 'package' },
+  ...(coLienHe(LIEN_HE) ? [{ khoa: 'pl.ht.gopY', chon: () => mo('hotro'), bt: 'chat' }] : []),
+];
+export { dungGioHomNay };
+
 /** Bốn nhóm → [{ id, t: khoá tiêu đề, dong: [phần tử] }]; nhóm không còn dòng nào bị bỏ. `mo(trang)` mở một trang của App. */
 export function dungNhomPhapLy(mo) {
   dungQuan();
@@ -55,15 +68,8 @@ export function dungNhomPhapLy(mo) {
     gio && dong('pl.lh.gio', { mo: <span key="mo" {...pos}>{gio.mo}</span>, dong: <span key="dong" {...pos}>{gio.dong}</span> }),
     banDo && <a key="bd" className="pl-l" href={banDo} {...ngoai} {...ndDau('pl.lh.chiDuong')}>{nd('pl.lh.chiDuong')}</a>,
   ];
-  const cs = [
-    ...(DIEU_KIEN ? CS_DIEU_KIEN.slice(0, 4).map((k) => link(k, () => mo(DIEU_KIEN))) : []),
-    link('pl.cs.riengTu', () => mo('chinhsach')),
-    ...(DIEU_KIEN ? [link('pl.cs.khieuNai', () => mo(DIEU_KIEN))] : []),
-  ];
-  const ht = [
-    link('pl.ht.don', () => mo('donhang')),
-    coLienHe(LIEN_HE) && link('pl.ht.gopY', () => mo('hotro')),
-  ];
+  const cs = dsChinhSach(mo).map((x) => link(x.khoa, x.chon));
+  const ht = dsHoTro(mo).map((x) => link(x.khoa, x.chon));
   return [['hkd', 'pl.hkd.t', hkd], ['lh', 'pl.lh.t', lh], ['cs', 'pl.cs.t', cs], ['ht', 'pl.ht.t', ht]]
     .map(([id, t, ds]) => ({ id, t, dong: ds.filter(Boolean) }))
     .filter((g) => g.dong.length);

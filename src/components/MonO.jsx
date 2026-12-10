@@ -77,6 +77,7 @@ export default function MonO({ mon, chon, hang, moTa = false, nhanAnh = false })
         {laMonMoi(mon) && <span className="prod-tag moi" {...ndDau('mon.moi')}>{nd('mon.moi')}</span>}
         {nhanAnh && !het && <NhanGocAnh mon={mon} />}
         {het && <div className="stock-out" {...ndDau('mon.hetHang')}>{nd('mon.hetHang')}</div>}
+        {nhanAnh && !het && <button type="button" className="hl-cong" aria-label={nd('menu.hl.them', { ten: mon.ten })} {...ndDau('menu.hl.them')} onClick={(e) => { e.stopPropagation(); chon(mon); }} onKeyDown={(e) => e.stopPropagation()}>+</button>}
         {maVideo && <button type="button" className="v-card" aria-label={nd('video.theMon')} {...ndDau('video.theMon')} onClick={(e) => { e.stopPropagation(); datXem(true); }} onKeyDown={(e) => e.stopPropagation()}>▶</button>}
       </div>
       <div className="prod-body">

@@ -401,7 +401,7 @@ async function trinhDuyet(pw) {
     k('B1 Tài khoản: "Đăng xuất" rồi chữ nhỏ nhạt "Xoá tài khoản" ngay dưới; dòng Chính sách nằm trước Đăng xuất', /menu-item:Về Tứ Quý Đường & chính sách[^|]*\|acc-out:Đăng xuất\|xtk-lien:Xoá tài khoản$/.test(t1.slice(-3).join('|')) && parseFloat(await kieu(t, '#account .xtk-lien', 'fontSize')) <= 13, t1.join('|'));
     await hang.click();
     k('A4 bấm → trang Về Tứ Quý Đường (KH-PHAP-LY-1)', await doi(t, async () => url(t) === '/ve-tu-quy-duong'), url(t));
-    await t.locator('#vetqd .pl-l', { hasText: 'Chính sách riêng tư' }).click();
+    await t.locator('#vetqd .ve-dong', { hasText: 'Chính sách riêng tư' }).click();
     k('A4 bấm Chính sách riêng tư → trang chính sách (có thanh tab, đủ chữ)', await doi(t, async () => url(t) === '/chinh-sach-rieng-tu') && (await doi(t, async () => (await dem(t, '#chinhsach h2')) === 12)));
     await t.locator('#chinhsach .back-btn').click();
     k('A4 nút lùi từ trang chính sách → về trang Về Tứ Quý Đường', await doi(t, async () => url(t) === '/ve-tu-quy-duong'), url(t));
