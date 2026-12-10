@@ -23,3 +23,15 @@
 SỐ CA cong_cu/thu_KHMENUHL.js: 11
 SỐ CA cong_cu/thu_KHIOSWEB4.js: 18
 SỐ CA cong_cu/thu_KHTHEMON1.js: 6
+
+## Soát độc lập (agent riêng, 10.12 ~16:30, phạm vi 0db9509..a9704fc: KH-THE-ANH-2, KH-PHAP-LY-1, KH-MENU-HL, KH-XOA-TB) — KHÔNG ĐẠT → đã sửa (commit kế tiếp)
+- Lỗi: nhu cầu chạm từ Trang chủ khi bật Highlands chỉ lọc trong nhóm đầu → SỬA (nhuCau + /menu trống → Tất cả; ca B6b).
+- Lỗi: "Nhiều ưu đãi nhất" khớp thứ tự theo tên → đổi tên ở /admin là mất nhóm → SỬA (mã nhóm = tên mặc định bỏ dấu `nhieu-uu-dai-nhat`; ca B8b).
+- Lỗi: khungThe chỉ phủ theo bề ngang (thẻ dẹt lộ nền đáy) → SỬA (phủ theo chiều thiếu hơn; ca A3b).
+- Thiếu phieu.md / doi_chieu_demo.md (3 việc giao diện) → ĐÃ VIẾT BÙ. Kết quả cổng: dòng dưới.
+- Nhỏ: /ve-tu-quy-duong mở thẳng chưa đăng nhập bấm lùi → /dangnhap → SỬA (bỏ `cha`, như trang chính sách). Câu "không hoàn lại" hiện cả khi không còn gì → SỬA (`xtk.mat.cuoiRong`).
+  Nhãn nhu cầu đè ▶ ở 360 → SỬA (max-width chừa chỗ). Chỉ đường chân trang khác trang Về / Hỗ trợ → SỬA (cùng `banDo || linkBanDo(địa chỉ)`).
+- Nghi ngờ CORS ảnh POS (canvas): đã kiểm trên tuquyduong.com thật 10.12 sau khi gộp — kiểu cắt áp đúng cả 3 thẻ (inset −23,469cqw…) → POS có trả CORS; nếu sau này mất thì App quay về cover (không vỡ).
+- Nghi ngờ App iPhone khách chưa đăng nhập không tới được thông tin người bán → SỬA: Trang chủ (chỉ trong App iPhone) có dòng "Về Tứ Quý Đường & chính sách ›".
+- Ghi nhận, chưa đổi: chính sách bản 3 nằm sẵn trong gói (chưa hiện, bật tối 11.12); "Nhiều ưu đãi nhất" gần như mọi món có giá hạng (hỏi chủ quán); 5 mục Điều kiện giao dịch chung chưa hiện (chờ tài liệu); năm 2026 trong "© 2026" sửa được ở /admin.
+- Kiểm lại sau sửa (Chromium): KHMENUHL 44/0 · KHTHEANH2 26/0 · KHPHAPLY1 13/0 · KHIOSWEB2 318/0 · KHMUA1b 261/0 · KHUI4 142/0 · KHSUATONG3 31/0 · KHLINK1 97/0 · bộ kiểm 127/0.

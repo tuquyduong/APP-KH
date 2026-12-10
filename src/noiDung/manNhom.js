@@ -11,7 +11,7 @@ const THE = ['Thẻ hội viên (khối thẻ dùng chung)'];
 
 /** Tên tuyến (`trang` của DS_MAN) → các nhóm danh mục màn đó dùng. */
 export const NHOM_THEO_TRANG = {
-  trangchu: ['Trang chủ', 'Gợi ý món', 'Kế hoạch › Ngày lễ và tiết khí', 'Cài App', 'Bảng Quà chào mừng'],
+  trangchu: ['Trang chủ', 'Về Tứ Quý Đường & chính sách', 'Gợi ý món', 'Kế hoạch › Ngày lễ và tiết khí', 'Cài App', 'Bảng Quà chào mừng'],
   menu: ['Menu', 'Trang chủ', 'Ví của tôi', 'Bảng chọn gói nạp'],
   mon: ['Trang món', 'Menu', 'Trang chủ'],
   giohang: ['Giỏ hàng', 'Thanh toán', 'Ưu đãi', 'Quà chào mừng ở đơn'],

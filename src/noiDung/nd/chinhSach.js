@@ -31,6 +31,7 @@ export const CHINH_SACH = [
   cX('xtk.mat.theHan', 'Xoá tài khoản: dòng thẻ hạng còn hạn', 'Thẻ hạng {hang} (còn hạn đến {het})', { bien: ['hang', 'het'] }),
   cX('xtk.mat.goi', 'Xoá tài khoản: dòng gói trả trước còn', '{ten} · còn {so} lượt', { bien: ['ten', 'so'] }),
   cX('xtk.mat.khongCo', 'Xoá tài khoản: câu khi không còn gì để mất', 'Tài khoản không còn số dư, điểm, quà hay gói nào.'),
+  dX('xtk.mat.cuoiRong', 'Xoá tài khoản: câu cố định dưới khối khi không còn gì để mất', 'Đơn và hoá đơn cũ được giữ ở dạng không còn nhận ra bạn. Thao tác này không hoàn tác được.'),
   dX('xtk.mat.cuoi', 'Xoá tài khoản: câu cố định dưới khối', 'Số dư và quyền lợi trên không được hoàn lại — bạn nên dùng hết trước khi xoá. Đơn và hoá đơn cũ được giữ ở dạng không còn nhận ra bạn. Thao tác này không hoàn tác được.'),
   dX('xtk.chan.CON_DON_DANG_LAM', 'Xoá tài khoản: lý do chưa xoá được — còn đơn đang làm', 'Bạn còn đơn đang làm. Hãy chờ đơn xong rồi quay lại xoá tài khoản.'),
   dX('xtk.chan.TK_GIA_DINH', 'Xoá tài khoản: lý do chưa xoá được — đang dùng ví gia đình', 'Tài khoản đang dùng ví gia đình. Nhờ quầy gỡ ví gia đình trước rồi quay lại xoá tài khoản.'),

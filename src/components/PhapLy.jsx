@@ -2,8 +2,8 @@
 // cho chân trang web (`ChanTrang`, mọi trang, mọi cỡ màn; không hiện trong App iPhone) và trang "Về Tứ Quý Đường & chính sách" (pages/VeTuQuyDuong.jsx).
 // Số liệu (hộ kinh doanh, điện thoại, email, Zalo, địa chỉ, link bản đồ, giờ) lấy từ POS (`/quan`, `/gio-hoat-dong`) — trường nào trống thì ẨN dòng đó, không hiện "……".
 import { useState } from 'react';
-import { HKD, LIEN_HE, dungQuan } from '../noiDung/lienHe.js';
-import { linkZalo } from '../dinhDang.js';
+import { HKD, LIEN_HE, dungQuan, linkBct } from '../noiDung/lienHe.js';
+import { linkZalo, linkBanDo } from '../dinhDang.js';
 import { duongAppStore } from '../caiApp.js';
 import { dungKho } from '../kho.js';
 import { khoGioHoatDong } from '../gioHoatDong.js';
@@ -66,7 +66,7 @@ export function dungNhomPhapLy(mo) {
     email && <a key="em" className="pl-d" href={`mailto:${email}`} {...ndDau('pl.lh.email')}>{ndPhan('pl.lh.email', { x: gt(email) })}</a>,
     zalo && <a key="za" className="pl-d" href={zalo.href} {...ngoai} {...ndDau('pl.lh.zalo')}>{ndPhan('pl.lh.zalo', { x: gt(zalo.chu) })}</a>,
     gio && dong('pl.lh.gio', { mo: <span key="mo" {...pos}>{gio.mo}</span>, dong: <span key="dong" {...pos}>{gio.dong}</span> }),
-    banDo && <a key="bd" className="pl-l" href={banDo} {...ngoai} {...ndDau('pl.lh.chiDuong')}>{nd('pl.lh.chiDuong')}</a>,
+    (banDo || diaChi) && <a key="bd" className="pl-l" href={banDo || linkBanDo(diaChi)} {...ngoai} {...ndDau('pl.lh.chiDuong')}>{nd('pl.lh.chiDuong')}</a>,
   ];
   const cs = dsChinhSach(mo).map((x) => link(x.khoa, x.chon));
   const ht = dsHoTro(mo).map((x) => link(x.khoa, x.chon));
@@ -88,13 +88,19 @@ function Gap({ g }) {
   );
 }
 
+/** Biểu tượng "Đã thông báo Bộ Công Thương" — đúng như đoạn mã online.gov.vn cấp: ảnh của cổng, bấm mở trang xác nhận của cổng. Chưa dán link (chưa được duyệt) → không hiện gì. */
+export function NhanBct() {
+  const link = linkBct(nd('ct.bct.link')), anh = linkBct(nd('ct.bct.anh'));
+  if (!link || !anh) return null;
+  return <a className="nhan-bct" href={link} {...ngoai} {...ndDau('ct.bct.link')}><img src={anh} alt={nd('ct.bct.chu')} title={nd('ct.bct.chu')} loading="lazy" {...ndDau('ct.bct.anh')} /></a>;
+}
+
 /** Chân trang web 3 tầng. `mo(trang)` mở một trang của App. Ẩn khi tắt `hien.ct`. */
 export function ChanTrang({ mo }) {
   const nhom = dungNhomPhapLy(mo);
   const pos = ndDau('ct.pos');
   const appStore = duongAppStore(nd('cai.appStore'));
   const zalo = linkZalo(LIEN_HE.zalo);
-  const bct = nd('ct.bct.link').trim();
   if (!ndHien('hien.ct')) return null;
   const duoi = [
     HKD.ten && <span key="bq" {...ndDau('ct.banQuyen')}>{ndPhan('ct.banQuyen', { ten: <span key="t" {...pos}>{HKD.ten}</span> })}</span>,
@@ -118,11 +124,11 @@ export function ChanTrang({ mo }) {
         </div>
       </div>
       <div className="ctw-giua"><div className="ctw-tr">{nhom.map((g) => <Gap key={g.id} g={g} />)}</div></div>
-      {(duoi.length > 0 || bct) && (
+      {(duoi.length > 0 || linkBct(nd('ct.bct.link'))) && (
         <div className="ctw-duoi">
           <div className="ctw-tr">
             <span className="ctw-bq">{duoi.flatMap((x, i) => (i ? [<span key={`c${i}`} aria-hidden="true"> · </span>, x] : [x]))}</span>
-            {bct && <a className="ctw-bct" href={bct} {...ngoai} {...ndDau('ct.bct.link')}>{nd('ct.bct.chu')}</a>}
+            <NhanBct />
           </div>
         </div>
       )}

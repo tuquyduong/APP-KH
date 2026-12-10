@@ -25,7 +25,8 @@
 .pl-ten{ font-weight:700; color:#fff; }
 .pl-l{ all:unset; display:block; cursor:pointer; color:rgba(255,255,255,.82); text-decoration:underline; text-underline-offset:3px; margin:4px 0; overflow-wrap:anywhere; }
 .ctw-duoi .ctw-tr{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding-top:12px; padding-bottom:14px; color:rgba(255,255,255,.6); font-size:12px; }
-.ctw-bct{ color:rgba(255,255,255,.8); font-weight:700; }
+.nhan-bct{ display:inline-block; line-height:0; }
+.nhan-bct img{ height:44px; width:auto; display:block; } /* cỡ như đoạn mã online.gov.vn (ảnh ~ 125×47) */
 
 @media (min-width:1024px){
   .mr-tren ~ .screens .ctw{ padding-bottom:0; } /* thanh tab dưới ẩn khi có thanh trên; tắt hien.mr.tren → thanh tab hiện lại → giữ đệm */
@@ -53,3 +54,5 @@ a.ve-dong{ color:inherit; text-decoration:none; }
 .ve-dong .t{ min-width:0; flex:1; }
 .ve-dong .t small{ overflow-wrap:anywhere; }
 .ve-tinh{ cursor:default; }
+.ve-bct:empty{ display:none; }
+.ve-bct{ padding:10px 0 6px; }

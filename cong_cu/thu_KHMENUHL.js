@@ -23,11 +23,11 @@ try { PG = require(path.join(GOC, 'viec/KH-THU-TONG-1/pos_gia.js')); } catch { /
   console.log('Phần 1 — hàm thuần + nguồn');
   const H = await nap('src/menuHL.js');
   const x = H.xepNhomHL || (() => []);
-  const DB = [{ id: 'ban-chay', ten: 'Bán chạy', mon: [1] }, { id: 'uu-dai', ten: 'Nhiều ưu đãi nhất', mon: [1] }, { id: 'mon-moi', ten: 'Món mới', mon: [] }];
+  const DB = [{ id: 'ban-chay', ten: 'Bán chạy', mon: [1] }, { id: 'nhieu-uu-dai-nhat', ten: 'Nhiều ưu đãi nhất', mon: [1] }, { id: 'mon-moi', ten: 'Món mới', mon: [] }];
   const POS = [{ id: 'tra', ten: 'Trà Đông Y' }, { id: 'ep', ten: 'Nước ép' }, { id: 'cf', ten: 'Cà phê' }];
   const ids = (a) => a.map((o) => o.id).join(',');
-  k('A1 mặc định (Bán chạy, Nhiều ưu đãi, Món mới, *): nhóm đặc biệt rỗng bị bỏ, "*" = nhóm POS theo thứ tự POS', ids(x([{ nhom: 'Bán chạy' }, { nhom: 'Nhiều ưu đãi nhất' }, { nhom: 'Món mới' }, { nhom: '*' }], DB, POS)) === 'ban-chay,uu-dai,tra,ep,cf', H.loiNap);
-  k('A1 khớp tên không dấu / không phân biệt hoa thường; nhóm POS đặt trước "*" không lặp lại', ids(x([{ nhom: 'CA PHE' }, { nhom: 'nhieu uu dai nhat' }, { nhom: '*' }], DB, POS)) === 'cf,uu-dai,tra,ep');
+  k('A1 mặc định (Bán chạy, Nhiều ưu đãi, Món mới, *): nhóm đặc biệt rỗng bị bỏ, "*" = nhóm POS theo thứ tự POS', ids(x([{ nhom: 'Bán chạy' }, { nhom: 'Nhiều ưu đãi nhất' }, { nhom: 'Món mới' }, { nhom: '*' }], DB, POS)) === 'ban-chay,nhieu-uu-dai-nhat,tra,ep,cf', H.loiNap);
+  k('A1 khớp tên không dấu / không phân biệt hoa thường; nhóm POS đặt trước "*" không lặp lại', ids(x([{ nhom: 'CA PHE' }, { nhom: 'nhieu uu dai nhat' }, { nhom: '*' }], DB, POS)) === 'cf,nhieu-uu-dai-nhat,tra,ep');
   k('A1 bỏ dòng = ẩn nhóm (không "*" → chỉ nhóm được liệt kê); dòng lạ / trống bỏ', ids(x([{ nhom: 'Nước ép' }, { nhom: 'xyz' }, { nhom: '' }, null], DB, POS)) === 'ep');
   k('A1 danh sách hỏng → như "*" (chỉ nhóm POS)', ids(x(null, DB, POS)) === 'tra,ep,cf');
   k('A2 nhomDangXemHL: đường dẫn trống → nhóm đầu; "tat-ca" → Tất cả (""); khác → giữ', H.nhomDangXemHL && H.nhomDangXemHL('', [{ id: 'ban-chay' }]) === 'ban-chay' && H.nhomDangXemHL('tat-ca', [{ id: 'x' }]) === '' && H.nhomDangXemHL('tra', [{ id: 'x' }]) === 'tra' && H.nhomDangXemHL('', []) === '');
@@ -107,6 +107,10 @@ async function trinhDuyet(pw) {
     await t.locator('.hl-tam .hl-nhu button', { hasText: 'Ngủ ngon' }).click();
     k('B6 chạm nhu cầu → lọc trên Tất cả, thanh "Đang lọc" hiện', await doi(t, async () => url(t) === '/menu/tat-ca' && (await t.locator('#catalog .active-filter-bar.show').count()) === 1));
     await t.locator('#catalog .active-filter-bar .x').click();
+    // nhu cầu chạm từ Trang chủ (App gọi vaoTab menu + đặt nhu cầu, /menu trống) → lọc trên Tất cả như kiểu cũ (soát độc lập 10.12)
+    await t.goto(URL0 + '/trangchu'); await t.locator('.need-grid .need', { hasText: 'Ấm bụng' }).click();
+    k('B6b nhu cầu từ Trang chủ (kiểu Highlands) → nút ghi Tất cả, đủ món Ấm bụng (Trà Phổ Nhĩ + Tàu hũ Gừng)', await doi(t, async () => (await t.locator('#catalog .hl-chon-ten').textContent()) === 'Tất cả' && (await t.locator('#catGrid .prod-name').allTextContents()).length === 2), J(await t.locator('#catGrid .prod-name').allTextContents()));
+    await t.goto(URL0 + '/menu'); await t.locator('#catalog .hl-chon').waitFor();
     await t.locator('#catalog .hl-tim-nut').click();
     k('B7 🔍 → thanh tìm (ô tự focus) + gợi ý nhanh; nút chọn nhóm ẩn', await doi(t, async () => (await t.locator('.hl-tim input').evaluate((e) => e === document.activeElement)) && (await t.locator('.hl-goiy button').count()) === 4 && (await t.locator('#catalog .hl-chon').count()) === 0));
     await t.locator('.hl-goiy button', { hasText: 'phổ nhĩ' }).click();
@@ -122,6 +126,11 @@ async function trinhDuyet(pw) {
     await t.locator('#catalog .hl-chon').click(); await t.locator('.hl-tam').waitFor();
     const nhom = await t.locator('.hl-tam .hl-o').allTextContents();
     k('B8 bỏ dòng Bán chạy / Nhiều ưu đãi → hai nhóm đó ẩn', !nhom.includes('Bán chạy') && !nhom.includes('Nhiều ưu đãi nhất') && nhom[0] === 'Cà phê', J(nhom));
+  });
+
+  await may('hl-doi-ten', { nd: { 'menu.kieuHL': true, 'menu.hl.uuDai': 'Giảm giá sâu' } }, async (t) => {
+    await t.goto(URL0 + '/menu'); await t.locator('#catalog .hl-chon').waitFor();
+    k('B8b đổi tên "Nhiều ưu đãi nhất" ở /admin → nhóm vẫn đứng đúng chỗ (khớp theo mã, không theo tên)', (await t.locator('#catalog .hl-chon-ten').textContent()) === 'Giảm giá sâu');
   });
 
   for (const rong of [360, 430, 1440]) {

@@ -97,7 +97,7 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonNhuCau, 
   const oNap = coNap ? [{ id: NAP_SLUG, ten: nd('menu.nap.ten'), ve: 'wallet', khoa: 'menu.nap.ten', anh: anh.nap }] : []; // biểu tượng ví nét đơn có sẵn (IcoVe wallet — cùng chiếc ví của màn Ví); bộ En men không có ví
   const dsXep = hl ? xepNhomHL(ndDs('menu.hl.thuTu'), dacBiet, nhomCo) : [];
   const oChon = hl ? [...dsXep, ...oThe, ...oNap, { ...TAT_CA, id: MA_TAT_CA_HL, ten: nd('menu.tatCa'), anh: anh.tatCa }] : [...nhomCo, ...oThe, ...oNap, { ...TAT_CA, ten: nd('menu.tatCa'), anh: anh.tatCa }];
-  const nhomSlug = hl ? nhomDangXemHL(slugDuong, dsXep) : slugDuong; // kiểu Highlands: /menu trống → nhóm đầu; /menu/tat-ca → Tất cả
+  const nhomSlug = hl ? (nhuCau && !slugDuong ? '' : nhomDangXemHL(slugDuong, dsXep)) : slugDuong; // lọc nhu cầu (chạm từ Trang chủ) → lọc trên Tất cả như kiểu cũ // kiểu Highlands: /menu trống → nhóm đầu; /menu/tat-ca → Tất cả
   const dbXem = hl ? dacBiet.find((d) => d.id === nhomSlug) : null;
   const chonGv = coGv && nhomSlug === GV_SLUG;
   const chonThe = oThe.length > 0 && nhomSlug === THE_SLUG;

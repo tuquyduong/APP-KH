@@ -9,4 +9,5 @@
   Code gốc (chưa có khungThe.js): thu_KHTHEANH2 không nạp được hàm → hỏng hết phần A.
 - Ảnh: `so_anh/the_vang_{360,390,430}.png`.
 - Thử tay: Menu › Thẻ thành viên — thẻ Vàng / Kim Cương phủ kín khung (không còn viền kem quanh thẻ), khung −% ngang hàng logo "TỨ QUÝ ĐƯỜNG".
-SỐ CA cong_cu/thu_KHTHEANH2.js: 10
+SỐ CA cong_cu/thu_KHTHEANH2.js: 11
+- Soát độc lập + sửa: xem viec/KH-MENU-HL/trang_thai.md mục "Soát độc lập".

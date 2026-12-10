@@ -4,3 +4,4 @@
 - Câu cố định `xtk.mat.cuoi` thêm "Số dư và quyền lợi trên không được hoàn lại — bạn nên dùng hết trước khi xoá." (khớp chính sách bản 3, 8.3).
 - Kiểm: thu_KHIOSWEB2 318/0 (B2 thêm dòng quà đổi, câu mới) · bộ kiểm 126/0.
 SỐ CA cong_cu/thu_KHIOSWEB2.js: 49
+- Soát độc lập + sửa: xem viec/KH-MENU-HL/trang_thai.md mục "Soát độc lập".

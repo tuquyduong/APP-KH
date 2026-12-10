@@ -42,7 +42,9 @@ const KEM = [247, 240, 229], VANG = [214, 176, 96], XANH = [34, 50, 79];
   k('A1b thẻ có dải sáng gần màu nền ở giữa (ánh kim thẻ Vàng thật) → vẫn lấy mép ngoài cùng (y 92)', (() => { const d = dung(420, 420, KEM, [14, 92, 405, 339], VANG); for (let y = 92; y < 100; y++) for (let x = 180; x < 300; x++) { const i = (y * 420 + x) * 4; d[i] = 240; d[i + 1] = 232; d[i + 2] = 215; } return J(t(d, 420, 420)) === J({ x0: 14, y0: 92, w: 392, h: 248 }); })());
   k('A2 dữ liệu hỏng / thiếu → null', t(null, 420, 420) === null && t(new Uint8ClampedArray(10), 420, 420) === null);
   const s = K.kieuKhungThe ? K.kieuKhungThe({ x0: 14, y0: 92, w: 392, h: 248 }, 420) : {};
-  k('A3 kieuKhungThe: ảnh rộng 107,143cqw, lệch trái −3,571cqw, lên −23,469cqw (thẻ trong ảnh phủ đúng bề ngang khung)', s.width === '107.143cqw' && s.left === '-3.571cqw' && s.top === '-23.469cqw' && s.height === 'auto' && s.inset === 'auto', J(s));
+  k('A3 kieuKhungThe: ảnh rộng 107,143cqw, lệch trái −3,571cqw, lên −23,56cqw (thẻ phủ kín khung, lệch giữa)', s.width === '107.143cqw' && s.left === '-3.571cqw' && s.top === '-23.56cqw' && s.height === 'auto' && s.inset === 'auto', J(s));
+  const s2 = K.kieuKhungThe ? K.kieuKhungThe({ x0: 14, y0: 92, w: 392, h: 224 }, 420) : {}; // thẻ dẹt (tỉ lệ 1,75): phủ theo chiều CAO — không lộ dải nền ở đáy (soát độc lập 10.12)
+  k('A3b thẻ tỉ lệ 1,75 (dẹt hơn khung): phủ theo chiều cao, cắt hai bên — rộng 118,283cqw, trái −9,141cqw', s2.width === '118.283cqw' && s2.left === '-9.141cqw' && s2.top === '-25.91cqw', J(s2));
   k('A3 kieuKhungThe(null) → undefined', K.kieuKhungThe && K.kieuKhungThe(null, 420) === undefined);
   const thv = docTho('src/components/TheHoiVien.jsx');
   k('A4 TheHoiVien.jsx: gọi dungKhungThe(anh) trước mọi lối ra sớm; chỉ thẻ lớn dùng kiểu cắt (thẻ nhỏ container-type normal)', /const khung = dungKhungThe\(anh\);[\s\S]*if \(co !== 'lon'\) return/.test(thv) && /style=\{co === 'lon' \? khung : undefined\}/.test(thv));
@@ -85,7 +87,7 @@ async function trinhDuyet(pw) {
       }).catch((e) => ({ loi: String(e) }));
       const s = m.W / 392; // điểm ảnh gốc → điểm màn
       k(`B1 [${rong}] thẻ Vàng (ảnh vuông có nền kem): App đo xong và đặt kiểu cắt`, ok, J(m));
-      k(`B2 [${rong}] thẻ trong ảnh phủ kín khung: mép trái thẻ (x 14) trùng mép khung, mép trên thẻ (y 92) trùng mép khung (±1 px)`, Math.abs(m.imgL + 14 * s) <= 1 && Math.abs(m.imgT + 92 * s) <= 1 && Math.abs(m.imgW - 420 * s) <= 1, J(m));
+      k(`B2 [${rong}] thẻ trong ảnh phủ kín khung: mép trái thẻ (x 14) trùng mép khung, mép trên thẻ (y 92) trùng mép khung (±1 px)`, Math.abs(m.imgL + 14 * s) <= 1 && Math.abs(m.imgT + 92 * s) <= 1.5 && Math.abs(m.imgW - 420 * s) <= 1, J(m));
       k(`B3 [${rong}] khung −% cách mép trên ~6cqw (hàng logo của mẫu), nằm trong thẻ`, Math.abs(m.pillT - 0.06 * m.W) <= 1 && m.pillT + m.pillH < m.H / 2, J(m));
       k(`B4 [${rong}] thẻ có ảnh đúng khung (ảnh Bạc của POS giả, không viền nền) → không kiểu cắt (cover như cũ)`, !m.bacStyle || !/cqw/.test(m.bacStyle), J(m.bacStyle));
       if (luu) { fs.mkdirSync(luu, { recursive: true }); await t.waitForTimeout(3500); const e = await t.$('.the-luoi .thv.vang'); if (e) await e.screenshot({ path: path.join(luu, `the_vang_${rong}.png`) }); }

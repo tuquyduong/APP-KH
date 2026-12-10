@@ -28,11 +28,14 @@ export function timKhungThe(d, W, H) {
   return { x0, y0, w, h };
 }
 
-/** Khung thẻ trong ảnh → kiểu cho <img> (đơn vị cqw của khung .thv): thẻ trong ảnh phủ đúng bề ngang khung, phần nền ra ngoài bị cắt. */
+const TI_LE_KHUNG = 85.6 / 54; // khung thẻ .thv (aspect-ratio 85.6/54)
+/** Khung thẻ trong ảnh → kiểu cho <img> (đơn vị cqw của khung .thv): thẻ trong ảnh PHỦ KÍN khung (theo chiều thiếu hơn — không lộ nền kem ở mép nào), lệch giữa; phần thừa bị cắt. */
 export function kieuKhungThe(k, W) {
   if (!k || !(W > 0)) return undefined;
+  const cao = 100 / TI_LE_KHUNG; // chiều cao khung tính bằng cqw
+  const s = Math.max(100 / k.w, cao / k.h); // cqw trên một điểm ảnh
   const cq = (n) => `${Math.round(n * 1000) / 1000}cqw`;
-  return { inset: 'auto', left: cq((-100 * k.x0) / k.w), top: cq((-100 * k.y0) / k.w), width: cq((100 * W) / k.w), height: 'auto', objectFit: 'fill' };
+  return { inset: 'auto', left: cq(-k.x0 * s - (k.w * s - 100) / 2), top: cq(-k.y0 * s - (k.h * s - cao) / 2), width: cq(W * s), height: 'auto', objectFit: 'fill' };
 }
 
 const DA_DO = new Map(); // src → kiểu | null (đo một lần mỗi ảnh trong phiên)

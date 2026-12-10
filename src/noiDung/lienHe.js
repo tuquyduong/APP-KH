@@ -74,6 +74,18 @@ export const LIEN_HE = {
   get banDo() { return tuPos('banDo'); }, // v45 — chỉ POS có (không mục /admin)
 };
 
+/** Biểu tượng "Đã thông báo Bộ Công Thương" (Luật TMĐT, cổng online.gov.vn): chỉ nhận địa chỉ của online.gov.vn (link xác nhận + ảnh do cổng cấp) → bản https; khác → "" (ẩn). */
+export function linkBct(x) {
+  const s = chu(x);
+  if (!s || s.length > 300) return '';
+  try {
+    const u = new URL(s);
+    if ((u.protocol !== 'https:' && u.protocol !== 'http:') || !/^(www\.)?online\.gov\.vn$/i.test(u.hostname)) return '';
+    u.protocol = 'https:';
+    return u.href;
+  } catch { return ''; }
+}
+
 /** Thông tin hộ kinh doanh — CHỈ POS có (không mục /admin). Ngày cấp `YYYY-MM-DD` → `DD/MM/YYYY`; dạng khác hiện nguyên. */
 export const ngayVn = (x) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(chu(x)); return m ? `${m[3]}/${m[2]}/${m[1]}` : chu(x); };
 export const HKD = {

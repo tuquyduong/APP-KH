@@ -1,9 +1,10 @@
 // Menu kiểu Highlands (KH-MENU-HL, chủ quán 09.12 17:08 + 10.12): hàm thuần xếp nhóm trong nút chọn — bài thử cong_cu/thu_KHMENUHL.js nạp thẳng.
+// Mã nhóm đặc biệt = đường dẫn = tên mặc định bỏ dấu → dòng thứ tự khớp theo MÃ nên chủ quán đổi tên nhóm ở /admin vẫn khớp.
 // Ba nhóm đặc biệt App tự ghép (không phải nhóm POS): Bán chạy (danh sách chủ quán chọn ở /admin — home.banChay), Nhiều ưu đãi nhất (xếp theo tiền giảm của giá
 // hạng POS — uuDaiNhieuNhat), Món mới (`moi` của /menu). Thứ tự + bật / tắt: mục /admin `menu.hl.thuTu` (dòng "*" = các nhóm POS còn lại theo thứ tự POS).
 import { boDau } from './menuLoc.js';
 
-export const MA_BAN_CHAY = 'ban-chay', MA_UU_DAI = 'uu-dai', MA_MOI = 'mon-moi', MA_TAT_CA_HL = 'tat-ca';
+export const MA_BAN_CHAY = 'ban-chay', MA_UU_DAI = 'nhieu-uu-dai-nhat', MA_MOI = 'mon-moi', MA_TAT_CA_HL = 'tat-ca';
 const sl = (s) => boDau(String(s || '')).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
 /**

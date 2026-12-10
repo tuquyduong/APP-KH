@@ -8,7 +8,7 @@ import Man, { DauManCon } from '../components/Man.jsx';
 import Chu from '../components/Chu.jsx';
 import { Med } from '../components/BieuTuong.jsx';
 import { bam } from '../components/bam.js';
-import { dsChinhSach, dsHoTro, dungGioHomNay } from '../components/PhapLy.jsx';
+import { dsChinhSach, dsHoTro, dungGioHomNay, NhanBct } from '../components/PhapLy.jsx';
 import '../giaoDien/phap_ly.css';
 
 const ngoai = { target: '_blank', rel: 'noopener noreferrer' };
@@ -59,6 +59,7 @@ export default function VeTuQuyDuong({ lui, mo }) {
           <Chu k="pl.hkd.t" as="div" className="acc-g" />
           <div className="ve-the">
             {hkd.map(([k, gt]) => <div key={k} className="ve-tt"><Chu k={k} as="small" /><div {...pos}>{gt}</div></div>)}
+            <div className="ve-bct"><NhanBct /></div>
           </div>
         </>
       )}

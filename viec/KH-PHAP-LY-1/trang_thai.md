@@ -27,3 +27,5 @@ SỐ CA cong_cu/thu_KHUI4.js: 23
 - Sửa 10.12 15:19 (chủ quán): chân trang tầng trên chỉ còn khẩu hiệu "Đông Y Dưỡng Thể" (`ct.moTa` = `{khauHieu}`); trang Về Tứ Quý Đường làm lại theo khuôn App (thẻ thương hiệu,
   tiêu đề nhóm như Tài khoản, dòng huy hiệu + › cho Liên hệ / Chính sách / Hỗ trợ, hộ kinh doanh dạng nhãn — giá trị như Hồ sơ). Danh sách Chính sách / Hỗ trợ dùng chung với chân trang
   (`dsChinhSach`, `dsHoTro` trong PhapLy.jsx). Khoá mới: `ve.email`, `ve.gio`, `ve.gio.phu`, `ve.hkd.*`.
+SỐ CA cong_cu/thu_KHPHAPLY1.js: 5
+- Soát độc lập + sửa: xem viec/KH-MENU-HL/trang_thai.md mục "Soát độc lập".

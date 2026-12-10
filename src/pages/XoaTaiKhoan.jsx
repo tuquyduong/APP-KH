@@ -65,7 +65,7 @@ function NoiDungXoa({ dl, khach, xoaXong }) {
     <div className="card pf-card">
       <Chu k="xtk.mat.tieuDe" as="h3" />
       {mat.length ? <ul className="xtk-mat">{mat.map(([k, b]) => <li key={k + JSON.stringify(b)} {...ndDau(k)}>{nd(k, b)}</li>)}</ul> : <Chu k="xtk.mat.khongCo" as="div" className="xtk-lydo" />}
-      <Chu k="xtk.mat.cuoi" as="p" className="xtk-cuoi" />
+      <Chu k={mat.length ? 'xtk.mat.cuoi' : 'xtk.mat.cuoiRong'} as="p" className="xtk-cuoi" />
       <label className="dy-o xtk-hieu"><input type="checkbox" checked={hieu} onChange={(e) => datHieu(e.target.checked)} /><span {...ndDau('xtk.hieu')}>{nd('xtk.hieu')}</span></label>
       {coMk ? (
         <div className="pf-row">

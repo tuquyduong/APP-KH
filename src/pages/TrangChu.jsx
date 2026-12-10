@@ -4,6 +4,7 @@ import { loiChao, dinhDangSo, dinhDangGia } from '../dinhDang.js';
 import { bayGio, coBayGio } from '../bayGio.js';
 import { nhuCauCoMon, bieuTuongMon } from '../menuLoc.js';
 import { dsBanChay, dungNhuCauTuMenu } from '../monPos.js';
+import { trongAppIphone } from '../iphone.js';
 import { nd, ndNut, ndAnh, ndDs, ndHien, ndDau } from '../noiDung/nd.js';
 import Chu from '../components/Chu.jsx';
 import Man, { NutQR } from '../components/Man.jsx';
@@ -122,7 +123,7 @@ function AnhNhuCau({ nhu }) {
 }
 
 // `menu` = menu của App (tải một chỗ, kể cả khi chưa đăng nhập). Chưa đăng nhập: "Chào bạn!" + thẻ mời thay thẻ hội viên; khối cần dữ liệu riêng của khách bị ẩn.
-export default function TrangChu({ quangCao, moQuangCao, menu, dangNhap, daBiet = false, klLuu, moQR, moMenu, moGioVang, moUuDai, moDangNhap, moDangNhapTai, moTracNghiem, moKeHoach, locNhuCau, chonMon, moHang, moMoiBan }) {
+export default function TrangChu({ quangCao, moQuangCao, menu, dangNhap, daBiet = false, klLuu, moQR, moMenu, moGioVang, moUuDai, moDangNhap, moDangNhapTai, moTracNghiem, moKeHoach, locNhuCau, chonMon, moHang, moMoiBan, moVe }) {
   const ds = menu.dl ? menu.dl.data : [];
   const ke = <OKeHoachTrangChu dangNhap={dangNhap} daBiet={daBiet} moKeHoach={moKeHoach} moDangNhapTai={moDangNhapTai} />;
   const nhuCau = nhuCauCoMon(dungNhuCauTuMenu(menu.dl), ds); // nhu cầu do quán đặt ở POS (nhu_cau_ds), đúng thứ tự POS
@@ -190,6 +191,8 @@ export default function TrangChu({ quangCao, moQuangCao, menu, dangNhap, daBiet 
         </>
       )}
       {dangNhap && moMoiBan && ndHien('hien.home.ref') && <TheMoiBan mo={moMoiBan} />}
+      {/* KH-PHAP-LY-1: trong App iPhone không có chân trang web → lối vào thông tin người bán cho cả khách chưa đăng nhập (Tài khoản cần đăng nhập) */}
+      {trongAppIphone() && moVe && <div className="more-l"><span role="button" tabIndex={0} onClick={moVe} onKeyDown={(e) => { if (e.key === 'Enter') moVe(); }} {...ndDau('ve.trangChu')}>{nd('ve.trangChu')}</span></div>}
     </Man>
   );
 }

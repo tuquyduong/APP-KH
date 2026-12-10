@@ -15,8 +15,10 @@ export const PHAP_LY = [
   c('ct.banQuyen', 'Dòng cuối: bản quyền (tên hộ kinh doanh lấy từ POS)', '© 2026 {ten}', { bien: ['ten'] }),
   c('ct.dk', 'Dòng cuối: số đăng ký hộ kinh doanh (số lấy từ POS)', 'ĐKHKD số {so}', { bien: ['so'] }),
   c('ct.mst', 'Dòng cuối: mã số thuế (số lấy từ POS)', 'MST {mst}', { bien: ['mst'] }),
-  c('ct.bct.link', 'Dòng cuối: link biểu tượng "Đã thông báo Bộ Công Thương" (dán link online.gov.vn khi có; trống = ẩn)', ''),
-  c('ct.bct.chu', 'Dòng cuối: chữ đọc cho biểu tượng Bộ Công Thương', 'Đã thông báo Bộ Công Thương'),
+  c('ct.bct.link', 'Biểu tượng "Đã thông báo Bộ Công Thương": dán ĐƯỜNG LINK trong đoạn mã online.gov.vn cấp (dạng https://online.gov.vn/Home/WebDetails/…). Trống = ẩn biểu tượng', '',
+    { goiY: 'Chỉ dán sau khi online.gov.vn đã DUYỆT và cấp mã. Trong đoạn mã có hai địa chỉ: chỗ href=\'…WebDetails/…\' dán vào đây; chỗ src=\'…\' (ảnh) dán vào mục bên dưới nếu khác mặc định.' }),
+  c('ct.bct.anh', 'Biểu tượng Bộ Công Thương: địa chỉ ẢNH trong đoạn mã online.gov.vn (chỉ nhận ảnh của online.gov.vn)', 'https://online.gov.vn/Content/EndUser/LogoCCDVSaleNoti/logoSaleNoti.png'),
+  c('ct.bct.chu', 'Biểu tượng Bộ Công Thương: chữ đọc cho người khiếm thị', 'Đã thông báo Bộ Công Thương'),
   kc('ct.pos', 'Thông tin hộ kinh doanh, liên hệ, giờ mở cửa', 'POS › Cài đặt › Thông tin quán / Giờ hoạt động'),
 
   // ── Bốn nhóm dùng chung (chân trang + trang Về Tứ Quý Đường) ──
@@ -45,6 +47,7 @@ export const PHAP_LY = [
 
   // ── Trang "Về Tứ Quý Đường & chính sách" (Tài khoản) ──
   v('ve.tieuDe', 'Tên màn (và dòng ở Tài khoản)', 'Về Tứ Quý Đường & chính sách'),
+  v('ve.trangChu', 'Trang chủ (chỉ trong App iPhone): dòng mở trang này', 'Về Tứ Quý Đường & chính sách ›'),
   v('ve.phu', 'Tài khoản: dòng phụ dưới "Về Tứ Quý Đường & chính sách"', 'Thông tin quán và các chính sách'),
   v('ve.goi', 'Dòng Gọi điện (dưới là số của POS)', 'Gọi điện'),
   v('ve.zalo', 'Dòng Nhắn Zalo', 'Nhắn Zalo'),
