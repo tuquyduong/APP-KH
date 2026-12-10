@@ -1733,6 +1733,18 @@
       "ngay_xong": "2026-12-08",
       "ten": "Chep hop dong v45: Thong tin quan tu POS (nguon duy nhat), nut Chi duong theo ban_do",
       "ghi_chu": "thu POS 08.12d + thong bao 18:00; gop-51"
+    },
+    {
+      "ma": "KH-THE-ANH-2",
+      "loai": "Th",
+      "model": "chat",
+      "trang_thai": "xong",
+      "phu_thuoc": [],
+      "ngay": "2026-12-10",
+      "han": "2026-12-10",
+      "ngay_xong": "2026-12-10",
+      "ten": "The hang: anh vuong cua POS phong cho the phu kin khung, khung -% ngang hang logo",
+      "ghi_chu": "chu quan 10.12 08:02; gop-53"
     }
   ]
 }

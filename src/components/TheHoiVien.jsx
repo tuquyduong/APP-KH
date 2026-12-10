@@ -4,6 +4,7 @@ import { dungCua, cuaToi } from '../duLieuKhach.js';
 import { mauThe, nguoiTrenThe, hanTrenThe, anhHang } from '../theHoiVien.js';
 import { dungGia } from '../heThong.js';
 import { dungAnhPos } from './MonO.jsx';
+import { dungKhungThe } from '../khungThe.js';
 import '../giaoDien/the_hoi_vien.css';
 import '../giaoDien/chu_hang.css'; // chữ tên hạng khắc chìm (KH-GD-1) — PHẢI sau the_hoi_vien.css để đè đúng
 import '../giaoDien/anh_pos.css'; // ảnh thẻ của POS (KH-HD-43) — sau the_hoi_vien.css
@@ -28,7 +29,8 @@ export function TheHoiVienChung({ hang, co = 'lon', khach, het_han, tang = false
   const mau = mauThe(hang && hang.ten);
   const [anh, loiAnh] = dungAnhPos(anhHang(hang, dungGia().dsHang));
   const lopAnh = anh ? ' co-anh' : '';
-  const nen = anh && <img className="thv-anh" src={anh} alt="" loading="lazy" decoding="async" onError={loiAnh} {...ndDau('the.thv.anh')} />;
+  const khung = dungKhungThe(anh); // ảnh vuông có thẻ giữa nền trơn → phóng cho thẻ phủ kín khung (KH-THE-ANH-2)
+  const nen = anh && <img className="thv-anh" src={anh} alt="" loading="lazy" decoding="async" onError={loiAnh} style={co === 'lon' ? khung : undefined} {...ndDau('the.thv.anh')} />;
   if (co !== 'lon') return <span className={`thv mini ${mau}${co === 'vua' ? ' vua' : ''}${lopAnh}`} aria-hidden="true"><i className="thv-van" />{nen}</span>;
   const khoaNhan = typeof het_han === 'string' ? 'the.thv.hetHan' : tang ? 'the.thv.tang' : 'the.thv.khongHan'; // khoá của chữ nhãn hạn (hanTrenThe)
   const ten = (hang && hang.ten) || '', nguoi = nguoiTrenThe(khach), han = hanTrenThe(het_han, tang);

@@ -3,6 +3,10 @@
 <!-- Chat App KH ghi theo lời chủ quán. Nguồn sự thật cho mọi chat App KH và máy App KH: quyết định ở đây THẮNG ghi chú cũ trong phiếu / đặc tả.
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
+## 10.12.2026
+- **08:02 — Giờ vàng chọn A:** POS TỰ gửi thông báo khi Giờ vàng bắt đầu (nhóm "Ưu đãi & tin mới", chạm tin mở Menu › Giờ vàng có đếm ngược) — thư `YEU_CAU_APPKH_GUI_POS_10122026.md`.
+- **08:02 — Khung −% trên ảnh thẻ GIỮ, luôn hiện** (không cần công tắc ở POS); số % theo POS. Ảnh thẻ vuông có nền → App phóng cho thẻ phủ kín khung để khung −% ngang hàng logo như mẫu (KH-THE-ANH-2).
+
 ## 08.12.2026
 - **18:25–19:02 — Thông báo cho khách (thay "MỘT công tắc" lúc 16:46):** HAI công tắc như Shopee — "Đơn hàng" và "Ưu đãi & tin mới". Chạm tin (màn khoá / hộp tin) mở ĐÚNG việc:
   chương trình, mã săn sale (điền sẵn), Giờ vàng (Menu › Giờ vàng, đếm ngược chạy), món, đơn. Hộp tin trong App: chuông 🔔 Trang chủ (≤ "9+"), 3 nhóm Ưu đãi / Đơn hàng / Tin quán,
