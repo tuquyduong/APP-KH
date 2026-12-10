@@ -18,10 +18,11 @@ NGUON: `claude/CAU_NOI_IOS_HAM_KHUNG_01122026.md` (bản 16:25: hàm 1–8 + 13,
 7. **Không lưu, không gửi** dữ liệu khung đi đâu ngoài chỗ hợp đồng ghi (vị trí → chỉ thành Plus Code trong `dia_chi` báo phí, KH-MUA-3).
 
 ## 1. Phiên bản cầu nối và tự cập nhật gói web
-- Ba số PHẢI bằng nhau (K12b so): `public/cau_noi.json` = `{ "cau_noi": 1 }` (dựng vào gói web) · hằng `CAU_NOI_PHIEN_BAN = 1` trong `src/iphone.js` · `PHIEN_BAN` của tệp này.
+- Ba số PHẢI bằng nhau (K12b so): `public/cau_noi.json` = `{ "cau_noi": 2 }` (dựng vào gói web) · hằng `CAU_NOI_PHIEN_BAN = 2` trong `src/iphone.js` · `PHIEN_BAN` của tệp này.
 - Khung đọc `cau_noi.json` của gói tải về: số > số khung hỗ trợ → KHÔNG nhận gói, giữ gói đang chạy.
 - **Tăng `PHIEN_BAN`** chỉ khi: (a) thêm / đổi / bỏ một hàm ở mục 2, VÀ (b) App iPhone hỗ trợ số mới ĐÃ LÊN STORE. Main App KH không được gọi hàm của bản cao hơn bản App đang
   trên Store (nếu không: khung từ chối gói → khách kẹt bản cũ, không nhận sửa lỗi web).
+- Lần tăng 1 → 2 (10.12.2026): App CHƯA lên Store (chỉ TestFlight), nên điều (b) thay bằng: TestFlight bản 9 (khung v2) đã có + goi.yml đã nâng `KHUNG_CAU_NOI` lên 2 (mục 6).
 - Đổi CÁCH khung làm bên trong mà tên / tham số / trả về / mã lỗi giữ nguyên → không tăng số.
 
 ## 2. Các hàm — v1 (bản nộp Apple 07.12)

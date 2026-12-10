@@ -18,7 +18,12 @@ const KHOA_IOS = 'apns'; // layKhoa trong khung v2: "quán bật" (POS đã cài
 const TEN_MAY_IOS = 'App iPhone';
 const QUYEN_IOS = { cho_phep: 'granted', tu_choi: 'denied' };
 let quyenIos = 'default'; // quyền thông báo của App iPhone, đọc lại ở layKhoa / batNhan (hỏi khung là bất đồng bộ)
-const ghiQuyenIos = (r) => { if (r && !r.loi) quyenIos = QUYEN_IOS[r.quyen] || 'default'; return quyenIos; }; // khoá VAPID công khai: 65 byte → 87 ký tự base64url
+const ghiQuyenIos = (r) => { if (r && !r.loi) quyenIos = QUYEN_IOS[r.quyen] || 'default'; return quyenIos; };
+/** App iPhone: đọc LẠI quyền thông báo từ khung (khách có thể vừa đổi trong Cài đặt) → 'default' | 'granted' | 'denied'. Ngoài khung: quyền trình duyệt. */
+export async function docQuyenIos(w = globalThis) {
+  if (!trongAppIphone()) return quyenThongBao(w);
+  return ghiQuyenIos(await quyenThongBaoMay());
+} // khoá VAPID công khai: 65 byte → 87 ký tự base64url
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 
 /** Máy nhận được Web Push không (iPhone Safari chưa thêm App ra màn hình chính: không PushManager). */
@@ -48,7 +53,14 @@ let hoiKhoa = null, biChan = false;
 export function layKhoa() {
   if (biChan) return Promise.resolve('');
   if (trongAppIphone()) {
-    if (!hoiKhoa) hoiKhoa = khungV2().then((v2) => (v2 ? quyenThongBaoMay().then((r) => { ghiQuyenIos(r); return r.loi ? '' : KHOA_IOS; }) : ''), () => '');
+    // App iPhone khung v2: vẫn hỏi POS công tắc "Gửi thông báo cho khách" (GET /thiet-bi/khoa-web — 200 = quán bật, kể cả khi chưa cài Web Push; 404 = tắt → ẩn như web).
+    // Hỏi POS TRƯỚC khi đụng quyền: quán tắt thì không bao giờ để khách gặp hộp "Cho phép" của iPhone (iOS chỉ hỏi được một lần).
+    if (!hoiKhoa) {
+      hoiKhoa = khungV2().then((v2) => (!v2 ? '' : layKhoaWeb().then(() => docQuyenIos().then(() => KHOA_IOS), (e) => {
+        if (e.status === 404 || e.status === 400) biChan = true; else hoiKhoa = null;
+        return '';
+      })), () => '');
+    }
     return hoiKhoa;
   }
   if (!hoiKhoa) {
@@ -204,7 +216,9 @@ export function huyKhiDangXuat(w = globalThis) {
 
 /** Thẻ mời bật thông báo hiện không. `bay` = giờ POS (ms), `luu` = docLuu(). */
 export function nenMoi({ hoTro, quanBat, quyen, dangNhan, luu, bay }) {
-  return !!hoTro && quanBat === true && quyen === 'default' && !dangNhan
+  // App iPhone: quyền thông báo dùng chung với nhắc việc → có thể đã "granted" mà khách CHƯA từng bật tin đơn (chưa có id máy) — vẫn mời; đã bật rồi tắt (có id) → không mời lại
+  const chuaChon = quyen === 'default' || (trongAppIphone() && quyen === 'granted' && luu.id === null && !luu.bat);
+  return !!hoTro && quanBat === true && chuaChon && !dangNhan
     && luu.lan < SO_LAN_MOI && (!luu.luc || bay - luu.luc >= NGAY_HOAN_MOI * NGAY_MS);
 }
 /** Khách bấm "Để sau". */

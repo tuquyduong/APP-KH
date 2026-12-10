@@ -3,8 +3,8 @@
 // KHÔNG hỏi quyền khi chưa chạm: batNhan chỉ chạy trong cú chạm công tắc / nút "Bật thông báo". Trong khung App iPhone v2 (KH-TB-IOS): cùng hai khối, đi đường APNs;
 // khung cũ → ẩn. iPhone đã từ chối quyền → nút "Mở Cài đặt" (hàm 14).
 import { useEffect, useState } from 'react';
-import { batNhan, dangNhanMay, deSauMoi, docLuu, hoTroDay, layKhoa, nenMoi, quyenThongBao, tatNhan } from '../thongBaoDay.js';
-import { trongAppIphone, moCaiDatApp } from '../iphone.js';
+import { batNhan, dangNhanMay, deSauMoi, docLuu, docQuyenIos, hoTroDay, layKhoa, nenMoi, quyenThongBao, tatNhan } from '../thongBaoDay.js';
+import { trongAppIphone, moCaiDatApp, khiQuayLaiApp } from '../iphone.js';
 import { bayGio, mocTuChuoi } from '../bayGio.js';
 import { nd, ndDau, ndHien } from '../noiDung/nd.js';
 import Chu from './Chu.jsx';
@@ -22,7 +22,9 @@ function dungThongBao(hoiKhoa) {
     let huy = false;
     // quyền / đang nhận đọc lại SAU khi có khoá: trong App iPhone quyền chỉ biết sau lần hỏi khung (layKhoa)
     layKhoa().then((khoa) => { if (!huy) datS((x) => ({ ...x, khoa, quanBat: !!khoa, quyen: quyenThongBao(), dangNhan: dangNhanMay() })); });
-    return () => { huy = true; };
+    // App iPhone: khách bấm "Mở Cài đặt", bật thông báo rồi quay lại → đọc lại quyền (không phải tắt hẳn App)
+    const go = khiQuayLaiApp((mo) => { if (mo) docQuyenIos().then(() => { if (!huy) datS((x) => ({ ...x, quyen: quyenThongBao(), dangNhan: dangNhanMay() })); }); });
+    return () => { huy = true; go(); };
   }, []);
   // batNhan / tatNhan được gọi NGAY trong cú chạm (đối số tính trước) — lời hỏi quyền còn trong cú chạm.
   const chay = (lenh) => { datS((x) => ({ ...x, dang: true, loi: '' })); lenh.then((r) => datS((x) => ({ ...x, ...r, dang: false }))); };

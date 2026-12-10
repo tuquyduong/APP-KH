@@ -14,7 +14,7 @@
 - C2 Dữ liệu trên máy: "Lưu dữ liệu ra tệp" trong App iPhone qua `TQDKhung.luuTep` (khung v2).
 - C3 Xin quyền đúng lúc: lưu một nhắc mà iPhone chưa cho phép → hộp "Bật thông báo để nhận nhắc việc" (Bật / Để sau; đã từ chối → Mở Cài đặt).
   Ô "khuyến mãi và quà tặng" chờ POS THONG-BAO-KM-1.
-- C4 Mời đánh giá App: công tắc `hien.ip.danhGia` (mặc định TẮT); bật → dòng ở Tài khoản (mở App Store) + nhờ iPhone hỏi khi đơn CHUYỂN sang xong, ≤ 1 lần / 120 ngày.
+- C4 Mời đánh giá App: công tắc `hien.ip.danhGia` (mặc định TẮT); bật → dòng ở Tài khoản (mở App Store) + nhờ iPhone hỏi khi đơn CHUYỂN sang xong, từ đơn THỨ 2 (sổ quyết định 08.12), ≤ 1 lần / 120 ngày.
 - D Mọi chữ mới có khoá + `data-nd`, sửa được ở /admin; mục mới tới được ở /admin: Đi tới màn → Chữ của màn này (Mã thành viên / Tài khoản / Kế hoạch) / Tìm chữ.
 - E Bài `thu_KHTBIOS.js` đỏ trên main, xanh sau; bộ kiểm + các bài cũ chạm tới xanh; soát độc lập.
 

@@ -487,7 +487,7 @@ const lap = (n, f) => Array.from({ length: n }, (_, i) => f(i));
     const a = bo(docTho('src/App.jsx')), sw = bo(docTho('src/dangKySW.js')), qt = bo(docTho('src/pages/QuanTri.jsx')), tk = bo(docTho('src/pages/TaiKhoan.jsx')), dk = bo(docTho('src/components/dungKeHoach.js'));
     const loi = [[/useEffect\(\(\) => \{ baoGoiSanSang\(\);[^\n]*batDauKhung\(\{ moDuong/.test(a), 'App: baoGoiSanSang + batDauKhung trong useEffect'], [/khiQuayLaiApp\(\(dangMo\) =>/.test(a), 'App: khiQuayLaiApp'],
       [/if \(trongAppIphone\(\)\) \{[^}]*getRegistrations\(\)[^}]*unregister/.test(sw), 'dangKySW: gỡ bản cũ trong khung'], [/return trongAppIphone\(\) \? <VeTrangChu \/>/.test(qt), 'QuanTri: VeTrangChu'],
-      [/<PhienBanApp \/>/.test(tk) && /thongTinKhung\(\)\.then/.test(tk), 'TaiKhoan: PhienBanApp'], [/if \(ok\) \{ dongBoNhac\(moi\); moiQuyenNeuCan\(moi\); \}/.test(dk) && /if \(ok\) dongBoNhac\(KHONG\)/.test(dk), 'dungKeHoach: luu / xoaHet gọi dongBoNhac']].filter(([dung]) => !dung).map(([, ten]) => ten);
+      [/<PhienBanApp \/>/.test(tk) && /thongTinKhung\(\)\.then/.test(tk), 'TaiKhoan: PhienBanApp'], [/if \(ok\) \{ dongBoNhac\(moi\); moiQuyenNeuCan\(truoc, moi\); \}/.test(dk) && /if \(ok\) dongBoNhac\(KHONG\)/.test(dk), 'dungKeHoach: luu / xoaHet gọi dongBoNhac']].filter(([dung]) => !dung).map(([, ten]) => ten);
     return [loi.length === 0, loi.join(' | ')];
   });
 

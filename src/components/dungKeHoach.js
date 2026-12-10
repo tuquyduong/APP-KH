@@ -27,10 +27,12 @@ export function dongBoNhac(b = lay()) {
 // mà iPhone chưa cho phép thông báo → phát sự kiện; App.jsx vẽ MỘT hộp (HopQuyenNhac). Không hỏi quyền ở đây — chỉ khi khách bấm "Bật" trong hộp. Mỗi lần mở App hiện tối đa một lần.
 export const SU_KIEN_CAN_QUYEN = 'tqd-can-quyen-nhac';
 let daMoiQuyen = false;
-function moiQuyenNeuCan(b) {
+const soNhac = (b) => dsNhacMay(b, bayGio(), hoSoKhach().xung_ho).length;
+/** Chỉ khi lần lưu này THÊM nhắc (bản mới nhiều nhắc hơn bản trước) — lưu việc không nhắc / xoá nhắc không mời. */
+function moiQuyenNeuCan(truoc, moi) {
   if (daMoiQuyen || !trongAppIphone()) return;
   let co = false;
-  try { co = dsNhacMay(b, bayGio(), hoSoKhach().xung_ho).length > 0; } catch { /* bản hỏng: không mời */ }
+  try { co = soNhac(moi) > soNhac(truoc); } catch { /* bản hỏng: không mời */ }
   if (!co) return;
   quyenNhacMay().then((r) => {
     if (daMoiQuyen || !r || r.loi || r.quyen === 'cho_phep') return;
@@ -47,7 +49,7 @@ export function dungKeHoach(san = true) {
   const b = useSyncExternalStore(dangKy, lay, lay);
   return {
     bang: san ? b : KHONG,
-    luu: (moi) => { if (!san) return false; bang = moi; const ok = ghiKeHoach(moi); phat(); if (ok) { dongBoNhac(moi); moiQuyenNeuCan(moi); } return ok; },
+    luu: (moi) => { if (!san) return false; const truoc = lay(); bang = moi; const ok = ghiKeHoach(moi); phat(); if (ok) { dongBoNhac(moi); moiQuyenNeuCan(truoc, moi); } return ok; },
     xoaHet: () => { const ok = xoaKeHoach(); bang = null; phat(); if (ok) dongBoNhac(KHONG); if (ok) xoaKhoTieng(); return ok; }, // xoá Kế hoạch thì xoá cả tiếng nhắc tự ghi âm (KH-NHAC-2)
   };
 }

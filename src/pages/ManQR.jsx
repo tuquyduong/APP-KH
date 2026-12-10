@@ -49,17 +49,21 @@ export function VeQR({ noiDung, nhan = nd('mqr.aria'), vien = 2 }) {
 // Thẻ hội viên vào Ví Apple (KH-TB-IOS, hàm 11): CHỈ trong App iPhone khung v2 và khi POS báo `the_vi === true` (v44 — POS đã bật + đã cài chứng chỉ).
 // Khung tự tải thẻ từ POS bằng token khách (gốc POS dựng sẵn trong khung); App chỉ đưa token + báo kết quả. Huỷ → im lặng.
 const LOI_VI = { KHONG_HO_TRO: 'ip.vi.khongHoTro', QUA_NHIEU_LAN: 'ip.vi.nhieuLan' };
+const MA_AN_VI = ['KHONG_TIM_THAY', 'THE_VI_CHUA_CAI']; // hợp đồng v41: quán vừa tắt thẻ Ví (404) / chưa cài chứng chỉ (503) → App ẩn nút
 function NutVi() {
   const [dang, datDang] = useState(false);
   const [bao, datBao] = useState('');
+  const [an, datAn] = useState(false);
   const bam = async () => {
     if (dang) return;
     datDang(true); datBao('');
     const r = await themTheVi(docToken() || '');
     datDang(false);
     if (r.da_them) datBao('ip.vi.xong');
+    else if (MA_AN_VI.includes(r.ma)) datAn(true);
     else if (r.loi && r.loi !== 'HUY') datBao(LOI_VI[r.ma] || LOI_VI[r.loi] || 'ip.vi.loi');
   };
+  if (an) return null;
   return (
     <div className="qr-vi">
       <button type="button" className="checkout-btn giua qr-vi-nut" disabled={dang} onClick={bam} {...ndDau('ip.vi.nut')}>{nd('ip.vi.nut')}</button>

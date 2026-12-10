@@ -3,13 +3,25 @@
 ## Giai đoạn A–D: xong (10.12 18:00)
 - Cầu nối v2 + hợp đồng v2, thông báo APNs, chạm tin, Ví Apple, Lưu tệp, hộp xin quyền đúng lúc, Mở Cài đặt, mời đánh giá App (công tắc tắt sẵn).
 - Bộ kiểm (KHONG_TRINH_DUYET=1): 128 đạt · 0 hỏng.
-- Có trình duyệt: thu_KHTBWEB 135/0 · thu_KHIOSWEB1 165/0 · thu_KHIOSWEB3 47/0 · thu_KHADMIN2 75/0 · thu_KHUI4 142/0. thu_KHTBIOS 39/0 (không có phần trình duyệt).
+- Có trình duyệt: thu_KHTBWEB 135/0 · thu_KHIOSWEB1 165/0 · thu_KHIOSWEB3 47/0 · thu_KHADMIN2 75/0 · thu_KHUI4 142/0. thu_KHTBIOS 46/0 sau vòng sửa 1 (không có phần trình duyệt).
 - Ảnh khung v2 giả: so_anh/ (xem doi_chieu_demo.md).
 
-SỐ CA thu_KHTBIOS: 39
+SỐ CA thu_KHTBIOS: 46
 SỐ CA thu_KHIOSWEB1: 47
 SỐ CA thu_KHIOSWEB3: 30
 SỐ CA thu_KHTBWEB: 54
+
+## Soát độc lập vòng 1 (10.12 18:40) — KHÔNG ĐẠT → đã sửa
+Báo cáo (tóm tắt nguyên ý):
+1. thongBaoDay.js: nhánh iPhone không hỏi POS công tắc "Gửi thông báo cho khách" → quán tắt vẫn hiện công tắc, khách bấm thì iPhone hỏi quyền (một lần duy nhất) rồi 404. **Sửa:** khung v2 vẫn GET /thiet-bi/khoa-web (200 = bật, 404/400 = ẩn), hỏi POS TRƯỚC khi đụng quyền. Ca D1, D1b.
+2. Quyền iOS nhớ ở biến tệp, đọc một lần → bấm "Mở Cài đặt" bật xong quay lại vẫn kẹt. **Sửa:** `docQuyenIos()` + ThongBaoDon đọc lại khi quay lại App (`khiQuayLaiApp`). Ca D9, F7.
+3. Khách A hết phiên, khách B đăng nhập cùng iPhone → máy vẫn của A ở POS (tin đơn của A tới máy B). Web chuyển máy bằng POST cho_phep false; ở iPhone làm vậy là gửi mã máy của B khi B chưa bật (trái câu chính sách). **→ Câu hỏi 1** (dưới).
+4. Sổ quyết định 08.12: mời đánh giá "sau đơn THỨ 2 hoàn thành" — phiếu bỏ mất. **Sửa:** đếm đơn xong trong `kh_danh_gia_app` ({ don, luc }); mời từ đơn thứ 2. Ca E1, E3.
+5. Ghi mốc 120 ngày TRƯỚC khi kiểm khung → khung cũ mất lượt. **Sửa:** khungV2 trước, rồi ghi, rồi gọi. Ca E6, E7.
+6. Huy hiệu `m-medal-gold` không có trong sprite → trống. **Sửa:** `m-chat`. Ca F9.
+Nghi ngờ đã xử lý: hộp xin quyền chỉ khi lần lưu THÊM nhắc (F3) · thẻ mời hiện cả khi quyền iPhone đã có từ nhắc việc mà chưa từng bật tin đơn (D8) · Ví 404 / 503 → ẩn nút (F1b) · hợp đồng mục 1 ghi số 2 (+ ngoại lệ chưa lên Store) · tatNhan / guiLaiKhiMo không hỏi quyền khi quyền bị thu lại (D10).
+Chưa xử lý (ghi lại): tiêu đề BangNoi không có data-nd (chung mọi bảng nổi — mục vẫn tới được qua Chữ của màn / Tìm chữ); ca hành vi "đơn CHUYỂN sang xong" vẫn kiểm bằng nguồn (F5).
+Sau sửa: bộ kiểm 128/0 · thu_KHTBIOS 46/0 · thu_KHTBWEB 135/0 · thu_KHIOSWEB1 165/0 · thu_KHUI4 142/0 · ảnh lại so_anh/ (quán bật → dòng hiện; quán tắt → không có dòng).
 
 ## Gộp
 - Nhánh `viec/KH-TB-IOS` CHƯA gộp. Gộp khi chat iPhone báo TestFlight bản 9 (khung v2) đã có VÀ goi.yml đã nâng KHUNG_CAU_NOI lên 2 — gói web `cau_noi: 2` phát ra khi khung bản 8 còn trên máy chủ quán
@@ -21,4 +33,7 @@ SỐ CA thu_KHTBWEB: 54
 3. Ô "Nhận thông báo về khuyến mãi và quà tặng" trong hộp xin quyền + công tắc thứ hai "Ưu đãi & tin mới" (chính sách bản 3 mục 2.6): chờ POS THONG-BAO-KM-1.
 
 ## Câu hỏi
-(không)
+1. **Khách khác đăng nhập trên cùng iPhone sau khi người trước HẾT PHIÊN (không bấm Đăng xuất):** máy vẫn đăng ký nhận tin cho người trước ở POS.
+   - A (đề xuất): App giữ một cờ trên máy "máy này đã từng bật thông báo" (không số điện thoại, không mã) — khách mới đăng nhập thì App báo POS chuyển máy sang khách mới ở trạng thái TẮT (giống web). Mã máy của khách mới được gửi dù họ chưa bật → cần thêm một câu vào chính sách 2.6.
+   - B: POS tự gỡ máy khỏi khách cũ khi máy đó có lời gọi từ token của khách khác (POS làm, App không gửi gì thêm).
+   - C: giữ như hiện nay (ca hiếm: cùng iPhone, hết phiên 30 ngày, người khác đăng nhập).

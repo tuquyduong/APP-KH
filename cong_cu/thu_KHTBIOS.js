@@ -28,10 +28,12 @@ const TOKEN_APNS = 'AB'.repeat(32); // 64 ký tự hex CHỮ HOA như khung tr�
 const khoMay = new Map();
 globalThis.localStorage = { getItem: (x) => (khoMay.has(x) ? khoMay.get(x) : null), setItem: (x, v) => khoMay.set(x, String(v)), removeItem: (x) => khoMay.delete(x) };
 const GOI = [];
+const POS = { tat: false }; // tat = quán TẮT "Gửi thông báo cho khách" → mọi cửa /thiet-bi trả 404 (hợp đồng v38)
 globalThis.fetch = async (url, o) => {
   const p = String(url).replace(/^.*\/api\/kh/, '');
   GOI.push({ pt: o.method, p, than: o.body ? JSON.parse(o.body) : null });
-  const x = o.method === 'DELETE' ? { success: true, da_xoa: true } : { success: true, id: 7 };
+  if (POS.tat && p.startsWith('/thiet-bi')) return { ok: false, status: 404, json: async () => ({ error: 'Không tìm thấy', code: 'KHONG_TIM_THAY' }) };
+  const x = p === '/thiet-bi/khoa-web' ? { success: true, khoa_cong_khai: null } : o.method === 'DELETE' ? { success: true, da_xoa: true } : { success: true, id: 7 };
   return { ok: true, status: 200, json: async () => x };
 };
 const goiTb = () => GOI.filter((g) => g.p.startsWith('/thiet-bi'));
@@ -160,17 +162,25 @@ const ngoai = () => { globalThis.window = {}; };
   console.log('Phần 2 — thông báo đơn qua APNs (src/thongBaoDay.js trong khung v2)');
   // thongBaoDay.js / danhGiaApp.js nạp iphone.js KHÔNG kèm ?lan → dùng chung một bản: khungV2 nhớ kết quả đầu (khung v2) cho cả phần này.
   const c0 = capGia({ nhan: 'prompt' }); datCap(c0);
-  const moiTb = () => { GOI.length = 0; khoMay.clear(); khoMay.set('kh_token', 'tok-A'); };
-  await thu('D1 layKhoa trong khung v2 → "apns" (quán bật), đọc quyền (chưa hỏi → default), 0 lời gọi /thiet-bi/khoa-web', async () => {
-    moiTb(); const T = await napMoi('src/thongBaoDay.js');
+  const moiTb = () => { GOI.length = 0; POS.tat = false; khoMay.clear(); khoMay.set('kh_token', 'tok-A'); };
+  const goiKhoaWeb = () => goiTb().filter((g) => g.p === '/thiet-bi/khoa-web');
+  await thu('D1 layKhoa trong khung v2: HỎI POS công tắc quán (GET /thiet-bi/khoa-web, 200 kể cả khoá web null) → "apns"; đọc quyền (chưa hỏi → default)', async () => {
+    moiTb(); c0.S.nhan = 'prompt'; const T = await napMoi('src/thongBaoDay.js');
     const kh = await T.layKhoa();
-    return [kh === 'apns' && T.quyenThongBao() === 'default' && T.hoTroDay() === true && goiTb().length === 0, J({ kh, q: T.quyenThongBao(), g: goiTb() })];
+    return [kh === 'apns' && T.quyenThongBao() === 'default' && T.hoTroDay() === true && goiKhoaWeb().length === 1 && goiTb().length === 1, J({ kh, q: T.quyenThongBao(), g: goiTb() })];
+  });
+  await thu('D1b quán TẮT gửi thông báo (POS 404) → layKhoa "" (ẩn dòng + thẻ mời), KHÔNG đụng quyền iPhone; batNhan sau đó không làm gì', async () => {
+    moiTb(); POS.tat = true; c0.S.nhan = 'prompt';
+    const truoc = c0.ghi.filter((g) => g[0].startsWith('PushNotifications.')).length;
+    const T = await napMoi('src/thongBaoDay.js'); const kh = await T.layKhoa(); const r = await T.batNhan(kh);
+    const sau = c0.ghi.filter((g) => g[0].startsWith('PushNotifications.')).length;
+    return [kh === '' && J(r) === '{}' && sau === truoc && goiTb().filter((g) => g.pt === 'POST').length === 0, J({ kh, r, dung: sau - truoc })];
   });
   await thu('D2 batNhan("apns") → hỏi quyền iPhone → POST /thiet-bi { loai: "apns", token, ten_may, cho_phep { don_san_sang: true } } (KHÔNG subscription) → nhớ { id, bat }', async () => {
     moiTb(); c0.S.nhan = 'prompt'; const T = await napMoi('src/thongBaoDay.js'); await T.layKhoa();
     const r = await T.batNhan('apns');
-    const p = goiTb()[0]; const luu = JSON.parse(khoMay.get('kh_thong_bao') || '{}');
-    return [r.dangNhan === true && r.quyen === 'granted' && goiTb().length === 1 && p.pt === 'POST' && J(p.than) === J({ loai: 'apns', token: TOKEN_APNS, ten_may: 'App iPhone', cho_phep: { don_san_sang: true } }) && luu.id === 7 && luu.bat === true,
+    const post = goiTb().filter((g) => g.pt === 'POST'), p = post[0]; const luu = JSON.parse(khoMay.get('kh_thong_bao') || '{}');
+    return [r.dangNhan === true && r.quyen === 'granted' && post.length === 1 && J(p.than) === J({ loai: 'apns', token: TOKEN_APNS, ten_may: 'App iPhone', cho_phep: { don_san_sang: true } }) && luu.id === 7 && luu.bat === true,
       J({ r, p, luu })];
   });
   await thu('D3 batNhan với khoá khác "apns" (khoá web lạc vào) → không làm gì', async () => {
@@ -181,7 +191,7 @@ const ngoai = () => { globalThis.window = {}; };
     moiTb(); const c = capGia({ nhan: 'prompt', sauHoi: 'denied' }); datCap(c);
     const T = await napMoi('src/thongBaoDay.js'); await T.layKhoa(); const r = await T.batNhan('apns');
     datCap(c0);
-    return [r.quyen === 'denied' && r.dangNhan === false && goiTb().length === 0, J(r)];
+    return [r.quyen === 'denied' && r.dangNhan === false && goiTb().filter((g) => g.pt === 'POST').length === 0, J(r)];
   });
   await thu('D5 tatNhan: quyền đã có → lấy lại mã KHÔNG hỏi → POST cho_phep false; nhớ bat false', async () => {
     moiTb(); c0.S.nhan = 'granted'; khoMay.set('kh_thong_bao', J({ id: 7, bat: true, lan: 0, luc: 0 }));
@@ -190,7 +200,7 @@ const ngoai = () => { globalThis.window = {}; };
     const p = goiTb()[0];
     return [r.dangNhan === false && goiTb().length === 1 && p.than.loai === 'apns' && p.than.cho_phep.don_san_sang === false && c0.ten('PushNotifications.requestPermissions').length === truoc && JSON.parse(khoMay.get('kh_thong_bao')).bat === false, J({ r, p })];
   });
-  await thu('D6 guiLaiKhiMo: máy CHƯA từng bật (không bản ghi) → 0 register, 0 POST (quyền iPhone dùng chung với nhắc việc); đã bật → POST lại đúng bat', async () => {
+  await thu('D6 guiLaiKhiMo: máy CHƯA có bản ghi → 0 register, 0 POST (Câu hỏi chủ quán 10.12 — ca khách khác đăng nhập sau hết phiên, xem trang_thai); đã bật → POST lại đúng bat', async () => {
     moiTb(); c0.S.nhan = 'granted'; const T = await napMoi('src/thongBaoDay.js');
     const reg0 = c0.ten('PushNotifications.register').length;
     await T.guiLaiKhiMo(); const a = goiTb().length, regA = c0.ten('PushNotifications.register').length - reg0;
@@ -203,47 +213,73 @@ const ngoai = () => { globalThis.window = {}; };
     T.huyKhiDangXuat(); await cho(10);
     return [goiTb().length === 1 && goiTb()[0].pt === 'DELETE' && goiTb()[0].p === '/thiet-bi/7', J(goiTb())];
   });
-  await thu('D8 thẻ mời ở Theo dõi đơn hiện được trong App iPhone (nenMoi không còn chặn khung)', async () => {
+  await thu('D8 thẻ mời trong App iPhone: chưa hỏi quyền → mời; quyền đã có (từ nhắc việc) mà CHƯA từng bật tin đơn → vẫn mời; đã bật rồi tắt (có id) → không mời; đã từ chối → không', async () => {
     const T = await napMoi('src/thongBaoDay.js');
-    return [T.nenMoi({ hoTro: true, quanBat: true, quyen: 'default', dangNhan: false, luu: { lan: 0, luc: 0 }, bay: 1e12 }) === true];
+    const m = (quyen, luu) => T.nenMoi({ hoTro: true, quanBat: true, quyen, dangNhan: false, luu: { lan: 0, luc: 0, id: null, bat: false, ...luu }, bay: 1e12 });
+    const ra = [m('default', {}), m('granted', {}), m('granted', { id: 7 }), m('denied', {})];
+    return [J(ra) === J([true, true, false, false]), J(ra)];
+  });
+  await thu('D9 quyền đọc LẠI được (khách vừa bật trong Cài đặt): denied → docQuyenIos → granted, không phải tắt App', async () => {
+    moiTb(); c0.S.nhan = 'denied'; const T = await napMoi('src/thongBaoDay.js'); await T.layKhoa();
+    const a = T.quyenThongBao(); c0.S.nhan = 'granted'; const b = await T.docQuyenIos();
+    return [a === 'denied' && b === 'granted' && T.quyenThongBao() === 'granted', J({ a, b })];
+  });
+  await thu('D10 máy đã bật nhưng quyền iPhone chưa có (bị thu lại) → tatNhan / guiLaiKhiMo KHÔNG hỏi quyền, KHÔNG register (chỉ cú chạm Bật mới hỏi)', async () => {
+    moiTb(); c0.S.nhan = 'prompt'; khoMay.set('kh_thong_bao', J({ id: 7, bat: true, lan: 0, luc: 0 }));
+    const dem = () => c0.ghi.filter((g) => g[0] === 'PushNotifications.requestPermissions' || g[0] === 'PushNotifications.register').length;
+    const truoc = dem(); const T = await napMoi('src/thongBaoDay.js'); await T.guiLaiKhiMo(); await T.tatNhan();
+    return [dem() === truoc && goiTb().filter((g) => g.pt === 'POST').length === 0 && JSON.parse(khoMay.get('kh_thong_bao')).bat === false, J(goiTb())];
   });
 
   console.log('Phần 3 — mời đánh giá App (src/danhGiaApp.js)');
   const ND = await nap('src/noiDung/nd.js');
   const DG = await nap('src/danhGiaApp.js');
   const NGAY = 86400000, BAY = Date.UTC(2026, 11, 12);
-  await thu('E1 denLuotMoi: chưa mời → có · 119 ngày → chưa · 120 ngày → có · giá trị hỏng → có', () => {
-    const kho = (v) => ({ getItem: () => v });
-    const ra = [DG.denLuotMoi(kho(null), BAY), DG.denLuotMoi(kho(String(BAY - 119 * NGAY)), BAY), DG.denLuotMoi(kho(String(BAY - 120 * NGAY)), BAY), DG.denLuotMoi(kho('abc'), BAY)];
-    return [J(ra) === J([true, false, true, true]), J(ra)];
+  const banLuu = () => DG.docDanhGia(globalThis.localStorage);
+  const demXin = () => c0.ten('TQDKhung.xinDanhGia').length;
+  await thu('E1 denLuotMoi: đơn 1 → chưa · đơn 2 chưa mời lần nào → có · đơn 5 mời 119 ngày trước → chưa · 120 ngày → có', () => {
+    const ra = [DG.denLuotMoi({ don: 1, luc: 0 }, BAY), DG.denLuotMoi({ don: 2, luc: 0 }, BAY), DG.denLuotMoi({ don: 5, luc: BAY - 119 * NGAY }, BAY), DG.denLuotMoi({ don: 5, luc: BAY - 120 * NGAY }, BAY)];
+    return [J(ra) === J([false, true, false, true]), J(ra)];
   });
-  await thu('E2 công tắc /admin hien.ip.danhGia mặc định TẮT → moiKhiVui không gọi khung, không ghi mốc', async () => {
-    khoMay.clear(); ND.datBanNoiDung(null); const truoc = c0.ten('TQDKhung.xinDanhGia').length;
+  await thu('E2 công tắc /admin hien.ip.danhGia mặc định TẮT → moiKhiVui không gọi khung, không ghi gì', async () => {
+    khoMay.clear(); ND.datBanNoiDung(null); const truoc = demXin();
     const r = await DG.moiKhiVui(BAY);
-    return [r === false && c0.ten('TQDKhung.xinDanhGia').length === truoc && !khoMay.has('kh_danh_gia_app')];
+    return [r === false && demXin() === truoc && !khoMay.has('kh_danh_gia_app')];
   });
-  await thu('E3 bật công tắc → gọi xinDanhGia MỘT lần, ghi mốc; gọi lại ngay → không gọi (≤ 1 lần / 120 ngày)', async () => {
-    khoMay.clear(); ND.datBanNoiDung({ so_ban: 1, gia_tri: { 'hien.ip.danhGia': true } }); const truoc = c0.ten('TQDKhung.xinDanhGia').length;
-    const a = await DG.moiKhiVui(BAY); const b = await DG.moiKhiVui(BAY + NGAY);
-    return [a === true && b === false && c0.ten('TQDKhung.xinDanhGia').length - truoc === 1 && khoMay.get('kh_danh_gia_app') === String(BAY), J({ a, b })];
+  await thu('E3 bật công tắc: đơn THỨ 1 xong → chưa mời (đếm 1); đơn thứ 2 → gọi xinDanhGia MỘT lần + ghi mốc; đơn thứ 3 hôm sau → không (≤ 1 lần / 120 ngày)', async () => {
+    khoMay.clear(); ND.datBanNoiDung({ so_ban: 1, gia_tri: { 'hien.ip.danhGia': true } }); const truoc = demXin();
+    const a = await DG.moiKhiVui(BAY); const sauA = { ...banLuu() }, xinA = demXin() - truoc;
+    const b = await DG.moiKhiVui(BAY + NGAY); const c = await DG.moiKhiVui(BAY + 2 * NGAY);
+    return [a === false && xinA === 0 && sauA.don === 1 && sauA.luc === 0 && b === true && c === false && demXin() - truoc === 1 && J(banLuu()) === J({ don: 3, luc: BAY + NGAY }), J({ a, b, c, sauA, l: banLuu() })];
   });
-  await thu('E4 ngoài App iPhone (web) → không bao giờ mời, kể cả khi công tắc bật', async () => {
+  await thu('E4 ngoài App iPhone (web) → không bao giờ mời, không ghi gì, kể cả khi công tắc bật', async () => {
     khoMay.clear(); ngoai(); const r = await DG.moiKhiVui(BAY); datCap(c0);
     return [r === false && !khoMay.has('kh_danh_gia_app')];
   });
   await thu('E5 link viết đánh giá đúng App ID 6842761817 (?action=write-review), mở bằng cầu nối moNgoai', () => [DG.LINK_VIET_DANH_GIA === 'https://apps.apple.com/app/id6842761817?action=write-review' && /moNgoai\(LINK_VIET_DANH_GIA\)/.test(doc('src/danhGiaApp.js'))]);
+  await thu('E6 kho chặn (setItem ném) → KHÔNG mời (không nhớ được thì có thể mời quá dày)', async () => {
+    const truoc = demXin(); const kho = { getItem: () => J({ don: 4, luc: 0 }), setItem: () => { throw new Error('chặn'); } };
+    const r = await DG.moiKhiVui(BAY, kho);
+    return [r === false && demXin() === truoc];
+  });
+  await thu('E7 thứ tự trong nguồn: hỏi khungV2 TRƯỚC khi ghi bản lưu (khung cũ / lỗi khung không làm mất lượt)', () => {
+    const m = doc('src/danhGiaApp.js'); const f = m.slice(m.indexOf('async function moiKhiVui'));
+    return [f.indexOf('khungV2()') > 0 && f.indexOf('khungV2()') < f.indexOf('setItem(')];
+  });
   ND.datBanNoiDung(null);
 
   console.log('Phần 4 — nguồn các màn + danh mục');
   const qr = doc('src/pages/ManQR.jsx'), dl = doc('src/components/DuLieuMay.jsx'), app = doc('src/App.jsx'), dk = doc('src/components/dungKeHoach.js'), hop = doc('src/components/HopQuyenNhac.jsx');
   const td = doc('src/pages/TheoDoiDon.jsx'), tk = doc('src/pages/TaiKhoan.jsx'), tbd = doc('src/components/ThongBaoDon.jsx');
   k('F1 Mã thành viên: nút Ví CHỈ khi khung v2 + the_vi === true (v44) + công tắc hien.ip.vi; token từ docToken(); Huỷ → im lặng', /\{v2 && khach\.the_vi === true && ndHien\('hien\.ip\.vi'\) && <NutVi \/>\}/.test(qr) && /themTheVi\(docToken\(\) \|\| ''\)/.test(qr) && /r\.loi !== 'HUY'/.test(qr));
+  k('F1b Ví: POS trả 404 KHONG_TIM_THAY / 503 THE_VI_CHUA_CAI (hợp đồng v41) → ẩn nút, không báo lỗi', /MA_AN_VI = \['KHONG_TIM_THAY', 'THE_VI_CHUA_CAI'\]/.test(qr) && /else if \(MA_AN_VI\.includes\(r\.ma\)\) datAn\(true\)/.test(qr) && /if \(an\) return null;/.test(qr));
   k('F2 Dữ liệu trên máy: App iPhone khung v2 lưu tệp qua luuTep (không navigator.share trong khung); HUY không báo lỗi', /\(!trongAppIphone\(\) \|\| v2\) && <Dong ten="dl\.luu"/.test(dl) && /luuTep\(tenTep\(bayGio\(\)\), noiDung\)/.test(dl) && /r\.loi !== 'HUY'/.test(dl));
-  k('F3 Xin quyền đúng lúc: dungKeHoach.luu → moiQuyenNeuCan (chỉ App iPhone, có nhắc, quyền chưa cho phép, ≤ 1 lần mỗi lần mở); App.jsx gắn <HopQuyenNhac />', /if \(ok\) \{ dongBoNhac\(moi\); moiQuyenNeuCan\(moi\); \}/.test(dk) && /if \(daMoiQuyen \|\| !trongAppIphone\(\)\) return;/.test(dk) && /r\.quyen === 'cho_phep'\) return;/.test(dk) && /<HopQuyenNhac \/>/.test(app));
+  k('F3 Xin quyền đúng lúc: dungKeHoach.luu → moiQuyenNeuCan (chỉ App iPhone, lần lưu này THÊM nhắc, quyền chưa cho phép, ≤ 1 lần mỗi lần mở); App.jsx gắn <HopQuyenNhac />', /if \(ok\) \{ dongBoNhac\(moi\); moiQuyenNeuCan\(truoc, moi\); \}/.test(dk) && /co = soNhac\(moi\) > soNhac\(truoc\)/.test(dk) && /if \(daMoiQuyen \|\| !trongAppIphone\(\)\) return;/.test(dk) && /r\.quyen === 'cho_phep'\) return;/.test(dk) && /<HopQuyenNhac \/>/.test(app));
   k('F4 Hộp xin quyền: "Bật" gọi xinQuyenNhacMay trong cú chạm, cho phép → dongBoNhac; đã từ chối → hướng dẫn + Mở Cài đặt (chỉ khung v2)', /const bat = \(\) => xinQuyenNhacMay\(\)/.test(hop) && /dongBoNhac\(\)/.test(hop) && /mo\.tuChoi && v2 && <button[^\n]*moCaiDatApp\(\)/.test(hop));
   k('F5 Theo dõi đơn: mời đánh giá CHỈ khi đơn CHUYỂN sang xong lúc đang xem (không khi mở đơn cũ), bỏ đơn chỉ nạp / chỉ thẻ', /truoc && truoc !== 'xong' && truoc !== 'da_huy'/.test(td) && /!laDonChiNap\(don\) && !laDonChiThe\(don\)\) moiKhiVui\(/.test(td));
   k('F6 Tài khoản: dòng "Đánh giá App trên App Store" chỉ App iPhone + công tắc hien.ip.danhGia', /\{iphone && ndHien\('hien\.ip\.danhGia'\) && <DongMenu[^\n]*ten="ip\.dg\.ten"[^\n]*chon=\{moVietDanhGia\}/.test(tk));
-  k('F7 Thông báo ở Tài khoản: iPhone đã chặn → câu riêng + nút Mở Cài đặt; khối không còn ẩn cứng trong khung', /chan && ios && <Chu k="tb\.moCaiDat"/.test(tbd) && !/t\.an \|\|/.test(tbd));
+  k('F7 Thông báo ở Tài khoản: iPhone đã chặn → câu riêng + nút Mở Cài đặt; quay lại App đọc lại quyền (khiQuayLaiApp → docQuyenIos); khối không còn ẩn cứng trong khung', /chan && ios && <Chu k="tb\.moCaiDat"/.test(tbd) && /khiQuayLaiApp\(\(mo\) => \{ if \(mo\) docQuyenIos\(\)/.test(tbd) && !/t\.an \|\|/.test(tbd));
+  k('F9 Tài khoản: huy hiệu dòng Đánh giá App có trong sprite (index.html)', (() => { const m = /bieuTuong="([a-z-]+)" ten="ip\.dg\.ten"/.exec(tk); return !!m && new RegExp(`symbol id="m-${m[1]}"`).test(docTho('index.html')); })());
   k('F8 Ô "khuyến mãi" của hộp xin quyền CHƯA làm (chờ POS THONG-BAO-KM-1) — ghi rõ trong mã', /THONG-BAO-KM-1/.test(docTho('src/components/HopQuyenNhac.jsx')));
   const IDX = await nap('src/noiDung/nd/index.js');
   const moi = ['hien.ip.vi', 'ip.vi.nut', 'ip.vi.xong', 'ip.vi.khongHoTro', 'ip.vi.nhieuLan', 'ip.vi.loi', 'hien.ip.hop', 'ip.hop.tieuDe', 'ip.hop.chu', 'ip.hop.deSau', 'hien.ip.danhGia', 'ip.dg.ten', 'ip.dg.phu', 'tb.tk.chanIos', 'tb.moCaiDat', 'dl.loi.LUU_LOI'];
