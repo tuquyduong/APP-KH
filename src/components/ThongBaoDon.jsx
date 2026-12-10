@@ -21,7 +21,9 @@ function dungThongBao(hoiKhoa) {
     if (!hoiKhoa) return undefined;
     let huy = false;
     // quyền / đang nhận đọc lại SAU khi có khoá: trong App iPhone quyền chỉ biết sau lần hỏi khung (layKhoa)
-    layKhoa().then((khoa) => { if (!huy) datS((x) => ({ ...x, khoa, quanBat: !!khoa, quyen: quyenThongBao(), dangNhan: dangNhanMay() })); });
+    // Mở (lại) màn: App iPhone đọc LẠI quyền từ khung (khách có thể vừa bật / tắt trong Cài đặt từ màn khác) — layKhoa chỉ nhớ công tắc của quán
+    layKhoa().then((khoa) => (khoa && trongAppIphone() ? docQuyenIos().then(() => khoa, () => khoa) : khoa))
+      .then((khoa) => { if (!huy) datS((x) => ({ ...x, khoa, quanBat: !!khoa, quyen: quyenThongBao(), dangNhan: dangNhanMay() })); });
     // App iPhone: khách bấm "Mở Cài đặt", bật thông báo rồi quay lại → đọc lại quyền (không phải tắt hẳn App)
     const go = khiQuayLaiApp((mo) => { if (mo) docQuyenIos().then(() => { if (!huy) datS((x) => ({ ...x, quyen: quyenThongBao(), dangNhan: dangNhanMay() })); }); });
     return () => { huy = true; go(); };

@@ -3,10 +3,10 @@
 ## Giai đoạn A–D: xong (10.12 18:00)
 - Cầu nối v2 + hợp đồng v2, thông báo APNs, chạm tin, Ví Apple, Lưu tệp, hộp xin quyền đúng lúc, Mở Cài đặt, mời đánh giá App (công tắc tắt sẵn).
 - Bộ kiểm (KHONG_TRINH_DUYET=1): 128 đạt · 0 hỏng.
-- Có trình duyệt: thu_KHTBWEB 135/0 · thu_KHIOSWEB1 165/0 · thu_KHIOSWEB3 47/0 · thu_KHADMIN2 75/0 · thu_KHUI4 142/0. thu_KHTBIOS 46/0 sau vòng sửa 1 (không có phần trình duyệt).
+- Có trình duyệt: thu_KHTBWEB 135/0 · thu_KHIOSWEB1 165/0 · thu_KHIOSWEB3 47/0 · thu_KHADMIN2 75/0 · thu_KHUI4 142/0. thu_KHTBIOS 47/0 sau vòng sửa 2 (không có phần trình duyệt).
 - Ảnh khung v2 giả: so_anh/ (xem doi_chieu_demo.md).
 
-SỐ CA thu_KHTBIOS: 46
+SỐ CA thu_KHTBIOS: 47
 SỐ CA thu_KHIOSWEB1: 47
 SỐ CA thu_KHIOSWEB3: 30
 SỐ CA thu_KHTBWEB: 54
@@ -23,6 +23,14 @@ Nghi ngờ đã xử lý: hộp xin quyền chỉ khi lần lưu THÊM nhắc (F
 Chưa xử lý (ghi lại): tiêu đề BangNoi không có data-nd (chung mọi bảng nổi — mục vẫn tới được qua Chữ của màn / Tìm chữ); ca hành vi "đơn CHUYỂN sang xong" vẫn kiểm bằng nguồn (F5).
 Sau sửa: bộ kiểm 128/0 · thu_KHTBIOS 46/0 · thu_KHTBWEB 135/0 · thu_KHIOSWEB1 165/0 · thu_KHUI4 142/0 · ảnh lại so_anh/ (quán bật → dòng hiện; quán tắt → không có dòng).
 
+## Soát độc lập vòng 2 (10.12 19:00) — KHÔNG ĐẠT (1 lỗi) → đã sửa
+1. ThongBaoDon.jsx: quyền chỉ đọc lại khi quay lại App LÚC màn đang mở; mở lại màn sau khi đổi quyền (vd bấm Mở Cài đặt ở hộp Kế hoạch) vẫn thấy quyền cũ. **Sửa:** lúc mở màn, App iPhone đọc lại quyền (docQuyenIos) rồi mới vẽ. Ca D9b, F7.
+Nghi ngờ đã xử lý: thứ tự `const truoc = lay(); bang = moi;` có ca (F3) · luật thẻ mời iPhone không lan sang web (D8) · huy hiệu dòng Đánh giá đổi `m-ticket` (khác dòng Hỗ trợ ngay trên).
+Ghi lại cho chủ quán:
+- "Đơn thứ 2" App hiểu là lần thứ 2 App thấy một đơn chuyển sang hoàn thành trên máy này (đếm lại sau Đăng xuất) — mời thưa hơn sổ, không dày hơn.
+- Trong App iPhone, quán bật "Gửi thông báo cho khách" là App cho bật; nếu POS chưa cài khoá APNs thì khách bật được mà không nhận tin (hợp đồng không có trường "đã cài APNs"). Chat POS báo khoá APNs đã cài ở Render (bàn giao iPhone 10.12).
+- Còn kiểm bằng nguồn (chưa có ca hành vi): đơn CHUYỂN sang xong (F5), chặn Chế độ sửa ở batNhanIos.
+
 ## Gộp
 - Nhánh `viec/KH-TB-IOS` CHƯA gộp. Gộp khi chat iPhone báo TestFlight bản 9 (khung v2) đã có VÀ goi.yml đã nâng KHUNG_CAU_NOI lên 2 — gói web `cau_noi: 2` phát ra khi khung bản 8 còn trên máy chủ quán
   thì khung bản 8 không nhận gói mới (vẫn chạy gói cũ, không vỡ).
@@ -36,4 +44,6 @@ Sau sửa: bộ kiểm 128/0 · thu_KHTBIOS 46/0 · thu_KHTBWEB 135/0 · thu_KHI
 1. **Khách khác đăng nhập trên cùng iPhone sau khi người trước HẾT PHIÊN (không bấm Đăng xuất):** máy vẫn đăng ký nhận tin cho người trước ở POS.
    - A (đề xuất): App giữ một cờ trên máy "máy này đã từng bật thông báo" (không số điện thoại, không mã) — khách mới đăng nhập thì App báo POS chuyển máy sang khách mới ở trạng thái TẮT (giống web). Mã máy của khách mới được gửi dù họ chưa bật → cần thêm một câu vào chính sách 2.6.
    - B: POS tự gỡ máy khỏi khách cũ khi máy đó có lời gọi từ token của khách khác (POS làm, App không gửi gì thêm).
-   - C: giữ như hiện nay (ca hiếm: cùng iPhone, hết phiên 30 ngày, người khác đăng nhập).
+   - C: giữ như hiện nay. Ca này gặp khi: hết phiên 30 ngày, HOẶC khách bấm "Để sau" ở màn Đồng ý chính sách (thoát phiên mà không gỡ máy) — khi đăng bản 3, mọi khách cũ gặp màn này nên không còn hiếm.
+   - Lưu ý: B chỉ làm được nếu App gửi gì đó (POS không biết máy nào của khách mới nếu App im lặng) → thực chất B cần A.
+   - Đề xuất kèm: "Để sau" ở màn Đồng ý gỡ luôn máy nhận tin (như Đăng xuất) — khách chưa đồng ý bản mới thì không nhận tin.
