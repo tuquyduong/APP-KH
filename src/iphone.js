@@ -180,7 +180,7 @@ export const themTheVi = trong(async (token) => {
 });
 /** Hàm 12 — lưu tệp .json qua bảng Chia sẻ. → { da_chia_se } | { loi: 'HUY' | 'LOI' | … }. */
 export const luuTep = trong(async (ten, noiDung) => {
-  if (typeof ten !== 'string' || !/^[A-Za-z0-9._-]{1,80}\.json$/.test(ten) || typeof noiDung !== 'string') return { loi: 'LOI' };
+  if (typeof ten !== 'string' || !/^[A-Za-z0-9_-][A-Za-z0-9._-]{0,79}\.json$/.test(ten) || typeof noiDung !== 'string') return { loi: 'LOI' };
   if (new TextEncoder().encode(noiDung).length > HOP_TEP_TOI_DA) return { loi: 'LOI' };
   const r = await goi(() => khung().Plugins.TQDKhung.luuTep({ ten, noi_dung: noiDung }));
   return r.loi ? r : { da_chia_se: r.da_chia_se === true };

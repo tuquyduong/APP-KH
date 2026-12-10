@@ -27,7 +27,7 @@ export const denLuotMoi = ({ don, luc }, bay) => don >= DON_TOI_THIEU && (!luc |
  * để khung cũ / lỗi khung không làm mất lượt 120 ngày, và ghi được thì mới mời (kho chặn → không nhớ được → KHÔNG mời, tránh mời dày).
  */
 export async function moiKhiVui(bay, kho = globalThis.localStorage) {
-  if (!ndHien('hien.ip.danhGia') || !Number.isFinite(bay) || !(await khungV2())) return false;
+  if (!ndHien('hien.ip.danhGia') || !Number.isFinite(bay) || daBamVietDanhGia(kho) || !(await khungV2())) return false;
   const truoc = docDanhGia(kho);
   const don = truoc.don + 1;
   const toi = denLuotMoi({ don, luc: truoc.luc }, bay);
@@ -37,5 +37,10 @@ export async function moiKhiVui(bay, kho = globalThis.localStorage) {
   return r.ok === true;
 }
 
-/** Dòng "Đánh giá App trên App Store" ở Tài khoản: mở trang viết đánh giá trong App Store. */
-export const moVietDanhGia = () => moNgoai(LINK_VIET_DANH_GIA);
+/** Khách đã bấm dòng "Đánh giá App" (App Store không báo App khách đã viết xong — bấm vào là coi như đã đánh giá, chủ quán 10.12). */
+export const daBamVietDanhGia = (kho = globalThis.localStorage) => { try { return JSON.parse(kho.getItem(KHOA_DANH_GIA_APP) || '{}').daViet === true; } catch { return false; } };
+/** Dòng "Đánh giá App trên App Store" ở Tài khoản: mở trang viết đánh giá trong App Store, nhớ đã bấm để ẩn dòng (chủ quán 10.12: "đánh giá xong thì ẩn đi"). */
+export function moVietDanhGia(kho = globalThis.localStorage) {
+  try { kho.setItem(KHOA_DANH_GIA_APP, JSON.stringify({ ...docDanhGia(kho), daViet: true })); } catch { /* kho chặn: dòng còn hiện, không sao */ }
+  return moNgoai(LINK_VIET_DANH_GIA);
+}

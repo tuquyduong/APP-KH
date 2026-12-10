@@ -6,7 +6,7 @@
 - Có trình duyệt: thu_KHTBWEB 135/0 · thu_KHIOSWEB1 165/0 · thu_KHIOSWEB3 47/0 · thu_KHADMIN2 75/0 · thu_KHUI4 142/0. thu_KHTBIOS 47/0 sau vòng sửa 2 (không có phần trình duyệt).
 - Ảnh khung v2 giả: so_anh/ (xem doi_chieu_demo.md).
 
-SỐ CA thu_KHTBIOS: 47
+SỐ CA thu_KHTBIOS: 49
 SỐ CA thu_KHIOSWEB1: 47
 SỐ CA thu_KHIOSWEB3: 30
 SỐ CA thu_KHTBWEB: 54
@@ -35,9 +35,11 @@ Ghi lại cho chủ quán:
 Không lỗi mới; nghiệm thu 10/10 (D có ghi chú: tiêu đề BangNoi chưa data-nd, chung mọi bảng nổi). Đột biến N6 / N8 / P1 / P2 đều làm bài đỏ (D8 / F3 / F7 / F9).
 Còn kiểm bằng nguồn: đọc lại quyền khi mở màn (F7), đơn chuyển sang xong (F5), chặn Chế độ sửa ở batNhanIos. Chưa soát được: khung thật bản 9, CORS POS cho /thiet-bi/khoa-web từ capacitor://localhost.
 
-## Gộp
-- Nhánh `viec/KH-TB-IOS` CHƯA gộp. Gộp khi chat iPhone báo TestFlight bản 9 (khung v2) đã có VÀ goi.yml đã nâng KHUNG_CAU_NOI lên 2 — gói web `cau_noi: 2` phát ra khi khung bản 8 còn trên máy chủ quán
-  thì khung bản 8 không nhận gói mới (vẫn chạy gói cũ, không vỡ).
+## Gộp — 10.12 19:20
+- Chat iPhone báo (TRA_LOI_IOS_GUI_APPKH_10122026 + 10122026b): khung v2 = TestFlight **bản dựng 21** (16:11), goi.yml `KHUNG_CAU_NOI: '2'` → đủ hai điều kiện → gộp main.
+- Thêm trước khi gộp: tên tệp luuTep đúng luật khung (`^[A-Za-z0-9_-][A-Za-z0-9._-]{0,79}\.json$`, ca E9); dòng "Đánh giá App" bấm rồi thì ẩn + thôi mời (chủ quán 10.12 18:57 — App Store không báo khách đã viết xong; ca E8, F6).
+- Kiểm lúc gộp: bộ kiểm 128/0 · thu_KHTBIOS 49/0 · thu_KHTBWEB 135/0 · thu_KHIOSWEB1 165/0 · thu_KHUI4 142/0 · thu_KHIOSWEB2 337/0 · dựng OK.
+- Máy chủ quán đang cài bản 7–8 (khung v1) sẽ từ chối gói `cau_noi: 2` → cài bản 21.
 
 ## Phát hiện
 1. Nút Ví dùng nút chữ của App. Apple khuyên dùng huy hiệu "Add to Apple Wallet" chính thức (tải từ trang Apple, App KH không tải được) — chat iPhone xem trước khi nộp Store; nếu cần, gửi tệp SVG cho App KH.

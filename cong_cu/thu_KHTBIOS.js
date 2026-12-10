@@ -263,6 +263,16 @@ const ngoai = () => { globalThis.window = {}; };
     return [r === false && !khoMay.has('kh_danh_gia_app')];
   });
   await thu('E5 link viết đánh giá đúng App ID 6842761817 (?action=write-review), mở bằng cầu nối moNgoai', () => [DG.LINK_VIET_DANH_GIA === 'https://apps.apple.com/app/id6842761817?action=write-review' && /moNgoai\(LINK_VIET_DANH_GIA\)/.test(doc('src/danhGiaApp.js'))]);
+  await thu('E8 bấm dòng "Đánh giá App" → nhớ daViet (giữ số đơn), mở App Store qua moNgoai; sau đó không mời nữa', async () => {
+    khoMay.clear(); khoMay.set('kh_danh_gia_app', J({ don: 3, luc: 0 })); const truoc = demXin(), mo0 = c0.ten('AppLauncher.openUrl').length;
+    await DG.moVietDanhGia();
+    const l = JSON.parse(khoMay.get('kh_danh_gia_app')); const r = await DG.moiKhiVui(BAY);
+    return [l.daViet === true && l.don === 3 && DG.daBamVietDanhGia() === true && r === false && demXin() === truoc, J({ l, r, mo: c0.ten('AppLauncher.openUrl').length - mo0 })];
+  });
+  await thu('E9 tên tệp đúng luật khung: không bắt đầu bằng dấu chấm', async () => {
+    const I = await napMoi('src/iphone.js'); const r = await I.luuTep('.an.json', '{}');
+    return [r.loi === 'LOI'];
+  });
   await thu('E6 kho chặn (setItem ném) → KHÔNG mời (không nhớ được thì có thể mời quá dày)', async () => {
     const truoc = demXin(); const kho = { getItem: () => J({ don: 4, luc: 0 }), setItem: () => { throw new Error('chặn'); } };
     const r = await DG.moiKhiVui(BAY, kho);
@@ -283,7 +293,7 @@ const ngoai = () => { globalThis.window = {}; };
   k('F3 Xin quyền đúng lúc: dungKeHoach.luu → moiQuyenNeuCan (chỉ App iPhone, lần lưu này THÊM nhắc, quyền chưa cho phép, ≤ 1 lần mỗi lần mở); App.jsx gắn <HopQuyenNhac />', /if \(ok\) \{ dongBoNhac\(moi\); moiQuyenNeuCan\(truoc, moi\); \}/.test(dk) && /co = soNhac\(moi\) > soNhac\(truoc\)/.test(dk) && /const truoc = lay\(\); bang = moi;/.test(dk) && /if \(daMoiQuyen \|\| !trongAppIphone\(\)\) return;/.test(dk) && /r\.quyen === 'cho_phep'\) return;/.test(dk) && /<HopQuyenNhac \/>/.test(app));
   k('F4 Hộp xin quyền: "Bật" gọi xinQuyenNhacMay trong cú chạm, cho phép → dongBoNhac; đã từ chối → hướng dẫn + Mở Cài đặt (chỉ khung v2)', /const bat = \(\) => xinQuyenNhacMay\(\)/.test(hop) && /dongBoNhac\(\)/.test(hop) && /mo\.tuChoi && v2 && <button[^\n]*moCaiDatApp\(\)/.test(hop));
   k('F5 Theo dõi đơn: mời đánh giá CHỈ khi đơn CHUYỂN sang xong lúc đang xem (không khi mở đơn cũ), bỏ đơn chỉ nạp / chỉ thẻ', /truoc && truoc !== 'xong' && truoc !== 'da_huy'/.test(td) && /!laDonChiNap\(don\) && !laDonChiThe\(don\)\) moiKhiVui\(/.test(td));
-  k('F6 Tài khoản: dòng "Đánh giá App trên App Store" chỉ App iPhone + công tắc hien.ip.danhGia', /\{iphone && ndHien\('hien\.ip\.danhGia'\) && <DongMenu[^\n]*ten="ip\.dg\.ten"[^\n]*chon=\{moVietDanhGia\}/.test(tk));
+  k('F6 Tài khoản: dòng "Đánh giá App trên App Store" chỉ App iPhone + công tắc hien.ip.danhGia; bấm rồi thì ẩn (chủ quán 10.12)', /\{iphone && ndHien\('hien\.ip\.danhGia'\) && !daViet && <DongMenu[^\n]*ten="ip\.dg\.ten"[^\n]*moVietDanhGia\(\); datDaViet\(true\)/.test(tk));
   k('F7 Thông báo ở Tài khoản: iPhone đã chặn → câu riêng + nút Mở Cài đặt; đọc lại quyền cả khi MỞ LẠI màn lẫn khi quay lại App (gỡ bộ nghe khi rời màn); khối không còn ẩn cứng trong khung', /chan && ios && <Chu k="tb\.moCaiDat"/.test(tbd) && /khiQuayLaiApp\(\(mo\) => \{ if \(mo\) docQuyenIos\(\)/.test(tbd) && /khoa && trongAppIphone\(\) \? docQuyenIos\(\)/.test(tbd) && /return \(\) => \{ huy = true; go\(\); \};/.test(tbd) && !/t\.an \|\|/.test(tbd));
   k('F9 Tài khoản: huy hiệu dòng Đánh giá App có trong sprite (index.html)', (() => { const m = /bieuTuong="([a-z-]+)" ten="ip\.dg\.ten"/.exec(tk); return !!m && new RegExp(`symbol id="m-${m[1]}"`).test(docTho('index.html')); })());
   k('F8 Ô "khuyến mãi" của hộp xin quyền CHƯA làm (chờ POS THONG-BAO-KM-1) — ghi rõ trong mã', /THONG-BAO-KM-1/.test(docTho('src/components/HopQuyenNhac.jsx')));
