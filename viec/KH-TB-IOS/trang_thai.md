@@ -31,6 +31,10 @@ Ghi lại cho chủ quán:
 - Trong App iPhone, quán bật "Gửi thông báo cho khách" là App cho bật; nếu POS chưa cài khoá APNs thì khách bật được mà không nhận tin (hợp đồng không có trường "đã cài APNs"). Chat POS báo khoá APNs đã cài ở Render (bàn giao iPhone 10.12).
 - Còn kiểm bằng nguồn (chưa có ca hành vi): đơn CHUYỂN sang xong (F5), chặn Chế độ sửa ở batNhanIos.
 
+## Soát độc lập vòng 3 (10.12 19:15) — ĐẠT
+Không lỗi mới; nghiệm thu 10/10 (D có ghi chú: tiêu đề BangNoi chưa data-nd, chung mọi bảng nổi). Đột biến N6 / N8 / P1 / P2 đều làm bài đỏ (D8 / F3 / F7 / F9).
+Còn kiểm bằng nguồn: đọc lại quyền khi mở màn (F7), đơn chuyển sang xong (F5), chặn Chế độ sửa ở batNhanIos. Chưa soát được: khung thật bản 9, CORS POS cho /thiet-bi/khoa-web từ capacitor://localhost.
+
 ## Gộp
 - Nhánh `viec/KH-TB-IOS` CHƯA gộp. Gộp khi chat iPhone báo TestFlight bản 9 (khung v2) đã có VÀ goi.yml đã nâng KHUNG_CAU_NOI lên 2 — gói web `cau_noi: 2` phát ra khi khung bản 8 còn trên máy chủ quán
   thì khung bản 8 không nhận gói mới (vẫn chạy gói cũ, không vỡ).
