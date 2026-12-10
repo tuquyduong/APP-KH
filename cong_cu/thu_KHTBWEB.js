@@ -229,13 +229,13 @@ const luuTb = () => { try { return JSON.parse(khoMay.get('kh_thong_bao')); } cat
   });
 
   // ── A5: khung App iPhone ──
-  await thu('A5 trong khung App iPhone (window.Capacitor ios) → layKhoa "", batNhan / tatNhan / guiLaiKhiMo / huyKhiDangXuat: 0 lời gọi /thiet-bi, 0 lần hỏi quyền', async () => {
+  await thu('A5 trong khung App iPhone CŨ (v1 — không có TQDKhung / PushNotifications) → layKhoa "", batNhan / tatNhan / guiLaiKhiMo: 0 lời POST /thiet-bi, 0 lần hỏi quyền; Đăng xuất chỉ DELETE máy đã nhớ (KH-TB-IOS)', async () => {
     moi(); const M = await tuoi(); const { w, S } = mayGia({ quyen: 'granted', coSub: true });
     khoMay.set('kh_thong_bao', JSON.stringify({ id: 7, bat: true, lan: 0, luc: 0 }));
     globalThis.window = { Capacitor: { isNativePlatform: () => true, getPlatform: () => 'ios' } };
     try {
       const kh = await M.layKhoa(); await M.batNhan(KHOA, w); await M.tatNhan(w); await M.guiLaiKhiMo(w); M.huyKhiDangXuat(w); await cho(10);
-      return [kh === '' && goiTb().length === 0 && S.hoi === 0 && S.unsub === 0, JSON.stringify(goiTb())];
+      return [kh === '' && goiTb().filter((g) => g.pt !== 'DELETE').length === 0 && goiTb().filter((g) => g.pt === 'DELETE').length === 1 && S.hoi === 0 && S.unsub === 0, JSON.stringify(goiTb())];
     } finally { delete globalThis.window; }
   });
   await thu('A5 hoTroDay: thiếu PushManager / serviceWorker / Notification → false; đủ → true', () => {

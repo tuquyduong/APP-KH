@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { layToi, layVi } from '../api.js';
 import { dungTai } from '../dungTai.js';
 import { dongNapCuaDon } from '../viTien.js';
@@ -8,7 +8,7 @@ import Chu from '../components/Chu.jsx';
 import DonHuy from '../components/DonHuy.jsx';
 import HoiXoa, { HOI_HUY } from '../components/HoiXoa.jsx';
 import PinBatBuoc from '../components/PinBatBuoc.jsx';
-import { bayGio } from '../bayGio.js';
+import { bayGio, mocTuChuoi } from '../bayGio.js';
 import { banGhiCuaDon, buocTienTrinh, conLaiQR, daThanhToan, hangCuaDon, hanMoiThe, hetHanTuChu, huyDon, laDonChiNap, laDonChiQua, laDonChiThe, theCuaBanGhi, xongChua } from '../datDon.js';
 import { dungGia } from '../heThong.js';
 import { dungTheoDoi } from '../dungDatDon.js';
@@ -22,6 +22,7 @@ import HoaDonKhach, { DongTopping } from '../components/HoaDonKhach.jsx';
 import TheQR from '../components/TheQR.jsx';
 import { TheGiao } from '../components/KhoiGiao.jsx';
 import { TheMoiThongBao } from '../components/ThongBaoDon.jsx';
+import { moiKhiVui } from '../danhGiaApp.js';
 import { ghiDiaChiDaGiao, ketThucGiao } from '../giaoHang.js';
 import { TheHoiVienChung, TheHoiVienToi } from '../components/TheHoiVien.jsx';
 import '../giaoDien/the_hang.css';
@@ -160,6 +161,13 @@ export default function TheoDoiDon({ ma, lui, daTra, daHuy, veThanhToan, soMonGi
   const giao = don && don.giao;
   const gtt = giao ? giao.trangThai : '';
   // Đơn giao xong (lần đầu thấy da_giao) → nhớ địa chỉ + chi tiết đã gửi (bản ghi lần gửi của ĐÚNG đơn này trên máy) để lần sau chọn lại (5a).
+  // Mời đánh giá App (KH-TB-IOS): đơn hoàn thành của khách (không phải đơn chỉ nạp / chỉ thẻ) — danhGiaApp.js tự lo App iPhone / công tắc /admin / 120 ngày.
+  // Chỉ lúc đơn CHUYỂN sang hoàn thành khi khách đang xem (không mời khi mở lại đơn cũ đã xong).
+  const ttTruoc = useRef('');
+  useEffect(() => {
+    const truoc = ttTruoc.current; ttTruoc.current = tt;
+    if (tt === 'xong' && truoc && truoc !== 'xong' && truoc !== 'da_huy' && don && !laDonChiNap(don) && !laDonChiThe(don)) moiKhiVui(mocTuChuoi(bayGio()));
+  }, [tt]);
   useEffect(() => { if (gtt === 'da_giao') ghiDiaChiDaGiao({ diaChi: giao.diaChi, chiTiet: (banGhiCuaDon(ma) || {}).chi_tiet, ma }); }, [gtt]);
   // "Tạo mã mới" = huỷ đơn chờ trả rồi về Thanh toán — CHỈ khi huỷ thành công (POS từ chối, vd đơn vừa được trả → hiện lời POS, hỏi lại trạng thái).
   const taoMoi = () => {

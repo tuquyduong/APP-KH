@@ -57,6 +57,7 @@ import HoTro from './pages/HoTro.jsx';
 import ChinhSach from './pages/ChinhSach.jsx';
 import XoaTaiKhoan, { DaXoaTaiKhoan } from './pages/XoaTaiKhoan.jsx';
 import ManDongY from './components/ManDongY.jsx';
+import HopQuyenNhac from './components/HopQuyenNhac.jsx';
 import ManQR from './pages/ManQR.jsx';
 import TracNghiem from './pages/TracNghiem.jsx';
 import TracNghiemLam from './pages/TracNghiemLam.jsx';
@@ -403,6 +404,7 @@ export default function App() {
       <ThanhTab tab={r.tab || tabCuoi.current} chon={chonTab} soMon={demMon(gio)} />
       <VongCho />
       <Thongbao chu={thongBao} het={() => datThongBao('')} />
+      <HopQuyenNhac />
       {dangNhap && <BaoDonXong moDon={(ma) => di(taoDuongDan('theodoi', { ma }))} datTieuDe={datTieuXong} />}
       {dangNhap && <DaiNhacViec san={daBiet} moNgay={() => di(taoDuongDan('kehoach'))} />}
       {dangNhap && <BangQuaChao san={daBiet} moVi={trang === 'vi' ? null : moVi} />}

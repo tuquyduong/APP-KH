@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { dungCua, cuaToi, cuaDiem, cuaVoucher } from '../duLieuKhach.js';
-import { thongTinKhung } from '../iphone.js';
+import { thongTinKhung, trongAppIphone } from '../iphone.js';
+import { moVietDanhGia } from '../danhGiaApp.js';
 import { cheSdt, dinhDangSo, dinhDangGia, dinhDangNgay } from '../dinhDang.js';
 import { THE_CHAT } from '../noiDung/theChat.js';
 import { LIEN_HE, coLienHe, dungQuan } from '../noiDung/lienHe.js';
@@ -48,6 +49,7 @@ export default function TaiKhoan({ luu, klLuu, moDon, moQR, moHoSo, moHoTro, moT
   dungQuan(); // số / Zalo / email của quán từ /quan (KH-HD-43) về → dòng Hỗ trợ hiện ngay
   const diem = dungCua(cuaDiem);
   const voucher = dungCua(cuaVoucher);
+  const iphone = trongAppIphone();
   // `/voucher` không `?all` chỉ trả mã còn dùng (hợp đồng) → đếm thẳng, không dựa trường trạng thái ngoài hợp đồng.
   const soVoucher = voucher.dl ? voucher.dl.ma_khach_moi.length + voucher.dl.data.length : null;
   return (
@@ -88,6 +90,7 @@ export default function TaiKhoan({ luu, klLuu, moDon, moQR, moHoSo, moHoTro, moT
             {ndHien('hien.tk.dulieu') && <DuLieuMay sdt={khach.sdt} />}
             {coLienHe(LIEN_HE) && <DongMenu bieuTuong="chat" ten="tk.hoTro" phu="tk.hoTro.phu" chon={moHoTro} />}
             <DongMenu bieuTuong="name" ten="ve.tieuDe" phu="ve.phu" chon={moVe} />{/* KH-PHAP-LY-1: "Về Tứ Quý Đường & chính sách" thay dòng Chính sách riêng tư (chính sách nằm trong trang này). Hỗ trợ → Về Tứ Quý Đường → Đăng xuất liền nhau (KH-IOS-WEB-2 A4/B1); 2 dòng dữ liệu tệp (KH-IOS-WEB-3) đặt trên Hỗ trợ */}
+            {iphone && ndHien('hien.ip.danhGia') && <DongMenu bieuTuong="medal-gold" ten="ip.dg.ten" phu="ip.dg.phu" chon={moVietDanhGia} />}
             <Chu k="tk.dangXuat" as="div" className="acc-out" {...bam(dangXuat)} />
             {ndHien('hien.xoaTK') && <Chu k="xtk.lien" as="div" className="xtk-lien" {...bam(moXoaTK)} />}
             <PhienBanApp />

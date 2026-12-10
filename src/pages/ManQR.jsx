@@ -1,8 +1,11 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import qrcode from 'qrcode-generator';
 import { dungCua, cuaToi } from '../duLieuKhach.js';
 import { cheSdt } from '../dinhDang.js';
-import { nd, ndDau } from '../noiDung/nd.js';
+import { nd, ndDau, ndHien } from '../noiDung/nd.js';
+import { docToken } from '../api.js';
+import { themTheVi } from '../iphone.js';
+import { dungKhungV2 } from '../dungKhung.js';
 import Chu from '../components/Chu.jsx';
 import Man, { DauManCon } from '../components/Man.jsx';
 import TrangTai from '../components/TrangTai.jsx';
@@ -43,8 +46,31 @@ export function VeQR({ noiDung, nhan = nd('mqr.aria'), vien = 2 }) {
   );
 }
 
+// Thẻ hội viên vào Ví Apple (KH-TB-IOS, hàm 11): CHỈ trong App iPhone khung v2 và khi POS báo `the_vi === true` (v44 — POS đã bật + đã cài chứng chỉ).
+// Khung tự tải thẻ từ POS bằng token khách (gốc POS dựng sẵn trong khung); App chỉ đưa token + báo kết quả. Huỷ → im lặng.
+const LOI_VI = { KHONG_HO_TRO: 'ip.vi.khongHoTro', QUA_NHIEU_LAN: 'ip.vi.nhieuLan' };
+function NutVi() {
+  const [dang, datDang] = useState(false);
+  const [bao, datBao] = useState('');
+  const bam = async () => {
+    if (dang) return;
+    datDang(true); datBao('');
+    const r = await themTheVi(docToken() || '');
+    datDang(false);
+    if (r.da_them) datBao('ip.vi.xong');
+    else if (r.loi && r.loi !== 'HUY') datBao(LOI_VI[r.ma] || LOI_VI[r.loi] || 'ip.vi.loi');
+  };
+  return (
+    <div className="qr-vi">
+      <button type="button" className="checkout-btn giua qr-vi-nut" disabled={dang} onClick={bam} {...ndDau('ip.vi.nut')}>{nd('ip.vi.nut')}</button>
+      {bao && <Chu k={bao} as="div" className="care-disclaimer qr-chu" role="status" />}
+    </div>
+  );
+}
+
 export default function ManQR({ lui }) {
   dungGiuManSang();
+  const v2 = dungKhungV2();
   const tai = dungCua(cuaToi, { that: true }); // cần `qr` thật: bản tóm tắt trên máy không có
   return (
     <Man id="member">
@@ -56,6 +82,7 @@ export default function ManQR({ lui }) {
             {cheSdt(khach.sdt) && <div className="qr-sdt" {...ndDau('mqr.ma')}>{cheSdt(khach.sdt)}</div>}
             <Chu k="mqr.dua" as="div" className="care-disclaimer qr-chu" />
             {khach.qr && <Chu k="mqr.sang" as="div" className="care-disclaimer qr-chu qr-sang" />}
+            {v2 && khach.the_vi === true && ndHien('hien.ip.vi') && <NutVi />}
           </>
         )}
       </TrangTai>

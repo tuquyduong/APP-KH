@@ -3,6 +3,8 @@
 // Trong khung: mọi lời gọi là Promise đã bắt lỗi → { loi: '<MÃ>' } (mục 3). Khung tiêm window.Capacitor; App web không nhập gói thư viện nào của khung.
 // Chuỗi / mã lỗi thật của plugin chưa biết chắc → đọc MỀM (cả code lẫn message); kho iPhone ghi lại chuỗi thật trên TestFlight, đổi cách đọc không đổi hợp đồng.
 
+import { ghepDiaChi } from './dinhDang.js';
+
 export const CAU_NOI_PHIEN_BAN = 2;
 const HEN_VI_TRI_MS = 16000; // hẹn giờ riêng: plugin tự hết giờ ở 15 s (VI_TRI_PLUGIN_MS), plugin không trả lời thì nút không treo
 const VI_TRI_PLUGIN_MS = 15000;
@@ -13,6 +15,7 @@ const TOI_DA_NHAC = 60; // iOS giữ tối đa 64 nhắc chờ
 const HOST_APP = 'tuquyduong.com';
 const LINK_NGOAI = /^(tel:|mailto:|https:|zalo:)/i;
 const BO_QUA = { bo_qua: true };
+const DUONG_THE_VI = ghepDiaChi('', '/the-vi'); // hàm 11: đường dẫn TƯƠNG ĐỐI (khung tự ghép gốc POS dựng sẵn) — ghép ở dinhDang.js như mọi cửa /api/kh (K2)
 
 const khung = () => (typeof window !== 'undefined' ? window.Capacitor : undefined);
 /** Đang chạy trong khung App iPhone (hợp đồng mục 0.3 — KHÔNG dò user-agent). */
@@ -172,7 +175,7 @@ export const khiChamThongBao = (cb) => (!trongAppIphone() ? () => {} : nghe(() =
 /** Hàm 11 — thẻ hội viên vào Ví Apple. `token` = token khách (khung tự gửi tới gốc POS dựng sẵn). → { da_them } | { loi, ma? }. */
 export const themTheVi = trong(async (token) => {
   if (typeof token !== 'string' || !token || token.length > 4096) return { loi: 'LOI_TAI' };
-  const r = await goi(() => khung().Plugins.TQDKhung.themTheVi({ duong_dan: '/api/kh/the-vi', token }));
+  const r = await goi(() => khung().Plugins.TQDKhung.themTheVi({ duong_dan: DUONG_THE_VI, token }));
   return r.loi ? { loi: r.loi, ...(typeof r.ma === 'string' && r.ma ? { ma: r.ma } : {}) } : { da_them: r.da_them === true };
 });
 /** Hàm 12 — lưu tệp .json qua bảng Chia sẻ. → { da_chia_se } | { loi: 'HUY' | 'LOI' | … }. */

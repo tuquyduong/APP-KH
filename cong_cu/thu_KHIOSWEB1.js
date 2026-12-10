@@ -64,11 +64,11 @@ const lap = (n, f) => Array.from({ length: n }, (_, i) => f(i));
   const NM = (f) => napMoi('src/iphone.js').then((m) => f(m));
 
   // ----- A1 · A2 -----
-  k('A1 public/cau_noi.json = { "cau_noi": 1 }', J(JSON.parse(docTho('public/cau_noi.json') || 'null')) === '{"cau_noi":1}');
-  await thu('A1 CAU_NOI_PHIEN_BAN = 1 và đủ hàm 1–8 + 13 + trongAppIphone + batDauKhung', async () => {
+  k('A1 public/cau_noi.json = { "cau_noi": 2 } (KH-TB-IOS: hợp đồng v2 — khung bản 9)', J(JSON.parse(docTho('public/cau_noi.json') || 'null')) === '{"cau_noi":2}');
+  await thu('A1 CAU_NOI_PHIEN_BAN = 2 (KH-TB-IOS) và đủ hàm 1–8 + 13 + trongAppIphone + batDauKhung', async () => {
     const I = await napMoi('src/iphone.js');
     const ten = ['thongTinKhung', 'baoGoiSanSang', 'quyenNhacMay', 'xinQuyenNhacMay', 'dongBoNhacMay', 'khiChamNhac', 'moNgoai', 'khiMoTuLink', 'khiQuayLaiApp', 'layViTri', 'trongAppIphone', 'batDauKhung'];
-    return [I.CAU_NOI_PHIEN_BAN === 1 && ten.every((x) => typeof I[x] === 'function'), ten.filter((x) => typeof I[x] !== 'function').join(',')];
+    return [I.CAU_NOI_PHIEN_BAN === 2 && ten.every((x) => typeof I[x] === 'function'), ten.filter((x) => typeof I[x] !== 'function').join(',')];
   });
   await thu('A2 trongAppIphone: chỉ khi isNativePlatform() === true VÀ getPlatform() === "ios"', async () => {
     const I = await napMoi('src/iphone.js'), ra = [];
@@ -487,7 +487,7 @@ const lap = (n, f) => Array.from({ length: n }, (_, i) => f(i));
     const a = bo(docTho('src/App.jsx')), sw = bo(docTho('src/dangKySW.js')), qt = bo(docTho('src/pages/QuanTri.jsx')), tk = bo(docTho('src/pages/TaiKhoan.jsx')), dk = bo(docTho('src/components/dungKeHoach.js'));
     const loi = [[/useEffect\(\(\) => \{ baoGoiSanSang\(\);[^\n]*batDauKhung\(\{ moDuong/.test(a), 'App: baoGoiSanSang + batDauKhung trong useEffect'], [/khiQuayLaiApp\(\(dangMo\) =>/.test(a), 'App: khiQuayLaiApp'],
       [/if \(trongAppIphone\(\)\) \{[^}]*getRegistrations\(\)[^}]*unregister/.test(sw), 'dangKySW: gỡ bản cũ trong khung'], [/return trongAppIphone\(\) \? <VeTrangChu \/>/.test(qt), 'QuanTri: VeTrangChu'],
-      [/<PhienBanApp \/>/.test(tk) && /thongTinKhung\(\)\.then/.test(tk), 'TaiKhoan: PhienBanApp'], [/if \(ok\) dongBoNhac\(moi\)/.test(dk) && /if \(ok\) dongBoNhac\(KHONG\)/.test(dk), 'dungKeHoach: luu / xoaHet gọi dongBoNhac']].filter(([dung]) => !dung).map(([, ten]) => ten);
+      [/<PhienBanApp \/>/.test(tk) && /thongTinKhung\(\)\.then/.test(tk), 'TaiKhoan: PhienBanApp'], [/if \(ok\) \{ dongBoNhac\(moi\); moiQuyenNeuCan\(moi\); \}/.test(dk) && /if \(ok\) dongBoNhac\(KHONG\)/.test(dk), 'dungKeHoach: luu / xoaHet gọi dongBoNhac']].filter(([dung]) => !dung).map(([, ten]) => ten);
     return [loi.length === 0, loi.join(' | ')];
   });
 

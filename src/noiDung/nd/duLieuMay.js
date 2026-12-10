@@ -25,5 +25,6 @@ export const DU_LIEU_MAY = [
   chu('dl.loi.TEP_LON', 'Báo lỗi: tệp quá lớn', 'Tệp quá lớn (quá 2 MB) nên không nhập được.'),
   chu('dl.loi.KHONG_DOC', 'Báo lỗi: không đọc được tệp', 'Không đọc được tệp. Hãy thử lại.'),
   chu('dl.loi.TRONG', 'Báo lỗi: không có dữ liệu để lưu / nhập', 'Chưa có dữ liệu nào để lưu hoặc nhập.'),
+  chu('dl.loi.LUU_LOI', 'Báo lỗi (App iPhone): chưa lưu được tệp qua bảng Chia sẻ', 'Chưa lưu được tệp. Hãy thử lại.'),
   chu('dl.loi.KHO_CHAN', 'Báo lỗi: máy không cho ghi dữ liệu', 'Máy không cho lưu dữ liệu (có thể đang ở cửa sổ riêng tư). Dữ liệu chưa được nhập.'),
 ];

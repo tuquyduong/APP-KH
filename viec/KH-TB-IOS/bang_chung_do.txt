@@ -1,0 +1,6 @@
+thu_KHTBIOS.js trên origin/main 773ec26 (chép bài sang cây main): 1 đạt · 22 hỏng
+thu_KHTBIOS.js trên nhánh viec/KH-TB-IOS: 39 đạt · 0 hỏng
+SỐ CA thu_KHTBIOS: 39
+SỐ CA thu_KHIOSWEB1: 47
+SỐ CA thu_KHIOSWEB3: 30
+SỐ CA thu_KHTBWEB: 54

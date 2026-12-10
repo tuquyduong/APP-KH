@@ -3,6 +3,8 @@ import { bayGio } from '../bayGio.js';
 import { dinhDangNgay } from '../dinhDang.js';
 import { dauVet } from '../luuMay.js';
 import { taoTepDuLieu, docTepDuLieu, ghiDuLieu, tenTep, trongAppIphone, TEP_TOI_DA } from '../chuyenDuLieu.js';
+import { luuTep } from '../iphone.js';
+import { dungKhungV2 } from '../dungKhung.js';
 import { nd, ndDau } from '../noiDung/nd.js';
 import Chu from './Chu.jsx';
 import BangNoi from './BangNoi.jsx';
@@ -44,7 +46,12 @@ export default function DuLieuMay({ sdt }) {
     else if (new TextEncoder().encode(tep).length > TEP_TOI_DA) datBuoc({ loi: 'TEP_LON' }); // không tạo ra tệp mà chính App sẽ từ chối nhập
     else datBuoc({ luu: true });
   };
-  const luu = () => { giaoTep(taoTepDuLieu(localStorage, sdt, bayGio()), tenTep(bayGio())); dong(); };
+  const v2 = dungKhungV2(); // App iPhone: chỉ khung bản 9 (hàm 12 luuTep) mới lưu được tệp
+  const luu = () => {
+    const noiDung = taoTepDuLieu(localStorage, sdt, bayGio());
+    if (!trongAppIphone()) { giaoTep(noiDung, tenTep(bayGio())); dong(); return; }
+    luuTep(tenTep(bayGio()), noiDung).then((r) => { if (r.loi && r.loi !== 'HUY') datBuoc({ loi: 'LUU_LOI' }); else dong(); });
+  };
   const docTep = async (e) => {
     const tep = e.target.files && e.target.files[0];
     e.target.value = '';
@@ -65,7 +72,7 @@ export default function DuLieuMay({ sdt }) {
   if (!dauVet(sdt)) return null; // hồ sơ chưa về (bản tóm tắt trên máy không có số): chưa biết khách là ai → chưa cho lưu / nhập
   return (
     <>
-      {!trongAppIphone() && <Dong ten="dl.luu" phu="dl.luu.phu" chon={moLuu} />}
+      {(!trongAppIphone() || v2) && <Dong ten="dl.luu" phu="dl.luu.phu" chon={moLuu} />}
       <Dong ten="dl.nhap" phu="dl.nhap.phu" chon={() => oTep.current.click()} />
       <input ref={oTep} type="file" accept=".json,application/json" onChange={docTep} hidden />
       {buoc && buoc.luu && (

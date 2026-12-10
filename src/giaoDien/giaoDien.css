@@ -90,6 +90,8 @@ button:disabled{ opacity:.45; cursor:default; }
 .khung-qr svg{ display:block; width:100%; height:auto; }
 .qr-sdt{ text-align:center; font-size:20px; font-weight:700; color:var(--navy); }
 .qr-chu{ text-align:center; font-size:12.5px; margin-top:4px; }
+.qr-vi{ width:min(78vw, 320px); margin:14px auto 0; } /* KH-TB-IOS: nút Thêm vào Ví Apple (chỉ App iPhone bản 9) */
+.qr-vi .qr-vi-nut{ justify-content:center; margin-top:0; }
 
 /* ===== Danh sách đơn / chi tiết đơn ===== */
 .order-card[role="button"]{ cursor:pointer; }

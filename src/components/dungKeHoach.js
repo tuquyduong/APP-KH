@@ -4,7 +4,7 @@ import { docKeHoach, ghiKeHoach, xoaKeHoach, keHoachTrong, coChuKy } from '../ke
 import { cuaToi } from '../duLieuKhach.js';
 import { taoDuongDan } from '../duongDan.js';
 import { nd, ndHien } from '../noiDung/nd.js';
-import { trongAppIphone, dongBoNhacMay } from '../iphone.js';
+import { trongAppIphone, dongBoNhacMay, quyenNhacMay } from '../iphone.js';
 import { dsNhacMay } from '../nhacMay.js';
 import { xoaKhoTieng } from '../tiengNhac.js';
 
@@ -23,6 +23,22 @@ export function dongBoNhac(b = lay()) {
   try { dongBoNhacMay(dsNhacMay(b, bayGio(), hoSoKhach().xung_ho)); } catch { /* nhắc trên máy hỏng thì thôi, không làm vỡ việc lưu Kế hoạch */ }
 }
 
+// Xin quyền ĐÚNG LÚC (KH-TB-IOS, thư iPhone 08.12b mục 2): khách vừa lưu một thứ có nhắc (việc có giờ nhắc, chuông ngày lễ, nhắc thuốc / xe / chu kỳ — mọi đường đều qua `luu`)
+// mà iPhone chưa cho phép thông báo → phát sự kiện; App.jsx vẽ MỘT hộp (HopQuyenNhac). Không hỏi quyền ở đây — chỉ khi khách bấm "Bật" trong hộp. Mỗi lần mở App hiện tối đa một lần.
+export const SU_KIEN_CAN_QUYEN = 'tqd-can-quyen-nhac';
+let daMoiQuyen = false;
+function moiQuyenNeuCan(b) {
+  if (daMoiQuyen || !trongAppIphone()) return;
+  let co = false;
+  try { co = dsNhacMay(b, bayGio(), hoSoKhach().xung_ho).length > 0; } catch { /* bản hỏng: không mời */ }
+  if (!co) return;
+  quyenNhacMay().then((r) => {
+    if (daMoiQuyen || !r || r.loi || r.quyen === 'cho_phep') return;
+    daMoiQuyen = true;
+    window.dispatchEvent(new CustomEvent(SU_KIEN_CAN_QUYEN, { detail: { tuChoi: r.quyen === 'tu_choi' } }));
+  }, () => {});
+}
+
 /** Quên bản trong bộ nhớ (đăng xuất / hết phiên / đổi khách): lần đọc sau lấy lại từ máy. */
 export function quenKeHoach() { bang = null; phat(); }
 
@@ -31,7 +47,7 @@ export function dungKeHoach(san = true) {
   const b = useSyncExternalStore(dangKy, lay, lay);
   return {
     bang: san ? b : KHONG,
-    luu: (moi) => { if (!san) return false; bang = moi; const ok = ghiKeHoach(moi); phat(); if (ok) dongBoNhac(moi); return ok; },
+    luu: (moi) => { if (!san) return false; bang = moi; const ok = ghiKeHoach(moi); phat(); if (ok) { dongBoNhac(moi); moiQuyenNeuCan(moi); } return ok; },
     xoaHet: () => { const ok = xoaKeHoach(); bang = null; phat(); if (ok) dongBoNhac(KHONG); if (ok) xoaKhoTieng(); return ok; }, // xoá Kế hoạch thì xoá cả tiếng nhắc tự ghi âm (KH-NHAC-2)
   };
 }
