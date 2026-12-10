@@ -84,7 +84,7 @@ const A = (t) => `/api/pos/anh-app/${t}/v1`;
   // ── A5: thông tin quán ──
   await thu('A5 docQuan: { dienThoai, diaChi, zalo, email } đã cắt; null / thiếu / không phải chữ → ""; không phải đối tượng → null', () => {
     const q = LH.docQuan({ ten: 'Q', dia_chi: ' 9 phố ', dien_thoai: '0900', zalo: null, email: 5 });
-    return [J(q) === J({ dienThoai: '0900', diaChi: '9 phố', zalo: '', email: '', banDo: '' }) && LH.docQuan(null) === null && LH.docQuan([1]) === null && LH.docQuan('x') === null, J(q)];
+    return [J(q) === J({ dienThoai: '0900', diaChi: '9 phố', zalo: '', email: '', banDo: '', tenHoKd: '', soDkhkd: '', noiCapDkhkd: '', ngayCapDkhkd: '', maSoThue: '', nguoiDaiDien: '' }) && LH.docQuan(null) === null && LH.docQuan([1]) === null && LH.docQuan('x') === null, J(q)];
   });
   await thu('A5 LIEN_HE (v45 KH-HD-45): POS đã trả /quan → POS là nguồn duy nhất, trường trống / bỏ tích = KHÔNG hiện (không lấy /admin); POS chưa trả → /admin; coLienHe theo số POS', () => {
     LH.khoQuan.dat({ dienThoai: '0900 111', diaChi: '', zalo: '', email: 'q@x.vn' });

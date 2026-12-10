@@ -4,6 +4,11 @@
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
 ## 10.12.2026
+- **14:44–14:51 — Chân trang web + "Về Tứ Quý Đường & chính sách"** (thư POS 10.12 / 10.12b): chân trang 3 tầng ở mọi trang web, mọi cỡ màn (không trong App iPhone); trang
+  `/ve-tu-quy-duong` thay dòng Chính sách riêng tư ở Tài khoản. BỎ dòng "Đặt hàng là bạn đồng ý…" ở Thanh toán (đồng ý một lần lúc đăng ký / màn hỏi khách cũ). KH-PHAP-LY-1.
+- **14:30–14:51 — Menu kiểu Highlands làm TRƯỚC khai trương; GIỮ mục "Kiểu Menu" (Hiện tại / Highlands) trong /admin** — chủ quán giữ quyết định này dù thư POS 10.12b mục 2.5
+  đề nghị không giữ hai giao diện. Đổi kiểu = Lưu → Cập nhật toàn bộ (thành phiên bản; quay lại được bằng Lịch sử phiên bản). Thêm: mốc thiết kế (nhánh `thiet-ke/…`) + ảnh
+  trước / sau + sổ `thiet_ke/PHIEN_BAN_THIET_KE.md` (thư POS 10.12b mục 2.1–2.4). Lọc nhu cầu: App đề xuất C (gộp vào tấm chọn nhóm) — chờ chủ quán.
 - **08:02 — Giờ vàng chọn A:** POS TỰ gửi thông báo khi Giờ vàng bắt đầu (nhóm "Ưu đãi & tin mới", chạm tin mở Menu › Giờ vàng có đếm ngược) — thư `YEU_CAU_APPKH_GUI_POS_10122026.md`.
 - **08:02 — Khung −% trên ảnh thẻ GIỮ, luôn hiện** (không cần công tắc ở POS); số % theo POS. Ảnh thẻ vuông có nền → App phóng cho thẻ phủ kín khung để khung −% ngang hàng logo như mẫu (KH-THE-ANH-2).
 

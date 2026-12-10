@@ -4,7 +4,7 @@
 import { boDau } from '../menuLoc.js';
 
 /** Nhóm hiện ở MỌI màn (thanh tab, thương hiệu, màn mở, tên tab, lời báo lỗi, lời chào…; 'Báo lỗi từ quầy' — KH-CHU-MA-1: câu lỗi đi qua mọi màn) — xếp CUỐI danh sách. */
-export const NHOM_MOI_MAN = ['Màn rộng', 'Báo lỗi từ quầy', 'Khung chung']; // 'Màn rộng' (KH-UI-4): thanh trên + chân trang ≥ 1024 px ở mọi màn
+export const NHOM_MOI_MAN = ['Chân trang', 'Màn rộng', 'Báo lỗi từ quầy', 'Khung chung']; // 'Màn rộng' (KH-UI-4): thanh trên ≥ 1024 px · 'Chân trang' (KH-PHAP-LY-1): mọi trang web
 
 const KE_HOACH = ['Kế hoạch', 'Kế hoạch › Việc của ngày', 'Kế hoạch › Lặp lại, nhắc, hạn', 'Kế hoạch › Tiếng nhắc', 'Kế hoạch › Việc quá hạn', 'Kế hoạch › Ngày cần nhớ', 'Kế hoạch › Ngày lễ và tiết khí'];
 const THE = ['Thẻ hội viên (khối thẻ dùng chung)'];
@@ -28,7 +28,8 @@ export const NHOM_THEO_TRANG = {
   doiqua: ['Kho quà (Đổi quà bằng điểm)', 'Đã đổi quà'],
   quatoi: ['Quà của tôi', 'Kho quà (Đổi quà bằng điểm)'],
   phieuqua: ['Phiếu quà', 'Kho quà (Đổi quà bằng điểm)'],
-  taikhoan: ['Tài khoản', 'Hỗ trợ', 'Cài App', 'App iPhone', 'Chính sách riêng tư', 'Xoá tài khoản', 'Thông báo đơn sẵn sàng'], // KH-TB-WEB: dòng công tắc + chữ tin mặc định
+  vetqd: ['Về Tứ Quý Đường & chính sách', 'Chân trang'], // KH-PHAP-LY-1: trang dùng chung chữ 4 nhóm (pl.*) với chân trang
+  taikhoan: ['Tài khoản', 'Về Tứ Quý Đường & chính sách', 'Hỗ trợ', 'Cài App', 'App iPhone', 'Chính sách riêng tư', 'Xoá tài khoản', 'Thông báo đơn sẵn sàng'], // KH-TB-WEB: dòng công tắc + chữ tin mặc định
   caiapp: ['Cài App'],
   moibanbe: ['Mời bạn bè'],
   tai: ['Trang /tai (mã QR hoá đơn)', 'Cài App'],

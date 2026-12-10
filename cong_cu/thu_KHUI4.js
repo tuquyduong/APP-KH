@@ -49,14 +49,14 @@ if (require.main === module) (async () => {
   const iCssCuoi = viTri.map((x, n) => (/\.css'/.test(x.d) ? n : -1)).filter((n) => n >= 0).pop();
   k('A1 main.jsx nhập man_rong.css SAU mọi CSS khác và SAU App.jsx (luật màn rộng đè CSS của các màn)', iMr >= 0 && iMr === iCssCuoi && iMr > iApp, J({ iMr, iApp, iCssCuoi }));
   const ttr = boCT(docTho('src/components/ThanhTrenRong.jsx'));
-  k('A1 thanh trên <header className="mr-tren" hidden> và chân trang <footer className="mr-chan" hidden> — dưới 1024 px trình duyệt tự ẩn', /<header className="mr-tren" hidden>/.test(ttr) && /<footer className="mr-chan" hidden>/.test(ttr));
-  k('A1 man_rong.css chỉ HIỆN thanh trên / chân trang (display:block trong @media)', /\.mr-tren\{display:block;/.test(cssG) && /\.mr-tren ~ \.screens \.mr-chan\{display:block;\}/.test(cssG));
+  k('A1 thanh trên <header className="mr-tren" hidden> — dưới 1024 px trình duyệt tự ẩn; chân trang chuyển sang PhapLy.jsx (KH-PHAP-LY-1, mọi cỡ màn)', /<header className="mr-tren" hidden>/.test(ttr) && !/mr-chan/.test(ttr));
+  k('A1 man_rong.css chỉ HIỆN thanh trên (display:block trong @media); không còn luật .mr-chan', /\.mr-tren\{display:block;/.test(cssG) && !/\.mr-chan/.test(cssG));
   const app = boCT(docTho('src/App.jsx'));
   k('A2 App.jsx: thanh trên là con ĐẦU của .phone, cùng tab / chon / số món giỏ với thanh tab dưới, nút Mã thành viên → moQR',
     /<div className="phone">\s*<ThanhTrenRong tab=\{r\.tab \|\| tabCuoi\.current\} chon=\{chonTab\} soMon=\{demMon\(gio\)\} moQR=\{moQR\} \/>\s*<div className="screens" ref=\{khungCuon\}>/.test(app)
     && /<ThanhTab tab=\{r\.tab \|\| tabCuoi\.current\} chon=\{chonTab\} soMon=\{demMon\(gio\)\} \/>/.test(app));
-  k('A2 App.jsx: chân trang là con CUỐI của .screens (sau màn đang hiện)', /<ChanTrangRong \/>\s*<\/div>\s*<ThanhTab /.test(app));
-  k('A2 App.jsx chỉ thêm MỘT dòng nhập cho màn rộng', (app.match(/ThanhTrenRong\.jsx/g) || []).length === 1 && /^import ThanhTrenRong, \{ ChanTrangRong \} from '\.\/components\/ThanhTrenRong\.jsx';/m.test(app));
+  k('A2 App.jsx: chân trang (KH-PHAP-LY-1) là con CUỐI của .screens (sau màn đang hiện), không hiện trong App iPhone', /\{!trongAppIphone\(\) && <ChanTrang mo=\{[^}]*\}\s*\/>\}\s*<\/div>\s*<ThanhTab /.test(app));
+  k('A2 App.jsx chỉ thêm MỘT dòng nhập cho màn rộng', (app.match(/ThanhTrenRong\.jsx/g) || []).length === 1 && /^import ThanhTrenRong from '\.\/components\/ThanhTrenRong\.jsx';/m.test(app));
   k('A2 ThanhTrenRong dùng CHUNG danh sách mục với thanh tab dưới (CAC_TAB) + chữ tab.* + nút mqr.tieuDe', /import \{ CAC_TAB \} from '\.\/ThanhTab\.jsx'/.test(ttr) && /export const CAC_TAB/.test(docTho('src/components/ThanhTab.jsx')) && /<Chu k=\{`tab\.\$\{ma\}`\} \/>/.test(ttr) && /onClick=\{\(\) => chon\(ma\)\}/.test(ttr) && /ndDau\('mqr\.tieuDe'\)/.test(ttr));
   k('A2 thanh tab dưới ẩn ≥ 1024 khi có thanh trên (bộ chọn anh em ~, không :has — trình duyệt cũ / Zalo)', /\.mr-tren ~ \.tabbar\{display:none;\}/.test(cssG) && !/:has\(/.test(cssG));
   k('A3 Trang chủ: lưới 5fr 7fr, 6 ô nhu cầu, món 4 cột', /#home>\.trong-man\{display:grid;grid-auto-flow:row dense;grid-template-columns:5fr 7fr;/.test(cssG) && /#home \.need-grid\{grid-template-columns:repeat\(6,1fr\);/.test(cssG) && /#home \.grid2\{grid-template-columns:repeat\(4,1fr\);/.test(cssG));
@@ -70,9 +70,9 @@ if (require.main === module) (async () => {
   const ND = await nap('src/noiDung/nd.js');
   const DM = Object.fromEntries(IDX.DANH_MUC.map((m) => [m.khoa, m]));
   const mr = IDX.DANH_MUC.filter((m) => m.man === 'Màn rộng');
-  k('A6 danh mục có nhóm "Màn rộng" (src/noiDung/nd/manRong.js) gộp vào DANH_MUC', mr.length >= 8 && /MAN_RONG/.test(docTho('src/noiDung/nd/index.js')));
-  k('A6 khối mới có công tắc hien.mr.tren, hien.mr.chan (battat, mặc định bật)', ['hien.mr.tren', 'hien.mr.chan'].every((x) => DM[x] && DM[x].loai === 'battat' && DM[x].macDinh === true));
-  k('A6 chữ chân trang sửa được; giờ mở cửa là mục khoá 🔒 POS; địa chỉ mặc định TRỐNG (ẩn)', ['mr.chan.moTa', 'mr.chan.diaChi', 'mr.chan.gio.t', 'mr.chan.gio', 'mr.chan.cai.t', 'mr.chan.cai'].every((x) => DM[x] && !DM[x].khoaBoi) && DM['mr.chan.gioPos'] && DM['mr.chan.gioPos'].khoaBoi === 'pos' && DM['mr.chan.diaChi'].macDinh === '');
+  k('A6 danh mục có nhóm "Màn rộng" (src/noiDung/nd/manRong.js) gộp vào DANH_MUC', mr.length >= 1 && /MAN_RONG/.test(docTho('src/noiDung/nd/index.js')));
+  k('A6 khối có công tắc hien.mr.tren (battat, mặc định bật); chân trang: hien.ct (KH-PHAP-LY-1)', ['hien.mr.tren', 'hien.ct'].every((x) => DM[x] && DM[x].loai === 'battat' && DM[x].macDinh === true));
+  k('A6 chân trang cũ (mr.chan.*) đã gỡ, thay bằng chân trang KH-PHAP-LY-1 (ct.*, pl.*; số liệu POS là mục khoá 🔒 ct.pos)', !Object.keys(DM).some((x) => x.startsWith('mr.chan')) && DM['ct.moTa'] && DM['ct.pos'] && DM['ct.pos'].khoaBoi === 'pos');
   k('A6 thanh trên dùng lại khoá sẵn có (tab.*, home.logo, mqr.tieuDe, brand.ten) — không khoá trùng chữ', ['tab.trangchu', 'tab.menu', 'tab.giohang', 'tab.uudai', 'tab.taikhoan', 'home.logo', 'mqr.tieuDe', 'brand.ten'].every((x) => DM[x]) && !mr.some((m) => /^mr\.(tab|logo|maThanhVien)/.test(m.khoa)));
   const lk = ND.kiemDanhMuc(IDX.DANH_MUC);
   k('A6 kiemDanhMuc sạch', lk.length === 0, lk.slice(0, 3).join(' | '));
@@ -208,8 +208,8 @@ async function trinhDuyet(pw) {
         k(`A2 ${ten} thanh tab dưới ẩn`, !(await hien(t, '.tabbar')));
         const [okG, rG] = await giua(t, rong >= 1264 ? 1136 : rong - 64);
         k(`A3 ${ten} nội dung ≤ 1200 px, giữa màn`, okG, rG);
-        const chan = await t.evaluate(() => { const c = document.querySelector('.mr-chan'), s = document.querySelector('.screens'); return !!c && c.parentElement === s && s.lastElementChild === c && getComputedStyle(c).display === 'block' && /Giờ mở cửa/.test(c.innerText) && /08:00 – 22:00/.test(c.innerText); });
-        k(`A3 ${ten} chân trang màu mận ở cuối khung cuộn (giờ mở cửa lấy từ POS)`, chan);
+        const chan = await t.evaluate(() => { const c = document.querySelector('.ctw'), s = document.querySelector('.screens'); return !!c && c.parentElement === s && s.lastElementChild === c && getComputedStyle(c).display === 'block' && /08:00 – 22:00/.test(c.innerText); });
+        k(`A3 ${ten} chân trang (KH-PHAP-LY-1) màu mận ở cuối khung cuộn (giờ mở cửa lấy từ POS)`, chan);
         if (d === '/trangchu') {
           const a = await hop(t, `${trong} > .top-row`), b = await hop(t, `${trong} > .hb-one`);
           k(`A3 ${ten} Trang chủ 2 cột: [thẻ hội viên + Kế hoạch] trái | khối Hôm nay phải, cùng hàng`, !!a && !!b && a.y === b.y && a.r < b.x && b.r - a.x >= Math.min(1136, rong - 64) - 1, J({ a, b }));
@@ -269,8 +269,8 @@ async function trinhDuyet(pw) {
     for (const d of ['/trangchu', '/menu', '/giohang']) {
       await mo(t, d);
       await doi(t, async () => (await t.locator(`${trong} > *`).count()) > 2);
-      const r = await t.evaluate(() => ({ tren: getComputedStyle(document.querySelector('.mr-tren')).display, chan: getComputedStyle(document.querySelector('.mr-chan')).display, tab: getComputedStyle(document.querySelector('.tabbar')).display, phone: document.querySelector('.phone').getBoundingClientRect().width }));
-      k(`A1 [1023 ${d}] thanh trên + chân trang ẩn, thanh tab dưới hiện, khung điện thoại ≤ 720`, r.tren === 'none' && r.chan === 'none' && r.tab === 'flex' && r.phone === 720, J(r));
+      const r = await t.evaluate(() => ({ tren: getComputedStyle(document.querySelector('.mr-tren')).display, chan: getComputedStyle(document.querySelector('.ctw')).display, tab: getComputedStyle(document.querySelector('.tabbar')).display, phone: document.querySelector('.phone').getBoundingClientRect().width }));
+      k(`A1 [1023 ${d}] thanh trên ẩn, thanh tab dưới hiện, khung điện thoại ≤ 720; chân trang web (KH-PHAP-LY-1) hiện ở mọi cỡ`, r.tren === 'none' && r.chan === 'block' && r.tab === 'flex' && r.phone === 720, J(r));
     }
     await mo(t, '/menu');
     k('A1 [1023] Menu vẫn lưới 3 ô nhóm / 2 cột món của điện thoại', (await soCot(t, '#catalog .cat-tiles')) === 3 && (await soCot(t, '#catGrid .grid2')) === 2);
@@ -343,28 +343,28 @@ async function trinhDuyet(pw) {
     // cuộn tới cuối: chân trang (sau .screen) không bị thanh sửa che; mục giờ POS có nút 🔒 / ✎
     await doi(t, async () => (await t.locator('#catGrid .grid2 > *').count()) >= 12);
     const doCuoi = () => t.evaluate(() => { const s = document.querySelector('.screens'); s.scrollTop = s.scrollHeight;
-      const c = document.querySelector('.mr-chan .mr-tr').getBoundingClientRect(), b = document.querySelector('.cms-bar').getBoundingClientRect();
-      return c.bottom <= b.top && document.querySelectorAll('.cms-pen[data-but="mr.chan.gioPos"]').length > 0; });
+      const c = document.querySelector('.ctw .ctw-giua').getBoundingClientRect(), b = document.querySelector('.cms-bar').getBoundingClientRect();
+      return c.bottom <= b.top && document.querySelectorAll('.cms-pen[data-but="ct.pos"]').length > 0; });
     await doi(t, doCuoi, 6000);
-    const r = await t.evaluate(() => { const c = document.querySelector('.mr-chan .mr-tr').getBoundingClientRect(), b = document.querySelector('.cms-bar').getBoundingClientRect(); return { chanDay: Math.round(c.bottom), suaDinh: Math.round(b.top) }; });
+    const r = await t.evaluate(() => { const c = document.querySelector('.ctw .ctw-giua').getBoundingClientRect(), b = document.querySelector('.cms-bar').getBoundingClientRect(); return { chanDay: Math.round(c.bottom), suaDinh: Math.round(b.top) }; });
     k('A7 [1440] Chế độ sửa, cuộn tới cuối: chân trang nằm TRÊN thanh sửa', r.chanDay <= r.suaDinh, J(r));
     // §11: MỌI mục đang hiện ở chân trang có nút ✎ / 🔒 RIÊNG và BẤM ĐƯỢC (tâm nút trúng chính nút — không bị nút khác / thanh sửa che)
-    const KHOA_CHAN = ['brand.ten', 'mr.chan.moTa', 'mr.chan.gio.t', 'mr.chan.gio', 'mr.chan.gioPos', 'mr.chan.cai.t', 'mr.chan.cai'];
+    const KHOA_CHAN = ['brand.ten', 'ct.moTa', 'pl.hkd.t', 'pl.lh.t', 'pl.lh.gio', 'ct.pos', 'pl.cs.t', 'pl.cs.riengTu', 'pl.ht.t', 'pl.ht.don'];
     const bam = await t.evaluate((ds) => Object.fromEntries(ds.map((x) => { const ps = [...document.querySelectorAll(`.cms-pen[data-but="${x}"]`)].filter((p) => p.closest('.cms-lop'));
       const ok = ps.filter((p) => { const q = p.getBoundingClientRect(), e = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return e === p || p.contains(e); });
-      const chan = [...document.querySelectorAll('.mr-chan [data-nd]')].some((e) => e.dataset.nd === x);
+      const chan = [...document.querySelectorAll('.ctw [data-nd]')].some((e) => e.dataset.nd === x);
       return [x, { chan, but: ps.length, bamDuoc: ok.length, khoa: ps.some((p) => p.textContent === '🔒') }]; })), KHOA_CHAN);
     const thieu = KHOA_CHAN.filter((x) => !bam[x].chan || !bam[x].bamDuoc);
-    k('A6 [1440] Chế độ sửa: mọi mục chân trang (chữ + giờ 🔒 POS) có nút riêng, bấm được; giờ POS hiện 🔒', thieu.length === 0 && bam['mr.chan.gioPos'].khoa, J(thieu.length ? Object.fromEntries(thieu.map((x) => [x, bam[x]])) : bam['mr.chan.gioPos']));
+    k('A6 [1440] Chế độ sửa: mọi mục chân trang (chữ + giờ 🔒 POS) có nút riêng, bấm được; giờ POS hiện 🔒', thieu.length === 0 && bam['ct.pos'].khoa, J(thieu.length ? Object.fromEntries(thieu.map((x) => [x, bam[x]])) : bam['ct.pos']));
   });
   ca('tat-thanh-tren-1440', { rong: 1440, cao: 900, ve: true, nd: { 'hien.mr.tren': false } }, async (t) => {
     await mo(t, '/trangchu');
     const r = await doi(t, async () => { const x = await t.evaluate(() => { const tb = document.querySelector('.tabbar'), b = document.querySelector('.cms-bar'); return { tren: !!document.querySelector('.mr-tren'), tab: tb && getComputedStyle(tb).display, tabDinh: tb && tb.getBoundingClientRect().top, suaDay: b && b.getBoundingClientRect().bottom }; }); return !x.tren && x.tab === 'flex' && x.suaDay && x.suaDay <= x.tabDinh; });
     k('A6/A7 [1440] tắt hien.mr.tren: không thanh trên, thanh tab dưới hiện lại, thanh sửa nằm TRÊN thanh tab (không chồng)', r, J(await t.evaluate(() => ({ tren: !!document.querySelector('.mr-tren'), tab: getComputedStyle(document.querySelector('.tabbar')).display, tabDinh: document.querySelector('.tabbar').getBoundingClientRect().top, sua: document.querySelector('.cms-bar') && document.querySelector('.cms-bar').getBoundingClientRect().bottom }))));
-    // cuộn tới cuối: chân trang (bố cục website) không hiện → không gì bị thanh tab / thanh sửa che
+    // cuộn tới cuối: chân trang web (KH-PHAP-LY-1, mọi cỡ màn) vẫn hiện, phần chữ cuối nằm TRÊN thanh sửa (đệm theo thanh tab + thanh sửa)
     await t.evaluate(() => { const s = document.querySelector('.screens'); s.scrollTop = s.scrollHeight; });
-    const c = await t.evaluate(() => { const e = document.querySelector('.mr-chan'); return e ? getComputedStyle(e).display : 'khong-co'; });
-    k('A6/A7 [1440] tắt hien.mr.tren: chân trang cũng ẩn (đi cùng thanh trên — không bị thanh tab / thanh sửa che)', c === 'none', c);
+    const c = await t.evaluate(() => { const e = document.querySelector('.ctw .ctw-giua'), b = document.querySelector('.cms-bar'); return e ? { day: Math.round(e.getBoundingClientRect().bottom), sua: Math.round(b.getBoundingClientRect().top) } : 'khong-co'; });
+    k('A6/A7 [1440] tắt hien.mr.tren: chân trang vẫn hiện, cuộn tới cuối không bị thanh sửa / thanh tab che', c !== 'khong-co' && c.day <= c.sua, J(c));
   });
 
   ca('admin-1440', { rong: 1440, cao: 900, dn: false }, async (t) => {

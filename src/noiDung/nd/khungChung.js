@@ -33,7 +33,7 @@ export const KHUNG_CHUNG = [
   tieuDe('theodoi', 'Theo dõi đơn'), tieuDe('uudai', 'Ưu đãi'), tieuDe('taikhoan', 'Tài khoản'), tieuDe('moibanbe', 'Giới thiệu bạn bè'), tieuDe('thongtin', 'Thông tin cá nhân'), tieuDe('matkhau', 'Mật khẩu & mã PIN'), tieuDe('donhang', 'Đơn hàng'),
   tieuDe('don', 'Chi tiết đơn'), tieuDe('hotro', 'Hỗ trợ'), tieuDe('qr', 'Mã thành viên'), tieuDe('dangnhap', 'Đăng nhập'), tieuDe('tracnghiem', 'Trắc nghiệm'),
   tieuDe('tracnghiemketqua', 'Kết quả thể trạng'), tieuDe('kiemkhop', 'Kiểm khớp POS'), tieuDe('kehoach', 'Kế hoạch và nhắc việc'),
-  tieuDe('vankhan', 'Văn khấn và lễ cúng'), tieuDe('khongthay', 'Không tìm thấy trang'), tieuDe('chinhsach', 'Chính sách riêng tư'), tieuDe('xoatk', 'Xoá tài khoản'),
+  tieuDe('vankhan', 'Văn khấn và lễ cúng'), tieuDe('khongthay', 'Không tìm thấy trang'), tieuDe('chinhsach', 'Chính sách riêng tư'), tieuDe('vetqd', 'Về Tứ Quý Đường & chính sách'), tieuDe('xoatk', 'Xoá tài khoản'),
   // Quảng cáo: dải mảnh ở đầu các trang + banner "Hôm nay" Trang chủ dùng CHUNG khung câu (chữ POS: tên chương trình, chữ quảng cáo, % và giờ Giờ vàng → khoá)
   chu('qc.xem', 'Quảng cáo: nút khi bấm được (dải và banner)', 'Xem ›'),
   chu('qc.dai.gv', 'Dải quảng cáo: câu Giờ vàng đang chạy', '⏰ Giờ vàng: giảm {phanTram}% đến {ketThuc}', { bien: ['phanTram', 'ketThuc'] }),

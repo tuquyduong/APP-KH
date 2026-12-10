@@ -1,0 +1,14 @@
+# Sổ phiên bản thiết kế App KH
+
+Mỗi lần đổi giao diện lớn: một MỐC trên kho APP-KH (nhánh `thiet-ke/<tên>` — proxy của máy chat không cho đẩy git tag, nhánh làm mốc thay; chủ quán muốn có tag thì
+GitHub › Releases › tạo tag cùng tên trên commit ghi dưới) + ảnh trước / sau ở `thiet_ke/anh/<mốc>/` + một dòng ở đây. Thư POS 10.12b mục 2.
+
+**Hai cách quay lại (chủ quán 10.12):**
+1. Phần có công tắc trong /admin (vd "Kiểu Menu" — chủ quán giữ quyết định 10.12 14:51): /admin › Chế độ sửa › đổi mục → Lưu → Cập nhật toàn bộ; hoặc Lịch sử phiên bản ›
+   "Quay lại bản này" (lùi CẢ nội dung về bản đó).
+2. Phần không có công tắc: lấy lại ĐÚNG các tệp giao diện của phần đó từ mốc — `git checkout <mốc> -- <các tệp>` trong nhánh mới, chạy đủ bài thử rồi mới gộp.
+   Không quay cả kho về mốc (mất các sửa khác sau mốc: hợp đồng `/api/kh`, sửa lỗi…).
+
+| Mốc | Commit | Ngày | Đổi màn nào | Chủ quán duyệt | Ảnh |
+|---|---|---|---|---|---|
+| `thiet-ke/truoc-menu-highlands-10122026` | `7d8c9f5` | 10.12.2026 | Mốc TRƯỚC: chân trang web 3 tầng (mọi trang), dòng "Về Tứ Quý Đường & chính sách" ở Tài khoản (KH-PHAP-LY-1); Menu kiểu Highlands (KH-MENU-HL, sau) | chân trang + mục App: 09.12 17:08 · bỏ dòng đồng ý ở Thanh toán: 10.12 14:44 · Menu: 09.12 17:08 (phần đã chốt) | [`anh/thiet-ke-truoc-menu-highlands-10122026/`](anh/thiet-ke-truoc-menu-highlands-10122026/) — `truoc/` (Menu 390 · 1440, cuối Trang chủ 1440, Tài khoản 390) · `sau/` (KH-PHAP-LY-1; ảnh Menu sau thêm khi làm xong) |

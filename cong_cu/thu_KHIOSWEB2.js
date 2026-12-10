@@ -134,7 +134,7 @@ if (require.main === module) (async () => {
   k('B1 /taikhoan/xoa: trang xoatk, tab taikhoan, CẦN đăng nhập, nút lùi về /taikhoan', r2.trang === 'xoatk' && r2.canDN === true && r2.tab === 'taikhoan' && r2.cha === '/taikhoan' && L.canDangNhap('xoatk', false) === true, JSON.stringify(r2));
   k('A4 ChinhSach.jsx: đầu màn DauManCon + nút lùi (luiVe) như các màn khác; App.jsx gắn tuyến, KHÔNG che /chinh-sach-rieng-tu bằng ManDongY', /<DauManCon tieuDe=\{nd\('csrt\.tieuDe'\)\} lui=\{lui\}/.test(doc('src/pages/ChinhSach.jsx')) && /trang === 'chinhsach' && <ChinhSach lui=\{luiVe\} \/>/.test(doc('src/App.jsx')) && /canHoiDongY\(khachToi\) && trang !== 'chinhsach' && !coVe\(\)/.test(doc('src/App.jsx')));
   const tk = doc('src/pages/TaiKhoan.jsx'), ht = doc('src/pages/HoTro.jsx');
-  k('A4 Tài khoản: dòng "Chính sách riêng tư" LUÔN hiện (không nằm trong coLienHe), đặt sau dòng Hỗ trợ; Hỗ trợ có dòng cuối Chính sách riêng tư', /coLienHe\(LIEN_HE\) && <DongMenu[^\n]*\n\s*<DongMenu bieuTuong="name" ten="tk\.chinhSach"[^\n]*chon=\{moChinhSach\}/.test(tk) && /bam\(moChinhSach\)/.test(ht) && /csrt\.dongHoTro/.test(ht));
+  k('A4 Tài khoản: dòng "Về Tứ Quý Đường & chính sách" (KH-PHAP-LY-1 — chứa Chính sách riêng tư) LUÔN hiện (không nằm trong coLienHe), đặt sau dòng Hỗ trợ; Hỗ trợ có dòng cuối Chính sách riêng tư', /coLienHe\(LIEN_HE\) && <DongMenu[^\n]*\n\s*<DongMenu bieuTuong="name" ten="ve\.tieuDe"[^\n]*chon=\{moVe\}/.test(tk) && /bam\(moChinhSach\)/.test(ht) && /csrt\.dongHoTro/.test(ht));
   k('B1 Tài khoản: chữ "Xoá tài khoản" ngay dưới Đăng xuất, công tắc hien.xoaTK mặc định BẬT', /tk\.dangXuat" as="div" className="acc-out"[^\n]*\n\s*\{ndHien\('hien\.xoaTK'\) && <Chu k="xtk\.lien"/.test(tk) && (IDX.DANH_MUC.find((m) => m.khoa === 'hien.xoaTK') || {}).macDinh === true);
 
   // ── A5 Hỗ trợ ──
@@ -181,7 +181,7 @@ if (require.main === module) (async () => {
   const la = [];
   for (const f of TEP) for (const m of docTho(f).matchAll(/(?:nd|ndDau|ndPhan|ndHien)\(\s*'(\w+\.[\w.]+)'|\bk="(\w+\.[\w.]+)"|(?:ten|phu|khoaTieuDe)="(\w+\.[\w.]+)"/g)) { const x = m[1] || m[2] || m[3]; if (!theo.has(x)) la.push(`${f}:${x}`); }
   k('C6 mọi khoá nội dung dùng ở các màn mới / đổi có trong danh mục', la.length === 0, la.join(', '));
-  const moi = ['xtk.lien', 'hien.xoaTK', 'tk.chinhSach', 'tk.chinhSach.phu', 'csrt.tieuDe', 'csrt.dongHoTro', 'xtk.tieuDe', 'xtk.nut', 'xtk.hieu', 'xtk.loi', 'dy.tieuDe', 'dy.p', 'dy.doc', 'dy.dongY', 'dy.deSau', 'dy.deSau.phu', 'dy.dk.truoc', 'dy.dk.lienKet', 'dy.dk.can', 'dy.loi', 'ht.diaChi', 'ht.diaChi.t', 'loi.XAC_NHAN_SAI', 'loi.CON_DON_DANG_LAM', 'loi.TK_GIA_DINH', 'loi.CHUA_DONG_Y', 'tieuDe.chinhsach', 'tieuDe.xoatk'];
+  const moi = ['xtk.lien', 'hien.xoaTK', 've.tieuDe', 've.phu', 'pl.cs.riengTu', 'csrt.tieuDe', 'csrt.dongHoTro', 'xtk.tieuDe', 'xtk.nut', 'xtk.hieu', 'xtk.loi', 'dy.tieuDe', 'dy.p', 'dy.doc', 'dy.dongY', 'dy.deSau', 'dy.deSau.phu', 'dy.dk.truoc', 'dy.dk.lienKet', 'dy.dk.can', 'dy.loi', 'ht.diaChi', 'ht.diaChi.t', 'loi.XAC_NHAN_SAI', 'loi.CON_DON_DANG_LAM', 'loi.TK_GIA_DINH', 'loi.CHUA_DONG_Y', 'tieuDe.chinhsach', 'tieuDe.xoatk'];
   k('C6 các khoá phiếu yêu cầu đều có (mọi thứ mới khách thấy sửa được ở /admin)', moi.every((x) => theo.has(x)), moi.filter((x) => !theo.has(x)).join(','));
   const H = require(path.join(GOC, 'cong_cu/ha_no_chu.js'));
   const du = TEP.filter((f) => !/App\.jsx|DangNhap\.jsx|TaiKhoan\.jsx/.test(f)).filter((f) => !docTho(f) || H.demChuCung(docTho(f)) > 0);
@@ -273,7 +273,7 @@ async function trinhDuyet(pw) {
         loader: { '.css': 'empty', '.json': 'json' }, define: { 'process.env.NODE_ENV': '"production"', 'import.meta.env.VITE_POS_API': '""' },
         plugins: [
           { name: 'chinh-sach', setup(b) { b.onLoad({ filter: /src[\\/]chinhSach\.js$/ }, (a) => ({ contents: fs.readFileSync(a.path, 'utf8').replace(/import\.meta\.glob\([^;]*\)(?=;)/, JSON.stringify({ './noiDung/coDinh/chinh_sach_v1.md': cs })), loader: 'js' })); } },
-          ...(lienHe ? [{ name: 'lien-he', setup(b) { b.onLoad({ filter: /lienHe\.js$/ }, () => ({ contents: `export const LIEN_HE = ${JSON.stringify(lienHe)}; export const coLienHe = (lh) => !!(lh && (lh.dienThoai || lh.zalo || lh.email)); export const napQuan = () => {}; export const dungQuan = () => null; export const tuPos = () => ''; export const posThayMuc = () => false;` /* KH-HD-43: + /quan · KH-DON-3: + posThayMuc */, loader: 'js' })); } }] : []),
+          ...(lienHe ? [{ name: 'lien-he', setup(b) { b.onLoad({ filter: /lienHe\.js$/ }, () => ({ contents: `export const LIEN_HE = ${JSON.stringify(lienHe)}; export const coLienHe = (lh) => !!(lh && (lh.dienThoai || lh.zalo || lh.email)); export const napQuan = () => {}; export const dungQuan = () => null; export const tuPos = () => ''; export const HKD = {}; export const posThayMuc = () => false;` /* KH-HD-43: + /quan · KH-DON-3: + posThayMuc */, loader: 'js' })); } }] : []),
         ],
       })).outputFiles[0].text);
     }
@@ -395,14 +395,16 @@ async function trinhDuyet(pw) {
   them('lien-ket-tai-khoan', {}, {}, async ({ t }) => {
     await mo(t, '/taikhoan');
     await t.waitForSelector('#account .acc-it');
-    const hang = t.locator('#account .acc-it', { hasText: 'Chính sách riêng tư' });
-    k('A4 Tài khoản: dòng "Chính sách riêng tư" hiện kể cả khi quán chưa khai số liên hệ (không có dòng Hỗ trợ)', (await hang.count()) === 1 && (await dem(t, '#account .acc-it:has-text("Hỗ trợ")')) === 0);
+    const hang = t.locator('#account .acc-it', { hasText: 'Về Tứ Quý Đường & chính sách' });
+    k('A4 Tài khoản: dòng "Về Tứ Quý Đường & chính sách" (chứa Chính sách riêng tư — KH-PHAP-LY-1) hiện kể cả khi quán chưa khai số liên hệ (không có dòng Hỗ trợ)', (await hang.count()) === 1 && (await dem(t, '#account .acc-it .t b:text-is("Hỗ trợ")')) === 0, JSON.stringify({ n: await hang.count(), ht: await dem(t, '#account .acc-it .t b:text-is("Hỗ trợ")') }));
     const t1 = await t.evaluate(() => [...document.querySelectorAll('#account .acc-it, #account .acc-out, #account .xtk-lien')].map((e) => e.className.split(' ')[0] + ':' + (e.querySelector('.t b, b') || e).textContent.trim().slice(0, 40)));
-    k('B1 Tài khoản: "Đăng xuất" rồi chữ nhỏ nhạt "Xoá tài khoản" ngay dưới; dòng Chính sách nằm trước Đăng xuất', /menu-item:Chính sách riêng tư[^|]*\|acc-out:Đăng xuất\|xtk-lien:Xoá tài khoản$/.test(t1.slice(-3).join('|')) && parseFloat(await kieu(t, '#account .xtk-lien', 'fontSize')) <= 13, t1.join('|'));
+    k('B1 Tài khoản: "Đăng xuất" rồi chữ nhỏ nhạt "Xoá tài khoản" ngay dưới; dòng Chính sách nằm trước Đăng xuất', /menu-item:Về Tứ Quý Đường & chính sách[^|]*\|acc-out:Đăng xuất\|xtk-lien:Xoá tài khoản$/.test(t1.slice(-3).join('|')) && parseFloat(await kieu(t, '#account .xtk-lien', 'fontSize')) <= 13, t1.join('|'));
     await hang.click();
-    k('A4 bấm → trang chính sách (có thanh tab, đủ chữ); nút lùi về Tài khoản', await doi(t, async () => url(t) === '/chinh-sach-rieng-tu') && (await doi(t, async () => (await dem(t, '#chinhsach h2')) === 12)));
+    k('A4 bấm → trang Về Tứ Quý Đường (KH-PHAP-LY-1)', await doi(t, async () => url(t) === '/ve-tu-quy-duong'), url(t));
+    await t.locator('#vetqd .pl-l', { hasText: 'Chính sách riêng tư' }).click();
+    k('A4 bấm Chính sách riêng tư → trang chính sách (có thanh tab, đủ chữ)', await doi(t, async () => url(t) === '/chinh-sach-rieng-tu') && (await doi(t, async () => (await dem(t, '#chinhsach h2')) === 12)));
     await t.locator('#chinhsach .back-btn').click();
-    k('A4 nút lùi từ trang chính sách (mở từ Tài khoản) → về /taikhoan', await doi(t, async () => url(t) === '/taikhoan'), url(t));
+    k('A4 nút lùi từ trang chính sách → về trang Về Tứ Quý Đường', await doi(t, async () => url(t) === '/ve-tu-quy-duong'), url(t));
   });
 
   // ── A5: màn Hỗ trợ ──
@@ -441,7 +443,7 @@ async function trinhDuyet(pw) {
     await t.waitForSelector('#account .acc-it');
     const t1 = await t.evaluate(() => [...document.querySelectorAll('#account .menu-item .t b, #account .menu-item .t span')].map((e) => e.textContent.trim()));
     const ds = await t.evaluate(() => [...document.querySelectorAll('#account .acc-it')].map((e) => e.textContent.trim().slice(0, 14)));
-    k('A4 quán đã khai liên hệ: Tài khoản có CẢ dòng Hỗ trợ và dòng Chính sách riêng tư (Chính sách sau Hỗ trợ)', ds.findIndex((x) => /^Hỗ trợ/.test(x)) >= 0 && ds.findIndex((x) => /^Chính sách/.test(x)) === ds.findIndex((x) => /^Hỗ trợ/.test(x)) + 1, ds.join('|') + t1.length);
+    k('A4 quán đã khai liên hệ: Tài khoản có CẢ dòng Hỗ trợ và dòng Về Tứ Quý Đường & chính sách (sau Hỗ trợ — KH-PHAP-LY-1)', ds.findIndex((x) => /^Hỗ trợ/.test(x)) >= 0 && ds.findIndex((x) => /^Về Tứ Quý/.test(x)) === ds.findIndex((x) => /^Hỗ trợ/.test(x)) + 1, ds.join('|') + t1.length);
   });
 
   // ── C3–C5: màn đồng ý của khách cũ ──

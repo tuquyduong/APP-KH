@@ -1,0 +1,48 @@
+/* KH-PHAP-LY-1 — thông tin bắt buộc theo Luật TMĐT: chân trang web 3 tầng (.ctw) + trang "Về Tứ Quý Đường & chính sách" (.ve-*). Màu lấy từ demo (K9): nền mận như
+   chân trang màn rộng cũ, tiêu đề vàng #F8D789, chữ trắng mờ dần theo tầng. Điện thoại: nhóm 2–4 gập lại; ≥ 1024 px: 4 cột ngang, luôn mở. */
+.ctw{ background:var(--navy); color:#fff; font-size:13px; line-height:1.55; padding-bottom:calc(var(--thanh-cao, 52.5px) + 8px); }
+.screens:has(> .ctw) > .screen.active{ padding-bottom:28px; }
+.cms-on .ctw{ padding-bottom:calc(var(--thanh-cao, 52.5px) + var(--thanh-khe-man-sua, 117px)); } /* Chế độ sửa: thanh sửa nằm trên thanh tab */ /* chân trang nằm ngay sau nội dung; đệm cho thanh tab dời xuống chân trang */
+.ctw-tr{ max-width:1200px; margin:0 auto; padding:0 18px; }
+.ctw a, .ctw .pl-l{ color:inherit; }
+.ctw-tren .ctw-tr{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding-top:22px; padding-bottom:16px; border-bottom:1px solid rgba(255,255,255,.14); }
+.ctw-tm{ display:flex; align-items:center; gap:12px; min-width:0; }
+.ctw-tm img{ width:44px; height:44px; object-fit:contain; flex-shrink:0; }
+.ctw-tm b{ display:block; font-size:16px; color:#F8D789; text-transform:uppercase; letter-spacing:.04em; }
+.ctw-tm div div{ color:rgba(255,255,255,.75); font-size:12.5px; }
+.ctw-nut{ display:flex; flex-wrap:wrap; gap:8px; }
+.ctw-nut a{ display:inline-flex; align-items:center; min-height:36px; padding:0 14px; border-radius:999px; border:1.5px solid rgba(255,255,255,.35); font-weight:700; font-size:13px; text-decoration:none; }
+.ctw-giua .ctw-tr{ display:grid; grid-template-columns:1fr; padding-top:6px; padding-bottom:6px; }
+.ctw-gap{ border-bottom:1px solid rgba(255,255,255,.14); padding:10px 0; }
+.ctw-gap h4{ margin:0; font-size:12.5px; font-weight:800; color:#F8D789; text-transform:uppercase; letter-spacing:.04em; }
+.ctw-gap h4 button{ all:unset; display:flex; width:100%; align-items:center; justify-content:space-between; cursor:pointer; min-height:28px; }
+.ctw-gap .ctw-mui{ transition:transform .2s; }
+.ctw-gap.mo .ctw-mui{ transform:rotate(180deg); }
+.ctw-gap .ctw-bd{ display:none; padding-top:6px; }
+.ctw-gap.mo .ctw-bd{ display:block; }
+.ctw-gap.luon h4{ margin-bottom:2px; }
+.pl-d{ display:block; color:rgba(255,255,255,.82); text-decoration:none; overflow-wrap:anywhere; margin:2px 0; }
+.pl-ten{ font-weight:700; color:#fff; }
+.pl-l{ all:unset; display:block; cursor:pointer; color:rgba(255,255,255,.82); text-decoration:underline; text-underline-offset:3px; margin:4px 0; overflow-wrap:anywhere; }
+.ctw-duoi .ctw-tr{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding-top:12px; padding-bottom:14px; color:rgba(255,255,255,.6); font-size:12px; }
+.ctw-bct{ color:rgba(255,255,255,.8); font-weight:700; }
+
+@media (min-width:1024px){
+  .mr-tren ~ .screens .ctw{ padding-bottom:0; } /* thanh tab dưới ẩn khi có thanh trên; tắt hien.mr.tren → thanh tab hiện lại → giữ đệm */
+  .ctw-tr{ padding:0 32px; }
+  .ctw-giua .ctw-tr{ grid-template-columns:1.4fr 1fr 1fr 1fr; gap:28px; padding-top:22px; padding-bottom:22px; }
+  .ctw-gap{ border-bottom:0; padding:0; }
+  .ctw-gap .ctw-bd{ display:block; }
+  .ctw-gap h4 button{ cursor:default; pointer-events:none; min-height:0; }
+  .ctw-gap .ctw-mui{ display:none; }
+  .ctw-duoi .ctw-tr{ border-top:1px solid rgba(255,255,255,.14); }
+}
+
+/* Trang "Về Tứ Quý Đường & chính sách" — 4 nhóm thành 4 thẻ trắng như Hỗ trợ (chữ tối) */
+.ve-the{ background:var(--white); border-radius:14px; padding:14px 16px; margin-bottom:12px; box-shadow:0 1px 4px rgba(26,54,93,.08); }
+.ve-the h2{ margin:0 0 8px; font-size:14px; font-weight:800; color:var(--pink-dark); text-transform:uppercase; letter-spacing:.03em; }
+.ve-the .pl-d{ color:var(--ink); font-size:14px; }
+.ve-the .pl-ten{ color:var(--ink); }
+.ve-the .pl-l{ color:var(--pink-dark); font-size:14px; font-weight:700; text-decoration:none; padding:6px 0; }
+.ve-nut{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.ve-nut a{ display:inline-flex; align-items:center; min-height:38px; padding:0 16px; border-radius:999px; background:var(--cream); color:var(--pink-dark); font-weight:800; font-size:14px; text-decoration:none; }

@@ -1,0 +1,52 @@
+// Danh mục nội dung — THÔNG TIN BẮT BUỘC THEO LUẬT TMĐT 2025 + NĐ 248/2026 (KH-PHAP-LY-1, thư POS 10.12): chân trang web 3 tầng (mọi trang, mọi cỡ màn — trừ trong App iPhone),
+// trang "Về Tứ Quý Đường & chính sách" (Tài khoản). Không có dòng đồng ý ở Thanh toán (chủ quán 10.12 14:44 — đồng ý một lần lúc đăng ký / màn hỏi khách cũ). Thông tin hộ kinh doanh / liên hệ / giờ lấy từ POS (khoá 🔒); ở đây chỉ CHỮ quanh chúng.
+// Khuôn mục và luật: src/noiDung/nd.js (CLAUDE.md §11).
+const CT = 'Chân trang', VE = 'Về Tứ Quý Đường & chính sách';
+const chu = (man) => (khoa, ten, macDinh, them = {}) => ({ khoa, man, ten, loai: 'chu', macDinh, ...them });
+const khoa = (man) => (k, ten, chiDuong) => ({ khoa: k, man, ten, khoaBoi: 'pos', chiDuong });
+const c = chu(CT), v = chu(VE), kc = khoa(CT);
+
+export const PHAP_LY = [
+  // ── Chân trang (mọi trang web) ──
+  { khoa: 'hien.ct', man: CT, ten: 'Hiện khối: chân trang web (luật TMĐT bắt buộc có thông tin người bán — chỉ tắt khi thật cần)', loai: 'battat', macDinh: true },
+  c('ct.moTa', 'Tầng trên: câu dưới tên quán', 'Trà thảo mộc theo thể trạng — {khauHieu}', { bien: ['khauHieu'] }),
+  c('ct.appStore', 'Tầng trên: nút tải App (hiện khi có link App Store ở mục Cài App)', 'Tải App trên App Store'),
+  c('ct.zalo', 'Tầng trên: nút Zalo (hiện khi POS có Zalo)', 'Zalo'),
+  c('ct.banQuyen', 'Dòng cuối: bản quyền (tên hộ kinh doanh lấy từ POS)', '© 2026 {ten}', { bien: ['ten'] }),
+  c('ct.dk', 'Dòng cuối: số đăng ký hộ kinh doanh (số lấy từ POS)', 'ĐKHKD số {so}', { bien: ['so'] }),
+  c('ct.mst', 'Dòng cuối: mã số thuế (số lấy từ POS)', 'MST {mst}', { bien: ['mst'] }),
+  c('ct.bct.link', 'Dòng cuối: link biểu tượng "Đã thông báo Bộ Công Thương" (dán link online.gov.vn khi có; trống = ẩn)', ''),
+  c('ct.bct.chu', 'Dòng cuối: chữ đọc cho biểu tượng Bộ Công Thương', 'Đã thông báo Bộ Công Thương'),
+  kc('ct.pos', 'Thông tin hộ kinh doanh, liên hệ, giờ mở cửa', 'POS › Cài đặt › Thông tin quán / Giờ hoạt động'),
+
+  // ── Bốn nhóm dùng chung (chân trang + trang Về Tứ Quý Đường) ──
+  c('pl.hkd.t', 'Nhóm 1: tiêu đề', 'Hộ kinh doanh'),
+  c('pl.hkd.diaChi', 'Nhóm 1: dòng địa chỉ', 'Địa chỉ: {x}', { bien: ['x'] }),
+  c('pl.hkd.dk', 'Nhóm 1: dòng giấy chứng nhận (số lấy từ POS)', 'Giấy chứng nhận đăng ký hộ kinh doanh số {so}', { bien: ['so'] }),
+  c('pl.hkd.cap', 'Nhóm 1: nơi cấp, ngày cấp (nối sau số giấy chứng nhận)', ' do {noi} cấp ngày {ngay}', { bien: ['noi', 'ngay'] }),
+  c('pl.hkd.mst', 'Nhóm 1: dòng mã số thuế', 'Mã số thuế: {x}', { bien: ['x'] }),
+  c('pl.hkd.daiDien', 'Nhóm 1: dòng người đại diện', 'Người đại diện: {x}', { bien: ['x'] }),
+  c('pl.lh.t', 'Nhóm 2: tiêu đề', 'Liên hệ'),
+  c('pl.lh.dienThoai', 'Nhóm 2: dòng điện thoại', 'Điện thoại: {x}', { bien: ['x'] }),
+  c('pl.lh.email', 'Nhóm 2: dòng email', 'Email: {x}', { bien: ['x'] }),
+  c('pl.lh.zalo', 'Nhóm 2: dòng Zalo', 'Zalo: {x}', { bien: ['x'] }),
+  c('pl.lh.gio', 'Nhóm 2: giờ mở cửa hôm nay (giờ lấy từ POS)', 'Hôm nay mở cửa {mo} – {dong}', { bien: ['mo', 'dong'] }),
+  c('pl.lh.chiDuong', 'Nhóm 2: nút Chỉ đường (hiện khi POS có link bản đồ)', 'Chỉ đường ›'),
+  c('pl.cs.t', 'Nhóm 3: tiêu đề', 'Chính sách'),
+  c('pl.cs.dkgd', 'Nhóm 3: Điều kiện giao dịch chung (hiện khi tài liệu đã đăng)', 'Điều kiện giao dịch chung'),
+  c('pl.cs.giao', 'Nhóm 3: Chính sách giao hàng (hiện khi tài liệu đã đăng)', 'Chính sách giao hàng'),
+  c('pl.cs.doiTra', 'Nhóm 3: Đổi trả, huỷ đơn & hoàn tiền (hiện khi tài liệu đã đăng)', 'Đổi trả, huỷ đơn & hoàn tiền'),
+  c('pl.cs.thanhToan', 'Nhóm 3: Thanh toán (hiện khi tài liệu đã đăng)', 'Thanh toán'),
+  c('pl.cs.riengTu', 'Nhóm 3: Chính sách riêng tư (luôn hiện — luật bắt buộc)', 'Chính sách riêng tư (bảo vệ dữ liệu cá nhân)'),
+  c('pl.cs.khieuNai', 'Nhóm 3: Giải quyết khiếu nại (hiện khi tài liệu đã đăng)', 'Giải quyết khiếu nại'),
+  c('pl.ht.t', 'Nhóm 4: tiêu đề', 'Hỗ trợ khách hàng'),
+  c('pl.ht.don', 'Nhóm 4: Tra cứu đơn (mở Lịch sử đơn)', 'Tra cứu đơn'),
+  c('pl.ht.gopY', 'Nhóm 4: Góp ý & khiếu nại (mở Hỗ trợ — hiện khi có cách liên hệ)', 'Góp ý & khiếu nại'),
+
+  // ── Trang "Về Tứ Quý Đường & chính sách" (Tài khoản) ──
+  v('ve.tieuDe', 'Tên màn (và dòng ở Tài khoản)', 'Về Tứ Quý Đường & chính sách'),
+  v('ve.phu', 'Tài khoản: dòng phụ dưới "Về Tứ Quý Đường & chính sách"', 'Thông tin quán, chính sách, hỗ trợ'),
+  v('ve.goi', 'Nút Gọi', 'Gọi'),
+  v('ve.zalo', 'Nút Nhắn Zalo', 'Nhắn Zalo'),
+  v('ve.chiDuong', 'Nút Chỉ đường', 'Chỉ đường'),
+];

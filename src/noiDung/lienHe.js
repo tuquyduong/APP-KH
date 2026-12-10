@@ -7,7 +7,9 @@ import { layQuan, ngam } from '../api.js';
 import { taoKho, dungKho } from '../kho.js';
 
 const KHOA_QUAN = 'kh_quan';
-const TRUONG = { dienThoai: 'dien_thoai', diaChi: 'dia_chi', zalo: 'zalo', email: 'email', banDo: 'ban_do' }; // tên App → tên trường POS (thư POS 07.12 18:30; ban_do v45)
+const TRUONG = { dienThoai: 'dien_thoai', diaChi: 'dia_chi', zalo: 'zalo', email: 'email', banDo: 'ban_do', // tên App → tên trường POS (thư POS 07.12 18:30; ban_do v45)
+  // KH-PHAP-LY-1 (thư POS 10.12, QUAN-TT-2 — hợp đồng tăng bản khi gộp): thông tin hộ kinh doanh cho chân trang / trang Về Tứ Quý Đường. POS chưa trả → "" → dòng ẩn.
+  tenHoKd: 'ten_ho_kd', soDkhkd: 'so_dkhkd', noiCapDkhkd: 'noi_cap_dkhkd', ngayCapDkhkd: 'ngay_cap_dkhkd', maSoThue: 'ma_so_thue', nguoiDaiDien: 'nguoi_dai_dien' };
 const kho = () => localStorage;
 const chu = (x) => (typeof x === 'string' ? x.trim() : '');
 
@@ -70,6 +72,17 @@ export const LIEN_HE = {
   get email() { return lay('email'); },
   get diaChi() { return lay('diaChi'); }, // KH-IOS-WEB-2 A5 — KHÔNG tính vào coLienHe (mục Hỗ trợ ở Tài khoản vẫn ẩn tới khi quán khai số / Zalo / email)
   get banDo() { return tuPos('banDo'); }, // v45 — chỉ POS có (không mục /admin)
+};
+
+/** Thông tin hộ kinh doanh — CHỈ POS có (không mục /admin). Ngày cấp `YYYY-MM-DD` → `DD/MM/YYYY`; dạng khác hiện nguyên. */
+export const ngayVn = (x) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(chu(x)); return m ? `${m[3]}/${m[2]}/${m[1]}` : chu(x); };
+export const HKD = {
+  get ten() { return tuPos('tenHoKd'); },
+  get soDk() { return tuPos('soDkhkd'); },
+  get noiCap() { return tuPos('noiCapDkhkd'); },
+  get ngayCap() { return ngayVn(tuPos('ngayCapDkhkd')); },
+  get mst() { return tuPos('maSoThue'); },
+  get daiDien() { return tuPos('nguoiDaiDien'); },
 };
 
 /** Có ít nhất một cách liên hệ thì mới hiện mục Hỗ trợ. */

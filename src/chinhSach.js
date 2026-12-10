@@ -42,8 +42,8 @@ function doanDong(dong) {
 
 /**
  * Markdown của chính sách → mảng khối { loai, dong: [[{ chu, dam, nghieng }]] } (mỗi dòng của khối là một mảng đoạn).
- * Hiểu đúng những gì tệp dùng: `# ` · `## ` · `- ` · `**đậm**` · `*nghiêng*` · dòng trống tách đoạn · dòng liền nhau trong một đoạn = xuống dòng.
- * Loại khối: h1 · h2 · li · p; riêng theo VỊ TRÍ / MẪU (không đoán chữ): phu = đoạn ngay sau `# ` mà cả đoạn là `*(…)*` · mo = các đoạn trước `## ` đầu tiên ·
+ * Hiểu đúng những gì tệp dùng: `# ` · `## ` · `- ` · `  - ` (mục con) · `**đậm**` · `*nghiêng*` · dòng trống tách đoạn · dòng liền nhau trong một đoạn = xuống dòng.
+ * Loại khối: h1 · h2 · li · li2 · p; riêng theo VỊ TRÍ / MẪU (không đoán chữ): phu = đoạn ngay sau `# ` mà cả đoạn là `*(…)*` · mo = các đoạn trước `## ` đầu tiên ·
  * hieuLuc = đoạn bắt đầu `**Ngày có hiệu lực`. Không thư viện, không HTML thô.
  */
 export function khoiChinhSach(md) {
@@ -55,6 +55,8 @@ export function khoiChinhSach(md) {
     const h = /^(#{1,2}) (.*)$/.exec(d);
     if (h) { chotDoan(); khoi.push({ loai: h[1] === '#' ? 'h1' : 'h2', dong: [dong(h[2])] }); continue; }
     if (d.startsWith('- ')) { chotDoan(); khoi.push({ loai: 'li', dong: [dong(d.slice(2))] }); continue; }
+    const li2 = /^ {2,}- (.*)$/.exec(d); // mục con (thụt ≥ 2 dấu cách) — bản 2 (chính sách v3 của POS, 8.3 Xoá tài khoản)
+    if (li2) { chotDoan(); khoi.push({ loai: 'li2', dong: [dong(li2[1])] }); continue; }
     if (!d.trim()) { chotDoan(); continue; }
     doan.push(d);
   }

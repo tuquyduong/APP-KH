@@ -43,7 +43,7 @@ function PhienBanApp() {
   return <div className="care-disclaimer" {...ndDau('ip.phienBan')}>{nd('ip.phienBan', { phienBan: tt.phien_ban_app, goi: String(tt.ma_goi_web).slice(0, 7) })}</div>;
 }
 
-export default function TaiKhoan({ luu, klLuu, moDon, moQR, moHoSo, moHoTro, moTracNghiem, moUuDai, moVi, moMatKhau, moMoiBan, moChinhSach, moXoaTK, dangXuat }) {
+export default function TaiKhoan({ luu, klLuu, moDon, moQR, moHoSo, moHoTro, moTracNghiem, moUuDai, moVi, moMatKhau, moMoiBan, moVe, moXoaTK, dangXuat }) {
   const tai = dungCua(cuaToi);
   dungQuan(); // số / Zalo / email của quán từ /quan (KH-HD-43) về → dòng Hỗ trợ hiện ngay
   const diem = dungCua(cuaDiem);
@@ -87,7 +87,7 @@ export default function TaiKhoan({ luu, klLuu, moDon, moQR, moHoSo, moHoTro, moT
             {ndHien('hien.tk.mk') && <DongMenu bieuTuong="name" ten="tk.mk" phu={khach.co_mat_khau === false ? 'tk.mk.phuChua' : 'tk.mk.phu'} chon={moMatKhau} />}
             {ndHien('hien.tk.dulieu') && <DuLieuMay sdt={khach.sdt} />}
             {coLienHe(LIEN_HE) && <DongMenu bieuTuong="chat" ten="tk.hoTro" phu="tk.hoTro.phu" chon={moHoTro} />}
-            <DongMenu bieuTuong="name" ten="tk.chinhSach" phu="tk.chinhSach.phu" chon={moChinhSach} />{/* Hỗ trợ → Chính sách → Đăng xuất liền nhau (KH-IOS-WEB-2 A4/B1); 2 dòng dữ liệu tệp (KH-IOS-WEB-3) đặt trên Hỗ trợ */}
+            <DongMenu bieuTuong="name" ten="ve.tieuDe" phu="ve.phu" chon={moVe} />{/* KH-PHAP-LY-1: "Về Tứ Quý Đường & chính sách" thay dòng Chính sách riêng tư (chính sách nằm trong trang này). Hỗ trợ → Về Tứ Quý Đường → Đăng xuất liền nhau (KH-IOS-WEB-2 A4/B1); 2 dòng dữ liệu tệp (KH-IOS-WEB-3) đặt trên Hỗ trợ */}
             <Chu k="tk.dangXuat" as="div" className="acc-out" {...bam(dangXuat)} />
             {ndHien('hien.xoaTK') && <Chu k="xtk.lien" as="div" className="xtk-lien" {...bam(moXoaTK)} />}
             <PhienBanApp />

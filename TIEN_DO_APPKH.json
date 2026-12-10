@@ -1745,6 +1745,18 @@
       "ngay_xong": "2026-12-10",
       "ten": "The hang: anh vuong cua POS phong cho the phu kin khung, khung -% ngang hang logo",
       "ghi_chu": "chu quan 10.12 08:02; gop-53"
+    },
+    {
+      "ma": "KH-PHAP-LY-1",
+      "loai": "Th",
+      "model": "chat",
+      "trang_thai": "xong",
+      "phu_thuoc": [],
+      "ngay": "2026-12-10",
+      "han": "2026-12-11",
+      "ngay_xong": "2026-12-10",
+      "ten": "Chan trang web 3 tang theo Luat TMDT + trang Ve Tu Quy Duong & chinh sach (6 truong ho kinh doanh tu POS, an toi khi POS gop QUAN-TT-2)",
+      "ghi_chu": "thu POS 10.12 + 10.12b; moc thiet-ke/truoc-menu-highlands-10122026; gop-54"
     }
   ]
 }

@@ -28,12 +28,6 @@
   .screens > .dai-qc{ width:calc(100% - 64px); max-width:1136px; margin:12px auto 0; }
   .mr-qr{ display:flex; align-items:center; gap:8px; border:1.5px solid var(--forest); color:var(--forest); border-radius:999px; padding:8px 16px; font-weight:600; cursor:pointer; }
 
-  /* ===== chân trang màu mận (mẫu .chan-to) ===== */
-  .mr-tren ~ .screens .mr-chan{ display:block; } /* chân trang đi cùng thanh trên: tắt hien.mr.tren = về bố cục điện thoại, không chồng thanh tab / thanh sửa */
-  .mr-chan{ background:var(--navy); color:#fff; }
-  .mr-chan .mr-tr{ max-width:1200px; margin:0 auto; padding:36px 32px; display:grid; grid-template-columns:2fr 1fr 1fr; gap:24px; font-size:14px; }
-  .mr-chan b{ display:block; margin-bottom:8px; color:#F8D789; text-transform:uppercase; }
-  .mr-chan .mr-tr > div:not(:first-child) b{ text-transform:none; }
 
   /* ===== Trang chủ: 2 cột [thẻ hội viên + Kế hoạch | khối Hôm nay], 6 ô nhu cầu một hàng, món 4 cột ===== */
   #home > .trong-man{ display:grid; grid-auto-flow:row dense; grid-template-columns:5fr 7fr; column-gap:24px; align-items:start; }
@@ -69,7 +63,7 @@
   .sheet{ align-items:center; justify-content:center; }
   .sheet .panel{ max-width:560px; border-radius:22px; }
   /* thanh Chế độ sửa: thanh tab dưới đã ẩn → hạ xuống đáy, giữa màn, rộng như cột 760 */
-  .cms-on .mr-chan{ padding-bottom:84px; } /* chân trang (sau .screen) không bị thanh sửa che khi cuộn tới cuối */
+  .cms-on .mr-tren ~ .screens .ctw{ padding-bottom:84px; } /* chân trang (sau .screen) không bị thanh sửa che khi cuộn tới cuối */
   .mr-tren ~ .cms-bar{ left:50%; right:auto; transform:translateX(-50%); width:min(760px, calc(100% - 64px)); bottom:24px; }
 
   /* ===== Màn mở: nền đỏ demo phủ kín, "cổng" Mái đình giữ tỉ lệ điện thoại ở giữa (mẫu .mo-nen).
