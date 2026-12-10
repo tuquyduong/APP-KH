@@ -35,3 +35,4 @@ SỐ CA cong_cu/thu_KHTHEMON1.js: 6
 - Nghi ngờ App iPhone khách chưa đăng nhập không tới được thông tin người bán → SỬA: Trang chủ (chỉ trong App iPhone) có dòng "Về Tứ Quý Đường & chính sách ›".
 - Ghi nhận, chưa đổi: chính sách bản 3 nằm sẵn trong gói (chưa hiện, bật tối 11.12); "Nhiều ưu đãi nhất" gần như mọi món có giá hạng (hỏi chủ quán); 5 mục Điều kiện giao dịch chung chưa hiện (chờ tài liệu); năm 2026 trong "© 2026" sửa được ở /admin.
 - Kiểm lại sau sửa (Chromium): KHMENUHL 44/0 · KHTHEANH2 26/0 · KHPHAPLY1 13/0 · KHIOSWEB2 318/0 · KHMUA1b 261/0 · KHUI4 142/0 · KHSUATONG3 31/0 · KHLINK1 97/0 · bộ kiểm 127/0.
+- Cổng tĩnh (tu_chay/cong.js tinh, 0db9509..HEAD): ĐỎ vì khuôn cổng dành cho MỘT nhánh PR / một phiếu — gộp thẳng của chat gồm nhiều việc nên A6 (tệp ngoài phạm vi phiếu), A7 (phiếu viết bù), A10 (TIEN_DO_APPKH.json chat ghi) đỏ; không phải lỗi code. Bài thử + bộ kiểm đều xanh (dòng trên).
