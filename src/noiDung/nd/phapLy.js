@@ -45,7 +45,7 @@ export const PHAP_LY = [
 
   // ── Trang "Về Tứ Quý Đường & chính sách" (Tài khoản) ──
   v('ve.tieuDe', 'Tên màn (và dòng ở Tài khoản)', 'Về Tứ Quý Đường & chính sách'),
-  v('ve.phu', 'Tài khoản: dòng phụ dưới "Về Tứ Quý Đường & chính sách"', 'Thông tin quán, chính sách, hỗ trợ'),
+  v('ve.phu', 'Tài khoản: dòng phụ dưới "Về Tứ Quý Đường & chính sách"', 'Thông tin quán và các chính sách'),
   v('ve.goi', 'Nút Gọi', 'Gọi'),
   v('ve.zalo', 'Nút Nhắn Zalo', 'Nhắn Zalo'),
   v('ve.chiDuong', 'Nút Chỉ đường', 'Chỉ đường'),

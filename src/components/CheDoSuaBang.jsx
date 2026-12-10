@@ -26,7 +26,7 @@ export function hienGiaTri(m, v) {
   if (!m) return <span>{cat(JSON.stringify(v))}</span>;
   if (!hopLe(m, v)) return <span>{qt('saiLuat')}</span>; // nháp / phiên bản sai luật: khách dùng macDinh — không vẽ giá trị thô
   if (m.loai === 'anh') return anhDung(v) ? <img className="cs-mini" src={duongAnh(v)} alt="" /> : <span>{qt('trong')}</span>;
-  if (m.loai === 'battat') return <span>{v === false ? qt('an') : qt('hien')}</span>;
+  if (m.loai === 'battat') return <span>{Array.isArray(m.chon) && m.chon.length === 2 ? m.chon[v === false ? 0 : 1] : v === false ? qt('an') : qt('hien')}</span>;
   if (m.loai === 'nut') return <span>{cat(v && v.chu)} → {((DICH.find((d) => d[0] === (v && v.dich)) || [])[1]) || ''}</span>;
   if (m.loai === 'danhsach') return <span>{qt('soDong', { so: Array.isArray(v) ? v.length : 0 })}{Array.isArray(v) && v.length ? ' · ' + cat(v.map((x) => Object.values(x)[0]).join(', ')) : ''}</span>;
   return <span>{v === '' ? qt('trong') : cat(v)}</span>;
@@ -149,7 +149,10 @@ export default function CheDoSuaBang({ m, nhap, soBan, coSua, canhBao, khiGo, kh
     );
   } else if (m.loai === 'anh') o = <ChonAnh v={v} tiLe={m.tiLe} doi={doi} bao={bao} />;
   else if (m.loai === 'battat') {
-    o = <label className="cs-bat"><input type="checkbox" checked={v !== false} onChange={(e) => doi(e.target.checked)} /> {v !== false ? qt('hien') : qt('an')}</label>;
+    // Mục có `chon: [chữ khi tắt, chữ khi bật]` (vd Kiểu Menu — KH-MENU-HL): hai thẻ chọn rõ ràng thay ô tích Hiện / Ẩn.
+    o = Array.isArray(m.chon) && m.chon.length === 2
+      ? <div className="cs-chon" role="radiogroup" aria-label={m.ten}>{[false, true].map((x) => <button key={String(x)} type="button" role="radio" aria-checked={(v !== false) === x} className={(v !== false) === x ? 'on' : ''} onClick={() => doi(x)}>{m.chon[x ? 1 : 0]}</button>)}</div>
+      : <label className="cs-bat"><input type="checkbox" checked={v !== false} onChange={(e) => doi(e.target.checked)} /> {v !== false ? qt('hien') : qt('an')}</label>;
   } else if (m.loai === 'danhsach') {
     const kc = m.khoaCauTruc || [];
     const doiDong = (i, t, x) => doi(v.map((d, j) => (j === i ? { ...d, [t]: x } : d)));

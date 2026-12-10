@@ -1757,6 +1757,18 @@
       "ngay_xong": "2026-12-10",
       "ten": "Chan trang web 3 tang theo Luat TMDT + trang Ve Tu Quy Duong & chinh sach (6 truong ho kinh doanh tu POS, an toi khi POS gop QUAN-TT-2)",
       "ghi_chu": "thu POS 10.12 + 10.12b; moc thiet-ke/truoc-menu-highlands-10122026; gop-54"
+    },
+    {
+      "ma": "KH-MENU-HL",
+      "loai": "Th",
+      "model": "chat",
+      "trang_thai": "xong",
+      "phu_thuoc": [],
+      "ngay": "2026-12-10",
+      "han": "2026-12-11",
+      "ngay_xong": "2026-12-10",
+      "ten": "Menu kieu Highlands (nut chon nhom, tim mon, nhan nhu cau o goc anh, nhom Ban chay / Uu dai / Mon moi) + muc /admin Kieu Menu (2 the chon, theo phien ban)",
+      "ghi_chu": "mac dinh Menu hien tai - chu quan bat o /admin; loc nhu cau C (cho chot); gop-54"
     }
   ]
 }

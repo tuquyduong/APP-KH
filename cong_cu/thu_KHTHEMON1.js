@@ -43,7 +43,7 @@ const ANH = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 27"><rect w
     P.linkVideoMon({ ma: 'A', youtube: ' https://youtu.be/x ' }) === 'https://youtu.be/x' && P.linkVideoMon({ ma: 'B' }) === '' && P.linkVideoMon({ youtube: 5 }) === '' && P.linkVideoMon(null) === '');
   const tm = docTho('src/pages/TrangMon.jsx'), mo = docTho('src/components/MonO.jsx'), me = docTho('src/pages/Menu.jsx');
   k('D2 Trang món + thẻ món cùng đọc linkVideoMon(mon) (không tự đọc .youtube, không còn mon.chiTiet)', /linkVideoMon\(mon\)/.test(tm) && /linkVideoMon\(mon\)/.test(mo) && !/\.youtube/.test(tm + mo) && !/mon\.chiTiet/.test(tm + mo));
-  k('D3 chỉ Menu bật mô tả trên thẻ (moTa); Trang chủ / gợi ý không', /<MonO [^>]*moTa \/>/.test(me) && !/moTa/.test(docTho('src/pages/TrangChu.jsx')) && !/moTa/.test(docTho('src/components/KhoiGoiYMon.jsx')));
+  k('D3 chỉ Menu bật mô tả trên thẻ (moTa); Trang chủ / gợi ý không', /<MonO [^>]*moTa( nhanAnh=\{hl\})? \/>/.test(me) && !/moTa/.test(docTho('src/pages/TrangChu.jsx')) && !/moTa/.test(docTho('src/components/KhoiGoiYMon.jsx')));
   const css = docTho('src/giaoDien/video.css');
   k('D4 CSS: .v-card chép nguyên demo (rgba(46,36,48,.78), 30px) · .v-say chép demo (#FFF1DC / #9E5A12) · ẩn cả hai khi .cms-on',
     /\.v-card\{[^}]*background:rgba\(46,36,48,\.78\)/.test(css) && /\.v-say\{[^}]*background:#FFF1DC; color:#9E5A12/.test(css) && /\.cms-on \.v-card\{ display:none/.test(css) && /\.cms-on \.v-say\{ display:none/.test(css));

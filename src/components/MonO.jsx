@@ -40,10 +40,16 @@ export function AnhMon({ mon, s, phu = false, lop = '' }) {
 }
 
 /** Nhãn của món (demo prod-tags): nhãn Giờ vàng (nếu món đang trong Giờ vàng) rồi nhãn nhu cầu theo `nhu_cau[]` của POS. */
-export function NhanNhuCau({ mon, gv }) {
-  const ds = nhuCauMon(mon, dungNhuCauDs(mon)); // nhu cầu do quán đặt ở POS (nhu_cau_ds): tên mới, bỏ mã không có trong danh sách
+export function NhanNhuCau({ mon, gv, boNhuCau = false }) {
+  const ds = boNhuCau ? [] : nhuCauMon(mon, dungNhuCauDs(mon)); // nhu cầu do quán đặt ở POS (nhu_cau_ds): tên mới, bỏ mã không có trong danh sách
   if (!ds.length && !gv) return null;
   return <div className="prod-tags">{gv && <NhanGioVang tt={gv} />}{ds.map((n) => <span className="pill" key={n.ma}><Ico ten={n.bieuTuong} s={11} /> {n.ten}</span>)}</div>;
+}
+
+/** Kiểu Highlands (KH-MENU-HL): nhu cầu ĐẦU của món làm nhãn ở góc ảnh (🌙 Ngủ ngon…) — chủ quán 09.12. Món không gắn nhu cầu → không nhãn. */
+function NhanGocAnh({ mon }) {
+  const n = nhuCauMon(mon, dungNhuCauDs(mon))[0];
+  return n ? <span className="hl-nhan-anh" {...ndDau('home.need')}><Ico ten={n.bieuTuong} s={11} /> {n.ten}</span> : null;
 }
 
 /** Dòng "theo số lúc …" khi tồn là số cũ. */
@@ -53,7 +59,7 @@ export function DongTonCu({ mon }) {
 
 /** Thẻ món trong lưới Menu / Trang chủ (demo prodCard). con_hang === false → làm mờ + "Đã bán hết"; null / true → không hiện chữ. `hang` = số thứ hạng "Bán chạy" (demo .rk). */
 /** Ô món (demo prodCard). `moTa`: hiện 2 dòng mô tả POS dưới tên (Menu — chủ quán chọn Mẫu A 07.12, KH-THE-MON-1). Nút ▶ trên ảnh = demo vCard (món có link YouTube). */
-export default function MonO({ mon, chon, hang, moTa = false }) {
+export default function MonO({ mon, chon, hang, moTa = false, nhanAnh = false }) {
   const { tt, maGv, dsHang, hangToi } = dungGia();
   const [xem, datXem] = useState(false);
   const maVideo = maYouTube(linkVideoMon(mon));
@@ -69,6 +75,7 @@ export default function MonO({ mon, chon, hang, moTa = false }) {
         <AnhMon mon={mon} s={64} phu />
         {dangGv && <span className="prod-tag">-{gv.phanTram}%</span>}
         {laMonMoi(mon) && <span className="prod-tag moi" {...ndDau('mon.moi')}>{nd('mon.moi')}</span>}
+        {nhanAnh && !het && <NhanGocAnh mon={mon} />}
         {het && <div className="stock-out" {...ndDau('mon.hetHang')}>{nd('mon.hetHang')}</div>}
         {maVideo && <button type="button" className="v-card" aria-label={nd('video.theMon')} {...ndDau('video.theMon')} onClick={(e) => { e.stopPropagation(); datXem(true); }} onKeyDown={(e) => e.stopPropagation()}>▶</button>}
       </div>
@@ -77,7 +84,7 @@ export default function MonO({ mon, chon, hang, moTa = false }) {
         <div className="prod-name" {...ndDau('menu.mon')}>{mon.ten}</div>
         {moTa && ndHien('hien.menu.moTa') && <div className="prod-mt" {...ndDau('mon.thongTin')}>{mt}</div>}
         {bac ? <BacGia bac={bac} /> : gia && <div className="prod-price"><span className="now">{gia}</span></div>}
-        <NhanNhuCau mon={mon} gv={gv} />
+        <NhanNhuCau mon={mon} gv={gv} boNhuCau={nhanAnh} />
         <DongTonCu mon={mon} />
       </div>
       {xem && (

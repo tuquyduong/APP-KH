@@ -67,6 +67,9 @@
 .cs-go button small{ font-size:10.5px; font-weight:600; color:var(--muted); margin-left:5px; }
 .cs-dong .cs-go{ justify-content:flex-end; }
 .cs-bat{ display:flex; align-items:center; gap:10px; font-weight:700; font-size:14px; }
+.cs-chon{ display:grid; grid-template-columns:1fr 1fr; gap:10px; } /* KH-MENU-HL: Kiểu Menu — hai thẻ chọn */
+.cs-chon button{ border:1.5px solid var(--line); background:var(--white); border-radius:12px; padding:14px 10px; font:inherit; font-weight:700; font-size:14px; color:var(--ink); cursor:pointer; }
+.cs-chon button.on{ border-color:var(--pink-dark); background:var(--cream); color:var(--pink-dark); }
 
 /* khu quản trị /admin (bố cục — màu, chữ dùng lại .cs-*) */
 .qt-khung{ padding:18px 16px 40px; display:grid; gap:10px; align-content:start; }

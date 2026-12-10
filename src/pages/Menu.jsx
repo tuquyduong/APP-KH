@@ -6,16 +6,18 @@ import { timMon, locTheoNhuCau, nhomTheoTen, khoaNhom, bieuTuongNhom, NHOM_MAC_D
 import Man, { NutQR } from '../components/Man.jsx';
 import TrangTai from '../components/TrangTai.jsx';
 import MonO, { AnhPos } from '../components/MonO.jsx';
-import { Ico, IcoVe, En, DenLong } from '../components/BieuTuong.jsx';
+import { Ico, IcoVe, En, Med, DenLong } from '../components/BieuTuong.jsx';
 import GvDem from '../components/GvDem.jsx';
 import { dungGia } from '../heThong.js';
 import Chu from '../components/Chu.jsx';
-import { nd, ndPhan, ndDau, ndHien } from '../noiDung/nd.js';
+import { nd, ndPhan, ndDau, ndHien, ndDs } from '../noiDung/nd.js';
 import { hangMenuThe, giaCot } from '../giaHang.js';
 import { TheHoiVienChung } from '../components/TheHoiVien.jsx';
 import { cuaGoiNap } from '../duLieuKhach.js';
 import { dungKho } from '../kho.js';
-import { dungNhuCauTuMenu } from '../monPos.js';
+import { dungNhuCauTuMenu, dsBanChay, uuDaiNhieuNhat, laMonMoi } from '../monPos.js';
+import { xepNhomHL, nhomDangXemHL, MA_BAN_CHAY, MA_UU_DAI, MA_MOI, MA_TAT_CA_HL } from '../menuHL.js';
+import { NutChonNhomHL, TamChonNhomHL, ThanhTimHL } from '../components/MenuHL.jsx';
 import { goiNapDs, thuongGoi } from '../viTien.js';
 import '../giaoDien/vi_tien.css';
 import '../giaoDien/menu_nap.css';
@@ -36,16 +38,19 @@ const khoaDem = (tt, kieu) => ({ dang: 'gv.dem.con', cho: 'gv.dem.sap', sau: 'gv
 const LECH_CUON_NHOM = 60; // chừa chỗ cho thanh nhóm thu nhỏ khi nhảy tới lưới (demo catPick)
 const ANH_NHOM = ndDau('menu.nhom.anh'); // ảnh nhóm / ô cố định của POS (v43) — mục khoá 🔒 POS
 /** Hình của một ô / tiêu đề nhóm: ảnh POS (`o.anh`) nếu có, ảnh lỗi / không có → biểu tượng cũ (ví nét đơn cho ô Nạp, men cho ô khác). */
-const HinhO = ({ o, s }) => <AnhPos duong={o.anh} s={s} dau={ANH_NHOM} thay={o.ve ? <IcoVe ten={o.ve} s={s} lop="mn-nap-ico" /> : <En ten={o.ic} s={s} />} />;
+export const HinhO = ({ o, s }) => <AnhPos duong={o.anh} s={s} dau={ANH_NHOM} thay={o.med ? <Med ten={o.med} s={s} /> : o.ve ? <IcoVe ten={o.ve} s={s} lop="mn-nap-ico" /> : <En ten={o.ic} s={s} />} />;
 
 // `nhomSlug` = nhóm đang chọn lấy từ đường dẫn (/menu/<nhom>); chọn nhóm khác → doiNhom(slug) thay đường dẫn, không thêm lịch sử.
-export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonMon, moQR, nhomSlug, doiNhom, moHang, moNapGoi }) {
+export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonNhuCau, chonMon, moQR, nhomSlug: slugDuong, doiNhom, moHang, moNapGoi }) {
   // Menu được giữ trong cây nên hỏi lại menu mỗi lần khách BẤM tab Menu (lanVao tăng; menu lấy chưa quá 5 phút thì dungMenu bỏ qua); quay lại từ màn con thì giữ nguyên.
   const lanTruoc = useRef(lanVao);
   useEffect(() => {
     if (lanTruoc.current !== lanVao) { lanTruoc.current = lanVao; (tai.dl ? ngam(tai.taiLai) : tai.taiLai()); } // đã có menu: lấy mới ngầm (KH-NHANH-2)
   }, [lanVao, tai.taiLai]);
   const [tu, datTu] = useState('');
+  const hl = ndHien('menu.kieuHL'); // KH-MENU-HL: Kiểu Menu ở /admin (Hiện tại / Highlands) — nằm trong nội dung có phiên bản
+  const [tim, datTim] = useState(false); // kiểu Highlands: đang ở chế độ tìm (nút 🔍)
+  const [moTam, datMoTam] = useState(false); // kiểu Highlands: tấm chọn nhóm đang mở
   const [mini, datMini] = useState(false);
   const oNhom = useRef(null);
   const luoi = useRef(null);
@@ -73,6 +78,12 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonMon, moQ
   };
 
   const { tt, maGv, coMenu, dsHang } = dungGia();
+  // Kiểu Highlands: ba nhóm đặc biệt + thứ tự nhóm của /admin (menu.hl.thuTu); nhóm đầu = nhóm khách thấy khi mở Menu (đường dẫn /menu trống).
+  const dacBiet = !hl ? [] : [
+    { id: MA_BAN_CHAY, ten: nd('menu.hl.banChay'), khoa: 'menu.hl.banChay', med: 'coffee', mon: dsBanChay(ndDs('home.banChay'), ds) },
+    { id: MA_UU_DAI, ten: nd('menu.hl.uuDai'), khoa: 'menu.hl.uuDai', med: 'ticket', mon: uuDaiNhieuNhat(ds, dsHang, tt && tt.pha === 'dang' ? maGv : new Set(), Infinity).map((x) => x.mon) },
+    { id: MA_MOI, ten: nd('menu.hl.moi'), khoa: 'menu.hl.moi', med: 'gift', mon: ds.filter(laMonMoi) },
+  ];
   const dsThe = ndHien('hien.menu.the') ? hangMenuThe(dsHang) : []; // bán được trước, thẻ khách hàng đặc biệt (chỉ cấp) cuối
   // Gói nạp: lần đầu + MỖI lần bấm tab Menu (Menu nằm trong cây, không tự gắn lại) hỏi POS NGẦM (bản mới dưới 5 phút thì bỏ qua; lỗi → hỏi lại). Lỗi / chưa tải → rỗng → ẩn lặng.
   useEffect(() => { ngam(() => cuaGoiNap.napNeuCu()); }, [lanVao]);
@@ -80,23 +91,31 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonMon, moQ
   const goiPos = dungKho(cuaGoiNap.kho).dl; // bản /goi-nap thô — ảnh gói (hẹn v43; goiNapDs bỏ `anh`)
   const coNap = dsGoi.length > 0 && ndHien('hien.vt.nap') && ndHien('hien.menu.nap');
   const coGv = !!tt && (!coMenu || maGv.size > 0); // Giờ vàng tắt / không món ghép được → ẩn mọi chỗ
-  const chonGv = coGv && nhomSlug === GV_SLUG;
   // Ô nhóm theo MÃ POS; mã có đường dẫn trùng ô riêng của App (hoặc rỗng) không có ô — nhóm vẫn hiện ở "Tất cả".
   const nhomCo = nhomTheoTen(ds, anh.thuTu).map(([ten, , id]) => ({ id, ten, ic: bieuTuongNhom(ten).ic, anh: anh.nhom.get(id) })).filter((n, i, a) => { const s = slug(n.id); return s && s !== GV_SLUG && s !== THE_SLUG && s !== NAP_SLUG && a.findIndex((x) => slug(x.id) === s) === i; }); // hai mã cùng đường dẫn: chỉ ô đầu
   const oThe = dsThe.length ? [{ id: THE_SLUG, ten: nd('menu.the.ten'), ic: 'member', khoa: 'menu.the.ten', anh: anh.the }] : [];
   const oNap = coNap ? [{ id: NAP_SLUG, ten: nd('menu.nap.ten'), ve: 'wallet', khoa: 'menu.nap.ten', anh: anh.nap }] : []; // biểu tượng ví nét đơn có sẵn (IcoVe wallet — cùng chiếc ví của màn Ví); bộ En men không có ví
-  const oChon = [...nhomCo, ...oThe, ...oNap, { ...TAT_CA, ten: nd('menu.tatCa'), anh: anh.tatCa }];
+  const dsXep = hl ? xepNhomHL(ndDs('menu.hl.thuTu'), dacBiet, nhomCo) : [];
+  const oChon = hl ? [...dsXep, ...oThe, ...oNap, { ...TAT_CA, id: MA_TAT_CA_HL, ten: nd('menu.tatCa'), anh: anh.tatCa }] : [...nhomCo, ...oThe, ...oNap, { ...TAT_CA, ten: nd('menu.tatCa'), anh: anh.tatCa }];
+  const nhomSlug = hl ? nhomDangXemHL(slugDuong, dsXep) : slugDuong; // kiểu Highlands: /menu trống → nhóm đầu; /menu/tat-ca → Tất cả
+  const dbXem = hl ? dacBiet.find((d) => d.id === nhomSlug) : null;
+  const chonGv = coGv && nhomSlug === GV_SLUG;
   const chonThe = oThe.length > 0 && nhomSlug === THE_SLUG;
   const chonNap = oNap.length > 0 && nhomSlug === NAP_SLUG;
-  const nhom = chonGv ? GV_SLUG : chonThe ? THE_SLUG : chonNap ? NAP_SLUG : (nhomCo.find((n) => slug(n.id) === nhomSlug) || TAT_CA).id;
+  const nhom = chonGv ? GV_SLUG : chonThe ? THE_SLUG : chonNap ? NAP_SLUG : dbXem ? dbXem.id : (nhomCo.find((n) => slug(n.id) === nhomSlug) || TAT_CA).id;
+  // Kiểu Highlands: nhóm đang xem (cho nút chọn) + danh sách của tấm (Giờ vàng đứng đầu khi đang có; Tất cả mang mã "tat-ca").
+  const oGv = coGv ? [{ id: GV_SLUG, ten: nd('menu.gv.ten'), khoa: 'menu.gv.ten', gv: true }] : [];
+  const oTam = hl ? [...oGv, ...oChon] : [];
+  const oDangXem = !hl ? null : oTam.find((o) => (o.id === MA_TAT_CA_HL ? '' : o.id) === nhom) || oTam[oTam.length - 1];
   const q = tu.trim();
   let loc = nhuCau ? locTheoNhuCau(ds, nhuCau) : ds;
   loc = timMon(loc, tu);
   if (chonGv && !q) loc = loc.filter((m) => maGv.has(m.ma));
+  else if (dbXem && !q) { const co = new Set(loc.map((m) => m.ma)); loc = dbXem.mon.filter((m) => co.has(m.ma)); } // nhóm đặc biệt: giữ thứ tự của nhóm (bán chạy / tiền giảm)
   else if (nhom && !q) loc = loc.filter((m) => khoaNhom(m) === nhom);
   const chonKhoi = (chonThe || chonNap) && !q; // ô thẻ / ô nạp đang chọn, chưa tìm: chỉ hiện khối riêng, không lưới món
   if (chonKhoi) loc = [];
-  const phan = q ? [[null, loc]] : chonGv ? [[GV_SLUG, loc]] : chonThe || chonNap ? [] : nhomTheoTen(loc, anh.thuTu);
+  const phan = q ? [[null, loc]] : chonGv ? [[GV_SLUG, loc]] : dbXem ? [[dbXem.ten, loc, dbXem.id]] : chonThe || chonNap ? [] : nhomTheoTen(loc, anh.thuTu);
   const hienThe = !q && !nhuCau && (chonThe || !nhom) && dsThe.length > 0; // nhóm thẻ: khi chọn ô thẻ, và ở cuối "Tất cả"; không khi đang tìm / lọc nhu cầu
   const hienNap = !q && !nhuCau && (chonNap || !nhom) && coNap; // như nhóm thẻ: khi chọn ô Nạp, và ở cuối "Tất cả" (sau nhóm thẻ)
   const conHang = ds.filter((m) => m.con_hang !== false).length;
@@ -104,21 +123,28 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonMon, moQ
 
   return (
     <Man id="catalog" hien={hien}>
+      {hl && tim ? <ThanhTimHL tu={tu} datTu={datTu} dong={() => { datTu(''); datTim(false); }} /> : (
       <div className="topbar">
         <div><Chu k="menu.tieuDe" as="h1" />{tai.dl && (tai.cu ? <Chu k="menu.giaCu" as="div" className="sub" bien={{ ngay: dinhDangNgay(tai.luc) }} /> : <Chu k="menu.conMon" as="div" className="sub" bien={{ so: conHang }} />)}</div>
-        <NutQR moQR={moQR} />
+        <div className="hl-nut-dau">{hl && <button type="button" className="qr-header-btn hl-tim-nut" aria-label={nd('menu.hl.tim')} {...ndDau('menu.hl.tim')} onClick={() => datTim(true)}><Ico ten="search" s={20} /></button>}<NutQR moQR={moQR} /></div>
       </div>
+      )}
       <div className={`active-filter-bar${nhuCau ? ' show' : ''}`}>
         <span {...ndDau('menu.dangLoc')}>{ndPhan('menu.dangLoc', { nhuCau: nhanNhuCau })}</span>
         <span className="x" role="button" tabIndex={0} onClick={boNhuCau} onKeyDown={(e) => { if (e.key === 'Enter') boNhuCau(); }} {...ndDau('menu.xoaLoc')}>{nd('menu.xoaLoc')} <Ico ten="close" s={12} /></span>
       </div>
+      {!hl && (
       <div className="search-box">
         <Ico ten="search" s={16} />
         <input type="text" enterKeyHint="search" aria-label={nd('menu.timAria')} placeholder={nd('menu.timGoiY')} {...ndDau('menu.timGoiY')} value={tu} onChange={(e) => datTu(e.target.value)} />
       </div>
+      )}
+      {hl && !tim && tai.dl && <NutChonNhomHL o={oDangXem} Hinh={HinhO} mo={() => datMoTam(true)} />}
+      {hl && moTam && <TamChonNhomHL ds={oTam} dangChon={nhom || MA_TAT_CA_HL} Hinh={HinhO} chon={(o) => { boNhuCau(); chonNhom(o.id); }} nhuCau={nhuCau} dsNhuCau={dsNhuCau} chonNhuCau={(ma) => { chonNhom(MA_TAT_CA_HL); chonNhuCau(ma); }} dong={() => datMoTam(false)} />}
       <TrangTai tai={{ ...tai, taiLai: () => tai.taiLai(true) }}>
         {() => (
           <>
+            {!hl && <>
             <div className="cat-tiles" ref={oNhom}>
               {coGv && (
                 <div className={`ct gv${tt.pha === 'dang' ? ' live' : ''}${chonGv ? ' on' : ''}`} role="button" tabIndex={0} onClick={() => chonNhom(GV_SLUG)} onKeyDown={(e) => { if (e.key === 'Enter') chonNhom(GV_SLUG); }}>
@@ -145,7 +171,8 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonMon, moQ
                 ))}
               </div>
             </div>
-            <div id="catGrid" ref={luoi}>
+            </>}
+            <div id="catGrid" ref={luoi} className={hl ? 'hl-luoi-mon' : undefined}>
               {ds.length === 0 && <Chu k="menu.rong" as="div" className="empty-note" />}
               {ds.length > 0 && loc.length === 0 && !chonKhoi && <Chu k="menu.khongKhop" as="div" className="empty-note" />}
               {phan.map(([ten, mon, khoa]) => (
@@ -160,8 +187,8 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonMon, moQ
                       </div>
                     </div>
                   )}
-                  {ten && ten !== GV_SLUG && <div className="cat-title" {...ndDau('menu.nhom')}><HinhO o={{ ic: bieuTuongNhom(ten).ic, anh: anh.nhom.get(khoa) }} s={22} /> {ten}<span {...ndDau('menu.soMon')}>{ndPhan('menu.soMon', { so: mon.length })}</span></div>}
-                  <div className="grid2">{mon.map((m) => <MonO key={m.ma} mon={m} chon={chonMon} moTa />)}</div>
+                  {ten && ten !== GV_SLUG && <div className="cat-title" {...ndDau(dbXem && khoa === dbXem.id ? dbXem.khoa : 'menu.nhom')}><HinhO o={dbXem && khoa === dbXem.id ? dbXem : { ic: bieuTuongNhom(ten).ic, anh: anh.nhom.get(khoa) }} s={22} /> {ten}<span {...ndDau('menu.soMon')}>{ndPhan('menu.soMon', { so: mon.length })}</span></div>}
+                  <div className="grid2">{mon.map((m) => <MonO key={m.ma} mon={m} chon={chonMon} moTa nhanAnh={hl} />)}</div>
                   {ten === GV_SLUG && <Chu k="menu.gv.luuY" as="div" className="care-disclaimer" style={{ marginTop: 10 }} />}
                 </div>
               ))}
