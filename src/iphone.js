@@ -1,12 +1,14 @@
-// Cầu nối App web ↔ khung App iPhone (KH-IOS-WEB-1) — CHỖ DUY NHẤT nói chuyện với khung (bộ kiểm K12 / K12b). Hợp đồng: thiet_ke/HOP_DONG_CAU_NOI_IOS.md v1.
+// Cầu nối App web ↔ khung App iPhone (KH-IOS-WEB-1) — CHỖ DUY NHẤT nói chuyện với khung (bộ kiểm K12 / K12b). Hợp đồng: thiet_ke/HOP_DONG_CAU_NOI_IOS.md v2 (hàm 9–15 từ khung bản 9).
 // Ngoài khung (Safari, Chrome, Zalo, máy tính): mọi hàm trả { bo_qua: true } ngay, hàm "nghe" trả hàm gỡ rỗng — không ném lỗi, không đụng gì.
 // Trong khung: mọi lời gọi là Promise đã bắt lỗi → { loi: '<MÃ>' } (mục 3). Khung tiêm window.Capacitor; App web không nhập gói thư viện nào của khung.
 // Chuỗi / mã lỗi thật của plugin chưa biết chắc → đọc MỀM (cả code lẫn message); kho iPhone ghi lại chuỗi thật trên TestFlight, đổi cách đọc không đổi hợp đồng.
 
-export const CAU_NOI_PHIEN_BAN = 1;
+export const CAU_NOI_PHIEN_BAN = 2;
 const HEN_VI_TRI_MS = 16000; // hẹn giờ riêng: plugin tự hết giờ ở 15 s (VI_TRI_PLUGIN_MS), plugin không trả lời thì nút không treo
 const VI_TRI_PLUGIN_MS = 15000;
-const HEN_DONG_BO_MS = 10000; // mỗi lần đồng bộ nhắc chờ tối đa ngần này (plugin treo thì bỏ lần đó)
+const HEN_DONG_BO_MS = 10000;
+const HEN_DANG_KY_MS = 10000; // hàm 9: chờ sự kiện registration tối đa ngần này (sau khi khách đã trả lời hộp xin quyền)
+const HOP_TEP_TOI_DA = 2 * 1024 * 1024; // hàm 12: khung nhận tệp ≤ 2 MB // mỗi lần đồng bộ nhắc chờ tối đa ngần này (plugin treo thì bỏ lần đó)
 const TOI_DA_NHAC = 60; // iOS giữ tối đa 64 nhắc chờ
 const HOST_APP = 'tuquyduong.com';
 const LINK_NGOAI = /^(tel:|mailto:|https:|zalo:)/i;
@@ -116,6 +118,81 @@ export const khiMoTuLink = (cb) => (!trongAppIphone() ? () => {} : nghe(() => kh
 })));
 export const khiQuayLaiApp = (cb) => (!trongAppIphone() ? () => {} : nghe(() => khung().Plugins.App.addListener('appStateChange', (e) => cb(!!e && e.isActive === true))));
 
+// ----- v2 (khung bản 9): có đủ hàm v2 không — hỏi khung MỘT lần (khung cũ / ngoài khung → false: App ẩn nút v2) -----
+let hoiV2 = null;
+export function khungV2() {
+  if (!trongAppIphone()) return Promise.resolve(false);
+  if (!hoiV2) hoiV2 = thongTinKhung().then((r) => !r.loi && Number(r.cau_noi) >= 2, () => false);
+  return hoiV2;
+}
+
+// ----- 9a, 9, 10: thông báo đẩy APNs (đơn sẵn sàng, tin của quán) -----
+const quyenDay = (r) => (r.loi ? r : { quyen: QUYEN[r.receive] || 'chua_hoi' });
+export const quyenThongBaoMay = trong(async () => quyenDay(await goi(() => khung().Plugins.PushNotifications.checkPermissions())));
+/** Chờ MỘT trong hai sự kiện registration / registrationError (gắn TRƯỚC register), tối đa HEN_DANG_KY_MS; gỡ cả hai bộ nghe khi xong. */
+function choMaThietBi() {
+  let goDung, goLoi;
+  const hua = new Promise((xong) => {
+    goDung = nghe(() => khung().Plugins.PushNotifications.addListener('registration', (e) => {
+      const t = e && typeof e.value === 'string' ? e.value.trim() : '';
+      xong(/^[0-9A-Fa-f]{64,200}$/.test(t) ? { token: t } : { loi: 'LOI' });
+    }));
+    goLoi = nghe(() => khung().Plugins.PushNotifications.addListener('registrationError', () => xong({ loi: 'LOI' })));
+  });
+  return chiChoDen(hua, HEN_DANG_KY_MS).then((r) => { goDung(); goLoi(); return r; });
+}
+/** Hàm 9 — CHỈ gọi trong cú chạm Bật của khách: quyền (hỏi nếu chưa) → register → { token } (hex, gửi nguyên cho POST /thiet-bi). */
+export const dangKyThongBao = trong(async () => {
+  const q = await quyenThongBaoMay();
+  if (q.loi) return q;
+  if (q.quyen === 'tu_choi') return { loi: 'TU_CHOI' };
+  if (q.quyen !== 'cho_phep') {
+    const x = quyenDay(await goi(() => khung().Plugins.PushNotifications.requestPermissions()));
+    if (x.loi) return x;
+    if (x.quyen !== 'cho_phep') return { loi: 'TU_CHOI' };
+  }
+  const cho = choMaThietBi();
+  const r = await goi(() => khung().Plugins.PushNotifications.register());
+  if (r.loi) return r;
+  return cho;
+});
+/** Tin → đường dẫn nội bộ: `mo` (nếu là đường dẫn nội bộ) hơn; không thì đơn sẵn sàng → /don/<ma_don>. */
+export function duongTuTin(d) {
+  if (!d || typeof d !== 'object') return '';
+  if (duongNoiBo(d.mo)) return d.mo;
+  const ma = typeof d.ma_don === 'string' || Number.isInteger(d.ma_don) ? String(d.ma_don) : '';
+  return d.loai === 'don_san_sang' && /^[A-Za-z0-9_-]{1,40}$/.test(ma) ? `/don/${ma}` : '';
+}
+export const khiChamThongBao = (cb) => (!trongAppIphone() ? () => {} : nghe(() => khung().Plugins.PushNotifications.addListener('pushNotificationActionPerformed', (e) => {
+  const d = duongTuTin(e && e.notification && e.notification.data);
+  if (d) cb(d);
+})));
+
+// ----- 11, 12, 14, 15: hàm riêng của khung (TQDKhung trả lỗi bằng { loi, ma? }, không reject) -----
+/** Hàm 11 — thẻ hội viên vào Ví Apple. `token` = token khách (khung tự gửi tới gốc POS dựng sẵn). → { da_them } | { loi, ma? }. */
+export const themTheVi = trong(async (token) => {
+  if (typeof token !== 'string' || !token || token.length > 4096) return { loi: 'LOI_TAI' };
+  const r = await goi(() => khung().Plugins.TQDKhung.themTheVi({ duong_dan: '/api/kh/the-vi', token }));
+  return r.loi ? { loi: r.loi, ...(typeof r.ma === 'string' && r.ma ? { ma: r.ma } : {}) } : { da_them: r.da_them === true };
+});
+/** Hàm 12 — lưu tệp .json qua bảng Chia sẻ. → { da_chia_se } | { loi: 'HUY' | 'LOI' | … }. */
+export const luuTep = trong(async (ten, noiDung) => {
+  if (typeof ten !== 'string' || !/^[A-Za-z0-9._-]{1,80}\.json$/.test(ten) || typeof noiDung !== 'string') return { loi: 'LOI' };
+  if (new TextEncoder().encode(noiDung).length > HOP_TEP_TOI_DA) return { loi: 'LOI' };
+  const r = await goi(() => khung().Plugins.TQDKhung.luuTep({ ten, noi_dung: noiDung }));
+  return r.loi ? r : { da_chia_se: r.da_chia_se === true };
+});
+/** Hàm 14 — mở Cài đặt của App (sau khi khách đã từ chối quyền). */
+export const moCaiDatApp = trong(async () => {
+  const r = await goi(() => khung().Plugins.TQDKhung.moCaiDat());
+  return r.loi ? r : { da_mo: r.da_mo === true };
+});
+/** Hàm 15 — nhờ iPhone hỏi khách đánh giá App (Apple tự quyết có hiện hộp không). */
+export const xinDanhGiaApp = trong(async () => {
+  const r = await goi(() => khung().Plugins.TQDKhung.xinDanhGia());
+  return r.loi ? r : { ok: r.ok === true };
+});
+
 // ----- 13: vị trí -----
 function maLoiViTri(e) {
   const m = noiDungLoi(e);
@@ -165,7 +242,7 @@ function khiBam(e) {
 export function batDauKhung({ moDuong }) {
   if (!trongAppIphone()) return () => {};
   const vao = (d) => { try { moDuong(d); } catch { /* màn không vỡ vì một đường dẫn */ } };
-  const go = [khiMoTuLink(vao), khiChamNhac(vao)];
+  const go = [khiMoTuLink(vao), khiChamNhac(vao), khiChamThongBao(vao)]; // hàm 10 gắn SỚM: chạm tin lúc App đã tắt hẳn, plugin giữ sự kiện tới khi có bộ nghe
   document.addEventListener('click', khiBam, true);
   return () => { go.forEach((g) => g()); document.removeEventListener('click', khiBam, true); };
 }

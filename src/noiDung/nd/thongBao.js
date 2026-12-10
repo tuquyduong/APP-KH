@@ -6,11 +6,13 @@ const chu = (khoa, ten, macDinh, them = {}) => ({ khoa, man: M, ten, loai: 'chu'
 const hien = (khoa, ten) => ({ khoa, man: M, ten, loai: 'battat', macDinh: true });
 
 export const THONG_BAO = [
-  // ── Tài khoản (chỉ hiện khi quán bật "Gửi thông báo cho khách" ở POS; trong App iPhone ẩn) ──
+  // ── Tài khoản (chỉ hiện khi quán bật "Gửi thông báo cho khách" ở POS; App iPhone: từ khung bản 9, qua APNs) ──
   hien('hien.tb.tk', 'Hiện khối: dòng "Thông báo đơn sẵn sàng" ở Tài khoản (chỉ khi quán bật gửi thông báo ở POS)'),
   chu('tb.tk.ten', 'Tài khoản: tên dòng công tắc thông báo', 'Thông báo đơn sẵn sàng'),
   chu('tb.tk.loiIch', 'Tài khoản: dòng lợi ích dưới tên', 'Đồ uống làm xong, App báo ngay — không phải chờ ở quầy'),
   chu('tb.tk.chan', 'Tài khoản: câu khi máy đã chặn thông báo (hướng dẫn mở lại)', 'Máy đang chặn thông báo của App: mở cài đặt trình duyệt › Thông báo, cho phép tuquyduong.com rồi bật lại ở đây'),
+  chu('tb.tk.chanIos', 'Tài khoản (App iPhone): câu khi iPhone đã chặn thông báo của App', 'iPhone đang tắt thông báo của App: bấm Mở Cài đặt › Thông báo › bật Cho phép thông báo, rồi bật lại ở đây'),
+  chu('tb.moCaiDat', 'Nút mở Cài đặt của App trên iPhone (khi đã từ chối quyền thông báo)', 'Mở Cài đặt'),
   chu('tb.tk.themApp', 'Tài khoản: câu khi trình duyệt chưa nhận được thông báo (iPhone chưa thêm App ra màn hình chính)', 'Thêm App ra màn hình chính để nhận thông báo'),
   chu('tb.loi', 'Báo lỗi khi bật / tắt thông báo không được (Tài khoản, thẻ mời)', 'Chưa đổi được cài đặt thông báo, mời bạn thử lại'),
   // ── Thẻ mời ở Theo dõi đơn (đơn nhận tại quán đã trả; "Để sau" → ẩn 7 ngày, tối đa 3 lần) ──

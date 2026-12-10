@@ -1,10 +1,11 @@
 # Hợp đồng cầu nối App web ↔ khung App iPhone (KH-IOS)
 
-PHIEN_BAN: 1
-NGAY: 2026-12-01
+PHIEN_BAN: 2
+NGAY: 2026-12-10
 CHU: App KH (kho `tuquyduong/APP-KH`, tệp `thiet_ke/HOP_DONG_CAU_NOI_IOS.md`). Kho iPhone `tuquyduong/APP-KH-IOS` làm theo, KHÔNG sửa tệp này — muốn đổi thì gửi thư.
 NGUON: `claude/CAU_NOI_IOS_HAM_KHUNG_01122026.md` (bản 16:25: hàm 1–8 + 13, câu xin quyền vị trí chủ quán chốt 16:20) · `claude/TRA_LOI_APPKH_IOS_01122026.md` (mục 4, rủi ro 2, 6, 8)
 · `claude/YEU_CAU_THU_AHAMOVE_GUI_APPKH_POS_01122026.md` (nút GPS, KH-MUA-3).
+· v2: `claude/phieu_IOS-5.md` (bảng hàm 9a–14) · `claude/phieu_IOS-6.md` + `claude/TRA_LOI_IOS_GUI_APPKH_08122026.md` (hàm 12 đổi sang `TQDKhung.luuTep`, hàm 15) · `claude/YEU_CAU_IOS_GUI_APPKH_08122026b.md` (xin quyền đúng lúc).
 
 ## 0. Nguyên tắc
 1. **Một chỗ:** mọi lời gọi khung nằm trong `src/iphone.js` của App web (bộ kiểm K12). Tệp khác chỉ gọi HÀM của `iphone.js` (tên ở mục 2), không đụng `window.Capacitor`.
@@ -60,6 +61,19 @@ Cột "App web gọi" là hàm của `src/iphone.js`. Cột "Khung" là lời g�
   Chỉ "khi đang dùng App". Info.plist CÓ `NSLocationAlwaysAndWhenInUseUsageDescription`, CÙNG câu với `NSLocationWhenInUseUsageDescription` (chỉ vì plugin `@capacitor/geolocation` có tham chiếu API Always — ITMS-90683, chủ quán duyệt 04.12.2026); App KHÔNG BAO GIỜ xin quyền Always, không chạy vị trí nền, không khai `UIBackgroundModes` location. Hàm 13 `layViTri()` vẫn chỉ `requestPermissions` khi đang dùng. App web dùng CÙNG câu làm dòng nhắc dưới nút (danh mục /admin).
 - Vị trí chỉ đổi thành Plus Code đầy đủ nối cuối `dia_chi` báo phí (KH-MUA-3); không lưu toạ độ, không gửi đi chỗ khác.
 
+## 2b. Các hàm — v2 (khung bản 9, IOS-5 + IOS-6; App web chỉ gọi khi `thongTinKhung().cau_noi >= 2`)
+Khung v2 trả lỗi của `TQDKhung.*` bằng `resolve({ loi, ma? })` (KHÔNG reject) — `iphone.js` đọc `loi`. Lỗi plugin chuẩn (PushNotifications) vẫn qua `goi()` như v1.
+
+| # | App web gọi (`iphone.js`) | Khung | Tham số → trả về | Lỗi / ghi chú |
+|---|---|---|---|---|
+| 9a | `quyenThongBaoMay()` | `PushNotifications.checkPermissions()` | → `{ quyen: 'cho_phep' \| 'tu_choi' \| 'chua_hoi' }` (từ `receive`) | KHÔNG xin quyền |
+| 9 | `dangKyThongBao()` — chỉ khi khách BẬT công tắc / tích ô ở hộp xin quyền | `PushNotifications.checkPermissions()` → (nếu chưa hỏi) `.requestPermissions()` → `.register()`; nghe `registration` / `registrationError` | → `{ token }` = mã APNs hex (CHỮ HOA, 64 ký tự — gửi nguyên cho `POST /thiet-bi { loai: "apns", token }`) | `TU_CHOI` · `HET_GIO` (không có `registration` trong 10 s) · `LOI` (`registrationError`). Khung KHÔNG gọi POS |
+| 10 | `khiChamThongBao(cb)` → trả hàm gỡ; gắn SỚM lúc khởi động (`batDauKhung`) | `PushNotifications.addListener('pushNotificationActionPerformed', …)` | `cb(duong_dan)`: `notification.data.mo` (đường dẫn nội bộ) nếu có; không thì `loai: "don_san_sang"` + `ma_don` → `/don/<ma_don>` | Tin tới khi App đang mở → khung hiện banner (`presentationOptions: alert, sound`) |
+| 11 | `themTheVi(token)` — chỉ khi `/toi` `the_vi === true` | `TQDKhung.themTheVi({ duong_dan: "/api/kh/the-vi", token })` | → `{ da_them: bool }` | `KHONG_HO_TRO` · `HUY` · `LOI_TAI` (+ `ma` = `code` JSON của POS khi ≠ 200, vd `QUA_NHIEU_LAN`). Khung ghép gốc POS dựng sẵn (không nhận gốc từ App) |
+| 12 | `luuTep(ten, noiDung)` (KH-IOS-WEB-3 "Lưu dữ liệu ra tệp") | `TQDKhung.luuTep({ ten, noi_dung })` | tệp tạm `.json` ≤ 2 MB → bảng Chia sẻ → xoá → `{ da_chia_se: true }` | `HUY` · `LOI`. App web KHÔNG gọi `Filesystem.*` / `Share.*` (IOS-6 bỏ hai gói). Nhập tệp giữ `<input type="file">` |
+| 14 | `moCaiDatApp()` — sau `TU_CHOI` (thông báo / nhắc) | `TQDKhung.moCaiDat()` | → `{ da_mo: bool }` | |
+| 15 | `xinDanhGiaApp()` — lúc khách vừa vui (đơn thứ 2 trở đi hoàn thành, đang ở Theo dõi đơn), ≤ 1 lần / 120 ngày / máy | `TQDKhung.xinDanhGia()` | → `{ ok: bool }` (Apple tự quyết hiện hộp; TestFlight không bao giờ hiện) | `{ ok: false, ly_do: "KHONG_CO_CANH" }`. Không thưởng, không hộp tự vẽ (App Review 5.6.1) |
+
 ## 3. Mã lỗi chung (`{ loi: '<MÃ>' }`)
 | Mã | Nghĩa |
 |---|---|
@@ -68,6 +82,8 @@ Cột "App web gọi" là hàm của `src/iphone.js`. Cột "Khung" là lời g�
 | `HET_GIO` | Hết giờ chờ (vị trí: 15 s plugin, 16 s `iphone.js`) |
 | `KHONG_HO_TRO` | Máy không làm được (tắt Dịch vụ định vị cả máy) |
 | `URL_LA` | `moNgoai` nhận địa chỉ ngoài danh sách cho phép |
+| `HUY` | Khách đóng bảng (Ví / Chia sẻ) không làm gì (v2) |
+| `LOI_TAI` | Tải thẻ Ví hỏng (POS ≠ 200 → kèm `ma`, hoặc tệp không phải thẻ) (v2) |
 | `LOI` | Lỗi khác của khung |
 
 ## 4. Khung lo, App web KHÔNG gọi
@@ -80,14 +96,9 @@ Cột "App web gọi" là hàm của `src/iphone.js`. Cột "Khung" là lời g�
 - Không đăng ký `sw.js` (`src/dangKySW.js`); ẩn `/admin`; ẩn thẻ / hướng dẫn "Thêm vào Màn hình chính" (KH-CAI-1).
 - Link ngoài (`tel:`, Zalo, bản đồ, ngân hàng) đi qua hàm 6 thay cho `<a href>` mở trong khung.
 
-## 6. Đã hẹn — v2 (KHÔNG gọi ở v1; tăng `PHIEN_BAN` lên 2 khi POS gộp THONG-BAO-1 / WALLET-1 VÀ App iPhone hỗ trợ đã lên Store)
-| # | App web gọi | Khung | Ghi chú |
-|---|---|---|---|
-| 9 | `dangKyThongBao()` | `PushNotifications.requestPermissions()` + `.register()`; nghe `registration` | App gửi `POST /api/kh/thiet-bi { loai: "apns", token }` (hợp đồng POS chốt) |
-| 10 | `khiChamThongBao(cb)` | `PushNotifications.addListener('pushNotificationActionPerformed', …)` | payload `{ loai: "don_san_sang", ma_don }` → Theo dõi đơn |
-| 11 | `themTheVi()` | `TQDKhung.themTheVi({ duong_dan: "/api/kh/the-vi" })` | → `{ da_them }`; lỗi `KHONG_HO_TRO` · `HUY` · `LOI_TAI` |
-| 12 | `luuTep(ten, noiDung)` (KH-IOS-WEB-3) | `Share` + `Filesystem` | nhập tệp dùng `<input type="file">` |
-| — | mở Cài đặt của App (sau `TU_CHOI`) | `NativeSettings` hoặc `TQDKhung.moCaiDat()` | kho iPhone chọn khi viết v2 |
+## 6. v2 đã chốt (mục 2b) — bảng hẹn cũ thay bằng bản chốt của IOS-5 / IOS-6
+- Tăng `PHIEN_BAN` lên 2 cùng lúc khung v2 (TestFlight bản 9) — App chưa lên App Store nên không có khách dùng khung v1; chat iPhone nâng `KHUNG_CAU_NOI` của goi.yml lên 2 TRƯỚC khi gói web `cau_noi: 2` phát (BAN_GIAO_CHAT_IOS_10122026). Phòng khung cũ còn sót: App web vẫn chỉ gọi hàm v2 khi `thongTinKhung().cau_noi >= 2`.
+- Hai công tắc "Đơn hàng" / "Ưu đãi & tin mới" (quyết định 08.12) dùng CHUNG một mã APNs hàm 9 — khung không phân biệt loại tin (TRA_LOI_IOS_GUI_POS_APPKH_10122026). Phần App làm khi POS gộp THONG-BAO-KM-1.
 
 ## 7. Thử (kho iPhone trên TestFlight; App KH bằng bài thử giả `window.Capacitor`)
 - App KH: ca thuần cho từng hàm với `window.Capacitor` giả (trả đúng / ném lỗi / thiếu plugin / hết giờ) + ngoài khung `{ bo_qua: true }`; K12 / K12b; so ảnh web trước / sau y hệt.
@@ -97,7 +108,7 @@ Cột "App web gọi" là hàm của `src/iphone.js`. Cột "Khung" là lời g�
 <!-- HOP_DONG_CAU_NOI_MAY_DOC -->
 ```json
 {
-  "phien_ban": 1,
+  "phien_ban": 2,
   "nhan_dien": ["isNativePlatform", "getPlatform"],
   "ham": [
     { "so": 1, "ten": "thongTinKhung", "goi": [["TQDKhung", "thongTin"]] },
@@ -109,10 +120,16 @@ Cột "App web gọi" là hàm của `src/iphone.js`. Cột "Khung" là lời g�
     { "so": 6, "ten": "moNgoai", "goi": [["AppLauncher", "openUrl"]] },
     { "so": 7, "ten": "khiMoTuLink", "nghe": [["App", "appUrlOpen"]] },
     { "so": 8, "ten": "khiQuayLaiApp", "nghe": [["App", "appStateChange"]] },
-    { "so": 13, "ten": "layViTri", "goi": [["Geolocation", "checkPermissions"], ["Geolocation", "requestPermissions"], ["Geolocation", "getCurrentPosition"]] }
+    { "so": 13, "ten": "layViTri", "goi": [["Geolocation", "checkPermissions"], ["Geolocation", "requestPermissions"], ["Geolocation", "getCurrentPosition"]] },
+    { "so": 9, "ten": "quyenThongBaoMay", "goi": [["PushNotifications", "checkPermissions"]] },
+    { "so": 9, "ten": "dangKyThongBao", "goi": [["PushNotifications", "checkPermissions"], ["PushNotifications", "requestPermissions"], ["PushNotifications", "register"]], "nghe": [["PushNotifications", "registration"], ["PushNotifications", "registrationError"]] },
+    { "so": 10, "ten": "khiChamThongBao", "nghe": [["PushNotifications", "pushNotificationActionPerformed"]] },
+    { "so": 11, "ten": "themTheVi", "goi": [["TQDKhung", "themTheVi"]] },
+    { "so": 12, "ten": "luuTep", "goi": [["TQDKhung", "luuTep"]] },
+    { "so": 14, "ten": "moCaiDatApp", "goi": [["TQDKhung", "moCaiDat"]] },
+    { "so": 15, "ten": "xinDanhGiaApp", "goi": [["TQDKhung", "xinDanhGia"]] }
   ],
-  "ma_loi": ["KHONG_CO_PLUGIN", "TU_CHOI", "HET_GIO", "KHONG_HO_TRO", "URL_LA", "LOI"],
-  "da_hen_v2": ["dangKyThongBao", "khiChamThongBao", "themTheVi", "luuTep"]
+  "ma_loi": ["KHONG_CO_PLUGIN", "TU_CHOI", "HET_GIO", "KHONG_HO_TRO", "URL_LA", "LOI", "HUY", "LOI_TAI"]
 }
 ```
 
@@ -120,3 +137,4 @@ Cột "App web gọi" là hàm của `src/iphone.js`. Cột "Khung" là lời g�
 - v1 · 01.12.2026 · chat App KH viết từ danh sách hàm khung của chat iPhone (bản 16:25): hàm 1–8 + 13 (vị trí, câu xin quyền chủ quán chốt 16:20); bỏ CapacitorHttp (CORS
   `capacitor://localhost` ở POS); 9–12 hẹn v2. Vào kho bằng commit script của chat khi mở KH-IOS-WEB-1 (cùng K12 / K12b).
 - v1 (ghi chú, không đổi số) · 04.12.2026 · thư chat iPhone `YEU_CAU_IOS_GUI_APPKH_04122026b`: mục 2 hàm 13 — Info.plist có thêm khoá Always cùng câu (ITMS-90683); hành vi App không đổi, không đổi hàm / mã lỗi nên PHIEN_BAN giữ 1. Chính sách riêng tư v1 không đổi (Điều 2.3, Điều 9).
+- v2 · 10.12.2026 · chat App KH (KH-TB-IOS) chép bản chốt của chat iPhone: hàm 9a, 9, 10, 11, 12 (`TQDKhung.luuTep` thay Filesystem + Share — IOS-6), 14 (`TQDKhung.moCaiDat`), 15 (`TQDKhung.xinDanhGia`); mã lỗi `HUY`, `LOI_TAI`. App web chỉ gọi hàm v2 khi khung báo `cau_noi >= 2`. Gộp main khi TestFlight bản 9 có (11.12).

@@ -1,9 +1,11 @@
 // Thông báo "Đơn đã sẵn sàng" qua Web Push (KH-TB-WEB; hợp đồng v38 THONG-BAO-1 — thiet_ke/HOP_DONG_API_KH.md "Ghi chú v38"). MỘT chỗ cho mọi luật của tính năng:
 // máy có nhận được không, quán bật chưa (GET /thiet-bi/khoa-web), bật / tắt / gửi lại khi mở / gỡ khi Đăng xuất, khi nào mời bật.
-// KHÔNG tự hỏi quyền: Notification.requestPermission chỉ ở batNhan — lời gọi ĐẦU của cú chạm (Safari đòi đúng cú chạm). Trong khung App iPhone: không làm gì (APNs → KH-TB-IOS).
+// KHÔNG tự hỏi quyền: Notification.requestPermission chỉ ở batNhan — lời gọi ĐẦU của cú chạm (Safari đòi đúng cú chạm).
+// Trong khung App iPhone (KH-TB-IOS): cùng luật, cùng bản lưu, nhưng đi đường APNs — hàm 9 của cầu nối cho mã máy → POST /thiet-bi { loai: 'apns' }. Khung cũ (v1) → ẩn như quán chưa bật.
+// Mã APNs KHÔNG lưu trên máy: cần lại thì hỏi khung (register khi quyền đã có không hiện hộp gì).
 // Trên máy chỉ lưu { id, bat, lan, luc } ở khoá kh_thong_bao (luật xoá ở luuMay.js) — endpoint / keys chỉ trình duyệt giữ. Hàm nhận `w` (cửa sổ) để bài thử tiêm trình duyệt giả.
 import { layKhoaWeb, dangKyThietBi, xoaThietBi, dangCheDoSua } from './api.js';
-import { trongAppIphone } from './iphone.js';
+import { trongAppIphone, khungV2, quyenThongBaoMay, dangKyThongBao } from './iphone.js';
 import { KHOA_THONG_BAO } from './luuMay.js';
 import { nd } from './noiDung/nd.js';
 
@@ -11,13 +13,19 @@ export const NGAY_HOAN_MOI = 7; // "Để sau" → thẻ mời không hiện l�
 export const SO_LAN_MOI = 3; // bấm "Để sau" ngần này lần → thôi mời (chỉ còn công tắc ở Tài khoản)
 const NGAY_MS = 86400000;
 const TEN_MAY_TOI_DA = 40; // hợp đồng v38: ten_may ≤ 40 ký tự
-const KHOA_DANG = /^[A-Za-z0-9_-]{80,100}$/; // khoá VAPID công khai: 65 byte → 87 ký tự base64url
+const KHOA_DANG = /^[A-Za-z0-9_-]{80,100}$/;
+const KHOA_IOS = 'apns'; // layKhoa trong khung v2: "quán bật" (POS đã cài khoá APNs — v38), không có khoá web
+const TEN_MAY_IOS = 'App iPhone';
+const QUYEN_IOS = { cho_phep: 'granted', tu_choi: 'denied' };
+let quyenIos = 'default'; // quyền thông báo của App iPhone, đọc lại ở layKhoa / batNhan (hỏi khung là bất đồng bộ)
+const ghiQuyenIos = (r) => { if (r && !r.loi) quyenIos = QUYEN_IOS[r.quyen] || 'default'; return quyenIos; }; // khoá VAPID công khai: 65 byte → 87 ký tự base64url
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 
 /** Máy nhận được Web Push không (iPhone Safari chưa thêm App ra màn hình chính: không PushManager). */
-export const hoTroDay = (w = globalThis) => !!w.navigator && 'serviceWorker' in w.navigator && 'PushManager' in w && 'Notification' in w && !!w.Notification;
+export const hoTroDay = (w = globalThis) => trongAppIphone() || (!!w.navigator && 'serviceWorker' in w.navigator && 'PushManager' in w && 'Notification' in w && !!w.Notification);
 /** 'default' | 'granted' | 'denied'. */
 export function quyenThongBao(w = globalThis) {
+  if (trongAppIphone()) return quyenIos;
   try { return w.Notification.permission || 'default'; } catch { return 'default'; }
 }
 
@@ -38,7 +46,11 @@ export const dangNhanMay = (w = globalThis) => docLuu().bat && quyenThongBao(w) 
 let hoiKhoa = null, biChan = false;
 /** Khoá VAPID công khai của quán, hoặc '' = quán chưa bật (ẩn mục, không báo lỗi). */
 export function layKhoa() {
-  if (trongAppIphone() || biChan) return Promise.resolve('');
+  if (biChan) return Promise.resolve('');
+  if (trongAppIphone()) {
+    if (!hoiKhoa) hoiKhoa = khungV2().then((v2) => (v2 ? quyenThongBaoMay().then((r) => { ghiQuyenIos(r); return r.loi ? '' : KHOA_IOS; }) : ''), () => '');
+    return hoiKhoa;
+  }
   if (!hoiKhoa) {
     hoiKhoa = layKhoaWeb().then((r) => (r && typeof r.khoa_cong_khai === 'string' && KHOA_DANG.test(r.khoa_cong_khai) ? r.khoa_cong_khai : ''), (e) => {
       if (e.status === 404 || e.status === 400) biChan = true; else hoiKhoa = null;
@@ -92,6 +104,28 @@ async function gui(sub, bat, w) {
   ghiLuu({ bat, ...(r && Number.isInteger(r.id) ? { id: r.id } : {}) });
   guiChuTin(w);
 }
+// App iPhone: POST /thiet-bi { loai: 'apns', token } — token hex nguyên như khung trả (POS tự đổi chữ thường).
+async function guiIos(token, bat) {
+  const r = await dangKyThietBi({ loai: 'apns', token, ten_may: TEN_MAY_IOS, cho_phep: { don_san_sang: bat } });
+  ghiLuu({ bat, ...(r && Number.isInteger(r.id) ? { id: r.id } : {}) });
+}
+/** Mã máy khi quyền ĐÃ có (không hiện hộp) — '' khi không lấy được. */
+async function maIosKhongHoi() {
+  if (!(await khungV2())) return '';
+  if (ghiQuyenIos(await quyenThongBaoMay()) !== 'granted') return '';
+  const r = await dangKyThongBao();
+  return r.token || '';
+}
+async function batNhanIos(khoa) {
+  if (dangCheDoSua() || khoa !== KHOA_IOS) return {};
+  const r = await dangKyThongBao(); // lời gọi ĐẦU của cú chạm: hộp "Cho phép" của iPhone (nếu chưa hỏi)
+  if (r.loi === 'TU_CHOI') { quyenIos = 'denied'; return { quyen: quyenIos, dangNhan: false }; }
+  if (r.loi === 'KHONG_CO_PLUGIN') { biChan = true; return { quanBat: false }; }
+  if (!r.token) return { quyen: quyenIos, dangNhan: false, loi: nd('tb.loi') };
+  quyenIos = 'granted';
+  try { await guiIos(r.token, true); return { quyen: quyenIos, dangNhan: true }; } catch (e) { return { quyen: quyenIos, dangNhan: false, ...theoLoi(e) }; }
+}
+
 // 404 (quán vừa tắt) / 400 → ẩn, không thử lại trong lần mở này; lỗi khác → lời báo, khách bấm lại được.
 function theoLoi(e) {
   if (e && (e.status === 404 || e.status === 400)) { biChan = true; return { quanBat: false }; }
@@ -100,7 +134,8 @@ function theoLoi(e) {
 
 /** Khách chạm "Bật": hỏi quyền → đăng ký đẩy (khoá của quán) → POST cho_phep true. Trả phần trạng thái mới { quyen, dangNhan, loi?, quanBat? }. */
 export async function batNhan(khoa, w = globalThis) {
-  if (trongAppIphone() || dangCheDoSua() || !hoTroDay(w) || !khoa) return {};
+  if (trongAppIphone()) return batNhanIos(khoa);
+  if (dangCheDoSua() || !hoTroDay(w) || !khoa) return {};
   const quyen = await w.Notification.requestPermission();
   if (quyen !== 'granted') return { quyen, dangNhan: false };
   try {
@@ -120,8 +155,13 @@ export async function batNhan(khoa, w = globalThis) {
 
 /** Khách tắt: giữ máy ở POS, chỉ không nhận tin (cho_phep false). */
 export async function tatNhan(w = globalThis) {
-  if (trongAppIphone() || dangCheDoSua()) return {};
+  if (dangCheDoSua()) return {};
   try {
+    if (trongAppIphone()) {
+      const token = await maIosKhongHoi();
+      if (token) await guiIos(token, false); else ghiLuu({ bat: false });
+      return { dangNhan: false };
+    }
     const sub = await laySub(w);
     if (sub) await gui(sub, false, w); else ghiLuu({ bat: false });
     return { dangNhan: false };
@@ -136,7 +176,14 @@ export async function tatNhan(w = globalThis) {
  * khách trước thôi nhận tin trên máy này, và không tự bật tin cho người chưa chọn.
  */
 export async function guiLaiKhiMo(w = globalThis) {
-  if (trongAppIphone() || quyenThongBao(w) !== 'granted') return;
+  if (trongAppIphone()) {
+    // App iPhone: chỉ máy khách đã từng bật (có bản ghi) — quyền thông báo của iPhone dùng chung với nhắc việc, có quyền chưa chắc khách đã chọn nhận tin
+    const l = docLuu();
+    if (l.id === null && !l.bat) return;
+    try { const token = await maIosKhongHoi(); if (token) await guiIos(token, l.bat); } catch (e) { theoLoi(e); }
+    return;
+  }
+  if (quyenThongBao(w) !== 'granted') return;
   try {
     const sub = await laySub(w);
     const l = docLuu();
@@ -149,15 +196,15 @@ export async function guiLaiKhiMo(w = globalThis) {
 
 /** "Đăng xuất": DELETE máy (gọi TRƯỚC khi App xoá token — lời gọi bắt đầu ngay, còn token) + gỡ đăng ký đẩy. Lỗi bỏ qua. */
 export function huyKhiDangXuat(w = globalThis) {
-  if (trongAppIphone()) return;
   const { id } = docLuu();
   if (id !== null) xoaThietBi(id).catch(() => {});
+  if (trongAppIphone()) return; // APNs: POS xoá máy là đủ (khung không có hàm huỷ đăng ký)
   laySub(w).then((s) => s && s.unsubscribe()).catch(() => {});
 }
 
 /** Thẻ mời bật thông báo hiện không. `bay` = giờ POS (ms), `luu` = docLuu(). */
 export function nenMoi({ hoTro, quanBat, quyen, dangNhan, luu, bay }) {
-  return !!hoTro && quanBat === true && quyen === 'default' && !dangNhan && !trongAppIphone()
+  return !!hoTro && quanBat === true && quyen === 'default' && !dangNhan
     && luu.lan < SO_LAN_MOI && (!luu.luc || bay - luu.luc >= NGAY_HOAN_MOI * NGAY_MS);
 }
 /** Khách bấm "Để sau". */
