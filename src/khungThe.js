@@ -16,11 +16,12 @@ export function timKhungThe(d, W, H) {
   const goc = [px(1, 1), px(W - 2, 1), px(1, H - 2), px(W - 2, H - 2)];
   if (goc.some((g) => chenh(g, goc[0]) > NEN_GIONG)) return null;
   const nen = goc[0];
-  const cy = Math.floor(H / 2), cx = Math.floor(W / 2);
-  let x0 = 0; while (x0 < W && chenh(px(x0, cy), nen) <= NGUONG) x0++;
-  let x1 = W - 1; while (x1 > x0 && chenh(px(x1, cy), nen) <= NGUONG) x1--;
-  let y0 = 0; while (y0 < H && chenh(px(cx, y0), nen) <= NGUONG) y0++;
-  let y1 = H - 1; while (y1 > y0 && chenh(px(cx, y1), nen) <= NGUONG) y1--;
+  // Đo theo nhiều hàng / cột rồi lấy mép ngoài cùng: thẻ có vùng sáng gần màu nền (ánh kim giữa thẻ Vàng) không làm hụt mép.
+  const mep = (n, dai, lay) => { let a = 0; while (a < dai && chenh(lay(a), nen) <= NGUONG) a++; let b = dai - 1; while (b > a && chenh(lay(b), nen) <= NGUONG) b--; return [a, b]; };
+  let x0 = W, x1 = -1, y0 = H, y1 = -1;
+  for (const f of [0.3, 0.5, 0.7]) { const y = Math.floor(H * f), [a, b] = mep(y, W, (x) => px(x, y)); if (a < b) { x0 = Math.min(x0, a); x1 = Math.max(x1, b); } }
+  for (const f of [0.2, 0.35, 0.5, 0.65, 0.8]) { const x = Math.floor(W * f), [a, b] = mep(x, H, (y) => px(x, y)); if (a < b) { y0 = Math.min(y0, a); y1 = Math.max(y1, b); } }
+  if (x1 < x0 || y1 < y0) return null;
   const w = x1 - x0 + 1, h = y1 - y0 + 1;
   if (x0 === 0 && y0 === 0 && w === W && h === H) return null; // không có viền nền: ảnh đã đúng khung thẻ
   if (w < W * RONG_MIN || !(h > 0) || w / h < TI_LE_MIN || w / h > TI_LE_MAX) return null;

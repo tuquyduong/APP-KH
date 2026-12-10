@@ -5,8 +5,8 @@
   (thẻ trong ảnh phủ đúng bề ngang khung, nền ra ngoài bị cắt); hook `dungKhungThe` đọc điểm ảnh bằng Image + canvas (không fetch — K1). Ảnh đã đúng khung / đọc không được → cover như cũ.
   `TheHoiVien.jsx`: chỉ thẻ lớn dùng kiểu cắt. Vị trí khung −% GIỮ NGUYÊN (top 6cqw, right 6,4cqw): sau khi phủ kín, tâm hàng logo ≈ 33 px, tâm khung ≈ 35 px trên thẻ 365×230 — khớp mẫu.
 - Không thêm chữ / ảnh / khối cho khách → không có khoá danh mục mới.
-- Kiểm (Chromium, máy chat): thu_KHTHEANH2 24/0 (360 · 390 · 430, ảnh vuông thử `the_vuong.png`) · KHTHEANH1 40/0 · KHTHE1 91/0 · KHUI3b 176/0 · bộ kiểm 125/0 · build xanh.
+- Kiểm (Chromium, máy chat): thu_KHTHEANH2 25/0 (360 · 390 · 430, ảnh vuông thử `the_vuong.png`) · KHTHEANH1 40/0 · KHTHE1 91/0 · KHUI3b 176/0 · bộ kiểm 125/0 · build xanh.
   Code gốc (chưa có khungThe.js): thu_KHTHEANH2 không nạp được hàm → hỏng hết phần A.
 - Ảnh: `so_anh/the_vang_{360,390,430}.png`.
 - Thử tay: Menu › Thẻ thành viên — thẻ Vàng / Kim Cương phủ kín khung (không còn viền kem quanh thẻ), khung −% ngang hàng logo "TỨ QUÝ ĐƯỜNG".
-SỐ CA cong_cu/thu_KHTHEANH2.js: 9
+SỐ CA cong_cu/thu_KHTHEANH2.js: 10

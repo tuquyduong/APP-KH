@@ -39,6 +39,7 @@ const KEM = [247, 240, 229], VANG = [214, 176, 96], XANH = [34, 50, 79];
   k('A2 ảnh đã đúng khung thẻ (không viền nền) → null (cover như cũ)', t(dung(856, 540, VANG, null, VANG), 856, 540) === null);
   k('A2 bốn góc khác màu (không phải nền trơn) → null', (() => { const d = dung(420, 420, KEM, [14, 92, 405, 339], VANG); d[(418 * 420 + 418) * 4] = 0; d[(418 * 420 + 418) * 4 + 1] = 0; return t(d, 420, 420) === null; })());
   k('A2 hình giữa quá nhỏ (< 60% bề ngang) hoặc sai tỉ lệ thẻ (vuông) → null', t(dung(420, 420, KEM, [150, 170, 270, 245], VANG), 420, 420) === null && t(dung(420, 420, KEM, [60, 60, 360, 360], VANG), 420, 420) === null);
+  k('A1b thẻ có dải sáng gần màu nền ở giữa (ánh kim thẻ Vàng thật) → vẫn lấy mép ngoài cùng (y 92)', (() => { const d = dung(420, 420, KEM, [14, 92, 405, 339], VANG); for (let y = 92; y < 100; y++) for (let x = 180; x < 300; x++) { const i = (y * 420 + x) * 4; d[i] = 240; d[i + 1] = 232; d[i + 2] = 215; } return J(t(d, 420, 420)) === J({ x0: 14, y0: 92, w: 392, h: 248 }); })());
   k('A2 dữ liệu hỏng / thiếu → null', t(null, 420, 420) === null && t(new Uint8ClampedArray(10), 420, 420) === null);
   const s = K.kieuKhungThe ? K.kieuKhungThe({ x0: 14, y0: 92, w: 392, h: 248 }, 420) : {};
   k('A3 kieuKhungThe: ảnh rộng 107,143cqw, lệch trái −3,571cqw, lên −23,469cqw (thẻ trong ảnh phủ đúng bề ngang khung)', s.width === '107.143cqw' && s.left === '-3.571cqw' && s.top === '-23.469cqw' && s.height === 'auto' && s.inset === 'auto', J(s));
