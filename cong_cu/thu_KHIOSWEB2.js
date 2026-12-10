@@ -209,7 +209,7 @@ if (require.main === module) (async () => {
 
 // ── POS giả: các cửa mới theo hợp đồng ĐÃ HẸN (XOA-TK-1, DONG-Y-1) + đủ cửa đăng nhập; cửa khác chuyển cho POS giả của thu_KHMUA1b.js kèm tok-A ──
 const CONG_KHAI = ['/hang', '/gio-vang', '/gio-hoat-dong', '/chuong-trinh', '/quang-cao', '/goi-nap', '/menu'];
-const XOA_DU = { success: true, so_du_vi: 70000, qua_chao_mung: { so_tien: 20000, het_han: '2026-12-31T23:59:59' }, diem: 1250, voucher_chua_dung: 2, the: { hang_ten: 'Vàng', het_han: '2027-03-15T23:59:59' },
+const XOA_DU = { success: true, so_du_vi: 70000, qua_chao_mung: { so_tien: 20000, het_han: '2026-12-31T23:59:59' }, diem: 1250, voucher_chua_dung: 2, qua_hien_vat_cho_nhan: 1 /* XOA-TB-1 */, the: { hang_ten: 'Vàng', het_han: '2027-03-15T23:59:59' },
   goi_tra_truoc_con: [{ ten: 'Gói trà 10 ly', con_lai: 3 }], don_dang_lam: 0, chan: null };
 const XOA_RONG = { success: true, so_du_vi: 0, qua_chao_mung: null, diem: 0, voucher_chua_dung: 0, the: null, goi_tra_truoc_con: [], don_dang_lam: 0, chan: null };
 const KHACH = (M) => ({ sdt: SDT, ten: 'Linh', ngay_tao: '2026-10-30T08:00:00', xung_ho: 'chi', dia_chi: null, ngay_sinh: null, qr: 'QR', hang: null, so_du_vi: 0, co_mat_khau: M.coMk,
@@ -539,8 +539,8 @@ async function trinhDuyet(pw) {
       await toXoa(t);
       await doiChu(t, '#xoatk', /Khi xoá, bạn sẽ mất/);
       const li = await t.locator('#xoatk .xtk-mat li').allInnerTexts();
-      k(`B2 [${rong}] khối "Khi xoá, bạn sẽ mất" — đủ dòng có giá trị (ví, quà chào mừng, điểm, voucher, thẻ hạng + hạn, gói còn)`, JSON.stringify(li) === JSON.stringify(['Số dư ví: 70.000đ', 'Quà chào mừng: 20.000đ', 'Điểm tích luỹ: 1.250', 'Voucher chưa dùng: 2', 'Thẻ hạng Vàng (còn hạn đến 15/03/2027)', 'Gói trà 10 ly · còn 3 lượt']), JSON.stringify(li));
-      k(`B2 [${rong}] câu cố định dưới khối: "Đơn và hoá đơn cũ được giữ ở dạng không còn nhận ra bạn. Thao tác này không hoàn tác được."`, (await chu(t, '#xoatk .xtk-cuoi')).trim() === 'Đơn và hoá đơn cũ được giữ ở dạng không còn nhận ra bạn. Thao tác này không hoàn tác được.');
+      k(`B2 [${rong}] khối "Khi xoá, bạn sẽ mất" — đủ dòng có giá trị (ví, quà chào mừng, điểm, voucher, quà đổi điểm chưa nhận — XOA-TB-1, thẻ hạng + hạn, gói còn)`, JSON.stringify(li) === JSON.stringify(['Số dư ví: 70.000đ', 'Quà chào mừng: 20.000đ', 'Điểm tích luỹ: 1.250', 'Voucher chưa dùng: 2', 'Quà đổi điểm chưa nhận: 1', 'Thẻ hạng Vàng (còn hạn đến 15/03/2027)', 'Gói trà 10 ly · còn 3 lượt']), JSON.stringify(li));
+      k(`B2 [${rong}] câu cố định dưới khối (chính sách bản 3 — 8.3: không hoàn lại)`, (await chu(t, '#xoatk .xtk-cuoi')).trim() === 'Số dư và quyền lợi trên không được hoàn lại — bạn nên dùng hết trước khi xoá. Đơn và hoá đơn cũ được giữ ở dạng không còn nhận ra bạn. Thao tác này không hoàn tác được.');
       const o = t.locator('#xoatk label.xtk-hieu input[type=checkbox]'), nut = t.locator('#xoatk .xtk-nut'), mk = t.locator('#xoatk #xtk-mat-khau');
       k(`B4 [${rong}] ô "Tôi hiểu những thứ trên sẽ mất và không lấy lại được" KHÔNG đánh sẵn; có mật khẩu → ô Mật khẩu current-password (không "Gửi mã"); nút đỏ "Xoá tài khoản vĩnh viễn" MỜ`, !(await o.isChecked()) && (await mk.getAttribute('autocomplete')) === 'current-password' && (await mk.getAttribute('type')) === 'password' && (await t.getByText('Gửi mã xác nhận').count()) === 0 && await nut.isDisabled() && /^Xoá tài khoản vĩnh viễn$/.test((await nut.innerText()).trim()), '');
       k(`B4 [${rong}] nút xoá màu đỏ cảnh báo của App, không tràn ngang`, (await kieu(t, '#xoatk .xtk-nut', 'backgroundColor')) === 'rgb(171, 63, 55)' && !(await tranNgang(t)));
