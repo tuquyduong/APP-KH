@@ -392,7 +392,7 @@ export default function App() {
         {dangNhap && trang === 'thongtin' && <HoSo lui={luiVe} />}
         {dangNhap && trang === 'matkhau' && <MatKhauPin lui={luiVe} />}
         {trang === 'hotro' && <HoTro lui={luiVe} moChinhSach={moChinhSach} />}
-        {trang === 'chinhsach' && <ChinhSach lui={luiVe} />}
+        {trang === 'chinhsach' && <ChinhSach lui={luiVe} canDongY={dangNhap && canHoiDongY(khachToi)} />}
         {trang === 'vetqd' && <VeTuQuyDuong lui={luiVe} mo={(t) => di(taoDuongDan(t))} />}
         {dangNhap && trang === 'xoatk' && <XoaTaiKhoan lui={luiVe} moHoTro={() => di(taoDuongDan('hotro'))} xoaXong={xoaXongTK} />}
         {trang === 'caiapp' && <CaiApp vao={() => di(taoDuongDan('trangchu'))} />}

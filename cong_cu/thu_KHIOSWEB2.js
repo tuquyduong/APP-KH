@@ -132,7 +132,7 @@ if (require.main === module) (async () => {
   k('A3 chưa đăng nhập vẫn vào được /chinh-sach-rieng-tu (canDangNhap = false)', L.canDangNhap('chinhsach', false) === false && L.canDangNhap('chinhsach', false, 'MA') === false);
   const r2 = DUONG.docDuongDan('/taikhoan/xoa');
   k('B1 /taikhoan/xoa: trang xoatk, tab taikhoan, CẦN đăng nhập, nút lùi về /taikhoan', r2.trang === 'xoatk' && r2.canDN === true && r2.tab === 'taikhoan' && r2.cha === '/taikhoan' && L.canDangNhap('xoatk', false) === true, JSON.stringify(r2));
-  k('A4 ChinhSach.jsx: đầu màn DauManCon + nút lùi (luiVe) như các màn khác; App.jsx gắn tuyến, KHÔNG che /chinh-sach-rieng-tu bằng ManDongY', /<DauManCon tieuDe=\{nd\('csrt\.tieuDe'\)\} lui=\{lui\}/.test(doc('src/pages/ChinhSach.jsx')) && /trang === 'chinhsach' && <ChinhSach lui=\{luiVe\} \/>/.test(doc('src/App.jsx')) && /canHoiDongY\(khachToi\) && trang !== 'chinhsach' && !coVe\(\)/.test(doc('src/App.jsx')));
+  k('A4 ChinhSach.jsx: đầu màn DauManCon + nút lùi (luiVe) như các màn khác; App.jsx gắn tuyến, KHÔNG che /chinh-sach-rieng-tu bằng ManDongY', /<DauManCon tieuDe=\{nd\('csrt\.tieuDe'\)\} lui=\{lui\}/.test(doc('src/pages/ChinhSach.jsx')) && /trang === 'chinhsach' && <ChinhSach lui=\{luiVe\} canDongY=\{dangNhap && canHoiDongY\(khachToi\)\} \/>/.test(doc('src/App.jsx')) && /canHoiDongY\(khachToi\) && trang !== 'chinhsach' && !coVe\(\)/.test(doc('src/App.jsx')));
   const tk = doc('src/pages/TaiKhoan.jsx'), ht = doc('src/pages/HoTro.jsx');
   k('A4 Tài khoản: dòng "Về Tứ Quý Đường & chính sách" (KH-PHAP-LY-1 — chứa Chính sách riêng tư) LUÔN hiện (không nằm trong coLienHe), đặt sau dòng Hỗ trợ; Hỗ trợ có dòng cuối Chính sách riêng tư', /coLienHe\(LIEN_HE\) && <DongMenu[^\n]*\n\s*<DongMenu bieuTuong="name" ten="ve\.tieuDe"[^\n]*chon=\{moVe\}/.test(tk) && /bam\(moChinhSach\)/.test(ht) && /csrt\.dongHoTro/.test(ht));
   k('B1 Tài khoản: chữ "Xoá tài khoản" ngay dưới Đăng xuất, công tắc hien.xoaTK mặc định BẬT', /tk\.dangXuat" as="div" className="acc-out"[^\n]*\n\s*\{ndHien\('hien\.xoaTK'\) && <Chu k="xtk\.lien"/.test(tk) && (IDX.DANH_MUC.find((m) => m.khoa === 'hien.xoaTK') || {}).macDinh === true);
@@ -189,7 +189,7 @@ if (require.main === module) (async () => {
   const css = doc('src/giaoDien/chinh_sach.css');
   const chon = [...css.matchAll(/([^{}]+)\{/g)].map((m) => m[1].trim()).filter((s) => !s.startsWith('@'));
   k('D4 chinh_sach.css: mọi bộ chọn có lớp tiền tố csrt- / xtk- / dy- (hoặc nằm gọn trong .support-row của màn Hỗ trợ); KHÔNG cs- của Chế độ sửa; nhập từ component', chon.length > 0 && chon.every((s) => s.split(',').every((p) => /\.(csrt|xtk|dy)-|^\.support-row /.test(p.trim()))) && !/\.cs-/.test(css) && ['pages/ChinhSach.jsx', 'pages/XoaTaiKhoan.jsx', 'components/ManDongY.jsx', 'pages/HoTro.jsx', 'pages/DangNhap.jsx'].every((f) => /giaoDien\/chinh_sach\.css/.test(docTho(`src/${f}`))), chon.filter((s) => !/\.(csrt|xtk|dy)-|^\.support-row /.test(s)).join(' | '));
-  k('D4 kiểu văn bản pháp lý: thân 15px · dòng 1,65 · đậm 600 · căn đều · ngày hiệu lực căn phải · phu căn giữa nghiêng · h1 căn giữa · mo thụt đầu dòng', /\.csrt-van\{[^}]*font-size:15px; line-height:1\.65; font-weight:600/.test(css) && /\.csrt-p, \.csrt-mo\{[^}]*text-align:justify/.test(css) && /\.csrt-hieuLuc\{[^}]*text-align:right/.test(css) && /\.csrt-phu\{[^}]*text-align:center; font-style:italic/.test(css) && /\.csrt-h1\{[^}]*text-align:center/.test(css) && /\.csrt-mo\{[^}]*text-indent/.test(css) && /\.csrt-van\{[^}]*max-width:70ch/.test(css) && !/font-family/.test(css));
+  k('D4 kiểu trình bày theo khuôn App (chủ quán 10.12): thân 14,5px · dòng 1,62 · đậm 500 · canh trái · thẻ trắng bo góc · ô số Điều · ngày hiệu lực canh giữa · h1 canh giữa · KHÔNG giãn đều / thụt dòng', /\.csrt-van\{[^}]*font-size:14\.5px; line-height:1\.62; font-weight:500/.test(css) && /\.csrt-p, \.csrt-mo\{[^}]*text-align:left/.test(css) && /\.csrt-hieuLuc\{[^}]*text-align:center/.test(css) && /\.csrt-dau\{[^}]*text-align:center/.test(css) && /\.csrt-the\{[^}]*border-radius:16px/.test(css) && /\.csrt-so\{/.test(css) && !/text-align:justify|text-indent/.test(css.slice(css.indexOf('.csrt-van'), css.indexOf('.csrt-bang'))) && /\.csrt-van\{[^}]*max-width:70ch/.test(css));
   const nguonCam = TEP.map(docTho).join('\n');
   k('Cấm: không console.log, không ghi kho máy (setItem) ở các tệp mới, không lưu mật khẩu / mã', !/console\.log/.test(nguonCam) && !/setItem/.test(['src/chinhSach.js', 'src/pages/ChinhSach.jsx', 'src/pages/XoaTaiKhoan.jsx', 'src/components/ManDongY.jsx'].map(docTho).join('\n')));
   k('Cấm: việc này KHÔNG thêm apple-app-site-association (tệp ở .well-known là của KH-AASA-1, đi cùng bài thu_KHAASA1); src/luuMay.js không mang gì của việc này (KH-IOS-WEB-3)', !fs.existsSync(path.join(GOC, 'public/apple-app-site-association')) && (!fs.existsSync(path.join(GOC, 'public/.well-known/apple-app-site-association')) || fs.existsSync(path.join(GOC, 'cong_cu/thu_KHAASA1.js'))) && !/dong_?y|xoaTaiKhoan|chinhSach/i.test(docTho('src/luuMay.js')));
@@ -379,12 +379,16 @@ async function trinhDuyet(pw) {
       await mo(t, '/chinh-sach-rieng-tu');
       await t.waitForSelector('#chinhsach .csrt-van');
       k(`A3 [${rong}] chưa đăng nhập mở thẳng được /chinh-sach-rieng-tu, đủ 12 tiêu đề Điều, 24 gạch đầu dòng, không đòi đăng nhập`, url(t) === '/chinh-sach-rieng-tu' && (await dem(t, '#chinhsach h2')) === 12 && (await dem(t, '#chinhsach .csrt-li')) === 24, url(t));
-      k(`A3 [${rong}] chữ của App (cùng họ chữ với màn khác), thân 15px, dòng ~1,65, đậm 600`, (await kieu(t, '#chinhsach .csrt-p', 'fontFamily')) === (await kieu(t, '#chinhsach .topbar h1', 'fontFamily')) && (await kieu(t, '#chinhsach .csrt-p', 'fontSize')) === '15px' && Math.abs(parseFloat(await kieu(t, '#chinhsach .csrt-p', 'lineHeight')) / 15 - 1.65) < 0.02 && +(await kieu(t, '#chinhsach .csrt-p', 'fontWeight')) === 600);
-      k(`A3 [${rong}] đoạn căn đều hai bên, đoạn mở đầu thụt đầu dòng, mục con "–" thụt vào`, (await kieu(t, '#chinhsach .csrt-p', 'textAlign')) === 'justify' && (await kieu(t, '#chinhsach .csrt-mo', 'textAlign')) === 'justify' && parseFloat(await kieu(t, '#chinhsach .csrt-mo', 'textIndent')) > 10 && parseFloat(await kieu(t, '#chinhsach .csrt-li', 'paddingLeft')) > 10);
-      k(`A3 [${rong}] h1 căn giữa đậm hồng; phu căn giữa nghiêng + đường kẻ; ngày hiệu lực căn phải đậm nghiêng; h2 đậm hồng`, (await kieu(t, '#chinhsach .csrt-h1', 'textAlign')) === 'center' && +(await kieu(t, '#chinhsach .csrt-h1', 'fontWeight')) >= 700
-        && (await kieu(t, '#chinhsach .csrt-phu', 'textAlign')) === 'center' && (await kieu(t, '#chinhsach .csrt-phu', 'fontStyle')) === 'italic' && parseFloat(await kieu(t, '#chinhsach .csrt-phu', 'borderBottomWidth')) >= 1
-        && (await kieu(t, '#chinhsach .csrt-hieuLuc', 'textAlign')) === 'right' && (await kieu(t, '#chinhsach .csrt-hieuLuc', 'fontStyle')) === 'italic' && +(await kieu(t, '#chinhsach .csrt-hieuLuc', 'fontWeight')) >= 700
+      k(`A3 [${rong}] chữ của App (cùng họ chữ với màn khác), thân 14,5px, dòng ~1,6, đậm 500 (chủ quán 10.12: trình bày lại cho đẹp)`, (await kieu(t, '#chinhsach .csrt-p', 'fontFamily')) === (await kieu(t, '#chinhsach .topbar h1', 'fontFamily')) && parseFloat(await kieu(t, '#chinhsach .csrt-p', 'fontSize')) === 14.5 && +(await kieu(t, '#chinhsach .csrt-p', 'fontWeight')) === 500);
+      k(`A3 [${rong}] chữ canh TRÁI (không giãn đều hai bên), không thụt đầu dòng`, (await kieu(t, '#chinhsach .csrt-p', 'textAlign')) === 'left' && (await kieu(t, '#chinhsach .csrt-mo', 'textAlign')) === 'left' && (await kieu(t, '#chinhsach .csrt-li', 'textAlign')) === 'left' && parseFloat(await kieu(t, '#chinhsach .csrt-mo', 'textIndent')) === 0);
+      k(`A3 [${rong}] thẻ đầu (h1 + dòng phụ) canh giữa; mỗi Điều một thẻ trắng bo góc (12 thẻ), số Điều trong ô tròn`, (await dem(t, '#chinhsach .csrt-dau .csrt-h1')) === 1 && (await kieu(t, '#chinhsach .csrt-h1', 'textAlign')) === 'center'
+        && (await dem(t, '#chinhsach section.csrt-dieu')) === 12 && parseFloat(await kieu(t, '#chinhsach .csrt-dieu', 'borderTopLeftRadius')) >= 12
+        && (await t.locator('#chinhsach .csrt-dieu .csrt-so').allInnerTexts()).join(',') === '1,2,3,4,5,6,7,8,9,10,11,12'
         && (await kieu(t, '#chinhsach .csrt-h2', 'color')) === (await kieu(t, '#chinhsach .csrt-h1', 'color')) && +(await kieu(t, '#chinhsach .csrt-h2', 'fontWeight')) >= 700);
+      k(`A3 [${rong}] tên Điều không lặp chữ số (ô tròn đã có): h2 thứ nhất = "1" + tên`, /^1\s*Bên kiểm soát/.test((await t.locator('#chinhsach .csrt-h2').first().innerText()).trim()));
+      k(`A3 [${rong}] ngày hiệu lực canh giữa, nằm SAU thẻ Điều cuối; chưa đăng nhập → KHÔNG có khối đồng ý`, (await kieu(t, '#chinhsach .csrt-hieuLuc', 'textAlign')) === 'center'
+        && await t.evaluate(() => { const d = [...document.querySelectorAll('#chinhsach .csrt-dieu')].pop(); const h = document.querySelector('#chinhsach .csrt-hieuLuc'); return !!(d && h && (d.compareDocumentPosition(h) & 4)); })
+        && (await dem(t, '#chinhsach .csrt-dy')) === 0);
       k(`A3 [${rong}] nghiêng thật: "(sau đây gọi là" nằm trong <em>, "Tứ Quý Đường" đậm trong <em>`, (await dem(t, '#chinhsach .csrt-mo em')) >= 3 && (await dem(t, '#chinhsach .csrt-mo em strong, #chinhsach .csrt-mo strong em')) >= 2);
       k(`A3 [${rong}] dòng không quá ~70 ký tự trên màn rộng; không tràn ngang`, !(await tranNgang(t)) && (rong < 768 || (await t.locator('#chinhsach .csrt-van').evaluate((e) => e.getBoundingClientRect().width)) <= 70 * 16));
       await chup(t, `chinh-sach_${rong}`);
@@ -392,6 +396,27 @@ async function trinhDuyet(pw) {
       k('A3 mở thẳng → nút lùi về Trang chủ', await (async () => { await t.locator('#chinhsach .back-btn').click(); return doi(t, async () => url(t) === '/trangchu'); })(), url(t));
     });
   }
+  // ── Chủ quán 10.12 16:54: cuối trang Chính sách có nút Đồng ý khi khách đăng nhập mà CHƯA đồng ý; đã đồng ý thì không ──
+  them('chinh-sach-dong-y-cuoi-trang', { rong: 390 }, { dongY: null }, async ({ t, M }) => {
+    await mo(t, '/chinh-sach-rieng-tu');
+    await t.waitForSelector('#chinhsach .csrt-van');
+    const nut = t.locator('#chinhsach .csrt-dy .checkout-btn');
+    k('CS-DY khách chưa đồng ý (dong_y_phien_ban null) mở trang Chính sách → cuối trang có khối đồng ý + nút "Tôi đồng ý", sau ngày hiệu lực; màn che KHÔNG phủ trang này', await doi(t, async () => (await nut.count()) === 1) && (await nut.innerText()).trim() === 'Tôi đồng ý' && (await dem(t, '.dy-man')) === 0
+      && await t.evaluate(() => { const h = document.querySelector('#chinhsach .csrt-hieuLuc'); const d = document.querySelector('#chinhsach .csrt-dy'); return !!(h && d && (h.compareDocumentPosition(d) & 4)); }));
+    k('CS-DY khối đồng ý có data-nd sửa được ở /admin', (await dem(t, '#chinhsach .csrt-dy [data-nd="csrt.dy.chu"]')) === 1 && (await dem(t, '#chinhsach .csrt-dy [data-nd="csrt.dy.nut"]')) === 1);
+    await nut.scrollIntoViewIfNeeded(); await chup(t, 'chinh-sach-dong-y_390');
+    await nut.click();
+    await doi(t, async () => goiCua(M, '/toi/dong-y').length >= 1);
+    const g = goiCua(M, '/toi/dong-y')[0];
+    k('CS-DY bấm → POST /toi/dong-y { phien_ban: <bản hiện tại, số> } một lần', !!g && typeof g.than.phien_ban === 'number' && g.than.phien_ban >= 1 && goiCua(M, '/toi/dong-y').length === 1);
+    k('CS-DY đồng ý xong → khối biến mất, vẫn ở trang Chính sách', await doi(t, async () => (await dem(t, '#chinhsach .csrt-dy')) === 0) && url(t) === '/chinh-sach-rieng-tu');
+  });
+  them('chinh-sach-da-dong-y-khong-hoi', {}, { dongY: 1 }, async ({ t }) => {
+    await mo(t, '/chinh-sach-rieng-tu');
+    await t.waitForSelector('#chinhsach .csrt-van');
+    await t.waitForTimeout(400);
+    k('CS-DY khách đã đồng ý bản hiện tại → KHÔNG có khối đồng ý', (await dem(t, '#chinhsach .csrt-dy')) === 0);
+  });
   them('lien-ket-tai-khoan', {}, {}, async ({ t }) => {
     await mo(t, '/taikhoan');
     await t.waitForSelector('#account .acc-it');

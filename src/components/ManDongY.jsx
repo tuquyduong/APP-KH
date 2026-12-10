@@ -10,10 +10,10 @@ import '../giaoDien/chinh_sach.css';
 
 // Màn che toàn trang cho khách cũ / khách quầy tạo hộ chưa đồng ý bản chính sách hiện tại (KH-IOS-WEB-2 C3–C5). App.jsx quyết định HIỆN bằng `canHoiDongY(khach)`.
 // "Đồng ý và tiếp tục" → POST /toi/dong-y → ghi số đã đồng ý vào bản /toi đang nhớ (màn tự đóng, không tải lại App). "Để sau" → `deSau` (App đăng xuất, về Menu).
-export default function ManDongY({ deSau }) {
+/** "Đồng ý" bản chính sách hiện tại — dùng chung cho màn che này và khối cuối trang Chính sách (chủ quán 10.12). */
+export function dungDongY() {
   const [dang, datDang] = useState(false);
   const [loi, datLoi] = useState('');
-  const [doc, datDoc] = useState(false);
   const ban = useRef(false); // cờ đồng bộ: bấm đúp không gửi hai lần
   const dongY = async () => {
     if (ban.current) return;
@@ -24,6 +24,12 @@ export default function ManDongY({ deSau }) {
       cuaToi.layMoi(); // bỏ lệnh GET /toi đang bay từ TRƯỚC lệnh ghi (bản cũ còn `null` sẽ đè số vừa gộp → màn che hiện lại)
     } catch (e) { datLoi(e.message); } finally { ban.current = false; datDang(false); }
   };
+  return { dang, loi, dongY };
+}
+
+export default function ManDongY({ deSau }) {
+  const { dang, loi, dongY } = dungDongY();
+  const [doc, datDoc] = useState(false);
   return (
     <div className="dy-man" role="dialog" aria-modal="true" aria-labelledby="dy-tieu">
       <Chu k="dy.tieuDe" as="h1" id="dy-tieu" />

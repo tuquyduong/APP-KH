@@ -13,6 +13,8 @@ const kX = khoaCua('Xoá tài khoản'), kY = khoaCua('Đồng ý chính sách')
 export const CHINH_SACH = [
   // ── Chính sách riêng tư (trang + lối vào) ──
   cC('csrt.tieuDe', 'Chính sách riêng tư: tên màn (và tiêu đề bảng nổi ở màn đăng ký, màn đồng ý)', 'Chính sách riêng tư'),
+  cC('csrt.dy.chu', 'Chính sách riêng tư: câu ở cuối trang khi khách đã đăng nhập mà chưa đồng ý bản này', 'Bạn chưa đồng ý bản Chính sách này. Đọc xong, bấm Đồng ý để tiếp tục đặt món, dùng ví và tích điểm.'),
+  cC('csrt.dy.nut', 'Chính sách riêng tư: nút đồng ý ở cuối trang', 'Tôi đồng ý'),
   chuCua('Hỗ trợ')('csrt.dongHoTro', 'Hỗ trợ: dòng Chính sách riêng tư (cuối màn)', 'Chính sách riêng tư'), // nhóm 'Hỗ trợ' để /admin › Chữ của màn Hỗ trợ có dòng này (manNhom.js)
 
   // ── Xoá tài khoản ──

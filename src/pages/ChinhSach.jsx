@@ -1,6 +1,9 @@
 import { Fragment } from 'react';
 import { chinhSachHienTai, khoiChinhSach } from '../chinhSach.js';
-import { nd } from '../noiDung/nd.js';
+import { nd, ndDau } from '../noiDung/nd.js';
+import Chu from '../components/Chu.jsx';
+import { Ico } from '../components/BieuTuong.jsx';
+import { dungDongY } from '../components/ManDongY.jsx';
 import Man, { DauManCon } from '../components/Man.jsx';
 import BangNoi from '../components/BangNoi.jsx';
 import '../giaoDien/chinh_sach.css';
@@ -23,27 +26,66 @@ export function BangChinhSach({ dong }) {
   return <BangNoi tieuDe={nd('csrt.tieuDe')} dong={dong}><div className="csrt-bang"><VanBan /></div></BangNoi>;
 }
 
+const Khoi = ({ k }) => {
+  const The = THE[k.loai] || 'p';
+  return <The className={`csrt-${k.loai}`}>{k.dong.map((d, j) => <Fragment key={j}>{j > 0 && <br />}<Dong doan={d} /></Fragment>)}</The>;
+};
+// Tiêu đề "<chữ> <số>. <tên>" → ô số tròn + tên (chủ quán 10.12: trình bày cho đẹp, hợp App). Không khớp mẫu → giữ nguyên dòng.
+function TieuDeDieu({ k }) {
+  const chu = k.dong[0].map((d) => d.chu).join('');
+  const m = /^\S+\s+(\d+)\.\s+(.+)$/.exec(chu);
+  if (!m) return <Khoi k={k} />;
+  return <h2 className="csrt-h2"><span className="csrt-so">{m[1]}</span><span>{m[2]}</span></h2>;
+}
+
+/** Chia khối thành: đầu (h1 + dòng phụ) · lời mở · từng Điều (h2 + các khối tới h2 sau) · dòng hiệu lực. */
+function chiaPhan(khoi) {
+  const dau = [], mo = [], dieu = [], cuoi = [];
+  for (const k of khoi) {
+    if (k.loai === 'h1' || k.loai === 'phu') dau.push(k);
+    else if (k.loai === 'hieuLuc') cuoi.push(k);
+    else if (k.loai === 'h2') dieu.push({ tieuDe: k, than: [] });
+    else if (dieu.length) dieu[dieu.length - 1].than.push(k);
+    else mo.push(k);
+  }
+  return { dau, mo, dieu, cuoi };
+}
+
 export function VanBan() {
-  const khoi = khoiChinhSach(chinhSachHienTai());
+  const { dau, mo, dieu, cuoi } = chiaPhan(khoiChinhSach(chinhSachHienTai()));
   return (
     <div className="csrt-van">
-      {khoi.map((k, i) => {
-        const The = THE[k.loai] || 'p';
-        return (
-          <The key={i} className={`csrt-${k.loai}`}>
-            {k.dong.map((d, j) => <Fragment key={j}>{j > 0 && <br />}<Dong doan={d} /></Fragment>)}
-          </The>
-        );
-      })}
+      {dau.length > 0 && <div className="csrt-the csrt-dau">{dau.map((k, i) => <Khoi key={i} k={k} />)}</div>}
+      {mo.map((k, i) => <Khoi key={i} k={k} />)}
+      {dieu.map((d, i) => (
+        <section key={i} className="csrt-the csrt-dieu">
+          <TieuDeDieu k={d.tieuDe} />
+          {d.than.map((k, j) => <Khoi key={j} k={k} />)}
+        </section>
+      ))}
+      {cuoi.map((k, i) => <Khoi key={i} k={k} />)}
     </div>
   );
 }
 
-export default function ChinhSach({ lui }) {
+/** Cuối trang: khách ĐÃ đăng nhập mà chưa đồng ý bản hiện tại → nút Đồng ý ngay tại đây (chủ quán 10.12). Đã đồng ý / chưa đăng nhập → không hiện. */
+function KhoiDongY() {
+  const { dang, loi, dongY } = dungDongY();
+  return (
+    <div className="csrt-the csrt-dy">
+      <Chu k="csrt.dy.chu" as="p" />
+      <button type="button" className="checkout-btn giua" disabled={dang} onClick={dongY} {...ndDau('csrt.dy.nut')}>{nd('csrt.dy.nut')}</button>
+      {loi && <div className="nt-state dy-loi" role="alert"><Ico ten="warning" s={16} /><div {...ndDau('dy.loi')}>{loi}</div></div>}
+    </div>
+  );
+}
+
+export default function ChinhSach({ lui, canDongY }) {
   return (
     <Man id="chinhsach">
       <DauManCon tieuDe={nd('csrt.tieuDe')} lui={lui} />
       <VanBan />
+      {canDongY && <KhoiDongY />}
     </Man>
   );
 }
