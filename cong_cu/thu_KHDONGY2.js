@@ -210,8 +210,8 @@ const CAU_POS = 'Để tiếp tục, bạn cần đọc và đồng ý Chính s�
     && /\{dangNhap && !hoiDY && canHoiDongY\(khachToi\)/.test(app));
   k('N3 App.jsx: dọn phiên (đăng xuất / 401) → traLoiDongY(false) — lượt đang chờ dừng, không gửi lại', /const donPhien = \(\) => \{ traLoiDongY\(false\)/.test(app));
   const mdy = boCT(docTho('src/components/ManDongY.jsx'));
-  k('N4 ManDongY: câu POS trên cùng (role=alert, data-nd dy.pos / loi.CHUA_DONG_Y), lớp dy-tren, dungDongY(khiDongY) gọi khiXong sau gopToi',
-    /loiPos && <div className="nt-state dy-cau" role="alert">/.test(mdy) && /ndDau\('dy\.pos'\)/.test(mdy) && /'loi\.CHUA_DONG_Y'/.test(mdy) && /dy-tren/.test(mdy)
+  k('N4 ManDongY: câu POS trên cùng (role=alert, data-nd dy.pos / mục lời dự phòng — N11), lớp dy-tren, dungDongY(khiDongY) gọi khiXong sau gopToi',
+    /loiPos && <div className="nt-state dy-cau" role="alert">/.test(mdy) && /'dy\.pos'/.test(mdy) && /dy-tren/.test(mdy)
     && /gopToi\(cuaToi[\s\S]*?cuaToi\.layMoi\(\);\s*baoDaDongY\(\);\s*if \(khiXong\) khiXong\(\);/.test(mdy));
   const css = boCT(docTho('src/giaoDien/chinh_sach.css'));
   const zTren = Number((/\.dy-man\.dy-tren\{ z-index:(\d+);/.exec(css) || [])[1]);
@@ -231,8 +231,11 @@ const CAU_POS = 'Để tiếp tục, bạn cần đọc và đồng ý Chính s�
     && /if \(MA_PIN\.includes\(e\.code\)\) \{ if \(!cu && conChuaRo\(docGuiDo\(\), ghi\.khoa_gui\)\) ghiGuiDo\(null\); throw e; \}/.test(tt));
   k('N10 v50 "Luật 4xx": gửi lại đúng đơn cũ (cu) gặp CHUA_DONG_Y mà khách "Để sau" → GIỮ bản ghi (đơn cũ có thể đã có)', /if \(cu && e\.code === 'CHUA_DONG_Y'\) \{ datMoPin\(null\); datThongBao\(e\.message\); return; \}/.test(tt)
     && tt.indexOf("cu && e.code === 'CHUA_DONG_Y'") < tt.indexOf('if (conChuaRo(docGuiDo(), ghi.khoa_gui)) ghiGuiDo(null);'));
-  k('N11 câu trên màn đồng ý gắn đúng khoá theo thứ tự loiTheoCode (loiQuay.CHUA_DONG_Y gõ đè → dy.pos → loi.CHUA_DONG_Y / _DK)',
-    /if \(nd\('loiQuay\.CHUA_DONG_Y'\)\.trim\(\)\) return ndDau\('loiQuay\.CHUA_DONG_Y'\);/.test(mdy) && /return ndDau\(BAT_DIEU_KIEN \? 'loi\.CHUA_DONG_Y_DK' : 'loi\.CHUA_DONG_Y'\);/.test(mdy));
+  const DD = await nap('src/dinhDang.js');
+  const kl = DD.khoaLoiTheoCode ? [DD.khoaLoiTheoCode('CHUA_DONG_Y', CAU_POS), DD.khoaLoiTheoCode('CHUA_DONG_Y', ''), DD.khoaLoiTheoCode('CHUA_DONG_Y', undefined)] : null;
+  k('N11 câu trên màn đồng ý gắn khoá theo dinhDang.khoaLoiTheoCode (CÙNG thứ tự loiTheoCode): lời POS → null (dy.pos 🔒); không lời → loi.CHUA_DONG_Y; loiTheoCode không đổi kết quả',
+    /const dauCauPos = \(e\) => ndDau\(khoaLoiTheoCode\(e && e\.code, e && e\.duLieu && e\.duLieu\.error\) \|\| 'dy\.pos'\);/.test(mdy) && !!kl && kl[0] === null && /^loi\.CHUA_DONG_Y(_DK)?$/.test(kl[1]) && kl[1] === kl[2]
+    && DD.loiTheoCode('CHUA_DONG_Y', CAU_POS) === CAU_POS && DD.loiTheoCode('CHUA_DONG_Y', '') === DD.loiTheoCode('CHUA_DONG_Y') && !!DD.loiTheoCode('CHUA_DONG_Y', '') && DD.loiTheoCode('X_LA', 'Lời lạ') === 'Lời lạ', J(kl));
   const ctp = await nap('src/kiemKhop/canTuPos.js');
   const dongCtp = ctp.CAN_TU_POS ? ctp.CAN_TU_POS.find((d) => d.ma === 'dong_y_bat_buoc') : null;
   k('N12 canTuPos: dòng dong_y_bat_buoc (DONG-Y-2, co: true)', !!dongCtp && dongCtp.co === true && dongCtp.viec_pos === 'DONG-Y-2', ctp.loiNap || J(dongCtp));

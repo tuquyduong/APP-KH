@@ -4,6 +4,7 @@ import { cuaToi, gopToi } from '../duLieuKhach.js';
 import { PHIEN_BAN_CHINH_SACH, BAT_DIEU_KIEN } from '../chinhSach.js';
 import { baoDaDongY } from '../hoiDongY.js';
 import { nd, ndDau } from '../noiDung/nd.js';
+import { khoaLoiTheoCode } from '../dinhDang.js';
 import Chu from './Chu.jsx';
 import { Ico } from './BieuTuong.jsx';
 import { BangChinhSach } from '../pages/ChinhSach.jsx';
@@ -33,13 +34,9 @@ export function dungDongY(khiXong) {
   return { dang, loi, dongY };
 }
 
-/** Khoá danh mục của câu đang hiện — CÙNG thứ tự dinhDang.loiTheoCode: chủ quán gõ đè ở loiQuay.CHUA_DONG_Y → mục đó; POS gửi lời (v50: "Để tiếp tục, bạn cần đọc và
- *  đồng ý Chính sách của quán") → 🔒 dy.pos; không gửi → chữ dự phòng loi.CHUA_DONG_Y (bật Điều kiện GD chung: loi.CHUA_DONG_Y_DK). */
-const dauCauPos = (e) => {
-  if (nd('loiQuay.CHUA_DONG_Y').trim()) return ndDau('loiQuay.CHUA_DONG_Y');
-  if (e && e.duLieu && typeof e.duLieu.error === 'string' && e.duLieu.error.trim()) return ndDau('dy.pos');
-  return ndDau(BAT_DIEU_KIEN ? 'loi.CHUA_DONG_Y_DK' : 'loi.CHUA_DONG_Y');
-};
+/** Khoá danh mục của câu đang hiện — dinhDang.khoaLoiTheoCode (CÙNG thứ tự loiTheoCode): chủ quán gõ đè ô Báo lỗi từ quầy → mục đó; POS gửi lời (v50: "Để tiếp tục, bạn cần
+ *  đọc và đồng ý Chính sách của quán") → 🔒 dy.pos; không gửi → chữ dự phòng loi.CHUA_DONG_Y (bật Điều kiện GD chung: loi.CHUA_DONG_Y_DK). */
+const dauCauPos = (e) => ndDau(khoaLoiTheoCode(e && e.code, e && e.duLieu && e.duLieu.error) || 'dy.pos');
 
 export default function ManDongY({ deSau, loiPos = null, khiDongY }) {
   const { dang, loi, dongY } = dungDongY(khiDongY);

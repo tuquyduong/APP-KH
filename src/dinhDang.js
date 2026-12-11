@@ -43,12 +43,17 @@ const LOI_DU_PHONG = ['MANG_LOI', 'KH_CHUA_CAU_HINH', 'KH_TOKEN_SAI', 'LOI_MAY_C
  * (3) `error` của POS có chữ → nguyên `error`; (4) mã trong LOI_DU_PHONG → `loi.<code>`; (5) `loi.chung`. Mã không có ô (mã lạ, mã App tự xử lý) bỏ qua (2).
  */
 export function loiTheoCode(code, error) {
-  if (!code) return nd('loi.LOI_MAY_CHU');
-  const chuQuan = MA_LOI_QUAY.has(code) ? nd(`loiQuay.${code}`).trim() : '';
-  if (chuQuan) return chuQuan;
-  if (typeof error === 'string' && error.trim()) return error;
-  if (!LOI_DU_PHONG.includes(code)) return nd('loi.chung');
-  return nd(BAT_DIEU_KIEN && LOI_KHI_BAT_DK[code] ? LOI_KHI_BAT_DK[code] : `loi.${code}`);
+  const khoa = khoaLoiTheoCode(code, error);
+  if (!khoa) return error;
+  return khoa.startsWith('loiQuay.') ? nd(khoa).trim() : nd(khoa);
+}
+/** Khoá danh mục của câu `loiTheoCode` chọn (cùng thứ tự) — để màn gắn `data-nd` đúng mục sửa được; `null` = câu là lời của POS (`error`) nguyên văn. */
+export function khoaLoiTheoCode(code, error) {
+  if (!code) return 'loi.LOI_MAY_CHU';
+  if (MA_LOI_QUAY.has(code) && nd(`loiQuay.${code}`).trim()) return `loiQuay.${code}`;
+  if (typeof error === 'string' && error.trim()) return null;
+  if (!LOI_DU_PHONG.includes(code)) return 'loi.chung';
+  return BAT_DIEU_KIEN && LOI_KHI_BAT_DK[code] ? LOI_KHI_BAT_DK[code] : `loi.${code}`;
 }
 /** Khi bật Điều kiện giao dịch chung (KH-DKGD, cách A — đồng ý chung số phiên bản): lời dự phòng nói cả hai văn bản. */
 const LOI_KHI_BAT_DK = { CHUA_DONG_Y: 'loi.CHUA_DONG_Y_DK' };
