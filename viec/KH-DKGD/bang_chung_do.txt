@@ -1,6 +1,13 @@
-Gốc: main b5f3f22 (src gốc, bài thử chép vào — git stash). Nhánh: viec/KH-DKGD.
-thu_KHDKGD.js trên gốc: KHONG_TRINH_DUYET=1 1 đạt · 20 hỏng (chỉ A9 đoạn 2.6 xanh — chat chính đã chép lên main) · Chromium 14 đạt · 29 hỏng (không có trang, không tuyến, không tệp)
-thu_KHDKGD.js trên nhánh: KHONG_TRINH_DUYET=1 21 đạt · 0 hỏng · Chromium 70 đạt · 0 hỏng
-thu_KHSUATONG3.js trên gốc (bản bài đã sửa): KHONG_TRINH_DUYET=1 17 đạt · 1 hỏng (K5 "Đi tới màn" thiếu /dieu-kien-giao-dich) · trên nhánh 18 đạt · 0 hỏng · Chromium 31 đạt · 0 hỏng
-SỐ CA cong_cu/thu_KHDKGD.js: 21
+Gốc: main 8024cfa (sau rebase; lần đầu b5f3f22). Bài của nhánh chép vào bản gốc (git checkout --detach 8024cfa), chạy KHONG_TRINH_DUYET=1.
+thu_KHDKGD.js trên gốc 8024cfa: 1 đạt · 22 hỏng (chỉ A9 đoạn 2.6 xanh — đã có trên main) · trên nhánh 23 đạt · 0 hỏng · Chromium 103 đạt · 0 hỏng
+  (lần đầu, gốc b5f3f22: Chromium 14 đạt · 29 hỏng). Ca vòng soát 1 đỏ khi gỡ riêng từng chỗ vá (máy chạy, Chromium): bỏ miễn màn che ở App.jsx → B6 đỏ;
+  bỏ "về đầu trang khi vắng ?dieu" ở DieuKien.jsx → B2 "trong App … Back … lên đầu trang" đỏ (71 đạt · 2 hỏng trên bản 73 ca).
+thu_KHIOSWEB2.js trên gốc 8024cfa: 47 đạt · 2 hỏng (A4 App.jsx chưa chừa dieukien; C4 ManDongY chưa datDoc('')) · trên nhánh 49 đạt · 0 hỏng · Chromium 337 đạt · 0 hỏng
+thu_KHSUATONG3.js trên gốc 8024cfa: 17 đạt · 1 hỏng (K5 "Đi tới màn" thiếu /dieu-kien-giao-dich) · trên nhánh 18 đạt · 0 hỏng · Chromium 31 đạt · 0 hỏng
+thu_KHIOSWEB5.js trên gốc 8024cfa: 31 đạt · 0 hỏng (phần thuần không đổi) · trên nhánh 31 đạt · 0 hỏng · Chromium 361 đạt · 0 hỏng (A1 "phủ mọi trang" cần tuyến dieukien — theo báo cáo soát vòng 1; máy không chạy lại bản bài cũ trên nhánh)
+Hai trạng thái công tắc (tạm sửa src/chinhSach.js, KHÔNG commit): BAT_DIEU_KIEN = true + PHIEN_BAN_CHINH_SACH = 2 → thu_KHDKGD 23/0 · Chromium 103/0; thu_KHIOSWEB2 49/0 · Chromium 337/0;
+  `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js` 133 đạt · 0 hỏng. Trả về false + 1 → cùng số xanh.
+SỐ CA cong_cu/thu_KHDKGD.js: 23
 SỐ CA cong_cu/thu_KHSUATONG3.js: 18
+SỐ CA cong_cu/thu_KHIOSWEB2.js: 49
+SỐ CA cong_cu/thu_KHIOSWEB5.js: 31
