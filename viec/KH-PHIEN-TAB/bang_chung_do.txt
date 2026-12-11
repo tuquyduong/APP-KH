@@ -1,27 +1,29 @@
-KH-PHIEN-TAB — bằng chứng đỏ → xanh (máy làm việc 11.12 tối, nhánh viec/KH-PHIEN-TAB; rebase lên main f5970b0 sau soát vòng 1)
+KH-PHIEN-TAB — bằng chứng đỏ → xanh (máy làm việc 11.12 tối, nhánh viec/KH-PHIEN-TAB; rebase lên main 078727b sau soát vòng 2)
 
 Bài mới: cong_cu/thu_KHPHIENTAB.js (phần 1 Node: api.js với kho giả đổi giữa chừng như tab khác ghi + xetPhienTab / phienChiBoNho + nguồn; phần 2 Chromium: HAI trang cùng
 ngữ cảnh = cùng localStorage, POS giả viec/KH-THU-TONG-1/pos_gia.js, header Authorization ghi theo từng tab).
 Bài cũ sửa: cong_cu/thu_KHSUANHO4.js — ca C3 (hộp tin hai tab, Chromium) theo luật mới: tab khác đổi khách → B tải lại thành khách mới.
 
-ĐỎ trên gốc f5970b0 (src của main, bài của nhánh):
+ĐỎ trên gốc 078727b (src của main, bài của nhánh; chạy lại sau soát vòng 2):
 - thu_KHPHIENTAB KHONG_TRINH_DUYET=1: 5 đạt · 16 hỏng (cùng 21 ca như head) — N1 (tab khác xoá token → docToken vẫn "tk-cu" từ bộ nhớ trang), N3, N6–N8, N12
   (chưa có phienTab.js), N9 / N13 (không nghe storage / pageshow / visibilitychange), N10.
 - thu_KHPHIENTAB Chromium (NODE_PATH=$(npm root -g)): 27 đạt · 28 hỏng — C1: B vẫn ở /taikhoan của Linh, sau đăng xuất B gọi GET /don, /menu bằng token Linh;
   C1b: B vẫn gọi /danh-gia, /thiet-bi/khoa-web bằng token Linh; C5: giỏ Linh còn ở B; C2 / C2b: khách 2 đăng nhập ở A → B vẫn hiện Linh, ở Ví của Linh;
-  C6a / C6b: tab lỡ sự kiện storage, hiện lại (pageshow persisted / visibilitychange) vẫn là Linh.
+  C6a / C6b: tab lỡ sự kiện storage (tab A đã ĐÓNG, B tự ghi kho thô), hiện lại (pageshow persisted / visibilitychange) vẫn là Linh.
 - thu_KHSUANHO4 Chromium: 47 đạt · 2 hỏng — C3 "tab B tải lại trang", C3 "chuông 1 của khách B sau khi tải lại" (B giữ state khách A, s3 null).
   Phần không trình duyệt của thu_KHSUANHO4 không đổi → xanh trên gốc (22 · 0) → cổng miễn A11 theo ## Bài thử cũ sửa của phiếu.
 
 XANH trên nhánh:
-- thu_KHPHIENTAB: KHONG_TRINH_DUYET=1 21 đạt · 0 hỏng · Chromium 55 đạt · 0 hỏng
+- thu_KHPHIENTAB: KHONG_TRINH_DUYET=1 21 đạt · 0 hỏng · Chromium 55 đạt · 0 hỏng (hai lần liền; CHI_CA=C6 ba lần 26 · 0)
 - thu_KHSUANHO4: KHONG_TRINH_DUYET=1 22 đạt · 0 hỏng · Chromium 49 đạt · 0 hỏng
 
-Đột biến (viec/KH-PHIEN-TAB/dot_bien_tay.js --trinh-duyet): đối chứng xanh (Node 21 · 0); 9/9 BỊ BẮT —
-  BV-BO-NGHE-STORAGE (Node 20·1 · Chromium C1 28·4) · BV-BO-SO-LAI-KHI-HIEN-LAI (Node 20·1 · Chromium C6 24·2) · VS-SO-LAI-CA-PHIEN-BO-NHO (Node 20·1 · Chromium C4 22·3) ·
+Đột biến (viec/KH-PHIEN-TAB/dot_bien_tay.js --trinh-duyet, sau soát vòng 2): đối chứng xanh (Node 21 · 0); 10/10 BỊ BẮT —
+  BV-BO-NGHE-STORAGE (Node 20·1 · Chromium C1 28·4) · BV-BO-SO-LAI-KHI-HIEN-LAI (Node 20·1 · Chromium C6 23·3) ·
+  BV-BO-NGHE-VISIBILITYCHANGE (chỉ gỡ visibilitychange, giữ pageshow — Node 20·1 · Chromium C6b 21·2) · VS-SO-LAI-CA-PHIEN-BO-NHO (Node 20·1 · Chromium C4 22·3) ·
   BV-ROI-VE-TOKEN-BO-NHO (Node 18·3 · Chromium C1 24·8) · VS-NAP-LAI-KHI-CUNG-KHACH (Node 19·2 · Chromium C3 22·4) · VS-THOAT-KHONG-VE-TRANG-CHU (Chromium C1 31·1) ·
   BV-KHONG-DOC-LAI-GIO-KHI-TAB-KHAC-DON (Chromium C5 22·1) · VS-BO-QUA-SU-KIEN-KH-CHU (Node 20·1 · Chromium C5 21·2) · VS-KHO-CHAN-KHONG-GIU-BO-NHO (Node 18·3 · Chromium C4 19·6).
-  (BV-BO-SO-LAI-KHI-HIEN-LAI = bản nhánh trước soát vòng 1: C6 đỏ.)
+  (BV-BO-SO-LAI-KHI-HIEN-LAI = bản nhánh trước soát vòng 1: C6a + C6b đỏ. Soát vòng 2 bắt: bản C6b cũ — tab A còn mở tự nạp lại, ghi kh_chu, phát sự kiện tới B — vẫn
+  XANH dưới đột biến gỡ bộ nghe hiện lại; bản mới đóng tab A trước → đột biến đỏ.)
 Ca K5 (không chặn oan): C3 tự gia hạn cùng khách ở A → B giữ nguyên, kể cả khi hiện lại; C4 cửa sổ chặn ghi kho vẫn đăng nhập, hiện lại không bị thoát; C1b B ở trang
 công khai không bị đẩy đi; N3 token tạm KH-MK-1; N12 phienChiBoNho.
 
