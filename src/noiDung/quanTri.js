@@ -11,7 +11,7 @@ export const CHAN_KHI_SUA = 'Đang ở Chế độ sửa — nút này chỉ đ�
 // (nút chỉ MỞ hỏi lại — bn.xoaViec, thuoc.xoa, xe.xoaXe, kh.xoaHet, chuky.tat — không cần: bước xoá thật là hx.xoa / kh.xoaHoiLai; bài thử canh danh sách đủ)
 /** Khoá dùng chung cho nút MỞ hỏi lại và nút xoá thật (BangQuaHan, NguoiThan mở; HoiXoa xoá) → chỉ khoá khi nằm trong hộp hỏi lại `.hoi-xoa`. */
 export const NUT_CHI_TRONG_HOI_LAI = ['hx.xoa'];
-export const NUT_KHOA_KHI_SUA = ['tk.dangXuat', 'hx.xoa', 'tnk.xoa', 'kh.xoaHoiLai', 'xe.hangXoa', 'ti.xoaNgay', 'hs.so.xoa.co']; // hs.so.xoa.co: xác nhận xoá địa chỉ trong sổ (KH-SO-DIA-CHI)
+export const NUT_KHOA_KHI_SUA = ['tk.dangXuat', 'hx.xoa', 'tnk.xoa', 'kh.xoaHoiLai', 'xe.hangXoa', 'ti.xoaNgay', 'hs.so.boCo']; // hs.so.boCo: xác nhận xoá địa chỉ trong sổ (KH-SO-DIA-CHI)
 
 const CHU = {
   tieuDe: 'Quản trị · Tứ Quý Đường',

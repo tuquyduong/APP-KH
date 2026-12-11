@@ -65,12 +65,20 @@ const SO = [
   k('P6 kiểm khớp: GET /toi đòi dia_chi_ds[] + ba cửa ghi có trong danh sách', (m('toi_so_dia_chi').truong || []).includes('khach.dia_chi_ds[].mac_dinh') && m('them_dia_chi').cua === 'POST /toi/dia-chi' && m('sua_dia_chi').cua === 'PUT /toi/dia-chi/:id' && m('xoa_dia_chi').cua === 'DELETE /toi/dia-chi/:id');
   const ND = await nap('src/noiDung/nd.js'), IDX = await nap('src/noiDung/nd/index.js');
   const DM = Object.fromEntries(((IDX && IDX.DANH_MUC) || []).map((x) => [x.khoa, x]));
-  const moi = ['hs.so.macDinh', 'hs.so.datMacDinh', 'hs.so.sua', 'hs.so.xoa', 'hs.so.xoa.hoi', 'hs.so.xoa.co', 'hs.so.huy', 'hs.so.them', 'hs.so.day', 'hs.so.trong', 'hs.so.ten', 'hs.so.tenGoiY', 'hs.so.ten.goiY', 'hs.so.moiMacDinh', 'hs.so.loi.ten', 'hs.so.loi.duong', 'hs.so.daXoa', 'hs.so.goiY', 'gh.so'];
+  const moi = ['hs.so.macDinh', 'hs.so.datMacDinh', 'hs.so.sua', 'hs.so.bo', 'hs.so.boHoi', 'hs.so.boCo', 'hs.so.huy', 'hs.so.them', 'hs.so.day', 'hs.so.trong', 'hs.so.ten', 'hs.so.tenGoiY', 'hs.so.ten.goiY', 'hs.so.moiMacDinh', 'hs.so.loi.ten', 'hs.so.loi.duong', 'hs.so.daXoa', 'hs.so.goiY', 'gh.so'];
   const thieu = moi.filter((x) => !DM[x] || DM[x].khoaBoi);
   k('P7 mọi chữ mới của sổ là mục SỬA ĐƯỢC ở /admin (danh mục nội dung)', thieu.length === 0, thieu.join(', '));
   k('P7 tên gợi ý Nhà · Cơ quan · Khác là danh sách sửa được', J((DM['hs.so.tenGoiY'] || {}).macDinh) === J([{ ten: 'Nhà' }, { ten: 'Cơ quan' }, { ten: 'Khác' }]));
   k('P7 ô ghi chú dùng ĐÚNG chữ dùng chung với quầy (bảng "Từ dùng chung" v48)', (DM['gh.ghiChu'] || {}).macDinh === 'Ghi chú cho shipper' && (DM['hs.dc.ghiChu.goiY'] || {}).macDinh === 'VD: Toà B tầng 5, gọi trước khi tới' && (DM['gh.ghiChu.goiY'] || {}).macDinh === 'VD: Toà B tầng 5, gọi trước khi tới' && (DM['gh.da'] || {}).macDinh === 'Đã xác định được vị trí giao hàng' && (DM['gh.banDo'] || {}).macDinh === 'Xem vị trí trên bản đồ ›');
   k('P7 kiemDanhMuc sạch', !!ND.kiemDanhMuc && ND.kiemDanhMuc(IDX.DANH_MUC).length === 0, ND.kiemDanhMuc ? ND.kiemDanhMuc(IDX.DANH_MUC).slice(0, 3).join(' | ') : '');
+  const DK = await nap('src/duLieuKhach.js'), LM = await nap('src/luuMay.js');
+  if (DK.loiNap || LM.loiNap) k('P10 nạp duLieuKhach / luuMay', false, DK.loiNap || LM.loiNap);
+  else {
+    let ghiKho = null; const cua = { kho: { lay: () => ({ dl: { khach: { sdt: '0909123456', ten: 'Linh' } } }), dat: (x) => { ghiKho = x; } }, lay() {} };
+    DK.gopToi(cua, { dia_chi_ds: [{ id: 9 }], dia_chi: 'x', sdt: '0912000111' });
+    const khac = ghiKho; DK.gopToi(cua, { dia_chi_ds: [{ id: 9 }], dia_chi: 'x', sdt: '0909123456' });
+    k('P10 sổ trả về muộn của khách KHÁC (sdt kèm theo) không gộp vào hồ sơ khách đang giữ máy; cùng khách thì gộp', khac === null && ghiKho && ghiKho.dl.khach.dia_chi_ds[0].id === 9 && ghiKho.dl.khach.ten === 'Linh');
+  }
   const KH = await nap('src/kehoach.js');
   k('P9 văn khấn lấy địa chỉ tài khoản: bỏ mã vị trí ĐẦU (v48 dia_chi = chuỗi ghép mã đầu)', !KH.loiNap && KH.thongTinVk({}, { dia_chi: `${MA}, 12 Láng Hạ, Hà Nội` }).dc === '12 Láng Hạ, Hà Nội', KH.loiNap || J(KH.thongTinVk && KH.thongTinVk({}, { dia_chi: `${MA}, 12 Láng Hạ, Hà Nội` })));
   const hs = boCT(docTho('src/pages/HoSo.jsx')), kg = boCT(docTho('src/components/KhoiGiao.jsx')), sd = boCT(docTho('src/components/SoDiaChi.jsx'));
@@ -148,7 +156,7 @@ async function trinhDuyet(pw) {
         await t.locator('#so-ghi-chu').fill('Gọi trước khi tới'); await luuBang(t); await doi(async () => (await t.locator('.so-bang').count()) === 0);
         const g4 = ghi()[3] || [];
         k('B5 Sửa chỉ ghi chú → PUT gửi ĐÚNG khoá đã đổi { ghi_chu }', g4[0] === 'PUT' && J(g4[2]) === J({ ghi_chu: 'Gọi trước khi tới' }), J(g4));
-        await t.locator('.so-dong').nth(1).locator('[data-nd="hs.so.xoa"]').click();
+        await t.locator('.so-dong').nth(1).locator('[data-nd="hs.so.bo"]').click();
         k('B6 Xoá hỏi lại trước ("Xoá địa chỉ "Cơ quan"?"), chưa gửi gì', /Cơ quan/.test(await t.locator('.so-hoi').innerText()) && ghi().length === 4);
         await t.locator('.so-hoi .so-xoa-co').click(); await doi(async () => (await t.locator('.so-dong').count()) === 1);
         k('B6 xác nhận → DELETE /toi/dia-chi/<id>; còn Nhà', (ghi()[4] || [])[0] === 'DELETE' && J(await ten(t)) === J(['Nhà']));
@@ -165,6 +173,10 @@ async function trinhDuyet(pw) {
         await t.locator('.so-dong', { hasText: 'Khác A' }).locator('[data-nd="hs.so.datMacDinh"]').click();
         await doi(async () => (await t.locator('.so-dong', { hasText: 'Khác A' }).count()) === 0);
         k('B12 địa chỉ đã bị xoá ở nơi khác → POS 404 DIA_CHI_KHONG_CO: báo lời POS và lấy lại sổ (dòng đó biến mất)', (await t.locator('.so-dong', { hasText: 'Khác A' }).count()) === 0 && (await t.locator('.so-dc .nt-state').count()) === 1);
+        await t.locator('.so-dong', { hasText: 'Khác B' }).locator('[data-nd="hs.so.sua"]').click(); await t.locator('.so-bang').waitFor();
+        pos.khach.get(SDT).so = pos.khach.get(SDT).so.filter((x) => x.ten !== 'Khác B'); // quầy xoá đúng địa chỉ đang sửa
+        await t.locator('#so-ghi-chu').fill('x'); await luuBang(t); await doi(async () => (await t.locator('.so-dong', { hasText: 'Khác B' }).count()) === 0 && (await t.locator('.so-dc .nt-state').count()) === 1);
+        k('B13 đang sửa mà địa chỉ bị xoá ở nơi khác → bảng đóng, vẫn có câu báo + nút Thêm + nút Sửa của dòng khác (không kẹt — soát vòng 2)', (await t.locator('.so-bang').count()) === 0 && (await t.locator('.so-dc .nt-state').count()) === 1 && (await t.locator('.so-them').count()) === 1 && (await t.locator('[data-nd="hs.so.sua"]').count()) >= 1, J([await t.locator('.so-bang').count(), await t.locator('.so-dc .nt-state').count(), await t.locator('.so-them').count(), await t.locator('[data-nd="hs.so.sua"]').count(), await ten(t)]));
       }
     } catch (e) { k(`[${rong}] Hồ sơ chạy hết luồng`, false, String(e && e.message).split('\n')[0]); }
     k(`[${rong}] không tràn ngang, trang không báo lỗi JS`, !(await t.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth).catch(() => true)) && loi.length === 0, loi[0]);
@@ -228,12 +240,14 @@ async function trinhDuyet(pw) {
   }
   { // C5 ghi chú máy + mặc định chưa có ghi chú → Thanh toán điền ghi chú máy vào ô, gửi lên sổ MỘT lần (soát vòng 1: trước đây ô thành trống)
     const { ctx, t, pos } = await mo({ gio: true, may: { kh_ghi_chu_giao: JSON.stringify('Để ở bảo vệ') } });
-    pos.themSo(SDT, { ten: 'Nhà', chu: '12 Láng Hạ' });
+    pos.themSo(SDT, { ten: 'Nhà', chu: '12 Láng Hạ' }); pos.themSo(SDT, { ten: 'Cơ quan', chu: '45 Trần Duy Hưng' });
     try {
       await t.goto(PG.URL0 + '/thanhtoan'); await t.locator('#checkout .mode-opt', { hasText: 'Giao tận nơi' }).click(); await t.locator('.gh-so .gh-chip.on').waitFor();
       await doi(async () => pos.goi.some((g) => g.pt === 'PUT' && /^\/toi\/dia-chi\//.test(g.duong)));
       const put = pos.goi.filter((g) => g.pt === 'PUT' && /^\/toi\/dia-chi\//.test(g.duong));
       k('C5 ô "Ghi chú cho shipper" = ghi chú máy; PUT { ghi_chu } một lần; bản máy bỏ', (await t.locator('.gh-ghi-chu').inputValue()) === 'Để ở bảo vệ' && put.length === 1 && J(put[0].than) === J({ ghi_chu: 'Để ở bảo vệ' }) && (await t.evaluate(() => localStorage.getItem('kh_ghi_chu_giao'))) === null, J(put));
+      await t.locator('.gh-so .gh-chip', { hasText: 'Cơ quan' }).click(); await t.locator('.gh-so .gh-chip', { hasText: 'Nhà' }).click(); await t.waitForTimeout(100);
+      k('C7 chạm sang địa chỉ khác rồi chạm lại Nhà → ô ghi chú vẫn là ghi chú vừa chuyển lên (soát vòng 2)', (await t.locator('.gh-ghi-chu').inputValue()) === 'Để ở bảo vệ');
     } catch (e) { k('C5 chạy hết luồng', false, String(e && e.message).split('\n')[0]); }
     await ctx.close();
   }

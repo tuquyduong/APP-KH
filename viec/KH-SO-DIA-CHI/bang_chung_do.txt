@@ -15,10 +15,14 @@ cong_cu/thu_KHSODIACHI.js:
   ✓ P8 không viết thẳng chữ khách thấy trong SoDiaChi.jsx (chữ qua nd / Chu)
 2 đạt · 10 hỏng
 
-Sau khi vá (sau soát vòng 1): thu_KHSODIACHI 26 đạt · 0 hỏng (KHONG_TRINH_DUYET=1); có Chromium 84 đạt · 0 hỏng (Hồ sơ 360/390/430, Thanh toán 360/390/430/1440).
+Sau khi vá (sau soát vòng 2): thu_KHSODIACHI 27 đạt · 0 hỏng (KHONG_TRINH_DUYET=1); có Chromium 84 đạt · 0 hỏng (Hồ sơ 360/390/430, Thanh toán 360/390/430/1440).
 
-Ghi chú A11: thu_KHHD47 là bài CŨ sửa theo (nới A1 cho hợp đồng ≥ v47) — miễn ở ## Bài thử cũ sửa của phiếu.
-SỐ CA cong_cu/thu_KHSODIACHI.js: 26
+SỐ CA cong_cu/thu_KHSODIACHI.js: 27
 SỐ CA cong_cu/thu_KHHD47.js: 8
-SỐ CA cong_cu/thu_KHADMIN1.js: 88
-SỐ CA cong_cu/thu_KHND3c.js: 43
+
+cong_cu/thu_KHHD47.js (bản sửa A1, chạy trên gốc b5f3f22):
+  ✗ A1 bản chép v47 còn nguyên; thiet_ke/HOP_DONG_API_KH.md là bản chép mới nhất (v48 — KH-SO-DIA-CHI), còn Ghi chú v46 + v47
+  ✗ A3 ngày cấp "2024-03-05" hiện nguyên văn (không đổi thành 05/03/2024)
+  ✗ A3 ngày cấp "05/03/2024" giữ nguyên (chỉ cắt khoảng trắng hai đầu); nơi cấp đọc đúng
+  ✗ A3 ngày cấp null → "" (dòng ẩn)
+4 đạt · 4 hỏng

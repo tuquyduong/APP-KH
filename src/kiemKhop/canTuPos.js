@@ -45,7 +45,7 @@ export const CAN_TU_POS = [
   { ma: 'xac_minh', ten: 'Xác minh mã, đăng ký', cua: 'POST /dang-nhap/xac-minh', token: false, truong: [], khi: T, co: true },
   { ma: 'sua_toi', ten: 'Sửa tên, xưng hô, địa chỉ, email, giới tính', cua: 'PUT /toi', token: true, truong: [], khi: T, co: true },
   // KH-SO-DIA-CHI — hợp đồng v48 (POS SO-DIA-CHI-1): sổ địa chỉ tối đa 5, một mặc định
-  { ma: 'toi_so_dia_chi', ten: 'Sổ địa chỉ giao hàng (tên, chữ, vị trí, ghi chú cho shipper, mặc định)', cua: 'GET /toi', token: true, truong: ['khach.dia_chi_ds[].id', 'khach.dia_chi_ds[].ten', 'khach.dia_chi_ds[].dia_chi', 'khach.dia_chi_ds[].chu', 'khach.dia_chi_ds[].ma_vi_tri', 'khach.dia_chi_ds[].ghi_chu', 'khach.dia_chi_ds[].mac_dinh'], khi: T, co: true, moi: true, viec_pos: 'SO-DIA-CHI-1' },
+  { ma: 'toi_so_dia_chi', ten: 'Sổ địa chỉ giao hàng (tên, chữ, vị trí, ghi chú cho shipper, mặc định)', cua: 'GET /toi', token: true, truong: ['khach.dia_chi_ds[].id', 'khach.dia_chi_ds[].ten', 'khach.dia_chi_ds[].dia_chi', 'khach.dia_chi_ds[].chu', 'khach.dia_chi_ds[].phuong', 'khach.dia_chi_ds[].ma_vi_tri', 'khach.dia_chi_ds[].ghi_chu', 'khach.dia_chi_ds[].mac_dinh'], khi: T, co: true, moi: true, viec_pos: 'SO-DIA-CHI-1' },
   { ma: 'them_dia_chi', ten: 'Thêm địa chỉ vào sổ', cua: 'POST /toi/dia-chi', token: true, truong: [], khi: T, co: true, viec_pos: 'SO-DIA-CHI-1' },
   { ma: 'sua_dia_chi', ten: 'Sửa địa chỉ / đặt mặc định', cua: 'PUT /toi/dia-chi/:id', token: true, truong: [], khi: T, co: true, viec_pos: 'SO-DIA-CHI-1' },
   { ma: 'xoa_dia_chi', ten: 'Xoá địa chỉ khỏi sổ', cua: 'DELETE /toi/dia-chi/:id', token: true, truong: [], khi: T, co: true, viec_pos: 'SO-DIA-CHI-1' },

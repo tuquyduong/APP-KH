@@ -114,7 +114,7 @@ export default function SoDiaChi({ ho, doi }) {
       doiKh(k); datMo(null); datHoiXoa(null); datTt({ dang: false, loi: '', bao: sau }); return true;
     }, (e) => { if (e && e.code === 'DIA_CHI_KHONG_CO') doi({}); datTt({ dang: false, loi: e.message, bao: '' }); return false; }); // địa chỉ đã xoá ở quầy / máy khác → lấy lại sổ
   };
-  const dangSua = mo !== null;
+  const dangSua = mo === 'moi' || ds.some((d) => d.id === mo); // id đang sửa đã biến khỏi sổ (xoá ở quầy, lấy lại sổ) → coi như đóng bảng
   const day = ds.length >= SO_DIA_CHI_TOI_DA;
   const dauSua = (d) => ({ ten: d.ten, duong: d.duong, phuong: d.ma ? null : d.phuong, dv: d.ma ? { ma: d.ma, gps: null } : null, ghiChu: d.ghiChu, macDinh: d.macDinh });
   // Sửa: chỉ gửi khoá ĐÃ đổi (PUT sửa từng phần) — gửi đủ cũng đúng, nhưng giữ thân gọn như PUT /toi.
@@ -143,14 +143,14 @@ export default function SoDiaChi({ ho, doi }) {
               {d.ghiChu && <div className="so-ghi-chu" {...ndDau('hs.khach')}>{d.ghiChu}</div>}
               {hoiXoa === d.id ? (
                 <div className="so-hoi">
-                  <span {...ndDau('hs.so.xoa.hoi')}>{nd('hs.so.xoa.hoi', { ten: d.ten })}</span>
-                  <Chu k="hs.so.xoa.co" as="button" type="button" className="gh-sua so-xoa-co" disabled={tt.dang} onClick={() => ghi(xoaDiaChi(d.id), 'hs.so.daXoa')} />
+                  <span {...ndDau('hs.so.boHoi')}>{nd('hs.so.boHoi', { ten: d.ten })}</span>
+                  <Chu k="hs.so.boCo" as="button" type="button" className="gh-sua so-xoa-co" disabled={tt.dang} onClick={() => ghi(xoaDiaChi(d.id), 'hs.so.daXoa')} />
                   <Chu k="hs.so.huy" as="button" type="button" className="gh-sua" onClick={() => datHoiXoa(null)} />
                 </div>
               ) : !dangSua && (
                 <div className="so-nut">
                   <Chu k="hs.so.sua" as="button" type="button" className="gh-sua" onClick={() => { datMo(d.id); datHoiXoa(null); datTt({ dang: false, loi: '', bao: '' }); }} />
-                  <Chu k="hs.so.xoa" as="button" type="button" className="gh-sua" onClick={() => datHoiXoa(d.id)} />
+                  <Chu k="hs.so.bo" as="button" type="button" className="gh-sua" onClick={() => datHoiXoa(d.id)} />
                   {!d.macDinh && <Chu k="hs.so.datMacDinh" as="button" type="button" className="gh-sua" disabled={tt.dang} onClick={() => ghi(suaDiaChi(d.id, { mac_dinh: true }), 'hs.dc.daLuu')} />}
                 </div>
               )}

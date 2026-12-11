@@ -182,7 +182,6 @@ function ThongTinThem({ ho, doi }) {
 
 // KH-GIAO-TK-2 (chủ quán 08.12 07:21, cách A): Giao hàng ở Hồ sơ như khối "Giao đến" — vị trí KHOÁ (mã không hiện cho khách, KH-MUA-4; chỉ đổi khi lấy lại / bỏ),
 // hai ô sửa được (số nhà, đường · Phường / Xã). Lưu = ghepDiaChi (mã ĐẦU) — cùng dạng với đơn giao. Vị trí: viTri.js + dinhVi (không đường thứ hai).
-export { tachMaDuong }; // chuyển sang soDiaChi.js (dùng chung với sổ địa chỉ) — giữ tên xuất cũ cho bài thử
 
 function DiaChi({ ho, doi }) {
   const dau = () => { const t = tachDiaChi(ho.dia_chi || ''); return { duong: t.duong, phuong: t.phuong, dv: t.ma ? { ma: t.ma, gps: null } : null }; };

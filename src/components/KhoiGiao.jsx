@@ -42,6 +42,7 @@ export function dungGiao(kh, { veCaiDat = () => {} } = {}) {
   const [loiViTri, datLoiViTri] = useState(''); // '' | 'TU_CHOI' | 'LOI'
   const [nhacSo, datNhacSo] = useState(false);  // đã nhắc thiếu số nhà một lần cho chữ đường hiện tại (B5)
   const [soId, datSoId] = useState(null);       // id địa chỉ trong sổ đang chọn (v48) — báo phí gửi { dia_chi_id }; khách sửa chữ / phường / vị trí → null
+  const gcChuyen = useRef(null);               // { id, gc }: ghi chú máy vừa chuyển lên địa chỉ mặc định — /toi của màn này chưa có, chạm lại địa chỉ đó vẫn điền
   const [soBo, datSoBo] = useState([]);         // id POS báo DIA_CHI_KHONG_CO (đã xoá ở quầy / máy khác) — ẩn khỏi hàng "Địa chỉ đã lưu" của màn này
   const [, ve] = useState(0);
   const luot = useRef(0); // trả lời bao-phi đến muộn (khách đã sửa ô / bấm lại) → bỏ
@@ -52,10 +53,11 @@ export function dungGiao(kh, { veCaiDat = () => {} } = {}) {
     daDien.current = true;
     const trong = !o.duong && !o.phuong && !dv; // khách đã gõ / chọn / định vị trước khi /toi về → không ghi đè, không "Đã định vị" theo mã hồ sơ
     const md = diaChiMacDinh(docSo(kh)), gcMay = docGhiChuGiao(); // đọc TRƯỚC khi ghi chú máy lên sổ (bản máy bị bỏ ngay sau đó)
+    if (md && !md.ghiChu && gcMay) gcChuyen.current = { id: md.id, gc: gcMay };
     if (coSo(kh)) chuyenGhiChuMay(kh, (k) => gopToi(cuaToi, k)); // ghi chú máy (KH-GIAO-TK-3) lên sổ một lần
     if (md) { // v48: có sổ → chọn sẵn địa chỉ mặc định (ghi chú của địa chỉ điền vào ô ghi chú cho shipper; chưa có thì ghi chú máy vừa chuyển lên)
       datO((x) => ({ ...x, ten: x.ten || String(kh.ten || ''), sdt: x.sdt || String(kh.sdt || '') }));
-      if (trong) chonSo({ ...md, ghiChu: md.ghiChu || gcMay });
+      if (trong) chonSo(md);
       return;
     }
     const t = tachDiaChi(kh.dia_chi);
@@ -81,7 +83,8 @@ export function dungGiao(kh, { veCaiDat = () => {} } = {}) {
   const datViTri = (d) => { luotViTri.current++; datDangViTri(false); datDv(d); datLoiViTri(''); boBaoPhi(); datLoi(null); datHetHan(false); datSoId(null); };
   // Chạm một địa chỉ trong sổ (v48): điền chữ / phường / vị trí + ghi chú của địa chỉ (khách sửa được cho riêng đơn, sổ không đổi).
   function chonSo(d) {
-    datO((y) => ({ ...y, duong: d.duong, phuong: d.ma ? null : d.phuong, ghiChu: d.ghiChu }));
+    const gc = d.ghiChu || (gcChuyen.current && gcChuyen.current.id === d.id ? gcChuyen.current.gc : '');
+    datO((y) => ({ ...y, duong: d.duong, phuong: d.ma ? null : d.phuong, ghiChu: gc }));
     datNhacSo(false); datViTri(d.ma ? { ma: d.ma, gps: null } : null); datSoId(d.id);
   }
   const chonDiaChi = (x) => {
