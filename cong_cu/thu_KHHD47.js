@@ -24,8 +24,8 @@ const SAU = ['ten_ho_kd', 'so_dkhkd', 'ngay_cap_dkhkd', 'noi_cap_dkhkd', 'ma_so_
 (async () => {
   console.log('Hợp đồng v47, kiểm khớp, ngày cấp nguyên văn');
   const hd = docTho('thiet_ke/HOP_DONG_API_KH.md');
-  k('A1 bản chép v47 còn nguyên; thiet_ke/HOP_DONG_API_KH.md là bản chép mới nhất (v52 — KH-HD-52), còn Ghi chú v46 + v47',
-    /^PHIEN_BAN: 47$/m.test(docTho('viec/KH-HD-47/hop_dong_v47.md')) && hd === docTho('viec/KH-HD-52/hop_dong_v52.md') && /Ghi chú v46/.test(hd) && /Ghi chú v47/.test(hd));
+  k('A1 bản chép v47 còn nguyên; thiet_ke/HOP_DONG_API_KH.md là bản chép mới nhất (v55 — KH-HD-55), còn Ghi chú v46 + v47',
+    /^PHIEN_BAN: 47$/m.test(docTho('viec/KH-HD-47/hop_dong_v47.md')) && hd === docTho('viec/KH-HD-55/hop_dong_v55.md') && /Ghi chú v46/.test(hd) && /Ghi chú v47/.test(hd));
 
   const C = await nap('src/kiemKhop/canTuPos.js');
   const ds = C.CAN_TU_POS || C.CAN || Object.values(C).find((x) => Array.isArray(x) && x.some((m) => m && m.ma === 'quan')) || [];

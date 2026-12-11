@@ -26,6 +26,8 @@ const NGHIA = {
   // v50 · v51
   CHUA_DONG_Y: 'Chưa đồng ý Chính sách / Điều kiện (khi đặt đơn, nhận điểm, đổi quà…)',
   VOUCHER_KHONG_GIAM: 'Voucher không giảm được cho đơn này',
+  // v55
+  CO_KHONG_BAN: 'Món không còn bán cỡ ly đã chọn',
   NGAY_SINH_SAI: 'Ngày sinh chưa hợp lệ',
   NGAY_SINH_DA_CO: 'Ngày sinh đã có, không sửa được',
   EMAIL_SAI: 'Email chưa đúng dạng',

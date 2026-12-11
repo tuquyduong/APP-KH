@@ -1,0 +1,13 @@
+Bài thử đổi chạy trên GỐC 4355809 (KHONG_TRINH_DUYET=1):
+cong_cu/thu_KHHD47.js:
+  ✗ A1 bản chép v47 còn nguyên; thiet_ke/HOP_DONG_API_KH.md là bản chép mới nhất (v55 — KH-HD-55), còn Ghi chú v46 + v47
+7 đạt · 1 hỏng
+cong_cu/thu_KHSODIACHI.js:
+  ✗ P6 bản chép v48 còn nguyên; thiet_ke/HOP_DONG_API_KH.md là bản chép mới nhất (v55 — KH-HD-55), còn Ghi chú v48
+26 đạt · 1 hỏng
+
+Sau khi chép (nhánh):
+cong_cu/thu_KHHD47.js: 8 đạt · 0 hỏng
+cong_cu/thu_KHSODIACHI.js: 27 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHHD47.js: 8
+SỐ CA cong_cu/thu_KHSODIACHI.js: 27

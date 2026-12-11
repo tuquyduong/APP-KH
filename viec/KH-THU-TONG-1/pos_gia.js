@@ -330,6 +330,7 @@ function taoPos() {
         if (!Number.isInteger(pb) || pb < 1) return loi(400, 'PHIEN_BAN_KHONG_HOP_LE');
         k.dong_y = pb; return ok({ dong_y_phien_ban: pb });
       }
+      case 'GET /ma-san-sale': return ok([]); // v53 mã săn sale: quán chưa bật mã nào (KH-HD-55)
       case 'GET /the-vi': return loi(404, 'KHONG_TIM_THAY'); // v41 WALLET-1: công tắc mặc định TẮT (chat App KH thêm khi gộp KH-HD-41 07.12)
       case 'GET /toi/truoc-khi-xoa': // v40 XOA-TK-1 (chat App KH thêm khi gộp KH-HD-40 07.12)
         return ok({ so_du_vi: k.so_du_vi || 0, qua_chao_mung: k.qua_chao_mung || null, diem: 0, voucher_chua_dung: (k.vc || []).length, the: null, goi_tra_truoc_con: [], don_dang_lam: 0, chan: null });
