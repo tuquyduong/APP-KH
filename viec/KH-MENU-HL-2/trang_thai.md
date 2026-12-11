@@ -16,3 +16,9 @@
 - Nghi ngờ đã xử lý: nhãn #1 #2 chỉ khi Bán chạy do chủ quán xếp ở /admin; chú thích monPos không còn gọi `nhan` là hợp đồng; `soMonUuDai('1e1')` → 5; bỏ JSDoc trùng.
 - Nghi ngờ để KH-NHAN-MON (khi POS chốt nhãn): nhãn "Mới" trên thẻ (MonO / TrangMon theo `moi`) phải đổi sang `nhan[]` — POS phiếu: "vẽ nhan[] thì thôi vẽ Mới từ moi".
 - Nghi ngờ hỏi chủ quán (đã báo 13:xx): hạng chưa nhập giá hạng ở POS → tab / nhóm Ưu đãi trống, tự ẩn với khách hạng đó.
+
+## Soát độc lập vòng 2 — KHÔNG ĐẠT (1 lỗi) → đã sửa
+- Lỗi vòng 1 đã sửa 5/5; A1–A4 4/4.
+- K4: luật CSS vuốt ngang áp cho MỌI `.hseg` → khối gợi ý 3 tab ở màn kết quả trắc nghiệm lệch demo, cắt chữ ở 360 / 390. → giới hạn vào `#home .hseg` (ca S4).
+- Nghi ngờ đã xử lý: `hienTab` đo bằng getBoundingClientRect (không offsetLeft), chỉ cuộn khi tab bị khuất.
+- Nghi ngờ báo chủ quán: ngày POS gộp nhãn mà chưa gắn món nào → tab Bán chạy / Món mới tạm trống (một nguồn theo nhãn).

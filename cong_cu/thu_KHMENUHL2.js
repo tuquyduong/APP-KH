@@ -71,6 +71,8 @@ const MENU = [
   const tc = doc('src/pages/TrangChu.jsx'), me = doc('src/pages/Menu.jsx'), gy = doc('src/components/KhoiGoiYMon.jsx');
   k('S1 Trang chủ: 5 tab (ban · uu · moi · hot · db), tab rỗng ẩn, mọi tab lưới grid2 + MonO; không còn danh sách deal-list', /\['ban', 'home\.seg\.ban'.*\['uu', 'home\.seg\.uu'.*\['moi', 'home\.seg\.moi'.*\['hot', 'home\.seg\.hot'.*\['db', 'home\.seg\.db'/.test(tc)
     && /filter\(\(x\) => x\[2\]\.length > 0\)/.test(tc) && /className="grid2"[^\n]*\n\s*\{\(seg\.find/.test(tc) && !tc.includes('deal-list'));
+  const css = doc('src/giaoDien/video.css');
+  k('S4 luật vuốt ngang tab CHỈ ở Trang chủ (#home .hseg) — khối gợi ý 3 tab ở màn kết quả trắc nghiệm giữ đúng demo (soát vòng 2)', /#home \.hseg\{ overflow-x:auto/.test(css) && /#home \.hseg button\{ flex:1 1 0/.test(css) && !/^\.hseg button\{ flex:1 1 0/m.test(css) && !/^\.hseg\{ overflow-x/m.test(css));
   k('S3 nhãn #1 #2 chỉ khi Bán chạy do chủ quán xếp ở /admin (POS có nhãn → không thứ hạng)', /hang=\{dangSeg === 'ban' && !coNhanPos\(ds\) \? i \+ 1 : undefined\}/.test(tc));
   k('S2 Ưu đãi dùng chung (dungUuDai): số món /admin + hạng khách (hangToi); Menu Highlands lấy cùng danh sách, không còn Infinity', /uuDaiNhieuNhat\(ds, dsHang, [^)]*\), soMonUuDai\(nd\('home\.uuDai\.so'\)\), hangToi\)/.test(gy)
     && me.includes('const uuDai = dungUuDai(ds)') && !me.includes('Infinity') && /monNoiBat\(ds, ndDs\('home\.banChay'\)\)/.test(me) && /monNoiBat\(ds, ndDs\('home\.banChay'\)\)/.test(tc));

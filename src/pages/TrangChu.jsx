@@ -50,7 +50,12 @@ function NhacGiaHan({ hang, moHang }) {
 const KHOA_SEG = 'kh_trang_chu_seg';
 const docSeg = () => { try { return localStorage.getItem(KHOA_SEG) || 'ban'; } catch { return 'ban'; } };
 /** Tab đang chọn luôn nằm trong tầm nhìn khi thanh tab phải vuốt ngang (tới 5 tab — KH-MENU-HL-2): gắn qua ref của nút đang chọn. */
-const hienTab = (el) => { if (el && el.parentElement && el.parentElement.scrollWidth > el.parentElement.clientWidth) el.parentElement.scrollLeft = Math.max(0, el.offsetLeft - 16); };
+const hienTab = (el) => {
+  const p = el && el.parentElement;
+  if (!p || p.scrollWidth <= p.clientWidth) return;
+  const r = el.getBoundingClientRect(), h = p.getBoundingClientRect();
+  if (r.left < h.left || r.right > h.right) p.scrollLeft += r.left - h.left - 16; // chỉ cuộn khi tab bị khuất — tab đang thấy trọn thì không nhảy
+};
 
 function DauChung({ chao, moQR, the, ke, nhac }) {
   const gh = dungKho(khoGioHoatDong);
