@@ -51,3 +51,8 @@ Hợp đồng TẠM: "Ghi chú v48 — tin ưu đãi & tin quán, hộp tin, hai
 - Bảo mật: chỗ nhớ hộp tin gắn với phiên (token), quên ở mọi đường thoát phiên (Đăng xuất · "Để sau" · hết phiên 401); ca A → "Để sau" → B đăng nhập không thấy tin A.
 - `mo` lạ → Trang chủ ở cả web (sw.js + App) và App iPhone: vẫn xoá `?mo=&tin=` khỏi thanh địa chỉ + `/cham`. Mã trong `mo` ≤ 64 (= MA_MO_TOI_DA của POS).
 - Nhẹ: dò chỗ mở bằng hasOwnProperty; lớp `co-chuong` chỉ khi chuông hiện; ảnh hộp tin + Tài khoản ở 360 / 430.
+- 11.12 (sau 15:53) — câu dưới công tắc "Ưu đãi & tin mới" (`tb.tk.uu.loiIch`): **"Bật để không bỏ lỡ khuyến mãi và quà tặng bất ngờ từ quán"** — bỏ con số tin / ngày
+  (POS cho chỉnh 1–5); ô ở hộp xin quyền iPhone (`ip.hop.uu`) cũng không nêu số. Nhóm /admin đổi tên "Thông báo đơn sẵn sàng" → "Thông báo đơn hàng".
+## Soát độc lập vòng 2 (KHÔNG ĐẠT → sửa trong việc này)
+- Phiên hộp tin so bằng token thô → tự gia hạn / đổi mật khẩu (luuToken, cùng khách) làm mất chuông / /thongbao trống. Sửa: khoá phiên theo đã đăng nhập + `docDoiPhien()` của api.js
+  (tăng ở xoaToken / datTokenTam, không tăng khi gia hạn); "Để sau" → khách B vẫn là phiên khác (B9).
