@@ -55,3 +55,24 @@ Không lỗi. Lỗi vòng 2 (hai cửa sổ → hai đơn) sửa thật (ThanhTo
 Nghi ngờ rất hiếm (không chặn gộp): khe vài trăm ms khi cửa sổ khác đăng xuất / đăng nhập lại / đặt xong trong lúc 403 đang về; đua daTra giữa hai tab làm màn im lặng (không mất tiền).
 Thu_KHDONGY2: Node 44/0 · Chromium 81/0.
 CHỜ GỘP: POS chốt hợp đồng DONG-Y-2 + trả lời 5 câu (thư TRA_LOI_APPKH_GUI_POS_11122026c).
+
+## Đối chiếu hợp đồng v50 chính thức (POS main 96d543b; App main chép v52 e4e3c47) — nhánh rebase lên 3b45ee7
+- Khớp sẵn: 5 cửa có token → màn đồng ý → `POST /toi/dong-y` → làm lại đúng thao tác (cùng `khoa_gui` / `ma_bam`); "Để sau" dừng, không thoát phiên; CHUA_DONG_Y trả trước mọi
+  kiểm, không tính trần lượt (App gửi lại MỘT lần — 2 lượt / lần bấm, không ảnh hưởng trần). POS giả trả TRƯỚC khoa_gui như v50.
+- Sửa theo v50:
+  1. "Luật 4xx" v50: CHUA_DONG_Y trả TRƯỚC khi xét `khoa_gui` → "Gửi lại đúng đơn này" (đơn cũ CÓ THỂ đã có) mà khách "Để sau" thì GIỮ bản ghi "chưa rõ" (trước đây nhánh lỗi chung
+     xoá) — nhánh riêng như `CHUA_MO`. Đơn mới (khoá mới, lần gửi đầu) vẫn xoá lúc chờ. Ca B13: ĐỎ với ThanhToan.jsx trước sửa (bản ghi bị xoá), XANH sau sửa; đồng ý → một đơn.
+  2. Cửa thứ 6 `POST /dang-nhap/xac-minh` (đăng ký khách mới, sau CAN_TEN): không qua màn đồng ý chung (chưa token). Ô đồng ý ở form bắt buộc tích mới bấm Hoàn tất và App đã
+     gửi `dong_y_chinh_sach` = PHIEN_BAN_CHINH_SACH → chỉ gặp 403 khi số bắt buộc > bản App; gửi lại cùng số vô ích → KHÔNG tự gửi lại, form hiện câu POS, ở nguyên bước
+     "Thông tin của bạn" (mã chưa dùng — bấm lại với CÙNG mã khi số khớp là qua). Ca B12 + A13.
+  3. Lời POS chuẩn v50 "Để tiếp tục, bạn cần đọc và đồng ý Chính sách của quán" — POS giả + bài dùng câu này. Khoá `data-nd` của câu trên màn đồng ý theo đúng thứ tự
+     `loiTheoCode` (ô Báo lỗi từ quầy `loiQuay.CHUA_DONG_Y` gõ đè → mục đó; lời POS → 🔒 `dy.pos`; không lời → `loi.CHUA_DONG_Y` / `_DK`) qua hàm mới `dinhDang.khoaLoiTheoCode`
+     (`loiTheoCode` dùng chung hàm đó; chỉ dinhDang.js nhắc loiQuay — thu_KHCHUMA1 A5).
+  4. `src/kiemKhop/canTuPos.js`: dòng `dong_y_bat_buoc` (POST /don, co: true, DONG-Y-2). POS giả: giữ `tinh.banBatBuoc`; `xac-minh` khách mới < N → 403.
+  5. Phiếu: bỏ câu hỏi POS 1, 2, 3, 5 (v50 đã trả lời); phần hợp đồng viết lại theo v50.
+- Rebase lên 3b45ee7 (KH-THONG-BAO): xung đột ở `donPhien` (App.jsx — giữ `quenHopTin()` + thêm `traLoiDongY(false)`) và `tinh` của pos_gia.js (giữ `hopTin` + `banBatBuoc`, `cauDongY`).
+- Kết quả (nhánh trên 3b45ee7):
+  - thu_KHDONGY2: `KHONG_TRINH_DUYET=1` 49/0 · Chromium 93/0. KHMUA1b 261/0 · KHUI3b 176/0 · KHCHUMA1 35/0 · KHSUATONG3 31/0.
+  - KHTONG1: 54/2 (L3 bấm đôi / tiền QR về) và trước đó 52/1 (L2 đăng ký hết giờ 15 s) — bài này chập chờn cả trên main 3b45ee7 (máy chat chạy lại: lần 1 56/0, lần 2 43/3 cùng
+    kiểu hết giờ); chạy lại trên nhánh hai lần đều 56/0 (in thêm số lượt POST /don: đúng một lượt khi bấm đôi).
+  - `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du`: 139 đạt · 0 hỏng. Cổng: dòng dưới.
