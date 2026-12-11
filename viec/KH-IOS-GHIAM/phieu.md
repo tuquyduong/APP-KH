@@ -58,3 +58,22 @@
 1. Kế hoạch → thêm việc → Hẹn giờ nhắc → "Ghi âm tiếng mới" → iPhone hỏi micro (câu micro đã duyệt) → ghi 3–5 giây → Lưu tiếng → chọn "3 lần" → Thêm.
 2. Khoá máy chờ tới giờ: thông báo kêu bằng tiếng vừa ghi, 3 lần cách 30 giây.
 3. /admin tắt "tiếng nhắc tự ghi âm TRONG APP IPHONE" → mở lại App iPhone: không còn nút ghi âm, nhắc về chuông thường; web vẫn ghi âm được.
+
+## Câu hỏi (gửi chat iPhone — App KH làm theo giả định ghi bên cạnh, đổi được không cần sửa lớn)
+1. Hàm 4: `iphone.js` đặt `am_thanh` vào trường **`sound`** của `LocalNotifications.schedule` (trường chuẩn của plugin Capacitor; iOS tìm tệp ở Library/Sounds).
+   Khung đọc đúng `sound` chứ? Nếu khung muốn trường khác (vd `extra.am_thanh`) → báo, App đổi một dòng trong `nhacChoMay`.
+2. Hàm 16, giới hạn 2 MB: App đo trên **chuỗi base64** (tệp thô ≤ 1,5 MB; tiếng 25 giây AAC chỉ ~0,4 MB). Khung đo cùng cách hay đo tệp thô?
+3. Hàm 16: App hẹn **20 giây** (khung đổi sang caf) → `HET_GIO`, rồi bỏ bản trong kho + gọi hàm 17(id) dọn. Đủ chưa? Khung trả `am_thanh` khác `tqd_tieng_<id>.caf` → App coi là `LOI`.
+4. **Kêu đôi khi App đang mở:** tới giờ mà App đang mở, App web (dải nhắc `DaiNhacViec`) VẪN tự phát tiếng `lan` lần trong trang như web. Nếu khung cũng hiện banner + kêu
+   `sound` cho nhắc cục bộ khi App ở trước (presentationOptions có sound) thì khách nghe hai lần. Đề nghị: khung KHÔNG kêu sound của nhắc cục bộ khi App đang ở trước
+   (App tự phát), hoặc báo lại để App web thôi phát trong trang khi khung v3. App chưa đổi gì phần này.
+5. **Micro trong WKWebView:** App ghi bằng `getUserMedia` + `MediaRecorder` ngay trong trang (Safari iOS cho `audio/mp4`). Ngoài `NSMicrophoneUsageDescription` (câu đã duyệt),
+   khung cần `WKUIDelegate … requestMediaCapturePermissionFor` trả `.grant` (sau khi iOS đã cho App quyền micro) — nếu không, khách thấy HAI hộp hỏi (iOS + trang). CN 13.12 thử ca này.
+6. `lap.giay`: App gửi MỌI nhắc bằng `luc` (việc lặp đã trải thành từng lần, hợp đồng 2.1) nên hiện không dùng `lap`; hàm 4 vẫn nhận `lap.giay` (→ `on.second`) theo hợp đồng.
+7. Thứ tự gộp: App KH giữ `cau_noi` = 2 tới khi chat iPhone báo đã gộp IOS-9 + `KHUNG_CAU_NOI = 3`; lần gộp đổi 2 → 3 ở bốn chỗ (mục Cách làm). Gói web `cau_noi: 2` đã chạy đúng với
+   khung v3 (dò `cau_noi >= 3`), nên khung v3 có thể lên TestFlight trước khi gói web đổi số.
+
+## Phát hiện (không làm trong việc này)
+- Câu `bn.nhacGhiChu` "🔔 Nhắc hiện khi bạn đang mở App." trong khung Hẹn giờ nhắc KHÔNG đúng trong App iPhone (iPhone báo cả khi App đóng, từ KH-IOS-WEB-1) — có từ trước,
+  cần một câu riêng cho App iPhone (việc nhỏ, giao diện).
+- `thu_KHNHAC2` phần Chromium: 4 ca hỏng Y HỆT trên gốc a2c1cd7 (bó `/ham.js` không charset → regex chữ có dấu vỡ trong trang `/trong`) — lỗi của bài thử, không do việc này.
