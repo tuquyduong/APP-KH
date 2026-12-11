@@ -1,0 +1,16 @@
+KH-DONG-Y-2 — bằng chứng đỏ → xanh (máy làm việc 11.12, nhánh viec/KH-DONG-Y-2, gốc main b5f3f22)
+
+Bài mới: cong_cu/thu_KHDONGY2.js (phần 1 Node + nguồn; phần 2 Chromium + POS giả).
+
+ĐỎ trên gốc b5f3f22 (KHONG_TRINH_DUYET=1):
+- Gốc nguyên (src + pos_gia của b5f3f22, không có src/hoiDongY.js): 0 đạt · 8 hỏng (A0 thiếu kho hỏi đồng ý; N1–N7 không có chỗ chung / màn / mục dy.pos / POS giả).
+- Gốc src + kho hoiDongY.js mới (để đo HÀNH VI api.js gốc): 11 đạt · 13 hỏng — cả 5 cửa: CHUA_DONG_Y ném thẳng, không hỏi, không gửi lại
+  (A1×5, A7, A9) + N1–N6.
+ĐỎ trên gốc 8684de9 (trước khi main thêm b5f3f22 — b5f3f22 chỉ thêm chữ chính sách bản 2, không đụng tệp nào của việc này), Chromium:
+- src gốc + kho hoiDongY.js + POS giả mới: 19 đạt · 24 hỏng — B1, B3, B6, B7 không mở màn đồng ý; B1–B7 dừng (không có nút "Đồng ý và tiếp tục").
+
+XANH trên nhánh:
+- KHONG_TRINH_DUYET=1: 35 đạt · 0 hỏng
+- Chromium (NODE_PATH=$(npm root -g)): 59 đạt · 0 hỏng
+
+SỐ CA cong_cu/thu_KHDONGY2.js: 35
