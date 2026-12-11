@@ -9,3 +9,6 @@
 2. Trang chủ: tab "Bán chạy nhất" chỉ có món gắn nhãn Bán chạy; thêm nhãn tự đặt (vd "Món của tuần") → chỉ hiện chip, không thêm tab.
 3. Món mới (POS tự gắn "Mới"): chỉ MỘT chữ "Mới" (chip), không còn nhãn "Mới" trên ảnh.
 ## Cổng
+- `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du` (sau rebase a2c1cd7): 142 đạt · 0 hỏng.
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . a2c1cd7 HEAD viec/KH-NHAN-MON`: ✓ CỔNG CHẠY ĐẠT (miễn A11: KHMENUHL, KHTHEMON1, KHUI4 — bản gốc xanh trên code PR).
+- Chưa chạy: soát độc lập `/ra-soat` (chat App KH làm khi gộp).

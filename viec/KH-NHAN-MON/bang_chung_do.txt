@@ -1,4 +1,4 @@
-Gốc: main 517fe7f. Bài của nhánh chép vào bản gốc (git checkout --detach), chạy KHONG_TRINH_DUYET=1.
+Gốc: main 517fe7f (a2c1cd7 chỉ thêm tài liệu — cùng code; cổng chạy mốc a2c1cd7). Bài của nhánh chép vào bản gốc (git checkout --detach), chạy KHONG_TRINH_DUYET=1.
 thu_KHNHANMON.js trên gốc: 1 đạt · 12 hỏng (chỉ A5 hợp đồng v52 xanh) · trên nhánh 13 đạt · 0 hỏng · Chromium 43 đạt · 0 hỏng
 thu_KHADMIN1.js trên gốc: 88 đạt · 1 hỏng (home.banChay còn) · trên nhánh 89 đạt · 0 hỏng · Chromium 180 đạt · 0 hỏng
 thu_KHMENUHL2.js trên gốc: 11 đạt · 5 hỏng · trên nhánh 16 đạt · 0 hỏng · Chromium 47 đạt · 0 hỏng
