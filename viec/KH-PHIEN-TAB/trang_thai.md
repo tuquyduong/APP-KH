@@ -1,35 +1,41 @@
 # KH-PHIEN-TAB — trạng thái
-- Việc BẢO MẬT; chủ quán duyệt kế hoạch 21:40 11.12 ("Làm ngay"). Máy làm việc làm tối 11.12, nhánh `viec/KH-PHIEN-TAB` (gốc main 4355809). Chưa push.
+- Việc BẢO MẬT; chủ quán duyệt kế hoạch 21:40 11.12 ("Làm ngay"). Máy làm việc làm tối 11.12, nhánh `viec/KH-PHIEN-TAB`, rebase lên main f5970b0 (sau soát vòng 1). Chưa push.
 - Đổi code:
   - `src/api.js` › `luuToken`: ghi kho được → `tokenBoNho = ''` (bộ nhớ trang chỉ giữ token khi kho KHÔNG ghi được, hoặc token tạm `datTokenTam`). `docToken` giữ nguyên
     (`kho || bộ nhớ`) → tab khác xoá / đổi token thì tab này đọc đúng kho, không rơi về token cũ. Export `KHOA_TOKEN`.
-  - `src/phienTab.js` (mới, hàm thuần): `xetPhienTab({ dangNhap, token, chu, chuTab, doiChu })` → 'thoat' | 'napLai' | 'docLai' | ''; `docTokenKho` (đọc thẳng kho —
-    token tạm trong bộ nhớ không tính).
-  - `src/App.jsx`: MỘT bộ nghe `storage` (khoá `kh_token`, `kh_chu`, clear): 'thoat' → `hetPhien()` (như 401: báo "Phiên đăng nhập đã hết…" — mục có sẵn `app.hetPhien`,
-    không xoá thêm dữ liệu máy) + đọc lại giỏ từ kho + trang cần đăng nhập → /trangchu; 'napLai' → nạp lại trang (trang cần đăng nhập → /trangchu); 'docLai' → đọc lại giỏ
-    (sự kiện `kh_chu` tới sau: Chromium giao sự kiện từng khoá lần lượt, lúc sự kiện token tới giỏ trong kho có thể chưa bị tab kia xoá). `chuTab` (dấu vết khách tab đang
-    hiện) lấy lúc vào phiên và sau khi /toi về.
-  - `src/luuMay.js`: chỉ export `KHOA_CHU`.
-  - KHÔNG đụng `src/hopTin.js`, POS, chữ cho khách.
-- Kiểm (máy làm việc, từng bài một):
-  - `thu_KHPHIENTAB` — KHONG_TRINH_DUYET=1 19/0 · Chromium 46/0. Gốc 4355809: 5/14 · Chromium 22/24 (xem bang_chung_do.txt).
-  - Đột biến `dot_bien_tay.js --trinh-duyet`: 7/7 bị bắt — BV-BO-NGHE-STORAGE · BV-ROI-VE-TOKEN-BO-NHO · VS-NAP-LAI-KHI-CUNG-KHACH · VS-THOAT-KHONG-VE-TRANG-CHU ·
-    BV-KHONG-DOC-LAI-GIO-KHI-TAB-KHAC-DON · VS-BO-QUA-SU-KIEN-KH-CHU · VS-KHO-CHAN-KHONG-GIU-BO-NHO.
-  - Chromium bài liên quan: thu_KHLUU1 34/0 · thu_KHMAYCHUNG 15/0 · thu_KHDONGY2 98/0 · thu_KHMK1 208/0 (đăng nhập mật khẩu + token tạm).
+  - `src/phienTab.js` (mới, hàm thuần): `xetPhienTab({ dangNhap, token, chu, chuTab, doiChu })` → 'thoat' | 'napLai' | 'docLai' | ''; `phienChiBoNho(tokenDung, tokenKho)`;
+    `docTokenKho` (đọc thẳng kho — token tạm trong bộ nhớ không tính).
+  - `src/App.jsx`: MỘT đường xử lý `theoTabKhac`, gọi từ (1) sự kiện `storage` (khoá `kh_token`, `kh_chu`, clear) và (2) trang hiện lại — `pageshow` persisted /
+    `visibilitychange` visible (soát vòng 1: tab đông / bfcache lỡ sự kiện storage). Phiên chỉ ở bộ nhớ trang (kho chặn, token tạm) → bỏ qua.
+    'thoat' → `hetPhien()` (như 401: báo "Phiên đăng nhập đã hết…" — mục có sẵn `app.hetPhien`, không xoá thêm dữ liệu máy) + đọc lại giỏ + trang cần đăng nhập → /trangchu;
+    'napLai' → nạp lại trang (trang cần đăng nhập → /trangchu); 'docLai' → đọc lại giỏ (chỉ ở sự kiện `kh_chu`: Chromium giao sự kiện từng khoá lần lượt, lúc sự kiện token
+    tới giỏ trong kho có thể chưa bị tab kia xoá; hiện lại thì KHÔNG đọc lại giỏ để không xoá mã giảm / voucher đang chọn). `chuTab` lấy lúc vào phiên và sau khi /toi về.
+  - `src/luuMay.js`: chỉ export `KHOA_CHU`. KHÔNG đụng `src/hopTin.js`, POS, chữ cho khách.
+- Kiểm (máy làm việc, từng bài một; tải máy ~7):
+  - `thu_KHPHIENTAB` — KHONG_TRINH_DUYET=1 21/0 · Chromium 55/0. Gốc f5970b0: 5/16 · Chromium 27/28.
+  - `thu_KHSUANHO4` (C3 sửa) — KHONG_TRINH_DUYET=1 22/0 · Chromium 49/0. Gốc: Chromium 47/2 (C3 theo nghĩa mới).
+  - Đột biến `dot_bien_tay.js --trinh-duyet`: 9/9 bị bắt — BV-BO-NGHE-STORAGE · BV-BO-SO-LAI-KHI-HIEN-LAI · VS-SO-LAI-CA-PHIEN-BO-NHO · BV-ROI-VE-TOKEN-BO-NHO ·
+    VS-NAP-LAI-KHI-CUNG-KHACH · VS-THOAT-KHONG-VE-TRANG-CHU · BV-KHONG-DOC-LAI-GIO-KHI-TAB-KHAC-DON · VS-BO-QUA-SU-KIEN-KH-CHU · VS-KHO-CHAN-KHONG-GIU-BO-NHO.
+  - Chromium bài liên quan: thu_KHLUU1 34/0 · thu_KHMK1 208/0 (hai lần trên nhánh). Trước rebase: thu_KHMAYCHUNG 15/0 · thu_KHDONGY2 98/0.
     (thu_KHLUU1 B3 đọc nguồn khuôn `doiKhach(...); X; tnGoc.nap(); datDaBiet(true)` — dòng ghi `chuTab` đặt SAU `datDaBiet(true)` để giữ khuôn.)
-  - `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du` → 144 đạt · 0 hỏng, dựng xanh.
-  - Cổng: `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 4355809 HEAD viec/KH-PHIEN-TAB` → ✓ CỔNG CHẠY ĐẠT (không cảnh báo; lần trước cảnh báo A16 vì bài in ít ca
-    hơn trên gốc — đã sửa bài đếm đủ 19 ca cả khi thiếu phienTab.js).
+  - `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du` → 147 đạt · 0 hỏng, dựng xanh.
 - Thử tay (2 tab trên MÁY TÍNH hoặc điện thoại Chrome — App iPhone không có nhiều tab):
   1. Mở tuquyduong.com ở 2 tab, đã đăng nhập; tab 2 vào Tài khoản. Tab 1: Tài khoản › Đăng xuất → quay sang tab 2: đã về Trang chủ, không còn tên / giỏ khách cũ; bấm Tài khoản → màn Đăng nhập.
   2. Tab 1 đăng nhập số KHÁC → tab 2 tự tải lại và là khách mới (Tài khoản hiện tên khách mới).
   3. (không chặn oan) Đăng nhập lại, để 2 tab mở qua ngày hôm sau rồi mở lại tab 1 (tự gia hạn) → tab 2 vẫn đăng nhập, không bị đẩy ra.
-- Chưa làm: soát độc lập `/ra-soat` (để chat App KH chạy).
+
+## Soát độc lập vòng 1 (chat, 11.12 tối) — KHÔNG ĐẠT (6/7) → đã sửa
+- thu_KHSUANHO4 C3 đỏ trong Chromium (bài giả định B không tải lại khi đổi khách) → sửa C3 theo luật mới; thêm vào Phạm vi + `## Bài thử cũ sửa` (commit PHIEU riêng).
+- NGHI NGỜ tab đông / bfcache lỡ sự kiện storage → thêm so lại khi `pageshow` persisted / `visibilitychange`; ca C6a / C6b (đỏ trên gốc, đột biến BV-BO-SO-LAI-KHI-HIEN-LAI);
+  K5: C3 / C4 hiện lại không thoát oan (đột biến VS-SO-LAI-CA-PHIEN-BO-NHO).
+- thu_KHMK1 D1 đỏ một lần khi máy bận → chạy lại: nhánh 208/0 hai lần; MAIN f5970b0 (không có việc này) đỏ D1 một lần ("Chào bạn") → không do việc này (Phát hiện 3).
 
 ## Phát hiện
-- Hộp tin (`src/hopTin.js`) có bộ nghe storage riêng ở nhánh KH-SUA-NHO-4 (chưa gộp) — việc này KHÔNG đụng hopTin.js. Khi gộp hai nhánh: hộp tin đã theo phiên qua
-  `phienHopTin(dangNhap)` (dangNhap của App về false lúc 'thoat'; 'napLai' tải lại trang) — nếu bộ nghe của KH-SUA-NHO-4 cũng xử lý đổi `kh_token` thì chat gộp xem có
-  trùng việc (đề nghị: hộp tin chỉ nghe khoá của mình, để đổi phiên cho App.jsx).
-- `src/pages/DangNhap.jsx` (có sẵn trên main): rời màn khi đang giữ token TẠM gọi `xoaToken()` — xoá cả `kh_token` trong kho; nếu lúc đó tab khác đã đăng nhập thì tab
-  khác bị đăng xuất. Việc này giảm khả năng gặp (tab vãng lai nạp lại ngay khi tab khác đăng nhập) nhưng chưa sửa tận gốc; đề nghị việc sau: hàm bỏ riêng token tạm.
-- Khi hai tab mở lần ĐẦU trên máy chưa có `kh_chu`, tab mở sau có thể nạp lại một lần (thấy dấu vết khách lần đầu) — vô hại, ghi để biết.
+1. Hai bộ nghe `storage` cùng ở main (hộp tin `src/hopTin.js` từ KH-SUA-NHO-4 và App.jsx của việc này) — không đá nhau (soát mục 4 ĐẠT). Đề nghị việc sau: hộp tin chỉ nghe
+   `kh_tin_da_doc`, để đổi phiên cho App.jsx.
+2. `src/pages/DangNhap.jsx` (có sẵn trên main): rời màn khi đang giữ token TẠM gọi `xoaToken()` — xoá cả `kh_token` trong kho. Soát kết luận không phải hồi quy gặp được;
+   giữ làm việc sau (hàm `boTokenTam` chỉ bỏ token tạm).
+3. thu_KHMK1 D1 ("401 → màn đăng nhập Chào chị Linh") đua thời gian khi máy bận: đỏ cả trên main f5970b0 (không có việc này) — bài thử cần chờ chắc hơn (việc sau).
+4. Tab B thoát vì tab A đăng xuất vẫn giữ `maCho` (mã hoá đơn từ link QR) / `maQua` (mã thẻ quà) trong bộ nhớ trang — giống 401 hết phiên (đăng nhập lại thì nhận tiếp).
+   Ghi để chủ quán biết; đổi thì chủ quán chốt.
+5. Khi hai tab mở lần ĐẦU trên máy chưa có `kh_chu`, tab mở sau có thể nạp lại một lần (thấy dấu vết khách lần đầu) — vô hại.
