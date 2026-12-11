@@ -121,7 +121,7 @@ const VANG = { id: 2, ten: 'Vàng' }, BAC = { id: 1, ten: 'Bạc' };
   k('C1 hợp đồng v54 / v55 có trong bản chép (uu_dai, co, CO_KHONG_BAN)', /Ghi chú v54/.test(docTho('thiet_ke/HOP_DONG_API_KH.md')) && /CO_KHONG_BAN/.test(docTho('thiet_ke/HOP_DONG_API_KH.md')));
   k('C1 quyết định 22:10 11.12 ghi ở sổ (Ưu đãi nhiều nhất theo uu_dai)', /22:10[^\n]*Ưu đãi nhiều nhất/.test(docTho('thiet_ke/QUYET_DINH_APPKH.md')));
   k('K5 POS giả mặc định (POS cũ): /menu không có dot / uu_dai / co — bài cũ chạy như trước; bật dotCo thì có', !!PG && PG.menuGoc().data.every((m) => !('co' in m) && !('uu_dai' in m))
-    && PG.menuDotCo(PG.menuGoc(), '').data.find((m) => m.ma === 'TLB').co.length === 2);
+    && typeof PG.menuDotCo === 'function' && PG.menuDotCo(PG.menuGoc(), '').data.find((m) => m.ma === 'TLB').co.length === 2);
 
   console.log('Phần 2 — App thật trong Chromium');
   if (process.env.KHONG_TRINH_DUYET === '1') console.log('  BỎ QUA: KHONG_TRINH_DUYET=1 — các ca trong trình duyệt không chạy ở đây');
@@ -267,8 +267,7 @@ async function trinhDuyet(pw) {
     await t.goto(URL0 + '/trangchu'); await t.locator('#home').waitFor(); await t.waitForTimeout(800); // menu (còn cỡ Lớn) đã về
     pos.tinh.coAn = 'lon';
     const lanMenu = pos.goi.filter((x) => x.duong === '/menu').length;
-    await t.goto(URL0 + '/giohang', { waitUntil: 'commit' }).catch(() => {});
-    await t.evaluate(() => { history.pushState({}, '', '/giohang'); dispatchEvent(new PopStateEvent('popstate')); }).catch(() => {});
+    await t.locator('.tabbar .tab', { hasText: 'Giỏ hàng' }).click(); // chuyển màn trong App (không tải lại trang): menu đang giữ vẫn còn cỡ Lớn — chỉ CO_KHONG_BAN mới làm App lấy lại /menu
     await t.locator('#cart .cart-item').first().waitFor(); await t.waitForTimeout(2500);
     const dong = await t.locator('#cart .cart-item').evaluateAll((es) => es.map((e) => ({ ten: e.querySelector('.cart-name').textContent, chu: e.textContent, nut: !!e.querySelector('[data-nd="gio.co.lai"]') })));
     k('B4 sau CO_KHONG_BAN App tải lại /menu', pos.goi.filter((x) => x.duong === '/menu').length > lanMenu);
