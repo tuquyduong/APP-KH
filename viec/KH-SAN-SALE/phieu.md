@@ -24,6 +24,7 @@
 - src/noiDung/nd/thongBao.js
 - cong_cu/thu_KHSANSALE.js
 - cong_cu/thu_KHTHONGBAO.js
+- cong_cu/thu_KHND3c.js
 - cong_cu/no_chu_cung.txt
 - viec/KH-THU-TONG-1/pos_gia.js
 ## Nghiệm thu
@@ -36,3 +37,5 @@
 ## Bài thử cũ đổi theo luật mới (ĐỎ trên gốc — không xin miễn)
 - cong_cu/thu_KHTHONGBAO.js — `ma:SALE10` không còn là `mo` lạ (v53): Phần 1 thêm `ma:` vào 9 chỗ mở; Phần 4 App iPhone `mo: "ma:SALE"` giữ nguyên `mo`; B5 Chromium:
   `ma:SALE10` không có trong /ma-san-sale → Trang chủ + "Mã đã hết" (đường dẫn, xoá ?mo, /cham như cũ).
+- cong_cu/thu_KHND3c.js — D1: thêm hai khoá mới vào `KHONG_GAN` (như `hien.ud.the`, `app.daThem`): `hien.uudai.sanSale` (bật / tắt khối, không phải chữ) và `ud.ss.gioRong`
+  (thông báo nổi) — trên gốc ca "mọi khoá KHONG_GAN có thật trong danh mục" đỏ (hai khoá chưa có).
