@@ -45,6 +45,8 @@ const CHU = {
   tatSua: 'Tắt Chế độ sửa',
   batSuaXong: 'Chạm bút ✎ để sửa — chạm chỗ khác App chạy như khách',
   tatSuaXong: 'Đã tắt Chế độ sửa',
+  thoatSua: '✕ Thoát',
+  thoatXong: 'Đã thoát quản trị — bản nháp đã Lưu vẫn giữ',
   khoaPos: '🔒 Lấy từ POS — sửa ở {chiDuong}',
   khoaTuTinh: '🔒 App tự tính',
   khoaKhach: '🔒 Dữ liệu riêng của khách',

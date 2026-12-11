@@ -53,7 +53,7 @@ export function batSua(b) {
   datCheDoSua(dangSua());
   if (!dangSua()) datLopNhap(null);
 }
-/** Thoát quản trị (nút Thoát, ✕ không dùng hàm này — chỉ tắt sửa): xoá vé + tắt sửa + bỏ lớp nháp. */
+/** Thoát quản trị (nút "Thoát quản trị" ở /admin và nút "✕ Thoát" trên thanh Chế độ sửa): xoá vé + tắt sửa + bỏ lớp nháp. */
 export function thoatQuanTri() { xoaVe(); batSua(false); }
 
 // ----- bản nội dung của khách -----

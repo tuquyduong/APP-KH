@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { DANH_MUC } from '../noiDung/nd/index.js';
 import { nd, banDangDung, datLopNhap, ngheNoiDung } from '../noiDung/nd.js';
-import { dangSua, batSua, coQuyen, docVe, layNhap, capNhat, boNhap, hoiBanMoi, GIOI_HAN } from '../noiDung/khoNoiDung.js';
+import { dangSua, batSua, thoatQuanTri, coQuyen, docVe, layNhap, capNhat, boNhap, hoiBanMoi, GIOI_HAN } from '../noiDung/khoNoiDung.js';
 import { docDuongDan } from '../duongDan.js';
 import { nhomCuaTrang, timChu, hoiHopLe, TIM_TOI_DA } from '../noiDung/manNhom.js';
 import { cuaDon } from '../duLieuKhach.js';
@@ -116,7 +116,8 @@ export default function CheDoSua({ di, ds }) {
   if (!bat) return tb ? <Thongbao chu={tb} het={() => datTb('')} /> : null;
 
   const n = Object.keys(nhap).length;
-  const tat = () => { batSua(false); datBang(null); datBat(false); datTb(qt('tatSuaXong')); };
+  // "✕ Thoát" (chủ quán 11.12 22:15: "chưa có nút thoát chế độ admin"): tắt sửa + đăng xuất quản trị (xoá vé); nháp đã Lưu vẫn ở kho.
+  const tat = () => { thoatQuanTri(); datBang(null); datBat(false); datTb(qt('thoatXong')); };
   const dongBang = () => { datBang(null); datLopNhap(giaTriNhap(nhapRef.current)); };
   const moSua = async (khoa) => {
     const cu = nhapRef.current[khoa];
@@ -230,7 +231,7 @@ export default function CheDoSua({ di, ds }) {
         <button type="button" className="mn" onClick={moChuMan}>{qt('chuMan')}</button>
         <button type="button" onClick={moXemLai}>{qt('xemLai')}</button>
         <button type="button" className="pri" disabled={!n || !coQuyen('nd_cap_nhat')} onClick={moXemLai}>{qt('capNhatN', { so: n })}</button>
-        <button type="button" className="x" aria-label={qt('tatSua')} onClick={tat}>✕</button>
+        <button type="button" className="x" aria-label={qt('thoatSua')} onClick={tat}>{qt('thoatSua')}</button>
       </div>
       {noi}
       <Thongbao chu={tb} het={() => datTb('')} />

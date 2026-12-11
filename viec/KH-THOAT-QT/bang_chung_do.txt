@@ -1,0 +1,11 @@
+Bài mới chạy trên GỐC ab45491 (KHONG_TRINH_DUYET=1):
+cong_cu/thu_KHTHOATQT.js:
+  ✗ A1 chữ nút có sẵn và ghi rõ "Thoát" (không chỉ dấu ✕)  — thoatSua
+  ✗ A1 câu báo sau khi thoát nói rõ nháp đã Lưu vẫn giữ  — thoatXong
+  ✗ A2 nút trên thanh Chế độ sửa HIỆN chữ qt('thoatSua') (không còn nút chỉ có ✕)  — ✕
+  ✗ A3 bấm "✕ Thoát" = đăng xuất quản trị (thoatQuanTri: xoá vé + tắt sửa), báo thoatXong  —  batSua(false); datBang(null); datBat(false); datTb(qt('tatSuaXong')); 
+0 đạt · 4 hỏng
+
+Sau sửa: cong_cu/thu_KHTHOATQT.js: 4 đạt · 0 hỏng
+Chromium thu_KHADMIN1 (bấm .cms-bar button.x thật, D1 D4): 180 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHTHOATQT.js: 4
