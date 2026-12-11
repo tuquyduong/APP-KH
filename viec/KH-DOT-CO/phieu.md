@@ -16,8 +16,11 @@ Phần 2 — v55 cỡ ly (đụng tiền):
 (e) Giỏ: dòng món thêm `co` (mã cỡ) CHỈ khi khác cỡ Thường — cùng món khác cỡ = dòng riêng (khoá dòng gồm cỡ); tên dòng "Tên món (ten_ngan)".
 Báo giá / đặt đơn gửi `co` cho dòng có cỡ, cỡ Thường bỏ trống (thân cũ, `khoa_gui` của thân không `co` không đổi); đọc `dong[].co` của báo giá.
 (f) `CO_KHONG_BAN` (báo giá hoặc đặt đơn) → câu loiQuay.CO_KHONG_BAN (lời POS nếu ô trống) + tải lại /menu; dòng giỏ có cỡ không còn bán → cảnh báo, chặn đi tiếp,
-nút "Chọn lại cỡ" mở Trang món (không tự đổi cỡ, không tự đặt). Giỏ cũ trên máy (không `co`) = cỡ Thường. Bản ghi lần gửi (`kh_don_gui`) giữ `co` (gửi lại đúng thân,
-dọn giỏ đúng dòng). "Đặt lại" giữ cỡ khi POS trả `mon[].co` (hợp đồng chưa có — Câu hỏi).
+nút "Chọn lại cỡ" CHỈ mở Trang món — dòng cũ giữ nguyên trong giỏ (mờ + cảnh báo), khách tự xoá bằng ✕ (không tự đổi cỡ, không tự xoá, không tự đặt). Giỏ cũ trên máy
+(không `co`) = cỡ Thường. Bản ghi lần gửi (`kh_don_gui`) giữ `co` (gửi lại đúng thân, dọn giỏ đúng dòng). "Đặt lại" = cỡ Thường (GET /don/:ma chưa có mã cỡ — Câu hỏi 1).
+(g) Soát vòng 1 (chat 11.12 ~22:45): giá luôn theo hạng khách (`uu_dai.hang[]` đã gồm luật chọn với Giờ vàng — bỏ luật D5 "Giờ vàng thì bỏ hạng" ở chỗ có `uu_dai`);
+cỡ ≠ Thường khi món có Giờ vàng, hoặc có đợt mà khách không có dòng giá hạng của cỡ → App không có số đúng → ẩn số (ô cỡ chỉ tên + "−pt%"; nút / dòng giỏ không số);
+Trang món Giờ vàng: nhãn ảnh "-x% Giờ vàng" như demo; cỡ đang chọn nhớ theo MÃ, Trang món key theo món.
 ## Nghiệm thu
 - A1 Thẻ món có đợt: giá gạch = `gia` gốc, giá đậm = giá ưu đãi của khách (vãng lai `uu_dai.gia`; hạng 2 `uu_dai.hang[2].gia`), nhãn "−pt%" theo khách; món không `uu_dai` như cũ (bậc giá hạng).
 - A2 Trang món có đợt: hàng giá gạch như demo (`.detail-price-row` now + old) + nhãn ảnh "−pt%"; topping trong đợt hiện giá sau đợt.
@@ -26,7 +29,8 @@ dọn giỏ đúng dòng). "Đặt lại" giữ cỡ khi POS trả `mon[].co` (h
 - B1 Trang món TLB: hàng cỡ "Thường" / "Lớn" (chữ POS), giá từng cỡ của khách, Thường chọn sẵn; chọn Lớn → nút Thêm vào giỏ theo giá Lớn; CFM (co null) không hàng cỡ.
 - B2 Giỏ: TLB Thường + TLB Lớn = 2 dòng, dòng Lớn ghi "Trà Lục Bảo (L)"; thân báo giá có `co: "lon"` ở dòng Lớn, KHÔNG có `co` ở dòng Thường.
 - B3 Đặt đơn gửi `co` đúng dòng; bản ghi `kh_don_gui` giữ `co`; đơn trả xong dọn đúng hai dòng.
-- B4 `CO_KHONG_BAN`: quán ẩn cỡ Lớn → báo câu, tải lại /menu, dòng Lớn bị đánh dấu "chọn lại cỡ", nút đi tiếp khoá; dòng Thường không bị đánh dấu; không tự đổi sang Thường.
+- B4 `CO_KHONG_BAN`: quán ẩn cỡ Lớn → báo câu, tải lại /menu, dòng Lớn mờ + "Quán không còn bán cỡ này" + nút "Chọn lại cỡ" (mở Trang món, KHÔNG xoá dòng), nút đi tiếp khoá tới khi khách xoá dòng; dòng Thường không bị đánh dấu; không tự đổi sang Thường. Đặt đơn bị CO_KHONG_BAN → câu + tải lại /menu + "Về giỏ hàng".
+- B5 Không số sai: cỡ ≠ Thường trong Giờ vàng / đợt (khách không có dòng giá hạng của cỡ) → ô cỡ chỉ tên + "−pt%", nút Thêm và dòng giỏ không số. Giờ vàng + khách có hạng → giá / % theo hạng (uu_dai.hang[]).
 - K5 (không chặn oan): món một cỡ, POS cũ không `co` / `dot` / `uu_dai` (thân báo giá y như trước, giá như trước), giỏ cũ trên máy (không `co`) mở được = Thường, đặt được.
 - C1 Mọi chữ mới có khoá danh mục + `data-nd`, sửa được ở /admin, tới được ở Đi tới màn → Chữ của màn này / Tìm chữ; giá / tên cỡ / % đợt gắn `data-nd-khoa`
   khoá chỉ đường "POS › Cài đặt › Cỡ ly" / "POS › Quản lý › Khuyến mãi › Đợt giảm giá"; khối mới có `hien.mon.co`. K9 / K10 xanh.
@@ -50,6 +54,8 @@ dọn giỏ đúng dòng). "Đặt lại" giữ cỡ khi POS trả `mon[].co` (h
 - src/pages/Menu.jsx
 - src/menuHL.js
 - src/giaoDien/demo_dot.css
+- src/giaoDien/gio_xoa.css
+- src/pages/MonTheoDuong.jsx
 - src/main.jsx
 - src/noiDung/nd/menu.js
 - src/noiDung/nd/donHang.js
