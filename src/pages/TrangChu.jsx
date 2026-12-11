@@ -1,5 +1,5 @@
 import { dungCua, cuaToi, cuaDiem } from '../duLieuKhach.js';
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { loiChao, dinhDangSo } from '../dinhDang.js';
 import { bayGio, coBayGio } from '../bayGio.js';
 import { nhuCauCoMon } from '../menuLoc.js';
@@ -49,7 +49,7 @@ function NhacGiaHan({ hang, moHang }) {
 // Nút đang chọn của "Bán chạy | Ưu đãi" — nhớ trên máy như demo (tqd.homev); khoá của MÁY, không phải dữ liệu khách.
 const KHOA_SEG = 'kh_trang_chu_seg';
 const docSeg = () => { try { return localStorage.getItem(KHOA_SEG) || 'ban'; } catch { return 'ban'; } };
-/** Tab đang chọn luôn nằm trong tầm nhìn khi thanh tab phải vuốt ngang (tới 5 tab — KH-MENU-HL-2): gắn qua ref của nút đang chọn. */
+/** Tab đang chọn luôn nằm trong tầm nhìn khi thanh tab phải vuốt ngang (tới 5 tab — KH-MENU-HL-2): gọi khi đổi tab / đổi số tab. */
 const hienTab = (el) => {
   const p = el && el.parentElement;
   if (!p || p.scrollWidth <= p.clientWidth) return;
@@ -141,6 +141,8 @@ export default function TrangChu({ quangCao, moQuangCao, menu, dangNhap, daBiet 
   // Tab món nổi bật (chủ quán 11.12): theo nhãn POS + Ưu đãi nhiều nhất; tab không có món ẩn; mọi tab dạng lưới 2 cột như Menu.
   const seg = [['ban', 'home.seg.ban', noiBat.ban], ['uu', 'home.seg.uu', uuDai], ['moi', 'home.seg.moi', noiBat.moi], ['hot', 'home.seg.hot', noiBat.hot], ['db', 'home.seg.db', noiBat.dacBiet]].filter((x) => x[2].length > 0);
   const dangSeg = seg.some((x) => x[0] === chonSeg) ? chonSeg : seg.length ? seg[0][0] : '';
+  const thanhTab = useRef(null);
+  useLayoutEffect(() => { const p = thanhTab.current; hienTab(p && p.querySelector('button.on')); }, [dangSeg, seg.length]); // cả khi tải lại mà tab đã nhớ nằm cuối (soát vòng 3)
   const fmore = ndNut('home.fmore');
   const DICH = { menu: moMenu, giovang: moGioVang, tracnghiem: moTracNghiem, kehoach: moKeHoach, uudai: moUuDai, hang: moHang }; // mọi mã trong DICH (noiDung/nd/index.js)
   const di = (dich) => () => DICH[dich]();
@@ -179,8 +181,8 @@ export default function TrangChu({ quangCao, moQuangCao, menu, dangNhap, daBiet 
 
       {ndHien('hien.home.feat') && seg.length > 0 && (
         <>
-          <div className="hseg" role="tablist" aria-label={nd('home.feat')}>
-            {seg.map(([ma, k]) => <button type="button" role="tab" key={ma} aria-selected={dangSeg === ma} className={dangSeg === ma ? 'on' : ''} ref={dangSeg === ma ? hienTab : undefined} onClick={() => datSeg(ma)} {...ndDau(k)}>{nd(k)}</button>)}
+          <div className="hseg" role="tablist" aria-label={nd('home.feat')} ref={thanhTab}>
+            {seg.map(([ma, k]) => <button type="button" role="tab" key={ma} aria-selected={dangSeg === ma} className={dangSeg === ma ? 'on' : ''} onClick={() => datSeg(ma)} {...ndDau(k)}>{nd(k)}</button>)}
           </div>
           <div className="grid2" {...(dangSeg === 'uu' ? ndDau('home.deal.so') : ndDau('home.mon'))}>
             {(seg.find((x) => x[0] === dangSeg) || seg[0])[2].map((m, i) => <MonO key={m.ma} mon={m} chon={chonMon} hang={dangSeg === 'ban' && !coNhanPos(ds) ? i + 1 : undefined} />)}{/* #1 #2 chỉ khi chủ quán tự xếp ở /admin; theo nhãn POS thì không có thứ hạng */}

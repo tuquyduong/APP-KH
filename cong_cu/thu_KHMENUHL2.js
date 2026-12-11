@@ -145,6 +145,9 @@ async function trinhDuyet(pw) {
       await t.locator('.hseg button', { hasText: 'Đặc biệt' }).click(); await t.waitForTimeout(300);
       k(`C4 [${rong}] chạm tab cuối "Đặc biệt" → đúng món, tab nằm trong tầm nhìn`, J(await t.locator('#home .hseg + .grid2 .prod-name').allInnerTexts()) === J(['Cà phê Muối'])
         && await t.evaluate(() => { const b = document.querySelector('.hseg button.on'), h = b.parentElement.getBoundingClientRect(), r = b.getBoundingClientRect(); return r.left >= h.left - 1 && r.right <= h.right + 1; }));
+      await t.reload(); await t.locator('.hseg button').nth(4).waitFor(); await t.waitForTimeout(400);
+      k(`C6 [${rong}] tải lại khi tab đã nhớ là "Đặc biệt" (cuối) → tab đó vẫn sáng VÀ nằm trong tầm nhìn (soát vòng 3)`, (await t.locator('.hseg button.on').innerText()) === 'Đặc biệt'
+        && await t.evaluate(() => { const b = document.querySelector('.hseg button.on'), h = b.parentElement.getBoundingClientRect(), r = b.getBoundingClientRect(); return r.left >= h.left - 1 && r.right <= h.right + 1; }));
       await t.locator('.hseg button', { hasText: 'Ưu đãi nhiều nhất' }).click(); await t.waitForTimeout(300);
       const the = t.locator('#home .hseg + .grid2 .prod-card');
       k(`C5 [${rong}] khách hạng Bạc: tab Ưu đãi có 5 món (mặc định), thẻ đầu là món giảm nhiều nhất theo giá Bạc`, (await the.count()) === 5, String(await the.count()));

@@ -22,3 +22,9 @@
 - K4: luật CSS vuốt ngang áp cho MỌI `.hseg` → khối gợi ý 3 tab ở màn kết quả trắc nghiệm lệch demo, cắt chữ ở 360 / 390. → giới hạn vào `#home .hseg` (ca S4).
 - Nghi ngờ đã xử lý: `hienTab` đo bằng getBoundingClientRect (không offsetLeft), chỉ cuộn khi tab bị khuất.
 - Nghi ngờ báo chủ quán: ngày POS gộp nhãn mà chưa gắn món nào → tab Bán chạy / Món mới tạm trống (một nguồn theo nhãn).
+
+## Soát độc lập vòng 3 — ĐẠT
+- Lỗi vòng 2 đã hết (đo Chromium: khối gợi ý 3 tab ở #tcr giống demo ở 360 / 390; Trang chủ 5 tab vuốt được; 1024 / 1440 chia đều). Không lỗi mới.
+- Nghi ngờ (có từ trước): tải lại khi tab đã nhớ là tab cuối, nếu tab thứ 5 tới sau lần vẽ đầu thì tab sáng nằm ngoài khung. → `hienTab` gọi trong useLayoutEffect theo [dangSeg, số tab].
+  Ca C6 (Chromium) thêm làm hàng rào; máy chat KHÔNG tái hiện được lỗi gốc bằng POS giả (5 tab tới cùng lúc) — sửa theo phân tích của người soát.
+- Cuối: Chromium thu_KHMENUHL2 47/0 · KHTN3 61/0; `--day-du` không trình duyệt 135/0; cổng: xem commit gộp.
