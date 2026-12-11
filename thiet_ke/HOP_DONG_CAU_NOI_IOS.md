@@ -6,6 +6,7 @@ CHU: App KH (kho `tuquyduong/APP-KH`, tệp `thiet_ke/HOP_DONG_CAU_NOI_IOS.md`).
 NGUON: `claude/CAU_NOI_IOS_HAM_KHUNG_01122026.md` (bản 16:25: hàm 1–8 + 13, câu xin quyền vị trí chủ quán chốt 16:20) · `claude/TRA_LOI_APPKH_IOS_01122026.md` (mục 4, rủi ro 2, 6, 8)
 · `claude/YEU_CAU_THU_AHAMOVE_GUI_APPKH_POS_01122026.md` (nút GPS, KH-MUA-3).
 · v2: `claude/phieu_IOS-5.md` (bảng hàm 9a–14) · `claude/phieu_IOS-6.md` + `claude/TRA_LOI_IOS_GUI_APPKH_08122026.md` (hàm 12 đổi sang `TQDKhung.luuTep`, hàm 15) · `claude/YEU_CAU_IOS_GUI_APPKH_08122026b.md` (xin quyền đúng lúc).
+· v3: `claude/YEU_CAU_IOS_GUI_APPKH_11122026.md` mục 1 (hàm 16, 17, hàm 4 mở rộng — ghi âm nhắc việc trong App iPhone, chủ quán chốt 11.12 15:47; phía iPhone: phiếu IOS-9).
 
 ## 0. Nguyên tắc
 1. **Một chỗ:** mọi lời gọi khung nằm trong `src/iphone.js` của App web (bộ kiểm K12). Tệp khác chỉ gọi HÀM của `iphone.js` (tên ở mục 2), không đụng `window.Capacitor`.
@@ -24,6 +25,9 @@ NGUON: `claude/CAU_NOI_IOS_HAM_KHUNG_01122026.md` (bản 16:25: hàm 1–8 + 13,
   trên Store (nếu không: khung từ chối gói → khách kẹt bản cũ, không nhận sửa lỗi web).
 - Lần tăng 1 → 2 (10.12.2026): App CHƯA lên Store (chỉ TestFlight), nên điều (b) thay bằng: TestFlight bản 9 (khung v2) đã có + goi.yml đã nâng `KHUNG_CAU_NOI` lên 2 (mục 6).
 - Đổi CÁCH khung làm bên trong mà tên / tham số / trả về / mã lỗi giữ nguyên → không tăng số.
+- Lần tăng 2 → 3 (mục 2c): App CHƯA lên Store, nên như lần 1 → 2 — điều (b) thay bằng: chat iPhone đã gộp IOS-9 (khung v3) + goi.yml đã nâng `KHUNG_CAU_NOI` lên 3 và BÁO App KH.
+  Tới lúc đó mục 2c nằm sẵn trong hợp đồng nhưng `PHIEN_BAN` (dòng đầu + `phien_ban` khối máy đọc), `public/cau_noi.json`, `CAU_NOI_PHIEN_BAN` VẪN là 2 (K12b đòi ba số bằng nhau);
+  App web chỉ gọi hàm 2c khi khung báo `cau_noi >= 3`, nên gói web `cau_noi: 2` chạy đúng ở khung v2 lẫn v3. **Commit gộp:** đổi CẢ BỐN chỗ 2 → 3 trong một commit riêng.
 
 ## 2. Các hàm — v1 (bản nộp Apple 07.12)
 Cột "App web gọi" là hàm của `src/iphone.js`. Cột "Khung" là lời gọi plugin DUY NHẤT được phép bên trong hàm đó (khối máy đọc ở cuối liệt kê đúng các cặp này).
@@ -74,6 +78,22 @@ Khung v2 trả lỗi của `TQDKhung.*` bằng `resolve({ loi, ma? })` (KHÔNG r
 | 12 | `luuTep(ten, noiDung)` (KH-IOS-WEB-3 "Lưu dữ liệu ra tệp") | `TQDKhung.luuTep({ ten, noi_dung })` | tệp tạm `.json` ≤ 2 MB → bảng Chia sẻ → xoá → `{ da_chia_se: true }` | `HUY` · `LOI`. App web KHÔNG gọi `Filesystem.*` / `Share.*` (IOS-6 bỏ hai gói). Nhập tệp giữ `<input type="file">` |
 | 14 | `moCaiDatApp()` — sau `TU_CHOI` (thông báo / nhắc) | `TQDKhung.moCaiDat()` | → `{ da_mo: bool }` | |
 | 15 | `xinDanhGiaApp()` — lúc khách vừa vui (đơn thứ 2 trở đi hoàn thành, đang ở Theo dõi đơn), ≤ 1 lần / 120 ngày / máy | `TQDKhung.xinDanhGia()` | → `{ ok: bool }` (Apple tự quyết hiện hộp; TestFlight không bao giờ hiện) | `{ ok: false, ly_do: "KHONG_CO_CANH" }`. Không thưởng, không hộp tự vẽ (App Review 5.6.1) |
+
+## 2c. Các hàm — v3 (khung IOS-9: ghi âm nhắc việc trong App iPhone; App web chỉ gọi khi `thongTinKhung().cau_noi >= 3` — `khungV3()`)
+Như v2: `TQDKhung.*` trả lỗi bằng `resolve({ loi })` (KHÔNG reject) — `iphone.js` đọc `loi`. Khung cũ (v1 / v2) hoặc ngoài khung → hàm 16 / 17 trả `{ bo_qua: true }`, KHÔNG gọi khung.
+
+| # | App web gọi (`iphone.js`) | Khung | Tham số → trả về | Lỗi / ghi chú |
+|---|---|---|---|---|
+| 16 | `luuTiengNhac(id, blob)` — khi khách bấm "Lưu tiếng" (sau khi tiếng đã vào IndexedDB `kh_tieng_nhac`) | `TQDKhung.luuTieng({ id, du_lieu })` | `id` = id tiếng của `tiengNhac.js` (`^[A-Za-z0-9_-]{1,40}$`); `du_lieu` = base64 của blob MediaRecorder (chuỗi base64 ≤ 2 MB — `iphone.js` chặn trước khi gửi) → `{ am_thanh: "tqd_tieng_<id>.caf", giay }` | `LOI` (sai id / quá cỡ / quá 10 tiếng) · `KHONG_HO_TRO` (không đọc được âm thanh). `iphone.js` hẹn 20 giây → `HET_GIO`. `am_thanh` khác `tqd_tieng_<id>.caf` → `LOI`. Lỗi → App bỏ bản trong IndexedDB, báo khách (mục `tieng.loiMay`), việc giữ Chuông của App |
+| 17 | `xoaTiengNhac(id?)` — khách xoá một tiếng (có `id`); Đăng xuất / khách khác đăng nhập / "Xoá toàn bộ dữ liệu Kế hoạch" (không `id` — cùng chỗ `tiengNhac.xoaKhoTieng` mà `luuMay.js` gọi) | `TQDKhung.xoaTieng({ id? })` | có `id` → xoá một; `{}` → xoá HẾT tiếng của App → `{ da_xoa: n }` | `LOI` |
+| 4 (mở rộng) | `dongBoNhacMay(dsNhac)` | như 2.1 | mỗi nhắc thêm `am_thanh?` (tên từ hàm 16) → `sound: am_thanh` của `LocalNotifications.schedule`; `luc` nhận thêm `"YYYY-MM-DDTHH:mm:ss"` (→ `schedule.at` có giây); `lap` nhận thêm `giay?` (0–59 → `schedule.on.second`) | như 2.1. `am_thanh` sai dạng → bỏ `sound` (nhắc vẫn đặt); `giay` ngoài 0–59 → bỏ nhắc |
+
+- **Khung:** đổi tiếng sang chuông thông báo (Library/Sounds, caf), cắt ≤ 29 giây (App web ghi ≤ 25 giây nên không cắt thực tế). Tệp chuông không còn (máy mới, đã xoá) → chuông mặc định, không lỗi.
+  Khung KHÔNG giữ tên / nội dung việc; tiếng chỉ trên máy (Chính sách bản 3 Điều 4, 9 — không đổi chính sách).
+- **App web (KH-IOS-GHIAM):** khối ghi âm trong App iPhone hiện khi `cau_noi >= 3` VÀ công tắc /admin `hien.ip.ghiAm` (mặc định BẬT; tắt → App iPhone ẩn ghi âm và nhắc bằng chuông thường, web không đổi).
+  Việc có tiếng + quyền nhắc → `nhacMay.dsNhacMay(…, { tieng: true })` gửi `lan` nhắc (1–3) cách 30 giây: lần 1 `luc` như cũ (`…THH:mm`), lần 2 `…THH:mm:30`, lần 3 phút kế `…THH:(mm+1):00`;
+  mỗi nhắc `am_thanh`; vẫn ≤ 60 nhắc tổng (cắt nhắc xa nhất). App gửi MỌI nhắc bằng `luc` (mục 2.1 — việc lặp đã trải thành từng lần), nên `lap.giay` là khả năng của hàm 4, App hiện chưa dùng.
+  Ngoài khung / khung v1–v2: không gọi hàm 16 / 17, nhắc không `am_thanh`, không giây, không lặp — y hệt v2.
 
 ## 3. Mã lỗi chung (`{ loi: '<MÃ>' }`)
 | Mã | Nghĩa |
@@ -128,7 +148,9 @@ Khung v2 trả lỗi của `TQDKhung.*` bằng `resolve({ loi, ma? })` (KHÔNG r
     { "so": 11, "ten": "themTheVi", "goi": [["TQDKhung", "themTheVi"]] },
     { "so": 12, "ten": "luuTep", "goi": [["TQDKhung", "luuTep"]] },
     { "so": 14, "ten": "moCaiDatApp", "goi": [["TQDKhung", "moCaiDat"]] },
-    { "so": 15, "ten": "xinDanhGiaApp", "goi": [["TQDKhung", "xinDanhGia"]] }
+    { "so": 15, "ten": "xinDanhGiaApp", "goi": [["TQDKhung", "xinDanhGia"]] },
+    { "so": 16, "ten": "luuTiengNhac", "tu_ban": 3, "goi": [["TQDKhung", "luuTieng"]] },
+    { "so": 17, "ten": "xoaTiengNhac", "tu_ban": 3, "goi": [["TQDKhung", "xoaTieng"]] }
   ],
   "ma_loi": ["KHONG_CO_PLUGIN", "TU_CHOI", "HET_GIO", "KHONG_HO_TRO", "URL_LA", "LOI", "HUY", "LOI_TAI"]
 }
@@ -139,3 +161,4 @@ Khung v2 trả lỗi của `TQDKhung.*` bằng `resolve({ loi, ma? })` (KHÔNG r
   `capacitor://localhost` ở POS); 9–12 hẹn v2. Vào kho bằng commit script của chat khi mở KH-IOS-WEB-1 (cùng K12 / K12b).
 - v1 (ghi chú, không đổi số) · 04.12.2026 · thư chat iPhone `YEU_CAU_IOS_GUI_APPKH_04122026b`: mục 2 hàm 13 — Info.plist có thêm khoá Always cùng câu (ITMS-90683); hành vi App không đổi, không đổi hàm / mã lỗi nên PHIEN_BAN giữ 1. Chính sách riêng tư v1 không đổi (Điều 2.3, Điều 9).
 - v2 · 10.12.2026 · chat App KH (KH-TB-IOS) chép bản chốt của chat iPhone: hàm 9a, 9, 10, 11, 12 (`TQDKhung.luuTep` thay Filesystem + Share — IOS-6), 14 (`TQDKhung.moCaiDat`), 15 (`TQDKhung.xinDanhGia`); mã lỗi `HUY`, `LOI_TAI`. App web chỉ gọi hàm v2 khi khung báo `cau_noi >= 2`. Gộp main 10.12 19:20 (TestFlight bản dựng 21 — chat iPhone 10.12b).
+- v3 (mục 2c, CHƯA tăng số) · 11.12.2026 · chat App KH (KH-IOS-GHIAM) chép đề xuất của chat iPhone (`YEU_CAU_IOS_GUI_APPKH_11122026` mục 1): hàm 16 `TQDKhung.luuTieng`, 17 `TQDKhung.xoaTieng`, hàm 4 thêm `am_thanh` (→ `sound`), `luc` có giây, `lap.giay`. Khối máy đọc có 16 / 17 (`"tu_ban": 3`) để K12b cho `iphone.js` gọi; App chỉ gọi khi khung báo `cau_noi >= 3`. `PHIEN_BAN` vẫn 2 tới khi chat iPhone báo đã gộp IOS-9 + `KHUNG_CAU_NOI = 3` → commit gộp đổi bốn chỗ 2 → 3 (mục 1).

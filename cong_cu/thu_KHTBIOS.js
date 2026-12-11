@@ -70,11 +70,11 @@ const ngoai = () => { globalThis.window = {}; };
 
 (async () => {
   console.log('Phần 1 — src/iphone.js hàm v2 (Capacitor giả)');
-  await thu('A1 CAU_NOI_PHIEN_BAN = 2 · public/cau_noi.json = 2 · hợp đồng PHIEN_BAN 2 · có đủ hàm v2', async () => {
+  await thu('A1 CAU_NOI_PHIEN_BAN ≥ 2 = public/cau_noi.json = hợp đồng PHIEN_BAN (đọc từ mã — lần gộp v3 không phải sửa bài này) · có đủ hàm v2', async () => {
     const I = await napMoi('src/iphone.js');
     const ten = ['khungV2', 'quyenThongBaoMay', 'dangKyThongBao', 'khiChamThongBao', 'duongTuTin', 'themTheVi', 'luuTep', 'moCaiDatApp', 'xinDanhGiaApp'];
-    const hd = docTho('thiet_ke/HOP_DONG_CAU_NOI_IOS.md');
-    return [I.CAU_NOI_PHIEN_BAN === 2 && JSON.parse(docTho('public/cau_noi.json')).cau_noi === 2 && /^PHIEN_BAN: 2$/m.test(hd) && /"phien_ban": 2/.test(hd) && ten.every((x) => typeof I[x] === 'function'),
+    const hd = docTho('thiet_ke/HOP_DONG_CAU_NOI_IOS.md'), so = I.CAU_NOI_PHIEN_BAN;
+    return [so >= 2 && JSON.parse(docTho('public/cau_noi.json')).cau_noi === so && new RegExp(`^PHIEN_BAN: ${so}$`, 'm').test(hd) && hd.includes(`"phien_ban": ${so}`) && ten.every((x) => typeof I[x] === 'function'),
       ten.filter((x) => typeof I[x] !== 'function').join(',')];
   });
   await thu('A2 NGOÀI khung: mọi hàm v2 → { bo_qua: true }, khungV2 false, khiChamThongBao trả hàm gỡ rỗng — 0 lời gọi', async () => {

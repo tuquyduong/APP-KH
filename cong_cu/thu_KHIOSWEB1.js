@@ -64,11 +64,13 @@ const lap = (n, f) => Array.from({ length: n }, (_, i) => f(i));
   const NM = (f) => napMoi('src/iphone.js').then((m) => f(m));
 
   // ----- A1 · A2 -----
-  k('A1 public/cau_noi.json = { "cau_noi": 2 } (KH-TB-IOS: hợp đồng v2 — khung bản 9)', J(JSON.parse(docTho('public/cau_noi.json') || 'null')) === '{"cau_noi":2}');
-  await thu('A1 CAU_NOI_PHIEN_BAN = 2 (KH-TB-IOS) và đủ hàm 1–8 + 13 + trongAppIphone + batDauKhung', async () => {
+  // Số cầu nối đọc từ MÃ (KH-IOS-GHIAM: lần gộp v3 chỉ đổi số ở mã + hợp đồng, bài này không phải sửa): ≥ 2 (từ KH-TB-IOS) và cau_noi.json = CAU_NOI_PHIEN_BAN
+  const SO_CAU_NOI = Number((/CAU_NOI_PHIEN_BAN\s*=\s*(\d+)/.exec(docTho('src/iphone.js')) || [])[1]);
+  k('A1 public/cau_noi.json = { "cau_noi": CAU_NOI_PHIEN_BAN } (≥ 2 từ KH-TB-IOS — khung bản 9)', SO_CAU_NOI >= 2 && J(JSON.parse(docTho('public/cau_noi.json') || 'null')) === J({ cau_noi: SO_CAU_NOI }), String(SO_CAU_NOI));
+  await thu('A1 CAU_NOI_PHIEN_BAN ≥ 2 (KH-TB-IOS) và đủ hàm 1–8 + 13 + trongAppIphone + batDauKhung', async () => {
     const I = await napMoi('src/iphone.js');
     const ten = ['thongTinKhung', 'baoGoiSanSang', 'quyenNhacMay', 'xinQuyenNhacMay', 'dongBoNhacMay', 'khiChamNhac', 'moNgoai', 'khiMoTuLink', 'khiQuayLaiApp', 'layViTri', 'trongAppIphone', 'batDauKhung'];
-    return [I.CAU_NOI_PHIEN_BAN === 2 && ten.every((x) => typeof I[x] === 'function'), ten.filter((x) => typeof I[x] !== 'function').join(',')];
+    return [I.CAU_NOI_PHIEN_BAN >= 2 && I.CAU_NOI_PHIEN_BAN === SO_CAU_NOI && ten.every((x) => typeof I[x] === 'function'), ten.filter((x) => typeof I[x] !== 'function').join(',')];
   });
   await thu('A2 trongAppIphone: chỉ khi isNativePlatform() === true VÀ getPlatform() === "ios"', async () => {
     const I = await napMoi('src/iphone.js'), ra = [];

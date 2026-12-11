@@ -97,6 +97,8 @@ export const KE_HOACH = [
   c('dnv.xem', 'Dải nhắc việc · nút Xem', 'Xem'), c('dnv.tat', 'Dải nhắc việc · nút tắt (máy đọc màn hình)', 'Tắt thông báo'),
   // ----- tiếng nhắc tự ghi âm (KH-NHAC-2): khối trong khung "Hẹn giờ nhắc" của bảng việc + báo ở dải nhắc -----
   { khoa: 'hien.kh.ghiAm', man: 'Kế hoạch › Tiếng nhắc', ten: 'Hiện khối: tiếng nhắc tự ghi âm (trong khung Hẹn giờ nhắc)', loai: 'battat', macDinh: true },
+  // App iPhone (KH-IOS-GHIAM, cầu nối v3): công tắc RIÊNG — quán tắt ghi âm trong App iPhone (vd micro máy thật lỗi) mà web không đổi; tắt thì nhắc trên iPhone về chuông thường
+  { khoa: 'hien.ip.ghiAm', man: 'Kế hoạch › Tiếng nhắc', ten: 'Hiện khối: tiếng nhắc tự ghi âm TRONG APP IPHONE (tắt → App iPhone ẩn ghi âm và nhắc bằng chuông thường; web không đổi)', loai: 'battat', macDinh: true },
   tn('tieng.nhan', 'Tiếng nhắc · tiêu đề khối', 'Tiếng nhắc'), tn('tieng.chuong', 'Tiếng nhắc · lựa chọn mặc định', 'Chuông của App'),
   tn('tieng.ghiAm', 'Tiếng nhắc · nút Ghi âm', '🎙 Ghi âm tiếng mới'), tn('tieng.dung', 'Tiếng nhắc · nút Dừng', '⏹ Dừng'),
   tn('tieng.dangGhi', 'Tiếng nhắc · đang ghi', '● Đang ghi… tối đa {giay} giây', ['giay']), tn('tieng.nghe', 'Tiếng nhắc · nút Nghe thử', '▶ Nghe thử'),
@@ -110,6 +112,8 @@ export const KE_HOACH = [
   tn('tieng.gioiHan', 'Tiếng nhắc · giới hạn của trình duyệt', 'Tiếng ghi âm phát khi App đang mở. App đóng thì điện thoại báo bằng chuông thông báo thường.', null, 'doan'),
   tn('tieng.tuChoi', 'Tiếng nhắc · báo không cho dùng micro', 'Không dùng được micro. Bạn vẫn dùng được Chuông của App.'), tn('tieng.loiGhi', 'Tiếng nhắc · báo lỗi ghi âm', 'Không ghi âm được trên máy này. Bạn vẫn dùng được Chuông của App.'),
   tn('tieng.khongLuu', 'Tiếng nhắc · báo máy không cho lưu', 'Không lưu được tiếng ghi âm trên máy này (cửa sổ riêng tư?) — tiếng chưa được lưu'),
+  tn('tieng.loiMay', 'Tiếng nhắc · App iPhone: iPhone chưa nhận tiếng làm chuông nhắc', 'iPhone chưa nhận được tiếng này để làm chuông nhắc — việc vẫn nhắc bằng Chuông của App. Bạn bấm Lưu tiếng lần nữa hoặc ghi lại nhé.', null, 'doan'),
+  tn('tieng.gioiHanIp', 'Tiếng nhắc · App iPhone: tiếng ghi âm là chuông của thông báo nhắc', 'Trong App iPhone, tiếng ghi âm là chuông của thông báo nhắc — kêu cả khi App đang đóng. Máy đang để im lặng thì không có tiếng.', null, 'doan'),
   tn('tieng.daLuu', 'Tiếng nhắc · báo đã lưu', 'Đã lưu tiếng “{ten}”', ['ten']), tn('tieng.daXoa', 'Tiếng nhắc · báo đã xoá', 'Đã xoá tiếng “{ten}”', ['ten']),
   tn('tieng.daDay', 'Tiếng nhắc · đủ số tiếng', 'Đã đủ {so} tiếng trên máy này, xoá bớt tiếng cũ nhé', ['so']),
   tn('tieng.thieu', 'Tiếng nhắc · báo tiếng chưa có trên máy này (máy mới / đã xoá)', 'Tiếng “{ten}” chưa có trên máy này — ghi lại', ['ten']),

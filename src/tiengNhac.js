@@ -1,8 +1,10 @@
 // Tiếng nhắc việc khách TỰ GHI ÂM (KH-NHAC-2) — chỗ DUY NHẤT của App chạm micro (getUserMedia / MediaRecorder), kho IndexedDB tiếng ghi âm và việc phát tiếng.
 // Tiếng ghi âm CHỈ ở máy khách (IndexedDB `kh_tieng_nhac`; tệp lớn nên không dùng localStorage): KHÔNG gửi đi đâu, không vào tệp chuyển dữ liệu. Việc ở `kh_kehoach` chỉ giữ
 // `tieng: { id, ten, lan }` (tên + số lần lặp, không có âm thanh). Xoá kho khi Đăng xuất / khách khác đăng nhập (luuMay.js) và khi khách bấm xoá. Hết phiên (401) không xoá.
-// Không tự viết lời gọi window.Capacitor: trong App iPhone phần ghi âm ẨN (ghi âm do khung làm ở cầu nối bản 2 — chưa có); chỉ đổi điều kiện ở `ghiAmDuocPhep`.
-import { trongAppIphone } from './iphone.js';
+// App iPhone (KH-IOS-GHIAM, cầu nối v3): ghi âm như web (MediaRecorder trong khung), Lưu → IndexedDB + giao khung làm chuông nhắc (hàm 16), xoá → hàm 17.
+// Chỉ khi khung báo cau_noi >= 3 VÀ công tắc /admin `hien.ip.ghiAm` bật; khung cũ → ẩn như trước. Không tự viết lời gọi khung: mọi lời gọi qua src/iphone.js.
+import { trongAppIphone, daBietKhungV3, khungV3, luuTiengNhac, xoaTiengNhac } from './iphone.js';
+import { ndHien } from './noiDung/nd.js';
 
 export const TIENG_TOI_DA_GIAY = 25; // một tiếng ghi tối đa; tới đó tự dừng
 export const LAP_GIAY = 30; // cách nhau giữa hai lần phát (tính từ lúc bắt đầu lần trước)
@@ -36,11 +38,17 @@ export function chonTiengPhat(tieng, dsId) {
 }
 const tuMay = () => ({
   iphone: trongAppIphone(),
+  v3: daBietKhungV3(),
+  batIp: ndHien('hien.ip.ghiAm'),
   coMediaRecorder: typeof MediaRecorder !== 'undefined',
   coMic: !!(typeof navigator !== 'undefined' && navigator.mediaDevices && navigator.mediaDevices.getUserMedia),
 });
-/** Có cho khách ghi âm không: web có MediaRecorder + micro; App iPhone → ẩn (cầu nối bản 2 chưa có). */
-export function ghiAmDuocPhep({ iphone, coMediaRecorder, coMic } = tuMay()) { return !iphone && !!coMediaRecorder && !!coMic; }
+/** Có cho khách ghi âm không: cần MediaRecorder + micro; App iPhone thêm: khung cầu nối v3 VÀ công tắc hien.ip.ghiAm bật (khung cũ → ẩn). */
+export function ghiAmDuocPhep({ iphone, v3, batIp, coMediaRecorder, coMic } = tuMay()) { return (!iphone || (!!v3 && !!batIp)) && !!coMediaRecorder && !!coMic; }
+/** App iPhone: tiếng tự ghi âm làm chuông của thông báo nhắc (hàm 4 kèm am_thanh, lặp `lan` lần) — khung v3 + công tắc hien.ip.ghiAm. Đọc ngay, không hỏi khung. */
+export const tiengLamChuongMay = () => daBietKhungV3() && ndHien('hien.ip.ghiAm');
+/** Hỏi khung (một lần) có ghi âm được không — true thì màn vẽ lại để hiện khối tiếng. Ngoài khung / khung cũ → false. */
+export const hoiGhiAmMay = () => khungV3();
 
 // ----- kho IndexedDB (mỗi thao tác mở rồi ĐÓNG ngay, để xoá cả kho không bị chặn) -----
 const khoMay = () => { try { return globalThis.indexedDB; } catch { return undefined; } };
@@ -64,13 +72,19 @@ async function lamViec(idb, kieu, f) {
     return kq;
   } finally { db.close(); }
 }
-/** Lưu một tiếng → { id } | { loi } (kho bị chặn / đầy: KHÔNG có id — màn không được báo "đã lưu"). */
+/**
+ * Lưu một tiếng → { id } | { loi } (kho bị chặn / đầy: KHÔNG có id — màn không được báo "đã lưu").
+ * App iPhone v3: lưu kho xong giao khung làm chuông (hàm 16); khung không nhận → bỏ bản trong kho, { loi: 'KHUNG' } (việc vẫn dùng Chuông của App).
+ */
 export async function luuTieng({ ten, blob, giay }, idb = khoMay()) {
+  let id;
   try {
-    const id = `t${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+    id = `t${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
     await lamViec(idb, 'readwrite', (b) => b.put({ id, ten: chuanTen(ten), giay, mime: blob.type || '', blob, luc: Date.now() }));
-    return { id };
   } catch { return { loi: 'KHONG_LUU' }; }
+  const k = await luuTiengNhac(id, blob);
+  if (k && k.loi) { await xoaTieng(id, idb); return { loi: 'KHUNG' }; }
+  return { id };
 }
 /** Các tiếng trên máy (mới nhất trước), không kèm âm thanh: [{ id, ten, giay }]; kho chặn → []. */
 export async function dsTieng(idb = khoMay()) {
@@ -83,11 +97,14 @@ export async function dsTieng(idb = khoMay()) {
 export async function docTieng(id, idb = khoMay()) {
   try { return (await lamViec(idb, 'readonly', (b) => b.get(id))) || null; } catch { return null; }
 }
+/** Xoá một tiếng khỏi kho; App iPhone v3: xoá cả chuông của nó trong khung (hàm 17). */
 export async function xoaTieng(id, idb = khoMay()) {
+  xoaTiengNhac(id);
   try { await lamViec(idb, 'readwrite', (b) => b.delete(id)); return true; } catch { return false; }
 }
-/** Xoá CẢ kho tiếng (Đăng xuất / khách khác / nút xoá Kế hoạch). Không có kho / bị chặn → không làm gì, không ném. */
+/** Xoá CẢ kho tiếng (Đăng xuất / khách khác / nút xoá Kế hoạch) + mọi chuông tiếng trong khung App iPhone. Không có kho / bị chặn → không làm gì, không ném. */
 export function xoaKhoTieng(idb = khoMay()) {
+  xoaTiengNhac(); // App iPhone v3: xoá HẾT chuông tiếng của App trong khung (hàm 17 không id); ngoài khung / khung cũ: không làm gì
   return new Promise((xong) => {
     try {
       const r = idb.deleteDatabase(KHO_TIENG);

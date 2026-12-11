@@ -77,7 +77,7 @@ import QuaCuaToi from './pages/QuaCuaToi.jsx';
 import PhieuQua from './pages/PhieuQua.jsx';
 import HopTin from './pages/HopTin.jsx';
 import { quenKeHoach, dongBoNhac, datNgayMo } from './components/dungKeHoach.js';
-import { batDauKhung, baoGoiSanSang, khiQuayLaiApp, dongBoNhacMay, duongNoiBo, trongAppIphone } from './iphone.js';
+import { batDauKhung, baoGoiSanSang, khiQuayLaiApp, dongBoNhacMay, duongNoiBo, trongAppIphone, khungV3 } from './iphone.js';
 import { docNgay } from './kehoach.js';
 import MoiBanBe from './components/MoiBanBe.jsx';
 import TheQua, { NhanQua } from './pages/TheQua.jsx';
@@ -309,7 +309,10 @@ export default function App() {
   useEffect(() => { baoGoiSanSang(); /* ĐÚNG MỘT lần, sau lần vẽ đầu (không chờ màn mở tắt) */ return batDauKhung({ moDuong: (p) => moDuongMoi.current(p) }); }, []);
   // Quay lại App: khung báo bằng appStateChange — phát lại ĐÚNG sự kiện visibilitychange mà mọi chỗ làm mới đang nghe (heThong, duLieuKhach, kho nội dung…); đã có visibilitychange thật
   // trong ±1 giây thì không phát thêm. Đồng bộ nhắc việc lại. Đăng xuất / hết phiên → huỷ hết nhắc; vừa biết khách (kể cả khách KHÁC — luuMay vừa dọn) → đặt theo bản Kế hoạch của khách đó.
-  useEffect(() => { if (!dangNhap) dongBoNhacMay([]); else if (daBiet) dongBoNhac(); }, [dangNhap, daBiet]);
+  // Khung v3 (KH-IOS-GHIAM): vừa biết khung ghi âm được → đồng bộ lại để nhắc có tiếng tự ghi âm dùng đúng tiếng (hỏi khung một lần; ngoài khung / khung cũ: không vẽ lại)
+  const [khung3, datKhung3] = useState(false);
+  useEffect(() => { let con = true; khungV3().then((x) => { if (con && x) datKhung3(true); }); return () => { con = false; }; }, []);
+  useEffect(() => { if (!dangNhap) dongBoNhacMay([]); else if (daBiet) dongBoNhac(); }, [dangNhap, daBiet, khung3]);
   useEffect(() => {
     if (!trongAppIphone()) return undefined; // ngoài khung: không thêm bộ nghe nào
     let thuCuoi = 0, hen = 0;

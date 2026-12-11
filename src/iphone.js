@@ -1,4 +1,5 @@
-// Cầu nối App web ↔ khung App iPhone (KH-IOS-WEB-1) — CHỖ DUY NHẤT nói chuyện với khung (bộ kiểm K12 / K12b). Hợp đồng: thiet_ke/HOP_DONG_CAU_NOI_IOS.md v2 (hàm 9–15 từ khung bản 9).
+// Cầu nối App web ↔ khung App iPhone (KH-IOS-WEB-1) — CHỖ DUY NHẤT nói chuyện với khung (bộ kiểm K12 / K12b). Hợp đồng: thiet_ke/HOP_DONG_CAU_NOI_IOS.md v2 (hàm 9–15 từ khung bản 9)
+// + mục 2c v3 (hàm 16–17, hàm 4 mở rộng — KH-IOS-GHIAM): chỉ gọi khi khung báo cau_noi >= 3 (khungV3), khung cũ → { bo_qua: true } như ngoài khung.
 // Ngoài khung (Safari, Chrome, Zalo, máy tính): mọi hàm trả { bo_qua: true } ngay, hàm "nghe" trả hàm gỡ rỗng — không ném lỗi, không đụng gì.
 // Trong khung: mọi lời gọi là Promise đã bắt lỗi → { loi: '<MÃ>' } (mục 3). Khung tiêm window.Capacitor; App web không nhập gói thư viện nào của khung.
 // Chuỗi / mã lỗi thật của plugin chưa biết chắc → đọc MỀM (cả code lẫn message); kho iPhone ghi lại chuỗi thật trên TestFlight, đổi cách đọc không đổi hợp đồng.
@@ -12,6 +13,10 @@ const VI_TRI_PLUGIN_MS = 15000;
 const HEN_DONG_BO_MS = 10000;
 const HEN_DANG_KY_MS = 10000; // hàm 9: chờ sự kiện registration tối đa ngần này (sau khi khách đã trả lời hộp xin quyền)
 const HOP_TEP_TOI_DA = 2 * 1024 * 1024; // hàm 12: khung nhận tệp ≤ 2 MB // mỗi lần đồng bộ nhắc chờ tối đa ngần này (plugin treo thì bỏ lần đó)
+const HOP_TIENG_TOI_DA = 2 * 1024 * 1024; // hàm 16: chuỗi base64 gửi khung ≤ 2 MB (tiếng ghi ≤ 25 giây chỉ vài trăm KB)
+const HEN_LUU_TIENG_MS = 20000; // hàm 16: khung đổi tiếng sang chuông (caf) — plugin không trả lời thì nút Lưu không treo
+const MA_TIENG = /^[A-Za-z0-9_-]{1,40}$/; // id tiếng của tiengNhac.js
+const AM_THANH = /^tqd_tieng_[A-Za-z0-9_-]{1,40}\.caf$/; // tên chuông khung trả ở hàm 16
 const TOI_DA_NHAC = 60; // iOS giữ tối đa 64 nhắc chờ
 const HOST_APP = 'tuquyduong.com';
 const LINK_NGOAI = /^(tel:|mailto:|https:|zalo:)/i;
@@ -61,16 +66,17 @@ const quyenTu = (r) => (r.loi ? r : { quyen: QUYEN[r.display] || 'chua_hoi' });
 export const quyenNhacMay = trong(async () => quyenTu(await goi(() => khung().Plugins.LocalNotifications.checkPermissions())));
 export const xinQuyenNhacMay = trong(async () => quyenTu(await goi(() => khung().Plugins.LocalNotifications.requestPermissions())));
 
-function nhacChoMay(n) { // { id, tieu_de, noi_dung, luc | lap, duong_dan } → thông báo của plugin; sai dạng / đã qua → null
+function nhacChoMay(n) { // { id, tieu_de, noi_dung, luc | lap, duong_dan, am_thanh? } → thông báo của plugin; sai dạng / đã qua → null
   if (!n || !Number.isInteger(n.id) || n.id <= 0 || typeof n.tieu_de !== 'string' || typeof n.noi_dung !== 'string' || !duongNoiBo(n.duong_dan) || !!n.luc === !!n.lap) return null;
-  const nhac = { id: n.id, title: n.tieu_de, body: n.noi_dung, extra: { duong_dan: n.duong_dan } };
+  const nhac = { id: n.id, title: n.tieu_de, body: n.noi_dung, extra: { duong_dan: n.duong_dan }, ...(typeof n.am_thanh === 'string' && AM_THANH.test(n.am_thanh) ? { sound: n.am_thanh } : {}) };
   if (n.luc) {
-    const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(n.luc);
-    const at = m && new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]); // giờ của máy (không đọc chuỗi giờ như UTC)
+    const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::([0-5]\d))?$/.exec(n.luc); // v3: thêm giây (lần lặp cách 30 giây của tiếng nhắc)
+    const at = m && new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], m[6] ? +m[6] : 0); // giờ của máy (không đọc chuỗi giờ như UTC)
     return at && at.getTime() > Date.now() ? { ...nhac, schedule: { at } } : null;
   }
-  const { gio, phut, thu } = n.lap;
-  return Number.isInteger(gio) && Number.isInteger(phut) ? { ...nhac, schedule: { on: { hour: gio, minute: phut, ...(thu ? { weekday: thu } : {}) }, repeats: true } } : null;
+  const { gio, phut, thu, giay } = n.lap;
+  if (giay !== undefined && !(Number.isInteger(giay) && giay >= 0 && giay <= 59)) return null;
+  return Number.isInteger(gio) && Number.isInteger(phut) ? { ...nhac, schedule: { on: { hour: gio, minute: phut, ...(thu ? { weekday: thu } : {}), ...(giay !== undefined ? { second: giay } : {}) }, repeats: true } } : null;
 }
 let thuTu = 0; // số thứ tự của lần đồng bộ mới nhất
 async function dongBo(ds, tu) {
@@ -122,13 +128,19 @@ export const khiMoTuLink = (cb) => (!trongAppIphone() ? () => {} : nghe(() => kh
 })));
 export const khiQuayLaiApp = (cb) => (!trongAppIphone() ? () => {} : nghe(() => khung().Plugins.App.addListener('appStateChange', (e) => cb(!!e && e.isActive === true))));
 
-// ----- v2 (khung bản 9): có đủ hàm v2 không — hỏi khung MỘT lần (khung cũ / ngoài khung → false: App ẩn nút v2) -----
-let hoiV2 = null;
-export function khungV2() {
-  if (!trongAppIphone()) return Promise.resolve(false);
-  if (!hoiV2) hoiV2 = thongTinKhung().then((r) => !r.loi && Number(r.cau_noi) >= 2, () => false);
-  return hoiV2;
+// ----- số cầu nối của khung: hỏi khung MỘT lần (khung cũ / ngoài khung → 0: App ẩn phần của bản cao hơn) -----
+let hoiCauNoi = null, soCauNoi = 0;
+function cauNoiKhung() {
+  if (!hoiCauNoi) hoiCauNoi = thongTinKhung().then((r) => (soCauNoi = (!r.loi && Number(r.cau_noi)) || 0), () => 0);
+  return hoiCauNoi;
 }
+/** Khung có đủ hàm v2 (bản 9) không. */
+export function khungV2() { return trongAppIphone() ? cauNoiKhung().then((n) => n >= 2) : Promise.resolve(false); }
+/** Khung có đủ hàm v3 (ghi âm nhắc việc — hàm 16, 17, chuông riêng ở hàm 4) không. */
+export function khungV3() { return trongAppIphone() ? cauNoiKhung().then((n) => n >= 3) : Promise.resolve(false); }
+/** Đọc NGAY (không hỏi khung): đã biết khung v3 chưa — chưa hỏi xong / khung cũ / ngoài khung → false. Màn vẽ lại khi khungV3() trả lời. */
+export const daBietKhungV3 = () => trongAppIphone() && soCauNoi >= 3;
+const trong3 = (f) => (...a) => khungV3().then((co) => (co ? f(...a) : BO_QUA)).catch(() => ({ loi: 'LOI' }));
 
 // ----- 9a, 9, 10: thông báo đẩy APNs (đơn sẵn sàng, tin của quán) -----
 const quyenDay = (r) => (r.loi ? r : { quyen: QUYEN[r.receive] || 'chua_hoi' });
@@ -201,6 +213,35 @@ export const moCaiDatApp = trong(async () => {
 export const xinDanhGiaApp = trong(async () => {
   const r = await goi(() => khung().Plugins.TQDKhung.xinDanhGia());
   return r.loi ? r : { ok: r.ok === true };
+});
+
+// ----- 16, 17 (v3): tiếng nhắc tự ghi âm làm chuông thông báo nhắc việc (TQDKhung trả lỗi bằng { loi }, không reject) -----
+const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+/** Byte → base64 (không dùng btoa — K2c). */
+export function base64Cua(u) {
+  const ra = [];
+  for (let i = 0; i < u.length; i += 3) {
+    const n = (u[i] << 16) | ((u[i + 1] || 0) << 8) | (u[i + 2] || 0);
+    ra.push(B64[(n >> 18) & 63], B64[(n >> 12) & 63], i + 1 < u.length ? B64[(n >> 6) & 63] : '=', i + 2 < u.length ? B64[n & 63] : '=');
+  }
+  return ra.join('');
+}
+/** Tên chuông khung đặt cho tiếng `id` (hợp đồng 2c — hàm 16 trả đúng tên này; nhắc ở hàm 4 gửi kèm làm `am_thanh`). */
+export const tenAmThanh = (id) => `tqd_tieng_${id}.caf`;
+/** Hàm 16 — giao tiếng vừa ghi (blob của MediaRecorder) cho khung làm chuông → { am_thanh, giay } | { loi }. Khung cũ / ngoài khung → { bo_qua: true }. */
+export const luuTiengNhac = trong3(async (id, blob) => {
+  if (typeof id !== 'string' || !MA_TIENG.test(id) || !blob || typeof blob.arrayBuffer !== 'function' || !(blob.size > 0) || Math.ceil(blob.size / 3) * 4 > HOP_TIENG_TOI_DA) return { loi: 'LOI' };
+  let duLieu;
+  try { duLieu = base64Cua(new Uint8Array(await blob.arrayBuffer())); } catch { return { loi: 'LOI' }; }
+  const r = await chiChoDen(goi(() => khung().Plugins.TQDKhung.luuTieng({ id, du_lieu: duLieu })), HEN_LUU_TIENG_MS);
+  if (r.loi) return { loi: r.loi };
+  return r.am_thanh === tenAmThanh(id) ? { am_thanh: r.am_thanh, giay: Number.isFinite(r.giay) ? r.giay : 0 } : { loi: 'LOI' };
+});
+/** Hàm 17 — xoá chuông của tiếng `id`; không `id` → xoá HẾT tiếng của App (Đăng xuất / khách khác / xoá Kế hoạch) → { da_xoa } | { loi }. */
+export const xoaTiengNhac = trong3(async (id) => {
+  if (id !== undefined && (typeof id !== 'string' || !MA_TIENG.test(id))) return { loi: 'LOI' };
+  const r = await goi(() => khung().Plugins.TQDKhung.xoaTieng(id === undefined ? {} : { id }));
+  return r.loi ? r : { da_xoa: Number.isInteger(r.da_xoa) ? r.da_xoa : 0 };
 });
 
 // ----- 13: vị trí -----

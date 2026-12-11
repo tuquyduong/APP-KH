@@ -1,26 +1,31 @@
 import { useEffect, useRef, useState } from 'react';
 import { bam } from './bam.js';
 import { nd, ndDau, ndHien } from '../noiDung/nd.js';
-import { batDauGhiAm, chuanTen, dsTieng, ghiAmDuocPhep, LAP_MAC_DINH, LAP_TOI_DA, LAP_TOI_THIEU, luuTieng, phatTieng, TIENG_TOI_DA, TIENG_TOI_DA_GIAY, xoaTieng } from '../tiengNhac.js';
+import { trongAppIphone } from '../iphone.js';
+import { batDauGhiAm, chuanTen, dsTieng, ghiAmDuocPhep, hoiGhiAmMay, LAP_MAC_DINH, LAP_TOI_DA, LAP_TOI_THIEU, luuTieng, phatTieng, TIENG_TOI_DA, TIENG_TOI_DA_GIAY, xoaTieng } from '../tiengNhac.js';
 
 const SO_LAN = Array.from({ length: LAP_TOI_DA - LAP_TOI_THIEU + 1 }, (_, i) => LAP_TOI_THIEU + i);
 const Chip = ({ on, f, children, ...them }) => <div className={`filter-pill${on ? ' active' : ''}`} {...bam(f)} {...them}>{children}</div>;
 
 /**
  * Khối "Tiếng nhắc" trong khung "Hẹn giờ nhắc" của bảng việc (KH-NHAC-2): chọn Chuông của App hoặc một tiếng tự ghi âm (ghi · nghe thử · đặt tên · lưu · xoá) + số lần lặp.
- * `tieng` = { id, ten, lan } | null; `datTieng` đổi lựa chọn. Chỉ xin micro khi khách bấm "Ghi âm". Ẩn khi App iPhone / không có MediaRecorder / công tắc hien.kh.ghiAm tắt.
+ * `tieng` = { id, ten, lan } | null; `datTieng` đổi lựa chọn. Chỉ xin micro khi khách bấm "Ghi âm". Ẩn khi không có MediaRecorder / công tắc hien.kh.ghiAm tắt;
+ * App iPhone: hiện khi khung cầu nối v3 + công tắc hien.ip.ghiAm (KH-IOS-GHIAM) — hỏi khung lúc mở khối rồi vẽ lại.
  */
 export default function TiengNhac({ tieng, datTieng }) {
   const [ds, datDs] = useState([]), [daTai, datDaTai] = useState(false);
   const [pha, datPha] = useState('nghi'); // 'nghi' | 'ghi' | 'dat' (đã ghi, chờ đặt tên)
   const [ban, datBan] = useState(null), [ten, datTen] = useState(''), [tb, datTb] = useState({ chu: '', loi: false });
-  const [hoiXoa, datHoiXoa] = useState(false);
+  const [hoiXoa, datHoiXoa] = useState(false), [, datBietKhung] = useState(false);
   const ghi = useRef(null), nghe = useRef(null), soTieng = useRef(0), dangXin = useRef(false), daGo = useRef(false);
   soTieng.current = ds.length;
   const lamMoi = () => dsTieng().then((x) => { datDs(x); datDaTai(true); });
   useEffect(() => {
     daGo.current = false;
-    if (ndHien('hien.kh.ghiAm') && ghiAmDuocPhep()) lamMoi(); // khối ẩn thì không mở kho
+    let daMo = false;
+    const moKho = () => { if (!daMo && !daGo.current && ndHien('hien.kh.ghiAm') && ghiAmDuocPhep()) { daMo = true; lamMoi(); } }; // khối ẩn thì không mở kho
+    moKho();
+    hoiGhiAmMay().then((co) => { if (co && !daGo.current) { datBietKhung(true); moKho(); } }); // App iPhone: khung v3 trả lời → vẽ lại (ngoài khung / khung cũ: false, không vẽ lại)
     return () => { daGo.current = true; if (ghi.current) ghi.current.huy(); if (nghe.current) nghe.current.tat(); };
   }, []);
   if (!ndHien('hien.kh.ghiAm') || !ghiAmDuocPhep()) return null;
@@ -46,7 +51,7 @@ export default function TiengNhac({ tieng, datTieng }) {
   const luu = async () => {
     const tenDat = chuanTen(ten) || nd('tieng.tenMau', { so: ds.length + 1 });
     const r = await luuTieng({ ten: tenDat, blob: ban.blob, giay: ban.giay });
-    if (r.loi) { bao(nd('tieng.khongLuu'), true); return; } // KHÔNG báo "đã lưu" khi chưa lưu
+    if (r.loi) { bao(nd(r.loi === 'KHUNG' ? 'tieng.loiMay' : 'tieng.khongLuu'), true); return; } // KHÔNG báo "đã lưu" khi chưa lưu; iPhone không nhận làm chuông → việc giữ Chuông của App
     dungNghe(); datBan(null); datPha('nghi'); await lamMoi();
     datTieng({ id: r.id, ten: tenDat, lan: tieng ? tieng.lan : LAP_MAC_DINH });
     bao(nd('tieng.daLuu', { ten: tenDat }));
@@ -59,6 +64,7 @@ export default function TiengNhac({ tieng, datTieng }) {
   };
   const chon = (t) => { datTieng(t ? { id: t.id, ten: t.ten, lan: tieng ? tieng.lan : LAP_MAC_DINH } : null); datHoiXoa(false); bao(''); };
   const thieu = daTai && tieng && !ds.some((t) => t.id === tieng.id);
+  const gioiHan = trongAppIphone() ? 'tieng.gioiHanIp' : 'tieng.gioiHan'; // App iPhone v3: tiếng là chuông của thông báo nhắc, kêu cả khi App đóng
 
   return (
     <div className="bn-tieng">
@@ -95,7 +101,7 @@ export default function TiengNhac({ tieng, datTieng }) {
       )}
       {tb.chu && <small className={tb.loi ? 'bn-loi' : ''} role="status">{tb.chu}</small>}
       <small {...ndDau('tieng.micGiaiThich')}>{nd('tieng.micGiaiThich')}</small>
-      <small {...ndDau('tieng.gioiHan')}>{nd('tieng.gioiHan')}</small>
+      <small {...ndDau(gioiHan)}>{nd(gioiHan)}</small>
     </div>
   );
 }
