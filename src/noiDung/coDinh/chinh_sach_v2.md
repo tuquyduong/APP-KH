@@ -44,6 +44,8 @@ App có hai công tắc nhận thông báo, đều không bật sẵn và bật 
 
 Trên trình duyệt, thông báo chỉ có ở các trình duyệt hỗ trợ (trên iPhone cần thêm trang web ra màn hình chính). Khi bạn bật, điện thoại hoặc trình duyệt cấp cho App một mã nhận thông báo; App gửi mã này về cho chúng tôi, gắn với tài khoản của bạn, chỉ để gửi các tin nêu trên. Tin được chuyển tới máy của bạn qua dịch vụ thông báo của nhà sản xuất điện thoại hoặc trình duyệt (ví dụ Apple, Google), gồm tiêu đề, nội dung ngắn, mã đơn (nếu có) và chỗ trong App sẽ mở khi bạn chạm vào tin; tin không chứa mật khẩu, số dư ví hay thông tin nhạy cảm.
 
+Mã nhận thông báo gắn với máy: khi một người khác đăng nhập tài khoản của họ trên cùng máy, máy chuyển sang tài khoản đó ở trạng thái tắt thông báo và bạn không còn nhận tin trên máy này. Khi bạn đăng xuất, máy thôi nhận tin; đăng nhập lại thì bạn bật lại trong App. Khi bạn chọn "Để sau" ở màn đồng ý Chính sách, máy thôi nhận tin cho tới khi bạn đăng nhập và đồng ý lại.
+
 Chúng tôi lưu lại thời điểm bạn bật hoặc tắt từng công tắc (chỉ gồm mã số khách hàng, loại máy và thời điểm), làm bằng chứng bạn đã tự đồng ý nhận tin. Chúng tôi đếm số lượt tin được mở để biết tin nào hữu ích, nhưng không ghi ai đã mở.
 
 Hộp tin trong App (biểu tượng chuông) luôn hiện các tin ưu đãi của Tứ Quý Đường dành cho bạn trong 30 ngày, kể cả khi bạn tắt "Ưu đãi & tin mới"; công tắc chỉ quyết định tin có được báo lên điện thoại hay không. Khi chưa đăng nhập, bạn vẫn xem được các ưu đãi chung của quán trong hộp tin. Bạn có thể tắt thông báo trong App hoặc trong Cài đặt của điện thoại bất cứ lúc nào; việc tắt không ảnh hưởng đến tài khoản. Khi bạn tắt "Ưu đãi & tin mới", chúng tôi không gửi tin ưu đãi lên điện thoại của bạn nữa.
