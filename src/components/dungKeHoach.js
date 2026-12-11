@@ -6,7 +6,7 @@ import { taoDuongDan } from '../duongDan.js';
 import { nd, ndHien } from '../noiDung/nd.js';
 import { trongAppIphone, dongBoNhacMay, quyenNhacMay } from '../iphone.js';
 import { dsNhacMay } from '../nhacMay.js';
-import { xoaKhoTieng, tiengLamChuongMay } from '../tiengNhac.js';
+import { xoaKhoTieng, tiengLamChuongMay, tiengCoTrenMay } from '../tiengNhac.js';
 
 // Bản Kế hoạch (kh_kehoach) giữ ở MỘT chỗ trong bộ nhớ trang để ô Trang chủ, màn Kế hoạch, màn tiện ích cùng thấy một bản.
 // `san` = đã biết khách là ai (luuMay.doiKhach xong, như trắc nghiệm): chưa biết thì CHƯA hiện / CHƯA ghi bản của người trước.
@@ -19,12 +19,12 @@ const dangKy = (f) => { nghe.add(f); return () => nghe.delete(f); };
 
 /**
  * Trong khung App iPhone: đặt lại nhắc trên điện thoại theo bản Kế hoạch `b` (mặc định bản đang giữ). MỘT chỗ — mọi nơi ghi bản Kế hoạch (luu / xoaHet) và App.jsx (mở App, quay lại,
- * vừa biết khung v3) đi qua đây. Khung v3 + công tắc hien.ip.ghiAm: việc có tiếng tự ghi âm nhắc bằng chính tiếng đó, lặp `lan` lần (KH-IOS-GHIAM). Ngoài khung: không làm gì.
+ * vừa biết khung v3) đi qua đây. Khung v3 + công tắc hien.ip.ghiAm: việc có tiếng tự ghi âm CÓ trên máy nhắc bằng chính tiếng đó, lặp `lan` lần (KH-IOS-GHIAM). Ngoài khung: không làm gì.
  * Đồng bộ (không chờ hỏi khung): lần gọi sau luôn thay lần gọi trước theo đúng thứ tự (đăng xuất không bị lần cũ đè).
  */
 export function dongBoNhac(b = lay()) {
   if (!trongAppIphone()) return;
-  try { dongBoNhacMay(dsNhacMay(b, bayGio(), hoSoKhach().xung_ho, { tieng: tiengLamChuongMay() })); } catch { /* nhắc trên máy hỏng thì thôi, không làm vỡ việc lưu Kế hoạch */ }
+  try { dongBoNhacMay(dsNhacMay(b, bayGio(), hoSoKhach().xung_ho, { coTieng: tiengLamChuongMay() ? tiengCoTrenMay : null })); } catch { /* nhắc trên máy hỏng thì thôi, không làm vỡ việc lưu Kế hoạch */ }
 }
 
 // Xin quyền ĐÚNG LÚC (KH-TB-IOS, thư iPhone 08.12b mục 2): khách vừa lưu một thứ có nhắc (việc có giờ nhắc, chuông ngày lễ, nhắc thuốc / xe / chu kỳ — mọi đường đều qua `luu`)

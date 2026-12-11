@@ -24,10 +24,11 @@ function idTuKhoa(khoa) {
  * @param keHoach bản Kế hoạch trên máy (docKeHoach)
  * @param bayGio giờ VN của POS ("YYYY-MM-DD HH:mm:ss" — bayGio())
  * @param xung cách xưng hô của khách (ẩn nhắc Chu kỳ với anh / chú / bác / ông, như màn Kế hoạch)
- * @param tieng (KH-IOS-GHIAM, khung v3 — tiengLamChuongMay()) việc có tiếng tự ghi âm → `lan` nhắc cách 30 giây (lần 2 "…:30", lần 3 phút kế "…:00"), mỗi nhắc
- *   `am_thanh` = chuông của tiếng đó; vẫn ≤ 60 nhắc GẦN NHẤT tổng (cắt nhắc xa nhất). false → đúng như trước (mỗi mốc một nhắc, không giây, không am_thanh).
+ * @param coTieng (KH-IOS-GHIAM, khung v3 + công tắc — tiengCoTrenMay) hàm (id tiếng) → tiếng có trên máy không. Việc có tiếng CÓ trên máy → `lan` nhắc cách 30 giây
+ *   (lần 2 "…:30", lần 3 phút kế "…:00"), mỗi nhắc `am_thanh` = chuông của tiếng đó; tiếng không có trên máy → một nhắc chuông App (như web, chonTiengPhat).
+ *   Vẫn ≤ 60 nhắc GẦN NHẤT tổng (cắt nhắc xa nhất). Không có hàm → đúng như trước (mỗi mốc một nhắc, không giây, không am_thanh).
  */
-export function dsNhacMay(keHoach, bayGio, xung, { tieng = false } = {}) {
+export function dsNhacMay(keHoach, bayGio, xung, { coTieng = null } = {}) {
   const bay = phutTuGio(bayGio), homNay = homNayTuGio(bayGio);
   if (Number.isNaN(bay) || !homNay) return [];
   const dung = new Set(), ra = [];
@@ -39,14 +40,15 @@ export function dsNhacMay(keHoach, bayGio, xung, { tieng = false } = {}) {
     const tienIch = tienIchCuaNhac(v);
     const tieuDe = v.tieu, noiDung = v.gio ? nd('ip.nhac.coGio', { gio: v.gio, ngay: dmNgan(j) }) : nd('ip.nhac.caNgay', { ngay: dmNgan(j) });
     const duong = tienIch ? taoDuongDan('tienich', { tienich: tienIch }) : `${taoDuongDan('kehoach')}?ngay=${chuoiJd(j)}`;
-    const lich = tieng && v.tieng ? lichLap(v.tieng.lan) : [0];
+    const coT = typeof coTieng === 'function' && !!v.tieng && coTieng(v.tieng.id) === true;
+    const lich = coT ? lichLap(v.tieng.lan) : [0];
     lich.forEach((giay, i) => {
       const phut = moc + Math.floor(giay / 60), ngay = Math.floor(phut / 1440);
       ra.push({
         id: idMoi(i ? `${v.id}|${j}|${i}` : `${v.id}|${j}`), tieu_de: tieuDe, noi_dung: noiDung,
         luc: `${chuoiJd(ngay)}T${phutGio(phut - ngay * 1440)}${i ? `:${hai(giay % 60)}` : ''}`,
         duong_dan: duong,
-        ...(tieng && v.tieng ? { am_thanh: tenAmThanh(v.tieng.id) } : {}),
+        ...(coT ? { am_thanh: tenAmThanh(v.tieng.id) } : {}),
         thuTu: moc * 60 + giay,
       });
     });

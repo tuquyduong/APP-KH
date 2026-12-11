@@ -15,9 +15,9 @@ const Chip = ({ on, f, children, ...them }) => <div className={`filter-pill${on 
 export default function TiengNhac({ tieng, datTieng }) {
   const [ds, datDs] = useState([]), [daTai, datDaTai] = useState(false);
   const [pha, datPha] = useState('nghi'); // 'nghi' | 'ghi' | 'dat' (đã ghi, chờ đặt tên)
-  const [ban, datBan] = useState(null), [ten, datTen] = useState(''), [tb, datTb] = useState({ chu: '', loi: false });
-  const [hoiXoa, datHoiXoa] = useState(false), [, datBietKhung] = useState(false);
-  const ghi = useRef(null), nghe = useRef(null), soTieng = useRef(0), dangXin = useRef(false), daGo = useRef(false);
+  const [ban, datBan] = useState(null), [ten, datTen] = useState(''), [tb, datTb] = useState({ khoa: '', chu: '', loi: false });
+  const [hoiXoa, datHoiXoa] = useState(false), [, datBietKhung] = useState(false), [luuDang, datLuuDang] = useState(false);
+  const ghi = useRef(null), nghe = useRef(null), soTieng = useRef(0), dangXin = useRef(false), daGo = useRef(false), dangLuu = useRef(false);
   soTieng.current = ds.length;
   const lamMoi = () => dsTieng().then((x) => { datDs(x); datDaTai(true); });
   useEffect(() => {
@@ -30,37 +30,41 @@ export default function TiengNhac({ tieng, datTieng }) {
   }, []);
   if (!ndHien('hien.kh.ghiAm') || !ghiAmDuocPhep()) return null;
 
-  const bao = (chu, loi = false) => datTb({ chu, loi });
+  const bao = (khoa, loi = false, bien) => datTb({ khoa, chu: khoa ? nd(khoa, bien) : '', loi }); // câu báo = MỘT mục danh mục (gắn data-nd ở chỗ hiện)
   const dungNghe = () => { if (nghe.current) { nghe.current.tat(); nghe.current = null; } };
   const khiXong = (kq) => {
     ghi.current = null;
-    if (kq.loi) { datPha('nghi'); bao(nd('tieng.loiGhi'), true); return; }
+    if (kq.loi) { datPha('nghi'); bao('tieng.loiGhi', true); return; }
     datBan(kq); datTen(nd('tieng.tenMau', { so: soTieng.current + 1 })); datPha('dat'); bao('');
   };
   const ghiAm = async () => {
-    if (dangXin.current || ghi.current) return; // đang chờ hộp xin quyền / đang ghi: bấm thêm không mở micro lần nữa
-    if (ds.length >= TIENG_TOI_DA) { bao(nd('tieng.daDay', { so: TIENG_TOI_DA }), true); return; }
+    if (dangXin.current || ghi.current || dangLuu.current) return; // đang chờ hộp xin quyền / đang ghi / đang lưu: bấm thêm không mở micro lần nữa
+    if (ds.length >= TIENG_TOI_DA) { bao('tieng.daDay', true, { so: TIENG_TOI_DA }); return; }
     dungNghe(); bao('');
     dangXin.current = true;
     const r = await batDauGhiAm(khiXong);
     dangXin.current = false;
-    if (r.loi) { if (!daGo.current) bao(nd(r.loi === 'TU_CHOI' ? 'tieng.tuChoi' : 'tieng.loiGhi'), true); return; }
+    if (r.loi) { if (!daGo.current) bao(r.loi === 'TU_CHOI' ? 'tieng.tuChoi' : 'tieng.loiGhi', true); return; }
     if (daGo.current) { r.huy(); return; } // khung đã đóng trong lúc chờ khách bấm "Cho phép": nhả micro ngay
     ghi.current = r; datPha('ghi');
   };
   const luu = async () => {
-    const tenDat = chuanTen(ten) || nd('tieng.tenMau', { so: ds.length + 1 });
-    const r = await luuTieng({ ten: tenDat, blob: ban.blob, giay: ban.giay });
-    if (r.loi) { bao(nd(r.loi === 'KHUNG' ? 'tieng.loiMay' : 'tieng.khongLuu'), true); return; } // KHÔNG báo "đã lưu" khi chưa lưu; iPhone không nhận làm chuông → việc giữ Chuông của App
-    dungNghe(); datBan(null); datPha('nghi'); await lamMoi();
-    datTieng({ id: r.id, ten: tenDat, lan: tieng ? tieng.lan : LAP_MAC_DINH });
-    bao(nd('tieng.daLuu', { ten: tenDat }));
+    if (dangLuu.current) return; // đang lưu (App iPhone chờ khung nhận tiếng, tới 20 giây): bấm thêm không lưu bản thứ hai
+    dangLuu.current = true; datLuuDang(true);
+    try {
+      const tenDat = chuanTen(ten) || nd('tieng.tenMau', { so: ds.length + 1 });
+      const r = await luuTieng({ ten: tenDat, blob: ban.blob, giay: ban.giay });
+      if (r.loi) { bao(r.loi === 'KHUNG' ? 'tieng.loiMay' : 'tieng.khongLuu', true); return; } // KHÔNG báo "đã lưu" khi chưa lưu; iPhone không nhận làm chuông → việc giữ Chuông của App
+      dungNghe(); datBan(null); datPha('nghi'); await lamMoi();
+      datTieng({ id: r.id, ten: tenDat, lan: tieng ? tieng.lan : LAP_MAC_DINH });
+      bao('tieng.daLuu', false, { ten: tenDat });
+    } finally { dangLuu.current = false; if (!daGo.current) datLuuDang(false); }
   };
   const xoa = async () => {
     if (!hoiXoa) { datHoiXoa(true); return; }
     const ten0 = tieng.ten;
     datHoiXoa(false);
-    if (await xoaTieng(tieng.id)) { datTieng(null); await lamMoi(); bao(nd('tieng.daXoa', { ten: ten0 })); }
+    if (await xoaTieng(tieng.id)) { datTieng(null); await lamMoi(); bao('tieng.daXoa', false, { ten: ten0 }); }
   };
   const chon = (t) => { datTieng(t ? { id: t.id, ten: t.ten, lan: tieng ? tieng.lan : LAP_MAC_DINH } : null); datHoiXoa(false); bao(''); };
   const thieu = daTai && tieng && !ds.some((t) => t.id === tieng.id);
@@ -93,13 +97,13 @@ export default function TiengNhac({ tieng, datTieng }) {
         <div>
           <input type="text" value={ten} maxLength={40} placeholder={nd('tieng.tenGoiY')} aria-label={nd('tieng.tenAria')} onChange={(e) => datTen(e.target.value)} />
           <div className="bn-hanh">
-            <button type="button" className="bn-phu" onClick={() => { dungNghe(); nghe.current = phatTieng(ban.blob, 1); }} {...ndDau('tieng.nghe')}>{nd('tieng.nghe')}</button>
-            <button type="button" className="bn-phu" onClick={() => { dungNghe(); datBan(null); datPha('nghi'); ghiAm(); }} {...ndDau('tieng.ghiLai')}>{nd('tieng.ghiLai')}</button>
-            <button type="button" className="bn-xong" onClick={luu} {...ndDau('tieng.luu')}>{nd('tieng.luu')}</button>
+            <button type="button" className="bn-phu" disabled={luuDang} onClick={() => { dungNghe(); nghe.current = phatTieng(ban.blob, 1); }} {...ndDau('tieng.nghe')}>{nd('tieng.nghe')}</button>
+            <button type="button" className="bn-phu" disabled={luuDang} onClick={() => { if (dangLuu.current) return; dungNghe(); datBan(null); datPha('nghi'); ghiAm(); }} {...ndDau('tieng.ghiLai')}>{nd('tieng.ghiLai')}</button>
+            <button type="button" className="bn-xong" disabled={luuDang} onClick={luu} {...ndDau(luuDang ? 'tieng.dangLuu' : 'tieng.luu')}>{nd(luuDang ? 'tieng.dangLuu' : 'tieng.luu')}</button>
           </div>
         </div>
       )}
-      {tb.chu && <small className={tb.loi ? 'bn-loi' : ''} role="status">{tb.chu}</small>}
+      {tb.chu && <small className={tb.loi ? 'bn-loi' : ''} role="status" {...ndDau(tb.khoa)}>{tb.chu}</small>}
       <small {...ndDau('tieng.micGiaiThich')}>{nd('tieng.micGiaiThich')}</small>
       <small {...ndDau(gioiHan)}>{nd(gioiHan)}</small>
     </div>

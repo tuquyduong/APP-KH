@@ -73,6 +73,7 @@ async function chayLuong({ khung }) {
   globalThis.window = c ? { Capacitor: c.cap } : {};
   const idb = idbGia();
   globalThis.indexedDB = idb;
+  if (khung === 'v3_cu') idb.kho.set('kh_tieng_nhac', new Map([['tCu', { id: 'tCu', ten: 'Cũ', giay: 2, mime: 'audio/mp4', blob: new Blob([new Uint8Array(4)]), luc: 1 }]])); // tiếng ghi từ lần mở App trước
   globalThis.MediaRecorder = class {};
   Object.defineProperty(globalThis, 'navigator', { value: { mediaDevices: { getUserMedia() {} } }, configurable: true });
   const ND = await nap('src/noiDung/nd.js');
@@ -82,22 +83,29 @@ async function chayLuong({ khung }) {
   const buoc = {};
   let truoc = 0;
   const chot = async (ten) => { await cho(30); const ds = goiKhung(); buoc[ten] = ds.slice(truoc); truoc = ds.length; };
-  const ra = { ghiAmTruoc: TN.ghiAmDuocPhep(), lamChuongTruoc: TN.tiengLamChuongMay() };
+  const co = (id) => (typeof TN.tiengCoTrenMay === 'function' ? TN.tiengCoTrenMay(id) : 'khong_co_ham');
+  const ra = { ghiAmTruoc: TN.ghiAmDuocPhep(), lamChuongTruoc: TN.tiengLamChuongMay(), coCuTruoc: co('tCu') };
   ra.hoi = await TN.hoiGhiAmMay();
+  ra.coCuSau = co('tCu');
+  if (khung === 'v3_cu') return ra;
   ra.ghiAmSau = TN.ghiAmDuocPhep();
   ra.lamChuongSau = TN.tiengLamChuongMay();
+  const r1co = (l) => !!(l && l.id) && co(l.id);
   const u = byteNgauNhien(1000), blob = new Blob([u], { type: 'audio/mp4' });
   ra.b64 = b64(u);
   await chot('dau');
   ra.luu1 = await TN.luuTieng({ ten: 'Uống thuốc', blob, giay: 3 });
+  ra.coSauLuu = r1co(ra.luu1);
   ra.ds1 = (await TN.dsTieng()).map((x) => x.id);
   await chot('luu1');
-  if (ra.luu1.id) { ra.xoa1 = await TN.xoaTieng(ra.luu1.id); ra.ds2 = (await TN.dsTieng()).length; }
+  if (ra.luu1.id) { ra.xoa1 = await TN.xoaTieng(ra.luu1.id); ra.coSauXoa = co(ra.luu1.id); ra.ds2 = (await TN.dsTieng()).length; }
   await chot('xoa1');
   const kLS = khoLS();
   ra.luu2 = await TN.luuTieng({ ten: 'Hai', blob, giay: 2 });
+  ra.coLuu2 = r1co(ra.luu2);
   LM.ghiChu('0901234567', kLS);
   LM.xoaTatCa(kLS);
+  ra.coSauDangXuat = !!(ra.luu2 && ra.luu2.id) && co(ra.luu2.id);
   await chot('dangXuat');
   ra.dsSauDangXuat = (await TN.dsTieng()).length;
   LM.ghiChu('0901234567', kLS);
@@ -246,9 +254,9 @@ function chinh() {
     const BAY = '2026-10-30 20:30:00';
     const trong = () => KH.keHoachTrong();
     const viec = (b, v) => ({ ...b, viec: [...b.viec, { id: 'v' + b.viec.length, gio: '', nhac: null, xong: false, ...v }] });
-    const ds = (b, tieng, bay = BAY) => N.dsNhacMay(b, bay, undefined, tieng === undefined ? undefined : { tieng });
+    const ds = (b, co, bay = BAY) => N.dsNhacMay(b, bay, undefined, co === undefined ? undefined : { coTieng: co === true ? () => true : co || null }); // co: true = mọi tiếng có trên máy · false = khung cũ / tắt · hàm = hỏi từng id
     const coTieng = (lan, id = 't1') => ({ id, ten: 'Uống thuốc tối', lan });
-    await thu('B1 việc có tiếng lan 3 (tieng: true) → 3 nhắc "…T09:02", "…T09:02:30", "…T09:03:00", cùng am_thanh tqd_tieng_t1.caf, cùng chữ / đường dẫn; id khác nhau, lần 1 giữ id cũ', async () => {
+    await thu('B1 việc có tiếng (có trên máy) lan 3 → 3 nhắc "…T09:02", "…T09:02:30", "…T09:03:00", cùng am_thanh tqd_tieng_t1.caf, cùng chữ / đường dẫn; id khác nhau, lần 1 giữ id cũ', async () => {
       const b = viec(trong(), { ngay: '2026-10-31', gio: '09:02', tieu: 'Uống thuốc', nhac: 542, tieng: coTieng(3) });
       const r = ds(b, true), cu = ds(b, false);
       return [r.length === 3 && J(r.map((x) => x.luc)) === J(['2026-10-31T09:02', '2026-10-31T09:02:30', '2026-10-31T09:03:00']) && r.every((x) => x.am_thanh === 'tqd_tieng_t1.caf' && x.tieu_de === 'Uống thuốc' && x.noi_dung === r[0].noi_dung && x.duong_dan === '/kehoach?ngay=2026-10-31')
@@ -262,7 +270,7 @@ function chinh() {
       return [J(t('Hai').map((x) => x.luc)) === J(['2026-10-31T09:02', '2026-10-31T09:02:30']) && t('Một').length === 1 && t('Một')[0].am_thanh === 'tqd_tieng_t2.caf' && t('Một')[0].luc === '2026-10-31T10:00'
         && t('Không').length === 1 && !('am_thanh' in t('Không')[0]) && t('Không')[0].luc === '2026-10-31T11:00', J(r)];
     });
-    await thu('B2 đối chứng (khung v2 / công tắc tắt → tieng: false, và gọi KHÔNG có tham số): việc có tiếng vẫn MỘT nhắc như cũ — không am_thanh, không giây', async () => {
+    await thu('B2 đối chứng (khung v2 / công tắc tắt → coTieng null, và gọi KHÔNG có tham số): việc có tiếng vẫn MỘT nhắc như cũ — không am_thanh, không giây', async () => {
       const b = viec(trong(), { ngay: '2026-10-31', gio: '09:02', tieu: 'Uống thuốc', nhac: 542, tieng: coTieng(3) });
       const a = ds(b, false), c = ds(b);
       return [J(a) === J(c) && a.length === 1 && J(Object.keys(a[0])) === J(['id', 'tieu_de', 'noi_dung', 'luc', 'duong_dan']) && a[0].luc === '2026-10-31T09:02', J(a)];
@@ -292,12 +300,25 @@ function chinh() {
       const r1 = ds(b, true), r2 = ds(b, true), id = r1.map((x) => x.id);
       return [J(id) === J(r2.map((x) => x.id)) && new Set(id).size === 4 && id.every((x) => Number.isInteger(x) && x > 0 && x < 2 ** 31), J(id)];
     });
-    await thu('B6 khớp hàm 4: dsNhacMay(tieng: true) → dongBoNhacMay (khung v3) → 3 thông báo sound tqd_tieng_t1.caf, at cách nhau đúng 30 000 ms', async () => {
+    await thu('B6 khớp hàm 4: dsNhacMay(coTieng) → dongBoNhacMay (khung v3) → 3 thông báo sound tqd_tieng_t1.caf, at cách nhau đúng 30 000 ms', async () => {
       const b = viec(trong(), { ngay: '2031-10-31', gio: '09:02', tieu: 'Uống thuốc', nhac: 542, tieng: coTieng(3) });
       const c = capGia(); datCap(c); const I = await napMoi('src/iphone.js');
-      const r = await I.dongBoNhacMay(N.dsNhacMay(b, '2031-10-30 20:30:00', undefined, { tieng: true }));
+      const r = await I.dongBoNhacMay(N.dsNhacMay(b, '2031-10-30 20:30:00', undefined, { coTieng: () => true }));
       const n = c.ten('LocalNotifications.schedule')[0][1].notifications, at = n.map((x) => x.schedule.at.getTime());
       return [r.da_dat === 3 && n.every((x) => x.sound === 'tqd_tieng_t1.caf') && at[1] - at[0] === 30000 && at[2] - at[1] === 30000, J({ r, at })];
+    });
+
+    await thu('B7 (soát vòng 1) tiếng KHÔNG có trên máy (tệp chuyển dữ liệu mang việc có tiếng, hoặc tiếng đã xoá mà việc khác còn trỏ) → MỘT nhắc, chuông App, không am_thanh, không giây — như web (chonTiengPhat)', async () => {
+      let b = viec(trong(), { ngay: '2026-10-31', gio: '09:02', tieu: 'Có tệp', nhac: 542, tieng: coTieng(3, 't1') });
+      b = viec(b, { ngay: '2026-10-31', gio: '10:00', tieu: 'Thiếu tệp', nhac: 600, tieng: coTieng(3, 't9') });
+      const r = ds(b, (id) => id === 't1'), t = (x) => r.filter((y) => y.tieu_de === x);
+      return [t('Có tệp').length === 3 && t('Có tệp').every((x) => x.am_thanh === 'tqd_tieng_t1.caf') && t('Thiếu tệp').length === 1 && !('am_thanh' in t('Thiếu tệp')[0]) && t('Thiếu tệp')[0].luc === '2026-10-31T10:00', J(r)];
+    });
+    await thu('B7 tiếng thiếu KHÔNG ăn chỗ trong 60: 60 việc trỏ tiếng đã mất (lan 3) → đúng 60 việc, mỗi việc một nhắc', async () => {
+      let b = trong();
+      for (let i = 0; i < 70; i++) b = viec(b, { ngay: LAP.chuoiJd(LAP.jdChuoi('2026-11-01') + i), gio: '08:00', tieu: `M${i}`, nhac: 480, tieng: coTieng(3, 'mat') });
+      const r = ds(b, () => false);
+      return [r.length === 60 && new Set(r.map((x) => x.tieu_de)).size === 60 && r.every((x) => !('am_thanh' in x)), `${r.length} ${new Set(r.map((x) => x.tieu_de)).size}`];
     });
 
     console.log('Phần 1c — src/tiengNhac.js + src/luuMay.js chạy thật theo từng loại khung (luồng riêng, IndexedDB giả)');
@@ -310,9 +331,9 @@ function chinh() {
       k('C1 ghiAmDuocPhep: web → hiện (v3 / công tắc iPhone không đổi web) · iPhone v3 + bật → hiện · iPhone tắt / khung < 3 / thiếu MediaRecorder / micro → ẩn', J(m) === J([true, true, true, false, false, false, false, false]), J(m));
     }
     const L = {};
-    for (const x of ['ngoai', 'v2', 'v3', 'v3_loi', 'v3_tat']) L[x] = await chayTrongLuong(x);
+    for (const x of ['ngoai', 'v2', 'v3', 'v3_loi', 'v3_tat', 'v3_cu']) L[x] = await chayTrongLuong(x);
     const loiL = Object.entries(L).filter(([, v]) => v.loi).map(([x, v]) => `${x}: ${v.loi.split('\n').slice(0, 2).join(' ')}`);
-    k('C0 năm luồng (ngoài khung / v2 / v3 / v3 lỗi / v3 tắt) chạy hết không lỗi', loiL.length === 0, loiL.join(' | '));
+    k('C0 sáu luồng (ngoài khung / v2 / v3 / v3 lỗi / v3 tắt / v3 có tiếng cũ) chạy hết không lỗi', loiL.length === 0, loiL.join(' | '));
     const R = (x) => (L[x] && L[x].r) || { buoc: {} };
     const so = (x, b) => (R(x).buoc[b] || []).length;
     {
@@ -350,6 +371,14 @@ function chinh() {
         r.hoi === true && r.ghiAmSau === false && r.lamChuongSau === false && J((b.dangXuat || []).filter((x) => x[0] === 'xoaTieng')) === J([['xoaTieng', {}]]), J({ ...r, buoc: undefined, b64: undefined }));
     }
 
+    {
+      const r = R('v3'), l = R('v3_loi'), c = R('v3_cu');
+      k('C7 (soát vòng 1) tiengCoTrenMay — tập id tiếng trên máy, đọc NGAY: Lưu → có · xoá → không · Đăng xuất (xoaKhoTieng) → không · hàm 16 lỗi → không',
+        r.coSauLuu === true && r.coSauXoa === false && r.coLuu2 === true && r.coSauDangXuat === false && l.coSauLuu === false, J({ v3: [r.coSauLuu, r.coSauXoa, r.coLuu2, r.coSauDangXuat], loi: l.coSauLuu }));
+      k('C7 mở App (khung v3) có tiếng ghi từ lần trước: CHƯA biết trước khi hỏi, hoiGhiAmMay() nạp tập id từ IndexedDB → có (đồng bộ nhắc sau đó dùng đúng tiếng)',
+        c.coCuTruoc === false && c.hoi === true && c.coCuSau === true, J({ truoc: c.coCuTruoc, hoi: c.hoi, sau: c.coCuSau }));
+    }
+
     console.log('Phần 1d — đọc nguồn + danh mục nội dung (CLAUDE.md §11, K9, K10, K12)');
     const DM = await nap('src/noiDung/nd/index.js');
     const NDM = await nap('src/noiDung/nd.js');
@@ -367,10 +396,14 @@ function chinh() {
       /ndHien\('hien\.ip\.ghiAm'\)/.test(tn) && /daBietKhungV3\(\)/.test(tn) && /export const tiengLamChuongMay/.test(tn) && !/Capacitor/.test(tn + tj) && /from '\.\/iphone\.js'/.test(tn));
     k('D2 TiengNhac.jsx: hỏi khung trong useEffect (hoiGhiAmMay) rồi vẽ lại; lỗi KHUNG → tieng.loiMay; iPhone → tieng.gioiHanIp, web giữ tieng.gioiHan',
       /hoiGhiAmMay\(\)\.then/.test(tj) && /r\.loi === 'KHUNG' \? 'tieng\.loiMay' : 'tieng\.khongLuu'/.test(tj) && /trongAppIphone\(\) \? 'tieng\.gioiHanIp' : 'tieng\.gioiHan'/.test(tj));
-    k('D3 dungKeHoach.dongBoNhac truyền { tieng: tiengLamChuongMay() } ĐỒNG BỘ (không chờ hỏi khung — lần đăng xuất [] không bị lần cũ đè)',
-      /dongBoNhacMay\(dsNhacMay\(b, bayGio\(\), hoSoKhach\(\)\.xung_ho, \{ tieng: tiengLamChuongMay\(\) \}\)\)/.test(dk) && !/function dongBoNhac[^}]*(await|\.then)/.test(dk));
-    k('D3 App.jsx: hỏi khungV3() một lần lúc mở; khung v3 → đồng bộ nhắc lại (khung3 trong phụ thuộc của hiệu ứng đồng bộ)',
-      /khungV3\(\)\.then/.test(app) && /\[dangNhap, daBiet, khung3\]/.test(app));
+    k('D2 (soát vòng 1) Lưu chống bấm đôi: ref dangLuu chặn lần hai; Lưu / Ghi lại / Nghe thử disabled khi đang lưu; chữ "Đang lưu…" là mục tieng.dangLuu; Ghi âm không chạy khi đang lưu',
+      /if \(dangLuu\.current\) return/.test(tj) && (tj.match(/disabled=\{luuDang\}/g) || []).length === 3 && /'tieng\.dangLuu'/.test(tj) && !!muc('tieng.dangLuu') && /const ghiAm = async \(\) => \{\s*if \(dangXin\.current \|\| ghi\.current \|\| dangLuu\.current\) return/.test(tj));
+    k('D2 (soát vòng 1) câu báo của khối (role=status) gắn data-nd đúng khoá đang hiện (ndDau(tb.khoa)) — tieng.loiMay, tieng.daLuu… sửa được từ chỗ hiện',
+      /<small className=\{tb\.loi \? 'bn-loi' : ''\} role="status" \{\.\.\.ndDau\(tb\.khoa\)\}>/.test(tj) && !/bao\(nd\(/.test(tj));
+    k('D3 dungKeHoach.dongBoNhac truyền { coTieng: tiengLamChuongMay() ? tiengCoTrenMay : null } ĐỒNG BỘ (không chờ hỏi khung — lần đăng xuất [] không bị lần cũ đè)',
+      /dongBoNhacMay\(dsNhacMay\(b, bayGio\(\), hoSoKhach\(\)\.xung_ho, \{ coTieng: tiengLamChuongMay\(\) \? tiengCoTrenMay : null \}\)\)/.test(dk) && !/function dongBoNhac[^}]*(await|\.then)/.test(dk));
+    k('D3 App.jsx: hỏi hoiGhiAmMay() (khung v3 + nạp tập id tiếng) một lần lúc mở; xong → đồng bộ nhắc lại (khung3 trong phụ thuộc của hiệu ứng đồng bộ)',
+      /hoiGhiAmMay\(\)\.then/.test(app) && /\[dangNhap, daBiet, khung3\]/.test(app));
     {
       const H = require(path.join(GOC, 'cong_cu/ha_no_chu.js'));
       const sai = ['src/iphone.js', 'src/tiengNhac.js', 'src/nhacMay.js', 'src/components/dungKeHoach.js'].filter((f) => H.demChuCung(docTho(f)) > 0);
@@ -402,7 +435,7 @@ function capTrang(cfg) {
     Plugins: {
       TQDKhung: {
         thongTin: P('TQDKhung.thongTin', () => ({ cau_noi: S.cau_noi, phien_ban_app: '1.2.0', ma_goi_web: 'abcdef0123' })), goiSanSang: P('TQDKhung.goiSanSang'),
-        luuTieng: P('TQDKhung.luuTieng', (t) => (S.loiLuu ? { loi: S.loiLuu } : { am_thanh: `tqd_tieng_${t.id}.caf`, giay: 2 })), xoaTieng: P('TQDKhung.xoaTieng', (t) => ({ da_xoa: t && t.id ? 1 : 0 })),
+        luuTieng: P('TQDKhung.luuTieng', (t) => { const kq = S.loiLuu ? { loi: S.loiLuu } : { am_thanh: `tqd_tieng_${t.id}.caf`, giay: 2 }; return S.hoan ? new Promise((x) => { window.__xongLuu = () => x(kq); }) : kq; }), xoaTieng: P('TQDKhung.xoaTieng', (t) => ({ da_xoa: t && t.id ? 1 : 0 })),
       },
       LocalNotifications: {
         checkPermissions: P('LN.check', () => ({ display: 'granted' })), requestPermissions: P('LN.xin', () => ({ display: 'granted' })),
@@ -532,7 +565,25 @@ async function trinhDuyet(pw, k) {
     const kho = await dsKho(t), g = await ghiTen(t, 'TQDKhung.luuTieng'), x = await ghiTen(t, 'TQDKhung.xoaTieng');
     k('E5 hàm 16 lỗi → câu "iPhone chưa nhận được tiếng này…" (tieng.loiMay), KHÔNG "Đã lưu", không thêm chip, chip "Chuông của App" vẫn chọn',
       !/Đã lưu tiếng/.test(await khoi.innerText()) && (await khoi.locator('.filter-pill', { hasText: 'Tiếng iPhone' }).count()) === 0 && (await khoi.locator('.filter-pill.active').innerText()) === 'Chuông của App');
+    k('E5 (soát vòng 1) câu lỗi gắn data-nd="tieng.loiMay" (sửa được từ chỗ hiện ở /admin)', (await khoi.locator('[role=status][data-nd="tieng.loiMay"]').count()) === 1);
     k('E5 kho IndexedDB trống (bản đã bỏ) + hàm 17 dọn đúng id vừa gửi', kho.length === 0 && g.length === 1 && x.some((y) => y.t && y.t.id === g[0].t.id), J({ kho, g: g.map((y) => y.t.id), x }));
+    k('E9 không lỗi JS', loi.length === 0, loi.join(' | '));
+  });
+  // ----- 4b. (soát vòng 1) Lưu chờ khung lâu: bấm đôi / Ghi lại trong lúc chờ không tạo bản thứ hai
+  await ca('v3_cho', { khung: { cau_noi: 3, hoan: true } }, async (t, loi) => {
+    await moKhungNhac(t);
+    const khoi = t.locator('.bn-tieng'); await khoi.waitFor();
+    await ghiVaLuu(t, khoi);
+    for (let i = 0; i < 30 && !(await t.evaluate(() => !!window.__xongLuu)); i++) await t.waitForTimeout(100);
+    const nut = (re) => khoi.getByRole('button', { name: re });
+    const tat = { luu: await nut(/Đang lưu/).isDisabled().catch(() => 'khong'), ghiLai: await nut(/Ghi lại/).isDisabled(), nghe: await nut(/Nghe thử/).isDisabled() };
+    await nut(/Đang lưu/).dispatchEvent('click'); await nut(/Ghi lại/).dispatchEvent('click'); await t.waitForTimeout(300);
+    k('E10 đang chờ khung: nút đổi chữ "Đang lưu…" (data-nd tieng.dangLuu); Lưu / Ghi lại / Nghe thử bị khoá', tat.luu === true && tat.ghiLai === true && tat.nghe === true && (await khoi.locator('[data-nd="tieng.dangLuu"]').count()) === 1, J(tat));
+    await t.evaluate(() => window.__xongLuu());
+    await khoi.locator('.filter-pill.active', { hasText: 'Tiếng iPhone' }).waitFor();
+    await t.waitForTimeout(300);
+    const kho = await dsKho(t), g = await ghiTen(t, 'TQDKhung.luuTieng');
+    k('E10 bấm thêm Lưu + Ghi lại trong lúc chờ → vẫn ĐÚNG MỘT bản IndexedDB + MỘT lần hàm 16; không mở micro lần hai; khối về trạng thái thường', kho.length === 1 && g.length === 1 && (await khoi.getByRole('button', { name: /Dừng/ }).count()) === 0 && (await nut(/Ghi âm/).count()) === 1, J({ kho: kho.length, g: g.length }));
     k('E9 không lỗi JS', loi.length === 0, loi.join(' | '));
   });
   // ----- 5. Xoá tiếng qua giao diện → hàm 17(id)
