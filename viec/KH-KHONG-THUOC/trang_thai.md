@@ -25,3 +25,9 @@
 1. Menu → chạm món có nhãn nhu cầu → ô vàng ⓘ ngay dưới nhãn, trên nút Thêm vào giỏ.
 2. Chạm món không có nhãn nhu cầu → không có ô.
 3. Tài khoản → Thể trạng của tôi → dưới phần gợi ý đồ uống có ô "Kết quả để tham khảo, không phải chẩn đoán bệnh."
+
+## Cổng (mốc 3b45ee7)
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 3b45ee7 HEAD viec/KH-KHONG-THUOC` (head ba0d703): ✓ CỔNG CHẠY ĐẠT.
+- `node tu_chay/cong.js tinh …`: chỉ đỏ A19 (thiếu dòng dưới) trước khi ghi dòng này.
+
+HEAD ĐÃ KIỂM: ba0d703
