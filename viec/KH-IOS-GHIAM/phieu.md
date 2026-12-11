@@ -50,9 +50,12 @@
 - B2 Lưu: IndexedDB + hàm 16 cùng id; hàm 16 lỗi → kho trống, câu `tieng.loiMay`, chip không thêm, hàm 17(id) dọn.
 - B3 Nhắc: việc có tiếng lan 1 / 2 / 3 → 1 / 2 / 3 nhắc `…THH:mm`, `…:30`, phút kế `…:00`, cùng `am_thanh`; ≤ 60 tổng, cắt xa nhất; qua nửa đêm đúng ngày; tắt công tắc / khung v2 → như cũ.
 - B4 Xoá tiếng → hàm 17(id); Đăng xuất / khách khác / xoá Kế hoạch → hàm 17(); cùng khách đăng nhập lại → không xoá.
-- C1 Mọi chữ mới có khoá + `data-nd`, sửa được ở /admin: `hien.ip.ghiAm`, `tieng.loiMay`, `tieng.gioiHanIp` (nhóm "Kế hoạch › Tiếng nhắc"); mục mới tới được ở /admin:
+- C1 Mọi chữ mới có khoá + `data-nd`, sửa được ở /admin: `hien.ip.ghiAm`, `tieng.loiMay`, `tieng.gioiHanIp`, `tieng.dangLuu` (nhóm "Kế hoạch › Tiếng nhắc"); câu báo của khối gắn `data-nd` đúng khoá; mục mới tới được ở /admin:
   Đi tới màn → Kế hoạch → Chữ của màn này / Tìm chữ. K9, K10 xanh.
-- C2 Bài `thu_KHIOSGHIAM` đỏ trên gốc a2c1cd7, xanh sau; bài cũ chạm tới xanh; `--day-du` + cổng ĐẠT.
+- B5 (soát vòng 1) Việc trỏ tiếng KHÔNG có trên máy (tệp chuyển dữ liệu, tiếng đã xoá ở việc khác) → MỘT nhắc chuông App, không `am_thanh`, không ăn chỗ trong 60 — như web
+  (`chonTiengPhat`); tập id `tiengCoTrenMay` (tiengNhac.js) nạp ở `hoiGhiAmMay`, cập nhật ở dsTieng / luuTieng / xoaTieng / xoaKhoTieng.
+- B6 (soát vòng 1) "Lưu tiếng" chống bấm đôi: đang lưu → Lưu / Ghi lại / Nghe thử khoá, nút đổi "Đang lưu…"; một bản IndexedDB + một lần hàm 16.
+- C2 Bài `thu_KHIOSGHIAM` đỏ trên gốc (a2c1cd7, sau rebase e8db606), xanh sau; bài cũ chạm tới xanh; `--day-du` + cổng ĐẠT.
 
 ## Thử tay (chủ quán, CN 13.12 trên iPhone thật — TestFlight có IOS-9)
 1. Kế hoạch → thêm việc → Hẹn giờ nhắc → "Ghi âm tiếng mới" → iPhone hỏi micro (câu micro đã duyệt) → ghi 3–5 giây → Lưu tiếng → chọn "3 lần" → Thêm.
@@ -72,6 +75,11 @@
 6. `lap.giay`: App gửi MỌI nhắc bằng `luc` (việc lặp đã trải thành từng lần, hợp đồng 2.1) nên hiện không dùng `lap`; hàm 4 vẫn nhận `lap.giay` (→ `on.second`) theo hợp đồng.
 7. Thứ tự gộp: App KH giữ `cau_noi` = 2 tới khi chat iPhone báo đã gộp IOS-9 + `KHUNG_CAU_NOI = 3`; lần gộp đổi 2 → 3 ở bốn chỗ (mục Cách làm). Gói web `cau_noi: 2` đã chạy đúng với
    khung v3 (dò `cau_noi >= 3`), nên khung v3 có thể lên TestFlight trước khi gói web đổi số.
+
+8. (soát vòng 1) Khung có trả DANH SÁCH tiếng đang có (vd `TQDKhung.dsTieng()` → `{ id: [...] }`) để App đối soát lúc mở? Tệp caf mồ côi (App bỏ bản sau `HET_GIO`
+   mà khung vẫn lưu xong muộn, hoặc lần hàm 17 hỏng) làm khung đếm "quá 10 tiếng" lệch với App. Hiện App chỉ dọn bằng hàm 17(id) / 17() — đủ cho thường lệ; nếu thêm hàm thì là v4.
+9. (soát vòng 1, ghi cho rõ — App CHẤP NHẬN) Khách chạm thông báo lần 1 → App mở → đồng bộ nhắc (hàm 4 huỷ hết rồi đặt lại) sẽ HUỶ các lần lặp 30 giây còn lại của
+   mốc đó (lần 2 / 3 đã qua? — chưa: chúng còn trong tương lai vài chục giây nhưng mốc nhắc của việc đã tới nên `dsNhacMay` không đặt lại). App coi là "khách đã thấy nhắc".
 
 ## Phát hiện (không làm trong việc này)
 - Câu `bn.nhacGhiChu` "🔔 Nhắc hiện khi bạn đang mở App." trong khung Hẹn giờ nhắc KHÔNG đúng trong App iPhone (iPhone báo cả khi App đóng, từ KH-IOS-WEB-1) — có từ trước,
