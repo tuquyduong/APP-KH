@@ -22,3 +22,4 @@ Báo cáo soát (chép):
    trong `dsGui`; ca A7 ×4 + B2 (5 voucher dùng được: bỏ VC20K → không tự lấp; chạm lại → tích ngay; đổi VC5K ↔ VC3K). Hình dạng lựa chọn cũ giữ (`coDinh` chỉ có khi true) → thu_KHVC2 không sửa.
    3 → lời voucher_loi dự phòng (ca B6), POS giả MA_KHONG_AP_MON_THUONG, ca B7 đặt đơn (một POST /don, tong_da_xem 35.000đ = tổng đang hiện).
 Kiểm sau sửa: thu_KHVOUCHER3 19/0 · Chromium 61/0 · KHSUA2 55/0 · Chromium 93/0 · KHVC2 29/0 · Chromium 103/0 · KHGIAO2 Chromium 96/0 · KHMUA2 Chromium 214/0 · KHNHANH2 Chromium 72/0.
+- Sau rebase lên main 43637f0 (KH-DONG-Y-2): thu_KHVOUCHER3 19/0 · Chromium 61/0 · KHSUA2 55/0 · Chromium 93/0 · KHVC2 29/0 · Chromium 103/0; `--day-du` 139 đạt · 0 hỏng.
