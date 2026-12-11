@@ -203,7 +203,7 @@ async function trinhDuyet(pw) {
   };
   const chu = (t) => t.locator('#kiemkhop').innerText();
   const dem = (P, pt, d) => P.goi.filter((g) => g.pt === pt && g.duong === d).length;
-  const CUA_GET = ['/gio-hoat-dong', '/hang', '/gio-vang', '/menu', '/chuong-trinh', '/quang-cao', '/goi-nap', '/giao/cai-dat', '/gift-card', '/quan']; // KH-HD-43: + /quan (v43, không token); KH-HD-35: + /gift-card (v35, không token); KH-NAP-1: + /goi-nap (v17, không token); KH-MUA-2: + /giao/cai-dat (v23, không token)
+  const CUA_GET = ['/gio-hoat-dong', '/hang', '/gio-vang', '/menu', '/chuong-trinh', '/quang-cao', '/goi-nap', '/giao/cai-dat', '/gift-card', '/quan', '/thong-bao/chung']; // KH-THONG-BAO: + /thong-bao/chung (v49, không token) // KH-HD-43: + /quan (v43, không token); KH-HD-35: + /gift-card (v35, không token); KH-NAP-1: + /goi-nap (v17, không token); KH-MUA-2: + /giao/cai-dat (v23, không token)
   const hang = (t, ten) => t.locator('#kiemkhop .muc', { hasText: ten }).first();
 
   await ca('thong-vang-lai', {}, async (t, loi, P) => {
