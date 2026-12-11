@@ -1,19 +1,19 @@
-Bài thử chạy trên code GỐC (main 3b45ee7 — mốc sau rebase; trước đó cũng đỏ y hệt trên e4e3c47), bài thu_KHKHONGTHUOC.js bản cuối chép vào bản gốc:
+Bài thử chạy trên code GỐC (main 3b45ee7), bài thu_KHKHONGTHUOC.js bản cuối (sau quyết định 11.12: bỏ công tắc hien.*) chép vào bản gốc:
 
 cong_cu/thu_KHKHONGTHUOC.js (KHONG_TRINH_DUYET=1):
   ✗ N1 mon.khongThuoc: mục SỬA ĐƯỢC của Trang món, macDinh đúng từng chữ  — {}
   ✗ N1 tnk.khongChanDoan: mục SỬA ĐƯỢC của Trắc nghiệm, macDinh đúng từng chữ  — {}
   ✗ N1 tên mục ghi rõ đây là câu pháp lý (Điều kiện giao dịch Điều 4.1)  — [null,null]
-  ✗ N2 công tắc hien.mon.khongThuoc / hien.tnk.khongChanDoan: loại battat, mặc định BẬT, đúng màn  — [{},{}]
+  ✗ N2 KHÔNG có công tắc ẩn hien.mon.khongThuoc / hien.tnk.khongChanDoan (câu pháp lý không được ẩn — chủ quán 11.12), không mục nào khác trỏ tới hai câu  — [{},{}]
   ✓ N2 kiemDanhMuc sạch
   ✓ N3 mục mới tới được ở /admin: tuyến mon có nhóm "Trang món", tuyến tracnghiemketqua có nhóm "Trắc nghiệm"
   ✗ N4 ô dùng chung OLuuY: dáng khối lưu ý demo (tc-note) + màu .tc-note.warn của demo (#FFF6E8 / #F0C98A / #B06A12), biểu tượng ⓘ, chữ qua <Chu k> (data-nd)
   ✗ N4 OLuuY.jsx không viết thẳng chữ tiếng Việt
   ✗ N4 biểu tượng info (ⓘ) có trong bộ vẽ thẳng ICO_NHUNG, cùng lớp nét tq-* của demo
   ✗ N5 Trang món: ô nằm NGAY sau khối nhãn (benefit-row), trước mô tả và nút Thêm vào giỏ  — [4131,-1,4583,8440]
-  ✗ N5 Trang món: chỉ khi món có ít nhất một nhãn nhu cầu, công tắc hien.mon.khongThuoc
+  ✗ N5 Trang món: chỉ khi món có ít nhất một nhãn nhu cầu, KHÔNG qua công tắc ẩn
   ✗ N6 Kết quả: ô nằm SAU phần gợi ý đồ uống (cả hai nhánh), trước Điểm từng nhóm  — [5687,6647,-1,6771]
-  ✗ N6 Kết quả: LUÔN hiện (không phụ thuộc coGoiY / menu), chỉ theo công tắc hien.tnk.khongChanDoan
+  ✗ N6 Kết quả: LUÔN hiện — không điều kiện (không coGoiY / menu / công tắc ẩn)
   ✓ N7 màn mở đầu trắc nghiệm KHÔNG có ô
 3 đạt · 11 hỏng
 
@@ -21,14 +21,14 @@ cong_cu/thu_KHKHONGTHUOC.js có Chromium (NODE_PATH=$(npm root -g)) — các ca 
   ✗ N1 mon.khongThuoc: mục SỬA ĐƯỢC của Trang món, macDinh đúng từng chữ  — {}
   ✗ N1 tnk.khongChanDoan: mục SỬA ĐƯỢC của Trắc nghiệm, macDinh đúng từng chữ  — {}
   ✗ N1 tên mục ghi rõ đây là câu pháp lý (Điều kiện giao dịch Điều 4.1)  — [null,null]
-  ✗ N2 công tắc hien.mon.khongThuoc / hien.tnk.khongChanDoan: loại battat, mặc định BẬT, đúng màn  — [{},{}]
+  ✗ N2 KHÔNG có công tắc ẩn hien.mon.khongThuoc / hien.tnk.khongChanDoan (câu pháp lý không được ẩn — chủ quán 11.12), không mục nào khác trỏ tới hai câu  — [{},{}]
   ✗ N4 ô dùng chung OLuuY: dáng khối lưu ý demo (tc-note) + màu .tc-note.warn của demo (#FFF6E8 / #F0C98A / #B06A12), biểu tượng ⓘ, chữ qua <Chu k> (data-nd)
   ✗ N4 OLuuY.jsx không viết thẳng chữ tiếng Việt
   ✗ N4 biểu tượng info (ⓘ) có trong bộ vẽ thẳng ICO_NHUNG, cùng lớp nét tq-* của demo
   ✗ N5 Trang món: ô nằm NGAY sau khối nhãn (benefit-row), trước mô tả và nút Thêm vào giỏ  — [4131,-1,4583,8440]
-  ✗ N5 Trang món: chỉ khi món có ít nhất một nhãn nhu cầu, công tắc hien.mon.khongThuoc
+  ✗ N5 Trang món: chỉ khi món có ít nhất một nhãn nhu cầu, KHÔNG qua công tắc ẩn
   ✗ N6 Kết quả: ô nằm SAU phần gợi ý đồ uống (cả hai nhánh), trước Điểm từng nhóm  — [5687,6647,-1,6771]
-  ✗ N6 Kết quả: LUÔN hiện (không phụ thuộc coGoiY / menu), chỉ theo công tắc hien.tnk.khongChanDoan
+  ✗ N6 Kết quả: LUÔN hiện — không điều kiện (không coGoiY / menu / công tắc ẩn)
   ✗ M1 [360] món CÓ nhãn nhu cầu (Trà Lục Bảo): đúng một ô, đúng từng chữ, thấy ngay (không "Xem thêm")  — ""
   ✗ M1 [360] chữ gắn data-nd="mon.khongThuoc" (sửa được ở /admin), có biểu tượng ⓘ
   ✗ M2 [360] ô nằm dưới nhãn nhu cầu và trên nút Thêm vào giỏ  — [{"x":18,"y":490.59375,"width":324,"height":62},null,{"x":18,"y":1073.640625,"width":324,"height":47}]
