@@ -37,6 +37,14 @@ Chromium trước khi vá: 53 đạt · 15 hỏng — gồm ✗ E5 câu lỗi g�
 Cả bài trên GỐC MỚI e8db606 (git archive + bài của nhánh): 8 đạt · 38 hỏng.
 Sau khi vá (03745c1): KHONG_TRINH_DUYET=1 46 đạt · 0 hỏng; có Chromium 70 đạt · 0 hỏng.
 
-SỐ CA cong_cu/thu_KHIOSGHIAM.js: 46
+── Soát vòng 2 (ĐẠT 12/12 + 2 nghi ngờ nhỏ; rebase main 4355809) ──
+Ca mới của thu_KHIOSGHIAM.js trên code nhánh TRƯỚC khi vá (src/ tạm cất), KHONG_TRINH_DUYET=1 — 46 đạt · 3 hỏng:
+  ✗ C8 (soát vòng 2) Đăng xuất TRONG LÚC chờ hàm 16, rồi khung lưu xong → luuTieng trả { loi } (không id), tiếng KHÔNG vào tập, kho trống, hàm 17({ id…
+  ✗ C8 xoá cả kho NGAY lúc đang ghi kho (trước hàm 16) → { loi }, KHÔNG gọi hàm 16, kho trống  — {"kq":{"loi":"KHUNG"},"goi16":1,"ds":0}
+  ✗ D3 (soát vòng 2) TiengNhac.jsx: xoá tiếng xong gọi dongBoNhac() — nhắc đã đặt của việc trỏ tiếng đó về chuông App ngay
+Chromium trước khi vá: 70 đạt · 4 hỏng — gồm ✗ E6 nhắc đã đặt của việc trỏ tiếng vừa xoá không đặt lại ngay.
+Sau khi vá (6297766): KHONG_TRINH_DUYET=1 49 đạt · 0 hỏng; có Chromium 74 đạt · 0 hỏng.
+
+SỐ CA cong_cu/thu_KHIOSGHIAM.js: 49
 SỐ CA cong_cu/thu_KHIOSWEB1.js: 47
 SỐ CA cong_cu/thu_KHTBIOS.js: 49

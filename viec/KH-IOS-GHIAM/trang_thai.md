@@ -49,7 +49,23 @@ Ca thử mới: B7 ×2, C7 ×2, D2 ×2 (Node); E5 data-nd, E10 ×2 (Chromium, kh
   tấm bảng, do cuộn nền; chạy lại 0). Ảnh 390 thay bằng lần so với e8db606.
 - `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du`: 144 đạt · 0 hỏng.
 
+## Soát độc lập vòng 2 — ĐẠT (12/12); sửa thêm 2 nghi ngờ nhỏ (vòng 3, gọn) — rebase main 4355809 (chỉ tài liệu KH-THU-TONG-2a)
+1. `TiengNhac.jsx` `xoa()`: xoá tiếng (hàm 17) xong không đặt lại nhắc trên máy → nhắc đã đặt vẫn mang chuông đã xoá tới lần đồng bộ sau.
+   Sửa: xoá thành công → `dongBoNhac()` (dungKeHoach.js; ngoài khung không làm gì) — việc trỏ tiếng đó về MỘT nhắc chuông App ngay (tiengCoTrenMay đã bỏ id).
+2. `tiengNhac.luuTieng`: Đăng xuất / đổi khách / Xoá toàn bộ trong lúc chờ hàm 16 (tới 20 giây) → id vào lại tập, tệp caf giọng khách trước ở lại khung (trái §8).
+   Sửa: số đếm `lanXoaKho` tăng trong `xoaKhoTieng`; `luuTieng` so số SAU khi ghi kho và SAU hàm 16 — đổi → `xoaTieng(id)` (bỏ bản IndexedDB + hàm 17(id) + bỏ khỏi tập), trả `{ loi: 'HUY' }`,
+   không gọi hàm 16 nếu kho bị xoá trước đó.
+Ca thử mới: C8 ×2 (luồng `v3_dua`: khung giữ lời hàm 16), D3 (nguồn), E6 nhắc đặt lại sau xoá (Chromium). Trước khi vá: 46/3 (Node), 70/4 (Chromium).
+
+## Kết quả kiểm sau soát vòng 2 (nhánh rebase trên 4355809)
+- thu_KHIOSGHIAM: KHONG_TRINH_DUYET=1 49 đạt · 0 hỏng · Chromium 74 đạt · 0 hỏng.
+- Node: KHNHAC2 38/0 · KHLUU1 22/0 · KHIOSWEB1 47/0. Chromium KHNHAC2 72/4 (4 ca hỏng y hệt trên gốc — Phát hiện).
+- `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du`: 144 đạt · 0 hỏng.
+
+## Cổng (mốc 4355809)
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 4355809 HEAD viec/KH-IOS-GHIAM`: (đang chạy)
+
 ## Cổng (mốc e8db606)
 - `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . e8db606 HEAD viec/KH-IOS-GHIAM`: ✓ CỔNG CHẠY ĐẠT (head f104b81; miễn A11 hai bài cũ sửa)
 
-HEAD ĐÃ KIỂM: f6dbd97
+HEAD ĐÃ KIỂM: 6297766
