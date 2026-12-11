@@ -1,9 +1,10 @@
-Gốc: main ab45491. Bài của nhánh chép vào bản gốc (git archive ab45491 → /tmp/goc_ss, node_modules của máy), chạy KHONG_TRINH_DUYET=1 (và Chromium cho bài mới).
-thu_KHSANSALE.js trên gốc: 0 đạt · 18 hỏng (chưa có src/maSanSale.js; api.js không có /ma-san-sale; moTin coi ma: là lạ; App.jsx / UuDai.jsx / danh mục / CSS chưa có; POS giả trả
-  /ma-san-sale sau kiểm token, không `data`) · trên nhánh 18 đạt · 0 hỏng
-  Chromium trên gốc: 8 đạt · 25 hỏng (không khối Mã săn sale, không gọi /ma-san-sale, mo ma: → Trang chủ không thẻ nổi) · Chromium trên nhánh: 46 đạt · 0 hỏng
+Gốc: main f5970b0 (nhánh rebase lên main — soát vòng 1). Bài của nhánh chép vào bản gốc (git archive f5970b0 → /tmp/goc_ss2, node_modules của máy), chạy KHONG_TRINH_DUYET=1.
+thu_KHSANSALE.js trên gốc: 0 đạt · 20 hỏng (chưa có src/maSanSale.js; api.js không có /ma-san-sale; moTin coi ma: là lạ; App.jsx / UuDai.jsx / GioHang.jsx / danh mục / CSS chưa có;
+  POS giả trả /ma-san-sale sau kiểm token, không `data`) · trên nhánh 20 đạt · 0 hỏng
+  Chromium trên gốc (ab45491, bản bài trước soát vòng 1): 8 đạt · 25 hỏng · Chromium trên nhánh: 57 đạt · 0 hỏng
+  Đối chứng soát vòng 1: bỏ dòng chặn lời về muộn ở moMaSanSale → Chromium 55 đạt · 2 hỏng (A3 nguồn + C8 "khách bị kéo sang /uudai")
 thu_KHTHONGBAO.js trên gốc: 45 đạt · 2 hỏng (A4 dichCuaMo("ma:SALE10") còn là lạ; A5 App iPhone đổi mo ma:SALE → trang_chu) · trên nhánh 47 đạt · 0 hỏng · Chromium 85 đạt · 0 hỏng
 thu_KHND3c.js trên gốc: 42 đạt · 1 hỏng (D1 KHONG_GAN có hien.uudai.sanSale / ud.ss.gioRong chưa có trong danh mục) · trên nhánh 43 đạt · 0 hỏng
-SỐ CA cong_cu/thu_KHSANSALE.js: 18
+SỐ CA cong_cu/thu_KHSANSALE.js: 20
 SỐ CA cong_cu/thu_KHTHONGBAO.js: 47
 SỐ CA cong_cu/thu_KHND3c.js: 43
