@@ -118,6 +118,8 @@ self.addEventListener('message', (e) => {
 
 // ── Thông báo "Đơn đã sẵn sàng" (KH-TB-WEB, hợp đồng v38 THONG-BAO-1) ──
 // POS đẩy JSON { tieu_de, noi_dung, loai, ma_don } → hiện tin; chạm tin → mở Theo dõi đơn /don/<ma_don> (tuyến `theodoi` của src/duongDan.js).
+// Tin ưu đãi / tin quán (KH-THONG-BAO, hợp đồng TẠM v48): { tieu_de, noi_dung, loai: "khuyen_mai", id, nhom, mo } → chạm tin mở `/trangchu?mo=<mo>&tin=<id>`:
+// App (src/moTin.js + App.jsx) đọc rồi xoá khỏi địa chỉ, mở theo `mo`, báo /cham (tu "day"). sw.js chỉ lọc dạng chuỗi — App kiểm `mo` đủ (lạ → Trang chủ).
 // Tin hỏng / thiếu tiêu đề → tin MẶC ĐỊNH: chữ là mục danh mục tb.sw.* — trang gửi qua message 'chuTin' (src/thongBaoDay.js), cất trong kho đệm; chưa có → CHU_DU_PHONG (= macDinh).
 const CHU_TIN = '/__tb_chu';
 const CHU_DU_PHONG = { tieuDe: 'Tứ Quý Đường', noiDung: 'Đơn của bạn đã sẵn sàng' };
@@ -125,6 +127,10 @@ const ANH_TIN = '/anh/bieu-tuong-192.png';
 const MA_DON = /^[A-Za-z0-9_-]{1,64}$/;
 const chuoiCo = (x) => (typeof x === 'string' && x.trim() ? x : '');
 const maDon = (x) => (typeof x === 'string' && MA_DON.test(x) ? x : '');
+const MO = /^[a-z_]{1,20}(:[A-Za-z0-9_-]{1,40})?$/; // dạng `mo` (danh sách đủ ở src/moTin.js)
+const ID_TIN = /^[A-Za-z0-9_-]{1,40}$/;
+const moTin = (x) => (typeof x === 'string' && MO.test(x) ? x : '');
+const idTin = (x) => { const s = Number.isInteger(x) && x > 0 ? String(x) : typeof x === 'string' ? x : ''; return ID_TIN.test(s) ? s : ''; };
 
 async function chuMacDinh() {
   try {
@@ -135,22 +141,31 @@ async function chuMacDinh() {
   return CHU_DU_PHONG;
 }
 
-/** Dữ liệu đẩy → { tieuDe, noiDung, ma }. JSON hỏng → tin mặc định KHÔNG mã; thiếu tiêu đề → tiêu đề / nội dung mặc định, giữ mã hợp lệ. */
+/** Dữ liệu đẩy → { tieuDe, noiDung, ma, mo, tin }. JSON hỏng → tin mặc định KHÔNG mã; thiếu tiêu đề → tiêu đề / nội dung mặc định, giữ mã hợp lệ.
+ *  Tin ưu đãi (`loai` khuyen_mai) mà `mo` lạ → mo 'trang_chu' (hợp đồng: `mo` lạ → Trang chủ), vẫn báo chạm. */
 async function docTin(data) {
   let d = null;
   try { d = data ? data.json() : null; } catch { /* JSON hỏng */ }
-  if (!d || typeof d !== 'object') return { ...(await chuMacDinh()), ma: '' };
-  const ma = maDon(d.ma_don);
-  return chuoiCo(d.tieu_de) ? { tieuDe: d.tieu_de, noiDung: chuoiCo(d.noi_dung), ma } : { ...(await chuMacDinh()), ma };
+  if (!d || typeof d !== 'object') return { ...(await chuMacDinh()), ma: '', mo: '', tin: '' };
+  const ma = maDon(d.ma_don), tin = idTin(d.id), mo = moTin(d.mo) || (d.loai === 'khuyen_mai' ? 'trang_chu' : '');
+  return chuoiCo(d.tieu_de) ? { tieuDe: d.tieu_de, noiDung: chuoiCo(d.noi_dung), ma, mo, tin } : { ...(await chuMacDinh()), ma, mo, tin };
 }
 
 self.addEventListener('push', (e) => {
-  e.waitUntil(docTin(e.data).then((t) => self.registration.showNotification(t.tieuDe, { body: t.noiDung, icon: ANH_TIN, ...(t.ma ? { tag: t.ma } : {}), data: { ma_don: t.ma } })));
+  e.waitUntil(docTin(e.data).then((t) => self.registration.showNotification(t.tieuDe, { body: t.noiDung, icon: ANH_TIN, ...(t.ma ? { tag: t.ma } : t.tin ? { tag: `tin-${t.tin}` } : {}),
+    data: { ma_don: t.ma, ...(t.mo ? { mo: t.mo, tin: t.tin } : {}) } })));
 });
 
-/** Mở đơn: có cửa sổ App (cùng miền) → focus + chuyển tới; không có / không chuyển được → mở cửa sổ mới. Mã lạ → Trang chủ. */
-async function moDon(ma) {
-  const url = new URL(maDon(ma) ? `/don/${ma}` : '/trangchu', self.location.origin).href;
+/** Chỗ mở khi chạm tin: có `mo` → /trangchu?mo=&tin= (App mở theo `mo`); đơn → /don/<mã>; lạ → Trang chủ. */
+function duongCham(dl) {
+  const d = dl || {};
+  if (moTin(d.mo)) { const q = new URLSearchParams({ mo: d.mo }); if (idTin(d.tin)) q.set('tin', d.tin); return `/trangchu?${q}`; }
+  return maDon(d.ma_don) ? `/don/${d.ma_don}` : '/trangchu';
+}
+
+/** Mở chỗ của tin: có cửa sổ App (cùng miền) → focus + chuyển tới; không có / không chuyển được → mở cửa sổ mới. */
+async function moDon(dl) {
+  const url = new URL(duongCham(dl), self.location.origin).href;
   const ds = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
   const cuaSo = ds.find((c) => new URL(c.url).origin === self.location.origin);
   if (cuaSo) {
@@ -161,7 +176,7 @@ async function moDon(ma) {
 
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
-  e.waitUntil(moDon(e.notification.data && e.notification.data.ma_don));
+  e.waitUntil(moDon(e.notification.data));
 });
 
 self.addEventListener('message', (e) => {

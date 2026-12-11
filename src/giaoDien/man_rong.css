@@ -12,6 +12,7 @@
   /* thanh trên là con ĐẦU của .phone → bộ chọn anh em (~), không cần :has() (trình duyệt cũ / Zalo). Tắt hien.mr.tren → không có .mr-tren → thanh tab dưới, thanh sửa về như cũ. */
   .mr-tren ~ .tabbar{ display:none; }
   .mr-tren ~ .screens .screen .topbar :is(.qr-header-btn, .topbar-right){ display:none; }
+  .mr-tren ~ .screens .screen .topbar .topbar-right.co-chuong{ display:flex; } /* KH-THONG-BAO: chuông hộp tin Trang chủ vẫn hiện (QR đã ở thanh trên) */
 
   /* ===== thanh trên cùng (mẫu .dau-to) ===== */
   .mr-tren{ display:block; flex:none; position:relative; z-index:60; background:var(--white); border-bottom:1px solid var(--line); box-shadow:0 2px 10px rgba(122,38,71,.06); }

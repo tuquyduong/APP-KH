@@ -1,7 +1,7 @@
 /* KH-TB-WEB — thông báo "Đơn đã sẵn sàng": dòng công tắc ở Tài khoản (.menu-item.acc-it của demo + .switch của màn "Thông báo & âm thanh"),
    thẻ mời ở Theo dõi đơn (.nt-state + .hq-btns của demo "Thông báo đang tắt … Bật"). Chỉ chép giá trị có trong demo (K9). Mọi lớp riêng bắt đầu bằng tb-. */
-.tb-dong{ cursor:default; }
-.tb-dong .switch{ margin-left:auto; }
-.tb-dong.dim .switch{ opacity:.55; } /* demo .notif-row.dim .switch */
+.tb-dong, .tb-dong-uu{ cursor:default; }
+.tb-dong .switch, .tb-dong-uu .switch{ margin-left:auto; }
+.tb-dong.dim .switch, .tb-dong-uu.dim .switch{ opacity:.55; } /* demo .notif-row.dim .switch */
 .tb-moi .hq-btns{ flex-wrap:wrap; }
 .tb-moi .hq-b.ghost{ background:#fff; color:var(--pink-dark); } /* demo .hq-b.ghost */

@@ -33,7 +33,7 @@ globalThis.fetch = async (url, o) => {
   const p = String(url).replace(/^.*\/api\/kh/, '');
   GOI.push({ pt: o.method, p, than: o.body ? JSON.parse(o.body) : null });
   if (POS.tat && p.startsWith('/thiet-bi')) return { ok: false, status: 404, json: async () => ({ error: 'Không tìm thấy', code: 'KHONG_TIM_THAY' }) };
-  if (POS.chamTat && o.body && JSON.parse(o.body).cho_phep && JSON.parse(o.body).cho_phep.don_san_sang === false) await new Promise((r) => setTimeout(r, POS.chamTat)); // lời "tắt" về chậm (thử đua)
+  if (POS.chamTat && o.body && JSON.parse(o.body).cho_phep && JSON.parse(o.body).cho_phep.don_hang === false) await new Promise((r) => setTimeout(r, POS.chamTat)); // lời "tắt" về chậm (thử đua)
   const x = p === '/thiet-bi/khoa-web' ? { success: true, khoa_cong_khai: null } : o.method === 'DELETE' ? { success: true, da_xoa: true } : { success: true, id: 7 };
   return { ok: true, status: 200, json: async () => x };
 };
@@ -85,7 +85,7 @@ const ngoai = () => { globalThis.window = {}; };
     moi(); khoMay.set('kh_may_tung_bat', '1'); const h0 = hoi();
     const T = await napMoi('src/thongBaoDay.js'); await T.guiLaiKhiMo();
     const p = post();
-    return [p.length === 1 && J(p[0].than) === J({ loai: 'apns', token: TOKEN_APNS, ten_may: 'App iPhone', cho_phep: { don_san_sang: false } }) && hoi() === h0 && luu().bat === false && luu().id === null, J({ p, h: hoi() - h0, l: luu() })];
+    return [p.length === 1 && J(p[0].than) === J({ loai: 'apns', token: TOKEN_APNS, ten_may: 'App iPhone', cho_phep: { don_hang: false, uu_dai: false }, nen_tang: 'ios' }) && hoi() === h0 && luu().bat === false && luu().id === null, J({ p, h: hoi() - h0, l: luu() })];
   });
   await thu('M2b sau khi chuyển máy, khách mới (chưa từng chọn) VẪN được mời bật — không nhớ id của lần chuyển (soát độc lập 11.12: nenMoi coi "có id" là đã tự chọn)', async () => {
     moi(); khoMay.set('kh_may_tung_bat', '1');
@@ -93,13 +93,13 @@ const ngoai = () => { globalThis.window = {}; };
     const m = T.nenMoi({ hoTro: true, quanBat: true, quyen: 'granted', dangNhan: false, luu: T.docLuu(), bay: 1e12 });
     GOI.length = 0; await T.guiLaiKhiMo(); // lần mở sau: vẫn chuyển (tắt), không bật oan
     const p = post()[0];
-    return [m === true && p && p.than.cho_phep.don_san_sang === false, J({ m, luu: T.docLuu(), p })];
+    return [m === true && p && p.than.cho_phep.don_hang === false, J({ m, luu: T.docLuu(), p })];
   });
   await thu('M2c khách đã TỰ bật trên máy (có id) → mở lại vẫn giữ id + cho_phep true, thẻ mời không hiện', async () => {
     moi(); khoMay.set('kh_may_tung_bat', '1'); khoMay.set('kh_thong_bao', J({ id: 7, bat: true, lan: 0, luc: 0 }));
     const T = await napMoi('src/thongBaoDay.js'); await T.guiLaiKhiMo();
     const m = T.nenMoi({ hoTro: true, quanBat: true, quyen: 'granted', dangNhan: true, luu: T.docLuu(), bay: 1e12 });
-    return [post()[0].than.cho_phep.don_san_sang === true && T.docLuu().id === 7 && m === false, J({ m, luu: T.docLuu() })];
+    return [post()[0].than.cho_phep.don_hang === true && T.docLuu().id === 7 && m === false, J({ m, luu: T.docLuu() })];
   });
   await thu('M3 máy CHƯA từng bật (không cờ, không bản ghi) — quyền có từ nhắc việc → 0 register, 0 POST (không đụng máy của người chưa chọn)', async () => {
     moi(); const r0 = c0.ten('PushNotifications.register').length;
@@ -117,28 +117,28 @@ const ngoai = () => { globalThis.window = {}; };
     const T = await napMoi('src/thongBaoDay.js'); await T.guiLaiKhiMo(globalThis, false);
     const a = post()[0], la = luu(); GOI.length = 0;
     await T.guiLaiKhiMo(globalThis, true); const b = post()[0];
-    return [a && a.than.cho_phep.don_san_sang === false && la.bat === true && b && b.than.cho_phep.don_san_sang === true && luu().bat === true, J({ a, la, b })];
+    return [a && a.than.cho_phep.don_hang === false && la.bat === true && b && b.than.cho_phep.don_hang === true && luu().bat === true, J({ a, la, b })];
   });
   await thu('M6 "Để sau" ở màn Đồng ý (goKhiDeSau): DELETE /thiet-bi/<id> → bỏ id, GIỮ bat; chính khách đó đồng ý lại → guiLaiKhiMo đăng ký lại cho_phep TRUE (không phải bật lại)', async () => {
     moi(); khoMay.set('kh_thong_bao', J({ id: 7, bat: true, lan: 0, luc: 0 }));
     const T = await napMoi('src/thongBaoDay.js'); T.goKhiDeSau(); await cho(10);
     const d = goiTb(), l1 = luu(); GOI.length = 0;
     await T.guiLaiKhiMo(globalThis, true); const p = post()[0];
-    return [d.length === 1 && d[0].pt === 'DELETE' && d[0].p === '/thiet-bi/7' && l1.id === null && l1.bat === true && p && p.than.cho_phep.don_san_sang === true, J({ d, l1, p })];
+    return [d.length === 1 && d[0].pt === 'DELETE' && d[0].p === '/thiet-bi/7' && l1.id === null && l1.bat === true && p && p.than.cho_phep.don_hang === true, J({ d, l1, p })];
   });
   await thu('M10 đua: khách chạm "Bật" khi lời chuyển máy lúc mở App (cho_phep false, về chậm) chưa xong → Bật CHỜ lời đó, POS nhận true SAU CÙNG, máy nhớ bật + id (soát độc lập vòng 2)', async () => {
     moi(); khoMay.set('kh_may_tung_bat', '1'); POS.chamTat = 40;
     const T = await napMoi('src/thongBaoDay.js'); await T.layKhoa();
     const g = T.guiLaiKhiMo(); await cho(15); const r = await T.batNhan('apns'); await g; POS.chamTat = 0;
     const p = post();
-    return [r.dangNhan === true && p.length === 2 && p[1].than.cho_phep.don_san_sang === true && luu().bat === true && luu().id === 7, J({ p: p.map((x) => x.than.cho_phep), l: luu() })];
+    return [r.dangNhan === true && p.length === 2 && p[1].than.cho_phep.don_hang === true && luu().bat === true && luu().id === 7, J({ p: p.map((x) => x.than.cho_phep), l: luu() })];
   });
   await thu('M11 đua: khách chạm "Tắt" khi lời gửi lại lúc mở App (đang bật) chưa xong → Tắt chờ, POS nhận false SAU CÙNG, máy nhớ tắt', async () => {
     moi(); khoMay.set('kh_thong_bao', J({ id: 7, bat: true, lan: 0, luc: 0 }));
     const T = await napMoi('src/thongBaoDay.js');
     const g = T.guiLaiKhiMo(); const r = await T.tatNhan(); await g;
     const p = post();
-    return [r.dangNhan === false && p.length === 2 && p[0].than.cho_phep.don_san_sang === true && p[1].than.cho_phep.don_san_sang === false && luu().bat === false, J({ p: p.map((x) => x.than.cho_phep), l: luu() })];
+    return [r.dangNhan === false && p.length === 2 && p[0].than.cho_phep.don_hang === true && p[1].than.cho_phep.don_hang === false && luu().bat === false, J({ p: p.map((x) => x.than.cho_phep), l: luu() })];
   });
   await thu('M7 goKhiDeSau khi máy chưa đăng ký (không id) → 0 lời gọi', async () => {
     moi(); const T = await napMoi('src/thongBaoDay.js'); T.goKhiDeSau(); await cho(10);
@@ -153,7 +153,7 @@ const ngoai = () => { globalThis.window = {}; };
     moi(); khoMay.set('kh_thong_bao', J({ id: 7, bat: true, lan: 0, luc: 0 }));
     const T = await napMoi('src/thongBaoDay.js'); await T.guiLaiKhiMo(w, false);
     const a = post()[0], la = luu(); GOI.length = 0; await T.guiLaiKhiMo(w, true); const b = post()[0];
-    return [a && a.than.loai === 'webpush' && a.than.cho_phep.don_san_sang === false && la.bat === true && b && b.than.cho_phep.don_san_sang === true, J({ a, la, b })];
+    return [a && a.than.loai === 'webpush' && a.than.cho_phep.don_hang === false && la.bat === true && b && b.than.cho_phep.don_hang === true, J({ a, la, b })];
   });
   await thu('M9 web: "Để sau" → DELETE máy, giữ bat; KHÔNG gỡ đăng ký đẩy của trình duyệt (đồng ý lại thì đăng ký lại)', async () => {
     moi(); khoMay.set('kh_thong_bao', J({ id: 7, bat: true, lan: 0, luc: 0 }));

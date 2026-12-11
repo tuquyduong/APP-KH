@@ -25,7 +25,7 @@ globalThis.sessionStorage = khoGia();
 globalThis.document = { visibilityState: 'visible', addEventListener: () => {}, querySelector: () => null };
 
 // Thứ tự đường dẫn của "Đi tới màn" ghi từ code GỐC (KH-ADMIN-1) với ds = [Trà Lục Bảo], đơn = [DH1] — việc này KHÔNG đổi thứ tự / số mục.
-const DUONG_GOC = ['/trangchu', '/menu', '/mon/tra-luc-bao', '/giohang', '/thanhtoan', '/don/DH1', '/uudai', '/uudai/hang', '/uudai/hang/thanhtoan', '/uudai/vi', '/uudai/vi/nap', '/uudai/thequa', '/uudai/thequa/mua', '/nhanqua', '/uudai/doi-qua', '/uudai/qua', '/taikhoan', '/taikhoan/moiban', '/taikhoan/thongtin', '/taikhoan/matkhau', '/taikhoan/donhang', '/taikhoan/donhang/DH1', '/taikhoan/xoa', '/chinh-sach-rieng-tu', '/dieu-kien-giao-dich', '/ve-tu-quy-duong', '/taikhoan/hotro', '/mathanhvien', '/dangnhap', '/cai-app', '/tai', '/tracnghiem', '/tracnghiem/lam', '/tracnghiem/ketqua', '/kehoach', '/kehoach/theomua', '/kehoach/vankhan/r'];
+const DUONG_GOC = ['/trangchu', '/menu', '/mon/tra-luc-bao', '/giohang', '/thanhtoan', '/don/DH1', '/uudai', '/uudai/hang', '/uudai/hang/thanhtoan', '/uudai/vi', '/uudai/vi/nap', '/uudai/thequa', '/uudai/thequa/mua', '/nhanqua', '/uudai/doi-qua', '/uudai/qua', '/taikhoan', '/taikhoan/moiban', '/taikhoan/thongtin', '/taikhoan/matkhau', '/taikhoan/donhang', '/taikhoan/donhang/DH1', '/taikhoan/xoa', '/chinh-sach-rieng-tu', '/dieu-kien-giao-dich', '/ve-tu-quy-duong', '/thongbao', '/taikhoan/hotro', '/mathanhvien', '/dangnhap', '/cai-app', '/tai', '/tracnghiem', '/tracnghiem/lam', '/tracnghiem/ketqua', '/kehoach', '/kehoach/theomua', '/kehoach/vankhan/r'];
 
 (async () => {
   console.log('Phần 1 — hàm thuần + nguồn');
@@ -42,7 +42,7 @@ const DUONG_GOC = ['/trangchu', '/menu', '/mon/tra-luc-bao', '/giohang', '/thanh
     k('T-10 hai "Thanh toán" phân biệt bằng chữ: (đơn hàng) / (thẻ hạng)', !!theoTen('Thanh toán (đơn hàng)') && !!theoTen('Thanh toán (thẻ hạng)'), ten.filter((t) => /Thanh toán/.test(t)).join(' | '));
     k('T-10 hai "Trắc nghiệm" phân biệt: (giới thiệu) / (đang làm)', !!theoTen('Trắc nghiệm (giới thiệu)') && !!theoTen('Trắc nghiệm (đang làm)'), ten.filter((t) => /Trắc nghiệm/.test(t)).join(' | '));
     k('T-10 Kế hoạch tiện ích hiện tên người đọc: "… · Theo mùa"; Văn khấn không còn đuôi mã', ten.some((t) => /^Kế hoạch.* · Theo mùa$/.test(t)) && ten.includes('Văn khấn và lễ cúng'), ten.slice(-3).join(' | '));
-    k('K5 thứ tự + số mục "Đi tới màn" không đổi so với code gốc (37 đường dẫn — thêm /ve-tu-quy-duong KH-PHAP-LY-1, /dieu-kien-giao-dich KH-DKGD)', JSON.stringify(ds.map((x) => x.duong)) === JSON.stringify(DUONG_GOC), ds.map((x) => x.duong).join(','));
+    k('K5 thứ tự + số mục "Đi tới màn" không đổi so với code gốc (38 đường dẫn — thêm /ve-tu-quy-duong KH-PHAP-LY-1, /dieu-kien-giao-dich KH-DKGD, /thongbao KH-THONG-BAO)', JSON.stringify(ds.map((x) => x.duong)) === JSON.stringify(DUONG_GOC), ds.map((x) => x.duong).join(','));
     const canDN = new Set((DP.DS_MAN || []).filter((e) => e.canDN).map((e) => e.trang));
     k('T-05 cờ dn của từng mục = cờ canDN của tuyến (Tài khoản có, Trang chủ không, ≥ 15 mục có)', ds.length > 20 && ds.every((x) => x.dn === canDN.has(x.trang)) && ds.find((x) => x.duong === '/taikhoan').dn === true && ds.find((x) => x.duong === '/trangchu').dn === false && ds.filter((x) => x.dn).length >= 15, ds.filter((x) => x.dn).length);
     const ds2 = Q.dsManDi([{ ma: 'TLB', ten: 'Trà Lục Bảo' }], [{ ma: 'DH1' }]);

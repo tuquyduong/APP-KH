@@ -153,7 +153,8 @@ if (hd && Array.isArray(hd.cua)) {
   // 02.12 (KH-IOS-WEB-2): XOA-TK-1 (mục "ĐÃ HẸN — App iPhone" của hợp đồng v26) + DONG-Y-1 (thư POS 02.12 18:30) — gộp tối CN 06.12.
   // 04.12 (KH-DOI-2): gỡ 3 cửa hẹn DOI-DIEM-1 — POS thật (hợp đồng v31) đặt tên GET /qua, POST /qua/:id/doi, GET /qua-da-doi (đã ở bảng cửa).
   // 07.12 KH-HD-43: GET /quan — thông tin quán (thư POS 07.12 18:30, việc ANH-APP-1, hẹn hợp đồng v43, CHƯA gộp); App làm sẵn, POS gộp → chat chép hợp đồng rồi gỡ.
-  const DA_HEN_POS = []; // 07.12 KH-HD-43: GET /quan vào hợp đồng v43 (07.12 KH-HD-40: 2 cửa XOA-TK-1 đã vào hợp đồng v40; 06.12 KH-HD-39: POST /toi/dong-y v39)
+  // 11.12 KH-THONG-BAO: 3 cửa hộp tin (hợp đồng TẠM THONG-BAO-KM-1 v48 trên nhánh POS → chốt v49) — chat chép hợp đồng chốt rồi gỡ.
+  const DA_HEN_POS = ['GET /thong-bao', 'GET /thong-bao/chung', 'POST /thong-bao/:id/cham']; // 07.12 KH-HD-43: GET /quan vào hợp đồng v43 (07.12 KH-HD-40: 2 cửa XOA-TK-1 đã vào hợp đồng v40; 06.12 KH-HD-39: POST /toi/dong-y v39)
   const hen = new Set(DA_HEN_POS.map((c) => { const [pt, d] = c.split(' '); return `${pt} ${chuan(d)}`; }));
   const conLech = lech.filter((c) => !hen.has(c.replace(/^(\S+) (.*)$/, (_, pt, d) => `${pt} ${chuan(d)}`)));
   k('K8 mọi lời gọi src/api.js có trong hợp đồng (hoặc DA_HEN_POS)', n > 0 && conLech.length === 0, conLech.join(', '));

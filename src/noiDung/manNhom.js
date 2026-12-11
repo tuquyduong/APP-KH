@@ -11,7 +11,7 @@ const THE = ['Thẻ hội viên (khối thẻ dùng chung)'];
 
 /** Tên tuyến (`trang` của DS_MAN) → các nhóm danh mục màn đó dùng. */
 export const NHOM_THEO_TRANG = {
-  trangchu: ['Trang chủ', 'Về Tứ Quý Đường & chính sách', 'Gợi ý món', 'Kế hoạch › Ngày lễ và tiết khí', 'Cài App', 'Bảng Quà chào mừng', 'Chân trang'], // Chân trang web chỉ ở Trang chủ (KH-CHAN-TRANG-2)
+  trangchu: ['Trang chủ', 'Hộp tin', 'Về Tứ Quý Đường & chính sách', 'Gợi ý món', 'Kế hoạch › Ngày lễ và tiết khí', 'Cài App', 'Bảng Quà chào mừng', 'Chân trang'], // Chân trang web chỉ ở Trang chủ (KH-CHAN-TRANG-2)
   menu: ['Menu', 'Trang chủ', 'Ví của tôi', 'Bảng chọn gói nạp'],
   mon: ['Trang món', 'Menu', 'Trang chủ'],
   giohang: ['Giỏ hàng', 'Thanh toán', 'Ưu đãi', 'Quà chào mừng ở đơn'],
@@ -31,6 +31,7 @@ export const NHOM_THEO_TRANG = {
   vetqd: ['Về Tứ Quý Đường & chính sách', 'Chân trang'], // KH-PHAP-LY-1: trang dùng chung chữ 4 nhóm (pl.*) với chân trang
   taikhoan: ['Tài khoản', 'Về Tứ Quý Đường & chính sách', 'Hỗ trợ', 'Cài App', 'App iPhone', 'Chính sách riêng tư', 'Xoá tài khoản', 'Thông báo đơn sẵn sàng'], // KH-TB-WEB: dòng công tắc + chữ tin mặc định
   caiapp: ['Cài App'],
+  thongbao: ['Hộp tin', 'Trang chủ'], // KH-THONG-BAO: màn hộp tin 🔔
   moibanbe: ['Mời bạn bè'],
   tai: ['Trang /tai (mã QR hoá đơn)', 'Cài App'],
   thongtin: ['Hồ sơ', 'Thanh toán'], // KH-GIAO-TK-1: nút lấy vị trí dùng chung chữ gh.gps / gh.viTri.* của Giao tận nơi

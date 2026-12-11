@@ -91,6 +91,10 @@ export const CAN_TU_POS = [
   { ma: 'thiet_bi_khoa_web', ten: 'Khoá Web Push của quán (quán bật gửi thông báo chưa)', cua: 'GET /thiet-bi/khoa-web', token: true, truong: ['khoa_cong_khai'], khi: S, co: true, viec_pos: 'THONG-BAO-1' },
   { ma: 'thiet_bi', ten: 'Đăng ký máy nhận thông báo, bật / tắt tin đơn sẵn sàng', cua: 'POST /thiet-bi', token: true, truong: [], khi: S, co: true, viec_pos: 'THONG-BAO-1' },
   { ma: 'thiet_bi_xoa', ten: 'Gỡ máy nhận thông báo khi Đăng xuất', cua: 'DELETE /thiet-bi/:id', token: true, truong: [], khi: S, co: true, viec_pos: 'THONG-BAO-1' },
+  // KH-THONG-BAO: hộp tin 🔔 + hai công tắc (THONG-BAO-KM-1 bước 1–2 — hợp đồng TẠM v48 trên nhánh POS, chốt v49; bản chép hợp đồng của App chưa có → co:false, trang chưa gọi).
+  { ma: 'hop_tin', ten: 'Hộp tin của khách (tin ưu đãi, tin quán, tin đơn 30 ngày)', cua: 'GET /thong-bao', token: true, truong: ['data[].id', 'data[].nhom', 'data[].tieu_de', 'data[].noi_dung', 'data[].luc', 'data[].het_han', 'data[].mo'], khi: S, co: false, viec_pos: 'THONG-BAO-KM-1' },
+  { ma: 'hop_tin_chung', ten: 'Hộp tin cho khách chưa đăng nhập (tin gửi tất cả khách)', cua: 'GET /thong-bao/chung', token: false, truong: ['data[].id', 'data[].nhom', 'data[].tieu_de', 'data[].noi_dung', 'data[].luc', 'data[].het_han', 'data[].mo'], khi: S, co: false, viec_pos: 'THONG-BAO-KM-1' },
+  { ma: 'hop_tin_cham', ten: 'Đếm lượt chạm tin (không danh tính)', cua: 'POST /thong-bao/:id/cham', token: false, truong: [], khi: S, co: false, viec_pos: 'THONG-BAO-KM-1' },
   // KH-HD-43: ảnh nhóm / ô cố định / hạng / gói / quà + thông tin quán — hợp đồng v43 (ANH-APP-1, POS gộp 07.12 22:32).
   { ma: 'menu_nhom_v43', ten: 'Ảnh + thứ tự nhóm món, ảnh ô Tất cả / Nạp tiền / Thẻ thành viên', cua: 'GET /menu', token: 'tuy_chon', truong: ['nhom_ds[].ma', 'nhom_ds[].ten', 'nhom_ds[].anh', 'nhom_ds[].thu_tu', 'o_co_dinh.tat_ca', 'o_co_dinh.nap', 'o_co_dinh.the'], khi: T, co: true, viec_pos: 'ANH-APP-1' },
   { ma: 'hang_anh_v43', ten: 'Ảnh thẻ của từng hạng', cua: 'GET /hang', token: false, truong: ['data[].anh'], khi: T, co: true, moi: true, viec_pos: 'ANH-APP-1' },

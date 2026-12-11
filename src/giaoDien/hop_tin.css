@@ -1,0 +1,18 @@
+/* KH-THONG-BAO — hộp tin 🔔. Chuông: .icon-btn của demo (chép ở demo_1.css; Trang chủ, .topbar-right); demo vẽ chấm .badge-dot — App vẽ SỐ chưa đọc ≤ "9+" (QĐ 08.12)
+   bằng viên số như .tab-so (KH-MUA-1). Màn hộp tin: demo không có → mỗi tin là thẻ .notif-row của demo (màn "Thông báo & âm thanh"), lọc nhóm bằng .hseg (Trang chủ),
+   tin hết hạn mờ như .notif-row.dim (opacity .55). Chỉ chép giá trị có trong demo (K9). Lớp riêng bắt đầu bằng tin-. */
+.tin-chuong{ border:none; padding:0; cursor:pointer; } /* nút <button>: bỏ viền / đệm mặc định — hình .icon-btn ở demo_1.css */
+.tin-chuong .tin-so{ position:absolute; top:-4px; right:-4px; min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:var(--coral); color:var(--white);
+  border:1.5px solid var(--white); font-size:10.5px; font-weight:700; line-height:15px; text-align:center; }
+
+.tin-loc{ margin:6px 0 12px; }
+.tin-o{ display:flex; gap:10px; align-items:flex-start; background:var(--white); border-radius:14px; padding:14px; margin-bottom:10px; box-shadow:0 1px 4px rgba(26,54,93,.08); cursor:pointer; position:relative; }
+.tin-o.dim{ opacity:.55; }
+.tin-o .tin-than{ flex:1; min-width:0; overflow-wrap:anywhere; }
+.tin-o .t{ font-size:12.5px; font-weight:600; color:var(--ink); }
+.tin-o .s{ font-size:10.5px; color:var(--muted); margin-top:2px; }
+.tin-o .tin-nd{ font-size:12.5px; color:var(--ink); margin-top:4px; line-height:1.4; white-space:pre-line; }
+.tin-o .tin-cham{ flex:none; width:7px; height:7px; margin-top:6px; background:var(--coral); border-radius:50%; }
+.tin-o.da .tin-cham{ visibility:hidden; }
+.tin-rong{ font-size:13px; color:var(--muted); text-align:center; padding:28px 12px; }
+.tin-khach{ font-size:12.5px; color:var(--muted); margin:4px 2px 12px; }

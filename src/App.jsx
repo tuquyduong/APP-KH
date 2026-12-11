@@ -22,6 +22,8 @@ import { dungKho } from './kho.js';
 import { canDangNhap, dichSauDangNhap, ghiSdtMay, xoaSdtMay, laDuongMoi, docMaLinkMoi, datMaGioiThieu, xoaMaGioiThieu, docGioiThieu } from './luongDangNhap.js';
 import { canHoiDongY } from './chinhSach.js';
 import { guiLaiKhiMo, huyKhiDangXuat, goKhiDeSau } from './thongBaoDay.js';
+import { dichCuaMo, docTinDay, boTinKhoiTruyVan } from './moTin.js';
+import { chamMotTin, khoHopTin } from './hopTin.js';
 import { docGio, ghiGio, themMon, demMon, boDongDaGui, dongTheTuDuongDan, dongNapTuDuongDan, dongQuaTuDuongDan } from './gio.js';
 import { chuanHoaMaQua } from './viTien.js';
 import { banGhiCuaDon, docGuiDo, ghiGuiDo, maDonDaTra, moTheoDoi, monDatLai, thamTaoMaMoi } from './datDon.js';
@@ -72,6 +74,7 @@ import MatKhauPin from './pages/MatKhauPin.jsx';
 import DoiQua from './pages/DoiQua.jsx';
 import QuaCuaToi from './pages/QuaCuaToi.jsx';
 import PhieuQua from './pages/PhieuQua.jsx';
+import HopTin from './pages/HopTin.jsx';
 import { quenKeHoach, dongBoNhac, datNgayMo } from './components/dungKeHoach.js';
 import { batDauKhung, baoGoiSanSang, khiQuayLaiApp, dongBoNhacMay, duongNoiBo, trongAppIphone } from './iphone.js';
 import { docNgay } from './kehoach.js';
@@ -100,6 +103,13 @@ function docVaXoaMaTrenDiaChi() {
   return ma;
 }
 const MA_DOC = docVaXoaMaTrenDiaChi();
+// Chạm tin đẩy (KH-THONG-BAO): sw.js / App iPhone mở `/trangchu?mo=<mo>&tin=<id>` — đọc MỘT lần, xoá khỏi thanh địa chỉ NGAY (như ?ma=), App mở theo `mo` + báo /cham (tu "day").
+function docVaXoaTinTrenDiaChi() {
+  const tin = docTinDay(window.location.search);
+  if (tin) window.history.replaceState(window.history.state, '', window.location.pathname + boTinKhoiTruyVan(window.location.search) + window.location.hash);
+  return tin ? { ...tin, tu: 'day' } : null;
+}
+const TIN_TU_LINK = docVaXoaTinTrenDiaChi();
 const MA_TU_LINK = LA_NHAN_QUA ? '' : MA_DOC;
 const MA_QUA_TU_LINK = LA_NHAN_QUA ? MA_DOC : '';
 const RONG = [];
@@ -128,6 +138,7 @@ export default function App() {
   const [dangNhap, datDangNhap] = useState(() => !!docToken());
   const [maCho, datMaCho] = useState(MA_TU_LINK);
   const [maQua, datMaQua] = useState(MA_QUA_TU_LINK); // mã thẻ quà của link /nhanqua (bộ nhớ trang) — đăng xuất thì xoá
+  const [tinCho, datTinCho] = useState(TIN_TU_LINK); // tin vừa chạm (đẩy / hộp tin) chờ mở theo `mo` — { mo, tin, tu }
   const { duong: r, di, thay, lui } = dungDuongDan();
   const trang = r.trang;
   const banNoiDung = useSyncExternalStore(ngheNoiDung, phienNoiDung); // bản nội dung mới (noiDung/nd.js) → vẽ lại cả cây, đổi tên tab trình duyệt
@@ -279,6 +290,8 @@ export default function App() {
   const moDuongKhung = (p) => {
     const u = new URL(p, window.location.href);
     if (u.host !== window.location.host || !duongNoiBo(u.pathname)) return; // chỉ đường dẫn nội bộ ("//…", "/.//…" bỏ)
+    const tinDay = docTinDay(u.search); // chạm tin APNs có `mo` (hàm 10 — iphone.duongTuTin) → mở theo `mo` + /cham "day"
+    if (tinDay) { datTinCho({ ...tinDay, tu: 'day' }); return; }
     const ngay = u.searchParams.get('ngay'), ma = docMaTuDiaChi(u.search);
     if (ma) { datMaCho(ma); di(taoDuongDan('uudai')); return; }
     u.searchParams.delete('ngay');
@@ -359,6 +372,25 @@ export default function App() {
   // "Dùng ngay" ở Ví voucher (KH-VC-2): voucher ví → chọn sẵn (đứng đầu mảng gửi); mã khách mới cũ → điền ô mã khuyến mãi. Rồi mở Giỏ hàng.
   const dungVoucher = (ma, laMaChung) => { if (laMaChung) datMaGiam(ma); else chamVc(ma, false); di(taoDuongDan('giohang')); };
 
+  // ── Hộp tin 🔔 (KH-THONG-BAO): chạm tin (hộp tin / tin đẩy) → báo /cham một lần (hopTin.js) + mở theo `mo` (moTin.js). Món cần menu → chờ menu về rồi mới mở.
+  // Món không còn trong menu → Menu + "Món này tạm hết"; Giờ vàng đã hết (POS báo không chạy) → Menu + "Giờ vàng hôm nay đã kết thúc"; `ct:` → Ưu đãi; `mo` lạ → Trang chủ.
+  const moTin = (tin) => { chamMotTin(tin.id, 'hop'); datTinCho({ mo: tin.mo, tin: '', tu: 'hop' }); };
+  useEffect(() => {
+    if (!tinCho) return;
+    const d = dichCuaMo(tinCho.mo);
+    if (d.mon && !menu.dl && !menu.loi) return; // menu chưa về (mở App từ tin đẩy): chờ
+    datTinCho(null);
+    if (tinCho.tu === 'day' && tinCho.tin) chamMotTin(tinCho.tin, 'day');
+    if (d.gioVang) { moGioVang(); if (gioVangPos && gioVangPos.dang_chay === false) datThongBao(nd('tin.gvHet')); return; }
+    if (d.mon) { const mon = ds.find((m) => m.ma === d.mon); if (mon) chonMon(mon); else { moMenu(); datThongBao(nd('tin.monHet')); } return; }
+    if (d.ct) { moUuDai(); return; }
+    if (d.don) { di(taoDuongDan('theodoi', { ma: d.don })); return; }
+    if (d.trang === 'menu') moMenu(); else if (d.trang === 'uudai') moUuDai(); else di(taoDuongDan(d.trang));
+  }, [tinCho, menu.dl, menu.loi]);
+  // Quán tắt công tắc (404) mà đang đứng ở /thongbao → về Trang chủ.
+  const hopTinTat = dungKho(khoHopTin).trangThai === 'tat';
+  useLayoutEffect(() => { if (trang === 'thongbao' && hopTinTat) thay(taoDuongDan('trangchu')); }, [trang, hopTinTat]);
+
   return (
     <NguCanhGia.Provider value={nguCanhGia}>
     <div className="phone">
@@ -380,7 +412,8 @@ export default function App() {
         {dangNhap && trang === 'napvi' && <ThanhToan key={`nap|${r.tham.goi}`} nap={dongNapTuDuongDan(r.tham)} daTra={daTra} ds={ds} lui={luiVe} xong={xongDatDon} moLichSu={() => di(taoDuongDan('donhang'))} moDon={(ma) => di(taoDuongDan('theodoi', { ma }))} veVi={() => thay(taoDuongDan('vi'))} danhDauMon={datMonLoi} sauHuy={daHuy} />}
         {dangNhap && trang === 'kehoach' && <KeHoach san={daBiet} lui={luiVe} moTienIch={(id) => di(taoDuongDan('tienich', { tienich: id }))} moTracNghiem={moTracNghiem} coKetQuaTn={!!klLuu} ds={ds} chonMon={chonMon} />}
         {dangNhap && trang === 'tienich' && <TienIch key={r.tham.tienich} id={r.tham.tienich} san={daBiet} veLich={() => di(taoDuongDan('kehoach'))} thayVeLich={() => thay(taoDuongDan('kehoach'))} moTienIch={(id) => di(taoDuongDan('tienich', { tienich: id }))} ds={ds} chonMon={chonMon} />}
-        {taiTab('trangchu') && <TrangChu quangCao={quangCaoTho} moQuangCao={() => moDichQuangCao(quangCaoTho)} menu={menu} dangNhap={dangNhap} daBiet={daBiet} moKeHoach={() => di(taoDuongDan('kehoach'))} klLuu={klLuu} moTracNghiem={moTracNghiem} moDangNhapTai={moDangNhap} moQR={moQR} moMenu={moMenu} moGioVang={moGioVang} moUuDai={moUuDai} moDangNhap={() => moDangNhap('/uudai')} chonMon={chonMon} locNhuCau={(ten) => { vaoTab('menu'); datNhuCau(ten); }} moHang={moHang} moMoiBan={gioiThieu ? () => di(taoDuongDan('moibanbe')) : null} moVe={() => di(taoDuongDan('vetqd'))} />}
+        {trang === 'thongbao' && <HopTin dangNhap={dangNhap} lui={luiVe} mo={moTin} moDangNhap={() => moDangNhap('/thongbao')} />}
+        {taiTab('trangchu') && <TrangChu moHopTin={() => di(taoDuongDan('thongbao'))} quangCao={quangCaoTho} moQuangCao={() => moDichQuangCao(quangCaoTho)} menu={menu} dangNhap={dangNhap} daBiet={daBiet} moKeHoach={() => di(taoDuongDan('kehoach'))} klLuu={klLuu} moTracNghiem={moTracNghiem} moDangNhapTai={moDangNhap} moQR={moQR} moMenu={moMenu} moGioVang={moGioVang} moUuDai={moUuDai} moDangNhap={() => moDangNhap('/uudai')} chonMon={chonMon} locNhuCau={(ten) => { vaoTab('menu'); datNhuCau(ten); }} moHang={moHang} moMoiBan={gioiThieu ? () => di(taoDuongDan('moibanbe')) : null} moVe={() => di(taoDuongDan('vetqd'))} />}
         {taiTab('uudai') && <UuDai dangNhap={dangNhap} maSan={maCho} khiNhanXong={() => datMaCho('')} moQR={moQR} moGioVang={moGioVang} moDangNhap={() => moDangNhap('/uudai')} moHoSo={() => di(taoDuongDan('thongtin'))} moHang={moHang} moVi={moVi} moNap={moNapVi} moDoiQua={moDoiQua} dungVoucher={dungVoucher} />}
         {trang === 'hang' && <HangThanhVien daBiet={daBiet} hId={r.tham.h} doiHang={(h) => thay(taoDuongDan('hang', { h }))} lui={luiVe} mua={muaThe} />}
         {dangNhap && taiTab('taikhoan') && <TaiKhoan luu={tn.luu} klLuu={klLuu} moTracNghiem={moTracNghiem} moQR={moQR} moDon={() => di(taoDuongDan('donhang'))} moHoSo={() => di(taoDuongDan('thongtin'))} moHoTro={() => di(taoDuongDan('hotro'))} moUuDai={moUuDai} moVi={moVi} moMatKhau={() => di(taoDuongDan('matkhau'))} moMoiBan={gioiThieu ? () => di(taoDuongDan('moibanbe')) : null} moVe={() => di(taoDuongDan('vetqd'))} moXoaTK={() => di(taoDuongDan('xoatk'))} dangXuat={dangXuat} />}

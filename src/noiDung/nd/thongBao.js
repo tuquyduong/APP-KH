@@ -1,15 +1,23 @@
-// Danh mục nội dung — THÔNG BÁO "ĐƠN ĐÃ SẴN SÀNG" (KH-TB-WEB, Web Push): dòng công tắc ở Tài khoản, thẻ mời ở Theo dõi đơn, chữ tin mặc định của sw.js.
+// Danh mục nội dung — THÔNG BÁO (KH-TB-WEB → KH-THONG-BAO): hai dòng công tắc ở Tài khoản ("Đơn hàng" · "Ưu đãi & tin mới"), thẻ mời ở Theo dõi đơn, chữ tin mặc định của sw.js;
+// HỘP TIN 🔔 (chuông Trang chủ + màn /thongbao) ở nhóm 'Hộp tin'.
 // Khuôn mục và luật: src/noiDung/nd.js (CLAUDE.md §11). Câu mời KHÔNG hứa nhắc lịch / Kế hoạch (App web chưa gửi được khi App đóng — chủ quán 06.12):
 // POS hiện chỉ gửi tin "đơn sẵn sàng"; sau này thêm loại tin thì chủ quán sửa câu ở /admin.
 const M = 'Thông báo đơn sẵn sàng';
 const chu = (khoa, ten, macDinh, them = {}) => ({ khoa, man: M, ten, loai: 'chu', macDinh, ...them });
 const hien = (khoa, ten) => ({ khoa, man: M, ten, loai: 'battat', macDinh: true });
+const H = 'Hộp tin';
+const chuH = (khoa, ten, macDinh, them = {}) => ({ khoa, man: H, ten, loai: 'chu', macDinh, ...them });
 
 export const THONG_BAO = [
   // ── Tài khoản (chỉ hiện khi quán bật "Gửi thông báo cho khách" ở POS; App iPhone: từ khung bản 9, qua APNs) ──
-  hien('hien.tb.tk', 'Hiện khối: dòng "Thông báo đơn sẵn sàng" ở Tài khoản (chỉ khi quán bật gửi thông báo ở POS)'),
-  chu('tb.tk.ten', 'Tài khoản: tên dòng công tắc thông báo', 'Thông báo đơn sẵn sàng'),
-  chu('tb.tk.loiIch', 'Tài khoản: dòng lợi ích dưới tên', 'Đồ uống làm xong, App báo ngay — không phải chờ ở quầy'),
+  hien('hien.tb.tk', 'Hiện khối: dòng công tắc "Đơn hàng" ở Tài khoản (chỉ khi quán bật gửi thông báo ở POS)'),
+  chu('tb.tk.ten', 'Tài khoản: tên công tắc tin đơn hàng', 'Đơn hàng'),
+  chu('tb.tk.loiIch', 'Tài khoản: câu dưới công tắc "Đơn hàng"', 'Đồ uống làm xong, App báo ngay — không phải chờ ở quầy'),
+  // Công tắc thứ hai (KH-THONG-BAO, QĐ 08.12 "như Shopee"): câu dưới tên LÀ câu xin phép — PHẢI giữ chữ "ưu đãi, món mới" (Apple 4.5.4; hợp đồng TẠM v48)
+  hien('hien.tb.uu', 'Hiện khối: dòng công tắc "Ưu đãi & tin mới" ở Tài khoản (chỉ khi quán bật gửi thông báo ở POS)'),
+  chu('tb.tk.uu.ten', 'Tài khoản: tên công tắc tin ưu đãi', 'Ưu đãi & tin mới'),
+  chu('tb.tk.uu.loiIch', 'Tài khoản: câu xin phép dưới công tắc "Ưu đãi & tin mới" (giữ chữ "ưu đãi, món mới" — Apple bắt buộc nói rõ là tin quảng cáo)',
+    'Nhận tin ưu đãi, món mới, Giờ vàng và quà tặng của Tứ Quý Đường — tối đa 2 tin mỗi ngày. Tắt lúc nào cũng được.'),
   chu('tb.tk.chan', 'Tài khoản: câu khi máy đã chặn thông báo (hướng dẫn mở lại)', 'Máy đang chặn thông báo của App: mở cài đặt trình duyệt › Thông báo, cho phép tuquyduong.com rồi bật lại ở đây'),
   chu('tb.tk.chanIos', 'Tài khoản (App iPhone): câu khi iPhone đã chặn thông báo của App', 'iPhone đang tắt thông báo của App: bấm Mở Cài đặt › Thông báo › bật Cho phép thông báo, rồi bật lại ở đây'),
   chu('tb.moCaiDat', 'Nút mở Cài đặt của App trên iPhone (khi đã từ chối quyền thông báo)', 'Mở Cài đặt'),
@@ -26,4 +34,24 @@ export const THONG_BAO = [
   // ── Tin đẩy mặc định: CHỈ dùng khi tin của quán gửi tới bị hỏng (câu thường ngày do POS soạn — sửa ở POS) ──
   chu('tb.sw.tieuDe', 'Tin đẩy mặc định (khi tin của quán bị hỏng): tiêu đề', 'Tứ Quý Đường', { toiDa: 80 }),
   chu('tb.sw.noiDung', 'Tin đẩy mặc định (khi tin của quán bị hỏng): nội dung', 'Đơn của bạn đã sẵn sàng', { toiDa: 200 }),
+  // ── HỘP TIN 🔔 (KH-THONG-BAO): chuông ở Trang chủ + màn /thongbao. Chữ từng tin (tiêu đề, nội dung, giờ) do POS soạn → khoá 🔒 ──
+  hien('hien.tin.chuong', 'Hiện khối: chuông hộp tin ở đầu Trang chủ (chỉ khi quán bật gửi thông báo ở POS)'),
+  chuH('tin.chuong', 'Chuông Trang chủ: tên cho máy đọc màn hình', 'Hộp tin'),
+  chuH('tieuDe.thongbao', 'Tên tab trình duyệt: màn Hộp tin', 'Hộp tin'),
+  chuH('tin.tieuDe', 'Hộp tin: tiêu đề màn', 'Hộp tin'),
+  chuH('tin.phu', 'Hộp tin: dòng phụ dưới tiêu đề', 'Tin của Tứ Quý Đường trong 30 ngày'),
+  chuH('tin.tatCa', 'Hộp tin: nút lọc tất cả', 'Tất cả'),
+  chuH('tin.nhom.uu_dai', 'Hộp tin: nút lọc / nhãn nhóm Ưu đãi', 'Ưu đãi'),
+  chuH('tin.nhom.don_hang', 'Hộp tin: nút lọc / nhãn nhóm Đơn hàng', 'Đơn hàng'),
+  chuH('tin.nhom.tin_quan', 'Hộp tin: nút lọc / nhãn nhóm Tin quán', 'Tin quán'),
+  chuH('tin.rong', 'Hộp tin: khi chưa có tin', 'Chưa có tin nào trong 30 ngày qua'),
+  chuH('tin.hetHan', 'Hộp tin: nhãn tin đã hết hạn (tin làm mờ)', 'Đã hết hạn'),
+  chuH('tin.chuaDoc', 'Hộp tin: chấm "chưa đọc" (máy đọc màn hình)', 'Chưa đọc'),
+  chuH('tin.khach', 'Hộp tin: dòng mời khách chưa đăng nhập', 'Đăng nhập để xem cả tin đơn hàng và ưu đãi dành riêng cho bạn'),
+  chuH('tin.khach.nut', 'Hộp tin: nút đăng nhập', 'Đăng nhập'),
+  chuH('tin.loi', 'Hộp tin: khi chưa tải được', 'Chưa tải được hộp tin, mời bạn thử lại'),
+  chuH('tin.thuLai', 'Hộp tin: nút thử lại', 'Thử lại'),
+  chuH('tin.monHet', 'Chạm tin món: món đã ẩn / hết (mở Menu)', 'Món này tạm hết — mời bạn xem món khác'),
+  chuH('tin.gvHet', 'Chạm tin Giờ vàng: Giờ vàng đã kết thúc (mở Menu)', 'Giờ vàng hôm nay đã kết thúc'),
+  { khoa: 'tin.pos', man: H, ten: 'Tiêu đề, nội dung, giờ gửi, hạn và chỗ mở của từng tin', khoaBoi: 'pos', chiDuong: 'POS › Thông báo cho khách' },
 ];

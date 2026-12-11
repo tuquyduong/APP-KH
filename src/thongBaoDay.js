@@ -7,6 +7,9 @@
 // Máy dùng chung (KH-MAY-CHUNG, chủ quán 11.12 chọn A): App iPhone nhớ cờ kh_may_tung_bat = '1' (KHÔNG trong luuMay — sống qua đổi khách; không số, không mã) →
 // khách KHÁC đăng nhập thì POST máy với cho_phep false: POS chuyển máy sang khách mới (hợp đồng v38), khách trước thôi nhận tin trên máy này (như web làm với subscription).
 // Khách chưa đồng ý Chính sách → máy gửi cho_phep false (giữ lựa chọn trên máy); "Để sau" ở màn Đồng ý → DELETE máy (goKhiDeSau).
+// HAI công tắc (KH-THONG-BAO; hợp đồng TẠM THONG-BAO-KM-1 v48, QĐ 08.12 "như Shopee"): cho_phep { don_hang, uu_dai } + nen_tang. Bản lưu: `bat` = Đơn hàng (tên cũ — máy đã bật
+// từ KH-TB-WEB giữ nguyên), `uu` = Ưu đãi & tin mới (máy cũ: không có → false). `uu_dai: true` CHỈ khi khách tự bật dòng "Ưu đãi & tin mới" hoặc tích ô ở hộp xin quyền
+// (Apple 4.5.4) — không đâu tự bật. Mọi luật máy dùng chung / chưa đồng ý / chờ lời gửi lại áp cho CẢ HAI loại tin (cả hai cùng false).
 import { layKhoaWeb, dangKyThietBi, xoaThietBi, dangCheDoSua } from './api.js';
 import { trongAppIphone, khungV2, quyenThongBaoMay, dangKyThongBao } from './iphone.js';
 import { KHOA_THONG_BAO } from './luuMay.js';
@@ -40,18 +43,26 @@ export function quyenThongBao(w = globalThis) {
   try { return w.Notification.permission || 'default'; } catch { return 'default'; }
 }
 
-/** Bản lưu trên máy; hỏng / sai kiểu → rỗng. */
+/** Bản lưu trên máy; hỏng / sai kiểu → rỗng. `bat` = Đơn hàng, `uu` = Ưu đãi & tin mới. */
 export function docLuu() {
   let v = null;
   try { v = JSON.parse(localStorage.getItem(KHOA_THONG_BAO)); } catch { /* hỏng / kho chặn */ }
   const o = v && typeof v === 'object' ? v : {};
-  return { id: Number.isInteger(o.id) ? o.id : null, bat: o.bat === true, lan: Number.isInteger(o.lan) && o.lan > 0 ? o.lan : 0, luc: Number.isFinite(o.luc) ? o.luc : 0 };
+  return { id: Number.isInteger(o.id) ? o.id : null, bat: o.bat === true, uu: o.uu === true, lan: Number.isInteger(o.lan) && o.lan > 0 ? o.lan : 0, luc: Number.isFinite(o.luc) ? o.luc : 0 };
 }
+/** Loại tin → khoá trong bản lưu: 'don' (Đơn hàng) | 'uu' (Ưu đãi & tin mới). */
+const KHOA_LOAI = { don: 'bat', uu: 'uu' };
+const TAT_CA = { bat: false, uu: false };
+const chonCua = (l) => ({ bat: l.bat, uu: l.uu });
+/** Thân `cho_phep` (hợp đồng TẠM v48): luôn gửi ĐỦ hai trường — thiếu `don_hang` POS hiểu là BẬT. */
+export const choPhep = (c) => ({ don_hang: c.bat === true, uu_dai: c.uu === true });
+/** `nen_tang` (hợp đồng TẠM v48): App iPhone → ios · trình duyệt Android → android · còn lại → web. */
+export const nenTang = (w = globalThis) => (trongAppIphone() ? 'ios' : /Android/.test((w.navigator && w.navigator.userAgent) || '') ? 'android' : 'web');
 function ghiLuu(them) {
   try { localStorage.setItem(KHOA_THONG_BAO, JSON.stringify({ ...docLuu(), ...them })); } catch { /* kho chặn: chỉ không nhớ */ }
 }
-/** Máy này đang nhận tin đơn sẵn sàng (khách đã bật + trình duyệt còn cho phép). */
-export const dangNhanMay = (w = globalThis) => docLuu().bat && quyenThongBao(w) === 'granted';
+/** Máy này đang nhận loại tin `loai` ('don' | 'uu') — khách đã bật + trình duyệt / iPhone còn cho phép. */
+export const dangNhanMay = (w = globalThis, loai = 'don') => docLuu()[KHOA_LOAI[loai] || 'bat'] === true && quyenThongBao(w) === 'granted';
 
 // Khoá của quán — hỏi tối đa MỘT lần mỗi lần mở trang. 404 (quán tắt) / 400 / POST bị 404, 400 → thôi trong lần mở này; mạng, 5xx, 401 → lần sau hỏi lại.
 let hoiKhoa = null, biChan = false;
@@ -115,20 +126,20 @@ async function laySub(w) {
 function guiChuTin(w) {
   Promise.resolve(w.navigator.serviceWorker.ready).then((dk) => dk && dk.active && dk.active.postMessage({ loai: 'chuTin', tieuDe: nd('tb.sw.tieuDe'), noiDung: nd('tb.sw.noiDung') })).catch(() => {});
 }
-// POST /thiet-bi — CHỈ các trường của hợp đồng v38. Nhớ id POS trả (để DELETE khi Đăng xuất). `bat` = gửi POS; `luuBat` = lựa chọn của khách giữ trên máy
-// (khác `bat` khi khách chưa đồng ý Chính sách: POS nhận false, máy vẫn nhớ khách đã chọn bật → đồng ý xong gửi lại true).
-async function gui(sub, bat, w, luuBat = bat) {
+// POST /thiet-bi — CHỈ các trường của hợp đồng (v38 + TẠM v48). Nhớ id POS trả (để DELETE khi Đăng xuất). `cua` = { bat, uu } gửi POS; `luu` = lựa chọn của khách giữ trên máy
+// (khác `cua` khi khách chưa đồng ý Chính sách: POS nhận false, máy vẫn nhớ khách đã chọn bật → đồng ý xong gửi lại true).
+async function gui(sub, cua, w, luu = cua) {
   const tm = tenMay(w.navigator.userAgent);
-  const r = await dangKyThietBi({ loai: 'webpush', subscription: sub.toJSON(), ...(tm ? { ten_may: tm } : {}), cho_phep: { don_san_sang: bat } });
-  ghiLuu({ bat: luuBat, ...(r && Number.isInteger(r.id) ? { id: r.id } : {}) });
+  const r = await dangKyThietBi({ loai: 'webpush', subscription: sub.toJSON(), ...(tm ? { ten_may: tm } : {}), cho_phep: choPhep(cua), nen_tang: nenTang(w) });
+  ghiLuu({ ...chonCua(luu), ...(r && Number.isInteger(r.id) ? { id: r.id } : {}) });
   guiChuTin(w);
 }
 // App iPhone: POST /thiet-bi { loai: 'apns', token } — token hex nguyên như khung trả (POS tự đổi chữ thường). Bật thành công → cờ máy từng bật.
 // `nhoId` false = chỉ CHUYỂN máy sang khách đang đăng nhập (khách chưa từng chọn trên máy này): không nhớ id — `nenMoi` coi "có id" là khách đã tự chọn, nhớ id sẽ tắt oan thẻ mời.
-async function guiIos(token, bat, luuBat = bat, nhoId = true) {
-  const r = await dangKyThietBi({ loai: 'apns', token, ten_may: TEN_MAY_IOS, cho_phep: { don_san_sang: bat } });
-  ghiLuu({ bat: luuBat, ...(nhoId && r && Number.isInteger(r.id) ? { id: r.id } : {}) });
-  if (bat) ghiTungBat();
+async function guiIos(token, cua, luu = cua, nhoId = true) {
+  const r = await dangKyThietBi({ loai: 'apns', token, ten_may: TEN_MAY_IOS, cho_phep: choPhep(cua), nen_tang: 'ios' });
+  ghiLuu({ ...chonCua(luu), ...(nhoId && r && Number.isInteger(r.id) ? { id: r.id } : {}) });
+  if (cua.bat || cua.uu) ghiTungBat();
 }
 /** Mã máy khi quyền ĐÃ có (không hiện hộp) — '' khi không lấy được. */
 async function maIosKhongHoi() {
@@ -137,14 +148,14 @@ async function maIosKhongHoi() {
   const r = await dangKyThongBao();
   return r.token || '';
 }
-async function batNhanIos(khoa) {
+async function batNhanIos(khoa, loai) {
   if (dangCheDoSua() || khoa !== KHOA_IOS) return {};
   const r = await dangKyThongBao(); // lời gọi ĐẦU của cú chạm: hộp "Cho phép" của iPhone (nếu chưa hỏi)
   if (r.loi === 'TU_CHOI') { quyenIos = 'denied'; return { quyen: quyenIos, dangNhan: false }; }
   if (r.loi === 'KHONG_CO_PLUGIN') { biChan = true; return { quanBat: false }; }
   if (!r.token) return { quyen: quyenIos, dangNhan: false, loi: nd('tb.loi') };
   quyenIos = 'granted';
-  try { await choGuiLai(); await guiIos(r.token, true); return { quyen: quyenIos, dangNhan: true }; } catch (e) { return { quyen: quyenIos, dangNhan: false, ...theoLoi(e) }; }
+  try { await choGuiLai(); await guiIos(r.token, { ...chonCua(docLuu()), [KHOA_LOAI[loai]]: true }); return { quyen: quyenIos, dangNhan: true }; } catch (e) { return { quyen: quyenIos, dangNhan: false, ...theoLoi(e) }; }
 }
 
 // Lời gửi lại lúc mở App đang chạy: cú chạm Bật / Tắt CHỜ nó xong rồi mới gửi + ghi — không để lời cũ (đọc lựa chọn trước khi chạm) về sau đè lựa chọn mới (soát độc lập 11.12).
@@ -157,9 +168,13 @@ function theoLoi(e) {
   return { loi: nd('tb.loi') };
 }
 
-/** Khách chạm "Bật": hỏi quyền → đăng ký đẩy (khoá của quán) → POST cho_phep true. Trả phần trạng thái mới { quyen, dangNhan, loi?, quanBat? }. */
-export async function batNhan(khoa, w = globalThis) {
-  if (trongAppIphone()) return batNhanIos(khoa);
+/**
+ * Khách chạm "Bật" loại tin `loai` ('don' Đơn hàng | 'uu' Ưu đãi & tin mới): hỏi quyền → đăng ký đẩy (khoá của quán) → POST cho_phep (loại này true, loại kia giữ lựa chọn).
+ * Trả phần trạng thái mới { quyen, dangNhan, loi?, quanBat? }. `uu` chỉ được gọi từ cú chạm của khách lên dòng / ô có câu xin phép "ưu đãi, món mới".
+ */
+export async function batNhan(khoa, w = globalThis, loai = 'don') {
+  if (!KHOA_LOAI[loai]) return {};
+  if (trongAppIphone()) return batNhanIos(khoa, loai);
   if (dangCheDoSua() || !hoTroDay(w) || !khoa) return {};
   const quyen = await w.Notification.requestPermission();
   if (quyen !== 'granted') return { quyen, dangNhan: false };
@@ -172,25 +187,26 @@ export async function batNhan(khoa, w = globalThis) {
     let sub = await dk.pushManager.getSubscription();
     if (sub && !cungKhoa(sub, mang)) { await sub.unsubscribe(); sub = null; } // quán đổi khoá
     if (!sub) sub = await dk.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: mang });
-    await gui(sub, true, w);
+    await gui(sub, { ...chonCua(docLuu()), [KHOA_LOAI[loai]]: true }, w);
     return { quyen, dangNhan: true };
   } catch (e) {
     return { quyen, dangNhan: false, ...theoLoi(e) };
   }
 }
 
-/** Khách tắt: giữ máy ở POS, chỉ không nhận tin (cho_phep false). */
-export async function tatNhan(w = globalThis) {
-  if (dangCheDoSua()) return {};
+/** Khách tắt loại tin `loai`: giữ máy ở POS, chỉ không nhận loại đó (loại kia giữ lựa chọn). */
+export async function tatNhan(w = globalThis, loai = 'don') {
+  if (dangCheDoSua() || !KHOA_LOAI[loai]) return {};
   await choGuiLai();
+  const tat = { [KHOA_LOAI[loai]]: false };
   try {
     if (trongAppIphone()) {
       const token = await maIosKhongHoi();
-      if (token) await guiIos(token, false); else ghiLuu({ bat: false });
+      if (token) await guiIos(token, { ...chonCua(docLuu()), ...tat }); else ghiLuu(tat);
       return { dangNhan: false };
     }
     const sub = await laySub(w);
-    if (sub) await gui(sub, false, w); else ghiLuu({ bat: false });
+    if (sub) await gui(sub, { ...chonCua(docLuu()), ...tat }, w); else ghiLuu(tat);
     return { dangNhan: false };
   } catch (e) {
     return theoLoi(e);
@@ -213,17 +229,17 @@ async function guiLaiMot(w, daDongY) {
     // App iPhone: máy khách đã từng bật (có bản ghi), hoặc máy TỪNG bật cho người khác (cờ — KH-MAY-CHUNG): quyền thông báo của iPhone dùng chung với nhắc việc,
     // có quyền chưa chắc khách đã chọn nhận tin → máy chưa từng bật thì không đụng
     const l = docLuu();
-    const chiChuyen = l.id === null && !l.bat; // khách này chưa từng chọn trên máy: chỉ chuyển máy (tắt), vẫn được mời bật như máy mới
+    const chiChuyen = l.id === null && !l.bat && !l.uu; // khách này chưa từng chọn trên máy: chỉ chuyển máy (tắt), vẫn được mời bật như máy mới
     if (chiChuyen && !tungBat()) return;
-    try { const token = await maIosKhongHoi(); if (token) await guiIos(token, l.bat && daDongY, l.bat, !chiChuyen); } catch (e) { theoLoi(e); }
+    try { const token = await maIosKhongHoi(); if (token) await guiIos(token, daDongY ? chonCua(l) : TAT_CA, chonCua(l), !chiChuyen); } catch (e) { theoLoi(e); }
     return;
   }
   if (quyenThongBao(w) !== 'granted') return;
   try {
     const sub = await laySub(w);
     const l = docLuu();
-    if (sub) await gui(sub, l.bat && daDongY, w, l.bat);
-    else if (l.id !== null || l.bat) ghiLuu({ id: null, bat: false });
+    if (sub) await gui(sub, daDongY ? chonCua(l) : TAT_CA, w, chonCua(l));
+    else if (l.id !== null || l.bat || l.uu) ghiLuu({ id: null, ...TAT_CA });
   } catch (e) {
     theoLoi(e);
   }
@@ -248,7 +264,7 @@ export function huyKhiDangXuat(w = globalThis) {
 /** Thẻ mời bật thông báo hiện không. `bay` = giờ POS (ms), `luu` = docLuu(). */
 export function nenMoi({ hoTro, quanBat, quyen, dangNhan, luu, bay }) {
   // App iPhone: quyền thông báo dùng chung với nhắc việc → có thể đã "granted" mà khách CHƯA từng bật tin đơn (chưa có id máy) — vẫn mời; đã bật rồi tắt (có id) → không mời lại
-  const chuaChon = quyen === 'default' || (trongAppIphone() && quyen === 'granted' && luu.id === null && !luu.bat);
+  const chuaChon = quyen === 'default' || (trongAppIphone() && quyen === 'granted' && luu.id === null && !luu.bat && !luu.uu);
   return !!hoTro && quanBat === true && chuaChon && !dangNhan
     && luu.lan < SO_LAN_MOI && (!luu.luc || bay - luu.luc >= NGAY_HOAN_MOI * NGAY_MS);
 }

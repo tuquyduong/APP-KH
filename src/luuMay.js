@@ -19,9 +19,12 @@ export const KHOA_QUA_BAO = 'kh_qua_bao'; // đã hiện bảng báo Quà chào 
 export const KHOA_THONG_BAO = 'kh_thong_bao';
 // Mời đánh giá App trên App Store (KH-TB-IOS, danhGiaApp.js): { don, luc } — số đơn đã xong + mốc lần mời gần nhất; không đưa vào tệp chuyển dữ liệu.
 export const KHOA_DANH_GIA_APP = 'kh_danh_gia_app';
-export const KHOA_DU_LIEU = [KHOA_TRAC_NGHIEM, KHOA_GIO, KHOA_GIA_HAN, KHOA_TOM_TAT, KHOA_DON_GUI, KHOA_DUNG_VI, KHOA_KE_HOACH, KHOA_DIA_CHI_GIAO, KHOA_QUA_BAO, KHOA_THONG_BAO, KHOA_GHI_CHU_GIAO, KHOA_DANH_GIA_APP]; // export: chuyenDuLieu / bài thử đọc (KH-IOS-WEB-3) — tệp chuyển dữ liệu chỉ lấy KHOA_CHUYEN, không gồm kh_thong_bao (gắn với máy)
+// Hộp tin 🔔 (KH-THONG-BAO, hopTin.js): mảng id tin khách đã chạm ("đã đọc" + đã báo /cham một lần) — không nội dung tin, không dữ liệu khách; không vào tệp chuyển dữ liệu.
+// Khách chưa đăng nhập cũng đọc tin chung → khoá này KHÔNG tính là "dữ liệu chưa biết của ai" (KHOA_VANG_LAI).
+export const KHOA_TIN_DA_DOC = 'kh_tin_da_doc';
+export const KHOA_DU_LIEU = [KHOA_TRAC_NGHIEM, KHOA_GIO, KHOA_GIA_HAN, KHOA_TOM_TAT, KHOA_DON_GUI, KHOA_DUNG_VI, KHOA_KE_HOACH, KHOA_DIA_CHI_GIAO, KHOA_QUA_BAO, KHOA_THONG_BAO, KHOA_GHI_CHU_GIAO, KHOA_DANH_GIA_APP, KHOA_TIN_DA_DOC]; // export: chuyenDuLieu / bài thử đọc (KH-IOS-WEB-3) — tệp chuyển dữ liệu chỉ lấy KHOA_CHUYEN, không gồm kh_thong_bao (gắn với máy)
 /** Khoá không tính là "dữ liệu chưa biết của ai": giỏ của khách vãng lai phải còn khi khách đăng nhập lần đầu (KH-MUA-1 A4); ngày gia hạn không phải dữ liệu của khách (KH-UI-3b D3). */
-const KHOA_VANG_LAI = [KHOA_GIO, KHOA_GIA_HAN];
+const KHOA_VANG_LAI = [KHOA_GIO, KHOA_GIA_HAN, KHOA_TIN_DA_DOC];
 const kho = () => localStorage;
 const lay = (k) => (typeof k === 'function' ? k() : k);
 

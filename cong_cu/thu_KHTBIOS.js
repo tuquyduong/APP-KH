@@ -176,11 +176,11 @@ const ngoai = () => { globalThis.window = {}; };
     const sau = c0.ghi.filter((g) => g[0].startsWith('PushNotifications.')).length;
     return [kh === '' && J(r) === '{}' && sau === truoc && goiTb().filter((g) => g.pt === 'POST').length === 0, J({ kh, r, dung: sau - truoc })];
   });
-  await thu('D2 batNhan("apns") → hỏi quyền iPhone → POST /thiet-bi { loai: "apns", token, ten_may, cho_phep { don_san_sang: true } } (KHÔNG subscription) → nhớ { id, bat }', async () => {
+  await thu('D2 batNhan("apns") → hỏi quyền iPhone → POST /thiet-bi { loai: "apns", token, ten_may, cho_phep { don_hang: true, uu_dai: false }, nen_tang ios } (KHÔNG subscription) → nhớ { id, bat }', async () => {
     moiTb(); c0.S.nhan = 'prompt'; const T = await napMoi('src/thongBaoDay.js'); await T.layKhoa();
     const r = await T.batNhan('apns');
     const post = goiTb().filter((g) => g.pt === 'POST'), p = post[0]; const luu = JSON.parse(khoMay.get('kh_thong_bao') || '{}');
-    return [r.dangNhan === true && r.quyen === 'granted' && post.length === 1 && J(p.than) === J({ loai: 'apns', token: TOKEN_APNS, ten_may: 'App iPhone', cho_phep: { don_san_sang: true } }) && luu.id === 7 && luu.bat === true,
+    return [r.dangNhan === true && r.quyen === 'granted' && post.length === 1 && J(p.than) === J({ loai: 'apns', token: TOKEN_APNS, ten_may: 'App iPhone', cho_phep: { don_hang: true, uu_dai: false }, nen_tang: 'ios' }) && luu.id === 7 && luu.bat === true,
       J({ r, p, luu })];
   });
   await thu('D3 batNhan với khoá khác "apns" (khoá web lạc vào) → không làm gì', async () => {
@@ -198,7 +198,7 @@ const ngoai = () => { globalThis.window = {}; };
     const truoc = c0.ten('PushNotifications.requestPermissions').length;
     const T = await napMoi('src/thongBaoDay.js'); const r = await T.tatNhan();
     const p = goiTb()[0];
-    return [r.dangNhan === false && goiTb().length === 1 && p.than.loai === 'apns' && p.than.cho_phep.don_san_sang === false && c0.ten('PushNotifications.requestPermissions').length === truoc && JSON.parse(khoMay.get('kh_thong_bao')).bat === false, J({ r, p })];
+    return [r.dangNhan === false && goiTb().length === 1 && p.than.loai === 'apns' && p.than.cho_phep.don_hang === false && c0.ten('PushNotifications.requestPermissions').length === truoc && JSON.parse(khoMay.get('kh_thong_bao')).bat === false, J({ r, p })];
   });
   await thu('D6 guiLaiKhiMo: máy CHƯA có bản ghi → 0 register, 0 POST (Câu hỏi chủ quán 10.12 — ca khách khác đăng nhập sau hết phiên, xem trang_thai); đã bật → POST lại đúng bat', async () => {
     moiTb(); c0.S.nhan = 'granted'; const T = await napMoi('src/thongBaoDay.js');
@@ -206,7 +206,7 @@ const ngoai = () => { globalThis.window = {}; };
     await T.guiLaiKhiMo(); const a = goiTb().length, regA = c0.ten('PushNotifications.register').length - reg0;
     khoMay.set('kh_thong_bao', J({ id: 7, bat: true, lan: 0, luc: 0 }));
     await T.guiLaiKhiMo(); const p = goiTb()[0];
-    return [a === 0 && regA === 0 && p && p.pt === 'POST' && p.than.cho_phep.don_san_sang === true && p.than.token === TOKEN_APNS, J({ a, regA, p })];
+    return [a === 0 && regA === 0 && p && p.pt === 'POST' && p.than.cho_phep.don_hang === true && p.than.token === TOKEN_APNS, J({ a, regA, p })];
   });
   await thu('D7 Đăng xuất trong App iPhone: DELETE /thiet-bi/<id đã nhớ>', async () => {
     moiTb(); khoMay.set('kh_thong_bao', J({ id: 7, bat: true, lan: 0, luc: 0 })); const T = await napMoi('src/thongBaoDay.js');
@@ -304,7 +304,7 @@ const ngoai = () => { globalThis.window = {}; };
   const dg = IDX.DANH_MUC.find((m) => m.khoa === 'hien.ip.danhGia');
   k('G2 hien.ip.danhGia mặc định TẮT (bật sau khi App lên Store); các khối khác mặc định bật', !!dg && dg.macDinh === false && ['hien.ip.vi', 'hien.ip.hop'].every((x) => IDX.DANH_MUC.find((m) => m.khoa === x).macDinh === true));
   k('G3 nhóm "App iPhone" tới được ở /admin từ Mã thành viên, Tài khoản, Kế hoạch', /qr: \['Mã thành viên', 'App iPhone'\]/.test(docTho('src/noiDung/manNhom.js')) && /taikhoan: \[[^\]]*'App iPhone'/.test(docTho('src/noiDung/manNhom.js')));
-  k('G4 kh_danh_gia_app trong danh sách xoá của luuMay.js (Đăng xuất / khách khác)', /KHOA_DANH_GIA_APP = 'kh_danh_gia_app'/.test(docTho('src/luuMay.js')) && /KHOA_DANH_GIA_APP\]/.test(docTho('src/luuMay.js')));
+  k('G4 kh_danh_gia_app trong danh sách xoá của luuMay.js (Đăng xuất / khách khác)', /KHOA_DANH_GIA_APP = 'kh_danh_gia_app'/.test(docTho('src/luuMay.js')) && /KHOA_DU_LIEU = \[[^\]]*KHOA_DANH_GIA_APP/.test(docTho('src/luuMay.js')));
 
   console.log(`\n${dat} đạt · ${hong} hỏng`);
   process.exit(hong ? 1 : 0);

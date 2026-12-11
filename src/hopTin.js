@@ -1,0 +1,111 @@
+// Hộp tin 🔔 (KH-THONG-BAO; hợp đồng TẠM THONG-BAO-KM-1 bước 1–2 — POS v48 trên nhánh, chốt v49 — thiet_ke/trao_doi/THONG_BAO_POS_GUI_APPKH_11122026.md).
+// MỘT chỗ cho luật hộp tin: tải (chưa đăng nhập → /thong-bao/chung không token; đã đăng nhập → /thong-bao), đọc phần tử, 30 ngày / mới trước / hết hạn, "đã đọc" trên máy,
+// đếm chưa đọc, báo "đã chạm" về POS (/cham — mỗi máy một lần / tin, tin đơn `d…` không gọi). Quán tắt công tắc → 404 → `tat` (App ẩn chuông, /thongbao về Trang chủ).
+// Mở theo `mo`: src/moTin.js (thuần) + App.jsx (cần menu, Giờ vàng). Màn: src/pages/HopTin.jsx; chuông: NutChuong ở Trang chủ.
+import { layHopTin, layHopTinChung, chamTin } from './api.js';
+import { KHOA_TIN_DA_DOC } from './luuMay.js';
+import { taoKho } from './kho.js';
+import { mocTuChuoi } from './bayGio.js';
+import { idTin, laTinDon } from './moTin.js';
+import { nenTang } from './thongBaoDay.js';
+
+export const NGAY_GIU = 30; // hợp đồng: hộp tin 30 ngày
+export const SO_TIN_TOI_DA = 50; // hợp đồng: tối đa 50 tin
+export const SO_DA_DOC_TOI_DA = 200; // số id "đã đọc" giữ trên máy (cũ nhất bỏ trước)
+export const GIAY_HOI_LAI = 60; // không hỏi lại POS trong ngần này giây (trừ khi đổi phiên / mở màn hộp tin)
+const NGAY_MS = 86400000;
+const NHOM = ['uu_dai', 'don_hang', 'tin_quan'];
+const chuoi = (x, toiDa) => (typeof x === 'string' && x.trim() ? x.trim().slice(0, toiDa) : '');
+
+/** Một phần tử `data[]` của POS → { id, nhom, tieuDe, noiDung, luc, hetHan, mo } | null (thiếu id / tiêu đề / giờ gửi → bỏ). */
+export function docTin(t) {
+  if (!t || typeof t !== 'object') return null;
+  const id = idTin(t.id), tieuDe = chuoi(t.tieu_de, 80), luc = typeof t.luc === 'string' && Number.isFinite(mocTuChuoi(t.luc)) ? t.luc : '';
+  if (!id || !tieuDe || !luc) return null;
+  return {
+    id, tieuDe, luc,
+    nhom: NHOM.includes(t.nhom) ? t.nhom : 'tin_quan',
+    noiDung: chuoi(t.noi_dung, 300),
+    hetHan: typeof t.het_han === 'string' && Number.isFinite(mocTuChuoi(t.het_han)) ? t.het_han : '',
+    mo: typeof t.mo === 'string' ? t.mo : '',
+  };
+}
+
+/** Thân trả về của POS → danh sách tin trong 30 ngày tính tới `bay` (giờ POS), mới trước, ≤ 50, không trùng id. */
+export function docDanhSach(dl, bay) {
+  const nay = mocTuChuoi(bay);
+  const ds = (dl && Array.isArray(dl.data) ? dl.data : []).map(docTin).filter(Boolean);
+  const thay = new Set();
+  return ds.filter((t) => {
+    if (thay.has(t.id)) return false;
+    thay.add(t.id);
+    return !Number.isFinite(nay) || mocTuChuoi(t.luc) >= nay - NGAY_GIU * NGAY_MS;
+  }).sort((a, b) => mocTuChuoi(b.luc) - mocTuChuoi(a.luc)).slice(0, SO_TIN_TOI_DA);
+}
+
+/** Tin đã hết hạn chưa (so giờ POS `bay`). Không có hạn / chưa biết giờ → chưa. */
+export const daHetHan = (tin, bay) => !!tin.hetHan && Number.isFinite(mocTuChuoi(bay)) && mocTuChuoi(tin.hetHan) <= mocTuChuoi(bay);
+
+// ── "Đã đọc" trên máy (khoá kh_tin_da_doc — luật xoá ở luuMay.js): mảng id, mới nhất cuối. Đọc = khách chạm tin (hộp tin hoặc màn khoá). ──
+export function docDaDoc() {
+  try {
+    const v = JSON.parse(localStorage.getItem(KHOA_TIN_DA_DOC));
+    return new Set(Array.isArray(v) ? v.map(idTin).filter(Boolean) : []);
+  } catch { return new Set(); }
+}
+/** Ghi `id` đã đọc. Trả true nếu đây là lần ĐẦU trên máy (để báo /cham một lần). Kho chặn → vẫn true lần này (không nhớ được). */
+export function ghiDaDoc(id) {
+  const ma = idTin(id);
+  if (!ma) return false;
+  const cu = [...docDaDoc()];
+  if (cu.includes(ma)) return false;
+  try { localStorage.setItem(KHOA_TIN_DA_DOC, JSON.stringify([...cu, ma].slice(-SO_DA_DOC_TOI_DA))); } catch { /* kho chặn: chỉ không nhớ */ }
+  khoHopTin.dat({ ...khoHopTin.lay() }); // chấm "chưa đọc", số trên chuông vẽ lại
+  return true;
+}
+
+/** Số tin chưa đọc còn hạn. */
+export const soChuaDoc = (ds, daDoc, bay) => ds.filter((t) => !daDoc.has(t.id) && !daHetHan(t, bay)).length;
+/** Chữ trên chuông: '' (không có) · '1'…'9' · '9+'. */
+export const chuSoChuong = (n) => (n > 9 ? '9+' : n > 0 ? String(n) : '');
+
+// ── Kho dùng chung chuông ↔ màn hộp tin: { trangThai: 'chua' | 'co' | 'tat', ds, rieng (đã đăng nhập), luc (ms lần lấy), loi (lần hỏi gần nhất hỏng — giữ bản đang có) } ──
+const DAU = { trangThai: 'chua', ds: [], rieng: false, luc: 0, loi: false };
+export const khoHopTin = taoKho(DAU);
+let dangHoi = null, hoiCho = null;
+
+/**
+ * Hỏi POS (ngầm). `dangNhap` chọn cửa; `bay` = giờ POS; `ep` = bỏ mốc GIAY_HOI_LAI. Đổi phiên (rieng khác) → hỏi lại ngay, bỏ danh sách của phiên trước.
+ * 404 → 'tat' (quán tắt công tắc; không hỏi lại trong lần mở này với cùng phiên). Lỗi khác (mạng, 429, 5xx) → giữ bản đang có.
+ */
+export function taiHopTin(dangNhap, bay, ep = false, nay = Date.now()) {
+  const k = khoHopTin.lay();
+  const doiPhien = k.rieng !== !!dangNhap;
+  if (doiPhien) khoHopTin.dat({ ...DAU, rieng: !!dangNhap });
+  else if (k.trangThai === 'tat' || (!ep && k.luc && nay - k.luc < GIAY_HOI_LAI * 1000)) return Promise.resolve(khoHopTin.lay());
+  if (dangHoi && hoiCho === !!dangNhap) return dangHoi;
+  hoiCho = !!dangNhap;
+  const p = (dangNhap ? layHopTin() : layHopTinChung()).then(
+    (dl) => ({ trangThai: 'co', ds: docDanhSach(dl, bay), luc: nay, loi: false }),
+    (e) => (e && e.status === 404 ? { trangThai: 'tat', ds: [], luc: nay, loi: false } : { loi: true }),
+  ).then((moi) => {
+    if (dangHoi === p) dangHoi = null;
+    if (moi && khoHopTin.lay().rieng === !!dangNhap) khoHopTin.dat({ ...khoHopTin.lay(), ...moi });
+    return khoHopTin.lay();
+  });
+  dangHoi = p;
+  return p;
+}
+/** Bài thử / Đăng xuất: quên kho (lần mở sau hỏi lại). */
+export const quenHopTin = () => { dangHoi = null; khoHopTin.dat({ ...DAU }); };
+
+/**
+ * Khách chạm một tin (`tu`: 'hop' hộp tin | 'day' tin đẩy ở màn khoá): ghi "đã đọc"; lần ĐẦU trên máy và không phải tin đơn `d…` → POST /cham { nen_tang, tu }
+ * (không token, không danh tính). Lỗi (404 tin cũ, 429, mạng) → bỏ qua, không thử lại, không báo khách.
+ */
+export function chamMotTin(id, tu) {
+  const ma = idTin(id);
+  if (!ma || !ghiDaDoc(ma) || laTinDon(ma) || (tu !== 'hop' && tu !== 'day')) return false;
+  chamTin(ma, { nen_tang: nenTang(), tu }).catch(() => {});
+  return true;
+}

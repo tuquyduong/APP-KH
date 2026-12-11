@@ -4,6 +4,7 @@
 // Chuỗi / mã lỗi thật của plugin chưa biết chắc → đọc MỀM (cả code lẫn message); kho iPhone ghi lại chuỗi thật trên TestFlight, đổi cách đọc không đổi hợp đồng.
 
 import { ghepDiaChi } from './dinhDang.js';
+import { duongTinDay, laMoHopLe } from './moTin.js';
 
 export const CAU_NOI_PHIEN_BAN = 2;
 const HEN_VI_TRI_MS = 16000; // hẹn giờ riêng: plugin tự hết giờ ở 15 s (VI_TRI_PLUGIN_MS), plugin không trả lời thì nút không treo
@@ -159,10 +160,16 @@ export const dangKyThongBao = trong(async () => {
   if (r.loi) return r;
   return cho;
 });
-/** Tin → đường dẫn nội bộ: `mo` (nếu là đường dẫn nội bộ) hơn; không thì đơn sẵn sàng → /don/<ma_don>. */
+/**
+ * Tin → đường dẫn nội bộ: `mo` là đường dẫn nội bộ → nguyên; `mo` theo danh sách hợp đồng TẠM v48 (KH-THONG-BAO: `menu`, `mon:<mã>`…) hoặc tin `khuyen_mai`
+ * → `/trangchu?mo=<mo>&tin=<id>` (App.jsx mở theo `mo` + báo /cham "day"; `mo` lạ của tin ưu đãi → Trang chủ); không thì đơn sẵn sàng → /don/<ma_don>.
+ * Hàm 10 của khung KHÔNG đổi (chỉ đọc `notification.data` — trường riêng ngoài `aps`).
+ */
 export function duongTuTin(d) {
   if (!d || typeof d !== 'object') return '';
   if (duongNoiBo(d.mo)) return d.mo;
+  const theoMo = duongTinDay(laMoHopLe(d.mo) || d.loai !== 'khuyen_mai' ? d.mo : 'trang_chu', d.id);
+  if (theoMo) return theoMo;
   const ma = typeof d.ma_don === 'string' || Number.isInteger(d.ma_don) ? String(d.ma_don) : '';
   return d.loai === 'don_san_sang' && /^[A-Za-z0-9_-]{1,40}$/.test(ma) ? `/don/${ma}` : '';
 }

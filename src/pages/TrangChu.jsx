@@ -31,6 +31,7 @@ import { dungGia } from '../heThong.js';
 import { nhacGiaHan } from '../giaHang.js';
 import { Ico } from '../components/BieuTuong.jsx';
 import { TheMoiBan } from '../components/MoiBanBe.jsx';
+import ChuongTin from '../components/ChuongTin.jsx';
 
 // Trang chủ theo demo, đúng thứ tự khối. Khối thuộc VIỆC SAU để TRỐNG (không thay bằng gì):
 //   Mời bạn bè, combo → sau khai trương. Thẻ "Xem cách dùng app" + "Bán chạy | Ưu đãi" (KH-ND-2) theo demo. Ô "Kế hoạch và nhắc việc" (KH-UI-5b) nằm cạnh thẻ hội viên như demo.
@@ -57,7 +58,7 @@ const hienTab = (el) => {
   if (r.left < h.left || r.right > h.right) p.scrollLeft += r.left - h.left - 16; // chỉ cuộn khi tab bị khuất — tab đang thấy trọn thì không nhảy
 };
 
-function DauChung({ chao, moQR, the, ke, nhac }) {
+function DauChung({ chao, moQR, the, ke, nhac, chuong }) {
   const gh = dungKho(khoGioHoatDong);
   const quan = trangThaiQuan(gh);
   const nghi = ndHien('hien.home.baoNghi') ? baoNghi(gh) : ''; // KH-NGHI-1: câu báo kỳ nghỉ sắp tới của POS, chỉ ở Trang chủ
@@ -70,7 +71,7 @@ function DauChung({ chao, moQR, the, ke, nhac }) {
           {quan && (quan.dangMo ? <Chu k="home.mo" as="div" className="sub" /> : <div className="sub" {...ndDau('home.quan')}>{quan.thongBao}</div>)}
           {nghi && <div className="sub bao-nghi" {...ndDau('home.baoNghi')}>{nghi}</div>}
         </div>
-        <div className="topbar-right"><NutQR moQR={moQR} /></div>
+        <div className={`topbar-right${chuong ? ' co-chuong' : ''}`}><NutQR moQR={moQR} />{chuong}</div>
       </div>
       <DaiCaiApp />
       {ndHien('hien.home.guide') && <TheHuongDan />}
@@ -93,7 +94,7 @@ function OKeHoachTrangChu({ dangNhap, daBiet, moKeHoach, moDangNhapTai }) {
   );
 }
 
-function DauHoiVien({ moQR, moUuDai, ke, moHang }) {
+function DauHoiVien({ moQR, moUuDai, ke, moHang, chuong }) {
   const toi = dungCua(cuaToi);
   const diem = dungCua(cuaDiem);
   const hang = toi.dl && toi.dl.khach.hang; // null = chưa có hạng → không hiện nhãn hạng
@@ -104,6 +105,7 @@ function DauHoiVien({ moQR, moUuDai, ke, moHang }) {
       chao={loiChao(coBayGio() ? bayGio() : '', tenXungHo(k && k.xung_ho), k && k.ten)}
       moQR={moQR}
       ke={ke}
+      chuong={chuong}
       nhac={<NhacGiaHan hang={hang} moHang={moHang} />}
       the={(
         <div className="points-card pc-mini" role="button" tabIndex={0} onClick={moUuDai} onKeyDown={(e) => { if (e.key === 'Enter') moUuDai(); }}>
@@ -130,7 +132,7 @@ function AnhNhuCau({ nhu }) {
 }
 
 // `menu` = menu của App (tải một chỗ, kể cả khi chưa đăng nhập). Chưa đăng nhập: "Chào bạn!" + thẻ mời thay thẻ hội viên; khối cần dữ liệu riêng của khách bị ẩn.
-export default function TrangChu({ quangCao, moQuangCao, menu, dangNhap, daBiet = false, klLuu, moQR, moMenu, moGioVang, moUuDai, moDangNhap, moDangNhapTai, moTracNghiem, moKeHoach, locNhuCau, chonMon, moHang, moMoiBan, moVe }) {
+export default function TrangChu({ quangCao, moQuangCao, menu, dangNhap, daBiet = false, klLuu, moQR, moMenu, moGioVang, moUuDai, moDangNhap, moDangNhapTai, moTracNghiem, moKeHoach, locNhuCau, chonMon, moHang, moMoiBan, moVe, moHopTin }) {
   const ds = menu.dl ? menu.dl.data : [];
   const ke = <OKeHoachTrangChu dangNhap={dangNhap} daBiet={daBiet} moKeHoach={moKeHoach} moDangNhapTai={moDangNhapTai} />;
   const nhuCau = nhuCauCoMon(dungNhuCauTuMenu(menu.dl), ds); // nhu cầu do quán đặt ở POS (nhu_cau_ds), đúng thứ tự POS
@@ -148,12 +150,13 @@ export default function TrangChu({ quangCao, moQuangCao, menu, dangNhap, daBiet 
   const di = (dich) => () => DICH[dich]();
   const moi = { tieuDe: nd('home.moi.t'), phu: nd('home.moi.p'), nut: nd('home.moi.nut') };
   const { bang: keHoach } = dungKeHoach(daBiet);
+  const chuong = moHopTin ? <ChuongTin dangNhap={dangNhap} mo={moHopTin} /> : null; // KH-THONG-BAO: chuông hộp tin (demo .icon-btn) — tự ẩn khi quán tắt / chưa có dữ liệu
 
   return (
     <Man id="home">
       {dangNhap
-        ? <DauHoiVien moQR={moQR} moUuDai={moUuDai} ke={ke} moHang={moHang} />
-        : <DauChung chao={loiChao('', '', '')} moQR={moQR} the={<TheMoi chu={moi} khoa={{ tieuDe: 'home.moi.t', phu: 'home.moi.p', nut: 'home.moi.nut', anh: 'home.logo' }} anh={ndAnh('home.logo')} moDangNhap={moDangNhap} />} ke={ke} />}
+        ? <DauHoiVien moQR={moQR} moUuDai={moUuDai} ke={ke} moHang={moHang} chuong={chuong} />
+        : <DauChung chao={loiChao('', '', '')} moQR={moQR} chuong={chuong} the={<TheMoi chu={moi} khoa={{ tieuDe: 'home.moi.t', phu: 'home.moi.p', nut: 'home.moi.nut', anh: 'home.logo' }} anh={ndAnh('home.logo')} moDangNhap={moDangNhap} />} ke={ke} />}
 
       {ndHien('hien.home.hb') && (
       <div className="hb-one">

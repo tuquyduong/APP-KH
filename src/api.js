@@ -38,7 +38,9 @@ function loiApi(status, code, error, duLieu = null) {
 }
 
 // Cửa công khai của hợp đồng v2 (token: không): không gửi kèm phiên, nên phiên hết hạn không bị xoá oan vì chúng.
-const CUA_CONG_KHAI = ['/hang', '/gio-vang', '/gio-hoat-dong', '/chuong-trinh', '/quang-cao', '/goi-nap', '/giao/cai-dat', '/gift-card', '/quan'];
+const CUA_CONG_KHAI = ['/hang', '/gio-vang', '/gio-hoat-dong', '/chuong-trinh', '/quang-cao', '/goi-nap', '/giao/cai-dat', '/gift-card', '/quan', '/thong-bao/chung'];
+const CUA_CONG_KHAI_MAU = /^\/thong-bao\/[^/]+\/cham$/; // KH-THONG-BAO: đếm lượt chạm tin — KHÔNG token, KHÔNG danh tính (hợp đồng TẠM v48)
+const laCongKhai = (duong) => CUA_CONG_KHAI.includes(duong) || CUA_CONG_KHAI_MAU.test(duong);
 
 // Chế độ sửa (/admin, KH-ADMIN-1 D7): MỌI lệnh GHI /api/kh bị chặn ở đây (không gửi), trừ báo giá + đăng nhập khách (để xem các màn). Lỗi chặn là 4xx có `code`
 // → datDon.loaiLoi coi là "chưa tạo" (không tự gửi lại, không kẹt bản ghi "chưa rõ").
@@ -73,7 +75,7 @@ function goi(phuongThuc, duong, than, choMs) {
 // `choMs` (tuỳ chọn): quá ngần này ms chưa xong → huỷ, ném như mất mạng (status 0) — người gọi coi là "chưa rõ".
 async function goiThat(phuongThuc, duong, than, choMs) {
   if (dangSua && phuongThuc !== 'GET' && !DUOC_GHI_KHI_SUA.test(duong)) throw loiApi(423, 'CHE_DO_SUA', CHAN_KHI_SUA);
-  const token = CUA_CONG_KHAI.includes(duong) ? '' : docToken();
+  const token = laCongKhai(duong) ? '' : docToken();
   const tieuDe = { 'Content-Type': 'application/json' };
   if (token) tieuDe.Authorization = `Bearer ${token}`;
   const huy = choMs ? new AbortController() : null;
@@ -170,6 +172,11 @@ export const dongYChinhSach = (phienBan) => goi('POST', '/toi/dong-y', { phien_b
 export const layKhoaWeb = () => ngam(() => goi('GET', '/thiet-bi/khoa-web'));
 export const dangKyThietBi = (than) => ngam(() => goi('POST', '/thiet-bi', than));
 export const xoaThietBi = (id) => ngam(() => goi('DELETE', `/thiet-bi/${encodeURIComponent(id)}`));
+// KH-THONG-BAO — hộp tin 🔔 (hợp đồng TẠM THONG-BAO-KM-1 v48 → chốt v49; DA_HEN_POS): quán tắt công tắc → cả ba 404 KHONG_TIM_THAY (App ẩn chuông). Thẻ phụ → ngầm.
+// /thong-bao/chung (khách chưa đăng nhập) và /cham không token (CUA_CONG_KHAI); /thong-bao có token. Luật ở src/hopTin.js.
+export const layHopTin = () => ngam(() => goi('GET', '/thong-bao'));
+export const layHopTinChung = () => ngam(() => goi('GET', '/thong-bao/chung'));
+export const chamTin = (id, than) => ngam(() => goi('POST', `/thong-bao/${encodeURIComponent(id)}/cham`, than));
 
 // KH-MUA-2 — giao tận nơi bằng Ahamove (hợp đồng v23). /giao/cai-dat không token (CUA_CONG_KHAI); App KHÔNG gọi /giao/dia-chi (chủ quán 30.11: một cách "Ahamove hiểu là").
 export const layCaiDatGiao = () => goi('GET', '/giao/cai-dat');

@@ -136,8 +136,8 @@ const luuTb = () => { try { return JSON.parse(khoMay.get('kh_thong_bao')); } cat
     const r = await M.batNhan(KHOA, w);
     const p = goiTb().filter((g) => g.pt === 'POST'), t = p[0] && p[0].than;
     const dungThan = !!t && t.loai === 'webpush' && t.subscription.endpoint === ENDPOINT && t.subscription.keys.p256dh === P256 && t.subscription.keys.auth === AUTH
-      && t.cho_phep && t.cho_phep.don_san_sang === true && typeof t.ten_may === 'string' && t.ten_may.length > 0 && t.ten_may.length <= 40
-      && Object.keys(t).every((x) => ['loai', 'subscription', 'ten_may', 'cho_phep'].includes(x));
+      && t.cho_phep && t.cho_phep.don_hang === true && typeof t.ten_may === 'string' && t.ten_may.length > 0 && t.ten_may.length <= 40
+      && t.cho_phep.uu_dai === false && t.nen_tang === 'android' /* máy giả UA Android */ && Object.keys(t).every((x) => ['loai', 'subscription', 'ten_may', 'cho_phep', 'nen_tang'].includes(x)); // KH-THONG-BAO: hợp đồng TẠM v48 — hai công tắc + nen_tang
     const sb = S.subscribe[0];
     return [S.hoi === 1 && !!sb && sb.userVisibleOnly === true && Buffer.from(sb.applicationServerKey).equals(BYTE_KHOA) && p.length === 1 && dungThan
       && p[0].auth === 'Bearer tok-A' && r.dangNhan === true && r.quyen === 'granted' && luuTb() && luuTb().id === 7 && luuTb().bat === true, JSON.stringify({ hoi: S.hoi, p, r, l: luuTb() })];
@@ -162,7 +162,7 @@ const luuTb = () => { try { return JSON.parse(khoMay.get('kh_thong_bao')); } cat
     moi(); const M = await tuoi(); const { w, S } = mayGia({ quyen: 'granted', coSub: true, khoaCu: BYTE_KHOA });
     const r = await M.batNhan(KHOA, w);
     const p = goiTb().filter((g) => g.pt === 'POST');
-    return [S.subscribe.length === 0 && S.unsub === 0 && r.dangNhan === true && p.length === 1 && p[0].than.cho_phep.don_san_sang === true];
+    return [S.subscribe.length === 0 && S.unsub === 0 && r.dangNhan === true && p.length === 1 && p[0].than.cho_phep.don_hang === true];
   });
   await thu('A1 POST /thiet-bi 404 (quán vừa tắt) → ẩn (quanBat false), không báo lỗi; khoá sau đó không hỏi lại', async () => {
     moi({ post: { st: 404, o: { error: 'Không tìm thấy', code: 'KHONG_TIM_THAY' } } }); const M = await tuoi(); const { w } = mayGia();
@@ -183,25 +183,25 @@ const luuTb = () => { try { return JSON.parse(khoMay.get('kh_thong_bao')); } cat
   });
 
   // ── A3: tắt, mở lại, đăng xuất ──
-  await thu('A3 tatNhan → POST /thiet-bi cùng subscription, cho_phep.don_san_sang false (giữ máy); nhớ bat false; không hỏi quyền', async () => {
+  await thu('A3 tatNhan → POST /thiet-bi cùng subscription, cho_phep.don_hang false (giữ máy); nhớ bat false; không hỏi quyền', async () => {
     moi(); const M = await tuoi(); const { w, S } = mayGia();
     await M.batNhan(KHOA, w); GOI.length = 0;
     const r = await M.tatNhan(w);
     const p = goiTb();
-    return [p.length === 1 && p[0].pt === 'POST' && p[0].than.cho_phep.don_san_sang === false && p[0].than.subscription.endpoint === ENDPOINT && S.hoi === 1 && r.dangNhan === false && luuTb().bat === false && luuTb().id === 7, JSON.stringify(p)];
+    return [p.length === 1 && p[0].pt === 'POST' && p[0].than.cho_phep.don_hang === false && p[0].than.subscription.endpoint === ENDPOINT && S.hoi === 1 && r.dangNhan === false && luuTb().bat === false && luuTb().id === 7, JSON.stringify(p)];
   });
   await thu('A3 guiLaiKhiMo: quyền granted + có subscription + đang nhận → ĐÚNG 1 POST (cho_phep true), không hỏi quyền', async () => {
     moi(); const M = await tuoi(); const { w, S } = mayGia({ quyen: 'granted', coSub: true });
     khoMay.set('kh_thong_bao', JSON.stringify({ id: 7, bat: true, lan: 0, luc: 0 }));
     await M.guiLaiKhiMo(w);
     const p = goiTb();
-    return [p.length === 1 && p[0].pt === 'POST' && p[0].than.cho_phep.don_san_sang === true && S.hoi === 0, JSON.stringify(p)];
+    return [p.length === 1 && p[0].pt === 'POST' && p[0].than.cho_phep.don_hang === true && S.hoi === 0, JSON.stringify(p)];
   });
   await thu('A3 guiLaiKhiMo: máy có subscription nhưng KHÔNG có bản ghi của khách đang đăng nhập (khách khác vừa đăng nhập — luuMay đã xoá) → POST cho_phep FALSE (không tự bật tin cho người chưa chọn)', async () => {
     moi(); const M = await tuoi(); const { w } = mayGia({ quyen: 'granted', coSub: true });
     await M.guiLaiKhiMo(w);
     const p = goiTb();
-    return [p.length === 1 && p[0].than.cho_phep.don_san_sang === false && luuTb() && luuTb().id === 7 && luuTb().bat === false, JSON.stringify(p)];
+    return [p.length === 1 && p[0].than.cho_phep.don_hang === false && luuTb() && luuTb().id === 7 && luuTb().bat === false, JSON.stringify(p)];
   });
   await thu('A6 guiLaiKhiMo: quyền chưa cấp (default / denied) hoặc không có subscription → 0 lời gọi, 0 lần hỏi quyền', async () => {
     const ra = [];
@@ -486,26 +486,26 @@ async function trinhDuyet(pw, ND) {
     them(`tk-bat-${rong}`, { rong, gio: [] }, async ({ t, ctx }) => {
       await ctx.addInitScript(dayGia, CFG); const P = await giaPos(ctx);
       await vaoTk(t);
-      k(`A2 [${rong}] quán bật → dòng "Thông báo đơn sẵn sàng" + công tắc TẮT; chưa chạm thì 0 lần hỏi quyền (A6)`, (await dong(t).count()) === 1 && /Thông báo đơn sẵn sàng/.test(await chu(t, '#account .tb-dong'))
+      k(`A2 [${rong}] quán bật → dòng "Đơn hàng" (KH-THONG-BAO: hai công tắc, đổi tên 11.12) + công tắc TẮT; chưa chạm thì 0 lần hỏi quyền (A6)`, (await dong(t).count()) === 1 && /Đơn hàng/.test(await chu(t, '#account .tb-dong'))
         && (await congTac(t).getAttribute('aria-checked')) === 'false' && (await tb(t)).hoi === 0 && P.post.length === 0);
       k(`A7 [${rong}] dòng gắn data-nd (tên + câu lợi ích)`, (await t.locator('#account .tb-dong [data-nd="tb.tk.ten"]').count()) >= 1 && (await t.locator('#account .tb-dong [data-nd="tb.tk.loiIch"]').count()) === 1);
       k(`[${rong}] Tài khoản không tràn ngang`, !(await tranNgang(t)));
       await chup(t, `tk-tat_${rong}`);
       await congTac(t).click();
-      k(`A2 [${rong}] chạm công tắc → hỏi quyền 1 lần → ĐÚNG 1 POST webpush (endpoint + keys, don_san_sang true, ten_may ≤ 40) → công tắc BẬT`,
+      k(`A2 [${rong}] chạm công tắc → hỏi quyền 1 lần → ĐÚNG 1 POST webpush (endpoint + keys, don_hang true, ten_may ≤ 40) → công tắc BẬT`,
         await doi(t, async () => (await congTac(t).getAttribute('aria-checked')) === 'true') && (await tb(t)).hoi === 1 && P.post.length === 1 && P.post[0].loai === 'webpush'
-        && P.post[0].subscription.endpoint === ENDPOINT && P.post[0].subscription.keys.p256dh === P256 && P.post[0].subscription.keys.auth === AUTH && P.post[0].cho_phep.don_san_sang === true
+        && P.post[0].subscription.endpoint === ENDPOINT && P.post[0].subscription.keys.p256dh === P256 && P.post[0].subscription.keys.auth === AUTH && P.post[0].cho_phep.don_hang === true
         && typeof P.post[0].ten_may === 'string' && P.post[0].ten_may.length <= 40 && P.auth.every((a) => a === 'Bearer tok-A'), JSON.stringify(P.post));
       await t.locator('#account .tb-dong').scrollIntoViewIfNeeded();
       await chup(t, `tk-bat_${rong}`);
       if (rong !== 390) return;
       await congTac(t).click();
-      k('A3 chạm lần nữa → POST cho_phep false, công tắc TẮT, không hỏi quyền nữa', await doi(t, async () => (await congTac(t).getAttribute('aria-checked')) === 'false') && P.post.length === 2 && P.post[1].cho_phep.don_san_sang === false && (await tb(t)).hoi === 1);
+      k('A3 chạm lần nữa → POST cho_phep false, công tắc TẮT, không hỏi quyền nữa', await doi(t, async () => (await congTac(t).getAttribute('aria-checked')) === 'false') && P.post.length === 2 && P.post[1].cho_phep.don_hang === false && (await tb(t)).hoi === 1);
       await congTac(t).click();
       await doi(t, async () => (await congTac(t).getAttribute('aria-checked')) === 'true');
       const truoc = P.post.length;
       await t.reload(); await t.waitForSelector('.phone'); await doiChu(t, '#account', /Linh/); await t.waitForTimeout(900);
-      k('A3 mở lại App (tải lại) → POST lại ĐÚNG 1 lần (cho_phep true), không hỏi quyền; công tắc vẫn BẬT', P.post.length === truoc + 1 && P.post[truoc].cho_phep.don_san_sang === true && (await tb(t)).hoi === 0
+      k('A3 mở lại App (tải lại) → POST lại ĐÚNG 1 lần (cho_phep true), không hỏi quyền; công tắc vẫn BẬT', P.post.length === truoc + 1 && P.post[truoc].cho_phep.don_hang === true && (await tb(t)).hoi === 0
         && (await congTac(t).getAttribute('aria-checked')) === 'true', `${truoc}→${P.post.length}`);
       const truocDel = P.del.length;
       await t.locator('#account .acc-out', { hasText: 'Đăng xuất' }).click();
@@ -554,7 +554,7 @@ async function trinhDuyet(pw, ND) {
     await ctx.addInitScript(dayGia, CFG); const P = await giaPos(ctx);
     await vaoDon(t);
     await t.locator('#tracking .tb-moi button', { hasText: 'Bật thông báo' }).click();
-    k('A8 bấm "Bật thông báo" → hỏi quyền 1 lần → 1 POST true → thẻ đổi thành "Đã bật…"', await doi(t, async () => (await t.locator('#tracking .tb-moi [data-nd="tb.moi.daBat"]').count()) === 1) && (await tb(t)).hoi === 1 && P.post.length === 1 && P.post[0].cho_phep.don_san_sang === true);
+    k('A8 bấm "Bật thông báo" → hỏi quyền 1 lần → 1 POST true → thẻ đổi thành "Đã bật…"', await doi(t, async () => (await t.locator('#tracking .tb-moi [data-nd="tb.moi.daBat"]').count()) === 1) && (await tb(t)).hoi === 1 && P.post.length === 1 && P.post[0].cho_phep.don_hang === true);
     await chup(t, 'moi-da-bat_390');
     await t.reload(); await t.waitForSelector('.phone'); await doiChu(t, '#tracking', /Số đơn/); await t.waitForTimeout(700);
     k('A8 đã bật → mở lại đơn KHÔNG còn thẻ mời', (await the(t).count()) === 0);
