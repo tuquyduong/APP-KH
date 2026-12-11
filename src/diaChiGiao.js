@@ -74,8 +74,8 @@ export const chuChia = (c, ten = c.ten) => nd('gh.chia', { loai: TEN_LOAI[c.loai
 export const sachDuong = (s) => String(s || '').replace(/\s+/g, ' ').replace(/^[\s,]+|[\s,]+$/g, '');
 /** dia_chi gửi POST /giao/bao-phi: "<mã>, <đường>, <Phường …>, Hà Nội". `phuong` = mục PHUONG_HN hoặc null; `ma` = Plus Code hoặc ''.
  *  Mã ĐẦU (chat thử Ahamove 07.12: mã cuối bị Ahamove bỏ qua với địa chỉ "ngách … ngõ …"; mã đầu được theo 3/3). */
-export function ghepDiaChi({ duong, phuong, ma }) {
-  return [ma || '', sachDuong(duong), phuong ? tenDayDu(phuong) : '', TINH].filter(Boolean).join(', ');
+export function ghepDiaChi({ duong, phuong, phuongChu = '', ma }) { // phuongChu: tên phường sổ App không nhận ra (ngoài 126 phường mới) — giữ nguyên khi chưa chọn Phường (N4)
+  return [ma || '', sachDuong(duong), phuong ? tenDayDu(phuong) : sachDuong(phuongChu), TINH].filter(Boolean).join(', ');
 }
 /** Tách Plus Code ở ĐẦU (dạng mới) hoặc CUỐI (địa chỉ lưu trước 07.12) → { ma, con } (con = chữ còn lại, bỏ dấu phẩy / khoảng trắng thừa). */
 function tachMa(s) {

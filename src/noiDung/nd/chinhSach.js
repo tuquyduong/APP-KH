@@ -33,7 +33,7 @@ export const CHINH_SACH = [
   cX('xtk.hoTro', 'Xoá tài khoản: nút mở Hỗ trợ', 'Mở Hỗ trợ'),
   cX('xtk.mat.tieuDe', 'Xoá tài khoản: đầu khối những thứ sẽ mất', 'Khi xoá, bạn sẽ mất'),
   cX('xtk.mat.vi', 'Xoá tài khoản: dòng số dư ví', 'Số dư ví: {so}', { bien: ['so'] }),
-  cX('xtk.mat.quaChao', 'Xoá tài khoản: dòng quà chào mừng', 'Quà chào mừng: {so}', { bien: ['so'] }),
+  cX('xtk.mat.quaChao', 'Xoá tài khoản: phần quà chào mừng ghi tiếp sau số dư ví, cùng dòng (quà nằm trong số dư — chủ quán 21:45 11.12)', '(trong đó Quà chào mừng: {so})', { bien: ['so'] }),
   cX('xtk.mat.diem', 'Xoá tài khoản: dòng điểm tích luỹ', 'Điểm tích luỹ: {so}', { bien: ['so'] }),
   cX('xtk.mat.voucher', 'Xoá tài khoản: dòng voucher chưa dùng', 'Voucher chưa dùng: {so}', { bien: ['so'] }),
   cX('xtk.mat.quaDoi', 'Xoá tài khoản: dòng quà đổi điểm chưa nhận (POS XOA-TB-1)', 'Quà đổi điểm chưa nhận: {so}', { bien: ['so'] }),

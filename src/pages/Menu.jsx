@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { dinhDangNgay, dinhDangGia } from '../dinhDang.js';
 import { ngam } from '../api.js';
 import { slug } from '../duongDan.js';
-import { timMon, locTheoNhuCau, nhomTheoTen, khoaNhom, bieuTuongNhom, NHOM_MAC_DINH, anhNhomPos, anhTheoMa } from '../menuLoc.js';
+import { timMon, locTheoNhuCau, nhuCauCoMon, nhomTheoTen, khoaNhom, bieuTuongNhom, NHOM_MAC_DINH, anhNhomPos, anhTheoMa } from '../menuLoc.js';
 import Man, { NutQR } from '../components/Man.jsx';
 import TrangTai from '../components/TrangTai.jsx';
 import MonO, { AnhPos } from '../components/MonO.jsx';
@@ -147,7 +147,7 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonNhuCau, 
       </div>
       )}
       {hl && !tim && tai.dl && <NutChonNhomHL o={oDangXem} Hinh={HinhO} mo={() => datMoTam(true)} />}
-      {hl && moTam && <TamChonNhomHL ds={oTam} dangChon={nhom || MA_TAT_CA_HL} Hinh={HinhO} chon={(o) => { boNhuCau(); chonNhom(o.id); }} nhuCau={nhuCau} dsNhuCau={dsNhuCau} chonNhuCau={(ma) => { chonNhom(MA_TAT_CA_HL); chonNhuCau(ma); }} dong={() => datMoTam(false)} />}
+      {hl && moTam && <TamChonNhomHL ds={oTam} dangChon={nhom || MA_TAT_CA_HL} Hinh={HinhO} chon={(o) => { boNhuCau(); chonNhom(o.id); }} nhuCau={nhuCau} dsNhuCau={nhuCauCoMon(dsNhuCau, ds) /* N1: như Trang chủ — nhu cầu không có món thì không liệt kê */} chonNhuCau={(ma) => { chonNhom(MA_TAT_CA_HL); chonNhuCau(ma); }} dong={() => datMoTam(false)} />}
       <TrangTai tai={{ ...tai, taiLai: () => tai.taiLai(true) }}>
         {() => (
           <>

@@ -48,6 +48,21 @@ export function thanDiaChi({ ten, duong, phuong, ma, ghiChu, macDinh }) {
   };
 }
 
+/** Một địa chỉ sổ (docSo) → các ô của bảng Sửa: có vị trí thì không Phường (chủ quán 08.12 07:38); `phuongChu` = tên phường POS App không nhận ra (chỉ để hiện). */
+export const oSuaTuSo = (d) => ({ ten: d.ten, duong: d.duong, phuong: d.ma ? null : d.phuong, phuongChu: d.ma ? '' : d.phuongChu, dv: d.ma ? { ma: d.ma, gps: null } : null, ghiChu: d.ghiChu, macDinh: d.macDinh });
+
+/**
+ * Thân PUT /toi/dia-chi/:id khi SỬA: chỉ khoá ĐÃ đổi so với địa chỉ gốc `d` (PUT sửa từng phần — hợp đồng v48). `than` = thanDiaChi(các ô).
+ * `boPhuong` (KH-SUA-THU-1 C2): khách chọn "đang ở chỗ khác" (xoá chữ, lấy vị trí chỗ đang đứng) và ô KHÔNG có Phường → gửi `phuong: null` để POS bỏ phường cũ (kể cả phường ngoài 126 phường
+ * mới, hoặc phường POS giữ kèm vị trí) — không thì báo phí sau này POS ghép "<mã mới>, <chữ mới>, <phường cũ>".
+ */
+export function thanSuaDiaChi(d, than, { boPhuong = false } = {}) {
+  const o = oSuaTuSo(d), cu = thanDiaChi({ ...o, ma: o.dv && o.dv.ma });
+  const doi = Object.fromEntries(Object.entries(than).filter(([k, v]) => cu[k] !== v));
+  if (boPhuong && !than.phuong && (d.phuong || d.phuongChu)) doi.phuong = null; // khách đã chọn Phường mới → giữ Phường đó (đã có trong `doi` nếu khác bản gốc)
+  return doi;
+}
+
 /** Kiểm trước khi gửi (POS vẫn quyết): '' | 'ten' (tên rỗng) | 'duong' (không vị trí mà chữ < 5 ký tự — POS DIA_CHI_CAN_CHU). */
 export function kiemDiaChi({ ten, duong, ma }) {
   if (!chu(ten)) return 'ten';

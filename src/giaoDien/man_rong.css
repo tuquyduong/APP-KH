@@ -63,6 +63,8 @@
   /* ===== bảng nổi + lớp phủ: bảng ≤ 560 px giữa màn, nền mờ phủ kín ===== */
   .sheet{ align-items:center; justify-content:center; }
   .sheet .panel{ max-width:560px; border-radius:22px; }
+  /* màn che toàn trang "Cập nhật điều khoản" / "Đã xoá tài khoản" (chinh_sach.css): nội dung một cột giữa ≤ 560 px như bảng nổi — nút không kéo hết bề ngang (KH-SUA-THU-1 N5) */
+  .dy-man, .xtk-xong{ padding-left:max(22px, calc((100% - 560px) / 2)); padding-right:max(22px, calc((100% - 560px) / 2)); }
   /* thanh Chế độ sửa: thanh tab dưới đã ẩn → hạ xuống đáy, giữa màn, rộng như cột 760 */
   .cms-on .mr-tren ~ .screens .ctw{ padding-bottom:84px; } /* chân trang (sau .screen) không bị thanh sửa che khi cuộn tới cuối */
   .mr-tren ~ .cms-bar{ left:50%; right:auto; transform:translateX(-50%); width:min(760px, calc(100% - 64px)); bottom:24px; }

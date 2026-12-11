@@ -27,6 +27,10 @@ export const GIAO_HANG = [
   tt('gh.banDo', 'Ô xanh: liên kết mở bản đồ', 'Xem vị trí trên bản đồ ›'),
   tt('gh.viTri.loi', 'Không lấy được vị trí (sai số lớn, hết giờ, trình duyệt không hỗ trợ, lệch ghim)', 'Chưa lấy được vị trí chính xác. Bạn vui lòng nhập địa chỉ bên dưới.'),
   tt('gh.viTri.tuChoi', 'Khách chưa cho phép truy cập vị trí', 'Bạn chưa cho phép truy cập vị trí. Bạn vẫn có thể nhập địa chỉ bên dưới.'),
+  // KH-SUA-THU-1 C2 (chủ quán 21:45 11.12): đang chọn địa chỉ sổ mà bấm lấy vị trí → hỏi trước ({ten} = tên địa chỉ sổ, vd "Nhà"). Dùng chung ở sổ địa chỉ (Hồ sơ) khi sửa.
+  tt('gh.viTri.hoi', 'Hỏi trước khi lấy vị trí khi đang chọn một địa chỉ đã lưu ({ten} = tên địa chỉ)', 'Bạn đang ở chỗ khác "{ten}"?', bien('ten')),
+  tt('gh.viTri.dangDung', 'Hỏi lấy vị trí: nút lấy vị trí chỗ đang đứng (xoá số nhà, đường, Phường, ghi chú của địa chỉ đã lưu để khách nhập lại)', 'Giao tới chỗ tôi đang đứng'),
+  tt('gh.viTri.van', 'Hỏi lấy vị trí: nút giữ địa chỉ đã lưu, không lấy vị trí ({ten} = tên địa chỉ)', 'Vẫn giao tới "{ten}"', bien('ten')),
   tt('gh.diaChi', 'Ô số nhà, đường: tên ô', 'Số nhà, ngõ / ngách, tên đường'),
   tt('gh.diaChi.goiY', 'Ô số nhà, đường: chữ mờ trong ô', 'VD: 12 ngõ 74/3 Trường Chinh'),
   tt('gh.diaChi.ngan', 'Ô số nhà, đường: báo quá ngắn', 'Nhập số nhà, tên đường (ít nhất 3 ký tự)'),

@@ -16,6 +16,7 @@ import { chuyenGhiChuMay } from './SoDiaChi.jsx';
 import { nd, ndDau, ndHien } from '../noiDung/nd.js';
 import Chu from './Chu.jsx';
 import { Ico } from './BieuTuong.jsx';
+import BangNoi from './BangNoi.jsx';
 
 // Cài đặt giao (GET /giao/cai-dat) lần gần nhất Thanh toán đọc — Theo dõi đơn dùng lại câu chu_khong_hoan cho đơn giao_loi (không có thì bỏ).
 let caiDatNho = null;
@@ -25,7 +26,7 @@ let moGiaoSau = false;
 export const henMoGiao = () => { moGiaoSau = true; };
 export const layHenMoGiao = () => { const x = moGiaoSau; moGiaoSau = false; return x; };
 
-const RONG = { duong: '', phuong: null, chiTiet: '', ten: '', sdt: '', ghiChu: '' };
+const RONG = { duong: '', phuong: null, phuongChu: '', chiTiet: '', ten: '', sdt: '', ghiChu: '' }; // phuongChu: tên phường của sổ ngoài 126 phường mới (N4)
 const DOI_BO_PHI = ['duong', 'phuong', 'ten', 'sdt']; // đổi địa chỉ / người nhận → bỏ báo phí (B3)
 
 /** Trạng thái khối giao. `kh` = khách của GET /toi (điền sẵn địa chỉ hồ sơ, tên, SĐT — một lần); `veCaiDat(e)` = NGOAI_GIO_GIAO → màn về bước chọn cách nhận. */
@@ -48,6 +49,11 @@ export function dungGiao(kh, { veCaiDat = () => {} } = {}) {
   const luot = useRef(0); // trả lời bao-phi đến muộn (khách đã sửa ô / bấm lại) → bỏ
   const luotViTri = useRef(0); // vị trí về muộn (khách đã chạm chip / bấm lại) → bỏ
   const daDien = useRef(false);
+  // KH-SUA-THU-1 C2 (chủ quán 21:45 11.12): `soChu` = địa chỉ sổ mà chữ trong các ô BẮT NGUỒN từ đó (chạm chip / mặc định chọn sẵn) — KỂ CẢ khi khách đã sửa chữ / Phường
+  // hay "Bỏ vị trí" (soát vòng 2). Còn `soChu` mà bấm lấy vị trí → hỏi trước (`hoiViTri`), không ghép vị trí chỗ đang đứng với chữ / Phường cũ. Bỏ khi: chọn địa chỉ đã giao trên máy,
+  // [Giao tới chỗ tôi đang đứng] (đã xoá chữ), POS báo địa chỉ đã mất. Khách tự gõ (không từ sổ) → lấy vị trí như cũ, giữ Phường khách chọn (KH-GIAO-TK-2).
+  const soChu = useRef(null);
+  const [hoiViTri, datHoiViTri] = useState(null); // địa chỉ sổ đang hỏi | null
   useEffect(() => {
     if (!kh || daDien.current) return;
     daDien.current = true;
@@ -76,6 +82,7 @@ export function dungGiao(kh, { veCaiDat = () => {} } = {}) {
     datO((x) => ({ ...x, [k]: v }));
     if (DOI_BO_PHI.includes(k)) boBaoPhi();
     if (k === 'duong' || k === 'phuong') datSoId(null);
+    if (k === 'phuong') datO((x) => ({ ...x, phuongChu: '' })); // N4: khách chọn / bỏ Phường → tên phường cũ của sổ thôi gửi
     if (k === 'duong') datNhacSo(false);
     if (loi && loi.viec !== 'quay') datLoi(null);
     datHetHan(false);
@@ -84,23 +91,42 @@ export function dungGiao(kh, { veCaiDat = () => {} } = {}) {
   // Chạm một địa chỉ trong sổ (v48): điền chữ / phường / vị trí + ghi chú của địa chỉ (khách sửa được cho riêng đơn, sổ không đổi).
   function chonSo(d) {
     const gc = d.ghiChu || (gcChuyen.current && gcChuyen.current.id === d.id ? gcChuyen.current.gc : '');
-    datO((y) => ({ ...y, duong: d.duong, phuong: d.ma ? null : d.phuong, ghiChu: gc }));
-    datNhacSo(false); datViTri(d.ma ? { ma: d.ma, gps: null } : null); datSoId(d.id);
+    datO((y) => ({ ...y, duong: d.duong, phuong: d.ma ? null : d.phuong, phuongChu: d.ma ? '' : d.phuongChu || '', ghiChu: gc })); // N4: phường ngoài 126 phường mới giữ bằng chữ
+    datNhacSo(false); datViTri(d.ma ? { ma: d.ma, gps: null } : null); datSoId(d.id); soChu.current = d; datHoiViTri(null);
   }
   const chonDiaChi = (x) => {
     const t = tachDiaChi(x.dia_chi);
-    datO((y) => ({ ...y, duong: t.duong, phuong: t.phuong, chiTiet: x.chi_tiet || y.chiTiet }));
-    datNhacSo(false); datViTri(t.ma ? { ma: t.ma, gps: null } : null);
+    datO((y) => ({ ...y, duong: t.duong, phuong: t.phuong, phuongChu: '', chiTiet: x.chi_tiet || y.chiTiet }));
+    datNhacSo(false); datViTri(t.ma ? { ma: t.ma, gps: null } : null); soChu.current = null;
   };
+  // Nút lấy vị trí: chữ trong ô là của một địa chỉ sổ → hỏi "Bạn đang ở chỗ khác …?" trước; không thì lấy ngay như cũ.
   const layViTri = () => {
     if (dangViTri) return;
+    if (soChu.current) { datHoiViTri(soChu.current); return; }
+    layViTriThat();
+  };
+  // [Giao tới chỗ tôi đang đứng]: xoá chữ số nhà / đường, Phường, ghi chú cho shipper của địa chỉ sổ (khách gõ lại nơi đang đứng), rồi lấy vị trí.
+  const giaoChoDangDung = () => {
+    datHoiViTri(null); soChu.current = null; datSoId(null); boBaoPhi(); datNhacSo(false);
+    datO((y) => ({ ...y, duong: '', phuong: null, phuongChu: '', ghiChu: '' }));
+    layViTriThat();
+  };
+  // [Vẫn giao tới <địa chỉ>]: giữ nguyên địa chỉ sổ, không lấy vị trí ("Bỏ vị trí" trước đó → chọn lại đủ địa chỉ sổ, ghi chú khách đang sửa giữ nguyên).
+  const vanGiaoSo = () => {
+    const d = hoiViTri;
+    datHoiViTri(null);
+    if (!d || soId === d.id) return;
+    datO((y) => ({ ...y, duong: d.duong, phuong: d.ma ? null : d.phuong, phuongChu: d.ma ? '' : d.phuongChu || '' }));
+    datViTri(d.ma ? { ma: d.ma, gps: null } : null); datSoId(d.id); soChu.current = d;
+  };
+  function layViTriThat() {
     const lan = ++luotViTri.current;
     datDangViTri(true); datLoiViTri('');
     layViTriGiao().then((v) => {
       if (lan !== luotViTri.current) return;
       if (v.loi) { datDangViTri(false); datLoiViTri(v.loi === 'TU_CHOI' ? 'TU_CHOI' : 'LOI'); } else datViTri(dinhVi(v));
     });
-  };
+  }
   const nhanLoi = (e) => {
     const viec = viecLoiGiao(e && e.code);
     if (!viec) return false;
@@ -118,7 +144,7 @@ export function dungGiao(kh, { veCaiDat = () => {} } = {}) {
     if (soId !== null) { const id = soId; goiBaoPhi(() => baoPhiGiao({ dia_chi_id: id }), null, id); return; } // địa chỉ trong sổ: POS đọc sổ, ghép chuỗi (mã đầu) — không kiểm chữ ở App
     if (duong.length < DUONG_TOI_THIEU) { datLoi({ chu: nd('gh.diaChi.ngan'), viec: 'diaChi' }); return; }
     if (!dv && !nhacSo && !coSoNha(duong)) { datNhacSo(true); return; } // nhắc MỘT lần — bấm lần nữa vẫn tính (4a: không chặn chung cư / thôn xóm)
-    goiBaoPhi(() => baoPhiGiao({ dia_chi: ghepDiaChi({ duong, phuong: o.phuong, ma: dv && dv.ma }) }), dv && dv.gps, null);
+    goiBaoPhi(() => baoPhiGiao({ dia_chi: ghepDiaChi({ duong, phuong: o.phuong, phuongChu: o.phuongChu, ma: dv && dv.ma }) }), dv && dv.gps, null);
   };
   /** Một đường báo phí cho cả chữ lẫn sổ: `gui()` gọi POS; `gps` = vị trí vừa lấy (so chỗ ghim C5); `idSo` = id sổ đang gửi (lỗi DIA_CHI_KHONG_CO → ẩn chip). */
   function goiBaoPhi(gui, gps, idSo) {
@@ -131,7 +157,7 @@ export function dungGiao(kh, { veCaiDat = () => {} } = {}) {
       if (!b) { datLoi({ chu: nd('loi.chung'), viec: 'tinhLai' }); return; }
       if (gps && ghim && lechXa(ghim, gps)) { datViTri(null); datLoiViTri('LOI'); return; } // C5: Ahamove ghim xa vị trí vừa lấy → bỏ mã, khách tính lại theo chữ
       datBp({ ...b, ghim });
-    }, (e) => { if (lan !== luot.current) return; datDang(false); if (e && e.code === 'DIA_CHI_KHONG_CO' && idSo !== null) { datSoBo((x) => [...x, idSo]); datSoId(null); gopToi(cuaToi, {}); } if (!nhanLoi(e)) datLoi({ chu: e.message, viec: 'tinhLai' }); });
+    }, (e) => { if (lan !== luot.current) return; datDang(false); if (e && e.code === 'DIA_CHI_KHONG_CO' && idSo !== null) { datSoBo((x) => [...x, idSo]); datSoId(null); soChu.current = null; datO((y) => ({ ...y, duong: '', phuong: null, phuongChu: '', ghiChu: '' })); datViTri(null); gopToi(cuaToi, {}); } /* địa chỉ đã mất → xoá chữ / Phường / ghi chú / vị trí của nó (không ghép với vị trí mới), không hỏi về nó nữa */ if (!nhanLoi(e)) datLoi({ chu: e.message, viec: 'tinhLai' }); });
   }
   const nguoi = kiemNguoiNhan(o.ten, o.sdt);
   const gc = ghepGhiChu(o.chiTiet, o.ghiChu);
@@ -140,6 +166,7 @@ export function dungGiao(kh, { veCaiDat = () => {} } = {}) {
   const conCho = choDen > Date.now() ? Math.ceil((choDen - Date.now()) / 1000) : 0;
   return {
     o, dat, chonDiaChi, chonSo, soId, so: docSo(kh).filter((d) => !soBo.includes(d.id)), bp, xacNhan, dang, loi, hetHan, conCho, nguoi, than, tinhPhi, nhanLoi, kiemHan, dv, dangViTri, loiViTri, layViTri, thieuSo,
+    hoiViTri, giaoChoDangDung, vanGiaoSo, dongHoiViTri: () => datHoiViTri(null),
     boViTri: () => datViTri(null),
     xacNhanDung: () => bp && datXacNhan(bp.ma), sua: () => { boBaoPhi(); datLoi(null); },
     boBaoPhi: () => { boBaoPhi(); datLoi(null); },
@@ -153,10 +180,25 @@ const chen = (chuoi, giua, The) => { const [a, b = ''] = chuoi.split(DAU); retur
 export const NgamGps = ({ lop = '' }) => (
   <svg className={`ico ${lop}`} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="2.5" fill="currentColor" /><path d="M12 1v4M12 19v4M1 12h4M19 12h4" /></svg>
 );
+/**
+ * Hỏi trước khi lấy vị trí khi các ô đang là một địa chỉ sổ (KH-SUA-THU-1 C2, chủ quán 21:45 11.12): "Bạn đang ở chỗ khác "<tên>"?" — bảng nổi kiểu demo (như bảng Quà chào mừng).
+ * `d` = địa chỉ sổ (docSo); `nut` = [[khoá, chỗ điền, bấm], [khoá, chỗ điền, bấm]] — nút đầu là nút chính. Chạm nền / ✕ / Esc = `dong` (không làm gì).
+ */
+export function HoiViTri({ d, nut, dong }) {
+  const ten = d.ten, chu = chuDong(d);
+  return (
+    <BangNoi tieuDe={<span {...ndDau('gh.viTri.hoi')}>{nd('gh.viTri.hoi', { ten })}</span>} nhan={nd('gh.viTri.hoi', { ten })} phu={chu ? <span {...ndDau('hs.khach')}>{chu}</span> : null} dong={dong}>
+      <div className="bqc gh-hoi-vt">
+        {nut.map(([k, b, bam], i) => <button key={k} type="button" className={i ? 'ghost-btn' : 'checkout-btn'} onClick={bam} {...ndDau(k)}>{nd(k, b)}</button>)}
+      </div>
+    </BangNoi>
+  );
+}
 const BaoDong = ({ k, lop }) => <div className={`gh-bao ${lop}`} role="alert"><Ico ten="warning" s={16} /><span {...ndDau(k)}>{nd(k)}</span></div>;
 
-/** Ô Phường / Xã: hộp chọn có ô gõ (combobox) — chỉ nhận giá trị trong danh sách 126 đơn vị mới; gõ cả tên cũ. `gt` = mục đã chọn | null. */
-export function OPhuong({ gt, chon }) {
+/** Ô Phường / Xã: hộp chọn có ô gõ (combobox) — chỉ nhận giá trị trong danh sách 126 đơn vị mới; gõ cả tên cũ. `gt` = mục đã chọn | null.
+ *  `phuongCu` (N4): tên phường của địa chỉ sổ App không nhận ra (vd "Phường Trung Hoà") — hiện trong ô như đã chọn; xoá / chọn mục khác → `chon`. */
+export function OPhuong({ gt, chon, phuongCu = '' }) {
   const [q, datQ] = useState(null); // null = không đang gõ (ô hiện tên đã chọn)
   const [hl, datHl] = useState(-1);
   const ID = 'gh-ds-phuong';
@@ -165,7 +207,8 @@ export function OPhuong({ gt, chon }) {
   const mo = ds.length > 0;
   const dong = () => { datQ(null); datHl(-1); };
   const chonO = (p) => { chon(p); dong(); };
-  const go = (v) => { datQ(v); datHl(-1); if (!v.trim() && gt) chon(null); };
+  const go = (v) => { datQ(v); datHl(-1); if (!v.trim() && (gt || phuongCu)) chon(null); };
+  const coGt = !!(gt || phuongCu) && q === null;
   const phim = (e) => {
     if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && mo) { e.preventDefault(); const n = ds.length; datHl((h) => (e.key === 'ArrowDown' ? (h + 1) % n : h <= 0 ? n - 1 : h - 1)); }
     else if (e.key === 'Enter' && mo) { e.preventDefault(); chonO(ds[Math.max(hl, 0)].phuong); }
@@ -173,10 +216,10 @@ export function OPhuong({ gt, chon }) {
   };
   return (
     <>
-      <div className={`gh-chon-o${gt && q === null ? ' gh-co' : ''}`}>
+      <div className={`gh-chon-o${coGt ? ' gh-co' : ''}`}>
         <input className="gh-phuong" role="combobox" aria-expanded={mo} aria-controls={ID} aria-autocomplete="list" aria-activedescendant={mo && hl >= 0 ? `${ID}-${hl}` : undefined}
-          value={q !== null ? q : tenDayDu(gt)} placeholder={nd('gh.phuong.goiY')} maxLength={60} autoComplete="off" onChange={(e) => go(e.target.value)} onKeyDown={phim} onBlur={dong} />
-        {gt && q === null && <button type="button" className="gh-phuong-xoa" aria-label={nd('gh.phuong.bo')} {...ndDau('gh.phuong.bo')} onMouseDown={(e) => e.preventDefault()} onClick={() => { chon(null); dong(); }}><Ico ten="close" s={14} /></button>}
+          value={q !== null ? q : gt ? tenDayDu(gt) : phuongCu} placeholder={nd('gh.phuong.goiY')} maxLength={60} autoComplete="off" onChange={(e) => go(e.target.value)} onKeyDown={phim} onBlur={dong} />
+        {coGt && <button type="button" className="gh-phuong-xoa" aria-label={nd('gh.phuong.bo')} {...ndDau('gh.phuong.bo')} onMouseDown={(e) => e.preventDefault()} onClick={() => { chon(null); dong(); }}><Ico ten="close" s={14} /></button>}
       </div>
       {mo ? (
         <div className="gh-ds" role="listbox" id={ID}>
@@ -249,6 +292,7 @@ export default function KhoiGiao({ g, veQuay }) {
             {ds.map((x) => { const t = tachDiaChi(x.dia_chi); return <button type="button" className="gh-chip" key={x.dia_chi} onClick={() => g.chonDiaChi(x)}>{t.ma ? <NgamGps lop="gh-ico-gps" /> : <Ico ten="pin" s={14} />}{nhanChip(x.dia_chi)}</button>; })}
           </div>
         )}
+        {g.hoiViTri && <HoiViTri d={g.hoiViTri} dong={g.dongHoiViTri} nut={[['gh.viTri.dangDung', {}, g.giaoChoDangDung], ['gh.viTri.van', { ten: g.hoiViTri.ten }, g.vanGiaoSo]]} />}
         {!dv && coGps && <Chu k="gh.hoac" as="div" className="gh-hoac" />}
         <div className="pf-row">
           <Chu k="gh.diaChi" as="label" className="gh-bat" />
@@ -256,7 +300,7 @@ export default function KhoiGiao({ g, veQuay }) {
           {g.thieuSo && <BaoDong k="gh.thieuSo" lop="gh-bao-so" />}
           {nhacHuyen && <BaoDong k="gh.huyenCu" lop="gh-bao-huyen" />}
         </div>
-        {!dv && <div className="pf-row"><Chu k="gh.phuong" as="label" /><OPhuong gt={o.phuong} chon={(p) => g.dat('phuong', p)} /></div>} {/* đã xác định vị trí → không hỏi Phường (chủ quán 08.12 07:39: đỡ rối) */}
+        {!dv && <div className="pf-row"><Chu k="gh.phuong" as="label" /><OPhuong gt={o.phuong} phuongCu={o.phuongChu} chon={(p) => g.dat('phuong', p)} /></div>} {/* đã xác định vị trí → không hỏi Phường (chủ quán 08.12 07:39: đỡ rối) */}
         {chuaXacNhan && (bp.diaChiAhamove ? (
           <div className="gh-hieu">
             <Chu k="gh.hieu" as="small" />

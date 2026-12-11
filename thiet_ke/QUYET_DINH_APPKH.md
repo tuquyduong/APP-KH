@@ -4,6 +4,14 @@
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
 ## 11.12.2026
+- **21:45 — Lấy vị trí khi đã có địa chỉ đã lưu (KH-SUA-THU-1 C2; máy thử KH-THU-TONG-2a):** "Nếu khách đã có địa chỉ mặc định mà còn bấm định vị thì phải hỏi xem khách có
+  phải đang đứng chỗ khác không trước khi đề nghị địa chỉ mới." Thanh toán › Giao tận nơi đang chọn một địa chỉ sổ (kể cả mặc định chọn sẵn) mà bấm "Lấy địa chỉ giao hàng bằng vị trí
+  của tôi" → bảng hỏi "Bạn đang ở chỗ khác "<tên>"?": [Giao tới chỗ tôi đang đứng] → lấy vị trí, XOÁ số nhà / đường, Phường, ghi chú cho shipper của địa chỉ sổ để khách gõ lại
+  (không ghép chữ cũ vào báo phí); [Vẫn giao tới "<tên>"] → giữ nguyên địa chỉ sổ, không lấy vị trí. Chưa chọn địa chỉ sổ nào → lấy vị trí ngay như cũ. (Hồ sơ › sửa địa chỉ: cùng câu hỏi,
+  nút thứ hai [Không — tôi đang ở <tên>] lấy vị trí, giữ chữ — chat App KH chọn 22:15, chủ quán có thể đổi.) Chữ sửa được ở /admin
+  (`gh.viTri.hoi`, `gh.viTri.dangDung`, `gh.viTri.van`, `hs.so.viTri.khac`, `hs.so.viTri.day`).
+- **21:45 — Xoá tài khoản: quà chào mừng ghi TRONG số dư ví (KH-SUA-THU-1 N2):** một dòng "Số dư ví: 30.000đ (trong đó Quà chào mừng: 30.000đ)" thay hai dòng ngang hàng (khách
+  tưởng mất 60.000đ; quà nằm trong `so_du_vi` — hợp đồng v32 / v40). Phần quà chỉ hiện khi POS gửi số > 0. Chữ sửa được ở /admin (`xtk.mat.vi`, `xtk.mat.quaChao`).
 - **~19:40 — Nhãn món theo POS v52 (KH-NHAN-MON):** tab Trang chủ Bán chạy · Món mới · Hot · Đặc biệt và chip trên thẻ / Trang món lấy MỘT nguồn: `nhan[]` của
   GET /menu (POS › Cài đặt › App khách hàng › Nhãn món). BỎ danh sách "Bán chạy nhất" tự chọn ở /admin và chữ "Mới" vẽ từ trường `moi` (thay các dòng 07.12 18:01, 11.12 12:39
   "Bán chạy = danh sách /admin, Món mới = `moi`", và mục `mon.moi`). Chip nằm ngay trên tên món; thẻ chật thì nhãn đầu giữ đủ chữ, nhãn sau co "…". POS v52 phải chạy TRƯỚC

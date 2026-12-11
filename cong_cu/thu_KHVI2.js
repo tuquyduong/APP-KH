@@ -116,7 +116,7 @@ const KHOA_MOI = ['vt.qua.dong', 'vt.qua.ngay', 'vt.qua.gio', 'vt.qua.duoi', 'vt
     let vo = false; try { L.ghiQuaBao(khoChan); vo = L.docQuaBao(khoChan) === false; } catch { vo = false; }
     k('A3 kho bị chặn: ghi không vỡ, đọc → false', vo);
     const app = doc('src/App.jsx');
-    k('A3 App: <BangQuaChao san={daBiet} …> chỉ khi dangNhap (sau doiKhach)', /\{dangNhap && <BangQuaChao san=\{daBiet\}/.test(app));
+    k('A3 App: <BangQuaChao san={daBiet} …> chỉ khi dangNhap (sau doiKhach) và không còn phải hỏi đồng ý (KH-SUA-THU-1 C1)', /\{dangNhap && khachToi && !chuaDongY && !hoiDY && <BangQuaChao san=\{daBiet\}/.test(app));
     const bq = doc('src/components/BangQuaChao.jsx');
     k('A3 BangQuaChao: quaCanBao(…, docQuaBao()), ghi ghiQuaBao, không hiện trong Chế độ sửa', /quaCanBao\([^)]*docQuaBao\(\)\)/.test(bq) && /ghiQuaBao\(\)/.test(bq) && /dangCheDoSua\(\)/.test(bq));
     k("A3 quaCanBao theo công tắc hien.vi.quaBao", /ndHien\('hien\.vi\.quaBao'\)/.test(doc('src/quaChaoMung.js')));

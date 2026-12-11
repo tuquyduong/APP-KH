@@ -2,16 +2,16 @@
 // Danh sách (tối đa 5, mặc định đứng đầu) → Sửa / Xoá / Đặt làm mặc định; "+ Thêm địa chỉ" mở bảng nhập: Tên (chạm Nhà / Cơ quan / Khác hoặc gõ) →
 // vị trí (khoá, không hiện mã) → chữ → Phường (chỉ khi KHÔNG có vị trí) → Ghi chú cho shipper → ô tích mặc định. Quy tắc thuần ở soDiaChi.js.
 // Ghi chú máy đang giữ tạm (`kh_ghi_chu_giao`, KH-GIAO-TK-3) gửi lên địa chỉ mặc định MỘT lần rồi bỏ bản trên máy (chuyenGhiChuMay).
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { suaDiaChi, themDiaChi, xoaDiaChi } from '../api.js';
 import { docGhiChuGiao, luuGhiChuGiao } from '../giaoHang.js';
 import { dinhVi, duongBanDo, DUONG_TOI_DA } from '../diaChiGiao.js';
-import { chuDong, diaChiMacDinh, docKetQuaSo, docSo, GHI_CHU_SO_TOI_DA, kiemDiaChi, SO_DIA_CHI_TOI_DA, tachMaDuong, TEN_DIA_CHI_TOI_DA, thanDiaChi } from '../soDiaChi.js';
+import { chuDong, diaChiMacDinh, docKetQuaSo, docSo, GHI_CHU_SO_TOI_DA, kiemDiaChi, oSuaTuSo, SO_DIA_CHI_TOI_DA, tachMaDuong, TEN_DIA_CHI_TOI_DA, thanDiaChi, thanSuaDiaChi } from '../soDiaChi.js';
 import { layViTriGiao } from '../viTri.js';
 import { nd, ndDau, ndDs, ndHien } from '../noiDung/nd.js';
 import Chu from './Chu.jsx';
 import { Ico } from './BieuTuong.jsx';
-import { NgamGps, OPhuong } from './KhoiGiao.jsx';
+import { HoiViTri, NgamGps, OPhuong } from './KhoiGiao.jsx';
 
 let daChuyen = false; // một lần mỗi lần mở App (POS ghi rồi thì bản máy đã bỏ — lần sau không còn gì để gửi)
 /**
@@ -35,8 +35,17 @@ function BangNhap({ dau, laMoi, dang, loi, luu, huy }) {
   const [kiem, datKiem] = useState('');
   const dat = (x) => { datO((y) => ({ ...y, ...x })); datKiem(''); };
   const coGps = ndHien('hien.gh.gps');
+  // KH-SUA-THU-1 C2: SỬA một địa chỉ có sẵn mà bấm lấy vị trí → hỏi một lần "Bạn đang ở chỗ khác "<tên>"?" (cùng câu hỏi với Thanh toán) — không âm thầm ghép
+  // vị trí chỗ đang đứng với chữ cũ của địa chỉ. [Đúng] → xoá số nhà, đường, Phường, ghi chú rồi lấy vị trí; [Không, tôi đang ở đó] → lấy vị trí, giữ chữ. Thêm mới → không hỏi.
+  const [hoi, datHoi] = useState(false);
+  const daHoi = useRef(laMoi);
   const layViTri = () => {
     if (vt === 'dang') return;
+    if (!daHoi.current) { datHoi(true); return; }
+    layViTriThat();
+  };
+  const traLoi = (khac) => () => { daHoi.current = true; datHoi(false); if (khac) dat({ duong: '', phuong: null, phuongChu: '', ghiChu: '', boPhuong: true }); layViTriThat(); }; // boPhuong: Lưu gửi phuong null (POS bỏ phường cũ)
+  const layViTriThat = () => {
     datVt('dang');
     layViTriGiao().then((v) => { if (v.loi) datVt(v.loi === 'TU_CHOI' ? 'TU_CHOI' : 'LOI'); else { datVt(''); dat({ dv: dinhVi(v) }); } });
   };
@@ -44,7 +53,7 @@ function BangNhap({ dau, laMoi, dang, loi, luu, huy }) {
   const bam = () => {
     const ma = o.dv && o.dv.ma, l = kiemDiaChi({ ten: o.ten, duong: o.duong, ma });
     if (l) { datKiem(l); return; }
-    luu(thanDiaChi({ ten: o.ten, duong: o.duong, phuong: o.phuong, ma, ghiChu: o.ghiChu, macDinh: o.macDinh }));
+    luu(thanDiaChi({ ten: o.ten, duong: o.duong, phuong: o.phuong, ma, ghiChu: o.ghiChu, macDinh: o.macDinh }), { boPhuong: !!o.boPhuong });
   };
   const goiY = ndDs('hs.so.tenGoiY').map((x) => x.ten).filter(Boolean);
   const banDo = o.dv && o.dv.gps ? duongBanDo(o.dv.gps) : '';
@@ -61,7 +70,7 @@ function BangNhap({ dau, laMoi, dang, loi, luu, huy }) {
       </div>
       {o.dv ? (
         <div className="gh-da-wrap">
-          <div className="gh-da"><Ico ten="check" s={16} /><Chu k="gh.da" /><Chu k="gh.boViTri" as="button" type="button" className="gh-bo-vi-tri" onClick={() => dat({ dv: null })} /></div>
+          <div className="gh-da"><Ico ten="check" s={16} /><Chu k="gh.da" /><Chu k="gh.boViTri" as="button" type="button" className="gh-bo-vi-tri" onClick={() => dat({ dv: null, boPhuong: false })} /></div>
           {(banDo || coGps) && (
             <div className="gh-da-nut">
               {banDo && <a className="gh-ghim gh-ban-do" href={banDo} target="_blank" rel="noopener" {...ndDau('gh.banDo')}><Ico ten="pin" s={16} />{nd('gh.banDo')}</a>}
@@ -74,6 +83,7 @@ function BangNhap({ dau, laMoi, dang, loi, luu, huy }) {
           {vt === 'dang' ? <span className="cho-xoay" aria-hidden="true" /> : <NgamGps />}<Chu k={vt === 'dang' ? 'gh.gps.dang' : 'gh.gps'} />
         </button>
       )}
+      {hoi && <HoiViTri d={dau} dong={() => datHoi(false)} nut={[['hs.so.viTri.khac', {}, traLoi(true)], ['hs.so.viTri.day', { ten: dau.ten }, traLoi(false)]]} />}
       {kBao && <div className="gh-bao gh-bao-vi-tri" role="alert"><Ico ten="warning" s={16} /><span {...ndDau(kBao)}>{nd(kBao)}</span></div>}
       <div className="pf-row">
         <Chu k="hs.dc.nhan" as="label" htmlFor="so-duong" />
@@ -81,7 +91,7 @@ function BangNhap({ dau, laMoi, dang, loi, luu, huy }) {
         {kiem === 'duong' && <Chu k="hs.so.loi.duong" as="small" className="gh-chu-loi" />}
         {!o.dv && <Chu k="hs.dc.ma" as="small" />}
       </div>
-      {!o.dv && <div className="pf-row"><Chu k="gh.phuong" as="label" /><OPhuong gt={o.phuong} chon={(p) => dat({ phuong: p })} /></div>}
+      {!o.dv && <div className="pf-row"><Chu k="gh.phuong" as="label" /><OPhuong gt={o.phuong} chon={(p) => dat(p ? { phuong: p, boPhuong: false } : { phuong: null })} /></div>}
       <div className="pf-row">
         <Chu k="gh.ghiChu" as="label" htmlFor="so-ghi-chu" />
         <input id="so-ghi-chu" className="gh-ghi-chu" maxLength={GHI_CHU_SO_TOI_DA} placeholder={nd('hs.dc.ghiChu.goiY')} {...ndDau('hs.dc.ghiChu.goiY')} value={o.ghiChu} onChange={(e) => dat({ ghiChu: e.target.value })} />
@@ -116,11 +126,9 @@ export default function SoDiaChi({ ho, doi }) {
   };
   const dangSua = mo === 'moi' || ds.some((d) => d.id === mo); // id đang sửa đã biến khỏi sổ (xoá ở quầy, lấy lại sổ) → coi như đóng bảng
   const day = ds.length >= SO_DIA_CHI_TOI_DA;
-  const dauSua = (d) => ({ ten: d.ten, duong: d.duong, phuong: d.ma ? null : d.phuong, dv: d.ma ? { ma: d.ma, gps: null } : null, ghiChu: d.ghiChu, macDinh: d.macDinh });
-  // Sửa: chỉ gửi khoá ĐÃ đổi (PUT sửa từng phần) — gửi đủ cũng đúng, nhưng giữ thân gọn như PUT /toi.
-  const luuSua = (d) => (than) => {
-    const cu = thanDiaChi(dauSua(d));
-    const doiKhoa = Object.fromEntries(Object.entries(than).filter(([k, v]) => cu[k] !== v));
+  // Sửa: chỉ gửi khoá ĐÃ đổi (PUT sửa từng phần) — quy tắc ở soDiaChi.thanSuaDiaChi (bài thử nạp thẳng).
+  const luuSua = (d) => (than, tuy) => {
+    const doiKhoa = thanSuaDiaChi(d, than, tuy);
     if (!Object.keys(doiKhoa).length) { datMo(null); return; }
     ghi(suaDiaChi(d.id, doiKhoa), 'hs.dc.daLuu');
   };
@@ -131,7 +139,7 @@ export default function SoDiaChi({ ho, doi }) {
       {ds.map((d) => (
         <div className="so-dong" key={d.id}>
           {mo === d.id ? (
-            <BangNhap dau={dauSua(d)} laMoi={false} dang={tt.dang} loi={tt.loi} luu={luuSua(d)} huy={() => { datMo(null); datTt({ dang: false, loi: '', bao: '' }); }} />
+            <BangNhap dau={oSuaTuSo(d)} laMoi={false} dang={tt.dang} loi={tt.loi} luu={luuSua(d)} huy={() => { datMo(null); datTt({ dang: false, loi: '', bao: '' }); }} />
           ) : (
             <>
               <div className="so-dau">

@@ -21,6 +21,9 @@ export const SO_DIA_CHI = [
   c('hs.so.moiMacDinh', 'Sổ địa chỉ: ô tích đặt địa chỉ mới / đang sửa làm mặc định', 'Đặt làm địa chỉ mặc định'),
   c('hs.so.loi.ten', 'Sổ địa chỉ: báo thiếu tên', 'Chọn hoặc gõ tên địa chỉ.'),
   c('hs.so.loi.duong', 'Sổ địa chỉ: báo thiếu địa chỉ (không vị trí, chữ dưới 5 ký tự)', 'Nhập số nhà, đường (ít nhất 5 ký tự) hoặc lấy vị trí.'),
+  // KH-SUA-THU-1 C2: sửa địa chỉ có sẵn mà bấm lấy vị trí → hỏi "Bạn đang ở chỗ khác …?" (câu hỏi gh.viTri.hoi dùng chung với Thanh toán)
+  c('hs.so.viTri.khac', 'Sổ địa chỉ (sửa): nút "đang ở chỗ khác" — xoá số nhà, đường, Phường, ghi chú rồi lấy vị trí chỗ đang đứng', 'Đúng — lấy vị trí chỗ tôi đang đứng, nhập lại địa chỉ'),
+  c('hs.so.viTri.day', 'Sổ địa chỉ (sửa): nút "đang ở đúng địa chỉ này" — lấy vị trí, giữ chữ ({ten} = tên địa chỉ)', 'Không — tôi đang ở "{ten}"', { bien: ['ten'] }),
   c('hs.so.daXoa', 'Sổ địa chỉ: báo đã xoá', 'Đã xoá địa chỉ'),
   d('hs.so.goiY', 'Sổ địa chỉ: ghi chú cuối thẻ', 'Địa chỉ mặc định dùng chung với quầy và được in trên hoá đơn. Khi đặt giao, chạm một địa chỉ đã lưu để chọn nhanh.'),
 ];

@@ -498,7 +498,7 @@ export default function App() {
       <HopQuyenNhac />
       {dangNhap && <BaoDonXong moDon={(ma) => di(taoDuongDan('theodoi', { ma }))} datTieuDe={datTieuXong} />}
       {dangNhap && <DaiNhacViec san={daBiet} moNgay={() => di(taoDuongDan('kehoach'))} />}
-      {dangNhap && <BangQuaChao san={daBiet} moVi={trang === 'vi' ? null : moVi} />}
+      {dangNhap && khachToi && !chuaDongY && !hoiDY && <BangQuaChao san={daBiet} moVi={trang === 'vi' ? null : moVi} />} {/* KH-SUA-THU-1 C1: còn phải hỏi đồng ý → chưa báo quà (bảng .sheet z 90 đè màn đồng ý z 80); đồng ý xong mới báo, cờ báo chưa ghi nên không mất */}
       <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false" dangerouslySetInnerHTML={{ __html: SPRITE_MUA }} />
       <ManDau />
       {/* Màn che đồng ý chừa hai trang văn bản pháp lý: ai cũng đọc được Chính sách và Điều kiện giao dịch chung (KH-DKGD, chat chính 11.12) */}

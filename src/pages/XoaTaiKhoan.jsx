@@ -17,11 +17,13 @@ import '../giaoDien/chinh_sach.css';
 const CHAN_BIET = ['CON_DON_DANG_LAM', 'TK_GIA_DINH'];
 const duong = (x) => typeof x === 'number' && Number.isFinite(x) && x > 0;
 
-/** Những thứ khách sẽ MẤT — chỉ dòng có giá trị: [khoá nội dung, chỗ điền]. */
+/** Những thứ khách sẽ MẤT — chỉ dòng có giá trị: [khoá nội dung, chỗ điền, phần ghi tiếp cùng dòng?]. */
 export function dongSeMat(dl) {
   const d = [];
-  if (duong(dl.so_du_vi)) d.push(['xtk.mat.vi', { so: dinhDangGia(dl.so_du_vi) }]);
-  if (dl.qua_chao_mung && typeof dl.qua_chao_mung === 'object') d.push(['xtk.mat.quaChao', { so: dinhDangGia(dl.qua_chao_mung.so_tien) }]);
+  // Quà chào mừng NẰM TRONG số dư ví (hợp đồng v32 / v40) → ghi cùng dòng: "Số dư ví: 30.000đ (trong đó Quà chào mừng: 30.000đ)" (KH-SUA-THU-1 N2, chủ quán 21:45 11.12).
+  // Quà chỉ ghi khi POS gửi số > 0; ví không còn số dư thì không có quà để mất.
+  const qua = dl.qua_chao_mung && typeof dl.qua_chao_mung === 'object' && duong(dl.qua_chao_mung.so_tien) ? dl.qua_chao_mung.so_tien : 0;
+  if (duong(dl.so_du_vi)) d.push(['xtk.mat.vi', { so: dinhDangGia(dl.so_du_vi) }, ...(qua ? [['xtk.mat.quaChao', { so: dinhDangGia(qua) }]] : [])]);
   if (duong(dl.diem)) d.push(['xtk.mat.diem', { so: dinhDangSo(dl.diem) }]);
   if (duong(dl.voucher_chua_dung)) d.push(['xtk.mat.voucher', { so: dinhDangSo(dl.voucher_chua_dung) }]);
   if (duong(dl.qua_hien_vat_cho_nhan)) d.push(['xtk.mat.quaDoi', { so: dinhDangSo(dl.qua_hien_vat_cho_nhan) }]); // XOA-TB-1 (hợp đồng v46): quà đổi điểm chờ nhận; POS cũ chưa có trường → bỏ qua
@@ -64,7 +66,7 @@ function NoiDungXoa({ dl, khach, xoaXong }) {
   return (
     <div className="card pf-card">
       <Chu k="xtk.mat.tieuDe" as="h3" />
-      {mat.length ? <ul className="xtk-mat">{mat.map(([k, b]) => <li key={k + JSON.stringify(b)} {...ndDau(k)}>{nd(k, b)}</li>)}</ul> : <Chu k="xtk.mat.khongCo" as="div" className="xtk-lydo" />}
+      {mat.length ? <ul className="xtk-mat">{mat.map(([k, b, them]) => <li key={k + JSON.stringify(b)}><span {...ndDau(k)}>{nd(k, b)}</span>{them && <>{' '}<span {...ndDau(them[0])}>{nd(them[0], them[1])}</span></>}</li>)}</ul> : <Chu k="xtk.mat.khongCo" as="div" className="xtk-lydo" />}
       <Chu k={mat.length ? 'xtk.mat.cuoi' : 'xtk.mat.cuoiRong'} as="p" className="xtk-cuoi" />
       <label className="dy-o xtk-hieu"><input type="checkbox" checked={hieu} onChange={(e) => datHieu(e.target.checked)} /><span {...ndDau('xtk.hieu')}>{nd('xtk.hieu')}</span></label>
       {coMk ? (
