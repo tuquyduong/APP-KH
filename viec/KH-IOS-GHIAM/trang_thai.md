@@ -15,8 +15,8 @@
 Đổi 2 → 3 ở BỐN chỗ: `public/cau_noi.json` · `CAU_NOI_PHIEN_BAN` (`src/iphone.js`) · dòng `PHIEN_BAN:` và `"phien_ban":` của `thiet_ke/HOP_DONG_CAU_NOI_IOS.md` (+ dòng nhật ký).
 Đã thử tạm: kiem_tra 139/0 (K12b xanh), KHIOSWEB1 47/0, KHTBIOS 49/0, KHIOSGHIAM 40/0 — không bài nào phải sửa.
 
-## Kết quả kiểm (nhánh viec/KH-IOS-GHIAM từ main a2c1cd7)
-- thu_KHIOSGHIAM: KHONG_TRINH_DUYET=1 40 đạt · 0 hỏng · Chromium 60 đạt · 0 hỏng. Trên gốc a2c1cd7: 7 đạt · 33 hỏng (bang_chung_do.txt).
+## Kết quả kiểm lần đầu (nhánh từ main a2c1cd7 — trước soát vòng 1)
+- (trước soát vòng 1) thu_KHIOSGHIAM: KHONG_TRINH_DUYET=1 40 đạt · 0 hỏng · Chromium 60 đạt · 0 hỏng. Trên gốc a2c1cd7: 7 đạt · 33 hỏng.
 - Chromium bài liên quan: KHIOSWEB1 165/0 · KHNHAC2 72/4 — 4 ca hỏng Y HỆT trên gốc a2c1cd7 (lỗi charset của bài, ghi Phát hiện ở phiếu).
 - Node: KHIOSWEB1 47/0 · KHTBIOS 49/0 · KHNHAC2 38/0 · KHLUU1 22/0 · KHADMIN2 30/0 · KHIOSWEB3/4/5 · KHMAYCHUNG · KHTBWEB · KHTHONGBAO xanh.
 - So ảnh web trước / sau (nháp /tmp, Chromium, 360 / 390 / 430, Kế hoạch + khung nhắc có khối tiếng): 0 điểm ảnh lệch (`so_anh/`).
@@ -27,7 +27,29 @@
 2. Khoá máy chờ tới giờ: thông báo kêu bằng tiếng vừa ghi, 3 lần cách 30 giây.
 3. /admin tắt "tiếng nhắc tự ghi âm TRONG APP IPHONE" → App iPhone không còn nút ghi âm, nhắc về chuông thường; web vẫn ghi âm được.
 
-## Cổng (mốc a2c1cd7)
-- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . a2c1cd7 HEAD viec/KH-IOS-GHIAM`: ✓ CỔNG CHẠY ĐẠT (head 10253a2; miễn A11 hai bài cũ sửa) · `cong.js tinh`: ✓ CỔNG TĨNH ĐẠT
+## Soát độc lập vòng 1 — KHÔNG ĐẠT, đã sửa (rebase lên main e8db606: có KH-CS-2-SAN, KH-NHAN-MON — không xung đột)
+Báo cáo soát:
+1. `src/nhacMay.js` — việc có `tieng` mà tiếng KHÔNG có trên máy (tệp chuyển dữ liệu KH-IOS-WEB-3 mang `kh_kehoach` có `tieng` nhưng không có âm; tiếng đã xoá ở việc khác mà việc B
+   còn trỏ) vẫn ra `lan` nhắc + `am_thanh` tên chuông không tồn tại → iPhone kêu chuông mặc định 3 lần, ăn chỗ trong 60. Phải như web (`chonTiengPhat`).
+2. `TiengNhac.jsx` — "Lưu tiếng" không chống bấm đôi / không trạng thái đang lưu; iPhone v3 chờ tới 20 giây → 2 bản IndexedDB + 2 lần hàm 16; "Ghi lại" trong lúc chờ bị `datPha('nghi')` đè.
+3. Câu `tieng.loiMay` ở `<small role="status">` chưa gắn `data-nd`.
+Nhỏ: `hoiGhiAmMay` chỉ là bí danh của `khungV3`. Thêm câu hỏi chat iPhone: danh sách tiếng để đối soát; chạm thông báo huỷ các lần lặp còn lại.
+Cách sửa:
+1. `src/tiengNhac.js`: tập id `idTrenMay` + `tiengCoTrenMay(id)` (đọc ngay) — cập nhật ở `dsTieng` (đặt lại theo kho), `luuTieng` (thêm khi hàm 16 xong), `xoaTieng` (bỏ), `xoaKhoTieng` (xoá hết).
+   `hoiGhiAmMay()` = khung v3 → nạp tập id (dsTieng) → true (hết là bí danh; App.jsx dùng nó thay `khungV3` để lần đồng bộ sau khi biết khung đã có tập id).
+   `nhacMay.dsNhacMay(…, { coTieng })`: chỉ lặp + `am_thanh` khi `coTieng(id) === true`; thiếu → một nhắc chuông App. `dungKeHoach.dongBoNhac` truyền `tiengLamChuongMay() ? tiengCoTrenMay : null`.
+2. `TiengNhac.jsx`: ref `dangLuu` (chặn lần Lưu hai + chặn Ghi âm / Ghi lại khi đang lưu) + state `luuDang` → Lưu / Ghi lại / Nghe thử `disabled`, nút Lưu đổi chữ mục MỚI **`tieng.dangLuu`** "Đang lưu…".
+3. `bao(khoa, loi, bien)` giữ KHOÁ câu báo; `<small role="status" {...ndDau(tb.khoa)}>` — mọi câu báo của khối (loiMay, khongLuu, daLuu, daXoa, tuChoi, loiGhi, daDay) có `data-nd`.
+Ca thử mới: B7 ×2, C7 ×2, D2 ×2 (Node); E5 data-nd, E10 ×2 (Chromium, khung giữ lời hàm 16 tới khi bài cho xong). Phiếu: nghiệm thu B5 / B6, câu hỏi 8–9.
 
-HEAD ĐÃ KIỂM: cffb113
+## Kết quả kiểm sau soát vòng 1 (nhánh rebase trên e8db606)
+- thu_KHIOSGHIAM: KHONG_TRINH_DUYET=1 46 đạt · 0 hỏng · Chromium 70 đạt · 0 hỏng. Trước khi vá: 33/13 (Node), 53/15 (Chromium); trên gốc e8db606: 8/38.
+- Node: KHNHAC2 38/0 · KHIOSWEB1 47/0 · KHTBIOS 49/0 · KHADMIN2 30/0 · KHLUU1 22/0. Chromium: KHIOSWEB1 165/0 · KHNHAC2 72/4 (4 ca hỏng y hệt trên gốc — Phát hiện).
+- So ảnh web gốc e8db606 ↔ nhánh (360 / 390 / 430, Kế hoạch + khung nhắc có khối tiếng): 0 điểm ảnh lệch (một lần chạy lệch nền lịch SAU tấm bảng ở 430 — y 0–272, ngoài
+  tấm bảng, do cuộn nền; chạy lại 0). Ảnh 390 thay bằng lần so với e8db606.
+- `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du`: 144 đạt · 0 hỏng.
+
+## Cổng (mốc e8db606)
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . e8db606 HEAD viec/KH-IOS-GHIAM`: (đang chạy)
+
+HEAD ĐÃ KIỂM: f6dbd97
