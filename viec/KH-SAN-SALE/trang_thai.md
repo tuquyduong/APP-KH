@@ -37,4 +37,5 @@
 - Kiểm lại: thu_KHSANSALE không trình duyệt 20/0 · Chromium 57/0; `--day-du` 147 đạt · 0 hỏng.
 ## Cổng
 - `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du`: 147 đạt · 0 hỏng (sau soát vòng 1).
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . f5970b0 HEAD viec/KH-SAN-SALE` (HEAD 6127a23): ✓ CỔNG CHẠY ĐẠT (không xin miễn A11); `cong.js tinh`: ✓ CỔNG TĨNH ĐẠT.
 HEAD ĐÃ KIỂM: 43d5ecd
