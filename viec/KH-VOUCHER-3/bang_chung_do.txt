@@ -1,5 +1,5 @@
 Gốc: main 43637f0 (rebase; trước đó 3b45ee7, lần đầu e4e3c47). Bài của nhánh chép vào bản gốc (git checkout --detach 43637f0), chạy KHONG_TRINH_DUYET=1.
-thu_KHVOUCHER3.js trên gốc 43637f0: 2 đạt · 17 hỏng (bản 19 ca; bản 13 ca trên 3b45ee7: 2 · 11) (chỉ A1 "POS cũ → null" và A6 hợp đồng xanh — hàm / màn chưa có) · Chromium 18 đạt · 25 hỏng
+thu_KHVOUCHER3.js trên gốc 43637f0: 3 đạt · 16 hỏng (bản 19 ca — xanh: A1 "POS cũ → null", A6 hợp đồng, A7 "chưa bỏ lần nào → tự chọn như KH-VC-2"; bản 13 ca trên 3b45ee7: 2 · 11, Chromium 18 · 25)
 thu_KHVOUCHER3.js trên nhánh: 19 đạt · 0 hỏng · Chromium 61 đạt · 0 hỏng (vòng soát 1; lần đầu 13 / 44)
   Đối chứng vòng soát 1 (Chromium, gỡ riêng chỗ vá ô mã ở GioHang + dsChuaDung): 57 đạt · 4 hỏng (A3, A5, B5 ×2)
 thu_KHSUA2.js trên gốc 43637f0 (bản bài đã sửa): 54 đạt · 1 hỏng (B15 nguồn chưa có `khongDung`) · trên nhánh 55 đạt · 0 hỏng · Chromium 93 đạt · 0 hỏng
