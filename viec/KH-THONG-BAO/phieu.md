@@ -7,6 +7,9 @@
 Khách chọn riêng "Đơn hàng" và "Ưu đãi & tin mới" ở Tài khoản; quán gửi tin ưu đãi chỉ tới máy đã đồng ý (Apple 4.5.4). Hộp tin 🔔 ở Trang chủ cho mọi khách
 (chưa đăng nhập: tin chung) — xem lại tin 30 ngày, chạm tin mở đúng việc; chạm tin đẩy (Web Push / APNs) cũng mở đúng việc. Bước 3–4 (mã săn sale `GET /ma-san-sale`,
 Giờ vàng tự gửi) CHƯA có hợp đồng → KHÔNG làm.
+Hợp đồng TẠM: "Ghi chú v48 — tin ưu đãi & tin quán, hộp tin, hai công tắc" trên nhánh POS `viec/THONG-BAO-KM-1` (d0ecf865, số chốt v49) — chép ở
+`thiet_ke/trao_doi/THONG_BAO_POS_GUI_APPKH_11122026.md`. Ba cửa mới chưa có ở bản chép hợp đồng của App (v47) → ghi vào `DA_HEN_POS` của `kiem_tra_truoc_khi_giao.js`
+(K8; chat gỡ khi chép hợp đồng chốt).
 
 ## Nghiệm thu
 - A1 Tài khoản có hai dòng công tắc "Đơn hàng" / "Ưu đãi & tin mới" (chỉ khi quán bật ở POS). Bật / tắt dòng nào → `POST /thiet-bi { …, cho_phep: { don_hang, uu_dai }, nen_tang }`
@@ -17,7 +20,7 @@ Giờ vàng tự gửi) CHƯA có hợp đồng → KHÔNG làm.
 - A3 Trang chủ có chuông 🔔 (nút `.icon-btn` của demo) + số chưa đọc (≤ "9+"); chạm → `/thongbao`: tin 30 ngày, mới trước, tin hết hạn mờ, chấm "chưa đọc".
   Chưa đăng nhập: `GET /thong-bao/chung` (không token); đã đăng nhập: `GET /thong-bao`. 404 (quán tắt) → ẩn chuông, `/thongbao` về Trang chủ.
 - A4 "Đã đọc" lưu TRÊN MÁY (khoá mới trong danh sách xoá của `src/luuMay.js`). Chạm tin → mở theo `mo` (`trang_chu` · `menu` · `vi` · `uu_dai` · `gio_vang` ·
-  `mon:<mã>` · `ct:<mã>` · `don:<ma_don>`; `mo` lạ / mã sai dạng → Trang chủ) + `POST /thong-bao/:id/cham { tu: "hop" }` không token, mỗi máy một lần / tin; tin `d…` không gọi.
+  `mon:<mã>` · `ct:<mã>` · `don:<ma_don>`; `mo` lạ / mã sai dạng → Trang chủ) + `POST /thong-bao/:id/cham { nen_tang, tu: "hop" }` không token, mỗi máy một lần / tin; tin `d…` không gọi.
 - A5 Chạm tin đẩy có `mo` → mở đúng chỗ + `/cham` với `tu: "day"`: web (sw.js) và App iPhone (hàm 10 của cầu nối — KHÔNG thêm hàm mới). Tin cũ `don_san_sang` vẫn mở đơn.
 - A6 Mọi chữ mới có khoá danh mục + `data-nd`, sửa được ở /admin; mục mới tới được ở /admin: Đi tới màn → Chữ của màn này / Tìm chữ (manNhom).
 - K5: một công tắc "Đơn hàng" chạy như KH-TB-WEB / KH-TB-IOS (thẻ mời ở Theo dõi đơn, Mở Cài đặt, đường APNs); bài KHTBWEB, KHTBIOS, KHMAYCHUNG, KHUI4, KHADMIN2 xanh.
@@ -35,6 +38,7 @@ Giờ vàng tự gửi) CHƯA có hợp đồng → KHÔNG làm.
 - cong_cu/thu_KHUI4.js
 - cong_cu/thu_*.js
 - cong_cu/no_chu_cung.txt
+- kiem_tra_truoc_khi_giao.js
 - viec/KH-THU-TONG-1/pos_gia.js
 - thiet_ke/trao_doi/THONG_BAO_POS_GUI_APPKH_11122026.md
 - thiet_ke/HOP_DONG_CAU_NOI_IOS.md
