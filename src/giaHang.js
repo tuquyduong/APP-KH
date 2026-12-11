@@ -50,15 +50,25 @@ export function tenTheoCo(mon, co) {
   return c ? nd('gio.co.ten', { ten, co: String(c.ten_ngan || '').trim() || c.ten }) : ten;
 }
 
+/** Món đang trong Giờ vàng theo POS v54: có `uu_dai` mà không đợt (`dot` null) — hoặc `/gio-vang` báo đang chạy cho món (`dangGv`, cả POS cũ chưa có `uu_dai`). */
+export const laGioVangMon = (mon, dangGv = false) => !!dangGv || (!!mon && !!mon.uu_dai && !mon.dot);
+
 /**
- * Giá MỘT ly cho khách (chỉ để hiện — tổng thật do POS báo): cỡ Thường / không cỡ → giá ưu đãi của khách (uuDaiChoKhach) nếu có, không thì bảng `gia_hang`;
- * cỡ khác → bảng `co[].gia_hang` của cỡ đó (POS đã gồm đợt), không có dòng hạng → `co[].gia`. Cỡ không còn → null (ẩn).
- * Hợp đồng chưa có giá cỡ SAU đợt cho khách không hạng (`co[]` không có `gia_dot`) — App không tự nhân % (Câu hỏi KH-DOT-CO).
+ * Giá MỘT ly cho khách (chỉ để hiện — tổng thật do POS báo); null = App KHÔNG có số đúng → ẩn số, không đoán. Luôn theo hạng khách (`uu_dai.hang[]` đã gồm luật chọn với Giờ vàng — v54).
+ * - Cỡ Thường / không cỡ: ưu đãi của khách (uuDaiChoKhach); không ưu đãi: Giờ vàng đang chạy (POS cũ, `dangGv`) → giá gốc (luật D5 cũ); còn lại bảng `gia_hang`.
+ * - Cỡ khác: Giờ vàng (dangGv / uu_dai không đợt) → null (hợp đồng chưa có giá cỡ trong Giờ vàng); có đợt → chỉ dòng `co[].gia_hang` của hạng khách (POS đã gồm đợt),
+ *   khách không hạng / không dòng → null (`co[]` chưa có giá sau đợt — Câu hỏi 2 thư POS 12.12); không khuyến mãi → bảng `co[].gia_hang` / `co[].gia`. Cỡ không còn → null.
  */
-export function giaMotLy(mon, hangToi, co) {
-  if (co && co !== CO_THUONG) { const c = timCo(mon, co); return c ? giaChoKhach(c, hangToi) : null; }
+export function giaMotLy(mon, hangToi, co, dangGv = false) {
+  if (co && co !== CO_THUONG) {
+    const c = timCo(mon, co);
+    if (!c || laGioVangMon(mon, dangGv)) return null;
+    if (!mon.dot && !mon.uu_dai) return giaChoKhach(c, hangToi);
+    const dong = hangToi && Array.isArray(c.gia_hang) ? c.gia_hang.find((d) => d && d.hang_id === hangToi.id) : null;
+    return dong && laSo(dong.gia) ? dong.gia : null;
+  }
   const u = uuDaiChoKhach(mon, hangToi);
-  return u ? u.gia : giaChoKhach(mon, hangToi);
+  return u ? u.gia : giaChoKhach(mon, dangGv ? null : hangToi);
 }
 
 /**

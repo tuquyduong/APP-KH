@@ -382,7 +382,7 @@ export default function App() {
     const { them, boQua } = monDatLai(r.don, ds);
     const boChu = boQua ? nd('app.boQua', { so: boQua }) : '';
     if (!them.length) { datThongBao(boChu || nd('app.donRong')); return; }
-    doiGio(them.reduce((g, d) => themMon(g, d.ma, d.so_luong, d.ghi_chu, d.topping, d.co), gio));
+    doiGio(them.reduce((g, d) => themMon(g, d.ma, d.so_luong, d.ghi_chu, d.topping), gio));
     vaoGio(`${nd('app.daThemNhieu', { so: demMon(them) })}${boChu ? ' · ' + boChu : ''}`);
   }, (e) => datThongBao(e.message)));
   const xongDatDon = (don) => { datChonVc(CHON_RONG) /* đơn sau tự chọn voucher lại từ đầu (KH-VOUCHER-3 soát vòng 2) */; lamMoi([cuaToi, cuaDon, cuaDiem, cuaVoucher]); di(taoDuongDan('theodoi', { ma: don.ma })); };

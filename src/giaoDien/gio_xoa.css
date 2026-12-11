@@ -5,3 +5,5 @@
 .cart-item .cart-xoa:active{background:var(--cream);}
 .toast.co-nut{pointer-events:auto;}
 .toast.co-nut button{background:transparent; border:none; color:#fff; font:inherit; font-weight:700; text-decoration:underline; padding:0 0 0 4px; cursor:pointer;}
+/* KH-DOT-CO — dòng có cỡ quán không còn bán: mờ như món hết (.prod-card.het .55), giữ rõ nút ✕ và "Chọn lại cỡ" để khách tự xử lý */
+.cart-item.co-het .cart-thumb, .cart-item.co-het .cart-name, .cart-item.co-het .qty-ctrl{opacity:.55;}

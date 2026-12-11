@@ -82,8 +82,8 @@ function ThongBaoXoa({ daXoa, hoanTac, het }) {
 function DongGio({ dong, i, gio, ds, doi, monLoi, xoa, chonLaiCo }) {
   const { tt, maGv, hangToi } = dungGia();
   const { mon, topHet, monHet: het, coHet } = trangThaiDong(dong, ds);
-  const dangGv = !!mon && !!tt && tt.pha === 'dang' && maGv.has(mon.ma); // như Menu: món đang Giờ vàng hiện giá gốc, không giá hạng
-  const gia = mon && !coHet ? giaHinhDung(mon, dangGv ? null : hangToi, dong.so_luong, dong.topping, hangTopCua(tt, maGv, hangToi), dong.co) : null;
+  const dangGv = !!mon && !!tt && tt.pha === 'dang' && maGv.has(mon.ma); // /gio-vang đang chạy cho món — giá theo giaMotLy (uu_dai v54 của khách; POS cũ: giá gốc)
+  const gia = mon && !coHet ? giaHinhDung(mon, hangToi, dong.so_luong, dong.topping, hangTopCua(tt, maGv, hangToi), dong.co, dangGv) : null; // null (cỡ ≠ Thường trong Giờ vàng / đợt mà POS không có số đúng) → ẩn
   const coMenu = ds.length > 0; // chưa có menu (đang tải / POS đòi đăng nhập) → chưa biết món còn bán không: không cảnh báo, không giá
   const tops = toppingCua(mon);
   const tenTop = (t) => (tops.find((x) => x.ma === t.ma) || {}).ten;
@@ -93,7 +93,7 @@ function DongGio({ dong, i, gio, ds, doi, monLoi, xoa, chonLaiCo }) {
   const monHet = coMenu && het; // lời cảnh báo của MÓN theo chính món (trangThaiDong.monHet) — topping hết / mất không làm món "Hết hàng"
   const canhBao = loiPos || (monHet ? (mon ? nd('gio.hetHang') : nd('gio.khongCon')) : ''); // loiPos: POS vừa báo HET_HANG / MON_KHONG_BAN cho mã món này
   return (
-    <div className="cart-item">
+    <div className={`cart-item${coMenu && !het && coHet ? ' co-het' : ''}`}>
       <button type="button" className="cart-xoa" aria-label={nd('gio.xoaAria')} {...ndDau('gio.xoaAria')} onClick={() => xoa(i)}><Ico ten="close" s={14} /></button>
       <div className="cart-thumb" style={mon ? { background: bieuTuongMon(mon).bg } : undefined}>{mon ? <AnhMon mon={mon} s={40} phu /> : <Ico ten="package" s={28} />}</div>
       <div className="cart-info">
@@ -154,8 +154,9 @@ export default function GioHang({ gio, ds, doi, dangNhap, maGiam, datMaGiam, tie
   const [daXoa, datDaXoa] = useState(null); // { dong, vitri, ten } của món vừa xoá — để Hoàn tác
   const coMenu = ds.length > 0;
   const tenDong = (d) => { const m = trangThaiDong(d, ds).mon; return m ? tenTheoCo(m, d.co) : nd('gio.monChung'); };
-  // v55 cỡ không còn bán: khách tự chọn lại — bỏ dòng cũ (Hoàn tác được như nút ✕) rồi mở Trang món; App KHÔNG tự đổi sang cỡ khác.
-  const chonLaiCo = (i) => { const m = trangThaiDong(gio[i], ds).mon; xoaMon(i); if (m) chonMon(m); };
+  // v55 cỡ không còn bán: "Chọn lại cỡ" CHỈ mở Trang món của món đó — dòng cũ GIỮ nguyên trong giỏ (mờ + cảnh báo, giữ số lượng / topping / ghi chú), khách tự xoá bằng ✕;
+  // nút đi tiếp khoá tới khi dòng đó được xoá (trangThaiDong.coHet). App KHÔNG tự đổi sang cỡ khác, không tự xoá.
+  const chonLaiCo = (i) => { const m = trangThaiDong(gio[i], ds).mon; if (m) chonMon(m); };
   // Topping quán không còn bán (mã không còn trong topping của món): bỏ khỏi giỏ một lần khi có menu, kèm chữ nhắc (C4).
   const [daBoTop, datDaBoTop] = useState(false);
   useEffect(() => {

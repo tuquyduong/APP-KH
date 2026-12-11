@@ -9,7 +9,6 @@ import { nd } from './noiDung/nd.js';
 import { laThe, laNap, laQua, coDoUong } from './gio.js';
 import { toppingCua } from './menuLoc.js';
 import { buocGiao, docGiao } from './giaoHang.js';
-import { coConBan, CO_THUONG } from './giaHang.js';
 
 const canMo = (f) => (...a) => (DAT_ONLINE ? f(...a) : Promise.reject(Object.assign(new Error(nd('loi.CHUA_MO')), { code: 'CHUA_MO' })));
 
@@ -138,8 +137,7 @@ export function docDon(r) {
   const d = r && r.don;
   if (!d || !chu(d.ma)) return null;
   const huy = d.tien_trinh === 'da_huy';
-  const mon = (Array.isArray(d.mon) ? d.mon : []).map((m) => ({ ma: chu(m.ma), ten: chu(m.ten), so_luong: m.so_luong, thanh_tien: m.thanh_tien, ghi_chu: chu(m.ghi_chu), loai: chu(m.loai), topping: toppingDong(m),
-    ...(chu(m.co) ? { co: chu(m.co) } : {}) })); // `co`: hợp đồng v55 CHƯA ghi ở GET /don/:ma (Câu hỏi KH-DOT-CO) — POS trả thì "Đặt lại" giữ cỡ
+  const mon = (Array.isArray(d.mon) ? d.mon : []).map((m) => ({ ma: chu(m.ma), ten: chu(m.ten), so_luong: m.so_luong, thanh_tien: m.thanh_tien, ghi_chu: chu(m.ghi_chu), loai: chu(m.loai), topping: toppingDong(m) }));
   return {
     ma: String(d.ma), soHd: chu(d.so_hd) || null, cauTienVe: cauTienVe(d), ngay: chu(d.ngay), tong: so(d.tong) ? d.tong : null, tienTrinh: chu(d.tien_trinh), qr: docQR(d.qr),
     thanhToan: d.thanh_toan == null ? null : d.thanh_toan, tienVeChoDoiSoat: d.tien_ve_cho_doi_soat === true, mon,
@@ -397,7 +395,7 @@ export const xongChua = (tt) => KET_THUC.includes(tt);
 /**
  * "Đặt lại" một đơn cũ: món có `ma` còn trong menu → dòng giỏ (kèm topping của dòng còn trong toppingCua của món hôm nay — topping không còn bỏ, ly vẫn thêm);
  * món còn lại đếm `boQua`. Dòng thẻ hạng (v13) / dòng nạp (v17) không đặt lại, không đếm là "không còn bán".
- * Cỡ (v55): dòng có `co` (POS trả) → giữ cỡ khi món còn bán cỡ đó; cỡ không còn → đếm `boQua` (KHÔNG đổi sang cỡ khác). Không `co` → cỡ Thường.
+ * Cỡ (v55): GET /don/:ma CHƯA có mã cỡ của dòng (hợp đồng v55 chỉ đổi tên "Trà (L)" — Câu hỏi 1 thư POS 12.12) → dòng đặt lại là cỡ Thường; App không suy cỡ từ tên.
  */
 export function monDatLai(don, ds) {
   const them = [];
@@ -405,8 +403,7 @@ export function monDatLai(don, ds) {
   ((don && don.mon) || []).forEach((m) => {
     const mon = m.ma ? (ds || []).find((x) => x.ma === m.ma) : null;
     const topping = toppingDong(m).filter((t) => toppingCua(mon).some((x) => x.ma === t.ma)).map((t) => ({ ma: t.ma, so_phan: t.so_phan }));
-    const co = chu(m.co) && chu(m.co) !== CO_THUONG ? chu(m.co) : '';
-    if (mon && coConBan(mon, co) && Number.isInteger(m.so_luong) && m.so_luong > 0) them.push({ ma: m.ma, so_luong: m.so_luong, ghi_chu: chu(m.ghi_chu), ...(topping.length ? { topping } : {}), ...(co ? { co } : {}) });
+    if (mon && Number.isInteger(m.so_luong) && m.so_luong > 0) them.push({ ma: m.ma, so_luong: m.so_luong, ghi_chu: chu(m.ghi_chu), ...(topping.length ? { topping } : {}) });
     else if (!['the', 'nap', 'gift'].includes(m.loai)) boQua++;
   });
   return { them, boQua };

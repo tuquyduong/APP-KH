@@ -156,12 +156,12 @@ export function trangThaiDong(dong, ds, dsHang, dsGoi, dsQua) {
 export const duocThanhToan = (gio, ds, dsHang, dsGoi, dsQua) => gio.length > 0 && gio.every((d) => trangThaiDong(d, ds, dsHang, dsGoi, dsQua).conBan);
 
 /**
- * Giá CHỈ để khách hình dung: (giá một ly của cỡ `co` tra bảng POS như Menu — giaMotLy + Σ giá topping theo hạng / đợt × so_phan) × số lượng. Không phải số → null (ẩn). Tổng thật do POS báo.
+ * Giá CHỈ để khách hình dung: (giá một ly của cỡ `co` tra bảng POS như Menu — giaMotLy, luôn theo hạng khách; `dangGv` = /gio-vang đang chạy cho món + Σ giá topping theo hạng / đợt × so_phan) × số lượng. Không phải số → null (ẩn). Tổng thật do POS báo.
  * `hangTop(ma)` = hạng dùng cho từng topping (mặc định hạng khách; topping trong Giờ vàng đang chạy → null — hangTopCua).
  */
-export function giaHinhDung(mon, hangToi, soLuong, topping = [], hangTop = () => hangToi, co = '') {
+export function giaHinhDung(mon, hangToi, soLuong, topping = [], hangTop = () => hangToi, co = '', dangGv = false) {
   const so = (n) => typeof n === 'number' && Number.isFinite(n);
-  const g = giaMotLy(mon, hangToi, sachCo(co)); // v54: giá ưu đãi của khách (cỡ Thường); v55: giá của cỡ đã chọn
+  const g = giaMotLy(mon, hangToi, sachCo(co), dangGv); // v54: giá ưu đãi của khách (cỡ Thường); v55: giá của cỡ đã chọn — null (không có số đúng) → ẩn
   if (!so(g)) return null;
   const tops = toppingCua(mon);
   const them = (topping || []).reduce((s, t) => { const x = tops.find((y) => y.ma === t.ma); const gt = x && giaToppingChoKhach(x, hangTop(x.ma)); return s + (so(gt) ? gt * t.so_phan : 0); }, 0);

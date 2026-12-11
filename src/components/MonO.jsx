@@ -70,8 +70,8 @@ export default function MonO({ mon, chon, moTa = false, nhanAnh = false }) {
   const gia = dinhDangGia(mon.gia);
   const gv = tt && maGv.has(mon.ma) ? tt : null;
   const dangGv = !!gv && gv.pha === 'dang';
-  const uu = uuDaiChoKhach(mon, dangGv ? null : hangToi); // v54: đợt / Giờ vàng đang chạy → giá gốc gạch + giá của khách + nhãn −% (demo prodCard p.flash)
-  const bac = dangGv || uu ? null : bacThang(dsHang, mon, hangToi); // D5: món đang Giờ vàng không hiện giá hạng
+  const uu = uuDaiChoKhach(mon, hangToi); // v54: đợt / Giờ vàng đang chạy → giá gốc gạch + giá của KHÁCH (uu_dai.hang[] đã gồm luật chọn với Giờ vàng) + nhãn −% (demo prodCard p.flash)
+  const bac = dangGv || uu ? null : bacThang(dsHang, mon, hangToi); // POS cũ (không uu_dai) đang Giờ vàng: không bậc giá hạng (luật D5 cũ)
   return (
     <div className={`prod-card${het ? ' het' : ''}`} role="button" tabIndex={0} onClick={() => chon(mon)} onKeyDown={(e) => { if (e.key === 'Enter') chon(mon); }}>
       <div className="prod-img" style={{ background: bieuTuongMon(mon).bg }}>
@@ -93,7 +93,7 @@ export default function MonO({ mon, chon, moTa = false, nhanAnh = false }) {
       {xem && (
         <span onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>{/* lớp phủ vẽ qua portal: chặn sự kiện React nổi lên thẻ món (không chuyển màn khi bấm ✕) */}<LopPhuVideo key={mon.ma} ma={maVideo} lap ten={nd('video.gioiThieu', { ten: mon.ten })} tieuDe={mon.ten} khoaTieuDe="menu.mon" nut="video.datMon"
           dong={() => datXem(false)} bamNut={() => { datXem(false); chon(mon); }}
-          phu={(() => { const g = giaHinhDung(mon, dangGv ? null : hangToi, 1, [], hangTopCua(tt, maGv, hangToi)); return g !== null && <span {...ndDau('video.gia')}>{dinhDangGia(g)}</span>; })()} /></span>
+          phu={(() => { const g = giaHinhDung(mon, hangToi, 1, [], hangTopCua(tt, maGv, hangToi), '', dangGv); return g !== null && <span {...ndDau('video.gia')}>{dinhDangGia(g)}</span>; })()} /></span>
       )}
     </div>
   );

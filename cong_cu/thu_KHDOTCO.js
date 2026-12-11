@@ -57,8 +57,15 @@ const VANG = { id: 2, ten: 'Vàng' }, BAC = { id: 1, ten: 'Bạc' };
 
   // C — cỡ ly trong giỏ (v55)
   k('B1 coCua: mảng ≥ 2 cỡ hợp lệ → mảng; null / 1 cỡ / thiếu → null', thu(() => GH.coCua(TLB).length === 2 && GH.coCua(CFM) === null && GH.coCua({ co: [CO_TLB[0]] }) === null && GH.coCua({}) === null));
-  k('B1 giaMotLy: Thường có đợt → giá ưu đãi của khách; Lớn hạng Vàng → co[].gia_hang 32400; Lớn vãng lai → co[].gia 45000; cỡ lạ → null',
-    J(thu(() => [GH.giaMotLy(TLB, null, ''), GH.giaMotLy(TLB, VANG, ''), GH.giaMotLy(TLB, VANG, 'lon'), GH.giaMotLy(TLB, null, 'lon'), GH.giaMotLy(TLB, null, 'xl')])) === J([28000, 25200, 32400, 45000, null]));
+  const TLBD = { ...TLB, dot: { ten: 'Khai trương', pt: 20, cong_hang: true } }; // TLB có đợt (dot khác null)
+  const TPNG = { ...TPN, dot: null, uu_dai: { gia: 27300, pt: 30, hang: [{ hang_id: 2, gia: 26000, pt: 33 }] } }; // TPN đang Giờ vàng (uu_dai không đợt)
+  k('B1 giaMotLy: Thường có đợt → giá ưu đãi của khách; Lớn hạng Vàng (đợt) → co[].gia_hang 32400 (POS đã gồm đợt); cỡ lạ → null',
+    J(thu(() => [GH.giaMotLy(TLBD, null, ''), GH.giaMotLy(TLBD, VANG, ''), GH.giaMotLy(TLBD, VANG, 'lon'), GH.giaMotLy(TLBD, null, 'xl')])) === J([28000, 25200, 32400, null]));
+  k('B5 giaMotLy KHÔNG hiện số sai: Lớn + đợt + khách không hạng → null (co[] chưa có giá sau đợt); Lớn + Giờ vàng (uu_dai không đợt, hoặc /gio-vang đang chạy) → null kể cả có hạng',
+    J(thu(() => [GH.giaMotLy(TLBD, null, 'lon'), GH.giaMotLy(TLBD, BAC, 'lon'), GH.giaMotLy(TPNG, VANG, 'lon'), GH.giaMotLy(TPN, VANG, 'lon', true)])) === J([null, null, null, null]));
+  k('B5 Lớn không khuyến mãi → bảng cỡ: vãng lai co[].gia 49000, hạng Vàng 44100', J(thu(() => [GH.giaMotLy(TPN, null, 'lon'), GH.giaMotLy(TPN, VANG, 'lon')])) === J([49000, 44100]));
+  k('B5 Giờ vàng: giá Thường theo HẠNG khách trong uu_dai.hang[] (26000 Vàng, 27300 vãng lai) — không bỏ hạng (luật D5 cũ chỉ còn cho POS cũ chưa có uu_dai)',
+    J(thu(() => [GH.giaMotLy(TPNG, VANG, '', true), GH.giaMotLy(TPNG, null, '', true), GH.giaMotLy(TPN, VANG, '', true), GH.laGioVangMon(TPNG), GH.laGioVangMon(TLBD)])) === J([26000, 27300, 39000, true, false]));
   let gio = thu(() => G.themMon([], 'TLB', 1, '', [], ''));
   gio = thu(() => G.themMon(gio, 'TLB', 2, '', [], 'lon'));
   gio = thu(() => G.themMon(gio, 'TLB', 1, '', [], 'thuong'));
@@ -69,6 +76,7 @@ const VANG = { id: 2, ten: 'Vàng' }, BAC = { id: 1, ten: 'Bạc' };
   k('B2 lưu / đọc giỏ giữ co; co sai (số, quá 20 ký tự) bỏ → Thường', thu(() => G.ghiGio([...gio, { ma: 'CFM', so_luong: 1, ghi_chu: '', co: 5 }, { ma: 'NEC', so_luong: 1, ghi_chu: '', co: 'x'.repeat(21) }], k1)
     && J(G.docGio(k1)) === J([...gio, { ma: 'CFM', so_luong: 1, ghi_chu: '' }, { ma: 'NEC', so_luong: 1, ghi_chu: '' }])), k1.d);
   k('K5 giỏ cũ trên máy (không co) đọc y nguyên = cỡ Thường', J(thu(() => G.docGio(kho('[{"ma":"TLB","so_luong":2,"ghi_chu":"","topping":[{"ma":"TCH","so_phan":1}]}]')))) === J([{ ma: 'TLB', so_luong: 2, ghi_chu: '', topping: [{ ma: 'TCH', so_phan: 1 }] }]));
+  k('B2 boToppingKhongCon giữ cỡ khi bỏ topping quán không còn bán', J(thu(() => G.boToppingKhongCon([{ ma: 'TLB', so_luong: 1, ghi_chu: '', topping: [{ ma: 'BO', so_phan: 1 }], co: 'lon' }], [TLB]).gio)) === J([{ ma: 'TLB', so_luong: 1, ghi_chu: '', co: 'lon' }]));
   k('B2 chenDong / boTopping / boDongDaGui giữ đúng cỡ', thu(() => {
     const g1 = G.chenDong([gio[0]], gio[1], 1);
     const g2 = G.boTopping([{ ma: 'TLB', so_luong: 1, ghi_chu: '', topping: [{ ma: 'TCH', so_phan: 1 }], co: 'lon' }], 0, 'TCH');
@@ -79,8 +87,9 @@ const VANG = { id: 2, ten: 'Vàng' }, BAC = { id: 1, ten: 'Bạc' };
   const anL = { ...TLB, co: null };
   k('B4 trangThaiDong: cỡ Lớn khi quán ẩn cỡ (co null / thiếu mã) → coHet, không bán; dòng Thường vẫn bán; cỡ còn → bán',
     tt(gio[1], [anL]).coHet === true && tt(gio[1], [anL]).conBan === false && tt(gio[0], [anL]).conBan === true && tt(gio[1], [TLB]).conBan === true && tt(gio[1], [TLB]).coHet === false, J([tt(gio[1], [anL]), tt(gio[0], [anL])]));
-  k('B1 giaHinhDung theo cỡ: Lớn ×2 + Trân châu (vãng lai, trong đợt 4000) = 98000; Thường ×1 vãng lai = 28000',
-    thu(() => G.giaHinhDung(TLB, null, 2, [{ ma: 'TCH', so_phan: 1 }], () => null, 'lon')) === 98000 && thu(() => G.giaHinhDung(TLB, null, 1, [], () => null, '')) === 28000);
+  k('B1 giaHinhDung theo cỡ: Lớn ×2 + Trân châu (hạng Vàng, đợt) = (32400 + 3600) × 2 = 72000; Thường ×1 vãng lai = 28000; Lớn vãng lai có đợt → null (ẩn, không số sai)',
+    thu(() => G.giaHinhDung(TLBD, VANG, 2, [{ ma: 'TCH', so_phan: 1 }], () => VANG, 'lon')) === 72000 && thu(() => G.giaHinhDung(TLBD, null, 1, [], () => null, '')) === 28000
+    && thu(() => G.giaHinhDung(TLBD, null, 1, [], () => null, 'lon')) === null);
 
   // D — thân gửi POS (đụng tiền)
   const than = thu(() => D.thanBaoGia(gio));
@@ -95,9 +104,9 @@ const VANG = { id: 2, ten: 'Vàng' }, BAC = { id: 1, ten: 'Bạc' };
   k('B2 docBaoGia đọc dong[].co (null với món một cỡ / POS cũ)', J(bg.dong.map((d) => d.co)) === J(['thuong', 'lon', null]), J(bg.dong));
   k('A4 giam[] loai "dot" giữ tên đợt, xếp ĐẦU các dòng giảm', J(bg.giam) === J([{ loai: 'dot', soTien: 16000, ten: 'Khai trương' }, { loai: 'hang', soTien: 5000 }]), J(bg.giam));
   k('A4 tenGiam dot → "Ưu đãi Khai trương"; thiếu tên → "Ưu đãi đợt giảm giá"', thu(() => D.tenGiam({ loai: 'dot', ten: 'Khai trương' })) === 'Ưu đãi Khai trương' && thu(() => D.tenGiam({ loai: 'dot' })) === 'Ưu đãi đợt giảm giá');
-  k('B3 "Đặt lại": giữ cỡ khi POS trả mon[].co và cỡ còn bán; cỡ không còn → đếm không còn bán (KHÔNG đổi sang cỡ khác); không co → Thường',
-    J(thu(() => D.monDatLai({ mon: [{ ma: 'TLB', so_luong: 1, co: 'lon' }, { ma: 'TLB', so_luong: 1, co: 'xl' }, { ma: 'TLB', so_luong: 1 }] }, [TLB]))) === J({ them: [{ ma: 'TLB', so_luong: 1, ghi_chu: '', co: 'lon' }, { ma: 'TLB', so_luong: 1, ghi_chu: '' }], boQua: 1 }));
-  k('B3 docDon giữ mon[].co khi POS trả', thu(() => D.docDon({ don: { ma: 'A1', mon: [{ ma: 'TLB', ten: 'Trà (L)', so_luong: 1, co: 'lon' }] } }).mon[0].co) === 'lon');
+  k('B3 "Đặt lại" = cỡ Thường (GET /don/:ma CHƯA có mã cỡ trong hợp đồng — không đoán, không đọc trường lạ, không suy từ tên "(L)")',
+    J(thu(() => D.monDatLai({ mon: [{ ma: 'TLB', ten: 'Trà Lục Bảo (L)', so_luong: 1, co: 'lon' }, { ma: 'TLB', so_luong: 2 }] }, [TLB]))) === J({ them: [{ ma: 'TLB', so_luong: 1, ghi_chu: '' }, { ma: 'TLB', so_luong: 2, ghi_chu: '' }], boQua: 0 })
+    && !('co' in thu(() => D.docDon({ don: { ma: 'A1', mon: [{ ma: 'TLB', ten: 'Trà (L)', so_luong: 1, co: 'lon' }] } }).mon[0])));
   k('B2 tên dòng có cỡ: "Trà Lục Bảo (L)"; Thường → tên món; cỡ không còn → tên món (không hiện mã máy — dòng có cảnh báo)', J(thu(() => [GH.tenTheoCo(TLB, 'lon'), GH.tenTheoCo(TLB, ''), GH.tenTheoCo(anL, 'lon')])) === J(['Trà Lục Bảo (L)', 'Trà Lục Bảo', 'Trà Lục Bảo']));
   k('A4 tờ hoá đơn: dòng uu_dai_dot vào nhóm tiền, vẽ màu giảm', thu(() => HD.nhomHoaDon('uu_dai_dot') === 'tien' && HD.laDongGiam('uu_dai_dot') === true));
 
@@ -109,6 +118,8 @@ const VANG = { id: 2, ten: 'Vàng' }, BAC = { id: 1, ten: 'Bạc' };
   k('C1 khối hàng cỡ có công tắc hien.mon.co (battat, mặc định bật)', DM['hien.mon.co'] && DM['hien.mon.co'].loai === 'battat' && DM['hien.mon.co'].macDinh === true);
   k('C1 phần POS là mục KHOÁ có chỉ đường: mon.co "POS › Cài đặt › Cỡ ly", mon.dot "POS › Quản lý › Khuyến mãi › Đợt giảm giá"',
     DM['mon.co'] && DM['mon.co'].khoaBoi === 'pos' && DM['mon.co'].chiDuong === 'POS › Cài đặt › Cỡ ly' && DM['mon.dot'] && DM['mon.dot'].khoaBoi === 'pos' && DM['mon.dot'].chiDuong === 'POS › Quản lý › Khuyến mãi › Đợt giảm giá');
+  k('C1 home.deal.so (thứ tự tab Ưu đãi) chỉ đường theo luật 22:10: khoá POS › Đợt giảm giá + Giờ vàng, không còn "giá hạng thấp nhất"', DM['home.deal.so'] && DM['home.deal.so'].khoaBoi === 'pos'
+    && /Đợt giảm giá/.test(DM['home.deal.so'].chiDuong) && /Giờ vàng/.test(DM['home.deal.so'].chiDuong) && !/hạng giá thấp nhất/.test(DM['home.deal.so'].chiDuong + DM['home.deal.so'].ten), J(DM['home.deal.so']));
   k('C1 mục mới tới được ở /admin › Chữ của màn này (Trang món / Giỏ / Thanh toán / Trang chủ)', [['mon', 'mon.co.t'], ['mon', 'mon.co'], ['mon', 'mon.dot'], ['mon', 'mon.dot.nhan'], ['giohang', 'gio.co.lai'], ['giohang', 'giam.dot'], ['thanhtoan', 'tt.coHet'], ['trangchu', 'mon.dot']]
     .every(([t, x]) => DM[x] && MN.nhomCuaTrang(t).includes(DM[x].man)));
   k('C1 kiemDanhMuc sạch', J(thu(() => ND.kiemDanhMuc(IDX.DANH_MUC))) === '[]', J(thu(() => ND.kiemDanhMuc(IDX.DANH_MUC))).slice(0, 200));
@@ -144,9 +155,9 @@ async function trinhDuyet(pw) {
   if (luu) fs.mkdirSync(luu, { recursive: true });
   const anh = async (t, ten) => { if (luu) await t.screenshot({ path: path.join(luu, ten) }); };
   const HANG_VANG = { id: 2, ten: 'Vàng', phan_tram: 10, phan_tram_nhom_dac_biet: 5, het_han: '2027-12-09T23:59:59' };
-  async function may(ten, { rong = 390, dotCo = true, dangNhap = false, hang = null, gio = null } = {}, chay) {
+  async function may(ten, { rong = 390, dotCo = true, dangNhap = false, hang = null, gio = null, gv = '' } = {}, chay) {
     const pos = taoPos();
-    pos.tinh.dotCo = dotCo;
+    pos.tinh.dotCo = dotCo; pos.tinh.gv = gv;
     const kh = pos.khach.get('0912000111');
     if (hang) kh.hang = hang;
     kh.so_du_vi = 0;
@@ -172,7 +183,7 @@ async function trinhDuyet(pw) {
   const thanCuoi = (pos, duong) => { const g = pos.goi.filter((x) => x.duong === duong && x.pt === 'POST'); return g.length ? g[g.length - 1].than : null; };
   const nhoGoi = (pos) => { const goc = pos.traLoiKh; if (pos.goi) return; pos.goi = []; pos.traLoiKh = (pt, d, tv, than, a) => { pos.goi.push({ pt, duong: d, than }); return goc(pt, d, tv, than, a); }; };
 
-  for (const rong of [390, 360]) {
+  for (const rong of [390, 360, 430]) {
     await may(`menu vãng lai ${rong}`, { rong }, async (t) => {
       await t.goto(URL0 + '/menu'); await t.locator('#catalog .prod-card').first().waitFor(); await t.waitForTimeout(300);
       const d = await the(t);
@@ -182,6 +193,12 @@ async function trinhDuyet(pw) {
       k(`M1 [${rong}] giá ưu đãi gắn khoá POS (data-nd-khoa); món không đợt (Cà phê) không gạch, không nhãn −%`, tlb.khoa === 'pos' && !cfm.old && !cfm.tag, J(cfm));
       k(`M1 [${rong}] không tràn ngang`, !(await tranNgang(t)));
       await anh(t, `the_mon_dot_${rong}.png`);
+      await t.goto(URL0 + '/mon/tra-luc-bao'); await t.locator('#detail .size-row').waitFor(); await t.waitForTimeout(200);
+      const oL = await t.locator('#detail .size-opt', { hasText: 'Lớn' }).textContent();
+      await t.locator('#detail .size-opt', { hasText: 'Lớn' }).click(); await t.waitForTimeout(200);
+      const nut = await t.locator('#detail .detail-addcart').textContent();
+      k(`B5 [${rong}] vãng lai + đợt + cỡ Lớn: ô chỉ "Lớn-20%" (không giá gốc cỡ), chọn Lớn → nút không số, không hàng giá`, oL === 'Lớn-20%' && !/\d/.test(nut)
+        && (await t.locator('#detail .detail-price-row, #detail .ladd').count()) === 0, J([oL, nut]));
       await t.goto(URL0 + '/trangchu'); await t.locator('#home .hseg button').first().waitFor(); await t.waitForTimeout(300);
       await t.locator('#home .hseg button', { hasText: 'Ưu đãi nhiều nhất' }).first().click(); await t.waitForTimeout(250);
       const ds = await t.locator('#home .hseg + .grid2 .prod-name').allInnerTexts();
@@ -209,7 +226,7 @@ async function trinhDuyet(pw) {
   });
 
   // Trang món + giỏ + thanh toán (khách đăng nhập, hạng Vàng)
-  for (const rong of [390, 360]) await may(`cỡ ly ${rong}`, { rong, dangNhap: true, hang: HANG_VANG }, async (t, pos) => {
+  for (const rong of [390, 360, 430]) await may(`cỡ ly ${rong}`, { rong, dangNhap: true, hang: HANG_VANG }, async (t, pos) => {
     nhoGoi(pos);
     await t.goto(URL0 + '/mon/tra-luc-bao'); await t.locator('#detail .size-row').waitFor(); await t.waitForTimeout(300);
     const oCo = () => t.locator('#detail .size-opt').evaluateAll((es) => es.map((e) => ({ ten: e.querySelector('b').textContent, on: e.classList.contains('on'), chu: e.textContent })));
@@ -275,9 +292,54 @@ async function trinhDuyet(pw) {
     k('B4 nút đi tiếp khoá (không tự đặt), giỏ KHÔNG tự đổi Lớn sang Thường', (await t.locator('#cart .checkout-btn.btn-disabled').count()) === 1
       && J(await t.evaluate(() => JSON.parse(localStorage.getItem('kh_gio')))) === J([{ ma: 'TLB', so_luong: 1, ghi_chu: '', co: 'lon' }, { ma: 'TLB', so_luong: 2, ghi_chu: '' }]));
     await anh(t, 'gio_co_khong_ban_390.png');
+    k('B4 dòng cỡ hết mờ (co-het: ảnh / tên / số lượng), nút ✕ và "Chọn lại cỡ" vẫn rõ', await t.evaluate(() => { const e = document.querySelector('#cart .cart-item'); const n = e && e.querySelector('[data-nd="gio.co.lai"]');
+      return !!e && e.classList.contains('co-het') && getComputedStyle(e.querySelector('.cart-name')).opacity === '0.55' && !!n && getComputedStyle(n).opacity === '1'; }),
+      await t.evaluate(() => { const e = document.querySelector('#cart .cart-item'); return e ? e.className + ' | ' + getComputedStyle(e.querySelector('.cart-name')).opacity : 'không có'; }));
     await t.locator('#cart [data-nd="gio.co.lai"]').click(); await t.locator('#detail .detail-name').waitFor(); await t.waitForTimeout(300);
-    k('B4 "Chọn lại cỡ": bỏ dòng cỡ cũ, mở Trang món Trà Lục Bảo (không còn ô Lớn) — khách tự chọn', /Trà Lục Bảo/.test(await t.locator('#detail .detail-name').textContent())
-      && (await t.locator('#detail .size-row').count()) === 0 && J(await t.evaluate(() => JSON.parse(localStorage.getItem('kh_gio')))) === J([{ ma: 'TLB', so_luong: 2, ghi_chu: '' }]));
+    k('B4 "Chọn lại cỡ": mở Trang món Trà Lục Bảo (không còn ô Lớn) và KHÔNG xoá dòng cũ (giữ số lượng / ghi chú — khách tự xoá)', /Trà Lục Bảo/.test(await t.locator('#detail .detail-name').textContent())
+      && (await t.locator('#detail .size-row').count()) === 0 && J(await t.evaluate(() => JSON.parse(localStorage.getItem('kh_gio')))) === J([{ ma: 'TLB', so_luong: 1, ghi_chu: '', co: 'lon' }, { ma: 'TLB', so_luong: 2, ghi_chu: '' }]));
+    await t.goBack(); await t.locator('#cart .cart-item').first().waitFor(); await t.waitForTimeout(400);
+    k('B4 Back về giỏ: dòng cỡ hết vẫn đó, vẫn đánh dấu; nút đi tiếp vẫn khoá', (await t.locator('#cart .cart-item.co-het').count()) === 1 && (await t.locator('#cart .checkout-btn.btn-disabled').count()) === 1);
+    await t.locator('#cart .cart-item.co-het .cart-xoa').click(); await t.waitForTimeout(2000);
+    k('B4 khách xoá dòng cỡ hết bằng ✕ → còn dòng Thường, nút đi tiếp mở lại (báo giá chạy)', (await t.locator('#cart .cart-item').count()) === 1 && (await t.locator('#cart .checkout-btn.btn-disabled').count()) === 0);
+  });
+
+  // CO_KHONG_BAN ở BƯỚC ĐẶT ĐƠN (Thanh toán) — báo giá còn được, quán ẩn cỡ đúng lúc bấm đặt
+  await may('CO_KHONG_BAN đặt đơn', { dangNhap: true, gio: '[{"ma":"TLB","so_luong":1,"ghi_chu":"","co":"lon"}]' }, async (t, pos) => {
+    nhoGoi(pos);
+    await t.goto(URL0 + '/thanhtoan'); await t.locator('#checkout .nut-dat:not(.btn-disabled)').waitFor({ timeout: 10000 }); await t.waitForTimeout(300);
+    pos.tinh.coAn = 'lon';
+    const lanMenu = pos.goi.filter((x) => x.duong === '/menu').length, lanDon = pos.goi.filter((x) => x.duong === '/don' && x.pt === 'POST').length;
+    await t.locator('#checkout .nut-dat').click(); await t.waitForTimeout(2000);
+    k('B4 đặt đơn bị POS trả CO_KHONG_BAN → App tải lại /menu, KHÔNG gửi lại / không tự đổi cỡ', pos.goi.filter((x) => x.duong === '/menu').length > lanMenu
+      && pos.goi.filter((x) => x.duong === '/don' && x.pt === 'POST').length === lanDon + 1 && pos.khach.get('0912000111').don.length === 0);
+    k('B4 Thanh toán: câu báo của mã + nút "Về giỏ hàng", nút đặt khoá', /CO_KHONG_BAN|cỡ/.test(await t.locator('#checkout').innerText()) && (await t.locator('#checkout [data-nd="tt.veGio"]').count()) === 1
+      && (await t.locator('#checkout .nut-dat.btn-disabled').count()) === 1);
+    await anh(t, 'thanh_toan_co_khong_ban_390.png');
+  });
+
+  // Giờ vàng (v54 uu_dai không đợt) — khách hạng Vàng: giá + % theo HẠNG; cỡ Lớn không có số đúng → chỉ tên + %
+  await may('Giờ vàng hạng Vàng', { dangNhap: true, hang: HANG_VANG, gv: 'TPN' }, async (t) => {
+    await t.goto(URL0 + '/menu'); await t.locator('#catalog .prod-card').first().waitFor(); await t.waitForTimeout(800);
+    const d = await the(t), tpn = d['Trà Phổ Nhĩ Táo Đỏ'] || {};
+    k('G1 thẻ món đang Giờ vàng: giá + nhãn theo HẠNG khách (26.000đ, -33%) — không bỏ hạng như luật D5 cũ', /26\.000/.test(tpn.now) && /39\.000/.test(tpn.old) && tpn.tag === '-33%', J(tpn));
+    await t.goto(URL0 + '/trangchu'); await t.locator('#home .hseg button').first().waitFor(); await t.waitForTimeout(800);
+    await t.locator('#home .hseg button', { hasText: 'Ưu đãi nhiều nhất' }).first().click(); await t.waitForTimeout(250);
+    const ds = await t.locator('#home .hseg + .grid2 .prod-card').evaluateAll((es) => es.map((e) => [e.querySelector('.prod-name').textContent, (e.querySelector('.prod-tag') || {}).textContent]));
+    k('G1 tab Ưu đãi xếp theo CÙNG % in trên thẻ (hạng Vàng): Phổ Nhĩ -33% · Lục Bảo -28% · Nước ép -25% · Tàu hũ -15%', J(ds) === J([['Trà Phổ Nhĩ Táo Đỏ', '-33%'], ['Trà Lục Bảo', '-28%'], ['Nước ép Cần tây Táo xanh', '-25%'], ['Tàu hũ Gừng', '-15%']]), J(ds));
+    await t.goto(URL0 + '/mon/tra-pho-nhi-tao-do'); await t.locator('#detail .size-row').waitFor(); await t.waitForTimeout(300);
+    const tag = await t.locator('#detail .detail-hero .tag').textContent();
+    k('G2 Trang món Giờ vàng: nhãn ảnh "-33% Giờ vàng" như demo', tag === '-33% Giờ vàng', tag);
+    const oL = await t.locator('#detail .size-opt', { hasText: 'Lớn' }).textContent();
+    k('G2 ô Lớn trong Giờ vàng: CHỈ tên cỡ + "-33%" (không giá — App không có số đúng)', oL === 'Lớn-33%', oL);
+    await t.locator('#detail .size-opt', { hasText: 'Lớn' }).click(); await t.waitForTimeout(200);
+    const nut = await t.locator('#detail .detail-addcart').textContent();
+    k('G2 chọn Lớn: nút Thêm vào giỏ KHÔNG có số; không hàng giá / bậc giá sai', !/\d/.test(nut) && (await t.locator('#detail .detail-price-row, #detail .ladd').count()) === 0, nut);
+    await t.locator('#detail .size-row').scrollIntoViewIfNeeded(); await anh(t, 'trang_mon_gio_vang_lon_390.png');
+    await t.locator('#detail .detail-addcart').click(); await t.waitForTimeout(400);
+    await t.goto(URL0 + '/giohang'); await t.locator('#cart .cart-item').first().waitFor(); await t.waitForTimeout(800);
+    const dong = await t.locator('#cart .cart-item').first().evaluate((e) => ({ ten: e.querySelector('.cart-name').textContent, gia: !!e.querySelector('.cart-price') }));
+    k('G2 dòng giỏ "Trà Phổ Nhĩ Táo Đỏ (L)" KHÔNG giá hình dung (tổng chỉ từ báo giá)', dong.ten === 'Trà Phổ Nhĩ Táo Đỏ (L)' && !dong.gia, J(dong));
   });
 
   // K5 — giỏ cũ trên máy, POS có cỡ
