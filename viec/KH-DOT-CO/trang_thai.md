@@ -57,4 +57,8 @@ VS-DAT-LAI-DOI-CO, VS-TOPPING-KHONG-DOT, BV-TAI-LAI-MENU-CO, BV-TEN-CO-GIO.
 2. Trang chủ → tab "Ưu đãi nhiều nhất": chỉ món đang có đợt / Giờ vàng, % lớn trước (đăng nhập hạng khác thì thứ tự theo % của hạng mình).
 3. Giỏ có dòng Lớn, ở POS ẩn cỡ Lớn → mở Giỏ: dòng Lớn "Quán không còn bán cỡ này" + "Chọn lại cỡ", nút Tiếp tục mờ.
 ## Cổng
-(ghi sau khi chạy)
+- `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du`: 146 đạt · 0 hỏng.
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . ab45491 HEAD viec/KH-DOT-CO` (HEAD 4df369c): ✓ CỔNG CHẠY ĐẠT — A11 / A12: 4 bài đỏ hợp lệ trên gốc, không xin miễn;
+  hai cảnh báo A16 (thu_KHMENUHL2, thu_KHTN3 dừng sớm trên gốc vì hàm cũ ném lỗi — đúng dự kiến).
+- Chưa chạy: soát độc lập `/ra-soat` (chat App KH làm khi gộp).
+HEAD ĐÃ KIỂM: 4df369c
