@@ -32,3 +32,7 @@
 .vc-chua{margin:10px 0;padding:10px 12px;border-radius:12px;background:var(--cream)}
 .vc-chua-t{font-size:12px;font-weight:600;color:var(--navy)}
 .vc-chua .vc-loi{margin-top:4px}
+
+/* Mã săn sale (KH-SAN-SALE): thẻ .voucher + .vc-ma như voucher có câu POS; dòng hạn / lượt = cỡ, màu .voucher .s của demo; thẻ mở từ tin viền như .vc-chon.vc-co */
+.vc-ss-phu{font-size:10.5px;color:var(--muted)}
+.voucher.vc-noi{box-shadow:0 0 0 2px var(--forest)}

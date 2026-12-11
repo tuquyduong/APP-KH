@@ -1,14 +1,14 @@
 // "Mở tới" của một tin (KH-THONG-BAO; hợp đồng v49 THONG-BAO-KM-1 bước 1–2 — `mo` trong hộp tin, Web Push và APNs, cùng một danh sách).
 // Hàm THUẦN, không phụ thuộc gì (iphone.js, hopTin.js, App.jsx cùng dùng; bài thử nạp thẳng). sw.js không nạp được module → chỉ chuyển nguyên chuỗi `mo` cho App.
-//   trang_chu · menu · vi · uu_dai · gio_vang · mon:<mã món> · ct:<mã chương trình> · don:<mã đơn>
-// `mo` lạ, mã sai dạng → Trang chủ (không báo lỗi — POS thêm loại tin mới thì App cũ không vỡ). `ma:<MÃ>` (mã săn sale) là bước 3–4, CHƯA có hợp đồng → coi là lạ.
+//   trang_chu · menu · vi · uu_dai · gio_vang · mon:<mã món> · ct:<mã chương trình> · don:<mã đơn> · ma:<MÃ> (mã săn sale — v53, KH-SAN-SALE)
+// `mo` lạ, mã sai dạng → Trang chủ (không báo lỗi — POS thêm loại tin mới thì App cũ không vỡ).
 export const MA_TOI_DA = 64; // = MA_MO_TOI_DA của POS (nhánh viec/THONG-BAO-KM-1 server/thong_bao/hangSo.js — soát vòng 1)
 const MA = new RegExp(`^[A-Za-z0-9_-]{1,${MA_TOI_DA}}$`); // mã / id trong `mo` và id tin: chữ, số, "_", "-" (không "/", không ".." — không đi ra ngoài đường dẫn)
 const DON_GIAN = { trang_chu: 'trangchu', menu: 'menu', vi: 'vi', uu_dai: 'uudai' };
-const CO_MA = ['mon', 'ct', 'don'];
+const CO_MA = ['mon', 'ct', 'don', 'ma'];
 export const MO_TOI_DA = MA_TOI_DA + 4; // độ dài tối đa của chuỗi `mo` ("mon:" + mã) — dài hơn → lạ
 
-/** Chuỗi `mo` → đích: { trang } | { gioVang: true } | { mon } | { ct } | { don }. Lạ → { trang: 'trangchu', la: true }. */
+/** Chuỗi `mo` → đích: { trang } | { gioVang: true } | { mon } | { ct } | { don } | { ma }. Lạ → { trang: 'trangchu', la: true }. */
 export function dichCuaMo(mo) {
   const s = typeof mo === 'string' && mo.length <= MO_TOI_DA ? mo : '';
   if (Object.prototype.hasOwnProperty.call(DON_GIAN, s)) return { trang: DON_GIAN[s] }; // chỉ khoá RIÊNG: "constructor", "__proto__" không phải chỗ mở (không Object.hasOwn — trình duyệt cũ / Zalo)

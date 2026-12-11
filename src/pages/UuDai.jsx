@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { layVoucher, layChuongTrinh } from '../api.js';
 import { dungTai } from '../dungTai.js';
 import { dungCua, cuaDiem, cuaToi, cuaVoucher, cuaGoiNap, lamMoi } from '../duLieuKhach.js';
@@ -28,8 +28,9 @@ import '../giaoDien/vi_tien.css';
 import '../giaoDien/voucher.css';
 import '../giaoDien/doi_qua.css';
 import { laShip } from '../voucherGio.js';
+import { khoSanSale, taiSanSale, ngayHan } from '../maSanSale.js';
 
-// Ưu đãi theo demo (rewards): thẻ hội viên (đầu màn, KH-THE-2), banner Giờ vàng, điểm + ví, ví voucher, ô nhập mã trên hoá đơn, lịch sử điểm. Để trống (VIỆC SAU / chưa có dữ liệu POS):
+// Ưu đãi theo demo (rewards): thẻ hội viên (đầu màn, KH-THE-2), banner Giờ vàng, mã săn sale (KH-SAN-SALE), điểm + ví, ví voucher, ô nhập mã trên hoá đơn, lịch sử điểm. Để trống (VIỆC SAU / chưa có dữ liệu POS):
 // Khối "Chương trình đặc biệt" (KH-CT-1) KHÔNG có trong demo: dữ liệu mới của POS (lý do a), chỉ hiển thị — áp dụng tại quán.
 //   sưu tập Tứ Quý, nút nâng hạng, huy hiệu hạng (P3b). Kho quà đổi điểm: KH-DOI-1 (nút ở ô Điểm, công tắc `hien.dq`).
 const LOAI_DIEM = { earn: 'ud.loai.earn', redeem: 'ud.loai.redeem' }; // loại → khoá nội dung
@@ -151,6 +152,44 @@ function KhoiChuongTrinh({ dangNhap, moHoSo }) {
   );
 }
 
+// Mã săn sale (KH-SAN-SALE, hợp đồng v53; khối không có trong demo — dữ liệu mới của POS, lý do a): khuôn thẻ .voucher như thẻ voucher có câu POS (KH-VC-2) —
+// câu `mo_ta` nguyên văn, mã nét đứt, "Hạn đến dd/mm" / "Còn N lượt" chỉ khi POS gửi; nút "Dùng mã" như "Dùng ngay". Rỗng / lỗi / 404 → ẩn cả khối.
+// `noiBat` = mã vừa mở từ tin (`mo: "ma:<MÃ>"`, App.jsx) → thẻ đó viền nổi + cuộn tới.
+const SS_POS = ndDau('ud.ss.pos');
+function TheSanSale({ m, noiBat, dung }) {
+  return (
+    <div className={`voucher vc-ss${noiBat ? ' vc-noi' : ''}`} data-ma={m.ma}>
+      <div className="strip" />
+      <div className="body vc-body">
+        <div className="vc-than">
+          {m.moTa && <div className="t" {...SS_POS}>{m.moTa}</div>}
+          <div className="vc-dong"><span className="vc-ma" {...SS_POS}>{m.ma}</span>
+            {m.hetHan && <span className="vc-ss-phu" {...ndDau('ud.ss.han')}>{nd('ud.ss.han', { ngay: ngayHan(m.hetHan) })}</span>}
+            {m.conLuot !== null && <span className="vc-ss-phu" {...ndDau('ud.ss.luot')}>{nd('ud.ss.luot', { so: m.conLuot })}</span>}</div>
+        </div>
+        <button type="button" className="use vc-nut" onClick={dung} {...ndDau('ud.ss.nut')}>{nd('ud.ss.nut')}</button>
+      </div>
+    </div>
+  );
+}
+function KhoiSanSale({ noiBat, dungMa }) {
+  const kho = dungKho(khoSanSale);
+  const khung = useRef(null);
+  const ds = kho && kho.ds;
+  useEffect(() => { taiSanSale(); }, []);
+  useEffect(() => {
+    const the = noiBat && ds && khung.current ? khung.current.querySelector(`[data-ma="${noiBat}"]`) : null;
+    if (the) the.scrollIntoView({ block: 'center' });
+  }, [noiBat, ds]);
+  if (!ds || !ds.length) return null;
+  return (
+    <div className="vc-ss-khoi" ref={khung}>
+      <div className="sec-head"><Chu k="ud.ss.tieuDe" as="h2" /></div>
+      {ds.map((m) => <TheSanSale key={m.ma} m={m} noiBat={m.ma === noiBat} dung={() => dungMa(m.ma)} />)}
+    </div>
+  );
+}
+
 // Thẻ hội viên theo tình trạng (bản thiết kế 14.11 "Thẻ ở Ưu đãi theo tình trạng", KH-THE-2 E2; thẻ LỚN dùng chung KH-THE-3): chưa hạng = khuôn thẻ vàng dập của demo (.tier-card); có hạng = thẻ lớn + chip + MỘT nút → Hạng thành viên.
 // chua (chưa hạng / hết hạn) · co · sap (còn ≤ 7 ngày — cùng soNgayCon + NGAY_NHAC_GIA_HAN của Trang chủ, dải đỏ + lời nhắc dưới thẻ) · tang (hạng chỉ cấp, thẻ theo tên hạng). Không thanh tiến độ
 // của bản thiết kế: POS chưa trả ngày bắt đầu gói (lý do a). Tên hạng, %, giá, hạn từ POS; số ngày còn App tự tính theo `bay_gio` POS.
@@ -263,13 +302,14 @@ function UuDaiToi({ maSan, khiNhanXong, moVi, moNap, moDoiQua, dungVoucher }) {
 }
 
 // Ưu đãi mở cho khách vãng lai (chủ quán chốt 30.10): xem Giờ vàng + các hạng; điểm, ví, voucher, nhập mã chỉ khi đã đăng nhập.
-export default function UuDai({ dangNhap, maSan, khiNhanXong, moQR, moGioVang, moDangNhap, moHoSo, moHang, moVi, moNap, moDoiQua, dungVoucher }) {
+export default function UuDai({ dangNhap, maSan, khiNhanXong, moQR, moGioVang, moDangNhap, moHoSo, moHang, moVi, moNap, moDoiQua, dungVoucher, maNoiBat, dungMaSanSale }) {
   return (
     <Man id="rewards">
       <div className="topbar"><div><Chu k={dangNhap ? 'ud.tieuDeToi' : 'ud.tieuDe'} as="h1" /></div><NutQR moQR={moQR} /></div>
       {dangNhap ? <TheHangToi moHang={moHang} /> : <TheHang hangKhach={null} moHang={moHang} />}
       <BannerGioVang mo={moGioVang} />
       <KhoiChuongTrinh dangNhap={dangNhap} moHoSo={moHoSo} />
+      {ndHien('hien.uudai.sanSale') && <KhoiSanSale noiBat={maNoiBat} dungMa={dungMaSanSale} />}
       {dangNhap
         ? <UuDaiToi maSan={maSan} khiNhanXong={khiNhanXong} moVi={moVi} moNap={moNap} moDoiQua={moDoiQua} dungVoucher={dungVoucher} />
         : <><div className="top-row mot"><TheMoi chu={{ tieuDe: nd('ud.moi.t'), phu: nd('ud.moi.p'), nut: nd('ud.moi.nut') }} khoa={{ tieuDe: 'ud.moi.t', phu: 'ud.moi.p', nut: 'ud.moi.nut', anh: 'ud.moi.anh' }} anh={ndAnh('ud.moi.anh')} moDangNhap={moDangNhap} /></div></>}

@@ -42,7 +42,7 @@ function loiApi(status, code, error, duLieu = null) {
 }
 
 // Cửa công khai của hợp đồng v2 (token: không): không gửi kèm phiên, nên phiên hết hạn không bị xoá oan vì chúng.
-const CUA_CONG_KHAI = ['/hang', '/gio-vang', '/gio-hoat-dong', '/chuong-trinh', '/quang-cao', '/goi-nap', '/giao/cai-dat', '/gift-card', '/quan', '/thong-bao/chung'];
+const CUA_CONG_KHAI = ['/hang', '/gio-vang', '/gio-hoat-dong', '/chuong-trinh', '/quang-cao', '/goi-nap', '/giao/cai-dat', '/gift-card', '/quan', '/thong-bao/chung', '/ma-san-sale'];
 const CUA_CONG_KHAI_MAU = /^\/thong-bao\/[^/]+\/cham$/; // KH-THONG-BAO: đếm lượt chạm tin — KHÔNG token, KHÔNG danh tính (hợp đồng v49)
 const laCongKhai = (duong) => CUA_CONG_KHAI.includes(duong) || CUA_CONG_KHAI_MAU.test(duong);
 
@@ -205,6 +205,8 @@ export const xoaThietBi = (id) => ngam(() => goi('DELETE', `/thiet-bi/${encodeUR
 export const layHopTin = () => ngam(() => goi('GET', '/thong-bao'));
 export const layHopTinChung = () => ngam(() => goi('GET', '/thong-bao/chung'));
 export const chamTin = (id, than) => ngam(() => goi('POST', `/thong-bao/${encodeURIComponent(id)}/cham`, than));
+// KH-SAN-SALE — mã săn sale (hợp đồng v53): mã giảm giá CHUNG quán bật "Hiện trên App"; không token (CUA_CONG_KHAI). Luật ở src/maSanSale.js.
+export const layMaSanSale = () => goi('GET', '/ma-san-sale');
 
 // KH-MUA-2 — giao tận nơi bằng Ahamove (hợp đồng v23). /giao/cai-dat không token (CUA_CONG_KHAI); App KHÔNG gọi /giao/dia-chi (chủ quán 30.11: một cách "Ahamove hiểu là").
 export const layCaiDatGiao = () => goi('GET', '/giao/cai-dat');

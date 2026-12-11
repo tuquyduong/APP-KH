@@ -83,12 +83,12 @@ const BAY = '2026-12-09 10:30:00';
 (async () => {
   console.log('Phần 1 — moTin.js (thuần)');
   const M = await nap('src/moTin.js');
-  k('A4 dichCuaMo: 8 chỗ mở của hợp đồng v49 (trang_chu · menu · vi · uu_dai · gio_vang · mon: · ct: · don:)',
-    J(['trang_chu', 'menu', 'vi', 'uu_dai', 'gio_vang', 'mon:tea_12', 'ct:sinh_nhat', 'don:A123'].map(M.dichCuaMo))
-    === J([{ trang: 'trangchu' }, { trang: 'menu' }, { trang: 'vi' }, { trang: 'uudai' }, { gioVang: true }, { mon: 'tea_12' }, { ct: 'sinh_nhat' }, { don: 'A123' }]));
-  const la = ['', 'abc', 'mon:', 'mon:../x', 'ma:SALE10', 'https://x.com', '/uudai', 'menu:x', 'don:a/b', null, 42, 'mon:' + 'x'.repeat(65), 'constructor', '__proto__', 'toString', 'hasOwnProperty'];
+  k('A4 dichCuaMo: 8 chỗ mở của hợp đồng v49 (trang_chu · menu · vi · uu_dai · gio_vang · mon: · ct: · don:) + ma: (v53, KH-SAN-SALE)',
+    J(['trang_chu', 'menu', 'vi', 'uu_dai', 'gio_vang', 'mon:tea_12', 'ct:sinh_nhat', 'don:A123', 'ma:SALE10'].map(M.dichCuaMo))
+    === J([{ trang: 'trangchu' }, { trang: 'menu' }, { trang: 'vi' }, { trang: 'uudai' }, { gioVang: true }, { mon: 'tea_12' }, { ct: 'sinh_nhat' }, { don: 'A123' }, { ma: 'SALE10' }]));
+  const la = ['', 'abc', 'mon:', 'mon:../x', 'ma:', 'https://x.com', '/uudai', 'menu:x', 'don:a/b', null, 42, 'mon:' + 'x'.repeat(65), 'constructor', '__proto__', 'toString', 'hasOwnProperty'];
   k('A4 mã trong `mo` dài tới 64 ký tự (= MA_MO_TOI_DA của POS) vẫn hợp lệ; 65 → lạ', J(M.dichCuaMo('mon:' + 'a'.repeat(64))) === J({ mon: 'a'.repeat(64) }) && M.MA_TOI_DA === 64 && M.idTin('9'.repeat(64)) === '9'.repeat(64));
-  k('A4 `mo` lạ / mã sai dạng / ma: (bước 3–4 chưa có hợp đồng) / tên thuộc tính của Object → Trang chủ', la.every((x) => J(M.dichCuaMo(x)) === J({ trang: 'trangchu', la: true })), J(la.map(M.dichCuaMo)));
+  k('A4 `mo` lạ / mã sai dạng / tên thuộc tính của Object → Trang chủ', la.every((x) => J(M.dichCuaMo(x)) === J({ trang: 'trangchu', la: true })), J(la.map(M.dichCuaMo)));
   k('A5 duongTinDay → docTinDay khứ hồi; ?mo= lạ → đọc thành trang_chu (vẫn xoá địa chỉ + /cham — soát vòng 1); không có ?mo → null; tin id sai dạng bỏ', M.duongTinDay('mon:tea_12', '12') === '/trangchu?mo=mon%3Atea_12&tin=12'
     && J(M.docTinDay('?mo=mon%3Atea_12&tin=12')) === J({ mo: 'mon:tea_12', tin: '12' }) && M.duongTinDay('la', 1) === '' && J(M.docTinDay('?mo=la&tin=5')) === J({ mo: 'trang_chu', tin: '5' }) && M.docTinDay('?tin=5') === null
     && J(M.docTinDay('?mo=menu&tin=../x')) === J({ mo: 'menu', tin: '' }) && M.boTinKhoiTruyVan('?a=1&mo=menu&tin=3') === '?a=1' && M.boTinKhoiTruyVan('?mo=menu') === '');
@@ -254,7 +254,7 @@ const BAY = '2026-12-09 10:30:00';
   const I = await nap('src/iphone.js');
   k('A5 iPhone duongTuTin: tin khuyen_mai { id, mo } → /trangchu?mo=&tin=; mo lạ → mo trang_chu; tin đơn cũ → /don/<mã>; `mo` đường dẫn nội bộ vẫn thắng',
     I.duongTuTin({ loai: 'khuyen_mai', id: '12', nhom: 'uu_dai', mo: 'mon:tea_12' }) === '/trangchu?mo=mon%3Atea_12&tin=12'
-    && I.duongTuTin({ loai: 'khuyen_mai', id: '13', mo: 'ma:SALE' }) === '/trangchu?mo=trang_chu&tin=13'
+    && I.duongTuTin({ loai: 'khuyen_mai', id: '13', mo: 'ma:SALE' }) === '/trangchu?mo=ma%3ASALE&tin=13' /* v53: ma: là chỗ mở (KH-SAN-SALE) */
     && I.duongTuTin({ loai: 'don_san_sang', ma_don: 'D7' }) === '/don/D7' && I.duongTuTin({ mo: '/uudai', loai: 'khuyen_mai' }) === '/uudai' && I.duongTuTin({ loai: 'la' }) === ''
     && I.duongTuTin({ mo: 'la_moi', id: '15' }) === '/trangchu?mo=trang_chu&tin=15' && I.duongTuTin({ loai: 'don_san_sang', ma_don: 'D7', mo: 'la' }) === '/don/D7',
     J([I.duongTuTin({ loai: 'khuyen_mai', id: '12', mo: 'mon:tea_12' }), I.duongTuTin({ loai: 'khuyen_mai', id: '13', mo: 'ma:SALE' })]));
@@ -391,7 +391,8 @@ async function trinhDuyet(pw) {
         && c2.length === 1 && c2[0].tu === 'day', t.url() + ' ' + J(c2));
       await t.goto(URL0 + '/trangchu?mo=ma%3ASALE10&tin=28'); await cho(600);
       const c3 = pos.cham.filter((x) => x.id === '28');
-      k(`B5 [${rong}] \`mo\` lạ (ma: — bước 3–4) → Trang chủ; ?mo / ?tin XOÁ khỏi thanh địa chỉ; vẫn /cham tu "day" (như App iPhone — soát vòng 1)`, new URL(t.url()).pathname === '/trangchu'
+      k(`B5 [${rong}] \`mo\` ma:SALE10 mà POS không có mã (v53, KH-SAN-SALE) → Trang chủ + "Mã đã hết"; ?mo / ?tin XOÁ khỏi thanh địa chỉ; vẫn /cham tu "day"`, new URL(t.url()).pathname === '/trangchu'
+        && /Mã đã hết/.test(await t.locator('.toast').innerText().catch(() => ''))
         && !/mo=|tin=/.test(t.url()) && c3.length === 1 && c3[0].tu === 'day', t.url() + ' ' + J(c3));
       pos.tinh.hopTin = false;
       const t2 = await ctx.newPage(); t2.setDefaultTimeout(8000); t2.on('pageerror', (e) => loi.push(e.message));

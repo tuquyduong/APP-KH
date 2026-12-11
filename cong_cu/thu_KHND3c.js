@@ -52,6 +52,7 @@ const KHONG_GAN = {
   'hien.hoso.thongTinThem': 'mục bật / tắt thẻ Email + Giới tính (ndHien, KH-HOSO-1) — không phải chữ, không có phần tử riêng',
   'hien.tk.danhGia': 'mục bật / tắt thẻ mời đánh giá Google (ndHien ở TaiKhoan.jsx) — không phải chữ, không có phần tử riêng', // KH-GOOGLE-1
   'hien.ud.the': 'mục bật / tắt khối thẻ hội viên (ndHien) — không phải chữ, không có phần tử riêng', // KH-THE-2 (ud.hang.goi / ud.hang.db bỏ cùng thẻ cũ)
+  'hien.uudai.sanSale': 'mục bật / tắt khối Mã săn sale (ndHien ở UuDai.jsx + App.jsx) — không phải chữ, không có phần tử riêng', 'ud.ss.gioRong': 'thông báo nổi (KH-SAN-SALE)',
   'ud.voucher.donTu': 'ghép vào dòng phụ của thẻ voucher (data-nd="ud.khach")', 'ud.voucher.han': 'như trên',
   'tnk.duaTren': 'KhoiTheChat.jsx (ngoài Phạm vi) đọc qua getter trong tracNghiemChu.js — chưa gắn data-nd; ghi ở ## Phát hiện', 'tnk.khongNoiBat': 'như trên', 'tnk.dacDiem': 'như trên', 'tnk.chamSoc': 'như trên', 'tnk.thucUong': 'như trên', 'tnk.mucNhe': 'như trên',
   'tnk.tinhNguoc': 'nối vào dòng câu hỏi trong bảng xem lại (data-nd="tnk.diem" của cả bảng)',

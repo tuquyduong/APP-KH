@@ -8,6 +8,7 @@
 //     mặc định tắt → cả ba 404 KHONG_TIM_THAY như công tắc quán tắt) · chamGiaHan (ms trễ riêng của POST /gia-han) ·
 //   anhV43 (KH-HD-43, hẹn v43 ANH-APP-1: ảnh nhóm / ô cố định / hạng / gói / quà có ảnh thật — xem ANH_V43, có cả null và ảnh 404 — + /quan có số, địa chỉ) ·
 //   banBatBuoc / cauDongY (KH-DONG-Y-2: 5 cửa trả 403 CHUA_DONG_Y khi khách chưa đồng ý bản N; POST /toi/dong-y mở lại) ·
+//   sanSale (KH-SAN-SALE, v53: GET /ma-san-sale — false → data [] (mặc định, quán chưa bật mã) · true → P.maSanSale · 404 → POS cũ) ·
 //   v42 (POS cũ: /menu không nhom_ds / o_co_dinh, /hang /goi-nap /qua không `anh`, GET /quan 404). Mặc định: trường v43 có, ảnh null, /quan chỉ có tên.
 // Khuôn dựng App (esbuild main.jsx + CSS gộp vào index.html) chép từ cong_cu/thu_KHADMIN1.js (trinhDuyet).
 'use strict';
@@ -79,11 +80,19 @@ const CAU_DONG_Y = 'Để tiếp tục, bạn cần đọc và đồng ý Chính
 const CUA_DONG_Y = ['POST /don', 'POST /nhan-diem', 'POST /nhan-ma-bill', 'POST /qua/:id/doi', 'POST /gift-card/nhap']; // KH-DONG-Y-2: 5 cửa trả CHUA_DONG_Y
 const VC = (code, mo_ta, kieu = 'tien', them = {}) => ({ code, mo_ta, nguon: 'khach_moi', kieu, min_order: 0, giam_ship: 0, ap_dung: 'tat_ca', chinh_chu: 1, status: 'available', discount_type: kieu === 'tien' ? 'fixed' : 'percent', discount_value: 20000, expires_at: '2026-12-31T23:59:59', ...them });
 
+// v53 (THONG-BAO-KM-2): mã săn sale mẫu — đủ ba dạng: có hạn + có lượt · không hạn + có lượt · có hạn + không giới hạn lượt.
+const MA_SAN_SALE = [
+  { ma: 'SALE10', mo_ta: 'Giảm 10% tối đa 20.000đ cho đơn từ 50.000đ', het_han: '2026-12-31', con_luot: 25 },
+  { ma: 'FREESHIP', mo_ta: 'Giảm 15.000đ phí giao cho đơn từ 80.000đ', het_han: null, con_luot: 7 },
+  { ma: 'TRA_MOI', mo_ta: 'Giảm 5.000đ mỗi ly trà mới', het_han: '2027-01-05', con_luot: null },
+];
+
 /** Tạo một POS giả mới (mỗi lần chạy / mỗi ca một bản — không dùng chung trạng thái). */
 function taoPos() {
   const P = {
-    tinh: { dong: false, hetHang: '', loi500: false, cham: 0, hetPhien: false, tat404: false, thongBao: false, anhV43: false, v42: false, soDiaChi: false, hopTin: false, banBatBuoc: 0, cauDongY: null }, // soDiaChi: v48 sổ địa chỉ (KH-SO-DIA-CHI) — bật thì /toi có dia_chi_ds + 3 cửa ghi
+    tinh: { dong: false, hetHang: '', loi500: false, cham: 0, hetPhien: false, tat404: false, thongBao: false, anhV43: false, v42: false, soDiaChi: false, hopTin: false, banBatBuoc: 0, cauDongY: null, sanSale: false }, // soDiaChi: v48 sổ địa chỉ (KH-SO-DIA-CHI) — bật thì /toi có dia_chi_ds + 3 cửa ghi
     tin: [], tinChung: [], cham: [], thietBi: [], // KH-THONG-BAO
+    maSanSale: tr(MA_SAN_SALE), // KH-SAN-SALE (v53): trả khi tinh.sanSale = true
     menu: menuGoc(), luc: 0, goi: [], ngoaiHopDong: [], token: new Map(), vuaMa: new Set(), maGui: new Map(), baoPhi: new Map(), soDon: 0,
     khach: new Map(),
     nd: { ban: [], dangChay: 0, nhap: new Map(), anh: new Map(), ve: new Map() },
@@ -296,6 +305,7 @@ function taoPos() {
         if (/^d/.test(id) || ![...P.tin, ...P.tinChung].some((x) => x.id === id)) return loi(404, 'KHONG_TIM_THAY');
         P.cham.push({ id, ...than, auth: auth || '' }); return ok({});
       }
+      case 'GET /ma-san-sale': return P.tinh.sanSale === 404 ? loi(404, 'KHONG_TIM_THAY') : ok({ data: P.tinh.sanSale ? tr(P.maSanSale) : [] }); // v53 KHÔNG token (trước nằm sau kiểm token — KH-SAN-SALE chuyển lên): mặc định quán chưa bật mã nào (KH-HD-55); KH-SAN-SALE: tinh.sanSale
       case 'POST /dang-nhap/mat-khau': { const kh = P.khach.get(than && than.sdt); return kh && kh.mk && kh.mk === than.mat_khau ? ok({ token: capToken(kh.sdt), khach: raKhach(kh) }) : loi(400, 'MAT_KHAU_SAI'); }
       default: break;
     }
@@ -330,7 +340,6 @@ function taoPos() {
         if (!Number.isInteger(pb) || pb < 1) return loi(400, 'PHIEN_BAN_KHONG_HOP_LE');
         k.dong_y = pb; return ok({ dong_y_phien_ban: pb });
       }
-      case 'GET /ma-san-sale': return ok([]); // v53 mã săn sale: quán chưa bật mã nào (KH-HD-55)
       case 'GET /the-vi': return loi(404, 'KHONG_TIM_THAY'); // v41 WALLET-1: công tắc mặc định TẮT (chat App KH thêm khi gộp KH-HD-41 07.12)
       case 'GET /toi/truoc-khi-xoa': // v40 XOA-TK-1 (chat App KH thêm khi gộp KH-HD-40 07.12)
         return ok({ so_du_vi: k.so_du_vi || 0, qua_chao_mung: k.qua_chao_mung || null, diem: 0, voucher_chua_dung: (k.vc || []).length, the: null, goi_tra_truoc_con: [], don_dang_lam: 0, chan: null });

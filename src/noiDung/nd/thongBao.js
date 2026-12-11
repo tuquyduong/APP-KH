@@ -52,5 +52,6 @@ export const THONG_BAO = [
   chuH('tin.thuLai', 'Hộp tin: nút thử lại', 'Thử lại'),
   chuH('tin.monHet', 'Chạm tin món: món đã ẩn / hết (mở Menu)', 'Món này tạm hết — mời bạn xem món khác'),
   chuH('tin.gvHet', 'Chạm tin Giờ vàng: Giờ vàng đã kết thúc (mở Menu)', 'Giờ vàng hôm nay đã kết thúc'),
+  chuH('tin.maHet', 'Chạm tin mã săn sale: mã không còn dùng được (mở Trang chủ)', 'Mã đã hết'),
   { khoa: 'tin.pos', man: H, ten: 'Tiêu đề, nội dung, giờ gửi, hạn và chỗ mở của từng tin', khoaBoi: 'pos', chiDuong: 'POS › Thông báo cho khách' },
 ];
