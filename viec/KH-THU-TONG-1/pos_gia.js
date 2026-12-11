@@ -376,7 +376,7 @@ function taoPos() {
       case 'GET /thiet-bi/khoa-web': if (P.tinh.thongBao) return ok({ khoa_cong_khai: 'B' + 'PosGiaKhoaCongKhai0'.repeat(5).slice(0, 86) }); return loi(404, 'KHONG_TIM_THAY');
       case 'POST /thiet-bi': if (!P.tinh.thongBao) return loi(404, 'KHONG_TIM_THAY'); P.thietBi.push(tr(than)); return ok({ id: 7 });
       case 'DELETE /thiet-bi/:id': return P.tinh.thongBao ? ok({ da_xoa: true }) : loi(404, 'KHONG_TIM_THAY');
-      case 'GET /thong-bao': return P.tinh.hopTin ? ok({ data: tr(P.tin) }) : loi(404, 'KHONG_TIM_THAY');
+      case 'GET /thong-bao': return P.tinh.hopTin ? ok({ data: tr((P.tinKhach && P.tinKhach[k.sdt]) || P.tin) }) : loi(404, 'KHONG_TIM_THAY'); // P.tinKhach[sdt]: hộp tin riêng từng khách
       default: P.ngoaiHopDong.push(`${pt} ${duong}`); return loi(404, 'KHONG_TIM_THAY');
     }
   }

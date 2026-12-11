@@ -16,7 +16,8 @@ import '../giaoDien/video.css';
 const NHOM = ['uu_dai', 'don_hang', 'tin_quan'];
 
 export default function HopTin({ dangNhap, lui, mo, moDangNhap }) {
-  const k = dungHopTin(dangNhap);
+  const kho = dungHopTin(dangNhap);
+  const k = kho.cua ? kho : { ...kho, trangThai: 'chua', ds: [], loi: false }; // danh sách của phiên KHÁC (vừa đổi khách) → không vẽ (soát vòng 1)
   const [loc, datLoc] = useState('');
   const bay = bayGio();
   const daDoc = docDaDoc();

@@ -2,7 +2,7 @@
 // MỘT chỗ cho luật hộp tin: tải (chưa đăng nhập → /thong-bao/chung không token; đã đăng nhập → /thong-bao), đọc phần tử, 30 ngày / mới trước / hết hạn, "đã đọc" trên máy,
 // đếm chưa đọc, báo "đã chạm" về POS (/cham — mỗi máy một lần / tin, tin đơn `d…` không gọi). Quán tắt công tắc → 404 → `tat` (App ẩn chuông, /thongbao về Trang chủ).
 // Mở theo `mo`: src/moTin.js (thuần) + App.jsx (cần menu, Giờ vàng). Màn: src/pages/HopTin.jsx; chuông: NutChuong ở Trang chủ.
-import { layHopTin, layHopTinChung, chamTin } from './api.js';
+import { layHopTin, layHopTinChung, chamTin, docToken } from './api.js';
 import { KHOA_TIN_DA_DOC } from './luuMay.js';
 import { taoKho } from './kho.js';
 import { mocTuChuoi } from './bayGio.js';
@@ -69,35 +69,43 @@ export const soChuaDoc = (ds, daDoc, bay) => ds.filter((t) => !daDoc.has(t.id) &
 /** Chữ trên chuông: '' (không có) · '1'…'9' · '9+'. */
 export const chuSoChuong = (n) => (n > 9 ? '9+' : n > 0 ? String(n) : '');
 
-// ── Kho dùng chung chuông ↔ màn hộp tin: { trangThai: 'chua' | 'co' | 'tat', ds, rieng (đã đăng nhập), luc (ms lần lấy), loi (lần hỏi gần nhất hỏng — giữ bản đang có) } ──
-const DAU = { trangThai: 'chua', ds: [], rieng: false, luc: 0, loi: false };
+// ── Kho dùng chung chuông ↔ màn hộp tin (CHỈ trong bộ nhớ trang): { chu, trangThai: 'chua' | 'co' | 'tat', ds, luc (ms lần lấy), loi (lần hỏi gần nhất hỏng — giữ bản đang có) }.
+// `chu` = PHIÊN của danh sách: token khách (đã đăng nhập) hoặc '' (khách vãng lai). Hộp tin của khách có tin đơn (mã đơn) → danh sách CHỈ được hiện khi `chu` = phiên đang có
+// (laCuaPhien) — khách B đăng nhập ngay sau khách A trên cùng máy không bao giờ thấy tin của A (soát độc lập vòng 1). App.jsx gọi quenHopTin ở MỌI đường thoát phiên (donPhien:
+// Đăng xuất, "Để sau", hết phiên 401). Token đổi (gia hạn) → coi là phiên mới, hỏi lại (an toàn hơn giữ).
+const DAU = { chu: '', trangThai: 'chua', ds: [], luc: 0, loi: false };
 export const khoHopTin = taoKho(DAU);
 let dangHoi = null, hoiCho = null;
+/** Phiên hiện tại của hộp tin: token khách khi đã đăng nhập, '' khi chưa. */
+export const phienHopTin = (dangNhap) => (dangNhap ? docToken() || '' : '');
+/** Kho `k` có phải của phiên đang có không (chuông, màn hộp tin chỉ vẽ khi true). Đã đăng nhập mà không đọc được token → false. */
+export const laCuaPhien = (k, dangNhap) => !!k && k.chu === phienHopTin(dangNhap) && (!dangNhap || !!k.chu);
 
 /**
- * Hỏi POS (ngầm). `dangNhap` chọn cửa; `bay` = giờ POS; `ep` = bỏ mốc GIAY_HOI_LAI. Đổi phiên (rieng khác) → hỏi lại ngay, bỏ danh sách của phiên trước.
- * 404 → 'tat' (quán tắt công tắc; không hỏi lại trong lần mở này với cùng phiên). Lỗi khác (mạng, 429, 5xx) → giữ bản đang có.
+ * Hỏi POS (ngầm). `dangNhap` chọn cửa; `bay` = giờ POS; `ep` = bỏ mốc GIAY_HOI_LAI. Đổi phiên (chu khác) → bỏ danh sách của phiên trước NGAY, hỏi lại.
+ * Lời hỏi của phiên cũ về muộn → bỏ. 404 → 'tat' (quán tắt công tắc; không hỏi lại trong lần mở này với cùng phiên). Lỗi khác (mạng, 429, 5xx) → giữ bản đang có.
  */
 export function taiHopTin(dangNhap, bay, ep = false, nay = Date.now()) {
+  const chu = phienHopTin(dangNhap);
+  if (dangNhap && !chu) return Promise.resolve(khoHopTin.lay());
   const k = khoHopTin.lay();
-  const doiPhien = k.rieng !== !!dangNhap;
-  if (doiPhien) khoHopTin.dat({ ...DAU, rieng: !!dangNhap });
-  else if (k.trangThai === 'tat' || (!ep && k.luc && nay - k.luc < GIAY_HOI_LAI * 1000)) return Promise.resolve(khoHopTin.lay());
-  if (dangHoi && hoiCho === !!dangNhap) return dangHoi;
-  hoiCho = !!dangNhap;
+  if (k.chu !== chu) { dangHoi = null; khoHopTin.dat({ ...DAU, chu }); }
+  else if (k.trangThai === 'tat' || (!ep && k.luc && nay - k.luc < GIAY_HOI_LAI * 1000)) return Promise.resolve(k);
+  if (dangHoi && hoiCho === chu) return dangHoi;
+  hoiCho = chu;
   const p = (dangNhap ? layHopTin() : layHopTinChung()).then(
     (dl) => ({ trangThai: 'co', ds: docDanhSach(dl, bay), luc: nay, loi: false }),
     (e) => (e && e.status === 404 ? { trangThai: 'tat', ds: [], luc: nay, loi: false } : { loi: true }),
   ).then((moi) => {
     if (dangHoi === p) dangHoi = null;
-    if (moi && khoHopTin.lay().rieng === !!dangNhap) khoHopTin.dat({ ...khoHopTin.lay(), ...moi });
+    if (moi && khoHopTin.lay().chu === chu) khoHopTin.dat({ ...khoHopTin.lay(), ...moi });
     return khoHopTin.lay();
   });
   dangHoi = p;
   return p;
 }
-/** Bài thử / Đăng xuất: quên kho (lần mở sau hỏi lại). */
-export const quenHopTin = () => { dangHoi = null; khoHopTin.dat({ ...DAU }); };
+/** Thoát phiên (App.jsx donPhien — Đăng xuất, "Để sau", hết phiên 401): quên danh sách + lời hỏi đang chờ. */
+export const quenHopTin = () => { dangHoi = null; hoiCho = null; khoHopTin.dat({ ...DAU }); };
 
 /**
  * Khách chạm một tin (`tu`: 'hop' hộp tin | 'day' tin đẩy ở màn khoá): ghi "đã đọc"; lần ĐẦU trên máy và không phải tin đơn `d…` → POST /cham { nen_tang, tu }

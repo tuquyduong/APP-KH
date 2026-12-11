@@ -127,8 +127,8 @@ const ANH_TIN = '/anh/bieu-tuong-192.png';
 const MA_DON = /^[A-Za-z0-9_-]{1,64}$/;
 const chuoiCo = (x) => (typeof x === 'string' && x.trim() ? x : '');
 const maDon = (x) => (typeof x === 'string' && MA_DON.test(x) ? x : '');
-const MO = /^[a-z_]{1,20}(:[A-Za-z0-9_-]{1,40})?$/; // dạng `mo` (danh sách đủ ở src/moTin.js)
-const ID_TIN = /^[A-Za-z0-9_-]{1,40}$/;
+const MO = /^[a-z_]{1,20}(:[A-Za-z0-9_-]{1,64})?$/; // dạng `mo` (danh sách đủ ở src/moTin.js; mã ≤ 64 = MA_MO_TOI_DA của POS)
+const ID_TIN = /^[A-Za-z0-9_-]{1,64}$/;
 const moTin = (x) => (typeof x === 'string' && MO.test(x) ? x : '');
 const idTin = (x) => { const s = Number.isInteger(x) && x > 0 ? String(x) : typeof x === 'string' ? x : ''; return ID_TIN.test(s) ? s : ''; };
 
@@ -147,7 +147,7 @@ async function docTin(data) {
   let d = null;
   try { d = data ? data.json() : null; } catch { /* JSON hỏng */ }
   if (!d || typeof d !== 'object') return { ...(await chuMacDinh()), ma: '', mo: '', tin: '' };
-  const ma = maDon(d.ma_don), tin = idTin(d.id), mo = moTin(d.mo) || (d.loai === 'khuyen_mai' ? 'trang_chu' : '');
+  const ma = maDon(d.ma_don), tin = idTin(d.id), mo = moTin(d.mo) || (d.loai !== 'don_san_sang' && (d.loai === 'khuyen_mai' || (typeof d.mo === 'string' && d.mo)) ? 'trang_chu' : ''); // `mo` lạ → Trang chủ (App kiểm đủ)
   return chuoiCo(d.tieu_de) ? { tieuDe: d.tieu_de, noiDung: chuoiCo(d.noi_dung), ma, mo, tin } : { ...(await chuMacDinh()), ma, mo, tin };
 }
 

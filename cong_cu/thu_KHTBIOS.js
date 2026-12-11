@@ -120,11 +120,11 @@ const ngoai = () => { globalThis.window = {}; };
       return [J(ra) === J(['LOI', 'LOI', 'HET_GIO']), J(ra)];
     } finally { globalThis.setTimeout = g; }
   });
-  await thu('B6 duongTuTin: `mo` nội bộ thắng · `mo` lạ (//, https:) bỏ · don_san_sang + ma_don → /don/<mã> · mã lạ → "" · loại khác → ""', async () => {
+  await thu('B6 duongTuTin: `mo` nội bộ thắng · `mo` lạ (//, https:) của tin đơn bỏ (→ /don/<mã>), của tin khác → Trang chủ (KH-THONG-BAO soát vòng 1: `mo` lạ → Trang chủ) · mã lạ → "" · loại khác không `mo` → ""', async () => {
     const I = await napMoi('src/iphone.js');
     const ra = [I.duongTuTin({ mo: '/uudai', loai: 'khuyen_mai' }), I.duongTuTin({ mo: '//x.com', loai: 'don_san_sang', ma_don: 'D12' }), I.duongTuTin({ mo: 'https://x.com' }),
       I.duongTuTin({ loai: 'don_san_sang', ma_don: 'D-12' }), I.duongTuTin({ loai: 'don_san_sang', ma_don: '../x' }), I.duongTuTin({ loai: 'la', ma_don: 'D1' }), I.duongTuTin(null)];
-    return [J(ra) === J(['/uudai', '/don/D12', '', '/don/D-12', '', '', '']), J(ra)];
+    return [J(ra) === J(['/uudai', '/don/D12', '/trangchu?mo=trang_chu', '/don/D-12', '', '', '']), J(ra)];
   });
   await thu('B7 hàm 10: batDauKhung gắn nghe pushNotificationActionPerformed SỚM; chạm tin đơn sẵn sàng → moDuong("/don/<mã>"); tin hỏng → không gọi', async () => {
     const c = capGia(); datCap(c); globalThis.document = { addEventListener() {}, removeEventListener() {} };

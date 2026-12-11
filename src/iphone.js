@@ -168,8 +168,8 @@ export const dangKyThongBao = trong(async () => {
 export function duongTuTin(d) {
   if (!d || typeof d !== 'object') return '';
   if (duongNoiBo(d.mo)) return d.mo;
-  const theoMo = duongTinDay(laMoHopLe(d.mo) || d.loai !== 'khuyen_mai' ? d.mo : 'trang_chu', d.id);
-  if (theoMo) return theoMo;
+  if (laMoHopLe(d.mo)) return duongTinDay(d.mo, d.id);
+  if (d.loai !== 'don_san_sang' && (d.loai === 'khuyen_mai' || (typeof d.mo === 'string' && d.mo))) return duongTinDay('trang_chu', d.id); // `mo` lạ → Trang chủ, vẫn báo chạm (như sw.js); tin đơn cũ giữ /don/<mã>
   const ma = typeof d.ma_don === 'string' || Number.isInteger(d.ma_don) ? String(d.ma_don) : '';
   return d.loai === 'don_san_sang' && /^[A-Za-z0-9_-]{1,40}$/.test(ma) ? `/don/${ma}` : '';
 }

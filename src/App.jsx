@@ -23,7 +23,7 @@ import { canDangNhap, dichSauDangNhap, ghiSdtMay, xoaSdtMay, laDuongMoi, docMaLi
 import { canHoiDongY } from './chinhSach.js';
 import { guiLaiKhiMo, huyKhiDangXuat, goKhiDeSau } from './thongBaoDay.js';
 import { dichCuaMo, docTinDay, boTinKhoiTruyVan } from './moTin.js';
-import { chamMotTin, khoHopTin } from './hopTin.js';
+import { chamMotTin, khoHopTin, quenHopTin, laCuaPhien } from './hopTin.js';
 import { docGio, ghiGio, themMon, demMon, boDongDaGui, dongTheTuDuongDan, dongNapTuDuongDan, dongQuaTuDuongDan } from './gio.js';
 import { chuanHoaMaQua } from './viTien.js';
 import { banGhiCuaDon, docGuiDo, ghiGuiDo, maDonDaTra, moTheoDoi, monDatLai, thamTaoMaMoi } from './datDon.js';
@@ -225,7 +225,7 @@ export default function App() {
   // Giỏ và bản ghi lần gửi đơn (kh_don_gui) GIỮ khi hết phiên (như dữ liệu trên máy, §8); mã giảm thuộc phiên → dọn cùng chỗ. `maCho` giữ để nhận sau khi đăng nhập lại.
   // Đăng xuất (dangXuat) → về Trang chủ, không báo. 401 giữa phiên (hetPhien, KH-SUA-TONG-1 T-02) → báo "Phiên đăng nhập đã hết…" và ĐỨNG YÊN: trang cần đăng nhập
   // (Thanh toán, Tài khoản…) được effect canDangNhap bên dưới đưa tới /dangnhap?tiep=<trang>, đăng nhập lại về đúng trang; trang ai cũng xem (Trang chủ, Menu, /nhanqua) ở lại.
-  const donPhien = () => { datMaGiam(''); datChonVc(CHON_RONG); xoaMenuLuu(); datDangNhap(false); datDaVaoMenu(false); datNhuCau(''); quayLaiMenu.current = false; viTriMenu.current = 0; datDaBiet(false); tnGoc.donBoNho(); xoaKhoKhach(); quenKeHoach(); };
+  const donPhien = () => { datMaGiam(''); datChonVc(CHON_RONG); xoaMenuLuu(); datDangNhap(false); datDaVaoMenu(false); datNhuCau(''); quayLaiMenu.current = false; viTriMenu.current = 0; datDaBiet(false); tnGoc.donBoNho(); xoaKhoKhach(); quenKeHoach(); quenHopTin() /* hộp tin của phiên vừa thoát (KH-THONG-BAO) */; };
   const hetPhien = () => { datThongBao(nd('app.hetPhien')); donPhien(); };
   useEffect(() => { datKhiHetPhien(hetPhien); });
 
@@ -388,7 +388,8 @@ export default function App() {
     if (d.trang === 'menu') moMenu(); else if (d.trang === 'uudai') moUuDai(); else di(taoDuongDan(d.trang));
   }, [tinCho, menu.dl, menu.loi]);
   // Quán tắt công tắc (404) mà đang đứng ở /thongbao → về Trang chủ.
-  const hopTinTat = dungKho(khoHopTin).trangThai === 'tat';
+  const khoTin = dungKho(khoHopTin);
+  const hopTinTat = laCuaPhien(khoTin, dangNhap) && khoTin.trangThai === 'tat';
   useLayoutEffect(() => { if (trang === 'thongbao' && hopTinTat) thay(taoDuongDan('trangchu')); }, [trang, hopTinTat]);
 
   return (

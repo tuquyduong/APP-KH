@@ -2,15 +2,16 @@
 // Hàm THUẦN, không phụ thuộc gì (iphone.js, hopTin.js, App.jsx cùng dùng; bài thử nạp thẳng). sw.js không nạp được module → chỉ chuyển nguyên chuỗi `mo` cho App.
 //   trang_chu · menu · vi · uu_dai · gio_vang · mon:<mã món> · ct:<mã chương trình> · don:<mã đơn>
 // `mo` lạ, mã sai dạng → Trang chủ (không báo lỗi — POS thêm loại tin mới thì App cũ không vỡ). `ma:<MÃ>` (mã săn sale) là bước 3–4, CHƯA có hợp đồng → coi là lạ.
-const MA = /^[A-Za-z0-9_-]{1,40}$/; // mã / id trong `mo` và id tin: chữ, số, "_", "-" (không "/", không ".." — không đi ra ngoài đường dẫn)
+export const MA_TOI_DA = 64; // = MA_MO_TOI_DA của POS (nhánh viec/THONG-BAO-KM-1 server/thong_bao/hangSo.js — soát vòng 1)
+const MA = new RegExp(`^[A-Za-z0-9_-]{1,${MA_TOI_DA}}$`); // mã / id trong `mo` và id tin: chữ, số, "_", "-" (không "/", không ".." — không đi ra ngoài đường dẫn)
 const DON_GIAN = { trang_chu: 'trangchu', menu: 'menu', vi: 'vi', uu_dai: 'uudai' };
 const CO_MA = ['mon', 'ct', 'don'];
-export const MO_TOI_DA = 60; // độ dài tối đa của chuỗi `mo` (dài hơn → lạ)
+export const MO_TOI_DA = MA_TOI_DA + 4; // độ dài tối đa của chuỗi `mo` ("mon:" + mã) — dài hơn → lạ
 
 /** Chuỗi `mo` → đích: { trang } | { gioVang: true } | { mon } | { ct } | { don }. Lạ → { trang: 'trangchu', la: true }. */
 export function dichCuaMo(mo) {
   const s = typeof mo === 'string' && mo.length <= MO_TOI_DA ? mo : '';
-  if (DON_GIAN[s]) return { trang: DON_GIAN[s] };
+  if (Object.prototype.hasOwnProperty.call(DON_GIAN, s)) return { trang: DON_GIAN[s] }; // chỉ khoá RIÊNG: "constructor", "__proto__" không phải chỗ mở (không Object.hasOwn — trình duyệt cũ / Zalo)
   if (s === 'gio_vang') return { gioVang: true };
   const i = s.indexOf(':');
   const loai = i > 0 ? s.slice(0, i) : '', ma = i > 0 ? s.slice(i + 1) : '';
@@ -39,12 +40,15 @@ export function duongTinDay(mo, id) {
   return `/trangchu?${q}`;
 }
 
-/** Đọc `?mo=&tin=` của một chuỗi truy vấn → { mo, tin } | null (không có `mo` hợp lệ). */
+/**
+ * Đọc `?mo=&tin=` của một chuỗi truy vấn → { mo, tin } | null (không có `mo`). `mo` lạ → 'trang_chu' (vẫn xoá khỏi thanh địa chỉ + báo /cham — cùng luật với
+ * sw.js và App iPhone, soát vòng 1).
+ */
 export function docTinDay(timKiem) {
   const q = new URLSearchParams(String(timKiem || ''));
   const mo = q.get('mo');
-  if (!mo || !laMoHopLe(mo)) return null;
-  return { mo, tin: idTin(q.get('tin') || '') };
+  if (mo === null) return null;
+  return { mo: laMoHopLe(mo) ? mo : 'trang_chu', tin: idTin(q.get('tin') || '') };
 }
 
 /** Bỏ `mo`, `tin` khỏi chuỗi truy vấn (giữ tham số khác) → '' hoặc '?…'. */

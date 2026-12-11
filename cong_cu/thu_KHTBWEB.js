@@ -486,7 +486,7 @@ async function trinhDuyet(pw, ND) {
     them(`tk-bat-${rong}`, { rong, gio: [] }, async ({ t, ctx }) => {
       await ctx.addInitScript(dayGia, CFG); const P = await giaPos(ctx);
       await vaoTk(t);
-      k(`A2 [${rong}] quán bật → dòng "Đơn hàng" (KH-THONG-BAO: hai công tắc, đổi tên 11.12) + công tắc TẮT; chưa chạm thì 0 lần hỏi quyền (A6)`, (await dong(t).count()) === 1 && /Đơn hàng/.test(await chu(t, '#account .tb-dong'))
+      k(`A2 [${rong}] quán bật → dòng "Thông báo đơn hàng" (KH-THONG-BAO: hai công tắc, chủ quán đặt tên 11.12 15:53) + công tắc TẮT; chưa chạm thì 0 lần hỏi quyền (A6)`, (await dong(t).count()) === 1 && /Thông báo đơn hàng/.test(await chu(t, '#account .tb-dong'))
         && (await congTac(t).getAttribute('aria-checked')) === 'false' && (await tb(t)).hoi === 0 && P.post.length === 0);
       k(`A7 [${rong}] dòng gắn data-nd (tên + câu lợi ích)`, (await t.locator('#account .tb-dong [data-nd="tb.tk.ten"]').count()) >= 1 && (await t.locator('#account .tb-dong [data-nd="tb.tk.loiIch"]').count()) === 1);
       k(`[${rong}] Tài khoản không tràn ngang`, !(await tranNgang(t)));

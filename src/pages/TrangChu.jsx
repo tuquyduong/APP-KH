@@ -31,7 +31,7 @@ import { dungGia } from '../heThong.js';
 import { nhacGiaHan } from '../giaHang.js';
 import { Ico } from '../components/BieuTuong.jsx';
 import { TheMoiBan } from '../components/MoiBanBe.jsx';
-import ChuongTin from '../components/ChuongTin.jsx';
+import ChuongTin, { dungChuong } from '../components/ChuongTin.jsx';
 
 // Trang chủ theo demo, đúng thứ tự khối. Khối thuộc VIỆC SAU để TRỐNG (không thay bằng gì):
 //   Mời bạn bè, combo → sau khai trương. Thẻ "Xem cách dùng app" + "Bán chạy | Ưu đãi" (KH-ND-2) theo demo. Ô "Kế hoạch và nhắc việc" (KH-UI-5b) nằm cạnh thẻ hội viên như demo.
@@ -150,7 +150,8 @@ export default function TrangChu({ quangCao, moQuangCao, menu, dangNhap, daBiet 
   const di = (dich) => () => DICH[dich]();
   const moi = { tieuDe: nd('home.moi.t'), phu: nd('home.moi.p'), nut: nd('home.moi.nut') };
   const { bang: keHoach } = dungKeHoach(daBiet);
-  const chuong = moHopTin ? <ChuongTin dangNhap={dangNhap} mo={moHopTin} /> : null; // KH-THONG-BAO: chuông hộp tin (demo .icon-btn) — tự ẩn khi quán tắt / chưa có dữ liệu
+  const ch = dungChuong(dangNhap);
+  const chuong = moHopTin && ch.hien ? <ChuongTin so={ch.so} mo={moHopTin} /> : null; // KH-THONG-BAO: chuông hộp tin (demo .icon-btn) — ẩn khi quán tắt / chưa có dữ liệu / không thuộc phiên
 
   return (
     <Man id="home">
