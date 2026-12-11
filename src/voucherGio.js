@@ -57,7 +57,8 @@ export function xetVoucher(bg, ma) {
 
 /**
  * Khối "Voucher chưa dùng được" ở Thanh toán: các mã ĐÃ GỬI (`gui`) mà POS không tính → [{ ma, loi, xet }]. `maGiam` = mã ở ô mã (bỏ qua).
- * Có `vouchers_xet` (v51): theo đó (`loi` = `ly_do`, thiếu thì lời `voucher_loi`), `xet: true`; mã `voucher_loi` mà xét không nhắc vẫn hiện. POS cũ: nguyên `voucher_loi`.
+ * Có `vouchers_xet` (v51): theo đó (`loi` = `ly_do`, thiếu thì lời `voucher_loi`). `xet` = POS xét mã đó `dung_duoc: false` → chữ xám (như Giỏ, kể cả lời dự phòng);
+ * mã `voucher_loi` mà xét không nhắc vẫn hiện, `xet: false` → chữ đỏ (như Giỏ). POS cũ: nguyên `voucher_loi`, `xet: false`.
  */
 export function dsChuaDung(bg, gui, maGiam) {
   if (!bg) return [];
@@ -69,9 +70,10 @@ export function dsChuaDung(bg, gui, maGiam) {
     // mã đang ở ô mã (đi bằng `ma_giam`, không nằm trong `vouchers`) / POS đã tính giảm → số POS thắng lời xét: không liệt kê (soát vòng 1)
     if (!x || x.dungDuoc || coMa(ra.map((r) => r.ma), ma) || coMa([maGiam], ma) || trangThaiVoucher(ma, bg, maGiam) === 'dung') continue;
     const loi = x.lyDo || ((bg.voucherLoi || []).find((l) => hoa(l.ma) === hoa(ma)) || {}).error || '';
-    if (loi) ra.push({ ma, loi, xet: !!x.lyDo });
+    if (loi) ra.push({ ma, loi, xet: true }); // POS ĐÃ xét "chưa dùng được" → xám như Giỏ, kể cả khi lời là dự phòng voucher_loi (KH-SUA-NHO-4)
   }
-  return [...ra, ...loiCu.filter((l) => !coMa(ra.map((r) => r.ma), l.ma) && !(xetVoucher(bg, l.ma) || {}).dungDuoc)];
+  return [...ra, ...loiCu.filter((l) => !coMa(ra.map((r) => r.ma), l.ma) && !(xetVoucher(bg, l.ma) || {}).dungDuoc)
+    .map((l) => ({ ...l, xet: (xetVoucher(bg, l.ma) || {}).dungDuoc === false }))];
 }
 
 /**

@@ -6,7 +6,7 @@ import { hoiDongY, soLanDongY } from './hoiDongY.js';
 
 const ENV = import.meta.env || {};
 
-const KHOA_TOKEN = 'kh_token';
+export const KHOA_TOKEN = 'kh_token'; // export: hopTin.js nghe tab khác đăng xuất (KH-SUA-NHO-4)
 let tokenBoNho = '';
 let khiHetPhien = () => {};
 

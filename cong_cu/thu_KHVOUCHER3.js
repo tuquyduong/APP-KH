@@ -41,8 +41,8 @@ const BG = (them = {}) => ({ success: true, dong: [], tam_tinh: 70000, giam: [],
   const moi = doc(BG({ voucher_loi: [{ ma: 'Z0', code: 'VOUCHER_KHONG_GIAM', error: 'Voucher Z0: Không giảm được trên đơn này (0đ)' }, { ma: 'M1', code: 'VOUCHER_CHUA_DU_DON', error: 'Lời loi M1' }],
     vouchers_xet: [{ ma: 'OK', dung_duoc: true, ly_do: null }, { ma: 'Z0', dung_duoc: false, ly_do: 'Không giảm được trên đơn này (0đ)' }, { ma: 'M1', dung_duoc: false, ly_do: null },
       { ma: 'SHIP', dung_duoc: false, ly_do: 'Voucher giao hàng chỉ dùng cho đơn giao' }] }));
-  k('A3 dsChuaDung v51: CHỈ mã đã gửi mà POS xét không dùng được; lời = ly_do (xet: true), thiếu ly_do → lời voucher_loi; mã không gửi (SHIP) / dùng được (OK) không hiện',
-    J(cd(moi, ['OK', 'Z0', 'M1'])) === J([{ ma: 'Z0', loi: 'Không giảm được trên đơn này (0đ)', xet: true }, { ma: 'M1', loi: 'Lời loi M1', xet: false }]), J(cd(moi, ['OK', 'Z0', 'M1'])));
+  k('A3 dsChuaDung v51: CHỈ mã đã gửi mà POS xét không dùng được; lời = ly_do, thiếu ly_do → lời voucher_loi; cả hai xet: true (xám như Giỏ — KH-SUA-NHO-4); mã không gửi (SHIP) / dùng được (OK) không hiện',
+    J(cd(moi, ['OK', 'Z0', 'M1'])) === J([{ ma: 'Z0', loi: 'Không giảm được trên đơn này (0đ)', xet: true }, { ma: 'M1', loi: 'Lời loi M1', xet: true }]), J(cd(moi, ['OK', 'Z0', 'M1'])));
   k('A3 VOUCHER_KHONG_GIAM (mã mới v51) trong voucher_loi[] được đọc như mã voucher khác', moi.voucherLoi.some((x) => x.code === 'VOUCHER_KHONG_GIAM' && x.ma === 'Z0'));
   k('A3 dsChuaDung: mã đang ở ô mã (ma_giam) KHÔNG liệt kê dù xét nói không dùng được — số POS thắng (soát vòng 1)',
     J(cd(doc(BG({ giam: [{ loai: 'ma_giam', so_tien: 20000, ma: 'Z0' }], vouchers_xet: [{ ma: 'Z0', dung_duoc: false, ly_do: 'Mỗi đơn dùng tối đa 3 voucher' }] })), ['Z0'], 'z0')) === '[]');
@@ -57,7 +57,7 @@ const BG = (them = {}) => ({ success: true, dong: [], tam_tinh: 70000, giam: [],
   k('A7 chạm lại A → A đứng đầu, gửi A + B (1 chạm lấy lại)', J(VG.dsGui ? VG.dsGui(VI0, c2) : []) === J(['A', 'B']) && c2.coDinh === true, J(c2));
   k('A7 chưa bỏ lần nào → tự chọn sẵn như KH-VC-2 (gửi mọi voucher không ship, hạn sớm trước); chamVoucher không danh sách → như cũ',
     VG.dsGui && J(VG.dsGui(VI0, VG.CHON_RONG)) === J(['A', 'B', 'C']) && J(VG.chamVoucher(VG.CHON_RONG, 'B', true)) === J({ boTay: ['B'], chonTay: [] }));
-  k('A3 dsChuaDung: không báo giá → rỗng; gửi trống → chỉ voucher_loi mà xét không nói "dùng được"', J(cd(null, ['A'])) === '[]' && J(cd(moi, [])) === J([{ ma: 'Z0', loi: 'Voucher Z0: Không giảm được trên đơn này (0đ)', xet: false }, { ma: 'M1', loi: 'Lời loi M1', xet: false }]), J(cd(moi, [])));
+  k('A3 dsChuaDung: không báo giá → rỗng; gửi trống → chỉ voucher_loi mà xét không nói "dùng được" (xét nói không dùng được → xet: true, xám như Giỏ — KH-SUA-NHO-4)', J(cd(null, ['A'])) === '[]' && J(cd(moi, [])) === J([{ ma: 'Z0', loi: 'Voucher Z0: Không giảm được trên đơn này (0đ)', xet: true }, { ma: 'M1', loi: 'Lời loi M1', xet: true }]), J(cd(moi, [])));
 
   const IDX = await nap('src/noiDung/nd/index.js');
   const DM = Object.fromEntries((IDX.DANH_MUC || []).map((m) => [m.khoa, m]));

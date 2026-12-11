@@ -35,13 +35,20 @@ const khoNhuCauDs = taoKho(null);
 export function dungNhuCauTuMenu(dl) {
   const ds = useMemo(() => layNhuCauDs(dl), [dl]);
   useEffect(() => { khoNhuCauDs.dat(ds); }, [ds]);
-  const coNhan = useMemo(() => mang(dl && dl.data).some((m) => nhanMon(m).length > 0), [dl]);
-  useEffect(() => { khoCoNhan.dat(coNhan); }, [coNhan]); // KH-NHAN-MON: menu có món mang nhãn → mọi thẻ chừa một dòng chip (giá thẳng hàng)
   return ds;
 }
 
 // Menu đang giữ có ít nhất một món mang nhãn POS (v52) — thẻ món (MonO) đọc để chừa đúng MỘT dòng chip cho MỌI thẻ (thẻ không nhãn vẫn chừa → tên, giá thẳng hàng trong một hàng lưới).
+// Đặt ở MỘT chỗ: dungMenu.js (menu của cả App) — ngay khi có dữ liệu (bản lưu lúc mở App, mỗi lần /menu về), TRƯỚC khi màn vẽ: không phụ thuộc Trang chủ / Menu
+// đã vẽ chưa (mở thẳng /tracnghiem — KH-SUA-NHO-4), không nhảy một nhịp ở lần vẽ đầu.
 const khoCoNhan = taoKho(false);
+/** Ghi cờ "menu có nhãn" từ dữ liệu /menu (`dl` — { data[] } | null). Không đổi thì không báo (thẻ không vẽ lại). */
+export function ghiCoNhanMenu(dl) {
+  const co = mang(dl && dl.data).some((m) => nhanMon(m).length > 0);
+  if (khoCoNhan.lay() !== co) khoCoNhan.dat(co);
+}
+/** Cờ "menu có nhãn" đang giữ (hàm thuần cho bài thử / chỗ không phải màn). */
+export const layCoNhanMenu = () => khoCoNhan.lay() === true;
 /** Thẻ món: menu có nhãn không (để chừa dòng chip). */
 export function dungCoNhanMenu() {
   return useSyncExternalStore(khoCoNhan.dangKy, khoCoNhan.lay, khoCoNhan.lay) === true;
@@ -101,7 +108,7 @@ const MAU = /^#[0-9a-f]{6}$/i;
 export const nhanMon = (mon) => mang(mon && mon.nhan).filter((n) => n && typeof n.ten === 'string' && n.ten.trim())
   .map((n) => ({ ma: typeof n.ma === 'string' && n.ma ? n.ma : null, ten: n.ten.trim(), mau: MAU.test(n.mau || '') ? n.mau : '', mauChu: MAU.test(n.mau_chu || '') ? n.mau_chu : '' }));
 /** Món mang nhãn mã `ma` (một trong NHAN_CO_DINH), giữ thứ tự menu POS. Chỉ theo `ma` POS — nhãn `ma: null` không vào nhóm nào. */
-export const monTheoNhan = (menu, ma) => mang(menu).filter((m) => m && mang(m.nhan).some((n) => n && n.ma === ma));
+export const monTheoNhan = (menu, ma) => mang(menu).filter((m) => m && nhanMon(m).some((n) => n.ma === ma)); // cùng lọc với chip (nhãn thiếu tên bỏ — KH-SUA-NHO-4)
 
 /** Bốn nhóm món nổi bật theo nhãn POS (Trang chủ + Menu Highlands): { ban, moi, hot, dacBiet } — nhóm không có món là mảng rỗng (màn ẩn tab / nhóm). */
 export function monNoiBat(menu) {

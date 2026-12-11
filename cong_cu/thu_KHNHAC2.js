@@ -169,9 +169,9 @@ async function trinhDuyet(pw) {
     await t.route(`${GOC_URL}/**`, async (r) => {
       const p = new URL(r.request().url()).pathname, json = (status, o) => r.fulfill({ status, contentType: 'application/json', body: JSON.stringify(o) });
       if (p === '/bundle.js') return r.fulfill({ contentType: 'text/javascript', body: goi });
-      if (p === '/ham.js') return r.fulfill({ contentType: 'text/javascript', body: ham });
+      if (p === '/ham.js') return r.fulfill({ contentType: 'text/javascript; charset=utf-8', body: ham }); // bó có chữ có dấu (regex): khai charset, không thì trang /trong đọc sai mã (KH-SUA-NHO-4)
       if (p === '/bundle.css') return r.fulfill({ contentType: 'text/css', body: css });
-      if (p === '/trong') return r.fulfill({ contentType: 'text/html', body: '<!doctype html><script src="/ham.js"></script>' });
+      if (p === '/trong') return r.fulfill({ contentType: 'text/html; charset=utf-8', body: '<!doctype html><meta charset="utf-8"><script src="/ham.js"></script>' });
       if (!p.startsWith('/api/kh')) return /\.[a-z0-9]+$/.test(p) ? r.fulfill({ status: 204, body: '' }) : r.fulfill({ contentType: 'text/html', body: html });
       if (p === '/api/kh/toi') return json(200, { khach: { sdt: SDT, ten: 'Khách thử', ngay_tao: '2026-01-01 00:00:00', qr: 'QR' } });
       return json(500, { error: 'chưa giả', code: 'LOI_GIA' });
