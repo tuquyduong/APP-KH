@@ -30,3 +30,4 @@ chữ pháp lý đối chiếu từng đường thoát phiên với code.
 - NGHI NGỜ (có sẵn trên main, ghi lại, không làm trước khai trương): web không mời khách B bật (thẻ mời web chỉ khi quyền 'default'); Đăng xuất lúc mất mạng → DELETE hỏng,
   máy vẫn nhận tin tới khi có người đăng nhập; quyền thông báo tắt lúc đổi khách → chuyển máy ở lần mở App sau.
 - Cổng sau bản sửa đua: xem dòng dưới.
+- 11.12 ~11:00 sau bản sửa đua: `KHONG_TRINH_DUYET=1 cong.js chay . 30f036a HEAD viec/KH-MAY-CHUNG` → ✓ CỔNG CHẠY ĐẠT · thu_KHTBWEB Chromium 135/0 · `--day-du` (không trình duyệt) 134/0, build xanh. Gộp main.
