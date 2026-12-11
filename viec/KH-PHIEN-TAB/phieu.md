@@ -18,7 +18,11 @@ src/App.jsx
 src/phienTab.js
 src/luuMay.js
 cong_cu/thu_KHPHIENTAB.js
+cong_cu/thu_KHSUANHO4.js
 viec/KH-PHIEN-TAB/
+
+## Bài thử cũ sửa
+- cong_cu/thu_KHSUANHO4.js — ca C3 (hộp tin hai tab, phần Chromium) theo luật mới: tab khác đổi sang khách KHÁC → tab B TẢI LẠI thành khách mới (chuông của khách B, không còn số khách A). Phần không trình duyệt không đổi nên xanh trên gốc; bản sửa ĐỎ trên gốc trong Chromium (bằng chứng ở bang_chung_do.txt)
 
 ## Nghiệm thu
 - A1 tab A Đăng xuất → tab B không gọi POS bằng token khách cũ (POS giả ghi Authorization), không hiện tên / số / giỏ khách cũ; B ở trang cần đăng nhập → Trang chủ;
@@ -27,5 +31,8 @@ viec/KH-PHIEN-TAB/
 - A3 (K5) tự gia hạn ở tab A (token mới, cùng khách) → B giữ nguyên, không thoát, không nạp lại, lượt POS sau mang token mới.
 - A4 (K5) cửa sổ chặn ghi kho → đăng nhập vẫn dùng được (token trong bộ nhớ trang).
 - A5 đột biến: bỏ nghe storage → bài đỏ; để lại đường rơi về token bộ nhớ → bài đỏ (+ các VS- khác trong dot_bien_tay.js).
-- A6 bài ĐỎ trên gốc 4355809, xanh trên nhánh; `--day-du` + cổng ĐẠT.
+- A6 bài ĐỎ trên gốc (main lúc rebase), xanh trên nhánh; `--day-du` + cổng ĐẠT.
+- A7 (soát vòng 1) tab bị đóng băng / lấy lại từ bfcache lỡ sự kiện `storage` → khi hiện lại (`pageshow` persisted, `visibilitychange`) so lại kho bằng cùng đường xử lý;
+  phiên chỉ ở bộ nhớ trang (kho chặn, token tạm) không bị so lại (K5).
+- A8 (soát vòng 1) thu_KHSUANHO4 C3 sửa theo luật mới (B tải lại thành khách mới).
 - Không có chữ mới cho khách (câu "Phiên đăng nhập đã hết…" dùng lại mục `app.hetPhien` có sẵn).
