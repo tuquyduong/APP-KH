@@ -1,0 +1,60 @@
+# KH-IOS-GHIAM — App iPhone: ghi âm nhắc việc (phần WEB của cầu nối iPhone v3)
+<!-- Nguồn: thư chat iPhone YEU_CAU_IOS_GUI_APPKH_11122026 (16:40) mục 1, 2, 4 — chủ quán chốt 15:47 "1 làm, câu micro OK". Mục 3 (huy hiệu Ví) KHÔNG làm ở đây.
+     Phía iPhone: phiếu IOS-9. Việc thường [Th] — giao diện + cầu nối, không đụng tiền; dữ liệu khách (tiếng ghi âm) chỉ trên máy, không gửi đi đâu. -->
+
+## Mục tiêu
+1. Hợp đồng cầu nối: chép bản v3 của chat iPhone vào `thiet_ke/HOP_DONG_CAU_NOI_IOS.md` mục 2c — hàm 16 `luuTiengNhac` (`TQDKhung.luuTieng`), 17 `xoaTiengNhac`
+   (`TQDKhung.xoaTieng`), hàm 4 mở rộng (`am_thanh` → `sound`, `luc` có giây, `lap.giay`). Khối máy đọc có 16 / 17 để K12b cho gọi.
+2. `ghiAmDuocPhep` trong App iPhone: hiện khi khung báo `cau_noi >= 3` VÀ công tắc /admin MỚI `hien.ip.ghiAm` (battat, mặc định BẬT, nhóm "Kế hoạch › Tiếng nhắc" — đã gắn manNhom).
+3. Lưu tiếng → IndexedDB như web + hàm 16 (base64 ≤ 2 MB); hàm 16 lỗi → bỏ bản trong kho, báo câu dễ hiểu (mục danh mục `tieng.loiMay`), việc giữ Chuông của App.
+4. `dongBoNhacMay`: việc có tiếng (khung v3 + công tắc bật) → `lan` nhắc cách 30 giây, mỗi nhắc `am_thanh`; ≤ 60 nhắc tổng (cắt xa nhất).
+5. Xoá một tiếng → hàm 17(id); Đăng xuất / khách khác (luuMay → xoaKhoTieng) và "Xoá toàn bộ dữ liệu Kế hoạch" → hàm 17().
+6. Ngoài khung (web thường) và khung v1 / v2: KHÔNG đổi hành vi (bài thử đối chứng; so ảnh web trước / sau).
+
+## Phạm vi
+- src/iphone.js
+- src/tiengNhac.js
+- src/nhacMay.js
+- src/App.jsx
+- src/components/TiengNhac.jsx
+- src/components/dungKeHoach.js
+- src/noiDung/nd/keHoach.js
+- thiet_ke/HOP_DONG_CAU_NOI_IOS.md
+- cong_cu/thu_KHIOSGHIAM.js
+- cong_cu/thu_KHIOSWEB1.js
+- cong_cu/thu_KHTBIOS.js
+- viec/KH-IOS-GHIAM/**
+
+## Cách làm
+- Số cầu nối: GIỮ `public/cau_noi.json` = 2, `CAU_NOI_PHIEN_BAN = 2`, `PHIEN_BAN: 2` (dòng đầu + `phien_ban` khối máy đọc) trên nhánh này — K12b đòi ba số bằng nhau,
+  và App KH chỉ gộp `cau_noi: 3` khi chat iPhone báo đã gộp IOS-9 + `KHUNG_CAU_NOI = 3` (thư mục 4). Code chạy được với khung v2 lẫn v3 (dò `thongTin().cau_noi >= 3`).
+  **LẦN GỘP v3 (chat chính, commit riêng cuối cùng, khi chat iPhone báo): đổi 2 → 3 ở BỐN chỗ** — `public/cau_noi.json`, `CAU_NOI_PHIEN_BAN` (`src/iphone.js`),
+  dòng `PHIEN_BAN:` và `"phien_ban":` của `thiet_ke/HOP_DONG_CAU_NOI_IOS.md` (+ một dòng nhật ký). Bài thử đọc số từ mã nên không phải sửa bài nào.
+- `iphone.js`: một chỗ hỏi số cầu nối (`cauNoiKhung`, một lần) cho `khungV2` / `khungV3`; `daBietKhungV3()` đọc ngay (đồng bộ) cho màn và cho đồng bộ nhắc.
+  Hàm 16 / 17 bọc `trong3` — khung < 3 hoặc ngoài khung → `{ bo_qua: true }`, không gọi khung. base64 tự viết (K2c cấm btoa).
+- `tiengNhac.js`: `ghiAmDuocPhep` thêm `v3`, `batIp`; `tiengLamChuongMay()`; `luuTieng` / `xoaTieng` / `xoaKhoTieng` gọi hàm 16 / 17 (ngoài khung trả bo_qua — y hệt cũ).
+- `nhacMay.dsNhacMay(…, { tieng })`: tieng false → y hệt trước. `dungKeHoach.dongBoNhac` truyền `tiengLamChuongMay()` (đồng bộ — không chờ hỏi khung, để lần đăng xuất `[]`
+  không bị lần cũ đè). `App.jsx`: hỏi `khungV3()` một lần, biết là v3 → đồng bộ lại.
+
+## Bài thử cũ sửa
+- cong_cu/thu_KHIOSWEB1.js — ca A1 ghim số cầu nối = 2: đọc số từ src/iphone.js (≥ 2, cau_noi.json bằng số đó) để lần gộp v3 không phải sửa bài; bản gốc vẫn xanh trên code mới
+- cong_cu/thu_KHTBIOS.js — ca A1 ghim PHIEN_BAN 2 ở ba chỗ: đọc số từ mã (≥ 2, ba chỗ bằng nhau); bản gốc vẫn xanh trên code mới
+
+## Nghiệm thu
+- A1 Hợp đồng mục 2c + khối máy đọc (16, 17 `"tu_ban": 3`); K12 / K12b xanh; ba số cầu nối bằng nhau (2 trên nhánh).
+- A2 `khungV3`: cau_noi 3 → true (hỏi khung một lần, chung với khungV2); 2 / 1 / thiếu plugin / ngoài khung → false.
+- A3 Hàm 16: base64 đúng (so Buffer), trả `{ am_thanh, giay }`; sai id / rỗng / quá cỡ → LOI không gọi khung; lỗi khung (KHONG_HO_TRO, LOI, ném, tên chuông lạ) → `{ loi }`;
+  treo → HET_GIO (20 s). Hàm 17: `{ id }` / `{}`. Khung v2 / ngoài khung: `{ bo_qua: true }`, 0 lời gọi.
+- A4 Hàm 4: `am_thanh` → `sound`; `luc` có giây; `lap.giay` → `on.second`; nhắc dạng cũ ra y hệt (đối chứng).
+- B1 Ghi âm hiện trong App iPhone khung v3 + công tắc bật; khung v2 / công tắc tắt → ẩn; web không đổi.
+- B2 Lưu: IndexedDB + hàm 16 cùng id; hàm 16 lỗi → kho trống, câu `tieng.loiMay`, chip không thêm, hàm 17(id) dọn.
+- B3 Nhắc: việc có tiếng lan 1 / 2 / 3 → 1 / 2 / 3 nhắc `…THH:mm`, `…:30`, phút kế `…:00`, cùng `am_thanh`; ≤ 60 tổng, cắt xa nhất; qua nửa đêm đúng ngày; tắt công tắc / khung v2 → như cũ.
+- B4 Xoá tiếng → hàm 17(id); Đăng xuất / khách khác / xoá Kế hoạch → hàm 17(); cùng khách đăng nhập lại → không xoá.
+- C1 Mọi chữ mới có khoá + `data-nd`, sửa được ở /admin: `hien.ip.ghiAm`, `tieng.loiMay`, `tieng.gioiHanIp` (nhóm "Kế hoạch › Tiếng nhắc"); mục mới tới được ở /admin:
+  Đi tới màn → Kế hoạch → Chữ của màn này / Tìm chữ. K9, K10 xanh.
+- C2 Bài `thu_KHIOSGHIAM` đỏ trên gốc a2c1cd7, xanh sau; bài cũ chạm tới xanh; `--day-du` + cổng ĐẠT.
+
+## Thử tay (chủ quán, CN 13.12 trên iPhone thật — TestFlight có IOS-9)
+1. Kế hoạch → thêm việc → Hẹn giờ nhắc → "Ghi âm tiếng mới" → iPhone hỏi micro (câu micro đã duyệt) → ghi 3–5 giây → Lưu tiếng → chọn "3 lần" → Thêm.
+2. Khoá máy chờ tới giờ: thông báo kêu bằng tiếng vừa ghi, 3 lần cách 30 giây.
+3. /admin tắt "tiếng nhắc tự ghi âm TRONG APP IPHONE" → mở lại App iPhone: không còn nút ghi âm, nhắc về chuông thường; web vẫn ghi âm được.
