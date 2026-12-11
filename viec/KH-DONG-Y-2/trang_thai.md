@@ -49,3 +49,9 @@
 - thu_KHDONGY2: `KHONG_TRINH_DUYET=1` 44/0 · Chromium 81/0. KHMUA1b Chromium 261/0.
 - `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du`: 137 đạt · 0 hỏng.
 - Cổng `chay . 8024cfa HEAD viec/KH-DONG-Y-2` → ✓ CỔNG CHẠY ĐẠT (CẢNH BÁO A16: trên gốc bài dừng sớm ở 10 ca — chưa có hoiDongY.js).
+
+## Soát độc lập vòng 3 (11.12): ĐẠT
+Không lỗi. Lỗi vòng 2 (hai cửa sổ → hai đơn) sửa thật (ThanhToan.jsx truocGuiLai, ca B11); không chặn oan (bản ghi khoá khác lúc gửi lại chỉ có thể do cửa sổ khác ghi trong lúc chờ). Đường tiền: không đơn trùng, không lặp, không mất dấu đơn, không gửi lại cho khách khác, nhánh PIN thống nhất.
+Nghi ngờ rất hiếm (không chặn gộp): khe vài trăm ms khi cửa sổ khác đăng xuất / đăng nhập lại / đặt xong trong lúc 403 đang về; đua daTra giữa hai tab làm màn im lặng (không mất tiền).
+Thu_KHDONGY2: Node 44/0 · Chromium 81/0.
+CHỜ GỘP: POS chốt hợp đồng DONG-Y-2 + trả lời 5 câu (thư TRA_LOI_APPKH_GUI_POS_11122026c).
