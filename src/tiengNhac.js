@@ -53,6 +53,7 @@ export const hoiGhiAmMay = () => khungV3().then((co) => (co ? dsTieng().then(() 
 // Tập id tiếng đang có trong kho trên máy — đọc NGAY (đồng bộ) khi đặt nhắc trên điện thoại: việc trỏ tiếng không có trên máy (tệp chuyển dữ liệu chỉ mang tên tiếng,
 // tiếng đã xoá mà việc khác còn trỏ) nhắc bằng chuông App một lần, như web (chonTiengPhat). Cập nhật ở dsTieng / luuTieng / xoaTieng / xoaKhoTieng.
 let idTrenMay = new Set();
+let lanXoaKho = 0; // tăng mỗi lần xoá CẢ kho (Đăng xuất / khách khác / xoá Kế hoạch) — lần Lưu đang chờ khung thấy số đổi thì bỏ tiếng của mình (§8)
 /** Tiếng `id` có trong kho trên máy không (theo lần đọc / ghi kho gần nhất; chưa đọc kho → false). */
 export const tiengCoTrenMay = (id) => idTrenMay.has(id);
 
@@ -84,11 +85,15 @@ async function lamViec(idb, kieu, f) {
  */
 export async function luuTieng({ ten, blob, giay }, idb = khoMay()) {
   let id;
+  const lanXoa = lanXoaKho;
+  const daXoaKho = async () => { if (lanXoa === lanXoaKho) return false; await xoaTieng(id, idb); return true; }; // kho bị xoá trong lúc lưu → bỏ bản này (kho + chuông trong khung)
   try {
     id = `t${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
     await lamViec(idb, 'readwrite', (b) => b.put({ id, ten: chuanTen(ten), giay, mime: blob.type || '', blob, luc: Date.now() }));
   } catch { return { loi: 'KHONG_LUU' }; }
+  if (await daXoaKho()) return { loi: 'HUY' };
   const k = await luuTiengNhac(id, blob);
+  if (await daXoaKho()) return { loi: 'HUY' }; // khung lưu xong SAU lần xoá kho (tới 20 giây): tiếng của khách trước không được ở lại máy
   if (k && k.loi) { await xoaTieng(id, idb); return { loi: 'KHUNG' }; }
   idTrenMay.add(id);
   return { id };
@@ -114,6 +119,7 @@ export async function xoaTieng(id, idb = khoMay()) {
 /** Xoá CẢ kho tiếng (Đăng xuất / khách khác / nút xoá Kế hoạch) + mọi chuông tiếng trong khung App iPhone. Không có kho / bị chặn → không làm gì, không ném. */
 export function xoaKhoTieng(idb = khoMay()) {
   idTrenMay = new Set();
+  lanXoaKho++;
   xoaTiengNhac(); // App iPhone v3: xoá HẾT chuông tiếng của App trong khung (hàm 17 không id); ngoài khung / khung cũ: không làm gì
   return new Promise((xong) => {
     try {

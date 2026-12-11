@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { bam } from './bam.js';
 import { nd, ndDau, ndHien } from '../noiDung/nd.js';
 import { trongAppIphone } from '../iphone.js';
+import { dongBoNhac } from './dungKeHoach.js';
 import { batDauGhiAm, chuanTen, dsTieng, ghiAmDuocPhep, hoiGhiAmMay, LAP_MAC_DINH, LAP_TOI_DA, LAP_TOI_THIEU, luuTieng, phatTieng, TIENG_TOI_DA, TIENG_TOI_DA_GIAY, xoaTieng } from '../tiengNhac.js';
 
 const SO_LAN = Array.from({ length: LAP_TOI_DA - LAP_TOI_THIEU + 1 }, (_, i) => LAP_TOI_THIEU + i);
@@ -64,7 +65,7 @@ export default function TiengNhac({ tieng, datTieng }) {
     if (!hoiXoa) { datHoiXoa(true); return; }
     const ten0 = tieng.ten;
     datHoiXoa(false);
-    if (await xoaTieng(tieng.id)) { datTieng(null); await lamMoi(); bao('tieng.daXoa', false, { ten: ten0 }); }
+    if (await xoaTieng(tieng.id)) { datTieng(null); await lamMoi(); dongBoNhac(); bao('tieng.daXoa', false, { ten: ten0 }); } // App iPhone: nhắc đã đặt của việc trỏ tiếng này về chuông App ngay (ngoài khung: không làm gì)
   };
   const chon = (t) => { datTieng(t ? { id: t.id, ten: t.ten, lan: tieng ? tieng.lan : LAP_MAC_DINH } : null); datHoiXoa(false); bao(''); };
   const thieu = daTai && tieng && !ds.some((t) => t.id === tieng.id);
