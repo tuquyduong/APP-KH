@@ -54,3 +54,7 @@
    có sự kiện storage của khoá token — không làm ở vòng cuối, đề nghị việc sau.
 
 HEAD ĐÃ KIỂM: a5e817e
+
+## Chat App KH kiểm vòng 3 (12.12 ~00:30) — ĐẠT
+Vòng 3 chỉ sửa bài thử C6a/C6b + hồ sơ (src không đổi so với vòng 2: `git diff cf57300 7465bee -- src` rỗng — code đã được soát vòng 1 và 2 xác nhận đúng). Đột biến mới
+BV-BO-NGHE-VISIBILITYCHANGE bị C6b bắt (Chromium 21·2); C6 ba lần 26/0. Cổng chạy + tĩnh ĐẠT trên 078727b. Gộp.
