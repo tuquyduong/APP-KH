@@ -1,5 +1,5 @@
 /* KH-ND-2 — CHÉP từ thiet_ke/app_kh_demo.html (patch39): thẻ "Xem cách dùng app" + dòng video (.guide-card .gc-* .gd-*, dòng 1589–1602),
-   "Bán chạy nhất | Ưu đãi nhiều nhất" (.hseg .rk .deal-list .dr*, dòng 1781–1791), chip "Hợp: …" (.benefit-chip.tc, dòng 719–720).
+   "Bán chạy nhất | Ưu đãi nhiều nhất" (.hseg .rk, dòng 1781–1791; danh sách .deal-list bỏ 11.12 — mọi tab dạng lưới, KH-MENU-HL-2), chip "Hợp: …" (.benefit-chip.tc, dòng 719–720).
    KH-ND-2b: lớp phủ video toàn màn + nút "Xem giới thiệu" trên ảnh món (.v-play, .vp*, demo dòng 1528–1529, 1533–1546, 1563–1566 — đổi chỗ phát tại chỗ bằng lớp phủ như demo).
    Thêm cho App: đoạn giới thiệu món (.mon-gt — POS `gioi_thieu` v42, theo .detail-desc dòng 205) và chừa vùng tai thỏ cho ✕ (--an-tren, KH-IOS-WEB-4).
    Màu chỉ lấy từ bảng demo (K9). */
@@ -20,14 +20,11 @@
 .hseg button{ flex:1; border:none; background:none; font:inherit; padding:9px 4px; border-radius:11px; font-weight:700; font-size:13px; color:var(--muted); cursor:pointer; }
 .hseg button{ text-align:center; } /* demo: <button> mặc định = chữ giữa; App có :where(button){ text-align:inherit } (giaoDien.css, như .pin-pad) */
 .hseg button.on{ background:#fff; color:var(--pink-deep); box-shadow:0 1px 4px rgba(142,27,76,.15); }
+/* Trang chủ có tới 5 tab món nổi bật (chủ quán 11.12): không chen chữ — tab giãn theo chữ, thiếu chỗ thì vuốt ngang */
+.hseg{ overflow-x:auto; scrollbar-width:none; }
+.hseg::-webkit-scrollbar{ display:none; }
+.hseg button{ flex:1 0 auto; white-space:nowrap; padding:9px 12px; }
 .rk{ display:inline-block; font-size:10.5px; font-weight:800; color:#fff; background:var(--pink-deep); border-radius:8px; padding:1px 7px; margin-bottom:3px; }
-.deal-list{ display:flex; flex-direction:column; gap:8px; }
-.dr{ display:flex; align-items:center; gap:10px; background:#FFFDFB; border-radius:16px; padding:10px; box-shadow:0 0 0 1px rgba(215,185,129,.45); cursor:pointer; }
-.dr-im{ flex:none; width:60px; height:60px; display:grid; place-items:center; border-radius:12px; overflow:hidden; }
-.dr-t{ flex:1; min-width:0; } .dr-t b{ display:block; font-size:13.5px; color:var(--ink); } .dr-t small{ display:block; font-size:11px; color:var(--muted); line-height:1.35; }
-.dr-tag{ display:inline-block; font-size:9.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; padding:2px 6px; border-radius:6px; background:#F7E7EC; color:var(--pink-deep); margin-bottom:2px; }
-.dr-p{ text-align:right; flex:none; } .dr-p s{ display:block; font-size:10.5px; color:#A8949C; } .dr-p b{ display:block; font-size:15px; color:var(--pink-deep); } .dr-p em{ font-style:normal; font-size:10.5px; font-weight:800; color:#2F6B3A; }
-.dr-im .anh-pos{ position:static; width:100%; height:100%; object-fit:cover; }
 
 .benefit-chip.tc{ display:inline-flex; align-items:center; gap:4px; }
 .benefit-chip.tc .en{ display:inline-block; }

@@ -3,7 +3,7 @@ import { DL, MENU, THE_CHAT, TU_KHOA_MON } from '../noiDung/theChat.js';
 import { nd, ndDs, ndHien, ndDau } from '../noiDung/nd.js';
 import { goiYMon } from '../tracNghiem.js';
 import { kieuGoiYHomNay } from '../tracNghiemLuu.js';
-import { dsBanChay, uuDaiNhieuNhat, phanGoiYChung } from '../monPos.js';
+import { dsBanChay, uuDaiNhieuNhat, phanGoiYChung, soMonUuDai } from '../monPos.js';
 import { dungGia } from '../heThong.js';
 import { bayGio } from '../bayGio.js';
 import Chu from './Chu.jsx';
@@ -32,9 +32,10 @@ export default function KhoiGoiYMon({ khoaTieuDe, bien, phan, chonMon, cuoi = nu
 }
 
 /** "Ưu đãi nhiều nhất" của menu `ds` (một chỗ cho Trang chủ và màn kết quả): món đang Giờ vàng bỏ (luật D5: không có giá hạng). */
+/** "Ưu đãi nhiều nhất" dùng chung (Trang chủ, Menu Highlands, gợi ý): số món ở /admin (home.uuDai.so), theo hạng khách đang đăng nhập (chủ quán 11.12). */
 export function dungUuDai(ds) {
-  const { dsHang, tt, maGv } = dungGia();
-  return uuDaiNhieuNhat(ds, dsHang, tt && tt.pha === 'dang' ? maGv : new Set());
+  const { dsHang, tt, maGv, hangToi } = dungGia();
+  return uuDaiNhieuNhat(ds, dsHang, tt && tt.pha === 'dang' ? maGv : new Set(), soMonUuDai(nd('home.uuDai.so')), hangToi);
 }
 
 /** Màn kết quả trắc nghiệm, khách Dưới 80% / chưa trả lời: Quán giới thiệu · Bán chạy nhất · Ưu đãi nhiều nhất (phần trống ẩn, cả ba trống → không khối). `ds` = menu của App. */

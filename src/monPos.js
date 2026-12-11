@@ -3,7 +3,7 @@
 // Giới thiệu dài (`gioi_thieu`) + link YouTube (`youtube`) cũng từ POS /menu (v42, KH-HD-42). Hàm thuần, bài thử cong_cu/thu_KHND2.js nạp thẳng.
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { taoKho } from './kho.js';
-import { layNhuCauDs } from './menuLoc.js';
+import { layNhuCauDs, boDau } from './menuLoc.js';
 
 const coKhoa = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const mang = (x) => (Array.isArray(x) ? x : []);
@@ -61,18 +61,44 @@ export function dsBanChay(dsMa, menu) {
 }
 
 export const UU_DAI_TOI_DA = 5; // demo dealList().slice(0, 5)
+const UU_DAI_TRAN = 20;
+/** Số món của "Ưu đãi nhiều nhất" (chủ quán gõ ở /admin, mục home.uuDai.so): số nguyên 1–20; gõ sai / trống → 5. */
+export function soMonUuDai(chu) {
+  const n = Number(String(chu ?? '').trim());
+  return Number.isInteger(n) && n >= 1 && n <= UU_DAI_TRAN ? n : UU_DAI_TOI_DA;
+}
 
 /**
- * "Ưu đãi nhiều nhất": món còn bán có giá hạng (POS `gia_hang[]`, hạng có trong /hang) THẤP HƠN giá thường; sắp theo tiền tiết kiệm (giá thường − giá hạng thấp nhất).
- * App chỉ sắp — mọi số là số POS. `boMa` = mã món đang Giờ vàng (luật D5: món đang Giờ vàng không có giá hạng — hợp đồng v5) → bỏ. → [{ mon, gia, giaUuDai, hang, tiet }].
+ * "Ưu đãi nhiều nhất": món còn bán có giá hạng (POS `gia_hang[]`, hạng có trong /hang) THẤP HƠN giá thường; sắp theo tiền tiết kiệm (giá thường − giá hạng).
+ * `hangToi` = hạng của khách đang đăng nhập (chủ quán 11.12: tính theo ĐÚNG hạng đó); không có (chưa đăng nhập / chưa có hạng / hạng không còn trong /hang) →
+ * giá hạng thấp nhất như trước. App chỉ sắp — mọi số là số POS. `boMa` = mã món đang Giờ vàng (luật D5: món đang Giờ vàng không có giá hạng — hợp đồng v5) → bỏ.
+ * → [{ mon, gia, giaUuDai, hang, tiet }].
  */
-export function uuDaiNhieuNhat(menu, dsHang, boMa = new Set(), toiDa = UU_DAI_TOI_DA) {
+export function uuDaiNhieuNhat(menu, dsHang, boMa = new Set(), toiDa = UU_DAI_TOI_DA, hangToi = null) {
   const hang = new Map(mang(dsHang).filter((h) => h).map((h) => [h.id, h.ten]));
+  const chiHang = hangToi && hang.has(hangToi.id) ? hangToi.id : null;
   return mang(menu).filter((m) => m && m.con_hang !== false && !boMa.has(m.ma) && Number.isFinite(m.gia) && m.gia > 0).map((m) => {
-    const re = mang(m.gia_hang).filter((d) => d && hang.has(d.hang_id) && typeof d.gia === 'number' && Number.isFinite(d.gia) && d.gia >= 0 && d.gia < m.gia)
+    const re = mang(m.gia_hang).filter((d) => d && hang.has(d.hang_id) && (chiHang === null || d.hang_id === chiHang) && typeof d.gia === 'number' && Number.isFinite(d.gia) && d.gia >= 0 && d.gia < m.gia)
       .reduce((a, d) => (!a || d.gia < a.gia ? d : a), null);
     return re && { mon: m, gia: m.gia, giaUuDai: re.gia, hang: hang.get(re.hang_id), tiet: m.gia - re.gia };
   }).filter(Boolean).sort((a, b) => b.tiet - a.tiet).slice(0, toiDa);
+}
+
+// Nhãn món cố định của POS (NHAN-MON-1, hợp đồng v5x: `nhan[] { ma?, ten, mau }`, ≤ 2 / món): khớp `ma` nếu POS gửi, không thì tên bỏ dấu.
+export const NHAN_CO_DINH = ['ban_chay', 'moi', 'hot', 'dac_biet'];
+const maNhan = (n) => (n && typeof n.ma === 'string' && n.ma ? n.ma : boDau(String((n && n.ten) || '')).trim().replace(/\s+/g, '_'));
+/** POS đã gửi nhãn món (có trường `nhan` ở ít nhất một món) — từ đó Bán chạy / Món mới lấy theo nhãn POS (quyết định NHAN-MON-1 thay danh sách /admin 30.10). */
+export const coNhanPos = (menu) => mang(menu).some((m) => m && Array.isArray(m.nhan));
+/** Món mang nhãn `ma` (một trong NHAN_CO_DINH), giữ thứ tự menu POS. */
+export const monTheoNhan = (menu, ma) => mang(menu).filter((m) => m && mang(m.nhan).some((n) => maNhan(n) === ma));
+
+/**
+ * Bốn nhóm món nổi bật theo nhãn (Trang chủ + Menu Highlands, chủ quán 11.12): { ban, moi, hot, dacBiet }. POS chưa gửi nhãn → Bán chạy = danh sách /admin
+ * (`banChayAdmin` = [{ ma }]), Món mới = `moi` của /menu, Hot / Đặc biệt trống (ẩn).
+ */
+export function monNoiBat(menu, banChayAdmin) {
+  if (coNhanPos(menu)) return { ban: monTheoNhan(menu, 'ban_chay'), moi: monTheoNhan(menu, 'moi'), hot: monTheoNhan(menu, 'hot'), dacBiet: monTheoNhan(menu, 'dac_biet') };
+  return { ban: dsBanChay(banChayAdmin, menu), moi: mang(menu).filter(laMonMoi), hot: [], dacBiet: [] };
 }
 
 /**

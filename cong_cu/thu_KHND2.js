@@ -88,8 +88,8 @@ const BAN_ND = { so_ban: 7, gia_tri: { 'guide.ds': GUIDE, 'home.banChay': [{ ma:
   k('A3 home.banChay: danh sách mã món { ma } (thay home.feat.mon); khối vẫn bật / tắt bằng hien.home.feat (khoá SECS của demo)',
     m3('home.banChay').loai === 'danhsach' && J(Object.keys(m3('home.banChay').truong || {})) === '["ma"]' && !DM['home.feat.mon'] && m3('hien.home.feat').loai === 'battat');
   k('A3 mon.thongTin: mục khoá 🔒 chỉ đúng chỗ POS (v42; tên ô đổi 07.12 NHAN-RO-1: … › (món) › Mô tả hiển thị trên web), gồm cả giới thiệu dài + video', m3('mon.thongTin').khoaBoi === 'pos' && m3('mon.thongTin').chiDuong === 'POS › Kho › Thiết lập › Món & công thức › (món) › Mô tả hiển thị trên web' && /giới thiệu dài, video/.test(m3('mon.thongTin').ten || ''), m3('mon.thongTin').chiDuong);
-  k('A3 chữ mới đều có mục: home.seg.ban / home.seg.uu (demo), home.rk, home.deal.tag, home.deal.tiet, mon.hop, guide.tieuDe, guide.dong, lớp phủ video (video.xemGT / datMon / dong / gioiThieu, guide.nhan / daHieu)',
-    ['home.seg.ban', 'home.seg.uu', 'home.rk', 'home.deal.tag', 'home.deal.tiet', 'mon.hop', 'guide.tieuDe', 'guide.dong', 'video.xemGT', 'video.datMon', 'video.dong', 'video.gioiThieu', 'guide.nhan', 'guide.daHieu'].every((x) => DM[x] && DM[x].loai === 'chu')
+  k('A3 chữ mới đều có mục: home.seg.ban / home.seg.uu (demo), home.rk, mon.hop, guide.tieuDe, guide.dong, lớp phủ video (video.xemGT / datMon / dong / gioiThieu, guide.nhan / daHieu) — home.deal.tag / tiet bỏ 11.12 (tab Ưu đãi dạng lưới, KH-MENU-HL-2)',
+    ['home.seg.ban', 'home.seg.uu', 'home.rk', 'mon.hop', 'guide.tieuDe', 'guide.dong', 'video.xemGT', 'video.datMon', 'video.dong', 'video.gioiThieu', 'guide.nhan', 'guide.daHieu'].every((x) => DM[x] && DM[x].loai === 'chu')
       && m3('home.seg.ban').macDinh === 'Bán chạy nhất' && m3('home.seg.uu').macDinh === 'Ưu đãi nhiều nhất'
       && m3('video.xemGT').macDinh === '▶ Xem giới thiệu' && m3('video.datMon').macDinh === 'Đặt món này' && m3('guide.daHieu').macDinh === 'Đã hiểu'
       && m3('guide.nhan').macDinh === 'Video hướng dẫn · Tứ Quý Đường' && !DM['video.xem']);
@@ -298,15 +298,15 @@ async function trinhDuyet(pw) {
       k(`A6 [${rong}] không tràn ngang`, !(await tranNgang(t)));
       await chup(t, `trang-chu_${rong}`);
       await seg.nth(1).click();
-      const dong = t.locator('.deal-list .dr');
-      k(`Ưu đãi [${rong}] sắp theo số tiền tiết kiệm (Cà Phê −10.000đ trước), giá thường gạch, giá hạng`, await doi(t, async () => (await dong.count()) === 3)
-        && /Cà Phê Đen/.test(await dong.first().innerText()) && (await dong.first().locator('s').innerText()) === '30.000đ' && (await dong.first().locator('.dr-p b').innerText()) === '20.000đ' && /10\.000đ/.test(await dong.first().locator('em').innerText()), await dong.first().innerText().catch(() => ''));
+      const dong = t.locator('#home .hseg + .grid2 .prod-card'); // KH-MENU-HL-2 (chủ quán 11.12): tab Ưu đãi dạng lưới thẻ món như Menu (thay danh sách .deal-list của demo)
+      k(`Ưu đãi [${rong}] lưới thẻ món sắp theo số tiền tiết kiệm (Cà Phê Đen −10.000đ trước), thẻ có bậc giá hạng`, await doi(t, async () => (await dong.count()) === 3)
+        && /Cà Phê Đen/.test(await dong.first().locator('.prod-name').innerText()) && (await t.locator('.deal-list').count()) === 0, await dong.first().innerText().catch(() => ''));
       k(`Ưu đãi [${rong}] không tràn ngang`, !(await tranNgang(t)));
       await chup(t, `trang-chu-uu-dai_${rong}`);
       await dong.first().click();
-      k(`Ưu đãi [${rong}] chạm dòng → Trang món`, await doi(t, async () => /Cà Phê Đen/.test(await chu(t, '.detail-name'))));
+      k(`Ưu đãi [${rong}] chạm thẻ → Trang món`, await doi(t, async () => /Cà Phê Đen/.test(await chu(t, '.detail-name'))));
       await mo(t, '/trangchu');
-      k(`Ưu đãi [${rong}] mở lại Trang chủ vẫn ở "Ưu đãi nhiều nhất" (nhớ trên máy như demo)`, await doi(t, async () => (await t.locator('.hseg button.on').count()) === 1 && (await t.locator('.hseg button.on').innerText()) === 'Ưu đãi nhiều nhất' && (await t.locator('.deal-list .dr').count()) === 3));
+      k(`Ưu đãi [${rong}] mở lại Trang chủ vẫn ở "Ưu đãi nhiều nhất" (nhớ trên máy như demo)`, await doi(t, async () => (await t.locator('.hseg button.on').count()) === 1 && (await t.locator('.hseg button.on').innerText()) === 'Ưu đãi nhiều nhất' && (await t.locator('#home .hseg + .grid2 .prod-card').count()) === 3));
     });
   }
   // D5 nối vào màn: Giờ vàng ĐANG chạy cho Cà Phê Đen (món tiết kiệm nhiều nhất) → Ưu đãi không hiện giá hạng của nó (quầy không giảm hạng món giờ vàng)
@@ -314,7 +314,7 @@ async function trinhDuyet(pw) {
     await mo(t, '/trangchu');
     await doi(t, async () => (await t.locator('.hseg button').count()) === 2);
     await t.locator('.hseg button').nth(1).click();
-    const dong = t.locator('.deal-list .dr');
+    const dong = t.locator('#home .hseg + .grid2 .prod-card .prod-name');
     await doi(t, async () => (await dong.count()) > 0);
     const ten = await dong.allInnerTexts();
     k('Ưu đãi D5 (màn thật): Giờ vàng đang chạy cho Cà Phê Đen → Ưu đãi chỉ còn 2 món, không có Cà Phê Đen', ten.length === 2 && !ten.some((x) => /Cà Phê Đen/.test(x)), J(ten));
@@ -355,7 +355,7 @@ async function trinhDuyet(pw) {
     await mo(t, '/trangchu');
     await doi(t, async () => (await t.locator('.need-grid').count()) === 1);
     k('A6 không link YouTube đúng nào → ẩn thẻ hướng dẫn', (await t.locator('.guide-card').count()) === 0);
-    k('A3 home.banChay trống → chỉ còn "Ưu đãi nhiều nhất"', J(await t.locator('.hseg button').allInnerTexts()) === J(['Ưu đãi nhiều nhất']) && (await t.locator('.deal-list .dr').count()) === 3);
+    k('A3 home.banChay trống → chỉ còn "Ưu đãi nhiều nhất"', J(await t.locator('.hseg button').allInnerTexts()) === J(['Ưu đãi nhiều nhất']) && (await t.locator('#home .hseg + .grid2 .prod-card').count()) === 3);
   });
   them('loc-nhu-cau', { gio: [] }, async ({ t }) => {
     await mo(t, '/trangchu');

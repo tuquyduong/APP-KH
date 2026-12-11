@@ -35,7 +35,7 @@ try { PG = require(path.join(GOC, 'viec/KH-THU-TONG-1/pos_gia.js')); } catch { /
   const DM = Object.fromEntries((IDX.DANH_MUC || []).map((m) => [m.khoa, m]));
   const km = DM['menu.kieuHL'] || {};
   k('A3 mục /admin "Kiểu Menu": battat, mặc định Menu hiện tại (false), hai thẻ chọn [Menu hiện tại, Kiểu Highlands]', km.loai === 'battat' && km.macDinh === false && J(km.chon) === J(['Menu hiện tại', 'Kiểu Highlands']) && km.man === 'Menu');
-  k('A3 thứ tự nhóm sửa được (danhsach, mặc định Bán chạy · Nhiều ưu đãi nhất · Món mới · *) + gợi ý tìm', DM['menu.hl.thuTu'] && DM['menu.hl.thuTu'].loai === 'danhsach' && J(DM['menu.hl.thuTu'].macDinh.map((r) => r.nhom)) === J(['Bán chạy', 'Nhiều ưu đãi nhất', 'Món mới', '*']) && DM['menu.hl.goiY'] && DM['menu.hl.goiY'].loai === 'danhsach');
+  k('A3 thứ tự nhóm sửa được (danhsach, mặc định * · Bán chạy · Nhiều ưu đãi nhất · Món mới · Hot · Đặc biệt — chủ quán 11.12 nhóm đặc biệt sau nhóm quán) + gợi ý tìm', DM['menu.hl.thuTu'] && DM['menu.hl.thuTu'].loai === 'danhsach' && J(DM['menu.hl.thuTu'].macDinh.map((r) => r.nhom)) === J(['*', 'Bán chạy', 'Nhiều ưu đãi nhất', 'Món mới', 'Hot', 'Đặc biệt']) && DM['menu.hl.goiY'] && DM['menu.hl.goiY'].loai === 'danhsach');
   k('A3 mọi chữ mới có khoá (menu.hl.*) thuộc nhóm Menu; kiemDanhMuc sạch', ['menu.hl.banChay', 'menu.hl.uuDai', 'menu.hl.moi', 'menu.hl.chon', 'menu.hl.tam', 'menu.hl.phanNhom', 'menu.hl.phanNhuCau', 'menu.hl.tim', 'menu.hl.huy', 'menu.hl.goiY.t'].every((x2) => DM[x2] && DM[x2].man === 'Menu')
     && (ND.kiemDanhMuc ? ND.kiemDanhMuc(IDX.DANH_MUC).length === 0 : false));
   const me = docTho('src/pages/Menu.jsx'), bs = docTho('src/components/CheDoSuaBang.jsx'), mo = docTho('src/components/MonO.jsx');
@@ -83,7 +83,8 @@ async function trinhDuyet(pw) {
     k('B1 mặc định (chưa bật ở /admin): Menu hiện tại — có ô nhóm + ô tìm, không nút chọn nhóm', (await t.locator('#catalog .hl-chon').count()) === 0 && (await t.locator('#catalog > .trong-man > .search-box').count()) === 1);
   });
 
-  const ND_HL = { 'menu.kieuHL': true, 'home.banChay': [{ ma: 'TLB' }, { ma: 'TPN' }] };
+  // Thứ tự đặt ở /admin: nhóm đặc biệt TRƯỚC (thứ tự mặc định từ 11.12 là nhóm quán trước — thu_KHMENUHL2 B4); các ca dưới thử chủ quán tự xếp được
+  const ND_HL = { 'menu.kieuHL': true, 'home.banChay': [{ ma: 'TLB' }, { ma: 'TPN' }], 'menu.hl.thuTu': [{ nhom: 'Bán chạy' }, { nhom: 'Nhiều ưu đãi nhất' }, { nhom: 'Món mới' }, { nhom: '*' }] };
   await may('hl-390', { nd: ND_HL }, async (t) => {
     await t.goto(URL0 + '/menu'); await t.locator('#catalog .hl-chon').waitFor();
     k('B2 Highlands: không ô nhóm / ô tìm cũ; nút chọn nhóm ghi nhóm ĐẦU của thứ tự (Bán chạy)', (await t.locator('#catalog .cat-tiles').count()) === 0 && (await t.locator('#catalog .hl-chon-ten').textContent()) === 'Bán chạy');
@@ -128,7 +129,7 @@ async function trinhDuyet(pw) {
     k('B8 bỏ dòng Bán chạy / Nhiều ưu đãi → hai nhóm đó ẩn', !nhom.includes('Bán chạy') && !nhom.includes('Nhiều ưu đãi nhất') && nhom[0] === 'Cà phê', J(nhom));
   });
 
-  await may('hl-doi-ten', { nd: { 'menu.kieuHL': true, 'menu.hl.uuDai': 'Giảm giá sâu' } }, async (t) => {
+  await may('hl-doi-ten', { nd: { 'menu.kieuHL': true, 'menu.hl.uuDai': 'Giảm giá sâu', 'menu.hl.thuTu': [{ nhom: 'Nhiều ưu đãi nhất' }, { nhom: '*' }] } }, async (t) => {
     await t.goto(URL0 + '/menu'); await t.locator('#catalog .hl-chon').waitFor();
     k('B8b đổi tên "Nhiều ưu đãi nhất" ở /admin → nhóm vẫn đứng đúng chỗ (khớp theo mã, không theo tên)', (await t.locator('#catalog .hl-chon-ten').textContent()) === 'Giảm giá sâu');
   });

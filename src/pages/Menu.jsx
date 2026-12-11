@@ -15,8 +15,9 @@ import { hangMenuThe, giaCot } from '../giaHang.js';
 import { TheHoiVienChung } from '../components/TheHoiVien.jsx';
 import { cuaGoiNap } from '../duLieuKhach.js';
 import { dungKho } from '../kho.js';
-import { dungNhuCauTuMenu, dsBanChay, uuDaiNhieuNhat, laMonMoi } from '../monPos.js';
-import { xepNhomHL, nhomDangXemHL, MA_BAN_CHAY, MA_UU_DAI, MA_MOI, MA_TAT_CA_HL } from '../menuHL.js';
+import { dungNhuCauTuMenu, monNoiBat } from '../monPos.js';
+import { dungUuDai } from '../components/KhoiGoiYMon.jsx';
+import { xepNhomHL, nhomDangXemHL, MA_BAN_CHAY, MA_UU_DAI, MA_MOI, MA_HOT, MA_DAC_BIET, MA_TAT_CA_HL } from '../menuHL.js';
 import { NutChonNhomHL, TamChonNhomHL, ThanhTimHL } from '../components/MenuHL.jsx';
 import { goiNapDs, thuongGoi } from '../viTien.js';
 import '../giaoDien/vi_tien.css';
@@ -78,11 +79,15 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonNhuCau, 
   };
 
   const { tt, maGv, coMenu, dsHang } = dungGia();
-  // Kiểu Highlands: ba nhóm đặc biệt + thứ tự nhóm của /admin (menu.hl.thuTu); nhóm đầu = nhóm khách thấy khi mở Menu (đường dẫn /menu trống).
+  // Kiểu Highlands: nhóm đặc biệt (cùng nguồn với tab món nổi bật ở Trang chủ) + thứ tự nhóm của /admin (menu.hl.thuTu); nhóm đầu = nhóm khách thấy khi mở Menu.
+  const noiBat = monNoiBat(ds, ndDs('home.banChay'));
+  const uuDai = dungUuDai(ds).map((x) => x.mon); // hook — gọi mọi lần vẽ (cả kiểu cũ)
   const dacBiet = !hl ? [] : [
-    { id: MA_BAN_CHAY, ten: nd('menu.hl.banChay'), khoa: 'menu.hl.banChay', med: 'coffee', mon: dsBanChay(ndDs('home.banChay'), ds) },
-    { id: MA_UU_DAI, ten: nd('menu.hl.uuDai'), khoa: 'menu.hl.uuDai', med: 'ticket', mon: uuDaiNhieuNhat(ds, dsHang, tt && tt.pha === 'dang' ? maGv : new Set(), Infinity).map((x) => x.mon) },
-    { id: MA_MOI, ten: nd('menu.hl.moi'), khoa: 'menu.hl.moi', med: 'gift', mon: ds.filter(laMonMoi) },
+    { id: MA_BAN_CHAY, ten: nd('menu.hl.banChay'), khoa: 'menu.hl.banChay', med: 'coffee', mon: noiBat.ban },
+    { id: MA_UU_DAI, ten: nd('menu.hl.uuDai'), khoa: 'menu.hl.uuDai', med: 'ticket', mon: uuDai },
+    { id: MA_MOI, ten: nd('menu.hl.moi'), khoa: 'menu.hl.moi', med: 'gift', mon: noiBat.moi },
+    { id: MA_HOT, ten: nd('menu.hl.hot'), khoa: 'menu.hl.hot', med: 'bag', mon: noiBat.hot },
+    { id: MA_DAC_BIET, ten: nd('menu.hl.db'), khoa: 'menu.hl.db', med: 'package', mon: noiBat.dacBiet },
   ];
   const dsThe = ndHien('hien.menu.the') ? hangMenuThe(dsHang) : []; // bán được trước, thẻ khách hàng đặc biệt (chỉ cấp) cuối
   // Gói nạp: lần đầu + MỖI lần bấm tab Menu (Menu nằm trong cây, không tự gắn lại) hỏi POS NGẦM (bản mới dưới 5 phút thì bỏ qua; lỗi → hỏi lại). Lỗi / chưa tải → rỗng → ẩn lặng.

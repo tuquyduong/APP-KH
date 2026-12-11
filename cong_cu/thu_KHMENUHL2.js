@@ -1,0 +1,119 @@
+#!/usr/bin/env node
+// THỬ KH-MENU-HL-2 (chủ quán 11.12 12:39): Trang chủ có tab món nổi bật theo nhãn POS (Bán chạy · Mới · Hot · Đặc biệt) + Ưu đãi nhiều nhất, mọi tab dạng LƯỚI;
+// "Nhiều ưu đãi nhất" = vài món giảm nhiều nhất (số món ở /admin) THEO HẠNG khách đang đăng nhập; tấm chọn nhóm Menu Highlands: nhóm đặc biệt SAU nhóm của quán.
+// Phần 1 thuần; phần 2 Chromium + POS giả (KHONG_TRINH_DUYET=1 / không Playwright → BỎ QUA). Chạy: node cong_cu/thu_KHMENUHL2.js → "n đạt · m hỏng".
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { pathToFileURL } = require('url');
+
+const GOC = path.join(__dirname, '..');
+let dat = 0, hong = 0;
+const k = (ten, dung, them = '') => {
+  if (dung) { dat++; console.log(`  ✓ ${ten}`); } else { hong++; console.log(`  ✗ ${ten}${them ? '  — ' + String(them).slice(0, 300) : ''}`); }
+};
+const nap = async (f) => { try { return await import(pathToFileURL(path.join(GOC, f)).href); } catch (e) { return { loiNap: String(e && e.message).split('\n')[0] }; } };
+const J = (x) => JSON.stringify(x);
+const doc = (f) => { try { return fs.readFileSync(path.join(GOC, f), 'utf8'); } catch { return ''; } };
+let PG = null;
+try { PG = require(path.join(GOC, 'viec/KH-THU-TONG-1/pos_gia.js')); } catch { /* thiếu POS giả */ }
+
+const HANG = [{ id: 1, ten: 'Bạc' }, { id: 2, ten: 'Vàng' }, { id: 3, ten: 'Kim Cương' }];
+const M = (ma, gia, gh, them = {}) => ({ ma, ten: ma, gia, con_hang: true, gia_hang: gh, ...them });
+const MENU = [
+  M('a', 100000, [{ hang_id: 1, gia: 95000 }, { hang_id: 3, gia: 60000 }]),  // Bạc −5k · Kim Cương −40k
+  M('b', 50000, [{ hang_id: 1, gia: 40000 }, { hang_id: 3, gia: 45000 }]),   // Bạc −10k · Kim Cương −5k
+  M('c', 30000, [{ hang_id: 1, gia: 29000 }]),                               // Bạc −1k
+  M('d', 20000, [{ hang_id: 3, gia: 10000 }]),                               // chỉ Kim Cương −10k
+];
+
+(async () => {
+  console.log('Phần 1 — hàm thuần');
+  const P = await nap('src/monPos.js');
+  if (P.loiNap) { k('nạp src/monPos.js', false, P.loiNap); } else {
+    const ma = (r) => r.map((x) => x.mon.ma);
+    const khach = P.uuDaiNhieuNhat(MENU, HANG, new Set(), 5, { id: 1, ten: 'Bạc' });
+    k('U1 khách hạng Bạc → CHỈ giá Bạc: b (−10k) · a (−5k) · c (−1k); d không có giá Bạc → bỏ; số tiết kiệm theo giá Bạc', J(ma(khach)) === J(['b', 'a', 'c']) && khach[0].tiet === 10000 && khach[0].giaUuDai === 40000 && khach[0].hang === 'Bạc', J(khach));
+    const vang = P.uuDaiNhieuNhat(MENU, HANG, new Set(), 5, null);
+    k('U2 chưa đăng nhập / chưa có hạng → giá hạng thấp nhất như trước: a (−40k, Kim Cương) · b (−10k Bạc) · d · c', J(ma(vang)) === J(['a', 'b', 'd', 'c']) && vang[0].hang === 'Kim Cương', J(ma(vang)));
+    k('U3 hạng khách không còn trong /hang → như chưa đăng nhập', J(ma(P.uuDaiNhieuNhat(MENU, HANG, new Set(), 5, { id: 9, ten: 'Cũ' }))) === J(['a', 'b', 'd', 'c']));
+    k('U4 số món: cắt theo toiDa (2) — Trang chủ và Menu dùng chung', J(ma(P.uuDaiNhieuNhat(MENU, HANG, new Set(), 2, { id: 3 }))) === J(['a', 'd']));
+    k('U5 món Giờ vàng đang chạy vẫn bỏ (D5)', !ma(P.uuDaiNhieuNhat(MENU, HANG, new Set(['b']), 5, { id: 1 })).includes('b'));
+    k('U6 soMonUuDai: "5"→5 · " 12 "→12 · "20"→20; "0" / "21" / "abc" / "" / "2.5" / null → 5', P.soMonUuDai('5') === 5 && P.soMonUuDai(' 12 ') === 12 && P.soMonUuDai('20') === 20
+      && ['0', '21', 'abc', '', '2.5', null].every((x) => P.soMonUuDai(x) === 5));
+
+    const cu = [M('x', 1, []), M('y', 1, [], { moi: true }), M('z', 1, [])];
+    const nb1 = P.monNoiBat(cu, [{ ma: 'z' }, { ma: 'khong-co' }]);
+    k('N1 POS chưa gửi nhãn → Bán chạy = danh sách /admin (mã lạ bỏ), Món mới = `moi`, Hot / Đặc biệt trống', J(nb1.ban.map((m) => m.ma)) === J(['z']) && J(nb1.moi.map((m) => m.ma)) === J(['y']) && nb1.hot.length === 0 && nb1.dacBiet.length === 0, J(nb1));
+    const nhan = [M('x', 1, [], { nhan: [{ ten: 'Bán chạy', mau: '#a' }, { ten: 'Hot', mau: '#b' }] }), M('y', 1, [], { moi: true, nhan: [] }), M('z', 1, [], { nhan: [{ ten: 'Đặc biệt' }, { ten: 'Mới' }] })];
+    const nb2 = P.monNoiBat(nhan, [{ ma: 'y' }]);
+    k('N2 POS gửi nhãn (theo tên) → mỗi tab theo nhãn; danh sách /admin và `moi` không dùng nữa (một nguồn — NHAN-MON-1)', J(nb2.ban.map((m) => m.ma)) === J(['x']) && J(nb2.moi.map((m) => m.ma)) === J(['z'])
+      && J(nb2.hot.map((m) => m.ma)) === J(['x']) && J(nb2.dacBiet.map((m) => m.ma)) === J(['z']), J(nb2));
+    const nb3 = P.monNoiBat([M('q', 1, [], { nhan: [{ ma: 'hot', ten: 'Nóng hổi' }] })], []);
+    k('N3 POS gửi `ma` của nhãn → khớp theo mã (chủ quán đổi chữ hiển thị vẫn đúng tab)', nb3.hot.length === 1 && nb3.ban.length === 0, J(nb3));
+  }
+  const MH = await nap('src/menuHL.js');
+  const IDX = await nap('src/noiDung/nd/index.js');
+  const DM = IDX.DANH_MUC ? Object.fromEntries(IDX.DANH_MUC.map((x) => [x.khoa, x])) : {};
+  if (!MH.loiNap && DM['menu.hl.thuTu']) {
+    const pos = [{ id: 'tra', ten: 'Trà' }, { id: 'ep', ten: 'Nước ép' }];
+    const db = [{ id: MH.MA_BAN_CHAY, ten: 'Bán chạy', mon: [1] }, { id: MH.MA_UU_DAI, ten: 'Nhiều ưu đãi nhất', mon: [1] }, { id: MH.MA_MOI, ten: 'Món mới', mon: [1] }, { id: MH.MA_HOT, ten: 'Hot', mon: [] }, { id: MH.MA_DAC_BIET, ten: 'Đặc biệt', mon: [1] }];
+    const xep = MH.xepNhomHL(DM['menu.hl.thuTu'].macDinh, db, pos).map((o) => o.id);
+    k('X1 thứ tự mặc định: nhóm của quán TRƯỚC, rồi Bán chạy · Ưu đãi · Món mới · (Hot trống → ẩn) · Đặc biệt', J(xep) === J(['tra', 'ep', MH.MA_BAN_CHAY, MH.MA_UU_DAI, MH.MA_MOI, MH.MA_DAC_BIET]), J(xep));
+  } else k('nạp menuHL / danh mục', false, MH.loiNap || 'thiếu menu.hl.thuTu');
+  const ND = await nap('src/noiDung/nd.js');
+  k('D1 chữ mới có mục /admin: home.seg.moi / hot / db + home.uuDai.so (Trang chủ), menu.hl.hot / db (Menu); kiemDanhMuc sạch',
+    ['home.seg.moi', 'home.seg.hot', 'home.seg.db', 'home.uuDai.so'].every((x) => DM[x] && DM[x].man === 'Trang chủ') && ['menu.hl.hot', 'menu.hl.db'].every((x) => DM[x] && DM[x].man === 'Menu')
+    && (ND.kiemDanhMuc ? ND.kiemDanhMuc(IDX.DANH_MUC).length === 0 : false));
+  const tc = doc('src/pages/TrangChu.jsx'), me = doc('src/pages/Menu.jsx'), gy = doc('src/components/KhoiGoiYMon.jsx');
+  k('S1 Trang chủ: 5 tab (ban · uu · moi · hot · db), tab rỗng ẩn, mọi tab lưới grid2 + MonO; không còn danh sách deal-list', /\['ban', 'home\.seg\.ban'.*\['uu', 'home\.seg\.uu'.*\['moi', 'home\.seg\.moi'.*\['hot', 'home\.seg\.hot'.*\['db', 'home\.seg\.db'/.test(tc)
+    && /filter\(\(x\) => x\[2\]\.length > 0\)/.test(tc) && /className="grid2"[^\n]*\n\s*\{\(seg\.find/.test(tc) && !tc.includes('deal-list'));
+  k('S2 Ưu đãi dùng chung (dungUuDai): số món /admin + hạng khách (hangToi); Menu Highlands lấy cùng danh sách, không còn Infinity', /uuDaiNhieuNhat\(ds, dsHang, [^)]*\), soMonUuDai\(nd\('home\.uuDai\.so'\)\), hangToi\)/.test(gy)
+    && me.includes('const uuDai = dungUuDai(ds)') && !me.includes('Infinity') && /monNoiBat\(ds, ndDs\('home\.banChay'\)\)/.test(me) && /monNoiBat\(ds, ndDs\('home\.banChay'\)\)/.test(tc));
+
+  console.log('Phần 2 — App thật trong Chromium');
+  if (process.env.KHONG_TRINH_DUYET === '1') console.log('  BỎ QUA: KHONG_TRINH_DUYET=1 — các ca trong trình duyệt không chạy ở đây');
+  else if (!PG) console.log('  BỎ QUA: không có POS giả');
+  else {
+    let pw = null;
+    try { pw = require('playwright'); } catch { /* không có */ }
+    if (!pw) console.log('  BỎ QUA: không có Playwright ở máy này — các ca trong trình duyệt CHƯA chạy');
+    else await trinhDuyet(pw).catch((e) => k('Phần 2 chạy không lỗi', false, e && e.stack));
+  }
+  console.log(`\n${dat} đạt · ${hong} hỏng`);
+  process.exit(hong ? 1 : 0);
+})().catch((e) => { console.error(e); console.log(`\n${dat} đạt · ${hong + 1} hỏng`); process.exit(1); });
+
+async function trinhDuyet(pw) {
+  await PG.dungApp();
+  const trinh = await pw.chromium.launch({ args: ['--no-sandbox'] });
+  const luu = process.env.LUU_ANH_DIR;
+  for (const rong of [390, 1440]) {
+    const pos = PG.taoPos();
+    pos.nd.ban.push({ so_ban: 1, gia_tri: { 'menu.kieuHL': true, 'home.uuDai.so': '3' }, ghi_chu: '', nguoi: 'linh', luc: '2026-12-11T09:00:00' }); pos.nd.dangChay = 1;
+    const ctx = await trinh.newContext({ viewport: { width: rong, height: 844 }, timezoneId: 'Asia/Ho_Chi_Minh' });
+    await ctx.addInitScript(() => { localStorage.setItem('kh_ngay_man_dau', new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10)); });
+    await PG.ganVao(ctx, pos);
+    const t = await ctx.newPage(); t.setDefaultTimeout(8000);
+    const loi = []; t.on('pageerror', (e) => loi.push(e.message));
+    try {
+      await t.goto(PG.URL0 + '/trangchu'); await t.locator('.hseg button').first().waitFor();
+      const tab = await t.locator('.hseg button').allInnerTexts();
+      k(`B1 [${rong}] Trang chủ: tab Ưu đãi nhiều nhất + Món mới (Bán chạy /admin trống, POS chưa gửi nhãn → ẩn Bán chạy / Hot / Đặc biệt)`, J(tab) === J(['Ưu đãi nhiều nhất', 'Món mới']), J(tab));
+      await t.locator('.hseg button', { hasText: 'Ưu đãi nhiều nhất' }).click(); await t.waitForTimeout(300);
+      const soUu = await t.locator('#home .hseg + .grid2 .prod-card').count();
+      k(`B2 [${rong}] tab Ưu đãi dạng lưới thẻ món, đúng số món /admin (3); không còn danh sách cũ`, soUu === 3 && (await t.locator('.deal-list').count()) === 0, String(soUu));
+      await t.locator('.hseg button', { hasText: 'Món mới' }).click(); await t.waitForTimeout(300);
+      k(`B3 [${rong}] tab Món mới dạng lưới (món POS gắn moi)`, (await t.locator('#home .hseg + .grid2 .prod-card').count()) >= 1);
+      if (luu) { fs.mkdirSync(luu, { recursive: true }); await t.locator('.hseg').scrollIntoViewIfNeeded(); await t.screenshot({ path: path.join(luu, `trangchu_tab_${rong}.png`) }); }
+      await t.goto(PG.URL0 + '/menu'); await t.locator('#catalog .hl-chon').waitFor(); await t.locator('#catalog .hl-chon').click(); await t.locator('.hl-tam').waitFor();
+      const o = await t.locator('.hl-tam .hl-o').allInnerTexts();
+      const viTri = (s) => o.findIndex((x) => x.includes(s));
+      k(`B4 [${rong}] tấm chọn: nhóm của quán trước, Bán chạy… sau (Ưu đãi · Món mới đứng sau Trà Đông Y, trước Tất cả)`, viTri('Trà Đông Y') >= 0 && viTri('Nhiều ưu đãi nhất') > viTri('Trà Đông Y') && viTri('Món mới') > viTri('Nhiều ưu đãi nhất') && viTri('Tất cả') > viTri('Món mới'), J(o));
+      if (luu) await t.screenshot({ path: path.join(luu, `menu_tam_${rong}.png`) });
+    } catch (e) { k(`[${rong}] chạy hết luồng`, false, String(e && e.message).split('\n')[0]); }
+    k(`[${rong}] trang không báo lỗi JS`, loi.length === 0, loi[0]);
+    await ctx.close();
+  }
+  await trinh.close();
+}

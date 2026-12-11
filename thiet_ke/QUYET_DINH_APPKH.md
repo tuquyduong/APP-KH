@@ -8,6 +8,13 @@
   (cờ `kh_may_tung_bat` trên máy, không chứa số / mã; POS chuyển máy theo hợp đồng v38). Chính khách cũ đăng nhập lại → giữ nguyên, không phải bật lại. "Để sau" ở màn Đồng ý →
   máy thôi nhận tin (DELETE máy), đồng ý lại thì tự đăng ký lại. Khách chưa đồng ý Chính sách → máy không nhận tin. "Bật một lần là nhớ" vẫn như cũ. Chính sách mục 2.6 thêm một câu
   (POS soạn, chủ quán duyệt cùng Điều kiện GD chung). Thư `trao_doi/YEU_CAU_APPKH_GUI_POS_11122026.md`, `YEU_CAU_APPKH_GUI_IOS_11122026.md`.
+- **12:39 — Menu Highlands + Trang chủ (KH-MENU-HL-2; trả lời trang ảnh thử 10:20 + câu hỏi 12:45):**
+  - Lọc theo nhu cầu: giữ cách C (phần "Theo nhu cầu" riêng dưới tấm chọn nhóm).
+  - Tấm chọn nhóm: các nhóm đặc biệt (Bán chạy, Nhiều ưu đãi nhất, Món mới, Hot, Đặc biệt) xếp SAU các nhóm của quán, trước Thẻ thành viên · Nạp tiền · Tất cả.
+  - "Nhiều ưu đãi nhất" = B: chỉ vài món giảm nhiều nhất (mặc định 5, số món sửa ở /admin), **tính theo giá của hạng khách đang đăng nhập**
+    (khách chưa đăng nhập / chưa có hạng: theo giá hạng thấp nhất, như trước). Trang chủ và Menu cùng một danh sách.
+  - Trang chủ: tab món nổi bật theo các loại nhãn cố định của POS (NHAN-MON-1: Bán chạy · Mới · Hot · Đặc biệt) + "Ưu đãi nhiều nhất"; tab không có món thì ẩn.
+    Mọi tab hiện dạng LƯỚI 2 cột như Menu (thay dạng danh sách của demo ở tab Ưu đãi). Trước khi POS có nhãn: Bán chạy = danh sách /admin, Món mới = `moi` của POS.
 - **09:00 — Chân trang web: chọn A** (KH-CHAN-TRANG-2; thay "mọi trang" của KH-PHAP-LY-1 10.12): khối thông tin hộ kinh doanh ĐẦY ĐỦ chỉ ở cuối **Trang chủ**
   (NĐ 52/2013 sửa bởi 85/2021: công bố trên trang chủ); các trang khác (Chính sách, Menu, Giỏ, Ưu đãi…) KHÔNG có chân trang. Trang `/ve-tu-quy-duong` giữ nguyên; App iPhone vẫn không có chân trang.
 

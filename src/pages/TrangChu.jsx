@@ -1,14 +1,14 @@
 import { dungCua, cuaToi, cuaDiem } from '../duLieuKhach.js';
 import { useState } from 'react';
-import { loiChao, dinhDangSo, dinhDangGia } from '../dinhDang.js';
+import { loiChao, dinhDangSo } from '../dinhDang.js';
 import { bayGio, coBayGio } from '../bayGio.js';
-import { nhuCauCoMon, bieuTuongMon } from '../menuLoc.js';
-import { dsBanChay, dungNhuCauTuMenu } from '../monPos.js';
+import { nhuCauCoMon } from '../menuLoc.js';
+import { monNoiBat, dungNhuCauTuMenu } from '../monPos.js';
 import { trongAppIphone } from '../iphone.js';
 import { nd, ndNut, ndAnh, ndDs, ndHien, ndDau } from '../noiDung/nd.js';
 import Chu from '../components/Chu.jsx';
 import Man, { NutQR } from '../components/Man.jsx';
-import MonO, { AnhMon } from '../components/MonO.jsx';
+import MonO from '../components/MonO.jsx';
 import TheHuongDan from '../components/TheHuongDan.jsx';
 import BannerHomNay from '../components/BannerHomNay.jsx';
 import TheMoi from '../components/TheMoi.jsx';
@@ -127,11 +127,12 @@ export default function TrangChu({ quangCao, moQuangCao, menu, dangNhap, daBiet 
   const ds = menu.dl ? menu.dl.data : [];
   const ke = <OKeHoachTrangChu dangNhap={dangNhap} daBiet={daBiet} moKeHoach={moKeHoach} moDangNhapTai={moDangNhapTai} />;
   const nhuCau = nhuCauCoMon(dungNhuCauTuMenu(menu.dl), ds); // nhu cầu do quán đặt ở POS (nhu_cau_ds), đúng thứ tự POS
-  const banChay = dsBanChay(ndDs('home.banChay'), ds);
-  const uuDai = dungUuDai(ds);
+  const noiBat = monNoiBat(ds, ndDs('home.banChay')); // Bán chạy · Món mới · Hot · Đặc biệt theo nhãn POS (chưa có nhãn: danh sách /admin + `moi`)
+  const uuDai = dungUuDai(ds).map((x) => x.mon);
   const [chonSeg, datSegMay] = useState(docSeg);
   const datSeg = (ma) => { datSegMay(ma); try { localStorage.setItem(KHOA_SEG, ma); } catch { /* kho chặn: chỉ nhớ lượt này */ } };
-  const seg = [['ban', 'home.seg.ban', banChay.length], ['uu', 'home.seg.uu', uuDai.length]].filter((x) => x[2] > 0);
+  // Tab món nổi bật (chủ quán 11.12): theo nhãn POS + Ưu đãi nhiều nhất; tab không có món ẩn; mọi tab dạng lưới 2 cột như Menu.
+  const seg = [['ban', 'home.seg.ban', noiBat.ban], ['uu', 'home.seg.uu', uuDai], ['moi', 'home.seg.moi', noiBat.moi], ['hot', 'home.seg.hot', noiBat.hot], ['db', 'home.seg.db', noiBat.dacBiet]].filter((x) => x[2].length > 0);
   const dangSeg = seg.some((x) => x[0] === chonSeg) ? chonSeg : seg.length ? seg[0][0] : '';
   const fmore = ndNut('home.fmore');
   const DICH = { menu: moMenu, giovang: moGioVang, tracnghiem: moTracNghiem, kehoach: moKeHoach, uudai: moUuDai, hang: moHang }; // mọi mã trong DICH (noiDung/nd/index.js)
@@ -174,19 +175,9 @@ export default function TrangChu({ quangCao, moQuangCao, menu, dangNhap, daBiet 
           <div className="hseg" role="tablist" aria-label={nd('home.feat')}>
             {seg.map(([ma, k]) => <button type="button" role="tab" key={ma} aria-selected={dangSeg === ma} className={dangSeg === ma ? 'on' : ''} onClick={() => datSeg(ma)} {...ndDau(k)}>{nd(k)}</button>)}
           </div>
-          {dangSeg === 'ban'
-            ? <div className="grid2" {...ndDau('home.mon')}>{banChay.map((m, i) => <MonO key={m.ma} mon={m} chon={chonMon} hang={i + 1} />)}</div>
-            : (
-              <div className="deal-list" {...ndDau('home.deal.so')}>
-                {uuDai.map((x) => (
-                  <div key={x.mon.ma} className="dr" role="button" tabIndex={0} onClick={() => chonMon(x.mon)} onKeyDown={(e) => { if (e.key === 'Enter') chonMon(x.mon); }}>
-                    <div className="dr-im" style={{ background: bieuTuongMon(x.mon).bg }}><AnhMon mon={x.mon} s={46} phu /></div>
-                    <div className="dr-t"><span className="dr-tag" {...ndDau('home.deal.tag')}>{nd('home.deal.tag', { hang: x.hang })}</span><b {...ndDau('home.mon')}>{x.mon.ten}</b></div>
-                    <div className="dr-p"><s>{dinhDangGia(x.gia)}</s><b>{dinhDangGia(x.giaUuDai)}</b><em {...ndDau('home.deal.tiet')}>{nd('home.deal.tiet', { gia: dinhDangGia(x.tiet) })}</em></div>
-                  </div>
-                ))}
-              </div>
-            )}
+          <div className="grid2" {...(dangSeg === 'uu' ? ndDau('home.deal.so') : ndDau('home.mon'))}>
+            {(seg.find((x) => x[0] === dangSeg) || seg[0])[2].map((m, i) => <MonO key={m.ma} mon={m} chon={chonMon} hang={dangSeg === 'ban' ? i + 1 : undefined} />)}
+          </div>
           <div className="more-l"><span role="button" tabIndex={0} onClick={di(fmore.dich)} onKeyDown={(e) => { if (e.key === 'Enter') di(fmore.dich)(); }} {...ndDau('home.fmore')}>{fmore.chu}</span></div>
         </>
       )}

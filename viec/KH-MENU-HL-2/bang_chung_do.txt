@@ -1,0 +1,6 @@
+thu_KHMENUHL2.js trên main 9982860 (worktree, chép bài sang, KHONG_TRINH_DUYET=1): 3 đạt · 3 hỏng (dừng ở U6: soMonUuDai chưa có)
+thu_KHMENUHL2.js trên nhánh: KHONG_TRINH_DUYET=1 13 đạt · 0 hỏng · Chromium 23 đạt · 0 hỏng
+Bài cũ sửa theo quyết định 11.12: thu_KHMENUHL (A3 thứ tự mặc định), thu_KHND2 (A3 bỏ home.deal.tag / tiet; phần trình duyệt: Ưu đãi lưới thẻ món).
+SỐ CA cong_cu/thu_KHMENUHL2.js: 13
+SỐ CA cong_cu/thu_KHMENUHL.js: 11
+SỐ CA cong_cu/thu_KHND2.js: 30
