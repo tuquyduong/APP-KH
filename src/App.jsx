@@ -15,7 +15,7 @@ import { LIEN_HE, coLienHe, napQuan, dungQuan } from './noiDung/lienHe.js';
 import { xoaMenuLuu } from './menuLuu.js';
 import { monChoTrang } from './menuLoc.js';
 import { doiKhach, xoaTatCa, docChu, KHOA_CHU } from './luuMay.js';
-import { xetPhienTab, docTokenKho } from './phienTab.js';
+import { xetPhienTab, docTokenKho, phienChiBoNho } from './phienTab.js';
 import { giaHanNeuCan } from './giaHan.js';
 import { bayGio, coBayGio } from './bayGio.js';
 import { khoGioHoatDong } from './gioHoatDong.js';
@@ -236,16 +236,26 @@ export default function App() {
   // Tab KHÁC cùng trình duyệt đổi phiên (KH-PHIEN-TAB — sự kiện `storage` chỉ tới tab không ghi; luật ở phienTab.js). Xoá token (đăng xuất, hết phiên, "Để sau") → tab này
   // thoát như hết phiên: không xoá thêm dữ liệu máy, giỏ đọc lại từ kho (tab kia đã xoá theo §8), trang cần đăng nhập → Trang chủ. Khách KHÁC (hoặc tab này đang vãng lai
   // mà tab kia vừa đăng nhập) → nạp lại trang: không còn state nào của khách cũ (giỏ, hồ sơ, sổ địa chỉ, kế hoạch, tin…). Cùng khách (tự gia hạn) → không làm gì.
+  // Tab bị đóng băng / lấy lại từ bộ nhớ đệm (bfcache, tab đông trên Android) có thể LỠ sự kiện `storage` → khi trang hiện lại (`pageshow` persisted, `visibilitychange`)
+  // so lại kho với trạng thái tab bằng CÙNG đường xử lý (doiChu = false: không đọc lại giỏ mỗi lần hiện lại). Phiên chỉ ở bộ nhớ trang (kho chặn, token tạm) → bỏ qua.
   const chuTab = useRef(null); // dấu vết khách tab này đang hiện
   const theoTabKhac = useRef(null);
-  theoTabKhac.current = (e) => {
-    if (e.key !== null && e.key !== KHOA_TOKEN && e.key !== KHOA_CHU) return;
-    const viec = xetPhienTab({ dangNhap, token: docTokenKho(KHOA_TOKEN), chu: docChu(), chuTab: chuTab.current, doiChu: e.key !== KHOA_TOKEN });
+  theoTabKhac.current = (doiChu) => {
+    const tokenKho = docTokenKho(KHOA_TOKEN);
+    if (phienChiBoNho(docToken(), tokenKho)) return;
+    const viec = xetPhienTab({ dangNhap, token: tokenKho, chu: docChu(), chuTab: chuTab.current, doiChu });
     if (viec === 'thoat') { hetPhien(); docLaiGio(); if (r.canDN) thay(taoDuongDan('trangchu')); }
     else if (viec === 'docLai') docLaiGio();
     else if (viec === 'napLai') { if (r.canDN) window.location.replace(taoDuongDan('trangchu')); else window.location.reload(); }
   };
-  useEffect(() => { const f = (e) => theoTabKhac.current(e); window.addEventListener('storage', f); return () => window.removeEventListener('storage', f); }, []);
+  useEffect(() => {
+    const khiKho = (e) => { if (e.key === null || e.key === KHOA_TOKEN || e.key === KHOA_CHU) theoTabKhac.current(e.key !== KHOA_TOKEN); };
+    const khiHienLai = (e) => { if (e.type === 'pageshow' ? e.persisted : document.visibilityState === 'visible') theoTabKhac.current(false); };
+    window.addEventListener('storage', khiKho);
+    window.addEventListener('pageshow', khiHienLai);
+    document.addEventListener('visibilitychange', khiHienLai);
+    return () => { window.removeEventListener('storage', khiKho); window.removeEventListener('pageshow', khiHienLai); document.removeEventListener('visibilitychange', khiHienLai); };
+  }, []);
 
   // Mỗi lần có phiên (mở app khi còn token, hoặc vừa đăng nhập): hiện ngay bản tóm tắt của đúng khách, tải trước CẢ BỐN cửa khách cùng lúc (KH-NHANH-1 B);
   // /toi về → biết khách là ai → khác khách trước thì xoá dữ liệu trên máy (luuMay.js), rồi nạp bản lưu. `cuaToi.lay()` dùng chung lệnh vừa gửi (không gọi trùng).

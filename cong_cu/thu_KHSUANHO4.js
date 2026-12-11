@@ -254,14 +254,18 @@ async function trinhDuyet(pw) {
       await A.t.evaluate(() => localStorage.setItem('kh_tin_da_doc', JSON.stringify(['31'])));
       const s1 = await choSo((s) => s === '2');
       k('C3 tab A đọc một tin → tab B chuông còn "2" (không tải lại trang)', s1 === '2', s1);
-      await A.t.evaluate(({ tok, chu }) => { localStorage.setItem('kh_token', tok); localStorage.setItem('kh_chu', chu); }, { tok: tokB, chu: LM.dauVet(SDT_B) });
-      const s2 = await choSo((s) => s === null);
-      k('C3 tab A đổi sang khách B → tab B KHÔNG còn chuông / số của khách A', s2 === null, s2);
+      // KH-PHIEN-TAB: tab khác đổi sang khách KHÁC → tab B TẢI LẠI thành khách mới (App.jsx, phienTab.js) — không còn số của khách A, chuông là của khách B
+      await B.t.evaluate(() => { window.__tabB = 1; });
       const truoc = pos.goi.filter((g) => g.duong === '/thong-bao').length;
-      await B.t.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+      await A.t.evaluate(({ tok, chu }) => { localStorage.setItem('kh_token', tok); localStorage.setItem('kh_chu', chu); }, { tok: tokB, chu: LM.dauVet(SDT_B) });
+      let taiLai = false;
+      for (let i = 0; i < 60 && !taiLai; i++) { taiLai = await B.t.evaluate(() => window.__tabB === undefined).catch(() => false); if (!taiLai) await B.t.waitForTimeout(100); }
+      k('C3 tab A đổi sang khách B → tab B tải lại trang (không giữ state khách A)', taiLai);
+      await B.t.waitForLoadState('load').catch(() => {});
       const s3 = await choSo((s) => s === '1');
       const goiMoi = pos.goi.filter((g) => g.duong === '/thong-bao').slice(truoc);
-      k('C3 tab B hiện lại → hỏi hộp tin bằng phiên đang có (khách B): chuông "1" của khách B', s3 === '1' && goiMoi.length >= 1, J({ s3, n: goiMoi.length }));
+      k('C3 sau khi tải lại: chuông "1" của khách B, không còn "3" / "2" của khách A; mọi lượt /thong-bao mới bằng token khách B',
+        s3 === '1' && goiMoi.length >= 1 && goiMoi.every((g) => pos.token.get((g.auth || '').replace(/^Bearer /, '')) === SDT_B), J({ s3, goi: goiMoi.map((g) => pos.token.get((g.auth || '').replace(/^Bearer /, ''))) }));
       if (luu) { await B.t.bringToFront(); await B.t.screenshot({ path: path.join(luu, 'hop_tin_tab_khac_390.png') }); }
       await A.t.evaluate(() => { localStorage.removeItem('kh_token'); localStorage.removeItem('kh_chu'); });
       const s4 = await choSo((s) => s === null);

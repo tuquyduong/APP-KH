@@ -82,6 +82,9 @@ try { PG = require(path.join(GOC, 'viec/KH-THU-TONG-1/pos_gia.js')); } catch { /
       [{ dangNhap: true, token: '', chu: null, chuTab: 'aa', doiChu: true }, 'thoat', 'đang đăng nhập, sự kiện kh_chu tới trước token → vẫn thoat'],
     ];
     for (const [vao, mong, ten] of bang) k(`N7 xetPhienTab: ${ten}`, x(vao) === mong, J({ vao, ra: x(vao) }));
+    const cb = (a, b) => (coP && typeof P.phienChiBoNho === 'function' ? P.phienChiBoNho(a, b) : undefined);
+    k('N12 phienChiBoNho: token đang dùng chỉ ở bộ nhớ (kho chặn / token tạm) → true (không so lại); trùng kho / không token → false',
+      cb('tk-rieng', '') === true && cb('tk1', 'tk1') === false && cb('', '') === false && cb('', 'tk2') === false, J([cb('tk-rieng', ''), cb('tk1', 'tk1'), cb('', ''), cb('', 'tk2')]));
     k('N8 docTokenKho: kho chặn → "" (không ném); kho có → đúng token', coP && P.docTokenKho('kh_token', () => khoGia('het')) === ''
       && P.docTokenKho('kh_token', () => { const g = khoGia(); g.setItem('kh_token', 'tkx'); return g; }) === 'tkx');
   }
@@ -91,6 +94,9 @@ try { PG = require(path.join(GOC, 'viec/KH-THU-TONG-1/pos_gia.js')); } catch { /
   k('N9 App.jsx nghe sự kiện storage MỘT chỗ, theo xetPhienTab (khoá token + kh_chu)',
     (app.match(/addEventListener\('storage'/g) || []).length === 1 && /xetPhienTab\(/.test(app) && /KHOA_TOKEN/.test(app) && /KHOA_CHU/.test(app));
   const thanLuu = (/export function luuToken\(t\) \{([\s\S]*?)\n\}/.exec(api) || [])[1] || '';
+  k('N13 App.jsx so lại kho khi trang hiện lại (pageshow persisted + visibilitychange) bằng CÙNG đường xử lý; bỏ qua phiên chỉ ở bộ nhớ',
+    /addEventListener\('pageshow', khiHienLai\)/.test(app) && /document\.addEventListener\('visibilitychange', khiHienLai\)/.test(app)
+    && /e\.persisted/.test(app) && /theoTabKhac\.current\(false\)/.test(app) && /phienChiBoNho\(docToken\(\), tokenKho\)/.test(app));
   k('N10 api.js luuToken: ghi kho được thì bộ nhớ trang để trống (tokenBoNho = \'\' sau setItem; gán token chỉ trong catch)',
     /setItem\(KHOA_TOKEN, t\);\s*tokenBoNho = '';/.test(thanLuu) && /catch \{\s*tokenBoNho = t;/.test(thanLuu) && !/^\s*tokenBoNho = t;/m.test(thanLuu), thanLuu);
   k('N11 không đụng src/hopTin.js (nghe storage riêng của hộp tin ở nhánh KH-SUA-NHO-4)', !/KH-PHIEN-TAB/.test(docTho('src/hopTin.js')));
@@ -217,6 +223,34 @@ async function trinhDuyet(pw) {
       && !(await b.evaluate(() => localStorage.getItem('kh_gio'))), J({ coGio, so: await b.locator('.tabbar .tab-so').count() }));
   });
 
+  // ── C6: tab B bị đóng băng (bfcache / tab đông) LỠ sự kiện storage → hiện lại thì so lại kho ──
+  // Giả lập "lỡ sự kiện": chính trang B ghi kho thô (không qua App) — trình duyệt KHÔNG phát `storage` cho trang tự ghi, giống tab đông không nhận được sự kiện.
+  await may('C6a lỡ storage — đăng xuất ở A, B hiện lại bằng pageshow', async (m) => {
+    const { a, b } = await moHaiTab(m, '/taikhoan');
+    void a;
+    await b.evaluate(() => { localStorage.removeItem('kh_token'); localStorage.removeItem('kh_chu'); localStorage.removeItem('kh_gio'); }); // như A Đăng xuất
+    await b.waitForTimeout(600);
+    const vanCu = (await url(b)) === '/taikhoan' && (await chuMan(b)).includes('Linh');
+    await b.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+    k('C6a (đối chứng: B đã lỡ sự kiện, vẫn hiện Linh) → pageshow persisted → B thoát về Trang chủ, không còn Linh',
+      vanCu && await doi(b, async () => (await url(b)) === '/trangchu' && !(await chuMan(b)).includes('Linh')), J({ vanCu, url: await url(b) }));
+    const tu = b.goi.length;
+    await vaoTab(b, 'Ưu đãi'); await b.waitForTimeout(800);
+    const cu = tokenCu(b, m.cuaKhach, SDT1, tu);
+    k('C6a sau đó B không gọi POS bằng token khách cũ', cu.length === 0, J(cu.slice(0, 3)));
+  });
+  await may('C6b lỡ storage — khách khác ở A, B hiện lại bằng visibilitychange', async (m) => {
+    const { a, b } = await moHaiTab(m, '/trangchu');
+    void a;
+    const tk2 = m.pos.capToken(SDT2);
+    await b.evaluate(({ tk2 }) => { localStorage.setItem('kh_token', tk2); localStorage.setItem('kh_chu', 'dau-vet-khach-khac'); }, { tk2 });
+    await b.waitForTimeout(600);
+    const vanCu = await b.evaluate(() => window.__tabB === 1);
+    await b.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    k('C6b (đối chứng: B lỡ sự kiện, chưa nạp lại) → visibilitychange → B nạp lại thành Nam, không còn Linh',
+      vanCu && await doi(b, async () => (await b.evaluate(() => window.__tabB)) === undefined && (await chuMan(b)).includes('Nam') && !(await chuMan(b)).includes('Linh'), 12000), J({ vanCu }));
+  });
+
   // ── C2: A Đăng xuất rồi khách 2 (Nam) đăng nhập ở A → B thành Nam ──
   await may('C2 khách khác đăng nhập ở tab A', async (m) => {
     const { a, b } = await moHaiTab(m, '/taikhoan');
@@ -250,6 +284,10 @@ async function trinhDuyet(pw) {
     k('C3 A gia hạn xong (token trong kho đổi, cùng Linh)', doiTk && m.cuaKhach(await b.evaluate(() => localStorage.getItem('kh_token'))) === SDT1);
     k('C3 B giữ nguyên: vẫn Tài khoản của Linh, không thoát, không nạp lại, không báo hết phiên', (await url(b)) === '/taikhoan' && (await chuMan(b)).includes('Linh')
       && await b.evaluate(() => window.__tabB === 1) && !(await b.locator('body').innerText()).includes('Phiên đăng nhập đã hết'), await url(b));
+    await b.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); });
+    await b.waitForTimeout(600);
+    k('C3 B hiện lại (visibilitychange + pageshow persisted) sau gia hạn cùng khách → vẫn nguyên, không nạp lại', (await url(b)) === '/taikhoan' && (await chuMan(b)).includes('Linh')
+      && await b.evaluate(() => window.__tabB === 1), await url(b));
     const tu = b.goi.length, moi = await b.evaluate(() => localStorage.getItem('kh_token'));
     await b.evaluate(() => { history.pushState(history.state, '', '/uudai/vi'); dispatchEvent(new PopStateEvent('popstate', { state: history.state })); }); // đi trong App (không tải lại): Ví hỏi GET /vi
     await doi(b, async () => b.goi.slice(tu).some((g) => g.duong.startsWith('/vi')));
@@ -263,6 +301,10 @@ async function trinhDuyet(pw) {
     await t.goto(URL0 + '/dangnhap?tiep=/taikhoan');
     await dangNhapMk(t, SDT1, 'matkhau1');
     k('C4 đăng nhập được, tới Tài khoản của Linh', await doi(t, async () => (await url(t)) === '/taikhoan' && (await chuMan(t)).includes('Linh')), await url(t));
+    await t.evaluate(() => { window.__tabR = 1; document.dispatchEvent(new Event('visibilitychange')); window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); });
+    await t.waitForTimeout(600);
+    k('C4 hiện lại (visibilitychange + pageshow persisted) → vẫn đăng nhập, không thoát, không nạp lại (phiên chỉ ở bộ nhớ trang)',
+      (await url(t)) === '/taikhoan' && (await chuMan(t)).includes('Linh') && await t.evaluate(() => window.__tabR === 1) && !(await t.locator('body').innerText()).includes('Phiên đăng nhập đã hết'), await url(t));
     const tu = t.goi.length;
     await vaoTab(t, 'Ưu đãi'); await t.waitForTimeout(800); await vaoTab(t, 'Tài khoản');
     k('C4 đi tiếp trong App vẫn đăng nhập (Tài khoản không chuyển Đăng nhập), lượt POS mang token của Linh',

@@ -10,7 +10,9 @@ const { spawnSync } = require('child_process');
 const GOC = path.join(__dirname, '..', '..');
 const TRINH = process.argv.includes('--trinh-duyet');
 const DOT = [
-  { ten: 'BV-BO-NGHE-STORAGE', tep: 'src/App.jsx', cu: "window.addEventListener('storage', f); return () => window.removeEventListener('storage', f);", moi: 'void f; return undefined;', ca: 'C1' },
+  { ten: 'BV-BO-NGHE-STORAGE', tep: 'src/App.jsx', cu: "window.addEventListener('storage', khiKho);", moi: 'void khiKho;', ca: 'C1' },
+  { ten: 'BV-BO-SO-LAI-KHI-HIEN-LAI', tep: 'src/App.jsx', cu: "window.addEventListener('pageshow', khiHienLai);\n    document.addEventListener('visibilitychange', khiHienLai);", moi: 'void khiHienLai;', ca: 'C6' },
+  { ten: 'VS-SO-LAI-CA-PHIEN-BO-NHO', tep: 'src/App.jsx', cu: 'if (phienChiBoNho(docToken(), tokenKho)) return;', moi: '', ca: 'C4' },
   { ten: 'BV-ROI-VE-TOKEN-BO-NHO', tep: 'src/api.js', cu: "try { localStorage.setItem(KHOA_TOKEN, t); tokenBoNho = ''; } catch { tokenBoNho = t;", moi: "tokenBoNho = t; try { localStorage.setItem(KHOA_TOKEN, t); } catch { tokenBoNho = t;", ca: 'C1' },
   { ten: 'VS-NAP-LAI-KHI-CUNG-KHACH', tep: 'src/phienTab.js', cu: "return (chu || null) === (chuTab || null) ? '' : 'napLai';", moi: "return 'napLai';", ca: 'C3' },
   { ten: 'VS-THOAT-KHONG-VE-TRANG-CHU', tep: 'src/App.jsx', cu: "hetPhien(); docLaiGio(); if (r.canDN) thay(taoDuongDan('trangchu'));", moi: 'hetPhien(); docLaiGio();', ca: 'C1', chiTrinh: true },
