@@ -76,3 +76,4 @@ CHỜ GỘP: POS chốt hợp đồng DONG-Y-2 + trả lời 5 câu (thư TRA_LO
   - KHTONG1: 54/2 (L3 bấm đôi / tiền QR về) và trước đó 52/1 (L2 đăng ký hết giờ 15 s) — bài này chập chờn cả trên main 3b45ee7 (máy chat chạy lại: lần 1 56/0, lần 2 43/3 cùng
     kiểu hết giờ); chạy lại trên nhánh hai lần đều 56/0 (in thêm số lượt POST /don: đúng một lượt khi bấm đôi).
   - `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du`: 139 đạt · 0 hỏng. Cổng: dòng dưới.
+  - Cổng `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 3b45ee7 HEAD viec/KH-DONG-Y-2` → ✓ CỔNG CHẠY ĐẠT (CẢNH BÁO A16: trên gốc bài dừng sớm ở 15 ca — chưa có hoiDongY.js).
