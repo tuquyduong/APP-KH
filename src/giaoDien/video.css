@@ -24,7 +24,6 @@
 #home .hseg{ overflow-x:auto; scrollbar-width:none; }
 #home .hseg::-webkit-scrollbar{ display:none; }
 #home .hseg button{ flex:1 1 0; min-width:max-content; white-space:nowrap; padding:9px 10px; }
-.rk{ display:inline-block; font-size:10.5px; font-weight:800; color:#fff; background:var(--pink-deep); border-radius:8px; padding:1px 7px; margin-bottom:3px; }
 
 .benefit-chip.tc{ display:inline-flex; align-items:center; gap:4px; }
 .benefit-chip.tc .en{ display:inline-block; }

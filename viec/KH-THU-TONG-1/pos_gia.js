@@ -29,17 +29,23 @@ const NHU_CAU_DS = [
   { id: 'bo_khi', ten: 'Bổ khí', anh: null, icon: 'swirl', thu_tu: 5 }, { id: 'giai_nhiet', ten: 'Giải nhiệt', anh: null, icon: 'drop', thu_tu: 6 },
 ];
 const TOP = (ma, ten, gia, con = true) => ({ ma, ten, gia, gia_hang: [{ hang_id: 2, gia: Math.round(gia * 0.9) }], con_hang: con });
+// v52 (NHAN-MON-1): nhãn mẫu — mã cố định + một nhãn quán tự thêm (ma null); màu = bộ màu POS (hex), App vẽ thẳng.
+const NHAN = {
+  ban_chay: { ma: 'ban_chay', ten: 'Bán chạy', mau: '#8E1B4C', mau_chu: '#FFFFFF' }, hot: { ma: 'hot', ten: 'Hot 🔥', mau: '#C0392B', mau_chu: '#FFFFFF' },
+  moi: { ma: 'moi', ten: 'Mới', mau: '#2F6B3A', mau_chu: '#FFFFFF' }, dac_biet: { ma: 'dac_biet', ten: 'Đặc biệt', mau: '#B8860B', mau_chu: '#FFFFFF' },
+  tuan: { ma: null, ten: 'Món của tuần', mau: '#FFF6F3', mau_chu: '#7A2647' },
+};
 const MON = (ma, ten, nhom, nhomTen, thuTu, gia, them = {}) => ({
   ma, ten, nhom, nhom_ten: nhomTen, nhom_thu_tu: thuTu, gia, con_hang: true, ton_cu: false, ton_luc: null, gia_hang: [{ hang_id: 1, gia: Math.round(gia * 0.95) }, { hang_id: 2, gia: Math.round(gia * 0.9) }],
-  nhu_cau: [], the_chat: [], mo_ta: null, cong_dung: null, thanh_phan: null, anh: null, gioi_thieu: null, youtube: null /* v42 */, moi: false, ghi_chu_nhanh: [], topping: [], ...them,
+  nhu_cau: [], the_chat: [], mo_ta: null, cong_dung: null, thanh_phan: null, anh: null, gioi_thieu: null, youtube: null /* v42 */, moi: false, nhan: [] /* v52: mọi món luôn có nhan[] */, ghi_chu_nhanh: [], topping: [], ...them,
 });
 function menuGoc() {
   return {
     data: [
-      MON('TLB', 'Trà Lục Bảo', 'tra', 'Trà Đông Y', 1, 35000, { nhu_cau: ['ngu_ngon', 'giai_nhiet'], the_chat: ['khi_hu', 'binh_hoa'], mo_ta: 'Trà lục bảo thanh nhẹ, hậu ngọt.', cong_dung: 'Thanh nhiệt, dễ ngủ.', thanh_phan: 'Lục bảo trà, cúc hoa, cam thảo.', moi: true, ghi_chu_nhanh: ['Ít đá', 'Ít ngọt', 'Không đá'], topping: [TOP('TCH', 'Trân châu', 5000), TOP('THN', 'Thạch nha đam', 7000, false)] }),
-      MON('TPN', 'Trà Phổ Nhĩ Táo Đỏ', 'tra', 'Trà Đông Y', 1, 39000, { nhu_cau: ['am_bung'], the_chat: ['duong_hu'], mo_ta: 'Phổ nhĩ chín, táo đỏ, kỷ tử.', ghi_chu_nhanh: ['Ít ngọt'], topping: [TOP('TCH', 'Trân châu', 5000)] }),
-      MON('NEC', 'Nước ép Cần tây Táo xanh', 'nuoc-ep', 'Nước ép', 2, 45000, { nhu_cau: ['dep_da'], mo_ta: 'Ép lạnh trong ngày.' }),
-      MON('CFM', 'Cà phê Muối', 'ca-phe', 'Cà phê', 3, 39000, { con_hang: null, nhu_cau: ['tinh_tao'] }),
+      MON('TLB', 'Trà Lục Bảo', 'tra', 'Trà Đông Y', 1, 35000, { nhu_cau: ['ngu_ngon', 'giai_nhiet'], the_chat: ['khi_hu', 'binh_hoa'], mo_ta: 'Trà lục bảo thanh nhẹ, hậu ngọt.', cong_dung: 'Thanh nhiệt, dễ ngủ.', thanh_phan: 'Lục bảo trà, cúc hoa, cam thảo.', moi: true, nhan: [NHAN.ban_chay, NHAN.hot] /* đủ 2 nhãn → POS không tự thêm "Mới" dù moi:true — App không vẽ "Mới" từ moi */, ghi_chu_nhanh: ['Ít đá', 'Ít ngọt', 'Không đá'], topping: [TOP('TCH', 'Trân châu', 5000), TOP('THN', 'Thạch nha đam', 7000, false)] }),
+      MON('TPN', 'Trà Phổ Nhĩ Táo Đỏ', 'tra', 'Trà Đông Y', 1, 39000, { nhu_cau: ['am_bung'], the_chat: ['duong_hu'], mo_ta: 'Phổ nhĩ chín, táo đỏ, kỷ tử.', ghi_chu_nhanh: ['Ít ngọt'], topping: [TOP('TCH', 'Trân châu', 5000)], nhan: [NHAN.moi] }),
+      MON('NEC', 'Nước ép Cần tây Táo xanh', 'nuoc-ep', 'Nước ép', 2, 45000, { nhu_cau: ['dep_da'], mo_ta: 'Ép lạnh trong ngày.', nhan: [NHAN.dac_biet, NHAN.tuan] }),
+      MON('CFM', 'Cà phê Muối', 'ca-phe', 'Cà phê', 3, 39000, { con_hang: null, nhu_cau: ['tinh_tao'], nhan: [NHAN.tuan] }),
       MON('THH', 'Tàu hũ Gừng', 'an-vat', 'Ăn vặt', 4, 25000, { nhu_cau: ['am_bung'], topping: [TOP('TCH', 'Trân châu', 5000)] }),
       MON('TCH', 'Trân châu', 'topping', 'Topping', 9, 8000, { gia_hang: [] }),
     ],

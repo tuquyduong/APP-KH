@@ -16,6 +16,12 @@
 .need .em.ph-need.ph-ico{ display:flex; align-items:center; justify-content:center; background:var(--pink); } /* nhu cầu không ảnh: biểu tượng trong vòng tròn 64px như ô ảnh */
 .need .em.ph-need.ph-ico .ico{ color:var(--pink-deep); --ic-soft:#fff; }
 .prod-card.het{ opacity:.55; } /* món hết hàng: CẢ thẻ mờ, nhãn "Đã bán hết" giữ khuôn .stock-out; vẫn bấm xem được */
-.prod-tag.moi{ left:auto; right:6px; } /* nhãn "Mới" (kiểu .prod-tag của demo) bên phải ảnh — nhãn -% Giờ vàng ở bên trái */
 .detail-hero.het{ opacity:.55; }
-.detail-hero .tag.moi{ left:auto; right:12px; }
+/* Nhãn món POS (v52, KH-NHAN-MON): chip ngay trên tên món (thẻ món + Trang món). Màu nền / chữ là DỮ LIỆU POS gán ở style (NhanMon.jsx); dưới đây chỉ màu dự phòng của demo
+   khi POS gửi màu sai dạng. Chip không xuống dòng giữa chữ; hai chip chật thì xuống hàng cả chip. */
+.nhan-mon{ display:flex; flex-wrap:wrap; gap:4px; margin-bottom:4px; min-width:0; }
+.nhan-chip{ display:inline-block; max-width:100%; font-size:10px; font-weight:700; line-height:1.35; padding:2px 7px; border-radius:999px; background:var(--cream); color:var(--pink-deep); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.nhan-mon.nhan-the{ flex-wrap:nowrap; height:18px; overflow:hidden; } /* thẻ món: ĐÚNG một dòng chip (chật thì chip co, chữ "…"), thẻ không nhãn chừa dòng trống cùng cao → giá thẳng hàng */
+.nhan-mon.nhan-the .nhan-chip{ flex:0 1 auto; min-width:0; }
+.nhan-mon-ct{ margin:2px 0 6px; }
+.nhan-mon-ct .nhan-chip{ font-size:11.5px; padding:3px 9px; }

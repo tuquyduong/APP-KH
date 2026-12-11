@@ -69,7 +69,7 @@ export const MENU = [
   { khoa: 'menu.hl.thuTu', man: 'Menu', ten: 'Kiểu Highlands: thứ tự nhóm trong nút chọn (nhóm đầu = nhóm khách thấy khi mở Menu)', loai: 'danhsach', truong: { nhom: 'chu' },
     macDinh: [{ nhom: '*' }, { nhom: 'Bán chạy' }, { nhom: 'Nhiều ưu đãi nhất' }, { nhom: 'Món mới' }, { nhom: 'Hot' }, { nhom: 'Đặc biệt' }], // chủ quán 11.12: nhóm đặc biệt SAU nhóm của quán
     goiY: 'Mỗi dòng một nhóm: gõ đúng tên nhóm (Bán chạy, Nhiều ưu đãi nhất, Món mới, Hot, Đặc biệt, hoặc tên nhóm món trên POS). Dòng "*" = các nhóm POS còn lại theo thứ tự POS. Bỏ dòng = ẩn nhóm đó. Nhóm không có món tự ẩn. Giờ vàng (khi đang có), Thẻ thành viên, Nạp tiền, Tất cả luôn có.' },
-  cM('menu.hl.banChay', 'Kiểu Highlands: tên nhóm Bán chạy (món POS gắn nhãn Bán chạy; trước khi POS có nhãn: danh sách Bán chạy nhất ở Trang chủ)', 'Bán chạy'),
+  cM('menu.hl.banChay', 'Kiểu Highlands: tên nhóm Bán chạy (món POS gắn nhãn Bán chạy; POS chưa có nhãn → nhóm ẩn)', 'Bán chạy'),
   cM('menu.hl.uuDai', 'Kiểu Highlands: tên nhóm Nhiều ưu đãi nhất (cùng danh sách tab Ưu đãi ở Trang chủ — số món, theo hạng khách)', 'Nhiều ưu đãi nhất'),
   cM('menu.hl.moi', 'Kiểu Highlands: tên nhóm Món mới (món POS gắn "Mới")', 'Món mới'),
   cM('menu.hl.hot', 'Kiểu Highlands: tên nhóm Hot (món POS gắn nhãn Hot)', 'Hot'),
@@ -140,7 +140,7 @@ export const MENU = [
 
   // ── Dùng chung: ô món, giá, Giờ vàng, thứ trong tuần ──
   cC('mon.hetHang', 'Nhãn "Đã bán hết" trên ảnh món (Menu, Trang chủ, Trang món)', 'Đã bán hết'),
-  cC('mon.moi', 'Nhãn "Mới" trên ảnh món mới thêm (Menu, Trang chủ, Trang món; POS quyết món nào là mới)', 'Mới'),
+  khoaCua('Khung chung')('mon.nhan', 'Nhãn món (Mới · Hot · Bán chạy · Đặc biệt · nhãn quán tự thêm) — tên, màu, thứ tự, tối đa 2 (Menu, Trang chủ, Trang món; v52, KH-NHAN-MON)', 'pos', 'POS › Cài đặt › App khách hàng › Nhãn món (tích cho món ở Kho › món)'),
   cC('mon.tonCu', 'Dòng dưới món khi tồn là số cũ', 'theo số lúc {ngay}', { bien: ['ngay'] }),
   cC('khung.bot', 'Nút bớt số lượng (máy đọc màn hình)', 'Bớt một'),
   cC('khung.them', 'Nút thêm số lượng (máy đọc màn hình)', 'Thêm một'),

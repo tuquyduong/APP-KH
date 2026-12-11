@@ -20,15 +20,17 @@ const ID = 'dQw4w9WgXcQ';
 const MON = (ma, ten, them = {}) => ({ ma, ten, nhom: 'tea', nhom_ten: 'Trà', nhom_thu_tu: 1, gia: 30000, con_hang: true, ton_cu: false, ton_luc: null, gia_hang: [], nhu_cau: [], the_chat: [],
   mo_ta: null, cong_dung: null, thanh_phan: null, anh: null, ghi_chu_nhanh: [], topping: [], ...them });
 const DAI = 'Phổ nhĩ ủ lâu năm phối cúc hoa, kỷ tử, quyết minh tử — vị êm, hậu ngọt, thơm nhẹ mùi hoa, hợp uống chiều.';
+// v52 (KH-NHAN-MON): Trang chủ Bán chạy = món POS gắn nhãn ma 'ban_chay' (danh sách /admin home.banChay đã bỏ).
+const BAN_CHAY = { ma: 'ban_chay', ten: 'Bán chạy', mau: '#8E1B4C', mau_chu: '#FFFFFF' };
 const MENU = [
-  MON('TPN', 'Trà Phổ Nhĩ Minh Mục', { mo_ta: DAI, thanh_phan: 'Lá phổ nhĩ, cúc hoa', youtube: `https://youtu.be/${ID}` }), // v42: video từ POS
+  MON('TPN', 'Trà Phổ Nhĩ Minh Mục', { mo_ta: DAI, thanh_phan: 'Lá phổ nhĩ, cúc hoa', youtube: `https://youtu.be/${ID}`, nhan: [BAN_CHAY] }), // v42: video từ POS · v52 nhãn Bán chạy
   MON('TLB', 'Trà Lục Bảo', { mo_ta: null }),
-  MON('TDN', 'Trà Dưỡng Nhan', { mo_ta: 'Hoa hồng, táo đỏ.' }),
+  MON('TDN', 'Trà Dưỡng Nhan', { mo_ta: 'Hoa hồng, táo đỏ.', nhan: [BAN_CHAY] }),
   MON('TAB', 'Trà Ấm Bụng', { mo_ta: '   ' }),
   MON('CF', 'Cà Phê Đen', { nhom: 'cf', nhom_ten: 'Cà phê', nhom_thu_tu: 2 }),
   MON('CS', 'Cà Phê Sữa', { nhom: 'cf', nhom_ten: 'Cà phê', nhom_thu_tu: 2 }),
 ];
-const BAN = { so_ban: 3, gia_tri: { 'home.banChay': [{ ma: 'TPN' }, { ma: 'TDN' }] } };
+const BAN = { so_ban: 3, gia_tri: {} };
 const ANH = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 27"><rect width="48" height="27" fill="#8A6420"/></svg>';
 
 (async () => {

@@ -3,7 +3,7 @@
 // Giới thiệu dài (`gioi_thieu`) + link YouTube (`youtube`) cũng từ POS /menu (v42, KH-HD-42). Hàm thuần, bài thử cong_cu/thu_KHND2.js nạp thẳng.
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { taoKho } from './kho.js';
-import { layNhuCauDs, boDau } from './menuLoc.js';
+import { layNhuCauDs } from './menuLoc.js';
 
 const coKhoa = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const mang = (x) => (Array.isArray(x) ? x : []);
@@ -28,9 +28,6 @@ export function nhuCauMon(mon, dsNhuCau) {
   return [...new Set(mang(mon && mon.nhu_cau))].map((m) => theoMa.get(m)).filter(Boolean);
 }
 
-/** Nhãn "Mới" (hợp đồng v37 `moi`): chỉ khi đúng `true`. */
-export const laMonMoi = (mon) => !!mon && mon.moi === true;
-
 // Danh sách nhu cầu của menu đang giữ — Trang chủ / Menu ghi vào, thẻ món (MonO) và Trang món đọc (không phải truyền qua từng màn).
 const khoNhuCauDs = taoKho(null);
 
@@ -38,7 +35,16 @@ const khoNhuCauDs = taoKho(null);
 export function dungNhuCauTuMenu(dl) {
   const ds = useMemo(() => layNhuCauDs(dl), [dl]);
   useEffect(() => { khoNhuCauDs.dat(ds); }, [ds]);
+  const coNhan = useMemo(() => mang(dl && dl.data).some((m) => nhanMon(m).length > 0), [dl]);
+  useEffect(() => { khoCoNhan.dat(coNhan); }, [coNhan]); // KH-NHAN-MON: menu có món mang nhãn → mọi thẻ chừa một dòng chip (giá thẳng hàng)
   return ds;
+}
+
+// Menu đang giữ có ít nhất một món mang nhãn POS (v52) — thẻ món (MonO) đọc để chừa đúng MỘT dòng chip cho MỌI thẻ (thẻ không nhãn vẫn chừa → tên, giá thẳng hàng trong một hàng lưới).
+const khoCoNhan = taoKho(false);
+/** Thẻ món: menu có nhãn không (để chừa dòng chip). */
+export function dungCoNhanMenu() {
+  return useSyncExternalStore(khoCoNhan.dangKy, khoCoNhan.lay, khoCoNhan.lay) === true;
 }
 
 /** Danh sách nhu cầu cho thẻ món / Trang món: của chính món (`nhuCauDs`, monChoTrang) nếu có, không thì của kho. */
@@ -55,7 +61,7 @@ export function linkVideoMon(mon) {
   return chuMon(mon, 'youtube');
 }
 
-/** Món "Bán chạy nhất": theo thứ tự mã chủ quán chọn ở /admin (home.banChay), bỏ mã không có trên menu. */
+/** Món theo danh sách mã chủ quán chọn ở /admin (vd "Món quán giới thiệu" goiY.mon), đúng thứ tự, bỏ mã không có trên menu. */
 export function dsBanChay(dsMa, menu) {
   return mang(dsMa).map((x) => mang(menu).find((m) => x && m.ma === x.ma)).filter(Boolean);
 }
@@ -86,32 +92,30 @@ export function uuDaiNhieuNhat(menu, dsHang, boMa = new Set(), toiDa = UU_DAI_TO
   }).filter(Boolean).sort((a, b) => b.tiet - a.tiet).slice(0, toiDa);
 }
 
-// Nhãn món cố định của POS (NHAN-MON-1 — CHƯA có trong HOP_DONG_API_KH; theo phiếu POS `nhan[] { ten, mau }` ≤ 2 / món, App nhờ thêm `ma` — thư 11.12b):
-// khớp `ma` nếu POS gửi, không thì tên bỏ dấu. Khi POS chốt hợp đồng: chép vào HOP_DONG_API_KH + bài kiểm hợp đồng (việc KH-NHAN-MON).
+// Nhãn món của POS (hợp đồng v52 — "Ghi chú v52", NHAN-MON-1): mọi món `nhan[] { ma, ten, mau, mau_chu }`, POS đã lọc nhãn ẩn + xếp + cắt ≤ 2 → App vẽ nguyên.
+// `ma` CỐ ĐỊNH của 4 nhãn gieo sẵn (App xếp tab Trang chủ / nhóm Menu Highlands theo đó); nhãn chủ quán tự thêm `ma: null` → chỉ hiện chip, không tạo tab.
+// MỘT nguồn: POS (chủ quán 11.12 — bỏ danh sách "Bán chạy" ở /admin; POS chưa có nhãn → tab / nhóm ẩn). Không suy nhãn từ tên, không vẽ "Mới" từ trường `moi`.
 export const NHAN_CO_DINH = ['ban_chay', 'moi', 'hot', 'dac_biet'];
-const maNhan = (n) => (n && typeof n.ma === 'string' && n.ma ? n.ma : boDau(String((n && n.ten) || '')).trim().replace(/\s+/g, '_'));
-/** POS đã gửi nhãn món (có trường `nhan` ở ít nhất một món) — từ đó Bán chạy / Món mới lấy theo nhãn POS (quyết định NHAN-MON-1 thay danh sách /admin 30.10). */
-export const coNhanPos = (menu) => mang(menu).some((m) => m && Array.isArray(m.nhan));
-/** Món mang nhãn `ma` (một trong NHAN_CO_DINH), giữ thứ tự menu POS. */
-export const monTheoNhan = (menu, ma) => mang(menu).filter((m) => m && mang(m.nhan).some((n) => maNhan(n) === ma));
+const MAU = /^#[0-9a-f]{6}$/i;
+/** Chip nhãn của món để vẽ: [{ ma, ten, mau, mauChu }] đúng thứ tự POS; nhãn thiếu tên bỏ; màu không đúng `#rrggbb` → '' (vẽ màu mặc định, không đoán). */
+export const nhanMon = (mon) => mang(mon && mon.nhan).filter((n) => n && typeof n.ten === 'string' && n.ten.trim())
+  .map((n) => ({ ma: typeof n.ma === 'string' && n.ma ? n.ma : null, ten: n.ten.trim(), mau: MAU.test(n.mau || '') ? n.mau : '', mauChu: MAU.test(n.mau_chu || '') ? n.mau_chu : '' }));
+/** Món mang nhãn mã `ma` (một trong NHAN_CO_DINH), giữ thứ tự menu POS. Chỉ theo `ma` POS — nhãn `ma: null` không vào nhóm nào. */
+export const monTheoNhan = (menu, ma) => mang(menu).filter((m) => m && mang(m.nhan).some((n) => n && n.ma === ma));
 
-/**
- * Bốn nhóm món nổi bật theo nhãn (Trang chủ + Menu Highlands, chủ quán 11.12): { ban, moi, hot, dacBiet }. POS chưa gửi nhãn → Bán chạy = danh sách /admin
- * (`banChayAdmin` = [{ ma }]), Món mới = `moi` của /menu, Hot / Đặc biệt trống (ẩn).
- */
-export function monNoiBat(menu, banChayAdmin) {
-  if (coNhanPos(menu)) return { ban: monTheoNhan(menu, 'ban_chay'), moi: monTheoNhan(menu, 'moi'), hot: monTheoNhan(menu, 'hot'), dacBiet: monTheoNhan(menu, 'dac_biet') };
-  return { ban: dsBanChay(banChayAdmin, menu), moi: mang(menu).filter(laMonMoi), hot: [], dacBiet: [] };
+/** Bốn nhóm món nổi bật theo nhãn POS (Trang chủ + Menu Highlands): { ban, moi, hot, dacBiet } — nhóm không có món là mảng rỗng (màn ẩn tab / nhóm). */
+export function monNoiBat(menu) {
+  return { ban: monTheoNhan(menu, 'ban_chay'), moi: monTheoNhan(menu, 'moi'), hot: monTheoNhan(menu, 'hot'), dacBiet: monTheoNhan(menu, 'dac_biet') };
 }
 
 /**
  * Các phần gợi ý chung cho khách chưa được gợi ý theo thể (KH-TN-3): [{ ma, khoa, mon }] theo thứ tự Quán giới thiệu → Bán chạy nhất → Ưu đãi nhiều nhất.
- * `quan` / `banChay` = danh sách { ma } chủ quán chọn ở /admin (Bán chạy đi qua monNoiBat: POS có nhãn thì theo nhãn); `uuDai` = kết quả uuDaiNhieuNhat. Mã lạ bỏ; phần nào trống thì bỏ phần đó (cả ba trống → []).
+ * `quan` = danh sách { ma } chủ quán chọn ở /admin; Bán chạy = nhãn POS "ban_chay" (monNoiBat — KH-NHAN-MON); `uuDai` = kết quả uuDaiNhieuNhat. Mã lạ bỏ; phần nào trống thì bỏ phần đó (cả ba trống → []).
  */
-export function phanGoiYChung(menu, { quan, banChay, uuDai }) {
+export function phanGoiYChung(menu, { quan, uuDai }) {
   return [
     ['quan', 'goiY.seg.quan', dsBanChay(quan, menu)],
-    ['ban', 'home.seg.ban', monNoiBat(menu, banChay).ban], // cùng nguồn với tab Bán chạy ở Trang chủ (nhãn POS khi có — KH-MENU-HL-2)
+    ['ban', 'home.seg.ban', monNoiBat(menu).ban], // cùng nguồn với tab Bán chạy ở Trang chủ (nhãn POS)
     ['uu', 'home.seg.uu', mang(uuDai).map((x) => x.mon)],
   ].filter((p) => p[2].length).map(([ma, khoa, mon]) => ({ ma, khoa, mon }));
 }

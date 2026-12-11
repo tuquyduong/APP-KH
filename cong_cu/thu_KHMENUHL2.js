@@ -43,17 +43,19 @@ const MENU = [
     k('U6 soMonUuDai: "5"→5 · " 12 "→12 · "20"→20; "0" / "21" / "abc" / "" / "2.5" / null → 5', P.soMonUuDai('5') === 5 && P.soMonUuDai(' 12 ') === 12 && P.soMonUuDai('20') === 20
       && ['0', '21', 'abc', '', '2.5', '1e1', '-3', null].every((x) => P.soMonUuDai(x) === 5));
 
+    // KH-NHAN-MON (v52): MỘT nguồn — nhãn POS theo `ma`; không danh sách /admin, không `moi`, không suy từ tên.
     const cu = [M('x', 1, []), M('y', 1, [], { moi: true }), M('z', 1, [])];
-    const nb1 = P.monNoiBat(cu, [{ ma: 'z' }, { ma: 'khong-co' }]);
-    k('N1 POS chưa gửi nhãn → Bán chạy = danh sách /admin (mã lạ bỏ), Món mới = `moi`, Hot / Đặc biệt trống', J(nb1.ban.map((m) => m.ma)) === J(['z']) && J(nb1.moi.map((m) => m.ma)) === J(['y']) && nb1.hot.length === 0 && nb1.dacBiet.length === 0, J(nb1));
-    const nhan = [M('x', 1, [], { nhan: [{ ten: 'Bán chạy', mau: '#a' }, { ten: 'Hot', mau: '#b' }] }), M('y', 1, [], { moi: true, nhan: [] }), M('z', 1, [], { nhan: [{ ten: 'Đặc biệt' }, { ten: 'Mới' }] })];
-    const nb2 = P.monNoiBat(nhan, [{ ma: 'y' }]);
-    k('N2 POS gửi nhãn (theo tên) → mỗi tab theo nhãn; danh sách /admin và `moi` không dùng nữa (một nguồn — NHAN-MON-1)', J(nb2.ban.map((m) => m.ma)) === J(['x']) && J(nb2.moi.map((m) => m.ma)) === J(['z'])
+    const nb1 = P.monNoiBat(cu);
+    k('N1 POS chưa gửi nhãn → mọi nhóm trống (tab / nhóm ẩn); `moi` KHÔNG thành Món mới', [nb1.ban, nb1.moi, nb1.hot, nb1.dacBiet].every((x) => Array.isArray(x) && x.length === 0), J(nb1));
+    const nhan = [M('x', 1, [], { nhan: [{ ma: 'ban_chay', ten: 'Bán chạy', mau: '#8E1B4C', mau_chu: '#FFFFFF' }, { ma: 'hot', ten: 'Hot', mau: '#C0392B', mau_chu: '#FFFFFF' }] }),
+      M('y', 1, [], { moi: true, nhan: [] }), M('z', 1, [], { nhan: [{ ma: 'dac_biet', ten: 'Đặc biệt' }, { ma: 'moi', ten: 'Mới' }] }), M('w', 1, [], { nhan: [{ ma: null, ten: 'Bán chạy' }, { ten: 'Hot' }] })];
+    const nb2 = P.monNoiBat(nhan);
+    k('N2 nhãn POS theo `ma` → mỗi nhóm đúng món; nhãn `ma: null` / thiếu `ma` KHÔNG vào nhóm dù tên trùng (không suy từ tên); `moi` không dùng', J(nb2.ban.map((m) => m.ma)) === J(['x']) && J(nb2.moi.map((m) => m.ma)) === J(['z'])
       && J(nb2.hot.map((m) => m.ma)) === J(['x']) && J(nb2.dacBiet.map((m) => m.ma)) === J(['z']), J(nb2));
-    const nb3 = P.monNoiBat([M('q', 1, [], { nhan: [{ ma: 'hot', ten: 'Nóng hổi' }] })], []);
-    k('N3 POS gửi `ma` của nhãn → khớp theo mã (chủ quán đổi chữ hiển thị vẫn đúng tab)', nb3.hot.length === 1 && nb3.ban.length === 0, J(nb3));
-    const gy = P.phanGoiYChung(nhan, { quan: [], banChay: [{ ma: 'y' }], uuDai: [] });
-    k('N4 khối gợi ý chung (màn kết quả trắc nghiệm) — phần Bán chạy CÙNG nguồn Trang chủ: POS có nhãn → theo nhãn, bỏ danh sách /admin', gy.length === 1 && gy[0].ma === 'ban' && J(gy[0].mon.map((m) => m.ma)) === J(['x']), J(gy));
+    const nb3 = P.monNoiBat([M('q', 1, [], { nhan: [{ ma: 'hot', ten: 'Nóng hổi' }] })]);
+    k('N3 khớp theo mã (chủ quán đổi chữ hiển thị vẫn đúng tab)', nb3.hot.length === 1 && nb3.ban.length === 0, J(nb3));
+    const gy = P.phanGoiYChung(nhan, { quan: [], uuDai: [] });
+    k('N4 khối gợi ý chung (màn kết quả trắc nghiệm) — phần Bán chạy CÙNG nguồn Trang chủ: nhãn POS ban_chay', gy.length === 1 && gy[0].ma === 'ban' && J(gy[0].mon.map((m) => m.ma)) === J(['x']), J(gy));
   }
   const MH = await nap('src/menuHL.js');
   const IDX = await nap('src/noiDung/nd/index.js');
@@ -73,9 +75,9 @@ const MENU = [
     && /filter\(\(x\) => x\[2\]\.length > 0\)/.test(tc) && /className="grid2"[^\n]*\n\s*\{\(seg\.find/.test(tc) && !tc.includes('deal-list'));
   const css = doc('src/giaoDien/video.css');
   k('S4 luật vuốt ngang tab CHỈ ở Trang chủ (#home .hseg) — khối gợi ý 3 tab ở màn kết quả trắc nghiệm giữ đúng demo (soát vòng 2)', /#home \.hseg\{ overflow-x:auto/.test(css) && /#home \.hseg button\{ flex:1 1 0/.test(css) && !/^\.hseg button\{ flex:1 1 0/m.test(css) && !/^\.hseg\{ overflow-x/m.test(css));
-  k('S3 nhãn #1 #2 chỉ khi Bán chạy do chủ quán xếp ở /admin (POS có nhãn → không thứ hạng)', /hang=\{dangSeg === 'ban' && !coNhanPos\(ds\) \? i \+ 1 : undefined\}/.test(tc));
+  k('S3 Trang chủ không còn nhãn thứ hạng #1 #2 (danh sách /admin bỏ — KH-NHAN-MON)', !/<MonO [^>]*hang=/.test(tc) && !/coNhanPos/.test(tc));
   k('S2 Ưu đãi dùng chung (dungUuDai): số món /admin + hạng khách (hangToi); Menu Highlands lấy cùng danh sách, không còn Infinity', /uuDaiNhieuNhat\(ds, dsHang, [^)]*\), soMonUuDai\(nd\('home\.uuDai\.so'\)\), hangToi\)/.test(gy)
-    && me.includes('const uuDai = dungUuDai(ds)') && !me.includes('Infinity') && /monNoiBat\(ds, ndDs\('home\.banChay'\)\)/.test(me) && /monNoiBat\(ds, ndDs\('home\.banChay'\)\)/.test(tc));
+    && me.includes('const uuDai = dungUuDai(ds)') && !me.includes('Infinity') && /monNoiBat\(ds\)/.test(me) && /monNoiBat\(ds\)/.test(tc) && !/home\.banChay/.test(me + tc));
 
   console.log('Phần 2 — App thật trong Chromium');
   if (process.env.KHONG_TRINH_DUYET === '1') console.log('  BỎ QUA: KHONG_TRINH_DUYET=1 — các ca trong trình duyệt không chạy ở đây');
@@ -105,12 +107,12 @@ async function trinhDuyet(pw) {
     try {
       await t.goto(PG.URL0 + '/trangchu'); await t.locator('.hseg button').first().waitFor();
       const tab = await t.locator('.hseg button').allInnerTexts();
-      k(`B1 [${rong}] Trang chủ: tab Ưu đãi nhiều nhất + Món mới (Bán chạy /admin trống, POS chưa gửi nhãn → ẩn Bán chạy / Hot / Đặc biệt)`, J(tab) === J(['Ưu đãi nhiều nhất', 'Món mới']), J(tab));
+      k(`B1 [${rong}] Trang chủ: tab theo nhãn POS v52 (POS giả gắn đủ 4 mã) + Ưu đãi nhiều nhất, đúng thứ tự Bán chạy · Ưu đãi · Món mới · Hot · Đặc biệt`, J(tab) === J(['Bán chạy nhất', 'Ưu đãi nhiều nhất', 'Món mới', 'Hot', 'Đặc biệt']), J(tab));
       await t.locator('.hseg button', { hasText: 'Ưu đãi nhiều nhất' }).click(); await t.waitForTimeout(300);
       const soUu = await t.locator('#home .hseg + .grid2 .prod-card').count();
       k(`B2 [${rong}] tab Ưu đãi dạng lưới thẻ món, đúng số món /admin (3); không còn danh sách cũ`, soUu === 3 && (await t.locator('.deal-list').count()) === 0, String(soUu));
       await t.locator('.hseg button', { hasText: 'Món mới' }).click(); await t.waitForTimeout(300);
-      k(`B3 [${rong}] tab Món mới dạng lưới (món POS gắn moi)`, (await t.locator('#home .hseg + .grid2 .prod-card').count()) >= 1);
+      k(`B3 [${rong}] tab Món mới dạng lưới (món POS gắn nhãn ma "moi")`, (await t.locator('#home .hseg + .grid2 .prod-card').count()) >= 1);
       if (luu) { fs.mkdirSync(luu, { recursive: true }); await t.locator('.hseg').scrollIntoViewIfNeeded(); await t.screenshot({ path: path.join(luu, `trangchu_tab_${rong}.png`) }); }
       await t.goto(PG.URL0 + '/menu'); await t.locator('#catalog .hl-chon').waitFor(); await t.locator('#catalog .hl-chon').click(); await t.locator('.hl-tam').waitFor();
       const o = await t.locator('.hl-tam .hl-o').allInnerTexts();
@@ -126,7 +128,7 @@ async function trinhDuyet(pw) {
     const pos = PG.taoPos();
     pos.nd.ban.push({ so_ban: 1, gia_tri: { 'menu.kieuHL': true }, ghi_chu: '', nguoi: 'linh', luc: '2026-12-11T09:00:00' }); pos.nd.dangChay = 1;
     const kh = pos.khach.get('0912000111'); kh.hang = { id: 1, ten: 'Bạc', het_han: '2027-06-01T23:59:59' };
-    const NH = { TLB: [{ ten: 'Bán chạy', mau: '#8E1B4C' }, { ten: 'Hot', mau: '#C0392B' }], TPN: [{ ten: 'Mới', mau: '#2F6B3A' }], CFM: [{ ten: 'Đặc biệt', mau: '#B8860B' }] };
+    const NH = { TLB: [{ ma: 'ban_chay', ten: 'Bán chạy', mau: '#8E1B4C', mau_chu: '#FFFFFF' }, { ma: 'hot', ten: 'Hot', mau: '#C0392B', mau_chu: '#FFFFFF' }], TPN: [{ ma: 'moi', ten: 'Mới', mau: '#2F6B3A', mau_chu: '#FFFFFF' }], CFM: [{ ma: 'dac_biet', ten: 'Đặc biệt', mau: '#B8860B', mau_chu: '#FFFFFF' }] }; // v52: có `ma`
     pos.menu.data.forEach((m) => { m.nhan = NH[m.ma] || []; });
     const tok = pos.capToken('0912000111'); // khách Nam: không có bảng Quà chào mừng che màn
     const ctx = await trinh.newContext({ viewport: { width: rong, height: 844 }, timezoneId: 'Asia/Ho_Chi_Minh' });

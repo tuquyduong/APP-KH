@@ -84,7 +84,8 @@ const SVG = (r, c, mau) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0
     const r = L.nhuCauCoMon(ds, MENU_NC.filter((m) => m.ma !== 'A3' && m.ma !== 'A7')).map((x) => x.ma);
     return [J(r) === J(['nc_ab12cd34', 'bo_khi', 'ngu_ngon', 'nc_99ff00ee', 'dep_da']) && L.nhuCauCoMon(ds, []).length === 0, J(r)];
   });
-  await thu('A4 laMonMoi: chỉ `moi === true` mới có nhãn (false / thiếu / chuỗi "true" / 1 → không)', () => [typeof P.laMonMoi === 'function' && P.laMonMoi({ moi: true }) === true && [{ moi: false }, {}, { moi: 'true' }, { moi: 1 }, null].every((m) => P.laMonMoi(m) === false)]);
+  await thu('A4 (v52 KH-NHAN-MON) nhãn "Mới" theo nhan[] POS: laMonMoi BỎ; nhanMon({ moi: true, không nhan }) → [] (không vẽ "Mới" từ moi); nhãn ma "moi" → chip', () => [P.laMonMoi === undefined && typeof P.nhanMon === 'function'
+    && J(P.nhanMon({ moi: true })) === '[]' && J(P.nhanMon({ moi: true, nhan: [] })) === '[]' && J(P.nhanMon({ nhan: [{ ma: 'moi', ten: 'Mới', mau: '#2F6B3A', mau_chu: '#FFFFFF' }] })) === J([{ ma: 'moi', ten: 'Mới', mau: '#2F6B3A', mauChu: '#FFFFFF' }])]);
   await thu('A7 boNhomHetHang đã bỏ: nhóm toàn món hết hàng KHÔNG còn bị ẩn (không còn hàm lọc)', () => [L.boNhomHetHang === undefined]);
   await thu('A4 monChoTrang: Trang món nhận danh sách nhu cầu của menu (nhuCauDs) — mở thẳng /mon/… không cần qua Trang chủ', () => {
     const m = L.monChoTrang(MENU_NC[0], { data: MENU_NC, nhu_cau_ds: NC_DS });
@@ -99,10 +100,11 @@ const SVG = (r, c, mau) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0
   k('A1 Trang chủ + Menu đọc nhu cầu từ menu POS qua MỘT hàm (dungNhuCauTuMenu), thẻ / Trang món đọc qua dungNhuCauDs', /dungNhuCauTuMenu\(/.test(nguon.tc) && /dungNhuCauTuMenu\(/.test(nguon.menu) && /dungNhuCauDs\(/.test(nguon.mon) && /dungNhuCauDs\(/.test(nguon.tm));
   k('A1 `nhu_cau_ds` đọc ở MỘT chỗ (menuLoc.layNhuCauDs)', (nguon.ml.match(/nhu_cau_ds/g) || []).length >= 1 && [nguon.menu, nguon.mon, nguon.tc, nguon.tm, nguon.mp].every((s) => !/nhu_cau_ds/.test(boChuThich(s))));
   k('A1 ô nhu cầu: có ảnh → <img> (ưu tiên hơn biểu tượng), không ảnh / ảnh lỗi → biểu tượng', /nhu\.anh/.test(nguon.tc) && /need-ph/.test(nguon.tc) && /<Ico\b/.test(nguon.tc));
-  k('A4 nhãn "Mới": `laMonMoi` + khoá mon.moi ở thẻ món (MonO) và Trang món', /laMonMoi\(/.test(nguon.mon) && /laMonMoi\(/.test(nguon.tm) && /ndDau\('mon\.moi'\)/.test(nguon.mon) && /ndDau\('mon\.moi'\)/.test(nguon.tm));
+  k('A4 (v52) nhãn món ở thẻ món (MonO) và Trang món qua <NhanMon> (nhan[] POS); không còn laMonMoi / mon.moi', /<NhanMon mon=\{mon\}/.test(nguon.mon) && /<NhanMon mon=\{mon\}/.test(nguon.tm) && !/laMonMoi|mon\.moi/.test(nguon.mon + nguon.tm));
   k('A7 thẻ món hết hàng: lớp `het` trên cả thẻ (MonO) và trên ảnh Trang món; Menu không còn lọc nhóm hết hàng', /prod-card\$\{het \? ' het'/.test(nguon.mon) && /detail-hero\$\{het \? ' het'/.test(nguon.tm) && !/boNhomHetHang/.test(nguon.menu));
   const css = ['src/giaoDien/menu_deu.css', 'src/giaoDien/demo_1.css'].map(docTho).join('\n');
-  k('A7 CSS: `.prod-card.het` mờ bằng opacity; `.prod-tag.moi` / `.tag.moi` đặt bên phải (không đè nhãn -%); CHỈ dùng biến / màu có sẵn', /\.prod-card\.het\s*\{[^}]*opacity\s*:/.test(css) && /\.prod-tag\.moi\s*\{[^}]*right/.test(css) && /\.detail-hero\.het\s*\{[^}]*opacity\s*:/.test(css) && /\.detail-hero \.tag\.moi\s*\{[^}]*right/.test(css));
+  k('A7 CSS: `.prod-card.het` / `.detail-hero.het` mờ bằng opacity; nhãn "Mới" cũ (.prod-tag.moi / .tag.moi) BỎ; chip nhãn POS .nhan-chip chỉ màu dự phòng bằng biến demo', /\.prod-card\.het\s*\{[^}]*opacity\s*:/.test(css) && /\.detail-hero\.het\s*\{[^}]*opacity\s*:/.test(css)
+    && !/\.prod-tag\.moi|\.tag\.moi/.test(css) && /\.nhan-chip\{[^}]*background:var\(--[a-z-]+\);[^}]*color:var\(--[a-z-]+\)/.test(css));
   k('A4 không viết chữ cứng cho khách ở Menu / MonO / Trang chủ / Trang món / hàm nhu cầu (chữ qua danh mục)', ![nguon.menu, nguon.mon, nguon.tc, nguon.mp].some(coChuViet) && !/(['"`])[^'"`\n]*(Mới|Đã bán hết)[^'"`\n]*\1/.test(boChuThich(nguon.tm)));
   k('A5 BieuTuong.jsx: vẽ thêm 3 biểu tượng need-leaf / need-heart / need-tea (cùng lớp tq-d / tq-s như demo, viewBox 24) và Ico dùng chúng', ['need-leaf', 'need-heart', 'need-tea'].every((t) => new RegExp(`'${t}': \\(`).test(nguon.bt) || new RegExp(`['"]?${t}['"]?\\s*:`).test(nguon.bt)) && /ICO_NHUNG\[ten\]/.test((nguon.bt.split('export function Ico(')[1] || '').split('export function IcoVe')[0]));
 
@@ -110,9 +112,9 @@ const SVG = (r, c, mau) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0
   const need = DM['home.need'];
   k('A5 home.need: mục KHOÁ 🔒 nhóm POS, chỉ đường "Cài đặt quán › App khách hàng" (không còn sửa ở App)', !!need && need.khoaBoi === 'pos' && /Cài đặt quán › App khách hàng/.test(need.chiDuong || '') && need.loai === undefined, J(need));
   k('A5 tiêu đề khối home.needs + hien.home.needs vẫn sửa được ở /admin', !!DM['home.needs'] && DM['home.needs'].loai === 'chu' && !!DM['hien.home.needs'] && DM['hien.home.needs'].loai === 'battat');
-  const moi = DM['mon.moi'];
-  k('A5 chữ "Mới" là mục danh mục sửa được (mon.moi, loại chữ, mặc định "Mới")', !!moi && moi.loai === 'chu' && moi.macDinh === 'Mới', J(moi));
-  k('A5 mon.moi tới được ở /admin: nhóm của nó nằm trong "Chữ của màn này" của Menu, Trang chủ, Trang món (hoặc nhóm mọi màn)', !!moi && ['menu', 'trangchu', 'mon'].every((t) => MN.nhomCuaTrang(t).includes(moi.man)), moi && moi.man);
+  const moi = DM['mon.nhan'];
+  k('A5 (v52) chữ "Mới" App tự viết BỎ (mon.moi); nhãn món là mục KHOÁ 🔒 POS mon.nhan (tên, màu sửa ở POS)', !DM['mon.moi'] && !!moi && moi.khoaBoi === 'pos' && /Nhãn món/.test(moi.chiDuong || ''), J(moi));
+  k('A5 mon.nhan tới được ở /admin: nhóm của nó nằm trong "Chữ của màn này" của Menu, Trang chủ, Trang món (hoặc nhóm mọi màn)', !!moi && ['menu', 'trangchu', 'mon'].every((t) => MN.nhomCuaTrang(t).includes(moi.man)), moi && moi.man);
   k('A7 chữ hết hàng "Đã bán hết": mon.hetHang, mon.nutHet, gio.hetHang (vẫn sửa được ở /admin)', ['mon.hetHang', 'mon.nutHet', 'gio.hetHang'].every((x) => DM[x] && DM[x].loai === 'chu' && DM[x].macDinh === 'Đã bán hết'), ['mon.hetHang', 'mon.nutHet', 'gio.hetHang'].map((x) => DM[x] && DM[x].macDinh).join('|'));
   k('A5 kiemDanhMuc(toàn bộ danh mục) = 0 lỗi', typeof ND.kiemDanhMuc === 'function' && ND.kiemDanhMuc(IDX.DANH_MUC).length === 0, ND.kiemDanhMuc ? ND.kiemDanhMuc(IDX.DANH_MUC).slice(0, 3).join(' | ') : '');
   const nc = C.CAN_TU_POS.find((m) => m.ma === 'nhu_cau_ds');
@@ -140,9 +142,11 @@ function doThe() {
     const go = (s) => c.querySelector(s);
     return {
       ten: go('.prod-name').textContent.trim(), top: Math.round(r.top + sc), cao: r.height, phai: r.right, trai: r.left,
-      mo: parseFloat(getComputedStyle(c).opacity), het: go('.stock-out') ? go('.stock-out').textContent.trim() : '', moi: go('.prod-tag.moi') ? go('.prod-tag.moi').textContent.trim() : '',
+      mo: parseFloat(getComputedStyle(c).opacity), het: go('.stock-out') ? go('.stock-out').textContent.trim() : '',
+      moi: [...c.querySelectorAll('.nhan-chip')].some((x) => x.textContent.trim() === 'Mới') ? 'Mới' : '', soMoi: [...c.querySelectorAll('*')].filter((x) => !x.children.length && x.textContent.trim() === 'Mới').length,
       pill: [...c.querySelectorAll('.prod-tags .pill')].map((p) => p.textContent.trim()),
-      moiPhai: go('.prod-tag.moi') ? Math.round(r.right - go('.prod-tag.moi').getBoundingClientRect().right) : null,
+      moiPhai: go('.nhan-chip') ? Math.round(r.right - go('.nhan-chip').getBoundingClientRect().right) : null,
+      chipTrenTen: go('.nhan-mon') ? go('.nhan-mon').getBoundingClientRect().bottom <= go('.prod-name').getBoundingClientRect().top + 0.5 : null,
     };
   });
 }
@@ -226,15 +230,16 @@ async function trinhDuyet(pw) {
   });
 
   // A4 — nhãn "Mới" + A7 — hết hàng làm mờ
+  const MOI = { ma: 'moi', ten: 'Mới', mau: '#2F6B3A', mau_chu: '#FFFFFF' }; // v52: POS tự gắn nhãn "Mới" (món mới, chưa đủ 2 nhãn)
   const KHO = [
-    M('M1', 'Trà mới ra', 'tea', 'Trà', 1, { moi: true, nhu_cau: ['ngu_ngon'] }),
+    M('M1', 'Trà mới ra', 'tea', 'Trà', 1, { moi: true, nhu_cau: ['ngu_ngon'], nhan: [MOI] }),
     M('M2', 'Trà đang bán', 'tea', 'Trà', 1, { nhu_cau: ['dep_da', 'am_bung'] }),
-    M('M3', 'Trà mới mà hết', 'tea', 'Trà', 1, { moi: true, con_hang: false }),
+    M('M3', 'Trà mới mà hết', 'tea', 'Trà', 1, { moi: true, con_hang: false, nhan: [MOI] }),
     M('M4', 'Trà đã hết', 'tea', 'Trà', 1, { con_hang: false }),
-    M('M5', 'Tên món rất dài để thử thẻ có nhãn Mới đứng cạnh thẻ không nhãn trong cùng một hàng lưới', 'tea', 'Trà', 1, { moi: true }),
+    M('M5', 'Tên món rất dài để thử thẻ có nhãn Mới đứng cạnh thẻ không nhãn trong cùng một hàng lưới', 'tea', 'Trà', 1, { moi: true, nhan: [MOI] }),
     M('M6', 'Trà thường', 'tea', 'Trà', 1, { moi: 'true' }),
     M('H1', 'Món hết A', 'het', 'Nhóm Hết Cả Nhóm', 2, { con_hang: false }),
-    M('H2', 'Món hết B', 'het', 'Nhóm Hết Cả Nhóm', 2, { con_hang: false, moi: true }),
+    M('H2', 'Món hết B', 'het', 'Nhóm Hết Cả Nhóm', 2, { con_hang: false, moi: true, nhan: [] }), // moi:true mà POS không gắn nhãn (vd chủ quán ẩn nhãn "Mới") → App KHÔNG vẽ "Mới"
   ];
   for (const rong of RONG) {
     them(`moi-het-hang-${rong}`, { rong, gio: [], S0: { menu: KHO, ngoai: { nhu_cau_ds: NC_DS } } }, async ({ t }) => {
@@ -247,8 +252,8 @@ async function trinhDuyet(pw) {
       k(`A7 [${rong}] nhóm toàn món hết hàng VẪN hiện: có ô nhóm + khối + cả 2 thẻ`, (await t.locator('.cat-tiles .ct', { hasText: 'Nhóm Hết Cả Nhóm' }).count()) === 1 && (await t.locator('#catGrid .cat-title', { hasText: 'Nhóm Hết Cả Nhóm' }).count()) === 1 && !!the('Món hết A').ten && !!the('Món hết B').ten);
       k(`A7 [${rong}] món hết hàng (trong nhóm còn bán + nhóm toàn hết): CẢ THẺ mờ (opacity < 1) + nhãn "Đã bán hết"; món còn hàng rõ nét, không nhãn`, ['Trà đã hết', 'Trà mới mà hết', 'Món hết A', 'Món hết B'].every((n) => the(n).mo < 1 && the(n).het === 'Đã bán hết') && ['Trà mới ra', 'Trà đang bán', 'Trà thường'].every((n) => the(n).mo === 1 && the(n).het === ''), J(d.map((x) => [x.ten.slice(0, 10), x.mo, x.het])));
       k(`A7 [${rong}] món hết hàng KHÔNG bị ẩn khỏi nhóm còn bán, giữ thứ tự POS`, J(d.filter((x) => /^Trà/.test(x.ten) || /^Tên món/.test(x.ten)).map((x) => x.ten.slice(0, 12))) === J(['Trà mới ra', 'Trà đang bán', 'Trà mới mà h', 'Trà đã hết', 'Tên món rất ', 'Trà thường']), J(d.map((x) => x.ten.slice(0, 12))));
-      k(`A4 [${rong}] nhãn "Mới" đúng món có moi === true (kể cả món hết hàng); moi false / thiếu / "true" (chuỗi) → không nhãn`, J(d.filter((x) => x.moi).map((x) => x.ten.slice(0, 12))) === J(['Trà mới ra', 'Trà mới mà h', 'Tên món rất ', 'Món hết B']) && d.filter((x) => x.moi).every((x) => x.moi === 'Mới'), J(d.filter((x) => x.moi).map((x) => x.ten.slice(0, 12))));
-      k(`A4 [${rong}] nhãn "Mới" nằm bên phải ảnh (không đè nhãn bên trái), trong thẻ`, d.filter((x) => x.moi).every((x) => x.moiPhai >= 0 && x.moiPhai <= 12), J(d.filter((x) => x.moi).map((x) => x.moiPhai)));
+      k(`A4 [${rong}] (v52) nhãn "Mới" đúng món POS gắn nhãn ma "moi" (kể cả món hết hàng); moi:true mà không nhãn (Món hết B) / "true" chuỗi → KHÔNG "Mới"; mỗi thẻ tối đa MỘT chữ "Mới"`, J(d.filter((x) => x.moi).map((x) => x.ten.slice(0, 12))) === J(['Trà mới ra', 'Trà mới mà h', 'Tên món rất ']) && d.every((x) => x.soMoi <= 1), J(d.filter((x) => x.moi).map((x) => x.ten.slice(0, 12))));
+      k(`A4 [${rong}] (v52) chip nhãn nằm TRONG thẻ, ngay trên tên món`, d.filter((x) => x.moi).every((x) => x.moiPhai >= 0 && x.chipTrenTen === true), J(d.filter((x) => x.moi).map((x) => [x.moiPhai, x.chipTrenTen])));
       const hang = {};
       for (const c of d) (hang[c.top] = hang[c.top] || []).push(c);
       const lech = (a) => Math.max(...a) - Math.min(...a);
@@ -256,7 +261,7 @@ async function trinhDuyet(pw) {
       await chup(t, `moi-het-hang-menu_${rong}`);
       await t.locator('.prod-card', { hasText: 'Trà mới mà hết' }).first().click();
       await doi(t, async () => (await t.locator('.detail-name').count()) > 0);
-      const ct = await t.evaluate(() => ({ nhan: document.querySelector('.detail-hero .tag.moi')?.textContent.trim() || '', het: document.querySelector('.detail-hero .stock-out')?.textContent.trim() || '', mo: parseFloat(getComputedStyle(document.querySelector('.detail-hero')).opacity), nut: document.querySelector('.detail-addcart span')?.textContent.trim() || '', tranNgang: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 }));
+      const ct = await t.evaluate(() => ({ nhan: document.querySelector('#detail .nhan-mon-ct .nhan-chip')?.textContent.trim() || '', het: document.querySelector('.detail-hero .stock-out')?.textContent.trim() || '', mo: parseFloat(getComputedStyle(document.querySelector('.detail-hero')).opacity), nut: document.querySelector('.detail-addcart span')?.textContent.trim() || '', tranNgang: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 }));
       k(`A4/A7 [${rong}] Trang món hết hàng + mới: nhãn "Mới", nhãn "Đã bán hết", ảnh mờ, nút "Đã bán hết" (khoá), không tràn`, ct.nhan === 'Mới' && ct.het === 'Đã bán hết' && ct.mo < 1 && ct.nut === 'Đã bán hết' && !ct.tranNgang, J(ct));
       await chup(t, `moi-het-hang-mon_${rong}`);
     });

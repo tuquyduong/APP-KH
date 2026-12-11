@@ -80,7 +80,7 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonNhuCau, 
 
   const { tt, maGv, coMenu, dsHang } = dungGia();
   // Kiểu Highlands: nhóm đặc biệt (cùng nguồn với tab món nổi bật ở Trang chủ) + thứ tự nhóm của /admin (menu.hl.thuTu); nhóm đầu = nhóm khách thấy khi mở Menu.
-  const noiBat = monNoiBat(ds, ndDs('home.banChay'));
+  const noiBat = monNoiBat(ds); // theo `ma` nhãn POS (v52, KH-NHAN-MON)
   const uuDai = dungUuDai(ds).map((x) => x.mon); // hook — gọi mọi lần vẽ (cả kiểu cũ)
   const dacBiet = !hl ? [] : [
     { id: MA_BAN_CHAY, ten: nd('menu.hl.banChay'), khoa: 'menu.hl.banChay', med: 'coffee', mon: noiBat.ban },

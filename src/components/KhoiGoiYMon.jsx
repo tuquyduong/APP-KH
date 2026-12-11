@@ -41,7 +41,7 @@ export function dungUuDai(ds) {
 export function GoiYKetQua({ ds, chonMon }) {
   const uuDai = dungUuDai(ds);
   if (!ndHien('hien.tnk.goiYChung') || !ds) return null;
-  const phan = phanGoiYChung(ds, { quan: ndDs('goiY.mon'), banChay: ndDs('home.banChay'), uuDai });
+  const phan = phanGoiYChung(ds, { quan: ndDs('goiY.mon'), uuDai });
   return <KhoiGoiYMon khoaTieuDe="goiY.kq.tieuDe" phan={phan} chonMon={chonMon} />;
 }
 

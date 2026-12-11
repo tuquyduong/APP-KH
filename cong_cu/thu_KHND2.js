@@ -21,19 +21,22 @@ const J = (x) => JSON.stringify(x);
 const ID = 'dQw4w9WgXcQ';
 // Menu POS giả theo hợp đồng v4 + v21. Hạng Vàng (id 2) của máy giả.
 const MON = (ma, ten, them = {}) => ({ ma, ten, nhom: 'tea', nhom_ten: 'Trà', nhom_thu_tu: 1, gia: 45000, con_hang: true, ton_cu: false, ton_luc: null, gia_hang: [], nhu_cau: [], the_chat: [], mo_ta: null, cong_dung: null, thanh_phan: null, anh: null, ghi_chu_nhanh: [], topping: [], ...them });
+// v52 (KH-NHAN-MON): Bán chạy = món POS gắn nhãn ma "ban_chay" (thay danh sách /admin home.banChay đã bỏ).
+const NHAN_BAN = { ma: 'ban_chay', ten: 'Bán chạy', mau: '#8E1B4C', mau_chu: '#FFFFFF' };
 const MENU = [
   MON('TPN', 'Trà Phổ Nhĩ', { gia_hang: [{ hang_id: 2, gia: 40000 }], nhu_cau: ['ngu_ngon', 'ma_la', 'dep_da'], the_chat: ['khi_hu', 'khong_co', 'duong_hu'],
     mo_ta: 'Trà ủ lâu năm, vị êm.', cong_dung: 'Ấm bụng sau bữa ăn.', thanh_phan: 'Lá trà phổ nhĩ, táo đỏ.',
-    gioi_thieu: 'Câu chuyện Phổ Nhĩ.\nDùng nóng ngon hơn.', youtube: `https://youtube.com/shorts/${ID}` }), // v42: giới thiệu + video từ POS
+    gioi_thieu: 'Câu chuyện Phổ Nhĩ.\nDùng nóng ngon hơn.', youtube: `https://youtube.com/shorts/${ID}`, nhan: [NHAN_BAN] }), // v42: giới thiệu + video từ POS · v52 nhãn Bán chạy
   MON('TLB', 'Trà Lục Bảo', { gia: 30000, nhu_cau: ['khong_ro'], mo_ta: '   ', cong_dung: null, thanh_phan: '' }),
-  MON('CF', 'Cà Phê Đen', { nhom: 'cf', nhom_ten: 'Cà phê', gia: 30000, gia_hang: [{ hang_id: 2, gia: 20000 }], nhu_cau: ['tinh_tao'], gioi_thieu: 'Cà phê rang mộc.', youtube: 'https://evil.example/watch?v=dQw4w9WgXcQ' }),
+  MON('CF', 'Cà Phê Đen', { nhom: 'cf', nhom_ten: 'Cà phê', gia: 30000, gia_hang: [{ hang_id: 2, gia: 20000 }], nhu_cau: ['tinh_tao'], gioi_thieu: 'Cà phê rang mộc.', youtube: 'https://evil.example/watch?v=dQw4w9WgXcQ', nhan: [NHAN_BAN] }),
   MON('DN', 'Dưỡng Nhan Lộ', { gia: 50000, gia_hang: [{ hang_id: 2, gia: 45000 }], nhu_cau: ['dep_da'] }),
 ];
 const GUIDE = [
   { ten: 'Đặt món và trả bằng ví', thoi_luong: '1 phút', youtube: `https://www.youtube.com/watch?v=${ID}` },
   { ten: 'Video hỏng', thoi_luong: '30 giây', youtube: 'khong-phai-link' },
 ];
-const BAN_ND = { so_ban: 7, gia_tri: { 'guide.ds': GUIDE, 'home.banChay': [{ ma: 'CF' }, { ma: 'KHONG_CO' }, { ma: 'TPN' }] } };
+const BAN_ND = { so_ban: 7, gia_tri: { 'guide.ds': GUIDE } };
+const DS_QUAN = [{ ma: 'CF' }, { ma: 'KHONG_CO' }, { ma: 'TPN' }]; // danh sách mã kiểu /admin (goiY.mon) cho dsBanChay
 
 (async () => {
   console.log('Phần 1 — hàm thuần, đọc nguồn, danh mục');
@@ -85,25 +88,26 @@ const BAN_ND = { so_ban: 7, gia_tri: { 'guide.ds': GUIDE, 'home.banChay': [{ ma:
   k('A3 guide.ds: danh sách { ten, thoi_luong, youtube } ở Trang chủ, macDinh [] (không link → ẩn thẻ); guide.t / guide.s theo demo; hien.home.guide',
     m3('guide.ds').loai === 'danhsach' && J(Object.keys(m3('guide.ds').truong || {})) === J(['ten', 'thoi_luong', 'youtube']) && J(m3('guide.ds').macDinh) === '[]' && m3('guide.ds').man === 'Trang chủ'
       && m3('guide.t').macDinh === 'Xem cách dùng app trong 60 giây' && m3('guide.s').macDinh === 'Đặt món, trả bằng ví, Giờ vàng, nhắc việc' && m3('hien.home.guide').loai === 'battat');
-  k('A3 home.banChay: danh sách mã món { ma } (thay home.feat.mon); khối vẫn bật / tắt bằng hien.home.feat (khoá SECS của demo)',
-    m3('home.banChay').loai === 'danhsach' && J(Object.keys(m3('home.banChay').truong || {})) === '["ma"]' && !DM['home.feat.mon'] && m3('hien.home.feat').loai === 'battat');
+  k('A3 home.banChay ĐÃ BỎ (v52 KH-NHAN-MON: Bán chạy chỉ theo nhãn POS — một nguồn); home.feat.mon không có; khối vẫn bật / tắt bằng hien.home.feat (khoá SECS của demo)',
+    !DM['home.banChay'] && !DM['home.feat.mon'] && m3('hien.home.feat').loai === 'battat');
   k('A3 mon.thongTin: mục khoá 🔒 chỉ đúng chỗ POS (v42; tên ô đổi 07.12 NHAN-RO-1: … › (món) › Mô tả hiển thị trên web), gồm cả giới thiệu dài + video', m3('mon.thongTin').khoaBoi === 'pos' && m3('mon.thongTin').chiDuong === 'POS › Kho › Thiết lập › Món & công thức › (món) › Mô tả hiển thị trên web' && /giới thiệu dài, video/.test(m3('mon.thongTin').ten || ''), m3('mon.thongTin').chiDuong);
-  k('A3 chữ mới đều có mục: home.seg.ban / home.seg.uu (demo), home.rk, mon.hop, guide.tieuDe, guide.dong, lớp phủ video (video.xemGT / datMon / dong / gioiThieu, guide.nhan / daHieu) — home.deal.tag / tiet bỏ 11.12 (tab Ưu đãi dạng lưới, KH-MENU-HL-2)',
-    ['home.seg.ban', 'home.seg.uu', 'home.rk', 'mon.hop', 'guide.tieuDe', 'guide.dong', 'video.xemGT', 'video.datMon', 'video.dong', 'video.gioiThieu', 'guide.nhan', 'guide.daHieu'].every((x) => DM[x] && DM[x].loai === 'chu')
+  k('A3 chữ mới đều có mục: home.seg.ban / home.seg.uu (demo), mon.hop, guide.tieuDe, guide.dong, lớp phủ video (video.xemGT / datMon / dong / gioiThieu, guide.nhan / daHieu) — home.deal.tag / tiet bỏ 11.12 (tab Ưu đãi dạng lưới, KH-MENU-HL-2)',
+    ['home.seg.ban', 'home.seg.uu', 'mon.hop', 'guide.tieuDe', 'guide.dong', 'video.xemGT', 'video.datMon', 'video.dong', 'video.gioiThieu', 'guide.nhan', 'guide.daHieu'].every((x) => DM[x] && DM[x].loai === 'chu')
       && m3('home.seg.ban').macDinh === 'Bán chạy nhất' && m3('home.seg.uu').macDinh === 'Ưu đãi nhiều nhất'
       && !DM['home.deal.tag'] && !DM['home.deal.tiet'] // KH-MENU-HL-2: hết danh sách Ưu đãi → hai chữ đó không còn chỗ hiện, bỏ khỏi /admin (không để mục chết)
       && m3('video.xemGT').macDinh === '▶ Xem giới thiệu' && m3('video.datMon').macDinh === 'Đặt món này' && m3('guide.daHieu').macDinh === 'Đã hiểu'
-      && m3('guide.nhan').macDinh === 'Video hướng dẫn · Tứ Quý Đường' && !DM['video.xem']);
+      && m3('guide.nhan').macDinh === 'Video hướng dẫn · Tứ Quý Đường' && !DM['video.xem']
+      && !DM['home.rk']); // KH-NHAN-MON: nhãn thứ hạng #1 #2 chỉ có với danh sách /admin — bỏ cùng danh sách
   k('A3 video.gia: mục khoá 🔒 "POS › …" (giá trên dải dưới lớp phủ lấy từ POS, không sửa ở /admin)', m3('video.gia').khoaBoi === 'pos' && /^POS ›/.test(m3('video.gia').chiDuong || ''), m3('video.gia').chiDuong);
   k('A3 kiemDanhMuc sạch', ND.kiemDanhMuc(IDX.DANH_MUC).length === 0, ND.kiemDanhMuc(IDX.DANH_MUC).slice(0, 3).join(' | '));
-  k('A3 tới được ở /admin: Trang món ↔ tuyến mon, Trang chủ ↔ trangchu (manNhom.js)', MN.NHOM_THEO_TRANG.mon.includes(m3('mon.thongTin').man) && MN.NHOM_THEO_TRANG.trangchu.includes(m3('guide.ds').man) && MN.NHOM_THEO_TRANG.trangchu.includes(m3('home.banChay').man));
+  k('A3 tới được ở /admin: Trang món ↔ tuyến mon, Trang chủ ↔ trangchu (manNhom.js)', MN.NHOM_THEO_TRANG.mon.includes(m3('mon.thongTin').man) && MN.NHOM_THEO_TRANG.trangchu.includes(m3('guide.ds').man) && MN.NHOM_THEO_TRANG.trangchu.includes(m3('home.seg.ban').man));
   await thu('A3 v42: giới thiệu + link video đọc từ /menu (chuMon / linkVideoMon); chỉ chuỗi, cắt khoảng trắng; thiếu → ""', () => {
-    const ok = ND.hopLe(m3('guide.ds'), GUIDE) && ND.hopLe(m3('home.banChay'), BAN_ND.gia_tri['home.banChay']);
+    const ok = ND.hopLe(m3('guide.ds'), GUIDE);
     const r = [P.chuMon(MENU[0], 'gioi_thieu'), P.linkVideoMon(MENU[0]), P.linkVideoMon({ youtube: '  https://youtu.be/x  ' }), P.linkVideoMon({ youtube: 5 }), P.linkVideoMon({}), P.linkVideoMon(null)];
     return [ok && r[0] === 'Câu chuyện Phổ Nhĩ.\nDùng nóng ngon hơn.' && r[1] === `https://youtube.com/shorts/${ID}` && r[2] === 'https://youtu.be/x' && r[3] === '' && r[4] === '' && r[5] === '', J(r)];
   });
   await thu('A3 dsBanChay: theo thứ tự chủ quán chọn, bỏ mã không có trên menu', () => {
-    const r = P.dsBanChay(BAN_ND.gia_tri['home.banChay'], MENU).map((m) => m.ma);
+    const r = P.dsBanChay(DS_QUAN, MENU).map((m) => m.ma);
     return [J(r) === J(['CF', 'TPN']) && J(P.dsBanChay([], MENU)) === '[]', J(r)];
   });
 
@@ -294,7 +298,8 @@ async function trinhDuyet(pw) {
       const seg = t.locator('.hseg button');
       k(`A6 [${rong}] "Bán chạy nhất | Ưu đãi nhiều nhất"`, await doi(t, async () => J(await seg.allInnerTexts()) === J(['Bán chạy nhất', 'Ưu đãi nhiều nhất'])), J(await seg.allInnerTexts()));
       const ban = await t.locator('#home .grid2 .prod-card .prod-name').allInnerTexts();
-      k(`A3 [${rong}] Bán chạy = danh sách mã ở /admin theo thứ tự (mã lạ bỏ), nhãn #1 #2`, J(ban) === J(['Cà Phê Đen', 'Trà Phổ Nhĩ']) && J(await t.locator('#home .grid2 .rk').allInnerTexts()) === J(['#1', '#2']), J(ban));
+      k(`A3 [${rong}] Bán chạy = món POS gắn nhãn "ban_chay" theo thứ tự menu (v52); không nhãn thứ hạng #1 #2; chip nhãn POS trên thẻ`, J(ban) === J(['Trà Phổ Nhĩ', 'Cà Phê Đen']) && (await t.locator('#home .grid2 .rk').count()) === 0
+        && J(await t.locator('#home .grid2 .prod-card .nhan-chip').allInnerTexts()) === J(['Bán chạy', 'Bán chạy']), J(ban));
       k(`A4 [${rong}] Trang chủ chưa bấm video: 0 lời gọi youtube.com / nocookie`, ytPhat(S).length === 0, J(ytPhat(S)));
       k(`A6 [${rong}] không tràn ngang`, !(await tranNgang(t)));
       await chup(t, `trang-chu_${rong}`);
@@ -352,11 +357,11 @@ async function trinhDuyet(pw) {
     await doi(t, async () => (await t.locator('.hseg').count()) === 1);
     k('× nhớ trên máy: tải lại vẫn ẩn', (await t.locator('.guide-card').count()) === 0);
   });
-  them('khong-link', { gio: [], S0: { ban: { so_ban: 8, gia_tri: { 'guide.ds': [{ ten: 'Hỏng', thoi_luong: '', youtube: 'abc' }] } } } }, async ({ t }) => {
+  them('khong-link', { gio: [], S0: { menu: MENU.map((m) => ({ ...m, nhan: [] })), ban: { so_ban: 8, gia_tri: { 'guide.ds': [{ ten: 'Hỏng', thoi_luong: '', youtube: 'abc' }] } } } }, async ({ t }) => {
     await mo(t, '/trangchu');
     await doi(t, async () => (await t.locator('.need-grid').count()) === 1);
     k('A6 không link YouTube đúng nào → ẩn thẻ hướng dẫn', (await t.locator('.guide-card').count()) === 0);
-    k('A3 home.banChay trống → chỉ còn "Ưu đãi nhiều nhất"', J(await t.locator('.hseg button').allInnerTexts()) === J(['Ưu đãi nhiều nhất']) && (await t.locator('#home .hseg + .grid2 .prod-card').count()) === 3);
+    k('A3 POS chưa gắn nhãn "Bán chạy" cho món nào → tab Bán chạy ẩn, chỉ còn "Ưu đãi nhiều nhất"', J(await t.locator('.hseg button').allInnerTexts()) === J(['Ưu đãi nhiều nhất']) && (await t.locator('#home .hseg + .grid2 .prod-card').count()) === 3);
   });
   them('loc-nhu-cau', { gio: [] }, async ({ t }) => {
     await mo(t, '/trangchu');

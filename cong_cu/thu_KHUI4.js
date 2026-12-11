@@ -96,6 +96,8 @@ if (require.main === module) (async () => {
 const NHU = { tea_1: ['dep_da'], tea_2: ['giai_nhiet', 'dep_da'], tea_3: ['ngu_ngon'], juice_1: ['dep_da', 'bo_khi'], juice_5: ['giai_nhiet'], juice_7: ['am_bung'], caphe_1: ['tinh_tao'] };
 const M = (ma, ten, nhom, nhom_ten, tt, gia) => ({ ma, ten, nhom, nhom_ten, nhom_thu_tu: tt, gia, con_hang: true, ton_cu: false, ton_luc: null, gia_hang: [{ hang_id: 2, gia: Math.round(gia * 0.9) }], nhu_cau: NHU[ma] || [] });
 // Mã món THẬT của src/noiDung/mon.js (6 nhu cầu đủ món) — như dữ liệu mẫu của demo
+// v52 (KH-NHAN-MON): 4 món POS gắn nhãn "Bán chạy" (ma ban_chay) — Trang chủ tab Bán chạy đủ 4 thẻ (một hàng ở màn rộng)
+const BAN_CHAY_MA = ['tea_1', 'tea_3', 'caphe_3', 'dt_1'];
 const MENU = [
   M('tea_1', 'Trà Dưỡng Nhan', 'TRA', 'Trà Đông Y', 1, 39000), M('tea_2', 'Trà Ngọc Thanh Thơm Người', 'TRA', 'Trà Đông Y', 1, 39000),
   M('tea_3', 'Trà An Mi Lộ', 'TRA', 'Trà Đông Y', 1, 45000), M('tea_4', 'Trà Lục Bảo', 'TRA', 'Trà Đông Y', 1, 39000),
@@ -143,14 +145,14 @@ async function dungMayRong(pw, goc = GOC) {
       if (p === '/bundle.js') return r.fulfill({ contentType: 'text/javascript', body: goi.js });
       if (p === '/bundle.css') return r.fulfill({ contentType: 'text/css', body: goi.css });
       if (/^\/(anh|fonts|am_thanh)\//.test(p)) { const f = path.join(goc, 'public', decodeURIComponent(p)); return fs.existsSync(f) ? r.fulfill({ path: f }) : r.fulfill({ status: 404, body: '' }); }
-      if (p.startsWith('/api/nd/ban-dang-chay')) return json(200, { success: true, so_ban: 7, gia_tri: { 'home.banChay': [{ ma: 'caphe_3' }, { ma: 'tea_1' }, { ma: 'tea_3' }, { ma: 'dt_1' }], ...nd } });
+      if (p.startsWith('/api/nd/ban-dang-chay')) return json(200, { success: true, so_ban: 7, gia_tri: { ...nd } }); // v52 (KH-NHAN-MON): Bán chạy = nhãn POS trên MENU, không danh sách /admin
       if (p.startsWith('/api/nd')) return json(200, { success: true, data: [] });
       if (!p.startsWith('/api/kh')) return /\.[a-z0-9]+$/.test(p) ? r.fulfill({ status: 204, body: '' }) : r.fulfill({ contentType: 'text/html', body: goi.html });
       const d = p.slice('/api/kh'.length);
       if (d === '/gio-vang') return json(200, { success: true, dang_chay: false, bat_dau: null, ket_thuc: null, phan_tram: 0, mon: [] });
       if (d === '/hang') return json(200, { success: true, data: HANG });
       if (d === '/gio-hoat-dong') return json(200, { success: true, bay_gio: BAY('19:30:00'), dang_mo: true, nhan_don: true, hom_nay: { mo: '08:00', dong: '22:00' }, mo_lai_luc: null, thong_bao: '', lich_tuan: [], ngay_nghi: [] });
-      if (d === '/menu') return json(200, { success: true, data: MENU });
+      if (d === '/menu') return json(200, { success: true, data: MENU.map((m) => (BAN_CHAY_MA.includes(m.ma) ? { ...m, nhan: [{ ma: 'ban_chay', ten: 'Bán chạy', mau: '#8E1B4C', mau_chu: '#FFFFFF' }] } : m)) });
       if (d === '/chuong-trinh') return json(200, { success: true, data: [] });
       if (d === '/quang-cao') return json(200, { success: true, bay_gio: BAY('19:30:00'), data: quangCao ? [{ id: 1, chu_dai: 'Dải quảng cáo thử', tieu_de: 'Banner thử', phu: '', chu_nut: 'Xem', dich: 'menu', ma_mon: null, tu_gio: null, den_gio: null, uu_tien: 1 }] : [] });
       if (d === '/goi-nap') return json(200, { success: true, data: [{ ma: 1, ten: 'Gói 500k', tra: 500000, vao: 550000 }, { ma: 2, ten: 'Gói 1 triệu', tra: 1000000, vao: 1120000 }] });

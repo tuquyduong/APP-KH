@@ -1,0 +1,18 @@
+Gốc: main 517fe7f. Bài của nhánh chép vào bản gốc (git checkout --detach), chạy KHONG_TRINH_DUYET=1.
+thu_KHNHANMON.js trên gốc: 1 đạt · 12 hỏng (chỉ A5 hợp đồng v52 xanh) · trên nhánh 13 đạt · 0 hỏng · Chromium 43 đạt · 0 hỏng
+thu_KHADMIN1.js trên gốc: 88 đạt · 1 hỏng (home.banChay còn) · trên nhánh 89 đạt · 0 hỏng · Chromium 180 đạt · 0 hỏng
+thu_KHMENUHL2.js trên gốc: 11 đạt · 5 hỏng · trên nhánh 16 đạt · 0 hỏng · Chromium 47 đạt · 0 hỏng
+thu_KHND2.js trên gốc: 28 đạt · 2 hỏng · trên nhánh 30 đạt · 0 hỏng · Chromium 151 đạt · 0 hỏng
+thu_KHNHUCAU2.js trên gốc: 22 đạt · 5 hỏng · trên nhánh 27 đạt · 0 hỏng · Chromium 109 đạt · 0 hỏng
+thu_KHTN3.js trên gốc: 46 đạt · 1 hỏng (khớp nhãn theo tên) · trên nhánh 47 đạt · 0 hỏng · Chromium 62 đạt · 0 hỏng
+Xin miễn A11 (bản gốc chạy trên code nhánh, KHONG_TRINH_DUYET=1): thu_KHMENUHL 11/0 · thu_KHTHEMON1 6/0 · thu_KHUI4 23/0; bản nhánh Chromium: MENUHL 44/0 · THEMON1 32/0 · UI4 142/0
+  (trước khi sửa, Chromium trên nhánh: MENUHL 42/2 · THEMON1 31/1 · UI4 140/2 — ca dùng danh sách /admin đã bỏ).
+SỐ CA cong_cu/thu_KHNHANMON.js: 13
+SỐ CA cong_cu/thu_KHADMIN1.js: 89
+SỐ CA cong_cu/thu_KHMENUHL2.js: 16
+SỐ CA cong_cu/thu_KHND2.js: 30
+SỐ CA cong_cu/thu_KHNHUCAU2.js: 27
+SỐ CA cong_cu/thu_KHTN3.js: 47
+SỐ CA cong_cu/thu_KHMENUHL.js: 11
+SỐ CA cong_cu/thu_KHTHEMON1.js: 6
+SỐ CA cong_cu/thu_KHUI4.js: 23

@@ -84,13 +84,13 @@ async function trinhDuyet(pw) {
   });
 
   // Thứ tự đặt ở /admin: nhóm đặc biệt TRƯỚC (thứ tự mặc định từ 11.12 là nhóm quán trước — thu_KHMENUHL2 B4); các ca dưới thử chủ quán tự xếp được
-  const ND_HL = { 'menu.kieuHL': true, 'home.banChay': [{ ma: 'TLB' }, { ma: 'TPN' }], 'menu.hl.thuTu': [{ nhom: 'Bán chạy' }, { nhom: 'Nhiều ưu đãi nhất' }, { nhom: 'Món mới' }, { nhom: '*' }] };
+  const ND_HL = { 'menu.kieuHL': true, 'menu.hl.thuTu': [{ nhom: 'Bán chạy' }, { nhom: 'Nhiều ưu đãi nhất' }, { nhom: 'Món mới' }, { nhom: '*' }] };
   await may('hl-390', { nd: ND_HL }, async (t) => {
     await t.goto(URL0 + '/menu'); await t.locator('#catalog .hl-chon').waitFor();
     k('B2 Highlands: không ô nhóm / ô tìm cũ; nút chọn nhóm ghi nhóm ĐẦU của thứ tự (Bán chạy)', (await t.locator('#catalog .cat-tiles').count()) === 0 && (await t.locator('#catalog .hl-chon-ten').textContent()) === 'Bán chạy');
     const ten = await t.locator('#catGrid .prod-name').allTextContents();
-    k('B2 nhóm Bán chạy: đúng món chủ quán chọn, đúng thứ tự (home.banChay)', J(ten) === J(['Trà Lục Bảo', 'Trà Phổ Nhĩ Táo Đỏ']), J(ten));
-    k('B3b nút + tròn trên ảnh mỗi thẻ món còn hàng; chạm → mở Trang món (chọn ghi chú, topping, số lượng)', (await t.locator('#catGrid .prod-card .hl-cong').count()) === 2);
+    k('B2 nhóm Bán chạy: món POS gắn nhãn ma "ban_chay" (v52 — danh sách /admin home.banChay đã bỏ)', J(ten) === J(['Trà Lục Bảo']), J(ten));
+    k('B3b nút + tròn trên ảnh mỗi thẻ món còn hàng; chạm → mở Trang món (chọn ghi chú, topping, số lượng)', (await t.locator('#catGrid .prod-card .hl-cong').count()) === 1);
     k('B3 nhãn nhu cầu ở góc ảnh (Trà Lục Bảo → Ngủ ngon), không còn dòng nhãn nhu cầu dưới giá', /Ngủ ngon/.test(await t.locator('#catGrid .prod-card').first().locator('.prod-img .hl-nhan-anh').textContent()) && (await t.locator('#catGrid .prod-body .prod-tags .pill').count()) === 0);
     await anh(t, 'hl_390_mo');
     await t.locator('#catGrid .prod-card .hl-cong').first().click();

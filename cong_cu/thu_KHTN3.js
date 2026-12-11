@@ -35,12 +35,15 @@ const TIEU_DE_KQ = 'Món quán gợi ý cho bạn', TIEU_DE_QUAN = 'Quán gợi 
 // Menu POS giả (hợp đồng v4 + gia_hang): m1..m6 để làm danh sách; kh1/kh2 gắn Khí hư; m7 hết hàng.
 const M = (ma, ten, them = {}) => ({ ma, ten, nhom: 'tea', gia: 40000, con_hang: true, the_chat: [], gia_hang: [], ...them });
 const GIAM = (ma, ten, gia, giaHang, them = {}) => M(ma, ten, { gia, gia_hang: [{ hang_id: 2, gia: giaHang }], ...them });
+// v52 (KH-NHAN-MON): Bán chạy = món POS gắn nhãn ma "ban_chay" (danh sách /admin home.banChay đã bỏ). DS0 = cùng menu, POS chưa gắn nhãn nào.
+const BAN_CHAY = [{ ma: 'ban_chay', ten: 'Bán chạy', mau: '#8E1B4C', mau_chu: '#FFFFFF' }];
 const DS = [
-  M('m1', 'Món Một'), M('m2', 'Món Hai'), M('m3', 'Món Ba'), M('m4', 'Món Bốn'), M('m5', 'Món Năm'), M('m6', 'Món Sáu'),
+  M('m1', 'Món Một'), M('m2', 'Món Hai'), M('m3', 'Món Ba', { nhan: BAN_CHAY }), M('m4', 'Món Bốn', { nhan: BAN_CHAY }), M('m5', 'Món Năm'), M('m6', 'Món Sáu'),
   M('m7', 'Món Đã Hết', { con_hang: false }),
   GIAM('u1', 'Giảm Nhiều', 50000, 30000), GIAM('u2', 'Giảm Vừa', 50000, 45000),
   M('kh1', 'Nước Nắng Mai', { the_chat: ['khi_hu'] }), M('kh2', 'Nước Sương Sớm', { the_chat: ['khi_hu'] }),
 ];
+const DS0 = DS.map((m) => ({ ...m, nhan: [] }));
 const HANG = [{ id: 2, ten: 'Vàng', phan_tram: 10, phan_tram_nhom_dac_biet: 5, chi_cap: false, goi: [], thu_bac: 2, gia_the: 100000, thu_tu: 1, quyen_loi: [] }];
 const ma = (mon) => mon.map((m) => m.ma);
 
@@ -93,13 +96,16 @@ const ma = (mon) => mon.map((m) => m.ma);
   const P = MP.phanGoiYChung;
   k('A2 phanGoiYChung có thật', typeof P === 'function');
   if (typeof P === 'function') {
-    const ba = P(DS, { quan: [{ ma: 'm1' }, { ma: 'KHONG_CO' }, { ma: 'm7' }], banChay: [{ ma: 'm2' }, { ma: 'm3' }], uuDai: uu(new Set()) });
+    const ba = P(DS, { quan: [{ ma: 'm1' }, { ma: 'KHONG_CO' }, { ma: 'm7' }], uuDai: uu(new Set()) });
     k('A2 thứ tự phần: Quán giới thiệu → Bán chạy nhất → Ưu đãi nhiều nhất; khoá chữ đúng mục danh mục', J(ba.map((p) => p.ma)) === '["quan","ban","uu"]' && J(ba.map((p) => p.khoa)) === '["goiY.seg.quan","home.seg.ban","home.seg.uu"]' && ba.every((p) => muc(p.khoa)), J(ba.map((p) => p.khoa)));
     k('A1 mã không có trong menu bị bỏ; món hết hàng vẫn nằm trong danh sách (thẻ mờ do MonO)', J(ma(ba[0].mon)) === '["m1","m7"]', J(ma(ba[0].mon)));
     k('A2 phần Ưu đãi lấy theo uuDaiNhieuNhat: món tiết kiệm nhiều đứng trước', J(ma(ba[2].mon)) === '["u1","u2"]', J(ma(ba[2].mon)));
-    const chiBan = P(DS, { quan: [], banChay: [{ ma: 'm2' }], uuDai: [] });
-    k('A2 phần nào trống thì ẩn phần đó (chỉ còn Bán chạy)', J(chiBan.map((p) => p.ma)) === '["ban"]');
-    k('A2 mã trong danh sách đều lạ / cả ba trống → [] (khối ẩn)', J(P(DS, { quan: [{ ma: 'x' }], banChay: [], uuDai: [] })) === '[]' && J(P([], { quan: [{ ma: 'm1' }], banChay: [{ ma: 'm1' }], uuDai: [] })) === '[]' && J(P(null, { quan: [{ ma: 'm1' }], banChay: undefined, uuDai: undefined })) === '[]');
+    const chiBan = P(DS, { quan: [], uuDai: [] });
+    k('A2 phần nào trống thì ẩn phần đó (chỉ còn Bán chạy — theo nhãn POS ban_chay: Món Ba, Món Bốn)', J(chiBan.map((p) => p.ma)) === '["ban"]' && J(ma(chiBan[0].mon)) === '["m3","m4"]', J(chiBan));
+    k('A2 (v52) Bán chạy chỉ theo nhãn POS: tham số danh sách /admin (banChay) không còn tác dụng; POS chưa gắn nhãn → phần Bán chạy ẩn', J(P(DS0, { quan: [], banChay: [{ ma: 'm2' }], uuDai: [] })) === '[]');
+    const dsTen = DS0.map((m) => (m.ma === 'm5' ? { ...m, nhan: [{ ma: null, ten: 'Bán chạy' }, { ten: 'Bán chạy' }] } : m));
+    k('A2 (v52) nhãn khớp theo `ma` POS, KHÔNG theo tên: nhãn quán tự thêm (ma null / thiếu ma) tên "Bán chạy" không đưa món vào phần Bán chạy', J(P(dsTen, { quan: [], uuDai: [] })) === '[]', J(P(dsTen, { quan: [], uuDai: [] })));
+    k('A2 mã trong danh sách đều lạ / cả ba trống → [] (khối ẩn)', J(P(DS0, { quan: [{ ma: 'x' }], uuDai: [] })) === '[]' && J(P([], { quan: [{ ma: 'm1' }], uuDai: [] })) === '[]' && J(P(null, { quan: [{ ma: 'm1' }], uuDai: undefined })) === '[]');
   }
   const kieu = LUU.kieuGoiYHomNay;
   k('A3 kieuGoiYHomNay có thật', typeof kieu === 'function');
@@ -115,7 +121,7 @@ const ma = (mon) => mon.map((m) => m.ma);
     const tn = { hien: { kl: KH, ds: null, tra: null, daLuu: true, ngay: '2026-12-04T10:00:00', phuHop }, luuLai: () => true, xoa() {}, datPhuHop: () => true };
     try { return renderToStaticMarkup(boc(nc, React.createElement(TracNghiemKetQua, { tn, menu: { dl: { data: menu } }, lui() {}, lamLai() {}, chonMon() {}, moHoTro: null, veGioiThieu() {} }))); } catch (e) { return 'LOI:' + e.message; }
   };
-  const BAN = { 'goiY.mon': [{ ma: 'm1' }, { ma: 'm2' }], 'home.banChay': [{ ma: 'm3' }, { ma: 'm4' }] };
+  const BAN = { 'goiY.mon': [{ ma: 'm1' }, { ma: 'm2' }] }; // Bán chạy = nhãn POS trong DS (m3, m4)
   datBan(BAN);
   const hD = veMan('duoi80'), hC = veMan(null), hT = veMan('tren80');
   k('A2 màn kết xuất được (không lỗi) cả ba trường hợp', [hD, hC, hT].every((h) => !h.startsWith('LOI:')), [hD, hC, hT].find((h) => h.startsWith('LOI:')) || '');
@@ -124,16 +130,16 @@ const ma = (mon) => mon.map((m) => m.ma);
   k('A2 Dưới 80%: KHÔNG có chữ "theo thể chất", "Nên chọn", "Nên hạn chế", "Thức uống gợi ý tại quán"', ['Nên chọn', 'Nên hạn chế', 'Thức uống gợi ý tại quán'].every((x) => !gom(hD).includes(x)) && !/gợi ý theo thể chất/.test(gom(hD).replace(/Chọn "Trên 80%" để xem gợi ý theo thể chất\./, '')));
   k('K5 Trên 80%: màn như cũ — có "Thức uống gợi ý tại quán" (món gắn Khí hư), KHÔNG có khối mới', gom(hT).includes('Thức uống gợi ý tại quán') && gom(hT).includes('Nước Nắng Mai') && !gom(hT).includes(TIEU_DE_KQ) && !gom(hT).includes(SEG_QUAN));
   datBan({});
-  k('A2 ba phần đều trống (danh sách mặc định rỗng, POS chưa trả hạng) → ẩn khối, không để chỗ trống', !gom(veMan('duoi80', DS, NC(null, new Set(), null))).includes(TIEU_DE_KQ) && !gom(veMan(null, DS, NC(null, new Set(), null))).includes(TIEU_DE_KQ));
-  datBan({ 'home.banChay': [{ ma: 'm3' }] });
-  { const h = gom(veMan('duoi80')); k('A2 chỉ phần Bán chạy có món → vẫn có khối, nhưng KHÔNG có nút "Quán giới thiệu" (phần trống ẩn)', h.includes(TIEU_DE_KQ) && h.includes('Món Ba') && !h.includes(SEG_QUAN)); }
+  k('A2 ba phần đều trống (danh sách mặc định rỗng, POS chưa trả hạng) → ẩn khối, không để chỗ trống', !gom(veMan('duoi80', DS0, NC(null, new Set(), null))).includes(TIEU_DE_KQ) && !gom(veMan(null, DS0, NC(null, new Set(), null))).includes(TIEU_DE_KQ));
+  datBan({});
+  { const h = gom(veMan('duoi80')); k('A2 A1 rỗng, Bán chạy (nhãn POS) có món → vẫn có khối, nhưng KHÔNG có nút "Quán giới thiệu" (phần trống ẩn)', h.includes(TIEU_DE_KQ) && h.includes('Món Ba') && !h.includes(SEG_QUAN)); }
   datBan({ ...BAN, 'hien.tnk.goiYChung': false });
   k('A3 tắt công tắc hien.tnk.goiYChung → màn kết quả không có khối', !gom(veMan('duoi80')).includes(TIEU_DE_KQ));
   datBan(BAN);
   k('A2 menu chưa tải (null) hoặc rỗng → không khối, không lỗi', [null, []].every((m) => { const h = veMan('duoi80', m); return !h.startsWith('LOI:') && !gom(h).includes(TIEU_DE_KQ); }));
   datBan({});
-  { const h = veMan('duoi80', DS, NC()); k('A2 phần Ưu đãi lấy giá hạng POS (chỉ mở được khi bấm nút) — danh sách rỗng ở A1/Bán chạy thì khối đứng bằng Ưu đãi', gom(h).includes(TIEU_DE_KQ) && gom(h).includes('Giảm Nhiều')); }
-  { const h = gom(veMan('duoi80', DS, NC({ pha: 'dang', phanTram: 20 }, new Set(['u1', 'u2'])))); k('A2 món đang Giờ vàng bỏ khỏi Ưu đãi (luật D5): hai món giảm đều đang Giờ vàng → khối ẩn', !h.includes('Giảm Nhiều') && !h.includes(TIEU_DE_KQ)); }
+  { const h = veMan('duoi80', DS0, NC()); k('A2 phần Ưu đãi lấy giá hạng POS (chỉ mở được khi bấm nút) — danh sách rỗng ở A1/Bán chạy thì khối đứng bằng Ưu đãi', gom(h).includes(TIEU_DE_KQ) && gom(h).includes('Giảm Nhiều')); }
+  { const h = gom(veMan('duoi80', DS0, NC({ pha: 'dang', phanTram: 20 }, new Set(['u1', 'u2'])))); k('A2 món đang Giờ vàng bỏ khỏi Ưu đãi (luật D5): hai món giảm đều đang Giờ vàng → khối ẩn', !h.includes('Giảm Nhiều') && !h.includes(TIEU_DE_KQ)); }
 
   // ---- A3: khối Trang chủ (kết xuất tĩnh) ----
   console.log('— A3 khối Trang chủ (tĩnh)');
@@ -200,7 +206,7 @@ async function trinhDuyet(pw, DL) {
   const BAN = (phuHop) => ({ gioiTinh: 'nu', ngay: '2026-12-04T10:00:00', diem, khiHau: 'deu', ...(phuHop ? { phuHop } : {}) });
   const A1 = [{ ma: 'm1' }, { ma: 'm2' }, { ma: 'm3' }, { ma: 'm4' }, { ma: 'm5' }];
 
-  async function ca(ten, { dn = true, luu = null, nd = {} } = {}, chay) {
+  async function ca(ten, { dn = true, luu = null, nd = {}, menu = DS } = {}, chay) {
     const ctx = await trinh.newContext({ viewport: { width: 390, height: 844 } });
     const t = await ctx.newPage();
     const loi = [], mang = [];
@@ -216,7 +222,7 @@ async function trinhDuyet(pw, DL) {
       if (p.startsWith('/api/nd')) return json(200, { success: true, data: [] });
       if (!p.startsWith('/api/kh')) return /\.[a-z0-9]+$/.test(p) ? r.fulfill({ status: 204, body: '' }) : r.fulfill({ contentType: 'text/html', body: '<!doctype html><html lang="vi"><head><meta charset="utf-8"></head><body><div id="root"></div><script src="/bundle.js"></script></body></html>' });
       const d = p.slice('/api/kh'.length);
-      if (d === '/menu') return json(200, { success: true, data: DS });
+      if (d === '/menu') return json(200, { success: true, data: menu });
       if (d === '/hang') return json(200, { success: true, data: HANG });
       if (d === '/chuong-trinh') return json(200, { success: true, data: [] });
       if (d === '/gio-vang') return json(200, { success: true, dang_chay: false, bat_dau: null, ket_thuc: null, phan_tram: 0, mon: [] });
@@ -246,7 +252,7 @@ async function trinhDuyet(pw, DL) {
     k('A3 (Chromium) chạm thẻ món → mở Trang món (/mon/…)', /\/mon\//.test(t.url()), t.url());
     k('A3 (Chromium) không có yêu cầu nào ngoài GET (App không gửi gì về POS) và không lỗi trang', mang.every((x) => x.m === 'GET') && loi.length === 0, J(mang.filter((x) => x.m !== 'GET')) + loi.join('|'));
   });
-  await ca('vang-lai-A1-rong', { dn: false, nd: { 'home.banChay': [{ ma: 'm6' }] } }, async (t) => {
+  await ca('vang-lai-A1-rong', { dn: false, nd: {} }, async (t) => {
     await vaoHome(t);
     k('A3 (Chromium) vãng lai + A1 rỗng: KHÔNG có khối, "Bán chạy nhất" của Trang chủ vẫn còn', (await khoi(t, 'Quán gợi ý hôm nay').count()) === 0 && (await chu(t)).includes('Bán chạy nhất'));
   });
@@ -266,7 +272,7 @@ async function trinhDuyet(pw, DL) {
   // ---- Màn kết quả ----
   const vaoKetQua = async (t) => { await vaoHome(t); await t.getByText('Xem kết quả').locator('visible=true').first().click(); await t.waitForSelector('.tcr-hero'); await t.waitForTimeout(400); };
   const luoiKhoi = (t) => t.locator('h2', { hasText: 'Món quán gợi ý cho bạn' }).locator('xpath=ancestor::div[contains(@class,"sec-head")]/following-sibling::div[contains(@class,"grid2")][1]').innerText().then((s) => s.replace(/\s+/g, ' '));
-  const ND_KQ = { 'goiY.mon': [{ ma: 'm1' }, { ma: 'm2' }], 'home.banChay': [{ ma: 'm3' }, { ma: 'm4' }] };
+  const ND_KQ = { 'goiY.mon': [{ ma: 'm1' }, { ma: 'm2' }] }; // Bán chạy = nhãn POS m3, m4 (v52)
   await ca('ket-qua-duoi80', { luu: BAN('duoi80'), nd: ND_KQ }, async (t, loi, mang) => {
     await vaoKetQua(t);
     const g1 = await luoiKhoi(t), txt = await chu(t);
@@ -291,9 +297,9 @@ async function trinhDuyet(pw, DL) {
     await vaoKetQua(t);
     k('A2 (Chromium) chưa trả lời câu %: có khối "Món quán gợi ý cho bạn" và câu hỏi %', (await t.locator('h2', { hasText: 'Món quán gợi ý cho bạn' }).count()) === 1 && (await chu(t)).includes('Bạn cảm thấy kết quả phù hợp'));
   });
-  await ca('ket-qua-trong', { luu: BAN('duoi80'), nd: {} }, async (t) => {
+  await ca('ket-qua-trong', { luu: BAN('duoi80'), nd: {}, menu: DS0 }, async (t) => { // POS chưa gắn nhãn Bán chạy (v52)
     await vaoKetQua(t);
-    k('A2 (Chromium) Dưới 80% mà quán chưa khai món giới thiệu / bán chạy (Ưu đãi vẫn còn) → vẫn có khối từ phần Ưu đãi, không để trống', (await t.locator('h2', { hasText: 'Món quán gợi ý cho bạn' }).count()) === 1 && (await luoiKhoi(t)).includes('Giảm Nhiều'));
+    k('A2 (Chromium) Dưới 80% mà quán chưa khai món giới thiệu, POS chưa gắn nhãn Bán chạy (Ưu đãi vẫn còn) → vẫn có khối từ phần Ưu đãi, không để trống', (await t.locator('h2', { hasText: 'Món quán gợi ý cho bạn' }).count()) === 1 && (await luoiKhoi(t)).includes('Giảm Nhiều'));
   });
 
   await trinh.close();

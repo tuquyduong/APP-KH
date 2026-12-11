@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { dinhDangGia, dinhDangNgay } from '../dinhDang.js';
 import { bieuTuongMon, duongAnhMon } from '../menuLoc.js';
-import { nhuCauMon, laMonMoi, dungNhuCauDs, chuMon, linkVideoMon } from '../monPos.js';
+import { nhuCauMon, dungNhuCauDs, chuMon, linkVideoMon, dungCoNhanMenu } from '../monPos.js';
+import NhanMon from './NhanMon.jsx';
 import { nd, ndPhan, ndDau, ndHien } from '../noiDung/nd.js';
 import { maYouTube } from '../youTube.js';
 import { giaHinhDung, hangTopCua } from '../gio.js';
@@ -57,10 +58,11 @@ export function DongTonCu({ mon }) {
   return mon.ton_cu && mon.ton_luc ? <div className="care-disclaimer" {...ndDau('mon.tonCu')}>{ndPhan('mon.tonCu', { ngay: dinhDangNgay(mon.ton_luc) })}</div> : null;
 }
 
-/** Thẻ món trong lưới Menu / Trang chủ (demo prodCard). con_hang === false → làm mờ + "Đã bán hết"; null / true → không hiện chữ. `hang` = số thứ hạng "Bán chạy" (demo .rk). */
+/** Thẻ món trong lưới Menu / Trang chủ (demo prodCard). con_hang === false → làm mờ + "Đã bán hết"; null / true → không hiện chữ. Nhãn món POS (v52) ngay trên tên. */
 /** Ô món (demo prodCard). `moTa`: hiện 2 dòng mô tả POS dưới tên (Menu — chủ quán chọn Mẫu A 07.12, KH-THE-MON-1). Nút ▶ trên ảnh = demo vCard (món có link YouTube). */
-export default function MonO({ mon, chon, hang, moTa = false, nhanAnh = false }) {
+export default function MonO({ mon, chon, moTa = false, nhanAnh = false }) {
   const { tt, maGv, dsHang, hangToi } = dungGia();
+  const coNhan = dungCoNhanMenu();
   const [xem, datXem] = useState(false);
   const maVideo = maYouTube(linkVideoMon(mon));
   const mt = moTa && ndHien('hien.menu.moTa') ? chuMon(mon, 'mo_ta') : '';
@@ -74,14 +76,13 @@ export default function MonO({ mon, chon, hang, moTa = false, nhanAnh = false })
       <div className="prod-img" style={{ background: bieuTuongMon(mon).bg }}>
         <AnhMon mon={mon} s={64} phu />
         {dangGv && <span className="prod-tag">-{gv.phanTram}%</span>}
-        {laMonMoi(mon) && <span className="prod-tag moi" {...ndDau('mon.moi')}>{nd('mon.moi')}</span>}
         {nhanAnh && !het && <NhanGocAnh mon={mon} />}
         {het && <div className="stock-out" {...ndDau('mon.hetHang')}>{nd('mon.hetHang')}</div>}
         {nhanAnh && !het && <button type="button" className="hl-cong" aria-label={nd('menu.hl.them', { ten: mon.ten })} {...ndDau('menu.hl.them')} onClick={(e) => { e.stopPropagation(); chon(mon); }} onKeyDown={(e) => e.stopPropagation()}>+</button>}
         {maVideo && <button type="button" className="v-card" aria-label={nd('video.theMon')} {...ndDau('video.theMon')} onClick={(e) => { e.stopPropagation(); datXem(true); }} onKeyDown={(e) => e.stopPropagation()}>▶</button>}
       </div>
       <div className="prod-body">
-        {hang && <span className="rk" {...ndDau('home.rk')}>{nd('home.rk', { so: hang })}</span>}
+        <NhanMon mon={mon} lop="nhan-the" giuCho={coNhan} />
         <div className="prod-name" {...ndDau('menu.mon')}>{mon.ten}</div>
         {moTa && ndHien('hien.menu.moTa') && <div className="prod-mt" {...ndDau('mon.thongTin')}>{mt}</div>}
         {bac ? <BacGia bac={bac} /> : gia && <div className="prod-price"><span className="now">{gia}</span></div>}

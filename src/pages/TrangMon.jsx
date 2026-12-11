@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { dinhDangGia } from '../dinhDang.js';
 import { bieuTuongMon, tenNhom, toppingCua, ghiChuNhanh, TOI_DA_PHAN_TRAN } from '../menuLoc.js';
-import { chuMon, nhuCauMon, theChatMon, laMonMoi, dungNhuCauDs, linkVideoMon } from '../monPos.js';
+import { chuMon, nhuCauMon, theChatMon, dungNhuCauDs, linkVideoMon } from '../monPos.js';
+import NhanMon from '../components/NhanMon.jsx';
 import { docTo, coDocTo } from '../docTo.js';
 import { THE_CHAT } from '../noiDung/theChat.js';
 import LopPhuVideo from '../components/VideoYT.jsx';
@@ -67,10 +68,10 @@ export default function TrangMon({ mon, lui, moQR, them }) {
         <i className="ring" />
         {maVideo && <button type="button" className="v-play" {...ndDau('video.xemGT')} onClick={(e) => { e.stopPropagation(); datXemVideo(true); }}>{nd('video.xemGT')}</button>}
         {gv && gv.pha === 'dang' && <span className="tag" {...ndDau('mon.gvNhan')}>{ndPhan('mon.gvNhan', { phanTram: gv.phanTram })}</span>}
-        {laMonMoi(mon) && <span className="tag moi" {...ndDau('mon.moi')}>{nd('mon.moi')}</span>}
         {het && <div className="stock-out" {...ndDau('mon.hetHang')}>{nd('mon.hetHang')}</div>}
       </div>
       <div className="detail-cat" {...ndDau('menu.nhom')}><En ten={nhom.ic} s={14} /> {tenNhom(mon)}</div>
+      <NhanMon mon={mon} lop="nhan-mon-ct" />
       <div className="detail-name" {...ndDau('menu.mon')}>{mon.ten}</div>
       {bac ? <BacGiaChiTiet bac={bac} /> : gia && <div className="detail-price-row"><span className="now">{gia}</span></div>}
       {gv && <GhiChuGioVang tt={gv} />}

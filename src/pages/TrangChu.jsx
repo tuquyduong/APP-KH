@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { loiChao, dinhDangSo } from '../dinhDang.js';
 import { bayGio, coBayGio } from '../bayGio.js';
 import { nhuCauCoMon } from '../menuLoc.js';
-import { monNoiBat, coNhanPos, dungNhuCauTuMenu } from '../monPos.js';
+import { monNoiBat, dungNhuCauTuMenu } from '../monPos.js';
 import { trongAppIphone } from '../iphone.js';
 import { nd, ndNut, ndAnh, ndDs, ndHien, ndDau } from '../noiDung/nd.js';
 import Chu from '../components/Chu.jsx';
@@ -136,7 +136,7 @@ export default function TrangChu({ quangCao, moQuangCao, menu, dangNhap, daBiet 
   const ds = menu.dl ? menu.dl.data : [];
   const ke = <OKeHoachTrangChu dangNhap={dangNhap} daBiet={daBiet} moKeHoach={moKeHoach} moDangNhapTai={moDangNhapTai} />;
   const nhuCau = nhuCauCoMon(dungNhuCauTuMenu(menu.dl), ds); // nhu cầu do quán đặt ở POS (nhu_cau_ds), đúng thứ tự POS
-  const noiBat = monNoiBat(ds, ndDs('home.banChay')); // Bán chạy · Món mới · Hot · Đặc biệt theo nhãn POS (chưa có nhãn: danh sách /admin + `moi`)
+  const noiBat = monNoiBat(ds); // Bán chạy · Món mới · Hot · Đặc biệt theo `ma` nhãn POS (v52, KH-NHAN-MON); POS chưa có nhãn → tab ẩn
   const uuDai = dungUuDai(ds).map((x) => x.mon);
   const [chonSeg, datSegMay] = useState(docSeg);
   const datSeg = (ma) => { datSegMay(ma); try { localStorage.setItem(KHOA_SEG, ma); } catch { /* kho chặn: chỉ nhớ lượt này */ } };
@@ -189,7 +189,7 @@ export default function TrangChu({ quangCao, moQuangCao, menu, dangNhap, daBiet 
             {seg.map(([ma, k]) => <button type="button" role="tab" key={ma} aria-selected={dangSeg === ma} className={dangSeg === ma ? 'on' : ''} onClick={() => datSeg(ma)} {...ndDau(k)}>{nd(k)}</button>)}
           </div>
           <div className="grid2" {...(dangSeg === 'uu' ? ndDau('home.deal.so') : ndDau('home.mon'))}>
-            {(seg.find((x) => x[0] === dangSeg) || seg[0])[2].map((m, i) => <MonO key={m.ma} mon={m} chon={chonMon} hang={dangSeg === 'ban' && !coNhanPos(ds) ? i + 1 : undefined} />)}{/* #1 #2 chỉ khi chủ quán tự xếp ở /admin; theo nhãn POS thì không có thứ hạng */}
+            {(seg.find((x) => x[0] === dangSeg) || seg[0])[2].map((m) => <MonO key={m.ma} mon={m} chon={chonMon} />)}
           </div>
           <div className="more-l"><span role="button" tabIndex={0} onClick={di(fmore.dich)} onKeyDown={(e) => { if (e.key === 'Enter') di(fmore.dich)(); }} {...ndDau('home.fmore')}>{fmore.chu}</span></div>
         </>
