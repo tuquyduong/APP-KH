@@ -12,6 +12,7 @@ import './giaoDien/mat_khau.css'
 import './giaoDien/giao_hang.css'
 import './giaoDien/so_dia_chi.css'
 import './giaoDien/cai_app.css'
+import './giaoDien/luu_y.css'
 import App from './App.jsx'
 import QuanTri from './pages/QuanTri.jsx'
 import './giaoDien/man_rong.css' // màn rộng ≥ 1024 px (KH-UI-4) — nạp SAU mọi CSS của màn để đè đúng

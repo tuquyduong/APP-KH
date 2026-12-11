@@ -55,6 +55,12 @@ const ICO_NHUNG = {
       <circle className="tq-d" cx="12" cy="12" r="8.6" /><circle className="tq-s" cx="12" cy="12" r="8.6" /><path className="tq-s" d="M9.6 9.6a2.5 2.5 0 114 1.9c-.9.7-1.6 1.1-1.6 2.3" /><circle className="tq-f" cx="12" cy="16.8" r="0.95" />
     </>
   ),
+  // ⓘ (KH-KHONG-THUOC, chủ quán 11.12): demo không có i-info → ghép từ phần có sẵn của demo: vòng tròn của i-help, vạch + chấm của i-warning (lật lên trên)
+  info: (
+    <>
+      <circle className="tq-d" cx="12" cy="12" r="8.6" /><circle className="tq-s" cx="12" cy="12" r="8.6" /><path className="tq-s" d="M12 10.6v5.4" /><circle className="tq-f" cx="12" cy="7.6" r="0.95" />
+    </>
+  ),
 };
 
 export function Ico({ ten, s = 18, lop = '' }) {

@@ -352,6 +352,9 @@ export const TAI_KHOAN = [
   cN('tnk.nenChon', 'Kết quả: tiêu đề Nên chọn', 'Nên chọn'),
   cN('tnk.nenHanChe', 'Kết quả: tiêu đề Nên hạn chế', 'Nên hạn chế'),
   dN('tnk.luuYThuong', 'Kết quả: lưu ý thường', 'Món và topping trong quán được chọn theo hướng thức uống trên; nhân viên sẽ xác nhận lại theo công thức thực tế.'),
+  // KH-KHONG-THUOC (chủ quán chốt 11.12 16:11): câu pháp lý — Điều kiện giao dịch chung Điều 4.1. Sửa chữ cần đúng ý điều khoản.
+  cN('tnk.khongChanDoan', 'Kết quả: ô vàng ⓘ dưới phần gợi ý đồ uống (luôn hiện) — CÂU PHÁP LÝ, Điều kiện giao dịch chung Điều 4.1', 'Kết quả để tham khảo, không phải chẩn đoán bệnh.'),
+  { khoa: 'hien.tnk.khongChanDoan', man: 'Trắc nghiệm', ten: 'Hiện khối: ô vàng ⓘ "không phải chẩn đoán bệnh" ở kết quả — câu pháp lý (Điều kiện giao dịch chung Điều 4.1), nên luôn BẬT', loai: 'battat', macDinh: true },
   cN('tnk.diemTungNhom', 'Kết quả: tiêu đề Điểm từng nhóm', 'Điểm từng nhóm'),
   dN('tnk.chuThichDiem', 'Kết quả: chú thích điểm', 'Điểm quy đổi 0–100. Vạch mờ là ngưỡng 30 (thiên hướng) và 40 (có xu hướng rõ); nhóm Bình hòa dùng ngưỡng 60.'),
   cN('tnk.xemLai', 'Kết quả: mục Xem lại từng câu trả lời', 'Xem lại từng câu trả lời'),

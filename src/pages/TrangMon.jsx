@@ -9,6 +9,7 @@ import { maYouTube } from '../youTube.js';
 import '../giaoDien/video.css';
 import { nd, ndPhan, ndDau, ndDs, ndAnh, ndHien } from '../noiDung/nd.js';
 import Chu from '../components/Chu.jsx';
+import OLuuY from '../components/OLuuY.jsx';
 import { qt } from '../noiDung/quanTri.js';
 import Man, { NutQR } from '../components/Man.jsx';
 import { AnhMon, DongTonCu } from '../components/MonO.jsx';
@@ -76,7 +77,8 @@ export default function TrangMon({ mon, lui, moQR, them }) {
           {hop.length > 0 && <div className="benefit-chip tc"><img className="en" src={ndAnh('home.q.anh')} width={16} height={16} alt="" /> <span {...ndDau('mon.hop')}>{nd('mon.hop', { ds: hop.join(', ') })}</span></div>}
         </div>
       )}
-      {moTa ? <div className="detail-desc" {...ndDau('mon.thongTin')}>{moTa}</div>
+      {nhuCau.length > 0 && ndHien('hien.mon.khongThuoc') && <OLuuY k="mon.khongThuoc" />}{/* KH-KHONG-THUOC: câu pháp lý (ĐKGD Điều 4.1) — chỉ món có nhãn nhu cầu, ngay dưới nhãn */}
+      {moTa ?<div className="detail-desc" {...ndDau('mon.thongTin')}>{moTa}</div>
         : !thanhPhan && !congDung && !gt && <div className="detail-desc trong" {...ndDau('mon.thongTin')}><span className="desc-wait">{qt('moTaTrong')}</span></div>}{/* KH-GT-MON-1: chỗ demo đặt mô tả — chỉ hiện ở Chế độ sửa (CSS .cms-on), khách không thấy */}
       {moTa && coDocTo() && ndHien('hien.mon.nghe') && <button type="button" className="v-say" {...ndDau('mon.nghe')} onClick={() => docTo([mon.ten, moTa, thanhPhan && `${nd('mon.thanhPhan')} ${thanhPhan}`].filter(Boolean).join('. '))}>{nd('mon.nghe')}</button>}
       {thanhPhan && <div className="detail-ingr"><Chu k="mon.thanhPhan" as="b" /> <span {...ndDau('mon.thongTin')}>{thanhPhan}</span></div>}

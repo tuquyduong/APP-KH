@@ -1,0 +1,4 @@
+/* Ô lưu ý vàng ⓘ (KH-KHONG-THUOC, components/OLuuY.jsx): màu chép nguyên .tc-note.warn của demo (thiet_ke/app_kh_demo.html — nền #FFF6E8, viền #F0C98A, biểu tượng #B06A12);
+   dáng (bo góc, đệm, cỡ chữ) lấy từ .tc-note ở demo_tracnghiem.css. */
+.tc-note.o-luu-y{background:#FFF6E8; box-shadow:0 0 0 1px #F0C98A;}
+.tc-note.o-luu-y .ico{color:#B06A12; flex-shrink:0;}
