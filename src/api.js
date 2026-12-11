@@ -70,7 +70,7 @@ export const theoDoiDangCho = (f) => { ngheCho.add(f); f(dangHien); return () =>
 /** Chạy `f` (gọi hàm api ngay) như lượt ngầm: không làm hiện vòng chờ. */
 export function ngam(f) { soNgam++; try { return f(); } finally { soNgam--; } }
 
-// KH-DONG-Y-2 (hợp đồng TẠM DONG-Y-2; chủ quán chọn A 10.12 18:52): 5 cửa POS trả 403 CHUA_DONG_Y khi khách chưa đồng ý bản Chính sách / Điều kiện đang áp dụng.
+// KH-DONG-Y-2 (hợp đồng v50 "Ghi chú v50"; chủ quán chọn A 10.12 18:52): 5 cửa có token trả 403 CHUA_DONG_Y khi khách chưa đồng ý bản Chính sách / Điều kiện đang áp dụng.
 // MỘT chỗ ở đây: lỗi đó → mở màn đồng ý (hoiDongY.js → App.jsx → ManDongY, kèm câu POS) → khách đồng ý xong thì gửi lại ĐÚNG lệnh đó MỘT lần (cùng đối tượng
 // `than` — đơn: cùng khoa_gui; đổi quà: cùng ma_bam); "Để sau" / phiên đổi trong lúc hỏi → ném lỗi GỐC (màn hiện như cũ). Lần gửi lại mà POS vẫn trả CHUA_DONG_Y →
 // ném thẳng, không hỏi lại (không vòng lặp). Lúc khách đọc màn đồng ý KHÔNG tính là lượt chờ (vòng xoay không che màn).
