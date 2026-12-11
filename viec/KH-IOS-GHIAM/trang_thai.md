@@ -28,6 +28,6 @@
 3. /admin tắt "tiếng nhắc tự ghi âm TRONG APP IPHONE" → App iPhone không còn nút ghi âm, nhắc về chuông thường; web vẫn ghi âm được.
 
 ## Cổng (mốc a2c1cd7)
-- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . a2c1cd7 HEAD viec/KH-IOS-GHIAM`: (đang chạy)
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . a2c1cd7 HEAD viec/KH-IOS-GHIAM`: ✓ CỔNG CHẠY ĐẠT (head 10253a2; miễn A11 hai bài cũ sửa) · `cong.js tinh`: ✓ CỔNG TĨNH ĐẠT
 
 HEAD ĐÃ KIỂM: cffb113
