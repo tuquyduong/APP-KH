@@ -21,7 +21,8 @@ Một chỗ chung (không sửa từng màn): lệnh gọi một trong 5 cửa n
   gọi `khiXong` sau `gopToi` + `cuaToi.layMoi()` (màn mở App tự tắt vì `/toi` đã có số mới).
 - `src/giaoDien/chinh_sach.css`: `.dy-man.dy-tren{ z-index:97 }` (trên `.sheet` 90, dải báo 95, bảng PIN 96), `.dy-cau`.
 - Soát vòng 1 (sửa): Thanh toán — POS trả CHUA_DONG_Y ở lần gửi ĐẦU của đơn MỚI (chắc chưa tạo) → `khiCho` xoá `kh_don_gui` TRƯỚC khi chờ khách (tải lại / tắt App lúc màn đồng ý
-  đang mở không kẹt "chưa rõ"); đồng ý → `truocGuiLai` ghi lại ĐÚNG bản ghi đó (cùng `khoa_gui`) ngay trước lần gửi lại; cửa sổ khác đã có lần gửi chưa rõ khác → thôi gửi.
+  đang mở không kẹt "chưa rõ"); đồng ý → `truocGuiLai` ghi lại ĐÚNG bản ghi đó (cùng `khoa_gui`) ngay trước lần gửi lại; trong lúc chờ đã có bản ghi KHOÁ KHÁC (cửa sổ khác vừa gửi hoặc vừa đặt xong — soát vòng 2) → thôi gửi, không báo lỗi đồng ý: màn vẽ lại theo luồng chặn có sẵn
+  (`chanBoiBanGhi` → "chưa rõ" hoặc "Bạn vừa đặt đơn … ở cửa sổ khác", chữ `tt.donKhac.*`).
   Gửi lại đúng đơn cũ (`cu`) và 403 sau một lần chưa rõ (guiDonAnToan chỉ đưa `dongY` ở lần đầu) → GIỮ bản ghi. Lỗi 4xx chỉ xoá bản ghi CỦA chính lần gửi (`conChuaRo`).
   api.js: so cùng KHÁCH (dấu vết `kh_chu` qua `datDauKhach` — App đặt `docChu`) chứ không chỉ cùng token (gia hạn lúc khách đọc màn vẫn gửi lại); lệnh gửi TRƯỚC lúc khách vừa
   đồng ý (`baoDaDongY` / `soLanDongY` ở hoiDongY.js, gọi trong `dungDongY`) mà 403 về muộn → gửi lại thẳng, không mở màn lần hai.
@@ -43,6 +44,8 @@ viec/KH-THU-TONG-1/pos_gia.js (`tinh.banBatBuoc`, `tinh.cauDongY`), cong_cu/thu_
   `loi.CHUA_DONG_Y`. Mục mới tới được ở /admin: Đi tới màn → Chữ của màn này (màn Đăng nhập — nhóm "Đồng ý chính sách" đã gắn ở manNhom) / Tìm chữ "Đồng ý" (thu_KHADMIN2 xanh).
 - A9 (soát vòng 1) 403 → màn đồng ý mở → tải lại trang → Thanh toán không báo "chưa rõ", đặt được, POS một đơn; ví + PIN gặp CHUA_DONG_Y → một đơn trừ ví một lần;
   401 lúc đang hỏi → thoát phiên, không gửi lại, không đơn, không bản ghi "chưa rõ".
+- A10 (soát vòng 2) hai cửa sổ: cửa sổ 2 đặt xong đơn B lúc cửa sổ 1 còn mở màn đồng ý → cửa sổ 1 đồng ý KHÔNG gửi đơn A, POS một đơn, bản ghi B còn nguyên,
+  cửa sổ 1 hiện "Bạn vừa đặt đơn … ở cửa sổ khác" (không hiện lại câu "cần đồng ý").
 - A8 bài `cong_cu/thu_KHDONGY2.js` ĐỎ trên gốc, XANH trên nhánh; `--day-du` + cổng ĐẠT.
 
 ## Câu hỏi (cần POS xác nhận khi chốt hợp đồng)

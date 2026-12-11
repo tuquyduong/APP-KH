@@ -13,8 +13,12 @@ Soát độc lập vòng 1 (KHÔNG ĐẠT → sửa): bài thêm A10–A12, N8 (
 ĐỎ trên bản nhánh trước khi sửa (24de940), Chromium: 64 đạt · 11 hỏng — B8 "kh_don_gui còn trong lúc hỏi" + "tải lại báo chưa rõ, không đặt được" (đúng lỗi người soát),
   A10 (gia hạn token → không gửi lại), A11 (403 về muộn → hỏi lần hai), A12 (không có khiCho / truocGuiLai), N4, N8.
 
-XANH trên nhánh:
-- KHONG_TRINH_DUYET=1: 43 đạt · 0 hỏng
-- Chromium (NODE_PATH=$(npm root -g)): 76 đạt · 0 hỏng
+Soát độc lập vòng 2 (KHÔNG ĐẠT → sửa): bài thêm N9 (Node) + B11 hai cửa sổ (Chromium).
+ĐỎ với ThanhToan.jsx của ed696d9 (bản sau vòng 1), Chromium: 78 đạt · 3 hỏng — N9; B11 cửa sổ 1 đồng ý vẫn GỬI đơn A (3 lượt POST /don) và bản ghi B của cửa sổ 2 bị
+  ghi đè rồi xoá (sau: null); cửa sổ 1 không hiện luồng chặn "Bạn vừa đặt đơn … ở cửa sổ khác".
 
-SỐ CA cong_cu/thu_KHDONGY2.js: 43
+XANH trên nhánh:
+- KHONG_TRINH_DUYET=1: 44 đạt · 0 hỏng
+- Chromium (NODE_PATH=$(npm root -g)): 81 đạt · 0 hỏng
+
+SỐ CA cong_cu/thu_KHDONGY2.js: 44
