@@ -28,3 +28,4 @@
 - Nghi ngờ (có từ trước): tải lại khi tab đã nhớ là tab cuối, nếu tab thứ 5 tới sau lần vẽ đầu thì tab sáng nằm ngoài khung. → `hienTab` gọi trong useLayoutEffect theo [dangSeg, số tab].
   Ca C6 (Chromium) thêm làm hàng rào; máy chat KHÔNG tái hiện được lỗi gốc bằng POS giả (5 tab tới cùng lúc) — sửa theo phân tích của người soát.
 - Cuối: Chromium thu_KHMENUHL2 47/0 · KHTN3 61/0; `--day-du` không trình duyệt 135/0; cổng: xem commit gộp.
+- Cổng sau commit cuối: ✓ CỔNG CHẠY ĐẠT. Gộp main.
