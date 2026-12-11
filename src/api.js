@@ -6,7 +6,9 @@ import { hoiDongY, soLanDongY } from './hoiDongY.js';
 
 const ENV = import.meta.env || {};
 
-export const KHOA_TOKEN = 'kh_token'; // export: hopTin.js nghe tab khác đăng xuất (KH-SUA-NHO-4)
+export const KHOA_TOKEN = 'kh_token'; // App.jsx nghe sự kiện `storage` của khoá này (KH-PHIEN-TAB); hopTin.js nghe tab khác đăng xuất (KH-SUA-NHO-4)
+// Token ở MỘT nguồn: localStorage (mọi tab cùng trình duyệt đọc chung). `tokenBoNho` CHỈ giữ token khi kho KHÔNG ghi được (cửa sổ riêng tư, chặn dữ liệu — không có tab
+// nào chia sẻ kho) hoặc token tạm (datTokenTam). Ghi kho được → bộ nhớ để trống: tab khác đăng xuất / đổi khách thì tab này KHÔNG rơi về token cũ (KH-PHIEN-TAB).
 let tokenBoNho = '';
 let khiHetPhien = () => {};
 
@@ -15,8 +17,7 @@ export function docToken() {
   try { return localStorage.getItem(KHOA_TOKEN) || tokenBoNho; } catch { return tokenBoNho; }
 }
 export function luuToken(t) {
-  tokenBoNho = t;
-  try { localStorage.setItem(KHOA_TOKEN, t); } catch { /* chỉ giữ trong bộ nhớ */ }
+  try { localStorage.setItem(KHOA_TOKEN, t); tokenBoNho = ''; } catch { tokenBoNho = t; /* kho chặn: chỉ giữ trong bộ nhớ trang */ }
 }
 // Đời phiên trong trang này: tăng khi phiên bị xoá (đăng xuất, hết phiên 401) hoặc đặt phiên tạm (xác minh mã) — KHÔNG tăng khi gia hạn / đổi mật khẩu (luuToken).
 // Lệnh tự gửi lại (đổi quà) chụp số này lúc bắt đầu: khác → không gửi bằng phiên đang có (có thể của khách khác vừa đăng nhập).

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { docToken, xoaToken, datKhiHetPhien, datDauKhach, layChiTietDon, layChuongTrinh, layQuangCao, ngam } from './api.js';
+import { docToken, xoaToken, datKhiHetPhien, datDauKhach, layChiTietDon, layChuongTrinh, layQuangCao, ngam, KHOA_TOKEN } from './api.js';
 import { PHUT_KIEM } from './dangKySW.js';
 import { cuaToi, cuaDiem, cuaDon, cuaVoucher, CUA_KHACH, lamMoi, xoaKhoKhach, napTomTat, luuTomTat, dungLamMoiNgam } from './duLieuKhach.js';
 import { dsGui, chamVoucher, CHON_RONG } from './voucherGio.js';
@@ -14,7 +14,8 @@ import { docChuongTrinh } from './chuongTrinh.js';
 import { LIEN_HE, coLienHe, napQuan, dungQuan } from './noiDung/lienHe.js';
 import { xoaMenuLuu } from './menuLuu.js';
 import { monChoTrang } from './menuLoc.js';
-import { doiKhach, xoaTatCa, docChu } from './luuMay.js';
+import { doiKhach, xoaTatCa, docChu, KHOA_CHU } from './luuMay.js';
+import { xetPhienTab, docTokenKho } from './phienTab.js';
 import { giaHanNeuCan } from './giaHan.js';
 import { bayGio, coBayGio } from './bayGio.js';
 import { khoGioHoatDong } from './gioHoatDong.js';
@@ -232,6 +233,19 @@ export default function App() {
   const donPhien = () => { traLoiDongY(false) /* KH-DONG-Y-2: phiên mất lúc đang hỏi → thao tác dừng, không gửi lại */; datMaGiam(''); datChonVc(CHON_RONG); xoaMenuLuu(); datDangNhap(false); datDaVaoMenu(false); datNhuCau(''); quayLaiMenu.current = false; viTriMenu.current = 0; datDaBiet(false); tnGoc.donBoNho(); xoaKhoKhach(); quenKeHoach(); quenHopTin() /* hộp tin của phiên vừa thoát (KH-THONG-BAO) */; };
   const hetPhien = () => { datThongBao(nd('app.hetPhien')); donPhien(); };
   useEffect(() => { datKhiHetPhien(hetPhien); });
+  // Tab KHÁC cùng trình duyệt đổi phiên (KH-PHIEN-TAB — sự kiện `storage` chỉ tới tab không ghi; luật ở phienTab.js). Xoá token (đăng xuất, hết phiên, "Để sau") → tab này
+  // thoát như hết phiên: không xoá thêm dữ liệu máy, giỏ đọc lại từ kho (tab kia đã xoá theo §8), trang cần đăng nhập → Trang chủ. Khách KHÁC (hoặc tab này đang vãng lai
+  // mà tab kia vừa đăng nhập) → nạp lại trang: không còn state nào của khách cũ (giỏ, hồ sơ, sổ địa chỉ, kế hoạch, tin…). Cùng khách (tự gia hạn) → không làm gì.
+  const chuTab = useRef(null); // dấu vết khách tab này đang hiện
+  const theoTabKhac = useRef(null);
+  theoTabKhac.current = (e) => {
+    if (e.key !== null && e.key !== KHOA_TOKEN && e.key !== KHOA_CHU) return;
+    const viec = xetPhienTab({ dangNhap, token: docTokenKho(KHOA_TOKEN), chu: docChu(), chuTab: chuTab.current, doiChu: e.key !== KHOA_TOKEN });
+    if (viec === 'thoat') { hetPhien(); docLaiGio(); if (r.canDN) thay(taoDuongDan('trangchu')); }
+    else if (viec === 'docLai') docLaiGio();
+    else if (viec === 'napLai') { if (r.canDN) window.location.replace(taoDuongDan('trangchu')); else window.location.reload(); }
+  };
+  useEffect(() => { const f = (e) => theoTabKhac.current(e); window.addEventListener('storage', f); return () => window.removeEventListener('storage', f); }, []);
 
   // Mỗi lần có phiên (mở app khi còn token, hoặc vừa đăng nhập): hiện ngay bản tóm tắt của đúng khách, tải trước CẢ BỐN cửa khách cùng lúc (KH-NHANH-1 B);
   // /toi về → biết khách là ai → khác khách trước thì xoá dữ liệu trên máy (luuMay.js), rồi nạp bản lưu. `cuaToi.lay()` dùng chung lệnh vừa gửi (không gọi trùng).
@@ -243,9 +257,10 @@ export default function App() {
   useLayoutEffect(() => {
     if (!dangNhap) return undefined;
     let huy = false;
+    chuTab.current = docChu();
     napTomTat();
     lamMoi(CUA_KHACH);
-    cuaToi.lay().then((r) => { if (!huy && r && r.khach) { if (doiKhach(r.khach.sdt)) docLaiGio(); luuTomTat() /* gọi tay SAU doiKhach: người nghe kho đã bỏ qua khi chủ máy chưa đúng */; tnGoc.nap(); datDaBiet(true); } }); // lỗi → null: 401 api.js đã dọn phiên; mạng lỗi: lần mở sau sẽ kiểm
+    cuaToi.lay().then((r) => { if (!huy && r && r.khach) { if (doiKhach(r.khach.sdt)) docLaiGio(); luuTomTat() /* gọi tay SAU doiKhach: người nghe kho đã bỏ qua khi chủ máy chưa đúng */; tnGoc.nap(); datDaBiet(true); chuTab.current = docChu() /* KH-PHIEN-TAB: khách tab này đang hiện */; } }); // lỗi → null: 401 api.js đã dọn phiên; mạng lỗi: lần mở sau sẽ kiểm
     return () => { huy = true; };
   }, [dangNhap]);
 

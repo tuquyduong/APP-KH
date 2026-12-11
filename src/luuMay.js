@@ -11,7 +11,7 @@ import { xoaKhoTieng } from './tiengNhac.js';
 //   hết phiên (401) → GIỮ; bấm "Đăng xuất" → XOÁ hết; người đăng nhập sau KHÁC người trước → XOÁ.
 // "Cùng khách hay khác khách" so bằng dấu vết của số điện thoại ở khoá `kh_chu` (số thô không lưu). Dấu vết không phải bí mật:
 // số điện thoại có ít số nên đoán ngược được — chỉ dùng để so, không dùng để chứng thực. Kho tiêm vào để thử (như tracNghiemLuu.js).
-export const KHOA_CHU = 'kh_chu'; // export: hopTin.js nghe tab khác đổi khách (KH-SUA-NHO-4)
+export const KHOA_CHU = 'kh_chu'; // export: App.jsx nghe đổi chủ máy từ tab khác (KH-PHIEN-TAB); hopTin.js nghe tab khác đổi khách (KH-SUA-NHO-4)
 /** Mọi khoá dữ liệu khách. Tính năng mới lưu trên máy (kế hoạch và nhắc việc `kh_kehoach`…) thêm khoá của mình vào đây. */
 export const KHOA_DUNG_VI = 'kh_dung_vi'; // công tắc "Trừ từ số dư ví" lần trước: '1' / '0' (KH-BAO-1 C1) — không nhớ PIN, không nhớ số tiền
 export const KHOA_QUA_BAO = 'kh_qua_bao'; // đã hiện bảng báo Quà chào mừng lần đầu: '1' (KH-VI-2) — xoá khi Đăng xuất / khách khác như mọi khoá ở đây
