@@ -1,0 +1,13 @@
+Bài thử chạy trên code GỐC (main 3542c13), KHONG_TRINH_DUYET=1:
+
+cong_cu/thu_KHHD47.js:
+  ✗ A1 bản chép v47 còn nguyên; thiet_ke/HOP_DONG_API_KH.md là bản chép mới nhất (v52 — KH-HD-52), còn Ghi chú v46 + v47
+7 đạt · 1 hỏng
+
+cong_cu/thu_KHSODIACHI.js:
+  ✗ P6 bản chép v48 còn nguyên; thiet_ke/HOP_DONG_API_KH.md là bản chép mới nhất (v52 — KH-HD-52), còn Ghi chú v48
+26 đạt · 1 hỏng
+
+Sau khi chép: thu_KHHD47 8/0 · thu_KHSODIACHI 27/0.
+SỐ CA cong_cu/thu_KHHD47.js: 8
+SỐ CA cong_cu/thu_KHSODIACHI.js: 27

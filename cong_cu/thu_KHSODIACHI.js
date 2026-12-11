@@ -59,7 +59,7 @@ const SO = [
     k('P5 api: POST /toi/dia-chi · PUT /toi/dia-chi/5 · DELETE /toi/dia-chi/5 (đúng hợp đồng v48)', J(goi.map((g) => [g[0], g[1]])) === J([['POST', '/toi/dia-chi'], ['PUT', '/toi/dia-chi/5'], ['DELETE', '/toi/dia-chi/5']]) && J(goi[1][2]) === J({ mac_dinh: true }), J(goi));
   }
   const hd = docTho('thiet_ke/HOP_DONG_API_KH.md');
-  k('P6 thiet_ke/HOP_DONG_API_KH.md là v48 (chép nguyên viec/KH-SO-DIA-CHI/hop_dong_v48.md), có Ghi chú v48', /^PHIEN_BAN: 48$/m.test(hd) && hd === docTho('viec/KH-SO-DIA-CHI/hop_dong_v48.md') && /Ghi chú v48/.test(hd));
+  k('P6 bản chép v48 còn nguyên; thiet_ke/HOP_DONG_API_KH.md là bản chép mới nhất (v52 — KH-HD-52), còn Ghi chú v48', /^PHIEN_BAN: 48$/m.test(docTho('viec/KH-SO-DIA-CHI/hop_dong_v48.md')) && hd === docTho('viec/KH-HD-52/hop_dong_v52.md') && /Ghi chú v48/.test(hd));
   const C = await nap('src/kiemKhop/canTuPos.js');
   const m = (x) => (C.CAN_TU_POS || []).find((y) => y.ma === x) || {};
   k('P6 kiểm khớp: GET /toi đòi dia_chi_ds[] + ba cửa ghi có trong danh sách', (m('toi_so_dia_chi').truong || []).includes('khach.dia_chi_ds[].mac_dinh') && m('them_dia_chi').cua === 'POST /toi/dia-chi' && m('sua_dia_chi').cua === 'PUT /toi/dia-chi/:id' && m('xoa_dia_chi').cua === 'DELETE /toi/dia-chi/:id');
