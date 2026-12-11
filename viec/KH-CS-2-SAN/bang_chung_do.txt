@@ -1,0 +1,3 @@
+Không có bài thử mới — hai bài cũ sửa được miễn (bản gốc vẫn xanh trên code mới, trạng thái bản 1).
+SỐ CA cong_cu/thu_KHHOSO1.js: 22
+SỐ CA cong_cu/thu_KHCHUMA1.js: 22

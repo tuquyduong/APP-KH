@@ -1,6 +1,7 @@
 // Danh mục nội dung — ƯU ĐÃI, TÀI KHOẢN, HỒ SƠ, HỖ TRỢ, ĐĂNG NHẬP, MÃ THÀNH VIÊN, TRẮC NGHIỆM (KH-ND-3c). Khuôn mục và luật: src/noiDung/nd.js (CLAUDE.md §11).
 // macDinh = chữ đang chạy (chép nguyên). Demo (patch39) không có khoá data-cms cho các màn này → khoá đặt theo màn: tk. ud. hs. ht. dn. qr. nm. tn. tnl. tnk.
 // Không import tệp nào nhập src/dinhDang.js (vòng nạp — bài thử thu_KHND3a canh). Nội dung chuyên môn của Trắc nghiệm (câu hỏi, cách chấm, 9 thể, lời khuyên) là mục KHOÁ.
+import { PHIEN_BAN_CHINH_SACH } from '../../chinhSach.js'; // Email / Giới tính hiện CÙNG Chính sách bản 3 (= số 2) — lần gộp cuối chỉ đổi hằng ở chinhSach.js
 
 const chuCua = (man) => (khoa, ten, macDinh, them = {}) => ({ khoa, man, ten, loai: 'chu', macDinh, ...them });
 const doanCua = (man) => (khoa, ten, macDinh, them = {}) => ({ khoa, man, ten, loai: 'doan', macDinh, ...them });
@@ -179,7 +180,7 @@ export const TAI_KHOAN = [
   cH('hs.dc.nut', 'Hồ sơ: nút Lưu địa chỉ', 'Lưu địa chỉ'),
   cH('hs.dc.daLuu', 'Hồ sơ: báo đã lưu địa chỉ', 'Đã lưu địa chỉ'),
   // KH-HOSO-1 (hợp đồng v30): Email + Giới tính, không bắt buộc. Chỉ hiện khi công tắc BẬT — chủ quán bật sau khi Chính sách riêng tư bản 2 đã đăng.
-  { khoa: 'hien.hoso.thongTinThem', man: 'Hồ sơ', ten: 'Hiện thẻ: Thông tin thêm (Email, Giới tính) ở Hồ sơ — chỉ bật khi Chính sách riêng tư bản 2 đã đăng', loai: 'battat', macDinh: false },
+  { khoa: 'hien.hoso.thongTinThem', man: 'Hồ sơ', ten: 'Hiện thẻ: Thông tin thêm (Email, Giới tính) ở Hồ sơ — chỉ bật khi Chính sách riêng tư bản 2 đã đăng', loai: 'battat', macDinh: PHIEN_BAN_CHINH_SACH >= 2 },
   cH('hs.tt.t', 'Hồ sơ: tiêu đề thẻ Thông tin thêm', 'Thông tin thêm'),
   cH('hs.em.nhan', 'Hồ sơ: nhãn ô Email', 'Email (không bắt buộc)'),
   dH('hs.em.goiY', 'Hồ sơ: ghi chú dưới ô Email', 'Để quán gửi hoá đơn và liên hệ về đơn hàng. Để trống rồi lưu là xoá email.'),

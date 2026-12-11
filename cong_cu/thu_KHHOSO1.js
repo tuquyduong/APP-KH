@@ -27,6 +27,7 @@ const MENU = { success: true, data: [
 const GHD = { success: true, bay_gio: '2026-12-05T20:30:00', dang_mo: true, nhan_don: true, hom_nay: { mo: '08:00', dong: '22:00' }, mo_lai_luc: null, thong_bao: '', lich_tuan: [], ngay_nghi: [] };
 const KHACH = { sdt: '0909123456', ten: 'Nguyễn Linh', ngay_tao: '2026-01-01T08:00:00', xung_ho: 'chi', dia_chi: null, ngay_sinh: null, email: null, gioi_tinh: null, qr: 'QR', hang: null, so_du_vi: 0 };
 const BAT = JSON.stringify({ so_ban: 9, gia_tri: { [CONG_TAC]: true } });
+const TAT = JSON.stringify({ so_ban: 9, gia_tri: { [CONG_TAC]: false } }); // ca TẮT đặt công tắc tắt rõ ràng (mặc định bật cùng Chính sách bản 3 — KH-CS-2)
 
 (async () => {
   console.log('Phần 1 — hàm thuần + đọc nguồn + danh mục');
@@ -60,14 +61,15 @@ const BAT = JSON.stringify({ so_ban: 9, gia_tri: { [CONG_TAC]: true } });
     const theo = new Map(DM.map((m) => [m.khoa, m]));
     k('A4 `hs.ns.goiY` macDinh = câu ngày sinh mới nguyên văn (doan, sửa được ở /admin)', theo.get('hs.ns.goiY')?.macDinh === CAU_SINH && theo.get('hs.ns.goiY')?.loai === 'doan', theo.get('hs.ns.goiY')?.macDinh);
     const tat = theo.get(CONG_TAC);
-    k('A5 công tắc `hien.hoso.thongTinThem`: battat, macDinh FALSE, nhóm Hồ sơ', !!tat && tat.loai === 'battat' && tat.macDinh === false && tat.man === 'Hồ sơ', JSON.stringify(tat));
+    const BAN2 = Number((/export const PHIEN_BAN_CHINH_SACH = (\d+)/.exec(doc('src/chinhSach.js')) || [])[1]) >= 2; // KH-CS-2: bật cùng Chính sách bản 3 (đọc từ mã)
+    k('A5 công tắc `hien.hoso.thongTinThem`: battat, macDinh theo Chính sách (bản 1 → TẮT, bản 2 → BẬT), nhóm Hồ sơ', !!tat && tat.loai === 'battat' && tat.macDinh === BAN2 && tat.man === 'Hồ sơ', JSON.stringify(tat));
     const thieu = KHOA_MOI.filter((x) => theo.get(x)?.man !== 'Hồ sơ');
     k(`A5 ${KHOA_MOI.length} khoá chữ mới đều có trong danh mục nhóm Hồ sơ`, thieu.length === 0, thieu.join(','));
     const khongDung = KHOA_MOI.filter((x) => !hs.includes(`'${x}'`) && !hs.includes(`"${x}"`));
     k('A5 mọi khoá mới được HoSo.jsx đọc qua nd() / <Chu> (có data-nd, không chữ viết thẳng)', khongDung.length === 0, khongDung.join(','));
     k('A5 kiemDanhMuc(TOÀN BỘ danh mục) = 0 lỗi', ND.kiemDanhMuc(DM).length === 0, ND.kiemDanhMuc(DM).join(' | '));
     const ban = (v) => { ND.datBanNoiDung({ so_ban: 1, gia_tri: v }); return ND.ndHien(CONG_TAC); };
-    k('A5 không có bản nội dung → ndHien TẮT; bản bật công tắc → BẬT', ban({}) === false && ban({ [CONG_TAC]: true }) === true);
+    k('A5 không có bản nội dung → ndHien theo mặc định; bản bật công tắc → BẬT', ban({}) === BAN2 && ban({ [CONG_TAC]: true }) === true);
     ND.datBanNoiDung(null);
     const man = await nap('src/noiDung/manNhom.js');
     k('A5 mục mới tới được ở /admin: tuyến thongtin → nhóm "Hồ sơ" (Chữ của màn này)', (man.NHOM_THEO_TRANG.thongtin || []).includes('Hồ sơ'));
@@ -126,7 +128,7 @@ async function trinhDuyet(pw) {
     t.on('pageerror', (e) => loi.push(e.message));
     await t.clock.install({ time: new Date('2026-12-05T20:30:00+07:00') }); await t.clock.resume();
     await t.addInitScript(() => { try { sessionStorage.setItem('kh_da_xem_man_dau', '1'); } catch { /* bỏ qua */ } });
-    await t.addInitScript(([tk, nd]) => { if (!sessionStorage.getItem('da_gieo')) { sessionStorage.setItem('da_gieo', '1'); localStorage.setItem('kh_token', tk); if (nd) localStorage.setItem('kh_nd_ban', nd); } }, ['tok-A', bat ? BAT : '']);
+    await t.addInitScript(([tk, nd]) => { if (!sessionStorage.getItem('da_gieo')) { sessionStorage.setItem('da_gieo', '1'); localStorage.setItem('kh_token', tk); if (nd) localStorage.setItem('kh_nd_ban', nd); } }, ['tok-A', bat ? BAT : TAT]);
     const S = { goi: [], khach: { ...KHACH, ...pos.khach } };
     await t.route(`${URL0}/**`, async (r) => {
       const u = new URL(r.request().url()), p = u.pathname, auth = r.request().headers().authorization || '';

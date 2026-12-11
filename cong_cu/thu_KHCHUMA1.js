@@ -123,10 +123,11 @@ const MA_APP_TU_SINH = ['MANG_LOI', 'CHUA_MO', 'KHONG_BIET', 'CO_BAN_MOI_HON', '
     const sai = KHONG_LAM_O.filter((x) => { try { return typeof DD.loiTheoCode(x, 'E') !== 'string' || DD.loiTheoCode(x, 'E') !== 'E'; } catch { return true; } });
     return [sai.length === 0, sai.join(',')];
   });
+  const BAT_DK = /export const BAT_DIEU_KIEN = true/.test(docTho('src/chinhSach.js'));
   await thu('A5/K5 mọi ô trống: MỌI mã của hợp đồng — có error → nguyên error; không error → như cũ (loi.<mã> nếu có trong LOI_DU_PHONG, không thì loi.chung)', () => {
     dat0(null);
     const sai = MA_LOI.filter((c) => DD.loiTheoCode(c, 'Lời POS ' + c) !== 'Lời POS ' + c
-      || DD.loiTheoCode(c, undefined) !== (trongDuPhong(c) ? ND.nd(`loi.${c}`) : chung()));
+      || DD.loiTheoCode(c, undefined) !== (c === 'CHUA_DONG_Y' && BAT_DK ? ND.nd('loi.CHUA_DONG_Y_DK') : trongDuPhong(c) ? ND.nd(`loi.${c}`) : chung())); // KH-DKGD: bật Điều kiện → câu nói cả hai văn bản
     return [sai.length === 0, sai.slice(0, 4).join(',')];
   });
   await thu('A3 mỗi mục loiQuay.* gõ chữ vào thì loiTheoCode đúng mã đó hiện chữ ấy (không mục nào "chết")', () => {
