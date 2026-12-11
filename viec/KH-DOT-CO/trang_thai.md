@@ -79,5 +79,9 @@ VS-GV-BO-HANG-TRANG-MON, VS-GV-NHAN-ANH, VS-CHON-LAI-XOA-DONG, BV-TT-CO-KHONG-BA
 1. Mở Trà Lục Bảo (khi POS bật cỡ + đợt): thấy giá gạch + "-x%", hàng "Kích cỡ" Thường / Lớn; chọn Lớn → nút Thêm vào giỏ đổi giá; thêm cả Thường và Lớn → Giỏ có 2 dòng, dòng "(L)".
 2. Trang chủ → tab "Ưu đãi nhiều nhất": chỉ món đang có đợt / Giờ vàng, % lớn trước (đăng nhập hạng khác thì thứ tự theo % của hạng mình).
 3. Giỏ có dòng Lớn, ở POS ẩn cỡ Lớn → mở Giỏ: dòng Lớn mờ "Quán không còn bán cỡ này" + "Chọn lại cỡ" (mở Trang món, dòng cũ vẫn trong giỏ), nút Tiếp tục mờ tới khi xoá dòng đó.
-## Cổng
-(ghi sau khi chạy)
+## Cổng (soát vòng 1, gốc mới 078727b)
+- `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du`: 148 đạt · 0 hỏng.
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 078727b HEAD viec/KH-DOT-CO` (HEAD 63a43d2, node_modules thật — không symlink): ✓ CỔNG CHẠY ĐẠT — A11 / A12: 4 bài đỏ hợp lệ trên gốc,
+  không xin miễn; hai cảnh báo A16 (thu_KHMENUHL2, thu_KHTN3 dừng sớm trên gốc vì hàm cũ ném lỗi — đúng dự kiến).
+- Chưa chạy: soát độc lập vòng 2 (chat App KH).
+HEAD ĐÃ KIỂM: 63a43d2
