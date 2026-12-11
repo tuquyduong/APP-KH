@@ -19,7 +19,7 @@ src/phienTab.js
 src/luuMay.js
 cong_cu/thu_KHPHIENTAB.js
 cong_cu/thu_KHSUANHO4.js
-viec/KH-PHIEN-TAB/
+viec/KH-PHIEN-TAB/**
 
 ## Bài thử cũ sửa
 - cong_cu/thu_KHSUANHO4.js — ca C3 (hộp tin hai tab, phần Chromium) theo luật mới: tab khác đổi sang khách KHÁC → tab B TẢI LẠI thành khách mới (chuông của khách B, không còn số khách A). Phần không trình duyệt không đổi nên xanh trên gốc; bản sửa ĐỎ trên gốc trong Chromium (bằng chứng ở bang_chung_do.txt)
