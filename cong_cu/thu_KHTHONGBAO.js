@@ -135,29 +135,40 @@ const BAY = '2026-12-09 10:30:00';
     POS.hop = 200;
     return [a.trangThai === 'co' && a.ds.length === 1 && a.loi === true && b.ds.length === 1, J({ a, b })];
   });
-  // ── Bảo mật (soát độc lập vòng 1): danh sách hộp tin gắn với PHIÊN (token) — khách B không bao giờ thấy tin của khách A ──
+  // ── Bảo mật (soát độc lập vòng 1 + 2): danh sách hộp tin gắn với PHIÊN (đời phiên của api.js) — khách B không bao giờ thấy tin của khách A; gia hạn / đổi mật khẩu
+  //    (luuToken, cùng khách) KHÔNG đổi phiên ──
+  const A = await nap('src/api.js');
   const tinA = [TIN('d5', '2026-12-09T09:00:00', { nhom: 'don_hang', tieu_de: 'Đơn APP0005 của A', mo: 'don:A5' })], tinB = [TIN('d9', '2026-12-09T09:30:00', { nhom: 'don_hang', tieu_de: 'Đơn APP0009 của B', mo: 'don:A9' })];
-  await thu('S1 A tải hộp tin → (không thoát qua màn khách — vd "Để sau" về Menu) → B đăng nhập TRONG 60 giây: kho của A KHÔNG thuộc phiên B; hỏi lại /thong-bao bằng token B, chỉ thấy tin B', async () => {
-    H.quenHopTin(); khoMay.set('kh_token', 'tok-A'); POS.tin = tinA; GOI.length = 0;
+  await thu('S1 A tải hộp tin → "Để sau" (xoaToken; KHÔNG qua màn khách, kể cả khi quên kho không chạy) → B đăng nhập TRONG 60 giây: kho của A KHÔNG thuộc phiên B; hỏi lại /thong-bao bằng token B, chỉ thấy tin B', async () => {
+    H.quenHopTin(); A.luuToken('tok-A'); POS.tin = tinA; GOI.length = 0;
     const a = await H.taiHopTin(true, BAY, false, 5000);
-    khoMay.set('kh_token', 'tok-B'); POS.tin = tinB;
+    A.xoaToken(); A.luuToken('tok-B'); POS.tin = tinB;
     const truocKhiHoi = H.laCuaPhien(H.khoHopTin.lay(), true);
     const b = await H.taiHopTin(true, BAY, false, 5000 + 10000);
     const g = goi(/^\/thong-bao$/);
     return [a.ds[0].tieuDe === 'Đơn APP0005 của A' && truocKhiHoi === false && g.length === 2 && g[1].auth === 'Bearer tok-B' && J(b.ds.map((x) => x.id)) === J(['d9']) && H.laCuaPhien(b, true), J({ truocKhiHoi, g: g.map((x) => x.auth), b: b.ds.map((x) => x.id) })];
   });
   await thu('S2 thoát phiên (donPhien → quenHopTin) rồi B đăng nhập: không còn tin A trong kho; lời hỏi của A về MUỘN sau khi đổi sang B → bỏ', async () => {
-    H.quenHopTin(); khoMay.set('kh_token', 'tok-A'); POS.tin = tinA;
+    H.quenHopTin(); A.luuToken('tok-A'); POS.tin = tinA;
     const pA = H.taiHopTin(true, BAY, true, 1); // chưa chờ: lời của A đang bay
-    H.quenHopTin(); const rong = H.khoHopTin.lay().ds.length === 0;
-    khoMay.set('kh_token', 'tok-B'); POS.tin = tinB;
+    A.xoaToken(); H.quenHopTin(); const rong = H.khoHopTin.lay().ds.length === 0;
+    A.luuToken('tok-B'); POS.tin = tinB;
     await pA; const sauA = H.khoHopTin.lay();
     const b = await H.taiHopTin(true, BAY, false, 2);
     return [rong && !(sauA.ds || []).some((x) => x.id === 'd5') && J(b.ds.map((x) => x.id)) === J(['d9']), J({ sauA: sauA.ds, b: b.ds })];
   });
-  k('S3 laCuaPhien: đã đăng nhập mà không có token → false; khách vãng lai chỉ nhận kho chu ""', (() => {
-    khoMay.delete('kh_token'); const x = H.laCuaPhien({ chu: '' }, true); khoMay.set('kh_token', 'tok-B');
-    return x === false && H.laCuaPhien({ chu: '' }, false) === true && H.laCuaPhien({ chu: 'tok-A' }, false) === false && H.laCuaPhien({ chu: 'tok-A' }, true) === false;
+  await thu('S5 (soát vòng 2) tự gia hạn / đổi mật khẩu — luuToken token MỚI của CÙNG khách: kho VẪN thuộc phiên (chuông không mất), không hỏi lại trong 60 giây, tin giữ nguyên', async () => {
+    H.quenHopTin(); A.luuToken('tok-A'); POS.tin = tinA; GOI.length = 0;
+    const a = await H.taiHopTin(true, BAY, false, 7000);
+    A.luuToken('tok-A-gia-han');
+    const van = H.laCuaPhien(H.khoHopTin.lay(), true);
+    const b = await H.taiHopTin(true, BAY, false, 7000 + 5000);
+    return [a.ds.length === 1 && van && J(b.ds.map((x) => x.id)) === J(['d5']) && goi(/^\/thong-bao$/).length === 1, J({ van, n: goi(/^\/thong-bao$/).length })];
+  });
+  k('S3 laCuaPhien: đã đăng nhập mà không có token → false; khách vãng lai chỉ nhận kho chu ""; phiên = "dn:<đời phiên của api.js>"', (() => {
+    A.xoaToken(); const x = H.laCuaPhien({ chu: '' }, true) || H.laCuaPhien({ chu: H.phienHopTin(true) }, true); A.luuToken('tok-B');
+    return x === false && H.laCuaPhien({ chu: '' }, false) === true && H.laCuaPhien({ chu: 'tok-A' }, false) === false && H.laCuaPhien({ chu: 'tok-A' }, true) === false
+      && H.phienHopTin(true) === `dn:${A.docDoiPhien()}` && H.phienHopTin(false) === '';
   })());
   POS.tin = [TIN('9', '2026-12-08T09:00:00')];
   await thu('A4 chamMotTin: lần ĐẦU → POST /thong-bao/12/cham { nen_tang, tu: "hop" } KHÔNG token; lần hai → không gọi; ghi "đã đọc"', async () => {
@@ -279,8 +290,8 @@ const BAY = '2026-12-09 10:30:00';
     'tin.nhom.tin_quan', 'tin.rong', 'tin.hetHan', 'tin.chuaDoc', 'tin.khach', 'tin.khach.nut', 'tin.loi', 'tin.thuLai', 'tin.monHet', 'tin.gvHet', 'tin.pos', 'ip.hop.uu'];
   k('A6 danh mục: đủ mục mới (sửa được ở /admin; tin.pos khoá 🔒 POS); kiemDanhMuc sạch', MOI.every((x) => DM[x]) && DM['tin.pos'].khoaBoi === 'pos' && ND.kiemDanhMuc(IDX.DANH_MUC).length === 0,
     MOI.filter((x) => !DM[x]).join(',') + ' ' + ND.kiemDanhMuc(IDX.DANH_MUC).slice(0, 2).join(' | '));
-  k('A1 câu xin phép có chữ "ưu đãi, món mới" (Apple 4.5.4): dưới công tắc + ô ở hộp xin quyền; tên hai công tắc: "Thông báo đơn hàng" (chủ quán 11.12 15:53) · "Ưu đãi & tin mới" (QĐ 08.12)',
-    /ưu đãi, món mới/.test(DM['tb.tk.uu.loiIch'].macDinh) && /ưu đãi, món mới/.test(DM['ip.hop.uu'].macDinh) && DM['tb.tk.ten'].macDinh === 'Thông báo đơn hàng' && DM['tb.tk.uu.ten'].macDinh === 'Ưu đãi & tin mới');
+  k('A1 câu xin phép nói rõ tin khuyến mãi (Apple 4.5.4), KHÔNG nêu số tin / ngày: dưới công tắc = câu chủ quán chốt 11.12 + ô ở hộp xin quyền; tên hai công tắc: "Thông báo đơn hàng" (chủ quán 11.12 15:53) · "Ưu đãi & tin mới" (QĐ 08.12)',
+    DM['tb.tk.uu.loiIch'].macDinh === 'Bật để không bỏ lỡ khuyến mãi và quà tặng bất ngờ từ quán' && /khuyến mãi/.test(DM['ip.hop.uu'].macDinh) && ![DM['tb.tk.uu.loiIch'], DM['ip.hop.uu']].some((m) => /\d+ tin|tin mỗi ngày|tin \/ ngày/.test(m.macDinh)) && DM['tb.tk.ten'].macDinh === 'Thông báo đơn hàng' && DM['tb.tk.uu.ten'].macDinh === 'Ưu đãi & tin mới');
   k('A6 tới được ở /admin: nhóm "Hộp tin" ở tuyến trangchu + thongbao (Chữ của màn này); Tìm chữ "hop tin" ra tin.tieuDe',
     MN.nhomCuaTrang('trangchu').includes('Hộp tin') && MN.nhomCuaTrang('thongbao').includes('Hộp tin') && MN.timChu(IDX.DANH_MUC, 'hop tin', (m) => m.macDinh).some((m) => m.khoa === 'tin.tieuDe'));
   k('A3 đường dẫn thật /thongbao (ai cũng xem, cha /trangchu), có trong "Đi tới màn"', (() => { const r = DD.docDuongDan('/thongbao'); return r.trang === 'thongbao' && !r.canDN && r.cha === '/trangchu' && DD.DS_MAN.some((e) => e.trang === 'thongbao'); })());
@@ -397,9 +408,9 @@ async function trinhDuyet(pw) {
       await t3.locator('#hoptin .tin-o', { hasText: 'APP0005' }).click(); await t3.waitForURL(/\/don\/A5/); await cho(300);
       k(`B7 [${rong}] chạm tin đơn "d5" → Theo dõi đơn A5; KHÔNG gọi /cham`, pos.cham.length === n0);
       await t3.goto(URL0 + '/taikhoan'); await t3.locator('#account .tb-dong-uu').waitFor();
-      k(`B8 [${rong}] Tài khoản (quán bật): hai dòng "Thông báo đơn hàng" + "Ưu đãi & tin mới" (data-nd), câu "ưu đãi, món mới", công tắc TẮT, chưa POST gì`,
+      k(`B8 [${rong}] Tài khoản (quán bật): hai dòng "Thông báo đơn hàng" + "Ưu đãi & tin mới" (data-nd), câu xin phép "khuyến mãi và quà tặng", công tắc TẮT, chưa POST gì`,
         /Thông báo đơn hàng/.test(await t3.locator('#account .tb-dong').innerText()) && /Ưu đãi & tin mới/.test(await t3.locator('#account .tb-dong-uu').innerText())
-        && /ưu đãi, món mới/.test(await t3.locator('#account .tb-dong-uu [data-nd="tb.tk.uu.loiIch"]').innerText())
+        && /khuyến mãi và quà tặng/.test(await t3.locator('#account .tb-dong-uu [data-nd="tb.tk.uu.loiIch"]').innerText())
         && (await t3.locator('#account .tb-dong-uu .switch').getAttribute('aria-checked')) === 'false' && pos.thietBi.length === 0);
       if (luuAnh) { await t3.locator('#account .tb-dong-uu').scrollIntoViewIfNeeded(); await t3.screenshot({ path: path.join(luuAnh, `tai_khoan_hai_cong_tac_${rong}.png`) }); }
       await t3.close();
@@ -423,6 +434,28 @@ async function trinhDuyet(pw) {
       k(`B9 [${rong}] A xem hộp tin → "Để sau" → B đăng nhập ngay: hộp tin CHỈ có tin của B (không "APP0005 của Linh"), có gọi /thong-bao bằng token B`,
         daHoiA && J(tieuDeB) === J(['Đơn APP0009 của Nam']) && tokB.length >= 1, J({ daHoiA, tieuDeB, tokB: tokB.length }));
       await t4.close();
+      // B10 (soát vòng 2): đã đăng nhập, CHƯA có kh_gia_han → App tự gia hạn (POST /gia-han, luuToken token MỚI) trong lúc đứng yên ở Trang chủ → chuông VẪN còn, /thongbao vẫn có tin
+      pos.khach.get('0909123456').dong_y = 1; pos.token.set('tok-g', '0909123456'); pos.tinh.chamGiaHan = 2500; // gia hạn về SAU khi chuông đã hiện
+      const t5 = await ctx.newPage(); t5.setDefaultTimeout(8000); t5.on('pageerror', (e) => loi.push(e.message));
+      await t5.goto(URL0 + '/trangchu'); await t5.evaluate((v) => { localStorage.clear(); localStorage.setItem('kh_token', 'tok-g'); localStorage.setItem('kh_chu', v); localStorage.setItem('kh_qua_bao', '1'); localStorage.setItem('kh_ngay_man_dau', new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10)); }, vet);
+      const giaHan0 = pos.goi.filter((g) => g.duong === '/gia-han').length;
+      await t5.goto(URL0 + '/trangchu'); await t5.locator('#home .tin-chuong').waitFor();
+      const chuongTruoc = (await t5.evaluate(() => localStorage.getItem('kh_token'))) === 'tok-g'; // chuông hiện khi CHƯA gia hạn xong
+      await t5.waitForFunction(() => localStorage.getItem('kh_token') !== 'tok-g' && !!localStorage.getItem('kh_gia_han'), null, { timeout: 8000 });
+      await cho(1200);
+      const hoiTin = () => pos.goi.filter((g) => g.duong === '/thong-bao').length;
+      const h0 = hoiTin();
+      // vẽ lại Trang chủ sau gia hạn (sang Menu rồi về): chuông phải còn NGAY, không bỏ danh sách / hỏi lại POS (cùng khách, trong 60 giây)
+      await t5.locator('.tabbar, .mr-tren nav').getByText('Menu').filter({ visible: true }).first().click(); await t5.waitForURL(/\/menu/);
+      await t5.locator('.tabbar, .mr-tren nav').getByText('Trang chủ').filter({ visible: true }).first().click(); await t5.waitForURL(/\/trangchu/); await cho(150);
+      const conChuong = (await t5.locator('#home .tin-chuong').count()) === 1;
+      await t5.locator('#home .tin-chuong').click(); await t5.locator('#hoptin .tin-o').first().waitFor({ timeout: 4000 }).catch(() => {});
+      const tinSau = await t5.locator('#hoptin .tin-o .t').allInnerTexts();
+      const h1 = hoiTin();
+      k(`B10 [${rong}] tự gia hạn (token mới, cùng khách) khi đứng ở Trang chủ → vẽ lại Trang chủ: chuông VẪN còn ngay, /thongbao vẫn có tin của khách, KHÔNG bỏ danh sách / hỏi lại POS (cùng phiên)`,
+        chuongTruoc && pos.goi.filter((g) => g.duong === '/gia-han').length > giaHan0 && conChuong && h1 === h0 && J(tinSau) === J(['Đơn APP0005 của Linh']), J({ chuongTruoc, conChuong, tinSau, h0, h1 }));
+      pos.tinh.chamGiaHan = 0;
+      await t5.close();
     } catch (e) { k(`[${rong}] chạy hết luồng`, false, String(e && e.message).split('\n')[0]); }
     k(`[${rong}] trang không báo lỗi JS`, loi.length === 0, loi[0]);
     await ctx.close();

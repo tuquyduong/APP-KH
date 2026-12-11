@@ -16,7 +16,7 @@ export const NHOM_THEO_TRANG = {
   mon: ['Trang món', 'Menu', 'Trang chủ'],
   giohang: ['Giỏ hàng', 'Thanh toán', 'Ưu đãi', 'Quà chào mừng ở đơn'],
   thanhtoan: ['Thanh toán', 'Giỏ hàng', 'Bảng PIN', 'Quà chào mừng ở đơn'],
-  theodoi: ['Theo dõi đơn', 'Theo dõi đơn chỉ thẻ', 'Đã nạp (Theo dõi đơn chỉ nạp)', 'Đã mua thẻ quà (Theo dõi đơn chỉ thẻ quà)', 'Chào mừng hội viên', 'Bảng PIN', 'Quà chào mừng ở đơn', 'Thông báo đơn sẵn sàng'],
+  theodoi: ['Theo dõi đơn', 'Theo dõi đơn chỉ thẻ', 'Đã nạp (Theo dõi đơn chỉ nạp)', 'Đã mua thẻ quà (Theo dõi đơn chỉ thẻ quà)', 'Chào mừng hội viên', 'Bảng PIN', 'Quà chào mừng ở đơn', 'Thông báo đơn hàng'],
   uudai: ['Ưu đãi', 'Ví của tôi', 'Trang chủ', ...THE, 'Bảng Quà chào mừng'],
   hang: ['Hạng thành viên', ...THE],
   thanhtoanthe: ['Thanh toán thẻ', 'Thanh toán', 'Bảng PIN'],
@@ -29,7 +29,7 @@ export const NHOM_THEO_TRANG = {
   quatoi: ['Quà của tôi', 'Kho quà (Đổi quà bằng điểm)'],
   phieuqua: ['Phiếu quà', 'Kho quà (Đổi quà bằng điểm)'],
   vetqd: ['Về Tứ Quý Đường & chính sách', 'Chân trang'], // KH-PHAP-LY-1: trang dùng chung chữ 4 nhóm (pl.*) với chân trang
-  taikhoan: ['Tài khoản', 'Về Tứ Quý Đường & chính sách', 'Hỗ trợ', 'Cài App', 'App iPhone', 'Chính sách riêng tư', 'Xoá tài khoản', 'Thông báo đơn sẵn sàng'], // KH-TB-WEB: dòng công tắc + chữ tin mặc định
+  taikhoan: ['Tài khoản', 'Về Tứ Quý Đường & chính sách', 'Hỗ trợ', 'Cài App', 'App iPhone', 'Chính sách riêng tư', 'Xoá tài khoản', 'Thông báo đơn hàng'], // KH-TB-WEB: dòng công tắc + chữ tin mặc định
   caiapp: ['Cài App'],
   thongbao: ['Hộp tin', 'Trang chủ'], // KH-THONG-BAO: màn hộp tin 🔔
   moibanbe: ['Mời bạn bè'],

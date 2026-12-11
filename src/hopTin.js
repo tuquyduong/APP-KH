@@ -2,7 +2,7 @@
 // MỘT chỗ cho luật hộp tin: tải (chưa đăng nhập → /thong-bao/chung không token; đã đăng nhập → /thong-bao), đọc phần tử, 30 ngày / mới trước / hết hạn, "đã đọc" trên máy,
 // đếm chưa đọc, báo "đã chạm" về POS (/cham — mỗi máy một lần / tin, tin đơn `d…` không gọi). Quán tắt công tắc → 404 → `tat` (App ẩn chuông, /thongbao về Trang chủ).
 // Mở theo `mo`: src/moTin.js (thuần) + App.jsx (cần menu, Giờ vàng). Màn: src/pages/HopTin.jsx; chuông: NutChuong ở Trang chủ.
-import { layHopTin, layHopTinChung, chamTin, docToken } from './api.js';
+import { layHopTin, layHopTinChung, chamTin, docToken, docDoiPhien } from './api.js';
 import { KHOA_TIN_DA_DOC } from './luuMay.js';
 import { taoKho } from './kho.js';
 import { mocTuChuoi } from './bayGio.js';
@@ -70,14 +70,15 @@ export const soChuaDoc = (ds, daDoc, bay) => ds.filter((t) => !daDoc.has(t.id) &
 export const chuSoChuong = (n) => (n > 9 ? '9+' : n > 0 ? String(n) : '');
 
 // ── Kho dùng chung chuông ↔ màn hộp tin (CHỈ trong bộ nhớ trang): { chu, trangThai: 'chua' | 'co' | 'tat', ds, luc (ms lần lấy), loi (lần hỏi gần nhất hỏng — giữ bản đang có) }.
-// `chu` = PHIÊN của danh sách: token khách (đã đăng nhập) hoặc '' (khách vãng lai). Hộp tin của khách có tin đơn (mã đơn) → danh sách CHỈ được hiện khi `chu` = phiên đang có
-// (laCuaPhien) — khách B đăng nhập ngay sau khách A trên cùng máy không bao giờ thấy tin của A (soát độc lập vòng 1). App.jsx gọi quenHopTin ở MỌI đường thoát phiên (donPhien:
-// Đăng xuất, "Để sau", hết phiên 401). Token đổi (gia hạn) → coi là phiên mới, hỏi lại (an toàn hơn giữ).
+// `chu` = PHIÊN của danh sách: 'dn:<đời phiên>' (đã đăng nhập — docDoiPhien() của api.js: TĂNG khi xoá phiên (Đăng xuất, "Để sau", 401) hoặc đặt phiên tạm (xác minh mã),
+// KHÔNG tăng khi luuToken đổi token của CÙNG khách: tự gia hạn, đổi mật khẩu) hoặc '' (khách vãng lai). Hộp tin của khách có tin đơn (mã đơn) → danh sách CHỈ được hiện khi
+// `chu` = phiên đang có (laCuaPhien) — khách B đăng nhập ngay sau khách A trên cùng máy không bao giờ thấy tin của A (soát vòng 1); gia hạn không làm mất chuông (soát vòng 2).
+// App.jsx gọi quenHopTin ở MỌI đường thoát phiên (donPhien: Đăng xuất, "Để sau", hết phiên 401).
 const DAU = { chu: '', trangThai: 'chua', ds: [], luc: 0, loi: false };
 export const khoHopTin = taoKho(DAU);
 let dangHoi = null, hoiCho = null;
-/** Phiên hiện tại của hộp tin: token khách khi đã đăng nhập, '' khi chưa. */
-export const phienHopTin = (dangNhap) => (dangNhap ? docToken() || '' : '');
+/** Phiên hiện tại của hộp tin: 'dn:<đời phiên>' khi đã đăng nhập (có token), '' khi chưa / đã đăng nhập mà mất token. */
+export const phienHopTin = (dangNhap) => (dangNhap ? (docToken() ? `dn:${docDoiPhien()}` : '') : '');
 /** Kho `k` có phải của phiên đang có không (chuông, màn hộp tin chỉ vẽ khi true). Đã đăng nhập mà không đọc được token → false. */
 export const laCuaPhien = (k, dangNhap) => !!k && k.chu === phienHopTin(dangNhap) && (!dangNhap || !!k.chu);
 

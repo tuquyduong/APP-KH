@@ -2,7 +2,7 @@
 // HỘP TIN 🔔 (chuông Trang chủ + màn /thongbao) ở nhóm 'Hộp tin'.
 // Khuôn mục và luật: src/noiDung/nd.js (CLAUDE.md §11). Câu mời KHÔNG hứa nhắc lịch / Kế hoạch (App web chưa gửi được khi App đóng — chủ quán 06.12):
 // POS hiện chỉ gửi tin "đơn sẵn sàng"; sau này thêm loại tin thì chủ quán sửa câu ở /admin.
-const M = 'Thông báo đơn sẵn sàng';
+const M = 'Thông báo đơn hàng'; // tên nhóm ở /admin — theo tên công tắc (chủ quán 11.12 15:53; trước là "Thông báo đơn sẵn sàng")
 const chu = (khoa, ten, macDinh, them = {}) => ({ khoa, man: M, ten, loai: 'chu', macDinh, ...them });
 const hien = (khoa, ten) => ({ khoa, man: M, ten, loai: 'battat', macDinh: true });
 const H = 'Hộp tin';
@@ -10,14 +10,13 @@ const chuH = (khoa, ten, macDinh, them = {}) => ({ khoa, man: H, ten, loai: 'chu
 
 export const THONG_BAO = [
   // ── Tài khoản (chỉ hiện khi quán bật "Gửi thông báo cho khách" ở POS; App iPhone: từ khung bản 9, qua APNs) ──
-  hien('hien.tb.tk', 'Hiện khối: dòng công tắc "Đơn hàng" ở Tài khoản (chỉ khi quán bật gửi thông báo ở POS)'),
+  hien('hien.tb.tk', 'Hiện khối: dòng công tắc "Thông báo đơn hàng" ở Tài khoản (chỉ khi quán bật gửi thông báo ở POS)'),
   chu('tb.tk.ten', 'Tài khoản: tên công tắc tin đơn hàng', 'Thông báo đơn hàng'), // chủ quán chốt 11.12 15:53 (khác dòng "Đơn hàng" = lịch sử đơn)
   chu('tb.tk.loiIch', 'Tài khoản: câu dưới công tắc "Đơn hàng"', 'Đồ uống làm xong, App báo ngay — không phải chờ ở quầy'),
-  // Công tắc thứ hai (KH-THONG-BAO, QĐ 08.12 "như Shopee"): câu dưới tên LÀ câu xin phép — PHẢI giữ chữ "ưu đãi, món mới" (Apple 4.5.4; hợp đồng TẠM v48)
+  // Công tắc thứ hai (KH-THONG-BAO, QĐ 08.12 "như Shopee"): câu dưới tên LÀ câu xin phép — phải nói rõ là tin khuyến mãi (Apple 4.5.4); câu chủ quán chốt 11.12 (không nêu số tin / ngày — POS cho chỉnh 1–5) (hợp đồng TẠM v48)
   hien('hien.tb.uu', 'Hiện khối: dòng công tắc "Ưu đãi & tin mới" ở Tài khoản (chỉ khi quán bật gửi thông báo ở POS)'),
   chu('tb.tk.uu.ten', 'Tài khoản: tên công tắc tin ưu đãi', 'Ưu đãi & tin mới'),
-  chu('tb.tk.uu.loiIch', 'Tài khoản: câu xin phép dưới công tắc "Ưu đãi & tin mới" (giữ chữ "ưu đãi, món mới" — Apple bắt buộc nói rõ là tin quảng cáo)',
-    'Nhận tin ưu đãi, món mới, Giờ vàng và quà tặng của Tứ Quý Đường — tối đa 2 tin mỗi ngày. Tắt lúc nào cũng được.'),
+  chu('tb.tk.uu.loiIch', 'Tài khoản: câu xin phép dưới công tắc "Ưu đãi & tin mới" (phải nói rõ là tin khuyến mãi — Apple 4.5.4)', 'Bật để không bỏ lỡ khuyến mãi và quà tặng bất ngờ từ quán'), // chủ quán chốt 11.12
   chu('tb.tk.chan', 'Tài khoản: câu khi máy đã chặn thông báo (hướng dẫn mở lại)', 'Máy đang chặn thông báo của App: mở cài đặt trình duyệt › Thông báo, cho phép tuquyduong.com rồi bật lại ở đây'),
   chu('tb.tk.chanIos', 'Tài khoản (App iPhone): câu khi iPhone đã chặn thông báo của App', 'iPhone đang tắt thông báo của App: bấm Mở Cài đặt › Thông báo › bật Cho phép thông báo, rồi bật lại ở đây'),
   chu('tb.moCaiDat', 'Nút mở Cài đặt của App trên iPhone (khi đã từ chối quyền thông báo)', 'Mở Cài đặt'),

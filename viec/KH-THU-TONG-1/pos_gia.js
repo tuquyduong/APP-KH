@@ -5,7 +5,7 @@
 //   thongBao (KH-SUA-TONG-1: GET /thiet-bi/khoa-web trả khoá — quán bật Web Push, thẻ mời ở Theo dõi đơn hiện được; mặc định tắt → 404;
 //     KH-THONG-BAO: bật thì POST /thiet-bi trả { id: 7 } và ghi P.thietBi; DELETE trả { da_xoa: true }) ·
 //   hopTin (KH-THONG-BAO, hợp đồng TẠM THONG-BAO-KM-1 v48: GET /thong-bao (token), GET /thong-bao/chung, POST /thong-bao/:id/cham — tin ở P.tin / P.tinChung, lượt chạm ở P.cham;
-//     mặc định tắt → cả ba 404 KHONG_TIM_THAY như công tắc quán tắt) ·
+//     mặc định tắt → cả ba 404 KHONG_TIM_THAY như công tắc quán tắt) · chamGiaHan (ms trễ riêng của POST /gia-han) ·
 //   anhV43 (KH-HD-43, hẹn v43 ANH-APP-1: ảnh nhóm / ô cố định / hạng / gói / quà có ảnh thật — xem ANH_V43, có cả null và ảnh 404 — + /quan có số, địa chỉ) ·
 //   v42 (POS cũ: /menu không nhom_ds / o_co_dinh, /hang /goi-nap /qua không `anh`, GET /quan 404). Mặc định: trường v43 có, ảnh null, /quan chỉ có tên.
 // Khuôn dựng App (esbuild main.jsx + CSS gộp vào index.html) chép từ cong_cu/thu_KHADMIN1.js (trinhDuyet).
@@ -455,6 +455,7 @@ async function ganVao(ctx, pos) {
     if (p.startsWith('/api/nd/')) { const x = pos.traLoiNd(pt, p.slice(7), u.searchParams, than, req.headers().authorization || ''); return json(x.st, x.o); }
     if (p.startsWith('/api/kh/')) {
       if (pos.tinh.cham) await new Promise((x) => setTimeout(x, pos.tinh.cham));
+      if (pos.tinh.chamGiaHan && p === '/api/kh/gia-han') await new Promise((x) => setTimeout(x, pos.tinh.chamGiaHan)); // KH-THONG-BAO B10: gia hạn về SAU khi hộp tin đã tải
       const x = pos.traLoiKh(pt, p.slice(7), u.searchParams, than, req.headers().authorization || '');
       return json(x.st, x.o);
     }

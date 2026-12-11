@@ -18,7 +18,7 @@ export const IPHONE = [
   c('ip.hop.tieuDe', 'Hộp xin quyền · tiêu đề', 'Bật thông báo để nhận nhắc việc'),
   c('ip.hop.chu', 'Hộp xin quyền · lời giải thích', 'Cho phép thông báo để iPhone báo đúng giờ bạn đã đặt, kể cả khi App đang đóng. Nhắc việc chỉ lưu trên máy của bạn.'),
   c('ip.hop.deSau', 'Hộp xin quyền · nút để sau', 'Để sau'),
-  c('ip.hop.uu', 'Hộp xin quyền · ô tích nhận tin ưu đãi (không tích sẵn; giữ chữ "ưu đãi, món mới" — Apple 4.5.4)', 'Nhận cả tin ưu đãi, món mới, khuyến mãi và quà tặng của Tứ Quý Đường (tắt lúc nào cũng được ở Tài khoản)'),
+  c('ip.hop.uu', 'Hộp xin quyền · ô tích nhận tin ưu đãi (không tích sẵn; nói rõ là tin khuyến mãi — Apple 4.5.4; không nêu số tin / ngày)', 'Nhận cả tin ưu đãi, món mới, khuyến mãi và quà tặng của Tứ Quý Đường (tắt lúc nào cũng được ở Tài khoản)'),
   // ----- Mã thành viên: thẻ hội viên vào Ví Apple (KH-TB-IOS — chỉ App iPhone bản 9 trở đi, khi POS bật thẻ Ví) -----
   bat('hien.ip.vi', 'Hiện khối: nút "Thêm vào Ví Apple" ở Mã thành viên (chỉ trong App iPhone, khi quán đã bật thẻ Ví ở POS)'),
   c('ip.vi.nut', 'Mã thành viên · nút thêm thẻ hội viên vào Ví Apple', 'Thêm vào Ví Apple'),

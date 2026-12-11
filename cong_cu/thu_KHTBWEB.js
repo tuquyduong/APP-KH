@@ -301,14 +301,14 @@ const luuTb = () => { try { return JSON.parse(khoMay.get('kh_thong_bao')); } cat
   // ── A7: danh mục /admin ──
   const KHOA_MOI = { 'hien.tb.tk': 'battat', 'hien.tb.moi': 'battat', 'tb.tk.ten': 'chu', 'tb.tk.loiIch': 'chu', 'tb.tk.chan': 'chu', 'tb.tk.themApp': 'chu', 'tb.loi': 'chu',
     'tb.moi.tieuDe': 'chu', 'tb.moi.datXong': 'chu', 'tb.moi.dangLam': 'chu', 'tb.moi.bat': 'chu', 'tb.moi.deSau': 'chu', 'tb.moi.daBat': 'chu', 'tb.sw.tieuDe': 'chu', 'tb.sw.noiDung': 'chu' };
-  const thieu = Object.entries(KHOA_MOI).filter(([x, l]) => !DM[x] || DM[x].loai !== l || DM[x].man !== 'Thông báo đơn sẵn sàng').map(([x]) => x);
-  k('A7 danh mục: đủ 15 mục tb.* / hien.tb.* đúng loại, nhóm "Thông báo đơn sẵn sàng"', thieu.length === 0, thieu.join(','));
+  const thieu = Object.entries(KHOA_MOI).filter(([x, l]) => !DM[x] || DM[x].loai !== l || DM[x].man !== 'Thông báo đơn hàng').map(([x]) => x);
+  k('A7 danh mục: đủ 15 mục tb.* / hien.tb.* đúng loại, nhóm "Thông báo đơn hàng" (đổi tên nhóm theo công tắc — chủ quán 11.12 15:53, KH-THONG-BAO)', thieu.length === 0, thieu.join(','));
   k('A7 chữ mặc định theo phiếu: "Thêm App ra màn hình chính để nhận thông báo", "Bật thông báo", "Để sau", câu mời sau đặt đơn',
     !!DM['tb.tk.themApp'] && DM['tb.tk.themApp'].macDinh === 'Thêm App ra màn hình chính để nhận thông báo' && !!DM['tb.moi.bat'] && DM['tb.moi.bat'].macDinh === 'Bật thông báo'
     && !!DM['tb.moi.deSau'] && DM['tb.moi.deSau'].macDinh === 'Để sau' && !!DM['tb.moi.datXong'] && DM['tb.moi.datXong'].macDinh === 'Đồ uống làm xong, App báo ngay cho bạn — không phải đứng chờ ở quầy.');
   k('A8 câu mời KHÔNG hứa nhắc lịch / Kế hoạch (App web không gửi được khi App đóng)', Object.keys(KHOA_MOI).filter((x) => x.startsWith('tb.')).every((x) => DM[x] && !/nhắc|lịch|kế hoạch/i.test(DM[x].macDinh)));
   k('A7 kiemDanhMuc sạch', ND.kiemDanhMuc(IDX.DANH_MUC).length === 0, ND.kiemDanhMuc(IDX.DANH_MUC).slice(0, 3).join(' | '));
-  k('A7 tới được ở /admin: nhóm "Thông báo đơn sẵn sàng" gắn ở tuyến taikhoan VÀ theodoi (Chữ của màn này)', MN.nhomCuaTrang('taikhoan').includes('Thông báo đơn sẵn sàng') && MN.nhomCuaTrang('theodoi').includes('Thông báo đơn sẵn sàng'));
+  k('A7 tới được ở /admin: nhóm "Thông báo đơn hàng" gắn ở tuyến taikhoan VÀ theodoi (Chữ của màn này)', MN.nhomCuaTrang('taikhoan').includes('Thông báo đơn hàng') && MN.nhomCuaTrang('theodoi').includes('Thông báo đơn hàng'));
   k('A7 tìm được ở ô Tìm chữ: "thong bao don" ra tb.tk.ten', MN.timChu(IDX.DANH_MUC, 'thong bao don', (m) => m.macDinh).some((m) => m.khoa === 'tb.tk.ten'));
   const comp = doc('src/components/ThongBaoDon.jsx');
   const khoaComp = Object.keys(KHOA_MOI).filter((x) => !x.startsWith('tb.sw.') && !comp.includes(`'${x}'`) && !comp.includes(`"${x}"`));
