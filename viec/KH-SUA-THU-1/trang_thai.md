@@ -30,7 +30,12 @@
 2. Khách cũ có Quà chào mừng (sau 19:30 T7 khi bật bản chính sách mới): mở App → chỉ thấy màn "Cập nhật điều khoản" → Đồng ý → bảng "Bạn được tặng Quà chào mừng" mới hiện.
 3. Tài khoản › Xoá tài khoản (khách có quà): một dòng "Số dư ví: … (trong đó Quà chào mừng: …)"; không bấm xoá.
 ## Cổng
-- Sau soát vòng 2 (mốc 078727b): (ghi dưới)
+- Sau soát vòng 2 (mốc 078727b, HEAD 1d5e13e): `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du` 148 đạt · 0 hỏng · `cong.js chay` ✓ CỔNG CHẠY ĐẠT
+  (miễn A11: thu_KHIOSWEB2) · `cong.js tinh` ✓ (ghi ở commit này).
+- Lịch sử nhánh gộp lại (chưa push): PHIEU + một commit code / hồ sơ + commit ghi kiểm — để cổng tĩnh A7 xanh (vòng 1 từng sửa phiếu ngoài commit PHIEU, commit PHIEU vòng 2 lỡ
+  kèm thu_KHMUA3). Bản trước khi gộp giữ ở nhánh máy `luu/KH-SUA-THU-1-truoc-gop` (cùng nội dung code; xoá được sau khi gộp).
 - Sau soát vòng 1 + rebase lên f5970b0: `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du`: 147 đạt · 0 hỏng.
 - `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . f5970b0 HEAD viec/KH-SUA-THU-1`: ✓ CỔNG CHẠY ĐẠT (miễn A11: thu_KHIOSWEB2 — bản gốc xanh trên code PR).
 - Lần đầu (mốc 4355809): --day-du 144/0; cổng ĐẠT (miễn A11: thu_KHIOSWEB2).
+
+HEAD ĐÃ KIỂM: 1d5e13e
