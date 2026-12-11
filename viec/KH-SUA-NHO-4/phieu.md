@@ -27,3 +27,11 @@ KHÔNG đụng: src/noiDung/nd/keHoach.js, src/tiengNhac.js, src/nhacMay.js, src
 - cong_cu/thu_KHNHAC2.js — chỉ khai `charset=utf-8` cho trang `/trong` và bó `/ham.js` của bài thử (4 ca Chromium hỏng trên gốc do bài thử); phần không trình duyệt không đổi (bản gốc vẫn xanh trên code PR)
 ## Bài thử cũ đổi theo luật mới (ĐỎ trên gốc — không xin miễn)
 - thu_KHVOUCHER3: A3 — voucher POS xét không dùng được mà không `ly_do` → `xet: true` (xám như Giỏ) thay `xet: false` (đỏ).
+## Phát hiện (không làm trong việc này)
+- **Bảo mật — tab B vẫn là khách A sau khi tab A đăng xuất** (`src/api.js` `docToken`: `localStorage.getItem(KHOA_TOKEN) || tokenBoNho`): tab B từng đăng nhập giữ token
+  trong bộ nhớ trang; tab A "Đăng xuất" xoá token ở localStorage nhưng tab B vẫn đọc `tokenBoNho` → mọi màn của tab B (Tài khoản, Ví, hộp tin khi hỏi lại…) còn gọi POS bằng
+  token của A tới khi tải lại trang (POS không thu hồi token khi đăng xuất — đăng xuất chỉ ở máy). Tương tự: tab A đổi sang khách B → tab B vẫn giữ trạng thái App của A
+  (dangNhap, dữ liệu đã tải), chỉ hộp tin được quên (việc này). Đề nghị một việc riêng: App.jsx nghe `storage` (`kh_chu` đổi / mất, `kh_token` mất) → `donPhien()`
+  + bỏ `tokenBoNho` khi localStorage dùng được. Đụng phiên đăng nhập → việc bảo mật, cần duyệt kế hoạch.
+- Cùng khuôn với cờ nhãn: kho nhu cầu (`khoNhuCauDs`, `dungNhuCauTuMenu` ở src/monPos.js) chỉ được đặt khi Trang chủ / Menu vẽ → mở thẳng /tracnghiem, thẻ món ở kết quả
+  không có chip nhu cầu (ảnh `so_anh/tracnghiem_the_mon_390.png`: Trà Lục Bảo không chip "Ngủ ngon"). Sửa được cùng cách (đặt từ `dungMenu.js`), không trong phạm vi phiếu.
