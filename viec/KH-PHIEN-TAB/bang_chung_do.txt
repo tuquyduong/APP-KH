@@ -4,8 +4,9 @@ Bài mới: cong_cu/thu_KHPHIENTAB.js (phần 1 Node: api.js với kho giả đ�
 = cùng localStorage, POS giả viec/KH-THU-TONG-1/pos_gia.js ghi header Authorization của từng tab).
 
 ĐỎ trên gốc 4355809 (src của gốc, bài của nhánh):
-- KHONG_TRINH_DUYET=1: 5 đạt · 5 hỏng — N1 (tab khác xoá token → docToken vẫn "tk-cu" từ bộ nhớ trang), N3, N6 (chưa có phienTab.js), N9 (không nghe storage), N10.
-- Chromium (NODE_PATH=$(npm root -g)): 22 đạt · 15 hỏng — C1: B vẫn ở /taikhoan của Linh, sau đăng xuất B gọi GET /don, GET /menu bằng token Linh;
+- KHONG_TRINH_DUYET=1: 5 đạt · 14 hỏng (cùng 19 ca như head) — N1 (tab khác xoá token → docToken vẫn "tk-cu" từ bộ nhớ trang), N3, N6–N8 (chưa có phienTab.js),
+  N9 (không nghe storage), N10.
+- Chromium (NODE_PATH=$(npm root -g)): 22 đạt · 24 hỏng (phần trình duyệt 17 · 10) — C1: B vẫn ở /taikhoan của Linh, sau đăng xuất B gọi GET /don, GET /menu bằng token Linh;
   C1b: B vẫn gọi /danh-gia, /thiet-bi/khoa-web bằng token Linh, bấm Tài khoản vẫn vào tài khoản Linh; C5: giỏ Linh còn ở B;
   C2 / C2b: khách 2 đăng nhập ở A → B vẫn hiện Linh (và gọi POS bằng token khách 2 dưới giao diện Linh), ở Ví của Linh.
 

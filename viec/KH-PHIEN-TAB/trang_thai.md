@@ -12,7 +12,7 @@
   - `src/luuMay.js`: chỉ export `KHOA_CHU`.
   - KHÔNG đụng `src/hopTin.js`, POS, chữ cho khách.
 - Kiểm (máy làm việc, từng bài một):
-  - `thu_KHPHIENTAB` — KHONG_TRINH_DUYET=1 19/0 · Chromium 46/0. Gốc 4355809: 5/5 · Chromium 22/15 (xem bang_chung_do.txt).
+  - `thu_KHPHIENTAB` — KHONG_TRINH_DUYET=1 19/0 · Chromium 46/0. Gốc 4355809: 5/14 · Chromium 22/24 (xem bang_chung_do.txt).
   - Đột biến `dot_bien_tay.js --trinh-duyet`: 7/7 bị bắt — BV-BO-NGHE-STORAGE · BV-ROI-VE-TOKEN-BO-NHO · VS-NAP-LAI-KHI-CUNG-KHACH · VS-THOAT-KHONG-VE-TRANG-CHU ·
     BV-KHONG-DOC-LAI-GIO-KHI-TAB-KHAC-DON · VS-BO-QUA-SU-KIEN-KH-CHU · VS-KHO-CHAN-KHONG-GIU-BO-NHO.
   - Chromium bài liên quan: thu_KHLUU1 34/0 · thu_KHMAYCHUNG 15/0 · thu_KHDONGY2 98/0 · thu_KHMK1 208/0 (đăng nhập mật khẩu + token tạm).

@@ -69,8 +69,8 @@ try { PG = require(path.join(GOC, 'viec/KH-THU-TONG-1/pos_gia.js')); } catch { /
 
   const coP = !P.loiNap && typeof P.xetPhienTab === 'function';
   k('N6 có src/phienTab.js (xetPhienTab, docTokenKho)', coP && typeof P.docTokenKho === 'function', P.loiNap);
-  if (coP) {
-    const x = (o) => P.xetPhienTab(o);
+  { // chạy cả khi thiếu phienTab.js (gốc): mọi ca vẫn được đếm — số ca trên gốc = số ca ở head
+    const x = (o) => (coP ? P.xetPhienTab(o) : undefined);
     const bang = [
       [{ dangNhap: true, token: '', chu: null, chuTab: 'aa' }, 'thoat', 'đang đăng nhập, tab khác xoá token → thoat'],
       [{ dangNhap: true, token: 'tk2', chu: 'bb', chuTab: 'aa' }, 'napLai', 'đang đăng nhập, token + dấu vết khách KHÁC → napLai'],
@@ -82,7 +82,7 @@ try { PG = require(path.join(GOC, 'viec/KH-THU-TONG-1/pos_gia.js')); } catch { /
       [{ dangNhap: true, token: '', chu: null, chuTab: 'aa', doiChu: true }, 'thoat', 'đang đăng nhập, sự kiện kh_chu tới trước token → vẫn thoat'],
     ];
     for (const [vao, mong, ten] of bang) k(`N7 xetPhienTab: ${ten}`, x(vao) === mong, J({ vao, ra: x(vao) }));
-    k('N8 docTokenKho: kho chặn → "" (không ném); kho có → đúng token', P.docTokenKho('kh_token', () => khoGia('het')) === ''
+    k('N8 docTokenKho: kho chặn → "" (không ném); kho có → đúng token', coP && P.docTokenKho('kh_token', () => khoGia('het')) === ''
       && P.docTokenKho('kh_token', () => { const g = khoGia(); g.setItem('kh_token', 'tkx'); return g; }) === 'tkx');
   }
 
