@@ -1,0 +1,22 @@
+Bài thu_KHIOSGHIAM.js (MỚI) chạy trên code GỐC main a2c1cd7 (git archive a2c1cd7 + bài của nhánh + node_modules), KHONG_TRINH_DUYET=1:
+  ✗ A1 hợp đồng: mục 2c có hàm 16 luuTiengNhac → TQDKhung.luuTieng, 17 xoaTiengNhac → TQDKhung.xoaTieng … — [{},{}]
+  ✗ A1 src/iphone.js xuất luuTiengNhac, xoaTiengNhac, khungV3, daBietKhungV3, tenAmThanh, base64Cua
+  ✗ A2 (2 ca) khungV3 / daBietKhungV3 is not a function
+  ✗ A3 · A4 · A5 · A6 (2) · A7 — I.luuTiengNhac / xoaTiengNhac is not a function
+  ✗ A8 hàm 4 mở rộng: am_thanh → sound · luc có giây · lap.giay → on.second — gốc bỏ sound, đặt cả nhắc giây 61
+  ✗ B1 (2) · B3 (1) · B4 · B5 · B6 — dsNhacMay gốc không có lần lặp / am_thanh (25 nhắc thay vì 60; "…T23:59" một nhắc)
+  ✗ C1 ghiAmDuocPhep iPhone v3 + bật → [true,true,false,…]
+  ✗ C0 · C2 (2) · C3 (2) · C4 (3) · C5 · C6 — TN.tiengLamChuongMay is not a function (luồng không chạy)
+  ✗ D1 danh mục thiếu hien.ip.ghiAm / tieng.loiMay / tieng.gioiHanIp · D2 (2) · D3 (2)
+7 đạt · 33 hỏng   (xanh trên gốc: A1 ba số bằng nhau, A8 đối chứng v2, B2 đối chứng, B3 cắt giữa nhóm, D1 manNhom, D4 K10, D5 — các ca đối chứng)
+
+Sau khi vá (nhánh viec/KH-IOS-GHIAM): KHONG_TRINH_DUYET=1 40 đạt · 0 hỏng; có Chromium 60 đạt · 0 hỏng.
+
+Bài cũ sửa (miễn — ## Bài thử cũ sửa của phiếu): bản GỐC a2c1cd7 của hai bài chạy trên code mới vẫn xanh:
+  cong_cu/thu_KHIOSWEB1.js (gốc, KHONG_TRINH_DUYET=1): 47 đạt · 0 hỏng
+  cong_cu/thu_KHTBIOS.js (gốc): 49 đạt · 0 hỏng
+Thử lần gộp: đổi tạm bốn chỗ 2 → 3 → kiem_tra (K12b) 139 đạt · 0 hỏng; KHIOSWEB1 47/0, KHTBIOS 49/0, KHIOSGHIAM 40/0 (đã trả lại 2).
+
+SỐ CA cong_cu/thu_KHIOSGHIAM.js: 40
+SỐ CA cong_cu/thu_KHIOSWEB1.js: 47
+SỐ CA cong_cu/thu_KHTBIOS.js: 49
