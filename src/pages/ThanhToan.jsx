@@ -31,6 +31,7 @@ import { TheHoiVienChung } from '../components/TheHoiVien.jsx';
 import { BangTien } from './GioHang.jsx';
 import KhoiGiao, { dungGiao, layHenMoGiao, nhoCaiDat } from '../components/KhoiGiao.jsx';
 import { dinhDangKm, docCaiDat } from '../giaoHang.js';
+import { dsChuaDung } from '../voucherGio.js';
 import '../giaoDien/thanh_toan.css';
 import '../giaoDien/vi_tien.css';
 import '../giaoDien/voucher.css';
@@ -150,6 +151,7 @@ export default function ThanhToan({ gio: gioCa, the, nap, qua, ds, maGiam, vouch
   // tham số sai / hạng hoặc gói (thẻ, nạp) không còn bán: không báo giá, không đặt
   const khongBan = cheDoThe ? (!the || (Array.isArray(dsHang) && !coThe)) : cheDoNap ? (!nap || (!!dsGoi && !coThe)) : cheDoQua && (!qua || (!!dsQua && !coThe));
   const { bg, bgCu, dangTinh, loi, loiMa, datBg } = dungBaoGia(gio, tuyGui, coThe && (!giao || !!kg.than)); // giao: chỉ báo giá khi có báo phí còn hạn + đã xác nhận
+  const chuaDung = dsChuaDung(bg, tuyGui.vouchers); // khối "Voucher chưa dùng được" (KH-VC-2; v51 theo vouchers_xet — KH-VOUCHER-3)
   useEffect(() => { if (loiMa) loiGiao({ code: loiMa, message: loi }); }, [loiMa, loi]); // BAO_PHI_* ở báo giá → bỏ báo phí, mời tính lại
   const soDu = toi.dl && toi.dl.khach ? toi.dl.khach.so_du_vi : null;
   // KH-VI-2: đơn có thẻ hạng / nạp mà khách đang có Quà chào mừng → một dòng nhắc (POS chặn; App không đổi cách trả, không tính tiền).
@@ -341,8 +343,8 @@ export default function ThanhToan({ gio: gioCa, the, nap, qua, ds, maGiam, vouch
       {nhacQua && !khongBan && <Chu k="tt.qua.nhac" as="div" className="vt-luat" />}
       {/* VI-QUA-2: dòng thông tin "Trong đó trả bằng Quà chào mừng" TRONG bảng tiền, ngay DƯỚI Tổng cộng (không dấu −) — chỉ khi trả bằng tài khoản (vi / vi_qr); số lấy từ báo giá đã có, đổi cách trả không gọi lại. App không trừ, không đổi tổng. */}
       {!khongBan && !motDong && <BangTien bg={bg} loi={loi} bgCu={bgCu} dangTinh={dangTinh} tenMon={tenMon} hienQua={traBangTaiKhoan(dungVi, soDu)} phiChu={giao && kg.bp && kg.bp.km !== null ? nd('gh.tien.phi', { km: dinhDangKm(kg.bp.km) }) : ''} />}
-      {!cheDoThe && !motDong && bg && bg.voucherLoi.length > 0 && (
-        <div className="vc-chua"><Chu k="tt.vc.chua" as="div" className="vc-chua-t" />{bg.voucherLoi.map((x) => <div key={x.ma} className="vc-loi" {...ndDau('tt.vc.dong')}>{ndPhan('tt.vc.dong', { ma: x.ma, loi: <span key="loi" {...ndDau('gio.vc.loi')}>{x.error}</span> })}</div>)}</div>
+      {!cheDoThe && !motDong && chuaDung.length > 0 && ( /* v51 (KH-VOUCHER-3): có vouchers_xet → mã đã gửi mà POS xét không dùng được, MỜ + ly_do; POS cũ → voucher_loi như trước */
+        <div className="vc-chua"><Chu k="tt.vc.chua" as="div" className="vc-chua-t" />{chuaDung.map((x) => <div key={x.ma} className={x.xet ? 'vc-ly' : 'vc-loi'} {...ndDau('tt.vc.dong')}>{ndPhan('tt.vc.dong', { ma: x.ma, loi: <span key="loi" {...ndDau(x.xet ? 'gio.vc.lyDo' : 'gio.vc.loi')}>{x.loi}</span> })}</div>)}</div>
       )}
       {chan && canhBao(chan, '', khoaLoi(chan))}
       {hetMon && !monLoi && canhBao(nd('tt.hetMon', { mon: hetMon }), '', 'tt.hetMon')}

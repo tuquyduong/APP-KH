@@ -1,0 +1,6 @@
+Gốc: main e4e3c47. Bài của nhánh chép vào bản gốc (git checkout --detach e4e3c47), chạy KHONG_TRINH_DUYET=1.
+thu_KHVOUCHER3.js trên gốc: 2 đạt · 11 hỏng (chỉ A1 "POS cũ → null" và A6 hợp đồng xanh — hàm / màn chưa có) · Chromium 18 đạt · 25 hỏng
+thu_KHVOUCHER3.js trên nhánh: 13 đạt · 0 hỏng · Chromium 44 đạt · 0 hỏng
+thu_KHSUA2.js trên gốc (bản bài đã sửa): 54 đạt · 1 hỏng (B15 nguồn chưa có `khongDung`) · trên nhánh 55 đạt · 0 hỏng · Chromium 93 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHVOUCHER3.js: 13
+SỐ CA cong_cu/thu_KHSUA2.js: 55

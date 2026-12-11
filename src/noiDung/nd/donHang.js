@@ -85,6 +85,7 @@ export const DON_HANG = [
   gh('gio.ma.goiYKm', 'Giỏ hàng: gợi ý trong ô mã khuyến mãi', 'Nhập mã khuyến mãi (nếu có)'),
   khoa(GH, 'gio.vc.moTa', 'Câu voucher (giảm gì, hạn dùng) và mã voucher', 'POS › Voucher — câu do máy chủ dựng'),
   khoa(GH, 'gio.vc.loi', 'Lý do POS chưa tính voucher (chưa đủ đơn, quá số voucher…)', 'POS › Cài đặt › Voucher · lời POS trả nguyên văn'),
+  khoa(GH, 'gio.vc.lyDo', 'Lý do voucher KHÔNG dùng được trên giỏ này — voucher hiện mờ (v51: chưa đủ tối thiểu, chỉ đơn giao, tối đa N voucher, giảm 0đ…)', 'POS › Voucher — câu máy chủ dựng, App hiện nguyên'),
   khoa(TT, 'tt.so', 'Số tiền, tên món của lần đặt chưa rõ', 'POS › Đơn hàng'),
   khoa(TT, 'tt.thongBao', 'Lời POS khi đặt đơn không được (ngoài giờ, hết hàng, quá lượt…)', 'POS › Cài đặt › Giờ hoạt động · lời POS trả nguyên văn'),
 

@@ -72,7 +72,15 @@ const docGiam = (a) => (Array.isArray(a) ? a : []).filter((g) => g && so(g.so_ti
 /** Dòng trừ PHÍ GIAO (mã Ahamove của quán, voucher ship) của BÁO GIÁ: màn vẽ SAU dòng "Phí giao" (phí gốc), đúng thứ tự mảng POS; mọi dòng giảm khác vẽ trước. (Đơn đã đặt: dòng này nằm trong tờ hoá đơn POS `hoa_don[]`.) */
 export const laGiamPhiGiao = (g) => !!g && (g.loai === 'ma_ahamove' || g.loai === 'voucher_ship');
 
-/** Trả lời báo giá → { dong[] { ma, soLuong, thanhTien, topping[] }, tamTinh, giam[] { loai, soTien, ma? }, phiGiao, tong, quaDung, maGiamLoi { code, error } | null, voucherLoi[] { ma, code, error } }. Không có `tong` là số → null. */
+/**
+ * v51 (VOUCHER-3): `vouchers_xet[] { ma, dung_duoc, ly_do }` — POS xét MỌI voucher của khách theo đúng giỏ → [{ ma, dungDuoc, lyDo }] (`lyDo` = câu POS, '' khi không có).
+ * POS cũ không trả trường (không phải mảng) → null: App giữ cách cũ. Phần tử thiếu mã / `dung_duoc` không phải true/false → bỏ (không đoán).
+ */
+export const docVouchersXet = (a) => (Array.isArray(a)
+  ? a.filter((x) => x && chu(x.ma) && typeof x.dung_duoc === 'boolean').map((x) => ({ ma: chu(x.ma), dungDuoc: x.dung_duoc, lyDo: chu(x.ly_do) }))
+  : null);
+
+/** Trả lời báo giá → { dong[] { ma, soLuong, thanhTien, topping[] }, tamTinh, giam[] { loai, soTien, ma? }, phiGiao, tong, quaDung, maGiamLoi { code, error } | null, voucherLoi[] { ma, code, error }, vouchersXet[] | null }. Không có `tong` là số → null. */
 export function docBaoGia(r) {
   if (!r || !so(r.tong)) return null;
   const ml = r.ma_giam_loi;
@@ -85,6 +93,7 @@ export function docBaoGia(r) {
     quaDung: docSoQua(r.qua_chao_mung_dung_duoc),
     maGiamLoi: ml && chu(ml.error) ? { code: chu(ml.code), error: chu(ml.error) } : null,
     voucherLoi: (Array.isArray(r.voucher_loi) ? r.voucher_loi : []).filter((x) => x && chu(x.ma) && chu(x.error)).map((x) => ({ ma: chu(x.ma), code: chu(x.code), error: chu(x.error) })),
+    vouchersXet: docVouchersXet(r.vouchers_xet),
   };
 }
 

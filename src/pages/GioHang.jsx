@@ -7,7 +7,7 @@ import { bieuTuongMon, toppingCua } from '../menuLoc.js';
 import { boTopping, boToppingKhongCon, chenDong, demMon, doiSoLuong, duocThanhToan, giaHinhDung, hangTopCua, khoaDong, trangThaiDong, xoaDong } from '../gio.js';
 import { dungBaoGia } from '../dungDatDon.js';
 import { laGiamPhiGiao, tenGiam } from '../datDon.js';
-import { coMa, laShip, trangThaiVoucher } from '../voucherGio.js';
+import { coMa, laShip, trangThaiVoucher, xetVoucher } from '../voucherGio.js';
 import { dungGia } from '../heThong.js';
 import Man from '../components/Man.jsx';
 import Chu from '../components/Chu.jsx';
@@ -20,6 +20,7 @@ import { Ico, En } from '../components/BieuTuong.jsx';
 // Mã giảm: POS áp (dòng giảm loai "ma_giam") → nút "✓ Đã áp dụng" như demo; không áp → hiện `ma_giam_loi.error` dưới ô mã.
 // App KHÔNG tính tiền: giá trên dòng = giá một ly (như Menu) × số lượng, chỉ để hình dung; tạm tính / giảm / phí / tổng CHỈ từ báo giá POS.
 // Voucher (KH-VC-2, Màn 7): App gửi MỘT mảng `vouchers` (App.jsx tính bằng dsGui) — ô tích CHỈ khi POS tính; POS không tính → câu POS màu đỏ; khách bỏ tay → không tích.
+// v51 (KH-VOUCHER-3): POS trả `vouchers_xet` → voucher `dung_duoc: false` MỜ, không chạm được, `ly_do` của POS ngay dưới (thay câu đỏ / nhãn ship); POS cũ → như trên.
 
 // Một dòng giảm (tên theo `loai`, số của POS). "Mã Ahamove" gắn data-nd để sửa chữ ở /admin (KH-GIAO-2).
 function DongGiam({ g, hang }) {
@@ -120,16 +121,20 @@ function VoucherGio({ vi, bg, boTay, cham, maGiam }) {
       <div className="sec-head"><Chu k="gio.vc.tieuDe" as="h2" /><Chu k="gio.vc.phai" className="vc-dau-phai" /></div>
       {vi.map((v) => {
         const ship = laShip(v), bo = coMa(boTay, v.code), tt = trangThaiVoucher(v.code, bg, maGiam);
-        const tich = !ship && !bo && tt === 'dung';
+        const xet = xetVoucher(bg, v.code); // v51: POS xét voucher trên giỏ này (POS cũ → null, giữ cách cũ)
+        const khongDung = !!xet && xet.dungDuoc === false; // MỜ, không chạm, lý do POS ngay dưới (VOUCHER-3)
+        const tich = !ship && !bo && !khongDung && tt === 'dung';
         const theoMa = tich && coMa([maGiam], v.code); // mã đang áp bằng ô mã: gỡ ở ô mã, không chạm ở đây
-        const loi = !ship && !bo && !tich && tt.loi;
+        const loi = !ship && !bo && !tich && !khongDung && tt.loi;
+        const lyDo = khongDung && xet.lyDo;
         return (
-          <button type="button" key={v.id ?? v.code} className={`vc-chon${tich ? ' vc-co' : ''}${ship ? ' vc-tat' : ''}`} aria-pressed={tich} disabled={ship || theoMa} onClick={() => cham(v.code, tich)}>
+          <button type="button" key={v.id ?? v.code} className={`vc-chon${tich ? ' vc-co' : ''}${ship || khongDung ? ' vc-tat' : ''}`} aria-pressed={tich} disabled={ship || theoMa || khongDung} onClick={() => cham(v.code, tich)}>
             <span className="vc-o">{tich && <Ico ten="check" s={14} />}</span>
             <span className="vc-than">
               <span className="vc-t" {...ndDau(v.mo_ta || v.reward_name ? 'gio.vc.moTa' : 'ud.voucher.tenChung')}>{v.mo_ta || v.reward_name || nd('ud.voucher.tenChung')}</span>
               <span className="vc-ma" {...ndDau('gio.vc.moTa')}>{v.code}</span>
-              {ship && <span className="vc-sap" {...ndDau('gio.vc.ship')}>{nd('gio.vc.ship')}</span>}
+              {ship && !lyDo && <span className="vc-sap" {...ndDau('gio.vc.ship')}>{nd('gio.vc.ship')}</span>}
+              {lyDo && <span className="vc-ly" {...ndDau('gio.vc.lyDo')}>{lyDo}</span>}
               {loi && <span className="vc-loi" {...ndDau('gio.vc.loi')}>{loi}</span>}
             </span>
           </button>

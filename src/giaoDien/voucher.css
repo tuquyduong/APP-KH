@@ -25,6 +25,9 @@
 .vc-chon.vc-tat{opacity:.62;cursor:default}
 .vc-chon.vc-tat .vc-o{border-style:dashed}
 .vc-loi{font-size:11.5px;color:#C62828;font-weight:600;margin-top:6px;line-height:1.4;overflow-wrap:anywhere}
+/* v51 (KH-VOUCHER-3): lý do POS dưới voucher không dùng được — chữ xám (voucher đã mờ), không đỏ: đây là luật, không phải lỗi */
+.vc-ly{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:6px;line-height:1.4;overflow-wrap:anywhere}
+.vc-chua .vc-ly{margin-top:4px}
 
 .vc-chua{margin:10px 0;padding:10px 12px;border-radius:12px;background:var(--cream)}
 .vc-chua-t{font-size:12px;font-weight:600;color:var(--navy)}

@@ -38,6 +38,34 @@ export function trangThaiVoucher(ma, bg, maGiam) {
   return l ? { loi: l.error } : 'cho';
 }
 
+/**
+ * v51 (VOUCHER-3): POS xét voucher `ma` trên giỏ này → { dungDuoc, lyDo } | null. null = POS cũ (không trả `vouchers_xet`) hoặc POS không nhắc mã → App giữ cách cũ.
+ * `dungDuoc: false` → ô MỜ, không chạm được, hiện `lyDo` (câu POS) ngay dưới — App không tự dựng lý do.
+ */
+export function xetVoucher(bg, ma) {
+  if (!bg || !Array.isArray(bg.vouchersXet)) return null;
+  const x = bg.vouchersXet.find((v) => hoa(v.ma) === hoa(ma));
+  return x ? { dungDuoc: x.dungDuoc, lyDo: x.lyDo } : null;
+}
+
+/**
+ * Khối "Voucher chưa dùng được" ở Thanh toán: các mã ĐÃ GỬI (`gui`) mà POS không tính → [{ ma, loi, xet }].
+ * Có `vouchers_xet` (v51): theo đó (`loi` = `ly_do`, thiếu thì lời `voucher_loi`), `xet: true`; mã `voucher_loi` mà xét không nhắc vẫn hiện. POS cũ: nguyên `voucher_loi`.
+ */
+export function dsChuaDung(bg, gui) {
+  if (!bg) return [];
+  const loiCu = (bg.voucherLoi || []).map((x) => ({ ma: x.ma, loi: x.error, xet: false }));
+  if (!Array.isArray(bg.vouchersXet)) return loiCu;
+  const ra = [];
+  for (const ma of gui || []) {
+    const x = xetVoucher(bg, ma);
+    if (!x || x.dungDuoc || coMa(ra.map((r) => r.ma), ma)) continue;
+    const loi = x.lyDo || ((bg.voucherLoi || []).find((l) => hoa(l.ma) === hoa(ma)) || {}).error || '';
+    if (loi) ra.push({ ma, loi, xet: !!x.lyDo });
+  }
+  return [...ra, ...loiCu.filter((l) => !coMa(ra.map((r) => r.ma), l.ma) && !(xetVoucher(bg, l.ma) || {}).dungDuoc)];
+}
+
 /** Khách chạm một ô: đang tích → bỏ (vào boTay); không tích → chọn (đứng ĐẦU chonTay, ra khỏi boTay). */
 export const chamVoucher = ({ boTay, chonTay }, ma, dangTich) => (dangTich
   ? { boTay: [...boMa(boTay, ma), ma], chonTay: boMa(chonTay, ma) }
