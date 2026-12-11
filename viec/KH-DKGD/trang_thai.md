@@ -51,3 +51,4 @@ Kiểm sau sửa (nhánh rebase lên 8024cfa):
   liên kết đọc Điều kiện tại chỗ), tắt: như cũ. Ca B8 thu_KHDKGD (bật 360 / 390, tắt 390). Ảnh `so_anh/chinh-sach-dong-y-bat_{360,390}.png`.
 - Hai trạng thái công tắc (tạm sửa src/chinhSach.js, đã trả, `git diff` trống): BẬT + bản 2 → thu_KHDKGD 23/0 · Chromium 113/0; thu_KHIOSWEB2 49/0 · Chromium 337/0.
   TẮT + bản 1 → thu_KHDKGD 23/0 · Chromium 113/0; thu_KHIOSWEB2 49/0 · Chromium 337/0.
+- Cổng `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 8024cfa HEAD viec/KH-DKGD` (HEAD 66761fc): ✓ CỔNG CHẠY ĐẠT. `--day-du` 137 đạt · 0 hỏng.
