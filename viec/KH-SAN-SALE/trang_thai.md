@@ -39,3 +39,7 @@
 - `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du`: 147 đạt · 0 hỏng (sau soát vòng 1).
 - `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . f5970b0 HEAD viec/KH-SAN-SALE` (HEAD 6127a23): ✓ CỔNG CHẠY ĐẠT (không xin miễn A11); `cong.js tinh`: ✓ CỔNG TĨNH ĐẠT.
 HEAD ĐÃ KIỂM: 43d5ecd
+
+## Chat App KH so ảnh lần cuối + soát lại phần sửa vòng 1 (11.12 ~23:15) — ĐẠT
+Ảnh demo chụp lại đúng thẻ `.voucher` (đóng màn mở), đủ 360/390/430; ảnh màn Ưu đãi 390 đúng khuôn thẻ voucher của demo. Phần sửa code vòng 1 (overflow-wrap mã dài, ô mã 64,
+không kéo khách khi lời về muộn / đã sang màn khác) đọc diff 97a1772..7caa83d — đúng, gọn. Gộp.
