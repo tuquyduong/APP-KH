@@ -6,7 +6,7 @@
 .voucher .vc-than .t{line-height:1.4;overflow-wrap:anywhere}
 .vc-dong{display:flex;gap:6px;align-items:center;margin-top:7px;flex-wrap:wrap}
 .vc-chip{font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--line);color:var(--forest)}
-.vc-ma{font-size:10.5px;font-weight:700;letter-spacing:.05em;color:var(--muted);border:1px dashed var(--muted);padding:2px 7px;border-radius:6px}
+.vc-ma{font-size:10.5px;font-weight:700;letter-spacing:.05em;color:var(--muted);border:1px dashed var(--muted);padding:2px 7px;border-radius:6px;overflow-wrap:anywhere}
 .voucher .vc-nut{border:none;font-family:inherit;cursor:pointer;flex:none}
 .voucher.vc-ship{opacity:.62}
 .voucher.vc-ship .strip{background:var(--muted)}

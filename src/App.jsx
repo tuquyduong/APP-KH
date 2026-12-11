@@ -25,7 +25,7 @@ import { docHoiDongY, ngheHoiDongY, traLoiDongY } from './hoiDongY.js';
 import { guiLaiKhiMo, huyKhiDangXuat, goKhiDeSau } from './thongBaoDay.js';
 import { dichCuaMo, docTinDay, boTinKhoiTruyVan } from './moTin.js';
 import { chamMotTin, khoHopTin, quenHopTin, laCuaPhien } from './hopTin.js';
-import { taiSanSale, timMa } from './maSanSale.js';
+import { taiSanSale, timMa, CHO_MO_MS } from './maSanSale.js';
 import { docGio, ghiGio, themMon, demMon, boDongDaGui, dongTheTuDuongDan, dongNapTuDuongDan, dongQuaTuDuongDan } from './gio.js';
 import { chuanHoaMaQua } from './viTien.js';
 import { banGhiCuaDon, docGuiDo, ghiGuiDo, maDonDaTra, moTheoDoi, monDatLai, thamTaoMaMoi } from './datDon.js';
@@ -389,9 +389,12 @@ export default function App() {
   // ── Hộp tin 🔔 (KH-THONG-BAO): chạm tin (hộp tin / tin đẩy) → báo /cham một lần (hopTin.js) + mở theo `mo` (moTin.js). Món cần menu → chờ menu về rồi mới mở.
   // Món không còn trong menu → Menu + "Món này tạm hết"; Giờ vàng đã hết (POS báo không chạy) → Menu + "Giờ vàng hôm nay đã kết thúc"; `ct:` → Ưu đãi; `mo` lạ → Trang chủ.
   // `ma:<MÃ>` (v53): hỏi lại /ma-san-sale → còn mã → Ưu đãi, thẻ đó nổi; hết (hoặc 404) → "Mã đã hết" + Trang chủ; lỗi mạng → Trang chủ (như `mo` lạ); khối tắt ở /admin → Ưu đãi.
+  // Lời /ma-san-sale về muộn (quá CHO_MO_MS) hoặc khách đã sang màn khác trong lúc chờ → không kéo khách đi (soát vòng 1).
   const moMaSanSale = (ma) => {
     if (!ndHien('hien.uudai.sanSale')) { moUuDai(); return; }
+    const tu = window.location.pathname, luc = Date.now();
     taiSanSale(true).then((ds) => {
+      if (window.location.pathname !== tu || Date.now() - luc > CHO_MO_MS) return;
       const m = timMa(ds, ma);
       if (m) { datMaNoiBat(m.ma); moUuDai(); return; }
       if (ds) datThongBao(nd('tin.maHet'));

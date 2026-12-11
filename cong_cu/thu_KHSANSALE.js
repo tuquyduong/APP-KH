@@ -95,6 +95,12 @@ const MAU = [
   k('A3 App.jsx: `ma:` → hỏi lại /ma-san-sale (taiSanSale(true)); có mã → Ưu đãi + thẻ nổi; hết → tin.maHet + Trang chủ; gio_vang như cũ',
     /if \(d\.ma\) \{ moMaSanSale\(d\.ma\); return; \}/.test(app) && /taiSanSale\(true\)\.then/.test(app) && /datMaNoiBat\(m\.ma\); moUuDai\(\)/.test(app)
     && /if \(ds\) datThongBao\(nd\('tin\.maHet'\)\);\s*di\(taoDuongDan\('trangchu'\)\);/.test(app) && /if \(d\.gioVang\) \{ moGioVang\(\);/.test(app));
+  k('A3 lời /ma-san-sale về muộn (> CHO_MO_MS = 8 giây) hoặc khách đã sang màn khác → không kéo khách đi (soát vòng 1)',
+    /const tu = window\.location\.pathname, luc = Date\.now\(\);/.test(app) && /if \(window\.location\.pathname !== tu \|\| Date\.now\(\) - luc > CHO_MO_MS\) return;/.test(app)
+    && /export const CHO_MO_MS = 8000;/.test(docTho('src/maSanSale.js')));
+  k('A2 ô mã giảm ở Giỏ nhận đủ mã dài nhất (maxLength = MA_TOI_DA = 64, khớp bộ lọc mã); mã dài xuống dòng trong thẻ (.vc-ma overflow-wrap:anywhere — soát vòng 1)',
+    /maxLength=\{MA_TOI_DA\}/.test(docTho('src/pages/GioHang.jsx')) && /export const MA_TOI_DA = 64;/.test(docTho('src/maSanSale.js'))
+    && /\.vc-ma\{[^}]*overflow-wrap:anywhere/.test(docTho('src/giaoDien/voucher.css')));
   k('A2 App.jsx: "Dùng mã" → datMaGiam (ô mã giảm của giỏ, như mã khách mới) rồi Giỏ hàng; giỏ trống → ud.ss.gioRong + Menu (mã giữ)',
     /const dungMaSanSale = \(ma\) => \{ datMaGiam\(ma\); if \(gio\.length\) di\(taoDuongDan\('giohang'\)\); else \{ datThongBao\(nd\('ud\.ss\.gioRong', \{ ma \}\)\); moMenu\(\); \} \};/.test(app)
     && /dungMaSanSale=\{dungMaSanSale\}/.test(app));
@@ -152,8 +158,9 @@ async function trinhDuyet(pw, PG) {
   if (luuAnh) fs.mkdirSync(luuAnh, { recursive: true });
   const SDT = '0912000111';
   // Một máy: khách vãng lai (tok null) hoặc đã đăng nhập; giỏ gieo MỘT lần (tải lại không gieo lại).
-  async function may(ten, { rong = 390, dn = false, gio = null, sanSale = true, nd = null } = {}, chay) {
+  async function may(ten, { rong = 390, dn = false, gio = null, sanSale = true, nd = null, maDai = false } = {}, chay) {
     const pos = taoPos(); pos.tinh.sanSale = sanSale; pos.tinh.hopTin = true;
+    if (maDai) pos.maSanSale.push({ ma: 'SIEU_SALE_GIANG_SINH_' + 'X'.repeat(43), mo_ta: 'Mã dài nhất (64 ký tự)', het_han: null, con_luot: null });
     if (nd) { pos.nd.ban.push({ so_ban: 1, gia_tri: nd, ghi_chu: '', nguoi: { ten_dang_nhap: 'linh' }, luc: '2026-12-09T10:00:00' }); pos.nd.dangChay = 1; }
     const tok = dn ? pos.capToken(SDT) : '';
     const vet = dn ? (await nap('src/luuMay.js')).dauVet(SDT) : ''; // máy đã biết khách này (giỏ gieo không bị dọn như của khách khác)
@@ -178,7 +185,7 @@ async function trinhDuyet(pw, PG) {
   const toast = (t) => t.locator('.toast').innerText().catch(() => '');
   const tranNgang = (t) => t.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
 
-  for (const rong of [390, 360]) {
+  for (const rong of [390, 360, 430]) {
     await may(`vãng lai ${rong}`, { rong }, async (t, pos) => {
       await t.goto(URL0 + '/uudai'); await t.locator('#rewards .vc-ss').first().waitFor();
       const ds = await theDs(t);
@@ -201,6 +208,15 @@ async function trinhDuyet(pw, PG) {
       if (luuAnh && rong === 390) await t.screenshot({ path: path.join(luuAnh, `gio_ma_san_sale_vang_lai_${rong}.png`) });
     });
   }
+
+  await may('mã dài 360', { rong: 360, maDai: true }, async (t) => {
+    await t.goto(URL0 + '/uudai'); await t.locator('#rewards .vc-ss[data-ma^="SIEU_SALE"]').waitFor();
+    const r = await t.locator('#rewards .vc-ss[data-ma^="SIEU_SALE"]').evaluate((e) => { const a = e.getBoundingClientRect(), m = e.querySelector('.vc-ma').getBoundingClientRect(), n = e.querySelector('button.use').getBoundingClientRect();
+      return { phai: a.right, maPhai: m.right, nutPhai: n.right, rong: window.innerWidth }; });
+    k('C9 [360] mã dài nhất (64 ký tự) xuống dòng trong thẻ: mã và nút "Dùng mã" không tràn khỏi thẻ, trang không tràn ngang (soát vòng 1)',
+      r.maPhai <= r.phai && r.nutPhai <= r.phai && r.phai <= r.rong && !(await tranNgang(t)), J(r));
+    if (luuAnh) { await t.locator('#rewards .vc-ss[data-ma^="SIEU_SALE"]').evaluate((e) => e.scrollIntoView({ block: 'center' })); await cho(200); await t.screenshot({ path: path.join(luuAnh, 'uudai_ma_dai_360.png') }); }
+  });
 
   await may('đã đăng nhập, có giỏ', { dn: true, gio: '[{"ma":"TLB","so_luong":2,"ghi_chu":""}]' }, async (t, pos) => {
     await t.goto(URL0 + '/uudai'); await t.locator('#rewards .vc-ss').first().waitFor();
@@ -241,6 +257,12 @@ async function trinhDuyet(pw, PG) {
     await t.locator('.tabbar .tab', { hasText: 'Menu' }).click(); await t.waitForURL(/\/menu/);
     await t.locator('.tabbar .tab', { hasText: 'Ưu đãi' }).click(); await t.locator('#rewards .vc-ss').first().waitFor(); await cho(200);
     k('C5 rời Ưu đãi rồi vào lại bằng tab → không thẻ nào còn nổi', (await t.locator('#rewards .vc-ss.vc-noi').count()) === 0);
+    pos.tinh.chamSanSale = 2500; // lời /ma-san-sale về muộn; khách bấm sang Menu trong lúc chờ
+    await t.goto(URL0 + '/trangchu?mo=ma%3ATRA_MOI&tin=41'); await t.locator('#home .topbar').waitFor();
+    await t.locator('.tabbar .tab', { hasText: 'Menu' }).click(); await t.waitForURL(/\/menu/);
+    await cho(3500);
+    k('C8 lời /ma-san-sale về muộn khi khách đã sang Menu → khách ở yên Menu, không bị kéo sang Ưu đãi (soát vòng 1)', new URL(t.url()).pathname === '/menu', t.url());
+    pos.tinh.chamSanSale = 0;
     const n0 = goiSs(pos).length;
     pos.maSanSale = pos.maSanSale.filter((x) => x.ma !== 'TRA_MOI'); // mã hết giữa chừng
     await t.goto(URL0 + '/trangchu?mo=ma%3ATRA_MOI&tin=41'); await cho(1200);

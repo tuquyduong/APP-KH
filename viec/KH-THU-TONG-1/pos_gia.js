@@ -8,7 +8,7 @@
 //     mặc định tắt → cả ba 404 KHONG_TIM_THAY như công tắc quán tắt) · chamGiaHan (ms trễ riêng của POST /gia-han) ·
 //   anhV43 (KH-HD-43, hẹn v43 ANH-APP-1: ảnh nhóm / ô cố định / hạng / gói / quà có ảnh thật — xem ANH_V43, có cả null và ảnh 404 — + /quan có số, địa chỉ) ·
 //   banBatBuoc / cauDongY (KH-DONG-Y-2: 5 cửa trả 403 CHUA_DONG_Y khi khách chưa đồng ý bản N; POST /toi/dong-y mở lại) ·
-//   sanSale (KH-SAN-SALE, v53: GET /ma-san-sale — false → data [] (mặc định, quán chưa bật mã) · true → P.maSanSale · 404 → POS cũ) ·
+//   sanSale (KH-SAN-SALE, v53: GET /ma-san-sale — false → data [] (mặc định, quán chưa bật mã) · true → P.maSanSale · 404 → POS cũ; chamSanSale = ms trễ riêng của cửa này) ·
 //   v42 (POS cũ: /menu không nhom_ds / o_co_dinh, /hang /goi-nap /qua không `anh`, GET /quan 404). Mặc định: trường v43 có, ảnh null, /quan chỉ có tên.
 // Khuôn dựng App (esbuild main.jsx + CSS gộp vào index.html) chép từ cong_cu/thu_KHADMIN1.js (trinhDuyet).
 'use strict';
@@ -507,6 +507,7 @@ async function ganVao(ctx, pos) {
     if (p.startsWith('/api/nd/')) { const x = pos.traLoiNd(pt, p.slice(7), u.searchParams, than, req.headers().authorization || ''); return json(x.st, x.o); }
     if (p.startsWith('/api/kh/')) {
       if (pos.tinh.cham) await new Promise((x) => setTimeout(x, pos.tinh.cham));
+      if (pos.tinh.chamSanSale && p === '/api/kh/ma-san-sale') await new Promise((x) => setTimeout(x, pos.tinh.chamSanSale)); // KH-SAN-SALE: lời /ma-san-sale về muộn
       if (pos.tinh.chamGiaHan && p === '/api/kh/gia-han') await new Promise((x) => setTimeout(x, pos.tinh.chamGiaHan)); // KH-THONG-BAO B10: gia hạn về SAU khi hộp tin đã tải
       const x = pos.traLoiKh(pt, p.slice(7), u.searchParams, than, req.headers().authorization || '');
       return json(x.st, x.o);

@@ -15,6 +15,7 @@ import { nd, ndPhan, ndDau, ndHien } from '../noiDung/nd.js';
 import { AnhMon } from '../components/MonO.jsx';
 import { DongTopping } from '../components/HoaDonKhach.jsx';
 import { Ico, En } from '../components/BieuTuong.jsx';
+import { MA_TOI_DA } from '../maSanSale.js'; // ô mã giảm nhận đủ mã dài nhất (mã săn sale ≤ 64 — KH-SAN-SALE soát vòng 1)
 
 // Giỏ hàng theo demo (cart). Khách chưa đăng nhập vẫn thêm / xem giỏ; "Tiếp tục" → Thanh toán (cần đăng nhập, App tự đưa qua /dangnhap?tiep=).
 // Mã giảm: POS áp (dòng giảm loai "ma_giam") → nút "✓ Đã áp dụng" như demo; không áp → hiện `ma_giam_loi.error` dưới ô mã.
@@ -184,7 +185,7 @@ export default function GioHang({ gio, ds, doi, dangNhap, maGiam, datMaGiam, tie
           {dangNhap && <VoucherGio vi={vi} bg={bgVc} boTay={boTay} cham={chamVc} maGiam={maGiam} />}
           <div className="sec-head vc-dau-ma"><Chu k="gio.ma.tieuDe" as="h2" /><Chu k="gio.ma.mot" className="vc-dau-phai" /></div>
           <div className="promo-box">
-            <input placeholder={nd('gio.ma.goiYKm')} aria-label={nd('gio.ma.aria')} {...ndDau('gio.ma.goiYKm')} maxLength={30} value={o} onChange={(e) => datO(e.target.value)} />
+            <input placeholder={nd('gio.ma.goiYKm')} aria-label={nd('gio.ma.aria')} {...ndDau('gio.ma.goiYKm')} maxLength={MA_TOI_DA} value={o} onChange={(e) => datO(e.target.value)} />
             <button type="button" onClick={() => datMaGiam(o.trim())} {...ndDau(daApMa ? 'gio.ma.daAp' : 'gio.ma.ap')}>{nd(daApMa ? 'gio.ma.daAp' : 'gio.ma.ap')}</button>
           </div>
           {bg && bg.maGiamLoi && <div className="nt-state" role="alert"><Ico ten="warning" s={16} /><div {...ndDau('gio.maLoi')}>{bg.maGiamLoi.error}</div></div>}

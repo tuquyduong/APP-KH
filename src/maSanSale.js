@@ -6,8 +6,10 @@ import { layMaSanSale } from './api.js';
 import { taoKho } from './kho.js';
 import { dinhDangNgay } from './dinhDang.js';
 
-const MA = /^[A-Za-z0-9_-]{1,64}$/; // hợp đồng: IN HOA, chỉ A–Z 0–9 _ - (≤ 64 = mã trong `mo`, src/moTin.js)
+const MA = /^[A-Za-z0-9_-]{1,64}$/; // hợp đồng: IN HOA, chỉ A–Z 0–9 _ - (≤ 64 = MA_TOI_DA)
 const NGAY = /^\d{4}-\d{2}-\d{2}$/; // `het_han` = ngày cuối dùng được, giờ VN — đọc chuỗi (không dựng Date)
+export const MA_TOI_DA = 64; // độ dài mã tối đa (= mã trong `mo`, src/moTin.js) — ô mã giảm ở Giỏ nhận đủ mã săn sale dài nhất
+export const CHO_MO_MS = 8000; // chạm tin `ma:`: lời /ma-san-sale về muộn hơn ngần này thì không kéo khách đi
 export const GIU_MS = 60000; // vào lại Ưu đãi trong ngần này không hỏi lại POS (chạm tin luôn hỏi lại)
 
 /** Trả lời POS → [{ ma, moTa, hetHan ('YYYY-MM-DD' | null), conLuot (số | null) }] đúng thứ tự POS; bỏ phần tử hỏng / mã sai dạng / mã trùng. */
