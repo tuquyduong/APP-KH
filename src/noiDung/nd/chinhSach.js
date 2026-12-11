@@ -16,6 +16,10 @@ export const CHINH_SACH = [
   cC('csrt.tieuDe', 'Chính sách riêng tư: tên màn (và tiêu đề bảng nổi ở màn đăng ký, màn đồng ý)', 'Chính sách riêng tư'),
   cC('csrt.dy.chu', 'Chính sách riêng tư: câu ở cuối trang khi khách đã đăng nhập mà chưa đồng ý bản này', 'Bạn chưa đồng ý bản Chính sách này. Đọc xong, bấm Đồng ý để tiếp tục đặt món, dùng ví và tích điểm.'),
   cC('csrt.dy.nut', 'Chính sách riêng tư: nút đồng ý ở cuối trang', 'Tôi đồng ý'),
+  // KH-DKGD (cách A): khi BẬT Điều kiện GD chung — đồng ý cuối trang là đồng ý cả hai văn bản (chung số phiên bản)
+  cC('csrt.dy2.chu', 'Chính sách riêng tư (khi bật Điều kiện GD chung): câu cuối trang khi khách chưa đồng ý — {dk} là liên kết đọc Điều kiện', 'Bạn chưa đồng ý {dk} và Chính sách riêng tư hiện hành. Đọc xong, bấm Đồng ý để tiếp tục đặt món, dùng ví và tích điểm.', { bien: ['dk'] }),
+  cC('csrt.dy2.dk', 'Chính sách riêng tư (khi bật Điều kiện GD chung): liên kết đọc Điều kiện trong câu cuối trang', 'Điều kiện giao dịch chung'),
+  cC('csrt.dy2.nut', 'Chính sách riêng tư (khi bật Điều kiện GD chung): nút đồng ý cuối trang', 'Tôi đồng ý Điều kiện và Chính sách'),
   chuCua('Hỗ trợ')('csrt.dongHoTro', 'Hỗ trợ: dòng Chính sách riêng tư (cuối màn)', 'Chính sách riêng tư'), // nhóm 'Hỗ trợ' để /admin › Chữ của màn Hỗ trợ có dòng này (manNhom.js)
 
   // ── Điều kiện giao dịch chung (KH-DKGD): NỘI DUNG là tệp cố định `noiDung/coDinh/dieu_kien_v<N>.md` (như chính sách); ở đây chỉ chữ ngoài văn bản ──

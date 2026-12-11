@@ -1,11 +1,13 @@
-import { Fragment } from 'react';
-import { chinhSachHienTai, khoiChinhSach } from '../chinhSach.js';
-import { nd, ndDau } from '../noiDung/nd.js';
+import { Fragment, useState } from 'react';
+import { BAT_DIEU_KIEN, chinhSachHienTai, khoiChinhSach } from '../chinhSach.js';
+import { nd, ndDau, ndPhan } from '../noiDung/nd.js';
 import Chu from '../components/Chu.jsx';
 import { Ico } from '../components/BieuTuong.jsx';
 import { dungDongY } from '../components/ManDongY.jsx';
 import Man, { DauManCon } from '../components/Man.jsx';
 import BangNoi from '../components/BangNoi.jsx';
+import LienKetVanBan from '../components/LienKetVanBan.jsx';
+import { BangDieuKien } from './DieuKien.jsx'; // vòng nhập hai chiều với DieuKien.jsx (VanBan) — chỉ dùng lúc vẽ, ESM giữ liên kết sống
 import '../giaoDien/chinh_sach.css';
 
 // Trang Chính sách riêng tư (KH-IOS-WEB-2 A3): nội dung CỐ ĐỊNH trong mã (chinhSach.js), trình bày kiểu văn bản pháp lý bằng chữ của App.
@@ -70,12 +72,18 @@ export function VanBan({ md, neo = false }) {
 }
 
 /** Cuối trang: khách ĐÃ đăng nhập mà chưa đồng ý bản hiện tại → nút Đồng ý ngay tại đây (chủ quán 10.12). Đã đồng ý / chưa đăng nhập → không hiện. */
+// KH-DKGD (cách A, chat chính 11.12): bật BAT_DIEU_KIEN → đồng ý ở đây là đồng ý CẢ Điều kiện giao dịch chung (chung số phiên bản) nên chữ nói cả hai, có liên kết đọc Điều kiện tại chỗ; tắt → như cũ.
 function KhoiDongY() {
   const { dang, loi, dongY } = dungDongY();
+  const [docDk, datDocDk] = useState(false);
+  const nut = BAT_DIEU_KIEN ? 'csrt.dy2.nut' : 'csrt.dy.nut';
   return (
     <div className="csrt-the csrt-dy">
-      <Chu k="csrt.dy.chu" as="p" />
-      <button type="button" className="checkout-btn giua" disabled={dang} onClick={dongY} {...ndDau('csrt.dy.nut')}>{nd('csrt.dy.nut')}</button>
+      {BAT_DIEU_KIEN
+        ? <p {...ndDau('csrt.dy2.chu')}>{ndPhan('csrt.dy2.chu', { dk: <LienKetVanBan key="dk" khoa="csrt.dy2.dk" trang="dieukien" mo={() => datDocDk(true)} /> })}</p>
+        : <Chu k="csrt.dy.chu" as="p" />}
+      <button type="button" className="checkout-btn giua" disabled={dang} onClick={dongY} {...ndDau(nut)}>{nd(nut)}</button>
+      {docDk && <BangDieuKien dong={() => datDocDk(false)} />}
       {loi && <div className="nt-state dy-loi" role="alert"><Ico ten="warning" s={16} /><div {...ndDau('dy.loi')}>{loi}</div></div>}
     </div>
   );

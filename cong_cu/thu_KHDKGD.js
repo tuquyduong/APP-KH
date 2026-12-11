@@ -87,12 +87,14 @@ const chuKhoi = (x) => x.dong.map((d) => d.map((p) => p.chu).join('')).join('\n'
     && DM['tieuDe.dieukien'] && DM['tieuDe.dieukien'].macDinh === 'Điều kiện giao dịch chung', J([DM['dkgd.tieuDe'], DM['tieuDe.dieukien']]));
   const MUC_A = { 'dy.dk2.cau': 'Tôi đã đọc và đồng ý với {dk} và {cs} của Tứ Quý Đường.', 'dy.dk2.dk': 'Điều kiện giao dịch chung', 'dy.dk2.cs': 'Chính sách riêng tư',
     'dy.dk2.can': 'Cần đồng ý Điều kiện giao dịch chung và Chính sách riêng tư để tạo tài khoản.', 'dy2.tieuDe': 'Cập nhật điều khoản', 'dy2.docDk': 'Đọc Điều kiện giao dịch chung', 'dy2.docCs': 'Đọc Chính sách riêng tư' };
-  const lechA = Object.entries(MUC_A).filter(([kh, v]) => !DM[kh] || DM[kh].macDinh !== v || DM[kh].man !== 'Đồng ý chính sách');
+  const MUC_CS = { 'csrt.dy2.chu': 'Bạn chưa đồng ý {dk} và Chính sách riêng tư hiện hành. Đọc xong, bấm Đồng ý để tiếp tục đặt món, dùng ví và tích điểm.', 'csrt.dy2.dk': 'Điều kiện giao dịch chung', 'csrt.dy2.nut': 'Tôi đồng ý Điều kiện và Chính sách' };
+  const lechA = [...Object.entries(MUC_A).filter(([kh, v]) => !DM[kh] || DM[kh].macDinh !== v || DM[kh].man !== 'Đồng ý chính sách'),
+    ...Object.entries(MUC_CS).filter(([kh, v]) => !DM[kh] || DM[kh].macDinh !== v || DM[kh].man !== 'Chính sách riêng tư')];
   k('A10 cách A (chủ quán 11.12 15:53): chữ ô đồng ý + màn khách cũ khi bật là mục danh mục /admin (nhóm "Đồng ý chính sách", tới được ở màn Đăng nhập)', lechA.length === 0 && DM['dy2.p'] && /ban hành Điều kiện giao dịch chung và cập nhật Chính sách riêng tư/.test(DM['dy2.p'].macDinh), J(lechA));
   const dn = docTho('src/pages/DangNhap.jsx'), mdy = docTho('src/components/ManDongY.jsx');
-  k('A10 DangNhap.jsx + ManDongY.jsx chọn chữ theo BAT_DIEU_KIEN (tắt → khoá cũ dy.dk.* / dy.*; bật → dy.dk2.* / dy2.*), chung số phiên bản đồng ý (không biến đồng ý riêng)',
+  k('A10 DangNhap.jsx + ManDongY.jsx + ChinhSach.jsx (khối cuối trang) chọn chữ theo BAT_DIEU_KIEN (tắt → khoá cũ dy.dk.* / dy.*; bật → dy.dk2.* / dy2.*), chung số phiên bản đồng ý (không biến đồng ý riêng)',
     /BAT_DIEU_KIEN\s*(\/\*[^*]*\*\/)?\s*\?\s*<span \{\.\.\.ndDau\('dy\.dk2\.cau'\)\}/.test(dn) && /k=\{BAT_DIEU_KIEN \? 'dy\.dk2\.can' : 'dy\.dk\.can'\}/.test(dn)
-    && /k=\{BAT_DIEU_KIEN \? 'dy2\.tieuDe' : 'dy\.tieuDe'\}/.test(mdy) && /dongYChinhSach\(PHIEN_BAN_CHINH_SACH\)/.test(mdy) && !/DIEU_KIEN/.test(docTho('src/luongDangNhap.js')));
+    && /k=\{BAT_DIEU_KIEN \? 'dy2\.tieuDe' : 'dy\.tieuDe'\}/.test(mdy) && /BAT_DIEU_KIEN \? 'csrt\.dy2\.nut' : 'csrt\.dy\.nut'/.test(docTho('src/pages/ChinhSach.jsx')) && /dongYChinhSach\(PHIEN_BAN_CHINH_SACH\)/.test(mdy) && !/DIEU_KIEN/.test(docTho('src/luongDangNhap.js')));
   const MN = await nap('src/noiDung/manNhom.js');
   k('A8 /admin: tuyến "dieukien" có trong Đi tới màn (DS_MAN) và gắn nhóm "Điều kiện giao dịch chung" (Chữ của màn này)', (DD.DS_MAN || []).some((e) => e.trang === 'dieukien')
     && MN.NHOM_THEO_TRANG && J(MN.NHOM_THEO_TRANG.dieukien) === J(['Điều kiện giao dịch chung']), J(MN.NHOM_THEO_TRANG && MN.NHOM_THEO_TRANG.dieukien));
@@ -340,6 +342,34 @@ async function chayTrinhDuyet(pw, ban, { jsThat, jsTat, jsBat }) {
         } else {
           k('B7 TẮT: màn khách cũ giữ như hiện nay (tiêu đề "Chính sách riêng tư", một liên kết đọc)', tieu === 'Chính sách riêng tư' && J(doc) === J(['Đọc Chính sách riêng tư']), J([tieu, doc]));
           if (luu) await t.screenshot({ path: path.join(luu, 'dong-y-tat_390.png') });
+        }
+      });
+    }
+  }
+  // B8 — khối "Tôi đồng ý" cuối trang Chính sách (khách đăng nhập chưa đồng ý): bật → nói cả Điều kiện + Chính sách (chung số phiên bản), liên kết đọc Điều kiện; tắt → như cũ
+  for (const [bat, js] of [[true, jsBat], [false, jsTat]]) {
+    ban.js = js;
+    for (const rong of bat ? [360, 390] : [390]) {
+      await may(`B8 cuối Chính sách ${bat ? 'BẬT' : 'TẮT'} ${rong}`, { rong, dongY: 0 }, async (t) => {
+        await t.goto(URL0 + '/chinh-sach-rieng-tu'); await t.locator('#chinhsach .csrt-dy').waitFor();
+        const chu = (await t.locator('#chinhsach .csrt-dy p').innerText()).replace(/\s+/g, ' ').trim(), nut = (await t.locator('#chinhsach .csrt-dy button').innerText()).trim();
+        if (bat) {
+          k(`B8 [${rong}] BẬT: câu + nút nói cả Điều kiện giao dịch chung và Chính sách riêng tư`, chu === 'Bạn chưa đồng ý Điều kiện giao dịch chung và Chính sách riêng tư hiện hành. Đọc xong, bấm Đồng ý để tiếp tục đặt món, dùng ví và tích điểm.'
+            && nut === 'Tôi đồng ý Điều kiện và Chính sách' && (await t.locator('#chinhsach .csrt-dy a[data-nd="csrt.dy2.dk"]').count()) === 1, J([chu, nut]));
+          const d = await doDong(t, '#chinhsach .csrt-dy p');
+          const tran = await t.locator('#chinhsach .csrt-dy button').evaluate((e) => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().height > 60);
+          k(`B8 [${rong}] BẬT: câu chảy liền (không gãy giữa dòng), nút một dòng không tràn`, d.day && !tran, J([d, tran]));
+          if (luu) await t.locator('#chinhsach .csrt-dy').screenshot({ path: path.join(luu, `chinh-sach-dong-y-bat_${rong}.png`) }).catch(() => {});
+          if (rong === 390) {
+            await t.locator('#chinhsach .csrt-dy a[data-nd="csrt.dy2.dk"]').click(); await t.locator('.bang-noi .csrt-dieu').first().waitFor();
+            k('B8 BẬT: chạm "Điều kiện giao dịch chung" → bảng nổi 13 Điều, vẫn ở trang Chính sách', (await t.locator('.bang-noi .csrt-dieu').count()) === 13 && new URL(t.url()).pathname === '/chinh-sach-rieng-tu');
+            await t.locator('.bang-noi .bn-x').click(); await t.waitForTimeout(300);
+            await t.locator('#chinhsach .csrt-dy button').click(); await t.locator('#chinhsach .csrt-dy').waitFor({ state: 'detached' });
+            k('B8 BẬT: bấm nút → đồng ý (chung số phiên bản), khối biến mất', (await t.locator('#chinhsach .csrt-dy').count()) === 0);
+          }
+        } else {
+          k('B8 TẮT: khối cuối trang Chính sách giữ như cũ', chu === 'Bạn chưa đồng ý bản Chính sách này. Đọc xong, bấm Đồng ý để tiếp tục đặt món, dùng ví và tích điểm.' && nut === 'Tôi đồng ý'
+            && (await t.locator('#chinhsach .csrt-dy a').count()) === 0, J([chu, nut]));
         }
       });
     }

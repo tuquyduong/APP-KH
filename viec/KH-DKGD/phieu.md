@@ -43,7 +43,10 @@ KHÔNG làm: `PHIEN_BAN_CHINH_SACH` giữ 1; câu lưu ý "không phải là thu
 - thu_KHSUATONG3.js: K5 danh sách "Đi tới màn" thêm /dieu-kien-giao-dich (37 đường dẫn).
 - thu_KHIOSWEB2.js: đọc `PHIEN_BAN_CHINH_SACH` thật (A2, C2, C3, C5, CS-DY); A4 nguồn App.jsx chừa cả `dieukien`; C4 nguồn ManDongY `datDoc('')`; bản dựng ép `BAT_DIEU_KIEN = false`.
 ## Câu hỏi
-- Đã xong: Q1 (chọn A, làm sau công tắc), Q2 (có miễn). Nội dung cũ giữ dưới đây để tra.
+- Đã xong: Q1 (chọn A, làm sau công tắc), Q2 (có miễn), Q3 (chat chính 11.12: GIỮ nguyên văn "không ghi nợ" — văn bản chủ quán đã duyệt, không sửa),
+  Q4 (chat chính 11.12: CÓ — khi bật, khối cuối trang Chính sách dùng khoá mới `csrt.dy2.chu` "Bạn chưa đồng ý {dk} và Chính sách riêng tư hiện hành. …" ({dk} = liên kết
+  `csrt.dy2.dk` mở bảng nổi Điều kiện) + nút `csrt.dy2.nut` "Tôi đồng ý Điều kiện và Chính sách"; tắt → csrt.dy.* như cũ; trang Điều kiện KHÔNG có khối đồng ý — ca B8).
+  Nội dung cũ giữ dưới đây để tra.
 - Q3 (chỉ nêu, máy KHÔNG sửa): dieu_kien_v1.md dòng 33 (Điều 5.1) có chữ "không ghi nợ" — CLAUDE.md §5 cấm App hiện chữ "nợ". Đây là chữ chủ quán đã duyệt (bản CHỐT 12:55, nguyên văn),
   ý câu là quán KHÔNG có công nợ; máy giữ nguyên văn. Chủ quán xác nhận giữ, hoặc POS soạn bản v2 bỏ chữ đó.
 - Q4 (chỉ nêu): khi bật, khối "Bạn chưa đồng ý bản Chính sách này…" cuối trang Chính sách (csrt.dy.*) ghi đồng ý CHUNG số phiên bản → đồng ý ở đó là đồng ý cả Điều kiện, mà chữ chỉ nói Chính sách.

@@ -45,3 +45,9 @@ Kiểm sau sửa (nhánh rebase lên 8024cfa):
 - Cổng `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 8024cfa HEAD viec/KH-DKGD` (HEAD 8a39da5): ✓ CỔNG CHẠY ĐẠT. Lần chạy trước đỏ A11 vì phieu.md "## Bài thử cũ sửa" ghi cả thu_KHIOSWEB2 /
   thu_KHSUATONG3 (xin miễn thì bản gốc phải xanh trên code PR — hai bài này đổi theo luật mới nên bản gốc đỏ) → chỉ để thu_KHIOSWEB5 trong mục miễn; hai bài kia là đỏ hợp lệ trên gốc.
 - Không có A6 / A7 / A10 đỏ.
+
+## Trả lời Q3 / Q4 (chat chính 11.12)
+- Q3: giữ nguyên "không ghi nợ" (không sửa văn bản). Q4: khối "Tôi đồng ý" cuối trang Chính sách theo công tắc — bật: `csrt.dy2.chu` / `csrt.dy2.dk` / `csrt.dy2.nut` (nói cả hai văn bản,
+  liên kết đọc Điều kiện tại chỗ), tắt: như cũ. Ca B8 thu_KHDKGD (bật 360 / 390, tắt 390). Ảnh `so_anh/chinh-sach-dong-y-bat_{360,390}.png`.
+- Hai trạng thái công tắc (tạm sửa src/chinhSach.js, đã trả, `git diff` trống): BẬT + bản 2 → thu_KHDKGD 23/0 · Chromium 113/0; thu_KHIOSWEB2 49/0 · Chromium 337/0.
+  TẮT + bản 1 → thu_KHDKGD 23/0 · Chromium 113/0; thu_KHIOSWEB2 49/0 · Chromium 337/0.
