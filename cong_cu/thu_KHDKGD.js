@@ -21,8 +21,9 @@ let PG = null;
 try { PG = require(path.join(GOC, 'viec/KH-THU-TONG-1/pos_gia.js')); } catch { /* thiếu POS giả */ }
 
 const TEP_DK = 'src/noiDung/coDinh/dieu_kien_v1.md';
-// sha256 của bản CHỐT `DIEU_KIEN_GIAO_DICH_CHUNG_v4_CHOT.md` (POS, chủ quán duyệt 11.12 12:55) — tệp trong App phải TRÙNG TỪNG BYTE (không ai sửa chữ).
-const BAM_CHOT = 'f9d485391748192adcb3cc77d6ec0652d319aa9803f06b405538549e4c1a40e3';
+// sha256 của bản CHỐT `DIEU_KIEN_GIAO_DICH_CHUNG_v5_CHOT.md` (= v4 chủ quán duyệt 11.12 12:55, bỏ chữ "không ghi nợ" ở Điều 5.1 — chủ quán 11.12 18:04)
+// — tệp trong App phải TRÙNG TỪNG BYTE (không ai sửa chữ).
+const BAM_CHOT = '03253cb0dd2c5a4bc4f0931b4ccdacaf951b872de3aff6a69ae3d06a837e53b2';
 // Dòng chân trang → chữ phải có trong tên Điều nó mở (kiểm số Điều ở DIEU_CUA_DONG còn đúng với văn bản).
 const TEN_DIEU = { 'pl.cs.giao': 'Giao hàng', 'pl.cs.doiTra': 'Huỷ đơn, hoàn tiền', 'pl.cs.thanhToan': 'thanh toán', 'pl.cs.khieuNai': 'Khiếu nại' };
 const THU_TU_BAT = ['pl.cs.dkgd', 'pl.cs.giao', 'pl.cs.doiTra', 'pl.cs.thanhToan', 'pl.cs.riengTu', 'pl.cs.khieuNai'];
@@ -31,7 +32,7 @@ const chuKhoi = (x) => x.dong.map((d) => d.map((p) => p.chu).join('')).join('\n'
 (async () => {
   console.log('Phần 1 — chữ cố định, hàm thuần, nguồn');
   const md = docTho(TEP_DK);
-  k('A1 tệp Điều kiện có và TRÙNG TỪNG BYTE bản CHỐT v4 (sha256)', md && crypto.createHash('sha256').update(fs.readFileSync(path.join(GOC, TEP_DK))).digest('hex') === BAM_CHOT);
+  k('A1 tệp Điều kiện có và TRÙNG TỪNG BYTE bản CHỐT v5 (sha256) — không còn chữ "nợ" (CLAUDE.md §5; chủ quán 11.12 18:04)', md && crypto.createHash('sha256').update(fs.readFileSync(path.join(GOC, TEP_DK))).digest('hex') === BAM_CHOT && !/nợ/.test(md));
   const CS = await nap('src/chinhSach.js');
   const khoi = CS.khoiChinhSach ? CS.khoiChinhSach(md) : [];
   const h2 = khoi.filter((x) => x.loai === 'h2').map(chuKhoi);

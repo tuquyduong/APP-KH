@@ -30,7 +30,7 @@ Thông tin đăng ký hộ kinh doanh được công bố ở chân trang web tu
 4.3. Đồ uống ngon nhất khi dùng ngay. Vui lòng dùng trong ngày và bảo quản lạnh nếu chưa dùng hết; chất lượng có thể thay đổi khi để lâu hoặc bảo quản không đúng cách sau khi bạn đã nhận món.
 
 ## Điều 5. Đặt đơn và thanh toán
-5.1. Tứ Quý Đường **không bán chịu, không ghi nợ**. Mọi đơn được thanh toán đủ trước khi hoàn tất.
+5.1. Tứ Quý Đường **không bán chịu**. Mọi đơn được thanh toán đủ trước khi hoàn tất.
 5.2. Cách thanh toán: tiền mặt (tại quầy), chuyển khoản qua **mã QR do hệ thống tạo** (tại quầy và trên App), và số dư tài khoản (xem Điều 6). Nhân viên không đọc số tài khoản để bạn chuyển tay; vui lòng chỉ chuyển khoản qua mã QR của hệ thống. Tứ Quý Đường không chịu trách nhiệm với khoản tiền bạn chuyển tới tài khoản khác không phải tài khoản trong mã QR của hệ thống.
 5.3. Khi trả bằng số dư tài khoản, bạn xác nhận bằng mã PIN của tài khoản. Nếu số dư chỉ đủ một phần, hệ thống trừ số dư trước, phần còn lại bạn trả bằng tiền mặt hoặc chuyển khoản.
 5.4. Tiền mặt được làm tròn tới 1.000đ: phần lẻ từ 600đ trở lên làm tròn lên, từ 500đ trở xuống làm tròn xuống.

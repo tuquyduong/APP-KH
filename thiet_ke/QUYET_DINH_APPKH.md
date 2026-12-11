@@ -4,6 +4,9 @@
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
 ## 11.12.2026
+- **18:04 — Điều kiện giao dịch chung Điều 5.1: bỏ chữ "không ghi nợ"** (chỉ còn "không bán chịu") — App không bao giờ hiện chữ "nợ" (CLAUDE.md §5). Bản App = v4 CHỐT trừ chữ đó
+  (`DIEU_KIEN_GIAO_DICH_CHUNG_v5_CHOT.md`, Project); POS chép theo (thư TRA_LOI_APPKH_GUI_POS_11122026c). Câu dưới công tắc "Ưu đãi & tin mới": "Bật để không bỏ lỡ khuyến mãi
+  và quà tặng bất ngờ từ quán" (bỏ con số tin/ngày).
 - **15:53 — Ô đồng ý Điều kiện giao dịch chung: chọn A** (demo https://claude.ai/artifact/7dB7fgAniQYYCwEcQcBWvB): MỘT ô đồng ý ghi cả Điều kiện giao dịch chung lẫn Chính sách riêng tư
   (hai liên kết chảy liền trong câu, không xuống dòng giữa cụm — "nhìn cho chuyên nghiệp"); màn hỏi khách cũ hỏi đồng ý cả hai một lần; dùng chung số phiên bản đồng ý
   (`dong_y_phien_ban`), POS không đổi. Chữ mới chỉ hiện khi bật `BAT_DIEU_KIEN` (lần gộp cuối 19:30 T7 12.12). Làm trong KH-DKGD.

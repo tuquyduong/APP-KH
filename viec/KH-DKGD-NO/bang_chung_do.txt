@@ -1,0 +1,8 @@
+Bài thử chạy trên code GỐC (main 164cf98), KHONG_TRINH_DUYET=1:
+
+cong_cu/thu_KHDKGD.js:
+  ✗ A1 tệp Điều kiện có và TRÙNG TỪNG BYTE bản CHỐT v5 (sha256) — không còn chữ "nợ" (CLAUDE.md §5; chủ quán 11.12 18:04)
+23 đạt · 1 hỏng
+
+Sau khi vá: 24 đạt · 0 hỏng.
+SỐ CA cong_cu/thu_KHDKGD.js: 24
