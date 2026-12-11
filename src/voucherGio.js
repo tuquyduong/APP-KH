@@ -82,5 +82,6 @@ export function dsChuaDung(bg, gui, maGiam) {
 export function chamVoucher({ boTay, chonTay, coDinh = false }, ma, dangTich, dangTichDs) {
   const giu = coDinh ? { coDinh: true } : {};
   if (!dangTich) return { boTay: boMa(boTay, ma), chonTay: [ma, ...boMa(chonTay, ma)], ...giu };
-  return Array.isArray(dangTichDs) ? { boTay: [...boMa(boTay, ma), ma], chonTay: boMa(dangTichDs, ma), coDinh: true } : { boTay: [...boMa(boTay, ma), ma], chonTay: boMa(chonTay, ma), ...giu };
+  // dangTichDs (đang tích trên màn — báo giá có thể cũ) GỘP với chonTay khách đã chạm (soát vòng 2: không âm thầm bỏ voucher khách vừa chọn).
+  return Array.isArray(dangTichDs) ? { boTay: [...boMa(boTay, ma), ma], chonTay: boMa([...chonTay, ...dangTichDs.filter((x) => !chonTay.includes(x))], ma), coDinh: true } : { boTay: [...boMa(boTay, ma), ma], chonTay: boMa(chonTay, ma), ...giu };
 }

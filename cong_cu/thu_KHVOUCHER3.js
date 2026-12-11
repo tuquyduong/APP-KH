@@ -50,6 +50,9 @@ const BG = (them = {}) => ({ success: true, dong: [], tam_tinh: 70000, giam: [],
   const c1 = VG.chamVoucher ? VG.chamVoucher(VG.CHON_RONG, 'A', true, ['A', 'B']) : {};
   k('A7 chamVoucher bỏ (có danh sách đang tích) → giữ đúng các mã đang tích trừ mã bỏ, coDinh: thôi tự lấp chỗ', J(c1) === J({ boTay: ['A'], chonTay: ['B'], coDinh: true }), J(c1));
   k('A7 dsGui coDinh: chỉ gửi chonTay (C không tự lấp chỗ A); đơn giao vẫn kèm voucher ship chưa bỏ', VG.dsGui && J(VG.dsGui(VI0, c1)) === J(['B']) && J(VG.dsGui(VI0, c1, { giao: true })) === J(['B', 'S']), J(VG.dsGui && VG.dsGui(VI0, c1)));
+  const c3 = VG.chamVoucher ? VG.chamVoucher({ boTay: [], chonTay: ['X'], coDinh: false }, 'B', true, ['A', 'B', 'C']) : {};
+  k('A8 bỏ một voucher khi khách đã tự chọn X (đang mờ, chưa trong danh sách đang tích) → X vẫn giữ (gộp, không âm thầm bỏ — soát vòng 2)', J(c3.chonTay) === J(['X', 'A', 'C']) && c3.coDinh === true, J(c3));
+  k('A8 đặt đơn xong → lựa chọn voucher về như mới (đơn sau tự chọn lại — soát vòng 2)', /const xongDatDon = \(don\) => \{ datChonVc\(CHON_RONG\)/.test(docTho('src/App.jsx')));
   const c2 = VG.chamVoucher ? VG.chamVoucher(c1, 'A', false) : {};
   k('A7 chạm lại A → A đứng đầu, gửi A + B (1 chạm lấy lại)', J(VG.dsGui ? VG.dsGui(VI0, c2) : []) === J(['A', 'B']) && c2.coDinh === true, J(c2));
   k('A7 chưa bỏ lần nào → tự chọn sẵn như KH-VC-2 (gửi mọi voucher không ship, hạn sớm trước); chamVoucher không danh sách → như cũ',

@@ -24,3 +24,9 @@ Báo cáo soát (chép):
 Kiểm sau sửa: thu_KHVOUCHER3 19/0 · Chromium 61/0 · KHSUA2 55/0 · Chromium 93/0 · KHVC2 29/0 · Chromium 103/0 · KHGIAO2 Chromium 96/0 · KHMUA2 Chromium 214/0 · KHNHANH2 Chromium 72/0.
 - Sau rebase lên main 43637f0 (KH-DONG-Y-2): thu_KHVOUCHER3 19/0 · Chromium 61/0 · KHSUA2 55/0 · Chromium 93/0 · KHVC2 29/0 · Chromium 103/0; `--day-du` 140 đạt · 0 hỏng.
 - Cổng `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 43637f0 HEAD viec/KH-VOUCHER-3`: ✓ CỔNG CHẠY ĐẠT.
+
+## Soát độc lập vòng 2 (11.12): ĐẠT (cho gộp) — 2 lỗi trải nghiệm, chat chính sửa ngay trước khi gộp
+1. Đặt đơn xong, App thôi tự chọn voucher cho đơn sau (coDinh sống cả phiên) → `xongDatDon` đặt lại `datChonVc(CHON_RONG)` (ca A8).
+2. Bỏ một voucher làm mất voucher khách đã tự chọn mà đang mờ / báo giá cũ → `chamVoucher` GỘP chonTay cũ với dangTichDs (ca A8).
+Nghi ngờ (để sau): Thanh toán vẽ lời dự phòng voucher_loi bằng vc-loi (đỏ), Giỏ vc-ly (xám).
+thu_KHVOUCHER3: 21/0 (Node).

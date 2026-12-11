@@ -3,5 +3,5 @@ thu_KHVOUCHER3.js trên gốc 43637f0: 3 đạt · 16 hỏng (bản 19 ca — xa
 thu_KHVOUCHER3.js trên nhánh: 19 đạt · 0 hỏng · Chromium 61 đạt · 0 hỏng (vòng soát 1; lần đầu 13 / 44)
   Đối chứng vòng soát 1 (Chromium, gỡ riêng chỗ vá ô mã ở GioHang + dsChuaDung): 57 đạt · 4 hỏng (A3, A5, B5 ×2)
 thu_KHSUA2.js trên gốc 43637f0 (bản bài đã sửa): 54 đạt · 1 hỏng (B15 nguồn chưa có `khongDung`) · trên nhánh 55 đạt · 0 hỏng · Chromium 93 đạt · 0 hỏng
-SỐ CA cong_cu/thu_KHVOUCHER3.js: 19
+SỐ CA cong_cu/thu_KHVOUCHER3.js: 21
 SỐ CA cong_cu/thu_KHSUA2.js: 55
