@@ -78,7 +78,7 @@ export const TRANG_CHU = [
   chu('home.uuDai.so', 'Ưu đãi nhiều nhất: số món tối đa (1–20) — Trang chủ và Menu dùng chung', '5'),
   khoa('home.deal.so', 'Giá thường, giá hạng, thứ tự Ưu đãi', 'tutinh', 'App tự xếp theo giá thường và giá của hạng khách đang đăng nhập (chưa đăng nhập: hạng giá thấp nhất) — POS › Cài đặt › Hạng thành viên'),
   { khoa: 'home.fmore', man: M, ten: 'Món nổi bật: nút xem tất cả', loai: 'nut', macDinh: { chu: 'Xem tất cả', dich: 'menu' } },
-  khoa('home.mon', 'Món của tab Bán chạy · Món mới · Hot · Đặc biệt (nhãn món) — tên, giá, ảnh', 'pos', 'POS › Sản phẩm (nhãn món: khi POS có; trước đó Bán chạy theo danh sách "Bán chạy nhất" ở đây)'),
+  khoa('home.mon', 'Món của tab Bán chạy · Món mới · Hot · Đặc biệt (nhãn món) — tên, giá, ảnh', 'pos', 'POS › Cài đặt › App khách hàng › Nhãn món (tích cho món ở Kho › món)'),
   // Ẩn / hiện khối (demo SECS)
   chu('home.nhac.giaHan', 'Nhắc gia hạn thẻ (còn vài ngày)', 'Thẻ {hang} còn {so} ngày — Gia hạn ›', { bien: ['hang', 'so'] }),
   chu('home.nhac.homNay', 'Nhắc gia hạn thẻ (hết hạn hôm nay)', 'Thẻ {hang} hết hạn hôm nay — Gia hạn ›', { bien: ['hang'] }),

@@ -4,6 +4,10 @@
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
 ## 11.12.2026
+- **~19:40 — Nhãn món theo POS v52 (KH-NHAN-MON):** tab Trang chủ Bán chạy · Món mới · Hot · Đặc biệt và chip trên thẻ / Trang món lấy MỘT nguồn: `nhan[]` của
+  GET /menu (POS › Cài đặt › App khách hàng › Nhãn món). BỎ danh sách "Bán chạy nhất" tự chọn ở /admin và chữ "Mới" vẽ từ trường `moi` (thay các dòng 07.12 18:01, 11.12 12:39
+  "Bán chạy = danh sách /admin, Món mới = `moi`", và mục `mon.moi`). Chip nằm ngay trên tên món; thẻ chật thì nhãn đầu giữ đủ chữ, nhãn sau co "…". POS v52 phải chạy TRƯỚC
+  bản App này (không còn đường dự phòng).
 - **~18:50 — Ô vàng ⓘ "không phải thuốc" ở Trang món mở rộng (KH-KHONG-THUOC-2):** hiện khi món có BẤT KỲ thông tin công dụng — nhãn nhu cầu, HOẶC chip "Hợp: thể…"
   (`the_chat`), HOẶC dòng "Công dụng: …" (`cong_dung`); đặt NGAY TRƯỚC khối công dụng đầu tiên khách thấy (sau hàng nhãn / chip nếu có, không thì ngay trước dòng "Công dụng:"),
   luôn trên nút Thêm vào giỏ. Món không có cả ba → không ô. (Thay điều kiện "chỉ món có nhãn nhu cầu" của KH-KHONG-THUOC.)

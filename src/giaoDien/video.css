@@ -1,5 +1,5 @@
 /* KH-ND-2 — CHÉP từ thiet_ke/app_kh_demo.html (patch39): thẻ "Xem cách dùng app" + dòng video (.guide-card .gc-* .gd-*, dòng 1589–1602),
-   "Bán chạy nhất | Ưu đãi nhiều nhất" (.hseg .rk, dòng 1781–1791; danh sách .deal-list bỏ 11.12 — mọi tab dạng lưới, KH-MENU-HL-2), chip "Hợp: …" (.benefit-chip.tc, dòng 719–720).
+   tab Trang chủ (.hseg .rk bỏ — tab theo nhãn món POS v52, KH-NHAN-MON; danh sách .deal-list bỏ 11.12 — mọi tab dạng lưới, KH-MENU-HL-2), chip "Hợp: …" (.benefit-chip.tc, dòng 719–720).
    KH-ND-2b: lớp phủ video toàn màn + nút "Xem giới thiệu" trên ảnh món (.v-play, .vp*, demo dòng 1528–1529, 1533–1546, 1563–1566 — đổi chỗ phát tại chỗ bằng lớp phủ như demo).
    Thêm cho App: đoạn giới thiệu món (.mon-gt — POS `gioi_thieu` v42, theo .detail-desc dòng 205) và chừa vùng tai thỏ cho ✕ (--an-tren, KH-IOS-WEB-4).
    Màu chỉ lấy từ bảng demo (K9). */
