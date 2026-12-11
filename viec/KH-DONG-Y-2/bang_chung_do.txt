@@ -17,8 +17,11 @@ Soát độc lập vòng 2 (KHÔNG ĐẠT → sửa): bài thêm N9 (Node) + B11
 ĐỎ với ThanhToan.jsx của ed696d9 (bản sau vòng 1), Chromium: 78 đạt · 3 hỏng — N9; B11 cửa sổ 1 đồng ý vẫn GỬI đơn A (3 lượt POST /don) và bản ghi B của cửa sổ 2 bị
   ghi đè rồi xoá (sau: null); cửa sổ 1 không hiện luồng chặn "Bạn vừa đặt đơn … ở cửa sổ khác".
 
-XANH trên nhánh:
-- KHONG_TRINH_DUYET=1: 44 đạt · 0 hỏng
-- Chromium (NODE_PATH=$(npm root -g)): 81 đạt · 0 hỏng
+Đối chiếu hợp đồng v50 chính thức (rebase lên e4e3c47): bài thêm A13, N10–N12 (Node) + B12 đăng ký mới, B13 gửi lại đơn chưa rõ (Chromium); câu POS = lời v50.
+ĐỎ với ThanhToan.jsx trước khi sửa (64dae1a), Chromium: 90 đạt · 3 hỏng — N10; B13 "Để sau" khi gửi lại đúng đơn cũ XOÁ bản ghi "chưa rõ" (sau: null — trái Luật 4xx v50).
 
-SỐ CA cong_cu/thu_KHDONGY2.js: 44
+XANH trên nhánh:
+- KHONG_TRINH_DUYET=1: 49 đạt · 0 hỏng
+- Chromium (NODE_PATH=$(npm root -g)): 93 đạt · 0 hỏng
+
+SỐ CA cong_cu/thu_KHDONGY2.js: 49

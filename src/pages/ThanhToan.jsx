@@ -218,6 +218,8 @@ export default function ThanhToan({ gio: gioCa, the, nap, qua, ds, maGiam, vouch
       if (cu && e.code === 'QUA_NHIEU_LAN') { datMoPin(null); xuLyLoi(e); return; }
       // Cờ DAT_ONLINE tắt: chưa gửi gì tới POS nhưng bản ghi là của lần "chưa rõ" TRƯỚC → GIỮ (không coi là "chưa tạo").
       if (cu && e.code === 'CHUA_MO') { datMoPin(null); datThongBao(e.message); return; }
+      // v50 "Luật 4xx": CHUA_DONG_Y trả TRƯỚC khi xét khoa_gui → gửi lại đúng đơn cũ mà khách "Để sau" thì đơn cũ CÓ THỂ đã có → GIỮ bản ghi (đồng ý rồi gửi lại cùng khoá là nhận đúng đơn đó).
+      if (cu && e.code === 'CHUA_DONG_Y') { datMoPin(null); datThongBao(e.message); return; }
       if (MA_PIN.includes(e.code)) { if (!cu && conChuaRo(docGuiDo(), ghi.khoa_gui)) ghiGuiDo(null); throw e; } // chỉ bản ghi CỦA lần gửi này (như nhánh chung)
       // Chỉ xoá bản ghi CỦA lần gửi này (KH-DONG-Y-2: có thể đã xoá lúc chờ đồng ý, cửa sổ khác đã ghi lần gửi của nó).
       if (conChuaRo(docGuiDo(), ghi.khoa_gui)) ghiGuiDo(null);

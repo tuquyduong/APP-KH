@@ -86,6 +86,8 @@ export const CAN_TU_POS = [
   { ma: 'toi_truoc_khi_xoa', ten: 'Xem trước những thứ mất khi xoá tài khoản', cua: 'GET /toi/truoc-khi-xoa', token: true, truong: ['so_du_vi', 'qua_chao_mung', 'diem', 'voucher_chua_dung', 'the.hang_ten', 'the.het_han', 'goi_tra_truoc_con', 'don_dang_lam', 'chan', 'qua_hien_vat_cho_nhan'], khi: S, co: true, viec_pos: 'XOA-TK-1' }, // v46 XOA-TB-1: + qua_hien_vat_cho_nhan
   { ma: 'xoa_tai_khoan', ten: 'Khách tự xoá tài khoản (mật khẩu hoặc mã xác nhận)', cua: 'POST /toi/xoa-tai-khoan', token: true, truong: [], khi: S, co: true, viec_pos: 'XOA-TK-1' },
   { ma: 'dong_y', ten: 'Khách đồng ý Chính sách riêng tư (số phiên bản)', cua: 'POST /toi/dong-y', token: true, truong: [], khi: S, co: true, viec_pos: 'DONG-Y-1' },
+  // KH-DONG-Y-2 (hợp đồng v50): bắt buộc đồng ý — 403 CHUA_DONG_Y ở 6 cửa (đặt đơn, nhận điểm, nhận ưu đãi khách mới, đổi quà, nhập thẻ quà; đăng ký khách MỚI). Không cửa / trường mới.
+  { ma: 'dong_y_bat_buoc', ten: 'Bắt buộc đồng ý Chính sách: quán chặn đặt đơn / nhận điểm / đổi quà / nhập thẻ quà khi khách chưa đồng ý', cua: 'POST /don', token: true, truong: [], khi: T, co: true, viec_pos: 'DONG-Y-2' },
   { ma: 'toi_dong_y', ten: 'Số phiên bản chính sách khách đã đồng ý', cua: 'GET /toi', token: true, truong: ['khach.dong_y_phien_ban'], khi: S, co: true, moi: true, viec_pos: 'DONG-Y-1' },
   // KH-TB-WEB: máy nhận thông báo "Đơn đã sẵn sàng" (THONG-BAO-1 — hợp đồng v38). Công tắc POS tắt → cả ba 404 KHONG_TIM_THAY (App ẩn mục, /kiemkhop báo ✗ là đúng).
   { ma: 'thiet_bi_khoa_web', ten: 'Khoá Web Push của quán (quán bật gửi thông báo chưa)', cua: 'GET /thiet-bi/khoa-web', token: true, truong: ['khoa_cong_khai'], khi: S, co: true, viec_pos: 'THONG-BAO-1' },

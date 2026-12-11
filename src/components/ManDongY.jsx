@@ -33,8 +33,13 @@ export function dungDongY(khiXong) {
   return { dang, loi, dongY };
 }
 
-/** Câu POS của lỗi CHUA_DONG_Y: POS gửi lời → nguyên văn (🔒 dy.pos); không gửi → chữ dự phòng (sửa được ở loi.CHUA_DONG_Y). */
-const dauCauPos = (e) => (e && e.duLieu && typeof e.duLieu.error === 'string' && e.duLieu.error.trim() ? ndDau('dy.pos') : ndDau('loi.CHUA_DONG_Y'));
+/** Khoá danh mục của câu đang hiện — CÙNG thứ tự dinhDang.loiTheoCode: chủ quán gõ đè ở loiQuay.CHUA_DONG_Y → mục đó; POS gửi lời (v50: "Để tiếp tục, bạn cần đọc và
+ *  đồng ý Chính sách của quán") → 🔒 dy.pos; không gửi → chữ dự phòng loi.CHUA_DONG_Y (bật Điều kiện GD chung: loi.CHUA_DONG_Y_DK). */
+const dauCauPos = (e) => {
+  if (nd('loiQuay.CHUA_DONG_Y').trim()) return ndDau('loiQuay.CHUA_DONG_Y');
+  if (e && e.duLieu && typeof e.duLieu.error === 'string' && e.duLieu.error.trim()) return ndDau('dy.pos');
+  return ndDau(BAT_DIEU_KIEN ? 'loi.CHUA_DONG_Y_DK' : 'loi.CHUA_DONG_Y');
+};
 
 export default function ManDongY({ deSau, loiPos = null, khiDongY }) {
   const { dang, loi, dongY } = dungDongY(khiDongY);

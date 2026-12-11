@@ -1,10 +1,14 @@
 # KH-DONG-Y-2 — thao tác bị POS chặn vì chưa đồng ý Chính sách → màn đồng ý → tự làm lại đúng thao tác
-<!-- Chủ quán chọn A (10.12 18:52, thư THONG_BAO_POS_GUI_APPKH_11122026 dòng DONG-Y-2). Hợp đồng TẠM (POS chưa gộp 4/5 cửa; số hợp đồng chốt sau). Máy làm việc dựng sẵn 11.12 trên nhánh `viec/KH-DONG-Y-2` (gốc b5f3f22). -->
-## Hợp đồng TẠM (nguyên văn phiếu chat)
-- POS trả **403 `{ error, code: 'CHUA_DONG_Y' }`** ở 5 cửa: `POST /don`, `/nhan-diem`, `/nhan-ma-bill`, `POST /qua/:id/doi`, `/gift-card/nhap` khi khách chưa đồng ý bản Chính sách /
-  Điều kiện đang áp dụng. `error` = câu giải thích cho khách.
-- Chủ quán (A): App hiện câu POS + MỞ màn đồng ý (ManDongY); đồng ý xong App TỰ LÀM LẠI đúng thao tác đó (một lần); "Để sau" / đóng → thao tác dừng, câu lỗi như thường,
-  KHÔNG thoát phiên (khác "Để sau" lúc mở App). Quầy không đổi.
+<!-- Chủ quán chọn A (10.12 18:52, thư THONG_BAO_POS_GUI_APPKH_11122026 dòng DONG-Y-2). Dựng theo hợp đồng TẠM, đối chiếu lại với v50 chính thức (11.12 tối). Máy làm việc dựng sẵn 11.12 trên nhánh `viec/KH-DONG-Y-2` (gốc b5f3f22). -->
+## Hợp đồng — v50 chính thức (POS main 96d543b; App chép v52 ở e4e3c47 — thiet_ke/HOP_DONG_API_KH.md "Ghi chú v50")
+- 403 `CHUA_DONG_Y` khi khách chưa đồng ý đủ bản bắt buộc (Cài đặt POS `dong_y_bat_buoc` = N, mặc định 0 = TẮT) ở 6 cửa: `POST /don`, `/nhan-diem`, `/nhan-ma-bill`,
+  `/qua/:id/doi`, `/gift-card/nhap` (có token — App: màn đồng ý → `POST /toi/dong-y` → làm lại đúng thao tác) và `POST /dang-nhap/xac-minh` (chỉ khách MỚI, mã đúng, SAU `CAN_TEN`,
+  `dong_y_chinh_sach` thiếu / < N; chưa tạo khách, mã chưa dùng — gửi lại CÙNG mã kèm số ≥ N là qua).
+- Lời `error` ở mọi cửa: "Để tiếp tục, bạn cần đọc và đồng ý Chính sách của quán".
+- Trả TRƯỚC mọi kiểm khác, không ghi gì; `/don`: trả TRƯỚC khi xét `khoa_gui` (gửi lại khoá của đơn ĐÃ tạo cũng nhận 403 — ngoại lệ "Luật 4xx": có thể đã có đơn; đồng ý xong
+  gửi lại cùng khoá → nhận đúng đơn cũ) và KHÔNG tính vào trần 10 lần / 10 phút. Đổi quà: `ma_bam` chưa dùng.
+- Chủ quán (A, 10.12 18:52): App hiện câu POS + mở màn đồng ý; đồng ý xong tự làm lại đúng thao tác (một lần); "Để sau" → thao tác dừng, câu lỗi như thường, KHÔNG thoát phiên.
+  Quầy không đổi.
 
 ## Mục tiêu
 Một chỗ chung (không sửa từng màn): lệnh gọi một trong 5 cửa nhận `CHUA_DONG_Y` → mở màn đồng ý kèm câu POS → chờ khách → đồng ý thì gửi lại ĐÚNG lệnh đó MỘT lần; không đồng ý → ném lỗi gốc.
@@ -26,6 +30,12 @@ Một chỗ chung (không sửa từng màn): lệnh gọi một trong 5 cửa n
   Gửi lại đúng đơn cũ (`cu`) và 403 sau một lần chưa rõ (guiDonAnToan chỉ đưa `dongY` ở lần đầu) → GIỮ bản ghi. Lỗi 4xx chỉ xoá bản ghi CỦA chính lần gửi (`conChuaRo`).
   api.js: so cùng KHÁCH (dấu vết `kh_chu` qua `datDauKhach` — App đặt `docChu`) chứ không chỉ cùng token (gia hạn lúc khách đọc màn vẫn gửi lại); lệnh gửi TRƯỚC lúc khách vừa
   đồng ý (`baoDaDongY` / `soLanDongY` ở hoiDongY.js, gọi trong `dungDongY`) mà 403 về muộn → gửi lại thẳng, không mở màn lần hai.
+- v50 (đối chiếu hợp đồng chính thức): (a) "Gửi lại đúng đơn này" (`cu`) gặp CHUA_DONG_Y mà khách "Để sau" → GIỮ bản ghi (Luật 4xx: đơn cũ có thể đã có; trước đây nhánh lỗi chung
+  xoá bản ghi) — nhánh riêng như `CHUA_MO`. Đơn MỚI (khoá mới, lần gửi đầu) vẫn xoá bản ghi lúc chờ: khoá chưa từng gửi thì không thể có đơn. (b) `xac-minh` (đăng ký khách
+  mới) KHÔNG qua màn đồng ý chung (chưa có token): ô đồng ý ở form đăng ký bắt buộc tích mới bấm được Hoàn tất và App đã gửi `dong_y_chinh_sach` = `PHIEN_BAN_CHINH_SACH` →
+  chỉ gặp 403 khi N > bản App; gửi lại cùng số là vô ích → KHÔNG tự gửi lại, form hiện câu POS (`buocSauLoiXacMinh` giữ bước "Thông tin của bạn", không coi là hết mã); POS hạ
+  / App lên bản thì khách bấm Hoàn tất lại với CÙNG mã là qua. (c) Khoá `data-nd` của câu trên màn đồng ý theo đúng thứ tự `loiTheoCode`: `loiQuay.CHUA_DONG_Y` (chủ quán gõ đè)
+  → `dy.pos` (lời POS) → `loi.CHUA_DONG_Y` / `_DK`. (d) `canTuPos.js`: dòng `dong_y_bat_buoc` (co: true, DONG-Y-2). (e) POS giả: lời v50, `xac-minh` khách mới < N → 403.
 - Đường lỗi của từng màn không đổi: Thanh toán (`guiDonAnToan`: 403 có code ở lần đầu = "chưa tạo" → xoá `kh_don_gui`, hiện câu), Nhập mã (NhanMa), Đổi quà (HopDoi), Nhận thẻ quà (NhapMaQua).
 - Chế độ sửa /admin: không đụng (api.js chặn mọi lệnh ghi trước khi tới POS → không bao giờ có CHUA_DONG_Y).
 
@@ -46,13 +56,11 @@ viec/KH-THU-TONG-1/pos_gia.js (`tinh.banBatBuoc`, `tinh.cauDongY`), cong_cu/thu_
   401 lúc đang hỏi → thoát phiên, không gửi lại, không đơn, không bản ghi "chưa rõ".
 - A10 (soát vòng 2) hai cửa sổ: cửa sổ 2 đặt xong đơn B lúc cửa sổ 1 còn mở màn đồng ý → cửa sổ 1 đồng ý KHÔNG gửi đơn A, POS một đơn, bản ghi B còn nguyên,
   cửa sổ 1 hiện "Bạn vừa đặt đơn … ở cửa sổ khác" (không hiện lại câu "cần đồng ý").
+- A11 (v50) đăng ký khách mới, bản bắt buộc > bản App → form hiện câu POS, không tạo khách, không tự gửi lại, không mở màn đồng ý chung; bản bắt buộc = bản App → bấm lại qua.
+- A12 (v50 Luật 4xx) "Gửi lại đúng đơn này" gặp CHUA_DONG_Y → "Để sau" GIỮ bản ghi "chưa rõ"; đồng ý → gửi lại cùng khoá → một đơn.
 - A8 bài `cong_cu/thu_KHDONGY2.js` ĐỎ trên gốc, XANH trên nhánh; `--day-du` + cổng ĐẠT.
 
-## Câu hỏi (cần POS xác nhận khi chốt hợp đồng)
-1. POS trả CHUA_DONG_Y TRƯỚC khi ghi `khoa_gui` của `POST /don` (và `ma_bam` của `/qua/:id/doi`)? App gửi lại CÙNG khoá — nếu POS đã ghi khoá lúc trả 403 thì lần gửi lại có thể
-   nhận `KHOA_GUI_DA_DUNG` (App coi là "chưa rõ", mời xem Lịch sử đơn) thay vì tạo đơn.
-2. Số bản bắt buộc POS so với gì? App gửi `phien_ban` = `PHIEN_BAN_CHINH_SACH` (hiện 1). Nếu POS đòi bản cao hơn bản App đang có (vd bật Điều kiện GD chung trước khi App
-   phát hành bản 2) thì đồng ý xong POS vẫn chặn — App không lặp, chỉ hiện câu lỗi. Cần POS và App bật cùng một lần gộp (19:30 12.12).
-3. Mã trạng thái 403 + `code` đúng tên `CHUA_DONG_Y` ở cả 5 cửa (App chỉ đọc `code`, không đọc mã trạng thái).
-4. "Để sau" ở màn đồng ý của thao tác: App KHÔNG gỡ máy nhận thông báo (khác "Để sau" lúc mở App — quyết định 11.12 KH-MAY-CHUNG). POS đã tự không gửi tin cho khách chưa đồng ý.
-5. Lượt 403 CHUA_DONG_Y của `POST /don` có tính vào trần 10 lượt / 10 phút của `/don` không? (Một lần bấm = 403 + một lần gửi lại = 2 lượt.)
+## Ghi chú (câu hỏi POS 1, 2, 3, 5 đã được v50 trả lời — bỏ khỏi phiếu)
+- Chủ quán chỉ gõ `dong_y_bat_buoc` = ĐÚNG số bản chính sách App đang hiện (`PHIEN_BAN_CHINH_SACH`), SAU khi App gộp việc này (v50). Gõ lớn hơn → khách đồng ý xong vẫn bị chặn
+  (App không lặp, chỉ hiện câu lỗi).
+- "Để sau" ở màn đồng ý của thao tác: App KHÔNG gỡ máy nhận thông báo (khác "Để sau" lúc mở App — quyết định 11.12 KH-MAY-CHUNG).

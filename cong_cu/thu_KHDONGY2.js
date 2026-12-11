@@ -28,7 +28,7 @@ globalThis.document = { visibilityState: 'visible', addEventListener: () => {}, 
 let PG = null;
 try { PG = require(path.join(GOC, 'viec/KH-THU-TONG-1/pos_gia.js')); } catch { /* thiếu POS giả */ }
 
-const CAU_POS = 'Bạn cần đồng ý Chính sách riêng tư và Điều kiện giao dịch chung để tiếp tục.';
+const CAU_POS = 'Để tiếp tục, bạn cần đọc và đồng ý Chính sách của quán'; // hợp đồng v50: MỘT câu ở mọi cửa
 
 (async () => {
   console.log('Phần 1 — api.js (fetch giả) + nguồn');
@@ -190,6 +190,16 @@ const CAU_POS = 'Bạn cần đồng ý Chính sách riêng tư và Điều ki�
     });
   }
 
+  await thu('A13', async () => {
+    const L = await nap('src/luongDangNhap.js');
+    const CS = await nap('src/chinhSach.js');
+    const kq = L.buocSauLoiXacMinh ? L.buocSauLoiXacMinh({ code: 'CHUA_DONG_Y', status: 403 }, 'thongtin') : null;
+    const t = L.truongThem ? L.truongThem('chi', '', '', true) : null;
+    k('A13 v50 đăng ký khách MỚI gặp CHUA_DONG_Y → ở nguyên bước "Thông tin của bạn" (không coi là hết hạn mã), form hiện câu POS; ô đã tích → thân có dong_y_chinh_sach = PHIEN_BAN_CHINH_SACH',
+      !!kq && kq.buoc === 'thongtin' && kq.hetHan === false && !!t && t.dong_y_chinh_sach === CS.PHIEN_BAN_CHINH_SACH, L.loiNap || J({ kq, t }));
+    k('A13 xac-minh KHÔNG đi qua màn đồng ý chung (không token — không có POST /toi/dong-y): không thuộc CUA_CAN_DONG_Y', !/xac-minh/.test((boCT(docTho('src/api.js')).match(/const CUA_CAN_DONG_Y[^\n]*/) || [''])[0]));
+  });
+
   console.log('  — nguồn');
   const api = boCT(docTho('src/api.js'));
   k('N1 api.js: MỘT chỗ chung trong goi — 5 cửa CUA_CAN_DONG_Y, hỏi qua hoiDongY, vẫn đúng 2 chữ fetch( (không đường gọi mạng mới)',
@@ -201,7 +211,7 @@ const CAU_POS = 'Bạn cần đồng ý Chính sách riêng tư và Điều ki�
   k('N3 App.jsx: dọn phiên (đăng xuất / 401) → traLoiDongY(false) — lượt đang chờ dừng, không gửi lại', /const donPhien = \(\) => \{ traLoiDongY\(false\)/.test(app));
   const mdy = boCT(docTho('src/components/ManDongY.jsx'));
   k('N4 ManDongY: câu POS trên cùng (role=alert, data-nd dy.pos / loi.CHUA_DONG_Y), lớp dy-tren, dungDongY(khiDongY) gọi khiXong sau gopToi',
-    /loiPos && <div className="nt-state dy-cau" role="alert">/.test(mdy) && /ndDau\('dy\.pos'\)/.test(mdy) && /ndDau\('loi\.CHUA_DONG_Y'\)/.test(mdy) && /dy-tren/.test(mdy)
+    /loiPos && <div className="nt-state dy-cau" role="alert">/.test(mdy) && /ndDau\('dy\.pos'\)/.test(mdy) && /'loi\.CHUA_DONG_Y'/.test(mdy) && /dy-tren/.test(mdy)
     && /gopToi\(cuaToi[\s\S]*?cuaToi\.layMoi\(\);\s*baoDaDongY\(\);\s*if \(khiXong\) khiXong\(\);/.test(mdy));
   const css = boCT(docTho('src/giaoDien/chinh_sach.css'));
   const zTren = Number((/\.dy-man\.dy-tren\{ z-index:(\d+);/.exec(css) || [])[1]);
@@ -219,6 +229,13 @@ const CAU_POS = 'Bạn cần đồng ý Chính sách riêng tư và Điều ki�
   k('N9 (soát vòng 2) Thanh toán: trong lúc chờ đồng ý đã có bản ghi KHOÁ KHÁC (kể cả đã có ma_don — cửa sổ khác vừa đặt xong) → thôi gửi, vẽ lại theo luồng chặn có sẵn (không báo lỗi đồng ý); nhánh PIN chỉ xoá bản ghi của chính lần gửi',
     /if \(g && g\.khoa_gui !== l\.ghi\.khoa_gui\) \{ l\.biChan = true; return false; \}/.test(tt) && /if \(lanGui\.current && lanGui\.current\.ghi === ghi && lanGui\.current\.biChan\) \{ datMoPin\(null\); ve\(\(x\) => x \+ 1\); return; \}/.test(tt)
     && /if \(MA_PIN\.includes\(e\.code\)\) \{ if \(!cu && conChuaRo\(docGuiDo\(\), ghi\.khoa_gui\)\) ghiGuiDo\(null\); throw e; \}/.test(tt));
+  k('N10 v50 "Luật 4xx": gửi lại đúng đơn cũ (cu) gặp CHUA_DONG_Y mà khách "Để sau" → GIỮ bản ghi (đơn cũ có thể đã có)', /if \(cu && e\.code === 'CHUA_DONG_Y'\) \{ datMoPin\(null\); datThongBao\(e\.message\); return; \}/.test(tt)
+    && tt.indexOf("cu && e.code === 'CHUA_DONG_Y'") < tt.indexOf('if (conChuaRo(docGuiDo(), ghi.khoa_gui)) ghiGuiDo(null);'));
+  k('N11 câu trên màn đồng ý gắn đúng khoá theo thứ tự loiTheoCode (loiQuay.CHUA_DONG_Y gõ đè → dy.pos → loi.CHUA_DONG_Y / _DK)',
+    /if \(nd\('loiQuay\.CHUA_DONG_Y'\)\.trim\(\)\) return ndDau\('loiQuay\.CHUA_DONG_Y'\);/.test(mdy) && /return ndDau\(BAT_DIEU_KIEN \? 'loi\.CHUA_DONG_Y_DK' : 'loi\.CHUA_DONG_Y'\);/.test(mdy));
+  const ctp = await nap('src/kiemKhop/canTuPos.js');
+  const dongCtp = ctp.CAN_TU_POS ? ctp.CAN_TU_POS.find((d) => d.ma === 'dong_y_bat_buoc') : null;
+  k('N12 canTuPos: dòng dong_y_bat_buoc (DONG-Y-2, co: true)', !!dongCtp && dongCtp.co === true && dongCtp.viec_pos === 'DONG-Y-2', ctp.loiNap || J(dongCtp));
   const pg = docTho('viec/KH-THU-TONG-1/pos_gia.js');
   k('N7 POS giả: banBatBuoc → 5 cửa trả 403 CHUA_DONG_Y', /const CUA_DONG_Y = \['POST \/don', 'POST \/nhan-diem', 'POST \/nhan-ma-bill', 'POST \/qua\/:id\/doi', 'POST \/gift-card\/nhap'\]/.test(pg) && /code: 'CHUA_DONG_Y'/.test(pg));
 
@@ -249,17 +266,17 @@ async function trinhDuyet(pw) {
   const url = (t) => t.evaluate(() => location.pathname + location.search);
   const dem = (pos, duong) => pos.goi.filter((g) => g.pt === 'POST' && (duong instanceof RegExp ? duong.test(g.duong) : g.duong === duong)).length;
   const manDY = '.dy-man.dy-tren';
-  async function may(ten, chay, { nd = BAT_DQ } = {}) {
+  async function may(ten, chay, { nd = BAT_DQ, dn = true } = {}) {
     const pos = taoPos();
     if (nd) { pos.nd.ban.push({ ...JSON.parse(nd), so_ban: 1 }); pos.nd.dangChay = 1; } // kho nội dung giả cũng chạy bản có hien.dq (App hỏi bản mới khi mở)
     const ctx = await trinh.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Ho_Chi_Minh' });
     await ctx.clock.install({ time: new Date('2026-12-09T10:30:00+07:00') }); await ctx.clock.resume();
-    const tk = pos.capToken(SDT);
+    const tk = dn ? pos.capToken(SDT) : '';
     await ctx.addInitScript(({ tk, nd }) => {
       if (sessionStorage.getItem('da_gieo')) return;
       sessionStorage.setItem('da_gieo', '1');
       localStorage.setItem('kh_ngay_man_dau', '2026-12-09');
-      localStorage.setItem('kh_token', tk);
+      if (tk) localStorage.setItem('kh_token', tk);
       if (nd) localStorage.setItem('kh_nd_ban', nd);
     }, { tk, nd });
     await ganVao(ctx, pos);
@@ -270,7 +287,7 @@ async function trinhDuyet(pw) {
     k(`[${ten}] trang không báo lỗi JS`, loiTrang.length === 0, loiTrang[0]);
     await ctx.close();
   }
-  const batChan = (pos, kh, ban = 1) => { kh.dong_y = 0; pos.tinh.banBatBuoc = ban; pos.tinh.cauDongY = CAU_POS; }; // POS vừa bật bản bắt buộc khi App đang mở
+  const batChan = (pos, kh, ban = 1) => { kh.dong_y = 0; pos.tinh.banBatBuoc = ban; pos.tinh.cauDongY = null /* lời mặc định của POS giả = câu v50 */; }; // POS vừa bật bản bắt buộc khi App đang mở
   const boBangQua = async (t) => { await t.locator('.sheet.show').getByText('Để sau', { exact: true }).click({ timeout: 2500 }).catch(() => {}); };
   const dongY = async (t) => { await t.locator(manDY).getByText('Đồng ý và tiếp tục', { exact: true }).click(); };
   const deSau = async (t) => { await t.locator(manDY).getByText('Để sau', { exact: true }).click(); };
@@ -386,6 +403,47 @@ async function trinhDuyet(pw) {
       kh.don.length === 1 && dem(pos, '/don') === 2 && J(sau) === J(banB), J({ don: kh.don.length, n: dem(pos, '/don'), sau }));
     const chuT = await chu(t, '.screen.active');
     k('B11 cửa sổ 1 hiện luồng chặn có sẵn "Bạn vừa đặt đơn … ở cửa sổ khác", KHÔNG hiện lại câu "cần đồng ý"', /Bạn vừa đặt đơn .* ở cửa sổ khác/.test(chuT) && !chuT.includes(CAU_POS) && (await t.locator('.dy-man').count()) === 0, chuT.slice(0, 300));
+  });
+
+  // ── 12. (v50) đăng ký khách MỚI gặp CHUA_DONG_Y: câu POS ở form, không lặp; đủ bản thì qua ──
+  await may('B12 đăng ký mới', async ({ t, pos }) => {
+    const SDT_MOI = '0987654321';
+    pos.tinh.banBatBuoc = 2; // POS đòi bản 2, App gửi PHIEN_BAN_CHINH_SACH (1)
+    await t.goto(URL0 + '/dangnhap?tiep=%2Fuudai'); await t.fill('#sdt', SDT_MOI); await t.getByText('Nhận mã qua Zalo').click();
+    await t.fill('#ma', '123456'); await t.click('form button[type="submit"]');
+    await t.locator('#ten').waitFor();
+    await t.fill('#ten', 'Mai'); await t.locator('.xh-hang button', { hasText: 'chị' }).click(); await t.check('.dy-o input[type="checkbox"]');
+    await t.click('form button[type="submit"]');
+    const coCau = await doi(t, async () => (await chu(t, 'form [role="alert"]')).includes(CAU_POS));
+    const xm = () => pos.goi.filter((g) => g.duong === '/dang-nhap/xac-minh');
+    await t.waitForTimeout(500);
+    k('B12 bản bắt buộc > bản App: form hiện câu POS, ở nguyên "Thông tin của bạn", chưa tạo khách, KHÔNG gửi lại (2 lượt xac-minh: CAN_TEN + 403), không mở màn đồng ý chung',
+      coCau && (await t.locator('#ten').count()) === 1 && !pos.khach.has(SDT_MOI) && xm().length === 2 && xm()[1].than.dong_y_chinh_sach === 1 && (await t.locator('.dy-man').count()) === 0, J(xm().map((g) => g.than)));
+    pos.tinh.banBatBuoc = 1;
+    await t.click('form button[type="submit"]');
+    k('B12 bản bắt buộc = bản App: bấm Hoàn tất lại (CÙNG mã) → tạo khách, sang bước tạo mật khẩu', await doi(t, async () => (await t.locator('#mat-khau-moi').count()) === 1) && pos.khach.has(SDT_MOI) && pos.khach.get(SDT_MOI).dong_y === 1);
+  }, { dn: false });
+
+  // ── 13. (v50 "Luật 4xx") gửi lại ĐÚNG đơn cũ chưa rõ gặp CHUA_DONG_Y: "Để sau" GIỮ bản ghi; đồng ý → một đơn ──
+  await may('B13 gửi lại đơn chưa rõ', async ({ t, pos, kh }) => {
+    await veThanhToan(t);
+    await t.route('**/api/kh/don', (r) => (r.request().method() === 'POST' ? r.abort() : r.fallback()));
+    await t.click('.nut-dat');
+    const chuaRo = await doi(t, async () => /chưa rõ kết quả/.test(await chu(t, '.screen.active')), 20000);
+    await t.unroute('**/api/kh/don');
+    const ghiCu = JSON.parse((await banGhi(t)) || 'null');
+    k('B13 mạng mất khi đặt → "Lần đặt trước chưa rõ kết quả", bản ghi giữ', chuaRo && !!ghiCu && !ghiCu.ma_don && dem(pos, '/don') === 0);
+    batChan(pos, kh);
+    await t.getByText('Gửi lại đúng đơn này', { exact: true }).click();
+    await coCauPos(t); await deSau(t);
+    await t.waitForTimeout(500);
+    const sau = JSON.parse((await banGhi(t)) || 'null');
+    k('B13 gửi lại đúng đơn cũ → CHUA_DONG_Y → "Để sau": bản ghi GIỮ nguyên (cùng khoa_gui, vẫn chưa rõ), không đơn',
+      !!sau && sau.khoa_gui === ghiCu.khoa_gui && !sau.ma_don && kh.don.length === 0 && /chưa rõ kết quả/.test(await chu(t, '.screen.active')), J(sau));
+    await t.getByText('Gửi lại đúng đơn này', { exact: true }).click();
+    await coCauPos(t); await dongY(t);
+    const ds = () => pos.goi.filter((g) => g.pt === 'POST' && g.duong === '/don').map((g) => g.than.khoa_gui);
+    k('B13 lần sau đồng ý → gửi lại CÙNG khoá → MỘT đơn, Theo dõi đơn', await doi(t, async () => /^\/don\//.test(await url(t)) && kh.don.length === 1) && ds().every((x) => x === ghiCu.khoa_gui), J(ds()));
   });
 
   // ── 3. /nhan-diem: đồng ý → +25 điểm MỘT lần; 4. /nhan-ma-bill ──
