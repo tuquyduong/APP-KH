@@ -64,19 +64,21 @@ export const UU_DAI_TOI_DA = 5; // demo dealList().slice(0, 5)
 const UU_DAI_TRAN = 20;
 /** Số món của "Ưu đãi nhiều nhất" (chủ quán gõ ở /admin, mục home.uuDai.so): số nguyên 1–20; gõ sai / trống → 5. */
 export function soMonUuDai(chu) {
-  const n = Number(String(chu ?? '').trim());
-  return Number.isInteger(n) && n >= 1 && n <= UU_DAI_TRAN ? n : UU_DAI_TOI_DA;
+  const t = String(chu ?? '').trim();
+  const n = /^\d{1,2}$/.test(t) ? Number(t) : NaN;
+  return n >= 1 && n <= UU_DAI_TRAN ? n : UU_DAI_TOI_DA;
 }
 
 /**
  * "Ưu đãi nhiều nhất": món còn bán có giá hạng (POS `gia_hang[]`, hạng có trong /hang) THẤP HƠN giá thường; sắp theo tiền tiết kiệm (giá thường − giá hạng).
- * `hangToi` = hạng của khách đang đăng nhập (chủ quán 11.12: tính theo ĐÚNG hạng đó); không có (chưa đăng nhập / chưa có hạng / hạng không còn trong /hang) →
- * giá hạng thấp nhất như trước. App chỉ sắp — mọi số là số POS. `boMa` = mã món đang Giờ vàng (luật D5: món đang Giờ vàng không có giá hạng — hợp đồng v5) → bỏ.
+ * `hangToi` = hạng của khách đang đăng nhập (chủ quán 11.12: tính theo ĐÚNG hạng đó — kể cả hạng quán đã tắt khỏi /hang mà thẻ khách còn hạn, như bacThang);
+ * không có (chưa đăng nhập / chưa có hạng) → giá hạng thấp nhất như trước. App chỉ sắp — mọi số là số POS. `boMa` = mã món đang Giờ vàng (luật D5: món đang Giờ vàng không có giá hạng — hợp đồng v5) → bỏ.
  * → [{ mon, gia, giaUuDai, hang, tiet }].
  */
 export function uuDaiNhieuNhat(menu, dsHang, boMa = new Set(), toiDa = UU_DAI_TOI_DA, hangToi = null) {
   const hang = new Map(mang(dsHang).filter((h) => h).map((h) => [h.id, h.ten]));
-  const chiHang = hangToi && hang.has(hangToi.id) ? hangToi.id : null;
+  const chiHang = hangToi && hangToi.id != null ? hangToi.id : null;
+  if (chiHang !== null && !hang.has(chiHang)) hang.set(chiHang, hangToi.ten);
   return mang(menu).filter((m) => m && m.con_hang !== false && !boMa.has(m.ma) && Number.isFinite(m.gia) && m.gia > 0).map((m) => {
     const re = mang(m.gia_hang).filter((d) => d && hang.has(d.hang_id) && (chiHang === null || d.hang_id === chiHang) && typeof d.gia === 'number' && Number.isFinite(d.gia) && d.gia >= 0 && d.gia < m.gia)
       .reduce((a, d) => (!a || d.gia < a.gia ? d : a), null);
@@ -84,7 +86,8 @@ export function uuDaiNhieuNhat(menu, dsHang, boMa = new Set(), toiDa = UU_DAI_TO
   }).filter(Boolean).sort((a, b) => b.tiet - a.tiet).slice(0, toiDa);
 }
 
-// Nhãn món cố định của POS (NHAN-MON-1, hợp đồng v5x: `nhan[] { ma?, ten, mau }`, ≤ 2 / món): khớp `ma` nếu POS gửi, không thì tên bỏ dấu.
+// Nhãn món cố định của POS (NHAN-MON-1 — CHƯA có trong HOP_DONG_API_KH; theo phiếu POS `nhan[] { ten, mau }` ≤ 2 / món, App nhờ thêm `ma` — thư 11.12b):
+// khớp `ma` nếu POS gửi, không thì tên bỏ dấu. Khi POS chốt hợp đồng: chép vào HOP_DONG_API_KH + bài kiểm hợp đồng (việc KH-NHAN-MON).
 export const NHAN_CO_DINH = ['ban_chay', 'moi', 'hot', 'dac_biet'];
 const maNhan = (n) => (n && typeof n.ma === 'string' && n.ma ? n.ma : boDau(String((n && n.ten) || '')).trim().replace(/\s+/g, '_'));
 /** POS đã gửi nhãn món (có trường `nhan` ở ít nhất một món) — từ đó Bán chạy / Món mới lấy theo nhãn POS (quyết định NHAN-MON-1 thay danh sách /admin 30.10). */
@@ -103,12 +106,12 @@ export function monNoiBat(menu, banChayAdmin) {
 
 /**
  * Các phần gợi ý chung cho khách chưa được gợi ý theo thể (KH-TN-3): [{ ma, khoa, mon }] theo thứ tự Quán giới thiệu → Bán chạy nhất → Ưu đãi nhiều nhất.
- * `quan` / `banChay` = danh sách { ma } chủ quán chọn ở /admin; `uuDai` = kết quả uuDaiNhieuNhat. Mã lạ bỏ; phần nào trống thì bỏ phần đó (cả ba trống → []).
+ * `quan` / `banChay` = danh sách { ma } chủ quán chọn ở /admin (Bán chạy đi qua monNoiBat: POS có nhãn thì theo nhãn); `uuDai` = kết quả uuDaiNhieuNhat. Mã lạ bỏ; phần nào trống thì bỏ phần đó (cả ba trống → []).
  */
 export function phanGoiYChung(menu, { quan, banChay, uuDai }) {
   return [
     ['quan', 'goiY.seg.quan', dsBanChay(quan, menu)],
-    ['ban', 'home.seg.ban', dsBanChay(banChay, menu)],
+    ['ban', 'home.seg.ban', monNoiBat(menu, banChay).ban], // cùng nguồn với tab Bán chạy ở Trang chủ (nhãn POS khi có — KH-MENU-HL-2)
     ['uu', 'home.seg.uu', mang(uuDai).map((x) => x.mon)],
   ].filter((p) => p[2].length).map(([ma, khoa, mon]) => ({ ma, khoa, mon }));
 }

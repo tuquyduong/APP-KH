@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { loiChao, dinhDangSo } from '../dinhDang.js';
 import { bayGio, coBayGio } from '../bayGio.js';
 import { nhuCauCoMon } from '../menuLoc.js';
-import { monNoiBat, dungNhuCauTuMenu } from '../monPos.js';
+import { monNoiBat, coNhanPos, dungNhuCauTuMenu } from '../monPos.js';
 import { trongAppIphone } from '../iphone.js';
 import { nd, ndNut, ndAnh, ndDs, ndHien, ndDau } from '../noiDung/nd.js';
 import Chu from '../components/Chu.jsx';
@@ -49,6 +49,8 @@ function NhacGiaHan({ hang, moHang }) {
 // Nút đang chọn của "Bán chạy | Ưu đãi" — nhớ trên máy như demo (tqd.homev); khoá của MÁY, không phải dữ liệu khách.
 const KHOA_SEG = 'kh_trang_chu_seg';
 const docSeg = () => { try { return localStorage.getItem(KHOA_SEG) || 'ban'; } catch { return 'ban'; } };
+/** Tab đang chọn luôn nằm trong tầm nhìn khi thanh tab phải vuốt ngang (tới 5 tab — KH-MENU-HL-2): gắn qua ref của nút đang chọn. */
+const hienTab = (el) => { if (el && el.parentElement && el.parentElement.scrollWidth > el.parentElement.clientWidth) el.parentElement.scrollLeft = Math.max(0, el.offsetLeft - 16); };
 
 function DauChung({ chao, moQR, the, ke, nhac }) {
   const gh = dungKho(khoGioHoatDong);
@@ -173,10 +175,10 @@ export default function TrangChu({ quangCao, moQuangCao, menu, dangNhap, daBiet 
       {ndHien('hien.home.feat') && seg.length > 0 && (
         <>
           <div className="hseg" role="tablist" aria-label={nd('home.feat')}>
-            {seg.map(([ma, k]) => <button type="button" role="tab" key={ma} aria-selected={dangSeg === ma} className={dangSeg === ma ? 'on' : ''} onClick={() => datSeg(ma)} {...ndDau(k)}>{nd(k)}</button>)}
+            {seg.map(([ma, k]) => <button type="button" role="tab" key={ma} aria-selected={dangSeg === ma} className={dangSeg === ma ? 'on' : ''} ref={dangSeg === ma ? hienTab : undefined} onClick={() => datSeg(ma)} {...ndDau(k)}>{nd(k)}</button>)}
           </div>
           <div className="grid2" {...(dangSeg === 'uu' ? ndDau('home.deal.so') : ndDau('home.mon'))}>
-            {(seg.find((x) => x[0] === dangSeg) || seg[0])[2].map((m, i) => <MonO key={m.ma} mon={m} chon={chonMon} hang={dangSeg === 'ban' ? i + 1 : undefined} />)}
+            {(seg.find((x) => x[0] === dangSeg) || seg[0])[2].map((m, i) => <MonO key={m.ma} mon={m} chon={chonMon} hang={dangSeg === 'ban' && !coNhanPos(ds) ? i + 1 : undefined} />)}{/* #1 #2 chỉ khi chủ quán tự xếp ở /admin; theo nhãn POS thì không có thứ hạng */}
           </div>
           <div className="more-l"><span role="button" tabIndex={0} onClick={di(fmore.dich)} onKeyDown={(e) => { if (e.key === 'Enter') di(fmore.dich)(); }} {...ndDau('home.fmore')}>{fmore.chu}</span></div>
         </>

@@ -7,3 +7,12 @@
   1. Trang chủ kéo xuống khối món nổi bật → thấy các tab (Ưu đãi nhiều nhất, Món mới…), món hiện dạng lưới 2 cột.
   2. Đăng nhập tài khoản có hạng → tab Ưu đãi chỉ tính giá hạng của mình (tối đa 5 món).
   3. Khi đã bật Kiểu Highlands: Menu › nút chọn nhóm → nhóm của quán ở trên, Bán chạy / Nhiều ưu đãi nhất / Món mới ở dưới.
+
+## Soát độc lập vòng 1 (agent, 11.12) — KHÔNG ĐẠT → đã sửa
+- K4 Bán chạy lệch nguồn: khối gợi ý ở màn kết quả trắc nghiệm (phanGoiYChung) vẫn theo /admin → nay qua `monNoiBat` (ca N4). Thư POS 11.12b + mô tả `home.banChay` nay đúng code.
+- K5 hạng khách đã bị quán tắt khỏi /hang (thẻ còn hạn) → Ưu đãi lấy giá mọi hạng → nay chỉ giá hạng của khách như `bacThang` (ca U3 sửa).
+- §5 so ảnh thiếu 360 / 430 + 5 tab → thêm phần trình duyệt khách đăng nhập hạng Bạc + POS có nhãn, ảnh `trangchu_5tab_360/390/430` (C1–C5).
+- CSS 2 tab không chia đều như demo → `flex:1 1 0; min-width:max-content` (đủ chỗ chia đều, chật thì vuốt); tab đang chọn tự vào tầm nhìn.
+- Nghi ngờ đã xử lý: nhãn #1 #2 chỉ khi Bán chạy do chủ quán xếp ở /admin; chú thích monPos không còn gọi `nhan` là hợp đồng; `soMonUuDai('1e1')` → 5; bỏ JSDoc trùng.
+- Nghi ngờ để KH-NHAN-MON (khi POS chốt nhãn): nhãn "Mới" trên thẻ (MonO / TrangMon theo `moi`) phải đổi sang `nhan[]` — POS phiếu: "vẽ nhan[] thì thôi vẽ Mới từ moi".
+- Nghi ngờ hỏi chủ quán (đã báo 13:xx): hạng chưa nhập giá hạng ở POS → tab / nhóm Ưu đãi trống, tự ẩn với khách hạng đó.

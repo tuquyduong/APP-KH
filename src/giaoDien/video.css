@@ -23,7 +23,7 @@
 /* Trang chủ có tới 5 tab món nổi bật (chủ quán 11.12): không chen chữ — tab giãn theo chữ, thiếu chỗ thì vuốt ngang */
 .hseg{ overflow-x:auto; scrollbar-width:none; }
 .hseg::-webkit-scrollbar{ display:none; }
-.hseg button{ flex:1 0 auto; white-space:nowrap; padding:9px 12px; }
+.hseg button{ flex:1 1 0; min-width:max-content; white-space:nowrap; padding:9px 10px; } /* đủ chỗ: chia đều như demo; chật: mỗi tab vừa chữ, vuốt ngang */
 .rk{ display:inline-block; font-size:10.5px; font-weight:800; color:#fff; background:var(--pink-deep); border-radius:8px; padding:1px 7px; margin-bottom:3px; }
 
 .benefit-chip.tc{ display:inline-flex; align-items:center; gap:4px; }
