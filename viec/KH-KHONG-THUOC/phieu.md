@@ -39,7 +39,7 @@
   Khối mới KHÔNG có mục `hien.<khối>` — ngoại lệ của §11 theo quyết định 11.12 (câu pháp lý không được ẩn); bài thử N2 canh không có `hien.mon.khongThuoc` / `hien.tnk.khongChanDoan`.
   Mục mới tới được ở /admin: Đi tới màn Trang món / Kết quả trắc nghiệm → Chữ của màn này / Tìm chữ (nhóm "Trang món", "Trắc nghiệm" đã gắn sẵn trong manNhom.js, không thêm nhóm / tuyến).
 - A6 360 / 390 / 430 không tràn ngang, ô không tràn khung, không lỗi JS; ảnh ở so_anh/.
-- A7 Bài thu_KHKHONGTHUOC đỏ trên gốc e4e3c47, xanh sau vá; `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du` xanh; cổng ĐẠT.
+- A7 Bài thu_KHKHONGTHUOC đỏ trên gốc 3b45ee7, xanh sau vá; `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du` xanh; cổng ĐẠT.
 
 ## Thử tay (chủ quán, trên điện thoại)
 1. Menu → chạm một món có nhãn nhu cầu (vd Ngủ ngon) → ô vàng ⓘ ngay dưới nhãn, trên nút Thêm vào giỏ.
