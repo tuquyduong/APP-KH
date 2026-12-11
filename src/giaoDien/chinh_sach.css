@@ -59,3 +59,6 @@
 .xtk-hieu{ margin-top:16px; }
 .xtk-nut{ background:var(--tq-red); }
 .xtk-nut:disabled{ opacity:.45; cursor:default; }
+
+/* ── Điều kiện giao dịch chung (KH-DKGD): cùng khuôn văn bản; ?dieu=<số> cuộn tới thẻ Điều — chừa khoảng trên cho khỏi sát mép ── */
+.csrt-dieu{ scroll-margin-top:12px; }

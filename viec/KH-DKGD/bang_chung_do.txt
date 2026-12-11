@@ -1,0 +1,6 @@
+Gốc: main b5f3f22 (src gốc, bài thử chép vào — git stash). Nhánh: viec/KH-DKGD.
+thu_KHDKGD.js trên gốc: KHONG_TRINH_DUYET=1 1 đạt · 20 hỏng (chỉ A9 đoạn 2.6 xanh — chat chính đã chép lên main) · Chromium 14 đạt · 29 hỏng (không có trang, không tuyến, không tệp)
+thu_KHDKGD.js trên nhánh: KHONG_TRINH_DUYET=1 21 đạt · 0 hỏng · Chromium 70 đạt · 0 hỏng
+thu_KHSUATONG3.js trên gốc (bản bài đã sửa): KHONG_TRINH_DUYET=1 17 đạt · 1 hỏng (K5 "Đi tới màn" thiếu /dieu-kien-giao-dich) · trên nhánh 18 đạt · 0 hỏng · Chromium 31 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHDKGD.js: 21
+SỐ CA cong_cu/thu_KHSUATONG3.js: 18

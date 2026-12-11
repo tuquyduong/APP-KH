@@ -39,6 +39,7 @@ export const NHOM_THEO_TRANG = {
   don: ['Đơn hàng', 'Quà chào mừng ở đơn'],
   hotro: ['Hỗ trợ'],
   chinhsach: ['Chính sách riêng tư'], // KH-IOS-WEB-2
+  dieukien: ['Điều kiện giao dịch chung'], // KH-DKGD
   xoatk: ['Xoá tài khoản'],
   qr: ['Mã thành viên', 'App iPhone'], // KH-TB-IOS: nút Thêm vào Ví Apple
   dangnhap: ['Đăng nhập', 'Mật khẩu & mã PIN', 'Đồng ý chính sách'], // 'Đồng ý chính sách': ô ở bước đăng ký + màn hỏi khách cũ (KH-IOS-WEB-2)

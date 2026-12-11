@@ -55,6 +55,7 @@ import TaiApp from './pages/TaiApp.jsx';
 import HoSo from './pages/HoSo.jsx';
 import HoTro from './pages/HoTro.jsx';
 import ChinhSach from './pages/ChinhSach.jsx';
+import DieuKien from './pages/DieuKien.jsx'; // KH-DKGD: Điều kiện giao dịch chung (chữ cố định, cùng khuôn trang Chính sách)
 import XoaTaiKhoan, { DaXoaTaiKhoan } from './pages/XoaTaiKhoan.jsx';
 import ManDongY from './components/ManDongY.jsx';
 import HopQuyenNhac from './components/HopQuyenNhac.jsx';
@@ -396,12 +397,13 @@ export default function App() {
         {dangNhap && trang === 'matkhau' && <MatKhauPin lui={luiVe} />}
         {trang === 'hotro' && <HoTro lui={luiVe} moChinhSach={moChinhSach} />}
         {trang === 'chinhsach' && <ChinhSach lui={luiVe} canDongY={dangNhap && canHoiDongY(khachToi)} />}
-        {trang === 'vetqd' && <VeTuQuyDuong lui={luiVe} mo={(t) => di(taoDuongDan(t))} />}
+        {trang === 'dieukien' && <DieuKien lui={luiVe} dieu={r.tham.dieu} />}
+        {trang === 'vetqd' && <VeTuQuyDuong lui={luiVe} mo={(t, tham) => di(taoDuongDan(t, tham))} />}
         {dangNhap && trang === 'xoatk' && <XoaTaiKhoan lui={luiVe} moHoTro={() => di(taoDuongDan('hotro'))} xoaXong={xoaXongTK} />}
         {trang === 'caiapp' && <CaiApp vao={() => di(taoDuongDan('trangchu'))} />}
         {trang === 'tai' && <TaiApp ma={maCho} thay={thay} vaoDiem={() => di(taoDuongDan('uudai'))} vaoApp={() => di(taoDuongDan('trangchu'))} />}
         {(trang === 'khongthay' || r.giuCho) && <KhongTimThay chon={() => vaoTab('trangchu')} />}
-        {!trongAppIphone() && trang === 'trangchu' && <ChanTrang mo={(t) => di(taoDuongDan(t))} />}
+        {!trongAppIphone() && trang === 'trangchu' && <ChanTrang mo={(t, tham) => di(taoDuongDan(t, tham))} />}
       </div>
       <ThanhTab tab={r.tab || tabCuoi.current} chon={chonTab} soMon={demMon(gio)} />
       <VongCho />

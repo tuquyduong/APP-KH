@@ -1,20 +1,48 @@
-// Chính sách riêng tư (KH-IOS-WEB-2): nội dung CỐ ĐỊNH trong mã App — mỗi phiên bản một tệp `noiDung/coDinh/chinh_sach_v<N>.md`, KHÔNG sửa đè bản đã phát hành
+// Chính sách riêng tư (KH-IOS-WEB-2) + Điều kiện giao dịch chung (KH-DKGD, cùng khuôn): nội dung CỐ ĐỊNH trong mã App — mỗi phiên bản một tệp `noiDung/coDinh/chinh_sach_v<N>.md`, KHÔNG sửa đè bản đã phát hành
 // (chủ quán 02.12: git giữ nguyên văn mọi bản = bằng chứng khách đồng ý nội dung gì). Hàm thuần, không React — bài thử cong_cu/thu_KHIOSWEB2.js nạp thẳng.
 // Tệp chữ nạp bằng `import.meta.glob` (Vite) bọc try/catch: bản dựng thử bằng esbuild / Node không có glob → bảng rỗng, KHÔNG làm vỡ các bài thử dựng App.
 
 /** Số phiên bản chính sách App đang dùng — CHỈ trong mã, không hiện trên trang. Đổi chính sách = tệp `v<N+1>` + tăng số này (việc sau). */
 export const PHIEN_BAN_CHINH_SACH = 1;
+/**
+ * Công tắc Điều kiện giao dịch chung (KH-DKGD). TẮT: trang /dieu-kien-giao-dich vẫn mở được bằng đường dẫn (chủ quán xem trước), nhưng 5 dòng của nó ở chân trang
+ * và trang "Về Tứ Quý Đường & chính sách" ẨN. Chủ quán chốt bật CÙNG Chính sách bản 3 ở lần gộp cuối (QĐ 10.12 19:25): đổi thành true cùng lúc PHIEN_BAN_CHINH_SACH = 2.
+ */
+export const BAT_DIEU_KIEN = false;
+/** Số phiên bản Điều kiện giao dịch chung App đang dùng — tệp `noiDung/coDinh/dieu_kien_v<N>.md` (bản CHỐT POS, chủ quán duyệt 11.12 12:55). */
+export const PHIEN_BAN_DIEU_KIEN = 1;
 
-let NGUON = {};
+let NGUON = {}, NGUON_DK = {};
 try { NGUON = import.meta.glob('./noiDung/coDinh/chinh_sach_v*.md', { query: '?raw', import: 'default', eager: true }); } catch { /* không phải Vite */ }
+try { NGUON_DK = import.meta.glob('./noiDung/coDinh/dieu_kien_v*.md', { query: '?raw', import: 'default', eager: true }); } catch { /* không phải Vite */ }
 
-/** { <số phiên bản>: <chữ markdown> } suy từ TÊN tệp. */
-export const BANG_CHINH_SACH = Object.fromEntries(Object.entries(NGUON)
-  .map(([duong, chu]) => [Number((/chinh_sach_v(\d+)\.md$/.exec(duong) || [])[1]), chu])
+/** { <số phiên bản>: <chữ markdown> } suy từ TÊN tệp (`<tiền tố>_v<N>.md`). */
+const bangTheoBan = (nguon, tienTo) => Object.fromEntries(Object.entries(nguon)
+  .map(([duong, chu]) => [Number((new RegExp(`${tienTo}_v(\\d+)\\.md$`).exec(duong) || [])[1]), chu])
   .filter(([so, chu]) => so > 0 && typeof chu === 'string'));
+export const BANG_CHINH_SACH = bangTheoBan(NGUON, 'chinh_sach');
+export const BANG_DIEU_KIEN = bangTheoBan(NGUON_DK, 'dieu_kien');
 
 /** Chữ chính sách của phiên bản đang dùng; chưa nạp được → ''. */
 export const chinhSachHienTai = () => BANG_CHINH_SACH[PHIEN_BAN_CHINH_SACH] || '';
+/** Chữ Điều kiện giao dịch chung của phiên bản đang dùng; chưa nạp được → ''. */
+export const dieuKienHienTai = () => BANG_DIEU_KIEN[PHIEN_BAN_DIEU_KIEN] || '';
+
+/**
+ * Dòng nhóm "Chính sách" (chân trang Trang chủ + trang Về Tứ Quý Đường) → Điều của Điều kiện giao dịch chung nó mở (`null` = đầu văn bản).
+ * Số Điều theo bản v1 — bài cong_cu/thu_KHDKGD.js kiểm tên Điều khớp (đổi bản Điều kiện mà đánh số lại thì sửa ở đây).
+ */
+export const DIEU_CUA_DONG = { 'pl.cs.dkgd': null, 'pl.cs.giao': '10', 'pl.cs.doiTra': '9', 'pl.cs.thanhToan': '5', 'pl.cs.khieuNai': '12' };
+
+/** Các dòng nhóm "Chính sách" theo thứ tự hiện: [{ khoa, trang, tham }]. Công tắc tắt → chỉ Chính sách riêng tư. */
+export function dongChinhSach(bat = BAT_DIEU_KIEN) {
+  const dk = (khoa) => ({ khoa, trang: 'dieukien', tham: DIEU_CUA_DONG[khoa] ? { dieu: DIEU_CUA_DONG[khoa] } : {} });
+  return [
+    ...(bat ? ['pl.cs.dkgd', 'pl.cs.giao', 'pl.cs.doiTra', 'pl.cs.thanhToan'].map(dk) : []),
+    { khoa: 'pl.cs.riengTu', trang: 'chinhsach', tham: {} },
+    ...(bat ? [dk('pl.cs.khieuNai')] : []),
+  ];
+}
 
 /**
  * Có phải hỏi khách cũ đồng ý (màn che ManDongY) không? `khach` = khối `khach` của GET /toi.

@@ -1,10 +1,11 @@
-// Danh mục nội dung — CHÍNH SÁCH RIÊNG TƯ, XOÁ TÀI KHOẢN, ĐỒNG Ý CHÍNH SÁCH (KH-IOS-WEB-2). Khuôn mục và luật: src/noiDung/nd.js (CLAUDE.md §11).
+// Danh mục nội dung — CHÍNH SÁCH RIÊNG TƯ, ĐIỀU KIỆN GIAO DỊCH CHUNG (KH-DKGD), XOÁ TÀI KHOẢN, ĐỒNG Ý CHÍNH SÁCH (KH-IOS-WEB-2). Khuôn mục và luật: src/noiDung/nd.js (CLAUDE.md §11).
 // KHÔNG có ở đây: NỘI DUNG chính sách (tệp cố định `noiDung/coDinh/chinh_sach_v<N>.md` — chủ quán 02.12, ngoại lệ §11: mỗi bản một tệp, không sửa đè, không sửa ở /admin).
 // Dòng "Chính sách riêng tư" (Hỗ trợ, trang Về Tứ Quý Đường — KH-PHAP-LY-1 thay dòng ở Tài khoản) và màn đồng ý khách cũ KHÔNG có công tắc ẩn: Apple 5.1.1 + Luật BVDLCN 91/2025 bắt buộc có. Chữ của chúng vẫn sửa được.
 
 const chuCua = (man) => (khoa, ten, macDinh, them = {}) => ({ khoa, man, ten, loai: 'chu', macDinh, ...them });
 const doanCua = (man) => (khoa, ten, macDinh, them = {}) => ({ khoa, man, ten, loai: 'doan', macDinh, ...them });
 
+const cD = chuCua('Điều kiện giao dịch chung'); // KH-DKGD
 const cC = chuCua('Chính sách riêng tư'), cX = chuCua('Xoá tài khoản'), dX = doanCua('Xoá tài khoản'), cY = chuCua('Đồng ý chính sách'), dY = doanCua('Đồng ý chính sách');
 
 const khoaCua = (man) => (khoa, ten, chiDuong) => ({ khoa, man, ten, khoaBoi: 'pos', chiDuong });
@@ -16,6 +17,9 @@ export const CHINH_SACH = [
   cC('csrt.dy.chu', 'Chính sách riêng tư: câu ở cuối trang khi khách đã đăng nhập mà chưa đồng ý bản này', 'Bạn chưa đồng ý bản Chính sách này. Đọc xong, bấm Đồng ý để tiếp tục đặt món, dùng ví và tích điểm.'),
   cC('csrt.dy.nut', 'Chính sách riêng tư: nút đồng ý ở cuối trang', 'Tôi đồng ý'),
   chuCua('Hỗ trợ')('csrt.dongHoTro', 'Hỗ trợ: dòng Chính sách riêng tư (cuối màn)', 'Chính sách riêng tư'), // nhóm 'Hỗ trợ' để /admin › Chữ của màn Hỗ trợ có dòng này (manNhom.js)
+
+  // ── Điều kiện giao dịch chung (KH-DKGD): NỘI DUNG là tệp cố định `noiDung/coDinh/dieu_kien_v<N>.md` (như chính sách); ở đây chỉ chữ ngoài văn bản ──
+  cD('dkgd.tieuDe', 'Điều kiện giao dịch chung: tên màn', 'Điều kiện giao dịch chung'),
 
   // ── Xoá tài khoản ──
   cX('xtk.lien', 'Tài khoản: chữ nhỏ "Xoá tài khoản" dưới Đăng xuất', 'Xoá tài khoản'),

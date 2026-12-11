@@ -11,12 +11,11 @@ import { coLienHe } from '../noiDung/lienHe.js';
 import { nd, ndAnh, ndDau, ndHien, ndPhan } from '../noiDung/nd.js';
 import Chu from './Chu.jsx';
 import { bam } from './bam.js';
+import { dongChinhSach } from '../chinhSach.js';
 import '../giaoDien/phap_ly.css';
 
-// Điều kiện giao dịch chung (POS soạn cho chủ quán duyệt — thư 10.12): CHƯA đăng → 5 dòng của nó ẩn, nhóm Chính sách chỉ có Chính sách riêng tư.
-// Khi đăng: tệp cố định như chính sách riêng tư + một tuyến trong duongDan.js, rồi điền tuyến vào đây (mỗi dòng một mục của tài liệu).
-const DIEU_KIEN = null;
-const CS_DIEU_KIEN = ['pl.cs.dkgd', 'pl.cs.giao', 'pl.cs.doiTra', 'pl.cs.thanhToan', 'pl.cs.khieuNai'];
+// Điều kiện giao dịch chung (KH-DKGD): các dòng nhóm Chính sách + Điều mỗi dòng mở + công tắc BAT_DIEU_KIEN ở src/chinhSach.js (cạnh PHIEN_BAN_CHINH_SACH).
+// Công tắc tắt → 5 dòng của Điều kiện ẩn, nhóm Chính sách chỉ có Chính sách riêng tư (trang /dieu-kien-giao-dich vẫn mở được bằng đường dẫn).
 
 const ngoai = { target: '_blank', rel: 'noopener noreferrer' };
 
@@ -26,12 +25,8 @@ function dungGioHomNay() {
   return gh && gh.hom_nay && typeof gh.hom_nay.mo === 'string' && typeof gh.hom_nay.dong === 'string' ? gh.hom_nay : null;
 }
 
-/** Các dòng Chính sách (khoá chữ + việc khi chạm): Điều kiện giao dịch chung chưa đăng → chỉ Chính sách riêng tư. Dùng chung chân trang + trang Về Tứ Quý Đường. */
-export const dsChinhSach = (mo) => [
-  ...(DIEU_KIEN ? CS_DIEU_KIEN.slice(0, 4).map((k) => ({ khoa: k, chon: () => mo(DIEU_KIEN) })) : []),
-  { khoa: 'pl.cs.riengTu', chon: () => mo('chinhsach') },
-  ...(DIEU_KIEN ? [{ khoa: 'pl.cs.khieuNai', chon: () => mo(DIEU_KIEN) }] : []),
-];
+/** Các dòng Chính sách (khoá chữ + việc khi chạm): `mo(trang, tham)`. Dùng chung chân trang + trang Về Tứ Quý Đường. */
+export const dsChinhSach = (mo) => dongChinhSach().map((x) => ({ khoa: x.khoa, chon: () => mo(x.trang, x.tham) }));
 /** Các dòng Hỗ trợ khách hàng: Tra cứu đơn · Góp ý & khiếu nại (khi quán có cách liên hệ). */
 export const dsHoTro = (mo) => [
   { khoa: 'pl.ht.don', chon: () => mo('donhang'), bt: 'package' },
@@ -39,7 +34,7 @@ export const dsHoTro = (mo) => [
 ];
 export { dungGioHomNay };
 
-/** Bốn nhóm → [{ id, t: khoá tiêu đề, dong: [phần tử] }]; nhóm không còn dòng nào bị bỏ. `mo(trang)` mở một trang của App. */
+/** Bốn nhóm → [{ id, t: khoá tiêu đề, dong: [phần tử] }]; nhóm không còn dòng nào bị bỏ. `mo(trang, tham)` mở một trang của App. */
 export function dungNhomPhapLy(mo) {
   dungQuan();
   const pos = ndDau('ct.pos');
@@ -95,7 +90,7 @@ export function NhanBct() {
   return <a className="nhan-bct" href={link} {...ngoai} {...ndDau('ct.bct.link')}><img src={anh} alt={nd('ct.bct.chu')} title={nd('ct.bct.chu')} loading="lazy" {...ndDau('ct.bct.anh')} /></a>;
 }
 
-/** Chân trang web 3 tầng. `mo(trang)` mở một trang của App. Ẩn khi tắt `hien.ct`. */
+/** Chân trang web 3 tầng. `mo(trang, tham)` mở một trang của App. Ẩn khi tắt `hien.ct`. */
 export function ChanTrang({ mo }) {
   const nhom = dungNhomPhapLy(mo);
   const pos = ndDau('ct.pos');
