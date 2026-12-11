@@ -39,10 +39,14 @@ KHÔNG làm: `PHIEN_BAN_CHINH_SACH` giữ 1; câu lưu ý "không phải là thu
   đọc từ mã, bản dựng của nó ép công tắc TẮT để giữ kiểm chữ bản tắt — bản bật do thu_KHDKGD B7 kiểm). Đã thử thật cả hai trạng thái (xem trang_thai.md).
 ## Bài thử cũ sửa
 - cong_cu/thu_KHIOSWEB5.js — MAN thêm tuyến dieukien (A1 phủ mọi trang chỉ chạy khi có Chromium; phần không trình duyệt giống bản gốc)
+- cong_cu/thu_KHUI3b.js — G1 so dong_y_chinh_sach với PHIEN_BAN_CHINH_SACH đọc từ src/chinhSach.js thay vì ghim 1 (soát vòng 2; bản gốc vẫn xanh trên code PR vì bản hiện tại = 1)
 ## Bài thử cũ đổi theo luật mới (ĐỎ trên gốc — không xin miễn)
 - thu_KHSUATONG3.js: K5 danh sách "Đi tới màn" thêm /dieu-kien-giao-dich (37 đường dẫn).
 - thu_KHIOSWEB2.js: đọc `PHIEN_BAN_CHINH_SACH` thật (A2, C2, C3, C5, CS-DY); A4 nguồn App.jsx chừa cả `dieukien`; C4 nguồn ManDongY `datDoc('')`; bản dựng ép `BAT_DIEU_KIEN = false`.
-## Câu hỏi
+## Soát vòng 2 (11.12) — sửa
+- viec/KH-THU-TONG-1/pos_gia.js: khách mẫu mặc định `dong_y_phien_ban` = PHIEN_BAN_CHINH_SACH đọc từ src/chinhSach.js (trước: 1 → bật bản 2 thì màn che phủ mọi bài đăng nhập).
+- Khi bật: lời dự phòng `CHUA_DONG_Y` dùng khoá mới `loi.CHUA_DONG_Y_DK` "Bạn cần đồng ý Điều kiện giao dịch chung và Chính sách riêng tư để tiếp tục." (src/dinhDang.js
+  `LOI_KHI_BAT_DK`; tắt → `loi.CHUA_DONG_Y` như cũ; lời quầy / lời POS vẫn thắng như trước).
 - Đã xong: Q1 (chọn A, làm sau công tắc), Q2 (có miễn), Q3 (chat chính 11.12: GIỮ nguyên văn "không ghi nợ" — văn bản chủ quán đã duyệt, không sửa),
   Q4 (chat chính 11.12: CÓ — khi bật, khối cuối trang Chính sách dùng khoá mới `csrt.dy2.chu` "Bạn chưa đồng ý {dk} và Chính sách riêng tư hiện hành. …" ({dk} = liên kết
   `csrt.dy2.dk` mở bảng nổi Điều kiện) + nút `csrt.dy2.nut` "Tôi đồng ý Điều kiện và Chính sách"; tắt → csrt.dy.* như cũ; trang Điều kiện KHÔNG có khối đồng ý — ca B8).

@@ -64,6 +64,7 @@ export const KHUNG_CHUNG = [
   chu('loi.CON_DON_DANG_LAM', 'Báo lỗi: còn đơn đang làm nên chưa xoá được tài khoản', 'Bạn còn đơn đang làm. Hãy chờ đơn xong rồi xoá tài khoản.'),
   chu('loi.TK_GIA_DINH', 'Báo lỗi: đang dùng ví gia đình nên chưa xoá được tài khoản', 'Tài khoản đang dùng ví gia đình. Nhờ quầy gỡ trước rồi xoá tài khoản.'),
   chu('loi.CHUA_DONG_Y', 'Báo lỗi: chưa đồng ý Chính sách riêng tư', 'Bạn cần đồng ý Chính sách riêng tư để tiếp tục.'),
+  chu('loi.CHUA_DONG_Y_DK', 'Báo lỗi (khi bật Điều kiện giao dịch chung — KH-DKGD): chưa đồng ý', 'Bạn cần đồng ý Điều kiện giao dịch chung và Chính sách riêng tư để tiếp tục.'),
   chu('loi.chung', 'Báo lỗi: lỗi khác', 'Có lỗi xảy ra. Thử lại sau.'),
   // Hỏi lại trước khi huỷ đơn chờ trả — dùng ở Theo dõi đơn ("Huỷ đơn") và Thanh toán ("Huỷ đơn đó"), KH-SUA-TONG-1 T-04 (khuôn components/HoiXoa.jsx)
   chu('hh.hoi', 'Hỏi huỷ đơn: câu hỏi lại ({tieu} = số đơn)', 'Bạn chắc chắn huỷ đơn {tieu}?', { bien: ['tieu'] }),

@@ -9,6 +9,8 @@ const vm = require('vm');
 const { pathToFileURL } = require('url');
 
 const GOC = path.join(__dirname, '..');
+// Bản Chính sách App đang dùng (KH-DKGD): đọc từ src/chinhSach.js — gộp cuối đổi 1 → 2 không phải sửa bài.
+const PHIEN_BAN_CS = Number((/export const PHIEN_BAN_CHINH_SACH = (\d+);/.exec(fs.readFileSync(path.join(GOC, 'src/chinhSach.js'), 'utf8')) || [])[1]) || 1;
 let dat = 0, hong = 0;
 const k = (ten, dung, them = '') => {
   if (dung) { dat++; console.log(`  ✓ ${ten}`); } else { hong++; console.log(`  ✗ ${ten}${them ? '  — ' + them : ''}`); }
@@ -488,7 +490,7 @@ async function trinhDuyet(pw) {
     await t.getByRole('button', { name: 'Hoàn tất' }).click();
     await t.waitForSelector('#login #mat-khau-moi'); await t.fill('#login #mat-khau-moi', 'matKhau1'); await t.fill('#login #mat-khau-lai', 'matKhau1'); await t.locator('#login .checkout-btn').click(); await yen(t);
     const xm = S.goi.filter((g) => g.duong === '/dang-nhap/xac-minh');
-    k('G1 gửi ten + xung_ho, địa chỉ trống thì KHÔNG gửi dia_chi → vào app', xm.length === 2 && JSON.stringify(xm[1].than) === '{"sdt":"0909123456","ma":"123456","ten":"Lê Hoa","xung_ho":"co","dong_y_chinh_sach":1}' && (await t.locator('#login').count()) === 0, JSON.stringify(xm[1]));
+    k('G1 gửi ten + xung_ho, địa chỉ trống thì KHÔNG gửi dia_chi → vào app', xm.length === 2 && JSON.stringify(xm[1].than) === JSON.stringify({ sdt: '0909123456', ma: '123456', ten: 'Lê Hoa', xung_ho: 'co', dong_y_chinh_sach: PHIEN_BAN_CS }) && (await t.locator('#login').count()) === 0, JSON.stringify(xm[1]));
   });
   for (const [code, error] of [['XUNG_HO_SAI', 'Cách xưng hô không hợp lệ'], ['DIA_CHI_QUA_DAI', 'Địa chỉ quá dài'], ['TEN_KHONG_HOP_LE', 'Tên không hợp lệ']]) {
     await ca(`dang-ky-${code}`, { token: '', pos: { khachMoi: true, loiBuoc3: { code, error } } }, async (t) => {

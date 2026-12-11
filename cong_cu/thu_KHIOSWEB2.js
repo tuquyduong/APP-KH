@@ -165,7 +165,7 @@ if (require.main === module) (async () => {
     && CTP.CAN_TU_POS.some((x) => x.cua === 'GET /toi' && x.truong.includes('khach.dong_y_phien_ban') && x.moi === true && x.viec_pos === 'DONG-Y-1' && x.co === true));
   await thu('B5 mã lỗi mới: POS không kèm lời → câu danh mục riêng (không câu chung); có lời → nguyên lời POS', () => {
     const chung = ND.nd('loi.chung');
-    const sai = ['XAC_NHAN_SAI', 'CON_DON_DANG_LAM', 'TK_GIA_DINH', 'CHUA_DONG_Y'].filter((c) => { const x = DD.loiTheoCode(c, ''); return !x || x === chung || x !== ND.nd(`loi.${c}`); });
+    const sai = ['XAC_NHAN_SAI', 'CON_DON_DANG_LAM', 'TK_GIA_DINH', 'CHUA_DONG_Y'].filter((c) => { const x = DD.loiTheoCode(c, ''); return !x || x === chung || x !== ND.nd(c === 'CHUA_DONG_Y' && CS.BAT_DIEU_KIEN ? 'loi.CHUA_DONG_Y_DK' : `loi.${c}`); }); // KH-DKGD: bật → câu nói cả hai văn bản
     return [sai.length === 0 && DD.loiTheoCode('MAT_KHAU_SAI', 'Lời POS') === 'Lời POS' && DD.loiTheoCode('CON_DON_DANG_LAM', 'Còn 1 đơn') === 'Còn 1 đơn', sai.join(',')];
   });
 

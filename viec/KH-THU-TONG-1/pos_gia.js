@@ -12,6 +12,9 @@ const path = require('path');
 const crypto = require('crypto');
 
 const GOC = path.join(__dirname, '..', '..');
+// Bản Chính sách App đang dùng — đọc THẲNG từ src/chinhSach.js (KH-DKGD soát vòng 2): khách mẫu mặc định đã đồng ý ĐÚNG bản hiện tại, để gộp cuối đổi
+// PHIEN_BAN_CHINH_SACH 1 → 2 mà màn che "Đồng ý" không phủ mọi bài đăng nhập. Bài cần khách chưa đồng ý tự đặt `dong_y` thấp hơn.
+const PHIEN_BAN_CS = Number((/export const PHIEN_BAN_CHINH_SACH = (\d+);/.exec(fs.readFileSync(path.join(GOC, 'src/chinhSach.js'), 'utf8')) || [])[1]) || 1;
 const URL0 = 'https://kh.test';
 const BAY_GIO = '2026-12-09T10:30:00'; // khai trương T4 09.12, 10:30 giờ VN
 const tr = (o) => JSON.parse(JSON.stringify(o));
@@ -247,7 +250,7 @@ function taoPos() {
     }
     const chan = can(); if (chan) return chan;
     switch (key) {
-      case 'GET /toi': return ok({ khach: raKhach(k, { qr: `KH-${k.sdt}`, hang: k.hang, so_du_vi: k.so_du_vi, qua_chao_mung: k.qua_chao_mung, co_mat_khau: !!k.mk, co_pin: !!k.pin, gioi_thieu: k.gioi_thieu, dong_y_phien_ban: Number.isFinite(k.dong_y) ? k.dong_y : 1, ...(P.tinh.soDiaChi ? { dia_chi_ds: raSo(k) } : {}) }) });
+      case 'GET /toi': return ok({ khach: raKhach(k, { qr: `KH-${k.sdt}`, hang: k.hang, so_du_vi: k.so_du_vi, qua_chao_mung: k.qua_chao_mung, co_mat_khau: !!k.mk, co_pin: !!k.pin, gioi_thieu: k.gioi_thieu, dong_y_phien_ban: Number.isFinite(k.dong_y) ? k.dong_y : PHIEN_BAN_CS, ...(P.tinh.soDiaChi ? { dia_chi_ds: raSo(k) } : {}) }) });
       case 'POST /toi/dia-chi': {
         if (!P.tinh.soDiaChi) return loi(404, 'KHONG_TIM_THAY'); // POS chưa có sổ (trước v48)
         if (!than || ![undefined, true, false].includes(than.mac_dinh)) return loi(400, 'YEU_CAU_KHONG_HOP_LE');
@@ -265,7 +268,7 @@ function taoPos() {
         const l = kiemSo(moi); if (l) return loi(400, l);
         if (than.mac_dinh === true) { k.so.forEach((x) => { x.mac_dinh = false; }); moi.mac_dinh = true; }
         k.so[i] = moi; return xongSo(k);
-      } // v39: khách mẫu coi như đã đồng ý bản 1
+      } // v39: khách mẫu coi như đã đồng ý bản hiện tại (PHIEN_BAN_CS)
       case 'POST /toi/dong-y': { // v39 DONG-Y-1 (chat App KH thêm khi gộp 07.12 — sau KH-IOS-WEB-2)
         const pb = than && than.phien_ban;
         if (!Number.isInteger(pb) || pb < 1) return loi(400, 'PHIEN_BAN_KHONG_HOP_LE');

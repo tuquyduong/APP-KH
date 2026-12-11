@@ -1,6 +1,7 @@
 // Hàm thuần của App KH (không đụng DOM / mạng) — bài thử cong_cu/thu_KHUNG.js nạp thẳng file này.
 import { nd } from './noiDung/nd.js';
 import { MA_LOI_QUAY } from './noiDung/nd/loiQuay.js';
+import { BAT_DIEU_KIEN } from './chinhSach.js';
 
 /** 25000 → "25.000đ". Không phải số → "" (không bịa số, CLAUDE.md §5.8). Đơn vị tiền: danh mục `gia.donVi`. */
 export function dinhDangGia(n) {
@@ -46,8 +47,11 @@ export function loiTheoCode(code, error) {
   const chuQuan = MA_LOI_QUAY.has(code) ? nd(`loiQuay.${code}`).trim() : '';
   if (chuQuan) return chuQuan;
   if (typeof error === 'string' && error.trim()) return error;
-  return nd(LOI_DU_PHONG.includes(code) ? `loi.${code}` : 'loi.chung');
+  if (!LOI_DU_PHONG.includes(code)) return nd('loi.chung');
+  return nd(BAT_DIEU_KIEN && LOI_KHI_BAT_DK[code] ? LOI_KHI_BAT_DK[code] : `loi.${code}`);
 }
+/** Khi bật Điều kiện giao dịch chung (KH-DKGD, cách A — đồng ý chung số phiên bản): lời dự phòng nói cả hai văn bản. */
+const LOI_KHI_BAT_DK = { CHUA_DONG_Y: 'loi.CHUA_DONG_Y_DK' };
 
 /** Ghép địa chỉ POS: bỏ `/` thừa cuối của gốc; gốc không đặt → '' (cùng gốc, dùng proxy dev). */
 export function ghepDiaChi(goc, duong) {

@@ -95,6 +95,11 @@ const chuKhoi = (x) => x.dong.map((d) => d.map((p) => p.chu).join('')).join('\n'
   k('A10 DangNhap.jsx + ManDongY.jsx + ChinhSach.jsx (khối cuối trang) chọn chữ theo BAT_DIEU_KIEN (tắt → khoá cũ dy.dk.* / dy.*; bật → dy.dk2.* / dy2.*), chung số phiên bản đồng ý (không biến đồng ý riêng)',
     /BAT_DIEU_KIEN\s*(\/\*[^*]*\*\/)?\s*\?\s*<span \{\.\.\.ndDau\('dy\.dk2\.cau'\)\}/.test(dn) && /k=\{BAT_DIEU_KIEN \? 'dy\.dk2\.can' : 'dy\.dk\.can'\}/.test(dn)
     && /k=\{BAT_DIEU_KIEN \? 'dy2\.tieuDe' : 'dy\.tieuDe'\}/.test(mdy) && /BAT_DIEU_KIEN \? 'csrt\.dy2\.nut' : 'csrt\.dy\.nut'/.test(docTho('src/pages/ChinhSach.jsx')) && /dongYChinhSach\(PHIEN_BAN_CHINH_SACH\)/.test(mdy) && !/DIEU_KIEN/.test(docTho('src/luongDangNhap.js')));
+  const DDH = await nap('src/dinhDang.js'), NDM = await nap('src/noiDung/nd.js');
+  const loiDy = DDH.loiTheoCode ? DDH.loiTheoCode('CHUA_DONG_Y', '') : '';
+  k('A11 lời dự phòng CHUA_DONG_Y theo công tắc: bật → nói cả Điều kiện giao dịch chung và Chính sách riêng tư (loi.CHUA_DONG_Y_DK), tắt → như cũ (loi.CHUA_DONG_Y)',
+    DM['loi.CHUA_DONG_Y_DK'] && DM['loi.CHUA_DONG_Y_DK'].macDinh === 'Bạn cần đồng ý Điều kiện giao dịch chung và Chính sách riêng tư để tiếp tục.'
+    && loiDy === NDM.nd(CS.BAT_DIEU_KIEN ? 'loi.CHUA_DONG_Y_DK' : 'loi.CHUA_DONG_Y') && DDH.loiTheoCode('CHUA_DONG_Y', 'Lời POS') === 'Lời POS', J([loiDy, DDH.loiNap]));
   const MN = await nap('src/noiDung/manNhom.js');
   k('A8 /admin: tuyến "dieukien" có trong Đi tới màn (DS_MAN) và gắn nhóm "Điều kiện giao dịch chung" (Chữ của màn này)', (DD.DS_MAN || []).some((e) => e.trang === 'dieukien')
     && MN.NHOM_THEO_TRANG && J(MN.NHOM_THEO_TRANG.dieukien) === J(['Điều kiện giao dịch chung']), J(MN.NHOM_THEO_TRANG && MN.NHOM_THEO_TRANG.dieukien));

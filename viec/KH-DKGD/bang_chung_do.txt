@@ -5,9 +5,12 @@ thu_KHDKGD.js trên gốc 8024cfa: 1 đạt · 22 hỏng (chỉ A9 đoạn 2.6 x
 thu_KHIOSWEB2.js trên gốc 8024cfa: 47 đạt · 2 hỏng (A4 App.jsx chưa chừa dieukien; C4 ManDongY chưa datDoc('')) · trên nhánh 49 đạt · 0 hỏng · Chromium 337 đạt · 0 hỏng
 thu_KHSUATONG3.js trên gốc 8024cfa: 17 đạt · 1 hỏng (K5 "Đi tới màn" thiếu /dieu-kien-giao-dich) · trên nhánh 18 đạt · 0 hỏng · Chromium 31 đạt · 0 hỏng
 thu_KHIOSWEB5.js trên gốc 8024cfa: 31 đạt · 0 hỏng (phần thuần không đổi) · trên nhánh 31 đạt · 0 hỏng · Chromium 361 đạt · 0 hỏng (A1 "phủ mọi trang" cần tuyến dieukien — theo báo cáo soát vòng 1; máy không chạy lại bản bài cũ trên nhánh)
+Soát vòng 2: thu_KHUI3b.js (G1 đọc PHIEN_BAN thật) — bài cũ sửa, xin miễn A11 (bản gốc xanh trên code PR); trên nhánh 59 đạt · 0 hỏng · Chromium 176/0.
+  pos_gia.js mặc định dong_y = bản hiện tại: gỡ riêng chỗ vá, bật công tắc → thu_KHMENUHL2 38/3, thu_KHSODIACHI 40/8 (màn che phủ); có vá → 47/0, 87/0.
 Hai trạng thái công tắc (tạm sửa src/chinhSach.js, KHÔNG commit): BAT_DIEU_KIEN = true + PHIEN_BAN_CHINH_SACH = 2 → thu_KHDKGD 23/0 · Chromium 103/0; thu_KHIOSWEB2 49/0 · Chromium 337/0;
   `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js` 133 đạt · 0 hỏng. Trả về false + 1 → cùng số xanh.
-SỐ CA cong_cu/thu_KHDKGD.js: 23
+SỐ CA cong_cu/thu_KHDKGD.js: 24
 SỐ CA cong_cu/thu_KHSUATONG3.js: 18
 SỐ CA cong_cu/thu_KHIOSWEB2.js: 49
 SỐ CA cong_cu/thu_KHIOSWEB5.js: 31
+SỐ CA cong_cu/thu_KHUI3b.js: 59
