@@ -43,3 +43,11 @@ Hợp đồng TẠM: "Ghi chú v48 — tin ưu đãi & tin quán, hộp tin, hai
 - thiet_ke/trao_doi/THONG_BAO_POS_GUI_APPKH_11122026.md
 - thiet_ke/HOP_DONG_CAU_NOI_IOS.md
 - CLAUDE.md
+
+## Quyết định chủ quán trong việc (chat App KH chép, 11.12.2026)
+- 15:53 — tên công tắc tin đơn ở Tài khoản: **"Thông báo đơn hàng"** (mặc định danh mục `tb.tk.ten`; khác dòng "Đơn hàng" = lịch sử đơn). Công tắc kia giữ "Ưu đãi & tin mới".
+- `kh_tin_da_doc` giữ như CLAUDE.md §8 hiện nay (Đăng xuất / khách khác → xoá) — KHÔNG thêm ngoại lệ.
+## Soát độc lập vòng 1 (KHÔNG ĐẠT → sửa trong việc này)
+- Bảo mật: chỗ nhớ hộp tin gắn với phiên (token), quên ở mọi đường thoát phiên (Đăng xuất · "Để sau" · hết phiên 401); ca A → "Để sau" → B đăng nhập không thấy tin A.
+- `mo` lạ → Trang chủ ở cả web (sw.js + App) và App iPhone: vẫn xoá `?mo=&tin=` khỏi thanh địa chỉ + `/cham`. Mã trong `mo` ≤ 64 (= MA_MO_TOI_DA của POS).
+- Nhẹ: dò chỗ mở bằng hasOwnProperty; lớp `co-chuong` chỉ khi chuông hiện; ảnh hộp tin + Tài khoản ở 360 / 430.
