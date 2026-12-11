@@ -3,7 +3,7 @@
 ## Mục tiêu
 Lần gộp cuối KH-CS-2 chỉ đổi `src/chinhSach.js`: `PHIEN_BAN_CHINH_SACH = 2`, `BAT_DIEU_KIEN = true`. Ô Email / Giới tính ở Hồ sơ tự bật theo số chính sách.
 ## Phạm vi
-src/noiDung/nd/taiKhoan.js (`hien.hoso.thongTinThem` macDinh = PHIEN_BAN_CHINH_SACH >= 2), cong_cu/thu_KHHOSO1.js (đọc số từ mã; ca TẮT đặt công tắc tắt rõ),
+cong_cu/thu_KHCS2SAN.js (mới), src/noiDung/nd/taiKhoan.js (`hien.hoso.thongTinThem` macDinh = PHIEN_BAN_CHINH_SACH >= 2), cong_cu/thu_KHHOSO1.js (đọc số từ mã; ca TẮT đặt công tắc tắt rõ),
 cong_cu/thu_KHCHUMA1.js (CHUA_DONG_Y theo BAT_DIEU_KIEN — câu loi.CHUA_DONG_Y_DK).
 ## Bài thử cũ sửa
 - cong_cu/thu_KHHOSO1.js — A5 đọc số chính sách từ mã (bản 1 → TẮT như cũ, bản 2 → BẬT); phần Chromium ca TẮT đặt bản nội dung tắt rõ ràng; số ca không đổi

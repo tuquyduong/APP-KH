@@ -1,3 +1,9 @@
 Không có bài thử mới — hai bài cũ sửa được miễn (bản gốc vẫn xanh trên code mới, trạng thái bản 1).
 SỐ CA cong_cu/thu_KHHOSO1.js: 22
 SỐ CA cong_cu/thu_KHCHUMA1.js: 22
+
+Bài mới chạy trên GỐC a2c1cd7:
+cong_cu/thu_KHCS2SAN.js:
+  ✗ A2 công tắc Email / Giới tính ở Hồ sơ bật THEO số chính sách (bản 1 → tắt, bản ≥ 2 → bật) — không phải sửa tay lúc gộp cuối  — {"khoa":"hien.hoso.thongTinThem","man":"Hồ sơ","ten":"Hiện thẻ: Thông tin thêm (Email, Giới tính) ở Hồ sơ — chỉ bật khi Chính sách riêng tư bản 2 đã đăng","loai":"battat","macDinh":false}
+1 đạt · 1 hỏng
+SỐ CA cong_cu/thu_KHCS2SAN.js: 2
