@@ -59,3 +59,6 @@ Hợp đồng TẠM: "Ghi chú v48 — tin ưu đãi & tin quán, hộp tin, hai
 ## Hợp đồng chính thức (11.12 tối)
 - POS gộp THONG-BAO-KM-1 = **v49**; App main chép v49–v52 (KH-HD-52, e4e3c47). Việc này đối chiếu theo `thiet_ke/HOP_DONG_API_KH.md` "Ghi chú v49" (nguyên văn trùng bản TẠM) —
   bỏ bản TẠM ở `thiet_ke/trao_doi/`, `DA_HEN_POS` rỗng, `canTuPos` co:true.
+
+## Bài thử cũ sửa
+- cong_cu/thu_KHKHOP1.js — B3 danh sách cửa /kiemkhop gọi khi chưa đăng nhập thêm `/thong-bao/chung` (cửa v49 không token, canTuPos co:true); trên gốc chưa gọi nên bài vẫn xanh
