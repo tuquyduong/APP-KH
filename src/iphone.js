@@ -161,7 +161,7 @@ export const dangKyThongBao = trong(async () => {
   return cho;
 });
 /**
- * Tin → đường dẫn nội bộ: `mo` là đường dẫn nội bộ → nguyên; `mo` theo danh sách hợp đồng TẠM v48 (KH-THONG-BAO: `menu`, `mon:<mã>`…) hoặc tin `khuyen_mai`
+ * Tin → đường dẫn nội bộ: `mo` là đường dẫn nội bộ → nguyên; `mo` theo danh sách hợp đồng v49 (KH-THONG-BAO: `menu`, `mon:<mã>`…) hoặc tin `khuyen_mai`
  * → `/trangchu?mo=<mo>&tin=<id>` (App.jsx mở theo `mo` + báo /cham "day"; `mo` lạ của tin ưu đãi → Trang chủ); không thì đơn sẵn sàng → /don/<ma_don>.
  * Hàm 10 của khung KHÔNG đổi (chỉ đọc `notification.data` — trường riêng ngoài `aps`).
  */

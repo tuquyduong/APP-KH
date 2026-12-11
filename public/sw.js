@@ -118,7 +118,7 @@ self.addEventListener('message', (e) => {
 
 // ── Thông báo "Đơn đã sẵn sàng" (KH-TB-WEB, hợp đồng v38 THONG-BAO-1) ──
 // POS đẩy JSON { tieu_de, noi_dung, loai, ma_don } → hiện tin; chạm tin → mở Theo dõi đơn /don/<ma_don> (tuyến `theodoi` của src/duongDan.js).
-// Tin ưu đãi / tin quán (KH-THONG-BAO, hợp đồng TẠM v48): { tieu_de, noi_dung, loai: "khuyen_mai", id, nhom, mo } → chạm tin mở `/trangchu?mo=<mo>&tin=<id>`:
+// Tin ưu đãi / tin quán (KH-THONG-BAO, hợp đồng v49): { tieu_de, noi_dung, loai: "khuyen_mai", id, nhom, mo } → chạm tin mở `/trangchu?mo=<mo>&tin=<id>`:
 // App (src/moTin.js + App.jsx) đọc rồi xoá khỏi địa chỉ, mở theo `mo`, báo /cham (tu "day"). sw.js chỉ lọc dạng chuỗi — App kiểm `mo` đủ (lạ → Trang chủ).
 // Tin hỏng / thiếu tiêu đề → tin MẶC ĐỊNH: chữ là mục danh mục tb.sw.* — trang gửi qua message 'chuTin' (src/thongBaoDay.js), cất trong kho đệm; chưa có → CHU_DU_PHONG (= macDinh).
 const CHU_TIN = '/__tb_chu';

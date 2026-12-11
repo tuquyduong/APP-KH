@@ -4,7 +4,7 @@
 //   hetPhien (mọi cửa có token trả 401) · tat404 (cửa tuỳ chọn tắt: giao, gift, qua, danh-gia, thiet-bi → 404 KHONG_TIM_THAY) ·
 //   thongBao (KH-SUA-TONG-1: GET /thiet-bi/khoa-web trả khoá — quán bật Web Push, thẻ mời ở Theo dõi đơn hiện được; mặc định tắt → 404;
 //     KH-THONG-BAO: bật thì POST /thiet-bi trả { id: 7 } và ghi P.thietBi; DELETE trả { da_xoa: true }) ·
-//   hopTin (KH-THONG-BAO, hợp đồng TẠM THONG-BAO-KM-1 v48: GET /thong-bao (token), GET /thong-bao/chung, POST /thong-bao/:id/cham — tin ở P.tin / P.tinChung, lượt chạm ở P.cham;
+//   hopTin (KH-THONG-BAO, hợp đồng v49 THONG-BAO-KM-1: GET /thong-bao (token), GET /thong-bao/chung, POST /thong-bao/:id/cham — tin ở P.tin / P.tinChung, lượt chạm ở P.cham;
 //     mặc định tắt → cả ba 404 KHONG_TIM_THAY như công tắc quán tắt) · chamGiaHan (ms trễ riêng của POST /gia-han) ·
 //   anhV43 (KH-HD-43, hẹn v43 ANH-APP-1: ảnh nhóm / ô cố định / hạng / gói / quà có ảnh thật — xem ANH_V43, có cả null và ảnh 404 — + /quan có số, địa chỉ) ·
 //   v42 (POS cũ: /menu không nhom_ds / o_co_dinh, /hang /goi-nap /qua không `anh`, GET /quan 404). Mặc định: trường v43 có, ảnh null, /quan chỉ có tên.
@@ -249,7 +249,7 @@ function taoPos() {
         }
         return ok({ token: capToken(kh.sdt, true), khach: raKhach(kh) });
       }
-      // KH-THONG-BAO (TẠM v48): hai cửa KHÔNG token. Tắt → 404 như công tắc quán tắt; /cham: id dạng d… / không có → 404; nen_tang / tu lạ → 400.
+      // KH-THONG-BAO (v49): hai cửa KHÔNG token. Tắt → 404 như công tắc quán tắt; /cham: id dạng d… / không có → 404; nen_tang / tu lạ → 400.
       case 'GET /thong-bao/chung': return P.tinh.hopTin ? ok({ data: tr(P.tinChung) }) : loi(404, 'KHONG_TIM_THAY');
       case 'POST /thong-bao/:id/cham': {
         if (!P.tinh.hopTin) return loi(404, 'KHONG_TIM_THAY');
@@ -287,7 +287,6 @@ function taoPos() {
         if (!Number.isInteger(pb) || pb < 1) return loi(400, 'PHIEN_BAN_KHONG_HOP_LE');
         k.dong_y = pb; return ok({ dong_y_phien_ban: pb });
       }
-      case 'GET /thong-bao': case 'GET /thong-bao/chung': case 'POST /thong-bao/:id/cham': return loi(404, 'KHONG_TIM_THAY'); // v49 hộp tin: quán chưa bật (KH-HD-52; KH-THONG-BAO vẽ phần thật)
       case 'GET /the-vi': return loi(404, 'KHONG_TIM_THAY'); // v41 WALLET-1: công tắc mặc định TẮT (chat App KH thêm khi gộp KH-HD-41 07.12)
       case 'GET /toi/truoc-khi-xoa': // v40 XOA-TK-1 (chat App KH thêm khi gộp KH-HD-40 07.12)
         return ok({ so_du_vi: k.so_du_vi || 0, qua_chao_mung: k.qua_chao_mung || null, diem: 0, voucher_chua_dung: (k.vc || []).length, the: null, goi_tra_truoc_con: [], don_dang_lam: 0, chan: null });

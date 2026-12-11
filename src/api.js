@@ -39,7 +39,7 @@ function loiApi(status, code, error, duLieu = null) {
 
 // Cửa công khai của hợp đồng v2 (token: không): không gửi kèm phiên, nên phiên hết hạn không bị xoá oan vì chúng.
 const CUA_CONG_KHAI = ['/hang', '/gio-vang', '/gio-hoat-dong', '/chuong-trinh', '/quang-cao', '/goi-nap', '/giao/cai-dat', '/gift-card', '/quan', '/thong-bao/chung'];
-const CUA_CONG_KHAI_MAU = /^\/thong-bao\/[^/]+\/cham$/; // KH-THONG-BAO: đếm lượt chạm tin — KHÔNG token, KHÔNG danh tính (hợp đồng TẠM v48)
+const CUA_CONG_KHAI_MAU = /^\/thong-bao\/[^/]+\/cham$/; // KH-THONG-BAO: đếm lượt chạm tin — KHÔNG token, KHÔNG danh tính (hợp đồng v49)
 const laCongKhai = (duong) => CUA_CONG_KHAI.includes(duong) || CUA_CONG_KHAI_MAU.test(duong);
 
 // Chế độ sửa (/admin, KH-ADMIN-1 D7): MỌI lệnh GHI /api/kh bị chặn ở đây (không gửi), trừ báo giá + đăng nhập khách (để xem các màn). Lỗi chặn là 4xx có `code`
@@ -172,7 +172,7 @@ export const dongYChinhSach = (phienBan) => goi('POST', '/toi/dong-y', { phien_b
 export const layKhoaWeb = () => ngam(() => goi('GET', '/thiet-bi/khoa-web'));
 export const dangKyThietBi = (than) => ngam(() => goi('POST', '/thiet-bi', than));
 export const xoaThietBi = (id) => ngam(() => goi('DELETE', `/thiet-bi/${encodeURIComponent(id)}`));
-// KH-THONG-BAO — hộp tin 🔔 (hợp đồng TẠM THONG-BAO-KM-1 v48 → chốt v49; DA_HEN_POS): quán tắt công tắc → cả ba 404 KHONG_TIM_THAY (App ẩn chuông). Thẻ phụ → ngầm.
+// KH-THONG-BAO — hộp tin 🔔 (hợp đồng v49 THONG-BAO-KM-1): quán tắt công tắc → cả ba 404 KHONG_TIM_THAY (App ẩn chuông). Thẻ phụ → ngầm.
 // /thong-bao/chung (khách chưa đăng nhập) và /cham không token (CUA_CONG_KHAI); /thong-bao có token. Luật ở src/hopTin.js.
 export const layHopTin = () => ngam(() => goi('GET', '/thong-bao'));
 export const layHopTinChung = () => ngam(() => goi('GET', '/thong-bao/chung'));

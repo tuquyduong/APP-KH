@@ -7,7 +7,7 @@
 // Máy dùng chung (KH-MAY-CHUNG, chủ quán 11.12 chọn A): App iPhone nhớ cờ kh_may_tung_bat = '1' (KHÔNG trong luuMay — sống qua đổi khách; không số, không mã) →
 // khách KHÁC đăng nhập thì POST máy với cho_phep false: POS chuyển máy sang khách mới (hợp đồng v38), khách trước thôi nhận tin trên máy này (như web làm với subscription).
 // Khách chưa đồng ý Chính sách → máy gửi cho_phep false (giữ lựa chọn trên máy); "Để sau" ở màn Đồng ý → DELETE máy (goKhiDeSau).
-// HAI công tắc (KH-THONG-BAO; hợp đồng TẠM THONG-BAO-KM-1 v48, QĐ 08.12 "như Shopee"): cho_phep { don_hang, uu_dai } + nen_tang. Bản lưu: `bat` = Đơn hàng (tên cũ — máy đã bật
+// HAI công tắc (KH-THONG-BAO; hợp đồng v49 THONG-BAO-KM-1, QĐ 08.12 "như Shopee"): cho_phep { don_hang, uu_dai } + nen_tang. Bản lưu: `bat` = Đơn hàng (tên cũ — máy đã bật
 // từ KH-TB-WEB giữ nguyên), `uu` = Ưu đãi & tin mới (máy cũ: không có → false). `uu_dai: true` CHỈ khi khách tự bật dòng "Ưu đãi & tin mới" hoặc tích ô ở hộp xin quyền
 // (Apple 4.5.4) — không đâu tự bật. Mọi luật máy dùng chung / chưa đồng ý / chờ lời gửi lại áp cho CẢ HAI loại tin (cả hai cùng false).
 import { layKhoaWeb, dangKyThietBi, xoaThietBi, dangCheDoSua } from './api.js';
@@ -54,9 +54,9 @@ export function docLuu() {
 const KHOA_LOAI = { don: 'bat', uu: 'uu' };
 const TAT_CA = { bat: false, uu: false };
 const chonCua = (l) => ({ bat: l.bat, uu: l.uu });
-/** Thân `cho_phep` (hợp đồng TẠM v48): luôn gửi ĐỦ hai trường — thiếu `don_hang` POS hiểu là BẬT. */
+/** Thân `cho_phep` (hợp đồng v49): luôn gửi ĐỦ hai trường — thiếu `don_hang` POS hiểu là BẬT. */
 export const choPhep = (c) => ({ don_hang: c.bat === true, uu_dai: c.uu === true });
-/** `nen_tang` (hợp đồng TẠM v48): App iPhone → ios · trình duyệt Android → android · còn lại → web. */
+/** `nen_tang` (hợp đồng v49): App iPhone → ios · trình duyệt Android → android · còn lại → web. */
 export const nenTang = (w = globalThis) => (trongAppIphone() ? 'ios' : /Android/.test((w.navigator && w.navigator.userAgent) || '') ? 'android' : 'web');
 function ghiLuu(them) {
   try { localStorage.setItem(KHOA_THONG_BAO, JSON.stringify({ ...docLuu(), ...them })); } catch { /* kho chặn: chỉ không nhớ */ }
@@ -126,7 +126,7 @@ async function laySub(w) {
 function guiChuTin(w) {
   Promise.resolve(w.navigator.serviceWorker.ready).then((dk) => dk && dk.active && dk.active.postMessage({ loai: 'chuTin', tieuDe: nd('tb.sw.tieuDe'), noiDung: nd('tb.sw.noiDung') })).catch(() => {});
 }
-// POST /thiet-bi — CHỈ các trường của hợp đồng (v38 + TẠM v48). Nhớ id POS trả (để DELETE khi Đăng xuất). `cua` = { bat, uu } gửi POS; `luu` = lựa chọn của khách giữ trên máy
+// POST /thiet-bi — CHỈ các trường của hợp đồng (v38 + v49). Nhớ id POS trả (để DELETE khi Đăng xuất). `cua` = { bat, uu } gửi POS; `luu` = lựa chọn của khách giữ trên máy
 // (khác `cua` khi khách chưa đồng ý Chính sách: POS nhận false, máy vẫn nhớ khách đã chọn bật → đồng ý xong gửi lại true).
 async function gui(sub, cua, w, luu = cua) {
   const tm = tenMay(w.navigator.userAgent);

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// THỬ KH-THONG-BAO (bước 1–2 của POS THONG-BAO-KM-1, hợp đồng TẠM v48 → chốt v49 — thiet_ke/trao_doi/THONG_BAO_POS_GUI_APPKH_11122026.md):
+// THỬ KH-THONG-BAO (bước 1–2 của POS THONG-BAO-KM-1, hợp đồng /api/kh v49 — thiet_ke/HOP_DONG_API_KH.md "Ghi chú v49", chép ở KH-HD-52):
 // hai công tắc "Đơn hàng" / "Ưu đãi & tin mới" (cho_phep { don_hang, uu_dai } + nen_tang), hộp tin 🔔 (/thong-bao, /thong-bao/chung, /cham), mở theo `mo`,
 // chạm tin đẩy (sw.js + App iPhone hàm 10) → `/trangchu?mo=&tin=`.
 // Phần 1–5 chạy ở mọi nơi (fetch / localStorage / Capacitor / sw GIẢ). Phần 6 = App thật trong Chromium + POS giả (viec/KH-THU-TONG-1/pos_gia.js) —
@@ -83,7 +83,7 @@ const BAY = '2026-12-09 10:30:00';
 (async () => {
   console.log('Phần 1 — moTin.js (thuần)');
   const M = await nap('src/moTin.js');
-  k('A4 dichCuaMo: 8 chỗ mở của hợp đồng TẠM (trang_chu · menu · vi · uu_dai · gio_vang · mon: · ct: · don:)',
+  k('A4 dichCuaMo: 8 chỗ mở của hợp đồng v49 (trang_chu · menu · vi · uu_dai · gio_vang · mon: · ct: · don:)',
     J(['trang_chu', 'menu', 'vi', 'uu_dai', 'gio_vang', 'mon:tea_12', 'ct:sinh_nhat', 'don:A123'].map(M.dichCuaMo))
     === J([{ trang: 'trangchu' }, { trang: 'menu' }, { trang: 'vi' }, { trang: 'uudai' }, { gioVang: true }, { mon: 'tea_12' }, { ct: 'sinh_nhat' }, { don: 'A123' }]));
   const la = ['', 'abc', 'mon:', 'mon:../x', 'ma:SALE10', 'https://x.com', '/uudai', 'menu:x', 'don:a/b', null, 42, 'mon:' + 'x'.repeat(65), 'constructor', '__proto__', 'toString', 'hasOwnProperty'];
@@ -299,9 +299,16 @@ const BAY = '2026-12-09 10:30:00';
   k('A3 api.js: /thong-bao/chung + /cham KHÔNG token (cửa công khai); /thong-bao có token; ba lời gọi ngầm (không vòng chờ)',
     /CUA_CONG_KHAI = \[[^\]]*'\/thong-bao\/chung'/.test(api) && /CUA_CONG_KHAI_MAU = \/\^\\\/thong-bao\\\/\[\^\/\]\+\\\/cham\$\//.test(api)
     && /layHopTin = \(\) => ngam\(\(\) => goi\('GET', '\/thong-bao'\)\)/.test(api) && /chamTin = \(id, than\) => ngam\(/.test(api));
-  k('K8 ba cửa hộp tin ghi ĐÃ HẸN (DA_HEN_POS — hợp đồng TẠM v48, chưa ở bản chép v47); canTuPos co:false viec_pos THONG-BAO-KM-1',
-    /DA_HEN_POS = \['GET \/thong-bao', 'GET \/thong-bao\/chung', 'POST \/thong-bao\/:id\/cham'\]/.test(docTho('kiem_tra_truoc_khi_giao.js'))
-    && ['GET /thong-bao', 'GET /thong-bao/chung', 'POST /thong-bao/:id/cham'].every((cua) => CT.CAN_TU_POS.some((x) => x.cua === cua && x.co === false && x.viec_pos === 'THONG-BAO-KM-1')));
+  const HD = docTho('thiet_ke/HOP_DONG_API_KH.md');
+  k('K8 ba cửa hộp tin ĐÃ ở hợp đồng v49 (bảng cửa + khối máy đọc), DA_HEN_POS rỗng; canTuPos co:true viec_pos THONG-BAO-KM-1; /kiemkhop gọi hai cửa GET (không gọi /cham)',
+    /DA_HEN_POS = \[\]/.test(docTho('kiem_tra_truoc_khi_giao.js'))
+    && ['"duong": "/thong-bao", "token": true', '"duong": "/thong-bao/chung", "token": false', '"duong": "/thong-bao/:id/cham", "token": false'].every((x) => HD.includes(x))
+    && ['GET /thong-bao', 'GET /thong-bao/chung', 'POST /thong-bao/:id/cham'].every((cua) => CT.CAN_TU_POS.some((x) => x.cua === cua && x.co === true && x.viec_pos === 'THONG-BAO-KM-1'))
+    && /'GET \/thong-bao': layHopTin, 'GET \/thong-bao\/chung': layHopTinChung/.test(docTho('src/pages/KiemKhop.jsx')) && !/chamTin/.test(docTho('src/pages/KiemKhop.jsx')));
+  k('A3 trường data[] App đọc = đúng trường hợp đồng v49 { id, nhom, tieu_de, noi_dung, luc, het_han, mo }; /cham gửi { nen_tang, tu }; /thiet-bi cho_phep { don_hang, uu_dai } + nen_tang',
+    /`data\[\] \{ id, nhom, tieu_de, noi_dung, luc, het_han, mo \}`/.test(HD) && /POST \/thong-bao\/:id\/cham` \| không \| `\{ nen_tang: "ios" \\\| "android" \\\| "web", tu\?: "day" \\\| "hop" \}`/.test(HD)
+    && /cho_phep\? \{ don_hang\?, uu_dai\?, don_san_sang\? \}, nen_tang\? \}/.test(HD)
+    && ['t.id', 't.tieu_de', 't.luc', 't.nhom', 't.noi_dung', 't.het_han', 't.mo'].every((x) => docTho('src/hopTin.js').includes(x)) && /chamTin\(ma, \{ nen_tang: nenTang\(\), tu \}\)/.test(docTho('src/hopTin.js')));
   const hq = docTho('src/components/HopQuyenNhac.jsx');
   k('A1 hộp xin quyền App iPhone: ô "khuyến mãi và quà tặng" KHÔNG tích sẵn, chỉ khi quán bật + máy chưa bật ưu đãi; Bật + được quyền + tích → batNhan(…, "uu")',
     /const \[uu, datUu\] = useState\(false\)/.test(hq) && /const coUu = !!khoa && !docLuu\(\)\.uu/.test(hq) && /if \(coUu && uu\) batNhan\(khoa, globalThis, 'uu'\)/.test(hq) && /data-nd|ndDau\('ip\.hop\.uu'\)/.test(hq));

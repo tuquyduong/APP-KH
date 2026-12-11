@@ -1,4 +1,4 @@
-// "Mở tới" của một tin (KH-THONG-BAO; hợp đồng TẠM THONG-BAO-KM-1 bước 1–2 — `mo` trong hộp tin, Web Push và APNs, cùng một danh sách).
+// "Mở tới" của một tin (KH-THONG-BAO; hợp đồng v49 THONG-BAO-KM-1 bước 1–2 — `mo` trong hộp tin, Web Push và APNs, cùng một danh sách).
 // Hàm THUẦN, không phụ thuộc gì (iphone.js, hopTin.js, App.jsx cùng dùng; bài thử nạp thẳng). sw.js không nạp được module → chỉ chuyển nguyên chuỗi `mo` cho App.
 //   trang_chu · menu · vi · uu_dai · gio_vang · mon:<mã món> · ct:<mã chương trình> · don:<mã đơn>
 // `mo` lạ, mã sai dạng → Trang chủ (không báo lỗi — POS thêm loại tin mới thì App cũ không vỡ). `ma:<MÃ>` (mã săn sale) là bước 3–4, CHƯA có hợp đồng → coi là lạ.
@@ -28,7 +28,7 @@ export function idTin(id) {
   return MA.test(s) ? s : '';
 }
 
-/** Tin đơn hàng do POS ghép từ đơn (id bắt đầu "d") — KHÔNG gọi /cham (hợp đồng TẠM). */
+/** Tin đơn hàng do POS ghép từ đơn (id bắt đầu "d") — KHÔNG gọi /cham (hợp đồng v49). */
 export const laTinDon = (id) => /^d/.test(idTin(id));
 
 /** Đường dẫn nội bộ mang tin đẩy vừa chạm (Web Push mở cửa sổ / App iPhone hàm 10) → App.jsx đọc rồi xoá khỏi thanh địa chỉ. `mo` lạ → ''. */

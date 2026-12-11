@@ -1,6 +1,6 @@
 // Hộp xin quyền thông báo ĐÚNG LÚC trong App iPhone (KH-TB-IOS — thư iPhone 08.12b mục 2). Mở khi dungKeHoach.js phát SU_KIEN_CAN_QUYEN (khách vừa lưu một nhắc mà iPhone chưa cho phép).
 // Chưa hỏi → "Bật" (lời gọi ĐẦU của cú chạm: xinQuyenNhacMay) / "Để sau". Đã từ chối → hướng dẫn + "Mở Cài đặt" (hàm 14, chỉ khung bản 9). Ngoài App iPhone: không bao giờ mở.
-// Ô "Nhận cả tin ưu đãi, món mới, khuyến mãi và quà tặng" (KH-THONG-BAO, hợp đồng TẠM THONG-BAO-KM-1 v48): KHÔNG tích sẵn; chỉ hiện khi quán bật gửi thông báo
+// Ô "Nhận cả tin ưu đãi, món mới, khuyến mãi và quà tặng" (KH-THONG-BAO, hợp đồng v49 THONG-BAO-KM-1): KHÔNG tích sẵn; chỉ hiện khi quán bật gửi thông báo
 // (layKhoa) và máy chưa bật "Ưu đãi & tin mới". Khách tích + "Bật" được quyền → batNhan(…, 'uu') (POST cho_phep.uu_dai true — Apple 4.5.4: khách tự đồng ý câu có chữ "ưu đãi").
 import { useEffect, useState } from 'react';
 import { xinQuyenNhacMay, moCaiDatApp } from '../iphone.js';

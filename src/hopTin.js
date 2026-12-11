@@ -1,4 +1,4 @@
-// Hộp tin 🔔 (KH-THONG-BAO; hợp đồng TẠM THONG-BAO-KM-1 bước 1–2 — POS v48 trên nhánh, chốt v49 — thiet_ke/trao_doi/THONG_BAO_POS_GUI_APPKH_11122026.md).
+// Hộp tin 🔔 (KH-THONG-BAO; hợp đồng /api/kh v49 THONG-BAO-KM-1 bước 1–2 — thiet_ke/HOP_DONG_API_KH.md "Ghi chú v49").
 // MỘT chỗ cho luật hộp tin: tải (chưa đăng nhập → /thong-bao/chung không token; đã đăng nhập → /thong-bao), đọc phần tử, 30 ngày / mới trước / hết hạn, "đã đọc" trên máy,
 // đếm chưa đọc, báo "đã chạm" về POS (/cham — mỗi máy một lần / tin, tin đơn `d…` không gọi). Quán tắt công tắc → 404 → `tat` (App ẩn chuông, /thongbao về Trang chủ).
 // Mở theo `mo`: src/moTin.js (thuần) + App.jsx (cần menu, Giờ vàng). Màn: src/pages/HopTin.jsx; chuông: NutChuong ở Trang chủ.
