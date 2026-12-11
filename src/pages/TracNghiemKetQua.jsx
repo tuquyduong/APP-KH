@@ -121,8 +121,8 @@ export default function TracNghiemKetQua({ tn, menu, lui, lamLai, chonMon, moHoT
         {gy.tranh.length > 0 && <><Chu k="tnk.nenHanChe" as="div" className="tt" /><ul className="tb-ul no" {...ndDau('tnk.mon')}>{gy.tranh.map((x) => <li key={x}>{x}</li>)}</ul></>}
         <Chu k="tnk.luuYThuong" as="div" className="care-disclaimer" />
       </div>}
-      {/* KH-KHONG-THUOC: câu pháp lý (ĐKGD Điều 4.1) — LUÔN có, dưới phần gợi ý đồ uống (cả hai nhánh) */}
-      {ndHien('hien.tnk.khongChanDoan') && <OLuuY k="tnk.khongChanDoan" />}
+      {/* KH-KHONG-THUOC: câu pháp lý (ĐKGD Điều 4.1) — LUÔN có, dưới phần gợi ý đồ uống (cả hai nhánh); không ẩn được (chủ quán 11.12) */}
+      <OLuuY k="tnk.khongChanDoan" />
 
       <div className="card tcr-sec">
         <Chu k="tnk.diemTungNhom" as="div" className="tt" />

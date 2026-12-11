@@ -2,7 +2,7 @@
 // THỬ KH-KHONG-THUOC — câu pháp lý "không phải thuốc" (chủ quán chốt 11.12 16:11; Điều kiện giao dịch chung Điều 4.1):
 //   Trang món: ô vàng ⓘ NGAY DƯỚI nhãn nhu cầu (chỉ món có ít nhất một nhãn nhu cầu), trên nút Thêm vào giỏ, không ẩn sau chạm.
 //   Kết quả trắc nghiệm: LUÔN có ô vàng ⓘ dưới phần gợi ý đồ uống; màn mở đầu KHÔNG có.
-//   Hai câu là mục danh mục sửa được ở /admin (macDinh đúng từng chữ) + công tắc hien.* mặc định BẬT.
+//   Hai câu là mục danh mục sửa được ở /admin (macDinh đúng từng chữ); KHÔNG có công tắc hien.* — chủ quán 11.12: "Không được ẩn ô này".
 // Phần 1 thuần (mọi nơi); phần 2 Chromium + POS giả (KHONG_TRINH_DUYET=1 / không Playwright → BỎ QUA). Chạy: node cong_cu/thu_KHKHONGTHUOC.js → "n đạt · m hỏng".
 'use strict';
 const fs = require('fs');
@@ -33,7 +33,7 @@ const K_MON = 'mon.khongThuoc', K_TN = 'tnk.khongChanDoan', H_MON = 'hien.mon.kh
   k(`N1 ${K_TN}: mục SỬA ĐƯỢC của Trắc nghiệm, macDinh đúng từng chữ`, m2.macDinh === CAU_TN && !m2.khoaBoi && m2.man === 'Trắc nghiệm', J(m2));
   k('N1 tên mục ghi rõ đây là câu pháp lý (Điều kiện giao dịch Điều 4.1)', /4\.1/.test(m1.ten || '') && /4\.1/.test(m2.ten || ''), J([m1.ten, m2.ten]));
   const h1 = DM[H_MON] || {}, h2 = DM[H_TN] || {};
-  k(`N2 công tắc ${H_MON} / ${H_TN}: loại battat, mặc định BẬT, đúng màn`, h1.loai === 'battat' && h1.macDinh === true && h1.man === 'Trang món' && h2.loai === 'battat' && h2.macDinh === true && h2.man === 'Trắc nghiệm', J([h1, h2]));
+  k(`N2 KHÔNG có công tắc ẩn ${H_MON} / ${H_TN} (câu pháp lý không được ẩn — chủ quán 11.12), không mục nào khác trỏ tới hai câu`, !DM[H_MON] && !DM[H_TN] && Object.keys(DM).filter((x) => /khongThuoc|khongChanDoan/.test(x)).length === 2, J([h1, h2]));
   k('N2 kiemDanhMuc sạch', !!ND.kiemDanhMuc && ND.kiemDanhMuc(IDX.DANH_MUC).length === 0, ND.kiemDanhMuc ? ND.kiemDanhMuc(IDX.DANH_MUC).slice(0, 3).join(' | ') : ND.loiNap);
   const nt = (MN && MN.NHOM_THEO_TRANG) || {};
   k('N3 mục mới tới được ở /admin: tuyến mon có nhóm "Trang món", tuyến tracnghiemketqua có nhóm "Trắc nghiệm"', (nt.mon || []).includes('Trang món') && (nt.tracnghiemketqua || []).includes('Trắc nghiệm'));
@@ -47,11 +47,11 @@ const K_MON = 'mon.khongThuoc', K_TN = 'tnk.khongChanDoan', H_MON = 'hien.mon.kh
   k('N4 biểu tượng info (ⓘ) có trong bộ vẽ thẳng ICO_NHUNG, cùng lớp nét tq-* của demo', /\binfo: \(/.test(bt) && /info: \([\s\S]{0,40}<>[\s\S]*?tq-s[\s\S]*?<\/>/.test(bt));
   const iBen = tm.indexOf('benefit-row'), iMon = tm.indexOf(`k="${K_MON}"`), iDesc = tm.indexOf('detail-desc'), iNut = tm.indexOf('detail-addcart');
   k('N5 Trang món: ô nằm NGAY sau khối nhãn (benefit-row), trước mô tả và nút Thêm vào giỏ', iBen > 0 && iMon > iBen && iMon < iDesc && iMon < iNut, J([iBen, iMon, iDesc, iNut]));
-  k('N5 Trang món: chỉ khi món có ít nhất một nhãn nhu cầu, công tắc hien.mon.khongThuoc', new RegExp(`nhuCau\\.length > 0 && ndHien\\('${H_MON}'\\) && <OLuuY k="${K_MON}"`).test(tm));
+  k('N5 Trang món: chỉ khi món có ít nhất một nhãn nhu cầu, KHÔNG qua công tắc ẩn', new RegExp(`\\{nhuCau\\.length > 0 && <OLuuY k="${K_MON}" />\\}`).test(tm) && !tm.includes(H_MON));
   const iGoi = kq.lastIndexOf('tnk.luuYThuong'), iTn = kq.indexOf(`k="${K_TN}"`), iDiem = kq.indexOf('tnk.diemTungNhom'), iKhoiGoi = kq.lastIndexOf('<GoiYKetQua');
   k('N6 Kết quả: ô nằm SAU phần gợi ý đồ uống (cả hai nhánh), trước Điểm từng nhóm', iTn > iGoi && iTn > iKhoiGoi && iGoi > 0 && iTn < iDiem, J([iKhoiGoi, iGoi, iTn, iDiem]));
   const dongTn = (kq.split('\n').find((l) => l.includes(`k="${K_TN}"`)) || '').trim();
-  k('N6 Kết quả: LUÔN hiện (không phụ thuộc coGoiY / menu), chỉ theo công tắc hien.tnk.khongChanDoan', new RegExp(`^\\{ndHien\\('${H_TN}'\\) && <OLuuY k="${K_TN}" />\\}$`).test(dongTn), dongTn);
+  k('N6 Kết quả: LUÔN hiện — không điều kiện (không coGoiY / menu / công tắc ẩn)', dongTn === `<OLuuY k="${K_TN}" />` && !kq.includes(H_TN), dongTn);
   k('N7 màn mở đầu trắc nghiệm KHÔNG có ô', mo.length > 0 && !mo.includes(K_TN) && !mo.includes('OLuuY'));
 
   console.log('Phần 2 — App thật trong Chromium + POS giả');

@@ -87,9 +87,8 @@ export const MENU = [
   { khoa: 'hien.menu.moTa', man: 'Menu', ten: 'Hiện khối: mô tả ngắn (2 dòng) trên thẻ món ở Menu — chữ lấy từ POS', loai: 'battat', macDinh: true },
   cT('mon.nghe', 'Trang món: nút đọc to mô tả (chỉ món có mô tả, máy có giọng đọc; ẩn khi Chế độ sửa)', '🔊 Nghe giới thiệu'),
   { khoa: 'hien.mon.nghe', man: 'Trang món', ten: 'Hiện khối: nút "Nghe giới thiệu" ở Trang món', loai: 'battat', macDinh: true },
-  // KH-KHONG-THUOC (chủ quán chốt 11.12 16:11): câu pháp lý — Điều kiện giao dịch chung Điều 4.1. Sửa chữ cần đúng ý điều khoản.
+  // KH-KHONG-THUOC (chủ quán chốt 11.12 16:11): câu pháp lý — Điều kiện giao dịch chung Điều 4.1. Sửa chữ cần đúng ý điều khoản. KHÔNG có công tắc ẩn (chủ quán 11.12: "Không được ẩn ô này").
   cT('mon.khongThuoc', 'Trang món: ô vàng ⓘ dưới nhãn nhu cầu (chỉ món có nhãn nhu cầu) — CÂU PHÁP LÝ, Điều kiện giao dịch chung Điều 4.1', 'Nhãn tham khảo theo dưỡng sinh. Không phải thuốc, không thay việc chữa bệnh.'),
-  { khoa: 'hien.mon.khongThuoc', man: 'Trang món', ten: 'Hiện khối: ô vàng ⓘ "Không phải thuốc" dưới nhãn nhu cầu — câu pháp lý (Điều kiện giao dịch chung Điều 4.1), nên luôn BẬT', loai: 'battat', macDinh: true },
   kT('video.gia', 'Lớp phủ video món: giá cạnh tên món (cùng giá khách thấy ở Trang món)', 'pos', 'POS › Món (Cài đặt › Sản phẩm), giá hạng và Giờ vàng'),
   kT('mon.thongTin', 'Ảnh, mô tả, công dụng, thành phần, nhu cầu, thể chất, giới thiệu dài, video YouTube của món', 'pos', 'POS › Kho › Thiết lập › Món & công thức › (món) › Mô tả hiển thị trên web'), // v42 (KH-HD-42): giới thiệu + video chuyển từ /admin (mon.chiTiet) sang POS — chủ quán 07.12 15:51
   cT('mon.ghiChu', 'Trang món: tiêu đề ô ghi chú cho quán (và tên đọc cho máy đọc màn hình)', 'Ghi chú cho quán'),
