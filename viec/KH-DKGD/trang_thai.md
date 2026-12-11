@@ -42,3 +42,6 @@ Kiểm sau sửa (nhánh rebase lên 8024cfa):
 - `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du`: 137 đạt · 0 hỏng.
 - Chromium: thu_KHDKGD 103/0 · KHIOSWEB2 337/0 · KHIOSWEB5 361/0 · KHPHAPLY1 13/0 · KHCHANTRANG2 19/0 · KHADMIN2 75/0 · KHGT1 120/0 · KHMK1 208/0
   (KHMK1 lần đầu 207/1 — D1 "Chào bạn" thay vì "Chào chị Linh", chạy lại 208/0; không đụng tệp của ca này).
+- Cổng `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 8024cfa HEAD viec/KH-DKGD` (HEAD 8a39da5): ✓ CỔNG CHẠY ĐẠT. Lần chạy trước đỏ A11 vì phieu.md "## Bài thử cũ sửa" ghi cả thu_KHIOSWEB2 /
+  thu_KHSUATONG3 (xin miễn thì bản gốc phải xanh trên code PR — hai bài này đổi theo luật mới nên bản gốc đỏ) → chỉ để thu_KHIOSWEB5 trong mục miễn; hai bài kia là đỏ hợp lệ trên gốc.
+- Không có A6 / A7 / A10 đỏ.
