@@ -26,3 +26,8 @@
 1. Kế hoạch → thêm việc → Hẹn giờ nhắc → "Ghi âm tiếng mới" → ghi 3–5 giây → Lưu tiếng → "3 lần" → Thêm.
 2. Khoá máy chờ tới giờ: thông báo kêu bằng tiếng vừa ghi, 3 lần cách 30 giây.
 3. /admin tắt "tiếng nhắc tự ghi âm TRONG APP IPHONE" → App iPhone không còn nút ghi âm, nhắc về chuông thường; web vẫn ghi âm được.
+
+## Cổng (mốc a2c1cd7)
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . a2c1cd7 HEAD viec/KH-IOS-GHIAM`: (đang chạy)
+
+HEAD ĐÃ KIỂM: cffb113
