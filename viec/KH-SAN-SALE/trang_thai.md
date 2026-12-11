@@ -1,5 +1,5 @@
 # KH-SAN-SALE — trạng thái
-- Máy làm việc của chat App KH, 11.12 tối, nhánh `viec/KH-SAN-SALE` từ main ab45491 (kho /home/claude/w-v51). Không push.
+- Máy làm việc của chat App KH, 11.12 tối, nhánh `viec/KH-SAN-SALE` (kho /home/claude/w-v51). Làm từ main ab45491; chat rebase lên main **f5970b0** (soát vòng 1) — gốc của cổng nay là f5970b0. Không push.
 ## Đã làm
 1. `src/api.js`: `layMaSanSale` = `GET /ma-san-sale`, cửa công khai (không token). `src/maSanSale.js` (mới): `docMaSanSale` (đúng 4 trường, bỏ phần tử hỏng / mã sai dạng / trùng;
    `het_han` không đúng `YYYY-MM-DD` → null, `con_luot` không phải số nguyên ≥ 0 → null), `ngayHan` (dd/mm từ chuỗi, không dựng Date), `timMa`, kho `khoSanSale` +
@@ -18,10 +18,10 @@
 - Nhóm "Hộp tin" (tuyến /trangchu, /thongbao): `tin.maHet` "Mã đã hết".
 - Tới được ở /admin: Đi tới màn Ưu đãi / Trang chủ → Chữ của màn này; Tìm chữ "san sale". K10 không tăng (src/maSanSale.js 0 chữ cứng).
 ## Kiểm (máy làm việc)
-- Chromium (NODE_PATH=$(npm root -g)), từng bài: thu_KHSANSALE 46/0 · thu_KHTHONGBAO 85/0 · thu_KHVC2 103/0 · thu_KHND3c 80/0.
-- Không trình duyệt: thu_KHSANSALE 18/0 · thu_KHTHONGBAO 47/0 · thu_KHND3c 43/0.
-- Ảnh (so_anh/): uudai_ma_san_sale_390 / _360 · uudai_mo_tu_tin_390 · gio_ma_san_sale_390 · gio_ma_san_sale_vang_lai_390 · ma_het_trangchu_390 · demo_the_voucher_{360,390} ↔
-  app_the_ma_san_sale_{360,390} + lech_the_{360,390} (kiểu đo bằng getComputedStyle trùng demo — xem doi_chieu_demo.md).
+- Chromium (NODE_PATH=$(npm root -g)), từng bài: thu_KHSANSALE 57/0 (sau soát vòng 1; trước 46/0) · thu_KHTHONGBAO 85/0 · thu_KHVC2 103/0 · thu_KHND3c 80/0.
+- Không trình duyệt: thu_KHSANSALE 20/0 · thu_KHTHONGBAO 47/0 · thu_KHND3c 43/0.
+- Ảnh (so_anh/): uudai_ma_san_sale_390 / _360 / _430 · uudai_ma_dai_360 · uudai_mo_tu_tin_390 · gio_ma_san_sale_390 · gio_ma_san_sale_vang_lai_390 · ma_het_trangchu_390 · demo_the_voucher_{360,390,430} ↔
+  app_the_ma_san_sale_{360,390,430} + lech_the_{360,390,430} (kiểu đo bằng getComputedStyle trùng demo — xem doi_chieu_demo.md).
 ## Thử tay (chủ quán, điện thoại)
 1. POS › Mã giảm giá bật "Hiện trên App" cho một mã → mở tuquyduong.com/uudai (chưa đăng nhập cũng được): thấy khối "Mã săn sale" với câu, mã, hạn / lượt.
 2. Có món trong giỏ → bấm "Dùng mã" → Giỏ hàng, ô mã giảm đã điền, POS báo giảm (hoặc lời lỗi mã của POS).
@@ -29,8 +29,12 @@
 ## Phát hiện (không làm trong việc này)
 - `/kiemkhop` (`src/kiemKhop/canTuPos.js`) chưa có dòng cho `GET /ma-san-sale` (v53) — thêm khi chat chép bảng đối chiếu (bài thu_KHKHOP1 canh danh sách cửa GET).
 - Mã giảm (`maGiam`, App.jsx) sống trong bộ nhớ trang: tải lại trang / mở lại App thì ô mã trống (như mã khách mới "Dùng ngay" từ trước) — khách bấm "Dùng mã" lại.
+## Soát độc lập vòng 1 (chat App KH) — KHÔNG ĐẠT 4/5 → đã sửa
+- Hỏng: ảnh `demo_the_voucher_*` chụp nhầm dải nền màn mở của demo (lech đỏ gần kín, doi_chieu_demo.md mô tả sai). Sửa: đóng màn mở (`dismissSplash()`), chụp lại thẻ `.voucher`
+  màn Ưu đãi của demo ở 360 / 390 / 430, mở từng ảnh xem; ảnh lệch nay chỉ đỏ ở chữ (≈ 12–13 %); viết lại đầu doi_chieu_demo.md. Thêm ảnh 430 (demo + App + lệch + cả màn).
+- Nhỏ: `.vc-ma` `overflow-wrap:anywhere` (mã 64 ký tự xuống dòng ở 360 — ca C9 + ảnh uudai_ma_dai_360); ô mã ở Giỏ `maxLength` 30 → `MA_TOI_DA` 64; `moMaSanSale` bỏ lời
+  /ma-san-sale về muộn khi khách đã sang màn khác hoặc quá `CHO_MO_MS` 8 giây (ca C8 Chromium; đối chứng bỏ dòng chặn → C8 đỏ). POS giả thêm `tinh.chamSanSale`.
+- Kiểm lại: thu_KHSANSALE không trình duyệt 20/0 · Chromium 57/0; `--day-du` 147 đạt · 0 hỏng.
 ## Cổng
-- `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du`: 146 đạt · 0 hỏng (cây code = f51435c; commit được xếp lại để phiếu đi riêng commit PHIEU — A7).
-- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . ab45491 HEAD viec/KH-SAN-SALE` (HEAD 07d945b): ✓ CỔNG CHẠY ĐẠT (không xin miễn A11); `cong.js tinh`: ✓ CỔNG TĨNH ĐẠT.
-- Chưa chạy: soát độc lập `/ra-soat` (chat App KH làm khi gộp).
-HEAD ĐÃ KIỂM: f51435c
+- `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du`: 147 đạt · 0 hỏng (sau soát vòng 1).
+HEAD ĐÃ KIỂM: 43d5ecd
