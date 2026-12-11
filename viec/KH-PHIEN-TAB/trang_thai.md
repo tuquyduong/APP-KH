@@ -19,6 +19,7 @@
   - Chromium bài liên quan: thu_KHLUU1 34/0 · thu_KHMK1 208/0 (hai lần trên nhánh). Trước rebase: thu_KHMAYCHUNG 15/0 · thu_KHDONGY2 98/0.
     (thu_KHLUU1 B3 đọc nguồn khuôn `doiKhach(...); X; tnGoc.nap(); datDaBiet(true)` — dòng ghi `chuTab` đặt SAU `datDaBiet(true)` để giữ khuôn.)
   - `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du` → 147 đạt · 0 hỏng, dựng xanh.
+  - Cổng: `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . f5970b0 HEAD viec/KH-PHIEN-TAB` → ✓ CỔNG CHẠY ĐẠT (miễn A11 cho thu_KHSUANHO4 theo ## Bài thử cũ sửa).
 - Thử tay (2 tab trên MÁY TÍNH hoặc điện thoại Chrome — App iPhone không có nhiều tab):
   1. Mở tuquyduong.com ở 2 tab, đã đăng nhập; tab 2 vào Tài khoản. Tab 1: Tài khoản › Đăng xuất → quay sang tab 2: đã về Trang chủ, không còn tên / giỏ khách cũ; bấm Tài khoản → màn Đăng nhập.
   2. Tab 1 đăng nhập số KHÁC → tab 2 tự tải lại và là khách mới (Tài khoản hiện tên khách mới).
