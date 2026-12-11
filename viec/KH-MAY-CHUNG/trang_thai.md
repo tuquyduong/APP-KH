@@ -23,3 +23,10 @@ NGHI NGỜ: xem dòng "Nghi ngờ của người soát" ở trên; thu_KHUI4 A7 
 NGHIỆM THU: 7/7 có bằng chứng.
 BÀI HỌC: `SỐ CA cong_cu/thu_X.js` đường dẫn đầy đủ; nhánh nhiều việc gom bằng chứng về tệp của mã nhánh; thêm lần POST /thiet-bi mới phải rà mọi chỗ đọc `kh_thong_bao.id`;
 chữ pháp lý đối chiếu từng đường thoát phiên với code.
+
+## Soát độc lập vòng 2 (agent, 11.12 ~10:45) — ĐẠT
+- Lỗi vòng 1 đã sửa 4/4; không lỗi mới. Cổng `KHONG_TRINH_DUYET=1 cong.js chay` ĐẠT.
+- NGHI NGỜ (đã xử lý): đua giữa lời gửi lại lúc mở App và cú chạm Bật / Tắt → thêm `choGuiLai` (Bật / Tắt chờ lời đang chạy), ca M10 (đỏ trước khi sửa) + M11.
+- NGHI NGỜ (có sẵn trên main, ghi lại, không làm trước khai trương): web không mời khách B bật (thẻ mời web chỉ khi quyền 'default'); Đăng xuất lúc mất mạng → DELETE hỏng,
+  máy vẫn nhận tin tới khi có người đăng nhập; quyền thông báo tắt lúc đổi khách → chuyển máy ở lần mở App sau.
+- Cổng sau bản sửa đua: xem dòng dưới.

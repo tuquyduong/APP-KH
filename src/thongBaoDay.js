@@ -144,8 +144,12 @@ async function batNhanIos(khoa) {
   if (r.loi === 'KHONG_CO_PLUGIN') { biChan = true; return { quanBat: false }; }
   if (!r.token) return { quyen: quyenIos, dangNhan: false, loi: nd('tb.loi') };
   quyenIos = 'granted';
-  try { await guiIos(r.token, true); return { quyen: quyenIos, dangNhan: true }; } catch (e) { return { quyen: quyenIos, dangNhan: false, ...theoLoi(e) }; }
+  try { await choGuiLai(); await guiIos(r.token, true); return { quyen: quyenIos, dangNhan: true }; } catch (e) { return { quyen: quyenIos, dangNhan: false, ...theoLoi(e) }; }
 }
+
+// Lời gửi lại lúc mở App đang chạy: cú chạm Bật / Tắt CHỜ nó xong rồi mới gửi + ghi — không để lời cũ (đọc lựa chọn trước khi chạm) về sau đè lựa chọn mới (soát độc lập 11.12).
+let dangGuiLai = Promise.resolve();
+const choGuiLai = () => dangGuiLai.catch(() => {});
 
 // 404 (quán vừa tắt) / 400 → ẩn, không thử lại trong lần mở này; lỗi khác → lời báo, khách bấm lại được.
 function theoLoi(e) {
@@ -159,6 +163,7 @@ export async function batNhan(khoa, w = globalThis) {
   if (dangCheDoSua() || !hoTroDay(w) || !khoa) return {};
   const quyen = await w.Notification.requestPermission();
   if (quyen !== 'granted') return { quyen, dangNhan: false };
+  await choGuiLai();
   try {
     const sw = w.navigator.serviceWorker;
     if (!(await sw.getRegistration())) throw new Error('sw');
@@ -177,6 +182,7 @@ export async function batNhan(khoa, w = globalThis) {
 /** Khách tắt: giữ máy ở POS, chỉ không nhận tin (cho_phep false). */
 export async function tatNhan(w = globalThis) {
   if (dangCheDoSua()) return {};
+  await choGuiLai();
   try {
     if (trongAppIphone()) {
       const token = await maIosKhongHoi();
@@ -197,7 +203,12 @@ export async function tatNhan(w = globalThis) {
  * khách trước thôi nhận tin trên máy này, và không tự bật tin cho người chưa chọn.
  * `daDongY` false (khách chưa đồng ý Chính sách) → POS nhận cho_phep false, máy giữ lựa chọn; App gọi lại khi khách đồng ý (App.jsx).
  */
-export async function guiLaiKhiMo(w = globalThis, daDongY = true) {
+export function guiLaiKhiMo(w = globalThis, daDongY = true) {
+  const p = guiLaiMot(w, daDongY);
+  dangGuiLai = p;
+  return p;
+}
+async function guiLaiMot(w, daDongY) {
   if (trongAppIphone()) {
     // App iPhone: máy khách đã từng bật (có bản ghi), hoặc máy TỪNG bật cho người khác (cờ — KH-MAY-CHUNG): quyền thông báo của iPhone dùng chung với nhắc việc,
     // có quyền chưa chắc khách đã chọn nhận tin → máy chưa từng bật thì không đụng
