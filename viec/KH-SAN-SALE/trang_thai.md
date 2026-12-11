@@ -31,4 +31,6 @@
 - Mã giảm (`maGiam`, App.jsx) sống trong bộ nhớ trang: tải lại trang / mở lại App thì ô mã trống (như mã khách mới "Dùng ngay" từ trước) — khách bấm "Dùng mã" lại.
 ## Cổng
 - `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du`: 146 đạt · 0 hỏng (cây code = f51435c; commit được xếp lại để phiếu đi riêng commit PHIEU — A7).
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . ab45491 HEAD viec/KH-SAN-SALE` (HEAD 07d945b): ✓ CỔNG CHẠY ĐẠT (không xin miễn A11); `cong.js tinh`: ✓ CỔNG TĨNH ĐẠT.
+- Chưa chạy: soát độc lập `/ra-soat` (chat App KH làm khi gộp).
 HEAD ĐÃ KIỂM: f51435c
