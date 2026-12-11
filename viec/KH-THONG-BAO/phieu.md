@@ -56,3 +56,6 @@ Hợp đồng TẠM: "Ghi chú v48 — tin ưu đãi & tin quán, hộp tin, hai
 ## Soát độc lập vòng 2 (KHÔNG ĐẠT → sửa trong việc này)
 - Phiên hộp tin so bằng token thô → tự gia hạn / đổi mật khẩu (luuToken, cùng khách) làm mất chuông / /thongbao trống. Sửa: khoá phiên theo đã đăng nhập + `docDoiPhien()` của api.js
   (tăng ở xoaToken / datTokenTam, không tăng khi gia hạn); "Để sau" → khách B vẫn là phiên khác (B9).
+## Hợp đồng chính thức (11.12 tối)
+- POS gộp THONG-BAO-KM-1 = **v49**; App main chép v49–v52 (KH-HD-52, e4e3c47). Việc này đối chiếu theo `thiet_ke/HOP_DONG_API_KH.md` "Ghi chú v49" (nguyên văn trùng bản TẠM) —
+  bỏ bản TẠM ở `thiet_ke/trao_doi/`, `DA_HEN_POS` rỗng, `canTuPos` co:true.
