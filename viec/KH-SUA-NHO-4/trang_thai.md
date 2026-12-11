@@ -20,4 +20,8 @@ Không chữ mới cho khách (không khoá danh mục mới); K10 không đổi
    và có chip nhu cầu (vd "Ngủ ngon") như ở Menu.
 3. Máy tính: mở App ở hai tab; tab 1 đăng xuất → tab 2 chuông 🔔 biến mất ngay (không tải lại).
 ## Cổng
-(ghi sau lần chạy cuối)
+- `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du`: 144 đạt · 0 hỏng.
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . e8db606 HEAD viec/KH-SUA-NHO-4` (HEAD 566f3b4): ✓ CỔNG CHẠY ĐẠT (miễn A11: thu_KHNHAC2).
+- `cong.js tinh` (cùng mốc): ĐẠT sau khi ghi dòng HEAD dưới.
+- Chưa chạy: soát độc lập `/ra-soat` (chat App KH làm khi gộp).
+HEAD ĐÃ KIỂM: 566f3b4
