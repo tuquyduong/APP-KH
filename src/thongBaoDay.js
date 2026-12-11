@@ -124,9 +124,10 @@ async function gui(sub, bat, w, luuBat = bat) {
   guiChuTin(w);
 }
 // App iPhone: POST /thiet-bi { loai: 'apns', token } — token hex nguyên như khung trả (POS tự đổi chữ thường). Bật thành công → cờ máy từng bật.
-async function guiIos(token, bat, luuBat = bat) {
+// `nhoId` false = chỉ CHUYỂN máy sang khách đang đăng nhập (khách chưa từng chọn trên máy này): không nhớ id — `nenMoi` coi "có id" là khách đã tự chọn, nhớ id sẽ tắt oan thẻ mời.
+async function guiIos(token, bat, luuBat = bat, nhoId = true) {
   const r = await dangKyThietBi({ loai: 'apns', token, ten_may: TEN_MAY_IOS, cho_phep: { don_san_sang: bat } });
-  ghiLuu({ bat: luuBat, ...(r && Number.isInteger(r.id) ? { id: r.id } : {}) });
+  ghiLuu({ bat: luuBat, ...(nhoId && r && Number.isInteger(r.id) ? { id: r.id } : {}) });
   if (bat) ghiTungBat();
 }
 /** Mã máy khi quyền ĐÃ có (không hiện hộp) — '' khi không lấy được. */
@@ -201,8 +202,9 @@ export async function guiLaiKhiMo(w = globalThis, daDongY = true) {
     // App iPhone: máy khách đã từng bật (có bản ghi), hoặc máy TỪNG bật cho người khác (cờ — KH-MAY-CHUNG): quyền thông báo của iPhone dùng chung với nhắc việc,
     // có quyền chưa chắc khách đã chọn nhận tin → máy chưa từng bật thì không đụng
     const l = docLuu();
-    if (l.id === null && !l.bat && !tungBat()) return;
-    try { const token = await maIosKhongHoi(); if (token) await guiIos(token, l.bat && daDongY, l.bat); } catch (e) { theoLoi(e); }
+    const chiChuyen = l.id === null && !l.bat; // khách này chưa từng chọn trên máy: chỉ chuyển máy (tắt), vẫn được mời bật như máy mới
+    if (chiChuyen && !tungBat()) return;
+    try { const token = await maIosKhongHoi(); if (token) await guiIos(token, l.bat && daDongY, l.bat, !chiChuyen); } catch (e) { theoLoi(e); }
     return;
   }
   if (quyenThongBao(w) !== 'granted') return;

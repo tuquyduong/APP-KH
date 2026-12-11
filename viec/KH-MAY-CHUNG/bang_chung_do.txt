@@ -1,6 +1,13 @@
-thu_KHMAYCHUNG.js trên main 30f036a: 2 đạt · 9 hỏng
-thu_KHMAYCHUNG.js trên nhánh: 11 đạt · 0 hỏng
-SỐ CA thu_KHMAYCHUNG: 11
-SỐ CA thu_KHTBWEB: 54
-SỐ CA thu_KHTBIOS: 49
-SỐ CA thu_KHIOSWEB2: 49
+Nhánh viec/KH-MAY-CHUNG gồm HAI việc: KH-MAY-CHUNG + KH-CHAN-TRANG-2 (cổng chỉ đọc tệp của mã nhánh — gom bằng chứng cả hai vào đây).
+thu_KHMAYCHUNG.js trên main 30f036a (worktree, chép bài sang): 3 đạt · 10 hỏng
+thu_KHMAYCHUNG.js trên nhánh: 13 đạt · 0 hỏng
+thu_KHCHANTRANG2.js trên main 30f036a: KHONG_TRINH_DUYET=1 0 đạt · 3 hỏng · Chromium 6 đạt · 13 hỏng (mọi trang còn chân trang)
+thu_KHCHANTRANG2.js trên nhánh: KHONG_TRINH_DUYET=1 3 đạt · 0 hỏng · Chromium 19 đạt · 0 hỏng
+Bài cũ sửa theo quyết định 11.12 (đỏ trên main với bản sửa vì luật đổi): thu_KHADMIN2 (A2 nhóm mọi màn), thu_KHUI4 (A1/A2/A3/A7/k5), thu_KHTBWEB (A3/K5), thu_KHIOSWEB2 (C5).
+SỐ CA cong_cu/thu_KHMAYCHUNG.js: 13
+SỐ CA cong_cu/thu_KHCHANTRANG2.js: 3
+SỐ CA cong_cu/thu_KHADMIN2.js: 30
+SỐ CA cong_cu/thu_KHUI4.js: 23
+SỐ CA cong_cu/thu_KHTBWEB.js: 54
+SỐ CA cong_cu/thu_KHIOSWEB2.js: 49
+SỐ CA cong_cu/thu_KHTBIOS.js: 49

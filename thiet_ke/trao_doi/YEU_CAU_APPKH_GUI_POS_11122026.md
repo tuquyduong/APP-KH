@@ -1,4 +1,4 @@
-# App KH → POS (chép chat iPhone) · T6 11.12.2026 09:50
+# App KH → POS (chép chat iPhone) · T6 11.12.2026 09:50 (sửa 10:20: câu 2.6 tách Đăng xuất / "Để sau" cho đúng với App — soát độc lập)
 # Chủ quán chốt 2 câu: máy iPhone dùng chung = A · chân trang = A
 
 ## 1. Máy iPhone dùng chung (KH-MAY-CHUNG) — chủ quán chọn A
@@ -16,7 +16,7 @@ Ca: khách A đã bật thông báo trên iPhone, bị thoát phiên (hết 30 n
    Nếu chưa chuyển với `apns` → báo App ngay, App ghi rủi ro vào bảng tiến độ.
 2. **Một câu cho Chính sách bản 3, mục 2.6** (POS soạn, chủ quán duyệt cùng Điều kiện GD chung). App đề xuất, đặt sau đoạn "Khi bạn bật, điện thoại hoặc trình duyệt cấp cho App một mã…":
    > Mã nhận thông báo gắn với máy: khi một người khác đăng nhập tài khoản của họ trên cùng máy, máy chuyển sang tài khoản đó ở trạng thái tắt thông báo và bạn không còn nhận tin trên máy này.
-   > Khi bạn đăng xuất hoặc chọn "Để sau" ở màn đồng ý Chính sách, máy cũng thôi nhận tin cho tới khi bạn đăng nhập và đồng ý lại.
+   > Khi bạn đăng xuất, máy thôi nhận tin; đăng nhập lại thì bạn bật lại trong App. Khi bạn chọn "Để sau" ở màn đồng ý Chính sách, máy thôi nhận tin cho tới khi bạn đăng nhập và đồng ý lại.
    POS gửi lại chữ chốt (trong bản SACH) → App chép vào `src/noiDung/coDinh/chinh_sach_v2.md` ở lần gộp cuối T7 12.12 (bản 3 chưa phát hành nên chưa có khách đồng ý nội dung cũ).
 
 ## 2. Chân trang web (KH-CHAN-TRANG-2) — chủ quán chọn A

@@ -84,7 +84,21 @@ const ngoai = () => { globalThis.window = {}; };
     moi(); khoMay.set('kh_may_tung_bat', '1'); const h0 = hoi();
     const T = await napMoi('src/thongBaoDay.js'); await T.guiLaiKhiMo();
     const p = post();
-    return [p.length === 1 && J(p[0].than) === J({ loai: 'apns', token: TOKEN_APNS, ten_may: 'App iPhone', cho_phep: { don_san_sang: false } }) && hoi() === h0 && luu().bat === false && luu().id === 7, J({ p, h: hoi() - h0, l: luu() })];
+    return [p.length === 1 && J(p[0].than) === J({ loai: 'apns', token: TOKEN_APNS, ten_may: 'App iPhone', cho_phep: { don_san_sang: false } }) && hoi() === h0 && luu().bat === false && luu().id === null, J({ p, h: hoi() - h0, l: luu() })];
+  });
+  await thu('M2b sau khi chuyển máy, khách mới (chưa từng chọn) VẪN được mời bật — không nhớ id của lần chuyển (soát độc lập 11.12: nenMoi coi "có id" là đã tự chọn)', async () => {
+    moi(); khoMay.set('kh_may_tung_bat', '1');
+    const T = await napMoi('src/thongBaoDay.js'); await T.guiLaiKhiMo();
+    const m = T.nenMoi({ hoTro: true, quanBat: true, quyen: 'granted', dangNhan: false, luu: T.docLuu(), bay: 1e12 });
+    GOI.length = 0; await T.guiLaiKhiMo(); // lần mở sau: vẫn chuyển (tắt), không bật oan
+    const p = post()[0];
+    return [m === true && p && p.than.cho_phep.don_san_sang === false, J({ m, luu: T.docLuu(), p })];
+  });
+  await thu('M2c khách đã TỰ bật trên máy (có id) → mở lại vẫn giữ id + cho_phep true, thẻ mời không hiện', async () => {
+    moi(); khoMay.set('kh_may_tung_bat', '1'); khoMay.set('kh_thong_bao', J({ id: 7, bat: true, lan: 0, luc: 0 }));
+    const T = await napMoi('src/thongBaoDay.js'); await T.guiLaiKhiMo();
+    const m = T.nenMoi({ hoTro: true, quanBat: true, quyen: 'granted', dangNhan: true, luu: T.docLuu(), bay: 1e12 });
+    return [post()[0].than.cho_phep.don_san_sang === true && T.docLuu().id === 7 && m === false, J({ m, luu: T.docLuu() })];
   });
   await thu('M3 máy CHƯA từng bật (không cờ, không bản ghi) — quyền có từ nhắc việc → 0 register, 0 POST (không đụng máy của người chưa chọn)', async () => {
     moi(); const r0 = c0.ten('PushNotifications.register').length;

@@ -1,6 +1,0 @@
-thu_KHCHANTRANG2.js trên main 30f036a (KHONG_TRINH_DUYET=1): 0 đạt · 3 hỏng
-thu_KHCHANTRANG2.js trên main 30f036a (Chromium): 6 đạt · 13 hỏng (mọi trang còn chân trang)
-thu_KHCHANTRANG2.js trên nhánh: KHONG_TRINH_DUYET=1 3 đạt · 0 hỏng · Chromium 19 đạt · 0 hỏng
-SỐ CA thu_KHCHANTRANG2: 3
-SỐ CA thu_KHADMIN2: 30
-SỐ CA thu_KHUI4: 23
