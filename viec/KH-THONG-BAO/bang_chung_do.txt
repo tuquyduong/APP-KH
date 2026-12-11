@@ -1,16 +1,17 @@
 Gốc: main 8024cfa (rebase 11.12 sau KH-SO-DIA-CHI; git archive + bài thử của nhánh + node_modules đã cài). Chạy với KHONG_TRINH_DUYET=1 (đúng số GitHub đếm).
 thu_KHTHONGBAO.js trên gốc: 0 đạt · 1 hỏng (src/moTin.js, src/hopTin.js chưa có — ERR_MODULE_NOT_FOUND tệp của App, không phải thư viện)
-thu_KHTHONGBAO.js trên nhánh: 45 đạt · 0 hỏng (Chromium ở máy, 4 cỡ 390 · 1440 · 360 · 430: 117 đạt · 0 hỏng)
+thu_KHTHONGBAO.js trên nhánh: 46 đạt · 0 hỏng (Chromium ở máy, 4 cỡ 390 · 1440 · 360 · 430: 122 đạt · 0 hỏng)
+Soát vòng 2: bài mới chạy trên bản vòng 1 (c21ae2a, Chromium 390 + 1440): 77 đạt · 7 hỏng (S5 gia hạn mất phiên, S3, A1 câu chủ quán, B8 ×2, B10 ×2 — gia hạn làm bỏ danh sách / hỏi lại).
 Soát vòng 1: bài mới chạy trên bản TRƯỚC khi sửa (nhánh cũ 3f4307f): 8 đạt · 6 hỏng (A4 mã 64, A4 tên thuộc tính Object, A5 ?mo= lạ, A3, S1 lộ tin khách A cho khách B …).
 Bài cũ sửa vì luật đổi (hợp đồng TẠM v48: cho_phep { don_hang, uu_dai } + nen_tang; DA_HEN_POS có 3 cửa hộp tin; tuyến /thongbao; sw.js đổi):
-thu_KHTBWEB.js gốc 49 đạt · 5 hỏng → nhánh 54 đạt · 0 hỏng (A2 thân POST, K5, A3 ×3 — don_san_sang → don_hang, nen_tang android của máy giả; tên dòng "Đơn hàng")
+thu_KHTBWEB.js gốc 47 đạt · 7 hỏng → nhánh 54 đạt · 0 hỏng (A2 thân POST, K5, A3 ×3 — don_san_sang → don_hang, nen_tang android của máy giả; tên dòng "Thông báo đơn hàng"; A7 ×2 tên nhóm /admin "Thông báo đơn hàng")
 thu_KHTBIOS.js gốc 45 đạt · 4 hỏng → nhánh 49 đạt · 0 hỏng (D2, D5, D6 thân POST; G4 đọc danh sách KHOA_DU_LIEU thay cho "KHOA_DANH_GIA_APP]" cuối mảng; B6 `mo` lạ của tin không phải tin đơn → Trang chủ — soát vòng 1)
 thu_KHMAYCHUNG.js gốc 7 đạt · 8 hỏng → nhánh 15 đạt · 0 hỏng (M2, M2b, M2c, M5, M6, M8, M10, M11 — thân POST mới)
 thu_KHDOI1.js gốc 18 đạt · 2 hỏng → nhánh 20 đạt · 0 hỏng (K8 DA_HEN_POS = 3 cửa hộp tin; K8d đột biến thêm GET /quan vào mảng mới)
 thu_KHQUA1.js gốc 54 đạt · 1 hỏng → nhánh 55 đạt · 0 hỏng (A1 DA_HEN_POS = 3 cửa hộp tin)
 thu_KHSUATONG3.js gốc 17 đạt · 1 hỏng → nhánh 18 đạt · 0 hỏng (K5 "Đi tới màn" 37 đường dẫn — thêm /thongbao)
 thu_KHTOPPING1.js gốc 40 đạt · 1 hỏng → nhánh 41 đạt · 0 hỏng (C6 băm sw.js mới 7061e6d70407320b)
-SỐ CA cong_cu/thu_KHTHONGBAO.js: 45
+SỐ CA cong_cu/thu_KHTHONGBAO.js: 46
 SỐ CA cong_cu/thu_KHTBWEB.js: 54
 SỐ CA cong_cu/thu_KHTBIOS.js: 49
 SỐ CA cong_cu/thu_KHMAYCHUNG.js: 15

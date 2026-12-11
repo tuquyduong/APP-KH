@@ -22,12 +22,12 @@ Lệch ở dải đầu Trang chủ ngoài ô chuông là DỮ LIỆU (lời ch�
 ## Tài khoản › Cài đặt — hai công tắc
 | Khối trong demo | Đã làm | Khác gì / lý do |
 |---|---|---|
-| Màn "Thông báo & âm thanh": `.notif-row` + `.switch` mỗi loại tin (`NOTI_TX`: Nhắc việc, Đơn hàng, Giờ vàng, Quà…) | Hai dòng `.menu-item.acc-it` + `.switch` ngay ở Tài khoản (khuôn KH-TB-WEB đã duyệt): "Thông báo đơn hàng" (chủ quán 11.12 15:53; huy hiệu m-bell) và "Ưu đãi & tin mới" (huy hiệu m-gift) | QĐ 08.12 HAI công tắc như Shopee (không 5 loại của demo); câu dưới "Ưu đãi & tin mới" là câu xin phép có "ưu đãi, món mới" (Apple 4.5.4). Câu hướng dẫn khi máy chặn / chưa thêm App chỉ ở dòng đầu |
+| Màn "Thông báo & âm thanh": `.notif-row` + `.switch` mỗi loại tin (`NOTI_TX`: Nhắc việc, Đơn hàng, Giờ vàng, Quà…) | Hai dòng `.menu-item.acc-it` + `.switch` ngay ở Tài khoản (khuôn KH-TB-WEB đã duyệt): "Thông báo đơn hàng" (chủ quán 11.12 15:53; huy hiệu m-bell) và "Ưu đãi & tin mới" (huy hiệu m-gift) | QĐ 08.12 HAI công tắc như Shopee (không 5 loại của demo); câu dưới "Ưu đãi & tin mới" là câu xin phép chủ quán chốt "Bật để không bỏ lỡ khuyến mãi và quà tặng bất ngờ từ quán" (Apple 4.5.4: nói rõ tin khuyến mãi). Câu hướng dẫn khi máy chặn / chưa thêm App chỉ ở dòng đầu |
 
 ## App iPhone — hộp xin quyền đúng lúc (HopQuyenNhac)
 | Khối | Đã làm | Ghi chú |
 |---|---|---|
-| (thư iPhone 08.12b: ô "Nhận thông báo về khuyến mãi và quà tặng") | ô tích `.dy-o` (khuôn ô đồng ý Chính sách), KHÔNG tích sẵn, chỉ khi quán bật + máy chưa bật ưu đãi | chữ `ip.hop.uu` có "ưu đãi, món mới" + "khuyến mãi và quà tặng" |
+| (thư iPhone 08.12b: ô "Nhận thông báo về khuyến mãi và quà tặng") | ô tích `.dy-o` (khuôn ô đồng ý Chính sách), KHÔNG tích sẵn, chỉ khi quán bật + máy chưa bật ưu đãi | chữ `ip.hop.uu` nói rõ tin ưu đãi, khuyến mãi và quà tặng, không nêu số tin / ngày |
 
 ## Mục /admin mới (CLAUDE.md §11)
 `hien.tb.uu`, `tb.tk.uu.ten`, `tb.tk.uu.loiIch`, `ip.hop.uu`; nhóm mới "Hộp tin": `hien.tin.chuong`, `tin.chuong`, `tieuDe.thongbao`, `tin.tieuDe`, `tin.phu`, `tin.tatCa`,
