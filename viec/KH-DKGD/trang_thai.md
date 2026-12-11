@@ -74,3 +74,7 @@ Báo cáo soát (chép): mã cho khách đúng, nhưng "gộp cuối chỉ đổ
 4. doi_chieu_demo.md: dòng Q1 thay bằng quyết định 15:53; thêm 3 bảng (ô đồng ý đăng ký, màn khách cũ, khối cuối trang Chính sách) + ảnh.
 5. `loi.CHUA_DONG_Y_DK` (Khung chung, sửa được ở /admin) + `LOI_KHI_BAT_DK` ở src/dinhDang.js; ca A11 thu_KHDKGD; thu_KHIOSWEB2 (lời dự phòng) theo công tắc.
 - Sau sửa: `--day-du` 137 đạt · 0 hỏng; cổng `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 8024cfa HEAD viec/KH-DKGD` (HEAD f3d377e): ✓ CỔNG CHẠY ĐẠT (miễn A11: KHIOSWEB5, KHUI3b).
+
+## Soát độc lập vòng 3 (11.12): ĐẠT
+Không lỗi. Lỗi vòng 2 sửa thật; mặc định "đã đồng ý" của POS giả không che ca nào (B6 có đối chứng). Văn bản 13 Điều trùng byte bản chốt v4; công tắc tắt không lọt gì; bật đủ chữ cách A; một đường đồng ý duy nhất; §5, K9, K10 đạt. Bật tạm 2 hằng: KHDKGD 24/0, KHUI3b 59/0, Chromium KHSODIACHI 87/0.
+Nghi ngờ: chữ "không ghi nợ" (Điều 5.1) — xin chủ quán xác nhận giữ nguyên văn, ghi sổ quyết định trước 19:30 T7.
