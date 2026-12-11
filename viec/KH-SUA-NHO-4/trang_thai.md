@@ -25,3 +25,8 @@ Không chữ mới cho khách (không khoá danh mục mới); K10 không đổi
 - `cong.js tinh` (cùng mốc): ĐẠT sau khi ghi dòng HEAD dưới.
 - Chưa chạy: soát độc lập `/ra-soat` (chat App KH làm khi gộp).
 HEAD ĐÃ KIỂM: 566f3b4
+
+## Soát độc lập (chat App KH, 11.12 ~22:00) — ĐẠT, nghiệm thu 5/6
+A4 chỉ đạt một phần: đăng xuất ở tab KHÁC thì tab này quên tin, nhưng khi tab này hiện lại App hỏi lại bằng token còn trong bộ nhớ trang (`src/api.js` `docToken`) → chuông của khách
+cũ quay lại (không lộ sang khách khác). Gốc là token hai nguồn — sửa ở việc bảo mật KH-PHIEN-TAB (chủ quán duyệt 21:40). Thử tay số 3: làm ở tab đã đăng nhập.
+Nghi ngờ ghi nhận (có từ trước, ngoài phạm vi): mã ở ô mã giảm mà POS trả trong `voucher_loi` rơi vào phần đuôi (nay xám); Giỏ đỏ khi `dung_duoc: true` mà có `voucher_loi`.
