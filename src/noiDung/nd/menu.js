@@ -70,7 +70,7 @@ export const MENU = [
     macDinh: [{ nhom: '*' }, { nhom: 'Bán chạy' }, { nhom: 'Nhiều ưu đãi nhất' }, { nhom: 'Món mới' }, { nhom: 'Hot' }, { nhom: 'Đặc biệt' }], // chủ quán 11.12: nhóm đặc biệt SAU nhóm của quán
     goiY: 'Mỗi dòng một nhóm: gõ đúng tên nhóm (Bán chạy, Nhiều ưu đãi nhất, Món mới, Hot, Đặc biệt, hoặc tên nhóm món trên POS). Dòng "*" = các nhóm POS còn lại theo thứ tự POS. Bỏ dòng = ẩn nhóm đó. Nhóm không có món tự ẩn. Giờ vàng (khi đang có), Thẻ thành viên, Nạp tiền, Tất cả luôn có.' },
   cM('menu.hl.banChay', 'Kiểu Highlands: tên nhóm Bán chạy (món POS gắn nhãn Bán chạy; POS chưa có nhãn → nhóm ẩn)', 'Bán chạy'),
-  cM('menu.hl.uuDai', 'Kiểu Highlands: tên nhóm Nhiều ưu đãi nhất (cùng danh sách tab Ưu đãi ở Trang chủ — số món, theo hạng khách)', 'Nhiều ưu đãi nhất'),
+  cM('menu.hl.uuDai', 'Kiểu Highlands: tên nhóm Nhiều ưu đãi nhất (cùng danh sách tab Ưu đãi ở Trang chủ — chỉ món đang có đợt giảm / Giờ vàng, xếp theo % giảm của khách)', 'Nhiều ưu đãi nhất'),
   cM('menu.hl.moi', 'Kiểu Highlands: tên nhóm Món mới (món POS gắn "Mới")', 'Món mới'),
   cM('menu.hl.hot', 'Kiểu Highlands: tên nhóm Hot (món POS gắn nhãn Hot)', 'Hot'),
   cM('menu.hl.db', 'Kiểu Highlands: tên nhóm Đặc biệt (món POS gắn nhãn Đặc biệt)', 'Đặc biệt'),
@@ -100,6 +100,11 @@ export const MENU = [
   cT('mon.top.gia', 'Trang món: giá thêm trên thẻ topping', '+{gia}', { bien: ['gia'] }),
   cT('mon.top.het', 'Trang món: thẻ topping đã hết', 'Hết hôm nay'),
   cT('mon.nutThem', 'Trang món: nút thêm vào giỏ', 'Thêm vào giỏ'),
+  // ── Cỡ ly (v55, KH-DOT-CO): hàng chọn cỡ như demo (opt-title "Kích cỡ" + .size-row) — tên cỡ, giá cỡ lấy từ POS (mục khoá mon.co) ──
+  cT('mon.co.t', 'Trang món: tiêu đề hàng chọn cỡ ly (món bán nhiều cỡ)', 'Kích cỡ'),
+  cT('mon.co.giaThuong', 'Trang món: ô cỡ ly, dòng nhỏ giá thường dưới giá hạng của khách', 'Giá thường {gia}', { bien: ['gia'] }),
+  { khoa: 'hien.mon.co', man: 'Trang món', ten: 'Hiện khối: hàng chọn cỡ ly ở Trang món (tắt → khách chỉ đặt được cỡ Thường)', loai: 'battat', macDinh: true },
+  kT('mon.co', 'Cỡ ly: tên cỡ, tên ngắn, giá từng cỡ (Thường luôn đầu; món một cỡ không có hàng cỡ)', 'pos', 'POS › Cài đặt › Cỡ ly'),
   cT('mon.nutHet', 'Trang món: nút khi món hết hàng', 'Đã bán hết'),
   cT('mon.khongThay.t', 'Món không còn: tên màn', 'Không tìm thấy món'),
   cT('mon.khongThay.nut', 'Món không còn: nút', 'Xem Menu'),
@@ -134,6 +139,9 @@ export const MENU = [
   cG('gio.top.het', 'Giỏ hàng: dòng báo topping đã hết', 'Hết {ten}', { bien: ['ten'] }),
   cG('gio.top.bo', 'Giỏ hàng: nút bỏ topping đã hết', 'Bỏ topping này'),
   cG('gio.top.boLa', 'Giỏ hàng: nhắc khi App bỏ topping quán không còn bán', 'Topping quán không còn bán đã được bỏ khỏi giỏ.'),
+  cG('gio.co.ten', 'Tên dòng món có cỡ khác cỡ Thường (giỏ, Thanh toán) — {co} = tên ngắn của cỡ ở POS', '{ten} ({co})', { bien: ['ten', 'co'] }),
+  cG('gio.co.het', 'Giỏ hàng: cảnh báo trên dòng khi quán không còn bán cỡ đã chọn', 'Quán không còn bán cỡ này'),
+  cG('gio.co.lai', 'Giỏ hàng: nút chọn lại cỡ (bỏ dòng, mở Trang món)', 'Chọn lại cỡ'),
   kG('gio.mon', 'Tên món, giá một ly, ghi chú trên dòng giỏ', 'pos', 'POS › Sản phẩm'),
   kG('gio.tien', 'Tiền hàng, giảm, phí giao, tổng cộng', 'pos', 'POS (App chỉ hiện báo giá của POS)'),
   kG('gio.maLoi', 'Lời báo khi mã giảm giá không dùng được', 'pos', 'POS › Mã giảm giá'),
@@ -164,6 +172,9 @@ export const MENU = [
   cC('gv.ghi.truocB', 'Ghi chú Giờ vàng ở Trang món (chưa tới giờ): phần đậm', 'Giờ vàng {batDau}–{ketThuc}', { bien: ['batDau', 'ketThuc'] }),
   cC('gv.ghi.truocC', 'Ghi chú Giờ vàng ở Trang món (chưa tới giờ): phần cuối', ': giảm {phanTram}%.', { bien: GV }),
   kM('gia.hang', 'Tên hạng và giá từng hạng trên món', 'pos', 'POS › Cài đặt › Hạng thành viên'),
+  // ── Đợt giảm giá (v54, KH-DOT-CO): món có ưu đãi đang chạy (đợt hoặc Giờ vàng) → giá gốc gạch + giá của khách + nhãn −% ──
+  cC('mon.dot.nhan', 'Nhãn −% trên ảnh món có ưu đãi đang chạy (đợt giảm giá / Giờ vàng — Menu, Trang chủ, Trang món); {pt} = % giảm của khách do POS gửi', '-{pt}%', { bien: ['pt'] }),
+  khoaCua('Khung chung')('mon.dot', 'Đợt giảm giá: giá ưu đãi của khách, giá gốc gạch, % giảm (Menu, Trang chủ, Trang món; v54)', 'pos', 'POS › Quản lý › Khuyến mãi › Đợt giảm giá'),
   ...[['t2', 'Thứ Hai'], ['t3', 'Thứ Ba'], ['t4', 'Thứ Tư'], ['t5', 'Thứ Năm'], ['t6', 'Thứ Sáu'], ['t7', 'Thứ Bảy'], ['t8', 'Chủ nhật']]
     .map(([ma, ten]) => cC(`thu.${ma}`, `Tên thứ trong giờ hoạt động: ${ten}`, ten)),
 ];

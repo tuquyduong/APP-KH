@@ -8,6 +8,59 @@ export function giaChoKhach(mon, hangToi) {
   return dong && typeof dong.gia === 'number' && Number.isFinite(dong.gia) ? dong.gia : mon.gia;
 }
 
+const laSo = (n) => typeof n === 'number' && Number.isFinite(n);
+
+/**
+ * Ưu đãi đang chạy của món cho khách (v54 "Ghi chú v54" — đợt giảm giá hoặc Giờ vàng ĐANG chạy; POS đã chọn): { gia, pt } hoặc null.
+ * Hạng khách có dòng hợp lệ trong `uu_dai.hang[]` → dòng đó; còn lại (vãng lai, không hạng, hạng không có dòng) → `uu_dai.gia` / `uu_dai.pt`.
+ * `uu_dai` null / thiếu (POS cũ) / sai dạng / pt ≤ 0 → null (vẽ như cũ). App chỉ TRA — số tiền khách trả do báo giá / đơn quyết.
+ */
+export function uuDaiChoKhach(mon, hangToi) {
+  const u = mon && mon.uu_dai;
+  if (!u || typeof u !== 'object') return null;
+  const hop = (x) => !!x && laSo(x.gia) && x.gia >= 0 && laSo(x.pt) && x.pt > 0;
+  const dong = hangToi && Array.isArray(u.hang) ? u.hang.find((d) => d && d.hang_id === hangToi.id) : null;
+  if (hop(dong)) return { gia: dong.gia, pt: dong.pt };
+  return hop(u) ? { gia: u.gia, pt: u.pt } : null;
+}
+
+/** Giá topping cho khách (v54: topping có vào đợt): dòng `gia_hang` của hạng (đã gồm đợt) → không có thì `gia_dot` khi đang trong đợt → `gia`. */
+export function giaToppingChoKhach(t, hangToi) {
+  const dong = hangToi && Array.isArray(t.gia_hang) ? t.gia_hang.find((d) => d && d.hang_id === hangToi.id) : null;
+  if (dong && laSo(dong.gia)) return dong.gia;
+  return t.dot && laSo(t.gia_dot) ? t.gia_dot : t.gia;
+}
+
+// ---- Cỡ ly (v55 "Ghi chú v55", CO-LY-1): `co` = [{ ma, ten, ten_ngan, gia, gia_hang[] }], cỡ Thường ĐẦU; món một cỡ `co: null`.
+export const CO_THUONG = 'thuong';
+/** Các cỡ bán được của món: mảng ≥ 2 phần tử hợp lệ (mã chuỗi, tên, giá là số) → mảng; còn lại (null, POS cũ, 1 cỡ) → null (không vẽ hàng cỡ). */
+export function coCua(mon) {
+  const ds = mon && Array.isArray(mon.co) ? mon.co.filter((c) => c && typeof c.ma === 'string' && c.ma && typeof c.ten === 'string' && c.ten.trim() && laSo(c.gia) && c.gia >= 0) : [];
+  return ds.length >= 2 ? ds : null;
+}
+/** Cỡ `co` (mã) của món còn bán? Trống = cỡ Thường (luôn bán khi món bán). */
+export const coConBan = (mon, co) => !co || (coCua(mon) || []).some((c) => c.ma === co);
+/** Mục cỡ của món theo mã; trống / cỡ Thường / không có → null (dùng giá của món). */
+export const timCo = (mon, co) => (co && co !== CO_THUONG ? (coCua(mon) || []).find((c) => c.ma === co) || null : null);
+
+/** Tên dòng món theo cỡ (giỏ, Thanh toán): cỡ khác Thường → "Tên (L)" (tên ngắn POS); cỡ Thường / cỡ không còn trên menu (dòng đã có cảnh báo chọn lại cỡ — không hiện mã máy) → tên món. */
+export function tenTheoCo(mon, co) {
+  const ten = (mon && mon.ten) || '';
+  const c = timCo(mon, co);
+  return c ? nd('gio.co.ten', { ten, co: String(c.ten_ngan || '').trim() || c.ten }) : ten;
+}
+
+/**
+ * Giá MỘT ly cho khách (chỉ để hiện — tổng thật do POS báo): cỡ Thường / không cỡ → giá ưu đãi của khách (uuDaiChoKhach) nếu có, không thì bảng `gia_hang`;
+ * cỡ khác → bảng `co[].gia_hang` của cỡ đó (POS đã gồm đợt), không có dòng hạng → `co[].gia`. Cỡ không còn → null (ẩn).
+ * Hợp đồng chưa có giá cỡ SAU đợt cho khách không hạng (`co[]` không có `gia_dot`) — App không tự nhân % (Câu hỏi KH-DOT-CO).
+ */
+export function giaMotLy(mon, hangToi, co) {
+  if (co && co !== CO_THUONG) { const c = timCo(mon, co); return c ? giaChoKhach(c, hangToi) : null; }
+  const u = uuDaiChoKhach(mon, hangToi);
+  return u ? u.gia : giaChoKhach(mon, hangToi);
+}
+
 /**
  * Bậc thang "giá các hạng" của demo: [{ ten, gia, laToi }] — Thường (giá gốc) rồi từng hạng POS có giá cho món này.
  * Hạng POS không trả giá thì không hiện; không còn hạng nào ngoài Thường (chưa đăng nhập / bảng rỗng) → null (ẩn).

@@ -28,6 +28,16 @@ export function BacGiaChiTiet({ bac }) {
   );
 }
 
+/** Giá món có ưu đãi đang chạy (v54 — demo prodCard / renderDetail khi p.flash): giá của khách đậm + giá gốc gạch (`.old`). `lon` = Trang món (.detail-price-row). Số POS (🔒 mon.dot). */
+export function GiaUuDai({ uu, goc, lon = false }) {
+  const g = dinhDangGia(goc);
+  return (
+    <div className={lon ? 'detail-price-row' : 'prod-price'} {...ndDau('mon.dot')}>
+      <span className="now">{dinhDangGia(uu.gia)}</span>{g && goc !== uu.gia && <span className="old">{g}</span>}
+    </div>
+  );
+}
+
 /** Nhãn trên ô món Giờ vàng: đang giảm → "Giờ vàng −50%" (nền đỏ); ngoài giờ → "… từ 20:00". */
 export function NhanGioVang({ tt }) {
   const dang = tt.pha === 'dang';

@@ -15,40 +15,47 @@ import { qt } from '../noiDung/quanTri.js';
 import Man, { NutQR } from '../components/Man.jsx';
 import { AnhMon, DongTonCu } from '../components/MonO.jsx';
 import { Ico, En } from '../components/BieuTuong.jsx';
-import { BacGiaChiTiet, GhiChuGioVang } from '../components/GiaMon.jsx';
+import { BacGiaChiTiet, GhiChuGioVang, GiaUuDai } from '../components/GiaMon.jsx';
 import { dungGia } from '../heThong.js';
-import { bacThang } from '../giaHang.js';
+import { bacThang, coCua, giaChoKhach, giaToppingChoKhach, uuDaiChoKhach } from '../giaHang.js';
 import { GHI_CHU_TOI_DA, giaHinhDung, hangTopCua, ghiChuNhanhCo, doiGhiChuNhanh } from '../gio.js';
-import { giaChoKhach } from '../giaHang.js';
 
 // Trang món theo demo (detail): ảnh, nhóm, tên, giá, nhãn nhu cầu + thể chất hợp, mô tả, thành phần, công dụng — đọc từ POS (monPos.js, thiếu → ẩn);
 // dưới đó giới thiệu dài (POS `gioi_thieu`, v42); món có link YouTube đúng → nút "Xem giới thiệu" trên ảnh → lớp phủ video toàn màn như demo (KH-ND-2b).
 // Thêm vào giỏ như demo (KH-MUA-1): ghi chú cho quán (≤ 200 ký tự), số lượng, nút "Thêm vào giỏ" kèm giá hình dung (ly + topping) × số lượng.
 // Topping + nút ghi chú nhanh (KH-TOPPING-1, hợp đồng v20): `mon.tops` / `mon.toiDa` do App gắn (menuLoc.monChoTrang); topping đang chọn là state của màn này.
-// Chưa chọn cỡ / đường (COMBO-1a). Món chưa có nội dung: chỉ tên + giá + nhóm.
+// Cỡ ly (v55, KH-DOT-CO): món có `co` ≥ 2 cỡ → hàng chọn cỡ như demo (.size-row), Thường (phần tử đầu) chọn sẵn; giá trên trang + nút theo cỡ đang chọn.
+// Ưu đãi (v54): món có `uu_dai` → giá gốc gạch + giá của khách + nhãn −% (demo p.flash) — áp cho cỡ Thường; cỡ khác hiện bảng giá của cỡ đó (co[].gia_hang).
+// Chưa chọn đường (COMBO-1a). Món chưa có nội dung: chỉ tên + giá + nhóm.
 export default function TrangMon({ mon, lui, moQR, them }) {
   const { tt, maGv, dsHang, hangToi } = dungGia();
   const [so, datSo] = useState(1);
   const [ghiChu, datGhiChu] = useState('');
   const [chon, datChon] = useState({}); // { mã topping: số phần }
   const [xemVideo, datXemVideo] = useState(false);
+  const dsCo = ndHien('hien.mon.co') ? coCua(mon) : null; // null → không hàng cỡ (món một cỡ / POS cũ / chủ quán tắt khối)
+  const [iCo, datICo] = useState(0);
+  const cCo = dsCo && iCo > 0 ? dsCo[iCo] : null; // cỡ khác Thường đang chọn (null = Thường)
+  const co = cCo ? cCo.ma : '';
   const tops = mon.tops || toppingCua(mon);
   const toiDa = mon.toiDa || TOI_DA_PHAN_TRAN; // null = không giới hạn (POS) → vẫn chặn ở 99
   const hangTop = hangTopCua(tt, maGv, hangToi);
   const dsChon = tops.filter((t) => chon[t.ma]).map((t) => ({ ma: t.ma, so_phan: chon[t.ma] }));
   const doiPhan = (ma, n) => datChon((c) => ({ ...c, [ma]: Math.max(0, Math.min(toiDa, n)) }));
-  const giaTop = (t) => giaChoKhach(t, hangTop(t.ma));
+  const giaTop = (t) => giaToppingChoKhach(t, hangTop(t.ma)); // v54: topping trong đợt → giá sau đợt
   const gv = tt && maGv.has(mon.ma) ? tt : null;
-  const bac = gv && gv.pha === 'dang' ? null : bacThang(dsHang, mon, hangToi); // D5: đang Giờ vàng → không giá hạng
+  const dangGv = !!gv && gv.pha === 'dang';
+  const uu = cCo ? null : uuDaiChoKhach(mon, dangGv ? null : hangToi);
+  const bac = (dangGv && !cCo) || uu ? null : bacThang(dsHang, cCo || mon, hangToi); // D5: đang Giờ vàng → không giá hạng; cỡ khác → bậc giá của cỡ đó
   const moTa = chuMon(mon, 'mo_ta'), thanhPhan = chuMon(mon, 'thanh_phan'), congDung = chuMon(mon, 'cong_dung');
   const hop = theChatMon(mon).map((x) => THE_CHAT[x].ten);
   const gt = chuMon(mon, 'gioi_thieu'); // v42: giới thiệu dài nhập ở POS
   const maVideo = maYouTube(linkVideoMon(mon));
   const nhom = bieuTuongMon(mon);
-  const gia = dinhDangGia(mon.gia);
+  const gia = dinhDangGia((cCo || mon).gia);
   const het = mon.con_hang === false;
-  const giaVideo = giaHinhDung(mon, gv && gv.pha === 'dang' ? null : hangToi, 1, [], hangTop); // đúng giá khách thấy ở trên (hạng / Giờ vàng); không đọc được → ẩn
-  const giaNut = giaHinhDung(mon, gv && gv.pha === 'dang' ? null : hangToi, so, dsChon, hangTop);
+  const giaVideo = giaHinhDung(mon, dangGv ? null : hangToi, 1, [], hangTop, co); // đúng giá khách thấy ở trên (hạng / Giờ vàng / cỡ); không đọc được → ẩn
+  const giaNut = giaHinhDung(mon, dangGv ? null : hangToi, so, dsChon, hangTop, co);
   const phanTop = dsChon.reduce((s, t) => s + t.so_phan, 0);
   const giaMotLy = dsChon.reduce((s, t) => s + giaTop(tops.find((x) => x.ma === t.ma)) * t.so_phan, 0);
   const nhanh = ghiChuNhanh(mon);
@@ -67,13 +74,14 @@ export default function TrangMon({ mon, lui, moQR, them }) {
         <AnhMon mon={mon} s={120} phu />
         <i className="ring" />
         {maVideo && <button type="button" className="v-play" {...ndDau('video.xemGT')} onClick={(e) => { e.stopPropagation(); datXemVideo(true); }}>{nd('video.xemGT')}</button>}
-        {gv && gv.pha === 'dang' && <span className="tag" {...ndDau('mon.gvNhan')}>{ndPhan('mon.gvNhan', { phanTram: gv.phanTram })}</span>}
+        {uu ? <span className="tag" {...ndDau('mon.dot.nhan')}>{nd('mon.dot.nhan', { pt: uu.pt })}</span>
+          : dangGv && <span className="tag" {...ndDau('mon.gvNhan')}>{ndPhan('mon.gvNhan', { phanTram: gv.phanTram })}</span>}
         {het && <div className="stock-out" {...ndDau('mon.hetHang')}>{nd('mon.hetHang')}</div>}
       </div>
       <div className="detail-cat" {...ndDau('menu.nhom')}><En ten={nhom.ic} s={14} /> {tenNhom(mon)}</div>
       <NhanMon mon={mon} lop="nhan-mon-ct" />
       <div className="detail-name" {...ndDau('menu.mon')}>{mon.ten}</div>
-      {bac ? <BacGiaChiTiet bac={bac} /> : gia && <div className="detail-price-row"><span className="now">{gia}</span></div>}
+      {uu ? <GiaUuDai uu={uu} goc={mon.gia} lon /> : bac ? <BacGiaChiTiet bac={bac} /> : gia && <div className="detail-price-row"><span className="now">{gia}</span></div>}
       {gv && <GhiChuGioVang tt={gv} />}
       <DongTonCu mon={mon} />
       {coNhan && (
@@ -92,6 +100,14 @@ export default function TrangMon({ mon, lui, moQR, them }) {
       {gt && <div className="mon-gt" {...ndDau('mon.thongTin')}>{gt}</div>}{/* v42 KH-HD-42: giới thiệu dài từ POS (🔒), giữ xuống dòng */}
       {them && (
         <>
+          {dsCo && (
+            <>
+              <Chu k="mon.co.t" as="div" className="opt-title" />
+              <div className="size-row" role="radiogroup" aria-label={nd('mon.co.t')}>
+                {dsCo.map((c, i) => <OCo key={c.ma} c={c} uu={i === 0 ? uuDaiChoKhach(mon, dangGv ? null : hangToi) : null} hangToi={dangGv && i === 0 ? null : hangToi} on={i === iCo} chon={() => datICo(i)} />)}
+              </div>
+            </>
+          )}
           {tops.length > 0 && (
             <>
               <div className="top-head">
@@ -132,7 +148,7 @@ export default function TrangMon({ mon, lui, moQR, them }) {
               <button type="button" aria-label={nd('khung.bot')} onClick={() => datSo(Math.max(1, so - 1))}>−</button><span>{so}</span><button type="button" aria-label={nd('khung.them')} onClick={() => datSo(Math.min(99, so + 1))}>+</button>
             </div>
           </div>
-          <button type="button" className={`detail-addcart${het ? ' btn-disabled' : ''}`} aria-disabled={het} onClick={het ? undefined : () => them(mon, so, ghiChu, dsChon)}>
+          <button type="button" className={`detail-addcart${het ? ' btn-disabled' : ''}`} aria-disabled={het} onClick={het ? undefined : () => them(mon, so, ghiChu, dsChon, co)}>
             <span {...ndDau(het ? 'mon.nutHet' : 'mon.nutThem')}>{nd(het ? 'mon.nutHet' : 'mon.nutThem')}</span><span>{giaNut !== null ? `${dinhDangGia(giaNut)} →` : '→'}</span>
           </button>
         </>
@@ -142,5 +158,26 @@ export default function TrangMon({ mon, lui, moQR, them }) {
           phu={giaVideo !== null && <span {...ndDau('video.gia')}>{dinhDangGia(giaVideo)}</span>} />
       )}
     </Man>
+  );
+}
+
+/**
+ * Một ô cỡ ly (demo renderDetail .size-opt): tên cỡ POS + giá cỡ đó cho khách. Cỡ Thường có ưu đãi (`uu`, v54) → giá ưu đãi (kiểu p.flash của demo);
+ * khách có hạng và POS có giá hạng của cỡ → giá hạng (.m) + tên hạng + "Giá thường …" (.r); còn lại giá cỡ (.m). Mọi số TRA bảng POS (`co[].gia_hang`).
+ */
+function OCo({ c, uu, hangToi, on, chon }) {
+  const hang = !uu && hangToi ? giaChoKhach(c, hangToi) : null;
+  const coHang = hang !== null && hang !== c.gia;
+  return (
+    <div className={`size-opt${on ? ' on' : ''}`} role="radio" aria-checked={on} tabIndex={0} onClick={chon} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') chon(); }}>
+      <b {...ndDau('mon.co')}>{c.ten}</b>
+      {uu ? <span {...ndDau('mon.dot')}>{dinhDangGia(uu.gia)}</span>
+        : coHang ? (
+          <>
+            <span className="m" {...ndDau('mon.co')}>{dinhDangGia(hang)} <small style={{ fontWeight: 600 }}>{hangToi.ten}</small></span>
+            <span className="r" {...ndDau('mon.co.giaThuong')}>{nd('mon.co.giaThuong', { gia: dinhDangGia(c.gia) })}</span>
+          </>
+        ) : <span className="m" {...ndDau('mon.co')}>{dinhDangGia(c.gia)}</span>}
+    </div>
   );
 }

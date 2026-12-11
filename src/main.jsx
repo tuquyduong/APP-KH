@@ -3,6 +3,7 @@ import './giaoDien/demo.css'
 import './giaoDien/demo_tracnghiem.css'
 import './giaoDien/demo_gv.css'
 import './giaoDien/demo_mua.css'
+import './giaoDien/demo_dot.css' // KH-DOT-CO: giá ưu đãi gạch + hàng chọn cỡ ly (chép demo)
 import './giaoDien/giaoDien.css'
 import './giaoDien/khau_hieu.css'
 import './giaoDien/che_do_sua.css'

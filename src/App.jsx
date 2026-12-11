@@ -215,6 +215,7 @@ export default function App() {
   const [tieuXong, datTieuXong] = useState(''); // "(Xong) Đơn #…" do BaoDonXong đặt; thắng tiêu đề của trang tới khi khách tắt / xem đơn
   const [monLoi, datMonLoi] = useState(null); // { ma, chu } POS vừa báo HET_HANG / MON_KHONG_BAN — dòng giỏ đánh dấu tới khi giỏ đổi
   const doiGio = (g) => { datGio(g); ghiGio(g); datMonLoi(null); };
+  const taiLaiMenu = () => menu.taiLai(true); // v55 CO_KHONG_BAN: POS báo cỡ không còn bán → lấy lại /menu (giỏ đánh dấu dòng cần chọn lại cỡ)
   const docLaiGio = () => { datGio(docGio()); datMaGiam(''); datChonVc(CHON_RONG); quenKeHoach(); }; // luuMay.doiKhach vừa xoá dữ liệu của khách trước
   const khungCuon = useRef(null);
   const viTriMenu = useRef(0);
@@ -375,13 +376,13 @@ export default function App() {
   const taiTab = (t) => trang === t;
   const vaoGio = (chu) => { datThongBao(chu); di(taoDuongDan('giohang')); };
   // Thêm món xong QUAY LẠI trang trước (QĐ 31.10; mở thẳng link món → /menu, cha của /mon) — không nhảy vào giỏ.
-  const themVaoGio = (mon, so, ghiChu, topping) => { doiGio(themMon(gio, mon.ma, so, ghiChu, topping)); datThongBao(nd('app.daThem', { ten: mon.ten })); luiVe(); };
+  const themVaoGio = (mon, so, ghiChu, topping, co) => { doiGio(themMon(gio, mon.ma, so, ghiChu, topping, co)); datThongBao(nd('app.daThem', { ten: mon.ten })); luiVe(); };
   // "Đặt lại" đọc `mon[].ma` (hợp đồng v5) — mở cùng cờ DAT_ONLINE; vẫn vào giỏ (G2).
   const datLai = (ma) => (!ds.length ? Promise.resolve(datThongBao(nd('app.menuChua'))) : layChiTietDon(ma).then((r) => {
     const { them, boQua } = monDatLai(r.don, ds);
     const boChu = boQua ? nd('app.boQua', { so: boQua }) : '';
     if (!them.length) { datThongBao(boChu || nd('app.donRong')); return; }
-    doiGio(them.reduce((g, d) => themMon(g, d.ma, d.so_luong, d.ghi_chu, d.topping), gio));
+    doiGio(them.reduce((g, d) => themMon(g, d.ma, d.so_luong, d.ghi_chu, d.topping, d.co), gio));
     vaoGio(`${nd('app.daThemNhieu', { so: demMon(them) })}${boChu ? ' · ' + boChu : ''}`);
   }, (e) => datThongBao(e.message)));
   const xongDatDon = (don) => { datChonVc(CHON_RONG) /* đơn sau tự chọn voucher lại từ đầu (KH-VOUCHER-3 soát vòng 2) */; lamMoi([cuaToi, cuaDon, cuaDiem, cuaVoucher]); di(taoDuongDan('theodoi', { ma: don.ma })); };
@@ -452,8 +453,8 @@ export default function App() {
       <div className="screens" ref={khungCuon}>
         {quangCao && <DaiQuangCao chu={quangCao.chu} khoa={quangCao.khoaDai} chon={quangCao.dich ? () => moDichQuangCao(quangCao) : null} />}
         {daVaoMenu && <Menu hien={taiTab('menu')} tai={menu} lanVao={lanVaoMenu} nhuCau={nhuCau} boNhuCau={() => datNhuCau('')} chonNhuCau={datNhuCau} chonMon={chonMon} moQR={moQR} nhomSlug={nhomCuoi.current} doiNhom={(nhom) => thay(taoDuongDan('menu', { nhom }))} moHang={moHang} moNapGoi={(ma) => di(taoDuongDan('napvi', { goi: ma }))} />}
-        {taiTab('giohang') && <GioHang gio={gio} ds={ds} doi={doiGio} dangNhap={dangNhap} maGiam={maGiam} datMaGiam={datMaGiam} tiepTuc={() => di(taoDuongDan('thanhtoan'))} moMenu={moMenu} monLoi={monLoi} vi={viVc} vouchers={vouchers} boTay={chonVc.boTay} chamVc={chamVc} />}
-        {dangNhap && trang === 'thanhtoan' && <ThanhToan daTra={daTra} gio={gio} ds={ds} maGiam={maGiam} vouchers={vouchers} vouchersGiao={vouchersGiao} lui={luiVe} xong={xongDatDon} moLichSu={() => di(taoDuongDan('donhang'))} moDon={(ma) => di(taoDuongDan('theodoi', { ma }))} veGio={() => di(taoDuongDan('giohang'))} danhDauMon={datMonLoi} sauHuy={daHuy} />}
+        {taiTab('giohang') && <GioHang gio={gio} ds={ds} doi={doiGio} dangNhap={dangNhap} maGiam={maGiam} datMaGiam={datMaGiam} tiepTuc={() => di(taoDuongDan('thanhtoan'))} moMenu={moMenu} monLoi={monLoi} vi={viVc} vouchers={vouchers} boTay={chonVc.boTay} chamVc={chamVc} taiLaiMenu={taiLaiMenu} chonMon={chonMon} />}
+        {dangNhap && trang === 'thanhtoan' && <ThanhToan daTra={daTra} gio={gio} ds={ds} maGiam={maGiam} vouchers={vouchers} vouchersGiao={vouchersGiao} lui={luiVe} xong={xongDatDon} moLichSu={() => di(taoDuongDan('donhang'))} moDon={(ma) => di(taoDuongDan('theodoi', { ma }))} veGio={() => di(taoDuongDan('giohang'))} danhDauMon={datMonLoi} sauHuy={daHuy} taiLaiMenu={taiLaiMenu} />}
         {dangNhap && trang === 'theodoi' && <TheoDoiDon key={r.tham.ma} ma={r.tham.ma} lui={luiVe} daTra={daTra} daHuy={daHuy} veThanhToan={(giao) => veThanhToan(r.tham.ma, giao)} soMonGio={demMon(gio)} veGio={() => di(taoDuongDan('giohang'))} moMenu={moMenu} moVi={moVi} moTheQua={moTheQua} />}
         {dangNhap && trang === 'thanhtoanthe' && <ThanhToan key={`${r.tham.h}|${r.tham.thang}`} the={dongTheTuDuongDan(r.tham)} daTra={daTra} ds={ds} lui={luiVe} xong={xongDatDon} moLichSu={() => di(taoDuongDan('donhang'))} moDon={(ma) => di(taoDuongDan('theodoi', { ma }))} veHang={() => di(taoDuongDan('hang', { h: r.tham.h }))} danhDauMon={datMonLoi} sauHuy={daHuy} />}
         {dangNhap && trang === 'vi' && <ViTien nap={r.tham.nap === '1'} lui={luiVe} moNap={moNapVi} dongNap={() => lui(taoDuongDan('vi'))} chonGoi={(g) => di(taoDuongDan('napvi', { goi: g.ma }))} moDon={(ma) => di(taoDuongDan('don', { ma }))} moTheQua={moTheQua} />}

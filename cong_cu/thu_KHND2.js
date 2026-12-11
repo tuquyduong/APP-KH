@@ -23,13 +23,15 @@ const ID = 'dQw4w9WgXcQ';
 const MON = (ma, ten, them = {}) => ({ ma, ten, nhom: 'tea', nhom_ten: 'Trà', nhom_thu_tu: 1, gia: 45000, con_hang: true, ton_cu: false, ton_luc: null, gia_hang: [], nhu_cau: [], the_chat: [], mo_ta: null, cong_dung: null, thanh_phan: null, anh: null, ghi_chu_nhanh: [], topping: [], ...them });
 // v52 (KH-NHAN-MON): Bán chạy = món POS gắn nhãn ma "ban_chay" (thay danh sách /admin home.banChay đã bỏ).
 const NHAN_BAN = { ma: 'ban_chay', ten: 'Bán chạy', mau: '#8E1B4C', mau_chu: '#FFFFFF' };
+// KH-DOT-CO (chủ quán 22:10 11.12): "Ưu đãi nhiều nhất" CHỈ món có `uu_dai` (v54) — món mẫu mang uu_dai cùng số giảm như trước (CF 33% · TPN 11% · DN 10%).
+const UU = (gia, pt) => ({ gia, pt, hang: [{ hang_id: 2, gia, pt }] });
 const MENU = [
   MON('TPN', 'Trà Phổ Nhĩ', { gia_hang: [{ hang_id: 2, gia: 40000 }], nhu_cau: ['ngu_ngon', 'ma_la', 'dep_da'], the_chat: ['khi_hu', 'khong_co', 'duong_hu'],
     mo_ta: 'Trà ủ lâu năm, vị êm.', cong_dung: 'Ấm bụng sau bữa ăn.', thanh_phan: 'Lá trà phổ nhĩ, táo đỏ.',
-    gioi_thieu: 'Câu chuyện Phổ Nhĩ.\nDùng nóng ngon hơn.', youtube: `https://youtube.com/shorts/${ID}`, nhan: [NHAN_BAN] }), // v42: giới thiệu + video từ POS · v52 nhãn Bán chạy
+    gioi_thieu: 'Câu chuyện Phổ Nhĩ.\nDùng nóng ngon hơn.', youtube: `https://youtube.com/shorts/${ID}`, nhan: [NHAN_BAN], uu_dai: UU(40000, 11) }), // v42: giới thiệu + video từ POS · v52 nhãn Bán chạy · v54 uu_dai (KH-DOT-CO)
   MON('TLB', 'Trà Lục Bảo', { gia: 30000, nhu_cau: ['khong_ro'], mo_ta: '   ', cong_dung: null, thanh_phan: '' }),
-  MON('CF', 'Cà Phê Đen', { nhom: 'cf', nhom_ten: 'Cà phê', gia: 30000, gia_hang: [{ hang_id: 2, gia: 20000 }], nhu_cau: ['tinh_tao'], gioi_thieu: 'Cà phê rang mộc.', youtube: 'https://evil.example/watch?v=dQw4w9WgXcQ', nhan: [NHAN_BAN] }),
-  MON('DN', 'Dưỡng Nhan Lộ', { gia: 50000, gia_hang: [{ hang_id: 2, gia: 45000 }], nhu_cau: ['dep_da'] }),
+  MON('CF', 'Cà Phê Đen', { nhom: 'cf', nhom_ten: 'Cà phê', gia: 30000, gia_hang: [{ hang_id: 2, gia: 20000 }], nhu_cau: ['tinh_tao'], gioi_thieu: 'Cà phê rang mộc.', youtube: 'https://evil.example/watch?v=dQw4w9WgXcQ', nhan: [NHAN_BAN], uu_dai: UU(20000, 33) }),
+  MON('DN', 'Dưỡng Nhan Lộ', { gia: 50000, gia_hang: [{ hang_id: 2, gia: 45000 }], nhu_cau: ['dep_da'], uu_dai: UU(45000, 10) }),
 ];
 const GUIDE = [
   { ten: 'Đặt món và trả bằng ví', thoi_luong: '1 phút', youtube: `https://www.youtube.com/watch?v=${ID}` },
@@ -137,20 +139,18 @@ const DS_QUAN = [{ ma: 'CF' }, { ma: 'KHONG_CO' }, { ma: 'TPN' }]; // danh sách
   k('A4 anhBia: https://i.ytimg.com/vi/<mã>/hqdefault.jpg', Y.anhBia && Y.anhBia(ID) === `https://i.ytimg.com/vi/${ID}/hqdefault.jpg`);
 
   // ── Ưu đãi nhiều nhất ──
-  await thu('Ưu đãi: sắp theo giá thường − giá hạng thấp nhất (POS gia_hang), thiếu giá hạng / giá hạng không thấp hơn / hết hàng → không có; tối đa 5', () => {
-    const ds = [...MENU, MON('X1', 'Cao hơn', { gia: 10000, gia_hang: [{ hang_id: 2, gia: 12000 }] }), MON('X2', 'Hết', { con_hang: false, gia_hang: [{ hang_id: 2, gia: 1000 }] }),
-      MON('X3', 'Hạng lạ', { gia_hang: [{ hang_id: 99, gia: 1000 }] }), MON('X4', 'Giá hỏng', { gia_hang: [{ hang_id: 2, gia: '1000' }] })];
-    const hang = [{ id: 2, ten: 'Vàng' }];
-    const r = P.uuDaiNhieuNhat(ds, hang);
-    const nhieu = P.uuDaiNhieuNhat(Array.from({ length: 8 }, (_, i) => MON(`M${i}`, `M${i}`, { gia_hang: [{ hang_id: 2, gia: 40000 - i * 1000 }] })), hang);
-    return [J(r.map((x) => [x.mon.ma, x.gia, x.giaUuDai, x.hang, x.tiet])) === J([['CF', 30000, 20000, 'Vàng', 10000], ['TPN', 45000, 40000, 'Vàng', 5000], ['DN', 50000, 45000, 'Vàng', 5000]])
-      && nhieu.length === 5 && nhieu[0].mon.ma === 'M7' && J(P.uuDaiNhieuNhat(MENU, [])) === '[]', J(r.map((x) => x.mon.ma))];
+  await thu('Ưu đãi (KH-DOT-CO): CHỈ món có uu_dai, % giảm lớn trước; giá hạng thấp hơn mà không uu_dai / hết hàng / pt sai kiểu → không có; tối đa 5', () => {
+    const ds = [...MENU, MON('X1', 'Chỉ giá hạng', { gia: 10000, gia_hang: [{ hang_id: 2, gia: 1000 }] }), MON('X2', 'Hết', { con_hang: false, uu_dai: UU(1000, 90) }),
+      MON('X4', 'pt hỏng', { uu_dai: { gia: 1000, pt: '90', hang: [] } })];
+    const r = P.uuDaiNhieuNhat(ds, 5, { id: 2, ten: 'Vàng' });
+    const nhieu = P.uuDaiNhieuNhat(Array.from({ length: 8 }, (_, i) => MON(`M${i}`, `M${i}`, { uu_dai: UU(40000 - i * 1000, i + 1) })), 5, null);
+    return [J(r.map((x) => [x.mon.ma, x.gia, x.giaUuDai, x.pt])) === J([['CF', 30000, 20000, 33], ['TPN', 45000, 40000, 11], ['DN', 50000, 45000, 10]])
+      && nhieu.length === 5 && nhieu[0].mon.ma === 'M7' && J(P.uuDaiNhieuNhat(MENU.map(({ uu_dai: _b, ...m }) => m), 5, null)) === '[]', J(r.map((x) => x.mon.ma))];
   });
 
-  await thu('Ưu đãi D5: món đang Giờ vàng (boMa) bỏ khỏi Ưu đãi; giá thường 0 / giá hạng âm → không có', () => {
-    const hang = [{ id: 2, ten: 'Vàng' }];
-    const r = P.uuDaiNhieuNhat([...MENU, MON('Z0', 'Giá 0', { gia: 0, gia_hang: [{ hang_id: 2, gia: -5 }] }), MON('Z1', 'Âm', { gia: 20000, gia_hang: [{ hang_id: 2, gia: -1000 }] })], hang, new Set(['CF']));
-    return [J(r.map((x) => x.mon.ma)) === J(['TPN', 'DN']), J(r.map((x) => x.mon.ma))];
+  await thu('Ưu đãi (KH-DOT-CO): món Giờ vàng đang chạy có uu_dai (POS) VẪN vào (thôi luật D5 bỏ món); pt 0 / giá âm → không có', () => {
+    const r = P.uuDaiNhieuNhat([...MENU, MON('Z0', 'pt 0', { uu_dai: { gia: 1000, pt: 0, hang: [] } }), MON('Z1', 'Âm', { uu_dai: { gia: -1000, pt: 50, hang: [] } })], 5, null);
+    return [J(r.map((x) => x.mon.ma)) === J(['CF', 'TPN', 'DN']), J(r.map((x) => x.mon.ma))];
   });
   const csb = docTho('src/components/CheDoSuaBang.jsx');
   k('A3 bảng sửa /admin vẽ ô nhiều dòng (textarea) cho trường "doan" của danh sách', /truong\[t\] === 'doan'[\s\S]{0,80}<textarea className="cs-ta"/.test(csb));
@@ -305,7 +305,7 @@ async function trinhDuyet(pw) {
       await chup(t, `trang-chu_${rong}`);
       await seg.nth(1).click();
       const dong = t.locator('#home .hseg + .grid2 .prod-card'); // KH-MENU-HL-2 (chủ quán 11.12): tab Ưu đãi dạng lưới thẻ món như Menu (thay danh sách .deal-list của demo)
-      k(`Ưu đãi [${rong}] lưới thẻ món sắp theo số tiền tiết kiệm (Cà Phê Đen −10.000đ trước), thẻ có bậc giá hạng`, await doi(t, async () => (await dong.count()) === 3)
+      k(`Ưu đãi [${rong}] lưới thẻ món sắp theo % giảm uu_dai (Cà Phê Đen 33% trước — KH-DOT-CO)`, await doi(t, async () => (await dong.count()) === 3)
         && /Cà Phê Đen/.test(await dong.first().locator('.prod-name').innerText()) && (await t.locator('.deal-list').count()) === 0, await dong.first().innerText().catch(() => ''));
       k(`Ưu đãi [${rong}] không tràn ngang`, !(await tranNgang(t)));
       await chup(t, `trang-chu-uu-dai_${rong}`);
@@ -315,7 +315,7 @@ async function trinhDuyet(pw) {
       k(`Ưu đãi [${rong}] mở lại Trang chủ vẫn ở "Ưu đãi nhiều nhất" (nhớ trên máy như demo)`, await doi(t, async () => (await t.locator('.hseg button.on').count()) === 1 && (await t.locator('.hseg button.on').innerText()) === 'Ưu đãi nhiều nhất' && (await t.locator('#home .hseg + .grid2 .prod-card').count()) === 3));
     });
   }
-  // D5 nối vào màn: Giờ vàng ĐANG chạy cho Cà Phê Đen (món tiết kiệm nhiều nhất) → Ưu đãi không hiện giá hạng của nó (quầy không giảm hạng món giờ vàng)
+  // KH-DOT-CO (22:10 11.12): Giờ vàng ĐANG chạy cho Cà Phê Đen — món có uu_dai (POS gửi) vẫn ở Ưu đãi nhiều nhất (thôi luật D5 bỏ món khỏi danh sách)
   them('uu-dai-gio-vang', { gio: [], S0: { gvMon: ['CF'] } }, async ({ t }) => {
     await mo(t, '/trangchu');
     await doi(t, async () => (await t.locator('.hseg button').count()) === 2);
@@ -323,7 +323,7 @@ async function trinhDuyet(pw) {
     const dong = t.locator('#home .hseg + .grid2 .prod-card .prod-name');
     await doi(t, async () => (await dong.count()) > 0);
     const ten = await dong.allInnerTexts();
-    k('Ưu đãi D5 (màn thật): Giờ vàng đang chạy cho Cà Phê Đen → Ưu đãi chỉ còn 2 món, không có Cà Phê Đen', ten.length === 2 && !ten.some((x) => /Cà Phê Đen/.test(x)), J(ten));
+    k('Ưu đãi (màn thật, KH-DOT-CO): Giờ vàng đang chạy cho Cà Phê Đen → món vẫn trong Ưu đãi theo uu_dai POS (3 món, Cà Phê Đen đầu)', ten.length === 3 && /Cà Phê Đen/.test(ten[0]), J(ten));
   });
   them('huong-dan', { gio: [] }, async ({ t, S }) => {
     await mo(t, '/trangchu');

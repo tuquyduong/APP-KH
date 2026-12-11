@@ -10,6 +10,9 @@
 //   banBatBuoc / cauDongY (KH-DONG-Y-2: 5 cửa trả 403 CHUA_DONG_Y khi khách chưa đồng ý bản N; POST /toi/dong-y mở lại) ·
 //   sanSale (KH-SAN-SALE, v53: GET /ma-san-sale — false → data [] (mặc định, quán chưa bật mã) · true → P.maSanSale · 404 → POS cũ; chamSanSale = ms trễ riêng của cửa này) ·
 //   v42 (POS cũ: /menu không nhom_ds / o_co_dinh, /hang /goi-nap /qua không `anh`, GET /quan 404). Mặc định: trường v43 có, ảnh null, /quan chỉ có tên.
+//   dotCo (KH-DOT-CO, hợp đồng v54 + v55): /menu thêm `dot`, `gia_dot`, `uu_dai`, `co` (xem DOT_CO); báo giá / đơn nhận `co`, tính giá theo cỡ, `giam[]` dòng `dot` đứng đầu,
+//     `dong[].co`; cỡ lạ / đã ẩn → 400 CO_KHONG_BAN; đơn có tên "Món (L)" + tờ `hoa_don[]` có dòng `uu_dai_dot`. Tắt (mặc định) → /menu, báo giá y như trước (bài cũ).
+//   coAn (cùng dotCo): mã cỡ quán vừa ẩn — bỏ khỏi `co` mọi món (còn < 2 cỡ → co null), gửi cỡ đó → CO_KHONG_BAN.
 // Khuôn dựng App (esbuild main.jsx + CSS gộp vào index.html) chép từ cong_cu/thu_KHADMIN1.js (trinhDuyet).
 'use strict';
 const fs = require('fs');
@@ -54,6 +57,36 @@ function menuGoc() {
     nhom_ds: tr(NHOM_DS), o_co_dinh: { tat_ca: null, nap: null, the: null }, // v43 (hẹn)
   };
 }
+// KH-DOT-CO (v54 "Ghi chú v54" + v55 "Ghi chú v55"): số POS dựng sẵn cho món mẫu. gia_hang ĐÃ GỒM đợt; uu_dai.hang[].pt = % thật của hạng so với giá gốc.
+// Vãng lai xếp Ưu đãi: NEC 25 · TLB 20 · THH 15; hạng Vàng (2): TLB 28 · NEC 25 · THH 15. TPN nhiều cỡ không đợt; CFM một cỡ không đợt.
+const DOT_KT = (pt, cong) => ({ ten: 'Khai trương', pt, cong_hang: cong, den: '2026-12-20' });
+const DOT_CO = {
+  TLB: { dot: DOT_KT(20, true), gia_dot: 28000, gia_hang: [{ hang_id: 1, gia: 26600 }, { hang_id: 2, gia: 25200 }],
+    uu_dai: { gia: 28000, pt: 20, hang: [{ hang_id: 1, gia: 26600, pt: 24 }, { hang_id: 2, gia: 25200, pt: 28 }] },
+    co: [{ ma: 'thuong', ten: 'Thường', ten_ngan: 'M', gia: 35000, gia_hang: [{ hang_id: 1, gia: 26600 }, { hang_id: 2, gia: 25200 }] },
+      { ma: 'lon', ten: 'Lớn', ten_ngan: 'L', gia: 45000, gia_hang: [{ hang_id: 1, gia: 34200 }, { hang_id: 2, gia: 32400 }] }],
+    topDot: { TCH: { dot: DOT_KT(20, true), gia_dot: 4000, gia_hang: [{ hang_id: 2, gia: 3600 }] } } },
+  NEC: { dot: DOT_KT(25, false), gia_dot: 33750, gia_hang: [{ hang_id: 1, gia: 33750 }, { hang_id: 2, gia: 33750 }],
+    uu_dai: { gia: 33750, pt: 25, hang: [{ hang_id: 1, gia: 33750, pt: 25 }, { hang_id: 2, gia: 33750, pt: 25 }] } },
+  THH: { dot: DOT_KT(15, false), gia_dot: 21250, gia_hang: [{ hang_id: 1, gia: 21250 }, { hang_id: 2, gia: 21250 }],
+    uu_dai: { gia: 21250, pt: 15, hang: [{ hang_id: 1, gia: 21250, pt: 15 }, { hang_id: 2, gia: 21250, pt: 15 }] } },
+  TPN: { co: [{ ma: 'thuong', ten: 'Thường', ten_ngan: 'M', gia: 39000, gia_hang: [{ hang_id: 1, gia: 37050 }, { hang_id: 2, gia: 35100 }] },
+    { ma: 'lon', ten: 'Lớn', ten_ngan: 'L', gia: 49000, gia_hang: [{ hang_id: 1, gia: 46550 }, { hang_id: 2, gia: 44100 }] }] },
+};
+/** Menu v54 + v55 dựng từ menu gốc (bản sao): mọi món có dot / gia_dot / uu_dai / co (null khi không), topping có dot / gia_dot; `coAn` bỏ cỡ đó. */
+function menuDotCo(goc, coAn) {
+  const m = tr(goc);
+  m.data.forEach((x) => {
+    const d = DOT_CO[x.ma] || {};
+    Object.assign(x, { dot: d.dot || null, gia_dot: d.gia_dot || null, uu_dai: d.uu_dai || null, co: d.co ? tr(d.co).filter((c) => c.ma !== coAn) : null });
+    if (d.gia_hang) x.gia_hang = tr(d.gia_hang);
+    if (x.co && x.co.length < 2) x.co = null;
+    (x.topping || []).forEach((t) => { const td = (d.topDot || {})[t.ma]; Object.assign(t, { dot: td ? td.dot : null, gia_dot: td ? td.gia_dot : null }); if (td) t.gia_hang = tr(td.gia_hang); });
+  });
+  return m;
+}
+const tienVn = (n) => `${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.')}đ`;
+
 // v43 (ANH-APP-1, CHƯA vào hợp đồng — tên trường chép nguyên thư POS 07.12 18:30): mọi nhóm đang có món bán, kể cả topping.
 const NHOM_DS = [
   { ma: 'tra', ten: 'Trà Đông Y', anh: null, thu_tu: 1 }, { ma: 'nuoc-ep', ten: 'Nước ép', anh: null, thu_tu: 2 }, { ma: 'ca-phe', ten: 'Cà phê', anh: null, thu_tu: 3 },
@@ -90,7 +123,11 @@ const MA_SAN_SALE = [
 /** Tạo một POS giả mới (mỗi lần chạy / mỗi ca một bản — không dùng chung trạng thái). */
 function taoPos() {
   const P = {
+<<<<<<< HEAD
     tinh: { dong: false, hetHang: '', loi500: false, cham: 0, hetPhien: false, tat404: false, thongBao: false, anhV43: false, v42: false, soDiaChi: false, hopTin: false, banBatBuoc: 0, cauDongY: null, sanSale: false }, // soDiaChi: v48 sổ địa chỉ (KH-SO-DIA-CHI) — bật thì /toi có dia_chi_ds + 3 cửa ghi
+=======
+    tinh: { dotCo: false, coAn: '', dong: false, hetHang: '', loi500: false, cham: 0, hetPhien: false, tat404: false, thongBao: false, anhV43: false, v42: false, soDiaChi: false, hopTin: false, banBatBuoc: 0, cauDongY: null }, // soDiaChi: v48 sổ địa chỉ (KH-SO-DIA-CHI) — bật thì /toi có dia_chi_ds + 3 cửa ghi
+>>>>>>> 17e5f5b (KH-DOT-CO: v54 đợt giảm giá (giá gạch + −%, Ưu đãi nhiều nhất theo uu_dai — chủ quán 22:10 11.12, dòng giảm đợt, hoá đơn uu_dai_dot) + v55 cỡ ly (hàng cỡ Trang món, giỏ tách dòng theo cỡ, gửi co, CO_KHONG_BAN); POS giả cờ dotCo; bài thu_KHDOTCO)
     tin: [], tinChung: [], cham: [], thietBi: [], // KH-THONG-BAO
     maSanSale: tr(MA_SAN_SALE), // KH-SAN-SALE (v53): trả khi tinh.sanSale = true
     menu: menuGoc(), luc: 0, goi: [], ngoaiHopDong: [], token: new Map(), vuaMa: new Set(), maGui: new Map(), baoPhi: new Map(), soDon: 0,
@@ -125,7 +162,9 @@ function taoPos() {
     k.so.push({ id: ++P.soId, ten: d.ten, chu: d.chu || null, phuong: d.phuong || null, ma_vi_tri: d.ma_vi_tri || null, ghi_chu: d.ghi_chu || null, mac_dinh: md }); k.dia_chi = raSo(k)[0].dia_chi; return P.soId; };
   const capToken = (sdt, vuaMa) => { const t = `tk-${sdt}-${crypto.randomBytes(4).toString('hex')}`; P.token.set(t, sdt); if (vuaMa) P.vuaMa.add(t); return t; };
   P.capToken = capToken;
-  const monMenu = (ma) => P.menu.data.find((m) => m.ma === ma);
+  const menuDung = () => (P.tinh.dotCo ? menuDotCo(P.menu, P.tinh.coAn) : P.menu); // KH-DOT-CO: menu POS đang bán (cùng nguồn cho /menu, báo giá, đơn)
+  P.menuDung = menuDung;
+  const monMenu = (ma) => menuDung().data.find((m) => m.ma === ma);
   const gioHd = () => ({ success: true, bay_gio: BAY_GIO, dang_mo: !P.tinh.dong, nhan_don: !P.tinh.dong, hom_nay: P.tinh.dong ? null : { mo: '07:00', dong: '22:00' },
     mo_lai_luc: P.tinh.dong ? '2026-12-10T07:00:00' : null, thong_bao: P.tinh.dong ? 'Quán đang nghỉ, mở lại 07:00 ngày mai' : '',
     lich_tuan: [2, 3, 4, 5, 6, 7, 8].map((thu) => ({ thu, mo: '07:00', dong: '22:00', nghi: false })), ngay_nghi: [], bao_nghi: '' });
@@ -133,7 +172,7 @@ function taoPos() {
   // ---- báo giá: cùng một hàm cho /gio/bao-gia và POST /don (máy chủ tự tính, không đọc số App gửi) ----
   function tinhGia(k, than) {
     if (!than || !Array.isArray(than.mon) || !than.mon.length) return loi(400, 'YEU_CAU_KHONG_HOP_LE');
-    const dong = [], giam = []; let tam = 0, coDoUong = false, coThe = false, coNap = false, coGift = false;
+    const dong = [], giam = [], dotTien = {}; let tam = 0, coDoUong = false, coThe = false, coNap = false, coGift = false;
     for (const d of than.mon) {
       if (d.loai === 'the') {
         const h = HANG.find((x) => x.id === d.hang_id); const g = h && h.goi.find((x) => x.so_thang === d.so_thang);
@@ -147,6 +186,15 @@ function taoPos() {
       if (!Number.isInteger(d.so_luong) || d.so_luong < 1 || d.so_luong > 99) return loi(400, 'YEU_CAU_KHONG_HOP_LE');
       if (m.con_hang === false || P.tinh.hetHang === m.ma) return loi(400, 'HET_HANG', { ma: m.ma });
       coDoUong = true;
+      // v55 (chỉ khi dotCo): `co` = mã cỡ; sai kiểu → YEU_CAU_KHONG_HOP_LE; cỡ lạ / đã ẩn / món một cỡ → CO_KHONG_BAN. Không dotCo → bỏ qua như POS cũ.
+      let coDong = null, giaLy = m.gia;
+      if (P.tinh.dotCo) {
+        if (d.co !== undefined && d.co !== null && (typeof d.co !== 'string' || d.co.length > 20)) return loi(400, 'YEU_CAU_KHONG_HOP_LE');
+        const c = d.co ? (m.co || []).find((x) => x.ma === d.co) : null;
+        if (d.co && !c) return loi(400, 'CO_KHONG_BAN'); // hợp đồng v55: không kèm trường nào khác
+        coDong = c ? c.ma : m.co ? 'thuong' : null; if (c) giaLy = c.gia;
+        if (m.dot) { const g = Math.round(giaLy * m.dot.pt / 100) * d.so_luong; dotTien[m.dot.ten] = (dotTien[m.dot.ten] || 0) + g; }
+      }
       const tops = [];
       for (const t of d.topping || []) {
         const tm = m.topping.find((x) => x.ma === t.ma);
@@ -154,13 +202,16 @@ function taoPos() {
         if (!Number.isInteger(t.so_phan) || t.so_phan < 1 || t.so_phan > P.menu.topping_toi_da_phan) return loi(400, 'TOPPING_SO_PHAN');
         if (tm.con_hang === false) return loi(400, 'HET_HANG', { ma: tm.ma });
         tops.push({ ma: tm.ma, ten: tm.ten, so_phan: t.so_phan, don_gia: tm.gia, thanh_tien: tm.gia * t.so_phan * d.so_luong }); tam += tm.gia * t.so_phan * d.so_luong;
+        if (P.tinh.dotCo && tm.dot) dotTien[tm.dot.ten] = (dotTien[tm.dot.ten] || 0) + Math.round(tm.gia * tm.dot.pt / 100) * t.so_phan * d.so_luong;
       }
-      dong.push({ ma: m.ma, so_luong: d.so_luong, don_gia: m.gia, thanh_tien: m.gia * d.so_luong, ...(tops.length ? { topping: tops } : {}) }); tam += m.gia * d.so_luong;
+      dong.push({ ma: m.ma, ...(P.tinh.dotCo ? { co: coDong } : {}), so_luong: d.so_luong, don_gia: giaLy, thanh_tien: giaLy * d.so_luong, ...(tops.length ? { topping: tops } : {}) }); tam += giaLy * d.so_luong;
     }
     if ((coNap || coGift) && than.mon.length > 1) return loi(400, coNap ? 'NAP_KHONG_GOP' : 'GIFT_KHONG_GOP');
     if (coDoUong && P.tinh.dong) return loi(400, 'NGOAI_GIO');
     const tienMon = dong.filter((x) => !x.loai).reduce((s, x) => s + x.thanh_tien + (x.topping || []).reduce((a, t) => a + t.thanh_tien, 0), 0);
-    if (k.hang && tienMon) giam.push({ loai: 'hang', so_tien: Math.round(tienMon * k.hang.phan_tram / 100) });
+    const tongDot = Object.values(dotTien).reduce((a, b) => a + b, 0);
+    Object.entries(dotTien).forEach(([ten, so_tien]) => giam.push({ loai: 'dot', so_tien, ten })); // v54: mỗi đợt một dòng, đứng ĐẦU
+    if (k.hang && tienMon) giam.push({ loai: 'hang', so_tien: Math.round((tienMon - tongDot) * k.hang.phan_tram / 100) });
     let ma_giam_loi = null;
     const vcOMa = P.tinh.vcXet && than.ma_giam && tienMon ? k.vc.find((x) => x.code === String(than.ma_giam).toUpperCase() && x.status === 'available' && !x.kieu.startsWith('ship') && x.discount_value) : null; // v51 giả: khách gõ mã VOUCHER vào ô mã (đi bằng ma_giam)
     if (vcOMa) giam.push({ loai: 'ma_giam', so_tien: vcOMa.discount_value, ma: vcOMa.code });
@@ -212,13 +263,20 @@ function taoPos() {
     let giu_vi = 0, con_lai = tong, tien_trinh = 'cho_tra', tra = [], qua = 0;
     if (than.cach_tra === 'vi') { giu_vi = tong; con_lai = 0; tien_trinh = 'da_tra'; qua = bg.o.qua_chao_mung_dung_duoc; k.so_du_vi -= tong; tra = [{ cach: 'tai_khoan', so_tien: tong }]; }
     if (than.cach_tra === 'vi_qr') { giu_vi = k.so_du_vi; con_lai = tong - giu_vi; k.so_du_vi = 0; }
-    const ten = (x) => (x.loai === 'the' ? `🎟️ Thẻ hội viên ${HANG.find((h) => h.id === x.hang_id).ten} · ${x.so_thang} tháng` : x.loai === 'nap' ? `💳 ${GOI_NAP.find((g) => g.ma === x.ma_goi).ten}` : x.loai === 'gift' ? `🎁 ${MENH_GIA.find((g) => g.ma === x.ma_menh_gia).ten}` : monMenu(x.ma).ten);
+    const tenCo = (x) => { const m = monMenu(x.ma), c = x.co && x.co !== 'thuong' && m && (m.co || []).find((y) => y.ma === x.co); return c ? `${m.ten} (${c.ten_ngan})` : m.ten; }; // v55: "Trà Sen (L)"
+    const ten = (x) => (x.loai === 'the' ? `🎟️ Thẻ hội viên ${HANG.find((h) => h.id === x.hang_id).ten} · ${x.so_thang} tháng` : x.loai === 'nap' ? `💳 ${GOI_NAP.find((g) => g.ma === x.ma_goi).ten}` : x.loai === 'gift' ? `🎁 ${MENH_GIA.find((g) => g.ma === x.ma_menh_gia).ten}` : tenCo(x));
     const mon = bg.o.dong.map((x) => ({ ma: x.ma, ten: ten(x), so_luong: x.so_luong, don_gia: x.don_gia, thanh_tien: x.thanh_tien, ghi_chu: ((than.mon.find((y) => y.ma && y.ma === x.ma) || {}).ghi_chu) || null, ...(x.loai ? { loai: x.loai } : {}), ...(x.topping ? { topping: x.topping } : {}) }));
     const giao = than.cach_nhan === 'giao' ? { trang_thai: tien_trinh === 'da_tra' ? 'cho_quan_nhan' : 'cho_tra', dia_chi: bg.bp.dia_chi, phi: bg.o.phi_giao, tai_xe: null, cap_nhat_luc: gio() } : null;
     const d = { ma, so_hd, ngay: gio(), tong, da_tra: tien_trinh === 'da_tra' ? tong : 0, trang_thai: tien_trinh === 'da_tra' ? 'completed' : null, thanh_toan: tien_trinh === 'da_tra' ? 'paid' : null, tien_trinh,
       qr: tien_trinh === 'cho_tra' ? { chuoi: `00020101021238570010A00000072701270006970422011300000012345670208QRIBFTTA53037045405${con_lai}5802VN62150811TQDDEC09${so_hd}6304ABCD`, het_han: '2026-12-09T10:59:00' } : null,
       tien_ve_cho_doi_soat: false, tien_ve_da_cong_vi: 0, thong_bao_tien_ve: null, hoan_vao_tai_khoan: null, ly_do_huy: null, cach_tra: than.cach_tra, giu_vi, con_lai, kenh: 'app',
       cach_nhan: than.cach_nhan, tra, so_mon: mon.reduce((s, x) => s + x.so_luong, 0), mon_dau: mon[0].ten, giam: bg.o.giam.reduce((s, x) => s + x.so_tien, 0), giao, mon, hoa_don: [], tra_qua_chao_mung: qua, than };
+    if (P.tinh.dotCo) { // v54: tờ hoá đơn có dòng "Ưu đãi <đợt>" ngay sau dòng giá gốc
+      d.hoa_don = [...mon.map((x) => ({ loai: 'mon', trai: `${x.ten} ×${x.so_luong}`, phai: tienVn(x.thanh_tien), dam: false, gach: '', ghi_chu: '' })),
+        { loai: 'gia_goc', trai: 'Tiền hàng', phai: tienVn(bg.o.tam_tinh), dam: false, gach: '', ghi_chu: '' },
+        ...bg.o.giam.filter((x) => x.loai === 'dot').map((x) => ({ loai: 'uu_dai_dot', trai: `Ưu đãi ${x.ten}`, phai: `−${tienVn(x.so_tien)}`, dam: false, gach: '', ghi_chu: '' })),
+        { loai: 'tong', trai: 'Tổng cộng', phai: tienVn(tong), dam: true, gach: '', ghi_chu: '' }];
+    }
     if (bg.bp) bg.bp.daDung = true;
     for (const c of than.vouchers || []) { const v = k.vc.find((x) => x.code === c); if (v) v.status = 'used'; }
     k.don.unshift(d);
@@ -278,7 +336,7 @@ function taoPos() {
       case 'GET /giao/cai-dat': return tat() || ok({ mo: true, dang_nhan: !P.tinh.dong, gio_nhan: '08:00–21:00', km_toi_da: 10, goi_y: true, chu_khong_hoan: 'Giao không thành công do người nhận (không nghe máy, sai địa chỉ) thì quán không hoàn tiền.' });
       case 'GET /menu': {
         if (auth && !k) return loi(401, 'KH_TOKEN_SAI');
-        const m = tr(P.menu); if (P.tinh.hetHang) m.data.forEach((x) => { if (x.ma === P.tinh.hetHang) x.con_hang = false; });
+        const m = tr(menuDung()); if (P.tinh.hetHang) m.data.forEach((x) => { if (x.ma === P.tinh.hetHang) x.con_hang = false; });
         return ok(m);
       }
       case 'POST /dang-nhap/xin-ma': return /^0\d{9}$/.test((than && than.sdt) || '') ? ok({ lay_ma_tai_quay: false }) : loi(400, 'SDT_KHONG_HOP_LE');
@@ -521,4 +579,4 @@ async function ganVao(ctx, pos) {
   });
 }
 
-module.exports = { taoPos, dungApp, ganVao, URL0, BAY_GIO, HANG, GOI_NAP, MENH_GIA, menuGoc, NHOM_DS, ANH_V43, QUAN };
+module.exports = { taoPos, dungApp, ganVao, URL0, BAY_GIO, HANG, GOI_NAP, MENH_GIA, menuGoc, NHOM_DS, ANH_V43, QUAN, DOT_CO, menuDotCo };

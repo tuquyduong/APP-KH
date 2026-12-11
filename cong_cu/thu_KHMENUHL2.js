@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // THỬ KH-MENU-HL-2 (chủ quán 11.12 12:39): Trang chủ có tab món nổi bật theo nhãn POS (Bán chạy · Mới · Hot · Đặc biệt) + Ưu đãi nhiều nhất, mọi tab dạng LƯỚI;
-// "Nhiều ưu đãi nhất" = vài món giảm nhiều nhất (số món ở /admin) THEO HẠNG khách đang đăng nhập; tấm chọn nhóm Menu Highlands: nhóm đặc biệt SAU nhóm của quán.
+// "Nhiều ưu đãi nhất" — từ KH-DOT-CO (chủ quán 22:10 11.12, hợp đồng v54): CHỈ món có `uu_dai` (đợt / Giờ vàng đang chạy), % giảm của khách lớn trước (số món ở /admin);
+// tấm chọn nhóm Menu Highlands: nhóm đặc biệt SAU nhóm của quán.
 // Phần 1 thuần; phần 2 Chromium + POS giả (KHONG_TRINH_DUYET=1 / không Playwright → BỎ QUA). Chạy: node cong_cu/thu_KHMENUHL2.js → "n đạt · m hỏng".
 'use strict';
 const fs = require('fs');
@@ -32,14 +33,16 @@ const MENU = [
   const P = await nap('src/monPos.js');
   if (P.loiNap) { k('nạp src/monPos.js', false, P.loiNap); } else {
     const ma = (r) => r.map((x) => x.mon.ma);
-    const khach = P.uuDaiNhieuNhat(MENU, HANG, new Set(), 5, { id: 1, ten: 'Bạc' });
-    k('U1 khách hạng Bạc → CHỈ giá Bạc: b (−10k) · a (−5k) · c (−1k); d không có giá Bạc → bỏ; số tiết kiệm theo giá Bạc', J(ma(khach)) === J(['b', 'a', 'c']) && khach[0].tiet === 10000 && khach[0].giaUuDai === 40000 && khach[0].hang === 'Bạc', J(khach));
-    const vang = P.uuDaiNhieuNhat(MENU, HANG, new Set(), 5, null);
-    k('U2 chưa đăng nhập / chưa có hạng → giá hạng thấp nhất như trước: a (−40k, Kim Cương) · b (−10k Bạc) · d · c', J(ma(vang)) === J(['a', 'b', 'd', 'c']) && vang[0].hang === 'Kim Cương', J(ma(vang)));
-    const hangTat = P.uuDaiNhieuNhat([M('e', 40000, [{ hang_id: 9, gia: 30000 }, { hang_id: 3, gia: 10000 }])], HANG, new Set(), 5, { id: 9, ten: 'Cũ' });
-    k('U3 hạng khách quán đã tắt khỏi /hang (thẻ còn hạn) → VẪN chỉ giá hạng của khách (như bacThang), không lấy giá Kim Cương khách không được hưởng', hangTat.length === 1 && hangTat[0].giaUuDai === 30000 && hangTat[0].hang === 'Cũ', J(hangTat));
-    k('U4 số món: cắt theo toiDa (2) — Trang chủ và Menu dùng chung', J(ma(P.uuDaiNhieuNhat(MENU, HANG, new Set(), 2, { id: 3 }))) === J(['a', 'd']));
-    k('U5 món Giờ vàng đang chạy vẫn bỏ (D5)', !ma(P.uuDaiNhieuNhat(MENU, HANG, new Set(['b']), 5, { id: 1 })).includes('b'));
+    // KH-DOT-CO (22:10 11.12): luật mới — theo `uu_dai` v54, không theo giá hạng thấp hơn giá thường
+    const U = (gia, pt, hang) => ({ uu_dai: { gia, pt, hang } });
+    const MU = [M('a', 100000, [{ hang_id: 1, gia: 95000 }], U(90000, 10, [{ hang_id: 1, gia: 70000, pt: 30 }])), M('b', 50000, [{ hang_id: 1, gia: 40000 }]),
+      M('c', 30000, [], U(24000, 20, [{ hang_id: 1, gia: 24000, pt: 20 }])), M('d', 20000, [], U(15000, 25, [])), M('e', 20000, [], { con_hang: false, ...U(2000, 90, []) })];
+    const khach = P.uuDaiNhieuNhat(MU, 5, { id: 1, ten: 'Bạc' });
+    k('U1 khách hạng Bạc → pt của hạng Bạc: a (30) · d (25, không dòng Bạc → pt chung) · c (20); b chỉ có giá hạng, KHÔNG uu_dai → không vào; món hết không vào', J(ma(khach)) === J(['a', 'd', 'c']) && khach[0].pt === 30 && khach[0].giaUuDai === 70000, J(khach));
+    const vang = P.uuDaiNhieuNhat(MU, 5, null);
+    k('U2 chưa đăng nhập / chưa có hạng → uu_dai.pt: d (25) · c (20) · a (10)', J(ma(vang)) === J(['d', 'c', 'a']), J(ma(vang)));
+    k('U3 POS cũ (không uu_dai) → [] dù có giá hạng thấp hơn (tab / nhóm ẩn)', J(P.uuDaiNhieuNhat(MENU, 5, { id: 1 })) === '[]');
+    k('U4 số món: cắt theo toiDa (2) — Trang chủ và Menu dùng chung', J(ma(P.uuDaiNhieuNhat(MU, 2, null))) === J(['d', 'c']));
     k('U6 soMonUuDai: "5"→5 · " 12 "→12 · "20"→20; "0" / "21" / "abc" / "" / "2.5" / null → 5', P.soMonUuDai('5') === 5 && P.soMonUuDai(' 12 ') === 12 && P.soMonUuDai('20') === 20
       && ['0', '21', 'abc', '', '2.5', '1e1', '-3', null].every((x) => P.soMonUuDai(x) === 5));
 
@@ -76,7 +79,7 @@ const MENU = [
   const css = doc('src/giaoDien/video.css');
   k('S4 luật vuốt ngang tab CHỈ ở Trang chủ (#home .hseg) — khối gợi ý 3 tab ở màn kết quả trắc nghiệm giữ đúng demo (soát vòng 2)', /#home \.hseg\{ overflow-x:auto/.test(css) && /#home \.hseg button\{ flex:1 1 0/.test(css) && !/^\.hseg button\{ flex:1 1 0/m.test(css) && !/^\.hseg\{ overflow-x/m.test(css));
   k('S3 Trang chủ không còn nhãn thứ hạng #1 #2 (danh sách /admin bỏ — KH-NHAN-MON)', !/<MonO [^>]*hang=/.test(tc) && !/coNhanPos/.test(tc));
-  k('S2 Ưu đãi dùng chung (dungUuDai): số món /admin + hạng khách (hangToi); Menu Highlands lấy cùng danh sách, không còn Infinity', /uuDaiNhieuNhat\(ds, dsHang, [^)]*\), soMonUuDai\(nd\('home\.uuDai\.so'\)\), hangToi\)/.test(gy)
+  k('S2 Ưu đãi dùng chung (dungUuDai): số món /admin + hạng khách (hangToi); Menu Highlands lấy cùng danh sách, không còn Infinity', /uuDaiNhieuNhat\(ds, soMonUuDai\(nd\('home\.uuDai\.so'\)\), hangToi\)/.test(gy)
     && me.includes('const uuDai = dungUuDai(ds)') && !me.includes('Infinity') && /monNoiBat\(ds\)/.test(me) && /monNoiBat\(ds\)/.test(tc) && !/home\.banChay/.test(me + tc));
 
   console.log('Phần 2 — App thật trong Chromium');
@@ -98,7 +101,8 @@ async function trinhDuyet(pw) {
   const luu = process.env.LUU_ANH_DIR;
   for (const rong of [390, 1440]) {
     const pos = PG.taoPos();
-    pos.nd.ban.push({ so_ban: 1, gia_tri: { 'menu.kieuHL': true, 'home.uuDai.so': '3' }, ghi_chu: '', nguoi: 'linh', luc: '2026-12-11T09:00:00' }); pos.nd.dangChay = 1;
+    pos.tinh.dotCo = true; // KH-DOT-CO: Ưu đãi nhiều nhất theo uu_dai v54 (POS giả: 3 món có đợt)
+    pos.nd.ban.push({ so_ban: 1, gia_tri: { 'menu.kieuHL': true, 'home.uuDai.so': '2' }, ghi_chu: '', nguoi: 'linh', luc: '2026-12-11T09:00:00' }); pos.nd.dangChay = 1;
     const ctx = await trinh.newContext({ viewport: { width: rong, height: 844 }, timezoneId: 'Asia/Ho_Chi_Minh' });
     await ctx.addInitScript(() => { localStorage.setItem('kh_ngay_man_dau', new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10)); });
     await PG.ganVao(ctx, pos);
@@ -110,7 +114,7 @@ async function trinhDuyet(pw) {
       k(`B1 [${rong}] Trang chủ: tab theo nhãn POS v52 (POS giả gắn đủ 4 mã) + Ưu đãi nhiều nhất, đúng thứ tự Bán chạy · Ưu đãi · Món mới · Hot · Đặc biệt`, J(tab) === J(['Bán chạy nhất', 'Ưu đãi nhiều nhất', 'Món mới', 'Hot', 'Đặc biệt']), J(tab));
       await t.locator('.hseg button', { hasText: 'Ưu đãi nhiều nhất' }).click(); await t.waitForTimeout(300);
       const soUu = await t.locator('#home .hseg + .grid2 .prod-card').count();
-      k(`B2 [${rong}] tab Ưu đãi dạng lưới thẻ món, đúng số món /admin (3); không còn danh sách cũ`, soUu === 3 && (await t.locator('.deal-list').count()) === 0, String(soUu));
+      k(`B2 [${rong}] tab Ưu đãi dạng lưới thẻ món, đúng số món /admin (2 trong 3 món có đợt); không còn danh sách cũ`, soUu === 2 && (await t.locator('.deal-list').count()) === 0, String(soUu));
       await t.locator('.hseg button', { hasText: 'Món mới' }).click(); await t.waitForTimeout(300);
       k(`B3 [${rong}] tab Món mới dạng lưới (món POS gắn nhãn ma "moi")`, (await t.locator('#home .hseg + .grid2 .prod-card').count()) >= 1);
       if (luu) { fs.mkdirSync(luu, { recursive: true }); await t.locator('.hseg').scrollIntoViewIfNeeded(); await t.screenshot({ path: path.join(luu, `trangchu_tab_${rong}.png`) }); }
@@ -126,6 +130,7 @@ async function trinhDuyet(pw) {
   // Khách đăng nhập hạng Bạc (5%) + POS gửi nhãn món: tab theo nhãn, Ưu đãi theo giá Bạc; 5 tab ở 360 / 390 / 430 không vỡ, tab cuối vẫn tới được
   for (const rong of [360, 390, 430]) {
     const pos = PG.taoPos();
+    pos.tinh.dotCo = true; // KH-DOT-CO: Ưu đãi theo uu_dai v54
     pos.nd.ban.push({ so_ban: 1, gia_tri: { 'menu.kieuHL': true }, ghi_chu: '', nguoi: 'linh', luc: '2026-12-11T09:00:00' }); pos.nd.dangChay = 1;
     const kh = pos.khach.get('0912000111'); kh.hang = { id: 1, ten: 'Bạc', het_han: '2027-06-01T23:59:59' };
     const NH = { TLB: [{ ma: 'ban_chay', ten: 'Bán chạy', mau: '#8E1B4C', mau_chu: '#FFFFFF' }, { ma: 'hot', ten: 'Hot', mau: '#C0392B', mau_chu: '#FFFFFF' }], TPN: [{ ma: 'moi', ten: 'Mới', mau: '#2F6B3A', mau_chu: '#FFFFFF' }], CFM: [{ ma: 'dac_biet', ten: 'Đặc biệt', mau: '#B8860B', mau_chu: '#FFFFFF' }] }; // v52: có `ma`
@@ -152,7 +157,9 @@ async function trinhDuyet(pw) {
         && await t.evaluate(() => { const b = document.querySelector('.hseg button.on'), h = b.parentElement.getBoundingClientRect(), r = b.getBoundingClientRect(); return r.left >= h.left - 1 && r.right <= h.right + 1; }));
       await t.locator('.hseg button', { hasText: 'Ưu đãi nhiều nhất' }).click(); await t.waitForTimeout(300);
       const the = t.locator('#home .hseg + .grid2 .prod-card');
-      k(`C5 [${rong}] khách hạng Bạc: tab Ưu đãi có 5 món (mặc định), thẻ đầu là món giảm nhiều nhất theo giá Bạc`, (await the.count()) === 5, String(await the.count()));
+      const uuTen = await t.locator('#home .hseg + .grid2 .prod-name').allInnerTexts();
+      k(`C5 [${rong}] khách hạng Bạc: tab Ưu đãi = 3 món có đợt (trần 5), xếp theo % của hạng Bạc: Nước ép 25 · Trà Lục Bảo 24 · Tàu hũ 15`, (await the.count()) === 3
+        && J(uuTen) === J(['Nước ép Cần tây Táo xanh', 'Trà Lục Bảo', 'Tàu hũ Gừng']), J(uuTen));
       if (luu) { fs.mkdirSync(luu, { recursive: true }); await t.locator('.hseg').scrollIntoViewIfNeeded(); await t.screenshot({ path: path.join(luu, `trangchu_5tab_${rong}.png`) }); }
     } catch (e) { if (luu) await t.screenshot({ path: path.join(luu, `loi_${rong}.png`) }).catch(() => {}); k(`[${rong}] chạy hết luồng (đăng nhập)`, false, String(e && e.message).split('\n').slice(0, 12).join(' | ')); }
     k(`[${rong}] trang không báo lỗi JS (đăng nhập)`, loi.length === 0, loi[0]);

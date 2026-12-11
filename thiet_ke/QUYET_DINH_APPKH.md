@@ -4,6 +4,11 @@
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
 ## 11.12.2026
+- **22:10 — "Ưu đãi nhiều nhất" theo đợt giảm giá / Giờ vàng (KH-DOT-CO, hợp đồng v54; chủ quán duyệt cùng kế hoạch cỡ ly v55):** tab Trang chủ + nhóm Menu Highlands
+  (+ phần gợi ý chung) CHỈ gồm món đang có đợt giảm hoặc Giờ vàng đang chạy (`uu_dai` khác null), xếp theo % giảm THẬT của khách đang đăng nhập (pt của hạng khách trong
+  `uu_dai.hang[]`; vãng lai / không hạng: `uu_dai.pt`), lớn → nhỏ; không món nào → ẩn tab / nhóm. Trần số món giữ `home.uuDai.so` ở /admin. THAY luật "vài món giảm nhiều
+  nhất theo giá hạng" của mục 12:39 bên dưới (KH-MENU-HL-2). Thẻ món / Trang món có ưu đãi: giá gốc gạch + giá của khách + nhãn −% (kiểu `p.flash` của demo).
+  Cỡ ly (v55): hàng chọn cỡ ở Trang món (tên cỡ POS), Thường chọn sẵn; giỏ tách dòng theo cỡ, tên "Món (L)"; cỡ Thường không gửi `co`; `CO_KHONG_BAN` → tải lại menu, khách tự chọn lại cỡ.
 - **21:45 — Lấy vị trí khi đã có địa chỉ đã lưu (KH-SUA-THU-1 C2; máy thử KH-THU-TONG-2a):** "Nếu khách đã có địa chỉ mặc định mà còn bấm định vị thì phải hỏi xem khách có
   phải đang đứng chỗ khác không trước khi đề nghị địa chỉ mới." Thanh toán › Giao tận nơi đang chọn một địa chỉ sổ (kể cả mặc định chọn sẵn) mà bấm "Lấy địa chỉ giao hàng bằng vị trí
   của tôi" → bảng hỏi "Bạn đang ở chỗ khác "<tên>"?": [Giao tới chỗ tôi đang đứng] → lấy vị trí, XOÁ số nhà / đường, Phường, ghi chú cho shipper của địa chỉ sổ để khách gõ lại

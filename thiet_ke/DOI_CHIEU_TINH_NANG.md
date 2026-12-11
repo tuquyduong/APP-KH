@@ -23,7 +23,7 @@
 | 14 | Kế hoạch, nhắc việc, 8 tiện ích, video "Xem cách dùng app" | Phiếu KH-UI-5b sẵn | không cần | — | trước KT |
 | 15 | Hỗ trợ | Khung có | không cần | — | chủ quán gửi số |
 | 16 | Màn rộng máy tính | Phiếu KH-UI-4 sẵn | không cần | — | trước KT |
-| 17 | Topping, size, ghi chú đá/đường | Chưa | — | TOPPING-1 (quầy); cửa App (v4) | theo POS |
+| 17 | Topping, size, ghi chú đá/đường | Topping + ghi chú nhanh xong (KH-TOPPING-1); cỡ ly xong (KH-DOT-CO, v55); đợt giảm giá theo món hiển thị (v54) | /menu `co`, `uu_dai`; báo giá / đơn `co` | `mon[].co` ở GET /don/:ma, giá cỡ sau đợt (thư 12.12) | theo POS |
 | 18 | Combo | Chưa | — | COMBO-1a (quầy); cửa App | theo POS |
 | 19 | Giỏ, thanh toán payOS, theo dõi đơn, giao Ahamove | Chưa (KH-MUA-1) | — | KH-MUA-1, GIAO-1; payOS cần H1 | **trước KT (chốt 30.10)**, chờ POS báo |
 | 20 | Ví (sổ ví, nạp), mua thẻ hạng, đổi quà | Chỉ số dư | số dư, danh sách hạng | lịch sử ví, nạp online, mua thẻ, đổi quà (P3b) | sau KT |

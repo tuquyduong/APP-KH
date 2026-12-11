@@ -102,7 +102,8 @@ export const TOI_DA_PHAN_TRAN = 99; // POS báo không giới hạn → App vẫ
 export function toppingCua(mon) {
   const ds = mon && Array.isArray(mon.topping) ? mon.topping : [];
   return ds.filter((t) => t && chuSach(t.ma) && chuSach(t.ten) && laSoKhongAm(t.gia))
-    .map((t) => ({ ma: t.ma, ten: chuSach(t.ten), gia: t.gia, gia_hang: Array.isArray(t.gia_hang) ? t.gia_hang : [], con_hang: t.con_hang === undefined ? null : t.con_hang }));
+    .map((t) => ({ ma: t.ma, ten: chuSach(t.ten), gia: t.gia, gia_hang: Array.isArray(t.gia_hang) ? t.gia_hang : [], con_hang: t.con_hang === undefined ? null : t.con_hang,
+      ...(t.dot && laSoKhongAm(t.gia_dot) ? { dot: t.dot, gia_dot: t.gia_dot } : {}) })); // v54: topping có vào đợt (giá sau đợt — giaToppingChoKhach)
 }
 
 /** Nút ghi chú nhanh của món: chữ đã cắt, khác rỗng, bỏ trùng, giữ thứ tự POS. */

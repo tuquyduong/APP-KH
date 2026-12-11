@@ -34,7 +34,8 @@ const KHOA = 'kh_tracnghiem';
 const TIEU_DE_KQ = 'Món quán gợi ý cho bạn', TIEU_DE_QUAN = 'Quán gợi ý hôm nay', SEG_QUAN = 'Quán giới thiệu', SEG_BAN = 'Bán chạy nhất', SEG_UU = 'Ưu đãi nhiều nhất';
 // Menu POS giả (hợp đồng v4 + gia_hang): m1..m6 để làm danh sách; kh1/kh2 gắn Khí hư; m7 hết hàng.
 const M = (ma, ten, them = {}) => ({ ma, ten, nhom: 'tea', gia: 40000, con_hang: true, the_chat: [], gia_hang: [], ...them });
-const GIAM = (ma, ten, gia, giaHang, them = {}) => M(ma, ten, { gia, gia_hang: [{ hang_id: 2, gia: giaHang }], ...them });
+// KH-DOT-CO (chủ quán 22:10 11.12): "Ưu đãi nhiều nhất" theo `uu_dai` v54 (% giảm của khách) — món giảm mang uu_dai, pt = % giảm so với giá gốc.
+const GIAM = (ma, ten, gia, giaHang, them = {}) => M(ma, ten, { gia, gia_hang: [{ hang_id: 2, gia: giaHang }], uu_dai: { gia: giaHang, pt: Math.round((gia - giaHang) * 100 / gia), hang: [] }, ...them });
 // v52 (KH-NHAN-MON): Bán chạy = món POS gắn nhãn ma "ban_chay" (danh sách /admin home.banChay đã bỏ). DS0 = cùng menu, POS chưa gắn nhãn nào.
 const BAN_CHAY = [{ ma: 'ban_chay', ten: 'Bán chạy', mau: '#8E1B4C', mau_chu: '#FFFFFF' }];
 const DS = [
@@ -92,14 +93,14 @@ const ma = (mon) => mon.map((m) => m.ma);
 
   // ---- A2: hàm chọn món (thuần) ----
   console.log('— A2 hàm chọn món');
-  const uu = (boMa) => MP.uuDaiNhieuNhat(DS, HANG, boMa);
+  const uu = () => MP.uuDaiNhieuNhat(DS, 5, null);
   const P = MP.phanGoiYChung;
   k('A2 phanGoiYChung có thật', typeof P === 'function');
   if (typeof P === 'function') {
-    const ba = P(DS, { quan: [{ ma: 'm1' }, { ma: 'KHONG_CO' }, { ma: 'm7' }], uuDai: uu(new Set()) });
+    const ba = P(DS, { quan: [{ ma: 'm1' }, { ma: 'KHONG_CO' }, { ma: 'm7' }], uuDai: uu() });
     k('A2 thứ tự phần: Quán giới thiệu → Bán chạy nhất → Ưu đãi nhiều nhất; khoá chữ đúng mục danh mục', J(ba.map((p) => p.ma)) === '["quan","ban","uu"]' && J(ba.map((p) => p.khoa)) === '["goiY.seg.quan","home.seg.ban","home.seg.uu"]' && ba.every((p) => muc(p.khoa)), J(ba.map((p) => p.khoa)));
     k('A1 mã không có trong menu bị bỏ; món hết hàng vẫn nằm trong danh sách (thẻ mờ do MonO)', J(ma(ba[0].mon)) === '["m1","m7"]', J(ma(ba[0].mon)));
-    k('A2 phần Ưu đãi lấy theo uuDaiNhieuNhat: món tiết kiệm nhiều đứng trước', J(ma(ba[2].mon)) === '["u1","u2"]', J(ma(ba[2].mon)));
+    k('A2 phần Ưu đãi lấy theo uuDaiNhieuNhat: món % giảm (uu_dai) nhiều đứng trước', J(ma(ba[2].mon)) === '["u1","u2"]', J(ma(ba[2].mon)));
     const chiBan = P(DS, { quan: [], uuDai: [] });
     k('A2 phần nào trống thì ẩn phần đó (chỉ còn Bán chạy — theo nhãn POS ban_chay: Món Ba, Món Bốn)', J(chiBan.map((p) => p.ma)) === '["ban"]' && J(ma(chiBan[0].mon)) === '["m3","m4"]', J(chiBan));
     k('A2 (v52) Bán chạy chỉ theo nhãn POS: tham số danh sách /admin (banChay) không còn tác dụng; POS chưa gắn nhãn → phần Bán chạy ẩn', J(P(DS0, { quan: [], banChay: [{ ma: 'm2' }], uuDai: [] })) === '[]');
@@ -130,7 +131,8 @@ const ma = (mon) => mon.map((m) => m.ma);
   k('A2 Dưới 80%: KHÔNG có chữ "theo thể chất", "Nên chọn", "Nên hạn chế", "Thức uống gợi ý tại quán"', ['Nên chọn', 'Nên hạn chế', 'Thức uống gợi ý tại quán'].every((x) => !gom(hD).includes(x)) && !/gợi ý theo thể chất/.test(gom(hD).replace(/Chọn "Trên 80%" để xem gợi ý theo thể chất\./, '')));
   k('K5 Trên 80%: màn như cũ — có "Thức uống gợi ý tại quán" (món gắn Khí hư), KHÔNG có khối mới', gom(hT).includes('Thức uống gợi ý tại quán') && gom(hT).includes('Nước Nắng Mai') && !gom(hT).includes(TIEU_DE_KQ) && !gom(hT).includes(SEG_QUAN));
   datBan({});
-  k('A2 ba phần đều trống (danh sách mặc định rỗng, POS chưa trả hạng) → ẩn khối, không để chỗ trống', !gom(veMan('duoi80', DS0, NC(null, new Set(), null))).includes(TIEU_DE_KQ) && !gom(veMan(null, DS0, NC(null, new Set(), null))).includes(TIEU_DE_KQ));
+  const DS0K = DS0.map(({ uu_dai: _b, ...m }) => m); // KH-DOT-CO: POS chưa có món nào đang đợt / Giờ vàng (không uu_dai)
+  k('A2 ba phần đều trống (danh sách mặc định rỗng, không nhãn, không món uu_dai) → ẩn khối, không để chỗ trống', !gom(veMan('duoi80', DS0K, NC(null, new Set(), null))).includes(TIEU_DE_KQ) && !gom(veMan(null, DS0K, NC(null, new Set(), null))).includes(TIEU_DE_KQ));
   datBan({});
   { const h = gom(veMan('duoi80')); k('A2 A1 rỗng, Bán chạy (nhãn POS) có món → vẫn có khối, nhưng KHÔNG có nút "Quán giới thiệu" (phần trống ẩn)', h.includes(TIEU_DE_KQ) && h.includes('Món Ba') && !h.includes(SEG_QUAN)); }
   datBan({ ...BAN, 'hien.tnk.goiYChung': false });
@@ -139,7 +141,7 @@ const ma = (mon) => mon.map((m) => m.ma);
   k('A2 menu chưa tải (null) hoặc rỗng → không khối, không lỗi', [null, []].every((m) => { const h = veMan('duoi80', m); return !h.startsWith('LOI:') && !gom(h).includes(TIEU_DE_KQ); }));
   datBan({});
   { const h = veMan('duoi80', DS0, NC()); k('A2 phần Ưu đãi lấy giá hạng POS (chỉ mở được khi bấm nút) — danh sách rỗng ở A1/Bán chạy thì khối đứng bằng Ưu đãi', gom(h).includes(TIEU_DE_KQ) && gom(h).includes('Giảm Nhiều')); }
-  { const h = gom(veMan('duoi80', DS0, NC({ pha: 'dang', phanTram: 20 }, new Set(['u1', 'u2'])))); k('A2 món đang Giờ vàng bỏ khỏi Ưu đãi (luật D5): hai món giảm đều đang Giờ vàng → khối ẩn', !h.includes('Giảm Nhiều') && !h.includes(TIEU_DE_KQ)); }
+  { const h = gom(veMan('duoi80', DS0, NC({ pha: 'dang', phanTram: 20 }, new Set(['u1', 'u2'])))); k('A2 (KH-DOT-CO) món đang Giờ vàng có uu_dai VẪN ở Ưu đãi (thôi luật D5 bỏ món): khối còn, có Giảm Nhiều', h.includes('Giảm Nhiều') && h.includes(TIEU_DE_KQ)); }
 
   // ---- A3: khối Trang chủ (kết xuất tĩnh) ----
   console.log('— A3 khối Trang chủ (tĩnh)');

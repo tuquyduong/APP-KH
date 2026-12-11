@@ -9,8 +9,8 @@ import { giaHinhDung, hangTopCua } from '../gio.js';
 import LopPhuVideo from './VideoYT.jsx';
 import { Ico, En } from './BieuTuong.jsx';
 import { dungGia } from '../heThong.js';
-import { bacThang } from '../giaHang.js';
-import { BacGia, NhanGioVang } from './GiaMon.jsx';
+import { bacThang, uuDaiChoKhach } from '../giaHang.js';
+import { BacGia, NhanGioVang, GiaUuDai } from './GiaMon.jsx';
 
 const ANH_HONG = new Set(); // URL ảnh đã lỗi trong lượt chạy này → không thử lại (không nhấp nháy)
 const GOC_POS = (import.meta.env || {}).VITE_POS_API;
@@ -70,12 +70,13 @@ export default function MonO({ mon, chon, moTa = false, nhanAnh = false }) {
   const gia = dinhDangGia(mon.gia);
   const gv = tt && maGv.has(mon.ma) ? tt : null;
   const dangGv = !!gv && gv.pha === 'dang';
-  const bac = dangGv ? null : bacThang(dsHang, mon, hangToi); // D5: món đang Giờ vàng không hiện giá hạng
+  const uu = uuDaiChoKhach(mon, dangGv ? null : hangToi); // v54: đợt / Giờ vàng đang chạy → giá gốc gạch + giá của khách + nhãn −% (demo prodCard p.flash)
+  const bac = dangGv || uu ? null : bacThang(dsHang, mon, hangToi); // D5: món đang Giờ vàng không hiện giá hạng
   return (
     <div className={`prod-card${het ? ' het' : ''}`} role="button" tabIndex={0} onClick={() => chon(mon)} onKeyDown={(e) => { if (e.key === 'Enter') chon(mon); }}>
       <div className="prod-img" style={{ background: bieuTuongMon(mon).bg }}>
         <AnhMon mon={mon} s={64} phu />
-        {dangGv && <span className="prod-tag">-{gv.phanTram}%</span>}
+        {uu ? <span className="prod-tag" {...ndDau('mon.dot.nhan')}>{nd('mon.dot.nhan', { pt: uu.pt })}</span> : dangGv && <span className="prod-tag">-{gv.phanTram}%</span>}
         {nhanAnh && !het && <NhanGocAnh mon={mon} />}
         {het && <div className="stock-out" {...ndDau('mon.hetHang')}>{nd('mon.hetHang')}</div>}
         {nhanAnh && !het && <button type="button" className="hl-cong" aria-label={nd('menu.hl.them', { ten: mon.ten })} {...ndDau('menu.hl.them')} onClick={(e) => { e.stopPropagation(); chon(mon); }} onKeyDown={(e) => e.stopPropagation()}>+</button>}
@@ -85,7 +86,7 @@ export default function MonO({ mon, chon, moTa = false, nhanAnh = false }) {
         <NhanMon mon={mon} lop="nhan-the" giuCho={coNhan} />
         <div className="prod-name" {...ndDau('menu.mon')}>{mon.ten}</div>
         {moTa && ndHien('hien.menu.moTa') && <div className="prod-mt" {...ndDau('mon.thongTin')}>{mt}</div>}
-        {bac ? <BacGia bac={bac} /> : gia && <div className="prod-price"><span className="now">{gia}</span></div>}
+        {uu ? <GiaUuDai uu={uu} goc={mon.gia} /> : bac ? <BacGia bac={bac} /> : gia && <div className="prod-price"><span className="now">{gia}</span></div>}
         <NhanNhuCau mon={mon} gv={gv} boNhuCau={nhanAnh} />
         <DongTonCu mon={mon} />
       </div>

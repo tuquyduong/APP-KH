@@ -75,7 +75,7 @@ export const TRANG_CHU = [
   chu('home.seg.moi', 'Nút chọn: Món mới (món POS gắn nhãn Mới)', 'Món mới'),
   chu('home.seg.hot', 'Nút chọn: Hot (món POS gắn nhãn Hot)', 'Hot'),
   chu('home.seg.db', 'Nút chọn: Đặc biệt (món POS gắn nhãn Đặc biệt)', 'Đặc biệt'),
-  chu('home.uuDai.so', 'Ưu đãi nhiều nhất: số món tối đa (1–20) — Trang chủ và Menu dùng chung', '5'),
+  chu('home.uuDai.so', 'Ưu đãi nhiều nhất: số món tối đa (1–20) — Trang chủ và Menu dùng chung; chỉ món đang có đợt giảm / Giờ vàng, % giảm lớn trước', '5'),
   khoa('home.deal.so', 'Giá thường, giá hạng, thứ tự Ưu đãi', 'tutinh', 'App tự xếp theo giá thường và giá của hạng khách đang đăng nhập (chưa đăng nhập: hạng giá thấp nhất) — POS › Cài đặt › Hạng thành viên'),
   { khoa: 'home.fmore', man: M, ten: 'Món nổi bật: nút xem tất cả', loai: 'nut', macDinh: { chu: 'Xem tất cả', dich: 'menu' } },
   khoa('home.mon', 'Món của tab Bán chạy · Món mới · Hot · Đặc biệt (nhãn món) — tên, giá, ảnh', 'pos', 'POS › Cài đặt › App khách hàng › Nhãn món (tích cho món ở Kho › món)'),

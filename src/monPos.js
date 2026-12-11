@@ -4,6 +4,7 @@
 import { useMemo, useSyncExternalStore } from 'react';
 import { taoKho } from './kho.js';
 import { layNhuCauDs } from './menuLoc.js';
+import { uuDaiChoKhach } from './giaHang.js';
 
 const coKhoa = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const mang = (x) => (Array.isArray(x) ? x : []);
@@ -85,20 +86,16 @@ export function soMonUuDai(chu) {
 }
 
 /**
- * "Ưu đãi nhiều nhất": món còn bán có giá hạng (POS `gia_hang[]`, hạng có trong /hang) THẤP HƠN giá thường; sắp theo tiền tiết kiệm (giá thường − giá hạng).
- * `hangToi` = hạng của khách đang đăng nhập (chủ quán 11.12: tính theo ĐÚNG hạng đó — kể cả hạng quán đã tắt khỏi /hang mà thẻ khách còn hạn, như bacThang);
- * không có (chưa đăng nhập / chưa có hạng) → giá hạng thấp nhất như trước. App chỉ sắp — mọi số là số POS. `boMa` = mã món đang Giờ vàng (luật D5: món đang Giờ vàng không có giá hạng — hợp đồng v5) → bỏ.
- * → [{ mon, gia, giaUuDai, hang, tiet }].
+ * "Ưu đãi nhiều nhất" (chủ quán chốt 22:10 11.12, KH-DOT-CO — thay luật "giá hạng thấp hơn giá thường" của KH-MENU-HL-2): CHỈ món còn bán đang có ưu đãi
+ * (`uu_dai` khác null — đợt giảm giá hoặc Giờ vàng ĐANG chạy, hợp đồng v54), xếp theo % giảm THẬT của khách (`uuDaiChoKhach`: pt của hạng khách đăng nhập;
+ * vãng lai / không hạng: `uu_dai.pt`) lớn → nhỏ, cùng % giữ thứ tự menu POS; cắt `toiDa` món (/admin home.uuDai.so). Không món nào → [] (màn ẩn tab / nhóm).
+ * App chỉ sắp — mọi số là số POS. → [{ mon, gia, giaUuDai, pt }].
  */
-export function uuDaiNhieuNhat(menu, dsHang, boMa = new Set(), toiDa = UU_DAI_TOI_DA, hangToi = null) {
-  const hang = new Map(mang(dsHang).filter((h) => h).map((h) => [h.id, h.ten]));
-  const chiHang = hangToi && hangToi.id != null ? hangToi.id : null;
-  if (chiHang !== null && !hang.has(chiHang)) hang.set(chiHang, hangToi.ten);
-  return mang(menu).filter((m) => m && m.con_hang !== false && !boMa.has(m.ma) && Number.isFinite(m.gia) && m.gia > 0).map((m) => {
-    const re = mang(m.gia_hang).filter((d) => d && hang.has(d.hang_id) && (chiHang === null || d.hang_id === chiHang) && typeof d.gia === 'number' && Number.isFinite(d.gia) && d.gia >= 0 && d.gia < m.gia)
-      .reduce((a, d) => (!a || d.gia < a.gia ? d : a), null);
-    return re && { mon: m, gia: m.gia, giaUuDai: re.gia, hang: hang.get(re.hang_id), tiet: m.gia - re.gia };
-  }).filter(Boolean).sort((a, b) => b.tiet - a.tiet).slice(0, toiDa);
+export function uuDaiNhieuNhat(menu, toiDa = UU_DAI_TOI_DA, hangToi = null) {
+  return mang(menu).filter((m) => m && m.con_hang !== false).map((m) => {
+    const u = uuDaiChoKhach(m, hangToi);
+    return u && { mon: m, gia: m.gia, giaUuDai: u.gia, pt: u.pt };
+  }).filter(Boolean).sort((a, b) => b.pt - a.pt).slice(0, toiDa);
 }
 
 // Nhãn món của POS (hợp đồng v52 — "Ghi chú v52", NHAN-MON-1): mọi món `nhan[] { ma, ten, mau, mau_chu }`, POS đã lọc nhãn ẩn + xếp + cắt ≤ 2 → App vẽ nguyên.

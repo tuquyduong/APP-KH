@@ -1,8 +1,9 @@
 // Giỏ hàng (hàm thuần, không đụng DOM / mạng — bài thử cong_cu/thu_KHMUA1.js nạp thẳng). Kho tiêm vào để thử (như tracNghiemLuu.js).
-// Giỏ lưu TRÊN MÁY khoá `kh_gio`, mỗi dòng CHỈ { ma, so_luong, ghi_chu, topping? [{ ma, so_phan }] } (topping v20, KH-TOPPING-1) — KHÔNG lưu giá (giá thật do POS báo lúc đặt). Xoá theo luật luuMay.js.
+// Giỏ lưu TRÊN MÁY khoá `kh_gio`, mỗi dòng CHỈ { ma, so_luong, ghi_chu, topping? [{ ma, so_phan }], co? } (topping v20, KH-TOPPING-1; `co` v55 — mã cỡ, CHỈ khi khác
+// cỡ Thường: giỏ cũ không `co` = Thường, KH-DOT-CO) — KHÔNG lưu giá (giá thật do POS báo lúc đặt). Xoá theo luật luuMay.js.
 // Thẻ hạng KHÔNG vào giỏ (KH-THE-2, chủ quán 14.11): mua thẳng ở Thanh toán thẻ — dòng { loai: 'the', hang_id, so_thang } dựng từ đường dẫn (dongTheTuDuongDan).
 // Bản lưu cũ còn dòng thẻ → đọc bỏ dòng đó.
-import { giaChoKhach, goiBan } from './giaHang.js';
+import { goiBan, giaMotLy, giaToppingChoKhach, coConBan, CO_THUONG } from './giaHang.js';
 import { toppingCua, TOI_DA_PHAN_TRAN } from './menuLoc.js';
 
 export const KHOA_GIO = 'kh_gio';
@@ -25,22 +26,25 @@ function sachTopping(ds) {
   }
   return ra.slice(0, TOPPING_TOI_DA);
 }
-/** Dòng món dựng từ các phần; topping rỗng → KHÔNG có trường topping (giỏ cũ, thân gửi POS y như trước). */
-function dong(ma, soLuong, ghiChu, topping) {
-  const tp = sachTopping(topping);
-  return { ma, so_luong: kep(soLuong), ghi_chu: ghiChu, ...(tp.length ? { topping: tp } : {}) };
+const CO_TOI_DA = 20; // hợp đồng v55: `co` chuỗi ≤ 20 ký tự
+/** Mã cỡ của dòng: chuỗi 1–20 ký tự khác cỡ Thường → giữ; trống / "thuong" / sai kiểu → '' (= cỡ Thường, không gửi `co`). */
+const sachCo = (co) => (typeof co === 'string' && co && co.length <= CO_TOI_DA && co !== CO_THUONG ? co : '');
+/** Dòng món dựng từ các phần; topping rỗng → KHÔNG có trường topping; cỡ Thường → KHÔNG có trường co (giỏ cũ, thân gửi POS y như trước). */
+function dong(ma, soLuong, ghiChu, topping, co) {
+  const tp = sachTopping(topping), c = sachCo(co);
+  return { ma, so_luong: kep(soLuong), ghi_chu: ghiChu, ...(tp.length ? { topping: tp } : {}), ...(c ? { co: c } : {}) };
 }
 
 /** Một dòng món hợp lệ → bản sạch; dòng thẻ / sai dạng → null. */
 function sach(d) {
   if (!d || d.loai !== undefined || typeof d.ma !== 'string' || !d.ma || !Number.isInteger(d.so_luong) || d.so_luong < 1) return null;
-  return dong(d.ma, d.so_luong, typeof d.ghi_chu === 'string' ? d.ghi_chu.slice(0, GHI_CHU_TOI_DA) : '', d.topping);
+  return dong(d.ma, d.so_luong, typeof d.ghi_chu === 'string' ? d.ghi_chu.slice(0, GHI_CHU_TOI_DA) : '', d.topping, d.co);
 }
 
-/** Khoá so dòng — MỘT hàm cho themMon / chenDong / boDongDaGui / khoá React: cùng mã + cùng ghi chú + cùng tập topping (xếp theo mã, cùng so_phan). */
+/** Khoá so dòng — MỘT hàm cho themMon / chenDong / boDongDaGui / khoá React: cùng mã + cùng ghi chú + cùng tập topping (xếp theo mã, cùng so_phan) + cùng cỡ (v55). */
 export function khoaDong(d) {
   const tp = sachTopping(d.topping).map((t) => `${t.ma}:${t.so_phan}`).sort();
-  return JSON.stringify([d.ma, d.ghi_chu || '', tp]);
+  return JSON.stringify([d.ma, d.ghi_chu || '', tp, sachCo(d.co)]);
 }
 const timDong = (gio, d) => { const k = khoaDong(d); return gio.findIndex((x) => khoaDong(x) === k); };
 
@@ -81,9 +85,9 @@ export function boDongDaGui(gio, monGui) {
   return con;
 }
 
-/** Thêm món: cùng dòng (khoaDong: mã + ghi chú + tập topping) thì cộng số lượng, khác thì thành dòng mới. */
-export function themMon(gio, ma, soLuong = 1, ghiChu = '', topping = []) {
-  return gopDong(gio, dong(ma, soLuong, String(ghiChu || '').trim().slice(0, GHI_CHU_TOI_DA), topping));
+/** Thêm món: cùng dòng (khoaDong: mã + ghi chú + tập topping + cỡ) thì cộng số lượng, khác thì thành dòng mới. `co` = mã cỡ (trống = Thường). */
+export function themMon(gio, ma, soLuong = 1, ghiChu = '', topping = [], co = '') {
+  return gopDong(gio, dong(ma, soLuong, String(ghiChu || '').trim().slice(0, GHI_CHU_TOI_DA), topping, co));
 }
 
 /** Đổi số lượng dòng i; ≤ 0 → bỏ dòng. */
@@ -91,14 +95,14 @@ export const doiSoLuong = (gio, i, soLuong) => (soLuong <= 0 ? xoaDong(gio, i) :
 export const xoaDong = (gio, i) => gio.filter((_, j) => j !== i);
 /** Hoàn tác xoá: trả `dong` về vị trí cũ; đã có dòng cùng mã + ghi chú (khách vừa thêm lại) thì cộng số lượng như `themMon`. */
 export function chenDong(gio, d, vitri) {
-  if (timDong(gio, d) >= 0) return themMon(gio, d.ma, d.so_luong, d.ghi_chu, d.topping);
+  if (timDong(gio, d) >= 0) return themMon(gio, d.ma, d.so_luong, d.ghi_chu, d.topping, d.co);
   const i = Math.min(Math.max(vitri, 0), gio.length);
   return [...gio.slice(0, i), d, ...gio.slice(i)];
 }
 /** Dòng i bỏ topping `ma` (nút "Bỏ topping này"); dòng thành giống hệt dòng khác → gộp số lượng. */
 export function boTopping(gio, i, ma) {
   const d = gio[i];
-  return chenDong(xoaDong(gio, i), dong(d.ma, d.so_luong, d.ghi_chu, (d.topping || []).filter((t) => t.ma !== ma)), i);
+  return chenDong(xoaDong(gio, i), dong(d.ma, d.so_luong, d.ghi_chu, (d.topping || []).filter((t) => t.ma !== ma), d.co), i);
 }
 /** Nối dòng `d` vào `g`; đã có dòng cùng khoaDong (đứng trước HAY sau dòng vừa sửa) → cộng số lượng vào dòng đó. */
 function gopDong(g, d) {
@@ -113,14 +117,15 @@ export function boToppingKhongCon(gio, ds) {
     const con = mon && d.topping ? d.topping.filter((t) => toppingCua(mon).some((x) => x.ma === t.ma)) : null;
     if (!con || con.length === d.topping.length) return gopDong(g, d);
     bo += d.topping.length - con.length;
-    return gopDong(g, dong(d.ma, d.so_luong, d.ghi_chu, con));
+    return gopDong(g, dong(d.ma, d.so_luong, d.ghi_chu, con, d.co));
   }, []);
   return { gio: bo ? ra : gio, bo };
 }
 export const demMon = (gio) => gio.reduce((s, d) => s + d.so_luong, 0);
 
 /**
- * Dòng giỏ đối chiếu menu: { mon (null = không còn trong menu), conBan }. `con_hang` null (chưa biết) vẫn bán.
+ * Dòng giỏ đối chiếu menu: { mon (null = không còn trong menu), conBan, coHet }. `con_hang` null (chưa biết) vẫn bán. `coHet` (v55): dòng có cỡ mà món
+ * không còn bán cỡ đó (quán ẩn cỡ / tắt nhiều cỡ — sau CO_KHONG_BAN App tải lại /menu) → khách chọn lại cỡ; App KHÔNG tự đổi sang cỡ khác.
  * Dòng thẻ đối chiếu /hang (`dsHang`): { hang, goi, conBan } — còn bán = hạng còn trong /hang, không chỉ cấp, gói `so_thang` còn bán.
  * Dòng nạp đối chiếu /goi-nap (`dsGoi`, tuỳ chọn): { goi, conBan } — còn bán = gói còn trong danh sách; chưa có danh sách → chưa bán.
  * Dòng thẻ quà đối chiếu /gift-card (`dsQua` = viTien.menhGiaDs, tuỳ chọn): { menh, conBan } — như dòng nạp.
@@ -144,21 +149,22 @@ export function trangThaiDong(dong, ds, dsHang, dsGoi, dsQua) {
   const topHet = (dong.topping || []).map((t) => tops.find((x) => x.ma === t.ma)).filter((x) => x && x.con_hang === false);
   const topMat = (dong.topping || []).some((t) => !tops.some((x) => x.ma === t.ma)); // topping không còn: giỏ tự bỏ (boToppingKhongCon), tới lúc đó chưa bán
   const monHet = !mon || mon.con_hang === false; // lời "Hết hàng" / "Không còn" của MÓN xét chính món, không suy từ conBan (topping hết / mất)
-  return { mon, topHet, monHet, conBan: !monHet && !topHet.length && !topMat };
+  const coHet = !!mon && !coConBan(mon, sachCo(dong.co));
+  return { mon, topHet, monHet, coHet, conBan: !monHet && !coHet && !topHet.length && !topMat };
 }
 
 export const duocThanhToan = (gio, ds, dsHang, dsGoi, dsQua) => gio.length > 0 && gio.every((d) => trangThaiDong(d, ds, dsHang, dsGoi, dsQua).conBan);
 
 /**
- * Giá CHỈ để khách hình dung: (giá một ly tra bảng gia_hang như Menu + Σ giá topping theo hạng × so_phan) × số lượng. Không phải số → null (ẩn). Tổng thật do POS báo.
+ * Giá CHỈ để khách hình dung: (giá một ly của cỡ `co` tra bảng POS như Menu — giaMotLy + Σ giá topping theo hạng / đợt × so_phan) × số lượng. Không phải số → null (ẩn). Tổng thật do POS báo.
  * `hangTop(ma)` = hạng dùng cho từng topping (mặc định hạng khách; topping trong Giờ vàng đang chạy → null — hangTopCua).
  */
-export function giaHinhDung(mon, hangToi, soLuong, topping = [], hangTop = () => hangToi) {
+export function giaHinhDung(mon, hangToi, soLuong, topping = [], hangTop = () => hangToi, co = '') {
   const so = (n) => typeof n === 'number' && Number.isFinite(n);
-  const g = giaChoKhach(mon, hangToi);
+  const g = giaMotLy(mon, hangToi, sachCo(co)); // v54: giá ưu đãi của khách (cỡ Thường); v55: giá của cỡ đã chọn
   if (!so(g)) return null;
   const tops = toppingCua(mon);
-  const them = (topping || []).reduce((s, t) => { const x = tops.find((y) => y.ma === t.ma); const gt = x && giaChoKhach(x, hangTop(x.ma)); return s + (so(gt) ? gt * t.so_phan : 0); }, 0);
+  const them = (topping || []).reduce((s, t) => { const x = tops.find((y) => y.ma === t.ma); const gt = x && giaToppingChoKhach(x, hangTop(x.ma)); return s + (so(gt) ? gt * t.so_phan : 0); }, 0);
   return (g + them) * soLuong;
 }
 /** Hạng tính giá topping `ma`: mã đó nằm trong Giờ vàng đang chạy → null (giá gốc, như món); còn lại hạng khách. App không tự giảm Giờ vàng — POS lo. */
