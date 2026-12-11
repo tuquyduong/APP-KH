@@ -73,3 +73,4 @@ Báo cáo soát (chép): mã cho khách đúng, nhưng "gộp cuối chỉ đổ
    Không có bài KHDONGY trong kho này. Tắt (mã thật): KHDKGD 114/0 · KHUI3b 176/0 · KHIOSWEB2 337/0.
 4. doi_chieu_demo.md: dòng Q1 thay bằng quyết định 15:53; thêm 3 bảng (ô đồng ý đăng ký, màn khách cũ, khối cuối trang Chính sách) + ảnh.
 5. `loi.CHUA_DONG_Y_DK` (Khung chung, sửa được ở /admin) + `LOI_KHI_BAT_DK` ở src/dinhDang.js; ca A11 thu_KHDKGD; thu_KHIOSWEB2 (lời dự phòng) theo công tắc.
+- Sau sửa: `--day-du` 137 đạt · 0 hỏng; cổng `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 8024cfa HEAD viec/KH-DKGD` (HEAD f3d377e): ✓ CỔNG CHẠY ĐẠT (miễn A11: KHIOSWEB5, KHUI3b).
