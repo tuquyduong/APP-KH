@@ -1,5 +1,5 @@
 # KH-VOUCHER-3 — trạng thái
-- Máy làm việc của chat App KH, 11.12 tối, nhánh `viec/KH-VOUCHER-3` từ main e4e3c47 (clone /home/claude/w-v51).
+- Máy làm việc của chat App KH, 11.12 tối, nhánh `viec/KH-VOUCHER-3` từ main e4e3c47, rebase lên 3b45ee7 (clone /home/claude/w-v51).
 ## Kiểm (máy làm việc)
 - `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du`: 138 đạt · 0 hỏng.
 - Chromium (NODE_PATH=$(npm root -g)): thu_KHVOUCHER3 44/0 · KHSUA2 93/0 · KHVC2 103/0 · KHGIAO2 96/0 · KHMUA2 214/0 · KHNHANH2 72/0.
