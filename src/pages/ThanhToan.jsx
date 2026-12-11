@@ -151,7 +151,7 @@ export default function ThanhToan({ gio: gioCa, the, nap, qua, ds, maGiam, vouch
   // tham số sai / hạng hoặc gói (thẻ, nạp) không còn bán: không báo giá, không đặt
   const khongBan = cheDoThe ? (!the || (Array.isArray(dsHang) && !coThe)) : cheDoNap ? (!nap || (!!dsGoi && !coThe)) : cheDoQua && (!qua || (!!dsQua && !coThe));
   const { bg, bgCu, dangTinh, loi, loiMa, datBg } = dungBaoGia(gio, tuyGui, coThe && (!giao || !!kg.than)); // giao: chỉ báo giá khi có báo phí còn hạn + đã xác nhận
-  const chuaDung = dsChuaDung(bg, tuyGui.vouchers); // khối "Voucher chưa dùng được" (KH-VC-2; v51 theo vouchers_xet — KH-VOUCHER-3)
+  const chuaDung = dsChuaDung(bg, tuyGui.vouchers, tuyGui.maGiam); // khối "Voucher chưa dùng được" (KH-VC-2; v51 theo vouchers_xet — KH-VOUCHER-3)
   useEffect(() => { if (loiMa) loiGiao({ code: loiMa, message: loi }); }, [loiMa, loi]); // BAO_PHI_* ở báo giá → bỏ báo phí, mời tính lại
   const soDu = toi.dl && toi.dl.khach ? toi.dl.khach.so_du_vi : null;
   // KH-VI-2: đơn có thẻ hạng / nạp mà khách đang có Quà chào mừng → một dòng nhắc (POS chặn; App không đổi cách trả, không tính tiền).

@@ -147,7 +147,9 @@ function taoPos() {
     const tienMon = dong.filter((x) => !x.loai).reduce((s, x) => s + x.thanh_tien + (x.topping || []).reduce((a, t) => a + t.thanh_tien, 0), 0);
     if (k.hang && tienMon) giam.push({ loai: 'hang', so_tien: Math.round(tienMon * k.hang.phan_tram / 100) });
     let ma_giam_loi = null;
-    if (than.ma_giam) { if (String(than.ma_giam).toUpperCase() === 'GIAM10' && tienMon) giam.push({ loai: 'ma_giam', so_tien: Math.round(tienMon / 10), ma: 'GIAM10' }); else ma_giam_loi = { code: tienMon ? 'MA_KHONG_TON_TAI' : 'MA_KHONG_AP_MON_THUONG', error: tienMon ? 'Mã không tồn tại' : 'Mã không áp cho thẻ / nạp' }; }
+    const vcOMa = P.tinh.vcXet && than.ma_giam && tienMon ? k.vc.find((x) => x.code === String(than.ma_giam).toUpperCase() && x.status === 'available' && !x.kieu.startsWith('ship') && x.discount_value) : null; // v51 giả: khách gõ mã VOUCHER vào ô mã (đi bằng ma_giam)
+    if (vcOMa) giam.push({ loai: 'ma_giam', so_tien: vcOMa.discount_value, ma: vcOMa.code });
+    else if (than.ma_giam) { if (String(than.ma_giam).toUpperCase() === 'GIAM10' && tienMon) giam.push({ loai: 'ma_giam', so_tien: Math.round(tienMon / 10), ma: 'GIAM10' }); else ma_giam_loi = { code: tienMon ? 'MA_KHONG_TON_TAI' : 'MA_KHONG_AP_MON_THUONG', error: tienMon ? 'Mã không tồn tại' : 'Mã không áp cho thẻ / nạp' }; }
     const voucher_loi = [];
     let vouchers_xet;
     if (!P.tinh.vcXet) for (const c of than.vouchers || []) { const v = k.vc.find((x) => x.code === c && x.status === 'available'); if (!v) voucher_loi.push({ ma: c, code: 'VOUCHER_KHONG_TON_TAI', error: 'Voucher không có trong ví' }); else if (!tienMon) voucher_loi.push({ ma: c, code: 'MA_KHONG_AP_MON_THUONG', error: 'Voucher không áp cho thẻ / nạp' }); else giam.push({ loai: 'voucher', so_tien: 20000, ma: c }); }
@@ -156,7 +158,7 @@ function taoPos() {
       const lyDo = (v) => {
         const ship = v.kieu === 'ship_tien' || v.kieu === 'ship_phan_tram';
         if (ship && !giao) return ['VOUCHER_SHIP_CAN_GIAO', 'Voucher giao hàng chỉ dùng cho đơn giao'];
-        if (!ship && !tienMon) return ['VOUCHER_KHONG_CO_MON', 'Đơn chưa có món được áp voucher này'];
+        if (!ship && !tienMon) return ['MA_KHONG_AP_MON_THUONG', 'Voucher không áp cho thẻ / nạp']; // hợp đồng: giỏ thẻ / nạp / gift → MA_KHONG_AP_MON_THUONG
         if (v.min_order > tienMon) return ['VOUCHER_CHUA_DU_DON', `Đơn chưa đủ tối thiểu ${v.min_order.toLocaleString('vi-VN')}đ (tính trên món thường)`];
         if (!v.discount_value) return ['VOUCHER_KHONG_GIAM', 'Không giảm được trên đơn này (0đ)'];
         return null;
@@ -172,7 +174,7 @@ function taoPos() {
         if (daDung.includes(v.code)) return { ma: v.code, dung_duoc: true, ly_do: null };
         const l = tren(v.code) ? voucher_loi.find((x) => x.ma === v.code) : null;
         const ly = l ? (l.code === 'VOUCHER_KHONG_GIAM' ? 'Không giảm được trên đơn này (0đ)' : l.error) : (lyDo(v) || [0, daDung.length >= TOI_DA ? `Mỗi đơn dùng tối đa ${TOI_DA} voucher` : null])[1];
-        return { ma: v.code, dung_duoc: !ly, ly_do: ly || null };
+        return { ma: v.code, dung_duoc: !ly, ly_do: ly && !P.tinh.vcXetKhongLy ? ly : null }; // vcXetKhongLy: POS không gửi ly_do (App dùng lời voucher_loi)
       }), ...voucher_loi.filter((l) => !k.vc.some((v) => v.code === l.ma && v.status === 'available')).map((l) => ({ ma: l.ma, dung_duoc: false, ly_do: l.error }))];
     }
     let phi_giao = 0, bp = null;

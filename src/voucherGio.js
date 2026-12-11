@@ -2,8 +2,12 @@
 // App KHÔNG tính số giảm, KHÔNG đoán voucher nào áp được. Thứ tự gửi chính là luật ưu tiên (V5): mã khách vừa chạm đứng đầu, rồi hạn sớm trước.
 
 export const SO_MA_TOI_DA = 10; // hợp đồng v15: `vouchers` ≤ 10 mã
-/** Lựa chọn của khách trong bộ nhớ trang: `boTay` = mã khách đã bỏ; `chonTay` = mã khách chạm chọn, MỚI chạm đứng ĐẦU. */
-export const CHON_RONG = { boTay: [], chonTay: [] };
+/**
+ * Lựa chọn của khách trong bộ nhớ trang: `boTay` = mã khách đã bỏ; `chonTay` = mã khách chạm chọn, MỚI chạm đứng ĐẦU.
+ * `coDinh` (KH-VOUCHER-3, soát vòng 1): khách đã TỰ BỎ một voucher → thôi tự chọn sẵn; chỉ gửi đúng `chonTay` (voucher khác KHÔNG tự lấp chỗ trống) —
+ * chạm lại voucher vừa bỏ là lấy lại được ngay (1 chạm) dù POS giới hạn N voucher / đơn. Chưa chạm bỏ lần nào → tự chọn sẵn như KH-VC-2.
+ */
+export const CHON_RONG = { boTay: [], chonTay: [] }; // `coDinh` vắng = chưa cố định (chỉ có khi true)
 
 const hoa = (s) => String(s || '').trim().toUpperCase();
 export const coMa = (ds, ma) => (ds || []).some((x) => hoa(x) === hoa(ma));
@@ -15,10 +19,13 @@ export const laShip = (v) => !!v && (v.kieu === 'ship_tien' || v.kieu === 'ship_
 // Hạn là chuỗi giờ VN của POS (`YYYY-MM-DDTHH:mm:ss`) — so chuỗi, không `new Date` (CLAUDE.md §6). Hạn CHỈ NGÀY = hết ngày đó (cuối ngày). Không hạn / sai dạng → sau cùng.
 const han = (v) => { const s = String(v.expires_at || ''); return /^\d{4}-\d{2}-\d{2}$/.test(s) ? `${s}T23:59:59` : /^\d{4}-\d{2}-\d{2}/.test(s) ? s : '\uFFFF'; };
 
-/** Mảng mã gửi POS từ ví (`data[]` của GET /voucher): bỏ ship (trừ khi `giao`), bỏ mã bỏ tay; chọn tay trước (đúng thứ tự `chonTay`), rồi hạn sớm; không trùng; ≤ 10. */
-export function dsGui(vi, { boTay = [], chonTay = [] } = {}, { giao = false } = {}) {
+/**
+ * Mảng mã gửi POS từ ví (`data[]` của GET /voucher): bỏ ship (trừ khi `giao`), bỏ mã bỏ tay; chọn tay trước (đúng thứ tự `chonTay`), rồi hạn sớm; không trùng; ≤ 10.
+ * `coDinh` → chỉ mã trong `chonTay` (+ voucher ship chưa bỏ khi `giao` — ship không chọn được ở Giỏ hàng nên vẫn tự kèm khi đơn giao).
+ */
+export function dsGui(vi, { boTay = [], chonTay = [], coDinh = false } = {}, { giao = false } = {}) {
   const viTri = (v) => { const i = chonTay.findIndex((x) => hoa(x) === hoa(v.code)); return i < 0 ? Infinity : i; };
-  const xep = (Array.isArray(vi) ? vi : []).filter((v) => v && hoa(v.code) && (giao || !laShip(v)) && !coMa(boTay, v.code))
+  const xep = (Array.isArray(vi) ? vi : []).filter((v) => v && hoa(v.code) && (giao || !laShip(v)) && !coMa(boTay, v.code) && (!coDinh || coMa(chonTay, v.code) || (giao && laShip(v))))
     .map((v, i) => ({ v, i }))
     .sort((a, b) => viTri(a.v) - viTri(b.v) || (han(a.v) < han(b.v) ? -1 : han(a.v) > han(b.v) ? 1 : 0) || a.i - b.i);
   const ra = [];
@@ -49,24 +56,31 @@ export function xetVoucher(bg, ma) {
 }
 
 /**
- * Khối "Voucher chưa dùng được" ở Thanh toán: các mã ĐÃ GỬI (`gui`) mà POS không tính → [{ ma, loi, xet }].
+ * Khối "Voucher chưa dùng được" ở Thanh toán: các mã ĐÃ GỬI (`gui`) mà POS không tính → [{ ma, loi, xet }]. `maGiam` = mã ở ô mã (bỏ qua).
  * Có `vouchers_xet` (v51): theo đó (`loi` = `ly_do`, thiếu thì lời `voucher_loi`), `xet: true`; mã `voucher_loi` mà xét không nhắc vẫn hiện. POS cũ: nguyên `voucher_loi`.
  */
-export function dsChuaDung(bg, gui) {
+export function dsChuaDung(bg, gui, maGiam) {
   if (!bg) return [];
   const loiCu = (bg.voucherLoi || []).map((x) => ({ ma: x.ma, loi: x.error, xet: false }));
   if (!Array.isArray(bg.vouchersXet)) return loiCu;
   const ra = [];
   for (const ma of gui || []) {
     const x = xetVoucher(bg, ma);
-    if (!x || x.dungDuoc || coMa(ra.map((r) => r.ma), ma)) continue;
+    // mã đang ở ô mã (đi bằng `ma_giam`, không nằm trong `vouchers`) / POS đã tính giảm → số POS thắng lời xét: không liệt kê (soát vòng 1)
+    if (!x || x.dungDuoc || coMa(ra.map((r) => r.ma), ma) || coMa([maGiam], ma) || trangThaiVoucher(ma, bg, maGiam) === 'dung') continue;
     const loi = x.lyDo || ((bg.voucherLoi || []).find((l) => hoa(l.ma) === hoa(ma)) || {}).error || '';
     if (loi) ra.push({ ma, loi, xet: !!x.lyDo });
   }
   return [...ra, ...loiCu.filter((l) => !coMa(ra.map((r) => r.ma), l.ma) && !(xetVoucher(bg, l.ma) || {}).dungDuoc)];
 }
 
-/** Khách chạm một ô: đang tích → bỏ (vào boTay); không tích → chọn (đứng ĐẦU chonTay, ra khỏi boTay). */
-export const chamVoucher = ({ boTay, chonTay }, ma, dangTich) => (dangTich
-  ? { boTay: [...boMa(boTay, ma), ma], chonTay: boMa(chonTay, ma) }
-  : { boTay: boMa(boTay, ma), chonTay: [ma, ...boMa(chonTay, ma)] });
+/**
+ * Khách chạm một ô: đang tích → bỏ (vào boTay); không tích → chọn (đứng ĐẦU chonTay, ra khỏi boTay).
+ * `dangTichDs` (KH-VOUCHER-3) = các mã ĐANG tích lúc khách bỏ → giữ đúng các mã đó (trừ mã vừa bỏ) làm `chonTay`, `coDinh: true`: thôi tự lấp chỗ.
+ * Không truyền `dangTichDs` → như KH-VC-2 (giữ nguyên `coDinh` đang có).
+ */
+export function chamVoucher({ boTay, chonTay, coDinh = false }, ma, dangTich, dangTichDs) {
+  const giu = coDinh ? { coDinh: true } : {};
+  if (!dangTich) return { boTay: boMa(boTay, ma), chonTay: [ma, ...boMa(chonTay, ma)], ...giu };
+  return Array.isArray(dangTichDs) ? { boTay: [...boMa(boTay, ma), ma], chonTay: boMa(dangTichDs, ma), coDinh: true } : { boTay: [...boMa(boTay, ma), ma], chonTay: boMa(chonTay, ma), ...giu };
+}

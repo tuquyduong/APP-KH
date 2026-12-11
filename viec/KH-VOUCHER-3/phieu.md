@@ -20,6 +20,17 @@ KHÔNG làm: App vẫn tự chọn sẵn và gửi mọi voucher như KH-VC-2 (P
   → Chữ của màn này / Tìm chữ). Không chữ App mới.
 ## Bài thử cũ đổi theo luật mới (ĐỎ trên gốc — không xin miễn)
 - thu_KHSUA2.js: B15 nguồn — nút voucher `disabled={ship || theoMa || khongDung}`.
+## Soát vòng 1 (11.12) — sửa
+- Mã voucher khách gõ ở ô mã (đi bằng `ma_giam`, App bỏ khỏi `vouchers`): POS đã tính giảm → số POS THẮNG lời xét — ô voucher không mờ (`tt === 'dung'`), Thanh toán không liệt kê
+  (`dsChuaDung(bg, gui, maGiam)`). Ca B5.
+- Tự chọn sẵn CHỈ lúc đầu: khách tự bỏ một voucher → giữ đúng các mã đang tích (trừ mã bỏ), `coDinh` — voucher khác KHÔNG tự lấp chỗ; chạm lại voucher vừa bỏ là lấy lại ngay (1 chạm).
+  Đơn giao vẫn tự kèm voucher ship chưa bỏ (ship không chọn được ở Giỏ). Ca A7 (hàm) + B2 (Chromium, 5 voucher dùng được = N + 2).
+- Voucher không dùng được mà POS không gửi `ly_do` → lời `voucher_loi` làm dự phòng (Giỏ như Thanh toán); không có lời nào → chỉ mờ, không bịa. Ca B6.
+- POS giả: giỏ thẻ / nạp → `MA_KHONG_AP_MON_THUONG` (hợp đồng, luật v15); cho gõ mã voucher vào ô mã; ca B7 ĐẶT ĐƠN khi POS trả vouchers_xet (một POST /don, tong_da_xem = tổng đang hiện).
+## Câu hỏi
+- Q1 (POS): `vouchers_xet` xét thế nào với mã voucher khách gõ ở ô mã (đi bằng `ma_giam`, không nằm trong `vouchers`)? POS giả hiện coi nó là "chưa chọn" → đủ N voucher khác thì
+  trả `dung_duoc: false` "Mỗi đơn dùng tối đa N voucher" trong khi `giam[]` vẫn có dòng `ma_giam` của chính mã đó. App đã xử lý (số POS thắng), nhưng nên chốt: POS trả `dung_duoc: true`
+  cho mã đang áp bằng `ma_giam` (hoặc ghi rõ trong "Ghi chú v51").
 ## Phát hiện
-- App tự chọn sẵn MỌI voucher (KH-VC-2) nên khi khách bỏ một voucher, voucher kế tiếp tự vào chỗ trống; nếu đã đủ N thì voucher vừa bỏ hiện mờ "Mỗi đơn dùng tối đa N voucher"
-  (đúng luật v51). Muốn lấy lại phải bỏ voucher đang thế chỗ trước (2 chạm — ca B2). Nếu chủ quán muốn "chạm voucher mờ để đổi chỗ" thì là việc khác (App đổi cách chọn) — chưa làm.
+- (Đã xử lý ở vòng soát 1) Trước: App tự chọn sẵn MỌI voucher → khách bỏ một voucher thì voucher khác tự vào chỗ, muốn lấy lại phải bỏ thêm. Nay: tự chọn sẵn chỉ lúc đầu; đã tự bỏ thì
+  không tự lấp chỗ. Hệ quả nhỏ: sau khi khách đã tự bỏ, voucher MỚI đủ điều kiện (vd giỏ tăng đủ tối thiểu) không tự tích — khách chạm để chọn (ô hết mờ, POS báo dùng được).

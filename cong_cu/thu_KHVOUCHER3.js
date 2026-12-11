@@ -44,6 +44,16 @@ const BG = (them = {}) => ({ success: true, dong: [], tam_tinh: 70000, giam: [],
   k('A3 dsChuaDung v51: CHỈ mã đã gửi mà POS xét không dùng được; lời = ly_do (xet: true), thiếu ly_do → lời voucher_loi; mã không gửi (SHIP) / dùng được (OK) không hiện',
     J(cd(moi, ['OK', 'Z0', 'M1'])) === J([{ ma: 'Z0', loi: 'Không giảm được trên đơn này (0đ)', xet: true }, { ma: 'M1', loi: 'Lời loi M1', xet: false }]), J(cd(moi, ['OK', 'Z0', 'M1'])));
   k('A3 VOUCHER_KHONG_GIAM (mã mới v51) trong voucher_loi[] được đọc như mã voucher khác', moi.voucherLoi.some((x) => x.code === 'VOUCHER_KHONG_GIAM' && x.ma === 'Z0'));
+  k('A3 dsChuaDung: mã đang ở ô mã (ma_giam) KHÔNG liệt kê dù xét nói không dùng được — số POS thắng (soát vòng 1)',
+    J(cd(doc(BG({ giam: [{ loai: 'ma_giam', so_tien: 20000, ma: 'Z0' }], vouchers_xet: [{ ma: 'Z0', dung_duoc: false, ly_do: 'Mỗi đơn dùng tối đa 3 voucher' }] })), ['Z0'], 'z0')) === '[]');
+  const VI0 = [{ code: 'A', expires_at: '2026-12-01' }, { code: 'B', expires_at: '2026-12-02' }, { code: 'C', expires_at: '2026-12-03' }, { code: 'S', kieu: 'ship_tien', expires_at: '2026-12-04' }];
+  const c1 = VG.chamVoucher ? VG.chamVoucher(VG.CHON_RONG, 'A', true, ['A', 'B']) : {};
+  k('A7 chamVoucher bỏ (có danh sách đang tích) → giữ đúng các mã đang tích trừ mã bỏ, coDinh: thôi tự lấp chỗ', J(c1) === J({ boTay: ['A'], chonTay: ['B'], coDinh: true }), J(c1));
+  k('A7 dsGui coDinh: chỉ gửi chonTay (C không tự lấp chỗ A); đơn giao vẫn kèm voucher ship chưa bỏ', VG.dsGui && J(VG.dsGui(VI0, c1)) === J(['B']) && J(VG.dsGui(VI0, c1, { giao: true })) === J(['B', 'S']), J(VG.dsGui && VG.dsGui(VI0, c1)));
+  const c2 = VG.chamVoucher ? VG.chamVoucher(c1, 'A', false) : {};
+  k('A7 chạm lại A → A đứng đầu, gửi A + B (1 chạm lấy lại)', J(VG.dsGui ? VG.dsGui(VI0, c2) : []) === J(['A', 'B']) && c2.coDinh === true, J(c2));
+  k('A7 chưa bỏ lần nào → tự chọn sẵn như KH-VC-2 (gửi mọi voucher không ship, hạn sớm trước); chamVoucher không danh sách → như cũ',
+    VG.dsGui && J(VG.dsGui(VI0, VG.CHON_RONG)) === J(['A', 'B', 'C']) && J(VG.chamVoucher(VG.CHON_RONG, 'B', true)) === J({ boTay: ['B'], chonTay: [] }));
   k('A3 dsChuaDung: không báo giá → rỗng; gửi trống → chỉ voucher_loi mà xét không nói "dùng được"', J(cd(null, ['A'])) === '[]' && J(cd(moi, [])) === J([{ ma: 'Z0', loi: 'Voucher Z0: Không giảm được trên đơn này (0đ)', xet: false }, { ma: 'M1', loi: 'Lời loi M1', xet: false }]), J(cd(moi, [])));
 
   const IDX = await nap('src/noiDung/nd/index.js');
@@ -52,7 +62,8 @@ const BG = (them = {}) => ({ success: true, dong: [], tam_tinh: 70000, giam: [],
   const gh = docTho('src/pages/GioHang.jsx'), tt = docTho('src/pages/ThanhToan.jsx'), css = docTho('src/giaoDien/voucher.css');
   k('A5 Giỏ hàng: voucher không dùng được → disabled + lớp mờ vc-tat + ly_do gắn data-nd gio.vc.lyDo (không tích, không câu đỏ)',
     /disabled=\{ship \|\| theoMa \|\| khongDung\}/.test(gh) && /ship \|\| khongDung \? ' vc-tat'/.test(gh) && /<span className="vc-ly" \{\.\.\.ndDau\('gio\.vc\.lyDo'\)\}>\{lyDo\}<\/span>/.test(gh) && /!khongDung && tt === 'dung'/.test(gh));
-  k('A5 Thanh toán: khối "Voucher chưa dùng được" lấy từ dsChuaDung(bg, mã đã gửi)', /dsChuaDung\(bg, tuyGui\.vouchers\)/.test(tt) && /chuaDung\.map/.test(tt) && !/bg\.voucherLoi\.map/.test(tt));
+  k('A5 Giỏ hàng: số POS thắng lời xét (tt === dung → không mờ); không ly_do → lời voucher_loi', /xet\.dungDuoc === false && tt !== 'dung'/.test(gh) && /xet\.lyDo \|\| \(tt && tt\.loi\)/.test(gh));
+  k('A5 Thanh toán: khối "Voucher chưa dùng được" lấy từ dsChuaDung(bg, mã đã gửi, mã ô mã)', /dsChuaDung\(bg, tuyGui\.vouchers, tuyGui\.maGiam\)/.test(tt) && /chuaDung\.map/.test(tt) && !/bg\.voucherLoi\.map/.test(tt));
   k('A5 CSS .vc-ly chỉ dùng biến màu của demo (chữ xám, không đỏ)', /\.vc-ly\{[^}]*color:var\(--muted\)/.test(css));
   const hd = docTho('thiet_ke/HOP_DONG_API_KH.md');
   k('A6 hợp đồng có vouchers_xet (v51) + VOUCHER_KHONG_GIAM — App không thêm cửa mới', /vouchers_xet\[\] \{ ma, dung_duoc, ly_do \}/.test(hd) && /VOUCHER_KHONG_GIAM/.test(hd));
@@ -70,17 +81,18 @@ const BG = (them = {}) => ({ success: true, dong: [], tam_tinh: 70000, giam: [],
   process.exit(hong ? 1 : 0);
 })().catch((e) => { console.error(e); console.log(`\n${dat} đạt · ${hong + 1} hỏng`); process.exit(1); });
 
-// Ví mẫu của khách Nam: 4 voucher dùng được (tối đa 3 / đơn → cái hạn muộn nhất mờ), 1 chưa đủ tối thiểu, 1 ship (đơn nhận tại quán), 1 giảm 0đ.
+// Ví mẫu của khách Nam: 5 voucher dùng được (= N + 2; tối đa 3 / đơn → hai cái hạn muộn nhất mờ), 1 chưa đủ tối thiểu, 1 ship (đơn nhận tại quán), 1 giảm 0đ.
 const VI = [
   ['VC20K', 'Giảm 20.000đ', 'tien', { discount_value: 20000, expires_at: '2026-12-20T23:59:59' }],
   ['VC10K', 'Giảm 10.000đ', 'tien', { discount_value: 10000, expires_at: '2026-12-21T23:59:59' }],
   ['VC5K', 'Giảm 5.000đ', 'tien', { discount_value: 5000, expires_at: '2026-12-22T23:59:59' }],
   ['VC3K', 'Giảm 3.000đ', 'tien', { discount_value: 3000, expires_at: '2026-12-30T23:59:59' }],
+  ['VC2K', 'Giảm 2.000đ', 'tien', { discount_value: 2000, expires_at: '2026-12-31T23:59:59' }],
   ['MIN100', 'Giảm 15.000đ cho đơn từ 100.000đ', 'tien', { discount_value: 15000, min_order: 100000, expires_at: '2026-12-23T23:59:59' }],
   ['SHIP15', 'Giảm 15.000đ phí giao', 'ship_tien', { discount_value: 15000, giam_ship: 15000, expires_at: '2026-12-24T23:59:59' }],
   ['ZERO', 'Giảm 0đ', 'tien', { discount_value: 0, expires_at: '2026-12-25T23:59:59' }],
 ];
-const LY = { VC3K: 'Mỗi đơn dùng tối đa 3 voucher', MIN100: 'Đơn chưa đủ tối thiểu 100.000đ (tính trên món thường)', SHIP15: 'Voucher giao hàng chỉ dùng cho đơn giao', ZERO: 'Không giảm được trên đơn này (0đ)' };
+const LY = { VC3K: 'Mỗi đơn dùng tối đa 3 voucher', VC2K: 'Mỗi đơn dùng tối đa 3 voucher', MIN100: 'Đơn chưa đủ tối thiểu 100.000đ (tính trên món thường)', SHIP15: 'Voucher giao hàng chỉ dùng cho đơn giao', ZERO: 'Không giảm được trên đơn này (0đ)' };
 
 async function trinhDuyet(pw) {
   const { taoPos, ganVao, URL0 } = PG;
@@ -88,9 +100,9 @@ async function trinhDuyet(pw) {
   const trinh = await pw.chromium.launch({ args: ['--no-sandbox'] });
   const luu = process.env.LUU_ANH_DIR;
   if (luu) fs.mkdirSync(luu, { recursive: true });
-  async function may(ten, { rong = 390, xetMoi = true } = {}, chay) {
+  async function may(ten, { rong = 390, xetMoi = true, khongLy = false } = {}, chay) {
     const pos = taoPos();
-    pos.tinh.vcXet = xetMoi;
+    pos.tinh.vcXet = xetMoi; pos.tinh.vcXetKhongLy = khongLy;
     const kh = pos.khach.get('0912000111');
     kh.vc = VI.map(([code, moTa, kieu, them]) => ({ code, mo_ta: moTa, nguon: 'doi_diem', kieu, min_order: 0, giam_ship: 0, ap_dung: 'tat_ca', chinh_chu: 1, status: 'available', discount_type: 'fixed', ...them }));
     const tok = pos.capToken('0912000111');
@@ -120,7 +132,7 @@ async function trinhDuyet(pw) {
       await t.goto(URL0 + '/giohang'); await t.locator('#cart .vc-chon').first().waitFor();
       const o = await choVc(t, (x) => x.VC20K && x.VC20K.tich && x.VC3K && x.VC3K.tat);
       k(`B1 [${rong}] 3 voucher dùng được tự tích (tối đa 3 / đơn), chạm được`, ['VC20K', 'VC10K', 'VC5K'].every((m) => o[m] && o[m].tich && !o[m].tat && !o[m].dis && !o[m].ly), J(o));
-      const mo = ['VC3K', 'MIN100', 'SHIP15', 'ZERO'];
+      const mo = ['VC3K', 'VC2K', 'MIN100', 'SHIP15', 'ZERO'];
       k(`B1 [${rong}] voucher POS xét không dùng được: MỜ (vc-tat, opacity < 1), KHÔNG chạm được (disabled), không tích`, mo.every((m) => o[m] && o[m].tat && o[m].dis && !o[m].tich && o[m].mo < 1), J(mo.map((m) => o[m])));
       k(`B1 [${rong}] lý do POS hiện NGUYÊN ngay dưới từng voucher mờ, gắn khoá POS (data-nd-khoa)`, mo.every((m) => o[m].ly === LY[m] && o[m].lyNd === 'pos'), J(mo.map((m) => [o[m].ly, o[m].lyNd])));
       k(`B1 [${rong}] không câu đỏ cũ / nhãn ship cũ chồng lên lý do (ZERO "0đ" không đỏ, SHIP15 không "Dùng khi đặt giao hàng")`, mo.every((m) => !o[m].loi) && !o.SHIP15.ship, J([o.ZERO, o.SHIP15]));
@@ -134,33 +146,70 @@ async function trinhDuyet(pw) {
       await t.locator('#cart .vc-chon', { hasText: 'MIN100' }).click({ force: true }); await t.waitForTimeout(500);
       k('B2 chạm voucher mờ: không đổi gì (không gọi báo giá lại, vẫn mờ)', pos.goi.filter((g) => g.duong === '/gio/bao-gia').length === truoc && (await oVc(t)).MIN100.tat);
       await t.locator('#cart .vc-chon', { hasText: 'VC20K' }).click();
-      const o2 = await choVc(t, (x) => x.VC20K && !x.VC20K.tich && x.VC3K && x.VC3K.tich);
-      // App tự chọn sẵn mọi voucher (KH-VC-2): bỏ VC20K thì VC3K vào chỗ trống → đủ 3 → VC20K (chưa chọn) mờ "tối đa 3" đúng luật POS v51.
-      k('B2 bỏ VC20K → POS xét lại: VC3K hết mờ, được tích (vào chỗ trống); VC20K chưa chọn → mờ "Mỗi đơn dùng tối đa 3 voucher" (đúng luật POS)',
-        o2.VC3K.tich && !o2.VC3K.tat && !o2.VC3K.ly && !o2.VC20K.tich && o2.VC20K.tat && o2.VC20K.dis && o2.VC20K.ly === LY.VC3K, J([o2.VC3K, o2.VC20K]));
+      const o2 = await choVc(t, (x) => x.VC20K && !x.VC20K.tich && !x.VC20K.tat && x.VC3K && !x.VC3K.tat);
+      k('B2 bỏ VC20K (5 voucher dùng được, N = 3) → KHÔNG tự lấp chỗ: VC10K, VC5K giữ tích; VC3K, VC2K hết mờ nhưng KHÔNG tự tích; VC20K chưa chọn, chạm được',
+        o2.VC10K.tich && o2.VC5K.tich && !o2.VC3K.tich && !o2.VC2K.tich && !o2.VC3K.tat && !o2.VC2K.tat && !o2.VC20K.tich && !o2.VC20K.tat && !o2.VC20K.dis, J([o2.VC20K, o2.VC3K, o2.VC2K]));
       const gui = (pos.goi.filter((g) => g.duong === '/gio/bao-gia').pop() || {}).than || {};
-      k('B2 App vẫn gửi voucher theo cách cũ (POS là chốt chặn — không tiêu voucher không dùng được)', Array.isArray(gui.vouchers) && !gui.vouchers.includes('VC20K') && gui.vouchers.includes('VC3K'), J(gui.vouchers));
-      await t.locator('#cart .vc-chon', { hasText: 'VC3K' }).click();
-      const o3 = await choVc(t, (x) => x.VC3K && !x.VC3K.tich && x.VC20K && !x.VC20K.tat);
-      k('B2 muốn lấy lại VC20K: bỏ VC3K → còn chỗ → VC20K hết mờ, chạm được (2 chạm, không kẹt)', !o3.VC20K.tat && !o3.VC20K.dis && !o3.VC20K.ly, J(o3.VC20K));
+      k('B2 App chỉ gửi voucher đang chọn (VC10K, VC5K) — POS vẫn là chốt chặn', J(gui.vouchers) === J(['VC10K', 'VC5K']), J(gui.vouchers));
       await t.locator('#cart .vc-chon', { hasText: 'VC20K' }).click();
-      const o4 = await choVc(t, (x) => x.VC20K && x.VC20K.tich);
-      k('B2 chạm VC20K → được tích lại', o4.VC20K.tich, J(o4.VC20K));
-      await t.locator('#cart .checkout-btn:not(.btn-disabled)').click(); await t.locator('.vc-chua').waitFor(); // đi tiếp TRONG App (lựa chọn voucher nằm trong bộ nhớ trang)
-      const ds = await t.locator('.vc-chua > div:not(.vc-chua-t)').evaluateAll((es) => es.map((e) => ({ lop: e.className, chu: e.textContent.trim(), khoa: (e.querySelector('[data-nd-khoa]') || {}).getAttribute ? e.querySelector('[data-nd-khoa]').getAttribute('data-nd') : '' })));
-      k('B3 Thanh toán: "Voucher chưa dùng được" = các mã ĐÃ GỬI mà POS xét không dùng được, lời = ly_do (chữ xám vc-ly, khoá gio.vc.lyDo); SHIP15 (không gửi ở đơn tại quán), VC3K (khách đã bỏ) không có',
-        J(ds.map((x) => x.chu)) === J([`MIN100: ${LY.MIN100}`, `ZERO: ${LY.ZERO}`]) && ds.every((x) => x.lop === 'vc-ly' && x.khoa === 'gio.vc.lyDo'), J(ds));
-      k('B3 Thanh toán không tràn ngang', !(await tranNgang(t)));
-      if (luu) { await t.locator('.vc-chua').scrollIntoViewIfNeeded(); await t.screenshot({ path: path.join(luu, 'thanh-toan-vc-xet_390.png') }); }
+      const o3 = await choVc(t, (x) => x.VC20K && x.VC20K.tich);
+      k('B2 chạm lại VC20K → được tích ngay (1 chạm); đủ 3 → VC3K, VC2K mờ lại "tối đa 3"', o3.VC20K.tich && o3.VC10K.tich && o3.VC5K.tich && o3.VC3K.tat && o3.VC2K.tat && o3.VC3K.ly === LY.VC3K, J(o3));
+      await t.locator('#cart .vc-chon', { hasText: 'VC5K' }).click();
+      const o4 = await choVc(t, (x) => x.VC5K && !x.VC5K.tich && x.VC3K && !x.VC3K.tat);
+      await t.locator('#cart .vc-chon', { hasText: 'VC3K' }).click();
+      const o5 = await choVc(t, (x) => x.VC3K && x.VC3K.tich);
+      k('B2 đổi VC5K lấy VC3K: bỏ VC5K → chạm VC3K → tích (VC20K, VC10K giữ); VC5K không tự quay lại', o5.VC3K.tich && o5.VC20K.tich && o5.VC10K.tich && !o5.VC5K.tich && !o4.VC5K.tich, J(o5));
+      await t.locator('#cart .vc-chon', { hasText: 'VC3K' }).click(); await choVc(t, (x) => x.VC3K && !x.VC3K.tich);
+      await t.locator('#cart .vc-chon', { hasText: 'VC5K' }).click(); await choVc(t, (x) => x.VC5K && x.VC5K.tich);
+      await t.locator('#cart .checkout-btn:not(.btn-disabled)').click(); await t.locator('.bang-tien .summary-row.total').first().waitFor(); await t.waitForTimeout(800); // đi tiếp TRONG App
+      const gui2 = (pos.goi.filter((g) => g.duong === '/gio/bao-gia').pop() || {}).than || {};
+      k('B3 Thanh toán sau khi khách đã tự chọn: chỉ gửi 3 voucher đang chọn → không có khối "Voucher chưa dùng được"', (await t.locator('.vc-chua').count()) === 0 && J([...(gui2.vouchers || [])].sort()) === J(['VC10K', 'VC20K', 'VC5K']), J(gui2.vouchers));
     });
   }
-  for (const rong of [360, 430]) {
+  for (const rong of [360, 390, 430]) {
     await may(`v51 Thanh toán ${rong}`, { rong }, async (t) => {
       await t.goto(URL0 + '/thanhtoan'); await t.locator('.vc-chua').waitFor();
-      k(`B3 [${rong}] Thanh toán: khối voucher chưa dùng được đủ 3 dòng, không tràn ngang`, (await t.locator('.vc-chua .vc-ly').count()) === 3 && !(await tranNgang(t)));
+      const ds = await t.locator('.vc-chua > div:not(.vc-chua-t)').evaluateAll((es) => es.map((e) => ({ lop: e.className, chu: e.textContent.trim(), khoa: e.querySelector('[data-nd-khoa]') ? e.querySelector('[data-nd-khoa]').getAttribute('data-nd') : '' })));
+      k(`B3 [${rong}] Thanh toán (tự chọn sẵn): "Voucher chưa dùng được" = mã ĐÃ GỬI mà POS xét không dùng được, lời = ly_do (chữ xám vc-ly, khoá gio.vc.lyDo); SHIP15 (không gửi ở đơn tại quán) không có`,
+        J(ds.map((x) => x.chu)) === J([`MIN100: ${LY.MIN100}`, `ZERO: ${LY.ZERO}`, `VC3K: ${LY.VC3K}`, `VC2K: ${LY.VC2K}`]) /* thứ tự gửi (hạn sớm trước) */ && ds.every((x) => x.lop === 'vc-ly' && x.khoa === 'gio.vc.lyDo'), J(ds));
+      k(`B3 [${rong}] Thanh toán không tràn ngang`, !(await tranNgang(t)));
       if (luu) { await t.locator('.vc-chua').scrollIntoViewIfNeeded(); await t.screenshot({ path: path.join(luu, `thanh-toan-vc-xet_${rong}.png`) }); }
     });
   }
+  // B5 — mã voucher gõ ở ô mã (đi bằng ma_giam): POS đã tính giảm → ô voucher KHÔNG mờ dù xét nói "tối đa 3"; Thanh toán không liệt kê (soát vòng 1)
+  await may('B5 ô mã', {}, async (t) => {
+    await t.goto(URL0 + '/giohang'); await t.locator('#cart .vc-chon').first().waitFor();
+    await choVc(t, (x) => x.VC20K && x.VC20K.tich);
+    await t.locator('#cart .promo-box input').fill('VC2K'); await t.locator('#cart .promo-box button').click();
+    const o = await choVc(t, (x) => x.VC2K && x.VC2K.tich);
+    const tien = await t.locator('#cart .bang-tien').innerText();
+    k('B5 mã VC2K ở ô mã: bảng tiền có dòng mã giảm; ô VC2K tích (theo ô mã), KHÔNG mờ, KHÔNG lý do "tối đa 3"', o.VC2K.tich && !o.VC2K.tat && !o.VC2K.ly && /−2\.000đ/.test(tien), J([o.VC2K, tien]));
+    await t.locator('#cart .checkout-btn:not(.btn-disabled)').click(); await t.locator('#checkout .bang-tien, .bang-tien').first().waitFor();
+    await t.waitForTimeout(600);
+    const ds = await t.locator('.vc-chua > div:not(.vc-chua-t)').allInnerTexts();
+    k('B5 Thanh toán: "Voucher chưa dùng được" không có VC2K (mã đang ở ô mã)', !ds.some((x) => x.startsWith('VC2K')), J(ds));
+  });
+  // B6 — POS không gửi ly_do → lời voucher_loi làm dự phòng (Giỏ như Thanh toán)
+  await may('B6 không ly_do', { khongLy: true }, async (t) => {
+    await t.goto(URL0 + '/giohang'); await t.locator('#cart .vc-chon').first().waitFor();
+    const o = await choVc(t, (x) => x.MIN100 && x.MIN100.tat);
+    k('B6 POS không gửi ly_do: voucher đã gửi mà không dùng được → mờ + lời voucher_loi (MIN100); voucher không gửi (SHIP15) mờ, không bịa lý do', o.MIN100.tat && o.MIN100.ly === LY.MIN100 && o.SHIP15.tat && o.SHIP15.ly === '', J([o.MIN100, o.SHIP15]));
+  });
+  // B7 — đặt đơn khi POS trả vouchers_xet: đúng MỘT đơn, tổng = tổng báo giá đang hiện
+  await may('B7 đặt đơn', {}, async (t, pos) => {
+    await t.goto(URL0 + '/giohang'); await t.locator('#cart .vc-chon').first().waitFor();
+    await choVc(t, (x) => x.VC20K && x.VC20K.tich);
+    await t.locator('#cart .checkout-btn:not(.btn-disabled)').click(); await t.locator('.vc-chua').waitFor();
+    const bg = (pos.goi.filter((g) => g.duong === '/gio/bao-gia').pop() || {});
+    await t.locator('.checkout-btn', { hasText: 'Thanh toán qua QR' }).click();
+    await t.waitForURL((u) => /\/don\//.test(u.pathname), { timeout: 8000 }).catch(() => {});
+    await t.waitForTimeout(500);
+    const don = pos.goi.filter((g) => g.duong === '/don' && g.pt === 'POST');
+    const tong = await t.locator('.bang-tien .summary-row.total, .tong, [data-nd="gio.tien"]').allInnerTexts().catch(() => []);
+    k('B7 bấm trả QR → đúng MỘT lần POST /don; tong_da_xem = tổng báo giá đang hiện = 35.000đ (70.000 − 20.000 − 10.000 − 5.000); thân đơn gửi các voucher đang chọn; sang màn theo dõi đơn',
+      don.length === 1 && don[0].than.tong_da_xem === 35000 && ['VC20K', 'VC10K', 'VC5K'].every((m) => (don[0].than.vouchers || []).includes(m)) && /\/don\//.test(new URL(t.url()).pathname),
+      J([don.map((d) => d.than && { tong: d.than.tong_da_xem, vc: d.than.vouchers }), t.url(), tong.slice(0, 2), bg.than && bg.than.vouchers]));
+  });
   await may('POS cũ', { xetMoi: false }, async (t) => {
     await t.goto(URL0 + '/giohang'); await t.locator('#cart .vc-chon').first().waitFor();
     const o = await choVc(t, (x) => x.VC20K && x.VC20K.tich);

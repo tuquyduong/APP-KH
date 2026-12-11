@@ -207,7 +207,7 @@ export default function App() {
   const viVc = dangNhap && khoVc.dl && Array.isArray(khoVc.dl.data) ? khoVc.dl.data : null;
   const vouchers = useMemo(() => dsGui(viVc, chonVc), [viVc, chonVc]);
   const vouchersGiao = useMemo(() => dsGui(viVc, chonVc, { giao: true }), [viVc, chonVc]); // KH-MUA-2: Thanh toán đang chọn giao → gửi cả voucher giảm phí giao
-  const chamVc = (ma, dangTich) => datChonVc((c) => chamVoucher(c, ma, dangTich));
+  const chamVc = (ma, dangTich, dangTichDs) => datChonVc((c) => chamVoucher(c, ma, dangTich, dangTichDs)); // dangTichDs: Giỏ truyền khi khách bỏ (thôi tự lấp chỗ — KH-VOUCHER-3)
   const [thongBao, datThongBao] = useState('');
   const [tieuXong, datTieuXong] = useState(''); // "(Xong) Đơn #…" do BaoDonXong đặt; thắng tiêu đề của trang tới khi khách tắt / xem đơn
   const [monLoi, datMonLoi] = useState(null); // { ma, chu } POS vừa báo HET_HANG / MON_KHONG_BAN — dòng giỏ đánh dấu tới khi giỏ đổi

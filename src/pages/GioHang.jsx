@@ -116,19 +116,21 @@ function DongGio({ dong, i, gio, ds, doi, monLoi, xoa }) {
  */
 function VoucherGio({ vi, bg, boTay, cham, maGiam }) {
   if (!vi || !vi.length) return null;
+  // Các mã ĐANG tích (POS tính, khách chưa bỏ) — khách bỏ một mã thì giữ đúng các mã này, thôi tự lấp chỗ (KH-VOUCHER-3, chamVoucher)
+  const dangTich = vi.filter((v) => !laShip(v) && !coMa(boTay, v.code) && trangThaiVoucher(v.code, bg, maGiam) === 'dung' && !coMa([maGiam], v.code)).map((v) => v.code);
   return (
     <>
       <div className="sec-head"><Chu k="gio.vc.tieuDe" as="h2" /><Chu k="gio.vc.phai" className="vc-dau-phai" /></div>
       {vi.map((v) => {
         const ship = laShip(v), bo = coMa(boTay, v.code), tt = trangThaiVoucher(v.code, bg, maGiam);
         const xet = xetVoucher(bg, v.code); // v51: POS xét voucher trên giỏ này (POS cũ → null, giữ cách cũ)
-        const khongDung = !!xet && xet.dungDuoc === false; // MỜ, không chạm, lý do POS ngay dưới (VOUCHER-3)
+        const khongDung = !!xet && xet.dungDuoc === false && tt !== 'dung'; // MỜ, không chạm, lý do POS ngay dưới (VOUCHER-3); POS ĐÃ tính giảm (vd mã ở ô mã) → số POS thắng lời xét
         const tich = !ship && !bo && !khongDung && tt === 'dung';
         const theoMa = tich && coMa([maGiam], v.code); // mã đang áp bằng ô mã: gỡ ở ô mã, không chạm ở đây
         const loi = !ship && !bo && !tich && !khongDung && tt.loi;
-        const lyDo = khongDung && xet.lyDo;
+        const lyDo = khongDung && (xet.lyDo || (tt && tt.loi) || ''); // POS không gửi ly_do → lời voucher_loi (như Thanh toán)
         return (
-          <button type="button" key={v.id ?? v.code} className={`vc-chon${tich ? ' vc-co' : ''}${ship || khongDung ? ' vc-tat' : ''}`} aria-pressed={tich} disabled={ship || theoMa || khongDung} onClick={() => cham(v.code, tich)}>
+          <button type="button" key={v.id ?? v.code} className={`vc-chon${tich ? ' vc-co' : ''}${ship || khongDung ? ' vc-tat' : ''}`} aria-pressed={tich} disabled={ship || theoMa || khongDung} onClick={() => cham(v.code, tich, dangTich)}>
             <span className="vc-o">{tich && <Ico ten="check" s={14} />}</span>
             <span className="vc-than">
               <span className="vc-t" {...ndDau(v.mo_ta || v.reward_name ? 'gio.vc.moTa' : 'ud.voucher.tenChung')}>{v.mo_ta || v.reward_name || nd('ud.voucher.tenChung')}</span>
