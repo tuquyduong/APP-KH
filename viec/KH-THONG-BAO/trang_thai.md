@@ -1,8 +1,9 @@
 # KH-THONG-BAO — trạng thái (máy làm việc của chat App KH, 11.12.2026 chiều)
 
 ## Kết quả
-- Nhánh `viec/KH-THONG-BAO` — dựng từ main b5f3f22, rebase lên main **8024cfa** (sau KH-SO-DIA-CHI; xung đột duy nhất `viec/KH-THU-TONG-1/pos_gia.js` — giữ cả `soDiaChi` lẫn `hopTin`, cả hai dòng chuẩn hoá đường). Hợp đồng TẠM: "Ghi chú v48 — tin ưu đãi & tin quán, hộp tin, hai công tắc" (nhánh POS `viec/THONG-BAO-KM-1` d0ecf865 = thư
-  `THONG_BAO_POS_GUI_APPKH_11122026.md` 11:45, chép ở `thiet_ke/trao_doi/`). Bước 3–4 (mã săn sale `GET /ma-san-sale`, Giờ vàng tự gửi) KHÔNG làm — chưa có hợp đồng.
+- Nhánh `viec/KH-THONG-BAO` — rebase lên main **e4e3c47** (KH-HD-52: hợp đồng v49–v52 chính thức). Xung đột: `cong_cu/thu_KHSUATONG3.js` (giữ /dieu-kien-giao-dich của main
+  + /thongbao); `viec/KH-THU-TONG-1/pos_gia.js` bỏ dòng 404 tạm của KH-HD-52 (giữ phần hộp tin thật). Hợp đồng: `thiet_ke/HOP_DONG_API_KH.md` "Ghi chú v49" (bản TẠM ở trao_doi đã xoá).
+  Bước 3–4 (mã săn sale `GET /ma-san-sale`, Giờ vàng tự gửi) KHÔNG làm — chưa có hợp đồng.
 - A1 hai công tắc ở Tài khoản ("Thông báo đơn hàng" — chủ quán 11.12 15:53 · "Ưu đãi & tin mới") → `POST /thiet-bi { …, cho_phep: { don_hang, uu_dai }, nen_tang }` (luôn đủ hai trường — thiếu `don_hang` POS hiểu là bật). `uu_dai: true` chỉ từ
   cú chạm dòng "Ưu đãi & tin mới" (câu xin phép chủ quán chốt — nói rõ khuyến mãi) hoặc ô tích ở hộp xin quyền App iPhone (không tích sẵn).
 - A2 máy cũ `{ id, bat }` → `don_hang` = bat, `uu_dai` false. KH-MAY-CHUNG giữ cho cả hai loại (chuyển máy / chưa đồng ý → { false, false }, máy giữ lựa chọn; "Để sau" gỡ máy;
@@ -16,12 +17,24 @@
 
 ## Kiểm (11.12, sau soát vòng 1 + rebase 8024cfa)
 - `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du`: 137 đạt · 0 hỏng (EXIT 0).
-- Chromium (NODE_PATH=$(npm root -g)): thu_KHTHONGBAO 122 đạt · 0 hỏng (390 · 1440 · 360 · 430, kèm ảnh — sau soát vòng 2) · thu_KHTBWEB 135 · thu_KHTBIOS 49 · thu_KHMAYCHUNG 15 · thu_KHUI4 142 ·
+- Sau đối chiếu v49 (mốc e4e3c47): thu_KHTHONGBAO Chromium 4 cỡ 123 đạt · 0 hỏng · thu_KHTBWEB 135 · thu_KHTBIOS 49 · thu_KHMAYCHUNG 15 · thu_KHKHOP1 90 ·
+  thu_KHSUATONG3 31 · thu_KHTOPPING1 158 — 0 hỏng.
+- Trước đó (mốc 8024cfa): thu_KHTHONGBAO 122 đạt · 0 hỏng (390 · 1440 · 360 · 430, kèm ảnh — sau soát vòng 2) · thu_KHTBWEB 135 · thu_KHTBIOS 49 · thu_KHMAYCHUNG 15 · thu_KHUI4 142 ·
   thu_KHADMIN2 75 · thu_KHIOSWEB1 165 · thu_KHSUATONG1 51 · thu_KHSUATONG3 31 · thu_KHTOPPING1 158 · thu_KHKHOP1 90 · thu_KHQUA1 185 · thu_KHDOI1 20 · thu_KHSODIACHI 87 ·
   thu_KHHD47 8 — 0 hỏng. thu_KHTONG1: 56 đạt · 0 hỏng ở lần chạy lẻ; khi chạy liền sau nhiều bài Chromium hai lần đỏ chập chờn (L2 "Đăng xuất" / L3 chờ quá 15 s — máy bận),
   chạy lại riêng thì xanh (3 lần) — không dính phần việc này (ghi để chat biết bài này nhạy với tải máy).
 - Bằng chứng đỏ / xanh trên gốc 8024cfa: `bang_chung_do.txt`.
 - Cổng: xem cuối tệp.
+
+## Đối chiếu hợp đồng v49 chính thức (11.12 tối, KH-HD-52)
+- "Ghi chú v49" của main trùng NGUYÊN VĂN bản TẠM v48 đã dựng theo (chỉ khác số); bảng cửa + khối máy đọc: `POST /thiet-bi { …, cho_phep? { don_hang?, uu_dai?, don_san_sang? },
+  nen_tang? }`, `GET /thong-bao` (token) và `GET /thong-bao/chung` (không token) → `data[] { id, nhom, tieu_de, noi_dung, luc, het_han, mo }`, `POST /thong-bao/:id/cham`
+  (không token) `{ nen_tang, tu? }`; không mã lỗi mới (404 KHONG_TIM_THAY khi quán tắt, 429 QUA_NHIEU_LAN). Code App khớp — KHÔNG lệch trường / đường / mã lỗi.
+- Đã đổi theo việc chốt: `kiem_tra_truoc_khi_giao.js` DA_HEN_POS về rỗng (bài cũ thu_KHDOI1 / thu_KHQUA1 trả về bản main); `canTuPos` 3 dòng co:true; /kiemkhop gọi
+  `GET /thong-bao` + `GET /thong-bao/chung` (không gọi /cham — đếm thật); chú thích "hợp đồng TẠM v48" → "v49" (src, sw.js, pos_gia, bài thử); xoá
+  `thiet_ke/trao_doi/THONG_BAO_POS_GUI_APPKH_11122026.md`. Độ dài mã `mo` ≤ 64 (MA_MO_TOI_DA của POS) — hợp đồng không ghi số; giữ.
+- Bài thử: thu_KHTHONGBAO thêm ca K8 (3 cửa ở khối máy đọc, DA_HEN_POS rỗng, canTuPos co:true, /kiemkhop) và A3 (trường data[] / thân /cham / cho_phep đúng chữ hợp đồng);
+  thu_KHKHOP1 B3 nhận `/thong-bao/chung` (miễn A11 ở phiếu).
 
 ## Soát độc lập vòng 1 (chat App KH, 11.12) — KHÔNG ĐẠT → đã sửa
 1. **Bảo mật** — chỗ nhớ hộp tin chỉ phân biệt đăng nhập / chưa, `quenHopTin` không ai gọi → khách B đăng nhập trong 60 giây thấy tin (mã đơn) của khách A.
@@ -62,16 +75,3 @@
 - `ct:<mã>` mở Ưu đãi nhưng CHƯA cuộn tới / làm nổi thẻ chương trình, chưa báo "Chương trình đã kết thúc" (thư 08.12e) — việc sau nếu chủ quán cần.
 - Thẻ mời bật thông báo ở Theo dõi đơn chỉ cho "Đơn hàng" (như KH-TB-WEB); máy chỉ bật "Ưu đãi" (đã có quyền) thì thẻ mời không hiện nữa (đã chọn trên máy).
 - Bước 3–4 (CHƯA làm): `ma:<MÃ>` hiện coi là `mo` lạ → Trang chủ; `GET /ma-san-sale` chưa gọi; Giờ vàng tự gửi chỉ cần POS (App đã mở `gio_vang`).
-
-## Cổng
-- `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du` ở 41625a1: 137 đạt · 0 hỏng.
-- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 8024cfa HEAD viec/KH-THONG-BAO` ở 41625a1: **✓ CỔNG CHẠY ĐẠT** (cảnh báo A16: thu_KHTHONGBAO dừng sớm trên gốc — src/moTin.js chưa có).
-
-HEAD ĐÃ KIỂM: 41625a1
-
-## Soát độc lập vòng 3 (11.12): ĐẠT
-Không lỗi chặn. Lỗi vòng 2 sửa thật (phiên hộp tin = đời phiên docDoiPhien; mọi đường đổi khách đều tăng đời phiên — đã grep mọi chỗ ghi kh_token). Quyền riêng tư, `mo` lạ, /cham, 404, chưa đăng nhập, Chế độ sửa đạt; chữ chủ quán chốt đúng.
-Chỗ nhẹ đã sửa ngay: nhãn /admin tb.tk.loiIch theo tên "Thông báo đơn hàng"; chú thích câu xin phép theo chữ mới.
-Phát hiện (làm sau): hai thẻ cùng trình duyệt — thẻ 2 đổi khách thì thẻ 1 vẫn hiện hộp tin của khách cũ tới lần hỏi lại 60 s (lỗi chung sẵn có của thẻ cũ; có thể nghe sự kiện `storage` của kh_token).
-Thu_KHTHONGBAO: Node 46/0 · Chromium 84/0 (390/1440), 122/0 (4 cỡ).
-CHỜ GỘP: POS gộp THONG-BAO-KM-1 (hợp đồng v49 chính thức) → App chép hợp đồng, đổi canTuPos co:true, gộp.
