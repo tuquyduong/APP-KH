@@ -4,7 +4,7 @@
 - Nhánh `viec/KH-THONG-BAO` — dựng từ main b5f3f22, rebase lên main **8024cfa** (sau KH-SO-DIA-CHI; xung đột duy nhất `viec/KH-THU-TONG-1/pos_gia.js` — giữ cả `soDiaChi` lẫn `hopTin`, cả hai dòng chuẩn hoá đường). Hợp đồng TẠM: "Ghi chú v48 — tin ưu đãi & tin quán, hộp tin, hai công tắc" (nhánh POS `viec/THONG-BAO-KM-1` d0ecf865 = thư
   `THONG_BAO_POS_GUI_APPKH_11122026.md` 11:45, chép ở `thiet_ke/trao_doi/`). Bước 3–4 (mã săn sale `GET /ma-san-sale`, Giờ vàng tự gửi) KHÔNG làm — chưa có hợp đồng.
 - A1 hai công tắc ở Tài khoản ("Thông báo đơn hàng" — chủ quán 11.12 15:53 · "Ưu đãi & tin mới") → `POST /thiet-bi { …, cho_phep: { don_hang, uu_dai }, nen_tang }` (luôn đủ hai trường — thiếu `don_hang` POS hiểu là bật). `uu_dai: true` chỉ từ
-  cú chạm dòng "Ưu đãi & tin mới" (câu "ưu đãi, món mới") hoặc ô tích ở hộp xin quyền App iPhone (không tích sẵn).
+  cú chạm dòng "Ưu đãi & tin mới" (câu xin phép chủ quán chốt — nói rõ khuyến mãi) hoặc ô tích ở hộp xin quyền App iPhone (không tích sẵn).
 - A2 máy cũ `{ id, bat }` → `don_hang` = bat, `uu_dai` false. KH-MAY-CHUNG giữ cho cả hai loại (chuyển máy / chưa đồng ý → { false, false }, máy giữ lựa chọn; "Để sau" gỡ máy;
   Bật / Tắt chờ lời gửi lại); bật chỉ "Ưu đãi" cũng ghi cờ `kh_may_tung_bat`.
 - A3–A4 chuông Trang chủ (số ≤ "9+", tin hết hạn không đếm) → `/thongbao`; chưa đăng nhập `/thong-bao/chung` không token; đã đăng nhập `/thong-bao`; 404 → ẩn chuông, `/thongbao` về
@@ -62,3 +62,9 @@
 - `ct:<mã>` mở Ưu đãi nhưng CHƯA cuộn tới / làm nổi thẻ chương trình, chưa báo "Chương trình đã kết thúc" (thư 08.12e) — việc sau nếu chủ quán cần.
 - Thẻ mời bật thông báo ở Theo dõi đơn chỉ cho "Đơn hàng" (như KH-TB-WEB); máy chỉ bật "Ưu đãi" (đã có quyền) thì thẻ mời không hiện nữa (đã chọn trên máy).
 - Bước 3–4 (CHƯA làm): `ma:<MÃ>` hiện coi là `mo` lạ → Trang chủ; `GET /ma-san-sale` chưa gọi; Giờ vàng tự gửi chỉ cần POS (App đã mở `gio_vang`).
+
+## Cổng
+- `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du` ở 41625a1: 137 đạt · 0 hỏng.
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 8024cfa HEAD viec/KH-THONG-BAO` ở 41625a1: **✓ CỔNG CHẠY ĐẠT** (cảnh báo A16: thu_KHTHONGBAO dừng sớm trên gốc — src/moTin.js chưa có).
+
+HEAD ĐÃ KIỂM: 41625a1
