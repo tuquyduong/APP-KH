@@ -1,10 +1,10 @@
 Gốc: main e8db606. Bài của nhánh chép vào bản gốc (git archive e8db606 → /tmp/goc4, node_modules của máy), chạy KHONG_TRINH_DUYET=1 (và Chromium cho bài mới).
-thu_KHSUANHO4.js trên gốc: 3 đạt · 18 hỏng (V1 V3 voucher đỏ khi POS đã xét; N1–N4 cờ nhãn / monTheoNhan; T1–T6 hộp tin không nghe storage, lời hỏi cũ ghi đè) · trên nhánh 21 đạt · 0 hỏng
-  Chromium trên gốc: 10 đạt · 35 hỏng (C1 dòng MIN100 vc-loi đỏ; C2 thẻ Tàu hũ Gừng không dòng chip, tên lệch hàng; C3 tab B giữ chuông "3" của khách A sau đọc / đổi khách / đăng xuất)
-  Chromium trên nhánh: 45 đạt · 0 hỏng
+thu_KHSUANHO4.js trên gốc: 3 đạt · 19 hỏng (V1 V3 voucher đỏ khi POS đã xét; N1–N5 cờ nhãn / kho nhu cầu / monTheoNhan; T1–T6 hộp tin không nghe storage, lời hỏi cũ ghi đè) · trên nhánh 22 đạt · 0 hỏng
+  Chromium trên gốc: 10 đạt · 39 hỏng (C1 dòng MIN100 vc-loi đỏ; C2 thẻ Tàu hũ Gừng không dòng chip, tên lệch hàng, thẻ không chip nhu cầu; C3 tab B giữ chuông "3" của khách A sau đọc / đổi khách / đăng xuất)
+  Chromium trên nhánh: 49 đạt · 0 hỏng
 thu_KHVOUCHER3.js trên gốc: 19 đạt · 2 hỏng (A3 xet của lời dự phòng) · trên nhánh 21 đạt · 0 hỏng · Chromium 63 đạt · 0 hỏng
 Xin miễn A11 (bài thử cũ sửa — chỉ charset của chính bài): thu_KHNHAC2 bản gốc chạy trên code nhánh KHONG_TRINH_DUYET=1: 38 đạt · 0 hỏng;
   bản gốc Chromium trên gốc e8db606: 72 đạt · 4 hỏng (ca "kho" + 3 ca "Invalid regular expression" — trang /trong không charset); bản sửa Chromium trên nhánh: 81 đạt · 0 hỏng.
-SỐ CA cong_cu/thu_KHSUANHO4.js: 21
+SỐ CA cong_cu/thu_KHSUANHO4.js: 22
 SỐ CA cong_cu/thu_KHVOUCHER3.js: 21
 SỐ CA cong_cu/thu_KHNHAC2.js: 38
