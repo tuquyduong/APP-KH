@@ -34,3 +34,18 @@
 - Cổng `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 8024cfa HEAD viec/KH-DONG-Y-2` → ✓ CỔNG CHẠY ĐẠT (CẢNH BÁO A16: trên gốc bài dừng sớm ở 9 ca — chưa có hoiDongY.js).
 - Chromium: thu_KHDONGY2 76/0 · KHMUA1b 261/0 · KHNHANH2 72/0 · KHBAO1 106/0 · KHSODIACHI 87/0 · KHDOI2 99/0 · KHQUA1 185/0 · KHMUA1 130/0 · KHIOSWEB2 337/0 ·
   KHTONG1 56/0 (lần đầu 52/1: L2 đăng ký hết giờ chờ 15 s lúc máy tải cao — chạy lại xanh; trước rebase KHMUA1b cũng có một lần 260/1 hết giờ chờ, chạy lại xanh).
+
+## Soát độc lập vòng 2 (chat, 11.12) — KHÔNG ĐẠT (1 lỗi đường tiền do cách sửa vòng 1) → đã sửa
+1. LỖI — ThanhToan.jsx `truocGuiLai` chỉ thôi gửi khi bản ghi khoá khác CHƯA có ma_don: cửa sổ 1 nhận 403 → `khiCho` xoá bản ghi A → cửa sổ 2 đặt xong đơn B (bản ghi B có
+   ma_don) → cửa sổ 1 Đồng ý → ghi đè B bằng A và gửi A → hai đơn cùng giỏ (ví trừ hai lần), mất giu_vi / con_lai của B.
+   → Sửa: có bản ghi mang khoá khác (bất kể ma_don) → `truocGuiLai` trả false (đánh dấu `biChan`). Ca Chromium B11 hai cửa sổ: ĐỎ với ThanhToan.jsx của ed696d9
+   (cửa sổ 1 vẫn gửi A, bản ghi B bị xoá), XANH sau sửa (POS một đơn, bản ghi B còn nguyên).
+2. Khi thôi gửi: KHÔNG hiện lại câu "cần đồng ý" — nhánh lỗi thấy `biChan` thì chỉ đóng PIN + vẽ lại; màn hiện luồng chặn có sẵn (`chanBoiBanGhi`: "Bạn vừa đặt đơn … ở
+   cửa sổ khác" `tt.donKhac.*` — đã có ở /admin; hoặc "chưa rõ" nếu lần gửi kia chưa rõ). Không thêm chữ mới.
+3. Nhánh MA_PIN: `if (!cu && conChuaRo(docGuiDo(), ghi.khoa_gui)) ghiGuiDo(null)` — thống nhất với nhánh chung (chỉ xoá bản ghi của chính lần gửi).
+- Bài: thêm N9 (đọc nguồn — GitHub không trình duyệt) + B11 (Chromium).
+
+## Kết quả sau soát vòng 2 (commit 51d7903, gốc 8024cfa)
+- thu_KHDONGY2: `KHONG_TRINH_DUYET=1` 44/0 · Chromium 81/0. KHMUA1b Chromium 261/0.
+- `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du`: 137 đạt · 0 hỏng.
+- Cổng `chay . 8024cfa HEAD viec/KH-DONG-Y-2` → ✓ CỔNG CHẠY ĐẠT (CẢNH BÁO A16: trên gốc bài dừng sớm ở 10 ca — chưa có hoiDongY.js).
