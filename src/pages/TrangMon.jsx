@@ -52,6 +52,10 @@ export default function TrangMon({ mon, lui, moQR, them }) {
   const giaMotLy = dsChon.reduce((s, t) => s + giaTop(tops.find((x) => x.ma === t.ma)) * t.so_phan, 0);
   const nhanh = ghiChuNhanh(mon);
   const nhuCau = nhuCauMon(mon, dungNhuCauDs(mon)); // nhu cầu do quán đặt ở POS (cùng nguồn với Trang chủ / thẻ món)
+  const coNhan = nhuCau.length > 0 || hop.length > 0; // hàng nhãn: nhu cầu và / hoặc chip "Hợp: thể…"
+  // KH-KHONG-THUOC(-2): câu pháp lý (ĐKGD Điều 4.1), không ẩn được — món có BẤT KỲ thông tin công dụng (nhãn nhu cầu, chip "Hợp:", dòng "Công dụng:");
+  // đặt NGAY TRƯỚC khối công dụng đầu tiên khách thấy: sau hàng nhãn nếu có, không thì ngay trước dòng "Công dụng:" (chủ quán 11.12)
+  const oKhongThuoc = <OLuuY k="mon.khongThuoc" />;
   return (
     <Man id="detail">
       <div className="topbar">
@@ -71,17 +75,18 @@ export default function TrangMon({ mon, lui, moQR, them }) {
       {bac ? <BacGiaChiTiet bac={bac} /> : gia && <div className="detail-price-row"><span className="now">{gia}</span></div>}
       {gv && <GhiChuGioVang tt={gv} />}
       <DongTonCu mon={mon} />
-      {(nhuCau.length > 0 || hop.length > 0) && (
+      {coNhan && (
         <div className="benefit-row" {...ndDau('mon.thongTin')}>
           {nhuCau.map((n) => <div className="benefit-chip" key={n.ma}><Ico ten={n.bieuTuong} s={14} lop="ico-pink" /> {n.ten}</div>)}
           {hop.length > 0 && <div className="benefit-chip tc"><img className="en" src={ndAnh('home.q.anh')} width={16} height={16} alt="" /> <span {...ndDau('mon.hop')}>{nd('mon.hop', { ds: hop.join(', ') })}</span></div>}
         </div>
       )}
-      {nhuCau.length > 0 && <OLuuY k="mon.khongThuoc" />}{/* KH-KHONG-THUOC: câu pháp lý (ĐKGD Điều 4.1) — chỉ món có nhãn nhu cầu, ngay dưới nhãn; không ẩn được (chủ quán 11.12) */}
-      {moTa ?<div className="detail-desc" {...ndDau('mon.thongTin')}>{moTa}</div>
+      {coNhan && oKhongThuoc}
+      {moTa ? <div className="detail-desc" {...ndDau('mon.thongTin')}>{moTa}</div>
         : !thanhPhan && !congDung && !gt && <div className="detail-desc trong" {...ndDau('mon.thongTin')}><span className="desc-wait">{qt('moTaTrong')}</span></div>}{/* KH-GT-MON-1: chỗ demo đặt mô tả — chỉ hiện ở Chế độ sửa (CSS .cms-on), khách không thấy */}
       {moTa && coDocTo() && ndHien('hien.mon.nghe') && <button type="button" className="v-say" {...ndDau('mon.nghe')} onClick={() => docTo([mon.ten, moTa, thanhPhan && `${nd('mon.thanhPhan')} ${thanhPhan}`].filter(Boolean).join('. '))}>{nd('mon.nghe')}</button>}
       {thanhPhan && <div className="detail-ingr"><Chu k="mon.thanhPhan" as="b" /> <span {...ndDau('mon.thongTin')}>{thanhPhan}</span></div>}
+      {!coNhan && congDung && oKhongThuoc}
       {congDung && <div className="detail-ingr"><Chu k="mon.congDung" as="b" /> <span {...ndDau('mon.thongTin')}>{congDung}</span></div>}
       {gt && <div className="mon-gt" {...ndDau('mon.thongTin')}>{gt}</div>}{/* v42 KH-HD-42: giới thiệu dài từ POS (🔒), giữ xuống dòng */}
       {them && (

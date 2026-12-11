@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // THỬ KH-KHONG-THUOC — câu pháp lý "không phải thuốc" (chủ quán chốt 11.12 16:11; Điều kiện giao dịch chung Điều 4.1):
-//   Trang món: ô vàng ⓘ NGAY DƯỚI nhãn nhu cầu (chỉ món có ít nhất một nhãn nhu cầu), trên nút Thêm vào giỏ, không ẩn sau chạm.
+//   Trang món: ô vàng ⓘ khi món có BẤT KỲ thông tin công dụng — nhãn nhu cầu, chip "Hợp: thể…", dòng "Công dụng:" (KH-KHONG-THUOC-2, chủ quán 11.12) —
+//   đặt NGAY TRƯỚC khối công dụng đầu tiên (sau hàng nhãn nếu có, không thì trước dòng "Công dụng:"), trên nút Thêm vào giỏ, không ẩn sau chạm.
 //   Kết quả trắc nghiệm: LUÔN có ô vàng ⓘ dưới phần gợi ý đồ uống; màn mở đầu KHÔNG có.
 //   Hai câu là mục danh mục sửa được ở /admin (macDinh đúng từng chữ); KHÔNG có công tắc hien.* — chủ quán 11.12: "Không được ẩn ô này".
 // Phần 1 thuần (mọi nơi); phần 2 Chromium + POS giả (KHONG_TRINH_DUYET=1 / không Playwright → BỎ QUA). Chạy: node cong_cu/thu_KHKHONGTHUOC.js → "n đạt · m hỏng".
@@ -46,8 +47,12 @@ const K_MON = 'mon.khongThuoc', K_TN = 'tnk.khongChanDoan', H_MON = 'hien.mon.kh
   const bt = docTho('src/components/BieuTuong.jsx');
   k('N4 biểu tượng info (ⓘ) có trong bộ vẽ thẳng ICO_NHUNG, cùng lớp nét tq-* của demo', /\binfo: \(/.test(bt) && /info: \([\s\S]{0,40}<>[\s\S]*?tq-s[\s\S]*?<\/>/.test(bt));
   const iBen = tm.indexOf('benefit-row'), iMon = tm.indexOf(`k="${K_MON}"`), iDesc = tm.indexOf('detail-desc'), iNut = tm.indexOf('detail-addcart');
-  k('N5 Trang món: ô nằm NGAY sau khối nhãn (benefit-row), trước mô tả và nút Thêm vào giỏ', iBen > 0 && iMon > iBen && iMon < iDesc && iMon < iNut, J([iBen, iMon, iDesc, iNut]));
-  k('N5 Trang món: chỉ khi món có ít nhất một nhãn nhu cầu, KHÔNG qua công tắc ẩn', new RegExp(`\\{nhuCau\\.length > 0 && <OLuuY k="${K_MON}" />\\}`).test(tm) && !tm.includes(H_MON));
+  k('N5 Trang món: MỘT ô dùng chung (khai một lần), không qua công tắc ẩn', (tm.match(new RegExp(`<OLuuY k="${K_MON}" />`, 'g')) || []).length === 1 && !tm.includes(H_MON));
+  k('N5 Trang món: có hàng nhãn (nhu cầu HOẶC chip "Hợp:") → ô NGAY sau hàng nhãn, trước mô tả', /const coNhan = nhuCau\.length > 0 \|\| hop\.length > 0;/.test(tm) && /\{coNhan && \(\s*<div className="benefit-row"/.test(tm)
+    && (() => { const i = tm.indexOf('{coNhan && oKhongThuoc}'); return i > iBen && i < iDesc && iDesc < iNut; })(), J([iBen, tm.indexOf('{coNhan && oKhongThuoc}'), iDesc, iNut]));
+  const iCD = tm.indexOf('{congDung && <div className="detail-ingr">'), iO2 = tm.indexOf('{!coNhan && congDung && oKhongThuoc}');
+  k('N5 Trang món: không hàng nhãn mà có "Công dụng:" → ô NGAY trước dòng Công dụng, trên nút thêm giỏ', iO2 > 0 && iCD > iO2 && /\{!coNhan && congDung && oKhongThuoc\}\s*\{congDung && <div className="detail-ingr">/.test(tm) && iCD < iNut, J([iO2, iCD, iNut]));
+  k('N8 Trang món: dòng mô tả giữ dấu cách "{moTa ? <div" như cũ', tm.includes('{moTa ? <div className="detail-desc"') && !tm.includes('{moTa ?<div'));
   const iGoi = kq.lastIndexOf('tnk.luuYThuong'), iTn = kq.indexOf(`k="${K_TN}"`), iDiem = kq.indexOf('tnk.diemTungNhom'), iKhoiGoi = kq.lastIndexOf('<GoiYKetQua');
   k('N6 Kết quả: ô nằm SAU phần gợi ý đồ uống (cả hai nhánh), trước Điểm từng nhóm', iTn > iGoi && iTn > iKhoiGoi && iGoi > 0 && iTn < iDiem, J([iKhoiGoi, iGoi, iTn, iDiem]));
   const dongTn = (kq.split('\n').find((l) => l.includes(`k="${K_TN}"`)) || '').trim();
@@ -79,7 +84,10 @@ async function trinhDuyet(pw) {
   const BAN = (phuHop) => J({ gioiTinh: 'nu', ngay: '2026-12-04T10:00:00', diem, khiHau: 'deu', ...(phuHop ? { phuHop } : {}) });
   async function mo({ rong = 390, dn = false, tn = null } = {}) {
     const pos = PG.taoPos();
-    for (const m of pos.menu.data) { if (m.ma === 'NEC' || m.ma === 'TPN') m.nhu_cau = []; } // NEC: không nhãn nào · TPN: chỉ chip thể chất "Hợp:", không nhãn nhu cầu
+    for (const m of pos.menu.data) { // NEC: không nhãn, không công dụng · TPN: chỉ chip thể chất "Hợp:" · CFM: chỉ dòng "Công dụng:"
+      if (m.ma === 'NEC' || m.ma === 'TPN') m.nhu_cau = [];
+      if (m.ma === 'CFM') { m.nhu_cau = []; m.the_chat = []; m.cong_dung = 'Tỉnh táo, tập trung.'; m.mo_ta = 'Cà phê phin, kem muối.'; m.thanh_phan = 'Cà phê, kem, muối hồng.'; }
+    }
     const tok = dn ? pos.capToken(SDT) : null;
     const ctx = await trinh.newContext({ viewport: { width: rong, height: 844 }, timezoneId: 'Asia/Ho_Chi_Minh' });
     await ctx.addInitScript(({ t, chu, tn }) => {
@@ -119,10 +127,20 @@ async function trinhDuyet(pw) {
       if (rong === 390) {
         await t.goto(PG.URL0 + '/mon/nuoc-ep-can-tay-tao-xanh'); await t.locator('#detail .detail-name', { hasText: 'Nước ép' }).locator('visible=true').first().waitFor();
         await t.locator('#detail .detail-addcart').locator('visible=true').first().waitFor();
-        k('M4 món KHÔNG nhãn nhu cầu (Nước ép): không có ô', (await t.locator('.o-luu-y').count()) === 0 && !(await t.locator('body').innerText()).includes('Không phải thuốc'));
+        k('M4 món KHÔNG có nhãn nhu cầu, chip "Hợp:", dòng "Công dụng:" (Nước ép): không có ô', (await t.locator('.o-luu-y').count()) === 0 && !(await t.locator('body').innerText()).includes('Không phải thuốc'));
         await t.waitForTimeout(150); if (luu) await t.screenshot({ path: path.join(luu, 'mon_khong_nhan_390.png') });
         await t.goto(PG.URL0 + '/mon/tra-pho-nhi-tao-do'); await t.locator('#detail .detail-name', { hasText: 'Phổ Nhĩ' }).locator('visible=true').first().waitFor();
-        k('M4 món chỉ có chip thể chất "Hợp:" (không nhãn nhu cầu): không có ô', (await t.locator('#detail .benefit-chip.tc').locator('visible=true').count()) === 1 && (await t.locator('.o-luu-y').count()) === 0);
+        k('M5 món chỉ có chip thể chất "Hợp:" (không nhãn nhu cầu): CÓ ô, ngay sau hàng nhãn (KH-KHONG-THUOC-2)', (await t.locator('#detail .benefit-chip.tc').locator('visible=true').count()) === 1 && (await o(t).count()) === 1
+          && await t.evaluate(() => { const b = [...document.querySelectorAll('#detail .benefit-row')].find((x) => x.offsetParent); return !!(b && b.nextElementSibling && b.nextElementSibling.classList.contains('o-luu-y')); }));
+        await t.waitForTimeout(150); if (luu) { await o(t).first().scrollIntoViewIfNeeded(); await t.screenshot({ path: path.join(luu, 'mon_chi_hop_390.png') }); }
+        await t.goto(PG.URL0 + '/mon/ca-phe-muoi'); await t.locator('#detail .detail-name', { hasText: 'Cà phê' }).locator('visible=true').first().waitFor();
+        await t.locator('#detail .detail-addcart').locator('visible=true').first().waitFor();
+        const cd = t.locator('#detail .detail-ingr', { has: t.locator('[data-nd="mon.congDung"]') }).locator('visible=true');
+        const bO5 = await hop(o(t)), bCd = await hop(cd), bNut5 = await hop(t.locator('#detail .detail-addcart').locator('visible=true')), bTp = await hop(t.locator('#detail .detail-ingr', { has: t.locator('[data-nd="mon.thanhPhan"]') }).locator('visible=true'));
+        k('M5 món chỉ có dòng "Công dụng:" (không nhãn, không chip): CÓ đúng một ô, không hàng nhãn', (await o(t).count()) === 1 && (await t.locator('#detail .benefit-row').count()) === 0);
+        k('M5 … ô là phần tử NGAY trước dòng "Công dụng:", dưới mô tả / Thành phần, trên nút Thêm vào giỏ', !!(bO5 && bCd && bNut5 && bTp) && bTp.y + bTp.height <= bO5.y + 1 && bO5.y + bO5.height <= bCd.y + 1 && bCd.y < bNut5.y
+          && await cd.first().evaluate((e) => !!(e.previousElementSibling && e.previousElementSibling.classList.contains('o-luu-y'))), J([bTp, bO5, bCd, bNut5]));
+        await t.waitForTimeout(150); if (luu) { await o(t).first().scrollIntoViewIfNeeded(); await t.screenshot({ path: path.join(luu, 'mon_chi_cong_dung_390.png') }); }
         await t.goto(PG.URL0 + '/mon/tau-hu-gung'); await t.locator('#detail .detail-name', { hasText: 'Tàu hũ' }).locator('visible=true').first().waitFor();
         k('M4 món khác có nhãn nhu cầu (Tàu hũ Gừng): có ô', (await o(t).count()) === 1);
         k('M4 không lỗi JS khi chuyển món', loi.length === 0, loi[0]);
