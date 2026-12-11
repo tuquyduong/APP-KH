@@ -1,0 +1,20 @@
+Bài thu_KHKHONGTHUOC.js (bài CŨ sửa theo KH-KHONG-THUOC-2) chạy trên code GỐC main 815dad3:
+
+cong_cu/thu_KHKHONGTHUOC.js (KHONG_TRINH_DUYET=1):
+  ✗ N5 Trang món: có hàng nhãn (nhu cầu HOẶC chip "Hợp:") → ô NGAY sau hàng nhãn, trước mô tả  — [4176,-1,4687,8544]
+  ✗ N5 Trang món: không hàng nhãn mà có "Công dụng:" → ô NGAY trước dòng Công dụng, trên nút thêm giỏ  — [-1,5318,8544]
+  ✗ N8 Trang món: dòng mô tả giữ dấu cách "{moTa ? <div" như cũ
+13 đạt · 3 hỏng
+
+cong_cu/thu_KHKHONGTHUOC.js có Chromium (NODE_PATH=$(npm root -g)) — các ca hỏng:
+  ✗ N5 Trang món: có hàng nhãn (nhu cầu HOẶC chip "Hợp:") → ô NGAY sau hàng nhãn, trước mô tả  — [4176,-1,4687,8544]
+  ✗ N5 Trang món: không hàng nhãn mà có "Công dụng:" → ô NGAY trước dòng Công dụng, trên nút thêm giỏ  — [-1,5318,8544]
+  ✗ N8 Trang món: dòng mô tả giữ dấu cách "{moTa ? <div" như cũ
+  ✗ M5 món chỉ có chip thể chất "Hợp:" (không nhãn nhu cầu): CÓ ô, ngay sau hàng nhãn (KH-KHONG-THUOC-2)
+  ✗ M5 món chỉ có dòng "Công dụng:" (không nhãn, không chip): CÓ đúng một ô, không hàng nhãn
+  ✗ M5 … ô là phần tử NGAY trước dòng "Công dụng:", dưới mô tả / Thành phần, trên nút Thêm vào giỏ  — [{"x":20,"y":560.390625,"width":350,"height":18.125},null,{"x":2
+60 đạt · 6 hỏng
+
+Sau khi vá: 16 đạt · 0 hỏng (KHONG_TRINH_DUYET=1); có Chromium 66 đạt · 0 hỏng.
+
+SỐ CA cong_cu/thu_KHKHONGTHUOC.js: 16
