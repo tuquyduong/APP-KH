@@ -8,3 +8,4 @@
 2. Thêm món cho đủ 100.000đ → voucher hết mờ, tự tích.
 3. Bấm Tiếp tục → Thanh toán: khối "Voucher chưa dùng được" (nếu còn) ghi lý do chữ xám.
 ## Cổng
+- Cổng `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 3b45ee7 HEAD viec/KH-VOUCHER-3` (HEAD a28eb4f): ✓ CỔNG CHẠY ĐẠT.
