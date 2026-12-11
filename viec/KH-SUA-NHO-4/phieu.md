@@ -12,9 +12,16 @@
 4. `cong_cu/thu_KHNHAC2.js`: 4 ca phần Chromium hỏng cả trên gốc vì trang `/trong` + bó `/ham.js` của bài thử không khai charset (chữ có dấu trong regex vỡ) — sửa bài thử
    (khai `charset=utf-8`), không đổi điều bài kiểm.
 ## Phạm vi
-src/voucherGio.js (`dsChuaDung`: cờ `xet` = POS xét không dùng được), src/monPos.js (`ghiCoNhanMenu`, `layCoNhanMenu`; bỏ đặt cờ trong `dungNhuCauTuMenu`; `monTheoNhan` lọc nhãn thiếu tên),
-src/dungMenu.js (đặt cờ lúc có dữ liệu), src/hopTin.js (nghe `storage`), src/luuMay.js (export `KHOA_CHU`), src/api.js (export `KHOA_TOKEN`).
-Bài mới cong_cu/thu_KHSUANHO4.js. Bài cũ đổi theo luật mới: cong_cu/thu_KHVOUCHER3.js (A3: lời dự phòng khi POS xét → `xet: true`). Bài cũ sửa: cong_cu/thu_KHNHAC2.js.
+- src/voucherGio.js — `dsChuaDung`: cờ `xet` = POS xét không dùng được
+- src/monPos.js — `ghiCoNhanMenu`, `layCoNhanMenu`; bỏ đặt cờ trong `dungNhuCauTuMenu`; `monTheoNhan` lọc nhãn thiếu tên
+- src/dungMenu.js — đặt cờ lúc có dữ liệu
+- src/hopTin.js — nghe `storage`
+- src/luuMay.js — export `KHOA_CHU`
+- src/api.js — export `KHOA_TOKEN`
+- cong_cu/thu_KHSUANHO4.js — bài mới
+- cong_cu/thu_KHVOUCHER3.js — bài cũ đổi theo luật mới
+- cong_cu/thu_KHNHAC2.js — bài cũ sửa (charset)
+- viec/KH-SUA-NHO-4/** — hồ sơ, ảnh
 KHÔNG đụng: src/noiDung/nd/keHoach.js, src/tiengNhac.js, src/nhacMay.js, src/iphone.js, TiengNhac.jsx, dungKeHoach.js, src/chinhSach.js.
 ## Nghiệm thu
 - A1 Thanh toán: POS xét voucher không dùng được, không `ly_do` → dòng XÁM (`vc-ly`, màu `--muted`), khoá `gio.vc.lyDo`, lời `voucher_loi` — như Giỏ; POS cũ → đỏ như Giỏ.
