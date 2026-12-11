@@ -123,11 +123,7 @@ const MA_SAN_SALE = [
 /** Tạo một POS giả mới (mỗi lần chạy / mỗi ca một bản — không dùng chung trạng thái). */
 function taoPos() {
   const P = {
-<<<<<<< HEAD
-    tinh: { dong: false, hetHang: '', loi500: false, cham: 0, hetPhien: false, tat404: false, thongBao: false, anhV43: false, v42: false, soDiaChi: false, hopTin: false, banBatBuoc: 0, cauDongY: null, sanSale: false }, // soDiaChi: v48 sổ địa chỉ (KH-SO-DIA-CHI) — bật thì /toi có dia_chi_ds + 3 cửa ghi
-=======
-    tinh: { dotCo: false, coAn: '', dong: false, hetHang: '', loi500: false, cham: 0, hetPhien: false, tat404: false, thongBao: false, anhV43: false, v42: false, soDiaChi: false, hopTin: false, banBatBuoc: 0, cauDongY: null }, // soDiaChi: v48 sổ địa chỉ (KH-SO-DIA-CHI) — bật thì /toi có dia_chi_ds + 3 cửa ghi
->>>>>>> 17e5f5b (KH-DOT-CO: v54 đợt giảm giá (giá gạch + −%, Ưu đãi nhiều nhất theo uu_dai — chủ quán 22:10 11.12, dòng giảm đợt, hoá đơn uu_dai_dot) + v55 cỡ ly (hàng cỡ Trang món, giỏ tách dòng theo cỡ, gửi co, CO_KHONG_BAN); POS giả cờ dotCo; bài thu_KHDOTCO)
+    tinh: { dotCo: false, coAn: '', dong: false, hetHang: '', loi500: false, cham: 0, hetPhien: false, tat404: false, thongBao: false, anhV43: false, v42: false, soDiaChi: false, hopTin: false, banBatBuoc: 0, cauDongY: null, sanSale: false }, // soDiaChi: v48 sổ địa chỉ (KH-SO-DIA-CHI) — bật thì /toi có dia_chi_ds + 3 cửa ghi
     tin: [], tinChung: [], cham: [], thietBi: [], // KH-THONG-BAO
     maSanSale: tr(MA_SAN_SALE), // KH-SAN-SALE (v53): trả khi tinh.sanSale = true
     menu: menuGoc(), luc: 0, goi: [], ngoaiHopDong: [], token: new Map(), vuaMa: new Set(), maGui: new Map(), baoPhi: new Map(), soDon: 0,
