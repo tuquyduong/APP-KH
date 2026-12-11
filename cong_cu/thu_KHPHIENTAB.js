@@ -224,14 +224,16 @@ async function trinhDuyet(pw) {
   });
 
   // ── C6: tab B bị đóng băng (bfcache / tab đông) LỠ sự kiện storage → hiện lại thì so lại kho ──
-  // Giả lập "lỡ sự kiện": chính trang B ghi kho thô (không qua App) — trình duyệt KHÔNG phát `storage` cho trang tự ghi, giống tab đông không nhận được sự kiện.
+  // Giả lập "lỡ sự kiện": ĐÓNG tab A (không còn tab nào khác tự nạp lại / ghi kh_chu rồi phát sự kiện tới B), rồi chính trang B ghi kho thô (không qua App) —
+  // trình duyệt KHÔNG phát `storage` cho trang tự ghi, giống tab đông không nhận được sự kiện. Chỉ một lệnh phát sự kiện hiện lại cứu được B.
+  const dongA = async (a, b) => { await a.close(); await b.waitForTimeout(400); await b.evaluate(() => { window.__tabB = 1; }); };
   await may('C6a lỡ storage — đăng xuất ở A, B hiện lại bằng pageshow', async (m) => {
     const { a, b } = await moHaiTab(m, '/taikhoan');
-    void a;
+    await dongA(a, b);
     await b.evaluate(() => { localStorage.removeItem('kh_token'); localStorage.removeItem('kh_chu'); localStorage.removeItem('kh_gio'); }); // như A Đăng xuất
     await b.waitForTimeout(600);
     const vanCu = (await url(b)) === '/taikhoan' && (await chuMan(b)).includes('Linh');
-    await b.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+    await b.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))).catch(() => {});
     k('C6a (đối chứng: B đã lỡ sự kiện, vẫn hiện Linh) → pageshow persisted → B thoát về Trang chủ, không còn Linh',
       vanCu && await doi(b, async () => (await url(b)) === '/trangchu' && !(await chuMan(b)).includes('Linh')), J({ vanCu, url: await url(b) }));
     const tu = b.goi.length;
@@ -241,12 +243,12 @@ async function trinhDuyet(pw) {
   });
   await may('C6b lỡ storage — khách khác ở A, B hiện lại bằng visibilitychange', async (m) => {
     const { a, b } = await moHaiTab(m, '/trangchu');
-    void a;
+    await dongA(a, b);
     const tk2 = m.pos.capToken(SDT2);
     await b.evaluate(({ tk2 }) => { localStorage.setItem('kh_token', tk2); localStorage.setItem('kh_chu', 'dau-vet-khach-khac'); }, { tk2 });
     await b.waitForTimeout(600);
     const vanCu = await b.evaluate(() => window.__tabB === 1);
-    await b.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await b.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))).catch(() => {}); // B nạp lại ngay trong lệnh này → bối cảnh cũ mất: bỏ qua lỗi
     k('C6b (đối chứng: B lỡ sự kiện, chưa nạp lại) → visibilitychange → B nạp lại thành Nam, không còn Linh',
       vanCu && await doi(b, async () => (await b.evaluate(() => window.__tabB)) === undefined && (await chuMan(b)).includes('Nam') && !(await chuMan(b)).includes('Linh'), 12000), J({ vanCu }));
   });
