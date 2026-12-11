@@ -15,7 +15,8 @@
   App.jsx đọc `?mo=&tin=` một lần, xoá khỏi địa chỉ, mở theo `mo`, `/cham` tu "day".
 
 ## Kiểm (11.12)
-- `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du`: 136 đạt · 0 hỏng (sau sửa C6 KHTOPPING1; lần chạy cuối ghi ở dưới).
+- `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du` ở 4e61599: 136 đạt · 0 hỏng (EXIT 0).
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . b5f3f22 HEAD viec/KH-THONG-BAO` ở 4e61599: **✓ CỔNG CHẠY ĐẠT** (một cảnh báo A16: thu_KHTHONGBAO dừng sớm trên gốc — tệp src/moTin.js chưa có).
 - Chromium (NODE_PATH=$(npm root -g)): thu_KHTHONGBAO 74 đạt · 0 hỏng · thu_KHTBWEB 135 · thu_KHTBIOS 49 · thu_KHMAYCHUNG 15 · thu_KHUI4 142 · thu_KHADMIN2 75 ·
   thu_KHSUATONG1 51 · thu_KHSUATONG3 31 · thu_KHTONG1 56 · thu_KHCHANTRANG2 19 · thu_KHTOPPING1 158 · thu_KHQUA1 185 · thu_KHDOI1 20 · thu_KHLINK1 97 · thu_KHIOSWEB1 165 ·
   thu_KHIOSWEB2 337 · thu_KHSUA1 27 · thu_KHKHOP1 90 — tất cả 0 hỏng.
@@ -41,3 +42,5 @@
 - `ct:<mã>` mở Ưu đãi nhưng CHƯA cuộn tới / làm nổi thẻ chương trình, chưa báo "Chương trình đã kết thúc" (thư 08.12e) — việc sau nếu chủ quán cần.
 - Thẻ mời bật thông báo ở Theo dõi đơn chỉ cho "Đơn hàng" (như KH-TB-WEB); máy chỉ bật "Ưu đãi" (đã có quyền) thì thẻ mời không hiện nữa (đã chọn trên máy).
 - Bước 3–4 (CHƯA làm): `ma:<MÃ>` hiện coi là `mo` lạ → Trang chủ; `GET /ma-san-sale` chưa gọi; Giờ vàng tự gửi chỉ cần POS (App đã mở `gio_vang`).
+
+HEAD ĐÃ KIỂM: 4e61599
