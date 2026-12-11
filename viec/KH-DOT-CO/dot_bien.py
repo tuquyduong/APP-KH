@@ -12,6 +12,9 @@ GI = 'src/gio.js'
 GH = 'src/giaHang.js'
 MP = 'src/monPos.js'
 GP = 'src/pages/GioHang.jsx'
+MO = 'src/components/MonO.jsx'
+TM = 'src/pages/TrangMon.jsx'
+TT = 'src/pages/ThanhToan.jsx'
 
 DOT_BIEN = [
     ('VS-BO-GUI-CO', DD, ", ...(chu(d.co) ? { co: d.co } : {}) };", " };", False),
@@ -21,10 +24,18 @@ DOT_BIEN = [
     ('BV-CO-HET', GI, "const coHet = !!mon && !coConBan(mon, sachCo(dong.co));", "const coHet = false;", False),
     ('VS-DOT-KHONG-DAU', DD, "return [...ds.filter((g) => g.loai === 'dot'), ...ds.filter((g) => g.loai !== 'dot')];", "return ds;", False),
     ('VS-UU-DAI-HANG-CHUNG', GH, "  if (hop(dong)) return { gia: dong.gia, pt: dong.pt };\n", "", False),
-    ('VS-GIA-CO-THUONG', GH, "  if (co && co !== CO_THUONG) { const c = timCo(mon, co); return c ? giaChoKhach(c, hangToi) : null; }\n", "", False),
-    ('VS-DAT-LAI-DOI-CO', DD, "if (mon && coConBan(mon, co) && Number.isInteger", "if (mon && Number.isInteger", False),
+    ('VS-GIA-CO-THUONG', GH, "  if (co && co !== CO_THUONG) {\n    const c = timCo(mon, co);", "  if (false) {\n    const c = timCo(mon, co);", False),
+    ('VS-DAT-LAI-DOC-CO', DD, "...(topping.length ? { topping } : {}) });\n    else if", "...(topping.length ? { topping } : {}), ...(m.co ? { co: m.co } : {}) });\n    else if", False),
+    ('VS-CO-GV-GIA-SAI', GH, "if (!c || laGioVangMon(mon, dangGv)) return null;", "if (!c) return null;", False),
+    ('VS-CO-DOT-VANG-LAI-GIA-GOC', GH, "return dong && laSo(dong.gia) ? dong.gia : null;", "return dong && laSo(dong.gia) ? dong.gia : c.gia;", False),
+    ('VS-BO-TOPPING-KHONG-CON-MAT-CO', GI, "return gopDong(g, dong(d.ma, d.so_luong, d.ghi_chu, con, d.co));", "return gopDong(g, dong(d.ma, d.so_luong, d.ghi_chu, con));", False),
     ('VS-TOPPING-KHONG-DOT', GH, "return t.dot && laSo(t.gia_dot) ? t.gia_dot : t.gia;", "return t.gia;", False),
     ('BV-TAI-LAI-MENU-CO', GP, "  useEffect(() => { if (loiMa === 'CO_KHONG_BAN') taiLaiMenu(); }, [loiMa]);", "", True),
+    ('VS-GV-BO-HANG-THE', MO, "const uu = uuDaiChoKhach(mon, hangToi);", "const uu = uuDaiChoKhach(mon, dangGv ? null : hangToi);", True),
+    ('VS-GV-BO-HANG-TRANG-MON', TM, "const uuKhach = uuDaiChoKhach(mon, hangToi);", "const uuKhach = uuDaiChoKhach(mon, dangGv ? null : hangToi);", True),
+    ('VS-GV-NHAN-ANH', TM, "{uu && !laGioVangMon(mon) ? <span", "{uu ? <span", True),
+    ('VS-CHON-LAI-XOA-DONG', GP, "if (m) chonMon(m); };", "xoaMon(i); if (m) chonMon(m); };", True),
+    ('BV-TT-CO-KHONG-BAN', TT, "    if (e.code === 'CO_KHONG_BAN') { datMonLoi(true); datThongBao(e.message); taiLaiMenu(); return; }", "", True),
     ('BV-TEN-CO-GIO', GP, "{mon ? tenTheoCo(mon, dong.co) : coMenu ?", "{mon ? mon.ten : coMenu ?", True),
 ]
 

@@ -239,12 +239,12 @@ async function trinhDuyet(pw) {
     k('A2 Trang món có đợt (Thường): 25.200đ + 35.000đ gạch + nhãn -28%; nút Thêm vào giỏ 25.200đ', /25\.200/.test(g0.now) && /35\.000/.test(g0.old) && g0.tag === '-28%' && /25\.200/.test(g0.nut), J(g0));
     const tp = await t.locator('#detail .tcard', { hasText: 'Trân châu' }).first().textContent();
     k('A2 topping trong đợt: Trân châu giá hạng Vàng sau đợt 3.600đ', /3\.600/.test(tp), tp);
-    await t.locator('#detail .size-row').scrollIntoViewIfNeeded(); await anh(t, `trang_mon_co_thuong_${rong}.png`);
+    await t.locator('#detail .size-row').evaluate((e) => e.scrollIntoView({ block: 'center' })); await anh(t, `trang_mon_co_thuong_${rong}.png`);
     await t.locator('#detail .size-opt', { hasText: 'Lớn' }).click(); await t.waitForTimeout(200);
     const g1 = await giaTren(), c1 = await oCo();
     k('B1 chọn Lớn: ô Lớn sáng; nút Thêm vào giỏ theo giá Lớn 32.400đ; hết nhãn −% / giá gạch của cỡ Thường', c1[1].on && !c1[0].on && /32\.400/.test(g1.nut) && !g1.old && !g1.tag, J([g1, c1]));
     k(`B1 [${rong}] không tràn ngang`, !(await tranNgang(t)));
-    await t.locator('#detail .size-row').scrollIntoViewIfNeeded(); await anh(t, `trang_mon_co_lon_${rong}.png`);
+    await t.locator('#detail .size-row').evaluate((e) => e.scrollIntoView({ block: 'center' })); await anh(t, `trang_mon_co_lon_${rong}.png`);
     await t.locator('#detail .detail-addcart').click(); await t.waitForTimeout(400);
     await t.goto(URL0 + '/mon/tra-luc-bao'); await t.locator('#detail .size-row').waitFor();
     await t.locator('#detail .detail-addcart').click(); await t.waitForTimeout(400);
@@ -263,7 +263,7 @@ async function trinhDuyet(pw) {
     await t.locator('#cart .checkout-btn').click(); await t.locator('#checkout .nut-dat').waitFor(); await t.waitForTimeout(1500);
     const giamTt = await t.locator('#checkout .bang-tien .summary-row.discount').allInnerTexts();
     k('A4 Thanh toán: dòng "Ưu đãi Khai trương" đứng đầu các dòng giảm', /^Ưu đãi Khai trương/.test(giamTt[0] || ''), J(giamTt));
-    await t.locator('#checkout .bang-tien').scrollIntoViewIfNeeded(); await anh(t, `thanh_toan_uu_dai_dot_${rong}.png`);
+    await t.locator('#checkout .bang-tien').evaluate((e) => e.scrollIntoView({ block: 'center' })); await anh(t, `thanh_toan_uu_dai_dot_${rong}.png`);
     await t.locator('#checkout .nut-dat').click(); await t.waitForURL(/\/don\//, { timeout: 8000 }); await t.waitForTimeout(500);
     const donThan = thanCuoi(pos, '/don');
     const ghi = await t.evaluate(() => JSON.parse(localStorage.getItem('kh_don_gui') || 'null'));
@@ -335,7 +335,7 @@ async function trinhDuyet(pw) {
     await t.locator('#detail .size-opt', { hasText: 'Lớn' }).click(); await t.waitForTimeout(200);
     const nut = await t.locator('#detail .detail-addcart').textContent();
     k('G2 chọn Lớn: nút Thêm vào giỏ KHÔNG có số; không hàng giá / bậc giá sai', !/\d/.test(nut) && (await t.locator('#detail .detail-price-row, #detail .ladd').count()) === 0, nut);
-    await t.locator('#detail .size-row').scrollIntoViewIfNeeded(); await anh(t, 'trang_mon_gio_vang_lon_390.png');
+    await t.locator('#detail .size-row').evaluate((e) => e.scrollIntoView({ block: 'center' })); await anh(t, 'trang_mon_gio_vang_lon_390.png');
     await t.locator('#detail .detail-addcart').click(); await t.waitForTimeout(400);
     await t.goto(URL0 + '/giohang'); await t.locator('#cart .cart-item').first().waitFor(); await t.waitForTimeout(800);
     const dong = await t.locator('#cart .cart-item').first().evaluate((e) => ({ ten: e.querySelector('.cart-name').textContent, gia: !!e.querySelector('.cart-price') }));
