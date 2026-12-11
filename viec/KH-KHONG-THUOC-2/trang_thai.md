@@ -19,3 +19,8 @@
 1. Món chỉ có chip "Hợp: …" → ô vàng ⓘ ngay dưới chip.
 2. Món chỉ có "Công dụng:" → ô ngay trên dòng "Công dụng:".
 3. Món không có nhãn / chip / công dụng → không ô.
+
+## Cổng (mốc 815dad3)
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 815dad3 HEAD viec/KH-KHONG-THUOC-2` (head 331b3a0): ✓ CỔNG CHẠY ĐẠT.
+
+HEAD ĐÃ KIỂM: 331b3a0
