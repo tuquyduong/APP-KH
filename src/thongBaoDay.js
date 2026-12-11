@@ -4,6 +4,9 @@
 // Trong khung App iPhone (KH-TB-IOS): cùng luật, cùng bản lưu, nhưng đi đường APNs — hàm 9 của cầu nối cho mã máy → POST /thiet-bi { loai: 'apns' }. Khung cũ (v1) → ẩn như quán chưa bật.
 // Mã APNs KHÔNG lưu trên máy: cần lại thì hỏi khung (register khi quyền đã có không hiện hộp gì).
 // Trên máy chỉ lưu { id, bat, lan, luc } ở khoá kh_thong_bao (luật xoá ở luuMay.js) — endpoint / keys chỉ trình duyệt giữ. Hàm nhận `w` (cửa sổ) để bài thử tiêm trình duyệt giả.
+// Máy dùng chung (KH-MAY-CHUNG, chủ quán 11.12 chọn A): App iPhone nhớ cờ kh_may_tung_bat = '1' (KHÔNG trong luuMay — sống qua đổi khách; không số, không mã) →
+// khách KHÁC đăng nhập thì POST máy với cho_phep false: POS chuyển máy sang khách mới (hợp đồng v38), khách trước thôi nhận tin trên máy này (như web làm với subscription).
+// Khách chưa đồng ý Chính sách → máy gửi cho_phep false (giữ lựa chọn trên máy); "Để sau" ở màn Đồng ý → DELETE máy (goKhiDeSau).
 import { layKhoaWeb, dangKyThietBi, xoaThietBi, dangCheDoSua } from './api.js';
 import { trongAppIphone, khungV2, quyenThongBaoMay, dangKyThongBao } from './iphone.js';
 import { KHOA_THONG_BAO } from './luuMay.js';
@@ -17,6 +20,9 @@ const KHOA_DANG = /^[A-Za-z0-9_-]{80,100}$/;
 const KHOA_IOS = 'apns'; // layKhoa trong khung v2: "quán bật" (POS đã cài khoá APNs — v38), không có khoá web
 const TEN_MAY_IOS = 'App iPhone';
 const QUYEN_IOS = { cho_phep: 'granted', tu_choi: 'denied' };
+export const KHOA_MAY_TUNG_BAT = 'kh_may_tung_bat';
+const tungBat = () => { try { return localStorage.getItem(KHOA_MAY_TUNG_BAT) === '1'; } catch { return false; } };
+const ghiTungBat = () => { try { localStorage.setItem(KHOA_MAY_TUNG_BAT, '1'); } catch { /* kho chặn: chỉ không nhớ */ } };
 let quyenIos = 'default'; // quyền thông báo của App iPhone, đọc lại ở layKhoa / batNhan (hỏi khung là bất đồng bộ)
 const ghiQuyenIos = (r) => { if (r && !r.loi) quyenIos = QUYEN_IOS[r.quyen] || 'default'; return quyenIos; };
 /** App iPhone: đọc LẠI quyền thông báo từ khung (khách có thể vừa đổi trong Cài đặt) → 'default' | 'granted' | 'denied'. Ngoài khung: quyền trình duyệt. */
@@ -109,17 +115,19 @@ async function laySub(w) {
 function guiChuTin(w) {
   Promise.resolve(w.navigator.serviceWorker.ready).then((dk) => dk && dk.active && dk.active.postMessage({ loai: 'chuTin', tieuDe: nd('tb.sw.tieuDe'), noiDung: nd('tb.sw.noiDung') })).catch(() => {});
 }
-// POST /thiet-bi — CHỈ các trường của hợp đồng v38. Nhớ id POS trả (để DELETE khi Đăng xuất).
-async function gui(sub, bat, w) {
+// POST /thiet-bi — CHỈ các trường của hợp đồng v38. Nhớ id POS trả (để DELETE khi Đăng xuất). `bat` = gửi POS; `luuBat` = lựa chọn của khách giữ trên máy
+// (khác `bat` khi khách chưa đồng ý Chính sách: POS nhận false, máy vẫn nhớ khách đã chọn bật → đồng ý xong gửi lại true).
+async function gui(sub, bat, w, luuBat = bat) {
   const tm = tenMay(w.navigator.userAgent);
   const r = await dangKyThietBi({ loai: 'webpush', subscription: sub.toJSON(), ...(tm ? { ten_may: tm } : {}), cho_phep: { don_san_sang: bat } });
-  ghiLuu({ bat, ...(r && Number.isInteger(r.id) ? { id: r.id } : {}) });
+  ghiLuu({ bat: luuBat, ...(r && Number.isInteger(r.id) ? { id: r.id } : {}) });
   guiChuTin(w);
 }
-// App iPhone: POST /thiet-bi { loai: 'apns', token } — token hex nguyên như khung trả (POS tự đổi chữ thường).
-async function guiIos(token, bat) {
+// App iPhone: POST /thiet-bi { loai: 'apns', token } — token hex nguyên như khung trả (POS tự đổi chữ thường). Bật thành công → cờ máy từng bật.
+async function guiIos(token, bat, luuBat = bat) {
   const r = await dangKyThietBi({ loai: 'apns', token, ten_may: TEN_MAY_IOS, cho_phep: { don_san_sang: bat } });
-  ghiLuu({ bat, ...(r && Number.isInteger(r.id) ? { id: r.id } : {}) });
+  ghiLuu({ bat: luuBat, ...(r && Number.isInteger(r.id) ? { id: r.id } : {}) });
+  if (bat) ghiTungBat();
 }
 /** Mã máy khi quyền ĐÃ có (không hiện hộp) — '' khi không lấy được. */
 async function maIosKhongHoi() {
@@ -186,24 +194,34 @@ export async function tatNhan(w = globalThis) {
  * Mỗi lần mở App (đã đăng nhập + đã biết khách): có subscription và quyền còn → POST lại (trình duyệt có thể đổi endpoint), không hỏi gì.
  * Máy không có bản ghi của khách đang đăng nhập (khách KHÁC vừa đăng nhập — luuMay đã xoá) → gửi cho_phep false: POS chuyển máy sang khách này,
  * khách trước thôi nhận tin trên máy này, và không tự bật tin cho người chưa chọn.
+ * `daDongY` false (khách chưa đồng ý Chính sách) → POS nhận cho_phep false, máy giữ lựa chọn; App gọi lại khi khách đồng ý (App.jsx).
  */
-export async function guiLaiKhiMo(w = globalThis) {
+export async function guiLaiKhiMo(w = globalThis, daDongY = true) {
   if (trongAppIphone()) {
-    // App iPhone: chỉ máy khách đã từng bật (có bản ghi) — quyền thông báo của iPhone dùng chung với nhắc việc, có quyền chưa chắc khách đã chọn nhận tin
+    // App iPhone: máy khách đã từng bật (có bản ghi), hoặc máy TỪNG bật cho người khác (cờ — KH-MAY-CHUNG): quyền thông báo của iPhone dùng chung với nhắc việc,
+    // có quyền chưa chắc khách đã chọn nhận tin → máy chưa từng bật thì không đụng
     const l = docLuu();
-    if (l.id === null && !l.bat) return;
-    try { const token = await maIosKhongHoi(); if (token) await guiIos(token, l.bat); } catch (e) { theoLoi(e); }
+    if (l.id === null && !l.bat && !tungBat()) return;
+    try { const token = await maIosKhongHoi(); if (token) await guiIos(token, l.bat && daDongY, l.bat); } catch (e) { theoLoi(e); }
     return;
   }
   if (quyenThongBao(w) !== 'granted') return;
   try {
     const sub = await laySub(w);
     const l = docLuu();
-    if (sub) await gui(sub, l.bat, w);
+    if (sub) await gui(sub, l.bat && daDongY, w, l.bat);
     else if (l.id !== null || l.bat) ghiLuu({ id: null, bat: false });
   } catch (e) {
     theoLoi(e);
   }
+}
+
+/** "Để sau" ở màn Đồng ý (KH-MAY-CHUNG): DELETE máy (gọi TRƯỚC khi App bỏ token) — máy thôi nhận tin; GIỮ lựa chọn bật trên máy (bỏ id) → đồng ý lại thì guiLaiKhiMo đăng ký lại. */
+export function goKhiDeSau() {
+  const { id } = docLuu();
+  if (id === null) return;
+  xoaThietBi(id).catch(() => {});
+  ghiLuu({ id: null });
 }
 
 /** "Đăng xuất": DELETE máy (gọi TRƯỚC khi App xoá token — lời gọi bắt đầu ngay, còn token) + gỡ đăng ký đẩy. Lỗi bỏ qua. */

@@ -21,7 +21,7 @@ import { khoGioHoatDong } from './gioHoatDong.js';
 import { dungKho } from './kho.js';
 import { canDangNhap, dichSauDangNhap, ghiSdtMay, xoaSdtMay, laDuongMoi, docMaLinkMoi, datMaGioiThieu, xoaMaGioiThieu, docGioiThieu } from './luongDangNhap.js';
 import { canHoiDongY } from './chinhSach.js';
-import { guiLaiKhiMo, huyKhiDangXuat } from './thongBaoDay.js';
+import { guiLaiKhiMo, huyKhiDangXuat, goKhiDeSau } from './thongBaoDay.js';
 import { docGio, ghiGio, themMon, demMon, boDongDaGui, dongTheTuDuongDan, dongNapTuDuongDan, dongQuaTuDuongDan } from './gio.js';
 import { chuanHoaMaQua } from './viTien.js';
 import { banGhiCuaDon, docGuiDo, ghiGuiDo, maDonDaTra, moTheoDoi, monDatLai, thamTaoMaMoi } from './datDon.js';
@@ -40,7 +40,7 @@ import { henMoGiao } from './components/KhoiGiao.jsx';
 import TheoDoiDon from './pages/TheoDoiDon.jsx';
 import ThanhTab from './components/ThanhTab.jsx';
 import ThanhTrenRong from './components/ThanhTrenRong.jsx'; // màn rộng ≥ 1024 px (KH-UI-4)
-import { ChanTrang } from './components/PhapLy.jsx'; // chân trang web theo Luật TMĐT (KH-PHAP-LY-1): mọi trang, mọi cỡ màn, trừ trong App iPhone
+import { ChanTrang } from './components/PhapLy.jsx'; // chân trang web theo Luật TMĐT (KH-PHAP-LY-1): CHỈ Trang chủ (chủ quán 11.12, KH-CHAN-TRANG-2), mọi cỡ màn, trừ trong App iPhone
 import VeTuQuyDuong from './pages/VeTuQuyDuong.jsx'; // KH-PHAP-LY-1: trang "Về Tứ Quý Đường & chính sách" (4 nhóm như chân trang)
 import ManDau from './components/ManDau.jsx';
 import DangNhap from './pages/DangNhap.jsx';
@@ -220,7 +220,9 @@ export default function App() {
   // Mỗi lần có phiên (mở app khi còn token, hoặc vừa đăng nhập): hiện ngay bản tóm tắt của đúng khách, tải trước CẢ BỐN cửa khách cùng lúc (KH-NHANH-1 B);
   // /toi về → biết khách là ai → khác khách trước thì xoá dữ liệu trên máy (luuMay.js), rồi nạp bản lưu. `cuaToi.lay()` dùng chung lệnh vừa gửi (không gọi trùng).
   // Thông báo đơn sẵn sàng (KH-TB-WEB): đã biết khách → máy đã đăng ký đẩy thì gửi lại POST /thiet-bi MỘT lần mỗi phiên (thongBaoDay.js — không hỏi gì).
-  useEffect(() => { if (dangNhap && daBiet) guiLaiKhiMo(); }, [dangNhap, daBiet]);
+  // Khách chưa đồng ý Chính sách → POS nhận cho_phep false; đồng ý xong (chuaDongY đổi) gửi lại theo lựa chọn trên máy (KH-MAY-CHUNG, chủ quán 11.12).
+  const chuaDongY = canHoiDongY(khachToi);
+  useEffect(() => { if (dangNhap && daBiet) guiLaiKhiMo(globalThis, !chuaDongY); }, [dangNhap, daBiet, chuaDongY]);
 
   useLayoutEffect(() => {
     if (!dangNhap) return undefined;
@@ -269,7 +271,7 @@ export default function App() {
   const luiVe = () => lui(r.cha);
   const moChinhSach = () => di(taoDuongDan('chinhsach'));
   const xoaXongTK = () => { dangXuat(); xoaSdtMay(); datDaXoa(true); }; // như "Đăng xuất" + quên số máy nhớ (KH-IOS-WEB-2 B6)
-  const deSauDongY = () => { xoaToken(); donPhien(); thay(taoDuongDan('menu')); }; // "Để sau" (chủ quán 05.12): thoát phiên NHƯ HẾT PHIÊN — GIỮ dữ liệu trên máy (Kế hoạch, trắc nghiệm, giỏ) + số máy nhớ → xem Menu như khách
+  const deSauDongY = () => { goKhiDeSau() /* máy thôi nhận tin — gọi TRƯỚC khi bỏ token (KH-MAY-CHUNG) */; xoaToken(); donPhien(); thay(taoDuongDan('menu')); }; // "Để sau" (chủ quán 05.12): thoát phiên NHƯ HẾT PHIÊN — GIỮ dữ liệu trên máy (Kế hoạch, trắc nghiệm, giỏ) + số máy nhớ → xem Menu như khách
 
   // ── Khung App iPhone (KH-IOS-WEB-1; hợp đồng thiet_ke/HOP_DONG_CAU_NOI_IOS.md) — ngoài khung (Safari, Zalo, máy tính) mọi dòng dưới đây không làm gì ──
   // Mở từ liên kết (Universal Link, lối tắt biểu tượng) hoặc chạm nhắc việc: `?ngay=` → Kế hoạch mở bảng việc của ngày đó; `?ma=` (QR hoá đơn) → Ưu đãi nhận điểm, mã xoá khỏi địa chỉ (§7).
@@ -399,7 +401,7 @@ export default function App() {
         {trang === 'caiapp' && <CaiApp vao={() => di(taoDuongDan('trangchu'))} />}
         {trang === 'tai' && <TaiApp ma={maCho} thay={thay} vaoDiem={() => di(taoDuongDan('uudai'))} vaoApp={() => di(taoDuongDan('trangchu'))} />}
         {(trang === 'khongthay' || r.giuCho) && <KhongTimThay chon={() => vaoTab('trangchu')} />}
-        {!trongAppIphone() && <ChanTrang mo={(t) => di(taoDuongDan(t))} />}
+        {!trongAppIphone() && trang === 'trangchu' && <ChanTrang mo={(t) => di(taoDuongDan(t))} />}
       </div>
       <ThanhTab tab={r.tab || tabCuoi.current} chon={chonTab} soMon={demMon(gio)} />
       <VongCho />

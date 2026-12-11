@@ -1,4 +1,4 @@
-// Danh mục nội dung — THÔNG TIN BẮT BUỘC THEO LUẬT TMĐT 2025 + NĐ 248/2026 (KH-PHAP-LY-1, thư POS 10.12): chân trang web 3 tầng (mọi trang, mọi cỡ màn — trừ trong App iPhone),
+// Danh mục nội dung — THÔNG TIN BẮT BUỘC THEO LUẬT TMĐT 2025 + NĐ 248/2026 (KH-PHAP-LY-1, thư POS 10.12): chân trang web 3 tầng (CHỈ Trang chủ — chủ quán 11.12, KH-CHAN-TRANG-2; mọi cỡ màn — trừ trong App iPhone),
 // trang "Về Tứ Quý Đường & chính sách" (Tài khoản). Không có dòng đồng ý ở Thanh toán (chủ quán 10.12 14:44 — đồng ý một lần lúc đăng ký / màn hỏi khách cũ). Thông tin hộ kinh doanh / liên hệ / giờ lấy từ POS (khoá 🔒); ở đây chỉ CHỮ quanh chúng.
 // Khuôn mục và luật: src/noiDung/nd.js (CLAUDE.md §11).
 const CT = 'Chân trang', VE = 'Về Tứ Quý Đường & chính sách';
@@ -7,7 +7,7 @@ const khoa = (man) => (k, ten, chiDuong) => ({ khoa: k, man, ten, khoaBoi: 'pos'
 const c = chu(CT), v = chu(VE), kc = khoa(CT);
 
 export const PHAP_LY = [
-  // ── Chân trang (mọi trang web) ──
+  // ── Chân trang (chỉ Trang chủ web — KH-CHAN-TRANG-2) ──
   { khoa: 'hien.ct', man: CT, ten: 'Hiện khối: chân trang web (luật TMĐT bắt buộc có thông tin người bán — chỉ tắt khi thật cần)', loai: 'battat', macDinh: true },
   c('ct.moTa', 'Tầng trên: câu dưới tên quán (chủ quán 10.12: chỉ khẩu hiệu)', '{khauHieu}', { bien: ['khauHieu'] }),
   c('ct.appStore', 'Tầng trên: nút tải App (hiện khi có link App Store ở mục Cài App)', 'Tải App trên App Store'),

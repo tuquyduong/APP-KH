@@ -1,5 +1,5 @@
 // Thông tin bắt buộc theo Luật TMĐT 2025 + NĐ 248/2026 (KH-PHAP-LY-1, thư POS 10.12): BỐN nhóm dùng chung — Hộ kinh doanh · Liên hệ · Chính sách · Hỗ trợ khách hàng —
-// cho chân trang web (`ChanTrang`, mọi trang, mọi cỡ màn; không hiện trong App iPhone) và trang "Về Tứ Quý Đường & chính sách" (pages/VeTuQuyDuong.jsx).
+// cho chân trang web (`ChanTrang`, CHỈ Trang chủ — NĐ 52/2013 công bố trên trang chủ, chủ quán 11.12; mọi cỡ màn; không hiện trong App iPhone) và trang "Về Tứ Quý Đường & chính sách" (pages/VeTuQuyDuong.jsx).
 // Số liệu (hộ kinh doanh, điện thoại, email, Zalo, địa chỉ, link bản đồ, giờ) lấy từ POS (`/quan`, `/gio-hoat-dong`) — trường nào trống thì ẨN dòng đó, không hiện "……".
 import { useState } from 'react';
 import { HKD, LIEN_HE, dungQuan, linkBct } from '../noiDung/lienHe.js';

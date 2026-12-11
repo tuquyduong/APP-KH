@@ -4,14 +4,14 @@
 import { boDau } from '../menuLoc.js';
 
 /** Nhóm hiện ở MỌI màn (thanh tab, thương hiệu, màn mở, tên tab, lời báo lỗi, lời chào…; 'Báo lỗi từ quầy' — KH-CHU-MA-1: câu lỗi đi qua mọi màn) — xếp CUỐI danh sách. */
-export const NHOM_MOI_MAN = ['Chân trang', 'Màn rộng', 'Báo lỗi từ quầy', 'Khung chung']; // 'Màn rộng' (KH-UI-4): thanh trên ≥ 1024 px · 'Chân trang' (KH-PHAP-LY-1): mọi trang web
+export const NHOM_MOI_MAN = ['Màn rộng', 'Báo lỗi từ quầy', 'Khung chung']; // 'Màn rộng' (KH-UI-4): thanh trên ≥ 1024 px · 'Chân trang' chỉ ở Trang chủ (KH-CHAN-TRANG-2, chủ quán 11.12)
 
 const KE_HOACH = ['Kế hoạch', 'Kế hoạch › Việc của ngày', 'Kế hoạch › Lặp lại, nhắc, hạn', 'Kế hoạch › Tiếng nhắc', 'Kế hoạch › Việc quá hạn', 'Kế hoạch › Ngày cần nhớ', 'Kế hoạch › Ngày lễ và tiết khí'];
 const THE = ['Thẻ hội viên (khối thẻ dùng chung)'];
 
 /** Tên tuyến (`trang` của DS_MAN) → các nhóm danh mục màn đó dùng. */
 export const NHOM_THEO_TRANG = {
-  trangchu: ['Trang chủ', 'Về Tứ Quý Đường & chính sách', 'Gợi ý món', 'Kế hoạch › Ngày lễ và tiết khí', 'Cài App', 'Bảng Quà chào mừng'],
+  trangchu: ['Trang chủ', 'Về Tứ Quý Đường & chính sách', 'Gợi ý món', 'Kế hoạch › Ngày lễ và tiết khí', 'Cài App', 'Bảng Quà chào mừng', 'Chân trang'], // Chân trang web chỉ ở Trang chủ (KH-CHAN-TRANG-2)
   menu: ['Menu', 'Trang chủ', 'Ví của tôi', 'Bảng chọn gói nạp'],
   mon: ['Trang món', 'Menu', 'Trang chủ'],
   giohang: ['Giỏ hàng', 'Thanh toán', 'Ưu đãi', 'Quà chào mừng ở đơn'],

@@ -1,0 +1,6 @@
+thu_KHMAYCHUNG.js trên main 30f036a: 2 đạt · 9 hỏng
+thu_KHMAYCHUNG.js trên nhánh: 11 đạt · 0 hỏng
+SỐ CA thu_KHMAYCHUNG: 11
+SỐ CA thu_KHTBWEB: 54
+SỐ CA thu_KHTBIOS: 49
+SỐ CA thu_KHIOSWEB2: 49

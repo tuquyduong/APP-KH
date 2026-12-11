@@ -288,8 +288,8 @@ const luuTb = () => { try { return JSON.parse(khoMay.get('kh_thong_bao')); } cat
   // ── nối dây ──
   const app = doc('src/App.jsx'), tk = doc('src/pages/TaiKhoan.jsx'), td = doc('src/pages/TheoDoiDon.jsx'), kk = doc('src/pages/KiemKhop.jsx');
   k('A3 App.jsx: dangXuat gọi huyKhiDangXuat() TRƯỚC xoaToken() (DELETE còn token)', /const dangXuat = \(\) => \{ huyKhiDangXuat\(\); xoaToken\(\);/.test(app));
-  k('A3 App.jsx: đã đăng nhập + biết khách (daBiet) → guiLaiKhiMo() một lần mỗi phiên', /useEffect\(\(\) => \{ if \(dangNhap && daBiet\) guiLaiKhiMo\(\); \}, \[dangNhap, daBiet\]\);/.test(app));
-  k('K5 App.jsx: "Để sau" ở màn đồng ý chính sách (thoát như hết phiên) KHÔNG gỡ máy', /const deSauDongY = \(\) => \{ xoaToken\(\);/.test(app));
+  k('A3 App.jsx: đã đăng nhập + biết khách (daBiet) → guiLaiKhiMo() một lần mỗi phiên (+ lần nữa khi khách vừa đồng ý Chính sách — KH-MAY-CHUNG)', /useEffect\(\(\) => \{ if \(dangNhap && daBiet\) guiLaiKhiMo\(globalThis, !chuaDongY\); \}, \[dangNhap, daBiet, chuaDongY\]\);/.test(app));
+  k('K5 App.jsx: "Để sau" ở màn đồng ý chính sách — thay luật cũ theo chủ quán 11.12 (KH-MAY-CHUNG): gỡ máy nhận tin (goKhiDeSau) rồi thoát như hết phiên, KHÔNG huyKhiDangXuat (giữ đăng ký đẩy + dữ liệu)', /const deSauDongY = \(\) => \{ goKhiDeSau\(\)[^;]*; xoaToken\(\);/.test(app) && !/const deSauDongY = [^\n]*huyKhiDangXuat/.test(app));
   k('A2 TaiKhoan.jsx: dòng <DongThongBao /> ngay sau <DongCaiApp /> (nhóm Cài đặt)', /<DongCaiApp \/>\s*<DongThongBao \/>/.test(tk) && /import \{[^}]*DongThongBao[^}]*\} from '\.\.\/components\/ThongBaoDon\.jsx'/.test(tk));
   k('A8 TheoDoiDon.jsx: thẻ mời CHỈ ở đơn nhận tại quán đã trả (da_tra → câu dài, dang_lam → câu ngắn), không đơn giao / đơn một dòng / đơn quầy (donApp — KH-SUA-TONG-1 T-TB)',
     /\{\(tt === 'da_tra' \|\| tt === 'dang_lam'\) && !motDong && !giao && donApp && <TheMoiThongBao cau=\{tt === 'da_tra' \? 'datXong' : 'dangLam'\} \/>\}/.test(td));

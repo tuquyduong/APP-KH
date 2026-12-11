@@ -3,6 +3,14 @@
 <!-- Chat App KH ghi theo lời chủ quán. Nguồn sự thật cho mọi chat App KH và máy App KH: quyết định ở đây THẮNG ghi chú cũ trong phiếu / đặc tả.
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
+## 11.12.2026
+- **09:00 — Máy iPhone dùng chung: chọn A** (KH-MAY-CHUNG; câu hỏi 1 KH-TB-IOS): khách KHÁC đăng nhập trên máy từng bật thông báo → App chuyển máy sang khách đó ở trạng thái TẮT
+  (cờ `kh_may_tung_bat` trên máy, không chứa số / mã; POS chuyển máy theo hợp đồng v38). Chính khách cũ đăng nhập lại → giữ nguyên, không phải bật lại. "Để sau" ở màn Đồng ý →
+  máy thôi nhận tin (DELETE máy), đồng ý lại thì tự đăng ký lại. Khách chưa đồng ý Chính sách → máy không nhận tin. "Bật một lần là nhớ" vẫn như cũ. Chính sách mục 2.6 thêm một câu
+  (POS soạn, chủ quán duyệt cùng Điều kiện GD chung). Thư `trao_doi/YEU_CAU_APPKH_GUI_POS_11122026.md`, `YEU_CAU_APPKH_GUI_IOS_11122026.md`.
+- **09:00 — Chân trang web: chọn A** (KH-CHAN-TRANG-2; thay "mọi trang" của KH-PHAP-LY-1 10.12): khối thông tin hộ kinh doanh ĐẦY ĐỦ chỉ ở cuối **Trang chủ**
+  (NĐ 52/2013 sửa bởi 85/2021: công bố trên trang chủ); các trang khác (Chính sách, Menu, Giỏ, Ưu đãi…) KHÔNG có chân trang. Trang `/ve-tu-quy-duong` giữ nguyên; App iPhone vẫn không có chân trang.
+
 ## 10.12.2026
 - **19:25 — KHAI TRƯƠNG LÙI SANG T2 14.12** (thư POS `THONG_BAO_POS_GUI_APPKH_IOS_10122026b`; chủ quán: "lùi khai trương đến ngày 14 để chúng ta hoàn thành tất cả mọi việc",
   chat KH + chat iPhone bảo đảm tiến độ). THAY mọi mốc "T7 12.12 khai trương" / "ngừng gộp 20:00 11.12" / "bật Chính sách bản 3 tối 11.12" trước đó:

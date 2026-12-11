@@ -55,7 +55,7 @@ if (require.main === module) (async () => {
   k('A2 App.jsx: thanh trên là con ĐẦU của .phone, cùng tab / chon / số món giỏ với thanh tab dưới, nút Mã thành viên → moQR',
     /<div className="phone">\s*<ThanhTrenRong tab=\{r\.tab \|\| tabCuoi\.current\} chon=\{chonTab\} soMon=\{demMon\(gio\)\} moQR=\{moQR\} \/>\s*<div className="screens" ref=\{khungCuon\}>/.test(app)
     && /<ThanhTab tab=\{r\.tab \|\| tabCuoi\.current\} chon=\{chonTab\} soMon=\{demMon\(gio\)\} \/>/.test(app));
-  k('A2 App.jsx: chân trang (KH-PHAP-LY-1) là con CUỐI của .screens (sau màn đang hiện), không hiện trong App iPhone', /\{!trongAppIphone\(\) && <ChanTrang mo=\{[^}]*\}\s*\/>\}\s*<\/div>\s*<ThanhTab /.test(app));
+  k('A2 App.jsx: chân trang (KH-PHAP-LY-1) là con CUỐI của .screens (sau màn đang hiện), chỉ Trang chủ (KH-CHAN-TRANG-2), không hiện trong App iPhone', /\{!trongAppIphone\(\) && trang === 'trangchu' && <ChanTrang mo=\{[^}]*\}\s*\/>\}\s*<\/div>\s*<ThanhTab /.test(app));
   k('A2 App.jsx chỉ thêm MỘT dòng nhập cho màn rộng', (app.match(/ThanhTrenRong\.jsx/g) || []).length === 1 && /^import ThanhTrenRong from '\.\/components\/ThanhTrenRong\.jsx';/m.test(app));
   k('A2 ThanhTrenRong dùng CHUNG danh sách mục với thanh tab dưới (CAC_TAB) + chữ tab.* + nút mqr.tieuDe', /import \{ CAC_TAB \} from '\.\/ThanhTab\.jsx'/.test(ttr) && /export const CAC_TAB/.test(docTho('src/components/ThanhTab.jsx')) && /<Chu k=\{`tab\.\$\{ma\}`\} \/>/.test(ttr) && /onClick=\{\(\) => chon\(ma\)\}/.test(ttr) && /ndDau\('mqr\.tieuDe'\)/.test(ttr));
   k('A2 thanh tab dưới ẩn ≥ 1024 khi có thanh trên (bộ chọn anh em ~, không :has — trình duyệt cũ / Zalo)', /\.mr-tren ~ \.tabbar\{display:none;\}/.test(cssG) && !/:has\(/.test(cssG));
@@ -209,7 +209,9 @@ async function trinhDuyet(pw) {
         const [okG, rG] = await giua(t, rong >= 1264 ? 1136 : rong - 64);
         k(`A3 ${ten} nội dung ≤ 1200 px, giữa màn`, okG, rG);
         const chan = await t.evaluate(() => { const c = document.querySelector('.ctw'), s = document.querySelector('.screens'); return !!c && c.parentElement === s && s.lastElementChild === c && getComputedStyle(c).display === 'block' && /08:00 – 22:00/.test(c.innerText); });
-        k(`A3 ${ten} chân trang (KH-PHAP-LY-1) màu mận ở cuối khung cuộn (giờ mở cửa lấy từ POS)`, chan);
+        const coChan = await t.locator('.ctw').count();
+        if (d === '/trangchu') k(`A3 ${ten} chân trang (KH-PHAP-LY-1) màu mận ở cuối khung cuộn (giờ mở cửa lấy từ POS)`, chan);
+        else k(`A3 ${ten} KHÔNG có chân trang — chỉ Trang chủ (KH-CHAN-TRANG-2, chủ quán 11.12)`, coChan === 0, String(coChan));
         if (d === '/trangchu') {
           const a = await hop(t, `${trong} > .top-row`), b = await hop(t, `${trong} > .hb-one`);
           k(`A3 ${ten} Trang chủ 2 cột: [thẻ hội viên + Kế hoạch] trái | khối Hôm nay phải, cùng hàng`, !!a && !!b && a.y === b.y && a.r < b.x && b.r - a.x >= Math.min(1136, rong - 64) - 1, J({ a, b }));
@@ -269,8 +271,8 @@ async function trinhDuyet(pw) {
     for (const d of ['/trangchu', '/menu', '/giohang']) {
       await mo(t, d);
       await doi(t, async () => (await t.locator(`${trong} > *`).count()) > 2);
-      const r = await t.evaluate(() => ({ tren: getComputedStyle(document.querySelector('.mr-tren')).display, chan: getComputedStyle(document.querySelector('.ctw')).display, tab: getComputedStyle(document.querySelector('.tabbar')).display, phone: document.querySelector('.phone').getBoundingClientRect().width }));
-      k(`A1 [1023 ${d}] thanh trên ẩn, thanh tab dưới hiện, khung điện thoại ≤ 720; chân trang web (KH-PHAP-LY-1) hiện ở mọi cỡ`, r.tren === 'none' && r.chan === 'block' && r.tab === 'flex' && r.phone === 720, J(r));
+      const r = await t.evaluate(() => { const c = document.querySelector('.ctw'); return { tren: getComputedStyle(document.querySelector('.mr-tren')).display, chan: c ? getComputedStyle(c).display : 'khong', tab: getComputedStyle(document.querySelector('.tabbar')).display, phone: document.querySelector('.phone').getBoundingClientRect().width }; });
+      k(`A1 [1023 ${d}] thanh trên ẩn, thanh tab dưới hiện, khung điện thoại ≤ 720; chân trang web chỉ ở Trang chủ (KH-CHAN-TRANG-2), mọi cỡ`, r.tren === 'none' && r.chan === (d === '/trangchu' ? 'block' : 'khong') && r.tab === 'flex' && r.phone === 720, J(r));
     }
     await mo(t, '/menu');
     k('A1 [1023] Menu vẫn lưới 3 ô nhóm / 2 cột món của điện thoại', (await soCot(t, '#catalog .cat-tiles')) === 3 && (await soCot(t, '#catGrid .grid2')) === 2);
@@ -309,11 +311,12 @@ async function trinhDuyet(pw) {
     const dai = await hop(t, '.screens > .dai-qc');
     k('A7 [1440] dải quảng cáo hiện trong khung (giữa, ≤ 1136)', !!dai && dai.w <= 1136 && Math.abs(dai.x - (1440 - dai.r)) <= 1, J(dai));
     await t.fill('#catalog .search-box input', 'Trà');
-    await t.evaluate(() => { document.querySelector('.screens').scrollTop = 120; });
+    // chân trang chỉ ở Trang chủ (KH-CHAN-TRANG-2) → Menu lọc "Trà" có thể ngắn hơn 120 px cuộn: ghi vị trí thật đã cuộn tới (> 0) rồi so
+    const cuon0 = await t.evaluate(() => { const s = document.querySelector('.screens'); s.scrollTop = 120; return s.scrollTop; });
     await t.locator('#catGrid .grid2 > *').first().click();
     k('A7 [1440] chạm món → Trang món', await doi(t, async () => /^\/mon\//.test(url(t))), url(t));
     await t.locator('#detail .back-btn').click();
-    k('A7 [1440] nút ← về Menu, ô tìm còn "Trà", vị trí cuộn giữ (Menu giữ trong cây)', await doi(t, async () => url(t) === '/menu' && (await t.inputValue('#catalog .search-box input')) === 'Trà' && (await t.evaluate(() => document.querySelector('.screens').scrollTop)) === 120), J({ u: url(t), cuon: await t.evaluate(() => document.querySelector('.screens').scrollTop) }));
+    k('A7 [1440] nút ← về Menu, ô tìm còn "Trà", vị trí cuộn giữ (Menu giữ trong cây)', await doi(t, async () => url(t) === '/menu' && (await t.inputValue('#catalog .search-box input')) === 'Trà' && cuon0 > 0 && (await t.evaluate(() => document.querySelector('.screens').scrollTop)) === cuon0), J({ u: url(t), cuon0, cuon: await t.evaluate(() => document.querySelector('.screens').scrollTop) }));
     for (const [rong, cao] of [[390, 844], [1023, 800], [1024, 768], [1440, 900]]) {
       await t.setViewportSize({ width: rong, height: cao }); await t.waitForTimeout(150);
       const r = await t.evaluate(() => ({ tim: document.querySelector('#catalog .search-box input').value, cuon: document.querySelector('.screens').scrollTop, gio: (document.querySelector(innerWidth >= 1024 ? '.mr-tren .tab-so' : '.tabbar .tab-so') || {}).textContent, tren: getComputedStyle(document.querySelector('.mr-tren')).display, tab: getComputedStyle(document.querySelector('.tabbar')).display }));
@@ -340,8 +343,9 @@ async function trinhDuyet(pw) {
     k('A7 [1440] Chế độ sửa: thanh sửa hiện, giữa màn, rộng ≤ 760, sát đáy (thanh tab dưới đã ẩn)', await doi(t, async () => { const b = await hop(t, '.cms-bar'); return (await hien(t, '.cms-bar')) && b.w <= 760 && Math.abs(b.x - (1440 - b.r)) <= 1 && b.b <= 900 && b.b >= 860; }), J(await hop(t, '.cms-bar')));
     await t.locator('.mr-tren nav button', { hasText: 'Menu' }).click();
     k('A7 [1440] Chế độ sửa: thanh trên vẫn chuyển màn', await doi(t, async () => url(t) === '/menu'), url(t));
-    // cuộn tới cuối: chân trang (sau .screen) không bị thanh sửa che; mục giờ POS có nút 🔒 / ✎
-    await doi(t, async () => (await t.locator('#catGrid .grid2 > *').count()) >= 12);
+    // cuộn tới cuối Trang chủ (chân trang chỉ ở Trang chủ — KH-CHAN-TRANG-2): chân trang (sau .screen) không bị thanh sửa che; mục giờ POS có nút 🔒 / ✎
+    await t.locator('.mr-tren nav button', { hasText: 'Trang chủ' }).click();
+    await doi(t, async () => url(t) === '/trangchu' && (await t.locator('.ctw').count()) === 1);
     const doCuoi = () => t.evaluate(() => { const s = document.querySelector('.screens'); s.scrollTop = s.scrollHeight;
       const c = document.querySelector('.ctw .ctw-giua').getBoundingClientRect(), b = document.querySelector('.cms-bar').getBoundingClientRect();
       return c.bottom <= b.top && document.querySelectorAll('.cms-pen[data-but="ct.pos"]').length > 0; });
