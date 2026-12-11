@@ -19,6 +19,7 @@
 - src/moTin.js
 - src/App.jsx
 - src/pages/UuDai.jsx
+- src/pages/GioHang.jsx
 - src/giaoDien/voucher.css
 - src/noiDung/nd/taiKhoan.js
 - src/noiDung/nd/thongBao.js
@@ -39,3 +40,7 @@
   `ma:SALE10` không có trong /ma-san-sale → Trang chủ + "Mã đã hết" (đường dẫn, xoá ?mo, /cham như cũ).
 - cong_cu/thu_KHND3c.js — D1: thêm hai khoá mới vào `KHONG_GAN` (như `hien.ud.the`, `app.daThem`): `hien.uudai.sanSale` (bật / tắt khối, không phải chữ) và `ud.ss.gioRong`
   (thông báo nổi) — trên gốc ca "mọi khoá KHONG_GAN có thật trong danh mục" đỏ (hai khoá chưa có).
+## Soát độc lập vòng 1 (KHÔNG ĐẠT 4/5 — sửa trong việc này)
+- So ảnh: `demo_the_voucher_*` chụp nhầm dải nền màn mở của demo → chụp lại thẻ `.voucher` ở màn Ưu đãi của demo (đóng màn mở trước), tô lại chỗ lệch, sửa doi_chieu_demo.md; thêm cỡ 430.
+- `.vc-ma` thêm `overflow-wrap:anywhere` (mã 64 ký tự không tràn ở 360). Ô mã ở Giỏ `maxLength` 30 → `MA_TOI_DA` = 64 (khớp bộ lọc mã — src/pages/GioHang.jsx).
+- `moMaSanSale` (App.jsx): lời /ma-san-sale về muộn (> `CHO_MO_MS` = 8 giây) hoặc khách đã sang màn khác trong lúc chờ → không kéo khách đi. Ca C8 (Chromium) + ca nguồn.
