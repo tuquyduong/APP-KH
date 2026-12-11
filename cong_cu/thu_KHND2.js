@@ -91,6 +91,7 @@ const BAN_ND = { so_ban: 7, gia_tri: { 'guide.ds': GUIDE, 'home.banChay': [{ ma:
   k('A3 chữ mới đều có mục: home.seg.ban / home.seg.uu (demo), home.rk, mon.hop, guide.tieuDe, guide.dong, lớp phủ video (video.xemGT / datMon / dong / gioiThieu, guide.nhan / daHieu) — home.deal.tag / tiet bỏ 11.12 (tab Ưu đãi dạng lưới, KH-MENU-HL-2)',
     ['home.seg.ban', 'home.seg.uu', 'home.rk', 'mon.hop', 'guide.tieuDe', 'guide.dong', 'video.xemGT', 'video.datMon', 'video.dong', 'video.gioiThieu', 'guide.nhan', 'guide.daHieu'].every((x) => DM[x] && DM[x].loai === 'chu')
       && m3('home.seg.ban').macDinh === 'Bán chạy nhất' && m3('home.seg.uu').macDinh === 'Ưu đãi nhiều nhất'
+      && !DM['home.deal.tag'] && !DM['home.deal.tiet'] // KH-MENU-HL-2: hết danh sách Ưu đãi → hai chữ đó không còn chỗ hiện, bỏ khỏi /admin (không để mục chết)
       && m3('video.xemGT').macDinh === '▶ Xem giới thiệu' && m3('video.datMon').macDinh === 'Đặt món này' && m3('guide.daHieu').macDinh === 'Đã hiểu'
       && m3('guide.nhan').macDinh === 'Video hướng dẫn · Tứ Quý Đường' && !DM['video.xem']);
   k('A3 video.gia: mục khoá 🔒 "POS › …" (giá trên dải dưới lớp phủ lấy từ POS, không sửa ở /admin)', m3('video.gia').khoaBoi === 'pos' && /^POS ›/.test(m3('video.gia').chiDuong || ''), m3('video.gia').chiDuong);
