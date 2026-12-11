@@ -4,6 +4,12 @@
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
 ## 11.12.2026
+- **15:53 — Ô đồng ý Điều kiện giao dịch chung: chọn A** (demo https://claude.ai/artifact/7dB7fgAniQYYCwEcQcBWvB): MỘT ô đồng ý ghi cả Điều kiện giao dịch chung lẫn Chính sách riêng tư
+  (hai liên kết chảy liền trong câu, không xuống dòng giữa cụm — "nhìn cho chuyên nghiệp"); màn hỏi khách cũ hỏi đồng ý cả hai một lần; dùng chung số phiên bản đồng ý
+  (`dong_y_phien_ban`), POS không đổi. Chữ mới chỉ hiện khi bật `BAT_DIEU_KIEN` (lần gộp cuối 19:30 T7 12.12). Làm trong KH-DKGD.
+- **15:53 — Tên công tắc thông báo đơn: "Thông báo đơn hàng"** (thay "Đơn hàng" — tránh trùng dòng lịch sử đơn ở Tài khoản; sửa được ở /admin `tb.tk.ten`). Làm trong KH-THONG-BAO.
+- **15:55 — Sổ địa chỉ (KH-SO-DIA-CHI, hợp đồng v48) gộp**: tối đa 5 địa chỉ có tên, một mặc định ở Tài khoản › Thông tin cá nhân; Thanh toán chọn "Địa chỉ đã lưu";
+  ghi chú máy chuyển lên địa chỉ mặc định một lần.
 - **09:00 — Máy iPhone dùng chung: chọn A** (KH-MAY-CHUNG; câu hỏi 1 KH-TB-IOS): khách KHÁC đăng nhập trên máy từng bật thông báo → App chuyển máy sang khách đó ở trạng thái TẮT
   (cờ `kh_may_tung_bat` trên máy, không chứa số / mã; POS chuyển máy theo hợp đồng v38). Chính khách cũ đăng nhập lại → giữ nguyên, không phải bật lại. "Để sau" ở màn Đồng ý →
   máy thôi nhận tin (DELETE máy), đồng ý lại thì tự đăng ký lại. Khách chưa đồng ý Chính sách → máy không nhận tin. "Bật một lần là nhớ" vẫn như cũ. Chính sách mục 2.6 thêm một câu
