@@ -1,0 +1,327 @@
+#!/usr/bin/env node
+// THỬ KH-DONG-Y-2 — hợp đồng TẠM DONG-Y-2 (POS chưa gộp): 5 cửa `POST /don`, `/nhan-diem`, `/nhan-ma-bill`, `/qua/:id/doi`, `/gift-card/nhap` trả 403 CHUA_DONG_Y
+// khi khách chưa đồng ý bản Chính sách / Điều kiện đang áp dụng. Chủ quán chọn A (10.12 18:52): App hiện câu POS + mở màn đồng ý (ManDongY); đồng ý xong App TỰ làm lại
+// đúng thao tác MỘT lần; "Để sau" → thao tác dừng, câu lỗi như thường, KHÔNG thoát phiên.
+// Phần 1: api.js với fetch giả trong Node (luôn chạy) + đọc nguồn · Phần 2: App thật trong Chromium + POS giả (viec/KH-THU-TONG-1/pos_gia.js) —
+// KHONG_TRINH_DUYET=1 hoặc không có Playwright → BỎ QUA (không tính hỏng). Chạy: node cong_cu/thu_KHDONGY2.js → dòng cuối "n đạt · m hỏng".
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { pathToFileURL } = require('url');
+
+const GOC = path.join(__dirname, '..');
+let dat = 0, hong = 0;
+const k = (ten, dung, them = '') => {
+  if (dung) { dat++; console.log(`  ✓ ${ten}`); } else { hong++; console.log(`  ✗ ${ten}${them ? '  — ' + String(them).slice(0, 300) : ''}`); }
+};
+const docTho = (f) => { try { return fs.readFileSync(path.join(GOC, f), 'utf8'); } catch { return ''; } };
+const boCT = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1');
+const nap = async (f) => { try { return await import(pathToFileURL(path.join(GOC, f)).href); } catch (e) { return { loiNap: String(e && e.message).split('\n')[0] }; } };
+const thu = async (ten, f) => { try { await f(); } catch (e) { k(`${ten} dừng giữa chừng`, false, String(e && e.message).split('\n')[0]); } };
+const cho = (ms) => new Promise((r) => setTimeout(r, ms));
+const J = (x) => JSON.stringify(x);
+const khoGia = () => { const m = new Map(); return { getItem: (x) => (m.has(x) ? m.get(x) : null), setItem: (x, v) => m.set(x, String(v)), removeItem: (x) => m.delete(x), clear: () => m.clear(), key: (i) => [...m.keys()][i] ?? null, get length() { return m.size; } }; };
+globalThis.localStorage = khoGia();
+globalThis.sessionStorage = khoGia();
+globalThis.document = { visibilityState: 'visible', addEventListener: () => {}, querySelector: () => null };
+
+let PG = null;
+try { PG = require(path.join(GOC, 'viec/KH-THU-TONG-1/pos_gia.js')); } catch { /* thiếu POS giả */ }
+
+const CAU_POS = 'Bạn cần đồng ý Chính sách riêng tư và Điều kiện giao dịch chung để tiếp tục.';
+
+(async () => {
+  console.log('Phần 1 — api.js (fetch giả) + nguồn');
+  const A = await nap('src/api.js');
+  const H = await nap('src/hoiDongY.js');
+  k('A0 có kho hỏi đồng ý src/hoiDongY.js (hoiDongY, traLoiDongY, docHoiDongY, ngheHoiDongY)', ['hoiDongY', 'traLoiDongY', 'docHoiDongY', 'ngheHoiDongY'].every((f) => typeof H[f] === 'function'), H.loiNap);
+  const coDu = !A.loiNap && !H.loiNap && typeof H.ngheHoiDongY === 'function';
+  if (coDu) {
+    // fetch giả: hàng đợi trả lời; ghi mọi lượt { method, url, body }
+    const hang = [], luot = [];
+    const traLoi = (st, o) => ({ ok: st < 400, status: st, json: async () => o });
+    globalThis.fetch = (url, o) => {
+      luot.push({ url: String(url), method: o.method, body: o.body });
+      const x = hang.shift() || { st: 200, o: { success: true } };
+      return x.tre ? cho(x.tre).then(() => traLoi(x.st, x.o)) : Promise.resolve(traLoi(x.st, x.o));
+    };
+    const CDY = { st: 403, o: { error: CAU_POS, code: 'CHUA_DONG_Y' } };
+    let soHoi = 0, traLoiTuDong = null; // traLoiTuDong: true / false / null (không tự trả lời)
+    H.ngheHoiDongY(() => { const h = H.docHoiDongY(); if (h) { soHoi++; if (traLoiTuDong !== null) { const v = traLoiTuDong; setTimeout(() => H.traLoiDongY(v), 5); } } });
+    const datLai = (traLoiDY) => { hang.length = 0; luot.length = 0; soHoi = 0; traLoiTuDong = traLoiDY; };
+    A.luuToken('tk-A');
+
+    const CUA = [
+      ['POST /don', () => A.datDonApp({ khoa_gui: 'khoa-0123456789abcdef', mon: [{ ma: 'TLB', so_luong: 1 }], cach_tra: 'qr', tong_da_xem: 35000 }), '/api/kh/don'],
+      ['POST /nhan-diem', () => A.nhanDiem('BILL123'), '/api/kh/nhan-diem'],
+      ['POST /nhan-ma-bill', () => A.nhanMaBill('BILL123'), '/api/kh/nhan-ma-bill'],
+      ['POST /qua/:id/doi', () => A.doiDiemApp(1, 'bam-xyz'), '/api/kh/qua/1/doi'],
+      ['POST /gift-card/nhap', () => A.nhapTheQua('ABCDEFGHJKLM'), '/api/kh/gift-card/nhap'],
+    ];
+    for (const [ten, goi, duong] of CUA) {
+      await thu(ten, async () => {
+        datLai(true); hang.push(CDY, { st: 200, o: { success: true, kq: 'xong' } });
+        const r = await goi();
+        k(`A1 ${ten}: CHUA_DONG_Y → hỏi MỘT lần → đồng ý → gửi lại ĐÚNG MỘT lần cùng thân (cùng khoá chống trùng), trả kết quả lần 2`,
+          soHoi === 1 && luot.length === 2 && luot.every((l) => l.url.endsWith(duong) && l.method === 'POST') && luot[0].body === luot[1].body && r && r.kq === 'xong', J({ soHoi, luot, r }));
+        datLai(false); hang.push(CDY);
+        let e = null; try { await goi(); } catch (x) { e = x; }
+        k(`A2 ${ten}: "Để sau" → KHÔNG gửi lại, ném lỗi GỐC (code CHUA_DONG_Y, câu POS nguyên văn, 403)`,
+          soHoi === 1 && luot.length === 1 && !!e && e.code === 'CHUA_DONG_Y' && e.message === CAU_POS && e.status === 403, J({ soHoi, n: luot.length, e: e && [e.code, e.message, e.status] }));
+        datLai(true); hang.push(CDY, CDY);
+        e = null; try { await goi(); } catch (x) { e = x; }
+        k(`A3 ${ten}: POS vẫn CHUA_DONG_Y ở lần gửi lại → ném lỗi, KHÔNG hỏi lại, không gửi thêm (tối đa 1 lần)`, soHoi === 1 && luot.length === 2 && !!e && e.code === 'CHUA_DONG_Y', J({ soHoi, n: luot.length }));
+      });
+    }
+    await thu('A4', async () => {
+      for (const [st, code] of [[400, 'PIN_SAI'], [403, 'KHONG_DU_QUYEN'], [404, 'MA_KHONG_TON_TAI'], [500, 'LOI_MAY_CHU']]) {
+        datLai(true); hang.push({ st, o: { error: 'x', code } });
+        let e = null; try { await A.nhanDiem('X'); } catch (x) { e = x; }
+        k(`A4 lỗi khác (${st} ${code}) → không mở màn đồng ý, không gửi lại`, soHoi === 0 && luot.length === 1 && !!e && e.code === code, J({ soHoi, n: luot.length }));
+      }
+    });
+    await thu('A5', async () => {
+      datLai(true); hang.push(CDY);
+      let e = null; try { await A.baoGiaGio({ mon: [] }); } catch (x) { e = x; }
+      datLai(true); hang.push(CDY);
+      let e2 = null; try { await A.dongYChinhSach(1); } catch (x) { e2 = x; }
+      datLai(true); hang.push(CDY);
+      let e3 = null; try { await A.layToi(); } catch (x) { e3 = x; }
+      k('A5 CHUA_DONG_Y ở cửa NGOÀI 5 cửa (báo giá, /toi/dong-y, GET /toi) → không hỏi, không gửi lại', soHoi === 0 && luot.length === 1 && [e, e2, e3].every((x) => x && x.code === 'CHUA_DONG_Y'), J({ soHoi }));
+    });
+    await thu('A6', async () => {
+      datLai(null); hang.push(CDY, { st: 200, o: { success: true } });
+      const p = A.nhanDiem('BILL123').then(() => 'ok', (x) => x.code);
+      await cho(20);
+      A.luuToken('tk-KHAC'); // cửa sổ khác đăng nhập khách khác / gia hạn trong lúc khách đọc màn đồng ý
+      H.traLoiDongY(true);
+      const kq = await p;
+      A.luuToken('tk-A');
+      k('A6 token đổi trong lúc hỏi → không tự gửi bằng phiên mới (ném lỗi gốc)', kq === 'CHUA_DONG_Y' && luot.length === 1, J({ kq, n: luot.length }));
+      datLai(null); hang.push(CDY);
+      const p2 = A.nhanDiem('BILL123').then(() => 'ok', (x) => x.code);
+      await cho(20);
+      A.xoaToken(); // đăng xuất / hết phiên
+      H.traLoiDongY(true);
+      const kq2 = await p2;
+      A.luuToken('tk-A');
+      k('A6 đăng xuất trong lúc hỏi → không gửi lại', kq2 === 'CHUA_DONG_Y' && luot.length === 1, J({ kq2, n: luot.length }));
+      A.xoaToken();
+      datLai(true); hang.push(CDY);
+      let e = null; try { await A.nhanDiem('BILL123'); } catch (x) { e = x; }
+      A.luuToken('tk-A');
+      k('A6 không có token (POS vẫn trả CHUA_DONG_Y) → không mở màn đồng ý', soHoi === 0 && !!e && e.code === 'CHUA_DONG_Y', J({ soHoi }));
+    });
+    await thu('A7', async () => {
+      datLai(null); hang.push(CDY, CDY, { st: 200, o: { success: true, a: 1 } }, { st: 200, o: { success: true, a: 2 } });
+      const p1 = A.nhanDiem('M1').catch((x) => x), p2 = A.nhapTheQua('M2').catch((x) => x);
+      await cho(30);
+      const motHoi = soHoi === 1;
+      H.traLoiDongY(true);
+      const [r1, r2] = await Promise.all([p1, p2]);
+      k('A7 hai lượt cùng gặp CHUA_DONG_Y → MỘT màn đồng ý, đồng ý xong cả hai tự gửi lại', motHoi && r1.success === true && r2.success === true && luot.length === 4, J({ soHoi, n: luot.length }));
+    });
+    await thu('A8', async () => {
+      const bao = [];
+      const go = A.theoDoiDangCho((b) => bao.push(b));
+      datLai(null); hang.push(CDY, { st: 200, o: { success: true } });
+      const p = A.nhanDiem('BILL123').catch(() => null);
+      await cho(A.MS_TRE_CHO + 250);
+      const trongLucHoi = bao.slice();
+      H.traLoiDongY(true);
+      await p; go();
+      k('A8 lúc khách đọc màn đồng ý KHÔNG tính lượt chờ (vòng xoay không hiện, không che màn)', !trongLucHoi.includes(true), J(trongLucHoi));
+    });
+    await thu('A9', async () => {
+      const D = await nap('src/datDon.js');
+      const than = { khoa_gui: 'khoa-fedcba9876543210', mon: [{ ma: 'TLB', so_luong: 1 }], cach_tra: 'qr', tong_da_xem: 35000 };
+      datLai(true); hang.push(CDY, { st: 200, o: { success: true, ma_don: 'A1001', so_hd: 'APP0016', tong: 35000, giu_vi: 0, con_lai: 35000, tien_trinh: 'cho_tra', qr: null, trung: false } });
+      const don = await D.guiDonAnToan(than, { gui: A.datDonApp, cho: () => Promise.resolve() });
+      const hai = luot.map((l) => JSON.parse(l.body).khoa_gui);
+      k('A9 guiDonAnToan + POST /don: đồng ý → đơn A1001, đúng 2 lượt POST cùng khoa_gui (POS gặp lại khoá → không tạo đơn thứ hai)', don && don.ma === 'A1001' && hai.length === 2 && hai.every((x) => x === than.khoa_gui), J({ don, hai }));
+      datLai(false); hang.push(CDY);
+      let e = null; try { await D.guiDonAnToan(than, { gui: A.datDonApp, cho: () => Promise.resolve() }); } catch (x) { e = x; }
+      k('A9 "Để sau" ở Thanh toán → guiDonAnToan ném lỗi CHUA_DONG_Y (loại "chưa tạo": màn xoá bản ghi gửi, hiện câu như lỗi thường), không tự gửi lại', !!e && e.code === 'CHUA_DONG_Y' && D.loaiLoi(e) === 'chua_tao' && luot.length === 1, J({ e: e && e.code, n: luot.length }));
+    });
+  }
+
+  console.log('  — nguồn');
+  const api = boCT(docTho('src/api.js'));
+  k('N1 api.js: MỘT chỗ chung trong goi — 5 cửa CUA_CAN_DONG_Y, hỏi qua hoiDongY, vẫn đúng 2 chữ fetch( (không đường gọi mạng mới)',
+    /const CUA_CAN_DONG_Y = \/\^\\\/\(don\|nhan-diem\|nhan-ma-bill\|gift-card\\\/nhap\|qua\\\/\[\^\/\]\+\\\/doi\)\$\//.test(api) && /await hoiDongY\(e\)/.test(api) && (api.match(/\bfetch\(/g) || []).length === 2, (api.match(/const CUA_CAN_DONG_Y[^\n]*/) || [])[0]);
+  const app = boCT(docTho('src/App.jsx'));
+  k('N2 App.jsx: đọc kho hỏi đồng ý; màn đồng ý của thao tác (loiPos, Để sau = traLoiDongY(false), đồng ý = traLoiDongY(true)) đứng TRƯỚC màn mở App',
+    /useSyncExternalStore\(ngheHoiDongY, docHoiDongY\)/.test(app) && /\{dangNhap && hoiDY && <ManDongY[^>]*loiPos=\{hoiDY\.loi\} deSau=\{\(\) => traLoiDongY\(false\)\} khiDongY=\{\(\) => traLoiDongY\(true\)\} \/>\}/.test(app)
+    && /\{dangNhap && !hoiDY && canHoiDongY\(khachToi\)/.test(app));
+  k('N3 App.jsx: dọn phiên (đăng xuất / 401) → traLoiDongY(false) — lượt đang chờ dừng, không gửi lại', /const donPhien = \(\) => \{ traLoiDongY\(false\)/.test(app));
+  const mdy = boCT(docTho('src/components/ManDongY.jsx'));
+  k('N4 ManDongY: câu POS trên cùng (role=alert, data-nd dy.pos / loi.CHUA_DONG_Y), lớp dy-tren, dungDongY(khiDongY) gọi khiXong sau gopToi',
+    /loiPos && <div className="nt-state dy-cau" role="alert">/.test(mdy) && /ndDau\('dy\.pos'\)/.test(mdy) && /ndDau\('loi\.CHUA_DONG_Y'\)/.test(mdy) && /dy-tren/.test(mdy)
+    && /gopToi\(cuaToi[\s\S]*?cuaToi\.layMoi\(\);\s*if \(khiXong\) khiXong\(\);/.test(mdy));
+  const css = boCT(docTho('src/giaoDien/chinh_sach.css'));
+  const zTren = Number((/\.dy-man\.dy-tren\{ z-index:(\d+);/.exec(css) || [])[1]);
+  const zPin = Number((/\.pin-sheet\{ z-index:(\d+);/.exec(docTho('src/giaoDien/demo_1.css')) || [])[1]);
+  const zSheet = Number((/\.sheet\{[^}]*z-index:(\d+);/.exec(docTho('src/giaoDien/demo_1.css')) || [])[1]);
+  k('N5 màn đồng ý của thao tác nổi TRÊN bảng (.sheet), bảng PIN, dải báo (z-index)', zTren > zPin && zTren > zSheet && zTren > 95, J({ zTren, zPin, zSheet }));
+  const IDX = await nap('src/noiDung/nd/index.js');
+  const muc = IDX.DANH_MUC ? IDX.DANH_MUC.find((m) => m.khoa === 'dy.pos') : null;
+  k('N6 danh mục: dy.pos là mục KHOÁ "Lấy từ POS" (nhóm A — câu POS nguyên văn) ở nhóm màn Đồng ý chính sách; loi.CHUA_DONG_Y (dự phòng) có sẵn',
+    !!muc && muc.khoaBoi === 'pos' && muc.man === 'Đồng ý chính sách' && !!IDX.DANH_MUC.find((m) => m.khoa === 'loi.CHUA_DONG_Y'), IDX.loiNap || J(muc));
+  const pg = docTho('viec/KH-THU-TONG-1/pos_gia.js');
+  k('N7 POS giả: banBatBuoc → 5 cửa trả 403 CHUA_DONG_Y', /const CUA_DONG_Y = \['POST \/don', 'POST \/nhan-diem', 'POST \/nhan-ma-bill', 'POST \/qua\/:id\/doi', 'POST \/gift-card\/nhap'\]/.test(pg) && /code: 'CHUA_DONG_Y'/.test(pg));
+
+  console.log('Phần 2 — App thật trong Chromium + POS giả');
+  if (process.env.KHONG_TRINH_DUYET === '1') console.log('  BỎ QUA: KHONG_TRINH_DUYET=1 — các ca trong trình duyệt không chạy ở đây');
+  else if (!PG) console.log('  BỎ QUA: không có POS giả');
+  else {
+    let pw = null;
+    try { pw = require('playwright'); } catch { /* không có */ }
+    if (!pw) console.log('  BỎ QUA: không có Playwright ở máy này — các ca trong trình duyệt CHƯA chạy');
+    else await trinhDuyet(pw).catch((e) => k('Phần 2 chạy không lỗi', false, e && e.stack));
+  }
+  console.log(`\n${dat} đạt · ${hong} hỏng`);
+  process.exit(hong ? 1 : 0);
+})().catch((e) => { console.error(e); console.log(`\n${dat} đạt · ${hong + 1} hỏng`); process.exit(1); });
+
+// ───────────── Phần 2 ─────────────
+const SDT = '0909123456';
+const BAT_DQ = JSON.stringify({ so_ban: 1, gia_tri: { 'hien.dq': true } }); // bật Đổi điểm lấy quà (mặc định tắt)
+
+async function trinhDuyet(pw) {
+  const { taoPos, ganVao, URL0 } = PG;
+  await PG.dungApp();
+  const trinh = await pw.chromium.launch({ args: ['--no-sandbox'] });
+  const anhDir = process.env.LUU_ANH_DIR || '';
+  const doi = async (t, fn, ms = 12000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await fn().catch(() => false)) return true; await t.waitForTimeout(60); } return false; };
+  const chu = (t, sel) => t.locator(sel).first().innerText().catch(() => '');
+  const url = (t) => t.evaluate(() => location.pathname + location.search);
+  const dem = (pos, duong) => pos.goi.filter((g) => g.pt === 'POST' && (duong instanceof RegExp ? duong.test(g.duong) : g.duong === duong)).length;
+  const manDY = '.dy-man.dy-tren';
+  async function may(ten, chay, { nd = BAT_DQ } = {}) {
+    const pos = taoPos();
+    if (nd) { pos.nd.ban.push({ ...JSON.parse(nd), so_ban: 1 }); pos.nd.dangChay = 1; } // kho nội dung giả cũng chạy bản có hien.dq (App hỏi bản mới khi mở)
+    const ctx = await trinh.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Ho_Chi_Minh' });
+    await ctx.clock.install({ time: new Date('2026-12-09T10:30:00+07:00') }); await ctx.clock.resume();
+    const tk = pos.capToken(SDT);
+    await ctx.addInitScript(({ tk, nd }) => {
+      if (sessionStorage.getItem('da_gieo')) return;
+      sessionStorage.setItem('da_gieo', '1');
+      localStorage.setItem('kh_ngay_man_dau', '2026-12-09');
+      localStorage.setItem('kh_token', tk);
+      if (nd) localStorage.setItem('kh_nd_ban', nd);
+    }, { tk, nd });
+    await ganVao(ctx, pos);
+    const t = await ctx.newPage(); t.setDefaultTimeout(12000);
+    const loiTrang = [];
+    t.on('pageerror', (e) => loiTrang.push(e.message));
+    try { await chay({ t, pos, kh: pos.khach.get(SDT) }); } catch (e) { k(`[${ten}] chạy hết luồng`, false, String(e && e.message).split('\n')[0]); }
+    k(`[${ten}] trang không báo lỗi JS`, loiTrang.length === 0, loiTrang[0]);
+    await ctx.close();
+  }
+  const batChan = (pos, kh, ban = 1) => { kh.dong_y = 0; pos.tinh.banBatBuoc = ban; pos.tinh.cauDongY = CAU_POS; }; // POS vừa bật bản bắt buộc khi App đang mở
+  const boBangQua = async (t) => { await t.locator('.sheet.show').getByText('Để sau', { exact: true }).click({ timeout: 2500 }).catch(() => {}); };
+  const dongY = async (t) => { await t.locator(manDY).getByText('Đồng ý và tiếp tục', { exact: true }).click(); };
+  const deSau = async (t) => { await t.locator(manDY).getByText('Để sau', { exact: true }).click(); };
+  const coCauPos = (t) => doi(t, async () => (await chu(t, `${manDY} .dy-cau`)).includes(CAU_POS));
+
+  // ── 1. POST /don từ Thanh toán: đồng ý → tự đặt, MỘT đơn ──
+  await may('B1 /don đồng ý', async ({ t, pos, kh }) => {
+    await t.goto(URL0 + '/mon/tra-luc-bao'); await boBangQua(t); await t.locator('.detail-addcart').waitFor(); await t.click('.detail-addcart');
+    await doi(t, async () => !/\/mon\//.test(await url(t)));
+    await t.goto(URL0 + '/thanhtoan'); await boBangQua(t); await t.locator('.nut-dat').waitFor();
+    if (await t.locator('.the-vi .switch.on').count()) await t.click('.the-vi');
+    await doi(t, async () => /QR/.test(await chu(t, '.nut-dat')));
+    batChan(pos, kh);
+    await t.click('.nut-dat');
+    k('B1 Thanh toán → POS trả CHUA_DONG_Y → mở màn đồng ý, câu POS hiện nguyên văn', await coCauPos(t));
+    k('B1 vòng xoay chờ không che màn đồng ý', (await t.locator('.cho-xoay.cho-giua').count()) === 0);
+    if (anhDir) { fs.mkdirSync(anhDir, { recursive: true }); await t.screenshot({ path: path.join(anhDir, 'man_dong_y_tu_thanh_toan_390.png') }); }
+    await dongY(t);
+    k('B1 đồng ý → App tự đặt lại: tới Theo dõi đơn A1001, POS có ĐÚNG MỘT đơn', await doi(t, async () => (await url(t)) === '/don/A1001') && kh.don.length === 1);
+    const hai = pos.goi.filter((g) => g.pt === 'POST' && g.duong === '/don').map((g) => g.than.khoa_gui);
+    k('B1 đúng 2 lượt POST /don (403 rồi gửi lại) cùng khoa_gui; 1 lượt POST /toi/dong-y { phien_ban: 1 }', hai.length === 2 && hai[0] === hai[1] && dem(pos, '/toi/dong-y') === 1 && kh.dong_y === 1, J({ hai, dy: dem(pos, '/toi/dong-y') }));
+    k('B1 màn đồng ý đóng', (await t.locator('.dy-man').count()) === 0);
+  });
+
+  // ── 2. POST /don: "Để sau" → dừng, câu lỗi, vẫn đăng nhập, không đơn ──
+  await may('B2 /don để sau', async ({ t, pos, kh }) => {
+    await t.goto(URL0 + '/mon/tra-luc-bao'); await boBangQua(t); await t.locator('.detail-addcart').waitFor(); await t.click('.detail-addcart');
+    await doi(t, async () => !/\/mon\//.test(await url(t)));
+    await t.goto(URL0 + '/thanhtoan'); await boBangQua(t); await t.locator('.nut-dat').waitFor();
+    if (await t.locator('.the-vi .switch.on').count()) await t.click('.the-vi');
+    batChan(pos, kh);
+    await t.click('.nut-dat');
+    await coCauPos(t);
+    await deSau(t);
+    await t.waitForTimeout(500);
+    k('B2 "Để sau" → màn đóng, KHÔNG gửi lại (1 lượt POST /don), không đơn', (await t.locator(manDY).count()) === 0 && dem(pos, '/don') === 1 && kh.don.length === 0);
+    k('B2 vẫn đăng nhập, vẫn ở Thanh toán; câu POS hiện như lỗi thường; bản ghi gửi đã xoá',
+      (await url(t)) === '/thanhtoan' && await t.evaluate(() => !!localStorage.getItem('kh_token') && !localStorage.getItem('kh_don_gui')) && (await chu(t, '.screen.active')).includes(CAU_POS));
+  });
+
+  // ── 3. /nhan-diem: đồng ý → +25 điểm MỘT lần; 4. /nhan-ma-bill ──
+  await may('B3 /nhan-diem + /nhan-ma-bill', async ({ t, pos, kh }) => {
+    await t.goto(URL0 + '/uudai'); await boBangQua(t); await t.locator('#ma-bill').waitFor();
+    batChan(pos, kh);
+    await t.fill('#ma-bill', 'BILL123'); await t.getByText('Nhận điểm', { exact: true }).click();
+    k('B3 Nhận điểm → màn đồng ý + câu POS', await coCauPos(t));
+    await dongY(t);
+    k('B3 đồng ý → tự nhận điểm: điểm 120 → 145 (cộng MỘT lần), 2 lượt POST /nhan-diem', await doi(t, async () => kh.diem === 145 && /25/.test(await chu(t, '.screen.active'))) && dem(pos, '/nhan-diem') === 2, J({ diem: kh.diem, n: dem(pos, '/nhan-diem') }));
+    batChan(pos, kh);
+    await t.fill('#ma-bill', 'BILL123'); await t.getByText('Nhận ưu đãi khách mới', { exact: true }).click();
+    await coCauPos(t); await dongY(t);
+    k('B4 Nhận ưu đãi khách mới → đồng ý → gửi lại MỘT lần (2 lượt), hiện kết quả POS của lần 2', await doi(t, async () => dem(pos, '/nhan-ma-bill') === 2 && /KHACH_DA_CO_TAI_KHOAN/.test(await chu(t, '.screen.active'))) && (await t.locator(manDY).count()) === 0);
+  });
+
+  // ── 5. /nhan-diem "Để sau" + lỗi khác + CHUA_DONG_Y lần hai ──
+  await may('B5 để sau / lỗi khác / lần hai', async ({ t, pos, kh }) => {
+    await t.goto(URL0 + '/uudai'); await boBangQua(t); await t.locator('#ma-bill').waitFor();
+    await t.fill('#ma-bill', 'SAIMA'); await t.getByText('Nhận điểm', { exact: true }).click();
+    await doi(t, async () => /MA_KHONG_TON_TAI/.test(await chu(t, '.screen.active')));
+    k('B5 lỗi khác (404 MA_KHONG_TON_TAI) → không mở màn đồng ý, 1 lượt', (await t.locator('.dy-man').count()) === 0 && dem(pos, '/nhan-diem') === 1);
+    batChan(pos, kh);
+    await t.fill('#ma-bill', 'BILL123'); await t.getByText('Nhận điểm', { exact: true }).click();
+    await coCauPos(t); await deSau(t);
+    await t.waitForTimeout(400);
+    k('B5 "Để sau" → màn đóng, câu POS hiện ở ô nhập mã, không gửi lại, điểm không đổi, VẪN đăng nhập (ở /uudai)',
+      (await t.locator(manDY).count()) === 0 && dem(pos, '/nhan-diem') === 2 && kh.diem === 120 && (await chu(t, '.screen.active')).includes(CAU_POS)
+      && (await url(t)) === '/uudai' && await t.evaluate(() => !!localStorage.getItem('kh_token')));
+    batChan(pos, kh, 2); // POS đòi bản 2, App mới có bản 1 → đồng ý xong POS vẫn trả CHUA_DONG_Y
+    await t.fill('#ma-bill', 'BILL123'); await t.getByText('Nhận điểm', { exact: true }).click();
+    await coCauPos(t); await dongY(t);
+    await t.waitForTimeout(800);
+    k('B5 CHUA_DONG_Y lần hai → không mở lại màn đồng ý (không vòng lặp), câu lỗi hiện, đúng 2 lượt cho lần bấm này',
+      (await t.locator(manDY).count()) === 0 && dem(pos, '/nhan-diem') === 4 && dem(pos, '/toi/dong-y') === 1 && (await chu(t, '.screen.active')).includes(CAU_POS), J({ n: dem(pos, '/nhan-diem') }));
+  });
+
+  // ── 6. /qua/:id/doi (hộp xác nhận đang mở bên dưới) ──
+  await may('B6 /qua/:id/doi', async ({ t, pos, kh }) => {
+    await t.goto(URL0 + '/uudai/doi-qua'); await boBangQua(t);
+    await t.getByText('Đổi ngay', { exact: true }).first().click();
+    await t.locator('.dq-hop.show').waitFor();
+    batChan(pos, kh);
+    await t.locator('.dq-hop.show .checkout-btn').click();
+    k('B6 Đổi quà → màn đồng ý nổi TRÊN hộp xác nhận, câu POS hiện', await coCauPos(t) && await t.locator(manDY).isVisible());
+    const tren = await t.evaluate(() => { const r = document.querySelector('.dq-hop.show .checkout-btn').getBoundingClientRect(); const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !!(e && e.closest('.dy-man')); });
+    k('B6 nút của hộp đổi bị màn đồng ý che (khách thấy màn đồng ý, không bấm nhầm bên dưới)', tren);
+    await dongY(t);
+    const xong = await doi(t, async () => kh.diem === 20 && dem(pos, /^\/qua\/1\/doi$/) === 2);
+    await t.waitForTimeout(500); // không có lượt thứ ba
+    const bam = pos.goi.filter((g) => g.pt === 'POST' && /^\/qua\/1\/doi$/.test(g.duong)).map((g) => g.than.ma_bam);
+    k('B6 đồng ý → tự đổi MỘT lần: điểm 120 → 20, 2 lượt cùng ma_bam', xong && kh.diem === 20 && bam.length === 2 && bam[0] === bam[1] && !!bam[0], J({ diem: kh.diem, bam }));
+  });
+
+  // ── 7. /gift-card/nhap ──
+  await may('B7 /gift-card/nhap', async ({ t, pos, kh }) => {
+    await t.goto(URL0 + '/nhanqua?ma=ABCDEFGHJKLM'); await boBangQua(t);
+    await t.locator('.gc-nhap').waitFor();
+    const duTruoc = kh.so_du_vi;
+    batChan(pos, kh);
+    await t.locator('.gc-nhap button').filter({ hasText: 'Nhận' }).first().click();
+    k('B7 Nhận thẻ quà → màn đồng ý + câu POS', await coCauPos(t));
+    await dongY(t);
+    k('B7 đồng ý → tự nhận MỘT lần: số dư +100.000đ, 2 lượt POST /gift-card/nhap', await doi(t, async () => kh.so_du_vi === duTruoc + 100000) && dem(pos, '/gift-card/nhap') === 2 && (await t.locator(manDY).count()) === 0, J({ du: kh.so_du_vi, n: dem(pos, '/gift-card/nhap') }));
+  });
+
+  await trinh.close();
+}

@@ -21,6 +21,7 @@ import { khoGioHoatDong } from './gioHoatDong.js';
 import { dungKho } from './kho.js';
 import { canDangNhap, dichSauDangNhap, ghiSdtMay, xoaSdtMay, laDuongMoi, docMaLinkMoi, datMaGioiThieu, xoaMaGioiThieu, docGioiThieu } from './luongDangNhap.js';
 import { canHoiDongY } from './chinhSach.js';
+import { docHoiDongY, ngheHoiDongY, traLoiDongY } from './hoiDongY.js';
 import { guiLaiKhiMo, huyKhiDangXuat, goKhiDeSau } from './thongBaoDay.js';
 import { dichCuaMo, docTinDay, boTinKhoiTruyVan } from './moTin.js';
 import { chamMotTin, khoHopTin, quenHopTin, laCuaPhien } from './hopTin.js';
@@ -225,7 +226,7 @@ export default function App() {
   // Giỏ và bản ghi lần gửi đơn (kh_don_gui) GIỮ khi hết phiên (như dữ liệu trên máy, §8); mã giảm thuộc phiên → dọn cùng chỗ. `maCho` giữ để nhận sau khi đăng nhập lại.
   // Đăng xuất (dangXuat) → về Trang chủ, không báo. 401 giữa phiên (hetPhien, KH-SUA-TONG-1 T-02) → báo "Phiên đăng nhập đã hết…" và ĐỨNG YÊN: trang cần đăng nhập
   // (Thanh toán, Tài khoản…) được effect canDangNhap bên dưới đưa tới /dangnhap?tiep=<trang>, đăng nhập lại về đúng trang; trang ai cũng xem (Trang chủ, Menu, /nhanqua) ở lại.
-  const donPhien = () => { datMaGiam(''); datChonVc(CHON_RONG); xoaMenuLuu(); datDangNhap(false); datDaVaoMenu(false); datNhuCau(''); quayLaiMenu.current = false; viTriMenu.current = 0; datDaBiet(false); tnGoc.donBoNho(); xoaKhoKhach(); quenKeHoach(); quenHopTin() /* hộp tin của phiên vừa thoát (KH-THONG-BAO) */; };
+  const donPhien = () => { traLoiDongY(false) /* KH-DONG-Y-2: phiên mất lúc đang hỏi → thao tác dừng, không gửi lại */; datMaGiam(''); datChonVc(CHON_RONG); xoaMenuLuu(); datDangNhap(false); datDaVaoMenu(false); datNhuCau(''); quayLaiMenu.current = false; viTriMenu.current = 0; datDaBiet(false); tnGoc.donBoNho(); xoaKhoKhach(); quenKeHoach(); quenHopTin() /* hộp tin của phiên vừa thoát (KH-THONG-BAO) */; };
   const hetPhien = () => { datThongBao(nd('app.hetPhien')); donPhien(); };
   useEffect(() => { datKhiHetPhien(hetPhien); });
 
@@ -283,6 +284,8 @@ export default function App() {
   const luiVe = () => lui(r.cha);
   const moChinhSach = () => di(taoDuongDan('chinhsach'));
   const xoaXongTK = () => { dangXuat(); xoaSdtMay(); datDaXoa(true); }; // như "Đăng xuất" + quên số máy nhớ (KH-IOS-WEB-2 B6)
+  // KH-DONG-Y-2: thao tác bị POS trả CHUA_DONG_Y (api.js → hoiDongY.js) → màn đồng ý kèm câu POS; đồng ý xong api.js tự gửi lại; "Để sau" → thao tác dừng, KHÔNG thoát phiên.
+  const hoiDY = useSyncExternalStore(ngheHoiDongY, docHoiDongY);
   const deSauDongY = () => { goKhiDeSau() /* máy thôi nhận tin — gọi TRƯỚC khi bỏ token (KH-MAY-CHUNG) */; xoaToken(); donPhien(); thay(taoDuongDan('menu')); }; // "Để sau" (chủ quán 05.12): thoát phiên NHƯ HẾT PHIÊN — GIỮ dữ liệu trên máy (Kế hoạch, trắc nghiệm, giỏ) + số máy nhớ → xem Menu như khách
 
   // ── Khung App iPhone (KH-IOS-WEB-1; hợp đồng thiet_ke/HOP_DONG_CAU_NOI_IOS.md) — ngoài khung (Safari, Zalo, máy tính) mọi dòng dưới đây không làm gì ──
@@ -449,7 +452,8 @@ export default function App() {
       <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false" dangerouslySetInnerHTML={{ __html: SPRITE_MUA }} />
       <ManDau />
       {/* Màn che đồng ý chừa hai trang văn bản pháp lý: ai cũng đọc được Chính sách và Điều kiện giao dịch chung (KH-DKGD, chat chính 11.12) */}
-      {dangNhap && canHoiDongY(khachToi) && trang !== 'chinhsach' && trang !== 'dieukien' && !coVe() && <ManDongY deSau={deSauDongY} />}
+      {dangNhap && hoiDY && <ManDongY key="dy-thao-tac" loiPos={hoiDY.loi} deSau={() => traLoiDongY(false)} khiDongY={() => traLoiDongY(true)} />}
+      {dangNhap && !hoiDY && canHoiDongY(khachToi) && trang !== 'chinhsach' && trang !== 'dieukien' && !coVe() && <ManDongY deSau={deSauDongY} />}
       {daXoa && <DaXoaTaiKhoan ve={() => datDaXoa(false)} />}
       {coVe() && <CheDoSua di={di} ds={ds} />}
     </div>

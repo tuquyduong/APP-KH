@@ -11,8 +11,10 @@ import '../giaoDien/chinh_sach.css';
 
 // Màn che toàn trang cho khách cũ / khách quầy tạo hộ chưa đồng ý bản chính sách hiện tại (KH-IOS-WEB-2 C3–C5). App.jsx quyết định HIỆN bằng `canHoiDongY(khach)`.
 // "Đồng ý và tiếp tục" → POST /toi/dong-y → ghi số đã đồng ý vào bản /toi đang nhớ (màn tự đóng, không tải lại App). "Để sau" → `deSau` (App đăng xuất, về Menu).
-/** "Đồng ý" bản chính sách hiện tại — dùng chung cho màn che này và khối cuối trang Chính sách (chủ quán 10.12). */
-export function dungDongY() {
+// KH-DONG-Y-2: App cũng mở màn này khi một thao tác bị POS trả CHUA_DONG_Y (hoiDongY.js) — `loi` = lỗi gốc: hiện câu POS trên cùng (nhóm A, nguyên văn; POS không gửi
+// lời → chữ dự phòng loi.CHUA_DONG_Y), lớp `dy-tren` nổi trên bảng / bảng PIN đang mở; đồng ý xong → `khiDongY` (api.js gửi lại thao tác); "Để sau" → `deSau` (KHÔNG đăng xuất).
+/** "Đồng ý" bản chính sách hiện tại — dùng chung cho màn che này và khối cuối trang Chính sách (chủ quán 10.12). `khiXong` (tuỳ chọn): gọi sau khi POS đã ghi đồng ý. */
+export function dungDongY(khiXong) {
   const [dang, datDang] = useState(false);
   const [loi, datLoi] = useState('');
   const ban = useRef(false); // cờ đồng bộ: bấm đúp không gửi hai lần
@@ -23,17 +25,22 @@ export function dungDongY() {
       const r = await dongYChinhSach(PHIEN_BAN_CHINH_SACH);
       gopToi(cuaToi, { dong_y_phien_ban: r && Number.isFinite(r.dong_y_phien_ban) ? r.dong_y_phien_ban : PHIEN_BAN_CHINH_SACH });
       cuaToi.layMoi(); // bỏ lệnh GET /toi đang bay từ TRƯỚC lệnh ghi (bản cũ còn `null` sẽ đè số vừa gộp → màn che hiện lại)
+      if (khiXong) khiXong();
     } catch (e) { datLoi(e.message); } finally { ban.current = false; datDang(false); }
   };
   return { dang, loi, dongY };
 }
 
-export default function ManDongY({ deSau }) {
-  const { dang, loi, dongY } = dungDongY();
+/** Câu POS của lỗi CHUA_DONG_Y: POS gửi lời → nguyên văn (🔒 dy.pos); không gửi → chữ dự phòng (sửa được ở loi.CHUA_DONG_Y). */
+const dauCauPos = (e) => (e && e.duLieu && typeof e.duLieu.error === 'string' && e.duLieu.error.trim() ? ndDau('dy.pos') : ndDau('loi.CHUA_DONG_Y'));
+
+export default function ManDongY({ deSau, loiPos = null, khiDongY }) {
+  const { dang, loi, dongY } = dungDongY(khiDongY);
   const [doc, datDoc] = useState(''); // '' · 'cs' · 'dk' — bảng nổi đang đọc
   const docNut = (khoa, vb) => <button key={khoa} type="button" className="dy-lk dy-doc" onClick={() => datDoc(vb)} {...ndDau(khoa)}>{nd(khoa)}</button>;
   return (
-    <div className="dy-man" role="dialog" aria-modal="true" aria-labelledby="dy-tieu">
+    <div className={`dy-man${loiPos ? ' dy-tren' : ''}`} role="dialog" aria-modal="true" aria-labelledby="dy-tieu">
+      {loiPos && <div className="nt-state dy-cau" role="alert"><Ico ten="warning" s={16} /><div {...dauCauPos(loiPos)}>{loiPos.message}</div></div>}
       {/* KH-DKGD: bật BAT_DIEU_KIEN → tiêu đề / lời mới nói cả hai văn bản, hai liên kết đọc mỗi văn bản một dòng (chủ quán 11.12 15:53); tắt → như cũ */}
       <Chu k={BAT_DIEU_KIEN ? 'dy2.tieuDe' : 'dy.tieuDe'} as="h1" id="dy-tieu" />
       <Chu k={BAT_DIEU_KIEN ? 'dy2.p' : 'dy.p'} as="p" />

@@ -2,6 +2,7 @@
 // Token khách KHÔNG BAO GIỜ sang /api/nd (goiKho không đọc token); vé quản trị KHÔNG BAO GIỜ sang /api/kh (goi không nhận vé).
 import { loiTheoCode, ghepDiaChi } from './dinhDang.js';
 import { CHAN_KHI_SUA } from './noiDung/quanTri.js';
+import { hoiDongY } from './hoiDongY.js';
 
 const ENV = import.meta.env || {};
 
@@ -66,10 +67,28 @@ export const theoDoiDangCho = (f) => { ngheCho.add(f); f(dangHien); return () =>
 /** Chạy `f` (gọi hàm api ngay) như lượt ngầm: không làm hiện vòng chờ. */
 export function ngam(f) { soNgam++; try { return f(); } finally { soNgam--; } }
 
+// KH-DONG-Y-2 (hợp đồng TẠM DONG-Y-2; chủ quán chọn A 10.12 18:52): 5 cửa POS trả 403 CHUA_DONG_Y khi khách chưa đồng ý bản Chính sách / Điều kiện đang áp dụng.
+// MỘT chỗ ở đây: lỗi đó → mở màn đồng ý (hoiDongY.js → App.jsx → ManDongY, kèm câu POS) → khách đồng ý xong thì gửi lại ĐÚNG lệnh đó MỘT lần (cùng đối tượng
+// `than` — đơn: cùng khoa_gui; đổi quà: cùng ma_bam); "Để sau" / phiên đổi trong lúc hỏi → ném lỗi GỐC (màn hiện như cũ). Lần gửi lại mà POS vẫn trả CHUA_DONG_Y →
+// ném thẳng, không hỏi lại (không vòng lặp). Lúc khách đọc màn đồng ý KHÔNG tính là lượt chờ (vòng xoay không che màn).
+const CUA_CAN_DONG_Y = /^\/(don|nhan-diem|nhan-ma-bill|gift-card\/nhap|qua\/[^/]+\/doi)$/;
+
 function goi(phuongThuc, duong, than, choMs) {
-  if (soNgam || CUA_NGAM.includes(duong)) return goiThat(phuongThuc, duong, than, choMs);
-  demCho(1);
-  return goiThat(phuongThuc, duong, than, choMs).finally(() => demCho(-1));
+  const laNgam = !!soNgam || CUA_NGAM.includes(duong); // đọc ĐỒNG BỘ lúc gọi (lần gửi lại chạy sau await — không đọc lại cờ)
+  const mot = () => {
+    if (laNgam) return goiThat(phuongThuc, duong, than, choMs);
+    demCho(1);
+    return goiThat(phuongThuc, duong, than, choMs).finally(() => demCho(-1));
+  };
+  if (phuongThuc !== 'POST' || !CUA_CAN_DONG_Y.test(duong)) return mot();
+  const phien = doiPhien, tk = docToken();
+  return mot().catch(async (e) => {
+    if (e.code !== 'CHUA_DONG_Y' || !tk || docToken() !== tk) throw e;
+    const dongY = await hoiDongY(e);
+    // Phiên đổi trong lúc hỏi (đăng xuất, hết phiên, cửa sổ khác đăng nhập khách khác, gia hạn) → không tự gửi bằng phiên mới: ném lỗi gốc, khách bấm lại là xong.
+    if (!dongY || doiPhien !== phien || docToken() !== tk) throw e;
+    return mot();
+  });
 }
 
 // `choMs` (tuỳ chọn): quá ngần này ms chưa xong → huỷ, ném như mất mạng (status 0) — người gọi coi là "chưa rõ".

@@ -75,4 +75,5 @@ export const CHINH_SACH = [
   cY('dy2.docDk', 'Màn đồng ý khách cũ (khi bật Điều kiện GD chung): liên kết đọc Điều kiện', 'Đọc Điều kiện giao dịch chung'),
   cY('dy2.docCs', 'Màn đồng ý khách cũ (khi bật Điều kiện GD chung): liên kết đọc Chính sách', 'Đọc Chính sách riêng tư'),
   kY('dy.loi', 'Lời POS trả khi ghi đồng ý chính sách không được', 'POS › mã lỗi đồng ý chính sách; câu App tự viết sửa ở các mục loi.*'),
+  kY('dy.pos', 'Màn đồng ý mở khi bấm đặt đơn / nhận điểm / đổi quà / nhận thẻ quà mà POS báo chưa đồng ý: câu POS trả (trên cùng)', 'POS › lời mã CHUA_DONG_Y; POS không gửi lời thì App dùng mục loi.CHUA_DONG_Y (sửa được)'), // KH-DONG-Y-2
 ];

@@ -7,6 +7,7 @@
 //   hopTin (KH-THONG-BAO, hợp đồng v49 THONG-BAO-KM-1: GET /thong-bao (token), GET /thong-bao/chung, POST /thong-bao/:id/cham — tin ở P.tin / P.tinChung, lượt chạm ở P.cham;
 //     mặc định tắt → cả ba 404 KHONG_TIM_THAY như công tắc quán tắt) · chamGiaHan (ms trễ riêng của POST /gia-han) ·
 //   anhV43 (KH-HD-43, hẹn v43 ANH-APP-1: ảnh nhóm / ô cố định / hạng / gói / quà có ảnh thật — xem ANH_V43, có cả null và ảnh 404 — + /quan có số, địa chỉ) ·
+//   banBatBuoc / cauDongY (KH-DONG-Y-2: 5 cửa trả 403 CHUA_DONG_Y khi khách chưa đồng ý bản N; POST /toi/dong-y mở lại) ·
 //   v42 (POS cũ: /menu không nhom_ds / o_co_dinh, /hang /goi-nap /qua không `anh`, GET /quan 404). Mặc định: trường v43 có, ảnh null, /quan chỉ có tên.
 // Khuôn dựng App (esbuild main.jsx + CSS gộp vào index.html) chép từ cong_cu/thu_KHADMIN1.js (trinhDuyet).
 'use strict';
@@ -68,12 +69,13 @@ const HANG = [
 ];
 const GOI_NAP = [{ ma: 1, ten: 'Nạp 100.000đ', tra: 100000, vao: 105000, anh: null }, { ma: 2, ten: 'Nạp 200.000đ', tra: 200000, vao: 215000, anh: null }];
 const MENH_GIA = [{ ma: 1, ten: 'Thẻ quà 100.000đ', khach_tra: 100000, vao_tk: 100000 }, { ma: 2, ten: 'Thẻ quà 200.000đ (khuyến mãi)', khach_tra: 200000, vao_tk: 220000 }];
+const CUA_DONG_Y = ['POST /don', 'POST /nhan-diem', 'POST /nhan-ma-bill', 'POST /qua/:id/doi', 'POST /gift-card/nhap']; // KH-DONG-Y-2: 5 cửa trả CHUA_DONG_Y
 const VC = (code, mo_ta, kieu = 'tien', them = {}) => ({ code, mo_ta, nguon: 'khach_moi', kieu, min_order: 0, giam_ship: 0, ap_dung: 'tat_ca', chinh_chu: 1, status: 'available', discount_type: kieu === 'tien' ? 'fixed' : 'percent', discount_value: 20000, expires_at: '2026-12-31T23:59:59', ...them });
 
 /** Tạo một POS giả mới (mỗi lần chạy / mỗi ca một bản — không dùng chung trạng thái). */
 function taoPos() {
   const P = {
-    tinh: { dong: false, hetHang: '', loi500: false, cham: 0, hetPhien: false, tat404: false, thongBao: false, anhV43: false, v42: false, soDiaChi: false, hopTin: false }, // soDiaChi: v48 sổ địa chỉ (KH-SO-DIA-CHI) — bật thì /toi có dia_chi_ds + 3 cửa ghi
+    tinh: { dong: false, hetHang: '', loi500: false, cham: 0, hetPhien: false, tat404: false, thongBao: false, anhV43: false, v42: false, soDiaChi: false, hopTin: false, banBatBuoc: 0, cauDongY: null }, // soDiaChi: v48 sổ địa chỉ (KH-SO-DIA-CHI) — bật thì /toi có dia_chi_ds + 3 cửa ghi
     tin: [], tinChung: [], cham: [], thietBi: [], // KH-THONG-BAO
     menu: menuGoc(), luc: 0, goi: [], ngoaiHopDong: [], token: new Map(), vuaMa: new Set(), maGui: new Map(), baoPhi: new Map(), soDon: 0,
     khach: new Map(),
@@ -262,6 +264,11 @@ function taoPos() {
       default: break;
     }
     const chan = can(); if (chan) return chan;
+    // KH-DONG-Y-2 (hợp đồng TẠM DONG-Y-2): bật `tinh.banBatBuoc` = N → khách có số đã đồng ý (k.dong_y; vắng = 1 như GET /toi) nhỏ hơn N bị 5 cửa trả 403 CHUA_DONG_Y
+    // TRƯỚC mọi kiểm khác (chưa tạo gì). `tinh.cauDongY`: lời POS (null → lời mặc định của POS giả; '' → POS không gửi lời).
+    if (P.tinh.banBatBuoc && CUA_DONG_Y.includes(key) && (Number.isFinite(k.dong_y) ? k.dong_y : 1) < P.tinh.banBatBuoc) {
+      return { st: 403, o: { ...(P.tinh.cauDongY === '' ? {} : { error: P.tinh.cauDongY || 'Lời POS giả: cần đồng ý Chính sách để tiếp tục' }), code: 'CHUA_DONG_Y' } };
+    }
     switch (key) {
       case 'GET /toi': return ok({ khach: raKhach(k, { qr: `KH-${k.sdt}`, hang: k.hang, so_du_vi: k.so_du_vi, qua_chao_mung: k.qua_chao_mung, co_mat_khau: !!k.mk, co_pin: !!k.pin, gioi_thieu: k.gioi_thieu, dong_y_phien_ban: Number.isFinite(k.dong_y) ? k.dong_y : PHIEN_BAN_CS, ...(P.tinh.soDiaChi ? { dia_chi_ds: raSo(k) } : {}) }) });
       case 'POST /toi/dia-chi': {
