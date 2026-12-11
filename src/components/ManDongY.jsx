@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { dongYChinhSach } from '../api.js';
 import { cuaToi, gopToi } from '../duLieuKhach.js';
 import { PHIEN_BAN_CHINH_SACH, BAT_DIEU_KIEN } from '../chinhSach.js';
+import { baoDaDongY } from '../hoiDongY.js';
 import { nd, ndDau } from '../noiDung/nd.js';
 import Chu from './Chu.jsx';
 import { Ico } from './BieuTuong.jsx';
@@ -25,6 +26,7 @@ export function dungDongY(khiXong) {
       const r = await dongYChinhSach(PHIEN_BAN_CHINH_SACH);
       gopToi(cuaToi, { dong_y_phien_ban: r && Number.isFinite(r.dong_y_phien_ban) ? r.dong_y_phien_ban : PHIEN_BAN_CHINH_SACH });
       cuaToi.layMoi(); // bỏ lệnh GET /toi đang bay từ TRƯỚC lệnh ghi (bản cũ còn `null` sẽ đè số vừa gộp → màn che hiện lại)
+      baoDaDongY(); // lệnh gửi trước lúc này mà về 403 CHUA_DONG_Y muộn → api.js gửi lại thẳng, không hỏi lần hai
       if (khiXong) khiXong();
     } catch (e) { datLoi(e.message); } finally { ban.current = false; datDang(false); }
   };

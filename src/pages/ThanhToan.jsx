@@ -115,7 +115,22 @@ export default function ThanhToan({ gio: gioCa, the, nap, qua, ds, maGiam, vouch
   const [dangHuy, datDangHuy] = useState(false);
   const [hoiHuy, datHoiHuy] = useState(false); // T-04: "Huỷ đơn đó" hỏi lại một lần (khuôn HoiXoa, như Theo dõi đơn)
   const gui = useRef(null);
-  if (!gui.current) gui.current = khoaGui((than) => guiDonAnToan(than, { khiGuiLai: () => datGuiLai(true) }));
+  // KH-DONG-Y-2: lần gửi đang chạy { ghi, cu, daXoa }. POS trả CHUA_DONG_Y ở lần gửi ĐẦU của đơn MỚI = chắc chưa tạo → xoá bản ghi trong lúc khách đọc màn đồng ý
+  // (tải lại / tắt App lúc đó không kẹt "chưa rõ"); đồng ý → ghi lại ĐÚNG bản ghi đó (cùng khoa_gui) ngay trước lần gửi lại — trừ khi đã có lần gửi chưa rõ KHÁC (cửa sổ khác) → thôi gửi.
+  // Gửi lại đúng đơn cũ (`cu`): GIỮ bản ghi (403 không chứng minh lần trước chưa tạo).
+  const lanGui = useRef(null);
+  const dongYDon = useRef({
+    khiCho: () => { const l = lanGui.current; if (l && !l.cu && conChuaRo(docGuiDo(), l.ghi.khoa_gui)) { ghiGuiDo(null); l.daXoa = true; } },
+    truocGuiLai: () => {
+      const l = lanGui.current;
+      if (!l || !l.daXoa) return true;
+      const g = docGuiDo();
+      if (g && g.khoa_gui !== l.ghi.khoa_gui && !g.ma_don) return false;
+      ghiGuiDo(l.ghi); l.daXoa = false;
+      return true;
+    },
+  });
+  if (!gui.current) gui.current = khoaGui((than) => guiDonAnToan(than, { khiGuiLai: () => datGuiLai(true), dongY: dongYDon.current }));
 
   // QUA_NHIEU_LAN: đếm ngược thu_lai_sau_giay (đồng hồ máy chỉ đếm giây).
   const conGiay = hetLuc ? Math.max(0, Math.ceil((hetLuc - Date.now()) / 1000)) : 0;
@@ -183,6 +198,7 @@ export default function ThanhToan({ gio: gioCa, the, nap, qua, ds, maGiam, vouch
     if (!p) return Promise.resolve(); // đang gửi: bấm thêm không tạo đơn thứ hai
     const ghi = cu || { ...banGhiGui(than), ...(giao ? { chi_tiet: kg.o.chiTiet.trim() } : {}) }; // chi_tiet: ghi "địa chỉ đã giao" khi đơn giao xong
     ghiGuiDo(ghi); // TRƯỚC khi gửi: tải lại / tab khác giữa chừng vẫn thấy "chưa rõ"
+    lanGui.current = { ghi, cu: !!cu, daXoa: false };
     datDang(true); datGuiLai(false); datThongBao(''); datCanPin(false);
     return p.then((don) => {
       ghiGuiDo({ ...ghi, ma_don: don.ma, giu_vi: don.giuVi, con_lai: don.conLai });
@@ -200,7 +216,7 @@ export default function ThanhToan({ gio: gioCa, the, nap, qua, ds, maGiam, vouch
       // Cờ DAT_ONLINE tắt: chưa gửi gì tới POS nhưng bản ghi là của lần "chưa rõ" TRƯỚC → GIỮ (không coi là "chưa tạo").
       if (cu && e.code === 'CHUA_MO') { datMoPin(null); datThongBao(e.message); return; }
       if (MA_PIN.includes(e.code)) { if (!cu) ghiGuiDo(null); throw e; }
-      ghiGuiDo(null);
+      if (conChuaRo(docGuiDo(), ghi.khoa_gui)) ghiGuiDo(null); // chỉ xoá bản ghi CỦA lần gửi này (KH-DONG-Y-2: có thể đã xoá lúc chờ đồng ý, cửa sổ khác đã ghi lần gửi của nó)
       datMoPin(null);
       // Gửi lại đơn CŨ mà giá đã đổi: báo giá POS kèm theo là của giỏ cũ → KHÔNG đè bảng tiền của giỏ đang xem.
       if (cu && e.code === 'GIA_DA_DOI') { datThongBao(nd('loi.GIA_DA_DOI_CU')); return; }

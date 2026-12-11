@@ -143,6 +143,51 @@ const CAU_POS = 'Bạn cần đồng ý Chính sách riêng tư và Điều ki�
       let e = null; try { await D.guiDonAnToan(than, { gui: A.datDonApp, cho: () => Promise.resolve() }); } catch (x) { e = x; }
       k('A9 "Để sau" ở Thanh toán → guiDonAnToan ném lỗi CHUA_DONG_Y (loại "chưa tạo": màn xoá bản ghi gửi, hiện câu như lỗi thường), không tự gửi lại', !!e && e.code === 'CHUA_DONG_Y' && D.loaiLoi(e) === 'chua_tao' && luot.length === 1, J({ e: e && e.code, n: luot.length }));
     });
+    await thu('A10', async () => {
+      A.datDauKhach(() => globalThis.__chu);
+      globalThis.__chu = 'chu-A';
+      datLai(null); hang.push(CDY, { st: 200, o: { success: true } });
+      const p = A.nhanDiem('BILL123').then(() => 'ok', (x) => x.code);
+      await cho(20);
+      A.luuToken('tk-A-moi'); // App tự gia hạn / đổi mật khẩu trong lúc khách đọc màn: token MỚI, CÙNG khách
+      H.traLoiDongY(true);
+      const kq = await p;
+      k('A10 token đổi nhưng CÙNG khách (dấu vết kh_chu y như lúc gửi) → vẫn gửi lại sau khi đồng ý', kq === 'ok' && luot.length === 2, J({ kq, n: luot.length }));
+      datLai(null); hang.push(CDY);
+      const p2 = A.nhanDiem('BILL123').then(() => 'ok', (x) => x.code);
+      await cho(20);
+      A.luuToken('tk-B'); globalThis.__chu = 'chu-B'; // cửa sổ khác đăng nhập khách KHÁC
+      H.traLoiDongY(true);
+      const kq2 = await p2;
+      k('A10 token đổi sang khách KHÁC → không gửi lại', kq2 === 'CHUA_DONG_Y' && luot.length === 1, J({ kq2, n: luot.length }));
+      A.datDauKhach(() => null); A.luuToken('tk-A');
+    });
+    await thu('A11', async () => {
+      datLai(null); hang.push({ ...CDY, tre: 60 }, { st: 200, o: { success: true } });
+      const p = A.nhanDiem('BILL123').then(() => 'ok', (x) => x.code);
+      await cho(10);
+      H.baoDaDongY(); // khách vừa đồng ý (màn mở App / trang Chính sách) khi lệnh còn đang bay
+      const kq = await p;
+      k('A11 403 CHUA_DONG_Y về MUỘN của lệnh gửi TRƯỚC lúc khách vừa đồng ý → gửi lại thẳng, KHÔNG mở màn lần hai', kq === 'ok' && soHoi === 0 && luot.length === 2, J({ kq, soHoi, n: luot.length }));
+    });
+    await thu('A12', async () => {
+      const ghi = [];
+      const tuy = (tl) => ({ khiCho: () => ghi.push(['cho', H.docHoiDongY() === null]), truocGuiLai: () => { ghi.push(['lai']); return tl; } });
+      datLai(true); hang.push(CDY, { st: 200, o: { success: true, ma_don: 'A1' } });
+      await A.datDonApp({ khoa_gui: 'k1' }, tuy(true));
+      k('A12 POST /don: khiCho gọi TRƯỚC khi mở màn đồng ý, truocGuiLai ngay trước lần gửi lại', J(ghi) === J([['cho', true], ['lai']]) && luot.length === 2, J(ghi));
+      ghi.length = 0; datLai(true); hang.push(CDY);
+      let e = null; try { await A.datDonApp({ khoa_gui: 'k2' }, tuy(false)); } catch (x) { e = x; }
+      k('A12 truocGuiLai trả false (đã có lần gửi chưa rõ khác) → không gửi lại, ném lỗi gốc', !!e && e.code === 'CHUA_DONG_Y' && luot.length === 1 && J(ghi) === J([['cho', true], ['lai']]), J(ghi));
+      ghi.length = 0; datLai(false); hang.push(CDY);
+      e = null; try { await A.datDonApp({ khoa_gui: 'k3' }, tuy(true)); } catch (x) { e = x; }
+      k('A12 "Để sau" → khiCho có, truocGuiLai KHÔNG', !!e && J(ghi) === J([['cho', true]]), J(ghi));
+      const D = await nap('src/datDon.js');
+      const nhan = [];
+      datLai(true); hang.push({ st: 500, o: { error: 'x', code: 'LOI_MAY_CHU' } }, CDY, { st: 200, o: { success: true, ma_don: 'A9', so_hd: 'H', tong: 1, giu_vi: 0, con_lai: 1, tien_trinh: 'cho_tra', qr: null, trung: false } });
+      await D.guiDonAnToan({ khoa_gui: 'k4' }, { gui: (t, x) => { nhan.push(x ? 'co' : 'khong'); return A.datDonApp(t, x); }, cho: () => Promise.resolve(), dongY: tuy(true) });
+      k('A12 guiDonAnToan đưa khiCho / truocGuiLai CHỈ ở lần gửi đầu (403 sau một lần chưa rõ không chứng minh chưa tạo → bản ghi giữ)', J(nhan) === J(['co', 'khong']), J(nhan));
+    });
   }
 
   console.log('  — nguồn');
@@ -157,7 +202,7 @@ const CAU_POS = 'Bạn cần đồng ý Chính sách riêng tư và Điều ki�
   const mdy = boCT(docTho('src/components/ManDongY.jsx'));
   k('N4 ManDongY: câu POS trên cùng (role=alert, data-nd dy.pos / loi.CHUA_DONG_Y), lớp dy-tren, dungDongY(khiDongY) gọi khiXong sau gopToi',
     /loiPos && <div className="nt-state dy-cau" role="alert">/.test(mdy) && /ndDau\('dy\.pos'\)/.test(mdy) && /ndDau\('loi\.CHUA_DONG_Y'\)/.test(mdy) && /dy-tren/.test(mdy)
-    && /gopToi\(cuaToi[\s\S]*?cuaToi\.layMoi\(\);\s*if \(khiXong\) khiXong\(\);/.test(mdy));
+    && /gopToi\(cuaToi[\s\S]*?cuaToi\.layMoi\(\);\s*baoDaDongY\(\);\s*if \(khiXong\) khiXong\(\);/.test(mdy));
   const css = boCT(docTho('src/giaoDien/chinh_sach.css'));
   const zTren = Number((/\.dy-man\.dy-tren\{ z-index:(\d+);/.exec(css) || [])[1]);
   const zPin = Number((/\.pin-sheet\{ z-index:(\d+);/.exec(docTho('src/giaoDien/demo_1.css')) || [])[1]);
@@ -167,6 +212,10 @@ const CAU_POS = 'Bạn cần đồng ý Chính sách riêng tư và Điều ki�
   const muc = IDX.DANH_MUC ? IDX.DANH_MUC.find((m) => m.khoa === 'dy.pos') : null;
   k('N6 danh mục: dy.pos là mục KHOÁ "Lấy từ POS" (nhóm A — câu POS nguyên văn) ở nhóm màn Đồng ý chính sách; loi.CHUA_DONG_Y (dự phòng) có sẵn',
     !!muc && muc.khoaBoi === 'pos' && muc.man === 'Đồng ý chính sách' && !!IDX.DANH_MUC.find((m) => m.khoa === 'loi.CHUA_DONG_Y'), IDX.loiNap || J(muc));
+  const tt = boCT(docTho('src/pages/ThanhToan.jsx'));
+  k('N8 Thanh toán: CHUA_DONG_Y ở lần gửi đầu của đơn MỚI → xoá bản ghi trong lúc hỏi, ghi lại đúng bản ghi trước khi gửi lại; lỗi chỉ xoá bản ghi của chính lần gửi',
+    /khiCho: \(\) => \{ const l = lanGui\.current; if \(l && !l\.cu && conChuaRo\(docGuiDo\(\), l\.ghi\.khoa_gui\)\) \{ ghiGuiDo\(null\); l\.daXoa = true; \} \}/.test(tt)
+    && /ghiGuiDo\(l\.ghi\); l\.daXoa = false;/.test(tt) && /dongY: dongYDon\.current/.test(tt) && /if \(conChuaRo\(docGuiDo\(\), ghi\.khoa_gui\)\) ghiGuiDo\(null\);/.test(tt));
   const pg = docTho('viec/KH-THU-TONG-1/pos_gia.js');
   k('N7 POS giả: banBatBuoc → 5 cửa trả 403 CHUA_DONG_Y', /const CUA_DONG_Y = \['POST \/don', 'POST \/nhan-diem', 'POST \/nhan-ma-bill', 'POST \/qua\/:id\/doi', 'POST \/gift-card\/nhap'\]/.test(pg) && /code: 'CHUA_DONG_Y'/.test(pg));
 
@@ -257,6 +306,58 @@ async function trinhDuyet(pw) {
     k('B2 "Để sau" → màn đóng, KHÔNG gửi lại (1 lượt POST /don), không đơn', (await t.locator(manDY).count()) === 0 && dem(pos, '/don') === 1 && kh.don.length === 0);
     k('B2 vẫn đăng nhập, vẫn ở Thanh toán; câu POS hiện như lỗi thường; bản ghi gửi đã xoá',
       (await url(t)) === '/thanhtoan' && await t.evaluate(() => !!localStorage.getItem('kh_token') && !localStorage.getItem('kh_don_gui')) && (await chu(t, '.screen.active')).includes(CAU_POS));
+  });
+
+  const veThanhToan = async (t, vi = false) => {
+    await t.goto(URL0 + '/mon/tra-luc-bao'); await boBangQua(t); await t.locator('.detail-addcart').waitFor(); await t.click('.detail-addcart');
+    await doi(t, async () => !/\/mon\//.test(await url(t)));
+    await t.goto(URL0 + '/thanhtoan'); await boBangQua(t); await t.locator('.nut-dat').waitFor();
+    if (!!(await t.locator('.the-vi .switch.on').count()) !== vi) await t.click('.the-vi');
+    await doi(t, async () => (vi ? /Trừ ví/ : /QR/).test(await chu(t, '.nut-dat')));
+  };
+  const banGhi = (t) => t.evaluate(() => localStorage.getItem('kh_don_gui'));
+
+  // ── 8. (soát vòng 1, lỗi 1) tải lại trang lúc màn đồng ý đang mở → không kẹt "chưa rõ", đặt lại được ──
+  await may('B8 tải lại lúc đang hỏi', async ({ t, pos, kh }) => {
+    await veThanhToan(t);
+    batChan(pos, kh);
+    await t.click('.nut-dat');
+    await coCauPos(t);
+    k('B8 POS trả CHUA_DONG_Y (chắc chưa tạo) → trong lúc khách đọc màn đồng ý, bản ghi lần gửi (kh_don_gui) đã xoá', (await banGhi(t)) === null, await banGhi(t));
+    kh.dong_y = 1; pos.tinh.banBatBuoc = 0; // khách đồng ý ở nơi khác (vd quầy / máy khác) rồi mở lại App
+    await t.reload(); await boBangQua(t); await t.locator('.nut-dat').waitFor();
+    await t.waitForTimeout(400);
+    k('B8 tải lại → Thanh toán KHÔNG báo "Lần đặt trước chưa rõ kết quả", nút đặt dùng được', !/chưa rõ kết quả/.test(await chu(t, '.screen.active')) && await t.locator('.nut-dat').isEnabled());
+    if (await t.locator('.the-vi .switch.on').count()) await t.click('.the-vi');
+    await doi(t, async () => /QR/.test(await chu(t, '.nut-dat')));
+    await t.click('.nut-dat');
+    k('B8 đặt lại → Theo dõi đơn, POS có ĐÚNG MỘT đơn (lần 403 không tạo gì)', await doi(t, async () => /^\/don\//.test(await url(t))) && kh.don.length === 1 && dem(pos, '/don') === 2, J({ don: kh.don.length, n: dem(pos, '/don') }));
+  });
+
+  // ── 9. ví + PIN gặp CHUA_DONG_Y: màn đồng ý trên bảng PIN; đồng ý → trừ ví MỘT lần ──
+  await may('B9 ví + PIN', async ({ t, pos, kh }) => {
+    await veThanhToan(t, true);
+    const duTruoc = kh.so_du_vi;
+    batChan(pos, kh);
+    await t.click('.nut-dat'); await t.locator('.pin-sheet').waitFor(); await t.keyboard.type('1357'); await t.keyboard.press('Enter');
+    k('B9 nhập PIN → POS trả CHUA_DONG_Y → màn đồng ý nổi trên bảng PIN', await coCauPos(t) && await t.locator(manDY).isVisible());
+    await dongY(t);
+    const xong = await doi(t, async () => /^\/don\//.test(await url(t)) && kh.don.length === 1);
+    const ds = pos.goi.filter((g) => g.pt === 'POST' && g.duong === '/don').map((g) => [g.than.khoa_gui, g.than.cach_tra, g.than.pin]);
+    k('B9 đồng ý → tự đặt trả ví MỘT đơn (2 lượt cùng khoa_gui + PIN), ví trừ một lần', xong && ds.length === 2 && J(ds[0]) === J(ds[1]) && ds[0][1] === 'vi' && kh.don[0].cach_tra === 'vi' && kh.so_du_vi === duTruoc - kh.don[0].tong, J({ ds, du: kh.so_du_vi }));
+  });
+
+  // ── 10. hết phiên (401) lúc đang hỏi: đồng ý → POST /toi/dong-y 401 → thoát phiên, KHÔNG gửi lại đơn ──
+  await may('B10 401 lúc đang hỏi', async ({ t, pos, kh }) => {
+    await veThanhToan(t);
+    batChan(pos, kh);
+    await t.click('.nut-dat');
+    await coCauPos(t);
+    pos.tinh.hetPhien = true;
+    await dongY(t);
+    k('B10 401 → màn đồng ý đóng, về /dangnhap?tiep=%2Fthanhtoan, token xoá; không gửi lại đơn, không đơn, không bản ghi "chưa rõ"',
+      await doi(t, async () => (await url(t)) === '/dangnhap?tiep=%2Fthanhtoan') && (await t.locator('.dy-man').count()) === 0 && dem(pos, '/don') === 1 && kh.don.length === 0
+      && await t.evaluate(() => !localStorage.getItem('kh_token') && !localStorage.getItem('kh_don_gui')), J({ url: await url(t), n: dem(pos, '/don') }));
   });
 
   // ── 3. /nhan-diem: đồng ý → +25 điểm MỘT lần; 4. /nhan-ma-bill ──

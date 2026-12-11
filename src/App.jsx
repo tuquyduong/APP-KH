@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { docToken, xoaToken, datKhiHetPhien, layChiTietDon, layChuongTrinh, layQuangCao, ngam } from './api.js';
+import { docToken, xoaToken, datKhiHetPhien, datDauKhach, layChiTietDon, layChuongTrinh, layQuangCao, ngam } from './api.js';
 import { PHUT_KIEM } from './dangKySW.js';
 import { cuaToi, cuaDiem, cuaDon, cuaVoucher, CUA_KHACH, lamMoi, xoaKhoKhach, napTomTat, luuTomTat, dungLamMoiNgam } from './duLieuKhach.js';
 import { dsGui, chamVoucher, CHON_RONG } from './voucherGio.js';
@@ -14,7 +14,7 @@ import { docChuongTrinh } from './chuongTrinh.js';
 import { LIEN_HE, coLienHe, napQuan, dungQuan } from './noiDung/lienHe.js';
 import { xoaMenuLuu } from './menuLuu.js';
 import { monChoTrang } from './menuLoc.js';
-import { doiKhach, xoaTatCa } from './luuMay.js';
+import { doiKhach, xoaTatCa, docChu } from './luuMay.js';
 import { giaHanNeuCan } from './giaHan.js';
 import { bayGio, coBayGio } from './bayGio.js';
 import { khoGioHoatDong } from './gioHoatDong.js';
@@ -103,6 +103,7 @@ function docVaXoaMaTrenDiaChi() {
   }
   return ma;
 }
+datDauKhach(() => docChu()); // KH-DONG-Y-2: api.js so dấu vết khách (gửi lại sau khi đồng ý khi token đổi mà vẫn cùng khách)
 const MA_DOC = docVaXoaMaTrenDiaChi();
 // Chạm tin đẩy (KH-THONG-BAO): sw.js / App iPhone mở `/trangchu?mo=<mo>&tin=<id>` — đọc MỘT lần, xoá khỏi thanh địa chỉ NGAY (như ?ma=), App mở theo `mo` + báo /cham (tu "day").
 function docVaXoaTinTrenDiaChi() {

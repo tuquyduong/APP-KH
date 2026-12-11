@@ -2,7 +2,7 @@
 // Token khách KHÔNG BAO GIỜ sang /api/nd (goiKho không đọc token); vé quản trị KHÔNG BAO GIỜ sang /api/kh (goi không nhận vé).
 import { loiTheoCode, ghepDiaChi } from './dinhDang.js';
 import { CHAN_KHI_SUA } from './noiDung/quanTri.js';
-import { hoiDongY } from './hoiDongY.js';
+import { hoiDongY, soLanDongY } from './hoiDongY.js';
 
 const ENV = import.meta.env || {};
 
@@ -28,6 +28,9 @@ export function xoaToken() {
   try { localStorage.removeItem(KHOA_TOKEN); } catch { /* không có gì để xoá */ }
 }
 export const datKhiHetPhien = (f) => { khiHetPhien = f; };
+// Dấu vết khách đang giữ máy (luuMay.docChu — App đặt; api.js không nạp luuMay để khỏi vòng nạp). KH-DONG-Y-2: token đổi mà vẫn cùng khách (gia hạn, đổi mật khẩu) vẫn gửi lại.
+let dauKhach = () => null;
+export const datDauKhach = (f) => { dauKhach = f; };
 /** KH-MK-1: token vừa xác minh mã khi CHƯA tạo mật khẩu — chỉ giữ trong bộ nhớ trang (tắt App / rời màn → mất, không vào App khi chưa có mật khẩu). */
 export const datTokenTam = (t) => { doiPhien++; tokenBoNho = t; };
 
@@ -71,9 +74,11 @@ export function ngam(f) { soNgam++; try { return f(); } finally { soNgam--; } }
 // MỘT chỗ ở đây: lỗi đó → mở màn đồng ý (hoiDongY.js → App.jsx → ManDongY, kèm câu POS) → khách đồng ý xong thì gửi lại ĐÚNG lệnh đó MỘT lần (cùng đối tượng
 // `than` — đơn: cùng khoa_gui; đổi quà: cùng ma_bam); "Để sau" / phiên đổi trong lúc hỏi → ném lỗi GỐC (màn hiện như cũ). Lần gửi lại mà POS vẫn trả CHUA_DONG_Y →
 // ném thẳng, không hỏi lại (không vòng lặp). Lúc khách đọc màn đồng ý KHÔNG tính là lượt chờ (vòng xoay không che màn).
+// Lệnh gửi TRƯỚC lúc khách vừa đồng ý (soLanDongY tăng) mà 403 về muộn → gửi lại thẳng, không mở màn lần hai.
+// `tuy` (tuỳ chọn, POST /don): `khiCho()` — POS vừa trả CHUA_DONG_Y (chắc CHƯA tạo), trước khi chờ khách; `truocGuiLai()` — ngay trước lần gửi lại, trả false = thôi gửi.
 const CUA_CAN_DONG_Y = /^\/(don|nhan-diem|nhan-ma-bill|gift-card\/nhap|qua\/[^/]+\/doi)$/;
 
-function goi(phuongThuc, duong, than, choMs) {
+function goi(phuongThuc, duong, than, choMs, tuy = {}) {
   const laNgam = !!soNgam || CUA_NGAM.includes(duong); // đọc ĐỒNG BỘ lúc gọi (lần gửi lại chạy sau await — không đọc lại cờ)
   const mot = () => {
     if (laNgam) return goiThat(phuongThuc, duong, than, choMs);
@@ -81,12 +86,16 @@ function goi(phuongThuc, duong, than, choMs) {
     return goiThat(phuongThuc, duong, than, choMs).finally(() => demCho(-1));
   };
   if (phuongThuc !== 'POST' || !CUA_CAN_DONG_Y.test(duong)) return mot();
-  const phien = doiPhien, tk = docToken();
+  const phien = doiPhien, tk = docToken(), chu = dauKhach(), dy = soLanDongY();
+  // Vẫn đúng phiên của lúc gửi: trang chưa xoá / đặt lại phiên, còn token, và cùng token HOẶC cùng khách (token đổi do gia hạn / đổi mật khẩu).
+  // Khác (đăng xuất, hết phiên, cửa sổ khác đăng nhập khách khác) → không tự gửi bằng phiên mới: ném lỗi gốc, khách bấm lại là xong.
+  const cungPhien = () => doiPhien === phien && !!tk && !!docToken() && (docToken() === tk || (!!chu && dauKhach() === chu));
   return mot().catch(async (e) => {
-    if (e.code !== 'CHUA_DONG_Y' || !tk || docToken() !== tk) throw e;
-    const dongY = await hoiDongY(e);
-    // Phiên đổi trong lúc hỏi (đăng xuất, hết phiên, cửa sổ khác đăng nhập khách khác, gia hạn) → không tự gửi bằng phiên mới: ném lỗi gốc, khách bấm lại là xong.
-    if (!dongY || doiPhien !== phien || docToken() !== tk) throw e;
+    if (e.code !== 'CHUA_DONG_Y' || !cungPhien()) throw e;
+    if (tuy.khiCho) tuy.khiCho();
+    const dongY = soLanDongY() > dy || await hoiDongY(e);
+    if (!dongY || !cungPhien()) throw e;
+    if (tuy.truocGuiLai && tuy.truocGuiLai() === false) throw e;
     return mot();
   });
 }
@@ -167,7 +176,7 @@ export const datPin = (pin, pinLai, pinCu) => goi('PUT', '/pin', { pin, pin_lai:
 // Đặt đơn (hợp đồng v9). Thân dựng ở datDon.js. POST /don chờ tối đa MS_CHO_DAT_DON rồi coi là "chưa rõ" (datDon.guiDonAnToan gửi lại cùng khoá).
 const MS_CHO_DAT_DON = 20000;
 export const baoGiaGio = (than) => goi('POST', '/gio/bao-gia', than);
-export const datDonApp = (than) => goi('POST', '/don', than, MS_CHO_DAT_DON);
+export const datDonApp = (than, tuy) => goi('POST', '/don', than, MS_CHO_DAT_DON, tuy); // tuy: KH-DONG-Y-2 (khiCho / truocGuiLai — datDon.guiDonAnToan chỉ đưa ở lần gửi đầu)
 export const huyDonApp = (ma) => goi('POST', `/don/${encodeURIComponent(ma)}/huy`);
 // Đổi điểm lấy quà (hợp đồng v31 DOI-DIEM-1, KH-DOI-2; App để tắt bằng `hien.dq`): cả ba cửa CÓ token. Đổi = chỉ voucher, KHÔNG PIN; `ma_bam` (DoiQua.jsx — một mã cho
 // một lần mở hộp) chống trừ hai lần: gửi lại cùng mã → POS 409 DA_DOI_ROI. Gửi qua datDon.guiDonAnToan (tự gửi lại khi chưa rõ) — cùng giờ chờ như POST /don.

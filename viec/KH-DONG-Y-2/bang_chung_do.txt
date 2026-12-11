@@ -9,8 +9,12 @@ Bài mới: cong_cu/thu_KHDONGY2.js (phần 1 Node + nguồn; phần 2 Chromium 
 ĐỎ trên gốc 8684de9 (trước khi main thêm b5f3f22 — b5f3f22 chỉ thêm chữ chính sách bản 2, không đụng tệp nào của việc này), Chromium:
 - src gốc + kho hoiDongY.js + POS giả mới: 19 đạt · 24 hỏng — B1, B3, B6, B7 không mở màn đồng ý; B1–B7 dừng (không có nút "Đồng ý và tiếp tục").
 
-XANH trên nhánh:
-- KHONG_TRINH_DUYET=1: 35 đạt · 0 hỏng
-- Chromium (NODE_PATH=$(npm root -g)): 59 đạt · 0 hỏng
+Soát độc lập vòng 1 (KHÔNG ĐẠT → sửa): bài thêm A10–A12, N8 (Node) + B8 tải lại lúc đang hỏi, B9 ví + PIN, B10 401 (Chromium).
+ĐỎ trên bản nhánh trước khi sửa (24de940), Chromium: 64 đạt · 11 hỏng — B8 "kh_don_gui còn trong lúc hỏi" + "tải lại báo chưa rõ, không đặt được" (đúng lỗi người soát),
+  A10 (gia hạn token → không gửi lại), A11 (403 về muộn → hỏi lần hai), A12 (không có khiCho / truocGuiLai), N4, N8.
 
-SỐ CA cong_cu/thu_KHDONGY2.js: 35
+XANH trên nhánh:
+- KHONG_TRINH_DUYET=1: 43 đạt · 0 hỏng
+- Chromium (NODE_PATH=$(npm root -g)): 76 đạt · 0 hỏng
+
+SỐ CA cong_cu/thu_KHDONGY2.js: 43

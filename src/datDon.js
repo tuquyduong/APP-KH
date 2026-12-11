@@ -170,12 +170,12 @@ const choThat = (ms) => new Promise((x) => setTimeout(x, ms));
  * còn lại → ném { code: 'KHONG_BIET', goc: mã POS } (người gọi GIỮ bản ghi): 'dung', hết lượt, và 4xx đến SAU một lần chưa rõ — chuỗi đã có lần
  * POS có thể chạy dở nên 4xx sau đó không chứng minh chưa tạo (chủ quán 05.11).
  */
-export async function guiDonAnToan(than, { gui = canMo(datDonApp), cho = choThat, khiGuiLai = () => {}, doc = docDatDon } = {}) {
+export async function guiDonAnToan(than, { gui = canMo(datDonApp), cho = choThat, khiGuiLai = () => {}, doc = docDatDon, dongY } = {}) {
   const dem = {};
   for (let lan = 0; ; lan++) {
     let loi;
     try {
-      const don = doc(await gui(than));
+      const don = doc(await gui(than, lan === 0 ? dongY : undefined)); // KH-DONG-Y-2: `dongY` chỉ ở lần đầu — 403 sau một lần chưa rõ không chứng minh chưa tạo
       if (don) return don;
       loi = { status: 200 };
     } catch (e) { loi = e; }

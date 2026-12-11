@@ -20,11 +20,16 @@ Một chỗ chung (không sửa từng màn): lệnh gọi một trong 5 cửa n
 - `src/components/ManDongY.jsx`: prop `loiPos` (câu POS trên cùng, `role=alert`, data-nd `dy.pos` khi POS gửi lời, `loi.CHUA_DONG_Y` khi không), lớp `dy-tren`; `dungDongY(khiXong)`
   gọi `khiXong` sau `gopToi` + `cuaToi.layMoi()` (màn mở App tự tắt vì `/toi` đã có số mới).
 - `src/giaoDien/chinh_sach.css`: `.dy-man.dy-tren{ z-index:97 }` (trên `.sheet` 90, dải báo 95, bảng PIN 96), `.dy-cau`.
+- Soát vòng 1 (sửa): Thanh toán — POS trả CHUA_DONG_Y ở lần gửi ĐẦU của đơn MỚI (chắc chưa tạo) → `khiCho` xoá `kh_don_gui` TRƯỚC khi chờ khách (tải lại / tắt App lúc màn đồng ý
+  đang mở không kẹt "chưa rõ"); đồng ý → `truocGuiLai` ghi lại ĐÚNG bản ghi đó (cùng `khoa_gui`) ngay trước lần gửi lại; cửa sổ khác đã có lần gửi chưa rõ khác → thôi gửi.
+  Gửi lại đúng đơn cũ (`cu`) và 403 sau một lần chưa rõ (guiDonAnToan chỉ đưa `dongY` ở lần đầu) → GIỮ bản ghi. Lỗi 4xx chỉ xoá bản ghi CỦA chính lần gửi (`conChuaRo`).
+  api.js: so cùng KHÁCH (dấu vết `kh_chu` qua `datDauKhach` — App đặt `docChu`) chứ không chỉ cùng token (gia hạn lúc khách đọc màn vẫn gửi lại); lệnh gửi TRƯỚC lúc khách vừa
+  đồng ý (`baoDaDongY` / `soLanDongY` ở hoiDongY.js, gọi trong `dungDongY`) mà 403 về muộn → gửi lại thẳng, không mở màn lần hai.
 - Đường lỗi của từng màn không đổi: Thanh toán (`guiDonAnToan`: 403 có code ở lần đầu = "chưa tạo" → xoá `kh_don_gui`, hiện câu), Nhập mã (NhanMa), Đổi quà (HopDoi), Nhận thẻ quà (NhapMaQua).
 - Chế độ sửa /admin: không đụng (api.js chặn mọi lệnh ghi trước khi tới POS → không bao giờ có CHUA_DONG_Y).
 
 ## Phạm vi
-src/api.js, src/hoiDongY.js (mới), src/App.jsx, src/components/ManDongY.jsx, src/giaoDien/chinh_sach.css, src/noiDung/nd/chinhSach.js (mục khoá `dy.pos`),
+src/api.js, src/hoiDongY.js (mới), src/App.jsx, src/components/ManDongY.jsx, src/giaoDien/chinh_sach.css, src/noiDung/nd/chinhSach.js (mục khoá `dy.pos`), src/pages/ThanhToan.jsx + src/datDon.js (soát vòng 1: bản ghi gửi),
 viec/KH-THU-TONG-1/pos_gia.js (`tinh.banBatBuoc`, `tinh.cauDongY`), cong_cu/thu_KHDONGY2.js (mới).
 
 ## Nghiệm thu
@@ -36,6 +41,8 @@ viec/KH-THU-TONG-1/pos_gia.js (`tinh.banBatBuoc`, `tinh.cauDongY`), cong_cu/thu_
 - A6 màn đồng ý nổi trên hộp đổi quà / bảng PIN; vòng xoay không che.
 - A7 chữ mới có khoá + `data-nd`, sửa được ở /admin: `dy.pos` (mục KHOÁ "Lấy từ POS" — câu POS nguyên văn) ở nhóm màn "Đồng ý chính sách"; chữ dự phòng dùng mục có sẵn
   `loi.CHUA_DONG_Y`. Mục mới tới được ở /admin: Đi tới màn → Chữ của màn này (màn Đăng nhập — nhóm "Đồng ý chính sách" đã gắn ở manNhom) / Tìm chữ "Đồng ý" (thu_KHADMIN2 xanh).
+- A9 (soát vòng 1) 403 → màn đồng ý mở → tải lại trang → Thanh toán không báo "chưa rõ", đặt được, POS một đơn; ví + PIN gặp CHUA_DONG_Y → một đơn trừ ví một lần;
+  401 lúc đang hỏi → thoát phiên, không gửi lại, không đơn, không bản ghi "chưa rõ".
 - A8 bài `cong_cu/thu_KHDONGY2.js` ĐỎ trên gốc, XANH trên nhánh; `--day-du` + cổng ĐẠT.
 
 ## Câu hỏi (cần POS xác nhận khi chốt hợp đồng)
@@ -45,3 +52,4 @@ viec/KH-THU-TONG-1/pos_gia.js (`tinh.banBatBuoc`, `tinh.cauDongY`), cong_cu/thu_
    phát hành bản 2) thì đồng ý xong POS vẫn chặn — App không lặp, chỉ hiện câu lỗi. Cần POS và App bật cùng một lần gộp (19:30 12.12).
 3. Mã trạng thái 403 + `code` đúng tên `CHUA_DONG_Y` ở cả 5 cửa (App chỉ đọc `code`, không đọc mã trạng thái).
 4. "Để sau" ở màn đồng ý của thao tác: App KHÔNG gỡ máy nhận thông báo (khác "Để sau" lúc mở App — quyết định 11.12 KH-MAY-CHUNG). POS đã tự không gửi tin cho khách chưa đồng ý.
+5. Lượt 403 CHUA_DONG_Y của `POST /don` có tính vào trần 10 lượt / 10 phút của `/don` không? (Một lần bấm = 403 + một lần gửi lại = 2 lượt.)
