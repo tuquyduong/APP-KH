@@ -38,9 +38,10 @@ KHÔNG làm: `PHIEN_BAN_CHINH_SACH` giữ 1; câu lưu ý "không phải là thu
 - Gộp cuối CHỈ đổi 2 hằng trong src/chinhSach.js (`BAT_DIEU_KIEN = true`, `PHIEN_BAN_CHINH_SACH = 2`): mọi bài đọc giá trị thật (thu_KHDKGD A5/A6/B0/B3/B4/B7; thu_KHIOSWEB2 dùng `PB`
   đọc từ mã, bản dựng của nó ép công tắc TẮT để giữ kiểm chữ bản tắt — bản bật do thu_KHDKGD B7 kiểm). Đã thử thật cả hai trạng thái (xem trang_thai.md).
 ## Bài thử cũ sửa
-- cong_cu/thu_KHSUATONG3.js — K5 danh sách "Đi tới màn" thêm /dieu-kien-giao-dich (37 đường dẫn).
-- cong_cu/thu_KHIOSWEB5.js — MAN thêm `['dieukien', '/dieu-kien-giao-dich', false]` (A1 "phủ mọi trang" đỏ khi có Chromium nếu thiếu).
-- cong_cu/thu_KHIOSWEB2.js — đọc `PHIEN_BAN_CHINH_SACH` thật (A2, C2, C3, C5, CS-DY); A4 nguồn App.jsx chừa cả `dieukien`; C4 nguồn ManDongY `datDoc('')`; bản dựng ép `BAT_DIEU_KIEN = false`.
+- cong_cu/thu_KHIOSWEB5.js — MAN thêm tuyến dieukien (A1 phủ mọi trang chỉ chạy khi có Chromium; phần không trình duyệt giống bản gốc)
+## Bài thử cũ đổi theo luật mới (ĐỎ trên gốc — không xin miễn)
+- thu_KHSUATONG3.js: K5 danh sách "Đi tới màn" thêm /dieu-kien-giao-dich (37 đường dẫn).
+- thu_KHIOSWEB2.js: đọc `PHIEN_BAN_CHINH_SACH` thật (A2, C2, C3, C5, CS-DY); A4 nguồn App.jsx chừa cả `dieukien`; C4 nguồn ManDongY `datDoc('')`; bản dựng ép `BAT_DIEU_KIEN = false`.
 ## Câu hỏi
 - Đã xong: Q1 (chọn A, làm sau công tắc), Q2 (có miễn). Nội dung cũ giữ dưới đây để tra.
 - Q3 (chỉ nêu, máy KHÔNG sửa): dieu_kien_v1.md dòng 33 (Điều 5.1) có chữ "không ghi nợ" — CLAUDE.md §5 cấm App hiện chữ "nợ". Đây là chữ chủ quán đã duyệt (bản CHỐT 12:55, nguyên văn),
