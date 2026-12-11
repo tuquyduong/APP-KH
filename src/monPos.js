@@ -1,7 +1,7 @@
 // Thông tin ngắn của món — đọc từ POS (`GET /menu`, hợp đồng v4 KH-SP-1: nhu_cau[], the_chat[], mo_ta, cong_dung, thanh_phan; ảnh v21 ở menuLoc.duongAnhMon).
 // Nhóm A (CLAUDE.md §11): App chỉ đọc; thiếu / null / [] → ẩn mục (không chữ mẫu); mã lạ → bỏ qua (POS thêm mã mới thì App chưa biết, không báo lỗi).
 // Giới thiệu dài (`gioi_thieu`) + link YouTube (`youtube`) cũng từ POS /menu (v42, KH-HD-42). Hàm thuần, bài thử cong_cu/thu_KHND2.js nạp thẳng.
-import { useEffect, useMemo, useSyncExternalStore } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 import { taoKho } from './kho.js';
 import { layNhuCauDs } from './menuLoc.js';
 
@@ -28,27 +28,29 @@ export function nhuCauMon(mon, dsNhuCau) {
   return [...new Set(mang(mon && mon.nhu_cau))].map((m) => theoMa.get(m)).filter(Boolean);
 }
 
-// Danh sách nhu cầu của menu đang giữ — Trang chủ / Menu ghi vào, thẻ món (MonO) và Trang món đọc (không phải truyền qua từng màn).
+// Kho dùng chung của thẻ món (MonO) / Trang món, lấy từ menu đang giữ (không phải truyền qua từng màn):
+// - danh sách nhu cầu của quán (`nhu_cau_ds`) — chip nhu cầu trên thẻ / Trang món;
+// - cờ "menu có món mang nhãn POS" (v52) — thẻ chừa đúng MỘT dòng chip cho MỌI thẻ (thẻ không nhãn vẫn chừa → tên, giá thẳng hàng trong một hàng lưới).
+// Ghi ở MỘT chỗ: dungMenu.js (menu của cả App) gọi ghiKhoTuMenu ngay khi có dữ liệu (bản lưu lúc mở App, mỗi lần /menu về), TRƯỚC khi màn vẽ — không phụ thuộc
+// Trang chủ / Menu đã vẽ chưa (mở thẳng /tracnghiem — KH-SUA-NHO-4), không nhảy một nhịp ở lần vẽ đầu.
 const khoNhuCauDs = taoKho(null);
+const khoCoNhan = taoKho(false);
 
-/** Gọi ở màn có menu (Trang chủ, Menu): đọc `nhu_cau_ds` của menu, ghi vào kho cho thẻ món; trả danh sách. */
+/** Ở màn có menu (Trang chủ, Menu): danh sách nhu cầu của menu để vẽ / lọc (chỉ đọc — kho do ghiKhoTuMenu ghi). */
 export function dungNhuCauTuMenu(dl) {
-  const ds = useMemo(() => layNhuCauDs(dl), [dl]);
-  useEffect(() => { khoNhuCauDs.dat(ds); }, [ds]);
-  return ds;
+  return useMemo(() => layNhuCauDs(dl), [dl]);
 }
 
-// Menu đang giữ có ít nhất một món mang nhãn POS (v52) — thẻ món (MonO) đọc để chừa đúng MỘT dòng chip cho MỌI thẻ (thẻ không nhãn vẫn chừa → tên, giá thẳng hàng trong một hàng lưới).
-// Đặt ở MỘT chỗ: dungMenu.js (menu của cả App) — ngay khi có dữ liệu (bản lưu lúc mở App, mỗi lần /menu về), TRƯỚC khi màn vẽ: không phụ thuộc Trang chủ / Menu
-// đã vẽ chưa (mở thẳng /tracnghiem — KH-SUA-NHO-4), không nhảy một nhịp ở lần vẽ đầu.
-const khoCoNhan = taoKho(false);
-/** Ghi cờ "menu có nhãn" từ dữ liệu /menu (`dl` — { data[] } | null). Không đổi thì không báo (thẻ không vẽ lại). */
-export function ghiCoNhanMenu(dl) {
+/** Ghi kho thẻ món từ dữ liệu /menu (`dl` — { data[], nhu_cau_ds? } | null). Không đổi thì không báo (thẻ không vẽ lại). */
+export function ghiKhoTuMenu(dl) {
+  const ds = layNhuCauDs(dl);
+  if (JSON.stringify(khoNhuCauDs.lay()) !== JSON.stringify(ds)) khoNhuCauDs.dat(ds);
   const co = mang(dl && dl.data).some((m) => nhanMon(m).length > 0);
   if (khoCoNhan.lay() !== co) khoCoNhan.dat(co);
 }
-/** Cờ "menu có nhãn" đang giữ (hàm thuần cho bài thử / chỗ không phải màn). */
+/** Kho đang giữ (hàm thuần cho bài thử / chỗ không phải màn). */
 export const layCoNhanMenu = () => khoCoNhan.lay() === true;
+export const layNhuCauMenu = () => khoNhuCauDs.lay();
 /** Thẻ món: menu có nhãn không (để chừa dòng chip). */
 export function dungCoNhanMenu() {
   return useSyncExternalStore(khoCoNhan.dangKy, khoCoNhan.lay, khoCoNhan.lay) === true;

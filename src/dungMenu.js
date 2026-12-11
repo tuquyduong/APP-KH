@@ -3,7 +3,7 @@ import { layMenu, docToken, ngam } from './api.js';
 import { docMenuLuu, ghiMenuLuu, chonMenu, menuConMoi, menuGiong, GIAY_LAM_MOI_MENU } from './menuLuu.js';
 import { bayGio } from './bayGio.js';
 import { boGiaHang } from './giaHang.js';
-import { ghiCoNhanMenu } from './monPos.js';
+import { ghiKhoTuMenu } from './monPos.js';
 
 /**
  * Menu cho cả app, tải MỘT chỗ: mở app là hiện ngay bản đã lưu trên máy (nếu có), rồi lấy bản mới thay vào.
@@ -18,7 +18,7 @@ import { ghiCoNhanMenu } from './monPos.js';
 const TRANG_LAM_MOI = ['menu', 'mon', 'giohang'];
 export function dungMenu(dangNhap, trang = '') {
   const ban = useRef(undefined);
-  if (ban.current === undefined) { ban.current = docMenuLuu(); ghiCoNhanMenu(ban.current && ban.current.dl); } // cờ nhãn món đặt TRƯỚC khi màn đầu vẽ (KH-SUA-NHO-4)
+  if (ban.current === undefined) { ban.current = docMenuLuu(); ghiKhoTuMenu(ban.current && ban.current.dl); } // kho thẻ món (nhu cầu + cờ nhãn) đặt TRƯỚC khi màn đầu vẽ (KH-SUA-NHO-4)
   const lanLay = useRef(ban.current ? ban.current.at : 0); // lúc (ms) lấy gần nhất
   const phien = useRef(dangNhap);
   phien.current = dangNhap;
@@ -32,7 +32,7 @@ export function dungMenu(dangNhap, trang = '') {
         if (phien.current !== dangNhap) return; // phiên đã đổi trong lúc chờ
         const luc = bayGio(); lanLay.current = Date.now();
         if (!coPhien) ghiMenuLuu(dl, luc, lanLay.current); // bản công khai giữ cả `gia_hang` các hạng (v3)
-        ghiCoNhanMenu(dl);
+        ghiKhoTuMenu(dl);
         datTt({ ...chonMenu(null, dl, null, luc), dangTai: false });
       },
       (e) => {
@@ -51,7 +51,7 @@ export function dungMenu(dangNhap, trang = '') {
       if (phien.current !== dangNhap) return;
       const luc = bayGio(); lanLay.current = Date.now();
       if (!coPhien) ghiMenuLuu(dl, luc, lanLay.current);
-      ghiCoNhanMenu(dl);
+      ghiKhoTuMenu(dl);
       datTt((t) => (menuGiong(t.dl, dl) && !t.cu ? t : { ...chonMenu(null, dl, null, luc), dangTai: false }));
     }, () => { dangLay.current = false; });
   }, [dangNhap]);
@@ -73,6 +73,6 @@ export function dungMenu(dangNhap, trang = '') {
     if (doiPhien) datTt((t) => ({ ...t, dl: boGiaHang(t.dl) })); // đổi / hết phiên: giá theo hạng của khách trước không còn hiện trong lúc chờ menu mới
     taiLai(doiPhien);
   }, [taiLai]);
-  useEffect(() => { ghiCoNhanMenu(tt.dl); }, [tt.dl]); // đường còn lại (lỗi mạng → hiện bản lưu / bản đang có): cờ theo đúng bản đang hiện
+  useEffect(() => { ghiKhoTuMenu(tt.dl); }, [tt.dl]); // đường còn lại (lỗi mạng → hiện bản lưu / bản đang có): kho theo đúng bản đang hiện
   return { ...tt, taiLai };
 }

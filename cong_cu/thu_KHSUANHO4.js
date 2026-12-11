@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // THỬ KH-SUA-NHO-4 — bốn lỗi nhỏ:
 // (1) Thanh toán, khối "Voucher chưa dùng được": voucher POS xét `dung_duoc: false` mà không `ly_do` (lời dự phòng voucher_loi) → chữ XÁM như Giỏ (không đỏ); POS cũ → đỏ như Giỏ.
-// (2) Cờ "menu có nhãn" (thẻ món chừa một dòng chip) đặt từ dữ liệu menu ngay khi có (dungMenu.js) — mở thẳng /tracnghiem (kết quả) thẻ chừa dòng chip ngay lần vẽ đầu;
-//     `monTheoNhan` bỏ nhãn thiếu tên như `nhanMon`.
+// (2) Kho thẻ món — cờ "menu có nhãn" (thẻ chừa một dòng chip) + danh sách nhu cầu (chip nhu cầu) — ghi từ dữ liệu menu ngay khi có, MỘT chỗ (dungMenu.js → ghiKhoTuMenu):
+//     mở thẳng /tracnghiem (kết quả) thẻ có dòng chip nhãn ngay lần vẽ đầu và có chip nhu cầu; `monTheoNhan` bỏ nhãn thiếu tên như `nhanMon`.
 // (3) Hộp tin 🔔: tab khác đọc tin / đổi khách / đăng xuất (sự kiện `storage`) → tab này vẽ lại số, quên danh sách của khách trước.
 // (4) thu_KHNHAC2 charset — sửa trong chính bài đó (không thử ở đây).
 // Phần 1 thuần; phần 2 Chromium + POS giả (KHONG_TRINH_DUYET=1 / không Playwright → BỎ QUA). Chạy: node cong_cu/thu_KHSUANHO4.js → "n đạt · m hỏng".
@@ -62,26 +62,36 @@ const BG = (them = {}) => ({ success: true, dong: [], tam_tinh: 70000, giam: [],
     /className=\{x\.xet \? 'vc-ly' : 'vc-loi'\}/.test(tt) && /ndDau\(x\.xet \? 'gio\.vc\.lyDo' : 'gio\.vc\.loi'\)/.test(tt) && /className="vc-ly" \{\.\.\.ndDau\('gio\.vc\.lyDo'\)\}/.test(gh)
     && /\.vc-ly\{[^}]*color:var\(--muted\)/.test(css));
 
-  console.log('Phần 1 — (2) cờ nhãn món từ dữ liệu menu');
+  console.log('Phần 1 — (2) kho thẻ món (cờ nhãn + nhu cầu) từ dữ liệu menu');
   const MP = await nap('src/monPos.js');
   const NHAN = (ma, ten) => ({ ma, ten, mau: '#FFF1E0', mau_chu: '#9A4A00' });
-  const coNhan = typeof MP.ghiCoNhanMenu === 'function' && typeof MP.layCoNhanMenu === 'function';
+  const coNhan = typeof MP.ghiKhoTuMenu === 'function' && typeof MP.layCoNhanMenu === 'function';
   let n1 = null;
   if (coNhan) {
-    MP.ghiCoNhanMenu({ data: [{ ma: 'A', nhan: [] }, { ma: 'B', nhan: [NHAN('hot', 'Hot')] }] }); const a = MP.layCoNhanMenu();
-    MP.ghiCoNhanMenu({ data: [{ ma: 'A', nhan: [NHAN('hot', ' ')] }] }); const b = MP.layCoNhanMenu();
-    MP.ghiCoNhanMenu(null); const c = MP.layCoNhanMenu();
-    MP.ghiCoNhanMenu({ data: [{ ma: 'B', nhan: [NHAN(null, 'Món của tuần')] }] }); const d = MP.layCoNhanMenu();
+    MP.ghiKhoTuMenu({ data: [{ ma: 'A', nhan: [] }, { ma: 'B', nhan: [NHAN('hot', 'Hot')] }] }); const a = MP.layCoNhanMenu();
+    MP.ghiKhoTuMenu({ data: [{ ma: 'A', nhan: [NHAN('hot', ' ')] }] }); const b = MP.layCoNhanMenu();
+    MP.ghiKhoTuMenu(null); const c = MP.layCoNhanMenu();
+    MP.ghiKhoTuMenu({ data: [{ ma: 'B', nhan: [NHAN(null, 'Món của tuần')] }] }); const d = MP.layCoNhanMenu();
     n1 = [a, b, c, d];
   }
-  k('N1 ghiCoNhanMenu(dl) đặt cờ từ dữ liệu /menu (có món mang nhãn có tên → true; nhãn tên trống / không menu → false; nhãn ma null vẫn tính)', coNhan && J(n1) === J([true, false, false, true]), J({ n1, loi: MP.loiNap }));
+  k('N1 ghiKhoTuMenu(dl) đặt cờ từ dữ liệu /menu (có món mang nhãn có tên → true; nhãn tên trống / không menu → false; nhãn ma null vẫn tính)', coNhan && J(n1) === J([true, false, false, true]), J({ n1, loi: MP.loiNap }));
   const mp = docTho('src/monPos.js'), dm = docTho('src/dungMenu.js');
   const thanNhuCau = (mp.match(/export function dungNhuCauTuMenu[\s\S]*?\n}\n/) || [''])[0];
-  k('N2 cờ KHÔNG còn đặt trong dungNhuCauTuMenu (chỉ Trang chủ / Menu gọi) — chỉ ghiCoNhanMenu ghi kho cờ', thanNhuCau.length > 0 && !/khoCoNhan/.test(thanNhuCau)
-    && (mp.match(/khoCoNhan\.dat\(/g) || []).length === 1 && /export function ghiCoNhanMenu[\s\S]{0,200}khoCoNhan\.dat\(/.test(mp), thanNhuCau.slice(0, 200));
-  k('N3 dungMenu.js (menu của cả App) đặt cờ NGAY khi có dữ liệu: bản lưu lúc mở App, trước datTt ở cả hai đường lấy /menu, và theo bản đang hiện',
-    /import \{ ghiCoNhanMenu \} from '\.\/monPos\.js'/.test(dm) && /ban\.current = docMenuLuu\(\); ghiCoNhanMenu\(ban\.current && ban\.current\.dl\)/.test(dm)
-    && (dm.match(/ghiCoNhanMenu\(dl\);\n\s*datTt\(/g) || []).length === 2 && /useEffect\(\(\) => \{ ghiCoNhanMenu\(tt\.dl\); \}, \[tt\.dl\]\)/.test(dm));
+  const thanGhi = (mp.match(/export function ghiKhoTuMenu[\s\S]*?\n}\n/) || [''])[0];
+  k('N2 kho thẻ món KHÔNG còn ghi trong dungNhuCauTuMenu (chỉ Trang chủ / Menu gọi) — chỉ ghiKhoTuMenu ghi kho nhu cầu + kho cờ, mỗi kho một chỗ', thanNhuCau.length > 0 && !/khoCoNhan|khoNhuCauDs|\.dat\(/.test(thanNhuCau)
+    && (mp.match(/khoCoNhan\.dat\(/g) || []).length === 1 && (mp.match(/khoNhuCauDs\.dat\(/g) || []).length === 1 && /khoCoNhan\.dat\(/.test(thanGhi) && /khoNhuCauDs\.dat\(/.test(thanGhi), thanNhuCau.slice(0, 200));
+  k('N3 dungMenu.js (menu của cả App) ghi kho NGAY khi có dữ liệu: bản lưu lúc mở App, trước datTt ở cả hai đường lấy /menu, và theo bản đang hiện',
+    /import \{ ghiKhoTuMenu \} from '\.\/monPos\.js'/.test(dm) && /ban\.current = docMenuLuu\(\); ghiKhoTuMenu\(ban\.current && ban\.current\.dl\)/.test(dm)
+    && (dm.match(/ghiKhoTuMenu\(dl\);\n\s*datTt\(/g) || []).length === 2 && /useEffect\(\(\) => \{ ghiKhoTuMenu\(tt\.dl\); \}, \[tt\.dl\]\)/.test(dm));
+  let n5 = null;
+  if (typeof MP.ghiKhoTuMenu === 'function' && typeof MP.layNhuCauMenu === 'function') {
+    MP.ghiKhoTuMenu({ data: [], nhu_cau_ds: [{ id: 'ngu_ngon', ten: 'Ngủ sâu', icon: 'moon' }, { id: '', ten: 'Rác' }, { id: 'am_bung', ten: 'Ấm bụng', icon: 'lạ' }] });
+    const a = MP.layNhuCauMenu(); MP.ghiKhoTuMenu({ data: [], nhu_cau_ds: [{ id: 'ngu_ngon', ten: 'Ngủ sâu', icon: 'moon' }, { id: '', ten: 'Rác' }, { id: 'am_bung', ten: 'Ấm bụng', icon: 'lạ' }] });
+    const b = MP.layNhuCauMenu();
+    n5 = { ds: (a || []).map((n) => [n.ma, n.ten]), giu: a === b };
+  }
+  k('N5 ghiKhoTuMenu ghi danh sách nhu cầu của quán (nhu_cau_ds POS, cùng luật layNhuCauDs) cho thẻ món; cùng nội dung → giữ nguyên kho (thẻ không vẽ lại)',
+    !!n5 && J(n5.ds) === J([['ngu_ngon', 'Ngủ sâu'], ['am_bung', 'Ấm bụng']]) && n5.giu, J(n5));
   const menu = [{ ma: 'A', nhan: [{ ma: 'hot', ten: '' }] }, { ma: 'B', nhan: [NHAN('hot', 'Hot')] }, { ma: 'C', nhan: [{ ma: 'hot' }] }, { ma: 'D', nhan: [{ ma: 'hot', ten: '   ' }, null] }, { ma: 'E', nhan: null }];
   const mt = MP.monTheoNhan ? MP.monTheoNhan(menu, 'hot').map((m) => m.ma) : null;
   k('N4 monTheoNhan bỏ nhãn thiếu tên / tên trống (như nhanMon) — món không có chip "Hot" thì không vào tab / nhóm Hot', J(mt) === J(['B']), J(mt));
@@ -192,6 +202,7 @@ async function trinhDuyet(pw) {
     const ten = `${rong}${banLuu ? ' · menu từ bản lưu trên máy' : ' · menu lấy từ POS'}`;
     const pos = PG.taoPos();
     for (const m of pos.menu.data) if (m.ma === 'THH') m.the_chat = ['khi_hu']; // Tàu hũ Gừng (KHÔNG nhãn) cùng hợp Khí hư → cùng hàng lưới với Trà Lục Bảo (có nhãn)
+    pos.menu.nhu_cau_ds = pos.menu.nhu_cau_ds.map((n) => (n.id === 'ngu_ngon' ? { ...n, ten: 'Ngủ sâu giấc' } : n)); // tên POS khác tên mặc định của App → chip phải lấy từ POS
     const gieo = { kh_token: pos.capToken(SDT_A), kh_chu: LM.dauVet(SDT_A), kh_tracnghiem: TN };
     if (banLuu) gieo.kh_menu = J({ luc: '2026-12-09 09:00:00', at: Date.now(), data: pos.menu.data, topping_toi_da_phan: pos.menu.topping_toi_da_phan });
     const ctx = await moCtx(pos, { rong, gieo });
@@ -207,13 +218,19 @@ async function trinhDuyet(pw) {
       await t.locator('.tc-prev').locator('visible=true').first().click(); await t.locator('.grid2 .prod-card').first().waitFor(); await t.waitForTimeout(400);
       const the = await t.locator('.grid2 .prod-card').evaluateAll((es) => es.filter((e) => e.offsetParent).map((e) => {
         const r = (s) => { const x = e.querySelector(s); return x ? Math.round(x.getBoundingClientRect().top) : null; };
-        return { y: Math.round(e.getBoundingClientRect().top), dong: !!e.querySelector('.nhan-the'), trong: !!e.querySelector('.nhan-trong'), ten: r('.prod-name'), gia: r('.prod-price, .lad') };
+        return { y: Math.round(e.getBoundingClientRect().top), dong: !!e.querySelector('.nhan-the'), trong: !!e.querySelector('.nhan-trong'), ten: r('.prod-name'), gia: r('.prod-price, .lad'),
+          mon: (e.querySelector('.prod-name') || {}).textContent, nc: [...e.querySelectorAll('.prod-tags .pill')].map((x) => x.textContent.trim()) };
       }));
       const dau = await t.evaluate(() => window.__the);
       k(`C2 [${ten}] lưới "Thức uống gợi ý tại quán" có thẻ món không nhãn (bài có ý nghĩa)`, the.length >= 2 && the.some((x) => x.trong), J(the));
       k(`C2 [${ten}] menu có nhãn → MỌI thẻ chừa đúng một dòng chip (thẻ không nhãn có dòng trống)`, the.length > 0 && the.every((x) => x.dong), J(the));
       k(`C2 [${ten}] ngay lần vẽ ĐẦU mỗi thẻ đã có dòng chip (không nhảy một nhịp)`, dau.length > 0 && dau.every(Boolean), J(dau));
       const hang = Object.values(the.reduce((a, x) => { (a[x.y] = a[x.y] || []).push(x); return a; }, {})).filter((h) => h.length > 1);
+      const nc = Object.fromEntries(the.map((x) => [x.mon, x.nc]));
+      if (!banLuu) k(`C2 [${ten}] thẻ món có chip nhu cầu theo nhu_cau_ds của POS (Trà Lục Bảo: Ngủ sâu giấc · Giải nhiệt; Tàu hũ Gừng: Ấm bụng)`,
+        J(nc['Trà Lục Bảo']) === J(['Ngủ sâu giấc', 'Giải nhiệt']) && J(nc['Tàu hũ Gừng']) === J(['Ấm bụng']), J(nc));
+      // bản lưu trên máy (menuLuu.js) không giữ nhu_cau_ds → tên theo danh sách dự phòng của App (layNhuCauDs) — vẫn phải có chip (Phát hiện của phiếu)
+      else k(`C2 [${ten}] thẻ món có chip nhu cầu (Trà Lục Bảo 2 chip, Tàu hũ Gừng 1 chip)`, (nc['Trà Lục Bảo'] || []).length === 2 && (nc['Tàu hũ Gừng'] || []).length === 1, J(nc));
       k(`C2 [${ten}] tên, giá thẳng hàng trong từng hàng lưới`, hang.length > 0 && hang.every((h) => h.every((x) => x.ten === h[0].ten && x.gia === h[0].gia)), J(hang));
       k(`C2 [${ten}] không tràn ngang, không lỗi JS`, !(await tran(t)) && loi.length === 0, loi[0]);
       if (luu && !banLuu) { await t.locator('.grid2').first().scrollIntoViewIfNeeded(); await t.waitForTimeout(150); await t.screenshot({ path: path.join(luu, `tracnghiem_the_mon_${rong}.png`) }); }
