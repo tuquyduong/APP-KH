@@ -2,11 +2,11 @@
 // Danh sách (tối đa 5, mặc định đứng đầu) → Sửa / Xoá / Đặt làm mặc định; "+ Thêm địa chỉ" mở bảng nhập: Tên (chạm Nhà / Cơ quan / Khác hoặc gõ) →
 // vị trí (khoá, không hiện mã) → chữ → Phường (chỉ khi KHÔNG có vị trí) → Ghi chú cho shipper → ô tích mặc định. Quy tắc thuần ở soDiaChi.js.
 // Ghi chú máy đang giữ tạm (`kh_ghi_chu_giao`, KH-GIAO-TK-3) gửi lên địa chỉ mặc định MỘT lần rồi bỏ bản trên máy (chuyenGhiChuMay).
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { suaDiaChi, themDiaChi, xoaDiaChi } from '../api.js';
 import { docGhiChuGiao, luuGhiChuGiao } from '../giaoHang.js';
 import { dinhVi, duongBanDo, DUONG_TOI_DA } from '../diaChiGiao.js';
-import { chuDong, diaChiMacDinh, docKetQuaSo, docSo, GHI_CHU_SO_TOI_DA, kiemDiaChi, SO_DIA_CHI_TOI_DA, TEN_DIA_CHI_TOI_DA, thanDiaChi } from '../soDiaChi.js';
+import { chuDong, diaChiMacDinh, docKetQuaSo, docSo, GHI_CHU_SO_TOI_DA, kiemDiaChi, SO_DIA_CHI_TOI_DA, tachMaDuong, TEN_DIA_CHI_TOI_DA, thanDiaChi } from '../soDiaChi.js';
 import { layViTriGiao } from '../viTri.js';
 import { nd, ndDau, ndDs, ndHien } from '../noiDung/nd.js';
 import Chu from './Chu.jsx';
@@ -16,14 +16,15 @@ import { NgamGps, OPhuong } from './KhoiGiao.jsx';
 let daChuyen = false; // một lần mỗi lần mở App (POS ghi rồi thì bản máy đã bỏ — lần sau không còn gì để gửi)
 /**
  * Ghi chú cho shipper khách đã lưu trên máy (trước khi có sổ) → gửi MỘT lần lên địa chỉ mặc định (hợp đồng v48), rồi bỏ bản trên máy.
- * Mặc định đã có ghi chú ở POS → POS thắng, bỏ bản máy. Sổ trống → giữ bản máy (điền sẵn khi khách thêm địa chỉ đầu). `doi(phần khách)` gộp sổ mới.
+ * Mặc định đã có ghi chú ở POS → POS thắng, bỏ bản máy. Sổ trống → giữ bản máy (điền sẵn khi khách thêm địa chỉ đầu). `doi(phần khách)` gộp sổ mới
+ * (kèm `sdt` của khách đó — kho chung bỏ qua nếu máy đã sang khách khác, duLieuKhach.gopToi).
  */
 export function chuyenGhiChuMay(khach, doi) {
   const gc = docGhiChuGiao(), md = diaChiMacDinh(docSo(khach));
   if (daChuyen || !gc || !md) return;
   daChuyen = true;
   if (md.ghiChu) { luuGhiChuGiao(''); return; }
-  suaDiaChi(md.id, { ghi_chu: gc }).then((r) => { const k = docKetQuaSo(r); luuGhiChuGiao(''); if (k) doi(k); }, () => { daChuyen = false; });
+  suaDiaChi(md.id, { ghi_chu: gc }).then((r) => { const k = docKetQuaSo(r); luuGhiChuGiao(''); if (k) doi({ ...k, sdt: khach.sdt }); }, () => { daChuyen = false; });
 }
 
 const RONG = { ten: '', duong: '', phuong: null, dv: null, ghiChu: '', macDinh: false };
@@ -39,6 +40,7 @@ function BangNhap({ dau, laMoi, dang, loi, luu, huy }) {
     datVt('dang');
     layViTriGiao().then((v) => { if (v.loi) datVt(v.loi === 'TU_CHOI' ? 'TU_CHOI' : 'LOI'); else { datVt(''); dat({ dv: dinhVi(v) }); } });
   };
+  const goDuong = (v) => { const t = tachMaDuong(v); dat(t.ma ? { duong: t.duong, dv: { ma: t.ma, gps: null } } : { duong: v }); }; // dán mã vị trí vào ô → thành vị trí (KH-GIAO-TK-1)
   const bam = () => {
     const ma = o.dv && o.dv.ma, l = kiemDiaChi({ ten: o.ten, duong: o.duong, ma });
     if (l) { datKiem(l); return; }
@@ -75,8 +77,9 @@ function BangNhap({ dau, laMoi, dang, loi, luu, huy }) {
       {kBao && <div className="gh-bao gh-bao-vi-tri" role="alert"><Ico ten="warning" s={16} /><span {...ndDau(kBao)}>{nd(kBao)}</span></div>}
       <div className="pf-row">
         <Chu k="hs.dc.nhan" as="label" htmlFor="so-duong" />
-        <input id="so-duong" className={`gh-dia-chi${kiem === 'duong' ? ' gh-o-loi' : ''}`} autoComplete="address-line1" maxLength={DUONG_TOI_DA} placeholder={nd('gh.diaChi.goiY')} {...ndDau('gh.diaChi.goiY')} value={o.duong} onChange={(e) => dat({ duong: e.target.value })} />
+        <input id="so-duong" className={`gh-dia-chi${kiem === 'duong' ? ' gh-o-loi' : ''}`} autoComplete="address-line1" maxLength={DUONG_TOI_DA} placeholder={nd('gh.diaChi.goiY')} {...ndDau('gh.diaChi.goiY')} value={o.duong} onChange={(e) => goDuong(e.target.value)} />
         {kiem === 'duong' && <Chu k="hs.so.loi.duong" as="small" className="gh-chu-loi" />}
+        {!o.dv && <Chu k="hs.dc.ma" as="small" />}
       </div>
       {!o.dv && <div className="pf-row"><Chu k="gh.phuong" as="label" /><OPhuong gt={o.phuong} chon={(p) => dat({ phuong: p })} /></div>}
       <div className="pf-row">
@@ -101,15 +104,15 @@ export default function SoDiaChi({ ho, doi }) {
   const [mo, datMo] = useState(null);   // null | 'moi' | id đang sửa
   const [hoiXoa, datHoiXoa] = useState(null);
   const [tt, datTt] = useState({ dang: false, loi: '', bao: '' }); // bao = khoá câu báo xong
-  const chuyen = useRef(false);
-  useEffect(() => { if (!chuyen.current) { chuyen.current = true; chuyenGhiChuMay(ho, doi); } }, []);
+  const doiKh = (k) => doi({ ...k, sdt: ho.sdt }); // kèm sdt: trả lời về muộn sau khi máy đổi khách thì kho chung bỏ qua
+  useEffect(() => { chuyenGhiChuMay(ho, doi); }, []);
   const ghi = (hua, sau) => {
     datTt({ dang: true, loi: '', bao: '' });
     return hua.then((r) => {
       const k = docKetQuaSo(r);
       if (!k) { datTt({ dang: false, loi: nd('loi.chung'), bao: '' }); return false; }
-      doi(k); datMo(null); datHoiXoa(null); datTt({ dang: false, loi: '', bao: sau }); return true;
-    }, (e) => { datTt({ dang: false, loi: e.message, bao: '' }); return false; });
+      doiKh(k); datMo(null); datHoiXoa(null); datTt({ dang: false, loi: '', bao: sau }); return true;
+    }, (e) => { if (e && e.code === 'DIA_CHI_KHONG_CO') doi({}); datTt({ dang: false, loi: e.message, bao: '' }); return false; }); // địa chỉ đã xoá ở quầy / máy khác → lấy lại sổ
   };
   const dangSua = mo !== null;
   const day = ds.length >= SO_DIA_CHI_TOI_DA;

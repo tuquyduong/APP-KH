@@ -6,14 +6,14 @@ import { bayGio, coBayGio } from '../bayGio.js';
 import { XUNG_HO, tenXungHo } from '../noiDung/dangNhap.js';
 import { layViTriGiao } from '../viTri.js';
 import { docGhiChuGiao, GHI_CHU_DIA_CHI_TOI_DA, luuGhiChuGiao } from '../giaoHang.js';
-import { boMa, dinhVi, duongBanDo, DUONG_TOI_DA, ghepDiaChi, sachDuong, tachDiaChi } from '../diaChiGiao.js';
+import { dinhVi, duongBanDo, DUONG_TOI_DA, ghepDiaChi, sachDuong, tachDiaChi } from '../diaChiGiao.js';
 import { NgamGps, OPhuong } from '../components/KhoiGiao.jsx';
 import { nd, ndDau, ndHien } from '../noiDung/nd.js';
 import Chu from '../components/Chu.jsx';
 import Man, { DauManCon } from '../components/Man.jsx';
 import TrangTai from '../components/TrangTai.jsx';
 import SoDiaChi from '../components/SoDiaChi.jsx';
-import { coSo } from '../soDiaChi.js';
+import { coSo, tachMaDuong } from '../soDiaChi.js';
 import { Ico } from '../components/BieuTuong.jsx';
 
 // Thông tin cá nhân theo demo (profile): "Quán gọi bạn là" (xưng hô), Thông tin (tên, số điện thoại che giữa), Ngày sinh (nhập MỘT lần — KH-SINH-1),
@@ -182,8 +182,7 @@ function ThongTinThem({ ho, doi }) {
 
 // KH-GIAO-TK-2 (chủ quán 08.12 07:21, cách A): Giao hàng ở Hồ sơ như khối "Giao đến" — vị trí KHOÁ (mã không hiện cho khách, KH-MUA-4; chỉ đổi khi lấy lại / bỏ),
 // hai ô sửa được (số nhà, đường · Phường / Xã). Lưu = ghepDiaChi (mã ĐẦU) — cùng dạng với đơn giao. Vị trí: viTri.js + dinhVi (không đường thứ hai).
-/** Chữ ô đường khách gõ / dán → { duong, ma } (mã Plus Code dán vào ô được tách ra thành vị trí). Hàm thuần. */
-export const tachMaDuong = (v) => { const ma = boMa(v) !== String(v || '').trim() ? tachDiaChi(v, 999).ma : ''; return { duong: ma ? boMa(v) : v, ma }; };
+export { tachMaDuong }; // chuyển sang soDiaChi.js (dùng chung với sổ địa chỉ) — giữ tên xuất cũ cho bài thử
 
 function DiaChi({ ho, doi }) {
   const dau = () => { const t = tachDiaChi(ho.dia_chi || ''); return { duong: t.duong, phuong: t.phuong, dv: t.ma ? { ma: t.ma, gps: null } : null }; };

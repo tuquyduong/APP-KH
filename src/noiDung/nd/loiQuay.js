@@ -16,6 +16,13 @@ const NGHIA = {
   TEN_KHONG_HOP_LE: 'Tên chưa hợp lệ',
   XUNG_HO_SAI: 'Cách xưng hô chưa hợp lệ',
   DIA_CHI_QUA_DAI: 'Địa chỉ quá dài',
+  // Sổ địa chỉ (v48 — KH-SO-DIA-CHI)
+  QUA_SO_DIA_CHI: 'Sổ địa chỉ đã đủ 5 địa chỉ',
+  DIA_CHI_KHONG_CO: 'Địa chỉ trong sổ không còn',
+  DIA_CHI_CAN_CHU: 'Địa chỉ thiếu số nhà, đường (khi chưa có vị trí)',
+  TEN_DIA_CHI_SAI: 'Tên địa chỉ chưa hợp lệ',
+  MA_VI_TRI_SAI: 'Mã vị trí chưa đúng',
+  GHI_CHU_QUA_DAI: 'Ghi chú cho shipper quá dài',
   NGAY_SINH_SAI: 'Ngày sinh chưa hợp lệ',
   NGAY_SINH_DA_CO: 'Ngày sinh đã có, không sửa được',
   EMAIL_SAI: 'Email chưa đúng dạng',

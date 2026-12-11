@@ -74,7 +74,7 @@ export const GIAO_HANG = [
   tt('gh.veQuay', 'Nút mời chuyển sang nhận tại quầy (lỗi giao)', 'Nhận tại quầy'),
   tt('gh.luuY', 'Hộp lưu ý trên nút trả: tiêu đề (câu bên dưới là của POS)', 'Lưu ý giao hàng'),
   tt('gh.tien.phi', 'Bảng tiền: dòng phí giao ({km} = của POS)', 'Phí giao Ahamove ({km} km)', bien('km')),
-  { khoa: 'hien.gh.chip', man: TT, ten: 'Hiện khối: hàng 3 địa chỉ đã giao (Thanh toán)', loai: 'battat', macDinh: true },
+  { khoa: 'hien.gh.chip', man: TT, ten: 'Hiện khối: hàng địa chỉ chọn nhanh ở Thanh toán (có sổ: "Địa chỉ đã lưu"; chưa có sổ: 3 địa chỉ đã giao)', loai: 'battat', macDinh: true },
   { khoa: 'gh.dvhc', man: TT, ten: 'Tên 126 phường / xã mới và tên cũ trong ô Phường / Xã', khoaBoi: 'tutinh', chiDuong: 'Dữ liệu hành chính cố định trong App (NQ 1656/NQ-UBTVQH15, src/duLieu/phuongHaNoi.js) — đổi khi địa giới đổi' },
   { khoa: 'gh.pos', man: TT, ten: 'Phí giao, km, giờ giữ giá, địa chỉ Ahamove hiểu, tài xế, câu "giao không thành công thì không hoàn"', khoaBoi: 'pos', chiDuong: 'POS › Cài đặt › Giao hàng (Ahamove) · số / chữ POS trả nguyên văn' },
 

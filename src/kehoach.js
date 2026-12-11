@@ -4,6 +4,7 @@
 // Chữ ở danh mục noiDung/nd/keHoach.js (đọc qua nd()); thứ / Can / Chi / tiết khí cố định ở noiDung/coDinh/lich.js; LUNAR + tipTiet ở lich.js.
 import { LUNAR, TERM_TIPS, tipTiet } from './lich.js';
 import { nd, ndDs } from './noiDung/nd.js';
+import { boMa } from './diaChiGiao.js';
 import { KE_HOACH } from './noiDung/nd/keHoach.js';
 import { SEASON, WD, THU_NGAN } from './noiDung/coDinh/lich.js';
 import { tiengDoc } from './tiengNhac.js';
@@ -417,10 +418,10 @@ export const tienIchCuaNhac = (v) => (!v.ao ? null : /^th:/.test(v.id) ? 'uongth
 // ----- VĂN KHẤN: giá trị điền sẵn (E1) -----
 /** Chữ đầu của họ tên ("Nguyễn Văn An" → "Nguyễn"). */
 export const chuDauTen = (ten) => String(ten || '').trim().split(/\s+/)[0] || '';
-/** Thông tin khi khấn đang dùng: khách đã sửa (kể cả để trống '') thì theo khách; chưa nhập (null) → lấy từ tài khoản: Tín chủ = tên, Địa chỉ = dia_chi, Họ gia tiên = chữ đầu của Tín chủ. */
+/** Thông tin khi khấn đang dùng: khách đã sửa (kể cả để trống '') thì theo khách; chưa nhập (null) → lấy từ tài khoản: Tín chủ = tên, Địa chỉ = dia_chi (bỏ mã vị trí), Họ gia tiên = chữ đầu của Tín chủ. */
 export function thongTinVk(vk, hoSo = {}) {
   const ten = vk.ten ?? (hoSo.ten || '');
-  return { ten, ho: vk.ho ?? chuDauTen(ten), dc: vk.dc ?? (hoSo.dia_chi || '') };
+  return { ten, ho: vk.ho ?? chuDauTen(ten), dc: vk.dc ?? boMa(hoSo.dia_chi || '') }; // v48: dia_chi là chuỗi ghép có mã vị trí ĐẦU — khách không thấy mã
 }
 
 

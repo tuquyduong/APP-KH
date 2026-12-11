@@ -1,0 +1,18 @@
+/* KH-SO-DIA-CHI — sổ địa chỉ (hợp đồng v48): dòng địa chỉ, nhãn Mặc định, bảng nhập. Chỉ màu / biến demo (nhãn hồng #fde8ee = .ship-box.out). */
+.so-dong{ border-top:1px solid var(--line); padding:10px 0 2px; }
+.so-dc > .tt + .so-dong{ border-top:none; padding-top:4px; }
+.so-dau{ display:flex; align-items:center; gap:8px; }
+.so-dau b{ font-size:14.5px; color:var(--ink); overflow-wrap:anywhere; }
+.so-nhan{ flex:none; background:#fde8ee; color:var(--pink-deep); border-radius:999px; padding:2px 8px; font-size:11.5px; font-weight:700; }
+.so-chu{ font-size:13px; line-height:1.5; color:var(--ink); margin-top:2px; overflow-wrap:anywhere; }
+.so-ghi-chu{ font-size:12px; line-height:1.5; color:var(--muted); margin-top:2px; overflow-wrap:anywhere; }
+.gh-da.so-vi-tri{ font-size:12.5px; margin-top:2px; }
+.so-nut, .so-hoi{ display:flex; align-items:center; flex-wrap:wrap; column-gap:18px; }
+.so-hoi > span{ flex-basis:100%; font-size:13px; color:var(--ink); margin-top:6px; }
+.so-trong{ font-size:12.5px; line-height:1.55; color:var(--muted); margin:6px 0 0; }
+.so-them{ margin-top:12px; }
+.so-goi-y{ display:block; font-size:12px; line-height:1.5; color:var(--muted); margin-top:10px; }
+.so-bang .gh-da-wrap, .so-bang .gh-gps{ margin-top:12px; }
+.so-ten-goi-y{ margin:0 0 6px; }
+.so-mac-dinh{ margin-top:10px; }
+.so-bang .hq-btns{ align-items:center; gap:16px; }

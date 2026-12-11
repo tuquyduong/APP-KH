@@ -126,7 +126,7 @@ const CHU_MAY = ['anh', 'chị', 'cô', 'chú', 'bác', 'em', 'bạn']; // XUNG_
   const conChu = A1.filter((f) => H.demChuCung(doc(f)) !== 0).map((f) => `${f} (${H.demChuCung(doc(f))})`);
   k(`C1 ${A1.length} tệp A1: số chữ cứng = 0 (K10, CLAUDE.md §11)`, typeof H.demChuCung === 'function' && conChu.length === 0, conChu.join(', '));
   k('C1 noiDung/dangNhap.js chỉ còn 5 chữ có dấu của mã xưng hô (chị, cô, chú, bác, bạn); lienHe.js và tracNghiemChu.js không còn chữ cứng', H.demChuCung(doc('src/noiDung/dangNhap.js')) === 5 && H.demChuCung(doc('src/noiDung/lienHe.js')) === 0 && H.demChuCung(doc('src/noiDung/tracNghiemChu.js')) === 0);
-  const DUNG_TEP = [...A1, 'src/pages/MatKhauPin.jsx', 'src/components/PinSheet.jsx' /* KH-MK-1 */, 'src/noiDung/dangNhap.js', 'src/noiDung/lienHe.js', 'src/noiDung/tracNghiemChu.js', 'src/quangCao.js', 'src/components/DaiQuangCao.jsx', 'src/components/TheDanhGia.jsx' /* KH-GOOGLE-1 */];
+  const DUNG_TEP = [...A1, 'src/pages/MatKhauPin.jsx', 'src/components/PinSheet.jsx' /* KH-MK-1 */, 'src/noiDung/dangNhap.js', 'src/noiDung/lienHe.js', 'src/noiDung/tracNghiemChu.js', 'src/quangCao.js', 'src/components/DaiQuangCao.jsx', 'src/components/TheDanhGia.jsx' /* KH-GOOGLE-1 */, 'src/components/SoDiaChi.jsx' /* KH-SO-DIA-CHI: sổ địa chỉ của Hồ sơ */];
   const dung_ = new Map(), thieuKhoa = [];
   for (const f of DUNG_TEP) {
     const nguon = boChuThich(doc(f));

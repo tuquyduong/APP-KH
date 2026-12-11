@@ -303,7 +303,7 @@ const HEX = 'a'.repeat(64);
         ['tk.dangXuat', 'hx.xoa', 'tnk.xoa', 'kh.xoaHoiLai'].every((x) => nut.includes(x)) && nut.every((x) => m(x) && (nguon.includes(`'${x}'`) || nguon.includes(`"${x}"`))), JSON.stringify(nut));
       // ĐỦ: mọi khoá data-nd kiểu xoá / đăng xuất gắn trong màn phải nằm trong danh sách, hoặc thuộc nhóm KHÔNG xoá dữ liệu (lý do từng khoá)
       const KHONG_XOA = { 'bn.xoaViec': 'chỉ mở HoiXoa', 'thuoc.xoa': 'chỉ mở HoiXoa', 'xe.xoaXe': 'chỉ mở HoiXoa', 'kh.xoaHet': 'chỉ mở hỏi lại kh.xoaHoiLai',
-        'pin.xoa': 'phím xoá số PIN đang gõ', 'menu.xoaLoc': 'bỏ bộ lọc menu', 'gio.daXoa': 'chữ báo đã xoá (không phải nút)',
+        'pin.xoa': 'phím xoá số PIN đang gõ', 'hs.so.xoa': 'KH-SO-DIA-CHI: chỉ mở hỏi lại (nút thật hs.so.xoa.co nằm trong danh sách khoá)', 'hs.so.xoa.hoi': 'KH-SO-DIA-CHI: chữ câu hỏi lại (không phải nút)', 'menu.xoaLoc': 'bỏ bộ lọc menu', 'gio.daXoa': 'chữ báo đã xoá (không phải nút)',
         'gio.xoaAria': 'KH-SUA-2 B2: nút bỏ món khỏi giỏ — chỉ đổi giỏ trên máy, không gọi POS; chủ quán quyết có khoá khi sửa hay không (trang_thai.md ## Câu hỏi 5)' };
       const khoaXoa = [...new Set([...nguon.matchAll(/(?:ndDau\('|k=")([\w.]*(?:[xX]oa|dangXuat)[\w.]*)['"]/g)].map((x) => x[1]))];
       const thieu = khoaXoa.filter((x) => !nut.includes(x) && !(x in KHONG_XOA));

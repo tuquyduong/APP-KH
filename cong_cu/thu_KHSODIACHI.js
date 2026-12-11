@@ -32,7 +32,11 @@ const SO = [
   if (!S.loiNap) {
     const ds = S.docSo({ dia_chi_ds: SO });
     k('P1 docSo: bỏ dòng thiếu id / tên; đọc tên, chữ, vị trí, ghi chú, mặc định', ds.length === 2 && ds[0].ten === 'Cơ quan' && ds[0].ma === MA && ds[0].duong === '45 Trần Duy Hưng' && ds[1].ghiChu === 'Toà B tầng 5' && ds[1].macDinh === true, J(ds));
-    k('P1 docSo: phường đọc từ chuỗi ghép (đúng bộ tách của đơn giao)', ds[1].phuong && /Láng/.test(ds[1].phuong.ten), J(ds[1].phuong));
+    k('P1 docSo: đọc thẳng trường phuong POS trả → mục Phường / Xã của App', ds[1].phuong && /Láng/.test(ds[1].phuong.ten), J(ds[1].phuong));
+    const [x1, x2] = S.docSo({ dia_chi_ds: [{ id: 1, ten: 'A', dia_chi: '45 ngõ 10, Kim Liên, Hà Nội', chu: '45 ngõ 10, Kim Liên', phuong: null, ma_vi_tri: null, ghi_chu: null, mac_dinh: true },
+      { id: 2, ten: 'B', dia_chi: '12 Láng Hạ, P. Lạ, Hà Nội', chu: '12 Láng Hạ', phuong: 'P. Lạ', ma_vi_tri: null, ghi_chu: null, mac_dinh: false }] });
+    k('P1 không tách lại chuỗi ghép (soát vòng 1): chữ có tên phường nhưng phuong null → không lặp phường; tên phường App không nhận ra → vẫn hiện nguyên', S.chuDong(x1) === '45 ngõ 10, Kim Liên' && S.chuDong(x2) === '12 Láng Hạ, P. Lạ', J([S.chuDong(x1), S.chuDong(x2)]));
+    k('P1 tachMaDuong (dùng chung Hồ sơ + sổ): dán mã vị trí vào ô chữ → tách thành vị trí', J(S.tachMaDuong(`${MA} 12 Láng Hạ`)) === J({ duong: '12 Láng Hạ', ma: MA }) && S.tachMaDuong('12 Láng Hạ').ma === '');
     k('P1 coSo: chỉ khi dia_chi_ds là mảng (POS cũ → ô một địa chỉ như trước)', S.coSo({ dia_chi_ds: [] }) && !S.coSo({ dia_chi: 'x' }) && !S.coSo(null));
     k('P1 diaChiMacDinh: dòng mac_dinh, không có thì dòng đầu, sổ trống null', S.diaChiMacDinh(ds).id === 2 && S.diaChiMacDinh([ds[0]]).id === 4 && S.diaChiMacDinh([]) === null);
     const t1 = S.thanDiaChi({ ten: '  Nhà ', duong: ' 12  Láng Hạ ', phuong: ds[1].phuong, ma: '', ghiChu: '  ', macDinh: false });
@@ -67,9 +71,11 @@ const SO = [
   k('P7 tên gợi ý Nhà · Cơ quan · Khác là danh sách sửa được', J((DM['hs.so.tenGoiY'] || {}).macDinh) === J([{ ten: 'Nhà' }, { ten: 'Cơ quan' }, { ten: 'Khác' }]));
   k('P7 ô ghi chú dùng ĐÚNG chữ dùng chung với quầy (bảng "Từ dùng chung" v48)', (DM['gh.ghiChu'] || {}).macDinh === 'Ghi chú cho shipper' && (DM['hs.dc.ghiChu.goiY'] || {}).macDinh === 'VD: Toà B tầng 5, gọi trước khi tới' && (DM['gh.ghiChu.goiY'] || {}).macDinh === 'VD: Toà B tầng 5, gọi trước khi tới' && (DM['gh.da'] || {}).macDinh === 'Đã xác định được vị trí giao hàng' && (DM['gh.banDo'] || {}).macDinh === 'Xem vị trí trên bản đồ ›');
   k('P7 kiemDanhMuc sạch', !!ND.kiemDanhMuc && ND.kiemDanhMuc(IDX.DANH_MUC).length === 0, ND.kiemDanhMuc ? ND.kiemDanhMuc(IDX.DANH_MUC).slice(0, 3).join(' | ') : '');
+  const KH = await nap('src/kehoach.js');
+  k('P9 văn khấn lấy địa chỉ tài khoản: bỏ mã vị trí ĐẦU (v48 dia_chi = chuỗi ghép mã đầu)', !KH.loiNap && KH.thongTinVk({}, { dia_chi: `${MA}, 12 Láng Hạ, Hà Nội` }).dc === '12 Láng Hạ, Hà Nội', KH.loiNap || J(KH.thongTinVk && KH.thongTinVk({}, { dia_chi: `${MA}, 12 Láng Hạ, Hà Nội` })));
   const hs = boCT(docTho('src/pages/HoSo.jsx')), kg = boCT(docTho('src/components/KhoiGiao.jsx')), sd = boCT(docTho('src/components/SoDiaChi.jsx'));
   k('P8 Hồ sơ: POS có sổ → SoDiaChi; POS cũ → ô một địa chỉ cũ', /coSo\(ho\) \? <SoDiaChi ho=\{ho\} doi=\{doi\} \/> : <DiaChi ho=\{ho\} doi=\{doi\} \/>/.test(hs));
-  k('P8 Thanh toán: địa chỉ trong sổ báo phí bằng { dia_chi_id } (POS đọc sổ — App không gửi chữ)', /goiBaoPhi\(\{ dia_chi_id: soId \}/.test(kg) && /if \(k === 'duong' \|\| k === 'phuong'\) datSoId\(null\)/.test(kg));
+  k('P8 Thanh toán: địa chỉ trong sổ báo phí bằng { dia_chi_id } (POS đọc sổ — App không gửi chữ)', /baoPhiGiao\(\{ dia_chi_id: id \}\)/.test(kg) && /if \(k === 'duong' \|\| k === 'phuong'\) datSoId\(null\)/.test(kg));
   k('P8 ghi chú máy lên sổ MỘT lần bằng PUT địa chỉ mặc định { ghi_chu } rồi bỏ bản máy', /suaDiaChi\(md\.id, \{ ghi_chu: gc \}\)/.test(sd) && /luuGhiChuGiao\(''\)/.test(sd) && /chuyenGhiChuMay\(kh,/.test(kg));
   k('P8 không viết thẳng chữ khách thấy trong SoDiaChi.jsx (chữ qua nd / Chu)', !/>[^<{}\n]*[ăâđêôơưàáạảãèéẹẻẽìíịỉĩòóọỏõùúụủũỳýỵỷỹ][^<{}\n]*</i.test(sd));
 
@@ -91,16 +97,17 @@ async function trinhDuyet(pw) {
   const trinh = await pw.chromium.launch({ args: ['--no-sandbox'] });
   const luu = process.env.LUU_ANH_DIR;
   const SDT = '0912000111'; // khách Nam: không có bảng Quà chào mừng che màn
+  const LM = await nap('src/luuMay.js'); const CHU = LM.dauVet(SDT); // kh_chu của khách: dữ liệu máy là CỦA khách này (luuMay.doiKhach không xoá)
   async function mo({ rong = 390, so = true, may = {}, gio = false } = {}) {
     const pos = PG.taoPos(); pos.tinh.soDiaChi = so;
     const tok = pos.capToken(SDT);
     const ctx = await trinh.newContext({ viewport: { width: rong, height: 844 }, timezoneId: 'Asia/Ho_Chi_Minh' });
-    await ctx.addInitScript(({ t, may, gio }) => {
+    await ctx.addInitScript(({ t, may, gio, chu }) => {
       if (sessionStorage.getItem('gieo')) return; sessionStorage.setItem('gieo', '1');
-      localStorage.setItem('kh_ngay_man_dau', new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10)); localStorage.setItem('kh_token', t);
+      localStorage.setItem('kh_ngay_man_dau', new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10)); localStorage.setItem('kh_token', t); localStorage.setItem('kh_chu', chu);
       for (const [x, v] of Object.entries(may)) localStorage.setItem(x, v);
       if (gio) localStorage.setItem('kh_gio', JSON.stringify([{ ma: 'TLB', so_luong: 1, ghi_chu: '' }]));
-    }, { t: tok, may, gio });
+    }, { t: tok, may, gio, chu: CHU });
     await PG.ganVao(ctx, pos);
     const t = await ctx.newPage(); t.setDefaultTimeout(8000);
     const loi = []; t.on('pageerror', (e) => loi.push(e.message));
@@ -121,6 +128,7 @@ async function trinhDuyet(pw) {
       k(`B8 [${rong}] thiếu tên → báo, KHÔNG gửi POS`, (await t.locator('[data-nd="hs.so.loi.ten"]').count()) === 1 && ghi().length === 0);
       await t.locator('.so-ten-goi-y .gh-chip', { hasText: 'Nhà' }).click();
       await t.locator('#so-duong').fill('12 Láng Hạ'); await t.locator('#so-ghi-chu').fill('Toà B tầng 5');
+      if (luu) { fs.mkdirSync(luu, { recursive: true }); await t.locator('.so-bang').scrollIntoViewIfNeeded(); await t.screenshot({ path: path.join(luu, `hoso_so_them_${rong}.png`) }); }
       await luuBang(t); await doi(async () => (await t.locator('.so-bang').count()) === 0);
       const g1 = ghi()[0] || [];
       k(`B2 [${rong}] Thêm "Nhà": POST /toi/dia-chi { ten, chu, ghi_chu } (địa chỉ đầu tiên — mac_dinh từ ô tích bật sẵn)`, g1[0] === 'POST' && g1[2].ten === 'Nhà' && g1[2].chu === '12 Láng Hạ' && g1[2].ghi_chu === 'Toà B tầng 5' && g1[2].ma_vi_tri === null, J(g1));
@@ -147,6 +155,16 @@ async function trinhDuyet(pw) {
         for (const x of ['A', 'B', 'C', 'D']) pos.themSo(SDT, { ten: `Khác ${x}`, chu: `${x} 99 Phố Huế` });
         await t.reload(); await t.locator('.so-dong').nth(4).waitFor();
         k('B7 sổ đủ 5 → ẩn nút Thêm, hiện "Sổ đã đủ 5 địa chỉ…"', (await t.locator('.so-them').count()) === 0 && (await t.locator('[data-nd="hs.so.day"]').count()) === 1);
+        pos.khach.get(SDT).so.pop(); await t.reload(); await t.locator('.so-them').waitFor();
+        await t.locator('.so-them').click(); await t.locator('.so-bang').waitFor(); await t.locator('#so-ten').fill('Nhà mẹ');
+        await t.locator('#so-duong').fill(`${MA} 8 Phố Huế`); await t.waitForTimeout(100);
+        k('B11 dán mã vị trí vào ô chữ (KH-GIAO-TK-1 giữ ở sổ) → ô xanh "Đã xác định…", ô chữ còn phần chữ, không hiện mã', (await t.locator('.so-bang .gh-da').count()) === 1 && (await t.locator('#so-duong').inputValue()) === '8 Phố Huế' && !(await t.locator('.so-bang').innerText()).includes(MA));
+        const n = ghi().length; await luuBang(t); await doi(async () => ghi().length > n);
+        k('B11 Lưu → POST { ma_vi_tri: mã, chu: phần chữ } (mã không lọt vào chữ)', (ghi()[n] || [])[2] && ghi()[n][2].ma_vi_tri === MA && ghi()[n][2].chu === '8 Phố Huế', J(ghi()[n]));
+        const xoaId = pos.khach.get(SDT).so.find((x) => x.ten === 'Khác A').id; pos.khach.get(SDT).so = pos.khach.get(SDT).so.filter((x) => x.id !== xoaId); // quầy xoá mất địa chỉ
+        await t.locator('.so-dong', { hasText: 'Khác A' }).locator('[data-nd="hs.so.datMacDinh"]').click();
+        await doi(async () => (await t.locator('.so-dong', { hasText: 'Khác A' }).count()) === 0);
+        k('B12 địa chỉ đã bị xoá ở nơi khác → POS 404 DIA_CHI_KHONG_CO: báo lời POS và lấy lại sổ (dòng đó biến mất)', (await t.locator('.so-dong', { hasText: 'Khác A' }).count()) === 0 && (await t.locator('.so-dc .nt-state').count()) === 1);
       }
     } catch (e) { k(`[${rong}] Hồ sơ chạy hết luồng`, false, String(e && e.message).split('\n')[0]); }
     k(`[${rong}] không tràn ngang, trang không báo lỗi JS`, !(await t.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth).catch(() => true)) && loi.length === 0, loi[0]);
@@ -175,7 +193,7 @@ async function trinhDuyet(pw) {
   }
 
   // ── Thanh toán › Giao tận nơi ──
-  for (const rong of [390, 1440]) {
+  for (const rong of [360, 390, 430, 1440]) {
     const { ctx, t, loi, pos } = await mo({ rong, gio: true });
     const idNha = pos.themSo(SDT, { ten: 'Nhà', chu: '12 Láng Hạ', ghi_chu: 'Toà B tầng 5' });
     const idCq = pos.themSo(SDT, { ten: 'Cơ quan', chu: null, ma_vi_tri: MA, ghi_chu: 'Gọi trước' });
@@ -198,8 +216,25 @@ async function trinhDuyet(pw) {
       await t.locator('.gh-tinh').click(); await doi(async () => bp().length === 3, 3000);
       if (bp().length < 3) { await t.locator('.gh-tinh').click(); await doi(async () => bp().length === 3); } // nhắc thiếu số nhà một lần (B5 cũ) — bấm lần nữa vẫn tính
       k(`C4 [${rong}] Tính phí sau khi sửa → gửi chữ { dia_chi } như cũ`, bp()[2] && typeof bp()[2].dia_chi === 'string' && bp()[2].dia_chi.includes('12 Láng Hạ, ngõ 3') && !('dia_chi_id' in bp()[2]), J(bp()[2]));
+      if (rong === 390) {
+        pos.khach.get(SDT).so = pos.khach.get(SDT).so.filter((x) => x.id !== idCq); // quầy xoá "Cơ quan" khi khách đang ở Thanh toán
+        await t.locator('.gh-so .gh-chip', { hasText: 'Cơ quan' }).click(); await t.locator('.gh-tinh').click(); await doi(async () => bp().length === 4);
+        await doi(async () => (await t.locator('.gh-so .gh-chip', { hasText: 'Cơ quan' }).count()) === 0);
+        k('C6 địa chỉ đã bị xoá → POS 404 DIA_CHI_KHONG_CO: báo lỗi, chip đó biến khỏi hàng (không gửi lại cùng id)', (await t.locator('.gh-so .gh-chip', { hasText: 'Cơ quan' }).count()) === 0 && (await t.locator('.gh-loi').count()) >= 1 && bp().filter((x) => x.dia_chi_id === idCq).length === 2);
+      }
     } catch (e) { k(`[${rong}] Thanh toán chạy hết luồng`, false, String(e && e.message).split('\n')[0]); }
     k(`[${rong}] Thanh toán: trang không báo lỗi JS`, loi.length === 0, loi[0]);
+    await ctx.close();
+  }
+  { // C5 ghi chú máy + mặc định chưa có ghi chú → Thanh toán điền ghi chú máy vào ô, gửi lên sổ MỘT lần (soát vòng 1: trước đây ô thành trống)
+    const { ctx, t, pos } = await mo({ gio: true, may: { kh_ghi_chu_giao: JSON.stringify('Để ở bảo vệ') } });
+    pos.themSo(SDT, { ten: 'Nhà', chu: '12 Láng Hạ' });
+    try {
+      await t.goto(PG.URL0 + '/thanhtoan'); await t.locator('#checkout .mode-opt', { hasText: 'Giao tận nơi' }).click(); await t.locator('.gh-so .gh-chip.on').waitFor();
+      await doi(async () => pos.goi.some((g) => g.pt === 'PUT' && /^\/toi\/dia-chi\//.test(g.duong)));
+      const put = pos.goi.filter((g) => g.pt === 'PUT' && /^\/toi\/dia-chi\//.test(g.duong));
+      k('C5 ô "Ghi chú cho shipper" = ghi chú máy; PUT { ghi_chu } một lần; bản máy bỏ', (await t.locator('.gh-ghi-chu').inputValue()) === 'Để ở bảo vệ' && put.length === 1 && J(put[0].than) === J({ ghi_chu: 'Để ở bảo vệ' }) && (await t.evaluate(() => localStorage.getItem('kh_ghi_chu_giao'))) === null, J(put));
+    } catch (e) { k('C5 chạy hết luồng', false, String(e && e.message).split('\n')[0]); }
     await ctx.close();
   }
   await trinh.close();

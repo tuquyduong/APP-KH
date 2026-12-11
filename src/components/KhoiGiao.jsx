@@ -42,6 +42,7 @@ export function dungGiao(kh, { veCaiDat = () => {} } = {}) {
   const [loiViTri, datLoiViTri] = useState(''); // '' | 'TU_CHOI' | 'LOI'
   const [nhacSo, datNhacSo] = useState(false);  // đã nhắc thiếu số nhà một lần cho chữ đường hiện tại (B5)
   const [soId, datSoId] = useState(null);       // id địa chỉ trong sổ đang chọn (v48) — báo phí gửi { dia_chi_id }; khách sửa chữ / phường / vị trí → null
+  const [soBo, datSoBo] = useState([]);         // id POS báo DIA_CHI_KHONG_CO (đã xoá ở quầy / máy khác) — ẩn khỏi hàng "Địa chỉ đã lưu" của màn này
   const [, ve] = useState(0);
   const luot = useRef(0); // trả lời bao-phi đến muộn (khách đã sửa ô / bấm lại) → bỏ
   const luotViTri = useRef(0); // vị trí về muộn (khách đã chạm chip / bấm lại) → bỏ
@@ -50,11 +51,11 @@ export function dungGiao(kh, { veCaiDat = () => {} } = {}) {
     if (!kh || daDien.current) return;
     daDien.current = true;
     const trong = !o.duong && !o.phuong && !dv; // khách đã gõ / chọn / định vị trước khi /toi về → không ghi đè, không "Đã định vị" theo mã hồ sơ
-    const md = diaChiMacDinh(docSo(kh));
+    const md = diaChiMacDinh(docSo(kh)), gcMay = docGhiChuGiao(); // đọc TRƯỚC khi ghi chú máy lên sổ (bản máy bị bỏ ngay sau đó)
     if (coSo(kh)) chuyenGhiChuMay(kh, (k) => gopToi(cuaToi, k)); // ghi chú máy (KH-GIAO-TK-3) lên sổ một lần
-    if (md) { // v48: có sổ → chọn sẵn địa chỉ mặc định (ghi chú của địa chỉ điền vào ô ghi chú cho shipper)
+    if (md) { // v48: có sổ → chọn sẵn địa chỉ mặc định (ghi chú của địa chỉ điền vào ô ghi chú cho shipper; chưa có thì ghi chú máy vừa chuyển lên)
       datO((x) => ({ ...x, ten: x.ten || String(kh.ten || ''), sdt: x.sdt || String(kh.sdt || '') }));
-      if (trong) chonSo(md);
+      if (trong) chonSo({ ...md, ghiChu: md.ghiChu || gcMay });
       return;
     }
     const t = tachDiaChi(kh.dia_chi);
@@ -111,22 +112,23 @@ export function dungGiao(kh, { veCaiDat = () => {} } = {}) {
   const tinhPhi = () => {
     const duong = sachDuong(o.duong);
     if (dang || choDen > Date.now()) return;
-    if (soId !== null) { goiBaoPhi({ dia_chi_id: soId }, null); return; } // địa chỉ trong sổ: POS đọc sổ, ghép chuỗi (mã đầu) — không kiểm chữ ở App
+    if (soId !== null) { const id = soId; goiBaoPhi(() => baoPhiGiao({ dia_chi_id: id }), null, id); return; } // địa chỉ trong sổ: POS đọc sổ, ghép chuỗi (mã đầu) — không kiểm chữ ở App
     if (duong.length < DUONG_TOI_THIEU) { datLoi({ chu: nd('gh.diaChi.ngan'), viec: 'diaChi' }); return; }
     if (!dv && !nhacSo && !coSoNha(duong)) { datNhacSo(true); return; } // nhắc MỘT lần — bấm lần nữa vẫn tính (4a: không chặn chung cư / thôn xóm)
-    goiBaoPhi({ dia_chi: ghepDiaChi({ duong, phuong: o.phuong, ma: dv && dv.ma }) }, dv && dv.gps);
+    goiBaoPhi(() => baoPhiGiao({ dia_chi: ghepDiaChi({ duong, phuong: o.phuong, ma: dv && dv.ma }) }), dv && dv.gps, null);
   };
-  function goiBaoPhi(than, gps) {
+  /** Một đường báo phí cho cả chữ lẫn sổ: `gui()` gọi POS; `gps` = vị trí vừa lấy (so chỗ ghim C5); `idSo` = id sổ đang gửi (lỗi DIA_CHI_KHONG_CO → ẩn chip). */
+  function goiBaoPhi(gui, gps, idSo) {
     const lan = ++luot.current;
     datDang(true); datLoi(null); datHetHan(false); datBp(null); datXacNhan(null);
-    baoPhiGiao(than).then((r) => {
+    gui().then((r) => {
       if (lan !== luot.current) return;
       datDang(false);
       const b = docBaoPhi(r), ghim = docToaDo(r);
       if (!b) { datLoi({ chu: nd('loi.chung'), viec: 'tinhLai' }); return; }
       if (gps && ghim && lechXa(ghim, gps)) { datViTri(null); datLoiViTri('LOI'); return; } // C5: Ahamove ghim xa vị trí vừa lấy → bỏ mã, khách tính lại theo chữ
       datBp({ ...b, ghim });
-    }, (e) => { if (lan !== luot.current) return; datDang(false); if (e && e.code === 'DIA_CHI_KHONG_CO') { datSoId(null); gopToi(cuaToi, {}); } if (!nhanLoi(e)) datLoi({ chu: e.message, viec: 'tinhLai' }); });
+    }, (e) => { if (lan !== luot.current) return; datDang(false); if (e && e.code === 'DIA_CHI_KHONG_CO' && idSo !== null) { datSoBo((x) => [...x, idSo]); datSoId(null); gopToi(cuaToi, {}); } if (!nhanLoi(e)) datLoi({ chu: e.message, viec: 'tinhLai' }); });
   }
   const nguoi = kiemNguoiNhan(o.ten, o.sdt);
   const gc = ghepGhiChu(o.chiTiet, o.ghiChu);
@@ -134,7 +136,7 @@ export function dungGiao(kh, { veCaiDat = () => {} } = {}) {
   const than = duocTra(bp, xacNhan, bayGio()) && !nguoi.loi ? { ma_bao_phi: bp.ma, ten: nguoi.ten, sdt: nguoi.sdt, ...(gc ? { ghi_chu: gc } : {}) } : null;
   const conCho = choDen > Date.now() ? Math.ceil((choDen - Date.now()) / 1000) : 0;
   return {
-    o, dat, chonDiaChi, chonSo, soId, so: docSo(kh), bp, xacNhan, dang, loi, hetHan, conCho, nguoi, than, tinhPhi, nhanLoi, kiemHan, dv, dangViTri, loiViTri, layViTri, thieuSo,
+    o, dat, chonDiaChi, chonSo, soId, so: docSo(kh).filter((d) => !soBo.includes(d.id)), bp, xacNhan, dang, loi, hetHan, conCho, nguoi, than, tinhPhi, nhanLoi, kiemHan, dv, dangViTri, loiViTri, layViTri, thieuSo,
     boViTri: () => datViTri(null),
     xacNhanDung: () => bp && datXacNhan(bp.ma), sua: () => { boBaoPhi(); datLoi(null); },
     boBaoPhi: () => { boBaoPhi(); datLoi(null); },
