@@ -130,6 +130,10 @@ export const nhapTheQua = (ma) => goi('POST', '/gift-card/nhap', { ma });
 export const layToi = () => goi('GET', '/toi');
 // `truong` = đúng các khoá cần đổi trong { ten, xung_ho, dia_chi } — thân yêu cầu chỉ chứa chúng (hợp đồng v3 "Hồ sơ").
 export const suaHoSo = (truong) => goi('PUT', '/toi', truong);
+// Sổ địa chỉ (v48 — KH-SO-DIA-CHI): thân dựng ở soDiaChi.thanDiaChi; POS trả { dia_chi_ds, dia_chi } (cả sổ sau khi ghi).
+export const themDiaChi = (than) => goi('POST', '/toi/dia-chi', than);
+export const suaDiaChi = (id, than) => goi('PUT', `/toi/dia-chi/${encodeURIComponent(id)}`, than);
+export const xoaDiaChi = (id) => goi('DELETE', `/toi/dia-chi/${encodeURIComponent(id)}`);
 export const giaHan = () => ngam(() => goi('POST', '/gia-han')); // tự gia hạn lúc mở App: ngầm
 export const layMenu = () => goi('GET', '/menu');
 export const layDiem = () => goi('GET', '/diem');

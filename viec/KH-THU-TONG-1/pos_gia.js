@@ -67,7 +67,7 @@ const VC = (code, mo_ta, kieu = 'tien', them = {}) => ({ code, mo_ta, nguon: 'kh
 /** Tạo một POS giả mới (mỗi lần chạy / mỗi ca một bản — không dùng chung trạng thái). */
 function taoPos() {
   const P = {
-    tinh: { dong: false, hetHang: '', loi500: false, cham: 0, hetPhien: false, tat404: false, thongBao: false, anhV43: false, v42: false },
+    tinh: { dong: false, hetHang: '', loi500: false, cham: 0, hetPhien: false, tat404: false, thongBao: false, anhV43: false, v42: false, soDiaChi: false }, // soDiaChi: v48 sổ địa chỉ (KH-SO-DIA-CHI) — bật thì /toi có dia_chi_ds + 3 cửa ghi
     menu: menuGoc(), luc: 0, goi: [], ngoaiHopDong: [], token: new Map(), vuaMa: new Set(), maGui: new Map(), baoPhi: new Map(), soDon: 0,
     khach: new Map(),
     nd: { ban: [], dangChay: 0, nhap: new Map(), anh: new Map(), ve: new Map() },
@@ -84,6 +84,20 @@ function taoPos() {
   const ok = (o = {}) => ({ st: 200, o: { success: true, ...o } });
   const loi = (st, code, them = {}) => ({ st, o: { error: `Lời POS giả: ${code}`, code, ...them } });
   const raKhach = (k, them = {}) => ({ sdt: k.sdt, ten: k.ten, ngay_tao: k.ngay_tao, xung_ho: k.xung_ho, dia_chi: k.dia_chi, ngay_sinh: k.ngay_sinh, email: k.email, gioi_tinh: k.gioi_tinh, ...them });
+  // Sổ địa chỉ v48 (KH-SO-DIA-CHI): k.so = [{ id, ten, chu, phuong, ma_vi_tri, ghi_chu, mac_dinh }]; mặc định đứng đầu, rồi theo id (thứ tự tạo).
+  P.soId = 0;
+  const ghepSo = (d) => [d.ma_vi_tri, d.chu, d.phuong, 'Hà Nội'].filter(Boolean).join(', ');
+  const raSo = (k) => [...(k.so || [])].sort((a, b) => (b.mac_dinh - a.mac_dinh) || (a.id - b.id)).map((d) => ({ id: d.id, ten: d.ten, dia_chi: ghepSo(d), chu: d.chu, phuong: d.phuong, ma_vi_tri: d.ma_vi_tri, ghi_chu: d.ghi_chu, mac_dinh: d.mac_dinh }));
+  const xongSo = (k) => { const ds = raSo(k); k.dia_chi = ds.length ? ds[0].dia_chi : null; return ok({ dia_chi_ds: ds, dia_chi: k.dia_chi }); };
+  const kiemSo = (d) => {
+    if (!d.ten || String(d.ten).trim().length < 1 || String(d.ten).trim().length > 30) return 'TEN_DIA_CHI_SAI';
+    if (d.ma_vi_tri && !/^[23456789CFGHJMPQRVWX]{8}\+[23456789CFGHJMPQRVWX]{2,3}$/.test(d.ma_vi_tri)) return 'MA_VI_TRI_SAI';
+    if (!d.ma_vi_tri && String(d.chu || '').trim().length < 5) return 'DIA_CHI_CAN_CHU';
+    if (d.ghi_chu && d.ghi_chu.length > 200) return 'GHI_CHU_QUA_DAI';
+    return '';
+  };
+  P.themSo = (sdt, d) => { const k = P.khach.get(sdt); k.so = k.so || []; const md = !k.so.length || d.mac_dinh === true; if (md) k.so.forEach((x) => { x.mac_dinh = false; });
+    k.so.push({ id: ++P.soId, ten: d.ten, chu: d.chu || null, phuong: d.phuong || null, ma_vi_tri: d.ma_vi_tri || null, ghi_chu: d.ghi_chu || null, mac_dinh: md }); k.dia_chi = raSo(k)[0].dia_chi; return P.soId; };
   const capToken = (sdt, vuaMa) => { const t = `tk-${sdt}-${crypto.randomBytes(4).toString('hex')}`; P.token.set(t, sdt); if (vuaMa) P.vuaMa.add(t); return t; };
   P.capToken = capToken;
   const monMenu = (ma) => P.menu.data.find((m) => m.ma === ma);
@@ -199,7 +213,7 @@ function taoPos() {
     const k = P.khach.get(P.token.get(tok));
     const can = () => (P.tinh.hetPhien || !k ? loi(401, 'KH_TOKEN_SAI') : null);
     const tat = () => (P.tinh.tat404 ? loi(404, 'KHONG_TIM_THAY') : null);
-    const key = `${pt} ${duong.replace(/^\/don\/[^/]+\/huy$/, '/don/:ma/huy').replace(/^\/don\/[^/]+$/, '/don/:ma').replace(/^\/qua\/[^/]+\/doi$/, '/qua/:id/doi').replace(/^\/thiet-bi\/(?!khoa-web$)[^/]+$/, '/thiet-bi/:id')}`;
+    const key = `${pt} ${duong.replace(/^\/don\/[^/]+\/huy$/, '/don/:ma/huy').replace(/^\/don\/[^/]+$/, '/don/:ma').replace(/^\/qua\/[^/]+\/doi$/, '/qua/:id/doi').replace(/^\/thiet-bi\/(?!khoa-web$)[^/]+$/, '/thiet-bi/:id').replace(/^\/toi\/dia-chi\/[^/]+$/, '/toi/dia-chi/:id')}`;
     switch (key) {
       case 'GET /gio-hoat-dong': return { st: 200, o: gioHd() };
       case 'GET /quan': return P.tinh.v42 ? loi(404, 'KHONG_TIM_THAY') : ok(P.tinh.anhV43 ? tr(QUAN) : { ...tr(QUAN), dia_chi: null, dien_thoai: null }); // v43 hẹn (ANH-APP-1), không token
@@ -233,7 +247,25 @@ function taoPos() {
     }
     const chan = can(); if (chan) return chan;
     switch (key) {
-      case 'GET /toi': return ok({ khach: raKhach(k, { qr: `KH-${k.sdt}`, hang: k.hang, so_du_vi: k.so_du_vi, qua_chao_mung: k.qua_chao_mung, co_mat_khau: !!k.mk, co_pin: !!k.pin, gioi_thieu: k.gioi_thieu, dong_y_phien_ban: Number.isFinite(k.dong_y) ? k.dong_y : 1 }) }); // v39: khách mẫu coi như đã đồng ý bản 1
+      case 'GET /toi': return ok({ khach: raKhach(k, { qr: `KH-${k.sdt}`, hang: k.hang, so_du_vi: k.so_du_vi, qua_chao_mung: k.qua_chao_mung, co_mat_khau: !!k.mk, co_pin: !!k.pin, gioi_thieu: k.gioi_thieu, dong_y_phien_ban: Number.isFinite(k.dong_y) ? k.dong_y : 1, ...(P.tinh.soDiaChi ? { dia_chi_ds: raSo(k) } : {}) }) });
+      case 'POST /toi/dia-chi': {
+        if (!P.tinh.soDiaChi) return loi(404, 'KHONG_TIM_THAY'); // POS chưa có sổ (trước v48)
+        if (!than || ![undefined, true, false].includes(than.mac_dinh)) return loi(400, 'YEU_CAU_KHONG_HOP_LE');
+        if ((k.so || []).length >= 5) return loi(409, 'QUA_SO_DIA_CHI');
+        const l = kiemSo(than); if (l) return loi(400, l);
+        P.themSo(k.sdt, { ...than, ten: String(than.ten).trim() }); return xongSo(k);
+      }
+      case 'PUT /toi/dia-chi/:id': case 'DELETE /toi/dia-chi/:id': {
+        if (!P.tinh.soDiaChi) return loi(404, 'KHONG_TIM_THAY'); // POS chưa có sổ (trước v48)
+        const id = Number(duong.split('/')[3]); const i = (k.so || []).findIndex((x) => x.id === id);
+        if (i < 0) return loi(404, 'DIA_CHI_KHONG_CO');
+        if (pt === 'DELETE') { const bo = k.so.splice(i, 1)[0]; if (bo.mac_dinh && k.so.length) k.so[0].mac_dinh = true; return xongSo(k); }
+        if (!than || !Object.keys(than).length || than.mac_dinh === false || ![undefined, true].includes(than.mac_dinh)) return loi(400, 'YEU_CAU_KHONG_HOP_LE');
+        const moi = { ...k.so[i] }; ['ten', 'chu', 'phuong', 'ma_vi_tri', 'ghi_chu'].forEach((f) => { if (f in than) moi[f] = than[f]; });
+        const l = kiemSo(moi); if (l) return loi(400, l);
+        if (than.mac_dinh === true) { k.so.forEach((x) => { x.mac_dinh = false; }); moi.mac_dinh = true; }
+        k.so[i] = moi; return xongSo(k);
+      } // v39: khách mẫu coi như đã đồng ý bản 1
       case 'POST /toi/dong-y': { // v39 DONG-Y-1 (chat App KH thêm khi gộp 07.12 — sau KH-IOS-WEB-2)
         const pb = than && than.phien_ban;
         if (!Number.isInteger(pb) || pb < 1) return loi(400, 'PHIEN_BAN_KHONG_HOP_LE');
@@ -288,11 +320,12 @@ function taoPos() {
       case 'POST /giao/bao-phi': {
         if (tat()) return tat();
         if (P.tinh.dong) return loi(400, 'NGOAI_GIO_GIAO');
-        const dc = than && (than.ma_goi_y ? `Gợi ý ${than.ma_goi_y}, Quận 1, TP.HCM` : than.dia_chi);
+        let dc = than && (than.ma_goi_y ? `Gợi ý ${than.ma_goi_y}, Quận 1, TP.HCM` : than.dia_chi);
+        if (than && than.dia_chi_id !== undefined) { const d = P.tinh.soDiaChi && (k.so || []).find((x) => x.id === than.dia_chi_id); if (!d) return loi(404, 'DIA_CHI_KHONG_CO'); dc = ghepSo(d); }
         if (!dc || (than.dia_chi !== undefined && (than.dia_chi.length < 5))) return loi(400, 'DIA_CHI_TRONG');
         const ma = 'bp-' + crypto.randomBytes(4).toString('hex'); const bp = { sdt: k.sdt, phi: 22000, dia_chi: dc };
         P.baoPhi.set(ma, bp);
-        return ok({ ma_bao_phi: ma, phi: 22000, km: 3.4, het_han: '2026-12-09T11:00:00', dia_chi: dc, dia_chi_ahamove: than.ma_goi_y ? null : `${dc} (Ahamove)`, can_xac_nhan: !than.ma_goi_y, toa_do: { lat: 10.7769, lng: 106.7009 }, giam_ma_ahamove: 10000 });
+        return ok({ ma_bao_phi: ma, phi: 22000, km: 3.4, het_han: '2026-12-09T11:00:00', dia_chi: dc, dia_chi_ahamove: than.ma_goi_y ? null : `${dc.replace(/^[23456789CFGHJMPQRVWX]{8}\+[23456789CFGHJMPQRVWX]{2,3}, /, '')} (Ahamove)`, can_xac_nhan: !than.ma_goi_y, toa_do: { lat: 10.7769, lng: 106.7009 }, giam_ma_ahamove: 10000 });
       }
       case 'PUT /pin': {
         if (!/^\d{4}$/.test((than && than.pin) || '')) return loi(400, 'PIN_KHONG_HOP_LE');

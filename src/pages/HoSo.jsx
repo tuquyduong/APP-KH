@@ -12,12 +12,14 @@ import { nd, ndDau, ndHien } from '../noiDung/nd.js';
 import Chu from '../components/Chu.jsx';
 import Man, { DauManCon } from '../components/Man.jsx';
 import TrangTai from '../components/TrangTai.jsx';
+import SoDiaChi from '../components/SoDiaChi.jsx';
+import { coSo } from '../soDiaChi.js';
 import { Ico } from '../components/BieuTuong.jsx';
 
 // Thông tin cá nhân theo demo (profile): "Quán gọi bạn là" (xưng hô), Thông tin (tên, số điện thoại che giữa), Ngày sinh (nhập MỘT lần — KH-SINH-1),
-// Giao hàng (một địa chỉ). Đặt / đổi mã PIN chỉ ở Tài khoản › Mật khẩu & mã PIN (KH-SUA-2 B19: bỏ lối thứ hai ở đây).
+// Giao hàng: sổ địa chỉ (≤ 5, v48 — components/SoDiaChi.jsx); POS chưa có sổ thì một địa chỉ như trước. Đặt / đổi mã PIN chỉ ở Tài khoản › Mật khẩu & mã PIN (KH-SUA-2 B19: bỏ lối thứ hai ở đây).
 // Email + Giới tính (KH-HOSO-1, hợp đồng v30): thẻ riêng sau công tắc `hien.hoso.thongTinThem` (TẮT mặc định), chỉ gửi khoá ĐÃ SỬA, hai giá trị chỉ ở POS (không lưu trên máy).
-// Bỏ: nhiều địa chỉ, hoá đơn công ty, quên PIN bằng OTP, thiết bị đăng nhập, xoá tài khoản — POS chưa có cửa.
+// Bỏ: hoá đơn công ty, quên PIN bằng OTP, thiết bị đăng nhập, xoá tài khoản — POS chưa có cửa.
 // Mọi nút lưu cùng đi `suaHoSo({ khoá_đổi })`: thân PUT /toi chỉ có khoá đang sửa.
 
 /** Một thẻ lưu: { dang, loi, xong, luu(truong) → true nếu POS nhận }. `khiXong(khach)` nhận hồ sơ POS trả về; `khiLoi(e)` trả true = đã xử lý, không hiện lỗi. */
@@ -259,7 +261,7 @@ export default function HoSo({ lui }) {
             <SuaTen ho={ho} doi={doi} />
             {ndHien('hien.hoso.thongTinThem') && <ThongTinThem ho={ho} doi={doi} />}
             <NgaySinh ho={ho} doi={doi} />
-            <DiaChi ho={ho} doi={doi} />
+            {coSo(ho) ? <SoDiaChi ho={ho} doi={doi} /> : <DiaChi ho={ho} doi={doi} />} {/* v48: POS có sổ địa chỉ → sổ; POS cũ → một ô như trước */}
           </>
         )}
       </TrangTai>

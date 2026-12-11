@@ -1,0 +1,22 @@
+Bài thử chạy trên code GỐC (main b5f3f22), KHONG_TRINH_DUYET=1:
+
+cong_cu/thu_KHSODIACHI.js:
+  ✗ P0 nạp được src/soDiaChi.js  — Cannot find module '/tmp/goc_sdc/src/soDiaChi.js' imported from /tmp/goc_sdc/cong_cu/thu_KHSODIACHI.js
+  ✗ P5 api.js có themDiaChi / suaDiaChi / xoaDiaChi  — thiếu hàm
+  ✗ P6 thiet_ke/HOP_DONG_API_KH.md là v48 (chép nguyên viec/KH-SO-DIA-CHI/hop_dong_v48.md), có Ghi chú v48
+  ✗ P6 kiểm khớp: GET /toi đòi dia_chi_ds[] + ba cửa ghi có trong danh sách
+  ✗ P7 mọi chữ mới của sổ là mục SỬA ĐƯỢC ở /admin (danh mục nội dung)  — hs.so.macDinh, hs.so.datMacDinh, hs.so.sua, hs.so.xoa, hs.so.xoa.hoi, hs.so.xoa.co, hs.so.huy, hs.so.them, hs.so.day, hs.so.trong, hs.so.ten, hs.so.tenGoiY, hs.so.ten.goiY, hs.so.moiMacDinh, hs.so.loi.ten, hs.so.loi.duong, hs.so.daXoa, hs.so.goiY, gh.so
+  ✗ P7 tên gợi ý Nhà · Cơ quan · Khác là danh sách sửa được
+  ✗ P7 ô ghi chú dùng ĐÚNG chữ dùng chung với quầy (bảng "Từ dùng chung" v48)
+  ✓ P7 kiemDanhMuc sạch
+  ✗ P8 Hồ sơ: POS có sổ → SoDiaChi; POS cũ → ô một địa chỉ cũ
+  ✗ P8 Thanh toán: địa chỉ trong sổ báo phí bằng { dia_chi_id } (POS đọc sổ — App không gửi chữ)
+  ✗ P8 ghi chú máy lên sổ MỘT lần bằng PUT địa chỉ mặc định { ghi_chu } rồi bỏ bản máy
+  ✓ P8 không viết thẳng chữ khách thấy trong SoDiaChi.jsx (chữ qua nd / Chu)
+2 đạt · 10 hỏng
+
+Sau khi vá: thu_KHSODIACHI 23 đạt · 0 hỏng (KHONG_TRINH_DUYET=1); có Chromium 62 đạt · 0 hỏng (360/390/430 Hồ sơ, 390/1440 Thanh toán).
+
+Ghi chú A11: thu_KHHD47 là bài CŨ sửa theo (nới A1 cho hợp đồng ≥ v47) — miễn ở ## Bài thử cũ sửa của phiếu.
+SỐ CA cong_cu/thu_KHSODIACHI.js: 23
+SỐ CA cong_cu/thu_KHHD47.js: 8
