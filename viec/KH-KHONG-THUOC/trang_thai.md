@@ -29,3 +29,9 @@
 2. Chạm món không có nhãn nhu cầu → không có ô.
 3. Tài khoản → Thể trạng của tôi → dưới phần gợi ý đồ uống có ô "Kết quả để tham khảo, không phải chẩn đoán bệnh."
 
+
+## Cổng (mốc 3b45ee7 — main chưa đổi)
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 3b45ee7 HEAD viec/KH-KHONG-THUOC` (head 35f7116, sau khi bỏ công tắc): ✓ CỔNG CHẠY ĐẠT.
+- `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du`: 139 đạt · 0 hỏng.
+
+HEAD ĐÃ KIỂM: 35f7116
