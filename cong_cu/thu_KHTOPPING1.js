@@ -250,7 +250,7 @@ const MENU_CU = [{ ma: 'TPN', ten: 'Trà Phổ Nhĩ', nhom: 'tea', nhom_ten: 'Tr
   process.exit(hong ? 1 : 0);
 })().catch((e) => { console.error(e); console.log(`\n${dat} đạt · ${hong + 1} hỏng`); process.exit(1); });
 
-const SW_BAM = '7061e6d70407320b'; // 11.12 KH-THONG-BAO: sw.js đọc tin ưu đãi { id, mo } → /trangchu?mo=&tin= (bài thu_KHTHONGBAO canh) // KH-SUA-2 B3: sw.js bỏ /kiemkhop (trang nội bộ không còn công khai) — băm mới // 06.12 chat đổi có chủ ý: sw.js bỏ qua /.well-known/ (gop-10) // 07.12 KH-TB-WEB: sw.js thêm push / notificationclick / chuTin (bài thu_KHTBWEB canh)
+const SW_BAM = 'a0896dce0cafffcf'; // 11.12 KH-THONG-BAO: sw.js đọc tin ưu đãi { id, mo } → /trangchu?mo=&tin= (bài thu_KHTHONGBAO canh) // KH-SUA-2 B3: sw.js bỏ /kiemkhop (trang nội bộ không còn công khai) — băm mới // 06.12 chat đổi có chủ ý: sw.js bỏ qua /.well-known/ (gop-10) // 07.12 KH-TB-WEB: sw.js thêm push / notificationclick / chuTin (bài thu_KHTBWEB canh)
 // Ảnh món giả: vuông, ĐỤC (ảnh trong suốt làm lộ lớp sáng của khung — ảnh chụp so sánh dễ hiểu nhầm)
 const ANH = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#8A6420"/><circle cx="20" cy="20" r="12" fill="#FBE3A2"/><rect y="34" width="40" height="6" fill="#C2185B"/></svg>';
 
