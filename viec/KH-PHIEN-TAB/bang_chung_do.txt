@@ -1,0 +1,22 @@
+KH-PHIEN-TAB — bằng chứng đỏ → xanh (máy làm việc 11.12 tối, nhánh viec/KH-PHIEN-TAB, gốc main 4355809)
+
+Bài mới: cong_cu/thu_KHPHIENTAB.js (phần 1 Node: api.js với kho giả đổi giữa chừng như tab khác ghi + xetPhienTab + nguồn; phần 2 Chromium: HAI trang cùng ngữ cảnh
+= cùng localStorage, POS giả viec/KH-THU-TONG-1/pos_gia.js ghi header Authorization của từng tab).
+
+ĐỎ trên gốc 4355809 (src của gốc, bài của nhánh):
+- KHONG_TRINH_DUYET=1: 5 đạt · 5 hỏng — N1 (tab khác xoá token → docToken vẫn "tk-cu" từ bộ nhớ trang), N3, N6 (chưa có phienTab.js), N9 (không nghe storage), N10.
+- Chromium (NODE_PATH=$(npm root -g)): 22 đạt · 15 hỏng — C1: B vẫn ở /taikhoan của Linh, sau đăng xuất B gọi GET /don, GET /menu bằng token Linh;
+  C1b: B vẫn gọi /danh-gia, /thiet-bi/khoa-web bằng token Linh, bấm Tài khoản vẫn vào tài khoản Linh; C5: giỏ Linh còn ở B;
+  C2 / C2b: khách 2 đăng nhập ở A → B vẫn hiện Linh (và gọi POS bằng token khách 2 dưới giao diện Linh), ở Ví của Linh.
+
+XANH trên nhánh:
+- KHONG_TRINH_DUYET=1: 19 đạt · 0 hỏng
+- Chromium: 46 đạt · 0 hỏng
+
+Đột biến (viec/KH-PHIEN-TAB/dot_bien_tay.js --trinh-duyet): đối chứng xanh (Node 19 · 0); 7/7 BỊ BẮT —
+  BV-BO-NGHE-STORAGE (Node 18·1 · Chromium C1 26·4) · BV-ROI-VE-TOKEN-BO-NHO (Node 16·3 · Chromium C1 25·5) · VS-NAP-LAI-KHI-CUNG-KHACH (Node 17·2 · Chromium C3 20·3) ·
+  VS-THOAT-KHONG-VE-TRANG-CHU (Chromium C1 29·1) · BV-KHONG-DOC-LAI-GIO-KHI-TAB-KHAC-DON (Chromium C5 20·1) · VS-BO-QUA-SU-KIEN-KH-CHU (Node 18·1 · Chromium C5 19·2) ·
+  VS-KHO-CHAN-KHONG-GIU-BO-NHO (Node 16·3 · Chromium C4 17·5).
+Ca K5 (không chặn oan): C3 tự gia hạn cùng khách ở A → B giữ nguyên; C4 cửa sổ chặn ghi kho vẫn đăng nhập; C1b B ở trang công khai không bị đẩy đi; N3 token tạm KH-MK-1.
+
+SỐ CA cong_cu/thu_KHPHIENTAB.js: 19
