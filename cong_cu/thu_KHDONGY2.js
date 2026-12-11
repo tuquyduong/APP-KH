@@ -229,6 +229,8 @@ const CAU_POS = 'Để tiếp tục, bạn cần đọc và đồng ý Chính s�
   k('N9 (soát vòng 2) Thanh toán: trong lúc chờ đồng ý đã có bản ghi KHOÁ KHÁC (kể cả đã có ma_don — cửa sổ khác vừa đặt xong) → thôi gửi, vẽ lại theo luồng chặn có sẵn (không báo lỗi đồng ý); nhánh PIN chỉ xoá bản ghi của chính lần gửi',
     /if \(g && g\.khoa_gui !== l\.ghi\.khoa_gui\) \{ l\.biChan = true; return false; \}/.test(tt) && /if \(lanGui\.current && lanGui\.current\.ghi === ghi && lanGui\.current\.biChan\) \{ datMoPin\(null\); ve\(\(x\) => x \+ 1\); return; \}/.test(tt)
     && /if \(MA_PIN\.includes\(e\.code\)\) \{ if \(!cu && conChuaRo\(docGuiDo\(\), ghi\.khoa_gui\)\) ghiGuiDo\(null\); throw e; \}/.test(tt));
+  k('N13 (KH-DONG-Y-2b) gửi lại đơn cũ: đồng ý xong mà bản ghi không còn là lần gửi chưa rõ đó → thôi gửi (luồng chặn sẵn có)',
+    /if \(l && l\.cu && !conChuaRo\(docGuiDo\(\), l\.ghi\.khoa_gui\)\) \{ l\.biChan = true; return false; \}/.test(tt));
   k('N10 v50 "Luật 4xx": gửi lại đúng đơn cũ (cu) gặp CHUA_DONG_Y mà khách "Để sau" → GIỮ bản ghi (đơn cũ có thể đã có)', /if \(cu && e\.code === 'CHUA_DONG_Y'\) \{ datMoPin\(null\); datThongBao\(e\.message\); return; \}/.test(tt)
     && tt.indexOf("cu && e.code === 'CHUA_DONG_Y'") < tt.indexOf('if (conChuaRo(docGuiDo(), ghi.khoa_gui)) ghiGuiDo(null);'));
   const DD = await nap('src/dinhDang.js');
@@ -447,6 +449,42 @@ async function trinhDuyet(pw) {
     await coCauPos(t); await dongY(t);
     const ds = () => pos.goi.filter((g) => g.pt === 'POST' && g.duong === '/don').map((g) => g.than.khoa_gui);
     k('B13 lần sau đồng ý → gửi lại CÙNG khoá → MỘT đơn, Theo dõi đơn', await doi(t, async () => /^\/don\//.test(await url(t)) && kh.don.length === 1) && ds().every((x) => x === ghiCu.khoa_gui), J(ds()));
+  });
+
+  // ── 14. (KH-DONG-Y-2b) gửi lại ĐƠN CŨ K đang hỏi đồng ý; cửa sổ 2 gửi lại xong K, huỷ K, đặt K2 → cửa sổ 1 đồng ý KHÔNG gửi K, bản ghi K2 còn nguyên ──
+  await may('B14 hai cửa sổ, gửi lại đơn cũ', async ({ t, pos, kh, ctx }) => {
+    await veThanhToan(t);
+    await t.route('**/api/kh/don', (r) => (r.request().method() === 'POST' ? r.abort() : r.fallback()));
+    await t.click('.nut-dat');
+    await doi(t, async () => /chưa rõ kết quả/.test(await chu(t, '.screen.active')), 20000);
+    await t.unroute('**/api/kh/don');
+    const K = JSON.parse((await banGhi(t)) || 'null');
+    batChan(pos, kh);
+    await t.getByText('Gửi lại đúng đơn này', { exact: true }).click();
+    await coCauPos(t);
+    kh.dong_y = 1; // khách đồng ý ở cửa sổ 2 / nơi khác
+    const t2 = await ctx.newPage(); t2.setDefaultTimeout(12000);
+    await t2.goto(URL0 + '/thanhtoan'); await boBangQua(t2);
+    await t2.getByText('Gửi lại đúng đơn này', { exact: true }).click();
+    await doi(t2, async () => /^\/don\//.test(await url(t2)) && kh.don.length === 1);
+    await t2.click('.nut-huy'); await t2.locator('.hoi-xoa .bn-xoa').click();
+    await doi(t2, async () => kh.don[0].tien_trinh === 'da_huy');
+    await t2.goto(URL0 + '/thanhtoan'); await boBangQua(t2); await t2.locator('.nut-dat').waitFor();
+    if (await t2.locator('.the-vi .switch.on').count()) await t2.click('.the-vi');
+    await doi(t2, async () => /QR/.test(await chu(t2, '.nut-dat')) && await t2.locator('.nut-dat').isEnabled());
+    await t2.click('.nut-dat');
+    const coK2 = await doi(t2, async () => /^\/don\//.test(await url(t2)) && kh.don.length === 2);
+    const K2 = JSON.parse((await banGhi(t2)) || 'null');
+    k('B14 cửa sổ 2: gửi lại K xong, huỷ K, đặt K2 (bản ghi K2 có ma_don, khoá khác K) trong lúc cửa sổ 1 còn mở màn đồng ý',
+      coK2 && !!K && !!K2 && K2.khoa_gui !== K.khoa_gui && K2.ma_don === kh.don[0].ma, J({ K: K && K.khoa_gui, K2 }));
+    const truoc = dem(pos, '/don');
+    await t.bringToFront();
+    await dongY(t);
+    await t.waitForTimeout(1200);
+    const sau = JSON.parse((await banGhi(t)) || 'null');
+    k('B14 cửa sổ 1 đồng ý → KHÔNG gửi lại K, bản ghi K2 còn nguyên, POS vẫn 2 đơn', dem(pos, '/don') === truoc && J(sau) === J(K2) && kh.don.length === 2, J({ n: dem(pos, '/don') - truoc, sau }));
+    const chuT = await chu(t, '.screen.active');
+    k('B14 cửa sổ 1 hiện luồng chặn có sẵn ("Bạn vừa đặt đơn … ở cửa sổ khác"), không hiện lại câu "cần đọc và đồng ý"', /Bạn vừa đặt đơn .* ở cửa sổ khác/.test(chuT) && !chuT.includes(CAU_POS) && (await t.locator('.dy-man').count()) === 0, chuT.slice(0, 300));
   });
 
   // ── 3. /nhan-diem: đồng ý → +25 điểm MỘT lần; 4. /nhan-ma-bill ──

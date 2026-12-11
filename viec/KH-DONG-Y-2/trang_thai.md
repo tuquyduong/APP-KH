@@ -64,7 +64,7 @@ CHỜ GỘP: POS chốt hợp đồng DONG-Y-2 + trả lời 5 câu (thư TRA_LO
      xoá) — nhánh riêng như `CHUA_MO`. Đơn mới (khoá mới, lần gửi đầu) vẫn xoá lúc chờ. Ca B13: ĐỎ với ThanhToan.jsx trước sửa (bản ghi bị xoá), XANH sau sửa; đồng ý → một đơn.
   2. Cửa thứ 6 `POST /dang-nhap/xac-minh` (đăng ký khách mới, sau CAN_TEN): không qua màn đồng ý chung (chưa token). Ô đồng ý ở form bắt buộc tích mới bấm Hoàn tất và App đã
      gửi `dong_y_chinh_sach` = PHIEN_BAN_CHINH_SACH → chỉ gặp 403 khi số bắt buộc > bản App; gửi lại cùng số vô ích → KHÔNG tự gửi lại, form hiện câu POS, ở nguyên bước
-     "Thông tin của bạn" (mã chưa dùng — bấm lại với CÙNG mã khi số khớp là qua). Ca B12 + A13.
+     "Thông tin của bạn" (mã chưa dùng — bấm lại với CÙNG mã khi số khớp là qua). Ca B12 + A13 — bài GIỮ HÀNH VI (đúng sẵn, không phải đỏ → xanh; sửa ghi chú ở KH-DONG-Y-2b).
   3. Lời POS chuẩn v50 "Để tiếp tục, bạn cần đọc và đồng ý Chính sách của quán" — POS giả + bài dùng câu này. Khoá `data-nd` của câu trên màn đồng ý theo đúng thứ tự
      `loiTheoCode` (ô Báo lỗi từ quầy `loiQuay.CHUA_DONG_Y` gõ đè → mục đó; lời POS → 🔒 `dy.pos`; không lời → `loi.CHUA_DONG_Y` / `_DK`) qua hàm mới `dinhDang.khoaLoiTheoCode`
      (`loiTheoCode` dùng chung hàm đó; chỉ dinhDang.js nhắc loiQuay — thu_KHCHUMA1 A5).

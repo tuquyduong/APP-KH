@@ -1,0 +1,14 @@
+KH-DONG-Y-2b — bằng chứng đỏ → xanh (máy làm việc 11.12, nhánh viec/KH-DONG-Y-2b, gốc main 43637f0)
+
+Bài sửa: cong_cu/thu_KHDONGY2.js — thêm N13 (đọc nguồn) + B14 (Chromium, hai cửa sổ, gửi lại đơn cũ).
+
+ĐỎ với src/pages/ThanhToan.jsx của 43637f0 (bài mới):
+- Chromium: 95 đạt · 3 hỏng — N13; B14 cửa sổ 1 đồng ý vẫn GỬI LẠI K (1 lượt POST /don) và bản ghi K2 bị ghi đè bằng K (ma_don A1001 — đơn K đã huỷ);
+  cửa sổ 1 không hiện luồng chặn "Bạn vừa đặt đơn … ở cửa sổ khác".
+- KHONG_TRINH_DUYET=1: N13 hỏng (49 đạt · 1 hỏng).
+
+XANH trên nhánh:
+- KHONG_TRINH_DUYET=1: 50 đạt · 0 hỏng
+- Chromium (NODE_PATH=$(npm root -g)): 98 đạt · 0 hỏng
+
+SỐ CA cong_cu/thu_KHDONGY2.js: 50

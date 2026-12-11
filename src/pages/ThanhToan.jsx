@@ -119,12 +119,14 @@ export default function ThanhToan({ gio: gioCa, the, nap, qua, ds, maGiam, vouch
   // (tải lại / tắt App lúc đó không kẹt "chưa rõ"); đồng ý → ghi lại ĐÚNG bản ghi đó (cùng khoa_gui) ngay trước lần gửi lại — trừ khi trong lúc chờ đã có bản ghi KHÁC khoá
   // (cửa sổ khác vừa gửi / vừa đặt xong, kể cả đã có ma_don — soát vòng 2: không ghi đè, không gửi đơn thứ hai) → thôi gửi, KHÔNG báo lỗi đồng ý: màn vẽ lại theo luồng
   // chặn có sẵn (chanBoiBanGhi — "chưa rõ" hoặc "Bạn vừa đặt đơn … ở cửa sổ khác", tt.donKhac.*).
-  // Gửi lại đúng đơn cũ (`cu`): GIỮ bản ghi (403 không chứng minh lần trước chưa tạo).
+  // Gửi lại đúng đơn cũ (`cu`): GIỮ bản ghi (403 không chứng minh lần trước chưa tạo). Đồng ý xong mà bản ghi KHÔNG còn là lần gửi chưa rõ đó (cửa sổ khác đã gửi lại xong,
+  // hoặc đã "Đặt thêm đơn mới" → bản ghi khoá khác) → thôi gửi như trên (KH-DONG-Y-2b: không ghi đè bản ghi của cửa sổ khác).
   const lanGui = useRef(null);
   const dongYDon = useRef({
     khiCho: () => { const l = lanGui.current; if (l && !l.cu && conChuaRo(docGuiDo(), l.ghi.khoa_gui)) { ghiGuiDo(null); l.daXoa = true; } },
     truocGuiLai: () => {
       const l = lanGui.current;
+      if (l && l.cu && !conChuaRo(docGuiDo(), l.ghi.khoa_gui)) { l.biChan = true; return false; }
       if (!l || !l.daXoa) return true;
       const g = docGuiDo();
       if (g && g.khoa_gui !== l.ghi.khoa_gui) { l.biChan = true; return false; }

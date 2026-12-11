@@ -18,6 +18,7 @@ Soát độc lập vòng 2 (KHÔNG ĐẠT → sửa): bài thêm N9 (Node) + B11
   ghi đè rồi xoá (sau: null); cửa sổ 1 không hiện luồng chặn "Bạn vừa đặt đơn … ở cửa sổ khác".
 
 Đối chiếu hợp đồng v50 chính thức (rebase lên e4e3c47): bài thêm A13, N10–N12 (Node) + B12 đăng ký mới, B13 gửi lại đơn chưa rõ (Chromium); câu POS = lời v50.
+  (B12, A13 là bài GIỮ HÀNH VI: form đăng ký đã hiện câu POS, không tự gửi lại từ trước — xanh cả trên bản trước sửa; chỉ B13 / N10 là đỏ → xanh.)
 ĐỎ với ThanhToan.jsx trước khi sửa (64dae1a), Chromium: 90 đạt · 3 hỏng — N10; B13 "Để sau" khi gửi lại đúng đơn cũ XOÁ bản ghi "chưa rõ" (sau: null — trái Luật 4xx v50).
 
 XANH trên nhánh:

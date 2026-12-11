@@ -57,6 +57,7 @@ viec/KH-THU-TONG-1/pos_gia.js (`tinh.banBatBuoc`, `tinh.cauDongY`), cong_cu/thu_
 - A10 (soát vòng 2) hai cửa sổ: cửa sổ 2 đặt xong đơn B lúc cửa sổ 1 còn mở màn đồng ý → cửa sổ 1 đồng ý KHÔNG gửi đơn A, POS một đơn, bản ghi B còn nguyên,
   cửa sổ 1 hiện "Bạn vừa đặt đơn … ở cửa sổ khác" (không hiện lại câu "cần đồng ý").
 - A11 (v50) đăng ký khách mới, bản bắt buộc > bản App → form hiện câu POS, không tạo khách, không tự gửi lại, không mở màn đồng ý chung; bản bắt buộc = bản App → bấm lại qua.
+  (Ca B12 là bài GIỮ HÀNH VI — App đã làm đúng sẵn, không phải đỏ → xanh; ghi rõ ở KH-DONG-Y-2b.)
 - A12 (v50 Luật 4xx) "Gửi lại đúng đơn này" gặp CHUA_DONG_Y → "Để sau" GIỮ bản ghi "chưa rõ"; đồng ý → gửi lại cùng khoá → một đơn.
 - A8 bài `cong_cu/thu_KHDONGY2.js` ĐỎ trên gốc, XANH trên nhánh; `--day-du` + cổng ĐẠT.
 
