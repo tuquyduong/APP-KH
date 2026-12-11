@@ -63,7 +63,7 @@ Ca thử mới: C8 ×2 (luồng `v3_dua`: khung giữ lời hàm 16), D3 (nguồ
 - `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du`: 144 đạt · 0 hỏng.
 
 ## Cổng (mốc 4355809)
-- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 4355809 HEAD viec/KH-IOS-GHIAM`: (đang chạy)
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 4355809 HEAD viec/KH-IOS-GHIAM`: ✓ CỔNG CHẠY ĐẠT (head 74a34eb; miễn A11 hai bài cũ sửa)
 
 ## Cổng (mốc e8db606)
 - `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . e8db606 HEAD viec/KH-IOS-GHIAM`: ✓ CỔNG CHẠY ĐẠT (head f104b81; miễn A11 hai bài cũ sửa)
