@@ -1,5 +1,5 @@
 // Thông báo (KH-TB-WEB → KH-THONG-BAO): HAI dòng công tắc ở Tài khoản ("Đơn hàng" · "Ưu đãi & tin mới", QĐ 08.12) + thẻ mời ở Theo dõi đơn (chỉ Đơn hàng).
-// Luật ở src/thongBaoDay.js (component chỉ vẽ + gọi). Dòng "Ưu đãi & tin mới" có câu xin phép "ưu đãi, món mới" ngay dưới tên — chạm công tắc là đồng ý (Apple 4.5.4).
+// Luật ở src/thongBaoDay.js (component chỉ vẽ + gọi). Dòng "Ưu đãi & tin mới" có câu xin phép "khuyến mãi và quà tặng" (tb.tk.uu.loiIch) ngay dưới tên — chạm công tắc là đồng ý (Apple 4.5.4).
 // Khuôn chép demo: dòng .menu-item.acc-it (Tài khoản › "Thông báo & âm thanh", huy hiệu m-bell) với .switch của màn Thông báo; thẻ .nt-state + chuông + .hq-b ("Thông báo đang tắt … Bật").
 // KHÔNG hỏi quyền khi chưa chạm: batNhan chỉ chạy trong cú chạm công tắc / nút "Bật thông báo". Trong khung App iPhone v2 (KH-TB-IOS): cùng hai khối, đi đường APNs;
 // khung cũ → ẩn. iPhone đã từ chối quyền → nút "Mở Cài đặt" (hàm 14).

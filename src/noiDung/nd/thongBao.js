@@ -12,7 +12,7 @@ export const THONG_BAO = [
   // ── Tài khoản (chỉ hiện khi quán bật "Gửi thông báo cho khách" ở POS; App iPhone: từ khung bản 9, qua APNs) ──
   hien('hien.tb.tk', 'Hiện khối: dòng công tắc "Thông báo đơn hàng" ở Tài khoản (chỉ khi quán bật gửi thông báo ở POS)'),
   chu('tb.tk.ten', 'Tài khoản: tên công tắc tin đơn hàng', 'Thông báo đơn hàng'), // chủ quán chốt 11.12 15:53 (khác dòng "Đơn hàng" = lịch sử đơn)
-  chu('tb.tk.loiIch', 'Tài khoản: câu dưới công tắc "Đơn hàng"', 'Đồ uống làm xong, App báo ngay — không phải chờ ở quầy'),
+  chu('tb.tk.loiIch', 'Tài khoản: câu dưới công tắc "Thông báo đơn hàng"', 'Đồ uống làm xong, App báo ngay — không phải chờ ở quầy'),
   // Công tắc thứ hai (KH-THONG-BAO, QĐ 08.12 "như Shopee"): câu dưới tên LÀ câu xin phép — phải nói rõ là tin khuyến mãi (Apple 4.5.4); câu chủ quán chốt 11.12 (không nêu số tin / ngày — POS cho chỉnh 1–5) (hợp đồng TẠM v48)
   hien('hien.tb.uu', 'Hiện khối: dòng công tắc "Ưu đãi & tin mới" ở Tài khoản (chỉ khi quán bật gửi thông báo ở POS)'),
   chu('tb.tk.uu.ten', 'Tài khoản: tên công tắc tin ưu đãi', 'Ưu đãi & tin mới'),

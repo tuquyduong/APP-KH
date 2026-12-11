@@ -68,3 +68,10 @@
 - `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 8024cfa HEAD viec/KH-THONG-BAO` ở 41625a1: **✓ CỔNG CHẠY ĐẠT** (cảnh báo A16: thu_KHTHONGBAO dừng sớm trên gốc — src/moTin.js chưa có).
 
 HEAD ĐÃ KIỂM: 41625a1
+
+## Soát độc lập vòng 3 (11.12): ĐẠT
+Không lỗi chặn. Lỗi vòng 2 sửa thật (phiên hộp tin = đời phiên docDoiPhien; mọi đường đổi khách đều tăng đời phiên — đã grep mọi chỗ ghi kh_token). Quyền riêng tư, `mo` lạ, /cham, 404, chưa đăng nhập, Chế độ sửa đạt; chữ chủ quán chốt đúng.
+Chỗ nhẹ đã sửa ngay: nhãn /admin tb.tk.loiIch theo tên "Thông báo đơn hàng"; chú thích câu xin phép theo chữ mới.
+Phát hiện (làm sau): hai thẻ cùng trình duyệt — thẻ 2 đổi khách thì thẻ 1 vẫn hiện hộp tin của khách cũ tới lần hỏi lại 60 s (lỗi chung sẵn có của thẻ cũ; có thể nghe sự kiện `storage` của kh_token).
+Thu_KHTHONGBAO: Node 46/0 · Chromium 84/0 (390/1440), 122/0 (4 cỡ).
+CHỜ GỘP: POS gộp THONG-BAO-KM-1 (hợp đồng v49 chính thức) → App chép hợp đồng, đổi canTuPos co:true, gộp.

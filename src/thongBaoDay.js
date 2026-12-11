@@ -170,7 +170,7 @@ function theoLoi(e) {
 
 /**
  * Khách chạm "Bật" loại tin `loai` ('don' Đơn hàng | 'uu' Ưu đãi & tin mới): hỏi quyền → đăng ký đẩy (khoá của quán) → POST cho_phep (loại này true, loại kia giữ lựa chọn).
- * Trả phần trạng thái mới { quyen, dangNhan, loi?, quanBat? }. `uu` chỉ được gọi từ cú chạm của khách lên dòng / ô có câu xin phép "ưu đãi, món mới".
+ * Trả phần trạng thái mới { quyen, dangNhan, loi?, quanBat? }. `uu` chỉ được gọi từ cú chạm của khách lên dòng / ô có câu xin phép "khuyến mãi và quà tặng" (tb.tk.uu.loiIch).
  */
 export async function batNhan(khoa, w = globalThis, loai = 'don') {
   if (!KHOA_LOAI[loai]) return {};
