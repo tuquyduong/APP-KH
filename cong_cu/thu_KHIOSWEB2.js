@@ -29,10 +29,13 @@ const MA = '482916'; // mã Zalo giả — khác đuôi số điện thoại đ�
 const PIN_SHA = 'b4acdb0e8e3fbd6afa47612982d1c040c448c6cbc23dd64007e74b1e87f0a600';
 const TEP_CS = 'src/noiDung/coDinh/chinh_sach_v1.md';
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
+// Số phiên bản chính sách ĐANG DÙNG — đọc THẬT từ src/chinhSach.js (KH-DKGD: gộp cuối đổi PHIEN_BAN_CHINH_SACH 1 → 2 thì bài vẫn xanh, không sửa bài).
+let PB = 1;
 
 if (require.main === module) (async () => {
   console.log('Phần 1 — hàm thuần, đọc nguồn, danh mục, bản dựng Vite');
   const CS = await nap('src/chinhSach.js');
+  if (Number.isInteger(CS.PHIEN_BAN_CHINH_SACH)) PB = CS.PHIEN_BAN_CHINH_SACH;
   const L = await nap('src/luongDangNhap.js');
   const DD = await nap('src/dinhDang.js');
   const IDX = await nap('src/noiDung/nd/index.js');
@@ -50,10 +53,10 @@ if (require.main === module) (async () => {
   k('A1 chính sách KHÔNG vào danh mục /admin (cố định trong mã, chủ quán 02.12)', !IDX.DANH_MUC.some((m) => /chinh_?sach_?v|chinhSachNoiDung/i.test(m.khoa)) && !IDX.DANH_MUC.some((m) => typeof m.macDinh === 'string' && m.macDinh.includes('Luật Bảo vệ dữ liệu cá nhân số 91/2025')));
 
   // ── A2 khoiChinhSach ──
-  await thu('A2 PHIEN_BAN_CHINH_SACH = 1; khoiChinhSach trên v1: 1 h1, 1 phu, 2 mo, 1 hieuLuc, 12 h2, 24 li', () => {
+  await thu('A2 PHIEN_BAN_CHINH_SACH là số của một tệp chinh_sach_v<N>.md có thật (1, gộp cuối 2); khoiChinhSach trên v1: 1 h1, 1 phu, 2 mo, 1 hieuLuc, 12 h2, 24 li', () => {
     const kh = CS.khoiChinhSach(md);
     const dem = (l) => kh.filter((x) => x.loai === l).length;
-    return [CS.PHIEN_BAN_CHINH_SACH === 1 && dem('h1') === 1 && dem('phu') === 1 && dem('mo') === 2 && dem('hieuLuc') === 1 && dem('h2') === 12 && dem('li') === 24, JSON.stringify(['h1', 'phu', 'mo', 'hieuLuc', 'h2', 'li', 'p'].map(dem))];
+    return [Number.isInteger(CS.PHIEN_BAN_CHINH_SACH) && CS.PHIEN_BAN_CHINH_SACH >= 1 && fs.existsSync(path.join(GOC, `src/noiDung/coDinh/chinh_sach_v${CS.PHIEN_BAN_CHINH_SACH}.md`)) && dem('h1') === 1 && dem('phu') === 1 && dem('mo') === 2 && dem('hieuLuc') === 1 && dem('h2') === 12 && dem('li') === 24, JSON.stringify(['h1', 'phu', 'mo', 'hieuLuc', 'h2', 'li', 'p'].map(dem))];
   });
   await thu('A2 khối riêng theo VỊ TRÍ / MẪU: phu ngay sau h1; mo trước h2 đầu; hieuLuc là khối cuối', () => {
     const kh = CS.khoiChinhSach(md);
@@ -98,22 +101,22 @@ if (require.main === module) (async () => {
   });
 
   // ── C3 canHoiDongY ──
-  await thu('C3 canHoiDongY: vắng khoá → không · null → có · 0 → có · 1 → không · 2 → không · lạ → không · không khách → không', () => {
-    const b = [[{}, false], [{ ten: 'x' }, false], [{ dong_y_phien_ban: null }, true], [{ dong_y_phien_ban: 0 }, true], [{ dong_y_phien_ban: 1 }, false], [{ dong_y_phien_ban: 2 }, false], [{ dong_y_phien_ban: '1' }, false], [{ dong_y_phien_ban: NaN }, false], [null, false], [undefined, false]];
+  await thu('C3 canHoiDongY: vắng khoá → không · null → có · 0 → có · số < bản hiện tại → có · bản hiện tại / mới hơn → không · lạ → không · không khách → không', () => {
+    const b = [[{}, false], [{ ten: 'x' }, false], [{ dong_y_phien_ban: null }, true], [{ dong_y_phien_ban: 0 }, true], [{ dong_y_phien_ban: 1 }, 1 < PB], [{ dong_y_phien_ban: PB - 1 }, PB - 1 >= 0], [{ dong_y_phien_ban: PB }, false], [{ dong_y_phien_ban: PB + 1 }, false], [{ dong_y_phien_ban: '1' }, false], [{ dong_y_phien_ban: NaN }, false], [null, false], [undefined, false]];
     const sai = b.filter(([kh, ra]) => CS.canHoiDongY(kh) !== ra);
     return [sai.length === 0, JSON.stringify(sai)];
   });
 
   // ── C2 / C1 luồng đăng ký ──
-  await thu('C2 truongThem: đã đồng ý → dong_y_chinh_sach là SỐ 1 (kiểu number); chưa / không truyền → BỎ HẲN trường (không null, không chuỗi)', () => {
+  await thu('C2 truongThem: đã đồng ý → dong_y_chinh_sach là SỐ bản hiện tại (kiểu number); chưa / không truyền → BỎ HẲN trường (không null, không chuỗi)', () => {
     const co = L.truongThem('chi', '12 Phố X', '', true), khong = L.truongThem('chi', '', '', false), macDinh = L.truongThem('chi', '');
-    return [co.dong_y_chinh_sach === 1 && typeof co.dong_y_chinh_sach === 'number' && co.xung_ho === 'chi' && co.dia_chi === '12 Phố X'
+    return [co.dong_y_chinh_sach === PB && typeof co.dong_y_chinh_sach === 'number' && co.xung_ho === 'chi' && co.dia_chi === '12 Phố X'
       && !('dong_y_chinh_sach' in khong) && !('dong_y_chinh_sach' in macDinh) && !Object.values({ ...co, ...khong, ...macDinh }).includes(null), JSON.stringify([co, khong, macDinh])];
   });
   await thu('C2 bản 2 truongThem(xungHo, diaChi, maGioiThieu, dongY): mã giới thiệu VÀ đồng ý cùng đi, đúng kiểu; thiếu cái nào thì bỏ HẲN trường đó', () => {
     const ca = L.truongThem('chi', '', ' ab12 ', true), chiMa = L.truongThem('chi', '', 'ab12', false), chiDy = L.truongThem('chi', '', '  ', true);
-    return [ca.ma_gioi_thieu === 'AB12' && ca.dong_y_chinh_sach === 1 && typeof ca.dong_y_chinh_sach === 'number'
-      && chiMa.ma_gioi_thieu === 'AB12' && !('dong_y_chinh_sach' in chiMa) && chiDy.dong_y_chinh_sach === 1 && !('ma_gioi_thieu' in chiDy), JSON.stringify([ca, chiMa, chiDy])];
+    return [ca.ma_gioi_thieu === 'AB12' && ca.dong_y_chinh_sach === PB && typeof ca.dong_y_chinh_sach === 'number'
+      && chiMa.ma_gioi_thieu === 'AB12' && !('dong_y_chinh_sach' in chiMa) && chiDy.dong_y_chinh_sach === PB && !('ma_gioi_thieu' in chiDy), JSON.stringify([ca, chiMa, chiDy])];
   });
   await thu('C1 duDieuKienHoanTat: chưa đánh ô đồng ý → KHÔNG; đánh + đủ tên, xưng hô → có; thiếu tên / xưng hô → không; chỗ gọi cũ (2 đối số) giữ nghĩa', () => {
     const f = L.duDieuKienHoanTat;
@@ -132,7 +135,7 @@ if (require.main === module) (async () => {
   k('A3 chưa đăng nhập vẫn vào được /chinh-sach-rieng-tu (canDangNhap = false)', L.canDangNhap('chinhsach', false) === false && L.canDangNhap('chinhsach', false, 'MA') === false);
   const r2 = DUONG.docDuongDan('/taikhoan/xoa');
   k('B1 /taikhoan/xoa: trang xoatk, tab taikhoan, CẦN đăng nhập, nút lùi về /taikhoan', r2.trang === 'xoatk' && r2.canDN === true && r2.tab === 'taikhoan' && r2.cha === '/taikhoan' && L.canDangNhap('xoatk', false) === true, JSON.stringify(r2));
-  k('A4 ChinhSach.jsx: đầu màn DauManCon + nút lùi (luiVe) như các màn khác; App.jsx gắn tuyến, KHÔNG che /chinh-sach-rieng-tu bằng ManDongY', /<DauManCon tieuDe=\{nd\('csrt\.tieuDe'\)\} lui=\{lui\}/.test(doc('src/pages/ChinhSach.jsx')) && /trang === 'chinhsach' && <ChinhSach lui=\{luiVe\} canDongY=\{dangNhap && canHoiDongY\(khachToi\)\} \/>/.test(doc('src/App.jsx')) && /canHoiDongY\(khachToi\) && trang !== 'chinhsach' && !coVe\(\)/.test(doc('src/App.jsx')));
+  k('A4 ChinhSach.jsx: đầu màn DauManCon + nút lùi (luiVe) như các màn khác; App.jsx gắn tuyến, KHÔNG che /chinh-sach-rieng-tu (và /dieu-kien-giao-dich — KH-DKGD) bằng ManDongY', /<DauManCon tieuDe=\{nd\('csrt\.tieuDe'\)\} lui=\{lui\}/.test(doc('src/pages/ChinhSach.jsx')) && /trang === 'chinhsach' && <ChinhSach lui=\{luiVe\} canDongY=\{dangNhap && canHoiDongY\(khachToi\)\} \/>/.test(doc('src/App.jsx')) && /canHoiDongY\(khachToi\) && trang !== 'chinhsach' && trang !== 'dieukien' && !coVe\(\)/.test(doc('src/App.jsx')));
   const tk = doc('src/pages/TaiKhoan.jsx'), ht = doc('src/pages/HoTro.jsx');
   k('A4 Tài khoản: dòng "Về Tứ Quý Đường & chính sách" (KH-PHAP-LY-1 — chứa Chính sách riêng tư) LUÔN hiện (không nằm trong coLienHe), đặt sau dòng Hỗ trợ; Hỗ trợ có dòng cuối Chính sách riêng tư', /coLienHe\(LIEN_HE\) && <DongMenu[^\n]*\n\s*<DongMenu bieuTuong="name" ten="ve\.tieuDe"[^\n]*chon=\{moVe\}/.test(tk) && /bam\(moChinhSach\)/.test(ht) && /csrt\.dongHoTro/.test(ht));
   k('B1 Tài khoản: chữ "Xoá tài khoản" ngay dưới Đăng xuất, công tắc hien.xoaTK mặc định BẬT', /tk\.dangXuat" as="div" className="acc-out"[^\n]*\n\s*\{ndHien\('hien\.xoaTK'\) && <Chu k="xtk\.lien"/.test(tk) && (IDX.DANH_MUC.find((m) => m.khoa === 'hien.xoaTK') || {}).macDinh === true);
@@ -171,7 +174,7 @@ if (require.main === module) (async () => {
   k('B6 App.jsx: xoá xong = dangXuat() + xoaSdtMay() + cờ daXoa (không viết quy tắc xoá mới); màn "Đã xoá" là lớp phủ của App', /const xoaXongTK = \(\) => \{ dangXuat\(\); xoaSdtMay\(\); datDaXoa\(true\); \}/.test(app) && /\{daXoa && <DaXoaTaiKhoan ve=\{\(\) => datDaXoa\(false\)\} \/>\}/.test(app));
   k('C5 App.jsx: "Để sau" = gỡ máy nhận tin (goKhiDeSau — KH-MAY-CHUNG 11.12) rồi thoát phiên như hết phiên (xoaToken + donPhien, KHÔNG dangXuat — giữ dữ liệu trên máy, chủ quán 05.12) rồi vào Menu, KHÔNG xoaSdtMay', /const deSauDongY = \(\) => \{ goKhiDeSau\(\)[^;]*; xoaToken\(\); donPhien\(\); thay\(taoDuongDan\('menu'\)\); \}/.test(app) && !/deSauDongY[^\n]*(xoaSdtMay|dangXuat\(|xoaTatCa)/.test(app));
   const mdy = doc('src/components/ManDongY.jsx');
-  k('C4 ManDongY.jsx: nút chính "Đồng ý và tiếp tục" + nút phụ "Để sau" CÙNG cỡ (ghost-btn ép cùng padding / cỡ chữ), KHÔNG ô đánh dấu, đường dẫn đọc chính sách mở bảng nổi', /dy\.dongY/.test(mdy) && /dy\.deSau/.test(mdy) && !/type="checkbox"/.test(mdy) && /dy\.doc/.test(mdy) && /<BangChinhSach dong=\{\(\) => datDoc\(false\)\} \/>/.test(mdy) && /<button type="button" className="ghost-btn"[^>]*onClick=\{deSau\}/.test(mdy) && /\.dy-man \.checkout-btn, \.dy-man \.ghost-btn\{[^}]*min-height:48px[^}]*font-size:14px/.test(docTho('src/giaoDien/chinh_sach.css')));
+  k('C4 ManDongY.jsx: nút chính "Đồng ý và tiếp tục" + nút phụ "Để sau" CÙNG cỡ (ghost-btn ép cùng padding / cỡ chữ), KHÔNG ô đánh dấu, đường dẫn đọc chính sách mở bảng nổi', /dy\.dongY/.test(mdy) && /dy\.deSau/.test(mdy) && !/type="checkbox"/.test(mdy) && /dy\.doc/.test(mdy) && /<BangChinhSach dong=\{\(\) => datDoc\(''\)\} \/>/.test(mdy) && /<button type="button" className="ghost-btn"[^>]*onClick=\{deSau\}/.test(mdy) && /\.dy-man \.checkout-btn, \.dy-man \.ghost-btn\{[^}]*min-height:48px[^}]*font-size:14px/.test(docTho('src/giaoDien/chinh_sach.css')));
   k('C5 ManDongY.jsx: POST /toi/dong-y gửi PHIEN_BAN_CHINH_SACH, ghi số vào bản /toi đang nhớ bằng gopToi (không tải lại App)', /dongYChinhSach\(PHIEN_BAN_CHINH_SACH\)/.test(mdy) && /gopToi\(cuaToi, \{ dong_y_phien_ban:/.test(mdy) && /gopToi\([^\n]*\n\s*cuaToi\.layMoi\(\);/.test(mdy));
 
   // ── C6 / E danh mục + chữ cứng + CSS ──
@@ -272,7 +275,7 @@ async function trinhDuyet(pw) {
         bundle: true, write: false, format: 'iife', jsx: 'automatic', logLevel: 'silent',
         loader: { '.css': 'empty', '.json': 'json' }, define: { 'process.env.NODE_ENV': '"production"', 'import.meta.env.VITE_POS_API': '""' },
         plugins: [
-          { name: 'chinh-sach', setup(b) { b.onLoad({ filter: /src[\\/]chinhSach\.js$/ }, (a) => ({ contents: fs.readFileSync(a.path, 'utf8').replace(/import\.meta\.glob\([^;]*\)(?=;)/, JSON.stringify({ './noiDung/coDinh/chinh_sach_v1.md': cs })), loader: 'js' })); } },
+          { name: 'chinh-sach', setup(b) { b.onLoad({ filter: /src[\\/]chinhSach\.js$/ }, (a) => ({ contents: fs.readFileSync(a.path, 'utf8').replace(/export const BAT_DIEU_KIEN = (true|false);/, 'export const BAT_DIEU_KIEN = false;' /* KH-DKGD: bài này kiểm chữ ô đồng ý / màn khách cũ bản TẮT; bản BẬT ở thu_KHDKGD B7 */).replace(/import\.meta\.glob\([^;]*\)(?=;)/, JSON.stringify({ [`./noiDung/coDinh/chinh_sach_v${PB}.md`]: cs }) /* chữ v1 làm MẪU trình bày, gắn vào số phiên bản đang dùng (KH-DKGD) */), loader: 'js' })); } },
           ...(lienHe ? [{ name: 'lien-he', setup(b) { b.onLoad({ filter: /lienHe\.js$/ }, () => ({ contents: `export const LIEN_HE = ${JSON.stringify(lienHe)}; export const coLienHe = (lh) => !!(lh && (lh.dienThoai || lh.zalo || lh.email)); export const napQuan = () => {}; export const dungQuan = () => null; export const tuPos = () => ''; export const HKD = {}; export const linkBct = () => ''; export const posThayMuc = () => false;` /* KH-HD-43: + /quan · KH-DON-3: + posThayMuc */, loader: 'js' })); } }] : []),
         ],
       })).outputFiles[0].text);
@@ -339,7 +342,7 @@ async function trinhDuyet(pw) {
       await hoanTat.click();
       await doi(t, async () => goiCua(M, '/dang-nhap/xac-minh').length >= 2);
       const buoc3 = goiCua(M, '/dang-nhap/xac-minh')[1];
-      k('C2 bước thongtin gửi dong_y_chinh_sach = 1 (SỐ, không chuỗi, không null) cùng tên / xung_ho / dia_chi', !!buoc3 && buoc3.than.dong_y_chinh_sach === 1 && typeof buoc3.than.dong_y_chinh_sach === 'number' && buoc3.than.ten === 'Linh' && buoc3.than.xung_ho === 'chi' && buoc3.than.dia_chi === '12 Phố Huế', JSON.stringify(buoc3 && buoc3.than));
+      k('C2 bước thongtin gửi dong_y_chinh_sach = bản hiện tại (SỐ, không chuỗi, không null) cùng tên / xung_ho / dia_chi', !!buoc3 && buoc3.than.dong_y_chinh_sach === PB && typeof buoc3.than.dong_y_chinh_sach === 'number' && buoc3.than.ten === 'Linh' && buoc3.than.xung_ho === 'chi' && buoc3.than.dia_chi === '12 Phố Huế', JSON.stringify(buoc3 && buoc3.than));
     });
   }
   them('dang-ky-khong-dong-y-khong-gui', { dn: false }, { moi: true, coMk: false }, async ({ t, M }) => {
@@ -370,7 +373,7 @@ async function trinhDuyet(pw) {
     await hoanTat.click();
     await doi(t, async () => goiCua(M, '/dang-nhap/xac-minh').length >= 2);
     const b = (goiCua(M, '/dang-nhap/xac-minh')[1] || {}).than || {};
-    k('Bản 2 thân xac-minh có ĐỦ ma_gioi_thieu = "AB12" (chuỗi đã chuẩn hoá) và dong_y_chinh_sach = 1 (SỐ)', b.ma_gioi_thieu === 'AB12' && b.dong_y_chinh_sach === 1 && typeof b.dong_y_chinh_sach === 'number' && b.ten === 'Linh' && b.xung_ho === 'chi', JSON.stringify(b));
+    k('Bản 2 thân xac-minh có ĐỦ ma_gioi_thieu = "AB12" (chuỗi đã chuẩn hoá) và dong_y_chinh_sach = bản hiện tại (SỐ)', b.ma_gioi_thieu === 'AB12' && b.dong_y_chinh_sach === PB && typeof b.dong_y_chinh_sach === 'number' && b.ten === 'Linh' && b.xung_ho === 'chi', JSON.stringify(b));
   });
 
   // ── A3 / A4: trang Chính sách ──
@@ -411,7 +414,7 @@ async function trinhDuyet(pw) {
     k('CS-DY bấm → POST /toi/dong-y { phien_ban: <bản hiện tại, số> } một lần', !!g && typeof g.than.phien_ban === 'number' && g.than.phien_ban >= 1 && goiCua(M, '/toi/dong-y').length === 1);
     k('CS-DY đồng ý xong → khối biến mất, vẫn ở trang Chính sách', await doi(t, async () => (await dem(t, '#chinhsach .csrt-dy')) === 0) && url(t) === '/chinh-sach-rieng-tu');
   });
-  them('chinh-sach-da-dong-y-khong-hoi', {}, { dongY: 1 }, async ({ t }) => {
+  them('chinh-sach-da-dong-y-khong-hoi', {}, { dongY: PB }, async ({ t }) => {
     await mo(t, '/chinh-sach-rieng-tu');
     await t.waitForSelector('#chinhsach .csrt-van');
     await t.waitForTimeout(400);
@@ -492,7 +495,7 @@ async function trinhDuyet(pw) {
       await t.waitForSelector('.bang-noi .csrt-van');
       k('C4 "Đọc Chính sách riêng tư" mở bảng nổi đủ 12 Điều; đóng được; màn đồng ý còn; chưa gọi /toi/dong-y', (await dem(t, '.bang-noi h2')) === 12 && await (async () => { await t.locator('.bang-noi .bn-x').click(); return doi(t, async () => (await dem(t, '.bang-noi')) === 0); })() && await hien(t, '.dy-man') && goiCua(M, '/toi/dong-y').length === 0);
       await t.locator('.dy-man .checkout-btn').click();
-      k('C5 "Đồng ý và tiếp tục" → POST /toi/dong-y { phien_ban: 1 } (số) bằng token; màn đóng', await doi(t, async () => (await dem(t, '.dy-man')) === 0) && goiCua(M, '/toi/dong-y').length === 1 && JSON.stringify(goiCua(M, '/toi/dong-y')[0].than) === '{"phien_ban":1}' && goiCua(M, '/toi/dong-y')[0].tok === 'tok-A', JSON.stringify(goiCua(M, '/toi/dong-y')));
+      k('C5 "Đồng ý và tiếp tục" → POST /toi/dong-y { phien_ban: <bản hiện tại> } (số) bằng token; màn đóng', await doi(t, async () => (await dem(t, '.dy-man')) === 0) && goiCua(M, '/toi/dong-y').length === 1 && JSON.stringify(goiCua(M, '/toi/dong-y')[0].than) === JSON.stringify({ phien_ban: PB }) && goiCua(M, '/toi/dong-y')[0].tok === 'tok-A', JSON.stringify(goiCua(M, '/toi/dong-y')));
       for (const tab of ['Menu', 'Ưu đãi', 'Trang chủ']) { await t.locator('.tab', { hasText: tab }).first().click(); await t.waitForTimeout(250); }
       await mo(t, '/uudai');
       await t.waitForTimeout(500);
@@ -533,13 +536,13 @@ async function trinhDuyet(pw) {
     await t.waitForTimeout(600);
     k('C3 POS chưa gộp DONG-Y-1 (khach vắng khoá dong_y_phien_ban) → KHÔNG màn đồng ý, không gọi /toi/dong-y', (await dem(t, '.dy-man')) === 0 && goiCua(M, '/toi/dong-y').length === 0);
   });
-  for (const v of [1, 2]) {
+  for (const v of [PB, PB + 1]) {
     them(`khach-da-dong-y-${v}`, { rong: 390 }, { dongY: v }, async ({ t, M }) => {
       await mo(t, '/trangchu');
       await t.waitForSelector('.screen.active');
       await doi(t, async () => goiCua(M, '/toi').length >= 1);
       await t.waitForTimeout(600);
-      k(`C3 khách đã đồng ý bản ${v} (≥ bản hiện tại 1) → không bị che oan`, (await dem(t, '.dy-man')) === 0 && goiCua(M, '/toi/dong-y').length === 0);
+      k(`C3 khách đã đồng ý bản ${v} (≥ bản hiện tại ${PB}) → không bị che oan`, (await dem(t, '.dy-man')) === 0 && goiCua(M, '/toi/dong-y').length === 0);
     });
   }
   them('khach-cu-xem-chinh-sach', { rong: 390 }, { dongY: null }, async ({ t }) => {

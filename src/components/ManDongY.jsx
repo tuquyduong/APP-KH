@@ -1,11 +1,12 @@
 import { useRef, useState } from 'react';
 import { dongYChinhSach } from '../api.js';
 import { cuaToi, gopToi } from '../duLieuKhach.js';
-import { PHIEN_BAN_CHINH_SACH } from '../chinhSach.js';
+import { PHIEN_BAN_CHINH_SACH, BAT_DIEU_KIEN } from '../chinhSach.js';
 import { nd, ndDau } from '../noiDung/nd.js';
 import Chu from './Chu.jsx';
 import { Ico } from './BieuTuong.jsx';
 import { BangChinhSach } from '../pages/ChinhSach.jsx';
+import { BangDieuKien } from '../pages/DieuKien.jsx';
 import '../giaoDien/chinh_sach.css';
 
 // Màn che toàn trang cho khách cũ / khách quầy tạo hộ chưa đồng ý bản chính sách hiện tại (KH-IOS-WEB-2 C3–C5). App.jsx quyết định HIỆN bằng `canHoiDongY(khach)`.
@@ -29,17 +30,20 @@ export function dungDongY() {
 
 export default function ManDongY({ deSau }) {
   const { dang, loi, dongY } = dungDongY();
-  const [doc, datDoc] = useState(false);
+  const [doc, datDoc] = useState(''); // '' · 'cs' · 'dk' — bảng nổi đang đọc
+  const docNut = (khoa, vb) => <button key={khoa} type="button" className="dy-lk dy-doc" onClick={() => datDoc(vb)} {...ndDau(khoa)}>{nd(khoa)}</button>;
   return (
     <div className="dy-man" role="dialog" aria-modal="true" aria-labelledby="dy-tieu">
-      <Chu k="dy.tieuDe" as="h1" id="dy-tieu" />
-      <Chu k="dy.p" as="p" />
-      <button type="button" className="dy-lk dy-doc" onClick={() => datDoc(true)} {...ndDau('dy.doc')}>{nd('dy.doc')}</button>
+      {/* KH-DKGD: bật BAT_DIEU_KIEN → tiêu đề / lời mới nói cả hai văn bản, hai liên kết đọc mỗi văn bản một dòng (chủ quán 11.12 15:53); tắt → như cũ */}
+      <Chu k={BAT_DIEU_KIEN ? 'dy2.tieuDe' : 'dy.tieuDe'} as="h1" id="dy-tieu" />
+      <Chu k={BAT_DIEU_KIEN ? 'dy2.p' : 'dy.p'} as="p" />
+      {BAT_DIEU_KIEN ? [docNut('dy2.docDk', 'dk'), docNut('dy2.docCs', 'cs')] : docNut('dy.doc', 'cs')}
       <button type="button" className="checkout-btn giua" disabled={dang} onClick={dongY} {...ndDau('dy.dongY')}>{nd('dy.dongY')}</button>
       <button type="button" className="ghost-btn" disabled={dang} onClick={deSau} {...ndDau('dy.deSau')}>{nd('dy.deSau')}</button>
       <Chu k="dy.deSau.phu" as="div" className="dy-phu" />
       {loi && <div className="nt-state dy-loi" role="alert"><Ico ten="warning" s={16} /><div {...ndDau('dy.loi')}>{loi}</div></div>}
-      {doc && <BangChinhSach dong={() => datDoc(false)} />}
+      {doc === 'cs' && <BangChinhSach dong={() => datDoc('')} />}
+      {doc === 'dk' && <BangDieuKien dong={() => datDoc('')} />}
     </div>
   );
 }

@@ -61,5 +61,14 @@ export const CHINH_SACH = [
   cY('dy.dongY', 'Màn đồng ý (khách cũ): nút chính', 'Đồng ý và tiếp tục'),
   cY('dy.deSau', 'Màn đồng ý (khách cũ): nút phụ cùng cỡ', 'Để sau'),
   dY('dy.deSau.phu', 'Màn đồng ý (khách cũ): dòng nhỏ dưới nút Để sau', 'Chưa đồng ý thì bạn vẫn xem Menu được, nhưng chưa đặt món, dùng ví và tích điểm bằng tài khoản.'),
+  // KH-DKGD (chủ quán 11.12 15:53 chọn A): khi BẬT Điều kiện giao dịch chung (BAT_DIEU_KIEN) — MỘT ô đồng ý cả hai văn bản; màn khách cũ nói cả hai. Tắt → dùng các mục ở trên.
+  cY('dy.dk2.cau', 'Đăng ký (khi bật Điều kiện GD chung): câu ở ô đồng ý — {dk} và {cs} là hai liên kết bên dưới', 'Tôi đã đọc và đồng ý với {dk} và {cs} của Tứ Quý Đường.', { bien: ['dk', 'cs'] }),
+  cY('dy.dk2.dk', 'Đăng ký (khi bật Điều kiện GD chung): liên kết mở Điều kiện giao dịch chung (chữ đậm)', 'Điều kiện giao dịch chung'),
+  cY('dy.dk2.cs', 'Đăng ký (khi bật Điều kiện GD chung): liên kết mở Chính sách riêng tư (chữ đậm)', 'Chính sách riêng tư'),
+  cY('dy.dk2.can', 'Đăng ký (khi bật Điều kiện GD chung): dòng nhỏ khi chưa đánh ô đồng ý', 'Cần đồng ý Điều kiện giao dịch chung và Chính sách riêng tư để tạo tài khoản.'),
+  cY('dy2.tieuDe', 'Màn đồng ý khách cũ (khi bật Điều kiện GD chung): tiêu đề ngắn', 'Cập nhật điều khoản'),
+  dY('dy2.p', 'Màn đồng ý khách cũ (khi bật Điều kiện GD chung): lời nói rõ', 'Tứ Quý Đường đã ban hành Điều kiện giao dịch chung và cập nhật Chính sách riêng tư theo quy định mới. Để tiếp tục dùng tài khoản, bạn vui lòng đọc và đồng ý.'),
+  cY('dy2.docDk', 'Màn đồng ý khách cũ (khi bật Điều kiện GD chung): liên kết đọc Điều kiện', 'Đọc Điều kiện giao dịch chung'),
+  cY('dy2.docCs', 'Màn đồng ý khách cũ (khi bật Điều kiện GD chung): liên kết đọc Chính sách', 'Đọc Chính sách riêng tư'),
   kY('dy.loi', 'Lời POS trả khi ghi đồng ý chính sách không được', 'POS › mã lỗi đồng ý chính sách; câu App tự viết sửa ở các mục loi.*'),
 ];

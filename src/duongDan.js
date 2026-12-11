@@ -10,6 +10,8 @@ import { nd } from './noiDung/nd.js';
 const TRANG_CHU = '/trangchu';
 import { MA_DIP } from './noiDung/vanKhan.js';
 
+/** Số Điều hợp lệ của ?dieu= ở trang Điều kiện giao dịch chung (KH-DKGD; bản v1 có 13 Điều) — số khác bỏ khỏi đường dẫn. */
+const SO_DIEU = Array.from({ length: 13 }, (_, i) => String(i + 1));
 /** Tiện ích của Kế hoạch (KH-UI-5b, 5e, 5f) — đường dẫn lạ dưới /kehoach về /kehoach. */
 const TIEN_ICH = ['theomua', 'ngayle', 'saptoi', 'ngaycannho', 'vankhan', 'xeco', 'uongthuoc', 'chuky'];
 
@@ -42,7 +44,7 @@ const BANG = [
   { trang: 'don', mau: '/taikhoan/donhang/:ma', tab: 'taikhoan', canDN: true, tieuDe: 'tieuDe.don', cha: '/taikhoan/donhang' },
   { trang: 'xoatk', mau: '/taikhoan/xoa', tab: 'taikhoan', canDN: true, tieuDe: 'tieuDe.xoatk', cha: '/taikhoan' }, // KH-IOS-WEB-2
   { trang: 'chinhsach', mau: '/chinh-sach-rieng-tu', tab: null, tieuDe: 'tieuDe.chinhsach' }, // KH-IOS-WEB-2: ai cũng đọc được (Apple bắt buộc); nút lùi về trang trước, mở thẳng thì Trang chủ
-  { trang: 'dieukien', mau: '/dieu-kien-giao-dich', tab: null, tieuDe: 'tieuDe.dieukien', tv: { dieu: null } }, // KH-DKGD: ai cũng đọc được; ?dieu=<số> = cuộn tới Điều đó (dòng chân trang)
+  { trang: 'dieukien', mau: '/dieu-kien-giao-dich', tab: null, tieuDe: 'tieuDe.dieukien', tv: { dieu: SO_DIEU } }, // KH-DKGD: ai cũng đọc được; ?dieu=1…13 = cuộn tới Điều đó (dòng chân trang)
   { trang: 'vetqd', mau: '/ve-tu-quy-duong', tab: null, tieuDe: 'tieuDe.vetqd' }, // KH-PHAP-LY-1: ai cũng xem được (thông tin bắt buộc theo Luật TMĐT)
   { trang: 'hotro', mau: '/taikhoan/hotro', tab: 'taikhoan', tieuDe: 'tieuDe.hotro', cha: '/taikhoan' },
   { trang: 'qr', mau: '/mathanhvien', tab: null, canDN: true, tieuDe: 'tieuDe.qr' },

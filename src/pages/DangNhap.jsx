@@ -11,6 +11,9 @@ import { Ico } from '../components/BieuTuong.jsx';
 import { bam } from '../components/bam.js';
 import { dungGiuBack } from '../components/PinBatBuoc.jsx';
 import { BangChinhSach } from './ChinhSach.jsx';
+import { BangDieuKien } from './DieuKien.jsx';
+import LienKetVanBan from '../components/LienKetVanBan.jsx';
+import { BAT_DIEU_KIEN } from '../chinhSach.js';
 import '../giaoDien/chinh_sach.css';
 
 /** Ô mật khẩu + nút "Hiện" / "Ẩn" (KH-MK-1). `ac` = loại tự điền: current-password (đăng nhập) · new-password (tạo / đổi) — iPhone / Android tự điền, Face ID.
@@ -66,6 +69,7 @@ export default function DangNhap({ khiXong, dong, coMaHoaDon }) {
   const [diaChi, datDiaChi] = useState('');
   const [dongY, datDongY] = useState(false); // ô đồng ý Chính sách riêng tư (KH-IOS-WEB-2 C1): KHÔNG đánh sẵn
   const [docCs, datDocCs] = useState(false); // bảng nổi chính sách — không rời màn, chữ đã gõ còn nguyên
+  const [docDk, datDocDk] = useState(false); // bảng nổi Điều kiện giao dịch chung (khi bật BAT_DIEU_KIEN)
   const [maGt, datMaGt] = useState(docMaGioiThieu); // KH-GT-1: điền sẵn khi mở link /moi?ma= (mã giữ trong bộ nhớ phiên)
   const [buoc, datBuoc] = useState('mk');
   const [coMk, datCoMk] = useState(false); // đã có mật khẩu mà vào bằng mã → "Đặt mật khẩu mới"
@@ -217,9 +221,11 @@ export default function DangNhap({ khiXong, dong, coMaHoaDon }) {
             )}
             <label className="dy-o">
               <input type="checkbox" checked={dongY} onChange={(e) => datDongY(e.target.checked)} />
-              <span><span {...ndDau('dy.dk.truoc')}>{nd('dy.dk.truoc')}</span>{' '}<button type="button" className="dy-lk" onClick={(e) => { e.preventDefault(); datDocCs(true); }} {...ndDau('dy.dk.lienKet')}>{nd('dy.dk.lienKet')}</button></span>
+              {BAT_DIEU_KIEN /* KH-DKGD (chủ quán 11.12 15:53 chọn A): MỘT ô đồng ý cả hai văn bản, chung số phiên bản đồng ý */
+                ? <span {...ndDau('dy.dk2.cau')}>{ndPhan('dy.dk2.cau', { dk: <LienKetVanBan key="dk" khoa="dy.dk2.dk" trang="dieukien" mo={() => datDocDk(true)} />, cs: <LienKetVanBan key="cs" khoa="dy.dk2.cs" trang="chinhsach" mo={() => datDocCs(true)} /> })}</span>
+                : <span><span {...ndDau('dy.dk.truoc')}>{nd('dy.dk.truoc')}</span>{' '}<button type="button" className="dy-lk" onClick={(e) => { e.preventDefault(); datDocCs(true); }} {...ndDau('dy.dk.lienKet')}>{nd('dy.dk.lienKet')}</button></span>}
             </label>
-            {!dongY && <Chu k="dy.dk.can" as="div" className="dy-can" />}
+            {!dongY && <Chu k={BAT_DIEU_KIEN ? 'dy.dk2.can' : 'dy.dk.can'} as="div" className="dy-can" />}
             {hetHan && <div className="nt-state" role="alert"><Ico ten="warning" s={16} /><Chu k="dn.ma.hetHan" as="div" /></div>}
             {hetHan
               ? <button type="button" className="checkout-btn giua" disabled={dang} onClick={xinMaMoi} {...ndDau('dn.ma.guiLai')}>{nd('dn.ma.guiLai')}</button>
@@ -243,6 +249,7 @@ export default function DangNhap({ khiXong, dong, coMaHoaDon }) {
         {loi && <div className="nt-state" role="alert"><Ico ten="warning" s={16} /><div {...ndDau('dn.loi')}>{loi}</div></div>}
       </form>
       {docCs && <BangChinhSach dong={() => datDocCs(false)} />}
+      {docDk && <BangDieuKien dong={() => datDocDk(false)} />}
     </Man>
   );
 }

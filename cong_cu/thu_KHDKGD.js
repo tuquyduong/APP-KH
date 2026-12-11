@@ -47,13 +47,18 @@ const chuKhoi = (x) => x.dong.map((d) => d.map((p) => p.chu).join('')).join('\n'
   const daTach = khoi.map(chuKhoi).join('\n');
   const thieu = md.split('\n').map((d) => d.replace(/^#{1,2} |^ *- /, '').replace(/\*/g, '')).filter((d) => d.trim() && !daTach.includes(d));
   k('A4 không mất / đổi chữ nào khi trình bày (mọi dòng của tệp có nguyên văn trên trang)', md && thieu.length === 0, J(thieu.slice(0, 2)));
-  k('A5 chinhSach.js: công tắc BAT_DIEU_KIEN mặc định TẮT; PHIEN_BAN_CHINH_SACH GIỮ 1; PHIEN_BAN_DIEU_KIEN = 1', CS.BAT_DIEU_KIEN === false && CS.PHIEN_BAN_CHINH_SACH === 1 && CS.PHIEN_BAN_DIEU_KIEN === 1, J([CS.BAT_DIEU_KIEN, CS.PHIEN_BAN_CHINH_SACH, CS.PHIEN_BAN_DIEU_KIEN, CS.loiNap]));
+  // Công tắc đọc THẬT từ src/chinhSach.js (gộp cuối chỉ đổi 2 hằng: BAT_DIEU_KIEN = true + PHIEN_BAN_CHINH_SACH = 2 — bài vẫn xanh, không sửa bài).
+  const coTep = (f) => fs.existsSync(path.join(GOC, f));
+  k('A5 chinhSach.js: BAT_DIEU_KIEN là true/false và BẬT CÙNG Chính sách bản 3 (bật ⇔ PHIEN_BAN_CHINH_SACH ≥ 2 — QĐ 10.12 19:25); mỗi số phiên bản có tệp thật',
+    typeof CS.BAT_DIEU_KIEN === 'boolean' && Number.isInteger(CS.PHIEN_BAN_CHINH_SACH) && CS.BAT_DIEU_KIEN === (CS.PHIEN_BAN_CHINH_SACH >= 2)
+    && coTep(`src/noiDung/coDinh/chinh_sach_v${CS.PHIEN_BAN_CHINH_SACH}.md`) && CS.PHIEN_BAN_DIEU_KIEN === 1 && coTep(`src/noiDung/coDinh/dieu_kien_v${CS.PHIEN_BAN_DIEU_KIEN}.md`),
+    J([CS.BAT_DIEU_KIEN, CS.PHIEN_BAN_CHINH_SACH, CS.PHIEN_BAN_DIEU_KIEN, CS.loiNap]));
   k('A5 chinhSach.js nạp tệp dieu_kien_v*.md (Vite glob) như chính sách', /import\.meta\.glob\('\.\/noiDung\/coDinh\/dieu_kien_v\*\.md'/.test(docTho('src/chinhSach.js')));
 
   const DD = await nap('src/duongDan.js');
   const dong = typeof CS.dongChinhSach === 'function' ? CS.dongChinhSach : () => [];
   const tat = dong(false), bat = dong(true);
-  k('A6 công tắc TẮT: nhóm Chính sách chỉ có Chính sách riêng tư (mặc định = tắt)', J(tat) === J([{ khoa: 'pl.cs.riengTu', trang: 'chinhsach', tham: {} }]) && J(dong()) === J(tat), J(tat));
+  k('A6 công tắc TẮT: nhóm Chính sách chỉ có Chính sách riêng tư; mặc định theo BAT_DIEU_KIEN', J(tat) === J([{ khoa: 'pl.cs.riengTu', trang: 'chinhsach', tham: {} }]) && J(dong()) === J(CS.BAT_DIEU_KIEN ? bat : tat), J(tat));
   k('A6 công tắc BẬT: đủ 6 dòng đúng thứ tự (5 dòng Điều kiện + Chính sách riêng tư)', J(bat.map((x) => x.khoa)) === J(THU_TU_BAT), J(bat.map((x) => x.khoa)));
   const tao = (x) => (DD.taoDuongDan ? DD.taoDuongDan(x.trang, x.tham) : '');
   const duongBat = Object.fromEntries(bat.map((x) => [x.khoa, tao(x)]));
@@ -70,14 +75,24 @@ const chuKhoi = (x) => x.dong.map((d) => d.map((p) => p.chu).join('')).join('\n'
 
   const r = DD.docDuongDan ? DD.docDuongDan('/dieu-kien-giao-dich') : {};
   k('A7 /dieu-kien-giao-dich: trang "dieukien", ai cũng xem (không cần đăng nhập), không tab, nút lùi mở thẳng về Trang chủ', r.trang === 'dieukien' && r.canDN === false && r.tab === null && r.cha === '/trangchu' && r.chuan === '/dieu-kien-giao-dich', J(r));
-  const r2 = DD.docDuongDan ? DD.docDuongDan('/Dieu-Kien-Giao-Dich/?dieu=10&x=1') : {}, r3 = DD.docDuongDan ? DD.docDuongDan('/dieu-kien-giao-dich?dieu=%3Cscript%3E') : {};
-  k('A7 chữ hoa / dấu "/" cuối chuẩn hoá; ?dieu=10 giữ, tham số lạ bỏ, ?dieu không hợp lệ bỏ', r2.trang === 'dieukien' && r2.chuan === '/dieu-kien-giao-dich?dieu=10' && r3.chuan === '/dieu-kien-giao-dich', J([r2.chuan, r3.chuan]));
+  const doc = (d) => (DD.docDuongDan ? DD.docDuongDan(d) : {});
+  const r2 = doc('/Dieu-Kien-Giao-Dich/?dieu=10&x=1'), lo = ['%3Cscript%3E', '0', '14', '99', '1a', '-1'].map((x) => doc(`/dieu-kien-giao-dich?dieu=${x}`).chuan);
+  k('A7 chữ hoa / dấu "/" cuối chuẩn hoá; ?dieu=1…13 giữ, tham số lạ bỏ, ?dieu ngoài 1…13 bỏ', r2.trang === 'dieukien' && r2.chuan === '/dieu-kien-giao-dich?dieu=10'
+    && doc('/dieu-kien-giao-dich?dieu=1').chuan === '/dieu-kien-giao-dich?dieu=1' && doc('/dieu-kien-giao-dich?dieu=13').chuan === '/dieu-kien-giao-dich?dieu=13' && lo.every((x) => x === '/dieu-kien-giao-dich'), J([r2.chuan, lo]));
   k('A7 tên tab trình duyệt: "Điều kiện giao dịch chung · Tứ Quý Đường"', DD.tieuDeTrang && DD.tieuDeTrang('dieukien') === 'Điều kiện giao dịch chung · Tứ Quý Đường', DD.tieuDeTrang && DD.tieuDeTrang('dieukien'));
 
   const IDX = await nap('src/noiDung/nd/index.js');
   const DM = Object.fromEntries((IDX.DANH_MUC || []).map((m) => [m.khoa, m]));
   k('A8 /admin: tên màn "dkgd.tieuDe" + tên tab "tieuDe.dieukien" là mục danh mục sửa được', DM['dkgd.tieuDe'] && DM['dkgd.tieuDe'].macDinh === 'Điều kiện giao dịch chung' && DM['dkgd.tieuDe'].man === 'Điều kiện giao dịch chung'
     && DM['tieuDe.dieukien'] && DM['tieuDe.dieukien'].macDinh === 'Điều kiện giao dịch chung', J([DM['dkgd.tieuDe'], DM['tieuDe.dieukien']]));
+  const MUC_A = { 'dy.dk2.cau': 'Tôi đã đọc và đồng ý với {dk} và {cs} của Tứ Quý Đường.', 'dy.dk2.dk': 'Điều kiện giao dịch chung', 'dy.dk2.cs': 'Chính sách riêng tư',
+    'dy.dk2.can': 'Cần đồng ý Điều kiện giao dịch chung và Chính sách riêng tư để tạo tài khoản.', 'dy2.tieuDe': 'Cập nhật điều khoản', 'dy2.docDk': 'Đọc Điều kiện giao dịch chung', 'dy2.docCs': 'Đọc Chính sách riêng tư' };
+  const lechA = Object.entries(MUC_A).filter(([kh, v]) => !DM[kh] || DM[kh].macDinh !== v || DM[kh].man !== 'Đồng ý chính sách');
+  k('A10 cách A (chủ quán 11.12 15:53): chữ ô đồng ý + màn khách cũ khi bật là mục danh mục /admin (nhóm "Đồng ý chính sách", tới được ở màn Đăng nhập)', lechA.length === 0 && DM['dy2.p'] && /ban hành Điều kiện giao dịch chung và cập nhật Chính sách riêng tư/.test(DM['dy2.p'].macDinh), J(lechA));
+  const dn = docTho('src/pages/DangNhap.jsx'), mdy = docTho('src/components/ManDongY.jsx');
+  k('A10 DangNhap.jsx + ManDongY.jsx chọn chữ theo BAT_DIEU_KIEN (tắt → khoá cũ dy.dk.* / dy.*; bật → dy.dk2.* / dy2.*), chung số phiên bản đồng ý (không biến đồng ý riêng)',
+    /BAT_DIEU_KIEN\s*(\/\*[^*]*\*\/)?\s*\?\s*<span \{\.\.\.ndDau\('dy\.dk2\.cau'\)\}/.test(dn) && /k=\{BAT_DIEU_KIEN \? 'dy\.dk2\.can' : 'dy\.dk\.can'\}/.test(dn)
+    && /k=\{BAT_DIEU_KIEN \? 'dy2\.tieuDe' : 'dy\.tieuDe'\}/.test(mdy) && /dongYChinhSach\(PHIEN_BAN_CHINH_SACH\)/.test(mdy) && !/DIEU_KIEN/.test(docTho('src/luongDangNhap.js')));
   const MN = await nap('src/noiDung/manNhom.js');
   k('A8 /admin: tuyến "dieukien" có trong Đi tới màn (DS_MAN) và gắn nhóm "Điều kiện giao dịch chung" (Chữ của màn này)', (DD.DS_MAN || []).some((e) => e.trang === 'dieukien')
     && MN.NHOM_THEO_TRANG && J(MN.NHOM_THEO_TRANG.dieukien) === J(['Điều kiện giao dịch chung']), J(MN.NHOM_THEO_TRANG && MN.NHOM_THEO_TRANG.dieukien));
@@ -107,31 +122,46 @@ const chuKhoi = (x) => x.dong.map((d) => d.map((p) => p.chu).join('')).join('\n'
 
 async function trinhDuyet(pw) {
   const ban = await PG.dungApp();
-  // esbuild (bản dựng của POS giả) không có import.meta.glob → tiêm chữ hai tệp cố định vào đúng chỗ glob của src/chinhSach.js (khuôn thu_KHIOSWEB2), như Vite thật làm.
+  const CS = await nap('src/chinhSach.js');
+  // esbuild (bản dựng của POS giả) không có import.meta.glob → tiêm chữ tệp cố định ĐANG DÙNG (theo số phiên bản thật) vào đúng chỗ glob của src/chinhSach.js (khuôn thu_KHIOSWEB2), như Vite thật làm.
   const tiem = (src, mau, tep) => src.replace(new RegExp(`import\\.meta\\.glob\\('\\./noiDung/coDinh/${mau}_v\\*\\.md'[^;]*\\)(?=;)`),
     () => JSON.stringify({ [`./noiDung/coDinh/${tep}`]: docTho(`src/noiDung/coDinh/${tep}`) }));
-  const jsGoc = ban.js;
-  const jsTiem = (await require('esbuild').build({
+  const TEP_CS = `chinh_sach_v${CS.PHIEN_BAN_CHINH_SACH}.md`, TEP_DK2 = `dieu_kien_v${CS.PHIEN_BAN_DIEU_KIEN}.md`;
+  /** Bản dựng thử: `bat` = undefined → công tắc như mã thật; true / false → ép công tắc (thử cả hai trạng thái mà không sửa mã). */
+  const dung = async (bat) => (await require('esbuild').build({
     stdin: { contents: `import './main.jsx';`, resolveDir: path.join(GOC, 'src'), loader: 'jsx' },
     bundle: true, write: false, format: 'iife', jsx: 'automatic', logLevel: 'silent',
     loader: { '.css': 'empty', '.json': 'json' }, define: { 'process.env.NODE_ENV': '"production"', 'import.meta.env.VITE_POS_API': '""' },
-    plugins: [{ name: 'chu-co-dinh', setup(b) { b.onLoad({ filter: /src[\\/]chinhSach\.js$/ }, (x) => ({ contents: tiem(tiem(fs.readFileSync(x.path, 'utf8'), 'chinh_sach', 'chinh_sach_v1.md'), 'dieu_kien', 'dieu_kien_v1.md'), loader: 'js' })); } }],
+    plugins: [{ name: 'chu-co-dinh', setup(b) { b.onLoad({ filter: /src[\\/]chinhSach\.js$/ }, (x) => {
+      let m = tiem(tiem(fs.readFileSync(x.path, 'utf8'), 'chinh_sach', TEP_CS), 'dieu_kien', TEP_DK2);
+      if (bat !== undefined) m = m.replace(/export const BAT_DIEU_KIEN = (true|false);/, `export const BAT_DIEU_KIEN = ${bat};`);
+      return { contents: m, loader: 'js' };
+    }); } }],
   })).outputFiles[0].text;
-  k('B0 bản dựng thử có chữ Điều kiện + Chính sách (tiêm đúng chỗ glob)', jsTiem.includes('./noiDung/coDinh/dieu_kien_v1.md') && jsTiem.includes('./noiDung/coDinh/chinh_sach_v1.md') && !/glob\("\.\/noiDung/.test(jsTiem));
-  ban.js = jsTiem;
-  try { await chayTrinhDuyet(pw, ban, jsTiem); } finally { ban.js = jsGoc; }
+  const jsThat = await dung(), jsTat = await dung(false), jsBat = await dung(true);
+  k(`B0 bản dựng thử có chữ ${TEP_DK2} + ${TEP_CS} (tiêm đúng chỗ glob); ép công tắc được cả hai chiều`, jsThat.includes(`./noiDung/coDinh/${TEP_DK2}`) && jsThat.includes(`./noiDung/coDinh/${TEP_CS}`)
+    && !/glob\("\.\/noiDung/.test(jsThat) && /BAT_DIEU_KIEN = false/.test(jsTat) && /BAT_DIEU_KIEN = true/.test(jsBat) && new RegExp(`BAT_DIEU_KIEN = ${CS.BAT_DIEU_KIEN}`).test(jsThat));
+  const jsGoc = ban.js;
+  ban.js = jsThat;
+  try { await chayTrinhDuyet(pw, ban, { jsThat, jsTat, jsBat }); } finally { ban.js = jsGoc; }
 }
 
-async function chayTrinhDuyet(pw, ban, jsGoc) {
+async function chayTrinhDuyet(pw, ban, { jsThat, jsTat, jsBat }) {
   const { taoPos, ganVao, URL0 } = PG;
   const trinh = await pw.chromium.launch({ args: ['--no-sandbox'] });
   const luu = process.env.LUU_ANH_DIR;
   if (luu) fs.mkdirSync(luu, { recursive: true });
-  async function may(ten, { rong = 390, iphone = false } = {}, chay) {
+  /** `dongY` (số) = đăng nhập khách mẫu Nam với dong_y_phien_ban đó (0 = chưa đồng ý bản nào → màn che "Đồng ý chính sách"). */
+  async function may(ten, { rong = 390, iphone = false, dongY } = {}, chay) {
+    const pos = taoPos();
     const ctx = await trinh.newContext({ viewport: { width: rong, height: 844 }, timezoneId: 'Asia/Ho_Chi_Minh' });
     await ctx.addInitScript(() => { localStorage.setItem('kh_ngay_man_dau', new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10)); });
     if (iphone) await ctx.addInitScript(() => { window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: {} }; });
-    await ganVao(ctx, taoPos());
+    if (dongY !== undefined) {
+      pos.khach.get('0912000111').dong_y = dongY;
+      await ctx.addInitScript((tk) => { if (!sessionStorage.getItem('gieo')) { sessionStorage.setItem('gieo', '1'); localStorage.setItem('kh_token', tk); } }, pos.capToken('0912000111'));
+    }
+    await ganVao(ctx, pos);
     const t = await ctx.newPage(); t.setDefaultTimeout(8000);
     const loi = []; t.on('pageerror', (e) => loi.push(e.message));
     try { await chay(t); } catch (e) { k(`[${ten}] chạy hết luồng`, false, String(e && e.message).split('\n')[0]); }
@@ -187,10 +217,18 @@ async function chayTrinhDuyet(pw, ban, jsGoc) {
     if (luu) await t.screenshot({ path: path.join(luu, 'dieu-kien-dieu10_390.png') });
     await moTrang(t, '/dieu-kien-giao-dich?dieu=99'); await t.waitForTimeout(300);
     const v2 = await t.evaluate(() => document.querySelector('.screens').scrollTop);
-    k('B2 ?dieu=99 (không có) → đứng đầu trang, không lỗi', v2 === 0, v2);
+    k('B2 ?dieu=99 (ngoài 1…13) → bỏ khỏi đường dẫn, đứng đầu trang, không lỗi', v2 === 0 && new URL(t.url()).search === '', J([v2, t.url()]));
+    // Trong App (cùng màn, chỉ đổi ?dieu): đầu trang → ?dieu=10 cuộn tới Điều 10 → Back về không ?dieu → lên đầu trang
+    await moTrang(t, '/dieu-kien-giao-dich');
+    await t.evaluate(() => { history.pushState(null, '', '/dieu-kien-giao-dich?dieu=10'); dispatchEvent(new PopStateEvent('popstate')); }); await t.waitForTimeout(400);
+    const v3 = await viTriDieu(t, 10);
+    await t.goBack(); await t.waitForTimeout(400);
+    const v4 = await t.evaluate(() => document.querySelector('.screens').scrollTop);
+    k('B2 trong App: ?dieu=10 cuộn tới Điều 10, Back về trang không ?dieu → lên đầu trang', toiDieu(v3) && v4 === 0 && new URL(t.url()).search === '', J([v3, v4, t.url()]));
   });
 
-  // B3 — công tắc TẮT (mặc định): chân trang + trang Về không có 5 dòng Điều kiện
+  // B3 — công tắc TẮT (bản dựng ép tắt — mã thật đang tắt tới gộp cuối): chân trang + trang Về không có 5 dòng Điều kiện
+  ban.js = jsTat;
   for (const rong of [390, 1440]) {
     await may(`B3 tắt ${rong}`, { rong }, async (t) => {
       await t.goto(URL0 + '/trangchu'); await t.locator('.ctw').waitFor({ state: 'attached' });
@@ -202,11 +240,9 @@ async function chayTrinhDuyet(pw, ban, jsGoc) {
     });
   }
 
-  // B4 — công tắc BẬT (bản dựng thử đổi BAT_DIEU_KIEN = true): đủ 6 dòng, chạm mở đúng Điều
-  const soCho = (jsGoc.match(/BAT_DIEU_KIEN = false/g) || []).length;
-  k('B4 bản dựng có đúng một chỗ BAT_DIEU_KIEN = false để bật thử', soCho === 1, soCho);
-  if (soCho === 1) {
-    ban.js = jsGoc.replace('BAT_DIEU_KIEN = false', 'BAT_DIEU_KIEN = true');
+  // B4 — công tắc BẬT (bản dựng ép bật): đủ 6 dòng, chạm mở đúng Điều
+  {
+    ban.js = jsBat;
     try {
       await may('B4 bật 1440', { rong: 1440 }, async (t) => {
         await t.goto(URL0 + '/trangchu'); await t.locator('.ctw').waitFor({ state: 'attached' });
@@ -232,8 +268,83 @@ async function chayTrinhDuyet(pw, ban, jsGoc) {
         k('B4 BẬT: chạm từng dòng ở trang Về → đúng trang / đúng Điều', Object.values(dich).every(Boolean), J(dich));
         if (luu) { await t.goto(URL0 + '/ve-tu-quy-duong'); await t.locator('#vetqd.active').waitFor(); await t.screenshot({ path: path.join(luu, 've-bat_390.png'), fullPage: false }); }
       });
-    } finally { ban.js = jsGoc; }
+    } finally { ban.js = jsThat; }
   }
+
+  // B6 — khách ĐÃ đăng nhập mà CHƯA đồng ý Chính sách: màn che "Đồng ý chính sách" KHÔNG phủ trang Điều kiện (ai cũng đọc được — chat chính chốt 11.12, như /chinh-sach-rieng-tu)
+  await may('B6 khách chưa đồng ý', { dongY: 0 }, async (t) => {
+    await t.goto(URL0 + '/trangchu'); await t.locator('.dy-man').waitFor();
+    k('B6 đối chứng: Trang chủ có màn che đồng ý (khách chưa đồng ý)', (await t.locator('.dy-man').count()) === 1);
+    await moTrang(t, '/dieu-kien-giao-dich'); await t.waitForTimeout(600);
+    k('B6 /dieu-kien-giao-dich KHÔNG bị màn đồng ý che, đọc được đủ 13 Điều', (await t.locator('.dy-man').count()) === 0 && (await t.locator('#dieukien .csrt-dieu').count()) === 13
+      && await t.locator('#dieu-13').isVisible());
+  });
+
+  // B7 — Ô đồng ý lúc đăng ký + màn đồng ý khách cũ theo công tắc (chủ quán 11.12 15:53 chọn A: MỘT ô cả hai văn bản, chung số phiên bản đồng ý).
+  // Đo "không gãy giữa dòng": mọi dòng (trừ dòng cuối) của câu ô đồng ý dùng ≥ 70% bề ngang khung chữ — liên kết không nhảy xuống dòng riêng để lại khoảng trống.
+  const doDong = (t, sel) => t.locator(sel).first().evaluate((e) => {
+    const r = document.createRange(); r.selectNodeContents(e);
+    const dong = new Map();
+    for (const x of r.getClientRects()) { if (x.width < 1) continue; const k = Math.round(x.top / 4); const d = dong.get(k) || [Infinity, -Infinity]; dong.set(k, [Math.min(d[0], x.left), Math.max(d[1], x.right)]); }
+    const w = e.getBoundingClientRect().width, ds = [...dong.entries()].sort((a, b) => a[0] - b[0]).map(([, [l, rr]]) => Math.round(rr - l));
+    return { w: Math.round(w), ds, day: ds.slice(0, -1).every((x) => x >= 0.7 * w) };
+  });
+  const SDT_MOI = '0987000111';
+  for (const [bat, js] of [[true, jsBat], [false, jsTat]]) {
+    ban.js = js;
+    for (const rong of bat ? [360, 390, 430] : [390]) {
+      const ten = bat ? 'BẬT' : 'TẮT';
+      await may(`B7 đăng ký ${ten} ${rong}`, { rong }, async (t) => {
+        await t.goto(URL0 + '/dangnhap'); await t.locator('#login #sdt').waitFor(); await t.fill('#login #sdt', SDT_MOI);
+        await t.getByText('Nhận mã qua Zalo', { exact: true }).first().click();
+        await t.locator('#login #ma').waitFor(); await t.fill('#login #ma', '123456');
+        await t.locator('#login .checkout-btn', { hasText: 'Xác nhận' }).click(); await t.locator('#login #ten').waitFor();
+        const chu = (await t.locator('#login label.dy-o').innerText()).replace(/\s+/g, ' ').trim(), can = (await t.locator('#login .dy-can').innerText()).trim();
+        if (bat) {
+          k(`B7 [${rong}] BẬT: ô đồng ý "Tôi đã đọc và đồng ý với Điều kiện giao dịch chung và Chính sách riêng tư của Tứ Quý Đường." — hai liên kết <a> trong câu`, chu === 'Tôi đã đọc và đồng ý với Điều kiện giao dịch chung và Chính sách riêng tư của Tứ Quý Đường.'
+            && (await t.locator('#login label.dy-o a.dy-lk-dong').count()) === 2 && (await t.locator('#login label.dy-o [data-nd="dy.dk2.cau"]').count()) === 1, chu);
+          k(`B7 [${rong}] BẬT: dòng nhắc "Cần đồng ý Điều kiện giao dịch chung và Chính sách riêng tư để tạo tài khoản."`, can === 'Cần đồng ý Điều kiện giao dịch chung và Chính sách riêng tư để tạo tài khoản.', can);
+          const d = await doDong(t, '#login label.dy-o [data-nd="dy.dk2.cau"]');
+          const trai = await t.evaluate(() => { const o = document.querySelector('#login label.dy-o input').getBoundingClientRect(), c = document.querySelector('#login label.dy-o [data-nd="dy.dk2.cau"]').getBoundingClientRect(); return { canTrai: getComputedStyle(document.querySelector('#login label.dy-o [data-nd="dy.dk2.cau"]').parentElement).textAlign, oPhai: Math.round(o.right), chuTrai: Math.round(c.left) }; });
+          k(`B7 [${rong}] BẬT: chữ chảy liền, không xuống dòng giữa chừng (mỗi dòng trừ dòng cuối dùng ≥ 70% bề ngang), chữ ngay bên phải ô tích`, d.day && trai.chuTrai > trai.oPhai && trai.chuTrai - trai.oPhai <= 16, J([d, trai]));
+          if (luu) await t.locator('#login label.dy-o').screenshot({ path: path.join(luu, `dang-ky-bat_${rong}.png`) }).catch(() => {});
+          if (luu && rong === 390) await t.screenshot({ path: path.join(luu, 'dang-ky-bat-man_390.png') });
+          if (rong === 390) {
+            await t.locator('#login a[data-nd="dy.dk2.dk"]').click(); await t.locator('.bang-noi .csrt-dieu').first().waitFor();
+            k('B7 BẬT: chạm "Điều kiện giao dịch chung" → bảng nổi đọc tại chỗ (13 Điều), vẫn /dangnhap, ô CHƯA bị đánh', (await t.locator('.bang-noi .csrt-dieu').count()) === 13 && new URL(t.url()).pathname === '/dangnhap'
+              && !(await t.locator('#login label.dy-o input').isChecked()));
+            await t.locator('.bang-noi .bn-x').click(); await t.waitForTimeout(300);
+            await t.locator('#login a[data-nd="dy.dk2.cs"]').click(); await t.locator('.bang-noi .csrt-van').waitFor();
+            k('B7 BẬT: chạm "Chính sách riêng tư" → bảng nổi Chính sách, ô CHƯA bị đánh', (await t.locator('.bang-noi h3').innerText()).trim() === 'Chính sách riêng tư' && !(await t.locator('#login label.dy-o input').isChecked()));
+          }
+        } else {
+          k('B7 TẮT: ô đồng ý giữ như hiện nay (chỉ Chính sách riêng tư, nút liên kết cũ)', chu === 'Tôi đã đọc và đồng ý với Chính sách riêng tư' && (await t.locator('#login label.dy-o button.dy-lk').count()) === 1
+            && (await t.locator('#login label.dy-o a').count()) === 0 && can === 'Cần đồng ý Chính sách riêng tư để tạo tài khoản.', J([chu, can]));
+        }
+      });
+      await may(`B7 khách cũ ${ten} ${rong}`, { rong, dongY: 0 }, async (t) => {
+        await t.goto(URL0 + '/trangchu'); await t.locator('.dy-man').waitFor();
+        const tieu = (await t.locator('.dy-man h1').innerText()).trim(), doc = (await t.locator('.dy-man .dy-doc').allInnerTexts()).map((x) => x.trim());
+        if (bat) {
+          const motDong = await t.locator('.dy-man h1').evaluate((e) => { const r = document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size === 1; });
+          const tops = await t.locator('.dy-man .dy-doc').evaluateAll((es) => es.map((e) => Math.round(e.getBoundingClientRect().top)));
+          k(`B7 [${rong}] BẬT: màn khách cũ — tiêu đề "Cập nhật điều khoản" một dòng; lời nói cả hai văn bản; hai liên kết đọc, mỗi văn bản một dòng`, tieu === 'Cập nhật điều khoản' && motDong
+            && /đã ban hành Điều kiện giao dịch chung và cập nhật Chính sách riêng tư/.test(await t.locator('.dy-man p').first().innerText())
+            && J(doc) === J(['Đọc Điều kiện giao dịch chung', 'Đọc Chính sách riêng tư']) && tops.length === 2 && tops[1] > tops[0], J([tieu, motDong, doc, tops]));
+          k(`B7 [${rong}] BẬT: nút "Đồng ý và tiếp tục" / "Để sau" giữ nguyên`, (await t.locator('.dy-man [data-nd="dy.dongY"]').count()) === 1 && (await t.locator('.dy-man [data-nd="dy.deSau"]').count()) === 1);
+          if (luu) await t.screenshot({ path: path.join(luu, `dong-y-bat_${rong}.png`) });
+          if (rong === 390) {
+            await t.locator('.dy-man [data-nd="dy2.docDk"]').click(); await t.locator('.bang-noi .csrt-dieu').first().waitFor();
+            k('B7 BẬT: "Đọc Điều kiện giao dịch chung" → bảng nổi 13 Điều, màn đồng ý còn', (await t.locator('.bang-noi .csrt-dieu').count()) === 13 && (await t.locator('.dy-man').count()) === 1);
+          }
+        } else {
+          k('B7 TẮT: màn khách cũ giữ như hiện nay (tiêu đề "Chính sách riêng tư", một liên kết đọc)', tieu === 'Chính sách riêng tư' && J(doc) === J(['Đọc Chính sách riêng tư']), J([tieu, doc]));
+          if (luu) await t.screenshot({ path: path.join(luu, 'dong-y-tat_390.png') });
+        }
+      });
+    }
+  }
+  ban.js = jsThat;
 
   // B5 — trong App iPhone (khung giả): trang chạy, không chân trang
   await may('B5 App iPhone', { iphone: true }, async (t) => {

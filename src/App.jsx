@@ -414,7 +414,8 @@ export default function App() {
       {dangNhap && <BangQuaChao san={daBiet} moVi={trang === 'vi' ? null : moVi} />}
       <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false" dangerouslySetInnerHTML={{ __html: SPRITE_MUA }} />
       <ManDau />
-      {dangNhap && canHoiDongY(khachToi) && trang !== 'chinhsach' && !coVe() && <ManDongY deSau={deSauDongY} />}
+      {/* Màn che đồng ý chừa hai trang văn bản pháp lý: ai cũng đọc được Chính sách và Điều kiện giao dịch chung (KH-DKGD, chat chính 11.12) */}
+      {dangNhap && canHoiDongY(khachToi) && trang !== 'chinhsach' && trang !== 'dieukien' && !coVe() && <ManDongY deSau={deSauDongY} />}
       {daXoa && <DaXoaTaiKhoan ve={() => datDaXoa(false)} />}
       {coVe() && <CheDoSua di={di} ds={ds} />}
     </div>

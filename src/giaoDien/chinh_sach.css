@@ -62,3 +62,5 @@
 
 /* ── Điều kiện giao dịch chung (KH-DKGD): cùng khuôn văn bản; ?dieu=<số> cuộn tới thẻ Điều — chừa khoảng trên cho khỏi sát mép ── */
 .csrt-dieu{ scroll-margin-top:12px; }
+/* Liên kết văn bản NẰM TRONG câu ô đồng ý (KH-DKGD, chủ quán 11.12 15:53): thẻ <a> chảy liền theo dòng như chữ thường — không khối nguyên, không xuống dòng ép */
+.dy-lk-dong{ display:inline; white-space:normal; }
