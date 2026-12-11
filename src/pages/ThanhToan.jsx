@@ -216,7 +216,8 @@ export default function ThanhToan({ gio: gioCa, the, nap, qua, ds, maGiam, vouch
       // Cờ DAT_ONLINE tắt: chưa gửi gì tới POS nhưng bản ghi là của lần "chưa rõ" TRƯỚC → GIỮ (không coi là "chưa tạo").
       if (cu && e.code === 'CHUA_MO') { datMoPin(null); datThongBao(e.message); return; }
       if (MA_PIN.includes(e.code)) { if (!cu) ghiGuiDo(null); throw e; }
-      if (conChuaRo(docGuiDo(), ghi.khoa_gui)) ghiGuiDo(null); // chỉ xoá bản ghi CỦA lần gửi này (KH-DONG-Y-2: có thể đã xoá lúc chờ đồng ý, cửa sổ khác đã ghi lần gửi của nó)
+      // Chỉ xoá bản ghi CỦA lần gửi này (KH-DONG-Y-2: có thể đã xoá lúc chờ đồng ý, cửa sổ khác đã ghi lần gửi của nó).
+      if (conChuaRo(docGuiDo(), ghi.khoa_gui)) ghiGuiDo(null);
       datMoPin(null);
       // Gửi lại đơn CŨ mà giá đã đổi: báo giá POS kèm theo là của giỏ cũ → KHÔNG đè bảng tiền của giỏ đang xem.
       if (cu && e.code === 'GIA_DA_DOI') { datThongBao(nd('loi.GIA_DA_DOI_CU')); return; }
