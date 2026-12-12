@@ -52,7 +52,7 @@ const docMau = (txt) => {
     let DQ = null; try { DQ = (await nap('src/noiDung/nd/doiQua.js')).DOI_QUA; } catch { /* chưa có */ }
     k('B8 nd/doiQua.js xuất DOI_QUA, đăng ký ở nd/index.js', Array.isArray(DQ) && DQ.length > 20 && DQ.every((x) => IDX.DANH_MUC.includes(x)));
     const tat = IDX.DANH_MUC.find((x) => x.khoa === 'hien.dq');
-    k('B8 công tắc hien.dq: battat, macDinh FALSE (câu 1a) → ndHien tắt', !!tat && tat.loai === 'battat' && tat.macDinh === false && ND.ndHien('hien.dq') === false);
+    k('B8 công tắc hien.dq: battat, macDinh TRUE (KH-DQ-LOI 12.12: lối Đổi quà theo quà đang bật ở POS; công tắc chỉ để ẩn khẩn cấp) → ndHien bật', !!tat && tat.loai === 'battat' && tat.macDinh === true && ND.ndHien('hien.dq') === true);
     k('B8 kiemDanhMuc(danh mục) không lỗi', ND.kiemDanhMuc(IDX.DANH_MUC).length === 0, ND.kiemDanhMuc(IDX.DANH_MUC).slice(0, 3).join(' · '));
     const pos = IDX.DANH_MUC.find((x) => x.khoa === 'dq.pos');
     k('B8 chữ POS (tên, mô tả, ảnh, điểm) = mục khoá pos "POS › Cài đặt › Kho quà"', !!pos && pos.khoaBoi === 'pos' && /POS › Cài đặt › Kho quà/.test(pos.chiDuong));

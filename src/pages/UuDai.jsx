@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { layVoucher, layChuongTrinh } from '../api.js';
 import { dungTai } from '../dungTai.js';
-import { dungCua, cuaDiem, cuaToi, cuaVoucher, cuaGoiNap, lamMoi } from '../duLieuKhach.js';
+import { dungCua, cuaDiem, cuaToi, cuaVoucher, cuaGoiNap, dungCoQuaDoi, lamMoi } from '../duLieuKhach.js';
 import { goiNapDs } from '../viTien.js';
 import { dungGia, dungHoiKhiToiGio } from '../heThong.js';
 import { dungKho } from '../kho.js';
@@ -36,7 +36,7 @@ import { khoSanSale, taiSanSale, ngayHan } from '../maSanSale.js';
 // Ưu đãi theo demo (rewards), bố cục KH-UUDAI-GON (chủ quán 12.12 kiểu Highlands): thẻ hội viên thu gọn + 3 thanh Điểm · Voucher · Ví (thẻ lớn ở Tài khoản), banner Giờ vàng,
 // hàng tab "Ưu đãi nhiều nhất" · "Giờ vàng" + lưới món, rồi khối Chương trình đặc biệt, mã săn sale, nhập mã, ví voucher, lịch sử điểm.
 // Khối "Chương trình đặc biệt" (KH-CT-1) KHÔNG có trong demo: dữ liệu mới của POS (lý do a), chỉ hiển thị — áp dụng tại quán.
-// Để trống (VIỆC SAU / chưa có dữ liệu POS): sưu tập Tứ Quý, nút nâng hạng, huy hiệu hạng (P3b). Kho quà đổi điểm: KH-DOI-1 (thanh Điểm, công tắc `hien.dq`).
+// Để trống (VIỆC SAU / chưa có dữ liệu POS): sưu tập Tứ Quý, nút nâng hạng, huy hiệu hạng (P3b). Kho quà đổi điểm: KH-DOI-1 + KH-DQ-LOI (nút "Đổi điểm lấy quà" + thanh Điểm khi POS có quà đang bật; công tắc `hien.dq`).
 const LOAI_DIEM = { earn: 'ud.loai.earn', redeem: 'ud.loai.redeem' }; // loại → khoá nội dung
 const TRANG_THAI_VOUCHER = { used: 'ud.voucher.daDung', expired: 'ud.voucher.hetHan', disabled: 'ud.voucher.chuaDung' };
 const khoaNguonVoucher = { doi_diem: 'ud.vc.nguon.doi_diem', khach_moi: 'ud.vc.nguon.khach_moi', gioi_thieu: 'ud.vc.nguon.gioi_thieu' }; // nguồn lạ → không chip
@@ -266,7 +266,7 @@ function KhoiUuDaiMoi({ menu, chonMon }) {
 
 // ── Khu trên cùng (KH-UUDAI-GON; góp ý 11:21 + 11:41 + 12:16): MỘT dòng — trái là THẺ HỘI VIÊN THẬT (thẻ dùng chung TheHoiVienChung: ảnh thẻ POS + khung −%, không ảnh → thẻ App tự vẽ
 // có logo, tên hạng, −%) + nút mã thành viên đè góc dưới phải; chạm thẻ → Tài khoản. Phải là 3 THANH DẸT xếp chồng, tổng cao bằng thẻ (nền chuyển màu của demo): Điểm tích lũy
-// (chạm → Đổi quà khi bật `hien.dq`, tắt → cuộn tới Lịch sử điểm) · Voucher trong ví (chạm → cuộn tới danh sách voucher) · Số dư ví (chạm → Ví; nút "+" gọn trong thanh khi quán có gói nạp). Chưa hạng / hạng hết hạn
+// (chạm → Đổi quà khi có lối Đổi quà — POS có quà đang bật + `hien.dq` bật; không có → cuộn tới Lịch sử điểm) · Voucher trong ví (chạm → cuộn tới danh sách voucher) · Số dư ví (chạm → Ví; nút "+" gọn trong thanh khi quán có gói nạp). Chưa hạng / hạng hết hạn
 // → thẻ "Thẻ hội viên" mời xem hạng (cùng hàm kiểm hạn thẻ lớn). Số chưa về → ẩn thanh đó (không số bịa). Công tắc `hien.ud.dai`.
 // Một thanh dẹt của khu trên cùng: biểu tượng · số · nhãn trên MỘT hàng; CẢ THANH là vùng chạm (góp ý 12:39), có "›" nhỏ khi bấm được (không có nút phụ).
 // Phần chữ là một <button>; nút phụ (`children`, vd "+" nạp) là ANH EM, không lồng nút (bài KHNAP1).
@@ -280,6 +280,16 @@ function Thanh({ lop, ico, so, k, mo, nhan, children }) {
   );
 }
 const coSo = (x) => typeof x === 'number' && Number.isFinite(x);
+// KH-DQ-LOI (chủ quán chọn kiểu B 12.12): lối vào Đổi quà = nút rộng riêng dưới thẻ + 3 thanh (khuôn .support-row của demo); thanh Điểm cũng mở Kho quà.
+function NutDoiQua({ mo }) {
+  return (
+    <button type="button" className="support-row ud-dq-nut" onClick={() => mo()}>
+      <span className="ic"><Med ten="gift" s={22} /></span>
+      <span className="info"><Chu k="dq.ud.b.t" className="t" /><Chu k="dq.ud.b.p" className="s" /></span>
+      <span className="ud-thanh-chev" aria-hidden="true">›</span>
+    </button>
+  );
+}
 function DaiHang({ moTaiKhoan, moQR, moKho, moLichSu, moVi, moNap, moDoiQua }) {
   const toi = dungCua(cuaToi);
   const { dsHang } = dungGia();
@@ -287,6 +297,9 @@ function DaiHang({ moTaiKhoan, moQR, moKho, moLichSu, moVi, moNap, moDoiQua }) {
   const voucher = dungCua(cuaVoucher);
   const coNap = goiNapDs(dungCua(cuaGoiNap).dl).length > 0 && ndHien('hien.vt.nap');
   dungKho(khoGioHoatDong); // "bây giờ" theo giờ POS — hạng quá hạn đổi đúng lúc
+  // KH-DQ-LOI: lối Đổi quà hiện khi POS có ≥ 1 quà đang bật (chủ quán bật / tắt quà ở POS) VÀ công tắc /admin `hien.dq` bật (ẩn khẩn cấp). Công tắc tắt → không gọi /qua.
+  const batDq = ndHien('hien.dq') && ndHien('hien.ud.dai');
+  const coDoi = dungCoQuaDoi(batDq) === true && batDq;
   if (!ndHien('hien.ud.dai')) return null;
   // /toi chưa về → giữ chỗ thẻ (ô trống cùng khổ thẻ), KHÔNG vẽ thẻ "Thẻ hội viên" chung rồi đổi sang thẻ hạng (không chớp — như TheHangToi); /toi lỗi → thẻ chung như cũ
   if (toi.dangTai) return <div className="ud-dai" aria-hidden="true"><div className="ud-the-boc"><div className="ud-the-cho" /></div><div /></div>;
@@ -296,7 +309,6 @@ function DaiHang({ moTaiKhoan, moQR, moKho, moLichSu, moVi, moNap, moDoiQua }) {
   const hang = tt && tt.kieu !== 'chua' ? hangKhach : null;
   const pt = hang && (coSo(hang.phan_tram) ? hang.phan_tram : (hangCoGiam(dsHang).find((x) => x.id === hang.id) || {}).phan_tram); // như thẻ lớn: /toi thiếu % → % của hạng trong /hang (số POS)
   const soVc = voucher.dl ? voucher.dl.ma_khach_moi.length + voucher.dl.data.length : null; // `/voucher` không `?all` chỉ trả mã còn dùng (như Tài khoản)
-  const coDoi = ndHien('hien.dq'); // KH-DOI-1: bật → thanh Điểm mở Đổi quà; tắt → cuộn tới Lịch sử điểm (góp ý 12:39 — thay câu 1a "không bấm được")
   const vi = khach ? dinhDangGia(khach.so_du_vi) : '';
   return (
     <div className="ud-dai">
@@ -316,6 +328,7 @@ function DaiHang({ moTaiKhoan, moQR, moKho, moLichSu, moVi, moNap, moDoiQua }) {
           {vi && <Thanh lop="o-vi" ico="card" so={vi} k="ud.vi" mo={moVi}>{coNap && <button type="button" className="ud-nap" aria-label={nd('vt.ud.nap')} onClick={(e) => { e.stopPropagation(); moNap(); }} {...ndDau('vt.ud.nap')} />}</Thanh>}
         </div>
       )}
+      {coDoi && <NutDoiQua mo={moDoiQua} />}
     </div>
   );
 }

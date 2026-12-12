@@ -1,5 +1,5 @@
 // Danh mục nội dung — ĐỔI ĐIỂM LẤY QUÀ (KH-DOI-1 thiết kế chủ quán duyệt 26.11; KH-DOI-2 theo hợp đồng v31: voucher đổi trên App KHÔNG PIN, quà hiện vật đổi ở quầy,
-// phiếu "Chờ nhận" hiện mã chữ): nút ở ô Điểm (Ưu đãi), Kho quà (/uudai/doi-qua), hộp xác nhận, "Đã đổi quà!", Quà đã đổi (/uudai/qua), Phiếu quà (/uudai/qua/<mã>).
+// phiếu "Chờ nhận" hiện mã chữ): nút "Đổi điểm lấy quà" ở Ưu đãi (KH-DQ-LOI), Kho quà (/uudai/doi-qua), hộp xác nhận, "Đã đổi quà!", Quà đã đổi (/uudai/qua), Phiếu quà (/uudai/qua/<mã>).
 // Khuôn mục và luật: src/noiDung/nd.js (CLAUDE.md §11). Tên quà, mô tả, số điểm, hạn, mã phiếu / voucher, lời lỗi POS → mục KHOÁ `pos`.
 // Không import tệp nào nhập src/dinhDang.js (vòng nạp — bài thử thu_KHND3a canh). Tên nhóm `man` gắn ở src/noiDung/manNhom.js.
 
@@ -10,12 +10,14 @@ const POS_QUA = 'POS › Cài đặt › Kho quà';
 const POS_DIEM = 'POS › Khách hàng › Điểm';
 
 export const DOI_QUA = [
-  { khoa: 'hien.dq', man: U, ten: 'Hiện khối: Đổi điểm lấy quà (nút ở ô Điểm + các màn Kho quà, Quà đã đổi, Phiếu quà) — chủ quán tự bật sau khi thử', loai: 'battat', macDinh: false },
+  { khoa: 'hien.dq', man: U, ten: 'Hiện khối: Đổi điểm lấy quà (lối vào ở Ưu đãi + các màn Kho quà, Quà đã đổi, Phiếu quà) — lối vào tự hiện khi POS có ≥ 1 quà đang bật; tắt ở đây để ẩn khẩn cấp', loai: 'battat', macDinh: true },
   chu('tieuDe.doiqua', 'Tên màn trên tab trình duyệt: Kho quà', 'Đổi quà bằng điểm'),
   chu('tieuDe.quatoi', 'Tên màn trên tab trình duyệt: Quà đã đổi', 'Quà đã đổi', {}, Q),
   chu('tieuDe.phieuqua', 'Tên màn trên tab trình duyệt: Phiếu quà', 'Phiếu quà', {}, P),
   // Lối vào ở Ưu đãi
   chu('dq.ud.nut', 'Ô Điểm: nút nhỏ mở Kho quà', 'Đổi quà ›', {}, U),
+  chu('dq.ud.b.t', 'Nút Đổi quà dưới thẻ hội viên: dòng chính', 'Đổi điểm lấy quà', {}, U),
+  chu('dq.ud.b.p', 'Nút Đổi quà dưới thẻ hội viên: dòng nhỏ', 'Dùng điểm đổi voucher, quà tặng', {}, U),
   // Kho quà
   chu('dq.tieuDe', 'Đầu màn: tiêu đề', 'Đổi quà bằng điểm'),
   chu('dq.hero.so', 'Khối điểm: số điểm', '{so} điểm', { bien: ['so'] }),

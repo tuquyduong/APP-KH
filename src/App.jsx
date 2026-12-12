@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { docToken, xoaToken, datKhiHetPhien, datDauKhach, layChiTietDon, layChuongTrinh, layQuangCao, ngam, KHOA_TOKEN } from './api.js';
 import { PHUT_KIEM } from './dangKySW.js';
-import { cuaToi, cuaDiem, cuaDon, cuaVoucher, CUA_KHACH, lamMoi, xoaKhoKhach, napTomTat, luuTomTat, dungLamMoiNgam } from './duLieuKhach.js';
+import { cuaToi, cuaDiem, cuaDon, cuaVoucher, dungCoQuaDoi, CUA_KHACH, lamMoi, xoaKhoKhach, napTomTat, luuTomTat, dungLamMoiNgam } from './duLieuKhach.js';
 import { dsGui, chamVoucher, CHON_RONG } from './voucherGio.js';
 import { docMaTuDiaChi, boMaKhoiDiaChi } from './maBill.js';
 import { dungDuongDan, viTriCuonKhiDoiMan } from './dieuHuong.js';
@@ -292,10 +292,12 @@ export default function App() {
   }, [trang, dangNhap, tn.bai, tn.hien]);
 
   // Đổi quà (KH-DOI-1, câu 1a): công tắc `hien.dq` tắt (mặc định tới khi POS gộp DOI-DIEM-1) mà mở thẳng màn đổi quà → về Ưu đãi; màn không vẽ → không gọi POS.
+  // KH-DQ-LOI: mở thẳng Kho quà mà POS không có quà đang bật (GET /qua data[] rỗng) → cũng về Ưu đãi. Quà đã đổi / Phiếu quà giữ (khách xem phiếu cũ).
   const coDoiQua = ndHien('hien.dq');
+  const khongQua = dungCoQuaDoi(dangNhap && coDoiQua && trang === 'doiqua') === false;
   useLayoutEffect(() => {
-    if (!coDoiQua && ['doiqua', 'quatoi', 'phieuqua'].includes(trang)) thay(taoDuongDan('uudai'));
-  }, [trang, coDoiQua]);
+    if ((!coDoiQua && ['doiqua', 'quatoi', 'phieuqua'].includes(trang)) || (khongQua && trang === 'doiqua')) thay(taoDuongDan('uudai'));
+  }, [trang, coDoiQua, khongQua]);
 
   useEffect(() => { document.title = tieuDeTrang(trang, monLink && monLink.ten); if (tieuXong) document.title = tieuXong; }, [trang, monLink, tieuXong, banNoiDung]);
 

@@ -2,7 +2,7 @@
 // Có dữ liệu thì hiện ngay; lấy mới NGẦM khi: màn mở mà bản quá 5 phút, khách quay lại app sau 60 giây, mỗi 5 phút, ngay sau thao tác đổi dữ liệu.
 // Đổi phiên → xoá sạch kho (kết quả của lệnh bay từ phiên cũ bị bỏ). Thanh toán, Theo dõi đơn, Chi tiết đơn KHÔNG đọc kho (luôn lấy mới).
 import { useEffect } from 'react';
-import { layToi, layDiem, layVoucher, layDon, layGoiNap, layQuaDaDoi, ngam } from './api.js';
+import { layToi, layDiem, layVoucher, layDon, layGoiNap, layQuaDaDoi, layKhoQua, ngam } from './api.js';
 import { taoKho, dungKho } from './kho.js';
 import { dauVet, docChu, cungKhach } from './luuMay.js';
 import { rutTomTat, ghiTomTat, docTomTat, tomTatCuaKhach } from './tomTatLuu.js';
@@ -55,9 +55,11 @@ export const cuaGoiNap = taoCua(layGoiNap);
 // Quà đã đổi (GET /qua-da-doi, v31 — KH-DOI-2): KHÔNG thuộc CUA_KHACH — mảng đó làm mới ngầm mỗi 5 phút, sẽ gọi cửa này cả khi công tắc `hien.dq` tắt.
 // Chỉ màn Kho quà / Quà đã đổi / Phiếu quà đọc (các màn này chỉ vẽ khi công tắc bật); đăng xuất / đổi khách vẫn xoá (xoaKhoKhach).
 export const cuaQuaDaDoi = taoCua(layQuaDaDoi);
+// Kho quà (GET /qua, v31 — KH-DQ-LOI): Ưu đãi chỉ cần biết POS có ≥ 1 quà đang bật để hiện lối Đổi quà. Cùng lý do trên: ngoài CUA_KHACH; chỉ gọi khi công tắc `hien.dq` bật.
+export const cuaKhoQua = taoCua(layKhoQua);
 
 export const lamMoi = (ds) => ds.forEach((c) => c.lay());
-export const xoaKhoKhach = () => [...CUA_KHACH, cuaQuaDaDoi].forEach((c) => c.xoa());
+export const xoaKhoKhach = () => [...CUA_KHACH, cuaQuaDaDoi, cuaKhoQua].forEach((c) => c.xoa());
 /** Khách quay lại app: kho đã có mà quá 60 giây → lấy lại. */
 export const lamMoiKhiQuayLai = (ds, bay = Date.now()) => ds.forEach((c) => { if (c.kho.lay().dl) c.napNeuCu(GIAY_QUAY_LAI, bay); });
 
@@ -106,6 +108,14 @@ export function dungCua(cua, { that = false } = {}) {
   const s = dungKho(cua.kho);
   useEffect(() => { cua.napNeuCu(); }, [cua]);
   return { ...hienCua(s, that), taiLai: cua.lay };
+}
+
+/** KH-DQ-LOI — MỘT chỗ trả lời "POS có quà đổi điểm đang bật không" (GET /qua data[] không rỗng): true / false; chưa biết (chưa hỏi, đang tải, lỗi) → null.
+ *  `bat` false (công tắc /admin `hien.dq` tắt, chưa đăng nhập…) → chỉ đọc kho, KHÔNG gọi POS. Ưu đãi (lối vào) và App.jsx (mở thẳng Kho quà) cùng dùng. */
+export function dungCoQuaDoi(bat) {
+  const s = dungKho(cuaKhoQua.kho);
+  useEffect(() => { if (bat) cuaKhoQua.napNeuCu(); }, [bat]);
+  return s.dl && Array.isArray(s.dl.data) ? s.dl.data.length > 0 : null;
 }
 
 /** Gọi ở App: có phiên → quay lại app sau 60 giây thì lấy lại; app đang hiện thì mỗi 5 phút. */

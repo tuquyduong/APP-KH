@@ -259,7 +259,7 @@ async function trinhDuyet(pw) {
   const theTot = (d) => d.co && d.phu && d.lan <= 0.015 && Math.abs(d.tiLe - 85.6 / 54) < 0.02;
 
   for (const rong of [390, 360, 430]) {
-    await may(`Ưu đãi đăng nhập ${rong}`, { rong, dpr: rong === 430 ? 1 : 4, ban: rong === 390 ? { 'hien.dq': true } : null }, async (t) => { // 390: quán bật Đổi quà (mặc định tắt) để thử thanh Điểm
+    await may(`Ưu đãi đăng nhập ${rong}`, { rong, dpr: rong === 430 ? 1 : 4, ban: rong === 360 ? { 'hien.dq': false } : null }, async (t) => { // 390: Đổi quà bật (mặc định từ KH-DQ-LOI, POS giả có quà) để thử thanh Điểm; 360: /admin tắt hien.dq
       await vaoUuDai(t); await t.locator('#rewards .ud-thanh.o-vi').waitFor(); await t.waitForTimeout(400);
       const th = await thanhDs(t);
       k(`B1 [${rong}] đầu trang MỘT dòng: thẻ hội viên trái + 3 thanh phải theo thứ tự Điểm 120 · Voucher 2 · Số dư ví 50.000đ; nhãn đủ chữ (không cắt)`,
@@ -311,7 +311,7 @@ async function trinhDuyet(pw) {
       if (rong === 360) {
         await t.locator('#rewards .ud-thanh.o-diem').click({ position: { x: 4, y: 4 } }); await t.waitForTimeout(900);
         const y = await t.evaluate(() => Math.round(document.getElementById('ud-lich-su').getBoundingClientRect().top));
-        k('B2 [360] hien.dq tắt (mặc định): chạm thanh Điểm → cuộn tới "Lịch sử điểm" (12:39 — thay "không bấm được")', y >= 0 && y < 780, String(y));
+        k('B2 [360] hien.dq tắt ở /admin: chạm thanh Điểm → cuộn tới "Lịch sử điểm" (12:39 — thay "không bấm được")', y >= 0 && y < 780, String(y));
       }
     });
   }

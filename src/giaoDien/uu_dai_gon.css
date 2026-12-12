@@ -34,6 +34,12 @@
 #rewards .ud-nap{ position:relative; flex:none; width:20px; height:20px; border-radius:50%; border:none; padding:0; font-size:0; color:var(--white); background:var(--pink-dark); cursor:pointer; }
 #rewards .ud-nap::before, #rewards .ud-nap::after{ content:''; position:absolute; left:50%; top:50%; width:10px; height:2px; border-radius:1px; background:currentColor; transform:translate(-50%,-50%); }
 #rewards .ud-nap::after{ transform:translate(-50%,-50%) rotate(90deg); }
+/* KH-DQ-LOI (chủ quán chọn kiểu B 12.12): nút "Đổi điểm lấy quà" dưới thẻ + 3 thanh — khuôn .support-row của demo (ic · .t · .s · ›), nền + viền = thanh Điểm;
+   trải hết hai cột lưới .ud-dai. */
+#rewards .ud-dq-nut{ grid-column:1 / -1; width:100%; margin:0; border:1px solid rgba(215,185,129,.45); background:linear-gradient(160deg,#FFFBEF,#FFF3DC); font:inherit; text-align:left; cursor:pointer; padding:10px 12px; }
+#rewards .ud-dq-nut .ic{ background:var(--white); }
+#rewards .ud-dq-nut .info{ min-width:0; display:flex; flex-direction:column; }
+#rewards .ud-dq-nut .t{ font-size:13px; font-weight:700; }
 #rewards .ud-moi .hseg{ margin-top:0; overflow-x:auto; scrollbar-width:none; }
 #rewards .ud-moi .hseg::-webkit-scrollbar{ display:none; }
 #rewards .ud-moi .hseg button{ flex:1 1 0; min-width:max-content; white-space:nowrap; padding:9px 10px; }

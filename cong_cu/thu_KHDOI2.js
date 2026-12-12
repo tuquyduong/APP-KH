@@ -117,7 +117,7 @@ const DA_DOI = [
     const ND = await nap('src/noiDung/nd.js'), IDX = await nap('src/noiDung/nd/index.js'), MN = await nap('src/noiDung/manNhom.js');
     const DQ = (await nap('src/noiDung/nd/doiQua.js')).DOI_QUA;
     const tat = IDX.DANH_MUC.find((x) => x.khoa === 'hien.dq');
-    k('A8 công tắc hien.dq GIỮ macDinh FALSE', !!tat && tat.loai === 'battat' && tat.macDinh === false && ND.ndHien('hien.dq') === false);
+    k('A8 công tắc hien.dq macDinh TRUE (KH-DQ-LOI 12.12 — trước: giữ FALSE tới khi chủ quán bật)', !!tat && tat.loai === 'battat' && tat.macDinh === true && ND.ndHien('hien.dq') === true);
     k('A8 kiemDanhMuc sạch', ND.kiemDanhMuc(IDX.DANH_MUC).length === 0, ND.kiemDanhMuc(IDX.DANH_MUC).slice(0, 3).join(' · '));
     const can = ['dq.chip', 'dq.nut.quay', 'dq.nut.chuaDu', 'dq.hop.hoi', 'dq.hop.co', 'dq.hop.doi', 'dq.hop.huy', 'dq.xong.daRoi', 'dq.tt.cho_nhan', 'dq.tt.da_nhan', 'dq.tt.chua_dung', 'dq.tt.da_dung', 'dq.tt.hoan_diem',
       'dq.qt.huongDan', 'dq.qt.hoanDiem', 'dq.loi.KHONG_DU_DIEM', 'dq.loi.QUA_KHONG_CO', 'dq.loi.QUA_DOI_O_QUAY', 'dq.loi.HET_QUA'];
