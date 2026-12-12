@@ -43,6 +43,11 @@ const coPng = (f) => { try { const b = fs.readFileSync(f); return b.slice(1, 4).
   k('A1 giá trị hợp lệ: ảnh món mặc định, TRỐNG (xoá ở /admin → không vẽ), ảnh kho /api/nd/anh/<sha256>; ảnh ngoài (http…) bị từ chối; đồng hồ thay bằng ảnh kho được',
     thu(() => ND.hopLe(m, m.macDinh)) === true && thu(() => ND.hopLe(m, [])) === true && thu(() => ND.hopLe(m, [{ anh: `/api/nd/anh/${'a'.repeat(64)}` }])) === true
     && thu(() => ND.hopLe(m, [{ anh: 'https://x.vn/a.png' }])) === false && thu(() => ND.hopLe(dh, `/api/nd/anh/${'b'.repeat(64)}`)) === true && thu(() => ND.hopLe(dh, 'https://x.vn/d.svg')) === false);
+  k('A1 (soát vòng 1) ud.gv.anh có tiLe "tự do" — tải ảnh ghép lên /admin giữ nguyên tỉ lệ (không mặc định 1:1 cắt vuông); đồng hồ 1:1', m.tiLe === 'tự do' && dh.tiLe === '1:1', J([m.tiLe, dh.tiLe]));
+  const bangSua = boCT(docTho('src/components/CheDoSuaBang.jsx'));
+  k('A1 (soát vòng 1) nenAnh: trình duyệt không xuất WebP → ảnh có vùng trong suốt ép PNG (không JPEG ô đen), ảnh kín ép JPEG; tên tệp theo loại thật (duoiAnh)',
+    /if \(!b \|\| b\.type !== 'image\/webp'\) b = coTrongSuot\(cv\) \? await ra\('image\/png'\) : await ra\('image\/jpeg', q\);/.test(bangSua) && /taiAnhLen\(b, duoiAnh\(b\)\)/.test(bangSua)
+    && /const coTrongSuot = \(cv\) =>/.test(bangSua));
   const ud = boCT(docTho('src/pages/UuDai.jsx')), hinh = than(ud, 'HinhGv'), ban = than(ud, 'BannerGioVang'), css = docTho('src/giaoDien/uu_dai_gon.css');
   k('A1 ảnh món = ảnh ĐẦU có đường của ud.gv.anh, KHÔNG rơi về ảnh khác (xoá hết = không vẽ); đồng hồ = ndAnh(ud.gv.dongho); không đường ảnh viết cứng ở màn',
     /<HinhGv khoa="ud\.gv\.anh" hien="hien\.ud\.gv\.anh" lop="gv-anh" anh=\{\(ndDs\('ud\.gv\.anh'\)\.find\(\(x\) => x && x\.anh\) \|\| \{\}\)\.anh\} \/>/.test(ban)
@@ -60,8 +65,9 @@ const coPng = (f) => { try { const b = fs.readFileSync(f); return b.slice(1, 4).
     /#rewards \.rw-ban \.gv-dongho\{ position:absolute; right:12px; top:10px; z-index:2; width:34px; height:34px; pointer-events:none; \}/.test(css) && !/\.gv-dongho\{[^}]*(opacity|filter)/.test(css)
     && /\.rw-in\{ position:relative; z-index:2;/.test(docTho('src/giaoDien/demo_2.css')));
   const cds = boCT(docTho('src/components/CheDoSua.jsx'));
-  k('C1 kiemDanhMuc sạch; hai hình có data-nd + data-nd-nen; Chế độ sửa: bút ✎ hai chỗ sát nhau không chồng (bút sau xuống dưới BUT_CACH)',
-    J(thu(() => ND.kiemDanhMuc(IDX.DANH_MUC))) === '[]' && /const BUT_CACH = 26;/.test(cds) && /while \(ra\.some\(\(b\) => Math\.abs\(b\.x - x\) < BUT_CACH && Math\.abs\(b\.y - y\) < BUT_CACH\)\) y \+= BUT_CACH;/.test(cds),
+  k('C1 kiemDanhMuc sạch; hai hình có data-nd + data-nd-nen; Chế độ sửa: CHỈ bút của lớp nền (data-nd-nen) sát nhau mới dời xuống (BUT_CACH) — bút mọi chỗ khác giữ nguyên (soát vòng 1)',
+    J(thu(() => ND.kiemDanhMuc(IDX.DANH_MUC))) === '[]' && /const BUT_CACH = 26;/.test(cds)
+    && /if \(laNen\) \{ while \(nen\.some\(\(b\) => Math\.abs\(b\.x - x\) < BUT_CACH && Math\.abs\(b\.y - y\) < BUT_CACH\)\) y \+= BUT_CACH; nen\.push\(\{ x, y \}\); \}/.test(cds) && !/ra\.some\(/.test(cds),
     J(thu(() => ND.kiemDanhMuc(IDX.DANH_MUC))).slice(0, 200));
   const nhomUd = thu(() => MN.nhomCuaTrang('uudai'));
   k('C2 mục tới được ở /admin: Đi tới màn Ưu đãi → Chữ của màn này có nhóm "Ưu đãi"; Tìm chữ "ảnh món" / "đồng hồ vàng" ra ud.gv.anh / ud.gv.dongho + công tắc',
@@ -94,7 +100,7 @@ async function trinhDuyet(pw) {
     if (khoi) await t.locator('#rewards .rw-ban').screenshot({ path: path.join(luu, ten) });
     else await t.screenshot({ path: path.join(luu, ten), fullPage: false });
   };
-  async function may(ten, { rong = 390, cao = 844, dpr = 1, ban = null, sua = false } = {}, chay) {
+  async function may(ten, { rong = 390, cao = 844, dpr = 1, ban = null, sua = false, khongWebp = false } = {}, chay) {
     const pos = taoPos();
     Object.assign(pos.tinh, { dotCo: true, gv: 'CFM' }); // Giờ vàng 10:00 – 12:00 đang chạy (BAY_GIO 10:30), Cà phê Muối giảm 30%
     if (sua) pos.nd.ve.set(VE_SUA, 'linh');
@@ -109,6 +115,8 @@ async function trinhDuyet(pw) {
         if (x.ve) { sessionStorage.setItem('nd_ve', JSON.stringify({ ve: x.ve, het_han: '2026-12-31T23:00:00', quyen: ['nd_xem', 'nd_sua', 'nd_cap_nhat', 'nd_xuat_nhap'], nguoi: { ten_dang_nhap: 'linh', ten_hien: 'Chủ quán Linh' } })); sessionStorage.setItem('nd_sua', '1'); }
       }
     }, { tok, ve: sua ? VE_SUA : '' });
+    // Như Safari: canvas.toBlob('image/webp') trả PNG (không xuất được WebP)
+    if (khongWebp) await ctx.addInitScript(() => { const g = HTMLCanvasElement.prototype.toBlob; HTMLCanvasElement.prototype.toBlob = function (cb, loai, q) { return g.call(this, cb, loai === 'image/webp' ? 'image/png' : loai, q); }; });
     await ganVao(ctx, pos);
     const t = await ctx.newPage(); t.setDefaultTimeout(8000);
     const loi = []; t.on('pageerror', (e) => loi.push(e.message));
@@ -235,6 +243,74 @@ async function trinhDuyet(pw) {
       if (kk === 'ud.gv.anh') await anh(t, 'gv_390_che_do_sua.png');
       await t.keyboard.press('Escape').catch(() => {}); await t.locator('#sheetCms').evaluate((e) => e.click()).catch(() => {}); await t.waitForTimeout(400);
     }
+  });
+  // Soát vòng 1 (1): bút ✎ mọi chỗ KHÔNG đổi chỗ so với cách đặt của gốc 09a3fc5 (phải − 12, trên − 10; không dời) — trừ hai bút Giờ vàng (ud.gv.anh / ud.gv.dongho)
+  const butGoc = (t) => t.evaluate(() => {
+    const phone = document.querySelector('.phone'), p = phone.getBoundingClientRect(), du = [];
+    phone.querySelectorAll('[data-nd]').forEach((el) => {
+      if (el.closest('.cms-lop, .cms-bar, #sheetCms, .toast')) return;
+      const r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return;
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2; if (cx < p.left || cx > p.right || cy < p.top || cy > p.bottom) return;
+      const h = document.elementFromPoint(cx, cy), vung = el.hasAttribute('data-nd-nen') ? el.parentElement : el;
+      if (!h || !(vung === h || vung.contains(h) || h.closest('.cms-lop'))) return;
+      du.push(`${el.dataset.nd}@${Math.round(Math.min(r.right - p.left - 12, p.width - 24))},${Math.round(Math.max(r.top - p.top - 10, 0))}`);
+    });
+    const that = [...document.querySelectorAll('.cms-lop .cms-pen')].map((e) => `${e.dataset.but}@${Math.round(parseFloat(e.style.left))},${Math.round(parseFloat(e.style.top))}`);
+    const bo = (x) => !/^ud\.gv\.(anh|dongho)@/.test(x);
+    return { du: du.filter(bo).sort(), that: that.filter(bo).sort(), gv: that.filter((x) => !bo(x)) };
+  });
+  for (const [ten, duong, rong, cao] of [['Trang chủ 390', '/trangchu', 390, 844], ['Ưu đãi 1280', '/uudai', 1280, 900], ['Menu 1280', '/menu', 1280, 900], ['Ưu đãi 390', '/uudai', 390, 844]]) {
+    await may(`bút ✎ ${ten}`, { rong, cao, sua: true }, async (t) => {
+      await t.goto(URL0 + duong); await t.locator('.phone.cms-on').waitFor(); await t.waitForTimeout(1500);
+      const b = await butGoc(t);
+      const thieu = b.du.filter((x) => !b.that.includes(x)), la = b.that.filter((x) => !b.du.includes(x));
+      k(`C2 [${ten}] số bút + toạ độ bút KHÔNG đổi so với cách đặt của gốc (trừ hai bút Giờ vàng): ${b.that.length} bút`, b.du.length > 5 && J(b.du) === J(b.that), J({ thieu, la }));
+      if (duong === '/uudai') k(`C2 [${ten}] hai bút Giờ vàng có mặt, không chồng nhau`, b.gv.length === 2 && (() => { const [a, c] = b.gv.map((x) => x.split('@')[1].split(',').map(Number)); return Math.abs(a[0] - c[0]) >= 24 || Math.abs(a[1] - c[1]) >= 24; })(), J(b.gv));
+    });
+  }
+  // Soát vòng 1 (2): đường tải ảnh thật ở /admin (bảng sửa → nenAnh → POST /api/nd/anh) — ảnh ghép 4:3 giữ 4:3; không WebP (như Safari): ảnh có alpha → PNG giữ alpha, ảnh kín → JPEG
+  const taoAnh = (t, w, h, alpha) => t.evaluate(({ w, h, alpha }) => {
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+    if (!alpha) { g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, w, h); }
+    for (let i = 0; i < 40; i++) { g.fillStyle = ['#8E1B4F', '#F1C272', '#2F6B3A', '#B0782E'][i % 4]; g.beginPath(); g.arc((i * 97) % w, (i * 53) % h, 18 + (i % 5) * 6, 0, 7); g.fill(); }
+    return c.toDataURL('image/png').split(',')[1];
+  }, { w, h, alpha });
+  const taiLen = async (t, buf) => {
+    let bat = null;
+    await t.route('**/api/nd/anh', async (r) => {
+      const d = r.request().postDataBuffer() || Buffer.alloc(0);
+      const dau = (sig) => d.indexOf(Buffer.from(sig, 'binary'));
+      const loai = dau('\x89PNG') >= 0 ? 'png' : dau('\xFF\xD8\xFF') >= 0 ? 'jpeg' : dau('WEBPVP8') >= 0 ? 'webp' : '?';
+      const i0 = loai === 'png' ? dau('\x89PNG') : loai === 'jpeg' ? dau('\xFF\xD8\xFF') : dau('RIFF');
+      bat = { loai, bytes: d.slice(i0, d.lastIndexOf(Buffer.from('\r\n--'))) };
+      await r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, ma: 'f'.repeat(64), url: `/api/nd/anh/${'f'.repeat(64)}`, loai, kich_thuoc: bat.bytes.length, moi: true }) });
+    });
+    await t.locator('.cms-lop .cms-pen[data-but="ud.gv.anh"]').click();
+    await t.locator('[data-bang-sua="ud.gv.anh"] input[type="file"]').first().setInputFiles({ name: 'ghep.png', mimeType: 'image/png', buffer: buf });
+    for (let i = 0; i < 60 && !bat; i++) await t.waitForTimeout(200);
+    if (!bat) return null;
+    const mime = { png: 'image/png', jpeg: 'image/jpeg', webp: 'image/webp' }[bat.loai] || 'application/octet-stream';
+    return { loai: bat.loai, ...(await t.evaluate(async ({ b64, mime }) => {
+      const bm = await createImageBitmap(await (await fetch(`data:${mime};base64,${b64}`)).blob());
+      const c = document.createElement('canvas'); c.width = bm.width; c.height = bm.height; const g = c.getContext('2d'); g.drawImage(bm, 0, 0);
+      const d = g.getImageData(0, 0, bm.width, bm.height).data; let trong = 0; for (let i = 3; i < d.length; i += 4) if (d[i] < 255) trong++;
+      return { w: bm.width, h: bm.height, trong };
+    }, { b64: bat.bytes.toString('base64'), mime })) };
+  };
+  await may('tải ảnh 4:3 (WebP)', { sua: true }, async (t) => {
+    await vaoUuDai(t); await t.locator('.phone.cms-on').waitFor(); await t.waitForTimeout(700);
+    const a = await taiLen(t, Buffer.from(await taoAnh(t, 800, 600, false), 'base64'));
+    k('A1 Chromium tải ảnh ghép 4:3 lên ud.gv.anh ở /admin (nenAnh thật) → WebP, GIỮ 4:3 (tiLe "tự do", không cắt vuông)', !!a && a.loai === 'webp' && Math.abs(a.w / a.h - 4 / 3) < 0.01, J(a));
+  });
+  await may('tải ảnh 4:3 không WebP', { sua: true, khongWebp: true }, async (t) => {
+    await vaoUuDai(t); await t.locator('.phone.cms-on').waitFor(); await t.waitForTimeout(700);
+    const a = await taiLen(t, Buffer.from(await taoAnh(t, 800, 600, false), 'base64'));
+    k('A1 Chromium không xuất WebP (như Safari): ảnh kín 4:3 → JPEG, giữ 4:3', !!a && a.loai === 'jpeg' && Math.abs(a.w / a.h - 4 / 3) < 0.01, J(a));
+  });
+  await may('tải ảnh trong suốt không WebP', { sua: true, khongWebp: true }, async (t) => {
+    await vaoUuDai(t); await t.locator('.phone.cms-on').waitFor(); await t.waitForTimeout(700);
+    const a = await taiLen(t, Buffer.from(await taoAnh(t, 800, 600, true), 'base64'));
+    k('A1 Chromium không xuất WebP: ảnh có vùng trong suốt → PNG GIỮ trong suốt (không JPEG ô đen), giữ 4:3', !!a && a.loai === 'png' && a.trong > 1000 && Math.abs(a.w / a.h - 4 / 3) < 0.01, J(a));
   });
   await trinh.close();
 }

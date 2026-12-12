@@ -89,7 +89,7 @@ try { PG = require(path.join(GOC, 'viec/KH-THU-TONG-1/pos_gia.js')); } catch { /
     !ML.loiNap && !('anhMinhHoaGv' in ML) && !('NHOM_MINH_HOA_GV' in ML) && !('laMonMinhHoaGv' in ML) && !/anhMinhHoaGv|NHOM_MINH_HOA_GV/.test(boCT(docTho('src/pages/UuDai.jsx'))), ML.loiNap);
   k('C3 ảnh có data-nd-nen + ndDau(ud.gv.anh): Chế độ sửa xét lớp nền theo khối chứa (ảnh không nhận chạm vẫn có bút ✎)',
     /<img className=\{lop\} src=\{anh\} alt="" aria-hidden="true" decoding="async" data-nd-nen="" \{\.\.\.ndDau\(khoa\)\}/.test(anhGv)
-    && /const vung = el\.hasAttribute\('data-nd-nen'\) \? el\.parentElement : el;/.test(cds) && /if \(!h \|\| !\(vung === h \|\| vung\.contains\(h\) \|\| h\.closest\('\.cms-lop'\)\)\) return;/.test(cds));
+    && /const laNen = el\.hasAttribute\('data-nd-nen'\);\s*const vung = laNen \? el\.parentElement : el;/.test(cds) && /if \(!h \|\| !\(vung === h \|\| vung\.contains\(h\) \|\| h\.closest\('\.cms-lop'\)\)\) return;/.test(cds));
   k('C3 CSS (16:37, mẫu canva/mock4.html E3): ảnh món THẲNG trong .rw-ban, góc phải dưới, cao 96%, rộng ≤ 60%, multiply, MỜ (.45, nhoè .6px), mặt nạ ngang 0 → 30%; đồng hồ 34 × 34 góc phải trên; không còn lớp .gv-mh',
     /#rewards \.rw-ban \.gv-anh\{ position:absolute; right:2px; bottom:-4px; height:96%;[^}]*mix-blend-mode:multiply;[^}]*opacity:\.45; filter:blur\(\.6px\) saturate\(\.85\);[^}]*mask-image:linear-gradient\(90deg,transparent 0,#000 30%\); \}/.test(css)
     && /#rewards \.rw-ban \.gv-dongho\{ position:absolute; right:12px; top:10px; z-index:2; width:34px; height:34px; pointer-events:none; \}/.test(css) && !/gv-mh/.test(css + anhGv));
@@ -140,10 +140,10 @@ try { PG = require(path.join(GOC, 'viec/KH-THU-TONG-1/pos_gia.js')); } catch { /
   k('E3 mọi thứ mới khách thấy có data-nd: tab (ndDau(x.khoa)), câu nhẹ (<Chu>), nhãn món chưa tới giờ (ud.gv.moLuc / ud.gv.ptLuc), ảnh mờ (ud.gv.anh), thanh (ud.khach + <Chu k>)',
     /\{\.\.\.ndDau\(x\.khoa\)\}/.test(khoi) && /ndDau\('ud\.gv\.moLuc'\)/.test(sap) && /ndDau\('ud\.gv\.ptLuc'\)/.test(sap) && /khoa="ud\.gv\.anh"/.test(anhGv) && /<b className="n" \{\.\.\.ndDau\('ud\.khach'\)\}>\{so\}<\/b><Chu k=\{k\} className="l" \/>/.test(thanh));
   const anhMau = (f) => { try { return fs.statSync(path.join(GOC, 'viec/KH-THU-TONG-1/anh_mau', f)).size > 3000; } catch { return false; } };
-  const MON_MAU = ['mon-tra-chen.jpg', 'mon-tra-am.jpg', 'mon-tra-khay.jpg', 'mon-tau-hu.jpg', 'mon-topping-tao-do.jpg'];
-  k('F1 dữ liệu mẫu: ảnh thẻ theo thiết kế 08.12 (tao_anh_the.js: chữ hạng giữa thân thẻ, dòng MEMBER ngay dưới) + ảnh trà / tàu hũ / topping cắt từ banner (14:51; bỏ bánh mỳ / canh hầm) — ở viec/…/anh_mau/, KHÔNG ở public/',
-    ['the-vang.jpg', 'the-kc.jpg', 'the-bac.jpg', ...MON_MAU].every(anhMau) && MON_MAU.every((f) => !fs.existsSync(path.join(GOC, 'public', f)) && !fs.existsSync(path.join(GOC, 'public/anh', f)))
-    && !anhMau('mon-banh-my.jpg') && !anhMau('mon-canh-ham.jpg')
+  const MON_CU = ['mon-tra-chen.jpg', 'mon-tra-am.jpg', 'mon-tra-khay.jpg', 'mon-tau-hu.jpg', 'mon-topping-tao-do.jpg'];
+  k('F1 dữ liệu mẫu: ảnh thẻ theo thiết kế 08.12 (tao_anh_the.js: chữ hạng giữa thân thẻ, dòng MEMBER ngay dưới) ở viec/…/anh_mau/, KHÔNG ở public/; ảnh món mẫu của luật 14:51 đã gỡ cùng luật (KH-GV-ANH-MON 16:37)',
+    ['the-vang.jpg', 'the-kc.jpg', 'the-bac.jpg'].every(anhMau) && ['the-vang.jpg', 'the-kc.jpg', 'the-bac.jpg'].every((f) => !fs.existsSync(path.join(GOC, 'public', f)) && !fs.existsSync(path.join(GOC, 'public/anh', f)))
+    && !MON_CU.some(anhMau) && !(PG && (PG.ganAnhMonMau || PG.ANH_MON_MAU))
     && /\.thv\.vang \.thv-ten, \.thv\.kc \.thv-ten\{ margin-top:auto; \}/.test(docTho('viec/KH-THU-TONG-1/anh_mau/tao_anh_the.js')) && /margin-bottom:auto/.test(docTho('viec/KH-THU-TONG-1/anh_mau/tao_anh_the.js')));
 
   console.log('Phần 2 — App thật trong Chromium');
@@ -180,12 +180,11 @@ async function trinhDuyet(pw) {
   if (luu) fs.mkdirSync(luu, { recursive: true });
   const anh = async (t, ten) => { if (luu) await t.screenshot({ path: path.join(luu, ten), fullPage: true }); };
   const HANG_VANG = { id: 2, ten: 'Vàng', phan_tram: 10, phan_tram_nhom_dac_biet: 5, het_han: '2026-12-11T23:59:59' }; // BAY_GIO 09.12 → còn 2 ngày
-  async function may(ten, { rong = 390, cao = 844, dpr = 1, dangNhap = true, dotCo = true, gv = 'CFM', sanSale = true, ct = CT_HSG, nhan = NHAN_DU, hang = HANG_VANG, gvTra = null, ban = null, dongHo = false, anhMon = null, anhThe = true, anhMau = false, sua = false } = {}, chay) {
+  async function may(ten, { rong = 390, cao = 844, dpr = 1, dangNhap = true, dotCo = true, gv = 'CFM', sanSale = true, ct = CT_HSG, nhan = NHAN_DU, hang = HANG_VANG, gvTra = null, ban = null, dongHo = false, anhThe = true, sua = false } = {}, chay) {
     const pos = taoPos();
     Object.assign(pos.tinh, { dotCo, gv: dotCo ? gv : '', sanSale, anhV43: anhThe });
     pos.maSanSale = pos.maSanSale.slice(0, 1);
-    pos.menu.data.forEach((m) => { m.nhan = (nhan[m.ma] || []).map((x) => NHAN[x]); if (anhMon && anhMon[m.ma]) m.anh = PG.ANH_POS(anhMon[m.ma]); });
-    if (anhMau) PG.ganAnhMonMau(pos); // 14:51: trà (mã tea) / tàu hũ / topping có ảnh mẫu
+    pos.menu.data.forEach((m) => { m.nhan = (nhan[m.ma] || []).map((x) => NHAN[x]); });
     if (sua) pos.nd.ve.set(VE_SUA, 'linh');
     if (ban) { pos.nd.ban.push({ so_ban: 1, gia_tri: ban, ghi_chu: '', nguoi: 'linh', luc: '2026-12-11T09:00:00' }); pos.nd.dangChay = 1; }
     const kh = pos.khach.get('0909123456');
