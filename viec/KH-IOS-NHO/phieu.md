@@ -42,6 +42,10 @@ B. Trong App iPhone khung v3, tới giờ nhắc của việc có tiếng khách
 - src/giaoDien/giaoDien.css
 - src/noiDung/nd/iphone.js
 - src/tiengNhac.js
+- src/nhacMay.js
+- src/iphone.js
+- src/App.jsx
+- cong_cu/thu_KHIOSWEB1.js
 - src/components/DaiNhacViec.jsx
 - cong_cu/thu_KHVIHUYHIEU.js
 - cong_cu/thu_KHIOSKEUDOI.js
@@ -50,6 +54,14 @@ B. Trong App iPhone khung v3, tới giờ nhắc của việc có tiếng khách
 - cong_cu/thu_KHNHAC2.js
 - cong_cu/no_chu_cung.txt
 - thiet_ke/QUYET_DINH_APPKH.md
+
+## Soát vòng 1 (điều phối chuyển, 12.12) — THẮNG mục B ở trên nếu lệch
+- B1' Một nguồn sự thật: `src/iphone.js` nhớ tập nhắc của lần `schedule` gần nhất THÀNH CÔNG có `sound` (id nhắc + `luc` + `sound`); lần đồng bộ mới bắt đầu → xoá tập NGAY
+  (trước khi huỷ nhắc cũ); lỗi / TU_CHOI / quá hạn / bị lần mới thay → tập rỗng. `phatTrongTrang(x)` (x = mốc nhắc { v, j, moc }) chỉ "không phát" khi MỌI lần kêu của chính
+  mốc đó (đúng id + đúng `luc` + đúng chuông của tiếng) có trong tập; còn lại (không chắc) → PHÁT trong trang (thà kêu đôi còn hơn câm). Hàm đặt ở `src/nhacMay.js` cạnh chỗ dựng nhắc.
+- B2' Ca phải PHÁT trong trang: quyền thông báo `denied` / `prompt`, `schedule` ném lỗi / treo quá hạn, nhắc ngoài 60 nhắc gần nhất, công tắc `hien.ip.ghiAm` tắt giữa phiên.
+- B3' Công tắc `hien.ip.ghiAm` đổi giữa phiên (bản nội dung mới) → đồng bộ lại nhắc ở MỘT chỗ (hiệu ứng đồng bộ sẵn có của App.jsx).
+- A3' `.qr-vi-nut` thêm `-webkit-tap-highlight-color: transparent` (không lớp xám khi chạm lên huy hiệu Apple).
 
 ## Cách làm
 - A: `NutVi` giữ nguyên logic (`bam`, `dang`, `bao`, `an`); nút đổi lớp `checkout-btn giua qr-vi-nut` → chỉ `qr-vi-nut`; CSS ở `giaoDien.css` (khối `.qr-vi` sẵn có):
