@@ -46,7 +46,7 @@ function PhienBanApp() {
   return <div className="care-disclaimer" {...ndDau('ip.phienBan')}>{nd('ip.phienBan', { phienBan: tt.phien_ban_app, goi: String(tt.ma_goi_web).slice(0, 7) })}</div>;
 }
 
-export default function TaiKhoan({ moHang, luu, klLuu, moDon, moQR, moHoSo, moHoTro, moTracNghiem, moUuDai, moVi, moMatKhau, moMoiBan, moVe, moTrang, moXoaTK, dangXuat }) {
+export default function TaiKhoan({ moHang, luu, klLuu, moDon, moQR, moHoSo, moHoTro, moTracNghiem, moUuDai, moVi, moMatKhau, moMoiBan, moVe, moTrang, moXoaTK, moQuaDaDoi, dangXuat }) {
   const tai = dungCua(cuaToi);
   dungQuan(); // số / Zalo / email của quán từ /quan (KH-HD-43) về → dòng Hỗ trợ hiện ngay
   const diem = dungCua(cuaDiem);
@@ -81,6 +81,7 @@ export default function TaiKhoan({ moHang, luu, klLuu, moDon, moQR, moHoSo, moHo
               <div className="t"><Chu k="tk.uuDai" />{soTk.length ? <small {...ndDau('tk.khach')}>{soTk.join(' · ')}</small> : <Chu k="tk.uuDai.phu" as="small" />}</div>
               <div className="chev">›</div>
             </div>
+            {ndHien('hien.dq') && ndHien('hien.tk.quaDaDoi') && <DongMenu bieuTuong="gift" ten="tk.quaDaDoi" phu="tk.quaDaDoi.phu" chon={moQuaDaDoi} />}{/* KH-QUA-DA-DOI: phiếu quà đã đổi xem lúc nào cũng được — không theo POS có quà (Tài khoản không gọi /qua) */}
             <DongMenu bieuTuong="package" ten="tk.donHang" phu="tk.donHang.phu" chon={moDon} />
             {moMoiBan && ndHien('hien.tk.moi') && <DongMenu bieuTuong="gift" ten="tk.moi" phu="tk.moi.phu" chon={moMoiBan} />}
             <Chu k="tk.nhomSucKhoe" as="div" className="acc-g" />

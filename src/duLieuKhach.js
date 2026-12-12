@@ -111,10 +111,17 @@ export function dungCua(cua, { that = false } = {}) {
 }
 
 /** KH-DQ-LOI — MỘT chỗ trả lời "POS có quà đổi điểm đang bật không" (GET /qua data[] không rỗng): true / false; chưa biết (chưa hỏi, đang tải, lỗi) → null.
- *  `bat` false (công tắc /admin `hien.dq` tắt, chưa đăng nhập…) → chỉ đọc kho, KHÔNG gọi POS. Ưu đãi (lối vào) và App.jsx (mở thẳng Kho quà) cùng dùng. */
+ *  `bat` false (công tắc /admin `hien.dq` tắt, chưa đăng nhập…) → chỉ đọc kho, KHÔNG gọi POS. Ưu đãi (lối vào) và App.jsx (mở thẳng Kho quà) cùng dùng.
+ *  KH-QUA-DA-DOI: khi bật, khách quay lại App (visibilitychange) → lấy lại nếu bản đã cũ ≥ PHUT_CON_MOI phút (POS có thể vừa tắt Đổi quà). */
 export function dungCoQuaDoi(bat) {
   const s = dungKho(cuaKhoQua.kho);
-  useEffect(() => { if (bat) cuaKhoQua.napNeuCu(); }, [bat]);
+  useEffect(() => {
+    if (!bat) return undefined;
+    cuaKhoQua.napNeuCu();
+    const khiHien = () => { if (!document.hidden) cuaKhoQua.napNeuCu(); };
+    document.addEventListener('visibilitychange', khiHien);
+    return () => document.removeEventListener('visibilitychange', khiHien);
+  }, [bat]);
   return s.dl && Array.isArray(s.dl.data) ? s.dl.data.length > 0 : null;
 }
 

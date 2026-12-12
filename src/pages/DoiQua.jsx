@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { layKhoQua, doiDiemApp, docToken, docDoiPhien } from '../api.js';
 import { dungTai } from '../dungTai.js';
 import { docChu } from '../luuMay.js';
-import { dungCua, cuaDiem, cuaVoucher, cuaQuaDaDoi } from '../duLieuKhach.js';
+import { dungCua, cuaDiem, cuaVoucher, cuaQuaDaDoi, cuaKhoQua } from '../duLieuKhach.js';
 import { guiDonAnToan, khoaGui, taoKhoaGui } from '../datDon.js';
 import { docKhoQua, docQuaDaDoi, docKetQuaDoi } from '../doiQua.js';
 import { dinhDangSo } from '../dinhDang.js';
@@ -90,7 +90,7 @@ function DaDoi({ kq, xemVi, veKho }) {
   );
 }
 
-export default function DoiQua({ lui, moQuaToi, moQR }) {
+export default function DoiQua({ lui, moQuaToi, moQR, bao }) {
   const kho = dungTai(layKhoQua);
   const diem = dungCua(cuaDiem);
   const daDoi = dungCua(cuaQuaDaDoi);
@@ -115,6 +115,8 @@ export default function DoiQua({ lui, moQuaToi, moQR }) {
       datHop(null);
       datXong(kq === DA_DOI ? { ma: '', ten: q.ten, diemCon: null } : { ...kq, ten: kq.ten || q.ten });
     }, (e) => {
+      // KH-QUA-DA-DOI: POS vừa tắt Đổi quà → lấy lại kho quà (lối "Đổi quà ›" + danh sách ẩn đúng; POS rỗng thì App đưa về Ưu đãi), báo bằng dải báo của App (hộp đóng).
+      if (e.code === 'DOI_QUA_TAT') { cuaKhoQua.layMoi(); if (conMo.current) { kho.taiLai(); datHop(null); } bao(loiDoi(e)); return; }
       if (e.code === 'KHONG_BIET') { layMoiSauDoi(); if (conMo.current) kho.taiLai(); throw new Error(nd('dq.chuaRo')); } // có thể đã trừ: giữ hộp + mã, lấy số mới
       throw new Error(loiDoi(e));
     });

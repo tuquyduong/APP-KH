@@ -37,6 +37,10 @@ export const TAI_KHOAN = [
   cT('tk.tieuDe', 'Tài khoản: tên màn', 'Tài khoản'),
   cT('tk.uuDai', 'Tài khoản: dòng tới điểm, ví, voucher (mở tab Ưu đãi — KH-UUDAI-GON góp ý 11:21)', 'Điểm, ví và voucher'),
   cT('tk.uuDai.phu', 'Tài khoản: dòng điểm, ví, voucher — chữ phụ khi chưa có số', 'Xem và nạp ví ở tab Ưu đãi'),
+  // Dòng "Quà đã đổi ›" (KH-QUA-DA-DOI, chủ quán 12.12 22:53): xem lại phiếu quà lúc nào cũng được — hiện theo công tắc hien.dq, KHÔNG theo POS có quà hay không.
+  cT('tk.quaDaDoi', 'Tài khoản: dòng Quà đã đổi (mở màn Quà đã đổi)', 'Quà đã đổi'),
+  cT('tk.quaDaDoi.phu', 'Tài khoản: dòng phụ Quà đã đổi', 'Mã phiếu chờ nhận, voucher đã đổi'),
+  { khoa: 'hien.tk.quaDaDoi', man: 'Tài khoản', ten: 'Hiện khối: dòng Quà đã đổi (còn theo công tắc Đổi điểm lấy quà hien.dq)', loai: 'battat', macDinh: true },
   cT('tk.sua', 'Tài khoản: chữ cạnh thẻ tên (mở Thông tin cá nhân)', 'Sửa ›'),
   cT('tk.vi', 'Tài khoản: nhãn ô Ví', 'Ví'),
   cT('tk.diem', 'Tài khoản: nhãn ô Điểm', 'Điểm'),

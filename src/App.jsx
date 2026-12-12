@@ -292,7 +292,8 @@ export default function App() {
   }, [trang, dangNhap, tn.bai, tn.hien]);
 
   // Đổi quà (KH-DOI-1, câu 1a): công tắc `hien.dq` tắt (mặc định tới khi POS gộp DOI-DIEM-1) mà mở thẳng màn đổi quà → về Ưu đãi; màn không vẽ → không gọi POS.
-  // KH-DQ-LOI: mở thẳng Kho quà mà POS không có quà đang bật (GET /qua data[] rỗng) → cũng về Ưu đãi. Quà đã đổi / Phiếu quà giữ (khách xem phiếu cũ).
+  // KH-DQ-LOI: mở thẳng Kho quà mà POS không có quà đang bật (GET /qua data[] rỗng) → cũng về Ưu đãi. Quà đã đổi / Phiếu quà giữ (khách xem phiếu cũ — lối vào ở Tài khoản,
+  // KH-QUA-DA-DOI; lùi khi mở thẳng về /taikhoan: `cha` ở duongDan.js).
   const coDoiQua = ndHien('hien.dq');
   const khongQua = dungCoQuaDoi(dangNhap && coDoiQua && trang === 'doiqua') === false;
   useLayoutEffect(() => {
@@ -468,7 +469,7 @@ export default function App() {
         {trang === 'thequa' && <TheQua dangNhap={dangNhap} lui={luiVe} mua={(g) => di(taoDuongDan('thanhtoanqua', { menh: g.ma }))} veVi={() => thay(taoDuongDan(dangNhap ? 'vi' : 'uudai'))} />}
         {dangNhap && trang === 'thanhtoanqua' && <ThanhToan key={`qua|${r.tham.menh}`} qua={dongQuaTuDuongDan(r.tham)} daTra={daTra} ds={ds} lui={luiVe} xong={xongDatDon} moLichSu={() => di(taoDuongDan('donhang'))} moDon={(ma) => di(taoDuongDan('theodoi', { ma }))} veQua={() => thay(taoDuongDan('thequa'))} danhDauMon={datMonLoi} sauHuy={daHuy} />}
         {trang === 'nhanqua' && <NhanQua dangNhap={dangNhap} maSan={maQua} lui={luiVe} moDangNhap={(ma) => { datMaQua(ma.trim()); moDangNhap('/nhanqua'); }} khiXong={() => datMaQua('')} moVi={moVi} veTrangChu={() => thay(taoDuongDan('trangchu'))} />}
-        {dangNhap && coDoiQua && trang === 'doiqua' && <DoiQua lui={luiVe} moQuaToi={() => di(taoDuongDan('quatoi'))} moQR={moQR} />}
+        {dangNhap && coDoiQua && trang === 'doiqua' && <DoiQua lui={luiVe} moQuaToi={() => di(taoDuongDan('quatoi'))} bao={datThongBao} moQR={moQR} />}
         {dangNhap && coDoiQua && trang === 'quatoi' && <QuaCuaToi lui={luiVe} moPhieu={(ma) => di(taoDuongDan('phieuqua', { ma }))} />}
         {dangNhap && coDoiQua && trang === 'phieuqua' && <PhieuQua key={r.tham.ma} ma={r.tham.ma} lui={luiVe} />}
         {dangNhap && trang === 'napvi' && <ThanhToan key={`nap|${r.tham.goi}`} nap={dongNapTuDuongDan(r.tham)} daTra={daTra} ds={ds} lui={luiVe} xong={xongDatDon} moLichSu={() => di(taoDuongDan('donhang'))} moDon={(ma) => di(taoDuongDan('theodoi', { ma }))} veVi={() => thay(taoDuongDan('vi'))} danhDauMon={datMonLoi} sauHuy={daHuy} />}
@@ -479,7 +480,7 @@ export default function App() {
         {taiTab('uudai') && <UuDai dangNhap={dangNhap} menu={menu.dl ? menu.dl.data : []} chonMon={chonMon} moTaiKhoan={() => chonTab('taikhoan')} moHang={moHang} maSan={maCho} khiNhanXong={() => datMaCho('')} moQR={moQR} moGioVang={moGioVang} moDangNhap={() => moDangNhap('/uudai')} moHoSo={() => di(taoDuongDan('thongtin'))} moVi={moVi} moNap={moNapVi} moDoiQua={moDoiQua} dungVoucher={dungVoucher} maNoiBat={maNoiBat} dungMaSanSale={dungMaSanSale} />}
         {trang === 'hang' && <HangThanhVien daBiet={daBiet} hId={r.tham.h} doiHang={(h) => thay(taoDuongDan('hang', { h }))} lui={luiVe} mua={muaThe} />}
         {!dangNhap && taiTab('taikhoan') && <TaiKhoanVangLai moDangNhap={() => moDangNhap('/taikhoan')} moVe={() => di(taoDuongDan('vetqd'))} moHoTro={() => di(taoDuongDan('hotro'))} moTrang={(t) => di(taoDuongDan(t))} />}
-        {dangNhap && taiTab('taikhoan') && <TaiKhoan moHang={moHang} luu={tn.luu} klLuu={klLuu} moTracNghiem={moTracNghiem} moQR={moQR} moDon={() => di(taoDuongDan('donhang'))} moHoSo={() => di(taoDuongDan('thongtin'))} moHoTro={() => di(taoDuongDan('hotro'))} moUuDai={moUuDai} moVi={moVi} moMatKhau={() => di(taoDuongDan('matkhau'))} moMoiBan={gioiThieu ? () => di(taoDuongDan('moibanbe')) : null} moVe={() => di(taoDuongDan('vetqd'))} moTrang={(t) => di(taoDuongDan(t))} moXoaTK={() => di(taoDuongDan('xoatk'))} dangXuat={dangXuat} />}
+        {dangNhap && taiTab('taikhoan') && <TaiKhoan moHang={moHang} luu={tn.luu} klLuu={klLuu} moTracNghiem={moTracNghiem} moQR={moQR} moDon={() => di(taoDuongDan('donhang'))} moHoSo={() => di(taoDuongDan('thongtin'))} moHoTro={() => di(taoDuongDan('hotro'))} moUuDai={moUuDai} moVi={moVi} moMatKhau={() => di(taoDuongDan('matkhau'))} moMoiBan={gioiThieu ? () => di(taoDuongDan('moibanbe')) : null} moVe={() => di(taoDuongDan('vetqd'))} moTrang={(t) => di(taoDuongDan(t))} moXoaTK={() => di(taoDuongDan('xoatk'))} moQuaDaDoi={() => di(taoDuongDan('quatoi'))} dangXuat={dangXuat} />}
         {dangNhap && trang === 'moibanbe' && gioiThieu && <MoiBanBe gt={gioiThieu} lui={luiVe} />}
         {dangNhap && trang === 'tracnghiem' && <TracNghiem tn={tn} lui={luiVe} vaoLam={() => di(taoDuongDan('tracnghiemlam'))} moKetQua={() => { tn.xemBanLuu(); di(taoDuongDan('tracnghiemketqua')); }} />}
         {dangNhap && trang === 'tracnghiemlam' && <TracNghiemLam tn={tn} thoat={() => { tn.bo(); thay(taoDuongDan('tracnghiem')); }} xemKetQua={() => thay(taoDuongDan('tracnghiemketqua'))} />}

@@ -94,7 +94,7 @@ async function bo(contents) {
   }
 
   const ud = boCT(docTho('src/pages/UuDai.jsx')), app = boCT(docTho('src/App.jsx')), dl = boCT(docTho('src/duLieuKhach.js')), css = docTho('src/giaoDien/uu_dai_gon.css').replace(/\/\*[\s\S]*?\*\//g, '');
-  k('C1 công tắc tắt → KHÔNG gọi /qua: dungCoQuaDoi chỉ napNeuCu khi `bat`; Ưu đãi truyền hien.dq (và hien.ud.dai)', /export function dungCoQuaDoi\(bat\)[\s\S]*?useEffect\(\(\) => \{ if \(bat\) cuaKhoQua\.napNeuCu\(\); \}, \[bat\]\)/.test(dl)
+  k('C1 công tắc tắt → KHÔNG gọi /qua: dungCoQuaDoi chỉ napNeuCu khi `bat`; Ưu đãi truyền hien.dq (và hien.ud.dai)', /export function dungCoQuaDoi\(bat\)[\s\S]*?useEffect\(\(\) => \{\s*if \(!bat\) return undefined;\s*cuaKhoQua\.napNeuCu\(\);[\s\S]*?\}, \[bat\]\)/.test(dl)
     && /const batDq = ndHien\('hien\.dq'\) && ndHien\('hien\.ud\.dai'\);/.test(ud) && /dungCoQuaDoi\(batDq\) === true && batDq/.test(ud));
   k('C1 cuaKhoQua KHÔNG ở CUA_KHACH (làm mới ngầm 5 phút sẽ gọi /qua cả khi tắt) nhưng xoá khi đăng xuất / đổi khách', /export const CUA_KHACH = \[cuaToi, cuaDiem, cuaVoucher, cuaDon\];/.test(dl) && /xoaKhoKhach = \(\) => \[\.\.\.CUA_KHACH, cuaQuaDaDoi, cuaKhoQua\]/.test(dl));
   k('C2 mở thẳng /uudai/doi-qua khi POS không quà (dungCoQuaDoi === false) → về /uudai; Quà đã đổi / Phiếu quà giữ', /const khongQua = dungCoQuaDoi\(dangNhap && coDoiQua && trang === 'doiqua'\) === false;/.test(app)
@@ -210,8 +210,8 @@ async function trinhDuyet(pw) {
   });
   await may('D9 POS vừa tắt Đổi quà lúc khách đang ở Kho quà', { qua: 'tatKhiDoi', duong: '/uudai/doi-qua' }, async (t) => {
     await t.locator('.dq-the .dq-doi', { hasText: 'Đổi ngay' }).first().click(); await t.locator('.dq-hop .checkout-btn').click(); await t.waitForTimeout(800);
-    const loi = await t.locator('.dq-hop [role=alert]').innerText().catch(() => '');
-    k('D9 POST đổi → 403 DOI_QUA_TAT (POS không gửi lời) → hộp báo "Quán đang tạm dừng đổi quà."', /Quán đang tạm dừng đổi quà\./.test(loi), loi);
+    const loi = await t.locator('.toast.show').innerText().catch(() => ''); // KH-QUA-DA-DOI: hộp đóng, báo bằng dải báo của App (kho quà làm mới → về Ưu đãi)
+    k('D9 POST đổi → 403 DOI_QUA_TAT (POS không gửi lời) → báo "Quán đang tạm dừng đổi quà."', /Quán đang tạm dừng đổi quà\./.test(loi), loi);
   });
   await trinh.close();
 }
