@@ -4,6 +4,13 @@
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
 ## 12.12.2026
+- **16:37 — CHỐT khối Giờ vàng (KH-GV-ANH-MON; thay phần ảnh của 15:53 / 14:51 / 14:33 / 14:11 / 12:39): ảnh Canva MỜ + đồng hồ vàng E3 góc phải trên** (mẫu canva/mock4.html khối E3).
+  Ảnh 4 món ghép sẵn nền trắng (`/anh/gio_vang_mac_dinh.png`) hiện mờ sát góc phải dưới (opacity .45, blur .6px, saturate .85, multiply hoà nền hồng, mép trái tan mềm 0 → 30%);
+  đồng hồ vàng (`/anh/dong_ho_gv.svg`) 34 × 34 góc phải trên, không mờ. /admin bỏ / sửa được TỪNG hình: `ud.gv.anh` (App lấy ảnh đầu; xoá hết = không vẽ, không rơi về ảnh POS) +
+  `hien.ud.gv.anh`; `ud.gv.dongho` + công tắc riêng `hien.ud.gv.dongho`. Gỡ ghép ảnh món POS (luật nhóm trà / topping / tàu phớ, lớp ảnh tròn). 16:07: chê bố cục nhiều ảnh tròn
+  (cả PA-A "hàng cung thưa" lẫn PA-B "một món chính") → ảnh ghép sẵn bằng Canva.
+- **15:53 chủ quán chọn 4 món minh hoạ khối Giờ vàng: Trà Minh Mục, Đào giao, Cà phê muối, Tàu hũ bát bảo** (lấy ảnh món POS; sửa ở /admin ud.gv.mon) — cách làm thay bằng dòng 16:37
+  (4 món này nằm trong ảnh ghép sẵn; không còn `ud.gv.mon`).
 - **14:51 — Góp ý lớp ảnh khối Giờ vàng (KH-UUDAI-GON; mới nhất — thắng phần ảnh của dòng 14:33 / 14:11 / 12:39; mọi phần khác chủ quán đã duyệt, gộp sau khi kiểm):**
   1. Ảnh đang "cụt" ở góc phải → lớp ảnh TRÀN từ khoảng GIỮA khối (≈ 40–45% bề ngang từ trái, dưới chữ khung giờ) sang hết mép phải, cao hết khối, được tràn ra mép trên / dưới
      (khối giữ bo góc). Cụm 3 món LỚN hơn hẳn (món to ≈ 1,1–1,3 × cao khối, bị khối cắt bớt mép như ảnh tràn viền), chồng lệch, mép tròn tan mềm, không thấy cạnh vuông. Chữ + nút
