@@ -7,3 +7,5 @@
 ## Soát độc lập (agent, 12.12) — code ĐẠT 3/3; hồ sơ thiếu: Phạm vi mỗi tệp một dòng, trang_thai.md → đã sửa. Ghi chú: chỉ dòng voucher đổi màu (giam_ship đã có; the vẽ y như cũ).
 ## Thử tay
 1. Mở một đơn đã dùng voucher ở Tài khoản › Đơn hàng → dòng "Voucher <MÃ>" màu giảm như dòng mã giảm.
+- Cổng chạy lại sau sửa Phạm vi: ĐẠT (HEAD 38871fe).
+HEAD ĐÃ KIỂM: 38871fe
