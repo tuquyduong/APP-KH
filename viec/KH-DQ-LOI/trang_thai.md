@@ -33,3 +33,8 @@ Bản gốc của bài trên code nhánh: KHUI3d 172/6 (B4: Ưu đãi gọi thê
 - `DOI_QUA_TAT` là mã HẸN (thư POS 12.12, chưa vào thiet_ke/HOP_DONG_API_KH.md): App chỉ thêm chữ dự phòng khi POS không gửi lời; POS chốt tên khác → đổi một chỗ (LOI_APP + mục danh mục).
   Khi POS tắt, GET /qua `data: []` → App tự ẩn lối vào, không đọc trường mới (đúng thư điều phối gửi POS).
 - Tắt `hien.ud.dai` (khu thẻ + 3 thanh) cũng ẩn lối Đổi quà (lối nằm trên thanh Điểm) và không gọi /qua.
+
+## Cổng
+- Cổng lần cuối: clone mới /tmp/cong_dq (npm ci thật), base 8b74a0f, trên 048d260: `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 8b74a0f HEAD viec/KH-DQ-LOI` → ✓ CỔNG CHẠY ĐẠT
+  (KHUUDAIGON / KHUI3d miễn A11 — bài thử cũ sửa; KHDQLOI / KHDOI1 / KHDOI2 đỏ hợp lệ trên gốc, SỐ CA khớp). `cong.js tinh` → chỉ thiếu dòng HEAD ĐÃ KIỂM (A19) — ghi ở dưới.
+HEAD ĐÃ KIỂM: 048d260
