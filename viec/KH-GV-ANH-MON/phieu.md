@@ -22,7 +22,11 @@ Khối Giờ vàng hồng ở tab Ưu đãi có HAI hình riêng, đặt thẳng
 - C1 Mọi thứ mới có khoá + `data-nd`, sửa được ở /admin: `ud.gv.anh` (đổi tên + macDinh 1 ảnh), `ud.gv.dongho` (mới), `hien.ud.gv.dongho` (mới), `hien.ud.gv.anh` (đổi tên);
   kiemDanhMuc sạch; K9 / K10 xanh. Hai hình có trong bản dựng (dist/anh/).
 - C2 Mục mới tới được ở /admin: Đi tới màn Ưu đãi → Chữ của màn này / Tìm chữ; Chế độ sửa có bút ✎ `ud.gv.anh` và `ud.gv.dongho` trên khối Giờ vàng, KHÔNG chồng nhau
-  (CheDoSua: bút sau sát bút trước thì xuống dưới), chạm → đúng bảng sửa.
+  (CheDoSua: CHỈ bút của lớp nền `data-nd-nen` sát nhau mới dời xuống), chạm → đúng bảng sửa. Soát vòng 1: số bút + toạ độ bút mọi chỗ khác (Trang chủ 390, Ưu đãi 390 / 1280,
+  Menu 1280) KHÔNG đổi so với cách đặt của gốc 09a3fc5.
+- C3 (soát vòng 1) Tải ảnh lên /admin: `ud.gv.anh` tiLe "tự do" — ảnh ghép 4:3 giữ 4:3 (không cắt vuông); trình duyệt không xuất WebP (Safari): ảnh có vùng trong suốt → PNG giữ
+  trong suốt (không JPEG ô đen), ảnh kín → JPEG (nenAnh, CheDoSuaBang.jsx); thử qua đường tải ảnh thật.
+- E1 (soát vòng 1) Dọn phần chết của luật 14:51: `ganAnhMonMau` / `ANH_MON_MAU` / ảnh `anh_mau/mon-*.jpg` (pos_gia.js), tuỳ chọn `anhMau` / `anhMon` của thu_KHUUDAIGON, ca F1 phần ảnh món.
 - D1 Ảnh chụp /home/claude/demo_uudai/anh_gv_mon/ + so_anh/ (360 / 390 / 430 / 820 / 1280).
 
 ## Phạm vi
@@ -33,15 +37,22 @@ Khối Giờ vàng hồng ở tab Ưu đãi có HAI hình riêng, đặt thẳng
 - src/pages/UuDai.jsx
 - src/giaoDien/uu_dai_gon.css
 - src/components/CheDoSua.jsx
+- src/components/CheDoSuaBang.jsx
 - src/noiDung/nd/taiKhoan.js
 - cong_cu/thu_KHGVANHMON.js
 - cong_cu/thu_KHUUDAIGON.js
 - cong_cu/no_chu_cung.txt
 - thiet_ke/QUYET_DINH_APPKH.md
+- viec/KH-THU-TONG-1/pos_gia.js
+- viec/KH-THU-TONG-1/anh_mau/mon-tra-chen.jpg
+- viec/KH-THU-TONG-1/anh_mau/mon-tra-am.jpg
+- viec/KH-THU-TONG-1/anh_mau/mon-tra-khay.jpg
+- viec/KH-THU-TONG-1/anh_mau/mon-tau-hu.jpg
+- viec/KH-THU-TONG-1/anh_mau/mon-topping-tao-do.jpg
 
 ## Bài thử cũ đổi theo luật mới
 - thu_KHUUDAIGON: ca C3 lớp ảnh (14:51 — ảnh món tự lấy nhóm trà / topping / tàu phớ, cụm ảnh tròn, CSS .gv-mh, tên `ud.gv.anh` "1/2/3 … tự lấy …", ca Chromium luật nhóm) và
-  C4 (BannerGioVang không còn nhận `menu`) đổi theo luật 16:37. Đỏ trên gốc → ghi SỐ CA ở bang_chung_do.txt (không ghi mục "Bài thử cũ sửa" vì CỐ Ý đổi luật).
+  C4 (BannerGioVang không còn nhận `menu`), F1 (ảnh món mẫu đã gỡ) đổi theo luật 16:37. Đỏ trên gốc → ghi SỐ CA ở bang_chung_do.txt (không ghi mục "Bài thử cũ sửa" vì CỐ Ý đổi luật).
 
 ## Ngân sách
 ~40 dòng code (bớt nhiều hơn thêm) + ~220 dòng thử.
