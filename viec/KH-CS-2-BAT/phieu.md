@@ -12,6 +12,9 @@ src/chinhSach.js
 cong_cu/thu_KHCS2BAT.js
 cong_cu/thu_KHDONGY2.js
 cong_cu/thu_KHUI3b.js
+cong_cu/thu_KHTHONGBAO.js
+cong_cu/thu_KHND3c.js
+cong_cu/thu_KHSUA2.js
 
 ## Nghiệm thu
 - A1 PHIEN_BAN_CHINH_SACH = 2.
@@ -22,6 +25,9 @@ cong_cu/thu_KHUI3b.js
 
 ## Bài thử cũ sửa
 - cong_cu/thu_KHDONGY2.js — ca trình duyệt ghi cứng số bản 1 (B1, B5, B8, B11, B12) → theo PHIEN_BAN_CHINH_SACH (PB); POS giả đòi bản cao hơn = PB + 1. Chỉ đổi ca Chromium; bản gốc chạy KHONG_TRINH_DUYET=1 xanh.
+- cong_cu/thu_KHTHONGBAO.js — B10 đặt khách đồng ý bản đang dùng (PB) thay cho số 1 ghi cứng. Chỉ đổi ca Chromium.
+- cong_cu/thu_KHND3c.js — E1 Hồ sơ có thêm thẻ Thông tin thêm khi bản ≥ 2; nhãn ô đồng ý theo BAT_DIEU_KIEN. Chỉ đổi ca Chromium.
+- cong_cu/thu_KHSUA2.js — B19 số thẻ Hồ sơ 5 khi bản ≥ 2 (thẻ Thông tin thêm). Chỉ đổi ca Chromium.
 - cong_cu/thu_KHUI3b.js — B1 đếm nút xưng hô ở THẺ ĐẦU (thẻ Giới tính bật cùng Chính sách bản 3 cũng dùng .pf-chips). Chỉ đổi ca Chromium.
 
 ## Câu hỏi
