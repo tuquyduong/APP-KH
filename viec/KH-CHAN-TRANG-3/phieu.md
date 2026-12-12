@@ -21,7 +21,7 @@
 Chân trang web ở cuối Trang chủ (KH-PHAP-LY-1, KH-CHAN-TRANG-2) gọn như mẫu B chủ quán chọn: hàng trên một dòng (logo 30 px, TỨ QUÝ ĐƯỜNG + khẩu hiệu, nút nhỏ);
 khối Hộ kinh doanh ghi theo Giấy chứng nhận (Địa chỉ · Đăng ký kinh doanh số … cấp ngày … tại … · Chủ hộ), không tiêu đề; Liên hệ · Chính sách · Hỗ trợ khách hàng
 thành 3 nút tròn một hàng, chạm mở nội dung nguyên chiều ngang bên dưới, mỗi lúc một nhóm; Liên hệ chỉ biểu tượng + giá trị; hàng dưới chỉ "© 2026 <tên hộ>".
-Mọi cỡ < 1024 px. ≥ 1024 px giữ 4 cột, khối Hộ kinh doanh dùng cùng cách ghi mới.
+Theo đổi phạm vi 08:41: kiểu B này chỉ ở màn rộng ≥ 1024 px (thay 4 cột); < 1024 px Trang chủ chỉ một dòng gọn (xem mục "Đổi phạm vi 08:41").
 
 ## Nghiệm thu
 - A — Hộ kinh doanh: POS đủ → tên (đậm), "Địa chỉ: …", "Đăng ký kinh doanh số: <so> · cấp ngày <ngay> tại <noi>", "Chủ hộ: <nguoi>"; nhãn vàng đậm; MST chỉ khi khác số ĐKKD
@@ -29,7 +29,7 @@ Mọi cỡ < 1024 px. ≥ 1024 px giữ 4 cột, khối Hộ kinh doanh dùng c�
 - B — 3 nút tròn một hàng (chữ thường, ▾); chạm mở nội dung xuống nguyên chiều ngang dưới hàng nút; một nhóm mở một lúc; aria-expanded đúng; nút đang mở nền sáng hơn.
 - C — Liên hệ: điện thoại / email / Zalo = biểu tượng (i-phone / i-mail / i-chat) + giá trị; giờ mở cửa + "Chỉ đường ›" giữ.
 - D — Hàng trên một dòng (logo 30 px); hàng dưới chỉ "© 2026 …" (bỏ lặp ĐKHKD / MST); nhãn Bộ Công Thương giữ.
-- E — 360 / 390 / 430 / 820 / 1280 không tràn ngang; ≥ 1024 px 4 cột; trang "Về Tứ Quý Đường" không đổi.
+- E — 360 / 390 / 430 / 820 / 1024 / 1280 không tràn ngang; ≥ 1024 px kiểu B (A–D), < 1024 px một dòng gọn "© 2026 … · Thông tin quán ›"; trang "Về Tứ Quý Đường" không đổi.
 - F — mọi chữ mới có khoá + `data-nd`, sửa được ở /admin (mục mới tới được ở /admin: Đi tới màn Trang chủ → Chữ của màn này / Tìm chữ); giá trị POS gắn `data-nd-khoa` (ct.pos); K9, K10 xanh.
 - G — Quyết định 08:30 ghi vào `thiet_ke/QUYET_DINH_APPKH.md` mục 12.12.2026; mốc thiết kế `thiet-ke/truoc-chan-trang-3-12122026` ghi ở `thiet_ke/PHIEN_BAN_THIET_KE.md`.
 
@@ -60,6 +60,11 @@ Mọi cỡ < 1024 px. ≥ 1024 px giữ 4 cột, khối Hộ kinh doanh dùng c�
 - thiet_ke/QUYET_DINH_APPKH.md
 - thiet_ke/PHIEN_BAN_THIET_KE.md
 - thiet_ke/anh/thiet-ke-truoc-chan-trang-3-12122026/**
+
+## Bài thử cũ sửa
+- cong_cu/thu_KHPHIENTAB.js — 09:20 (Tài khoản rút gọn cho vãng lai): ca Chromium C1 / C1b / C6a chờ /taikhoan màn rút gọn thay /trangchu, /dangnhap; C2 bấm thẻ mời trước khi đăng nhập; phần thuần không đổi
+- cong_cu/thu_KHGT1.js — 09:20: ca Chromium dang-xuat-roi-dang-ky-390 bấm thẻ mời của Tài khoản rút gọn trước khi chờ form Đăng nhập; phần thuần không đổi
+- cong_cu/thu_KHTHONGBAO.js — 09:20: ca Chromium B9 ([390], [1440]) bấm thẻ mời trước khi chờ ô mật khẩu; phần thuần không đổi
 
 ## Ngân sách
 ~70 dòng code + ~40 dòng CSS + ~200 dòng thử.
