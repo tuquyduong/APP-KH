@@ -118,8 +118,8 @@ const VANG = { id: 2, ten: 'Vàng' }, BAC = { id: 1, ten: 'Bạc' };
   k('C1 khối hàng cỡ có công tắc hien.mon.co (battat, mặc định bật)', DM['hien.mon.co'] && DM['hien.mon.co'].loai === 'battat' && DM['hien.mon.co'].macDinh === true);
   k('C1 phần POS là mục KHOÁ có chỉ đường: mon.co "POS › Cài đặt › Cỡ ly", mon.dot "POS › Quản lý › Khuyến mãi › Đợt giảm giá"',
     DM['mon.co'] && DM['mon.co'].khoaBoi === 'pos' && DM['mon.co'].chiDuong === 'POS › Cài đặt › Cỡ ly' && DM['mon.dot'] && DM['mon.dot'].khoaBoi === 'pos' && DM['mon.dot'].chiDuong === 'POS › Quản lý › Khuyến mãi › Đợt giảm giá');
-  k('C1 home.deal.so (thứ tự tab Ưu đãi) chỉ đường theo luật 22:10: khoá POS › Đợt giảm giá + Giờ vàng, không còn "giá hạng thấp nhất"', DM['home.deal.so'] && DM['home.deal.so'].khoaBoi === 'pos'
-    && /Đợt giảm giá/.test(DM['home.deal.so'].chiDuong) && /Giờ vàng/.test(DM['home.deal.so'].chiDuong) && !/hạng giá thấp nhất/.test(DM['home.deal.so'].chiDuong + DM['home.deal.so'].ten), J(DM['home.deal.so']));
+  // KH-UUDAI-GON PA-A (chủ quán 12.12): Trang chủ bỏ tab "Ưu đãi nhiều nhất" → mục khoá home.deal.so (thứ tự tab đó) bỏ cùng; luật 22:10 còn ở nhóm Menu / phần gợi ý (home.uuDai.so).
+  k('C1 home.deal.so (thứ tự tab Ưu đãi nhiều nhất ở Trang chủ) đã bỏ cùng tab (KH-UUDAI-GON); home.uuDai.so còn, nói luật 22:10', !DM['home.deal.so'] && DM['home.uuDai.so'] && /đợt giảm \/ Giờ vàng/.test(DM['home.uuDai.so'].ten), J(DM['home.uuDai.so']));
   k('C1 mục mới tới được ở /admin › Chữ của màn này (Trang món / Giỏ / Thanh toán / Trang chủ)', [['mon', 'mon.co.t'], ['mon', 'mon.co'], ['mon', 'mon.dot'], ['mon', 'mon.dot.nhan'], ['giohang', 'gio.co.lai'], ['giohang', 'giam.dot'], ['thanhtoan', 'tt.coHet'], ['trangchu', 'mon.dot']]
     .every(([t, x]) => DM[x] && MN.nhomCuaTrang(t).includes(DM[x].man)));
   k('C1 kiemDanhMuc sạch', J(thu(() => ND.kiemDanhMuc(IDX.DANH_MUC))) === '[]', J(thu(() => ND.kiemDanhMuc(IDX.DANH_MUC))).slice(0, 200));
@@ -199,25 +199,25 @@ async function trinhDuyet(pw) {
       const nut = await t.locator('#detail .detail-addcart').textContent();
       k(`B5 [${rong}] vãng lai + đợt + cỡ Lớn: ô chỉ "Lớn-20%" (không giá gốc cỡ), chọn Lớn → nút không số, không hàng giá`, oL === 'Lớn-20%' && !/\d/.test(nut)
         && (await t.locator('#detail .detail-price-row, #detail .ladd').count()) === 0, J([oL, nut]));
-      await t.goto(URL0 + '/trangchu'); await t.locator('#home .hseg button').first().waitFor(); await t.waitForTimeout(300);
-      await t.locator('#home .hseg button', { hasText: 'Ưu đãi nhiều nhất' }).first().click(); await t.waitForTimeout(250);
-      const ds = await t.locator('#home .hseg + .grid2 .prod-name').allInnerTexts();
-      k(`M2 [${rong}] Trang chủ (vãng lai): tab Ưu đãi nhiều nhất = món có đợt, % lớn trước: Nước ép 25 · Trà Lục Bảo 20 · Tàu hũ 15`, J(ds) === J(['Nước ép Cần tây Táo xanh', 'Trà Lục Bảo', 'Tàu hũ Gừng']), J(ds));
-      await t.locator('#home .hseg').scrollIntoViewIfNeeded(); await anh(t, `trang_chu_uu_dai_${rong}.png`);
+      // KH-UUDAI-GON PA-A: Trang chủ bỏ tab "Ưu đãi nhiều nhất" — cùng hàm uuDaiNhieuNhat vẽ món ở lưới "Ưu đãi mới" của tab Ưu đãi (thẻ món, không thẻ chương trình / mã)
+      await t.goto(URL0 + '/uudai'); await t.locator('#rewards .ud-luoi > .prod-card:not(.ud-o)').first().waitFor(); await t.waitForTimeout(300);
+      const ds = await t.locator('#rewards .ud-luoi > .prod-card:not(.ud-o) .prod-name').allInnerTexts();
+      k(`M2 [${rong}] Ưu đãi mới (vãng lai): món có đợt, % lớn trước: Nước ép 25 · Trà Lục Bảo 20 · Tàu hũ 15`, J(ds) === J(['Nước ép Cần tây Táo xanh', 'Trà Lục Bảo', 'Tàu hũ Gừng']), J(ds));
+      await anh(t, `uu_dai_moi_${rong}.png`);
     });
   }
   await may('Ưu đãi theo hạng Vàng', { dangNhap: true, hang: HANG_VANG }, async (t) => {
-    await t.goto(URL0 + '/trangchu'); await t.locator('#home .hseg button').first().waitFor(); await t.waitForTimeout(1200);
-    await t.locator('#home .hseg button', { hasText: 'Ưu đãi nhiều nhất' }).first().click(); await t.waitForTimeout(250);
-    const ds = await t.locator('#home .hseg + .grid2 .prod-name').allInnerTexts();
-    k('M2 Trang chủ (khách hạng Vàng): xếp theo % của hạng: Trà Lục Bảo 28 · Nước ép 25 · Tàu hũ 15', J(ds) === J(['Trà Lục Bảo', 'Nước ép Cần tây Táo xanh', 'Tàu hũ Gừng']), J(ds));
-    const tag = await t.locator('#home .hseg + .grid2 .prod-card').first().locator('.prod-tag').textContent();
+    await t.goto(URL0 + '/uudai'); await t.locator('#rewards .ud-luoi > .prod-card:not(.ud-o)').first().waitFor(); await t.waitForTimeout(1200);
+    const ds = await t.locator('#rewards .ud-luoi > .prod-card:not(.ud-o) .prod-name').allInnerTexts();
+    k('M2 Ưu đãi mới (khách hạng Vàng): xếp theo % của hạng: Trà Lục Bảo 28 · Nước ép 25 · Tàu hũ 15', J(ds) === J(['Trà Lục Bảo', 'Nước ép Cần tây Táo xanh', 'Tàu hũ Gừng']), J(ds));
+    const tag = await t.locator('#rewards .ud-luoi > .prod-card:not(.ud-o)').first().locator('.prod-tag').textContent();
     k('M2 nhãn −% của khách hạng Vàng trên Trà Lục Bảo = -28%', tag === '-28%', tag);
   });
   await may('POS cũ (không uu_dai)', { dotCo: false }, async (t) => {
-    await t.goto(URL0 + '/trangchu'); await t.locator('#home').waitFor(); await t.waitForTimeout(1200);
-    const tab = (await t.locator('#home .hseg button').allInnerTexts()).map((x) => x.trim());
-    k('M3 POS chưa có đợt / Giờ vàng (không món nào uu_dai) → KHÔNG tab Ưu đãi nhiều nhất (bỏ luật "giá hạng thấp hơn")', !tab.includes('Ưu đãi nhiều nhất'), J(tab));
+    // KH-UUDAI-GON (góp ý 14:11): LUÔN 2 tab — tab "Ưu đãi nhiều nhất" không món thì hiện câu nhẹ (ud.tab.nhieu.trong), không thẻ món
+    await t.goto(URL0 + '/uudai'); await t.locator('#rewards .ud-moi').waitFor(); await t.waitForTimeout(1200);
+    const mon = await t.locator('#rewards .ud-moi .prod-card').count();
+    k('M3 POS chưa có đợt / Giờ vàng (không món nào uu_dai) → tab Ưu đãi nhiều nhất KHÔNG có thẻ món, chỉ câu nhẹ (bỏ luật "giá hạng thấp hơn"; KH-UUDAI-GON: tab Trang chủ đã bỏ)', mon === 0 && (await t.locator('#rewards .ud-moi [data-nd="ud.tab.nhieu.trong"]').count()) === 1, mon);
     await t.goto(URL0 + '/menu'); await t.locator('#catalog .prod-card').first().waitFor(); await t.waitForTimeout(300);
     const d = await the(t);
     k('K5 POS cũ: thẻ món như trước (bậc giá hạng, không gạch, không nhãn −%)', Object.values(d).every((x) => !x.old && !x.tag) && d['Trà Lục Bảo'].lad, J(d['Trà Lục Bảo']));
@@ -323,10 +323,9 @@ async function trinhDuyet(pw) {
     await t.goto(URL0 + '/menu'); await t.locator('#catalog .prod-card').first().waitFor(); await t.waitForTimeout(800);
     const d = await the(t), tpn = d['Trà Phổ Nhĩ Táo Đỏ'] || {};
     k('G1 thẻ món đang Giờ vàng: giá + nhãn theo HẠNG khách (26.000đ, -33%) — không bỏ hạng như luật D5 cũ', /26\.000/.test(tpn.now) && /39\.000/.test(tpn.old) && tpn.tag === '-33%', J(tpn));
-    await t.goto(URL0 + '/trangchu'); await t.locator('#home .hseg button').first().waitFor(); await t.waitForTimeout(800);
-    await t.locator('#home .hseg button', { hasText: 'Ưu đãi nhiều nhất' }).first().click(); await t.waitForTimeout(250);
-    const ds = await t.locator('#home .hseg + .grid2 .prod-card').evaluateAll((es) => es.map((e) => [e.querySelector('.prod-name').textContent, (e.querySelector('.prod-tag') || {}).textContent]));
-    k('G1 tab Ưu đãi xếp theo CÙNG % in trên thẻ (hạng Vàng): Phổ Nhĩ -33% · Lục Bảo -28% · Nước ép -25% · Tàu hũ -15%', J(ds) === J([['Trà Phổ Nhĩ Táo Đỏ', '-33%'], ['Trà Lục Bảo', '-28%'], ['Nước ép Cần tây Táo xanh', '-25%'], ['Tàu hũ Gừng', '-15%']]), J(ds));
+    await t.goto(URL0 + '/uudai'); await t.locator('#rewards .ud-luoi > .prod-card:not(.ud-o)').first().waitFor(); await t.waitForTimeout(800);
+    const ds = await t.locator('#rewards .ud-luoi > .prod-card:not(.ud-o)').evaluateAll((es) => es.map((e) => [e.querySelector('.prod-name').textContent, (e.querySelector('.prod-tag') || {}).textContent]));
+    k('G1 lưới Ưu đãi mới xếp theo CÙNG % in trên thẻ (hạng Vàng): Phổ Nhĩ -33% · Lục Bảo -28% · Nước ép -25% · Tàu hũ -15%', J(ds) === J([['Trà Phổ Nhĩ Táo Đỏ', '-33%'], ['Trà Lục Bảo', '-28%'], ['Nước ép Cần tây Táo xanh', '-25%'], ['Tàu hũ Gừng', '-15%']]), J(ds));
     await t.goto(URL0 + '/mon/tra-pho-nhi-tao-do'); await t.locator('#detail .size-row').waitFor(); await t.waitForTimeout(300);
     const tag = await t.locator('#detail .detail-hero .tag').textContent();
     k('G2 Trang món Giờ vàng, giá hạng Vàng (33%) THẤP hơn Giờ vàng (30%): nhãn ảnh chỉ "-33%" — KHÔNG chữ "Giờ vàng" (33% là ưu đãi hạng; chat quyết 12.12)', tag === '-33%', tag);

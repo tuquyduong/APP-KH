@@ -127,7 +127,7 @@ async function trinhDuyet(pw) {
     await t.click('.screen.active .checkout-btn');
     k('L1 "Tiếp tục" khi chưa đăng nhập → /dangnhap?tiep=%2Fthanhtoan (mời đăng nhập đúng lúc)', await doi(t, async () => (await url(t)) === '/dangnhap?tiep=%2Fthanhtoan'));
     await t.goto(URL0 + '/uudai');
-    k('L1 Ưu đãi mở cho vãng lai (thẻ hạng + mời đăng nhập xem điểm)', await doi(t, async () => (await url(t)) === '/uudai' && /Bạc/.test(await chu(t))));
+    k('L1 Ưu đãi mở cho vãng lai (mời đăng nhập xem điểm + lưới Ưu đãi mới — KH-UUDAI-GON: thẻ hạng ở Tài khoản)', await doi(t, async () => (await url(t)) === '/uudai' && /Đăng nhập để xem điểm, ví và voucher/.test(await chu(t))));
     await t.goto(URL0 + '/taikhoan');
     k('L1 /taikhoan khi chưa đăng nhập → màn Tài khoản rút gọn (thẻ mời Đăng nhập / Đăng ký + nhóm Hỗ trợ · Chính sách — KH-CHAN-TRANG-3)', await doi(t, async () => (await url(t)) === '/taikhoan' && (await t.locator('#account .the-moi').count()) === 1 && (await t.locator('#account .tk-gon').count()) === 2));
     await t.goto(URL0 + '/taikhoan/donhang');

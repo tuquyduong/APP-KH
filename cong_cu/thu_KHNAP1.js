@@ -272,36 +272,38 @@ async function trinhDuyet(pw) {
   const them = (ten, S0, f) => CA.push(() => may(ten, S0, f));
 
   them('B1 Ưu đãi — không gói', { goiNap: [] }, async (t, S) => {
-    await mo(t, '/uudai'); await doiChu(t, '#rewards .wallet-row', /180\.600đ/);
+    // KH-UUDAI-GON (chủ quán 12.12): đầu Ưu đãi = thẻ hội viên + 3 thanh dẹt (Điểm · Voucher · Số dư ví); nút nạp là "+" tròn GỌN TRONG thanh ví (.ud-nap, chữ đọc "+ Nạp tiền")
+    await mo(t, '/uudai'); await doiChu(t, '#rewards .ud-thanh-cot', /180\.600đ/);
     await t.waitForTimeout(300);
-    k('B1 /goi-nap rỗng → KHÔNG nút "+ Nạp tiền" ở Ưu đãi (N4 a)', !(await co(t, '#rewards .vt-nap')) && !/Nạp tiền/.test(await chu(t, '#rewards .wallet-row')));
-    const h = await t.evaluate(() => [...document.querySelectorAll('#rewards .wallet-box')].map((e) => Math.round(e.getBoundingClientRect().height)));
-    k('B1 hai ô Điểm / Số dư ví cao bằng nhau', h.length === 2 && Math.abs(h[0] - h[1]) <= 1, JSON.stringify(h));
+    k('B1 /goi-nap rỗng → KHÔNG nút nạp ở Ưu đãi (N4 a)', !(await co(t, '#rewards .ud-nap, #rewards .vt-nap')) && !/Nạp tiền/.test(await chu(t, '#rewards .ud-thanh-cot')));
+    const h = await t.evaluate(() => [...document.querySelectorAll('#rewards .ud-thanh')].map((e) => Math.round(e.getBoundingClientRect().height)));
+    k('B1 ba thanh Điểm / Voucher / Số dư ví cao bằng nhau', h.length === 3 && Math.max(...h) - Math.min(...h) <= 1, JSON.stringify(h));
     const goiNapToken = S.goi.filter((x) => x.duong === '/goi-nap');
     k('A1 GET /goi-nap đã gọi và KHÔNG kèm Authorization', goiNapToken.length > 0 && goiNapToken.every((x) => !x.auth), JSON.stringify(goiNapToken));
-    await t.locator('#rewards .wallet-box').nth(1).click();
-    k('B1 bấm ô "Số dư ví" → /uudai/vi', await doiUrl(t, /^\/uudai\/vi$/), duongDan(t));
+    await t.locator('#rewards .ud-thanh.o-vi').click();
+    k('B1 bấm thanh "Số dư ví" → /uudai/vi', await doiUrl(t, /^\/uudai\/vi$/), duongDan(t));
     await doiChu(t, '#wallet', /Lịch sử ví/);
     k('B2 /goi-nap rỗng → màn Ví KHÔNG có nút "Nạp tiền", vẫn số dư + lịch sử', !(await co(t, '#wallet .vt-hero-nut')) && /180\.600đ/.test(await chu(t, '#wallet .vt-hero')) && (await t.locator('#wallet .tx-item').count()) === 5);
-    await t.goBack(); await doiChu(t, '#rewards .wallet-row', /180\.600đ/);
-    await t.locator('#rewards .wallet-box').nth(1).locator('button').first().focus(); await t.keyboard.press('Enter');
-    k('B1 Enter (bàn phím) trên ô "Số dư ví" → /uudai/vi', await doiUrl(t, /^\/uudai\/vi$/), duongDan(t));
+    await t.goBack(); await doiChu(t, '#rewards .ud-thanh-cot', /180\.600đ/);
+    await t.locator('#rewards .ud-thanh.o-vi button').first().focus(); await t.keyboard.press('Enter');
+    k('B1 Enter (bàn phím) trên thanh "Số dư ví" → /uudai/vi', await doiUrl(t, /^\/uudai\/vi$/), duongDan(t));
   });
 
   them('B1 Ưu đãi — có gói, Tài khoản', {}, async (t) => {
-    await mo(t, '/uudai'); await t.waitForSelector('#rewards .vt-nap');
-    k('B1 có gói → nút nhỏ "+ Nạp tiền" dưới số dư', /Nạp tiền/.test(await chu(t, '#rewards .vt-nap')));
+    await mo(t, '/uudai'); await t.waitForSelector('#rewards .ud-nap');
+    k('B1 có gói → nút "+" gọn trong thanh Số dư ví, chữ đọc "+ Nạp tiền"', /Nạp tiền/.test(await t.locator('#rewards .ud-nap').getAttribute('aria-label')) && (await co(t, '#rewards .ud-thanh.o-vi .ud-nap')));
     k('B1 không nút lồng trong phần tử bấm được (trợ năng — rà soát vòng 2)', (await t.evaluate(() => document.querySelectorAll('#rewards [role="button"] button, #rewards button button').length)) === 0);
     await chup(t, 'uu_dai');
     await gomNd(t);
-    await t.locator('#rewards .vt-nap').click();
+    await t.locator('#rewards .ud-nap').click();
     k('B1 "+ Nạp tiền" → /uudai/vi?nap=1, bảng chọn gói mở', (await doiUrl(t, /^\/uudai\/vi\?nap=1$/)) && (await doiChu(t, '.bang-noi', /Chọn gói nạp/)), duongDan(t));
     await t.goBack();
     k('B3 Back (nút lùi của điện thoại) → đóng bảng, còn ở /uudai/vi', (await doiUrl(t, /^\/uudai\/vi$/)) && (await doi(t, async () => !(await co(t, '.bang-noi')))), duongDan(t));
-    await mo(t, '/taikhoan'); await doiChu(t, '#account .acc-q', /180\.600đ/);
+    // KH-UUDAI-GON (góp ý 11:21): Tài khoản bỏ 3 ô nhanh — số ví ở dòng "Điểm, ví và voucher" (chạm → Ưu đãi, nơi có thanh Số dư ví + nút nạp)
+    await mo(t, '/taikhoan'); await doiChu(t, '#account .tk-cot-phai', /Ví 180\.600đ/);
     await chup(t, 'tai_khoan');
-    await t.locator('#account .acc-q > div').first().click();
-    k('B1 Tài khoản: bấm ô Ví → /uudai/vi', await doiUrl(t, /^\/uudai\/vi$/), duongDan(t));
+    await t.locator('#account .acc-it', { hasText: 'Điểm, ví và voucher' }).click();
+    k('B1 Tài khoản: bấm dòng "Điểm, ví và voucher" (có Ví 180.600đ) → /uudai', await doiUrl(t, /^\/uudai$/), duongDan(t));
   });
 
   them('B2 Màn Ví', {}, async (t, S) => {

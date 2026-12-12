@@ -70,12 +70,14 @@ const MENU = [
     k('X1 thứ tự mặc định: nhóm của quán TRƯỚC, rồi Bán chạy · Ưu đãi · Món mới · (Hot trống → ẩn) · Đặc biệt', J(xep) === J(['tra', 'ep', MH.MA_BAN_CHAY, MH.MA_UU_DAI, MH.MA_MOI, MH.MA_DAC_BIET]), J(xep));
   } else k('nạp menuHL / danh mục', false, MH.loiNap || 'thiếu menu.hl.thuTu');
   const ND = await nap('src/noiDung/nd.js');
-  k('D1 chữ mới có mục /admin: home.seg.moi / hot / db + home.uuDai.so (Trang chủ), menu.hl.hot / db (Menu); kiemDanhMuc sạch',
-    ['home.seg.moi', 'home.seg.hot', 'home.seg.db', 'home.uuDai.so'].every((x) => DM[x] && DM[x].man === 'Trang chủ') && ['menu.hl.hot', 'menu.hl.db'].every((x) => DM[x] && DM[x].man === 'Menu')
+  // KH-UUDAI-GON (góp ý 11:41): Trang chủ chỉ còn 2 tab → home.seg.hot / home.seg.db bỏ khỏi danh mục (Hot / Đặc biệt vẫn ở Menu — menu.hl.hot / db)
+  k('D1 chữ mới có mục /admin: home.seg.moi + home.uuDai.so (Trang chủ), menu.hl.hot / db (Menu); home.seg.hot / db bỏ cùng tab (KH-UUDAI-GON 11:41); kiemDanhMuc sạch',
+    ['home.seg.moi', 'home.uuDai.so'].every((x) => DM[x] && DM[x].man === 'Trang chủ') && ['menu.hl.hot', 'menu.hl.db'].every((x) => DM[x] && DM[x].man === 'Menu') && !DM['home.seg.hot'] && !DM['home.seg.db']
     && (ND.kiemDanhMuc ? ND.kiemDanhMuc(IDX.DANH_MUC).length === 0 : false));
   const tc = doc('src/pages/TrangChu.jsx'), me = doc('src/pages/Menu.jsx'), gy = doc('src/components/KhoiGoiYMon.jsx');
-  k('S1 Trang chủ: 5 tab (ban · uu · moi · hot · db), tab rỗng ẩn, mọi tab lưới grid2 + MonO; không còn danh sách deal-list', /\['ban', 'home\.seg\.ban'.*\['uu', 'home\.seg\.uu'.*\['moi', 'home\.seg\.moi'.*\['hot', 'home\.seg\.hot'.*\['db', 'home\.seg\.db'/.test(tc)
-    && /filter\(\(x\) => x\[2\]\.length > 0\)/.test(tc) && /className="grid2"[^\n]*\n\s*\{\(seg\.find/.test(tc) && !tc.includes('deal-list'));
+  // KH-UUDAI-GON PA-A (chủ quán 12.12): Trang chủ BỎ tab "Ưu đãi nhiều nhất" (món đang giảm ở lưới "Ưu đãi mới" của tab Ưu đãi); Bán chạy đứng đầu.
+  k('S1 Trang chủ: CHỈ 2 tab (ban · moi — góp ý 11:41: không uu / hot / db), tab rỗng ẩn, mỗi tab công tắc hien.home.tab.<ma> (góp ý 11:21), mọi tab lưới grid2 + MonO; không còn danh sách deal-list', /const seg = \[\['ban', 'home\.seg\.ban', noiBat\.ban\], \['moi', 'home\.seg\.moi', noiBat\.moi\]\]\.filter/.test(tc)
+    && !/'home\.seg\.(uu|hot|db)'/.test(tc) && /filter\(\(x\) => x\[2\]\.length > 0 && ndHien\(`hien\.home\.tab\.\$\{x\[0\]\}`\)\)/.test(tc) && /className="grid2"[^\n]*\n\s*\{\(seg\.find/.test(tc) && !tc.includes('deal-list'));
   const css = doc('src/giaoDien/video.css');
   k('S4 luật vuốt ngang tab CHỈ ở Trang chủ (#home .hseg) — khối gợi ý 3 tab ở màn kết quả trắc nghiệm giữ đúng demo (soát vòng 2)', /#home \.hseg\{ overflow-x:auto/.test(css) && /#home \.hseg button\{ flex:1 1 0/.test(css) && !/^\.hseg button\{ flex:1 1 0/m.test(css) && !/^\.hseg\{ overflow-x/m.test(css));
   k('S3 Trang chủ không còn nhãn thứ hạng #1 #2 (danh sách /admin bỏ — KH-NHAN-MON)', !/<MonO [^>]*hang=/.test(tc) && !/coNhanPos/.test(tc));
@@ -111,10 +113,12 @@ async function trinhDuyet(pw) {
     try {
       await t.goto(PG.URL0 + '/trangchu'); await t.locator('.hseg button').first().waitFor();
       const tab = await t.locator('.hseg button').allInnerTexts();
-      k(`B1 [${rong}] Trang chủ: tab theo nhãn POS v52 (POS giả gắn đủ 4 mã) + Ưu đãi nhiều nhất, đúng thứ tự Bán chạy · Ưu đãi · Món mới · Hot · Đặc biệt`, J(tab) === J(['Bán chạy nhất', 'Ưu đãi nhiều nhất', 'Món mới', 'Hot', 'Đặc biệt']), J(tab));
-      await t.locator('.hseg button', { hasText: 'Ưu đãi nhiều nhất' }).click(); await t.waitForTimeout(300);
-      const soUu = await t.locator('#home .hseg + .grid2 .prod-card').count();
-      k(`B2 [${rong}] tab Ưu đãi dạng lưới thẻ món, đúng số món /admin (2 trong 3 món có đợt); không còn danh sách cũ`, soUu === 2 && (await t.locator('.deal-list').count()) === 0, String(soUu));
+      // KH-UUDAI-GON PA-A (chủ quán 12.12): Trang chủ bỏ tab "Ưu đãi nhiều nhất" — món đang giảm ở lưới "Ưu đãi mới" của tab Ưu đãi (không cắt theo home.uuDai.so)
+      k(`B1 [${rong}] Trang chủ: tab theo nhãn POS v52 (POS giả gắn đủ 4 mã) — CHỈ Bán chạy nhất · Món mới (KH-UUDAI-GON 11:41: không Ưu đãi nhiều nhất / Hot / Đặc biệt)`, J(tab) === J(['Bán chạy nhất', 'Món mới']), J(tab));
+      await t.goto(PG.URL0 + '/uudai'); await t.locator('#rewards .ud-luoi > .prod-card:not(.ud-o)').first().waitFor(); await t.waitForTimeout(300);
+      const soUu = await t.locator('#rewards .ud-luoi > .prod-card:not(.ud-o)').count();
+      k(`B2 [${rong}] Ưu đãi mới: lưới thẻ món, đủ 3 món có đợt (lưới không cắt theo số món /admin); không còn danh sách cũ`, soUu === 3 && (await t.locator('.deal-list').count()) === 0, String(soUu));
+      await t.goto(PG.URL0 + '/trangchu'); await t.locator('.hseg button').first().waitFor();
       await t.locator('.hseg button', { hasText: 'Món mới' }).click(); await t.waitForTimeout(300);
       k(`B3 [${rong}] tab Món mới dạng lưới (món POS gắn nhãn ma "moi")`, (await t.locator('#home .hseg + .grid2 .prod-card').count()) >= 1);
       if (luu) { fs.mkdirSync(luu, { recursive: true }); await t.locator('.hseg').scrollIntoViewIfNeeded(); await t.screenshot({ path: path.join(luu, `trangchu_tab_${rong}.png`) }); }
@@ -127,7 +131,7 @@ async function trinhDuyet(pw) {
     k(`[${rong}] trang không báo lỗi JS`, loi.length === 0, loi[0]);
     await ctx.close();
   }
-  // Khách đăng nhập hạng Bạc (5%) + POS gửi nhãn món: tab theo nhãn, Ưu đãi theo giá Bạc; 5 tab ở 360 / 390 / 430 không vỡ, tab cuối vẫn tới được
+  // Khách đăng nhập hạng Bạc (5%) + POS gửi nhãn món: tab theo nhãn, Ưu đãi mới theo giá Bạc; 2 tab ở 360 / 390 / 430 không vỡ, tab cuối vẫn tới được
   for (const rong of [360, 390, 430]) {
     const pos = PG.taoPos();
     pos.tinh.dotCo = true; // KH-DOT-CO: Ưu đãi theo uu_dai v54
@@ -142,25 +146,25 @@ async function trinhDuyet(pw) {
     const t = await ctx.newPage(); t.setDefaultTimeout(8000);
     const loi = []; t.on('pageerror', (e) => loi.push(e.message));
     try {
-      await t.goto(PG.URL0 + '/trangchu'); await t.locator('.hseg button').nth(4).waitFor();
+      await t.goto(PG.URL0 + '/trangchu'); await t.locator('.hseg button').nth(1).waitFor();
       const tab = await t.locator('.hseg button').allInnerTexts();
-      k(`C1 [${rong}] đăng nhập + POS có nhãn → 5 tab: Bán chạy nhất · Ưu đãi nhiều nhất · Món mới · Hot · Đặc biệt`, J(tab) === J(['Bán chạy nhất', 'Ưu đãi nhiều nhất', 'Món mới', 'Hot', 'Đặc biệt']), J(tab));
+      k(`C1 [${rong}] đăng nhập + POS có nhãn → 2 tab: Bán chạy nhất · Món mới (KH-UUDAI-GON 11:41)`, J(tab) === J(['Bán chạy nhất', 'Món mới']), J(tab));
       const ban = await t.locator('#home .hseg + .grid2 .prod-name').allInnerTexts();
       k(`C2 [${rong}] tab Bán chạy = món gắn nhãn (không theo danh sách /admin), không nhãn #1`, J(ban) === J(['Trà Lục Bảo']) && (await t.locator('#home .hseg + .grid2 .rk').count()) === 0, J(ban));
       const ngang = await t.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
-      k(`C3 [${rong}] 5 tab không làm tràn trang (thanh tab tự vuốt ngang trong khung)`, !ngang);
-      await t.locator('.hseg button', { hasText: 'Đặc biệt' }).click(); await t.waitForTimeout(300);
-      k(`C4 [${rong}] chạm tab cuối "Đặc biệt" → đúng món, tab nằm trong tầm nhìn`, J(await t.locator('#home .hseg + .grid2 .prod-name').allInnerTexts()) === J(['Cà phê Muối'])
+      k(`C3 [${rong}] 2 tab không làm tràn trang`, !ngang);
+      await t.locator('.hseg button', { hasText: 'Món mới' }).click(); await t.waitForTimeout(300);
+      k(`C4 [${rong}] chạm tab cuối "Món mới" → đúng món, tab nằm trong tầm nhìn`, J(await t.locator('#home .hseg + .grid2 .prod-name').allInnerTexts()) === J(['Trà Phổ Nhĩ Táo Đỏ'])
         && await t.evaluate(() => { const b = document.querySelector('.hseg button.on'), h = b.parentElement.getBoundingClientRect(), r = b.getBoundingClientRect(); return r.left >= h.left - 1 && r.right <= h.right + 1; }));
-      await t.reload(); await t.locator('.hseg button').nth(4).waitFor(); await t.waitForTimeout(400);
-      k(`C6 [${rong}] tải lại khi tab đã nhớ là "Đặc biệt" (cuối) → tab đó vẫn sáng VÀ nằm trong tầm nhìn (soát vòng 3)`, (await t.locator('.hseg button.on').innerText()) === 'Đặc biệt'
+      await t.reload(); await t.locator('.hseg button').nth(1).waitFor(); await t.waitForTimeout(400);
+      k(`C6 [${rong}] tải lại khi tab đã nhớ là "Món mới" (cuối) → tab đó vẫn sáng VÀ nằm trong tầm nhìn (soát vòng 3)`, (await t.locator('.hseg button.on').innerText()) === 'Món mới'
         && await t.evaluate(() => { const b = document.querySelector('.hseg button.on'), h = b.parentElement.getBoundingClientRect(), r = b.getBoundingClientRect(); return r.left >= h.left - 1 && r.right <= h.right + 1; }));
-      await t.locator('.hseg button', { hasText: 'Ưu đãi nhiều nhất' }).click(); await t.waitForTimeout(300);
-      const the = t.locator('#home .hseg + .grid2 .prod-card');
-      const uuTen = await t.locator('#home .hseg + .grid2 .prod-name').allInnerTexts();
-      k(`C5 [${rong}] khách hạng Bạc: tab Ưu đãi = 3 món có đợt (trần 5), xếp theo % của hạng Bạc: Nước ép 25 · Trà Lục Bảo 24 · Tàu hũ 15`, (await the.count()) === 3
+      if (luu) { fs.mkdirSync(luu, { recursive: true }); await t.locator('.hseg').scrollIntoViewIfNeeded(); await t.screenshot({ path: path.join(luu, `trangchu_2tab_${rong}.png`) }); }
+      await t.goto(PG.URL0 + '/uudai'); await t.locator('#rewards .ud-luoi > .prod-card:not(.ud-o)').first().waitFor(); await t.waitForTimeout(300);
+      const the = t.locator('#rewards .ud-luoi > .prod-card:not(.ud-o)');
+      const uuTen = await t.locator('#rewards .ud-luoi > .prod-card:not(.ud-o) .prod-name').allInnerTexts();
+      k(`C5 [${rong}] khách hạng Bạc: lưới Ưu đãi mới = 3 món có đợt, xếp theo % của hạng Bạc: Nước ép 25 · Trà Lục Bảo 24 · Tàu hũ 15`, (await the.count()) === 3
         && J(uuTen) === J(['Nước ép Cần tây Táo xanh', 'Trà Lục Bảo', 'Tàu hũ Gừng']), J(uuTen));
-      if (luu) { fs.mkdirSync(luu, { recursive: true }); await t.locator('.hseg').scrollIntoViewIfNeeded(); await t.screenshot({ path: path.join(luu, `trangchu_5tab_${rong}.png`) }); }
     } catch (e) { if (luu) await t.screenshot({ path: path.join(luu, `loi_${rong}.png`) }).catch(() => {}); k(`[${rong}] chạy hết luồng (đăng nhập)`, false, String(e && e.message).split('\n').slice(0, 12).join(' | ')); }
     k(`[${rong}] trang không báo lỗi JS (đăng nhập)`, loi.length === 0, loi[0]);
     await ctx.close();

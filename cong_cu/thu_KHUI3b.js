@@ -52,6 +52,7 @@ const BAY = (gio) => `2026-10-30T${gio}`;
 const HANG = { success: true, data: [{ id: 2, ten: 'Vàng', phan_tram: 10, phan_tram_nhom_dac_biet: 5, gia_the: 199000, thu_tu: 1 }] };
 const MENU = { success: true, data: [{ ma: 'TLB', ten: 'Trà Lục Bảo', nhom: 'Trà Đông Y', gia: 30000, con_hang: true, ton_cu: false, ton_luc: null, gia_hang: [{ hang_id: 2, gia: 27000 }] }] };
 const GV_TAT = { success: true, dang_chay: false, bat_dau: null, ket_thuc: null, phan_tram: 0, mon: [] };
+const GV_CHAY = { success: true, dang_chay: true, bat_dau: BAY('20:00:00'), ket_thuc: BAY('22:00:00'), phan_tram: 50, mon: ['TLB'] }; // KH-UUDAI-GON PA-A: ô Giờ vàng chỉ có khi đang chạy
 const GHD = (gio = '20:30:00') => ({ success: true, bay_gio: BAY(gio), dang_mo: true, nhan_don: true, hom_nay: { mo: '08:00', dong: '22:00' }, mo_lai_luc: null, thong_bao: '', lich_tuan: [], ngay_nghi: [] });
 const MA_XUNG_HO = ['anh', 'chi', 'co', 'chu', 'bac', 'em', 'ban'];
 
@@ -263,7 +264,7 @@ async function trinhDuyet(pw) {
       const duong = p.slice('/api/kh'.length);
       let than; try { than = r.request().postData() ? JSON.parse(r.request().postData()) : undefined; } catch { than = undefined; }
       S.goi.push({ pt: r.request().method(), duong, auth, than });
-      if (duong === '/gio-vang') return json(200, GV_TAT);
+      if (duong === '/gio-vang') return json(200, P.gvChay ? GV_CHAY : GV_TAT);
       if (duong === '/hang') return json(200, HANG);
       if (duong === '/gio-hoat-dong') return json(200, GHD(gio));
       if (duong === '/menu') {
@@ -465,7 +466,7 @@ async function trinhDuyet(pw) {
   const goc = {};
   for (const rong of [360, 390, 430]) {
     for (const co of ['100%', '130%']) {
-      await ca(`hbk-${rong}-${co}`, { rong, pos: {} }, async (t) => {
+      await ca(`hbk-${rong}-${co}`, { rong, pos: { gvChay: true } }, async (t) => { // KH-UUDAI-GON PA-A: Giờ vàng đang chạy để có đủ hai nhãn ("GIỜ VÀNG", "TRẮC NGHIỆM")
         await mo(t, '/trangchu', co);
         const o = await t.evaluate(DO_HBK);
         const cat = o.filter((x) => x.tren < -0.01 || x.duoi < -0.01);

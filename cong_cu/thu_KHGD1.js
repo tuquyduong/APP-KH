@@ -330,10 +330,10 @@ async function trinhDuyet(pw) {
   // ── Ưu đãi có thẻ Vàng (thẻ dùng chung — chữ khắc chìm áp mọi nơi) ──
   them('uu-dai-vang-390', { rong: 390, dn: true, S0: {} }, async ({ t, S }) => {
     S.hang = { id: 2, ten: 'Vàng', phan_tram: 10, phan_tram_nhom_dac_biet: 5, het_han: '2026-11-15T23:59:59' };
-    await mo(t, '/uudai'); await nap_css(t);
+    await mo(t, '/taikhoan'); await nap_css(t); // KH-UUDAI-GON: thẻ hạng lớn của khách chuyển từ Ưu đãi sang đầu Tài khoản
     await doi(t, async () => (await dem(t, '.thv.vang')) >= 1);
     const m = await t.locator('.thv.vang .thv-ten span').first().evaluate((e) => { const c = getComputedStyle(e); return { mau: c.color, clip: c.webkitBackgroundClip }; });
-    k('C1 Ưu đãi: thẻ Vàng của khách cũng khắc chìm (thẻ dùng chung), vẫn role="img" (không phải thẻ bán)', m.mau === 'rgba(0, 0, 0, 0)' && /text/.test(m.clip) && (await t.locator('.thv.vang').first().getAttribute('role')) === 'img', J(m));
+    k('C1 Tài khoản (thẻ hạng lớn — chuyển từ Ưu đãi, KH-UUDAI-GON): thẻ Vàng của khách cũng khắc chìm (thẻ dùng chung), vẫn role="img" (không phải thẻ bán)', m.mau === 'rgba(0, 0, 0, 0)' && /text/.test(m.clip) && (await t.locator('.thv.vang').first().getAttribute('role')) === 'img', J(m));
     await chup(t, 'gd1-uu-dai_390');
   });
 

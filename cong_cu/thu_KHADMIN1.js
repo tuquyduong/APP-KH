@@ -176,13 +176,14 @@ const HEX = 'a'.repeat(64);
       const IDXA = await import(pathToFileURL(path.join(GOC, 'src/noiDung/nd/index.js')).href);
       const mucAnh = IDXA.DANH_MUC.find((m) => m.loai === 'danhsach' && Object.values(m.truong || {}).includes('anh'));
       if (mucAnh) {
-        const can = ND.ndDs(mucAnh.khoa)[0];
-        ND.datBanNoiDung({ so_ban: 9, gia_tri: { [mucAnh.khoa]: ND.ndDs(mucAnh.khoa).map((x, i) => (i ? x : { ...x, anh: `/api/nd/anh/${HEX}` })) } });
+        const ds0 = ND.ndDs(mucAnh.khoa), can = ds0[0]; // KH-UUDAI-GON: ud.gv.anh (danh sách ảnh, macDinh []) — danh sách trống thì thử với MỘT dòng chỉ có ảnh
+        const goc0 = ds0.length ? ds0 : [Object.fromEntries(Object.keys(mucAnh.truong).map((t) => [t, '']))];
+        ND.datBanNoiDung({ so_ban: 9, gia_tri: { [mucAnh.khoa]: goc0.map((x, i) => (i ? x : { ...x, anh: `/api/nd/anh/${HEX}` })) } });
         const ds1 = ND.ndDs(mucAnh.khoa), ds2 = ND.ndDs(mucAnh.khoa);
         k('B3 trường ảnh trong danh sách cũng ghép gốc kho; mảng giữ nguyên danh tính giữa hai lần đọc', ds1[0].anh === `https://www.pos.test/api/nd/anh/${HEX}` && ds1 === ds2, ds1[0] && ds1[0].anh);
-        ND.datBanNoiDung({ so_ban: 9, gia_tri: { [mucAnh.khoa]: ND.ndDs(mucAnh.khoa).map((x, i) => (i ? x : { ...x, anh: 'javascript:alert(1)' })) } });
-        k('B3 trường ảnh lạ trong danh sách → cả mục về macDinh', ND.ndDs(mucAnh.khoa)[0].anh === can.anh);
-      } else k('B3 không còn mục danh sách nào có trường ảnh (logic ghép gốc ảnh vẫn ở nd.js)', true);
+        ND.datBanNoiDung({ so_ban: 9, gia_tri: { [mucAnh.khoa]: goc0.map((x, i) => (i ? x : { ...x, anh: 'javascript:alert(1)' })) } });
+        k('B3 trường ảnh lạ trong danh sách → cả mục về macDinh', can ? ND.ndDs(mucAnh.khoa)[0].anh === can.anh : ND.ndDs(mucAnh.khoa).length === 0, JSON.stringify(ND.ndDs(mucAnh.khoa)));
+      } else k('B3 có mục danh sách trường ảnh để thử ghép gốc kho (KH-UUDAI-GON 14:51: ud.gv.anh — ảnh khối Giờ vàng tải lên ở /admin)', false, 'không có mục danhsach nào có trường anh');
       k('B3 home.need (nhu cầu) không còn là danh sách sửa ở App — đã sang POS (KH-NHU-CAU-2)', !IDXA.DANH_MUC.some((m) => m.khoa === 'home.need' && m.loai === 'danhsach'));
       ND.datGocAnh('/api/nd');
     }

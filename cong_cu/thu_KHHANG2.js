@@ -12,7 +12,7 @@ let dat = 0, hong = 0;
 const k = (ten, dung, them = '') => {
   if (dung) { dat++; console.log(`  ✓ ${ten}`); } else { hong++; console.log(`  ✗ ${ten}${them ? '  — ' + them : ''}`); }
 };
-const doc = (f) => fs.readFileSync(path.join(GOC, f), 'utf8');
+const doc = (f) => { try { return fs.readFileSync(path.join(GOC, f), 'utf8'); } catch { return ''; } }; // thiếu tệp (vd TheHangLon.jsx trên gốc trước KH-UUDAI-GON) → '' để từng ca tự đỏ
 const nap = (f) => import(pathToFileURL(path.join(GOC, f)).href);
 const thu = async (ten, f) => { try { await f(); } catch (e) { k(`${ten} dừng giữa chừng`, false, String(e && e.message).split('\n')[0]); } };
 const boChuThich = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
@@ -34,8 +34,9 @@ const TANG = 'Dành tặng khách thân thiết';
 (async () => {
   console.log('Phần 1 — hàm thuần + đọc nguồn');
   const g = await nap('src/giaHang.js');
-  const uuDai = boChuThich(doc('src/pages/UuDai.jsx'));
-  k('A2 (KH-THE-2 E2) thẻ Ưu đãi có nút ud.the.nutCo / nutMua / nutGiaHan / nutTang → màn Hạng thành viên (moHang)', ['nutCo', 'nutMua', 'nutGiaHan', 'nutTang'].every((x) => new RegExp(`['"]ud\\.the\\.${x}['"]`).test(uuDai)) && /moHang/.test(uuDai));
+  // KH-UUDAI-GON (chủ quán 12.12): thẻ hạng lớn chuyển từ Ưu đãi sang ĐẦU Tài khoản — mã ở src/components/TheHangLon.jsx, Tài khoản truyền moHang.
+  const theLon = boChuThich(doc('src/components/TheHangLon.jsx'));
+  k('A2 (KH-THE-2 E2) thẻ hạng (TheHangLon, đầu Tài khoản) có nút ud.the.nutCo / nutMua / nutGiaHan / nutTang → màn Hạng thành viên (moHang)', ['nutCo', 'nutMua', 'nutGiaHan', 'nutTang'].every((x) => new RegExp(`['"]ud\\.the\\.${x}['"]`).test(theLon)) && /moHang/.test(theLon) && /<TheHangToi moHang=\{moHang\} \/>/.test(boChuThich(doc('src/pages/TaiKhoan.jsx'))));
 
   await thu('A1', async () => {
     k('A1 laHangChiCap: đúng id + chi_cap true → true', g.laHangChiCap([H_BAC, H_TANG], 3) === true);
@@ -50,7 +51,7 @@ const TANG = 'Dành tặng khách thân thiết';
     k('A2 giaCot: thiếu goi / goi không phải mảng / h null → chuaBan', [g.giaCot({ ten: 'X' }), g.giaCot({ goi: 'x' }), g.giaCot(null), g.giaCot(undefined)].every((x) => x.k === 'tier.cmp.chuaBan' && x.gia === null));
     k('A2 giaCot: dòng hỏng (gia chuỗi / 0 / âm / NaN, so_thang 0 / lẻ / chuỗi, null) bị bỏ, dòng tốt giữ', JSON.stringify(g.giaCot({ goi: [{ so_thang: 1, gia: '5' }, { so_thang: 2, gia: 0 }, { so_thang: 3, gia: -1 }, { so_thang: 4, gia: NaN }, { so_thang: 0, gia: 9 }, { so_thang: 1.5, gia: 9 }, { so_thang: '3', gia: 9 }, null, { so_thang: 6, gia: 600000 }] })) === JSON.stringify({ k: 'tier.cmp.moiNThang', gia: 600000, so: 6 }));
     k('A2 giaCot KHÔNG đọc gia_the (chỉ có gia_the, không có goi → chuaBan)', g.giaCot({ gia_the: 99000 }).k === 'tier.cmp.chuaBan');
-    k('A2 nguồn: UuDai.jsx + giaHang.js không còn đọc gia_the', !/gia_the/.test(boChuThich(doc('src/pages/UuDai.jsx'))) && !/gia_the/.test(boChuThich(doc('src/giaHang.js'))));
+    k('A2 nguồn: UuDai.jsx + TheHangLon.jsx + giaHang.js không còn đọc gia_the', !/gia_the/.test(boChuThich(doc('src/pages/UuDai.jsx') + doc('src/components/TheHangLon.jsx'))) && !/gia_the/.test(boChuThich(doc('src/giaHang.js'))));
     k('A2 nguồn: giaHang.js KHÔNG sắp lại hạng (không .sort)', !/\.sort\(/.test(doc('src/giaHang.js')));
   });
 
@@ -63,7 +64,7 @@ const TANG = 'Dành tặng khách thân thiết';
   });
 
   await thu('A1b', async () => {
-    const f = doc('src/pages/UuDai.jsx');
+    const f = doc('src/components/TheHangLon.jsx'); // KH-UUDAI-GON: thẻ hạng lớn ở đây
     const jsx = boChuThich(f);
     k('A1 nguồn: TheHang DÙNG khoá ud.the.khongHan, ud.the.tang và trangThaiTheUuDai(hạng có giảm của /hang…) (KH-THE-2)', /ud\.the\.khongHan/.test(jsx) && /TheHoiVienChung/.test(jsx) && /'ud\.the\.tang'/.test(jsx) && /trangThaiTheUuDai\(ds, /.test(jsx) && /const ds = hangCoGiam\(dsHang\)/.test(jsx));
   });
@@ -74,7 +75,7 @@ const TANG = 'Dành tặng khách thân thiết';
   });
 
   await thu('C1', async () => {
-    k('C1 UuDai.jsx import src/giaoDien/hang.css; file có; không màu cứng', /import ['"]\.\.\/giaoDien\/hang\.css['"]/.test(doc('src/pages/UuDai.jsx')) && fs.existsSync(path.join(GOC, 'src/giaoDien/hang.css')) && !/#[0-9a-fA-F]{3,6}|rgba?\(/.test(doc('src/giaoDien/hang.css')));
+    k('C1 TheHangLon.jsx (thẻ hạng, KH-UUDAI-GON) import src/giaoDien/hang.css; file có; không màu cứng', /import ['"]\.\.\/giaoDien\/hang\.css['"]/.test(doc('src/components/TheHangLon.jsx')) && fs.existsSync(path.join(GOC, 'src/giaoDien/hang.css')) && !/#[0-9a-fA-F]{3,6}|rgba?\(/.test(doc('src/giaoDien/hang.css')));
   });
 
   console.log('Phần 2 — App thật trong Chromium + POS giả theo hợp đồng v10');
@@ -99,7 +100,7 @@ async function trinhDuyet(pw) {
   const cssTron = (f) => doc(f).replace(/@import\s+'\.\/([^']+)';/g, (_, t) => cssTron(path.posix.join(path.posix.dirname(f), t)));
   const cssTrang = (f) => (doc(f).match(/import '\.\.\/(giaoDien\/[^']+\.css)'/g) || []).map((s) => cssTron('src/' + /giaoDien\/[^']+\.css/.exec(s)[0])).join('\n');
   const css = [...doc('src/main.jsx').matchAll(/import '\.\/(giaoDien\/[^']+\.css)'/g)].map((m) => cssTron('src/' + m[1])).join('\n')
-    + cssTrang('src/pages/GioHang.jsx') + cssTrang('src/pages/UuDai.jsx');
+    + cssTrang('src/pages/GioHang.jsx') + cssTrang('src/pages/UuDai.jsx') + cssTrang('src/components/TheHangLon.jsx') + cssTrang('src/pages/TaiKhoan.jsx'); // KH-UUDAI-GON: thẻ hạng lớn ở Tài khoản
   const trinh = await pw.chromium.launch({ args: ['--no-sandbox'] });
   const URL0 = 'http://kh.test';
   const HTML = doc('index.html').replace(/<script type="module"[^>]*><\/script>/, '<script src="/bundle.js"></script>').replace('</head>', `<style>${css}</style></head>`);
@@ -153,57 +154,66 @@ async function trinhDuyet(pw) {
   const khongTran = (t) => t.evaluate(() => document.scrollingElement.scrollWidth <= window.innerWidth + 1);
   const chup = async (t, ten) => { if (luuAnh) await t.screenshot({ path: path.join(luuAnh, ten + '.png') }); };
   const manText = (t) => t.locator('#rewards').innerText();
-  const theHang = (t) => t.locator('#rewards .ud-the, #rewards .tier-card').first().innerText();
+  // KH-UUDAI-GON (chủ quán 12.12): thẻ hạng lớn ở ĐẦU Tài khoản (Ưu đãi chỉ còn dải thu gọn) → ca thẻ mở /taikhoan; khách CHƯA đăng nhập không có thẻ (Tài khoản cần đăng nhập —
+  // ## Câu hỏi Q1 của phiếu) → ca "chưa có thẻ" dùng khách đăng nhập chưa có hạng.
+  const theHang = (t) => t.locator('#account .ud-the, #account .tier-card').first().innerText();
+  const manTk = (t) => t.locator('#account').innerText();
   const dem = (van, s) => van.split(s).length - 1;
   const HANG_CO_HAN = { id: 2, ten: 'Vàng', phan_tram: 10, phan_tram_nhom_dac_biet: 5, het_han: '2026-12-15T23:59:00' };
 
   for (const rong of [360, 390, 430]) {
     const n = String(rong);
     await ca(`khach-co-han-${rong}`, { rong, khach: { hang: HANG_CO_HAN } }, async (t) => {
-      await mo(t, '/uudai');
+      await mo(t, '/taikhoan');
       const v = await theHang(t);
       k(`A1 [${n}] khách có hạng + het_han → "Hết hạn 15/12/2026 · còn 40 ngày", không "Không thời hạn", không dòng tặng`, /Hết hạn 15\/12\/2026[\s\S]*còn 40 ngày/.test(v) && !/Không thời hạn/.test(v) && !v.includes(TANG), v);
       k(`A1 [${n}] không tràn ngang`, await khongTran(t));
       await chup(t, `the-co-han_${rong}`);
     });
     await ca(`khach-khong-han-${rong}`, { rong, khach: { hang: { ...HANG_CO_HAN, phan_tram_nhom_dac_biet: 0, het_han: null } } }, async (t) => {
-      await mo(t, '/uudai');
+      await mo(t, '/taikhoan');
       const v = await theHang(t);
       k(`A1 [${n}] het_han null (hạng bán thường) → "Không thời hạn", KHÔNG "Hết hạn", KHÔNG dòng tặng`, /Không thời hạn/.test(v) && !/Hết hạn/.test(v) && !v.includes(TANG), v);
       k(`A1 [${n}] không tràn ngang`, await khongTran(t));
       await chup(t, `the-khong-thoi-han_${rong}`);
     });
     await ca(`khach-hang-tang-${rong}`, { rong, khach: { hang: { id: 3, ten: 'Kim Cương', phan_tram: 15, phan_tram_nhom_dac_biet: 0, het_han: null } } }, async (t) => {
-      await mo(t, '/uudai');
+      await mo(t, '/taikhoan');
       const v = await theHang(t);
       k(`A1 [${n}] hạng chi_cap + het_han null → "${TANG} · không thời hạn"`, v.includes(`${TANG} · không thời hạn`) && /Kim Cương/.test(v), v);
       k(`A1 [${n}] hạng tặng KHÔNG hiện giá`, !/\d+\.\d{3}đ|\d+ tháng/.test(v));
       k(`A1 [${n}] không tràn ngang`, await khongTran(t));
       await chup(t, `the-hang-tang_${rong}`);
     });
-    await ca(`vang-lai-${rong}`, { rong, dn: false }, async (t) => {
-      await mo(t, '/uudai');
+    await ca(`chua-hang-${rong}`, { rong }, async (t) => {
+      await mo(t, '/taikhoan');
       const v = await theHang(t);
       // KH-THE-2 E2: chưa hạng → MỘT hạng bán đầu tiên (Bạc), giá gói rẻ nhất, không liệt kê mọi hạng / mọi gói.
       k(`A2 [${n}] chưa có thẻ: hạng bán đầu tiên Bạc, "Giảm 5% mọi đơn", "Từ 300.000đ / 3 tháng"; không liệt kê Vàng / Kim Cương / 12 tháng`, /Trở thành hội viên[\s\S]*Bạc/.test(v) && /Giảm 5% mọi đơn/.test(v) && /Từ[\s\S]*300\.000đ[\s\S]*\/ 3 tháng/.test(v) && !/Vàng|Kim Cương|1\.000\.000đ|Thường/.test(v), v);
-      k(`A2 [${n}] chỉ một nút "Xem & mua thẻ ›" (mở màn Hạng thành viên), không nút Gia hạn`, (await t.locator('#rewards .ud-the, #rewards .tier-card button').count()) === 1 && (await t.locator('#rewards .ud-the, #rewards .tier-card button').innerText()).trim() === 'Xem & mua thẻ ›' && !/Gia hạn/.test(v));
+      k(`A2 [${n}] chỉ một nút "Xem & mua thẻ ›" (mở màn Hạng thành viên), không nút Gia hạn`, (await t.locator('#account .ud-the, #account .tier-card button').count()) === 1 && (await t.locator('#account .ud-the, #account .tier-card button').innerText()).trim() === 'Xem & mua thẻ ›' && !/Gia hạn/.test(v));
       k(`A2 [${n}] không tràn ngang`, await khongTran(t));
-      await chup(t, `bang-hang-vang-lai_${rong}`);
+      await chup(t, `the-chua-hang_${rong}`);
     });
   }
-  await ca('vang-lai-khong-goi', { dn: false, hang: [H_VANG, H_TANG] }, async (t) => {
-    await mo(t, '/uudai');
-    k('A2 đối chứng: không hạng nào bán được → ẩn thẻ (không giá nào)', (await t.locator('#rewards .ud-the, #rewards .tier-card').count()) === 0 && !/\d\.\d{3}đ/.test(await manText(t)));
+  await ca('chua-hang-khong-goi', { hang: [H_VANG, H_TANG] }, async (t) => {
+    await mo(t, '/taikhoan');
+    k('A2 đối chứng: không hạng nào bán được → ẩn thẻ (không giá nào)', (await t.locator('#account .ud-the, #account .tier-card').count()) === 0 && !/\d\.\d{3}đ/.test(await manTk(t)));
   });
-  await ca('vang-lai-du-lieu-hong', { dn: false, hang: [{ id: 1, ten: 'Bạc', phan_tram: 5, goi: 'hỏng', chi_cap: 'x' }, { id: 2, ten: 'Vàng', phan_tram: 10 }] }, async (t) => {
-    await mo(t, '/uudai');
-    const v = await manText(t);
-    k('A3 dữ liệu hạng thiếu / sai kiểu (không gói bán được) → ẩn thẻ, không "undefined"/"NaN"', (await t.locator('#rewards .ud-the, #rewards .tier-card').count()) === 0 && !/undefined|NaN/.test(v), v.slice(0, 200));
+  await ca('chua-hang-du-lieu-hong', { hang: [{ id: 1, ten: 'Bạc', phan_tram: 5, goi: 'hỏng', chi_cap: 'x' }, { id: 2, ten: 'Vàng', phan_tram: 10 }] }, async (t) => {
+    await mo(t, '/taikhoan');
+    const v = await manTk(t);
+    k('A3 dữ liệu hạng thiếu / sai kiểu (không gói bán được) → ẩn thẻ, không "undefined"/"NaN"', (await t.locator('#account .ud-the, #account .tier-card').count()) === 0 && !/undefined|NaN/.test(v), v.slice(0, 200));
   });
   await ca('khach-thieu-het-han', { khach: { hang: { id: 2, ten: 'Vàng', phan_tram: 10, phan_tram_nhom_dac_biet: 0 } } }, async (t) => {
-    await mo(t, '/uudai');
+    await mo(t, '/taikhoan');
     const v = await theHang(t);
     k('A3 het_han THIẾU hẳn (không phải null) → không "Không thời hạn", không "Hết hạn", không "undefined"', /Hạng của bạn[\s\S]*Vàng/.test(v) && !/Không thời hạn|Hết hạn|undefined/.test(v), v);
+  });
+
+  await ca('vang-lai-uu-dai', { dn: false }, async (t) => {
+    await mo(t, '/uudai');
+    k('A2 KH-UUDAI-GON: khách chưa đăng nhập — Ưu đãi không có thẻ hạng lớn / thẻ mua thẻ (dải trên cùng là thẻ mời đăng nhập; Câu hỏi Q1)', (await t.locator('#rewards .ud-the, #rewards .tier-card').count()) === 0
+      && (await t.locator('#rewards .top-row.mot').count()) === 1);
   });
 
   // B1 — /toi về TRƯỚC giờ POS; đồng hồ máy lệch ngày

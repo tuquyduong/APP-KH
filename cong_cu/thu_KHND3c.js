@@ -52,6 +52,12 @@ const KHONG_GAN = {
   'hien.hoso.thongTinThem': 'mục bật / tắt thẻ Email + Giới tính (ndHien, KH-HOSO-1) — không phải chữ, không có phần tử riêng',
   'hien.tk.danhGia': 'mục bật / tắt thẻ mời đánh giá Google (ndHien ở TaiKhoan.jsx) — không phải chữ, không có phần tử riêng', // KH-GOOGLE-1
   'hien.ud.the': 'mục bật / tắt khối thẻ hội viên (ndHien) — không phải chữ, không có phần tử riêng', // KH-THE-2 (ud.hang.goi / ud.hang.db bỏ cùng thẻ cũ)
+  'tk.vi': 'ghép vào dòng phụ "Điểm, ví và voucher" ở Tài khoản (data-nd="tk.khach" của cả dòng — KH-UUDAI-GON góp ý 11:21)', 'tk.diem': 'như tk.vi', 'tk.voucher': 'như tk.vi',
+  'hien.ud.dai': 'mục bật / tắt dải thẻ hạng thu gọn ở đầu Ưu đãi (ndHien, KH-UUDAI-GON) — không phải chữ, không có phần tử riêng',
+  'hien.ud.moi': 'mục bật / tắt lưới Ưu đãi mới (ndHien, KH-UUDAI-GON) — không phải chữ, không có phần tử riêng',
+  'hien.ud.tab.nhieu': 'mục bật / tắt tab Ưu đãi nhiều nhất (ndHien, KH-UUDAI-GON) — không phải chữ', 'hien.ud.tab.gv': 'như hien.ud.tab.nhieu (tab Giờ vàng)',
+  'hien.ud.gv.anh': 'mục bật / tắt ảnh món mờ trong khối Giờ vàng (ndHien, KH-UUDAI-GON) — không phải chữ', 'hien.ud.bang': 'mục bật / tắt bảng các loại thẻ (ndHien ở BangLoaiThe.jsx, KH-UUDAI-GON) — không phải chữ',
+  'ud.moi.tieuDe': 'aria-label của hàng tab Ưu đãi mới (góp ý 12:39 bỏ chữ hiện — KH-UUDAI-GON)',
   'hien.uudai.sanSale': 'mục bật / tắt khối Mã săn sale (ndHien ở UuDai.jsx + App.jsx) — không phải chữ, không có phần tử riêng', 'ud.ss.gioRong': 'thông báo nổi (KH-SAN-SALE)',
   'ud.voucher.donTu': 'ghép vào dòng phụ của thẻ voucher (data-nd="ud.khach")', 'ud.voucher.han': 'như trên',
   'tnk.duaTren': 'KhoiTheChat.jsx (ngoài Phạm vi) đọc qua getter trong tracNghiemChu.js — chưa gắn data-nd; ghi ở ## Phát hiện', 'tnk.khongNoiBat': 'như trên', 'tnk.dacDiem': 'như trên', 'tnk.chamSoc': 'như trên', 'tnk.thucUong': 'như trên', 'tnk.mucNhe': 'như trên',
@@ -129,12 +135,12 @@ const CHU_MAY = ['anh', 'chị', 'cô', 'chú', 'bác', 'em', 'bạn']; // XUNG_
   const conChu = A1.filter((f) => H.demChuCung(doc(f)) !== 0).map((f) => `${f} (${H.demChuCung(doc(f))})`);
   k(`C1 ${A1.length} tệp A1: số chữ cứng = 0 (K10, CLAUDE.md §11)`, typeof H.demChuCung === 'function' && conChu.length === 0, conChu.join(', '));
   k('C1 noiDung/dangNhap.js chỉ còn 5 chữ có dấu của mã xưng hô (chị, cô, chú, bác, bạn); lienHe.js và tracNghiemChu.js không còn chữ cứng', H.demChuCung(doc('src/noiDung/dangNhap.js')) === 5 && H.demChuCung(doc('src/noiDung/lienHe.js')) === 0 && H.demChuCung(doc('src/noiDung/tracNghiemChu.js')) === 0);
-  const DUNG_TEP = [...A1, 'src/components/NhomHoTroChinhSach.jsx', 'src/pages/TaiKhoanVangLai.jsx' /* KH-CHAN-TRANG-3 */, 'src/pages/MatKhauPin.jsx', 'src/components/PinSheet.jsx' /* KH-MK-1 */, 'src/noiDung/dangNhap.js', 'src/noiDung/lienHe.js', 'src/noiDung/tracNghiemChu.js', 'src/quangCao.js', 'src/components/DaiQuangCao.jsx', 'src/components/TheDanhGia.jsx' /* KH-GOOGLE-1 */];
+  const DUNG_TEP = [...A1, 'src/components/NhomHoTroChinhSach.jsx', 'src/pages/TaiKhoanVangLai.jsx' /* KH-CHAN-TRANG-3 */, 'src/pages/MatKhauPin.jsx', 'src/components/PinSheet.jsx' /* KH-MK-1 */, 'src/noiDung/dangNhap.js', 'src/noiDung/lienHe.js', 'src/noiDung/tracNghiemChu.js', 'src/quangCao.js', 'src/components/DaiQuangCao.jsx', 'src/components/TheDanhGia.jsx' /* KH-GOOGLE-1 */, 'src/components/TheHangLon.jsx' /* KH-UUDAI-GON: thẻ hạng lớn (khoá ud.the.*) chuyển từ UuDai.jsx */, 'src/components/BangLoaiThe.jsx' /* KH-UUDAI-GON: bảng các loại thẻ (ud.bang.*) */];
   const dung_ = new Map(), thieuKhoa = [];
   for (const f of DUNG_TEP) {
     const nguon = boChuThich(doc(f));
     // chỉ khoá <nhóm>.<tên> (có dấu chấm) — tên biểu tượng như "warning" không phải khoá
-    for (const m of nguon.matchAll(/\b(?:nd|ndPhan|ndDau|ndNut|ndAnh|ndDs|ndHien)\(([^)]*)\)|\bk="([^"]+)"|\b(?:ten|phu|chu|khoa|khoaTen|khoaNhan)=\{?"([\w.]+)"|(['"])((?:tk|ud|nm|hs|ht|dn|mqr|tn|tnl|tnk|app|gia|qc|mk)\.[\w.]+)\4/g)) {
+    for (const m of nguon.matchAll(/\b(?:nd|ndPhan|ndDau|ndNut|ndAnh|ndDs|ndHien)\(([^)]*)\)|\bk="([^"]+)"|\b(?:ten|phu|chu|khoa|khoaTen|khoaNhan)=\{?"([\w.]+)"|(['"])((?:tk|ud|nm|hs|ht|dn|mqr|tn|tnl|tnk|app|gia|qc|mk|hien)\.[\w.]+)\4/g)) {
       const trongHam = m[1] !== undefined ? [...m[1].matchAll(/(['"])([\w]+(?:\.\w+)+)\1/g)].map((x) => x[2]) : [];
       for (const x of [...trongHam, m[2], m[3], m[5]].filter((y) => y && y.includes('.'))) { if (!dung_.has(x)) dung_.set(x, new Set()); dung_.get(x).add(f); if (!theo.has(x)) thieuKhoa.push(`${f}: ${x}`); }
     }
@@ -148,14 +154,14 @@ const CHU_MAY = ['anh', 'chị', 'cô', 'chú', 'bác', 'em', 'bạn']; // XUNG_
   k('D1 mỗi khoá mới của taiKhoan.js CÓ chỗ dùng trong mã (nd / Chu / ndDau / ndAnh / ndDs / khoá truyền qua prop)', chuaDung.length === 0, chuaDung.join(', '));
   const khongGan = [];
   const DONG = ['tn.nam.t', 'tn.nam.phu', 'tn.nu.t', 'tn.nu.phu']; // ghép chuỗi `tn.${ma}.t` — đã kiểm ở ca "khoá ghép chuỗi"
-  const DAU_GAN = /ndDau\(|<Chu |\bk=|\bten=|\bphu=|\bten:|\bchu=|khoa|LOAI_DIEM|TRANG_THAI_VOUCHER|const META/; // dòng có khoá phải kèm một dấu hiệu gắn (ndDau / <Chu> / khoá truyền qua prop)
+  const DAU_GAN = /ndDau\(|<Chu |\bk=|\bten=|\bphu=|\bten:|\bchu=|khoa|LOAI_DIEM|TRANG_THAI_VOUCHER|const META|<DacQuyen |function DacQuyen\(|const cot = /; // KH-UUDAI-GON: DacQuyen nhận cặp khoá qua prop k; cột bảng loại thẻ vẽ <Chu k={k}> // dòng có khoá phải kèm một dấu hiệu gắn (ndDau / <Chu> / khoá truyền qua prop)
   for (const m of TK) {
     if (KHONG_GAN[m.khoa] !== undefined || DONG.includes(m.khoa)) continue;
     const ganDuoc = [...(dung_.get(m.khoa) || [])].some((f) => doc(f).split('\n').some((d) => (d.includes(`'${m.khoa}'`) || d.includes(`"${m.khoa}"`)) && DAU_GAN.test(d)));
     if (!ganDuoc) khongGan.push(m.khoa);
   }
   const kiemGan = (f, re) => re.test(doc(f));
-  k('D1 các khoá hay quên: ndDau thật ở màn (không chỉ có tên khoá trong mã)', kiemGan('src/pages/TaiKhoan.jsx', /ndDau\('tk\.khach'\)/) && kiemGan('src/pages/TaiKhoan.jsx', /<Chu k="tk\.dangXuat"/) && kiemGan('src/pages/UuDai.jsx', /ndDau\('ud\.the\.pos'\)/)
+  k('D1 các khoá hay quên: ndDau thật ở màn (không chỉ có tên khoá trong mã)', kiemGan('src/pages/TaiKhoan.jsx', /ndDau\('tk\.khach'\)/) && kiemGan('src/pages/TaiKhoan.jsx', /<Chu k="tk\.dangXuat"/) && kiemGan('src/components/TheHangLon.jsx', /ndDau\('ud\.the\.pos'\)/) /* KH-UUDAI-GON: thẻ hạng lớn chuyển sang TheHangLon.jsx */
     && kiemGan('src/pages/UuDai.jsx', /ndDau\('ud\.khach'\)/) && kiemGan('src/pages/HoSo.jsx', /ndDau\('hs\.xh\.chu'\)/) && kiemGan('src/pages/HoSo.jsx', /ndDau\('hs\.khach'\)/) && kiemGan('src/pages/DangNhap.jsx', /ndDau\('dn\.xh\.chu'\)/)
     && kiemGan('src/pages/DangNhap.jsx', /ndDau\('dn\.loi'\)/) && kiemGan('src/pages/ManQR.jsx', /ndDau\('mqr\.ma'\)/) && kiemGan('src/pages/TracNghiem.jsx', /ndDau\('tn\.the'\)/) && kiemGan('src/pages/TracNghiemLam.jsx', /ndDau\('tnl\.cauHoi'\)/)
     && kiemGan('src/pages/TracNghiemKetQua.jsx', /ndDau\('tnk\.the'\)/) && kiemGan('src/pages/TracNghiemKetQua.jsx', /ndDau\('tnk\.diem'\)/) && kiemGan('src/pages/TracNghiemKetQua.jsx', /ndDau\('tnk\.mon'\)/) && kiemGan('src/pages/HoTro.jsx', /ndDau\(h\.so\)/));
@@ -273,7 +279,7 @@ const CHU_MAY = ['anh', 'chị', 'cô', 'chú', 'bác', 'em', 'bạn']; // XUNG_
   k('C4 vệt sáng LUÔN chạy: kiểm ở thu_KHUI5g (luật @media ghi đè trong giaoDien.css, ca Chromium reduce → sweepP); demo_*.css KHÔNG bị sửa', /prefers-reduced-motion/.test(doc('src/giaoDien/demo_2.css')) && /\.fx-a, \.fx-a::before\{ animation:none !important; \}/.test(doc('src/giaoDien/demo_2.css')) && /sweepP/.test(css) && /sweepL/.test(css));
 
   console.log('Phần 2 — Chromium');
-  k('KH-THE-3 nguồn: Ưu đãi dùng thẻ dùng chung TheHoiVienChung, không còn MedHang (thẻ hội viên có hạng KH-THE-3)', /TheHoiVienChung/.test(doc('src/pages/UuDai.jsx')) && !/MedHang/.test(doc('src/pages/UuDai.jsx')));
+  k('KH-THE-3 nguồn: thẻ hạng lớn (TheHangLon.jsx — đầu Tài khoản từ KH-UUDAI-GON) dùng thẻ dùng chung TheHoiVienChung, không còn MedHang (KH-THE-3)', /TheHoiVienChung/.test(doc('src/components/TheHangLon.jsx')) && !/MedHang/.test(doc('src/components/TheHangLon.jsx') + doc('src/pages/UuDai.jsx')));
   if (process.env.KHONG_TRINH_DUYET === '1') console.log('  BỎ QUA: KHONG_TRINH_DUYET=1 — các ca trong trình duyệt không chạy ở đây');
   else {
     let pw = null;
@@ -369,18 +375,24 @@ async function trinhDuyet(pw) {
     });
     // ── Ưu đãi (đã đăng nhập) ──
     await ca('Ưu đãi hội viên', { dn: true }, async (t, loi) => {
-      await mo(t, '/uudai'); await t.waitForSelector('#rewards .wallet-row'); await t.waitForSelector('#rewards .tx-item');
-      const v0 = await t.evaluate(() => ({ h1: document.querySelector('#rewards h1')?.textContent, heads: [...document.querySelectorAll('#rewards .sec-head h2')].map((e) => e.textContent), nhan: [...document.querySelectorAll('#rewards .wallet-box .l')].map((e) => e.textContent), more: document.querySelector('#rewards .more-l span')?.textContent, ten: document.querySelector('#rewards .ud-the .thv-ten span')?.textContent, pct: document.querySelector('#rewards .ud-the .ud-chip span')?.textContent, hh: document.querySelector('#rewards .ud-the .ud-con > span')?.textContent }));
-      const d0 = await dau(t, '#rewards');
-      k('E1 Ưu đãi (hội viên) mặc định như cũ: "Ưu đãi của tôi", 3 tiêu đề, nhãn điểm / ví, "Xem tất cả", thẻ hội viên (tên, % giảm, hạn thẻ — KH-THE-2); có data-nd (≥ 12) và data-nd-khoa (≥ 5)', v0.h1 === 'Ưu đãi của tôi' && v0.heads.join('|') === 'Nhập mã trên hoá đơn|Ví voucher|Lịch sử điểm' && v0.nhan.join('|') === 'Điểm tích lũy|Số dư ví' && v0.more === 'Xem tất cả'
+      await mo(t, '/uudai'); await t.waitForSelector('#rewards .ud-thanh.o-vi'); await t.waitForSelector('#rewards .tx-item'); // KH-UUDAI-GON: 3 thanh Điểm · Voucher · Số dư ví thay hàng ô cũ
+      // KH-UUDAI-GON (chủ quán 12.12): thẻ hạng lớn (ud.the.*) ở ĐẦU Tài khoản — đọc bằng cách chuyển tab trong App (không tải lại: bản nội dung giả còn trong bộ nhớ), rồi về Ưu đãi
+      const theTk = async () => { await t.locator('.tabbar .tab', { hasText: 'Tài khoản' }).click(); await t.waitForSelector('#account .ud-the .thv-ten span');
+        const r = await t.evaluate(() => ({ ten: document.querySelector('#account .ud-the .thv-ten span')?.textContent, pct: document.querySelector('#account .ud-the .ud-chip span')?.textContent, hh: document.querySelector('#account .ud-the .ud-con > span')?.textContent, d: { nd: document.querySelectorAll('#account .ud-the [data-nd]').length, khoa: document.querySelectorAll('#account .ud-the [data-nd-khoa]').length } }));
+        await t.locator('.tabbar .tab', { hasText: 'Ưu đãi' }).click(); await t.waitForSelector('#rewards .ud-thanh.o-vi'); return r; }; // màn Tài khoản không giữ gắn khi rời tab → đọc thẻ khi đang ở Tài khoản
+      const v0 = await t.evaluate(() => ({ h1: document.querySelector('#rewards h1')?.textContent, heads: [...document.querySelectorAll('#rewards .sec-head h2')].map((e) => e.textContent).filter((x) => ['Nhập mã trên hoá đơn', 'Ví voucher', 'Lịch sử điểm'].includes(x)), nhan: [...document.querySelectorAll('#rewards .ud-thanh .l')].map((e) => e.textContent), more: document.querySelector('#rewards .more-l span')?.textContent }));
+      Object.assign(v0, await theTk());
+      const d0r = await dau(t, '#rewards'), d0 = { nd: d0r.nd + v0.d.nd, khoa: d0r.khoa + v0.d.khoa };
+      k('E1 Ưu đãi (hội viên) mặc định như cũ: "Ưu đãi của tôi", 3 tiêu đề, nhãn điểm / ví, "Xem tất cả", thẻ hội viên (tên, % giảm, hạn thẻ — KH-THE-2; ở đầu Tài khoản từ KH-UUDAI-GON); có data-nd (≥ 12) và data-nd-khoa (≥ 5)', v0.h1 === 'Ưu đãi của tôi' && v0.heads.join('|') === 'Nhập mã trên hoá đơn|Ví voucher|Lịch sử điểm' && v0.nhan.join('|') === 'Điểm tích lũy|Voucher trong ví|Số dư ví' && v0.more === 'Xem tất cả'
         && v0.ten === 'Vàng' && v0.pct === 'Giảm 10% mọi đơn hàng' && /^Hết hạn 01\/01\/2027$/.test(v0.hh || '') && d0.nd >= 12 && d0.khoa >= 5, JSON.stringify({ v0, d0 }));
       await datBan(t, { 'ud.tieuDeToi': 'Của tôi nè', 'ud.diem': 'Điểm hiện có', 'ud.xemTatCa': 'Mở hết', 'ud.the.giam': 'Bớt {phanTram}%', 'ud.the.hetHan': 'Hết hạn thẻ {ngay}', 'ud.lichSu': 'Điểm đã dùng', 'nm.nhanDiem': 'Cộng điểm' });
       await t.waitForFunction(() => document.querySelector('#rewards h1')?.textContent === 'Của tôi nè');
-      const v1 = await t.evaluate(() => ({ nhan: document.querySelector('#rewards .wallet-box .l')?.textContent, more: document.querySelector('#rewards .more-l span')?.textContent, ten: document.querySelector('#rewards .ud-the .ud-chip span')?.textContent, hh: document.querySelector('#rewards .ud-the .ud-con > span')?.textContent, ls: [...document.querySelectorAll('#rewards .sec-head h2')].map((e) => e.textContent)[2], nut: document.querySelector('#rewards .promo-box button')?.textContent }));
+      const v1 = await t.evaluate(() => ({ nhan: document.querySelector('#rewards .ud-thanh .l')?.textContent, more: document.querySelector('#rewards .more-l span')?.textContent, ls: [...document.querySelectorAll('#rewards .sec-head h2')].map((e) => e.textContent).find((x) => x === 'Điểm đã dùng'), nut: document.querySelector('#rewards .promo-box button')?.textContent }));
+      { const c = await theTk(); v1.ten = c.pct; v1.hh = c.hh; }
       k('E1 bản giả đổi 7 khoá Ưu đãi hội viên (tên màn, nhãn điểm, Xem tất cả, % giảm của thẻ, hạn thẻ, lịch sử, nút Nhận điểm) → đổi theo', v1.nhan === 'Điểm hiện có' && v1.more === 'Mở hết' && v1.ten === 'Bớt 10%' && v1.hh === 'Hết hạn thẻ 01/01/2027' && v1.ls === 'Điểm đã dùng' && v1.nut === 'Cộng điểm', JSON.stringify(v1));
       await lamRong(t);
       await t.waitForFunction(() => document.querySelector('#rewards h1')?.textContent === 'Ưu đãi của tôi');
-      k('E1 bản rỗng → như cũ; không lỗi trang', (await chuTrong(t, '#rewards .ud-the .ud-con > span')) === 'Hết hạn 01/01/2027' && loi.length === 0, loi.join('|'));
+      k('E1 bản rỗng → như cũ; không lỗi trang', (await theTk()).hh === 'Hết hạn 01/01/2027' && loi.length === 0, loi.join('|'));
     });
     // ── Tài khoản + Hồ sơ + Hỗ trợ ──
     await ca('Tài khoản', { dn: true }, async (t, loi) => {
@@ -391,7 +403,7 @@ async function trinhDuyet(pw) {
       await datBan(t, { 'tk.tieuDe': 'Của bạn', 'tk.nhomCuaToi': 'Mục của tôi', 'tk.dangXuat': 'Thoát', 'tk.donHang': 'Các đơn', 'ht.zalo': '0901 234 567' });
       await t.waitForFunction(() => document.querySelector('#account h1')?.textContent === 'Của bạn');
       const v1 = await t.evaluate(() => ({ nhom: document.querySelector('#account .acc-g')?.textContent, out: document.querySelector('#account .acc-out')?.textContent, it: [...document.querySelectorAll('#account .acc-it .t, #account .tk-gon-d')].map((e) => e.textContent) }));
-      k('E1 bản giả đổi chữ Tài khoản → đổi theo; điền ht.zalo ở bản cập nhật → mục Hỗ trợ HIỆN (điện thoại / Zalo / email là mục sửa được)', v1.nhom === 'Mục của tôi' && v1.out === 'Thoát' && /^Các đơn/.test(v1.it[0] || '') && v1.it.some((x) => /^Hỗ trợ/.test(x)), JSON.stringify(v1));
+      k('E1 bản giả đổi chữ Tài khoản → đổi theo; điền ht.zalo ở bản cập nhật → mục Hỗ trợ HIỆN (điện thoại / Zalo / email là mục sửa được)', v1.nhom === 'Mục của tôi' && v1.out === 'Thoát' && v1.it.some((x) => /^Các đơn/.test(x)) /* KH-UUDAI-GON: dòng "Điểm, ví và voucher" đứng đầu nhóm */ && v1.it.some((x) => /^Hỗ trợ/.test(x)), JSON.stringify(v1));
       await t.locator('#account [data-nd="tk.hoTro"]').click();
       await t.waitForSelector('#support .support-row');
       const ht = await t.evaluate(() => ({ h1: document.querySelector('#support h1')?.textContent, hang: [...document.querySelectorAll('#support .support-row')].map((e) => e.innerText.replace(/\s+/g, ' ').trim()), href: document.querySelector('#support .support-row')?.getAttribute('href'), nd: document.querySelectorAll('#support [data-nd]').length }));

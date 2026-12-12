@@ -264,7 +264,7 @@ async function trinhDuyet(pw) {
   const them = (ten, S0, f, o) => CA.push(() => may(ten, S0, f, o));
 
   them('công tắc TẮT (mặc định)', { nd: null }, async (t, S) => {
-    await mo(t, '/uudai'); await doiChu(t, '#rewards .wallet-row', /1\.250/);
+    await mo(t, '/uudai'); await doiChu(t, '#rewards .ud-thanh-cot', /1\.250/); // KH-UUDAI-GON: 3 thanh thay hàng ô
     for (const d of ['/uudai/doi-qua', '/uudai/qua', '/uudai/qua/PQ7K2QX9']) { await mo(t, d); k(`A8 tắt: mở thẳng ${d} → về /uudai`, await doiUrl(t, /^\/uudai$/), duongDan(t)); }
     await t.waitForTimeout(300);
     k('A8 tắt: POS giả KHÔNG nhận /qua, /qua-da-doi, POST đổi', !S.goi.some((x) => /^\/qua(\/|-da-doi|$)/.test(x.duong)), JSON.stringify(S.goi.map((x) => x.duong)));

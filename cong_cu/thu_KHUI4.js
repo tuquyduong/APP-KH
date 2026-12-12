@@ -61,7 +61,11 @@ if (require.main === module) (async () => {
   k('A2 thanh tab dưới ẩn ≥ 1024 khi có thanh trên (bộ chọn anh em ~, không :has — trình duyệt cũ / Zalo)', /\.mr-tren ~ \.tabbar\{display:none;\}/.test(cssG) && !/:has\(/.test(cssG));
   k('A3 Trang chủ: lưới 5fr 7fr, 6 ô nhu cầu, món 4 cột', /#home>\.trong-man\{display:grid;grid-auto-flow:row dense;grid-template-columns:5fr 7fr;/.test(cssG) && /#home \.need-grid\{grid-template-columns:repeat\(6,1fr\);/.test(cssG) && /#home \.grid2\{grid-template-columns:repeat\(4,1fr\);/.test(cssG));
   k('A3 Menu: ô nhóm một hàng, món 4 cột', /#catalog \.cat-tiles\{grid-template-columns:none !important;grid-auto-flow:column;/.test(cssG) && /#catalog \.grid2\{grid-template-columns:repeat\(4,1fr\);/.test(cssG));
-  k('A3 Trang món 2 cột, ảnh dính; Ưu đãi / Tài khoản 2 cột', /#detail>\.trong-man\{display:grid;grid-template-columns:1fr 1fr;/.test(cssG) && /\.detail-hero\{grid-column:1;grid-row:2 \/ span 30;position:sticky;/.test(cssG) && /#rewards>\.trong-man\{display:grid;/.test(cssG) && /#account>\.trong-man\{display:grid;/.test(cssG));
+  // KH-UUDAI-GON (chủ quán 12.12, góp ý 12:39): Ưu đãi + Tài khoản màn rộng trong MỘT khung 1100 px căn giữa — Ưu đãi: hàng trên [thẻ + 3 thanh ~40% | Giờ vàng ~60%] cùng cao,
+  // tab + lưới món 4 cột cùng bề rộng khung, khối dưới 2 cột cân; Tài khoản: cột trái thẻ tên + thẻ hạng (≤ 440 px), cột phải các nhóm dòng.
+  k('A3 Trang món 2 cột, ảnh dính; Ưu đãi khung 1100: hàng trên 4fr 6fr, lưới 4 cột, khối dưới 2 cột; Tài khoản khung 1100 hai cột (440 px + phần còn lại)', /#detail>\.trong-man\{display:grid;grid-template-columns:1fr 1fr;/.test(cssG) && /\.detail-hero\{grid-column:1;grid-row:2 \/ span 30;position:sticky;/.test(cssG)
+    && /#rewards>\.trong-man,#account>\.trong-man\{max-width:1100px;\}/.test(cssG) && /#rewards \.ud-tren\{display:grid;grid-template-columns:minmax\(0,4fr\) minmax\(0,6fr\);/.test(cssG) && /#rewards \.ud-luoi\{grid-template-columns:repeat\(4,1fr\);/.test(cssG)
+    && /#rewards \.ud-hai-cot\{display:flex;/.test(cssG) && /#account \.tk-hai-cot\{display:grid;grid-template-columns:minmax\(0,440px\) minmax\(0,1fr\);/.test(cssG));
   k('A3/A4 nội dung: màn của mẫu ≤ 1200, màn khác ≤ 760', /\.screen>\.trong-man\{max-width:760px;margin:0 auto;\}/.test(cssG) && /:is\(#home,#catalog,#detail,#rewards,#account\)>\.trong-man\{max-width:1200px;/.test(cssG));
   k('A4 bảng nổi ≤ 560 giữa màn', /\.sheet\{align-items:center;justify-content:center;\}/.test(cssG) && /\.sheet \.panel\{max-width:560px;/.test(cssG));
   k('A3 màn mở: cổng = hộp nội dung (đệm --mr-le), nền đỏ của mẫu', /\.splash-screen\.e3s\{--mr-le:calc\(\(100% - min\(100%,56vh\)\) \/ 2\);padding:0 var\(--mr-le\);/.test(cssG));
@@ -238,14 +242,18 @@ async function trinhDuyet(pw) {
           k(`A3 ${ten} Trang món 2 cột: ảnh trái (dính), chi tiết phải`, !!a && !!b && a.r < b.x && pos === 'sticky' && a.h === 460 && Math.abs(a.w - b.w) <= 2, J({ a, b, pos }));
         }
         if (d === '/uudai') {
-          await doi(t, async () => (await t.locator(`${trong} > .wallet-row`).count()) === 1);
-          const a = await hop(t, `${trong} > .ud-the`), b = await hop(t, `${trong} > .wallet-row`);
-          k(`A3 ${ten} Ưu đãi 2 cột: thẻ hạng trái, ví / voucher phải`, !!a && !!b && a.r < b.x && Math.abs(a.y - b.y) <= 40, J({ a, b }));
+          // KH-UUDAI-GON (góp ý 12:39): khung 1100 — hàng trên (thẻ + 3 thanh | Giờ vàng nếu có), dưới là tab + lưới cùng bề rộng hàng trên, rồi hai cột cân; không thẻ hạng lớn
+          await doi(t, async () => (await t.locator(`${trong} > .ud-tren > .ud-dai .ud-thanh`).count()) >= 1);
+          const a = await hop(t, `${trong} > .ud-tren`), d = await hop(t, `${trong} > .ud-tren > .ud-dai`), g = await hop(t, `${trong} > .ud-tren > .rw-ban`), b = await hop(t, `${trong} > .ud-moi`);
+          const c1 = await hop(t, `${trong} > .ud-hai-cot > .ud-cot:nth-child(1)`), c2 = await hop(t, `${trong} > .ud-hai-cot > .ud-cot:nth-child(2)`);
+          k(`A3 ${ten} Ưu đãi khung ≤ 1100: hàng trên trên cùng (Giờ vàng nếu có thì cùng hàng, bên phải), lưới món cùng bề rộng ở dưới, khối dưới hai cột cạnh nhau; không thẻ hạng lớn`,
+            !!a && !!d && !!b && !!c1 && !!c2 && a.w <= 1100 && (!g || (d.r < g.x && Math.abs(d.y - g.y) <= 2)) && Math.abs(a.x - b.x) <= 2 && Math.abs(a.w - b.w) <= 2 && b.y > a.y && c1.r < c2.x && Math.abs(c1.y - c2.y) <= 2 && (await t.locator(`${trong} .ud-the`).count()) === 0, J({ a, d, g, b, c1, c2 }));
         }
         if (d === '/taikhoan') {
-          await doi(t, async () => (await t.locator(`${trong} > .acc-card`).count()) === 1);
-          const a = await hop(t, `${trong} > .acc-card`), b = await hop(t, `${trong} > .menu-item`);
-          k(`A3 ${ten} Tài khoản 2 cột: thẻ khách trái, các dòng phải`, !!a && !!b && a.r < b.x && b.w > a.w, J({ a, b }));
+          // KH-UUDAI-GON (góp ý 12:39): Tài khoản khung 1100 — cột trái thẻ tên rồi thẻ hạng lớn (thứ tự điện thoại), cột phải các nhóm dòng
+          await doi(t, async () => (await t.locator(`${trong} .tk-cot-trai > .acc-card`).count()) === 1);
+          const a = await hop(t, `${trong} .tk-cot-trai > .acc-card`), c = await hop(t, `${trong} .tk-cot-trai :is(.ud-the, .tier-card)`), b = await hop(t, `${trong} .tk-cot-phai .menu-item`);
+          k(`A3 ${ten} Tài khoản hai cột: trái thẻ tên → thẻ hạng (≤ 440 px), phải các dòng`, !!a && !!b && !!c && a.y < c.y && a.r < b.x && c.r < b.x && a.w <= 440, J({ a, b, c }));
         }
       }
     });

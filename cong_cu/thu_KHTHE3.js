@@ -192,9 +192,9 @@ async function trinhDuyet(pw) {
   const khongTran = (t) => t.evaluate(() => document.scrollingElement.scrollWidth <= window.innerWidth + 1);
   const dem = (t, sel) => t.locator(sel).count();
   const ten = (t, sel) => t.locator(sel).first().getAttribute('aria-label').catch(() => '');
-  const khoiUD = '#rewards .ud-the';
+  const khoiUD = '#account .ud-the'; // KH-UUDAI-GON (chủ quán 12.12): thẻ hạng lớn ở ĐẦU Tài khoản (Ưu đãi chỉ còn dải thu gọn)
 
-  // ===== B1 Ưu đãi
+  // ===== B1 Tài khoản (thẻ hạng lớn — trước KH-UUDAI-GON ở Ưu đãi)
   const caUD = [
     ['vang', TOI('2026-11-26T23:59:59', 2), 'vang', /−3%/, /Hết hạn[\s\S]*26\/11\/2026/i, /Giảm 3% mọi đơn[\s\S]*Món đặc biệt giảm 4%[\s\S]*còn 12 ngày/, /Quyền lợi & gia hạn ›/],
     ['kc', TOI(null, 3), 'kc', /−10%/, /Quán tặng[\s\S]*Không thời hạn/i, /Giảm 10% mọi đơn[\s\S]*Dành tặng khách thân thiết · không thời hạn/, /Quyền lợi ›/],
@@ -202,29 +202,29 @@ async function trinhDuyet(pw) {
     ['hong', TOI('2026-12-20T23:59:59', 4), 'hong', /−1%/, /Hết hạn[\s\S]*20\/12\/2026/i, /Giảm 1% mọi đơn/, /Quyền lợi & gia hạn ›/],
   ];
   for (const [nhan, hang, mau, giamRe, hanRe, duoiRe, nutRe] of caUD) {
-    await may(`B1 Ưu đãi ${nhan}`, { S0: { hang } }, async ({ t }) => {
-      await mo(t, '/uudai');
+    await may(`B1 Tài khoản ${nhan}`, { S0: { hang } }, async ({ t }) => {
+      await mo(t, '/taikhoan');
       await doi(t, async () => (await dem(t, `${khoiUD} .thv`)) > 0);
       const the = t.locator(`${khoiUD} > .thv`).first(), v = await the.innerText().catch(() => ''), duoi = await chu(t, `${khoiUD} .ud-duoi`);
-      k(`B1 [${nhan}] thẻ LỚN đúng mẫu .thv.${mau}, đúng một thẻ, là khối đầu ngay dưới đầu màn`, (await dem(t, `${khoiUD} .thv`)) === 1 && (await dem(t, `${khoiUD} .thv.${mau}:not(.mini)`)) === 1
-        && await t.evaluate(() => { const a = document.querySelector('#rewards .topbar'), b = a && a.nextElementSibling; return !!b && b.classList.contains('ud-the'); }));
+      k(`B1 [${nhan}] thẻ LỚN đúng mẫu .thv.${mau}, đúng một thẻ, ngay sau thẻ tên ở đầu Tài khoản`, (await dem(t, `${khoiUD} .thv`)) === 1 && (await dem(t, `${khoiUD} .thv.${mau}:not(.mini)`)) === 1
+        && await t.evaluate(() => !!document.querySelector('#account .tk-cot-trai > .acc-card + .ud-the'))); // KH-UUDAI-GON 11:21: thẻ tên gọn trước, thẻ hạng lớn ngay sau (cột trái .tk-cot-trai)
       k(`B1 [${nhan}] trên thẻ: logo + TỨ QUÝ ĐƯỜNG + Thẻ hội viên, tên hạng "${hang.ten}", mức giảm, "Chị Linh · •••• 3456", hạn`, /TỨ QUÝ ĐƯỜNG/i.test(v) && /thẻ hội viên/i.test(v) && v.toLowerCase().includes(hang.ten.replace(/^Hạng /i, '').toLowerCase()) && giamRe.test(v) && /Hội viên[\s\S]*Chị Linh · •••• 3456/i.test(v) && hanRe.test(v), v.replace(/\s+/g, ' '));
       k(`B1 [${nhan}] thẻ lớn role=img + aria-label (tên hạng, hạn); không lớp chieu (ánh lướt chỉ ở Chào mừng)`, /Thẻ hội viên/.test(await ten(t, `${khoiUD} .thv`)) && (await the.getAttribute('role')) === 'img' && (await dem(t, `${khoiUD} .thv.chieu`)) === 0, await ten(t, `${khoiUD} .thv`));
       k(`B1 [${nhan}] ngay dưới thẻ: chip / còn N ngày / dải đỏ / nhắc / nút đúng chữ THE-2`, duoiRe.test(duoi) && nutRe.test(duoi), duoi.replace(/\s+/g, ' '));
-      k(`B1 [${nhan}] đúng MỘT nút, nút viền (không nền đặc), ≥ 44px`, (await dem(t, `${khoiUD} button`)) === 1 && (await t.locator(`${khoiUD} button`).first().boundingBox()).height >= 44);
-      k(`B1 [${nhan}] không còn khối .tier-card / .the-ud / huy chương ở trạng thái có hạng`, (await dem(t, '#rewards .tier-card, #rewards .the-ud, #rewards [data-med]')) === 0);
+      k(`B1 [${nhan}] đúng MỘT nút chính (nút phụ "Xem đặc quyền ›" .ud-dq riêng — KH-UUDAI-GON 12:16), nút viền (không nền đặc), ≥ 44px`, (await dem(t, `${khoiUD} button:not(.ud-dq)`)) === 1 && (await t.locator(`${khoiUD} button:not(.ud-dq)`).first().boundingBox()).height >= 44);
+      k(`B1 [${nhan}] không còn khối .tier-card / .the-ud / huy chương ở trạng thái có hạng`, (await dem(t, '#account .tier-card, #account .the-ud, #account [data-med]')) === 0);
       k(`B1 [${nhan}] tỉ lệ thẻ 85,6 × 54 (±2%)`, await the.boundingBox().then((b) => Math.abs(b.width / b.height - 85.6 / 54) < 0.04));
       if (nhan === 'kc') k('B1 [kc] Kim Cương: viên kim cương trước tên + 3 đốm lấp lánh .thv-lap', (await dem(t, `${khoiUD} .thv.kc .thv-ten svg`)) === 1 && (await dem(t, `${khoiUD} .thv-lap i`)) === 3);
       k(`B1 [${nhan}] trang không cuộn ngang`, await khongTran(t));
-      await chup(t, `uudai_${nhan}`);
-      await t.locator(`${khoiUD} button`).click();
+      await chup(t, `taikhoan_${nhan}`);
+      await t.locator(`${khoiUD} button:not(.ud-dq)`).click();
       k(`B1 [${nhan}] nút → Hạng thành viên`, await doi(t, async () => /\/uudai\/hang\?h=\d$/.test(t.url())), t.url());
     });
   }
-  await may('B1 chua giữ nguyên', { dn: false }, async ({ t }) => {
-    await mo(t, '/uudai');
-    await doiChu(t, '#rewards .the-ud', /Trở thành hội viên/);
-    k('B1 [chua] thẻ mời mua GIỮ NGUYÊN: .tier-card.the-ud, "Chưa có thẻ", không .thv', (await dem(t, '#rewards .tier-card.the-ud')) === 1 && /Chưa có thẻ/.test(await chu(t, '#rewards .the-ud')) && (await dem(t, '#rewards .thv')) === 0);
+  await may('B1 chua giữ nguyên', { S0: { hang: null } }, async ({ t }) => { // khách đăng nhập chưa có hạng (vãng lai không có Tài khoản)
+    await mo(t, '/taikhoan');
+    await doiChu(t, '#account .the-ud', /Trở thành hội viên/);
+    k('B1 [chua] thẻ mời mua GIỮ NGUYÊN: .tier-card.the-ud, "Chưa có thẻ", không .thv', (await dem(t, '#account .tier-card.the-ud')) === 1 && /Chưa có thẻ/.test(await chu(t, '#account .the-ud')) && (await dem(t, '#account .thv')) === 0);
   });
 
   // ===== B2 Theo dõi đơn
@@ -317,16 +317,16 @@ async function trinhDuyet(pw) {
     k('B4 Trang chủ: thẻ điểm .points-card còn, không .thv', (await dem(t, '#home .points-card')) >= 1 && (await dem(t, '#home .thv')) === 0);
   });
   await may('B1 tên dài 360', { rong: 360, S0: { ten: 'Nguyễn Thị Thanh Tuyền', hang: TOI('2026-11-26T23:59:59', 2) } }, async ({ t }) => {
-    await mo(t, '/uudai');
+    await mo(t, '/taikhoan');
     await doi(t, async () => (await dem(t, `${khoiUD} .thv`)) > 0);
-    k('B1 [360] tên khách dài: hạn trên thẻ vẫn nằm trọn trong thẻ và đọc đủ ngày', await t.evaluate(() => { const c = document.querySelector('#rewards .thv'), p = c.querySelector('.phai'), r = c.getBoundingClientRect(), q = p.getBoundingClientRect(); return q.right <= r.right + 1 && p.querySelector('b').scrollWidth <= p.querySelector('b').clientWidth + 1 && /26\/11\/2026/.test(p.innerText); }));
+    k('B1 [360] tên khách dài: hạn trên thẻ vẫn nằm trọn trong thẻ và đọc đủ ngày', await t.evaluate(() => { const c = document.querySelector('#account .thv'), p = c.querySelector('.phai'), r = c.getBoundingClientRect(), q = p.getBoundingClientRect(); return q.right <= r.right + 1 && p.querySelector('b').scrollWidth <= p.querySelector('b').clientWidth + 1 && /26\/11\/2026/.test(p.innerText); }));
   });
   for (const rong of [360, 430]) {
-    await may(`Ưu đãi ${rong}`, { rong, S0: { hang: TOI(null, 3) } }, async ({ t }) => {
-      await mo(t, '/uudai');
+    await may(`Tài khoản ${rong}`, { rong, S0: { hang: TOI(null, 3) } }, async ({ t }) => {
+      await mo(t, '/taikhoan');
       await doi(t, async () => (await dem(t, `${khoiUD} .thv`)) > 0);
       k(`B1 [${rong}] thẻ không méo, không tràn, trang không cuộn ngang`, await khongTran(t) && await t.locator(`${khoiUD} > .thv`).boundingBox().then((b) => b.width <= rong && Math.abs(b.width / b.height - 85.6 / 54) < 0.04));
-      await chup(t, `uudai_kc_${rong}`);
+      await chup(t, `taikhoan_kc_${rong}`);
     });
   }
   await trinh.close();

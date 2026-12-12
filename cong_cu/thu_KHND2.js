@@ -295,35 +295,32 @@ async function trinhDuyet(pw) {
       const the = t.locator('.guide-card');
       k(`A6 [${rong}] thẻ video hướng dẫn: chữ guide.t / guide.s của demo`, await doi(t, async () => (await the.count()) === 1) && /Xem cách dùng app trong 60 giây/.test(await the.innerText()) && /Đặt món, trả bằng ví/.test(await the.innerText()));
       k(`A2 [${rong}] ô nhu cầu chỉ nhóm có món theo nhu_cau[] POS`, await doi(t, async () => J(await t.locator('.need-grid .need .t').allInnerTexts()) === J(['Ngủ ngon', 'Đẹp da', 'Tỉnh táo'])), J(await t.locator('.need-grid .need .t').allInnerTexts()));
-      const seg = t.locator('.hseg button');
-      k(`A6 [${rong}] "Bán chạy nhất | Ưu đãi nhiều nhất"`, await doi(t, async () => J(await seg.allInnerTexts()) === J(['Bán chạy nhất', 'Ưu đãi nhiều nhất'])), J(await seg.allInnerTexts()));
+      // KH-UUDAI-GON PA-A (chủ quán 12.12): Trang chủ bỏ tab "Ưu đãi nhiều nhất"; POS giả chỉ gắn nhãn Bán chạy → MỘT nhóm → tiêu đề khối, không hàng tab
+      const tdBan = t.locator('#home .sec-head h2[data-nd="home.seg.ban"]');
+      k(`A6 [${rong}] chỉ một nhóm "Bán chạy nhất" → tiêu đề khối (không hàng tab, không tab Ưu đãi nhiều nhất)`, await doi(t, async () => (await tdBan.count()) === 1) && (await tdBan.innerText()) === 'Bán chạy nhất' && (await t.locator('#home .hseg').count()) === 0);
       const ban = await t.locator('#home .grid2 .prod-card .prod-name').allInnerTexts();
       k(`A3 [${rong}] Bán chạy = món POS gắn nhãn "ban_chay" theo thứ tự menu (v52); không nhãn thứ hạng #1 #2; chip nhãn POS trên thẻ`, J(ban) === J(['Trà Phổ Nhĩ', 'Cà Phê Đen']) && (await t.locator('#home .grid2 .rk').count()) === 0
         && J(await t.locator('#home .grid2 .prod-card .nhan-chip').allInnerTexts()) === J(['Bán chạy', 'Bán chạy']), J(ban));
       k(`A4 [${rong}] Trang chủ chưa bấm video: 0 lời gọi youtube.com / nocookie`, ytPhat(S).length === 0, J(ytPhat(S)));
       k(`A6 [${rong}] không tràn ngang`, !(await tranNgang(t)));
       await chup(t, `trang-chu_${rong}`);
-      await seg.nth(1).click();
-      const dong = t.locator('#home .hseg + .grid2 .prod-card'); // KH-MENU-HL-2 (chủ quán 11.12): tab Ưu đãi dạng lưới thẻ món như Menu (thay danh sách .deal-list của demo)
-      k(`Ưu đãi [${rong}] lưới thẻ món sắp theo % giảm uu_dai (Cà Phê Đen 33% trước — KH-DOT-CO)`, await doi(t, async () => (await dong.count()) === 3)
+      await mo(t, '/uudai'); // món đang giảm: lưới "Ưu đãi mới" của tab Ưu đãi (cùng hàm uuDaiNhieuNhat — KH-UUDAI-GON)
+      const dong = t.locator('#rewards .ud-luoi > .prod-card:not(.ud-o)');
+      k(`Ưu đãi [${rong}] lưới Ưu đãi mới: thẻ món sắp theo % giảm uu_dai (Cà Phê Đen 33% trước — KH-DOT-CO)`, await doi(t, async () => (await dong.count()) === 3)
         && /Cà Phê Đen/.test(await dong.first().locator('.prod-name').innerText()) && (await t.locator('.deal-list').count()) === 0, await dong.first().innerText().catch(() => ''));
       k(`Ưu đãi [${rong}] không tràn ngang`, !(await tranNgang(t)));
-      await chup(t, `trang-chu-uu-dai_${rong}`);
+      await chup(t, `uu-dai-moi_${rong}`);
       await dong.first().click();
       k(`Ưu đãi [${rong}] chạm thẻ → Trang món`, await doi(t, async () => /Cà Phê Đen/.test(await chu(t, '.detail-name'))));
-      await mo(t, '/trangchu');
-      k(`Ưu đãi [${rong}] mở lại Trang chủ vẫn ở "Ưu đãi nhiều nhất" (nhớ trên máy như demo)`, await doi(t, async () => (await t.locator('.hseg button.on').count()) === 1 && (await t.locator('.hseg button.on').innerText()) === 'Ưu đãi nhiều nhất' && (await t.locator('#home .hseg + .grid2 .prod-card').count()) === 3));
     });
   }
   // KH-DOT-CO (22:10 11.12): Giờ vàng ĐANG chạy cho Cà Phê Đen — món có uu_dai (POS gửi) vẫn ở Ưu đãi nhiều nhất (thôi luật D5 bỏ món khỏi danh sách)
   them('uu-dai-gio-vang', { gio: [], S0: { gvMon: ['CF'] } }, async ({ t }) => {
-    await mo(t, '/trangchu');
-    await doi(t, async () => (await t.locator('.hseg button').count()) === 2);
-    await t.locator('.hseg button').nth(1).click();
-    const dong = t.locator('#home .hseg + .grid2 .prod-card .prod-name');
+    await mo(t, '/uudai'); // KH-UUDAI-GON: món đang giảm ở lưới "Ưu đãi mới"
+    const dong = t.locator('#rewards .ud-luoi > .prod-card:not(.ud-o) .prod-name');
     await doi(t, async () => (await dong.count()) > 0);
     const ten = await dong.allInnerTexts();
-    k('Ưu đãi (màn thật, KH-DOT-CO): Giờ vàng đang chạy cho Cà Phê Đen → món vẫn trong Ưu đãi theo uu_dai POS (3 món, Cà Phê Đen đầu)', ten.length === 3 && /Cà Phê Đen/.test(ten[0]), J(ten));
+    k('Ưu đãi mới (màn thật, KH-DOT-CO): Giờ vàng đang chạy cho Cà Phê Đen → món vẫn trong lưới theo uu_dai POS (3 món, Cà Phê Đen đầu)', ten.length === 3 && /Cà Phê Đen/.test(ten[0]), J(ten));
   });
   them('huong-dan', { gio: [] }, async ({ t, S }) => {
     await mo(t, '/trangchu');
@@ -354,14 +351,14 @@ async function trinhDuyet(pw) {
     await t.locator('.guide-card .gc-x').click();
     k('× ẩn thẻ', await doi(t, async () => (await t.locator('.guide-card').count()) === 0));
     await t.reload(); await t.waitForSelector('.phone');
-    await doi(t, async () => (await t.locator('.hseg').count()) === 1);
+    await doi(t, async () => (await t.locator('#home .grid2 .prod-card').count()) > 0);
     k('× nhớ trên máy: tải lại vẫn ẩn', (await t.locator('.guide-card').count()) === 0);
   });
   them('khong-link', { gio: [], S0: { menu: MENU.map((m) => ({ ...m, nhan: [] })), ban: { so_ban: 8, gia_tri: { 'guide.ds': [{ ten: 'Hỏng', thoi_luong: '', youtube: 'abc' }] } } } }, async ({ t }) => {
     await mo(t, '/trangchu');
     await doi(t, async () => (await t.locator('.need-grid').count()) === 1);
     k('A6 không link YouTube đúng nào → ẩn thẻ hướng dẫn', (await t.locator('.guide-card').count()) === 0);
-    k('A3 POS chưa gắn nhãn "Bán chạy" cho món nào → tab Bán chạy ẩn, chỉ còn "Ưu đãi nhiều nhất"', J(await t.locator('.hseg button').allInnerTexts()) === J(['Ưu đãi nhiều nhất']) && (await t.locator('#home .hseg + .grid2 .prod-card').count()) === 3);
+    k('A3 POS chưa gắn nhãn nào → không tab / tiêu đề Bán chạy, không khối món nổi bật (KH-UUDAI-GON PA-A: Trang chủ không còn tab Ưu đãi nhiều nhất)', (await t.locator('#home .hseg').count()) === 0 && (await t.locator('#home .sec-head h2[data-nd^="home.seg"]').count()) === 0);
   });
   them('loc-nhu-cau', { gio: [] }, async ({ t }) => {
     await mo(t, '/trangchu');

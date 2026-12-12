@@ -243,7 +243,10 @@ async function trinhDuyet(pw) {
     k('D2 Trang món thường: bậc thang lớn, "Giá của bạn" ở hạng Vàng 25.200đ', (await t.locator('.ladd .me').count()) === 1 && /25\.200đ/.test(await t.locator('.ladd .me').innerText()) && /giá của bạn/i.test(await t.locator('.ladd').innerText()));
     await mo(t, '/taikhoan');
     const ak = await chu(t);
-    k('C2 Tài khoản: thẻ đầu có tên + "Hạng Vàng"; ô nhanh Ví 85.000đ · Điểm 1.250 · Voucher 2', /Linh/.test(ak) && /Hạng Vàng/.test(ak) && /85\.000đ\s*\n?\s*Ví/.test(ak) && /1\.250\s*\n?\s*Điểm/.test(ak) && /2\s*\n?\s*Voucher/.test(ak), ak.slice(0, 260));
+    // KH-UUDAI-GON (góp ý 11:21): thẻ tên gọn (không 3 ô nhanh, không chữ hạng cạnh SĐT) → thẻ hạng lớn ngay dưới; số ví / điểm / voucher ở dòng "Điểm, ví và voucher"
+    await t.waitForSelector('#account .ud-the'); await t.waitForFunction(() => /Voucher \d/.test(document.querySelector('#account').innerText));
+    const tkTen = await t.locator('#account .tk-ten').innerText(), tkThe = await t.locator('#account .ud-the').innerText(), tkSo = await t.locator('#account .acc-it', { hasText: 'Điểm, ví và voucher' }).innerText();
+    k('C2 Tài khoản: thẻ tên có tên khách; thẻ hạng lớn "Vàng" ngay dưới; dòng "Điểm, ví và voucher": Ví 85.000đ · Điểm 1.250 · Voucher 2', /Linh/.test(tkTen) && /Vàng/i.test(tkThe) && /Ví 85\.000đ · Điểm 1\.250 · Voucher 2/.test(tkSo), JSON.stringify({ tkTen, tkSo }));
     k('C2 không bao giờ chữ "nợ"', khongNo(ak) && khongNo(tx + m + tm));
     k('C2 phép kiểm "nợ" bắt được bản giả "Công nợ" trong màn Tài khoản', !khongNo(ak + 'Công nợ'));
   });
@@ -251,7 +254,8 @@ async function trinhDuyet(pw) {
   await ca('b-khong-hang-vi-0', { pos: { toi: TOI(null, 0) } }, async (t, P, loi) => {
     await mo(t, '/taikhoan');
     const ak = await chu(t);
-    k('C2 Ví = 0 hiện "0đ" (số thật, không ẩn); hạng null không hiện "Hạng …" bịa', /0đ\s*\n?\s*Ví/.test(ak) && !/Hạng/.test(ak), ak.slice(0, 200));
+    await t.waitForFunction(() => /Ví 0đ/.test(document.querySelector('#account') ? document.querySelector('#account').innerText : ''), null, { timeout: 6000 }).catch(() => {});
+    k('C2 Ví = 0 hiện "Ví 0đ" (số thật, không ẩn); hạng null: thẻ tên không chữ hạng bịa, không thẻ hạng của khách (chỉ thẻ mời mua — KH-UUDAI-GON)', /Ví 0đ/.test(ak + await chu(t)) && !/Hạng/.test(await t.locator('#account .tk-ten').innerText()) && (await t.locator('#account .ud-the').count()) === 0, ak.slice(0, 200));
     await mo(t, '/trangchu');
     k('C1 hạng null: thẻ hội viên không có nhãn hạng bịa ("Thường 0%")', (await t.locator('.points-card .tier').count()) === 0 && !/Thường/.test(await t.locator('.points-card').innerText()));
     await mo(t, '/menu');
@@ -262,14 +266,15 @@ async function trinhDuyet(pw) {
 
   await ca('c-gv-tat', { pos: { gioVang: GV_TAT } }, async (t) => {
     await mo(t, '/trangchu');
-    k('E2 Giờ vàng tắt: Trang chủ vẫn hai ô một hàng, ô Giờ vàng MỜ "Hiện chưa có" (KH-UI-3c), không đếm ngược', (await t.locator('.hb-t-flash.hb-mo').count()) === 1 && (await t.locator('.hb-tiles .hb-tile').count()) === 2 && /Hiện chưa có/.test(await t.locator('.hb-t-flash').innerText()) && (await t.locator('.hb-t-flash .hb-s').count()) === 0);
+    // KH-UUDAI-GON PA-A (chủ quán 12.12, chờ duyệt ảnh): ô Giờ vàng ở Trang chủ CHỈ khi đang chạy — thay luật KH-UI-3c "luôn hai ô, ô mờ Hiện chưa có"
+    k('E2 Giờ vàng tắt: Trang chủ KHÔNG ô Giờ vàng (PA-A), chỉ ô Trắc nghiệm cả hàng, không "Hiện chưa có"', (await t.locator('.hb-t-flash').count()) === 0 && (await t.locator('.hb-tiles.mot .hb-tile').count()) === 1 && !/Hiện chưa có/.test(await t.locator('.hb-tiles').innerText()));
     await mo(t, '/menu');
     k('E2 Giờ vàng tắt: Menu không có ô / nhãn Giờ vàng', (await t.locator('.ct.gv').count()) === 0 && !/Giờ vàng/.test(await chu(t)));
   });
 
   await ca('d-gv-chua-toi', { pos: { gioVang: GV_CHUA, gioHoatDong: GHD({ bay_gio: BAY('19:00:00') }) } }, async (t) => {
     await mo(t, '/trangchu');
-    k('E2 chưa tới giờ: ô Trang chủ "Mở lúc 20:00"', /Mở lúc 20:00/.test(await t.locator('.hb-t-flash .hb-s').innerText()) && (await t.locator('.hb-t-flash .hb-s.live').count()) === 0);
+    k('E2 chưa tới giờ: Trang chủ chưa có ô Giờ vàng (PA-A — chỉ khi đang chạy); Menu vẫn báo giờ bắt đầu (dưới)', (await t.locator('.hb-tiles.mot').count()) === 1 && (await t.locator('.hb-t-flash').count()) === 0);
     await mo(t, '/menu');
     k('E2 chưa tới giờ: nhãn món "Giờ vàng −50% từ 20:00"; gv-head không "live"', /Giờ vàng −50% từ 20:00/.test(await t.locator('.prod-card', { hasText: 'Trà Lục Bảo' }).innerText()) && /^20:00$/.test((await t.locator('.ct.gv small').innerText()).trim()));
     k('D5 chưa tới giờ: món vẫn hiện bậc thang giá hạng bình thường', (await t.locator('.prod-card', { hasText: 'Trà Lục Bảo' }).locator('.lad').count()) === 1);
@@ -279,9 +284,8 @@ async function trinhDuyet(pw) {
     await mo(t, '/trangchu');
     const truoc = await t.locator('.hb-t-flash .hb-s').innerText();
     await t.clock.fastForward(4200); await cho(t); // đồng hồ giả thay chờ thật 4,2 giây
-    const sau = await t.locator('.hb-t-flash .hb-s').innerText();
-    k('E2 hết khung: tự đổi sang "Đã kết thúc", không tải lại', /^Còn 0:00:0\d$/.test(truoc) && sau === 'Đã kết thúc', `${truoc} → ${sau}`);
-    k('E2 hết khung: ô Trang chủ bỏ trạng thái "đang giảm" (không còn "món đang giảm", hết màu live)', /cuối ngày/.test(await t.locator('.hb-t-flash .hb-h').innerText()) && (await t.locator('.hb-t-flash .hb-s.live').count()) === 0);
+    const conO = await t.locator('.hb-t-flash').count();
+    k('E2 hết khung (PA-A): đang chạy có đếm ngược, hết giờ thì ô Giờ vàng TỰ ẨN, không tải lại; ô Trắc nghiệm chiếm cả hàng', /^Còn 0:00:0\d$/.test(truoc) && conO === 0 && (await t.locator('.hb-tiles.mot').count()) === 1, `${truoc} → ô còn ${conO}`);
   });
 
   // D4 — nếu POS (v3) trả menu cả khi chưa đăng nhập kèm gia_hang, bản lưu trên máy vẫn KHÔNG chứa gia_hang
@@ -310,7 +314,7 @@ async function trinhDuyet(pw) {
 
   for (const [cua, kiemTra] of [
     ['hang', async (t, loi) => { await mo(t, '/menu'); return loi.length === 0 && (await t.locator('.prod-card').count()) === 4 && !/NaN|undefined/.test(await chu(t)) && /25\.200/.test(await t.locator('.prod-card', { hasText: 'Trà Phổ Nhĩ' }).innerText()) && !/23\.800/.test(await chu(t)); }],
-    ['gioVang', async (t, loi) => { await mo(t, '/trangchu'); return loi.length === 0 && (await t.locator('.hb-t-flash.hb-mo').count()) === 1 && !/lỗi/i.test(await t.locator('.hb-tiles').innerText()) && (await t.locator('.points-card').count()) === 1; }], // KH-UI-3c: ô Giờ vàng luôn có mặt, lỗi → ô mờ
+    ['gioVang', async (t, loi) => { await mo(t, '/trangchu'); return loi.length === 0 && (await t.locator('.hb-t-flash').count()) === 0 && (await t.locator('.hb-tiles.mot').count()) === 1 && !/lỗi/i.test(await t.locator('.hb-tiles').innerText()) && (await t.locator('.points-card').count()) === 1; }], // KH-UUDAI-GON PA-A: lỗi → không ô Giờ vàng (trước: KH-UI-3c ô mờ)
     ['gioHoatDong', async (t, loi) => { await mo(t, '/trangchu'); return loi.length === 0 && !/Quán đang mở cửa|Quán đã/.test(await chu(t)) && (await t.locator('.points-card').count()) === 1; }],
   ]) {
     await ca('i-loi-' + cua, { pos: { hong: { [cua]: true } } }, async (t, P, loi) => {

@@ -120,11 +120,11 @@ const A = (t) => `/api/pos/anh-app/${t}/v1`;
   const hoTro = boCT(docTho('src/pages/HoTro.jsx')), tk = boCT(docTho('src/pages/TaiKhoan.jsx'));
   k('A5/A7 HoTro.jsx: hàng có giá trị POS (pos: tuPos(…)) gắn mục khoá ht.pos, không thì mục /admin (ndDau(h.so)); HoTro + TaiKhoan nghe dungQuan()', /h\.pos \? ndDau\('ht\.pos'\) : ndDau\(h\.so\)/.test(hoTro) && (hoTro.match(/pos: tuPos\('(dienThoai|zalo|email|diaChi)'\)/g) || []).length === 4 && /dungQuan\(\)/.test(hoTro) && /dungQuan\(\)/.test(tk));
   const menu = boCT(docTho('src/pages/Menu.jsx')), monO = boCT(docTho('src/components/MonO.jsx')), thv = boCT(docTho('src/components/TheHoiVien.jsx'));
-  const vi = boCT(docTho('src/pages/ViTien.jsx')), dq = boCT(docTho('src/pages/DoiQua.jsx')), ud = boCT(docTho('src/pages/UuDai.jsx'));
+  const vi = boCT(docTho('src/pages/ViTien.jsx')), dq = boCT(docTho('src/pages/DoiQua.jsx')), ud = boCT(docTho('src/components/TheHangLon.jsx')); // KH-UUDAI-GON: thẻ hạng lớn (truyền id hạng) chuyển từ UuDai.jsx sang TheHangLon.jsx (đầu Tài khoản)
   k('A1 MỘT hàm ảnh dùng chung: MonO.jsx xuất AnhPos + dungAnhPos; AnhMon đi qua AnhPos; Menu / Ví / Đổi quà dùng AnhPos, thẻ dùng dungAnhPos',
     /export function AnhPos\(/.test(monO) && /export function dungAnhPos\(/.test(monO) && /function AnhMon[\s\S]*?<AnhPos /.test(monO)
     && /<AnhPos /.test(menu) && /<AnhPos /.test(vi) && /<AnhPos /.test(dq) && /dungAnhPos\(/.test(thv) && /anhNhomPos\(/.test(menu));
-  k('A3 TheHoiVien.jsx: ảnh thẻ (anhHang + lớp thv-anh / co-anh), data-nd the.thv.anh; UuDai truyền id hạng', /anhHang\(/.test(thv) && /thv-anh/.test(thv) && /co-anh/.test(thv) && /'the\.thv\.anh'/.test(thv) && /hang=\{\{ id: h\.id,/.test(ud));
+  k('A3 TheHoiVien.jsx: ảnh thẻ (anhHang + lớp thv-anh / co-anh), data-nd the.thv.anh; thẻ hạng lớn (TheHangLon) truyền id hạng', /anhHang\(/.test(thv) && /thv-anh/.test(thv) && /co-anh/.test(thv) && /'the\.thv\.anh'/.test(thv) && /hang=\{\{ id: h\.id,/.test(ud));
   k('A4 Ví + Menu (gói nạp) đọc ảnh /goi-nap; Đổi quà đọc ảnh /qua — cùng anhTheoMa', /anhTheoMa\(/.test(vi) && /anhTheoMa\(/.test(menu) && /anhTheoMa\(/.test(dq));
   const css = docTho('src/giaoDien/anh_pos.css');
   k('A3 CSS ảnh POS ở tệp App thêm (anh_pos.css): ảnh thẻ object-fit cover phủ kín; không màu (K9); demo*.css không đổi', /\.thv-anh\{[^}]*object-fit:cover/.test(css.replace(/\s/g, '')) && !/#[0-9a-f]{3,8}\b|rgba?\(/i.test(css));
@@ -223,14 +223,14 @@ async function trinhDuyet(pw) {
     const the = await ev(t, () => [...document.querySelectorAll('.screen.active .the-luoi .thv')].map((x) => { const i = x.querySelector('img.thv-anh'); const r = i && i.getBoundingClientRect(), R = x.getBoundingClientRect(); const g = x.querySelector('.thv-giam'); return { ten: x.getAttribute('aria-label'), co: x.classList.contains('co-anh') && x.classList.contains('chi-anh'), src: i && i.getAttribute('src'), kin: !!r && Math.abs(r.width - R.width) < 1 && Math.abs(r.height - R.height) < 1, fit: i && getComputedStyle(i).objectFit, khoa: i && i.dataset.ndKhoa, chuApp: !!x.querySelector('.thv-than, .thv-van'), giam: g && g.innerText }; }));
     const bac = (the || []).find((x) => /Bạc/.test(x.ten || '')) || {};
     k('A3 Menu › Thẻ thành viên: thẻ Bạc có ảnh POS phủ kín (object-fit cover), lớp co-anh chi-anh; data-nd-khoa pos; KH-THE-ANH-1: không chữ App trên ảnh, chỉ khung −5%', bac.co && bac.src === A('the-bac') && bac.kin && bac.fit === 'cover' && bac.khoa === 'pos' && !bac.chuApp && bac.giam === '−5%', J(the));
-    await mo('/uudai');
+    await mo('/taikhoan'); // KH-UUDAI-GON: thẻ hạng lớn ở đầu Tài khoản
     await doi(t, async () => (await t.locator('.screen.active .ud-the .thv').count()) > 0);
     await t.waitForTimeout(300);
     const ud = await ev(t, () => { const x = document.querySelector('.screen.active .ud-the .thv'); const i = x && x.querySelector('img.thv-anh'); const g = x && x.querySelector('.thv-giam'); const rg = g && g.getBoundingClientRect(), rx = x && x.getBoundingClientRect();
       if (i) i.style.pointerEvents = 'auto'; // ảnh có pointer-events:none — bật lại để elementFromPoint thấy nó nếu nó nằm TRÊN khung %
       const tren = rg && document.elementFromPoint(rg.left + rg.width / 2, rg.top + rg.height / 2);
       return x && { co: x.classList.contains('chi-anh'), src: i && i.getAttribute('src'), giam: g && g.innerText, trong: rg && rg.top >= rx.top && rg.right <= rx.right, giamTren: !!tren && !!tren.closest('.thv-giam'), chuApp: !!x.querySelector('.thv-than') }; });
-    k('A3 Ưu đãi: thẻ hội viên (hạng Vàng, khách có id) dùng ảnh /hang; KH-THE-ANH-1: chỉ ảnh + khung "−10%" nằm trong thẻ, ĐÈ lên ảnh; không chữ App khác', !!ud && ud.co && ud.src === A('the-vang') && ud.giam === '−10%' && ud.trong && ud.giamTren && !ud.chuApp, J(ud));
+    k('A3 Tài khoản (thẻ hạng lớn — chuyển từ Ưu đãi, KH-UUDAI-GON): thẻ hội viên (hạng Vàng, khách có id) dùng ảnh /hang; KH-THE-ANH-1: chỉ ảnh + khung "−10%" nằm trong thẻ, ĐÈ lên ảnh; không chữ App khác', !!ud && ud.co && ud.src === A('the-vang') && ud.giam === '−10%' && ud.trong && ud.giamTren && !ud.chuApp, J(ud));
     await mo('/uudai/hang');
     await doi(t, async () => (await t.locator('.screen.active .thv.mini').count()) > 0);
     const mn = await ev(t, () => [...document.querySelectorAll('.screen.active .thv.mini')].map((x) => [x.classList.contains('co-anh'), (x.querySelector('img') || { getAttribute: () => null }).getAttribute('src')]));
@@ -264,7 +264,7 @@ async function trinhDuyet(pw) {
   });
 
   await may('anh — thẻ Vàng ảnh 404', { chan: ['/api/pos/anh-app/the-vang/v1'] }, async ({ t, mo }) => {
-    await mo('/uudai');
+    await mo('/taikhoan'); // KH-UUDAI-GON: thẻ hạng lớn ở đầu Tài khoản
     await doi(t, async () => (await t.locator('.screen.active .ud-the .thv').count()) > 0);
     await t.waitForTimeout(600);
     const x = await ev(t, () => { const e = document.querySelector('.screen.active .ud-the .thv'); return e && [e.className, !!e.querySelector('img.thv-anh'), getComputedStyle(e.querySelector('.thv-van')).display]; });
@@ -273,9 +273,9 @@ async function trinhDuyet(pw) {
 
   for (const rong of [360, 430]) {
     await may(`anh ${rong}`, { rong }, async ({ t, mo }) => {
-      await mo('/uudai');
+      await mo('/taikhoan'); // KH-UUDAI-GON: thẻ hạng lớn ở đầu Tài khoản
       await doi(t, async () => (await t.locator('.screen.active .ud-the .thv.co-anh').count()) > 0);
-      const r = await ev(t, () => { const x = document.querySelector('.screen.active .ud-the .thv'); const i = x.querySelector('img'); const a = x.getBoundingClientRect(), b = i.getBoundingClientRect(); return [a.width / a.height * 100, Math.abs(a.width - b.width) < 1 && Math.abs(a.height - b.height) < 1, document.documentElement.scrollWidth <= innerWidth + 1]; });
+      const r = await ev(t, () => { const x = document.querySelector('.screen.active .ud-the .thv'); const i = x.querySelector('img'); const a = x.getBoundingClientRect(), b = i.getBoundingClientRect(); return [a.width / a.height * 100, b.left <= a.left + 0.5 && b.top <= a.top + 0.5 && b.right >= a.right - 0.5 && b.bottom >= a.bottom - 0.5, document.documentElement.scrollWidth <= innerWidth + 1]; }); // ảnh PHỦ KÍN khung (ảnh mẫu vuông có nền kem được phóng — KH-THE-ANH-2; ảnh đúng khung thì bằng khung)
       k(`A3 ${rong}px: thẻ giữ tỉ lệ 85,6 × 54 (158), ảnh phủ kín, không tràn ngang`, !!r && Math.abs(r[0] - 158.5) <= 1 && r[1] && r[2], J(r));
       await mo('/menu');
       await doi(t, async () => (await oNhom(t) || []).some((o) => o.img));
@@ -295,9 +295,9 @@ async function trinhDuyet(pw) {
       await mo('/menu/nap-tien');
       await doi(t, async () => (await t.locator('.screen.active .mn-nap-goi').count()) > 1);
       k(`K5 ${che}: Menu › Nạp tiền không ảnh gói`, await ev(t, () => document.querySelectorAll('.screen.active .mn-nap-goi img').length) === 0);
-      await mo('/uudai');
+      await mo('/taikhoan'); // KH-UUDAI-GON: thẻ hạng lớn ở đầu Tài khoản
       await doi(t, async () => (await t.locator('.screen.active .ud-the .thv').count()) > 0);
-      k(`K5 ${che}: Ưu đãi — thẻ tô màu cũ (không co-anh / thv-anh)`, await ev(t, () => { const x = document.querySelector('.screen.active .ud-the .thv'); return /\bvang\b/.test(x.className) && !/co-anh/.test(x.className) && !x.querySelector('img.thv-anh'); }) === true);
+      k(`K5 ${che}: Tài khoản (thẻ hạng lớn) — thẻ tô màu cũ (không co-anh / thv-anh)`, await ev(t, () => { const x = document.querySelector('.screen.active .ud-the .thv'); return /\bvang\b/.test(x.className) && !/co-anh/.test(x.className) && !x.querySelector('img.thv-anh'); }) === true);
       await mo('/uudai/vi?nap=1');
       await doi(t, async () => (await t.locator('.vt-goi-ds .vt-goi').count()) > 1);
       k(`K5 ${che}: Ví — bảng gói không ảnh`, await ev(t, () => document.querySelectorAll('.vt-goi-ds img').length) === 0);

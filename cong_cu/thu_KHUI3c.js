@@ -68,7 +68,9 @@ const DONG_KHOA = 'Đăng nhập để mở khoá chức năng';
     k('A2 khách mà máy còn kết quả cũ: vẫn là ô khoá, không lộ thể trạng', chuThuan(khachCoLuu) === `Trắc nghiệm 🔒 ${DONG_KHOA}`, chuThuan(khachCoLuu));
   } catch (e) { k('dựng OTracNghiem', false, String(e && e.message).split('\n')[0]); }
   k('A1/B1 độ mờ ô: một chỗ trong CSS, quanh .55 (.4–.7), dòng khoá không mờ', (() => { const m = /\.hb-mo[^{]*\{[^}]*opacity:\s*(\.\d+|0?\.\d+)/.exec(css); return !!m && +m[1] >= 0.4 && +m[1] <= 0.7; })() && /\.hb-khoa/.test(css) && !/\.hb-khoa\s*\{[^}]*opacity/.test(css));
-  k('B4 .hb-tiles luôn hai cột: luật "giãn hết hàng khi chỉ một ô" đã bỏ', !/\.hb-tiles:has\(> :only-child\)/.test(css) && /\.hb-tiles\{[^}]*grid-template-columns:\s*1fr 1fr/.test(doc('src/giaoDien/demo_tracnghiem.css')));
+  // KH-UUDAI-GON PA-A (chủ quán 12.12 09:36–09:45, chờ duyệt ảnh): ô Giờ vàng ở Trang chủ CHỈ khi Giờ vàng đang chạy → còn một ô thì .hb-tiles.mot (ô chiếm cả hàng). Thay luật "luôn hai cột".
+  k('B4 .hb-tiles hai cột khi đủ hai ô (demo); chỉ còn ô Trắc nghiệm → lớp .mot một cột (PA-A); không dùng :has (Zalo)', !/\.hb-tiles:has\(> :only-child\)/.test(css) && /\.hb-tiles\{[^}]*grid-template-columns:\s*1fr 1fr/.test(doc('src/giaoDien/demo_tracnghiem.css'))
+    && /\.hb-tiles\.mot\{ grid-template-columns:1fr; \}/.test(css) && /\.hb-tiles\.mot \.hb-mo \.hb-khoa\{ min-height:0; \}/.test(css));
   k('A3 KhoaTienIch (khối dùng chung) còn nguyên viên nhãn cho việc sau; OTracNghiem không dùng nó', /khoa-nhan/.test(doc('src/components/KhoaTienIch.jsx')) && !/<KhoaTienIch/.test(doc('src/components/OTracNghiem.jsx')));
 
   console.log('Phần 2 — App thật trong Chromium');
@@ -162,11 +164,11 @@ async function trinhDuyet(pw) {
         const nhanGv = o.gv && o.gv.chu.find((c) => c.lop.includes('hb-k'));
         const phuGv = o.gv && o.gv.chu.find((c) => c.lop.includes('hb-h'));
         const tag = `${rong}px · chữ ${co}`;
-        k(`C1a ${tag}: hai ô một hàng (cùng hàng, hai nửa)`, !!o.gv && !!o.tn && Math.abs(o.gv.tren - o.tn.tren) < 1 && o.gv.rong > rong * 0.3 && o.tn.rong > rong * 0.3 && Math.abs(o.gv.rong - o.tn.rong) < 2, JSON.stringify([o.gv && o.gv.rong, o.tn && o.tn.rong]));
-        k(`C1a ${tag}: ô Giờ vàng mờ, chữ "Giờ vàng" + "Hiện chưa có", đọc được (mờ .4–.7)`, !!nhanGv && !!phuGv && phuGv.chu === 'Hiện chưa có' && nhanGv.chu.toLowerCase().includes('giờ vàng') && nhanGv.mo >= 0.4 && nhanGv.mo <= 0.7 && phuGv.mo >= 0.4 && phuGv.mo <= 0.7 && o.gv.icMo >= 0.4 && o.gv.icMo <= 0.7, JSON.stringify(o.gv));
+        // KH-UUDAI-GON PA-A: Giờ vàng không chạy → KHÔNG ô Giờ vàng (không ô mờ "Hiện chưa có"); ô Trắc nghiệm chiếm cả hàng
+        const rongHang = await t.evaluate(() => document.querySelector('.hb-tiles').clientWidth);
+        k(`C1a ${tag}: Giờ vàng không chạy → không ô Giờ vàng, không chữ "Hiện chưa có"; ô Trắc nghiệm cả hàng`, !o.gv && !nhanGv && !phuGv && !!o.tn && o.tn.rong > rongHang * 0.85 && !/Hiện chưa có/.test(await t.locator('.hb-tiles').innerText()), JSON.stringify([o.tn && o.tn.rong, rongHang]));
         k(`C1a ${tag}: ô Trắc nghiệm mờ (nhãn), dòng khoá KHÔNG mờ (=1) và có chữ đúng`, !!nhanTn && nhanTn.mo >= 0.4 && nhanTn.mo <= 0.7 && !!dong && dong.mo === 1 && /Đăng nhập để mở khoá chức năng/.test(dong.chu), JSON.stringify(o.tn));
-        k(`C1a ${tag}: KHÔNG phần tử nào phủ chồng lên chữ nhãn / dòng khoá; không phần tử nổi trong ô; chữ không tràn ô`, !!o.tn && !!o.gv && o.tn.chu.concat(o.gv.chu).every((c) => !c.bi && !c.tran) && o.tn.noi === 0 && o.gv.noi === 0, JSON.stringify(o));
-        k(`C1a ${tag}: ô Giờ vàng không "suất", không số %, không đếm ngược`, !/suất|\d/.test(await t.locator('.hb-t-flash').innerText()));
+        k(`C1a ${tag}: KHÔNG phần tử nào phủ chồng lên chữ nhãn / dòng khoá; không phần tử nổi trong ô; chữ không tràn ô`, !!o.tn && o.tn.chu.every((c) => !c.bi && !c.tran) && o.tn.noi === 0, JSON.stringify(o));
         k(`C1a ${tag}: Lỗi JS = 0`, loi.length === 0, loi.join('|'));
         if (luuAnh) await t.locator('.hb-one').screenshot({ path: path.join(luuAnh, `app_chua_dn_${rong}_chu${co.replace('%', '')}.png`) });
       });
@@ -192,15 +194,13 @@ async function trinhDuyet(pw) {
     await mo(t, '/trangchu');
     const o = await t.evaluate(DO);
     const chuTrang = await t.locator('body').innerText();
-    k('C1d lỗi /gio-vang: ô Giờ vàng mờ "Hiện chưa có", không chữ lỗi to lên Trang chủ, hai ô vẫn một hàng', !!o.gv && o.gv.chu.every((c) => c.mo >= 0.4 && c.mo <= 0.7) && /Hiện chưa có/.test(await t.locator('.hb-t-flash').innerText()) && !/lỗi|Lỗi|thử lại/.test(await t.locator('.hb-tiles').innerText()) && !!o.tn && Math.abs(o.gv.tren - o.tn.tren) < 1, JSON.stringify(o.gv) + chuTrang.slice(0, 100));
+    k('C1d lỗi /gio-vang: không ô Giờ vàng (PA-A), không chữ lỗi to lên Trang chủ, ô Trắc nghiệm cả hàng', !o.gv && !/lỗi|Lỗi|thử lại/.test(await t.locator('.hb-tiles').innerText()) && !!o.tn && (await t.locator('.hb-tiles.mot').count()) === 1, JSON.stringify(o.gv) + chuTrang.slice(0, 100));
     k('C1d lỗi /gio-vang: Lỗi JS = 0', loi.length === 0, loi.join('|'));
   });
 
   await ca('cham', { dn: false, pos: { gioVang: GV_TAT } }, async (t) => {
     await mo(t, '/trangchu');
-    const truoc = t.url();
-    await t.locator('.hb-t-flash').click(); await t.waitForTimeout(400);
-    k('C1e chạm ô Giờ vàng mờ → không đi đâu', t.url() === truoc && (await t.locator('.hb-t-flash').count()) === 1, t.url());
+    k('C1e Giờ vàng không chạy → không có ô Giờ vàng để chạm (PA-A)', (await t.locator('.hb-t-flash').count()) === 0);
     await t.locator('.hb-t-quiz').click(); await t.waitForTimeout(500);
     k('C1e chạm ô Trắc nghiệm khoá → /dangnhap?tiep=/tracnghiem', /\/dangnhap\?tiep=%2Ftracnghiem/.test(t.url()), t.url());
   });
@@ -209,10 +209,10 @@ async function trinhDuyet(pw) {
     // B3: /gio-vang về chậm — trong lúc chờ đã có ô mờ (đủ hai ô, không nháy "mất rồi hiện"); dữ liệu về thì ô sáng lên.
     await t.goto(URL0 + '/trangchu'); await t.waitForSelector('.phone'); await t.waitForTimeout(600);
     const dangTai = await t.evaluate(DO);
-    k('B3 đang tải lần đầu: đã có đủ hai ô, ô Giờ vàng mờ "Hiện chưa có" (không nháy mất rồi hiện)', !!dangTai.gv && !!dangTai.tn && dangTai.gv.chu.every((c) => c.mo < 1) && /Hiện chưa có/.test(await t.locator('.hb-t-flash').innerText()), JSON.stringify(dangTai.gv));
+    k('B3 đang tải lần đầu (PA-A): chưa biết Giờ vàng → chưa có ô Giờ vàng, ô Trắc nghiệm cả hàng (không ô mờ "Hiện chưa có")', !dangTai.gv && !!dangTai.tn && (await t.locator('.hb-tiles.mot').count()) === 1, JSON.stringify(dangTai.gv));
     await t.waitForTimeout(3500);
     const xong = await t.evaluate(DO);
-    k('B3 dữ liệu về, có chương trình → ô Giờ vàng sáng lên', !!xong.gv && xong.gv.chu.every((c) => c.mo === 1) && /Còn 1:/.test(await t.locator('.hb-t-flash').innerText()), JSON.stringify(xong.gv));
+    k('B3 dữ liệu về, Giờ vàng đang chạy → ô Giờ vàng hiện (sáng), hai ô một hàng', !!xong.gv && xong.gv.chu.every((c) => c.mo === 1) && /Còn 1:/.test(await t.locator('.hb-t-flash').innerText()) && (await t.locator('.hb-tiles.mot').count()) === 0 && Math.abs(xong.gv.tren - xong.tn.tren) < 1, JSON.stringify(xong.gv));
   });
 
   await trinh.close();

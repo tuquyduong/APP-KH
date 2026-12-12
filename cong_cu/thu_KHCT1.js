@@ -162,7 +162,8 @@ async function trinhDuyet(pw) {
       k(`B5 [${n}] chưa đăng nhập: không dòng chúc mừng / mời nhập ngày sinh`, !van.includes(MOI_SN) && !van.includes(MOI_NHAP));
       const auth = S.goi.filter((g) => g.duong === '/chuong-trinh').map((g) => g.auth);
       k(`A2 [${n}] GET /chuong-trinh đúng MỘT lần, KHÔNG có Authorization`, auth.length === 1 && auth[0] === '', JSON.stringify(auth));
-      k(`B1 [${n}] khối nằm trên thẻ hạng / thẻ mời đăng nhập`, await t.evaluate(() => { const a = document.querySelector('.ct-khoi'), b = document.querySelector('.top-row, .tier-card'); return !!a && (!b || !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)); }));
+      // KH-UUDAI-GON (chủ quán 12.12 góp ý 12:16): Chương trình đặc biệt là khối riêng DƯỚI khu trên cùng (thẻ mời đăng nhập) và lưới "Ưu đãi mới" — thay luật cũ "khối nằm trên thẻ hạng"
+      k(`B1 [${n}] khối nằm DƯỚI thẻ mời đăng nhập (khu trên cùng của Ưu đãi — KH-UUDAI-GON)`, await t.evaluate(() => { const a = document.querySelector('.ct-khoi'), b = document.querySelector('#rewards .top-row'); return !!a && !!b && !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_PRECEDING); }));
       k(`B6 [${n}] chữ dài không tràn ngang (cả mô tả không dấu cách)`, await khongTran(t) && await t.evaluate(() => [...document.querySelectorAll('.ct-khoi .voucher')].every((e) => e.getBoundingClientRect().right <= window.innerWidth + 1 && e.scrollWidth <= e.clientWidth + 1)));
       await chup(t, `chua-dn_${rong}`);
     });
