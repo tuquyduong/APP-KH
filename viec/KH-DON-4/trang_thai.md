@@ -1,5 +1,5 @@
 # KH-DON-4 — trạng thái
-- Nhánh viec/KH-DON-4 từ main cec6887 (máy w-dkgd). Không push, không gộp.
+- Nhánh viec/KH-DON-4 từ main cec6887, rebase lên fbb943f (gộp KH-THU-TONG-2b — chỉ bài Chromium, src/ không đổi) lúc 20:45. Máy w-dkgd. Không push, không gộp.
 - `KHONG_TRINH_DUYET=1 npm test` trên nhánh: 157 đạt · 0 hỏng. `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du`: 160 đạt · 0 hỏng (K9 màu / phông chỉ từ demo, K10 chữ cứng không tăng).
 - thu_KHDON4 (mới): gốc 16/22 → nhánh 38/0. Bài cũ đổi theo luật mới: KHUI3c gốc 9/3 → 12/0 · KHUUDAIGON gốc 36/1 → 37/0 · KHGVANHMON gốc 13/1 → 14/0.
 
@@ -24,7 +24,7 @@
 5. Menu "Nhiều ưu đãi nhất": KHÔNG thấy trùng tên / trùng nhóm (Chromium + POS giả có đợt / Giờ vàng — danh sách nhóm mỗi tên một lần) → không sửa; ghi Phát hiện (trùng nội dung với tab Ưu đãi là theo thiết kế).
 
 ## Chromium (NODE_PATH=$(npm root -g), từng bài một, máy 2 nhân) trên nhánh
-KHDOI2 101/0 · KHTHANHDUOI1 52/0 · KHNHANH2 72/0 · KHNHANMON 43/0 · KHSUATONG1 53/0 · KHIOSWEB5 373/0 (lần 2) · KHMENUHL 44/0 · KHUI3c 52/0 · KHUUDAIGON 161/0 · KHGVANHMON 71/0 · KHKHOP1 90/0 · KHADMIN2 75/0 · KHUI3a 86/0 · KHUI3d 172/6 (chỉ A3 — chính sách, máy khác).
+KHDOI2 101/0 · KHTHANHDUOI1 52/0 · KHNHANH2 72/0 · KHNHANMON 43/0 · KHSUATONG1 53/0 · KHIOSWEB5 373/0 (lần 2) · KHMENUHL 44/0 · KHUI3c 52/0 · KHUUDAIGON 161/0 · KHGVANHMON 71/0 · KHKHOP1 90/0 · KHADMIN2 75/0 · KHUI3a 86/0 · KHUI3d 178/0 (sau rebase fbb943f). `KHONG_TRINH_DUYET=1 npm test` sau rebase: 157/0.
 Gốc (bản gốc của bài trên nhánh trước khi sửa bài): KHNHANH2 71/1 · KHNHANMON 41/2 · KHSUATONG1 51/1. Gốc cec6887: KHDOI2 97/1 · KHTHANHDUOI1 51/1 · KHIOSWEB5 358/3 · KHMENUHL 42/2 · KHUI3d 172/6 (A3).
 
 ## Thử tay (chủ quán, điện thoại)

@@ -1,4 +1,4 @@
-Gốc: cec6887 (main). Chạy KHONG_TRINH_DUYET=1 (đúng số GitHub đếm); bài của nhánh chép vào cây gốc (git worktree cec6887) rồi chạy.
+Gốc cổng: fbb943f (main sau gộp KH-THU-TONG-2b — chỉ sửa ca Chromium KHSINH1 / KHUI3d / KHUI4, src/ GIỐNG cec6887; nhánh rebase lên fbb943f). Số đỏ trên gốc đo ở cec6887 (cùng src/). Chạy KHONG_TRINH_DUYET=1 (đúng số GitHub đếm); bài của nhánh chép vào cây gốc (git worktree cec6887) rồi chạy.
 thu_KHDON4.js trên gốc: 16 đạt · 22 hỏng (A1 ô giữ chỗ, B1/B3 câu khongMon, C1–C3 dọn OGioVang / CSS / chú thích, D1 nhóm Trang món, E1/E3 dòng hạng pt 0 rơi về giá vãng lai, E4 Kiểm khớp v54–v56, F1 ảnh Giờ vàng, F2 nenAnh dò trong suốt mỗi lần nén) · trên nhánh 38 đạt · 0 hỏng
 SỐ CA cong_cu/thu_KHDON4.js: 38
 Bài cũ đổi theo luật mới (đỏ trên gốc — bài đỏ hợp lệ):
