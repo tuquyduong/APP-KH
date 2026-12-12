@@ -76,13 +76,12 @@ export const sachDuong = (s) => String(s || '').replace(/\s+/g, ' ').replace(/^[
 /** dia_chi gửi POST /giao/bao-phi: "<mã>, <đường>, <Phường …>, Hà Nội". `phuong` = mục PHUONG_HN hoặc null; `ma` = Plus Code hoặc ''.
  *  Mã ĐẦU (chat thử Ahamove 07.12: mã cuối bị Ahamove bỏ qua với địa chỉ "ngách … ngõ …"; mã đầu được theo 3/3).
  *  Không vượt DIA_CHI_TOI_DA nếu còn cách: giữ mã + đường + Phường đã chọn; tên phường sổ App không nhận ra (`phuongChu`, ≤ 60) quá chỗ thì
- *  cắt bớt từ cuối (theo từ), hết chỗ thì bỏ. Chỉ đường (+ mã) đã quá trần thì trả nguyên — màn kiểm bằng `diaChiQuaDai` và nhắc khách rút gọn. */
+ *  BỎ hẳn (không cắt dở — cắt theo từ có thể thành tên phường khác). Chỉ đường (+ mã) đã quá trần thì trả nguyên — màn kiểm bằng `diaChiQuaDai` và nhắc khách rút gọn. */
 export function ghepDiaChi({ duong, phuong, phuongChu = '', ma }) { // phuongChu: tên phường sổ App không nhận ra (ngoài 126 phường mới) — giữ nguyên khi chưa chọn Phường (N4)
   const ghep = (p) => [ma || '', sachDuong(duong), p, TINH].filter(Boolean).join(', ');
   if (phuong) return ghep(tenDayDu(phuong));
-  let p = sachDuong(phuongChu);
-  while (p && ghep(p).length > DIA_CHI_TOI_DA) p = sachDuong(p.split(' ').slice(0, -1).join(' '));
-  return ghep(p);
+  const p = sachDuong(phuongChu);
+  return p && ghep(p).length > DIA_CHI_TOI_DA ? ghep('') : ghep(p); // không vừa → BỎ hẳn tên phường sổ (cắt theo từ có thể ra tên một phường khác có thật — soát KH-KHOP-2)
 }
 /** true khi chữ địa chỉ dài quá trần POS (đếm như POS: gộp khoảng trắng, cắt hai đầu). */
 export const diaChiQuaDai = (s) => String(s || '').trim().replace(/\s+/g, ' ').length > DIA_CHI_TOI_DA;

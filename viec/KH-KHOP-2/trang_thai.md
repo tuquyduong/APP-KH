@@ -38,3 +38,7 @@ viec/KH-KHOP-1/ + cong_cu/thu_KHKHOP1.js) → máy đặt KH-KHOP-2, bài mới 
 - Mốc 5f20c57: `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 5f20c57 HEAD viec/KH-KHOP-2` ✓ CỔNG CHẠY ĐẠT.
 
 HEAD ĐÃ KIỂM: 2f418f7
+
+## Soát độc lập (chat App KH, 12.12 ~08:45) — ĐẠT 13/13
+Sửa theo nghi ngờ 1 của soát (chat quyết): ghepDiaChi không cắt tên phường sổ theo từ nữa (có thể ra tên một phường khác có thật) — không vừa 200 thì BỎ hẳn tên phường sổ.
+Bài thu_KHKHOP2 C3/C4 đổi theo (vẫn 23 ca). Ghi nhận (có từ trước, việc sau): KhoiGiao.jsx câu gh.diaChi.ngan không gắn khoá (hiện data-nd="tt.thongBao").
