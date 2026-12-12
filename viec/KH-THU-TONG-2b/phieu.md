@@ -20,6 +20,9 @@ cong_cu/thu_KHUI4.js
 - cong_cu/thu_KHUI3d.js — A3 đếm nút xưng hô ở khối .pf-chips ĐẦU (nút Giới tính của thẻ Thông tin thêm cũng .pf-chips). Chỉ đổi ca Chromium.
 - cong_cu/thu_KHUI4.js — A6 nhóm Chính sách: dòng ĐẦU nhóm là Điều kiện giao dịch chung khi BAT_DIEU_KIEN (Chính sách riêng tư thành dòng 5, ngoài màn nên chưa có bút). Chỉ đổi ca Chromium.
 
+## Bài thử đỏ
+không — không đổi src/; chỉ sửa ca Chromium của 3 bài thử cũ ghi cứng trạng thái tắt (đỏ trong Chromium trên gốc cec6887, ghi ở bang_chung_do.txt; GitHub không có trình duyệt nên không đếm được đỏ)
+
 ## Câu hỏi
 (không)
 
