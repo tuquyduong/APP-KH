@@ -312,7 +312,7 @@ async function trinhDuyet(pw) {
       await ca(`hoso-${rong}-${co}`, { rong }, async (t, S) => {
         const nhan = `${rong}/${co}`;
         await mo(t, '/taikhoan/thongtin', co);
-        const chips = await t.locator('.pf-chips button').allInnerTexts();
+        const chips = await t.locator('.pf-card').first().locator('.pf-chips button').allInnerTexts(); // thẻ đầu — thẻ Giới tính (bật cùng Chính sách bản 3, KH-CS-2-BAT) cũng dùng .pf-chips
         k(`B1 [${nhan}] thẻ "Quán gọi bạn là" đầu màn, 7 nút theo XUNG_HO`, JSON.stringify(chips) === JSON.stringify(['anh', 'chị', 'cô', 'chú', 'bác', 'em', 'bạn']) && /Quán gọi bạn là/.test(await t.locator('.pf-card').first().innerText()), JSON.stringify(chips));
         k(`B1 [${nhan}] nút đang chọn = xưng hô hiện tại (chị)`, await t.locator('.pf-chips button.on').innerText() === 'chị');
         k(`B1 [${nhan}] xem trước kiểu demo theo giờ POS (không theo đồng hồ máy)`, /Chào buổi tối,\s*chị\s*Linh!/.test(await t.locator('.pf-prev').innerText()), await t.locator('.pf-prev').innerText());

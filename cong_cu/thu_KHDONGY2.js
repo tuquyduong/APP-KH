@@ -261,6 +261,8 @@ const CAU_POS = 'Để tiếp tục, bạn cần đọc và đồng ý Chính s�
 const SDT = '0909123456';
 const BAT_DQ = JSON.stringify({ so_ban: 1, gia_tri: { 'hien.dq': true } }); // bật Đổi điểm lấy quà (mặc định tắt)
 
+// Số bản chính sách App đang dùng (KH-CS-2-BAT 19:30 12.12: 1 → 2) — các ca trình duyệt theo số này, không ghi cứng 1.
+const PB = Number((/export const PHIEN_BAN_CHINH_SACH = (\d+);/.exec(docTho('src/chinhSach.js')) || [])[1]) || 1;
 async function trinhDuyet(pw) {
   const { taoPos, ganVao, URL0 } = PG;
   await PG.dungApp();
@@ -292,7 +294,7 @@ async function trinhDuyet(pw) {
     k(`[${ten}] trang không báo lỗi JS`, loiTrang.length === 0, loiTrang[0]);
     await ctx.close();
   }
-  const batChan = (pos, kh, ban = 1) => { kh.dong_y = 0; pos.tinh.banBatBuoc = ban; pos.tinh.cauDongY = null /* lời mặc định của POS giả = câu v50 */; }; // POS vừa bật bản bắt buộc khi App đang mở
+  const batChan = (pos, kh, ban = PB) => { kh.dong_y = 0; pos.tinh.banBatBuoc = ban; pos.tinh.cauDongY = null /* lời mặc định của POS giả = câu v50 */; }; // POS vừa bật bản bắt buộc khi App đang mở
   const boBangQua = async (t) => { await t.locator('.sheet.show').getByText('Để sau', { exact: true }).click({ timeout: 2500 }).catch(() => {}); };
   const dongY = async (t) => { await t.locator(manDY).getByText('Đồng ý và tiếp tục', { exact: true }).click(); };
   const deSau = async (t) => { await t.locator(manDY).getByText('Để sau', { exact: true }).click(); };
@@ -313,7 +315,7 @@ async function trinhDuyet(pw) {
     await dongY(t);
     k('B1 đồng ý → App tự đặt lại: tới Theo dõi đơn A1001, POS có ĐÚNG MỘT đơn', await doi(t, async () => (await url(t)) === '/don/A1001') && kh.don.length === 1);
     const hai = pos.goi.filter((g) => g.pt === 'POST' && g.duong === '/don').map((g) => g.than.khoa_gui);
-    k('B1 đúng 2 lượt POST /don (403 rồi gửi lại) cùng khoa_gui; 1 lượt POST /toi/dong-y { phien_ban: 1 }', hai.length === 2 && hai[0] === hai[1] && dem(pos, '/toi/dong-y') === 1 && kh.dong_y === 1, J({ hai, dy: dem(pos, '/toi/dong-y') }));
+    k('B1 đúng 2 lượt POST /don (403 rồi gửi lại) cùng khoa_gui; 1 lượt POST /toi/dong-y { phien_ban: PHIEN_BAN_CHINH_SACH }', hai.length === 2 && hai[0] === hai[1] && dem(pos, '/toi/dong-y') === 1 && kh.dong_y === PB, J({ hai, dy: dem(pos, '/toi/dong-y') }));
     k('B1 màn đồng ý đóng', (await t.locator('.dy-man').count()) === 0);
   });
 
@@ -349,7 +351,7 @@ async function trinhDuyet(pw) {
     await t.click('.nut-dat');
     await coCauPos(t);
     k('B8 POS trả CHUA_DONG_Y (chắc chưa tạo) → trong lúc khách đọc màn đồng ý, bản ghi lần gửi (kh_don_gui) đã xoá', (await banGhi(t)) === null, await banGhi(t));
-    kh.dong_y = 1; pos.tinh.banBatBuoc = 0; // khách đồng ý ở nơi khác (vd quầy / máy khác) rồi mở lại App
+    kh.dong_y = PB; pos.tinh.banBatBuoc = 0; // khách đồng ý ở nơi khác (vd quầy / máy khác) rồi mở lại App
     await t.reload(); await boBangQua(t); await t.locator('.nut-dat').waitFor();
     await t.waitForTimeout(400);
     k('B8 tải lại → Thanh toán KHÔNG báo "Lần đặt trước chưa rõ kết quả", nút đặt dùng được', !/chưa rõ kết quả/.test(await chu(t, '.screen.active')) && await t.locator('.nut-dat').isEnabled());
@@ -391,7 +393,7 @@ async function trinhDuyet(pw) {
     batChan(pos, kh);
     await t.click('.nut-dat');
     await coCauPos(t);
-    kh.dong_y = 1; // khách đồng ý ở cửa sổ 2 (hoặc nơi khác) → POS thôi chặn
+    kh.dong_y = PB; // khách đồng ý ở cửa sổ 2 (hoặc nơi khác) → POS thôi chặn
     const t2 = await ctx.newPage(); t2.setDefaultTimeout(12000);
     await t2.goto(URL0 + '/thanhtoan'); await boBangQua(t2); await t2.locator('.nut-dat').waitFor();
     if (await t2.locator('.the-vi .switch.on').count()) await t2.click('.the-vi');
@@ -413,7 +415,7 @@ async function trinhDuyet(pw) {
   // ── 12. (v50) đăng ký khách MỚI gặp CHUA_DONG_Y: câu POS ở form, không lặp; đủ bản thì qua ──
   await may('B12 đăng ký mới', async ({ t, pos }) => {
     const SDT_MOI = '0987654321';
-    pos.tinh.banBatBuoc = 2; // POS đòi bản 2, App gửi PHIEN_BAN_CHINH_SACH (1)
+    pos.tinh.banBatBuoc = PB + 1; // POS đòi bản cao hơn bản App gửi (PHIEN_BAN_CHINH_SACH)
     await t.goto(URL0 + '/dangnhap?tiep=%2Fuudai'); await t.fill('#sdt', SDT_MOI); await t.getByText('Nhận mã qua Zalo').click();
     await t.fill('#ma', '123456'); await t.click('form button[type="submit"]');
     await t.locator('#ten').waitFor();
@@ -423,10 +425,10 @@ async function trinhDuyet(pw) {
     const xm = () => pos.goi.filter((g) => g.duong === '/dang-nhap/xac-minh');
     await t.waitForTimeout(500);
     k('B12 bản bắt buộc > bản App: form hiện câu POS, ở nguyên "Thông tin của bạn", chưa tạo khách, KHÔNG gửi lại (2 lượt xac-minh: CAN_TEN + 403), không mở màn đồng ý chung',
-      coCau && (await t.locator('#ten').count()) === 1 && !pos.khach.has(SDT_MOI) && xm().length === 2 && xm()[1].than.dong_y_chinh_sach === 1 && (await t.locator('.dy-man').count()) === 0, J(xm().map((g) => g.than)));
-    pos.tinh.banBatBuoc = 1;
+      coCau && (await t.locator('#ten').count()) === 1 && !pos.khach.has(SDT_MOI) && xm().length === 2 && xm()[1].than.dong_y_chinh_sach === PB && (await t.locator('.dy-man').count()) === 0, J(xm().map((g) => g.than)));
+    pos.tinh.banBatBuoc = PB;
     await t.click('form button[type="submit"]');
-    k('B12 bản bắt buộc = bản App: bấm Hoàn tất lại (CÙNG mã) → tạo khách, sang bước tạo mật khẩu', await doi(t, async () => (await t.locator('#mat-khau-moi').count()) === 1) && pos.khach.has(SDT_MOI) && pos.khach.get(SDT_MOI).dong_y === 1);
+    k('B12 bản bắt buộc = bản App: bấm Hoàn tất lại (CÙNG mã) → tạo khách, sang bước tạo mật khẩu', await doi(t, async () => (await t.locator('#mat-khau-moi').count()) === 1) && pos.khach.has(SDT_MOI) && pos.khach.get(SDT_MOI).dong_y === PB);
   }, { dn: false });
 
   // ── 13. (v50 "Luật 4xx") gửi lại ĐÚNG đơn cũ chưa rõ gặp CHUA_DONG_Y: "Để sau" GIỮ bản ghi; đồng ý → một đơn ──
@@ -462,7 +464,7 @@ async function trinhDuyet(pw) {
     batChan(pos, kh);
     await t.getByText('Gửi lại đúng đơn này', { exact: true }).click();
     await coCauPos(t);
-    kh.dong_y = 1; // khách đồng ý ở cửa sổ 2 / nơi khác
+    kh.dong_y = PB; // khách đồng ý ở cửa sổ 2 / nơi khác
     const t2 = await ctx.newPage(); t2.setDefaultTimeout(12000);
     await t2.goto(URL0 + '/thanhtoan'); await boBangQua(t2);
     await t2.getByText('Gửi lại đúng đơn này', { exact: true }).click();
@@ -514,7 +516,7 @@ async function trinhDuyet(pw) {
     k('B5 "Để sau" → màn đóng, câu POS hiện ở ô nhập mã, không gửi lại, điểm không đổi, VẪN đăng nhập (ở /uudai)',
       (await t.locator(manDY).count()) === 0 && dem(pos, '/nhan-diem') === 2 && kh.diem === 120 && (await chu(t, '.screen.active')).includes(CAU_POS)
       && (await url(t)) === '/uudai' && await t.evaluate(() => !!localStorage.getItem('kh_token')));
-    batChan(pos, kh, 2); // POS đòi bản 2, App mới có bản 1 → đồng ý xong POS vẫn trả CHUA_DONG_Y
+    batChan(pos, kh, PB + 1); // POS đòi bản cao hơn bản App → đồng ý xong POS vẫn trả CHUA_DONG_Y
     await t.fill('#ma-bill', 'BILL123'); await t.getByText('Nhận điểm', { exact: true }).click();
     await coCauPos(t); await dongY(t);
     await t.waitForTimeout(800);
