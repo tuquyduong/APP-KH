@@ -2,3 +2,10 @@ Gốc: cb67838 (đỉnh viec/KH-GV-ANH-MON, gộp ngay trước việc này). Ch
 thu_KHCS2BAT.js trên gốc: 1 đạt · 2 hỏng (A1, A2 đỏ) · trên nhánh 3 đạt · 0 hỏng
 SỐ CA cong_cu/thu_KHCS2BAT.js: 3
 npm test (KHONG_TRINH_DUYET=1) trên nhánh: 156 đạt · 0 hỏng.
+Bài thử cũ sửa (chỉ ca Chromium; KHONG_TRINH_DUYET=1 xanh cả gốc lẫn nhánh — miễn A11):
+SỐ CA cong_cu/thu_KHDONGY2.js: 50
+SỐ CA cong_cu/thu_KHUI3b.js: 59
+SỐ CA cong_cu/thu_KHTHONGBAO.js: 47
+SỐ CA cong_cu/thu_KHND3c.js: 44
+SỐ CA cong_cu/thu_KHSUA2.js: 55
+Chromium bản BẬT: KHDONGY2 98/0 · KHUI3b 176/0 · KHTHONGBAO 85/0 · KHND3c 81/0 · KHSUA2 93/0 (gốc cb67838 bản TẮT: KHTHONGBAO 85/0, KHND3c 81/0 — người soát).

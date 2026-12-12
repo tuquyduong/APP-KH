@@ -9,4 +9,7 @@
 2. Chân trang / Tài khoản › "Về Tứ Quý Đường & chính sách": có Điều kiện giao dịch chung.
 3. Tài khoản › Thông tin: có ô Email, Giới tính.
 
-HEAD ĐÃ KIỂM: 8233c9a
+## Soát độc lập vòng 1 (18:45) — code src/ ĐẠT (đổi đúng 2 hằng; khách cũ hỏi lại 1 lần, đăng ký mới gửi 2, POS chưa gõ 2 vẫn chạy); KHÔNG ĐẠT vì 3 bài trình duyệt cũ ghi cứng trạng thái tắt
+- Đã sửa: thu_KHTHONGBAO 85/0, thu_KHND3c 81/0, thu_KHSUA2 93/0 (Chromium, bản bật).
+- Còn lại: ~100 bài trình duyệt khác chưa chạy ở bản bật — chạy cả bộ tối nay trong KH-THU-TONG-2 (sau gộp); bài nào đỏ do ghi cứng trạng thái tắt thì sửa bài thử (App không đổi).
+- Nghi ngờ để chủ quán: chinh_sach_v2.md dòng hiệu lực ghi "dự kiến 12 tháng 12 năm 2026" (bản POS đã duyệt, App không tự sửa).
