@@ -1,0 +1,60 @@
+# KH-IOS-NHO — bằng chứng đỏ (gốc main ebaae28)
+# Cây gốc: git archive ebaae28 + hai bài mới của nhánh + node_modules (symlink). Chạy KHONG_TRINH_DUYET=1 (đúng số ca GitHub đếm — CLAUDE.md §9).
+
+== cong_cu/thu_KHVIHUYHIEU.js trên GỐC ebaae28 (KHONG_TRINH_DUYET=1) ==
+Phần 1 — tệp huy hiệu, nguồn ManQR.jsx, CSS, danh mục
+  ✗ A2 tệp huy hiệu có ở public/huy_hieu/them_vao_vi_apple_vi.svg, ĐÚNG bản gốc Apple: 20127 byte, sha256 aa0e77ff…2e0276 (không sửa byte nào)  — không có tệp
+  ✗ A2 khung huy hiệu 88,387 × 34,794 (viewBox) — App chỉ đổi cỡ theo đúng tỉ lệ này
+  ✗ A1 nút Ví chứa <img src={HUY_HIEU_VI}> với HUY_HIEU_VI = "/huy_hieu/them_vao_vi_apple_vi.svg" (đúng tệp trong public/)  — <button type="button" className="checkout-btn giua qr-vi-nut" disabled={dang} onClick={bam} {...ndDa
+  ✗ A1 alt của ảnh + aria-label của nút = chữ /admin ip.vi.nut; nút giữ data-nd ip.vi.nut (ndDau) để sửa ở /admin  — <button type="button" className="checkout-btn giua qr-vi-nut" disabled={dang} onClick={bam} {...ndDa
+  ✗ A1 KHÔNG còn chữ trần trong nút (không {nd('ip.vi.nut')} làm con, không chữ thẳng)  — {nd('ip.vi.nut')}
+  ✗ A3 đang xử lý báo bằng DÒNG CHỮ (huy hiệu không mờ): bấm → datBao('ip.vi.dang'); xong / lỗi thay câu; Huỷ (HUY) / không kết quả → xoá câu
+  ✗ A3 nút KHÔNG mang kiểu checkout-btn (nền xanh / viền / bóng của nút chính) — chỉ lớp qr-vi-nut  — <button type="button" className="checkout-btn giua qr-vi-nut" disabled={dang} onClick={bam} {...ndDau('ip.vi.nut')}
+  ✗ A3 CSS nút bọc TRONG SUỐT: background:none, border:0, box-shadow:none; căn giữa (flex + justify-content:center, margin auto)  —  justify-content:center; margin-top:0; 
+  ✗ A3 khoảng trống quanh huy hiệu ≥ 6px (≥ 0,1 × cao 44px)  — NaN
+  ✗ A3 ảnh cao 44px, rộng auto (giữ tỉ lệ), không kéo méo  — []
+  ✗ A3 đang xử lý (disabled) KHÔNG mờ: .qr-vi .qr-vi-nut:disabled{ opacity:1 } (đè button:disabled{opacity:.45} chung)  — []
+  ✗ A3 không chỗ nào thêm filter / opacity < 1 / bóng / viền / nền / xoay / chuyển động cho nút hoặc huy hiệu (mọi tệp src/giaoDien)  — []
+  ✗ A4 mục /admin ip.vi.nut GIỮ (loại chu, mặc định "Thêm vào Ví Apple"), tên đổi: "… chữ đọc cho người khiếm thị (huy hiệu Ví Apple)"  — {"khoa":"ip.vi.nut","man":"App iPhone","ten":"Mã thành viên 
+  ✗ A4 mục MỚI ip.vi.dang ("Đang tải thẻ hội viên…", nhóm App iPhone) — câu đang xử lý sửa được ở /admin
+Phần 2 — Chromium (App thật, Capacitor giả khung v2, /toi the_vi)
+  BỎ QUA: không có Playwright ở máy này (hoặc KHONG_TRINH_DUYET=1) — các ca trình duyệt CHƯA chạy
+
+4 đạt · 14 hỏng
+
+== cong_cu/thu_KHIOSKEUDOI.js trên GỐC ebaae28 (KHONG_TRINH_DUYET=1) ==
+Phần 1 — tiengNhac.phatTrongTrang (luồng riêng mỗi loại khung, Capacitor + IndexedDB giả) + nguồn
+  ✗ A1 src/tiengNhac.js xuất phatTrongTrang(tieng) — MỘT chỗ quyết định phát tiếng trong trang khi tới giờ  — {"ngoai":{"coHam":false,"phat":"khong_co_ham","phatThieu":"khong_co_ham","phatRong":"khong_co_ham","amThan
+  ✗ A2 (a) khung v3 + việc có tiếng (nhắc trên máy mang am_thanh) → KHÔNG phát trong trang  — {"coHam":false,"phat":"khong_co_ham","phatThieu":"khong_co_ham","phatRong":"khong_co_ham","amThanh":true,"soNhac":3}
+  ✗ A3 (b) khung v3 nhưng công tắc hien.ip.ghiAm TẮT (nhắc KHÔNG am_thanh) → phát như cũ  — {"coHam":false,"phat":"khong_co_ham","phatThieu":"khong_co_ham","phatRong":"khong_co_ham","amThanh":false,"soNhac":1}
+  ✗ A4 (c) khung v2 + việc có tiếng (khung v2 không nhận chuông) → phát như cũ  — {"coHam":false,"phat":"khong_co_ham","phatThieu":"khong_co_ham","phatRong":"khong_co_ham","amThanh":false,"soNhac":1}
+  ✗ A4 khung v1 + việc có tiếng → phát như cũ  — {"coHam":false,"phat":"khong_co_ham","phatThieu":"khong_co_ham","phatRong":"khong_co_ham","amThanh":false,"soNhac":1}
+  ✗ A5 (d) ngoài App iPhone (web) + việc có tiếng → phát như cũ  — {"coHam":false,"phat":"khong_co_ham","phatThieu":"khong_co_ham","phatRong":"khong_co_ham","amThanh":false,"soNhac":1}
+  ✗ A6 khung v3: việc trỏ tiếng KHÔNG có trên máy (nhắc chuông App, không am_thanh) → không chặn (phatTrongTrang true; dải tự báo thiếu tiếng như cũ); không tiếng → true  — {"coHam":false,"phat":"khong
+  ✗ A7 bất biến mọi loại khung: "không phát trong trang" ⇔ nhắc trên máy (dsNhacMay như dongBoNhac) có am_thanh — không kêu đôi, không câm  — [["ngoai","khong_co_ham",false],["v1","khong_co_ham",false],["v2","k
+  ✗ B1 DaiNhacViec.phatTiengViec hỏi phatTrongTrang(tieng) SAU khi nạp tập id (dsTieng) và TRƯỚC docTieng / phatTieng; dải nhắc vẫn hiện (datDai không đổi)  — {"iDs":88,"iChan":-1,"iDoc":272,"iPhat":366}
+  ✗ B2 điều kiện ở MỘT chỗ: phatTrongTrang = !(tieng && tiengLamChuongMay() && tiengCoTrenMay(tieng.id)) — đúng điều kiện dungKeHoach.dongBoNhac gắn am_thanh
+  ✗ B3 không rải điều kiện: chỉ DaiNhacViec.jsx gọi phatTrongTrang; nơi phát khác chỉ là "Nghe thử" của TiengNhac.jsx (khách tự bấm); không tệp phát nào tự dò khung v3  — {"dungHam":[],"goiPhat":["src/
+  ✗ B4 đúng ở cả cầu nối gói web 2 lẫn 3: khung v3 nhận theo số KHUNG báo (thongTin().cau_noi >= 3), không theo CAU_NOI_PHIEN_BAN của gói web — luồng v3 trên chạy với gói cau_noi 2
+Phần 2 — Chromium (App thật, Capacitor giả, tới giờ nhắc khi App đang mở)
+  BỎ QUA: không có Playwright ở máy này (hoặc KHONG_TRINH_DUYET=1) — các ca trình duyệt CHƯA chạy
+
+1 đạt · 12 hỏng
+
+== cong_cu/thu_KHIOSKEUDOI.js trên GỐC ebaae28, CÓ Chromium — ca (a) đỏ: kêu đôi (App web phát 3 lần trong khi nhắc trên máy mang sound) ==
+Phần 2 — Chromium (App thật, Capacitor giả, tới giờ nhắc khi App đang mở)
+  ✗ C1 (a) khung v3 + việc có tiếng: nhắc trên máy mang sound tqd_tieng_t1.caf (khung kêu) — App web phát trong trang 0 lần; dải nhắc VẪN hiện  — {"phat":3,"dai":1,"nhac":[{"id":964940931,"sound":"tqd_tieng_t1.caf
+  ✓ C9 (a) không lỗi JS
+  ✓ C2 (b) khung v3 + công tắc hien.ip.ghiAm TẮT: nhắc trên máy KHÔNG sound → App web phát trong trang như cũ (3 lần, lan 3)
+  ✓ C3 (c) khung v2 + việc có tiếng → App web phát trong trang như cũ (3 lần)
+  ✓ C4 (d) ngoài App iPhone (web) + việc có tiếng → phát trong trang như cũ (3 lần)
+  ✓ C9 (d) không lỗi JS
+
+6 đạt · 13 hỏng
+
+== Sau khi vá (nhánh viec/KH-IOS-NHO, code 530e008) ==
+cong_cu/thu_KHVIHUYHIEU.js KHONG_TRINH_DUYET=1: 18 đạt · 0 hỏng  · có Chromium: 43 đạt · 0 hỏng
+cong_cu/thu_KHIOSKEUDOI.js KHONG_TRINH_DUYET=1: 13 đạt · 0 hỏng  · có Chromium: 19 đạt · 0 hỏng
+
+SỐ CA cong_cu/thu_KHVIHUYHIEU.js: 18
+SỐ CA cong_cu/thu_KHIOSKEUDOI.js: 13
