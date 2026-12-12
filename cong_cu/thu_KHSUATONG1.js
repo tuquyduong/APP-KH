@@ -259,9 +259,14 @@ async function trinhDuyet(pw) {
     k('LM đang ở Giỏ: ~60 giây sau dòng giỏ "Đã bán hết", "Tiếp tục" khoá, giỏ KHÔNG tự xoá', await doi(t, async () => /Đã bán hết/.test(await chu(t)) && /btn-disabled/.test(await t.locator('.screen.active .checkout-btn').getAttribute('class')), 6000)
       && /TLB/.test(await t.evaluate(() => localStorage.getItem('kh_gio'))));
     await chup(t, 'lm_gio_het_sau_60s');
+    // KH-UUDAI-GON (sau bài này): Ưu đãi / Trang chủ có lưới món kèm giá đợt / Giờ vàng → cũng tự làm mới (TRANG_LAM_MOI); trang không có món (Tài khoản) thì không.
     await t.locator('.tabbar .tab', { hasText: 'Ưu đãi' }).click(); await doi(t, async () => (await url(t)) === '/uudai');
+    const n4 = demMenu(pos); await t.clock.fastForward(61000);
+    k('LM ở Ưu đãi (lưới món giá ưu đãi — KH-UUDAI-GON) → ~60 giây tự hỏi lại /menu', await doi(t, async () => demMenu(pos) > n4, 6000), `${demMenu(pos) - n4} lần`);
+    await t.locator('.tabbar .tab', { hasText: 'Tài khoản' }).click(); await doi(t, async () => (await url(t)) === '/taikhoan');
+    await t.waitForTimeout(500);
     const n3 = demMenu(pos); await t.clock.fastForward(61000); await t.waitForTimeout(800);
-    k('LM ở trang khác (Ưu đãi) → KHÔNG hỏi /menu theo đồng hồ', demMenu(pos) === n3, `${demMenu(pos) - n3} lần`);
+    k('LM ở trang không có món (Tài khoản) → KHÔNG hỏi /menu theo đồng hồ', demMenu(pos) === n3, `${demMenu(pos) - n3} lần`);
   });
   await trinh.close();
 }

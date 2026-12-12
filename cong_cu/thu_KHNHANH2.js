@@ -366,7 +366,8 @@ async function trinhDuyet(pw) {
     await t.goto(URL0 + '/menu'); await t.waitForSelector('.phone');
     await doi(t, async () => /Trà Lục Bảo/.test(await chu(t, '#catalog')), 5000);
     await yen(t, S);
-    await t.locator('.tabbar .tab').nth(0).click(); await yen(t, S);
+    // KH-UUDAI-GON (sau bài này): Trang chủ / Ưu đãi có lưới món → cũng tự hỏi lại /menu mỗi GIAY_LAM_MOI_MENU (TRANG_LAM_MOI) — chờ ở Tài khoản (không món) để menu thật sự cũ.
+    await t.locator('.tabbar .tab').nth(4).click(); await yen(t, S);
     await t.clock.fastForward('06:00'); await yen(t, S);
     const n0 = S.goi.filter((g) => g.duong === '/menu').length;
     await t.locator('.tabbar .tab').nth(1).click();

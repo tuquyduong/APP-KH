@@ -133,11 +133,12 @@ async function trinhDuyet(pw) {
   await may('trang chủ', {}, async (t) => {
     await t.goto(URL0 + '/trangchu'); await t.locator('#home .hseg button').first().waitFor(); await t.waitForTimeout(300);
     const tab = (await t.locator('#home .hseg button').allInnerTexts()).map((x) => x.trim());
-    k('B3 Trang chủ: tab theo `ma` nhãn POS — Bán chạy nhất, Món mới, Hot, Đặc biệt có (nhãn ma null "Món của tuần" KHÔNG thành tab)', ['Bán chạy nhất', 'Món mới', 'Hot', 'Đặc biệt'].every((x) => tab.includes(x)) && !tab.includes('Món của tuần'), J(tab));
+    // Chủ quán 12.12 11:41 (KH-UUDAI-GON, sau bài này): Trang chủ CHỈ 2 tab "Bán chạy nhất" · "Món mới" (Hot / Đặc biệt bỏ khỏi Trang chủ — vẫn là nhóm Menu Highlands, ca B5).
+    k('B3 Trang chủ: tab theo `ma` nhãn POS — CHỈ Bán chạy nhất, Món mới (chủ quán 11:41 bỏ Hot / Đặc biệt); nhãn ma null "Món của tuần" KHÔNG thành tab', J(tab) === J(['Bán chạy nhất', 'Món mới']), J(tab));
     const luoi = async (ten) => { await t.locator('#home .hseg button', { hasText: ten }).first().click(); await t.waitForTimeout(250); return t.locator('#home .hseg + .grid2 .prod-name').allInnerTexts(); };
-    const r = { ban: await luoi('Bán chạy nhất'), moi: await luoi('Món mới'), hot: await luoi('Hot'), db: await luoi('Đặc biệt') };
-    k('B3 mỗi tab đúng món theo mã: Bán chạy [Trà Lục Bảo] · Món mới [Phổ Nhĩ] · Hot [Trà Lục Bảo] · Đặc biệt [Nước ép]; không nhãn thứ hạng #1',
-      J(r) === J({ ban: ['Trà Lục Bảo'], moi: ['Trà Phổ Nhĩ Táo Đỏ'], hot: ['Trà Lục Bảo'], db: ['Nước ép Cần tây Táo xanh'] }) && (await t.locator('#home .rk').count()) === 0, J(r));
+    const r = { ban: await luoi('Bán chạy nhất'), moi: await luoi('Món mới') };
+    k('B3 mỗi tab đúng món theo mã: Bán chạy [Trà Lục Bảo] · Món mới [Phổ Nhĩ]; không nhãn thứ hạng #1',
+      J(r) === J({ ban: ['Trà Lục Bảo'], moi: ['Trà Phổ Nhĩ Táo Đỏ'] }) && (await t.locator('#home .rk').count()) === 0, J(r));
     if (luu) { await t.locator('#home .hseg button', { hasText: 'Bán chạy nhất' }).first().click(); await t.locator('#home .hseg').scrollIntoViewIfNeeded(); await t.screenshot({ path: path.join(luu, 'trang-chu-tab-nhan_390.png') }); }
   });
   await may('POS chưa gắn nhãn', { khongNhan: true }, async (t) => {
