@@ -23,5 +23,9 @@
 
 ## Thử tay trên điện thoại (chủ quán)
 1. Mở tuquyduong.com/uudai lúc Giờ vàng đang chạy → khối hồng: ảnh 4 món mờ bên phải, đồng hồ vàng góc phải trên; chữ / nút rõ.
-2. /admin → Chế độ sửa → bút ✎ trên đồng hồ → tắt "Hiện đồng hồ vàng" (hoặc thay ảnh) → Lưu → ảnh món vẫn còn.
+2. /admin → Chế độ sửa → bút ✎ trên đồng hồ → thay ảnh; hoặc "Chữ của màn này" → tắt "Khối Giờ vàng · Hiện đồng hồ vàng" → Lưu → ảnh món vẫn còn.
 3. Bút ✎ ảnh món → xoá ảnh trong danh sách → Lưu → khối chỉ còn chữ + đồng hồ.
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 09a3fc5 HEAD viec/KH-GV-ANH-MON` (bản clone /tmp/cong_gv, `npm ci` trong clone, HEAD b32e689): ✓ CỔNG CHẠY ĐẠT — clone đã xoá.
+- `node tu_chay/cong.js tinh . 09a3fc5 HEAD viec/KH-GV-ANH-MON`: chạy lại sau dòng HEAD ĐÃ KIỂM (kết quả trong báo cáo gửi chat App KH).
+
+HEAD ĐÃ KIỂM: b32e689
