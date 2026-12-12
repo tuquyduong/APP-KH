@@ -1,0 +1,3 @@
+Gốc: main 032572b. Bài của nhánh chép vào bản gốc, chạy KHONG_TRINH_DUYET=1.
+thu_KHHOADONNHOM.js trên gốc: 4 đạt · 4 hỏng (voucher không phải dòng giảm; voucher / giam_ship / the không có nhóm) · trên nhánh 8 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHHOADONNHOM.js: 8
