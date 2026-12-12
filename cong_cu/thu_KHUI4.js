@@ -375,6 +375,11 @@ async function trinhDuyet(pw) {
       await t.locator(`.ctw [aria-controls="ctw-bd-${nhom}"]`).evaluate((b) => b.click()); // bấm thẳng nút nhóm (không qua toạ độ — bút ✎ của tiêu đề nằm sát)
       await doi(t, async () => { const r = await docBut([khoa]); return r[khoa].bamDuoc > 0; }, 4000);
       Object.assign(bam, await docBut([khoa]));
+      if (nhom === 'cs' && BAT_DK) { // bản bật: Chính sách riêng tư thành dòng 5 (ngoài màn) — cuộn tới rồi kiểm bút riêng của nó (soát 2b N1)
+        await t.locator('.ctw [data-nd="pl.cs.riengTu"]').evaluate((e) => e.scrollIntoView({ block: 'center' }));
+        await doi(t, async () => (await docBut(['pl.cs.riengTu']))['pl.cs.riengTu'].bamDuoc > 0, 4000);
+        Object.assign(bam, await docBut(['pl.cs.riengTu']));
+      }
     }
     const KHOA_CHAN = Object.keys(bam);
     const thieu = KHOA_CHAN.filter((x) => !bam[x].chan || !bam[x].bamDuoc);
