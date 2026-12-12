@@ -1,0 +1,16 @@
+Gốc cổng: 8b74a0f (main sau gộp KH-DON-4). Số đỏ trên gốc đo bằng git worktree 8b74a0f + bài của nhánh chép vào; chạy KHONG_TRINH_DUYET=1 (đúng số GitHub đếm).
+thu_KHDQLOI.js trên gốc: 8 đạt · 13 hỏng (A1 hien.dq mặc định tắt, A2 thiếu dq.ud.diem, A4 thiếu lời DOI_QUA_TAT, B0 chưa có cuaKhoQua / dungCoQuaDoi, B1 thanh Điểm không có "Đổi quà ›",
+  B3 mặc định không có lối Đổi quà, C1 công tắc / kho Kho quà, C2 mở thẳng Kho quà khi POS không quà không về Ưu đãi, C3 thanh Điểm, C4 chữ "Đổi quà ›") · trên nhánh 21 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHDQLOI.js: 21
+Bài cũ đổi theo luật mới (đỏ trên gốc — bài đỏ hợp lệ; hien.dq mặc định BẬT theo quyết định 12.12 21:46):
+thu_KHDOI1.js trên gốc: 19 đạt · 1 hỏng (B8) · nhánh 20 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHDOI1.js: 20
+thu_KHDOI2.js trên gốc: 35 đạt · 1 hỏng (A8) · nhánh 36 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHDOI2.js: 36
+Bài thử cũ sửa (chỉ ca Chromium; KHONG_TRINH_DUYET=1 xanh cả gốc lẫn nhánh — miễn A11): thu_KHUUDAIGON.js 37/0 · thu_KHUI3d.js 38/0 (bản gốc của bài trên code nhánh cũng xanh).
+npm test (KHONG_TRINH_DUYET=1) trên nhánh: 158 đạt · 0 hỏng. --day-du: 161 đạt · 0 hỏng (K9, K10 xanh).
+Chromium trên NHÁNH: KHDQLOI 54/0 · KHUUDAIGON 161/0 · KHDOI2 101/0 · KHDOI1 20/0 · KHADMIN2 75/0 · KHHD43 68/0 · KHDONGY2 98/0 · KHTONG1 58/0 · KHNHANH1 231/0 · KHSUATONG1 53/0 ·
+  KHTHE1 91/0 · KHTHE3 105/0 · KHNAP1 128/0 · KHVC2 103/0 · KHVI2 100/0 · KHCT1 89/0 · KHSANSALE 57/0 · KHPHIENTAB 55/0 · KHADMIN1 182/0 · KHIOSWEB2 337/0 · KHQUA1 186/0 ·
+  KHGT1 120/0 · KHHANG2 68/0 · KHTHEANH1 40/0 · KHDOTCO 138/0 · KHGVANHMON 71/0 · KHUI4 143/0 · KHIOSWEB5 373/0 · KHUI3d 178/0 (sau sửa bài).
+Chromium bản gốc của bài trên code nhánh: KHUI3d 172/6 (B4 ×6: Ưu đãi nay gọi thêm /qua — lối Đổi quà) · KHDOI2 97/4 (ca "công tắc TẮT (mặc định)" — mặc định nay bật) → sửa bài.
+  KHUUDAIGON: ca 360 "hien.dq tắt (mặc định)" và nhãn thanh Điểm 390 / 430 theo luật cũ → sửa trước khi chạy (bản sửa 161/0).
