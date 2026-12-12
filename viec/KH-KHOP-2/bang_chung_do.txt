@@ -1,0 +1,10 @@
+Gốc: main 5f20c57. Bài của nhánh chép vào bản gốc (git archive 5f20c57 → /tmp, node_modules của kho), chạy KHONG_TRINH_DUYET=1 (và Chromium ở máy cho thu_KHKHOP2).
+thu_KHKHOP2.js trên gốc: 3 đạt · 20 hỏng (A1–A6 chưa có baoNhanDiem, thành công đọc r.message; B1–B5 còn gia_mon / ho_so_them, chưa có /ma-san-sale; C1, C3–C5, C8–C10
+  chưa có DIA_CHI_TOI_DA / diaChiQuaDai, mã + đường 120 + phường sổ 58 ký tự → 201 ký tự gửi POS; D1–D2 bản chép thiếu đoạn 16.11)
+  · Chromium trên gốc 4 đạt · 21 hỏng (P1 hiện "Đã cộng 7 điểm cho 0909123456 từ đơn TQD41." — câu POS, lộ SĐT)
+  · trên nhánh 23 đạt · 0 hỏng · Chromium 25 đạt · 0 hỏng
+thu_KHKHOP1.js (bài cũ CỐ Ý đổi — không xin miễn): trên gốc 51 đạt · 2 hỏng (A1 còn GIOVANG-1 / gia_mon) · trên nhánh 53 đạt · 0 hỏng · Chromium 90 đạt · 0 hỏng
+thu_KHADMIN1.js (bài cũ CỐ Ý đổi — ghim bản chép hợp đồng /api/nd mới): trên gốc 87 đạt · 2 hỏng (A1 sha 836eb6ba… cũ) · trên nhánh 89 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHKHOP2.js: 23
+SỐ CA cong_cu/thu_KHKHOP1.js: 53
+SỐ CA cong_cu/thu_KHADMIN1.js: 89
