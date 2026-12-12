@@ -5,6 +5,11 @@
 // Phần 2: App thật trong Chromium + POS giả — bản giả đổi khoá → màn đổi; bản rỗng → như cũ; Mã thành viên (kích thước, nền, viền, Wake Lock); banner Trang chủ nhớ chương trình.
 // Chạy: node cong_cu/thu_KHND3c.js → dòng cuối "n đạt · m hỏng". Không có Playwright / KHONG_TRINH_DUYET=1 → phần 2 BỎ QUA (không tính hỏng).
 'use strict';
+// Trạng thái chính sách App đang dùng (KH-CS-2-BAT 19:30 12.12: bản 1 → 2, Điều kiện giao dịch chung bật) — ca trình duyệt theo tệp, không ghi cứng trạng thái tắt.
+const CS_TT = (() => { try { return require('fs').readFileSync(require('path').join(__dirname, '../src/chinhSach.js'), 'utf8'); } catch { return ''; } })();
+const PB = Number((/export const PHIEN_BAN_CHINH_SACH = (\d+);/.exec(CS_TT) || [])[1]) || 1;
+const BAT_DK = /export const BAT_DIEU_KIEN = true;/.test(CS_TT);
+
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -416,7 +421,7 @@ async function trinhDuyet(pw) {
       await mo(t, '/taikhoan/thongtin'); await t.waitForSelector('#profile .pf-card');
       const lay = () => t.evaluate(() => ({ tt: [...document.querySelectorAll('#profile .pf-card > .tt')].map((e) => e.textContent), xh: document.querySelector('#profile .pf-prev span')?.textContent, luu: [...document.querySelectorAll('#profile .hq-b')].map((e) => e.textContent), lbl: [...document.querySelectorAll('#profile label')].map((e) => e.textContent) }));
       const v0 = await lay(), d0 = await dau(t, '#profile');
-      k('E1 Hồ sơ mặc định như cũ: 4 thẻ (Quán gọi bạn là, Thông tin, Ngày sinh, Giao hàng — KH-SUA-2 B19 bỏ thẻ Bảo mật), lời chào xem trước "Chào buổi sáng, chị Linh!", nút Lưu tên / Lưu / Lưu địa chỉ; có data-nd (≥ 19) và data-nd-khoa (≥ 4: xưng hô, tên, SĐT, địa chỉ)', v0.tt.join('|') === 'Quán gọi bạn là|Thông tin|Ngày sinh|Giao hàng' && /^“Chào buổi sáng, chị Linh!”$/.test(v0.xh || '') && v0.luu.join('|') === 'Lưu tên|Lưu|Lưu địa chỉ' && d0.nd >= 19 && d0.khoa >= 4, JSON.stringify({ v0, d0 }));
+      k('E1 Hồ sơ mặc định như cũ: 4 thẻ (Quán gọi bạn là, Thông tin, Ngày sinh, Giao hàng — KH-SUA-2 B19 bỏ thẻ Bảo mật), lời chào xem trước "Chào buổi sáng, chị Linh!", nút Lưu tên / Lưu / Lưu địa chỉ; có data-nd (≥ 19) và data-nd-khoa (≥ 4: xưng hô, tên, SĐT, địa chỉ)', v0.tt.join('|') === (PB >= 2 ? 'Quán gọi bạn là|Thông tin|Thông tin thêm|Ngày sinh|Giao hàng' : 'Quán gọi bạn là|Thông tin|Ngày sinh|Giao hàng') /* bản 2: thẻ Email / Giới tính (KH-CS-2-SAN) */ && /^“Chào buổi sáng, chị Linh!”$/.test(v0.xh || '') && v0.luu.join('|') === (PB >= 2 ? 'Lưu tên|Lưu|Lưu|Lưu địa chỉ' : 'Lưu tên|Lưu|Lưu địa chỉ') && d0.nd >= 19 && d0.khoa >= 4, JSON.stringify({ v0, d0 }));
       await datBan(t, { 'hs.xh.t': 'Gọi tôi là', 'hs.ten.nut': 'Cập nhật tên', 'hs.dc.nhan': 'Nơi giao', 'chao.dau': 'Xin chào' });
       await t.waitForFunction(() => document.querySelector('#profile .pf-card > .tt')?.textContent === 'Gọi tôi là');
       const v1 = await lay();
@@ -457,7 +462,7 @@ async function trinhDuyet(pw) {
       await lamRong(t);
       await t.waitForFunction(() => document.querySelector('#login h1')?.textContent === 'Thông tin của bạn');
       const b3r = await t.evaluate(() => ({ nut: document.querySelector('#login .checkout-btn')?.textContent, lbl: [...document.querySelectorAll('#login label')].map((e) => e.textContent), q: document.querySelector('#login .otp-re b')?.textContent }));
-      k('E1 bản rỗng → bước 3 như cũ: "Hoàn tất", nhãn Tên / Cách xưng hô / địa chỉ / Mã giới thiệu (KH-GT-1) / ô đồng ý Chính sách (KH-IOS-WEB-2), "Quay lại"; không lỗi trang', b3r.nut === 'Hoàn tất' && b3r.lbl.join('|') === 'Tên|Cách xưng hô|Địa chỉ nhận hàng (không bắt buộc)|Mã giới thiệu (không bắt buộc)|Tôi đã đọc và đồng ý với Chính sách riêng tư' && b3r.q === 'Quay lại' && loi.length === 0, JSON.stringify(b3r) + loi.join('|'));
+      k('E1 bản rỗng → bước 3 như cũ: "Hoàn tất", nhãn Tên / Cách xưng hô / địa chỉ / Mã giới thiệu (KH-GT-1) / ô đồng ý Chính sách (KH-IOS-WEB-2), "Quay lại"; không lỗi trang', b3r.nut === 'Hoàn tất' && b3r.lbl.join('|') === 'Tên|Cách xưng hô|Địa chỉ nhận hàng (không bắt buộc)|Mã giới thiệu (không bắt buộc)|' + (BAT_DK ? 'Tôi đã đọc và đồng ý với Điều kiện giao dịch chung và Chính sách riêng tư của Tứ Quý Đường.' : 'Tôi đã đọc và đồng ý với Chính sách riêng tư') && b3r.q === 'Quay lại' && loi.length === 0, JSON.stringify(b3r) + loi.join('|'));
     });
     // ── Mã thành viên (B) ──
     await ca('Mã thành viên', { dn: true, wake: true }, async (t, loi) => {

@@ -4,6 +4,11 @@
 // Phần 2: App thật trong Chromium 390×844 (máy dựng của thu_KHMUA1b.js) cho mục giao diện / thời điểm: B2, B5, B8, B9, B13, B17, B22, B23.
 // Chạy: node cong_cu/thu_KHSUA2.js → dòng cuối "n đạt · m hỏng". Không có Playwright / KHONG_TRINH_DUYET=1 → phần 2 BỎ QUA (không tính hỏng).
 'use strict';
+// Trạng thái chính sách App đang dùng (KH-CS-2-BAT 19:30 12.12: bản 1 → 2, Điều kiện giao dịch chung bật) — ca trình duyệt theo tệp, không ghi cứng trạng thái tắt.
+const CS_TT = (() => { try { return require('fs').readFileSync(require('path').join(__dirname, '../src/chinhSach.js'), 'utf8'); } catch { return ''; } })();
+const PB = Number((/export const PHIEN_BAN_CHINH_SACH = (\d+);/.exec(CS_TT) || [])[1]) || 1;
+const BAT_DK = /export const BAT_DIEU_KIEN = true;/.test(CS_TT);
+
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -296,7 +301,7 @@ async function trinhDuyet(pw) {
     await mo(t, '/taikhoan/thongtin');
     await doi(t, async () => (await t.locator('#profile .pf-card').count()) >= 4);
     await chup(t, 'hoso-390');
-    k('B19 Hồ sơ: 4 thẻ, không còn dòng "Mã PIN" (.pf-link)', (await t.locator('#profile .pf-card').count()) === 4 && (await t.locator('#profile .pf-link').count()) === 0 && !(await t.locator('#profile').innerText()).includes('Mã PIN'));
+    k('B19 Hồ sơ: 4 thẻ, không còn dòng "Mã PIN" (.pf-link)', (await t.locator('#profile .pf-card').count()) === (PB >= 2 ? 5 : 4) /* bản 2: + thẻ Thông tin thêm */ && (await t.locator('#profile .pf-link').count()) === 0 && !(await t.locator('#profile').innerText()).includes('Mã PIN'));
     await mo(t, '/taikhoan/matkhau');
     await doi(t, async () => (await t.locator('.mk-dong', { hasText: 'Đặt mã PIN' }).count()) >= 1);
     await t.locator('.mk-dong', { hasText: 'Đặt mã PIN' }).click();

@@ -5,6 +5,11 @@
 // Phần 1–5 chạy ở mọi nơi (fetch / localStorage / Capacitor / sw GIẢ). Phần 6 = App thật trong Chromium + POS giả (viec/KH-THU-TONG-1/pos_gia.js) —
 // KHONG_TRINH_DUYET=1 hoặc không có Playwright → BỎ QUA (không tính hỏng). Ảnh: LUU_ANH_DIR=<thư mục>. Chạy: node cong_cu/thu_KHTHONGBAO.js → "n đạt · m hỏng".
 'use strict';
+// Trạng thái chính sách App đang dùng (KH-CS-2-BAT 19:30 12.12: bản 1 → 2, Điều kiện giao dịch chung bật) — ca trình duyệt theo tệp, không ghi cứng trạng thái tắt.
+const CS_TT = (() => { try { return require('fs').readFileSync(require('path').join(__dirname, '../src/chinhSach.js'), 'utf8'); } catch { return ''; } })();
+const PB = Number((/export const PHIEN_BAN_CHINH_SACH = (\d+);/.exec(CS_TT) || [])[1]) || 1;
+const BAT_DK = /export const BAT_DIEU_KIEN = true;/.test(CS_TT);
+
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -444,7 +449,7 @@ async function trinhDuyet(pw) {
         daHoiA && J(tieuDeB) === J(['Đơn APP0009 của Nam']) && tokB.length >= 1, J({ daHoiA, tieuDeB, tokB: tokB.length }));
       await t4.close();
       // B10 (soát vòng 2): đã đăng nhập, CHƯA có kh_gia_han → App tự gia hạn (POST /gia-han, luuToken token MỚI) trong lúc đứng yên ở Trang chủ → chuông VẪN còn, /thongbao vẫn có tin
-      pos.khach.get('0909123456').dong_y = 1; pos.token.set('tok-g', '0909123456'); pos.tinh.chamGiaHan = 2500; // gia hạn về SAU khi chuông đã hiện
+      pos.khach.get('0909123456').dong_y = PB; pos.token.set('tok-g', '0909123456'); pos.tinh.chamGiaHan = 2500; // gia hạn về SAU khi chuông đã hiện
       const t5 = await ctx.newPage(); t5.setDefaultTimeout(8000); t5.on('pageerror', (e) => loi.push(e.message));
       await t5.goto(URL0 + '/trangchu'); await t5.evaluate((v) => { localStorage.clear(); localStorage.setItem('kh_token', 'tok-g'); localStorage.setItem('kh_chu', v); localStorage.setItem('kh_qua_bao', '1'); localStorage.setItem('kh_ngay_man_dau', new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10)); }, vet);
       const giaHan0 = pos.goi.filter((g) => g.duong === '/gia-han').length;
