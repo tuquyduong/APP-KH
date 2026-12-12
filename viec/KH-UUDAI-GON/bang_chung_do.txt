@@ -13,7 +13,7 @@ thu_KHUI3c.js trên gốc: 15 đạt · 1 hỏng · trên nhánh 16 đạt · 0 
 thu_KHUI3d.js trên gốc: 34 đạt · 4 hỏng · trên nhánh 38 đạt · 0 hỏng · Chromium 178 đạt · 0 hỏng
 thu_KHUI4.js trên gốc: 23 đạt · 1 hỏng · trên nhánh 24 đạt · 0 hỏng · Chromium 143 đạt · 0 hỏng
 thu_KHUI5a.js trên gốc: 355 đạt · 1 hỏng · trên nhánh 356 đạt · 0 hỏng · Chromium 356 đạt · 0 hỏng
-thu_KHUUDAIGON.js trên gốc: 0 đạt · 36 hỏng · trên nhánh 36 đạt · 0 hỏng · Chromium 166 đạt · 0 hỏng
+thu_KHUUDAIGON.js trên gốc: 0 đạt · 38 hỏng (chép cả viec/ của nhánh thì F1 đạt: 1 · 37) · trên nhánh 38 đạt · 0 hỏng · Chromium 168 đạt · 0 hỏng (soát vòng 2 thêm E2 nhóm, G1, G2)
 Miễn A11 — ## Bài thử cũ sửa (chỉ đổi ca Chromium; bản gốc c6051be chạy trên code nhánh, KHONG_TRINH_DUYET=1, xanh): thu_KHCT1 19/0 (Chromium 89/0) · thu_KHDOI2 36/0 (Chromium 97/1 — ca "hai tab" đỏ sẵn trên gốc c6051be, cùng lỗi) · thu_KHGD1 28/0 (Chromium 211/0) · thu_KHNAP1 42/0 (Chromium 128/0) · thu_KHND2 30/0 (Chromium 148/0) · thu_KHTHE3 23/0 (Chromium 105/0) · thu_KHTONG1 7/0 (Chromium 58/0) · thu_KHUI3a 44/0 (Chromium 86/0) · thu_KHUI3b 59/0 (Chromium 176/0)
 SỐ CA cong_cu/thu_KHADMIN1.js: 91
 SỐ CA cong_cu/thu_KHDOTCO.js: 41
@@ -28,4 +28,4 @@ SỐ CA cong_cu/thu_KHUI3c.js: 16
 SỐ CA cong_cu/thu_KHUI3d.js: 38
 SỐ CA cong_cu/thu_KHUI4.js: 24
 SỐ CA cong_cu/thu_KHUI5a.js: 356
-SỐ CA cong_cu/thu_KHUUDAIGON.js: 36
+SỐ CA cong_cu/thu_KHUUDAIGON.js: 38

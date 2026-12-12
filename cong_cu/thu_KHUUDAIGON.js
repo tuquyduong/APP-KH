@@ -122,7 +122,7 @@ try { PG = require(path.join(GOC, 'viec/KH-THU-TONG-1/pos_gia.js')); } catch { /
     && /\{hienGv && <OGioVang mo=\{moGioVang\} \/>\}/.test(tc) && /\.hb-tiles\.mot\{ grid-template-columns:1fr; \}/.test(docTho('src/giaoDien/giaoDien.css')));
   const ht = boCT(docTho('src/heThong.js')), dem = boCT(docTho('src/components/GvDem.jsx')), dm = boCT(docTho('src/dungMenu.js'));
   k('D5 tới giờ mà POS chưa báo (pha cho) → hỏi lại /gio-vang ở MỘT chỗ dungHoiKhiToiGio (heThong.js) — dùng ở GvDem, ô Trang chủ (dungCoGioVang) và khối tab Ưu đãi (tab Giờ vàng đổi ngay khi POS báo)',
-    /export function dungHoiKhiToiGio\(\)/.test(ht) && /useEffect\(\(\) => \{ if \(cho\) napGioVang\(\); \}, \[cho, nhip\]\);/.test(ht) && /dungHoiKhiToiGio\(\);/.test(dem) && !/napGioVang/.test(dem) && /dungHoiKhiToiGio\(\);/.test(gv) && /dungHoiKhiToiGio\(\);/.test(khoi));
+    /export function dungHoiKhiToiGio\(\)/.test(ht) && /useEffect\(\(\) => \{ if \(pha === 'cho'\) napGioVang\(\); \}, \[pha, nhip\]\);/.test(ht) && /dungHoiKhiToiGio\(\);/.test(dem) && !/napGioVang/.test(dem) && /dungHoiKhiToiGio\(\);/.test(gv) && /dungHoiKhiToiGio\(\);/.test(khoi));
   k('D6 làm mới menu ngầm cả ở Ưu đãi và Trang chủ (Giờ vàng hết → giá ưu đãi của thẻ món theo POS trong chu kỳ làm mới)', /const TRANG_LAM_MOI = \['menu', 'mon', 'giohang', 'uudai', 'trangchu'\];/.test(dm));
 
   // E — danh mục /admin (CLAUDE.md §11)
@@ -138,8 +138,13 @@ try { PG = require(path.join(GOC, 'viec/KH-THU-TONG-1/pos_gia.js')); } catch { /
   k('E1 mọi khối / tab mới có công tắc /admin (battat, mặc định bật)', BAT.every((x) => DM[x] && DM[x].loai === 'battat' && DM[x].macDinh === true), BAT.filter((x) => !DM[x]).join(', '));
   k('E1 kiemDanhMuc sạch; mục bỏ cùng chỗ dùng: home.deal.so, home.seg.hot, home.seg.db, tk.hang, ud.dai.nap', J(thu(() => ND.kiemDanhMuc(IDX.DANH_MUC))) === '[]' && ['home.deal.so', 'home.seg.hot', 'home.seg.db', 'tk.hang', 'ud.dai.nap'].every((x) => !DM[x]), J(thu(() => ND.kiemDanhMuc(IDX.DANH_MUC))).slice(0, 200));
   const nhomTk = thu(() => MN.nhomCuaTrang('taikhoan')), nhomUd = thu(() => MN.nhomCuaTrang('uudai'));
-  k('E2 mục mới tới được ở /admin › Đi tới màn → Chữ của màn này: Ưu đãi có "Ưu đãi" + "Menu" (thẻ món của lưới); Tài khoản có "Ưu đãi" + "Thẻ hội viên (khối thẻ dùng chung)"',
-    Array.isArray(nhomUd) && nhomUd.includes('Ưu đãi') && nhomUd.includes('Menu') && Array.isArray(nhomTk) && nhomTk.includes('Ưu đãi') && nhomTk.includes('Thẻ hội viên (khối thẻ dùng chung)'), J([nhomUd, nhomTk]));
+  k('E2 mục mới tới được ở /admin › Đi tới màn → Chữ của màn này: Ưu đãi có "Ưu đãi" + "Menu" (thẻ món của lưới) + "Hạng thành viên" (BangLoaiThe tier.cmp.*); Tài khoản có "Ưu đãi" + "Trang chủ" (thẻ hạng chưa có thẻ: home.logo / home.the.*) + "Thẻ hội viên (khối thẻ dùng chung)" (soát vòng 2)',
+    Array.isArray(nhomUd) && nhomUd.includes('Ưu đãi') && nhomUd.includes('Menu') && nhomUd.includes('Hạng thành viên') && Array.isArray(nhomTk) && nhomTk.includes('Ưu đãi') && nhomTk.includes('Trang chủ') && nhomTk.includes('Thẻ hội viên (khối thẻ dùng chung)'), J([nhomUd, nhomTk]));
+  const heThong = docTho('src/heThong.js'), hoiKhi = (heThong.split('export function dungHoiKhiToiGio')[1] || '').split('\nexport ')[0];
+  k('G1 pha "trước Giờ vàng" (có thể hàng giờ) KHÔNG vẽ lại trang mỗi giây: dungHoiKhiToiGio chỉ tăng nhịp khi pha "cho" hoặc pha vừa đổi (soát vòng 2)',
+    /pha === 'cho' \|\| \(n \? n\.pha : ''\) !== pha\) datNhip/.test(hoiKhi) && !/canDem[^;]*\n[^]*setInterval\(\(\) => \{ if \(!document\.hidden\) datNhip/.test(hoiKhi));
+  k('G2 nút "Xem đặc quyền" tìm hạng trong MỌI hạng POS (dsHang), không chỉ hạng có giảm — hạng 0% có quyền lợi vẫn có nút (soát vòng 2)',
+    /<DacQuyen h=\{dsHang\.find\(/.test(docTho('src/components/TheHangLon.jsx')));
   k('E2 Tìm chữ ở /admin tìm được "Mở lúc" (ud.gv.moLuc), "Hôm nay Giờ vàng đã kết thúc" (ud.tab.gv.het)',
     thu(() => MN.timChu(IDX.DANH_MUC, 'Mở lúc', (m) => m.macDinh).some((m) => m.khoa === 'ud.gv.moLuc') && MN.timChu(IDX.DANH_MUC, 'Giờ vàng đã kết thúc', (m) => m.macDinh).some((m) => m.khoa === 'ud.tab.gv.het')) === true);
   k('E3 mọi thứ mới khách thấy có data-nd: tab (ndDau(x.khoa)), câu nhẹ (<Chu>), nhãn món chưa tới giờ (ud.gv.moLuc / ud.gv.ptLuc), ảnh mờ (ud.gv.anh), thanh (ud.khach + <Chu k>)',

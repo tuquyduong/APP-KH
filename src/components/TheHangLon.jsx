@@ -70,7 +70,7 @@ export function TheHang({ hangKhach, moHang, khach }) {
       <div className={`ud-duoi${mauThe(h.ten) === 'kc' ? ' kc-chip' : ''}`}>
         <div className="ud-hang">
           <div className="ud-chip">{so(pt) && <span {...ndDau('ud.the.giam')}>{nd('ud.the.giam', { phanTram: pt })}</span>}{db > 0 && <span {...ndDau('ud.the.chipDb')}>{nd('ud.the.chipDb', { phanTram: db })}</span>}</div>
-          <DacQuyen h={ds.find((x) => x.id === h.id) || h} />
+          <DacQuyen h={dsHang.find((x) => x && x.id === h.id) || h} />
           {tang ? <DongTang h={h} /> : !sap && (h.het_han ? <span className="ud-con"><span {...ndDau('ud.the.hetHan')}>{nd('ud.the.hetHan', { ngay: ngayThe(h.het_han) })}</span>{tt.soNgay !== null && <> · <span {...TU_TINH}><span {...ndDau('ud.the.con')}>{nd('ud.the.con', { so: tt.soNgay })}</span></span></>}</span> : h.het_han === null && <Chu k="ud.the.khongHan" />)}
         </div>
         {sap && <div className="ud-do" {...TU_TINH}><span {...ndDau(tt.soNgay === 0 ? 'ud.the.homNay' : 'ud.the.nhan')}>{tt.soNgay === 0 ? nd('ud.the.homNay') : nd('ud.the.nhan', { so: tt.soNgay })}</span></div>}

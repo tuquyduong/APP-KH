@@ -24,20 +24,25 @@ export function napGioVang() {
 
 /**
  * Tới giờ Giờ vàng mà POS chưa báo "đang chạy" (pha 'cho') → hỏi lại /gio-vang mỗi giây (napGioVang tự giới hạn GIAY_HOI_LAI_GIOI_HAN) — MỘT chỗ cho mọi nơi cần:
- * chữ đếm ngược GvDem và Trang chủ (ô Giờ vàng ẩn ở pha 'truoc' / 'cho' theo PA-A KH-UUDAI-GON nên không còn GvDem nào hỏi). Chỉ đếm khi pha 'truoc' / 'cho'.
+ * chữ đếm ngược GvDem và Trang chủ (ô Giờ vàng ẩn ở pha 'truoc' / 'cho' theo PA-A KH-UUDAI-GON nên không còn GvDem nào hỏi).
+ * Pha 'truoc' (có thể kéo dài hàng giờ): đồng hồ chỉ XEM pha mỗi giây, KHÔNG vẽ lại trang — chỉ vẽ lại khi pha đổi (soát KH-UUDAI-GON vòng 2). Pha 'cho': vẽ lại mỗi giây để hỏi lại.
  */
 export function dungHoiKhiToiGio() {
   const gv = dungKho(khoGioVang);
   const [nhip, datNhip] = useState(0);
   const tt = trangThaiGioVang(gv, bayGio());
-  const canDem = !!tt && (tt.pha === 'truoc' || tt.pha === 'cho');
-  const cho = !!tt && tt.pha === 'cho';
+  const pha = tt ? tt.pha : '';
+  const canDem = pha === 'truoc' || pha === 'cho';
   useEffect(() => {
     if (!canDem) return undefined;
-    const id = setInterval(() => { if (!document.hidden) datNhip((n) => n + 1); }, 1000);
+    const id = setInterval(() => {
+      if (document.hidden) return;
+      const n = trangThaiGioVang(gv, bayGio());
+      if (pha === 'cho' || (n ? n.pha : '') !== pha) datNhip((x) => x + 1);
+    }, 1000);
     return () => clearInterval(id);
-  }, [canDem]);
-  useEffect(() => { if (cho) napGioVang(); }, [cho, nhip]);
+  }, [canDem, pha, gv]);
+  useEffect(() => { if (pha === 'cho') napGioVang(); }, [pha, nhip]);
 }
 
 /** Gọi ở App: nạp khi mở app, hỏi lại mỗi phút (và khi khách quay lại tab). */

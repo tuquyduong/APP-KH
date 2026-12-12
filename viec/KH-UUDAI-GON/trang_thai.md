@@ -18,6 +18,13 @@
   ghép gốc kho — không phải bằng chứng sai.
 - `node tu_chay/cong.js tinh . c6051be HEAD viec/KH-UUDAI-GON`: chạy lại sau dòng HEAD ĐÃ KIỂM (kết quả trong báo cáo gửi chat App KH).
 
+## Sửa sau soát vòng 1 (12.12 17:20 — người soát độc lập KHÔNG ĐẠT, 2 lỗi; vòng 2 xác nhận code đúng)
+- Lỗi 1 src/heThong.js dungHoiKhiToiGio: pha "trước Giờ vàng" vẽ lại Trang chủ / Ưu đãi mỗi giây (hàng giờ) → nay chỉ vẽ lại khi pha đổi; pha "cho" vẫn hỏi lại mỗi giây. Ca G1 + D5 (đổi khuôn).
+- Lỗi 2 src/noiDung/manNhom.js: "Chữ của màn này" thiếu nhóm — uudai thêm "Hạng thành viên" (BangLoaiThe tier.cmp.*), taikhoan thêm "Trang chủ" (thẻ hạng chưa có thẻ dùng home.logo / home.the.*). Ca E2 mở rộng.
+- Sửa luôn: src/components/TheHangLon.jsx nút "Xem đặc quyền" tìm hạng trong mọi hạng POS (dsHang). Ca G2.
+- Bài thử mới chạy trên 09a3fc5: 34 đạt · 4 hỏng (D5, E2, G1, G2 đỏ); trên nhánh 38/0; Chromium KHUUDAIGON 168/0, KHADMIN2 75/0, --day-du 156/0.
+- Phát hiện (không chặn khai trương): chớp thẻ chung khi /toi chưa về; nhãn tk.vi / tk.diem / tk.voucher không có bút riêng (vẫn sửa qua danh sách chữ); tab Giờ vàng khi đang chạy mà không ghép được món ghi "chưa có Giờ vàng"; chú thích cũ ở OGioVang.jsx / đầu UuDai.jsx; lớp phủ video MonO ở Ưu đãi dùng nhóm "Trang món" chưa có trong danh sách nhóm của uudai / menu / trangchu (vẫn tới được qua Tìm chữ).
+
 ## Thử tay (chủ quán, điện thoại)
 1. Mở tab Ưu đãi lúc có Giờ vàng: khối hồng có cụm ảnh trà / tàu hũ tràn từ giữa sang mép phải, chữ "10:00 – 12:00" và nút vẫn rõ; chạm khối → món Giờ vàng.
 2. /admin › Chế độ sửa › Ưu đãi: chạm bút ✎ ở góc phải khối Giờ vàng → tải 1–3 ảnh → Lưu → Cập nhật toàn bộ: khối hiện đúng ảnh đã tải theo thứ tự.
