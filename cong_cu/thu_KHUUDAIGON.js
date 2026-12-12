@@ -263,7 +263,7 @@ async function trinhDuyet(pw) {
       await vaoUuDai(t); await t.locator('#rewards .ud-thanh.o-vi').waitFor(); await t.waitForTimeout(400);
       const th = await thanhDs(t);
       k(`B1 [${rong}] đầu trang MỘT dòng: thẻ hội viên trái + 3 thanh phải theo thứ tự Điểm 120 · Voucher 2 · Số dư ví 50.000đ; nhãn đủ chữ (không cắt)`,
-        J(th.map((x) => x.slice(0, 3))) === J([['o-diem', '120', 'Điểm tích lũy'], ['o-vc', '2', 'Voucher trong ví'], ['o-vi', '50.000đ', 'Số dư ví']]) && th.every((x) => x[3]), J(th));
+        J(th.map((x) => x.slice(0, 3))) === J([['o-diem', '120', rong === 360 ? 'Điểm tích lũy' : 'điểm' /* KH-DQ-LOI: có lối Đổi quà → "120 điểm  Đổi quà ›" */], ['o-vc', '2', 'Voucher trong ví'], ['o-vi', '50.000đ', 'Số dư ví']]) && th.every((x) => x[3]), J(th));
       const hh = await t.evaluate(() => { const a = document.querySelector('#rewards .ud-the-nho').getBoundingClientRect(), c = document.querySelector('#rewards .ud-thanh-cot').getBoundingClientRect();
         const ts = [...document.querySelectorAll('#rewards .ud-thanh')].map((e) => e.getBoundingClientRect()); return { the: [Math.round(a.left), Math.round(a.top), Math.round(a.height), Math.round(a.right)], cot: [Math.round(c.left), Math.round(c.top), Math.round(c.height)], dau: Math.round(ts[0].top), cuoi: Math.round(ts[ts.length - 1].bottom) }; });
       k(`B1 [${rong}] thẻ trái, cột thanh phải cùng hàng; tổng cao 3 thanh (kể khoảng cách) = cao thẻ (±3 px)`, hh.the[3] <= hh.cot[0] && Math.abs(hh.the[1] - hh.cot[1]) <= 2 && Math.abs((hh.cuoi - hh.dau) - hh.the[2]) <= 3, J(hh));

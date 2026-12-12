@@ -263,7 +263,7 @@ async function trinhDuyet(pw) {
   const CA = [];
   const them = (ten, S0, f, o) => CA.push(() => may(ten, S0, f, o));
 
-  them('công tắc TẮT (mặc định)', { nd: null }, async (t, S) => {
+  them('công tắc TẮT ở /admin (KH-DQ-LOI: mặc định bật — tắt là bản nội dung ghi hien.dq false)', { nd: JSON.stringify({ so_ban: 7, gia_tri: { 'hien.dq': false } }) }, async (t, S) => {
     await mo(t, '/uudai'); await doiChu(t, '#rewards .ud-thanh-cot', /1\.250/); // KH-UUDAI-GON: 3 thanh thay hàng ô
     for (const d of ['/uudai/doi-qua', '/uudai/qua', '/uudai/qua/PQ7K2QX9']) { await mo(t, d); k(`A8 tắt: mở thẳng ${d} → về /uudai`, await doiUrl(t, /^\/uudai$/), duongDan(t)); }
     await t.waitForTimeout(300);

@@ -36,7 +36,7 @@ import { khoSanSale, taiSanSale, ngayHan } from '../maSanSale.js';
 // Ưu đãi theo demo (rewards), bố cục KH-UUDAI-GON (chủ quán 12.12 kiểu Highlands): thẻ hội viên thu gọn + 3 thanh Điểm · Voucher · Ví (thẻ lớn ở Tài khoản), banner Giờ vàng,
 // hàng tab "Ưu đãi nhiều nhất" · "Giờ vàng" + lưới món, rồi khối Chương trình đặc biệt, mã săn sale, nhập mã, ví voucher, lịch sử điểm.
 // Khối "Chương trình đặc biệt" (KH-CT-1) KHÔNG có trong demo: dữ liệu mới của POS (lý do a), chỉ hiển thị — áp dụng tại quán.
-// Để trống (VIỆC SAU / chưa có dữ liệu POS): sưu tập Tứ Quý, nút nâng hạng, huy hiệu hạng (P3b). Kho quà đổi điểm: KH-DOI-1 + KH-DQ-LOI (nút "Đổi điểm lấy quà" + thanh Điểm khi POS có quà đang bật; công tắc `hien.dq`).
+// Để trống (VIỆC SAU / chưa có dữ liệu POS): sưu tập Tứ Quý, nút nâng hạng, huy hiệu hạng (P3b). Kho quà đổi điểm: KH-DOI-1 + KH-DQ-LOI (chữ "Đổi quà ›" trên thanh Điểm khi POS có quà đang bật; công tắc `hien.dq`).
 const LOAI_DIEM = { earn: 'ud.loai.earn', redeem: 'ud.loai.redeem' }; // loại → khoá nội dung
 const TRANG_THAI_VOUCHER = { used: 'ud.voucher.daDung', expired: 'ud.voucher.hetHan', disabled: 'ud.voucher.chuaDung' };
 const khoaNguonVoucher = { doi_diem: 'ud.vc.nguon.doi_diem', khach_moi: 'ud.vc.nguon.khach_moi', gioi_thieu: 'ud.vc.nguon.gioi_thieu' }; // nguồn lạ → không chip
@@ -280,16 +280,6 @@ function Thanh({ lop, ico, so, k, mo, nhan, children }) {
   );
 }
 const coSo = (x) => typeof x === 'number' && Number.isFinite(x);
-// KH-DQ-LOI (chủ quán chọn kiểu B 12.12): lối vào Đổi quà = nút rộng riêng dưới thẻ + 3 thanh (khuôn .support-row của demo); thanh Điểm cũng mở Kho quà.
-function NutDoiQua({ mo }) {
-  return (
-    <button type="button" className="support-row ud-dq-nut" onClick={() => mo()}>
-      <span className="ic"><Med ten="gift" s={22} /></span>
-      <span className="info"><Chu k="dq.ud.b.t" className="t" /><Chu k="dq.ud.b.p" className="s" /></span>
-      <span className="ud-thanh-chev" aria-hidden="true">›</span>
-    </button>
-  );
-}
 function DaiHang({ moTaiKhoan, moQR, moKho, moLichSu, moVi, moNap, moDoiQua }) {
   const toi = dungCua(cuaToi);
   const { dsHang } = dungGia();
@@ -321,14 +311,14 @@ function DaiHang({ moTaiKhoan, moQR, moKho, moLichSu, moVi, moNap, moDoiQua }) {
       </div>
       {(diem.dl || vi || soVc !== null) && (
         <div className="ud-thanh-cot">
-          {diem.dl && <Thanh lop="o-diem" ico="gift" so={dinhDangSo(diem.dl.points)} k="ud.diem" mo={coDoi ? moDoiQua : moLichSu} nhan={coDoi ? `${dinhDangSo(diem.dl.points)} ${nd('ud.diem')} · ${nd('dq.ud.nut')}` : undefined} />}
+          {/* KH-DQ-LOI (chủ quán chọn kiểu A 12.12 21:46): có lối Đổi quà → thanh ghi "120 điểm" + chữ nhỏ "Đổi quà ›" thay dấu › (không nút riêng) */}
+          {diem.dl && <Thanh lop="o-diem" ico="gift" so={dinhDangSo(diem.dl.points)} k={coDoi ? 'dq.ud.diem' : 'ud.diem'} mo={coDoi ? moDoiQua : moLichSu} nhan={coDoi ? `${dinhDangSo(diem.dl.points)} ${nd('dq.ud.diem')} · ${nd('dq.ud.nut')}` : undefined}>{coDoi ? <Chu k="dq.ud.nut" className="ud-thanh-dq" /> : null}</Thanh>}
           {soVc !== null && <Thanh lop="o-vc" ico="ticket" so={soVc} k="ud.dai.kho" mo={moKho} />}
           {/* KH-NAP-1: thanh ví → màn Ví; nút "+" (anh em trong thanh, chặn lan) GỌN TRONG mép phải thanh (góp ý 12:39) chỉ khi quán có ≥ 1 gói → Ví + bảng chọn gói. */}
           {/* góp ý 14:11: dấu "+" vẽ bằng CSS hai vạch căn giữa tuyệt đối (.ud-nap::before / ::after) — không dựa ký tự "+" của phông (lệch theo phông); chữ đọc là `vt.ud.nap` */}
           {vi && <Thanh lop="o-vi" ico="card" so={vi} k="ud.vi" mo={moVi}>{coNap && <button type="button" className="ud-nap" aria-label={nd('vt.ud.nap')} onClick={(e) => { e.stopPropagation(); moNap(); }} {...ndDau('vt.ud.nap')} />}</Thanh>}
         </div>
       )}
-      {coDoi && <NutDoiQua mo={moDoiQua} />}
     </div>
   );
 }

@@ -4,11 +4,13 @@
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
 ## 12.12.2026
-- **~21:40 — CHỐT lối vào Đổi quà ở Ưu đãi (KH-DQ-LOI): KIỂU B** — nút rộng riêng "Đổi điểm lấy quà" (biểu tượng quà + dòng nhỏ "Dùng điểm đổi voucher, quà tặng" + ›)
-  ngay dưới thẻ hội viên + 3 thanh (chọn qua demo A | B; kiểu A — chữ nhỏ "Đổi quà ›" cuối thanh Điểm — bỏ). Thanh Điểm cũng mở Kho quà.
-  Chủ quán hỏi bật / tắt ở POS hay /admin → theo đề xuất của chat: **POS quyết** — App hiện lối Đổi quà khi POS có ≥ 1 quà đang bật (GET /qua `data[]` không rỗng);
-  chủ quán bật / tắt quà ở POS là đủ, POS không phải sửa gì. Công tắc /admin `hien.dq` giữ làm công tắc ẨN KHẨN CẤP, **mặc định BẬT** (trước: tắt tới khi chủ quán bật).
-  POS không quà → không lối vào; mở thẳng /uudai/doi-qua → về /uudai (Quà đã đổi / Phiếu quà vẫn mở để khách xem phiếu cũ). Chữ nút sửa ở /admin (`dq.ud.b.t`, `dq.ud.b.p`).
+- **21:46 — CHỐT lối vào Đổi quà ở Ưu đãi (KH-DQ-LOI): KIỂU A** ("cho nhanh"; thay dòng ~21:40 chọn kiểu B — nút riêng "Đổi điểm lấy quà" — BỎ):
+  thanh Điểm ghi "120 điểm" + chữ nhỏ "**Đổi quà ›**" ngay trên thanh (thay dấu ›), KHÔNG có nút riêng; chạm cả thanh → Kho quà.
+  Chủ quán hỏi bật / tắt ở POS hay /admin → **POS quyết**: App hiện lối Đổi quà khi POS có ≥ 1 quà đang bật (GET /qua `data[]` không rỗng). Chủ quán muốn POS có công tắc
+  bật / tắt Đổi quà — chat gửi thư POS: khi tắt, GET /qua trả `data: []`, POST /qua/:id/doi trả 403 (mã dự kiến `DOI_QUA_TAT`) → App tự ẩn theo luật "không quà = không
+  lối vào", KHÔNG đọc trường mới. Công tắc /admin `hien.dq` giữ làm công tắc ẨN KHẨN CẤP, **mặc định BẬT** (trước: tắt tới khi chủ quán bật).
+  POS không quà → không lối vào (thanh Điểm cuộn tới Lịch sử điểm như cũ); mở thẳng /uudai/doi-qua → về /uudai (Quà đã đổi / Phiếu quà vẫn mở để khách xem phiếu cũ).
+  Chữ sửa ở /admin: `dq.ud.nut` "Đổi quà ›", `dq.ud.diem` "điểm"; khách đang ở Kho quà lúc POS vừa tắt → "Quán đang tạm dừng đổi quà." (`dq.loi.DOI_QUA_TAT`, khi POS không gửi lời).
 - **16:37 — CHỐT khối Giờ vàng (KH-GV-ANH-MON; thay phần ảnh của 15:53 / 14:51 / 14:33 / 14:11 / 12:39): ảnh Canva MỜ + đồng hồ vàng E3 góc phải trên** (mẫu canva/mock4.html khối E3).
   Ảnh 4 món ghép sẵn nền trắng (`/anh/gio_vang_mac_dinh.png`) hiện mờ sát góc phải dưới (opacity .45, blur .6px, saturate .85, multiply hoà nền hồng, mép trái tan mềm 0 → 30%);
   đồng hồ vàng (`/anh/dong_ho_gv.svg`) 34 × 34 góc phải trên, không mờ. /admin bỏ / sửa được TỪNG hình: `ud.gv.anh` (App lấy ảnh đầu; xoá hết = không vẽ, không rơi về ảnh POS) +

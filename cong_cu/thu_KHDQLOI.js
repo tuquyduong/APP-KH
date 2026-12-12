@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// THỬ KH-DQ-LOI — lối vào Đổi quà ở Ưu đãi (chủ quán chọn kiểu B 12.12 ~21:40): nút rộng "Đổi điểm lấy quà" dưới thẻ + 3 thanh, hiện khi POS có ≥ 1 quà
+// THỬ KH-DQ-LOI — lối vào Đổi quà ở Ưu đãi (chủ quán chọn kiểu A 12.12 21:46): chữ nhỏ "Đổi quà ›" cuối thanh Điểm (không nút riêng), hiện khi POS có ≥ 1 quà
 // đang bật (GET /qua data[] không rỗng) VÀ công tắc /admin `hien.dq` bật (mặc định BẬT — chỉ để ẩn khẩn cấp). Mở thẳng /uudai/doi-qua khi POS không quà → về /uudai.
 // Phần 1 (không trình duyệt): danh mục + dựng màn Ưu đãi bằng esbuild + react-dom/server (kho dùng chung bọc getServerSnapshot) + đọc nguồn.
 // Phần 2: App thật trong Chromium + POS giả (viec/KH-THU-TONG-1/pos_gia.js) — KHONG_TRINH_DUYET=1 / không Playwright → BỎ QUA (không tính hỏng).
@@ -46,10 +46,13 @@ async function bo(contents) {
   const DM = Object.fromEntries((IDX.DANH_MUC || []).map((m) => [m.khoa, m]));
   const tat = DM['hien.dq'];
   k('A1 công tắc /admin hien.dq: battat, mặc định BẬT (ẩn khẩn cấp; bật / tắt quà là việc của POS)', !!tat && tat.loai === 'battat' && tat.macDinh === true);
-  const MOI = { 'dq.ud.b.t': 'Đổi điểm lấy quà', 'dq.ud.b.p': 'Dùng điểm đổi voucher, quà tặng' };
+  const MOI = { 'dq.ud.nut': 'Đổi quà ›', 'dq.ud.diem': 'điểm' };
   const lech = Object.entries(MOI).filter(([kh, v]) => !DM[kh] || DM[kh].macDinh !== v || DM[kh].loai !== 'chu' || DM[kh].man !== 'Ưu đãi');
-  k('A2 chữ mới của nút qua danh mục (dq.ud.b.t, dq.ud.b.p), nhóm "Ưu đãi", sửa được ở /admin', lech.length === 0, J(lech));
-  k('A2 không còn mục của kiểu A bị bỏ (dq.ud.a.l)', !DM['dq.ud.a.l']);
+  k('A2 chữ trên thanh Điểm qua danh mục (dq.ud.nut "Đổi quà ›", mới dq.ud.diem "điểm"), nhóm "Ưu đãi", sửa được ở /admin', lech.length === 0, J(lech));
+  k('A2 không còn mục của kiểu B bị bỏ (dq.ud.b.t, dq.ud.b.p)', !DM['dq.ud.b.t'] && !DM['dq.ud.b.p']);
+  const tatLoi = DM['dq.loi.DOI_QUA_TAT'];
+  k('A4 mã hẹn DOI_QUA_TAT (POS tắt Đổi quà, 403): chữ danh mục "Quán đang tạm dừng đổi quà." khi POS không gửi lời; DoiQua.jsx nhận mã', !!tatLoi && tatLoi.macDinh === 'Quán đang tạm dừng đổi quà.' && tatLoi.loai === 'chu'
+    && /const LOI_APP = \[[^\]]*'DOI_QUA_TAT'\]/.test(docTho('src/pages/DoiQua.jsx')));
   k('A2 danh mục sạch (kiemDanhMuc)', typeof ND.kiemDanhMuc === 'function' && ND.kiemDanhMuc(IDX.DANH_MUC || []).length === 0, ND.kiemDanhMuc ? ND.kiemDanhMuc(IDX.DANH_MUC || []).slice(0, 3).join(' | ') : ND.loiNap);
   k('A3 mục mới tới được ở /admin: nhóm "Ưu đãi" thuộc màn uudai (Đi tới màn → Chữ của màn này)', !!MN.nhomCuaTrang && MN.nhomCuaTrang('uudai').includes('Ưu đãi'));
 
@@ -66,26 +69,28 @@ async function bo(contents) {
     D.cuaDiem.kho.dat({ dl: { points: 120, history: [] }, luc: 1, loi: '' });
     const datQua = (dl, loi = '') => { if (D.cuaKhoQua) D.cuaKhoQua.kho.dat({ dl, luc: dl ? 1 : 0, loi }); };
     const QUA = { diem: 120, data: [{ id: 1, ten: 'Voucher 10.000đ', loai: 'voucher', diem: 100, du_diem: true, con: null, mo_ta: null, doi_o: 'app', anh: null }] };
-    const coNut = (h) => /class="support-row ud-dq-nut"/.test(h);
+    const coNut = (h) => /<span class="ud-thanh-dq"[^>]*>Đổi quà ›<\/span>/.test(h);
     k('B0 kho Kho quà dùng chung (cuaKhoQua) + MỘT hàm dungCoQuaDoi ở duLieuKhach.js', !!D.cuaKhoQua && typeof D.dungCoQuaDoi === 'function');
     datQua(QUA);
     const co = U.ve({ dangNhap: true });
-    k('B1 POS có ≥ 1 quà đang bật → có nút "Đổi điểm lấy quà" + dòng phụ, trong khu thẻ (.ud-dai)', coNut(co) && /Đổi điểm lấy quà/.test(co) && /Dùng điểm đổi voucher, quà tặng/.test(co)
-      && /<div class="ud-dai">[\s\S]*ud-dq-nut/.test(co), (co.match(/ud-dq-nut[\s\S]{0,300}/) || [''])[0]);
-    k('B1 chữ nút có data-nd (dq.ud.b.t, dq.ud.b.p) — Chế độ sửa thấy', /data-nd="dq\.ud\.b\.t"/.test(co) && /data-nd="dq\.ud\.b\.p"/.test(co));
+    const thanhDiem = (h) => (h.match(/<div class="ud-thanh o-diem"[\s\S]*?<\/div>/) || [''])[0];
+    k('B1 POS có ≥ 1 quà đang bật → thanh Điểm: "120 điểm" + chữ nhỏ "Đổi quà ›" thay dấu › (không nút riêng)', coNut(thanhDiem(co)) && />120<\/b><span[^>]*class="l"[^>]*>điểm<\/span>/.test(thanhDiem(co))
+      && !/ud-thanh-chev/.test(thanhDiem(co)) && !/ud-dq-nut|support-row/.test(co), thanhDiem(co));
+    k('B1 chữ có data-nd (dq.ud.nut, dq.ud.diem) — Chế độ sửa thấy', /data-nd="dq\.ud\.nut"/.test(co) && /data-nd="dq\.ud\.diem"/.test(co));
+    k('B1 chỉ thanh Điểm có chữ "Đổi quà ›" (Voucher, Ví giữ như cũ)', (co.match(/ud-thanh-dq/g) || []).length === 1);
     datQua({ diem: 120, data: [] });
     const rong = U.ve({ dangNhap: true });
-    k('B2 POS KHÔNG có quà đang bật (data[] rỗng) → không nút', !coNut(rong) && /ud-dai/.test(rong));
+    k('B2 POS KHÔNG có quà đang bật (data[] rỗng) → không "Đổi quà ›"; thanh Điểm như cũ "Điểm tích lũy ›"', !coNut(rong) && /Điểm tích lũy/.test(thanhDiem(rong)) && /ud-thanh-chev/.test(thanhDiem(rong)), thanhDiem(rong));
     datQua(null, 'Lời POS giả: KHONG_TIM_THAY');
-    k('B2 /qua lỗi (POS tắt cửa 404) → không nút', !coNut(U.ve({ dangNhap: true })));
+    k('B2 /qua lỗi (POS tắt cửa 404) → không "Đổi quà ›"', !coNut(U.ve({ dangNhap: true })));
     datQua(null);
-    k('B2 /qua chưa về → không nút (không hiện trước rồi mất)', !coNut(U.ve({ dangNhap: true })));
+    k('B2 /qua chưa về → không "Đổi quà ›" (không hiện trước rồi mất)', !coNut(U.ve({ dangNhap: true })));
     datQua(QUA);
     U.datBanNoiDung({ so_ban: 1, gia_tri: { 'hien.dq': false } });
-    k('B3 /admin tắt hien.dq → ẩn nút dù POS có quà', !coNut(U.ve({ dangNhap: true })));
+    k('B3 /admin tắt hien.dq → ẩn "Đổi quà ›" dù POS có quà', !coNut(U.ve({ dangNhap: true })));
     U.datBanNoiDung({ so_ban: 2, gia_tri: {} });
-    k('B3 bản nội dung không ghi hien.dq (mặc định) + POS có quà → có nút', coNut(U.ve({ dangNhap: true })));
-    k('B4 khách vãng lai: không nút (không khu thẻ)', !coNut(U.ve({ dangNhap: false })));
+    k('B3 bản nội dung không ghi hien.dq (mặc định) + POS có quà → có "Đổi quà ›"', coNut(U.ve({ dangNhap: true })));
+    k('B4 khách vãng lai: không "Đổi quà ›" (không khu thẻ)', !coNut(U.ve({ dangNhap: false })));
   }
 
   const ud = boCT(docTho('src/pages/UuDai.jsx')), app = boCT(docTho('src/App.jsx')), dl = boCT(docTho('src/duLieuKhach.js')), css = docTho('src/giaoDien/uu_dai_gon.css').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -94,9 +99,10 @@ async function bo(contents) {
   k('C1 cuaKhoQua KHÔNG ở CUA_KHACH (làm mới ngầm 5 phút sẽ gọi /qua cả khi tắt) nhưng xoá khi đăng xuất / đổi khách', /export const CUA_KHACH = \[cuaToi, cuaDiem, cuaVoucher, cuaDon\];/.test(dl) && /xoaKhoKhach = \(\) => \[\.\.\.CUA_KHACH, cuaQuaDaDoi, cuaKhoQua\]/.test(dl));
   k('C2 mở thẳng /uudai/doi-qua khi POS không quà (dungCoQuaDoi === false) → về /uudai; Quà đã đổi / Phiếu quà giữ', /const khongQua = dungCoQuaDoi\(dangNhap && coDoiQua && trang === 'doiqua'\) === false;/.test(app)
     && /\(khongQua && trang === 'doiqua'\)\) thay\(taoDuongDan\('uudai'\)\)/.test(app));
-  k('C3 kiểu A đã gỡ: không hằng KIEU_LOI_DQ, không lớp .ud-thanh-dq; thanh Điểm giữ nhãn "Điểm tích lũy" (ud.diem)', !/KIEU_LOI_DQ/.test(ud) && !/ud-thanh-dq/.test(ud + css) && /k="ud\.diem" mo=\{coDoi \? moDoiQua : moLichSu\}/.test(ud));
-  k('C4 nút: <button> khuôn .support-row của demo, bấm bọc hàm (không truyền sự kiện), trải hai cột lưới; màu chỉ của demo (nền + viền thanh Điểm)', /<button type="button" className="support-row ud-dq-nut" onClick=\{\(\) => mo\(\)\}>/.test(ud)
-    && /#rewards \.ud-dq-nut\{ grid-column:1 \/ -1;[^}]*border:1px solid rgba\(215,185,129,\.45\); background:linear-gradient\(160deg,#FFFBEF,#FFF3DC\);/.test(css));
+  k('C3 kiểu B đã gỡ: không hằng KIEU_LOI_DQ, không NutDoiQua / .ud-dq-nut; thanh Điểm có lối → mở Kho quà, không → cuộn tới Lịch sử điểm', !/KIEU_LOI_DQ|NutDoiQua/.test(ud) && !/ud-dq-nut/.test(ud + css)
+    && /k=\{coDoi \? 'dq\.ud\.diem' : 'ud\.diem'\} mo=\{coDoi \? moDoiQua : moLichSu\}/.test(ud));
+  k('C4 chữ "Đổi quà ›" là con của thanh (chỗ dấu ›), màu chỉ của demo (--pink-dark), không xuống dòng', /\{coDoi \? <Chu k="dq\.ud\.nut" className="ud-thanh-dq" \/> : null\}<\/Thanh>/.test(ud)
+    && /#rewards \.ud-thanh-dq\{ flex:none; font-size:10\.5px; font-weight:700; color:var\(--pink-dark\); white-space:nowrap;/.test(css));
 
   console.log('Phần 2 — App thật trong Chromium + POS giả');
   if (process.env.KHONG_TRINH_DUYET === '1') console.log('  BỎ QUA: KHONG_TRINH_DUYET=1 — các ca trong trình duyệt không chạy ở đây');
@@ -122,6 +128,7 @@ async function trinhDuyet(pw) {
     const goc = pos.traLoiKh;
     pos.traLoiKh = (pt, d, tv, th, a) => {
       if (pt === 'GET' && d === '/qua' && qua === 'rong') { pos.goi.push({ pt, duong: d }); return { st: 200, o: { success: true, diem: 120, data: [] } }; }
+      if (pt === 'POST' && /^\/qua\/[^/]+\/doi$/.test(d) && qua === 'tatKhiDoi') { pos.goi.push({ pt, duong: d }); return { st: 403, o: { code: 'DOI_QUA_TAT' } }; } // POS vừa tắt Đổi quà, không gửi lời
       if (pt === 'GET' && d === '/qua' && qua === '404') { pos.goi.push({ pt, duong: d }); return { st: 404, o: { error: 'Lời POS giả: KHONG_TIM_THAY', code: 'KHONG_TIM_THAY' } }; }
       return goc(pt, d, tv, th, a);
     };
@@ -147,42 +154,47 @@ async function trinhDuyet(pw) {
     } catch (e) { k(`${ten}: chạy hết`, false, String(e.message).split('\n')[0]); }
     await ctx.close();
   }
-  const nut = (t) => t.locator('#rewards .ud-dq-nut').filter({ visible: true });
+  const nut = (t) => t.locator('#rewards .ud-thanh.o-diem .ud-thanh-dq').filter({ visible: true });
 
-  for (const rong of [390, 360, 820]) {
+  for (const rong of [390, 360, 430, 820]) {
     await may(`D1 [${rong}] POS có quà`, { rong }, async (t, { soQua }) => {
-      await t.locator('#rewards .ud-thanh.o-diem').waitFor();
-      k(`D1 [${rong}] có nút "Đổi điểm lấy quà" (đúng chữ + dòng phụ), hỏi /qua đúng 1 lần`, (await nut(t).count()) === 1 && /Đổi điểm lấy quà\s*Dùng điểm đổi voucher, quà tặng/.test(await nut(t).innerText()) && soQua() === 1, `${await nut(t).count()} · ${soQua()}`);
-      const h = await t.evaluate(() => { const n = document.querySelector('#rewards .ud-dq-nut').getBoundingClientRect(), d = document.querySelector('#rewards .ud-dai').getBoundingClientRect(), c = document.querySelector('#rewards .ud-thanh-cot').getBoundingClientRect();
-        return { trai: Math.round(n.left - d.left), phai: Math.round(d.right - n.right), duoi: Math.round(n.top - c.bottom), tran: document.documentElement.scrollWidth > innerWidth }; });
-      k(`D1 [${rong}] nút trải hết bề ngang khu thẻ, ngay dưới thẻ + 3 thanh; không tràn ngang`, Math.abs(h.trai) <= 1 && Math.abs(h.phai) <= 1 && h.duoi >= 0 && h.duoi <= 16 && !h.tran, J(h));
+      await t.locator('#rewards .ud-thanh.o-diem').waitFor(); await t.waitForTimeout(300);
+      k(`D1 [${rong}] thanh Điểm có chữ "Đổi quà ›" (không dấu › thừa, không nút riêng), hỏi /qua đúng 1 lần`, (await nut(t).count()) === 1 && (await nut(t).innerText()).trim() === 'Đổi quà ›'
+        && (await t.locator('#rewards .ud-thanh.o-diem .ud-thanh-chev').count()) === 0 && (await t.locator('#rewards .ud-dq-nut').count()) === 0 && soQua() === 1, `${await nut(t).count()} · ${soQua()}`);
+      const h = await t.evaluate(() => { const th = document.querySelector('#rewards .ud-thanh.o-diem').getBoundingClientRect(), c = document.querySelector('#rewards .ud-thanh.o-diem .ud-thanh-dq').getBoundingClientRect();
+        const n = document.querySelector('#rewards .ud-thanh.o-diem .n'), l = document.querySelector('#rewards .ud-thanh.o-diem .l');
+        return { trong: c.left >= th.left && c.right <= th.right + 0.5 && c.top >= th.top && c.bottom <= th.bottom + 0.5, motDong: c.height < 20, catNhan: l.scrollWidth > l.clientWidth + 1, so: n.textContent, tran: document.documentElement.scrollWidth > innerWidth }; });
+      k(`D1 [${rong}] "Đổi quà ›" nằm gọn trong thanh, một dòng; nhãn "điểm" không bị cắt; không tràn ngang`, h.trong && h.motDong && !h.catNhan && h.so === '120' && !h.tran, J(h));
       if (rong === 390) {
         await nut(t).click(); await t.waitForTimeout(800);
-        k('D1 bấm nút → Kho quà (/uudai/doi-qua) có danh sách quà', /\/uudai\/doi-qua$/.test(new URL(t.url()).pathname) && (await t.locator('.dq-the').count()) === 2, t.url());
+        k('D1 bấm "Đổi quà ›" → Kho quà (/uudai/doi-qua) có danh sách quà', /\/uudai\/doi-qua$/.test(new URL(t.url()).pathname) && (await t.locator('.dq-the').count()) === 2, t.url());
+        await t.goBack(); await t.waitForTimeout(800);
+        await t.locator('#rewards .ud-thanh.o-diem .ud-thanh-nut').click(); await t.waitForTimeout(800);
+        k('D1 bấm phần số / nhãn của thanh Điểm cũng → Kho quà (cả thanh là vùng chạm)', /\/uudai\/doi-qua$/.test(new URL(t.url()).pathname), t.url());
       }
     });
   }
   await may('D2 POS không quà (data [])', { qua: 'rong' }, async (t, { soQua }) => {
     await t.locator('#rewards .ud-thanh.o-diem').waitFor(); await t.waitForTimeout(300);
-    k('D2 POS không có quà đang bật → không nút; thanh Điểm cuộn tới Lịch sử điểm (không mở Kho quà)', (await nut(t).count()) === 0 && soQua() === 1);
+    k('D2 POS không có quà đang bật → không "Đổi quà ›"; thanh Điểm cuộn tới Lịch sử điểm (không mở Kho quà)', (await nut(t).count()) === 0 && soQua() === 1);
     await t.locator('#rewards .ud-thanh.o-diem .ud-thanh-nut').click(); await t.waitForTimeout(600);
     k('D2 chạm thanh Điểm → ở lại /uudai', /\/uudai$/.test(new URL(t.url()).pathname), t.url());
   });
   await may('D3 POS tắt cửa /qua (404)', { qua: '404' }, async (t) => {
     await t.locator('#rewards .ud-thanh.o-diem').waitFor(); await t.waitForTimeout(300);
-    k('D3 /qua 404 → không nút, không hộp lỗi', (await nut(t).count()) === 0 && (await t.locator('.toast.show').count()) === 0);
+    k('D3 /qua 404 → không "Đổi quà ›", không hộp lỗi', (await nut(t).count()) === 0 && (await t.locator('.toast.show').count()) === 0);
   });
   await may('D4 /admin tắt hien.dq (máy đã giữ bản)', { ban: { 'hien.dq': false }, banMay: true }, async (t, { soQua }) => {
     await t.locator('#rewards .ud-thanh.o-diem').waitFor(); await t.waitForTimeout(500);
-    k('D4 /admin tắt hien.dq (máy khách đã giữ bản nội dung) → không nút và KHÔNG gọi /qua', (await nut(t).count()) === 0 && soQua() === 0, String(soQua()));
+    k('D4 /admin tắt hien.dq (máy khách đã giữ bản nội dung) → không "Đổi quà ›" và KHÔNG gọi /qua', (await nut(t).count()) === 0 && soQua() === 0, String(soQua()));
   });
   await may('D4b /admin tắt hien.dq (máy mới, bản chưa về)', { ban: { 'hien.dq': false } }, async (t) => {
     await t.locator('#rewards .ud-thanh.o-diem').waitFor(); await t.waitForTimeout(800);
-    k('D4b máy mới: bản nội dung về sau → nút vẫn ẩn (không kẹt nút)', (await nut(t).count()) === 0);
+    k('D4b máy mới: bản nội dung về sau → "Đổi quà ›" ẩn (không kẹt)', (await nut(t).count()) === 0);
   });
   await may('D5 khách vãng lai', { dangNhap: false }, async (t, { soQua }) => {
     await t.locator('#rewards').waitFor(); await t.waitForTimeout(500);
-    k('D5 khách vãng lai ở Ưu đãi → không nút, KHÔNG gọi /qua', (await nut(t).count()) === 0 && soQua() === 0, String(soQua()));
+    k('D5 khách vãng lai ở Ưu đãi → không "Đổi quà ›", KHÔNG gọi /qua', (await nut(t).count()) === 0 && soQua() === 0, String(soQua()));
   });
   await may('D6 mở thẳng Kho quà, POS không quà', { qua: 'rong', duong: '/uudai/doi-qua' }, async (t) => {
     await t.waitForTimeout(600);
@@ -195,6 +207,11 @@ async function trinhDuyet(pw) {
   await may('D8 mở thẳng Quà đã đổi, POS không quà', { qua: 'rong', duong: '/uudai/qua' }, async (t) => {
     await t.waitForTimeout(600);
     k('D8 Quà đã đổi vẫn mở được khi POS không có quà (khách xem phiếu cũ)', /\/uudai\/qua$/.test(new URL(t.url()).pathname), t.url());
+  });
+  await may('D9 POS vừa tắt Đổi quà lúc khách đang ở Kho quà', { qua: 'tatKhiDoi', duong: '/uudai/doi-qua' }, async (t) => {
+    await t.locator('.dq-the .dq-doi', { hasText: 'Đổi ngay' }).first().click(); await t.locator('.dq-hop .checkout-btn').click(); await t.waitForTimeout(800);
+    const loi = await t.locator('.dq-hop [role=alert]').innerText().catch(() => '');
+    k('D9 POST đổi → 403 DOI_QUA_TAT (POS không gửi lời) → hộp báo "Quán đang tạm dừng đổi quà."', /Quán đang tạm dừng đổi quà\./.test(loi), loi);
   });
   await trinh.close();
 }
