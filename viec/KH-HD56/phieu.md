@@ -13,6 +13,7 @@ viec/KH-HD56/phieu.md
 viec/KH-HD56/hop_dong_v56.md
 viec/KH-HD56/bang_chung_do.txt
 viec/KH-HD56/so_anh/**
+viec/KH-HD56/doi_chieu_demo.md
 thiet_ke/HOP_DONG_API_KH.md
 src/giaHang.js
 src/pages/TrangMon.jsx
