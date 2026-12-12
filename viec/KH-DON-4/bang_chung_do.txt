@@ -1,0 +1,15 @@
+Gốc: cec6887 (main). Chạy KHONG_TRINH_DUYET=1 (đúng số GitHub đếm); bài của nhánh chép vào cây gốc (git worktree cec6887) rồi chạy.
+thu_KHDON4.js trên gốc: 16 đạt · 22 hỏng (A1 ô giữ chỗ, B1/B3 câu khongMon, C1–C3 dọn OGioVang / CSS / chú thích, D1 nhóm Trang món, E1/E3 dòng hạng pt 0 rơi về giá vãng lai, E4 Kiểm khớp v54–v56, F1 ảnh Giờ vàng, F2 nenAnh dò trong suốt mỗi lần nén) · trên nhánh 38 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHDON4.js: 38
+Bài cũ đổi theo luật mới (đỏ trên gốc — bài đỏ hợp lệ):
+thu_KHUI3c.js trên gốc: 9 đạt · 3 hỏng (B1 luật PA-A) · nhánh 12 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHUI3c.js: 12
+thu_KHUUDAIGON.js trên gốc: 36 đạt · 1 hỏng (C2 câu khongMon) · nhánh 37 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHUUDAIGON.js: 37
+thu_KHGVANHMON.js trên gốc: 13 đạt · 1 hỏng (A1 nenAnh) · nhánh 14 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHGVANHMON.js: 14
+Bài thử cũ sửa (chỉ ca Chromium; KHONG_TRINH_DUYET=1 xanh cả gốc lẫn nhánh — miễn A11):
+thu_KHDOI2.js 36/0 · thu_KHTHANHDUOI1.js 10/0 · thu_KHIOSWEB5.js 31/0 · thu_KHMENUHL.js 11/0 (gốc = nhánh).
+Chromium trên GỐC cec6887 (bản gốc của bài, máy 2 nhân): KHDOI2 97/1 (ca hai tab) · KHTHANHDUOI1 51/1 (A3 đệm đáy 28px) · KHIOSWEB5 358/3 (A1 thiếu thongbao + 2 ca hết giờ do máy bận) · KHMENUHL 42/2 (B4, B8b) · KHUI3d 172/6 (chỉ A3 ×6 — nút Giới tính của Chính sách bản 3, phần máy KH-THU-TONG-2b; B4 XANH).
+npm test (KHONG_TRINH_DUYET=1) trên nhánh: 157 đạt · 0 hỏng. --day-du: 160 đạt · 0 hỏng.
+Chromium trên NHÁNH: KHDOI2 101/0 · KHTHANHDUOI1 52/0 · KHIOSWEB5 373/0 · KHMENUHL 44/0 · KHUI3c 52/0 · KHUUDAIGON 161/0 · KHGVANHMON 71/0 · KHKHOP1 90/0 · KHADMIN2 75/0 · KHUI3a 86/0.
