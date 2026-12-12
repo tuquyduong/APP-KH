@@ -7,7 +7,7 @@
 import { ghepDiaChi } from './dinhDang.js';
 import { duongTinDay, laMoHopLe } from './moTin.js';
 
-export const CAU_NOI_PHIEN_BAN = 2;
+export const CAU_NOI_PHIEN_BAN = 3;
 const HEN_VI_TRI_MS = 16000; // hẹn giờ riêng: plugin tự hết giờ ở 15 s (VI_TRI_PLUGIN_MS), plugin không trả lời thì nút không treo
 const VI_TRI_PLUGIN_MS = 15000;
 const HEN_DONG_BO_MS = 10000;
