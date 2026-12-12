@@ -1,0 +1,3 @@
+Gốc: 66b9430 (main). KHONG_TRINH_DUYET=1.
+thu_KHCAUNOI3.js trên gốc: 0 đạt · 5 hỏng · trên nhánh 5 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHCAUNOI3.js: 5
