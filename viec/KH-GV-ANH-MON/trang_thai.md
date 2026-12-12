@@ -32,4 +32,10 @@
 - `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 8e9b16f HEAD viec/KH-GV-ANH-MON` (bản clone /tmp/cong_gv, `npm ci` trong clone, HEAD 13d6b5f): ✓ CỔNG CHẠY ĐẠT — clone đã xoá.
 - `node tu_chay/cong.js tinh . 8e9b16f HEAD viec/KH-GV-ANH-MON`: chạy lại sau dòng HEAD ĐÃ KIỂM (kết quả trong báo cáo gửi chat App KH).
 
-HEAD ĐÃ KIỂM: 13d6b5f
+
+
+## Soát vòng 2 (12.12 18:35) — ĐẠT
+Người soát độc lập: 3 lỗi vòng 1 sửa đúng; đo Chromium so bản gốc thật 8e9b16f — Trang chủ 390/1280, Menu 390/1280 bút không đổi; Ưu đãi chỉ thêm 2 bút Giờ vàng, không chồng.
+Nghiệm thu 10/10. Ảnh so_anh/gv_390_che_do_sua.png chụp lại (Tỉ lệ tự do).
+Rebase lên viec/KH-HD56 (6ec30b1, chờ gộp trước) — không xung đột; `KHONG_TRINH_DUYET=1 npm test` 155/0 trên bản rebase; cổng chạy lại với base 6ec30b1 (dòng dưới).
+HEAD ĐÃ KIỂM: 1c4bc72
