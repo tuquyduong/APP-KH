@@ -1,5 +1,6 @@
 # KH-IOS-NHO — bằng chứng đỏ (gốc main ebaae28)
 # Cây gốc: git archive ebaae28 + hai bài mới của nhánh + node_modules (symlink). Chạy KHONG_TRINH_DUYET=1 (đúng số ca GitHub đếm — CLAUDE.md §9).
+# Cập nhật sau soát vòng 1 (bài thu_KHIOSKEUDOI viết lại theo luật mới; thu_KHVIHUYHIEU thêm ca chạm không lớp xám).
 
 == cong_cu/thu_KHVIHUYHIEU.js trên GỐC ebaae28 (KHONG_TRINH_DUYET=1) ==
 Phần 1 — tệp huy hiệu, nguồn ManQR.jsx, CSS, danh mục
@@ -12,6 +13,7 @@ Phần 1 — tệp huy hiệu, nguồn ManQR.jsx, CSS, danh mục
   ✗ A3 nút KHÔNG mang kiểu checkout-btn (nền xanh / viền / bóng của nút chính) — chỉ lớp qr-vi-nut  — <button type="button" className="checkout-btn giua qr-vi-nut" disabled={dang} onClick={bam} {...ndDau('ip.vi.nut')}
   ✗ A3 CSS nút bọc TRONG SUỐT: background:none, border:0, box-shadow:none; căn giữa (flex + justify-content:center, margin auto)  —  justify-content:center; margin-top:0; 
   ✗ A3 khoảng trống quanh huy hiệu ≥ 6px (≥ 0,1 × cao 44px)  — NaN
+  ✗ A3 (soát v1) chạm không phủ lớp xám lên huy hiệu: -webkit-tap-highlight-color:transparent trên nút  —  justify-content:center; margin-top:0; 
   ✗ A3 ảnh cao 44px, rộng auto (giữ tỉ lệ), không kéo méo  — []
   ✗ A3 đang xử lý (disabled) KHÔNG mờ: .qr-vi .qr-vi-nut:disabled{ opacity:1 } (đè button:disabled{opacity:.45} chung)  — []
   ✗ A3 không chỗ nào thêm filter / opacity < 1 / bóng / viền / nền / xoay / chuyển động cho nút hoặc huy hiệu (mọi tệp src/giaoDien)  — []
@@ -20,28 +22,36 @@ Phần 1 — tệp huy hiệu, nguồn ManQR.jsx, CSS, danh mục
 Phần 2 — Chromium (App thật, Capacitor giả khung v2, /toi the_vi)
   BỎ QUA: không có Playwright ở máy này (hoặc KHONG_TRINH_DUYET=1) — các ca trình duyệt CHƯA chạy
 
-4 đạt · 14 hỏng
+4 đạt · 15 hỏng
 
 == cong_cu/thu_KHIOSKEUDOI.js trên GỐC ebaae28 (KHONG_TRINH_DUYET=1) ==
-Phần 1 — tiengNhac.phatTrongTrang (luồng riêng mỗi loại khung, Capacitor + IndexedDB giả) + nguồn
-  ✗ A1 src/tiengNhac.js xuất phatTrongTrang(tieng) — MỘT chỗ quyết định phát tiếng trong trang khi tới giờ  — {"ngoai":{"coHam":false,"phat":"khong_co_ham","phatThieu":"khong_co_ham","phatRong":"khong_co_ham","amThan
-  ✗ A2 (a) khung v3 + việc có tiếng (nhắc trên máy mang am_thanh) → KHÔNG phát trong trang  — {"coHam":false,"phat":"khong_co_ham","phatThieu":"khong_co_ham","phatRong":"khong_co_ham","amThanh":true,"soNhac":3}
-  ✗ A3 (b) khung v3 nhưng công tắc hien.ip.ghiAm TẮT (nhắc KHÔNG am_thanh) → phát như cũ  — {"coHam":false,"phat":"khong_co_ham","phatThieu":"khong_co_ham","phatRong":"khong_co_ham","amThanh":false,"soNhac":1}
-  ✗ A4 (c) khung v2 + việc có tiếng (khung v2 không nhận chuông) → phát như cũ  — {"coHam":false,"phat":"khong_co_ham","phatThieu":"khong_co_ham","phatRong":"khong_co_ham","amThanh":false,"soNhac":1}
-  ✗ A4 khung v1 + việc có tiếng → phát như cũ  — {"coHam":false,"phat":"khong_co_ham","phatThieu":"khong_co_ham","phatRong":"khong_co_ham","amThanh":false,"soNhac":1}
-  ✗ A5 (d) ngoài App iPhone (web) + việc có tiếng → phát như cũ  — {"coHam":false,"phat":"khong_co_ham","phatThieu":"khong_co_ham","phatRong":"khong_co_ham","amThanh":false,"soNhac":1}
-  ✗ A6 khung v3: việc trỏ tiếng KHÔNG có trên máy (nhắc chuông App, không am_thanh) → không chặn (phatTrongTrang true; dải tự báo thiếu tiếng như cũ); không tiếng → true  — {"coHam":false,"phat":"khong
-  ✗ A7 bất biến mọi loại khung: "không phát trong trang" ⇔ nhắc trên máy (dsNhacMay như dongBoNhac) có am_thanh — không kêu đôi, không câm  — [["ngoai","khong_co_ham",false],["v1","khong_co_ham",false],["v2","k
-  ✗ B1 DaiNhacViec.phatTiengViec hỏi phatTrongTrang(tieng) SAU khi nạp tập id (dsTieng) và TRƯỚC docTieng / phatTieng; dải nhắc vẫn hiện (datDai không đổi)  — {"iDs":88,"iChan":-1,"iDoc":272,"iPhat":366}
-  ✗ B2 điều kiện ở MỘT chỗ: phatTrongTrang = !(tieng && tiengLamChuongMay() && tiengCoTrenMay(tieng.id)) — đúng điều kiện dungKeHoach.dongBoNhac gắn am_thanh
-  ✗ B3 không rải điều kiện: chỉ DaiNhacViec.jsx gọi phatTrongTrang; nơi phát khác chỉ là "Nghe thử" của TiengNhac.jsx (khách tự bấm); không tệp phát nào tự dò khung v3  — {"dungHam":[],"goiPhat":["src/
-  ✗ B4 đúng ở cả cầu nối gói web 2 lẫn 3: khung v3 nhận theo số KHUNG báo (thongTin().cau_noi >= 3), không theo CAU_NOI_PHIEN_BAN của gói web — luồng v3 trên chạy với gói cau_noi 2
+Phần 1 — nhacMay.phatTrongTrang + iphone.js (tập nhắc đã đặt thành công) — luồng riêng mỗi ca, Capacitor + IndexedDB giả
+  ✗ A1 src/nhacMay.js xuất phatTrongTrang(mốc) — MỘT chỗ quyết định phát tiếng trong trang khi tới giờ  — {"ngoai":{"coHam":false,"truocDongBo":"khong_co_ham","kq":{"bo_qua":true},"phat":"khong_co_ham","daDat":fals
+  ✗ A2 (a) khung v3 + quyền cho phép + đồng bộ thành công: mọi lần kêu của mốc đã đặt với chuông → KHÔNG phát trong trang  — {"coHam":false,"truocDongBo":"khong_co_ham","kq":{"da_dat":3},"phat":"khong_co_h
+  ✗ A2 trước lần đồng bộ thành công đầu tiên (mở App, chưa đặt gì) → PHÁT  — {"coHam":false,"truocDongBo":"khong_co_ham","kq":{"da_dat":3},"phat":"khong_co_ham","daDat":true,"soDat":3,"phatRong":"khong_co_ham"}
+  ✗ A3 (b) khung v3, công tắc hien.ip.ghiAm TẮT (nhắc không chuông) → phát  — {"coHam":false,"truocDongBo":"khong_co_ham","kq":{"da_dat":1},"phat":"khong_co_ham","daDat":false,"soDat":1,"phatRong":"khong_co_ham"}
+  ✗ A4 (c) khung v2 / v1 + việc có tiếng → phát  — [{"coHam":false,"truocDongBo":"khong_co_ham","kq":{"da_dat":1},"phat":"khong_co_ham","daDat":false,"soDat":1,"phatRong":"khong_co_ham"},{"coHam":false,"truocDongBo":"khong_co_ha
+  ✗ A5 (d) ngoài App iPhone (web) → phát  — {"coHam":false,"truocDongBo":"khong_co_ham","kq":{"bo_qua":true},"phat":"khong_co_ham","daDat":false,"soDat":0,"phatRong":"khong_co_ham"}
+  ✗ A6 (soát v1) khung v3, iPhone TỪ CHỐI thông báo (denied): đồng bộ { loi: TU_CHOI }, máy không đặt gì → PHÁT (không câm)  — {"coHam":false,"truocDongBo":"khong_co_ham","kq":{"loi":"TU_CHOI"},"phat":"khong_co_ha
+  ✗ A6 (soát v1) khung v3, CHƯA hỏi quyền (prompt) → PHÁT  — {"coHam":false,"truocDongBo":"khong_co_ham","kq":{"loi":"TU_CHOI"},"phat":"khong_co_ham","daDat":false,"soDat":0,"phatRong":"khong_co_ham"}
+  ✗ A6 (soát v1) khung v3, schedule ném lỗi → { loi } → PHÁT  — {"coHam":false,"truocDongBo":"khong_co_ham","kq":{"loi":"LOI"},"phat":"khong_co_ham","daDat":false,"soDat":0,"phatRong":"khong_co_ham"}
+  ✗ A6 (soát v1) khung v3, schedule treo: đang chờ → PHÁT; hết hẹn 10 giây → { loi } → vẫn PHÁT  — {"coHam":false,"truocDongBo":"khong_co_ham","dangTreo":"khong_co_ham","kq":{"loi":"HET_GIO"},"phat":"khong_co_ham","da
+  ✗ A6 (soát v1) khung v3, mốc nằm NGOÀI 60 nhắc gần nhất (không được đặt) → PHÁT  — {"coHam":false,"truocDongBo":"khong_co_ham","kq":{"da_dat":60},"phat":"khong_co_ham","daDat":false,"soDat":60,"phatRong":"khong_
+  ✗ A6 (soát v1) lần đồng bộ MỚI vừa bắt đầu (chưa xong) → tập cũ đã xoá → PHÁT (hỏng giữa chừng thì quay về phát trong trang)  — {"coHam":false,"truocDongBo":"khong_co_ham","kq":{"da_dat":3},"phat
+  ✗ A6 (soát v1) công tắc tắt GIỮA PHIÊN + đồng bộ lại → nhắc mất chuông → PHÁT (trước đó không phát)  — {"coHam":false,"truocDongBo":"khong_co_ham","kq":{"da_dat":3},"phat":"khong_co_ham","daDat":false,
+  ✗ A6 khung v3, tiếng KHÔNG có trên máy (nhắc chuông App) → phát; mốc không tiếng → true (DaiNhacViec không phát gì như cũ)  — {"coHam":false,"truocDongBo":"khong_co_ham","kq":{"da_dat":1},"phat":"khong_co_ham",
+  ✗ A7 bất biến MỌI ca: "không phát trong trang" ⇔ mọi lần kêu của chính mốc đó ĐÃ ĐẶT THÀNH CÔNG trên máy với chuông của tiếng — không kêu đôi khi chắc, không câm khi không chắc  — [["
+  ✗ B1 DaiNhacViec.phatTiengViec(mốc) hỏi phatTrongTrang(mốc) sau dsTieng / nhánh thiếu tiếng, TRƯỚC docTieng / phatTieng; dải nhắc vẫn hiện; truyền cả mốc { v, j, moc }  — {"iDs":-1,"iChan":-1,"iDoc":-1,"iPh
+  ✗ B2 một nguồn sự thật: iphone.js xoá tập NGAY khi lần đồng bộ bắt đầu (trước hàng đợi / huỷ), chỉ ghi sau schedule THÀNH CÔNG và còn là lần mới nhất; nhacMay so id + luc + chuông (cùng hà
+  ✗ B3 không rải điều kiện: chỉ DaiNhacViec.jsx gọi phatTrongTrang; chỉ nhacMay.js đọc tập nhắc đã đặt; nơi phát khác chỉ là "Nghe thử" (TiengNhac.jsx)  — {"dungHam":[],"dungTap":[],"goiPhat":["src/comp
+  ✗ B4 (soát v1) công tắc hien.ip.ghiAm đổi giữa phiên → đồng bộ lại ở MỘT chỗ: App.jsx khung3 = biet3 && ndHien('hien.ip.ghiAm') trong phụ thuộc của hiệu ứng đồng bộ sẵn có
+  ✗ B5 đúng ở cả gói cau_noi 2 lẫn 3: khung v3 theo số KHUNG báo (thongTin().cau_noi >= 3), không theo CAU_NOI_PHIEN_BAN — các ca v3 trên chạy với gói 2
 Phần 2 — Chromium (App thật, Capacitor giả, tới giờ nhắc khi App đang mở)
   BỎ QUA: không có Playwright ở máy này (hoặc KHONG_TRINH_DUYET=1) — các ca trình duyệt CHƯA chạy
 
-1 đạt · 12 hỏng
+0 đạt · 20 hỏng
 
-== cong_cu/thu_KHIOSKEUDOI.js trên GỐC ebaae28, CÓ Chromium — ca (a) đỏ: kêu đôi (App web phát 3 lần trong khi nhắc trên máy mang sound) ==
+== cong_cu/thu_KHIOSKEUDOI.js trên GỐC ebaae28, CÓ Chromium — (a) kêu đôi: App web phát 3 lần dù 3 nhắc trên máy mang sound; công tắc đổi giữa phiên không đồng bộ lại ==
 Phần 2 — Chromium (App thật, Capacitor giả, tới giờ nhắc khi App đang mở)
   ✗ C1 (a) khung v3 + việc có tiếng: nhắc trên máy mang sound tqd_tieng_t1.caf (khung kêu) — App web phát trong trang 0 lần; dải nhắc VẪN hiện  — {"phat":3,"dai":1,"nhac":[{"id":964940931,"sound":"tqd_tieng_t1.caf
   ✓ C9 (a) không lỗi JS
@@ -49,12 +59,28 @@ Phần 2 — Chromium (App thật, Capacitor giả, tới giờ nhắc khi App �
   ✓ C3 (c) khung v2 + việc có tiếng → App web phát trong trang như cũ (3 lần)
   ✓ C4 (d) ngoài App iPhone (web) + việc có tiếng → phát trong trang như cũ (3 lần)
   ✓ C9 (d) không lỗi JS
+  ✓ C5 (soát v1) khung v3 + việc có tiếng, iPhone TỪ CHỐI thông báo (denied): máy không đặt nhắc nào → App web VẪN phát trong trang (3 lần), không câm
+  ✓ C9 (e_tuChoi) không lỗi JS
+  ✓ C5 (soát v1) khung v3 + việc có tiếng, CHƯA hỏi quyền (prompt): máy không đặt nhắc nào → App web VẪN phát trong trang (3 lần), không câm
+  ✓ C9 (f_chuaHoi) không lỗi JS
+  ✓ C5 (soát v1) khung v3 + việc có tiếng, schedule ném lỗi: máy không đặt nhắc nào → App web VẪN phát trong trang (3 lần), không câm
+  ✓ C9 (g_nem) không lỗi JS
+  ✗ C6 (soát v1) công tắc hien.ip.ghiAm tắt giữa phiên: nhắc trên máy đặt lại NGAY (3 nhắc có chuông → 1 nhắc chuông thường), tới giờ App web phát trong trang 3 lần  — {"truoc":[{"id":964940931,"soun
+  ✓ C9 (h) không lỗi JS
 
-6 đạt · 13 hỏng
+12 đạt · 22 hỏng
 
-== Sau khi vá (nhánh viec/KH-IOS-NHO, code 530e008) ==
-cong_cu/thu_KHVIHUYHIEU.js KHONG_TRINH_DUYET=1: 18 đạt · 0 hỏng  · có Chromium: 43 đạt · 0 hỏng
-cong_cu/thu_KHIOSKEUDOI.js KHONG_TRINH_DUYET=1: 13 đạt · 0 hỏng  · có Chromium: 19 đạt · 0 hỏng
+== Soát vòng 1: cong_cu/thu_KHIOSKEUDOI.js (bản mới) trên code TRƯỚC khi sửa (530e008), CÓ Chromium — C5 CÂM: quyền denied / prompt / schedule lỗi → App web phát 0 lần, máy không đặt nhắc ==
+0 đạt · 20 hỏng
+  ✗ C5 (soát v1) khung v3 + việc có tiếng, iPhone TỪ CHỐI thông báo (denied): máy không đặt nhắc nào → App web VẪN phát trong trang (3 lần), không câm  — {"phat":0,"dai":1,"nhac":[]}
+  ✗ C5 (soát v1) khung v3 + việc có tiếng, CHƯA hỏi quyền (prompt): máy không đặt nhắc nào → App web VẪN phát trong trang (3 lần), không câm  — {"phat":0,"dai":1,"nhac":[]}
+  ✗ C5 (soát v1) khung v3 + việc có tiếng, schedule ném lỗi: máy không đặt nhắc nào → App web VẪN phát trong trang (3 lần), không câm  — {"phat":0,"dai":1,"nhac":[]}
+  ✗ C6 (soát v1) công tắc hien.ip.ghiAm tắt giữa phiên: nhắc trên máy đặt lại NGAY (3 nhắc có chuông → 1 nhắc chuông thường), tới giờ App web phát trong trang 3 lần  — {"truoc":[{"id":964940931,"soun
+10 đạt · 24 hỏng
 
-SỐ CA cong_cu/thu_KHVIHUYHIEU.js: 18
-SỐ CA cong_cu/thu_KHIOSKEUDOI.js: 13
+== Sau khi vá (nhánh viec/KH-IOS-NHO, code 780a0e3) ==
+cong_cu/thu_KHVIHUYHIEU.js KHONG_TRINH_DUYET=1: 19 đạt · 0 hỏng  · có Chromium: 44 đạt · 0 hỏng
+cong_cu/thu_KHIOSKEUDOI.js KHONG_TRINH_DUYET=1: 20 đạt · 0 hỏng  · có Chromium: 34 đạt · 0 hỏng
+
+SỐ CA cong_cu/thu_KHVIHUYHIEU.js: 19
+SỐ CA cong_cu/thu_KHIOSKEUDOI.js: 20
