@@ -21,7 +21,8 @@ export const IPHONE = [
   c('ip.hop.uu', 'Hộp xin quyền · ô tích nhận tin ưu đãi (không tích sẵn; nói rõ là tin khuyến mãi — Apple 4.5.4; không nêu số tin / ngày)', 'Nhận cả tin ưu đãi, món mới, khuyến mãi và quà tặng của Tứ Quý Đường (tắt lúc nào cũng được ở Tài khoản)'),
   // ----- Mã thành viên: thẻ hội viên vào Ví Apple (KH-TB-IOS — chỉ App iPhone bản 9 trở đi, khi POS bật thẻ Ví) -----
   bat('hien.ip.vi', 'Hiện khối: nút "Thêm vào Ví Apple" ở Mã thành viên (chỉ trong App iPhone, khi quán đã bật thẻ Ví ở POS)'),
-  c('ip.vi.nut', 'Mã thành viên · nút thêm thẻ hội viên vào Ví Apple', 'Thêm vào Ví Apple'),
+  c('ip.vi.nut', 'Mã thành viên · chữ đọc cho người khiếm thị (huy hiệu Ví Apple)', 'Thêm vào Ví Apple'),
+  c('ip.vi.dang', 'Mã thành viên · câu khi đang tải thẻ vào Ví (huy hiệu Apple không được làm mờ — báo bằng dòng này)', 'Đang tải thẻ hội viên…'),
   c('ip.vi.xong', 'Mã thành viên · câu khi đã thêm thẻ vào Ví', 'Đã thêm thẻ hội viên vào Ví của iPhone.'),
   c('ip.vi.khongHoTro', 'Mã thành viên · câu khi iPhone không thêm được thẻ vào Ví', 'iPhone này chưa thêm được thẻ vào Ví.'),
   c('ip.vi.nhieuLan', 'Mã thành viên · câu khi tải thẻ quá nhiều lần (POS: QUA_NHIEU_LAN)', 'Bạn vừa tải thẻ nhiều lần, mời thử lại sau ít phút.'),

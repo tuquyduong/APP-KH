@@ -4,6 +4,12 @@
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
 ## 12.12.2026
+- **11:32 — Huy hiệu Ví Apple (KH-VI-HUY-HIEU, phiếu KH-IOS-NHO mục A):** chủ quán gửi bộ huy hiệu Apple, chốt bản tiếng Việt thay nút chữ "Thêm vào Ví Apple" ở Mã thành viên
+  (KH-VI-HUY-HIEU). Tệp gốc Apple `public/huy_hieu/them_vao_vi_apple_vi.svg` (không sửa byte nào); chỉ đổi cỡ giữ tỉ lệ (cao 44 px), khoảng trống quanh ≥ 0,1 × cao, nút bọc
+  trong suốt, không làm mờ khi đang xử lý (báo bằng dòng chữ `ip.vi.dang`). Chữ /admin `ip.vi.nut` thành chữ đọc cho người khiếm thị (alt + aria-label). Điều kiện hiện không đổi.
+- **11:00 — Thôi kêu đôi trong App iPhone (KH-IOS-KEU-DOI, phiếu KH-IOS-NHO mục B):** chat iPhone xác nhận câu 4: App iPhone khung v3 + nhắc có tiếng ghi → App web thôi phát
+  tiếng trong trang (KH-IOS-KEU-DOI); chủ quán dặn 11:43 làm và gộp trước 20:00. (Khung v3 kêu `sound` của nhắc cục bộ cả khi App đang mở — @capacitor/local-notifications
+  8.3.1; dải nhắc trong trang vẫn hiện. Web, khung v1–v2, công tắc `hien.ip.ghiAm` tắt, tiếng không có trên máy: phát trong trang như cũ.)
 - **09:20 — Tài khoản rút gọn cho khách CHƯA đăng nhập (KH-CHAN-TRANG-3; giữ nguyên dòng 08:41, THÊM):** khách vãng lai bấm tab Tài khoản KHÔNG bị bắt đăng nhập ngay — màn
   Tài khoản rút gọn: trên cùng thẻ mời "Đăng nhập / Đăng ký" (mở `/dangnhap?tiep=/taikhoan`, xong quay về Tài khoản), dưới là đúng hai nhóm Hỗ trợ · Chính sách như khách đã
   đăng nhập. Không hiện gì của riêng khách (ví, điểm, đơn…). `/taikhoan` bỏ `canDN`; các trang con `/taikhoan/*` cần đăng nhập giữ như cũ (`/taikhoan/hotro` vốn mở).

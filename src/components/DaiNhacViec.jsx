@@ -5,7 +5,7 @@ import { taoDuongDan } from '../duongDan.js';
 import { mocNhacTrong, phutTuGio, chuoiJd, dmNgan } from '../kehoachLap.js';
 import { bangCoNhac, homNayTuGio } from '../kehoach.js';
 import { Ico } from './BieuTuong.jsx';
-import { chonTiengPhat, docTieng, dsTieng, phatTieng } from '../tiengNhac.js';
+import { chonTiengPhat, docTieng, dsTieng, phatTieng, phatTrongTrang } from '../tiengNhac.js';
 import { nd, ndPhan, ndDau } from '../noiDung/nd.js';
 import '../giaoDien/bao_don.css';
 
@@ -26,6 +26,7 @@ export default function DaiNhacViec({ san, moNgay }) {
     const co = chonTiengPhat(tieng, (await dsTieng()).map((t) => t.id));
     if (lanNay !== luot.current) return; // đã Tắt / có mốc mới trong lúc đọc kho
     if (!co.phat) { if (co.thieu) datDai((d) => d && { ...d, thieu: co.thieu }); return; } // thiếu tệp (máy mới / đã xoá) → vẫn nhắc bằng Chuông của App + báo
+    if (!phatTrongTrang(tieng)) return; // App iPhone khung v3: khung đã kêu tiếng này (nhắc mang am_thanh) — dải vẫn hiện, không phát đôi (KH-IOS-KEU-DOI)
     const t = await docTieng(tieng.id);
     if (lanNay === luot.current && t && t.blob) tiengPhat.current = phatTieng(t.blob, tieng.lan);
   };
