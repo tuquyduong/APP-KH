@@ -14,7 +14,7 @@ const k = (ten, dung, them = '') => { if (dung) { dat++; console.log(`  ✓ ${te
   const { laDongGiam = () => null, nhomHoaDon = () => null, docHoaDon = () => [] } = H;
   k('A1 dòng voucher là dòng GIẢM (màu giảm như giam_ma)', laDongGiam('voucher') === true);
   k('A1 giam_ship / giam_ma / giam_hang / ma_ahamove / uu_dai_dot vẫn là dòng giảm', ['giam_ship', 'giam_ma', 'giam_hang', 'giam_flash', 'ma_ahamove', 'uu_dai_dot'].every(laDongGiam));
-  k('A1 phi_giao / tong / mon / gia_goc / voucher_ship KHÔNG phải dòng giảm', ['phi_giao', 'tong', 'mon', 'gia_goc', 'the', ''].every((l) => !laDongGiam(l)) && !laDongGiam(null));
+  k('A1 phi_giao / tong / mon / gia_goc / the KHÔNG phải dòng giảm', ['phi_giao', 'tong', 'mon', 'gia_goc', 'the', ''].every((l) => !laDongGiam(l)) && !laDongGiam(null));
   k('A2 voucher, giam_ship thuộc nhóm tiền', nhomHoaDon('voucher') === 'tien' && nhomHoaDon('giam_ship') === 'tien', `${nhomHoaDon('voucher')} · ${nhomHoaDon('giam_ship')}`);
   k('A2 dòng thẻ (the) thuộc nhóm món', nhomHoaDon('the') === 'mon', nhomHoaDon('the'));
   // Mọi loai hợp đồng liệt kê cho hoa_don[] (thiet_ke/HOP_DONG_API_KH.md, mục hoa_don[] + v15 + v54) đều có nhóm.
