@@ -80,6 +80,11 @@ try { PG = require(path.join(GOC, 'viec/KH-THU-TONG-1/pos_gia.js')); } catch { /
   k('soát 2 thanSuaDiaChi: [Đúng] rồi khách TỰ chọn Phường mới (ô có Phường) → PUT gửi đúng Phường đó, không ép null', !!kd
     && xep(ts(vp, SD.thanDiaChi({ ten: vp.ten, duong: '8 Đinh Lễ', phuong: kd, ma: '', ghiChu: '', macDinh: false }), { boPhuong: true })) === xep({ chu: '8 Đinh Lễ', phuong: DC.tenDayDu(kd) }),
     kd ? J(ts(vp, SD.thanDiaChi({ ten: vp.ten, duong: '8 Đinh Lễ', phuong: kd, ma: '', ghiChu: '', macDinh: false }), { boPhuong: true })) : 'thiếu Khương Đình');
+  k('soát 3 thanSuaDiaChi: địa chỉ có vị trí + phường → [Đúng] mà KHÔNG lấy được vị trí mới (ô trống vị trí, không Phường) → PUT ma_vi_tri: null + phuong: null + chữ mới',
+    xep(ts(nha, than(nha, { duong: '5 Tràng Tiền', ma: '', ghiChu: '' }), { boPhuong: true })) === xep({ chu: '5 Tràng Tiền', ma_vi_tri: null, ghi_chu: null, phuong: null }),
+    J(ts(nha, than(nha, { duong: '5 Tràng Tiền', ma: '', ghiChu: '' }), { boPhuong: true })));
+  k('soát 3 SoDiaChi: [Đúng] xoá cả vị trí cũ (dv: null); "Bỏ vị trí" KHÔNG bỏ cờ boPhuong (chỉ chọn Phường mới mới bỏ)', /if \(khac\) dat\(\{ duong: '', phuong: null, phuongChu: '', ghiChu: '', dv: null, boPhuong: true \}\)/.test(sd)
+    && /className="gh-bo-vi-tri" onClick=\{\(\) => dat\(\{ dv: null \}\)\} \/>/.test(sd));
   k('soát 1 thanSuaDiaChi: sửa thường (không boPhuong) chỉ gửi khoá đổi — không xoá phường cũ ngoài danh sách; "Bỏ vị trí" gửi ma_vi_tri: null',
     xep(ts(vp, than(vp, { ghiChu: 'Cổng sau' }))) === xep({ ghi_chu: 'Cổng sau' }) && xep(ts(nha, than(nha, { ma: '' }))) === xep({ ma_vi_tri: null }), J([ts(vp, than(vp, { ghiChu: 'Cổng sau' })), ts(nha, than(nha, { ma: '' }))]));
 
@@ -118,12 +123,12 @@ async function trinhDuyet(pw) {
   const LM = await nap('src/luuMay.js');
   const LINH = '0909123456', NAM = '0912000111';
   const doi = async (f, ms = 5000) => { const h = Date.now() + ms; while (Date.now() < h) { if (await f().catch(() => false)) return true; await new Promise((r) => setTimeout(r, 60)); } return false; };
-  async function may(ten, { rong = 390, sdt = NAM, gio = false, may: kho = {}, truoc = () => {}, hl = false } = {}, chay) {
+  async function may(ten, { rong = 390, sdt = NAM, gio = false, may: kho = {}, truoc = () => {}, hl = false, viTri = true } = {}, chay) {
     const pos = PG.taoPos(); pos.tinh.soDiaChi = true;
     if (hl) { pos.nd.ban.push({ so_ban: 1, gia_tri: { 'menu.kieuHL': true }, ghi_chu: '', nguoi: 'linh', luc: '2026-12-11T09:00:00' }); pos.nd.dangChay = 1; }
     truoc(pos);
     const tok = sdt ? pos.capToken(sdt) : '';
-    const ctx = await trinh.newContext({ viewport: { width: rong, height: rong >= 1024 ? 800 : 844 }, timezoneId: 'Asia/Ho_Chi_Minh', permissions: ['geolocation'], geolocation: { latitude: 10.7769, longitude: 106.7009, accuracy: 15 } });
+    const ctx = await trinh.newContext({ viewport: { width: rong, height: rong >= 1024 ? 800 : 844 }, timezoneId: 'Asia/Ho_Chi_Minh', ...(viTri ? { permissions: ['geolocation'], geolocation: { latitude: 10.7769, longitude: 106.7009, accuracy: 15 } } : {}) });
     await ctx.addInitScript(({ tok, chu, kho, gio }) => {
       if (sessionStorage.getItem('gieo')) return; sessionStorage.setItem('gieo', '1');
       localStorage.setItem('kh_ngay_man_dau', new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10));
@@ -302,6 +307,41 @@ async function trinhDuyet(pw) {
       && pos.khach.get(NAM).so.find((x) => x.ten === 'Kho').phuong === 'Phường Khương Đình', J(p4));
     await t.locator('.so-them').click(); await t.locator('.so-bang .gh-gps').click();
     k('C2 Thêm địa chỉ mới → lấy vị trí ngay, không hỏi', await doi(async () => (await t.locator('.so-bang .gh-da').count()) === 1) && (await t.locator(hoi).count()) === 0);
+  });
+
+  // ── soát vòng 3: Sổ địa chỉ › Sửa › [Đúng] — vị trí bị từ chối / "Bỏ vị trí" → thân PUT ──
+  const soSoat3 = (pos) => { pos.themSo(NAM, { ten: 'Văn phòng', chu: '45 Trần Duy Hưng', phuong: 'Phường Trung Hoà' }); pos.themSo(NAM, { ten: 'Cửa hàng', chu: '5 Hàng Bài', phuong: 'Phường Láng', ma_vi_tri: '7PH7VJ5Q+XW' }); };
+  const putSo = (pos) => pos.goi.filter((x) => x.pt === 'PUT' && /^\/toi\/dia-chi\//.test(x.duong)).map((x) => x.than);
+  const dungO = async (t, ten, nut) => { // Sửa <ten> → bấm lấy vị trí → [Đúng …]
+    await t.locator('.so-dong', { hasText: ten }).locator('[data-nd="hs.so.sua"]').click(); await t.locator('.so-bang').waitFor();
+    await t.locator(`.so-bang ${nut}`).click(); await doi(async () => (await t.locator(hoi).count()) === 1, 2500);
+    if (await t.locator(hoi).count()) await t.locator('.sheet.show [data-nd="hs.so.viTri.khac"]').click();
+  };
+  await may('soát 3 vị trí bị từ chối', { viTri: false, truoc: soSoat3 }, async (t, pos) => {
+    await t.goto(PG.URL0 + '/taikhoan/thongtin'); await t.locator('.so-dc').waitFor();
+    await dungO(t, 'Cửa hàng', '.hs-lay-lai');
+    const tuChoi = await doi(async () => (await t.locator('.so-bang .gh-bao-vi-tri').count()) === 1);
+    k('soát 3 "Cửa hàng" (có vị trí) → [Đúng] → vị trí bị từ chối → ô xanh "Đã xác định…" của mã cũ KHÔNG còn', tuChoi && (await t.locator('.so-bang .gh-da').count()) === 0);
+    await t.locator('#so-duong').fill('5 Tràng Tiền'); await t.locator('.so-bang .hq-b').click(); await doi(async () => putSo(pos).length === 1);
+    const p = putSo(pos)[0] || {};
+    k('soát 3 → gõ "5 Tràng Tiền" → Lưu: PUT có ma_vi_tri: null + chu mới + phuong: null (POS không ghép mã / Phường cũ)', 'ma_vi_tri' in p && p.ma_vi_tri === null && p.chu === '5 Tràng Tiền' && 'phuong' in p && p.phuong === null
+      && J((({ ma_vi_tri, phuong, chu }) => ({ ma_vi_tri, phuong, chu }))(pos.khach.get(NAM).so.find((x) => x.ten === 'Cửa hàng'))) === J({ ma_vi_tri: null, phuong: null, chu: '5 Tràng Tiền' }), J(p));
+  });
+  await may('soát 3 bỏ vị trí', { truoc: soSoat3 }, async (t, pos) => {
+    await t.goto(PG.URL0 + '/taikhoan/thongtin'); await t.locator('.so-dc').waitFor();
+    await dungO(t, 'Văn phòng', '.gh-gps'); await doi(async () => (await t.locator('.so-bang .gh-da').count()) === 1);
+    await t.locator('.so-bang .gh-bo-vi-tri').first().click(); await t.locator('#so-duong').fill('3 Phan Chu Trinh');
+    await t.locator('.so-bang .hq-b').click(); await doi(async () => putSo(pos).length === 1);
+    const p1 = putSo(pos)[0] || {};
+    k('soát 3 "Văn phòng" (Phường Trung Hoà ngoài 126) → [Đúng] → lấy vị trí → Bỏ vị trí → gõ chữ, KHÔNG chọn Phường → Lưu: PUT phuong: null', 'phuong' in p1 && p1.phuong === null && p1.chu === '3 Phan Chu Trinh'
+      && pos.khach.get(NAM).so.find((x) => x.ten === 'Văn phòng').phuong === null, J(p1));
+    await dungO(t, 'Cửa hàng', '.hs-lay-lai'); await doi(async () => (await t.locator('.so-bang .gh-da').count()) === 1);
+    await t.locator('.so-bang .gh-bo-vi-tri').first().click(); await t.locator('#so-duong').fill('2 Tràng Thi');
+    await t.locator('.so-bang .gh-phuong').fill('Khương Đình'); await t.locator('.so-bang .gh-phuong').press('Enter');
+    await t.locator('.so-bang .hq-b').click(); await doi(async () => putSo(pos).length === 2);
+    const p2 = putSo(pos)[1] || {};
+    k('soát 3 "Cửa hàng" (vị trí + Phường Láng) → [Đúng] → lấy vị trí → Bỏ vị trí → gõ chữ + CHỌN Phường → Lưu: PUT có Phường đã chọn, ma_vi_tri: null', p2.phuong === 'Phường Khương Đình' && p2.chu === '2 Tràng Thi'
+      && 'ma_vi_tri' in p2 && p2.ma_vi_tri === null && pos.khach.get(NAM).so.find((x) => x.ten === 'Cửa hàng').phuong === 'Phường Khương Đình', J(p2));
   });
 
   // ── N1: Menu Highlands › Theo nhu cầu ──

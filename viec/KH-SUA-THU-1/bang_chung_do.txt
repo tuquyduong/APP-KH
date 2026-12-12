@@ -1,10 +1,10 @@
-Gốc: main 078727b (nhánh rebase lên 078727b sau soát vòng 2; vòng 1 đo trên ab45491 / f5970b0, bản đầu trên 4355809). Bài của nhánh chép vào bản gốc (git archive 078727b → /tmp, chỉ chạy bài thử), chạy KHONG_TRINH_DUYET=1 (và Chromium ở máy).
-thu_KHSUATHU1.js trên gốc: 1 đạt · 16 hỏng · Chromium trên gốc 21 đạt · 35 hỏng (C1 nút đồng ý bị bảng quà phủ; C2 không hỏi, báo phí ghép chữ "Nhà" với vị trí mới; N1 còn "Bổ khí";
-  N2 hai dòng + "Quà chào mừng: 0đ"; N5 nút 1236 px; soát 1–2: thiếu thanSuaDiaChi, DIA_CHI_KHONG_CO giữ chữ cũ, hoiDY)
-  · trên nhánh 17 đạt · 0 hỏng · Chromium 63 đạt · 0 hỏng
+Gốc: main 2b21d87 (nhánh rebase lên 2b21d87 trước vòng sửa 4; vòng 2 đo trên 078727b, vòng 1 trên ab45491 / f5970b0, bản đầu trên 4355809). Bài của nhánh chép vào bản gốc (git archive 2b21d87 → /tmp, chỉ chạy bài thử), chạy KHONG_TRINH_DUYET=1 (và Chromium ở máy).
+thu_KHSUATHU1.js trên gốc: 1 đạt · 18 hỏng · Chromium trên gốc 23 đạt · 41 hỏng (C1 nút đồng ý bị bảng quà phủ; C2 không hỏi, báo phí ghép chữ "Nhà" với vị trí mới; N1 còn "Bổ khí";
+  N2 hai dòng + "Quà chào mừng: 0đ"; N5 nút 1236 px; soát 1–3: thiếu thanSuaDiaChi, DIA_CHI_KHONG_CO giữ chữ cũ, hoiDY, [Đúng] giữ mã cũ / Bỏ vị trí bỏ cờ)
+  · trên nhánh 19 đạt · 0 hỏng · Chromium 71 đạt · 0 hỏng
 thu_KHVI2.js trên gốc: 52 đạt · 1 hỏng (A3 BangQuaChao không xét chuaDongY / hoiDY) · trên nhánh 53 đạt · 0 hỏng · Chromium 100 đạt · 0 hỏng
 Xin miễn A11 (bản gốc chạy trên code nhánh, KHONG_TRINH_DUYET=1): thu_KHIOSWEB2 49/0; bản nhánh Chromium 337/0 (bản gốc Chromium trên nhánh 334/3 — đúng 3 ca B2 [360/390/768] dòng ví + quà, N2).
 thu_KHMUA3.js: NGUYÊN bản main (soát vòng 2 bỏ luật mở rộng) — Chromium trên nhánh 185 đạt · 0 hỏng.
-SỐ CA cong_cu/thu_KHSUATHU1.js: 17
+SỐ CA cong_cu/thu_KHSUATHU1.js: 19
 SỐ CA cong_cu/thu_KHVI2.js: 53
 SỐ CA cong_cu/thu_KHIOSWEB2.js: 49

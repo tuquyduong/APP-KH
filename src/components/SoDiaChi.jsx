@@ -44,7 +44,7 @@ function BangNhap({ dau, laMoi, dang, loi, luu, huy }) {
     if (!daHoi.current) { datHoi(true); return; }
     layViTriThat();
   };
-  const traLoi = (khac) => () => { daHoi.current = true; datHoi(false); if (khac) dat({ duong: '', phuong: null, phuongChu: '', ghiChu: '', boPhuong: true }); layViTriThat(); }; // boPhuong: Lưu gửi phuong null (POS bỏ phường cũ)
+  const traLoi = (khac) => () => { daHoi.current = true; datHoi(false); if (khac) dat({ duong: '', phuong: null, phuongChu: '', ghiChu: '', dv: null, boPhuong: true }); layViTriThat(); }; // boPhuong: Lưu gửi phuong null (POS bỏ phường cũ); dv null: không lấy được vị trí mới thì Lưu gửi ma_vi_tri null (không giữ mã cũ — soát vòng 3)
   const layViTriThat = () => {
     datVt('dang');
     layViTriGiao().then((v) => { if (v.loi) datVt(v.loi === 'TU_CHOI' ? 'TU_CHOI' : 'LOI'); else { datVt(''); dat({ dv: dinhVi(v) }); } });
@@ -70,7 +70,7 @@ function BangNhap({ dau, laMoi, dang, loi, luu, huy }) {
       </div>
       {o.dv ? (
         <div className="gh-da-wrap">
-          <div className="gh-da"><Ico ten="check" s={16} /><Chu k="gh.da" /><Chu k="gh.boViTri" as="button" type="button" className="gh-bo-vi-tri" onClick={() => dat({ dv: null, boPhuong: false })} /></div>
+          <div className="gh-da"><Ico ten="check" s={16} /><Chu k="gh.da" /><Chu k="gh.boViTri" as="button" type="button" className="gh-bo-vi-tri" onClick={() => dat({ dv: null })} /></div>
           {(banDo || coGps) && (
             <div className="gh-da-nut">
               {banDo && <a className="gh-ghim gh-ban-do" href={banDo} target="_blank" rel="noopener" {...ndDau('gh.banDo')}><Ico ten="pin" s={16} />{nd('gh.banDo')}</a>}
