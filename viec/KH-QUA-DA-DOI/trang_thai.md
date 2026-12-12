@@ -34,3 +34,6 @@ Gốc 5242ffd + bài nhánh: KHQUADADOI 23/23 · KHDQLOI 52/2 (C1, D9).
 - `DOI_QUA_TAT` vẫn là mã HẸN (chưa vào thiet_ke/HOP_DONG_API_KH.md) — như KH-DQ-LOI.
 
 ## Cổng
+- Cổng: clone mới /tmp/cong_qdd (npm ci thật), base 5242ffd, trên c6e48a9: `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 5242ffd HEAD viec/KH-QUA-DA-DOI` → ✓ CỔNG CHẠY ĐẠT
+  (không miễn, không cảnh báo; KHQUADADOI / KHDQLOI đỏ hợp lệ trên gốc, SỐ CA khớp). `cong.js tinh` → chỉ thiếu dòng HEAD ĐÃ KIỂM (A19) — ghi ở dưới.
+HEAD ĐÃ KIỂM: c6e48a9
