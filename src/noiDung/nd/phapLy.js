@@ -1,4 +1,4 @@
-// Danh mục nội dung — THÔNG TIN BẮT BUỘC THEO LUẬT TMĐT 2025 + NĐ 248/2026 (KH-PHAP-LY-1, thư POS 10.12): chân trang web 3 tầng (CHỈ Trang chủ — chủ quán 11.12, KH-CHAN-TRANG-2; mọi cỡ màn — trừ trong App iPhone),
+// Danh mục nội dung — THÔNG TIN BẮT BUỘC THEO LUẬT TMĐT 2025 + NĐ 248/2026 (KH-PHAP-LY-1, thư POS 10.12): chân trang web 3 tầng (CHỈ Trang chủ — chủ quán 11.12, KH-CHAN-TRANG-2; ≥ 1024 px kiểu B, < 1024 px một dòng gọn — KH-CHAN-TRANG-3; trừ trong App iPhone),
 // trang "Về Tứ Quý Đường & chính sách" (Tài khoản). Không có dòng đồng ý ở Thanh toán (chủ quán 10.12 14:44 — đồng ý một lần lúc đăng ký / màn hỏi khách cũ). Thông tin hộ kinh doanh / liên hệ / giờ lấy từ POS (khoá 🔒); ở đây chỉ CHỮ quanh chúng.
 // Khuôn mục và luật: src/noiDung/nd.js (CLAUDE.md §11).
 const CT = 'Chân trang', VE = 'Về Tứ Quý Đường & chính sách';
@@ -29,7 +29,7 @@ export const PHAP_LY = [
   kc('ct.pos', 'Thông tin hộ kinh doanh, liên hệ, giờ mở cửa', 'POS › Cài đặt › Thông tin quán / Giờ hoạt động'),
 
   // ── Bốn nhóm dùng chung (chân trang + trang Về Tứ Quý Đường) ──
-  c('pl.hkd.t', 'Nhóm 1: tiêu đề (trang Về Tứ Quý Đường; chân trang chỉ hiện ở màn rộng ≥ 1024 px — điện thoại không tiêu đề, KH-CHAN-TRANG-3)', 'Hộ kinh doanh'),
+  c('pl.hkd.t', 'Nhóm 1: tiêu đề (trang Về Tứ Quý Đường; chân trang kiểu B không hiện tiêu đề này — KH-CHAN-TRANG-3)', 'Hộ kinh doanh'),
   c('pl.lh.t', 'Nhóm 2: tiêu đề', 'Liên hệ'),
   c('pl.lh.dienThoai', 'Nhóm 2: dòng điện thoại — chữ đọc cho người khiếm thị (trên màn chỉ biểu tượng + số, KH-CHAN-TRANG-3)', 'Điện thoại: {x}', { bien: ['x'] }),
   c('pl.lh.email', 'Nhóm 2: dòng email — chữ đọc cho người khiếm thị (trên màn chỉ biểu tượng + email)', 'Email: {x}', { bien: ['x'] }),

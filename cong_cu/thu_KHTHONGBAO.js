@@ -432,7 +432,8 @@ async function trinhDuyet(pw) {
       await t4.waitForFunction(() => document.querySelectorAll('#hoptin .tin-o').length > 0 || true); await cho(500);
       const daHoiA = goiKh(/^\/thong-bao$/).some((g) => g.auth === 'Bearer tok-a');
       await t4.locator('.dy-man').getByText('Để sau', { exact: true }).click(); await t4.waitForURL(/\/menu/);
-      await t4.locator('.tabbar, .mr-tren nav').getByText('Tài khoản').filter({ visible: true }).first().click(); await t4.locator('#mat-khau').waitFor();
+      await t4.locator('.tabbar, .mr-tren nav').getByText('Tài khoản').filter({ visible: true }).first().click();
+      await t4.locator('#account .the-moi .nut').click(); await t4.locator('#mat-khau').waitFor(); // KH-CHAN-TRANG-3: Tài khoản rút gọn → thẻ mời Đăng nhập
       await t4.fill('#sdt', '0912000111'); await t4.fill('#mat-khau', 'matkhau2'); await t4.click('form button[type="submit"]');
       await t4.waitForURL(/\/taikhoan/); await cho(300);
       await t4.locator('.tabbar, .mr-tren nav').getByText('Trang chủ').filter({ visible: true }).first().click(); await t4.locator('#home .tin-chuong').waitFor();

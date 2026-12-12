@@ -12,7 +12,7 @@ export default function TaiKhoanVangLai({ moDangNhap, moVe, moHoTro, moTrang }) 
     <Man id="account">
       <div className="topbar"><div><Chu k="tk.tieuDe" as="h1" /></div></div>
       <div className="top-row mot tk-moi">
-        <TheMoi chu={{ tieuDe: nd('tk.moi.t'), phu: nd('tk.moi.p'), nut: nd('tk.moi.nut') }} khoa={{ tieuDe: 'tk.moi.t', phu: 'tk.moi.p', nut: 'tk.moi.nut', anh: 'tk.moi.anh' }} anh={ndAnh('tk.moi.anh')} moDangNhap={moDangNhap} />
+        <TheMoi chu={{ tieuDe: nd('tk.vl.t'), phu: nd('tk.vl.p'), nut: nd('tk.vl.nut') }} khoa={{ tieuDe: 'tk.vl.t', phu: 'tk.vl.p', nut: 'tk.vl.nut', anh: 'tk.vl.anh' }} anh={ndAnh('tk.vl.anh')} moDangNhap={moDangNhap} />
       </div>
       <NhomHoTroChinhSach moVe={moVe} moHoTro={moHoTro} moTrang={moTrang} />
     </Man>

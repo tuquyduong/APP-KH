@@ -53,6 +53,6 @@ vòng 1 tên hộ cao hơn 2 px → `.ctw-gap.luon .pl-ten{margin:0}` như mẫu
 | Nhóm Hỗ trợ · Chính sách | đúng như khách đã đăng nhập | — |
 | Thẻ tên, ví / điểm / voucher, Của tôi, Sức khỏe, Cài đặt, Đăng xuất | KHÔNG có | của riêng khách |
 
-Mọi thứ mới có khoá + `data-nd`, sửa được ở /admin: `tk.moi.t`, `tk.moi.p`, `tk.moi.nut`, `tk.moi.anh` (nhóm Tài khoản), `ct.hkd.diaChi`, `ct.hkd.dk`, `ct.hkd.mst`, `ct.hkd.cap`, `ct.hkd.capNgay`, `ct.hkd.capNoi`, `ct.hkd.chuHo`, `ct.gon.mo`
+Mọi thứ mới có khoá + `data-nd`, sửa được ở /admin: `tk.vl.t`, `tk.vl.p`, `tk.vl.nut`, `tk.vl.anh` (nhóm Tài khoản), `ct.hkd.diaChi`, `ct.hkd.dk`, `ct.hkd.mst`, `ct.hkd.cap`, `ct.hkd.capNgay`, `ct.hkd.capNoi`, `ct.hkd.chuHo`, `ct.gon.mo`
 (nhóm Chân trang → Trang chủ), `tk.ho.t`, `tk.ho.ve`, `tk.ho.lienHe`, `tk.cs.t`, `tk.cs.dkgd`, `tk.cs.riengTu` (+ `tk.hoTro` đổi chữ "Hỗ trợ khách hàng") (nhóm Tài khoản).
 Giá trị POS gắn `data-nd-khoa` (`ct.pos`; số ở Tài khoản `ht.pos` như màn Hỗ trợ).

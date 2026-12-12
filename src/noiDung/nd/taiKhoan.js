@@ -63,10 +63,10 @@ export const TAI_KHOAN = [
   { khoa: 'hien.tk.mk', man: 'Tài khoản', ten: 'Hiện khối: dòng Mật khẩu & mã PIN', loai: 'battat', macDinh: true },
   // Nhóm "Hỗ trợ" · "Chính sách" kiểu Highlands (KH-CHAN-TRANG-3, chủ quán 12.12 08:41) — thay dòng Hỗ trợ + "Về Tứ Quý Đường & chính sách" cũ.
   // Tài khoản rút gọn của khách CHƯA đăng nhập (chủ quán 12.12 09:20): thẻ mời + hai nhóm dưới.
-  { khoa: 'tk.moi.anh', man: 'Tài khoản', ten: 'Tài khoản (chưa đăng nhập): thẻ mời đăng nhập, logo nhỏ', loai: 'anh', macDinh: '/anh/logo-nho.webp', tiLe: '1:1' },
-  cT('tk.moi.t', 'Tài khoản (chưa đăng nhập): thẻ mời, tiêu đề', 'Thành viên Tứ Quý Đường'),
-  cT('tk.moi.p', 'Tài khoản (chưa đăng nhập): thẻ mời, dòng mời', 'Đăng nhập để tích điểm, xem đơn hàng và ưu đãi của bạn'),
-  cT('tk.moi.nut', 'Tài khoản (chưa đăng nhập): thẻ mời, nút mở màn Đăng nhập (xong quay về Tài khoản)', 'Đăng nhập / Đăng ký'),
+  { khoa: 'tk.vl.anh', man: 'Tài khoản', ten: 'Tài khoản (chưa đăng nhập): thẻ mời đăng nhập, logo nhỏ', loai: 'anh', macDinh: '/anh/logo-nho.webp', tiLe: '1:1' },
+  cT('tk.vl.t', 'Tài khoản (chưa đăng nhập): thẻ mời, tiêu đề', 'Thành viên Tứ Quý Đường'),
+  cT('tk.vl.p', 'Tài khoản (chưa đăng nhập): thẻ mời, dòng mời', 'Đăng nhập để tích điểm, xem đơn hàng và ưu đãi của bạn'),
+  cT('tk.vl.nut', 'Tài khoản (chưa đăng nhập): thẻ mời, nút mở màn Đăng nhập (xong quay về Tài khoản)', 'Đăng nhập / Đăng ký'),
   cT('tk.ho.t', 'Tài khoản: tên nhóm Hỗ trợ', 'Hỗ trợ'),
   cT('tk.ho.ve', 'Tài khoản › Hỗ trợ: dòng mở trang Về Tứ Quý Đường (thông tin quán, hộ kinh doanh)', 'Về Tứ Quý Đường'),
   cT('tk.hoTro', 'Tài khoản › Hỗ trợ: dòng Hỗ trợ khách hàng (chỉ hiện khi quán đã khai cách liên hệ)', 'Hỗ trợ khách hàng'),

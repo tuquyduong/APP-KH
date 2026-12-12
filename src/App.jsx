@@ -45,7 +45,7 @@ import { henMoGiao } from './components/KhoiGiao.jsx';
 import TheoDoiDon from './pages/TheoDoiDon.jsx';
 import ThanhTab from './components/ThanhTab.jsx';
 import ThanhTrenRong from './components/ThanhTrenRong.jsx'; // màn rộng ≥ 1024 px (KH-UI-4)
-import { ChanTrang } from './components/PhapLy.jsx'; // chân trang web theo Luật TMĐT (KH-PHAP-LY-1): CHỈ Trang chủ (chủ quán 11.12, KH-CHAN-TRANG-2), mọi cỡ màn, trừ trong App iPhone
+import { ChanTrang } from './components/PhapLy.jsx'; // chân trang web theo Luật TMĐT (KH-PHAP-LY-1): CHỈ Trang chủ (chủ quán 11.12, KH-CHAN-TRANG-2), trừ trong App iPhone; ≥ 1024 px kiểu B đầy đủ, < 1024 px một dòng gọn (KH-CHAN-TRANG-3)
 import VeTuQuyDuong from './pages/VeTuQuyDuong.jsx'; // KH-PHAP-LY-1: trang "Về Tứ Quý Đường & chính sách" (4 nhóm như chân trang)
 import ManDau from './components/ManDau.jsx';
 import DangNhap from './pages/DangNhap.jsx';
@@ -230,8 +230,9 @@ export default function App() {
 
   // Dọn phiên ở MỘT chỗ cho cả đăng xuất lẫn 401 (hai đường từng dọn khác nhau) — chỉ dọn, không chuyển trang. Bản menu lưu trên máy cũng xoá (có thể mang giá theo hạng của khách trước).
   // Giỏ và bản ghi lần gửi đơn (kh_don_gui) GIỮ khi hết phiên (như dữ liệu trên máy, §8); mã giảm thuộc phiên → dọn cùng chỗ. `maCho` giữ để nhận sau khi đăng nhập lại.
-  // Đăng xuất (dangXuat) → về Trang chủ, không báo. 401 giữa phiên (hetPhien, KH-SUA-TONG-1 T-02) → báo "Phiên đăng nhập đã hết…" và ĐỨNG YÊN: trang cần đăng nhập
-  // (Thanh toán, Tài khoản…) được effect canDangNhap bên dưới đưa tới /dangnhap?tiep=<trang>, đăng nhập lại về đúng trang; trang ai cũng xem (Trang chủ, Menu, /nhanqua) ở lại.
+  // Đăng xuất (dangXuat) → ở lại Tài khoản (màn rút gọn, KH-CHAN-TRANG-3) hoặc về Trang chủ khi rời phiên ở màn khác, không báo. 401 giữa phiên (hetPhien, KH-SUA-TONG-1 T-02)
+  // → báo "Phiên đăng nhập đã hết…" và ĐỨNG YÊN: trang cần đăng nhập (Thanh toán, trang con Tài khoản…) được effect canDangNhap bên dưới đưa tới /dangnhap?tiep=<trang>, đăng nhập
+  // lại về đúng trang; trang ai cũng xem (Trang chủ, Menu, /nhanqua, Tài khoản rút gọn) ở lại.
   const donPhien = () => { traLoiDongY(false) /* KH-DONG-Y-2: phiên mất lúc đang hỏi → thao tác dừng, không gửi lại */; datMaGiam(''); datChonVc(CHON_RONG); xoaMenuLuu(); datDangNhap(false); datDaVaoMenu(false); datNhuCau(''); quayLaiMenu.current = false; viTriMenu.current = 0; datDaBiet(false); tnGoc.donBoNho(); xoaKhoKhach(); quenKeHoach(); quenHopTin() /* hộp tin của phiên vừa thoát (KH-THONG-BAO) */; };
   const hetPhien = () => { datThongBao(nd('app.hetPhien')); donPhien(); };
   useEffect(() => { datKhiHetPhien(hetPhien); });

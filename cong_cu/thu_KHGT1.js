@@ -240,6 +240,7 @@ async function trinhDuyet(pw) {
     await t.getByText('Đăng xuất', { exact: true }).click();
     await doi(t, async () => (await t.locator('.tabbar .tab').count()) > 0 && (await t.locator('#login').count()) === 0);
     await t.locator('.tabbar .tab').nth(4).click();
+    await t.locator('#account .the-moi .nut').click(); // KH-CHAN-TRANG-3: Tài khoản rút gọn → thẻ mời Đăng nhập
     await t.waitForSelector('#login #sdt');
     await quaMa(t);
     await t.waitForSelector('#login #ma-gioi-thieu');

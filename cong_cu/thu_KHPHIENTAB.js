@@ -186,7 +186,8 @@ async function trinhDuyet(pw) {
     k('C1 trước: cả hai tab là Linh ở Tài khoản', (await chuMan(b)).includes('Linh') && (await url(b)) === '/taikhoan');
     const tu = b.goi.length;
     await dangXuatA(a);
-    k('C1 B rời trang cần đăng nhập về Trang chủ (không nạp lại trang)', await doi(b, async () => (await url(b)) === '/trangchu') && await b.evaluate(() => window.__tabB === 1), await url(b));
+    // KH-CHAN-TRANG-3 (chủ quán 12.12 09:20): /taikhoan mở cho vãng lai → B ở lại Tài khoản, thành màn rút gọn (thẻ mời Đăng nhập), không nạp lại trang
+    k('C1 B ở lại /taikhoan thành màn rút gọn của khách vãng lai (thẻ mời), không nạp lại trang', await doi(b, async () => (await url(b)) === '/taikhoan' && (await b.locator('#account .the-moi').count()) === 1) && await b.evaluate(() => window.__tabB === 1), await url(b));
     k('C1 B không còn tên / số khách cũ', await doi(b, async () => { const s = await chuMan(b); return !s.includes('Linh') && !s.includes('3456'); }), (await chuMan(b)).slice(0, 200));
     await vaoTab(b, 'Ưu đãi'); await b.waitForTimeout(800);
     await vaoTab(b, 'Menu'); await b.waitForTimeout(800);
@@ -207,7 +208,7 @@ async function trinhDuyet(pw) {
     k('C1b B ở nguyên Menu, không nạp lại trang', (await url(b)) === '/menu' && await b.evaluate(() => window.__tabB === 1), await url(b));
     await vaoTab(b, 'Ưu đãi'); await b.waitForTimeout(800);
     await vaoTab(b, 'Tài khoản');
-    k('C1b B bấm Tài khoản → màn Đăng nhập (đã là khách vãng lai)', await doi(b, async () => (await url(b)) === '/dangnhap'), await url(b));
+    k('C1b B bấm Tài khoản → màn Tài khoản rút gọn có thẻ mời Đăng nhập (đã là khách vãng lai — KH-CHAN-TRANG-3)', await doi(b, async () => (await url(b)) === '/taikhoan' && (await b.locator('#account .the-moi').count()) === 1 && !(await chuMan(b)).includes('Linh')), await url(b));
     const cu = tokenCu(b, m.cuaKhach, SDT1, tu);
     k('C1b B không gọi POS bằng token khách cũ', cu.length === 0, J(cu.slice(0, 4)));
   });
@@ -234,8 +235,8 @@ async function trinhDuyet(pw) {
     await b.waitForTimeout(600);
     const vanCu = (await url(b)) === '/taikhoan' && (await chuMan(b)).includes('Linh');
     await b.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))).catch(() => {});
-    k('C6a (đối chứng: B đã lỡ sự kiện, vẫn hiện Linh) → pageshow persisted → B thoát về Trang chủ, không còn Linh',
-      vanCu && await doi(b, async () => (await url(b)) === '/trangchu' && !(await chuMan(b)).includes('Linh')), J({ vanCu, url: await url(b) }));
+    k('C6a (đối chứng: B đã lỡ sự kiện, vẫn hiện Linh) → pageshow persisted → B thành màn Tài khoản rút gọn (KH-CHAN-TRANG-3), không còn Linh',
+      vanCu && await doi(b, async () => (await url(b)) === '/taikhoan' && (await b.locator('#account .the-moi').count()) === 1 && !(await chuMan(b)).includes('Linh')), J({ vanCu, url: await url(b) }));
     const tu = b.goi.length;
     await vaoTab(b, 'Ưu đãi'); await b.waitForTimeout(800);
     const cu = tokenCu(b, m.cuaKhach, SDT1, tu);
@@ -257,7 +258,7 @@ async function trinhDuyet(pw) {
   await may('C2 khách khác đăng nhập ở tab A', async (m) => {
     const { a, b } = await moHaiTab(m, '/taikhoan');
     await dangXuatA(a);
-    await vaoTab(a, 'Tài khoản'); await dangNhapMk(a, SDT2, 'matkhau2');
+    await vaoTab(a, 'Tài khoản'); await a.locator('#account .the-moi .nut').click(); await dangNhapMk(a, SDT2, 'matkhau2'); // KH-CHAN-TRANG-3: Tài khoản rút gọn → thẻ mời
     await doi(a, async () => (await chuMan(a)).includes('Nam'));
     const tu = b.goi.length;
     k('C2 B nạp lại thành khách 2 (Nam), không còn Linh', await doi(b, async () => { const s = await chuMan(b); return s.includes('Nam') && !s.includes('Linh'); }, 12000), (await chuMan(b)).slice(0, 200));

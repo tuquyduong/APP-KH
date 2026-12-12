@@ -15,7 +15,7 @@
   `tk.ho.lienHe`, `tk.cs.t`, `tk.cs.dkgd`, `tk.cs.riengTu`; `tk.hoTro` đổi chữ "Hỗ trợ khách hàng"; GỠ `ct.dk`, `ct.mst` (hàng dưới không lặp), `pl.hkd.diaChi/dk/cap/mst/daiDien`
   (chỉ chân trang cũ dùng — trang Về Tứ Quý Đường dùng `ve.hkd.*`, không đổi), `tk.hoTro.phu`, `ve.phu` (dòng phụ của hai dòng cũ). `pl.hkd.t` giữ nguyên chữ (trang Về dùng).
 - 09:20 (chủ quán, thêm): `src/duongDan.js` — `/taikhoan` bỏ `canDN` (trang con giữ); `src/pages/TaiKhoanVangLai.jsx` (MỚI) — Tài khoản rút gọn cho vãng lai: thẻ mời
-  `TheMoi` (`tk.moi.*`, nút mở `/dangnhap?tiep=/taikhoan`) + `src/components/NhomHoTroChinhSach.jsx` (MỚI — hai nhóm tách khỏi TaiKhoan.jsx để dùng chung; phần đầu TaiKhoan.jsx
+  `TheMoi` (`tk.vl.*`, nút mở `/dangnhap?tiep=/taikhoan`) + `src/components/NhomHoTroChinhSach.jsx` (MỚI — hai nhóm tách khỏi TaiKhoan.jsx để dùng chung; phần đầu TaiKhoan.jsx
   KHÔNG đụng — máy KH-UUDAI-GON đang sửa); `src/App.jsx` — vẽ TaiKhoanVangLai khi chưa đăng nhập ở tab Tài khoản; `dangXuat` ở lại `/taikhoan` khi bấm từ Tài khoản, rời phiên
   ở màn khác (xoá tài khoản) vẫn về Trang chủ. 401 ở Tài khoản giờ ở lại màn rút gọn (trước: Trang chủ / Đăng nhập).
 - Không thêm công tắc `hien.*` cho hai nhóm Tài khoản: chúng thay hai dòng cũ vốn không có công tắc và là lối tới Chính sách riêng tư / thông tin quán (luật) — chủ quán muốn

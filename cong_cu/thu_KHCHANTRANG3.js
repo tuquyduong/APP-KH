@@ -25,7 +25,7 @@ const MUC_MOI = {
   'ct.hkd.diaChi': 'Địa chỉ:', 'ct.hkd.dk': 'Đăng ký kinh doanh số:', 'ct.hkd.mst': 'MST', 'ct.hkd.cap': ' · cấp ngày {ngay} tại {noi}',
   'ct.hkd.capNgay': ' · cấp ngày {ngay}', 'ct.hkd.capNoi': ' · cấp tại {noi}', 'ct.hkd.chuHo': 'Chủ hộ:', 'ct.gon.mo': 'Thông tin quán ›',
 };
-const MUC_TK = { 'tk.moi.t': 'Thành viên Tứ Quý Đường', 'tk.moi.p': 'Đăng nhập để tích điểm, xem đơn hàng và ưu đãi của bạn', 'tk.moi.nut': 'Đăng nhập / Đăng ký', 'tk.ho.t': 'Hỗ trợ', 'tk.ho.ve': 'Về Tứ Quý Đường', 'tk.hoTro': 'Hỗ trợ khách hàng', 'tk.ho.lienHe': 'Liên hệ {so}', 'tk.cs.t': 'Chính sách',
+const MUC_TK = { 'tk.vl.t': 'Thành viên Tứ Quý Đường', 'tk.vl.p': 'Đăng nhập để tích điểm, xem đơn hàng và ưu đãi của bạn', 'tk.vl.nut': 'Đăng nhập / Đăng ký', 'tk.ho.t': 'Hỗ trợ', 'tk.ho.ve': 'Về Tứ Quý Đường', 'tk.hoTro': 'Hỗ trợ khách hàng', 'tk.ho.lienHe': 'Liên hệ {so}', 'tk.cs.t': 'Chính sách',
   'tk.cs.dkgd': 'Điều kiện giao dịch chung', 'tk.cs.riengTu': 'Chính sách bảo vệ dữ liệu cá nhân' };
 // Chữ trang "Về Tứ Quý Đường" (pages/VeTuQuyDuong.jsx) — việc này KHÔNG được đổi.
 const MUC_VE = { 'pl.hkd.t': 'Hộ kinh doanh', 've.hkd.ten': 'Tên hộ kinh doanh', 've.hkd.diaChi': 'Địa chỉ', 've.hkd.dk': 'Giấy chứng nhận đăng ký hộ kinh doanh',
@@ -267,7 +267,7 @@ async function trinhDuyet(pw) {
 
   // ── 09:20: Tài khoản rút gọn cho khách vãng lai ──
   const docVl = (t) => t.evaluate(() => ({
-    url: location.pathname, moi: document.querySelectorAll('#account .the-moi').length, nut: (document.querySelector('#account .the-moi [data-nd="tk.moi.nut"]') || {}).textContent,
+    url: location.pathname, moi: document.querySelectorAll('#account .the-moi').length, nut: (document.querySelector('#account .the-moi [data-nd="tk.vl.nut"]') || {}).textContent,
     the: [...document.querySelectorAll('#account .tk-gon')].map((e) => [...e.querySelectorAll('.tk-gon-d')].map((d) => d.textContent.replace('›', '').trim())),
     rieng: document.querySelectorAll('#account .acc-card, #account .acc-q, #account [data-nd="tk.khach"], #account [data-nd="tk.donHang"], #account .acc-out, #account [data-nd="tk.nhomCaiDat"]').length,
   }));
@@ -284,7 +284,7 @@ async function trinhDuyet(pw) {
     await t.locator(".tabbar .tab:has-text('Tài khoản')").first().click();
     await t.locator('#account .the-moi').waitFor();
     k('V2 bấm tab Tài khoản khi chưa đăng nhập → /taikhoan rút gọn (không mở Đăng nhập ngay)', new URL(t.url()).pathname === '/taikhoan');
-    await t.locator('#account .the-moi [data-nd="tk.moi.nut"]').click();
+    await t.locator('#account .the-moi [data-nd="tk.vl.nut"]').click();
     await t.waitForFunction(() => location.pathname === '/dangnhap').catch(() => {});
     k('V2 bấm "Đăng nhập / Đăng ký" → /dangnhap?tiep=/taikhoan', new URL(t.url()).pathname + new URL(t.url()).search === '/dangnhap?tiep=%2Ftaikhoan', t.url());
     await t.goBack(); await t.locator('#account .the-moi').waitFor();
@@ -307,10 +307,10 @@ async function trinhDuyet(pw) {
     await t.goto(URL0 + '/taikhoan/hotro'); await t.locator('#support.active').waitFor().catch(() => {});
     k('V5 /taikhoan/hotro vẫn mở cho vãng lai', new URL(t.url()).pathname === '/taikhoan/hotro' && (await t.locator('#support.active').count()) === 1, t.url());
   });
-  await may('vl sua', { rong: 390, duong: '/taikhoan', nd: { 'tk.moi.nut': 'Vào tài khoản', 'tk.moi.t': 'Hội viên' } }, async (t) => {
+  await may('vl sua', { rong: 390, duong: '/taikhoan', nd: { 'tk.vl.nut': 'Vào tài khoản', 'tk.vl.t': 'Hội viên' } }, async (t) => {
     await t.locator('#account .the-moi').waitFor();
-    const v = await t.evaluate(() => [document.querySelector('#account .the-moi [data-nd="tk.moi.nut"]').textContent, document.querySelector('#account .the-moi [data-nd="tk.moi.t"]').textContent]);
-    k('E3 chữ thẻ mời sửa được ở /admin (tk.moi.t, tk.moi.nut) → màn rút gọn theo', J(v) === J(['Vào tài khoản', 'Hội viên']), J(v));
+    const v = await t.evaluate(() => [document.querySelector('#account .the-moi [data-nd="tk.vl.nut"]').textContent, document.querySelector('#account .the-moi [data-nd="tk.vl.t"]').textContent]);
+    k('E3 chữ thẻ mời sửa được ở /admin (tk.vl.t, tk.vl.nut) → màn rút gọn theo', J(v) === J(['Vào tài khoản', 'Hội viên']), J(v));
   });
 
   for (const rong of [390, 1280]) {
