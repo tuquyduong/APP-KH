@@ -1,6 +1,6 @@
-Gốc: 09a3fc5 (mốc của nhánh — head viec/KH-UUDAI-GON). Bài của nhánh chép vào bản gốc (git archive 09a3fc5 + node_modules), chạy KHONG_TRINH_DUYET=1 (đúng số GitHub đếm).
-Chromium (máy làm việc, NODE_PATH=$(npm root -g), từng bài một) ghi kèm "Chromium" — số của lần chạy cuối trên nhánh.
-thu_KHGVANHMON.js trên gốc: 0 đạt · 12 hỏng · trên nhánh 12 đạt · 0 hỏng · Chromium 53 đạt · 0 hỏng
-thu_KHUUDAIGON.js trên gốc: 28 đạt · 7 hỏng · trên nhánh 35 đạt · 0 hỏng · Chromium 159 đạt · 0 hỏng
-SỐ CA cong_cu/thu_KHGVANHMON.js: 12
-SỐ CA cong_cu/thu_KHUUDAIGON.js: 35
+Gốc: ba43331 (mốc của nhánh — head viec/KH-UUDAI-GON sau soát vòng 2; nhánh đã rebase lên đó). Bài của nhánh chép vào bản gốc (git archive ba43331 + node_modules),
+chạy KHONG_TRINH_DUYET=1 (đúng số GitHub đếm). Chromium (máy làm việc, NODE_PATH=$(npm root -g), từng bài một) ghi kèm "Chromium" — số của lần chạy cuối trên nhánh.
+thu_KHGVANHMON.js trên gốc: 0 đạt · 14 hỏng · trên nhánh 14 đạt · 0 hỏng · Chromium 71 đạt · 0 hỏng
+thu_KHUUDAIGON.js trên gốc: 29 đạt · 8 hỏng · trên nhánh 37 đạt · 0 hỏng · Chromium 161 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHGVANHMON.js: 14
+SỐ CA cong_cu/thu_KHUUDAIGON.js: 37
