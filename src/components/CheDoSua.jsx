@@ -22,6 +22,7 @@ const mucHien = (m) => (posThayMuc(m.khoa) ? { ...m, khoaBoi: 'pos', chiDuong: (
 const loiKhoa = (m) => (!m ? '' : m.khoaBoi === 'pos' ? qt('khoaPos', { chiDuong: m.chiDuong }) : m.khoaBoi === 'tutinh' ? qt('khoaTuTinh') : qt('khoaKhach'));
 const giaTriNhap = (bang) => Object.fromEntries(Object.values(bang).map((x) => [x.khoa, x.gia_tri]));
 
+const BUT_CACH = 26; // khoảng cách tối thiểu giữa hai bút ✎ (bút ~24 px)
 /** Vị trí mọi phần tử [data-nd] đang THẤY trong khung .phone (bị che / ẩn / ngoài màn → bỏ; lớp nền `data-nd-nen` xét theo khối chứa). */
 function quetBut(phone) {
   const p = phone.getBoundingClientRect(), ra = [];
@@ -34,7 +35,10 @@ function quetBut(phone) {
     const h = document.elementFromPoint(cx, cy);
     const vung = el.hasAttribute('data-nd-nen') ? el.parentElement : el; // lớp nền không nhận chạm (ảnh minh hoạ Giờ vàng): thấy được khi khối chứa nó không bị che
     if (!h || !(vung === h || vung.contains(h) || h.closest('.cms-lop'))) return;
-    ra.push({ khoa: el.dataset.nd, khoaBoi: el.dataset.ndKhoa || '', x: Math.round(Math.min(r.right - p.left - 12, p.width - 24)), y: Math.round(Math.max(r.top - p.top - 10, 0)), nho: r.height < 40 });
+    const x = Math.round(Math.min(r.right - p.left - 12, p.width - 24));
+    let y = Math.round(Math.max(r.top - p.top - 10, 0));
+    while (ra.some((b) => Math.abs(b.x - x) < BUT_CACH && Math.abs(b.y - y) < BUT_CACH)) y += BUT_CACH; // hai chỗ sửa sát nhau (vd ảnh món + đồng hồ khối Giờ vàng) → bút sau xuống dưới, không chồng
+    ra.push({ khoa: el.dataset.nd, khoaBoi: el.dataset.ndKhoa || '', x, y, nho: r.height < 40 });
   });
   return ra;
 }

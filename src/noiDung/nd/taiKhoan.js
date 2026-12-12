@@ -93,8 +93,12 @@ export const TAI_KHOAN = [
   { khoa: 'hien.ud.moi', man: 'Ưu đãi', ten: 'Hiện khối: lưới Ưu đãi mới (tab Ưu đãi nhiều nhất · Giờ vàng)', loai: 'battat', macDinh: true },
   cU('ud.moi.tieuDe', 'Ưu đãi: tên đọc màn hình của hàng tab món ưu đãi (không hiện chữ — góp ý 12:39 bỏ tiêu đề)', 'Ưu đãi mới'),
   // góp ý 12:39: ảnh món minh hoạ mờ ở nửa phải khối Giờ vàng
-  { khoa: 'hien.ud.gv.anh', man: 'Ưu đãi', ten: 'Khối Giờ vàng · Hiện lớp ảnh minh hoạ (ảnh món mờ bên phải)', loai: 'battat', macDinh: true },
-  { khoa: 'ud.gv.anh', man: 'Ưu đãi', ten: 'Khối Giờ vàng · ảnh minh hoạ 1/2/3 (theo thứ tự, tối đa 3; để trống = tự lấy món trà, topping, tàu phớ)', loai: 'danhsach', truong: { anh: 'anh' }, macDinh: [] },
+  // KH-GV-ANH-MON (chủ quán 12.12: 15:53 chọn 4 món; 16:37 chốt): ảnh 4 món ghép sẵn (Canva) MỜ bên phải + đồng hồ vàng góc phải trên — hai hình RIÊNG, mỗi hình thay / tắt riêng
+  { khoa: 'hien.ud.gv.anh', man: 'Ưu đãi', ten: 'Khối Giờ vàng · Hiện ảnh món (mờ, bên phải)', loai: 'battat', macDinh: true },
+  { khoa: 'ud.gv.anh', man: 'Ưu đãi', ten: 'Khối Giờ vàng · ảnh món (ảnh đầu danh sách, hiện mờ bên phải; mặc định ảnh 4 món Trà Minh Mục, Đào giao, Cà phê muối, Tàu hũ bát bảo — nền trắng; xoá hết = không ảnh)',
+    loai: 'danhsach', truong: { anh: 'anh' }, macDinh: [{ anh: '/anh/gio_vang_mac_dinh.png' }] },
+  { khoa: 'hien.ud.gv.dongho', man: 'Ưu đãi', ten: 'Khối Giờ vàng · Hiện đồng hồ vàng (góc phải trên)', loai: 'battat', macDinh: true },
+  { khoa: 'ud.gv.dongho', man: 'Ưu đãi', ten: 'Khối Giờ vàng · đồng hồ vàng góc phải trên (ảnh vuông, hiện 34 × 34)', loai: 'anh', macDinh: '/anh/dong_ho_gv.svg', tiLe: '1:1' },
   // góp ý 11:41 + 12:16: hàng tab trong "Ưu đãi mới" (như Trang chủ); tab không có gì tự ẩn, chỉ còn một tab → tên tab thành tiêu đề khối
   { khoa: 'hien.ud.tab.nhieu', man: 'Ưu đãi', ten: 'Hiện tab: Ưu đãi nhiều nhất (món đang giảm, % lớn trước)', loai: 'battat', macDinh: true },
   { khoa: 'hien.ud.tab.gv', man: 'Ưu đãi', ten: 'Hiện tab: Giờ vàng (luôn có — chưa tới giờ: món mờ + "Mở lúc"; hết giờ: câu nhẹ)', loai: 'battat', macDinh: true },

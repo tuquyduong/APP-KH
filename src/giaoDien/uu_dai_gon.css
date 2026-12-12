@@ -41,19 +41,14 @@
 #rewards .ud-gv-sap{ opacity:.55; pointer-events:none; cursor:default; }
 #rewards .ud-gv-sap .prod-price .now{ font-size:13px; }
 #rewards .ud-tab-trong{ margin:4px 0 12px; }
-/* lớp ảnh món minh hoạ khối Giờ vàng (góp ý 12:39 → 14:33 → 14:51, mới thắng): lớp phủ CẢ khối (.rw-ban overflow:hidden giữ bo góc), mặt nạ ngang trong suốt tới 35% bề ngang,
-   rõ dần tới 60% → chữ / nút bên trái luôn rõ; cụm ảnh tràn từ ~40% bề ngang (dưới chữ khung giờ) sang hết mép phải, cao hết khối. Mỗi món một ảnh tròn mép tan mềm (mặt nạ toả tròn —
-   không thấy cạnh vuông), chồng lệch, xoay nhẹ, căn giữa theo chiều dọc (lệch lên / xuống chút). Cỡ = số lớn hơn giữa theo BỀ CAO (to 1,24 × cao — khối cắt bớt mép như ảnh tràn viền;
-   vừa 0,86; nhỏ 0,66) và theo BỀ NGANG cụm (48% / 40% / 32% — khối dẹt ở máy tính bảng / màn rộng các món vẫn chồng nhau thành một cụm, không rời thành bong bóng); đơn vị cqh / cqw
-   của cụm (container-type:size), trình duyệt cũ dùng dòng % đứng trước. Mờ .65, nhoè .8px; dưới lớp chữ (.rw-in z-index 2), không nhận chạm; không bóng / viền (không lớp .pimg). */
-#rewards .rw-ban .gv-mh{ position:absolute; inset:0; z-index:1; pointer-events:none; opacity:.65; filter:blur(.8px);
-  -webkit-mask-image:linear-gradient(90deg,transparent 35%,#000 60%); mask-image:linear-gradient(90deg,transparent 35%,#000 60%); }
-#rewards .gv-mh-cum{ position:absolute; top:0; bottom:0; left:40%; right:0; container-type:size; }
-#rewards .gv-mh-anh{ position:absolute; top:50%; display:block; aspect-ratio:1; width:auto; border-radius:50%; object-fit:cover;
-  -webkit-mask-image:radial-gradient(circle,#000 52%,transparent 71%); mask-image:radial-gradient(circle,#000 52%,transparent 71%); }
-#rewards .gv-mh-anh:nth-child(1){ height:124%; height:max(124cqh,48cqw); right:-8%; transform:translateY(-54%) rotate(-6deg); z-index:1; }
-#rewards .gv-mh-anh:nth-child(2){ height:86%; height:max(86cqh,40cqw); left:0; transform:translateY(-66%) rotate(5deg); z-index:2; }
-#rewards .gv-mh-anh:nth-child(3){ height:66%; height:max(66cqh,32cqw); left:30%; transform:translateY(-28%) rotate(-4deg); z-index:3; }
+/* hình khối Giờ vàng (12:39 → 14:51 → 15:53 → 16:37 chủ quán chốt — KH-GV-ANH-MON; mẫu canva/mock4.html khối E3): hai hình đặt THẲNG trong .rw-ban (lớp bọc có z-index / mask /
+   opacity / filter tạo isolation làm hỏng hoà màu); không nhận chạm.
+   · .gv-anh — ảnh 4 món ghép sẵn nền trắng, MỜ (.45, nhoè .6px, nhạt màu .85), sát góc phải dưới, cao 96% khối, rộng tối đa 60%; nền trắng "nhân" vào nền hồng (multiply);
+     mép trái tan mềm (mặt nạ ngang 0 → 30%); dưới lớp chữ (.rw-in z-index 2).
+   · .gv-dongho — đồng hồ vàng 34 × 34 góc phải trên, KHÔNG mờ, trên ảnh món (z-index 2). */
+#rewards .rw-ban .gv-anh{ position:absolute; right:2px; bottom:-4px; height:96%; width:auto; max-width:60%; object-fit:contain; object-position:right bottom; mix-blend-mode:multiply;
+  pointer-events:none; opacity:.45; filter:blur(.6px) saturate(.85); -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 30%); mask-image:linear-gradient(90deg,transparent 0,#000 30%); }
+#rewards .rw-ban .gv-dongho{ position:absolute; right:12px; top:10px; z-index:2; width:34px; height:34px; pointer-events:none; }
 @media (min-width:600px){
   #rewards .ud-dai{ max-width:640px; margin-left:auto; margin-right:auto; gap:12px; }
   #rewards .ud-thanh{ padding:0 10px 0 12px; border-radius:12px; }

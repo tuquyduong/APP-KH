@@ -18,8 +18,8 @@ import TheMoi from '../components/TheMoi.jsx';
 import GvDem from '../components/GvDem.jsx';
 import { bam } from '../components/bam.js';
 import { Med } from '../components/BieuTuong.jsx';
-import MonO, { AnhMon, AnhPos } from '../components/MonO.jsx';
-import { anhMinhHoaGv, bieuTuongMon } from '../menuLoc.js';
+import MonO, { AnhMon } from '../components/MonO.jsx';
+import { bieuTuongMon } from '../menuLoc.js';
 import BangLoaiThe from '../components/BangLoaiThe.jsx';
 import { TheHoiVienChung } from '../components/TheHoiVien.jsx';
 import { dungCoGioVang } from '../components/OGioVang.jsx';
@@ -89,31 +89,23 @@ function DanhSachVoucher({ tai, dungVoucher }) {
 }
 
 // Banner Giờ vàng (demo rw-ban): chỉ khi POS có Giờ vàng chưa kết thúc (đang / chưa tới / chờ POS báo) và có món ghép được; chữ lấy từ POS.
-// Lớp ảnh minh hoạ (góp ý 12:39 → 14:11 → 14:33 → 14:51, mới thắng): cụm 2–3 ảnh món tròn mép tan mềm, LỚN, tràn từ khoảng giữa khối sang hết mép phải (CSS .gv-mh ở uu_dai_gon.css).
-// Ảnh /admin (`ud.gv.anh`, tối đa 3, theo thứ tự) THẮNG; để trống → tự lấy ẢNH MÓN THẬT nhóm trà / topping / tàu phớ (menuLoc.anhMinhHoaGv — món Giờ vàng trước; món chưa có ảnh
-// bỏ qua; ảnh lỗi tự biến mất — AnhPos). Không ảnh nào → không lớp ảnh. Công tắc `hien.ud.gv.anh`. Lớp không nhận chạm; `data-nd-nen` để bút ✎ ở Chế độ sửa vẫn hiện (CheDoSua.quetBut).
-const SO_ANH_GV = 3;
-const GOC_POS = (import.meta.env || {}).VITE_POS_API;
-function AnhMinhHoaGv({ menu, maGv }) {
-  if (!ndHien('hien.ud.gv.anh')) return null;
-  const tuChon = ndDs('ud.gv.anh').map((x) => x && x.anh).filter(Boolean).slice(0, SO_ANH_GV);
-  const tuLay = tuChon.length ? [] : anhMinhHoaGv(menu, maGv, GOC_POS, SO_ANH_GV);
-  if (!tuChon.length && !tuLay.length) return null;
-  return (
-    <div className="gv-mh" aria-hidden="true" data-nd-nen="" {...ndDau('ud.gv.anh')}>
-      <div className="gv-mh-cum">
-        {tuChon.map((a, i) => <img key={i} className="gv-mh-anh" src={a} alt="" loading="lazy" decoding="async" />)}
-        {tuLay.map((m) => <AnhPos key={m.ma} duong={m.anh} lop="gv-mh-anh" />)}
-      </div>
-    </div>
-  );
+// Hình trong khối Giờ vàng (12:39 → 14:51 → 15:53 → 16:37 chủ quán chốt, mới thắng) — hai hình RIÊNG, đặt THẲNG trong .rw-ban (lớp bọc có z-index / mask / opacity / filter tạo
+// isolation làm hỏng hoà màu), CSS .gv-anh / .gv-dongho ở uu_dai_gon.css; không nhận chạm; `data-nd-nen` để bút ✎ ở Chế độ sửa vẫn hiện (CheDoSua.quetBut):
+// · ảnh món: ảnh ĐẦU của /admin `ud.gv.anh` (mặc định ảnh 4 món ghép sẵn, nền trắng), hiện MỜ sát góc phải dưới, nền trắng "nhân" vào nền hồng; /admin xoá hết → không ảnh;
+//   công tắc `hien.ud.gv.anh`; ảnh lỗi → bỏ ảnh.
+// · đồng hồ vàng góc phải trên: `ud.gv.dongho` (ảnh), công tắc RIÊNG `hien.ud.gv.dongho` (tắt đồng hồ vẫn giữ ảnh món và ngược lại); ảnh lỗi → bỏ.
+function HinhGv({ khoa, hien, lop, anh }) {
+  const [loi, datLoi] = useState('');
+  if (!ndHien(hien) || !anh || loi === anh) return null;
+  return <img className={lop} src={anh} alt="" aria-hidden="true" decoding="async" data-nd-nen="" {...ndDau(khoa)} onError={() => datLoi(anh)} />;
 }
-function BannerGioVang({ mo, menu }) {
+function BannerGioVang({ mo }) {
   const { tt, maGv, coMenu } = dungGia();
   if (!tt || tt.pha === 'sau' || (coMenu && maGv.size === 0)) return null;
   return (
     <div className="rw-ban" {...bam(mo)}>
-      <AnhMinhHoaGv menu={menu} maGv={maGv} />
+      <HinhGv khoa="ud.gv.anh" hien="hien.ud.gv.anh" lop="gv-anh" anh={(ndDs('ud.gv.anh').find((x) => x && x.anh) || {}).anh} />
+      <HinhGv khoa="ud.gv.dongho" hien="hien.ud.gv.dongho" lop="gv-dongho" anh={ndAnh('ud.gv.dongho')} />
       <div className="rw-in">
         <div className="rw-k"><span {...ndDau('ud.gv.k')}>{nd('ud.gv.k')}</span> <span {...ndDau('ud.gv.so')}><GvDem kieu="short" /></span></div>
         <div className="rw-h" {...ndDau('ud.gv.so')}>{ndPhan('ud.gv.khung', { batDau: tt.batDau, ketThuc: tt.ketThuc })}<br />{ndPhan('ud.gv.giam', { phanTram: tt.phanTram })}</div>
@@ -372,7 +364,7 @@ export default function UuDai({ dangNhap, menu, chonMon, moTaiKhoan, moHang, maS
         {dangNhap
           ? <DaiHang moTaiKhoan={moTaiKhoan} moQR={moQR} moKho={cuonToi(VE_VOUCHER)} moLichSu={cuonToi(VE_LICH_SU)} moVi={moVi} moNap={moNap} moDoiQua={moDoiQua} />
           : <div className="top-row mot"><TheMoi chu={{ tieuDe: nd('ud.moi.t'), phu: nd('ud.moi.p'), nut: nd('ud.moi.nut') }} khoa={{ tieuDe: 'ud.moi.t', phu: 'ud.moi.p', nut: 'ud.moi.nut', anh: 'ud.moi.anh' }} anh={ndAnh('ud.moi.anh')} moDangNhap={moDangNhap} /></div>}
-        <BannerGioVang mo={moGioVang} menu={menu} />
+        <BannerGioVang mo={moGioVang} />
       </div>
       <KhoiUuDaiMoi menu={menu} chonMon={chonMon} />
       <div className="ud-hai-cot">
