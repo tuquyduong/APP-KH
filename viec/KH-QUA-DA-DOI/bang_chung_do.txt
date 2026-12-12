@@ -1,0 +1,8 @@
+Gốc cổng: 5242ffd (main sau gộp KH-CAU-NOI-3). Số đỏ trên gốc đo bằng git worktree 5242ffd + bài của nhánh chép vào; chạy KHONG_TRINH_DUYET=1 (đúng số GitHub đếm).
+thu_KHQUADADOI.js trên gốc: 5 đạt · 13 hỏng (A1 thiếu tk.quaDaDoi / tk.quaDaDoi.phu / hien.tk.quaDaDoi, B1 Tài khoản không có dòng "Quà đã đổi" (POS không quà, /qua chưa về,
+  POS có quà), B2 sửa chữ ở /admin, C1 TaiKhoan.jsx / App.jsx chưa nối dòng, C3 lùi mở thẳng Quà đã đổi về /uudai/doi-qua (bị đá khi POS không quà),
+  C4 kho quà không làm mới khi quay lại App, C5 403 DOI_QUA_TAT không làm mới kho quà) · trên nhánh 18 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHQUADADOI.js: 18
+Bài cũ đổi theo luật mới (đỏ trên gốc — bài đỏ hợp lệ):
+thu_KHDQLOI.js trên gốc: 20 đạt · 1 hỏng (C1: dungCoQuaDoi chưa nghe visibilitychange) · nhánh 21 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHDQLOI.js: 21
