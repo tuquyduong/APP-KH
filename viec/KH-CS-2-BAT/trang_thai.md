@@ -2,9 +2,11 @@
 - Nhánh viec/KH-CS-2-BAT từ cb67838 (đỉnh KH-GV-ANH-MON, đã gộp main 18:31). Chỉ đổi 2 hằng src/chinhSach.js + bài thử.
 - `KHONG_TRINH_DUYET=1 npm test` trên nhánh: 156/0. thu_KHCS2BAT gốc 1/2 → nhánh 3/0.
 - Chromium (bản BẬT, từng bài một): KHDKGD 115/0 · KHDONGY2 98/0 (sau sửa ca ghi cứng bản 1) · KHHOSO1 78/0 · KHIOSWEB2 337/0 · KHCHANTRANG3 123/0 · KHUI3b 176/0 (sau sửa) · KHCHUMA1 35/0.
-- Cổng chạy (clone /tmp/cong_cs2, npm ci thật) base cb67838 trên bản trước khi sửa 2 bài: ĐẠT; chạy lại sau sửa (dòng dưới).
+- Cổng chạy (clone /tmp/cong_cs2, npm ci thật) base cb67838 trên bản trước khi sửa 2 bài: ĐẠT; chạy lại sau sửa: `cong.js chay . cb67838` (clone /tmp/cong_cs2c, npm ci thật) ✓ CỔNG CHẠY ĐẠT (2 bài thử cũ sửa được miễn A11).
 
 ## Thử tay (chủ quán, điện thoại — sau khi gõ 2 ở POS)
 1. Mở App bằng tài khoản cũ → hiện màn đồng ý Chính sách riêng tư bản 3 + Điều kiện giao dịch chung một lần → Tôi đồng ý → dùng tiếp bình thường.
 2. Chân trang / Tài khoản › "Về Tứ Quý Đường & chính sách": có Điều kiện giao dịch chung.
 3. Tài khoản › Thông tin: có ô Email, Giới tính.
+
+HEAD ĐÃ KIỂM: 8233c9a
