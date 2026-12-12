@@ -32,3 +32,4 @@ Gốc (bản gốc của bài trên nhánh trước khi sửa bài): KHNHANH2 71
 2. /admin › Chế độ sửa › Đi tới màn Ưu đãi › Chữ của màn này: có "Hiện chưa có món Giờ vàng"; ở Menu / Trang chủ có nhóm "Trang món" (nút "Đặt món này" của video).
 - Cổng chạy lần cuối: clone mới /tmp/cong_don4c (npm ci thật), `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . fbb943f HEAD viec/KH-DON-4` trên 7f27ba4: ✓ CỔNG CHẠY ĐẠT (7 bài cũ sửa miễn A11; KHDON4 / KHUI3c / KHUUDAIGON / KHGVANHMON đỏ hợp lệ trên gốc, SỐ CA khớp).
 HEAD ĐÃ KIỂM: 7f27ba4
+- Soát độc lập vòng 1: src/ ĐẠT; thu_KHDOI2 ca 'lỡ sự kiện storage' chạy đua (tab 2 còn ghi kho chung) → sửa: tab 2 về about:blank trước, chờ hộp báo bằng doi(); Chromium 101/0 hai lần liền.
