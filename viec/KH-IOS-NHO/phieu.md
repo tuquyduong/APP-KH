@@ -16,9 +16,10 @@ B. Trong App iPhone khung v3, tới giờ nhắc của việc có tiếng khách
   ("Thêm vào Ví Apple"); giữ `onClick={bam}`, `disabled={dang}`, `ndDau('ip.vi.nut')`, điều kiện hiện (khung v2 + `the_vi === true` + `hien.ip.vi`), dòng báo `bao` bên dưới.
 - A2 Tệp huy hiệu ĐÚNG bản gốc: 20127 byte, sha256 aa0e77ffd634c95e916b2f5f3e50e4c0e5e9ff990c28e9eb3879bc78cd2e0276, khung 88,387 × 34,794.
 - A3 Luật Apple: ảnh cao 44 px, rộng tự theo tỉ lệ (≈ 111,8 px); không filter / opacity / bóng / viền / xoay / chuyển động trên ảnh; khoảng trống quanh ≥ 6 px (≥ 0,1 × cao);
-  nút bọc TRONG SUỐT (không nền, không viền, không bóng, không kiểu `checkout-btn`), căn giữa. Đang xử lý (`dang`): ảnh + nút KHÔNG mờ (opacity 1) — báo bằng dòng `bao`.
+  nút bọc TRONG SUỐT (không nền, không viền, không bóng, không kiểu `checkout-btn`), căn giữa. Đang xử lý (`dang`): ảnh + nút KHÔNG mờ (opacity 1) — báo bằng dòng `bao` (câu MỚI `ip.vi.dang` "Đang tải thẻ hội viên…"; Huỷ → xoá câu, im lặng như cũ).
 - A4 Mục /admin `ip.vi.nut` giữ khoá, đổi tên mô tả "Mã thành viên · chữ đọc cho người khiếm thị (huy hiệu Ví Apple)"; mọi thứ mới có khoá + `data-nd`, sửa được ở /admin
-  (không có chữ mới: ảnh là tài sản Apple bắt buộc nguyên bản, KHÔNG phải mục ảnh sửa được); mục tới được ở /admin: Đi tới màn Mã thành viên → Chữ của màn này / Tìm chữ.
+  — khoá mới: `ip.vi.dang` (nhóm "App iPhone", gắn `data-nd` qua `<Chu>`); ảnh là tài sản Apple bắt buộc nguyên bản, KHÔNG phải mục ảnh sửa được;
+  mục tới được ở /admin: Đi tới màn Mã thành viên → Chữ của màn này / Tìm chữ.
 - A5 K9 không quét `public/` (chỉ `src/`, `index.html`, `public/manifest.webmanifest`) → KHÔNG thêm ngoại lệ; K9, K10 xanh. Web ngoài App iPhone không thấy nút (như cũ).
 - A6 Chromium (Capacitor giả khung v2 + `the_vi: true`): ảnh hiện đủ, đúng cỡ, nút trong suốt; bấm → `TQDKhung.themTheVi` một lần; đang chờ → không mờ; xong → câu `ip.vi.xong`;
   khung v1 / web / `the_vi` false → không có nút. Ảnh 375 / 390 / 430 ở `so_anh/`.
