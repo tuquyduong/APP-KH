@@ -4,6 +4,9 @@
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
 ## 12.12.2026
+- **22:53 — ĐỒNG Ý dòng "Quà đã đổi ›" ở Tài khoản (KH-QUA-DA-DOI)**: khách đã đăng nhập LÚC NÀO cũng xem lại được phiếu quà đã đổi (mã phiếu chờ nhận ở quầy, voucher đã đổi),
+  kể cả khi POS tắt hết quà / tắt Đổi quà (lối "Đổi quà ›" ẩn, Kho quà không vào được — dòng 21:46). Dòng ở nhóm "Của tôi", ngay dưới "Điểm, ví và voucher"; chạm → /uudai/qua.
+  Hiện theo công tắc /admin `hien.dq` (+ `hien.tk.quaDaDoi`), KHÔNG theo POS có quà. Quà đã đổi / Phiếu quà không bị đá về khi POS không quà; mở thẳng rồi lùi → Tài khoản.
 - **21:46 — CHỐT lối vào Đổi quà ở Ưu đãi (KH-DQ-LOI): KIỂU A** ("cho nhanh"; thay dòng ~21:40 chọn kiểu B — nút riêng "Đổi điểm lấy quà" — BỎ):
   thanh Điểm ghi "120 điểm" + chữ nhỏ "**Đổi quà ›**" ngay trên thanh (thay dấu ›), KHÔNG có nút riêng; chạm cả thanh → Kho quà.
   Chủ quán hỏi bật / tắt ở POS hay /admin → **POS quyết**: App hiện lối Đổi quà khi POS có ≥ 1 quà đang bật (GET /qua `data[]` không rỗng). Chủ quán muốn POS có công tắc
