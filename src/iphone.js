@@ -79,10 +79,16 @@ function nhacChoMay(n) { // { id, tieu_de, noi_dung, luc | lap, duong_dan, am_th
   return Number.isInteger(gio) && Number.isInteger(phut) ? { ...nhac, schedule: { on: { hour: gio, minute: phut, ...(thu ? { weekday: thu } : {}), ...(giay !== undefined ? { second: giay } : {}) }, repeats: true } } : null;
 }
 let thuTu = 0; // số thứ tự của lần đồng bộ mới nhất
+// KH-IOS-KEU-DOI: nhắc có chuông riêng (`sound`) của lần `schedule` gần nhất THÀNH CÔNG — id → "luc|sound". Lần đồng bộ mới xoá NGAY (trước khi huỷ nhắc cũ); lỗi / chưa có quyền /
+// quá hạn / bị lần mới thay → rỗng. App web chỉ thôi phát tiếng trong trang khi nhắc của chính mốc đó có ở đây (nhacMay.phatTrongTrang); không chắc → phát (thà kêu đôi còn hơn câm).
+let daDatCoTieng = new Map();
+/** Nhắc `id` với `luc` đã được khung NHẬN đặt (lần schedule gần nhất thành công) kèm chuông `amThanh` chưa. Đọc ngay; ngoài khung / khung cũ → false. */
+export const nhacDaDatCoTieng = (id, luc, amThanh) => daDatCoTieng.get(id) === `${luc}|${amThanh}`;
 async function dongBo(ds, tu) {
   // Lần đã quá hẹn giờ (hoặc bị lần mới hơn thay) mà plugin trả lời muộn: bỏ phần còn lại, KHÔNG được đặt lại nhắc sau lần huỷ của đăng xuất (nhắc của người trước)
   const hetHan = () => tu !== thuTu;
-  const moi = (Array.isArray(ds) ? ds : []).map(nhacChoMay).filter(Boolean).slice(0, TOI_DA_NHAC);
+  const cap = (Array.isArray(ds) ? ds : []).map((n) => [n, nhacChoMay(n)]).filter((x) => x[1]).slice(0, TOI_DA_NHAC); // [nhắc của App, thông báo của plugin]
+  const moi = cap.map((x) => x[1]);
   if (hetHan()) return BO_QUA;
   // HUỶ HẾT trước, kiểm quyền sau: huỷ không cần quyền, và lần mới (dù thoát sớm vì chưa có quyền) vẫn dọn nhắc của người trước thay cho lần `[]` đã bị nó thay
   const cho = await goi(() => khung().Plugins.LocalNotifications.getPending());
@@ -96,12 +102,15 @@ async function dongBo(ds, tu) {
   if (q.quyen !== 'cho_phep') return { loi: 'TU_CHOI' }; // KHÔNG xin quyền ở đây — chỉ khi khách bấm "Bật"
   if (hetHan()) return BO_QUA;
   const d = await goi(() => khung().Plugins.LocalNotifications.schedule({ notifications: moi }));
-  return d.loi ? d : { da_dat: moi.length };
+  if (d.loi) return d;
+  if (!hetHan()) daDatCoTieng = new Map(cap.filter(([n, p]) => p.sound && n.luc).map(([n, p]) => [n.id, `${n.luc}|${p.sound}`]));
+  return { da_dat: moi.length };
 }
 let hang = Promise.resolve(); // hai lần đồng bộ chồng nhau (huỷ hết rồi đặt lại) sẽ làm nhắc đã xoá sống lại → xếp hàng nối đuôi
 /** MỘT hàm đồng bộ: huỷ HẾT nhắc của App rồi đặt lại danh sách (≤ 60 nhắc đầu). `[]` = huỷ hết (đăng xuất / khách khác). Mỗi lần có hẹn giờ: một lời gọi plugin treo không chặn các lần sau (đăng xuất vẫn huỷ được). */
 export const dongBoNhacMay = trong((ds) => {
   const tu = ++thuTu;
+  daDatCoTieng = new Map(); // lần mới bắt đầu: chưa chắc nhắc nào còn → App web phát trong trang tới khi lần này đặt xong
   const kq = hang.then(() => chiChoDen(dongBo(ds, tu), HEN_DONG_BO_MS)).catch(() => ({ loi: 'LOI' }));
   hang = kq;
   return kq;

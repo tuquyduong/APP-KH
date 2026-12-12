@@ -47,12 +47,6 @@ const tuMay = () => ({
 export function ghiAmDuocPhep({ iphone, v3, batIp, coMediaRecorder, coMic } = tuMay()) { return (!iphone || (!!v3 && !!batIp)) && !!coMediaRecorder && !!coMic; }
 /** App iPhone: tiếng tự ghi âm làm chuông của thông báo nhắc (hàm 4 kèm am_thanh, lặp `lan` lần) — khung v3 + công tắc hien.ip.ghiAm. Đọc ngay, không hỏi khung. */
 export const tiengLamChuongMay = () => daBietKhungV3() && ndHien('hien.ip.ghiAm');
-/**
- * Tới giờ nhắc khi App ĐANG MỞ: có phát tiếng của việc TRONG TRANG không (KH-IOS-KEU-DOI — chỗ DUY NHẤT quyết định).
- * App iPhone khung v3 đã giao tiếng cho khung làm chuông (nhắc trên máy mang `am_thanh` — cùng điều kiện dungKeHoach.dongBoNhac: tiengLamChuongMay + tiengCoTrenMay)
- * → khung tự hiện banner và kêu tiếng đó cả khi App đang mở → không phát trong trang (khỏi kêu đôi). Còn lại (web, khung v1–v2, công tắc tắt, tiếng không có trên máy) → như cũ.
- */
-export const phatTrongTrang = (tieng) => !(tieng && tiengLamChuongMay() && tiengCoTrenMay(tieng.id));
 /** App iPhone: hỏi khung (một lần) có ghi âm được không; có → nạp tập id tiếng trên máy (tiengCoTrenMay) rồi trả true để màn vẽ lại / nhắc đồng bộ lại. Ngoài khung / khung cũ → false. */
 export const hoiGhiAmMay = () => khungV3().then((co) => (co ? dsTieng().then(() => true) : false));
 

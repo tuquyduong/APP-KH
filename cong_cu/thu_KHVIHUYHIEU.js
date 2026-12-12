@@ -74,6 +74,7 @@ function khoiCss(css, chon) {
     const pad = Number((/padding:\s*(\d+)px\s*[;}]?/.exec(than) || [])[1]);
     k('A3 khoảng trống quanh huy hiệu ≥ 6px (≥ 0,1 × cao 44px)', pad >= 6, String(pad));
   }
+  k('A3 (soát v1) chạm không phủ lớp xám lên huy hiệu: -webkit-tap-highlight-color:transparent trên nút', /-webkit-tap-highlight-color:\s*transparent/.test(than), than);
   k('A3 ảnh cao 44px, rộng auto (giữ tỉ lệ), không kéo méo', anh.length === 1 && /height:\s*44px/.test(anh[0].than) && /width:\s*auto/.test(anh[0].than) && !/object-fit:\s*(fill|cover)/.test(anh[0].than), J(anh));
   k('A3 đang xử lý (disabled) KHÔNG mờ: .qr-vi .qr-vi-nut:disabled{ opacity:1 } (đè button:disabled{opacity:.45} chung)', tat.some((x) => /^\.qr-vi \.qr-vi-nut:disabled$/.test(x.chon) && /opacity:\s*1\b/.test(x.than)), J(tat));
   {
@@ -181,7 +182,7 @@ async function trinhDuyet(pw, tho) {
     if (!n || !a) return null;
     const cn = getComputedStyle(n), ca = getComputedStyle(a), rn = n.getBoundingClientRect(), ra = a.getBoundingClientRect(), rk = document.querySelector('.qr-vi').getBoundingClientRect();
     return {
-      nen: cn.backgroundColor, anhNen: cn.backgroundImage, vien: [cn.borderTopWidth, cn.borderRightWidth, cn.borderBottomWidth, cn.borderLeftWidth], bong: cn.boxShadow, mo: cn.opacity, locN: cn.filter,
+      cham: cn.webkitTapHighlightColor, nen: cn.backgroundColor, anhNen: cn.backgroundImage, vien: [cn.borderTopWidth, cn.borderRightWidth, cn.borderBottomWidth, cn.borderLeftWidth], bong: cn.boxShadow, mo: cn.opacity, locN: cn.filter,
       anhMo: ca.opacity, loc: ca.filter, xoay: ca.transform, dong: ca.animationName, anhBong: ca.boxShadow, anhVien: ca.borderTopWidth,
       cao: ra.height, rong: ra.width, xong: a.complete && a.naturalWidth > 0, src: a.getAttribute('src'), alt: a.getAttribute('alt'), aria: n.getAttribute('aria-label'), dataNd: n.getAttribute('data-nd'),
       chu: n.innerText.trim(), dem: [ra.left - rn.left, rn.right - ra.right, ra.top - rn.top, rn.bottom - ra.bottom], giua: Math.abs((ra.left + ra.right) / 2 - (rk.left + rk.right) / 2),
@@ -198,8 +199,8 @@ async function trinhDuyet(pw, tho) {
       k(`B1 ${rong}px khung v2 + the_vi: nút Ví là ẢNH huy hiệu ${DUONG_HUY_HIEU} (tải được), alt + aria-label "${CHU_ALT}", data-nd ip.vi.nut, không chữ trần`,
         !!d && d.xong && d.src === DUONG_HUY_HIEU && d.alt === CHU_ALT && d.aria === CHU_ALT && d.dataNd === 'ip.vi.nut' && d.chu === '', J(d));
       k(`B2 ${rong}px huy hiệu cao 44px, rộng đúng tỉ lệ Apple (≈ ${(44 * TI_LE).toFixed(1)}px), không méo`, !!d && Math.abs(d.cao - 44) < 0.6 && Math.abs(d.rong - 44 * TI_LE) < 1, d && `${d.rong} × ${d.cao}`);
-      k(`B3 ${rong}px nút bọc trong suốt (nền rgba(0,0,0,0), không ảnh nền, viền 0, không bóng), huy hiệu không filter / opacity / xoay / chuyển động / bóng / viền`,
-        !!d && d.nen === 'rgba(0, 0, 0, 0)' && d.anhNen === 'none' && d.vien.every((x) => x === '0px') && d.bong === 'none' && d.mo === '1' && d.locN === 'none'
+      k(`B3 ${rong}px nút bọc trong suốt (nền rgba(0,0,0,0), không ảnh nền, viền 0, không bóng, không lớp xám khi chạm), huy hiệu không filter / opacity / xoay / chuyển động / bóng / viền`,
+        !!d && d.nen === 'rgba(0, 0, 0, 0)' && d.anhNen === 'none' && d.vien.every((x) => x === '0px') && d.bong === 'none' && d.mo === '1' && d.locN === 'none' && d.cham === 'rgba(0, 0, 0, 0)'
         && d.anhMo === '1' && d.loc === 'none' && d.xoay === 'none' && d.dong === 'none' && d.anhBong === 'none' && d.anhVien === '0px', J(d));
       k(`B4 ${rong}px khoảng trống quanh huy hiệu ≥ 6px mỗi phía; căn giữa; không tràn ngang`, !!d && d.dem.every((x) => x >= 6 - 0.01) && d.giua < 1 && d.phai <= d.man + 1 && d.sw <= d.man + 1, J(d && { dem: d.dem, giua: d.giua, sw: d.sw }));
       await t.locator('.qr-vi').scrollIntoViewIfNeeded();

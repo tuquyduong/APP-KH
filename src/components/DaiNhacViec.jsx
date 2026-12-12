@@ -5,7 +5,8 @@ import { taoDuongDan } from '../duongDan.js';
 import { mocNhacTrong, phutTuGio, chuoiJd, dmNgan } from '../kehoachLap.js';
 import { bangCoNhac, homNayTuGio } from '../kehoach.js';
 import { Ico } from './BieuTuong.jsx';
-import { chonTiengPhat, docTieng, dsTieng, phatTieng, phatTrongTrang } from '../tiengNhac.js';
+import { chonTiengPhat, docTieng, dsTieng, phatTieng } from '../tiengNhac.js';
+import { phatTrongTrang } from '../nhacMay.js';
 import { nd, ndPhan, ndDau } from '../noiDung/nd.js';
 import '../giaoDien/bao_don.css';
 
@@ -20,13 +21,14 @@ export default function DaiNhacViec({ san, moNgay }) {
   const tiengPhat = useRef(null), luot = useRef(0);
   // Tiếng nhắc tự ghi âm (KH-NHAC-2): dải đóng (Tắt / Xem) hoặc gỡ (đăng xuất, hết phiên) → dừng NGAY và huỷ các lần lặp còn lại
   const dungTieng = () => { luot.current++; if (tiengPhat.current) { tiengPhat.current.tat(); tiengPhat.current = null; } };
-  const phatTiengViec = async (tieng) => {
+  const phatTiengViec = async (moc) => { // moc = mốc nhắc { v, j, moc } của việc có tiếng
+    const tieng = moc.v.tieng;
     dungTieng();
     const lanNay = luot.current;
     const co = chonTiengPhat(tieng, (await dsTieng()).map((t) => t.id));
     if (lanNay !== luot.current) return; // đã Tắt / có mốc mới trong lúc đọc kho
     if (!co.phat) { if (co.thieu) datDai((d) => d && { ...d, thieu: co.thieu }); return; } // thiếu tệp (máy mới / đã xoá) → vẫn nhắc bằng Chuông của App + báo
-    if (!phatTrongTrang(tieng)) return; // App iPhone khung v3: khung đã kêu tiếng này (nhắc mang am_thanh) — dải vẫn hiện, không phát đôi (KH-IOS-KEU-DOI)
+    if (!phatTrongTrang(moc)) return; // App iPhone khung v3: khung đã nhận đặt mọi lần kêu của mốc này bằng tiếng đó — dải vẫn hiện, không phát đôi (KH-IOS-KEU-DOI)
     const t = await docTieng(tieng.id);
     if (lanNay === luot.current && t && t.blob) tiengPhat.current = phatTieng(t.blob, tieng.lan);
   };
@@ -41,7 +43,7 @@ export default function DaiNhacViec({ san, moNgay }) {
         const x = moi[moi.length - 1];
         datDai({ di: moi.length > 1 ? null : tienIchCuaNhac(x.v), ngay: chuoiJd(x.j), chu: moi.length > 1 ? nd('dnv.nhieu', { so: moi.length, tieu: x.v.tieu }) : `${x.v.tieu} (${x.v.gio || dmNgan(x.j)})` });
         const coTieng = moi.filter((m) => m.v.tieng).pop();
-        if (coTieng) phatTiengViec(coTieng.v.tieng); else dungTieng();
+        if (coTieng) phatTiengViec(coTieng); else dungTieng();
         if (navigator.vibrate) { try { navigator.vibrate([200, 100, 200]); } catch { /* máy không cho rung */ } }
       }
     };

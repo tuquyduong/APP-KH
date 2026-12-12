@@ -6,7 +6,7 @@ import { mocNhacTrong, phutTuGio, phutGio, chuoiJd, dmNgan } from './kehoachLap.
 import { taoDuongDan } from './duongDan.js';
 import { nd } from './noiDung/nd.js';
 import { lichLap } from './tiengNhac.js';
-import { tenAmThanh } from './iphone.js';
+import { tenAmThanh, nhacDaDatCoTieng } from './iphone.js';
 
 export const TOI_DA_NHAC_MAY = 60; // iOS giữ tối đa 64 nhắc chờ; lần mở App sau đồng bộ lại (đặt tiếp)
 const KHUNG_NGAY = 1100; // như bangCoNhac: dựng mốc cho ngần này ngày tới
@@ -18,6 +18,23 @@ function idTuKhoa(khoa) {
   let h = 2166136261;
   for (let i = 0; i < khoa.length; i++) { h ^= khoa.charCodeAt(i); h = Math.imul(h, 16777619); }
   return ((h >>> 0) % MA_TRON) + 1;
+}
+
+/** Một lần kêu của mốc nhắc (lần `i`, `giay` giây sau mốc): khoá gốc của id (trước khi tránh trùng) + `luc` ("…THH:mm", từ lần 2 thêm ":ss"). Một chỗ cho dsNhacMay và phatTrongTrang. */
+function lanNhac(v, j, moc, giay, i) {
+  const phut = moc + Math.floor(giay / 60), ngay = Math.floor(phut / 1440);
+  return { khoa: i ? `${v.id}|${j}|${i}` : `${v.id}|${j}`, luc: `${chuoiJd(ngay)}T${phutGio(phut - ngay * 1440)}${i ? `:${hai(giay % 60)}` : ''}` };
+}
+
+/**
+ * Tới giờ nhắc khi App ĐANG MỞ (DaiNhacViec): có phát tiếng của việc TRONG TRANG không (KH-IOS-KEU-DOI — chỗ DUY NHẤT quyết định). `x` = mốc nhắc { v, j, moc } của mocNhacTrong.
+ * Chỉ "không phát" khi MỌI lần kêu của chính mốc này (đúng id, đúng `luc`, đúng chuông của tiếng) đã được khung nhận đặt ở lần đồng bộ gần nhất thành công (iphone.js) — khung sẽ hiện
+ * banner + kêu tiếng đó cả khi App đang mở. Không chắc (chưa có quyền, đồng bộ hỏng / đang chạy, ngoài 60 nhắc, khung cũ, web, công tắc tắt) → PHÁT (thà kêu đôi còn hơn câm).
+ */
+export function phatTrongTrang(x) {
+  const t = x && x.v && x.v.tieng;
+  if (!t || typeof t.id !== 'string') return true;
+  return !lichLap(t.lan).every((giay, i) => { const l = lanNhac(x.v, x.j, x.moc, giay, i); return nhacDaDatCoTieng(idTuKhoa(l.khoa), l.luc, tenAmThanh(t.id)); });
 }
 
 /**
@@ -43,10 +60,10 @@ export function dsNhacMay(keHoach, bayGio, xung, { coTieng = null } = {}) {
     const coT = typeof coTieng === 'function' && !!v.tieng && coTieng(v.tieng.id) === true;
     const lich = coT ? lichLap(v.tieng.lan) : [0];
     lich.forEach((giay, i) => {
-      const phut = moc + Math.floor(giay / 60), ngay = Math.floor(phut / 1440);
+      const l = lanNhac(v, j, moc, giay, i);
       ra.push({
-        id: idMoi(i ? `${v.id}|${j}|${i}` : `${v.id}|${j}`), tieu_de: tieuDe, noi_dung: noiDung,
-        luc: `${chuoiJd(ngay)}T${phutGio(phut - ngay * 1440)}${i ? `:${hai(giay % 60)}` : ''}`,
+        id: idMoi(l.khoa), tieu_de: tieuDe, noi_dung: noiDung,
+        luc: l.luc,
         duong_dan: duong,
         ...(coT ? { am_thanh: tenAmThanh(v.tieng.id) } : {}),
         thuTu: moc * 60 + giay,

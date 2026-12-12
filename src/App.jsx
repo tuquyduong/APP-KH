@@ -341,8 +341,10 @@ export default function App() {
   // Quay lại App: khung báo bằng appStateChange — phát lại ĐÚNG sự kiện visibilitychange mà mọi chỗ làm mới đang nghe (heThong, duLieuKhach, kho nội dung…); đã có visibilitychange thật
   // trong ±1 giây thì không phát thêm. Đồng bộ nhắc việc lại. Đăng xuất / hết phiên → huỷ hết nhắc; vừa biết khách (kể cả khách KHÁC — luuMay vừa dọn) → đặt theo bản Kế hoạch của khách đó.
   // Khung v3 (KH-IOS-GHIAM): vừa biết khung ghi âm được + đã nạp tập id tiếng trên máy → đồng bộ lại để nhắc có tiếng dùng đúng tiếng (hỏi một lần; ngoài khung / khung cũ: không vẽ lại)
-  const [khung3, datKhung3] = useState(false);
-  useEffect(() => { let con = true; hoiGhiAmMay().then((x) => { if (con && x) datKhung3(true); }); return () => { con = false; }; }, []);
+  // KH-IOS-KEU-DOI: công tắc /admin hien.ip.ghiAm đổi giữa phiên (bản nội dung mới — App vẽ lại theo banNoiDung) cũng đổi khung3 → đồng bộ lại nhắc ngay (cùng một hiệu ứng)
+  const [biet3, datBiet3] = useState(false);
+  useEffect(() => { let con = true; hoiGhiAmMay().then((x) => { if (con && x) datBiet3(true); }); return () => { con = false; }; }, []);
+  const khung3 = biet3 && ndHien('hien.ip.ghiAm');
   useEffect(() => { if (!dangNhap) dongBoNhacMay([]); else if (daBiet) dongBoNhac(); }, [dangNhap, daBiet, khung3]);
   useEffect(() => {
     if (!trongAppIphone()) return undefined; // ngoài khung: không thêm bộ nghe nào

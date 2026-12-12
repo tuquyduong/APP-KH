@@ -93,7 +93,7 @@ button:disabled{ opacity:.45; cursor:default; }
 .qr-vi{ width:min(78vw, 320px); margin:14px auto 0; } /* KH-TB-IOS: nút Thêm vào Ví Apple (chỉ App iPhone bản 9) */
 /* KH-VI-HUY-HIEU (luật huy hiệu Apple Wallet): nút bọc TRONG SUỐT — không nền / viền / bóng; huy hiệu gốc chỉ đổi cỡ giữ tỉ lệ (cao 44px), khoảng trống quanh 8px (≥ 0,1 × cao);
    đang xử lý KHÔNG làm mờ (đè button:disabled chung) — báo bằng dòng chữ bên dưới. */
-.qr-vi .qr-vi-nut{ display:flex; justify-content:center; margin:0 auto; padding:8px; background:none; border:0; box-shadow:none; }
+.qr-vi .qr-vi-nut{ display:flex; justify-content:center; margin:0 auto; padding:8px; background:none; border:0; box-shadow:none; -webkit-tap-highlight-color:transparent; }
 .qr-vi .qr-vi-nut:disabled{ opacity:1; }
 .qr-vi .qr-vi-nut img{ display:block; height:44px; width:auto; max-width:none; }
 
