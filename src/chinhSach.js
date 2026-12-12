@@ -3,12 +3,12 @@
 // Tệp chữ nạp bằng `import.meta.glob` (Vite) bọc try/catch: bản dựng thử bằng esbuild / Node không có glob → bảng rỗng, KHÔNG làm vỡ các bài thử dựng App.
 
 /** Số phiên bản chính sách App đang dùng — CHỈ trong mã, không hiện trên trang. Đổi chính sách = tệp `v<N+1>` + tăng số này (việc sau). */
-export const PHIEN_BAN_CHINH_SACH = 1;
+export const PHIEN_BAN_CHINH_SACH = 2;
 /**
  * Công tắc Điều kiện giao dịch chung (KH-DKGD). TẮT: trang /dieu-kien-giao-dich vẫn mở được bằng đường dẫn (chủ quán xem trước), nhưng 5 dòng của nó ở chân trang
  * và trang "Về Tứ Quý Đường & chính sách" ẨN. Chủ quán chốt bật CÙNG Chính sách bản 3 ở lần gộp cuối (QĐ 10.12 19:25): đổi thành true cùng lúc PHIEN_BAN_CHINH_SACH = 2.
  */
-export const BAT_DIEU_KIEN = false;
+export const BAT_DIEU_KIEN = true;
 /** Số phiên bản Điều kiện giao dịch chung App đang dùng — tệp `noiDung/coDinh/dieu_kien_v<N>.md` (bản CHỐT POS, chủ quán duyệt 11.12 12:55). */
 export const PHIEN_BAN_DIEU_KIEN = 1;
 
