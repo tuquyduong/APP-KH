@@ -11,6 +11,12 @@
   "Về Tứ Quý Đường & chính sách"), không trùng. Chữ có khoá /admin (tk.ho.* / tk.cs.*), tới được ở Chữ của màn này.
 - Ảnh: 360 / 390 / 430 (cuối Trang chủ + Tài khoản), 1024 / 1280 (chân trang B3). Trang Về Tứ Quý Đường không đổi.
 
+## Thêm 09:20 (chủ quán, điều phối chuyển)
+- Khách CHƯA đăng nhập bấm tab Tài khoản: không bắt đăng nhập ngay — màn Tài khoản rút gọn: thẻ mời "Đăng nhập / Đăng ký" (mở /dangnhap, xong về /taikhoan) + đúng 2 nhóm
+  Hỗ trợ · Chính sách. Không gì của riêng khách. Trang con /taikhoan/* cần đăng nhập giữ canDN (/taikhoan/hotro vốn mở). Back / Tiến đúng; đăng nhập xong về đúng; đăng xuất
+  xong ở lại màn rút gọn. Chữ mới có khoá /admin + data-nd. Không đụng phần đầu Tài khoản của khách đã đăng nhập (máy khác — KH-UUDAI-GON).
+- Ảnh Tài khoản khi chưa đăng nhập: 390, 820.
+
 ## Mục tiêu
 Chân trang web ở cuối Trang chủ (KH-PHAP-LY-1, KH-CHAN-TRANG-2) gọn như mẫu B chủ quán chọn: hàng trên một dòng (logo 30 px, TỨ QUÝ ĐƯỜNG + khẩu hiệu, nút nhỏ);
 khối Hộ kinh doanh ghi theo Giấy chứng nhận (Địa chỉ · Đăng ký kinh doanh số … cấp ngày … tại … · Chủ hộ), không tiêu đề; Liên hệ · Chính sách · Hỗ trợ khách hàng
@@ -35,6 +41,10 @@ Mọi cỡ < 1024 px. ≥ 1024 px giữ 4 cột, khối Hộ kinh doanh dùng c�
 - src/noiDung/manNhom.js
 - src/noiDung/nd/taiKhoan.js
 - src/pages/TaiKhoan.jsx
+- src/pages/TaiKhoanVangLai.jsx
+- src/components/NhomHoTroChinhSach.jsx
+- src/duongDan.js
+- cong_cu/thu_KH*.js
 - src/App.jsx
 - src/giaoDien/tai_khoan.css
 - cong_cu/thu_KHHD43.js
