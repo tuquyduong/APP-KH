@@ -13,9 +13,14 @@
   ở 360 / 390 / 430 / 820 / 1280; món to 1,24 × cao (820: 1,46 — cỡ theo bề ngang cụm); tương phản nền thật nhỏ nhất: "10:00 – 12:00" 6,34–7,17 · "giảm 30%" 6,76–7,13 · chữ nút 8,71 (≥ 4,5);
   Chế độ sửa: bút ✎ `ud.gv.anh` trên khối, chạm → bảng sửa ảnh.
 - So ảnh demo ↔ App: so_anh/cap_{uudai,taikhoan}_{390,360,430}.png + doi_chieu_demo.md (khác demo theo quyết định chủ quán 12.12).
-- Cổng: (ghi ở dưới sau khi chạy).
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . c6051be HEAD viec/KH-UUDAI-GON` (bản clone /tmp/cong_ud, `npm ci` trong clone, HEAD ae46ac3): ✓ CỔNG CHẠY ĐẠT — 14 bài đỏ hợp lệ trên gốc
+  (SỐ CA khớp), 9 bài "cũ sửa" miễn A11. Cảnh báo A16 thu_KHADMIN1 (gốc 90 ca ≠ 91 ở head): trên gốc chưa có mục danh sách ảnh nên B3 đi nhánh "không có mục" (1 ca đỏ) thay cho 2 ca
+  ghép gốc kho — không phải bằng chứng sai.
+- `node tu_chay/cong.js tinh . c6051be HEAD viec/KH-UUDAI-GON`: chạy lại sau dòng HEAD ĐÃ KIỂM (kết quả trong báo cáo gửi chat App KH).
 
 ## Thử tay (chủ quán, điện thoại)
 1. Mở tab Ưu đãi lúc có Giờ vàng: khối hồng có cụm ảnh trà / tàu hũ tràn từ giữa sang mép phải, chữ "10:00 – 12:00" và nút vẫn rõ; chạm khối → món Giờ vàng.
 2. /admin › Chế độ sửa › Ưu đãi: chạm bút ✎ ở góc phải khối Giờ vàng → tải 1–3 ảnh → Lưu → Cập nhật toàn bộ: khối hiện đúng ảnh đã tải theo thứ tự.
 3. Tab Giờ vàng trước giờ: món mờ "Mở lúc HH:MM", chạm không mở.
+
+HEAD ĐÃ KIỂM: ae46ac3
