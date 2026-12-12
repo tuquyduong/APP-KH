@@ -23,6 +23,7 @@
 - Lỗi 2 src/noiDung/manNhom.js: "Chữ của màn này" thiếu nhóm — uudai thêm "Hạng thành viên" (BangLoaiThe tier.cmp.*), taikhoan thêm "Trang chủ" (thẻ hạng chưa có thẻ dùng home.logo / home.the.*). Ca E2 mở rộng.
 - Sửa luôn: src/components/TheHangLon.jsx nút "Xem đặc quyền" tìm hạng trong mọi hạng POS (dsHang). Ca G2.
 - Bài thử mới chạy trên 09a3fc5: 34 đạt · 4 hỏng (D5, E2, G1, G2 đỏ); trên nhánh 38/0; Chromium KHUUDAIGON 168/0, KHADMIN2 75/0, --day-du 156/0.
+- Cổng sau sửa: `cong.js chay . c6051be 632f46c` (clone /tmp/cong_ud3, npm ci thật): ✓ CỔNG CHẠY ĐẠT. Chromium KHTONG1 58/0 (lần đầu 54/1 L2 hết 15s khi máy tải 26 — chạy lại lúc rảnh xanh). Soát vòng 2: code đúng; chỉ đỏ A7 (phiếu sửa ở commit thường) — đã viết lại commit, ghi sang đây.
 - Phát hiện (không chặn khai trương): chớp thẻ chung khi /toi chưa về; nhãn tk.vi / tk.diem / tk.voucher không có bút riêng (vẫn sửa qua danh sách chữ); tab Giờ vàng khi đang chạy mà không ghép được món ghi "chưa có Giờ vàng"; chú thích cũ ở OGioVang.jsx / đầu UuDai.jsx; lớp phủ video MonO ở Ưu đãi dùng nhóm "Trang món" chưa có trong danh sách nhóm của uudai / menu / trangchu (vẫn tới được qua Tìm chữ).
 
 ## Thử tay (chủ quán, điện thoại)
@@ -30,4 +31,4 @@
 2. /admin › Chế độ sửa › Ưu đãi: chạm bút ✎ ở góc phải khối Giờ vàng → tải 1–3 ảnh → Lưu → Cập nhật toàn bộ: khối hiện đúng ảnh đã tải theo thứ tự.
 3. Tab Giờ vàng trước giờ: món mờ "Mở lúc HH:MM", chạm không mở.
 
-HEAD ĐÃ KIỂM: ae46ac3
+HEAD ĐÃ KIỂM: 632f46c
