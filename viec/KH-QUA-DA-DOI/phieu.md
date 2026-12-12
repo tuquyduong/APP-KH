@@ -40,8 +40,10 @@ khách quay lại App (visibilitychange) nếu bản đã cũ ≥ 5 phút.
 - cong_cu/thu_KHDQLOI.js
 - cong_cu/no_chu_cung.txt
 
-## Bài thử cũ sửa
-- cong_cu/thu_KHDQLOI.js — C1 (đọc nguồn): `dungCoQuaDoi` nay thêm bộ nghe visibilitychange (làm mới kho quà ≥ 5 phút) nên mẫu câu cũ đổi; D9 (Chromium): 403 `DOI_QUA_TAT` nay đóng hộp và báo bằng dải báo của App rồi về Ưu đãi (trước: báo trong hộp).
+## Bài cũ đổi theo luật mới
+KHÔNG miễn — bản sửa đỏ trên gốc (C1 đọc nguồn), là bài đỏ hợp lệ, có SỐ CA trong bang_chung_do.txt:
+cong_cu/thu_KHDQLOI.js — C1: `dungCoQuaDoi` nay thêm bộ nghe visibilitychange (làm mới kho quà ≥ 5 phút) nên mẫu câu cũ đổi; D9 (Chromium): 403 `DOI_QUA_TAT`
+nay đóng hộp, báo bằng dải báo của App và lấy lại kho quà (trước: báo trong hộp).
 
 ## Ngân sách
 ~25 dòng src + ~250 dòng thử.
