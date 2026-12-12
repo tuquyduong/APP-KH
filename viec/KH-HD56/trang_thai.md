@@ -15,7 +15,7 @@
 - Trình duyệt ở máy (head rebase 8e9b16f): thu_KHHD56 35 đạt · 0 hỏng (390/360/430, hạng Vàng, Giờ vàng, Đặt lại); thu_KHDOTCO 138 · 0; thu_KHMUA1 130 · 0; thu_KHUUDAIGON 168 · 0.
 - npm test đủ trình duyệt (trước rebase, trên c6051be + vá): máy bận (nhiều phiên Chromium) → vài bài timeout; chạy lại từng bài: xanh hết TRỪ 4 bài cũng đỏ y hệt trên GỐC c6051be
   (không do việc này): thu_KHDOI2 (ca hai tab, 1 hỏng), thu_KHTHANHDUOI1 (A3 1280px đệm đáy, 1 hỏng), thu_KHUI3d (B4 cửa gọi, 6 hỏng), thu_KHIOSWEB5 (gốc 7 hỏng).
-  thu_KHTONG1 1 ca "L2 đăng ký" timeout 15 s ở nhánh (gốc xanh) — luồng đăng ký, không chạm code việc này; nên chạy lại khi máy rảnh.
+  thu_KHTONG1 1 ca "L2 đăng ký" timeout 15 s lúc máy bận — chạy lại trên head rebase 8e9b16f: 58 đạt · 0 hỏng.
 - Cổng: bản clone mới /tmp/cong_hd56 + npm ci thật, `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 8e9b16f 72b98bc viec/KH-HD56` → ✓ CỔNG CHẠY ĐẠT
   (gồm npm test + kiem_tra_truoc_khi_giao.js --day-du).
 
