@@ -89,4 +89,8 @@ VS-GV-BO-HANG-TRANG-MON, VS-GV-NHAN-ANH, VS-GV-NHAN-ANH-MAT, VS-GV-GIO-D5, VS-CH
 2. Trang chủ → tab "Ưu đãi nhiều nhất": chỉ món đang có đợt / Giờ vàng, % lớn trước (đăng nhập hạng khác thì thứ tự theo % của hạng mình).
 3. Giỏ có dòng Lớn, ở POS ẩn cỡ Lớn → mở Giỏ: dòng Lớn mờ "Quán không còn bán cỡ này" + "Chọn lại cỡ" (mở Trang món, dòng cũ vẫn trong giỏ), nút Tiếp tục mờ tới khi xoá dòng đó.
 ## Cổng (soát vòng 2, gốc 2b21d87)
-(ghi sau khi chạy)
+- `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du`: 149 đạt · 0 hỏng.
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 2b21d87 HEAD viec/KH-DOT-CO` (HEAD 0197d03, node_modules thật): ✓ CỔNG CHẠY ĐẠT — 4 bài đỏ hợp lệ trên gốc, không xin miễn;
+  hai cảnh báo A16 (thu_KHMENUHL2, thu_KHTN3 dừng sớm trên gốc vì hàm cũ ném lỗi — đúng dự kiến).
+- `node tu_chay/cong.js tinh . 2b21d87 HEAD viec/KH-DOT-CO`: chạy sau khi ghi dòng dưới.
+HEAD ĐÃ KIỂM: 0197d03
