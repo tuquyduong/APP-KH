@@ -36,4 +36,5 @@
 2. Điện thoại, đã đăng nhập: Tài khoản → kéo xuống → nhóm HỖ TRỢ (Về Tứ Quý Đường · Hỗ trợ khách hàng · Liên hệ <số>) và CHÍNH SÁCH; chạm từng dòng mở đúng trang.
 3. Máy tính (≥ 1024 px): cuối Trang chủ → chân trang mận kiểu mẫu B; chạm "Liên hệ" → mở xuống nguyên chiều ngang; chạm "Chính sách" → Liên hệ tự đóng.
 4. Chưa đăng nhập: bấm tab Tài khoản → thẻ "Đăng nhập / Đăng ký" + nhóm Hỗ trợ · Chính sách; đăng nhập xong về Tài khoản; bấm Đăng xuất → ở lại màn rút gọn.
+- Cổng (head fe3d5dc, gốc main 5f20c57): `KHONG_TRINH_DUYET=1 node tu_chay/cong.js tinh` ✓ CỔNG TĨNH ĐẠT · `… chay` ✓ CỔNG CHẠY ĐẠT.
 HEAD ĐÃ KIỂM: 06affac
