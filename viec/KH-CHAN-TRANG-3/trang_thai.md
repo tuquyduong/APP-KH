@@ -31,10 +31,19 @@
   ca đi qua Tài khoản / Đăng xuất). Phần thuần của mọi bài xanh. Chat App KH nên chạy các bài này trước khi gộp.
 - So ảnh với mẫu chủ quán (cùng cỡ, cùng dữ liệu): lệch 0,04–0,07 % điểm (khử răng cưa chữ) — `doi_chieu_demo.md`.
 
+## Soát vòng 1 (chat soát độc lập) + rebase lên main fdbc97f
+- Soát: code đúng, không lộ dữ liệu; KHÔNG ĐẠT vì 3 bài Chromium cũ đỏ do việc này → sửa: thu_KHPHIENTAB (C1 / C1b / C6a chờ /taikhoan màn rút gọn, vẫn kiểm "không còn Linh,
+  không gọi POS bằng token Linh"; C2 bấm thẻ mời), thu_KHGT1 (dang-xuat-roi-dang-ky-390 bấm thẻ mời), thu_KHTHONGBAO (B9 [390] / [1440] bấm thẻ mời). Ghi 3 bài ở phiếu
+  "## Bài thử cũ sửa" (phần thuần không đổi — bản fdbc97f chạy trên code nhánh xanh: 21/0 · 20/0 · 47/0).
+- Mức thấp: khoá thẻ mời Tài khoản đổi `tk.moi.*` → `tk.vl.t`, `tk.vl.p`, `tk.vl.nut`, `tk.vl.anh` (khỏi lẫn `tk.moi` = Mời bạn bè ở "Tìm chữ"; chưa phát hành); sửa chú thích cũ
+  App.jsx (Đăng xuất / 401, dòng nạp ChanTrang), PhapLy.jsx dòng 2, nd/phapLy.js dòng 1 + tên mục `pl.hkd.t`; phiếu: Mục tiêu / nghiệm thu E khớp 08:41.
+- Rebase lên main `fdbc97f` (origin = /home/claude/app-kh): không xung đột (QUYET_DINH_APPKH.md tự gộp — mục 12.12 trên cùng, mục 11.12 giữ đủ dòng của main kể cả 22:10).
+- Sau rebase: `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du` 153 đạt · 0 hỏng. Chromium từng bài: thu_KHPHIENTAB 55/0 · thu_KHGT1 120/0 ·
+  thu_KHTHONGBAO 85/0 · thu_KHCHANTRANG3 123/0 · thu_KHMK1 210/0.
+
 ## Thử tay (điện thoại + máy tính, tuquyduong.com)
 1. Điện thoại: mở Trang chủ, kéo xuống cuối → chỉ một dòng "© 2026 Hộ kinh doanh … · Thông tin quán ›"; chạm "Thông tin quán ›" → trang Về Tứ Quý Đường có đủ số ĐKKD, chủ hộ.
 2. Điện thoại, đã đăng nhập: Tài khoản → kéo xuống → nhóm HỖ TRỢ (Về Tứ Quý Đường · Hỗ trợ khách hàng · Liên hệ <số>) và CHÍNH SÁCH; chạm từng dòng mở đúng trang.
 3. Máy tính (≥ 1024 px): cuối Trang chủ → chân trang mận kiểu mẫu B; chạm "Liên hệ" → mở xuống nguyên chiều ngang; chạm "Chính sách" → Liên hệ tự đóng.
 4. Chưa đăng nhập: bấm tab Tài khoản → thẻ "Đăng nhập / Đăng ký" + nhóm Hỗ trợ · Chính sách; đăng nhập xong về Tài khoản; bấm Đăng xuất → ở lại màn rút gọn.
-- Cổng (head fe3d5dc, gốc main 5f20c57): `KHONG_TRINH_DUYET=1 node tu_chay/cong.js tinh` ✓ CỔNG TĨNH ĐẠT · `… chay` ✓ CỔNG CHẠY ĐẠT.
-HEAD ĐÃ KIỂM: 06affac
+HEAD ĐÃ KIỂM: c601fa7
