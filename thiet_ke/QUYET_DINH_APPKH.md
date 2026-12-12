@@ -4,16 +4,95 @@
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
 ## 12.12.2026
+- **14:51 — Góp ý lớp ảnh khối Giờ vàng (KH-UUDAI-GON; mới nhất — thắng phần ảnh của dòng 14:33 / 14:11 / 12:39; mọi phần khác chủ quán đã duyệt, gộp sau khi kiểm):**
+  1. Ảnh đang "cụt" ở góc phải → lớp ảnh TRÀN từ khoảng GIỮA khối (≈ 40–45% bề ngang từ trái, dưới chữ khung giờ) sang hết mép phải, cao hết khối, được tràn ra mép trên / dưới
+     (khối giữ bo góc). Cụm 3 món LỚN hơn hẳn (món to ≈ 1,1–1,3 × cao khối, bị khối cắt bớt mép như ảnh tràn viền), chồng lệch, mép tròn tan mềm, không thấy cạnh vuông. Chữ + nút
+     luôn rõ: mặt nạ ngang hiện từ ~35%, đậm dần tới ~60%; tương phản chữ khung giờ, mức giảm, nút ≥ 4,5:1 trên nền thật; mờ ~0,6–0,7, nhoè ≤ 1 px; chỉ màu demo; không nhận chạm;
+     đẹp ở 360 / 390 / 430 / 820 / 1280.
+  2. CHỈ ảnh món TRÀ, TOPPING, TÀU PHỚ (tàu hũ): mặc định tự lấy từ /menu theo nhóm — mã nhóm `tea`, `topping`, và nhóm có tên chứa "tàu hũ" / "tàu phớ" (không dấu, không
+     phân biệt hoa thường); ưu tiên món Giờ vàng trong các nhóm đó; chỉ món có ảnh thật. KHÔNG lấy bánh mỳ, canh hầm, nước ép, cà phê, ăn vặt…
+  3. Gắn /admin để sau thay: "Khối Giờ vàng · ảnh minh hoạ 1/2/3 (để trống = tự lấy món trà, topping, tàu phớ)" (`ud.gv.anh`, tải ảnh lên qua kho nội dung) + công tắc ẩn / hiện
+     lớp ảnh (`hien.ud.gv.anh`); có ảnh /admin thì dùng đúng ảnh đó theo thứ tự (thắng ảnh tự lấy); bút ✎ trên khối mở được.
+- **14:33 — Góp ý ảnh bản 6 (KH-UUDAI-GON; thêm vào 14:11, mới nhất ở chỗ khác nhau):** ảnh món mờ trong khối Giờ vàng lộ KHUNG VUÔNG → TÁCH từng món, xếp lệch như đặt trên bàn, không
+  thấy mép vuông: mỗi món một ảnh thật của /menu, khung TRÒN, mép tan mềm bằng mặt nạ toả tròn (CSS thuần, không thư viện, không xử lý ảnh trên máy chủ); 2–3 món cỡ khác nhau theo
+  bề cao khối, món to sau / nhỏ trước, xoay nhẹ ±6°, một món tràn nhẹ mép phải (khối giữ bo góc); mờ ~0,5–0,6, nhoè ≤ 1,5 px (vẫn nhận ra món); trái mờ dần để chữ / nút luôn rõ;
+  không bóng màu ngoài demo; 360 / 390 / 430 / 820 / 1280 đều đẹp, không đè chữ / nút, không nhận chạm. Ít hơn 2 ảnh thật → 1 ảnh (vẫn tròn mềm); 0 ảnh → không lớp ảnh.
+- **14:11 — Chủ quán xem bản 5 (KH-UUDAI-GON): "còn lại các phần khác OK rồi" — sửa 4 điểm, sau đó là BẢN CHỐT (làm thật + kiểm đầy đủ, không chờ duyệt ảnh nữa); chủ quán duyệt phần còn lại, gộp:**
+  1. Thẻ hạng: chữ "VÀNG" bị đẩy CAO quá — ảnh thẻ mẫu theo thiết kế duyệt 08.12 (logo + "TỨ QUÝ ĐƯỜNG / THẺ HỘI VIÊN" trên cùng, chữ hạng khắc lớn khoảng GIỮA thân thẻ, dòng
+     GOLD MEMBER ngay dưới; Kim cương = DIAMOND MEMBER + chân "◆ KHÁCH HÀNG ĐẶC BIỆT ◆"; không ô −%, không dòng giá). Ảnh POS vuông 420 (thẻ giữa nền kem) đặt vào ô thẻ nhỏ đầu
+     Ưu đãi / thẻ lớn Tài khoản phải thấy TRỌN thẻ, không cắt chữ, đúng tỉ lệ (dùng lại cách phủ kín của KH-THE-ANH-2).
+  2. Nút nạp ở thanh Số dư ví: dấu "+" LỆCH trong vòng tròn → căn giữa tuyệt đối (vẽ bằng CSS, không dựa ký tự "+" của phông).
+  3. Ảnh mờ trong khối Giờ vàng: dùng ẢNH MÓN THẬT (trường ảnh món của /menu), không dùng tranh biểu tượng nhóm; món không có ảnh thật → bỏ qua; không ảnh nào → không lớp ảnh.
+  4. LUÔN có 2 tab "Ưu đãi nhiều nhất" và "Giờ vàng" (thay "Giờ vàng chỉ khi đang chạy" của dòng 12:16). Giờ vàng CHƯA tới giờ: tab vẫn hiện các món sẽ áp dụng, MỜ, KHÔNG bấm
+     được (không mở Trang món, không thêm giỏ), nhãn "Mở lúc HH:MM"; giá Giờ vàng chỉ hiện khi POS gửi (hợp đồng v54: `uu_dai` chỉ có khi Giờ vàng ĐANG chạy → trước giờ App chỉ
+     hiện "−X% lúc HH:MM", không số tiền, không tự tính). ĐANG chạy: như bản 5 (bấm được). Hết Giờ vàng trong ngày, không lần kế → tab vẫn có, câu nhẹ "Hôm nay Giờ vàng đã kết thúc"
+     (chữ sửa được ở /admin). Khối Giờ vàng hồng phía trên giữ như bản 5.
+- **13:40 — Chủ quán chọn gộp KH-IOS-NHO:** chỉ iPhone kêu (máy im lặng thì không kêu, như app khác).
+- **12:39 — Góp ý bản 4 của chủ quán (KH-UUDAI-GON; mới nhất — thắng dòng 12:16 và cũ hơn ở chỗ khác nhau). Làm demo v5:**
+  1. Bỏ tiêu đề "Ưu đãi mới": hàng tab đứng thẳng dưới khối Giờ vàng (còn một tab → tên tab thành tiêu đề). Khối Giờ vàng (thẻ hồng, nửa phải đang trống) thêm ẢNH MÓN
+     minh hoạ MỜ (ưu tiên món Giờ vàng, không thì món khác: thạch, trà, tàu hũ…) xếp lệch phải, hoà vào nền, chữ vẫn rõ, không che nút; ảnh chọn được ở /admin (mặc định tự lấy
+     từ menu), có công tắc ẩn / hiện; lớp phủ chỉ màu demo.
+  2. Nút "+" ở thanh Số dư ví đặt GỌN TRONG thanh (mép phải bên trong, giữa theo chiều dọc), 360 px vẫn đủ chữ. Thanh Điểm và Voucher CHẠM được: Điểm → Đổi quà khi bật
+     `hien.dq` (giữ), tắt thì cuộn tới Lịch sử điểm (thay câu 1a của KH-DOI-1 "không bấm được"); Voucher → cuộn tới Ví voucher; có "›" nhỏ; cả thanh là vùng chạm.
+  3. Màn máy tính (≥ 1024) thiết kế lại cho chặt, cân: một khung ~1040–1120 px căn giữa; hàng trên thẻ + 3 thanh (~40%) và khối Giờ vàng (~60%) cùng cao; dưới là tab + lưới
+     món 4 cột cùng bề rộng khung; các khối dưới xếp 2 cột cân hoặc một cột cùng bề rộng — không khối hẹp trôi giữa nền trống. Tài khoản màn rộng cũng cân theo khung đó.
+     Máy tính bảng 820 kiểm lại cho gọn.
+- **12:16 — Góp ý bản 3 của chủ quán (KH-UUDAI-GON; mới nhất — thắng dòng 11:41 và các dòng cũ hơn ở chỗ khác nhau). Làm demo ảnh v4 trước:**
+  1. Đầu tab Ưu đãi = MỘT DÒNG: trái THẺ HẠNG LỚN HƠN (thẻ thành viên thật — ảnh thẻ hạng, logo, tên hạng, −%, nút mã), phải 3 THANH DẸT xếp chồng dọc, có khoảng cách, tổng cao
+     = cao thẻ: Điểm tích luỹ · Voucher trong ví · Số dư ví (+ Nạp gọn trong thanh). Mỗi thanh một hàng: biểu tượng nhỏ · số · nhãn; nền chuyển màu của demo như v3; gọn, đọc được
+     ở 360 px. Bỏ PA-1 / PA-2 của dòng 11:41.
+  2. Hàng tab "Ưu đãi mới" BỎ "Khuyến mãi mới" — chỉ còn "Ưu đãi nhiều nhất" · "Giờ vàng" (Giờ vàng chỉ khi đang chạy; còn 1 tab thì thành tiêu đề). Chương trình đặc biệt + mã
+     săn sale trả về khối riêng như trước (dưới lưới, tiêu đề "Chương trình đặc biệt" / "Mã săn sale"); mở tin "ma:" vẫn cuộn tới mã.
+  3. Thẻ thành viên còn nhiều đặc quyền ngoài giảm giá → nút "Xem đặc quyền ›" hiện `quyen_loi[]` của GET /hang (chữ chủ quán nhập ở POS): ở Tài khoản dưới thẻ hạng lớn
+     (cạnh chip giảm) và ở bảng các loại thẻ cho khách chưa đăng nhập (mỗi hàng "Đặc quyền ›" mở / gập). Hạng không có quyền lợi → ẩn nút. Chữ có khoá /admin.
+  4. Ảnh thẻ mẫu lúc chụp phải đúng thiết kế thẻ duyệt 08.12: Vàng = VÀNG + dòng GOLD MEMBER; Kim Cương = DIAMOND MEMBER + chân "◆ KHÁCH HÀNG ĐẶC BIỆT ◆"; hạng thử = thẻ
+     hồng. Web thật hiện ẢNH POS. Dữ liệu mẫu (pos_gia) dùng ảnh đúng thiết kế, vuông 420 như ảnh thật. Thẻ App tự vẽ (POS không ảnh): không bịa thêm chữ tiếng Anh.
+  5. Máy tính bảng / máy tính: bố trí theo điện thoại (dòng thẻ + 3 thanh vẫn một dòng, rộng vừa phải, căn giữa; lưới món nhiều cột hơn).
+  6. Câu hỏi ảnh thẻ (A: ảnh hạng ở POS phải là thẻ hoàn chỉnh / B: POS thêm trường cho biết ảnh là thẻ hay nền) chưa trả lời → tạm giữ A (App hiện nguyên ảnh POS + khung −%).
+- **11:41 — Góp ý bản 2 của chủ quán (KH-UUDAI-GON; mới nhất — thắng chỗ khác nhau của các dòng 11:21 / 09:36–09:45 / 08:41 bên dưới). Làm demo ảnh trước:**
+  1. Tab Ưu đãi: (a) dải hạng thu gọn thiết kế lại cho ra MỘT khối; (b) 3 ô Điểm / Số dư ví / Voucher bỏ nền trắng, dùng nền chuyển màu / hoạ tiết lấy từ demo (K9); chữ
+     "Ví voucher" đổi thành "voucher trong ví"; (c) chụp 2 phương án: PA-1 một hàng thẻ hạng đẹp + 3 ô dưới; PA-2 tất cả một hàng (thẻ mini | điểm | voucher | ví) — cả hai
+     vừa 360 px; (d) "Ưu đãi mới" có HÀNG TAB như Trang chủ: "Ưu đãi nhiều nhất" (món đang giảm, % cao trước — hàm của KH-DOT-CO), "Khuyến mãi mới" (chương trình đặc biệt +
+     mã săn sale; đợt mới nhất chỉ khi hợp đồng có trường thời điểm — không đoán), "Giờ vàng" (món Giờ vàng khi đang chạy); tab trống ẩn; mỗi tab một công tắc /admin.
+  2. Khách CHƯA đăng nhập: thay thẻ "Trở thành hội viên" bằng BẢNG NGẮN các loại thẻ (KHÔNG THẺ so với từng hạng: giảm mọi đơn %, món đặc biệt %, giá thẻ từ … nếu POS có)
+     + nút "Xem & mua thẻ ›"; số CHỈ từ GET /hang; hạng "Không bán" (Kim cương) ghi đúng như Menu; thiếu trường → ẩn (K3); chữ có khoá /admin.
+  3. Tài khoản: ảnh hạng phải là THẺ HỘI VIÊN (logo TỨ QUÝ ĐƯỜNG · "THẺ HỘI VIÊN" · tên hạng · −%, như Menu › Thẻ hội viên và ảnh chủ quán 08:38), không phải ảnh phong cảnh;
+     nếu ảnh POS chỉ là ảnh trang trí thì vẫn phủ logo + tên hạng như thẻ; dữ liệu mẫu (pos_gia) dùng ảnh thẻ thật.
+  4. Máy tính bảng / màn rộng: theo các thay đổi trên, cùng thứ tự điện thoại.
+  5. Trang chủ: CHỈ 2 tab "Bán chạy nhất" và "Món mới" (bỏ Hot, Đặc biệt khỏi Trang chủ; giữ công tắc /admin cho 2 tab còn lại).
 - **11:32 — Huy hiệu Ví Apple (KH-VI-HUY-HIEU, phiếu KH-IOS-NHO mục A):** chủ quán gửi bộ huy hiệu Apple, chốt bản tiếng Việt thay nút chữ "Thêm vào Ví Apple" ở Mã thành viên
   (KH-VI-HUY-HIEU). Tệp gốc Apple `public/huy_hieu/them_vao_vi_apple_vi.svg` (không sửa byte nào); chỉ đổi cỡ giữ tỉ lệ (cao 44 px), khoảng trống quanh ≥ 0,1 × cao, nút bọc
   trong suốt, không làm mờ khi đang xử lý (báo bằng dòng chữ `ip.vi.dang`). Chữ /admin `ip.vi.nut` thành chữ đọc cho người khiếm thị (alt + aria-label). Điều kiện hiện không đổi.
+- **11:21 — Góp ý của chủ quán sau khi xem ảnh demo (KH-UUDAI-GON; thay chỗ khác nhau của hai dòng 08:41 / 09:36–09:45 bên dưới):**
+  1. Tab Ưu đãi: "Điểm tích luỹ" và "Số dư ví" đưa LÊN TRÊN CÙNG, chung khu với dải hạng và Ví voucher (bỏ khối Điểm / Ví ở dưới — không trùng); phần Ví thiết kế lại cho đẹp
+     (số dư rõ, nút Nạp tiền gọn), vẫn chỉ màu / phông / bóng của demo.
+  2. Khách CHƯA đăng nhập: đặt lại thẻ "Trở thành hội viên · Xem & mua thẻ" DƯỚI lưới Ưu đãi mới.
+  3. Tài khoản: THẺ TÊN lên TRƯỚC (thiết kế lại, NHỎ gọn một hàng), thẻ hạng TO xuống DƯỚI.
+  4. Máy tính bảng / màn rộng: thứ tự hiển thị theo ĐÚNG thứ tự điện thoại.
+  5. Trang chủ: tab Bán chạy · Món mới · Hot · Đặc biệt — MỖI tab có công tắc ẩn / hiện ở /admin (`hien.home.tab.<ban|moi|hot|db>`, mặc định bật; tab không món vẫn tự ẩn;
+     Bán chạy đứng đầu như dòng 09:45). Trang Ưu đãi hiện món được giảm nhiều (lưới Ưu đãi mới). "Món được cộng nhiều điểm": POS CHƯA có dữ liệu điểm thưởng theo món
+     (hợp đồng v55 không có) → chưa làm, chat App KH hỏi POS.
+  6. Chân trang + Tài khoản Hỗ trợ / Chính sách (KH-CHAN-TRANG-3): chủ quán DUYỆT, đã gộp (ebaae28).
 - **11:00 — Thôi kêu đôi trong App iPhone (KH-IOS-KEU-DOI, phiếu KH-IOS-NHO mục B):** chat iPhone xác nhận câu 4: App iPhone khung v3 + nhắc có tiếng ghi → App web thôi phát
   tiếng trong trang (KH-IOS-KEU-DOI); chủ quán dặn 11:43 làm và gộp trước 20:00. (Khung v3 kêu `sound` của nhắc cục bộ cả khi App đang mở — @capacitor/local-notifications
   8.3.1; dải nhắc trong trang vẫn hiện. Web, khung v1–v2, công tắc `hien.ip.ghiAm` tắt, tiếng không có trên máy: phát trong trang như cũ.)
+- **09:36–09:45 — Trang chủ bỏ phần trùng với tab Ưu đãi (KH-UUDAI-GON, PA-A — chủ quán xem ảnh, góp ý 11:21 — dòng 11:21 trên thắng chỗ khác nhau):** chủ quán xem ảnh Trang chủ thật (ô "Giờ vàng · Hiện chưa có"
+  + hàng tab chỉ một nút "Món mới") và hỏi Trang chủ có trùng lưới "Ưu đãi mới" không; xem demo 2 phương án, nghiêng về ÍT TRÙNG LẶP (PA-A): Trang chủ BỎ tab "Ưu đãi nhiều nhất"
+  (món đang giảm đã ở lưới Ưu đãi mới); giữ Bán chạy nhất (ĐỨNG ĐẦU, chọn sẵn) · Món mới · Hot · Đặc biệt theo nhãn POS (nhóm không món → ẩn); chỉ còn MỘT nhóm → hiện như
+  tiêu đề khối có hoạ tiết (kiểu "Ưu đãi mới"), không nút tab đơn độc; ô Giờ vàng ở Trang chủ CHỈ hiện khi Giờ vàng ĐANG chạy (không ô mờ "Hiện chưa có"; chưa tới giờ cũng ẩn) —
+  ô Trắc nghiệm khi đó chiếm cả hàng. THAY phần "tab Ưu đãi nhiều nhất ở Trang chủ" của dòng 11.12 22:10 (luật chọn / xếp món giữ cho nhóm Menu và phần gợi ý). PA-B (Trang chủ chỉ
+  "Món mới", các nhóm khác sang tab Ưu đãi) đã chụp để so, không làm. Mục khoá `home.deal.so` bỏ cùng tab.
 - **09:20 — Tài khoản rút gọn cho khách CHƯA đăng nhập (KH-CHAN-TRANG-3; giữ nguyên dòng 08:41, THÊM):** khách vãng lai bấm tab Tài khoản KHÔNG bị bắt đăng nhập ngay — màn
   Tài khoản rút gọn: trên cùng thẻ mời "Đăng nhập / Đăng ký" (mở `/dangnhap?tiep=/taikhoan`, xong quay về Tài khoản), dưới là đúng hai nhóm Hỗ trợ · Chính sách như khách đã
   đăng nhập. Không hiện gì của riêng khách (ví, điểm, đơn…). `/taikhoan` bỏ `canDN`; các trang con `/taikhoan/*` cần đăng nhập giữ như cũ (`/taikhoan/hotro` vốn mở).
   Đăng xuất (từ Tài khoản) → ở lại màn rút gọn (thay "về Trang chủ"); xoá tài khoản xong vẫn về Trang chủ. Chữ sửa được ở /admin (`tk.vl.t`, `tk.vl.p`, `tk.vl.nut`, `tk.vl.anh`).
+- **08:41 — Tab "Ưu đãi" gây hiểu lầm → làm kiểu App Highlands (KH-UUDAI-GON — chủ quán xem ảnh, góp ý 11:21 — dòng 11:21 trên thắng chỗ khác nhau):** khách bấm "Ưu đãi" mong thấy ưu đãi món nhưng mở ra là thẻ
+  hạng to. Giữ tên tab "Ưu đãi"; chủ quán chọn "Làm demo ảnh trước". Bố cục: (1) trên cùng DẢI NHỎ — thẻ hạng thu gọn (logo, hạng, −x%, điểm, nút mã thành viên; chạm → Tài khoản)
+  + ô "Ví voucher n ›" (chạm → cuộn tới Ví voucher; App gọi "Ví voucher" vì "Kho quà" đã là tên màn Đổi quà bằng điểm); khách chưa đăng nhập: dải là thẻ mời đăng nhập;
+  (2) "Ưu đãi mới" — LƯỚI thẻ (2 cột điện thoại, 3 cột máy tính bảng, 4 cột màn rộng) cùng khuôn thẻ món: món đang có đợt giảm / Giờ vàng (giá, −% số POS — cùng hàm "Ưu đãi
+  nhiều nhất", không cắt số món; chạm → Trang món), thẻ Chương trình đặc biệt, thẻ mã săn sale; trống → ẩn khối; (3) Điểm / Ví, Nhập mã, Ví voucher, Lịch sử điểm giữ nguyên ở dưới;
+  (4) thẻ hạng TO + nhắc gia hạn ("Còn 2 ngày… Gia hạn ngay") CHUYỂN lên ĐẦU tab Tài khoản. Chưa quyết: thẻ "Trở thành hội viên · Xem & mua thẻ" cho khách CHƯA đăng nhập ở Ưu đãi
+  (bản làm: đã bỏ — khách vãng lai xem thẻ ở Menu › Thẻ hội viên). Chữ mới sửa được ở /admin (`ud.moi.tieuDe`, `ud.dai.pt`, `ud.dai.kho`; công tắc `hien.ud.dai`, `hien.ud.moi`).
 - **08:41 — Chân trang đầy đủ CHỈ trên web màn rộng; điện thoại gọn kiểu Highlands (KH-CHAN-TRANG-3, đổi phạm vi; thay phần "mọi cỡ màn" của KH-CHAN-TRANG-2 / dòng 08:30 dưới):**
   "chân trang chủ chỉ hiển thị trên web; bản xem trên điện thoại gọn vào 1 trang như Highlands (Tài khoản › Hỗ trợ / Chính sách)".
   - ≥ 1024 px: chân trang kiểu B đầy đủ như dòng 08:30 (thay bố cục 4 cột).
