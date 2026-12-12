@@ -150,6 +150,7 @@ const MAN = [
   ['chinhsach', '/chinh-sach-rieng-tu', false], ['xoatk', '/taikhoan/xoa', true], // KH-IOS-WEB-2 (bản 2 gộp 06.12)
   ['dieukien', '/dieu-kien-giao-dich', false], // KH-DKGD (11.12)
   ['vetqd', '/ve-tu-quy-duong', false], // KH-PHAP-LY-1 (gộp 10.12) — thêm ở KH-HD-47 (bài này đỏ trên main từ PHAP-LY-1)
+  ['thongbao', '/thongbao', true], ['thongbao-khach', '/thongbao', false], // KH-THONG-BAO (hộp tin 🔔 — ai cũng xem) — thêm ở KH-DON-4 (bài này đỏ trên main từ KH-THONG-BAO)
   ['tai', '/tai', false], ['thequa', '/uudai/thequa', false], ['thanhtoanqua', '/uudai/thequa/mua?menh=1', true], ['nhanqua', '/nhanqua', false], // KH-TAI-1, KH-QUA-1 (gộp 05.12)
   ['dangnhap', '/dangnhap', false], ['dangky-ma', '/dangnhap', false, 'ma'], ['dangky-thongtin', '/dangnhap', false, 'thongtin'],
   ['tracnghiem', '/tracnghiem', true], ['tracnghiemlam', '/tracnghiem/lam', true], ['tracnghiemketqua', '/tracnghiem/ketqua', true],
@@ -208,6 +209,7 @@ async function trinhDuyet(pw) {
       if (d === '/quang-cao') return json(200, { success: true, bay_gio: BAY, data: [{ id: 1, chu_dai: 'Mua 2 tặng 1 trà thảo mộc cả ngày hôm nay — chỉ tại quán', tieu_de: 'Trà mới', phu: 'Ngon', chu_nut: 'Xem', dich: '/menu', ma_mon: null, tu_gio: null, den_gio: null, uu_tien: 1 }] });
       if (d === '/chuong-trinh') return json(200, { success: true, data: [{ ma: 'SN', ten: 'Sinh nhật', mo_ta: 'Giảm 20% đơn trong tuần sinh nhật', loai: 'sinh_nhat', dang_bat: true }] });
       if (d === '/menu') return json(200, { success: true, data: MENU });
+      if (d === '/thong-bao' || d === '/thong-bao/chung') return json(200, { success: true, data: [{ id: '41', nhom: 'uu_dai', tieu_de: 'Giờ vàng hôm nay giảm 30% toàn bộ trà thảo mộc Đông Y', noi_dung: 'Từ 14:00 đến 16:00 tại quán và trên App — áp dụng cho mọi hạng thẻ, không giới hạn số ly, mời bạn ghé quán', luc: BAY, het_han: null, mo: 'gio_vang' }] }); // KH-DON-4
       if (d === '/dang-nhap/xin-ma') return json(200, { success: true, lay_ma_tai_quay: false });
       if (d === '/dang-nhap/xac-minh') return json(400, { error: 'Bạn là khách mới — mời nhập tên', code: 'CAN_TEN' });
       if (!/tok-A/.test(req.headers().authorization || '')) return json(401, { error: 'Cần đăng nhập', code: 'KH_TOKEN_SAI' });

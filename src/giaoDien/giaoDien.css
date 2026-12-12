@@ -44,12 +44,10 @@ button:disabled{ opacity:.45; cursor:default; }
 /* KH-UUDAI-GON PA-A: chỉ còn một ô (Giờ vàng không chạy) → ô chiếm cả hàng. */
 .hb-tiles.mot{ grid-template-columns:1fr; }
 .hb-tiles.mot .hb-mo .hb-khoa{ min-height:0; } /* ô cả hàng: dòng khoá đủ một dòng → ô khoá cao bằng ô lúc đã đăng nhập (KH-UI-3c A2) */
-/* KH-UI-3c: .hb-tiles hai cột khi đủ hai ô. Ô chưa dùng được (.hb-mo: Giờ vàng chưa có, Trắc nghiệm chưa đăng nhập) MỜ phần hình + nhãn bằng opacity (không màu mới);
-   dòng chữ .hb-khoa (dòng khoá) KHÔNG mờ, được xuống dòng. Ô Giờ vàng mờ không bấm được. */
+/* KH-UI-3c: .hb-tiles hai cột khi đủ hai ô. Ô chưa dùng được (.hb-mo: Trắc nghiệm chưa đăng nhập — bấm được, mở Đăng nhập) MỜ phần hình + nhãn bằng opacity (không màu mới);
+   dòng chữ .hb-khoa (dòng khoá) KHÔNG mờ, được xuống dòng. (Ô Giờ vàng mờ không bấm được đã bỏ — KH-UUDAI-GON PA-A, dọn ở KH-DON-4.) */
 .hb-mo > .hb-ic, .hb-mo .hb-tx > :not(.hb-khoa){ opacity:.55; }
 .hb-mo .hb-khoa{ white-space:normal; font-size:clamp(9px,2.6vw,10.5px); font-weight:600; line-height:15px; min-height:30px; color:var(--ink); overflow-wrap:anywhere; } /* 2 dòng × 15px = đúng chiều cao dòng phụ .hb-h.two của ô thường (12px × 1,25 × 2) */
-.hb-mo:not([role="button"]){ cursor:default; }
-.hb-mo:not([role="button"]):active{ transform:none; }
 
 /* ===== F2: banner có chữ + nút dùng tỉ lệ 2:1 của demo nhưng KHÔNG thấp hơn 10,5rem (chữ phóng theo cài đặt máy không bị cắt) ===== */
 .hb-one .hero-banner{ min-height:10.5rem; }

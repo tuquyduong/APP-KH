@@ -42,18 +42,14 @@ const DONG_KHOA = 'Đăng nhập để mở khoá chức năng';
   console.log('Phần 1 — dựng ô, đọc nguồn');
   const css = doc('src/giaoDien/giaoDien.css');
   const gv = doc('src/components/OGioVang.jsx');
-  k('B1 OGioVang không còn `return null`', !/return null/.test(gv));
+  // KH-DON-4: luật "ô Giờ vàng luôn có mặt, mờ khi chưa có" (KH-UI-3c) đã được thay bằng PA-A (chủ quán 12.12 09:36–09:45, KH-UUDAI-GON): Trang chủ CHỈ vẽ ô khi
+  // Giờ vàng đang chạy và có món (dungCoGioVang — thu_KHUUDAIGON D3); nhánh ô mờ đã dọn. Các ca B1 dưới canh luật mới.
+  k('B1 (PA-A) OGioVang không còn nhánh ô mờ "Hiện chưa có" (hb-mo, home.gv.chua) và "món cuối ngày" (home.gv.cuoi)', !/hb-mo|home\.gv\.chua|home\.gv\.cuoi/.test(gv));
   try {
     const veGv = dungO('components/OGioVang.jsx');
-    const tat = veGv({ mo() {} }, {});
-    k('B1 Giờ vàng chưa có: vẫn vẽ ô hb-tile hb-t-flash, mờ', /hb-tile hb-t-flash/.test(tat) && /hb-mo/.test(tat), tat);
-    k('B1 ô mờ: nhãn "Giờ vàng", dòng phụ "Hiện chưa có", viên đỏ "−%"', chuThuan(tat) === '−% Giờ vàng Hiện chưa có', chuThuan(tat));
-    k('B1 ô mờ KHÔNG bấm được (không role=button, không tabindex)', !/role="button"|tabindex/.test(tat));
-    k('B2 ô mờ: không chữ "suất", không số %, không đếm ngược', !/suất/i.test(tat) && !/\d/.test(tat) && !/hb-s/.test(tat));
-    const maGvTrong = veGv({ mo() {} }, { tt: { pha: 'dang', conLai: 100, phanTram: 50 }, coMenu: true, maGv: new Set(), soMon: 3 });
-    k('B1 có chương trình nhưng không món ghép được trong menu → cũng ô mờ', /hb-mo/.test(maGvTrong) && !/50/.test(maGvTrong));
+    k('B1 (PA-A) không có Giờ vàng (tt null) → ô không vẽ gì', veGv({ mo() {} }, {}) === '');
     // Ô sáng dùng GvDem (đếm ngược, kho ngoài) nên không dựng được bằng react-dom/server — chữ giữ nguyên đọc ở nguồn, chạy thật ở phần 2.
-    k('B1 có chương trình: chữ KH-UI-3a giữ nguyên trong nguồn (món đang giảm / món cuối ngày, đếm ngược, bấm được)', /'home\.gv\.dang'/.test(gv) && /'home\.gv\.cuoi'/.test(gv) && /'\{so\} món đang giảm'/.test(doc('src/noiDung/nd/trangChu.js')) && /'\{so\} món cuối ngày'/.test(doc('src/noiDung/nd/trangChu.js')) && /GvDem kieu="short"/.test(gv) && /\{\.\.\.bam\(mo\)\}/.test(gv));
+    k('B1 có chương trình: chữ KH-UI-3a giữ nguyên trong nguồn (món đang giảm, đếm ngược, bấm được)', /k="home\.gv\.dang"/.test(gv) && /'\{so\} món đang giảm'/.test(doc('src/noiDung/nd/trangChu.js')) && /GvDem kieu="short"/.test(gv) && /\{\.\.\.bam\(mo\)\}/.test(gv));
   } catch (e) { k('dựng OGioVang', false, String(e && e.message).split('\n')[0]); }
   try {
     const veTn = dungO('components/OTracNghiem.jsx');

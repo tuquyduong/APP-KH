@@ -71,10 +71,10 @@ try { PG = require(path.join(GOC, 'viec/KH-THU-TONG-1/pos_gia.js')); } catch { /
     && !/\.length > 0 && ndHien/.test(khoi) && /<Chu k=\{tab\[0\]\.khoa\} as="h2" \/>/.test(khoi));
   k('C1 tab Ưu đãi nhiều nhất = uuDaiNhieuNhat (KH-DOT-CO — App không tự tính giá) vẽ bằng MonO; không món → câu nhẹ ud.tab.nhieu.trong',
     /uuDaiNhieuNhat\(menu, menu\.length, hangToi\)/.test(khoi) && /<MonO key=\{m\.ma\} mon=\{m\} chon=\{chonMon\} \/>/.test(khoi) && /<Chu k="ud\.tab\.nhieu\.trong"/.test(khoi));
-  k('C2 tab Giờ vàng: đang chạy (dungCoGioVang) → MonO bấm được như bản 5; chưa tới / chờ POS (pha truoc | cho) → MonGvSap mờ; đã qua (pha sau) → ud.tab.gv.het; không bật → ud.tab.gv.khong',
+  k('C2 tab Giờ vàng: đang chạy (dungCoGioVang) → MonO bấm được như bản 5; chưa tới / chờ POS (pha truoc | cho) → MonGvSap mờ; đã qua (pha sau) → ud.tab.gv.het; không bật → ud.tab.gv.khong; có Giờ vàng mà không món ghép được → ud.tab.gv.khongMon (KH-DON-4)',
     /if \(coGv\) return <div className="grid2 ud-luoi">\{mon\.map\(\(m\) => <MonO key=\{m\.ma\} mon=\{m\} chon=\{chonMon\} \/>\)\}<\/div>;/.test(tabGv)
     && /if \(tt && \(tt\.pha === 'truoc' \|\| tt\.pha === 'cho'\) && mon\.length\) return <div className="grid2 ud-luoi ud-luoi-sap">\{mon\.map\(\(m\) => <MonGvSap /.test(tabGv)
-    && /<Chu k=\{tt && tt\.pha === 'sau' \? 'ud\.tab\.gv\.het' : 'ud\.tab\.gv\.khong'\}/.test(tabGv));
+    && /<Chu k=\{!tt \? 'ud\.tab\.gv\.khong' : tt\.pha === 'sau' \? 'ud\.tab\.gv\.het' : 'ud\.tab\.gv\.khongMon'\}/.test(tabGv));
   k('C2 món chưa tới giờ KHÔNG bấm được: không onClick / chon / tabIndex, aria-disabled; CSS pointer-events:none + mờ; nhãn "Mở lúc {batDau}" (giờ POS qua gioPhut của trangThaiGioVang)',
     /className="prod-card ud-gv-sap" role="button" aria-disabled="true"/.test(sap) && !/onClick|chon|tabIndex|onKeyDown/.test(sap) && /nd\('ud\.gv\.moLuc', \{ batDau: tt\.batDau \}\)/.test(sap)
     && /#rewards \.ud-gv-sap\{ opacity:\.55; pointer-events:none;/.test(css) && /batDau: gioPhut\(gv\.bat_dau\)/.test(docTho('src/gioVang.js')));

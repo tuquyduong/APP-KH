@@ -15,6 +15,10 @@ export const CAN_TU_POS = [
   { ma: 'toi_v3', ten: 'Xưng hô và địa chỉ giao hàng', cua: 'GET /toi', token: true, truong: ['khach.xung_ho', 'khach.dia_chi'], khi: T, co: true },
   { ma: 'menu', ten: 'Menu và giá từng hạng', cua: 'GET /menu', token: 'tuy_chon', truong: ['data[].ma', 'data[].ten', 'data[].nhom', 'data[].gia', 'data[].con_hang', 'data[].gia_hang[].hang_id', 'data[].gia_hang[].gia'], khi: T, co: true },
   { ma: 'menu_sp', ten: 'Thông tin món: nhu cầu, thể chất, công dụng', cua: 'GET /menu', token: 'tuy_chon', truong: ['data[].nhu_cau', 'data[].the_chat', 'data[].mo_ta', 'data[].cong_dung', 'data[].thanh_phan', 'data[].anh', 'data[].gioi_thieu', 'data[].youtube'], khi: T, co: true }, // v42 KH-HD-42: + giới thiệu dài, video
+  // KH-DON-4: trường v54 (GIAM-DOT-1), v55 (CO-LY-1), v56 (KH-CO-2) — đã có trong hợp đồng (không `moi`: POS thiếu → ✗). `co[].uu_dai` (v56) KHÔNG ghi được thành đường trường: `co` là null ở món một cỡ → kiemTruong báo thiếu oan.
+  { ma: 'menu_v54', ten: 'Đợt giảm giá và giá ưu đãi của món (đợt / Giờ vàng đang chạy)', cua: 'GET /menu', token: 'tuy_chon', truong: ['data[].dot', 'data[].gia_dot', 'data[].uu_dai'], khi: T, co: true, viec_pos: 'GIAM-DOT-1' },
+  { ma: 'menu_v55', ten: 'Cỡ ly của món (giá từng cỡ, giá ưu đãi từng cỡ)', cua: 'GET /menu', token: 'tuy_chon', truong: ['data[].co'], khi: T, co: true, viec_pos: 'CO-LY-1' },
+  { ma: 'don_v56', ten: 'Cỡ ly của từng món trong đơn (Đặt lại đúng cỡ)', cua: 'GET /don/:ma', token: true, truong: ['don.mon[].co'], khi: T, co: true, viec_pos: 'KH-CO-2' },
   { ma: 'diem', ten: 'Điểm tích luỹ', cua: 'GET /diem', token: true, truong: ['points', 'history'], khi: T, co: true },
   { ma: 'voucher', ten: 'Voucher', cua: 'GET /voucher', token: true, truong: ['data', 'ma_khach_moi'], khi: T, co: true },
   { ma: 'don', ten: 'Lịch sử đơn', cua: 'GET /don', token: true, truong: ['trang', 'con_nua', 'data[].ma', 'data[].tong', 'data[].trang_thai'], khi: T, co: true },

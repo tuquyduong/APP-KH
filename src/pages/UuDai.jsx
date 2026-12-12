@@ -33,9 +33,10 @@ import '../giaoDien/doi_qua.css';
 import { laShip } from '../voucherGio.js';
 import { khoSanSale, taiSanSale, ngayHan } from '../maSanSale.js';
 
-// Ưu đãi theo demo (rewards): thẻ hạng thu gọn + 3 ô Điểm · Ví · Voucher (KH-UUDAI-GON; thẻ lớn ở Tài khoản), banner Giờ vàng, Ưu đãi mới (tab: món đang giảm · chương trình + mã săn sale · Giờ vàng), ví voucher, ô nhập mã trên hoá đơn, lịch sử điểm. Để trống (VIỆC SAU / chưa có dữ liệu POS):
+// Ưu đãi theo demo (rewards), bố cục KH-UUDAI-GON (chủ quán 12.12 kiểu Highlands): thẻ hội viên thu gọn + 3 thanh Điểm · Voucher · Ví (thẻ lớn ở Tài khoản), banner Giờ vàng,
+// hàng tab "Ưu đãi nhiều nhất" · "Giờ vàng" + lưới món, rồi khối Chương trình đặc biệt, mã săn sale, nhập mã, ví voucher, lịch sử điểm.
 // Khối "Chương trình đặc biệt" (KH-CT-1) KHÔNG có trong demo: dữ liệu mới của POS (lý do a), chỉ hiển thị — áp dụng tại quán.
-//   sưu tập Tứ Quý, nút nâng hạng, huy hiệu hạng (P3b). Kho quà đổi điểm: KH-DOI-1 (nút ở ô Điểm, công tắc `hien.dq`).
+// Để trống (VIỆC SAU / chưa có dữ liệu POS): sưu tập Tứ Quý, nút nâng hạng, huy hiệu hạng (P3b). Kho quà đổi điểm: KH-DOI-1 (thanh Điểm, công tắc `hien.dq`).
 const LOAI_DIEM = { earn: 'ud.loai.earn', redeem: 'ud.loai.redeem' }; // loại → khoá nội dung
 const TRANG_THAI_VOUCHER = { used: 'ud.voucher.daDung', expired: 'ud.voucher.hetHan', disabled: 'ud.voucher.chuaDung' };
 const khoaNguonVoucher = { doi_diem: 'ud.vc.nguon.doi_diem', khach_moi: 'ud.vc.nguon.khach_moi', gioi_thieu: 'ud.vc.nguon.gioi_thieu' }; // nguồn lạ → không chip
@@ -94,8 +95,10 @@ function DanhSachVoucher({ tai, dungVoucher }) {
 // · ảnh món: ảnh ĐẦU của /admin `ud.gv.anh` (mặc định ảnh 4 món ghép sẵn, nền trắng), hiện MỜ sát góc phải dưới, nền trắng "nhân" vào nền hồng; /admin xoá hết → không ảnh;
 //   công tắc `hien.ud.gv.anh`; ảnh lỗi → bỏ ảnh.
 // · đồng hồ vàng góc phải trên: `ud.gv.dongho` (ảnh), công tắc RIÊNG `hien.ud.gv.dongho` (tắt đồng hồ vẫn giữ ảnh món và ngược lại); ảnh lỗi → bỏ.
+// Ảnh lỗi chỉ nhớ cho ĐÚNG đường ảnh đang vẽ: đường ảnh đổi (kể cả đổi về ảnh từng lỗi) → quên lỗi cũ, thử tải lại; khối dựng lại cũng thử lại (KH-DON-4).
 function HinhGv({ khoa, hien, lop, anh }) {
   const [loi, datLoi] = useState('');
+  useEffect(() => { if (loi && loi !== anh) datLoi(''); }, [anh, loi]);
   if (!ndHien(hien) || !anh || loi === anh) return null;
   return <img className={lop} src={anh} alt="" aria-hidden="true" decoding="async" data-nd-nen="" {...ndDau(khoa)} onError={() => datLoi(anh)} />;
 }
@@ -236,7 +239,8 @@ function NoiDungTabGv({ menu, chonMon }) {
   const mon = menu.filter((m) => maGv.has(m.ma));
   if (coGv) return <div className="grid2 ud-luoi">{mon.map((m) => <MonO key={m.ma} mon={m} chon={chonMon} />)}</div>;
   if (tt && (tt.pha === 'truoc' || tt.pha === 'cho') && mon.length) return <div className="grid2 ud-luoi ud-luoi-sap">{mon.map((m) => <MonGvSap key={m.ma} mon={m} tt={tt} />)}</div>;
-  return <Chu k={tt && tt.pha === 'sau' ? 'ud.tab.gv.het' : 'ud.tab.gv.khong'} as="div" className="empty-note ud-tab-trong" />;
+  // Đã qua → "đã kết thúc"; quán không bật (không tt) → "chưa có Giờ vàng"; có Giờ vàng (đang / sắp chạy) mà không món nào ghép được trên menu App → "chưa có món Giờ vàng" (KH-DON-4)
+  return <Chu k={!tt ? 'ud.tab.gv.khong' : tt.pha === 'sau' ? 'ud.tab.gv.het' : 'ud.tab.gv.khongMon'} as="div" className="empty-note ud-tab-trong" />;
 }
 function KhoiUuDaiMoi({ menu, chonMon }) {
   const { hangToi } = dungGia();
@@ -284,6 +288,8 @@ function DaiHang({ moTaiKhoan, moQR, moKho, moLichSu, moVi, moNap, moDoiQua }) {
   const coNap = goiNapDs(dungCua(cuaGoiNap).dl).length > 0 && ndHien('hien.vt.nap');
   dungKho(khoGioHoatDong); // "bây giờ" theo giờ POS — hạng quá hạn đổi đúng lúc
   if (!ndHien('hien.ud.dai')) return null;
+  // /toi chưa về → giữ chỗ thẻ (ô trống cùng khổ thẻ), KHÔNG vẽ thẻ "Thẻ hội viên" chung rồi đổi sang thẻ hạng (không chớp — như TheHangToi); /toi lỗi → thẻ chung như cũ
+  if (toi.dangTai) return <div className="ud-dai" aria-hidden="true"><div className="ud-the-boc"><div className="ud-the-cho" /></div><div /></div>;
   const khach = toi.dl && toi.dl.khach;
   const hangKhach = khach ? khach.hang : null;
   const tt = hangKhach ? trangThaiTheUuDai(hangCoGiam(dsHang), hangKhach, bayGio()) : null; // CÙNG hàm kiểm hạn của thẻ lớn: quá hạn → kieu 'chua' → như chưa có hạng

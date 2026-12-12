@@ -11,13 +11,13 @@ const THE = ['Thẻ hội viên (khối thẻ dùng chung)'];
 
 /** Tên tuyến (`trang` của DS_MAN) → các nhóm danh mục màn đó dùng. */
 export const NHOM_THEO_TRANG = {
-  trangchu: ['Trang chủ', 'Hộp tin', 'Về Tứ Quý Đường & chính sách', 'Gợi ý món', 'Kế hoạch › Ngày lễ và tiết khí', 'Cài App', 'Bảng Quà chào mừng', 'Chân trang'], // Chân trang web chỉ ở Trang chủ (KH-CHAN-TRANG-2)
-  menu: ['Menu', 'Trang chủ', 'Ví của tôi', 'Bảng chọn gói nạp'],
+  trangchu: ['Trang chủ', 'Hộp tin', 'Về Tứ Quý Đường & chính sách', 'Gợi ý món', 'Kế hoạch › Ngày lễ và tiết khí', 'Cài App', 'Bảng Quà chào mừng', 'Chân trang', 'Menu', 'Trang món'], // Chân trang web chỉ ở Trang chủ (KH-CHAN-TRANG-2) · 'Menu' + 'Trang món': chữ thẻ món MonO + lớp phủ video (menu.mon, video.theMon, video.datMon, video.gia — KH-DON-4)
+  menu: ['Menu', 'Trang chủ', 'Ví của tôi', 'Bảng chọn gói nạp', 'Trang món'], // 'Trang món': lớp phủ video của thẻ món MonO (KH-DON-4)
   mon: ['Trang món', 'Menu', 'Trang chủ'],
   giohang: ['Giỏ hàng', 'Thanh toán', 'Ưu đãi', 'Quà chào mừng ở đơn'],
   thanhtoan: ['Thanh toán', 'Giỏ hàng', 'Bảng PIN', 'Quà chào mừng ở đơn'],
   theodoi: ['Theo dõi đơn', 'Theo dõi đơn chỉ thẻ', 'Đã nạp (Theo dõi đơn chỉ nạp)', 'Đã mua thẻ quà (Theo dõi đơn chỉ thẻ quà)', 'Chào mừng hội viên', 'Bảng PIN', 'Quà chào mừng ở đơn', 'Thông báo đơn hàng'],
-  uudai: ['Ưu đãi', 'Ví của tôi', 'Trang chủ', 'Menu', 'Hạng thành viên', ...THE, 'Bảng Quà chào mừng'], // KH-UUDAI-GON (+ Hạng thành viên cho BangLoaiThe tier.cmp.*): lưới thẻ món (MonO, tên món menu.mon) ở tab Ưu đãi
+  uudai: ['Ưu đãi', 'Ví của tôi', 'Trang chủ', 'Menu', 'Hạng thành viên', ...THE, 'Bảng Quà chào mừng', 'Trang món'], // KH-UUDAI-GON (+ Hạng thành viên cho BangLoaiThe tier.cmp.*): lưới thẻ món (MonO, tên món menu.mon) ở tab Ưu đãi · 'Trang món': lớp phủ video MonO (KH-DON-4)
   hang: ['Hạng thành viên', ...THE],
   thanhtoanthe: ['Thanh toán thẻ', 'Thanh toán', 'Bảng PIN'],
   vi: ['Ví của tôi', 'Bảng chọn gói nạp', 'Bảng PIN sau nạp', 'Bảng Quà chào mừng', 'Nhập mã thẻ quà'],

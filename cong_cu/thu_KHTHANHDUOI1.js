@@ -150,9 +150,14 @@ async function trinhDuyet(pw) {
   // A3 — màn rộng: thanh dưới ẩn, thanh trên không đổi.
   await may(1280, async (t) => {
     await t.goto(URL0 + '/trangchu'); await t.waitForSelector('.mr-tren'); await t.waitForTimeout(800);
-    const r = await t.evaluate(() => { const b = document.querySelector('.mr-tren nav button svg'), s = document.querySelector('.mr-tren nav .tab-so'); return { tab: getComputedStyle(document.querySelector('.tabbar')).display, bieu: b.getBoundingClientRect().width, cao: document.querySelector('.mr-tren').getBoundingClientRect().height, left: s && getComputedStyle(s).left, ml: s && getComputedStyle(s).marginLeft, pb: getComputedStyle(document.querySelector('.screen')).paddingBottom }; });
+    const r = await t.evaluate(() => { const b = document.querySelector('.mr-tren nav button svg'), s = document.querySelector('.mr-tren nav .tab-so'); return { tab: getComputedStyle(document.querySelector('.tabbar')).display, bieu: b.getBoundingClientRect().width, cao: document.querySelector('.mr-tren').getBoundingClientRect().height, left: s && getComputedStyle(s).left, ml: s && getComputedStyle(s).marginLeft }; });
     k('A3 [1280px] thanh dưới ẩn; thanh trên giữ biểu tượng 22 px, cao 73 px (72 + viền), số món left 30 px / margin 0', r.tab === 'none' && r.bieu === 22 && r.cao >= 72 && r.cao <= 73 && r.left === '30px' && r.ml === '0px', JSON.stringify(r));
-    k('A3 [1280px] đệm đáy .screen vẫn 64 px của man_rong.css', r.pb === '64px', r.pb);
+    // KH-CHAN-TRANG-2/3 (sau bài này): Trang chủ có chân trang web ngay sau màn → đệm đáy màn 28 px (phap_ly.css); màn không chân trang giữ 64 px của man_rong.css.
+    const pb = () => t.evaluate(() => { const s = document.querySelector('.screen.active'); return s ? getComputedStyle(s).paddingBottom : ''; });
+    const pbTc = await pb();
+    await t.goto(URL0 + '/menu'); await t.waitForSelector('.mr-tren'); await t.waitForTimeout(800);
+    const pbMenu = await pb();
+    k('A3 [1280px] đệm đáy .screen: màn không chân trang (Menu) vẫn 64 px của man_rong.css; Trang chủ có chân trang web → 28 px', pbMenu === '64px' && pbTc === '28px', JSON.stringify({ pbMenu, pbTc }));
   });
   await trinh.close();
 }

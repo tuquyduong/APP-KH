@@ -85,7 +85,9 @@ async function trinhDuyet(pw) {
 
   // Thứ tự đặt ở /admin: nhóm đặc biệt TRƯỚC (thứ tự mặc định từ 11.12 là nhóm quán trước — thu_KHMENUHL2 B4); các ca dưới thử chủ quán tự xếp được
   const ND_HL = { 'menu.kieuHL': true, 'menu.hl.thuTu': [{ nhom: 'Bán chạy' }, { nhom: 'Nhiều ưu đãi nhất' }, { nhom: 'Món mới' }, { nhom: '*' }] };
-  await may('hl-390', { nd: ND_HL }, async (t) => {
+  // KH-DOT-CO (sau bài này): nhóm "Nhiều ưu đãi nhất" chỉ có món khi POS gửi `uu_dai` (v54) — POS giả bật dotCo để nhóm có món (không thì nhóm rỗng tự ẩn, B4 / B8b đỏ oan).
+  await may('hl-390', { nd: ND_HL }, async (t, pos) => {
+    pos.tinh.dotCo = true;
     await t.goto(URL0 + '/menu'); await t.locator('#catalog .hl-chon').waitFor();
     k('B2 Highlands: không ô nhóm / ô tìm cũ; nút chọn nhóm ghi nhóm ĐẦU của thứ tự (Bán chạy)', (await t.locator('#catalog .cat-tiles').count()) === 0 && (await t.locator('#catalog .hl-chon-ten').textContent()) === 'Bán chạy');
     const ten = await t.locator('#catGrid .prod-name').allTextContents();
@@ -129,7 +131,8 @@ async function trinhDuyet(pw) {
     k('B8 bỏ dòng Bán chạy / Nhiều ưu đãi → hai nhóm đó ẩn', !nhom.includes('Bán chạy') && !nhom.includes('Nhiều ưu đãi nhất') && nhom[0] === 'Cà phê', J(nhom));
   });
 
-  await may('hl-doi-ten', { nd: { 'menu.kieuHL': true, 'menu.hl.uuDai': 'Giảm giá sâu', 'menu.hl.thuTu': [{ nhom: 'Nhiều ưu đãi nhất' }, { nhom: '*' }] } }, async (t) => {
+  await may('hl-doi-ten', { nd: { 'menu.kieuHL': true, 'menu.hl.uuDai': 'Giảm giá sâu', 'menu.hl.thuTu': [{ nhom: 'Nhiều ưu đãi nhất' }, { nhom: '*' }] } }, async (t, pos) => {
+    pos.tinh.dotCo = true; // như hl-390: nhóm ưu đãi cần món có `uu_dai`
     await t.goto(URL0 + '/menu'); await t.locator('#catalog .hl-chon').waitFor();
     k('B8b đổi tên "Nhiều ưu đãi nhất" ở /admin → nhóm vẫn đứng đúng chỗ (khớp theo mã, không theo tên)', (await t.locator('#catalog .hl-chon-ten').textContent()) === 'Giảm giá sâu');
   });

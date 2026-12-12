@@ -46,7 +46,8 @@ const coPng = (f) => { try { const b = fs.readFileSync(f); return b.slice(1, 4).
   k('A1 (soát vòng 1) ud.gv.anh có tiLe "tự do" — tải ảnh ghép lên /admin giữ nguyên tỉ lệ (không mặc định 1:1 cắt vuông); đồng hồ 1:1', m.tiLe === 'tự do' && dh.tiLe === '1:1', J([m.tiLe, dh.tiLe]));
   const bangSua = boCT(docTho('src/components/CheDoSuaBang.jsx'));
   k('A1 (soát vòng 1) nenAnh: trình duyệt không xuất WebP → ảnh có vùng trong suốt ép PNG (không JPEG ô đen), ảnh kín ép JPEG; tên tệp theo loại thật (duoiAnh)',
-    /if \(!b \|\| b\.type !== 'image\/webp'\) b = coTrongSuot\(cv\) \? await ra\('image\/png'\) : await ra\('image\/jpeg', q\);/.test(bangSua) && /taiAnhLen\(b, duoiAnh\(b\)\)/.test(bangSua)
+    // KH-DON-4: dò trong suốt một lần mỗi cỡ (coTrong nhớ theo cv.width) — luật PNG / JPEG giữ nguyên (thu_KHDON4 F2 chạy nenAnh thật với canvas giả)
+    /if \(!b \|\| b\.type !== 'image\/webp'\) \{\s*if \(trong !== cv\.width\) \{ coTrong = coTrongSuot\(cv\); trong = cv\.width; \}\s*b = coTrong \? await ra\('image\/png'\) : await ra\('image\/jpeg', q\);\s*\}/.test(bangSua) && /taiAnhLen\(b, duoiAnh\(b\)\)/.test(bangSua)
     && /const coTrongSuot = \(cv\) =>/.test(bangSua));
   const ud = boCT(docTho('src/pages/UuDai.jsx')), hinh = than(ud, 'HinhGv'), ban = than(ud, 'BannerGioVang'), css = docTho('src/giaoDien/uu_dai_gon.css');
   k('A1 ảnh món = ảnh ĐẦU có đường của ud.gv.anh, KHÔNG rơi về ảnh khác (xoá hết = không vẽ); đồng hồ = ndAnh(ud.gv.dongho); không đường ảnh viết cứng ở màn',

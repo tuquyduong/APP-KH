@@ -51,13 +51,17 @@ export async function nenAnh(tep, tiLe) {
     if (sr > ratio) { sw = im.height * ratio; sx = (im.width - sw) / 2; } else { sh = im.width / ratio; sy = (im.height - sh) / 2; }
     const cv = document.createElement('canvas');
     const ra = (loai, q) => new Promise((ok) => cv.toBlob(ok, loai, q));
+    let trong = null, coTrong = false; // KH-DON-4: dò điểm trong suốt (đọc cả ảnh) MỘT lần mỗi cỡ, không lặp lại theo từng mức nén
     for (let q = 0.8; w >= 160;) {
       cv.width = Math.round(w); cv.height = Math.round(w / ratio);
       cv.getContext('2d').drawImage(im, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
       let b = await ra('image/webp', q);
-      if (!b || b.type !== 'image/webp') b = coTrongSuot(cv) ? await ra('image/png') : await ra('image/jpeg', q);
+      if (!b || b.type !== 'image/webp') {
+        if (trong !== cv.width) { coTrong = coTrongSuot(cv); trong = cv.width; }
+        b = coTrong ? await ra('image/png') : await ra('image/jpeg', q);
+      }
       if (b && b.size <= GIOI_HAN.anh_toi_da_byte) return b;
-      if (q > 0.5) q -= 0.15; else w *= 0.8;
+      if (q > 0.5 && !(b && b.type === 'image/png')) q -= 0.15; else w *= 0.8; // PNG không có mức nén: còn lớn thì thu cỡ ngay
     }
     throw new Error(qt('anhLon', { kb: Math.round(GIOI_HAN.anh_toi_da_byte / 1024) }));
   } finally { URL.revokeObjectURL(url); }

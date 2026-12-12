@@ -108,6 +108,7 @@ export const TAI_KHOAN = [
   cU('ud.tab.nhieu.trong', 'Ưu đãi mới: tab Ưu đãi nhiều nhất khi chưa có món nào đang giảm', 'Hiện chưa có món đang giảm giá'),
   cU('ud.tab.gv.het', 'Ưu đãi mới: tab Giờ vàng khi Giờ vàng hôm nay đã qua', 'Hôm nay Giờ vàng đã kết thúc'),
   cU('ud.tab.gv.khong', 'Ưu đãi mới: tab Giờ vàng khi hôm nay quán không bật Giờ vàng', 'Hôm nay chưa có Giờ vàng'),
+  cU('ud.tab.gv.khongMon', 'Ưu đãi mới: tab Giờ vàng khi có Giờ vàng mà chưa món nào trên menu App được giảm', 'Hiện chưa có món Giờ vàng'),
   cU('ud.gv.moLuc', 'Ưu đãi mới: nhãn trên món Giờ vàng chưa tới giờ (món mờ, chưa bấm được)', 'Mở lúc {batDau}', { bien: ['batDau'] }),
   cU('ud.gv.ptLuc', 'Ưu đãi mới: mức giảm Giờ vàng sẽ áp cho món chưa tới giờ (POS chưa gửi giá Giờ vàng trước giờ — chỉ %, không số tiền)', '−{phanTram}% lúc {batDau}', { bien: ['phanTram', 'batDau'] }),
   // góp ý 11:41: khách chưa đăng nhập — bảng các loại thẻ (thay thẻ "Trở thành hội viên"); số lấy từ POS › Hạng thành viên

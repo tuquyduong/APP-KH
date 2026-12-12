@@ -10,17 +10,25 @@ export function giaChoKhach(mon, hangToi) {
 
 const laSo = (n) => typeof n === 'number' && Number.isFinite(n);
 
+/** Dòng `uu_dai.hang[]` của hạng khách có giá hợp lệ (`gia` ≥ 0, `pt` là số ≥ 0) hoặc null. POS gửi dòng → đó là giá CỦA KHÁCH (hợp đồng v54: `hang[]` cho từng hạng). */
+function dongUuDaiHang(x, hangToi) {
+  const u = x && x.uu_dai;
+  const d = hangToi && u && typeof u === 'object' && Array.isArray(u.hang) ? u.hang.find((y) => y && y.hang_id === hangToi.id) : null;
+  return d && laSo(d.gia) && d.gia >= 0 && laSo(d.pt) && d.pt >= 0 ? d : null;
+}
+
 /**
  * Ưu đãi đang chạy của món cho khách (v54 "Ghi chú v54" — đợt giảm giá hoặc Giờ vàng ĐANG chạy; POS đã chọn): { gia, pt } hoặc null.
- * Hạng khách có dòng hợp lệ trong `uu_dai.hang[]` → dòng đó; còn lại (vãng lai, không hạng, hạng không có dòng) → `uu_dai.gia` / `uu_dai.pt`.
+ * Hạng khách có dòng hợp lệ trong `uu_dai.hang[]` → dòng đó (pt 0 = khách không được giảm so với giá gốc → null, KHÔNG rơi về giá vãng lai — KH-DON-4);
+ * không dòng (vãng lai, không hạng, hạng không có dòng) → `uu_dai.gia` / `uu_dai.pt`.
  * `uu_dai` null / thiếu (POS cũ) / sai dạng / pt ≤ 0 → null (vẽ như cũ). App chỉ TRA — số tiền khách trả do báo giá / đơn quyết.
  */
 export function uuDaiChoKhach(mon, hangToi) {
   const u = mon && mon.uu_dai;
   if (!u || typeof u !== 'object') return null;
   const hop = (x) => !!x && laSo(x.gia) && x.gia >= 0 && laSo(x.pt) && x.pt > 0;
-  const dong = hangToi && Array.isArray(u.hang) ? u.hang.find((d) => d && d.hang_id === hangToi.id) : null;
-  if (hop(dong)) return { gia: dong.gia, pt: dong.pt };
+  const dong = dongUuDaiHang(mon, hangToi);
+  if (dong) return hop(dong) ? { gia: dong.gia, pt: dong.pt } : null;
   return hop(u) ? { gia: u.gia, pt: u.pt } : null;
 }
 
@@ -71,6 +79,8 @@ export function giaMotLy(mon, hangToi, co, dangGv = false) {
     if (coUuDaiCo(c)) {
       const u = uuDaiChoKhach(c, hangToi);
       if (u) return u.gia;
+      const d = dongUuDaiHang(c, hangToi); // dòng hạng pt 0: giá của khách = số POS gửi (không giảm, không rơi về giá vãng lai)
+      if (d) return d.gia;
       return c.uu_dai === null && !dangGv && !mon.dot && !mon.uu_dai ? giaChoKhach(c, hangToi) : null;
     }
     if (laGioVangMon(mon, dangGv)) return null;
@@ -79,7 +89,9 @@ export function giaMotLy(mon, hangToi, co, dangGv = false) {
     return dong && laSo(dong.gia) ? dong.gia : null;
   }
   const u = uuDaiChoKhach(mon, hangToi);
-  return u ? u.gia : giaChoKhach(mon, dangGv ? null : hangToi);
+  if (u) return u.gia;
+  const d = dongUuDaiHang(mon, hangToi); // dòng hạng pt 0 (đang có đợt / Giờ vàng mà khách không được giảm): đúng số POS gửi cho hạng khách
+  return d ? d.gia : giaChoKhach(mon, dangGv ? null : hangToi);
 }
 
 /**

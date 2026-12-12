@@ -54,9 +54,7 @@ export const TRANG_CHU = [
   { khoa: 'today.cta', man: M, ten: 'Banner Hôm nay: nút mặc định', loai: 'nut', macDinh: { chu: 'Xem Menu ›', dich: 'menu' } },
   // Ô Giờ vàng + ô Trắc nghiệm
   chu('home.gvk', 'Ô Giờ vàng: nhãn', 'Giờ vàng'),
-  chu('home.gv.chua', 'Ô Giờ vàng: khi chưa có (từ KH-UUDAI-GON Trang chủ ẩn ô khi Giờ vàng không chạy — chữ giữ cho ô dùng lại)', 'Hiện chưa có'),
   chu('home.gv.dang', 'Ô Giờ vàng: đang chạy', '{so} món đang giảm', { bien: ['so'] }),
-  chu('home.gv.cuoi', 'Ô Giờ vàng: sắp chạy', '{so} món cuối ngày', { bien: ['so'] }),
   khoa('home.gv.so', 'Phần trăm giảm, số món, giờ của Giờ vàng', 'pos', 'POS › Giờ vàng'),
   { khoa: 'home.q.anh', man: M, ten: 'Ô Trắc nghiệm: hình', loai: 'anh', macDinh: '/anh/the-chat-scale.svg', tiLe: '1:1' },
   chu('home.qk', 'Ô Trắc nghiệm: nhãn', 'Trắc nghiệm'),

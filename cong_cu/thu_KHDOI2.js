@@ -349,10 +349,18 @@ async function trinhDuyet(pw) {
   them('hai tab: tab khác đăng nhập khách khác → tab cũ không đổi bằng phiên lạ', {}, async (t, S, tabs) => {
     await vaoKho(t); await moHop(t, 0);
     await tabs[1].goto(URL0 + '/trangchu'); await tabs[1].evaluate(() => { localStorage.setItem('kh_token', 'tok-B'); localStorage.setItem('kh_chu', 'dau-vet-khach-B'); }); // tab 2: khách B đăng nhập (đăng nhập ghi token + kh_chu cùng lúc)
+    // KH-PHIEN-TAB (sau bài này): tab 1 nhận sự kiện `storage` → nạp lại như khách mới → hộp đổi của khách A đóng, không còn nút để bấm.
+    k('A6(5) tab 2 đổi khách → tab 1 tự nạp lại, hộp đổi của khách A đóng', await doi(t, async () => !(await co(t, '.dq-hop'))), await chu(t, '.dq-hop'));
+    await t.waitForTimeout(800);
+    k('A6(5) tab 1 sau khi tab 2 đổi khách → KHÔNG POST nào bằng phiên B, không màn "Đã đổi"', S.post.length === 0 && !/Đã đổi quà!/.test(await chu(t, '#doiqua')), JSON.stringify(S.post.map((x) => x.ai)));
+    // Chốt chặn trong luồng đổi (tab lỡ sự kiện storage — vd tab đóng băng): đổi khách NGAY trong tab đang mở hộp (cùng tab: không có sự kiện) → bấm Đổi → hộp báo, không POST.
+    await t.evaluate((c) => { localStorage.setItem('kh_token', 'tok-A'); localStorage.setItem('kh_chu', c); }, chu0);
+    await t.reload(); await t.waitForSelector('.phone'); await vaoKho(t); await moHop(t, 0);
+    await t.evaluate(() => { localStorage.setItem('kh_token', 'tok-B'); localStorage.setItem('kh_chu', 'dau-vet-khach-B'); });
     await bamDoi(t);
     await t.waitForTimeout(800);
-    k('A6(5) tab 1 bấm Đổi sau khi tab 2 đổi khách → KHÔNG POST nào bằng phiên B', S.post.length === 0, JSON.stringify(S.post.map((x) => x.ai)));
-    k('A6(5) hộp báo, không màn "Đã đổi"', await co(t, '.dq-hop [role=alert]') && !/Đã đổi quà!/.test(await chu(t, '#doiqua')));
+    k('A6(5) lỡ sự kiện storage: bấm Đổi sau khi đổi khách → KHÔNG POST nào bằng phiên B', S.post.length === 0, JSON.stringify(S.post.map((x) => x.ai)));
+    k('A6(5) lỡ sự kiện storage: hộp báo, không màn "Đã đổi"', await co(t, '.dq-hop [role=alert]') && !/Đã đổi quà!/.test(await chu(t, '#doiqua')));
   }, { trang: 2 });
 
   them('gia hạn đổi token CÙNG khách giữa lúc gửi và tự gửi lại → vẫn gửi, CÙNG ma_bam', { kich: [{ mat: true }] }, async (t, S) => {
