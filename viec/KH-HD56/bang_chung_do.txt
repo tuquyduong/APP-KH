@@ -1,0 +1,32 @@
+Bài thử đổi chạy trên GỐC c6051be (KHONG_TRINH_DUYET=1):
+cong_cu/thu_KHHD56.js:
+  ✗ A1 thiet_ke/HOP_DONG_API_KH.md = bản chép v56 (viec/KH-HD56/hop_dong_v56.md), PHIEN_BAN 56, có "Ghi chú v56"
+  ✗ A1 hợp đồng ghi `co[].uu_dai` cùng dạng `uu_dai` của món và `mon[].co` ở GET /don/:ma (khối máy đọc)
+  ✗ B1 v56 cỡ Lớn trong đợt: vãng lai 36000 (co[].uu_dai.gia), Bạc 34200, Vàng 32400 (dòng hạng); hạng không có dòng → uu_dai.gia
+  ✗ B1 v56 Giờ vàng (uu_dai món không đợt, /gio-vang đang chạy): Lớn theo co[].uu_dai — Vàng 32830, vãng lai 34300
+  ✗ B1 v56 dữ liệu lệch → null (không số sai): cỡ null mà /gio-vang đang chạy · cỡ null mà món có đợt · uu_dai sai dạng (giá chữ / pt 0)
+  ✗ B1 giaHinhDung (nút Thêm / dòng giỏ): Lớn ×2 vãng lai + Trân châu (đợt) = (36000 + 4000) × 2 = 80000
+  ✗ B3 monDatLai mang mon[].co (chuỗi): Lớn giữ "lon"; null / thiếu / sai kiểu → không có co (cỡ Thường); dòng thẻ bỏ qua  — {"them":[{"ma":"TLB","so_luong":1,"ghi_chu":"Ít đá"},{"ma":"TLB","so_luong":2,"ghi_chu":""},{"ma":"CFM","so_luong":1,"ghi_chu":""},{"ma":"TLB","so_luong":1,"ghi_chu":""}],"boQua":0}
+  ✗ B3 vào giỏ: Lớn là dòng riêng co "lon"; "thuong" gộp vào dòng Thường (không mang co)  — [{"ma":"TLB","so_luong":1,"ghi_chu":"Ít đá"},{"ma":"TLB","so_luong":3,"ghi_chu":""},{"ma":"CFM","so_luong":1,"ghi_chu":""}]
+  ✗ B3 App.jsx "Đặt lại" truyền co của dòng vào themMon
+  ✗ K5 POS giả mặc định: cỡ KHÔNG có khoá uu_dai (bài cũ chạy như trước); bật coUuDai thì có
+5 đạt · 10 hỏng
+cong_cu/thu_KHDOTCO.js:
+  ✗ B3 "Đặt lại" theo mon[].co (hợp đồng v56 — KH-HD56); dòng không co = cỡ Thường, không suy cỡ từ tên "(L)"
+40 đạt · 1 hỏng
+cong_cu/thu_KHHD47.js:
+  ✗ A1 bản chép v47 còn nguyên; thiet_ke/HOP_DONG_API_KH.md là bản chép mới nhất (v56 — KH-HD56), còn Ghi chú v46 + v47
+7 đạt · 1 hỏng
+cong_cu/thu_KHSODIACHI.js:
+  ✗ P6 bản chép v48 còn nguyên; thiet_ke/HOP_DONG_API_KH.md là bản chép mới nhất (v56 — KH-HD56), còn Ghi chú v48
+26 đạt · 1 hỏng
+
+Sau khi vá (nhánh viec/KH-HD56, KHONG_TRINH_DUYET=1):
+cong_cu/thu_KHHD56.js: 15 đạt · 0 hỏng
+cong_cu/thu_KHDOTCO.js: 41 đạt · 0 hỏng
+cong_cu/thu_KHHD47.js: 8 đạt · 0 hỏng
+cong_cu/thu_KHSODIACHI.js: 27 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHHD56.js: 15
+SỐ CA cong_cu/thu_KHDOTCO.js: 41
+SỐ CA cong_cu/thu_KHHD47.js: 8
+SỐ CA cong_cu/thu_KHSODIACHI.js: 27

@@ -104,8 +104,8 @@ const VANG = { id: 2, ten: 'Vàng' }, BAC = { id: 1, ten: 'Bạc' };
   k('B2 docBaoGia đọc dong[].co (null với món một cỡ / POS cũ)', J(bg.dong.map((d) => d.co)) === J(['thuong', 'lon', null]), J(bg.dong));
   k('A4 giam[] loai "dot" giữ tên đợt, xếp ĐẦU các dòng giảm', J(bg.giam) === J([{ loai: 'dot', soTien: 16000, ten: 'Khai trương' }, { loai: 'hang', soTien: 5000 }]), J(bg.giam));
   k('A4 tenGiam dot → "Ưu đãi Khai trương"; thiếu tên → "Ưu đãi đợt giảm giá"', thu(() => D.tenGiam({ loai: 'dot', ten: 'Khai trương' })) === 'Ưu đãi Khai trương' && thu(() => D.tenGiam({ loai: 'dot' })) === 'Ưu đãi đợt giảm giá');
-  k('B3 "Đặt lại" = cỡ Thường (GET /don/:ma CHƯA có mã cỡ trong hợp đồng — không đoán, không đọc trường lạ, không suy từ tên "(L)")',
-    J(thu(() => D.monDatLai({ mon: [{ ma: 'TLB', ten: 'Trà Lục Bảo (L)', so_luong: 1, co: 'lon' }, { ma: 'TLB', so_luong: 2 }] }, [TLB]))) === J({ them: [{ ma: 'TLB', so_luong: 1, ghi_chu: '' }, { ma: 'TLB', so_luong: 2, ghi_chu: '' }], boQua: 0 })
+  k('B3 "Đặt lại" theo mon[].co (hợp đồng v56 — KH-HD56); dòng không co = cỡ Thường, không suy cỡ từ tên "(L)"',
+    J(thu(() => D.monDatLai({ mon: [{ ma: 'TLB', ten: 'Trà Lục Bảo (L)', so_luong: 1, co: 'lon' }, { ma: 'TLB', ten: 'Trà Lục Bảo (L)', so_luong: 2 }] }, [TLB]))) === J({ them: [{ ma: 'TLB', so_luong: 1, ghi_chu: '', co: 'lon' }, { ma: 'TLB', so_luong: 2, ghi_chu: '' }], boQua: 0 })
     && !('co' in thu(() => D.docDon({ don: { ma: 'A1', mon: [{ ma: 'TLB', ten: 'Trà (L)', so_luong: 1, co: 'lon' }] } }).mon[0])));
   k('B2 tên dòng có cỡ: "Trà Lục Bảo (L)"; Thường → tên món; cỡ không còn → tên món (không hiện mã máy — dòng có cảnh báo)', J(thu(() => [GH.tenTheoCo(TLB, 'lon'), GH.tenTheoCo(TLB, ''), GH.tenTheoCo(anL, 'lon')])) === J(['Trà Lục Bảo (L)', 'Trà Lục Bảo', 'Trà Lục Bảo']));
   k('A4 tờ hoá đơn: dòng uu_dai_dot vào nhóm tiền, vẽ màu giảm', thu(() => HD.nhomHoaDon('uu_dai_dot') === 'tien' && HD.laDongGiam('uu_dai_dot') === true));

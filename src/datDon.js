@@ -395,7 +395,8 @@ export const xongChua = (tt) => KET_THUC.includes(tt);
 /**
  * "Đặt lại" một đơn cũ: món có `ma` còn trong menu → dòng giỏ (kèm topping của dòng còn trong toppingCua của món hôm nay — topping không còn bỏ, ly vẫn thêm);
  * món còn lại đếm `boQua`. Dòng thẻ hạng (v13) / dòng nạp (v17) không đặt lại, không đếm là "không còn bán".
- * Cỡ (v55): GET /don/:ma CHƯA có mã cỡ của dòng (hợp đồng v55 chỉ đổi tên "Trà (L)" — Câu hỏi 1 thư POS 12.12) → dòng đặt lại là cỡ Thường; App không suy cỡ từ tên.
+ * Cỡ (v56 "Ghi chú v56"): dòng mang `co` = `mon[].co` của GET /don/:ma khi là chuỗi (null / thiếu — món một cỡ, đơn cũ, POS cũ → cỡ Thường); giỏ tự bỏ "thuong" / mã sai
+ * dạng (gio.sachCo); cỡ quán đã ẩn → dòng giỏ có cảnh báo "Chọn lại cỡ" sẵn có (không tự đổi cỡ). App không suy cỡ từ tên "Trà (L)".
  */
 export function monDatLai(don, ds) {
   const them = [];
@@ -403,7 +404,7 @@ export function monDatLai(don, ds) {
   ((don && don.mon) || []).forEach((m) => {
     const mon = m.ma ? (ds || []).find((x) => x.ma === m.ma) : null;
     const topping = toppingDong(m).filter((t) => toppingCua(mon).some((x) => x.ma === t.ma)).map((t) => ({ ma: t.ma, so_phan: t.so_phan }));
-    if (mon && Number.isInteger(m.so_luong) && m.so_luong > 0) them.push({ ma: m.ma, so_luong: m.so_luong, ghi_chu: chu(m.ghi_chu), ...(topping.length ? { topping } : {}) });
+    if (mon && Number.isInteger(m.so_luong) && m.so_luong > 0) them.push({ ma: m.ma, so_luong: m.so_luong, ghi_chu: chu(m.ghi_chu), ...(topping.length ? { topping } : {}), ...(typeof m.co === 'string' && m.co ? { co: m.co } : {}) });
     else if (!['the', 'nap', 'gift'].includes(m.loai)) boQua++;
   });
   return { them, boQua };

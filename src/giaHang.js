@@ -31,7 +31,7 @@ export function giaToppingChoKhach(t, hangToi) {
   return t.dot && laSo(t.gia_dot) ? t.gia_dot : t.gia;
 }
 
-// ---- Cỡ ly (v55 "Ghi chú v55", CO-LY-1): `co` = [{ ma, ten, ten_ngan, gia, gia_hang[] }], cỡ Thường ĐẦU; món một cỡ `co: null`.
+// ---- Cỡ ly (v55 "Ghi chú v55", CO-LY-1): `co` = [{ ma, ten, ten_ngan, gia, gia_hang[], uu_dai (v56) }], cỡ Thường ĐẦU; món một cỡ `co: null`.
 export const CO_THUONG = 'thuong';
 /** Các cỡ bán được của món: mảng ≥ 2 phần tử hợp lệ (mã chuỗi, tên, giá là số) → mảng; còn lại (null, POS cũ, 1 cỡ) → null (không vẽ hàng cỡ). */
 export function coCua(mon) {
@@ -53,16 +53,27 @@ export function tenTheoCo(mon, co) {
 /** Món đang trong Giờ vàng theo POS v54: có `uu_dai` mà không đợt (`dot` null) — hoặc `/gio-vang` báo đang chạy cho món (`dangGv`, cả POS cũ chưa có `uu_dai`). */
 export const laGioVangMon = (mon, dangGv = false) => !!dangGv || (!!mon && !!mon.uu_dai && !mon.dot);
 
+/** POS có giá ưu đãi riêng cho cỡ (v56 "Ghi chú v56": mỗi `co[]` có khoá `uu_dai`, kể cả `null`)? POS v55 không có khoá → false (dùng luật cũ). */
+export const coUuDaiCo = (c) => !!c && Object.prototype.hasOwnProperty.call(c, 'uu_dai');
+
 /**
  * Giá MỘT ly cho khách (chỉ để hiện — tổng thật do POS báo); null = App KHÔNG có số đúng → ẩn số, không đoán. Luôn theo hạng khách (`uu_dai.hang[]` đã gồm luật chọn với Giờ vàng — v54).
  * - Cỡ Thường / không cỡ: ưu đãi của khách (uuDaiChoKhach); không ưu đãi: Giờ vàng đang chạy (POS cũ, `dangGv`) → giá gốc (luật D5 cũ); còn lại bảng `gia_hang`.
- * - Cỡ khác: Giờ vàng (dangGv / uu_dai không đợt) → null (hợp đồng chưa có giá cỡ trong Giờ vàng); có đợt → chỉ dòng `co[].gia_hang` của hạng khách (POS đã gồm đợt),
- *   khách không hạng / không dòng → null (`co[]` chưa có giá sau đợt — Câu hỏi 2 thư POS 12.12); không khuyến mãi → bảng `co[].gia_hang` / `co[].gia`. Cỡ không còn → null.
+ * - Cỡ khác, POS v56 (`co[].uu_dai` có khoá): ưu đãi của khách tính trên giá cỡ (uuDaiChoKhach của cỡ — cùng dạng, cùng luật với món); `uu_dai` null mà món không
+ *   khuyến mãi (không đợt, không uu_dai, /gio-vang không chạy) → bảng `co[].gia_hang` / `co[].gia`; lệch nhau (cỡ null mà món đang khuyến mãi, `uu_dai` sai dạng) → null.
+ * - Cỡ khác, POS v55 (không khoá): Giờ vàng (dangGv / uu_dai không đợt) → null; có đợt → chỉ dòng `co[].gia_hang` của hạng khách (POS đã gồm đợt), không dòng → null;
+ *   không khuyến mãi → bảng `co[].gia_hang` / `co[].gia`. Cỡ không còn → null.
  */
 export function giaMotLy(mon, hangToi, co, dangGv = false) {
   if (co && co !== CO_THUONG) {
     const c = timCo(mon, co);
-    if (!c || laGioVangMon(mon, dangGv)) return null;
+    if (!c) return null;
+    if (coUuDaiCo(c)) {
+      const u = uuDaiChoKhach(c, hangToi);
+      if (u) return u.gia;
+      return c.uu_dai === null && !dangGv && !mon.dot && !mon.uu_dai ? giaChoKhach(c, hangToi) : null;
+    }
+    if (laGioVangMon(mon, dangGv)) return null;
     if (!mon.dot && !mon.uu_dai) return giaChoKhach(c, hangToi);
     const dong = hangToi && Array.isArray(c.gia_hang) ? c.gia_hang.find((d) => d && d.hang_id === hangToi.id) : null;
     return dong && laSo(dong.gia) ? dong.gia : null;

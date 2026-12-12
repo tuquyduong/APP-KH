@@ -25,8 +25,8 @@ import { GHI_CHU_TOI_DA, giaHinhDung, hangTopCua, ghiChuNhanhCo, doiGhiChuNhanh 
 // Thêm vào giỏ như demo (KH-MUA-1): ghi chú cho quán (≤ 200 ký tự), số lượng, nút "Thêm vào giỏ" kèm giá hình dung (ly + topping) × số lượng.
 // Topping + nút ghi chú nhanh (KH-TOPPING-1, hợp đồng v20): `mon.tops` / `mon.toiDa` do App gắn (menuLoc.monChoTrang); topping đang chọn là state của màn này.
 // Cỡ ly (v55, KH-DOT-CO): món có `co` ≥ 2 cỡ → hàng chọn cỡ như demo (.size-row), Thường (phần tử đầu) chọn sẵn; giá trên trang + nút theo cỡ đang chọn.
-// Ưu đãi (v54): món có `uu_dai` → giá gốc gạch + giá của khách + nhãn −% (demo p.flash) — áp cho cỡ Thường. Cỡ khác: món không khuyến mãi → bảng giá của cỡ đó;
-// có khuyến mãi → chỉ hiện số khi App có số đúng (giaMotLy), không thì chỉ tên cỡ + "-pt%" (Câu hỏi 2 thư POS 12.12).
+// Ưu đãi (v54): món có `uu_dai` → giá gốc gạch + giá của khách + nhãn −% (demo p.flash) — cỡ Thường. Cỡ khác: POS v56 có `co[].uu_dai` → cùng kiểu, trên giá CỠ đó;
+// không ưu đãi → bảng giá của cỡ; POS v55 (cỡ không có `uu_dai`) có khuyến mãi → chỉ hiện số khi App có số đúng (giaMotLy), không thì chỉ tên cỡ + "-pt%".
 // Nhãn ảnh kèm chữ "Giờ vàng" CHỈ khi % của khách BẰNG % Giờ vàng (giá khách đang là giá Giờ vàng); khác (vd ưu đãi hạng thấp hơn) → chỉ "-x%" (chat quyết 12.12).
 // Chưa chọn đường (COMBO-1a). Món chưa có nội dung: chỉ tên + giá + nhóm.
 export default function TrangMon({ mon, lui, moQR, them }) {
@@ -48,7 +48,7 @@ export default function TrangMon({ mon, lui, moQR, them }) {
   const gv = tt && maGv.has(mon.ma) ? tt : null;
   const dangGv = !!gv && gv.pha === 'dang';
   const uuKhach = uuDaiChoKhach(mon, hangToi); // v54: ưu đãi của KHÁCH (uu_dai.hang[] đã gồm luật chọn với Giờ vàng) — cỡ Thường
-  const uu = cCo ? null : uuKhach;
+  const uu = cCo ? uuDaiChoKhach(cCo, hangToi) : uuKhach; // v56: cỡ khác Thường có `co[].uu_dai` (POS v55: không có → null)
   const khuyenMai = !!uuKhach || dangGv || !!mon.dot;
   const laGiaGv = !!uu && dangGv && uu.pt === gv.phanTram; // % khách = % Giờ vàng (/gio-vang) → nhãn ảnh kèm chữ "Giờ vàng"
   const giaCo = cCo ? giaMotLy(mon, hangToi, cCo.ma, dangGv) : null; // null = App không có số đúng cho (cỡ, khách) → không hiện số
@@ -89,7 +89,7 @@ export default function TrangMon({ mon, lui, moQR, them }) {
       <div className="detail-cat" {...ndDau('menu.nhom')}><En ten={nhom.ic} s={14} /> {tenNhom(mon)}</div>
       <NhanMon mon={mon} lop="nhan-mon-ct" />
       <div className="detail-name" {...ndDau('menu.mon')}>{mon.ten}</div>
-      {uu ? <GiaUuDai uu={uu} goc={mon.gia} lon /> : bac ? <BacGiaChiTiet bac={bac} />
+      {uu ? <GiaUuDai uu={uu} goc={(cCo || mon).gia} lon /> : bac ? <BacGiaChiTiet bac={bac} />
         : cCo ? giaCo !== null && <div className="detail-price-row" {...ndDau('mon.co')}><span className="now">{dinhDangGia(giaCo)}</span></div>
           : gia && <div className="detail-price-row"><span className="now">{gia}</span></div>}
       {gv && <GhiChuGioVang tt={gv} />}
@@ -114,7 +114,7 @@ export default function TrangMon({ mon, lui, moQR, them }) {
             <>
               <Chu k="mon.co.t" as="div" className="opt-title" />
               <div className="size-row" role="radiogroup" aria-label={nd('mon.co.t')}>
-                {dsCo.map((c, i) => <OCo key={c.ma} c={c} uu={i === 0 ? uuKhach : null} gia={giaMotLy(mon, hangToi, i === 0 ? '' : c.ma, dangGv)} hangToi={dangGv && !uuKhach ? null : hangToi}
+                {dsCo.map((c, i) => <OCo key={c.ma} c={c} uu={i === 0 ? uuKhach : uuDaiChoKhach(c, hangToi)} gia={giaMotLy(mon, hangToi, i === 0 ? '' : c.ma, dangGv)} hangToi={dangGv && !uuKhach ? null : hangToi}
                   pt={uuKhach ? uuKhach.pt : dangGv ? gv.phanTram : null} on={i === 0 ? !cCo : cCo === c} chon={() => datMaCo(i === 0 ? '' : c.ma)} />)}
               </div>
             </>
@@ -173,7 +173,7 @@ export default function TrangMon({ mon, lui, moQR, them }) {
 }
 
 /**
- * Một ô cỡ ly (demo renderDetail .size-opt): tên cỡ POS + giá cỡ đó cho khách (`gia` = giaMotLy). Cỡ Thường có ưu đãi (`uu`, v54) → giá ưu đãi (kiểu p.flash của demo);
+ * Một ô cỡ ly (demo renderDetail .size-opt): tên cỡ POS + giá cỡ đó cho khách (`gia` = giaMotLy). Cỡ có ưu đãi (`uu`: Thường v54, cỡ khác v56 `co[].uu_dai`) → giá ưu đãi (kiểu p.flash của demo);
  * `gia` null (cỡ khác trong Giờ vàng / đợt mà POS không có số đúng cho khách) → chỉ tên cỡ + "-{pt}%" của POS (không tự nhân); giá hạng khác giá cỡ → `.m` giá + tên hạng
  * + "Giá thường …" (.r); còn lại `.m` giá. Mọi số TRA bảng POS.
  */

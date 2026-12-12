@@ -382,12 +382,12 @@ export default function App() {
   const vaoGio = (chu) => { datThongBao(chu); di(taoDuongDan('giohang')); };
   // Thêm món xong QUAY LẠI trang trước (QĐ 31.10; mở thẳng link món → /menu, cha của /mon) — không nhảy vào giỏ.
   const themVaoGio = (mon, so, ghiChu, topping, co) => { doiGio(themMon(gio, mon.ma, so, ghiChu, topping, co)); datThongBao(nd('app.daThem', { ten: mon.ten })); luiVe(); };
-  // "Đặt lại" đọc `mon[].ma` (hợp đồng v5) — mở cùng cờ DAT_ONLINE; vẫn vào giỏ (G2).
+  // "Đặt lại" đọc `mon[].ma` (hợp đồng v5) + `mon[].co` (v56 — đúng cỡ) — mở cùng cờ DAT_ONLINE; vẫn vào giỏ (G2).
   const datLai = (ma) => (!ds.length ? Promise.resolve(datThongBao(nd('app.menuChua'))) : layChiTietDon(ma).then((r) => {
     const { them, boQua } = monDatLai(r.don, ds);
     const boChu = boQua ? nd('app.boQua', { so: boQua }) : '';
     if (!them.length) { datThongBao(boChu || nd('app.donRong')); return; }
-    doiGio(them.reduce((g, d) => themMon(g, d.ma, d.so_luong, d.ghi_chu, d.topping), gio));
+    doiGio(them.reduce((g, d) => themMon(g, d.ma, d.so_luong, d.ghi_chu, d.topping, d.co), gio));
     vaoGio(`${nd('app.daThemNhieu', { so: demMon(them) })}${boChu ? ' · ' + boChu : ''}`);
   }, (e) => datThongBao(e.message)));
   const xongDatDon = (don) => { datChonVc(CHON_RONG) /* đơn sau tự chọn voucher lại từ đầu (KH-VOUCHER-3 soát vòng 2) */; lamMoi([cuaToi, cuaDon, cuaDiem, cuaVoucher]); di(taoDuongDan('theodoi', { ma: don.ma })); };

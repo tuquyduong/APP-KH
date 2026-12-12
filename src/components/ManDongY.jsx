@@ -34,8 +34,8 @@ export function dungDongY(khiXong) {
   return { dang, loi, dongY };
 }
 
-/** Khoá danh mục của câu đang hiện — dinhDang.khoaLoiTheoCode (CÙNG thứ tự loiTheoCode): chủ quán gõ đè ô Báo lỗi từ quầy → mục đó; POS gửi lời (v50: "Để tiếp tục, bạn cần
- *  đọc và đồng ý Chính sách của quán") → 🔒 dy.pos; không gửi → chữ dự phòng loi.CHUA_DONG_Y (bật Điều kiện GD chung: loi.CHUA_DONG_Y_DK). */
+/** Khoá danh mục của câu đang hiện — dinhDang.khoaLoiTheoCode (CÙNG thứ tự loiTheoCode): chủ quán gõ đè ô Báo lỗi từ quầy → mục đó; POS gửi lời (v56: "Để tiếp tục, bạn cần
+ *  đọc và đồng ý Chính sách riêng tư và Điều kiện giao dịch chung của quán" — App hiện nguyên văn) → 🔒 dy.pos; không gửi → chữ dự phòng loi.CHUA_DONG_Y (bật Điều kiện GD chung: loi.CHUA_DONG_Y_DK). */
 const dauCauPos = (e) => ndDau(khoaLoiTheoCode(e && e.code, e && e.duLieu && e.duLieu.error) || 'dy.pos');
 
 export default function ManDongY({ deSau, loiPos = null, khiDongY }) {
