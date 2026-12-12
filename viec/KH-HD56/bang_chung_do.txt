@@ -1,4 +1,4 @@
-Bài thử đổi chạy trên GỐC c6051be (KHONG_TRINH_DUYET=1):
+Bài thử đổi chạy trên GỐC 8e9b16f (main sau KH-UUDAI-GON; KHONG_TRINH_DUYET=1):
 cong_cu/thu_KHHD56.js:
   ✗ A1 thiet_ke/HOP_DONG_API_KH.md = bản chép v56 (viec/KH-HD56/hop_dong_v56.md), PHIEN_BAN 56, có "Ghi chú v56"
   ✗ A1 hợp đồng ghi `co[].uu_dai` cùng dạng `uu_dai` của món và `mon[].co` ở GET /don/:ma (khối máy đọc)
@@ -21,7 +21,7 @@ cong_cu/thu_KHSODIACHI.js:
   ✗ P6 bản chép v48 còn nguyên; thiet_ke/HOP_DONG_API_KH.md là bản chép mới nhất (v56 — KH-HD56), còn Ghi chú v48
 26 đạt · 1 hỏng
 
-Sau khi vá (nhánh viec/KH-HD56, KHONG_TRINH_DUYET=1):
+Sau khi vá (nhánh viec/KH-HD56 rebase lên 8e9b16f, KHONG_TRINH_DUYET=1):
 cong_cu/thu_KHHD56.js: 15 đạt · 0 hỏng
 cong_cu/thu_KHDOTCO.js: 41 đạt · 0 hỏng
 cong_cu/thu_KHHD47.js: 8 đạt · 0 hỏng
