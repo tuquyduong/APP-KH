@@ -7,8 +7,9 @@ chính sách tắt — việc này KHÔNG đụng phần đó (số bản chính
 
 ## Nghiệm thu
 - A (bài trình duyệt đỏ sẵn trên main cec6887): tìm nguyên nhân từng bài; lỗi App → sửa src/; bài lỗi thời → sửa bài (mục "Bài thử cũ sửa"):
-  thu_KHDOI2 ca "hai tab: tab khác đăng nhập khách khác"; thu_KHTHANHDUOI1 A3 (đệm đáy màn 1280); thu_KHUI3d B4 (đếm số lần gọi cửa); thu_KHIOSWEB5 A1 (thongbao);
-  thu_KHMENUHL B4 / B8b. Bài nào xanh khi chạy lại (máy bận) thì ghi rõ, không sửa.
+  thu_KHDOI2 ca "hai tab: tab khác đăng nhập khách khác"; thu_KHTHANHDUOI1 A3 (đệm đáy màn 1280); thu_KHIOSWEB5 A1 (thongbao); thu_KHMENUHL B4 / B8b.
+  Bổ sung (điều phối 12.12 tối): thu_KHNHANH2 A1 (bấm tab Menu quá 5 phút: 0 lượt /menu); thu_KHNHANMON B3 (tab nhãn Trang chủ); thu_KHSUATONG1 ca LM "ở Ưu đãi vẫn hỏi /menu".
+  thu_KHUI3d (B4 nay xanh), thu_KHSINH1, thu_KHUI4 do máy viec/KH-THU-TONG-2b lo — KHÔNG sửa. Bài nào xanh khi chạy lại (máy bận) thì ghi rõ, không sửa.
 - B1 Ưu đãi (đã đăng nhập): /toi chưa về → KHÔNG vẽ thẻ "Thẻ hội viên" chung rồi đổi sang thẻ hạng (chớp); giữ chỗ thẻ trống cùng khổ, như TheHangToi.
   /toi lỗi → thẻ chung như cũ; /toi về → thẻ như cũ.
 - B2 tab Giờ vàng: có Giờ vàng (đang / sắp chạy) mà không món nào ghép được trên menu App → câu đúng nghĩa (mục danh mục MỚI `ud.tab.gv.khongMon`
@@ -48,15 +49,22 @@ chính sách tắt — việc này KHÔNG đụng phần đó (số bản chính
 - cong_cu/thu_KHUI3c.js
 - cong_cu/thu_KHUUDAIGON.js
 - cong_cu/thu_KHGVANHMON.js
+- cong_cu/thu_KHNHANH2.js
+- cong_cu/thu_KHNHANMON.js
+- cong_cu/thu_KHSUATONG1.js
 
 ## Bài thử cũ sửa
 - cong_cu/thu_KHDOI2.js — ca Chromium "hai tab": từ KH-PHIEN-TAB tab cũ tự nạp lại khi tab khác đổi khách (hộp đổi đóng) → canh luật đó; chốt chặn trong luồng đổi thử bằng đổi khách cùng tab (lỡ sự kiện storage). Chỉ ca Chromium.
 - cong_cu/thu_KHTHANHDUOI1.js — A3 Chromium đo đệm đáy ở Trang chủ, nơi từ KH-CHAN-TRANG-2/3 có chân trang web (phap_ly.css 28 px) → đo 64 px ở Menu (không chân trang), 28 px ở Trang chủ. Chỉ ca Chromium.
 - cong_cu/thu_KHIOSWEB5.js — A1 danh sách quét thiếu trang /thongbao (KH-THONG-BAO thêm sau bài) → thêm thongbao (đã / chưa đăng nhập) + tin mẫu dài ở POS giả. Chỉ ca Chromium.
 - cong_cu/thu_KHMENUHL.js — B4 / B8b Chromium: từ KH-DOT-CO nhóm "Nhiều ưu đãi nhất" chỉ có món khi POS gửi `uu_dai` (v54) → POS giả bật dotCo ở hai ca đó. Chỉ ca Chromium.
+- cong_cu/thu_KHNHANH2.js — A1 Chromium chờ 6 phút ở Trang chủ, nơi từ KH-UUDAI-GON menu tự hỏi lại mỗi phút (TRANG_LAM_MOI) → menu không cũ, bấm Menu 0 lượt; chờ ở Tài khoản (không món). Chỉ ca Chromium.
+- cong_cu/thu_KHNHANMON.js — B3 Chromium: chủ quán 12.12 11:41 Trang chủ CHỈ 2 tab Bán chạy nhất · Món mới (Hot / Đặc biệt còn ở Menu Highlands, B5). Chỉ ca Chromium.
+- cong_cu/thu_KHSUATONG1.js — ca LM Chromium: từ KH-UUDAI-GON Ưu đãi / Trang chủ tự làm mới menu (lưới món giá ưu đãi) → canh Ưu đãi CÓ hỏi lại, Tài khoản KHÔNG. Chỉ ca Chromium.
 
-Bài cũ đổi theo luật mới (KHÔNG miễn — bản sửa đỏ trên gốc, là bài đỏ hợp lệ, có SỐ CA):
-cong_cu/thu_KHUI3c.js (B1 ô mờ Giờ vàng → luật PA-A), cong_cu/thu_KHUUDAIGON.js (C2 thêm câu `ud.tab.gv.khongMon`), cong_cu/thu_KHGVANHMON.js (A1 nenAnh dò trong suốt một lần mỗi cỡ).
+## Bài cũ đổi theo luật mới
+KHÔNG miễn — bản sửa đỏ trên gốc, là bài đỏ hợp lệ, có SỐ CA trong bang_chung_do.txt: thu_KHUI3c (B1 ô mờ Giờ vàng → luật PA-A), thu_KHUUDAIGON (C2 thêm câu
+`ud.tab.gv.khongMon`), thu_KHGVANHMON (A1 nenAnh dò trong suốt một lần mỗi cỡ).
 
 ## Ngân sách
 ~60 dòng src + ~200 dòng thử.
