@@ -54,3 +54,10 @@
   thông báo của App trong Cài đặt (khung vẫn nhận đặt nhắc có chuông → App web thôi phát → không kêu). Chủ quán quyết có cần xử lý.
 - (b) Nút "Tắt" (✕) / "Xem" trên dải nhắc không huỷ lần kêu 2–3 đã đặt trên máy (có từ trước KH-IOS-GHIAM).
 - (c) `thiet_ke/HOP_DONG_CAU_NOI_IOS.md` mục 2c chưa ghi hành vi App web "nhắc đã đặt thành công với chuông → không phát trong trang" (KH-IOS-KEU-DOI) — để chat ghi khi đổi cau_noi 3.
+
+## Cổng (sau soát vòng 1)
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . ebaae28 HEAD viec/KH-IOS-NHO` (head 6c1ca3b): ✓ CỔNG CHẠY ĐẠT — chạy trên bản clone MỚI `/tmp/cong_nho` của nhánh
+  (cổng tự `npm ci` vào node_modules riêng của clone, không liên kết; không chạy `npm ci` trong kho làm việc).
+- `node tu_chay/cong.js tinh . ebaae28 HEAD viec/KH-IOS-NHO` (sau dòng HEAD ĐÃ KIỂM): ✓ CỔNG TĨNH ĐẠT.
+
+HEAD ĐÃ KIỂM: 6c1ca3b493412276cbdefba637c484e9d3c0d890
