@@ -16,7 +16,7 @@ CSS mới `src/giaoDien/demo_dot.css` CHÉP NGUYÊN dòng demo 183, 202, 724–7
 ## Trang món — demo `renderDetail`
 | Khối trong demo | Đã làm | Khác gì, lý do |
 |---|---|---|
-| `.detail-hero .tag` "-20% Giờ vàng" | Giờ vàng (`uu_dai` không đợt, hoặc POS cũ đang Giờ vàng): "-{pt}% Giờ vàng" như demo (mục `mon.gvNhan`, pt của khách); đợt: "-{pt}%" (`mon.dot.nhan`) | đợt không phải Giờ vàng nên không chữ "Giờ vàng" — (a) dữ liệu POS v54 |
+| `.detail-hero .tag` "-20% Giờ vàng" | giá khách đang là giá Giờ vàng (% khách = % /gio-vang) hoặc POS cũ đang Giờ vàng: "-{pt}% Giờ vàng" như demo (mục `mon.gvNhan`); đợt, hoặc ưu đãi hạng thấp hơn Giờ vàng: "-{pt}%" (`mon.dot.nhan`) — chat quyết 12.12 | đợt không phải Giờ vàng nên không chữ "Giờ vàng" — (a) dữ liệu POS v54 |
 | `.detail-price-row` `.now` + `.old` | như demo, cho cỡ Thường | cỡ khác Thường: không khuyến mãi → bậc giá của cỡ; có khuyến mãi → chỉ hàng giá khi App có số đúng (hạng khách có dòng `co[].gia_hang`, đợt), không thì KHÔNG hàng giá — (a) hợp đồng chưa có giá cỡ trong ưu đãi (Câu hỏi 2) |
 | `.opt-title` "Kích cỡ" + `.sug-tag` "Đề xuất" | `.opt-title` "Kích cỡ" (mục `mon.co.t`) | bỏ "Đề xuất": (b) chữ mẫu của demo, POS không có cỡ đề xuất |
 | `.size-row` / `.size-opt` (`on`), `<b>` tên cỡ; flash: `<span>` giá; hội viên: `.m` giá + `<small>` hạng, `.r` "Giá thường …" | y demo: tên cỡ POS (`co[].ten`), Thường chọn sẵn (nhớ theo mã cỡ); Thường có ưu đãi → `<span>` giá ưu đãi; khách có hạng → `.m` + hạng + `.r` (`mon.co.giaThuong`); còn lại `.m` giá cỡ | demo "Size M / Size L" là chữ mẫu — App hiện tên POS (b). Cỡ khác trong ưu đãi mà App không có số đúng: `<span>` chỉ "-{pt}%" của POS, không giá — (a) Câu hỏi 2 |

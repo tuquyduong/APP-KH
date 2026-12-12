@@ -1,13 +1,13 @@
-Gốc: main 078727b (nhánh rebase từ ab45491 lên 078727b — soát vòng 1). Bài của nhánh chép vào bản gốc (git archive 078727b → /tmp/gocdc, node_modules của máy),
+Gốc: main 2b21d87 (nhánh rebase ab45491 → 078727b → 2b21d87 — soát vòng 2). Bài của nhánh chép vào bản gốc (git archive 2b21d87 → /tmp/gocdc, node_modules của máy),
 chạy KHONG_TRINH_DUYET=1 (như cổng: POS giả của GỐC).
 thu_KHDOTCO.js trên gốc: 9 đạt · 32 hỏng (A1–A3 không có uuDaiChoKhach / giaToppingChoKhach, Ưu đãi nhiều nhất theo giá hạng; B1–B5 không cỡ: giỏ gộp TLB Lớn + Thường
   thành một dòng, thân báo giá không co, docBaoGia bỏ dong[].co, không giaMotLy / laGioVangMon; giam "dot" không lên đầu / mất tên; C1 không mục danh mục / CSS / quyết định,
   home.deal.so chỉ đường luật cũ) · trên nhánh 41 đạt · 0 hỏng
-  Chromium (code gốc + POS giả của nhánh, cờ dotCo / gv): 28 đạt · 56 hỏng · Chromium trên nhánh: 134 đạt · 0 hỏng
+  Chromium (code gốc + POS giả của nhánh, cờ dotCo / gv): 30 đạt · 57 hỏng · Chromium trên nhánh: 138 đạt · 0 hỏng
 thu_KHMENUHL2.js (bài cũ đổi theo luật mới — quyết định 22:10 11.12) trên gốc: 0 đạt · 1 hỏng (uuDaiNhieuNhat ký hiệu cũ ném lỗi ở U1) · trên nhánh 15 đạt · 0 hỏng · Chromium 46 · 0
 thu_KHND2.js (bài cũ đổi theo luật mới) trên gốc: 28 đạt · 2 hỏng (Ưu đãi chỉ món uu_dai; Giờ vàng có uu_dai vẫn vào) · trên nhánh 30 đạt · 0 hỏng
 thu_KHTN3.js (bài cũ đổi theo luật mới) trên gốc: 7 đạt · 1 hỏng (phần Ưu đãi theo uu_dai — ném lỗi) · trên nhánh 47 đạt · 0 hỏng
-Đột biến (viec/KH-DOT-CO/dot_bien.py, soát vòng 1): đối chứng XANH 41 · 0 (KHONG_TRINH_DUYET=1) và 134 · 0 (Chromium); 20 / 20 đột biến bị bắt.
+Đột biến (viec/KH-DOT-CO/dot_bien.py, soát vòng 2): đối chứng XANH 41 · 0 (KHONG_TRINH_DUYET=1) và 138 · 0 (Chromium); 22 / 22 đột biến bị bắt.
 SỐ CA cong_cu/thu_KHDOTCO.js: 41
 SỐ CA cong_cu/thu_KHMENUHL2.js: 15
 SỐ CA cong_cu/thu_KHND2.js: 30

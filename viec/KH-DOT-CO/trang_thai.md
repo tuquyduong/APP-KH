@@ -1,5 +1,5 @@
 # KH-DOT-CO — trạng thái
-- Máy làm việc của chat App KH, 11.12 tối, nhánh `viec/KH-DOT-CO` (kho /home/claude/w-ghiam), làm từ main ab45491, soát vòng 1 rebase lên main 078727b (KH-SAN-SALE). Không push.
+- Máy làm việc của chat App KH, 11.12 tối, nhánh `viec/KH-DOT-CO` (kho /home/claude/w-ghiam), làm từ main ab45491, rebase lên main 078727b (soát vòng 1) rồi 2b21d87 (soát vòng 2, có KH-PHIEN-TAB). Không push.
   Kế hoạch cỡ ly: chủ quán duyệt 22:10 11.12 (ke_hoach.md).
 ## Đã làm
 ### Phần 1 — v54 đợt giảm giá (chỉ hiển thị)
@@ -29,6 +29,12 @@
   nút đi tiếp khoá tới khi dòng đó được xoá; Thanh toán: cảnh báo `tt.coHet` + "Về giỏ hàng".
 - POS giả (`viec/KH-THU-TONG-1/pos_gia.js`): cờ `tinh.dotCo` (+ `tinh.coAn`) — /menu có dot / gia_dot / uu_dai / co, báo giá theo cỡ + dòng `dot` đầu, `dong[].co`, CO_KHONG_BAN,
   tên đơn "(L)", hoá đơn `uu_dai_dot`. Tắt (mặc định) → y như trước (bài cũ không đổi; thu_KHTONG1 / KHNHANMON / KHMUA1c Chromium xanh).
+### Soát vòng 2 (chat 12.12 — chức năng 11/11, KHÔNG ĐẠT vì hồ sơ + chữ) — đã sửa
+- Hai % "Giờ vàng" trái nhau: nhãn ảnh Trang món kèm chữ "Giờ vàng" CHỈ khi % của khách BẰNG % Giờ vàng (/gio-vang) — giá khách đang là giá Giờ vàng; khác (giá hạng thấp hơn)
+  → chỉ "-x%" (chat quyết 12.12). Thẻ món giữ nhãn "-x%" (không chữ Giờ vàng) + chip Giờ vàng của /gio-vang như cũ.
+- Chữ mô tả /admin: `gio.co.lai` (nút không xoá dòng), `tt.coHet` ({mon} = tên trơn); chú thích TrangMon về giá cỡ khi có ưu đãi.
+- Bài: G2 (hạng 33% thấp hơn Giờ vàng 30% → "-33%"), G4 (vãng lai, 30% = Giờ vàng → "-30% Giờ vàng"), G3 (dòng giỏ cỡ Thường đang Giờ vàng = 26.000đ giá hạng);
+  đột biến VS-GV-NHAN-ANH (luôn "Giờ vàng"), VS-GV-NHAN-ANH-MAT (không bao giờ), VS-GV-GIO-D5 (dòng giỏ quay về luật D5).
 ### Khoá danh mục mới (mọi mục tới được ở /admin › Chữ của màn này — bài thu_KHDOTCO C1)
 - Sửa được: `mon.co.t` (Kích cỡ), `mon.co.giaThuong`, `hien.mon.co` (battat), `mon.dot.nhan` (-{pt}%), `gio.co.ten` ({ten} ({co})), `gio.co.het`, `gio.co.lai`, `tt.coHet`, `giam.dot`, `giam.dotTron`.
 - Khoá 🔒 POS: `mon.co` → "POS › Cài đặt › Cỡ ly"; `mon.dot` → "POS › Quản lý › Khuyến mãi › Đợt giảm giá".
@@ -43,7 +49,7 @@
 - `dungMenu` (đổi phiên) bỏ `gia_hang` nhưng giữ `uu_dai.hang[]` / `co[].gia_hang` — vô hại (giá chọn theo hạng của khách đang đăng nhập; khách vãng lai dùng `uu_dai.gia`).
 - Trang món Giờ vàng: ô ghi chú Giờ vàng (GhiChuGioVang, từ /gio-vang) in % CHUNG (vd −30%) trong khi nhãn ảnh / giá theo % của hạng khách (vd -33%) — có từ trước, ngoài phiếu;
   nếu chủ quán muốn cùng một số → việc nhỏ sau (ghi chú lấy `uu_dai` của khách).
-## Đột biến (`viec/KH-DOT-CO/dot_bien.py`; đối chứng XANH 41 · 0 và Chromium 134 · 0) — 20 / 20 bị bắt
+## Đột biến (`viec/KH-DOT-CO/dot_bien.py`; đối chứng XANH 41 · 0 và Chromium 138 · 0) — 22 / 22 bị bắt
 | Chỗ vá | Đột biến | Ca đỏ |
 |---|---|---|
 | `dongGui` gửi `co` | VS-BO-GUI-CO | B2 thân báo giá |
@@ -62,26 +68,25 @@
 | tải lại /menu khi CO_KHONG_BAN (Giỏ) | BV-TAI-LAI-MENU-CO | Chromium B4 ×5 |
 | thẻ món Giờ vàng theo hạng (`dangGv ? null` cũ) | VS-GV-BO-HANG-THE | Chromium G1 ×2 |
 | Trang món Giờ vàng theo hạng | VS-GV-BO-HANG-TRANG-MON | Chromium G2 ×2 |
-| nhãn "-x% Giờ vàng" | VS-GV-NHAN-ANH | Chromium G2 |
+| nhãn "Giờ vàng" chỉ khi % khách = % Giờ vàng | VS-GV-NHAN-ANH, VS-GV-NHAN-ANH-MAT | Chromium G2, G4 |
+| dòng giỏ cỡ Thường Giờ vàng theo hạng | VS-GV-GIO-D5 | Chromium G3 |
 | "Chọn lại cỡ" không xoá dòng | VS-CHON-LAI-XOA-DONG | Chromium B4 ×3 |
 | Thanh toán: CO_KHONG_BAN khi đặt đơn | BV-TT-CO-KHONG-BAN | Chromium B4 ×2 |
 | tên "(L)" trên dòng giỏ | BV-TEN-CO-GIO | Chromium B2 ×4 |
 Tên đột biến: VS-BO-GUI-CO, VS-KHOA-DONG-KHONG-CO, VS-UU-DAI-MON-KHONG-DOT, VS-CO-THUONG-GUI, BV-CO-HET, VS-DOT-KHONG-DAU, VS-UU-DAI-HANG-CHUNG, VS-GIA-CO-THUONG,
 VS-DAT-LAI-DOC-CO, VS-CO-GV-GIA-SAI, VS-CO-DOT-VANG-LAI-GIA-GOC, VS-BO-TOPPING-KHONG-CON-MAT-CO, VS-TOPPING-KHONG-DOT, BV-TAI-LAI-MENU-CO, VS-GV-BO-HANG-THE,
-VS-GV-BO-HANG-TRANG-MON, VS-GV-NHAN-ANH, VS-CHON-LAI-XOA-DONG, BV-TT-CO-KHONG-BAN, BV-TEN-CO-GIO.
-## Kiểm (máy làm việc, sau soát vòng 1, trên 078727b)
-- Chromium (NODE_PATH=$(npm root -g)), từng bài một: thu_KHDOTCO 134/0 · thu_KHMUA1 130/0 · thu_KHTOPPING1 158/0 · thu_KHMENUHL2 46/0.
-  (Vòng trước, trên ab45491: thu_KHND2 151/0 · thu_KHTN3 63/0 · thu_KHUI3a 87/0 · thu_KHTHEMON1 32/0 · thu_KHNHANMON 43/0 · thu_KHMUA1c 113/0 · thu_KHTONG1 56/0.)
+VS-GV-BO-HANG-TRANG-MON, VS-GV-NHAN-ANH, VS-GV-NHAN-ANH-MAT, VS-GV-GIO-D5, VS-CHON-LAI-XOA-DONG, BV-TT-CO-KHONG-BAN, BV-TEN-CO-GIO.
+## Kiểm (máy làm việc, sau soát vòng 2, trên 2b21d87)
+- Chromium (NODE_PATH=$(npm root -g)), từng bài một: thu_KHDOTCO 138/0 · thu_KHMUA1 130/0 · thu_KHPHIENTAB 55/0.
+  (Vòng 1 trên 078727b: thu_KHTOPPING1 158/0 · thu_KHMENUHL2 46/0; vòng đầu trên ab45491: thu_KHND2 151/0 · thu_KHTN3 63/0 · thu_KHUI3a 87/0 · thu_KHTHEMON1 32/0 ·
+  thu_KHNHANMON 43/0 · thu_KHMUA1c 113/0 · thu_KHTONG1 56/0.)
 - Không trình duyệt: thu_KHDOTCO 41/0 · thu_KHMENUHL2 15/0 · thu_KHND2 30/0 · thu_KHTN3 47/0.
 - K5: giỏ cũ (không `co`) mở được, báo giá không `co`, đi tiếp được; POS cũ (dotCo tắt): thẻ như trước, không hàng cỡ, không tab Ưu đãi (không món `uu_dai`).
-- Ảnh (`so_anh/`, chụp lại TOÀN BỘ sau commit code 6a1b6f9 + sửa vị trí cuộn của bài): 390 / 360 / 430 + cặp khối demo ↔ App có ô tô lệch (`cap_the_*`, `cap_co_*`) — đã mở xem.
+- Ảnh (`so_anh/`): ảnh App chụp lại TOÀN BỘ sau commit code soát vòng 2 (390 / 360 / 430; Giờ vàng: the_mon_gio_vang_390, trang_mon_gio_vang_hang_390 "-33%",
+  trang_mon_gio_vang_vang_lai_390 "-30% Giờ vàng", trang_mon_gio_vang_lon_390, gio_gio_vang_390) — đã mở xem; cặp khối demo ↔ App + tô lệch (`cap_the_*`, `cap_co_*`) từ vòng 1 (hai khối không đổi).
 ## Thử tay (chủ quán, điện thoại)
 1. Mở Trà Lục Bảo (khi POS bật cỡ + đợt): thấy giá gạch + "-x%", hàng "Kích cỡ" Thường / Lớn; chọn Lớn → nút Thêm vào giỏ đổi giá; thêm cả Thường và Lớn → Giỏ có 2 dòng, dòng "(L)".
 2. Trang chủ → tab "Ưu đãi nhiều nhất": chỉ món đang có đợt / Giờ vàng, % lớn trước (đăng nhập hạng khác thì thứ tự theo % của hạng mình).
 3. Giỏ có dòng Lớn, ở POS ẩn cỡ Lớn → mở Giỏ: dòng Lớn mờ "Quán không còn bán cỡ này" + "Chọn lại cỡ" (mở Trang món, dòng cũ vẫn trong giỏ), nút Tiếp tục mờ tới khi xoá dòng đó.
-## Cổng (soát vòng 1, gốc mới 078727b)
-- `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du`: 148 đạt · 0 hỏng.
-- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 078727b HEAD viec/KH-DOT-CO` (HEAD 63a43d2, node_modules thật — không symlink): ✓ CỔNG CHẠY ĐẠT — A11 / A12: 4 bài đỏ hợp lệ trên gốc,
-  không xin miễn; hai cảnh báo A16 (thu_KHMENUHL2, thu_KHTN3 dừng sớm trên gốc vì hàm cũ ném lỗi — đúng dự kiến).
-- Chưa chạy: soát độc lập vòng 2 (chat App KH).
-HEAD ĐÃ KIỂM: 63a43d2
+## Cổng (soát vòng 2, gốc 2b21d87)
+(ghi sau khi chạy)
