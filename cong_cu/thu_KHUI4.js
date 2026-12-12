@@ -73,6 +73,7 @@ if (require.main === module) (async () => {
   k('A6 danh mục có nhóm "Màn rộng" (src/noiDung/nd/manRong.js) gộp vào DANH_MUC', mr.length >= 1 && /MAN_RONG/.test(docTho('src/noiDung/nd/index.js')));
   k('A6 khối có công tắc hien.mr.tren (battat, mặc định bật); chân trang: hien.ct (KH-PHAP-LY-1)', ['hien.mr.tren', 'hien.ct'].every((x) => DM[x] && DM[x].loai === 'battat' && DM[x].macDinh === true));
   k('A6 chân trang cũ (mr.chan.*) đã gỡ, thay bằng chân trang KH-PHAP-LY-1 (ct.*, pl.*; số liệu POS là mục khoá 🔒 ct.pos)', !Object.keys(DM).some((x) => x.startsWith('mr.chan')) && DM['ct.moTa'] && DM['ct.pos'] && DM['ct.pos'].khoaBoi === 'pos');
+  k('A6 chân trang màn rộng kiểu B (KH-CHAN-TRANG-3, chủ quán 12.12 08:30): Hộ kinh doanh ghi theo Giấy chứng nhận (nhãn ct.hkd.*), hàng dưới không lặp ĐKHKD / MST (ct.dk, ct.mst gỡ)', ['ct.hkd.diaChi', 'ct.hkd.dk', 'ct.hkd.chuHo'].every((x) => DM[x]) && !DM['ct.dk'] && !DM['ct.mst']);
   k('A6 thanh trên dùng lại khoá sẵn có (tab.*, home.logo, mqr.tieuDe, brand.ten) — không khoá trùng chữ', ['tab.trangchu', 'tab.menu', 'tab.giohang', 'tab.uudai', 'tab.taikhoan', 'home.logo', 'mqr.tieuDe', 'brand.ten'].every((x) => DM[x]) && !mr.some((m) => /^mr\.(tab|logo|maThanhVien)/.test(m.khoa)));
   const lk = ND.kiemDanhMuc(IDX.DANH_MUC);
   k('A6 kiemDanhMuc sạch', lk.length === 0, lk.slice(0, 3).join(' | '));
@@ -210,7 +211,7 @@ async function trinhDuyet(pw) {
         k(`A2 ${ten} thanh tab dưới ẩn`, !(await hien(t, '.tabbar')));
         const [okG, rG] = await giua(t, rong >= 1264 ? 1136 : rong - 64);
         k(`A3 ${ten} nội dung ≤ 1200 px, giữa màn`, okG, rG);
-        const chan = await t.evaluate(() => { const c = document.querySelector('.ctw'), s = document.querySelector('.screens'); return !!c && c.parentElement === s && s.lastElementChild === c && getComputedStyle(c).display === 'block' && /08:00 – 22:00/.test(c.innerText); });
+        const chan = await t.evaluate(() => { const c = document.querySelector('.ctw'), s = document.querySelector('.screens'); return !!c && c.parentElement === s && s.lastElementChild === c && getComputedStyle(c).display === 'block' && /08:00 – 22:00/.test(c.textContent); }); // kiểu B (KH-CHAN-TRANG-3): giờ nằm trong nhóm Liên hệ gập — có trong trang, chạm nút mới thấy
         const coChan = await t.locator('.ctw').count();
         if (d === '/trangchu') k(`A3 ${ten} chân trang (KH-PHAP-LY-1) màu mận ở cuối khung cuộn (giờ mở cửa lấy từ POS)`, chan);
         else k(`A3 ${ten} KHÔNG có chân trang — chỉ Trang chủ (KH-CHAN-TRANG-2, chủ quán 11.12)`, coChan === 0, String(coChan));
@@ -355,11 +356,18 @@ async function trinhDuyet(pw) {
     const r = await t.evaluate(() => { const c = document.querySelector('.ctw .ctw-giua').getBoundingClientRect(), b = document.querySelector('.cms-bar').getBoundingClientRect(); return { chanDay: Math.round(c.bottom), suaDinh: Math.round(b.top) }; });
     k('A7 [1440] Chế độ sửa, cuộn tới cuối: chân trang nằm TRÊN thanh sửa', r.chanDay <= r.suaDinh, J(r));
     // §11: MỌI mục đang hiện ở chân trang có nút ✎ / 🔒 RIÊNG và BẤM ĐƯỢC (tâm nút trúng chính nút — không bị nút khác / thanh sửa che)
-    const KHOA_CHAN = ['brand.ten', 'ct.moTa', 'pl.hkd.t', 'pl.lh.t', 'pl.lh.gio', 'ct.pos', 'pl.cs.t', 'pl.cs.riengTu', 'pl.ht.t', 'pl.ht.don'];
-    const bam = await t.evaluate((ds) => Object.fromEntries(ds.map((x) => { const ps = [...document.querySelectorAll(`.cms-pen[data-but="${x}"]`)].filter((p) => p.closest('.cms-lop'));
+    // Kiểu B (KH-CHAN-TRANG-3): Hộ kinh doanh không tiêu đề (nhãn ct.hkd.*); dòng của Liên hệ / Chính sách / Hỗ trợ nằm trong nhóm gập — mở từng nhóm (mỗi lúc một nhóm) rồi kiểm
+    const docBut = (ds) => t.evaluate((ds) => Object.fromEntries(ds.map((x) => { const ps = [...document.querySelectorAll(`.cms-pen[data-but="${x}"]`)].filter((p) => p.closest('.cms-lop'));
       const ok = ps.filter((p) => { const q = p.getBoundingClientRect(), e = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return e === p || p.contains(e); });
       const chan = [...document.querySelectorAll('.ctw [data-nd]')].some((e) => e.dataset.nd === x);
-      return [x, { chan, but: ps.length, bamDuoc: ok.length, khoa: ps.some((p) => p.textContent === '🔒') }]; })), KHOA_CHAN);
+      return [x, { chan, but: ps.length, bamDuoc: ok.length, khoa: ps.some((p) => p.textContent === '🔒') }]; })), ds);
+    const bam = await docBut(['brand.ten', 'ct.moTa', 'ct.hkd.diaChi', 'pl.lh.t', 'ct.pos', 'pl.cs.t', 'pl.ht.t']);
+    for (const [nhom, khoa] of [['lh', 'pl.lh.gio'], ['cs', 'pl.cs.riengTu'], ['ht', 'pl.ht.don']]) {
+      await t.locator(`.ctw [aria-controls="ctw-bd-${nhom}"]`).evaluate((b) => b.click()); // bấm thẳng nút nhóm (không qua toạ độ — bút ✎ của tiêu đề nằm sát)
+      await doi(t, async () => { const r = await docBut([khoa]); return r[khoa].bamDuoc > 0; }, 4000);
+      Object.assign(bam, await docBut([khoa]));
+    }
+    const KHOA_CHAN = Object.keys(bam);
     const thieu = KHOA_CHAN.filter((x) => !bam[x].chan || !bam[x].bamDuoc);
     k('A6 [1440] Chế độ sửa: mọi mục chân trang (chữ + giờ 🔒 POS) có nút riêng, bấm được; giờ POS hiện 🔒', thieu.length === 0 && bam['ct.pos'].khoa, J(thieu.length ? Object.fromEntries(thieu.map((x) => [x, bam[x]])) : bam['ct.pos']));
   });

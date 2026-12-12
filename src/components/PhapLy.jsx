@@ -11,6 +11,7 @@ import { coLienHe } from '../noiDung/lienHe.js';
 import { nd, ndAnh, ndDau, ndHien, ndPhan } from '../noiDung/nd.js';
 import Chu from './Chu.jsx';
 import { bam } from './bam.js';
+import { Ico } from './BieuTuong.jsx';
 import { dongChinhSach } from '../chinhSach.js';
 import '../giaoDien/phap_ly.css';
 
@@ -18,6 +19,8 @@ import '../giaoDien/phap_ly.css';
 // Công tắc tắt → 5 dòng của Điều kiện ẩn, nhóm Chính sách chỉ có Chính sách riêng tư (trang /dieu-kien-giao-dich vẫn mở được bằng đường dẫn).
 
 const ngoai = { target: '_blank', rel: 'noopener noreferrer' };
+/** Số giấy tờ bỏ cách / dấu để so (MST trùng số ĐKKD dù gõ khác cách → không lặp). */
+const soGon = (x) => String(x || '').replace(/[^0-9A-Za-z]/g, '').toUpperCase();
 
 /** Giờ mở cửa hôm nay của POS; chưa có → null (ẩn, không bịa). */
 function dungGioHomNay() {
@@ -44,22 +47,30 @@ export function dungNhomPhapLy(mo) {
   const dong = (khoa, bien, k) => <div key={k || khoa} className="pl-d" {...ndDau(khoa)}>{ndPhan(khoa, bien)}</div>;
   const gt = (x) => <span key="x" {...pos}>{x}</span>;
   const link = (khoa, chon) => <button key={khoa} type="button" className="pl-l" {...ndDau(khoa)} {...bam(chon)}>{nd(khoa)}</button>;
+  // Hộ kinh doanh ghi theo Giấy chứng nhận (KH-CHAN-TRANG-3, chủ quán 12.12 08:30): nhãn vàng đậm (mục ct.hkd.*) + giá trị POS; MST chỉ khi khác số ĐKKD; trường null → bỏ phần đó.
+  const nhan = (khoa) => <b className="ct-nhan" {...ndDau(khoa)}>{nd(khoa)}</b>;
+  const mst = HKD.mst && soGon(HKD.mst) !== soGon(HKD.soDk) ? HKD.mst : '';
+  const capK = HKD.ngayCap && HKD.noiCap ? 'ct.hkd.cap' : HKD.ngayCap ? 'ct.hkd.capNgay' : HKD.noiCap ? 'ct.hkd.capNoi' : '';
   const hkd = [
     HKD.ten && <div key="ten" className="pl-d pl-ten" {...pos}>{HKD.ten}</div>,
-    diaChi && dong('pl.hkd.diaChi', { x: gt(diaChi) }),
-    HKD.soDk && (
-      <div key="dk" className="pl-d" {...ndDau('pl.hkd.dk')}>
-        {ndPhan('pl.hkd.dk', { so: gt(HKD.soDk) })}
-        {HKD.noiCap && HKD.ngayCap && <span {...ndDau('pl.hkd.cap')}>{ndPhan('pl.hkd.cap', { noi: <span key="n" {...pos}>{HKD.noiCap}</span>, ngay: <span key="g" {...pos}>{HKD.ngayCap}</span> })}</span>}
+    diaChi && <div key="dc" className="pl-d">{nhan('ct.hkd.diaChi')} {gt(diaChi)}</div>,
+    (HKD.soDk || mst) && (
+      <div key="dk" className="pl-d">
+        {HKD.soDk && <>{nhan('ct.hkd.dk')} {gt(HKD.soDk)}</>}
+        {mst && <>{HKD.soDk && ' · '}{nhan('ct.hkd.mst')} {gt(mst)}</>}
+        {HKD.soDk && capK && <span {...ndDau(capK)}>{ndPhan(capK, { ngay: <span key="g" {...pos}>{HKD.ngayCap}</span>, noi: <span key="n" {...pos}>{HKD.noiCap}</span> })}</span>}
       </div>
     ),
-    HKD.mst && dong('pl.hkd.mst', { x: gt(HKD.mst) }),
-    HKD.daiDien && dong('pl.hkd.daiDien', { x: gt(HKD.daiDien) }),
+    HKD.daiDien && <div key="ch" className="pl-d">{nhan('ct.hkd.chuHo')} {gt(HKD.daiDien)}</div>,
   ];
+  // Liên hệ: chỉ biểu tượng + giá trị (KH-CHAN-TRANG-3); chữ pl.lh.* thành nhãn đọc cho người khiếm thị (aria-label).
+  const lhDong = (k, href, ico, khoa, x, them = {}) => (
+    <a key={k} className="pl-d ct-lh" href={href} aria-label={nd(khoa, { x })} {...them} {...ndDau(khoa)}><Ico ten={ico} s={14} lop="ct-ico" />{gt(x)}</a>
+  );
   const lh = [
-    dienThoai && <a key="dt" className="pl-d" href={`tel:${dienThoai.replace(/[^\d+]/g, '')}`} {...ndDau('pl.lh.dienThoai')}>{ndPhan('pl.lh.dienThoai', { x: gt(dienThoai) })}</a>,
-    email && <a key="em" className="pl-d" href={`mailto:${email}`} {...ndDau('pl.lh.email')}>{ndPhan('pl.lh.email', { x: gt(email) })}</a>,
-    zalo && <a key="za" className="pl-d" href={zalo.href} {...ngoai} {...ndDau('pl.lh.zalo')}>{ndPhan('pl.lh.zalo', { x: gt(zalo.chu) })}</a>,
+    dienThoai && lhDong('dt', `tel:${dienThoai.replace(/[^\d+]/g, '')}`, 'phone', 'pl.lh.dienThoai', dienThoai),
+    email && lhDong('em', `mailto:${email}`, 'mail', 'pl.lh.email', email),
+    zalo && lhDong('za', zalo.href, 'chat', 'pl.lh.zalo', zalo.chu, ngoai),
     gio && dong('pl.lh.gio', { mo: <span key="mo" {...pos}>{gio.mo}</span>, dong: <span key="dong" {...pos}>{gio.dong}</span> }),
     (banDo || diaChi) && <a key="bd" className="pl-l" href={banDo || linkBanDo(diaChi)} {...ngoai} {...ndDau('pl.lh.chiDuong')}>{nd('pl.lh.chiDuong')}</a>,
   ];
@@ -70,15 +81,15 @@ export function dungNhomPhapLy(mo) {
     .filter((g) => g.dong.length);
 }
 
-/** Một nhóm của chân trang: Hộ kinh doanh luôn mở; nhóm khác trên điện thoại gập lại (chạm tiêu đề để mở) — màn rộng luôn mở (CSS). */
-function Gap({ g }) {
-  const [moRa, datMo] = useState(false);
+/** Một nhóm của chân trang: Hộ kinh doanh luôn mở. Kiểu B (KH-CHAN-TRANG-3): 3 nhóm còn lại là nút tròn một hàng, nội dung mở xuống NGUYÊN chiều ngang dưới hàng nút
+ *  (CSS: display:contents + order), mỗi lúc một nhóm — `ChanTrang` giữ nhóm đang mở. */
+function Gap({ g, moRa, chon }) {
   const luonMo = g.id === 'hkd';
   return (
-    <section className={`ctw-gap${luonMo || moRa ? ' mo' : ''}${luonMo ? ' luon' : ''}`}>
+    <section className={`ctw-gap ctw-${g.id}${luonMo || moRa ? ' mo' : ''}${luonMo ? ' luon' : ''}`}>
       {luonMo ? <Chu k={g.t} as="h4" />
-        : <h4 {...ndDau(g.t)}><button type="button" aria-expanded={moRa} onClick={() => datMo(!moRa)}>{nd(g.t)}<span className="ctw-mui" aria-hidden="true">▾</span></button></h4>}
-      <div className="ctw-bd">{g.dong}</div>
+        : <h4 {...ndDau(g.t)}><button type="button" aria-expanded={moRa} aria-controls={`ctw-bd-${g.id}`} onClick={chon}>{nd(g.t)}<span className="ctw-mui" aria-hidden="true">▾</span></button></h4>}
+      <div className="ctw-bd" id={`ctw-bd-${g.id}`}>{g.dong}</div>
     </section>
   );
 }
@@ -90,18 +101,15 @@ export function NhanBct() {
   return <a className="nhan-bct" href={link} {...ngoai} {...ndDau('ct.bct.link')}><img src={anh} alt={nd('ct.bct.chu')} title={nd('ct.bct.chu')} loading="lazy" {...ndDau('ct.bct.anh')} /></a>;
 }
 
-/** Chân trang web 3 tầng. `mo(trang, tham)` mở một trang của App. Ẩn khi tắt `hien.ct`. */
+/** Chân trang web: ≥ 1024 px 3 tầng kiểu B (KH-CHAN-TRANG-3); < 1024 px một dòng gọn `.ctw-gon` (chủ quán 12.12 08:41). `mo(trang, tham)` mở một trang của App. Ẩn khi tắt `hien.ct`. */
 export function ChanTrang({ mo }) {
+  const [moNhom, datMoNhom] = useState(null);
   const nhom = dungNhomPhapLy(mo);
   const pos = ndDau('ct.pos');
   const appStore = duongAppStore(nd('cai.appStore'));
   const zalo = linkZalo(LIEN_HE.zalo);
   if (!ndHien('hien.ct')) return null;
-  const duoi = [
-    HKD.ten && <span key="bq" {...ndDau('ct.banQuyen')}>{ndPhan('ct.banQuyen', { ten: <span key="t" {...pos}>{HKD.ten}</span> })}</span>,
-    HKD.soDk && <span key="dk" {...ndDau('ct.dk')}>{ndPhan('ct.dk', { so: <span key="s" {...pos}>{HKD.soDk}</span> })}</span>,
-    HKD.mst && <span key="mst" {...ndDau('ct.mst')}>{ndPhan('ct.mst', { mst: <span key="m" {...pos}>{HKD.mst}</span> })}</span>,
-  ].filter(Boolean);
+  const coBct = !!linkBct(nd('ct.bct.link'));
   return (
     <footer className="ctw">
       <div className="ctw-tren">
@@ -118,11 +126,17 @@ export function ChanTrang({ mo }) {
           )}
         </div>
       </div>
-      <div className="ctw-giua"><div className="ctw-tr">{nhom.map((g) => <Gap key={g.id} g={g} />)}</div></div>
-      {(duoi.length > 0 || linkBct(nd('ct.bct.link'))) && (
+      <div className="ctw-giua"><div className="ctw-tr">{nhom.map((g) => <Gap key={g.id} g={g} moRa={moNhom === g.id} chon={() => datMoNhom(moNhom === g.id ? null : g.id)} />)}</div></div>
+      {/* < 1024 px (chủ quán 12.12 08:41): khối trên ẩn (CSS) — chỉ MỘT dòng nhỏ: © + "Thông tin quán ›" mở trang Về Tứ Quý Đường (đủ thông tin hộ kinh doanh; khách vãng lai không vào Tài khoản) */}
+      <div className="ctw-gon">
+        {HKD.ten && <><span {...ndDau('ct.banQuyen')}>{ndPhan('ct.banQuyen', { ten: <span key="t" {...pos}>{HKD.ten}</span> })}</span><span aria-hidden="true"> · </span></>}
+        <button type="button" className="ctw-gon-mo" {...ndDau('ct.gon.mo')} onClick={() => mo('vetqd')}>{nd('ct.gon.mo')}</button>
+      </div>
+      {(HKD.ten || coBct) && (
         <div className="ctw-duoi">
           <div className="ctw-tr">
-            <span className="ctw-bq">{duoi.flatMap((x, i) => (i ? [<span key={`c${i}`} aria-hidden="true"> · </span>, x] : [x]))}</span>
+            {/* Hàng dưới chỉ bản quyền (KH-CHAN-TRANG-3: số ĐKKD / MST đã ở khối Hộ kinh doanh, không lặp) */}
+            {HKD.ten && <span className="ctw-bq" {...ndDau('ct.banQuyen')}>{ndPhan('ct.banQuyen', { ten: <span key="t" {...pos}>{HKD.ten}</span> })}</span>}
             <NhanBct />
           </div>
         </div>

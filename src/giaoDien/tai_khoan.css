@@ -1,0 +1,8 @@
+/* Tài khoản › nhóm "Hỗ trợ" · "Chính sách" kiểu Highlands (KH-CHAN-TRANG-3, chủ quán 12.12 08:41): thẻ trắng bo góc như thẻ của demo (.ve-the), mỗi dòng chữ + ›.
+   Màu chỉ biến của demo (K9). */
+.tk-gon{ background:var(--white); border-radius:12px; padding:0 14px; box-shadow:0 2px 10px rgba(142,27,76,.08); margin-bottom:8px; }
+.tk-gon-d{ display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:48px; padding:12px 0; box-sizing:border-box; border-bottom:1px solid var(--line);
+  font-size:14px; font-weight:600; color:var(--ink); text-decoration:none; cursor:pointer; }
+.tk-gon-d:last-child{ border-bottom:0; }
+.tk-gon-t{ min-width:0; overflow-wrap:anywhere; }
+.tk-gon-chev{ flex:none; font-size:18px; line-height:1; color:var(--muted); }

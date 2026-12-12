@@ -137,7 +137,8 @@ if (require.main === module) (async () => {
   k('B1 /taikhoan/xoa: trang xoatk, tab taikhoan, CẦN đăng nhập, nút lùi về /taikhoan', r2.trang === 'xoatk' && r2.canDN === true && r2.tab === 'taikhoan' && r2.cha === '/taikhoan' && L.canDangNhap('xoatk', false) === true, JSON.stringify(r2));
   k('A4 ChinhSach.jsx: đầu màn DauManCon + nút lùi (luiVe) như các màn khác; App.jsx gắn tuyến, KHÔNG che /chinh-sach-rieng-tu (và /dieu-kien-giao-dich — KH-DKGD) bằng ManDongY', /<DauManCon tieuDe=\{nd\('csrt\.tieuDe'\)\} lui=\{lui\}/.test(doc('src/pages/ChinhSach.jsx')) && /trang === 'chinhsach' && <ChinhSach lui=\{luiVe\} canDongY=\{dangNhap && canHoiDongY\(khachToi\)\} \/>/.test(doc('src/App.jsx')) && /canHoiDongY\(khachToi\) && trang !== 'chinhsach' && trang !== 'dieukien' && !coVe\(\)/.test(doc('src/App.jsx')));
   const tk = doc('src/pages/TaiKhoan.jsx'), ht = doc('src/pages/HoTro.jsx');
-  k('A4 Tài khoản: dòng "Về Tứ Quý Đường & chính sách" (KH-PHAP-LY-1 — chứa Chính sách riêng tư) LUÔN hiện (không nằm trong coLienHe), đặt sau dòng Hỗ trợ; Hỗ trợ có dòng cuối Chính sách riêng tư', /coLienHe\(LIEN_HE\) && <DongMenu[^\n]*\n\s*<DongMenu bieuTuong="name" ten="ve\.tieuDe"[^\n]*chon=\{moVe\}/.test(tk) && /bam\(moChinhSach\)/.test(ht) && /csrt\.dongHoTro/.test(ht));
+  // KH-CHAN-TRANG-3 (chủ quán 12.12 08:41): dòng "Về Tứ Quý Đường & chính sách" + dòng Hỗ trợ gom vào hai nhóm kiểu Highlands "Hỗ trợ" · "Chính sách" — lối tới chính sách vẫn LUÔN có
+  k('A4 Tài khoản: nhóm Hỗ trợ có dòng "Về Tứ Quý Đường" LUÔN hiện (không nằm trong coLienHe), nhóm Chính sách có "Chính sách bảo vệ dữ liệu cá nhân" LUÔN hiện (KH-CHAN-TRANG-3); Hỗ trợ có dòng cuối Chính sách riêng tư', /\n\s*<DongGon k="tk\.ho\.ve" chon=\{moVe\} \/>/.test(tk) && /\n\s*<DongGon k="tk\.cs\.riengTu" chon=\{\(\) => moTrang\('chinhsach'\)\} \/>/.test(tk) && /bam\(moChinhSach\)/.test(ht) && /csrt\.dongHoTro/.test(ht));
   k('B1 Tài khoản: chữ "Xoá tài khoản" ngay dưới Đăng xuất, công tắc hien.xoaTK mặc định BẬT', /tk\.dangXuat" as="div" className="acc-out"[^\n]*\n\s*\{ndHien\('hien\.xoaTK'\) && <Chu k="xtk\.lien"/.test(tk) && (IDX.DANH_MUC.find((m) => m.khoa === 'hien.xoaTK') || {}).macDinh === true);
 
   // ── A5 Hỗ trợ ──
@@ -184,7 +185,7 @@ if (require.main === module) (async () => {
   const la = [];
   for (const f of TEP) for (const m of docTho(f).matchAll(/(?:nd|ndDau|ndPhan|ndHien)\(\s*'(\w+\.[\w.]+)'|\bk="(\w+\.[\w.]+)"|(?:ten|phu|khoaTieuDe)="(\w+\.[\w.]+)"/g)) { const x = m[1] || m[2] || m[3]; if (!theo.has(x)) la.push(`${f}:${x}`); }
   k('C6 mọi khoá nội dung dùng ở các màn mới / đổi có trong danh mục', la.length === 0, la.join(', '));
-  const moi = ['xtk.lien', 'hien.xoaTK', 've.tieuDe', 've.phu', 'pl.cs.riengTu', 'csrt.tieuDe', 'csrt.dongHoTro', 'xtk.tieuDe', 'xtk.nut', 'xtk.hieu', 'xtk.loi', 'dy.tieuDe', 'dy.p', 'dy.doc', 'dy.dongY', 'dy.deSau', 'dy.deSau.phu', 'dy.dk.truoc', 'dy.dk.lienKet', 'dy.dk.can', 'dy.loi', 'ht.diaChi', 'ht.diaChi.t', 'loi.XAC_NHAN_SAI', 'loi.CON_DON_DANG_LAM', 'loi.TK_GIA_DINH', 'loi.CHUA_DONG_Y', 'tieuDe.chinhsach', 'tieuDe.xoatk'];
+  const moi = ['xtk.lien', 'hien.xoaTK', 've.tieuDe', /* ve.phu gỡ — KH-CHAN-TRANG-3 */ 'pl.cs.riengTu', 'csrt.tieuDe', 'csrt.dongHoTro', 'xtk.tieuDe', 'xtk.nut', 'xtk.hieu', 'xtk.loi', 'dy.tieuDe', 'dy.p', 'dy.doc', 'dy.dongY', 'dy.deSau', 'dy.deSau.phu', 'dy.dk.truoc', 'dy.dk.lienKet', 'dy.dk.can', 'dy.loi', 'ht.diaChi', 'ht.diaChi.t', 'loi.XAC_NHAN_SAI', 'loi.CON_DON_DANG_LAM', 'loi.TK_GIA_DINH', 'loi.CHUA_DONG_Y', 'tieuDe.chinhsach', 'tieuDe.xoatk'];
   k('C6 các khoá phiếu yêu cầu đều có (mọi thứ mới khách thấy sửa được ở /admin)', moi.every((x) => theo.has(x)), moi.filter((x) => !theo.has(x)).join(','));
   const H = require(path.join(GOC, 'cong_cu/ha_no_chu.js'));
   const du = TEP.filter((f) => !/App\.jsx|DangNhap\.jsx|TaiKhoan\.jsx/.test(f)).filter((f) => !docTho(f) || H.demChuCung(docTho(f)) > 0);
@@ -423,10 +424,10 @@ async function trinhDuyet(pw) {
   them('lien-ket-tai-khoan', {}, {}, async ({ t }) => {
     await mo(t, '/taikhoan');
     await t.waitForSelector('#account .acc-it');
-    const hang = t.locator('#account .acc-it', { hasText: 'Về Tứ Quý Đường & chính sách' });
-    k('A4 Tài khoản: dòng "Về Tứ Quý Đường & chính sách" (chứa Chính sách riêng tư — KH-PHAP-LY-1) hiện kể cả khi quán chưa khai số liên hệ (không có dòng Hỗ trợ)', (await hang.count()) === 1 && (await dem(t, '#account .acc-it .t b:text-is("Hỗ trợ")')) === 0, JSON.stringify({ n: await hang.count(), ht: await dem(t, '#account .acc-it .t b:text-is("Hỗ trợ")') }));
-    const t1 = await t.evaluate(() => [...document.querySelectorAll('#account .acc-it, #account .acc-out, #account .xtk-lien')].map((e) => e.className.split(' ')[0] + ':' + (e.querySelector('.t b, b') || e).textContent.trim().slice(0, 40)));
-    k('B1 Tài khoản: "Đăng xuất" rồi chữ nhỏ nhạt "Xoá tài khoản" ngay dưới; dòng Chính sách nằm trước Đăng xuất', /menu-item:Về Tứ Quý Đường & chính sách[^|]*\|acc-out:Đăng xuất\|xtk-lien:Xoá tài khoản$/.test(t1.slice(-3).join('|')) && parseFloat(await kieu(t, '#account .xtk-lien', 'fontSize')) <= 13, t1.join('|'));
+    const hang = t.locator('#account .tk-gon-d', { hasText: 'Về Tứ Quý Đường' }); // KH-CHAN-TRANG-3: nhóm "Hỗ trợ" kiểu Highlands
+    k('A4 Tài khoản: dòng "Về Tứ Quý Đường" (nhóm Hỗ trợ — KH-CHAN-TRANG-3) hiện kể cả khi quán chưa khai số liên hệ (không có dòng Hỗ trợ khách hàng)', (await hang.count()) === 1 && (await dem(t, '#account [data-nd="tk.hoTro"]')) === 0, JSON.stringify({ n: await hang.count(), ht: await dem(t, '#account [data-nd="tk.hoTro"]') }));
+    const t1 = await t.evaluate(() => [...document.querySelectorAll('#account .acc-it, #account .tk-gon-d, #account .acc-out, #account .xtk-lien')].map((e) => e.className.split(' ')[0] + ':' + (e.querySelector('.t b, b, .tk-gon-t') || e).textContent.trim().slice(0, 40)));
+    k('B1 Tài khoản: "Đăng xuất" rồi chữ nhỏ nhạt "Xoá tài khoản" ngay dưới; dòng Chính sách nằm trước Đăng xuất', /tk-gon-d:Chính sách bảo vệ dữ liệu cá nhân\|acc-out:Đăng xuất\|xtk-lien:Xoá tài khoản$/.test(t1.slice(-3).join('|')) && parseFloat(await kieu(t, '#account .xtk-lien', 'fontSize')) <= 13, t1.join('|'));
     await hang.click();
     k('A4 bấm → trang Về Tứ Quý Đường (KH-PHAP-LY-1)', await doi(t, async () => url(t) === '/ve-tu-quy-duong'), url(t));
     await t.locator('#vetqd .ve-dong', { hasText: 'Chính sách riêng tư' }).click();
@@ -470,8 +471,8 @@ async function trinhDuyet(pw) {
     await mo(t, '/taikhoan');
     await t.waitForSelector('#account .acc-it');
     const t1 = await t.evaluate(() => [...document.querySelectorAll('#account .menu-item .t b, #account .menu-item .t span')].map((e) => e.textContent.trim()));
-    const ds = await t.evaluate(() => [...document.querySelectorAll('#account .acc-it')].map((e) => e.textContent.trim().slice(0, 14)));
-    k('A4 quán đã khai liên hệ: Tài khoản có CẢ dòng Hỗ trợ và dòng Về Tứ Quý Đường & chính sách (sau Hỗ trợ — KH-PHAP-LY-1)', ds.findIndex((x) => /^Hỗ trợ/.test(x)) >= 0 && ds.findIndex((x) => /^Về Tứ Quý/.test(x)) === ds.findIndex((x) => /^Hỗ trợ/.test(x)) + 1, ds.join('|') + t1.length);
+    const ds = await t.evaluate(() => [...document.querySelectorAll('#account .acc-it, #account .tk-gon-d')].map((e) => e.textContent.trim().slice(0, 17)));
+    k('A4 quán đã khai liên hệ: nhóm Hỗ trợ có dòng Về Tứ Quý Đường rồi Hỗ trợ khách hàng (KH-CHAN-TRANG-3)', ds.findIndex((x) => /^Hỗ trợ khách hàng/.test(x)) >= 0 && ds.findIndex((x) => /^Hỗ trợ khách hàng/.test(x)) === ds.findIndex((x) => /^Về Tứ Quý/.test(x)) + 1, ds.join('|') + t1.length);
   });
 
   // ── C3–C5: màn đồng ý của khách cũ ──

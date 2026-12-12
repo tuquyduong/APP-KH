@@ -26,6 +26,9 @@ try { PG = require(path.join(GOC, 'viec/KH-THU-TONG-1/pos_gia.js')); } catch { /
   k('A2 /admin: nhóm "Chân trang" KHÔNG còn ở mọi màn; thuộc Trang chủ (Chữ của màn này ở Trang chủ có đủ mục chân trang)', Array.isArray(MN.NHOM_MOI_MAN) && !MN.NHOM_MOI_MAN.includes('Chân trang') && MN.NHOM_THEO_TRANG.trangchu.includes('Chân trang'), J(MN.NHOM_MOI_MAN || MN.loiNap));
   k('A2 /admin: Menu, Chính sách không liệt kê nhóm "Chân trang" (không có chữ đó trên màn)', !MN.nhomCuaTrang('menu').includes('Chân trang') && !MN.nhomCuaTrang('chinhsach').includes('Chân trang'), J(MN.nhomCuaTrang && MN.nhomCuaTrang('menu')));
 
+  const IDX = await nap('src/noiDung/nd/index.js');
+  const ctGon = (IDX.DANH_MUC || []).find((m) => m.khoa === 'ct.gon.mo');
+  k('A4 (KH-CHAN-TRANG-3, chủ quán 12.12 08:41) < 1024 px Trang chủ chỉ một dòng gọn: mục ct.gon.mo "Thông tin quán ›" (nhóm Chân trang) mở trang Về Tứ Quý Đường', !!ctGon && ctGon.man === 'Chân trang' && /<button[^>]*ndDau\('ct\.gon\.mo'\)[^>]*onClick=\{\(\) => mo\('vetqd'\)\}/.test(docTho('src/components/PhapLy.jsx')), J(ctGon));
   console.log('Phần 2 — App thật trong Chromium');
   if (process.env.KHONG_TRINH_DUYET === '1') console.log('  BỎ QUA: KHONG_TRINH_DUYET=1 — các ca trong trình duyệt không chạy ở đây');
   else if (!PG) console.log('  BỎ QUA: không có POS giả');
@@ -54,7 +57,9 @@ async function trinhDuyet(pw) {
     try {
       await t.goto(URL0 + '/trangchu'); await t.locator('.ctw').waitFor({ state: 'attached' });
       const chu = await t.locator('.ctw').innerText();
-      k(`B1 [${rong}] Trang chủ: có chân trang, đủ thông tin hộ kinh doanh từ POS (tên, số ĐKHKD, MST, người đại diện)`, [QUAN.ten_ho_kd, QUAN.so_dkhkd, QUAN.ma_so_thue, QUAN.nguoi_dai_dien].every((x) => chu.includes(x)), chu.slice(0, 200));
+      // KH-CHAN-TRANG-3 (chủ quán 12.12 08:41): khối đầy đủ chỉ ở màn rộng; < 1024 px một dòng gọn có lối "Thông tin quán ›" tới trang Về Tứ Quý Đường (đủ thông tin)
+      if (rong >= 1024) k(`B1 [${rong}] Trang chủ: có chân trang, đủ thông tin hộ kinh doanh từ POS (tên, số ĐKHKD, MST, người đại diện)`, [QUAN.ten_ho_kd, QUAN.so_dkhkd, QUAN.ma_so_thue, QUAN.nguoi_dai_dien].every((x) => chu.includes(x)), chu.slice(0, 200));
+      else k(`B1 [${rong}] Trang chủ: chân trang một dòng gọn "© 2026 <tên hộ> · Thông tin quán ›" (KH-CHAN-TRANG-3)`, chu.replace(/\s+/g, ' ').trim() === `© 2026 ${QUAN.ten_ho_kd} · Thông tin quán ›`, chu.slice(0, 200));
       if (luu) { fs.mkdirSync(luu, { recursive: true }); await t.evaluate(() => { const s = document.querySelector('.screens'); if (s) s.scrollTop = s.scrollHeight; }); await t.screenshot({ path: path.join(luu, `trangchu_chan_${rong}.png`) }); }
       for (const d of ['/menu', '/chinh-sach-rieng-tu', '/giohang', '/uudai', '/ve-tu-quy-duong']) {
         await t.goto(URL0 + d); await t.waitForTimeout(700);

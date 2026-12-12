@@ -115,6 +115,8 @@ const chuKhoi = (x) => x.dong.map((d) => d.map((p) => p.chu).join('')).join('\n'
     d26.includes('Mã nhận thông báo gắn với máy: khi một người khác đăng nhập tài khoản của họ trên cùng máy, máy chuyển sang tài khoản đó ở trạng thái tắt thông báo và bạn không còn nhận tin trên máy này.')
     && d26.includes('Khi bạn chọn "Để sau" ở màn đồng ý Chính sách, máy thôi nhận tin cho tới khi bạn đăng nhập và đồng ý lại.'), d26.slice(0, 80));
 
+  // KH-CHAN-TRANG-3 (chủ quán 12.12 08:30 / 08:41): chân trang màn rộng kiểu B — nhóm Chính sách là nút tròn, chạm mới mở (aria-controls → ctw-bd-cs); ca B4 chạm nút trước khi chạm dòng
+  k('A10 chân trang kiểu B: nhóm Chính sách gập trong nút (aria-expanded + aria-controls="ctw-bd-<nhóm>") — ca B4 mở nhóm rồi mới chạm dòng', /aria-expanded=\{moRa\} aria-controls=\{`ctw-bd-\$\{g\.id\}`\}/.test(docTho('src/components/PhapLy.jsx')));
   console.log('Phần 2 — App thật trong Chromium');
   if (process.env.KHONG_TRINH_DUYET === '1') console.log('  BỎ QUA: KHONG_TRINH_DUYET=1 — các ca trong trình duyệt không chạy ở đây');
   else if (!PG) console.log('  BỎ QUA: không có POS giả');
@@ -256,6 +258,7 @@ async function chayTrinhDuyet(pw, ban, { jsThat, jsTat, jsBat }) {
         await t.goto(URL0 + '/trangchu'); await t.locator('.ctw').waitFor({ state: 'attached' });
         const ct = await t.evaluate(() => [...document.querySelectorAll('.ctw [data-nd^="pl.cs."]')].map((e) => e.getAttribute('data-nd')).filter((x) => x !== 'pl.cs.t'));
         k('B4 BẬT: chân trang đủ 6 dòng đúng thứ tự', J(ct) === J(THU_TU_BAT), J(ct));
+        await t.locator('.ctw [aria-controls="ctw-bd-cs"]').click(); // kiểu B (KH-CHAN-TRANG-3): mở nhóm Chính sách trước
         await t.locator('.ctw [data-nd="pl.cs.khieuNai"]').click(); await t.locator('#dieukien.active .csrt-dieu').first().waitFor(); await t.waitForTimeout(300);
         const v = await viTriDieu(t, 12);
         k('B4 BẬT: chạm "Giải quyết khiếu nại" ở chân trang → /dieu-kien-giao-dich?dieu=12, cuộn tới Điều 12', new URL(t.url()).pathname + new URL(t.url()).search === '/dieu-kien-giao-dich?dieu=12' && toiDieu(v), J([t.url(), v]));

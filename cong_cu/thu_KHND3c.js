@@ -82,7 +82,7 @@ const CHU_MAY = ['anh', 'chị', 'cô', 'chú', 'bác', 'em', 'bạn']; // XUNG_
     && JSON.parse(doc('src/noiDung/tracNghiem.json')).questions.length === 62);
   // macDinh = chữ đang chạy (chép nguyên từ mã cũ) — mẫu tay
   const GOC_CHU = {
-    'tk.nhomSucKhoe': 'Sức khỏe', 'tk.tracNghiem.chua': 'Làm trắc nghiệm 7–8 phút', 'tk.donHang.phu': 'Lịch sử các đơn đã mua', 'tk.thongTin.phu': 'Xưng hô, địa chỉ', /* KH-SUA-2 B19: bỏ chữ "mã PIN" */ 'tk.hoTro.phu': 'Gọi, nhắn Zalo cho quán',
+    'tk.nhomSucKhoe': 'Sức khỏe', 'tk.tracNghiem.chua': 'Làm trắc nghiệm 7–8 phút', 'tk.donHang.phu': 'Lịch sử các đơn đã mua', 'tk.thongTin.phu': 'Xưng hô, địa chỉ', /* KH-SUA-2 B19: bỏ chữ "mã PIN" */ /* KH-CHAN-TRANG-3: tk.hoTro.phu đã gỡ — ca riêng bên dưới */
     'ud.ct.chuc': 'Chúc mừng sinh nhật! Mời bạn đến quán, đưa căn cước để nhận ưu đãi hôm nay.', 'ud.ct.moiNhap': 'Nhập ngày sinh ở Thông tin cá nhân để nhận ưu đãi sinh nhật',
     'ud.moi.p': 'Đăng nhập để xem điểm, ví và voucher', 'ud.voucher.donTu': 'đơn từ {gia}', 'ud.voucher.han': 'hạn dùng đến {ngay}',
     'nm.loiDang': 'Mã chỉ gồm chữ và số (tối đa 32 ký tự). Kiểm tra lại mã trên hoá đơn.', 'nm.daNhanMoi': 'Đã nhận ưu đãi khách mới: mã {ma} {giam}', 'nm.goiY': 'Dán hoặc gõ mã trên hoá đơn',
@@ -116,9 +116,11 @@ const CHU_MAY = ['anh', 'chị', 'cô', 'chú', 'bác', 'em', 'bạn']; // XUNG_
   const BO_SUA2 = ['Xưng hô, mã PIN, địa chỉ']; // KH-SUA-2 B19: dòng phụ Thông tin cá nhân bỏ chữ "mã PIN" (Hồ sơ không còn lối PIN)
   const BO_SUA2_HS = ['Xưng hô, tên, địa chỉ và mã PIN']; // KH-SUA-2 B19 (soát v1): dòng dưới tên màn Hồ sơ (hs.phu) cũng bỏ "mã PIN"
   const BO_MK1 = ['Nhận mã đăng nhập qua Zalo']; // KH-MK-1 bỏ bước 1 "SĐT → mã": bước 1 là mật khẩu, nút "Nhận mã qua Zalo" (dn.mk.zalo)
+  const BO_CT3 = ['Gọi, nhắn Zalo cho quán']; // KH-CHAN-TRANG-3 (chủ quán 12.12 08:41): Tài khoản › Hỗ trợ kiểu Highlands — dòng chữ + ›, bỏ dòng phụ tk.hoTro.phu
   const BO_SINH2 = ['Nhập đúng như căn cước — quán đối chiếu khi áp ưu đãi sinh nhật. Chỉ nhập được một lần.']; // KH-HOSO-1 mục 4: câu ngày sinh MỚI thay câu cũ (hs.ns.goiY)
-  for (const [f, ds] of Object.entries(gocJson)) for (const s of ds) { if (f === 'src/noiDung/dangNhap.js' && CHU_MAY.includes(s)) continue; if (['src/pages/UuDai.jsx', 'src/giaHang.js'].includes(f) && BO_THE2.includes(s)) continue; if (f === 'src/noiDung/dangNhap.js' && BO_MK1.includes(s)) continue; if (f === 'src/pages/HoSo.jsx' && BO_SINH2.includes(s)) continue; if (f === 'src/noiDung/tracNghiemChu.js' && BO_TN1.some((x) => s.trim().startsWith(x))) continue; if (f === 'src/pages/TaiKhoan.jsx' && BO_SUA2.includes(s)) continue; if (f === 'src/pages/HoSo.jsx' && BO_SUA2_HS.includes(s)) continue; if (!kho.includes(s.trim())) thieu.push(`${f}: ${s.slice(0, 50)}`); }
+  for (const [f, ds] of Object.entries(gocJson)) for (const s of ds) { if (f === 'src/noiDung/dangNhap.js' && CHU_MAY.includes(s)) continue; if (['src/pages/UuDai.jsx', 'src/giaHang.js'].includes(f) && BO_THE2.includes(s)) continue; if (f === 'src/noiDung/dangNhap.js' && BO_MK1.includes(s)) continue; if (f === 'src/pages/HoSo.jsx' && BO_SINH2.includes(s)) continue; if (f === 'src/noiDung/tracNghiemChu.js' && BO_TN1.some((x) => s.trim().startsWith(x))) continue; if (f === 'src/pages/TaiKhoan.jsx' && BO_SUA2.includes(s)) continue; if (f === 'src/pages/TaiKhoan.jsx' && BO_CT3.includes(s)) continue; if (f === 'src/pages/HoSo.jsx' && BO_SUA2_HS.includes(s)) continue; if (!kho.includes(s.trim())) thieu.push(`${f}: ${s.slice(0, 50)}`); }
   const tongGoc = Object.values(gocJson).reduce((a, b) => a + b.length, 0);
+  k('A1 KH-CHAN-TRANG-3 (chủ quán 12.12 08:41): dòng Hỗ trợ ở Tài khoản thành "Hỗ trợ khách hàng" trong nhóm Hỗ trợ kiểu Highlands, không dòng phụ (tk.hoTro.phu gỡ)', theo.get('tk.hoTro')?.macDinh === 'Hỗ trợ khách hàng' && !theo.has('tk.hoTro.phu'));
   k(`A1 mọi chữ có dấu của 17 tệp A1 ở bản trước việc (${tongGoc} chuỗi) còn trong danh mục (trừ 7 chữ xưng hô của mã gửi POS)`, tongGoc > 200 && thieu.length === 0, thieu.slice(0, 6).join(' | '));
 
   console.log('Phần 1 — B. Tệp A1 hết chữ cứng, khoá dùng có trong danh mục, mỗi khoá có chỗ gắn');
@@ -383,14 +385,14 @@ async function trinhDuyet(pw) {
     // ── Tài khoản + Hồ sơ + Hỗ trợ ──
     await ca('Tài khoản', { dn: true }, async (t, loi) => {
       await mo(t, '/taikhoan'); await t.waitForSelector('#account .acc-card');
-      const v0 = await t.evaluate(() => ({ h1: document.querySelector('#account h1')?.textContent, nhom: [...document.querySelectorAll('#account .acc-g')].map((e) => e.textContent), out: document.querySelector('#account .acc-out')?.textContent, hoTro: [...document.querySelectorAll('#account .acc-it .t')].map((e) => e.textContent) }));
+      const v0 = await t.evaluate(() => ({ h1: document.querySelector('#account h1')?.textContent, nhom: [...document.querySelectorAll('#account .acc-g')].map((e) => e.textContent), out: document.querySelector('#account .acc-out')?.textContent, hoTro: [...document.querySelectorAll('#account .acc-it .t, #account .tk-gon-d')].map((e) => e.textContent) })); // KH-CHAN-TRANG-3: dòng Hỗ trợ khách hàng ở nhóm Hỗ trợ kiểu Highlands
       const d0 = await dau(t, '#account');
-      k('E1 Tài khoản mặc định như cũ: "Tài khoản", nhóm Của tôi / Sức khỏe / Cài đặt, "Đăng xuất"; chưa có liên hệ → KHÔNG có mục Hỗ trợ; có data-nd (≥ 10) và data-nd-khoa (≥ 2)', v0.h1 === 'Tài khoản' && v0.nhom.join('|') === 'Của tôi|Sức khỏe|Cài đặt' && v0.out === 'Đăng xuất' && !v0.hoTro.some((x) => /Hỗ trợ/.test(x)) && d0.nd >= 10 && d0.khoa >= 2, JSON.stringify({ v0, d0 }));
+      k('E1 Tài khoản mặc định như cũ: "Tài khoản", nhóm Của tôi / Sức khỏe / Cài đặt (+ Hỗ trợ / Chính sách — KH-CHAN-TRANG-3), "Đăng xuất"; chưa có liên hệ → KHÔNG có mục Hỗ trợ; có data-nd (≥ 10) và data-nd-khoa (≥ 2)', v0.h1 === 'Tài khoản' && v0.nhom.join('|') === 'Của tôi|Sức khỏe|Cài đặt|Hỗ trợ|Chính sách' && v0.out === 'Đăng xuất' && !v0.hoTro.some((x) => /Hỗ trợ/.test(x)) && d0.nd >= 10 && d0.khoa >= 2, JSON.stringify({ v0, d0 }));
       await datBan(t, { 'tk.tieuDe': 'Của bạn', 'tk.nhomCuaToi': 'Mục của tôi', 'tk.dangXuat': 'Thoát', 'tk.donHang': 'Các đơn', 'ht.zalo': '0901 234 567' });
       await t.waitForFunction(() => document.querySelector('#account h1')?.textContent === 'Của bạn');
-      const v1 = await t.evaluate(() => ({ nhom: document.querySelector('#account .acc-g')?.textContent, out: document.querySelector('#account .acc-out')?.textContent, it: [...document.querySelectorAll('#account .acc-it .t')].map((e) => e.textContent) }));
+      const v1 = await t.evaluate(() => ({ nhom: document.querySelector('#account .acc-g')?.textContent, out: document.querySelector('#account .acc-out')?.textContent, it: [...document.querySelectorAll('#account .acc-it .t, #account .tk-gon-d')].map((e) => e.textContent) }));
       k('E1 bản giả đổi chữ Tài khoản → đổi theo; điền ht.zalo ở bản cập nhật → mục Hỗ trợ HIỆN (điện thoại / Zalo / email là mục sửa được)', v1.nhom === 'Mục của tôi' && v1.out === 'Thoát' && /^Các đơn/.test(v1.it[0] || '') && v1.it.some((x) => /^Hỗ trợ/.test(x)), JSON.stringify(v1));
-      await t.locator('#account .acc-it', { hasText: 'Hỗ trợ' }).click();
+      await t.locator('#account [data-nd="tk.hoTro"]').click();
       await t.waitForSelector('#support .support-row');
       const ht = await t.evaluate(() => ({ h1: document.querySelector('#support h1')?.textContent, hang: [...document.querySelectorAll('#support .support-row')].map((e) => e.innerText.replace(/\s+/g, ' ').trim()), href: document.querySelector('#support .support-row')?.getAttribute('href'), nd: document.querySelectorAll('#support [data-nd]').length }));
       k('E1 Hỗ trợ: chỉ hàng có giá trị (số Zalo "0901 234 567" — KH-IOS-WEB-2: hàng chỉ biểu tượng + giá trị — href zalo.me, rồi địa chỉ quán và Chính sách riêng tư), tên màn "Liên hệ hỗ trợ", có data-nd (≥ 2)', ht.h1 === 'Liên hệ hỗ trợ' && ht.hang.length === 3 && ht.hang[0] === '0901 234 567' && /^Liền kề 4 - 129 /.test(ht.hang[1]) && ht.hang[2] === 'Chính sách riêng tư' && ht.href === 'https://zalo.me/0901234567' && ht.nd >= 2, JSON.stringify(ht));

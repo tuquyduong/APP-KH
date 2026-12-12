@@ -3,6 +3,28 @@
 <!-- Chat App KH ghi theo lời chủ quán. Nguồn sự thật cho mọi chat App KH và máy App KH: quyết định ở đây THẮNG ghi chú cũ trong phiếu / đặc tả.
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
+## 12.12.2026
+- **08:41 — Chân trang đầy đủ CHỈ trên web màn rộng; điện thoại gọn kiểu Highlands (KH-CHAN-TRANG-3, đổi phạm vi; thay phần "mọi cỡ màn" của KH-CHAN-TRANG-2 / dòng 08:30 dưới):**
+  "chân trang chủ chỉ hiển thị trên web; bản xem trên điện thoại gọn vào 1 trang như Highlands (Tài khoản › Hỗ trợ / Chính sách)".
+  - ≥ 1024 px: chân trang kiểu B đầy đủ như dòng 08:30 (thay bố cục 4 cột).
+  - < 1024 px (điện thoại, máy tính bảng dọc): Trang chủ KHÔNG còn khối chân trang to — chỉ MỘT dòng nhỏ cuối trang "© 2026 <tên hộ> · Thông tin quán ›"; chạm "Thông tin quán"
+    mở `/ve-tu-quy-duong` (ai cũng xem, có đủ tên / địa chỉ / số ĐKKD / chủ hộ — khách vãng lai không vào được Tài khoản nên PHẢI giữ lối này). Chữ sửa được ở /admin (`ct.gon.mo`; © dùng `ct.banQuyen`).
+  - Tài khoản (mọi cỡ màn): hai nhóm danh sách kiểu Highlands (dòng chữ + ›, thẻ trắng bo góc kiểu thẻ demo): **Hỗ trợ** — Về Tứ Quý Đường · Hỗ trợ khách hàng (khi quán đã
+    khai cách liên hệ, như dòng cũ) · Liên hệ <số> (khi có số); **Chính sách** — Điều kiện giao dịch chung (khi bật `BAT_DIEU_KIEN`) · Chính sách bảo vệ dữ liệu cá nhân. Gom dòng
+    Hỗ trợ + dòng "Về Tứ Quý Đường & chính sách" cũ vào đây (không trùng). Chữ ở /admin: `tk.ho.t`, `tk.ho.ve`, `tk.hoTro`, `tk.ho.lienHe`, `tk.cs.t`, `tk.cs.dkgd`, `tk.cs.riengTu`.
+  - Lưu ý pháp lý (chat App KH ghi để chủ quán cân nhắc, CHƯA phải quyết định): KH-CHAN-TRANG-2 (11.12) chọn hiện khối đầy đủ ở Trang chủ vì NĐ 52/2013 (sửa bởi 85/2021) yêu cầu
+    công bố thông tin người bán trên trang chủ. Trên điện thoại giờ chỉ còn dòng "© … · Thông tin quán ›" dẫn tới trang có đủ thông tin; nếu cần chắc chắn đúng luật cho khách xem
+    bằng điện thoại, nên hỏi lại người tư vấn pháp lý / Sở Công Thương.
+- **08:30 — Chân trang Trang chủ kiểu B (KH-CHAN-TRANG-3):** chủ quán chọn qua demo (ảnh mẫu `dien_thoai_B3`, `may_tinh_bang_B3`, đóng + mở):
+  1. Hàng trên: logo nhỏ (30 px), "TỨ QUÝ ĐƯỜNG" + khẩu hiệu cùng một dòng, nút Zalo / App Store nhỏ lại.
+  2. Khối Hộ kinh doanh không tiêu đề: dòng tên (đậm); "Địa chỉ: …"; "Đăng ký kinh doanh số: <số> · cấp ngày <ngày> tại <nơi>" (thêm " · MST <mã>" CHỈ khi MST khác số ĐKKD);
+     "Chủ hộ: <người đại diện>". Nhãn vàng đậm. Trường POS trống → bỏ phần đó (không chữ mẫu). Thông tin hộ kinh doanh theo Giấy chứng nhận, nhập ở POS › Cài đặt › Thông tin quán.
+     NĐ 248/2026 Điều 4 yêu cầu tên, địa chỉ, người đại diện, số / ngày / nơi cấp — nên giữ dòng Chủ hộ. Nhãn sửa được ở /admin (`ct.hkd.*`), không đổi chữ `pl.hkd.*` / `ve.hkd.*`.
+  3. Liên hệ · Chính sách · Hỗ trợ khách hàng: 3 nút tròn một hàng (chữ thường, ▾); chạm mở nội dung xuống NGUYÊN chiều ngang dưới hàng nút, mỗi lúc một nhóm. Liên hệ: điện thoại /
+     email / Zalo chỉ biểu tượng + giá trị; giờ mở cửa + "Chỉ đường ›" giữ.
+  4. Hàng dưới chỉ "© 2026 <tên hộ>" (bỏ lặp ĐKHKD / MST); nhãn Bộ Công Thương giữ.
+  (Trang "Về Tứ Quý Đường" không đổi. Phạm vi cỡ màn: xem dòng 08:41 trên.)
+
 ## 11.12.2026
 - **21:45 — Lấy vị trí khi đã có địa chỉ đã lưu (KH-SUA-THU-1 C2; máy thử KH-THU-TONG-2a):** "Nếu khách đã có địa chỉ mặc định mà còn bấm định vị thì phải hỏi xem khách có
   phải đang đứng chỗ khác không trước khi đề nghị địa chỉ mới." Thanh toán › Giao tận nơi đang chọn một địa chỉ sổ (kể cả mặc định chọn sẵn) mà bấm "Lấy địa chỉ giao hàng bằng vị trí

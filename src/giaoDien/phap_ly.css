@@ -1,42 +1,59 @@
-/* KH-PHAP-LY-1 — thông tin bắt buộc theo Luật TMĐT: chân trang web 3 tầng (.ctw) + trang "Về Tứ Quý Đường & chính sách" (.ve-*). Màu lấy từ demo (K9): nền mận như
-   chân trang màn rộng cũ, tiêu đề vàng #F8D789, chữ trắng mờ dần theo tầng. Điện thoại: nhóm 2–4 gập lại; ≥ 1024 px: 4 cột ngang, luôn mở. */
-.ctw{ background:var(--navy); color:#fff; font-size:13px; line-height:1.55; padding-bottom:calc(var(--thanh-cao, 52.5px) + 8px); }
+/* KH-PHAP-LY-1 — thông tin bắt buộc theo Luật TMĐT: chân trang web (.ctw, chỉ Trang chủ) + trang "Về Tứ Quý Đường & chính sách" (.ve-*). Màu lấy từ demo (K9).
+   KH-CHAN-TRANG-3 (chủ quán 12.12 08:30 chọn mẫu "B mới" qua demo; 08:41: chân trang đầy đủ chỉ trên web màn rộng):
+   ≥ 1024 px — kiểu B: hàng trên một dòng (logo 30 px), Hộ kinh doanh không tiêu đề (nhãn vàng đậm), Liên hệ · Chính sách · Hỗ trợ = 3 nút tròn một hàng; nhóm mở xuống
+   NGUYÊN chiều ngang dưới hàng nút (nhóm display:contents → nút và nội dung thành phần tử của hàng flex; nội dung order:9 + 100%), mỗi lúc một nhóm. Số đo chép từ mẫu.
+   < 1024 px — chỉ một dòng nhỏ `.ctw-gon` ("© 2026 … · Thông tin quán ›" mở trang Về Tứ Quý Đường), kiểu chữ nhỏ nhạt như dòng ghi chú của demo. */
+.ctw{ background:var(--navy); color:#fff; font-size:12px; line-height:1.45; padding-bottom:calc(var(--thanh-cao, 52.5px) + 8px); }
 .screens:has(> .ctw) > .screen.active{ padding-bottom:28px; }
 .cms-on .ctw{ padding-bottom:calc(var(--thanh-cao, 52.5px) + var(--thanh-khe-man-sua, 117px)); } /* Chế độ sửa: thanh sửa nằm trên thanh tab */ /* chân trang nằm ngay sau nội dung; đệm cho thanh tab dời xuống chân trang */
 .ctw-tr{ max-width:1200px; margin:0 auto; padding:0 18px; }
 .ctw a, .ctw .pl-l{ color:inherit; }
-.ctw-tren .ctw-tr{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding-top:22px; padding-bottom:16px; border-bottom:1px solid rgba(255,255,255,.14); }
-.ctw-tm{ display:flex; align-items:center; gap:12px; min-width:0; }
-.ctw-tm img{ width:44px; height:44px; object-fit:contain; flex-shrink:0; }
-.ctw-tm b{ display:block; font-size:16px; color:#F8D789; text-transform:uppercase; letter-spacing:.04em; }
-.ctw-tm div div{ color:rgba(255,255,255,.75); font-size:12.5px; }
+.ctw-tren .ctw-tr{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding-top:12px; padding-bottom:10px; border-bottom:1px solid rgba(255,255,255,.14); }
+.ctw-tm{ display:flex; align-items:center; gap:8px; min-width:0; }
+.ctw-tm img{ width:30px; height:30px; object-fit:contain; flex-shrink:0; }
+.ctw-tm b{ display:inline; font-size:13px; color:#F8D789; text-transform:uppercase; letter-spacing:.04em; }
+.ctw-tm div div{ display:inline; color:rgba(255,255,255,.75); font-size:11.5px; margin-left:6px; }
 .ctw-nut{ display:flex; flex-wrap:wrap; gap:8px; }
-.ctw-nut a{ display:inline-flex; align-items:center; min-height:36px; padding:0 14px; border-radius:999px; border:1.5px solid rgba(255,255,255,.35); font-weight:700; font-size:13px; text-decoration:none; }
-.ctw-giua .ctw-tr{ display:grid; grid-template-columns:1fr; padding-top:6px; padding-bottom:6px; }
-.ctw-gap{ border-bottom:1px solid rgba(255,255,255,.14); padding:10px 0; }
-.ctw-gap h4{ margin:0; font-size:12.5px; font-weight:800; color:#F8D789; text-transform:uppercase; letter-spacing:.04em; }
+.ctw-nut a{ display:inline-flex; align-items:center; min-height:28px; padding:0 10px; border-radius:999px; border:1.5px solid rgba(255,255,255,.35); font-weight:700; font-size:12px; text-decoration:none; }
+.ctw-giua .ctw-tr{ display:flex; flex-wrap:wrap; column-gap:6px; row-gap:0; padding-top:2px; padding-bottom:6px; }
+.ctw-gap{ padding:6px 0; }
+.ctw-gap h4{ margin:0; font-size:11.5px; font-weight:800; color:#F8D789; text-transform:uppercase; letter-spacing:.04em; }
 .ctw-gap h4 button{ all:unset; display:flex; width:100%; align-items:center; justify-content:space-between; cursor:pointer; min-height:28px; }
 .ctw-gap .ctw-mui{ transition:transform .2s; }
 .ctw-gap.mo .ctw-mui{ transform:rotate(180deg); }
 .ctw-gap .ctw-bd{ display:none; padding-top:6px; }
 .ctw-gap.mo .ctw-bd{ display:block; }
-.ctw-gap.luon h4{ margin-bottom:2px; }
+.ctw-gap.luon{ flex:1 0 100%; border-bottom:1px solid rgba(255,255,255,.14); padding-bottom:8px; }
+.ctw-gap.luon h4{ display:none; }
+.ctw-gap.luon .ctw-bd{ padding-top:2px; }
+.ctw-gap.luon .pl-ten{ margin:0; }
+.ctw-gap:not(.luon){ display:contents; }
+.ctw-gap:not(.luon) h4{ flex:0 1 auto; min-width:0; padding:6px 0; }
+.ctw-gap:not(.luon) h4 button{ justify-content:center; gap:4px; border:1px solid rgba(255,255,255,.28); border-radius:999px; min-height:32px; padding:0 12px; box-sizing:border-box; text-transform:none; letter-spacing:0; white-space:nowrap; }
+.ctw-gap.mo:not(.luon) h4 button{ background:rgba(255,255,255,.14); }
+.ctw-gap:not(.luon) .ctw-mui{ font-size:9px; }
+.ctw-gap:not(.luon) .ctw-bd{ order:9; flex:1 0 100%; padding:4px 2px 6px; }
 .pl-d{ display:block; color:rgba(255,255,255,.82); text-decoration:none; overflow-wrap:anywhere; margin:2px 0; }
 .pl-ten{ font-weight:700; color:#fff; }
 .pl-l{ all:unset; display:block; cursor:pointer; color:rgba(255,255,255,.82); text-decoration:underline; text-underline-offset:3px; margin:4px 0; overflow-wrap:anywhere; }
-.ctw-duoi .ctw-tr{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding-top:12px; padding-bottom:14px; color:rgba(255,255,255,.6); font-size:12px; }
+.ct-nhan{ font-weight:700; color:#F8D789; }
+.ctw .ct-lh{ display:flex; gap:6px; align-items:flex-start; color:rgba(255,255,255,.82); }
+.ctw .ct-ico{ width:14px; height:14px; flex:none; margin-top:3px; color:#F8D789; }
+.ctw-duoi .ctw-tr{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding-top:8px; padding-bottom:10px; color:rgba(255,255,255,.6); font-size:11px; }
 .nhan-bct{ display:inline-block; line-height:0; }
 .nhan-bct img{ height:44px; width:auto; display:block; } /* cỡ như đoạn mã online.gov.vn (ảnh ~ 125×47) */
+.ctw-gon{ display:none; }
+
+@media (max-width:1023.98px){
+  .ctw{ background:none; color:var(--muted); font-size:11.5px; text-align:center; }
+  .ctw > :not(.ctw-gon){ display:none; }
+  .ctw-gon{ display:block; padding:0 18px 4px; overflow-wrap:anywhere; }
+  .ctw-gon-mo{ all:unset; cursor:pointer; color:var(--pink-deep); font-weight:600; text-decoration:underline; text-underline-offset:3px; }
+}
 
 @media (min-width:1024px){
   .mr-tren ~ .screens .ctw{ padding-bottom:0; } /* thanh tab dưới ẩn khi có thanh trên; tắt hien.mr.tren → thanh tab hiện lại → giữ đệm */
   .ctw-tr{ padding:0 32px; }
-  .ctw-giua .ctw-tr{ grid-template-columns:1.4fr 1fr 1fr 1fr; gap:28px; padding-top:22px; padding-bottom:22px; }
-  .ctw-gap{ border-bottom:0; padding:0; }
-  .ctw-gap .ctw-bd{ display:block; }
-  .ctw-gap h4 button{ cursor:default; pointer-events:none; min-height:0; }
-  .ctw-gap .ctw-mui{ display:none; }
-  .ctw-duoi .ctw-tr{ border-top:1px solid rgba(255,255,255,.14); }
 }
 
 /* Trang "Về Tứ Quý Đường & chính sách" — dùng khuôn của App (chủ quán 10.12 15:19): thẻ thương hiệu như thẻ tên Tài khoản, tiêu đề nhóm .acc-g, dòng .menu-item.acc-it,
