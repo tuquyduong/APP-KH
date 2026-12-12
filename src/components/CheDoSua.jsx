@@ -22,10 +22,10 @@ const mucHien = (m) => (posThayMuc(m.khoa) ? { ...m, khoaBoi: 'pos', chiDuong: (
 const loiKhoa = (m) => (!m ? '' : m.khoaBoi === 'pos' ? qt('khoaPos', { chiDuong: m.chiDuong }) : m.khoaBoi === 'tutinh' ? qt('khoaTuTinh') : qt('khoaKhach'));
 const giaTriNhap = (bang) => Object.fromEntries(Object.values(bang).map((x) => [x.khoa, x.gia_tri]));
 
-const BUT_CACH = 26; // khoảng cách tối thiểu giữa hai bút ✎ (bút ~24 px)
+const BUT_CACH = 26; // khoảng cách tối thiểu giữa hai bút ✎ của lớp nền (bút ~24 px)
 /** Vị trí mọi phần tử [data-nd] đang THẤY trong khung .phone (bị che / ẩn / ngoài màn → bỏ; lớp nền `data-nd-nen` xét theo khối chứa). */
 function quetBut(phone) {
-  const p = phone.getBoundingClientRect(), ra = [];
+  const p = phone.getBoundingClientRect(), ra = [], nen = [];
   phone.querySelectorAll('[data-nd]').forEach((el) => {
     if (el.closest(NGOAI)) return;
     const r = el.getBoundingClientRect();
@@ -33,11 +33,13 @@ function quetBut(phone) {
     const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     if (cx < p.left || cx > p.right || cy < p.top || cy > p.bottom) return;
     const h = document.elementFromPoint(cx, cy);
-    const vung = el.hasAttribute('data-nd-nen') ? el.parentElement : el; // lớp nền không nhận chạm (ảnh minh hoạ Giờ vàng): thấy được khi khối chứa nó không bị che
+    const laNen = el.hasAttribute('data-nd-nen');
+    const vung = laNen ? el.parentElement : el; // lớp nền không nhận chạm (ảnh minh hoạ Giờ vàng): thấy được khi khối chứa nó không bị che
     if (!h || !(vung === h || vung.contains(h) || h.closest('.cms-lop'))) return;
     const x = Math.round(Math.min(r.right - p.left - 12, p.width - 24));
     let y = Math.round(Math.max(r.top - p.top - 10, 0));
-    while (ra.some((b) => Math.abs(b.x - x) < BUT_CACH && Math.abs(b.y - y) < BUT_CACH)) y += BUT_CACH; // hai chỗ sửa sát nhau (vd ảnh món + đồng hồ khối Giờ vàng) → bút sau xuống dưới, không chồng
+    // CHỈ giữa các lớp nền (`data-nd-nen` — ảnh món + đồng hồ khối Giờ vàng): bút sau sát bút trước thì xuống dưới; bút mọi chỗ khác giữ nguyên chỗ cũ
+    if (laNen) { while (nen.some((b) => Math.abs(b.x - x) < BUT_CACH && Math.abs(b.y - y) < BUT_CACH)) y += BUT_CACH; nen.push({ x, y }); }
     ra.push({ khoa: el.dataset.nd, khoaBoi: el.dataset.ndKhoa || '', x, y, nho: r.height < 40 });
   });
   return ra;

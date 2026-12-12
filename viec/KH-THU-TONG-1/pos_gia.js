@@ -112,21 +112,7 @@ const TEP_ANH = { 'nhom-tra': 'nhucau-am.webp', 'nhom-ep': 'nhucau-nhiet.webp', 
 // Ảnh thẻ hạng mẫu (KH-UUDAI-GON, góp ý 12:16 + 14:11): Vàng / Kim cương như ảnh POS thật — VUÔNG 420 nền kem, thẻ giữa (14,92)–(405,339) (KH-THE-ANH-2); Bạc = ảnh đúng khung thẻ (dạng thứ hai POS có thể gửi); đúng thiết kế thẻ chủ quán duyệt 08.12
 // (Vàng: VÀNG + GOLD MEMBER; Kim cương: DIAMOND MEMBER + chân "◆ KHÁCH HÀNG ĐẶC BIỆT ◆"; hạng thử: thẻ hồng). Tệp ở anh_mau/ của thư mục này — KHÔNG đặt trong public/ (không lên web thật).
 // Kim cương mặc định không ảnh (ANH_V43.hang[3] = null); bài cần thì tự gán 'the-kc'.
-// Ảnh MÓN THẬT mẫu cho lớp ảnh khối Giờ vàng (góp ý 14:51 — CHỈ món trà, topping, tàu phớ): vuông 320, cắt từng vật từ public/anh/banner-trang-chu.webp (1080×540) —
-// chén trà (718,228)–(898,408), ấm trà (576,275)–(706,405), bát trắng = tàu hũ (796,365)–(916,485), bát táo đỏ = topping (882,430)–(992,540) — và khay trà trong ảnh banner chủ quán
-// chụp màn hình 12.12 (1188×2576, vùng (780,700)–(1080,1000)). Menu gốc giữ anh: null; bài / script chụp gọi ganAnhMonMau(pos) để gán.
-const TEP_ANH_MAU = { 'the-bac': 'the-bac.jpg', 'the-vang': 'the-vang.jpg', 'the-kc': 'the-kc.jpg', 'mon-tra-chen': 'mon-tra-chen.jpg', 'mon-tra-am': 'mon-tra-am.jpg',
-  'mon-tra-khay': 'mon-tra-khay.jpg', 'mon-tau-hu': 'mon-tau-hu.jpg', 'mon-topping-tao-do': 'mon-topping-tao-do.jpg' };
-/** Dữ liệu mẫu lớp ảnh Giờ vàng: nhóm trà mang MÃ THẬT của POS (`tea` — thư POS 28.11), Tàu hũ Gừng sang nhóm "Tàu hũ", gán ảnh mẫu cho trà / tàu hũ / topping. Chỉ sửa menu của `pos` này. */
-const ANH_MON_MAU = { TLB: 'mon-tra-chen', TPN: 'mon-tra-am', THH: 'mon-tau-hu', TCH: 'mon-topping-tao-do' };
-function ganAnhMonMau(pos) {
-  pos.menu.data.forEach((m) => {
-    if (m.nhom === 'tra') m.nhom = 'tea';
-    if (m.ma === 'THH') Object.assign(m, { nhom: 'tau-hu', nhom_ten: 'Tàu hũ' });
-    if (ANH_MON_MAU[m.ma]) m.anh = ANH_POS(ANH_MON_MAU[m.ma]);
-  });
-  return pos;
-}
+const TEP_ANH_MAU = { 'the-bac': 'the-bac.jpg', 'the-vang': 'the-vang.jpg', 'the-kc': 'the-kc.jpg' };
 const QUAN = { ten: 'Tứ Quý Đường', dia_chi: 'Số 9 phố Thử, Hà Nội', dien_thoai: '0900 000 111', zalo: null, email: null, ban_do: 'https://maps.app.goo.gl/TqdThu9',
   ten_ho_kd: 'Hộ kinh doanh Tứ Quý Đường', so_dkhkd: '01A8000999', noi_cap_dkhkd: 'Phòng Kinh tế phường Thử', ngay_cap_dkhkd: '2026-10-01', ma_so_thue: '8000999111', nguoi_dai_dien: 'Người Thử' }; // QUAN-TT-2 (thư POS 10.12, KH-PHAP-LY-1) // v45: + ban_do
 const HANG = [
@@ -602,4 +588,4 @@ async function ganVao(ctx, pos) {
   });
 }
 
-module.exports = { taoPos, dungApp, ganVao, URL0, ANH_POS, ganAnhMonMau, ANH_MON_MAU, BAY_GIO, HANG, GOI_NAP, MENH_GIA, menuGoc, NHOM_DS, ANH_V43, QUAN, DOT_CO, menuDotCo };
+module.exports = { taoPos, dungApp, ganVao, URL0, ANH_POS, BAY_GIO, HANG, GOI_NAP, MENH_GIA, menuGoc, NHOM_DS, ANH_V43, QUAN, DOT_CO, menuDotCo };

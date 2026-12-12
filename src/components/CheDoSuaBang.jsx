@@ -32,7 +32,12 @@ export function hienGiaTri(m, v) {
   return <span>{v === '' ? qt('trong') : cat(v)}</span>;
 }
 
-/** Cắt giữa theo tỉ lệ "a:b" ("tự do" = giữ nguyên tỉ lệ), nén WebP (trình duyệt không xuất được WebP → JPEG) tới ≤ GIOI_HAN.anh_toi_da_byte. */
+/** Ảnh trên canvas có điểm trong suốt (alpha < 255) không — JPEG không giữ được (vùng trong suốt thành ô đen). */
+const coTrongSuot = (cv) => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; for (let i = 3; i < d.length; i += 4) if (d[i] < 255) return true; return false; };
+/** Đuôi tên tệp gửi kho theo loại thật (kho nhận dạng theo byte đầu — tên chỉ để đọc). */
+export const duoiAnh = (b) => (b && b.type === 'image/webp' ? 'anh.webp' : b && b.type === 'image/png' ? 'anh.png' : 'anh.jpg');
+/** Cắt giữa theo tỉ lệ "a:b" ("tự do" = giữ nguyên tỉ lệ), nén WebP tới ≤ GIOI_HAN.anh_toi_da_byte. Trình duyệt không xuất được WebP (Safari): ảnh có vùng trong suốt → PNG
+ *  (giữ trong suốt — đồng hồ, ảnh ghép nền trong), ảnh kín → JPEG. */
 export async function nenAnh(tep, tiLe) {
   const url = URL.createObjectURL(tep);
   try {
@@ -50,7 +55,7 @@ export async function nenAnh(tep, tiLe) {
       cv.width = Math.round(w); cv.height = Math.round(w / ratio);
       cv.getContext('2d').drawImage(im, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
       let b = await ra('image/webp', q);
-      if (!b || b.type !== 'image/webp') b = await ra('image/jpeg', q);
+      if (!b || b.type !== 'image/webp') b = coTrongSuot(cv) ? await ra('image/png') : await ra('image/jpeg', q);
       if (b && b.size <= GIOI_HAN.anh_toi_da_byte) return b;
       if (q > 0.5) q -= 0.15; else w *= 0.8;
     }
@@ -68,7 +73,7 @@ function ChonAnh({ v, tiLe, doi, bao, nho }) {
     datDang(true); bao(qt('anhDangNen'));
     try {
       const b = await nenAnh(tep, tiLe);
-      const r = await taiAnhLen(b, b.type === 'image/webp' ? 'anh.webp' : 'anh.jpg');
+      const r = await taiAnhLen(b, duoiAnh(b));
       doi(r.url);
       bao(qt('anhXong', { truoc: Math.round(tep.size / 1024), sau: Math.round(b.size / 1024) }));
     } catch (x) { bao((x && x.message) || qt('anhLoi')); }

@@ -96,7 +96,7 @@ export const TAI_KHOAN = [
   // KH-GV-ANH-MON (chủ quán 12.12: 15:53 chọn 4 món; 16:37 chốt): ảnh 4 món ghép sẵn (Canva) MỜ bên phải + đồng hồ vàng góc phải trên — hai hình RIÊNG, mỗi hình thay / tắt riêng
   { khoa: 'hien.ud.gv.anh', man: 'Ưu đãi', ten: 'Khối Giờ vàng · Hiện ảnh món (mờ, bên phải)', loai: 'battat', macDinh: true },
   { khoa: 'ud.gv.anh', man: 'Ưu đãi', ten: 'Khối Giờ vàng · ảnh món (ảnh đầu danh sách, hiện mờ bên phải; mặc định ảnh 4 món Trà Minh Mục, Đào giao, Cà phê muối, Tàu hũ bát bảo — nền trắng; xoá hết = không ảnh)',
-    loai: 'danhsach', truong: { anh: 'anh' }, macDinh: [{ anh: '/anh/gio_vang_mac_dinh.png' }] },
+    loai: 'danhsach', truong: { anh: 'anh' }, tiLe: 'tự do', macDinh: [{ anh: '/anh/gio_vang_mac_dinh.png' }] },
   { khoa: 'hien.ud.gv.dongho', man: 'Ưu đãi', ten: 'Khối Giờ vàng · Hiện đồng hồ vàng (góc phải trên)', loai: 'battat', macDinh: true },
   { khoa: 'ud.gv.dongho', man: 'Ưu đãi', ten: 'Khối Giờ vàng · đồng hồ vàng góc phải trên (ảnh vuông, hiện 34 × 34)', loai: 'anh', macDinh: '/anh/dong_ho_gv.svg', tiLe: '1:1' },
   // góp ý 11:41 + 12:16: hàng tab trong "Ưu đãi mới" (như Trang chủ); tab không có gì tự ẩn, chỉ còn một tab → tên tab thành tiêu đề khối
