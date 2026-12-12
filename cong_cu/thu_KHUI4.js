@@ -18,6 +18,7 @@ const boCT = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\
 const gon = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/ ?([{};:,>]) ?/g, '$1').trim();
 const nap = (f) => import(pathToFileURL(path.join(GOC, f)).href);
 const J = (x) => JSON.stringify(x);
+const BAT_DK = /export const BAT_DIEU_KIEN = true;/.test(docTho('src/chinhSach.js')); // bật Điều kiện giao dịch chung: nhóm Chính sách mở đầu bằng dòng Điều kiện (pl.cs.dkgd), Chính sách riêng tư là dòng 5
 const MEDIA = '@media (min-width:1024px)';
 
 // Khối cấp ngoài cùng của một tệp CSS: [{ dau, than }] (dau = chữ trước "{").
@@ -370,7 +371,7 @@ async function trinhDuyet(pw) {
       const chan = [...document.querySelectorAll('.ctw [data-nd]')].some((e) => e.dataset.nd === x);
       return [x, { chan, but: ps.length, bamDuoc: ok.length, khoa: ps.some((p) => p.textContent === '🔒') }]; })), ds);
     const bam = await docBut(['brand.ten', 'ct.moTa', 'ct.hkd.diaChi', 'pl.lh.t', 'ct.pos', 'pl.cs.t', 'pl.ht.t']);
-    for (const [nhom, khoa] of [['lh', 'pl.lh.gio'], ['cs', 'pl.cs.riengTu'], ['ht', 'pl.ht.don']]) {
+    for (const [nhom, khoa] of [['lh', 'pl.lh.gio'], ['cs', BAT_DK ? 'pl.cs.dkgd' : 'pl.cs.riengTu' /* dòng ĐẦU của nhóm (nằm trong màn) */], ['ht', 'pl.ht.don']]) {
       await t.locator(`.ctw [aria-controls="ctw-bd-${nhom}"]`).evaluate((b) => b.click()); // bấm thẳng nút nhóm (không qua toạ độ — bút ✎ của tiêu đề nằm sát)
       await doi(t, async () => { const r = await docBut([khoa]); return r[khoa].bamDuoc > 0; }, 4000);
       Object.assign(bam, await docBut([khoa]));

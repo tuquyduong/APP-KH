@@ -13,6 +13,7 @@ const k = (ten, dung, them = '') => {
   if (dung) { dat++; console.log(`  ✓ ${ten}`); } else { hong++; console.log(`  ✗ ${ten}${them ? '  — ' + them : ''}`); }
 };
 const doc = (f) => fs.readFileSync(path.join(GOC, f), 'utf8');
+const PB = Number((/export const PHIEN_BAN_CHINH_SACH = (\d+);/.exec(doc('src/chinhSach.js')) || [])[1]) || 1; // bản 2: thẻ Thông tin thêm (Email / Giới tính) đứng giữa Thông tin và Ngày sinh
 const nap = (f) => import(pathToFileURL(path.join(GOC, f)).href);
 const thu = async (ten, f) => { try { await f(); } catch (e) { k(`${ten} dừng giữa chừng`, false, String(e && e.message).split('\n')[0]); } };
 
@@ -159,7 +160,7 @@ async function trinhDuyet(pw) {
     await ca(`sinh-chua-co-${rong}`, { rong }, async (t, S) => {
       const nhan = String(rong);
       await mo(t, '/taikhoan/thongtin');
-      k(`A1 [${nhan}] thẻ "Ngày sinh" nằm sau thẻ Thông tin, trước Giao hàng`, await t.evaluate(() => { const ts = [...document.querySelectorAll('.pf-card .tt')].map((e) => e.textContent); return ts.indexOf('Ngày sinh') === ts.indexOf('Thông tin') + 1; }));
+      k(`A1 [${nhan}] thẻ "Ngày sinh" nằm sau thẻ ${PB >= 2 ? 'Thông tin thêm' : 'Thông tin'}, trước Giao hàng`, await t.evaluate((truoc) => { const ts = [...document.querySelectorAll('.pf-card .tt')].map((e) => e.textContent); return ts.indexOf('Ngày sinh') === ts.indexOf(truoc) + 1; }, PB >= 2 ? 'Thông tin thêm' : 'Thông tin'));
       k(`A2 [${nhan}] ô chọn ngày + dòng nhỏ "Ngày sinh — để Tứ Quý Đường gửi bạn món quà…" (KH-HOSO-1 mục 4) + nút Lưu`, (await t.locator(NS).count()) === 1 && /Ngày sinh — để Tứ Quý Đường gửi bạn món quà sinh nhật dành riêng cho bạn\. Ngày sinh chỉ nhập một lần và không thay đổi được sau đó, bạn vui lòng nhập thật chính xác\. Khi nhận quà, quán sẽ nhờ bạn cho xem giấy tờ có ngày sinh — chỉ để quà đến đúng tay bạn\./.test(await chu(t, '.pf-card:has(#ngay-sinh)')) && (await the(t).getByRole('button', { name: 'Lưu', exact: true }).count()) === 1);
       k(`A6 [${nhan}] ô chọn ngày không cho chọn ngày tương lai (max = hôm nay 2026-11-05)`, (await t.locator(NS).getAttribute('max')) === '2026-11-05', await t.locator(NS).getAttribute('max'));
       k(`A2 [${nhan}] chưa nhập → nút Lưu tắt`, await the(t).getByRole('button', { name: 'Lưu', exact: true }).isDisabled());

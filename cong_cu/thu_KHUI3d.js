@@ -314,7 +314,7 @@ async function trinhDuyet(pw) {
       await ca(`hoso-${rong}-${cs}`, { rong }, async (t) => {
         const nhan = `${rong}/${cs}`;
         await mo(t, '/taikhoan/thongtin', cs);
-        const chips = await t.locator('.pf-chips button').allInnerTexts();
+        const chips = await t.locator('.pf-chips').first().locator('button').allInnerTexts(); // khối xưng hô (thẻ đầu); Chính sách bản 2 thêm thẻ Thông tin thêm có nút Giới tính cũng .pf-chips
         k(`A3 [${nhan}] 7 nút xưng hô viết chữ thường như demo`, chips.join(' · ') === 'anh · chị · cô · chú · bác · em · bạn', chips.join(' · '));
         const pv = await chu(t, '.pf-prev');
         k(`A4 [${nhan}] xem trước “Chào buổi tối, chị Linh!”, xưng hô in đậm`, /Chào buổi tối,\s*chị\s*Linh!/.test(pv) && (await chu(t, '.pf-prev b')) === 'chị', pv);
