@@ -37,3 +37,10 @@
 ## Phát hiện (không làm trong việc này)
 - `thiet_ke/HOP_DONG_CAU_NOI_IOS.md` mục 2c chưa ghi hành vi App web "khung v3 + am_thanh → không phát trong trang" (KH-IOS-KEU-DOI) — chỉ là ghi chú của App web, không đổi hàm /
   số cầu nối; có thể thêm một dòng khi gộp v3 (2 → 3).
+
+## Cổng
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . ebaae28 HEAD viec/KH-IOS-NHO` (head 5038263): ✓ CỔNG CHẠY ĐẠT — chạy trên bản clone `/tmp/cong_nho` của nhánh
+  (cổng tự `npm ci`; không chạy `npm ci` trong kho làm việc để giữ node_modules thật).
+- `node tu_chay/cong.js tinh . ebaae28 HEAD viec/KH-IOS-NHO`: ghi sau dòng dưới.
+
+HEAD ĐÃ KIỂM: 503826325eba37d0a0cb90a5dc6c74356b182d78
