@@ -34,6 +34,7 @@ export const GIAO_HANG = [
   tt('gh.diaChi', 'Ô số nhà, đường: tên ô', 'Số nhà, ngõ / ngách, tên đường'),
   tt('gh.diaChi.goiY', 'Ô số nhà, đường: chữ mờ trong ô', 'VD: 12 ngõ 74/3 Trường Chinh'),
   tt('gh.diaChi.ngan', 'Ô số nhà, đường: báo quá ngắn', 'Nhập số nhà, tên đường (ít nhất 3 ký tự)'),
+  tt('gh.diaChi.dai', 'Ô số nhà, đường: báo địa chỉ quá dài (POS nhận tối đa 200 ký tự cả chuỗi)', 'Địa chỉ dài quá — bạn rút gọn số nhà, tên đường giúp quán rồi bấm lại.'), // KH-KHOP-2
   tt('gh.thieuSo', 'Ô số nhà, đường: nhắc thiếu số nhà (một lần)', 'Thêm số nhà (vd 12, 12A) để tài xế tìm đúng cửa và tính đúng phí — hoặc bấm nút lấy vị trí ở trên.'),
   tt('gh.huyenCu', 'Ô số nhà, đường: nhắc chọn Phường / Xã mới khi có tên quận / huyện cũ', 'Địa chỉ có tên quận / huyện cũ — chọn Phường / Xã mới ở ô dưới để tính đúng phí.'),
   { khoa: 'hien.gh.huyenCu', man: TT, ten: 'Hiện khối: nhắc chọn Phường / Xã mới khi ô đường có tên quận / huyện cũ', loai: 'battat', macDinh: true },

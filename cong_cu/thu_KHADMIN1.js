@@ -51,8 +51,10 @@ const HEX = 'a'.repeat(64);
     const goc = fs.existsSync(path.join(GOC, 'viec/KH-ADMIN-1/hop_dong_nd_v1.md')) ? fs.readFileSync(path.join(GOC, 'viec/KH-ADMIN-1/hop_dong_nd_v1.md')) : null;
     const chep = fs.existsSync(path.join(GOC, 'thiet_ke/HOP_DONG_API_ND.md')) ? fs.readFileSync(path.join(GOC, 'thiet_ke/HOP_DONG_API_ND.md')) : null;
     const sha = chep ? crypto.createHash('sha256').update(chep).digest('hex') : '';
-    k('A1 thiet_ke/HOP_DONG_API_ND.md có, sha256 bắt đầu 836eb6ba2554e82d (POS 1a714246, PHIEN_BAN 1)', sha.startsWith('836eb6ba2554e82d'), sha);
-    k('A1 bản chép bằng TỪNG BYTE bản gốc trong viec/KH-ADMIN-1/', !!goc && !!chep && Buffer.compare(goc, chep) === 0);
+    // KH-KHOP-2: chép lại bản POS (origin/main d03494df) — thêm đoạn 16.11 "`nguoi` là chuỗi hoặc null" + dòng lịch sử; KHÔNG đổi khối máy đọc / PHIEN_BAN.
+    k('A1 thiet_ke/HOP_DONG_API_ND.md có, sha256 bắt đầu abda50616d03eea3 (POS d03494df, PHIEN_BAN 1 + ghi rõ 16.11)', sha.startsWith('abda50616d03eea3'), sha);
+    const bo1611 = (b) => b.toString('utf8').split('\n').filter((d, i, a) => !/^- \*\*Trường `nguoi`\*\*/.test(d) && !(i > 0 && /^- \*\*Trường `nguoi`\*\*/.test(a[i - 1])) && !(i > 1 && /^- \*\*Trường `nguoi`\*\*/.test(a[i - 2])) && !/^- v1 · 16\.11\.2026 \(ghi rõ/.test(d)).join('\n');
+    k('A1 bản chép = bản gốc trong viec/KH-ADMIN-1/ + ĐÚNG đoạn 16.11 (3 dòng `nguoi`) + 1 dòng lịch sử — không khác gì thêm', !!goc && !!chep && bo1611(chep) === goc.toString('utf8') && chep.toString('utf8').split('\n').length === goc.toString('utf8').split('\n').length + 4);
     k('A2 đọc được khối HOP_DONG_ND_MAY_DOC (phiên bản 1)', !!MAY && MAY.phien_ban === 1 && Array.isArray(MAY.cua));
     const kho = doc('src/noiDung/khoNoiDung.js');
     const chuan = (d) => d.replace(/\$\{[^}]*\}/g, ':x').replace(/:\w+/g, ':x');

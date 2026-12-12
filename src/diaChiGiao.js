@@ -5,7 +5,8 @@ import { PHUONG_HN, TEN_LOAI, TINH } from './duLieu/phuongHaNoi.js';
 import { maPlus, MA_PLUS_CUOI, MA_PLUS_DAU } from './plusCode.js';
 import { nd } from './noiDung/nd.js';
 
-export const DUONG_TOI_DA = 120;  // ô "Số nhà, ngõ / ngách, tên đường" (≤ 200 cả chuỗi: 120 + phường dài nhất + tỉnh + mã)
+export const DUONG_TOI_DA = 120;  // ô "Số nhà, ngõ / ngách, tên đường"
+export const DIA_CHI_TOI_DA = 200; // trần `dia_chi` của POST /giao/bao-phi (hợp đồng: chữ 5–200 ký tự; POS utils/giaoHang.js DIA_CHI_TOI_DA.GO) — quá → POS trả DIA_CHI_TRONG
 export const DUONG_TOI_THIEU = 3;
 const SO_DONG = 8;                // danh sách gợi ý ô Phường
 const LECH_TOI_DA = 200;          // mét — toa_do của báo phí xa vị trí vừa lấy hơn thế → bỏ mã (C5)
@@ -73,10 +74,18 @@ export const chuChia = (c, ten = c.ten) => nd('gh.chia', { loai: TEN_LOAI[c.loai
 /** Chữ ô đường đã làm sạch (gộp khoảng trắng, bỏ dấu phẩy thừa cuối) — kiểm độ dài trên chữ này. */
 export const sachDuong = (s) => String(s || '').replace(/\s+/g, ' ').replace(/^[\s,]+|[\s,]+$/g, '');
 /** dia_chi gửi POST /giao/bao-phi: "<mã>, <đường>, <Phường …>, Hà Nội". `phuong` = mục PHUONG_HN hoặc null; `ma` = Plus Code hoặc ''.
- *  Mã ĐẦU (chat thử Ahamove 07.12: mã cuối bị Ahamove bỏ qua với địa chỉ "ngách … ngõ …"; mã đầu được theo 3/3). */
+ *  Mã ĐẦU (chat thử Ahamove 07.12: mã cuối bị Ahamove bỏ qua với địa chỉ "ngách … ngõ …"; mã đầu được theo 3/3).
+ *  Không vượt DIA_CHI_TOI_DA nếu còn cách: giữ mã + đường + Phường đã chọn; tên phường sổ App không nhận ra (`phuongChu`, ≤ 60) quá chỗ thì
+ *  cắt bớt từ cuối (theo từ), hết chỗ thì bỏ. Chỉ đường (+ mã) đã quá trần thì trả nguyên — màn kiểm bằng `diaChiQuaDai` và nhắc khách rút gọn. */
 export function ghepDiaChi({ duong, phuong, phuongChu = '', ma }) { // phuongChu: tên phường sổ App không nhận ra (ngoài 126 phường mới) — giữ nguyên khi chưa chọn Phường (N4)
-  return [ma || '', sachDuong(duong), phuong ? tenDayDu(phuong) : sachDuong(phuongChu), TINH].filter(Boolean).join(', ');
+  const ghep = (p) => [ma || '', sachDuong(duong), p, TINH].filter(Boolean).join(', ');
+  if (phuong) return ghep(tenDayDu(phuong));
+  let p = sachDuong(phuongChu);
+  while (p && ghep(p).length > DIA_CHI_TOI_DA) p = sachDuong(p.split(' ').slice(0, -1).join(' '));
+  return ghep(p);
 }
+/** true khi chữ địa chỉ dài quá trần POS (đếm như POS: gộp khoảng trắng, cắt hai đầu). */
+export const diaChiQuaDai = (s) => String(s || '').trim().replace(/\s+/g, ' ').length > DIA_CHI_TOI_DA;
 /** Tách Plus Code ở ĐẦU (dạng mới) hoặc CUỐI (địa chỉ lưu trước 07.12) → { ma, con } (con = chữ còn lại, bỏ dấu phẩy / khoảng trắng thừa). */
 function tachMa(s) {
   const t = String(s == null ? '' : s).normalize('NFC').trim();

@@ -9,6 +9,12 @@ import { Ico } from './BieuTuong.jsx';
 // `maSan`: mã điền sẵn từ link QR → chỉ có nút nhận điểm (mã trên link là mã nhận điểm).
 // Nhận ưu đãi khách mới (v15): POS phát voucher MỚI vào ví và gửi câu `data.mo_ta` → "Đã thêm vào ví voucher: {mo_ta}"; POS cũ chưa gửi câu → câu cũ.
 
+// Nhận điểm THÀNH CÔNG: câu của App (sửa được ở /admin) từ số `diem_cong` POS trả — KHÔNG dùng `message` của POS (câu quầy, có SĐT dạng POS gõ).
+// `message` / `error` của POS chỉ dùng cho LỖI (khoá nm.loi). POS không gửi số → câu chung nm.daNhanDiem.
+export const baoNhanDiem = (r) => (r && Number.isInteger(r.diem_cong) && r.diem_cong > 0
+  ? { chu: nd('nm.diemCong', { so: r.diem_cong }), khoa: 'nm.diemCong' }
+  : { chu: nd('nm.daNhanDiem'), khoa: 'nm.daNhanDiem' });
+
 export default function NhanMa({ maSan = '', khiThu, khiXong }) {
   const [ma, datMa] = useState(maSan);
   const [dang, datDang] = useState(false);
@@ -39,7 +45,7 @@ export default function NhanMa({ maSan = '', khiThu, khiXong }) {
       <div className="promo-box">
         <input id="ma-bill" aria-label={nd('nm.aria')} placeholder={nd('nm.goiY')} value={ma} onChange={(e) => datMa(e.target.value)} autoCapitalize="characters" autoComplete="off" />
         <button type="button" disabled={dang || trong}
-          onClick={() => gui(nhanDiem, (r) => (r.message ? { chu: r.message, khoa: 'nm.loi' } : typeof r.diem_cong === 'number' ? { chu: nd('nm.diemCong', { so: r.diem_cong }), khoa: 'nm.diemCong' } : { chu: nd('nm.daNhanDiem'), khoa: 'nm.daNhanDiem' }))} {...ndDau('nm.nhanDiem')}>
+          onClick={() => gui(nhanDiem, baoNhanDiem)} {...ndDau('nm.nhanDiem')}>
           {nd('nm.nhanDiem')}
         </button>
       </div>

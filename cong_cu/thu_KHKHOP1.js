@@ -32,9 +32,9 @@ const chuan = (d) => String(d).split('?')[0].replace(/:[A-Za-z_]+/g, ':x');
   k('A1 mỗi mục đủ khoá ma/ten/cua/token/truong/khi/co; khi ∈ {truoc_kt, sau_kt}; token ∈ {true,false,"tuy_chon"}',
     ds.length > 0 && ds.every((m) => KHOA.every((x) => x in m) && ['truoc_kt', 'sau_kt'].includes(m.khi) && [true, false, 'tuy_chon'].includes(m.token) && Array.isArray(m.truong)));
   k('A1 có cả hai nhóm trước / sau khai trương', ds.some((m) => m.khi === 'truoc_kt') && ds.some((m) => m.khi === 'sau_kt'));
-  k('A1 có đủ các việc POS còn chờ: GIOVANG-1, KH-MUA-2, TOPPING-1 (KH-SP-1 / KH-MUA-1 đã gộp ở hợp đồng v4 / v5 → không còn chờ)', ['GIOVANG-1', 'KH-MUA-2', 'TOPPING-1'].every((v) => ds.some((m) => m.viec_pos === v)) && !ds.some((m) => (m.co === false || m.moi) && ['KH-SP-1', 'KH-MUA-1'].includes(m.viec_pos)));
-  k('A1 có trường mới của GIOVANG-1 (gia_mon) và KH-SP-1 (nhu_cau, the_chat, mo_ta, cong_dung, thanh_phan, anh)',
-    ['gia_mon', 'nhu_cau', 'the_chat', 'mo_ta', 'cong_dung', 'thanh_phan', 'anh'].every((t) => ds.some((m) => m.truong.some((x) => x.includes(t)))));
+  k('A1 có đủ các việc POS còn chờ: KH-MUA-2, TOPPING-1 (KH-SP-1 / KH-MUA-1 đã gộp ở hợp đồng v4 / v5 → không còn chờ; KH-KHOP-2: GIOVANG-1 gia_mon[] không có trong hợp đồng → bỏ)', ['KH-MUA-2', 'TOPPING-1'].every((v) => ds.some((m) => m.viec_pos === v)) && !ds.some((m) => (m.co === false || m.moi) && ['KH-SP-1', 'KH-MUA-1', 'GIOVANG-1'].includes(m.viec_pos)));
+  k('A1 có trường của KH-SP-1 (nhu_cau, the_chat, mo_ta, cong_dung, thanh_phan, anh); KH-KHOP-2: KHÔNG dòng nào đòi gia_mon (hợp đồng /gio-vang không có)',
+    ['nhu_cau', 'the_chat', 'mo_ta', 'cong_dung', 'thanh_phan', 'anh'].every((t) => ds.some((m) => m.truong.some((x) => x.includes(t)))) && !ds.some((m) => m.truong.some((x) => x.includes('gia_mon'))));
 
   // A2 — đối chiếu hợp đồng hai chiều
   let hd = null;
@@ -175,7 +175,8 @@ async function trinhDuyet(pw) {
         return json(200, { success: true, bay_gio: BAY, dang_mo: true, nhan_don: true, hom_nay: { mo: '08:00', dong: '22:00' }, mo_lai_luc: null, thong_bao: '', lich_tuan: [{ thu: 1, mo: '08:00', dong: '22:00', nghi: false }], ngay_nghi: [] });
       }
       if (duong === '/hang') { const h = { id: 1, ten: 'Vàng', phan_tram: 10, phan_tram_nhom_dac_biet: 5, gia_the: 199000, thu_tu: 1 }; if (P.thieuHang) delete h[P.thieuHang]; return json(200, { success: true, data: [h] }); }
-      if (duong === '/gio-vang') return json(200, { success: true, dang_chay: false, bat_dau: null, ket_thuc: null, phan_tram: 0, mon: [], ...(P.gvMoi ? { gia_mon: [{ ma: 'TLB', gia_goc: 30000, gia: 25000 }] } : {}) });
+      if (duong === '/gio-vang') return json(200, { success: true, dang_chay: false, bat_dau: null, ket_thuc: null, phan_tram: 0, mon: [] });
+      if (duong === '/ma-san-sale') return json(200, { success: true, data: [{ ma: 'SALE10', mo_ta: 'Giảm 10%', het_han: null, con_luot: null }] }); // v53 KH-KHOP-2 (không token)
       if (duong === '/giao/cai-dat') return json(200, { success: true, mo: true, dang_nhan: true, gio_nhan: '', km_toi_da: 10, goi_y: false, chu_khong_hoan: 'Không hoàn' }); // v23 KH-MUA-2
       if (duong === '/goi-nap') return json(200, { success: true, data: [{ ma: 1, ten: 'Gói 100K', tra: 100000, vao: 105000 }] }); // v17 KH-NAP-1
       if (duong === '/quang-cao') return json(200, { success: true, bay_gio: '2026-11-08T09:00:00', data: [{ id: 1, chu_dai: 'Quảng cáo', tieu_de: '', phu: '', chu_nut: '', dich: '', ma_mon: null, tu_gio: null, den_gio: null, uu_tien: 1 }] }); // v16 QC-APP-1
@@ -184,7 +185,8 @@ async function trinhDuyet(pw) {
       if (duong === '/menu') {
         if (P.menuCanDN && !/tok-A/.test(auth)) return json(401, { error: 'Cần đăng nhập', code: 'KH_TOKEN_SAI' });
         const m = { ma: 'TLB', ten: 'Trà Lục Bảo', nhom: 'Trà', gia: 30000, con_hang: true, ton_cu: false, ton_luc: null, gia_hang: [{ hang_id: 1, gia: 27000 }] };
-        return json(200, { success: true, data: [{ ...m, nhu_cau: ['ngu_ngon'], the_chat: ['am_hu'], mo_ta: 'a', cong_dung: 'b', thanh_phan: 'c', anh: 'd', gioi_thieu: null, youtube: null }] }); // v4: trường thông tin món luôn có (v42: + gioi_thieu, youtube — null vẫn là có khoá)
+        if (P.menuMoi) Object.assign(m, { topping: [], ghi_chu_nhanh: [] }); // TOPPING-1 (moi) — KH-KHOP-2 thay ca gia_mon cũ
+        return json(200, { success: true, ...(P.menuMoi ? { topping_toi_da_phan: 3 } : {}), data: [{ ...m, nhu_cau: ['ngu_ngon'], the_chat: ['am_hu'], mo_ta: 'a', cong_dung: 'b', thanh_phan: 'c', anh: 'd', gioi_thieu: null, youtube: null }] }); // v4: trường thông tin món luôn có (v42: + gioi_thieu, youtube — null vẫn là có khoá)
       }
       if (!/tok-A/.test(auth)) return json(401, { error: 'Cần đăng nhập', code: 'KH_TOKEN_SAI' });
       if (duong === '/toi') return json(200, { success: true, khach: { sdt: SDT, ten: TEN, ngay_tao: BAY, qr: 'QR', so_du_vi: 100000, hang: null } });
@@ -203,7 +205,7 @@ async function trinhDuyet(pw) {
   };
   const chu = (t) => t.locator('#kiemkhop').innerText();
   const dem = (P, pt, d) => P.goi.filter((g) => g.pt === pt && g.duong === d).length;
-  const CUA_GET = ['/gio-hoat-dong', '/hang', '/gio-vang', '/menu', '/chuong-trinh', '/quang-cao', '/goi-nap', '/giao/cai-dat', '/gift-card', '/quan', '/thong-bao/chung']; // KH-THONG-BAO: + /thong-bao/chung (v49, không token) // KH-HD-43: + /quan (v43, không token); KH-HD-35: + /gift-card (v35, không token); KH-NAP-1: + /goi-nap (v17, không token); KH-MUA-2: + /giao/cai-dat (v23, không token)
+  const CUA_GET = ['/gio-hoat-dong', '/hang', '/gio-vang', '/menu', '/chuong-trinh', '/quang-cao', '/goi-nap', '/giao/cai-dat', '/gift-card', '/quan', '/thong-bao/chung', '/ma-san-sale']; // KH-KHOP-2: + /ma-san-sale (v53, không token) // KH-THONG-BAO: + /thong-bao/chung (v49, không token) // KH-HD-43: + /quan (v43, không token); KH-HD-35: + /gift-card (v35, không token); KH-NAP-1: + /goi-nap (v17, không token); KH-MUA-2: + /giao/cai-dat (v23, không token)
   const hang = (t, ten) => t.locator('#kiemkhop .muc', { hasText: ten }).first();
 
   await ca('thong-vang-lai', {}, async (t, loi, P) => {
@@ -213,7 +215,7 @@ async function trinhDuyet(pw) {
     k('B2 kết nối thông ✓, có giờ POS 20:30:05 và độ lệch với đồng hồ máy', /Thông/.test(await t.locator('#kiemkhop .ket-noi').innerText()) && /20:30:05/.test(nd) && /lệch/i.test(nd), nd.slice(0, 200));
     k('B3 nhóm "Trước khai trương" đứng trước "Sau khai trương"', nd.indexOf('Trước khai trương') >= 0 && nd.indexOf('Trước khai trương') < nd.indexOf('Sau khai trương'));
     k('B3 cửa công khai đủ trường → ✓ (hạng)', /✓/.test(await hang(t, 'Hạng').innerText()));
-    k('B3 trường mới chưa có (gia_mon) → ⏳ nêu việc POS, không ✗', (await Promise.all(['GIOVANG-1'].map(async (v) => { const h = t.locator('#kiemkhop .muc', { hasText: v }).first(); const s = await h.innerText(); return /⏳/.test(s) && !/✗/.test(s); }))).every(Boolean));
+    k('B3 trường mới chưa có (topping — KH-KHOP-2 thay gia_mon) → ⏳ nêu việc POS, không ✗', (await Promise.all(['TOPPING-1'].map(async (v) => { const h = t.locator('#kiemkhop .muc', { hasText: v }).first(); const s = await h.innerText(); return /⏳/.test(s) && !/✗/.test(s); }))).every(Boolean));
     k('B3 cửa đặt đơn (v5) → "Có trong hợp đồng (không gọi thử)"; cửa chưa có (combo) → ⏳ "POS đang làm: COMBO-1a"; KHÔNG gọi (KH-MUA-2: phí giao đã vào hợp đồng v23)', /Có trong hợp đồng \(không gọi thử\)/.test(await hang(t, 'Báo giá giỏ hàng').innerText()) && /POS đang làm: COMBO-1a/.test(nd) && !P.goi.some((g) => /gio\/bao-gia|\/huy|gia-han|bao-phi/.test(g.duong)) && dem(P, 'POST', '/don') === 0);
     k('B3 cửa cần token khi chưa đăng nhập → "Đăng nhập để kiểm", không gọi /toi /diem /voucher /don', /Đăng nhập để kiểm/.test(nd) && ['/toi', '/diem', '/voucher'].every((d) => dem(P, 'GET', d) === 0) && !P.goi.some((g) => g.duong.startsWith('/don')));
     k('B3 không bao giờ POST / PUT', !P.goi.some((g) => g.pt !== 'GET'), JSON.stringify(P.goi.filter((g) => g.pt !== 'GET')));
@@ -224,12 +226,12 @@ async function trinhDuyet(pw) {
     k('thong-vang-lai: Lỗi JS = 0', loi.length === 0, loi.join('|'));
   });
 
-  await ca('dang-nhap', { dn: true, pos: { menuMoi: true, gvMoi: true } }, async (t, loi, P) => {
+  await ca('dang-nhap', { dn: true, pos: { menuMoi: true } }, async (t, loi, P) => {
     await mo(t);
     const nd = await chu(t);
     k('B3 đã đăng nhập: gọi MỘT lần mỗi cửa kể cả /toi /diem /voucher /don và /don/:ma', [...CUA_GET, '/toi', '/diem', '/voucher', '/don', `/don/${MA_DON}`].every((d) => dem(P, 'GET', d) === 1), JSON.stringify(P.goi.map((g) => g.duong)));
     k('B3 không còn "Đăng nhập để kiểm"', !/Đăng nhập để kiểm/.test(nd));
-    k('B3 trường mới POS đã trả (gia_mon) và trường v4 / v5 (thông tin món, tiến trình đơn) → ✓', /✓/.test(await t.locator('#kiemkhop .muc', { hasText: 'GIOVANG-1' }).first().innerText()) && /✓/.test(await hang(t, 'Thông tin món').innerText()) && /✓/.test(await hang(t, 'Tiến trình đơn').innerText()));
+    k('B3 trường mới POS đã trả (topping — KH-KHOP-2 thay gia_mon) và trường v4 / v5 (thông tin món, tiến trình đơn) → ✓', /✓/.test(await t.locator('#kiemkhop .muc', { hasText: 'TOPPING-1' }).first().innerText()) && /✓/.test(await hang(t, 'Thông tin món').innerText()) && /✓/.test(await hang(t, 'Tiến trình đơn').innerText()));
     k('B3 cửa menu khi đã có token vẫn gọi 1 lần', dem(P, 'GET', '/menu') === 1);
     k('B5 không hiện số điện thoại, tên khách, mã đơn, số điểm', !nd.includes(SDT) && !nd.includes('Linh') && !nd.includes(MA_DON) && !/\b12 điểm|100\.000/.test(nd));
     const kho = await t.evaluate(() => JSON.stringify({ ...localStorage }));

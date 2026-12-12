@@ -5,8 +5,8 @@
 const T = 'truoc_kt', S = 'sau_kt';
 export const CAN_TU_POS = [
   { ma: 'hang', ten: 'Hạng thành viên và % giảm', cua: 'GET /hang', token: false, truong: ['data[].id', 'data[].ten', 'data[].phan_tram', 'data[].gia_the'], khi: T, co: true },
-  { ma: 'gio_vang', ten: 'Giờ vàng', cua: 'GET /gio-vang', token: false, truong: ['dang_chay', 'phan_tram', 'mon'], khi: T, co: true },
-  { ma: 'gio_vang_gia', ten: 'Giá từng món trong Giờ vàng', cua: 'GET /gio-vang', token: false, truong: ['gia_mon[].ma', 'gia_mon[].gia_goc', 'gia_mon[].gia'], khi: T, co: true, moi: true, viec_pos: 'GIOVANG-1' },
+  // KH-KHOP-2: dòng cũ `gio_vang_gia` (gia_mon[]) đã bỏ — hợp đồng không có trường đó, App tự tính giá Giờ vàng từ phan_tram + mon (src/gioVang.js).
+  { ma: 'gio_vang', ten: 'Giờ vàng', cua: 'GET /gio-vang', token: false, truong: ['dang_chay', 'bat_dau', 'ket_thuc', 'phan_tram', 'mon'], khi: T, co: true },
   { ma: 'gio_hoat_dong', ten: 'Giờ mở cửa, nhận đơn', cua: 'GET /gio-hoat-dong', token: false, truong: ['bay_gio', 'dang_mo', 'nhan_don', 'hom_nay', 'bao_nghi', 'lich_tuan[].thu', 'lich_tuan[].mo', 'lich_tuan[].dong'], khi: T, co: true },
   { ma: 'toi', ten: 'Hồ sơ khách, số dư ví', cua: 'GET /toi', token: true, truong: ['khach.sdt', 'khach.ten', 'khach.qr', 'khach.so_du_vi'], khi: T, co: true },
   { ma: 'toi_v9', ten: 'Ngày sinh', cua: 'GET /toi', token: true, truong: ['khach.ngay_sinh'], khi: T, co: true, moi: true, viec_pos: 'CT-1a' },
@@ -44,7 +44,7 @@ export const CAN_TU_POS = [
   { ma: 'toi_co_pin', ten: 'Khách đã có mã PIN chưa', cua: 'GET /toi', token: true, truong: ['khach.co_pin'], khi: T, co: true, moi: true, viec_pos: 'MATKHAU-1' }, // KH-MK-1 — hợp đồng v25/v26 đã có (KH-MUA-3)
   { ma: 'xac_minh', ten: 'Xác minh mã, đăng ký', cua: 'POST /dang-nhap/xac-minh', token: false, truong: [], khi: T, co: true },
   { ma: 'sua_toi', ten: 'Sửa tên, xưng hô, địa chỉ, email, giới tính', cua: 'PUT /toi', token: true, truong: [], khi: T, co: true },
-  // KH-SO-DIA-CHI — hợp đồng v48 (POS SO-DIA-CHI-1): sổ địa chỉ tối đa 5, một mặc định
+  // KH-SO-DIA-CHI — hợp đồng v48 (POS SO-DIA-CHI-1): sổ địa chỉ tối đa 5, một mặc định ("Nhiều địa chỉ" — dòng cũ ho_so_them co:false đã bỏ ở KH-KHOP-2). Đọc sổ ở GET /toi; ghi ở POST / PUT / DELETE /toi/dia-chi.
   { ma: 'toi_so_dia_chi', ten: 'Sổ địa chỉ giao hàng (tên, chữ, vị trí, ghi chú cho shipper, mặc định)', cua: 'GET /toi', token: true, truong: ['khach.dia_chi_ds[].id', 'khach.dia_chi_ds[].ten', 'khach.dia_chi_ds[].dia_chi', 'khach.dia_chi_ds[].chu', 'khach.dia_chi_ds[].phuong', 'khach.dia_chi_ds[].ma_vi_tri', 'khach.dia_chi_ds[].ghi_chu', 'khach.dia_chi_ds[].mac_dinh'], khi: T, co: true, moi: true, viec_pos: 'SO-DIA-CHI-1' },
   { ma: 'them_dia_chi', ten: 'Thêm địa chỉ vào sổ', cua: 'POST /toi/dia-chi', token: true, truong: [], khi: T, co: true, viec_pos: 'SO-DIA-CHI-1' },
   { ma: 'sua_dia_chi', ten: 'Sửa địa chỉ / đặt mặc định', cua: 'PUT /toi/dia-chi/:id', token: true, truong: [], khi: T, co: true, viec_pos: 'SO-DIA-CHI-1' },
@@ -89,6 +89,8 @@ export const CAN_TU_POS = [
   // KH-DONG-Y-2 (hợp đồng v50): bắt buộc đồng ý — 403 CHUA_DONG_Y ở 6 cửa (đặt đơn, nhận điểm, nhận ưu đãi khách mới, đổi quà, nhập thẻ quà; đăng ký khách MỚI). Không cửa / trường mới.
   { ma: 'dong_y_bat_buoc', ten: 'Bắt buộc đồng ý Chính sách: quán chặn đặt đơn / nhận điểm / đổi quà / nhập thẻ quà khi khách chưa đồng ý', cua: 'POST /don', token: true, truong: [], khi: T, co: true, viec_pos: 'DONG-Y-2' },
   { ma: 'toi_dong_y', ten: 'Số phiên bản chính sách khách đã đồng ý', cua: 'GET /toi', token: true, truong: ['khach.dong_y_phien_ban'], khi: S, co: true, moi: true, viec_pos: 'DONG-Y-1' },
+  // KH-KHOP-2: mã săn sale (THONG-BAO-KM-2 — hợp đồng v53, KH-SAN-SALE). Không token.
+  { ma: 'ma_san_sale', ten: 'Mã săn sale quán bật "Hiện trên App"', cua: 'GET /ma-san-sale', token: false, truong: ['data[].ma', 'data[].mo_ta', 'data[].het_han', 'data[].con_luot'], khi: S, co: true, viec_pos: 'THONG-BAO-KM-2' },
   // KH-TB-WEB: máy nhận thông báo "Đơn đã sẵn sàng" (THONG-BAO-1 — hợp đồng v38). Công tắc POS tắt → cả ba 404 KHONG_TIM_THAY (App ẩn mục, /kiemkhop báo ✗ là đúng).
   { ma: 'thiet_bi_khoa_web', ten: 'Khoá Web Push của quán (quán bật gửi thông báo chưa)', cua: 'GET /thiet-bi/khoa-web', token: true, truong: ['khoa_cong_khai'], khi: S, co: true, viec_pos: 'THONG-BAO-1' },
   { ma: 'thiet_bi', ten: 'Đăng ký máy nhận thông báo, bật / tắt tin đơn sẵn sàng', cua: 'POST /thiet-bi', token: true, truong: [], khi: S, co: true, viec_pos: 'THONG-BAO-1' },
@@ -104,7 +106,6 @@ export const CAN_TU_POS = [
   { ma: 'qua_anh_v43', ten: 'Ảnh quà đổi điểm', cua: 'GET /qua', token: true, truong: ['data[].anh'], khi: S, co: true, moi: true, viec_pos: 'ANH-APP-1' },
   { ma: 'quan', ten: 'Thông tin quán: tên, địa chỉ, số điện thoại, Zalo, email', cua: 'GET /quan', token: false, truong: ['ten', 'dia_chi', 'dien_thoai', 'zalo', 'email', 'ban_do', 'ten_ho_kd', 'so_dkhkd', 'ngay_cap_dkhkd', 'noi_cap_dkhkd', 'ma_so_thue', 'nguoi_dai_dien'], khi: T, co: true, viec_pos: 'ANH-APP-1' }, // v45 QUAN-TT-1: + ban_do · v47 QUAN-TT-2: + 6 ô hộ kinh doanh
   { ma: 'vi_lich_su', ten: 'Sổ ví, nạp ví, đổi quà', cua: 'chưa chốt tên cửa', token: true, truong: [], khi: S, co: false, viec_pos: 'P3b' },
-  { ma: 'ho_so_them', ten: 'Nhiều địa chỉ', cua: 'chưa chốt tên cửa', token: true, truong: [], khi: S, co: false, viec_pos: 'KH-HOSO-1' },
   { ma: 'danh_gia', ten: 'Lời mời đánh giá Google', cua: 'GET /danh-gia', token: true, truong: ['moi.link', 'moi.cau_moi', 'moi.moi_luc', 'moi.het_han', 'moi.da_mo'], khi: S, co: true, viec_pos: 'DANH-GIA-1' },
   { ma: 'danh_gia_mo', ten: 'Mở trang đánh giá Google (ghi giờ mở)', cua: 'POST /danh-gia/mo', token: true, truong: [], khi: S, co: true, viec_pos: 'DANH-GIA-1' },
   { ma: 'danh_gia_da', ten: 'Khách bấm "Tôi đã đánh giá"', cua: 'POST /danh-gia/da-danh-gia', token: true, truong: [], khi: S, co: true, viec_pos: 'DANH-GIA-1' },

@@ -8,7 +8,7 @@ import { baoPhiGiao } from '../api.js';
 import { bayGio } from '../bayGio.js';
 import { dinhDangGia } from '../dinhDang.js';
 import { buocGiao, conHan, dinhDangKm, docBaoPhi, docGhiChuGiao, dsDiaChiDaGiao, duocTra, ghepGhiChu, gioPhut, kiemNguoiNhan, viecLoiGiao } from '../giaoHang.js';
-import { boMa, chuChia, chuCu, coSoNha, coTenHuyenCu, dinhVi, sachDuong, docToaDo, DUONG_TOI_DA, DUONG_TOI_THIEU, duongBanDo, ghepDiaChi, lechXa, nhanChip, tachDiaChi, tenCuBiChia, tenDayDu, timPhuong } from '../diaChiGiao.js';
+import { boMa, chuChia, chuCu, coSoNha, coTenHuyenCu, diaChiQuaDai, dinhVi, sachDuong, docToaDo, DUONG_TOI_DA, DUONG_TOI_THIEU, duongBanDo, ghepDiaChi, lechXa, nhanChip, tachDiaChi, tenCuBiChia, tenDayDu, timPhuong } from '../diaChiGiao.js';
 import { layViTriGiao } from '../viTri.js';
 import { chuDong, coSo, diaChiMacDinh, docSo } from '../soDiaChi.js';
 import { cuaToi, gopToi } from '../duLieuKhach.js';
@@ -144,6 +144,7 @@ export function dungGiao(kh, { veCaiDat = () => {} } = {}) {
     if (soId !== null) { const id = soId; goiBaoPhi(() => baoPhiGiao({ dia_chi_id: id }), null, id); return; } // địa chỉ trong sổ: POS đọc sổ, ghép chuỗi (mã đầu) — không kiểm chữ ở App
     if (duong.length < DUONG_TOI_THIEU) { datLoi({ chu: nd('gh.diaChi.ngan'), viec: 'diaChi' }); return; }
     if (!dv && !nhacSo && !coSoNha(duong)) { datNhacSo(true); return; } // nhắc MỘT lần — bấm lần nữa vẫn tính (4a: không chặn chung cư / thôn xóm)
+    if (diaChiQuaDai(ghepDiaChi({ duong, phuong: o.phuong, phuongChu: o.phuongChu, ma: dv && dv.ma }))) { datLoi({ chu: nd('gh.diaChi.dai'), viec: 'diaChi', khoa: 'gh.diaChi.dai' }); return; } // KH-KHOP-2: POS nhận ≤ 200 ký tự — quá thì nhắc khách, KHÔNG gửi (POS sẽ báo DIA_CHI_TRONG khó hiểu)
     goiBaoPhi(() => baoPhiGiao({ dia_chi: ghepDiaChi({ duong, phuong: o.phuong, phuongChu: o.phuongChu, ma: dv && dv.ma }) }), dv && dv.gps, null);
   };
   /** Một đường báo phí cho cả chữ lẫn sổ: `gui()` gọi POS; `gps` = vị trí vừa lấy (so chỗ ghim C5); `idSo` = id sổ đang gửi (lỗi DIA_CHI_KHONG_CO → ẩn chip). */
