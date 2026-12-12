@@ -65,6 +65,7 @@ const SDT = '0909123456';
   k('màn gắn data-nd cho chữ mới (td.giam, tt.hetMon) và hỏi huỷ dùng HoiXoa ở CẢ HAI màn (K4)', /k="td\.giam"/.test(td) && /'tt\.hetMon'/.test(tt) && /<HoiXoa[^>]*khoa=\{HOI_HUY\}/.test(td) && /<HoiXoa[^>]*khoa=\{HOI_HUY\}/.test(tt));
   k('T-TB thẻ mời thông báo chỉ cho đơn App (kenh app / vắng)', /donApp && <TheMoiThongBao/.test(td) && /const donApp = [^;\n]*!don\.kenh \|\| don\.kenh === 'app'/.test(td));
 
+  k('T-02 (KH-CHAN-TRANG-3, chủ quán 12.12 09:20) Đăng xuất từ Tài khoản → Ở LẠI /taikhoan (màn rút gọn của khách vãng lai); rời phiên ở màn khác (xoá tài khoản) → Trang chủ', /const dangXuat = \(\) => \{[^\n]*if \(trang === 'taikhoan'\) thay\(taoDuongDan\('taikhoan'\)\); else thay\('\/trangchu'\);/.test(docTho('src/App.jsx')));
   console.log('Phần 2 — App thật trong Chromium (390 × 844)');
   if (!PG) k('nạp POS giả viec/KH-THU-TONG-1/pos_gia.js', false);
   else if (process.env.KHONG_TRINH_DUYET === '1') console.log('  BỎ QUA: KHONG_TRINH_DUYET=1 — các ca trong trình duyệt không chạy ở đây');
@@ -226,9 +227,9 @@ async function trinhDuyet(pw) {
   });
   await may('T-02 đăng xuất', { dn: SDT }, async ({ t }) => {
     await t.goto(URL0 + '/taikhoan'); await t.locator('.screen.active').getByText('Đăng xuất', { exact: true }).first().click();
-    await doi(t, async () => (await url(t)) === '/trangchu');
+    await doi(t, async () => (await t.locator('#account .the-moi').count()) === 1);
     await t.waitForTimeout(500);
-    k('T-02 "Đăng xuất" tự bấm → /trangchu, KHÔNG lời báo hết phiên', (await url(t)) === '/trangchu' && !/Phiên đăng nhập đã hết/.test(await toast(t)));
+    k('T-02 "Đăng xuất" tự bấm → ở lại /taikhoan, màn rút gọn (thẻ mời đăng nhập — KH-CHAN-TRANG-3), KHÔNG lời báo hết phiên', (await url(t)) === '/taikhoan' && (await t.locator('#account .the-moi').count()) === 1 && !/Phiên đăng nhập đã hết/.test(await toast(t)));
   });
 
   // ── LM menu tự làm mới (khách vãng lai) ──

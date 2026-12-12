@@ -4,6 +4,10 @@
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
 ## 12.12.2026
+- **09:20 — Tài khoản rút gọn cho khách CHƯA đăng nhập (KH-CHAN-TRANG-3; giữ nguyên dòng 08:41, THÊM):** khách vãng lai bấm tab Tài khoản KHÔNG bị bắt đăng nhập ngay — màn
+  Tài khoản rút gọn: trên cùng thẻ mời "Đăng nhập / Đăng ký" (mở `/dangnhap?tiep=/taikhoan`, xong quay về Tài khoản), dưới là đúng hai nhóm Hỗ trợ · Chính sách như khách đã
+  đăng nhập. Không hiện gì của riêng khách (ví, điểm, đơn…). `/taikhoan` bỏ `canDN`; các trang con `/taikhoan/*` cần đăng nhập giữ như cũ (`/taikhoan/hotro` vốn mở).
+  Đăng xuất (từ Tài khoản) → ở lại màn rút gọn (thay "về Trang chủ"); xoá tài khoản xong vẫn về Trang chủ. Chữ sửa được ở /admin (`tk.moi.t`, `tk.moi.p`, `tk.moi.nut`, `tk.moi.anh`).
 - **08:41 — Chân trang đầy đủ CHỈ trên web màn rộng; điện thoại gọn kiểu Highlands (KH-CHAN-TRANG-3, đổi phạm vi; thay phần "mọi cỡ màn" của KH-CHAN-TRANG-2 / dòng 08:30 dưới):**
   "chân trang chủ chỉ hiển thị trên web; bản xem trên điện thoại gọn vào 1 trang như Highlands (Tài khoản › Hỗ trợ / Chính sách)".
   - ≥ 1024 px: chân trang kiểu B đầy đủ như dòng 08:30 (thay bố cục 4 cột).

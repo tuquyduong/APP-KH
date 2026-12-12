@@ -67,10 +67,10 @@ function dungThanhPhan(tep) {
   k('địa chỉ có #… hoặc ?x=1 lạ thì bỏ phần thừa khi chuẩn hoá', d.docDuongDan('/menu?x=1#a').chuan === '/menu' && d.docDuongDan('/uudai#top').chuan === '/uudai');
 
   console.log('— A3 trang cần đăng nhập');
-  const can = { taikhoan: 1, thongtin: 1, donhang: 1, don: 1, qr: 1 };
-  const khong = ['trangchu', 'menu', 'mon', 'hotro', 'dangnhap', 'khongthay', 'uudai']; // Ưu đãi mở cho khách vãng lai (KH-UI-3d B1)
-  k('Tài khoản + trang con (trừ Hỗ trợ), Mã thành viên cần đăng nhập; Ưu đãi thì không (KH-UI-3d)', Object.keys(can).every((t) => l.canDangNhap(t, false) === true && d.docDuongDan(d.taoDuongDan(t, { ma: 'x' })).canDN === true));
-  k('Trang chủ, Menu, Món, Hỗ trợ, Đăng nhập: khách vào thẳng', khong.every((t) => l.canDangNhap(t, false) === false));
+  const can = { thongtin: 1, donhang: 1, don: 1, qr: 1 };
+  const khong = ['trangchu', 'menu', 'mon', 'hotro', 'dangnhap', 'khongthay', 'uudai', 'taikhoan']; // Ưu đãi mở cho khách vãng lai (KH-UI-3d B1); Tài khoản rút gọn cho vãng lai (KH-CHAN-TRANG-3, chủ quán 12.12 09:20)
+  k('Trang con của Tài khoản (trừ Hỗ trợ), Mã thành viên cần đăng nhập; Ưu đãi, Tài khoản (màn rút gọn — KH-CHAN-TRANG-3) thì không', Object.keys(can).every((t) => l.canDangNhap(t, false) === true && d.docDuongDan(d.taoDuongDan(t, { ma: 'x' })).canDN === true));
+  k('Trang chủ, Menu, Món, Hỗ trợ, Đăng nhập, Tài khoản (rút gọn): khách vào thẳng', khong.every((t) => l.canDangNhap(t, false) === false));
   k('đã đăng nhập thì không bao giờ chặn (K5)', [...Object.keys(can), ...khong].every((t) => l.canDangNhap(t, true) === false));
   k('chặn xong → /dangnhap?tiep=<trang>', d.taoDuongDan('dangnhap', { tiep: '/uudai' }) === '/dangnhap?tiep=%2Fuudai' && d.taoDuongDan('dangnhap', { tiep: '/taikhoan/donhang/AB12' }) === '/dangnhap?tiep=%2Ftaikhoan%2Fdonhang%2FAB12');
   k('đăng nhập xong → đúng trang tiep (kể cả trang con có tham số)', l.dichSauDangNhap('/taikhoan/donhang/AB12', '') === '/taikhoan/donhang/AB12' && l.dichSauDangNhap('/mathanhvien', '') === '/mathanhvien' && l.dichSauDangNhap('/mon/tra-dao', '') === '/mon/tra-dao');

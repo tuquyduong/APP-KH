@@ -52,6 +52,7 @@ const SDT = '0909123456';
   k('công tắc hết phiên → cửa có token 401 KH_TOKEN_SAI; cửa không token vẫn 200', P2.traLoiKh('GET', '/toi', new URLSearchParams(), undefined, `Bearer ${tok}`).o.code === 'KH_TOKEN_SAI'
     && P2.traLoiKh('GET', '/gio-hoat-dong', new URLSearchParams(), undefined, '').st === 200);
 
+  k('L1 (KH-CHAN-TRANG-3, chủ quán 12.12 09:20) /taikhoan mở cho vãng lai — màn Tài khoản rút gọn, không bắt đăng nhập ngay', /\{ trang: 'taikhoan', mau: '\/taikhoan', tab: 'taikhoan', tieuDe: 'tieuDe\.taikhoan' \}/.test(docTho('src/duongDan.js')));
   console.log('Phần 2 — App thật trong Chromium (390 × 844)');
   let pw = null;
   if (process.env.KHONG_TRINH_DUYET === '1') console.log('  BỎ QUA: KHONG_TRINH_DUYET=1 — các ca trong trình duyệt không chạy ở đây');
@@ -128,7 +129,9 @@ async function trinhDuyet(pw) {
     await t.goto(URL0 + '/uudai');
     k('L1 Ưu đãi mở cho vãng lai (thẻ hạng + mời đăng nhập xem điểm)', await doi(t, async () => (await url(t)) === '/uudai' && /Bạc/.test(await chu(t))));
     await t.goto(URL0 + '/taikhoan');
-    k('L1 /taikhoan khi chưa đăng nhập → /dangnhap?tiep=%2Ftaikhoan', await doi(t, async () => (await url(t)) === '/dangnhap?tiep=%2Ftaikhoan'));
+    k('L1 /taikhoan khi chưa đăng nhập → màn Tài khoản rút gọn (thẻ mời Đăng nhập / Đăng ký + nhóm Hỗ trợ · Chính sách — KH-CHAN-TRANG-3)', await doi(t, async () => (await url(t)) === '/taikhoan' && (await t.locator('#account .the-moi').count()) === 1 && (await t.locator('#account .tk-gon').count()) === 2));
+    await t.goto(URL0 + '/taikhoan/donhang');
+    k('L1 trang con /taikhoan/donhang khi chưa đăng nhập → /dangnhap?tiep=%2Ftaikhoan%2Fdonhang (vẫn cần đăng nhập)', await doi(t, async () => (await url(t)) === '/dangnhap?tiep=%2Ftaikhoan%2Fdonhang'));
   });
 
   // ── Luồng 2: đăng ký mới → mật khẩu → đăng xuất → đăng nhập mật khẩu ──
@@ -150,7 +153,7 @@ async function trinhDuyet(pw) {
     k('L2 đăng ký xong: POS có khách Mai (xưng hô chi, địa chỉ), mật khẩu đặt; về đúng /uudai', await doi(t, async () => (await url(t)) === '/uudai') && !!kh() && kh().xung_ho === 'chi' && kh().dia_chi === '12 Lê Lợi' && kh().mk === 'maimai88');
     k('L2 máy nhớ số (kh_sdt_may) sau đăng nhập', (await t.evaluate(() => localStorage.getItem('kh_sdt_may'))) === '0987654321');
     await t.goto(URL0 + '/taikhoan'); await bamChu(t, 'Đăng xuất');
-    k('L2 Đăng xuất → Trang chủ khách; token xoá, số máy GIỮ', await doi(t, async () => (await url(t)) === '/trangchu') && await t.evaluate(() => !localStorage.getItem('kh_token') && localStorage.getItem('kh_sdt_may') === '0987654321'));
+    k('L2 Đăng xuất → ở lại Tài khoản rút gọn (KH-CHAN-TRANG-3); token xoá, số máy GIỮ', await doi(t, async () => (await url(t)) === '/taikhoan' && (await t.locator('#account .the-moi').count()) === 1) && await t.evaluate(() => !localStorage.getItem('kh_token') && localStorage.getItem('kh_sdt_may') === '0987654321'));
     await t.goto(URL0 + '/dangnhap');
     k('L2 máy nhớ số: màn đăng nhập che số "098 xxx 4321"', await doi(t, async () => /098 xxx 4321/.test(await chu(t))));
     await t.fill('#mat-khau', 'sai-mat-khau'); await t.click('form button[type="submit"]');

@@ -6,3 +6,7 @@
 .tk-gon-d:last-child{ border-bottom:0; }
 .tk-gon-t{ min-width:0; overflow-wrap:anywhere; }
 .tk-gon-chev{ flex:none; font-size:18px; line-height:1; color:var(--muted); }
+/* Tài khoản rút gọn của khách vãng lai (chủ quán 12.12 09:20): màn rộng — thẻ mời đứng cột trái như thẻ tên của khách đã đăng nhập (man_rong.css .acc-card). */
+@media (min-width:1024px){
+  #account > .trong-man > .tk-moi{ grid-column:1; grid-row:2 / span 30; margin-bottom:0; }
+}

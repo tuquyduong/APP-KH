@@ -68,7 +68,8 @@ const VOUCHER = { success: true, data: [{ id: 7, reward_name: 'Giảm 20.000đ',
     const lg = await nap('src/luongDangNhap.js');
     k('B1 /uudai không còn canDN', dd.docDuongDan('/uudai').canDN === false && dd.trangCanDangNhap('uudai') === false);
     k('B1 vãng lai bấm tab Ưu đãi (không mã hoá đơn) → không chặn', lg.canDangNhap('uudai', false) === false && lg.canDangNhap('uudai', false, '') === false);
-    k('B1 Tài khoản, mã thành viên, trắc nghiệm vẫn cần đăng nhập (K5 ngược)', ['taikhoan', 'qr', 'tracnghiem', 'thanhtoan', 'donhang'].every((t) => lg.canDangNhap(t, false, '') === true));
+    k('B1 trang con Tài khoản, mã thành viên, trắc nghiệm vẫn cần đăng nhập (K5 ngược)', ['thongtin', 'qr', 'tracnghiem', 'thanhtoan', 'donhang'].every((t) => lg.canDangNhap(t, false, '') === true));
+    k('B1 tab Tài khoản mở cho vãng lai — màn rút gọn (KH-CHAN-TRANG-3, chủ quán 12.12 09:20)', lg.canDangNhap('taikhoan', false, '') === false);
     k('B1 đã đăng nhập không bao giờ bị chặn', ['uudai', 'taikhoan', 'qr'].every((t) => lg.canDangNhap(t, true, 'AB12') === false));
   });
 

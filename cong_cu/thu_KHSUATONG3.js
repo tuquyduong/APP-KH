@@ -44,7 +44,7 @@ const DUONG_GOC = ['/trangchu', '/menu', '/mon/tra-luc-bao', '/giohang', '/thanh
     k('T-10 Kế hoạch tiện ích hiện tên người đọc: "… · Theo mùa"; Văn khấn không còn đuôi mã', ten.some((t) => /^Kế hoạch.* · Theo mùa$/.test(t)) && ten.includes('Văn khấn và lễ cúng'), ten.slice(-3).join(' | '));
     k('K5 thứ tự + số mục "Đi tới màn" không đổi so với code gốc (38 đường dẫn — thêm /ve-tu-quy-duong KH-PHAP-LY-1, /dieu-kien-giao-dich KH-DKGD, /thongbao KH-THONG-BAO)', JSON.stringify(ds.map((x) => x.duong)) === JSON.stringify(DUONG_GOC), ds.map((x) => x.duong).join(','));
     const canDN = new Set((DP.DS_MAN || []).filter((e) => e.canDN).map((e) => e.trang));
-    k('T-05 cờ dn của từng mục = cờ canDN của tuyến (Tài khoản có, Trang chủ không, ≥ 15 mục có)', ds.length > 20 && ds.every((x) => x.dn === canDN.has(x.trang)) && ds.find((x) => x.duong === '/taikhoan').dn === true && ds.find((x) => x.duong === '/trangchu').dn === false && ds.filter((x) => x.dn).length >= 15, ds.filter((x) => x.dn).length);
+    k('T-05 cờ dn của từng mục = cờ canDN của tuyến (Thông tin cá nhân có; Trang chủ, Tài khoản — rút gọn cho vãng lai, KH-CHAN-TRANG-3 — không; ≥ 15 mục có)', ds.length > 20 && ds.every((x) => x.dn === canDN.has(x.trang)) && ds.find((x) => x.duong === '/taikhoan/thongtin').dn === true && ds.find((x) => x.duong === '/taikhoan').dn === false /* KH-CHAN-TRANG-3: Tài khoản rút gọn cho vãng lai */ && ds.find((x) => x.duong === '/trangchu').dn === false && ds.filter((x) => x.dn).length >= 15, ds.filter((x) => x.dn).length);
     const ds2 = Q.dsManDi([{ ma: 'TLB', ten: 'Trà Lục Bảo' }], [{ ma: 'DH1' }]);
     k('K5 dsManDi chạy lại cho cùng kết quả (hàm thuần)', JSON.stringify(ds) === JSON.stringify(ds2));
   }
@@ -142,14 +142,15 @@ const DUONG_GOC = ['/trangchu', '/menu', '/mon/tra-luc-bao', '/giohang', '/thanh
       const nut = t.locator('#sheetCms .cs-go button');
       const ds = await nut.allTextContents();
       k('T-10 (Chromium) tên các nút "Đi tới màn" khác nhau, không lộ mã thô', ds.length >= 30 && new Set(ds).size === ds.length && !ds.some((x) => /theomua|vankhan/.test(x)), ds.filter((x, i) => ds.indexOf(x) !== i).join(' | '));
-      const tk = nut.filter({ hasText: /^Tài khoản/ }), tc = nut.filter({ hasText: /^Trang chủ/ });
-      k('T-05 (Chromium) mục "Tài khoản" có 🔒 "cần đăng nhập khách"', (await tk.count()) === 1 && /🔒 cần đăng nhập khách/.test(await tk.textContent()));
+      // KH-CHAN-TRANG-3 (chủ quán 12.12 09:20): Tài khoản mở cho vãng lai (màn rút gọn) → mục 🔒 tiêu biểu là "Thông tin cá nhân"
+      const tk = nut.filter({ hasText: /^Thông tin cá nhân/ }), tc = nut.filter({ hasText: /^Trang chủ/ });
+      k('T-05 (Chromium) mục "Thông tin cá nhân" có 🔒 "cần đăng nhập khách"; "Tài khoản" thì không', (await tk.count()) === 1 && /🔒 cần đăng nhập khách/.test(await tk.textContent()) && (await nut.filter({ hasText: /^Tài khoản/ }).locator('small').count()) === 0);
       k('T-05 (Chromium) mục "Trang chủ" KHÔNG có 🔒', (await tc.count()) === 1 && (await tc.locator('small').count()) === 0);
       const rong = await t.evaluate(() => { const b = document.querySelector('#sheetCms .cs-go'); return b.scrollWidth <= b.clientWidth + 1 && document.documentElement.scrollWidth <= window.innerWidth + 1; });
       k('T-05 (Chromium) 390 px: danh sách không tràn ngang', rong);
       await anh(t, 'di_toi_man');
       await tk.click();
-      k('T-05 (Chromium) CHƯA đăng nhập khách mà bấm mục 🔒 → vẫn đi tới (màn Đăng nhập, ?tiep=/taikhoan), không chặn', await doi(t, async () => (await tren(t)) === '/dangnhap?tiep=%2Ftaikhoan'), await tren(t));
+      k('T-05 (Chromium) CHƯA đăng nhập khách mà bấm mục 🔒 → vẫn đi tới (màn Đăng nhập, ?tiep=/taikhoan/thongtin), không chặn', await doi(t, async () => (await tren(t)) === '/dangnhap?tiep=%2Ftaikhoan%2Fthongtin'), await tren(t));
     });
 
     await may('gio-de-doc', true, async ({ t, nhap }) => {

@@ -342,6 +342,7 @@ const HEX = 'a'.repeat(64);
     ND.datBanNoiDung(null);
   });
 
+  k('D6 (KH-CHAN-TRANG-3, chủ quán 12.12 09:20) Tài khoản mở cho vãng lai — "Đi tới màn" Tài khoản không qua đăng nhập; màn cần đăng nhập tiêu biểu: Thông tin cá nhân', /\{ trang: 'taikhoan', mau: '\/taikhoan', tab: 'taikhoan', tieuDe: 'tieuDe\.taikhoan' \}/.test(docTho('src/duongDan.js')));
   console.log('Phần 2 — App thật trong Chromium');
   let pw = null;
   if (process.env.KHONG_TRINH_DUYET === '1') console.log('  BỎ QUA: KHONG_TRINH_DUYET=1 — các ca trong trình duyệt không chạy ở đây');
@@ -719,8 +720,8 @@ async function trinhDuyet(pw) {
     k('C2 nháp hiện trên trang khi sửa (lớp nháp)', await doi(t, async () => (await chu(t, '[data-nd="today.k"]')) === 'Nháp còn trên kho'));
     K.nhap.delete('today.k');
     await t.click(`.cms-bar button:has-text("${QT.qt('diToi')}")`);
-    await t.click('#sheetCms .cs-go button:text-is("Tài khoản")');
-    k('D6 "Đi tới màn" màn cần đăng nhập khách (Tài khoản) → qua đăng nhập khách như thường', await doi(t, async () => (await tren(t)) === '/dangnhap?tiep=%2Ftaikhoan'));
+    await t.click('#sheetCms .cs-go button:has-text("Thông tin cá nhân")');
+    k('D6 "Đi tới màn" màn cần đăng nhập khách (Thông tin cá nhân) → qua đăng nhập khách như thường', await doi(t, async () => (await tren(t)) === '/dangnhap?tiep=%2Ftaikhoan%2Fthongtin'));
   });
   await may('thu-quyen', { dn: false }, async ({ t }) => {
     await t.goto(URL0 + '/admin/lichsu'); await t.locator('#qt-dang-nhap').waitFor();

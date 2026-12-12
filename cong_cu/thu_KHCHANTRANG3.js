@@ -3,6 +3,7 @@
 // Hộ kinh doanh ghi theo Giấy chứng nhận (không tiêu đề; nhãn vàng đậm ct.hkd.*; MST chỉ khi khác số ĐKKD; trường POS null → bỏ phần đó), Liên hệ · Chính sách · Hỗ trợ =
 // 3 nút tròn một hàng, mở xuống NGUYÊN chiều ngang, mỗi lúc một nhóm; Liên hệ = biểu tượng + giá trị; hàng dưới chỉ "© 2026 …". < 1024 px: chỉ một dòng gọn
 // "© 2026 … · Thông tin quán ›" (mở trang Về Tứ Quý Đường). Tài khoản: nhóm "Hỗ trợ" · "Chính sách" kiểu Highlands. Trang Về Tứ Quý Đường không đổi.
+// 09:20: khách CHƯA đăng nhập bấm tab Tài khoản → màn rút gọn (thẻ mời Đăng nhập / Đăng ký + 2 nhóm), trang con vẫn cần đăng nhập, Đăng xuất ở lại màn rút gọn.
 // Phần 1 thuần; phần 2 Chromium + POS giả (KHONG_TRINH_DUYET=1 / không Playwright → BỎ QUA). Chạy: node cong_cu/thu_KHCHANTRANG3.js → "n đạt · m hỏng".
 'use strict';
 const fs = require('fs');
@@ -24,7 +25,7 @@ const MUC_MOI = {
   'ct.hkd.diaChi': 'Địa chỉ:', 'ct.hkd.dk': 'Đăng ký kinh doanh số:', 'ct.hkd.mst': 'MST', 'ct.hkd.cap': ' · cấp ngày {ngay} tại {noi}',
   'ct.hkd.capNgay': ' · cấp ngày {ngay}', 'ct.hkd.capNoi': ' · cấp tại {noi}', 'ct.hkd.chuHo': 'Chủ hộ:', 'ct.gon.mo': 'Thông tin quán ›',
 };
-const MUC_TK = { 'tk.ho.t': 'Hỗ trợ', 'tk.ho.ve': 'Về Tứ Quý Đường', 'tk.hoTro': 'Hỗ trợ khách hàng', 'tk.ho.lienHe': 'Liên hệ {so}', 'tk.cs.t': 'Chính sách',
+const MUC_TK = { 'tk.moi.t': 'Thành viên Tứ Quý Đường', 'tk.moi.p': 'Đăng nhập để tích điểm, xem đơn hàng và ưu đãi của bạn', 'tk.moi.nut': 'Đăng nhập / Đăng ký', 'tk.ho.t': 'Hỗ trợ', 'tk.ho.ve': 'Về Tứ Quý Đường', 'tk.hoTro': 'Hỗ trợ khách hàng', 'tk.ho.lienHe': 'Liên hệ {so}', 'tk.cs.t': 'Chính sách',
   'tk.cs.dkgd': 'Điều kiện giao dịch chung', 'tk.cs.riengTu': 'Chính sách bảo vệ dữ liệu cá nhân' };
 // Chữ trang "Về Tứ Quý Đường" (pages/VeTuQuyDuong.jsx) — việc này KHÔNG được đổi.
 const MUC_VE = { 'pl.hkd.t': 'Hộ kinh doanh', 've.hkd.ten': 'Tên hộ kinh doanh', 've.hkd.diaChi': 'Địa chỉ', 've.hkd.dk': 'Giấy chứng nhận đăng ký hộ kinh doanh',
@@ -59,6 +60,16 @@ const MUC_VE = { 'pl.hkd.t': 'Hộ kinh doanh', 've.hkd.ten': 'Tên hộ kinh do
   const tkx = docTho('src/pages/TaiKhoan.jsx');
   k('A5 TaiKhoan.jsx: hai nhóm Hỗ trợ · Chính sách thay dòng Hỗ trợ + "Về Tứ Quý Đường & chính sách" cũ (không trùng)', /<NhomHoTroChinhSach /.test(tkx) && !/ten="ve\.tieuDe"/.test(tkx) && !/ten="tk\.hoTro"/.test(tkx));
 
+  const DD = await nap('src/duongDan.js');
+  const LG = await nap('src/luongDangNhap.js');
+  const rTk = DD.docDuongDan ? DD.docDuongDan('/taikhoan') : {};
+  k('A6 (09:20) /taikhoan mở cho vãng lai (không canDN); trang con /taikhoan/thongtin, /donhang, /xoa vẫn cần đăng nhập; /taikhoan/hotro vẫn mở',
+    rTk.trang === 'taikhoan' && rTk.canDN === false && ['/taikhoan/thongtin', '/taikhoan/donhang', '/taikhoan/xoa', '/taikhoan/matkhau'].every((d) => DD.docDuongDan(d).canDN === true) && DD.docDuongDan('/taikhoan/hotro').canDN === false
+    && (!LG.canDangNhap || (LG.canDangNhap('taikhoan', false, '') === false && LG.canDangNhap('thongtin', false, '') === true)), J(rTk));
+  const app = docTho('src/App.jsx'), vl = docTho('src/pages/TaiKhoanVangLai.jsx');
+  k('A6 (09:20) App: chưa đăng nhập ở tab Tài khoản → TaiKhoanVangLai (thẻ mời mở /dangnhap?tiep=/taikhoan + NhomHoTroChinhSach); Đăng xuất từ Tài khoản ở lại /taikhoan',
+    /\{!dangNhap && taiTab\('taikhoan'\) && <TaiKhoanVangLai moDangNhap=\{\(\) => moDangNhap\('\/taikhoan'\)\}/.test(app) && /<TheMoi /.test(vl) && /<NhomHoTroChinhSach /.test(vl)
+    && /if \(trang === 'taikhoan'\) thay\(taoDuongDan\('taikhoan'\)\); else thay\('\/trangchu'\);/.test(app));
   console.log('Phần 2 — App thật trong Chromium');
   if (process.env.KHONG_TRINH_DUYET === '1') console.log('  BỎ QUA: KHONG_TRINH_DUYET=1 — các ca trong trình duyệt không chạy ở đây');
   else if (!PG) console.log('  BỎ QUA: không có POS giả');
@@ -89,7 +100,8 @@ async function trinhDuyet(pw) {
     Object.assign(QUAN, QUAN_GOC, DU, quan);
     const pos = taoPos(); pos.tinh.anhV43 = true;
     if (nd) { pos.nd.ban.push({ so_ban: 1, gia_tri: nd, ghi_chu: '', nguoi: 'linh', luc: '2026-12-12T08:30:00' }); pos.nd.dangChay = 1; }
-    const tk = dn ? (pos.khach.get(SDT).qua_chao_mung = null, pos.capToken(SDT)) : '';
+    pos.khach.get(SDT).qua_chao_mung = null; // bảng Quà chào mừng không che màn (không thuộc việc này)
+    const tk = dn ? pos.capToken(SDT) : '';
     const ctx = await trinh.newContext({ viewport: { width: rong, height: 844 }, timezoneId: 'Asia/Ho_Chi_Minh' });
     await ctx.addInitScript((tk) => { localStorage.setItem('kh_ngay_man_dau', new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10)); if (tk) localStorage.setItem('kh_token', tk); }, tk);
     await ganVao(ctx, pos);
@@ -251,6 +263,54 @@ async function trinhDuyet(pw) {
     await t.locator('#account .tk-gon-d').first().waitFor();
     const d = await docTk(t);
     k('E2 chữ nhóm Hỗ trợ sửa được ở /admin (tk.ho.ve, tk.ho.lienHe) → Tài khoản theo', d.the[0][0] === 'Giới thiệu quán' && d.the[0][2] === `Gọi quán ${DU.dien_thoai}`, J(d.the));
+  });
+
+  // ── 09:20: Tài khoản rút gọn cho khách vãng lai ──
+  const docVl = (t) => t.evaluate(() => ({
+    url: location.pathname, moi: document.querySelectorAll('#account .the-moi').length, nut: (document.querySelector('#account .the-moi [data-nd="tk.moi.nut"]') || {}).textContent,
+    the: [...document.querySelectorAll('#account .tk-gon')].map((e) => [...e.querySelectorAll('.tk-gon-d')].map((d) => d.textContent.replace('›', '').trim())),
+    rieng: document.querySelectorAll('#account .acc-card, #account .acc-q, #account [data-nd="tk.khach"], #account [data-nd="tk.donHang"], #account .acc-out, #account [data-nd="tk.nhomCaiDat"]').length,
+  }));
+  for (const rong of [390, 820, 1280]) {
+    await may(`vl ${rong}`, { rong, duong: '/taikhoan' }, async (t) => {
+      await t.locator('#account .tk-gon-d').first().waitFor();
+      const v = await docVl(t), m = TK_DONG(true);
+      k(`V1 [${rong}] vãng lai mở /taikhoan: KHÔNG bị đưa sang đăng nhập — thẻ mời "Đăng nhập / Đăng ký" + đúng 2 nhóm Hỗ trợ · Chính sách`, v.url === '/taikhoan' && v.moi === 1 && v.nut === 'Đăng nhập / Đăng ký' && J(v.the) === J([m.ho, m.cs]), J(v));
+      k(`V1 [${rong}] không có gì của riêng khách (thẻ tên, ví / điểm / voucher, đơn hàng, Cài đặt, Đăng xuất)`, v.rieng === 0, J(v));
+      k(`V1 [${rong}] không tràn ngang`, !(await tran(t, '#account .tk-gon, #account .tk-gon *, #account .the-moi, #account .the-moi *')));
+    });
+  }
+  await may('vl dang nhap', { rong: 390 }, async (t) => {
+    await t.locator(".tabbar .tab:has-text('Tài khoản')").first().click();
+    await t.locator('#account .the-moi').waitFor();
+    k('V2 bấm tab Tài khoản khi chưa đăng nhập → /taikhoan rút gọn (không mở Đăng nhập ngay)', new URL(t.url()).pathname === '/taikhoan');
+    await t.locator('#account .the-moi [data-nd="tk.moi.nut"]').click();
+    await t.waitForFunction(() => location.pathname === '/dangnhap').catch(() => {});
+    k('V2 bấm "Đăng nhập / Đăng ký" → /dangnhap?tiep=/taikhoan', new URL(t.url()).pathname + new URL(t.url()).search === '/dangnhap?tiep=%2Ftaikhoan', t.url());
+    await t.goBack(); await t.locator('#account .the-moi').waitFor();
+    k('V2 Back → về màn Tài khoản rút gọn', new URL(t.url()).pathname === '/taikhoan');
+    await t.goForward(); await t.waitForSelector('#login #mat-khau');
+    k('V2 Tiến → lại màn Đăng nhập', new URL(t.url()).pathname === '/dangnhap');
+    if (await t.locator('#login #sdt').count()) await t.fill('#login #sdt', SDT);
+    await t.fill('#login #mat-khau', 'matkhau1');
+    await t.locator('#login .checkout-btn', { hasText: 'Đăng nhập' }).click();
+    await t.waitForFunction(() => location.pathname === '/taikhoan' && !!document.querySelector('#account .acc-card')).catch(() => {});
+    const v = await docVl(t);
+    k('V3 đăng nhập xong → về đúng /taikhoan, thấy đủ như cũ (thẻ tên, Đăng xuất) + 2 nhóm, không còn thẻ mời', v.url === '/taikhoan' && v.moi === 0 && v.rieng > 0 && v.the.length === 2, J(v));
+    await t.locator('#account .acc-out').click();
+    await t.waitForFunction(() => !!document.querySelector('#account .the-moi')).catch(() => {});
+    const v2 = await docVl(t);
+    k('V4 Đăng xuất → Ở LẠI /taikhoan, màn rút gọn (thẻ mời + 2 nhóm), không còn gì của khách', v2.url === '/taikhoan' && v2.moi === 1 && v2.rieng === 0 && v2.the.length === 2, J(v2));
+    await t.goto(URL0 + '/taikhoan/thongtin');
+    await t.waitForFunction(() => location.pathname === '/dangnhap').catch(() => {});
+    k('V5 trang con /taikhoan/thongtin khi chưa đăng nhập → vẫn qua Đăng nhập (?tiep=/taikhoan/thongtin)', new URL(t.url()).search === '?tiep=%2Ftaikhoan%2Fthongtin', t.url());
+    await t.goto(URL0 + '/taikhoan/hotro'); await t.locator('#support.active').waitFor().catch(() => {});
+    k('V5 /taikhoan/hotro vẫn mở cho vãng lai', new URL(t.url()).pathname === '/taikhoan/hotro' && (await t.locator('#support.active').count()) === 1, t.url());
+  });
+  await may('vl sua', { rong: 390, duong: '/taikhoan', nd: { 'tk.moi.nut': 'Vào tài khoản', 'tk.moi.t': 'Hội viên' } }, async (t) => {
+    await t.locator('#account .the-moi').waitFor();
+    const v = await t.evaluate(() => [document.querySelector('#account .the-moi [data-nd="tk.moi.nut"]').textContent, document.querySelector('#account .the-moi [data-nd="tk.moi.t"]').textContent]);
+    k('E3 chữ thẻ mời sửa được ở /admin (tk.moi.t, tk.moi.nut) → màn rút gọn theo', J(v) === J(['Vào tài khoản', 'Hội viên']), J(v));
   });
 
   for (const rong of [390, 1280]) {

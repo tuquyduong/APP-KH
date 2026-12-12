@@ -44,6 +44,15 @@ vòng 1 tên hộ cao hơn 2 px → `.ctw-gap.luon .pl-ten{margin:0}` như mẫu
 | Nhóm "HỖ TRỢ" (tiêu đề `.acc-g` của demo) | thẻ trắng bo 12 px, bóng như thẻ demo; Về Tứ Quý Đường · Hỗ trợ khách hàng · Liên hệ <số> | Hỗ trợ khách hàng chỉ khi quán khai cách liên hệ (như dòng cũ, KH-HD-43); Liên hệ chỉ khi có số (a) |
 | Nhóm "CHÍNH SÁCH" | Chính sách bảo vệ dữ liệu cá nhân (+ Điều kiện giao dịch chung khi bật `BAT_DIEU_KIEN`) | Điều kiện GD chung đang tắt tới lần gộp cuối (KH-DKGD) (a) |
 
-Mọi thứ mới có khoá + `data-nd`, sửa được ở /admin: `ct.hkd.diaChi`, `ct.hkd.dk`, `ct.hkd.mst`, `ct.hkd.cap`, `ct.hkd.capNgay`, `ct.hkd.capNoi`, `ct.hkd.chuHo`, `ct.gon.mo`
+## 5. Bảng khối — Tài khoản khi CHƯA đăng nhập (chủ quán 09:20; `390/820/1280_taikhoan_chua_dang_nhap.png`)
+| Khối | Đã làm | Khác gì / lý do |
+|---|---|---|
+| (cũ) bấm tab Tài khoản → màn Đăng nhập | màn Tài khoản rút gọn | quyết định 09:20 |
+| Tên màn "Tài khoản" | như màn đã đăng nhập (`tk.tieuDe`), không nút Mã thành viên | mã thành viên là của riêng khách |
+| Thẻ mời | thẻ mời có sẵn của App (`TheMoi`, dáng thẻ vàng hội viên của demo — như thẻ mời ở Ưu đãi): "Thành viên Tứ Quý Đường" · dòng mời · nút "Đăng nhập / Đăng ký" | màn rộng: thẻ đứng cột trái như thẻ tên khách |
+| Nhóm Hỗ trợ · Chính sách | đúng như khách đã đăng nhập | — |
+| Thẻ tên, ví / điểm / voucher, Của tôi, Sức khỏe, Cài đặt, Đăng xuất | KHÔNG có | của riêng khách |
+
+Mọi thứ mới có khoá + `data-nd`, sửa được ở /admin: `tk.moi.t`, `tk.moi.p`, `tk.moi.nut`, `tk.moi.anh` (nhóm Tài khoản), `ct.hkd.diaChi`, `ct.hkd.dk`, `ct.hkd.mst`, `ct.hkd.cap`, `ct.hkd.capNgay`, `ct.hkd.capNoi`, `ct.hkd.chuHo`, `ct.gon.mo`
 (nhóm Chân trang → Trang chủ), `tk.ho.t`, `tk.ho.ve`, `tk.ho.lienHe`, `tk.cs.t`, `tk.cs.dkgd`, `tk.cs.riengTu` (+ `tk.hoTro` đổi chữ "Hỗ trợ khách hàng") (nhóm Tài khoản).
 Giá trị POS gắn `data-nd-khoa` (`ct.pos`; số ở Tài khoản `ht.pos` như màn Hỗ trợ).

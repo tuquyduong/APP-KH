@@ -129,7 +129,7 @@ const CHU_MAY = ['anh', 'chị', 'cô', 'chú', 'bác', 'em', 'bạn']; // XUNG_
   const conChu = A1.filter((f) => H.demChuCung(doc(f)) !== 0).map((f) => `${f} (${H.demChuCung(doc(f))})`);
   k(`C1 ${A1.length} tệp A1: số chữ cứng = 0 (K10, CLAUDE.md §11)`, typeof H.demChuCung === 'function' && conChu.length === 0, conChu.join(', '));
   k('C1 noiDung/dangNhap.js chỉ còn 5 chữ có dấu của mã xưng hô (chị, cô, chú, bác, bạn); lienHe.js và tracNghiemChu.js không còn chữ cứng', H.demChuCung(doc('src/noiDung/dangNhap.js')) === 5 && H.demChuCung(doc('src/noiDung/lienHe.js')) === 0 && H.demChuCung(doc('src/noiDung/tracNghiemChu.js')) === 0);
-  const DUNG_TEP = [...A1, 'src/pages/MatKhauPin.jsx', 'src/components/PinSheet.jsx' /* KH-MK-1 */, 'src/noiDung/dangNhap.js', 'src/noiDung/lienHe.js', 'src/noiDung/tracNghiemChu.js', 'src/quangCao.js', 'src/components/DaiQuangCao.jsx', 'src/components/TheDanhGia.jsx' /* KH-GOOGLE-1 */];
+  const DUNG_TEP = [...A1, 'src/components/NhomHoTroChinhSach.jsx', 'src/pages/TaiKhoanVangLai.jsx' /* KH-CHAN-TRANG-3 */, 'src/pages/MatKhauPin.jsx', 'src/components/PinSheet.jsx' /* KH-MK-1 */, 'src/noiDung/dangNhap.js', 'src/noiDung/lienHe.js', 'src/noiDung/tracNghiemChu.js', 'src/quangCao.js', 'src/components/DaiQuangCao.jsx', 'src/components/TheDanhGia.jsx' /* KH-GOOGLE-1 */];
   const dung_ = new Map(), thieuKhoa = [];
   for (const f of DUNG_TEP) {
     const nguon = boChuThich(doc(f));
@@ -527,7 +527,7 @@ async function trinhDuyet(pw) {
     await ca('Đăng xuất không xoá chương trình', { dn: true, gv: false, ct: CT_POS, luu: { kh_chuong_trinh: NHO } }, async (t) => {
       await mo(t, '/taikhoan'); await t.waitForSelector('#account .acc-out');
       await t.click('#account .acc-out');
-      await t.waitForFunction(() => location.pathname === '/trangchu');
+      await t.waitForFunction(() => location.pathname === '/taikhoan'); // KH-CHAN-TRANG-3: Đăng xuất ở lại màn Tài khoản rút gọn
       k('C1 khách bấm Đăng xuất → bản nhớ chương trình (thông tin công khai của quán) VẪN còn', (await t.evaluate(() => localStorage.getItem('kh_chuong_trinh'))) !== null);
     });
     // ── C2 — dải quảng cáo gắn đúng khoá theo loại dòng ──

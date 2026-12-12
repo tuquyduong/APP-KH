@@ -139,6 +139,7 @@ const DA_MUA = [
     k('A7 the_qua.css chép lớp demo (giftcard-hero, denom-grid, denom-opt, giftcard-received)', ['.giftcard-hero', '.denom-grid', '.denom-opt', '.giftcard-received'].every((x) => css.includes(x)));
   });
 
+  k('2.19 (KH-CHAN-TRANG-3, chủ quán 12.12 09:20) Đăng xuất từ Tài khoản ở lại /taikhoan (màn rút gọn) — vẫn dọn mã quà như cũ', /const dangXuat = \(\) => \{[^\n]*if \(trang === 'taikhoan'\) thay\(taoDuongDan\('taikhoan'\)\); else thay\('\/trangchu'\);/.test(docTho('src/App.jsx')));
   console.log('Phần 2 — App thật trong Chromium');
   if (process.env.KHONG_TRINH_DUYET === '1') console.log('  BỎ QUA: KHONG_TRINH_DUYET=1 — các ca trong trình duyệt không chạy ở đây');
   else {
@@ -452,7 +453,7 @@ async function trinhDuyet(pw) {
     await diTrong(t, '/taikhoan');
     await t.waitForSelector('#account .acc-out');
     await t.locator('#account .acc-out').click();
-    await doiUrl(t, /^\/trangchu$/);
+    await doiUrl(t, /^\/taikhoan$/); // KH-CHAN-TRANG-3: ở lại màn Tài khoản rút gọn
     await diTrong(t, '/nhanqua');
     await t.waitForSelector('#nhanqua .gc-nhap input');
     k('2.19 sau Đăng xuất, /nhanqua ô trống', (await t.locator('#nhanqua .gc-nhap input').inputValue()) === '');

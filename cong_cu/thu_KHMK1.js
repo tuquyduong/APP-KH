@@ -81,6 +81,7 @@ const MA_MOI = ['MAT_KHAU_SAI', 'MAT_KHAU_YEU', 'MAT_KHAU_TRUNG_SDT', 'CAN_MAT_K
   });
   const r = DUONG.docDuongDan('/taikhoan/matkhau');
   k('B Đường /taikhoan/matkhau: trang matkhau, tab taikhoan, cần đăng nhập, cha /taikhoan', r.trang === 'matkhau' && r.tab === 'taikhoan' && r.canDN === true && r.cha === '/taikhoan', JSON.stringify(r));
+  k('B (KH-CHAN-TRANG-3, chủ quán 12.12 09:20) /taikhoan mở cho vãng lai (màn rút gọn có thẻ mời Đăng nhập) — các ca vào Đăng nhập từ tab Tài khoản bấm thẻ mời', DUONG.docDuongDan('/taikhoan').canDN === false);
   k('E1 kiemDanhMuc sạch', ND.kiemDanhMuc(IDX.DANH_MUC).length === 0, ND.kiemDanhMuc(IDX.DANH_MUC).slice(0, 3).join(' | '));
   const TEP = ['src/pages/DangNhap.jsx', 'src/pages/MatKhauPin.jsx', 'src/components/PinSheet.jsx', 'src/components/PinBatBuoc.jsx', 'src/pages/TaiKhoan.jsx'];
   const theo = new Set(IDX.DANH_MUC.map((m) => m.khoa));
@@ -233,9 +234,10 @@ async function trinhDuyet(pw) {
       await dangNhapMk(t, MK);
       k('A3 đăng nhập chỉ bằng mật khẩu (số lấy từ máy)', await doi(t, async () => url(t) === '/trangchu') && JSON.stringify(goiCua(M, '/dang-nhap/mat-khau').pop().than) === JSON.stringify({ sdt: SDT, mat_khau: MK }), url(t));
       // D1: máy khác đổi mật khẩu → token cũ 401 → đăng nhập lại ở A3, tên còn (hết phiên không xoá)
+      await doi(t, async () => !!(await kho(t, 'kh_tom_tat'))); // tiền đề "tên còn nhớ": bản tóm tắt đã ghi xong trên máy (KH-CHAN-TRANG-3: không còn chuyển trang ngay khi 401 ở Tài khoản → không dựa vào đua giờ)
       M.tok.clear();
       await mo(t, '/taikhoan');
-      await doi(t, async () => /^\/(trangchu|dangnhap)/.test(url(t)));
+      await doi(t, async () => /^\/(trangchu|dangnhap)/.test(url(t)) || ((await t.locator('#account .the-moi').count()) === 1 && (await kho(t, 'kh_token')) === null)); // KH-CHAN-TRANG-3: 401 ở Tài khoản → màn rút gọn (chờ App dọn xong phiên)
       await mo(t, '/dangnhap');
       k('D1 401 (máy khác đổi mật khẩu) → màn đăng nhập "Chào chị Linh" (tên còn nhớ)', await doiChu(t, '#login h1', /^Chào chị Linh$/), await chu(t, '#login h1'));
       await t.getByText('Không phải bạn?', { exact: true }).click();
@@ -276,6 +278,7 @@ async function trinhDuyet(pw) {
   them('quen-mk-back', { dn: false }, {}, async ({ t, M }) => {
     await mo(t, '/trangchu'); // vào Đăng nhập TỪ TRONG App (không t.goto): Back của máy ở cùng trang — bộ nhớ trang (token tạm) còn, phải do App tự xoá
     await t.locator('.tab', { hasText: 'Tài khoản' }).first().click();
+    await t.locator('#account .the-moi .nut').click(); // KH-CHAN-TRANG-3: Tài khoản rút gọn → thẻ mời Đăng nhập
     await t.waitForSelector('#login #sdt'); await t.fill('#login #sdt', SDT);
     await quaMa(t);
     k('A5 đã có mật khẩu mà vào bằng mã → "Đặt mật khẩu mới" (bắt buộc)', await doiChu(t, '#login h1', /^Đặt mật khẩu mới$/), await chu(t, '#login h1'));
@@ -294,7 +297,7 @@ async function trinhDuyet(pw) {
     const coMenu = await doi(t, async () => goiCua(M, '/menu').length > soMenu);
     k('A5 token tạm bị xoá (Back lẫn rời màn): /menu gọi lại KHÔNG mang token', coMenu && goiCua(M, '/menu').slice(soMenu).every((g) => g.tok === ''), JSON.stringify(goiCua(M, '/menu').slice(soMenu).map((g) => g.tok)));
     await t.locator('.tab', { hasText: 'Tài khoản' }).first().click();
-    k('A5 chưa tạo mật khẩu → chưa đăng nhập (Tài khoản đòi đăng nhập), không lượt nào mang token tạm, máy không có token', await doi(t, async () => url(t).startsWith('/dangnhap')) && M.goi.filter((g) => /^tok-[12]$/.test(g.tok)).length === truoc && (await kho(t, 'kh_token')) === null, url(t));
+    k('A5 chưa tạo mật khẩu → chưa đăng nhập (Tài khoản hiện màn rút gọn có thẻ mời Đăng nhập — KH-CHAN-TRANG-3), không lượt nào mang token tạm, máy không có token', await doi(t, async () => url(t) === '/taikhoan' && (await t.locator('#account .the-moi').count()) === 1) && M.goi.filter((g) => /^tok-[12]$/.test(g.tok)).length === truoc && (await kho(t, 'kh_token')) === null, url(t));
   });
 
   // B3 + 1a: quên PIN khi CHƯA có mật khẩu — đặt PIN TRƯỚC (token còn quyền "vừa xác minh"), rồi mới tạo mật khẩu (PUT /mat-khau làm mất quyền đó — v22)
@@ -316,13 +319,16 @@ async function trinhDuyet(pw) {
   them('back-sau-dang-nhap', { dn: false }, {}, async ({ t }) => {
     await mo(t, '/trangchu');
     await t.locator('.tab', { hasText: 'Tài khoản' }).first().click();
+    await t.locator('#account .the-moi .nut').click(); // KH-CHAN-TRANG-3: Tài khoản rút gọn → thẻ mời Đăng nhập
     await t.waitForSelector('#login #sdt'); await t.fill('#login #sdt', SDT);
     await quaMa(t);
     await doiChu(t, '#login h1', /^Đặt mật khẩu mới$/);
     await t.fill('#login #mat-khau-moi', MK_MOI); await t.fill('#login #mat-khau-lai', MK_MOI); await t.locator('#login .checkout-btn').click();
     k('K5 đăng nhập bằng mã + đặt mật khẩu → vào đúng chỗ định vào (/taikhoan)', await doi(t, async () => url(t) === '/taikhoan'), url(t));
     await t.goBack();
-    k('K5 Back MỘT lần sau đăng nhập → về /trangchu (mục lịch sử đệm của bước mật khẩu đã gỡ)', await doi(t, async () => url(t) === '/trangchu'), url(t));
+    k('K5 Back MỘT lần sau đăng nhập → về /taikhoan (mục Tài khoản rút gọn trước khi bấm Đăng nhập — KH-CHAN-TRANG-3; mục lịch sử đệm của bước mật khẩu đã gỡ)', await doi(t, async () => url(t) === '/taikhoan'), url(t));
+    await t.goBack();
+    k('K5 Back lần hai → /trangchu (không còn mục đệm nào khác)', await doi(t, async () => url(t) === '/trangchu'), url(t));
   });
   them('quen-pin-bo-bang', {}, { coMk: false, mk: '', coPin: true, pin: '1111' }, async ({ t }) => {
     await mo(t, '/taikhoan/matkhau');

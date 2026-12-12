@@ -1,48 +1,117 @@
 KH-CHAN-TRANG-3 — bằng chứng bài thử ĐỎ trên code gốc (main 5f20c57), XANH trên code đã vá.
-Gốc = git archive 5f20c57 vào thư mục nháp + node_modules liên kết; cong_cu/ là bản ĐÃ SỬA của nhánh (bài mới / bài cũ đổi theo quyết định 12.12 08:30 / 08:41).
+Gốc = git archive 5f20c57 vào thư mục nháp + node_modules liên kết; cong_cu/ là bản ĐÃ SỬA của nhánh (bài mới / bài cũ đổi theo quyết định 12.12 08:30 / 08:41 / 09:20).
 
 == cong_cu/thu_KHCHANTRANG3.js (MỚI) ==
-Gốc, KHONG_TRINH_DUYET=1:    3 đạt · 7 hỏng
-  ✗ A1 mục mới ct.hkd.* · ✗ A1 ct.dk, ct.mst đã gỡ · ✗ A1 mục Tài khoản tk.ho.* / tk.cs.* · ✗ A4 CSS kiểu B · ✗ A4 CSS < 1024 px dòng gọn
-  ✗ A5 PhapLy.jsx moNhom + Ico · ✗ A5 TaiKhoan.jsx hai nhóm Hỗ trợ · Chính sách
-Gốc, có Chromium:            33 đạt · 41 hỏng (F1 trang Về Tứ Quý Đường XANH trên gốc — đúng: việc này không đổi trang đó)
-Đã vá, KHONG_TRINH_DUYET=1:  10 đạt · 0 hỏng
-Đã vá, có Chromium:          98 đạt · 0 hỏng
-SỐ CA cong_cu/thu_KHCHANTRANG3.js: 10
+Gốc, KHONG_TRINH_DUYET=1:    3 đạt · 9 hỏng
+  ✗ A1 mục mới ct.hkd.* (nhãn Hộ kinh doanh) đúng chữ chốt, nhóm "Chân trang", loại chữ  — [["ct.hkd.diaChi",null],["ct.hkd.dk",null],["ct.hkd.mst" …
+  ✗ A1 hàng dưới bỏ lặp ĐKHKD / MST: mục ct.dk, ct.mst đã gỡ; ct.banQuyen giữ …
+  ✗ A1 Tài khoản: mục nhóm Hỗ trợ / Chính sách kiểu Highlands (tk.ho.*, tk.hoTro, tk.cs.*) đúng chữ, nhóm "Tài khoản"; dòng phụ cũ tk.hoTro.ph …
+  ✗ A4 CSS kiểu B (màn rộng): nhóm display:contents, nội dung order:9 + 100% (mở NGUYÊN chiều ngang dưới hàng nút), nút tròn, logo 30 px, Hộ kinh …
+  ✗ A4 CSS < 1024 px: chỉ dòng gọn .ctw-gon (mọi tầng khác ẩn)  — thiếu khối @media (max-width:1023.98px) …
+  ✗ A5 PhapLy.jsx: ChanTrang giữ MỘT nhóm đang mở (moNhom); Liên hệ dùng Ico (i-phone / i-mail / i-chat); không còn ct.dk / ct.mst …
+  ✗ A5 TaiKhoan.jsx: hai nhóm Hỗ trợ · Chính sách thay dòng Hỗ trợ + "Về Tứ Quý Đường & chính sách" cũ (không trùng) …
+  ✗ A6 (09:20) /taikhoan mở cho vãng lai (không canDN); trang con /taikhoan/thongtin, /donhang, /xoa vẫn cần đăng nhập; /taikhoan/hotro vẫn mở  — {"tr …
+  ✗ A6 (09:20) App: chưa đăng nhập ở tab Tài khoản → TaiKhoanVangLai (thẻ mời mở /dangnhap?tiep=/taikhoan + NhomHoTroChinhSach); Đăng xuất từ T …
+Đã vá, KHONG_TRINH_DUYET=1:  12 đạt · 0 hỏng
+Đã vá, có Chromium:          123/0 (gốc: 38 đạt · 48 hỏng; F1 trang Về Tứ Quý Đường XANH trên gốc — đúng, việc này không đổi trang đó)
+SỐ CA cong_cu/thu_KHCHANTRANG3.js: 12
 
-== cong_cu/thu_KHCHANTRANG2.js (bài cũ đổi theo 08:41: < 1024 px dòng gọn thay khối đầy đủ) ==
+== cong_cu/thu_KHCHANTRANG2.js (08:41 — < 1024 px dòng gọn thay khối đầy đủ) ==
 Gốc, KHONG_TRINH_DUYET=1:    3 đạt · 1 hỏng
-  ✗ A4 (KH-CHAN-TRANG-3, chủ quán 12.12 08:41) < 1024 px Trang chủ chỉ một dòng gọn: mục ct.gon.mo …
+  ✗ A4 (KH-CHAN-TRANG-3, chủ quán 12.12 08:41) < 1024 px Trang chủ chỉ một dòng gọn: mục ct.gon.mo "Thông tin quán ›" (nhóm Chân trang) mở trang V …
 Đã vá, KHONG_TRINH_DUYET=1:  4 đạt · 0 hỏng
-Đã vá, có Chromium:          20 đạt · 0 hỏng
+Đã vá, có Chromium:          20/0
 SỐ CA cong_cu/thu_KHCHANTRANG2.js: 4
 
-== cong_cu/thu_KHDKGD.js (bài cũ đổi: chân trang kiểu B — ca B4 mở nhóm Chính sách trước khi chạm dòng) ==
+== cong_cu/thu_KHDKGD.js (chân trang kiểu B: ca B4 mở nhóm Chính sách trước khi chạm dòng) ==
 Gốc, KHONG_TRINH_DUYET=1:    24 đạt · 1 hỏng
-  ✗ A10 chân trang kiểu B: nhóm Chính sách gập trong nút (aria-expanded + aria-controls="ctw-bd-<nhóm>") …
+  ✗ A10 chân trang kiểu B: nhóm Chính sách gập trong nút (aria-expanded + aria-controls="ctw-bd-<nhóm>") — ca B4 mở nhóm rồi mới chạm dòng …
 Đã vá, KHONG_TRINH_DUYET=1:  25 đạt · 0 hỏng
-Đã vá, có Chromium:          115 đạt · 0 hỏng
+Đã vá, có Chromium:          115/0
 SỐ CA cong_cu/thu_KHDKGD.js: 25
 
-== cong_cu/thu_KHIOSWEB2.js (bài cũ đổi theo 08:41: Tài khoản › nhóm Hỗ trợ / Chính sách thay dòng "Về Tứ Quý Đường & chính sách") ==
+== cong_cu/thu_KHIOSWEB2.js (08:41 — Tài khoản › nhóm Hỗ trợ / Chính sách thay dòng "Về Tứ Quý Đường & chính sách") ==
 Gốc, KHONG_TRINH_DUYET=1:    48 đạt · 1 hỏng
-  ✗ A4 Tài khoản: nhóm Hỗ trợ có dòng "Về Tứ Quý Đường" LUÔN hiện …, nhóm Chính sách có "Chính sách bảo vệ dữ liệu cá nhân" LUÔN hiện …
+  ✗ A4 Tài khoản: nhóm Hỗ trợ có dòng "Về Tứ Quý Đường" LUÔN hiện (không nằm trong coLienHe), nhóm Chính sách có "Chính sách bảo vệ d …
 Đã vá, KHONG_TRINH_DUYET=1:  49 đạt · 0 hỏng
-Đã vá, có Chromium:          337 đạt · 0 hỏng
+Đã vá, có Chromium:          337/0
 SỐ CA cong_cu/thu_KHIOSWEB2.js: 49
 
-== cong_cu/thu_KHND3c.js (bài cũ đổi theo 08:41: tk.hoTro "Hỗ trợ khách hàng", gỡ tk.hoTro.phu; E1 Tài khoản có thêm nhóm Hỗ trợ / Chính sách) ==
+== cong_cu/thu_KHND3c.js (08:41 — tk.hoTro "Hỗ trợ khách hàng", gỡ tk.hoTro.phu; E1 thêm 2 nhóm; Đăng xuất ở lại /taikhoan) ==
 Gốc, KHONG_TRINH_DUYET=1:    43 đạt · 1 hỏng
-  ✗ A1 KH-CHAN-TRANG-3 (chủ quán 12.12 08:41): dòng Hỗ trợ ở Tài khoản thành "Hỗ trợ khách hàng" … (tk.hoTro.phu gỡ)
+  ✗ A1 KH-CHAN-TRANG-3 (chủ quán 12.12 08:41): dòng Hỗ trợ ở Tài khoản thành "Hỗ trợ khách hàng" trong nhóm Hỗ trợ kiểu Highlands, không dò …
 Đã vá, KHONG_TRINH_DUYET=1:  44 đạt · 0 hỏng
-Đã vá, có Chromium:          81 đạt · 0 hỏng
+Đã vá, có Chromium:          81/0
 SỐ CA cong_cu/thu_KHND3c.js: 44
 
-== cong_cu/thu_KHUI4.js (bài cũ đổi: màn rộng kiểu B — giờ mở cửa trong nhóm gập đọc textContent; Chế độ sửa mở từng nhóm rồi kiểm bút) ==
+== cong_cu/thu_KHUI4.js (màn rộng kiểu B: giờ mở cửa trong nhóm gập đọc textContent; Chế độ sửa mở từng nhóm rồi kiểm bút) ==
 Gốc, KHONG_TRINH_DUYET=1:    23 đạt · 1 hỏng
-  ✗ A6 chân trang màn rộng kiểu B (KH-CHAN-TRANG-3, chủ quán 12.12 08:30): … (ct.dk, ct.mst gỡ)
+  ✗ A6 chân trang màn rộng kiểu B (KH-CHAN-TRANG-3, chủ quán 12.12 08:30): Hộ kinh doanh ghi theo Giấy chứng nhận (nhãn ct.hkd.*), hàng dưới khôn …
 Đã vá, KHONG_TRINH_DUYET=1:  24 đạt · 0 hỏng
-Đã vá, có Chromium:          143 đạt · 0 hỏng
+Đã vá, có Chromium:          143/0 (trước thêm 09:20)
 SỐ CA cong_cu/thu_KHUI4.js: 24
 
-Bài cũ KHÔNG đổi, chạy lại trong Chromium trên code đã vá: thu_KHPHAPLY1 13 đạt · 0 hỏng · thu_KHHD43 68 đạt · 0 hỏng.
+== cong_cu/thu_KHLINK1.js (09:20 — /taikhoan mở cho vãng lai) ==
+Gốc, KHONG_TRINH_DUYET=1:    96 đạt · 1 hỏng
+  ✗ Trang chủ, Menu, Món, Hỗ trợ, Đăng nhập, Tài khoản (rút gọn): khách vào thẳng …
+Đã vá, KHONG_TRINH_DUYET=1:  97 đạt · 0 hỏng
+Đã vá, có Chromium:          chưa chạy (bài này chỉ đổi phần thuần; ca Chromium chưa chạy — xem trang_thai.md)
+SỐ CA cong_cu/thu_KHLINK1.js: 97
+
+== cong_cu/thu_KHUI3d.js (09:20 — /taikhoan mở cho vãng lai) ==
+Gốc, KHONG_TRINH_DUYET=1:    37 đạt · 1 hỏng
+  ✗ B1 tab Tài khoản mở cho vãng lai — màn rút gọn (KH-CHAN-TRANG-3, chủ quán 12.12 09:20) …
+Đã vá, KHONG_TRINH_DUYET=1:  38 đạt · 0 hỏng
+Đã vá, có Chromium:          chưa chạy (bài này chỉ đổi phần thuần; ca Chromium chưa chạy — xem trang_thai.md)
+SỐ CA cong_cu/thu_KHUI3d.js: 38
+
+== cong_cu/thu_KHXEM1.js (09:20 — /taikhoan mở cho vãng lai) ==
+Gốc, KHONG_TRINH_DUYET=1:    62 đạt · 1 hỏng
+  ✗ chưa đăng nhập bấm tab Tài khoản → màn Tài khoản rút gọn, KHÔNG bắt đăng nhập (KH-CHAN-TRANG-3, chủ quán 12.12 09:20) …
+Đã vá, KHONG_TRINH_DUYET=1:  63 đạt · 0 hỏng
+Đã vá, có Chromium:          chưa chạy (bài này chỉ đổi phần thuần; ca Chromium chưa chạy — xem trang_thai.md)
+SỐ CA cong_cu/thu_KHXEM1.js: 63
+
+== cong_cu/thu_KHSUATONG1.js (09:20 — Đăng xuất ở lại /taikhoan) ==
+Gốc, KHONG_TRINH_DUYET=1:    14 đạt · 1 hỏng
+  ✗ T-02 (KH-CHAN-TRANG-3, chủ quán 12.12 09:20) Đăng xuất từ Tài khoản → Ở LẠI /taikhoan (màn rút gọn của khách vãng lai); rời phiên ở m …
+Đã vá, KHONG_TRINH_DUYET=1:  15 đạt · 0 hỏng
+Đã vá, có Chromium:          52/0
+SỐ CA cong_cu/thu_KHSUATONG1.js: 15
+
+== cong_cu/thu_KHSUATONG3.js (09:20 — mục 🔒 tiêu biểu là Thông tin cá nhân) ==
+Gốc, KHONG_TRINH_DUYET=1:    17 đạt · 1 hỏng
+  ✗ T-05 cờ dn của từng mục = cờ canDN của tuyến (Thông tin cá nhân có; Trang chủ, Tài khoản — rút gọn cho vãng lai, KH-CHAN-TRANG-3 — kh …
+Đã vá, KHONG_TRINH_DUYET=1:  18 đạt · 0 hỏng
+Đã vá, có Chromium:          31/0
+SỐ CA cong_cu/thu_KHSUATONG3.js: 18
+
+== cong_cu/thu_KHTONG1.js (09:20 — /taikhoan rút gọn; Đăng xuất ở lại /taikhoan) ==
+Gốc, KHONG_TRINH_DUYET=1:    6 đạt · 1 hỏng
+  ✗ L1 (KH-CHAN-TRANG-3, chủ quán 12.12 09:20) /taikhoan mở cho vãng lai — màn Tài khoản rút gọn, không bắt đăng nhập ngay …
+Đã vá, KHONG_TRINH_DUYET=1:  7 đạt · 0 hỏng
+Đã vá, có Chromium:          58/0
+SỐ CA cong_cu/thu_KHTONG1.js: 7
+
+== cong_cu/thu_KHQUA1.js (09:20 — Đăng xuất ở lại /taikhoan) ==
+Gốc, KHONG_TRINH_DUYET=1:    55 đạt · 1 hỏng
+  ✗ 2.19 (KH-CHAN-TRANG-3, chủ quán 12.12 09:20) Đăng xuất từ Tài khoản ở lại /taikhoan (màn rút gọn) — vẫn dọn mã quà như cũ …
+Đã vá, KHONG_TRINH_DUYET=1:  56 đạt · 0 hỏng
+Đã vá, có Chromium:          186/0
+SỐ CA cong_cu/thu_KHQUA1.js: 56
+
+== cong_cu/thu_KHADMIN1.js (09:20 — "Đi tới màn" Thông tin cá nhân thay Tài khoản) ==
+Gốc, KHONG_TRINH_DUYET=1:    89 đạt · 1 hỏng
+  ✗ D6 (KH-CHAN-TRANG-3, chủ quán 12.12 09:20) Tài khoản mở cho vãng lai — "Đi tới màn" Tài khoản không qua đăng nhập; màn cần đăng nhập t …
+Đã vá, KHONG_TRINH_DUYET=1:  90 đạt · 0 hỏng
+Đã vá, có Chromium:          181/0
+SỐ CA cong_cu/thu_KHADMIN1.js: 90
+
+== cong_cu/thu_KHMK1.js (09:20 — vào Đăng nhập qua thẻ mời của Tài khoản rút gọn; D1 chờ bản tóm tắt ghi xong (không dựa đua giờ)) ==
+Gốc, KHONG_TRINH_DUYET=1:    21 đạt · 1 hỏng
+  ✗ B (KH-CHAN-TRANG-3, chủ quán 12.12 09:20) /taikhoan mở cho vãng lai (màn rút gọn có thẻ mời Đăng nhập) — các ca vào Đăng nhập từ tab T …
+Đã vá, KHONG_TRINH_DUYET=1:  22 đạt · 0 hỏng
+Đã vá, có Chromium:          210/0 (3 lần liền)
+SỐ CA cong_cu/thu_KHMK1.js: 22
+
+Bài cũ KHÔNG đổi, chạy lại trong Chromium trên code đã vá: thu_KHPHAPLY1 13/0 · thu_KHHD43 68/0 (trước thêm 09:20) · thu_KHUI5d 84/0.

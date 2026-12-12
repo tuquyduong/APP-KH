@@ -36,7 +36,7 @@ const BANG = [
   { trang: 'doiqua', mau: '/uudai/doi-qua', tab: 'uudai', canDN: true, tieuDe: 'tieuDe.doiqua', cha: '/uudai' },
   { trang: 'quatoi', mau: '/uudai/qua', tab: 'uudai', canDN: true, tieuDe: 'tieuDe.quatoi', cha: '/uudai/doi-qua' },
   { trang: 'phieuqua', mau: '/uudai/qua/:ma', tab: 'uudai', canDN: true, tieuDe: 'tieuDe.phieuqua', cha: '/uudai/qua' },
-  { trang: 'taikhoan', mau: '/taikhoan', tab: 'taikhoan', canDN: true, tieuDe: 'tieuDe.taikhoan' },
+  { trang: 'taikhoan', mau: '/taikhoan', tab: 'taikhoan', tieuDe: 'tieuDe.taikhoan' }, // KH-CHAN-TRANG-3 (chủ quán 12.12 09:20): mở cho vãng lai — màn rút gọn (TaiKhoanVangLai.jsx); trang con vẫn canDN
   { trang: 'moibanbe', mau: '/taikhoan/moiban', tab: 'taikhoan', canDN: true, tieuDe: 'tieuDe.moibanbe', cha: '/taikhoan' }, // KH-GT-1: Giới thiệu bạn bè (chỉ khi POS bật)
   { trang: 'thongtin', mau: '/taikhoan/thongtin', tab: 'taikhoan', canDN: true, tieuDe: 'tieuDe.thongtin', cha: '/taikhoan' },
   { trang: 'matkhau', mau: '/taikhoan/matkhau', tab: 'taikhoan', canDN: true, tieuDe: 'tieuDe.matkhau', cha: '/taikhoan' }, // KH-MK-1

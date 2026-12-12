@@ -33,7 +33,8 @@ const khoGia = (dau = {}, nem = false) => {
   const nd = await nap('src/noiDung/dangNhap.js');
 
   console.log('— A3 bấm chỗ cần đăng nhập');
-  for (const d of ['taikhoan', 'qr']) k(`chưa đăng nhập bấm ${d} → mở Đăng nhập`, l.canDangNhap(d, false) === true);
+  for (const d of ['qr', 'thongtin']) k(`chưa đăng nhập bấm ${d} → mở Đăng nhập`, l.canDangNhap(d, false) === true);
+  k('chưa đăng nhập bấm tab Tài khoản → màn Tài khoản rút gọn, KHÔNG bắt đăng nhập (KH-CHAN-TRANG-3, chủ quán 12.12 09:20)', l.canDangNhap('taikhoan', false) === false);
   k('chưa đăng nhập bấm uudai → xem được (KH-UI-3d B1)', l.canDangNhap('uudai', false) === false);
   for (const d of ['trangchu', 'menu', 'mon']) k(`chưa đăng nhập bấm ${d} → vào thẳng`, l.canDangNhap(d, false) === false);
   for (const d of ['uudai', 'taikhoan', 'qr', 'menu']) k(`đã đăng nhập bấm ${d} → không chặn (K5)`, l.canDangNhap(d, true) === false);
