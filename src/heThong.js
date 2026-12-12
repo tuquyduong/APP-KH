@@ -22,6 +22,24 @@ export function napGioVang() {
   return layGioVang().then((d) => khoGioVang.dat(d), () => {});
 }
 
+/**
+ * Tới giờ Giờ vàng mà POS chưa báo "đang chạy" (pha 'cho') → hỏi lại /gio-vang mỗi giây (napGioVang tự giới hạn GIAY_HOI_LAI_GIOI_HAN) — MỘT chỗ cho mọi nơi cần:
+ * chữ đếm ngược GvDem và Trang chủ (ô Giờ vàng ẩn ở pha 'truoc' / 'cho' theo PA-A KH-UUDAI-GON nên không còn GvDem nào hỏi). Chỉ đếm khi pha 'truoc' / 'cho'.
+ */
+export function dungHoiKhiToiGio() {
+  const gv = dungKho(khoGioVang);
+  const [nhip, datNhip] = useState(0);
+  const tt = trangThaiGioVang(gv, bayGio());
+  const canDem = !!tt && (tt.pha === 'truoc' || tt.pha === 'cho');
+  const cho = !!tt && tt.pha === 'cho';
+  useEffect(() => {
+    if (!canDem) return undefined;
+    const id = setInterval(() => { if (!document.hidden) datNhip((n) => n + 1); }, 1000);
+    return () => clearInterval(id);
+  }, [canDem]);
+  useEffect(() => { if (cho) napGioVang(); }, [cho, nhip]);
+}
+
 /** Gọi ở App: nạp khi mở app, hỏi lại mỗi phút (và khi khách quay lại tab). */
 export function dungHeThong() {
   useEffect(() => {

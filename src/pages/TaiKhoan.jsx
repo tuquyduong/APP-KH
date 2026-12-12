@@ -16,11 +16,12 @@ import { Med } from '../components/BieuTuong.jsx';
 import { bam } from '../components/bam.js';
 import '../giaoDien/chinh_sach.css';
 import DongCaiApp from '../components/DongCaiApp.jsx';
+import { TheHangToi } from '../components/TheHangLon.jsx';
 import { DongThongBao } from '../components/ThongBaoDon.jsx';
 
-// Tài khoản theo demo (account): thẻ tên + 3 ô nhanh, nhóm "Của tôi" / "Cài đặt", đăng xuất.
+// Tài khoản theo demo (account): thẻ tên GỌN một hàng (avatar · tên · SĐT che · Sửa ›) rồi thẻ hạng LỚN + nhắc gia hạn (KH-UUDAI-GON, chủ quán 12.12 08:41 + góp ý 11:21), nhóm "Của tôi" / "Cài đặt", đăng xuất.
 // Bỏ: Ví & Thẻ quà tặng (nạp / tặng thẻ → KH-MUA-1), Gia đình (sau khai trương), Thông báo & âm thanh, Quản trị (không thuộc app khách).
-// Ô nhanh Ví · Điểm · Voucher; hạng cạnh số điện thoại. Đọc kho chung (duLieuKhach.js): có sẵn thì hiện ngay, cập nhật ngầm; chưa có số thì ẩn ô.
+// Ví · Điểm · Voucher: dòng "Điểm, ví và voucher" đầu nhóm Của tôi (→ Ưu đãi, nơi có đủ ba ô + Nạp tiền); 3 ô nhanh cũ trong thẻ tên bỏ cho thẻ gọn (góp ý 11:21). Đọc kho chung: có sẵn thì hiện ngay, chưa có số thì chỉ chữ chung.
 
 // `ten` / `phu` = KHOÁ nội dung (không phải chữ): chữ lấy từ danh mục.
 function DongMenu({ bieuTuong, ten, phu, chon }) {
@@ -45,7 +46,7 @@ function PhienBanApp() {
   return <div className="care-disclaimer" {...ndDau('ip.phienBan')}>{nd('ip.phienBan', { phienBan: tt.phien_ban_app, goi: String(tt.ma_goi_web).slice(0, 7) })}</div>;
 }
 
-export default function TaiKhoan({ luu, klLuu, moDon, moQR, moHoSo, moHoTro, moTracNghiem, moUuDai, moVi, moMatKhau, moMoiBan, moVe, moTrang, moXoaTK, dangXuat }) {
+export default function TaiKhoan({ moHang, luu, klLuu, moDon, moQR, moHoSo, moHoTro, moTracNghiem, moUuDai, moVi, moMatKhau, moMoiBan, moVe, moTrang, moXoaTK, dangXuat }) {
   const tai = dungCua(cuaToi);
   dungQuan(); // số / Zalo / email của quán từ /quan (KH-HD-43) về → dòng Hỗ trợ hiện ngay
   const diem = dungCua(cuaDiem);
@@ -54,28 +55,32 @@ export default function TaiKhoan({ luu, klLuu, moDon, moQR, moHoSo, moHoTro, moT
   const [daViet, datDaViet] = useState(daBamVietDanhGia); // đã bấm "Đánh giá App" → ẩn dòng
   // `/voucher` không `?all` chỉ trả mã còn dùng (hợp đồng) → đếm thẳng, không dựa trường trạng thái ngoài hợp đồng.
   const soVoucher = voucher.dl ? voucher.dl.ma_khach_moi.length + voucher.dl.data.length : null;
+  const khachToi = tai.dl && tai.dl.khach;
+  const soTk = [khachToi && typeof khachToi.so_du_vi === 'number' && `${nd('tk.vi')} ${dinhDangGia(khachToi.so_du_vi)}`, diem.dl && `${nd('tk.diem')} ${dinhDangSo(diem.dl.points)}`, soVoucher !== null && `${nd('tk.voucher')} ${soVoucher}`].filter(Boolean);
   return (
     <Man id="account">
       <div className="topbar"><div><Chu k="tk.tieuDe" as="h1" /></div><NutQR moQR={moQR} /></div>
       <TrangTai tai={tai}>
         {({ khach }) => (
-          <>
-            <div className="acc-card" {...bam(moHoSo)}>
+          <div className="tk-hai-cot">{/* màn rộng (góp ý 12:39): cột trái thẻ tên + thẻ hạng, cột phải các nhóm dòng — điện thoại: một cột, thứ tự y nguyên */}
+            <div className="tk-cot-trai">
+            <div className="acc-card tk-ten" {...bam(moHoSo)}>{/* thẻ tên GỌN một hàng, đứng TRƯỚC thẻ hạng (góp ý 11:21); số ví / điểm / voucher → dòng "Điểm, ví và voucher" dưới */}
               <div className="acc-top">
                 <div className="avatar" {...ndDau('tk.khach')}>{(khach.ten || '?').trim().charAt(0).toUpperCase()}</div>
-                <div className="acc-n" {...ndDau('tk.khach')}><b>{khach.ten}</b><small>{[cheSdt(khach.sdt), khach.hang && nd('tk.hang', { hang: khach.hang.ten })].filter(Boolean).join(' · ')}</small></div>
+                <div className="acc-n" {...ndDau('tk.khach')}><b>{khach.ten}</b><small>{cheSdt(khach.sdt)}</small></div>
                 <Chu k="tk.sua" className="acc-edit" />
               </div>
-              {(typeof khach.so_du_vi === 'number' || diem.dl || soVoucher !== null) && (
-                <div className="acc-q" onClick={(e) => e.stopPropagation()}>
-                  {typeof khach.so_du_vi === 'number' && <div {...bam(moVi)} {...ndDau('tk.khach')}><b>{dinhDangGia(khach.so_du_vi)}</b><Chu k="tk.vi" as="small" /></div>}
-                  {diem.dl && <div {...bam(moUuDai)} {...ndDau('tk.khach')}><b>{dinhDangSo(diem.dl.points)}</b><Chu k="tk.diem" as="small" /></div>}
-                  {soVoucher !== null && <div {...bam(moUuDai)} {...ndDau('tk.khach')}><b>{soVoucher}</b><Chu k="tk.voucher" as="small" /></div>}
-                </div>
-              )}
             </div>
+            <TheHangToi moHang={moHang} />
             {ndHien('hien.tk.danhGia') && <TheDanhGia />}
+            </div>
+            <div className="tk-cot-phai">
             <Chu k="tk.nhomCuaToi" as="div" className="acc-g" />
+            <div className="menu-item acc-it" {...bam(moUuDai)}>{/* lối tới ví / điểm / voucher (khu trên cùng của Ưu đãi — góp ý 11:21) */}
+              <div className="ic"><Med ten="card" s={44} /></div>
+              <div className="t"><Chu k="tk.uuDai" />{soTk.length ? <small {...ndDau('tk.khach')}>{soTk.join(' · ')}</small> : <Chu k="tk.uuDai.phu" as="small" />}</div>
+              <div className="chev">›</div>
+            </div>
             <DongMenu bieuTuong="package" ten="tk.donHang" phu="tk.donHang.phu" chon={moDon} />
             {moMoiBan && ndHien('hien.tk.moi') && <DongMenu bieuTuong="gift" ten="tk.moi" phu="tk.moi.phu" chon={moMoiBan} />}
             <Chu k="tk.nhomSucKhoe" as="div" className="acc-g" />
@@ -95,7 +100,8 @@ export default function TaiKhoan({ luu, klLuu, moDon, moQR, moHoSo, moHoTro, moT
             <Chu k="tk.dangXuat" as="div" className="acc-out" {...bam(dangXuat)} />
             {ndHien('hien.xoaTK') && <Chu k="xtk.lien" as="div" className="xtk-lien" {...bam(moXoaTK)} />}
             <PhienBanApp />
-          </>
+            </div>
+          </div>
         )}
       </TrangTai>
     </Man>

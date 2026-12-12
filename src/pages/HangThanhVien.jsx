@@ -3,7 +3,7 @@ import { dungGia } from '../heThong.js';
 import { dungCua, cuaToi } from '../duLieuKhach.js';
 import { bayGio } from '../bayGio.js';
 import { dinhDangGia, dinhDangNgay } from '../dinhDang.js';
-import { hangCoGiam, goiBan, goiMacDinh, tietKiem, nutMua, tietKiemMotTrieu, giaCot, coDacBiet, trangThaiTheUuDai } from '../giaHang.js';
+import { hangCoGiam, goiBan, goiMacDinh, tietKiem, nutMua, tietKiemMotTrieu, giaCot, coDacBiet, trangThaiTheUuDai, quyenLoiHang } from '../giaHang.js';
 import { nd, ndDau, ndHien } from '../noiDung/nd.js';
 import Chu from '../components/Chu.jsx';
 import Man, { DauManCon } from '../components/Man.jsx';
@@ -80,7 +80,7 @@ export default function HangThanhVien({ daBiet, hId, doiHang, lui, mua }) {
   const goi = goiBan(h);
   const g = (chon && h && chon.id === h.id && goi.find((x) => x.so_thang === chon.so_thang)) || goiMacDinh(h);
   const nut = nutMua(dsHang, hangToi, h);
-  const benPos = h && Array.isArray(h.quyen_loi) ? h.quyen_loi.filter((x) => typeof x === 'string' && x.trim()) : [];
+  const benPos = quyenLoiHang(h);
   const lyDo = nut.lyDo === 'chiCap' ? ['tier.mo.tang'] : nut.lyDo === 'caoHon' ? ['tier.mo.caoHon', { hang: nut.hang }] : nut.lyDo === 'chuaBan' ? ['tier.mo.chuaBan'] : null;
   const [kNut, bienNut] = nut.kieu === 'giaHan' ? ['tier.nut.giaHan', { hang: h.ten, so: g.so_thang }] : nut.kieu === 'mua' ? ['tier.nut.mua', { hang: h.ten, so: g.so_thang }] : ['tier.nut.mo', { hang: h ? h.ten : '' }];
   return (

@@ -54,7 +54,7 @@ export const TRANG_CHU = [
   { khoa: 'today.cta', man: M, ten: 'Banner Hôm nay: nút mặc định', loai: 'nut', macDinh: { chu: 'Xem Menu ›', dich: 'menu' } },
   // Ô Giờ vàng + ô Trắc nghiệm
   chu('home.gvk', 'Ô Giờ vàng: nhãn', 'Giờ vàng'),
-  chu('home.gv.chua', 'Ô Giờ vàng: khi chưa có', 'Hiện chưa có'),
+  chu('home.gv.chua', 'Ô Giờ vàng: khi chưa có (từ KH-UUDAI-GON Trang chủ ẩn ô khi Giờ vàng không chạy — chữ giữ cho ô dùng lại)', 'Hiện chưa có'),
   chu('home.gv.dang', 'Ô Giờ vàng: đang chạy', '{so} món đang giảm', { bien: ['so'] }),
   chu('home.gv.cuoi', 'Ô Giờ vàng: sắp chạy', '{so} món cuối ngày', { bien: ['so'] }),
   khoa('home.gv.so', 'Phần trăm giảm, số món, giờ của Giờ vàng', 'pos', 'POS › Giờ vàng'),
@@ -69,14 +69,11 @@ export const TRANG_CHU = [
   { khoa: 'home.disc', man: M, ten: 'Chú thích dưới mục nhu cầu', loai: 'doan',
     macDinh: 'Chỉ mang tính gợi ý theo dịp dùng — TQD kinh doanh thực phẩm thông thường, không phải thực phẩm bảo vệ sức khỏe.' },
   // Bán chạy nhất | Ưu đãi nhiều nhất (demo homeSeg / homeFeatured — KH-ND-2; thay "Món nổi bật")
-  chu('home.feat', 'Khối Bán chạy | Ưu đãi: tên đọc cho máy đọc màn hình', 'Món nổi bật'),
+  chu('home.feat', 'Khối Món nổi bật (Bán chạy nhất · Món mới): tên đọc cho máy đọc màn hình', 'Món nổi bật'),
   chu('home.seg.ban', 'Nút chọn: Bán chạy nhất', 'Bán chạy nhất'),
-  chu('home.seg.uu', 'Nút chọn: Ưu đãi nhiều nhất', 'Ưu đãi nhiều nhất'),
+  chu('home.seg.uu', 'Tiêu đề phần gợi ý Ưu đãi nhiều nhất (màn kết quả trắc nghiệm) — Trang chủ bỏ tab này từ KH-UUDAI-GON', 'Ưu đãi nhiều nhất'),
   chu('home.seg.moi', 'Nút chọn: Món mới (món POS gắn nhãn Mới)', 'Món mới'),
-  chu('home.seg.hot', 'Nút chọn: Hot (món POS gắn nhãn Hot)', 'Hot'),
-  chu('home.seg.db', 'Nút chọn: Đặc biệt (món POS gắn nhãn Đặc biệt)', 'Đặc biệt'),
-  chu('home.uuDai.so', 'Ưu đãi nhiều nhất: số món tối đa (1–20) — Trang chủ và Menu dùng chung; chỉ món đang có đợt giảm / Giờ vàng, % giảm lớn trước', '5'),
-  khoa('home.deal.so', 'Món, giá ưu đãi, % giảm và thứ tự Ưu đãi nhiều nhất (chỉ món đang có đợt giảm / Giờ vàng; % giảm thật của khách đang đăng nhập lớn trước)', 'pos', 'POS › Quản lý › Khuyến mãi › Đợt giảm giá + POS › Giờ vàng (App chỉ xếp theo % POS gửi; số món tối đa: mục home.uuDai.so)'),
+  chu('home.uuDai.so', 'Ưu đãi nhiều nhất: số món tối đa (1–20) — nhóm Menu và phần gợi ý kết quả trắc nghiệm dùng chung; chỉ món đang có đợt giảm / Giờ vàng, % giảm lớn trước', '5'),
   { khoa: 'home.fmore', man: M, ten: 'Món nổi bật: nút xem tất cả', loai: 'nut', macDinh: { chu: 'Xem tất cả', dich: 'menu' } },
   khoa('home.mon', 'Món của tab Bán chạy · Món mới · Hot · Đặc biệt (nhãn món) — tên, giá, ảnh', 'pos', 'POS › Cài đặt › App khách hàng › Nhãn món (tích cho món ở Kho › món)'),
   // Ẩn / hiện khối (demo SECS)
@@ -85,7 +82,9 @@ export const TRANG_CHU = [
   khoa('home.nhac.so', 'Số ngày còn của thẻ (đếm theo giờ quán)', 'tutinh', 'App tự tính từ hạn thẻ của POS'),
   { khoa: 'hien.nhacGiaHan', man: M, ten: 'Hiện khối: nhắc gia hạn thẻ hạng', loai: 'battat', macDinh: true },
   hien('home.baoNghi', 'Báo trước kỳ nghỉ lễ'), hien('home.member', 'Thẻ hội viên'), hien('home.cal', 'Thẻ Kế hoạch và nhắc việc'), hien('home.hb', 'Banner + Giờ vàng + Trắc nghiệm'),
-  hien('home.gv', 'Ô Giờ vàng'), hien('home.quiz', 'Ô Trắc nghiệm'), hien('home.needs', 'Chăm sóc theo nhu cầu'), hien('home.feat', 'Món nổi bật (Bán chạy · Ưu đãi · Món mới · Hot · Đặc biệt)'), hien('home.guide', 'Video hướng dẫn'),
+  hien('home.gv', 'Ô Giờ vàng'), hien('home.quiz', 'Ô Trắc nghiệm'), hien('home.needs', 'Chăm sóc theo nhu cầu'), hien('home.feat', 'Món nổi bật (Bán chạy nhất · Món mới)'), hien('home.guide', 'Video hướng dẫn'),
+  // KH-UUDAI-GON góp ý 11:21 + 11:41: Trang chủ chỉ 2 tab, mỗi tab một công tắc (tab không món vẫn tự ẩn)
+  hien('home.tab.ban', 'tab Bán chạy nhất (món nổi bật)'), hien('home.tab.moi', 'tab Món mới (món nổi bật)'),
   // ----- Gợi ý món (KH-TN-3, chủ quán chọn 07.12): khối "Gợi ý hôm nay" ở Trang chủ + khối "Món quán gợi ý cho bạn" ở màn kết quả trắc nghiệm (Dưới 80% / chưa trả lời) -----
   { khoa: 'goiY.mon', man: G, ten: 'Món quán giới thiệu (mã món POS theo thứ tự; trống = ẩn phần "Quán giới thiệu" và khối Gợi ý hôm nay)', loai: 'danhsach', truong: { ma: 'chu' }, macDinh: [],
     goiY: 'Mã món POS (unique_id, vd juice_1), món muốn giới thiệu đứng đầu. Mã không có trong menu thì bỏ.' },

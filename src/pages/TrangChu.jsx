@@ -13,9 +13,9 @@ import TheHuongDan from '../components/TheHuongDan.jsx';
 import BannerHomNay from '../components/BannerHomNay.jsx';
 import TheMoi from '../components/TheMoi.jsx';
 import OTracNghiem from '../components/OTracNghiem.jsx';
-import OGioVang from '../components/OGioVang.jsx';
+import OGioVang, { dungCoGioVang } from '../components/OGioVang.jsx';
 import { IcoVe } from '../components/BieuTuong.jsx';
-import { GoiYHomNay, dungUuDai } from '../components/KhoiGoiYMon.jsx';
+import { GoiYHomNay } from '../components/KhoiGoiYMon.jsx';
 import OKeHoach from '../components/OKeHoach.jsx';
 import KhoaTienIch from '../components/KhoaTienIch.jsx';
 import DaiCaiApp from '../components/DaiCaiApp.jsx';
@@ -47,10 +47,10 @@ function NhacGiaHan({ hang, moHang }) {
   return <div className="nt-state" role="button" tabIndex={0} onClick={() => moHang(nh.id)} onKeyDown={(e) => { if (e.key === 'Enter') moHang(nh.id); }}><Ico ten="warning" s={16} /><div {...ndDau(k)}>{nd(k, { hang: nh.ten, so: nh.soNgay })}</div></div>;
 }
 
-// Nút đang chọn của "Bán chạy | Ưu đãi" — nhớ trên máy như demo (tqd.homev); khoá của MÁY, không phải dữ liệu khách.
+// Tab món nổi bật đang chọn (Bán chạy nhất · Món mới) — nhớ trên máy như demo (tqd.homev); khoá của MÁY, không phải dữ liệu khách.
 const KHOA_SEG = 'kh_trang_chu_seg';
 const docSeg = () => { try { return localStorage.getItem(KHOA_SEG) || 'ban'; } catch { return 'ban'; } };
-/** Tab đang chọn luôn nằm trong tầm nhìn khi thanh tab phải vuốt ngang (tới 5 tab — KH-MENU-HL-2): gọi khi đổi tab / đổi số tab. */
+/** Tab đang chọn luôn nằm trong tầm nhìn khi thanh tab phải vuốt ngang (Trang chủ còn 2 tab từ góp ý 11:41 — giữ cho chữ to / màn hẹp): gọi khi đổi tab / đổi số tab. */
 const hienTab = (el) => {
   const p = el && el.parentElement;
   if (!p || p.scrollWidth <= p.clientWidth) return;
@@ -136,16 +136,19 @@ export default function TrangChu({ quangCao, moQuangCao, menu, dangNhap, daBiet 
   const ds = menu.dl ? menu.dl.data : [];
   const ke = <OKeHoachTrangChu dangNhap={dangNhap} daBiet={daBiet} moKeHoach={moKeHoach} moDangNhapTai={moDangNhapTai} />;
   const nhuCau = nhuCauCoMon(dungNhuCauTuMenu(menu.dl), ds); // nhu cầu do quán đặt ở POS (nhu_cau_ds), đúng thứ tự POS
-  const noiBat = monNoiBat(ds); // Bán chạy · Món mới · Hot · Đặc biệt theo `ma` nhãn POS (v52, KH-NHAN-MON); POS chưa có nhãn → tab ẩn
-  const uuDai = dungUuDai(ds).map((x) => x.mon);
+  const noiBat = monNoiBat(ds); // Bán chạy · Món mới (Trang chủ dùng 2 nhóm này) theo `ma` nhãn POS (v52, KH-NHAN-MON); POS chưa có nhãn → tab ẩn
   const [chonSeg, datSegMay] = useState(docSeg);
   const datSeg = (ma) => { datSegMay(ma); try { localStorage.setItem(KHOA_SEG, ma); } catch { /* kho chặn: chỉ nhớ lượt này */ } };
-  // Tab món nổi bật (chủ quán 11.12): theo nhãn POS + Ưu đãi nhiều nhất; tab không có món ẩn; mọi tab dạng lưới 2 cột như Menu.
-  const seg = [['ban', 'home.seg.ban', noiBat.ban], ['uu', 'home.seg.uu', uuDai], ['moi', 'home.seg.moi', noiBat.moi], ['hot', 'home.seg.hot', noiBat.hot], ['db', 'home.seg.db', noiBat.dacBiet]].filter((x) => x[2].length > 0);
+  // Tab món nổi bật (chủ quán 11.12): theo nhãn POS; tab không có món ẩn; mọi tab dạng lưới 2 cột như Menu.
+  // KH-UUDAI-GON PA-A (12.12): bỏ tab "Ưu đãi nhiều nhất" — món đang giảm đã có ở lưới "Ưu đãi mới" của tab Ưu đãi. Chỉ còn MỘT nhóm → tiêu đề khối (.sec-head), không nút tab đơn độc.
+  // Góp ý 11:21 + 11:41: Trang chủ CHỈ 2 tab Bán chạy nhất · Món mới (Hot / Đặc biệt bỏ khỏi Trang chủ — vẫn ở Menu); mỗi tab có công tắc /admin `hien.home.tab.<ma>`; tab không món tự ẩn.
+  const seg = [['ban', 'home.seg.ban', noiBat.ban], ['moi', 'home.seg.moi', noiBat.moi]].filter((x) => x[2].length > 0 && ndHien(`hien.home.tab.${x[0]}`));
   const dangSeg = seg.some((x) => x[0] === chonSeg) ? chonSeg : seg.length ? seg[0][0] : '';
   const thanhTab = useRef(null);
   useLayoutEffect(() => { const p = thanhTab.current; hienTab(p && p.querySelector('button.on')); }, [dangSeg, seg.length]); // cả khi tải lại mà tab đã nhớ nằm cuối (soát vòng 3)
   const fmore = ndNut('home.fmore');
+  const coGv = dungCoGioVang(); // hook — gọi mọi lượt vẽ
+  const hienGv = ndHien('hien.home.gv') && coGv; // PA-A: ô Giờ vàng CHỈ khi Giờ vàng đang chạy (không ô mờ "Hiện chưa có")
   const DICH = { menu: moMenu, giovang: moGioVang, tracnghiem: moTracNghiem, kehoach: moKeHoach, uudai: moUuDai, hang: moHang }; // mọi mã trong DICH (noiDung/nd/index.js)
   const di = (dich) => () => DICH[dich]();
   const moi = { tieuDe: nd('home.moi.t'), phu: nd('home.moi.p'), nut: nd('home.moi.nut') };
@@ -162,7 +165,7 @@ export default function TrangChu({ quangCao, moQuangCao, menu, dangNhap, daBiet 
       {ndHien('hien.home.hb') && (
       <div className="hb-one">
         <div id="todayHome"><BannerHomNay anh={ndAnh('today.bg')} qc={quangCao} chon={!quangCao.dich ? null : quangCao.macDinh ? di(quangCao.dich) : moQuangCao} /></div>
-        <div className="hb-tiles">{ndHien('hien.home.gv') && <OGioVang mo={moGioVang} />}{ndHien('hien.home.quiz') && <OTracNghiem dangNhap={dangNhap} klLuu={klLuu} mo={moTracNghiem} moDangNhap={moDangNhapTai} />}</div>
+        <div className={`hb-tiles${hienGv && ndHien('hien.home.quiz') ? '' : ' mot'}`}>{hienGv && <OGioVang mo={moGioVang} />}{ndHien('hien.home.quiz') && <OTracNghiem dangNhap={dangNhap} klLuu={klLuu} mo={moTracNghiem} moDangNhap={moDangNhapTai} />}</div>
       </div>
       )}
 
@@ -185,10 +188,12 @@ export default function TrangChu({ quangCao, moQuangCao, menu, dangNhap, daBiet 
 
       {ndHien('hien.home.feat') && seg.length > 0 && (
         <>
-          <div className="hseg" role="tablist" aria-label={nd('home.feat')} ref={thanhTab}>
-            {seg.map(([ma, k]) => <button type="button" role="tab" key={ma} aria-selected={dangSeg === ma} className={dangSeg === ma ? 'on' : ''} onClick={() => datSeg(ma)} {...ndDau(k)}>{nd(k)}</button>)}
-          </div>
-          <div className="grid2" {...(dangSeg === 'uu' ? ndDau('home.deal.so') : ndDau('home.mon'))}>
+          {seg.length === 1 ? <div className="sec-head"><h2 {...ndDau(seg[0][1])}>{nd(seg[0][1])}</h2></div> : (
+            <div className="hseg" role="tablist" aria-label={nd('home.feat')} ref={thanhTab}>
+              {seg.map(([ma, k]) => <button type="button" role="tab" key={ma} aria-selected={dangSeg === ma} className={dangSeg === ma ? 'on' : ''} onClick={() => datSeg(ma)} {...ndDau(k)}>{nd(k)}</button>)}
+            </div>
+          )}
+          <div className="grid2" {...ndDau('home.mon')}>
             {(seg.find((x) => x[0] === dangSeg) || seg[0])[2].map((m) => <MonO key={m.ma} mon={m} chon={chonMon} />)}
           </div>
           <div className="more-l"><span role="button" tabIndex={0} onClick={di(fmore.dich)} onKeyDown={(e) => { if (e.key === 'Enter') di(fmore.dich)(); }} {...ndDau('home.fmore')}>{fmore.chu}</span></div>

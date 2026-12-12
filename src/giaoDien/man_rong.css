@@ -52,13 +52,23 @@
   #detail > .trong-man > .topbar{ grid-column:1/-1; }
   #detail > .trong-man > .detail-hero{ grid-column:1; grid-row:2 / span 30; position:sticky; top:24px; height:460px; }
 
-  /* ===== Ưu đãi + Tài khoản: 2 cột — thẻ trái (dính), các khối còn lại phải ===== */
-  #rewards > .trong-man{ display:grid; grid-auto-flow:row dense; grid-template-columns:1fr 1fr; column-gap:24px; align-items:start; }
-  #account > .trong-man{ display:grid; grid-auto-flow:row dense; grid-template-columns:5fr 7fr; column-gap:24px; align-items:start; }
-  :is(#rewards, #account) > .trong-man > *{ grid-column:2; }
-  :is(#rewards, #account) > .trong-man > .topbar{ grid-column:1/-1; }
-  #rewards > .trong-man > :is(.ud-the, .tier-card), #account > .trong-man > .acc-card{ grid-column:1; grid-row:2 / span 30; position:sticky; top:24px; }
+  /* ===== Ưu đãi + Tài khoản (KH-UUDAI-GON góp ý 12:39 — thay bố trí một cột 11:21): MỘT khung 1100 px căn giữa cho cả hai màn, khối cân, không khối hẹp trôi giữa nền.
+     Ưu đãi: hàng trên [thẻ hội viên + 3 thanh ~40% | Giờ vàng ~60%] cùng cao → hàng tab + lưới món 4 cột cả bề rộng → hai cột cân (trái: chương trình, mã săn sale, nhập mã;
+     phải: ví voucher + lịch sử điểm, hoặc bảng các loại thẻ). Tài khoản: cột trái thẻ tên + thẻ hạng (dính khi cuộn), cột phải các nhóm dòng. Thứ tự đọc vẫn như điện thoại. ===== */
+  #rewards > .trong-man, #account > .trong-man{ max-width:1100px; }
+  #rewards .ud-tren{ display:grid; grid-template-columns:minmax(0,4fr) minmax(0,6fr); gap:20px; align-items:stretch; margin-bottom:22px; }
+  #rewards .ud-tren > :only-child{ grid-column:1 / -1; }
+  #rewards .ud-tren > .ud-dai, #rewards .ud-tren > .top-row{ max-width:none; margin:0; }
+  #rewards .ud-tren > .rw-ban{ margin:0; min-height:0; height:100%; box-sizing:border-box; }
+  #rewards .ud-tren .ud-thanh-chu{ flex-direction:column; align-items:flex-start; gap:2px; } /* cột 40%: thanh cao ~70 px → số trên, nhãn dưới, đủ chữ */
   #rewards .grid2{ grid-template-columns:repeat(3,1fr); }
+  #rewards .ud-luoi{ grid-template-columns:repeat(4,1fr); gap:20px; }
+  #rewards .ud-hai-cot{ display:flex; gap:28px; align-items:flex-start; margin-top:8px; }
+  #rewards .ud-cot{ flex:1 1 0; min-width:0; }
+  #rewards .ud-cot:empty{ display:none; }
+  #account .tk-hai-cot{ display:grid; grid-template-columns:minmax(0,440px) minmax(0,1fr); column-gap:32px; align-items:start; }
+  #account .tk-cot-trai{ position:sticky; top:24px; }
+  #account .tk-cot-phai > .acc-g:first-child{ margin-top:0; }
 
   /* ===== bảng nổi + lớp phủ: bảng ≤ 560 px giữa màn, nền mờ phủ kín ===== */
   .sheet{ align-items:center; justify-content:center; }

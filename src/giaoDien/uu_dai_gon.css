@@ -1,0 +1,89 @@
+/* KH-UUDAI-GON (chủ quán 12.12, kiểu Highlands; góp ý 11:21 + 11:41 + 12:16) — Ưu đãi: đầu trang MỘT dòng (thẻ hội viên thật + 3 thanh dẹt), hàng tab + lưới "Ưu đãi mới"
+   cùng khuôn thẻ món (.prod-card trong .grid2), bảng các loại thẻ cho khách chưa đăng nhập. Màu / bóng / bo góc đều là biến / số của demo (K9). */
+
+/* đầu trang (góp ý 12:16): trái thẻ hội viên (thẻ dùng chung .thv, tỉ lệ thẻ thật), phải 3 thanh xếp chồng — tổng cao = cao thẻ. Nền 3 thanh lấy nguyên nền chuyển màu của demo:
+   Điểm = .tcq-card.safe, Voucher = .ds-card / .ss-card (viền rgba(215,185,129,.45) của .ds-card), Số dư ví = .acc-card. */
+#rewards .ud-dai{ display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:8px; align-items:stretch; margin-bottom:16px; }
+#rewards .ud-dai:has(> .ud-the-boc:only-child){ grid-template-columns:minmax(0,1fr); max-width:420px; }
+#rewards .ud-the-boc{ position:relative; min-width:0; }
+#rewards .ud-the-nho{ cursor:pointer; }
+#rewards .ud-the-nho .thv{ border-radius:12px; box-shadow:0 4px 12px rgba(122,38,71,.25); }
+#rewards .ud-the-chua{ aspect-ratio:85.6/54; min-height:0; margin:0; border-radius:12px; box-sizing:border-box; justify-content:center; align-items:flex-start; gap:4px; }
+#rewards .ud-the-chua .tqd-logo{ width:30px; height:30px; }
+#rewards .ud-the-chua .brand{ font-size:12px; }
+#rewards .ud-the-chua small{ font-size:10px; color:rgba(74,36,16,.7); }
+#rewards .ud-qr{ position:absolute; right:6px; bottom:6px; z-index:2; }
+#rewards .ud-qr .qr-header-btn{ width:30px; height:30px; }
+#rewards .ud-thanh-cot{ display:flex; flex-direction:column; gap:6px; min-width:0; }
+#rewards .ud-thanh{ flex:1; display:flex; align-items:center; gap:4px; min-width:0; min-height:30px; border-radius:10px; border:1px solid rgba(215,185,129,.45); box-shadow:0 1px 4px rgba(26,54,93,.08); padding:0 4px 0 6px; box-sizing:border-box; }
+#rewards .ud-thanh.o-diem{ background:linear-gradient(160deg,#FFFBEF,#FFF3DC); }
+#rewards .ud-thanh.o-vc{ background:linear-gradient(160deg,#F0FAF5,#FFF7EE); }
+#rewards .ud-thanh.o-vi{ background:linear-gradient(140deg,#FFF6E6,#FDE9EF); }
+#rewards .ud-thanh-nut{ flex:1; align-self:stretch; min-width:0; display:flex; align-items:center; gap:4px; border:none; background:none; font:inherit; color:inherit; padding:0; text-align:left; }
+#rewards button.ud-thanh-nut{ cursor:pointer; }
+#rewards .ud-thanh-ico{ flex:none; }
+#rewards .ud-thanh-chu{ flex:1; min-width:0; display:flex; align-items:baseline; gap:4px; }
+/* máy hẹp (< 380 px, vd 360): số trên, nhãn dưới — cả 3 thanh cùng kiểu, nhãn đủ chữ (góp ý 12:39) */
+@media (max-width:379px){ #rewards .ud-thanh-chu{ flex-direction:column; align-items:flex-start; gap:0; } #rewards .ud-thanh .n{ line-height:1.1; } #rewards .ud-thanh .l{ line-height:1.15; max-width:100%; } }
+#rewards .ud-thanh .n{ flex:none; font-size:13px; font-weight:700; color:var(--navy); white-space:nowrap; font-variant-numeric:tabular-nums; }
+#rewards .ud-thanh.o-vi .n{ color:var(--pink-deep); }
+#rewards .ud-thanh .l{ min-width:0; font-size:10px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#rewards .ud-thanh-chev{ flex:none; font-size:15px; line-height:1; color:var(--muted); padding:0 2px; }
+/* nút nạp (góp ý 14:11): dấu "+" là HAI VẠCH CSS căn giữa tuyệt đối trong vòng tròn (không ký tự phông — ký tự "+" lệch theo phông / cỡ) */
+#rewards .ud-nap{ position:relative; flex:none; width:20px; height:20px; border-radius:50%; border:none; padding:0; font-size:0; color:var(--white); background:var(--pink-dark); cursor:pointer; }
+#rewards .ud-nap::before, #rewards .ud-nap::after{ content:''; position:absolute; left:50%; top:50%; width:10px; height:2px; border-radius:1px; background:currentColor; transform:translate(-50%,-50%); }
+#rewards .ud-nap::after{ transform:translate(-50%,-50%) rotate(90deg); }
+#rewards .ud-moi .hseg{ margin-top:0; overflow-x:auto; scrollbar-width:none; }
+#rewards .ud-moi .hseg::-webkit-scrollbar{ display:none; }
+#rewards .ud-moi .hseg button{ flex:1 1 0; min-width:max-content; white-space:nowrap; padding:9px 10px; }
+.ud-moi{ margin-bottom:6px; }
+/* góp ý 14:11: món Giờ vàng chưa tới giờ — mờ, không nhận chạm (không mở Trang món / thêm giỏ); tab trống → câu nhẹ */
+#rewards .ud-gv-sap{ opacity:.55; pointer-events:none; cursor:default; }
+#rewards .ud-gv-sap .prod-price .now{ font-size:13px; }
+#rewards .ud-tab-trong{ margin:4px 0 12px; }
+/* lớp ảnh món minh hoạ khối Giờ vàng (góp ý 12:39 → 14:33 → 14:51, mới thắng): lớp phủ CẢ khối (.rw-ban overflow:hidden giữ bo góc), mặt nạ ngang trong suốt tới 35% bề ngang,
+   rõ dần tới 60% → chữ / nút bên trái luôn rõ; cụm ảnh tràn từ ~40% bề ngang (dưới chữ khung giờ) sang hết mép phải, cao hết khối. Mỗi món một ảnh tròn mép tan mềm (mặt nạ toả tròn —
+   không thấy cạnh vuông), chồng lệch, xoay nhẹ, căn giữa theo chiều dọc (lệch lên / xuống chút). Cỡ = số lớn hơn giữa theo BỀ CAO (to 1,24 × cao — khối cắt bớt mép như ảnh tràn viền;
+   vừa 0,86; nhỏ 0,66) và theo BỀ NGANG cụm (48% / 40% / 32% — khối dẹt ở máy tính bảng / màn rộng các món vẫn chồng nhau thành một cụm, không rời thành bong bóng); đơn vị cqh / cqw
+   của cụm (container-type:size), trình duyệt cũ dùng dòng % đứng trước. Mờ .65, nhoè .8px; dưới lớp chữ (.rw-in z-index 2), không nhận chạm; không bóng / viền (không lớp .pimg). */
+#rewards .rw-ban .gv-mh{ position:absolute; inset:0; z-index:1; pointer-events:none; opacity:.65; filter:blur(.8px);
+  -webkit-mask-image:linear-gradient(90deg,transparent 35%,#000 60%); mask-image:linear-gradient(90deg,transparent 35%,#000 60%); }
+#rewards .gv-mh-cum{ position:absolute; top:0; bottom:0; left:40%; right:0; container-type:size; }
+#rewards .gv-mh-anh{ position:absolute; top:50%; display:block; aspect-ratio:1; width:auto; border-radius:50%; object-fit:cover;
+  -webkit-mask-image:radial-gradient(circle,#000 52%,transparent 71%); mask-image:radial-gradient(circle,#000 52%,transparent 71%); }
+#rewards .gv-mh-anh:nth-child(1){ height:124%; height:max(124cqh,48cqw); right:-8%; transform:translateY(-54%) rotate(-6deg); z-index:1; }
+#rewards .gv-mh-anh:nth-child(2){ height:86%; height:max(86cqh,40cqw); left:0; transform:translateY(-66%) rotate(5deg); z-index:2; }
+#rewards .gv-mh-anh:nth-child(3){ height:66%; height:max(66cqh,32cqw); left:30%; transform:translateY(-28%) rotate(-4deg); z-index:3; }
+@media (min-width:600px){
+  #rewards .ud-dai{ max-width:640px; margin-left:auto; margin-right:auto; gap:12px; }
+  #rewards .ud-thanh{ padding:0 10px 0 12px; border-radius:12px; }
+  #rewards .ud-thanh .n{ font-size:17px; }
+  #rewards .ud-thanh .l{ font-size:12px; }
+  #rewards .ud-nap{ width:26px; height:26px; }
+  #rewards .ud-nap::before, #rewards .ud-nap::after{ width:12px; }
+  #rewards .ud-thanh-ico{ width:26px; height:26px; }
+  #rewards .ud-thanh-nut{ gap:8px; }
+  #rewards .ud-qr .qr-header-btn{ width:36px; height:36px; }
+  #rewards .ud-luoi{ grid-template-columns:repeat(3,1fr); }
+}
+
+/* bảng các loại thẻ (khách chưa đăng nhập, góp ý 11:41 + 12:16): khung thẻ trắng của demo (.wallet-box: nền, bo 14px, bóng), mỗi hàng một loại thẻ, cột chia đều;
+   hàng có quyền lợi POS → nút "Đặc quyền ›" mở / gập danh sách ngay dưới hàng */
+.ud-bang{ background:var(--white); border-radius:14px; box-shadow:0 1px 4px rgba(26,54,93,.08); padding:4px 12px 12px; margin-bottom:16px; }
+.ud-bang-dau, .ud-bang-hang{ display:grid; grid-template-columns:var(--luoi); gap:6px; align-items:center; }
+.ud-bang-dau{ font-size:10.5px; color:var(--muted); padding:8px 0 6px; }
+.ud-bang-muc{ border-top:1px solid var(--line); }
+.ud-bang-hang{ width:100%; border:none; background:none; font:inherit; color:var(--navy); text-align:left; padding:9px 0; cursor:pointer; font-size:13px; }
+.ud-bang-hang.khong{ cursor:default; color:var(--muted); border-top:1px solid var(--line); }
+.ud-bang .o{ min-width:0; overflow-wrap:anywhere; }
+.ud-bang .o-ten{ display:flex; align-items:center; gap:7px; }
+.ud-bang .o-ten .thv.mini{ width:34px; height:22px; flex:none; }
+.ud-bang .thv-trong{ display:block; width:34px; height:22px; border-radius:5px; border:1.5px dashed var(--line); box-sizing:border-box; flex:none; }
+.ud-bang .o b{ font-weight:700; }
+.ud-bang-hang:not(.khong) .o:not(.o-ten) b{ color:var(--pink-deep); }
+.ud-bang-nho{ font-size:11px; line-height:1.3; color:var(--muted); }
+.ud-bang .o:last-child{ font-size:12px; line-height:1.3; }
+.ud-bang .ud-dq.ud-bang-dq{ display:block; margin:-4px 0 8px 41px; font-size:11.5px; padding:2px 0; }
+.ud-bang .ud-ql.ud-bang-dq{ margin:0 0 10px 41px; padding:8px 10px 8px 24px; border-radius:10px; background:#FFF1DC; color:#8A5A12; font-size:12px; font-weight:600; line-height:1.45; }
+.ud-bang-chan{ padding-top:10px; border-top:1px solid var(--line); }
+.ud-bang .ud-nut{ display:flex; align-items:center; justify-content:center; width:100%; min-height:44px; border:none; border-radius:12px; font:inherit; font-size:14px; font-weight:700; cursor:pointer; background:#7A2647; color:#FFFFFF; box-shadow:0 4px 12px rgba(122,38,71,.25); }

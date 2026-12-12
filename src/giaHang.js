@@ -111,6 +111,8 @@ export const goiBan = (h) => (h && h.chi_cap !== true && Array.isArray(h.goi) ? 
 export const goiMacDinh = (h) => goiBan(h).reduce((a, g) => (!a || g.so_thang > a.so_thang ? g : a), null);
 /** Hạng bán được trên App: có giảm, không chỉ cấp, có gói. */
 export const hangBanDuoc = (ds) => hangCoGiam(ds).filter((h) => goiBan(h).length > 0);
+/** Quyền lợi hạng chủ quán nhập ở POS (`quyen_loi[]` của /hang, v13): chỉ chuỗi có chữ; thiếu / sai kiểu → []. Dùng ở Hạng thành viên, thẻ lớn Tài khoản, bảng các loại thẻ. */
+export const quyenLoiHang = (h) => (h && Array.isArray(h.quyen_loi) ? h.quyen_loi.filter((x) => typeof x === 'string' && x.trim()) : []);
 /** Menu › Thẻ thành viên (KH-THE-ANH-1, chủ quán 08.12): hạng bán được trước, rồi hạng CHỈ CẤP có giảm (thẻ khách hàng đặc biệt, không bán) xếp cuối. */
 export const hangMenuThe = (ds) => [...hangBanDuoc(ds), ...hangCoGiam(ds).filter((h) => h.chi_cap === true)];
 /** Giá gói rẻ nhất; không gói → null. */

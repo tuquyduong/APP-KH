@@ -40,7 +40,7 @@ button.ss-cot{ border:none; cursor:pointer; font:inherit; font-size:12.5px; min-
 .ss .mo{ color:var(--muted); font-weight:700; }
 
 /* Thẻ hội viên ở Ưu đãi (E2) — chưa có hạng: nền thẻ vàng dập + hoa văn của demo (.tier-card ở demo_1.css), một nút. */
-#rewards .the-ud{ padding:16px 18px; border-radius:20px; margin-bottom:16px; }
+:is(#rewards, #account) .the-ud{ padding:16px 18px; border-radius:20px; margin-bottom:16px; }
 .the-ud .ud-hang{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
 .the-ud .ud-nho{ font-size:12px; font-weight:600; opacity:.8; }
 .the-ud .ud-ten{ font-size:26px; font-weight:800; letter-spacing:-.3px; line-height:1.15; }
@@ -62,7 +62,7 @@ button.ss-cot{ border:none; cursor:pointer; font:inherit; font-size:12.5px; min-
 .the-ud .ud-tren{ margin-top:14px; }
 
 /* Thẻ hội viên ở Ưu đãi — CÓ hạng (KH-THE-3): thẻ LỚN dùng chung (TheHoiVien.jsx) + chip mức giảm / còn N ngày / dải đỏ / lời nhắc / nút viền ngay dưới thẻ. */
-#rewards .ud-the{ display:flex; flex-direction:column; gap:10px; margin-bottom:16px; }
+:is(#rewards, #account) .ud-the{ display:flex; flex-direction:column; gap:10px; margin-bottom:16px; }
 .ud-the .ud-nho{ font-size:12px; font-weight:600; color:var(--muted); }
 .ud-the .thv{ cursor:default; }
 .ud-duoi{ display:flex; flex-direction:column; gap:10px; margin-top:-2px; }
@@ -94,3 +94,8 @@ button.ss-cot{ border:none; cursor:pointer; font:inherit; font-size:12.5px; min-
 
 /* Nút "Xem ví" của đơn QUÁN huỷ (DonHuy, KH-SUA-2 B17): cách khối các bước bên dưới 12px — bằng .nt-state của demo. */
 .huy-vi{ margin-bottom:12px; }
+@media (min-width:600px){ #account .ud-the > .thv{ max-width:440px; } } /* máy tính bảng: thẻ lớn giữ cỡ thẻ thật như màn rộng (góp ý 11:41 mục 4) */
+/* "Xem đặc quyền ›" (góp ý 12:16): nút chữ cạnh chip giảm, mở / gập danh sách quyền lợi POS ngay dưới (cả hàng) */
+.ud-dq{ border:none; background:none; font:inherit; font-size:12.5px; font-weight:700; color:var(--pink-deep); padding:5px 2px; cursor:pointer; white-space:nowrap; }
+.ud-duoi .ud-ql{ flex-basis:100%; margin:0; padding:10px 12px 10px 28px; border-radius:12px; background:#FFF1DC; color:#8A5A12; font-size:12.5px; font-weight:600; line-height:1.5; }
+.ud-duoi.kc-chip .ud-ql{ background:#FFFFFF; color:#2C3E5E; box-shadow:inset 0 0 0 1px #5B7FB8; }

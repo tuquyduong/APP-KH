@@ -3,12 +3,13 @@ import { layVoucher, layChuongTrinh } from '../api.js';
 import { dungTai } from '../dungTai.js';
 import { dungCua, cuaDiem, cuaToi, cuaVoucher, cuaGoiNap, lamMoi } from '../duLieuKhach.js';
 import { goiNapDs } from '../viTien.js';
-import { dungGia } from '../heThong.js';
+import { dungGia, dungHoiKhiToiGio } from '../heThong.js';
 import { dungKho } from '../kho.js';
 import { khoGioHoatDong } from '../gioHoatDong.js';
-import { hangCoGiam, trangThaiTheUuDai, giaCot } from '../giaHang.js';
+import { uuDaiNhieuNhat } from '../monPos.js';
+import { hangCoGiam, trangThaiTheUuDai } from '../giaHang.js';
 import { dinhDangGia, dinhDangNgay, dinhDangSo, moTaGiam } from '../dinhDang.js';
-import { nd, ndPhan, ndAnh, ndDau, ndHien } from '../noiDung/nd.js';
+import { nd, ndPhan, ndAnh, ndDau, ndHien, ndDs } from '../noiDung/nd.js';
 import Chu from '../components/Chu.jsx';
 import Man, { NutQR } from '../components/Man.jsx';
 import TrangTai from '../components/TrangTai.jsx';
@@ -17,20 +18,22 @@ import TheMoi from '../components/TheMoi.jsx';
 import GvDem from '../components/GvDem.jsx';
 import { bam } from '../components/bam.js';
 import { Med } from '../components/BieuTuong.jsx';
+import MonO, { AnhMon, AnhPos } from '../components/MonO.jsx';
+import { anhMinhHoaGv, bieuTuongMon } from '../menuLoc.js';
+import BangLoaiThe from '../components/BangLoaiThe.jsx';
 import { TheHoiVienChung } from '../components/TheHoiVien.jsx';
-import { mauThe } from '../theHoiVien.js';
+import { dungCoGioVang } from '../components/OGioVang.jsx';
 import { docChuongTrinh, sinhNhatHomNay } from '../chuongTrinh.js';
 import { bayGio } from '../bayGio.js';
 import '../giaoDien/chuong_trinh.css';
-import '../giaoDien/hang.css';
-import '../giaoDien/the_hang.css';
+import '../giaoDien/uu_dai_gon.css';
 import '../giaoDien/vi_tien.css';
 import '../giaoDien/voucher.css';
 import '../giaoDien/doi_qua.css';
 import { laShip } from '../voucherGio.js';
 import { khoSanSale, taiSanSale, ngayHan } from '../maSanSale.js';
 
-// Ưu đãi theo demo (rewards): thẻ hội viên (đầu màn, KH-THE-2), banner Giờ vàng, mã săn sale (KH-SAN-SALE), điểm + ví, ví voucher, ô nhập mã trên hoá đơn, lịch sử điểm. Để trống (VIỆC SAU / chưa có dữ liệu POS):
+// Ưu đãi theo demo (rewards): thẻ hạng thu gọn + 3 ô Điểm · Ví · Voucher (KH-UUDAI-GON; thẻ lớn ở Tài khoản), banner Giờ vàng, Ưu đãi mới (tab: món đang giảm · chương trình + mã săn sale · Giờ vàng), ví voucher, ô nhập mã trên hoá đơn, lịch sử điểm. Để trống (VIỆC SAU / chưa có dữ liệu POS):
 // Khối "Chương trình đặc biệt" (KH-CT-1) KHÔNG có trong demo: dữ liệu mới của POS (lý do a), chỉ hiển thị — áp dụng tại quán.
 //   sưu tập Tứ Quý, nút nâng hạng, huy hiệu hạng (P3b). Kho quà đổi điểm: KH-DOI-1 (nút ở ô Điểm, công tắc `hien.dq`).
 const LOAI_DIEM = { earn: 'ud.loai.earn', redeem: 'ud.loai.redeem' }; // loại → khoá nội dung
@@ -86,11 +89,31 @@ function DanhSachVoucher({ tai, dungVoucher }) {
 }
 
 // Banner Giờ vàng (demo rw-ban): chỉ khi POS có Giờ vàng chưa kết thúc (đang / chưa tới / chờ POS báo) và có món ghép được; chữ lấy từ POS.
-function BannerGioVang({ mo }) {
+// Lớp ảnh minh hoạ (góp ý 12:39 → 14:11 → 14:33 → 14:51, mới thắng): cụm 2–3 ảnh món tròn mép tan mềm, LỚN, tràn từ khoảng giữa khối sang hết mép phải (CSS .gv-mh ở uu_dai_gon.css).
+// Ảnh /admin (`ud.gv.anh`, tối đa 3, theo thứ tự) THẮNG; để trống → tự lấy ẢNH MÓN THẬT nhóm trà / topping / tàu phớ (menuLoc.anhMinhHoaGv — món Giờ vàng trước; món chưa có ảnh
+// bỏ qua; ảnh lỗi tự biến mất — AnhPos). Không ảnh nào → không lớp ảnh. Công tắc `hien.ud.gv.anh`. Lớp không nhận chạm; `data-nd-nen` để bút ✎ ở Chế độ sửa vẫn hiện (CheDoSua.quetBut).
+const SO_ANH_GV = 3;
+const GOC_POS = (import.meta.env || {}).VITE_POS_API;
+function AnhMinhHoaGv({ menu, maGv }) {
+  if (!ndHien('hien.ud.gv.anh')) return null;
+  const tuChon = ndDs('ud.gv.anh').map((x) => x && x.anh).filter(Boolean).slice(0, SO_ANH_GV);
+  const tuLay = tuChon.length ? [] : anhMinhHoaGv(menu, maGv, GOC_POS, SO_ANH_GV);
+  if (!tuChon.length && !tuLay.length) return null;
+  return (
+    <div className="gv-mh" aria-hidden="true" data-nd-nen="" {...ndDau('ud.gv.anh')}>
+      <div className="gv-mh-cum">
+        {tuChon.map((a, i) => <img key={i} className="gv-mh-anh" src={a} alt="" loading="lazy" decoding="async" />)}
+        {tuLay.map((m) => <AnhPos key={m.ma} duong={m.anh} lop="gv-mh-anh" />)}
+      </div>
+    </div>
+  );
+}
+function BannerGioVang({ mo, menu }) {
   const { tt, maGv, coMenu } = dungGia();
   if (!tt || tt.pha === 'sau' || (coMenu && maGv.size === 0)) return null;
   return (
     <div className="rw-ban" {...bam(mo)}>
+      <AnhMinhHoaGv menu={menu} maGv={maGv} />
       <div className="rw-in">
         <div className="rw-k"><span {...ndDau('ud.gv.k')}>{nd('ud.gv.k')}</span> <span {...ndDau('ud.gv.so')}><GvDem kieu="short" /></span></div>
         <div className="rw-h" {...ndDau('ud.gv.so')}>{ndPhan('ud.gv.khung', { batDau: tt.batDau, ketThuc: tt.ketThuc })}<br />{ndPhan('ud.gv.giam', { phanTram: tt.phanTram })}</div>
@@ -190,104 +213,135 @@ function KhoiSanSale({ noiBat, dungMa }) {
   );
 }
 
-// Thẻ hội viên theo tình trạng (bản thiết kế 14.11 "Thẻ ở Ưu đãi theo tình trạng", KH-THE-2 E2; thẻ LỚN dùng chung KH-THE-3): chưa hạng = khuôn thẻ vàng dập của demo (.tier-card); có hạng = thẻ lớn + chip + MỘT nút → Hạng thành viên.
-// chua (chưa hạng / hết hạn) · co · sap (còn ≤ 7 ngày — cùng soNgayCon + NGAY_NHAC_GIA_HAN của Trang chủ, dải đỏ + lời nhắc dưới thẻ) · tang (hạng chỉ cấp, thẻ theo tên hạng). Không thanh tiến độ
-// của bản thiết kế: POS chưa trả ngày bắt đầu gói (lý do a). Tên hạng, %, giá, hạn từ POS; số ngày còn App tự tính theo `bay_gio` POS.
-const POS = ndDau('ud.the.pos'), TU_TINH = ndDau('ud.the.tutinh');
-const ngayThe = (s) => dinhDangNgay(String(s || '').slice(0, 10));
-const NutThe = ({ k, mo, dam }) => <button type="button" className={`ud-nut${dam ? ' dam' : ''}`} onClick={() => mo()} {...ndDau(k)}>{nd(k)}</button>;
-const so = (x) => typeof x === 'number' && Number.isFinite(x);
-
-function TheHang({ hangKhach, moHang, khach }) {
-  const { dsHang } = dungGia();
-  dungKho(khoGioHoatDong); // "bây giờ" theo giờ POS (về sau /toi) — vẽ lại để đếm ngày đúng
-  if (!Array.isArray(dsHang)) return null; // /hang chưa về / lỗi: chưa biết hạng của khách là hạng bán hay quán tặng → chưa vẽ (không chớp sai thẻ)
-  const ds = hangCoGiam(dsHang);
-  const tt = trangThaiTheUuDai(ds, hangKhach, bayGio());
-  if (!tt || !ndHien('hien.ud.the')) return null;
-  const h = tt.hang, mo = () => moHang(h.id);
-  const pt = so(h.phan_tram) ? h.phan_tram : (ds.find((x) => x.id === h.id) || {}).phan_tram;
-  if (tt.kieu === 'chua') {
-    const c = giaCot(h);
-    return (
-      <div className="tier-card the-ud">
-        <div className="ud-hang"><div className="hang-logo"><img className="tqd-logo" src={ndAnh('home.logo')} alt="" {...ndDau('home.logo')} /><div className="brand"><Chu k="home.the.nhan" /><Chu k="home.the.phu" as="small" /></div></div><Chu k="ud.the.chuaCo" className="ud-nhan" /></div>
-        <Chu k="ud.the.moi" as="div" className="ud-nho ud-tren" />
-        <div className="ud-ten" {...POS}>{h.ten}</div>
-        <div className="ud-chip"><span {...ndDau('ud.the.chipGiam')}>{nd('ud.the.chipGiam', { phanTram: h.phan_tram })}</span>{h.phan_tram_nhom_dac_biet > 0 && <span {...ndDau('ud.the.chipDb')}>{nd('ud.the.chipDb', { phanTram: h.phan_tram_nhom_dac_biet })}</span>}</div>
-        <div className="ud-day">
-          {c.gia !== null ? <div className="ud-gia"><Chu k="ud.the.tu" /><b {...POS}>{dinhDangGia(c.gia)}<span {...ndDau(c.so === 1 ? 'ud.the.moiThang' : 'ud.the.moiNThang')}>{nd(c.so === 1 ? 'ud.the.moiThang' : 'ud.the.moiNThang', { so: c.so })}</span></b></div> : <span />}
-          <NutThe k="ud.the.nutMua" mo={mo} dam />
-        </div>
-      </div>
-    );
-  }
-  const tang = tt.kieu === 'tang', sap = tt.kieu === 'sap';
-  const db = h.phan_tram_nhom_dac_biet;
+// ── "Ưu đãi mới" (KH-UUDAI-GON, chủ quán 12.12 kiểu lưới Highlands; góp ý 11:41 + 12:16 + 14:11): lưới thẻ món MonO y như Menu (.grid2; giá, nhãn −% từ POS — App không tự tính; chạm → Trang món),
+// hàng tab kiểu Trang chủ (.hseg) đứng thẳng dưới Giờ vàng, KHÔNG tiêu đề "Ưu đãi mới" (góp ý 12:39; chữ đó chỉ còn là tên đọc màn hình của hàng tab).
+// Góp ý 14:11: LUÔN 2 tab "Ưu đãi nhiều nhất" (mọi món đang giảm — uuDaiNhieuNhat, % của khách lớn trước) · "Giờ vàng":
+//   đang chạy → món Giờ vàng như bản 5 (MonO, bấm được, giá uu_dai của POS) · chưa tới giờ / tới giờ chờ POS báo → món SẼ áp dụng hiện MỜ, không bấm được (MonGvSap) ·
+//   đã qua → câu nhẹ `ud.tab.gv.het` · hôm nay không bật / không món ghép được → câu nhẹ `ud.tab.gv.khong`. Tab không món đang giảm → câu nhẹ `ud.tab.nhieu.trong`.
+// Tắt ở /admin (`hien.ud.tab.<ma>`) → ẩn tab đó; còn một tab → tên tab thành tiêu đề khối (không nút tab đơn độc); không tab nào / menu chưa có → ẩn khối. Công tắc `hien.ud.moi`.
+// Chương trình đặc biệt + mã săn sale là khối riêng dưới lưới (KhoiChuongTrinh / KhoiSanSale — góp ý 12:16).
+const TAB_UU_DAI = [{ ma: 'nhieu', khoa: 'ud.tab.nhieu', bat: 'hien.ud.tab.nhieu' }, { ma: 'gv', khoa: 'ud.tab.gv', bat: 'hien.ud.tab.gv' }]; // khoá viết rõ (bài KHND3c đọc được chỗ dùng)
+// Món Giờ vàng CHƯA tới giờ (góp ý 14:11): khuôn thẻ món (.prod-card) mờ, không bấm được (không mở Trang món, không thêm giỏ — pointer-events tắt, aria-disabled), nhãn "Mở lúc HH:MM"
+// (giờ POS hiện đúng chuỗi — gioPhut). Giá: POS chỉ gửi giá ưu đãi (`uu_dai`) khi Giờ vàng ĐANG chạy (hợp đồng v54) → trước giờ App KHÔNG có số tiền đúng, chỉ hiện "−X% lúc HH:MM"
+// (không tự tính tiền — ## Câu hỏi của phiếu KH-UUDAI-GON).
+function MonGvSap({ mon, tt }) {
   return (
-    <div className="ud-the">
-      <Chu k="ud.the.cua" as="div" className="ud-nho" />
-      <TheHoiVienChung hang={{ id: h.id, ten: h.ten, phan_tram: pt }} khach={khach} het_han={h.het_han} tang={tang} />
-      <div className={`ud-duoi${mauThe(h.ten) === 'kc' ? ' kc-chip' : ''}`}>
-        <div className="ud-hang">
-          <div className="ud-chip">{so(pt) && <span {...ndDau('ud.the.giam')}>{nd('ud.the.giam', { phanTram: pt })}</span>}{db > 0 && <span {...ndDau('ud.the.chipDb')}>{nd('ud.the.chipDb', { phanTram: db })}</span>}</div>
-          {tang ? <DongTang h={h} /> : !sap && (h.het_han ? <span className="ud-con"><span {...ndDau('ud.the.hetHan')}>{nd('ud.the.hetHan', { ngay: ngayThe(h.het_han) })}</span>{tt.soNgay !== null && <> · <span {...TU_TINH}><span {...ndDau('ud.the.con')}>{nd('ud.the.con', { so: tt.soNgay })}</span></span></>}</span> : h.het_han === null && <Chu k="ud.the.khongHan" />)}
-        </div>
-        {sap && <div className="ud-do" {...TU_TINH}><span {...ndDau(tt.soNgay === 0 ? 'ud.the.homNay' : 'ud.the.nhan')}>{tt.soNgay === 0 ? nd('ud.the.homNay') : nd('ud.the.nhan', { so: tt.soNgay })}</span></div>}
-        {sap && <div className="ud-loi" {...ndDau('ud.the.nhac')}>{nd('ud.the.nhac', { ngay: ngayThe(h.het_han).slice(0, 5) })}</div>}
-        <NutThe k={tang ? 'ud.the.nutTang' : sap ? 'ud.the.nutGiaHan' : 'ud.the.nutCo'} mo={mo} dam={sap} />
+    <div className="prod-card ud-gv-sap" role="button" aria-disabled="true">
+      <div className="prod-img" style={{ background: bieuTuongMon(mon).bg }}>
+        <AnhMon mon={mon} s={64} phu />
+        <span className="prod-tag" {...ndDau('ud.gv.moLuc')}>{nd('ud.gv.moLuc', { batDau: tt.batDau })}</span>
+      </div>
+      <div className="prod-body">
+        <div className="prod-name" {...ndDau('menu.mon')}>{mon.ten}</div>
+        <div className="prod-price"><span className="now" {...ndDau('ud.gv.ptLuc')}>{nd('ud.gv.ptLuc', { phanTram: tt.phanTram, batDau: tt.batDau })}</span></div>
       </div>
     </div>
   );
 }
-/** Dòng dưới của thẻ quán tặng: có hạn → "· hết hạn …"; het_han null → "· không thời hạn"; POS không gửi hẳn het_han → không nói gì về hạn (không bịa). */
-function DongTang({ h }) {
-  const k = h.het_han ? 'ud.the.tangHan' : h.het_han === null ? 'ud.the.tang' : 'ud.the.tangChung'; return <span {...ndDau(k)}>{nd(k, { ngay: ngayThe(h.het_han) })}</span>;
+function NoiDungTabGv({ menu, chonMon }) {
+  const { tt, maGv } = dungGia();
+  const coGv = dungCoGioVang(); // hook (đang chạy + có món ghép được; tự hỏi lại /gio-vang khi tới giờ) — gọi mọi lượt vẽ
+  const mon = menu.filter((m) => maGv.has(m.ma));
+  if (coGv) return <div className="grid2 ud-luoi">{mon.map((m) => <MonO key={m.ma} mon={m} chon={chonMon} />)}</div>;
+  if (tt && (tt.pha === 'truoc' || tt.pha === 'cho') && mon.length) return <div className="grid2 ud-luoi ud-luoi-sap">{mon.map((m) => <MonGvSap key={m.ma} mon={m} tt={tt} />)}</div>;
+  return <Chu k={tt && tt.pha === 'sau' ? 'ud.tab.gv.het' : 'ud.tab.gv.khong'} as="div" className="empty-note ud-tab-trong" />;
 }
-/** Khách đã đăng nhập: hạng từ /toi; /toi chưa về → chưa vẽ (không chớp "Chưa có thẻ"). */
-function TheHangToi({ moHang }) {
-  const toi = dungCua(cuaToi);
-  return toi.dl && toi.dl.khach ? <TheHang hangKhach={toi.dl.khach.hang || null} moHang={moHang} khach={toi.dl.khach} /> : null;
-}
-
-// Phần riêng của khách đã đăng nhập: điểm + ví (/toi, /diem), nhập mã, voucher, lịch sử điểm. `maSan` = mã từ link QR hoá đơn (điền sẵn).
-function UuDaiToi({ maSan, khiNhanXong, moVi, moNap, moDoiQua, dungVoucher }) {
-  const tai = dungCua(cuaDiem);
-  const toi = dungCua(cuaToi);
-  const [tatCa, datTatCa] = useState(false);
-  const khach = toi.dl && toi.dl.khach;
-  const coNap = goiNapDs(dungCua(cuaGoiNap).dl).length > 0 && ndHien('hien.vt.nap');
-  const coDoi = ndHien('hien.dq'); // KH-DOI-1 (câu 1a): tắt → ô Điểm y như cũ (không nút, không bấm được)
+function KhoiUuDaiMoi({ menu, chonMon }) {
+  const { hangToi } = dungGia();
+  dungHoiKhiToiGio(); // tab Giờ vàng chưa mở vẫn phải biết lúc POS báo "đang chạy" (ô / món đổi ngay, không chờ nhịp phút)
+  const [chon, datChon] = useState('');
+  const tab = TAB_UU_DAI.filter((x) => ndHien(x.bat));
+  const dang = (tab.find((x) => x.ma === chon) || tab[0] || {}).ma;
+  if (!ndHien('hien.ud.moi') || !tab.length || !menu.length) return null;
+  const mon = dang === 'nhieu' ? uuDaiNhieuNhat(menu, menu.length, hangToi).map((x) => x.mon) : [];
   return (
-    <>
-      <TrangTai tai={tai}>
-        {(dl) => (
-          <div className="wallet-row">
-            {coDoi ? (
-              <div className="wallet-box vt-o dq-o" onClick={moDoiQua}>
-                <div className="n" {...ndDau('ud.khach')}>{dinhDangSo(dl.points)}</div><Chu k="ud.diem" as="div" className="l" />
-                <button type="button" className="dq-nut" onClick={(e) => { e.stopPropagation(); moDoiQua(); }} {...ndDau('dq.ud.nut')}>{nd('dq.ud.nut')}</button>
-              </div>
-            ) : <div className="wallet-box vt-o"><div className="n" {...ndDau('ud.khach')}>{dinhDangSo(dl.points)}</div><Chu k="ud.diem" as="div" className="l" /></div>}
-            {/* KH-NAP-1 (N1 a): số dư + nhãn là MỘT nút → màn Ví; nút nhỏ "+ Nạp tiền" (nút anh em, không lồng) chỉ khi quán có ≥ 1 gói (N4 a) → Ví + bảng chọn gói. */}
-            {khach && dinhDangGia(khach.so_du_vi) && (
-              <div className="wallet-box vt-o vt-vi-mo" onClick={moVi}>
-                <button type="button" className="vt-vi-nut" onClick={(e) => { e.stopPropagation(); moVi(); }}><div className="n" {...ndDau('ud.khach')}>{dinhDangGia(khach.so_du_vi)}</div><Chu k="ud.vi" as="div" className="l" /></button>
-                {coNap && <button type="button" className="vt-nap" onClick={(e) => { e.stopPropagation(); moNap(); }} {...ndDau('vt.ud.nap')}>{nd('vt.ud.nap')}</button>}
-              </div>
-            )}
-          </div>
-        )}
-      </TrangTai>
+    <div className="ud-moi">
+      {tab.length > 1 ? (
+        <div className="hseg" role="tablist" aria-label={nd('ud.moi.tieuDe')}>
+          {tab.map((x) => <button type="button" role="tab" key={x.ma} aria-selected={dang === x.ma} className={dang === x.ma ? 'on' : ''} onClick={() => datChon(x.ma)} {...ndDau(x.khoa)}>{nd(x.khoa)}</button>)}
+        </div>
+      ) : <div className="sec-head"><Chu k={tab[0].khoa} as="h2" /></div>}
+      {dang === 'gv' ? <NoiDungTabGv menu={menu} chonMon={chonMon} />
+        : mon.length ? <div className="grid2 ud-luoi">{mon.map((m) => <MonO key={m.ma} mon={m} chon={chonMon} />)}</div>
+          : <Chu k="ud.tab.nhieu.trong" as="div" className="empty-note ud-tab-trong" />}
+    </div>
+  );
+}
 
+// ── Khu trên cùng (KH-UUDAI-GON; góp ý 11:21 + 11:41 + 12:16): MỘT dòng — trái là THẺ HỘI VIÊN THẬT (thẻ dùng chung TheHoiVienChung: ảnh thẻ POS + khung −%, không ảnh → thẻ App tự vẽ
+// có logo, tên hạng, −%) + nút mã thành viên đè góc dưới phải; chạm thẻ → Tài khoản. Phải là 3 THANH DẸT xếp chồng, tổng cao bằng thẻ (nền chuyển màu của demo): Điểm tích lũy
+// (chạm → Đổi quà khi bật `hien.dq`, tắt → cuộn tới Lịch sử điểm) · Voucher trong ví (chạm → cuộn tới danh sách voucher) · Số dư ví (chạm → Ví; nút "+" gọn trong thanh khi quán có gói nạp). Chưa hạng / hạng hết hạn
+// → thẻ "Thẻ hội viên" mời xem hạng (cùng hàm kiểm hạn thẻ lớn). Số chưa về → ẩn thanh đó (không số bịa). Công tắc `hien.ud.dai`.
+// Một thanh dẹt của khu trên cùng: biểu tượng · số · nhãn trên MỘT hàng; CẢ THANH là vùng chạm (góp ý 12:39), có "›" nhỏ khi bấm được (không có nút phụ).
+// Phần chữ là một <button>; nút phụ (`children`, vd "+" nạp) là ANH EM, không lồng nút (bài KHNAP1).
+function Thanh({ lop, ico, so, k, mo, nhan, children }) {
+  const than = <><Med ten={ico} s={16} lop="ud-thanh-ico" /><span className="ud-thanh-chu"><b className="n" {...ndDau('ud.khach')}>{so}</b><Chu k={k} className="l" /></span></>;
+  return (
+    <div className={`ud-thanh ${lop}`} onClick={mo || undefined}>
+      {mo ? <button type="button" className="ud-thanh-nut" aria-label={nhan} onClick={(e) => { e.stopPropagation(); mo(); }}>{than}</button> : <span className="ud-thanh-nut">{than}</span>}
+      {children || (mo && <span className="ud-thanh-chev" aria-hidden="true">›</span>)}
+    </div>
+  );
+}
+const coSo = (x) => typeof x === 'number' && Number.isFinite(x);
+function DaiHang({ moTaiKhoan, moQR, moKho, moLichSu, moVi, moNap, moDoiQua }) {
+  const toi = dungCua(cuaToi);
+  const { dsHang } = dungGia();
+  const diem = dungCua(cuaDiem);
+  const voucher = dungCua(cuaVoucher);
+  const coNap = goiNapDs(dungCua(cuaGoiNap).dl).length > 0 && ndHien('hien.vt.nap');
+  dungKho(khoGioHoatDong); // "bây giờ" theo giờ POS — hạng quá hạn đổi đúng lúc
+  if (!ndHien('hien.ud.dai')) return null;
+  const khach = toi.dl && toi.dl.khach;
+  const hangKhach = khach ? khach.hang : null;
+  const tt = hangKhach ? trangThaiTheUuDai(hangCoGiam(dsHang), hangKhach, bayGio()) : null; // CÙNG hàm kiểm hạn của thẻ lớn: quá hạn → kieu 'chua' → như chưa có hạng
+  const hang = tt && tt.kieu !== 'chua' ? hangKhach : null;
+  const pt = hang && (coSo(hang.phan_tram) ? hang.phan_tram : (hangCoGiam(dsHang).find((x) => x.id === hang.id) || {}).phan_tram); // như thẻ lớn: /toi thiếu % → % của hạng trong /hang (số POS)
+  const soVc = voucher.dl ? voucher.dl.ma_khach_moi.length + voucher.dl.data.length : null; // `/voucher` không `?all` chỉ trả mã còn dùng (như Tài khoản)
+  const coDoi = ndHien('hien.dq'); // KH-DOI-1: bật → thanh Điểm mở Đổi quà; tắt → cuộn tới Lịch sử điểm (góp ý 12:39 — thay câu 1a "không bấm được")
+  const vi = khach ? dinhDangGia(khach.so_du_vi) : '';
+  return (
+    <div className="ud-dai">
+      <div className="ud-the-boc">{/* nút QR là ANH EM của thẻ bấm được (đặt đè góc), không lồng nút trong phần tử role=button */}
+        <div className="ud-the-nho" {...bam(moTaiKhoan)}>
+          {hang ? <TheHoiVienChung hang={{ id: hang.id, ten: hang.ten, phan_tram: pt }} />
+            : <div className="points-card pc-mini ud-the-chua"><img className="tqd-logo" src={ndAnh('home.logo')} alt="" {...ndDau('home.logo')} /><Chu k="home.the.nhan" as="b" className="brand" /><Chu k="home.the.phu" as="small" /></div>}
+        </div>
+        <div className="ud-qr"><NutQR moQR={moQR} /></div>
+      </div>
+      {(diem.dl || vi || soVc !== null) && (
+        <div className="ud-thanh-cot">
+          {diem.dl && <Thanh lop="o-diem" ico="gift" so={dinhDangSo(diem.dl.points)} k="ud.diem" mo={coDoi ? moDoiQua : moLichSu} nhan={coDoi ? `${dinhDangSo(diem.dl.points)} ${nd('ud.diem')} · ${nd('dq.ud.nut')}` : undefined} />}
+          {soVc !== null && <Thanh lop="o-vc" ico="ticket" so={soVc} k="ud.dai.kho" mo={moKho} />}
+          {/* KH-NAP-1: thanh ví → màn Ví; nút "+" (anh em trong thanh, chặn lan) GỌN TRONG mép phải thanh (góp ý 12:39) chỉ khi quán có ≥ 1 gói → Ví + bảng chọn gói. */}
+          {/* góp ý 14:11: dấu "+" vẽ bằng CSS hai vạch căn giữa tuyệt đối (.ud-nap::before / ::after) — không dựa ký tự "+" của phông (lệch theo phông); chữ đọc là `vt.ud.nap` */}
+          {vi && <Thanh lop="o-vi" ico="card" so={vi} k="ud.vi" mo={moVi}>{coNap && <button type="button" className="ud-nap" aria-label={nd('vt.ud.nap')} onClick={(e) => { e.stopPropagation(); moNap(); }} {...ndDau('vt.ud.nap')} />}</Thanh>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Phần riêng của khách đã đăng nhập (dưới lưới Ưu đãi mới): nhập mã (cột trái màn rộng, cùng chương trình / mã săn sale) · ví voucher + lịch sử điểm (cột phải).
+// Điểm / Ví ở khu trên cùng (DaiHang). `maSan` = mã từ link QR hoá đơn (điền sẵn).
+function UuDaiNhapMa({ maSan, khiNhanXong }) {
+  return (
+    <div className="ud-nhap-ma">
       <div className="sec-head"><Chu k="ud.nhapMa" as="h2" /></div>
       <NhanMa maSan={maSan} khiThu={khiNhanXong} khiXong={() => lamMoi([cuaDiem, cuaVoucher, cuaToi])} />
-
-      <div className="sec-head"><Chu k="ud.viVoucher" as="h2" /></div>
+    </div>
+  );
+}
+function UuDaiVoucherDiem({ dungVoucher }) {
+  const tai = dungCua(cuaDiem);
+  const [tatCa, datTatCa] = useState(false);
+  return (
+    <>
+      <div className="sec-head" id={VE_VOUCHER}><Chu k="ud.viVoucher" as="h2" /></div>
       {tatCa ? <VoucherTatCa dungVoucher={dungVoucher} /> : <VoucherConDung dungVoucher={dungVoucher} />}
       <div className="more-l"><span role="button" tabIndex={0} onClick={() => datTatCa(!tatCa)} onKeyDown={(e) => { if (e.key === 'Enter') datTatCa(!tatCa); }} {...ndDau(tatCa ? 'ud.chiConDung' : 'ud.xemTatCa')}>{nd(tatCa ? 'ud.chiConDung' : 'ud.xemTatCa')}</span></div>
 
-      <div className="sec-head"><Chu k="ud.lichSu" as="h2" /></div>
+      <div className="sec-head" id={VE_LICH_SU}><Chu k="ud.lichSu" as="h2" /></div>
       {tai.dl && !tai.dl.tuMay && (tai.dl.history.length === 0
         ? <Chu k="ud.lichSu.chua" as="div" className="empty-note" />
         : tai.dl.history.map((h) => (
@@ -301,18 +355,34 @@ function UuDaiToi({ maSan, khiNhanXong, moVi, moNap, moDoiQua, dungVoucher }) {
   );
 }
 
-// Ưu đãi mở cho khách vãng lai (chủ quán chốt 30.10): xem Giờ vàng + các hạng; điểm, ví, voucher, nhập mã chỉ khi đã đăng nhập.
-export default function UuDai({ dangNhap, maSan, khiNhanXong, moQR, moGioVang, moDangNhap, moHoSo, moHang, moVi, moNap, moDoiQua, dungVoucher, maNoiBat, dungMaSanSale }) {
+// Ưu đãi mở cho khách vãng lai (chủ quán chốt 30.10): xem Giờ vàng, Ưu đãi mới; điểm, ví, voucher, nhập mã chỉ khi đã đăng nhập.
+// KH-UUDAI-GON (chủ quán 12.12 kiểu Highlands; góp ý 11:21 → 12:39): thứ tự điện thoại = khu trên cùng (thẻ hội viên + 3 thanh) → Giờ vàng → hàng tab + lưới món → chương trình,
+// mã săn sale, nhập mã → ví voucher, lịch sử điểm; vãng lai: thẻ mời đăng nhập trên, bảng các loại thẻ cuối. Thẻ hạng lớn ở Tài khoản.
+// Màn rộng (man_rong.css, góp ý 12:39): .ud-tren = [khu trên cùng | Giờ vàng] một hàng cùng cao; .ud-hai-cot = hai cột cân (cột trái: chương trình, mã, nhập mã; cột phải: voucher,
+// lịch sử / bảng thẻ) — trên điện thoại hai lớp bọc này chỉ là khối thường, thứ tự giữ nguyên.
+// Đã đăng nhập: nút mã thành viên nằm trên thẻ (thanh trên bỏ nút QR — không hai nút giống nhau trên một màn); tắt `hien.ud.dai` → nút về thanh trên.
+const VE_VOUCHER = 'ud-vi-voucher', VE_LICH_SU = 'ud-lich-su';
+const cuonToi = (id) => () => { const d = document.getElementById(id); if (d) d.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
+export default function UuDai({ dangNhap, menu, chonMon, moTaiKhoan, moHang, maSan, khiNhanXong, moQR, moGioVang, moDangNhap, moHoSo, moVi, moNap, moDoiQua, dungVoucher, maNoiBat, dungMaSanSale }) {
+  const daiTrongDai = dangNhap && ndHien('hien.ud.dai');
   return (
     <Man id="rewards">
-      <div className="topbar"><div><Chu k={dangNhap ? 'ud.tieuDeToi' : 'ud.tieuDe'} as="h1" /></div><NutQR moQR={moQR} /></div>
-      {dangNhap ? <TheHangToi moHang={moHang} /> : <TheHang hangKhach={null} moHang={moHang} />}
-      <BannerGioVang mo={moGioVang} />
-      <KhoiChuongTrinh dangNhap={dangNhap} moHoSo={moHoSo} />
-      {ndHien('hien.uudai.sanSale') && <KhoiSanSale noiBat={maNoiBat} dungMa={dungMaSanSale} />}
-      {dangNhap
-        ? <UuDaiToi maSan={maSan} khiNhanXong={khiNhanXong} moVi={moVi} moNap={moNap} moDoiQua={moDoiQua} dungVoucher={dungVoucher} />
-        : <><div className="top-row mot"><TheMoi chu={{ tieuDe: nd('ud.moi.t'), phu: nd('ud.moi.p'), nut: nd('ud.moi.nut') }} khoa={{ tieuDe: 'ud.moi.t', phu: 'ud.moi.p', nut: 'ud.moi.nut', anh: 'ud.moi.anh' }} anh={ndAnh('ud.moi.anh')} moDangNhap={moDangNhap} /></div></>}
+      <div className="topbar"><div><Chu k={dangNhap ? 'ud.tieuDeToi' : 'ud.tieuDe'} as="h1" /></div>{!daiTrongDai && <NutQR moQR={moQR} />}</div>
+      <div className="ud-tren">
+        {dangNhap
+          ? <DaiHang moTaiKhoan={moTaiKhoan} moQR={moQR} moKho={cuonToi(VE_VOUCHER)} moLichSu={cuonToi(VE_LICH_SU)} moVi={moVi} moNap={moNap} moDoiQua={moDoiQua} />
+          : <div className="top-row mot"><TheMoi chu={{ tieuDe: nd('ud.moi.t'), phu: nd('ud.moi.p'), nut: nd('ud.moi.nut') }} khoa={{ tieuDe: 'ud.moi.t', phu: 'ud.moi.p', nut: 'ud.moi.nut', anh: 'ud.moi.anh' }} anh={ndAnh('ud.moi.anh')} moDangNhap={moDangNhap} /></div>}
+        <BannerGioVang mo={moGioVang} menu={menu} />
+      </div>
+      <KhoiUuDaiMoi menu={menu} chonMon={chonMon} />
+      <div className="ud-hai-cot">
+        <div className="ud-cot">
+          <KhoiChuongTrinh dangNhap={dangNhap} moHoSo={moHoSo} />
+          {ndHien('hien.uudai.sanSale') && <KhoiSanSale noiBat={maNoiBat} dungMa={dungMaSanSale} />}
+          {dangNhap && <UuDaiNhapMa maSan={maSan} khiNhanXong={khiNhanXong} />}
+        </div>
+        <div className="ud-cot">{dangNhap ? <UuDaiVoucherDiem dungVoucher={dungVoucher} /> : <BangLoaiThe moHang={moHang} />}</div>
+      </div>
     </Man>
   );
 }

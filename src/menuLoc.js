@@ -125,6 +125,19 @@ export function duongAnhMon(mon, goc) {
   return `${typeof goc === 'string' ? goc.trim().replace(/\/+$/, '') : ''}${a}`;
 }
 
+/** Nhóm món được làm ảnh minh hoạ khối Giờ vàng (chủ quán 12.12 14:51): CHỈ trà, topping, tàu phớ — mã nhóm POS `tea` / `topping`, hoặc tên nhóm chứa "tàu hũ" / "tàu phớ"
+ *  (so không dấu, không phân biệt hoa thường). Bánh mỳ, canh hầm, nước ép, cà phê, ăn vặt… không lấy. MỘT chỗ đổi luật. */
+export const NHOM_MINH_HOA_GV = { ma: ['tea', 'topping'], ten: ['tau hu', 'tau pho'] };
+export const laMonMinhHoaGv = (m) => NHOM_MINH_HOA_GV.ma.includes(maNhom(m).toLowerCase())
+  || NHOM_MINH_HOA_GV.ten.some((t) => boDau(m && m.nhom_ten).includes(t));
+
+/** Ảnh tự lấy cho khối Giờ vàng: món nhóm trà / topping / tàu phớ CÓ ẢNH THẬT (`anh` v21), món Giờ vàng (`maGv`) trước, giữ thứ tự menu; tối đa `so` ảnh. */
+export function anhMinhHoaGv(menu, maGv, goc, so) {
+  const ds = (Array.isArray(menu) ? menu : []).filter((m) => laMonMinhHoaGv(m) && duongAnhMon(m, goc));
+  const gv = maGv instanceof Set ? maGv : new Set();
+  return [...ds.filter((m) => gv.has(m.ma)), ...ds.filter((m) => !gv.has(m.ma))].slice(0, so).map((m) => ({ ma: m.ma, anh: duongAnhMon(m, goc) }));
+}
+
 /** Ảnh của bản ghi POS có `truong` = `gt` trong `ds` (gói nạp theo `ma`, quà theo `id` — các hàm đọc /goi-nap, /qua bỏ `anh`); không có → "". */
 export function anhTheoMa(ds, truong, gt, goc = GOC_POS) {
   return duongAnhMon(Array.isArray(ds) ? ds.find((x) => x && x[truong] === gt) : null, goc);

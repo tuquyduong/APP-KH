@@ -35,8 +35,9 @@ export const TAI_KHOAN = [
 
   // ── Tài khoản ──
   cT('tk.tieuDe', 'Tài khoản: tên màn', 'Tài khoản'),
+  cT('tk.uuDai', 'Tài khoản: dòng tới điểm, ví, voucher (mở tab Ưu đãi — KH-UUDAI-GON góp ý 11:21)', 'Điểm, ví và voucher'),
+  cT('tk.uuDai.phu', 'Tài khoản: dòng điểm, ví, voucher — chữ phụ khi chưa có số', 'Xem và nạp ví ở tab Ưu đãi'),
   cT('tk.sua', 'Tài khoản: chữ cạnh thẻ tên (mở Thông tin cá nhân)', 'Sửa ›'),
-  cT('tk.hang', 'Tài khoản: hạng cạnh số điện thoại', 'Hạng {hang}', { bien: ['hang'] }),
   cT('tk.vi', 'Tài khoản: nhãn ô Ví', 'Ví'),
   cT('tk.diem', 'Tài khoản: nhãn ô Điểm', 'Điểm'),
   cT('tk.voucher', 'Tài khoản: nhãn ô Voucher', 'Voucher'),
@@ -86,6 +87,38 @@ export const TAI_KHOAN = [
   cU('ud.gv.giam', 'Ưu đãi: banner Giờ vàng, mức giảm', 'giảm {phanTram}%', { bien: ['phanTram'] }),
   cU('ud.gv.nut', 'Ưu đãi: banner Giờ vàng, nút', 'Xem món Giờ vàng →'),
   kU('ud.gv.so', 'Giờ vàng: khung giờ, % giảm, đồng hồ đếm ngược', 'pos', 'POS › Giờ vàng'),
+  // KH-UUDAI-GON (chủ quán 12.12 kiểu Highlands; góp ý 11:21 / 11:41 / 12:16): đầu Ưu đãi một dòng thẻ hội viên + 3 thanh; lưới "Ưu đãi mới" (tab món đang giảm · Giờ vàng)
+  { khoa: 'hien.ud.dai', man: 'Ưu đãi', ten: 'Hiện khối: đầu Ưu đãi — thẻ hội viên + 3 thanh Điểm · Voucher · Số dư ví', loai: 'battat', macDinh: true },
+  cU('ud.dai.kho', 'Ưu đãi: khu trên cùng, nhãn ô voucher (chạm → cuộn tới danh sách voucher)', 'Voucher trong ví'),
+  { khoa: 'hien.ud.moi', man: 'Ưu đãi', ten: 'Hiện khối: lưới Ưu đãi mới (tab Ưu đãi nhiều nhất · Giờ vàng)', loai: 'battat', macDinh: true },
+  cU('ud.moi.tieuDe', 'Ưu đãi: tên đọc màn hình của hàng tab món ưu đãi (không hiện chữ — góp ý 12:39 bỏ tiêu đề)', 'Ưu đãi mới'),
+  // góp ý 12:39: ảnh món minh hoạ mờ ở nửa phải khối Giờ vàng
+  { khoa: 'hien.ud.gv.anh', man: 'Ưu đãi', ten: 'Khối Giờ vàng · Hiện lớp ảnh minh hoạ (ảnh món mờ bên phải)', loai: 'battat', macDinh: true },
+  { khoa: 'ud.gv.anh', man: 'Ưu đãi', ten: 'Khối Giờ vàng · ảnh minh hoạ 1/2/3 (theo thứ tự, tối đa 3; để trống = tự lấy món trà, topping, tàu phớ)', loai: 'danhsach', truong: { anh: 'anh' }, macDinh: [] },
+  // góp ý 11:41 + 12:16: hàng tab trong "Ưu đãi mới" (như Trang chủ); tab không có gì tự ẩn, chỉ còn một tab → tên tab thành tiêu đề khối
+  { khoa: 'hien.ud.tab.nhieu', man: 'Ưu đãi', ten: 'Hiện tab: Ưu đãi nhiều nhất (món đang giảm, % lớn trước)', loai: 'battat', macDinh: true },
+  { khoa: 'hien.ud.tab.gv', man: 'Ưu đãi', ten: 'Hiện tab: Giờ vàng (luôn có — chưa tới giờ: món mờ + "Mở lúc"; hết giờ: câu nhẹ)', loai: 'battat', macDinh: true },
+  cU('ud.tab.nhieu', 'Ưu đãi mới: tên tab món đang giảm', 'Ưu đãi nhiều nhất'),
+  cU('ud.tab.gv', 'Ưu đãi mới: tên tab món Giờ vàng', 'Giờ vàng'),
+  // góp ý 14:11: LUÔN 2 tab; tab trống → câu nhẹ; Giờ vàng chưa tới giờ → món sẽ áp dụng hiện mờ, không bấm được
+  cU('ud.tab.nhieu.trong', 'Ưu đãi mới: tab Ưu đãi nhiều nhất khi chưa có món nào đang giảm', 'Hiện chưa có món đang giảm giá'),
+  cU('ud.tab.gv.het', 'Ưu đãi mới: tab Giờ vàng khi Giờ vàng hôm nay đã qua', 'Hôm nay Giờ vàng đã kết thúc'),
+  cU('ud.tab.gv.khong', 'Ưu đãi mới: tab Giờ vàng khi hôm nay quán không bật Giờ vàng', 'Hôm nay chưa có Giờ vàng'),
+  cU('ud.gv.moLuc', 'Ưu đãi mới: nhãn trên món Giờ vàng chưa tới giờ (món mờ, chưa bấm được)', 'Mở lúc {batDau}', { bien: ['batDau'] }),
+  cU('ud.gv.ptLuc', 'Ưu đãi mới: mức giảm Giờ vàng sẽ áp cho món chưa tới giờ (POS chưa gửi giá Giờ vàng trước giờ — chỉ %, không số tiền)', '−{phanTram}% lúc {batDau}', { bien: ['phanTram', 'batDau'] }),
+  // góp ý 11:41: khách chưa đăng nhập — bảng các loại thẻ (thay thẻ "Trở thành hội viên"); số lấy từ POS › Hạng thành viên
+  { khoa: 'hien.ud.bang', man: 'Ưu đãi', ten: 'Hiện khối: bảng các loại thẻ (khách chưa đăng nhập, dưới lưới Ưu đãi mới)', loai: 'battat', macDinh: true },
+  cU('ud.bang.tieuDe', 'Bảng các loại thẻ: tiêu đề', 'Các loại thẻ hội viên'),
+  cU('ud.bang.the', 'Bảng các loại thẻ: tên cột loại thẻ', 'Loại thẻ'),
+  cU('ud.bang.giam', 'Bảng các loại thẻ: tên cột giảm mọi đơn', 'Giảm mọi đơn'),
+  cU('ud.bang.db', 'Bảng các loại thẻ: tên cột món đặc biệt', 'Món đặc biệt'),
+  cU('ud.bang.gia', 'Bảng các loại thẻ: tên cột giá thẻ', 'Giá thẻ'),
+  cU('ud.bang.khongThe', 'Bảng các loại thẻ: hàng không có thẻ', 'Không thẻ'),
+  cU('ud.bang.dq', 'Bảng các loại thẻ: nút mở đặc quyền của hạng (chỉ hạng có quyền lợi ở POS)', 'Đặc quyền ›'),
+  cU('ud.bang.dqGap', 'Bảng các loại thẻ: nút gập đặc quyền', 'Thu gọn ‹'),
+  // góp ý 12:16: thẻ hạng lớn ở Tài khoản — nút xem đặc quyền (quyền lợi chủ quán nhập ở POS › Hạng thành viên)
+  cU('ud.the.dq', 'Thẻ hội viên lớn (Tài khoản): nút mở đặc quyền của hạng', 'Xem đặc quyền ›'),
+  cU('ud.the.dqGap', 'Thẻ hội viên lớn (Tài khoản): nút gập đặc quyền', 'Thu gọn đặc quyền ‹'),
   cU('ud.ct.tieuDe', 'Ưu đãi: tiêu đề khối Chương trình đặc biệt', 'Chương trình đặc biệt'),
   cU('ud.ct.apDung', 'Ưu đãi: nút nhỏ trên thẻ chương trình', 'Áp dụng tại quán'),
   dU('ud.ct.chuc', 'Ưu đãi: lời chúc sinh nhật (đúng ngày sinh)', 'Chúc mừng sinh nhật! Mời bạn đến quán, đưa căn cước để nhận ưu đãi hôm nay.'),
@@ -114,7 +147,7 @@ export const TAI_KHOAN = [
   cU('ud.the.tangHan', 'Thẻ hội viên (quán tặng, có hạn): dòng dưới', 'Dành tặng khách thân thiết · hết hạn {ngay}', { bien: ['ngay'] }),
   cU('ud.the.tangChung', 'Thẻ hội viên (quán tặng, POS không gửi hạn): dòng dưới', 'Dành tặng khách thân thiết'),
   cU('ud.the.nutTang', 'Thẻ hội viên (quán tặng): nút', 'Quyền lợi ›'),
-  { khoa: 'hien.ud.the', man: 'Ưu đãi', ten: 'Hiện khối: thẻ hội viên', loai: 'battat', macDinh: true },
+  { khoa: 'hien.ud.the', man: 'Ưu đãi', ten: 'Hiện khối: thẻ hội viên lớn + nhắc gia hạn (đầu Tài khoản — KH-UUDAI-GON)', loai: 'battat', macDinh: true },
   kU('ud.the.pos', 'Tên hạng, % giảm, giá gói, hạn thẻ của khách', 'pos', 'POS › Cài đặt › Hạng thành viên'),
   kU('ud.the.tutinh', 'Số ngày còn của thẻ (theo giờ POS)', 'tutinh', 'App tự tính từ hạn thẻ của POS'),
   { khoa: 'ud.moi.anh', man: 'Ưu đãi', ten: 'Ưu đãi: thẻ mời đăng nhập, logo nhỏ', loai: 'anh', macDinh: '/anh/logo-nho.webp', tiLe: '1:1' },

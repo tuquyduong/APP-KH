@@ -6,7 +6,9 @@
 .tk-gon-d:last-child{ border-bottom:0; }
 .tk-gon-t{ min-width:0; overflow-wrap:anywhere; }
 .tk-gon-chev{ flex:none; font-size:18px; line-height:1; color:var(--muted); }
-/* Tài khoản rút gọn của khách vãng lai (chủ quán 12.12 09:20): màn rộng — thẻ mời đứng cột trái như thẻ tên của khách đã đăng nhập (man_rong.css .acc-card). */
-@media (min-width:1024px){
-  #account > .trong-man > .tk-moi{ grid-column:1; grid-row:2 / span 30; margin-bottom:0; }
-}
+/* Tài khoản rút gọn của khách vãng lai (chủ quán 12.12 09:20): màn rộng — một cột theo thứ tự điện thoại như Tài khoản của khách (KH-UUDAI-GON góp ý 11:21, man_rong.css). */
+/* Thẻ tên GỌN một hàng (KH-UUDAI-GON góp ý 11:21): khuôn .acc-card của demo, avatar nhỏ lại, không 3 ô nhanh. */
+.acc-card.tk-ten{ padding:12px 14px; border-radius:16px; }
+.tk-ten .avatar{ width:42px; height:42px; font-size:17px; flex:none; }
+.tk-ten .acc-n{ min-width:0; }
+.tk-ten .acc-n b{ font-size:16px; overflow-wrap:anywhere; }

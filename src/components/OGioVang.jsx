@@ -1,10 +1,19 @@
-import { dungGia } from '../heThong.js';
+import { dungGia, dungHoiKhiToiGio } from '../heThong.js';
 import GvDem from './GvDem.jsx';
 import { bam } from './bam.js';
 import { nd, ndDau } from '../noiDung/nd.js';
 import Chu from './Chu.jsx';
 
-/** Ô "Giờ vàng" ở Trang chủ (demo hb-t-flash, hbFlash): −X%, số món, đếm ngược. LUÔN có mặt (hai ô một hàng như demo): POS tắt Giờ vàng / không món ghép được / chưa tải được → ô MỜ "Hiện chưa có", không bấm. Không chữ về suất. */
+/** KH-UUDAI-GON PA-A (12.12): Trang chủ chỉ vẽ ô khi Giờ vàng ĐANG chạy và có món ghép được (POS tắt / chưa tới / đã qua / chưa tải → không ô; ô Trắc nghiệm chiếm cả hàng).
+ *  Ô ẩn ở pha 'truoc' / 'cho' nên Trang chủ tự hỏi lại /gio-vang khi tới giờ (dungHoiKhiToiGio — cùng chỗ với GvDem) để ô hiện ngay khi POS báo "đang chạy". */
+export function dungCoGioVang() {
+  const { tt, maGv, coMenu } = dungGia();
+  dungHoiKhiToiGio();
+  return !!tt && tt.pha === 'dang' && !(coMenu && maGv.size === 0);
+}
+
+/** Ô "Giờ vàng" ở Trang chủ (demo hb-t-flash, hbFlash): −X%, số món, đếm ngược. Không chữ về suất. Từ KH-UUDAI-GON PA-A Trang chủ chỉ vẽ ô khi đang chạy (dungCoGioVang);
+ *  nhánh ô MỜ "Hiện chưa có" (POS tắt / không món ghép được / chưa tải) tạm giữ tới khi chủ quán duyệt PA-A — duyệt thì dọn (## Phát hiện của phiếu KH-UUDAI-GON). */
 export default function OGioVang({ mo }) {
   const { tt, maGv, coMenu, soMon } = dungGia();
   if (!tt || (coMenu && maGv.size === 0)) {

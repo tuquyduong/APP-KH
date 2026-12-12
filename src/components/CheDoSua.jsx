@@ -22,7 +22,7 @@ const mucHien = (m) => (posThayMuc(m.khoa) ? { ...m, khoaBoi: 'pos', chiDuong: (
 const loiKhoa = (m) => (!m ? '' : m.khoaBoi === 'pos' ? qt('khoaPos', { chiDuong: m.chiDuong }) : m.khoaBoi === 'tutinh' ? qt('khoaTuTinh') : qt('khoaKhach'));
 const giaTriNhap = (bang) => Object.fromEntries(Object.values(bang).map((x) => [x.khoa, x.gia_tri]));
 
-/** Vị trí mọi phần tử [data-nd] đang THẤY trong khung .phone (bị che / ẩn / ngoài màn → bỏ). */
+/** Vị trí mọi phần tử [data-nd] đang THẤY trong khung .phone (bị che / ẩn / ngoài màn → bỏ; lớp nền `data-nd-nen` xét theo khối chứa). */
 function quetBut(phone) {
   const p = phone.getBoundingClientRect(), ra = [];
   phone.querySelectorAll('[data-nd]').forEach((el) => {
@@ -32,7 +32,8 @@ function quetBut(phone) {
     const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     if (cx < p.left || cx > p.right || cy < p.top || cy > p.bottom) return;
     const h = document.elementFromPoint(cx, cy);
-    if (!h || !(el === h || el.contains(h) || h.closest('.cms-lop'))) return;
+    const vung = el.hasAttribute('data-nd-nen') ? el.parentElement : el; // lớp nền không nhận chạm (ảnh minh hoạ Giờ vàng): thấy được khi khối chứa nó không bị che
+    if (!h || !(vung === h || vung.contains(h) || h.closest('.cms-lop'))) return;
     ra.push({ khoa: el.dataset.nd, khoaBoi: el.dataset.ndKhoa || '', x: Math.round(Math.min(r.right - p.left - 12, p.width - 24)), y: Math.round(Math.max(r.top - p.top - 10, 0)), nho: r.height < 40 });
   });
   return ra;
