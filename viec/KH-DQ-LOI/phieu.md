@@ -44,9 +44,12 @@ Lối vào hiện khi POS có ≥ 1 quà đang bật (GET /qua `data[]` không r
 - cong_cu/thu_KHDOI1.js
 - cong_cu/thu_KHDOI2.js
 - cong_cu/thu_KHUUDAIGON.js
+- cong_cu/thu_KHUI3d.js
 
 ## Bài thử cũ sửa
 - cong_cu/thu_KHUUDAIGON.js — chỉ ca Chromium: 390 không cần bản /admin bật `hien.dq` (mặc định bật từ việc này) và nhãn thanh Điểm khi có lối Đổi quà là "điểm"; 360 đặt bản /admin TẮT `hien.dq` để vẫn canh "thanh Điểm cuộn tới Lịch sử điểm".
+
+- cong_cu/thu_KHUI3d.js — chỉ ca Chromium B4: danh sách cửa Ưu đãi (đã đăng nhập) gọi thêm `/qua` (≤ 1 lần) — lối Đổi quà hỏi POS có quà đang bật không.
 
 ## Bài cũ đổi theo luật mới
 KHÔNG miễn — bản sửa đỏ trên gốc, là bài đỏ hợp lệ, có SỐ CA trong bang_chung_do.txt: thu_KHDOI1 (B8) và thu_KHDOI2 (A8; ca Chromium "công tắc TẮT" nay đặt bản /admin ghi `hien.dq` false) — `hien.dq` mặc định BẬT thay vì TẮT (quyết định 12.12 21:46).
