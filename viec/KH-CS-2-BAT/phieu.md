@@ -21,8 +21,8 @@ cong_cu/thu_KHUI3b.js
 - B2 cổng tinh + chay ĐẠT.
 
 ## Bài thử cũ sửa
-- thu_KHDONGY2: ca trình duyệt ghi cứng số bản 1 (B1, B5, B8, B11, B12) → theo PHIEN_BAN_CHINH_SACH (PB); POS giả đòi bản cao hơn = PB + 1. Chỉ đổi ca Chromium; bản gốc chạy KHONG_TRINH_DUYET=1 xanh.
-- thu_KHUI3b: B1 đếm nút xưng hô ở THẺ ĐẦU (thẻ Giới tính bật cùng Chính sách bản 3 cũng dùng .pf-chips). Chỉ đổi ca Chromium.
+- cong_cu/thu_KHDONGY2.js — ca trình duyệt ghi cứng số bản 1 (B1, B5, B8, B11, B12) → theo PHIEN_BAN_CHINH_SACH (PB); POS giả đòi bản cao hơn = PB + 1. Chỉ đổi ca Chromium; bản gốc chạy KHONG_TRINH_DUYET=1 xanh.
+- cong_cu/thu_KHUI3b.js — B1 đếm nút xưng hô ở THẺ ĐẦU (thẻ Giới tính bật cùng Chính sách bản 3 cũng dùng .pf-chips). Chỉ đổi ca Chromium.
 
 ## Câu hỏi
 (không)
