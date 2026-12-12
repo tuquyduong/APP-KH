@@ -17,7 +17,7 @@ import { AnhMon, DongTonCu } from '../components/MonO.jsx';
 import { Ico, En } from '../components/BieuTuong.jsx';
 import { BacGiaChiTiet, GhiChuGioVang, GiaUuDai } from '../components/GiaMon.jsx';
 import { dungGia } from '../heThong.js';
-import { bacThang, coCua, giaMotLy, giaToppingChoKhach, laGioVangMon, uuDaiChoKhach } from '../giaHang.js';
+import { bacThang, coCua, giaMotLy, giaToppingChoKhach, uuDaiChoKhach } from '../giaHang.js';
 import { GHI_CHU_TOI_DA, giaHinhDung, hangTopCua, ghiChuNhanhCo, doiGhiChuNhanh } from '../gio.js';
 
 // Trang món theo demo (detail): ảnh, nhóm, tên, giá, nhãn nhu cầu + thể chất hợp, mô tả, thành phần, công dụng — đọc từ POS (monPos.js, thiếu → ẩn);
@@ -25,7 +25,9 @@ import { GHI_CHU_TOI_DA, giaHinhDung, hangTopCua, ghiChuNhanhCo, doiGhiChuNhanh 
 // Thêm vào giỏ như demo (KH-MUA-1): ghi chú cho quán (≤ 200 ký tự), số lượng, nút "Thêm vào giỏ" kèm giá hình dung (ly + topping) × số lượng.
 // Topping + nút ghi chú nhanh (KH-TOPPING-1, hợp đồng v20): `mon.tops` / `mon.toiDa` do App gắn (menuLoc.monChoTrang); topping đang chọn là state của màn này.
 // Cỡ ly (v55, KH-DOT-CO): món có `co` ≥ 2 cỡ → hàng chọn cỡ như demo (.size-row), Thường (phần tử đầu) chọn sẵn; giá trên trang + nút theo cỡ đang chọn.
-// Ưu đãi (v54): món có `uu_dai` → giá gốc gạch + giá của khách + nhãn −% (demo p.flash) — áp cho cỡ Thường; cỡ khác hiện bảng giá của cỡ đó (co[].gia_hang).
+// Ưu đãi (v54): món có `uu_dai` → giá gốc gạch + giá của khách + nhãn −% (demo p.flash) — áp cho cỡ Thường. Cỡ khác: món không khuyến mãi → bảng giá của cỡ đó;
+// có khuyến mãi → chỉ hiện số khi App có số đúng (giaMotLy), không thì chỉ tên cỡ + "-pt%" (Câu hỏi 2 thư POS 12.12).
+// Nhãn ảnh kèm chữ "Giờ vàng" CHỈ khi % của khách BẰNG % Giờ vàng (giá khách đang là giá Giờ vàng); khác (vd ưu đãi hạng thấp hơn) → chỉ "-x%" (chat quyết 12.12).
 // Chưa chọn đường (COMBO-1a). Món chưa có nội dung: chỉ tên + giá + nhóm.
 export default function TrangMon({ mon, lui, moQR, them }) {
   const { tt, maGv, dsHang, hangToi } = dungGia();
@@ -48,6 +50,7 @@ export default function TrangMon({ mon, lui, moQR, them }) {
   const uuKhach = uuDaiChoKhach(mon, hangToi); // v54: ưu đãi của KHÁCH (uu_dai.hang[] đã gồm luật chọn với Giờ vàng) — cỡ Thường
   const uu = cCo ? null : uuKhach;
   const khuyenMai = !!uuKhach || dangGv || !!mon.dot;
+  const laGiaGv = !!uu && dangGv && uu.pt === gv.phanTram; // % khách = % Giờ vàng (/gio-vang) → nhãn ảnh kèm chữ "Giờ vàng"
   const giaCo = cCo ? giaMotLy(mon, hangToi, cCo.ma, dangGv) : null; // null = App không có số đúng cho (cỡ, khách) → không hiện số
   // bậc giá các hạng: không khi có ưu đãi (cỡ Thường), POS cũ đang Giờ vàng (D5 cũ), hay cỡ khác trong khuyến mãi (bảng cỡ không có giá đúng cho mọi hạng)
   const bac = uu || (dangGv && !cCo) || (cCo && khuyenMai) ? null : bacThang(dsHang, cCo || mon, hangToi);
@@ -78,8 +81,8 @@ export default function TrangMon({ mon, lui, moQR, them }) {
         <AnhMon mon={mon} s={120} phu />
         <i className="ring" />
         {maVideo && <button type="button" className="v-play" {...ndDau('video.xemGT')} onClick={(e) => { e.stopPropagation(); datXemVideo(true); }}>{nd('video.xemGT')}</button>}
-        {uu && !laGioVangMon(mon) ? <span className="tag" {...ndDau('mon.dot.nhan')}>{nd('mon.dot.nhan', { pt: uu.pt })}</span>
-          : uu ? <span className="tag" {...ndDau('mon.gvNhan')}>{ndPhan('mon.gvNhan', { phanTram: uu.pt })}</span> /* Giờ vàng (uu_dai không đợt): như demo "-x% Giờ vàng", % của khách */
+        {uu && !laGiaGv ? <span className="tag" {...ndDau('mon.dot.nhan')}>{nd('mon.dot.nhan', { pt: uu.pt })}</span>
+          : uu ? <span className="tag" {...ndDau('mon.gvNhan')}>{ndPhan('mon.gvNhan', { phanTram: uu.pt })}</span> /* giá khách = giá Giờ vàng: như demo "-x% Giờ vàng" */
             : dangGv && !cCo && <span className="tag" {...ndDau('mon.gvNhan')}>{ndPhan('mon.gvNhan', { phanTram: gv.phanTram })}</span>}
         {het && <div className="stock-out" {...ndDau('mon.hetHang')}>{nd('mon.hetHang')}</div>}
       </div>

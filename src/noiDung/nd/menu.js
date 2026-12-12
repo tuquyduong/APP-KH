@@ -141,7 +141,7 @@ export const MENU = [
   cG('gio.top.boLa', 'Giỏ hàng: nhắc khi App bỏ topping quán không còn bán', 'Topping quán không còn bán đã được bỏ khỏi giỏ.'),
   cG('gio.co.ten', 'Tên dòng món có cỡ khác cỡ Thường (giỏ, Thanh toán) — {co} = tên ngắn của cỡ ở POS', '{ten} ({co})', { bien: ['ten', 'co'] }),
   cG('gio.co.het', 'Giỏ hàng: cảnh báo trên dòng khi quán không còn bán cỡ đã chọn', 'Quán không còn bán cỡ này'),
-  cG('gio.co.lai', 'Giỏ hàng: nút chọn lại cỡ (bỏ dòng, mở Trang món)', 'Chọn lại cỡ'),
+  cG('gio.co.lai', 'Giỏ hàng: nút chọn lại cỡ trên dòng cỡ quán không còn bán (mở Trang món; dòng cũ giữ trong giỏ, khách tự xoá bằng ✕)', 'Chọn lại cỡ'),
   kG('gio.mon', 'Tên món, giá một ly, ghi chú trên dòng giỏ', 'pos', 'POS › Sản phẩm'),
   kG('gio.tien', 'Tiền hàng, giảm, phí giao, tổng cộng', 'pos', 'POS (App chỉ hiện báo giá của POS)'),
   kG('gio.maLoi', 'Lời báo khi mã giảm giá không dùng được', 'pos', 'POS › Mã giảm giá'),
