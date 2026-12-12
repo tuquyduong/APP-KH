@@ -1,5 +1,15 @@
 # KH-CHAN-TRANG-3 — Chân trang Trang chủ kiểu "B mới"
-<!-- Chủ quán 12.12 08:30 chốt qua demo (ảnh mẫu dien_thoai_B3 / may_tinh_bang_B3, đóng + mở). Việc thường [Th] — giao diện, chạy thẳng tới hết. -->
+<!-- Chủ quán 12.12 08:30 chốt qua demo (ảnh mẫu dien_thoai_B3 / may_tinh_bang_B3, đóng + mở). Việc thường [Th] — giao diện, chạy thẳng tới hết.
+     12.12 08:41 chủ quán ĐỔI PHẠM VI (điều phối chuyển): chân trang đầy đủ chỉ trên web màn rộng; điện thoại gọn kiểu Highlands (Tài khoản › Hỗ trợ / Chính sách). -->
+
+## Đổi phạm vi 08:41 (thắng các mục dưới nếu lệch)
+- ≥ 1024 px: chân trang kiểu B (mẫu B3) đầy đủ — khối Hộ kinh doanh, 3 nút viên thuốc, © (thay 4 cột).
+- < 1024 px: Trang chủ KHÔNG còn khối chân trang to — chỉ MỘT dòng nhỏ cuối trang "© 2026 <tên hộ> · Thông tin quán ›", chạm mở /ve-tu-quy-duong
+  (khách vãng lai không vào được Tài khoản — phải giữ lối này). Khoá mới ct.gon.* + data-nd.
+- Tài khoản: 2 nhóm danh sách kiểu Highlands (dòng chữ + ›, thẻ trắng bo góc kiểu demo, không màu mới): "Hỗ trợ" — Về Tứ Quý Đường · Hỗ trợ khách hàng ·
+  Liên hệ <số> (khi có số); "Chính sách" — Điều kiện giao dịch chung (khi bật BAT_DIEU_KIEN) · Chính sách bảo vệ dữ liệu cá nhân. Gom lối cũ (dòng Hỗ trợ, dòng
+  "Về Tứ Quý Đường & chính sách"), không trùng. Chữ có khoá /admin (tk.ho.* / tk.cs.*), tới được ở Chữ của màn này.
+- Ảnh: 360 / 390 / 430 (cuối Trang chủ + Tài khoản), 1024 / 1280 (chân trang B3). Trang Về Tứ Quý Đường không đổi.
 
 ## Mục tiêu
 Chân trang web ở cuối Trang chủ (KH-PHAP-LY-1, KH-CHAN-TRANG-2) gọn như mẫu B chủ quán chọn: hàng trên một dòng (logo 30 px, TỨ QUÝ ĐƯỜNG + khẩu hiệu, nút nhỏ);
@@ -23,6 +33,14 @@ Mọi cỡ < 1024 px. ≥ 1024 px giữ 4 cột, khối Hộ kinh doanh dùng c�
 - src/giaoDien/phap_ly.css
 - src/noiDung/nd/phapLy.js
 - src/noiDung/manNhom.js
+- src/noiDung/nd/taiKhoan.js
+- src/pages/TaiKhoan.jsx
+- src/App.jsx
+- src/giaoDien/tai_khoan.css
+- cong_cu/thu_KHHD43.js
+- cong_cu/thu_KHIOSWEB2.js
+- cong_cu/thu_KHND3c.js
+- cong_cu/thu_KHADMIN2.js
 - cong_cu/thu_KHCHANTRANG3.js
 - cong_cu/thu_KHCHANTRANG2.js
 - cong_cu/thu_KHPHAPLY1.js
