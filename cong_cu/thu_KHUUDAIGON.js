@@ -65,7 +65,7 @@ try { PG = require(path.join(GOC, 'viec/KH-THU-TONG-1/pos_gia.js')); } catch { /
     J(thu(() => KT.timKhungThe(anhThe(12), 420, 420))) === J({ x0: 14, y0: 92, w: 392, h: 248 }) && J(thu(() => KT.timKhungThe(anhThe(0), 420, 420))) === J({ x0: 14, y0: 92, w: 392, h: 248 }), J([thu(() => KT.timKhungThe(anhThe(12), 420, 420)), KT.loiNap]));
 
   // C — Giờ vàng + hàng tab (12:39, 14:11)
-  const anhGv = than(ud, 'AnhMinhHoaGv'), khoi = than(ud, 'KhoiUuDaiMoi'), tabGv = than(ud, 'NoiDungTabGv'), sap = than(ud, 'MonGvSap');
+  const anhGv = than(ud, 'HinhGv') + than(ud, 'BannerGioVang'), khoi = than(ud, 'KhoiUuDaiMoi'), tabGv = than(ud, 'NoiDungTabGv'), sap = than(ud, 'MonGvSap');
   k('C1 LUÔN 2 tab (14:11): TAB_UU_DAI = Ưu đãi nhiều nhất · Giờ vàng, chỉ /admin (hien.ud.tab.<ma>) mới ẩn được — không ẩn tab vì trống; còn một tab → tên tab thành tiêu đề',
     /const TAB_UU_DAI = \[\{ ma: 'nhieu', khoa: 'ud\.tab\.nhieu', bat: 'hien\.ud\.tab\.nhieu' \}, \{ ma: 'gv', khoa: 'ud\.tab\.gv', bat: 'hien\.ud\.tab\.gv' \}\];/.test(ud) && /const tab = TAB_UU_DAI\.filter\(\(x\) => ndHien\(x\.bat\)\);/.test(khoi)
     && !/\.length > 0 && ndHien/.test(khoi) && /<Chu k=\{tab\[0\]\.khoa\} as="h2" \/>/.test(khoi));
@@ -80,32 +80,21 @@ try { PG = require(path.join(GOC, 'viec/KH-THU-TONG-1/pos_gia.js')); } catch { /
     && /#rewards \.ud-gv-sap\{ opacity:\.55; pointer-events:none;/.test(css) && /batDau: gioPhut\(gv\.bat_dau\)/.test(docTho('src/gioVang.js')));
   k('C2 giá chỉ từ hàm có sẵn: POS chỉ gửi uu_dai khi Giờ vàng ĐANG chạy (hợp đồng v54) → món chưa tới giờ chỉ "−X% lúc HH:MM", không số tiền, không công thức (không gia / gia_hang / phép nhân %)',
     /nd\('ud\.gv\.ptLuc', \{ phanTram: tt\.phanTram, batDau: tt\.batDau \}\)/.test(sap) && !/dinhDangGia|gia_hang|\.gia\b|phan_tram \*|\* \(1 -|\/ 100/.test(sap + tabGv + khoi));
-  const ML = await nap('src/menuLoc.js'), cds = boCT(docTho('src/components/CheDoSua.jsx'));
-  k('C3 ảnh khối Giờ vàng (14:11 + 14:51): ảnh /admin (ud.gv.anh, theo thứ tự, tối đa 3) THẮNG; trống → anhMinhHoaGv (ảnh món THẬT nhóm trà / topping / tàu phớ, món Giờ vàng trước); ảnh lỗi tự ẩn (AnhPos); không tranh biểu tượng; không ảnh → không lớp',
-    /const tuChon = ndDs\('ud\.gv\.anh'\)\.map\(\(x\) => x && x\.anh\)\.filter\(Boolean\)\.slice\(0, SO_ANH_GV\);/.test(anhGv) && /const tuLay = tuChon\.length \? \[\] : anhMinhHoaGv\(menu, maGv, GOC_POS, SO_ANH_GV\);/.test(anhGv)
-    && /<AnhPos key=\{m\.ma\} duong=\{m\.anh\} lop="gv-mh-anh" \/>/.test(anhGv) && !/AnhMon|bieuTuong|<En |duongAnhMon/.test(anhGv) && /if \(!tuChon\.length && !tuLay\.length\) return null;/.test(anhGv)
-    && /export const NHOM_MINH_HOA_GV = \{ ma: \['tea', 'topping'\], ten: \['tau hu', 'tau pho'\] \};/.test(docTho('src/menuLoc.js')));
-  const MENU_THU = [
-    { ma: 'CF', nhom: 'ca-phe', nhom_ten: 'Cà phê', anh: '/a/cf' }, { ma: 'T1', nhom: 'tea', nhom_ten: 'Trà', anh: '/a/t1' }, { ma: 'BM', nhom: 'banh-my', nhom_ten: 'Bánh mỳ', anh: '/a/bm' },
-    { ma: 'CH', nhom: 'mon-nong', nhom_ten: 'Canh hầm', anh: '/a/ch' }, { ma: 'NE', nhom: 'juice', nhom_ten: 'Nước ép', anh: '/a/ne' }, { ma: 'AV', nhom: 'an-vat', nhom_ten: 'Ăn vặt', anh: '/a/av' },
-    { ma: 'T2', nhom: 'tea', nhom_ten: 'Trà', anh: null }, { ma: 'TP', nhom: 'n7', nhom_ten: 'TÀU PHỚ nóng', anh: '/a/tp' }, { ma: 'TH', nhom: 'n8', nhom_ten: 'Tàu Hũ', anh: '/a/th' },
-    { ma: 'TO', nhom: 'Topping', nhom_ten: 'Thêm', anh: '/a/to' }, { ma: 'T3', nhom: 'tea', nhom_ten: 'Trà', anh: '//x/t3' }];
-  const chon = (gv, so = 9) => thu(() => ML.anhMinhHoaGv(MENU_THU, new Set(gv), 'https://pos', so).map((x) => x.ma).join(','));
-  k('C3 (14:51) chỉ món nhóm trà (mã tea) / topping / tên nhóm chứa "tàu hũ" | "tàu phớ" (không dấu, không hoa thường), có ảnh thật đúng dạng; KHÔNG cà phê, bánh mỳ, canh hầm, nước ép, ăn vặt',
-    chon([]) === 'T1,TP,TH,TO' && thu(() => ML.anhMinhHoaGv(MENU_THU, new Set(), 'https://pos/', 1)[0].anh) === 'https://pos/a/t1', chon([]));
-  k('C3 (14:51) món Giờ vàng trong các nhóm đó đứng trước (giữ thứ tự menu); Giờ vàng ngoài nhóm (cà phê) không kéo vào; tối đa 3; menu lạ không vỡ',
-    chon(['TH', 'CF'], 3) === 'TH,T1,TP' && chon(['TO', 'TP']) === 'TP,TO,T1,TH' && thu(() => ML.anhMinhHoaGv(null, null, '', 3).length) === 0, J([chon(['TH', 'CF'], 3), chon(['TO', 'TP'])]));
-  k('C3 lớp ảnh có data-nd-nen + ndDau(ud.gv.anh): Chế độ sửa xét lớp nền theo khối chứa (lớp không nhận chạm vẫn có bút ✎)',
-    /<div className="gv-mh" aria-hidden="true" data-nd-nen="" \{\.\.\.ndDau\('ud\.gv\.anh'\)\}>/.test(anhGv)
+  const cds = boCT(docTho('src/components/CheDoSua.jsx'));
+  k('C3 ảnh khối Giờ vàng (KH-GV-ANH-MON 16:37 — thay 14:11 / 14:51): ảnh món = ảnh ĐẦU của /admin ud.gv.anh (xoá hết = không ảnh); đồng hồ = ud.gv.anh RIÊNG ud.gv.dongho; ảnh lỗi → bỏ; không ghép ảnh món POS',
+    /<HinhGv khoa="ud\.gv\.anh" hien="hien\.ud\.gv\.anh" lop="gv-anh" anh=\{\(ndDs\('ud\.gv\.anh'\)\.find\(\(x\) => x && x\.anh\) \|\| \{\}\)\.anh\} \/>/.test(anhGv) && /onError=\{\(\) => datLoi\(anh\)\}/.test(anhGv)
+    && !/AnhPos|AnhMon|bieuTuong|duongAnhMon|anhMinhHoaGv/.test(anhGv));
+  const ML = await nap('src/menuLoc.js');
+  k('C3 (16:07) gỡ luật tự lấy ảnh món nhóm trà / topping / tàu phớ (14:51): menuLoc không còn NHOM_MINH_HOA_GV / laMonMinhHoaGv / anhMinhHoaGv',
+    !ML.loiNap && !('anhMinhHoaGv' in ML) && !('NHOM_MINH_HOA_GV' in ML) && !('laMonMinhHoaGv' in ML) && !/anhMinhHoaGv|NHOM_MINH_HOA_GV/.test(boCT(docTho('src/pages/UuDai.jsx'))), ML.loiNap);
+  k('C3 ảnh có data-nd-nen + ndDau(ud.gv.anh): Chế độ sửa xét lớp nền theo khối chứa (ảnh không nhận chạm vẫn có bút ✎)',
+    /<img className=\{lop\} src=\{anh\} alt="" aria-hidden="true" decoding="async" data-nd-nen="" \{\.\.\.ndDau\(khoa\)\}/.test(anhGv)
     && /const vung = el\.hasAttribute\('data-nd-nen'\) \? el\.parentElement : el;/.test(cds) && /if \(!h \|\| !\(vung === h \|\| vung\.contains\(h\) \|\| h\.closest\('\.cms-lop'\)\)\) return;/.test(cds));
-  k('C3 CSS (14:51): lớp phủ cả khối, mặt nạ ngang 35% → 60%, mờ .6–.7, nhoè ≤ 1px, không nhận chạm; cụm từ 40% bề ngang tới mép phải; ảnh tròn mép tan mềm (radial, cả -webkit-), món to 1,1–1,3 × cao (cqh) và chồng theo bề ngang (cqw), xoay nhẹ; không .pimg',
-    !/pimg/.test(anhGv) && /#rewards \.rw-ban \.gv-mh\{ position:absolute; inset:0; z-index:1; pointer-events:none; opacity:\.6\d?; filter:blur\((0?\.\d+|1)px\);\s*-webkit-mask-image:linear-gradient\(90deg,transparent 35%,#000 60%\); mask-image:linear-gradient\(90deg,transparent 35%,#000 60%\); \}/.test(css)
-    && /#rewards \.gv-mh-cum\{ position:absolute; top:0; bottom:0; left:40%; right:0; container-type:size; \}/.test(css)
-    && /#rewards \.gv-mh-anh\{ position:absolute;[^}]*border-radius:50%; object-fit:cover;\s*-webkit-mask-image:radial-gradient\(circle,#000 \d+%,transparent \d+%\); mask-image:radial-gradient\(circle,#000 \d+%,transparent \d+%\); \}/.test(css)
-    && /#rewards \.gv-mh-anh:nth-child\(1\)\{ height:1[12]\d%; height:max\(1[12]\d+cqh,\d+cqw\);[^}]*rotate\(-?\d+deg\)/.test(css)
-    && [2, 3].every((n) => new RegExp(`#rewards \\.gv-mh-anh:nth-child\\(${n}\\)\\{ height:\\d+%; height:max\\(\\d+cqh,\\d+cqw\\);[^}]*rotate\\(-?\\d+deg\\)`).test(css)));
+  k('C3 CSS (16:37, mẫu canva/mock4.html E3): ảnh món THẲNG trong .rw-ban, góc phải dưới, cao 96%, rộng ≤ 60%, multiply, MỜ (.45, nhoè .6px), mặt nạ ngang 0 → 30%; đồng hồ 34 × 34 góc phải trên; không còn lớp .gv-mh',
+    /#rewards \.rw-ban \.gv-anh\{ position:absolute; right:2px; bottom:-4px; height:96%;[^}]*mix-blend-mode:multiply;[^}]*opacity:\.45; filter:blur\(\.6px\) saturate\(\.85\);[^}]*mask-image:linear-gradient\(90deg,transparent 0,#000 30%\); \}/.test(css)
+    && /#rewards \.rw-ban \.gv-dongho\{ position:absolute; right:12px; top:10px; z-index:2; width:34px; height:34px; pointer-events:none; \}/.test(css) && !/gv-mh/.test(css + anhGv));
   k('C4 thứ tự Ưu đãi: thanh trên → .ud-tren (khu trên cùng | thẻ mời, khối Giờ vàng hồng) → hàng tab + lưới → .ud-hai-cot (chương trình, mã săn sale, nhập mã | ví voucher + lịch sử / bảng loại thẻ)',
-    /<div className="ud-tren">\s*\{dangNhap\s*\? <DaiHang [\s\S]*?: <div className="top-row mot"><TheMoi [\s\S]*?<BannerGioVang mo=\{moGioVang\} menu=\{menu\} \/>\s*<\/div>\s*<KhoiUuDaiMoi menu=\{menu\} chonMon=\{chonMon\} \/>\s*<div className="ud-hai-cot">\s*<div className="ud-cot">\s*<KhoiChuongTrinh [^\n]*\/>\s*\{ndHien\('hien\.uudai\.sanSale'\) && <KhoiSanSale [^\n]*\/>\}\s*\{dangNhap && <UuDaiNhapMa [^\n]*\/>\}\s*<\/div>\s*<div className="ud-cot">\{dangNhap \? <UuDaiVoucherDiem dungVoucher=\{dungVoucher\} \/> : <BangLoaiThe moHang=\{moHang\} \/>\}<\/div>/.test(ud)
+    /<div className="ud-tren">\s*\{dangNhap\s*\? <DaiHang [\s\S]*?: <div className="top-row mot"><TheMoi [\s\S]*?<BannerGioVang mo=\{moGioVang\} \/>\s*<\/div>\s*<KhoiUuDaiMoi menu=\{menu\} chonMon=\{chonMon\} \/>\s*<div className="ud-hai-cot">\s*<div className="ud-cot">\s*<KhoiChuongTrinh [^\n]*\/>\s*\{ndHien\('hien\.uudai\.sanSale'\) && <KhoiSanSale [^\n]*\/>\}\s*\{dangNhap && <UuDaiNhapMa [^\n]*\/>\}\s*<\/div>\s*<div className="ud-cot">\{dangNhap \? <UuDaiVoucherDiem dungVoucher=\{dungVoucher\} \/> : <BangLoaiThe moHang=\{moHang\} \/>\}<\/div>/.test(ud)
     && /<UuDai dangNhap=\{dangNhap\} menu=\{menu\.dl \? menu\.dl\.data : \[\]\} chonMon=\{chonMon\}/.test(app));
   k('C5 màn rộng (12:39): khung 1100 px; hàng trên 4fr / 6fr cùng cao; lưới 4 cột; khối dưới hai cột cân; Tài khoản hai cột (440 px + phần còn lại); máy tính bảng lưới 3 cột',
     /#rewards > \.trong-man, #account > \.trong-man\{ max-width:1100px; \}/.test(rong) && /#rewards \.ud-tren\{ display:grid; grid-template-columns:minmax\(0,4fr\) minmax\(0,6fr\); gap:20px; align-items:stretch;/.test(rong)
@@ -132,9 +121,10 @@ try { PG = require(path.join(GOC, 'viec/KH-THU-TONG-1/pos_gia.js')); } catch { /
     'ud.bang.tieuDe', 'ud.bang.the', 'ud.bang.giam', 'ud.bang.db', 'ud.bang.gia', 'ud.bang.khongThe', 'ud.bang.dq', 'ud.bang.dqGap', 'ud.the.dq', 'ud.the.dqGap'];
   const BAT = ['hien.ud.dai', 'hien.ud.moi', 'hien.ud.gv.anh', 'hien.ud.tab.nhieu', 'hien.ud.tab.gv', 'hien.ud.bang', 'hien.home.tab.ban', 'hien.home.tab.moi'];
   k('E1 chữ mới là mục SỬA ĐƯỢC (không khoá) nhóm "Ưu đãi": dải, tab, câu nhẹ, nhãn Giờ vàng chưa tới, bảng loại thẻ, đặc quyền', CHU_UD.every((x) => DM[x] && DM[x].man === 'Ưu đãi' && !DM[x].khoaBoi), CHU_UD.filter((x) => !DM[x] || DM[x].man !== 'Ưu đãi' || DM[x].khoaBoi).join(', '));
-  k('E1 Tài khoản: tk.uuDai, tk.uuDai.phu (sửa được); ảnh khối Giờ vàng tải lên được ở /admin (ud.gv.anh: danh sách trường ảnh, mặc định trống; tên "Khối Giờ vàng · ảnh minh hoạ 1/2/3 … tự lấy món trà, topping, tàu phớ") + công tắc hien.ud.gv.anh',
-    ['tk.uuDai', 'tk.uuDai.phu'].every((x) => DM[x] && DM[x].man === 'Tài khoản' && !DM[x].khoaBoi) && DM['ud.gv.anh'] && DM['ud.gv.anh'].loai === 'danhsach' && J(DM['ud.gv.anh'].truong) === J({ anh: 'anh' }) && J(DM['ud.gv.anh'].macDinh) === '[]'
-    && /^Khối Giờ vàng · ảnh minh hoạ 1\/2\/3 .*tự lấy món trà, topping, tàu phớ/.test(DM['ud.gv.anh'].ten) && /^Khối Giờ vàng · /.test((DM['hien.ud.gv.anh'] || {}).ten) && DM['ud.gv.anh'].man === DM['hien.ud.gv.anh'].man);
+  k('E1 Tài khoản: tk.uuDai, tk.uuDai.phu (sửa được); ảnh món khối Giờ vàng thay / xoá được ở /admin (ud.gv.anh: danh sách trường ảnh, mặc định MỘT ảnh /anh/gio_vang_mac_dinh.png — KH-GV-ANH-MON 16:37) + công tắc hien.ud.gv.anh',
+    ['tk.uuDai', 'tk.uuDai.phu'].every((x) => DM[x] && DM[x].man === 'Tài khoản' && !DM[x].khoaBoi) && DM['ud.gv.anh'] && DM['ud.gv.anh'].loai === 'danhsach' && J(DM['ud.gv.anh'].truong) === J({ anh: 'anh' })
+    && J(DM['ud.gv.anh'].macDinh) === J([{ anh: '/anh/gio_vang_mac_dinh.png' }])
+    && /^Khối Giờ vàng · ảnh món \(ảnh đầu danh sách/.test(DM['ud.gv.anh'].ten) && /^Khối Giờ vàng · /.test((DM['hien.ud.gv.anh'] || {}).ten) && DM['ud.gv.anh'].man === DM['hien.ud.gv.anh'].man);
   k('E1 mọi khối / tab mới có công tắc /admin (battat, mặc định bật)', BAT.every((x) => DM[x] && DM[x].loai === 'battat' && DM[x].macDinh === true), BAT.filter((x) => !DM[x]).join(', '));
   k('E1 kiemDanhMuc sạch; mục bỏ cùng chỗ dùng: home.deal.so, home.seg.hot, home.seg.db, tk.hang, ud.dai.nap', J(thu(() => ND.kiemDanhMuc(IDX.DANH_MUC))) === '[]' && ['home.deal.so', 'home.seg.hot', 'home.seg.db', 'tk.hang', 'ud.dai.nap'].every((x) => !DM[x]), J(thu(() => ND.kiemDanhMuc(IDX.DANH_MUC))).slice(0, 200));
   const nhomTk = thu(() => MN.nhomCuaTrang('taikhoan')), nhomUd = thu(() => MN.nhomCuaTrang('uudai'));
@@ -148,7 +138,7 @@ try { PG = require(path.join(GOC, 'viec/KH-THU-TONG-1/pos_gia.js')); } catch { /
   k('E2 Tìm chữ ở /admin tìm được "Mở lúc" (ud.gv.moLuc), "Hôm nay Giờ vàng đã kết thúc" (ud.tab.gv.het)',
     thu(() => MN.timChu(IDX.DANH_MUC, 'Mở lúc', (m) => m.macDinh).some((m) => m.khoa === 'ud.gv.moLuc') && MN.timChu(IDX.DANH_MUC, 'Giờ vàng đã kết thúc', (m) => m.macDinh).some((m) => m.khoa === 'ud.tab.gv.het')) === true);
   k('E3 mọi thứ mới khách thấy có data-nd: tab (ndDau(x.khoa)), câu nhẹ (<Chu>), nhãn món chưa tới giờ (ud.gv.moLuc / ud.gv.ptLuc), ảnh mờ (ud.gv.anh), thanh (ud.khach + <Chu k>)',
-    /\{\.\.\.ndDau\(x\.khoa\)\}/.test(khoi) && /ndDau\('ud\.gv\.moLuc'\)/.test(sap) && /ndDau\('ud\.gv\.ptLuc'\)/.test(sap) && /ndDau\('ud\.gv\.anh'\)/.test(anhGv) && /<b className="n" \{\.\.\.ndDau\('ud\.khach'\)\}>\{so\}<\/b><Chu k=\{k\} className="l" \/>/.test(thanh));
+    /\{\.\.\.ndDau\(x\.khoa\)\}/.test(khoi) && /ndDau\('ud\.gv\.moLuc'\)/.test(sap) && /ndDau\('ud\.gv\.ptLuc'\)/.test(sap) && /khoa="ud\.gv\.anh"/.test(anhGv) && /<b className="n" \{\.\.\.ndDau\('ud\.khach'\)\}>\{so\}<\/b><Chu k=\{k\} className="l" \/>/.test(thanh));
   const anhMau = (f) => { try { return fs.statSync(path.join(GOC, 'viec/KH-THU-TONG-1/anh_mau', f)).size > 3000; } catch { return false; } };
   const MON_MAU = ['mon-tra-chen.jpg', 'mon-tra-am.jpg', 'mon-tra-khay.jpg', 'mon-tau-hu.jpg', 'mon-topping-tao-do.jpg'];
   k('F1 dữ liệu mẫu: ảnh thẻ theo thiết kế 08.12 (tao_anh_the.js: chữ hạng giữa thân thẻ, dòng MEMBER ngay dưới) + ảnh trà / tàu hũ / topping cắt từ banner (14:51; bỏ bánh mỳ / canh hầm) — ở viec/…/anh_mau/, KHÔNG ở public/',
@@ -362,15 +352,12 @@ async function trinhDuyet(pw) {
     k('C1 /admin tắt hien.ud.tab.gv → còn MỘT tab → tên tab thành tiêu đề khối "Ưu đãi nhiều nhất" (không nút tab đơn độc)', (await t.locator('#rewards .ud-moi .hseg').count()) === 0 && (await t.locator('#rewards .ud-moi .sec-head h2').innerText()) === 'Ưu đãi nhiều nhất');
   });
 
-  // 14:11 → 14:33 → 14:51 — lớp ảnh khối Giờ vàng: chỉ ảnh món thật nhóm trà / topping / tàu phớ, cụm lớn tràn từ giữa khối, chữ / nút rõ (đo tương phản trên điểm ảnh thật)
-  const choAnhGv = (t) => t.waitForFunction(() => { const a = [...document.querySelectorAll('#rewards .gv-mh img')]; return a.length > 0 && a.every((e) => e.complete && e.naturalWidth > 0); }, null, { timeout: 6000 }).catch(() => {});
+  // KH-GV-ANH-MON (16:07 — thay 14:11 → 14:51): khối Giờ vàng một ảnh thiết kế (mặc định / ảnh /admin đầu), chữ / nút rõ (đo tương phản trên điểm ảnh thật)
+  const choAnhGv = (t) => t.waitForFunction(() => { const e = document.querySelector('#rewards .rw-ban .gv-anh'); return !!e && e.complete && e.naturalWidth > 0; }, null, { timeout: 6000 }).catch(() => {});
   const doLopGv = (t) => t.evaluate(() => {
-    const b = document.querySelector('#rewards .rw-ban'), m = b && b.querySelector('.gv-mh'); if (!m) return null;
-    const rb = b.getBoundingClientRect(), im = [...m.querySelectorAll('img')], r = im.map((e) => e.getBoundingClientRect()), c = getComputedStyle(m);
-    return { src: im.map((e) => (e.getAttribute('src') || '').replace(/^.*anh-app\//, '').replace(/\/v1$/, '')), tai: im.every((e) => e.complete && e.naturalWidth > 0),
-      phu: (rb.right - Math.min(...r.map((x) => x.left))) / rb.width, to: im[0] ? im[0].offsetHeight / b.clientHeight : 0, op: +c.opacity, pe: c.pointerEvents, mn: c.maskImage || c.webkitMaskImage || '',
-      tron: im.every((e) => { const s = getComputedStyle(e); return e.className === 'gv-mh-anh' && s.borderRadius === '50%' && /radial-gradient/.test(s.maskImage || s.webkitMaskImage || '') && s.boxShadow === 'none' && Math.abs(e.offsetWidth - e.offsetHeight) <= 1; }),
-      tran: getComputedStyle(b).overflow !== 'hidden' };
+    const b = document.querySelector('#rewards .rw-ban'), e = b && b.querySelector(':scope > img.gv-anh'); if (!e) return null;
+    const rb = b.getBoundingClientRect(), r = e.getBoundingClientRect(), c = getComputedStyle(e);
+    return { src: (e.getAttribute('src') || ''), tai: e.complete && e.naturalWidth > 0, trai: (r.left - rb.left) / rb.width, op: +c.opacity, pe: c.pointerEvents, tron: c.mixBlendMode, tran: getComputedStyle(b).overflow !== 'hidden' };
   });
   // Tương phản: hộp từng dòng chữ "10:00 – 12:00" / "giảm 30%" (.rw-h) + chữ nút (.rw-b); ẩn màu chữ, chụp, lấy MỌI điểm ảnh nền sau hộp chữ → tỉ lệ nhỏ nhất (WCAG).
   const tuongPhan = async (t) => {
@@ -397,48 +384,36 @@ async function trinhDuyet(pw) {
     }, { b64: buf.toString('base64'), hop });
   };
   for (const [rong, cao] of [[390, 844], [360, 780], [430, 932], [820, 1180], [1280, 900]]) {
-    await may(`lớp ảnh Giờ vàng ${rong}`, { rong, cao, anhMau: true, gv: 'TPN', anhMon: { NEC: 'mon-tra-khay', CFM: 'mon-tra-chen' } }, async (t) => {
+    await may(`ảnh Giờ vàng ${rong}`, { rong, cao, gv: 'TPN' }, async (t) => {
       await vaoUuDai(t); await choAnhGv(t);
       const a = await doLopGv(t);
       if (rong === 390) {
-        k('C3 (14:51) ảnh tự lấy CHỈ nhóm trà / tàu hũ / topping: Giờ vàng Trà Phổ Nhĩ đứng đầu, rồi Trà Lục Bảo, Tàu hũ (3 ảnh); nước ép, cà phê CÓ ảnh vẫn không lấy; ảnh tải được',
-          !!a && J(a.src) === J(['mon-tra-am', 'mon-tra-chen', 'mon-tau-hu']) && a.tai, J(a));
-        k('C3 (14:33) từng món: ảnh tròn (bo 50%, vuông cạnh), mép tan mềm (mặt nạ toả tròn), không viền / bóng (.pimg)', !!a && a.tron, J(a));
-        k('C3 (14:51) lớp mờ .6–.7, mặt nạ ngang, không nhận chạm; không che nút "Xem món Giờ vàng"', !!a && a.op >= 0.6 && a.op <= 0.7 && /linear-gradient/.test(a.mn) && a.pe === 'none'
+        k('C3 (16:07) /admin chưa có ảnh → ảnh mặc định /anh/gio_vang_mac_dinh.png, tải được, hoà nền (multiply), không nhận chạm; không che nút "Xem món Giờ vàng"', !!a && a.src === '/anh/gio_vang_mac_dinh.png' && a.tai && a.tron === 'multiply' && a.pe === 'none'
           && await t.evaluate(() => { const n = document.querySelector('#rewards .rw-b'), r = n.getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2).closest('.rw-b') === n; }), J(a));
         await anh(t, 'uu_dai_anh_gv_390.png');
       }
-      k(`C3 (14:51) [${rong}] cụm ảnh phủ ≥ 55% bề ngang khối (tràn từ khoảng giữa sang hết mép phải); món to ≥ 1,1 × cao khối; khối cắt mép (overflow hidden), trang không tràn ngang`,
-        !!a && a.phu >= 0.55 && a.to >= 1.1 && !a.tran && !(await tranNgang(t)), J(a && { phu: a.phu.toFixed(2), to: a.to.toFixed(2), tran: a.tran }));
+      k(`C3 (16:07) [${rong}] ảnh ở nửa phải (mép trái ≥ 40% bề ngang khối); khối cắt mép (overflow hidden), trang không tràn ngang`, !!a && a.trai >= 0.4 && !a.tran && !(await tranNgang(t)), J(a && { trai: a.trai.toFixed(2), tran: a.tran }));
       const tp = await tuongPhan(t);
-      k(`C3 (14:51) [${rong}] tương phản trên nền thật ≥ 4,5:1: "10:00 – 12:00", "giảm 30%", chữ nút`, tp.length >= 3 && /10:00 – 12:00/.test(tp.map((x) => x.ten).join(' ')) && /giảm 30 ?%/.test(tp.map((x) => x.ten).join(' ')) && tp.some((x) => x.ten === 'nút') && tp.every((x) => x.min >= 4.5), J(tp));
+      k(`C3 [${rong}] tương phản trên nền thật ≥ 4,5:1: "10:00 – 12:00", "giảm 30%", chữ nút`, tp.length >= 3 && /10:00 – 12:00/.test(tp.map((x) => x.ten).join(' ')) && /giảm 30 ?%/.test(tp.map((x) => x.ten).join(' ')) && tp.some((x) => x.ten === 'nút') && tp.every((x) => x.min >= 4.5), J(tp));
     });
   }
-  await may('lớp ảnh Giờ vàng: ảnh /admin thắng', { anhMau: true, gv: 'TPN', ban: { 'ud.gv.anh': [{ anh: '/anh/nhucau-bo.webp' }, { anh: '/anh/nhucau-am.webp' }] } }, async (t) => {
+  await may('ảnh Giờ vàng: ảnh /admin thắng', { gv: 'TPN', ban: { 'ud.gv.anh': [{ anh: '/anh/nhucau-bo.webp' }, { anh: '/anh/nhucau-am.webp' }] } }, async (t) => {
     await vaoUuDai(t); await choAnhGv(t);
     const a = await doLopGv(t);
-    k('C3 (14:51) có ảnh ở /admin (ud.gv.anh) → dùng ĐÚNG các ảnh đó theo thứ tự (thắng ảnh tự lấy món trà / tàu hũ)', !!a && J(a.src) === J(['/anh/nhucau-bo.webp', '/anh/nhucau-am.webp']) && a.tai && a.tron, J(a));
+    k('C3 (16:07) có ảnh ở /admin (ud.gv.anh) → dùng ảnh ĐẦU danh sách (thắng ảnh mặc định)', !!a && a.src === '/anh/nhucau-bo.webp' && a.tai && (await t.locator('#rewards .rw-ban .gv-anh').count()) === 1, J(a));
   });
-  await may('lớp ảnh Giờ vàng: /admin tắt', { anhMau: true, ban: { 'hien.ud.gv.anh': false } }, async (t) => {
+  await may('ảnh Giờ vàng: /admin tắt', { ban: { 'hien.ud.gv.anh': false } }, async (t) => {
     await vaoUuDai(t);
-    k('C3 /admin tắt hien.ud.gv.anh → không lớp ảnh (khối Giờ vàng vẫn có)', (await t.locator('#rewards .rw-ban').count()) === 1 && (await t.locator('#rewards .gv-mh').count()) === 0);
+    k('C3 /admin tắt hien.ud.gv.anh → không ảnh (khối Giờ vàng vẫn có)', (await t.locator('#rewards .rw-ban').count()) === 1 && (await t.locator('#rewards .gv-anh').count()) === 0);
   });
-  await may('lớp ảnh Giờ vàng: chỉ món ngoài nhóm có ảnh', { anhMon: { NEC: 'mon-tra-khay', CFM: 'mon-tra-chen' } }, async (t) => {
-    await vaoUuDai(t);
-    k('C3 (14:51) chỉ nước ép / cà phê có ảnh (nhóm trà / tàu hũ / topping không ảnh) → KHÔNG lớp ảnh', (await t.locator('#rewards .rw-ban').count()) === 1 && (await t.locator('#rewards .gv-mh').count()) === 0);
-  });
-  await may('lớp ảnh Giờ vàng: Chế độ sửa', { anhMau: true, gv: 'TPN', sua: true }, async (t) => {
+  await may('ảnh Giờ vàng: Chế độ sửa', { gv: 'TPN', sua: true }, async (t) => {
     await vaoUuDai(t); await t.locator('.phone.cms-on').waitFor(); await choAnhGv(t); await t.waitForTimeout(600);
-    k('E3 Chế độ sửa: bút ✎ "ud.gv.anh" hiện trên khối Giờ vàng (lớp ảnh không nhận chạm vẫn sửa được)', (await t.locator('.cms-lop .cms-pen[data-but="ud.gv.anh"]').count()) === 1);
+    k('E3 Chế độ sửa: bút ✎ "ud.gv.anh" hiện trên khối Giờ vàng (ảnh không nhận chạm vẫn sửa được)', (await t.locator('.cms-lop .cms-pen[data-but="ud.gv.anh"]').count()) === 1);
     await t.locator('.cms-lop .cms-pen[data-but="ud.gv.anh"]').click();
     await t.locator('#sheetCms').waitFor().catch(() => {});
     const bang = await t.locator('#sheetCms').innerText().catch(() => '');
-    k('E3 chạm ✎ → bảng sửa mục ảnh khối Giờ vàng', /Khối Giờ vàng · ảnh minh hoạ/.test(bang), bang.slice(0, 200));
+    k('E3 chạm ✎ → bảng sửa mục ảnh món khối Giờ vàng', /Khối Giờ vàng · ảnh món/.test(bang), bang.slice(0, 200));
     await anh(t, 'uu_dai_anh_gv_che_do_sua_390.png');
-  });
-  await may('ảnh mờ: không món nào có ảnh', {}, async (t) => {
-    await vaoUuDai(t);
-    k('C3 không món nào có ảnh thật → KHÔNG có lớp ảnh mờ (không tranh tròn thay)', (await t.locator('#rewards .rw-ban').count()) === 1 && (await t.locator('#rewards .gv-mh').count()) === 0);
   });
 
   await may('Tài khoản 390', { dpr: 2 }, async (t) => {
