@@ -1,5 +1,5 @@
 # KH-GV-ANH-MON — trạng thái
-- Máy làm việc của chat App KH, 12.12, nhánh `viec/KH-GV-ANH-MON` (kho /home/claude/w-dongy), nối đuôi viec/KH-UUDAI-GON — rebase lên ba43331 (head KH-UUDAI-GON sau soát vòng 2; mốc so mới). Lịch sử dựng lại theo luật chốt 16:37:
+- Máy làm việc của chat App KH, 12.12, nhánh `viec/KH-GV-ANH-MON` (kho /home/claude/w-dongy), rebase lên main 8e9b16f (KH-UUDAI-GON đã gộp; mốc so mới — code giống hệt ba43331 đã kiểm, chỉ khác hồ sơ viec/KH-UUDAI-GON). Lịch sử dựng lại theo luật chốt 16:37:
   PHIEU → bài thử → code → hồ sơ (các bản 15:53 / PA-A–PA-B 16:07 không giữ trong lịch sử — chưa push). CHƯA push. CHƯA gộp: chờ chủ quán duyệt ảnh.
 - Việc (sổ 12.12 dòng 16:37): khối Giờ vàng có hai hình RIÊNG đặt thẳng trong `.rw-ban`: ảnh 4 món ghép sẵn (Canva, `public/anh/gio_vang_mac_dinh.png`) MỜ sát góc phải dưới
   (multiply, opacity .45, blur .6px saturate .85, mặt nạ 0 → 30%) + đồng hồ vàng E3 (`public/anh/dong_ho_gv.svg`) 34 × 34 góc phải trên, không mờ. /admin: `ud.gv.anh`
@@ -11,10 +11,10 @@
   thật — thử qua đường tải ảnh thật ở /admin (ảnh 4:3 giữ 4:3; ảnh trong suốt giữ trong suốt); (3) dọn `ganAnhMonMau` / `ANH_MON_MAU` / 5 ảnh `anh_mau/mon-*.jpg` (pos_gia.js),
   tuỳ chọn `anhMau` / `anhMon` của thu_KHUUDAIGON. Đột biến kiểm tay (trả luật dời bút chung / JPEG / bỏ tiLe) → thu_KHGVANHMON đỏ 10 ca, trả lại → xanh.
 
-## Kiểm (máy làm việc, sau rebase lên ba43331)
+## Kiểm (máy làm việc, sau rebase lên ba43331 → 8e9b16f — cây code giống hệt)
 - `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du`: 157 đạt · 0 hỏng (K9 / K10 xanh, dựng thử xanh; dist/anh/ có gio_vang_mac_dinh.png + dong_ho_gv.svg).
   `KHONG_TRINH_DUYET=1 npm test`: 154 đạt · 0 hỏng.
-- Bằng chứng đỏ: bang_chung_do.txt (gốc ba43331; thu_KHGVANHMON 0/14 → 14/0; thu_KHUUDAIGON 29/8 → 37/0; SỐ CA với KHONG_TRINH_DUYET=1).
+- Bằng chứng đỏ: bang_chung_do.txt (gốc 8e9b16f; thu_KHGVANHMON 0/14 → 14/0; thu_KHUUDAIGON 29/8 → 37/0; SỐ CA với KHONG_TRINH_DUYET=1).
 - Chromium (NODE_PATH=$(npm root -g), từng bài một) trên nhánh: KHGVANHMON 71/0 · KHUUDAIGON 161/0 · KHADMIN1 182/0 · KHADMIN2 75/0 · KHGD1 211/0 · KHSUATONG3 31/0 · KHUI4 143/0.
   Trước rebase (cùng code App): KHND3c 81/0 · KHUI3d 178/0 · KHTONG1 58/0 (lúc máy bận chạy song song có lần đỏ ca L2 / L3 chờ hết 15 s; máy rảnh 58/0 hai lần liền) ·
   KHMENUHL 42/2 — ĐỎ SẴN trên gốc (cùng hai ca B4 / B8b), không do việc này.

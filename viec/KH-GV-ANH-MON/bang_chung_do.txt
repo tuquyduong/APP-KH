@@ -1,4 +1,4 @@
-Gốc: ba43331 (mốc của nhánh — head viec/KH-UUDAI-GON sau soát vòng 2; nhánh đã rebase lên đó). Bài của nhánh chép vào bản gốc (git archive ba43331 + node_modules),
+Gốc: 8e9b16f (main sau khi gộp KH-UUDAI-GON; nhánh đã rebase lên đó). Bài của nhánh chép vào bản gốc (git archive 8e9b16f + node_modules),
 chạy KHONG_TRINH_DUYET=1 (đúng số GitHub đếm). Chromium (máy làm việc, NODE_PATH=$(npm root -g), từng bài một) ghi kèm "Chromium" — số của lần chạy cuối trên nhánh.
 thu_KHGVANHMON.js trên gốc: 0 đạt · 14 hỏng · trên nhánh 14 đạt · 0 hỏng · Chromium 71 đạt · 0 hỏng
 thu_KHUUDAIGON.js trên gốc: 29 đạt · 8 hỏng · trên nhánh 37 đạt · 0 hỏng · Chromium 161 đạt · 0 hỏng
