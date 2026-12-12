@@ -9,7 +9,10 @@
    - thu_KHTHANHDUOI1 A3: đo đệm đáy ở Trang chủ, nơi có chân trang web (phap_ly.css 28 px, KH-CHAN-TRANG-2/3) → đo 64 px ở Menu, 28 px ở Trang chủ.
    - thu_KHIOSWEB5 A1: danh sách quét thiếu /thongbao (thêm sau bài) → thêm thongbao đã / chưa đăng nhập + tin mẫu dài. (Lần chạy đầu 60 ca hết giờ 5 s vì máy bận — máy khác chạy KHUI4 cùng lúc; chạy lại lúc rảnh: 373/0.)
    - thu_KHMENUHL B4 / B8b: từ KH-DOT-CO nhóm "Nhiều ưu đãi nhất" chỉ có món khi POS gửi `uu_dai` → POS giả bật dotCo ở hai ca.
-   - thu_KHUI3d B4: XANH trên gốc lẫn nhánh ở máy này (chạy 2 lần) — không sửa. Bài còn đỏ A3 ×6 (nút Giới tính của Chính sách bản 3 lẫn vào hàng nút xưng hô) — phần máy KH-THU-TONG-2b, không đụng.
+   - thu_KHUI3d B4: XANH trên gốc lẫn nhánh ở máy này — không sửa; điều phối báo bỏ khỏi danh sách (máy KH-THU-TONG-2b lo KHUI3d A3, KHSINH1, KHUI4 — không đụng).
+   - Bổ sung (điều phối): thu_KHNHANH2 A1 — bài chờ 6 phút ở Trang chủ, nơi từ KH-UUDAI-GON menu tự hỏi lại mỗi phút (TRANG_LAM_MOI có 'trangchu', chủ ý) → menu không cũ, bấm Menu 0 lượt /menu: chờ ở Tài khoản.
+     thu_KHNHANMON B3 — chủ quán 12.12 11:41 Trang chủ CHỈ 2 tab Bán chạy nhất · Món mới: canh đúng 2 tab (Hot / Đặc biệt vẫn canh ở Menu Highlands B5).
+     thu_KHSUATONG1 LM — Ưu đãi nay CÓ tự hỏi /menu (KH-UUDAI-GON, chủ ý): canh Ưu đãi hỏi lại, Tài khoản không. Cả ba: bài lỗi thời, App không lỗi.
 2. (a) Ưu đãi: /toi chưa về → ô giữ chỗ thẻ trống cùng khổ (.ud-the-cho, không màu), không vẽ thẻ "Thẻ hội viên" chung rồi đổi (hết chớp); /toi lỗi → thẻ chung như cũ.
    (b) tab Giờ vàng có Giờ vàng mà không món ghép được → mục MỚI `ud.tab.gv.khongMon` "Hiện chưa có món Giờ vàng" (sửa được ở /admin, data-nd).
    (c) dọn nhánh ô mờ OGioVang + hai mục danh mục home.gv.chua / home.gv.cuoi (không còn chỗ dùng) + luật CSS ô mờ không bấm được; chú thích OGioVang / đầu UuDai.jsx theo bố cục hiện tại.
@@ -21,8 +24,8 @@
 5. Menu "Nhiều ưu đãi nhất": KHÔNG thấy trùng tên / trùng nhóm (Chromium + POS giả có đợt / Giờ vàng — danh sách nhóm mỗi tên một lần) → không sửa; ghi Phát hiện (trùng nội dung với tab Ưu đãi là theo thiết kế).
 
 ## Chromium (NODE_PATH=$(npm root -g), từng bài một, máy 2 nhân) trên nhánh
-KHDOI2 101/0 · KHTHANHDUOI1 52/0 · KHIOSWEB5 373/0 (lần 2) · KHMENUHL 44/0 · KHUI3c 52/0 · KHUUDAIGON 161/0 · KHGVANHMON 71/0 · KHKHOP1 90/0 · KHADMIN2 75/0 · KHUI3a 86/0 · KHUI3d 172/6 (chỉ A3 — chính sách, máy khác).
-Gốc cec6887: KHDOI2 97/1 · KHTHANHDUOI1 51/1 · KHIOSWEB5 358/3 · KHMENUHL 42/2 · KHUI3d 172/6 (A3).
+KHDOI2 101/0 · KHTHANHDUOI1 52/0 · KHNHANH2 72/0 · KHNHANMON 43/0 · KHSUATONG1 53/0 · KHIOSWEB5 373/0 (lần 2) · KHMENUHL 44/0 · KHUI3c 52/0 · KHUUDAIGON 161/0 · KHGVANHMON 71/0 · KHKHOP1 90/0 · KHADMIN2 75/0 · KHUI3a 86/0 · KHUI3d 172/6 (chỉ A3 — chính sách, máy khác).
+Gốc (bản gốc của bài trên nhánh trước khi sửa bài): KHNHANH2 71/1 · KHNHANMON 41/2 · KHSUATONG1 51/1. Gốc cec6887: KHDOI2 97/1 · KHTHANHDUOI1 51/1 · KHIOSWEB5 358/3 · KHMENUHL 42/2 · KHUI3d 172/6 (A3).
 
 ## Thử tay (chủ quán, điện thoại)
 1. Đăng nhập, mở tab Ưu đãi lúc mạng chậm: chỗ thẻ để trống rồi hiện thẳng thẻ hạng — không thấy thẻ "Thẻ hội viên" chớp qua.

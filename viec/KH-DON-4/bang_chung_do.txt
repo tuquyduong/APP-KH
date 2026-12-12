@@ -9,7 +9,8 @@ SỐ CA cong_cu/thu_KHUUDAIGON.js: 37
 thu_KHGVANHMON.js trên gốc: 13 đạt · 1 hỏng (A1 nenAnh) · nhánh 14 đạt · 0 hỏng
 SỐ CA cong_cu/thu_KHGVANHMON.js: 14
 Bài thử cũ sửa (chỉ ca Chromium; KHONG_TRINH_DUYET=1 xanh cả gốc lẫn nhánh — miễn A11):
-thu_KHDOI2.js 36/0 · thu_KHTHANHDUOI1.js 10/0 · thu_KHIOSWEB5.js 31/0 · thu_KHMENUHL.js 11/0 (gốc = nhánh).
+thu_KHDOI2.js 36/0 · thu_KHTHANHDUOI1.js 10/0 · thu_KHIOSWEB5.js 31/0 · thu_KHMENUHL.js 11/0 · thu_KHNHANH2.js 37/0 · thu_KHNHANMON.js 13/0 · thu_KHSUATONG1.js 15/0 (gốc = nhánh; bản gốc của bài chạy trên code nhánh cũng xanh).
+Chromium bản gốc của bài trên code nhánh: KHNHANH2 71/1 (A1) · KHNHANMON 41/2 (B3) · KHSUATONG1 51/1 (LM Ưu đãi) → sau sửa bài 72/0 · 43/0 · 53/0.
 Chromium trên GỐC cec6887 (bản gốc của bài, máy 2 nhân): KHDOI2 97/1 (ca hai tab) · KHTHANHDUOI1 51/1 (A3 đệm đáy 28px) · KHIOSWEB5 358/3 (A1 thiếu thongbao + 2 ca hết giờ do máy bận) · KHMENUHL 42/2 (B4, B8b) · KHUI3d 172/6 (chỉ A3 ×6 — nút Giới tính của Chính sách bản 3, phần máy KH-THU-TONG-2b; B4 XANH).
 npm test (KHONG_TRINH_DUYET=1) trên nhánh: 157 đạt · 0 hỏng. --day-du: 160 đạt · 0 hỏng.
 Chromium trên NHÁNH: KHDOI2 101/0 · KHTHANHDUOI1 52/0 · KHIOSWEB5 373/0 · KHMENUHL 44/0 · KHUI3c 52/0 · KHUUDAIGON 161/0 · KHGVANHMON 71/0 · KHKHOP1 90/0 · KHADMIN2 75/0 · KHUI3a 86/0.
