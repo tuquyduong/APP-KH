@@ -1,5 +1,5 @@
 # KH-DOT-CO — trạng thái
-- Máy làm việc của chat App KH, 11.12 tối, nhánh `viec/KH-DOT-CO` (kho /home/claude/w-ghiam), làm từ main ab45491, rebase lên main 078727b (soát vòng 1) rồi 2b21d87 (soát vòng 2, có KH-PHIEN-TAB). Không push.
+- Máy làm việc của chat App KH, 11.12 tối, nhánh `viec/KH-DOT-CO` (kho /home/claude/w-ghiam), làm từ main ab45491, rebase lên main 078727b (soát vòng 1) rồi 2b21d87 (soát vòng 2, có KH-PHIEN-TAB), rồi 5f20c57 (KH-SUA-THU-1) và b7ebedf (KH-KHOP-2) — soát vòng 3 ĐẠT về code. Không push.
   Kế hoạch cỡ ly: chủ quán duyệt 22:10 11.12 (ke_hoach.md).
 ## Đã làm
 ### Phần 1 — v54 đợt giảm giá (chỉ hiển thị)
@@ -93,4 +93,8 @@ VS-GV-BO-HANG-TRANG-MON, VS-GV-NHAN-ANH, VS-GV-NHAN-ANH-MAT, VS-GV-GIO-D5, VS-CH
 - `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 2b21d87 HEAD viec/KH-DOT-CO` (HEAD 0197d03, node_modules thật): ✓ CỔNG CHẠY ĐẠT — 4 bài đỏ hợp lệ trên gốc, không xin miễn;
   hai cảnh báo A16 (thu_KHMENUHL2, thu_KHTN3 dừng sớm trên gốc vì hàm cũ ném lỗi — đúng dự kiến).
 - `node tu_chay/cong.js tinh . 2b21d87 HEAD viec/KH-DOT-CO`: chạy sau khi ghi dòng dưới.
-HEAD ĐÃ KIỂM: 0197d03
+## Kiểm lại sau rebase lên b7ebedf (chat App KH, 12.12 ~09:10)
+- `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du`: 151 đạt · 0 hỏng.
+- `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . b7ebedf HEAD viec/KH-DOT-CO` (node_modules thật): ✓ CỔNG CHẠY ĐẠT.
+- Soát vòng 3 (agent độc lập): ĐẠT về code; chỉ thiếu ghi lại mốc hồ sơ (đã sửa ở đây). Nghi ngờ không chặn: nhãn "Giờ vàng" khi % đợt = % GV (hiếm, số % vẫn đúng); câu gv.ghi.dangDuoi cạnh giá hạng (chữ cũ, sửa được ở /admin) — ghi ## Câu hỏi cho chủ quán.
+HEAD ĐÃ KIỂM: 2dd32fc

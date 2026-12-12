@@ -1,4 +1,4 @@
-Gốc: main 2b21d87 (nhánh rebase ab45491 → 078727b → 2b21d87 — soát vòng 2). Bài của nhánh chép vào bản gốc (git archive 2b21d87 → /tmp/gocdc, node_modules của máy),
+Gốc: main b7ebedf (bài vẫn đỏ như ghi — soát vòng 3 chạy lại trên 5f20c57; KH-KHOP-2 không đụng các bài này) — trước đó: main 2b21d87 (nhánh rebase ab45491 → 078727b → 2b21d87 — soát vòng 2). Bài của nhánh chép vào bản gốc (git archive 2b21d87 → /tmp/gocdc, node_modules của máy),
 chạy KHONG_TRINH_DUYET=1 (như cổng: POS giả của GỐC).
 thu_KHDOTCO.js trên gốc: 9 đạt · 32 hỏng (A1–A3 không có uuDaiChoKhach / giaToppingChoKhach, Ưu đãi nhiều nhất theo giá hạng; B1–B5 không cỡ: giỏ gộp TLB Lớn + Thường
   thành một dòng, thân báo giá không co, docBaoGia bỏ dong[].co, không giaMotLy / laGioVangMon; giam "dot" không lên đầu / mất tên; C1 không mục danh mục / CSS / quyết định,
