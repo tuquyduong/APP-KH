@@ -1,0 +1,8 @@
+Gốc: cec6887 (main — đã bật PHIEN_BAN_CHINH_SACH = 2, BAT_DIEU_KIEN = true). Chỉ sửa ca Chromium của 3 bài thử cũ; KHONG_TRINH_DUYET=1 xanh cả gốc lẫn nhánh — miễn A11.
+Chromium bản BẬT trên gốc cec6887 (đỏ): thu_KHSINH1 90 đạt · 3 hỏng (A1 [360/390/430] Ngày sinh sau Thông tin) · thu_KHUI3d 172 đạt · 6 hỏng (A3 nút xưng hô lẫn nút Giới tính) · thu_KHUI4 142 đạt · 1 hỏng (A6 pl.cs.riengTu không có bút — dòng 5, ngoài màn)
+Chromium bản BẬT trên nhánh (xanh): thu_KHSINH1 93 đạt · 0 hỏng · thu_KHUI3d 178 đạt · 0 hỏng · thu_KHUI4 143 đạt · 0 hỏng
+Chromium bản TẮT (src gốc cb67838 + bài thử mới): thu_KHSINH1 93/0 · thu_KHUI3d 178/0 · thu_KHUI4 143/0 (tương đương bản cũ)
+SỐ CA cong_cu/thu_KHSINH1.js: 25
+SỐ CA cong_cu/thu_KHUI3d.js: 38
+SỐ CA cong_cu/thu_KHUI4.js: 24
+npm test (KHONG_TRINH_DUYET=1) trên nhánh: 156 đạt · 0 hỏng.
