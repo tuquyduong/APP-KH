@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { dinhDangNgay, dinhDangGia } from '../dinhDang.js';
 import { ngam } from '../api.js';
 import { slug } from '../duongDan.js';
-import { timMon, locTheoNhuCau, nhuCauCoMon, nhomTheoTen, khoaNhom, bieuTuongNhom, NHOM_MAC_DINH, anhNhomPos, anhTheoMa } from '../menuLoc.js';
+import { timMon, locTheoNhuCau, nhuCauCoMon, nhomTheoTen, khoaNhom, bieuTuongNhom, NHOM_MAC_DINH, anhNhomPos } from '../menuLoc.js';
 import Man, { NutQR } from '../components/Man.jsx';
 import TrangTai from '../components/TrangTai.jsx';
 import MonO, { AnhPos } from '../components/MonO.jsx';
@@ -19,7 +19,8 @@ import { dungNhuCauTuMenu, monNoiBat } from '../monPos.js';
 import { dungUuDai } from '../components/KhoiGoiYMon.jsx';
 import { xepNhomHL, nhomDangXemHL, MA_BAN_CHAY, MA_UU_DAI, MA_MOI, MA_HOT, MA_DAC_BIET, MA_TAT_CA_HL } from '../menuHL.js';
 import { NutChonNhomHL, TamChonNhomHL, ThanhTimHL } from '../components/MenuHL.jsx';
-import { goiNapDs, thuongGoi } from '../viTien.js';
+import { goiNapDs } from '../viTien.js';
+import KhoiGoiNap from '../components/KhoiGoiNap.jsx'; // KH-NAP-UUDAI: nhóm Nạp tiền vào ví — khối dùng chung với tab Ưu đãi
 import '../giaoDien/vi_tien.css';
 import '../giaoDien/menu_nap.css';
 import '../giaoDien/anh_pos.css'; // ảnh gói nạp POS (vt-goi-anh) — KH-HD-43
@@ -93,7 +94,6 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonNhuCau, 
   // Gói nạp: lần đầu + MỖI lần bấm tab Menu (Menu nằm trong cây, không tự gắn lại) hỏi POS NGẦM (bản mới dưới 5 phút thì bỏ qua; lỗi → hỏi lại). Lỗi / chưa tải → rỗng → ẩn lặng.
   useEffect(() => { ngam(() => cuaGoiNap.napNeuCu()); }, [lanVao]);
   const dsGoi = goiNapDs(dungKho(cuaGoiNap.kho).dl);
-  const goiPos = dungKho(cuaGoiNap.kho).dl; // bản /goi-nap thô — ảnh gói (hẹn v43; goiNapDs bỏ `anh`)
   const coNap = dsGoi.length > 0 && ndHien('hien.vt.nap') && ndHien('hien.menu.nap');
   const coGv = !!tt && (!coMenu || maGv.size > 0); // Giờ vàng tắt / không món ghép được → ẩn mọi chỗ
   // Ô nhóm theo MÃ POS; mã có đường dẫn trùng ô riêng của App (hoặc rỗng) không có ô — nhóm vẫn hiện ở "Tất cả".
@@ -209,27 +209,7 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonNhuCau, 
                   })}</div>
                 </div>
               )}
-              {hienNap && (
-                <div className="mn-nap">
-                  <div className="cat-title" {...ndDau('menu.nap.tieuDe')}><AnhPos duong={anh.nap} s={22} dau={ANH_NHOM} thay={<IcoVe ten="wallet" s={22} lop="mn-nap-ico" />} /> {nd('menu.nap.tieuDe')}</div>
-                  <Chu k="menu.nap.phu" as="div" className="mn-nap-phu" />
-                  {dsGoi.map((g) => {
-                    const th = thuongGoi(g), tra = dinhDangGia(g.tra), vao = dinhDangGia(g.vao);
-                    return (
-                      <div key={g.ma} className="vt-goi mn-nap-goi">
-                        <AnhPos duong={anhTheoMa(goiPos && goiPos.data, 'ma', g.ma)} lop="vt-goi-anh" dau={ndDau('vt.goi.anh')} />
-                        <div className="vt-goi-chu">
-                          <div className="vt-goi-ten" {...ndDau('vt.goi.pos')}>{g.ten}</div>
-                          <div className="vt-goi-so" {...ndDau('vt.goi.so')}>{ndPhan('vt.goi.so', { tra, vao: <b key="vao" {...ndDau('vt.goi.pos')}>{vao}</b> })}</div>
-                        </div>
-                        {th > 0 && <span className="vt-goi-thuong" {...ndDau('vt.goi.thuong')}>{nd('vt.goi.thuong', { thuong: dinhDangGia(th) })}</span>}
-                        <button type="button" className="mn-nap-nut" aria-label={nd('menu.nap.aria', { ten: g.ten, tra, vao })} onClick={() => moNapGoi(g.ma)} {...ndDau('menu.nap.nut')}>{nd('menu.nap.nut')}</button>
-                      </div>
-                    );
-                  })}
-                  <Chu k="vt.goi.nho" as="div" className="vt-goi-nho" />
-                </div>
-              )}
+              {hienNap && <KhoiGoiNap moNapGoi={moNapGoi} tieuDe={<div className="cat-title" {...ndDau('menu.nap.tieuDe')}><AnhPos duong={anh.nap} s={22} dau={ANH_NHOM} thay={<IcoVe ten="wallet" s={22} lop="mn-nap-ico" />} /> {nd('menu.nap.tieuDe')}</div>} />}
             </div>
           </>
         )}

@@ -21,6 +21,7 @@ import { Med } from '../components/BieuTuong.jsx';
 import MonO, { AnhMon } from '../components/MonO.jsx';
 import { bieuTuongMon } from '../menuLoc.js';
 import BangLoaiThe from '../components/BangLoaiThe.jsx';
+import KhoiGoiNap from '../components/KhoiGoiNap.jsx';
 import { TheHoiVienChung } from '../components/TheHoiVien.jsx';
 import { dungCoGioVang } from '../components/OGioVang.jsx';
 import { docChuongTrinh, sinhNhatHomNay } from '../chuongTrinh.js';
@@ -366,7 +367,9 @@ function UuDaiVoucherDiem({ dungVoucher }) {
 // Đã đăng nhập: nút mã thành viên nằm trên thẻ (thanh trên bỏ nút QR — không hai nút giống nhau trên một màn); tắt `hien.ud.dai` → nút về thanh trên.
 const VE_VOUCHER = 'ud-vi-voucher', VE_LICH_SU = 'ud-lich-su';
 const cuonToi = (id) => () => { const d = document.getElementById(id); if (d) d.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
-export default function UuDai({ dangNhap, menu, chonMon, moTaiKhoan, moHang, maSan, khiNhanXong, moQR, moGioVang, moDangNhap, moHoSo, moVi, moNap, moDoiQua, dungVoucher, maNoiBat, dungMaSanSale }) {
+// KH-NAP-UUDAI (chủ quán 13.12 15:06 "Phần nạp tiền nên có trong mục Ưu đãi"): khối gói nạp dùng chung với Menu ở cột phải, ngay dưới ví voucher + lịch sử điểm (đã đăng nhập) /
+// bảng các loại thẻ (vãng lai); tiêu đề kiểu mục của Ưu đãi (sec-head, hoa của demo). Bấm Nạp → `moNapGoi` (chưa đăng nhập: App đưa qua Đăng nhập rồi về đúng gói).
+export default function UuDai({ dangNhap, menu, chonMon, moTaiKhoan, moHang, maSan, khiNhanXong, moQR, moGioVang, moDangNhap, moHoSo, moVi, moNap, moNapGoi, moDoiQua, dungVoucher, maNoiBat, dungMaSanSale }) {
   const daiTrongDai = dangNhap && ndHien('hien.ud.dai');
   return (
     <Man id="rewards">
@@ -384,7 +387,10 @@ export default function UuDai({ dangNhap, menu, chonMon, moTaiKhoan, moHang, maS
           {ndHien('hien.uudai.sanSale') && <KhoiSanSale noiBat={maNoiBat} dungMa={dungMaSanSale} />}
           {dangNhap && <UuDaiNhapMa maSan={maSan} khiNhanXong={khiNhanXong} />}
         </div>
-        <div className="ud-cot">{dangNhap ? <UuDaiVoucherDiem dungVoucher={dungVoucher} /> : <BangLoaiThe moHang={moHang} />}</div>
+        <div className="ud-cot">
+          {dangNhap ? <UuDaiVoucherDiem dungVoucher={dungVoucher} /> : <BangLoaiThe moHang={moHang} />}
+          <KhoiGoiNap bat={ndHien('hien.ud.nap')} moNapGoi={moNapGoi} tieuDe={<div className="sec-head"><Chu k="ud.nap.tieuDe" as="h2" /></div>} />
+        </div>
       </div>
     </Man>
   );

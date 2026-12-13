@@ -125,6 +125,9 @@ export const TAI_KHOAN = [
   cU('ud.bang.khongThe', 'Bảng các loại thẻ: hàng không có thẻ', 'Không thẻ'),
   cU('ud.bang.dq', 'Bảng các loại thẻ: nút mở đặc quyền của hạng (chỉ hạng có quyền lợi ở POS)', 'Đặc quyền ›'),
   cU('ud.bang.dqGap', 'Bảng các loại thẻ: nút gập đặc quyền', 'Thu gọn ‹'),
+  // KH-NAP-UUDAI (chủ quán 13.12 15:06): khối gói nạp ở Ưu đãi (cột phải, dưới bảng thẻ / ví voucher). Dòng phụ, nút Nạp, dòng nhỏ cuối DÙNG CHUNG với Menu (menu.nap.phu, menu.nap.nut, vt.goi.nho)
+  { khoa: 'hien.ud.nap', man: 'Ưu đãi', ten: 'Hiện khối: gói nạp tiền vào ví (dưới bảng các loại thẻ / ví voucher; còn cần nút Nạp tiền ở Ví bật và quán có gói nạp)', loai: 'battat', macDinh: true },
+  cU('ud.nap.tieuDe', 'Khối gói nạp ở Ưu đãi: tiêu đề', 'Nạp tiền vào ví'),
   // góp ý 12:16: thẻ hạng lớn ở Tài khoản — nút xem đặc quyền (quyền lợi chủ quán nhập ở POS › Hạng thành viên)
   cU('ud.the.dq', 'Thẻ hội viên lớn (Tài khoản): nút mở đặc quyền của hạng', 'Xem đặc quyền ›'),
   cU('ud.the.dqGap', 'Thẻ hội viên lớn (Tài khoản): nút gập đặc quyền', 'Thu gọn đặc quyền ‹'),
