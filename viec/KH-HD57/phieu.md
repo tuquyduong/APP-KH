@@ -14,6 +14,7 @@ viec/KH-HD57/trang_thai.md
 thiet_ke/HOP_DONG_API_KH.md
 src/pages/DoiQua.jsx
 src/noiDung/nd/doiQua.js
+src/noiDung/nd/loiQuay.js
 cong_cu/thu_KHHD57.js
 cong_cu/thu_KHHD56.js
 cong_cu/thu_KHHD47.js
@@ -27,4 +28,5 @@ cong_cu/thu_KHANHNHAN.js
 ## Nghiệm thu
 - A1 hợp đồng = bản chép v57 từng byte, PHIEN_BAN 57, có "Ghi chú v57", khối máy đọc `phien_ban: 57` có mã `DOI_QUA_TAT`.
 - A2 DoiQua.jsx: `DOI_QUA_TAT` trong LOI_APP, nhánh 403 tải lại kho + hiện lời; chú thích ghi v57, không còn "chưa vào hợp đồng"; mục `dq.loi.DOI_QUA_TAT` ghi v57.
+- A2 mã mới của hợp đồng có ô sửa lời quầy `loiQuay.DOI_QUA_TAT` (luật KH-CHU-MA-1: mỗi mã khách thấy có đúng một ô; bài thu_KHCHUMA1 A2).
 - A3 không chữ mới viết thẳng (K10 không tăng); không đổi giao diện.
