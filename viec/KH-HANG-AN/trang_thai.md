@@ -37,3 +37,8 @@ Gốc 99cdaec + bài nhánh: KHHANGAN 23/24 (F1 ×3, F2, F4 Menu + Trang chủ 1
   POS giả (KHUI3a, KHUI3b); các bài khác còn POS giả thiếu `goi` (KHIOSWEB5, KHKHOP1, KHMUA1, KHMUA1b, KHTHANHDUOI1, KHUI3c) vẫn xanh vì không đọc phần hạng ẩn.
 - Nếu muốn mềm hơn với POS cũ: coi hạng THIẾU khoá `goi` (không phải mảng) là "chưa biết → giữ". Không làm vì trái câu chốt ("theo goiBan()") — chờ chat chọn.
 - Dải "Chưa mở bán" (`tier.cmp.chuaBan`, `tier.mo.chuaBan`) nay chỉ còn hiện cho khách đang giữ hạng đã tắt (xem hạng mình) — giữ danh mục, không xoá.
+
+## Cổng
+- Cổng: clone mới /tmp/cong_hangan_16902 (npm ci thật), base 99cdaec, trên a8adfe0: `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 99cdaec HEAD viec/KH-HANG-AN` → ✓ CỔNG CHẠY ĐẠT
+  (KHHANGAN đỏ hợp lệ trên gốc; miễn A11 bài cũ sửa: thu_KHUI3a, thu_KHUI3b).
+HEAD ĐÃ KIỂM: a8adfe0
