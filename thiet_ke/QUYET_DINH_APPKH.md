@@ -3,6 +3,12 @@
 <!-- Chat App KH ghi theo lời chủ quán. Nguồn sự thật cho mọi chat App KH và máy App KH: quyết định ở đây THẮNG ghi chú cũ trong phiếu / đặc tả.
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
+## 13.12.2026
+- **14:5x — Duyệt đợt 2 App KH (SAU khai trương): Ví gia đình · Giá Giờ vàng hiện TRƯỚC giờ · Điểm thưởng theo món** (KHÔNG chọn quà sinh nhật tự động). Mỗi việc: demo ảnh
+  (điện thoại + máy tính bảng) cho chủ quán duyệt TRƯỚC khi code; phần cần POS → gửi thư POS. Ví gia đình + điểm theo món cần POS làm cửa /api/kh trước; Giờ vàng trước giờ:
+  POS hẹn trường `uu_dai_sap_toi` sau khai trương (thư TRA_LOI_POS_GUI_APPKH_12122026b).
+- **14:53 — Menu GIỮ nhóm "Nhiều ưu đãi nhất"** ("trong menu có hết các mục để khách chọn").
+
 ## 12.12.2026
 - **22:53 — ĐỒNG Ý dòng "Quà đã đổi ›" ở Tài khoản (KH-QUA-DA-DOI)**: khách đã đăng nhập LÚC NÀO cũng xem lại được phiếu quà đã đổi (mã phiếu chờ nhận ở quầy, voucher đã đổi),
   kể cả khi POS tắt hết quà / tắt Đổi quà (lối "Đổi quà ›" ẩn, Kho quà không vào được — dòng 21:46). Dòng ở nhóm "Của tôi", ngay dưới "Điểm, ví và voucher"; chạm → /uudai/qua.
