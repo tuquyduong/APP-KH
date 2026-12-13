@@ -25,7 +25,7 @@ import '../giaoDien/doi_qua.css';
 const POS = ndDau('dq.pos');
 const NUT = { doi: 'dq.nut.doi', thieu: 'dq.nut.chuaDu', quay: 'dq.nut.quay' };
 const DA_DOI = { daDoiRoi: true };
-const LOI_APP = ['KHONG_DU_DIEM', 'QUA_KHONG_CO', 'QUA_DOI_O_QUAY', 'HET_QUA', 'DOI_QUA_TAT']; // DOI_QUA_TAT 403: mã hẹn (thư POS 12.12 — POS tắt Đổi quà), chưa vào hợp đồng
+const LOI_APP = ['KHONG_DU_DIEM', 'QUA_KHONG_CO', 'QUA_DOI_O_QUAY', 'HET_QUA', 'DOI_QUA_TAT']; // DOI_QUA_TAT 403: quán tắt Đổi quà (hợp đồng v57)
 
 // `cung()` = máy vẫn là KHÁCH lúc mở hộp (đọc kho máy mỗi lần, nên cửa sổ khác đăng nhập khách khác là thấy): cùng token, hoặc token đổi (gia hạn, đổi mật khẩu)
 // mà dấu vết khách `kh_chu` vẫn y như lúc mở hộp → gửi tiếp CÙNG ma_bam. Không gửi khi: hết token; khác khách (dấu vết đổi); chưa biết chủ mà token đổi;

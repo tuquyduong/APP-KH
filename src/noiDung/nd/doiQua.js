@@ -47,7 +47,7 @@ export const DOI_QUA = [
   chu('dq.loi.QUA_KHONG_CO', 'Báo lỗi (POS không gửi lời): quà không còn', 'Quà này không còn để đổi.'),
   chu('dq.loi.QUA_DOI_O_QUAY', 'Báo lỗi (POS không gửi lời): quà chỉ đổi ở quầy', 'Quà này đổi tại quầy'),
   chu('dq.loi.HET_QUA', 'Báo lỗi (POS không gửi lời): quà vừa hết', 'Quà này vừa hết.'),
-  chu('dq.loi.DOI_QUA_TAT', 'Báo lỗi (POS không gửi lời): quán vừa tắt Đổi quà ở POS (mã hẹn — thư POS 12.12, KH-DQ-LOI)', 'Quán đang tạm dừng đổi quà.'),
+  chu('dq.loi.DOI_QUA_TAT', 'Báo lỗi (POS không gửi lời): quán vừa tắt Đổi quà ở POS (hợp đồng v57, KH-DQ-LOI)', 'Quán đang tạm dừng đổi quà.'),
   khoa('dq.loiPos', 'Lời POS khi đổi không được (thiếu điểm, quà không còn, đổi tại quầy…)', 'POS · lời POS trả nguyên văn'),
   // Đã đổi quà (voucher)
   chu('dq.xong.lbl', 'Khối điểm: nhãn', 'Điểm còn lại', {}, X),

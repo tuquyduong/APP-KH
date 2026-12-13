@@ -112,8 +112,8 @@ async function bo(contents) {
   const hd = docTho('thiet_ke/HOP_DONG_API_KH.md');
   let mayDoc = null; try { mayDoc = JSON.parse(/<!-- HOP_DONG_MAY_DOC -->\s*```json\n([\s\S]*?)\n```/.exec(hd)[1]); } catch { /* thiếu */ }
   const menuTra = mayDoc ? JSON.stringify(mayDoc) : '';
-  k('C2 hợp đồng không đổi (bản chép POS — trường HẸN chưa gộp chưa vào): PHIEN_BAN 56, khối máy đọc không có khoá hẹn; menuLoc.js ghi rõ hẹn ANH-O-2 + 5 khoá',
-    /^PHIEN_BAN: 56$/m.test(hd) && !!mayDoc && mayDoc.phien_ban === 56 && !/o_co_dinh\.(ban_chay|uu_dai|moi|hot|dac_biet)/.test(menuTra)
+  k('C2 hợp đồng không đổi (bản chép POS — trường HẸN chưa gộp chưa vào): PHIEN_BAN ≥ 56 khớp khối máy đọc không có khoá hẹn; menuLoc.js ghi rõ hẹn ANH-O-2 + 5 khoá',
+    !!mayDoc && mayDoc.phien_ban >= 56 && new RegExp(`^PHIEN_BAN: ${mayDoc.phien_ban}$`, 'm').test(hd) && !/o_co_dinh\.(ban_chay|uu_dai|moi|hot|dac_biet)/.test(menuTra)
     && /Hẹn ANH-O-2[^\n]*`dacBiet \{ ban_chay, uu_dai, moi, hot, dac_biet \}`/.test(docTho('src/menuLoc.js')));
   const so = docTho('thiet_ke/QUYET_DINH_APPKH.md');
   const muc13 = (so.split('## 13.12.2026')[1] || '').split(/\n## /)[0];

@@ -116,6 +116,7 @@ const NGHIA = {
   QUA_KHONG_CO: 'Quà không còn hoặc đã tắt',
   QUA_DOI_O_QUAY: 'Quà này chỉ đổi tại quầy',
   KHONG_DU_DIEM: 'Chưa đủ điểm để đổi quà',
+  DOI_QUA_TAT: 'Quán tạm dừng đổi quà', // v57 (DOI-QUA-TAT-1)
   // Thẻ quà tặng (POS v35) — 7 mã GIFT_* khác App tự viết câu (gc.loi.*, src/viTien.js), không có ô ở đây
   GIFT_KHONG_GOP: 'Thẻ quà phải mua riêng một đơn',
   // Khách tự xoá tài khoản (POS v40, XOA-TK-1 — KH-HD-40)
