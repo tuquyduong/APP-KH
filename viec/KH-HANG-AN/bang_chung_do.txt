@@ -1,0 +1,9 @@
+Gốc cổng: 99cdaec (main sau gộp KH-QUA-DA-DOI). Số đỏ trên gốc đo bằng git worktree 99cdaec + bài của nhánh chép vào; chạy KHONG_TRINH_DUYET=1 (đúng số GitHub đếm).
+thu_KHHANGAN.js trên gốc: 7 đạt · 16 hỏng (A1–A5 thiếu giaHang.hangMo; B1 So sánh nhanh có cột TEST "Chưa mở bán"; B2 mở ?h=7 chọn TEST; B3 khách chưa hạng thấy TEST;
+  D1 / D3 thẻ món "Thường · TEST · Vàng · Kim Cương"; D4 Trang món có TEST; E1 / E2 dungNguCanhGia chưa lọc một chỗ) · trên nhánh 23 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHHANGAN.js: 23
+Bài thử cũ sửa (miễn — chỉ thêm chi_cap + goi cho POS giả đúng hợp đồng v10; phần không trình duyệt xanh cả gốc lẫn nhánh):
+thu_KHUI3a.js trên gốc: 44 đạt · 0 hỏng · nhánh 44 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHUI3a.js: 44
+thu_KHUI3b.js trên gốc: 59 đạt · 0 hỏng · nhánh 59 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHUI3b.js: 59
