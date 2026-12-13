@@ -4,3 +4,7 @@
 
 ## Thử tay (chủ quán)
 1. tuquyduong.com › Tài khoản › Điều kiện giao dịch chung › Điều 3: mục 3.3 và 3.6 ghi "theo Điều 9".
+
+## Cổng
+- Clone mới /tmp/cong_ds_30639: `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 55dee72 HEAD viec/KH-DIEU-SO` → ✓ CỔNG CHẠY ĐẠT.
+HEAD ĐÃ KIỂM: 190385f
