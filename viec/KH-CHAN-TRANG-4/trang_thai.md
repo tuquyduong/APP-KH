@@ -30,3 +30,6 @@ Gốc 99cdaec + bài nhánh: KHCHANTRANG4 45/20. Bản gốc KHCHANTRANG3 trên 
 - Số điện thoại / email hiện hai lần trên máy tính (dòng mới + trong ▾ Liên hệ) — theo phiếu (giữ nút Liên hệ). Chủ quán có thể chọn bỏ hai dòng đó trong ▾ Liên hệ sau.
 
 ## Cổng
+- Cổng: clone mới /tmp/cong_ct4_23781 (npm ci thật), base 99cdaec, trên 6303f74: `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 99cdaec HEAD viec/KH-CHAN-TRANG-4` → ✓ CỔNG CHẠY ĐẠT
+  (miễn A11 cho thu_KHCHANTRANG3.js theo ## Bài thử cũ sửa; thu_KHCHANTRANG4 đỏ hợp lệ trên gốc, SỐ CA khớp). `cong.js tinh` → chỉ thiếu dòng HEAD ĐÃ KIỂM (A19) — ghi ở dưới.
+HEAD ĐÃ KIỂM: 6303f74
