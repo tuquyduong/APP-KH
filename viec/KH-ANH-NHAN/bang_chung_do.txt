@@ -1,0 +1,5 @@
+Gốc cổng: 66461ea (main sau gộp KH-DIEU-SO). Số đỏ trên gốc đo bằng git worktree 66461ea + bài của nhánh chép vào; chạy KHONG_TRINH_DUYET=1 (đúng số GitHub đếm).
+thu_KHANHNHAN.js trên gốc: 7 đạt · 8 hỏng (A1 anhNhomPos chưa đọc 5 khoá hẹn ANH-O-2 → không có dacBiet, A2 null / sai dạng / vắng khoá, A3 POS hôm nay / POS cũ,
+  B1 nút chọn nhóm + tiêu đề nhóm đặc biệt không vẽ ảnh POS (Menu dựng bằng react-dom/server), B1 ảnh không gắn mục 🔒 menu.nhom.anh, C1 Menu.jsx chưa ghép anh cho mảng dacBiet,
+  C2 menuLoc.js chưa ghi hẹn ANH-O-2, C3 sổ quyết định chưa có dòng 15:06) · trên nhánh 15 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHANHNHAN.js: 15
