@@ -1,0 +1,15 @@
+Bài thử đổi chạy trên GỐC f661318 (main sau KH-ANH-NHAN; KHONG_TRINH_DUYET=1):
+cong_cu/thu_KHHD57.js:
+    ✗ A1 thiet_ke/HOP_DONG_API_KH.md = bản chép v57 (viec/KH-HD57/hop_dong_v57.md) từng byte, PHIEN_BAN 57, có "Ghi chú v57"
+    ✗ A1 khối máy đọc: phien_ban 57, danh sách mã lỗi có DOI_QUA_TAT
+    ✗ A2 DoiQua.jsx: DOI_QUA_TAT trong LOI_APP; chú thích ghi hợp đồng v57, hết "chưa vào hợp đồng"  — const LOI_APP = ['KHONG_DU_DIEM', 'QUA_KHONG_CO', 'QUA_DOI_O_QUAY', 'HET_QUA', 'DOI_QUA_TAT']; // DOI_QUA_TAT 403: mã hẹn (thư POS 12.12 — POS tắt Đổi quà), chưa vào hợp đồng
+    ✗ A2 mục /admin dq.loi.DOI_QUA_TAT ghi hợp đồng v57, chữ mặc định giữ "Quán đang tạm dừng đổi quà."  —   chu('dq.loi.DOI_QUA_TAT', 'Báo lỗi (POS không gửi lời): quán vừa tắt Đổi quà ở POS (mã hẹn — thư POS 12.12, KH-DQ-LOI)', 'Quán đang tạm dừng đổi quà.'),
+    ✗ A2 ô sửa lời quầy loiQuay.DOI_QUA_TAT có (mã mới v57 — luật KH-CHU-MA-1)
+  3 đạt · 5 hỏng
+
+Trên nhánh (KHONG_TRINH_DUYET=1):
+SỐ CA thu_KHHD57.js: 8
+SỐ CA thu_KHHD56.js: 15
+SỐ CA thu_KHHD47.js: 8
+SỐ CA thu_KHSODIACHI.js: 27
+SỐ CA thu_KHANHNHAN.js: 15
