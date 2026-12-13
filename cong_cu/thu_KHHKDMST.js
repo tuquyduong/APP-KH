@@ -29,7 +29,7 @@ const CHON = { ...DU, so_dkhkd: null, nguoi_dai_dien: null }; // lựa chọn c�
   const DM = Object.fromEntries((IDX.DANH_MUC || []).map((m) => [m.khoa, m]));
   k('A0 mục mới ct.hkd.mstDau "Mã số thuế:" (nhóm Chân trang, sửa được ở /admin)', !!DM['ct.hkd.mstDau'] && DM['ct.hkd.mstDau'].macDinh === 'Mã số thuế:' && DM['ct.hkd.mstDau'].man === 'Chân trang');
   const ph = doc('src/components/PhapLy.jsx'), ve = doc('src/pages/VeTuQuyDuong.jsx');
-  k('A1 chân trang: ngày / nơi cấp nối sau số GCN khi có, sau MST khi số GCN ẩn', /\{HKD\.soDk && <>\{nhan\('ct\.hkd\.dk'\)\} \{gt\(HKD\.soDk\)\}\{cap\}<\/>\}/.test(ph) && /\{nhan\(HKD\.soDk \? 'ct\.hkd\.mst' : 'ct\.hkd\.mstDau'\)\} \{gt\(mst\)\}\{!HKD\.soDk && cap\}/.test(ph));
+  k('A1 chân trang: ngày / nơi cấp ở cuối dòng số GCN / MST (không còn đòi có số GCN); MST đầu dòng dùng nhãn ct.hkd.mstDau', /\{gt\(mst\)\}<\/>\}\n\s*\{cap\}/.test(ph) && !/HKD\.soDk && capK &&/.test(ph) && /nhan\(HKD\.soDk \? 'ct\.hkd\.mst' : 'ct\.hkd\.mstDau'\)/.test(ph));
   k('A2 /ve-tu-quy-duong: nơi / ngày cấp nối sau số GCN khi có, sau MST khi số GCN ẩn', /\['ve\.hkd\.dk', <>\{HKD\.soDk\}\{cap\}<\/>\]/.test(ve) && /\['ve\.hkd\.mst', <>\{HKD\.mst\}\{!HKD\.soDk && cap\}<\/>\]/.test(ve));
 
   console.log('Phần 2 — App thật trong Chromium');

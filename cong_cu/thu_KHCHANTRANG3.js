@@ -220,7 +220,8 @@ async function trinhDuyet(pw) {
   await may('null 4', { quan: { so_dkhkd: null, ma_so_thue: '8000999111', dia_chi: null } }, async (t) => {
     const hk = await dongHkd(t);
     const chu = await t.locator('.ctw').innerText();
-    k('D3 POS null số ĐKKD + địa chỉ, có MST → dòng "MST <mst>" (không ngày / nơi cấp mồ côi), không "null" / "undefined"', J(hk) === J([DONG_DU[0], 'MST 8000999111', DONG_DU[3]]) && !/null|undefined/.test(chu), J(hk));
+    // KH-HKD-MST (chủ quán 13.12 17:12): số GCN ẩn → "Mã số thuế: <mst>" + ngày / nơi cấp nối sau (không mất), nhãn ct.hkd.mstDau
+    k('D3 POS null số ĐKKD + địa chỉ, có MST → dòng "Mã số thuế: <mst> · cấp ngày … tại …", không "null" / "undefined"', J(hk) === J([DONG_DU[0], `Mã số thuế: 8000999111 · cấp ngày ${DU.ngay_cap_dkhkd} tại ${DU.noi_cap_dkhkd}`, DONG_DU[3]]) && !/null|undefined/.test(chu), J(hk));
   });
   await may('sua nhan', { nd: { 'ct.hkd.chuHo': 'Người đại diện:', 'ct.hkd.cap': ' · do {noi} cấp ngày {ngay}', 'tk.ho.ve': 'Giới thiệu quán' } }, async (t) => {
     const hk = await dongHkd(t);
