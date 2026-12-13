@@ -19,8 +19,12 @@ Trước việc này: số GCN null → ngày / nơi cấp BIẾN MẤT (chỉ n
 - src/pages/VeTuQuyDuong.jsx
 - src/noiDung/nd/phapLy.js
 - cong_cu/thu_KHHKDMST.js
+- cong_cu/thu_KHCHANTRANG3.js
 - cong_cu/no_chu_cung.txt
 - thiet_ke/QUYET_DINH_APPKH.md
+
+## Bài thử cũ sửa
+- cong_cu/thu_KHCHANTRANG3.js — chỉ phần Chromium D3: chủ quán 17:12 đổi luật, số GCN ẩn thì ngày / nơi cấp nối sau MST và nhãn "Mã số thuế:" (trước: bỏ ngày / nơi cấp, nhãn "MST")
 
 ## Ngân sách
 ~10 dòng src + ~120 dòng thử. **Phương án đơn giản nhất:** một biến `cap` dùng chung, nối sau số GCN nếu có, không thì sau MST.
