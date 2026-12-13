@@ -47,7 +47,9 @@ const BAT_ND = (o) => JSON.stringify({ so_ban: 3, gia_tri: o });
 
 (async () => {
   console.log('Phần 1 — đọc nguồn, danh mục');
-  const menu = doc('src/pages/Menu.jsx'), app = doc('src/App.jsx'), css = docTho('src/giaoDien/menu_nap.css');
+  // KH-NAP-UUDAI: thẻ gói + nút Nạp nằm ở khối DÙNG CHUNG src/components/KhoiGoiNap.jsx (Menu và Ưu đãi cùng dùng) — các ca đọc nguồn Menu đọc cả tệp đó.
+  const khoi = doc('src/components/KhoiGoiNap.jsx'), menuRieng = doc('src/pages/Menu.jsx');
+  const menu = menuRieng + khoi, app = doc('src/App.jsx'), css = docTho('src/giaoDien/menu_nap.css');
 
   await thu('A1', async () => {
     k("A1 Menu.jsx: NAP_SLUG = 'nap-tien' (slug riêng, khác THE_SLUG / GV_SLUG)", /const NAP_SLUG = 'nap-tien'/.test(menu));
@@ -66,6 +68,8 @@ const BAT_ND = (o) => JSON.stringify({ so_ban: 3, gia_tri: o });
     k('A3 Menu.jsx: không ô chọn (radio), không sắp xếp lại gói', !/radio|aria-checked/.test(menu) && !/dsGoi\.(slice\()?[^;]*\.sort\(|\.sort\([^)]*\)[^;]*dsGoi/.test(menu));
     k('A3 Menu.jsx: thẻ gói dùng lại lớp vt-goi, chữ vt.goi.so / vt.goi.thuong / vt.goi.nho, nhãn thưởng từ thuongGoi', /vt-goi/.test(menu) && /vt\.goi\.so/.test(menu) && /vt\.goi\.thuong/.test(menu) && /vt\.goi\.nho/.test(menu) && /thuongGoi\(/.test(menu));
     k('A4 Menu.jsx: nút Nạp gọi moNapGoi(mã gói)', /moNapGoi\(\w+\.ma\)/.test(menu) && /moNapGoi/.test(menu.split('export default function Menu')[1].split(')')[0]));
+    k('A4 KH-NAP-UUDAI: thẻ gói + nút Nạp ở khối dùng chung KhoiGoiNap.jsx; Menu vẽ <KhoiGoiNap moNapGoi={moNapGoi} …> (tiêu đề cat-title menu.nap.tieuDe), không tự vẽ thẻ gói',
+      /moNapGoi\(g\.ma\)/.test(khoi) && /className="vt-goi mn-nap-goi"/.test(khoi) && /<KhoiGoiNap moNapGoi=\{moNapGoi\} tieuDe=\{<div className="cat-title" \{\.\.\.ndDau\('menu\.nap\.tieuDe'\)\}>/.test(menuRieng) && !/vt-goi/.test(menuRieng));
     k("A4 App.jsx: <Menu … moNapGoi={(ma) => di(taoDuongDan('napvi', { goi: ma }))} />", /<Menu [^\n]*moNapGoi=\{\(ma\) => di\(taoDuongDan\('napvi', \{ goi: ma \}\)\)\}/.test(app));
   });
   await thu('A5', async () => {

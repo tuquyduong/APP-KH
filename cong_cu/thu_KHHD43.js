@@ -125,7 +125,9 @@ const A = (t) => `/api/pos/anh-app/${t}/v1`;
     /export function AnhPos\(/.test(monO) && /export function dungAnhPos\(/.test(monO) && /function AnhMon[\s\S]*?<AnhPos /.test(monO)
     && /<AnhPos /.test(menu) && /<AnhPos /.test(vi) && /<AnhPos /.test(dq) && /dungAnhPos\(/.test(thv) && /anhNhomPos\(/.test(menu));
   k('A3 TheHoiVien.jsx: ảnh thẻ (anhHang + lớp thv-anh / co-anh), data-nd the.thv.anh; thẻ hạng lớn (TheHangLon) truyền id hạng', /anhHang\(/.test(thv) && /thv-anh/.test(thv) && /co-anh/.test(thv) && /'the\.thv\.anh'/.test(thv) && /hang=\{\{ id: h\.id,/.test(ud));
-  k('A4 Ví + Menu (gói nạp) đọc ảnh /goi-nap; Đổi quà đọc ảnh /qua — cùng anhTheoMa', /anhTheoMa\(/.test(vi) && /anhTheoMa\(/.test(menu) && /anhTheoMa\(/.test(dq));
+  // KH-NAP-UUDAI: thẻ gói nạp của Menu (và Ưu đãi) chuyển vào khối dùng chung src/components/KhoiGoiNap.jsx
+  const khoiNap = boCT(docTho('src/components/KhoiGoiNap.jsx'));
+  k('A4 Ví + khối gói nạp dùng chung (Menu, Ưu đãi) đọc ảnh /goi-nap; Đổi quà đọc ảnh /qua — cùng anhTheoMa', /anhTheoMa\(/.test(vi) && /anhTheoMa\(/.test(khoiNap) && /<AnhPos /.test(khoiNap) && /<KhoiGoiNap /.test(menu) && /anhTheoMa\(/.test(dq));
   const css = docTho('src/giaoDien/anh_pos.css');
   k('A3 CSS ảnh POS ở tệp App thêm (anh_pos.css): ảnh thẻ object-fit cover phủ kín; không màu (K9); demo*.css không đổi', /\.thv-anh\{[^}]*object-fit:cover/.test(css.replace(/\s/g, '')) && !/#[0-9a-f]{3,8}\b|rgba?\(/i.test(css));
 
