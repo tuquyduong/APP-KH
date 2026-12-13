@@ -33,3 +33,8 @@ viec/KH-NAP-UUDAI/so_anh/ud_nap_390_vanglai.png · ud_nap_390_dangnhap.png · ud
 - Tên công tắc `hien.vt.nap` ở /admin vẫn ghi "nút Nạp tiền (ô số dư ở Ví + nút nhỏ ở Ưu đãi)" — nay nó cũng ẩn khối nạp ở Ưu đãi và Menu (như trước với Menu). Chưa sửa
   chữ mô tả (ngoài phạm vi; bài cũ có thể canh chữ này).
 - Đã đăng nhập: Ưu đãi giờ có 2 lối nạp (nút "+" trên thanh Số dư ví → Ví + bảng chọn gói, và khối gói nạp). Giữ nút "+" theo phiếu — chủ quán xem ảnh rồi chọn có bỏ "+" không.
+
+## Cổng
+- Cổng: clone mới /tmp/cong_napud_9120 (npm ci thật), base 99cdaec, trên 64279bc: `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 99cdaec HEAD viec/KH-NAP-UUDAI` → ✓ CỔNG CHẠY ĐẠT
+  (không miễn, không cảnh báo; KHNAPUUDAI / KHNAP2 / KHHD43 / KHUUDAIGON đỏ hợp lệ trên gốc, SỐ CA khớp).
+HEAD ĐÃ KIỂM: 64279bc
