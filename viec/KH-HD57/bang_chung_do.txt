@@ -6,10 +6,22 @@ cong_cu/thu_KHHD57.js:
     ✗ A2 mục /admin dq.loi.DOI_QUA_TAT ghi hợp đồng v57, chữ mặc định giữ "Quán đang tạm dừng đổi quà."  —   chu('dq.loi.DOI_QUA_TAT', 'Báo lỗi (POS không gửi lời): quán vừa tắt Đổi quà ở POS (mã hẹn — thư POS 12.12, KH-DQ-LOI)', 'Quán đang tạm dừng đổi quà.'),
     ✗ A2 ô sửa lời quầy loiQuay.DOI_QUA_TAT có (mã mới v57 — luật KH-CHU-MA-1)
   3 đạt · 5 hỏng
+cong_cu/thu_KHHD56.js:
+    ✗ A1 bản chép v56 còn nguyên; thiet_ke/HOP_DONG_API_KH.md PHIEN_BAN ≥ 57 (bản mới nhất từ KH-HD57), có "Ghi chú v56"
+  14 đạt · 1 hỏng
+cong_cu/thu_KHHD47.js:
+    ✗ A1 bản chép v47 còn nguyên; thiet_ke/HOP_DONG_API_KH.md PHIEN_BAN ≥ 57 (bản mới nhất từ KH-HD57), còn Ghi chú v46 + v47
+  7 đạt · 1 hỏng
+cong_cu/thu_KHSODIACHI.js:
+    ✗ P6 bản chép v48 còn nguyên; thiet_ke/HOP_DONG_API_KH.md PHIEN_BAN ≥ 57 (bản mới nhất từ KH-HD57), còn Ghi chú v48
+  26 đạt · 1 hỏng
+cong_cu/thu_KHANHNHAN.js:
+    ✗ C2 hợp đồng không đổi (bản chép POS — trường HẸN chưa gộp chưa vào): PHIEN_BAN ≥ 57 (từ KH-HD57) khớp khối máy đọc không có khoá hẹn; menuLoc.js ghi rõ hẹn ANH-O-2 + 5 khoá
+  14 đạt · 1 hỏng
 
 Trên nhánh (KHONG_TRINH_DUYET=1):
-SỐ CA thu_KHHD57.js: 8
-SỐ CA thu_KHHD56.js: 15
-SỐ CA thu_KHHD47.js: 8
-SỐ CA thu_KHSODIACHI.js: 27
-SỐ CA thu_KHANHNHAN.js: 15
+SỐ CA cong_cu/thu_KHHD57.js: 8
+SỐ CA cong_cu/thu_KHHD56.js: 15
+SỐ CA cong_cu/thu_KHHD47.js: 8
+SỐ CA cong_cu/thu_KHSODIACHI.js: 27
+SỐ CA cong_cu/thu_KHANHNHAN.js: 15

@@ -38,8 +38,8 @@ const VANG = { id: 2, ten: 'Vàng' }, BAC = { id: 1, ten: 'Bạc' };
 (async () => {
   console.log('Phần 1 — hợp đồng, hàm thuần');
   const hd = docTho('thiet_ke/HOP_DONG_API_KH.md');
-  k('A1 bản chép v56 còn nguyên; thiet_ke/HOP_DONG_API_KH.md PHIEN_BAN ≥ 56 (bản mới nhất — luật KH-HD57), có "Ghi chú v56"',
-    !!hd && /^PHIEN_BAN: 56$/m.test(docTho('viec/KH-HD56/hop_dong_v56.md') || '') && +((/^PHIEN_BAN: (\d+)$/m.exec(hd) || [])[1]) >= 56 && /### Ghi chú v56/.test(hd));
+  k('A1 bản chép v56 còn nguyên; thiet_ke/HOP_DONG_API_KH.md PHIEN_BAN ≥ 57 (bản mới nhất từ KH-HD57), có "Ghi chú v56"',
+    !!hd && /^PHIEN_BAN: 56$/m.test(docTho('viec/KH-HD56/hop_dong_v56.md') || '') && +((/^PHIEN_BAN: (\d+)$/m.exec(hd) || [])[1]) >= 57 && /### Ghi chú v56/.test(hd));
   k('A1 hợp đồng ghi `co[].uu_dai` cùng dạng `uu_dai` của món và `mon[].co` ở GET /don/:ma (khối máy đọc)',
     /`co\[\]` thêm `uu_dai`: `\{ gia, pt, hang\[\] \{ hang_id, gia, pt \} \} \| null`/.test(hd) && /"don\.mon\[\]\.co"/.test(hd));
 
