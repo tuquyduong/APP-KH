@@ -42,3 +42,8 @@ Gốc 99cdaec + bài nhánh: KHHANGAN 23/24 (F1 ×3, F2, F4 Menu + Trang chủ 1
 - Cổng: clone mới /tmp/cong_hangan_16902 (npm ci thật), base 99cdaec, trên a8adfe0: `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 99cdaec HEAD viec/KH-HANG-AN` → ✓ CỔNG CHẠY ĐẠT
   (KHHANGAN đỏ hợp lệ trên gốc; miễn A11 bài cũ sửa: thu_KHUI3a, thu_KHUI3b).
 HEAD ĐÃ KIỂM: a8adfe0
+
+## Cổng sau rebase lên main b9047a9 (KH-NAP-UUDAI)
+- npm test 164/0; Chromium KHHANGAN 47/0 · KHNAPUUDAI 92/0 · KHUUDAIGON 161/0.
+- Clone mới /tmp/cong_ha2_16908: `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . b9047a9 HEAD viec/KH-HANG-AN` → ✓ CỔNG CHẠY ĐẠT.
+HEAD ĐÃ KIỂM: d791e2a
