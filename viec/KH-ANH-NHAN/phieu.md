@@ -15,7 +15,9 @@ App làm sẵn theo trường HẸN: có ảnh → vẽ ảnh POS; vắng khoá 
 - B Mất mạng: bản menu lưu trên máy (src/menuLuu.js, giữ nguyên cả `o_co_dinh`) còn 5 khoá → mở lại Menu từ bản lưu vẫn có ảnh nhóm đặc biệt.
 - B Nhóm của quán, ô Tất cả / Nạp tiền / Thẻ thành viên, kiểu Menu hiện tại: không đổi.
 - C Không chữ mới cho khách. Ảnh lấy từ POS = nhóm A: ảnh vẽ qua `HinhO` gắn sẵn mục khoá 🔒 `menu.nhom.anh` (data-nd + data-nd-khoa "pos") như ảnh nhóm món — không mục mới.
-- C Hợp đồng thiet_ke/HOP_DONG_API_KH.md: ghi chú "HẸN ANH-O-2" ở mục "Đã hẹn" mô tả 5 khoá; KHÔNG đổi PHIEN_BAN / khối máy đọc.
+- C Hợp đồng thiet_ke/HOP_DONG_API_KH.md KHÔNG đổi (bản chép POS v56 — phải trùng từng byte `viec/KH-HD56/hop_dong_v56.md`, 10 bài canh: KHUI3b A1, KHMUA3 D1,
+  KHHD47 A1, KHHD56, KHMUA1b, KHMUA1c, KHQC1, KHSODIACHI, KHSOHD1, KHTHE1). Trường HẸN ghi ở chú thích `anhNhomPos` (src/menuLoc.js) + sổ quyết định; vào hợp đồng khi POS gộp ANH-O-2
+  (bản chép mới `hop_dong_v<N>.md`) — xem ## Câu hỏi.
 - C Sổ thiet_ke/QUYET_DINH_APPKH.md mục 13.12.2026: một dòng 15:06.
 
 ## Phạm vi
@@ -26,9 +28,13 @@ App làm sẵn theo trường HẸN: có ảnh → vẽ ảnh POS; vắng khoá 
 - viec/KH-ANH-NHAN/so_anh/*.png
 - src/menuLoc.js
 - src/pages/Menu.jsx
-- thiet_ke/HOP_DONG_API_KH.md
 - thiet_ke/QUYET_DINH_APPKH.md
 - cong_cu/thu_KHANHNHAN.js
+
+## Câu hỏi
+- Việc giao: "thêm ghi chú HẸN ANH-O-2 vào thiet_ke/HOP_DONG_API_KH.md, không đổi số phiên bản". Không làm được mà giữ luật kho: tệp này phải trùng TỪNG BYTE bản chép
+  mới nhất `viec/*/hop_dong_v<N>.md` (v56 của KH-HD56) — sửa là 10 bài đỏ; thêm bản chép v56 thứ hai thì "bản mới nhất" tuỳ thứ tự thư mục (mong manh) và trái nguyên tắc
+  "Chủ: POS". Máy để hợp đồng nguyên; chat chọn: (a) chờ POS gộp ANH-O-2 rồi chép bản mới (cách thường lệ), hoặc (b) chat cho phép thêm mục "Đã hẹn" kèm bản chép mới.
 
 ## Ngân sách
 ~6 dòng src + ~200 dòng thử.
