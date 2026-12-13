@@ -19,10 +19,10 @@ Thông tin đăng ký hộ kinh doanh được công bố ở chân trang web tu
 ## Điều 3. Sản phẩm, giá và hoá đơn
 3.1. Giá bán, món, topping, combo và giá theo hạng thành viên được hiển thị tại quầy và trên App. Giá đã bao gồm các khoản thuế theo quy định (nếu có); phí giao hàng (nếu có) được ghi riêng trước khi bạn đặt.
 3.2. Giá do hệ thống của Tứ Quý Đường tính tại thời điểm đặt. Nếu giá thay đổi trong lúc bạn đang đặt trên App, App sẽ báo giá mới để bạn xác nhận lại trước khi đơn được tạo. Giá của đơn đã thanh toán không thay đổi.
-3.3. Món ở quầy được bán theo đơn vị nguyên (ly, chai, túi…). Món hết hàng không được bán; trường hợp hệ thống đã nhận đơn nhưng quán không thể làm món, chúng tôi hoàn tiền phần món đó theo Điều 8.
+3.3. Món ở quầy được bán theo đơn vị nguyên (ly, chai, túi…). Món hết hàng không được bán; trường hợp hệ thống đã nhận đơn nhưng quán không thể làm món, chúng tôi hoàn tiền phần món đó theo Điều 9.
 3.4. Mỗi đơn có hoá đơn (bản in tại quầy hoặc hoá đơn điện tử trong App) ghi các món, giá gốc, các khoản giảm, tổng tiền, cách thanh toán và mã giao dịch ngân hàng (nếu chuyển khoản).
 3.5. **Thực đơn và vận hành:** Tứ Quý Đường có thể thay đổi thực đơn, công thức, giá bán, giờ mở cửa, giờ nhận đơn App và khu vực giao hàng theo tình hình kinh doanh; thay đổi được cập nhật tại quầy và trên App trước khi áp dụng và không ảnh hưởng đến đơn bạn đã thanh toán. Ảnh món mang tính minh hoạ; ly, topping, cách trình bày thực tế có thể khác đôi chút.
-3.6. **Tạm ngừng nhận đơn:** khi quá tải, hết nguyên liệu, mất điện, mất mạng, thời tiết xấu hoặc sự cố khác, quán có thể tạm ngừng nhận đơn App hoặc từ chối một đơn chưa bắt đầu làm; nếu bạn đã thanh toán, quán hoàn đủ tiền theo Điều 8.
+3.6. **Tạm ngừng nhận đơn:** khi quá tải, hết nguyên liệu, mất điện, mất mạng, thời tiết xấu hoặc sự cố khác, quán có thể tạm ngừng nhận đơn App hoặc từ chối một đơn chưa bắt đầu làm; nếu bạn đã thanh toán, quán hoàn đủ tiền theo Điều 9.
 
 ## Điều 4. Sản phẩm thảo mộc và lưu ý sức khoẻ
 4.1. Đồ uống của Tứ Quý Đường là thực phẩm, đồ uống dùng hằng ngày theo hướng dưỡng sinh; **không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh**. Các nhãn nhu cầu, thể trạng, công dụng trên thực đơn và App (ví dụ "ngủ ngon", "giải nhiệt") chỉ mang tính tham khảo theo kinh nghiệm dưỡng sinh truyền thống.

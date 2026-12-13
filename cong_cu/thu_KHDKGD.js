@@ -23,7 +23,7 @@ try { PG = require(path.join(GOC, 'viec/KH-THU-TONG-1/pos_gia.js')); } catch { /
 const TEP_DK = 'src/noiDung/coDinh/dieu_kien_v1.md';
 // sha256 của bản CHỐT `DIEU_KIEN_GIAO_DICH_CHUNG_v5_CHOT.md` (= v4 chủ quán duyệt 11.12 12:55, bỏ chữ "không ghi nợ" ở Điều 5.1 — chủ quán 11.12 18:04)
 // — tệp trong App phải TRÙNG TỪNG BYTE (không ai sửa chữ).
-const BAM_CHOT = 'b4073279323ecca0899c79e85b2dcd4b28d1bfd2c44c140d6cc16a435afe1e83'; // KH-DIA-CHI-CS 13.12 16:26: bản CHỐT v5 + địa chỉ Điều 1 theo giấy ATTP (chỉ dòng đó khác)
+const BAM_CHOT = '7d70d3756b106b17e2b020c486eb04a0c11c231b10b43daeb03d1daa7fa0d46c'; // bản CHỐT v5 + địa chỉ Điều 1 theo giấy ATTP (KH-DIA-CHI-CS) + 3.3 / 3.6 dẫn Điều 9 (KH-DIEU-SO)
 // Dòng chân trang → chữ phải có trong tên Điều nó mở (kiểm số Điều ở DIEU_CUA_DONG còn đúng với văn bản).
 const TEN_DIEU = { 'pl.cs.giao': 'Giao hàng', 'pl.cs.doiTra': 'Huỷ đơn, hoàn tiền', 'pl.cs.thanhToan': 'thanh toán', 'pl.cs.khieuNai': 'Khiếu nại' };
 const THU_TU_BAT = ['pl.cs.dkgd', 'pl.cs.giao', 'pl.cs.doiTra', 'pl.cs.thanhToan', 'pl.cs.riengTu', 'pl.cs.khieuNai'];

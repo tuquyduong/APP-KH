@@ -4,6 +4,8 @@
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
 ## 13.12.2026
+- **17:05 — Điều kiện giao dịch chung 3.3 / 3.6 dẫn "Điều 8" → "Điều 9" (hoàn tiền) (KH-DIEU-SO; chat Thông báo website soát trước khi nộp hồ sơ Bộ Công Thương):**
+  sửa lỗi đánh số tại chỗ, KHÔNG tăng phiên bản đồng ý (như dòng 16:26).
 - **16:26 — Sửa địa chỉ người bán ở Điều 1 Chính sách riêng tư (bản đang dùng, chinh_sach_v2.md) và Điều kiện giao dịch chung (dieu_kien_v1.md) theo giấy chứng nhận ATTP:**
   "Nhà liền kề 4, ngõ 129D đường Trương Định, phường Tương Mai, thành phố Hà Nội" (KH-DIA-CHI-CS). Sửa lỗi chữ tại chỗ, KHÔNG tăng phiên bản đồng ý (không đổi quyền / nghĩa vụ →
   khách không phải đồng ý lại); nguyên văn cũ giữ trong git (main 148b8f4) — ngoại lệ có ghi sổ của luật "không sửa đè bản đã phát hành".
