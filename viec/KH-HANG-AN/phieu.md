@@ -31,7 +31,13 @@ khách thấy; NGOẠI LỆ khách đang GIỮ hạng đó (/toi.khach.hang) v�
 - src/giaHang.js
 - src/heThong.js
 - cong_cu/thu_KHHANGAN.js
+- cong_cu/thu_KHUI3a.js
+- cong_cu/thu_KHUI3b.js
 - thiet_ke/QUYET_DINH_APPKH.md
+
+## Bài thử cũ sửa
+- cong_cu/thu_KHUI3a.js — POS giả trước v10 (/hang không `chi_cap`, `goi`): Vàng, Kim cương nay bị coi là hạng không gói bán (đã tắt) → ẩn, phần Chromium D2 / D4 đỏ; chỉ thêm `chi_cap: false, goi: [{ so_thang: 12, gia: gia_the }]` cho đúng hợp đồng v10, không đổi ca nào
+- cong_cu/thu_KHUI3b.js — cùng lý do (Vàng không `goi` → ẩn, phần Chromium E3 đỏ); chỉ thêm `chi_cap: false, goi` cho đúng hợp đồng v10, không đổi ca nào
 
 ## Ngân sách
 ~8 dòng src + ~230 dòng thử.
