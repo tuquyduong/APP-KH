@@ -36,3 +36,4 @@ HEAD ĐÃ KIỂM: 91e3f91
 - Rebase lên main 11dd6ee (13.12, sau KH-DIA-CHI-CS · KH-DIEU-SO · KH-HKD-MST): `KHONG_TRINH_DUYET=1 npm test` 168 đạt · 0 hỏng; thu_KHANHNHAN Chromium 43/0.
   Cổng: clone mới /tmp/cong_an2_23936 (npm ci thật), base 11dd6ee, trên d704d3b → ✓ CỔNG CHẠY ĐẠT.
 - Hợp đồng: chọn (a) — chờ POS gộp ANH-O-2 rồi chép bản hợp đồng mới (không sửa HOP_DONG_API_KH.md lúc này).
+HEAD ĐÃ KIỂM: d704d3b
