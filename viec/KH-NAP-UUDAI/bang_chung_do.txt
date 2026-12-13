@@ -1,0 +1,12 @@
+Gốc cổng: 99cdaec (main sau gộp KH-QUA-DA-DOI). Số đỏ trên gốc đo bằng git worktree 99cdaec (/tmp/goc_napud) + bài của nhánh chép vào; chạy KHONG_TRINH_DUYET=1 (đúng số GitHub đếm).
+thu_KHNAPUUDAI.js trên gốc: 9 đạt · 16 hỏng (A1 thiếu hien.ud.nap / ud.nap.tieuDe, A2 chưa có KhoiGoiNap.jsx, B1 Ưu đãi không có khối gói nạp (vãng lai + đã đăng nhập),
+  B2 vị trí cột phải, B4 công tắc / sửa tiêu đề, C1 Menu chưa dùng khối chung, C2 App.jsx chưa truyền moNapGoi cho Ưu đãi) · trên nhánh 25 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHNAPUUDAI.js: 25
+Bài cũ đổi theo luật mới (đỏ trên gốc — bài đỏ hợp lệ):
+thu_KHNAP2.js trên gốc: 21 đạt · 1 hỏng (A4 Menu chưa vẽ <KhoiGoiNap>) · nhánh 22 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHNAP2.js: 22
+thu_KHHD43.js trên gốc: 23 đạt · 1 hỏng (A4 chưa có khối gói nạp dùng chung đọc ảnh /goi-nap) · nhánh 24 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHHD43.js: 24
+thu_KHUUDAIGON.js trên gốc: 36 đạt · 1 hỏng (C4 cột phải Ưu đãi chưa có <KhoiGoiNap>) · nhánh 37 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHUUDAIGON.js: 37
+Chromium (máy làm việc, không tính SỐ CA): thu_KHNAPUUDAI gốc 38 đạt · 48 hỏng → nhánh 92 đạt · 0 hỏng.
