@@ -4,6 +4,9 @@
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
 ## 13.12.2026
+- **16:03 — DUYỆT khối "Nạp tiền vào ví" ở tab Ưu đãi (KH-NAP-UUDAI) đúng như ảnh:** cột phải, ngay dưới "Các loại thẻ hội viên" (khách chưa đăng nhập) / dưới Ví voucher +
+  Lịch sử điểm (đã đăng nhập); GIỮ nút "+" trên thanh Số dư ví (hai lối nạp); máy tính bảng được. Bấm "Nạp" chưa đăng nhập → đăng nhập → vào thẳng màn nạp gói đó.
+  Công tắc /admin `hien.ud.nap`, tiêu đề `ud.nap.tieuDe`.
 - **15:06 — Chân trang máy tính (≥ 1024 px) hiện sẵn Điện thoại · Email trong khối hộ kinh doanh (Bộ Công Thương — NĐ 52/2013 Điều 29); màn điện thoại không đổi (KH-CHAN-TRANG-4).**
 - **14:5x — Duyệt đợt 2 App KH (SAU khai trương): Ví gia đình · Giá Giờ vàng hiện TRƯỚC giờ · Điểm thưởng theo món** (KHÔNG chọn quà sinh nhật tự động). Mỗi việc: demo ảnh
   (điện thoại + máy tính bảng) cho chủ quán duyệt TRƯỚC khi code; phần cần POS → gửi thư POS. Ví gia đình + điểm theo món cần POS làm cửa /api/kh trước; Giờ vàng trước giờ:
