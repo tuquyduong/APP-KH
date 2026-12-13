@@ -38,3 +38,7 @@ viec/KH-NAP-UUDAI/so_anh/ud_nap_390_vanglai.png · ud_nap_390_dangnhap.png · ud
 - Cổng: clone mới /tmp/cong_napud_9120 (npm ci thật), base 99cdaec, trên 64279bc: `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 99cdaec HEAD viec/KH-NAP-UUDAI` → ✓ CỔNG CHẠY ĐẠT
   (không miễn, không cảnh báo; KHNAPUUDAI / KHNAP2 / KHHD43 / KHUUDAIGON đỏ hợp lệ trên gốc, SỐ CA khớp).
 HEAD ĐÃ KIỂM: 64279bc
+
+## Cổng sau rebase lên main 66b9a62 + sổ quyết định 16:03
+- Clone mới /tmp/cong_nap2_14167: `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 66b9a62 HEAD viec/KH-NAP-UUDAI` → ✓ CỔNG CHẠY ĐẠT.
+HEAD ĐÃ KIỂM: 9a2fe2f
