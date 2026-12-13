@@ -9,7 +9,7 @@ Chính sách được xây dựng theo Luật Bảo vệ dữ liệu cá nhân s
 ## Điều 1. Bên kiểm soát và xử lý dữ liệu cá nhân
 Bên quyết định mục đích, phương tiện và trực tiếp xử lý dữ liệu cá nhân của bạn là:
 **Hộ kinh doanh Tứ Quý Đường**
-Địa chỉ: Liền kề 4 - 129 Trương Định, phường Tương Mai, Hà Nội
+Địa chỉ: Nhà liền kề 4, ngõ 129D đường Trương Định, phường Tương Mai, thành phố Hà Nội
 Email: lienhe@tuquyduong.com · Zalo OA: HKD Tứ Quý Đường
 Mọi câu hỏi, yêu cầu hoặc khiếu nại liên quan đến dữ liệu cá nhân, vui lòng liên hệ qua các kênh trên.
 

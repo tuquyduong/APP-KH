@@ -4,6 +4,9 @@
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
 ## 13.12.2026
+- **16:26 — Sửa địa chỉ người bán ở Điều 1 Chính sách riêng tư (bản đang dùng, chinh_sach_v2.md) và Điều kiện giao dịch chung (dieu_kien_v1.md) theo giấy chứng nhận ATTP:**
+  "Nhà liền kề 4, ngõ 129D đường Trương Định, phường Tương Mai, thành phố Hà Nội" (KH-DIA-CHI-CS). Sửa lỗi chữ tại chỗ, KHÔNG tăng phiên bản đồng ý (không đổi quyền / nghĩa vụ →
+  khách không phải đồng ý lại); nguyên văn cũ giữ trong git (main 148b8f4) — ngoại lệ có ghi sổ của luật "không sửa đè bản đã phát hành".
 - **16:03 — DUYỆT khối "Nạp tiền vào ví" ở tab Ưu đãi (KH-NAP-UUDAI) đúng như ảnh:** cột phải, ngay dưới "Các loại thẻ hội viên" (khách chưa đăng nhập) / dưới Ví voucher +
   Lịch sử điểm (đã đăng nhập); GIỮ nút "+" trên thanh Số dư ví (hai lối nạp); máy tính bảng được. Bấm "Nạp" chưa đăng nhập → đăng nhập → vào thẳng màn nạp gói đó.
   Công tắc /admin `hien.ud.nap`, tiêu đề `ud.nap.tieuDe`.
