@@ -25,6 +25,8 @@ export const PHAP_LY = [
   c('ct.hkd.capNgay', 'Hộ kinh doanh: chỉ ngày cấp (khi POS chưa có nơi cấp)', ' · cấp ngày {ngay}', { bien: ['ngay'] }),
   c('ct.hkd.capNoi', 'Hộ kinh doanh: chỉ nơi cấp (khi POS chưa có ngày cấp)', ' · cấp tại {noi}', { bien: ['noi'] }),
   c('ct.hkd.chuHo', 'Hộ kinh doanh: nhãn trước tên chủ hộ (người đại diện — NĐ 248/2026 Điều 4)', 'Chủ hộ:'),
+  c('ct.hkd.dienThoai', 'Hộ kinh doanh: nhãn trước số điện thoại (dòng cuối khối, hiện sẵn — NĐ 52/2013 Điều 29, KH-CHAN-TRANG-4; số lấy từ POS)', 'Điện thoại:'),
+  c('ct.hkd.email', 'Hộ kinh doanh: nhãn trước email (cùng dòng với điện thoại, sau " · "; email lấy từ POS)', 'Email:'),
   c('ct.gon.mo', 'Điện thoại / máy tính bảng (< 1024 px): dòng gọn cuối Trang chủ — chữ mở trang Về Tứ Quý Đường (đứng sau "© 2026 <tên hộ> ·")', 'Thông tin quán ›'),
   kc('ct.pos', 'Thông tin hộ kinh doanh, liên hệ, giờ mở cửa', 'POS › Cài đặt › Thông tin quán / Giờ hoạt động'),
 

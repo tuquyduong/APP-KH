@@ -21,6 +21,8 @@ import '../giaoDien/phap_ly.css';
 const ngoai = { target: '_blank', rel: 'noopener noreferrer' };
 /** Số giấy tờ bỏ cách / dấu để so (MST trùng số ĐKKD dù gõ khác cách → không lặp). */
 const soGon = (x) => String(x || '').replace(/[^0-9A-Za-z]/g, '').toUpperCase();
+/** Liên kết gọi: chỉ giữ số và dấu +. */
+const telHref = (so) => `tel:${so.replace(/[^\d+]/g, '')}`;
 
 /** Giờ mở cửa hôm nay của POS; chưa có → null (ẩn, không bịa). */
 function dungGioHomNay() {
@@ -62,13 +64,20 @@ export function dungNhomPhapLy(mo) {
       </div>
     ),
     HKD.daiDien && <div key="ch" className="pl-d">{nhan('ct.hkd.chuHo')} {gt(HKD.daiDien)}</div>,
+    // Điện thoại · Email hiện sẵn (KH-CHAN-TRANG-4, chủ quán 13.12 15:06 — NĐ 52/2013 Điều 29: trang chủ có số điện thoại + thư điện tử); phần nào trống thì bỏ phần đó.
+    (dienThoai || email) && (
+      <div key="lh" className="pl-d">
+        {dienThoai && <>{nhan('ct.hkd.dienThoai')} <a href={telHref(dienThoai)} {...pos}>{dienThoai}</a></>}
+        {email && <>{dienThoai && ' · '}{nhan('ct.hkd.email')} <a href={`mailto:${email}`} {...pos}>{email}</a></>}
+      </div>
+    ),
   ];
   // Liên hệ: chỉ biểu tượng + giá trị (KH-CHAN-TRANG-3); chữ pl.lh.* thành nhãn đọc cho người khiếm thị (aria-label).
   const lhDong = (k, href, ico, khoa, x, them = {}) => (
     <a key={k} className="pl-d ct-lh" href={href} aria-label={nd(khoa, { x })} {...them} {...ndDau(khoa)}><Ico ten={ico} s={14} lop="ct-ico" />{gt(x)}</a>
   );
   const lh = [
-    dienThoai && lhDong('dt', `tel:${dienThoai.replace(/[^\d+]/g, '')}`, 'phone', 'pl.lh.dienThoai', dienThoai),
+    dienThoai && lhDong('dt', telHref(dienThoai), 'phone', 'pl.lh.dienThoai', dienThoai),
     email && lhDong('em', `mailto:${email}`, 'mail', 'pl.lh.email', email),
     zalo && lhDong('za', zalo.href, 'chat', 'pl.lh.zalo', zalo.chu, ngoai),
     gio && dong('pl.lh.gio', { mo: <span key="mo" {...pos}>{gio.mo}</span>, dong: <span key="dong" {...pos}>{gio.dong}</span> }),

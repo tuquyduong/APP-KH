@@ -87,6 +87,7 @@ const MUC_VE = { 'pl.hkd.t': 'Hộ kinh doanh', 've.hkd.ten': 'Tên hộ kinh do
 const DU = { dia_chi: 'Nhà liền kề 4, ngõ 129D đường Trương Định, phường Tương Mai, Hà Nội', dien_thoai: '0933 555 595', zalo: '0933555595', email: 'lienhe@tuquyduong.com',
   ten_ho_kd: 'Hộ kinh doanh Tứ Quý Đường', so_dkhkd: '001083004753', noi_cap_dkhkd: 'Phòng Kinh tế, Hạ tầng và Đô thị – UBND phường Tương Mai', ngay_cap_dkhkd: '24/08/2025',
   ma_so_thue: '001083004753', nguoi_dai_dien: 'Phạm Hùng Linh' };
+const MOI4 = '[data-nd="ct.hkd.dienThoai"], [data-nd="ct.hkd.email"]'; // nhãn dòng Điện thoại · Email (KH-CHAN-TRANG-4) — bài này bỏ qua dòng đó
 const DONG_DU = [DU.ten_ho_kd, `Địa chỉ: ${DU.dia_chi}`, `Đăng ký kinh doanh số: ${DU.so_dkhkd} · cấp ngày ${DU.ngay_cap_dkhkd} tại ${DU.noi_cap_dkhkd}`, `Chủ hộ: ${DU.nguoi_dai_dien}`];
 
 async function trinhDuyet(pw) {
@@ -117,7 +118,7 @@ async function trinhDuyet(pw) {
     await ctx.close();
     Object.assign(QUAN, QUAN_GOC);
   }
-  const dongHkd = (t) => t.evaluate(() => { const bd = document.querySelector('.ctw .ctw-hkd .ctw-bd') || document.querySelector('.ctw .ctw-gap.luon .ctw-bd'); return bd ? [...bd.children].map((e) => e.textContent.replace(/\s+/g, ' ').trim()) : null; });
+  const dongHkd = (t) => t.evaluate((MOI4) => { const bd = document.querySelector('.ctw .ctw-hkd .ctw-bd') || document.querySelector('.ctw .ctw-gap.luon .ctw-bd'); return bd ? [...bd.children].filter((e) => !e.querySelector(MOI4)).map((e) => e.textContent.replace(/\s+/g, ' ').trim()) : null; }, MOI4); // KH-CHAN-TRANG-4: dòng Điện thoại · Email thử ở thu_KHCHANTRANG4.js
   const tran = (t, chon = '.ctw *') => t.evaluate((chon) => document.documentElement.scrollWidth > innerWidth + 0.5 || [...document.querySelectorAll(chon)].some((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.right > innerWidth + 0.5; }), chon);
   const nhom = (t) => t.evaluate(() => [...document.querySelectorAll('.ctw .ctw-gap:not(.luon) h4 button')].map((b) => {
     const r = b.getBoundingClientRect(), bd = document.getElementById(b.getAttribute('aria-controls')), rb = bd && bd.getBoundingClientRect();
@@ -157,12 +158,12 @@ async function trinhDuyet(pw) {
       k(`B1 ${ten} không có dòng gọn`, !(await t.locator('.ctw-gon').isVisible()));
       const hk = await dongHkd(t);
       k(`B2 ${ten} Hộ kinh doanh đủ 4 dòng theo Giấy chứng nhận (MST = số ĐKKD → không lặp MST)`, J(hk) === J(DONG_DU), J(hk));
-      const nh = await t.evaluate(() => {
+      const nh = await t.evaluate((MOI4) => {
         const h4 = document.querySelector('.ctw .ctw-gap.luon h4');
-        const b = [...document.querySelectorAll('.ctw .ct-nhan')].map((e) => [e.dataset.nd, getComputedStyle(e).color, getComputedStyle(e).fontWeight]);
-        const gt = [...document.querySelectorAll('.ctw .ctw-gap.luon .ctw-bd [data-nd-khoa]')].map((e) => e.dataset.nd);
+        const b = [...document.querySelectorAll('.ctw .ct-nhan')].filter((e) => !e.matches(MOI4)).map((e) => [e.dataset.nd, getComputedStyle(e).color, getComputedStyle(e).fontWeight]);
+        const gt = [...document.querySelectorAll('.ctw .ctw-gap.luon .ctw-bd [data-nd-khoa]')].filter((e) => !e.closest('.pl-d').querySelector(MOI4)).map((e) => e.dataset.nd);
         return { h4: h4 ? getComputedStyle(h4).display : 'khong', b, gt };
-      });
+      }, MOI4);
       k(`B2 ${ten} không tiêu đề "Hộ kinh doanh"; nhãn ct.hkd.* vàng đậm (#F8D789, 700)`, nh.h4 === 'none' && J(nh.b) === J(['ct.hkd.diaChi', 'ct.hkd.dk', 'ct.hkd.chuHo'].map((x) => [x, 'rgb(248, 215, 137)', '700'])), J(nh));
       k(`B2 ${ten} giá trị POS gắn data-nd-khoa (ct.pos) — tên, địa chỉ, số, ngày, nơi, chủ hộ`, nh.gt.length === 6 && nh.gt.every((x) => x === 'ct.pos'), J(nh.gt));
       const tr = await t.evaluate(() => {

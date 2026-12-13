@@ -1,0 +1,6 @@
+Gốc cổng: 99cdaec (main sau gộp KH-QUA-DA-DOI). Số đỏ trên gốc đo bằng git worktree 99cdaec + bài của nhánh chép vào; chạy KHONG_TRINH_DUYET=1 (đúng số GitHub đếm).
+thu_KHCHANTRANG4.js trên gốc: 4 đạt · 3 hỏng (A1 thiếu ct.hkd.dienThoai / ct.hkd.email; A3 khối hộ kinh doanh không có dòng Điện thoại · Email sau Chủ hộ;
+  A3 không tel: / mailto: trong khối) · trên nhánh 7 đạt · 0 hỏng
+  (Chromium: gốc 45 đạt · 20 hỏng — B1 / B2 ở 1024 / 1280 / 1440 / 2048, C1 POS thật, C2, D1; các ca G1 < 1024 px XANH cả gốc lẫn nhánh = điện thoại không đổi · nhánh 65 đạt · 0 hỏng)
+SỐ CA cong_cu/thu_KHCHANTRANG4.js: 7
+Bài thử cũ sửa (miễn đỏ trên gốc — phiếu ## Bài thử cũ sửa): thu_KHCHANTRANG3.js — phần thuần không đổi (12/0 gốc và nhánh); Chromium nhánh 123/0 (bản gốc trên nhánh: 111/12 — B2, D1–D3 vì khối thêm dòng).
