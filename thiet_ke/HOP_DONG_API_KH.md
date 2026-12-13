@@ -892,6 +892,10 @@ Lỗi máy bất ngờ ở hai cửa này → 500 `LOI_MAY_CHU` như mọi cửa
   - (XOA-TK-1 đã xong ở v40 — `GET /toi/truoc-khi-xoa`, `POST /toi/xoa-tai-khoan` lên bảng cửa, đúng tên đã hẹn; xem "Ghi chú v40".)
   - (THONG-BAO-1 đã xong ở v38 — ba cửa `/thiet-bi` lên bảng cửa, xem "Ghi chú v38".)
   - (WALLET-1 đã xong ở v41 — `GET /the-vi` lên bảng cửa, xem "Ghi chú v41".)
+- **HẸN ANH-O-2 (POS đồng ý 13.12, chưa gộp — số hợp đồng POS báo khi gộp; thư TRA_LOI_POS_GUI_APPKH_13122026 mục A2):** `GET /menu` → `o_co_dinh` thêm đúng 5 khoá
+  `ban_chay`, `moi`, `hot`, `dac_biet`, `uu_dai` — ảnh 5 nhóm đặc biệt của Menu App (Bán chạy · Món mới · Hot · Đặc biệt · Nhiều ưu đãi nhất), mỗi khoá là `anh` hoặc `null`,
+  cùng luật / cùng kiểu đường ảnh công khai như `tat_ca`, `nap`, `the` ("Ghi chú v43"). App làm sẵn (KH-ANH-NHAN): có ảnh → vẽ; vắng khoá / `null` → biểu tượng của App.
+  Gộp thì chuyển lên bảng cửa + khối máy đọc (`o_co_dinh.<khoá>`), tăng PHIEN_BAN.
 
 ## Phần máy đọc
 <!-- HOP_DONG_MAY_DOC -->

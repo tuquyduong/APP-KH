@@ -133,7 +133,9 @@ export function anhTheoMa(ds, truong, gt, goc = GOC_POS) {
 /**
  * Ảnh nhóm + ô cố định của Menu (hẹn hợp đồng v43, việc POS ANH-APP-1): `nhom_ds[] { ma, anh, thu_tu }` → `nhom` (Map mã → URL), `thuTu` (Map mã → số);
  * `o_co_dinh { tat_ca, nap, the }` → `tatCa / nap / the` (URL). Thiếu / null / sai dạng → "" (vẽ biểu tượng cũ); mã trùng giữ dòng đầu. POS cũ → Map rỗng.
+ * Hẹn ANH-O-2 (POS đồng ý 13.12, chưa gộp — KH-ANH-NHAN): `o_co_dinh` thêm ảnh 5 nhóm đặc biệt của Menu → `dacBiet { ban_chay, uu_dai, moi, hot, dac_biet }` (URL | "").
  */
+const O_DAC_BIET = ['ban_chay', 'uu_dai', 'moi', 'hot', 'dac_biet']; // khoá ảnh nhóm đặc biệt trong `o_co_dinh` (hẹn ANH-O-2)
 export function anhNhomPos(dl, goc = GOC_POS) {
   const nhom = new Map(), thuTu = new Map();
   for (const n of dl && Array.isArray(dl.nhom_ds) ? dl.nhom_ds : []) {
@@ -144,7 +146,7 @@ export function anhNhomPos(dl, goc = GOC_POS) {
   }
   const o = dl && dl.o_co_dinh && typeof dl.o_co_dinh === 'object' ? dl.o_co_dinh : {};
   const co = (k) => duongAnhMon({ anh: o[k] }, goc);
-  return { nhom, thuTu, tatCa: co('tat_ca'), nap: co('nap'), the: co('the') };
+  return { nhom, thuTu, tatCa: co('tat_ca'), nap: co('nap'), the: co('the'), dacBiet: Object.fromEntries(O_DAC_BIET.map((k) => [k, co(k)])) };
 }
 
 /** Món ở Trang món: thêm `tops` (topping + `anh` của món nhom "topping" cùng tên trên /menu), `toiDa` (toiDaPhan) và `nhuCauDs` (nhu cầu của quán — mở thẳng /mon/… vẫn có nhãn). */

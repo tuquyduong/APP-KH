@@ -81,14 +81,15 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonNhuCau, 
 
   const { tt, maGv, coMenu, dsHang } = dungGia();
   // Kiểu Highlands: nhóm đặc biệt (cùng nguồn với tab món nổi bật ở Trang chủ) + thứ tự nhóm của /admin (menu.hl.thuTu); nhóm đầu = nhóm khách thấy khi mở Menu.
+  // `anh` = ảnh POS của nhóm (o_co_dinh, hẹn ANH-O-2 — KH-ANH-NHAN); trống → biểu tượng `med`. Nút chọn, tấm, tiêu đề nhóm cùng vẽ qua HinhO.
   const noiBat = monNoiBat(ds); // theo `ma` nhãn POS (v52, KH-NHAN-MON)
   const uuDai = dungUuDai(ds).map((x) => x.mon); // hook — gọi mọi lần vẽ (cả kiểu cũ)
   const dacBiet = !hl ? [] : [
-    { id: MA_BAN_CHAY, ten: nd('menu.hl.banChay'), khoa: 'menu.hl.banChay', med: 'coffee', mon: noiBat.ban },
-    { id: MA_UU_DAI, ten: nd('menu.hl.uuDai'), khoa: 'menu.hl.uuDai', med: 'ticket', mon: uuDai },
-    { id: MA_MOI, ten: nd('menu.hl.moi'), khoa: 'menu.hl.moi', med: 'gift', mon: noiBat.moi },
-    { id: MA_HOT, ten: nd('menu.hl.hot'), khoa: 'menu.hl.hot', med: 'bag', mon: noiBat.hot },
-    { id: MA_DAC_BIET, ten: nd('menu.hl.db'), khoa: 'menu.hl.db', med: 'package', mon: noiBat.dacBiet },
+    { id: MA_BAN_CHAY, ten: nd('menu.hl.banChay'), khoa: 'menu.hl.banChay', med: 'coffee', anh: anh.dacBiet.ban_chay, mon: noiBat.ban },
+    { id: MA_UU_DAI, ten: nd('menu.hl.uuDai'), khoa: 'menu.hl.uuDai', med: 'ticket', anh: anh.dacBiet.uu_dai, mon: uuDai },
+    { id: MA_MOI, ten: nd('menu.hl.moi'), khoa: 'menu.hl.moi', med: 'gift', anh: anh.dacBiet.moi, mon: noiBat.moi },
+    { id: MA_HOT, ten: nd('menu.hl.hot'), khoa: 'menu.hl.hot', med: 'bag', anh: anh.dacBiet.hot, mon: noiBat.hot },
+    { id: MA_DAC_BIET, ten: nd('menu.hl.db'), khoa: 'menu.hl.db', med: 'package', anh: anh.dacBiet.dac_biet, mon: noiBat.dacBiet },
   ];
   const dsThe = ndHien('hien.menu.the') ? hangMenuThe(dsHang) : []; // bán được trước, thẻ khách hàng đặc biệt (chỉ cấp) cuối
   // Gói nạp: lần đầu + MỖI lần bấm tab Menu (Menu nằm trong cây, không tự gắn lại) hỏi POS NGẦM (bản mới dưới 5 phút thì bỏ qua; lỗi → hỏi lại). Lỗi / chưa tải → rỗng → ẩn lặng.
