@@ -110,11 +110,11 @@ async function bo(contents) {
   k('C1 nút chọn / tấm / tiêu đề nhóm đặc biệt cùng vẽ qua HinhO (không chép code vẽ ảnh)', /<NutChonNhomHL o=\{oDangXem\} Hinh=\{HinhO\}/.test(me) && /<TamChonNhomHL ds=\{oTam\} [^>]*Hinh=\{HinhO\}/.test(me)
     && /<HinhO o=\{dbXem && khoa === dbXem\.id \? dbXem :/.test(me));
   const hd = docTho('thiet_ke/HOP_DONG_API_KH.md');
-  const henMuc = (hd.split('## Đã hẹn')[1] || '').split('## Phần máy đọc')[0];
   let mayDoc = null; try { mayDoc = JSON.parse(/<!-- HOP_DONG_MAY_DOC -->\s*```json\n([\s\S]*?)\n```/.exec(hd)[1]); } catch { /* thiếu */ }
   const menuTra = mayDoc ? JSON.stringify(mayDoc) : '';
-  k('C2 hợp đồng: mục "Đã hẹn" có ghi chú HẸN ANH-O-2 (POS đồng ý 13.12, chưa gộp) nêu đủ 5 khoá o_co_dinh', /HẸN ANH-O-2/.test(henMuc) && /POS đồng ý 13\.12/.test(henMuc) && KHOA5.every((x) => henMuc.includes('`' + x + '`')), henMuc.slice(0, 200));
-  k('C2 hợp đồng: PHIEN_BAN giữ 56, khối máy đọc KHÔNG có khoá hẹn (chưa gộp)', /^PHIEN_BAN: 56$/m.test(hd) && !!mayDoc && mayDoc.phien_ban === 56 && !/o_co_dinh\.(ban_chay|uu_dai|moi|hot|dac_biet)/.test(menuTra));
+  k('C2 hợp đồng không đổi (bản chép POS — trường HẸN chưa gộp chưa vào): PHIEN_BAN 56, khối máy đọc không có khoá hẹn; menuLoc.js ghi rõ hẹn ANH-O-2 + 5 khoá',
+    /^PHIEN_BAN: 56$/m.test(hd) && !!mayDoc && mayDoc.phien_ban === 56 && !/o_co_dinh\.(ban_chay|uu_dai|moi|hot|dac_biet)/.test(menuTra)
+    && /Hẹn ANH-O-2[^\n]*`dacBiet \{ ban_chay, uu_dai, moi, hot, dac_biet \}`/.test(docTho('src/menuLoc.js')));
   const so = docTho('thiet_ke/QUYET_DINH_APPKH.md');
   const muc13 = (so.split('## 13.12.2026')[1] || '').split(/\n## /)[0];
   k('C3 sổ quyết định mục 13.12.2026: dòng 15:06 nhóm đặc biệt có ảnh (ANH-O-2, KH-ANH-NHAN)', /- \*\*15:06 — Nhóm đặc biệt ở Menu \(Bán chạy · Nhiều ưu đãi nhất · Món mới · Hot · Đặc biệt\) có ảnh như nhóm món[^\n]*ANH-O-2[^\n]*KH-ANH-NHAN\)\.\*\*/.test(muc13));
