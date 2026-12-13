@@ -1,0 +1,6 @@
+Gốc cổng: 66461ea (main sau KH-DIEU-SO). Số đỏ trên gốc đo bằng src/ của 66461ea + bài của nhánh; KHONG_TRINH_DUYET=1.
+thu_KHHKDMST.js trên gốc: 0 đạt · 3 hỏng (A0 thiếu mục ct.hkd.mstDau; A1 chân trang ngày / nơi cấp chỉ khi có số GCN; A2 /ve-tu-quy-duong như vậy) · nhánh 3 đạt · 0 hỏng
+  (Chromium gốc 5 đạt · 6 hỏng — số GCN ẩn thì mất ngày / nơi cấp, nhãn "MST" không dấu hai chấm; nhánh 11 đạt · 0 hỏng)
+SỐ CA cong_cu/thu_KHHKDMST.js: 3
+Bài thử cũ sửa (miễn A11 — chỉ phần Chromium, bản gốc xanh trên code nhánh khi KHONG_TRINH_DUYET=1: 12/0):
+SỐ CA cong_cu/thu_KHCHANTRANG3.js: 12
