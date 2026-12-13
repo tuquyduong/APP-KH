@@ -4,6 +4,9 @@
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
 ## 13.12.2026
+- **17:12 — Thông tin hộ kinh doanh trên web (chủ quán chốt qua chat Thông báo website; POS ghi sổ chung):** Tên hộ, Địa chỉ, Mã số thuế, Ngày cấp · Nơi cấp HIỆN;
+  Số GCN (trùng MST) và Người đại diện KHÔNG hiện (tích "Hiện trên web" ở POS; muốn hiện lại chỉ cần tích). App: số GCN ẩn → ngày / nơi cấp nối sau MST, nhãn
+  "Mã số thuế:" đứng đầu dòng (`ct.hkd.mstDau`); không nhãn trống (KH-HKD-MST). Không hiện ngày sinh, ảnh giấy tờ hay thông tin cá nhân khác của chủ hộ.
 - **17:05 — Điều kiện giao dịch chung 3.3 / 3.6 dẫn "Điều 8" → "Điều 9" (hoàn tiền) (KH-DIEU-SO; chat Thông báo website soát trước khi nộp hồ sơ Bộ Công Thương):**
   sửa lỗi đánh số tại chỗ, KHÔNG tăng phiên bản đồng ý (như dòng 16:26).
 - **16:26 — Sửa địa chỉ người bán ở Điều 1 Chính sách riêng tư (bản đang dùng, chinh_sach_v2.md) và Điều kiện giao dịch chung (dieu_kien_v1.md) theo giấy chứng nhận ATTP:**

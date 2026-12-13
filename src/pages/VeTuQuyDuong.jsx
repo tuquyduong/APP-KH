@@ -33,11 +33,12 @@ export default function VeTuQuyDuong({ lui, mo }) {
   const { dienThoai, email, diaChi, banDo } = LIEN_HE;
   const zalo = linkZalo(LIEN_HE.zalo);
   const phu = (x) => <small {...pos}>{x}</small>;
+  const cap = HKD.noiCap && HKD.ngayCap && <span {...ndDau('ve.hkd.cap')}>{ndPhan('ve.hkd.cap', { noi: HKD.noiCap, ngay: HKD.ngayCap })}</span>;
   const hkd = [
     HKD.ten && ['ve.hkd.ten', HKD.ten],
     diaChi && ['ve.hkd.diaChi', diaChi],
-    HKD.soDk && ['ve.hkd.dk', <>{HKD.soDk}{HKD.noiCap && HKD.ngayCap && <span {...ndDau('ve.hkd.cap')}>{ndPhan('ve.hkd.cap', { noi: HKD.noiCap, ngay: HKD.ngayCap })}</span>}</>],
-    HKD.mst && ['ve.hkd.mst', HKD.mst],
+    HKD.soDk && ['ve.hkd.dk', <>{HKD.soDk}{cap}</>],
+    HKD.mst && ['ve.hkd.mst', <>{HKD.mst}{!HKD.soDk && cap}</>], // KH-HKD-MST: số GCN ẩn (trùng MST) → nơi / ngày cấp nối sau MST
     HKD.daiDien && ['ve.hkd.daiDien', HKD.daiDien],
   ].filter(Boolean);
   const lh = [

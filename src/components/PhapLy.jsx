@@ -53,14 +53,15 @@ export function dungNhomPhapLy(mo) {
   const nhan = (khoa) => <b className="ct-nhan" {...ndDau(khoa)}>{nd(khoa)}</b>;
   const mst = HKD.mst && soGon(HKD.mst) !== soGon(HKD.soDk) ? HKD.mst : '';
   const capK = HKD.ngayCap && HKD.noiCap ? 'ct.hkd.cap' : HKD.ngayCap ? 'ct.hkd.capNgay' : HKD.noiCap ? 'ct.hkd.capNoi' : '';
+  // KH-HKD-MST (chủ quán 13.12 17:12): ẩn số GCN (trùng MST) thì ngày / nơi cấp nối sau MST — không mất, không nhãn trống
+  const cap = capK && <span {...ndDau(capK)}>{ndPhan(capK, { ngay: <span key="g" {...pos}>{HKD.ngayCap}</span>, noi: <span key="n" {...pos}>{HKD.noiCap}</span> })}</span>;
   const hkd = [
     HKD.ten && <div key="ten" className="pl-d pl-ten" {...pos}>{HKD.ten}</div>,
     diaChi && <div key="dc" className="pl-d">{nhan('ct.hkd.diaChi')} {gt(diaChi)}</div>,
     (HKD.soDk || mst) && (
       <div key="dk" className="pl-d">
-        {HKD.soDk && <>{nhan('ct.hkd.dk')} {gt(HKD.soDk)}</>}
-        {mst && <>{HKD.soDk && ' · '}{nhan('ct.hkd.mst')} {gt(mst)}</>}
-        {HKD.soDk && capK && <span {...ndDau(capK)}>{ndPhan(capK, { ngay: <span key="g" {...pos}>{HKD.ngayCap}</span>, noi: <span key="n" {...pos}>{HKD.noiCap}</span> })}</span>}
+        {HKD.soDk && <>{nhan('ct.hkd.dk')} {gt(HKD.soDk)}{cap}</>}
+        {mst && <>{HKD.soDk && ' · '}{nhan(HKD.soDk ? 'ct.hkd.mst' : 'ct.hkd.mstDau')} {gt(mst)}{!HKD.soDk && cap}</>}
       </div>
     ),
     HKD.daiDien && <div key="ch" className="pl-d">{nhan('ct.hkd.chuHo')} {gt(HKD.daiDien)}</div>,

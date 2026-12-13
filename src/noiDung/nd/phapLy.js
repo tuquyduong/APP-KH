@@ -21,6 +21,7 @@ export const PHAP_LY = [
   c('ct.hkd.diaChi', 'Hộ kinh doanh: nhãn trước địa chỉ', 'Địa chỉ:'),
   c('ct.hkd.dk', 'Hộ kinh doanh: nhãn trước số Giấy chứng nhận đăng ký', 'Đăng ký kinh doanh số:'),
   c('ct.hkd.mst', 'Hộ kinh doanh: nhãn mã số thuế (chỉ hiện khi MST KHÁC số đăng ký kinh doanh)', 'MST'),
+  c('ct.hkd.mstDau', 'Hộ kinh doanh: nhãn mã số thuế đứng ĐẦU dòng (khi số đăng ký kinh doanh không hiện — chủ quán 13.12 17:12)', 'Mã số thuế:'),
   c('ct.hkd.cap', 'Hộ kinh doanh: ngày + nơi cấp (nối sau số đăng ký; ngày, nơi lấy từ POS)', ' · cấp ngày {ngay} tại {noi}', { bien: ['ngay', 'noi'] }),
   c('ct.hkd.capNgay', 'Hộ kinh doanh: chỉ ngày cấp (khi POS chưa có nơi cấp)', ' · cấp ngày {ngay}', { bien: ['ngay'] }),
   c('ct.hkd.capNoi', 'Hộ kinh doanh: chỉ nơi cấp (khi POS chưa có ngày cấp)', ' · cấp tại {noi}', { bien: ['noi'] }),
