@@ -6,3 +6,7 @@
 ## Thử tay (chủ quán, sau khi nhập POS theo bảng 17:12)
 1. Máy tính: tuquyduong.com — chân trang: tên hộ · địa chỉ · "Mã số thuế: … · cấp ngày … tại …" · điện thoại · email; không dòng "Đăng ký kinh doanh số" / "Chủ hộ".
 2. Điện thoại: Tài khoản › Về Tứ Quý Đường — Tên hộ, Địa chỉ, Mã số thuế (kèm nơi / ngày cấp).
+
+## Cổng
+- Clone mới /tmp/cong_hkd_10662: `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 66461ea HEAD viec/KH-HKD-MST` → ✓ CỔNG CHẠY ĐẠT.
+HEAD ĐÃ KIỂM: 86714ee
