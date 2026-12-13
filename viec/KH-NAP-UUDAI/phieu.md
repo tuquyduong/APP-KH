@@ -22,6 +22,7 @@ Tách khối đó thành MỘT thành phần dùng chung `src/components/KhoiGoi
 - Ảnh duyệt cho chủ quán: so_anh/ud_nap_<390|820>_<vanglai|dangnhap>.png.
 
 ## Phạm vi
+- thiet_ke/QUYET_DINH_APPKH.md
 - viec/KH-NAP-UUDAI/phieu.md
 - viec/KH-NAP-UUDAI/bang_chung_do.txt
 - viec/KH-NAP-UUDAI/trang_thai.md
