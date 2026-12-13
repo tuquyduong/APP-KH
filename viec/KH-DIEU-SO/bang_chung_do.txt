@@ -1,0 +1,6 @@
+Gốc cổng: 55dee72 (main sau KH-DIA-CHI-CS). Số đỏ trên gốc đo bằng dieu_kien_v1.md của 55dee72 + bài của nhánh; KHONG_TRINH_DUYET=1.
+thu_KHDIEUSO.js trên gốc: 2 đạt · 3 hỏng (A1 3.3 dẫn Điều 8; A2 3.6 dẫn Điều 8; A3 Điều 3 còn "theo Điều 8") · nhánh 5 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHDIEUSO.js: 5
+Bài cũ đổi theo luật mới (đỏ trên gốc — bài đỏ hợp lệ):
+thu_KHDKGD.js trên gốc: 24 đạt · 1 hỏng (A1 mã băm) · nhánh 25 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHDKGD.js: 25
