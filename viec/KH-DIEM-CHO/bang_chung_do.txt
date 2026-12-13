@@ -1,0 +1,4 @@
+Gốc cổng: 99cdaec (main sau gộp KH-QUA-DA-DOI). Số đỏ trên gốc đo bằng src/ của 99cdaec + bài của nhánh; chạy KHONG_TRINH_DUYET=1 (đúng số GitHub đếm).
+thu_KHDIEMCHO.js trên gốc: 5 đạt · 2 hỏng (A1 thanh Điểm không giữ chỗ khi /qua chưa về — vẽ "Điểm tích lũy ›"; B1 thiếu CSS giữ chỗ) · trên nhánh 7 đạt · 0 hỏng
+  (Chromium trên gốc: 15 đạt · 6 hỏng — C1 [390]/[360] lúc chờ hiện "Điểm tích lũy", cả quá trình thấy ["Điểm tích lũy","điểm"]; nhánh 21 đạt · 0 hỏng)
+SỐ CA cong_cu/thu_KHDIEMCHO.js: 7
