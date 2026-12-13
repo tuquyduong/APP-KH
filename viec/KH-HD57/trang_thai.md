@@ -6,3 +6,6 @@
 - `KHONG_TRINH_DUYET=1 npm test` 169 đạt · 0 hỏng; `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du` 172 đạt · 0 hỏng (có dựng).
 - Trình duyệt (máy làm việc): thu_KHQUADADOI 52/0 (E6 POS tắt đổi quà lúc đang đổi), thu_KHCHUMA1 35/0.
 - Không đổi giao diện → không so ảnh.
+
+## Cổng
+- Cổng: clone mới /tmp/cong57b_15292 (npm ci thật), base f661318, trên 0d95a52: `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . f661318 HEAD viec/KH-HD57` → ✓ CỔNG CHẠY ĐẠT.
