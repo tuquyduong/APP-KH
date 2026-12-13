@@ -1,0 +1,31 @@
+#!/usr/bin/env node
+// THỬ KH-DIA-CHI-CS — địa chỉ người bán ở Điều 1 Chính sách riêng tư (bản đang dùng) + Điều kiện giao dịch chung đúng giấy chứng nhận ATTP (chủ quán 13.12 16:26).
+// Sửa lỗi chữ, KHÔNG đổi phiên bản đồng ý (khách đã đồng ý không bị hỏi lại). Không trình duyệt.
+// Chạy: node cong_cu/thu_KHDIACHICS.js → dòng cuối "n đạt · m hỏng".
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { pathToFileURL } = require('url');
+
+const GOC = path.join(__dirname, '..');
+let dat = 0, hong = 0;
+const k = (ten, dung, them = '') => {
+  if (dung) { dat++; console.log(`  ✓ ${ten}`); } else { hong++; console.log(`  ✗ ${ten}${them ? '  — ' + String(them).slice(0, 300) : ''}`); }
+};
+const doc = (f) => { try { return fs.readFileSync(path.join(GOC, f), 'utf8'); } catch { return ''; } };
+const DUNG = 'Địa chỉ: Nhà liền kề 4, ngõ 129D đường Trương Định, phường Tương Mai, thành phố Hà Nội';
+const CU = 'Liền kề 4 - 129 Trương Định';
+
+(async () => {
+  let CS = {};
+  try { CS = await import(pathToFileURL(path.join(GOC, 'src/chinhSach.js')).href); } catch (e) { CS = { loi: String(e && e.message) }; }
+  k('A0 phiên bản đồng ý GIỮ NGUYÊN: Chính sách 2, Điều kiện 1 (sửa lỗi chữ không bắt khách đồng ý lại)', CS.PHIEN_BAN_CHINH_SACH === 2 && CS.PHIEN_BAN_DIEU_KIEN === 1, JSON.stringify(CS));
+  for (const [ten, tep] of [['Chính sách riêng tư', 'src/noiDung/coDinh/chinh_sach_v2.md'], ['Điều kiện giao dịch chung', 'src/noiDung/coDinh/dieu_kien_v1.md']]) {
+    const s = doc(tep), dong = s.split('\n');
+    const d1 = dong.slice(dong.findIndex((x) => /^## Điều 1\./.test(x)), dong.findIndex((x) => /^## Điều 2\./.test(x)));
+    k(`A1 ${ten}: Điều 1 có đúng dòng "${DUNG}" (theo giấy ATTP)`, d1.includes(DUNG), d1.find((x) => /^Địa chỉ:/.test(x)));
+    k(`A2 ${ten}: không còn địa chỉ cũ "${CU}"`, s.length > 200 && !s.includes(CU));
+  }
+  console.log(`\n${dat} đạt · ${hong} hỏng`);
+  process.exit(hong ? 1 : 0);
+})().catch((e) => { console.error(e); console.log(`\n${dat} đạt · ${hong + 1} hỏng`); process.exit(1); });
