@@ -1,0 +1,6 @@
+Gốc cổng: 148b8f4 (main sau KH-HANG-AN). Số đỏ trên gốc đo bằng src/noiDung/coDinh của 148b8f4 + bài của nhánh; KHONG_TRINH_DUYET=1.
+thu_KHDIACHICS.js trên gốc: 1 đạt · 4 hỏng (A1 hai tệp chưa có địa chỉ theo giấy ATTP; A2 còn "Liền kề 4 - 129 Trương Định") · nhánh 5 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHDIACHICS.js: 5
+Bài cũ sửa (đỏ trên gốc — bài đỏ hợp lệ):
+thu_KHDKGD.js trên gốc: 24 đạt · 1 hỏng (A1 mã băm bản CHỐT mới) · nhánh 25 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHDKGD.js: 25
