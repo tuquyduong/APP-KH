@@ -22,9 +22,11 @@ nguyên văn cũ còn trong git (main 148b8f4) làm bằng chứng. `chinh_sach_
 - src/noiDung/coDinh/chinh_sach_v2.md
 - src/noiDung/coDinh/dieu_kien_v1.md
 - cong_cu/thu_KHDIACHICS.js
+- cong_cu/thu_KHDKGD.js
 - thiet_ke/QUYET_DINH_APPKH.md
 
-## Bài thử đỏ: có — cong_cu/thu_KHDIACHICS.js
+## Bài thử cũ sửa
+- cong_cu/thu_KHDKGD.js — A1 so mã băm sha256 của dieu_kien_v1.md với bản CHỐT v5; dòng địa chỉ Điều 1 đổi theo giấy ATTP nên cập nhật mã băm (chỉ dòng đó khác)
 
 ## Ngân sách
 2 dòng chữ + ~40 dòng thử. **Phương án đơn giản nhất đã xét:** sửa tại chỗ 2 dòng (không tệp phiên bản mới, không đổi số đồng ý).
