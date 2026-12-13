@@ -11,3 +11,7 @@
 ## Phát hiện
 - POS › Thông tin quán ô "Địa chỉ quán" đang là "LK4 - 129 Trương Định, Tương Mai, Hà Nội" (hiện ở chân trang, Hỗ trợ, hoá đơn) — chủ quán sửa ở POS cho khớp giấy ATTP.
 - Mặc định /admin `ht.diaChi` (chỉ dùng khi POS chưa trả /quan) vẫn ghi địa chỉ cũ — không hiện khi POS có địa chỉ; để việc sau.
+
+## Cổng
+- Clone mới /tmp/cong_dccs_15940 (npm ci thật): `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 148b8f4 HEAD viec/KH-DIA-CHI-CS` → ✓ CỔNG CHẠY ĐẠT.
+HEAD ĐÃ KIỂM: 6a263e0
