@@ -132,6 +132,12 @@ export const NGAY_NHAC_GIA_HAN = 7; // Trang chủ nhắc gia hạn khi thẻ c�
 export const goiBan = (h) => (h && h.chi_cap !== true && Array.isArray(h.goi) ? h.goi.filter((g) => g && Number.isInteger(g.so_thang) && g.so_thang > 0 && Number.isFinite(g.gia) && g.gia > 0) : []);
 /** Gói chọn sẵn = gói dài nhất; không gói → null. */
 export const goiMacDinh = (h) => goiBan(h).reduce((a, g) => (!a || g.so_thang > a.so_thang ? g : a), null);
+/**
+ * Hạng MỞ cho khách thấy (KH-HANG-AN, chủ quán 13.12): hạng /hang mà chỉ cấp (`chi_cap === true`) HOẶC có ≥ 1 gói đang bán (goiBan). POS không có công tắc tắt hạng —
+ * "tắt" = tắt hết gói → hạng đó ẨN ở mọi chỗ khách thấy. Ngoại lệ: hạng khách đang giữ (`hangToiId` = /toi.khach.hang.id) vẫn giữ. Chỉ lọc hiển thị, không đổi giá.
+ * Áp MỘT chỗ (heThong.dungNguCanhGia → `dsHang` của mọi màn). Không phải mảng (chưa về / lỗi) → giữ nguyên (null = chưa biết).
+ */
+export const hangMo = (ds, hangToiId = null) => (Array.isArray(ds) ? ds.filter((h) => h && (h.chi_cap === true || goiBan(h).length > 0 || (hangToiId != null && h.id === hangToiId))) : ds);
 /** Hạng bán được trên App: có giảm, không chỉ cấp, có gói. */
 export const hangBanDuoc = (ds) => hangCoGiam(ds).filter((h) => goiBan(h).length > 0);
 /** Quyền lợi hạng chủ quán nhập ở POS (`quyen_loi[]` của /hang, v13): chỉ chuỗi có chữ; thiếu / sai kiểu → []. Dùng ở Hạng thành viên, thẻ lớn Tài khoản, bảng các loại thẻ. */

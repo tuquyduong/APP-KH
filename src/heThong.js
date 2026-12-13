@@ -6,6 +6,7 @@ import { taoKho, dungKho } from './kho.js';
 import { datBayGio, bayGio } from './bayGio.js';
 import { datGioHoatDong } from './gioHoatDong.js';
 import { trangThaiGioVang, maGioVang } from './gioVang.js';
+import { hangMo } from './giaHang.js';
 
 export const khoHang = taoKho(null);
 export const khoGioVang = taoKho(null);
@@ -64,7 +65,9 @@ export const dungGia = () => useContext(NguCanhGia);
 /** Gọi ở App: trạng thái Giờ vàng theo "bây giờ" của POS, tự đổi pha (đang → đã kết thúc) mà không cần tải lại. */
 export function dungNguCanhGia(ds, hangToi) {
   const gv = dungKho(khoGioVang);
-  const dsHang = dungKho(khoHang);
+  const dsHangPos = dungKho(khoHang);
+  const toiId = hangToi ? hangToi.id : null;
+  const dsHang = useMemo(() => hangMo(dsHangPos, toiId), [dsHangPos, toiId]); // KH-HANG-AN: chỉ hạng mở (+ hạng khách đang giữ) — mọi màn đọc dsHang theo
   const [, ve] = useState(0);
   const tt = trangThaiGioVang(gv, bayGio());
   const pha = tt ? tt.pha : '';
