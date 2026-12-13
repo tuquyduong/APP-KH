@@ -125,6 +125,12 @@ export function dungCoQuaDoi(bat) {
   return s.dl && Array.isArray(s.dl.data) ? s.dl.data.length > 0 : null;
 }
 
+/** KH-DIEM-CHO: kho quà đang chờ lần đầu (công tắc bật, chưa có dữ liệu, chưa lỗi) — Ưu đãi giữ chỗ nhãn thanh Điểm thay vì vẽ "Điểm tích lũy ›" rồi đổi chữ. */
+export function dungChoKhoQua(bat) {
+  const s = dungKho(cuaKhoQua.kho);
+  return !!bat && !s.dl && !s.loi;
+}
+
 /** Gọi ở App: có phiên → quay lại app sau 60 giây thì lấy lại; app đang hiện thì mỗi 5 phút. */
 export function dungLamMoiNgam(dangNhap) {
   useEffect(() => {

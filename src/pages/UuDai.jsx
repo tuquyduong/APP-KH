@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { layVoucher, layChuongTrinh } from '../api.js';
 import { dungTai } from '../dungTai.js';
-import { dungCua, cuaDiem, cuaToi, cuaVoucher, cuaGoiNap, dungCoQuaDoi, lamMoi } from '../duLieuKhach.js';
+import { dungCua, cuaDiem, cuaToi, cuaVoucher, cuaGoiNap, dungCoQuaDoi, dungChoKhoQua, lamMoi } from '../duLieuKhach.js';
 import { goiNapDs } from '../viTien.js';
 import { dungGia, dungHoiKhiToiGio } from '../heThong.js';
 import { dungKho } from '../kho.js';
@@ -270,12 +270,13 @@ function KhoiUuDaiMoi({ menu, chonMon }) {
 // → thẻ "Thẻ hội viên" mời xem hạng (cùng hàm kiểm hạn thẻ lớn). Số chưa về → ẩn thanh đó (không số bịa). Công tắc `hien.ud.dai`.
 // Một thanh dẹt của khu trên cùng: biểu tượng · số · nhãn trên MỘT hàng; CẢ THANH là vùng chạm (góp ý 12:39), có "›" nhỏ khi bấm được (không có nút phụ).
 // Phần chữ là một <button>; nút phụ (`children`, vd "+" nạp) là ANH EM, không lồng nút (bài KHNAP1).
-function Thanh({ lop, ico, so, k, mo, nhan, children }) {
-  const than = <><Med ten={ico} s={16} lop="ud-thanh-ico" /><span className="ud-thanh-chu"><b className="n" {...ndDau('ud.khach')}>{so}</b><Chu k={k} className="l" /></span></>;
+function Thanh({ lop, ico, so, k, mo, nhan, cho, children }) {
+  const an = cho ? ' cho-an' : ''; // KH-DIEM-CHO: dữ liệu quyết định chữ chưa về → nhãn + dấu › giữ chỗ nhưng ẩn (không nhảy chữ)
+  const than = <><Med ten={ico} s={16} lop="ud-thanh-ico" /><span className={`ud-thanh-chu${an}`}><b className="n" {...ndDau('ud.khach')}>{so}</b><Chu k={k} className="l" /></span></>;
   return (
     <div className={`ud-thanh ${lop}`} onClick={mo || undefined}>
       {mo ? <button type="button" className="ud-thanh-nut" aria-label={nhan} onClick={(e) => { e.stopPropagation(); mo(); }}>{than}</button> : <span className="ud-thanh-nut">{than}</span>}
-      {children || (mo && <span className="ud-thanh-chev" aria-hidden="true">›</span>)}
+      {children || (mo && <span className={`ud-thanh-chev${an}`} aria-hidden="true">›</span>)}
     </div>
   );
 }
@@ -290,6 +291,7 @@ function DaiHang({ moTaiKhoan, moQR, moKho, moLichSu, moVi, moNap, moDoiQua }) {
   // KH-DQ-LOI: lối Đổi quà hiện khi POS có ≥ 1 quà đang bật (chủ quán bật / tắt quà ở POS) VÀ công tắc /admin `hien.dq` bật (ẩn khẩn cấp). Công tắc tắt → không gọi /qua.
   const batDq = ndHien('hien.dq') && ndHien('hien.ud.dai');
   const coDoi = dungCoQuaDoi(batDq) === true && batDq;
+  const choQua = dungChoKhoQua(batDq); // KH-DIEM-CHO: /qua chưa về → thanh Điểm chỉ hiện số, nhãn + dấu › giữ chỗ (ẩn); lỗi → như cũ (không kẹt)
   if (!ndHien('hien.ud.dai')) return null;
   // /toi chưa về → giữ chỗ thẻ (ô trống cùng khổ thẻ), KHÔNG vẽ thẻ "Thẻ hội viên" chung rồi đổi sang thẻ hạng (không chớp — như TheHangToi); /toi lỗi → thẻ chung như cũ
   if (toi.dangTai) return <div className="ud-dai" aria-hidden="true"><div className="ud-the-boc"><div className="ud-the-cho" /></div><div /></div>;
@@ -312,7 +314,7 @@ function DaiHang({ moTaiKhoan, moQR, moKho, moLichSu, moVi, moNap, moDoiQua }) {
       {(diem.dl || vi || soVc !== null) && (
         <div className="ud-thanh-cot">
           {/* KH-DQ-LOI (chủ quán chọn kiểu A 12.12 21:46): có lối Đổi quà → thanh ghi "120 điểm" + chữ nhỏ "Đổi quà ›" thay dấu › (không nút riêng) */}
-          {diem.dl && <Thanh lop="o-diem" ico="gift" so={dinhDangSo(diem.dl.points)} k={coDoi ? 'dq.ud.diem' : 'ud.diem'} mo={coDoi ? moDoiQua : moLichSu} nhan={coDoi ? `${dinhDangSo(diem.dl.points)} ${nd('dq.ud.diem')} · ${nd('dq.ud.nut')}` : undefined}>{coDoi ? <Chu k="dq.ud.nut" className="ud-thanh-dq" /> : null}</Thanh>}
+          {diem.dl && <Thanh lop="o-diem" cho={choQua} ico="gift" so={dinhDangSo(diem.dl.points)} k={coDoi ? 'dq.ud.diem' : 'ud.diem'} mo={coDoi ? moDoiQua : moLichSu} nhan={coDoi ? `${dinhDangSo(diem.dl.points)} ${nd('dq.ud.diem')} · ${nd('dq.ud.nut')}` : undefined}>{coDoi ? <Chu k="dq.ud.nut" className="ud-thanh-dq" /> : null}</Thanh>}
           {soVc !== null && <Thanh lop="o-vc" ico="ticket" so={soVc} k="ud.dai.kho" mo={moKho} />}
           {/* KH-NAP-1: thanh ví → màn Ví; nút "+" (anh em trong thanh, chặn lan) GỌN TRONG mép phải thanh (góp ý 12:39) chỉ khi quán có ≥ 1 gói → Ví + bảng chọn gói. */}
           {/* góp ý 14:11: dấu "+" vẽ bằng CSS hai vạch căn giữa tuyệt đối (.ud-nap::before / ::after) — không dựa ký tự "+" của phông (lệch theo phông); chữ đọc là `vt.ud.nap` */}

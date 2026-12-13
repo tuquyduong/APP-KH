@@ -36,6 +36,8 @@
 #rewards .ud-nap::after{ transform:translate(-50%,-50%) rotate(90deg); }
 /* KH-DQ-LOI (chủ quán chọn kiểu A 12.12 21:46): chữ nhỏ "Đổi quà ›" cuối thanh Điểm thay dấu › — màu nút đổi quà của demo (--pink-dark), không nút riêng. */
 #rewards .ud-thanh-dq{ flex:none; font-size:10.5px; font-weight:700; color:var(--pink-dark); white-space:nowrap; padding:0 2px; }
+/* KH-DIEM-CHO: kho quà (/qua) chưa về → nhãn + dấu › giữ chỗ nhưng ẩn (chỉ hiện số điểm), về rồi mới hiện đúng chữ — không nhảy chữ. */
+#rewards .ud-thanh-chu.cho-an .l, #rewards .ud-thanh-chev.cho-an{ visibility:hidden; }
 #rewards .ud-moi .hseg{ margin-top:0; overflow-x:auto; scrollbar-width:none; }
 #rewards .ud-moi .hseg::-webkit-scrollbar{ display:none; }
 #rewards .ud-moi .hseg button{ flex:1 1 0; min-width:max-content; white-space:nowrap; padding:9px 10px; }
