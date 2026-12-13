@@ -15,6 +15,7 @@
 - **16:03 — DUYỆT khối "Nạp tiền vào ví" ở tab Ưu đãi (KH-NAP-UUDAI) đúng như ảnh:** cột phải, ngay dưới "Các loại thẻ hội viên" (khách chưa đăng nhập) / dưới Ví voucher +
   Lịch sử điểm (đã đăng nhập); GIỮ nút "+" trên thanh Số dư ví (hai lối nạp); máy tính bảng được. Bấm "Nạp" chưa đăng nhập → đăng nhập → vào thẳng màn nạp gói đó.
   Công tắc /admin `hien.ud.nap`, tiêu đề `ud.nap.tieuDe`.
+- **15:06 — Nhóm đặc biệt ở Menu (Bán chạy · Nhiều ưu đãi nhất · Món mới · Hot · Đặc biệt) có ảnh như nhóm món — ảnh tải ở POS (ANH-O-2, 5 khoá `o_co_dinh`), App vẽ khi có, chưa có giữ biểu tượng (KH-ANH-NHAN).**
 - **15:06 — Hạng POS không mở (không chỉ cấp, không gói bán, vd TEST) ẨN khỏi mọi chỗ khách thấy; khách đang giữ vẫn thấy hạng mình (KH-HANG-AN).**
 - **15:06 — Chân trang máy tính (≥ 1024 px) hiện sẵn Điện thoại · Email trong khối hộ kinh doanh (Bộ Công Thương — NĐ 52/2013 Điều 29); màn điện thoại không đổi (KH-CHAN-TRANG-4).**
 - **14:5x — Duyệt đợt 2 App KH (SAU khai trương): Ví gia đình · Giá Giờ vàng hiện TRƯỚC giờ · Điểm thưởng theo món** (KHÔNG chọn quà sinh nhật tự động). Mỗi việc: demo ảnh
