@@ -28,3 +28,8 @@ KHANHNHAN 43/0 · KHMENUHL 44/0 · KHMENUHL2 46/0 · KHHD43 68/0 · KHDON3 12/0.
 2. src/kiemKhop/canTuPos.js chưa có dòng cho 5 khoá (dòng `menu_nhom_v43` chỉ `o_co_dinh.tat_ca / nap / the`) — thêm khi POS gộp (trang /kiemkhop báo POS đã gửi chưa).
 3. Mục 🔒 `menu.nhom.anh` (src/noiDung/nd/menu.js dòng 52) đã phủ ảnh nhóm đặc biệt (cùng `HinhO`), nhưng tên / chỉ đường chỉ nói "nhóm món và ô Tất cả / Nạp tiền / Thẻ
    thành viên" — chưa biết màn POS tải ảnh nhóm đặc biệt; chat sửa chữ chỉ đường khi POS gộp báo chỗ.
+
+## Cổng
+- Cổng: clone mới /tmp/cong_anhnhan_16663 (npm ci thật), base 66461ea, trên 91e3f91: `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 66461ea HEAD viec/KH-ANH-NHAN` → ✓ CỔNG CHẠY ĐẠT
+  (không miễn, không cảnh báo).
+HEAD ĐÃ KIỂM: 91e3f91
