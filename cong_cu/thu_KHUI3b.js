@@ -49,7 +49,7 @@ const NGAY = '2026-10-30 08:00:00';
 const OK_GH = { status: 200, dl: { success: true, token: 'tok-B', het_han: '2026-11-29T08:00:00' } };
 
 const BAY = (gio) => `2026-10-30T${gio}`;
-const HANG = { success: true, data: [{ id: 2, ten: 'Vàng', phan_tram: 10, phan_tram_nhom_dac_biet: 5, gia_the: 199000, thu_tu: 1 }] };
+const HANG = { success: true, data: [{ id: 2, ten: 'Vàng', phan_tram: 10, phan_tram_nhom_dac_biet: 5, gia_the: 199000, thu_tu: 1, chi_cap: false, goi: [{ so_thang: 12, gia: 199000 }] }] }; // v10: chi_cap + goi (KH-HANG-AN: hạng không gói bán = đã tắt → ẩn)
 const MENU = { success: true, data: [{ ma: 'TLB', ten: 'Trà Lục Bảo', nhom: 'Trà Đông Y', gia: 30000, con_hang: true, ton_cu: false, ton_luc: null, gia_hang: [{ hang_id: 2, gia: 27000 }] }] };
 const GV_TAT = { success: true, dang_chay: false, bat_dau: null, ket_thuc: null, phan_tram: 0, mon: [] };
 const GV_CHAY = { success: true, dang_chay: true, bat_dau: BAY('20:00:00'), ket_thuc: BAY('22:00:00'), phan_tram: 50, mon: ['TLB'] }; // KH-UUDAI-GON PA-A: ô Giờ vàng chỉ có khi đang chạy

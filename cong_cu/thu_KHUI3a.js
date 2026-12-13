@@ -23,8 +23,8 @@ const baoLoi = (ten, e) => k(ten, false, String(e && e.message).split('\n')[0]);
 // ===== Dữ liệu mẫu ĐÚNG hình dạng hợp đồng v2 (tên trường đối chiếu với khối HOP_DONG_MAY_DOC) =====
 const BAY = (gio) => `2026-10-30T${gio}`;
 const HANG = { success: true, data: [
-  { id: 2, ten: 'Vàng', phan_tram: 10, phan_tram_nhom_dac_biet: 5, gia_the: 199000, thu_tu: 1 },
-  { id: 3, ten: 'Kim cương', phan_tram: 15, phan_tram_nhom_dac_biet: 8, gia_the: 499000, thu_tu: 2 },
+  { id: 2, ten: 'Vàng', phan_tram: 10, phan_tram_nhom_dac_biet: 5, gia_the: 199000, thu_tu: 1, chi_cap: false, goi: [{ so_thang: 12, gia: 199000 }] }, // v10: chi_cap + goi (KH-HANG-AN: hạng không gói bán = đã tắt → ẩn)
+  { id: 3, ten: 'Kim cương', phan_tram: 15, phan_tram_nhom_dac_biet: 8, gia_the: 499000, thu_tu: 2, chi_cap: false, goi: [{ so_thang: 12, gia: 499000 }] },
 ] };
 const HANG_VANG = { id: 2, ten: 'Vàng', phan_tram: 10, phan_tram_nhom_dac_biet: 5, het_han: '2026-11-15T23:59:59' };
 const TOI = (hang, soDuVi) => ({ success: true, khach: { sdt: '0909123456', ten: 'Linh', ngay_tao: '2026-01-01T08:00:00', qr: 'QR', hang, so_du_vi: soDuVi } });
