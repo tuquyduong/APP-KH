@@ -12,5 +12,9 @@
 ## Chromium (từng bài một) trên nhánh
 KHDIEMCHO 21/0 · KHDQLOI 54/0 · KHUUDAIGON 161/0.
 
+## Cổng
+- Clone mới /tmp/cong_dc_30059 (npm ci thật), base 99cdaec, trên 063691d: `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 99cdaec HEAD viec/KH-DIEM-CHO` → ✓ CỔNG CHẠY ĐẠT.
+
 ## Thử tay (chủ quán, điện thoại)
 1. Đăng nhập → tab Ưu đãi: thanh Điểm hiện số trước, rồi "điểm · Đổi quà ›" — không còn thấy "Điểm tích lũy" nháy rồi đổi.
+HEAD ĐÃ KIỂM: 063691d
