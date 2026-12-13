@@ -9,3 +9,4 @@
 
 ## Cổng
 - Cổng: clone mới /tmp/cong57b_15292 (npm ci thật), base f661318, trên 0d95a52: `KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . f661318 HEAD viec/KH-HD57` → ✓ CỔNG CHẠY ĐẠT.
+HEAD ĐÃ KIỂM: 0d95a52
