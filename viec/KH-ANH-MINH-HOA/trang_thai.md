@@ -9,3 +9,4 @@
 
 ## Cổng
 - Clone mới /tmp/cong_amh_32205 (npm ci thật), base b956f10, trên bbf19e8 → ✓ CỔNG CHẠY ĐẠT.
+HEAD ĐÃ KIỂM: bbf19e8
