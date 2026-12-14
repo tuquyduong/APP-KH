@@ -3,6 +3,11 @@
 <!-- Chat App KH ghi theo lời chủ quán. Nguồn sự thật cho mọi chat App KH và máy App KH: quyết định ở đây THẮNG ghi chú cũ trong phiếu / đặc tả.
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
+## 14.12.2026
+- **10:42 — Dòng "Hình ảnh minh hoạ" dưới ảnh món (KH-ANH-MINH-HOA):** ảnh món trên web đang là ảnh demo → dòng chữ nhỏ "Hình ảnh minh hoạ, sản phẩm thật có thể khác với ảnh."
+  chỉ khi xem ảnh cỡ lớn: máy tính (≥ 1024 px) ngay dưới ảnh Trang món; mọi máy khi chạm ảnh món để xem to (lớp phủ toàn màn). Áp cho mọi món có ảnh POS; KHÔNG áp
+  thẻ thành viên, gói nạp, voucher / quà (không đi Trang món). Bỏ được: /admin tắt `hien.mon.anhMinhHoa` (chữ sửa ở `mon.anhMinhHoa`).
+
 ## 13.12.2026
 - **17:12 — Thông tin hộ kinh doanh trên web (chủ quán chốt qua chat Thông báo website; POS ghi sổ chung):** Tên hộ, Địa chỉ, Mã số thuế, Ngày cấp · Nơi cấp HIỆN;
   Số GCN (trùng MST) và Người đại diện KHÔNG hiện (tích "Hiện trên web" ở POS; muốn hiện lại chỉ cần tích). App: số GCN ẩn → ngày / nơi cấp nối sau MST, nhãn

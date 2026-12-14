@@ -13,7 +13,8 @@ import Chu from '../components/Chu.jsx';
 import OLuuY from '../components/OLuuY.jsx';
 import { qt } from '../noiDung/quanTri.js';
 import Man, { NutQR } from '../components/Man.jsx';
-import { AnhMon, DongTonCu } from '../components/MonO.jsx';
+import { AnhMon, DongTonCu, dungAnhMon } from '../components/MonO.jsx';
+import XemAnhMon, { DongMinhHoa } from '../components/XemAnhMon.jsx';
 import { Ico, En } from '../components/BieuTuong.jsx';
 import { BacGiaChiTiet, GhiChuGioVang, GiaUuDai } from '../components/GiaMon.jsx';
 import { dungGia } from '../heThong.js';
@@ -35,6 +36,7 @@ export default function TrangMon({ mon, lui, moQR, them }) {
   const [ghiChu, datGhiChu] = useState('');
   const [chon, datChon] = useState({}); // { mã topping: số phần }
   const [xemVideo, datXemVideo] = useState(false);
+  const [xemAnh, datXemAnh] = useState(false);
   const dsCo = ndHien('hien.mon.co') ? coCua(mon) : null; // null → không hàng cỡ (món một cỡ / POS cũ / chủ quán tắt khối)
   const [maCo, datMaCo] = useState(''); // MÃ cỡ khách chọn ('' = Thường) — không theo vị trí: menu làm mới đổi thứ tự / ẩn cỡ thì không nhảy sang cỡ khác
   const cCo = dsCo && maCo ? dsCo.slice(1).find((c) => c.ma === maCo) || null : null; // cỡ khác Thường đang chọn (null = Thường)
@@ -58,6 +60,8 @@ export default function TrangMon({ mon, lui, moQR, them }) {
   const hop = theChatMon(mon).map((x) => THE_CHAT[x].ten);
   const gt = chuMon(mon, 'gioi_thieu'); // v42: giới thiệu dài nhập ở POS
   const maVideo = maYouTube(linkVideoMon(mon));
+  const [anhTo] = dungAnhMon(mon); // KH-ANH-MINH-HOA: chỉ món có ảnh POS dùng được mới chạm xem to + dòng minh hoạ
+  const [, veLai] = useState(0); // ảnh hero lỗi (AnhMon tự đổi sang biểu tượng) → vẽ lại để bỏ chạm xem to + dòng minh hoạ
   const nhom = bieuTuongMon(mon);
   const gia = dinhDangGia((cCo || mon).gia);
   const het = mon.con_hang === false;
@@ -77,8 +81,9 @@ export default function TrangMon({ mon, lui, moQR, them }) {
         <button type="button" className="back-btn" aria-label={nd('khung.quayLai')} onClick={lui}><Ico ten="back" s={18} /></button>
         <NutQR moQR={moQR} />
       </div>
-      <div className={`detail-hero${het ? ' het' : ''}`} style={{ background: nhom.bg }}>
+      <div className={`detail-hero${het ? ' het' : ''}${anhTo ? ' xem-to' : ''}`} style={{ background: nhom.bg }} onClick={anhTo ? () => datXemAnh(true) : undefined} onErrorCapture={() => veLai((x) => x + 1)}>
         <AnhMon mon={mon} s={120} phu />
+        {anhTo && <DongMinhHoa />}
         <i className="ring" />
         {maVideo && <button type="button" className="v-play" {...ndDau('video.xemGT')} onClick={(e) => { e.stopPropagation(); datXemVideo(true); }}>{nd('video.xemGT')}</button>}
         {uu && !laGiaGv ? <span className="tag" {...ndDau('mon.dot.nhan')}>{nd('mon.dot.nhan', { pt: uu.pt })}</span>
@@ -164,6 +169,7 @@ export default function TrangMon({ mon, lui, moQR, them }) {
           </button>
         </>
       )}
+      {xemAnh && anhTo && <XemAnhMon key={mon.ma} anh={anhTo} ten={mon.ten} dong={() => datXemAnh(false)} />}
       {xemVideo && maVideo && (
         <LopPhuVideo key={mon.ma} ma={maVideo} lap ten={nd('video.gioiThieu', { ten: mon.ten })} tieuDe={mon.ten} khoaTieuDe="menu.mon" nut="video.datMon" dong={() => datXemVideo(false)}
           phu={giaVideo !== null && <span {...ndDau('video.gia')}>{dinhDangGia(giaVideo)}</span>} />

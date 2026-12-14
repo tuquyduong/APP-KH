@@ -1,0 +1,13 @@
+Bài thử đổi chạy trên GỐC b956f10 (main sau KH-HD57; KHONG_TRINH_DUYET=1):
+cong_cu/thu_KHANHMINHHOA.js:
+    ✗ A1 danh mục: mon.anhMinhHoa (Trang món, chữ mặc định đúng ý chủ quán) + hien.mon.anhMinhHoa (battat, mặc định bật) + mon.anhTo.dong
+    ✗ A2 XemAnhMon: lớp phủ .vp.anh (✕, Esc, Back), dải dưới tên món + DongMinhHoa; ảnh lỗi → đóng
+    ✗ A2 DongMinhHoa đọc công tắc hien.mon.anhMinhHoa + chữ mon.anhMinhHoa qua nd() (sửa được ở /admin, có data-nd)
+    ✗ A3 Trang món: chỉ khi có ảnh POS dùng được (dungAnhMon) mới chạm xem to + dòng minh hoạ; nút ▶ video chặn chạm lan lên ảnh
+    ✗ A3 MonO: dungAnhMon dùng chung dungAnhPos + duongAnhMon (một chỗ nhớ ảnh lỗi)
+    ✗ A4 CSS: điện thoại ẩn dòng dưới ảnh (chỉ thấy khi chạm xem to); màn rộng hiện ngay dưới ảnh, kiểu demo #mapNote (10.5px, --muted)
+    ✗ A5 không áp cho thẻ hạng / gói nạp / quà / thẻ quà / topping: chỉ Trang món dùng XemAnhMon, DongMinhHoa
+  0 đạt · 7 hỏng
+
+Trên nhánh (KHONG_TRINH_DUYET=1):
+SỐ CA cong_cu/thu_KHANHMINHHOA.js: 7

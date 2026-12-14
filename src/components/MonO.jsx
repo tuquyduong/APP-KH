@@ -36,6 +36,9 @@ export function AnhPos({ duong, thay = null, s, lop = 'pimg', alt = '', dau }) {
  * Hình món — MỘT chỗ cho mọi ô ảnh: ảnh POS (`anh` v21) → tranh tròn theo nhóm món (demo PIMG). Ảnh lỗi (404 ANH_KHONG_CO…) → mức sau.
  * `phu` = phủ kín ô lớn (Menu, Trang món, Giỏ — object-fit cover); không `phu` = ảnh tròn cỡ `s` (ô nhỏ Tiện ích / Kế hoạch, thẻ topping).
  */
+/** Ảnh POS của món còn dùng được: [URL hoặc "", hàm báo lỗi] (KH-ANH-MINH-HOA — Trang món: chạm xem to + dòng minh hoạ chỉ khi có ảnh thật). */
+export function dungAnhMon(mon) { return dungAnhPos(duongAnhMon(mon, GOC_POS)); }
+
 export function AnhMon({ mon, s, phu = false, lop = '' }) {
   return <AnhPos duong={duongAnhMon(mon, GOC_POS)} thay={<En ten={bieuTuongMon(mon).ic} s={s} lop={lop} />} lop={phu ? 'anh-pos' : `pimg ${lop}`} s={phu ? undefined : s} alt={mon.ten} />;
 }
