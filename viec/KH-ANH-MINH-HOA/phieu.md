@@ -15,6 +15,7 @@ viec/KH-ANH-MINH-HOA/doi_chieu_demo.md
 viec/KH-ANH-MINH-HOA/so_anh/
 src/pages/TrangMon.jsx
 src/components/XemAnhMon.jsx
+src/components/MonO.jsx
 src/giaoDien/video.css
 src/giaoDien/man_rong.css
 src/noiDung/nd/menu.js
