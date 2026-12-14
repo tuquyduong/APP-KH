@@ -6,3 +6,6 @@
 - `KHONG_TRINH_DUYET=1 npm test` xanh; thu_KHANHMINHHOA Chromium 35 đạt · 0 hỏng (390 / 360 / 430 / 1280; ✕, Esc, Back; món không ảnh; ảnh 404; công tắc tắt).
 - Thử tay: (1) điện thoại mở một món có ảnh → chạm ảnh → ảnh to + dòng chữ nhỏ dưới, ✕ đóng; (2) máy tính mở Trang món → dòng chữ ngay dưới ảnh.
 - Chromium liên quan Trang món: KHND2 148/0, KHTHEMON1 32/0, KHKHONGTHUOC 66/0, KHADMIN2 75/0. `KHONG_TRINH_DUYET=1 node kiem_tra_truoc_khi_giao.js --day-du` 173/0.
+
+## Cổng
+- Clone mới /tmp/cong_amh_32205 (npm ci thật), base b956f10, trên bbf19e8 → ✓ CỔNG CHẠY ĐẠT.
