@@ -2,7 +2,7 @@
 <!-- Việc thường [Th] — giao diện mới (chưa gộp khi chủ quán chưa xem ảnh). Thư POS `THONG_BAO_POS_GUI_APPKH_16122026.md` mục 3 (chủ quán 17:41 "cần UI và logic chuẩn");
      chủ quán 17:48 "triển khai luôn những gì làm được". Cửa mới POST /nhap-ma-bill + tiền thừa CHƯA có trong hợp đồng (v57) → KHÔNG đoán trường: dùng /nhan-diem (diem_cong). -->
 ## Mục tiêu
-- Tuyến `/nhapma` (cần đăng nhập; chưa đăng nhập → đăng nhập rồi quay lại). Màn: tiêu đề, câu giới thiệu, ảnh minh hoạ "mã nằm đâu trên hoá đơn" (ô ảnh /admin, trống = ẩn — chờ ảnh bill mẫu của POS),
+- Tuyến `/nhapma` (cần đăng nhập; chưa đăng nhập → đăng nhập rồi quay lại). Màn: tiêu đề, câu giới thiệu (ảnh minh hoạ "mã nằm đâu trên hoá đơn" thêm khi POS gửi ảnh bill mẫu — mục ảnh /admin không được trống mặc định),
   ô nhập to tự chia nhóm 4 ký tự, dán được (bỏ khoảng trắng / ký tự lạ), nút "Nhận điểm" chỉ sáng khi mã đúng dạng, khoá + "Đang gửi…" khi gửi.
 - Lỗi hiện ngay dưới ô, GIỮ mã đã gõ; mất mạng → "Chưa gửi được — bấm Thử lại" (nút đổi chữ Thử lại).
 - Thành công → thẻ ✓: "+N điểm" (số `diem_cong` của POS; không có số → câu chung), tổng điểm hiện có (đọc lại /diem), nút "Xem ví" · "Về trang chủ" · "Nhập mã khác".
