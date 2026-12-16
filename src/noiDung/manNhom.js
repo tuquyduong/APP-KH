@@ -11,7 +11,7 @@ const THE = ['Thẻ hội viên (khối thẻ dùng chung)'];
 
 /** Tên tuyến (`trang` của DS_MAN) → các nhóm danh mục màn đó dùng. */
 export const NHOM_THEO_TRANG = {
-  trangchu: ['Trang chủ', 'Hộp tin', 'Về Tứ Quý Đường & chính sách', 'Gợi ý món', 'Kế hoạch › Ngày lễ và tiết khí', 'Cài App', 'Bảng Quà chào mừng', 'Chân trang', 'Menu', 'Trang món'], // Chân trang web chỉ ở Trang chủ (KH-CHAN-TRANG-2) · 'Menu' + 'Trang món': chữ thẻ món MonO + lớp phủ video (menu.mon, video.theMon, video.datMon, video.gia — KH-DON-4)
+  trangchu: ['Trang chủ', 'Nhập mã hoá đơn', 'Hộp tin', 'Về Tứ Quý Đường & chính sách', 'Gợi ý món', 'Kế hoạch › Ngày lễ và tiết khí', 'Cài App', 'Bảng Quà chào mừng', 'Chân trang', 'Menu', 'Trang món'], // Chân trang web chỉ ở Trang chủ (KH-CHAN-TRANG-2) · 'Menu' + 'Trang món': chữ thẻ món MonO + lớp phủ video (menu.mon, video.theMon, video.datMon, video.gia — KH-DON-4)
   menu: ['Menu', 'Trang chủ', 'Ví của tôi', 'Bảng chọn gói nạp', 'Trang món'], // 'Trang món': lớp phủ video của thẻ món MonO (KH-DON-4)
   mon: ['Trang món', 'Menu', 'Trang chủ'],
   giohang: ['Giỏ hàng', 'Thanh toán', 'Ưu đãi', 'Quà chào mừng ở đơn'],
@@ -20,7 +20,7 @@ export const NHOM_THEO_TRANG = {
   uudai: ['Ưu đãi', 'Ví của tôi', 'Trang chủ', 'Menu', 'Hạng thành viên', ...THE, 'Bảng Quà chào mừng', 'Trang món'], // KH-UUDAI-GON (+ Hạng thành viên cho BangLoaiThe tier.cmp.*): lưới thẻ món (MonO, tên món menu.mon) ở tab Ưu đãi · 'Trang món': lớp phủ video MonO (KH-DON-4)
   hang: ['Hạng thành viên', ...THE],
   thanhtoanthe: ['Thanh toán thẻ', 'Thanh toán', 'Bảng PIN'],
-  vi: ['Ví của tôi', 'Bảng chọn gói nạp', 'Bảng PIN sau nạp', 'Bảng Quà chào mừng', 'Nhập mã thẻ quà'],
+  vi: ['Ví của tôi', 'Nhập mã hoá đơn', 'Bảng chọn gói nạp', 'Bảng PIN sau nạp', 'Bảng Quà chào mừng', 'Nhập mã thẻ quà'],
   napvi: ['Thanh toán nạp', 'Thanh toán', 'Bảng PIN'],
   thequa: ['Thẻ quà tặng', 'Nhập mã thẻ quà'],
   thanhtoanqua: ['Thanh toán thẻ quà', 'Thanh toán'],
@@ -34,6 +34,7 @@ export const NHOM_THEO_TRANG = {
   thongbao: ['Hộp tin', 'Trang chủ'], // KH-THONG-BAO: màn hộp tin 🔔
   moibanbe: ['Mời bạn bè'],
   tai: ['Trang /tai (mã QR hoá đơn)', 'Cài App'],
+  nhapma: ['Nhập mã hoá đơn', 'Ưu đãi'], // KH-NHAP-MA: màn nhập mã hoá đơn (lời lỗi POS dùng nm.loi của nhóm Ưu đãi)
   thongtin: ['Hồ sơ', 'Thanh toán'], // KH-GIAO-TK-1: nút lấy vị trí dùng chung chữ gh.gps / gh.viTri.* của Giao tận nơi
   matkhau: ['Mật khẩu & mã PIN', 'Đăng nhập'],
   donhang: ['Đơn hàng'],

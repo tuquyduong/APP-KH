@@ -18,6 +18,7 @@ import { bam } from '../components/bam.js';
 import { AnhPos } from '../components/MonO.jsx';
 import { anhTheoMa } from '../menuLoc.js';
 import '../giaoDien/vi_tien.css';
+import { HangNhapMa } from './NhapMaBill.jsx';
 import '../giaoDien/anh_pos.css'; // ảnh gói nạp POS (KH-HD-43)
 
 // Ví của tôi (/uudai/vi, KH-NAP-1 — bản thiết kế 16.11 Màn 2–3): số dư (/toi), nút Nạp tiền (ẩn khi /goi-nap đang tải / lỗi / rỗng — N4 a), lịch sử ví
@@ -78,7 +79,7 @@ function BangGoi({ ds, goc, dong, chon }) {
 }
 
 // Thẻ quà tặng (KH-QUA-1): hàng mở màn + ô nhập mã chỉ khi POS đang bán thẻ quà (GET /gift-card có mệnh giá) — POS chưa bật → tự ẩn.
-export default function ViTien({ nap, lui, moNap, dongNap, chonGoi, moDon, moTheQua }) {
+export default function ViTien({ nap, lui, moNap, dongNap, chonGoi, moDon, moTheQua, moNhapMa }) {
   const toi = dungCua(cuaToi);
   const goiPos = dungCua(cuaGoiNap).dl;
   const dsGoi = goiNapDs(goiPos);
@@ -124,6 +125,7 @@ export default function ViTien({ nap, lui, moNap, dongNap, chonGoi, moDon, moThe
           <div className="chev">›</div>
         </div>
       )}
+      {moNhapMa && ndHien('hien.vt.nhapMa') && <HangNhapMa mo={moNhapMa} />}
       <div className="vt-hero">
         <Chu k="vt.soDu" as="div" className="lbl" />
         <div className="amt" {...(soDu ? pos : ndDau('vt.chuaSo'))}>{soDu || nd('vt.chuaSo')}</div>

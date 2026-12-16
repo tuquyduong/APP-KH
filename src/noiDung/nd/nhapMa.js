@@ -1,0 +1,31 @@
+// Danh mục nội dung — màn NHẬP MÃ HOÁ ĐƠN (KH-NHAP-MA, khung chuẩn chủ quán 16.12): ô mã to chia nhóm, nút Nhận điểm, thẻ kết quả + lối vào ở Ví / Trang chủ.
+// Khuôn mục và luật: src/noiDung/nd.js (CLAUDE.md §11). Tới được ở /admin: Đi tới màn → "Nhập mã hoá đơn"; ô "Tìm chữ" (gắn ở src/noiDung/manNhom.js, tuyến `nhapma`).
+// Ảnh "mã nằm ở đâu trên hoá đơn": thêm khi POS gửi ảnh bill mẫu sau LAM-TRON-1 (mục ảnh không được để trống mặc định — kiemDanhMuc).
+// Lời LỖI của POS hiện nguyên (khoá nm.loi của nhóm Ưu đãi, chung với ô nhập mã cũ); lỗi mạng dùng câu riêng ở đây.
+
+const M = 'Nhập mã hoá đơn';
+const chu = (khoa, ten, macDinh, them = {}) => ({ khoa, man: M, ten, loai: 'chu', macDinh, ...them });
+const hien = (khoa, ten) => ({ khoa, man: M, ten, loai: 'battat', macDinh: true });
+
+export const NHAP_MA = [
+  chu('tieuDe.nhapma', 'Tên màn trên tab trình duyệt', 'Nhập mã hoá đơn'),
+  chu('nmb.tieuDe', 'Tiêu đề màn', 'Nhập mã hoá đơn'),
+  chu('nmb.moTa', 'Câu giới thiệu dưới tiêu đề', 'Nhập mã in trên hoá đơn mua tại quầy để nhận điểm tích luỹ.'),
+  chu('nmb.nhan', 'Nhãn trên ô nhập mã', 'Mã trên hoá đơn'),
+  chu('nmb.goiY', 'Chữ mờ trong ô nhập mã', 'VD: 4821 7730'),
+  chu('nmb.nut', 'Nút gửi mã', 'Nhận điểm', { toiDa: 24 }),
+  chu('nmb.dangGui', 'Nút khi đang gửi', 'Đang gửi…', { toiDa: 24 }),
+  chu('nmb.thuLai', 'Nút sau khi mất mạng', 'Thử lại', { toiDa: 24 }),
+  chu('nmb.loiMang', 'Lời khi mất mạng / máy chủ không trả lời (mã vẫn giữ trong ô)', 'Chưa gửi được — kiểm tra mạng rồi bấm Thử lại.'),
+  chu('nmb.ok.tieuDe', 'Thẻ kết quả: dòng đầu', 'Đã nhận mã'),
+  chu('nmb.ok.diem', 'Thẻ kết quả: số điểm vừa cộng ({so} = số điểm POS trả)', '+{so} điểm', { bien: ['so'] }),
+  chu('nmb.ok.chung', 'Thẻ kết quả khi POS không báo số điểm', 'Điểm của hoá đơn đã vào tài khoản của bạn.'),
+  chu('nmb.ok.tong', 'Thẻ kết quả: tổng điểm hiện có ({so})', 'Điểm hiện có: {so}', { bien: ['so'] }),
+  chu('nmb.ok.vi', 'Thẻ kết quả: nút mở Ví', 'Xem ví', { toiDa: 20 }),
+  chu('nmb.ok.trangChu', 'Thẻ kết quả: nút về Trang chủ', 'Về trang chủ', { toiDa: 20 }),
+  chu('nmb.ok.khac', 'Thẻ kết quả: nút nhập thêm mã khác', 'Nhập mã khác', { toiDa: 20 }),
+  chu('nmb.vao', 'Lối vào (Ví, Trang chủ): tên hàng', 'Nhập mã hoá đơn'),
+  chu('nmb.vao.phu', 'Lối vào (Ví, Trang chủ): dòng nhỏ dưới tên', 'Nhận điểm từ hoá đơn mua ở quầy'),
+  hien('hien.home.nhapMa', 'Trang chủ: hàng "Nhập mã hoá đơn"'),
+  hien('hien.vt.nhapMa', 'Ví: hàng "Nhập mã hoá đơn"'),
+];

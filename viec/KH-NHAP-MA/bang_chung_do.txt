@@ -1,0 +1,19 @@
+Bài thử đổi chạy trên GỐC d695230 (KHONG_TRINH_DUYET=1):
+cong_cu/thu_KHNHAPMA.js:
+    ✗ A1 maTho: bỏ khoảng trắng / gạch / ký tự lạ, chữ hoa, tối đa 32
+    ✗ A1 nhomMa: chia nhóm 4 như in trên hoá đơn
+    ✗ A2 tuyến /nhapma cần đăng nhập, có tên tab
+    ✗ A3 màn gửi qua nhanDiem (cửa /nhan-diem của hợp đồng v57), mã qua chuanHoaMa(maTho(...)) — một hàm với link QR
+    ✗ A3 lỗi: GIỮ mã (chỉ xoá khi thành công); MANG_LOI → câu nmb.loiMang + nút Thử lại; lời POS → nm.loi
+    ✗ A3 nút khoá khi mã sai dạng / đang gửi; số điểm lấy từ diem_cong của POS (không tự tính)
+    ✗ A4 danh mục nhóm "Nhập mã hoá đơn" vào DANH_MUC; tới được ở /admin (manNhom: nhapma + vi + trangchu)
+    ✗ A4 công tắc lối vào hien.home.nhapMa + hien.vt.nhapMa; Ví + Trang chủ dùng chung HangNhapMa
+    ✗ A5 App.jsx: dangNhap && trang nhapma → NhapMaBill; Ví + Trang chủ mở /nhapma
+  1 đạt · 9 hỏng
+cong_cu/thu_KHSUATONG3.js:
+    ✗ K5 thứ tự + số mục "Đi tới màn" không đổi so với code gốc (39 đường dẫn — thêm /ve-tu-quy-duong KH-PHAP-LY-1, /dieu-kien-giao-dich KH-DKGD, /thongbao KH-THONG-BAO, /nhapma KH-NHAP-MA)  — /trangchu,/menu,/mon/tra-luc-bao,/giohang,/thanhtoan,/don/DH1,/uudai,/uudai/hang,/uudai/hang/thanhtoan,/uudai/vi,/uudai/vi/nap,/uudai/thequa,/uudai/thequa/mua,/nhanqua,/uudai/doi-qua,/uudai/qua,/taikhoan,/taikhoan/moiban,/taikhoan/thongtin,/taikhoan/matkhau,/taikhoan/donhang,/taikhoan/donhang/DH1,/t
+  17 đạt · 1 hỏng
+
+Trên nhánh (KHONG_TRINH_DUYET=1):
+SỐ CA cong_cu/thu_KHNHAPMA.js: 10
+SỐ CA cong_cu/thu_KHSUATONG3.js: 18

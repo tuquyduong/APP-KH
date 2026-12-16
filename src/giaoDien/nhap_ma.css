@@ -1,0 +1,17 @@
+/* KH-NHAP-MA — màn Nhập mã hoá đơn. Chỉ biến màu / cỡ chữ có trong demo (K9): ô nhập theo .promo-box input (viền gạch --sage), nút .checkout-btn, thẻ .card. */
+#nhapma .nmb-mo{ font-size:12.5px; color:var(--muted); margin:4px 0 14px; line-height:1.5; }
+#nhapma .nmb-nhan{ display:block; font-size:12px; font-weight:600; color:var(--forest); margin:0 0 6px; }
+#nhapma .nmb-o{ box-sizing:border-box; width:100%; border:1px dashed var(--sage); border-radius:14px; padding:14px 12px; font-family:inherit; font-size:22px; font-weight:600;
+  letter-spacing:.12em; text-align:center; background:var(--white); color:var(--ink); outline:none; }
+#nhapma .nmb-o:focus{ border-style:solid; border-color:var(--forest); }
+#nhapma .nmb-o.loi{ border-color:#9E281B; border-style:solid; }
+#nhapma .nmb-loi{ display:flex; gap:6px; align-items:flex-start; font-size:12.5px; color:#9E281B; margin:8px 2px 0; line-height:1.45; }
+#nhapma .nmb-nut{ justify-content:center; margin-top:16px; }
+#nhapma .nmb-nut:disabled{ opacity:.45; cursor:default; }
+#nhapma .nmb-ok{ text-align:center; padding:24px 16px 20px; margin-top:8px; }
+#nhapma .nmb-ok-ic{ width:56px; height:56px; border-radius:50%; margin:0 auto 10px; display:flex; align-items:center; justify-content:center; background:var(--forest); color:var(--white); }
+#nhapma .nmb-ok-t{ font-size:14px; font-weight:600; color:var(--ink); }
+#nhapma .nmb-ok-so{ font-size:28px; font-weight:700; color:var(--forest); margin:6px 0 2px; }
+#nhapma .nmb-ok-p{ font-size:12.5px; color:var(--muted); margin-top:4px; line-height:1.5; }
+#nhapma .nmb-hai{ display:flex; gap:10px; margin-top:10px; }
+#nhapma .nmb-hai .ghost-btn{ flex:1; text-align:center; justify-content:center; }

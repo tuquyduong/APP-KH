@@ -31,6 +31,7 @@ import { dungGia } from '../heThong.js';
 import { nhacGiaHan } from '../giaHang.js';
 import { Ico } from '../components/BieuTuong.jsx';
 import { TheMoiBan } from '../components/MoiBanBe.jsx';
+import { HangNhapMa } from './NhapMaBill.jsx';
 import ChuongTin, { dungChuong } from '../components/ChuongTin.jsx';
 
 // Trang chủ theo demo, đúng thứ tự khối. Khối thuộc VIỆC SAU để TRỐNG (không thay bằng gì):
@@ -132,7 +133,7 @@ function AnhNhuCau({ nhu }) {
 }
 
 // `menu` = menu của App (tải một chỗ, kể cả khi chưa đăng nhập). Chưa đăng nhập: "Chào bạn!" + thẻ mời thay thẻ hội viên; khối cần dữ liệu riêng của khách bị ẩn.
-export default function TrangChu({ quangCao, moQuangCao, menu, dangNhap, daBiet = false, klLuu, moQR, moMenu, moGioVang, moUuDai, moDangNhap, moDangNhapTai, moTracNghiem, moKeHoach, locNhuCau, chonMon, moHang, moMoiBan, moVe, moHopTin }) {
+export default function TrangChu({ quangCao, moQuangCao, menu, dangNhap, daBiet = false, klLuu, moQR, moMenu, moGioVang, moUuDai, moDangNhap, moDangNhapTai, moTracNghiem, moKeHoach, locNhuCau, chonMon, moHang, moMoiBan, moVe, moHopTin, moNhapMa }) {
   const ds = menu.dl ? menu.dl.data : [];
   const ke = <OKeHoachTrangChu dangNhap={dangNhap} daBiet={daBiet} moKeHoach={moKeHoach} moDangNhapTai={moDangNhapTai} />;
   const nhuCau = nhuCauCoMon(dungNhuCauTuMenu(menu.dl), ds); // nhu cầu do quán đặt ở POS (nhu_cau_ds), đúng thứ tự POS
@@ -168,6 +169,8 @@ export default function TrangChu({ quangCao, moQuangCao, menu, dangNhap, daBiet 
         <div className={`hb-tiles${hienGv && ndHien('hien.home.quiz') ? '' : ' mot'}`}>{hienGv && <OGioVang mo={moGioVang} />}{ndHien('hien.home.quiz') && <OTracNghiem dangNhap={dangNhap} klLuu={klLuu} mo={moTracNghiem} moDangNhap={moDangNhapTai} />}</div>
       </div>
       )}
+
+      {moNhapMa && ndHien('hien.home.nhapMa') && <div className="nmb-home"><HangNhapMa mo={moNhapMa} /></div>}
 
       <GoiYHomNay dangNhap={dangNhap} klLuu={klLuu} ds={ds} chonMon={chonMon} moKetQua={moTracNghiem} />
 

@@ -20,3 +20,13 @@ export function boMaKhoiDiaChi(search) {
   const s = p.toString();
   return s ? `?${s}` : '';
 }
+
+/** Ô nhập mã hoá đơn (KH-NHAP-MA): bỏ mọi ký tự không phải chữ / số (khoảng trắng, gạch, dấu khi dán), CHỮ HOA, tối đa 32 ký tự. */
+export function maTho(chuoi) {
+  return String(chuoi ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 32);
+}
+
+/** Hiện mã chia nhóm 4 ký tự như in trên hoá đơn: "48217730" → "4821 7730". */
+export function nhomMa(chuoi) {
+  return (maTho(chuoi).match(/.{1,4}/g) || []).join(' ');
+}
