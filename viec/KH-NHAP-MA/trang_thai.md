@@ -7,3 +7,4 @@
 
 ## Cổng
 - Clone mới /tmp/cong_nm_19970 (npm ci thật), base d695230, trên 722882a → ✓ CỔNG CHẠY ĐẠT.
+HEAD ĐÃ KIỂM: 722882a
