@@ -7,3 +7,4 @@
 
 ## Cổng
 - Clone mới /tmp/cong_amh2_11295 (npm ci thật), base 3cab8fb, trên 057b0ad → ✓ CỔNG CHẠY ĐẠT.
+HEAD ĐÃ KIỂM: 057b0ad
