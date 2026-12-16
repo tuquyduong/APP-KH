@@ -7,3 +7,4 @@
 
 ## Cổng
 - Clone mới /tmp/cong_giohn_13113 (npm ci thật), base f802d77, trên f3e7842 → ✓ CỔNG CHẠY ĐẠT.
+HEAD ĐÃ KIỂM: f3e7842
