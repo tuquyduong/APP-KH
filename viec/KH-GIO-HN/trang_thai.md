@@ -4,3 +4,6 @@
 - Kèm: mô tả công tắc /admin `hien.vt.nap` nhắc khối Nạp ở Ưu đãi + Menu.
 - `KHONG_TRINH_DUYET=1 npm test` 172/0; `--day-du` 175/0. Chromium: thu_KHGIOHN 26/0 (giờ đầy đủ, qua nửa đêm, HH:mm, rác; 390 + 1280), KHPHAPLY1 13/0, KHCHANTRANG3 123/0.
 - Thử tay: tuquyduong.com/ve-tu-quy-duong → "Hôm nay 07:00 – 18:00".
+
+## Cổng
+- Clone mới /tmp/cong_giohn_13113 (npm ci thật), base f802d77, trên f3e7842 → ✓ CỔNG CHẠY ĐẠT.
