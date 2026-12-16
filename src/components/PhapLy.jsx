@@ -7,6 +7,7 @@ import { linkZalo, linkBanDo } from '../dinhDang.js';
 import { duongAppStore } from '../caiApp.js';
 import { dungKho } from '../kho.js';
 import { khoGioHoatDong } from '../gioHoatDong.js';
+import { gioPhut } from '../gioVang.js';
 import { coLienHe } from '../noiDung/lienHe.js';
 import { nd, ndAnh, ndDau, ndHien, ndPhan } from '../noiDung/nd.js';
 import Chu from './Chu.jsx';
@@ -24,10 +25,12 @@ const soGon = (x) => String(x || '').replace(/[^0-9A-Za-z]/g, '').toUpperCase();
 /** Liên kết gọi: chỉ giữ số và dấu +. */
 const telHref = (so) => `tel:${so.replace(/[^\d+]/g, '')}`;
 
-/** Giờ mở cửa hôm nay của POS; chưa có → null (ẩn, không bịa). */
+/** Giờ mở cửa hôm nay của POS dạng HH:mm — POS trả "07:00" hoặc giờ đầy đủ "2026-12-14T07:00:00" (`dong` qua nửa đêm là ngày hôm sau) → lấy giờ:phút
+ *  (KH-GIO-HN; dùng lại gioPhut của Giờ vàng). Chưa có / không đọc được → null (ẩn, không bịa). */
 function dungGioHomNay() {
   const gh = dungKho(khoGioHoatDong);
-  return gh && gh.hom_nay && typeof gh.hom_nay.mo === 'string' && typeof gh.hom_nay.dong === 'string' ? gh.hom_nay : null;
+  const mo = gioPhut(gh && gh.hom_nay && gh.hom_nay.mo), dong = gioPhut(gh && gh.hom_nay && gh.hom_nay.dong);
+  return mo && dong ? { mo, dong } : null;
 }
 
 /** Các dòng Chính sách (khoá chữ + việc khi chạm): `mo(trang, tham)`. Dùng chung chân trang + trang Về Tứ Quý Đường. */

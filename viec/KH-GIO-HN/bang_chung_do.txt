@@ -1,0 +1,8 @@
+Bài thử đổi chạy trên GỐC f802d77 (KHONG_TRINH_DUYET=1):
+cong_cu/thu_KHGIOHN.js:
+    ✗ A1 dungGioHomNay lấy giờ:phút bằng gioPhut (dùng lại của Giờ vàng), trả { mo, dong } mới, không trả nguyên hom_nay
+    ✗ A2 mô tả /admin hien.vt.nap nhắc khối "Nạp tiền vào ví" ở Ưu đãi + Menu
+  0 đạt · 2 hỏng
+
+Trên nhánh (KHONG_TRINH_DUYET=1):
+SỐ CA cong_cu/thu_KHGIOHN.js: 2

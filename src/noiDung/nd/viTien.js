@@ -23,7 +23,7 @@ export const VI_TIEN = [
   chu('vt.soDu', 'Ô số dư: nhãn', 'Số dư'),
   chu('vt.chuaSo', 'Ô số dư: khi chưa đọc được số dư', '—'),
   chu('vt.nap', 'Ô số dư: nút Nạp tiền', 'Nạp tiền'),
-  hien('hien.vt.nap', 'nút Nạp tiền (ô số dư ở Ví + nút nhỏ ở Ưu đãi)'),
+  hien('hien.vt.nap', 'nút Nạp tiền (ô số dư ở Ví + nút nhỏ ở Ưu đãi) và khối "Nạp tiền vào ví" ở Ưu đãi + Menu'),
   chu('vt.luat', 'Dòng nhắc luật dưới ô số dư', 'Số dư trả được đồ uống ở quầy và trên App. Thẻ hội viên chỉ trả bằng chuyển khoản hoặc tiền mặt.'),
   hien('hien.vt.luat', 'dòng nhắc luật dưới ô số dư'),
   chu('vt.lichSu', 'Tiêu đề lịch sử', 'Lịch sử ví'),
