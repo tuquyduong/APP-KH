@@ -81,7 +81,7 @@ export default function TrangMon({ mon, lui, moQR, them }) {
         <button type="button" className="back-btn" aria-label={nd('khung.quayLai')} onClick={lui}><Ico ten="back" s={18} /></button>
         <NutQR moQR={moQR} />
       </div>
-      <div className={`detail-hero${het ? ' het' : ''}${anhTo ? ' xem-to' : ''}`} style={{ background: nhom.bg }} onClick={anhTo ? () => datXemAnh(true) : undefined} onErrorCapture={() => veLai((x) => x + 1)}>
+      <div className={`detail-hero${het ? ' het' : ''}${anhTo ? ' xem-to' : ''}${anhTo && ndHien('hien.mon.anhMinhHoa') ? ' co-minh-hoa' : ''}`} style={{ background: nhom.bg }} onClick={anhTo ? () => datXemAnh(true) : undefined} onErrorCapture={() => veLai((x) => x + 1)}>
         <AnhMon mon={mon} s={120} phu />
         {anhTo && <DongMinhHoa />}
         <i className="ring" />

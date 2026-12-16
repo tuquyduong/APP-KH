@@ -3,6 +3,10 @@
 <!-- Chat App KH ghi theo lời chủ quán. Nguồn sự thật cho mọi chat App KH và máy App KH: quyết định ở đây THẮNG ghi chú cũ trong phiếu / đặc tả.
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
+## 16.12.2026
+- **13:45 — Dòng "Hình ảnh minh hoạ" hiện cả trên điện thoại (KH-ANH-MINH-HOA-2):** ngay dưới ảnh Trang món ở MỌI cỡ màn (trước chỉ máy tính; điện thoại phải chạm ảnh).
+  Chạm ảnh vẫn xem to. Có ảnh chụp thật thì tắt `hien.mon.anhMinhHoa` ở /admin (Trang món › Chữ của màn này) → Lưu → Cập nhật toàn bộ.
+
 ## 14.12.2026
 - **10:42 — Dòng "Hình ảnh minh hoạ" dưới ảnh món (KH-ANH-MINH-HOA):** ảnh món trên web đang là ảnh demo → dòng chữ nhỏ "Hình ảnh minh hoạ, sản phẩm thật có thể khác với ảnh."
   chỉ khi xem ảnh cỡ lớn: máy tính (≥ 1024 px) ngay dưới ảnh Trang món; mọi máy khi chạm ảnh món để xem to (lớp phủ toàn màn). Áp cho mọi món có ảnh POS; KHÔNG áp

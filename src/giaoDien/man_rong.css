@@ -51,7 +51,6 @@
   #detail > .trong-man > *{ grid-column:2; }
   #detail > .trong-man > .topbar{ grid-column:1/-1; }
   #detail > .trong-man > .detail-hero{ grid-column:1; grid-row:2 / span 30; position:sticky; top:24px; height:460px; }
-  #detail .detail-hero > .anh-minh-hoa{ display:block; position:absolute; left:0; right:0; top:100%; margin-top:6px; text-align:center; font-size:10.5px; color:var(--muted); } /* KH-ANH-MINH-HOA: kiểu chữ demo #mapNote "Hình minh hoạ —…" */
 
   /* ===== Ưu đãi + Tài khoản (KH-UUDAI-GON góp ý 12:39 — thay bố trí một cột 11:21): MỘT khung 1100 px căn giữa cho cả hai màn, khối cân, không khối hẹp trôi giữa nền.
      Ưu đãi: hàng trên [thẻ hội viên + 3 thanh ~40% | Giờ vàng ~60%] cùng cao → hàng tab + lưới món 4 cột cả bề rộng → hai cột cân (trái: chương trình, mã săn sale, nhập mã;

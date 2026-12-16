@@ -57,11 +57,12 @@
 .grid2:has(.prod-mt:not(:empty)) .prod-mt{ min-height:2.7em; } .grid2:has(.prod-mt:not(:empty)) .prod-mt:empty{ display:block; } /* nhóm có món có mô tả: mọi thẻ chừa 2 dòng → giá thẳng hàng */
 
 /* KH-ANH-MINH-HOA (chủ quán 14.12): chạm ảnh Trang món → xem ảnh to — cùng khung lớp phủ video (.vp.yt): nền #111, ✕ trên phải, dải dưới tên món + dòng minh hoạ (small).
-   Dòng minh hoạ dưới ảnh Trang món chỉ hiện ở màn rộng (man_rong.css) — điện thoại xem khi chạm ảnh. */
+   Dòng minh hoạ ngay dưới ảnh Trang món ở mọi cỡ màn (KH-ANH-MINH-HOA-2, chủ quán 16.12) — kiểu chữ demo #mapNote; khung ảnh chừa chỗ (co-minh-hoa) để không đè chip nhóm. */
 .vp.anh{ display:none; flex-direction:column; background:#111; } .vp.anh.show{ display:flex; }
 .vp-anh{ flex:1; min-height:0; padding-top:calc(96px + var(--an-tren)); display:flex; align-items:center; justify-content:center; }
 .vp-anh img{ width:100%; height:100%; object-fit:contain; display:block; } /* ảnh nhỏ cũng phóng vừa màn (xem to) */
 .vp-b.anh{ position:static; background:#111; padding:14px 16px 30px; }
 .vp-b.anh small{ width:100%; }
 .detail-hero.xem-to{ cursor:zoom-in; }
-.detail-hero > .anh-minh-hoa{ display:none; }
+.detail-hero > .anh-minh-hoa{ position:absolute; left:0; right:0; top:100%; margin-top:6px; text-align:center; font-size:10.5px; color:var(--muted); }
+.detail-hero.co-minh-hoa{ margin-bottom:30px; }

@@ -88,7 +88,7 @@ export const MENU = [
   cT('mon.nghe', 'Trang món: nút đọc to mô tả (chỉ món có mô tả, máy có giọng đọc; ẩn khi Chế độ sửa)', '🔊 Nghe giới thiệu'),
   { khoa: 'hien.mon.nghe', man: 'Trang món', ten: 'Hiện khối: nút "Nghe giới thiệu" ở Trang món', loai: 'battat', macDinh: true },
   // KH-ANH-MINH-HOA (chủ quán 14.12 10:42): ảnh món đang là ảnh demo — dòng nhỏ dưới ảnh khi xem cỡ lớn (máy tính: dưới ảnh Trang món; mọi máy: chạm ảnh xem to). Ảnh thật rồi thì tắt.
-  cT('mon.anhMinhHoa', 'Trang món: dòng chữ nhỏ dưới ảnh món (máy tính: ngay dưới ảnh; điện thoại: khi chạm ảnh xem to) — chỉ món có ảnh từ POS', 'Hình ảnh minh hoạ, sản phẩm thật có thể khác với ảnh.'),
+  cT('mon.anhMinhHoa', 'Trang món: dòng chữ nhỏ ngay dưới ảnh món (mọi cỡ màn) + khi chạm ảnh xem to — chỉ món có ảnh từ POS', 'Hình ảnh minh hoạ, sản phẩm thật có thể khác với ảnh.'),
   { khoa: 'hien.mon.anhMinhHoa', man: 'Trang món', ten: 'Hiện dòng "Hình ảnh minh hoạ…" dưới ảnh món (tắt khi đã dùng ảnh chụp thật)', loai: 'battat', macDinh: true },
   cT('mon.anhTo.dong', 'Xem ảnh món cỡ lớn: chữ đọc cho nút ✕ đóng', 'Đóng ảnh'),
   // KH-KHONG-THUOC (chủ quán chốt 11.12 16:11): câu pháp lý — Điều kiện giao dịch chung Điều 4.1. Sửa chữ cần đúng ý điều khoản. KHÔNG có công tắc ẩn (chủ quán 11.12: "Không được ẩn ô này").

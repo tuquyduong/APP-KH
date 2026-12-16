@@ -1,0 +1,14 @@
+Bài thử đổi chạy trên GỐC 3cab8fb (KHONG_TRINH_DUYET=1):
+cong_cu/thu_KHANHMINHHOA2.js:
+    ✗ A1 CSS chung (mọi cỡ màn): dòng minh hoạ tuyệt đối ngay dưới khung ảnh, 10.5px, --muted; không còn display:none ở điện thoại
+    ✗ A2 khung ảnh chừa chỗ khi có dòng (co-minh-hoa → margin-bottom 30px), chỉ khi có ảnh POS + công tắc bật
+    ✗ A3 mô tả /admin mon.anhMinhHoa: "ngay dưới ảnh món (mọi cỡ màn)"
+    ✗ A4 sổ quyết định có dòng 16.12 13:45 (điện thoại cũng hiện)
+  0 đạt · 4 hỏng
+cong_cu/thu_KHANHMINHHOA.js:
+    ✗ A4 CSS (luật KH-ANH-MINH-HOA-2, 16.12): mọi cỡ màn hiện ngay dưới ảnh, kiểu demo #mapNote (10.5px, --muted); không còn ẩn ở điện thoại
+  6 đạt · 1 hỏng
+
+Trên nhánh (KHONG_TRINH_DUYET=1):
+SỐ CA cong_cu/thu_KHANHMINHHOA2.js: 4
+SỐ CA cong_cu/thu_KHANHMINHHOA.js: 7

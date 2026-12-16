@@ -31,8 +31,8 @@ k('A3 Trang món: chỉ khi có ảnh POS dùng được (dungAnhMon) mới ch�
 const mo = docTho('src/components/MonO.jsx');
 k('A3 MonO: dungAnhMon dùng chung dungAnhPos + duongAnhMon (một chỗ nhớ ảnh lỗi)', /export function dungAnhMon\(mon\) \{ return dungAnhPos\(duongAnhMon\(mon, GOC_POS\)\); \}/.test(mo));
 const vc = docTho('src/giaoDien/video.css'), mr = docTho('src/giaoDien/man_rong.css');
-k('A4 CSS: điện thoại ẩn dòng dưới ảnh (chỉ thấy khi chạm xem to); màn rộng hiện ngay dưới ảnh, kiểu demo #mapNote (10.5px, --muted)',
-  /\.detail-hero > \.anh-minh-hoa\{ display:none; \}/.test(vc) && /#detail \.detail-hero > \.anh-minh-hoa\{ display:block;[^}]*top:100%;[^}]*font-size:10\.5px; color:var\(--muted\); \}/.test(mr)
+k('A4 CSS (luật KH-ANH-MINH-HOA-2, 16.12): mọi cỡ màn hiện ngay dưới ảnh, kiểu demo #mapNote (10.5px, --muted); không còn ẩn ở điện thoại',
+  /\.detail-hero > \.anh-minh-hoa\{ position:absolute;[^}]*top:100%;[^}]*font-size:10\.5px; color:var\(--muted\); \}/.test(vc) && !/anh-minh-hoa\{ display:none/.test(vc) && !/anh-minh-hoa/.test(mr)
   && /font-size:10\.5px/.test(docTho('thiet_ke/app_kh_demo.html')));
 k('A5 không áp cho thẻ hạng / gói nạp / quà / thẻ quà / topping: chỉ Trang món dùng XemAnhMon, DongMinhHoa',
   fs.readdirSync(path.join(GOC, 'src'), { recursive: true }).filter((f) => /\.jsx?$/.test(f) && /XemAnhMon|DongMinhHoa/.test(docTho(path.join('src', f)))).sort().join(',') === ['components/XemAnhMon.jsx', 'pages/TrangMon.jsx'].join(','));
@@ -81,7 +81,7 @@ async function trinhDuyet(pw) {
     await may(`B1 [${rong}]`, { rong }, async (t) => {
       await moMon(t, 'tra-luc-bao');
       const d = await dong(t);
-      k(`B1 [${rong}] điện thoại: có dòng minh hoạ trong ảnh nhưng KHÔNG hiện dưới ảnh (chỉ khi chạm xem to); ảnh có con trỏ phóng to`, !!d && !d.hien && d.nd === 'mon.anhMinhHoa'
+      k(`B1 [${rong}] điện thoại (luật 16.12): dòng minh hoạ HIỆN ngay dưới ảnh, giữa; ảnh có con trỏ phóng to`, !!d && d.hien && d.duoiAnh && d.giua && d.nd === 'mon.anhMinhHoa'
         && await ev(t, () => document.querySelector('#detail .detail-hero').classList.contains('xem-to')), J(d));
       if (luuAnh && rong === 390) await t.screenshot({ path: path.join(luuAnh, `app_390_trang_mon.png`) });
       await t.locator('#detail .detail-hero').click({ position: { x: 40, y: 40 } }); await t.waitForTimeout(400);
