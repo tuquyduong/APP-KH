@@ -25,7 +25,11 @@ src/App.jsx
 src/pages/ViTien.jsx
 src/pages/TrangChu.jsx
 cong_cu/thu_KHNHAPMA.js
+cong_cu/thu_KHSUATONG3.js
 cong_cu/no_chu_cung.txt
+## Bài cũ đổi theo luật mới
+<!-- KHÔNG miễn: bản sửa ĐỎ trên gốc, xanh trên nhánh. -->
+- cong_cu/thu_KHSUATONG3.js — K5 danh sách "Đi tới màn" 38 → 39 đường dẫn (thêm /nhapma đúng chỗ trong bảng duongDan.js).
 ## Nghiệm thu
 - mọi thứ mới có khoá + `data-nd`, sửa được ở /admin (nhóm "Nhập mã hoá đơn"); mục mới tới được ở /admin: Đi tới màn → Nhập mã hoá đơn → Chữ của màn này / Tìm chữ.
 - Thử tay: (1) Ví → "Nhập mã hoá đơn" → gõ mã trên bill → Nhận điểm → thẻ ✓ "+N điểm"; (2) gõ mã sai → lỗi dưới ô, mã còn nguyên.
