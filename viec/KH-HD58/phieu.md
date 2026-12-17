@@ -22,10 +22,12 @@ cong_cu/thu_KHHD58.js
 cong_cu/thu_KHANHNHAN.js
 cong_cu/thu_KHNHOM1.js
 cong_cu/thu_KHDOTCO.js
+cong_cu/thu_KHHD57.js
 ## Bài cũ đổi theo luật mới
 <!-- KHÔNG miễn: bản sửa ĐỎ trên gốc, xanh trên nhánh. -->
 - cong_cu/thu_KHANHNHAN.js — C2 "hợp đồng chưa có 5 khoá hẹn" → luật v58: hợp đồng CÓ 5 khoá + menuLoc ghi v58.
 - cong_cu/thu_KHNHOM1.js — B7 chỉ đường menu.nhom "POS › Quản lý › Giá bán & nhóm món" → "POS › Kho › Thiết lập › Món & công thức" (GON-MENU-1).
 - cong_cu/thu_KHDOTCO.js — C1 chỉ đường mon.dot "POS › Quản lý › Khuyến mãi › Đợt giảm giá" → "POS › Cài đặt › Khuyến mãi › Đợt giảm giá" (GIAO-DIEN-6).
+- cong_cu/thu_KHHD57.js — A1 "= bản chép v57 từng byte, phien_ban 57" → bản chép v57 còn nguyên + hợp đồng PHIEN_BAN ≥ 58 (như KH-HD57 đã làm với KHHD56).
 ## Nghiệm thu
 - Không giao diện mới, không khoá mới (chỉ sửa chữ chỉ đường của mục 🔒 có sẵn).
