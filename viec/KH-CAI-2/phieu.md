@@ -19,6 +19,7 @@ src/pages/CaiApp.jsx
 src/pages/TaiApp.jsx
 src/giaoDien/cai_app.css
 src/noiDung/nd/caiApp.js
+src/noiDung/quanTri.js
 cong_cu/thu_KHCAI2.js
 cong_cu/thu_KHCAI1.js
 cong_cu/thu_KHTAI1.js
@@ -27,6 +28,10 @@ cong_cu/no_chu_cung.txt
 <!-- KHÔNG miễn: bản sửa ĐỎ trên gốc, xanh trên nhánh. -->
 - cong_cu/thu_KHCAI1.js — A1 "WebView Android của app khác → khong" → luật mới: → trinh-duyet-nho (mở bằng trình duyệt để cài).
 - cong_cu/thu_KHTAI1.js — A2 "WebView Android / Zalo / Facebook → khac (không nút cài)" → luật mới: điện thoại trong app → `nho` (có nút Cài App); iPhone trong app + có link → ios-appstore; máy tính vẫn khac.
+## Soát vòng 1 (KHÔNG ĐẠT) — sửa
+- Một hàm `moiMoChrome({ ua, loai })` quyết nút Mở bằng Chrome cho mọi màn: chỉ Android thật (có chữ "Android"), trình duyệt trong app CÓ TÊN (Zalo, Facebook…) hoặc trình duyệt không cài 1 chạm; KHÔNG HarmonyOS / iPhone / WebView không tên.
+- HarmonyOS: chỉ Trình duyệt Huawei (HuaweiBrowser) vào nhánh Android; ArkWeb không tên → trình duyệt nhỏ; máy tính `(PC;` → khong.
+- Nút Mở bằng Chrome khoá trong Chế độ sửa (NUT_KHOA_KHI_SUA). /tai nhánh nho có mã → hiện khối mã. /cai-app iPhone trong app có link tới muộn vẫn sang App Store.
 ## Nghiệm thu
 - Mọi thứ mới có khoá + `data-nd`, sửa được ở /admin (nhóm "Cài App" sẵn có — tới được qua Đi tới màn → Trang chủ / Tài khoản → Chữ của màn này / Tìm chữ). Khoá thêm ghi ở trang_thai.md.
 - Thử tay: (1) Android Chrome mở tuquyduong.com → Cài App → hộp cài 1 chạm. (2) Android mở link trong Zalo → Cài App → "Mở bằng Chrome để cài nhanh". (3) iPhone mở link trong Zalo → Cài App → mở App Store.
