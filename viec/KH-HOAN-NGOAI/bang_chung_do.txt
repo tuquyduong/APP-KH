@@ -1,0 +1,3 @@
+# KH-HOAN-NGOAI — bằng chứng đỏ → xanh
+Gốc 60e3b3d: thu_KHHOANNGOAI 0 đạt · 9 hỏng (chưa có hoanNgoai). Nhánh: KHONG_TRINH_DUYET=1 8/0; Chromium 26/0 (360/390/430). npm test 178 đạt · 0 hỏng.
+SỐ CA cong_cu/thu_KHHOANNGOAI.js: 8

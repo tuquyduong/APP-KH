@@ -13,7 +13,7 @@ import HoaDonKhach, { DongTopping } from '../components/HoaDonKhach.jsx';
 import { docSoQua, toppingDong } from '../datDon.js';
 import { docGiao } from '../giaoHang.js';
 import { nhanChip } from '../diaChiGiao.js';
-import { cauTienVe, docHoaDon, lyDoHuy, soDon, soHoan } from '../hoaDon.js';
+import { cauTienVe, docHoaDon, hoanNgoai, lyDoHuy, soDon, soHoan } from '../hoaDon.js';
 import { tachBieuTuong } from '../quangCao.js';
 
 // Lịch sử đơn theo demo (orderhistory). Danh sách `/don` chưa có tên món → không dòng "items"; nút "Đặt lại" (KH-MUA-1, chỉ khi App truyền
@@ -43,6 +43,17 @@ function DongGiao({ giao, gon, coPhi = true }) {
 // Phần đơn đã trả bằng Quà chào mừng (KH-VI-2b, bản hẹn POS VI-QUA-2): số POS trả > 0 mới vẽ (0 / thiếu / kiểu lạ → docSoQua = 0). App không tự trừ.
 const DongQuaDaTra = ({ so }) => (so > 0 && ndHien('hien.don.qua') ? <div className="summary-row"><Chu k="vt.qua.daTra" /><span {...ndDau('dh.tien')}>{dinhDangGia(so)}</span></div> : null);
 
+// Khoản quán hoàn NGOÀI tài khoản (KH-HOAN-NGOAI): mỗi khoản một dòng; chi tiết đơn kèm giờ POS. Không có khoản / tắt ở /admin → không vẽ.
+// App ghép câu từ cách hoàn + số tiền (POS dặn) — mỗi cách một khoá chữ sửa được ở /admin.
+const KHOA_HOAN = { tien_mat: 'dh.hoanNgoai.tien_mat', chuyen_khoan: 'dh.hoanNgoai.chuyen_khoan' };
+function DongHoanNgoai({ don, gio }) {
+  const ds = hoanNgoai(don);
+  if (ds.length === 0 || !ndHien('hien.don.hoanNgoai')) return null;
+  return ds.map((k, i) => (
+    <div key={i} className="date" {...ndDau(KHOA_HOAN[k.cach])}>{nd(KHOA_HOAN[k.cach], { so: dinhDangGia(k.soTien) })}{gio && k.luc ? ` · ${dinhDangNgay(k.luc)}` : ''}</div>
+  ));
+}
+
 export function ChiTietDon({ ma, lui, moVi }) {
   const tai = dungTai(useCallback(() => layChiTietDon(ma), [ma]));
   // Đơn quán huỷ đã hoàn vào ví: làm mới số dư ngầm MỘT lần khi biết số hoàn (ô Số dư ở Ưu đãi / Tài khoản đúng ngay)
@@ -59,6 +70,7 @@ export function ChiTietDon({ ma, lui, moVi }) {
               <NhanDon don={don} />
             </div>
             {don.tien_trinh === 'da_huy' && <DonHuy lyDo={lyDoHuy(don)} hoan={soHoan(don)} moVi={moVi} />}
+            <DongHoanNgoai don={don} gio />
             <DongGiao giao={docGiao(don.giao)} coPhi={docHoaDon(don).length === 0} />
             {cauTienVe(don) && <div className="nt-state" role="alert"><Ico ten="warning" s={16} /><div {...ndDau('dh.cauTienVe')}>{cauTienVe(don)}</div></div>}
             {docHoaDon(don).length > 0 ? <HoaDonKhach don={don} /> : <>
@@ -125,6 +137,7 @@ export default function LichSuDon({ chonDon, lui, datLai }) {
           <DongGiao giao={docGiao(d.giao)} gon />
           <div className="bottom"><div className="total" {...ndDau('dh.tien')}>{dinhDangGia(d.tong)}</div>{datLai && <Chu k="dh.datLai" as="button" type="button" className="reorder-btn" onClick={(e) => { e.stopPropagation(); datLai(d.ma); }} />}</div>
           {d.tien_trinh === 'da_huy' && soHoan(d) > 0 && ndHien('hien.don.huy') && <div className="date" {...ndDau('dh.huy.hoan')}>{nd('dh.huy.hoan', { so: dinhDangGia(soHoan(d)) })}</div>}
+          <DongHoanNgoai don={d} />
         </div>
       ))}
       {dang && <div className="khung-tai" aria-busy="true" />}
