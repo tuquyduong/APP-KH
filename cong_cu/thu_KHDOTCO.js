@@ -116,8 +116,8 @@ const VANG = { id: 2, ten: 'Vàng' }, BAC = { id: 1, ten: 'Bạc' };
   const MOI = ['mon.co.t', 'mon.co.giaThuong', 'hien.mon.co', 'gio.co.ten', 'gio.co.het', 'gio.co.lai', 'tt.coHet', 'mon.dot.nhan', 'giam.dot', 'giam.dotTron'];
   k('C1 chữ mới là mục sửa được của danh mục (không khoá)', MOI.every((x) => DM[x] && !DM[x].khoaBoi), MOI.filter((x) => !DM[x]).join(', '));
   k('C1 khối hàng cỡ có công tắc hien.mon.co (battat, mặc định bật)', DM['hien.mon.co'] && DM['hien.mon.co'].loai === 'battat' && DM['hien.mon.co'].macDinh === true);
-  k('C1 phần POS là mục KHOÁ có chỉ đường: mon.co "POS › Cài đặt › Cỡ ly", mon.dot "POS › Quản lý › Khuyến mãi › Đợt giảm giá"',
-    DM['mon.co'] && DM['mon.co'].khoaBoi === 'pos' && DM['mon.co'].chiDuong === 'POS › Cài đặt › Cỡ ly' && DM['mon.dot'] && DM['mon.dot'].khoaBoi === 'pos' && DM['mon.dot'].chiDuong === 'POS › Quản lý › Khuyến mãi › Đợt giảm giá');
+  k('C1 phần POS là mục KHOÁ có chỉ đường: mon.co "POS › Cài đặt › Cỡ ly", mon.dot "POS › Cài đặt › Khuyến mãi › Đợt giảm giá" (GIAO-DIEN-6, KH-HD58)',
+    DM['mon.co'] && DM['mon.co'].khoaBoi === 'pos' && DM['mon.co'].chiDuong === 'POS › Cài đặt › Cỡ ly' && DM['mon.dot'] && DM['mon.dot'].khoaBoi === 'pos' && DM['mon.dot'].chiDuong === 'POS › Cài đặt › Khuyến mãi › Đợt giảm giá');
   // KH-UUDAI-GON PA-A (chủ quán 12.12): Trang chủ bỏ tab "Ưu đãi nhiều nhất" → mục khoá home.deal.so (thứ tự tab đó) bỏ cùng; luật 22:10 còn ở nhóm Menu / phần gợi ý (home.uuDai.so).
   k('C1 home.deal.so (thứ tự tab Ưu đãi nhiều nhất ở Trang chủ) đã bỏ cùng tab (KH-UUDAI-GON); home.uuDai.so còn, nói luật 22:10', !DM['home.deal.so'] && DM['home.uuDai.so'] && /đợt giảm \/ Giờ vàng/.test(DM['home.uuDai.so'].ten), J(DM['home.uuDai.so']));
   k('C1 mục mới tới được ở /admin › Chữ của màn này (Trang món / Giỏ / Thanh toán / Trang chủ)', [['mon', 'mon.co.t'], ['mon', 'mon.co'], ['mon', 'mon.dot'], ['mon', 'mon.dot.nhan'], ['giohang', 'gio.co.lai'], ['giohang', 'giam.dot'], ['thanhtoan', 'tt.coHet'], ['trangchu', 'mon.dot']]

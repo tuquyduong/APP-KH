@@ -112,9 +112,9 @@ async function bo(contents) {
   const hd = docTho('thiet_ke/HOP_DONG_API_KH.md');
   let mayDoc = null; try { mayDoc = JSON.parse(/<!-- HOP_DONG_MAY_DOC -->\s*```json\n([\s\S]*?)\n```/.exec(hd)[1]); } catch { /* thiếu */ }
   const menuTra = mayDoc ? JSON.stringify(mayDoc) : '';
-  k('C2 hợp đồng không đổi (bản chép POS — trường HẸN chưa gộp chưa vào): PHIEN_BAN ≥ 57 (từ KH-HD57) khớp khối máy đọc không có khoá hẹn; menuLoc.js ghi rõ hẹn ANH-O-2 + 5 khoá',
-    !!mayDoc && mayDoc.phien_ban >= 57 && new RegExp(`^PHIEN_BAN: ${mayDoc.phien_ban}$`, 'm').test(hd) && !/o_co_dinh\.(ban_chay|uu_dai|moi|hot|dac_biet)/.test(menuTra)
-    && /Hẹn ANH-O-2[^\n]*`dacBiet \{ ban_chay, uu_dai, moi, hot, dac_biet \}`/.test(docTho('src/menuLoc.js')));
+  k('C2 (luật KH-HD58) hợp đồng PHIEN_BAN ≥ 58 khớp khối máy đọc, CÓ đủ 5 khoá o_co_dinh của ANH-O-2; menuLoc.js ghi v58 + 5 khoá',
+    !!mayDoc && mayDoc.phien_ban >= 58 && new RegExp(`^PHIEN_BAN: ${mayDoc.phien_ban}$`, 'm').test(hd) && ['ban_chay', 'uu_dai', 'moi', 'hot', 'dac_biet'].every((x) => menuTra.includes(`o_co_dinh.${x}`))
+    && /ANH-O-2 \(hợp đồng v58[^\n]*`dacBiet \{ ban_chay, uu_dai, moi, hot, dac_biet \}`/.test(docTho('src/menuLoc.js')));
   const so = docTho('thiet_ke/QUYET_DINH_APPKH.md');
   const muc13 = (so.split('## 13.12.2026')[1] || '').split(/\n## /)[0];
   k('C3 sổ quyết định mục 13.12.2026: dòng 15:06 nhóm đặc biệt có ảnh (ANH-O-2, KH-ANH-NHAN)', /- \*\*15:06 — Nhóm đặc biệt ở Menu \(Bán chạy · Nhiều ưu đãi nhất · Món mới · Hot · Đặc biệt\) có ảnh như nhóm món[^\n]*ANH-O-2[^\n]*KH-ANH-NHAN\)\.\*\*/.test(muc13));

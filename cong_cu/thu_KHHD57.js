@@ -16,10 +16,10 @@ const docTho = (f) => { try { return fs.readFileSync(path.join(GOC, f), 'utf8');
 console.log('KH-HD57 — hợp đồng v57');
 const hd = docTho('thiet_ke/HOP_DONG_API_KH.md');
 const banChep = docTho('viec/KH-HD57/hop_dong_v57.md');
-k('A1 thiet_ke/HOP_DONG_API_KH.md = bản chép v57 (viec/KH-HD57/hop_dong_v57.md) từng byte, PHIEN_BAN 57, có "Ghi chú v57"',
-  !!hd && hd === banChep && /^PHIEN_BAN: 57$/m.test(hd) && /### Ghi chú v57/.test(hd));
+k('A1 bản chép v57 còn nguyên; thiet_ke/HOP_DONG_API_KH.md PHIEN_BAN ≥ 58 (bản mới nhất từ KH-HD58), có "Ghi chú v57"',
+  !!hd && /^PHIEN_BAN: 57$/m.test(banChep) && +((/^PHIEN_BAN: (\d+)$/m.exec(hd) || [])[1]) >= 58 && /### Ghi chú v57/.test(hd));
 let mayDoc = null; try { mayDoc = JSON.parse(/<!-- HOP_DONG_MAY_DOC -->\s*```json\n([\s\S]*?)\n```/.exec(hd)[1]); } catch { /* thiếu */ }
-k('A1 khối máy đọc: phien_ban 57, danh sách mã lỗi có DOI_QUA_TAT', !!mayDoc && mayDoc.phien_ban === 57 && JSON.stringify(mayDoc).includes('"DOI_QUA_TAT"'));
+k('A1 khối máy đọc: phien_ban ≥ 58 (từ KH-HD58), danh sách mã lỗi còn DOI_QUA_TAT', !!mayDoc && mayDoc.phien_ban >= 58 && JSON.stringify(mayDoc).includes('"DOI_QUA_TAT"'));
 k('A1 hợp đồng còn các Ghi chú cũ App đang dùng (v31 đổi quà, v50 đồng ý, v56 cỡ)', /Ghi chú v31/.test(hd) && /Ghi chú v50/.test(hd) && /### Ghi chú v56/.test(hd));
 
 const dq = docTho('src/pages/DoiQua.jsx');

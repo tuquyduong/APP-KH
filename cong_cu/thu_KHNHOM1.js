@@ -61,7 +61,7 @@ const THAT = [M('TLB', 'Trà Lục Bảo', 'tea', 'Trà', 2), M('NEP', 'Nước 
   k('B2 Menu.jsx: đường dẫn nhóm theo slug(mã) — ô nhóm id là mã, không là tên', !/nhomTheoTen\(ds\)\.map\(\(\[ten\]\) => \(\{ id: ten/.test(nguon['src/pages/Menu.jsx']) && /slug\(/.test(nguon['src/pages/Menu.jsx']));
   k('B3 TrangMon / MonO / GioHang dùng tenNhom + bieuTuongMon, không đọc `mon.nhom` thẳng làm tên', !/mon\.nhom\b/.test(boCT(nguon['src/pages/TrangMon.jsx'] + nguon['src/components/MonO.jsx'] + nguon['src/pages/GioHang.jsx'])));
   const DM = Object.fromEntries(IDX.DANH_MUC.map((m) => [m.khoa, m]));
-  k('B7 danh mục menu.nhom: nguồn "POS › Quản lý › Giá bán & nhóm món" (tên + thứ tự)', !!DM['menu.nhom'] && DM['menu.nhom'].khoaBoi === 'pos' && /POS › Quản lý › Giá bán & nhóm món/.test(DM['menu.nhom'].chiDuong || ''), DM['menu.nhom'] && DM['menu.nhom'].chiDuong);
+  k('B7 danh mục menu.nhom: nguồn "POS › Kho › Thiết lập › Món & công thức" (tên + thứ tự — GON-MENU-1, KH-HD58)', !!DM['menu.nhom'] && DM['menu.nhom'].khoaBoi === 'pos' && /POS › Kho › Thiết lập › Món & công thức/.test(DM['menu.nhom'].chiDuong || ''), DM['menu.nhom'] && DM['menu.nhom'].chiDuong);
   k('B7 kiemDanhMuc sạch', ND.kiemDanhMuc(IDX.DANH_MUC).length === 0, ND.kiemDanhMuc(IDX.DANH_MUC).slice(0, 3).join(' | '));
 
   console.log('Phần 2 — App thật trong Chromium');

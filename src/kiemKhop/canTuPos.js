@@ -104,6 +104,7 @@ export const CAN_TU_POS = [
   { ma: 'hop_tin_chung', ten: 'Hộp tin cho khách chưa đăng nhập (tin gửi tất cả khách)', cua: 'GET /thong-bao/chung', token: false, truong: ['data[].id', 'data[].nhom', 'data[].tieu_de', 'data[].noi_dung', 'data[].luc', 'data[].het_han', 'data[].mo'], khi: S, co: true, viec_pos: 'THONG-BAO-KM-1' },
   { ma: 'hop_tin_cham', ten: 'Đếm lượt chạm tin (không danh tính)', cua: 'POST /thong-bao/:id/cham', token: false, truong: [], khi: S, co: true, viec_pos: 'THONG-BAO-KM-1' },
   // KH-HD-43: ảnh nhóm / ô cố định / hạng / gói / quà + thông tin quán — hợp đồng v43 (ANH-APP-1, POS gộp 07.12 22:32).
+  { ma: 'menu_o_dac_biet_v58', ten: 'Ảnh 5 nhóm đặc biệt (Bán chạy · Nhiều ưu đãi nhất · Mới · Hot · Đặc biệt)', cua: 'GET /menu', token: 'tuy_chon', truong: ['o_co_dinh.ban_chay', 'o_co_dinh.moi', 'o_co_dinh.hot', 'o_co_dinh.dac_biet', 'o_co_dinh.uu_dai'], khi: T, co: true, viec_pos: 'ANH-O-2' },
   { ma: 'menu_nhom_v43', ten: 'Ảnh + thứ tự nhóm món, ảnh ô Tất cả / Nạp tiền / Thẻ thành viên', cua: 'GET /menu', token: 'tuy_chon', truong: ['nhom_ds[].ma', 'nhom_ds[].ten', 'nhom_ds[].anh', 'nhom_ds[].thu_tu', 'o_co_dinh.tat_ca', 'o_co_dinh.nap', 'o_co_dinh.the'], khi: T, co: true, viec_pos: 'ANH-APP-1' },
   { ma: 'hang_anh_v43', ten: 'Ảnh thẻ của từng hạng', cua: 'GET /hang', token: false, truong: ['data[].anh'], khi: T, co: true, moi: true, viec_pos: 'ANH-APP-1' },
   { ma: 'goi_nap_anh_v43', ten: 'Ảnh gói nạp', cua: 'GET /goi-nap', token: false, truong: ['data[].anh'], khi: T, co: true, moi: true, viec_pos: 'ANH-APP-1' },

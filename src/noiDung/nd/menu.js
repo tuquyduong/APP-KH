@@ -48,8 +48,8 @@ export const MENU = [
   cM('menu.gv.khung', 'Menu: đầu khối Giờ vàng, khung giờ và % giảm', 'Hôm nay {batDau}–{ketThuc} · giảm {phanTram}%', { bien: GIO }),
   { khoa: 'menu.gv.luuY', man: 'Menu', ten: 'Menu: lưu ý cuối khối Giờ vàng', loai: 'doan', macDinh: 'Giá Giờ vàng là giá khuyến mãi cuối cùng: không cộng thêm giá hội viên hay voucher. Hết giờ, món trở về giá thường.' },
   kM('menu.mon', 'Tên món, giá, ảnh, topping, nút ghi chú nhanh', 'pos', 'POS › Sản phẩm (ảnh, topping, ghi chú nhanh)'),
-  kM('menu.nhom', 'Tên nhóm món', 'pos', 'POS › Quản lý › Giá bán & nhóm món (tên + thứ tự)'),
-  kM('menu.nhom.anh', 'Ảnh nhóm món và ô Tất cả / Nạp tiền / Thẻ thành viên (không ảnh → biểu tượng của App)', 'pos', 'POS › Kho › Thiết lập › Món & công thức (✎ cạnh tên nhóm; ô Tất cả dưới hàng nút) · ô Nạp tiền: Quản lý › Khách & thẻ › Gói nạp tiền · ô Thẻ thành viên: Quản lý › Khách & thẻ › Hạng thành viên'), // KH-HD-43 (hẹn v43 ANH-APP-1) — chat sửa đúng chữ chỉ đường khi POS gộp
+  kM('menu.nhom', 'Tên nhóm món', 'pos', 'POS › Kho › Thiết lập › Món & công thức (tên + thứ tự nhóm)'),
+  kM('menu.nhom.anh', 'Ảnh nhóm món, ô Tất cả / Nạp tiền / Thẻ thành viên và 5 nhóm đặc biệt (không ảnh → biểu tượng của App)', 'pos', 'POS › Kho › Thiết lập › Món & công thức (✎ cạnh tên nhóm; ô Tất cả dưới hàng nút) · ô Nạp tiền: Cài đặt › Khách & thẻ › Gói nạp tiền · ô Thẻ thành viên: Cài đặt › Khách & thẻ › Hạng thành viên · Bán chạy / Nhiều ưu đãi nhất / Mới / Hot / Đặc biệt: Cài đặt › Cài đặt quán › Nhãn món (Mới · Hot · Bán chạy · Đặc biệt)'), // KH-HD-43 + KH-HD58 (v58 ANH-O-2) — chữ chỉ đường kiểm trên POS main 06653ca
   kM('menu.gv.so', 'Giờ vàng: có chạy không, % giảm, khung giờ, món áp dụng', 'pos', 'POS › Giờ vàng'),
   kM('menu.gv.dem', 'Giờ vàng: đồng hồ đếm ngược', 'tutinh', 'App tự tính theo giờ POS'),
 
@@ -178,7 +178,7 @@ export const MENU = [
   kM('gia.hang', 'Tên hạng và giá từng hạng trên món', 'pos', 'POS › Cài đặt › Hạng thành viên'),
   // ── Đợt giảm giá (v54, KH-DOT-CO): món có ưu đãi đang chạy (đợt hoặc Giờ vàng) → giá gốc gạch + giá của khách + nhãn −% ──
   cC('mon.dot.nhan', 'Nhãn −% trên ảnh món có ưu đãi đang chạy (đợt giảm giá / Giờ vàng — Menu, Trang chủ, Trang món); {pt} = % giảm của khách do POS gửi', '-{pt}%', { bien: ['pt'] }),
-  khoaCua('Khung chung')('mon.dot', 'Đợt giảm giá: giá ưu đãi của khách, giá gốc gạch, % giảm (Menu, Trang chủ, Trang món; v54)', 'pos', 'POS › Quản lý › Khuyến mãi › Đợt giảm giá'),
+  khoaCua('Khung chung')('mon.dot', 'Đợt giảm giá: giá ưu đãi của khách, giá gốc gạch, % giảm (Menu, Trang chủ, Trang món; v54)', 'pos', 'POS › Cài đặt › Khuyến mãi › Đợt giảm giá'),
   ...[['t2', 'Thứ Hai'], ['t3', 'Thứ Ba'], ['t4', 'Thứ Tư'], ['t5', 'Thứ Năm'], ['t6', 'Thứ Sáu'], ['t7', 'Thứ Bảy'], ['t8', 'Chủ nhật']]
     .map(([ma, ten]) => cC(`thu.${ma}`, `Tên thứ trong giờ hoạt động: ${ten}`, ten)),
 ];

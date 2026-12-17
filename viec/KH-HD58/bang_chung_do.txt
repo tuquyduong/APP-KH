@@ -1,0 +1,8 @@
+# KH-HD58 — bằng chứng đỏ (gốc fa71f46) → xanh (nhánh)
+Gốc: thu_KHHD58 1/7 hỏng · thu_KHANHNHAN 2 hỏng (C2) · thu_KHNHOM1 1 hỏng (B7) · thu_KHDOTCO 5 hỏng (C1 + chỉ đường) · thu_KHHD57 2 hỏng (A1).
+Nhánh: cả 5 bài xanh; npm test 174 đạt · 0 hỏng.
+SỐ CA cong_cu/thu_KHHD58.js: 8
+SỐ CA cong_cu/thu_KHANHNHAN.js: 15
+SỐ CA cong_cu/thu_KHNHOM1.js: 16
+SỐ CA cong_cu/thu_KHDOTCO.js: 41
+SỐ CA cong_cu/thu_KHHD57.js: 8
