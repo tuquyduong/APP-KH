@@ -39,3 +39,4 @@ BÀI HỌC: một hàm thuần quyết "có mời mở Chrome" + ca phủ địn
 
 ## Cổng
 - `node tu_chay/cong.js chay . 7fac819 HEAD viec/KH-CAI-2` (bản sạch /tmp, npm ci, KHONG_TRINH_DUYET=1): CỔNG CHẠY ĐẠT.
+HEAD ĐÃ KIỂM: d00807dbcde4d6333c8f2292b19206d3cd39c680
