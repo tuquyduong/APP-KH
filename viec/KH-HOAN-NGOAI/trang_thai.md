@@ -6,3 +6,4 @@
 
 ## Cổng
 - `node tu_chay/cong.js chay . 60e3b3d HEAD viec/KH-HOAN-NGOAI` (bản sạch /tmp, npm ci, KHONG_TRINH_DUYET=1): CỔNG CHẠY ĐẠT.
+HEAD ĐÃ KIỂM: 98328ae7ea4481401d14f198a96d97c7c30e734c
