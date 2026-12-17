@@ -52,8 +52,8 @@ const NHOM = 'Trang /tai (mã QR hoá đơn)';
   k('A2 link sai dạng (không phải https://apps.apple.com/…) → coi như trống → ios-web', ['https://evil.example/apps.apple.com/', 'http://apps.apple.com/x', 'javascript:alert(1)', ' ', null, undefined].every((l) => N(UA.safari17, {}, l) === 'ios-web'));
   k('A2 khung App iPhone (UA iPhone không có Safari/) → trong-app, dù có / không link', N(UA.khungApp) === 'trong-app' && N(UA.khungApp, {}, LINK_AS) === 'trong-app');
   k('A2 PWA / App đã cài (standalone) ở Android, iPhone → trong-app', N(UA.chromeAndroid, { daCai: true }) === 'trong-app' && N(UA.safari17, { daCai: true }, LINK_AS) === 'trong-app');
-  k('A2 máy tính, Safari Mac, WebView Android của app khác → khac (không nút cài)', [UA.chromeMay, UA.safariMac, UA.androidWebView].every((u) => N(u, {}, LINK_AS) === 'khac'));
-  k('A2 trình duyệt nhỏ Zalo / Facebook (Android + iOS) → khac, kể cả khi có link', [UA.zaloIos, UA.zaloAndroid, UA.facebookIos].every((u) => N(u, {}, LINK_AS) === 'khac'));
+  k('A2 (luật KH-CAI-2) máy tính, Safari Mac → khac (không nút cài); WebView Android của app khác → nho (nút Cài App mở bảng Mở bằng trình duyệt)', [UA.chromeMay, UA.safariMac].every((u) => N(u, {}, LINK_AS) === 'khac') && N(UA.androidWebView, {}, LINK_AS) === 'nho');
+  k('A2 (luật KH-CAI-2) Zalo / Facebook: Android → nho; iPhone có link App Store → ios-appstore, chưa có link → nho', N(UA.zaloAndroid, {}, LINK_AS) === 'nho' && [UA.zaloIos, UA.facebookIos].every((u) => N(u, {}, LINK_AS) === 'ios-appstore' && N(u) === 'nho'));
   k('A2 UA rỗng / thiếu → khac', N('') === 'khac' && N(undefined) === 'khac');
   const KI = (ua, loai) => (CA && CA.laKhungIphone ? CA.laKhungIphone(ua, loai) : undefined);
   k('A2 App chạy trên iPad (iPadOS giả UA Macintosh, cảm ứng) → trong-app; Mac không cảm ứng → khac', N(UA.safariMac.replace(' Version/17.5 Safari/605.1.15', ''), { chamDuoc: true }) === 'trong-app' && N(UA.safariMac.replace(' Version/17.5 Safari/605.1.15', '')) === 'khac' && N(UA.safariMac, { chamDuoc: true }) === 'ios-web');
@@ -254,7 +254,7 @@ async function trinhDuyet(pw) {
   });
   await ca('Zalo', { ua: UA.zaloIos, luu: tuKhoa({ 'cai.appStore': LINK_AS }) }, async (t) => {
     await mo(t, '/tai?ma=ABC');
-    k('A2 trong Zalo (trình duyệt nhỏ): như máy khác — không nút cài / App Store; "Nhận điểm ngay trên web"', (await dem(t, '.tai-nut')) === 0 && (await chu(t, '.tai-web')) === 'Nhận điểm ngay trên web');
+    k('A2 (luật KH-CAI-2) trong Zalo iPhone, quán có link App Store: có nút App Store; vẫn "Nhận điểm ngay trên web"', (await dem(t, '.tai-nut')) === 1 && (await chu(t, '.tai-web')) === 'Nhận điểm ngay trên web');
   });
   for (const [ten, o] of [['App iPhone (khung)', { ua: UA.khungApp, luu: tuKhoa({ 'cai.appStore': LINK_AS }) }], ['PWA đã cài (Android)', { standalone: true }], ['PWA đã cài (iPhone)', { ua: UA.safari17, standalone: true }]]) {
     await ca(`${ten} + mã`, { token: true, ...o }, async (t, loi) => {

@@ -62,7 +62,7 @@ const UA = {
   k('A1 Facebook FBAN / FB_IAB, Messenger, Instagram, TikTok, Line → trinh-duyet-nho', [UA.facebookIos, UA.facebookAndroid, UA.messenger, UA.instagram, UA.tiktok, UA.line].every((u) => L(u) === 'trinh-duyet-nho'));
   k('A1 khung App iPhone (WKWebView, không có Safari/) → khong', L(UA.khungApp) === 'khong' && L(UA.khungApp, { chamDuoc: true }) === 'khong');
   k('A1 Chrome máy tính (kể cả có sự kiện giữ) → khong; UA rỗng / thiếu → khong', L(UA.chromeMay) === 'khong' && L(UA.chromeMay, { coHop: true }) === 'khong' && L('') === 'khong' && L(undefined) === 'khong');
-  k('A1 WebView Android của app khác (; wv) → khong (không cài được)', L(UA.androidWebView) === 'khong' && L(UA.androidWebView, { coHop: true }) === 'khong');
+  k('A1 (luật KH-CAI-2) WebView Android của app khác (; wv) → trinh-duyet-nho (hướng dẫn mở bằng trình duyệt để cài)', L(UA.androidWebView) === 'trinh-duyet-nho' && L(UA.androidWebView, { coHop: true }) === 'trinh-duyet-nho');
   k('A1 đã cài (standalone) → da-cai ở Android / iPhone; nhưng không đè lên loại nhỏ', L(UA.chromeAndroid, { daCai: true, coHop: true }) === 'da-cai' && L(UA.safari17, { daCai: true }) === 'da-cai');
 
   console.log('A1 — bắt sự kiện (EventTarget giả)');
@@ -242,7 +242,8 @@ async function trinhDuyet(pw) {
     await t.locator('.cai-nut').click();
     k('A1 Android báo sự kiện MỚI → bấm lại gọi prompt() lần 2', (await t.evaluate(() => window.__prompt)) === 2);
   });
-  await ca('Android chưa có sự kiện → bảng hướng dẫn', { ua: UA.samsung }, async (t, loi) => {
+  // KH-CAI-2: Samsung có bước riêng (thu_KHCAI2 C2) — bước chung ⋮ là của Chrome
+  await ca('Android chưa có sự kiện → bảng hướng dẫn', { ua: UA.chromeAndroid }, async (t, loi) => {
     await mo(t, '/trangchu'); await t.locator('.cai-nut').click();
     await t.locator('[data-cai="android"]').waitFor({ timeout: 2000 }).catch(() => {});
     const n = await dem(t, '[data-cai="android"] .cai-b');

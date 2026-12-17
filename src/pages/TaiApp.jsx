@@ -45,7 +45,7 @@ export default function TaiApp({ ma, thay, vaoDiem, vaoApp }) {
   if (trongApp) return null;
 
   const hienMoi = ndHien('hien.tai.moi');
-  const nutMoi = nhanh === 'android' ? 'tai.nut.cai' : nhanh === 'ios-appstore' ? 'tai.nut.appStore' : '';
+  const nutMoi = nhanh === 'android' || nhanh === 'nho' ? 'tai.nut.cai' : nhanh === 'ios-appstore' ? 'tai.nut.appStore' : ''; // nho (KH-CAI-2): điện thoại ở Zalo / Facebook → bảng Mở bằng trình duyệt
   const nutWeb = ma && nhanh !== 'ios-web' ? 'tai.nut.diem' : 'tai.nut.web';
   return (
     <Man id="tai">

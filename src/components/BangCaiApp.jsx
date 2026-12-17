@@ -1,7 +1,7 @@
 import { useState, useSyncExternalStore } from 'react';
 import BangNoi from './BangNoi.jsx';
-import { nd, ndDau, ndPhan } from '../noiDung/nd.js';
-import { docLoaiMay, ngheCaiApp, moHopCai, tenTrinhDuyetNho, duongAppStore } from '../caiApp.js';
+import { nd, ndDau, ndPhan, ndHien } from '../noiDung/nd.js';
+import { docLoaiMay, ngheCaiApp, moHopCai, tenTrinhDuyetNho, duongAppStore, laIphoneUa, laAndroidUa, maTrinhDuyet, nenMoChrome, duongMoChrome } from '../caiApp.js';
 import { dangSua } from '../noiDung/khoNoiDung.js';
 
 // Hướng dẫn cài App (KH-CAI-1, mẫu viec/KH-CAI-1/mau.html bản 2). Bảng iPhone CHỈ hiện khi chưa có link App Store (có link → mở thẳng App Store). Dựng trên BangNoi (bảng trượt từ dưới) — hình minh hoạ vẽ bằng HTML / CSS, không ảnh chụp.
@@ -16,7 +16,8 @@ export function dungCaiApp() {
   const chamVao = async () => {
     if (loai === 'android-hop' && (await moHopCai()) !== 'khong-co') return; // hộp của Android hiện; chưa có / đã dùng → rơi xuống bảng hướng dẫn
     const link = duongAppStore(nd('cai.appStore'));
-    if (link && !dangSua() && (loai === 'ios-safari' || loai === 'ios-khac')) { location.href = link; return; } // đã có App trên App Store → mở thẳng, không hướng dẫn (chủ quán 03.12); đang ở Chế độ sửa thì hiện bảng, không rời /admin
+    const iphoneNho = loai === 'trinh-duyet-nho' && laIphoneUa(navigator.userAgent, (navigator.maxTouchPoints || 0) > 1); // KH-CAI-2: iPhone ở Zalo / Facebook… cũng mở thẳng App Store
+    if (link && !dangSua() && (loai === 'ios-safari' || loai === 'ios-khac' || iphoneNho)) { location.href = link; return; } // đã có App trên App Store → mở thẳng, không hướng dẫn (chủ quán 03.12); đang ở Chế độ sửa thì hiện bảng, không rời /admin
     datKieu(KIEU_BANG[loai] || 'android');
   };
   return { loai, chamVao, bang: kieu ? <BangCaiApp kieu={kieu} dong={() => datKieu(null)} /> : null };
@@ -31,6 +32,39 @@ const BUOC_IOS = [
 export const BUOC_ANDROID = [
   mau('cai.and.b1', ['cai.and.b1.ten']), mau('cai.and.b2', ['cai.and.b2.ten', 'cai.and.b2.ten2']), mau('cai.and.b3', ['cai.and.b3.ten', 'cai.and.b3.ten2']),
 ];
+// KH-CAI-2: bước 1–2 theo trình duyệt đang dùng; bước 3 (hộp xác nhận) chung. Chrome / Edge / Cốc Cốc giữ bước cũ; Xiaomi / UC / lạ → bước chung.
+// Khoá viết nguyên chữ (không ghép chuỗi) để bộ kiểm thấy đủ khoá đang dùng.
+const BUOC_CHUNG = ['cai.td.chung.b1', 'cai.td.chung.b2'];
+const BUOC_RIENG = {
+  samsung: ['cai.td.samsung.b1', 'cai.td.samsung.b2'], huawei: ['cai.td.huawei.b1', 'cai.td.huawei.b2'],
+  opera: ['cai.td.opera.b1', 'cai.td.opera.b2'], firefox: ['cai.td.firefox.b1', 'cai.td.firefox.b2'],
+  xiaomi: BUOC_CHUNG, uc: BUOC_CHUNG, chung: BUOC_CHUNG,
+};
+const TEN_TRINH_DUYET = {
+  chrome: 'cai.td.chrome.ten', edge: 'cai.td.edge.ten', coccoc: 'cai.td.coccoc.ten', samsung: 'cai.td.samsung.ten', huawei: 'cai.td.huawei.ten',
+  xiaomi: 'cai.td.xiaomi.ten', opera: 'cai.td.opera.ten', firefox: 'cai.td.firefox.ten', uc: 'cai.td.uc.ten',
+};
+export function buocAndroid(ma) {
+  const r = BUOC_RIENG[ma];
+  return r ? [mau(r[0], []), mau(r[1], []), BUOC_ANDROID[2]] : BUOC_ANDROID;
+}
+/** Nhãn "Bạn đang dùng …" (không đoán được trình duyệt → không hiện). */
+export function ChipTrinhDuyet({ ma }) {
+  const k = TEN_TRINH_DUYET[ma];
+  if (!k) return null;
+  return <span className="cai-chip" {...ndDau('cai.and.chip')}>{ndPhan('cai.and.chip', { ten: <span key="t" {...ndDau(k)}>{nd(k)}</span> })}</span>;
+}
+/** Nút "Mở bằng Chrome để cài nhanh" — link intent của Android (người bấm mới mở; không có Chrome → đường lui cùng trang). */
+export function NutMoChrome() {
+  const duong = duongMoChrome(location.origin);
+  if (!ndHien('hien.cai.moChrome') || !duong) return null;
+  return (
+    <>
+      <a className="cai-chrome" href={duong} {...ndDau('cai.and.moChrome')}>{nd('cai.and.moChrome')}</a>
+      <p className="cai-nho-loi" {...ndDau('cai.and.moChrome.phu')}>{nd('cai.and.moChrome.phu')}</p>
+    </>
+  );
+}
 const BUOC_NHO = [mau('cai.nho.b1', ['cai.nho.b1.ten']), mau('cai.nho.b2', ['cai.nho.b2.ten']), mau('cai.nho.b3', ['cai.nho.b3.ten'])];
 
 const Dam = ({ k }) => <b {...ndDau(k)}>{nd(k)}</b>;
@@ -73,9 +107,13 @@ function BangIphone({ dong }) {
 }
 
 function BangAndroid() {
+  const ma = maTrinhDuyet(navigator.userAgent);
   return (
-    <div className="cai-bang" data-cai="android">
-      {BUOC_ANDROID.map((b, i) => <Buoc key={b.k} so={i + 1} k={b.k} bien={b.bien} />)}
+    <div className="cai-bang" data-cai="android" data-trinh-duyet={ma}>
+      <ChipTrinhDuyet ma={ma} />
+      {nenMoChrome(ma) && <NutMoChrome />}
+      {buocAndroid(ma).map((b, i) => <Buoc key={b.k} so={i + 1} k={b.k} bien={b.bien} />)}
+      <p className="cai-nho-loi" {...ndDau('cai.and.ghiChu')}>{nd('cai.and.ghiChu')}</p>
     </div>
   );
 }
@@ -92,6 +130,7 @@ function BangTrinhDuyet() {
       {ten
         ? <span className="cai-chip" {...ndDau('cai.nho.chip')}>{ndPhan('cai.nho.chip', { ten: <span key="t" {...ndDau('cai.nho.ten')}>{ten}</span> })}</span>
         : <span className="cai-chip" {...ndDau('cai.nho.chipChung')}>{nd('cai.nho.chipChung')}</span>}
+      {laAndroidUa(navigator.userAgent) && <NutMoChrome />}
       <p className="cai-mo" {...ndDau('cai.nho.mo')}>{ndPhan('cai.nho.mo', { chrome: <Dam key="c" k="cai.nho.chrome" />, safari: <Dam key="s" k="cai.nho.safari" /> })}</p>
       {BUOC_NHO.map((b, i) => <Buoc key={b.k} so={i + 1} k={b.k} bien={b.bien} />)}
       <button type="button" className="cai-sao" onClick={sao} {...ndDau(tt === 'xong' ? 'cai.nho.daSao' : 'cai.nho.sao')}>{nd(tt === 'xong' ? 'cai.nho.daSao' : 'cai.nho.sao')}</button>

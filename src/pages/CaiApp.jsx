@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import Man from '../components/Man.jsx';
 import Chu from '../components/Chu.jsx';
-import { dungCaiApp, Buoc, BUOC_ANDROID } from '../components/BangCaiApp.jsx';
+import { dungCaiApp, Buoc, buocAndroid, ChipTrinhDuyet, NutMoChrome } from '../components/BangCaiApp.jsx';
 import { nd, ndAnh, ndDau } from '../noiDung/nd.js';
-import { moHopCai, duongAppStore } from '../caiApp.js';
+import { moHopCai, duongAppStore, maTrinhDuyet, nenMoChrome } from '../caiApp.js';
 import { dangSua } from '../noiDung/khoNoiDung.js';
 
 // Trang /cai-app (KH-CAI-1 A9, mẫu cảnh 6) — đích của 2 mã QR in ở quầy (?may=iphone / ?may=android). Không cần đăng nhập.
@@ -43,7 +43,9 @@ export default function CaiApp({ vao }) {
         {phu}
         {som && android && (
           <div className="cai-t-buoc" data-cai="android-trang">
-            {BUOC_ANDROID.slice(0, 2).map((b, i) => <Buoc key={b.k} so={i + 1} k={b.k} bien={b.bien} />)}
+            <ChipTrinhDuyet ma={maTrinhDuyet(navigator.userAgent)} />
+            {loai === 'android-khac' && nenMoChrome(maTrinhDuyet(navigator.userAgent)) && <NutMoChrome />}
+            {buocAndroid(maTrinhDuyet(navigator.userAgent)).slice(0, 2).map((b, i) => <Buoc key={b.k} so={i + 1} k={b.k} bien={b.bien} />)}
           </div>
         )}
         <button type="button" className="cai-t-vao" onClick={vao} {...ndDau('cai.trang.vao')}>{nd('cai.trang.vao')}</button>

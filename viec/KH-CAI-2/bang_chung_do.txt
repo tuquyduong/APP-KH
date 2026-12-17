@@ -1,0 +1,6 @@
+# KH-CAI-2 — bằng chứng đỏ (gốc 7fac819) → xanh (nhánh)
+Gốc (KHONG_TRINH_DUYET=1): thu_KHCAI2 2 đạt · 9 hỏng · thu_KHCAI1 1 hỏng (A1 WebView) · thu_KHTAI1 2 hỏng (A2 Zalo / WebView).
+Nhánh: KHONG_TRINH_DUYET=1 cả 3 xanh; có Chromium (máy làm việc): thu_KHCAI2 39/0 · thu_KHCAI1 120/0 · thu_KHTAI1 78/0. npm test 175 đạt · 0 hỏng.
+SỐ CA cong_cu/thu_KHCAI2.js: 20
+SỐ CA cong_cu/thu_KHCAI1.js: 51
+SỐ CA cong_cu/thu_KHTAI1.js: 31

@@ -8,24 +8,57 @@ export const KHOA_AN = 'tqd_cai_an';
 const NGAY_MS = 24 * 3600 * 1000;
 const DAU_LINK_APPSTORE = 'https://apps.apple.com/';
 const TRINH_DUYET_NHO = /Zalo|FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|TikTok|musical_ly/;
+const WEBVIEW_ANDROID = /Android[^)]*; wv\)/; // trình duyệt trong app khác trên Android (Shopee, Gmail, ngân hàng…) — không cài được, phải mở bằng trình duyệt (KH-CAI-2)
+const MAY_ANDROID = /Android|OpenHarmony|HarmonyOS|ArkWeb/; // Huawei đời HarmonyOS mới không còn chữ "Android" trong UA (KH-CAI-2)
+const MAY_IPHONE = /iPhone|iPad|iPod/;
 // Thứ tự quan trọng: Messenger cũng mang FBAN → xét trước Facebook.
 const TEN_TRINH_DUYET_NHO = [['Messenger', /Messenger/], ['Facebook', /FBAN|FBAV|FB_IAB/], ['Zalo', /Zalo/], ['Instagram', /Instagram/], ['TikTok', /TikTok|musical_ly/], ['Line', /Line\//]];
 
 /**
  * Loại máy → 'trinh-duyet-nho' | 'da-cai' | 'ios-khac' | 'ios-safari' | 'android-hop' | 'android-khac' | 'khong'.
  * `trinh-duyet-nho` xét ĐẦU TIÊN (Zalo Android cũng có "Android" + "Safari/"). `chamDuoc`: máy cảm ứng — iPadOS giả UA Mac.
- * 'khong' gồm máy tính, UA không rõ, khung App iPhone (WKWebView không có "Safari/") và WebView Android của app khác (`; wv)` — không bao giờ cài được).
+ * 'khong' gồm máy tính, UA không rõ, khung App iPhone (WKWebView không có "Safari/").
+ * KH-CAI-2: WebView Android của app khác (`; wv)`) → 'trinh-duyet-nho' (hướng dẫn mở bằng trình duyệt); Huawei HarmonyOS mới (không có "Android") → nhánh Android.
  */
 export function loaiMay({ ua, coHop, daCai, chamDuoc }) {
   const u = typeof ua === 'string' ? ua : '';
-  if (TRINH_DUYET_NHO.test(u)) return 'trinh-duyet-nho';
+  if (TRINH_DUYET_NHO.test(u) || WEBVIEW_ANDROID.test(u)) return 'trinh-duyet-nho';
   if (daCai) return 'da-cai';
-  if (/iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && chamDuoc)) {
+  if (MAY_IPHONE.test(u) || (/Macintosh/.test(u) && chamDuoc)) {
     if (/CriOS|FxiOS|EdgiOS/.test(u)) return 'ios-khac';
     return /Safari\//.test(u) ? 'ios-safari' : 'khong';
   }
-  if (/Android/.test(u) && !/; wv\)/.test(u)) return coHop ? 'android-hop' : 'android-khac';
+  if (MAY_ANDROID.test(u)) return coHop ? 'android-hop' : 'android-khac';
   return 'khong';
+}
+
+/** UA của iPhone / iPad (kể cả iPadOS giả Mac khi cảm ứng) — dùng khi đang ở trình duyệt nhỏ (Zalo iPhone…) để mở thẳng App Store (KH-CAI-2). */
+export const laIphoneUa = (ua, chamDuoc = false) => {
+  const u = typeof ua === 'string' ? ua : '';
+  return MAY_IPHONE.test(u) || (/Macintosh/.test(u) && chamDuoc === true);
+};
+/** UA điện thoại / máy tính bảng Android hoặc Huawei HarmonyOS (kể cả trình duyệt trong app). */
+export const laAndroidUa = (ua) => MAY_ANDROID.test(typeof ua === 'string' ? ua : '');
+
+// Trình duyệt Android → mã bước hướng dẫn (KH-CAI-2). Thứ tự quan trọng: Samsung / Edge / Opera / Cốc Cốc / Xiaomi đều mang "Chrome/" → xét trước.
+const TRINH_DUYET_ANDROID = [
+  ['samsung', /SamsungBrowser\//], ['huawei', /HuaweiBrowser|HarmonyOS|OpenHarmony|ArkWeb/], ['xiaomi', /MiuiBrowser|XiaoMi\//], ['opera', /OPR\/|OPT\/|Opera/],
+  ['firefox', /Firefox\//], ['uc', /UCBrowser/], ['coccoc', /coc_coc|CocCoc/i], ['edge', /EdgA\//], ['chrome', /Chrome\//],
+];
+/** Mã trình duyệt Android đang dùng: samsung | huawei | xiaomi | opera | firefox | uc | coccoc | edge | chrome | chung (không đoán được). */
+export function maTrinhDuyet(ua) {
+  const u = typeof ua === 'string' ? ua : '';
+  const t = TRINH_DUYET_ANDROID.find(([, re]) => re.test(u));
+  return t ? t[0] : 'chung';
+}
+/** Trình duyệt nên mời "Mở bằng Chrome": không cài 1 chạm được và máy thường có Chrome (Huawei đời mới thường không có Chrome → không mời). */
+export const nenMoChrome = (ma) => ['xiaomi', 'opera', 'firefox', 'uc', 'chung'].includes(ma);
+/** Link intent Android mở trang /cai-app trong Chrome; không có Chrome → Android mở đường lui (cùng trang) bằng trình duyệt mặc định. */
+export function duongMoChrome(goc) {
+  const g = typeof goc === 'string' ? goc.replace(/\/+$/, '') : '';
+  const m = /^(https?):\/\/([^/?#\s]+)$/.exec(g);
+  if (!m) return '';
+  return `intent://${m[2]}/cai-app#Intent;scheme=${m[1]};package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(`${g}/cai-app`)};end`;
 }
 
 /** Máy đang chạy khung App iPhone: UA iPhone / iPad / iPod mà `loaiMay` = 'khong' (WKWebView không có "Safari/"). Khi KH-IOS-WEB-1 vào (src/iphone.js): thay thân bằng `trongAppIphone()`. */
@@ -35,12 +68,16 @@ export const laKhungIphone = (ua, loai, chamDuoc = false) => {
 };
 
 /**
- * Nhánh của trang /tai (KH-TAI-1) → 'trong-app' | 'android' | 'ios-appstore' | 'ios-web' | 'khac'.
- * trong-app = khung App iPhone / PWA / App đã cài (bỏ lời mời tải); ios-appstore = iPhone + link App Store hợp lệ; ios-web = iPhone chưa có link;
- * khac = máy tính, UA lạ, trình duyệt nhỏ (Zalo, Facebook…) — không cài được.
+ * Nhánh của trang /tai (KH-TAI-1) → 'trong-app' | 'android' | 'ios-appstore' | 'ios-web' | 'nho' | 'khac'.
+ * trong-app = khung App iPhone / PWA / App đã cài (bỏ lời mời tải); ios-appstore = iPhone + link App Store hợp lệ (kể cả iPhone đang ở Zalo… — KH-CAI-2);
+ * ios-web = iPhone chưa có link; nho = điện thoại đang ở trình duyệt nhỏ (nút Cài App mở bảng "Mở bằng trình duyệt" — KH-CAI-2); khac = máy tính, UA lạ.
  */
 export function nhanhTai({ loai, ua, chamDuoc, linkAppStore }) {
   if (loai === 'da-cai' || laKhungIphone(ua, loai, chamDuoc)) return 'trong-app';
+  if (loai === 'trinh-duyet-nho') {
+    if (laIphoneUa(ua, chamDuoc) && duongAppStore(linkAppStore)) return 'ios-appstore';
+    return laIphoneUa(ua, chamDuoc) || laAndroidUa(ua) ? 'nho' : 'khac';
+  }
   if (loai === 'android-hop' || loai === 'android-khac') return 'android';
   if (loai === 'ios-safari' || loai === 'ios-khac') return duongAppStore(linkAppStore) ? 'ios-appstore' : 'ios-web';
   return 'khac';
