@@ -7,7 +7,7 @@ const chu = (khoa, ten, macDinh, them = {}) => ({ khoa, man: M, ten, loai: 'chu'
 const hien = (khoa, ten) => ({ khoa, man: M, ten, loai: 'battat', macDinh: true });
 
 export const TAI_APP = [
-  hien('hien.tai.ma', 'Hiện khối: mã điểm to + nút Sao chép mã (iPhone đã có link App Store)'),
+  hien('hien.tai.ma', 'Hiện khối: mã điểm to + nút Sao chép mã (iPhone đã có link App Store; điện thoại đang mở trong Zalo / Facebook… — KH-CAI-2)'),
   hien('hien.tai.moi', 'Hiện khối: nút mời tải App (Cài App / Tải trên App Store)'),
   chu('tieuDe.tai', 'Tên màn trên tab trình duyệt: Tải App (trang quét mã QR hoá đơn)', 'Tải App'),
   { khoa: 'tai.anh', man: M, ten: 'Trang Tải App: biểu tượng App', loai: 'anh', macDinh: '/anh/bieu-tuong-192.png', tiLe: '1:1' },

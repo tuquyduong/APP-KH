@@ -27,6 +27,12 @@ BÀI HỌC: một hàm thuần quyết "có mời mở Chrome" + ca phủ địn
 - (4) 'cai.and.moChrome' vào NUT_KHOA_KHI_SUA (CheDoSua chặn click ở pha bắt — preventDefault chặn cả thẻ a). Ca B2.
 - (5) Ảnh 360 / 390 / 430 cho 7 cảnh + ghép; không ảnh tô lệch vì demo không có khối (ghi ở doi_chieu_demo.md).
 - (6) Giữ một câu một ô (cố ý, đơn giản) — doi_chieu_demo.md ghi rõ khác mẫu.
-- (nghi) /cai-app: iPhone trong app tính là `ios` → link tới muộn vẫn sang App Store (ca C8). /tai nhánh nho có mã → hiện khối mã (ca C7). /tai Zalo iPhone bấm → App Store (ca C7). Tắt hien.cai.moChrome → nút mất (ca C3).
+- (nghi) /cai-app: iPhone trong app tính là `ios` → link tới muộn vẫn sang App Store (đọc code CaiApp.jsx:17–21; ca C8 chỉ phủ trường hợp link có sẵn — chưa có ca giả lập link tới muộn). /tai nhánh nho có mã → hiện khối mã (ca C7). /tai Zalo iPhone bấm → App Store (ca C7). Tắt hien.cai.moChrome → nút mất (ca C3).
 - Còn lại cho thử tay: Zalo iPhone mở apps.apple.com ra app App Store hay trang web (trang web vẫn có nút "Xem trong App Store"); Zalo Android có chạy link intent không.
 - Chạy lại: thu_KHCAI2 26/0 tĩnh · 50/0 Chromium; thu_KHCAI1 120/0; thu_KHTAI1 78/0; npm test 175/0.
+
+## Soát độc lập vòng 2 (cùng agent, 17.12) — ĐẠT
+- 6 lỗi vòng 1 đã sửa thật (file:dòng), không lỗi mới; 6 đột biến tĩnh đều làm đỏ ca tương ứng; thu_KHADMIN1 91/0, thu_KHCAI2 26/0 · 50/0, thu_KHTAI1 78/0, npm test 175/0; không dist/.
+- Nit đã sửa: nhãn /admin `hien.tai.ma` ghi thêm nhánh Zalo / Facebook; lời ghi "ca C8 phủ link tới muộn" sửa lại cho đúng (chỉ đọc code).
+- Nghi ngờ còn lại (thử tay / máy thật): UA thật của Trình duyệt Huawei trên HarmonyOS NEXT nếu KHÔNG có chữ "HuaweiBrowser" sẽ bị coi là trình duyệt trong app (bảo "mở bằng trình duyệt"); Zalo iPhone với apps.apple.com; Zalo Android với link intent.
+- NGHIỆM THU 7/8 — còn thử tay của chủ quán.
