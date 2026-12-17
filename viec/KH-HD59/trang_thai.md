@@ -4,3 +4,4 @@
 
 ## Cổng
 - `node tu_chay/cong.js chay . 7e81323 HEAD viec/KH-HD59` (bản sạch /tmp, npm ci, KHONG_TRINH_DUYET=1): CỔNG CHẠY ĐẠT.
+HEAD ĐÃ KIỂM: 6014c37ce6f15427a5d6a1c049baefc98d27075c
