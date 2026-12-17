@@ -53,7 +53,7 @@ export default function TaiApp({ ma, thay, vaoDiem, vaoApp }) {
         <img className="tai-anh" src={ndAnh('tai.anh')} alt="" {...ndDau('tai.anh')} />
         <Chu k="tai.ten" as="h1" className="tai-ten" />
         <Chu k="brand.slogan" as="p" className="tai-slogan" />
-        {ma && nhanh === 'ios-appstore' && ndHien('hien.tai.ma') && <KhoiMa ma={ma} />}
+        {ma && (nhanh === 'ios-appstore' || nhanh === 'nho') && ndHien('hien.tai.ma') && <KhoiMa ma={ma} />}
         {hienMoi && nutMoi && <button type="button" className="tai-nut" onClick={chamVao} {...ndDau(nutMoi)}>{nd(nutMoi)}</button>}
         <button type="button" className="tai-web" onClick={ma ? vaoDiem : vaoApp} {...ndDau(nutWeb)}>{nd(nutWeb)}</button>
       </div>

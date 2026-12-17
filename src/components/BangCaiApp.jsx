@@ -1,7 +1,7 @@
 import { useState, useSyncExternalStore } from 'react';
 import BangNoi from './BangNoi.jsx';
 import { nd, ndDau, ndPhan, ndHien } from '../noiDung/nd.js';
-import { docLoaiMay, ngheCaiApp, moHopCai, tenTrinhDuyetNho, duongAppStore, laIphoneUa, laAndroidUa, maTrinhDuyet, nenMoChrome, duongMoChrome } from '../caiApp.js';
+import { docLoaiMay, ngheCaiApp, moHopCai, tenTrinhDuyetNho, duongAppStore, laIphoneUa, maTrinhDuyet, moiMoChrome, duongMoChrome } from '../caiApp.js';
 import { dangSua } from '../noiDung/khoNoiDung.js';
 
 // Hướng dẫn cài App (KH-CAI-1, mẫu viec/KH-CAI-1/mau.html bản 2). Bảng iPhone CHỈ hiện khi chưa có link App Store (có link → mở thẳng App Store). Dựng trên BangNoi (bảng trượt từ dưới) — hình minh hoạ vẽ bằng HTML / CSS, không ảnh chụp.
@@ -20,7 +20,7 @@ export function dungCaiApp() {
     if (link && !dangSua() && (loai === 'ios-safari' || loai === 'ios-khac' || iphoneNho)) { location.href = link; return; } // đã có App trên App Store → mở thẳng, không hướng dẫn (chủ quán 03.12); đang ở Chế độ sửa thì hiện bảng, không rời /admin
     datKieu(KIEU_BANG[loai] || 'android');
   };
-  return { loai, chamVao, bang: kieu ? <BangCaiApp kieu={kieu} dong={() => datKieu(null)} /> : null };
+  return { loai, chamVao, bang: kieu ? <BangCaiApp kieu={kieu} loai={loai} dong={() => datKieu(null)} /> : null };
 }
 
 const mau = (k, bien) => ({ k, bien });
@@ -54,10 +54,10 @@ export function ChipTrinhDuyet({ ma }) {
   if (!k) return null;
   return <span className="cai-chip" {...ndDau('cai.and.chip')}>{ndPhan('cai.and.chip', { ten: <span key="t" {...ndDau(k)}>{nd(k)}</span> })}</span>;
 }
-/** Nút "Mở bằng Chrome để cài nhanh" — link intent của Android (người bấm mới mở; không có Chrome → đường lui cùng trang). */
-export function NutMoChrome() {
+/** Nút "Mở bằng Chrome để cài nhanh" — link intent của Android (người bấm mới mở; không có Chrome → đường lui cùng trang). Hiện hay không: moiMoChrome (một chỗ). Chế độ sửa: khoá (NUT_KHOA_KHI_SUA). */
+export function NutMoChrome({ loai }) {
   const duong = duongMoChrome(location.origin);
-  if (!ndHien('hien.cai.moChrome') || !duong) return null;
+  if (!ndHien('hien.cai.moChrome') || !duong || !moiMoChrome({ ua: navigator.userAgent, loai })) return null;
   return (
     <>
       <a className="cai-chrome" href={duong} {...ndDau('cai.and.moChrome')}>{nd('cai.and.moChrome')}</a>
@@ -106,12 +106,12 @@ function BangIphone({ dong }) {
   );
 }
 
-function BangAndroid() {
+function BangAndroid({ loai }) {
   const ma = maTrinhDuyet(navigator.userAgent);
   return (
     <div className="cai-bang" data-cai="android" data-trinh-duyet={ma}>
       <ChipTrinhDuyet ma={ma} />
-      {nenMoChrome(ma) && <NutMoChrome />}
+      <NutMoChrome loai={loai} />
       {buocAndroid(ma).map((b, i) => <Buoc key={b.k} so={i + 1} k={b.k} bien={b.bien} />)}
       <p className="cai-nho-loi" {...ndDau('cai.and.ghiChu')}>{nd('cai.and.ghiChu')}</p>
     </div>
@@ -130,7 +130,7 @@ function BangTrinhDuyet() {
       {ten
         ? <span className="cai-chip" {...ndDau('cai.nho.chip')}>{ndPhan('cai.nho.chip', { ten: <span key="t" {...ndDau('cai.nho.ten')}>{ten}</span> })}</span>
         : <span className="cai-chip" {...ndDau('cai.nho.chipChung')}>{nd('cai.nho.chipChung')}</span>}
-      {laAndroidUa(navigator.userAgent) && <NutMoChrome />}
+      <NutMoChrome loai="trinh-duyet-nho" />
       <p className="cai-mo" {...ndDau('cai.nho.mo')}>{ndPhan('cai.nho.mo', { chrome: <Dam key="c" k="cai.nho.chrome" />, safari: <Dam key="s" k="cai.nho.safari" /> })}</p>
       {BUOC_NHO.map((b, i) => <Buoc key={b.k} so={i + 1} k={b.k} bien={b.bien} />)}
       <button type="button" className="cai-sao" onClick={sao} {...ndDau(tt === 'xong' ? 'cai.nho.daSao' : 'cai.nho.sao')}>{nd(tt === 'xong' ? 'cai.nho.daSao' : 'cai.nho.sao')}</button>
@@ -146,12 +146,12 @@ function BangTrinhDuyet() {
 
 const TIEU = { ios: 'cai.ios.tieu', nho: 'cai.nho.tieu', android: 'cai.and.tieu' };
 
-export default function BangCaiApp({ kieu, dong }) {
+export default function BangCaiApp({ kieu, loai, dong }) {
   const k = TIEU[kieu];
   return (
     <BangNoi tieuDe={<span {...ndDau(k)}>{nd(k)}</span>} nhan={nd(k)} dong={dong}>
       {kieu === 'ios' && <BangIphone dong={dong} />}
-      {kieu === 'android' && <BangAndroid />}
+      {kieu === 'android' && <BangAndroid loai={loai} />}
       {kieu === 'nho' && <BangTrinhDuyet />}
     </BangNoi>
   );
