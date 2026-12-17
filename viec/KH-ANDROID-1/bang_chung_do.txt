@@ -1,0 +1,3 @@
+# KH-ANDROID-1 — bằng chứng đỏ → xanh
+Gốc a369982: thu_KHANDROID1 1 đạt · 4 hỏng (chưa có assetlinks.json). Nhánh: 5 đạt · 0 hỏng; npm test (KHONG_TRINH_DUYET=1) 176 đạt · 0 hỏng.
+SỐ CA cong_cu/thu_KHANDROID1.js: 5

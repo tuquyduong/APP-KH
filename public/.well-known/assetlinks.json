@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.tuquyduong.app",
+      "sha256_cert_fingerprints": [
+        "12:5C:98:0D:78:E9:65:37:D7:5E:9C:24:BA:B8:21:C6:E9:C0:95:0D:C2:87:90:D9:72:39:3A:D2:B2:CB:2C:03"
+      ]
+    }
+  }
+]
