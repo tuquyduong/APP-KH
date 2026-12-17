@@ -20,6 +20,7 @@ src/pages/TaiApp.jsx
 src/giaoDien/cai_app.css
 src/noiDung/nd/caiApp.js
 src/noiDung/quanTri.js
+src/noiDung/nd/taiApp.js
 cong_cu/thu_KHCAI2.js
 cong_cu/thu_KHCAI1.js
 cong_cu/thu_KHTAI1.js
