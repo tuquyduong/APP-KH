@@ -17,6 +17,7 @@ const NHAN = {
   nap: 'vt.loai.nap', tra_don: 'vt.loai.tra_don', hoan_don: 'vt.loai.hoan_don', dieu_chinh: 'vt.loai.dieu_chinh',
   qua_chao_mung: 'vt.loai.qua_chao_mung', qua_het_han: 'vt.loai.qua_het_han', // v32 (KH-VI-2)
   gift_card: 'vt.loai.gift_card', // KH-QUA-1
+  tien_le: 'vt.loai.tien_le', // v59 (LAM-TRON-1a, KH-HD59): tiền lẻ làm tròn đơn tiền mặt vào tài khoản
 };
 /** Loại dòng /vi → KHOÁ chữ tên dòng (danh mục nội dung); loại lạ (POS thêm sau) → null: màn hiện nguyên `ghi_chu` POS làm tên. */
 export const nhanLoaiVi = (loai) => NHAN[loai] || null;

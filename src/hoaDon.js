@@ -3,9 +3,9 @@ const NHOM = {
   dau: ['ten_quan', 'dia_chi', 'so_bill', 'nhan', 'gio', 'khach'],
   canh_bao: ['canh_bao'],
   mon: ['mon', 'the'], // the (v13): dòng thẻ hội viên — cùng trai / phai như dòng món
-  tien: ['gia_goc', 'uu_dai_dot', 'giam_hang', 'giam_flash', 'giam_ma', 'voucher', 'phi_giao', 'ma_ahamove', 'giam_ship', 'tong'], // ma_ahamove (GIAO-MA-1): mã của quán giảm phí giao — POS dựng tên + số âm; uu_dai_dot (v54): đợt giảm giá; voucher, giam_ship (v15)
+  tien: ['gia_goc', 'uu_dai_dot', 'giam_hang', 'giam_flash', 'giam_ma', 'voucher', 'phi_giao', 'ma_ahamove', 'giam_ship', 'tong', 'lam_tron', 'phai_tra'], // ma_ahamove (GIAO-MA-1): mã của quán giảm phí giao — POS dựng tên + số âm; uu_dai_dot (v54): đợt giảm giá; voucher, giam_ship (v15)
   tieu_de: ['tieu_de'],
-  tra: ['tu_tk', 'tu_tk_me', 'ck', 'tm', 'ma_gd', 'ghi_no', 'dua_tra'],
+  tra: ['tu_tk', 'tu_tk_me', 'ck', 'tm', 'ma_gd', 'ghi_no', 'dua_tra', 'tien_le_vi', 'so_du_vi', 'tien_thua'], // v59 (LAM-TRON-1a): lam_tron / phai_tra ở nhóm tiền; tiền lẻ vào ví / số dư / tiền thừa ở nhóm trả
   diem: ['diem_truoc', 'diem_doi', 'diem_cong', 'diem_co'],
   chan: ['chan'],
 };

@@ -1,0 +1,4 @@
+# KH-HD59 — bằng chứng đỏ → xanh
+Gốc 7e81323: thu_KHHD59 3 đạt · 6 hỏng · thu_KHHD58 (bản sửa) 6 đạt · 2 hỏng. Nhánh: thu_KHHD59 9/0 · thu_KHHD58 8/0; npm test (KHONG_TRINH_DUYET=1) 177 đạt · 0 hỏng.
+SỐ CA cong_cu/thu_KHHD59.js: 9
+SỐ CA cong_cu/thu_KHHD58.js: 8

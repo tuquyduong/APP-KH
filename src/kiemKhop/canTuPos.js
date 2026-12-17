@@ -68,6 +68,9 @@ export const CAN_TU_POS = [
   { ma: 'giao_ma_ahamove', ten: 'Mã Ahamove giảm phí giao: số đồng | null ở báo phí', cua: 'POST /giao/bao-phi', token: true, truong: [], khi: T, co: true, moi: true, viec_pos: 'GIAO-MA-1' }, // trường giam_ma_ahamove (v33)
   { ma: 'giao_ma_ahamove_bg', ten: 'Mã Ahamove ở báo giá: dòng giảm loai "ma_ahamove"', cua: 'POST /gio/bao-gia', token: true, truong: [], khi: T, co: true, moi: true, viec_pos: 'GIAO-MA-1' }, // giam[].loai "ma_ahamove" (v33)
   { ma: 'giao_ma_ahamove_hd', ten: 'Mã Ahamove ở đơn đã đặt: dòng tờ hoá đơn loai "ma_ahamove"', cua: 'GET /don/:ma', token: true, truong: ['don.hoa_don[].loai'], khi: T, co: true, moi: true, viec_pos: 'GIAO-MA-1' },
+  // KH-HD59 (v59, LAM-TRON-1a): làm tròn tiền mặt — "trường=giá trị" như trên: loại dòng mới, không phải tên trường.
+  { ma: 'vi_tien_le_v59', ten: 'Lịch sử ví: dòng tiền lẻ làm tròn (loai "tien_le")', cua: 'GET /vi', token: true, truong: ['data[].loai'], khi: T, co: true, viec_pos: 'LAM-TRON-1a' },
+  { ma: 'hd_lam_tron_v59', ten: 'Hoá đơn đơn tiền mặt: dòng Làm tròn, THANH TOÁN, Tiền lẻ cộng vào ví, Số dư ví, Tiền thừa', cua: 'GET /don/:ma', token: true, truong: ['don.hoa_don[].loai'], khi: T, co: true, viec_pos: 'LAM-TRON-1a' },
   { ma: 'giao_bao_gia', ten: 'Báo giá giỏ giao tận nơi (khối giao)', cua: 'POST /gio/bao-gia', token: true, truong: [], khi: T, co: true, viec_pos: 'KH-MUA-2' },
   { ma: 'giao_dat_don', ten: 'Đặt đơn giao tận nơi (khối giao)', cua: 'POST /don', token: true, truong: [], khi: T, co: true, viec_pos: 'KH-MUA-2' },
   { ma: 'don_giao_v23', ten: 'Theo dõi giao: trạng thái Ahamove, tài xế', cua: 'GET /don/:ma', token: true, truong: ['don.giao'], khi: T, co: true, viec_pos: 'KH-MUA-2' },

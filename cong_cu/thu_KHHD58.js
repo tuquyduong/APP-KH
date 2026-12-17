@@ -17,12 +17,12 @@ const NAM = ['ban_chay', 'moi', 'hot', 'dac_biet', 'uu_dai'];
 console.log('KH-HD58 — hợp đồng v58');
 const hd = docTho('thiet_ke/HOP_DONG_API_KH.md');
 const banChep = docTho('viec/KH-HD58/hop_dong_v58.md');
-k('A1 thiet_ke/HOP_DONG_API_KH.md = bản chép v58 (viec/KH-HD58/hop_dong_v58.md) từng byte, PHIEN_BAN 58, có "Ghi chú v58"',
-  !!hd && hd === banChep && /^PHIEN_BAN: 58$/m.test(hd) && /### Ghi chú v58/.test(hd));
+k('A1 bản chép v58 còn nguyên; thiet_ke/HOP_DONG_API_KH.md PHIEN_BAN ≥ 59 (bản mới nhất từ KH-HD59), có "Ghi chú v58"',
+  !!hd && /^PHIEN_BAN: 58$/m.test(banChep) && +((/^PHIEN_BAN: (\d+)$/m.exec(hd) || [])[1]) >= 59 && /### Ghi chú v58/.test(hd));
 let mayDoc = null; try { mayDoc = JSON.parse(/<!-- HOP_DONG_MAY_DOC -->\s*```json\n([\s\S]*?)\n```/.exec(hd)[1]); } catch { /* thiếu */ }
 const menuTra = mayDoc ? JSON.stringify(mayDoc) : '';
-k('A1 khối máy đọc: phien_ban 58, GET /menu trả đủ 5 khoá o_co_dinh mới + 3 khoá cũ',
-  !!mayDoc && mayDoc.phien_ban === 58 && [...NAM, 'tat_ca', 'nap', 'the'].every((x) => menuTra.includes(`"o_co_dinh.${x}"`)));
+k('A1 khối máy đọc: phien_ban ≥ 59 (từ KH-HD59), GET /menu trả đủ 5 khoá o_co_dinh mới + 3 khoá cũ',
+  !!mayDoc && mayDoc.phien_ban >= 59 && [...NAM, 'tat_ca', 'nap', 'the'].every((x) => menuTra.includes(`"o_co_dinh.${x}"`)));
 k('A1 hợp đồng còn các Ghi chú cũ App đang dùng (v43 ảnh nhóm, v52 nhãn, v57 đổi quà tắt)', /### Ghi chú v43/.test(hd) && /Ghi chú v52/.test(hd) && /### Ghi chú v57/.test(hd));
 
 const ck = docTho('src/kiemKhop/canTuPos.js');
