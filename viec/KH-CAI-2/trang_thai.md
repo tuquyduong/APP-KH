@@ -36,3 +36,6 @@ BÀI HỌC: một hàm thuần quyết "có mời mở Chrome" + ca phủ địn
 - Nit đã sửa: nhãn /admin `hien.tai.ma` ghi thêm nhánh Zalo / Facebook; lời ghi "ca C8 phủ link tới muộn" sửa lại cho đúng (chỉ đọc code).
 - Nghi ngờ còn lại (thử tay / máy thật): UA thật của Trình duyệt Huawei trên HarmonyOS NEXT nếu KHÔNG có chữ "HuaweiBrowser" sẽ bị coi là trình duyệt trong app (bảo "mở bằng trình duyệt"); Zalo iPhone với apps.apple.com; Zalo Android với link intent.
 - NGHIỆM THU 7/8 — còn thử tay của chủ quán.
+
+## Cổng
+- `node tu_chay/cong.js chay . 7fac819 HEAD viec/KH-CAI-2` (bản sạch /tmp, npm ci, KHONG_TRINH_DUYET=1): CỔNG CHẠY ĐẠT.
