@@ -17,3 +17,10 @@ NGHIỆM THU 4/6.
 - Bản /admin ĐANG CHẠY trên tuquyduong.com (bản số 3, đọc kh_nd_ban qua Chrome 18.12): 3 khoá, không có hien.ud.nhapMa / hien.tk.nhapMa / hien.ud.the.mo → mặc định áp dụng.
 - 2 bút ✎ chồng 3 px: giữ (vẫn chạm được từng bút, cùng mức ud.ct.pos đã có).
 - Chromium KHUDCHUAHV 47/0; npm test 181/0.
+
+## Soát độc lập vòng 2 (cùng agent, 18.12) — ĐẠT
+- P3 / P4 / P4b / P5, chi_cap, vãng lai, 1280, Chế độ sửa đúng; đột biến bỏ tuMay (A1 + C4b đỏ), bỏ hangBanDuoc (A1 + C3c đỏ). NGHIỆM THU 5/6 + dòng Cổng dưới.
+- Ghi lại (không chặn): bút ✎ chồng 3 px; lý do khác demo là chủ quán chốt trong chat (nên ghi sổ QUYET_DINH_APPKH khi có việc sổ).
+
+## Cổng
+- `node tu_chay/cong.js chay . 570e9c6 HEAD viec/KH-UD-CHUA-HV` (git clone riêng, npm ci, KHONG_TRINH_DUYET=1): CỔNG CHẠY ĐẠT (miễn A11 KHNHAPMA2, KHUI3d) · `--day-du` 184 đạt · 0 hỏng.
