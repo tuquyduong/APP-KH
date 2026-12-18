@@ -61,13 +61,15 @@ viec/KH-NHAP-MA-2/doi_chieu_demo.md
 - cong_cu/thu_KHLINK1.js, cong_cu/thu_KHXEM1.js — dichSauDangNhap còn mã → /nhapma.
 - cong_cu/thu_KHVC2.js — B6 bỏ nm.daThemVi khỏi danh sách + ca "nm.nhanMoi / nm.daThemVi đã gỡ".
 - cong_cu/thu_KHHD59.js — A1 hợp đồng PHIEN_BAN ≥ 61.
-- cong_cu/thu_KHIOSWEB1.js — A5 Universal Link ?ma= → /nhapma, ô #nmb-o (Chromium).
-- cong_cu/thu_KHQUA1.js — 1.13 /menu?ma= → /nhapma (Chromium).
 - cong_cu/thu_KHDONGY2.js (thêm) — B3/B5 Chromium: nhận mã qua /nhapma + /nhap-ma-bill (403 CHUA_DONG_Y → đồng ý → gửi lại).
 ## Soát vòng 1 (KHÔNG ĐẠT) — sửa
 - ly_do_diem hiện dưới số điểm cả khi điểm > 0 (×1 thay vì ×k — hợp đồng v61); 429 đếm ngược + khoá nút tới hết `thu_lai_sau_giay`, thiếu trường → lời POS (không số bịa);
   he_so lẻ (1,5) hiện; canDangNhap bỏ nhánh uudai + mã (mã nhận ở /nhapma); maSan đổi khi đang ở /nhapma → ô nhận mã mới; Ưu đãi: công tắc hien.ud.nhapMa + manNhom uudai gắn nhóm Nhập mã;
   3 bài Chromium cũ (KHDONGY2 B3/B5, KHIOSWEB1 A5, KHQUA1 1.13) theo luật mới; thêm ca tiền thừa chuỗi / âm / 0.
+## Bài thử cũ sửa
+<!-- Sửa CHỈ ở phần Chromium (cổng chạy KHONG_TRINH_DUYET=1 → bản gốc vẫn xanh trên mã nhánh); phần trình duyệt chạy thật ở máy làm việc, ghi trong trang_thai.md. -->
+- cong_cu/thu_KHIOSWEB1.js — A5 Chromium: Universal Link ?ma= → /nhapma, ô #nmb-o điền sẵn (luật KH-NHAP-MA-2)
+- cong_cu/thu_KHQUA1.js — 1.13 Chromium: /menu?ma= → /nhapma (luật KH-NHAP-MA-2)
 ## Nghiệm thu
 - Mọi thứ mới có khoá + `data-nd`, sửa được ở /admin: nmb.ok.heSo, nmb.ok.tienThua, nmb.ok.soDu, nmb.ok.daNhan, nmb.loiNhieuLan (nhóm "Nhập mã hoá đơn"), vt.loai.tien_thua (nhóm Ví)
   — mục mới tới được ở /admin: Đi tới màn → Nhập mã hoá đơn / Ví → Chữ của màn này / Tìm chữ.
