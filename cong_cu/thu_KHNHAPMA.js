@@ -34,7 +34,7 @@ async function tinh() {
     && /moNhapMa && ndHien\('hien\.vt\.nhapMa'\) && <HangNhapMa mo=\{moNhapMa\} \/>/.test(docTho('src/pages/ViTien.jsx'))
     && /moNhapMa && ndHien\('hien\.home\.nhapMa'\) && <div className="nmb-home"><HangNhapMa mo=\{moNhapMa\} \/><\/div>/.test(docTho('src/pages/TrangChu.jsx')));
   const app = docTho('src/App.jsx');
-  k('A5 (luật KH-NHAP-MA-2) App.jsx: dangNhap && trang nhapma → NhapMaBill (nhận maSan = mã link QR cũ); Ví + Trang chủ + Ưu đãi mở /nhapma', /\{dangNhap && trang === 'nhapma' && <NhapMaBill maSan=\{maCho\} /.test(app) && (app.match(/moNhapMa=\{\(\) => di\(taoDuongDan\('nhapma'\)\)\}/g) || []).length === 3);
+  k('A5 (luật KH-NHAP-MA-2) App.jsx: dangNhap && trang nhapma → NhapMaBill (nhận maSan = mã link QR cũ); Ví + Trang chủ + Ưu đãi + Tài khoản (KH-UD-CHUA-HV) mở /nhapma', /\{dangNhap && trang === 'nhapma' && <NhapMaBill maSan=\{maCho\} /.test(app) && (app.match(/moNhapMa=\{\(\) => di\(taoDuongDan\('nhapma'\)\)\}/g) || []).length === 4);
 }
 
 async function trinhDuyet(pw) {

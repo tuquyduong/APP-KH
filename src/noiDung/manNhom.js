@@ -29,7 +29,7 @@ export const NHOM_THEO_TRANG = {
   quatoi: ['Quà của tôi', 'Kho quà (Đổi quà bằng điểm)'],
   phieuqua: ['Phiếu quà', 'Kho quà (Đổi quà bằng điểm)'],
   vetqd: ['Về Tứ Quý Đường & chính sách', 'Chân trang'], // KH-PHAP-LY-1: trang dùng chung chữ 4 nhóm (pl.*) với chân trang
-  taikhoan: ['Tài khoản', 'Ưu đãi', 'Trang chủ', ...THE, 'Về Tứ Quý Đường & chính sách', 'Hỗ trợ', 'Cài App', 'App iPhone', 'Chính sách riêng tư', 'Xoá tài khoản', 'Thông báo đơn hàng'], // KH-TB-WEB: dòng công tắc + chữ tin mặc định
+  taikhoan: ['Tài khoản', 'Ưu đãi', 'Trang chủ', ...THE, 'Về Tứ Quý Đường & chính sách', 'Hỗ trợ', 'Cài App', 'App iPhone', 'Chính sách riêng tư', 'Xoá tài khoản', 'Thông báo đơn hàng', 'Nhập mã hoá đơn'], // KH-TB-WEB: dòng công tắc + chữ tin mặc định
   caiapp: ['Cài App'],
   thongbao: ['Hộp tin', 'Trang chủ'], // KH-THONG-BAO: màn hộp tin 🔔
   moibanbe: ['Mời bạn bè'],

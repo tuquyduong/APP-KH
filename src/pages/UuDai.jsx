@@ -282,7 +282,7 @@ function Thanh({ lop, ico, so, k, mo, nhan, cho, children }) {
   );
 }
 const coSo = (x) => typeof x === 'number' && Number.isFinite(x);
-function DaiHang({ moTaiKhoan, moQR, moKho, moLichSu, moVi, moNap, moDoiQua }) {
+function DaiHang({ moTaiKhoan, moHang, moQR, moKho, moLichSu, moVi, moNap, moDoiQua }) {
   const toi = dungCua(cuaToi);
   const { dsHang } = dungGia();
   const diem = dungCua(cuaDiem);
@@ -303,12 +303,15 @@ function DaiHang({ moTaiKhoan, moQR, moKho, moLichSu, moVi, moNap, moDoiQua }) {
   const pt = hang && (coSo(hang.phan_tram) ? hang.phan_tram : (hangCoGiam(dsHang).find((x) => x.id === hang.id) || {}).phan_tram); // như thẻ lớn: /toi thiếu % → % của hạng trong /hang (số POS)
   const soVc = voucher.dl ? voucher.dl.ma_khach_moi.length + voucher.dl.data.length : null; // `/voucher` không `?all` chỉ trả mã còn dùng (như Tài khoản)
   const vi = khach ? dinhDangGia(khach.so_du_vi) : '';
+  // KH-UD-CHUA-HV (chủ quán 18.12): biết chắc khách chưa có hạng còn hạn (/toi đã về) → thẻ MỜ + "Chưa là hội viên", chạm → Hạng thành viên. /toi lỗi → thẻ chung, không mờ (không nói sai).
+  const chuaHv = !hang && !!khach && ndHien('hien.ud.the.mo');
   return (
     <div className="ud-dai">
       <div className="ud-the-boc">{/* nút QR là ANH EM của thẻ bấm được (đặt đè góc), không lồng nút trong phần tử role=button */}
-        <div className="ud-the-nho" {...bam(moTaiKhoan)}>
+        <div className={`ud-the-nho${chuaHv ? ' chua-hv' : ''}`} {...bam(chuaHv ? () => moHang() : moTaiKhoan)}>
           {hang ? <TheHoiVienChung hang={{ id: hang.id, ten: hang.ten, phan_tram: pt }} />
             : <div className="points-card pc-mini ud-the-chua"><img className="tqd-logo" src={ndAnh('home.logo')} alt="" {...ndDau('home.logo')} /><Chu k="home.the.nhan" as="b" className="brand" /><Chu k="home.the.phu" as="small" /></div>}
+          {chuaHv && <div className="ud-the-mo"><Chu k="ud.the.chuaHv" as="b" /><Chu k="ud.the.chuaHv.p" as="small" /></div>}
         </div>
         <div className="ud-qr"><NutQR moQR={moQR} /></div>
       </div>
@@ -378,7 +381,7 @@ export default function UuDai({ dangNhap, menu, chonMon, moTaiKhoan, moHang, moN
       <div className="topbar"><div><Chu k={dangNhap ? 'ud.tieuDeToi' : 'ud.tieuDe'} as="h1" /></div>{!daiTrongDai && <NutQR moQR={moQR} />}</div>
       <div className="ud-tren">
         {dangNhap
-          ? <DaiHang moTaiKhoan={moTaiKhoan} moQR={moQR} moKho={cuonToi(VE_VOUCHER)} moLichSu={cuonToi(VE_LICH_SU)} moVi={moVi} moNap={moNap} moDoiQua={moDoiQua} />
+          ? <DaiHang moTaiKhoan={moTaiKhoan} moHang={moHang} moQR={moQR} moKho={cuonToi(VE_VOUCHER)} moLichSu={cuonToi(VE_LICH_SU)} moVi={moVi} moNap={moNap} moDoiQua={moDoiQua} />
           : <div className="top-row mot"><TheMoi chu={{ tieuDe: nd('ud.moi.t'), phu: nd('ud.moi.p'), nut: nd('ud.moi.nut') }} khoa={{ tieuDe: 'ud.moi.t', phu: 'ud.moi.p', nut: 'ud.moi.nut', anh: 'ud.moi.anh' }} anh={ndAnh('ud.moi.anh')} moDangNhap={moDangNhap} /></div>}
         <BannerGioVang mo={moGioVang} />
       </div>

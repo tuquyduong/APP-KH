@@ -139,10 +139,13 @@ async function trinhDuyet(pw) {
   });
   await may('B6 Ưu đãi', {}, async (t) => {
     await vao(t, '/uudai');
-    k('B6 Ưu đãi: không còn ô mã cũ / nút "Nhận ưu đãi khách mới"; có hàng "Nhập mã hoá đơn"', (await t.locator('#ma-bill').count()) === 0 && !/Nhận ưu đãi khách mới/.test(await t.locator('#rewards').innerText()) && (await t.locator('#rewards .nmb-vao').count()) === 1);
-    await t.locator('#rewards .nmb-vao').click(); await t.waitForTimeout(400);
+    // KH-UD-CHUA-HV (chủ quán 18.12 19:25): hàng "Nhập mã hoá đơn" chuyển từ Ưu đãi sang ĐẦU mục Của tôi ở Tài khoản (Ưu đãi: hien.ud.nhapMa mặc định tắt)
+    k('B6 Ưu đãi: không còn ô mã cũ / nút "Nhận ưu đãi khách mới"; không còn hàng nhập mã (đã chuyển sang Tài khoản)', (await t.locator('#ma-bill').count()) === 0 && !/Nhận ưu đãi khách mới/.test(await t.locator('#rewards').innerText()) && (await t.locator('#rewards .nmb-vao').count()) === 0);
+    await vao(t, '/taikhoan');
+    k('B6 Tài khoản: hàng "Nhập mã hoá đơn" là hàng ĐẦU mục Của tôi', await t.evaluate(() => { const g = [...document.querySelectorAll('#account .acc-g')][0]; const s = g && g.nextElementSibling; return !!s && s.classList.contains('nmb-vao'); }));
+    await t.locator('#account .nmb-vao').click(); await t.waitForTimeout(400);
     k('B6 bấm → /nhapma', /\/nhapma$/.test(t.url()), t.url());
-    if (luuAnh) { await vao(t, '/uudai'); await t.locator('#rewards .nmb-vao').scrollIntoViewIfNeeded(); await t.screenshot({ path: path.join(luuAnh, 'uudai_hang_nhap_ma_390.png') }); }
+    if (luuAnh) { await vao(t, '/taikhoan'); await t.screenshot({ path: path.join(luuAnh, 'taikhoan_hang_nhap_ma_390.png') }); }
   });
   await trinh.close();
 }

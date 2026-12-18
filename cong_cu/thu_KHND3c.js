@@ -57,7 +57,8 @@ const KHONG_GAN = {
   'dn.ma.quay': 'lời của hàm loiMa (dangNhap.js); màn gắn ndDau theo loại', 'dn.ma.zalo': 'như trên', 'dn.ma.zaloChung': 'như trên',
   'hien.hoso.thongTinThem': 'mục bật / tắt thẻ Email + Giới tính (ndHien, KH-HOSO-1) — không phải chữ, không có phần tử riêng',
   'hien.tk.danhGia': 'mục bật / tắt thẻ mời đánh giá Google (ndHien ở TaiKhoan.jsx) — không phải chữ, không có phần tử riêng', // KH-GOOGLE-1
-  'hien.ud.the': 'mục bật / tắt khối thẻ hội viên (ndHien) — không phải chữ, không có phần tử riêng', // KH-THE-2 (ud.hang.goi / ud.hang.db bỏ cùng thẻ cũ)
+  'hien.ud.the': 'mục bật / tắt khối thẻ hội viên (ndHien) — không phải chữ, không có phần tử riêng',
+  'hien.ud.the.mo': 'mục bật / tắt thẻ MỜ khi khách chưa là hội viên (ndHien ở UuDai.jsx DaiHang, KH-UD-CHUA-HV) — không phải chữ, không có phần tử riêng', // KH-THE-2 (ud.hang.goi / ud.hang.db bỏ cùng thẻ cũ)
   'tk.vi': 'ghép vào dòng phụ "Điểm, ví và voucher" ở Tài khoản (data-nd="tk.khach" của cả dòng — KH-UUDAI-GON góp ý 11:21)', 'tk.diem': 'như tk.vi', 'tk.voucher': 'như tk.vi',
   'hien.ud.dai': 'mục bật / tắt dải thẻ hạng thu gọn ở đầu Ưu đãi (ndHien, KH-UUDAI-GON) — không phải chữ, không có phần tử riêng',
   'hien.ud.moi': 'mục bật / tắt lưới Ưu đãi mới (ndHien, KH-UUDAI-GON) — không phải chữ, không có phần tử riêng',

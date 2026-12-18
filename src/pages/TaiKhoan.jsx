@@ -18,6 +18,7 @@ import '../giaoDien/chinh_sach.css';
 import DongCaiApp from '../components/DongCaiApp.jsx';
 import { TheHangToi } from '../components/TheHangLon.jsx';
 import { DongThongBao } from '../components/ThongBaoDon.jsx';
+import { HangNhapMa } from './NhapMaBill.jsx';
 
 // Tài khoản theo demo (account): thẻ tên GỌN một hàng (avatar · tên · SĐT che · Sửa ›) rồi thẻ hạng LỚN + nhắc gia hạn (KH-UUDAI-GON, chủ quán 12.12 08:41 + góp ý 11:21), nhóm "Của tôi" / "Cài đặt", đăng xuất.
 // Bỏ: Ví & Thẻ quà tặng (nạp / tặng thẻ → KH-MUA-1), Gia đình (sau khai trương), Thông báo & âm thanh, Quản trị (không thuộc app khách).
@@ -46,7 +47,7 @@ function PhienBanApp() {
   return <div className="care-disclaimer" {...ndDau('ip.phienBan')}>{nd('ip.phienBan', { phienBan: tt.phien_ban_app, goi: String(tt.ma_goi_web).slice(0, 7) })}</div>;
 }
 
-export default function TaiKhoan({ moHang, luu, klLuu, moDon, moQR, moHoSo, moHoTro, moTracNghiem, moUuDai, moVi, moMatKhau, moMoiBan, moVe, moTrang, moXoaTK, moQuaDaDoi, dangXuat }) {
+export default function TaiKhoan({ moHang, moNhapMa, luu, klLuu, moDon, moQR, moHoSo, moHoTro, moTracNghiem, moUuDai, moVi, moMatKhau, moMoiBan, moVe, moTrang, moXoaTK, moQuaDaDoi, dangXuat }) {
   const tai = dungCua(cuaToi);
   dungQuan(); // số / Zalo / email của quán từ /quan (KH-HD-43) về → dòng Hỗ trợ hiện ngay
   const diem = dungCua(cuaDiem);
@@ -76,6 +77,7 @@ export default function TaiKhoan({ moHang, luu, klLuu, moDon, moQR, moHoSo, moHo
             </div>
             <div className="tk-cot-phai">
             <Chu k="tk.nhomCuaToi" as="div" className="acc-g" />
+            {moNhapMa && ndHien('hien.tk.nhapMa') && <HangNhapMa mo={moNhapMa} />}{/* KH-UD-CHUA-HV (chủ quán 18.12 19:25): Nhập mã hoá đơn chuyển từ Ưu đãi về ĐẦU mục Của tôi — khách vừa đăng nhập thấy ngay */}
             <div className="menu-item acc-it" {...bam(moUuDai)}>{/* lối tới ví / điểm / voucher (khu trên cùng của Ưu đãi — góp ý 11:21) */}
               <div className="ic"><Med ten="card" s={44} /></div>
               <div className="t"><Chu k="tk.uuDai" />{soTk.length ? <small {...ndDau('tk.khach')}>{soTk.join(' · ')}</small> : <Chu k="tk.uuDai.phu" as="small" />}</div>

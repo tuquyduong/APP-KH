@@ -93,6 +93,10 @@ export const TAI_KHOAN = [
   kU('ud.gv.so', 'Giờ vàng: khung giờ, % giảm, đồng hồ đếm ngược', 'pos', 'POS › Giờ vàng'),
   // KH-UUDAI-GON (chủ quán 12.12 kiểu Highlands; góp ý 11:21 / 11:41 / 12:16): đầu Ưu đãi một dòng thẻ hội viên + 3 thanh; lưới "Ưu đãi mới" (tab món đang giảm · Giờ vàng)
   { khoa: 'hien.ud.dai', man: 'Ưu đãi', ten: 'Hiện khối: đầu Ưu đãi — thẻ hội viên + 3 thanh Điểm · Voucher · Số dư ví', loai: 'battat', macDinh: true },
+  // KH-UD-CHUA-HV (chủ quán 18.12): khách chưa là hội viên (chưa hạng / hết hạn) → thẻ đầu Ưu đãi mờ + chữ, chạm → Hạng thành viên
+  { khoa: 'hien.ud.the.mo', man: 'Ưu đãi', ten: 'Đầu Ưu đãi: làm MỜ thẻ khi khách chưa là hội viên (kèm chữ dưới; chạm thẻ → Hạng thành viên). Tắt → thẻ thường, chạm → Tài khoản', loai: 'battat', macDinh: true },
+  cU('ud.the.chuaHv', 'Đầu Ưu đãi, thẻ mờ (khách chưa là hội viên): dòng chữ to', 'Chưa là hội viên'),
+  cU('ud.the.chuaHv.p', 'Đầu Ưu đãi, thẻ mờ (khách chưa là hội viên): dòng nhỏ mời mua thẻ', 'Xem & mua thẻ ›', { toiDa: 22 }),
   cU('ud.dai.kho', 'Ưu đãi: khu trên cùng, nhãn ô voucher (chạm → cuộn tới danh sách voucher)', 'Voucher trong ví'),
   { khoa: 'hien.ud.moi', man: 'Ưu đãi', ten: 'Hiện khối: lưới Ưu đãi mới (tab Ưu đãi nhiều nhất · Giờ vàng)', loai: 'battat', macDinh: true },
   cU('ud.moi.tieuDe', 'Ưu đãi: tên đọc màn hình của hàng tab món ưu đãi (không hiện chữ — góp ý 12:39 bỏ tiêu đề)', 'Ưu đãi mới'),

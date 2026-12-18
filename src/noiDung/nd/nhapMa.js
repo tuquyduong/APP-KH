@@ -38,5 +38,7 @@ export const NHAP_MA = [
   chu('nmb.anhBill.p', 'Khối ảnh hoá đơn: dòng nhỏ', 'Mã 8 số in trong ô khung đỏ, cuối hoá đơn.'),
   { khoa: 'nmb.anhBill', man: M, ten: 'Khối ảnh hoá đơn: ảnh bill mẫu chỉ chỗ in mã (ảnh dọc)', loai: 'anh', macDinh: '/anh/bill-mau.webp', tiLe: 'tự do' },
   hien('hien.nmb.anhBill', 'Hiện khối ảnh hoá đơn "Mã nằm ở đâu?" dưới nút Nhận điểm'),
-  hien('hien.ud.nhapMa', 'Ưu đãi: khối "Nhập mã trên hoá đơn" (hàng mở màn Nhập mã hoá đơn — KH-NHAP-MA-2)'),
+  hien('hien.tk.nhapMa', 'Tài khoản: hàng "Nhập mã hoá đơn" (đầu mục Của tôi, dưới thẻ hội viên — KH-UD-CHUA-HV)'),
+  // KH-UD-CHUA-HV (chủ quán 18.12 19:25): khối ở Ưu đãi chuyển sang Tài khoản → mặc định TẮT; bật lại ở /admin nếu muốn hiện cả hai chỗ
+  { khoa: 'hien.ud.nhapMa', man: M, ten: 'Ưu đãi: khối "Nhập mã trên hoá đơn" (mặc định tắt — đã chuyển sang Tài khoản; bật để hiện thêm ở Ưu đãi)', loai: 'battat', macDinh: false },
 ];
