@@ -27,6 +27,15 @@ cong_cu/thu_KHUI3d.js
 src/giaoDien/uu_dai_gon.css
 src/noiDung/nd/taiKhoan.js
 cong_cu/thu_KHUDCHUAHV.js
+## Bài cũ đổi theo luật mới
+<!-- KHÔNG miễn: mỗi bản sửa ĐỎ trên gốc 570e9c6, xanh trên nhánh. -->
+- cong_cu/thu_KHUUDAIGON.js — B2 chạm thẻ: chưa hội viên → moHang(), có hạng → moTaiKhoan.
+- cong_cu/thu_KHND3c.js — KHONG_GAN thêm công tắc hien.ud.the.mo (ndHien, không phần tử riêng).
+- cong_cu/thu_KHNHAPMA.js — A5 bốn chỗ mở /nhapma (thêm Tài khoản).
+## Bài thử cũ sửa
+<!-- Sửa CHỈ ở phần Chromium (cổng chạy KHONG_TRINH_DUYET=1 → bản gốc vẫn xanh trên mã nhánh); phần trình duyệt chạy thật ở máy làm việc, ghi trong trang_thai.md. -->
+- cong_cu/thu_KHNHAPMA2.js — B6 Chromium: Ưu đãi không còn hàng nhập mã; Tài khoản có hàng đầu mục Của tôi → /nhapma.
+- cong_cu/thu_KHUI3d.js — B2 Chromium (đã đăng nhập): Ưu đãi không còn hàng nhập mã.
 ## Nghiệm thu
 - A1 chưa hạng / hết hạn: thẻ có lớp mờ + 2 dòng chữ có data-nd; chạm → /uudai/hang; QR mở mã thành viên.
 - A2 có hạng: thẻ hạng, không mờ, chạm → Tài khoản. /toi lỗi: không mờ.
