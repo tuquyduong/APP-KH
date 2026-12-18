@@ -123,7 +123,7 @@ const HANG = [
 const GOI_NAP = [{ ma: 1, ten: 'Nạp 100.000đ', tra: 100000, vao: 105000, anh: null }, { ma: 2, ten: 'Nạp 200.000đ', tra: 200000, vao: 215000, anh: null }];
 const MENH_GIA = [{ ma: 1, ten: 'Thẻ quà 100.000đ', khach_tra: 100000, vao_tk: 100000 }, { ma: 2, ten: 'Thẻ quà 200.000đ (khuyến mãi)', khach_tra: 200000, vao_tk: 220000 }];
 const CAU_DONG_Y = 'Để tiếp tục, bạn cần đọc và đồng ý Chính sách của quán'; // v50: MỘT câu ở mọi cửa
-const CUA_DONG_Y = ['POST /don', 'POST /nhan-diem', 'POST /nhan-ma-bill', 'POST /qua/:id/doi', 'POST /gift-card/nhap']; // KH-DONG-Y-2: 5 cửa trả CHUA_DONG_Y
+const CUA_DONG_Y = ['POST /don', 'POST /nhan-diem', 'POST /nhan-ma-bill', 'POST /nhap-ma-bill', 'POST /qua/:id/doi', 'POST /gift-card/nhap']; // KH-DONG-Y-2: cửa trả CHUA_DONG_Y (+ /nhap-ma-bill v61)
 const VC = (code, mo_ta, kieu = 'tien', them = {}) => ({ code, mo_ta, nguon: 'khach_moi', kieu, min_order: 0, giam_ship: 0, ap_dung: 'tat_ca', chinh_chu: 1, status: 'available', discount_type: kieu === 'tien' ? 'fixed' : 'percent', discount_value: 20000, expires_at: '2026-12-31T23:59:59', ...them });
 
 // v53 (THONG-BAO-KM-2): mã săn sale mẫu — đủ ba dạng: có hạn + có lượt · không hạn + có lượt · có hạn + không giới hạn lượt.

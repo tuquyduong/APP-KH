@@ -17,7 +17,7 @@ export const NHOM_THEO_TRANG = {
   giohang: ['Giỏ hàng', 'Thanh toán', 'Ưu đãi', 'Quà chào mừng ở đơn'],
   thanhtoan: ['Thanh toán', 'Giỏ hàng', 'Bảng PIN', 'Quà chào mừng ở đơn'],
   theodoi: ['Theo dõi đơn', 'Theo dõi đơn chỉ thẻ', 'Đã nạp (Theo dõi đơn chỉ nạp)', 'Đã mua thẻ quà (Theo dõi đơn chỉ thẻ quà)', 'Chào mừng hội viên', 'Bảng PIN', 'Quà chào mừng ở đơn', 'Thông báo đơn hàng'],
-  uudai: ['Ưu đãi', 'Ví của tôi', 'Trang chủ', 'Menu', 'Hạng thành viên', ...THE, 'Bảng Quà chào mừng', 'Trang món'], // KH-UUDAI-GON (+ Hạng thành viên cho BangLoaiThe tier.cmp.*): lưới thẻ món (MonO, tên món menu.mon) ở tab Ưu đãi · 'Trang món': lớp phủ video MonO (KH-DON-4)
+  uudai: ['Ưu đãi', 'Ví của tôi', 'Trang chủ', 'Menu', 'Hạng thành viên', ...THE, 'Bảng Quà chào mừng', 'Trang món', 'Nhập mã hoá đơn'], // KH-UUDAI-GON (+ Hạng thành viên cho BangLoaiThe tier.cmp.*): lưới thẻ món (MonO, tên món menu.mon) ở tab Ưu đãi · 'Trang món': lớp phủ video MonO (KH-DON-4)
   hang: ['Hạng thành viên', ...THE],
   thanhtoanthe: ['Thanh toán thẻ', 'Thanh toán', 'Bảng PIN'],
   vi: ['Ví của tôi', 'Nhập mã hoá đơn', 'Bảng chọn gói nạp', 'Bảng PIN sau nạp', 'Bảng Quà chào mừng', 'Nhập mã thẻ quà'],

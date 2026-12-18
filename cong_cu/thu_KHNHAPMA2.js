@@ -34,8 +34,10 @@ async function tinh() {
   k('A2 đủ phần: điểm 50, hệ số 2, tiền thừa 700, số dư 15.700, tổng điểm 1.250, chưa nhận trước', a.diem === 50 && a.heSo === 2 && a.tienThua === 700 && a.soDu === 15700 && a.tong === 1250 && a.daNhan === false && a.lyDo === null, J(a));
   const b = d({ diem: 0, he_so: 1, ly_do_diem: { code: 'MA_DA_NHAN_DIEM', error: 'Mã này đã được dùng để nhận điểm rồi.' }, tien_thua: 300, so_du_vi: 300, tong_diem: 10, da_nhan_truoc: true });
   k('A2 điểm 0 + ly_do_diem → diem null, lyDo = câu POS; hệ số 1 → null (không hiện "×1"); tiền thừa vẫn có; da_nhan_truoc → daNhan', b.diem === null && b.lyDo === 'Mã này đã được dùng để nhận điểm rồi.' && b.heSo === null && b.tienThua === 300 && b.daNhan === true, J(b));
-  const c = d({ diem: '5', he_so: 2.5, tien_thua: null, so_du_vi: -1, tong_diem: '9', ly_do_diem: { code: 'X' } });
-  k('A2 sai kiểu → null / 0 (không hiện số bịa): diem chuỗi, hệ số lẻ, tiền thừa null, số dư âm, ly_do_diem thiếu error', c.diem === null && c.heSo === null && c.tienThua === 0 && c.soDu === null && c.tong === null && c.lyDo === null, J(c));
+  const c = d({ diem: '5', he_so: '2', tien_thua: null, so_du_vi: -1, tong_diem: '9', ly_do_diem: { code: 'X' } });
+  k('A2 sai kiểu → null / 0 (không hiện số bịa): diem chuỗi, hệ số chuỗi, tiền thừa null, số dư âm, ly_do_diem thiếu error', c.diem === null && c.heSo === null && c.tienThua === 0 && c.soDu === null && c.tong === null && c.lyDo === null, J(c));
+  k('A2 tiền thừa chuỗi "700" / âm / lẻ / 0 → 0 (không hiện "tiền thừa vào ví")', ['700', -700, 700.5, 0, true].every((x) => d({ tien_thua: x }).tienThua === 0));
+  k('A2 hệ số lẻ POS cho phép (1,5) vẫn hiện; ≤ 1 / NaN → null', d({ he_so: 1.5 }).heSo === 1.5 && [1, 0.5, NaN, Infinity, null].every((x) => d({ he_so: x }).heSo === null));
   k('A2 thân rỗng / null không vỡ', MB && J(d(null)) === J(d({})) && d(undefined).daNhan === false);
 
   const nm = docTho('src/pages/NhapMaBill.jsx');
@@ -43,6 +45,9 @@ async function tinh() {
   k('A3 thẻ kết quả: "Mã này bạn đã nhận rồi" khi daNhan; "+x tiền thừa vào ví" + "Số dư ví" chỉ khi có tiền thừa; câu ly_do_diem POS gắn nm.loi', /k=\{kq\.daNhan \? 'nmb\.ok\.daNhan' : 'nmb\.ok\.tieuDe'\}/.test(nm)
     && /\{kq\.tienThua > 0 && <div className="nmb-ok-so" \{\.\.\.ndDau\('nmb\.ok\.tienThua'\)\}/.test(nm) && /\{kq\.tienThua > 0 && kq\.soDu !== null && /.test(nm) && /kq\.lyDo \? <div className="nmb-ok-p" \{\.\.\.ndDau\('nm\.loi'\)\}>\{kq\.lyDo\}/.test(nm));
 
+  k('A3 ly_do_diem POS hiện dưới số điểm CẢ khi điểm > 0 (×1 thay ×k — hợp đồng v61); hệ số hiện "×1,5"', /\{kq\.diem && kq\.lyDo && <div className="nmb-ok-p" \{\.\.\.ndDau\('nm\.loi'\)\}>\{kq\.lyDo\}/.test(nm) && /String\(kq\.heSo\)\.replace\('\.', ','\)/.test(nm));
+  k('A3 429: đếm ngược thu_lai_sau_giay (đồng hồ máy chỉ đếm giây) + KHOÁ nút tới hết; thiếu trường → lời POS (không "60" bịa)', /datChoDen\(Date\.now\(\) \+ e\.duLieu\.thu_lai_sau_giay \* 1000\)/.test(nm)
+    && /disabled=\{!maGui \|\| dang \|\| conGiay > 0\}/.test(nm) && /if \(!maGui \|\| dang \|\| conGiay > 0\) return;/.test(nm) && !/\|\| 60/.test(nm));
   const uu = docTho('src/pages/UuDai.jsx'), app = docTho('src/App.jsx'), lg = await nap('src/luongDangNhap.js');
   k('A4 bỏ nút "Nhận ưu đãi khách mới" (POS v61 tắt): NhanMa.jsx gỡ, Ưu đãi không còn ô mã cũ — hàng HangNhapMa mở /nhapma', !fs.existsSync(path.join(GOC, 'src/components/NhanMa.jsx')) && !/NhanMa\b(?!Bill)/.test(uu.replace(/HangNhapMa|UuDaiNhapMa/g, '')) && /<HangNhapMa mo=\{moNhapMa\} \/>/.test(uu));
   k('A4 link QR bill cũ ?ma= → /nhapma (không còn /uudai); đăng nhập xong còn mã → /nhapma; /tai trong App → /nhapma', /: '\/nhapma' \+ boMaKhoiDiaChi/.test(app) && !/'\/uudai' \+ boMaKhoiDiaChi/.test(app)
@@ -52,7 +57,8 @@ async function tinh() {
 
   const ND = await nap('src/noiDung/nd.js'), DM = await nap('src/noiDung/nd/index.js'), VT = await nap('src/viTien.js'), LQ = await nap('src/noiDung/nd/loiQuay.js');
   const ds = DM ? (DM.DANH_MUC || []) : [];
-  const can = ['nmb.ok.heSo', 'nmb.ok.tienThua', 'nmb.ok.soDu', 'nmb.ok.daNhan', 'nmb.loiNhieuLan', 'vt.loai.tien_thua'];
+  const can = ['nmb.ok.heSo', 'nmb.ok.tienThua', 'nmb.ok.soDu', 'nmb.ok.daNhan', 'nmb.loiNhieuLan', 'vt.loai.tien_thua', 'hien.ud.nhapMa'];
+  k('A6 Ưu đãi: khối nhập mã ẩn / hiện được ở /admin (hien.ud.nhapMa); manNhom uudai gắn nhóm "Nhập mã hoá đơn" (Chữ của màn này)', /function UuDaiNhapMa\(\{ moNhapMa \}\) \{\n  if \(!ndHien\('hien\.ud\.nhapMa'\)\) return null;/.test(docTho('src/pages/UuDai.jsx')) && /uudai: \[[^\n]*'Nhập mã hoá đơn'\]/.test(docTho('src/noiDung/manNhom.js')));
   const thieu = can.filter((x) => !ds.some((m) => m.khoa === x));
   k('A6 khoá mới có trong danh mục (sửa được ở /admin), danh mục hợp lệ (kiemDanhMuc)', thieu.length === 0 && !!ND && ND.kiemDanhMuc(ds).length === 0, thieu.join(','));
   k('A6 lịch sử ví: loai tien_thua → vt.loai.tien_thua', !!VT && VT.nhanLoaiVi('tien_thua') === 'vt.loai.tien_thua');
@@ -112,7 +118,16 @@ async function trinhDuyet(pw) {
   });
   await may('B3 429', { tra: [429, { success: false, error: 'Thử quá nhiều lần', code: 'QUA_NHIEU_LAN', thu_lai_sau_giay: 120 }] }, async (t) => {
     await vao(t, '/nhapma'); await o(t).fill('48217730'); await nut(t).click(); await t.locator('#nmb-loi').waitFor();
-    k('B3 429 → "thử lại sau 120 giây", mã giữ', /thử lại sau 120 giây/.test(await t.locator('#nmb-loi').innerText()) && (await o(t).inputValue()) === '4821 7730');
+    k('B3 429 → "thử lại sau 120 giây" (đếm ngược), mã giữ, nút KHOÁ', /thử lại sau 1[12]\d giây/.test(await t.locator('#nmb-loi').innerText()) && (await o(t).inputValue()) === '4821 7730' && await nut(t).isDisabled());
+  });
+  await may('B3b 429 thiếu thu_lai_sau_giay', { tra: [429, { success: false, error: 'Bạn thử nhiều lần quá', code: 'QUA_NHIEU_LAN' }] }, async (t) => {
+    await vao(t, '/nhapma'); await o(t).fill('48217730'); await nut(t).click(); await t.locator('#nmb-loi').waitFor();
+    k('B3b 429 không kèm số giây → KHÔNG hiện "60 giây" bịa; nút không khoá', !/giây/.test(await t.locator('#nmb-loi').innerText()) && await nut(t).isEnabled());
+  });
+  await may('B2b điểm ×1 kèm lý do', { tra: [200, { ...OK, diem: 25, he_so: 1, ly_do_diem: { code: 'SDT_DA_NHAN', error: 'Bạn đã nhận điểm nhân từ một mã bill trước — đơn này cộng điểm thường (×1).' }, tien_thua: 0 }] }, async (t) => {
+    await vao(t, '/nhapma'); await o(t).fill('48217730'); await nut(t).click(); await t.locator('#nhapma .nmb-ok').waitFor();
+    const x = await t.locator('#nhapma .nmb-ok').innerText();
+    k('B2b +25 điểm + câu POS "…cộng điểm thường (×1)." dưới số điểm; tiền thừa 0 → KHÔNG dòng tiền thừa / số dư', /\+25 điểm/.test(x) && /cộng điểm thường \(×1\)/.test(x) && !/tiền thừa|Số dư ví/.test(x), x);
   });
   await may('B4 MA_SAI_DANG', { tra: [400, { success: false, error: 'Mã gồm 8 chữ số in trên bill', code: 'MA_SAI_DANG' }] }, async (t) => {
     await vao(t, '/nhapma'); await o(t).fill('1234'); await nut(t).click(); await t.locator('#nmb-loi').waitFor();

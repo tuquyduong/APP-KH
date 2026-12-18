@@ -719,8 +719,8 @@ async function trinhDuyet(pw) {
     await di('LN', 'localNotificationActionPerformed', { notification: { extra: { duong_dan: '/kehoach/uongthuoc' } } });
     k('A5 chạm nhắc thuốc /kehoach/uongthuoc → tiện ích Uống thuốc', (await duong()) === '/kehoach/uongthuoc', await duong());
     await di('App', 'appUrlOpen', { url: 'https://tuquyduong.com/uudai?ma=ab12cd' });
-    const maDien = await t.evaluate(() => { const i = document.querySelector('#ma-bill'); return i ? i.value : null; });
-    k('A5 Universal Link kèm ?ma= → vào Ưu đãi, mã bị xoá khỏi thanh địa chỉ (§7) và được giữ để nhận điểm (ô nhận điểm điền sẵn AB12CD)', (await duong()) === '/uudai' && maDien === 'AB12CD', `${await duong()} ${maDien}`);
+    await t.waitForTimeout(300); const maDien = await t.evaluate(() => { const i = document.querySelector('#nmb-o'); return i ? i.value : null; });
+    k('A5 (luật KH-NHAP-MA-2) Universal Link kèm ?ma= → vào Nhập mã hoá đơn, mã bị xoá khỏi thanh địa chỉ (§7) và được giữ để nhận (ô điền sẵn "AB12 CD")', (await duong()) === '/nhapma' && maDien === 'AB12 CD', `${await duong()} ${maDien}`);
     await di('App', 'appUrlOpen', { url: 'https://tuquyduong.com/uudai/hang?h=2&lạ=1' });
     k('A5 appUrlOpen giữ tham số truy vấn hợp lệ của trang (/uudai/hang?h=2), bỏ tham số lạ', (await duong()) === '/uudai/hang?h=2', await duong());
     await di('LN', 'localNotificationActionPerformed', { notification: { extra: { duong_dan: '/.//evil.example' } } });

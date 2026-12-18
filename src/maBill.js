@@ -36,5 +36,5 @@ export const soNguyen = (v, toiThieu = 0) => (Number.isInteger(v) && v >= toiThi
 export function docKetQua(r) {
   const d = r && typeof r === 'object' ? r : {};
   const lyDo = d.ly_do_diem && typeof d.ly_do_diem.error === 'string' ? d.ly_do_diem.error.trim() : '';
-  return { diem: soNguyen(d.diem, 1), heSo: soNguyen(d.he_so, 2), lyDo: lyDo || null, tienThua: soNguyen(d.tien_thua, 1) || 0, soDu: soNguyen(d.so_du_vi), tong: soNguyen(d.tong_diem), daNhan: d.da_nhan_truoc === true };
+  return { diem: soNguyen(d.diem, 1), heSo: Number.isFinite(d.he_so) && d.he_so > 1 ? d.he_so : null, lyDo: lyDo || null, tienThua: soNguyen(d.tien_thua, 1) || 0, soDu: soNguyen(d.so_du_vi), tong: soNguyen(d.tong_diem), daNhan: d.da_nhan_truoc === true };
 }

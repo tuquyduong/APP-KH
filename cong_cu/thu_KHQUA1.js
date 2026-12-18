@@ -533,7 +533,7 @@ async function trinhDuyet(pw) {
 
   them('hồi quy: mã hoá đơn ?ma= trên đường khác vẫn về Ưu đãi', {}, async (t) => {
     await mo(t, '/menu?ma=BILL123');
-    k('1.13 /menu?ma=BILL123 → /uudai (mã hoá đơn như cũ)', await doiUrl(t, /^\/uudai$/), duongDan(t));
+    k('1.13 (luật KH-NHAP-MA-2) /menu?ma=BILL123 → /nhapma (mã hoá đơn nhận ở màn Nhập mã)', await doiUrl(t, /^\/nhapma$/), duongDan(t));
   });
 
   const chay = async (ds, n) => { for (let i = 0; i < ds.length; i += n) await Promise.all(ds.slice(i, i + n).map((f) => f())); };

@@ -330,6 +330,7 @@ function DaiHang({ moTaiKhoan, moQR, moKho, moLichSu, moVi, moNap, moDoiQua }) {
 // Điểm / Ví ở khu trên cùng (DaiHang). KH-NHAP-MA-2 (v61): ô nhập mã cũ (+ nút "Nhận ưu đãi khách mới" — POS tắt) thay bằng hàng mở màn Nhập mã hoá đơn
 // (một chỗ nhận điểm × hệ số + tiền thừa — POST /nhap-ma-bill), cùng khuôn hàng ở Ví / Trang chủ.
 function UuDaiNhapMa({ moNhapMa }) {
+  if (!ndHien('hien.ud.nhapMa')) return null;
   return (
     <div className="ud-nhap-ma">
       <div className="sec-head"><Chu k="ud.nhapMa" as="h2" /></div>

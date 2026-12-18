@@ -75,7 +75,7 @@ const VOUCHER = { success: true, data: [{ id: 7, reward_name: 'Giảm 20.000đ',
 
   await thu('B3', async () => {
     const lg = await nap('src/luongDangNhap.js');
-    k('B3 vãng lai ở /uudai MÀ còn mã hoá đơn (link QR) → phải đăng nhập, mã không mất', lg.canDangNhap('uudai', false, 'AB12') === true);
+    k('B3 (luật KH-NHAP-MA-2) vãng lai ở /uudai còn mã hoá đơn → KHÔNG bị đẩy đăng nhập (Ưu đãi mở cho vãng lai, §10; mã nhận ở /nhapma — trang cần đăng nhập)', lg.canDangNhap('uudai', false, 'AB12') === false && lg.canDangNhap('nhapma', false, 'AB12') === true && lg.canDangNhap('nhapma', false, '') === true);
     k('B3 còn mã hoá đơn: trang khác (Menu, Trang chủ) không bị chặn', lg.canDangNhap('menu', false, 'AB12') === false && lg.canDangNhap('trangchu', false, 'AB12') === false);
     k('B3 (luật KH-NHAP-MA-2) đăng nhập xong → /nhapma để nhận mã', lg.dichSauDangNhap('/uudai', 'AB12') === '/nhapma' && lg.dichSauDangNhap('/taikhoan', 'AB12') === '/nhapma');
     const app = doc('src/App.jsx');

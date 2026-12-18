@@ -242,7 +242,7 @@ const CAU_POS = 'Để tiếp tục, bạn cần đọc và đồng ý Chính s�
   const dongCtp = ctp.CAN_TU_POS ? ctp.CAN_TU_POS.find((d) => d.ma === 'dong_y_bat_buoc') : null;
   k('N12 canTuPos: dòng dong_y_bat_buoc (DONG-Y-2, co: true)', !!dongCtp && dongCtp.co === true && dongCtp.viec_pos === 'DONG-Y-2', ctp.loiNap || J(dongCtp));
   const pg = docTho('viec/KH-THU-TONG-1/pos_gia.js');
-  k('N7 POS giả: banBatBuoc → 5 cửa trả 403 CHUA_DONG_Y', /const CUA_DONG_Y = \['POST \/don', 'POST \/nhan-diem', 'POST \/nhan-ma-bill', 'POST \/qua\/:id\/doi', 'POST \/gift-card\/nhap'\]/.test(pg) && /code: 'CHUA_DONG_Y'/.test(pg));
+  k('N7 (luật KH-NHAP-MA-2) POS giả: banBatBuoc → 6 cửa trả 403 CHUA_DONG_Y (+ /nhap-ma-bill)', /const CUA_DONG_Y = \['POST \/don', 'POST \/nhan-diem', 'POST \/nhan-ma-bill', 'POST \/nhap-ma-bill', 'POST \/qua\/:id\/doi', 'POST \/gift-card\/nhap'\]/.test(pg) && /code: 'CHUA_DONG_Y'/.test(pg));
 
   console.log('Phần 2 — App thật trong Chromium + POS giả');
   if (process.env.KHONG_TRINH_DUYET === '1') console.log('  BỎ QUA: KHONG_TRINH_DUYET=1 — các ca trong trình duyệt không chạy ở đây');
@@ -489,39 +489,39 @@ async function trinhDuyet(pw) {
     k('B14 cửa sổ 1 hiện luồng chặn có sẵn ("Bạn vừa đặt đơn … ở cửa sổ khác"), không hiện lại câu "cần đọc và đồng ý"', /Bạn vừa đặt đơn .* ở cửa sổ khác/.test(chuT) && !chuT.includes(CAU_POS) && (await t.locator('.dy-man').count()) === 0, chuT.slice(0, 300));
   });
 
-  // ── 3. /nhan-diem: đồng ý → +25 điểm MỘT lần; 4. /nhan-ma-bill ──
-  await may('B3 /nhan-diem + /nhan-ma-bill', async ({ t, pos, kh }) => {
-    await t.goto(URL0 + '/uudai'); await boBangQua(t); await t.locator('#ma-bill').waitFor();
+  // ── 3. /nhap-ma-bill (luật KH-NHAP-MA-2, v61): đồng ý → +25 điểm MỘT lần; 4. nút "Nhận ưu đãi khách mới" đã gỡ ──
+  const moNhapMa = async (t) => { await t.goto(URL0 + '/nhapma'); await boBangQua(t); await t.locator('#nmb-o').waitFor(); };
+  const guiMa = async (t, ma) => { await t.fill('#nmb-o', ma); await t.locator('#nhapma .nmb-nut').click(); };
+  await may('B3 /nhap-ma-bill + nút ưu đãi khách mới gỡ', async ({ t, pos, kh }) => {
+    await moNhapMa(t);
     batChan(pos, kh);
-    await t.fill('#ma-bill', 'BILL123'); await t.getByText('Nhận điểm', { exact: true }).click();
+    await guiMa(t, 'BILL123');
     k('B3 Nhận điểm → màn đồng ý + câu POS', await coCauPos(t));
     await dongY(t);
-    k('B3 đồng ý → tự nhận điểm: điểm 120 → 145 (cộng MỘT lần), 2 lượt POST /nhan-diem', await doi(t, async () => kh.diem === 145 && /25/.test(await chu(t, '.screen.active'))) && dem(pos, '/nhan-diem') === 2, J({ diem: kh.diem, n: dem(pos, '/nhan-diem') }));
-    batChan(pos, kh);
-    await t.fill('#ma-bill', 'BILL123'); await t.getByText('Nhận ưu đãi khách mới', { exact: true }).click();
-    await coCauPos(t); await dongY(t);
-    k('B4 Nhận ưu đãi khách mới → đồng ý → gửi lại MỘT lần (2 lượt), hiện kết quả POS của lần 2', await doi(t, async () => dem(pos, '/nhan-ma-bill') === 2 && /KHACH_DA_CO_TAI_KHOAN/.test(await chu(t, '.screen.active'))) && (await t.locator(manDY).count()) === 0);
+    k('B3 đồng ý → tự nhận điểm: điểm 120 → 145 (cộng MỘT lần), 2 lượt POST /nhap-ma-bill', await doi(t, async () => kh.diem === 145 && /25/.test(await chu(t, '.screen.active'))) && dem(pos, '/nhap-ma-bill') === 2, J({ diem: kh.diem, n: dem(pos, '/nhap-ma-bill') }));
+    await t.goto(URL0 + '/uudai'); await boBangQua(t); await t.waitForTimeout(500);
+    k('B4 (luật KH-NHAP-MA-2) Ưu đãi không còn nút "Nhận ưu đãi khách mới" (POS v61 tắt) — không gọi /nhan-ma-bill', !(await chu(t, '.screen.active')).includes('Nhận ưu đãi khách mới') && dem(pos, '/nhan-ma-bill') === 0);
   });
 
-  // ── 5. /nhan-diem "Để sau" + lỗi khác + CHUA_DONG_Y lần hai ──
+  // ── 5. /nhap-ma-bill "Để sau" + lỗi khác + CHUA_DONG_Y lần hai ──
   await may('B5 để sau / lỗi khác / lần hai', async ({ t, pos, kh }) => {
-    await t.goto(URL0 + '/uudai'); await boBangQua(t); await t.locator('#ma-bill').waitFor();
-    await t.fill('#ma-bill', 'SAIMA'); await t.getByText('Nhận điểm', { exact: true }).click();
-    await doi(t, async () => /MA_KHONG_TON_TAI/.test(await chu(t, '.screen.active')));
-    k('B5 lỗi khác (404 MA_KHONG_TON_TAI) → không mở màn đồng ý, 1 lượt', (await t.locator('.dy-man').count()) === 0 && dem(pos, '/nhan-diem') === 1);
+    await moNhapMa(t);
+    await guiMa(t, 'SAIMA');
+    await doi(t, async () => (await t.locator('#nmb-loi').count()) === 1);
+    k('B5 lỗi khác (404 MA_KHONG_TON_TAI) → không mở màn đồng ý, 1 lượt', (await t.locator('.dy-man').count()) === 0 && dem(pos, '/nhap-ma-bill') === 1);
     batChan(pos, kh);
-    await t.fill('#ma-bill', 'BILL123'); await t.getByText('Nhận điểm', { exact: true }).click();
+    await guiMa(t, 'BILL123');
     await coCauPos(t); await deSau(t);
     await t.waitForTimeout(400);
-    k('B5 "Để sau" → màn đóng, câu POS hiện ở ô nhập mã, không gửi lại, điểm không đổi, VẪN đăng nhập (ở /uudai)',
-      (await t.locator(manDY).count()) === 0 && dem(pos, '/nhan-diem') === 2 && kh.diem === 120 && (await chu(t, '.screen.active')).includes(CAU_POS)
-      && (await url(t)) === '/uudai' && await t.evaluate(() => !!localStorage.getItem('kh_token')));
+    k('B5 "Để sau" → màn đóng, câu POS hiện dưới ô mã, không gửi lại, điểm không đổi, VẪN đăng nhập (ở /nhapma)',
+      (await t.locator(manDY).count()) === 0 && dem(pos, '/nhap-ma-bill') === 2 && kh.diem === 120 && (await chu(t, '.screen.active')).includes(CAU_POS)
+      && (await url(t)) === '/nhapma' && await t.evaluate(() => !!localStorage.getItem('kh_token')));
     batChan(pos, kh, PB + 1); // POS đòi bản cao hơn bản App → đồng ý xong POS vẫn trả CHUA_DONG_Y
-    await t.fill('#ma-bill', 'BILL123'); await t.getByText('Nhận điểm', { exact: true }).click();
+    await guiMa(t, 'BILL123');
     await coCauPos(t); await dongY(t);
     await t.waitForTimeout(800);
     k('B5 CHUA_DONG_Y lần hai → không mở lại màn đồng ý (không vòng lặp), câu lỗi hiện, đúng 2 lượt cho lần bấm này',
-      (await t.locator(manDY).count()) === 0 && dem(pos, '/nhan-diem') === 4 && dem(pos, '/toi/dong-y') === 1 && (await chu(t, '.screen.active')).includes(CAU_POS), J({ n: dem(pos, '/nhan-diem') }));
+      (await t.locator(manDY).count()) === 0 && dem(pos, '/nhap-ma-bill') === 4 && dem(pos, '/toi/dong-y') === 1 && (await chu(t, '.screen.active')).includes(CAU_POS), J({ n: dem(pos, '/nhap-ma-bill') }));
   });
 
   // ── 6. /qua/:id/doi (hộp xác nhận đang mở bên dưới) ──

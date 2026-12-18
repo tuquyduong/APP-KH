@@ -34,4 +34,5 @@ export const NHAP_MA = [
   chu('nmb.vao.phu', 'Lối vào (Ví, Trang chủ): dòng nhỏ dưới tên', 'Nhận điểm từ hoá đơn mua ở quầy'),
   hien('hien.home.nhapMa', 'Trang chủ: hàng "Nhập mã hoá đơn"'),
   hien('hien.vt.nhapMa', 'Ví: hàng "Nhập mã hoá đơn"'),
+  hien('hien.ud.nhapMa', 'Ưu đãi: khối "Nhập mã trên hoá đơn" (hàng mở màn Nhập mã hoá đơn — KH-NHAP-MA-2)'),
 ];

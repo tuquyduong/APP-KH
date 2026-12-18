@@ -48,7 +48,7 @@ const SDT_POS = '0909123456';
   } else for (let i = 0; i < 3; i++) k(`A${i + 2} (thiếu docKetQua)`, false);
   const nmSrc = docTho('src/pages/NhapMaBill.jsx');
   k('A5 nút Nhận điểm gửi nhapMaBill → docKetQua; nguồn không đọc r.message cho thành công', /datKq\(docKetQua\(await nhapMaBill\(maGui\)\)\)/.test(nmSrc) && !/r\.message|\.message\b(?! \|\|)/.test(nmSrc.replace(/e && e\.message/g, '')));
-  k('A6 khoá nm.loi chỉ gắn ở lời lỗi POS (catch) và câu ly_do_diem của POS', (nmSrc.match(/'nm\.loi'/g) || []).length === 2 && /else datLoi\(\{ chu: \(e && e\.message\) \|\| nd\('loi\.chung'\), khoa: 'nm\.loi' \}\)/.test(nmSrc));
+  k('A6 khoá nm.loi chỉ gắn ở lời lỗi POS (catch) và câu ly_do_diem của POS (khi điểm 0 và dưới số điểm)', (nmSrc.match(/'nm\.loi'/g) || []).length === 3 && /else datLoi\(\{ chu: \(e && e\.message\) \|\| nd\('loi\.chung'\), khoa: 'nm\.loi' \}\)/.test(nmSrc));
 
   console.log('Phần 1 — B. canTuPos ↔ hợp đồng');
   const C = await nap('src/kiemKhop/canTuPos.js');

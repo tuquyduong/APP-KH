@@ -6,7 +6,8 @@ import { tiepHopLe, trangCanDangNhap } from './duongDan.js';
 import { PHIEN_BAN_CHINH_SACH } from './chinhSach.js';
 
 /** Vào trang `trang` (mã trang trong bảng đường dẫn) có phải mở màn Đăng nhập trước không? Đã đăng nhập thì không bao giờ chặn. `maCho` = mã hoá đơn đang giữ. */
-export const canDangNhap = (trang, daDangNhap, maCho = '') => !daDangNhap && (trangCanDangNhap(trang) || (trang === 'uudai' && !!maCho));
+// KH-NHAP-MA-2: mã hoá đơn nhận ở /nhapma (trang cần đăng nhập) → Ưu đãi mở cho vãng lai cả khi còn mã (§10). `maCho` giữ tham số cho chỗ gọi cũ.
+export const canDangNhap = (trang, daDangNhap, maCho = '') => (void maCho, !daDangNhap && trangCanDangNhap(trang));
 
 /** Đăng nhập xong đi đâu (đường dẫn): còn mã hoá đơn (link QR bill cũ) → màn Nhập mã hoá đơn (KH-NHAP-MA-2, v61) để nhận; không thì trang `tiep` đã bấm; tiep lạ / thiếu → Trang chủ. */
 export const dichSauDangNhap = (tiep, maCho) => (maCho ? '/nhapma' : tiepHopLe(tiep) || '/trangchu');
