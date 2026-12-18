@@ -21,7 +21,7 @@ async function tinh() {
   console.log('A — nguồn đầu Ưu đãi (DaiHang)');
   const src = docTho('src/pages/UuDai.jsx');
   const dai = (/function DaiHang\([\s\S]*?\n\}\n/.exec(src) || [''])[0];
-  k('A1 điều kiện mờ: không hạng còn hạn + ĐÃ biết khách (/toi về) + công tắc hien.ud.the.mo', /const chuaHv = !hang && !!khach && ndHien\('hien\.ud\.the\.mo'\);/.test(dai), dai.slice(0, 200));
+  k('A1 điều kiện mờ: không hạng còn hạn + /toi THẬT (không bản tóm tắt trên máy tuMay) + quán có hạng bán được + công tắc hien.ud.the.mo', /const chuaHv = !hang && !!khach && !toi\.dl\.tuMay && Array\.isArray\(dsHang\) && hangBanDuoc\(dsHang\)\.length > 0 && ndHien\('hien\.ud\.the\.mo'\);/.test(dai), dai.slice(0, 200));
   k('A1 chạm thẻ: chưa hội viên → moHang() (Hạng thành viên); còn lại → moTaiKhoan', /bam\(chuaHv \? \(\) => moHang\(\) : moTaiKhoan\)/.test(dai) && /<DaiHang moTaiKhoan=\{moTaiKhoan\} moHang=\{moHang\}/.test(src));
   k('A1 hai dòng chữ qua <Chu k="ud.the.chuaHv"> / <Chu k="ud.the.chuaHv.p"> (có data-nd), chỉ khi chuaHv', /\{chuaHv && <div className="ud-the-mo"><Chu k="ud\.the\.chuaHv" as="b" \/><Chu k="ud\.the\.chuaHv\.p" as="small" \/><\/div>\}/.test(dai));
   k('A1 nút QR vẫn là anh em NGOÀI thẻ (không bị mờ, không lồng nút)', /<\/div>\s*<div className="ud-qr"><NutQR moQR=\{moQR\} \/><\/div>/.test(dai));
@@ -53,21 +53,26 @@ async function trinhDuyet(pw) {
   const trinh = await pw.chromium.launch({ args: ['--no-sandbox'] });
   const luuAnh = process.env.LUU_ANH_DIR;
   const VANG = { id: 2, ten: 'Vàng', phan_tram: 10, phan_tram_nhom_dac_biet: 5, het_han: '2027-06-30T23:59:59' };
-  async function may(ten, { rong = 390, hang = null, toiLoi = false } = {}, chay) {
+  async function may(ten, { rong = 390, hang = null, toiLoi = false, nd = null, khongBan = false } = {}, chay) {
     const pos = taoPos();
     pos.khach.get('0909123456').hang = hang;
+    if (khongBan) { const goc = pos.traLoiKh; pos.traLoiKh = (pt, d, ...r) => { const x = goc(pt, d, ...r); if (pt === 'GET' && d === '/hang' && x.st === 200) x.o.data = x.o.data.map((h) => ({ ...h, goi: [] })); return x; }; }
+    if (nd) { pos.nd.ban.push({ so_ban: 1, gia_tri: nd, ghi_chu: '', nguoi: 'linh', luc: '2026-12-18T19:30:00' }); pos.nd.dangChay = 1; } // bản /admin đang chạy (kho nội dung) + bản trên máy
     const tok = pos.capToken('0909123456');
     const ctx = await trinh.newContext({ viewport: { width: rong, height: 844 }, timezoneId: 'Asia/Ho_Chi_Minh', locale: 'vi-VN' });
-    await ctx.addInitScript(({ tok }) => {
+    await ctx.addInitScript(({ tok, nd }) => {
       if (sessionStorage.getItem('g')) return; sessionStorage.setItem('g', '1');
       localStorage.setItem('kh_ngay_man_dau', new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10));
       localStorage.setItem('kh_token', tok);
-    }, { tok });
+      if (nd) localStorage.setItem('kh_nd_ban', JSON.stringify({ so_ban: 1, gia_tri: nd }));
+    }, { tok, nd });
     await ganVao(ctx, pos);
+    const toiHong = { bat: false };
+    await ctx.route(`${URL0}/api/kh/toi`, (r) => (toiHong.bat ? r.fulfill({ status: 500, contentType: 'application/json', body: J({ error: 'Lỗi máy chủ', code: 'LOI_MAY_CHU' }) }) : r.fallback()));
     if (toiLoi) await ctx.route(`${URL0}/api/kh/toi`, (r) => r.fulfill({ status: 500, contentType: 'application/json', body: J({ error: 'Lỗi máy chủ', code: 'LOI_MAY_CHU' }) }));
     const t = await ctx.newPage(); t.setDefaultTimeout(8000);
     const loi = []; t.on('pageerror', (e) => loi.push(e.message.split('\n')[0]));
-    try { await chay(t); } catch (e) { k(`[${ten}] chạy hết luồng`, false, String(e && e.message).split('\n')[0]); }
+    try { await chay(t, toiHong); } catch (e) { k(`[${ten}] chạy hết luồng`, false, String(e && e.message).split('\n')[0]); }
     k(`[${ten}] không lỗi JS`, loi.length === 0, J(loi));
     await ctx.close();
   }
@@ -107,6 +112,28 @@ async function trinhDuyet(pw) {
   await may('C4 /toi lỗi', { toiLoi: true }, async (t) => {
     await vao(t, '/uudai');
     k('C4 /toi lỗi (chưa biết hạng): thẻ chung, KHÔNG mờ, không nói "Chưa là hội viên"', (await t.locator('#rewards .ud-the-chua').count()) === 1 && (await t.locator(`${THE}.chua-hv`).count()) === 0);
+  });
+  await may('C4b tóm tắt trên máy + /toi lỗi', {}, async (t, toiHong) => {
+    await vao(t, '/uudai');
+    await t.locator(`${THE}.chua-hv`).waitFor(); // lần đầu: /toi thật về → máy lưu bản tóm tắt (chưa hạng)
+    toiHong.bat = true;
+    await t.reload(); await t.waitForTimeout(1500);
+    k('C4b mở lại, /toi lỗi, chỉ có bản tóm tắt trên máy → KHÔNG mờ, không nói "Chưa là hội viên" (khách có thể vừa mua thẻ)', (await t.locator('#rewards .ud-the-chua').count()) === 1 && (await t.locator(`${THE}.chua-hv`).count()) === 0 && !/Chưa là hội viên/.test(await t.locator('#rewards').innerText()));
+  });
+  await may('C3b tắt công tắc', { nd: { 'hien.ud.the.mo': false } }, async (t) => {
+    await vao(t, '/uudai');
+    await t.locator('#rewards .ud-the-chua').waitFor();
+    k('C3b hien.ud.the.mo tắt → thẻ thường, không mờ', (await t.locator(`${THE}.chua-hv`).count()) === 0);
+    await t.locator(THE).click(); await t.waitForTimeout(500);
+    k('C3b tắt → chạm thẻ → Tài khoản (như cũ)', new URL(t.url()).pathname === '/taikhoan', t.url());
+  });
+  await may('C3c quán không bán hạng nào', { khongBan: true }, async (t) => {
+    await vao(t, '/uudai');
+    k('C3c không có hạng bán được → không mờ, không mời "mua thẻ"', (await t.locator(`${THE}.chua-hv`).count()) === 0);
+  });
+  await may('C6b bật lại nhập mã ở Ưu đãi', { nd: { 'hien.ud.nhapMa': true } }, async (t) => {
+    await vao(t, '/uudai');
+    k('C6b hien.ud.nhapMa bật ở /admin → Ưu đãi hiện lại khối nhập mã', (await t.locator('#rewards .nmb-vao').count()) === 1);
   });
   await may('C5 QR khi chưa hạng', {}, async (t) => {
     await vao(t, '/uudai');

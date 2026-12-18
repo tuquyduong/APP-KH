@@ -7,7 +7,7 @@ import { dungGia, dungHoiKhiToiGio } from '../heThong.js';
 import { dungKho } from '../kho.js';
 import { khoGioHoatDong } from '../gioHoatDong.js';
 import { uuDaiNhieuNhat } from '../monPos.js';
-import { hangCoGiam, trangThaiTheUuDai } from '../giaHang.js';
+import { hangBanDuoc, hangCoGiam, trangThaiTheUuDai } from '../giaHang.js';
 import { dinhDangGia, dinhDangNgay, dinhDangSo, moTaGiam } from '../dinhDang.js';
 import { nd, ndPhan, ndAnh, ndDau, ndHien, ndDs } from '../noiDung/nd.js';
 import Chu from '../components/Chu.jsx';
@@ -303,8 +303,9 @@ function DaiHang({ moTaiKhoan, moHang, moQR, moKho, moLichSu, moVi, moNap, moDoi
   const pt = hang && (coSo(hang.phan_tram) ? hang.phan_tram : (hangCoGiam(dsHang).find((x) => x.id === hang.id) || {}).phan_tram); // như thẻ lớn: /toi thiếu % → % của hạng trong /hang (số POS)
   const soVc = voucher.dl ? voucher.dl.ma_khach_moi.length + voucher.dl.data.length : null; // `/voucher` không `?all` chỉ trả mã còn dùng (như Tài khoản)
   const vi = khach ? dinhDangGia(khach.so_du_vi) : '';
-  // KH-UD-CHUA-HV (chủ quán 18.12): biết chắc khách chưa có hạng còn hạn (/toi đã về) → thẻ MỜ + "Chưa là hội viên", chạm → Hạng thành viên. /toi lỗi → thẻ chung, không mờ (không nói sai).
-  const chuaHv = !hang && !!khach && ndHien('hien.ud.the.mo');
+  // KH-UD-CHUA-HV (chủ quán 18.12): BIẾT CHẮC khách chưa có hạng còn hạn → thẻ MỜ + "Chưa là hội viên", chạm → Hạng thành viên (có hạng bán được để mua).
+  // "Biết chắc" = /toi THẬT đã về (không phải bản tóm tắt trên máy `tuMay` — khách vừa mua thẻ ở quầy / /toi lỗi thì bản cũ nói sai). Còn lại → thẻ chung, không mờ.
+  const chuaHv = !hang && !!khach && !toi.dl.tuMay && Array.isArray(dsHang) && hangBanDuoc(dsHang).length > 0 && ndHien('hien.ud.the.mo');
   return (
     <div className="ud-dai">
       <div className="ud-the-boc">{/* nút QR là ANH EM của thẻ bấm được (đặt đè góc), không lồng nút trong phần tử role=button */}

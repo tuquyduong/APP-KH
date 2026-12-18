@@ -1,7 +1,7 @@
 # KH-UD-CHUA-HV — bằng chứng đỏ (gốc 570e9c6) → xanh (nhánh)
 Gốc (KHONG_TRINH_DUYET=1, bài của nhánh chép sang gốc): KHUDCHUAHV 2 đạt · 8 hỏng · KHND3c 44 · 1 hỏng · KHUUDAIGON 36 · 1 hỏng · KHNHAPMA 9 · 1 hỏng.
 Nhánh: tất cả xanh; npm test (KHONG_TRINH_DUYET=1) 181 đạt · 0 hỏng.
-Chromium (máy làm việc): KHUDCHUAHV 38/0 · KHNHAPMA2 49/0 · KHUI3d 178/0 · KHUUDAIGON 161/0 · KHNHAPMA 40/0 · KHDIEMCHO 21/0 · KHDQLOI 54/0 · KHDON4 38/0 · KHNAPUUDAI 92/0.
+Chromium (máy làm việc): KHUDCHUAHV 47/0 (sau soát vòng 1; đột biến bỏ tuMay → 45/2) · KHNHAPMA2 49/0 · KHUI3d 178/0 · KHUUDAIGON 161/0 · KHNHAPMA 40/0 · KHDIEMCHO 21/0 · KHDQLOI 54/0 · KHDON4 38/0 · KHNAPUUDAI 92/0.
 SỐ CA cong_cu/thu_KHUDCHUAHV.js: 10
 SỐ CA cong_cu/thu_KHND3c.js: 45
 SỐ CA cong_cu/thu_KHUUDAIGON.js: 37
