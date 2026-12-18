@@ -18,10 +18,10 @@ const DONG_MOI = ['lam_tron', 'phai_tra', 'tien_le_vi', 'so_du_vi', 'tien_thua']
 (async () => {
   console.log('KH-HD59 — hợp đồng v59');
   const hd = docTho('thiet_ke/HOP_DONG_API_KH.md');
-  k('A1 thiet_ke/HOP_DONG_API_KH.md = bản chép v59 (viec/KH-HD59/hop_dong_v59.md) từng byte, PHIEN_BAN 59, có "Ghi chú v59"',
-    !!hd && hd === docTho('viec/KH-HD59/hop_dong_v59.md') && /^PHIEN_BAN: 59$/m.test(hd) && /### Ghi chú v59/.test(hd));
+  k('A1 bản chép v59 còn nguyên; thiet_ke/HOP_DONG_API_KH.md PHIEN_BAN ≥ 61 (bản mới nhất từ KH-NHAP-MA-2), có "Ghi chú v59"',
+    !!hd && /^PHIEN_BAN: 59$/m.test(docTho('viec/KH-HD59/hop_dong_v59.md')) && +((/^PHIEN_BAN: (\d+)$/m.exec(hd) || [])[1]) >= 61 && /### Ghi chú v59/.test(hd));
   let mayDoc = null; try { mayDoc = JSON.parse(/<!-- HOP_DONG_MAY_DOC -->\s*```json\n([\s\S]*?)\n```/.exec(hd)[1]); } catch { /* thiếu */ }
-  k('A1 khối máy đọc phien_ban 59; Ghi chú v59 nêu loai tien_le + đủ 5 dòng hoá đơn mới; còn Ghi chú v57, v58', !!mayDoc && mayDoc.phien_ban === 59
+  k('A1 khối máy đọc phien_ban ≥ 61 (từ KH-NHAP-MA-2); Ghi chú v59 nêu loai tien_le + đủ 5 dòng hoá đơn mới; còn Ghi chú v57, v58', !!mayDoc && mayDoc.phien_ban >= 61
     && /`loai` thêm `tien_le`/.test(hd) && DONG_MOI.every((x) => hd.includes('`' + x + '`')) && /### Ghi chú v57/.test(hd) && /Ghi chú v58/.test(hd));
 
   const VT = await nap('src/viTien.js'), HD = await nap('src/hoaDon.js'), DM = await nap('src/noiDung/nd/index.js');

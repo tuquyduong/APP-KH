@@ -71,6 +71,10 @@ export const CAN_TU_POS = [
   // KH-HD59 (v59, LAM-TRON-1a): làm tròn tiền mặt — "trường=giá trị" như trên: loại dòng mới, không phải tên trường.
   { ma: 'vi_tien_le_v59', ten: 'Lịch sử ví: dòng tiền lẻ làm tròn (loai "tien_le")', cua: 'GET /vi', token: true, truong: ['data[].loai'], khi: T, co: true, viec_pos: 'LAM-TRON-1a' },
   { ma: 'hd_lam_tron_v59', ten: 'Hoá đơn đơn tiền mặt: dòng Làm tròn, THANH TOÁN, Tiền lẻ cộng vào ví, Số dư ví, Tiền thừa', cua: 'GET /don/:ma', token: true, truong: ['don.hoa_don[].loai'], khi: T, co: true, viec_pos: 'LAM-TRON-1a' },
+  // KH-NHAP-MA-2 (v60 HOAN-TIEN-2, v61 LAM-TRON-1b)
+  { ma: 'don_hoan_ngoai_v60', ten: 'Đơn: khoản quán hoàn tiền mặt / chuyển khoản (hoan_ngoai)', cua: 'GET /don', token: true, truong: ['data[].hoan_ngoai'], khi: T, co: true, viec_pos: 'HOAN-TIEN-2' },
+  { ma: 'quan_ma_bill_v61', ten: 'Quán: dạng mã hoá đơn (8 số, nhóm 4-4)', cua: 'GET /quan', token: false, truong: ['ma_bill.do_dai', 'ma_bill.nhom'], khi: T, co: true, viec_pos: 'LAM-TRON-1b' },
+  { ma: 'vi_tien_thua_v61', ten: 'Lịch sử ví: dòng tiền thừa hoá đơn (loai "tien_thua")', cua: 'GET /vi', token: true, truong: ['data[].loai'], khi: T, co: true, viec_pos: 'LAM-TRON-1b' },
   { ma: 'giao_bao_gia', ten: 'Báo giá giỏ giao tận nơi (khối giao)', cua: 'POST /gio/bao-gia', token: true, truong: [], khi: T, co: true, viec_pos: 'KH-MUA-2' },
   { ma: 'giao_dat_don', ten: 'Đặt đơn giao tận nơi (khối giao)', cua: 'POST /don', token: true, truong: [], khi: T, co: true, viec_pos: 'KH-MUA-2' },
   { ma: 'don_giao_v23', ten: 'Theo dõi giao: trạng thái Ahamove, tài xế', cua: 'GET /don/:ma', token: true, truong: ['don.giao'], khi: T, co: true, viec_pos: 'KH-MUA-2' },

@@ -21,6 +21,12 @@ export const NHAP_MA = [
   chu('nmb.ok.diem', 'Thẻ kết quả: số điểm vừa cộng ({so} = số điểm POS trả)', '+{so} điểm', { bien: ['so'] }),
   chu('nmb.ok.chung', 'Thẻ kết quả khi POS không báo số điểm', 'Điểm của hoá đơn đã vào tài khoản của bạn.'),
   chu('nmb.ok.tong', 'Thẻ kết quả: tổng điểm hiện có ({so})', 'Điểm hiện có: {so}', { bien: ['so'] }),
+  // KH-NHAP-MA-2 (LAM-TRON-1b): hệ số, tiền thừa, đã nhận trước, thử quá nhiều lần
+  chu('nmb.ok.heSo', 'Thẻ kết quả: điểm được nhân ({he_so} = hệ số POS trả, chỉ hiện khi > 1)', 'Điểm ×{he_so}', { bien: ['he_so'] }),
+  chu('nmb.ok.tienThua', 'Thẻ kết quả: tiền thừa của hoá đơn vào ví ({so} = số tiền)', '+{so} tiền thừa vào ví', { bien: ['so'] }),
+  chu('nmb.ok.soDu', 'Thẻ kết quả: số dư ví sau khi nhận ({so})', 'Số dư ví: {so}', { bien: ['so'] }),
+  chu('nmb.ok.daNhan', 'Thẻ kết quả khi mã này bạn ĐÃ nhận trước đó (POS trả lại kết quả cũ)', 'Mã này bạn đã nhận rồi'),
+  chu('nmb.loiNhieuLan', 'Lời khi thử quá nhiều lần ({giay} = số giây POS bảo chờ)', 'Bạn thử nhiều lần quá — thử lại sau {giay} giây.', { bien: ['giay'] }),
   chu('nmb.ok.vi', 'Thẻ kết quả: nút mở Ví', 'Xem ví', { toiDa: 20 }),
   chu('nmb.ok.trangChu', 'Thẻ kết quả: nút về Trang chủ', 'Về trang chủ', { toiDa: 20 }),
   chu('nmb.ok.khac', 'Thẻ kết quả: nút nhập thêm mã khác', 'Nhập mã khác', { toiDa: 20 }),

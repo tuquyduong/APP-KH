@@ -41,7 +41,8 @@ function dung(tepNguon, xuat) {
 // Tệp A1 → số chữ cứng còn lại (0 = hết; chữ MÁY không hiện cho khách thì ghi lý do).
 const A1 = [
   'src/pages/UuDai.jsx', 'src/pages/TaiKhoan.jsx', 'src/pages/HoSo.jsx', 'src/pages/HoTro.jsx', 'src/pages/DangNhap.jsx', 'src/pages/ManQR.jsx', 'src/pages/TracNghiem.jsx',
-  'src/pages/TracNghiemLam.jsx', 'src/pages/TracNghiemKetQua.jsx', 'src/components/NhanMa.jsx', 'src/components/TheMoi.jsx', 'src/giaHang.js', 'src/dinhDang.js', 'src/App.jsx',
+  'src/pages/TracNghiemLam.jsx', 'src/pages/TracNghiemKetQua.jsx', 'src/components/TheMoi.jsx', // NhanMa.jsx gỡ ở KH-NHAP-MA-2 (v61)
+  'src/giaHang.js', 'src/dinhDang.js', 'src/App.jsx',
 ];
 const MAN = ['Tài khoản', 'Ưu đãi', 'Hồ sơ', 'Hỗ trợ', 'Đăng nhập', 'Mã thành viên', 'Trắc nghiệm', 'Khung chung', 'Mật khẩu & mã PIN'];
 // Khoá cố ý KHÔNG gắn `data-nd` (chữ đi vào chỗ không có phần tử riêng: thông báo nổi, thuộc tính aria / placeholder, tên màn do DauManCon vẽ — Man.jsx ngoài Phạm vi) → lý do.
@@ -50,7 +51,7 @@ const KHONG_GAN = {
   'dn.mk.goiY': 'placeholder ô mật khẩu (KH-MK-1)', 'mk.tieuDe': 'tiêu đề DauManCon (KH-MK-1, như vt.tieuDe)', 'mk.pin.cu.t': 'khoá bước trong KHOA_BUOC của PinSheet — <Chu k={kTieuDe}> gắn', 'mk.pin.cu.p': 'như trên (<Chu k={kPhu}>)',
   'app.daThem': 'thông báo nổi (Thongbao.jsx nhận chuỗi, ngoài Phạm vi)', 'app.daThemNhieu': 'thông báo nổi', 'app.boQua': 'thông báo nổi', 'app.menuChua': 'thông báo nổi', 'app.donRong': 'thông báo nổi',
   'tnk.daLuuToast': 'thông báo nổi', 'tnk.khongLuuDuoc': 'thông báo nổi', 'tnk.daSaoChep': 'thông báo nổi', 'tnk.chuanBiGopY': 'thông báo nổi',
-  'nm.aria': 'aria-label của ô nhập', 'nm.goiY': 'placeholder của ô nhập', 'dn.dong': 'aria-label nút đóng', 'dn.ma.aria': 'aria-label ô mã', 'mqr.aria': 'aria-label hình QR (VeQR)',
+  'dn.dong': 'aria-label nút đóng', 'dn.ma.aria': 'aria-label ô mã', 'mqr.aria': 'aria-label hình QR (VeQR)',
   'hs.tieuDe': 'tên màn do DauManCon (Man.jsx) vẽ', 'hs.phu': 'DauManCon', 'ht.tieuDe': 'DauManCon', 'mqr.tieuDe': 'DauManCon', 'tn.tieuDe': 'DauManCon', 'tn.phu': 'DauManCon', 'tnk.tieuDe': 'DauManCon', 'tnk.phu': 'DauManCon',
   'tnk.gopYMau': 'placeholder ô góp ý', 'gia.donVi': 'hàm thuần dinhDangGia (không có phần tử)', 'gia.giam': 'hàm thuần moTaGiam',
   'dn.ma.quay': 'lời của hàm loiMa (dangNhap.js); màn gắn ndDau theo loại', 'dn.ma.zalo': 'như trên', 'dn.ma.zaloChung': 'như trên',
@@ -96,7 +97,6 @@ const CHU_MAY = ['anh', 'chị', 'cô', 'chú', 'bác', 'em', 'bạn']; // XUNG_
     'tk.nhomSucKhoe': 'Sức khỏe', 'tk.tracNghiem.chua': 'Làm trắc nghiệm 7–8 phút', 'tk.donHang.phu': 'Lịch sử các đơn đã mua', 'tk.thongTin.phu': 'Xưng hô, địa chỉ', /* KH-SUA-2 B19: bỏ chữ "mã PIN" */ /* KH-CHAN-TRANG-3: tk.hoTro.phu đã gỡ — ca riêng bên dưới */
     'ud.ct.chuc': 'Chúc mừng sinh nhật! Mời bạn đến quán, đưa căn cước để nhận ưu đãi hôm nay.', 'ud.ct.moiNhap': 'Nhập ngày sinh ở Thông tin cá nhân để nhận ưu đãi sinh nhật',
     'ud.moi.p': 'Đăng nhập để xem điểm, ví và voucher', 'ud.voucher.donTu': 'đơn từ {gia}', 'ud.voucher.han': 'hạn dùng đến {ngay}',
-    'nm.loiDang': 'Mã chỉ gồm chữ và số (tối đa 32 ký tự). Kiểm tra lại mã trên hoá đơn.', 'nm.daNhanMoi': 'Đã nhận ưu đãi khách mới: mã {ma} {giam}', 'nm.goiY': 'Dán hoặc gõ mã trên hoá đơn',
     'hs.ns.hoi': 'Ngày sinh {ngay} — sau khi lưu bạn không tự sửa được. Lưu?', 'hs.ns.goiY': 'Ngày sinh — để Tứ Quý Đường gửi bạn món quà sinh nhật dành riêng cho bạn. Ngày sinh chỉ nhập một lần và không thay đổi được sau đó, bạn vui lòng nhập thật chính xác. Khi nhận quà, quán sẽ nhờ bạn cho xem giấy tờ có ngày sinh — chỉ để quà đến đúng tay bạn.',
     'hs.dc.goiY': 'Địa chỉ này dùng chung với quầy và được in trên hoá đơn. Để trống rồi lưu là xoá địa chỉ.', 'hs.pin.phu': '4 số · đặt hoặc đổi mã PIN của bạn', 'hs.pin.ghiChu': 'Nhân viên quán không xem được mã PIN của bạn.',
     'dn.tt.dcGhiChu': 'Dùng làm địa chỉ giao hàng mặc định khi bạn đặt online; sửa được trong Tài khoản.', 'dn.maHoaDon': 'Đăng nhập để nhận điểm cho hoá đơn này', 'dn.ma.quay': 'Hỏi nhân viên quầy để lấy mã đăng nhập',
@@ -129,9 +129,10 @@ const CHU_MAY = ['anh', 'chị', 'cô', 'chú', 'bác', 'em', 'bạn']; // XUNG_
   const BO_MK1 = ['Nhận mã đăng nhập qua Zalo']; // KH-MK-1 bỏ bước 1 "SĐT → mã": bước 1 là mật khẩu, nút "Nhận mã qua Zalo" (dn.mk.zalo)
   const BO_CT3 = ['Gọi, nhắn Zalo cho quán']; // KH-CHAN-TRANG-3 (chủ quán 12.12 08:41): Tài khoản › Hỗ trợ kiểu Highlands — dòng chữ + ›, bỏ dòng phụ tk.hoTro.phu
   const BO_SINH2 = ['Nhập đúng như căn cước — quán đối chiếu khi áp ưu đãi sinh nhật. Chỉ nhập được một lần.']; // KH-HOSO-1 mục 4: câu ngày sinh MỚI thay câu cũ (hs.ns.goiY)
-  for (const [f, ds] of Object.entries(gocJson)) for (const s of ds) { if (f === 'src/noiDung/dangNhap.js' && CHU_MAY.includes(s)) continue; if (['src/pages/UuDai.jsx', 'src/giaHang.js'].includes(f) && BO_THE2.includes(s)) continue; if (f === 'src/noiDung/dangNhap.js' && BO_MK1.includes(s)) continue; if (f === 'src/pages/HoSo.jsx' && BO_SINH2.includes(s)) continue; if (f === 'src/noiDung/tracNghiemChu.js' && BO_TN1.some((x) => s.trim().startsWith(x))) continue; if (f === 'src/pages/TaiKhoan.jsx' && BO_SUA2.includes(s)) continue; if (f === 'src/pages/TaiKhoan.jsx' && BO_CT3.includes(s)) continue; if (f === 'src/pages/HoSo.jsx' && BO_SUA2_HS.includes(s)) continue; if (!kho.includes(s.trim())) thieu.push(`${f}: ${s.slice(0, 50)}`); }
+  for (const [f, ds] of Object.entries(gocJson)) for (const s of ds) { if (f === 'src/components/NhanMa.jsx') continue; /* KH-NHAP-MA-2: ô mã cũ + nút "Nhận ưu đãi khách mới" gỡ cùng tệp (POS v61) */ if (f === 'src/noiDung/dangNhap.js' && CHU_MAY.includes(s)) continue; if (['src/pages/UuDai.jsx', 'src/giaHang.js'].includes(f) && BO_THE2.includes(s)) continue; if (f === 'src/noiDung/dangNhap.js' && BO_MK1.includes(s)) continue; if (f === 'src/pages/HoSo.jsx' && BO_SINH2.includes(s)) continue; if (f === 'src/noiDung/tracNghiemChu.js' && BO_TN1.some((x) => s.trim().startsWith(x))) continue; if (f === 'src/pages/TaiKhoan.jsx' && BO_SUA2.includes(s)) continue; if (f === 'src/pages/TaiKhoan.jsx' && BO_CT3.includes(s)) continue; if (f === 'src/pages/HoSo.jsx' && BO_SUA2_HS.includes(s)) continue; if (!kho.includes(s.trim())) thieu.push(`${f}: ${s.slice(0, 50)}`); }
   const tongGoc = Object.values(gocJson).reduce((a, b) => a + b.length, 0);
   k('A1 KH-CHAN-TRANG-3 (chủ quán 12.12 08:41): dòng Hỗ trợ ở Tài khoản thành "Hỗ trợ khách hàng" trong nhóm Hỗ trợ kiểu Highlands, không dòng phụ (tk.hoTro.phu gỡ)', theo.get('tk.hoTro')?.macDinh === 'Hỗ trợ khách hàng' && !theo.has('tk.hoTro.phu'));
+  k('A1 (luật KH-NHAP-MA-2) NhanMa.jsx đã gỡ; danh mục không còn nm.nhanMoi / nm.nhanDiem / nm.diemCong; nm.loi vẫn dùng ở màn Nhập mã hoá đơn', !co('src/components/NhanMa.jsx') && !['nm.nhanMoi', 'nm.nhanDiem', 'nm.diemCong'].some((x) => theo.has(x)) && /ndDau\('nm\.loi'\)/.test(doc('src/pages/NhapMaBill.jsx')));
   k(`A1 mọi chữ có dấu của 17 tệp A1 ở bản trước việc (${tongGoc} chuỗi) còn trong danh mục (trừ 7 chữ xưng hô của mã gửi POS)`, tongGoc > 200 && thieu.length === 0, thieu.slice(0, 6).join(' | '));
 
   console.log('Phần 1 — B. Tệp A1 hết chữ cứng, khoá dùng có trong danh mục, mỗi khoá có chỗ gắn');
@@ -140,7 +141,7 @@ const CHU_MAY = ['anh', 'chị', 'cô', 'chú', 'bác', 'em', 'bạn']; // XUNG_
   const conChu = A1.filter((f) => H.demChuCung(doc(f)) !== 0).map((f) => `${f} (${H.demChuCung(doc(f))})`);
   k(`C1 ${A1.length} tệp A1: số chữ cứng = 0 (K10, CLAUDE.md §11)`, typeof H.demChuCung === 'function' && conChu.length === 0, conChu.join(', '));
   k('C1 noiDung/dangNhap.js chỉ còn 5 chữ có dấu của mã xưng hô (chị, cô, chú, bác, bạn); lienHe.js và tracNghiemChu.js không còn chữ cứng', H.demChuCung(doc('src/noiDung/dangNhap.js')) === 5 && H.demChuCung(doc('src/noiDung/lienHe.js')) === 0 && H.demChuCung(doc('src/noiDung/tracNghiemChu.js')) === 0);
-  const DUNG_TEP = [...A1, 'src/components/NhomHoTroChinhSach.jsx', 'src/pages/TaiKhoanVangLai.jsx' /* KH-CHAN-TRANG-3 */, 'src/pages/MatKhauPin.jsx', 'src/components/PinSheet.jsx' /* KH-MK-1 */, 'src/noiDung/dangNhap.js', 'src/noiDung/lienHe.js', 'src/noiDung/tracNghiemChu.js', 'src/quangCao.js', 'src/components/DaiQuangCao.jsx', 'src/components/TheDanhGia.jsx' /* KH-GOOGLE-1 */, 'src/components/TheHangLon.jsx' /* KH-UUDAI-GON: thẻ hạng lớn (khoá ud.the.*) chuyển từ UuDai.jsx */, 'src/components/BangLoaiThe.jsx' /* KH-UUDAI-GON: bảng các loại thẻ (ud.bang.*) */];
+  const DUNG_TEP = [...A1, 'src/pages/NhapMaBill.jsx' /* KH-NHAP-MA-2: nm.loi */, 'src/components/NhomHoTroChinhSach.jsx', 'src/pages/TaiKhoanVangLai.jsx' /* KH-CHAN-TRANG-3 */, 'src/pages/MatKhauPin.jsx', 'src/components/PinSheet.jsx' /* KH-MK-1 */, 'src/noiDung/dangNhap.js', 'src/noiDung/lienHe.js', 'src/noiDung/tracNghiemChu.js', 'src/quangCao.js', 'src/components/DaiQuangCao.jsx', 'src/components/TheDanhGia.jsx' /* KH-GOOGLE-1 */, 'src/components/TheHangLon.jsx' /* KH-UUDAI-GON: thẻ hạng lớn (khoá ud.the.*) chuyển từ UuDai.jsx */, 'src/components/BangLoaiThe.jsx' /* KH-UUDAI-GON: bảng các loại thẻ (ud.bang.*) */];
   const dung_ = new Map(), thieuKhoa = [];
   for (const f of DUNG_TEP) {
     const nguon = boChuThich(doc(f));
@@ -279,7 +280,7 @@ const CHU_MAY = ['anh', 'chị', 'cô', 'chú', 'bác', 'em', 'bạn']; // XUNG_
   } else k('C3 ha_no_chu.js xuất haNo', false);
   const soNo = H.docNo ? H.docNo(GOC) : null, dem = H.demTatCa ? H.demTatCa(GOC) : {};
   const TUNG_NO = A1.filter((f) => !['src/pages/TracNghiem.jsx', 'src/components/TheMoi.jsx'].includes(f)); // 2 tệp này vốn không có dòng nợ (đã 0 từ trước việc)
-  k('C3 no_chu_cung.txt: mọi tệp A1 từng có nợ nay hết chữ cứng GIỮ dòng "<tệp> 0" (không xoá dòng); số nợ khớp số đếm; K10 nhận dòng 0', !!soNo && TUNG_NO.length === 12 && TUNG_NO.every((f) => soNo[f] === 0) && [...new Set([...Object.keys(dem), ...Object.keys(soNo)])].every((f) => (dem[f] || 0) === (soNo[f] || 0))
+  k('C3 no_chu_cung.txt: mọi tệp A1 từng có nợ nay hết chữ cứng GIỮ dòng "<tệp> 0" (không xoá dòng); số nợ khớp số đếm; K10 nhận dòng 0', !!soNo && TUNG_NO.length === 11 /* KH-NHAP-MA-2: NhanMa.jsx gỡ */ && TUNG_NO.every((f) => soNo[f] === 0) && [...new Set([...Object.keys(dem), ...Object.keys(soNo)])].every((f) => (dem[f] || 0) === (soNo[f] || 0))
     && /\(dem\[f\] \|\| 0\)|dem\[f\] \|\| 0/.test(doc('kiem_tra_truoc_khi_giao.js')), JSON.stringify(TUNG_NO.filter((f) => !(soNo && soNo[f] === 0))));
   k('C4 vệt sáng LUÔN chạy: kiểm ở thu_KHUI5g (luật @media ghi đè trong giaoDien.css, ca Chromium reduce → sweepP); demo_*.css KHÔNG bị sửa', /prefers-reduced-motion/.test(doc('src/giaoDien/demo_2.css')) && /\.fx-a, \.fx-a::before\{ animation:none !important; \}/.test(doc('src/giaoDien/demo_2.css')) && /sweepP/.test(css) && /sweepL/.test(css));
 

@@ -77,10 +77,10 @@ const VOUCHER = { success: true, data: [{ id: 7, reward_name: 'Giảm 20.000đ',
     const lg = await nap('src/luongDangNhap.js');
     k('B3 vãng lai ở /uudai MÀ còn mã hoá đơn (link QR) → phải đăng nhập, mã không mất', lg.canDangNhap('uudai', false, 'AB12') === true);
     k('B3 còn mã hoá đơn: trang khác (Menu, Trang chủ) không bị chặn', lg.canDangNhap('menu', false, 'AB12') === false && lg.canDangNhap('trangchu', false, 'AB12') === false);
-    k('B3 đăng nhập xong → /uudai để nhận mã', lg.dichSauDangNhap('/uudai', 'AB12') === '/uudai' && lg.dichSauDangNhap('/taikhoan', 'AB12') === '/uudai');
+    k('B3 (luật KH-NHAP-MA-2) đăng nhập xong → /nhapma để nhận mã', lg.dichSauDangNhap('/uudai', 'AB12') === '/nhapma' && lg.dichSauDangNhap('/taikhoan', 'AB12') === '/nhapma');
     const app = doc('src/App.jsx');
     k('B3 App truyền maCho vào canDangNhap', /canDangNhap\(trang, dangNhap, maCho\)/.test(app));
-    k('B3 link ?ma= vẫn chuyển về /uudai và xoá mã khỏi thanh địa chỉ', /replaceState/.test(app) && /'\/uudai' \+ boMaKhoiDiaChi/.test(app));
+    k('B3 (luật KH-NHAP-MA-2) link ?ma= chuyển về /nhapma và xoá mã khỏi thanh địa chỉ', /replaceState/.test(app) && /'\/nhapma' \+ boMaKhoiDiaChi/.test(app) && !/'\/uudai' \+ boMaKhoiDiaChi/.test(app));
   });
 
   await thu('B2', async () => {
@@ -96,7 +96,7 @@ const VOUCHER = { success: true, data: [{ id: 7, reward_name: 'Giảm 20.000đ',
     const apiQc = fs.readFileSync(path.join(GOC, 'src/api.js'), 'utf8');
     k('B4 KH-QC-1: api.js có layQuangCao gọi \'/quang-cao\' và \'/quang-cao\' nằm trong CUA_CONG_KHAI (không gửi token)', /layQuangCao = \(\) => goi\('GET', '\/quang-cao'\)/.test(apiQc) && /CUA_CONG_KHAI = \[[^\]]*'\/quang-cao'/.test(apiQc));
     // KH-UUDAI-GON (chủ quán 12.12, góp ý 12:39): phần riêng khách tách hai khối cho màn rộng hai cột — UuDaiNhapMa (nhập mã) + UuDaiVoucherDiem (ví voucher, lịch sử điểm)
-    k('B2 phần riêng khách (nhập mã, voucher + "Dùng ngay" — KH-VC-2, lịch sử) chỉ nằm trong UuDaiNhapMa / UuDaiVoucherDiem', (uu.match(/<NhanMa/g) || []).length === 1 && /function UuDaiNhapMa\([\s\S]*?<NhanMa[\s\S]*?function UuDaiVoucherDiem\([\s\S]*?<VoucherTatCa dungVoucher=\{dungVoucher\} \/> : <VoucherConDung dungVoucher=\{dungVoucher\} \/>[\s\S]*export default function UuDai\(/.test(uu));
+    k('B2 (luật KH-NHAP-MA-2: ô mã → hàng mở /nhapma) phần riêng khách (nhập mã, voucher + "Dùng ngay" — KH-VC-2, lịch sử) chỉ nằm trong UuDaiNhapMa / UuDaiVoucherDiem', (uu.match(/<HangNhapMa/g) || []).length === 1 && !/<NhanMa/.test(uu) && /function UuDaiNhapMa\([\s\S]*?<HangNhapMa[\s\S]*?function UuDaiVoucherDiem\([\s\S]*?<VoucherTatCa dungVoucher=\{dungVoucher\} \/> : <VoucherConDung dungVoucher=\{dungVoucher\} \/>[\s\S]*export default function UuDai\(/.test(uu));
     k('B2 phần riêng khách chỉ được vẽ khi `dangNhap` (`dangNhap && <UuDaiNhapMa`, `dangNhap ? <UuDaiVoucherDiem` — KH-UUDAI-GON; vãng lai không thấy điểm / voucher)', /\{dangNhap && <UuDaiNhapMa /.test(uu) && /\{dangNhap \? <UuDaiVoucherDiem /.test(uu) && (uu.match(/<UuDaiNhapMa /g) || []).length === 1 && (uu.match(/<UuDaiVoucherDiem /g) || []).length === 1);
     // KH-NHANH-1 B1: có phiên → App tải trước cả bốn cửa khách (có /don) — ca Chromium B4 đổi theo, khoá thêm bằng đọc nguồn (đỏ trên gốc).
     k('B4 có phiên: App tải trước /toi, /diem, /voucher, /don một chỗ (lamMoi(CUA_KHACH))', /lamMoi\(CUA_KHACH\)/.test(app));
@@ -192,7 +192,7 @@ async function trinhDuyet(pw) {
         k(`B2 [${nhan}] vãng lai: không thẻ hạng ở Ưu đãi, khối đầu dưới thanh trên là thẻ mời đăng nhập (KH-UUDAI-GON)`, !(await co(t, '#rewards .ud-the, #rewards .tier-card'))
           && await t.evaluate(() => { const a = document.querySelector('#rewards .topbar'), b = a && a.nextElementSibling, c = b && b.firstElementChild; return !!b && b.classList.contains('ud-tren') && !!c && c.classList.contains('top-row') && !!c.querySelector('.the-moi'); }));
         k(`B2 [${nhan}] khối khoá "Đăng nhập để xem điểm, ví và voucher"`, /Đăng nhập để xem điểm, ví và voucher/.test(await chu(t, '#rewards .the-moi')));
-        k(`B2 [${nhan}] KHÔNG thấy điểm, ví, voucher, ô nhập mã, lịch sử`, !(await co(t, '#rewards .ud-dai')) && !(await co(t, '#rewards .voucher')) && !(await co(t, '#ma-bill')) && !/Lịch sử điểm|Ví voucher|Nhập mã trên hoá đơn/.test(await chu(t, '#rewards')));
+        k(`B2 [${nhan}] KHÔNG thấy điểm, ví, voucher, ô nhập mã, lịch sử`, !(await co(t, '#rewards .ud-dai')) && !(await co(t, '#rewards .voucher')) && !(await co(t, '#rewards .nmb-vao')) && !/Lịch sử điểm|Ví voucher|Nhập mã trên hoá đơn/.test(await chu(t, '#rewards')));
         k(`B2 [${nhan}] không có banner Giờ vàng khi POS không có`, !(await co(t, '#rewards .rw-ban')));
         k(`B2 [${nhan}] không "Quyền lợi", không số mẫu của demo`, !/Quyền lợi|1\.250|85\.000|tháng này/.test(await chu(t, '#rewards')));
         k(`B4 [${nhan}] vãng lai không gọi /toi, /diem, /voucher`, ['/toi', '/diem', '/voucher'].every((d) => them(S, d).length === 0));
@@ -239,7 +239,7 @@ async function trinhDuyet(pw) {
         k(`B2 [${nhan}] thẻ hội viên đầu Ưu đãi của khách: Vàng · −10%; không thẻ hạng lớn ở Ưu đãi`, /Vàng/i.test(dai) && /10%/.test(dai) && !(await co(t, '#rewards .ud-the, #rewards .tier-card')), dai);
         const vi = await chu(t, '#rewards .ud-thanh-cot');
         k(`B2 [${nhan}] điểm 1.250 và số dư ví 85.000đ (3 thanh: điểm · voucher · ví)`, /1\.250/.test(vi) && /85\.000đ/.test(vi) && (await t.locator('#rewards .ud-thanh').count()) === 3, vi);
-        k(`B2 [${nhan}] có voucher, ô nhập mã, lịch sử điểm; không khối khoá`, (await co(t, '#rewards .voucher')) && (await co(t, '#ma-bill')) && /Lịch sử điểm/.test(await chu(t, '#rewards')) && !(await co(t, '#rewards .the-moi')));
+        k(`B2 [${nhan}] có voucher, ô nhập mã, lịch sử điểm; không khối khoá`, (await co(t, '#rewards .voucher')) && (await co(t, '#rewards .nmb-vao')) && /Lịch sử điểm/.test(await chu(t, '#rewards')) && !(await co(t, '#rewards .the-moi')));
         k(`B4 [${nhan}] gọi /toi, /diem, /voucher (+ /don tải trước, KH-NHANH-1; + /goi-nap của nút Nạp tiền, KH-NAP-1; + /quan thông tin quán khi mở App, KH-HD-43; + /qua lối Đổi quà, KH-DQ-LOI) mỗi cửa một lần, không cửa nào lạ`, S.goi.every((g) => ['/toi', '/diem', '/voucher', '/don', '/gio-vang', '/hang', '/gio-hoat-dong', '/menu', '/gia-han', '/chuong-trinh', '/quang-cao', '/goi-nap', '/quan', '/ma-san-sale' /* KH-SAN-SALE v53: mã săn sale của Ưu đãi, không token — đỏ sẵn trên gốc 032572b, sửa cùng KH-UUDAI-GON */, '/qua' /* KH-DQ-LOI: lối Đổi quà hiện khi POS có quà đang bật — đúng một lần */].includes(g.duong)) && them(S, '/diem').length === 1 && them(S, '/voucher').length === 1 && them(S, '/goi-nap').length === 1 && them(S, '/qua').length <= 1, JSON.stringify(S.goi.map((g) => g.duong)));
         k(`B6 [${nhan}] không tràn ngang`, await khongTran(t));
         if (rong === 390 && cs === '100%') await chup(t, 'ung-dung_uudai-dangnhap_390');
@@ -265,7 +265,7 @@ async function trinhDuyet(pw) {
     await t.locator('#sdt').fill('0909123456'); await t.locator('#login .mk-zalo').click();
     await t.locator('#ma').fill('123456'); await t.getByRole('button', { name: 'Xác nhận' }).click();
     await t.waitForSelector('#login #mat-khau-moi'); await t.fill('#login #mat-khau-moi', 'matKhau1'); await t.fill('#login #mat-khau-lai', 'matKhau1'); await t.locator('#login .checkout-btn').click(); await yen(t);
-    k('B3 đăng nhập xong → về /uudai, ô nhập mã điền sẵn AB12', new URL(t.url()).pathname === '/uudai' && (await t.locator('#ma-bill').inputValue()) === 'AB12', t.url());
+    k('B3 (luật KH-NHAP-MA-2) đăng nhập xong → về /nhapma, ô nhập mã điền sẵn AB12', new URL(t.url()).pathname === '/nhapma' && (await t.locator('#nmb-o').inputValue()) === 'AB12', t.url());
   });
   await ca('qr-ma-dong-dn', { token: '' }, async (t) => {
     await t.goto(URL0 + '/?ma=AB12'); await t.waitForSelector('.phone'); await yen(t);

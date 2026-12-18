@@ -74,7 +74,7 @@ function dungThanhPhan(tep) {
   k('đã đăng nhập thì không bao giờ chặn (K5)', [...Object.keys(can), ...khong].every((t) => l.canDangNhap(t, true) === false));
   k('chặn xong → /dangnhap?tiep=<trang>', d.taoDuongDan('dangnhap', { tiep: '/uudai' }) === '/dangnhap?tiep=%2Fuudai' && d.taoDuongDan('dangnhap', { tiep: '/taikhoan/donhang/AB12' }) === '/dangnhap?tiep=%2Ftaikhoan%2Fdonhang%2FAB12');
   k('đăng nhập xong → đúng trang tiep (kể cả trang con có tham số)', l.dichSauDangNhap('/taikhoan/donhang/AB12', '') === '/taikhoan/donhang/AB12' && l.dichSauDangNhap('/mathanhvien', '') === '/mathanhvien' && l.dichSauDangNhap('/mon/tra-dao', '') === '/mon/tra-dao');
-  k('có mã hoá đơn trong bộ nhớ → Ưu đãi', l.dichSauDangNhap('/taikhoan', 'AB12') === '/uudai');
+  k('(luật KH-NHAP-MA-2) có mã hoá đơn trong bộ nhớ → Nhập mã hoá đơn', l.dichSauDangNhap('/taikhoan', 'AB12') === '/nhapma');
   k('không có / sai tiep → Trang chủ', l.dichSauDangNhap('', '') === '/trangchu' && l.dichSauDangNhap(undefined, '') === '/trangchu' && l.dichSauDangNhap('//evil.com', '') === '/trangchu');
 
   console.log('— A3 tiep chỉ nhận đường dẫn nội bộ (chống chuyển hướng ra trang lạ)');

@@ -23,10 +23,10 @@ async function tinh() {
   const dd = docTho('src/duongDan.js');
   k('A2 tuyến /nhapma cần đăng nhập, có tên tab', /\{ trang: 'nhapma', mau: '\/nhapma', tab: null, canDN: true, tieuDe: 'tieuDe\.nhapma' \}/.test(dd));
   const trang = docTho('src/pages/NhapMaBill.jsx');
-  k('A3 màn gửi qua nhanDiem (cửa /nhan-diem của hợp đồng v57), mã qua chuanHoaMa(maTho(...)) — một hàm với link QR', /import \{ nhanDiem \} from '\.\.\/api\.js';/.test(trang) && /const maGui = chuanHoaMa\(maTho\(ma\)\);/.test(trang) && /await nhanDiem\(maGui\)/.test(trang));
-  k('A3 lỗi: GIỮ mã (chỉ xoá khi thành công); MANG_LOI → câu nmb.loiMang + nút Thử lại; lời POS → nm.loi', /datKq\([^\n]*\);\n\s*datMa\(''\);/.test(trang) && /e\.code === 'MANG_LOI' \? \{ chu: nd\('nmb\.loiMang'\)/.test(trang) && /'nmb\.thuLai'/.test(trang) && /khoa: 'nm\.loi'/.test(trang));
-  k('A3 nút khoá khi mã sai dạng / đang gửi; số điểm lấy từ diem_cong của POS (không tự tính)', /disabled=\{!maGui \|\| dang\}/.test(trang) && /Number\.isInteger\(r\.diem_cong\) && r\.diem_cong > 0 \? r\.diem_cong : null/.test(trang));
-  k('A3 chưa có tiền thừa / cửa /nhap-ma-bill (chờ LAM-TRON-1 vào hợp đồng — không đoán trường)', !/tien_thua|['"]\/nhap-ma-bill/.test(trang));
+  k('A3 (luật KH-NHAP-MA-2) màn gửi qua nhapMaBill (cửa POST /nhap-ma-bill, hợp đồng v61), mã qua chuanHoaMa(maTho(...)) — một hàm với link QR', /import \{ nhapMaBill \} from '\.\.\/api\.js';/.test(trang) && /const maGui = chuanHoaMa\(maTho\(ma\)\);/.test(trang) && /await nhapMaBill\(maGui\)/.test(trang) && !/nhanDiem/.test(trang));
+  k('A3 (luật KH-NHAP-MA-2) lỗi: GIỮ mã (chỉ xoá khi thành công); MANG_LOI → câu nmb.loiMang + nút Thử lại; 429 → nmb.loiNhieuLan (thu_lai_sau_giay); lời POS → nm.loi', /datKq\([^\n]*\);\n\s*datMa\(''\);/.test(trang) && /e\.code === 'MANG_LOI'\) datLoi\(\{ chu: nd\('nmb\.loiMang'\)/.test(trang) && /e\.status === 429\) datLoi\(\{ chu: nd\('nmb\.loiNhieuLan', \{ giay: soNguyen\(e\.duLieu && e\.duLieu\.thu_lai_sau_giay, 1\) \|\| 60 \}\)/.test(trang) && /'nmb\.thuLai'/.test(trang) && /khoa: 'nm\.loi'/.test(trang));
+  k('A3 (luật KH-NHAP-MA-2) nút khoá khi mã sai dạng / đang gửi; số điểm / tiền thừa lấy NGUYÊN số POS qua docKetQua (không tự tính)', /disabled=\{!maGui \|\| dang\}/.test(trang) && /datKq\(docKetQua\(await nhapMaBill\(maGui\)\)\)/.test(trang) && /diem: soNguyen\(d\.diem, 1\)/.test(docTho('src/maBill.js')) && /tienThua: soNguyen\(d\.tien_thua, 1\) \|\| 0/.test(docTho('src/maBill.js')));
+  k('A3 (luật KH-NHAP-MA-2) có tiền thừa / số dư ví / hệ số / đã nhận trước từ cửa /nhap-ma-bill (hợp đồng v61)', /'nmb\.ok\.tienThua'/.test(trang) && /'nmb\.ok\.soDu'/.test(trang) && /'nmb\.ok\.heSo'/.test(trang) && /'nmb\.ok\.daNhan'/.test(trang));
   const nd = docTho('src/noiDung/nd/nhapMa.js'), idx = docTho('src/noiDung/nd/index.js'), mn = docTho('src/noiDung/manNhom.js');
   k('A4 danh mục nhóm "Nhập mã hoá đơn" vào DANH_MUC; tới được ở /admin (manNhom: nhapma + vi + trangchu)', /const M = 'Nhập mã hoá đơn';/.test(nd) && /\.\.\.NHAP_MA,/.test(idx)
     && /nhapma: \['Nhập mã hoá đơn', 'Ưu đãi'\]/.test(mn) && /vi: \['Ví của tôi', 'Nhập mã hoá đơn',/.test(mn) && /trangchu: \['Trang chủ', 'Nhập mã hoá đơn',/.test(mn));
@@ -34,7 +34,7 @@ async function tinh() {
     && /moNhapMa && ndHien\('hien\.vt\.nhapMa'\) && <HangNhapMa mo=\{moNhapMa\} \/>/.test(docTho('src/pages/ViTien.jsx'))
     && /moNhapMa && ndHien\('hien\.home\.nhapMa'\) && <div className="nmb-home"><HangNhapMa mo=\{moNhapMa\} \/><\/div>/.test(docTho('src/pages/TrangChu.jsx')));
   const app = docTho('src/App.jsx');
-  k('A5 App.jsx: dangNhap && trang nhapma → NhapMaBill; Ví + Trang chủ mở /nhapma', /\{dangNhap && trang === 'nhapma' && <NhapMaBill /.test(app) && (app.match(/moNhapMa=\{\(\) => di\(taoDuongDan\('nhapma'\)\)\}/g) || []).length === 2);
+  k('A5 (luật KH-NHAP-MA-2) App.jsx: dangNhap && trang nhapma → NhapMaBill (nhận maSan = mã link QR cũ); Ví + Trang chủ + Ưu đãi mở /nhapma', /\{dangNhap && trang === 'nhapma' && <NhapMaBill maSan=\{maCho\} /.test(app) && (app.match(/moNhapMa=\{\(\) => di\(taoDuongDan\('nhapma'\)\)\}/g) || []).length === 3);
 }
 
 async function trinhDuyet(pw) {
@@ -54,7 +54,7 @@ async function trinhDuyet(pw) {
       if (dn) localStorage.setItem('kh_token', tok);
     }, { tok, dn });
     await ganVao(ctx, pos);
-    if (mang) await ctx.route(`${URL0}/api/kh/nhan-diem`, (r) => r.abort('internetdisconnected'));
+    if (mang) await ctx.route(`${URL0}/api/kh/nhap-ma-bill`, (r) => r.abort('internetdisconnected')); // KH-NHAP-MA-2: cửa v61
     const t = await ctx.newPage(); t.setDefaultTimeout(8000);
     const loi = []; t.on('pageerror', (e) => loi.push(e.message.split('\n')[0]));
     try { await chay(t, pos); } catch (e) { k(`[${ten}] chạy hết luồng`, false, String(e && e.message).split('\n')[0]); }

@@ -35,20 +35,20 @@ const SDT_POS = '0909123456';
 
 (async () => {
   globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
-  console.log('Phần 1 — A. Nhận điểm (NhanMa)');
-  const NM = await napJsx('src/components/NhanMa.jsx', 'baoNhanDiem');
-  const bao = NM.baoNhanDiem;
-  k('A1 NhanMa.jsx xuất hàm baoNhanDiem (câu báo nhận điểm thành công — một chỗ)', typeof bao === 'function', NM.loiNap || '');
-  if (typeof bao === 'function') {
-    const r = bao({ success: true, diem_cong: 5, diem_goc: 5, he_so: 1, don: 'TQD41', message: `Đã cộng 5 điểm cho ${SDT_POS} từ đơn TQD41.` });
-    k('A2 POS trả diem_cong + message → câu App nm.diemCong "Đã cộng 5 điểm", khoá nm.diemCong; KHÔNG có SĐT / câu POS', r && r.khoa === 'nm.diemCong' && r.chu === 'Đã cộng 5 điểm' && !r.chu.includes(SDT_POS), JSON.stringify(r));
-    const r2 = bao({ success: true, message: `Đã cộng 3 điểm cho ${SDT_POS} từ đơn X.` });
-    k('A3 POS chỉ trả message (không số) → câu chung nm.daNhanDiem, không hiện message', r2 && r2.khoa === 'nm.daNhanDiem' && r2.chu === 'Đã nhận điểm.' && !r2.chu.includes(SDT_POS), JSON.stringify(r2));
-    k('A4 diem_cong không phải số nguyên dương ("5", 0, null) → nm.daNhanDiem (không hiện số bịa)', ['5', 0, null, 2.5].every((x) => bao({ diem_cong: x, message: 'm' }).khoa === 'nm.daNhanDiem'));
-  } else for (let i = 0; i < 3; i++) k(`A${i + 2} (thiếu baoNhanDiem)`, false);
-  const nmSrc = docTho('src/components/NhanMa.jsx');
-  k('A5 nút Nhận điểm gọi gui(nhanDiem, baoNhanDiem); nguồn không còn đọc r.message cho thành công', /gui\(nhanDiem, baoNhanDiem\)/.test(nmSrc) && !/r\.message/.test(nmSrc));
-  k('A6 khoá nm.loi CHỈ gắn ở nhánh lỗi (catch)', (nmSrc.match(/'nm\.loi'/g) || []).length === 1 && /catch \(e\) \{\s*datLoi\(\{ chu: e\.message, khoa: 'nm\.loi' \}\)/.test(nmSrc));
+  console.log('Phần 1 — A. Nhận điểm (luật KH-NHAP-MA-2: màn Nhập mã hoá đơn, POST /nhap-ma-bill — NhanMa.jsx đã gỡ)');
+  const NM = await napJsx('src/pages/NhapMaBill.jsx', 'docKetQua');
+  const doc_ = NM.docKetQua;
+  k('A1 NhanMa.jsx đã gỡ; NhapMaBill.jsx xuất docKetQua (đọc kết quả nhận mã — một chỗ)', !fs.existsSync(path.join(GOC, 'src/components/NhanMa.jsx')) && typeof doc_ === 'function', NM.loiNap || '');
+  if (typeof doc_ === 'function') {
+    const r = doc_({ success: true, diem: 5, he_so: 1, ly_do_diem: null, tien_thua: 0, so_du_vi: 0, tong_diem: 105, message: `Đã cộng 5 điểm cho ${SDT_POS}.` });
+    k('A2 POS trả diem → kq.diem 5, tong 105; KHÔNG giữ message / SĐT', r && r.diem === 5 && r.tong === 105 && !JSON.stringify(r).includes(SDT_POS), JSON.stringify(r));
+    const r2 = doc_({ success: true, message: `Đã cộng 3 điểm cho ${SDT_POS}.` });
+    k('A3 POS không trả số → diem null (màn hiện câu chung nmb.ok.chung), không hiện message', r2 && r2.diem === null && !JSON.stringify(r2).includes(SDT_POS), JSON.stringify(r2));
+    k('A4 diem không phải số nguyên dương ("5", 0, null, 2.5) → null (không hiện số bịa)', ['5', 0, null, 2.5].every((x) => doc_({ diem: x }).diem === null));
+  } else for (let i = 0; i < 3; i++) k(`A${i + 2} (thiếu docKetQua)`, false);
+  const nmSrc = docTho('src/pages/NhapMaBill.jsx');
+  k('A5 nút Nhận điểm gửi nhapMaBill → docKetQua; nguồn không đọc r.message cho thành công', /datKq\(docKetQua\(await nhapMaBill\(maGui\)\)\)/.test(nmSrc) && !/r\.message|\.message\b(?! \|\|)/.test(nmSrc.replace(/e && e\.message/g, '')));
+  k('A6 khoá nm.loi chỉ gắn ở lời lỗi POS (catch) và câu ly_do_diem của POS', (nmSrc.match(/'nm\.loi'/g) || []).length === 2 && /else datLoi\(\{ chu: \(e && e\.message\) \|\| nd\('loi\.chung'\), khoa: 'nm\.loi' \}\)/.test(nmSrc));
 
   console.log('Phần 1 — B. canTuPos ↔ hợp đồng');
   const C = await nap('src/kiemKhop/canTuPos.js');
@@ -115,7 +115,7 @@ const SDT_POS = '0909123456';
 async function trinhDuyet(pw) {
   const esbuild = require('esbuild');
   const bundle = (await esbuild.build({
-    stdin: { contents: "import { createRoot } from 'react-dom/client'; import NhanMa from './components/NhanMa.jsx'; createRoot(document.getElementById('goc')).render(<NhanMa khiXong={() => {}} />);", resolveDir: path.join(GOC, 'src'), loader: 'jsx' },
+    stdin: { contents: "import { createRoot } from 'react-dom/client'; import NhapMaBill from './pages/NhapMaBill.jsx'; createRoot(document.getElementById('goc')).render(<NhapMaBill lui={() => {}} moVi={() => {}} veTrangChu={() => {}} />);", resolveDir: path.join(GOC, 'src'), loader: 'jsx' },
     bundle: true, write: false, format: 'iife', jsx: 'automatic', logLevel: 'silent',
     loader: { '.css': 'empty', '.json': 'json' }, define: { 'process.env.NODE_ENV': '"production"', 'import.meta.env.VITE_POS_API': '"http://kh.test"' },
   })).outputFiles[0].text;
@@ -137,19 +137,20 @@ async function trinhDuyet(pw) {
     });
     t.setDefaultTimeout(4000);
     try {
-      await t.goto('http://kh.test/uudai'); await t.waitForSelector('#ma-bill');
-      await t.fill('#ma-bill', 'ABC123'); await t.click('button[data-nd="nm.nhanDiem"]'); await t.waitForTimeout(500);
+      await t.goto('http://kh.test/nhapma'); await t.waitForSelector('#nmb-o');
+      await t.fill('#nmb-o', '48217730'); await t.click('#nhapma .nmb-nut'); await t.waitForTimeout(500);
       await chay(t, goi, loi);
     } catch (e) { k(`ca ${ten} dừng giữa chừng`, false, String(e && e.message).split('\n')[0]); } finally { await ctx.close(); }
   }
-  await ca('thanh-cong', [200, { success: true, diem_cong: 7, diem_goc: 7, he_so: 1, het_han: null, da_cong_truoc_do: false, don: 'TQD41', message: `Đã cộng 7 điểm cho ${SDT_POS} từ đơn TQD41.` }], async (t, goi, loi) => {
-    const o = t.locator('[role="status"] [data-nd]');
+  await ca('thanh-cong', [200, { success: true, diem: 7, he_so: 1, ly_do_diem: null, tien_thua: 0, so_du_vi: 0, tong_diem: 107, da_nhan_truoc: false, ma_don: 'TQD41', message: `Đã cộng 7 điểm cho ${SDT_POS} từ đơn TQD41.` }], async (t, goi, loi) => {
+    const o = t.locator('#nhapma .nmb-ok-so');
     const chu = (await o.innerText()).trim();
-    k('P1 thành công: hiện "Đã cộng 7 điểm" gắn data-nd="nm.diemCong"; KHÔNG hiện SĐT / câu POS; gọi đúng POST /nhan-diem một lần', chu === 'Đã cộng 7 điểm' && (await o.getAttribute('data-nd')) === 'nm.diemCong' && !(await t.content()).includes(SDT_POS) && goi.join() === 'POST /nhan-diem' && loi.length === 0, `${chu} · ${goi.join()} · ${loi.join('|')}`);
+    const goiMa = goi.filter((g) => g.startsWith('POST '));
+    k('P1 (luật KH-NHAP-MA-2) thành công: hiện "+7 điểm" gắn data-nd="nmb.ok.diem"; KHÔNG hiện SĐT / câu POS; gọi đúng POST /nhap-ma-bill một lần', chu === '+7 điểm' && (await o.getAttribute('data-nd')) === 'nmb.ok.diem' && !(await t.content()).includes(SDT_POS) && goiMa.join() === 'POST /nhap-ma-bill' && loi.length === 0, `${chu} · ${goiMa.join()} · ${loi.join('|')}`);
   });
   await ca('loi-pos', [409, { success: false, error: 'Mã này đã được dùng để nhận điểm.', code: 'MA_DA_DUNG' }], async (t, goi, loi) => {
     const o = t.locator('[role="alert"] [data-nd]');
-    k('P2 lỗi: hiện nguyên lời POS, gắn data-nd="nm.loi" (khoá POS); không có dòng thành công', /đã được dùng để nhận điểm/.test(await o.innerText()) && (await o.getAttribute('data-nd')) === 'nm.loi' && (await t.locator('[role="status"]').count()) === 0 && loi.length === 0, loi.join('|'));
+    k('P2 (luật KH-NHAP-MA-2) lỗi ở màn Nhập mã hoá đơn: hiện nguyên lời POS, gắn data-nd="nm.loi" (khoá POS); không có thẻ thành công', /đã được dùng để nhận điểm/.test(await o.innerText()) && (await o.getAttribute('data-nd')) === 'nm.loi' && (await t.locator('[role="status"]').count()) === 0 && loi.length === 0, loi.join('|'));
   });
   await trinh.close();
 }

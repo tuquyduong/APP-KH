@@ -39,7 +39,7 @@ const khoGia = (dau = {}, nem = false) => {
   for (const d of ['trangchu', 'menu', 'mon']) k(`chưa đăng nhập bấm ${d} → vào thẳng`, l.canDangNhap(d, false) === false);
   for (const d of ['uudai', 'taikhoan', 'qr', 'menu']) k(`đã đăng nhập bấm ${d} → không chặn (K5)`, l.canDangNhap(d, true) === false);
   k('đăng nhập xong → đúng chỗ đã bấm', l.dichSauDangNhap('/taikhoan', '') === '/taikhoan' && l.dichSauDangNhap('/mathanhvien', '') === '/mathanhvien' && l.dichSauDangNhap('/uudai', '') === '/uudai');
-  k('có mã hoá đơn trong bộ nhớ → Ưu đãi', l.dichSauDangNhap('/taikhoan', 'AB12') === '/uudai');
+  k('(luật KH-NHAP-MA-2) có mã hoá đơn trong bộ nhớ → Nhập mã hoá đơn', l.dichSauDangNhap('/taikhoan', 'AB12') === '/nhapma');
   k('không rõ chỗ định vào → Trang chủ', l.dichSauDangNhap('', '') === '/trangchu' && l.dichSauDangNhap(undefined, '') === '/trangchu');
 
   console.log('— A4 /menu không đăng nhập + bản lưu');

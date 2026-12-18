@@ -478,6 +478,8 @@ function taoPos() {
       }
       case 'POST /nhan-diem': return than && than.ma === 'BILL123' ? (k.diem += 25, ok({ diem_cong: 25 })) : loi(404, 'MA_KHONG_TON_TAI');
       case 'POST /nhan-ma-bill': return loi(400, 'KHACH_DA_CO_TAI_KHOAN');
+      // v61 LAM-TRON-1b (KH-NHAP-MA-2): mã 8 số BILL thử; mã khác → 404
+      case 'POST /nhap-ma-bill': return than && ['48217730', 'BILL123'].includes(String(than.ma).replace(/[\s-]/g, '').toUpperCase()) ? (k.diem += 25, ok({ diem: 25, he_so: 1, ly_do_diem: null, tien_thua: 0, so_du_vi: 0, tong_diem: k.diem, het_han_luc: null, da_nhan_truoc: false, ma_don: 'B1' })) : loi(404, 'MA_KHONG_TON_TAI');
       case 'GET /qua': return tat() || ok({ diem: k.diem, data: [{ id: 1, ten: 'Voucher 10.000đ', loai: 'voucher', diem: 100, du_diem: k.diem >= 100, con: null, mo_ta: 'Giảm 10.000đ cho đơn từ 0đ', doi_o: 'app', anh: null }, { id: 2, ten: 'Bình giữ nhiệt', loai: 'hien_vat', diem: 500, du_diem: false, con: 3, mo_ta: null, doi_o: 'quay', anh: null }] });
       case 'POST /qua/:id/doi': { if (tat()) return tat(); if (k.diem < 100) return loi(400, 'KHONG_DU_DIEM'); k.diem -= 100; const ma = 'DD' + crypto.randomBytes(3).toString('hex').toUpperCase(); k.vc.push(VC(ma, 'Giảm 10.000đ cho đơn từ 0đ', 'tien', { nguon: 'doi_diem' })); return ok({ data: { ma, loai: 'voucher', ten: 'Voucher 10.000đ', het_han: '2026-12-31', diem_da_tru: 100, diem_con: k.diem } }); }
       case 'GET /qua-da-doi': return tat() || ok({ data: [] });

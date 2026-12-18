@@ -202,16 +202,6 @@ export const TAI_KHOAN = [
   kU('ud.khach', 'Điểm, số dư ví, mã voucher, lịch sử điểm của khách', 'pos', 'POS › Khách hàng / Voucher'),
 
   // ── Nhập mã trên hoá đơn (khối của Ưu đãi) ──
-  cU('nm.aria', 'Nhập mã: tên ô nhập (máy đọc màn hình)', 'Mã in trên hoá đơn'),
-  cU('nm.goiY', 'Nhập mã: gợi ý trong ô nhập', 'Dán hoặc gõ mã trên hoá đơn'),
-  cU('nm.nhanDiem', 'Nhập mã: nút Nhận điểm', 'Nhận điểm'),
-  cU('nm.nhanMoi', 'Nhập mã: nút Nhận ưu đãi khách mới', 'Nhận ưu đãi khách mới'),
-  cU('nm.loiDang', 'Nhập mã: báo mã sai dạng', 'Mã chỉ gồm chữ và số (tối đa 32 ký tự). Kiểm tra lại mã trên hoá đơn.'),
-  cU('nm.diemCong', 'Nhập mã: báo đã cộng điểm', 'Đã cộng {so} điểm', { bien: ['so'] }),
-  cU('nm.daNhanDiem', 'Nhập mã: báo đã nhận điểm (POS không nói số điểm)', 'Đã nhận điểm.'),
-  cU('nm.daNhanMoi', 'Nhập mã: báo đã nhận ưu đãi khách mới (có mã)', 'Đã nhận ưu đãi khách mới: mã {ma} {giam}', { bien: ['ma', 'giam'] }),
-  cU('nm.daNhanMoi2', 'Nhập mã: báo đã nhận ưu đãi khách mới (không có mã)', 'Đã nhận ưu đãi khách mới.'),
-  cU('nm.daThemVi', 'Nhập mã: báo đã nhận ưu đãi khách mới (POS gửi câu voucher)', 'Đã thêm vào ví voucher: {moTa}', { bien: ['moTa'] }),
   kU('nm.loi', 'Lời POS trả khi nhận điểm / ưu đãi (mã đã dùng, hết hạn…)', 'pos', 'POS › Mã hoá đơn'),
 
   // ── Hồ sơ (Thông tin cá nhân) ──

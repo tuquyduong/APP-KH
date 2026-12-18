@@ -202,8 +202,8 @@ const CAU_POS = 'Để tiếp tục, bạn cần đọc và đồng ý Chính s�
 
   console.log('  — nguồn');
   const api = boCT(docTho('src/api.js'));
-  k('N1 api.js: MỘT chỗ chung trong goi — 5 cửa CUA_CAN_DONG_Y, hỏi qua hoiDongY, vẫn đúng 2 chữ fetch( (không đường gọi mạng mới)',
-    /const CUA_CAN_DONG_Y = \/\^\\\/\(don\|nhan-diem\|nhan-ma-bill\|gift-card\\\/nhap\|qua\\\/\[\^\/\]\+\\\/doi\)\$\//.test(api) && /await hoiDongY\(e\)/.test(api) && (api.match(/\bfetch\(/g) || []).length === 2, (api.match(/const CUA_CAN_DONG_Y[^\n]*/) || [])[0]);
+  k('N1 (luật KH-NHAP-MA-2) api.js: MỘT chỗ chung trong goi — 6 cửa CUA_CAN_DONG_Y (thêm nhap-ma-bill v61), hỏi qua hoiDongY, vẫn đúng 2 chữ fetch( (không đường gọi mạng mới)',
+    /const CUA_CAN_DONG_Y = \/\^\\\/\(don\|nhan-diem\|nhan-ma-bill\|nhap-ma-bill\|gift-card\\\/nhap\|qua\\\/\[\^\/\]\+\\\/doi\)\$\//.test(api) && /await hoiDongY\(e\)/.test(api) && (api.match(/\bfetch\(/g) || []).length === 2, (api.match(/const CUA_CAN_DONG_Y[^\n]*/) || [])[0]);
   const app = boCT(docTho('src/App.jsx'));
   k('N2 App.jsx: đọc kho hỏi đồng ý; màn đồng ý của thao tác (loiPos, Để sau = traLoiDongY(false), đồng ý = traLoiDongY(true)) đứng TRƯỚC màn mở App',
     /useSyncExternalStore\(ngheHoiDongY, docHoiDongY\)/.test(app) && /\{dangNhap && hoiDY && <ManDongY[^>]*loiPos=\{hoiDY\.loi\} deSau=\{\(\) => traLoiDongY\(false\)\} khiDongY=\{\(\) => traLoiDongY\(true\)\} \/>\}/.test(app)

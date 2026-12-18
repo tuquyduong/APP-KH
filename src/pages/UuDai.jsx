@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { layVoucher, layChuongTrinh } from '../api.js';
 import { dungTai } from '../dungTai.js';
-import { dungCua, cuaDiem, cuaToi, cuaVoucher, cuaGoiNap, dungCoQuaDoi, dungChoKhoQua, lamMoi } from '../duLieuKhach.js';
+import { dungCua, cuaDiem, cuaToi, cuaVoucher, cuaGoiNap, dungCoQuaDoi, dungChoKhoQua } from '../duLieuKhach.js';
 import { goiNapDs } from '../viTien.js';
 import { dungGia, dungHoiKhiToiGio } from '../heThong.js';
 import { dungKho } from '../kho.js';
@@ -13,7 +13,7 @@ import { nd, ndPhan, ndAnh, ndDau, ndHien, ndDs } from '../noiDung/nd.js';
 import Chu from '../components/Chu.jsx';
 import Man, { NutQR } from '../components/Man.jsx';
 import TrangTai from '../components/TrangTai.jsx';
-import NhanMa from '../components/NhanMa.jsx';
+import { HangNhapMa } from './NhapMaBill.jsx';
 import TheMoi from '../components/TheMoi.jsx';
 import GvDem from '../components/GvDem.jsx';
 import { bam } from '../components/bam.js';
@@ -327,12 +327,13 @@ function DaiHang({ moTaiKhoan, moQR, moKho, moLichSu, moVi, moNap, moDoiQua }) {
 }
 
 // Phần riêng của khách đã đăng nhập (dưới lưới Ưu đãi mới): nhập mã (cột trái màn rộng, cùng chương trình / mã săn sale) · ví voucher + lịch sử điểm (cột phải).
-// Điểm / Ví ở khu trên cùng (DaiHang). `maSan` = mã từ link QR hoá đơn (điền sẵn).
-function UuDaiNhapMa({ maSan, khiNhanXong }) {
+// Điểm / Ví ở khu trên cùng (DaiHang). KH-NHAP-MA-2 (v61): ô nhập mã cũ (+ nút "Nhận ưu đãi khách mới" — POS tắt) thay bằng hàng mở màn Nhập mã hoá đơn
+// (một chỗ nhận điểm × hệ số + tiền thừa — POST /nhap-ma-bill), cùng khuôn hàng ở Ví / Trang chủ.
+function UuDaiNhapMa({ moNhapMa }) {
   return (
     <div className="ud-nhap-ma">
       <div className="sec-head"><Chu k="ud.nhapMa" as="h2" /></div>
-      <NhanMa maSan={maSan} khiThu={khiNhanXong} khiXong={() => lamMoi([cuaDiem, cuaVoucher, cuaToi])} />
+      <HangNhapMa mo={moNhapMa} />
     </div>
   );
 }
@@ -369,7 +370,7 @@ const VE_VOUCHER = 'ud-vi-voucher', VE_LICH_SU = 'ud-lich-su';
 const cuonToi = (id) => () => { const d = document.getElementById(id); if (d) d.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
 // KH-NAP-UUDAI (chủ quán 13.12 15:06 "Phần nạp tiền nên có trong mục Ưu đãi"): khối gói nạp dùng chung với Menu ở cột phải, ngay dưới ví voucher + lịch sử điểm (đã đăng nhập) /
 // bảng các loại thẻ (vãng lai); tiêu đề kiểu mục của Ưu đãi (sec-head, hoa của demo). Bấm Nạp → `moNapGoi` (chưa đăng nhập: App đưa qua Đăng nhập rồi về đúng gói).
-export default function UuDai({ dangNhap, menu, chonMon, moTaiKhoan, moHang, maSan, khiNhanXong, moQR, moGioVang, moDangNhap, moHoSo, moVi, moNap, moNapGoi, moDoiQua, dungVoucher, maNoiBat, dungMaSanSale }) {
+export default function UuDai({ dangNhap, menu, chonMon, moTaiKhoan, moHang, moNhapMa, moQR, moGioVang, moDangNhap, moHoSo, moVi, moNap, moNapGoi, moDoiQua, dungVoucher, maNoiBat, dungMaSanSale }) {
   const daiTrongDai = dangNhap && ndHien('hien.ud.dai');
   return (
     <Man id="rewards">
@@ -385,7 +386,7 @@ export default function UuDai({ dangNhap, menu, chonMon, moTaiKhoan, moHang, maS
         <div className="ud-cot">
           <KhoiChuongTrinh dangNhap={dangNhap} moHoSo={moHoSo} />
           {ndHien('hien.uudai.sanSale') && <KhoiSanSale noiBat={maNoiBat} dungMa={dungMaSanSale} />}
-          {dangNhap && <UuDaiNhapMa maSan={maSan} khiNhanXong={khiNhanXong} />}
+          {dangNhap && <UuDaiNhapMa moNhapMa={moNhapMa} />}
         </div>
         <div className="ud-cot">
           {dangNhap ? <UuDaiVoucherDiem dungVoucher={dungVoucher} /> : <BangLoaiThe moHang={moHang} />}

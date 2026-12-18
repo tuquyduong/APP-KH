@@ -36,6 +36,7 @@ export const VI_TIEN = [
   chu('vt.dong.thuong', 'Dòng nạp có thưởng: dòng nhỏ', 'gồm {thuong} tiền thưởng', { bien: ['thuong'] }),
   chu('vt.loai.qua_chao_mung', 'Tên dòng: quà chào mừng vào ví', 'Quà chào mừng'),
   chu('vt.loai.qua_het_han', 'Tên dòng: quà chào mừng hết hạn', 'Quà chào mừng hết hạn'),
+  chu('vt.loai.tien_thua', 'Tên dòng: tiền thừa của hoá đơn vào ví khi khách nhập mã bill (dòng − khi quán thu hồi đơn thử) — hợp đồng v61', 'Tiền thừa hoá đơn'),
   chu('vt.loai.tien_le', 'Tên dòng: tiền lẻ làm tròn đơn tiền mặt vào tài khoản (dòng − khi quán huỷ đơn thử) — hợp đồng v59', 'Tiền lẻ làm tròn'),
   khoa('vt.pos', 'Số dư, giờ, ghi chú, số tiền từng dòng ví, số tiền quà chào mừng; tên dòng loại mới POS thêm sau', 'pos', POS_VI),
   // Quà chào mừng (KH-VI-2, hợp đồng v32) — số tiền, hạn từ POS; "còn …" App tự tính theo giờ POS

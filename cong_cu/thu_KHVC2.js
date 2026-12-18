@@ -59,7 +59,7 @@ const chuG = (s) => String(s || '').trim();
 const thanGoc = (gio, { maGiam } = {}) => { const t = { mon: gio.map((d) => (chuG(d.ghi_chu) ? { ma: d.ma, so_luong: d.so_luong, ghi_chu: d.ghi_chu } : { ma: d.ma, so_luong: d.so_luong })) }; if (chuG(maGiam)) t.ma_giam = chuG(maGiam); t.cach_nhan = 'tai_quan'; return t; };
 
 const KHOA_MOI = {
-  'src/noiDung/nd/taiKhoan.js': ['ud.vc.dungNgay', 'ud.vc.ship', 'ud.vc.nguon.doi_diem', 'ud.vc.nguon.khach_moi', 'ud.vc.nguon.gioi_thieu', 'ud.voucher.chuaDung', 'ud.vc.moTa', 'nm.daThemVi'],
+  'src/noiDung/nd/taiKhoan.js': ['ud.vc.dungNgay', 'ud.vc.ship', 'ud.vc.nguon.doi_diem', 'ud.vc.nguon.khach_moi', 'ud.vc.nguon.gioi_thieu', 'ud.voucher.chuaDung', 'ud.vc.moTa'], // nm.daThemVi gỡ ở KH-NHAP-MA-2 (POS tắt ưu đãi khách mới qua mã bill, v61)
   'src/noiDung/nd/donHang.js': ['giam.voucherMa', 'giam.ship', 'gio.vc.tieuDe', 'gio.vc.phai', 'gio.vc.ship', 'gio.vc.moTa', 'gio.vc.loi', 'gio.ma.tieuDe', 'gio.ma.mot', 'gio.ma.goiYKm', 'tt.vc.chua', 'tt.vc.dong'],
 };
 
@@ -118,6 +118,7 @@ if (require.main === module) (async () => {
     const thieu = [];
     for (const [f, ds] of Object.entries(KHOA_MOI)) { const t = doc(f); for (const x of ds) if (!t.includes(`'${x}'`)) thieu.push(x); }
     k('B6 mọi chữ mới có mục trong danh mục (taiKhoan.js / donHang.js)', thieu.length === 0, thieu.join(','));
+    k('B6 (luật KH-NHAP-MA-2) nút "Nhận ưu đãi khách mới" đã gỡ: danh mục không còn nm.nhanMoi / nm.daThemVi (POS tắt ưu đãi khách mới qua mã bill, v61)', !/'nm\.nhanMoi'|'nm\.daThemVi'/.test(doc('src/noiDung/nd/taiKhoan.js')));
     const { DON_HANG } = await nap('src/noiDung/nd/donHang.js');
     const m = (x) => DON_HANG.find((y) => y.khoa === x) || {};
     k('B6 "giam.voucher" đổi chữ mặc định thành "Mã khuyến mãi"; gợi ý ô mã mới "Nhập mã khuyến mãi (nếu có)"', m('giam.voucher').macDinh === 'Mã khuyến mãi' && m('gio.ma.goiYKm').macDinh === 'Nhập mã khuyến mãi (nếu có)');

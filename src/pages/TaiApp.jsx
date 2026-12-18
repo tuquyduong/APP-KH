@@ -41,7 +41,7 @@ export default function TaiApp({ ma, thay, vaoDiem, vaoApp }) {
   const nhanh = nhanhTai({ loai, ua: navigator.userAgent, chamDuoc: (navigator.maxTouchPoints || 0) > 1, linkAppStore: nd('cai.appStore') });
   const trongApp = nhanh === 'trong-app' && !dangSua(); // Chế độ sửa (/admin) mở bằng PWA / App iPhone: giữ trang để chủ quán còn sửa chữ (như /cai-app)
   // Trong App / PWA đã cài: bỏ lời mời tải, đi thẳng Nhận điểm (có mã) hoặc Trang chủ. Thay chỗ (không thêm lịch sử) để Back không kẹt ở /tai; layout effect → không nháy lời mời.
-  useLayoutEffect(() => { if (trongApp) thay(taoDuongDan(ma ? 'uudai' : 'trangchu')); }, [trongApp, ma]);
+  useLayoutEffect(() => { if (trongApp) thay(taoDuongDan(ma ? 'nhapma' : 'trangchu')); }, [trongApp, ma]); // KH-NHAP-MA-2: mã bill → Nhập mã hoá đơn
   if (trongApp) return null;
 
   const hienMoi = ndHien('hien.tai.moi');

@@ -8,8 +8,8 @@ import { PHIEN_BAN_CHINH_SACH } from './chinhSach.js';
 /** Vào trang `trang` (mã trang trong bảng đường dẫn) có phải mở màn Đăng nhập trước không? Đã đăng nhập thì không bao giờ chặn. `maCho` = mã hoá đơn đang giữ. */
 export const canDangNhap = (trang, daDangNhap, maCho = '') => !daDangNhap && (trangCanDangNhap(trang) || (trang === 'uudai' && !!maCho));
 
-/** Đăng nhập xong đi đâu (đường dẫn): còn mã hoá đơn (link QR) → Ưu đãi để nhận; không thì trang `tiep` đã bấm; tiep lạ / thiếu → Trang chủ. */
-export const dichSauDangNhap = (tiep, maCho) => (maCho ? '/uudai' : tiepHopLe(tiep) || '/trangchu');
+/** Đăng nhập xong đi đâu (đường dẫn): còn mã hoá đơn (link QR bill cũ) → màn Nhập mã hoá đơn (KH-NHAP-MA-2, v61) để nhận; không thì trang `tiep` đã bấm; tiep lạ / thiếu → Trang chủ. */
+export const dichSauDangNhap = (tiep, maCho) => (maCho ? '/nhapma' : tiepHopLe(tiep) || '/trangchu');
 
 /** Xin mã xong → sang bước "Mã"; nhớ POS bảo lấy mã ở quầy hay gửi Zalo. */
 export const buocSauXinMa = (r) => ({ buoc: 'ma', taiQuay: !!(r && r.lay_ma_tai_quay) });

@@ -119,7 +119,8 @@ const KHACH_A = { sdt: '0909123456', ten: 'Nguyễn Linh', ngay_tao: '2026-01-01
     D.gopToi(c6, { ten: 'X' });
     k('D4 kho trống (đã đổi / hết phiên) → gopToi không ghi, không gọi', c6.kho.lay().dl === null && g6 === 0);
     const uu = doc('src/pages/UuDai.jsx');
-    k('D3 nhận mã hoá đơn → lấy lại /diem, /voucher, /toi', /khiXong=\{\(\) => lamMoi\(\[cuaDiem, cuaVoucher, cuaToi\]\)\}/.test(uu));
+    void uu;
+    k('D3 (luật KH-NHAP-MA-2) nhận mã hoá đơn ở màn Nhập mã hoá đơn → lấy lại /diem, /voucher, /toi', /lamMoi\(\[cuaDiem, cuaVoucher, cuaToi\]\)/.test(doc('src/pages/NhapMaBill.jsx')) && !/<NhanMa/.test(doc('src/pages/UuDai.jsx')));
     k('D3 lưu hồ sơ (HoSo) gộp kết quả vào cuaToi', /gopToi\(cuaToi/.test(doc('src/pages/HoSo.jsx')));
     k('D3 đặt đơn → lấy lại /toi, /don, /diem, /voucher (KH-VC-2: đơn QR chờ trả giữ voucher)', /const xongDatDon = \(don\) => \{[^\n]*lamMoi\(\[cuaToi, cuaDon, cuaDiem, cuaVoucher\]\)/.test(ap));
     k('D1/D2 App bật làm mới ngầm (dungLamMoiNgam) theo phiên', /dungLamMoiNgam\(dangNhap\)/.test(ap) && /visibilitychange/.test(doc('src/duLieuKhach.js')) && /setInterval\([^\n]*PHUT_CON_MOI \* 60000/.test(doc('src/duLieuKhach.js')));
@@ -308,6 +309,7 @@ async function trinhDuyet(pw) {
       if (duong === '/don' && pt === 'GET' && u.search === '?trang=2') return json(200, { success: true, trang: 2, con_nua: false, data: [donO('TQD2')] });
       if (duong === '/don' && pt === 'GET') return json(200, { success: true, trang: 1, con_nua: !!S.coDon, data: S.coDon ? (S.donMoi ? [donO('TQD9'), donO('TQD1')] : [donO('TQD1')]) : [] });
       if (duong === '/nhan-diem') { S.diem[auth] += 10; return json(200, { success: true, diem_cong: 10 }); }
+      if (duong === '/nhap-ma-bill') { S.diem[auth] += 10; return json(200, { success: true, diem: 10, he_so: 1, ly_do_diem: null, tien_thua: 0, so_du_vi: 0, tong_diem: S.diem[auth], het_han_luc: null, da_nhan_truoc: false, ma_don: 'B1' }); } // v61
       if (duong === '/gio/bao-gia') return json(200, BG);
       return json(500, { error: 'chưa giả', code: 'LOI_GIA' });
     };
@@ -465,8 +467,9 @@ async function trinhDuyet(pw) {
     const t = await trang();
     await mo(t, '/uudai'); await doiHet(t, '#rewards .ud-thanh-cot', /1\.250/); await yen(t, S);
     const d0 = [dem(S, '/diem'), dem(S, '/voucher'), dem(S, '/toi')];
-    await t.fill('#ma-bill', 'ABC123'); await t.locator('.promo-box button').click();
-    await doiHet(t, '#rewards .ud-thanh-cot', /1\.260/); await yen(t, S); // chờ đúng điều kiện: điểm mới hiện, rồi hết yêu cầu
+    // KH-NHAP-MA-2: Ưu đãi → hàng "Nhập mã hoá đơn" → màn /nhapma → gửi → quay lại Ưu đãi
+    await t.locator('#rewards .nmb-vao').click(); await t.waitForSelector('#nmb-o'); await t.fill('#nmb-o', '48217730'); await t.locator('#nhapma .nmb-nut').click();
+    await t.waitForSelector('#nhapma .nmb-ok'); await t.goBack(); await doiHet(t, '#rewards .ud-thanh-cot', /1\.260/); await yen(t, S); // chờ đúng điều kiện: điểm mới hiện, rồi hết yêu cầu
     const d1 = [dem(S, '/diem'), dem(S, '/voucher'), dem(S, '/toi')];
     k('D3 nhận mã hoá đơn → /diem, /voucher, /toi được gọi lại', d1.every((n, i) => n === d0[i] + 1), `${d0} → ${d1}`);
     k('D3 điểm mới hiện (1.260)', /1\.260/.test(await chu(t, '#rewards .ud-thanh-cot')), await chu(t, '#rewards .ud-thanh-cot'));

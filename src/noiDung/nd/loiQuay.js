@@ -54,6 +54,8 @@ const NGHIA = {
   MA_KHONG_TON_TAI: 'Mã trên hoá đơn không tồn tại',
   MA_DA_DUNG: 'Mã trên hoá đơn đã được dùng',
   UU_DAI_DANG_TAT: 'Ưu đãi đang tắt',
+  MA_SAI_DANG: 'Mã gồm 8 chữ số in trên bill', // v61 LAM-TRON-1b (đúng câu POS)
+  DON_DA_TICH_DIEM: 'Đơn này đã tích điểm vào tài khoản lúc mua', // v61 LAM-TRON-1b (đúng câu POS)
   SDT_DA_NHAN: 'Số điện thoại này đã nhận rồi',
   DON_FLASH_KHONG_DIEM: 'Đơn Giờ vàng không tích điểm',
   CAU_HINH_DIEM_SAI: 'Quầy chưa cài điểm xong',

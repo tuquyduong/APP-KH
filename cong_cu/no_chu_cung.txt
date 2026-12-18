@@ -18,8 +18,6 @@ src/components/KhoaTienIch.jsx 0
 
 src/components/NguoiThan.jsx 0
 
-src/components/NhanMa.jsx 0
-
 src/components/VanKhanMan.jsx 0
 
 src/dinhDang.js 0

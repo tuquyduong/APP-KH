@@ -74,7 +74,7 @@ const NHOM = 'Trang /tai (mã QR hoá đơn)';
   const ngoai = lietKe('src').filter((f) => /\.(js|jsx)$/.test(f) && !/^src[\\/](maBill\.js|App\.jsx|luongDangNhap\.js)$/.test(f.replace(/\\/g, '/')) && !/^src[\\/]noiDung[\\/]/.test(f)).filter((f) => /docMaTuDiaChi\(|\.(?:get|has)\(\s*['"]ma['"]\s*\)/.test(code(f)));
   // luongDangNhap.js được miễn: KH-GT-1 docMaLinkMoi đọc MÃ GIỚI THIỆU của link /moi (không phải mã hoá đơn) — chat gộp 05.12.
   k('A1 `docMaTuDiaChi(` chỉ ở App.jsx — đúng HAI chỗ: địa chỉ lúc mở trang + moDuongKhung của App iPhone (KH-IOS-WEB-1, gộp 05.12); không tệp nào khác trong src/ đọc tham số ma của địa chỉ', (ap.match(/docMaTuDiaChi\(/g) || []).length === 2 && ngoai.length === 0, ngoai.join(','));
-  k('A1 App.jsx: docVaXoaMaTrenDiaChi vẫn xoá ?ma= bằng replaceState và có nhánh /tai (ở lại /tai, không đẩy sang /uudai)', /replaceState/.test(khoiMa) && /'\/tai'/.test(khoiMa) && /'\/uudai'/.test(khoiMa), khoiMa.slice(0, 200));
+  k('A1 (luật KH-NHAP-MA-2) App.jsx: docVaXoaMaTrenDiaChi vẫn xoá ?ma= bằng replaceState và có nhánh /tai (ở lại /tai); link khác → /nhapma (không còn /uudai)', /replaceState/.test(khoiMa) && /'\/tai'/.test(khoiMa) && /'\/nhapma'/.test(khoiMa) && !/'\/uudai'/.test(khoiMa), khoiMa.slice(0, 200));
   k('A1/D2 App.jsx: nhánh /tai vẫn xoá mã khỏi thanh địa chỉ — dựng đích bằng boMaKhoiDiaChi (không ghép window.location.search nguyên)', /'\/tai'\s*\+\s*boMaKhoiDiaChi\(/.test(khoiMa) && !/'\/tai'\s*\+\s*window\.location\.search/.test(khoiMa));
   const luuMa = lietKe('src').filter((f) => /\.(js|jsx)$/.test(f)).filter((f) => /(?:localStorage|sessionStorage|document\.cookie)[^;\n]*\b(?:MA_TU_LINK|maCho|maSan|docMaTuDiaChi)\b|\b(?:MA_TU_LINK|maCho|maSan|docMaTuDiaChi)\b[^;\n]*(?:localStorage|sessionStorage|document\.cookie)/.test(code(f)));
   k('A1/§7 mã hoá đơn chỉ ở bộ nhớ trang: KHÔNG tệp nào trong src/ ghi MA_TU_LINK / maCho / maSan ra localStorage / sessionStorage / cookie', lietKe('src').length > 100 && luuMa.length === 0, luuMa.join(','));
@@ -198,15 +198,15 @@ async function trinhDuyet(pw) {
     k('A1 /Tai/?ma=ABC (docDuongDan chấp nhận) cũng ở lại /tai, mã xoá khỏi thanh địa chỉ, KHÔNG bị đẩy sang /uudai', (await chiPath(t)) === '/tai' && !t.url().includes('ma=') && (await chu(t, '.tai-web')) === 'Nhận điểm ngay trên web', t.url());
   });
   await ca('Android đã đăng nhập → Nhận điểm', { token: true }, async (t) => {
-    await mo(t, '/tai?ma=ABC'); await t.locator('.tai-web').click(); await t.waitForURL('**/uudai', { timeout: 3000 }).catch(() => {});
-    await t.locator('#ma-bill').waitFor({ timeout: 4000 }).catch(() => {});
-    k('A1 bấm "Nhận điểm ngay trên web" → /uudai, ô mã điền sẵn ABC (đúng luồng mã hoá đơn sẵn có — maCho → maSan)', (await chiPath(t)) === '/uudai' && (await t.locator('#ma-bill').inputValue().catch(() => null)) === 'ABC', `${await chiPath(t)}`);
+    await mo(t, '/tai?ma=ABC'); await t.locator('.tai-web').click(); await t.waitForURL('**/nhapma', { timeout: 3000 }).catch(() => {});
+    await t.locator('#nmb-o').waitFor({ timeout: 4000 }).catch(() => {});
+    k('A1 bấm "Nhận điểm ngay trên web" → /nhapma (luật KH-NHAP-MA-2), ô mã điền sẵn ABC (đúng luồng mã hoá đơn sẵn có — maCho → maSan)', (await chiPath(t)) === '/nhapma' && (await t.locator('#nmb-o').inputValue().catch(() => null)) === 'ABC', `${await chiPath(t)}`);
     await t.goBack(); await t.locator('.tai-trang').waitFor({ timeout: 3000 }).catch(() => {});
-    k('A1 Back từ /uudai về /tai', (await chiPath(t)) === '/tai');
+    k('A1 Back từ /nhapma về /tai', (await chiPath(t)) === '/tai');
   });
   await ca('Android chưa đăng nhập → Nhận điểm', {}, async (t) => {
     await mo(t, '/tai?ma=ABC'); await t.locator('.tai-web').click(); await t.waitForURL('**/dangnhap**', { timeout: 3000 }).catch(() => {});
-    k('K5 chưa đăng nhập: bấm Nhận điểm → /dangnhap?tiep=/uudai (luồng sẵn có, không mất mã)', (await chiPath(t)) === '/dangnhap' && /tiep=%2Fuudai|tiep=\/uudai/.test(t.url()), t.url());
+    k('K5 chưa đăng nhập: bấm Nhận điểm → /dangnhap?tiep=/nhapma (luồng sẵn có, không mất mã)', (await chiPath(t)) === '/dangnhap' && /tiep=%2Fnhapma|tiep=\/nhapma/.test(t.url()), t.url());
   });
   await ca('iPhone Safari + link App Store', { ua: UA.safari17, luu: tuKhoa({ 'cai.appStore': LINK_AS }) }, async (t, loi) => {
     await mo(t, '/tai?ma=ABC');
@@ -232,9 +232,9 @@ async function trinhDuyet(pw) {
     k('K1 iPhone chưa có link: KHÔNG mã to, KHÔNG nút App Store / cài; chỉ nút "Mở App bản web"', (await dem(t, '.tai-ma')) === 0 && (await dem(t, '.tai-nut')) === 0 && (await chu(t, '.tai-web')) === 'Mở App bản web' && (await dem(t, '.tai-trang button')) === 1);
   });
   await ca('iPhone Safari chưa có link, đăng nhập', { ua: UA.safari17, token: true }, async (t) => {
-    await mo(t, '/tai?ma=ABC', '.tai-web'); await t.locator('.tai-web').click(); await t.waitForURL('**/uudai', { timeout: 3000 }).catch(() => {});
-    await t.locator('#ma-bill').waitFor({ timeout: 4000 }).catch(() => {});
-    k('K1 "Mở App bản web" (iPhone chưa có link) → thẳng Nhận điểm, mã ABC điền sẵn', (await chiPath(t)) === '/uudai' && (await t.locator('#ma-bill').inputValue().catch(() => null)) === 'ABC');
+    await mo(t, '/tai?ma=ABC', '.tai-web'); await t.locator('.tai-web').click(); await t.waitForURL('**/nhapma', { timeout: 3000 }).catch(() => {});
+    await t.locator('#nmb-o').waitFor({ timeout: 4000 }).catch(() => {});
+    k('K1 "Mở App bản web" (iPhone chưa có link) → thẳng Nhận điểm, mã ABC điền sẵn', (await chiPath(t)) === '/nhapma' && (await t.locator('#nmb-o').inputValue().catch(() => null)) === 'ABC');
   });
   await ca('iPhone + link, không có mã', { ua: UA.safari17, luu: tuKhoa({ 'cai.appStore': LINK_AS }) }, async (t) => {
     await mo(t, '/tai');
@@ -258,8 +258,8 @@ async function trinhDuyet(pw) {
   });
   for (const [ten, o] of [['App iPhone (khung)', { ua: UA.khungApp, luu: tuKhoa({ 'cai.appStore': LINK_AS }) }], ['PWA đã cài (Android)', { standalone: true }], ['PWA đã cài (iPhone)', { ua: UA.safari17, standalone: true }]]) {
     await ca(`${ten} + mã`, { token: true, ...o }, async (t, loi) => {
-      await mo(t, '/tai?ma=ABC', '#ma-bill'); await t.waitForURL('**/uudai', { timeout: 3000 }).catch(() => {});
-      k(`A2 ${ten}: /tai?ma=ABC → thẳng Nhận điểm (/uudai), mã ABC điền sẵn; KHÔNG TỪNG hiện lời mời tải`, (await chiPath(t)) === '/uudai' && (await t.locator('#ma-bill').inputValue().catch(() => null)) === 'ABC' && !(await t.evaluate(() => window.__tungCoTai)), `${await chiPath(t)} nháy=${await t.evaluate(() => window.__tungCoTai)}`);
+      await mo(t, '/tai?ma=ABC', '#nmb-o'); await t.waitForURL('**/nhapma', { timeout: 3000 }).catch(() => {});
+      k(`A2 ${ten}: /tai?ma=ABC → thẳng Nhập mã hoá đơn (/nhapma — luật KH-NHAP-MA-2), mã ABC điền sẵn; KHÔNG TỪNG hiện lời mời tải`, (await chiPath(t)) === '/nhapma' && (await t.locator('#nmb-o').inputValue().catch(() => null)) === 'ABC' && !(await t.evaluate(() => window.__tungCoTai)), `${await chiPath(t)} nháy=${await t.evaluate(() => window.__tungCoTai)}`);
       const soMuc = await t.evaluate(() => history.length); // about:blank + trang đã thay chỗ = 2 (chuyển bằng đẩy thêm lịch sử → 3)
       await t.goBack(); await t.waitForTimeout(200);
       k(`A1 ${ten}: Back không kẹt ở /tai (đã thay chỗ chứ không thêm lịch sử: ${soMuc} mục)`, soMuc <= 2 && (await chiPath(t)) !== '/tai' && !(await t.evaluate(() => window.__tungCoTai)));
@@ -268,7 +268,7 @@ async function trinhDuyet(pw) {
   }
   await ca('trong App, chưa đăng nhập, có mã', { ua: UA.khungApp }, async (t) => {
     await mo(t, '/tai?ma=ABC', '.screen.active'); await t.waitForURL('**/dangnhap**', { timeout: 3000 }).catch(() => {});
-    k('K5 trong App + chưa đăng nhập + có mã: /tai → /dangnhap?tiep=/uudai (luồng sẵn có), không nháy lời mời, mã chưa mất (xoá khỏi thanh địa chỉ)', (await chiPath(t)) === '/dangnhap' && /tiep=%2Fuudai|tiep=\/uudai/.test(t.url()) && !t.url().includes('ma=') && !(await t.evaluate(() => window.__tungCoTai)), t.url());
+    k('K5 trong App + chưa đăng nhập + có mã: /tai → /dangnhap?tiep=/nhapma (luật KH-NHAP-MA-2), không nháy lời mời, mã chưa mất (xoá khỏi thanh địa chỉ)', (await chiPath(t)) === '/dangnhap' && /tiep=%2Fnhapma|tiep=\/nhapma/.test(t.url()) && !t.url().includes('ma=') && !(await t.evaluate(() => window.__tungCoTai)), t.url());
   });
   await ca('trong PWA + Chế độ sửa (/admin)', { standalone: true, token: true }, async (t) => {
     await t.addInitScript(() => { try { sessionStorage.setItem('nd_ve', JSON.stringify({ ve: 'x', het_han: '', quyen: [], nguoi: {} })); sessionStorage.setItem('nd_sua', '1'); } catch { /* about:blank */ } });
@@ -284,20 +284,20 @@ async function trinhDuyet(pw) {
   });
   await ca('Android cài xong (appinstalled)', { hop: 'accepted', token: true }, async (t) => {
     await mo(t, '/tai?ma=ABC'); await t.locator('.tai-nut').click();
-    await t.evaluate(() => window.dispatchEvent(new Event('appinstalled'))); await t.waitForURL('**/uudai', { timeout: 3000 }).catch(() => {});
-    k('K5 Android bấm Cài rồi appinstalled: máy đã là App → trang bỏ lời mời, đi thẳng Nhận điểm với mã điền sẵn (không kẹt ở /tai)', (await chiPath(t)) === '/uudai' && (await t.locator('#ma-bill').inputValue().catch(() => null)) === 'ABC', t.url());
+    await t.evaluate(() => window.dispatchEvent(new Event('appinstalled'))); await t.waitForURL('**/nhapma', { timeout: 3000 }).catch(() => {});
+    k('K5 Android bấm Cài rồi appinstalled: máy đã là App → trang bỏ lời mời, đi thẳng Nhận điểm với mã điền sẵn (không kẹt ở /tai)', (await chiPath(t)) === '/nhapma' && (await t.locator('#nmb-o').inputValue().catch(() => null)) === 'ABC', t.url());
   });
   await ca('App iPhone không mã', { ua: UA.khungApp }, async (t) => {
     await mo(t, '/tai', '.screen.active'); await t.waitForURL('**/trangchu', { timeout: 3000 }).catch(() => {});
     k('A2 trong App, không mã: không có gì để nhận → /trangchu, không nháy lời mời', (await chiPath(t)) === '/trangchu' && !(await t.evaluate(() => window.__tungCoTai)));
   });
   await ca('QR cũ /uudai?ma=', { token: true }, async (t) => {
-    await mo(t, '/uudai?ma=XYZ', '#ma-bill');
-    k('K5 đường song song: link cũ /uudai?ma=XYZ vẫn về /uudai, mã điền sẵn, xoá khỏi thanh địa chỉ', (await diaChi(t)) === '/uudai' && (await t.locator('#ma-bill').inputValue().catch(() => null)) === 'XYZ');
+    await mo(t, '/uudai?ma=XYZ', '#nmb-o');
+    k('K5 đường song song: (luật KH-NHAP-MA-2) link cũ /uudai?ma=XYZ → /nhapma, mã điền sẵn, xoá khỏi thanh địa chỉ', (await diaChi(t)) === '/nhapma' && (await t.locator('#nmb-o').inputValue().catch(() => null)) === 'XYZ');
   });
   await ca('?ma= ở trang khác', { token: true }, async (t) => {
-    await mo(t, '/trangchu?ma=XYZ', '#ma-bill');
-    k('K5 đường song song: /trangchu?ma=XYZ vẫn đi /uudai như hôm nay', (await diaChi(t)) === '/uudai' && (await t.locator('#ma-bill').inputValue().catch(() => null)) === 'XYZ');
+    await mo(t, '/trangchu?ma=XYZ', '#nmb-o');
+    k('K5 đường song song: (luật KH-NHAP-MA-2) /trangchu?ma=XYZ → /nhapma', (await diaChi(t)) === '/nhapma' && (await t.locator('#nmb-o').inputValue().catch(() => null)) === 'XYZ');
   });
   await ca('data-nd và cỡ màn', { ua: UA.safari17, luu: tuKhoa({ 'cai.appStore': LINK_AS }) }, async (t) => {
     const DM = await nap('src/noiDung/nd/index.js'), co = new Set((DM.DANH_MUC || []).map((m) => m.khoa));

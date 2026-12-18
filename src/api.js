@@ -77,7 +77,7 @@ export function ngam(f) { soNgam++; try { return f(); } finally { soNgam--; } }
 // ném thẳng, không hỏi lại (không vòng lặp). Lúc khách đọc màn đồng ý KHÔNG tính là lượt chờ (vòng xoay không che màn).
 // Lệnh gửi TRƯỚC lúc khách vừa đồng ý (soLanDongY tăng) mà 403 về muộn → gửi lại thẳng, không mở màn lần hai.
 // `tuy` (tuỳ chọn, POST /don): `khiCho()` — POS vừa trả CHUA_DONG_Y (chắc CHƯA tạo), trước khi chờ khách; `truocGuiLai()` — ngay trước lần gửi lại, trả false = thôi gửi.
-const CUA_CAN_DONG_Y = /^\/(don|nhan-diem|nhan-ma-bill|gift-card\/nhap|qua\/[^/]+\/doi)$/;
+const CUA_CAN_DONG_Y = /^\/(don|nhan-diem|nhan-ma-bill|nhap-ma-bill|gift-card\/nhap|qua\/[^/]+\/doi)$/;
 
 function goi(phuongThuc, duong, than, choMs, tuy = {}) {
   const laNgam = !!soNgam || CUA_NGAM.includes(duong); // đọc ĐỒNG BỘ lúc gọi (lần gửi lại chạy sau await — không đọc lại cờ)
@@ -173,6 +173,8 @@ export const layDon = (trang) => goi('GET', `/don?trang=${trang}`);
 export const layChiTietDon = (ma) => goi('GET', `/don/${encodeURIComponent(ma)}`);
 export const nhanMaBill = (ma) => goi('POST', '/nhan-ma-bill', { ma });
 export const nhanDiem = (ma) => goi('POST', '/nhan-diem', { ma });
+// KH-NHAP-MA-2 (LAM-TRON-1b): nhập mã hoá đơn → điểm (× hệ số) + tiền thừa vào ví; gửi lại cùng mã → kết quả cũ + da_nhan_truoc.
+export const nhapMaBill = (ma) => goi('POST', '/nhap-ma-bill', { ma });
 export const datPin = (pin, pinLai, pinCu) => goi('PUT', '/pin', { pin, pin_lai: pinLai, ...(pinCu ? { pin_cu: pinCu } : {}) }); // pin_cu: đổi PIN (v22)
 // Đặt đơn (hợp đồng v9). Thân dựng ở datDon.js. POST /don chờ tối đa MS_CHO_DAT_DON rồi coi là "chưa rõ" (datDon.guiDonAnToan gửi lại cùng khoá).
 const MS_CHO_DAT_DON = 20000;
