@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { nhapMaBill } from '../api.js';
-import { nd, ndDau } from '../noiDung/nd.js';
+import { nd, ndAnh, ndDau, ndHien } from '../noiDung/nd.js';
 import { chuanHoaMa, docKetQua, maTho, nhomMa, soNguyen } from '../maBill.js';
 import { dungCua, cuaDiem, cuaToi, cuaVoucher, lamMoi } from '../duLieuKhach.js';
 import { dinhDangGia, dinhDangSo } from '../dinhDang.js';
@@ -16,6 +16,7 @@ import '../giaoDien/nhap_ma.css';
 // 429 → đếm ngược `thu_lai_sau_giay`, KHOÁ nút tới hết (hợp đồng v61); POS thiếu trường → lời POS (không số bịa). App KHÔNG tính số nào — hiện nguyên số POS.
 // Ô mã: chia nhóm 4 như in trên bill, dán được (maTho bỏ ký tự lạ), nút sáng khi đúng dạng (chuanHoaMa — một hàm với link QR). Lỗi POS hiện nguyên dưới ô, GIỮ mã;
 // mất mạng (MANG_LOI) → câu riêng + nút "Thử lại" (gửi lại cùng mã). Thành công → thẻ ✓ "+N điểm" (diem_cong của POS) + điểm hiện có (đọc lại /diem).
+// KH-BILL-MAU: dưới nút là khối "Mã nằm ở đâu?" + ảnh bill mẫu (nmb.anhBill, công tắc hien.nmb.anhBill) — chỉ ở trạng thái nhập, không ở thẻ kết quả.
 // `maSan`: mã từ link QR bill CŨ (?ma=, in trước v61) — điền sẵn, KHÔNG tự gửi; thử một lần (khiThu) thì App thôi giữ mã.
 export default function NhapMaBill({ maSan = '', khiThu, lui, moVi, veTrangChu }) {
   const [ma, datMa] = useState(maTho(maSan));
@@ -90,6 +91,13 @@ export default function NhapMaBill({ maSan = '', khiThu, lui, moVi, veTrangChu }
         {...ndDau(dang ? 'nmb.dangGui' : loi && loi.mang ? 'nmb.thuLai' : 'nmb.nut')}>
         {dang ? nd('nmb.dangGui') : loi && loi.mang ? nd('nmb.thuLai') : nd('nmb.nut')}
       </button>
+      {ndHien('hien.nmb.anhBill') && (
+        <div className="card nmb-bill">
+          <Chu k="nmb.anhBill.t" as="div" className="nmb-bill-t" />
+          <Chu k="nmb.anhBill.p" as="div" className="nmb-bill-p" />
+          <img className="nmb-bill-anh" src={ndAnh('nmb.anhBill')} width="660" height="960" alt={nd('nmb.anhBill.p')} loading="lazy" decoding="async" {...ndDau('nmb.anhBill')} />
+        </div>
+      )}
     </Man>
   );
 }

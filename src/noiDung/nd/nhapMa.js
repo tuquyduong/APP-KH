@@ -1,6 +1,6 @@
 // Danh mục nội dung — màn NHẬP MÃ HOÁ ĐƠN (KH-NHAP-MA, khung chuẩn chủ quán 16.12): ô mã to chia nhóm, nút Nhận điểm, thẻ kết quả + lối vào ở Ví / Trang chủ.
 // Khuôn mục và luật: src/noiDung/nd.js (CLAUDE.md §11). Tới được ở /admin: Đi tới màn → "Nhập mã hoá đơn"; ô "Tìm chữ" (gắn ở src/noiDung/manNhom.js, tuyến `nhapma`).
-// Ảnh "mã nằm ở đâu trên hoá đơn": thêm khi POS gửi ảnh bill mẫu sau LAM-TRON-1 (mục ảnh không được để trống mặc định — kiemDanhMuc).
+// Ảnh "mã nằm ở đâu trên hoá đơn" (KH-BILL-MAU, ảnh bill POS in 18.12; mã thật trên bill thay bằng mã mẫu 4821 7730): đổi ảnh ở /admin khi mẫu bill POS đổi.
 // Lời LỖI của POS hiện nguyên (khoá nm.loi của nhóm Ưu đãi, chung với ô nhập mã cũ); lỗi mạng dùng câu riêng ở đây.
 
 const M = 'Nhập mã hoá đơn';
@@ -34,5 +34,9 @@ export const NHAP_MA = [
   chu('nmb.vao.phu', 'Lối vào (Ví, Trang chủ): dòng nhỏ dưới tên', 'Nhận điểm từ hoá đơn mua ở quầy'),
   hien('hien.home.nhapMa', 'Trang chủ: hàng "Nhập mã hoá đơn"'),
   hien('hien.vt.nhapMa', 'Ví: hàng "Nhập mã hoá đơn"'),
+  chu('nmb.anhBill.t', 'Khối ảnh hoá đơn: dòng đầu', 'Mã nằm ở đâu?'),
+  chu('nmb.anhBill.p', 'Khối ảnh hoá đơn: dòng nhỏ', 'Mã 8 số in trong ô khung đỏ, cuối hoá đơn.'),
+  { khoa: 'nmb.anhBill', man: M, ten: 'Khối ảnh hoá đơn: ảnh bill mẫu chỉ chỗ in mã (ảnh dọc)', loai: 'anh', macDinh: '/anh/bill-mau.webp', tiLe: 'tự do' },
+  hien('hien.nmb.anhBill', 'Hiện khối ảnh hoá đơn "Mã nằm ở đâu?" dưới nút Nhận điểm'),
   hien('hien.ud.nhapMa', 'Ưu đãi: khối "Nhập mã trên hoá đơn" (hàng mở màn Nhập mã hoá đơn — KH-NHAP-MA-2)'),
 ];

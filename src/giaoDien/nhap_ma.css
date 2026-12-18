@@ -15,3 +15,8 @@
 #nhapma .nmb-ok-p{ font-size:12.5px; color:var(--muted); margin-top:4px; line-height:1.5; }
 #nhapma .nmb-hai{ display:flex; gap:10px; margin-top:10px; }
 #nhapma .nmb-hai .ghost-btn{ flex:1; text-align:center; justify-content:center; }
+/* KH-BILL-MAU — khối "Mã nằm ở đâu?": ảnh bill dọc, giữ tỉ lệ (height:auto), hẹp lại để không chiếm hết màn. */
+#nhapma .nmb-bill{ margin-top:18px; padding:14px 14px 16px; text-align:center; }
+#nhapma .nmb-bill-t{ font-size:13px; font-weight:600; color:var(--forest); }
+#nhapma .nmb-bill-p{ font-size:12px; color:var(--muted); margin:2px 0 10px; line-height:1.45; }
+#nhapma .nmb-bill-anh{ display:block; width:100%; max-width:260px; height:auto; margin:0 auto; border-radius:10px; border:1px solid var(--line); }

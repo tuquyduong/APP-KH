@@ -1,0 +1,4 @@
+# KH-BILL-MAU — bằng chứng đỏ (gốc 3f16cf3) → xanh (nhánh)
+Gốc (KHONG_TRINH_DUYET=1): KHBILLMAU 4 đạt · 8 hỏng (sau soát vòng 1).
+Nhánh: KHBILLMAU 12/0 (KHONG_TRINH_DUYET=1); Chromium (máy làm việc, sau soát vòng 1): 33/0. npm test (KHONG_TRINH_DUYET=1) 180 đạt · 0 hỏng.
+SỐ CA cong_cu/thu_KHBILLMAU.js: 12
