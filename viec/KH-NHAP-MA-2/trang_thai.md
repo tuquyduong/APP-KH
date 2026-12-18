@@ -28,3 +28,4 @@ NGHIỆM THU 6/8 (thiếu MT2, MT4). Thiếu doi_chieu_demo.md, dòng Cổng.
 
 ## Cổng
 - `node tu_chay/cong.js chay . 8a496f3 HEAD viec/KH-NHAP-MA-2` (git clone riêng, npm ci, KHONG_TRINH_DUYET=1): CỔNG CHẠY ĐẠT (miễn A11 KHIOSWEB1, KHQUA1).
+HEAD ĐÃ KIỂM: b2466bdd40f527a0879d88a6ed8c2ed98ea7f191
