@@ -25,3 +25,6 @@ NGHIỆM THU 6/8 (thiếu MT2, MT4). Thiếu doi_chieu_demo.md, dòng Cổng.
 - NGHIỆM THU 8/8.
 - Ghi lại làm sau (không chặn): 429 rất dài (≤ 3600 giây) nên hiện phút; thẻ "đã nhận rồi" vẫn hiện "+điểm / +tiền thừa" của lần trước; miễn "Bài thử cũ sửa" KHIOSWEB1 / KHQUA1
   hợp lệ theo cổng nhưng trái chữ MAU_PHIEU (chỉ đổi phần Chromium); gỡ nhanDiem / nhanMaBill khỏi api.js khi POS báo gỡ hai cửa cũ.
+
+## Cổng
+- `node tu_chay/cong.js chay . 8a496f3 HEAD viec/KH-NHAP-MA-2` (git clone riêng, npm ci, KHONG_TRINH_DUYET=1): CỔNG CHẠY ĐẠT (miễn A11 KHIOSWEB1, KHQUA1).
