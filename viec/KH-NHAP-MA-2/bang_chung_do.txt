@@ -1,6 +1,6 @@
 # KH-NHAP-MA-2 — bằng chứng đỏ (gốc 8a496f3) → xanh (nhánh)
 Gốc (KHONG_TRINH_DUYET=1): KHNHAPMA2 0 đạt · 21 hỏng (sau soát vòng 1) · KHNHAPMA 5 hỏng · KHKHOP2 6 · KHND3c 3 · KHUI3d 4 · KHTAI1 1 · KHNHANH1 1 · KHDONGY2 2 · KHLINK1 1 · KHXEM1 1 · KHVC2 1 · KHHD59 2.
-Nhánh: tất cả xanh; Chromium (máy làm việc, sau soát vòng 1): KHNHAPMA2 47/0 · KHNHAPMA 40/0 · KHKHOP2 25/0 · KHTAI1 78/0 · KHUI3d 178/0 · KHDONGY2 98/0 · KHIOSWEB1 165/0 · KHQUA1 186/0 · KHNHANH1 231/0. npm test (KHONG_TRINH_DUYET=1) 179 đạt · 0 hỏng.
+Nhánh: tất cả xanh; Chromium (máy làm việc, sau soát vòng 1): KHNHAPMA2 48/0 · KHNHAPMA 40/0 · KHKHOP2 25/0 · KHTAI1 78/0 · KHUI3d 178/0 · KHDONGY2 98/0 · KHIOSWEB1 165/0 · KHQUA1 186/0 · KHNHANH1 231/0. npm test (KHONG_TRINH_DUYET=1) 179 đạt · 0 hỏng.
 SỐ CA cong_cu/thu_KHNHAPMA2.js: 21
 SỐ CA cong_cu/thu_KHNHAPMA.js: 10
 SỐ CA cong_cu/thu_KHKHOP2.js: 23

@@ -19,3 +19,9 @@ NGHIỆM THU 6/8 (thiếu MT2, MT4). Thiếu doi_chieu_demo.md, dòng Cổng.
 - (5) canDangNhap bỏ nhánh uudai + mã (KHUI3d B3 theo luật mới). (6) A2 thêm tiền thừa chuỗi / âm / lẻ / true → 0; B2b tiền thừa 0 → không dòng.
 - NGHI đã xử: hệ số lẻ hiện "×1,5"; useEffect maSan; manNhom uudai + 'Nhập mã hoá đơn'; công tắc hien.ud.nhapMa (trong UuDaiNhapMa). doi_chieu_demo.md thêm.
 - Còn để thử tay: Zalo / App iPhone mở link ?ma= cũ; đếm ngược thật khi POS trả 429.
+
+## Soát độc lập vòng 2 (cùng agent, 18.12) — ĐẠT
+- 6 lỗi vòng 1 sửa thật (đếm ngược thử 3 giây: hết thì mở nút; Enter khi đang đếm không gửi; vãng lai còn mã vào /uudai ở lại). Chromium 12 bài xanh (KHNHAPMA2 48/0…), npm test 179/0, cổng ĐẠT.
+- NGHIỆM THU 8/8.
+- Ghi lại làm sau (không chặn): 429 rất dài (≤ 3600 giây) nên hiện phút; thẻ "đã nhận rồi" vẫn hiện "+điểm / +tiền thừa" của lần trước; miễn "Bài thử cũ sửa" KHIOSWEB1 / KHQUA1
+  hợp lệ theo cổng nhưng trái chữ MAU_PHIEU (chỉ đổi phần Chromium); gỡ nhanDiem / nhanMaBill khỏi api.js khi POS báo gỡ hai cửa cũ.
