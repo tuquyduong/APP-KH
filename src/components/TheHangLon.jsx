@@ -50,7 +50,7 @@ export function TheHang({ hangKhach, moHang, khach, chuaHv = false }) {
     const c = giaCot(h);
     return (
       <div className={`tier-card the-ud${chuaHv ? ' chua-hv' : ''}`}>{/* chuaHv (KH-CHUA-HV-2): biết chắc khách chưa là hội viên → nền + chữ nhạt, nút mua giữ đậm, nhãn góc to (the_hang.css) */}
-        <div className="ud-hang"><div className="hang-logo"><img className="tqd-logo" src={ndAnh('home.logo')} alt="" {...ndDau('home.logo')} /><div className="brand"><Chu k="home.the.nhan" /><Chu k="home.the.phu" as="small" /></div></div><Chu k="ud.the.chuaCo" className="ud-nhan" /></div>
+        <div className="ud-hang"><div className="hang-logo"><img className="tqd-logo" src={ndAnh('home.logo')} alt="" {...ndDau('home.logo')} /><div className="brand"><Chu k="home.the.nhan" /><Chu k="home.the.phu" as="small" /></div></div>{chuaHv ? <Chu k="ud.the.chuaHvNhan" className="ud-nhan" /> : <Chu k="ud.the.chuaCo" className="ud-nhan" />}</div>
         <Chu k="ud.the.moi" as="div" className="ud-nho ud-tren" />
         <div className="ud-ten" {...POS}>{h.ten}</div>
         <div className="ud-chip"><span {...ndDau('ud.the.chipGiam')}>{nd('ud.the.chipGiam', { phanTram: h.phan_tram })}</span>{h.phan_tram_nhom_dac_biet > 0 && <span {...ndDau('ud.the.chipDb')}>{nd('ud.the.chipDb', { phanTram: h.phan_tram_nhom_dac_biet })}</span>}</div>

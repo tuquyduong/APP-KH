@@ -28,7 +28,7 @@ import { khoGioHoatDong, trangThaiQuan, baoNghi } from '../gioHoatDong.js';
 import { dungKho } from '../kho.js';
 import { tenXungHo } from '../noiDung/dangNhap.js';
 import { dungGia } from '../heThong.js';
-import { chuaHoiVien, nhacGiaHan } from '../giaHang.js';
+import { chuaHoiVien, hangCoGiam, nhacGiaHan, trangThaiTheUuDai } from '../giaHang.js';
 import '../giaoDien/the_hang.css'; // KH-CHUA-HV-2: kiểu thẻ mờ "Chưa là hội viên" (#home .pc-mini.chua-hv)
 import { Ico } from '../components/BieuTuong.jsx';
 import { TheMoiBan } from '../components/MoiBanBe.jsx';
@@ -106,6 +106,9 @@ function DauHoiVien({ moQR, moUuDai, ke, moHang, chuong }) {
   // KH-CHUA-HV-2 (chủ quán 19.12): khách chưa là hội viên → thẻ MỜ + "Chưa là hội viên" (điểm vẫn rõ), chạm → Hạng thành viên. Cùng quy tắc với Ưu đãi / Tài khoản.
   const chuaHv = chuaHoiVien(toi.dl, dsHang, bayGio()) && ndHien('hien.ud.the.mo');
   const moThe = chuaHv ? () => moHang() : moUuDai;
+  // Nhãn "Hạng …" chỉ khi hạng CÒN hạn (cùng trangThaiTheUuDai với Ưu đãi): /toi còn trả hạng đã quá hạn → không vừa "Chưa là hội viên" vừa "Hạng Vàng"
+  const ttHang = hang && Array.isArray(dsHang) ? trangThaiTheUuDai(hangCoGiam(dsHang), hang, bayGio()) : null;
+  const hienHang = !!hang && !(Array.isArray(dsHang) && (!ttHang || ttHang.kieu === 'chua'));
   return (
     <DauChung
       chao={loiChao(coBayGio() ? bayGio() : '', tenXungHo(k && k.xung_ho), k && k.ten)}
@@ -121,7 +124,7 @@ function DauHoiVien({ moQR, moUuDai, ke, moHang, chuong }) {
           {chuaHv && <div className="hv-mo"><Chu k="home.the.chuaHv" as="b" /><Chu k="home.the.chuaHv.p" as="small" /></div>}
           <div className="card-bottom">
             <div>
-              {hang && <div className="tier" {...ndDau('home.hang.ten')}><IcoVe ten="crown" s={12} /> <Chu k="home.hang" bien={{ hang: hang.ten }} /></div>}
+              {hienHang && <div className="tier" {...ndDau('home.hang.ten')}><IcoVe ten="crown" s={12} /> <Chu k="home.hang" bien={{ hang: hang.ten }} /></div>}
               <div className="num" {...ndDau('home.diem.so')}>{diem.dl ? dinhDangSo(diem.dl.points) : '—'} <Chu k="home.diem" /></div>
             </div>
           </div>

@@ -47,8 +47,10 @@ async function tinh() {
   k('B2 Trang chủ: 2 dòng chữ qua <Chu> (data-nd) chỉ khi chuaHv, ngay sau card-top (điểm giữ ở card-bottom)', /<\/div>\s*\{chuaHv && <div className="hv-mo"><Chu k="home\.the\.chuaHv" as="b" \/><Chu k="home\.the\.chuaHv\.p" as="small" \/><\/div>\}\s*<div className="card-bottom">/.test(tc));
   k('B3 Tài khoản: thẻ "chưa" thêm lớp chua-hv khi chuaHv; nút mua NutThe không bị lớp mờ', /className=\{`tier-card the-ud\$\{chuaHv \? ' chua-hv' : ''\}`\}/.test(thl));
   const css = docTho('src/giaoDien/the_hang.css').split('KH-CHUA-HV-2')[1] || '';
-  k('B3 CSS: phần mờ chỉ ở logo / hạng / chip / giá (không .ud-day, không nút); nhãn góc 15px', /\.the-ud\.chua-hv \.ud-gia\{|\.the-ud\.chua-hv \.ud-gia,/.test(css.replace(/\s+/g, '')) || /\.the-ud\.chua-hv \.ud-gia\{/.test(css)
-    ? !/\.chua-hv \.ud-day|\.chua-hv \.ud-nut|\.chua-hv button/.test(css) && /\.the-ud\.chua-hv \.ud-nhan\{ font-size:15px;/.test(css) : false, css.slice(0, 200));
+  k('B3 CSS: phần mờ chỉ ở logo / hạng / chip / giá (không .ud-day, không nút); nhãn góc 15px', /\.the-ud\.chua-hv \.ud-gia\{ opacity:\.45;/.test(css)
+    && !/\.chua-hv \.ud-day|\.chua-hv \.ud-nut|\.chua-hv button/.test(css) && /\.the-ud\.chua-hv \.ud-nhan\{ font-size:15px;/.test(css), css.slice(0, 200));
+  k('B3 Tài khoản: nhãn góc "Chưa là hội viên" (ud.the.chuaHvNhan) CHỈ khi chuaHv; còn lại ud.the.chuaCo như cũ', /\{chuaHv \? <Chu k="ud\.the\.chuaHvNhan" className="ud-nhan" \/> : <Chu k="ud\.the\.chuaCo" className="ud-nhan" \/>\}/.test(thl));
+  k('B2 Trang chủ: nhãn "Hạng …" chỉ khi hạng CÒN hạn (trangThaiTheUuDai, không kieu chua)', /const hienHang = !!hang && !\(Array\.isArray\(dsHang\) && \(!ttHang \|\| ttHang\.kieu === 'chua'\)\);/.test(tc) && /\{hienHang && <div className="tier"/.test(tc));
 
   console.log('C — danh mục');
   const ND = await nap('src/noiDung/nd.js'), DM = await nap('src/noiDung/nd/index.js');
@@ -56,7 +58,7 @@ async function tinh() {
   const m = (x) => ds.find((y) => y.khoa === x);
   k('C1 home.the.chuaHv / .p nhóm Trang chủ; mặc định "Chưa là hội viên" / "Xem & mua thẻ ›"', !!m('home.the.chuaHv') && m('home.the.chuaHv').man === 'Trang chủ' && m('home.the.chuaHv').macDinh === 'Chưa là hội viên'
     && !!m('home.the.chuaHv.p') && m('home.the.chuaHv.p').man === 'Trang chủ' && m('home.the.chuaHv.p').macDinh === 'Xem & mua thẻ ›');
-  k('C1 nhãn góc thẻ lớn ud.the.chuaCo mặc định "Chưa là hội viên"; công tắc hien.ud.the.mo ghi rõ cả 3 màn', !!m('ud.the.chuaCo') && m('ud.the.chuaCo').macDinh === 'Chưa là hội viên'
+  k('C1 nhãn góc: ud.the.chuaCo giữ "Chưa có thẻ", ud.the.chuaHvNhan "Chưa là hội viên"; công tắc hien.ud.the.mo ghi rõ cả 3 màn', !!m('ud.the.chuaCo') && m('ud.the.chuaCo').macDinh === 'Chưa có thẻ' && !!m('ud.the.chuaHvNhan') && m('ud.the.chuaHvNhan').macDinh === 'Chưa là hội viên'
     && !!m('hien.ud.the.mo') && /Trang chủ/.test(m('hien.ud.the.mo').ten) && /Tài khoản/.test(m('hien.ud.the.mo').ten));
   k('C1 kiemDanhMuc sạch', !!ND && ND.kiemDanhMuc(ds).length === 0, ND ? J(ND.kiemDanhMuc(ds)).slice(0, 200) : 'không nạp được nd.js');
 }
@@ -118,7 +120,7 @@ async function trinhDuyet(pw) {
         const r = c.getBoundingClientRect(), rn = nhan.getBoundingClientRect();
         return { nhan: nhan.textContent, nd: nhan.getAttribute('data-nd'), co: parseFloat(getComputedStyle(nhan).fontSize), opNhan: op(nhan), opNut: nut ? op(nut) : -1, opTen: op(ten), trong: rn.right <= r.right + 0.5 && rn.left >= r.left - 0.5, tran: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 };
       }, TK);
-      k(`D2 [${rong}] Tài khoản: nhãn "Chưa là hội viên" 15px, rõ, data-nd ud.the.chuaCo`, a.nhan === 'Chưa là hội viên' && a.nd === 'ud.the.chuaCo' && a.co === 15 && a.opNhan === 1, J(a));
+      k(`D2 [${rong}] Tài khoản: nhãn "Chưa là hội viên" 15px, rõ, data-nd ud.the.chuaHvNhan`, a.nhan === 'Chưa là hội viên' && a.nd === 'ud.the.chuaHvNhan' && a.co === 15 && a.opNhan === 1, J(a));
       k(`D2 [${rong}] Tài khoản: tên hạng mờ, nút "Xem & mua thẻ" RÕ; không tràn`, a.opTen < 1 && a.opNut === 1 && a.trong && !a.tran, J(a));
       if (luuAnh) await t.screenshot({ path: path.join(luuAnh, `taikhoan_chua_hv_${rong}.png`) });
     });
@@ -132,12 +134,19 @@ async function trinhDuyet(pw) {
     await vao(t, '/taikhoan');
     k('D3 có hạng: Tài khoản không có thẻ mờ', (await t.locator('#account .chua-hv').count()) === 0);
   });
+  await may('D3b hạng đã quá hạn', { hang: { ...BAC, het_han: '2026-01-01T23:59:59' } }, async (t) => {
+    await vao(t, '/trangchu');
+    await t.locator(`${TC}.chua-hv`).waitFor();
+    k('D3b hạng quá hạn: Trang chủ mờ "Chưa là hội viên" và KHÔNG còn nhãn "Hạng …"', (await t.locator('#home .pc-mini .tier').count()) === 0 && /Chưa là hội viên/.test(await t.locator(TC).innerText()));
+  });
   await may('D4 tóm tắt + /toi lỗi', {}, async (t, toiHong) => {
     await vao(t, '/trangchu');
     await t.locator(`${TC}.chua-hv`).waitFor();
     toiHong.bat = true;
     await t.reload(); await t.waitForTimeout(1500);
     k('D4 chỉ có bản tóm tắt trên máy, /toi lỗi → Trang chủ KHÔNG mờ, không "Chưa là hội viên"', (await t.locator(`${TC}.chua-hv`).count()) === 0 && (await t.locator('#home .hv-mo').count()) === 0);
+    await vao(t, '/taikhoan'); await t.waitForTimeout(800);
+    k('D4 Tài khoản (chỉ tóm tắt): không mờ, không nói "Chưa là hội viên"', (await t.locator('#account .chua-hv').count()) === 0 && !/Chưa là hội viên/.test(await t.locator('#account').innerText()));
   });
   await may('D5 tắt công tắc', { nd: { 'hien.ud.the.mo': false } }, async (t) => {
     await vao(t, '/trangchu');
@@ -145,7 +154,7 @@ async function trinhDuyet(pw) {
     k('D5 hien.ud.the.mo tắt → Trang chủ không mờ', (await t.locator(`${TC}.chua-hv`).count()) === 0);
     await vao(t, '/taikhoan');
     await t.locator(TK).waitFor();
-    k('D5 hien.ud.the.mo tắt → Tài khoản không mờ', (await t.locator('#account .chua-hv').count()) === 0);
+    k('D5 hien.ud.the.mo tắt → Tài khoản không mờ, nhãn góc "Chưa có thẻ" như cũ', (await t.locator('#account .chua-hv').count()) === 0 && (await t.locator('#account .ud-nhan').innerText()) === 'Chưa có thẻ');
   });
   await trinh.close();
 }

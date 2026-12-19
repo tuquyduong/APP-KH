@@ -224,7 +224,8 @@ async function trinhDuyet(pw) {
   await may('B1 chua giữ nguyên', { S0: { hang: null } }, async ({ t }) => { // khách đăng nhập chưa có hạng (vãng lai không có Tài khoản)
     await mo(t, '/taikhoan');
     await doiChu(t, '#account .the-ud', /Trở thành hội viên/);
-    k('B1 [chua] thẻ mời mua GIỮ NGUYÊN: .tier-card.the-ud, "Chưa có thẻ", không .thv', (await dem(t, '#account .tier-card.the-ud')) === 1 && /Chưa có thẻ/.test(await chu(t, '#account .the-ud')) && (await dem(t, '#account .thv')) === 0);
+    // KH-CHUA-HV-2 (chủ quán 19.12): biết chắc chưa là hội viên → nhãn "Chưa là hội viên" (thẻ mờ); "Chưa có thẻ" khi chưa biết chắc / tắt công tắc
+    k('B1 [chua] thẻ mời mua GIỮ NGUYÊN: .tier-card.the-ud, "Chưa là hội viên", không .thv', (await dem(t, '#account .tier-card.the-ud')) === 1 && /Chưa là hội viên/.test(await chu(t, '#account .the-ud')) && (await dem(t, '#account .thv')) === 0);
   });
 
   // ===== B2 Theo dõi đơn

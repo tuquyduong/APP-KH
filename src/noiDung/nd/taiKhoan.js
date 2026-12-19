@@ -139,7 +139,8 @@ export const TAI_KHOAN = [
   cU('ud.ct.moiNhap', 'Ưu đãi: lời mời nhập ngày sinh (thẻ sinh nhật)', 'Nhập ngày sinh ở Thông tin cá nhân để nhận ưu đãi sinh nhật'),
   kU('ud.ct.pos', 'Tên, mô tả chương trình đặc biệt', 'pos', 'POS › Chương trình'),
   // Thẻ hội viên theo tình trạng (KH-THE-2 E2) — MỖI trạng thái một nút
-  cU('ud.the.chuaCo', 'Thẻ hội viên (chưa có hạng): nhãn góc', 'Chưa là hội viên'), // KH-CHUA-HV-2 (chủ quán 19.12): đổi từ "Chưa có thẻ" cho khớp Trang chủ / Ưu đãi
+  cU('ud.the.chuaCo', 'Thẻ hội viên (chưa có hạng): nhãn góc', 'Chưa có thẻ'),
+  cU('ud.the.chuaHvNhan', 'Thẻ hội viên ở Tài khoản, khi BIẾT CHẮC khách chưa là hội viên (thẻ mờ): nhãn góc', 'Chưa là hội viên'), // KH-CHUA-HV-2 (chủ quán 19.12 18:45, chữ to hơn)
   cU('ud.the.moi', 'Thẻ hội viên (chưa có hạng): dòng trên tên hạng', 'Trở thành hội viên'),
   cU('ud.the.chipGiam', 'Thẻ hội viên (chưa có hạng): chip mức giảm', 'Giảm {phanTram}% mọi đơn', { bien: ['phanTram'] }),
   cU('ud.the.chipDb', 'Thẻ hội viên (cả chưa có hạng lẫn có hạng): chip nhóm đặc biệt', 'Món đặc biệt giảm {phanTram}%', { bien: ['phanTram'] }),

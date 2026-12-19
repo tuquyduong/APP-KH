@@ -438,7 +438,8 @@ async function trinhDuyet(pw) {
     await doiChu(t, '#account .ud-the, #account .the-ud', /Trở thành hội viên/);
     const v = await theUD(t).innerText();
     k('E1 thẻ hạng ngay sau thẻ tên ở đầu Tài khoản (cả khi chưa có hạng — KH-UUDAI-GON 11:21)', await dau(t));
-    k('E2 chưa hạng: "Chưa có thẻ", "Trở thành hội viên", Vàng, 2 chip, "Từ 100.000đ / tháng", một nút "Xem & mua thẻ ›"', /Chưa có thẻ/.test(v) && /Trở thành hội viên[\s\S]*Vàng/.test(v) && /Giảm 3% mọi đơn/.test(v) && /Món đặc biệt giảm 4%/.test(v) && /Từ[\s\S]*100\.000đ[\s\S]*\/ tháng/.test(v) && (await nutChinh(t).count()) === 1 && /Xem & mua thẻ ›/.test(await nutChinh(t).innerText()), v);
+    // KH-CHUA-HV-2 (chủ quán 19.12): khách BIẾT CHẮC chưa là hội viên (/toi thật) → nhãn góc "Chưa là hội viên" (ud.the.chuaHvNhan), thẻ mờ; "Chưa có thẻ" còn ở khi chưa biết chắc / tắt công tắc
+    k('E2 chưa hạng: "Chưa là hội viên", "Trở thành hội viên", Vàng, 2 chip, "Từ 100.000đ / tháng", một nút "Xem & mua thẻ ›"', /Chưa là hội viên/.test(v) && /Trở thành hội viên[\s\S]*Vàng/.test(v) && /Giảm 3% mọi đơn/.test(v) && /Món đặc biệt giảm 4%/.test(v) && /Từ[\s\S]*100\.000đ[\s\S]*\/ tháng/.test(v) && (await nutChinh(t).count()) === 1 && /Xem & mua thẻ ›/.test(await nutChinh(t).innerText()), v);
     await chup(t, 'taikhoan_chua');
     await nutChinh(t).click();
     k('E2 nút → /uudai/hang?h=2', await doi(t, async () => /\/uudai\/hang\?h=2$/.test(t.url())));
