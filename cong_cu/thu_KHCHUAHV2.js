@@ -50,7 +50,7 @@ async function tinh() {
   k('B3 CSS: phần mờ chỉ ở logo / hạng / chip / giá (không .ud-day, không nút); nhãn góc 15px', /\.the-ud\.chua-hv \.ud-gia\{ opacity:\.45;/.test(css)
     && !/\.chua-hv \.ud-day|\.chua-hv \.ud-nut|\.chua-hv button/.test(css) && /\.the-ud\.chua-hv \.ud-nhan\{ font-size:15px;/.test(css), css.slice(0, 200));
   k('B3 Tài khoản: nhãn góc "Chưa là hội viên" (ud.the.chuaHvNhan) CHỈ khi chuaHv; còn lại ud.the.chuaCo như cũ', /\{chuaHv \? <Chu k="ud\.the\.chuaHvNhan" className="ud-nhan" \/> : <Chu k="ud\.the\.chuaCo" className="ud-nhan" \/>\}/.test(thl));
-  k('B2 Trang chủ: nhãn "Hạng …" chỉ khi hạng CÒN hạn (trangThaiTheUuDai, không kieu chua)', /const hienHang = !!hang && !\(Array\.isArray\(dsHang\) && \(!ttHang \|\| ttHang\.kieu === 'chua'\)\);/.test(tc) && /\{hienHang && <div className="tier"/.test(tc));
+  k('B2 Trang chủ: nhãn "Hạng …" chỉ khi hạng CÒN hạn (trangThaiTheUuDai, không kieu chua)', /const hienHang = !!ttHang && ttHang\.kieu !== 'chua';/.test(tc) && /\{hienHang && <div className="tier"/.test(tc));
 
   console.log('C — danh mục');
   const ND = await nap('src/noiDung/nd.js'), DM = await nap('src/noiDung/nd/index.js');

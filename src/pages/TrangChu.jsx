@@ -107,8 +107,8 @@ function DauHoiVien({ moQR, moUuDai, ke, moHang, chuong }) {
   const chuaHv = chuaHoiVien(toi.dl, dsHang, bayGio()) && ndHien('hien.ud.the.mo');
   const moThe = chuaHv ? () => moHang() : moUuDai;
   // Nhãn "Hạng …" chỉ khi hạng CÒN hạn (cùng trangThaiTheUuDai với Ưu đãi): /toi còn trả hạng đã quá hạn → không vừa "Chưa là hội viên" vừa "Hạng Vàng"
-  const ttHang = hang && Array.isArray(dsHang) ? trangThaiTheUuDai(hangCoGiam(dsHang), hang, bayGio()) : null;
-  const hienHang = !!hang && !(Array.isArray(dsHang) && (!ttHang || ttHang.kieu === 'chua'));
+  const ttHang = hang && trangThaiTheUuDai(hangCoGiam(dsHang), hang, bayGio()); // hangCoGiam(không mảng) = [] → quá hạn ra null (như Ưu đãi)
+  const hienHang = !!ttHang && ttHang.kieu !== 'chua';
   return (
     <DauChung
       chao={loiChao(coBayGio() ? bayGio() : '', tenXungHo(k && k.xung_ho), k && k.ten)}
