@@ -58,7 +58,6 @@ const KHONG_GAN = {
   'hien.hoso.thongTinThem': 'mục bật / tắt thẻ Email + Giới tính (ndHien, KH-HOSO-1) — không phải chữ, không có phần tử riêng',
   'hien.tk.danhGia': 'mục bật / tắt thẻ mời đánh giá Google (ndHien ở TaiKhoan.jsx) — không phải chữ, không có phần tử riêng', // KH-GOOGLE-1
   'hien.ud.the': 'mục bật / tắt khối thẻ hội viên (ndHien) — không phải chữ, không có phần tử riêng', // KH-THE-2 (ud.hang.goi / ud.hang.db bỏ cùng thẻ cũ)
-  'hien.ud.the.mo': 'mục bật / tắt thẻ MỜ khi khách chưa là hội viên (ndHien ở UuDai.jsx DaiHang, KH-UD-CHUA-HV) — không phải chữ, không có phần tử riêng',
   'tk.vi': 'ghép vào dòng phụ "Điểm, ví và voucher" ở Tài khoản (data-nd="tk.khach" của cả dòng — KH-UUDAI-GON góp ý 11:21)', 'tk.diem': 'như tk.vi', 'tk.voucher': 'như tk.vi',
   'hien.ud.dai': 'mục bật / tắt dải thẻ hạng thu gọn ở đầu Ưu đãi (ndHien, KH-UUDAI-GON) — không phải chữ, không có phần tử riêng',
   'hien.ud.moi': 'mục bật / tắt lưới Ưu đãi mới (ndHien, KH-UUDAI-GON) — không phải chữ, không có phần tử riêng',
@@ -390,13 +389,13 @@ async function trinhDuyet(pw) {
       const v0 = await t.evaluate(() => ({ h1: document.querySelector('#rewards h1')?.textContent, heads: [...document.querySelectorAll('#rewards .sec-head h2')].map((e) => e.textContent).filter((x) => ['Nhập mã trên hoá đơn', 'Ví voucher', 'Lịch sử điểm'].includes(x)), nhan: [...document.querySelectorAll('#rewards .ud-thanh .l')].map((e) => e.textContent), more: document.querySelector('#rewards .more-l span')?.textContent }));
       Object.assign(v0, await theTk());
       const d0r = await dau(t, '#rewards'), d0 = { nd: d0r.nd + v0.d.nd, khoa: d0r.khoa + v0.d.khoa };
-      k('E1 Ưu đãi (hội viên) mặc định như cũ: "Ưu đãi của tôi", 3 tiêu đề, nhãn điểm / ví, "Xem tất cả", thẻ hội viên (tên, % giảm, hạn thẻ — KH-THE-2; ở đầu Tài khoản từ KH-UUDAI-GON); có data-nd (≥ 12) và data-nd-khoa (≥ 5)', v0.h1 === 'Ưu đãi của tôi' && v0.heads.join('|') === 'Nhập mã trên hoá đơn|Ví voucher|Lịch sử điểm' && v0.nhan.join('|') === 'Điểm tích lũy|Voucher trong ví|Số dư ví' && v0.more === 'Xem tất cả'
+      k('E1 Ưu đãi (hội viên) mặc định như cũ: "Ưu đãi của tôi", 2 tiêu đề (Nhập mã chuyển sang Tài khoản — KH-UD-CHUA-HV), nhãn điểm / ví, "Xem tất cả", thẻ hội viên (tên, % giảm, hạn thẻ — KH-THE-2; ở đầu Tài khoản từ KH-UUDAI-GON); có data-nd (≥ 12) và data-nd-khoa (≥ 5)', v0.h1 === 'Ưu đãi của tôi' && v0.heads.join('|') === 'Ví voucher|Lịch sử điểm' && v0.nhan.join('|') === 'Điểm tích lũy|Voucher trong ví|Số dư ví' && v0.more === 'Xem tất cả'
         && v0.ten === 'Vàng' && v0.pct === 'Giảm 10% mọi đơn hàng' && /^Hết hạn 01\/01\/2027$/.test(v0.hh || '') && d0.nd >= 12 && d0.khoa >= 5, JSON.stringify({ v0, d0 }));
-      await datBan(t, { 'ud.tieuDeToi': 'Của tôi nè', 'ud.diem': 'Điểm hiện có', 'ud.xemTatCa': 'Mở hết', 'ud.the.giam': 'Bớt {phanTram}%', 'ud.the.hetHan': 'Hết hạn thẻ {ngay}', 'ud.lichSu': 'Điểm đã dùng', 'nm.nhanDiem': 'Cộng điểm' });
+      await datBan(t, { 'ud.tieuDeToi': 'Của tôi nè', 'ud.diem': 'Điểm hiện có', 'ud.xemTatCa': 'Mở hết', 'ud.the.giam': 'Bớt {phanTram}%', 'ud.the.hetHan': 'Hết hạn thẻ {ngay}', 'ud.lichSu': 'Điểm đã dùng' }); // KH-CHUA-HV-2: bỏ nm.nhanDiem — Ưu đãi không còn nút Nhận điểm (KH-NHAP-MA-2 / KH-UD-CHUA-HV)
       await t.waitForFunction(() => document.querySelector('#rewards h1')?.textContent === 'Của tôi nè');
       const v1 = await t.evaluate(() => ({ nhan: document.querySelector('#rewards .ud-thanh .l')?.textContent, more: document.querySelector('#rewards .more-l span')?.textContent, ls: [...document.querySelectorAll('#rewards .sec-head h2')].map((e) => e.textContent).find((x) => x === 'Điểm đã dùng'), nut: document.querySelector('#rewards .promo-box button')?.textContent }));
       { const c = await theTk(); v1.ten = c.pct; v1.hh = c.hh; }
-      k('E1 bản giả đổi 7 khoá Ưu đãi hội viên (tên màn, nhãn điểm, Xem tất cả, % giảm của thẻ, hạn thẻ, lịch sử, nút Nhận điểm) → đổi theo', v1.nhan === 'Điểm hiện có' && v1.more === 'Mở hết' && v1.ten === 'Bớt 10%' && v1.hh === 'Hết hạn thẻ 01/01/2027' && v1.ls === 'Điểm đã dùng' && v1.nut === 'Cộng điểm', JSON.stringify(v1));
+      k('E1 bản giả đổi 6 khoá Ưu đãi hội viên (tên màn, nhãn điểm, Xem tất cả, % giảm của thẻ, hạn thẻ, lịch sử) → đổi theo', v1.nhan === 'Điểm hiện có' && v1.more === 'Mở hết' && v1.ten === 'Bớt 10%' && v1.hh === 'Hết hạn thẻ 01/01/2027' && v1.ls === 'Điểm đã dùng', JSON.stringify(v1));
       await lamRong(t);
       await t.waitForFunction(() => document.querySelector('#rewards h1')?.textContent === 'Ưu đãi của tôi');
       k('E1 bản rỗng → như cũ; không lỗi trang', (await theTk()).hh === 'Hết hạn 01/01/2027' && loi.length === 0, loi.join('|'));

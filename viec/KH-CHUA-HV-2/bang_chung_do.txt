@@ -1,0 +1,7 @@
+# KH-CHUA-HV-2 — bằng chứng đỏ (gốc ccdb7af) → xanh (nhánh)
+Gốc (KHONG_TRINH_DUYET=1, bài của nhánh chép sang gốc): KHCHUAHV2 1 đạt · 9 hỏng · KHUDCHUAHV 8 · 2 hỏng · KHND3c 44 · 1 hỏng.
+Nhánh: npm test (KHONG_TRINH_DUYET=1) 182 đạt · 0 hỏng.
+Chromium (máy làm việc): KHCHUAHV2 48/0 · KHUDCHUAHV 47/0 · KHUUDAIGON 161/0 · KHUI3d 178/0 · KHADMIN2 75/0 · KHND3c 82/0 (main: 80/2 — E1 đỏ sẵn, sửa ở việc này).
+SỐ CA cong_cu/thu_KHCHUAHV2.js: 18
+SỐ CA cong_cu/thu_KHUDCHUAHV.js: 10
+SỐ CA cong_cu/thu_KHND3c.js: 45

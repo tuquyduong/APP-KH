@@ -21,7 +21,8 @@ async function tinh() {
   console.log('A — nguồn đầu Ưu đãi (DaiHang)');
   const src = docTho('src/pages/UuDai.jsx');
   const dai = (/function DaiHang\([\s\S]*?\n\}\n/.exec(src) || [''])[0];
-  k('A1 điều kiện mờ: không hạng còn hạn + /toi THẬT (không bản tóm tắt trên máy tuMay) + quán có hạng bán được + công tắc hien.ud.the.mo', /const chuaHv = !hang && !!khach && !toi\.dl\.tuMay && Array\.isArray\(dsHang\) && hangBanDuoc\(dsHang\)\.length > 0 && ndHien\('hien\.ud\.the\.mo'\);/.test(dai), dai.slice(0, 200));
+  // KH-CHUA-HV-2: điều kiện gom về MỘT hàm chung chuaHoiVien (giaHang.js) — /toi THẬT (không tuMay), /hang về, chưa hạng / hết hạn, có hạng bán được; bài thuần ở thu_KHCHUAHV2.js
+  k('A1 điều kiện mờ: hàm chung chuaHoiVien(toi.dl, dsHang, bayGio()) + công tắc hien.ud.the.mo', /const chuaHv = chuaHoiVien\(toi\.dl, dsHang, bayGio\(\)\) && ndHien\('hien\.ud\.the\.mo'\);/.test(dai), dai.slice(0, 200));
   k('A1 chạm thẻ: chưa hội viên → moHang() (Hạng thành viên); còn lại → moTaiKhoan', /bam\(chuaHv \? \(\) => moHang\(\) : moTaiKhoan\)/.test(dai) && /<DaiHang moTaiKhoan=\{moTaiKhoan\} moHang=\{moHang\}/.test(src));
   k('A1 hai dòng chữ qua <Chu k="ud.the.chuaHv"> / <Chu k="ud.the.chuaHv.p"> (có data-nd), chỉ khi chuaHv', /\{chuaHv && <div className="ud-the-mo"><Chu k="ud\.the\.chuaHv" as="b" \/><Chu k="ud\.the\.chuaHv\.p" as="small" \/><\/div>\}/.test(dai));
   k('A1 nút QR vẫn là anh em NGOÀI thẻ (không bị mờ, không lồng nút)', /<\/div>\s*<div className="ud-qr"><NutQR moQR=\{moQR\} \/><\/div>/.test(dai));
@@ -32,7 +33,8 @@ async function tinh() {
   const ND = await nap('src/noiDung/nd.js'), DM = await nap('src/noiDung/nd/index.js');
   const ds = DM ? (DM.DANH_MUC || []) : [];
   const m = Object.fromEntries(KHOA.map((x) => [x, ds.find((y) => y.khoa === x)]));
-  k('B1 3 khoá mới nhóm "Ưu đãi" (tới được ở /admin › Đi tới màn Ưu đãi)', KHOA.every((x) => m[x] && m[x].man === 'Ưu đãi'), KHOA.filter((x) => !m[x]).join(','));
+  // KH-CHUA-HV-2: công tắc hien.ud.the.mo dùng ở cả Trang chủ / Ưu đãi / Tài khoản → nhóm "Trang chủ" (ba tuyến đều gắn nhóm này)
+  k('B1 3 khoá mới: chữ nhóm "Ưu đãi", công tắc nhóm "Trang chủ" (tới được ở /admin › Đi tới màn Ưu đãi)', ['ud.the.chuaHv', 'ud.the.chuaHv.p'].every((x) => m[x] && m[x].man === 'Ưu đãi') && !!m['hien.ud.the.mo'] && m['hien.ud.the.mo'].man === 'Trang chủ', KHOA.filter((x) => !m[x]).join(','));
   k('B1 công tắc bật sẵn; chữ mặc định "Chưa là hội viên" + lời mời không rỗng', !!m['hien.ud.the.mo'] && m['hien.ud.the.mo'].loai === 'battat' && m['hien.ud.the.mo'].macDinh === true
     && !!m['ud.the.chuaHv'] && m['ud.the.chuaHv'].macDinh === 'Chưa là hội viên' && !!m['ud.the.chuaHv.p'] && !!m['ud.the.chuaHv.p'].macDinh);
   const tk = docTho('src/pages/TaiKhoan.jsx');

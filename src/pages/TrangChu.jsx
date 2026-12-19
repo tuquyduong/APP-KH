@@ -28,7 +28,8 @@ import { khoGioHoatDong, trangThaiQuan, baoNghi } from '../gioHoatDong.js';
 import { dungKho } from '../kho.js';
 import { tenXungHo } from '../noiDung/dangNhap.js';
 import { dungGia } from '../heThong.js';
-import { nhacGiaHan } from '../giaHang.js';
+import { chuaHoiVien, nhacGiaHan } from '../giaHang.js';
+import '../giaoDien/the_hang.css'; // KH-CHUA-HV-2: kiểu thẻ mờ "Chưa là hội viên" (#home .pc-mini.chua-hv)
 import { Ico } from '../components/BieuTuong.jsx';
 import { TheMoiBan } from '../components/MoiBanBe.jsx';
 import { HangNhapMa } from './NhapMaBill.jsx';
@@ -101,6 +102,10 @@ function DauHoiVien({ moQR, moUuDai, ke, moHang, chuong }) {
   const hang = toi.dl && toi.dl.khach.hang; // null = chưa có hạng → không hiện nhãn hạng
   dungKho(khoGioHoatDong); // vẽ lại mỗi khi POS báo giờ (bayGio() đổi theo `bay_gio` của POS, KHÔNG theo đồng hồ máy)
   const k = toi.dl && toi.dl.khach;
+  const { dsHang } = dungGia();
+  // KH-CHUA-HV-2 (chủ quán 19.12): khách chưa là hội viên → thẻ MỜ + "Chưa là hội viên" (điểm vẫn rõ), chạm → Hạng thành viên. Cùng quy tắc với Ưu đãi / Tài khoản.
+  const chuaHv = chuaHoiVien(toi.dl, dsHang, bayGio()) && ndHien('hien.ud.the.mo');
+  const moThe = chuaHv ? () => moHang() : moUuDai;
   return (
     <DauChung
       chao={loiChao(coBayGio() ? bayGio() : '', tenXungHo(k && k.xung_ho), k && k.ten)}
@@ -109,10 +114,11 @@ function DauHoiVien({ moQR, moUuDai, ke, moHang, chuong }) {
       chuong={chuong}
       nhac={<NhacGiaHan hang={hang} moHang={moHang} />}
       the={(
-        <div className="points-card pc-mini" role="button" tabIndex={0} onClick={moUuDai} onKeyDown={(e) => { if (e.key === 'Enter') moUuDai(); }}>
+        <div className={`points-card pc-mini${chuaHv ? ' chua-hv' : ''}`} role="button" tabIndex={0} onClick={moThe} onKeyDown={(e) => { if (e.key === 'Enter') moThe(); }}>
           <div className="card-top">
             <div className="hang-logo"><img className="tqd-logo tqd-mini" src={ndAnh('home.logo')} alt="" {...ndDau('home.logo')} /><div className="brand"><Chu k="home.the.nhan" /><Chu k="home.the.phu" as="small" /></div></div>
           </div>
+          {chuaHv && <div className="hv-mo"><Chu k="home.the.chuaHv" as="b" /><Chu k="home.the.chuaHv.p" as="small" /></div>}
           <div className="card-bottom">
             <div>
               {hang && <div className="tier" {...ndDau('home.hang.ten')}><IcoVe ten="crown" s={12} /> <Chu k="home.hang" bien={{ hang: hang.ten }} /></div>}

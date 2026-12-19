@@ -29,6 +29,10 @@ export const TRANG_CHU = [
   { khoa: 'home.logo', man: M, ten: 'Logo nhỏ trên thẻ hội viên', loai: 'anh', macDinh: '/anh/logo-nho.webp', tiLe: '1:1' },
   chu('home.the.nhan', 'Thẻ hội viên: tên quán', 'TỨ QUÝ ĐƯỜNG'),
   chu('home.the.phu', 'Thẻ hội viên: dòng nhỏ', 'Thẻ hội viên'),
+  // KH-CHUA-HV-2 (chủ quán 19.12): thẻ nhỏ khi khách chưa là hội viên (mờ; công tắc chung hien.ud.the.mo)
+  { khoa: 'hien.ud.the.mo', man: M, ten: 'Làm MỜ thẻ hội viên khi khách chưa là hội viên — CẢ Trang chủ, Ưu đãi, Tài khoản (kèm chữ "Chưa là hội viên"; chạm thẻ → Hạng thành viên). Tắt → thẻ thường như cũ', loai: 'battat', macDinh: true }, // KH-UD-CHUA-HV → KH-CHUA-HV-2: dùng ở 3 màn → nhóm Trang chủ (ba tuyến đều gắn nhóm này)
+  chu('home.the.chuaHv', 'Thẻ hội viên (khách chưa là hội viên, thẻ mờ): dòng chữ to', 'Chưa là hội viên'),
+  chu('home.the.chuaHv.p', 'Thẻ hội viên (khách chưa là hội viên, thẻ mờ): dòng nhỏ mời mua thẻ', 'Xem & mua thẻ ›', { toiDa: 22 }),
   chu('home.hang', 'Thẻ hội viên: dòng hạng', 'Hạng {hang}', { bien: ['hang'] }),
   khoa('home.hang.ten', 'Tên hạng của khách', 'pos', 'POS › Cài đặt › Hạng thành viên'),
   chu('home.diem', 'Thẻ hội viên: chữ sau số điểm', 'điểm'),

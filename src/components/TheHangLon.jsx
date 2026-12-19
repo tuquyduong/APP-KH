@@ -3,7 +3,7 @@ import { dungCua, cuaToi } from '../duLieuKhach.js';
 import { dungGia } from '../heThong.js';
 import { dungKho } from '../kho.js';
 import { khoGioHoatDong } from '../gioHoatDong.js';
-import { hangCoGiam, trangThaiTheUuDai, giaCot, quyenLoiHang } from '../giaHang.js';
+import { chuaHoiVien, hangCoGiam, trangThaiTheUuDai, giaCot, quyenLoiHang } from '../giaHang.js';
 import { dinhDangGia, dinhDangNgay } from '../dinhDang.js';
 import { nd, ndAnh, ndDau, ndHien } from '../noiDung/nd.js';
 import Chu from './Chu.jsx';
@@ -37,7 +37,7 @@ export function DacQuyen({ h, k = ['ud.the.dq', 'ud.the.dqGap'], lop = '' }) {
   );
 }
 
-export function TheHang({ hangKhach, moHang, khach }) {
+export function TheHang({ hangKhach, moHang, khach, chuaHv = false }) {
   const { dsHang } = dungGia();
   dungKho(khoGioHoatDong); // "bây giờ" theo giờ POS (về sau /toi) — vẽ lại để đếm ngày đúng
   if (!Array.isArray(dsHang)) return null; // /hang chưa về / lỗi: chưa biết hạng của khách là hạng bán hay quán tặng → chưa vẽ (không chớp sai thẻ)
@@ -49,7 +49,7 @@ export function TheHang({ hangKhach, moHang, khach }) {
   if (tt.kieu === 'chua') {
     const c = giaCot(h);
     return (
-      <div className="tier-card the-ud">
+      <div className={`tier-card the-ud${chuaHv ? ' chua-hv' : ''}`}>{/* chuaHv (KH-CHUA-HV-2): biết chắc khách chưa là hội viên → nền + chữ nhạt, nút mua giữ đậm, nhãn góc to (the_hang.css) */}
         <div className="ud-hang"><div className="hang-logo"><img className="tqd-logo" src={ndAnh('home.logo')} alt="" {...ndDau('home.logo')} /><div className="brand"><Chu k="home.the.nhan" /><Chu k="home.the.phu" as="small" /></div></div><Chu k="ud.the.chuaCo" className="ud-nhan" /></div>
         <Chu k="ud.the.moi" as="div" className="ud-nho ud-tren" />
         <div className="ud-ten" {...POS}>{h.ten}</div>
@@ -87,5 +87,7 @@ function DongTang({ h }) {
 /** Khách đã đăng nhập: hạng từ /toi; /toi chưa về → chưa vẽ (không chớp "Chưa có thẻ"). */
 export function TheHangToi({ moHang }) {
   const toi = dungCua(cuaToi);
-  return toi.dl && toi.dl.khach ? <TheHang hangKhach={toi.dl.khach.hang || null} moHang={moHang} khach={toi.dl.khach} /> : null;
+  const { dsHang } = dungGia();
+  const chuaHv = chuaHoiVien(toi.dl, dsHang, bayGio()) && ndHien('hien.ud.the.mo'); // KH-CHUA-HV-2: cùng quy tắc với Ưu đãi / Trang chủ
+  return toi.dl && toi.dl.khach ? <TheHang hangKhach={toi.dl.khach.hang || null} moHang={moHang} khach={toi.dl.khach} chuaHv={chuaHv} /> : null;
 }

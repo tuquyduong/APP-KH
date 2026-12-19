@@ -99,3 +99,14 @@ button.ss-cot{ border:none; cursor:pointer; font:inherit; font-size:12.5px; min-
 .ud-dq{ border:none; background:none; font:inherit; font-size:12.5px; font-weight:700; color:var(--pink-deep); padding:5px 2px; cursor:pointer; white-space:nowrap; }
 .ud-duoi .ud-ql{ flex-basis:100%; margin:0; padding:10px 12px 10px 28px; border-radius:12px; background:#FFF1DC; color:#8A5A12; font-size:12.5px; font-weight:600; line-height:1.5; }
 .ud-duoi.kc-chip .ud-ql{ background:#FFFFFF; color:#2C3E5E; box-shadow:inset 0 0 0 1px #5B7FB8; }
+/* KH-CHUA-HV-2 (chủ quán 19.12, demo duyệt 18:45): khách CHƯA là hội viên — thẻ Trang chủ (#home .pc-mini) + Tài khoản (.the-ud) mờ như Ưu đãi.
+   Lớp trắng .55 phủ nền (thay lớp giấy soft-light của demo_1.css), chữ thương hiệu / hạng / chip / giá nhạt + xám; điểm (Trang chủ) và nút mua (Tài khoản) giữ rõ. */
+#home .pc-mini.chua-hv, .the-ud.chua-hv{ position:relative; }
+#home .pc-mini.chua-hv::before, .the-ud.chua-hv::before{ background:rgba(255,255,255,.55); mix-blend-mode:normal; opacity:1; }
+#home .pc-mini.chua-hv > *, .the-ud.chua-hv > *{ position:relative; z-index:1; }
+#home .pc-mini.chua-hv .card-top, .the-ud.chua-hv .hang-logo, .the-ud.chua-hv .ud-tren, .the-ud.chua-hv .ud-ten, .the-ud.chua-hv .ud-chip, .the-ud.chua-hv .ud-gia{ opacity:.45; filter:grayscale(.7); }
+#home .pc-mini .hv-mo{ display:flex; flex-direction:column; gap:1px; margin:2px 0 4px; min-width:0; }
+#home .pc-mini .hv-mo b{ font-size:13px; font-weight:700; color:var(--pink-deep); line-height:1.25; }
+#home .pc-mini .hv-mo small{ font-size:10.5px; font-weight:600; color:var(--navy); line-height:1.3; }
+#home .pc-mini .hv-mo b, #home .pc-mini .hv-mo small{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } /* MỘT dòng — chữ dài (sửa ở /admin) cắt "…" */
+.the-ud.chua-hv .ud-nhan{ font-size:15px; color:var(--pink-deep); padding:5px 12px; } /* chủ quán 18:45: chữ "Chưa là hội viên" to hơn một chút */

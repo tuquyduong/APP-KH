@@ -203,6 +203,17 @@ export function trangThaiTheUuDai(ds, hangKhach, bayGio) {
   return { kieu: soNgay !== null && soNgay <= NGAY_NHAC_GIA_HAN ? 'sap' : 'co', hang: hangKhach, soNgay };
 }
 
+/**
+ * KH-CHUA-HV-2 (chủ quán 18–19.12): BIẾT CHẮC khách chưa là hội viên (chưa hạng / hạng đã quá hạn) và quán có hạng bán được → thẻ ở Ưu đãi, Trang chủ, Tài khoản hiện MỜ.
+ * "Biết chắc" = `toiDl` là /toi THẬT (không phải bản tóm tắt trên máy `tuMay` — khách vừa mua thẻ ở quầy / /toi lỗi thì bản cũ nói sai) + /hang đã về.
+ * MỘT quy tắc cho cả ba màn (cùng trangThaiTheUuDai của thẻ lớn).
+ */
+export function chuaHoiVien(toiDl, dsHang, bayGio) {
+  if (!toiDl || toiDl.tuMay || !toiDl.khach || !Array.isArray(dsHang)) return false;
+  const tt = trangThaiTheUuDai(hangCoGiam(dsHang), toiDl.khach.hang || null, bayGio);
+  return !!tt && tt.kieu === 'chua';
+}
+
 /** Nhắc gia hạn ở Trang chủ: hạng của khách bán được (có trong /hang, không chỉ cấp), còn 0…NGAY_NHAC_GIA_HAN ngày → { id, ten, soNgay }; còn lại null. */
 export function nhacGiaHan(ds, hangToi, bayGio) {
   if (!hangToi || !hangToi.het_han || !(Array.isArray(ds) && ds.some((h) => h && h.id === hangToi.id)) || laHangChiCap(ds, hangToi.id)) return null;

@@ -93,8 +93,6 @@ export const TAI_KHOAN = [
   kU('ud.gv.so', 'Giờ vàng: khung giờ, % giảm, đồng hồ đếm ngược', 'pos', 'POS › Giờ vàng'),
   // KH-UUDAI-GON (chủ quán 12.12 kiểu Highlands; góp ý 11:21 / 11:41 / 12:16): đầu Ưu đãi một dòng thẻ hội viên + 3 thanh; lưới "Ưu đãi mới" (tab món đang giảm · Giờ vàng)
   { khoa: 'hien.ud.dai', man: 'Ưu đãi', ten: 'Hiện khối: đầu Ưu đãi — thẻ hội viên + 3 thanh Điểm · Voucher · Số dư ví', loai: 'battat', macDinh: true },
-  // KH-UD-CHUA-HV (chủ quán 18.12): khách chưa là hội viên (chưa hạng / hết hạn) → thẻ đầu Ưu đãi mờ + chữ, chạm → Hạng thành viên
-  { khoa: 'hien.ud.the.mo', man: 'Ưu đãi', ten: 'Đầu Ưu đãi: làm MỜ thẻ khi khách chưa là hội viên (kèm chữ dưới; chạm thẻ → Hạng thành viên). Tắt → thẻ thường, chạm → Tài khoản', loai: 'battat', macDinh: true },
   cU('ud.the.chuaHv', 'Đầu Ưu đãi, thẻ mờ (khách chưa là hội viên): dòng chữ to', 'Chưa là hội viên'),
   cU('ud.the.chuaHv.p', 'Đầu Ưu đãi, thẻ mờ (khách chưa là hội viên): dòng nhỏ mời mua thẻ', 'Xem & mua thẻ ›', { toiDa: 22 }),
   cU('ud.dai.kho', 'Ưu đãi: khu trên cùng, nhãn ô voucher (chạm → cuộn tới danh sách voucher)', 'Voucher trong ví'),
@@ -141,7 +139,7 @@ export const TAI_KHOAN = [
   cU('ud.ct.moiNhap', 'Ưu đãi: lời mời nhập ngày sinh (thẻ sinh nhật)', 'Nhập ngày sinh ở Thông tin cá nhân để nhận ưu đãi sinh nhật'),
   kU('ud.ct.pos', 'Tên, mô tả chương trình đặc biệt', 'pos', 'POS › Chương trình'),
   // Thẻ hội viên theo tình trạng (KH-THE-2 E2) — MỖI trạng thái một nút
-  cU('ud.the.chuaCo', 'Thẻ hội viên (chưa có hạng): nhãn góc', 'Chưa có thẻ'),
+  cU('ud.the.chuaCo', 'Thẻ hội viên (chưa có hạng): nhãn góc', 'Chưa là hội viên'), // KH-CHUA-HV-2 (chủ quán 19.12): đổi từ "Chưa có thẻ" cho khớp Trang chủ / Ưu đãi
   cU('ud.the.moi', 'Thẻ hội viên (chưa có hạng): dòng trên tên hạng', 'Trở thành hội viên'),
   cU('ud.the.chipGiam', 'Thẻ hội viên (chưa có hạng): chip mức giảm', 'Giảm {phanTram}% mọi đơn', { bien: ['phanTram'] }),
   cU('ud.the.chipDb', 'Thẻ hội viên (cả chưa có hạng lẫn có hạng): chip nhóm đặc biệt', 'Món đặc biệt giảm {phanTram}%', { bien: ['phanTram'] }),
