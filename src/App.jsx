@@ -9,6 +9,7 @@ import { taoDuongDan, docDuongDan, slugMon, timMonTheoSlug, tieuDeTrang } from '
 import { dungMenu } from './dungMenu.js';
 import { dungTracNghiem } from './dungTracNghiem.js';
 import { dungHeThong, dungNguCanhGia, NguCanhGia, khoGioVang } from './heThong.js';
+import { khoaLamMoiMenuGv } from './gioVang.js';
 import { chonQuangCao, coDai } from './quangCao.js';
 import { docChuongTrinh } from './chuongTrinh.js';
 import { LIEN_HE, coLienHe, napQuan, dungQuan } from './noiDung/lienHe.js';
@@ -173,13 +174,14 @@ export default function App() {
   const klLuu = dangNhap ? tn.klLuu : null;
   const ds = menu.dl ? menu.dl.data : RONG;
   const nguCanhGia = dungNguCanhGia(ds, hangToi);
-  const phaGv = nguCanhGia.tt ? nguCanhGia.tt.pha : '';
-  const phaGvTruoc = useRef(phaGv);
-  useEffect(() => { // v62 (KH-HD64): Giờ vàng vừa CHẠY → lấy lại /menu ngầm ngay (giá báo trước `uu_dai_gv_sap` nhường chỗ giá thật `uu_dai`), không chờ nhịp 60 giây
-    const truoc = phaGvTruoc.current; phaGvTruoc.current = phaGv;
-    if (phaGv === 'dang' && truoc && truoc !== 'dang') ngam(() => menu.taiLai(true));
-  }, [phaGv]);
   const gioVangPos = dungKho(khoGioVang);
+  const khoaGv = khoaLamMoiMenuGv(nguCanhGia.tt);
+  const khoaGvTruoc = useRef(null); // null = /gio-vang chưa về lần nào (lần mở App: /menu và /gio-vang cùng tải — không gọi lại)
+  useEffect(() => { // v62 (KH-HD64): Giờ vàng vừa bật / đổi giờ / vừa CHẠY → lấy lại /menu ngầm ngay (giá báo trước `uu_dai_gv_sap` ↔ giá thật `uu_dai` phải cùng lúc với /gio-vang), không chờ nhịp 60 giây
+    if (!gioVangPos) return;
+    const truoc = khoaGvTruoc.current; khoaGvTruoc.current = khoaGv;
+    if (truoc !== null && truoc !== khoaGv && khoaGv) ngam(() => menu.taiLai(true));
+  }, [khoaGv, !!gioVangPos]);
   // /chuong-trinh cho dải và banner Trang chủ: tối đa MỘT lần mỗi lần mở App, hỏi khi tới Trang chủ hoặc trang có dải đầu tiên (Ưu đãi tự hỏi lấy rồi; dải ở đó thừa nên không hỏi trùng); lỗi mạng → bỏ nguồn này, không báo
   const [chuongTrinh, datChuongTrinh] = useState(docCtMay);
   const daHoiCt = useRef(false);

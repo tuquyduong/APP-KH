@@ -47,16 +47,17 @@ async function tinh() {
   k('B3 khoaGiam: khác % → khoá "đến"; cùng % → khoá thường', an(() => !!GV && GV.khoaGiam(tt, 'x', 'xDen') === 'xDen' && GV.khoaGiam(tt1, 'x', 'xDen') === 'x' && GV.khoaGiam(null, 'x', 'xDen') === 'x'));
 
   // ---- v62: giá báo trước ----
-  k('C1 gvSap: { gia, pt, bat_dau } → { gia, pt, batDau "HH:MM" }', an(() => !!GH && J(GH.gvSap({ uu_dai_gv_sap: { gia: 15000, pt: 50, bat_dau: '2027-04-05T19:00:00' } })) === J({ gia: 15000, pt: 50, batDau: '19:00' })));
+  k('C1 gvSap: { gia, pt, bat_dau } → { gia, pt, batDau "HH:MM", goc (chuỗi POS nguyên) }', an(() => !!GH && J(GH.gvSap({ uu_dai_gv_sap: { gia: 15000, pt: 50, bat_dau: '2027-04-05T19:00:00' } })) === J({ gia: 15000, pt: 50, batDau: '19:00', goc: '2027-04-05T19:00:00' })));
   k('C1 gvSap: null / thiếu / giá âm / pt 0 / giờ hỏng → null (không số bịa — K3)', an(() => !!GH && [null, {}, { uu_dai_gv_sap: null }, { uu_dai_gv_sap: { gia: -1, pt: 50, bat_dau: '2027-04-05T19:00:00' } },
     { uu_dai_gv_sap: { gia: 15000, pt: 0, bat_dau: '2027-04-05T19:00:00' } }, { uu_dai_gv_sap: { gia: 15000, pt: 50, bat_dau: 'x' } }, { uu_dai_gv_sap: { gia: '15000', pt: 50, bat_dau: '2027-04-05T19:00:00' } }].every((x) => GH.gvSap(x) === null)));
   k('C1 coKhoaGvSap: POS v62 có khoá (kể cả null) → true; POS cũ → false', an(() => !!GH && GH.coKhoaGvSap({ uu_dai_gv_sap: null }) === true && GH.coKhoaGvSap({}) === false));
-  const ttT = { pha: 'truoc', batDau: '14:00' }, ttD = { pha: 'dang', batDau: '14:00' }, ma = new Set(['A']);
+  const ttT = { pha: 'truoc', batDau: '14:00', batDauGoc: '2026-12-09T14:00:00' }, ttD = { pha: 'dang', batDau: '14:00', batDauGoc: '2026-12-09T14:00:00' }, ma = new Set(['A']);
   const mSap = { ma: 'A', uu_dai_gv_sap: { gia: 1, pt: 50, bat_dau: '2026-12-09T14:00:00' } }, mNull = { ma: 'A', uu_dai_gv_sap: null }, mCu = { ma: 'A' };
   k('C2 gvCuaMon: trước giờ, POS v62 báo trước null (đợt đã rẻ hơn) → KHÔNG dính Giờ vàng; có giá / POS cũ / đang chạy → có; món ngoài maGv → không',
     an(() => GH.gvCuaMon(ttT, ma, mSap) === ttT && GH.gvCuaMon(ttT, ma, mNull) === null && GH.gvCuaMon(ttT, ma, mCu) === ttT && GH.gvCuaMon(ttD, ma, mNull) === ttD && GH.gvCuaMon(ttT, new Set(), mSap) === null && GH.gvCuaMon(null, ma, mSap) === null));
-  k('C2 gvSapHien: chỉ pha truoc + giờ khớp /gio-vang (menu cũ hôm trước giờ khác → không hiện)', an(() => GH.gvSapHien(mSap, ttT).gia === 1 && GH.gvSapHien(mSap, ttD) === null
-    && GH.gvSapHien(mSap, { pha: 'truoc', batDau: '15:00' }) === null && GH.gvSapHien(mNull, ttT) === null));
+  k('C2 gvSapHien: chỉ pha truoc + bat_dau trùng /gio-vang cả NGÀY lẫn giờ (menu cũ hôm trước cùng giờ → không hiện)', an(() => GH.gvSapHien(mSap, ttT).gia === 1 && GH.gvSapHien(mSap, ttD) === null
+    && GH.gvSapHien(mSap, { ...ttT, batDauGoc: '2026-12-08T14:00:00' }) === null && GH.gvSapHien(mSap, { ...ttT, batDauGoc: '2026-12-09T15:00:00' }) === null && GH.gvSapHien(mNull, ttT) === null));
+  k('C2 pha cho (tới giờ, POS chưa báo chạy): món báo trước null vẫn KHÔNG dính Giờ vàng (cùng luật pha truoc)', an(() => GH.gvCuaMon({ ...ttT, pha: 'cho' }, ma, mNull) === null && GH.khongGvSap(mNull, { pha: 'sau' }) === false));
   const dungGvCuaMon = ['src/components/MonO.jsx', 'src/pages/TrangMon.jsx', 'src/pages/UuDai.jsx', 'src/pages/Menu.jsx'].every((f) => /gvCuaMon\(tt, maGv, m(on)?\)/.test(docTho(f)));
   k('C2 MỘT luật cho thẻ món, Trang món, tab Giờ vàng Ưu đãi, nhóm Giờ vàng Menu (gvCuaMon); không còn lọc maGv.has thẳng ở Menu / Ưu đãi', dungGvCuaMon
     && !/loc\.filter\(\(m\) => maGv\.has\(m\.ma\)\)/.test(docTho('src/pages/Menu.jsx')) && !/menu\.filter\(\(m\) => maGv\.has\(m\.ma\)\)/.test(docTho('src/pages/UuDai.jsx')));
@@ -66,7 +67,10 @@ async function tinh() {
   k('C3 App KHÔNG đưa giá báo trước vào giỏ / tổng: gvSap chỉ dùng ở màn hiện (GiaMon, MonO, TrangMon, UuDai)',
     ['src/gio.js', 'src/datDon.js', 'src/dungDatDon.js', 'src/pages/GioHang.jsx', 'src/pages/ThanhToan.jsx'].every((f) => !/gvSap|uu_dai_gv_sap/.test(docTho(f))));
   const app = docTho('src/App.jsx');
-  k('C4 Giờ vàng vừa chạy → lấy lại /menu ngay (không chờ nhịp 60 giây)', /if \(phaGv === 'dang' && truoc && truoc !== 'dang'\) ngam\(\(\) => menu\.taiLai\(true\)\);/.test(app));
+  const kL = (pha, bd) => an(() => GV.khoaLamMoiMenuGv({ pha, batDauGoc: bd }));
+  k('C4 khoá lấy lại /menu: đổi khi Giờ vàng vừa bật / đổi ngày-giờ / vừa chạy; truoc ↔ cho không đổi; hết khung / không Giờ vàng → rỗng',
+    kL('truoc', 'A') === kL('cho', 'A') && kL('truoc', 'A') !== kL('dang', 'A') && kL('truoc', 'A') !== kL('truoc', 'B') && kL('sau', 'A') === '' && an(() => GV.khoaLamMoiMenuGv(null)) === '' && !!kL('truoc', 'A'));
+  k('C4 App gọi lại /menu khi khoá đổi (không chờ nhịp 60 giây)', /const khoaGv = khoaLamMoiMenuGv\(nguCanhGia\.tt\);/.test(app) && /if \(truoc !== null && truoc !== khoaGv && khoaGv\) ngam\(\(\) => menu\.taiLai\(true\)\);/.test(app));
 
   // ---- v63 ----
   const ud = docTho('src/pages/UuDai.jsx');
@@ -160,7 +164,7 @@ async function trinhDuyet() {
     await t.goto(URL0 + '/menu/gio-vang'); await t.locator('.gv-head').waitFor(); await cho(t);
     const nhomGv = await t.locator('.grid2 .prod-name').allInnerTexts();
     k('H2c nhóm Giờ vàng ở Menu: cùng luật với tab Ưu đãi (không có Nước ép); đầu khối "giảm đến 50%"', !nhomGv.some((x) => /Nước ép/.test(x)) && nhomGv.includes('Trà Lục Bảo')
-      && /giảm đến 50%/.test(await t.locator('.gv-head').innerText()), J(nhomGv));
+      && /giảm đến 50%/.test(await t.locator('.gv-head').innerText()) && await t.locator('.gv-head [data-nd="menu.gv.khungDen"]').count() === 1, J(nhomGv));
     await t.goto(URL0 + '/uudai'); await t.locator('#rewards .ud-moi').first().waitFor(); await cho(t);
     k('H5 banner Ưu đãi: "giảm đến 50%" (các món khác %), có data-nd ud.gv.giamDen (sửa được ở /admin)', /giảm đến 50%/.test(await t.locator('#rewards .rw-ban').innerText())
       && await t.locator('#rewards .rw-ban [data-nd="ud.gv.giamDen"]').count() === 1);

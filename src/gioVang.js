@@ -39,7 +39,7 @@ export const ptMon = (tt, ma) => (tt && tt.muc && tt.muc.has(ma) ? tt.muc.get(ma
 /**
  * { pha, conLai (giây), phanTram, batDau, ketThuc, den, muc } hoặc null (tắt / không % / không món / hỏng → ẨN mọi chỗ Giờ vàng).
  * pha: 'dang' (POS báo đang chạy, còn trong khung) · 'truoc' (chưa tới giờ) · 'sau' (đã hết khung) · 'cho' (tới giờ nhưng POS chưa báo — sắp hỏi lại).
- * v62: `muc` = mucMon (Map | null); `den` = các món giảm KHÁC % nhau → chữ chung ghi "giảm đến X%" (X = % cao nhất); cùng % / POS cũ → "giảm X%".
+ * v62: `batDauGoc` = chuỗi `bat_dau` nguyên của POS (so với `uu_dai_gv_sap.bat_dau` — cả ngày lẫn giờ); `muc` = mucMon (Map | null); `den` = các món giảm KHÁC % nhau → chữ chung ghi "giảm đến X%" (X = % cao nhất); cùng % / POS cũ → "giảm X%".
  */
 export function trangThaiGioVang(gv, bay) {
   if (!gv || !gv.bat_dau || !gv.ket_thuc || !(gv.phan_tram > 0) || !Array.isArray(gv.mon) || gv.mon.length === 0) return null;
@@ -48,11 +48,14 @@ export function trangThaiGioVang(gv, bay) {
   if (!khung) return null;
   const [a, b] = khung;
   const muc = mucMon(gv);
-  const chung = { phanTram: Math.round(gv.phan_tram), batDau: gioPhut(gv.bat_dau), ketThuc: gioPhut(gv.ket_thuc), muc, den: !!muc && new Set(muc.values()).size > 1 };
+  const chung = { phanTram: Math.round(gv.phan_tram), batDau: gioPhut(gv.bat_dau), ketThuc: gioPhut(gv.ket_thuc), batDauGoc: String(gv.bat_dau), muc, den: !!muc && new Set(muc.values()).size > 1 };
   if (gv.dang_chay === true && bayGiay < b) return { pha: 'dang', conLai: b - bayGiay, ...chung };
   if (bayGiay < a) return { pha: 'truoc', conLai: a - bayGiay, ...chung };
   return { pha: bayGiay < b ? 'cho' : 'sau', conLai: 0, ...chung };
 }
+
+/** v62: khi khoá này ĐỔI (Giờ vàng vừa có, đổi ngày / giờ bắt đầu, vừa chạy) App lấy lại /menu ngay — `uu_dai_gv_sap` / `uu_dai` của menu phải theo /gio-vang. Không Giờ vàng / đã hết khung → '' (không lấy lại). */
+export const khoaLamMoiMenuGv = (tt) => (tt && tt.pha !== 'sau' ? `${tt.batDauGoc}|${tt.pha === 'dang' ? 'dang' : 'chua'}` : '');
 
 /** 5400 → "1:30:00". */
 export function chuDemNguoc(giay) {

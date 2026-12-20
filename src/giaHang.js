@@ -41,14 +41,14 @@ export function gvSap(x) {
   const u = x && x.uu_dai_gv_sap;
   if (!u || typeof u !== 'object' || !laSo(u.gia) || u.gia < 0 || !laSo(u.pt) || u.pt <= 0) return null;
   const batDau = gioPhut(u.bat_dau);
-  return batDau ? { gia: u.gia, pt: u.pt, batDau } : null;
+  return batDau ? { gia: u.gia, pt: u.pt, batDau, goc: String(u.bat_dau) } : null;
 }
 /** POS v62 có khoá `uu_dai_gv_sap` trên món (kể cả null)? POS cũ không có → false (giữ cách hiện cũ: chỉ "−X% lúc HH:MM"). */
 export const coKhoaGvSap = (x) => !!x && Object.prototype.hasOwnProperty.call(x, 'uu_dai_gv_sap');
-/** Giá báo trước dùng được để HIỆN: chỉ khi Giờ vàng chưa tới giờ (`tt.pha` 'truoc') và giờ mở của món khớp `/gio-vang` (menu lưu trên máy từ hôm trước → không hiện giờ cũ). */
-export const gvSapHien = (x, tt) => { const s = tt && tt.pha === 'truoc' ? gvSap(x) : null; return s && s.batDau === tt.batDau ? s : null; };
-/** Trước giờ, POS v62 báo trước `null` cho món / cỡ `x` (luật chọn của POS: đợt đã rẻ hơn) → món / cỡ đó KHÔNG dính Giờ vàng hôm nay. */
-export const khongGvSap = (x, tt) => !!tt && tt.pha === 'truoc' && coKhoaGvSap(x) && !gvSap(x);
+/** Giá báo trước dùng được để HIỆN: chỉ khi Giờ vàng chưa tới giờ (`tt.pha` 'truoc') và `bat_dau` của món TRÙNG `/gio-vang` cả ngày lẫn giờ (menu lưu trên máy từ hôm trước → không hiện). */
+export const gvSapHien = (x, tt) => { const s = tt && tt.pha === 'truoc' ? gvSap(x) : null; return s && s.goc === tt.batDauGoc ? s : null; };
+/** POS chưa chạy Giờ vàng (pha 'truoc' / 'cho') mà POS v62 báo trước `null` cho món / cỡ `x` (luật chọn của POS: đợt đã rẻ hơn) → món / cỡ đó KHÔNG dính Giờ vàng hôm nay. */
+export const khongGvSap = (x, tt) => !!tt && (tt.pha === 'truoc' || tt.pha === 'cho') && coKhoaGvSap(x) && !gvSap(x);
 /** Món có trong Giờ vàng hôm nay (`maGv` — v62 theo `gia_mon`) và không bị khongGvSap → `tt`; còn lại null. MỘT hàm cho thẻ món, Trang món, nhóm Giờ vàng ở Menu, tab Giờ vàng ở Ưu đãi. */
 export const gvCuaMon = (tt, maGv, mon) => (tt && mon && maGv.has(mon.ma) && !khongGvSap(mon, tt) ? tt : null);
 

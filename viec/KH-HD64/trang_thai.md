@@ -30,3 +30,18 @@ BÀI HỌC: hàm quyết định hiển thị phải ở .js để bài thử im
 - Bài thử theo hành vi: H11 — Giờ vàng tới giờ, POS chuyển "đang chạy" → App gọi lại /menu, thẻ hiện giá thật. Đột biến: tắt effect → C4 + H11 đỏ; bỏ vế khongGvSap → C2 đỏ.
 - K1 + gọn: mô tả ud.gv.ptLuc, tên ca KHKHOP2 B2, soMonGv sau import, quangCao dùng khoaGiam, so thẳng h.type === 'quan_tang', NhanHeSo tính một lần, bỏ CSS lặp.
 - Giữ (có lý do): sửa "Đã bán hết" ở menu_deu.css — tệp này giữ luật thẻ món hết hàng (.prod-card.het), không phải phần của Giờ vàng. Câu "Đặt trước HH:MM vẫn tính giá thường" — chủ quán duyệt ở demo câu 3. Chữ "tới" 7px — đã kiểm ảnh 390.
+- Sau sửa vòng 1: Chromium KHUI3c 52 · KHGVANHMON 71 · KHUUDAIGON 161 · KHDOTCO 138 · KHHD56 35 · KHMUA1b 261 · KHVI2b 108 · KHQC1 56 · KHMENUDEU1 115 · KHUI3b 176 · KHDOI1 20 · KHMUA1 130 · KHUI5f 175 — 0 hỏng. Cổng ĐẠT.
+
+## Soát vòng 2 (agent độc lập) — KHÔNG ĐẠT (nhẹ)
+LỖI: cong_cu/thu_KHHD64.js H2c chỉ kiểm chữ "giảm đến", không kiểm data-nd menu.gv.khungDen (đột biến data-nd cố định vẫn xanh) — K3.
+NGHI NGỜ: menu lấy trước lúc POS bật Giờ vàng → khongGvSap bỏ hết món tới nhịp 60 giây (chỉ gọi lại khi sang 'dang'); gvSapHien chỉ so HH:MM (menu hôm qua cùng giờ vẫn hiện);
+pha 'cho' không áp khongGvSap; cỡ Thường null mà cỡ Lớn có giá (gần như không xảy ra theo hợp đồng); soMonGv không bài nào bắt; E2 (ẩn điểm khi trả quà) chỉ regex — KHVI2b bắt đảo hienQua.
+Đã xác nhận: 5 lỗi vòng 1 sửa đúng; đột biến M1 (TrangMon) / M4 (gvSapHien) bị bắt; §11 13 khoá; K9; SỐ CA khớp; npm test 183/0.
+
+## Sửa sau soát vòng 2
+- H2c kiểm thêm `.gv-head [data-nd="menu.gv.khungDen"]`.
+- `khoaLamMoiMenuGv(tt)` (gioVang.js, hàm thuần — C4): App gọi lại /menu khi Giờ vàng vừa bật, đổi ngày / giờ bắt đầu, hoặc vừa chạy (không gọi ở lần mở App — /menu và /gio-vang cùng tải). H11 + đột biến đỏ.
+- `gvSapHien` so `bat_dau` nguyên (cả ngày lẫn giờ) với `/gio-vang` (`tt.batDauGoc`) — menu hôm trước không hiện.
+- `khongGvSap` áp cả pha 'cho'.
+- Giữ: cỡ Thường null mà cỡ khác có giá — hợp đồng "cỡ khác giữ chênh lệch", không xảy ra; soMonGv chỉ dùng trước khi menu về.
+- Sau sửa: thu_KHHD64 30/0 (Chromium 56/0); --day-du 186/0; Chromium KHUUDAIGON 161 · KHGVANHMON 71 · KHDOTCO 138 · KHQC1 56 · KHUI3c 52 · KHNHANH2 72 · KHMENUDEU1 115 · KHHD56 35 — 0 hỏng.
