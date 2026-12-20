@@ -224,6 +224,10 @@ function taoPos() {
     const tienMon = dong.filter((x) => !x.loai).reduce((s, x) => s + x.thanh_tien + (x.topping || []).reduce((a, t) => a + t.thanh_tien, 0), 0);
     const tongDot = Object.values(dotTien).reduce((a, b) => a + b, 0);
     Object.entries(dotTien).forEach(([ten, so_tien]) => giam.push({ loai: 'dot', so_tien, ten })); // v54: mỗi đợt một dòng, đứng ĐẦU
+    if (P.tinh.gvSap && P.tinh.gvSap.dang) { // KH-HD64: Giờ vàng đang chạy (gvSap) → dòng giảm `gio_vang` = Σ (giá gốc − giá Giờ vàng cỡ Thường) × số lượng (đủ cho thử; POS thật tính bằng hàm của quầy)
+      const gvTien = dong.reduce((t, d) => { const m = P.tinh.gvSap.mon[d.ma]; return t + (m && !d.loai && (!d.co || d.co === 'thuong') ? Math.max(0, d.don_gia - m.gia) * d.so_luong : 0); }, 0);
+      if (gvTien) giam.push({ loai: 'gio_vang', so_tien: gvTien });
+    }
     if (k.hang && tienMon) giam.push({ loai: 'hang', so_tien: Math.round((tienMon - tongDot) * k.hang.phan_tram / 100) });
     let ma_giam_loi = null;
     const vcOMa = P.tinh.vcXet && than.ma_giam && tienMon ? k.vc.find((x) => x.code === String(than.ma_giam).toUpperCase() && x.status === 'available' && !x.kieu.startsWith('ship') && x.discount_value) : null; // v51 giả: khách gõ mã VOUCHER vào ô mã (đi bằng ma_giam)
@@ -345,7 +349,7 @@ function taoPos() {
         return P.tinh.gv ? ok({ dang_chay: true, bat_dau: '10:00', ket_thuc: '12:00', phan_tram: 30, mon: [P.tinh.gv] }) : ok({ dang_chay: false, bat_dau: null, ket_thuc: null, phan_tram: 0, mon: [] });
       case 'GET /hang': return ok({ data: tr(HANG) });
       case 'GET /chuong-trinh': return ok({ data: [{ ma: 'SN', ten: 'Mừng sinh nhật', mo_ta: 'Giảm 20% trong tháng sinh nhật — áp dụng tại quán', loai: 'sinh_nhat', dang_bat: true }] });
-      case 'GET /quang-cao': return ok({ bay_gio: BAY_GIO, data: [{ id: 1, chu_dai: '🎉 Khai trương — giảm 20%', tieu_de: 'Mừng khai trương', phu: 'Giảm 20% mọi món hôm nay', chu_nut: 'Xem menu', dich: 'menu', ma_mon: null, tu_gio: null, den_gio: null, uu_tien: 1 }] });
+      case 'GET /quang-cao': return ok({ bay_gio: BAY_GIO, data: [...(P.tinh.gvSap && P.tinh.gvSap.dang ? [{ id: 'gio_vang', chu_dai: P.tinh.gvSap.chuDai || '⏰ Giờ vàng: tới −50% đến 12:00', tieu_de: '', phu: '', chu_nut: '', dich: 'menu', ma_mon: null, tu_gio: null, den_gio: P.tinh.gvSap.ket_thuc, uu_tien: 0 }] : []), { id: 1, chu_dai: '🎉 Khai trương — giảm 20%', tieu_de: 'Mừng khai trương', phu: 'Giảm 20% mọi món hôm nay', chu_nut: 'Xem menu', dich: 'menu', ma_mon: null, tu_gio: null, den_gio: null, uu_tien: 1 }] });
       case 'GET /goi-nap': return ok({ data: tr(GOI_NAP) });
       case 'GET /gift-card': return tat() || ok({ menh_gia: tr(MENH_GIA) });
       case 'GET /giao/cai-dat': return tat() || ok({ mo: true, dang_nhan: !P.tinh.dong, gio_nhan: '08:00–21:00', km_toi_da: 10, goi_y: true, chu_khong_hoan: 'Giao không thành công do người nhận (không nghe máy, sai địa chỉ) thì quán không hoàn tiền.' });

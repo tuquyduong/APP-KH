@@ -49,6 +49,18 @@ export const coKhoaGvSap = (x) => !!x && Object.prototype.hasOwnProperty.call(x,
 export const gvSapHien = (x, tt) => { const s = tt && tt.pha === 'truoc' ? gvSap(x) : null; return s && s.goc === tt.batDauGoc ? s : null; };
 /** POS chưa chạy Giờ vàng (pha 'truoc' / 'cho') mà POS v62 báo trước `null` cho món / cỡ `x` (luật chọn của POS: đợt đã rẻ hơn) → món / cỡ đó KHÔNG dính Giờ vàng hôm nay. */
 export const khongGvSap = (x, tt) => !!tt && (tt.pha === 'truoc' || tt.pha === 'cho') && coKhoaGvSap(x) && !gvSap(x);
+/**
+ * Luật chủ quán 20.12 (KH-GV-TRONG-TAB, chọn phương án B): giá Giờ vàng CHỈ hiện trong tab Giờ vàng (Ưu đãi › Giờ vàng, nhóm Giờ vàng ở Menu, Trang món mở từ đó).
+ * Mọi chỗ khác (Menu, Trang chủ, Trang món mở từ Menu, "Ưu đãi nhiều nhất") hiện món NHƯ KHÔNG có Giờ vàng — để món không bị "rẻ rúng".
+ * Món trong Giờ vàng (`maGv`) → bản sao bỏ giá Giờ vàng: `uu_dai` (khi không có đợt — có `dot` thì `uu_dai` là của đợt, giữ), `uu_dai_gv_sap`, và như vậy ở `co[]`. Món khác → nguyên.
+ * Chỉ đổi cách HIỆN: giỏ / đơn vẫn do POS tính (trong giờ POS vẫn giảm Giờ vàng — giỏ ghi nhãn "Giờ vàng").
+ */
+export function anGioVang(mon, maGv) {
+  if (!mon || !maGv || !maGv.has(mon.ma)) return mon;
+  const bo = (x) => ({ ...x, uu_dai: mon.dot ? x.uu_dai : null, uu_dai_gv_sap: null });
+  return { ...bo(mon), co: Array.isArray(mon.co) ? mon.co.map(bo) : mon.co };
+}
+
 /** Món có trong Giờ vàng hôm nay (`maGv` — v62 theo `gia_mon`) và không bị khongGvSap → `tt`; còn lại null. MỘT hàm cho thẻ món, Trang món, nhóm Giờ vàng ở Menu, tab Giờ vàng ở Ưu đãi. */
 export const gvCuaMon = (tt, maGv, mon) => (tt && mon && maGv.has(mon.ma) && !khongGvSap(mon, tt) ? tt : null);
 

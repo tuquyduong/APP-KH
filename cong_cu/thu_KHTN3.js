@@ -141,7 +141,8 @@ const ma = (mon) => mon.map((m) => m.ma);
   k('A2 menu chưa tải (null) hoặc rỗng → không khối, không lỗi', [null, []].every((m) => { const h = veMan('duoi80', m); return !h.startsWith('LOI:') && !gom(h).includes(TIEU_DE_KQ); }));
   datBan({});
   { const h = veMan('duoi80', DS0, NC()); k('A2 phần Ưu đãi lấy giá hạng POS (chỉ mở được khi bấm nút) — danh sách rỗng ở A1/Bán chạy thì khối đứng bằng Ưu đãi', gom(h).includes(TIEU_DE_KQ) && gom(h).includes('Giảm Nhiều')); }
-  { const h = gom(veMan('duoi80', DS0, NC({ pha: 'dang', phanTram: 20 }, new Set(['u1', 'u2'])))); k('A2 (KH-DOT-CO) món đang Giờ vàng có uu_dai VẪN ở Ưu đãi (thôi luật D5 bỏ món): khối còn, có Giảm Nhiều', h.includes('Giảm Nhiều') && h.includes(TIEU_DE_KQ)); }
+  // KH-HD64 (luật chủ quán 20.12, KH-GV-TRONG-TAB): giá Giờ vàng chỉ ở tab Giờ vàng → món chỉ giảm nhờ Giờ vàng KHÔNG vào phần Ưu đãi (phần trống thì ẩn như mọi phần).
+  { const h = gom(veMan('duoi80', DS0, NC({ pha: 'dang', phanTram: 20 }, new Set(['u1', 'u2'])))); k('A2 món chỉ giảm nhờ Giờ vàng (uu_dai, không đợt) KHÔNG ở phần Ưu đãi (giá Giờ vàng chỉ trong tab Giờ vàng): không Giảm Nhiều / Giảm Vừa', !h.includes('Giảm Nhiều') && !h.includes('Giảm Vừa'), h.slice(0, 200)); }
 
   // ---- A3: khối Trang chủ (kết xuất tĩnh) ----
   console.log('— A3 khối Trang chủ (tĩnh)');

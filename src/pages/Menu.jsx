@@ -197,7 +197,7 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonNhuCau, 
                     </div>
                   )}
                   {ten && ten !== GV_SLUG && <div className="cat-title" {...ndDau(dbXem && khoa === dbXem.id ? dbXem.khoa : 'menu.nhom')}><HinhO o={dbXem && khoa === dbXem.id ? dbXem : { ic: bieuTuongNhom(ten).ic, anh: anh.nhom.get(khoa) }} s={22} /> {ten}<span {...ndDau('menu.soMon')}>{ndPhan('menu.soMon', { so: mon.length })}</span></div>}
-                  <div className="grid2">{mon.map((m) => <MonO key={m.ma} mon={m} chon={chonMon} moTa nhanAnh={hl} />)}</div>
+                  <div className="grid2">{mon.map((m) => <MonO key={m.ma} mon={m} chon={chonMon} trongGv={ten === GV_SLUG} moTa nhanAnh={hl} />)}</div>
                   {ten === GV_SLUG && <Chu k="menu.gv.luuY" as="div" className="care-disclaimer" style={{ marginTop: 10 }} />}
                 </div>
               ))}

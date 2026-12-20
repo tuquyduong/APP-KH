@@ -10,6 +10,8 @@ export function viTriCuonKhiDoiMan({ tab, coManCon, quayLaiMenu, daLuu }) {
 // `history.state.kh` = số bước đã đẩy trong app: > 0 thì Back quay về trang trước của app, = 0 (mở thẳng) thì Back về trang cha, không thoát app.
 const diaChiHienTai = () => window.location.pathname + window.location.search;
 const soBuoc = () => (window.history.state && window.history.state.kh) || 0;
+/** Dấu kèm bước lịch sử đang đứng (xem `di(p, them)`); không có → undefined. */
+export const dauLichSu = (ten) => (typeof window !== 'undefined' && window.history.state ? window.history.state[ten] : undefined);
 
 export function dungDuongDan() {
   const [diaChi, datDiaChi] = useState(diaChiHienTai);
@@ -19,9 +21,10 @@ export function dungDuongDan() {
     return () => window.removeEventListener('popstate', khiLui);
   }, []);
 
-  const di = useCallback((p) => {
+  /** `them` = dấu kèm bước lịch sử (vd `{ gv: 1 }`: Trang món mở từ tab Giờ vàng — tải lại / Back / Tiến vẫn giữ); đọc bằng `dauLichSu`. */
+  const di = useCallback((p, them = null) => {
     if (p === diaChiHienTai()) return;
-    window.history.pushState({ kh: soBuoc() + 1 }, '', p);
+    window.history.pushState({ ...(them || {}), kh: soBuoc() + 1 }, '', p);
     datDiaChi(diaChiHienTai());
   }, []);
   const thay = useCallback((p) => {

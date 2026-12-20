@@ -10,7 +10,7 @@ import { dungMenu } from './dungMenu.js';
 import { dungTracNghiem } from './dungTracNghiem.js';
 import { dungHeThong, dungNguCanhGia, NguCanhGia, khoGioVang } from './heThong.js';
 import { khoaLamMoiMenuGv } from './gioVang.js';
-import { chonQuangCao, coDai } from './quangCao.js';
+import { chonQuangCao, coDai, DICH_GV } from './quangCao.js';
 import { docChuongTrinh } from './chuongTrinh.js';
 import { LIEN_HE, coLienHe, napQuan, dungQuan } from './noiDung/lienHe.js';
 import { xoaMenuLuu } from './menuLuu.js';
@@ -377,9 +377,10 @@ export default function App() {
   const quangCao = coDai(trang) && (dangNhap || !r.canDN) && quangCaoTho.chu && !(quangCaoTho.dai.dich === 'uudai' && trang === 'uudai') ? { ...quangCaoTho, ...quangCaoTho.dai } : null; // dải dẫn tới chính trang đang đứng thì thừa
 
   // Mở một món: đang ở Menu thì nhớ vị trí cuộn để quay lại đúng chỗ.
-  const chonMon = (mon) => {
+  // `tuGv` (thẻ trong tab / nhóm Giờ vàng): Trang món hiện giá Giờ vàng — mở từ chỗ khác thì giá thường (luật chủ quán 20.12, KH-GV-TRONG-TAB).
+  const chonMon = (mon, tuGv = false) => {
     if (trang === 'menu' && khungCuon.current) { viTriMenu.current = khungCuon.current.scrollTop; quayLaiMenu.current = true; }
-    di(taoDuongDan('mon', { slug: slugMon(mon, ds) }));
+    di(taoDuongDan('mon', { slug: slugMon(mon, ds) }), tuGv === true ? { gv: 1 } : null);
   };
   const moQR = () => di(taoDuongDan('qr'));
   const moTracNghiem = () => { if (klLuu) tn.xemBanLuu(); di(taoDuongDan(klLuu ? 'tracnghiemketqua' : 'tracnghiem')); };
@@ -388,7 +389,7 @@ export default function App() {
   const moGioVang = () => { quayLaiMenu.current = false; datNhuCau(''); di(taoDuongDan('menu', { nhom: 'gio-vang' })); datLanVaoMenu((n) => n + 1); };
   const moDichQuangCao = ({ dich, maMon }) => {
     const mon = dich === 'mon' ? ds.find((m) => m.ma === maMon) : null;
-    if (dich === 'uudai') moUuDai(); else if (dich === 'tracnghiem') moTracNghiem(); else if (mon) chonMon(mon); else moMenu();
+    if (dich === 'uudai') moUuDai(); else if (dich === 'tracnghiem') moTracNghiem(); else if (dich === DICH_GV) moGioVang(); else if (mon) chonMon(mon); else moMenu();
   };
   const taiTab = (t) => trang === t;
   const vaoGio = (chu) => { datThongBao(chu); di(taoDuongDan('giohang')); };

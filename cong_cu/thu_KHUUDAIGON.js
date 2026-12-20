@@ -69,10 +69,11 @@ try { PG = require(path.join(GOC, 'viec/KH-THU-TONG-1/pos_gia.js')); } catch { /
   k('C1 LUÔN 2 tab (14:11): TAB_UU_DAI = Ưu đãi nhiều nhất · Giờ vàng, chỉ /admin (hien.ud.tab.<ma>) mới ẩn được — không ẩn tab vì trống; còn một tab → tên tab thành tiêu đề',
     /const TAB_UU_DAI = \[\{ ma: 'nhieu', khoa: 'ud\.tab\.nhieu', bat: 'hien\.ud\.tab\.nhieu' \}, \{ ma: 'gv', khoa: 'ud\.tab\.gv', bat: 'hien\.ud\.tab\.gv' \}\];/.test(ud) && /const tab = TAB_UU_DAI\.filter\(\(x\) => ndHien\(x\.bat\)\);/.test(khoi)
     && !/\.length > 0 && ndHien/.test(khoi) && /<Chu k=\{tab\[0\]\.khoa\} as="h2" \/>/.test(khoi));
-  k('C1 tab Ưu đãi nhiều nhất = uuDaiNhieuNhat (KH-DOT-CO — App không tự tính giá) vẽ bằng MonO; không món → câu nhẹ ud.tab.nhieu.trong',
-    /uuDaiNhieuNhat\(menu, menu\.length, hangToi\)/.test(khoi) && /<MonO key=\{m\.ma\} mon=\{m\} chon=\{chonMon\} \/>/.test(khoi) && /<Chu k="ud\.tab\.nhieu\.trong"/.test(khoi));
+  // KH-HD64 (luật chủ quán 20.12, KH-GV-TRONG-TAB): tab Ưu đãi nhiều nhất bỏ món chỉ giảm nhờ Giờ vàng (maGv); tab Giờ vàng vẽ thẻ trongGv (giá Giờ vàng chỉ ở đây).
+  k('C1 tab Ưu đãi nhiều nhất = uuDaiNhieuNhat(…, maGv) (KH-DOT-CO — App không tự tính giá; bỏ món chỉ giảm nhờ Giờ vàng) vẽ bằng MonO; không món → câu nhẹ ud.tab.nhieu.trong',
+    /uuDaiNhieuNhat\(menu, menu\.length, hangToi, maGv\)/.test(khoi) && /<MonO key=\{m\.ma\} mon=\{m\} chon=\{chonMon\} \/>/.test(khoi) && /<Chu k="ud\.tab\.nhieu\.trong"/.test(khoi));
   k('C2 tab Giờ vàng: đang chạy (dungCoGioVang) → MonO bấm được như bản 5; chưa tới / chờ POS (pha truoc | cho) → MonGvSap mờ; đã qua (pha sau) → ud.tab.gv.het; không bật → ud.tab.gv.khong; có Giờ vàng mà không món ghép được → ud.tab.gv.khongMon (KH-DON-4)',
-    /if \(coGv\) return <div className="grid2 ud-luoi">\{mon\.map\(\(m\) => <MonO key=\{m\.ma\} mon=\{m\} chon=\{chonMon\} \/>\)\}<\/div>;/.test(tabGv)
+    /if \(coGv\) return <div className="grid2 ud-luoi">\{mon\.map\(\(m\) => <MonO key=\{m\.ma\} mon=\{m\} chon=\{chonMon\} trongGv \/>\)\}<\/div>;/.test(tabGv)
     && /if \(tt && \(tt\.pha === 'truoc' \|\| tt\.pha === 'cho'\) && mon\.length\) return <div className="grid2 ud-luoi ud-luoi-sap">\{mon\.map\(\(m\) => <MonGvSap /.test(tabGv)
     && /<Chu k=\{!tt \? 'ud\.tab\.gv\.khong' : tt\.pha === 'sau' \? 'ud\.tab\.gv\.het' : 'ud\.tab\.gv\.khongMon'\}/.test(tabGv));
   // KH-HD64 (v62, luật GV-TRUOC-1): thẻ chưa tới giờ thêm lớp ` het` + "Đã bán hết" khi con_hang false; giá báo trước của POS (gvSap) + giá gốc gạch — POS cũ giữ "−X% lúc HH:MM" (% riêng của món).

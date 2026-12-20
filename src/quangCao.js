@@ -53,17 +53,20 @@ const bannerPos = (r) => {
  *     dải: chu (một dòng, có biểu tượng), khoaDai ('qc.pos' lời POS · 'qc.dai.gv' / 'qc.dai.ct' câu App tự viết), dai: { dich, maMon } (đích RIÊNG của dải) }. `dich` rỗng = bấm không làm gì.
  * Luôn trả một kết quả: không có gì thì banner là chữ mặc định trong danh mục (`macDinh: true`, today.*) và dải rỗng.
  */
+/** Đích của mọi lời mời Giờ vàng (banner / dải): nhóm Giờ vàng ở Menu — chỗ duy nhất có giá Giờ vàng (luật chủ quán 20.12, KH-GV-TRONG-TAB). */
+export const DICH_GV = 'giovang';
+
 export function chonQuangCao({ gioVang, chuongTrinh, bayGio, quangCao = [] }) {
   const dong = (Array.isArray(quangCao) ? quangCao : []).filter((r) => dongHopLe(r) && hopGio(r.tu_gio, r.den_gio, bayGio)); // giữ thứ tự POS
   const tt = trangThaiGioVang(gioVang, bayGio), gvChay = tt && tt.pha === 'dang';
   const bien = gvChay ? { phanTram: tt.phanTram, ketThuc: tt.ketThuc } : null;
   const ct = Array.isArray(chuongTrinh) && chuongTrinh[0] && chuongTrinh[0].ten ? chuongTrinh[0] : null;
   const kT = khoaGiam(tt, 'qc.gv.tieuDe', 'qc.gv.tieuDeDen'), kDai = khoaGiam(tt, 'qc.dai.gv', 'qc.dai.gvDen'); // v62: các món khác % → câu "đến / tới X%"
-  const gv = () => ({ tieuDe: nd(kT, bien), phu: nd('qc.gv.phu', bien), nut: nd('qc.gv.nut'), dich: 'menu', maMon: '', khoa: { t: kT, s: 'qc.gv.phu', nut: 'qc.gv.nut' } });
+  const gv = () => ({ tieuDe: nd(kT, bien), phu: nd('qc.gv.phu', bien), nut: nd('qc.gv.nut'), dich: DICH_GV, maMon: '', khoa: { t: kT, s: 'qc.gv.phu', nut: 'qc.gv.nut' } });
 
   const rDai = dong[0];
-  const dai = rDai ? { chu: rDai.chu_dai.trim(), khoaDai: 'qc.pos', dai: dichDong(rDai) }
-    : gvChay ? { chu: nd(kDai, bien), khoaDai: kDai, dai: { dich: 'menu', maMon: '' } }
+  const dai = rDai ? { chu: rDai.chu_dai.trim(), khoaDai: 'qc.pos', dai: rDai.id === 'gio_vang' ? { dich: DICH_GV, maMon: '' } : dichDong(rDai) }
+    : gvChay ? { chu: nd(kDai, bien), khoaDai: kDai, dai: { dich: DICH_GV, maMon: '' } }
     : ct ? { chu: nd('qc.dai.ct', { ten: ct.ten }), khoaDai: 'qc.dai.ct', dai: { dich: 'uudai', maMon: '' } }
     : { chu: '', khoaDai: '', dai: { dich: '', maMon: '' } };
 

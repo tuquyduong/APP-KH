@@ -40,9 +40,10 @@ const duyet = (d) => fs.readdirSync(path.join(GOC, d), { withFileTypes: true }).
   const p1b = chon({ quangCao: [R({ dich: '' })] });
   k('C2.1 dòng POS không có đích → không nút, đích rỗng', !!p1b && p1b.nut === '' && p1b.dich === '' && p1b.tieuDe === 'Mua 2 tặng 1 Trà Đông Y', JSON.stringify(p1b));
   const g = chon({ gioVang: GV(), chuongTrinh: CT });
-  k('C2.2 Giờ vàng ĐANG chạy: tiêu đề "Giờ vàng: giảm 30%", phụ "Đến 10:00 hôm nay", nút "Xem Menu ›", đích menu; dải "⏰ Giờ vàng: giảm 30% đến 10:00"', !!g && g.tieuDe === 'Giờ vàng: giảm 30%' && g.phu === 'Đến 10:00 hôm nay' && g.nut === 'Xem Menu ›' && g.dich === 'menu' && g.chu === '⏰ Giờ vàng: giảm 30% đến 10:00' && !g.macDinh, JSON.stringify(g));
+  // KH-HD64 (luật chủ quán 20.12, KH-GV-TRONG-TAB): mọi lời mời Giờ vàng (banner / dải) mở nhóm Giờ vàng ở Menu — đích 'giovang' (DICH_GV), không còn 'menu' chung.
+  k('C2.2 Giờ vàng ĐANG chạy: tiêu đề "Giờ vàng: giảm 30%", phụ "Đến 10:00 hôm nay", nút "Xem Menu ›", đích nhóm Giờ vàng; dải "⏰ Giờ vàng: giảm 30% đến 10:00"', !!g && g.tieuDe === 'Giờ vàng: giảm 30%' && g.phu === 'Đến 10:00 hôm nay' && g.nut === 'Xem Menu ›' && g.dich === 'giovang' && g.chu === '⏰ Giờ vàng: giảm 30% đến 10:00' && !g.macDinh, JSON.stringify(g));
   const gr = chon({ gioVang: GV(), quangCao: [R({ id: 'gio_vang', chu_dai: '⏰ Giờ vàng −30% hôm nay' })] });
-  k('C2.2 dòng POS id="gio_vang" khi Giờ vàng đang chạy: dải = chữ POS; banner = Giờ vàng của App (KH-QC-1 C2: tiêu đề / phụ / nút qc.gv.*), đích menu', !!gr && gr.tieuDe === 'Giờ vàng: giảm 30%' && gr.chu === '⏰ Giờ vàng −30% hôm nay' && gr.phu === 'Đến 10:00 hôm nay' && gr.nut === 'Xem Menu ›' && gr.dich === 'menu', JSON.stringify(gr));
+  k('C2.2 dòng POS id="gio_vang" khi Giờ vàng đang chạy: dải = chữ POS; banner = Giờ vàng của App (KH-QC-1 C2: tiêu đề / phụ / nút qc.gv.*), banner + dải mở nhóm Giờ vàng', !!gr && gr.tieuDe === 'Giờ vàng: giảm 30%' && gr.chu === '⏰ Giờ vàng −30% hôm nay' && gr.phu === 'Đến 10:00 hôm nay' && gr.nut === 'Xem Menu ›' && gr.dich === 'giovang' && gr.dai.dich === 'giovang', JSON.stringify(gr));
   const c = chon({ chuongTrinh: CT });
   k('C2.3 chương trình đặc biệt (cái đầu): tiêu đề = tên, phụ = mô tả, nút "Xem ưu đãi ›", đích uudai; dải "🎁 Quà sinh nhật"', !!c && c.tieuDe === 'Quà sinh nhật' && c.phu === 'Tặng 1 ly cho khách sinh nhật' && c.nut === 'Xem ưu đãi ›' && c.dich === 'uudai' && c.chu === '🎁 Quà sinh nhật' && !c.macDinh, JSON.stringify(c));
   const c2 = chon({ chuongTrinh: [CT[1]] });

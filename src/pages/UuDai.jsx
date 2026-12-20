@@ -243,19 +243,19 @@ function NoiDungTabGv({ menu, chonMon }) {
   const { tt, maGv } = dungGia();
   const coGv = dungCoGioVang(); // hook (đang chạy + có món ghép được; tự hỏi lại /gio-vang khi tới giờ) — gọi mọi lượt vẽ
   const mon = menu.filter((m) => gvCuaMon(tt, maGv, m)); // v62: món thật sự giảm (gia_mon); trước giờ bỏ món POS báo trước giá null (đợt đã rẻ hơn)
-  if (coGv) return <div className="grid2 ud-luoi">{mon.map((m) => <MonO key={m.ma} mon={m} chon={chonMon} />)}</div>;
+  if (coGv) return <div className="grid2 ud-luoi">{mon.map((m) => <MonO key={m.ma} mon={m} chon={chonMon} trongGv />)}</div>;
   if (tt && (tt.pha === 'truoc' || tt.pha === 'cho') && mon.length) return <div className="grid2 ud-luoi ud-luoi-sap">{mon.map((m) => <MonGvSap key={m.ma} mon={m} tt={tt} />)}</div>;
   // Đã qua → "đã kết thúc"; quán không bật (không tt) → "chưa có Giờ vàng"; có Giờ vàng (đang / sắp chạy) mà không món nào ghép được trên menu App → "chưa có món Giờ vàng" (KH-DON-4)
   return <Chu k={!tt ? 'ud.tab.gv.khong' : tt.pha === 'sau' ? 'ud.tab.gv.het' : 'ud.tab.gv.khongMon'} as="div" className="empty-note ud-tab-trong" />;
 }
 function KhoiUuDaiMoi({ menu, chonMon }) {
-  const { hangToi } = dungGia();
+  const { hangToi, maGv } = dungGia();
   dungHoiKhiToiGio(); // tab Giờ vàng chưa mở vẫn phải biết lúc POS báo "đang chạy" (ô / món đổi ngay, không chờ nhịp phút)
   const [chon, datChon] = useState('');
   const tab = TAB_UU_DAI.filter((x) => ndHien(x.bat));
   const dang = (tab.find((x) => x.ma === chon) || tab[0] || {}).ma;
   if (!ndHien('hien.ud.moi') || !tab.length || !menu.length) return null;
-  const mon = dang === 'nhieu' ? uuDaiNhieuNhat(menu, menu.length, hangToi).map((x) => x.mon) : [];
+  const mon = dang === 'nhieu' ? uuDaiNhieuNhat(menu, menu.length, hangToi, maGv).map((x) => x.mon) : [];
   return (
     <div className="ud-moi">
       {tab.length > 1 ? (

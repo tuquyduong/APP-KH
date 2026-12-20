@@ -139,6 +139,7 @@ export const MENU = [
   cG('gio.tong', 'Bảng tiền: dòng tổng cộng', 'Tổng cộng'),
   cG('gio.chuaTong', 'Bảng tiền: khi chưa có báo giá', 'Tổng tiền sẽ hiện khi quán xác nhận'),
   cG('gio.dangTinh', 'Bảng tiền: đang chờ quán tính tiền lần đầu (kèm vòng xoay nhỏ)', 'Đang tính tiền…'),
+  cG('gio.gvNhan', 'Giỏ hàng: nhãn nhỏ cạnh giá món đang được giảm Giờ vàng (Menu hiện giá thường — giá Giờ vàng chỉ ở tab Giờ vàng, luật chủ quán 20.12)', 'Giờ vàng'),
   cG('gio.diemDuKien', 'Bảng tiền (giỏ, Thanh toán): dòng điểm dự kiến dưới Tổng cộng — {so} = số điểm POS báo (0 thì ẩn)', 'Dự kiến nhận {so} điểm', { bien: ['so'] }),
   { khoa: 'hien.gio.diemDuKien', man: 'Giỏ hàng', ten: 'Hiện dòng "Dự kiến nhận N điểm" dưới Tổng cộng (giỏ, Thanh toán)', loai: 'battat', macDinh: true },
   cG('gio.tiepTuc', 'Giỏ hàng: nút sang thanh toán', 'Tiếp tục · chọn cách nhận hàng'),

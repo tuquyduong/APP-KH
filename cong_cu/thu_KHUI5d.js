@@ -29,8 +29,9 @@ const khoGia = (d = {}) => ({ getItem: (x) => (x in d ? d[x] : null), setItem: (
 
   console.log('A3/A4 — chọn chữ quảng cáo (hàm thuần)');
   const g1 = chon({ gioVang: GV() });
-  k('A3 Giờ vàng ĐANG chạy → "⏰ Giờ vàng: giảm 30% đến 10:00", đích Menu', !!g1 && g1.chu === '⏰ Giờ vàng: giảm 30% đến 10:00' && g1.dich === 'menu', JSON.stringify(g1));
-  k('A3 Giờ vàng đang chạy thắng chương trình đặc biệt', !!chon({ gioVang: GV(), chuongTrinh: CT }) && chon({ gioVang: GV(), chuongTrinh: CT }).dich === 'menu');
+  // KH-HD64 (luật chủ quán 20.12, KH-GV-TRONG-TAB): mọi lời mời Giờ vàng (banner / dải) mở nhóm Giờ vàng ở Menu — đích 'giovang' (DICH_GV), không còn 'menu' chung.
+  k('A3 Giờ vàng ĐANG chạy → "⏰ Giờ vàng: giảm 30% đến 10:00", đích nhóm Giờ vàng', !!g1 && g1.chu === '⏰ Giờ vàng: giảm 30% đến 10:00' && g1.dich === 'giovang', JSON.stringify(g1));
+  k('A3 Giờ vàng đang chạy thắng chương trình đặc biệt', !!chon({ gioVang: GV(), chuongTrinh: CT }) && chon({ gioVang: GV(), chuongTrinh: CT }).dich === 'giovang');
   const c1 = chon({ chuongTrinh: CT });
   k('A3 không Giờ vàng, có chương trình → "🎁 Quà sinh nhật" (chương trình đầu theo thứ tự POS), đích Ưu đãi', !!c1 && c1.chu === '🎁 Quà sinh nhật' && c1.dich === 'uudai', JSON.stringify(c1));
   k('A3 Giờ vàng SẮP tới (chưa tới giờ) → coi như không có; rơi xuống chương trình', (chon({ gioVang: GV({ dang_chay: false, bat_dau: '2026-11-08T20:00:00', ket_thuc: '2026-11-08T22:00:00' }), chuongTrinh: CT }) || {}).dich === 'uudai');
@@ -38,7 +39,7 @@ const khoGia = (d = {}) => ({ getItem: (x) => (x in d ? d[x] : null), setItem: (
   k('A3 không có gì (không Giờ vàng, không chương trình) → null, KHÔNG chữ mẫu', chon({}) === null && chon({ gioVang: null, chuongTrinh: undefined }) === null);
   const R = (o) => ({ chu_dai: 'Mua 2 tặng 1 Trà Đông Y', dich: 'menu', ma_mon: '', tu_gio: '', den_gio: '', uu_tien: 0, ...o });
   k('A4 dòng quangCao hợp giờ dùng TRƯỚC Giờ vàng / chương trình', (chon({ gioVang: GV(), chuongTrinh: CT, quangCao: [R({ tu_gio: '08:00', den_gio: '12:00' })] }) || {}).chu === 'Mua 2 tặng 1 Trà Đông Y');
-  k('A4 dòng ngoài giờ bị bỏ (08:00–08:30 lúc 09:00) → rơi xuống Giờ vàng', (chon({ gioVang: GV(), quangCao: [R({ tu_gio: '08:00', den_gio: '08:30' })] }) || {}).dich === 'menu' && /Giờ vàng/.test((chon({ gioVang: GV(), quangCao: [R({ tu_gio: '08:00', den_gio: '08:30' })] }) || {}).chu));
+  k('A4 dòng ngoài giờ bị bỏ (08:00–08:30 lúc 09:00) → rơi xuống Giờ vàng', (chon({ gioVang: GV(), quangCao: [R({ tu_gio: '08:00', den_gio: '08:30' })] }) || {}).dich === 'giovang' && /Giờ vàng/.test((chon({ gioVang: GV(), quangCao: [R({ tu_gio: '08:00', den_gio: '08:30' })] }) || {}).chu));
   k('A4 khung qua nửa đêm (22:00–10:00) hợp lúc 09:00; khung đầy đủ ngày giờ cũng đọc được', !!chon({ quangCao: [R({ tu_gio: '22:00', den_gio: '10:00' })] }) && !!chon({ quangCao: [R({ tu_gio: '2026-11-08T08:00:00', den_gio: '2026-11-08T12:00:00' })] }) && chon({ quangCao: [R({ tu_gio: '2026-11-09 08:00:00', den_gio: '2026-11-09 12:00:00' })] }) === null);
   k('A4 nhiều dòng hợp giờ: giữ THỨ TỰ POS (KH-QC-1 B4 — POS đã xếp uu_tien nhỏ trước, App không sắp lại): dòng đầu thắng', (chon({ quangCao: [R({ chu_dai: 'Một', uu_tien: 1 }), R({ chu_dai: 'Năm', uu_tien: 5 })] }) || {}).chu === 'Một');
   k('A4 dòng id="gio_vang" của POS là MỘT dòng như mọi dòng (KH-QC-1 B4): hiện chữ POS khi còn trong khung (den_gio), qua den_gio thì không hiện', (chon({ gioVang: GV(), quangCao: [R({ id: 'gio_vang', chu_dai: 'Giờ vàng hôm nay −30%', den_gio: '10:00' })] }) || {}).chu === 'Giờ vàng hôm nay −30%' && chon({ gioVang: GV({ ket_thuc: '2026-11-08T08:30:00' }), quangCao: [R({ id: 'gio_vang', chu_dai: 'Giờ vàng hôm nay −30%', den_gio: '08:30' })] }) === null);

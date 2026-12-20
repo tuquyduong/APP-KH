@@ -9,7 +9,7 @@ import { giaHinhDung, hangTopCua } from '../gio.js';
 import LopPhuVideo from './VideoYT.jsx';
 import { Ico, En } from './BieuTuong.jsx';
 import { dungGia } from '../heThong.js';
-import { bacThang, uuDaiChoKhach, gvSapHien, gvCuaMon } from '../giaHang.js';
+import { bacThang, uuDaiChoKhach, gvSapHien, gvCuaMon, anGioVang } from '../giaHang.js';
 import { ptMon } from '../gioVang.js';
 import { BacGia, NhanGioVang, GiaUuDai, NhanHeSo, coNhanHeSo } from './GiaMon.jsx';
 
@@ -64,9 +64,11 @@ export function DongTonCu({ mon }) {
 }
 
 /** Thẻ món trong lưới Menu / Trang chủ (demo prodCard). con_hang === false → làm mờ + "Đã bán hết"; null / true → không hiện chữ. Nhãn món POS (v52) ngay trên tên. */
-/** Ô món (demo prodCard). `moTa`: hiện 2 dòng mô tả POS dưới tên (Menu — chủ quán chọn Mẫu A 07.12, KH-THE-MON-1). Nút ▶ trên ảnh = demo vCard (món có link YouTube). */
-export default function MonO({ mon, chon, moTa = false, nhanAnh = false }) {
-  const { tt, maGv, dsHang, hangToi } = dungGia();
+/** Ô món (demo prodCard). `moTa`: hiện 2 dòng mô tả POS dưới tên (Menu — chủ quán chọn Mẫu A 07.12, KH-THE-MON-1). Nút ▶ trên ảnh = demo vCard (món có link YouTube).
+ *  `trongGv`: thẻ nằm trong tab / nhóm Giờ vàng → hiện giá Giờ vàng, chạm mở Trang món "từ Giờ vàng"; còn lại hiện như không có Giờ vàng (anGioVang — luật chủ quán 20.12). */
+export default function MonO({ mon: monPos, chon, moTa = false, nhanAnh = false, trongGv = false }) {
+  const { tt: ttPos, maGv, dsHang, hangToi } = dungGia();
+  const mon = trongGv ? monPos : anGioVang(monPos, maGv), tt = trongGv ? ttPos : null;
   const coNhan = dungCoNhanMenu();
   const [xem, datXem] = useState(false);
   const maVideo = maYouTube(linkVideoMon(mon));
@@ -78,13 +80,13 @@ export default function MonO({ mon, chon, moTa = false, nhanAnh = false }) {
   const uu = uuDaiChoKhach(mon, hangToi); // v54: đợt / Giờ vàng đang chạy → giá gốc gạch + giá của KHÁCH (uu_dai.hang[] đã gồm luật chọn với Giờ vàng) + nhãn −% (demo prodCard p.flash)
   const bac = dangGv || uu ? null : bacThang(dsHang, mon, hangToi); // POS cũ (không uu_dai) đang Giờ vàng: không bậc giá hạng (luật D5 cũ)
   return (
-    <div className={`prod-card${het ? ' het' : ''}`} role="button" tabIndex={0} onClick={() => chon(mon)} onKeyDown={(e) => { if (e.key === 'Enter') chon(mon); }}>
+    <div className={`prod-card${het ? ' het' : ''}`} role="button" tabIndex={0} onClick={() => chon(monPos, trongGv)} onKeyDown={(e) => { if (e.key === 'Enter') chon(monPos, trongGv); }}>
       <div className="prod-img" style={{ background: bieuTuongMon(mon).bg }}>
         <AnhMon mon={mon} s={64} phu />
         {uu ? <span className="prod-tag" {...ndDau('mon.dot.nhan')}>{nd('mon.dot.nhan', { pt: uu.pt })}</span> : dangGv && <span className="prod-tag">-{ptMon(gv, mon.ma)}%</span>}
         {nhanAnh && !het && <NhanGocAnh mon={mon} />}
         {het && <div className="stock-out" {...ndDau('mon.hetHang')}>{nd('mon.hetHang')}</div>}
-        {nhanAnh && !het && <button type="button" className="hl-cong" aria-label={nd('menu.hl.them', { ten: mon.ten })} {...ndDau('menu.hl.them')} onClick={(e) => { e.stopPropagation(); chon(mon); }} onKeyDown={(e) => e.stopPropagation()}>+</button>}
+        {nhanAnh && !het && <button type="button" className="hl-cong" aria-label={nd('menu.hl.them', { ten: mon.ten })} {...ndDau('menu.hl.them')} onClick={(e) => { e.stopPropagation(); chon(monPos, trongGv); }} onKeyDown={(e) => e.stopPropagation()}>+</button>}
         {maVideo && <button type="button" className="v-card" aria-label={nd('video.theMon')} {...ndDau('video.theMon')} onClick={(e) => { e.stopPropagation(); datXem(true); }} onKeyDown={(e) => e.stopPropagation()}>▶</button>}
       </div>
       <div className="prod-body">
@@ -97,7 +99,7 @@ export default function MonO({ mon, chon, moTa = false, nhanAnh = false }) {
       </div>
       {xem && (
         <span onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>{/* lớp phủ vẽ qua portal: chặn sự kiện React nổi lên thẻ món (không chuyển màn khi bấm ✕) */}<LopPhuVideo key={mon.ma} ma={maVideo} lap ten={nd('video.gioiThieu', { ten: mon.ten })} tieuDe={mon.ten} khoaTieuDe="menu.mon" nut="video.datMon"
-          dong={() => datXem(false)} bamNut={() => { datXem(false); chon(mon); }}
+          dong={() => datXem(false)} bamNut={() => { datXem(false); chon(monPos, trongGv); }}
           phu={(() => { const g = giaHinhDung(mon, hangToi, 1, [], hangTopCua(tt, maGv, hangToi), '', dangGv); return g !== null && <span {...ndDau('video.gia')}>{dinhDangGia(g)}</span>; })()} /></span>
       )}
     </div>

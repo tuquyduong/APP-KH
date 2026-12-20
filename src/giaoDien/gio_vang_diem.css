@@ -20,3 +20,7 @@
 /* Ô Giờ vàng Trang chủ (v62): các món khác % → chữ nhỏ "tới" trên số −X% (X = % cao nhất). */
 .hb-t-flash .hb-ic .hb-den{ display:block; font-size:7px; font-weight:700; line-height:1; color:#fff; margin-bottom:-2px; text-align:center; }
 .hb-t-flash .hb-ic:has(.hb-den){ align-content:center; }
+
+/* Giỏ hàng: nhãn "Giờ vàng" cạnh giá món được giảm Giờ vàng (luật chủ quán 20.12 — Menu hiện giá thường). Màu nhãn Giờ vàng đang chạy của demo (.pill.gv.on). */
+.cart-price .gio-gv{ display:inline-flex; align-items:center; gap:2px; margin-left:6px; padding:1px 6px; border-radius:8px; background:#C9443F; color:#fff; font-size:9.5px; font-weight:700; vertical-align:1px; }
+.cart-price .gio-gv .ico{ width:9px; height:9px; }

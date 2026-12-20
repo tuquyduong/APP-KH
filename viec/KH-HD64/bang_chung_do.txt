@@ -2,7 +2,7 @@
 Gốc 131ffd3 (bài thử của nhánh chép vào bản gốc): thu_KHHD64 đỏ (1 đạt · 25 hỏng ở bản đầu; bản sau soát thêm ca C2 — vẫn đỏ) · thu_KHDOI1 19/1 · thu_KHKHOP1 52/1 · thu_KHKHOP2 22/1 · thu_KHNHAPMA2 19/2 · thu_KHUUDAIGON 35/2.
 Nhánh: thu_KHHD64 30/0 (có trình duyệt: 57/0) · KHDOI1 20/0 · KHKHOP1 53/0 · KHKHOP2 23/0 · KHNHAPMA2 21/0 · KHUUDAIGON 37/0; kiem_tra_truoc_khi_giao --day-du (KHONG_TRINH_DUYET=1) 186 đạt · 0 hỏng.
 Đột biến (sau soát vòng 1): gvCuaMon bỏ vế khongGvSap → C2 đỏ; tắt effect lấy lại /menu khi Giờ vàng chạy (App.jsx) → C4 + H11 (Chromium) đỏ.
-SỐ CA cong_cu/thu_KHHD64.js: 30
+SỐ CA cong_cu/thu_KHHD64.js: 35
 SỐ CA cong_cu/thu_KHDOI1.js: 20
 SỐ CA cong_cu/thu_KHKHOP1.js: 53
 SỐ CA cong_cu/thu_KHKHOP2.js: 23
@@ -10,3 +10,10 @@ SỐ CA cong_cu/thu_KHNHAPMA2.js: 21
 SỐ CA cong_cu/thu_KHUUDAIGON.js: 37
 Sau soát vòng 2: tắt gọi lại /menu (App.jsx) → C4 + H11 đỏ; gvSapHien bỏ so ngày-giờ → C2 đỏ (soát vòng 2 M4).
 Sau soát vòng 3: bỏ dòng chặn "/gio-vang chưa về" (App.jsx) → H11a (Chromium, đếm /menu lúc mở App = 1) đỏ.
+KH-GV-TRONG-TAB (20.12 tối, luật chủ quán 19:30): gốc 131ffd3 với bài của nhánh — thu_KHHD64 1/34 · KHMENUHL2 14/1 · KHTN3 46/1 · KHQC1 41/2 · KHUI5d 28/3 · KHUI5g 32/2 · KHUUDAIGON 33/4 (đỏ);
+nhánh — KHHD64 35/0 (Chromium 66/0) · KHMENUHL2 15/0 · KHTN3 47/0 · KHQC1 43/0 · KHUI5d 31/0 · KHUI5g 34/0 · KHUUDAIGON 37/0; npm test 183/0.
+SỐ CA cong_cu/thu_KHMENUHL2.js: 15
+SỐ CA cong_cu/thu_KHTN3.js: 47
+SỐ CA cong_cu/thu_KHQC1.js: 43
+SỐ CA cong_cu/thu_KHUI5d.js: 31
+SỐ CA cong_cu/thu_KHUI5g.js: 34

@@ -31,10 +31,10 @@ export default function KhoiGoiYMon({ khoaTieuDe, bien, phan, chonMon, cuoi = nu
   );
 }
 
-/** "Ưu đãi nhiều nhất" dùng chung (Trang chủ, Menu Highlands, gợi ý): chỉ món có `uu_dai` (đợt / Giờ vàng đang chạy), % giảm của khách đang đăng nhập lớn trước (chủ quán 22:10 11.12); số món ở /admin (home.uuDai.so). */
+/** "Ưu đãi nhiều nhất" dùng chung (Trang chủ, Menu Highlands, gợi ý): chỉ món có `uu_dai` của đợt (món chỉ giảm nhờ Giờ vàng nằm ở tab Giờ vàng — luật chủ quán 20.12), % giảm của khách đang đăng nhập lớn trước (chủ quán 22:10 11.12); số món ở /admin (home.uuDai.so). */
 export function dungUuDai(ds) {
-  const { hangToi } = dungGia();
-  return uuDaiNhieuNhat(ds, soMonUuDai(nd('home.uuDai.so')), hangToi);
+  const { hangToi, maGv } = dungGia();
+  return uuDaiNhieuNhat(ds, soMonUuDai(nd('home.uuDai.so')), hangToi, maGv);
 }
 
 /** Màn kết quả trắc nghiệm, khách Dưới 80% / chưa trả lời: Quán giới thiệu · Bán chạy nhất · Ưu đãi nhiều nhất (phần trống ẩn, cả ba trống → không khối). `ds` = menu của App. */

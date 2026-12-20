@@ -3,6 +3,17 @@
 <!-- Chat App KH ghi theo lời chủ quán. Nguồn sự thật cho mọi chat App KH và máy App KH: quyết định ở đây THẮNG ghi chú cũ trong phiếu / đặc tả.
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
+## 20.12.2026
+- **19:30 — Giá Giờ vàng CHỈ hiện trong tab Giờ vàng (KH-GV-TRONG-TAB, chủ quán chọn phương án B ở trang demo so sánh A/B):** "giá Giờ vàng hiện cả trong sản phẩm thì tự nhiên
+  bị rẻ rúng sản phẩm đó". Giá / nhãn Giờ vàng chỉ ở: Ưu đãi › tab Giờ vàng, nhóm Giờ vàng trong Menu, Trang món mở từ hai chỗ đó. Menu (nhóm thường), Trang chủ, Trang món mở từ
+  chỗ khác: giá thường, không nhãn Giờ vàng. Danh sách "Ưu đãi nhiều nhất" (Trang chủ, Ưu đãi, Menu): KHÔNG có món chỉ giảm nhờ Giờ vàng.
+  Giỏ hàng: POS vẫn giảm Giờ vàng cho mọi đơn trong giờ → nhãn nhỏ "Giờ vàng" cạnh giá món được giảm (chủ quán chọn A, xem demo). Giữ cả ba chỗ mời vào Giờ vàng (dải chữ chạy,
+  ô Giờ vàng ở Menu, ô Giờ vàng Trang chủ — không ghi giá món); bấm vào → nhóm Giờ vàng ở Menu (chủ quán chọn A, xin demo có chú thích).
+
+## 18–19.12.2026 (ghi bù)
+- **Ưu đãi / Trang chủ / Tài khoản — khách chưa là hội viên (KH-UD-CHUA-HV, KH-CHUA-HV-2):** thẻ mờ + "Chưa là hội viên", chạm → mua thẻ; điểm vẫn rõ.
+  "Nhập mã hoá đơn" chuyển lên đầu mục Của tôi ở Tài khoản; ở Ưu đãi mặc định ẩn (`hien.ud.nhapMa`).
+
 ## 16.12.2026
 - **13:45 — Dòng "Hình ảnh minh hoạ" hiện cả trên điện thoại (KH-ANH-MINH-HOA-2):** ngay dưới ảnh Trang món ở MỌI cỡ màn (trước chỉ máy tính; điện thoại phải chạm ảnh).
   Chạm ảnh vẫn xem to. Có ảnh chụp thật thì tắt `hien.mon.anhMinhHoa` ở /admin (Trang món › Chữ của màn này) → Lưu → Cập nhật toàn bộ.

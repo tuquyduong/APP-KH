@@ -19,7 +19,8 @@ import { Ico, En } from '../components/BieuTuong.jsx';
 import { BacGiaChiTiet, GhiChuGioVang, GiaUuDai, NhanHeSo } from '../components/GiaMon.jsx';
 import { ptMon } from '../gioVang.js';
 import { dungGia } from '../heThong.js';
-import { bacThang, coCua, giaMotLy, giaToppingChoKhach, uuDaiChoKhach, gvCuaMon, gvSapHien, khongGvSap } from '../giaHang.js';
+import { bacThang, coCua, giaMotLy, giaToppingChoKhach, uuDaiChoKhach, gvCuaMon, gvSapHien, khongGvSap, anGioVang } from '../giaHang.js';
+import { dauLichSu } from '../dieuHuong.js';
 import { GHI_CHU_TOI_DA, giaHinhDung, hangTopCua, ghiChuNhanhCo, doiGhiChuNhanh } from '../gio.js';
 
 // Trang món theo demo (detail): ảnh, nhóm, tên, giá, nhãn nhu cầu + thể chất hợp, mô tả, thành phần, công dụng — đọc từ POS (monPos.js, thiếu → ẩn);
@@ -31,8 +32,10 @@ import { GHI_CHU_TOI_DA, giaHinhDung, hangTopCua, ghiChuNhanhCo, doiGhiChuNhanh 
 // không ưu đãi → bảng giá của cỡ; POS v55 (cỡ không có `uu_dai`) có khuyến mãi → chỉ hiện số khi App có số đúng (giaMotLy), không thì chỉ tên cỡ + "-pt%".
 // Nhãn ảnh kèm chữ "Giờ vàng" CHỈ khi % của khách BẰNG % Giờ vàng (giá khách đang là giá Giờ vàng); khác (vd ưu đãi hạng thấp hơn) → chỉ "-x%" (chat quyết 12.12).
 // Chưa chọn đường (COMBO-1a). Món chưa có nội dung: chỉ tên + giá + nhóm.
-export default function TrangMon({ mon, lui, moQR, them }) {
-  const { tt, maGv, dsHang, hangToi } = dungGia();
+export default function TrangMon({ mon: monPos, lui, moQR, them }) {
+  const { tt: ttPos, maGv, dsHang, hangToi } = dungGia();
+  const [tuGv] = useState(() => dauLichSu('gv') === 1); // mở từ tab / nhóm Giờ vàng → giá Giờ vàng; từ chỗ khác → như không có Giờ vàng (luật chủ quán 20.12, KH-GV-TRONG-TAB)
+  const mon = tuGv ? monPos : anGioVang(monPos, maGv), tt = tuGv ? ttPos : null;
   const [so, datSo] = useState(1);
   const [ghiChu, datGhiChu] = useState('');
   const [chon, datChon] = useState({}); // { mã topping: số phần }

@@ -12,6 +12,9 @@
 3. v63 TANG-TAY-1: lịch sử điểm `type: "quan_tang"` → "Quán tặng" (chữ /admin, không lộ lý do nội bộ); voucher `nguon: "quan_tang"` → chip "Quán tặng".
 4. v64 DIEM-HESO-2: `he_so_diem` > 1 → nhãn "×N điểm" (thẻ món + Trang món, công tắc /admin); `diem_du_kien` > 0 → "Dự kiến nhận N điểm" dưới Tổng cộng (giỏ + Thanh toán); đang trả một phần bằng quà chào mừng → ẩn (POS tính khi không dùng quà). App không tự cộng / nhân.
 5. Kiểm khớp: gio_vang kiểm thêm gia_mon; dòng mới menu_gv_sap_v62, diem_quan_tang_v63, voucher_quan_tang_v63, menu_he_so_v64, bao_gia_diem_v64.
+7. KH-GV-TRONG-TAB (chủ quán 20.12 19:30, chọn phương án B — sổ thiet_ke/QUYET_DINH_APPKH.md): giá Giờ vàng CHỈ ở tab Giờ vàng (Ưu đãi › Giờ vàng, nhóm Giờ vàng ở Menu,
+   Trang món mở từ đó — dấu lịch sử `gv`). Chỗ khác: `anGioVang` (giaHang.js) — giá thường, không nhãn. "Ưu đãi nhiều nhất" bỏ món chỉ giảm nhờ Giờ vàng. Giỏ: nhãn "Giờ vàng"
+   cạnh giá món được giảm (`gio.gvNhan`). Banner / dải Giờ vàng mở nhóm Giờ vàng (`DICH_GV`). Demo duyệt: trang "So sánh hai cách hiện giá Giờ vàng" + "Giờ vàng: giỏ hàng và chỗ mời khách".
 6. Sửa kèm (phát hiện khi chụp demo): nhãn "Đã bán hết" trên thẻ món bị ".prod-img > *{position:relative}" đè → ô nhỏ lệch; trả lại lớp phủ cả ảnh.
 ## Phạm vi
 viec/KH-HD64/phieu.md
@@ -38,6 +41,15 @@ src/pages/UuDai.jsx
 src/pages/GioHang.jsx
 src/pages/Menu.jsx
 src/dungMenu.js
+src/dieuHuong.js
+src/monPos.js
+src/components/KhoiGoiYMon.jsx
+thiet_ke/QUYET_DINH_APPKH.md
+cong_cu/thu_KHMENUHL2.js
+cong_cu/thu_KHTN3.js
+cong_cu/thu_KHQC1.js
+cong_cu/thu_KHUI5d.js
+cong_cu/thu_KHUI5g.js
 src/giaoDien/gio_vang_diem.css
 src/giaoDien/menu_deu.css
 src/noiDung/nd/menu.js
@@ -58,8 +70,12 @@ cong_cu/thu_KHUUDAIGON.js
 - cong_cu/thu_KHKHOP2.js — B1 cùng lý do.
 - cong_cu/thu_KHNHAPMA2.js — A1 (2 ca) "hợp đồng = bản v61 từng byte / phien_ban 61" → bản chép v61 còn nguyên + hợp đồng ≥ 64.
 - cong_cu/thu_KHUUDAIGON.js — C2 (2 ca) "món chưa tới giờ chỉ −X% lúc HH:MM, không số tiền" → v62 POS báo trước giá: hiện giá + giá gốc gạch; hết hàng "Đã bán hết".
+  C1 + C2 (KH-GV-TRONG-TAB): tab Ưu đãi nhiều nhất truyền maGv; tab Giờ vàng vẽ thẻ trongGv.
+- cong_cu/thu_KHMENUHL2.js — S2: dungUuDai truyền maGv (bỏ món chỉ giảm nhờ Giờ vàng — KH-GV-TRONG-TAB).
+- cong_cu/thu_KHTN3.js — A2 "món đang Giờ vàng VẪN ở Ưu đãi" → luật 20.12: món chỉ giảm nhờ Giờ vàng KHÔNG ở phần Ưu đãi.
+- cong_cu/thu_KHQC1.js — B4/C2, cong_cu/thu_KHUI5d.js — A3 (2 ca) + A4, cong_cu/thu_KHUI5g.js — C2.2 (2 ca): đích banner / dải Giờ vàng 'menu' → 'giovang' (nhóm Giờ vàng — luật 20.12).
 ## Nghiệm thu
-- Mọi thứ mới khách thấy có khoá + `data-nd`, sửa được ở /admin: menu.gv.khungDen (Menu), gv.nhan.truocGia, gv.ghi.sapC, mon.heSo, hien.mon.heSo (Khung chung / Trang món), gio.diemDuKien, hien.gio.diemDuKien (Giỏ hàng),
+- Mọi thứ mới khách thấy có khoá + `data-nd`, sửa được ở /admin: gio.gvNhan (Giỏ hàng), menu.gv.khungDen (Menu), gv.nhan.truocGia, gv.ghi.sapC, mon.heSo, hien.mon.heSo (Khung chung / Trang món), gio.diemDuKien, hien.gio.diemDuKien (Giỏ hàng),
   qc.dai.gvDen, qc.gv.tieuDeDen (Khung chung), ud.gv.giamDen, ud.vc.nguon.quan_tang, ud.loai.quan_tang (Ưu đãi), home.gv.den (Trang chủ). Tới được: Đi tới màn → Chữ của màn này / Tìm chữ.
 - Demo ảnh cho chủ quán duyệt TRƯỚC khi gộp (trang demo 20.12).
 - Thử tay (sau khi gộp): POS › Giờ vàng đặt mức riêng từng món, giờ bắt đầu sau giờ hiện tại → App Menu thấy nhãn mờ "Mở lúc …"; Ưu đãi › Giờ vàng thẻ mờ có giá; tới giờ sáng lên.
