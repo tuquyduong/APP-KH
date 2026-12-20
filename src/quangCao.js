@@ -2,7 +2,7 @@
 // Nguồn: dòng `quangCao` của POS (GET /quang-cao, KH-QC-1, hợp đồng v16 — POS đã xếp `uu_tien` tăng dần, App KHÔNG sắp lại) hợp giờ → Giờ vàng ĐANG chạy → chương trình đặc biệt → chữ mặc định (`macDinh: true`; dải ẩn, banner Trang chủ vẫn hiện).
 // Dải lấy dòng hợp giờ ĐẦU TIÊN; banner lấy dòng hợp giờ đầu tiên CÓ `tieu_de` (hoặc dòng `gio_vang` → banner Giờ vàng của App) — hai nơi có thể là hai dòng khác nhau.
 import { mocTuChuoi } from './bayGio.js';
-import { trangThaiGioVang, gioPhut } from './gioVang.js';
+import { trangThaiGioVang, gioPhut, khoaGiam } from './gioVang.js';
 import { nd, ndNut } from './noiDung/nd.js';
 
 /** Trang có dải: Menu, Ưu đãi, Giỏ hàng, Kế hoạch + tiện ích, Tài khoản (chỉ trang chính). Thanh toán, Theo dõi đơn, Đăng nhập… KHÔNG có. */
@@ -58,7 +58,7 @@ export function chonQuangCao({ gioVang, chuongTrinh, bayGio, quangCao = [] }) {
   const tt = trangThaiGioVang(gioVang, bayGio), gvChay = tt && tt.pha === 'dang';
   const bien = gvChay ? { phanTram: tt.phanTram, ketThuc: tt.ketThuc } : null;
   const ct = Array.isArray(chuongTrinh) && chuongTrinh[0] && chuongTrinh[0].ten ? chuongTrinh[0] : null;
-  const kT = tt && tt.den ? 'qc.gv.tieuDeDen' : 'qc.gv.tieuDe', kDai = tt && tt.den ? 'qc.dai.gvDen' : 'qc.dai.gv'; // v62: các món khác % → câu "đến / tới X%"
+  const kT = khoaGiam(tt, 'qc.gv.tieuDe', 'qc.gv.tieuDeDen'), kDai = khoaGiam(tt, 'qc.dai.gv', 'qc.dai.gvDen'); // v62: các món khác % → câu "đến / tới X%"
   const gv = () => ({ tieuDe: nd(kT, bien), phu: nd('qc.gv.phu', bien), nut: nd('qc.gv.nut'), dich: 'menu', maMon: '', khoa: { t: kT, s: 'qc.gv.phu', nut: 'qc.gv.nut' } });
 
   const rDai = dong[0];

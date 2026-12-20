@@ -45,6 +45,12 @@ export function gvSap(x) {
 }
 /** POS v62 có khoá `uu_dai_gv_sap` trên món (kể cả null)? POS cũ không có → false (giữ cách hiện cũ: chỉ "−X% lúc HH:MM"). */
 export const coKhoaGvSap = (x) => !!x && Object.prototype.hasOwnProperty.call(x, 'uu_dai_gv_sap');
+/** Giá báo trước dùng được để HIỆN: chỉ khi Giờ vàng chưa tới giờ (`tt.pha` 'truoc') và giờ mở của món khớp `/gio-vang` (menu lưu trên máy từ hôm trước → không hiện giờ cũ). */
+export const gvSapHien = (x, tt) => { const s = tt && tt.pha === 'truoc' ? gvSap(x) : null; return s && s.batDau === tt.batDau ? s : null; };
+/** Trước giờ, POS v62 báo trước `null` cho món / cỡ `x` (luật chọn của POS: đợt đã rẻ hơn) → món / cỡ đó KHÔNG dính Giờ vàng hôm nay. */
+export const khongGvSap = (x, tt) => !!tt && tt.pha === 'truoc' && coKhoaGvSap(x) && !gvSap(x);
+/** Món có trong Giờ vàng hôm nay (`maGv` — v62 theo `gia_mon`) và không bị khongGvSap → `tt`; còn lại null. MỘT hàm cho thẻ món, Trang món, nhóm Giờ vàng ở Menu, tab Giờ vàng ở Ưu đãi. */
+export const gvCuaMon = (tt, maGv, mon) => (tt && mon && maGv.has(mon.ma) && !khongGvSap(mon, tt) ? tt : null);
 
 /** v64 (DIEM-HESO-2): hệ số điểm của món — số nguyên 2–5 → số đó (nhãn "×N điểm"); 1 / thiếu / sai dạng → null (không vẽ). Chỉ để hiện, App không tự tính điểm. */
 export function heSoDiem(mon) {

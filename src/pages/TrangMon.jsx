@@ -13,13 +13,13 @@ import Chu from '../components/Chu.jsx';
 import OLuuY from '../components/OLuuY.jsx';
 import { qt } from '../noiDung/quanTri.js';
 import Man, { NutQR } from '../components/Man.jsx';
-import { AnhMon, DongTonCu, dungAnhMon, gvCuaMon } from '../components/MonO.jsx';
+import { AnhMon, DongTonCu, dungAnhMon } from '../components/MonO.jsx';
 import XemAnhMon, { DongMinhHoa } from '../components/XemAnhMon.jsx';
 import { Ico, En } from '../components/BieuTuong.jsx';
 import { BacGiaChiTiet, GhiChuGioVang, GiaUuDai, NhanHeSo } from '../components/GiaMon.jsx';
 import { ptMon } from '../gioVang.js';
 import { dungGia } from '../heThong.js';
-import { bacThang, coCua, giaMotLy, giaToppingChoKhach, uuDaiChoKhach, gvSap } from '../giaHang.js';
+import { bacThang, coCua, giaMotLy, giaToppingChoKhach, uuDaiChoKhach, gvCuaMon, gvSapHien, khongGvSap } from '../giaHang.js';
 import { GHI_CHU_TOI_DA, giaHinhDung, hangTopCua, ghiChuNhanhCo, doiGhiChuNhanh } from '../gio.js';
 
 // Trang món theo demo (detail): ảnh, nhóm, tên, giá, nhãn nhu cầu + thể chất hợp, mô tả, thành phần, công dụng — đọc từ POS (monPos.js, thiếu → ẩn);
@@ -100,7 +100,7 @@ export default function TrangMon({ mon, lui, moQR, them }) {
         : cCo ? giaCo !== null && <div className="detail-price-row" {...ndDau('mon.co')}><span className="now">{dinhDangGia(giaCo)}</span></div>
           : gia && <div className="detail-price-row"><span className="now">{gia}</span></div>}
       <NhanHeSo mon={mon} lop="ct" />
-      {gv && <GhiChuGioVang tt={gv} pt={ptGv} sap={gvSap(cCo || mon)} />}
+      {gv && !khongGvSap(cCo, gv) && <GhiChuGioVang tt={gv} pt={ptGv} sap={gvSapHien(cCo || mon, gv)} />}{/* cỡ đang chọn POS báo trước null (đợt rẻ hơn cho cỡ này) → không câu Giờ vàng */}
       <DongTonCu mon={mon} />
       {coNhan && (
         <div className="benefit-row" {...ndDau('mon.thongTin')}>

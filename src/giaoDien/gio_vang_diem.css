@@ -7,7 +7,6 @@
 .nhan-he-so{ display:inline-flex; flex-direction:row; align-items:center; width:max-content; gap:3px; font-size:9px; font-weight:700; color:#8F6A24; background:#FFF4DC; border:1px solid #F3D88B;
   padding:1px 6px; border-radius:8px; white-space:nowrap; line-height:1.5; }
 .nhan-he-so .ico{ display:inline-block; width:10px; height:10px; flex:none; margin:0; }
-.prod-tags .nhan-he-so{ font-size:9px; }
 .nhan-he-so.ct{ font-size:12px; padding:3px 9px; border-radius:10px; margin:6px 0 2px; }
 .nhan-he-so.ct .ico{ width:12px; height:12px; }
 

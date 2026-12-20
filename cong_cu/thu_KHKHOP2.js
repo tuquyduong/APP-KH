@@ -60,7 +60,7 @@ const SDT_POS = '0909123456';
   k('B1 không còn mã gio_vang_gia; gia_mon[] (hợp đồng v62) chỉ ở dòng gio_vang', ds.length > 0 && !ds.some((m) => m.ma === 'gio_vang_gia')
     && JSON.stringify(ds.filter((m) => m.truong.some((t) => t.includes('gia_mon'))).map((m) => m.ma)) === '["gio_vang"]');
   const gv = ds.find((m) => m.ma === 'gio_vang'), traGv = traCua('GET', '/gio-vang');
-  k('B2 dòng gio_vang kiểm đủ 5 trường hợp đồng trả (dang_chay, bat_dau, ket_thuc, phan_tram, mon — App đọc cả bat_dau / ket_thuc ở src/gioVang.js)', !!gv && !!traGv && traGv.every((t) => gv.truong.includes(t)) && gv.truong.every((t) => traGv.includes(t)) && !gv.moi, JSON.stringify(gv && gv.truong));
+  k('B2 dòng gio_vang kiểm đủ các trường hợp đồng trả (dang_chay, bat_dau, ket_thuc, phan_tram, mon, gia_mon từ v62 — App đọc cả bat_dau / ket_thuc ở src/gioVang.js)', !!gv && !!traGv && traGv.every((t) => gv.truong.includes(t)) && gv.truong.every((t) => traGv.includes(t)) && !gv.moi, JSON.stringify(gv && gv.truong));
   k('B3 không còn dòng "Nhiều địa chỉ" chưa có (ho_so_them co:false) — sổ địa chỉ v48 đã có: GET /toi dia_chi_ds + POST / PUT / DELETE /toi/dia-chi co:true',
     !ds.some((m) => m.ma === 'ho_so_them' || (!m.co && /địa chỉ/i.test(m.ten))) && ['GET /toi', 'POST /toi/dia-chi', 'PUT /toi/dia-chi/:id', 'DELETE /toi/dia-chi/:id'].every((c) => ds.some((m) => m.cua === c && m.co && (c !== 'GET /toi' || m.truong.some((t) => t.startsWith('khach.dia_chi_ds[]'))))));
   const ms = ds.find((m) => m.cua === 'GET /ma-san-sale'), traMs = traCua('GET', '/ma-san-sale');

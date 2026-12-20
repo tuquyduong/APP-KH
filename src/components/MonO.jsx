@@ -9,7 +9,7 @@ import { giaHinhDung, hangTopCua } from '../gio.js';
 import LopPhuVideo from './VideoYT.jsx';
 import { Ico, En } from './BieuTuong.jsx';
 import { dungGia } from '../heThong.js';
-import { bacThang, uuDaiChoKhach, gvSap, coKhoaGvSap } from '../giaHang.js';
+import { bacThang, uuDaiChoKhach, gvSapHien, gvCuaMon } from '../giaHang.js';
 import { ptMon } from '../gioVang.js';
 import { BacGia, NhanGioVang, GiaUuDai, NhanHeSo, coNhanHeSo } from './GiaMon.jsx';
 
@@ -48,11 +48,9 @@ export function AnhMon({ mon, s, phu = false, lop = '' }) {
 export function NhanNhuCau({ mon, gv, boNhuCau = false }) {
   const ds = boNhuCau ? [] : nhuCauMon(mon, dungNhuCauDs(mon)); // nhu cầu do quán đặt ở POS (nhu_cau_ds): tên mới, bỏ mã không có trong danh sách
   if (!ds.length && !gv && !coNhanHeSo(mon)) return null;
-  return <div className="prod-tags">{gv && <NhanGioVang tt={gv} pt={ptMon(gv, mon.ma)} sap={gvSap(mon)} />}<NhanHeSo mon={mon} />{ds.map((n) => <span className="pill" key={n.ma}><Ico ten={n.bieuTuong} s={11} /> {n.ten}</span>)}</div>;
+  return <div className="prod-tags">{gv && <NhanGioVang tt={gv} pt={ptMon(gv, mon.ma)} sap={gvSapHien(mon, gv)} />}<NhanHeSo mon={mon} />{ds.map((n) => <span className="pill" key={n.ma}><Ico ten={n.bieuTuong} s={11} /> {n.ten}</span>)}</div>;
 }
 
-/** Món có trong Giờ vàng hôm nay theo POS? (`maGv` — v62 theo `gia_mon`) — trừ khi POS v62 báo trước giá `null` cho món lúc chưa tới giờ (luật chọn của POS: đợt đã rẻ hơn → món không dính Giờ vàng). */
-export const gvCuaMon = (tt, maGv, mon) => (tt && maGv.has(mon.ma) && !(tt.pha === 'truoc' && coKhoaGvSap(mon) && !gvSap(mon)) ? tt : null);
 
 /** Kiểu Highlands (KH-MENU-HL): nhu cầu ĐẦU của món làm nhãn ở góc ảnh (🌙 Ngủ ngon…) — chủ quán 09.12. Món không gắn nhu cầu → không nhãn. */
 function NhanGocAnh({ mon }) {

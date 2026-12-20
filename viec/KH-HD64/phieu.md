@@ -4,12 +4,13 @@
 1. thiet_ke/HOP_DONG_API_KH.md = bản POS v64 (trùng từng byte viec/KH-HD64/hop_dong_v64.md).
 2. v62 GIOVANG-1 (luật chủ quán GV-TRUOC-1 13.12):
    - `gia_mon[]` → % RIÊNG từng món (nhãn món, nhãn ảnh, Trang món); món thật sự giảm = mã trong `gia_mon` (mon[] có thể gồm món không giảm được).
-   - Các món khác % → chữ chung "giảm đến X%" (Ưu đãi), "tới −X%" (ô Trang chủ, dải / banner App tự viết); cùng % giữ câu cũ.
+   - Các món khác % → chữ chung "giảm đến X%" (Ưu đãi, đầu nhóm Giờ vàng ở Menu), "tới −X%" (ô Trang chủ, dải / banner App tự viết); cùng % giữ câu cũ.
    - `uu_dai_gv_sap` (trước giờ): thẻ Menu nhãn MỜ "Mở lúc HH:MM · giá" (khách vẫn mua giá thường); tab Giờ vàng ở Ưu đãi: thẻ mờ không bấm được, giá báo trước + giá gốc gạch, hết hàng "Đã bán hết";
-     Trang món: "…: còn X (−Y%). Đặt trước HH:MM vẫn tính giá thường." theo cỡ đang chọn. POS báo trước `null` cho món (đợt đã rẻ hơn) → món không dính Giờ vàng. KHÔNG nút "Nhắc tôi".
+     Trang món: "…: còn X (−Y%). Đặt trước HH:MM vẫn tính giá thường." theo cỡ đang chọn (cỡ POS báo trước null → không câu Giờ vàng). POS báo trước `null` cho món (đợt đã rẻ hơn) → món không dính Giờ vàng
+     ở MỌI chỗ (một hàm `gvCuaMon` — giaHang.js). Giá báo trước chỉ hiện khi giờ mở khớp /gio-vang (`gvSapHien`). KHÔNG nút "Nhắc tôi".
    - Giờ vàng vừa chạy → lấy lại /menu ngầm ngay (giá thật `uu_dai` thay giá báo trước).
 3. v63 TANG-TAY-1: lịch sử điểm `type: "quan_tang"` → "Quán tặng" (chữ /admin, không lộ lý do nội bộ); voucher `nguon: "quan_tang"` → chip "Quán tặng".
-4. v64 DIEM-HESO-2: `he_so_diem` > 1 → nhãn "×N điểm" (thẻ món + Trang món, công tắc /admin); `diem_du_kien` > 0 → "Dự kiến nhận N điểm" dưới Tổng cộng (giỏ + Thanh toán). App không tự cộng / nhân.
+4. v64 DIEM-HESO-2: `he_so_diem` > 1 → nhãn "×N điểm" (thẻ món + Trang món, công tắc /admin); `diem_du_kien` > 0 → "Dự kiến nhận N điểm" dưới Tổng cộng (giỏ + Thanh toán); đang trả một phần bằng quà chào mừng → ẩn (POS tính khi không dùng quà). App không tự cộng / nhân.
 5. Kiểm khớp: gio_vang kiểm thêm gia_mon; dòng mới menu_gv_sap_v62, diem_quan_tang_v63, voucher_quan_tang_v63, menu_he_so_v64, bao_gia_diem_v64.
 6. Sửa kèm (phát hiện khi chụp demo): nhãn "Đã bán hết" trên thẻ món bị ".prod-img > *{position:relative}" đè → ô nhỏ lệch; trả lại lớp phủ cả ảnh.
 ## Phạm vi
@@ -35,6 +36,7 @@ src/components/OGioVang.jsx
 src/pages/TrangMon.jsx
 src/pages/UuDai.jsx
 src/pages/GioHang.jsx
+src/pages/Menu.jsx
 src/giaoDien/gio_vang_diem.css
 src/giaoDien/menu_deu.css
 src/noiDung/nd/menu.js
@@ -56,7 +58,7 @@ cong_cu/thu_KHUUDAIGON.js
 - cong_cu/thu_KHNHAPMA2.js — A1 (2 ca) "hợp đồng = bản v61 từng byte / phien_ban 61" → bản chép v61 còn nguyên + hợp đồng ≥ 64.
 - cong_cu/thu_KHUUDAIGON.js — C2 (2 ca) "món chưa tới giờ chỉ −X% lúc HH:MM, không số tiền" → v62 POS báo trước giá: hiện giá + giá gốc gạch; hết hàng "Đã bán hết".
 ## Nghiệm thu
-- Mọi thứ mới khách thấy có khoá + `data-nd`, sửa được ở /admin: gv.nhan.truocGia, gv.ghi.sapC, mon.heSo, hien.mon.heSo (Khung chung / Trang món), gio.diemDuKien, hien.gio.diemDuKien (Giỏ hàng),
+- Mọi thứ mới khách thấy có khoá + `data-nd`, sửa được ở /admin: menu.gv.khungDen (Menu), gv.nhan.truocGia, gv.ghi.sapC, mon.heSo, hien.mon.heSo (Khung chung / Trang món), gio.diemDuKien, hien.gio.diemDuKien (Giỏ hàng),
   qc.dai.gvDen, qc.gv.tieuDeDen (Khung chung), ud.gv.giamDen, ud.vc.nguon.quan_tang, ud.loai.quan_tang (Ưu đãi), home.gv.den (Trang chủ). Tới được: Đi tới màn → Chữ của màn này / Tìm chữ.
 - Demo ảnh cho chủ quán duyệt TRƯỚC khi gộp (trang demo 20.12).
 - Thử tay (sau khi gộp): POS › Giờ vàng đặt mức riêng từng món, giờ bắt đầu sau giờ hiện tại → App Menu thấy nhãn mờ "Mở lúc …"; Ưu đãi › Giờ vàng thẻ mờ có giá; tới giờ sáng lên.

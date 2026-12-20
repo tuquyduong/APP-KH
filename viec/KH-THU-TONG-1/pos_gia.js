@@ -15,7 +15,7 @@
 //   coUuDai (KH-HD56, hợp đồng v56 — cần dotCo): mỗi `co[]` có `uu_dai` (CO_UU / GV_UU_CO; null khi cỡ không ưu đãi) + đơn mới có `mon[].co`. Tắt → menu v55 (bài cũ).
 //   coAn (cùng dotCo): mã cỡ quán vừa ẩn — bỏ khỏi `co` mọi món (còn < 2 cỡ → co null), gửi cỡ đó → CO_KHONG_BAN.
 //   gv (cùng dotCo): mã món đang Giờ vàng 30% (GET /gio-vang dang_chay 10:00–12:00) — món đó `uu_dai` = GV_UU (dot null; hạng Vàng có dòng riêng), xem GV_UU.
-//   gvSap (KH-HD64, hợp đồng v62 GIOVANG-1): { mon: { <mã>: { pt, gia, co?: { <mã cỡ>: { pt, gia } } } }, bat_dau, ket_thuc, dang? } — Giờ vàng mức riêng từng món.
+//   gvSap (KH-HD64, hợp đồng v62 GIOVANG-1): { mon: { <mã>: { pt, gia, co?: { <mã cỡ>: { pt, gia } } } }, bat_dau, ket_thuc, dang?, sapNull?: [mã] } — Giờ vàng mức riêng từng món (cỡ không ghi trong `co` → báo trước null cho cỡ đó).
 //     dang false (mặc định): CHƯA chạy → /gio-vang dang_chay false + gia_mon[]; /menu mỗi món (và co[]) có `uu_dai_gv_sap` (null khi món không có mức).
 //     dang true: ĐANG chạy → /gio-vang dang_chay true + gia_mon[]; /menu `uu_dai` = mức của món (dot null), `uu_dai_gv_sap` null. Tắt (mặc định null) → menu / gio-vang như cũ.
 //   heSo (v64 DIEM-HESO-2): { <mã>: 1–5 } → /menu mọi món có `he_so_diem` (món không ghi = 1). diemDuKien (v64): số → /gio/bao-gia có `diem_du_kien`. Tắt (null) → như cũ.
@@ -354,7 +354,8 @@ function taoPos() {
         const m = tr(menuDung()); if (P.tinh.hetHang) m.data.forEach((x) => { if (x.ma === P.tinh.hetHang) x.con_hang = false; });
         if (P.tinh.gvSap) { const g = P.tinh.gvSap; m.data.forEach((x) => { // v62: giá Giờ vàng báo trước (chưa chạy) / giá thật ở uu_dai (đang chạy)
           const muc = g.mon[x.ma], sap = (c) => (c && !g.dang ? { gia: c.gia, pt: c.pt, bat_dau: g.bat_dau } : null), uu = (c) => (c && g.dang ? { gia: c.gia, pt: c.pt, hang: [] } : null);
-          x.uu_dai_gv_sap = sap(muc); if (g.dang && muc) { x.uu_dai = uu(muc); x.dot = null; }
+          x.uu_dai_gv_sap = (g.sapNull || []).includes(x.ma) ? null : sap(muc); // sapNull: món có mức (gia_mon) mà POS báo trước null — đợt đã rẻ hơn
+          if (g.dang && muc) { x.uu_dai = uu(muc); x.dot = null; }
           (x.co || []).forEach((c) => { const mc = c.ma === 'thuong' ? muc : muc && (muc.co || {})[c.ma]; c.uu_dai_gv_sap = sap(mc); if (g.dang && mc) c.uu_dai = uu(mc); else if (!('uu_dai' in c)) c.uu_dai = null; });
         }); }
         if (P.tinh.heSo) m.data.forEach((x) => { x.he_so_diem = P.tinh.heSo[x.ma] || 1; }); // v64

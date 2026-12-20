@@ -6,13 +6,13 @@ import { taoKho, dungKho } from './kho.js';
 import { datBayGio, bayGio } from './bayGio.js';
 import { datGioHoatDong } from './gioHoatDong.js';
 import { trangThaiGioVang, maGioVang, mucMon } from './gioVang.js';
-
-/** Số món Giờ vàng POS báo (khi chưa có menu để đối chiếu): v62 = số món có mức (`gia_mon`); POS cũ = `mon[]`. */
-const soMonGv = (gv) => { const m = mucMon(gv); return m ? m.size : gv && Array.isArray(gv.mon) ? gv.mon.length : 0; };
 import { hangMo } from './giaHang.js';
 
 export const khoHang = taoKho(null);
 export const khoGioVang = taoKho(null);
+
+/** Số món Giờ vàng POS báo (khi chưa có menu để đối chiếu): v62 = số món có mức (`gia_mon`); POS cũ = `mon[]`. */
+const soMonGv = (gv) => { const m = mucMon(gv); return m ? m.size : gv && Array.isArray(gv.mon) ? gv.mon.length : 0; };
 
 export const PHUT_HOI_LAI = 1; // hỏi lại ba cửa mỗi ngần này phút khi app đang mở
 const GIAY_HOI_LAI_GIOI_HAN = 5; // hết khung / tới giờ mà POS chưa báo: hỏi lại /gio-vang, không dồn dập quá ngần này giây

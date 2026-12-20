@@ -11,7 +11,8 @@ import GvDem from '../components/GvDem.jsx';
 import { dungGia } from '../heThong.js';
 import Chu from '../components/Chu.jsx';
 import { nd, ndPhan, ndDau, ndHien, ndDs, ndChon } from '../noiDung/nd.js';
-import { hangMenuThe, giaCot } from '../giaHang.js';
+import { hangMenuThe, giaCot, gvCuaMon } from '../giaHang.js';
+import { khoaGiam } from '../gioVang.js';
 import { TheHoiVienChung } from '../components/TheHoiVien.jsx';
 import { cuaGoiNap } from '../duLieuKhach.js';
 import { dungKho } from '../kho.js';
@@ -116,7 +117,7 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonNhuCau, 
   const q = tu.trim();
   let loc = nhuCau ? locTheoNhuCau(ds, nhuCau) : ds;
   loc = timMon(loc, tu);
-  if (chonGv && !q) loc = loc.filter((m) => maGv.has(m.ma));
+  if (chonGv && !q) loc = loc.filter((m) => gvCuaMon(tt, maGv, m)); // v62: cùng luật với thẻ món / Ưu đãi (bỏ món POS báo trước giá null)
   else if (dbXem && !q) { const co = new Set(loc.map((m) => m.ma)); loc = dbXem.mon.filter((m) => co.has(m.ma)); } // nhóm đặc biệt: giữ thứ tự của nhóm (bán chạy / tiền giảm)
   else if (nhom && !q) loc = loc.filter((m) => khoaNhom(m) === nhom);
   const chonKhoi = (chonThe || chonNap) && !q; // ô thẻ / ô nạp đang chọn, chưa tìm: chỉ hiện khối riêng, không lưới món
@@ -190,7 +191,7 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonNhuCau, 
                       <DenLong s={46} />
                       <div className="gv-ht">
                         <Chu k="menu.gv.dau" as="b" />
-                        <small {...ndDau('menu.gv.khung')}>{ndPhan('menu.gv.khung', { batDau: tt.batDau, ketThuc: tt.ketThuc, phanTram: tt.phanTram })}</small>
+                        <small {...ndDau(khoaGiam(tt, 'menu.gv.khung', 'menu.gv.khungDen'))}>{ndPhan(khoaGiam(tt, 'menu.gv.khung', 'menu.gv.khungDen'), { batDau: tt.batDau, ketThuc: tt.ketThuc, phanTram: tt.phanTram })}</small>
                         <span className="gv-st"><i /><span {...ndDau(khoaDem(tt, 'long'))}><GvDem kieu="long" /></span></span>
                       </div>
                     </div>

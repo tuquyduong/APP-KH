@@ -79,8 +79,8 @@ try { PG = require(path.join(GOC, 'viec/KH-THU-TONG-1/pos_gia.js')); } catch { /
   k('C2 món chưa tới giờ KHÔNG bấm được: không onClick / chon / tabIndex, aria-disabled; CSS pointer-events:none + mờ; nhãn "Mở lúc {batDau}" (giờ POS qua gioPhut của trangThaiGioVang); hết hàng → " het" + mon.hetHang',
     /className=\{`prod-card ud-gv-sap\$\{mon\.con_hang === false \? ' het' : ''\}`\} role="button" aria-disabled="true"/.test(sap) && /mon\.con_hang === false && <div className="stock-out" \{\.\.\.ndDau\('mon\.hetHang'\)\}>/.test(sap) && !/onClick|chon|tabIndex|onKeyDown/.test(sap) && /nd\('ud\.gv\.moLuc', \{ batDau: tt\.batDau \}\)/.test(sap)
     && /#rewards \.ud-gv-sap\{ opacity:\.55; pointer-events:none;/.test(css) && /batDau: gioPhut\(gv\.bat_dau\)/.test(docTho('src/gioVang.js')));
-  k('C2 giá chỉ từ POS: v62 giá báo trước gvSap(mon) (pha truoc) + giá gốc gạch; POS cũ → "−X% lúc HH:MM" với % của món (ptMon); không công thức (không gia_hang / phép nhân %)',
-    /const sap = tt\.pha === 'truoc' \? gvSap\(mon\) : null;/.test(sap) && /dinhDangGia\(sap\.gia\)/.test(sap) && /nd\('ud\.gv\.ptLuc', \{ phanTram: ptMon\(tt, mon\.ma\), batDau: tt\.batDau \}\)/.test(sap)
+  k('C2 giá chỉ từ POS: v62 giá báo trước gvSapHien(mon, tt) (pha truoc, giờ khớp /gio-vang) + giá gốc gạch; POS cũ → "−X% lúc HH:MM" với % của món (ptMon); không công thức (không gia_hang / phép nhân %)',
+    /const sap = gvSapHien\(mon, tt\);/.test(sap) && /dinhDangGia\(sap\.gia\)/.test(sap) && /nd\('ud\.gv\.ptLuc', \{ phanTram: ptMon\(tt, mon\.ma\), batDau: tt\.batDau \}\)/.test(sap)
     && !/gia_hang|phan_tram \*|\* \(1 -|\/ 100/.test(sap + tabGv + khoi));
   const cds = boCT(docTho('src/components/CheDoSua.jsx'));
   k('C3 ảnh khối Giờ vàng (KH-GV-ANH-MON 16:37 — thay 14:11 / 14:51): ảnh món = ảnh ĐẦU của /admin ud.gv.anh (xoá hết = không ảnh); đồng hồ = ud.gv.anh RIÊNG ud.gv.dongho; ảnh lỗi → bỏ; không ghép ảnh món POS',

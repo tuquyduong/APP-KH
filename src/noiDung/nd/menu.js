@@ -46,6 +46,7 @@ export const MENU = [
   { khoa: 'hien.menu.nap', man: 'Menu', ten: 'Hiện khối: ô và nhóm Nạp tiền vào ví (còn cần nút Nạp tiền ở Ví bật và quán có gói nạp)', loai: 'battat', macDinh: true },
   cM('menu.gv.dau', 'Menu: đầu khối Giờ vàng, dòng đậm', 'Giờ vàng cuối ngày'),
   cM('menu.gv.khung', 'Menu: đầu khối Giờ vàng, khung giờ và % giảm', 'Hôm nay {batDau}–{ketThuc} · giảm {phanTram}%', { bien: GIO }),
+  cM('menu.gv.khungDen', 'Menu: đầu khối Giờ vàng khi các món giảm KHÁC % nhau ({phanTram} = % cao nhất)', 'Hôm nay {batDau}–{ketThuc} · giảm đến {phanTram}%', { bien: GIO }),
   { khoa: 'menu.gv.luuY', man: 'Menu', ten: 'Menu: lưu ý cuối khối Giờ vàng', loai: 'doan', macDinh: 'Giá Giờ vàng là giá khuyến mãi cuối cùng: không cộng thêm giá hội viên hay voucher. Hết giờ, món trở về giá thường.' },
   kM('menu.mon', 'Tên món, giá, ảnh, topping, nút ghi chú nhanh', 'pos', 'POS › Sản phẩm (ảnh, topping, ghi chú nhanh)'),
   kM('menu.nhom', 'Tên nhóm món', 'pos', 'POS › Kho › Thiết lập › Món & công thức (tên + thứ tự nhóm)'),

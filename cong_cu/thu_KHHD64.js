@@ -51,11 +51,18 @@ async function tinh() {
   k('C1 gvSap: null / thiếu / giá âm / pt 0 / giờ hỏng → null (không số bịa — K3)', an(() => !!GH && [null, {}, { uu_dai_gv_sap: null }, { uu_dai_gv_sap: { gia: -1, pt: 50, bat_dau: '2027-04-05T19:00:00' } },
     { uu_dai_gv_sap: { gia: 15000, pt: 0, bat_dau: '2027-04-05T19:00:00' } }, { uu_dai_gv_sap: { gia: 15000, pt: 50, bat_dau: 'x' } }, { uu_dai_gv_sap: { gia: '15000', pt: 50, bat_dau: '2027-04-05T19:00:00' } }].every((x) => GH.gvSap(x) === null)));
   k('C1 coKhoaGvSap: POS v62 có khoá (kể cả null) → true; POS cũ → false', an(() => !!GH && GH.coKhoaGvSap({ uu_dai_gv_sap: null }) === true && GH.coKhoaGvSap({}) === false));
-  const monO = docTho('src/components/MonO.jsx');
-  k('C2 gvCuaMon: trước giờ, POS v62 báo trước giá null cho món (đợt đã rẻ hơn) → món KHÔNG dính Giờ vàng', /export const gvCuaMon = \(tt, maGv, mon\) => \(tt && maGv\.has\(mon\.ma\) && !\(tt\.pha === 'truoc' && coKhoaGvSap\(mon\) && !gvSap\(mon\)\) \? tt : null\);/.test(monO));
+  const ttT = { pha: 'truoc', batDau: '14:00' }, ttD = { pha: 'dang', batDau: '14:00' }, ma = new Set(['A']);
+  const mSap = { ma: 'A', uu_dai_gv_sap: { gia: 1, pt: 50, bat_dau: '2026-12-09T14:00:00' } }, mNull = { ma: 'A', uu_dai_gv_sap: null }, mCu = { ma: 'A' };
+  k('C2 gvCuaMon: trước giờ, POS v62 báo trước null (đợt đã rẻ hơn) → KHÔNG dính Giờ vàng; có giá / POS cũ / đang chạy → có; món ngoài maGv → không',
+    an(() => GH.gvCuaMon(ttT, ma, mSap) === ttT && GH.gvCuaMon(ttT, ma, mNull) === null && GH.gvCuaMon(ttT, ma, mCu) === ttT && GH.gvCuaMon(ttD, ma, mNull) === ttD && GH.gvCuaMon(ttT, new Set(), mSap) === null && GH.gvCuaMon(null, ma, mSap) === null));
+  k('C2 gvSapHien: chỉ pha truoc + giờ khớp /gio-vang (menu cũ hôm trước giờ khác → không hiện)', an(() => GH.gvSapHien(mSap, ttT).gia === 1 && GH.gvSapHien(mSap, ttD) === null
+    && GH.gvSapHien(mSap, { pha: 'truoc', batDau: '15:00' }) === null && GH.gvSapHien(mNull, ttT) === null));
+  const dungGvCuaMon = ['src/components/MonO.jsx', 'src/pages/TrangMon.jsx', 'src/pages/UuDai.jsx', 'src/pages/Menu.jsx'].every((f) => /gvCuaMon\(tt, maGv, m(on)?\)/.test(docTho(f)));
+  k('C2 MỘT luật cho thẻ món, Trang món, tab Giờ vàng Ưu đãi, nhóm Giờ vàng Menu (gvCuaMon); không còn lọc maGv.has thẳng ở Menu / Ưu đãi', dungGvCuaMon
+    && !/loc\.filter\(\(m\) => maGv\.has\(m\.ma\)\)/.test(docTho('src/pages/Menu.jsx')) && !/menu\.filter\(\(m\) => maGv\.has\(m\.ma\)\)/.test(docTho('src/pages/UuDai.jsx')));
   const gm = docTho('src/components/GiaMon.jsx');
   k('C3 nhãn mờ trước giờ "Mở lúc {batDau} · {gia}" chỉ khi pha truoc + có giá báo trước; data-nd gv.nhan.truocGia',
-    /if \(sap && tt\.pha === 'truoc'\) return <span className="pill gv gv-sap" \{\.\.\.ndDau\('gv\.nhan\.truocGia'\)\}>/.test(gm) && /nd\('gv\.nhan\.truocGia', \{ batDau: sap\.batDau, gia: dinhDangGia\(sap\.gia\) \}\)/.test(gm));
+    /if \(sap\) return <span className="pill gv gv-sap" \{\.\.\.ndDau\('gv\.nhan\.truocGia'\)\}>/.test(gm) && /sap=\{gvSapHien\(mon, gv\)\}/.test(docTho('src/components/MonO.jsx')) && /nd\('gv\.nhan\.truocGia', \{ batDau: sap\.batDau, gia: dinhDangGia\(sap\.gia\) \}\)/.test(gm));
   k('C3 App KHÔNG đưa giá báo trước vào giỏ / tổng: gvSap chỉ dùng ở màn hiện (GiaMon, MonO, TrangMon, UuDai)',
     ['src/gio.js', 'src/datDon.js', 'src/dungDatDon.js', 'src/pages/GioHang.jsx', 'src/pages/ThanhToan.jsx'].every((f) => !/gvSap|uu_dai_gv_sap/.test(docTho(f))));
   const app = docTho('src/App.jsx');
@@ -64,7 +71,7 @@ async function tinh() {
   // ---- v63 ----
   const ud = docTho('src/pages/UuDai.jsx');
   k('D1 lịch sử điểm: quan_tang → chữ /admin ud.loai.quan_tang (không hiện reason POS); nguồn voucher quan_tang → chip ud.vc.nguon.quan_tang',
-    /quan_tang: 'ud\.loai\.quan_tang'/.test(ud) && /const LOAI_DIEM_CHU_APP = new Set\(\['quan_tang'\]\);/.test(ud) && /quan_tang: 'ud\.vc\.nguon\.quan_tang'/.test(ud));
+    /quan_tang: 'ud\.loai\.quan_tang'/.test(ud) && /const chuApp = h\.type === 'quan_tang' \|\| !h\.reason;/.test(ud) && /quan_tang: 'ud\.vc\.nguon\.quan_tang'/.test(ud));
 
   // ---- v64 ----
   k('E1 heSoDiem: 2–5 → số; 1 / 6 / chuỗi / thiếu → null', an(() => !!GH && GH.heSoDiem({ he_so_diem: 3 }) === 3 && GH.heSoDiem({ he_so_diem: 5 }) === 5
@@ -73,7 +80,8 @@ async function tinh() {
   k('E2 docBaoGia: diem_du_kien nguyên > 0 → diemDuKien; 0 / âm / lẻ / thiếu → 0 (dòng ẩn)', an(() => !!DD && bg({ diem_du_kien: 12 }).diemDuKien === 12
     && [0, -3, 1.5, '12', undefined].every((n) => bg({ diem_du_kien: n }).diemDuKien === 0)));
   const gh = docTho('src/pages/GioHang.jsx');
-  k('E2 Bảng tiền: dòng gio.diemDuKien dưới Tổng cộng chỉ khi diemDuKien > 0 và /admin bật hien.gio.diemDuKien', /\{bg\.diemDuKien > 0 && ndHien\('hien\.gio\.diemDuKien'\) && <div className="summary-row diem-du-kien" \{\.\.\.ndDau\('gio\.diemDuKien'\)\}>/.test(gh));
+  k('E2 Bảng tiền: dòng gio.diemDuKien dưới Tổng cộng chỉ khi diemDuKien > 0, KHÔNG đang trả một phần bằng quà chào mừng (POS tính khi không dùng quà), /admin bật hien.gio.diemDuKien',
+    /\{bg\.diemDuKien > 0 && !\(hienQua && bg\.quaDung > 0\) && ndHien\('hien\.gio\.diemDuKien'\) && <div className="summary-row diem-du-kien" \{\.\.\.ndDau\('gio\.diemDuKien'\)\}>/.test(gh));
 
   // ---- quảng cáo / banner "đến" ----
   if (QC) {
@@ -88,8 +96,8 @@ async function tinh() {
   const DM = await nap('src/noiDung/nd/index.js');
   const dm = DM ? DM.DANH_MUC || [] : [];
   const m = (kh) => dm.find((x) => x.khoa === kh);
-  const KHOA = ['gv.nhan.truocGia', 'gv.ghi.sapC', 'mon.heSo', 'hien.mon.heSo', 'gio.diemDuKien', 'hien.gio.diemDuKien', 'qc.dai.gvDen', 'qc.gv.tieuDeDen', 'ud.gv.giamDen', 'ud.vc.nguon.quan_tang', 'ud.loai.quan_tang', 'home.gv.den'];
-  k('G1 mọi chữ mới là mục danh mục sửa được ở /admin (12 khoá)', KHOA.every((x) => !!m(x)), KHOA.filter((x) => !m(x)).join(','));
+  const KHOA = ['menu.gv.khungDen', 'gv.nhan.truocGia', 'gv.ghi.sapC', 'mon.heSo', 'hien.mon.heSo', 'gio.diemDuKien', 'hien.gio.diemDuKien', 'qc.dai.gvDen', 'qc.gv.tieuDeDen', 'ud.gv.giamDen', 'ud.vc.nguon.quan_tang', 'ud.loai.quan_tang', 'home.gv.den'];
+  k('G1 mọi chữ mới là mục danh mục sửa được ở /admin (13 khoá)', KHOA.every((x) => !!m(x)), KHOA.filter((x) => !m(x)).join(','));
   k('G1 mặc định đúng chữ đã đưa chủ quán duyệt', !!m('ud.loai.quan_tang') && m('ud.loai.quan_tang').macDinh === 'Quán tặng' && m('ud.vc.nguon.quan_tang').macDinh === 'Quán tặng'
     && m('mon.heSo').macDinh === '×{so} điểm' && m('gio.diemDuKien').macDinh === 'Dự kiến nhận {so} điểm' && m('gv.nhan.truocGia').macDinh === 'Mở lúc {batDau} · {gia}'
     && m('hien.mon.heSo').macDinh === true && m('hien.gio.diemDuKien').macDinh === true);
@@ -108,13 +116,16 @@ async function trinhDuyet() {
   if (process.env.KHONG_TRINH_DUYET === '1') { console.log('  BỎ QUA: KHONG_TRINH_DUYET=1 — các ca trong trình duyệt không chạy ở đây'); return; }
   let pw = null; try { pw = require('playwright'); } catch { /* không có */ }
   if (!pw) { console.log('  BỎ QUA: không có Playwright ở máy này — các ca trong trình duyệt CHƯA chạy'); return; }
-  const { taoPos, ganVao, URL0 } = require('../viec/KH-THU-TONG-1/pos_gia.js');
+  const { taoPos, ganVao, URL0, DOT_CO } = require('../viec/KH-THU-TONG-1/pos_gia.js');
   const trinh = await pw.chromium.launch({ args: ['--no-sandbox'] });
   const GV = (dang) => ({ dang, bat_dau: dang ? '2026-12-09T10:00:00' : '2026-12-09T14:00:00', ket_thuc: dang ? '2026-12-09T12:00:00' : '2026-12-09T16:00:00',
-    mon: { TLB: { pt: 50, gia: 17500 }, CFM: { pt: 36, gia: 25000 }, THH: { pt: 20, gia: 20000 } } });
-  async function may(ten, { rong = 390, dang = false, gvSap = true, diem = 12 } = {}, chay) {
+    mon: { TLB: { pt: 50, gia: 17500 }, CFM: { pt: 36, gia: 25000 }, THH: { pt: 20, gia: 20000 }, NEC: { pt: 10, gia: 40500 }, TPN: { pt: 20, gia: 31200 } }, sapNull: ['NEC'] });
+  // NEC: có mức (gia_mon) mà POS báo trước null (đợt rẻ hơn) → không dính Giờ vàng. TPN: cỡ Thường có giá báo trước, cỡ Lớn null.
+  async function may(ten, { rong = 390, dang = false, gvSap = true, diem = 12, gv = null } = {}, chay) {
     const pos = taoPos();
-    Object.assign(pos.tinh, { gvSap: gvSap ? GV(dang) : null, heSo: { TPN: 3 }, diemDuKien: diem, hetHang: 'THH' });
+    Object.assign(pos.tinh, { gvSap: gv || (gvSap ? GV(dang) : null), heSo: { TPN: 3 }, diemDuKien: diem, hetHang: 'THH' });
+    pos.menu.data.find((m) => m.ma === 'TPN').co = JSON.parse(J(DOT_CO.TPN.co)); // món 2 cỡ (Thường / Lớn) — cỡ Lớn POS báo trước null
+    pos.goiMenu = 0; const goc = pos.traLoiKh; pos.traLoiKh = (pt, d, ...r) => { if (pt === 'GET' && d === '/menu') pos.goiMenu++; return goc(pt, d, ...r); };
     const kh = pos.khach.get('0909123456');
     kh.qua_chao_mung = null;
     kh.lsDiem = [{ id: 3, type: 'quan_tang', points: 20, order_id: null, expires_at: null, reason: 'Lý do nội bộ', created_at: '2026-12-09T10:05:00' },
@@ -145,12 +156,18 @@ async function trinhDuyet() {
     k('H2 Menu: món hệ số 3 có nhãn "×3 điểm"; món hệ số 1 không có', /×3 điểm/.test(await the(t, 'Phổ Nhĩ').innerText()) && await the(t, 'Trà Lục Bảo').locator('.nhan-he-so').count() === 0);
     k('H3 "Đã bán hết" phủ cả ảnh thẻ (position absolute)', (await the(t, 'Tàu hũ').locator('.stock-out').evaluate((e) => getComputedStyle(e).position)) === 'absolute');
     k('H4 không tràn ngang', !(await t.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)));
+    k('H2b món POS báo trước null (Nước ép, đợt rẻ hơn): không nhãn Giờ vàng', await the(t, 'Nước ép').locator('.pill.gv').count() === 0);
+    await t.goto(URL0 + '/menu/gio-vang'); await t.locator('.gv-head').waitFor(); await cho(t);
+    const nhomGv = await t.locator('.grid2 .prod-name').allInnerTexts();
+    k('H2c nhóm Giờ vàng ở Menu: cùng luật với tab Ưu đãi (không có Nước ép); đầu khối "giảm đến 50%"', !nhomGv.some((x) => /Nước ép/.test(x)) && nhomGv.includes('Trà Lục Bảo')
+      && /giảm đến 50%/.test(await t.locator('.gv-head').innerText()), J(nhomGv));
     await t.goto(URL0 + '/uudai'); await t.locator('#rewards .ud-moi').first().waitFor(); await cho(t);
-    k('H5 banner Ưu đãi: "giảm đến 50%" (các món khác %)', /giảm đến 50%/.test(await t.locator('#rewards .rw-ban').innerText()));
+    k('H5 banner Ưu đãi: "giảm đến 50%" (các món khác %), có data-nd ud.gv.giamDen (sửa được ở /admin)', /giảm đến 50%/.test(await t.locator('#rewards .rw-ban').innerText())
+      && await t.locator('#rewards .rw-ban [data-nd="ud.gv.giamDen"]').count() === 1);
     await t.locator('#rewards .ud-moi .hseg button', { hasText: 'Giờ vàng' }).click(); await cho(t);
     const sap = await t.locator('#rewards .ud-gv-sap').evaluateAll((es) => es.map((e) => [e.querySelector('.prod-name').textContent, (e.querySelector('.prod-price .now') || {}).textContent, (e.querySelector('.prod-price .old') || {}).textContent || '', e.classList.contains('het'), !!e.querySelector('.stock-out')]));
-    k('H5 tab Giờ vàng trước giờ: giá POS báo trước + giá gốc gạch; Tàu hũ hết hàng → " het" + "Đã bán hết"',
-      J(sap) === J([['Trà Lục Bảo', '17.500đ', '35.000đ', false, false], ['Cà phê Muối', '25.000đ', '39.000đ', false, false], ['Tàu hũ Gừng', '20.000đ', '25.000đ', true, true]]), J(sap));
+    k('H5 tab Giờ vàng trước giờ: giá POS báo trước + giá gốc gạch; Tàu hũ hết hàng → " het" + "Đã bán hết"; Nước ép (báo trước null) không có',
+      J(sap) === J([['Trà Lục Bảo', '17.500đ', '35.000đ', false, false], ['Trà Phổ Nhĩ Táo Đỏ', '31.200đ', '39.000đ', false, false], ['Cà phê Muối', '25.000đ', '39.000đ', false, false], ['Tàu hũ Gừng', '20.000đ', '25.000đ', true, true]]), J(sap));
     const url0 = t.url(); await t.locator('#rewards .ud-gv-sap').first().click({ force: true }); await cho(t);
     k('H5 chạm thẻ chưa tới giờ → không mở Trang món', t.url() === url0, t.url());
     await t.goto(URL0 + '/mon/tra-luc-bao'); await t.locator('#detail .gv-note').waitFor(); await cho(t);
@@ -158,6 +175,13 @@ async function trinhDuyet() {
     k('H6 Trang món trước giờ: "…: còn 17.500đ (−50%). Đặt trước 14:00 vẫn tính giá thường."', /Giờ vàng 14:00–16:00: còn 17\.500đ \(−50%\)\. Đặt trước 14:00 vẫn tính giá thường\./.test(note), note);
     await t.goto(URL0 + '/mon/tra-pho-nhi-tao-do'); await t.locator('#detail').waitFor(); await cho(t);
     k('H6 Trang món hệ số 3: nhãn "×3 điểm"', /×3 điểm/.test(await t.locator('#detail .nhan-he-so').innerText()));
+    const coRow = t.locator('#detail .size-opt');
+    if (await coRow.count() >= 2) {
+      k('H6b cỡ Thường có giá báo trước → câu "còn 31.200đ"', /còn 31\.200đ/.test(await t.locator('#detail .gv-note').innerText()));
+      await coRow.nth(1).click(); await cho(t);
+      k('H6b chọn cỡ Lớn (POS báo trước null cho cỡ này) → KHÔNG câu Giờ vàng (không báo % cỡ này không được)', await t.locator('#detail .gv-note').count() === 0);
+      await coRow.nth(0).click(); await cho(t);
+    } else k('H6b món TPN có 2 cỡ trong POS giả', false);
     await t.locator('#detail .add-btn, #detail button:has-text("Thêm vào giỏ")').first().click(); await cho(t);
     await t.goto(URL0 + '/giohang'); await t.locator('.bang-tien .summary-row.total').waitFor(); await cho(t);
     k('H7 Giỏ: "Dự kiến nhận 12 điểm" dưới Tổng cộng', /Dự kiến nhận 12 điểm/.test(await t.locator('.bang-tien .diem-du-kien').innerText()));
@@ -172,6 +196,18 @@ async function trinhDuyet() {
     k('H9 đang chạy: nhãn mỗi món đúng % riêng (Cà phê Muối −36%, không −50%)', /Giờ vàng −36%/.test(cf) && !/−50%/.test(cf), cf.replace(/\n/g, ' | '));
     await t.goto(URL0 + '/trangchu'); await t.locator('.hb-t-flash').waitFor(); await cho(t);
     k('H9 Trang chủ ô Giờ vàng: "tới" trên −50%', /tới/.test(await t.locator('.hb-t-flash .hb-ic').innerText()));
+  });
+  // C4 theo hành vi: Giờ vàng mở sau 4 giây; POS chuyển "đang chạy" → App phải lấy lại /menu ngay (không chờ nhịp 60 giây) và thẻ hiện giá thật.
+  const GV_SAP_TOI = (dang) => ({ dang, bat_dau: '2026-12-09T10:30:04', ket_thuc: '2026-12-09T12:00:00', mon: { TLB: { pt: 50, gia: 17500 } } });
+  await may('vừa tới giờ', { gv: GV_SAP_TOI(false) }, async (t, pos) => {
+    await t.goto(URL0 + '/menu'); await the(t, 'Trà Lục Bảo').waitFor(); await cho(t);
+    k('H11 trước giờ: thẻ nhãn mờ "Mở lúc 10:30 · 17.500đ"', /Mở lúc 10:30 · 17\.500đ/.test(await the(t, 'Trà Lục Bảo').innerText()));
+    const truoc = pos.goiMenu;
+    pos.tinh.gvSap.dang = true;
+    for (let i = 0; i < 30 && pos.goiMenu === truoc; i++) await t.waitForTimeout(500); // App hỏi lại /gio-vang khi tới giờ (≤ 5 giây), thấy "đang chạy" → phải gọi /menu
+    await cho(t);
+    const sau = await the(t, 'Trà Lục Bảo').innerText();
+    k('H11 tới giờ, POS báo đang chạy → App lấy lại /menu ngay; thẻ sáng lên với giá thật 17.500đ + "Giờ vàng −50%"', pos.goiMenu > truoc && /17\.500đ/.test(sau) && /Giờ vàng −50%/.test(sau) && !/Mở lúc/.test(sau), `${truoc}→${pos.goiMenu} ${sau.replace(/\n/g, ' | ')}`);
   });
   await may('điểm 0 + POS cũ', { gvSap: false, diem: 0 }, async (t) => {
     await t.goto(URL0 + '/mon/tra-pho-nhi-tao-do'); await t.locator('#detail').waitFor(); await cho(t);

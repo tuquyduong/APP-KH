@@ -1,5 +1,32 @@
 # KH-HD64 — trạng thái
 - Hợp đồng v64 chép từng byte từ POS origin/main 2be4389. v62 (mức Giờ vàng riêng + giá báo trước), v63 (Quán tặng), v64 (×N điểm, Dự kiến nhận điểm) — xem phiếu.
 - Sửa kèm: nhãn "Đã bán hết" trên thẻ món bị lệch (CSS) — nay phủ cả ảnh.
-- Demo ảnh gửi chủ quán 20.12 (trang artifact "Duyệt mẫu Giờ vàng trước giờ và điểm theo món") — CHỜ DUYỆT trước khi gộp.
-- Chromium: thu_KHHD64 45 đạt · 0 hỏng. Rà Chromium các bài đụng màn đã sửa: (đang chạy).
+- Demo ảnh gửi chủ quán 20.12 (trang "Duyệt mẫu Giờ vàng trước giờ và điểm theo món") — CHỜ DUYỆT trước khi gộp.
+- Chromium vòng 1: rà 114 bài đụng Menu / Ưu đãi / Trang chủ / Trang món / Giỏ. Đỏ chỉ là đỏ SẴN trên main (bàn giao 20.12 mục 4): KHCT1 K5/B2, KHIOSWEB5 A1 (nhapma), KHNHANH1 nhan-ma-an-hien, KHVC2 nhan-ma, KHUI4 A3 [1024/1440 /uudai].
+  KHNAP2 / KHMUA1b / KHIOSWEB5 có ca hết giờ khi máy chạy song song cổng — chạy lại riêng: xanh (trừ đỏ sẵn).
+- Cổng vòng 1 (`KHONG_TRINH_DUYET=1 node tu_chay/cong.js chay . 131ffd3c HEAD viec/KH-HD64`): CỔNG CHẠY ĐẠT.
+
+## Soát vòng 1 (agent độc lập) — KHÔNG ĐẠT
+LỖI TÌM ĐƯỢC:
+- src/pages/Menu.jsx:193 — đầu nhóm Giờ vàng ở Menu vẫn "giảm {phanTram}%" (nay là % cao nhất) — K4
+- src/pages/Menu.jsx:119 (+:99) — lọc nhóm Giờ vàng dùng maGv.has, chưa qua gvCuaMon → lệch với tab Ưu đãi — K4/K5
+- src/pages/UuDai.jsx:117 — ud.gv.giamDen vẽ bằng ndPhan, không data-nd (nằm trong khối 🔒 ud.gv.so) — §11
+- cong_cu/thu_KHHD64.js:55, :62 — C2 (gvCuaMon) và C4 (lấy lại /menu khi Giờ vàng chạy) chỉ so chuỗi mã; đột biến vẫn xanh; gvCuaMon trong .jsx không import được — K3
+- src/pages/TrangMon.jsx:103 + GiaMon.jsx:60-62 — cỡ đang chọn POS báo trước null mà vẫn hiện ": giảm X%." của cỡ Thường — K5/K3
+NGHI NGỜ: dòng điểm dự kiến khi trả bằng quà chào mừng (POS tính khi KHÔNG dùng quà); gvSap bỏ ngày của bat_dau (menu cũ hôm trước); chữ "tới" 7px khi chữ máy to; câu "vẫn tính giá thường" với món đang có đợt.
+K1: mô tả ud.gv.ptLuc cũ; tên ca KHKHOP2 B2 "5 trường"; trang_thai "(đang chạy)".
+ĐƠN GIẢN: gvCuaMon chuyển sang .js; soMonGv giữa hai import; quangCao không dùng khoaGiam; LOAI_DIEM_CHU_APP một phần tử; heSoDiem tính 2 lần; CSS lặp; sửa "Đã bán hết" ở menu_deu.css.
+NGHIỆM THU: 1/3 (demo chưa duyệt; thử tay sau gộp).
+CHƯA SOÁT ĐƯỢC: so ảnh demo; màn rộng; trình duyệt Zalo; dữ liệu thật món nhiều cỡ có cỡ null.
+BÀI HỌC: hàm quyết định hiển thị phải ở .js để bài thử import; trường đổi nghĩa → grep MỌI chỗ đọc; ndPhan không gắn data-nd.
+
+## Sửa sau soát vòng 1
+- Menu: đầu nhóm Giờ vàng dùng khoá mới `menu.gv.khungDen` khi khác % (khoaGiam); lọc nhóm Giờ vàng qua gvCuaMon (H2c Chromium).
+- `gvCuaMon`, `khongGvSap`, `gvSapHien` chuyển vào src/giaHang.js (hàm thuần, bài thử import — C2); một hàm cho Menu, thẻ món, Trang món, Ưu đãi.
+- `gvSapHien`: chỉ hiện giá báo trước khi pha 'truoc' và giờ mở khớp /gio-vang (menu cũ hôm trước không hiện giờ cũ).
+- Ưu đãi: `ud.gv.giam` / `ud.gv.giamDen` bọc span có data-nd riêng (H5 kiểm thuộc tính).
+- Trang món: cỡ đang chọn POS báo trước null → không câu Giờ vàng (H6b Chromium với món 2 cỡ).
+- Giỏ / Thanh toán: đang trả một phần bằng quà chào mừng → ẩn "Dự kiến nhận N điểm" (E2).
+- Bài thử theo hành vi: H11 — Giờ vàng tới giờ, POS chuyển "đang chạy" → App gọi lại /menu, thẻ hiện giá thật. Đột biến: tắt effect → C4 + H11 đỏ; bỏ vế khongGvSap → C2 đỏ.
+- K1 + gọn: mô tả ud.gv.ptLuc, tên ca KHKHOP2 B2, soMonGv sau import, quangCao dùng khoaGiam, so thẳng h.type === 'quan_tang', NhanHeSo tính một lần, bỏ CSS lặp.
+- Giữ (có lý do): sửa "Đã bán hết" ở menu_deu.css — tệp này giữ luật thẻ món hết hàng (.prod-card.het), không phải phần của Giờ vàng. Câu "Đặt trước HH:MM vẫn tính giá thường" — chủ quán duyệt ở demo câu 3. Chữ "tới" 7px — đã kiểm ảnh 390.
