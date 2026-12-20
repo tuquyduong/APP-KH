@@ -37,6 +37,7 @@ src/pages/TrangMon.jsx
 src/pages/UuDai.jsx
 src/pages/GioHang.jsx
 src/pages/Menu.jsx
+src/dungMenu.js
 src/giaoDien/gio_vang_diem.css
 src/giaoDien/menu_deu.css
 src/noiDung/nd/menu.js
@@ -63,3 +64,5 @@ cong_cu/thu_KHUUDAIGON.js
 - Demo ảnh cho chủ quán duyệt TRƯỚC khi gộp (trang demo 20.12).
 - Thử tay (sau khi gộp): POS › Giờ vàng đặt mức riêng từng món, giờ bắt đầu sau giờ hiện tại → App Menu thấy nhãn mờ "Mở lúc …"; Ưu đãi › Giờ vàng thẻ mờ có giá; tới giờ sáng lên.
   POS › Kho › Món & công thức đặt hệ số 3 → thẻ món "×3 điểm", giỏ "Dự kiến nhận N điểm". POS tặng tay 5 điểm → Lịch sử điểm "Quán tặng".
+## Phát hiện
+- src/App.jsx (daTra — sau khi trả QR) lấy lại /menu bằng `ngam(() => menu.taiLai(true))`: POS lỗi lúc đó → menu lật sang "Giá cập nhật lúc …". Nên đổi sang `menu.lamMoiNgam()` ở một việc nhỏ sau (soát vòng 3 KH-HD64).

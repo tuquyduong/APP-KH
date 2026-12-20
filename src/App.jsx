@@ -180,7 +180,7 @@ export default function App() {
   useEffect(() => { // v62 (KH-HD64): Giờ vàng vừa bật / đổi giờ / vừa CHẠY → lấy lại /menu ngầm ngay (giá báo trước `uu_dai_gv_sap` ↔ giá thật `uu_dai` phải cùng lúc với /gio-vang), không chờ nhịp 60 giây
     if (!gioVangPos) return;
     const truoc = khoaGvTruoc.current; khoaGvTruoc.current = khoaGv;
-    if (truoc !== null && truoc !== khoaGv && khoaGv) ngam(() => menu.taiLai(true));
+    if (truoc !== null && truoc !== khoaGv && khoaGv) menu.lamMoiNgam(); // lối im lặng: POS lỗi → giữ menu đang hiện (không lật sang "giá cập nhật lúc …")
   }, [khoaGv, !!gioVangPos]);
   // /chuong-trinh cho dải và banner Trang chủ: tối đa MỘT lần mỗi lần mở App, hỏi khi tới Trang chủ hoặc trang có dải đầu tiên (Ưu đãi tự hỏi lấy rồi; dải ở đó thừa nên không hỏi trùng); lỗi mạng → bỏ nguồn này, không báo
   const [chuongTrinh, datChuongTrinh] = useState(docCtMay);

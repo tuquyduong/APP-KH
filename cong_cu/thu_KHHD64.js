@@ -70,7 +70,7 @@ async function tinh() {
   const kL = (pha, bd) => an(() => GV.khoaLamMoiMenuGv({ pha, batDauGoc: bd }));
   k('C4 khoá lấy lại /menu: đổi khi Giờ vàng vừa bật / đổi ngày-giờ / vừa chạy; truoc ↔ cho không đổi; hết khung / không Giờ vàng → rỗng',
     kL('truoc', 'A') === kL('cho', 'A') && kL('truoc', 'A') !== kL('dang', 'A') && kL('truoc', 'A') !== kL('truoc', 'B') && kL('sau', 'A') === '' && an(() => GV.khoaLamMoiMenuGv(null)) === '' && !!kL('truoc', 'A'));
-  k('C4 App gọi lại /menu khi khoá đổi (không chờ nhịp 60 giây)', /const khoaGv = khoaLamMoiMenuGv\(nguCanhGia\.tt\);/.test(app) && /if \(truoc !== null && truoc !== khoaGv && khoaGv\) ngam\(\(\) => menu\.taiLai\(true\)\);/.test(app));
+  k('C4 App gọi lại /menu khi khoá đổi (không chờ nhịp 60 giây)', /const khoaGv = khoaLamMoiMenuGv\(nguCanhGia\.tt\);/.test(app) && /if \(truoc !== null && truoc !== khoaGv && khoaGv\) menu\.lamMoiNgam\(\);/.test(app));
 
   // ---- v63 ----
   const ud = docTho('src/pages/UuDai.jsx');
@@ -205,6 +205,7 @@ async function trinhDuyet() {
   const GV_SAP_TOI = (dang) => ({ dang, bat_dau: '2026-12-09T10:30:04', ket_thuc: '2026-12-09T12:00:00', mon: { TLB: { pt: 50, gia: 17500 } } });
   await may('vừa tới giờ', { gv: GV_SAP_TOI(false) }, async (t, pos) => {
     await t.goto(URL0 + '/menu'); await the(t, 'Trà Lục Bảo').waitFor(); await cho(t);
+    k('H11a mở App lúc chưa tới giờ: /menu gọi đúng MỘT lần (không gọi thừa khi /gio-vang về lần đầu)', pos.goiMenu === 1, String(pos.goiMenu));
     k('H11 trước giờ: thẻ nhãn mờ "Mở lúc 10:30 · 17.500đ"', /Mở lúc 10:30 · 17\.500đ/.test(await the(t, 'Trà Lục Bảo').innerText()));
     const truoc = pos.goiMenu;
     pos.tinh.gvSap.dang = true;

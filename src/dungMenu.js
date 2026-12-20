@@ -9,7 +9,7 @@ import { ghiKhoTuMenu } from './monPos.js';
  * Menu cho cả app, tải MỘT chỗ: mở app là hiện ngay bản đã lưu trên máy (nếu có), rồi lấy bản mới thay vào.
  * Bản lấy chưa quá 5 phút thì KHÔNG gọi lại /menu, trừ khi khách chủ động làm mới (taiLai(true)) hoặc phiên đổi (đăng nhập / đăng xuất / 401).
  * Chỉ LƯU lên máy bản lấy lúc chưa đăng nhập (menu công khai); kết quả của lệnh bay từ phiên cũ bị bỏ.
- * { dl, luc, cu, loi, dangTai, taiLai } — `cu` = đang hiện bản đã lưu.
+ * { dl, luc, cu, loi, dangTai, taiLai, lamMoiNgam } — `cu` = đang hiện bản đã lưu; `lamMoiNgam` = lấy lại không báo gì, lỗi thì giữ bản đang hiện (KH-HD64: Giờ vàng đổi trạng thái).
  * Token sai / hết hạn: /menu trả 401 → api.js xoá token và báo hết phiên → phiên đổi → menu tự gọi lại KHÔNG token (v3 cho xem công khai). Không báo lỗi ở lần 401 đó.
  * Làm mới NGẦM (thư POS 07.12 — món còn / hết đổi ở POS, kể cả "Bán không kiểm kho"): bỏ mốc 5 phút, gọi khi App / tab hiện lại (visibilitychange — khung App iPhone
  * phát lại sự kiện này), mỗi GIAY_LAM_MOI_MENU giây khi `trang` là Menu / Trang món / Giỏ / Ưu đãi / Trang chủ (tab hiện — hai màn sau có lưới món kèm giá ưu đãi, KH-UUDAI-GON), và khi vào Thanh toán. Về GIỐNG bản đang hiện → giữ nguyên trạng thái
@@ -74,5 +74,5 @@ export function dungMenu(dangNhap, trang = '') {
     taiLai(doiPhien);
   }, [taiLai]);
   useEffect(() => { ghiKhoTuMenu(tt.dl); }, [tt.dl]); // đường còn lại (lỗi mạng → hiện bản lưu / bản đang có): kho theo đúng bản đang hiện
-  return { ...tt, taiLai };
+  return { ...tt, taiLai, lamMoiNgam };
 }

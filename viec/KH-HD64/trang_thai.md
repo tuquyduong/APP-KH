@@ -45,3 +45,14 @@ pha 'cho' không áp khongGvSap; cỡ Thường null mà cỡ Lớn có giá (g�
 - `khongGvSap` áp cả pha 'cho'.
 - Giữ: cỡ Thường null mà cỡ khác có giá — hợp đồng "cỡ khác giữ chênh lệch", không xảy ra; soMonGv chỉ dùng trước khi menu về.
 - Sau sửa: thu_KHHD64 30/0 (Chromium 56/0); --day-du 186/0; Chromium KHUUDAIGON 161 · KHGVANHMON 71 · KHDOTCO 138 · KHQC1 56 · KHUI3c 52 · KHNHANH2 72 · KHMENUDEU1 115 · KHHD56 35 — 0 hỏng.
+
+## Soát vòng 3 (agent độc lập) — KHÔNG ĐẠT (nhẹ)
+LỖI: (1) không bài nào giữ "không gọi thừa /menu lúc mở App" — xoá dòng chặn vẫn xanh, kịch bản đếm thấy 2 lần (K3). (2) App.jsx gọi lại /menu bằng taiLai(true): POS lỗi lúc đó → menu lật sang "Giá cập nhật lúc …" (cu: true) thay vì giữ im lặng (K4; dòng App.jsx daTra có sẵn cùng khuôn).
+ĐÃ XÁC NHẬN: đếm /menu lúc mở App = 1 ở mọi trạng thái Giờ vàng; không vòng lặp; gvSapHien / khongGvSap đúng; npm test 183/0; KHHD64 30/0 · 56/0; SỐ CA khớp.
+NGHI NGỜ: POS thêm món / đổi mức mà giữ giờ → món mới chờ nhịp 60 giây; /gio-vang lỗi lần đầu; visibilitychange gọi /menu hai lần cách 100 ms (vô hại).
+
+## Sửa sau soát vòng 3 (vòng sửa cuối — luật tối đa 3 vòng)
+- dungMenu trả thêm `lamMoiNgam`; App gọi `menu.lamMoiNgam()` khi Giờ vàng đổi trạng thái (lỗi → giữ menu đang hiện).
+- Ca Chromium H11a: mở App lúc chưa tới giờ → /menu đúng 1 lần (đột biến bỏ dòng chặn → đỏ).
+- Để sau (ghi Phát hiện): dòng daTra (App.jsx, có từ trước) cũng dùng taiLai(true) sau khi trả QR — cùng khuôn, không thuộc việc này.
+- Sau sửa: thu_KHHD64 30/0 (Chromium 57/0); --day-du 186/0; Chromium KHNHANH2 72 · KHUUDAIGON 161 · KHGVANHMON 71 · KHMENUDEU1 115 — 0 hỏng.
