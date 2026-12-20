@@ -1,6 +1,7 @@
 // Giá theo hạng — App KHÔNG tự tính: chỉ TRA bảng `gia_hang[]` POS gửi kèm từng món (máy chủ tính cùng hàm với quầy).
 // Hạng khách (`hangToi`) = { id, ten } lấy từ /toi; `dsHang` = /hang (POS đã xếp theo thu_bac tăng dần — App không sắp lại).
 import { nd } from './noiDung/nd.js';
+import { gioPhut } from './gioVang.js';
 
 /** Giá khách phải trả theo hạng: dòng `hang_id` = hạng khách; không có dòng (không hạng / bảng rỗng) → giá gốc. */
 export function giaChoKhach(mon, hangToi) {
@@ -30,6 +31,25 @@ export function uuDaiChoKhach(mon, hangToi) {
   const dong = dongUuDaiHang(mon, hangToi);
   if (dong) return hop(dong) ? { gia: dong.gia, pt: dong.pt } : null;
   return hop(u) ? { gia: u.gia, pt: u.pt } : null;
+}
+
+/**
+ * v62 (GIOVANG-1, KH-HD64): giá Giờ vàng BÁO TRƯỚC của món / cỡ — `uu_dai_gv_sap { gia, pt, bat_dau }` → { gia, pt, batDau: 'HH:MM' }; null / thiếu / sai dạng / gia < 0 / pt ≤ 0 → null.
+ * POS chỉ gửi khi Giờ vàng đã bật mà CHƯA chạy. Chỉ để HIỆN (mờ + "Mở lúc HH:MM" — luật chủ quán GV-TRUOC-1): đặt đơn trước giờ vẫn tính giá thường, App không đưa số này vào giỏ / tổng.
+ */
+export function gvSap(x) {
+  const u = x && x.uu_dai_gv_sap;
+  if (!u || typeof u !== 'object' || !laSo(u.gia) || u.gia < 0 || !laSo(u.pt) || u.pt <= 0) return null;
+  const batDau = gioPhut(u.bat_dau);
+  return batDau ? { gia: u.gia, pt: u.pt, batDau } : null;
+}
+/** POS v62 có khoá `uu_dai_gv_sap` trên món (kể cả null)? POS cũ không có → false (giữ cách hiện cũ: chỉ "−X% lúc HH:MM"). */
+export const coKhoaGvSap = (x) => !!x && Object.prototype.hasOwnProperty.call(x, 'uu_dai_gv_sap');
+
+/** v64 (DIEM-HESO-2): hệ số điểm của món — số nguyên 2–5 → số đó (nhãn "×N điểm"); 1 / thiếu / sai dạng → null (không vẽ). Chỉ để hiện, App không tự tính điểm. */
+export function heSoDiem(mon) {
+  const n = mon && mon.he_so_diem;
+  return Number.isInteger(n) && n > 1 && n <= 5 ? n : null;
 }
 
 /** Giá topping cho khách (v54: topping có vào đợt): dòng `gia_hang` của hạng (đã gồm đợt) → không có thì `gia_dot` khi đang trong đợt → `gia`. */

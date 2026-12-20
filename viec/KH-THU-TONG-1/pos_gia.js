@@ -15,6 +15,10 @@
 //   coUuDai (KH-HD56, hợp đồng v56 — cần dotCo): mỗi `co[]` có `uu_dai` (CO_UU / GV_UU_CO; null khi cỡ không ưu đãi) + đơn mới có `mon[].co`. Tắt → menu v55 (bài cũ).
 //   coAn (cùng dotCo): mã cỡ quán vừa ẩn — bỏ khỏi `co` mọi món (còn < 2 cỡ → co null), gửi cỡ đó → CO_KHONG_BAN.
 //   gv (cùng dotCo): mã món đang Giờ vàng 30% (GET /gio-vang dang_chay 10:00–12:00) — món đó `uu_dai` = GV_UU (dot null; hạng Vàng có dòng riêng), xem GV_UU.
+//   gvSap (KH-HD64, hợp đồng v62 GIOVANG-1): { mon: { <mã>: { pt, gia, co?: { <mã cỡ>: { pt, gia } } } }, bat_dau, ket_thuc, dang? } — Giờ vàng mức riêng từng món.
+//     dang false (mặc định): CHƯA chạy → /gio-vang dang_chay false + gia_mon[]; /menu mỗi món (và co[]) có `uu_dai_gv_sap` (null khi món không có mức).
+//     dang true: ĐANG chạy → /gio-vang dang_chay true + gia_mon[]; /menu `uu_dai` = mức của món (dot null), `uu_dai_gv_sap` null. Tắt (mặc định null) → menu / gio-vang như cũ.
+//   heSo (v64 DIEM-HESO-2): { <mã>: 1–5 } → /menu mọi món có `he_so_diem` (món không ghi = 1). diemDuKien (v64): số → /gio/bao-gia có `diem_du_kien`. Tắt (null) → như cũ.
 // Khuôn dựng App (esbuild main.jsx + CSS gộp vào index.html) chép từ cong_cu/thu_KHADMIN1.js (trinhDuyet).
 'use strict';
 const fs = require('fs');
@@ -136,7 +140,7 @@ const MA_SAN_SALE = [
 /** Tạo một POS giả mới (mỗi lần chạy / mỗi ca một bản — không dùng chung trạng thái). */
 function taoPos() {
   const P = {
-    tinh: { dotCo: false, coAn: '', gv: '', dong: false, hetHang: '', loi500: false, cham: 0, hetPhien: false, tat404: false, thongBao: false, anhV43: false, v42: false, soDiaChi: false, hopTin: false, banBatBuoc: 0, cauDongY: null, sanSale: false, coUuDai: false }, // soDiaChi: v48 sổ địa chỉ (KH-SO-DIA-CHI) — bật thì /toi có dia_chi_ds + 3 cửa ghi
+    tinh: { dotCo: false, coAn: '', gv: '', dong: false, hetHang: '', loi500: false, cham: 0, hetPhien: false, tat404: false, thongBao: false, anhV43: false, v42: false, soDiaChi: false, hopTin: false, banBatBuoc: 0, cauDongY: null, sanSale: false, coUuDai: false, gvSap: null, heSo: null, diemDuKien: null }, // soDiaChi: v48 sổ địa chỉ (KH-SO-DIA-CHI) — bật thì /toi có dia_chi_ds + 3 cửa ghi
     tin: [], tinChung: [], cham: [], thietBi: [], // KH-THONG-BAO
     maSanSale: tr(MA_SAN_SALE), // KH-SAN-SALE (v53): trả khi tinh.sanSale = true
     menu: menuGoc(), luc: 0, goi: [], ngoaiHopDong: [], token: new Map(), vuaMa: new Set(), maGui: new Map(), baoPhi: new Map(), soDon: 0,
@@ -336,7 +340,9 @@ function taoPos() {
     switch (key) {
       case 'GET /gio-hoat-dong': return { st: 200, o: gioHd() };
       case 'GET /quan': return P.tinh.v42 ? loi(404, 'KHONG_TIM_THAY') : ok(P.tinh.anhV43 ? tr(QUAN) : { ...tr(QUAN), dia_chi: null, dien_thoai: null }); // v43 hẹn (ANH-APP-1), không token
-      case 'GET /gio-vang': return P.tinh.gv ? ok({ dang_chay: true, bat_dau: '10:00', ket_thuc: '12:00', phan_tram: 30, mon: [P.tinh.gv] }) : ok({ dang_chay: false, bat_dau: null, ket_thuc: null, phan_tram: 0, mon: [] });
+      case 'GET /gio-vang': if (P.tinh.gvSap) { const g = P.tinh.gvSap, gm = Object.entries(g.mon).map(([ma, x]) => ({ ma, pt: x.pt, gia: x.gia }));
+        return ok({ dang_chay: !!g.dang, bat_dau: g.bat_dau, ket_thuc: g.ket_thuc, phan_tram: Math.max(0, ...gm.map((x) => x.pt)), mon: g.monTich || Object.keys(g.mon), gia_mon: gm }); }
+        return P.tinh.gv ? ok({ dang_chay: true, bat_dau: '10:00', ket_thuc: '12:00', phan_tram: 30, mon: [P.tinh.gv] }) : ok({ dang_chay: false, bat_dau: null, ket_thuc: null, phan_tram: 0, mon: [] });
       case 'GET /hang': return ok({ data: tr(HANG) });
       case 'GET /chuong-trinh': return ok({ data: [{ ma: 'SN', ten: 'Mừng sinh nhật', mo_ta: 'Giảm 20% trong tháng sinh nhật — áp dụng tại quán', loai: 'sinh_nhat', dang_bat: true }] });
       case 'GET /quang-cao': return ok({ bay_gio: BAY_GIO, data: [{ id: 1, chu_dai: '🎉 Khai trương — giảm 20%', tieu_de: 'Mừng khai trương', phu: 'Giảm 20% mọi món hôm nay', chu_nut: 'Xem menu', dich: 'menu', ma_mon: null, tu_gio: null, den_gio: null, uu_tien: 1 }] });
@@ -346,6 +352,12 @@ function taoPos() {
       case 'GET /menu': {
         if (auth && !k) return loi(401, 'KH_TOKEN_SAI');
         const m = tr(menuDung()); if (P.tinh.hetHang) m.data.forEach((x) => { if (x.ma === P.tinh.hetHang) x.con_hang = false; });
+        if (P.tinh.gvSap) { const g = P.tinh.gvSap; m.data.forEach((x) => { // v62: giá Giờ vàng báo trước (chưa chạy) / giá thật ở uu_dai (đang chạy)
+          const muc = g.mon[x.ma], sap = (c) => (c && !g.dang ? { gia: c.gia, pt: c.pt, bat_dau: g.bat_dau } : null), uu = (c) => (c && g.dang ? { gia: c.gia, pt: c.pt, hang: [] } : null);
+          x.uu_dai_gv_sap = sap(muc); if (g.dang && muc) { x.uu_dai = uu(muc); x.dot = null; }
+          (x.co || []).forEach((c) => { const mc = c.ma === 'thuong' ? muc : muc && (muc.co || {})[c.ma]; c.uu_dai_gv_sap = sap(mc); if (g.dang && mc) c.uu_dai = uu(mc); else if (!('uu_dai' in c)) c.uu_dai = null; });
+        }); }
+        if (P.tinh.heSo) m.data.forEach((x) => { x.he_so_diem = P.tinh.heSo[x.ma] || 1; }); // v64
         return ok(m);
       }
       case 'POST /dang-nhap/xin-ma': return /^0\d{9}$/.test((than && than.sdt) || '') ? ok({ lay_ma_tai_quay: false }) : loi(400, 'SDT_KHONG_HOP_LE');
@@ -436,7 +448,7 @@ function taoPos() {
         d.tien_trinh = 'da_huy'; d.qr = null; d.hoan_vao_tai_khoan = 0; k.so_du_vi += d.giu_vi; if (d.giao) d.giao.trang_thai = 'da_huy';
         return ok({ ma_don: d.ma, tien_trinh: 'da_huy' });
       }
-      case 'POST /gio/bao-gia': { const r = tinhGia(k, than); return { st: r.st, o: r.o }; }
+      case 'POST /gio/bao-gia': { const r = tinhGia(k, than); if (r.st === 200 && typeof P.tinh.diemDuKien === 'number') r.o.diem_du_kien = P.tinh.diemDuKien; return { st: r.st, o: r.o }; } // v64
       case 'POST /don': {
         if (!than || !/^[A-Za-z0-9-]{16,64}$/.test(than.khoa_gui || '')) return loi(400, 'KHOA_GUI_SAI');
         const cu = P.maGui.get(`${k.sdt}|${than.khoa_gui}`);

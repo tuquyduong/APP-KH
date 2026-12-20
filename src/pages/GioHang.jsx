@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import '../giaoDien/gio_xoa.css';
 import '../giaoDien/voucher.css';
-import { dinhDangGia } from '../dinhDang.js';
+import { dinhDangGia, dinhDangSo } from '../dinhDang.js';
 import { bieuTuongMon, toppingCua } from '../menuLoc.js';
 import { boTopping, boToppingKhongCon, chenDong, demMon, doiSoLuong, duocThanhToan, giaHinhDung, hangTopCua, khoaDong, trangThaiDong, xoaDong } from '../gio.js';
 import { dungBaoGia } from '../dungDatDon.js';
@@ -54,6 +54,7 @@ export function BangTien({ bg, loi, bgCu, dangTinh, tenMon, phiChu, hienQua }) {
           {bg.giam.filter(laGiamPhiGiao).map((g, i) => <DongGiam key={`p${i}`} g={g} hang={hangToi && hangToi.ten} />)}
           <div className="summary-row total"><Chu k="gio.tong" /><span>{cu && <span className="cho-xoay" aria-hidden="true" />}<span {...ndDau('gio.tien')}>{dinhDangGia(bg.tong)}</span></span></div>
           {hienQua && bg.quaDung > 0 && ndHien('hien.don.qua') && <div className="summary-row"><Chu k="tt.qua.tra" /><span {...ndDau('gio.tien')}>{dinhDangGia(bg.quaDung)}</span></div>}
+          {bg.diemDuKien > 0 && ndHien('hien.gio.diemDuKien') && <div className="summary-row diem-du-kien" {...ndDau('gio.diemDuKien')}><span>{ndPhan('gio.diemDuKien', { so: <b key="so">{dinhDangSo(bg.diemDuKien)}</b> })}</span></div>}{/* v64: số POS báo lần báo giá mới nhất */}
         </>
       ) : dangTinh ? <div className="summary-row"><span className="cho-tinh"><span className="cho-xoay" aria-hidden="true" /><Chu k="gio.dangTinh" /></span></div>
         : <div className="summary-row"><Chu k="gio.chuaTong" /></div>}

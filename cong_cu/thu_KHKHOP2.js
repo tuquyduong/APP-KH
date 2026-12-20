@@ -56,7 +56,9 @@ const SDT_POS = '0909123456';
   let hd = null;
   try { hd = JSON.parse(/<!-- HOP_DONG_MAY_DOC -->\s*```json\n([\s\S]*?)\n```/.exec(docTho('thiet_ke/HOP_DONG_API_KH.md'))[1]); } catch { /* thiếu */ }
   const traCua = (pt, d) => ((hd && hd.cua.find((c) => c.pt === pt && c.duong === d)) || {}).tra || null;
-  k('B1 không dòng nào đòi gia_mon[] (hợp đồng GET /gio-vang không có), không còn mã gio_vang_gia', ds.length > 0 && !ds.some((m) => m.ma === 'gio_vang_gia' || m.truong.some((t) => t.includes('gia_mon'))));
+  // KH-HD64: hợp đồng v62 có `gia_mon[]` (GET /gio-vang) → dòng gio_vang kiểm luôn trường này; mã gio_vang_gia cũ vẫn không quay lại.
+  k('B1 không còn mã gio_vang_gia; gia_mon[] (hợp đồng v62) chỉ ở dòng gio_vang', ds.length > 0 && !ds.some((m) => m.ma === 'gio_vang_gia')
+    && JSON.stringify(ds.filter((m) => m.truong.some((t) => t.includes('gia_mon'))).map((m) => m.ma)) === '["gio_vang"]');
   const gv = ds.find((m) => m.ma === 'gio_vang'), traGv = traCua('GET', '/gio-vang');
   k('B2 dòng gio_vang kiểm đủ 5 trường hợp đồng trả (dang_chay, bat_dau, ket_thuc, phan_tram, mon — App đọc cả bat_dau / ket_thuc ở src/gioVang.js)', !!gv && !!traGv && traGv.every((t) => gv.truong.includes(t)) && gv.truong.every((t) => traGv.includes(t)) && !gv.moi, JSON.stringify(gv && gv.truong));
   k('B3 không còn dòng "Nhiều địa chỉ" chưa có (ho_so_them co:false) — sổ địa chỉ v48 đã có: GET /toi dia_chi_ds + POST / PUT / DELETE /toi/dia-chi co:true',

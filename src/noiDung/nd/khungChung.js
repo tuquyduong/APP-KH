@@ -40,6 +40,8 @@ export const KHUNG_CHUNG = [
   chu('qc.dai.ct', 'Dải quảng cáo: câu chương trình đặc biệt', '🎁 {ten}', { bien: ['ten'] }),
   chu('qc.gv.tieuDe', 'Banner Hôm nay: tiêu đề khi Giờ vàng đang chạy', 'Giờ vàng: giảm {phanTram}%', { bien: ['phanTram'] }),
   chu('qc.gv.phu', 'Banner Hôm nay: dòng phụ khi Giờ vàng đang chạy', 'Đến {ketThuc} hôm nay', { bien: ['ketThuc'] }),
+  chu('qc.dai.gvDen', 'Dải quảng cáo: câu Giờ vàng đang chạy, khi các món giảm KHÁC % nhau ({phanTram} = % cao nhất)', '⏰ Giờ vàng: tới −{phanTram}% đến {ketThuc}', { bien: ['phanTram', 'ketThuc'] }),
+  chu('qc.gv.tieuDeDen', 'Banner Hôm nay: tiêu đề khi Giờ vàng đang chạy, các món giảm KHÁC % nhau ({phanTram} = % cao nhất)', 'Giờ vàng: giảm đến {phanTram}%', { bien: ['phanTram'] }),
   chu('qc.gv.nut', 'Banner Hôm nay: nút khi Giờ vàng đang chạy', 'Xem Menu ›'),
   chu('qc.ct.nut', 'Banner Hôm nay: nút khi có chương trình đặc biệt', 'Xem ưu đãi ›'),
   khoa('qc.pos', 'Tên, mô tả chương trình; chữ quảng cáo; % và giờ Giờ vàng', 'pos', 'POS › Chương trình / Giờ vàng / Quảng cáo'),

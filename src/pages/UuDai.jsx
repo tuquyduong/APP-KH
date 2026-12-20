@@ -7,7 +7,8 @@ import { dungGia, dungHoiKhiToiGio } from '../heThong.js';
 import { dungKho } from '../kho.js';
 import { khoGioHoatDong } from '../gioHoatDong.js';
 import { uuDaiNhieuNhat } from '../monPos.js';
-import { chuaHoiVien, hangCoGiam, trangThaiTheUuDai } from '../giaHang.js';
+import { chuaHoiVien, hangCoGiam, trangThaiTheUuDai, gvSap } from '../giaHang.js';
+import { khoaGiam, ptMon } from '../gioVang.js';
 import { dinhDangGia, dinhDangNgay, dinhDangSo, moTaGiam } from '../dinhDang.js';
 import { nd, ndPhan, ndAnh, ndDau, ndHien, ndDs } from '../noiDung/nd.js';
 import Chu from '../components/Chu.jsx';
@@ -18,7 +19,7 @@ import TheMoi from '../components/TheMoi.jsx';
 import GvDem from '../components/GvDem.jsx';
 import { bam } from '../components/bam.js';
 import { Med } from '../components/BieuTuong.jsx';
-import MonO, { AnhMon } from '../components/MonO.jsx';
+import MonO, { AnhMon, gvCuaMon } from '../components/MonO.jsx';
 import { bieuTuongMon } from '../menuLoc.js';
 import BangLoaiThe from '../components/BangLoaiThe.jsx';
 import KhoiGoiNap from '../components/KhoiGoiNap.jsx';
@@ -38,9 +39,10 @@ import { khoSanSale, taiSanSale, ngayHan } from '../maSanSale.js';
 // hàng tab "Ưu đãi nhiều nhất" · "Giờ vàng" + lưới món, rồi khối Chương trình đặc biệt, mã săn sale, nhập mã, ví voucher, lịch sử điểm.
 // Khối "Chương trình đặc biệt" (KH-CT-1) KHÔNG có trong demo: dữ liệu mới của POS (lý do a), chỉ hiển thị — áp dụng tại quán.
 // Để trống (VIỆC SAU / chưa có dữ liệu POS): sưu tập Tứ Quý, nút nâng hạng, huy hiệu hạng (P3b). Kho quà đổi điểm: KH-DOI-1 + KH-DQ-LOI (chữ "Đổi quà ›" trên thanh Điểm khi POS có quà đang bật; công tắc `hien.dq`).
-const LOAI_DIEM = { earn: 'ud.loai.earn', redeem: 'ud.loai.redeem' }; // loại → khoá nội dung
+const LOAI_DIEM = { earn: 'ud.loai.earn', redeem: 'ud.loai.redeem', quan_tang: 'ud.loai.quan_tang' }; // loại → khoá nội dung
+const LOAI_DIEM_CHU_APP = new Set(['quan_tang']); // v63: dòng quán tặng luôn hiện chữ App (sửa ở /admin) — không hiện `reason` POS (luật chủ quán 13.12: khách thấy "Quán tặng")
 const TRANG_THAI_VOUCHER = { used: 'ud.voucher.daDung', expired: 'ud.voucher.hetHan', disabled: 'ud.voucher.chuaDung' };
-const khoaNguonVoucher = { doi_diem: 'ud.vc.nguon.doi_diem', khach_moi: 'ud.vc.nguon.khach_moi', gioi_thieu: 'ud.vc.nguon.gioi_thieu' }; // nguồn lạ → không chip
+const khoaNguonVoucher = { doi_diem: 'ud.vc.nguon.doi_diem', khach_moi: 'ud.vc.nguon.khach_moi', gioi_thieu: 'ud.vc.nguon.gioi_thieu', quan_tang: 'ud.vc.nguon.quan_tang' }; // nguồn lạ → không chip (v63: + quán tặng)
 const dau = (n) => (n > 0 ? `+${n}` : String(n));
 
 // Thẻ voucher (Màn 6, KH-VC-2): có `moTa` (câu POS, v15) → tên = câu POS NGUYÊN VĂN + chip nguồn + mã nét đứt; không có → cách cũ (tên + dòng mã · giảm · đơn từ · hạn).
@@ -112,7 +114,7 @@ function BannerGioVang({ mo }) {
       <HinhGv khoa="ud.gv.dongho" hien="hien.ud.gv.dongho" lop="gv-dongho" anh={ndAnh('ud.gv.dongho')} />
       <div className="rw-in">
         <div className="rw-k"><span {...ndDau('ud.gv.k')}>{nd('ud.gv.k')}</span> <span {...ndDau('ud.gv.so')}><GvDem kieu="short" /></span></div>
-        <div className="rw-h" {...ndDau('ud.gv.so')}>{ndPhan('ud.gv.khung', { batDau: tt.batDau, ketThuc: tt.ketThuc })}<br />{ndPhan('ud.gv.giam', { phanTram: tt.phanTram })}</div>
+        <div className="rw-h" {...ndDau('ud.gv.so')}>{ndPhan('ud.gv.khung', { batDau: tt.batDau, ketThuc: tt.ketThuc })}<br />{ndPhan(khoaGiam(tt, 'ud.gv.giam', 'ud.gv.giamDen'), { phanTram: tt.phanTram })}</div>
         <button className="rw-b" type="button" {...ndDau('ud.gv.nut')}>{nd('ud.gv.nut')}</button>
       </div>
     </div>
@@ -218,18 +220,22 @@ function KhoiSanSale({ noiBat, dungMa }) {
 // Chương trình đặc biệt + mã săn sale là khối riêng dưới lưới (KhoiChuongTrinh / KhoiSanSale — góp ý 12:16).
 const TAB_UU_DAI = [{ ma: 'nhieu', khoa: 'ud.tab.nhieu', bat: 'hien.ud.tab.nhieu' }, { ma: 'gv', khoa: 'ud.tab.gv', bat: 'hien.ud.tab.gv' }]; // khoá viết rõ (bài KHND3c đọc được chỗ dùng)
 // Món Giờ vàng CHƯA tới giờ (góp ý 14:11): khuôn thẻ món (.prod-card) mờ, không bấm được (không mở Trang món, không thêm giỏ — pointer-events tắt, aria-disabled), nhãn "Mở lúc HH:MM"
-// (giờ POS hiện đúng chuỗi — gioPhut). Giá: POS chỉ gửi giá ưu đãi (`uu_dai`) khi Giờ vàng ĐANG chạy (hợp đồng v54) → trước giờ App KHÔNG có số tiền đúng, chỉ hiện "−X% lúc HH:MM"
-// (không tự tính tiền — ## Câu hỏi của phiếu KH-UUDAI-GON).
+// (giờ POS hiện đúng chuỗi — gioPhut). Giá (v62 GIOVANG-1, KH-HD64 — luật chủ quán GV-TRUOC-1): POS báo trước `uu_dai_gv_sap` → giá Giờ vàng + giá gốc gạch (thẻ mờ, chưa mua được);
+// món hết hàng (`con_hang: false`) thêm "Đã bán hết". POS cũ (không có khoá `uu_dai_gv_sap`) / tới giờ chờ POS báo → như trước: "−X% lúc HH:MM" (% riêng của món nếu có `gia_mon`). App không tự tính tiền.
 function MonGvSap({ mon, tt }) {
+  const sap = tt.pha === 'truoc' ? gvSap(mon) : null;
+  const goc = dinhDangGia(mon.gia);
   return (
-    <div className="prod-card ud-gv-sap" role="button" aria-disabled="true">
+    <div className={`prod-card ud-gv-sap${mon.con_hang === false ? ' het' : ''}`} role="button" aria-disabled="true">
       <div className="prod-img" style={{ background: bieuTuongMon(mon).bg }}>
         <AnhMon mon={mon} s={64} phu />
         <span className="prod-tag" {...ndDau('ud.gv.moLuc')}>{nd('ud.gv.moLuc', { batDau: tt.batDau })}</span>
+        {mon.con_hang === false && <div className="stock-out" {...ndDau('mon.hetHang')}>{nd('mon.hetHang')}</div>}
       </div>
       <div className="prod-body">
         <div className="prod-name" {...ndDau('menu.mon')}>{mon.ten}</div>
-        <div className="prod-price"><span className="now" {...ndDau('ud.gv.ptLuc')}>{nd('ud.gv.ptLuc', { phanTram: tt.phanTram, batDau: tt.batDau })}</span></div>
+        {sap ? <div className="prod-price" {...ndDau('mon.dot')}><span className="now">{dinhDangGia(sap.gia)}</span>{goc && sap.gia !== mon.gia && <span className="old">{goc}</span>}</div>
+          : <div className="prod-price"><span className="now" {...ndDau('ud.gv.ptLuc')}>{nd('ud.gv.ptLuc', { phanTram: ptMon(tt, mon.ma), batDau: tt.batDau })}</span></div>}
       </div>
     </div>
   );
@@ -237,7 +243,7 @@ function MonGvSap({ mon, tt }) {
 function NoiDungTabGv({ menu, chonMon }) {
   const { tt, maGv } = dungGia();
   const coGv = dungCoGioVang(); // hook (đang chạy + có món ghép được; tự hỏi lại /gio-vang khi tới giờ) — gọi mọi lượt vẽ
-  const mon = menu.filter((m) => maGv.has(m.ma));
+  const mon = menu.filter((m) => gvCuaMon(tt, maGv, m)); // v62: món thật sự giảm (gia_mon); trước giờ bỏ món POS báo trước giá null (đợt đã rẻ hơn)
   if (coGv) return <div className="grid2 ud-luoi">{mon.map((m) => <MonO key={m.ma} mon={m} chon={chonMon} />)}</div>;
   if (tt && (tt.pha === 'truoc' || tt.pha === 'cho') && mon.length) return <div className="grid2 ud-luoi ud-luoi-sap">{mon.map((m) => <MonGvSap key={m.ma} mon={m} tt={tt} />)}</div>;
   // Đã qua → "đã kết thúc"; quán không bật (không tt) → "chưa có Giờ vàng"; có Giờ vàng (đang / sắp chạy) mà không món nào ghép được trên menu App → "chưa có món Giờ vàng" (KH-DON-4)
@@ -341,6 +347,12 @@ function UuDaiNhapMa({ moNhapMa }) {
     </div>
   );
 }
+/** Tên dòng lịch sử điểm: lý do POS (`reason`) — trừ loại App tự ghi chữ (LOAI_DIEM_CHU_APP) hoặc POS không ghi lý do → chữ /admin theo loại. */
+function TenDongDiem({ h }) {
+  const khoa = LOAI_DIEM[h.type] || 'ud.loai.khac';
+  const chuApp = LOAI_DIEM_CHU_APP.has(h.type) || !h.reason;
+  return <div className="t" {...ndDau(chuApp ? khoa : 'ud.khach')}>{chuApp ? nd(khoa) : h.reason}</div>;
+}
 function UuDaiVoucherDiem({ dungVoucher }) {
   const tai = dungCua(cuaDiem);
   const [tatCa, datTatCa] = useState(false);
@@ -356,7 +368,7 @@ function UuDaiVoucherDiem({ dungVoucher }) {
         : tai.dl.history.map((h) => (
           <div className="tx-item" key={h.id}>
             <div className="ic"><Med ten="ticket" s={44} /></div>
-            <div className="info"><div className="t" {...ndDau(h.reason ? 'ud.khach' : LOAI_DIEM[h.type] || 'ud.loai.khac')}>{h.reason || nd(LOAI_DIEM[h.type] || 'ud.loai.khac')}</div><div className="d" {...ndDau('ud.khach')}>{dinhDangNgay(h.created_at)}</div></div>
+            <div className="info"><TenDongDiem h={h} /><div className="d" {...ndDau('ud.khach')}>{dinhDangNgay(h.created_at)}</div></div>
             {typeof h.points === 'number' && <div className={`amt ${h.points > 0 ? 'plus' : 'minus'}`} {...ndDau('ud.khach')}>{dau(h.points)}</div>}
           </div>
         )))}

@@ -1,0 +1,23 @@
+/* KH-HD64 — v62 Giờ vàng báo trước + v64 nhãn hệ số điểm. Màu lấy từ demo (K9). */
+
+/* Nhãn Giờ vàng CHƯA tới giờ có giá báo trước (luật chủ quán GV-TRUOC-1): khuôn .pill.gv của demo, MỜ — chưa mua được giá này. */
+.prod-tags .pill.gv.gv-sap{ opacity:.6; }
+
+/* Nhãn "×N điểm" (v64): chữ nâu vàng trên nền kem như các nhãn điểm của demo. */
+.nhan-he-so{ display:inline-flex; flex-direction:row; align-items:center; width:max-content; gap:3px; font-size:9px; font-weight:700; color:#8F6A24; background:#FFF4DC; border:1px solid #F3D88B;
+  padding:1px 6px; border-radius:8px; white-space:nowrap; line-height:1.5; }
+.nhan-he-so .ico{ display:inline-block; width:10px; height:10px; flex:none; margin:0; }
+.prod-tags .nhan-he-so{ font-size:9px; }
+.nhan-he-so.ct{ font-size:12px; padding:3px 9px; border-radius:10px; margin:6px 0 2px; }
+.nhan-he-so.ct .ico{ width:12px; height:12px; }
+
+/* Dòng "Dự kiến nhận N điểm" dưới Tổng cộng (v64) — nhỏ, nhạt hơn Tổng. */
+.summary-row.diem-du-kien{ justify-content:flex-end; font-size:12px; color:#8F6A24; padding-top:2px; }
+.summary-row.diem-du-kien b{ font-weight:700; }
+
+/* Thẻ món Giờ vàng chưa tới giờ ở Ưu đãi (v62): giá Giờ vàng + giá gốc gạch (thẻ đã mờ — uu_dai_gon.css). */
+#rewards .ud-gv-sap .prod-price .old{ font-size:11px; }
+
+/* Ô Giờ vàng Trang chủ (v62): các món khác % → chữ nhỏ "tới" trên số −X% (X = % cao nhất). */
+.hb-t-flash .hb-ic .hb-den{ display:block; font-size:7px; font-weight:700; line-height:1; color:#fff; margin-bottom:-2px; text-align:center; }
+.hb-t-flash .hb-ic:has(.hb-den){ align-content:center; }

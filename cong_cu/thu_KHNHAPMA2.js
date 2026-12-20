@@ -19,11 +19,12 @@ const J = (x) => JSON.stringify(x);
 async function tinh() {
   console.log('Phần 1 — tĩnh + hàm thuần');
   const hd = docTho('thiet_ke/HOP_DONG_API_KH.md');
-  k('A1 thiet_ke/HOP_DONG_API_KH.md = bản chép v61 (viec/KH-NHAP-MA-2/hop_dong_v61.md) từng byte, PHIEN_BAN 61, có Ghi chú v60 + v61', !!hd && hd === docTho('viec/KH-NHAP-MA-2/hop_dong_v61.md')
-    && /^PHIEN_BAN: 61$/m.test(hd) && /### Ghi chú v61/.test(hd) && /### Ghi chú v60/.test(hd));
+  // KH-HD64: hợp đồng đã lên v64 → bản chép v61 còn nguyên; hợp đồng PHIEN_BAN ≥ 64, còn Ghi chú v60 + v61 (không so từng byte bản cũ nữa).
+  k('A1 bản chép v61 (viec/KH-NHAP-MA-2/hop_dong_v61.md) còn nguyên PHIEN_BAN 61; thiet_ke/HOP_DONG_API_KH.md PHIEN_BAN ≥ 64, còn Ghi chú v60 + v61', !!hd && /^PHIEN_BAN: 61$/m.test(docTho('viec/KH-NHAP-MA-2/hop_dong_v61.md'))
+    && +((/^PHIEN_BAN: (\d+)$/m.exec(hd) || [])[1]) >= 64 && /### Ghi chú v61/.test(hd) && /### Ghi chú v60/.test(hd));
   let may = null; try { may = JSON.parse(/<!-- HOP_DONG_MAY_DOC -->\s*```json\n([\s\S]*?)\n```/.exec(hd)[1]); } catch { /* thiếu */ }
   const cua = may ? (may.cua || []).find((c) => c.pt === 'POST' && c.duong === '/nhap-ma-bill') : null;
-  k('A1 khối máy đọc: phien_ban 61; POST /nhap-ma-bill (token) trả đủ trường App đọc; MA_SAI_DANG + DON_DA_TICH_DIEM trong danh sách mã lỗi', !!may && may.phien_ban === 61 && !!cua && cua.token === true
+  k('A1 khối máy đọc: phien_ban ≥ 64 (KH-HD64); POST /nhap-ma-bill (token) trả đủ trường App đọc; MA_SAI_DANG + DON_DA_TICH_DIEM trong danh sách mã lỗi', !!may && may.phien_ban >= 64 && !!cua && cua.token === true
     && ['diem', 'he_so', 'ly_do_diem', 'tien_thua', 'so_du_vi', 'tong_diem', 'da_nhan_truoc'].every((x) => cua.tra.includes(x)) && /"MA_SAI_DANG"/.test(hd) && /"DON_DA_TICH_DIEM"/.test(hd));
 
   const MB0 = await nap('src/maBill.js');

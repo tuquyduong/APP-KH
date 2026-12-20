@@ -20,7 +20,7 @@ export default function OGioVang({ mo }) {
   const n = coMenu ? maGv.size : soMon;
   return (
     <div className="hb-tile hb-t-flash" {...bam(mo)}>
-      <div className="hb-ic" {...ndDau('home.gv.so')}><b className="hb-off">−{tt.phanTram}%</b></div>
+      <div className="hb-ic" {...ndDau('home.gv.so')}>{tt.den && <Chu k="home.gv.den" as="small" className="hb-den" />}<b className="hb-off">−{tt.phanTram}%</b></div>{/* v62: các món khác % → "tới −X%" (X = % cao nhất) */}
       <div className="hb-tx">
         <Chu k="home.gvk" as="div" className="hb-k" />
         <Chu k="home.gv.dang" as="div" className="hb-h" bien={{ so: n }} />

@@ -87,7 +87,7 @@ export const docVouchersXet = (a) => (Array.isArray(a)
   ? a.filter((x) => x && chu(x.ma) && typeof x.dung_duoc === 'boolean').map((x) => ({ ma: chu(x.ma), dungDuoc: x.dung_duoc, lyDo: chu(x.ly_do) }))
   : null);
 
-/** Trả lời báo giá → { dong[] { ma, co, soLuong, thanhTien, topping[] } (`co` v55: mã cỡ POS đã nhận, null = món một cỡ / POS cũ), tamTinh, giam[] { loai, soTien, ma? }, phiGiao, tong, quaDung, maGiamLoi { code, error } | null, voucherLoi[] { ma, code, error }, vouchersXet[] | null }. Không có `tong` là số → null. */
+/** Trả lời báo giá → { diemDuKien (v64, 0 = ẩn), dong[] { ma, co, soLuong, thanhTien, topping[] } (`co` v55: mã cỡ POS đã nhận, null = món một cỡ / POS cũ), tamTinh, giam[] { loai, soTien, ma? }, phiGiao, tong, quaDung, maGiamLoi { code, error } | null, voucherLoi[] { ma, code, error }, vouchersXet[] | null }. Không có `tong` là số → null. */
 export function docBaoGia(r) {
   if (!r || !so(r.tong)) return null;
   const ml = r.ma_giam_loi;
@@ -101,6 +101,7 @@ export function docBaoGia(r) {
     maGiamLoi: ml && chu(ml.error) ? { code: chu(ml.code), error: chu(ml.error) } : null,
     voucherLoi: (Array.isArray(r.voucher_loi) ? r.voucher_loi : []).filter((x) => x && chu(x.ma) && chu(x.error)).map((x) => ({ ma: chu(x.ma), code: chu(x.code), error: chu(x.error) })),
     vouchersXet: docVouchersXet(r.vouchers_xet),
+    diemDuKien: Number.isInteger(r.diem_du_kien) && r.diem_du_kien > 0 ? r.diem_du_kien : 0, // v64: điểm DỰ KIẾN (POS tính) — thiếu / sai dạng / ≤ 0 → 0 (ẩn dòng); App không tự cộng / nhân
   };
 }
 

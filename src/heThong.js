@@ -5,7 +5,10 @@ import { layHang, layGioVang, layGioHoatDong as hoiGioHoatDong } from './api.js'
 import { taoKho, dungKho } from './kho.js';
 import { datBayGio, bayGio } from './bayGio.js';
 import { datGioHoatDong } from './gioHoatDong.js';
-import { trangThaiGioVang, maGioVang } from './gioVang.js';
+import { trangThaiGioVang, maGioVang, mucMon } from './gioVang.js';
+
+/** Số món Giờ vàng POS báo (khi chưa có menu để đối chiếu): v62 = số món có mức (`gia_mon`); POS cũ = `mon[]`. */
+const soMonGv = (gv) => { const m = mucMon(gv); return m ? m.size : gv && Array.isArray(gv.mon) ? gv.mon.length : 0; };
 import { hangMo } from './giaHang.js';
 
 export const khoHang = taoKho(null);
@@ -77,5 +80,5 @@ export function dungNguCanhGia(ds, hangToi) {
     return () => clearInterval(id);
   }, [gv, pha]);
   // `soMon` = số món POS báo (dùng khi chưa có menu để đối chiếu); `coMenu` = đã có menu → đếm theo món ghép được (E4).
-  return useMemo(() => ({ tt, maGv: tt ? maGioVang(gv, ds) : new Set(), dsHang, hangToi, coMenu: ds.length > 0, soMon: gv && Array.isArray(gv.mon) ? gv.mon.length : 0 }), [pha, gv, ds, dsHang, hangToi]);
+  return useMemo(() => ({ tt, maGv: tt ? maGioVang(gv, ds) : new Set(), dsHang, hangToi, coMenu: ds.length > 0, soMon: soMonGv(gv) }), [pha, gv, ds, dsHang, hangToi]);
 }

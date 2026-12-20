@@ -5,8 +5,8 @@
 const T = 'truoc_kt', S = 'sau_kt';
 export const CAN_TU_POS = [
   { ma: 'hang', ten: 'Hạng thành viên và % giảm', cua: 'GET /hang', token: false, truong: ['data[].id', 'data[].ten', 'data[].phan_tram', 'data[].gia_the'], khi: T, co: true },
-  // KH-KHOP-2: dòng cũ `gio_vang_gia` (gia_mon[]) đã bỏ — hợp đồng không có trường đó, App tự tính giá Giờ vàng từ phan_tram + mon (src/gioVang.js).
-  { ma: 'gio_vang', ten: 'Giờ vàng', cua: 'GET /gio-vang', token: false, truong: ['dang_chay', 'bat_dau', 'ket_thuc', 'phan_tram', 'mon'], khi: T, co: true },
+  // KH-KHOP-2 bỏ dòng `gio_vang_gia` cũ; v62 (KH-HD64, GIOVANG-1) hợp đồng có `gia_mon[]` thật (mức riêng từng món) — kiểm cùng dòng gio_vang. App KHÔNG tự tính giá Giờ vàng.
+  { ma: 'gio_vang', ten: 'Giờ vàng (khung giờ, % cao nhất, mức riêng từng món)', cua: 'GET /gio-vang', token: false, truong: ['dang_chay', 'bat_dau', 'ket_thuc', 'phan_tram', 'mon', 'gia_mon'], khi: T, co: true },
   { ma: 'gio_hoat_dong', ten: 'Giờ mở cửa, nhận đơn', cua: 'GET /gio-hoat-dong', token: false, truong: ['bay_gio', 'dang_mo', 'nhan_don', 'hom_nay', 'bao_nghi', 'lich_tuan[].thu', 'lich_tuan[].mo', 'lich_tuan[].dong'], khi: T, co: true },
   { ma: 'toi', ten: 'Hồ sơ khách, số dư ví', cua: 'GET /toi', token: true, truong: ['khach.sdt', 'khach.ten', 'khach.qr', 'khach.so_du_vi'], khi: T, co: true },
   { ma: 'toi_v9', ten: 'Ngày sinh', cua: 'GET /toi', token: true, truong: ['khach.ngay_sinh'], khi: T, co: true, moi: true, viec_pos: 'CT-1a' },
@@ -75,6 +75,12 @@ export const CAN_TU_POS = [
   { ma: 'don_hoan_ngoai_v60', ten: 'Đơn: khoản quán hoàn tiền mặt / chuyển khoản (hoan_ngoai)', cua: 'GET /don', token: true, truong: ['data[].hoan_ngoai'], khi: T, co: true, viec_pos: 'HOAN-TIEN-2' },
   { ma: 'quan_ma_bill_v61', ten: 'Quán: dạng mã hoá đơn (8 số, nhóm 4-4)', cua: 'GET /quan', token: false, truong: ['ma_bill.do_dai', 'ma_bill.nhom'], khi: T, co: true, viec_pos: 'LAM-TRON-1b' },
   { ma: 'vi_tien_thua_v61', ten: 'Lịch sử ví: dòng tiền thừa hoá đơn (loai "tien_thua")', cua: 'GET /vi', token: true, truong: ['data[].loai'], khi: T, co: true, viec_pos: 'LAM-TRON-1b' },
+  // KH-HD64 (v62 GIOVANG-1, v63 TANG-TAY-1, v64 DIEM-HESO-2)
+  { ma: 'menu_gv_sap_v62', ten: 'Món: giá Giờ vàng báo trước khi chưa tới giờ', cua: 'GET /menu', token: 'tuy_chon', truong: ['data[].uu_dai_gv_sap'], khi: T, co: true, viec_pos: 'GIOVANG-1' },
+  { ma: 'diem_quan_tang_v63', ten: 'Lịch sử điểm: dòng quán tặng (type "quan_tang")', cua: 'GET /diem', token: true, truong: ['history[].type'], khi: T, co: true, viec_pos: 'TANG-TAY-1' },
+  { ma: 'voucher_quan_tang_v63', ten: 'Voucher: nguồn quán tặng (nguon "quan_tang")', cua: 'GET /voucher', token: true, truong: ['data'], khi: T, co: true, viec_pos: 'TANG-TAY-1' }, // `nguon` có trong Ghi chú v63 nhưng chưa ghi ở khối máy đọc của /voucher — kiểm cửa
+  { ma: 'menu_he_so_v64', ten: 'Món: hệ số điểm ×1 – ×5 (nhãn "×N điểm")', cua: 'GET /menu', token: 'tuy_chon', truong: ['data[].he_so_diem'], khi: T, co: true, viec_pos: 'DIEM-HESO-2' },
+  { ma: 'bao_gia_diem_v64', ten: 'Báo giá: điểm dự kiến (dòng "Dự kiến nhận N điểm")', cua: 'POST /gio/bao-gia', token: true, truong: [], khi: T, co: true, viec_pos: 'DIEM-HESO-2' }, // trường diem_du_kien (v64) — cửa POST trang không gọi
   { ma: 'giao_bao_gia', ten: 'Báo giá giỏ giao tận nơi (khối giao)', cua: 'POST /gio/bao-gia', token: true, truong: [], khi: T, co: true, viec_pos: 'KH-MUA-2' },
   { ma: 'giao_dat_don', ten: 'Đặt đơn giao tận nơi (khối giao)', cua: 'POST /don', token: true, truong: [], khi: T, co: true, viec_pos: 'KH-MUA-2' },
   { ma: 'don_giao_v23', ten: 'Theo dõi giao: trạng thái Ahamove, tài xế', cua: 'GET /don/:ma', token: true, truong: ['don.giao'], khi: T, co: true, viec_pos: 'KH-MUA-2' },

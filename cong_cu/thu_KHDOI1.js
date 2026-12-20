@@ -70,7 +70,9 @@ const docMau = (txt) => {
     const KHUON = /^(dq-|wallet-box|vt-o|cm-dau|ic$|info$|t$|m$|d$|pts$|amt$|lbl$|mo$|tat$|vien$|so$|mui$|ten$|tru$|nhac$|cu$|cho$|med$|ico$|khung-qr|qr-chu$|ok$)/;
     k('B lớp MỚI trong doi_qua.css đều tiền tố dq- (lớp khác chỉ làm ngữ cảnh)', lop.some((x) => x.startsWith('dq-')) && lop.every((x) => KHUON.test(x)), lop.filter((x) => !KHUON.test(x)).join(', '));
     const ud = doc('src/pages/UuDai.jsx');
-    k("B7 Lịch sử điểm không đổi: dòng hiện nguyên reason POS (redeem / hoan_qua)", /\{h\.reason \|\| nd\(LOAI_DIEM\[h\.type\] \|\| 'ud\.loai\.khac'\)\}/.test(ud));
+    // KH-HD64 (v63 TANG-TAY-1): dòng quán tặng (type quan_tang) hiện chữ /admin "Quán tặng" — các loại khác (redeem / hoan_qua…) vẫn hiện nguyên reason POS.
+    k("B7 Lịch sử điểm: dòng hiện nguyên reason POS (redeem / hoan_qua); CHỈ quan_tang (v63) → chữ /admin ud.loai.quan_tang", /const LOAI_DIEM_CHU_APP = new Set\(\['quan_tang'\]\);/.test(ud)
+      && /const chuApp = LOAI_DIEM_CHU_APP\.has\(h\.type\) \|\| !h\.reason;/.test(ud) && /\{chuApp \? nd\(khoa\) : h\.reason\}/.test(ud) && /quan_tang: 'ud\.loai\.quan_tang'/.test(ud));
     k("B1 Ưu đãi đọc công tắc ndHien('hien.dq')", /ndHien\('hien\.dq'\)/.test(ud));
     const app = doc('src/App.jsx');
     k("B1 App: công tắc tắt mà mở thẳng màn đổi quà → về /uudai", /ndHien\('hien\.dq'\)/.test(app));

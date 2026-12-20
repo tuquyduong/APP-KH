@@ -59,6 +59,7 @@ export const TRANG_CHU = [
   // Ô Giờ vàng + ô Trắc nghiệm
   chu('home.gvk', 'Ô Giờ vàng: nhãn', 'Giờ vàng'),
   chu('home.gv.dang', 'Ô Giờ vàng: đang chạy', '{so} món đang giảm', { bien: ['so'] }),
+  chu('home.gv.den', 'Ô Giờ vàng: chữ nhỏ trên số −X% khi các món giảm KHÁC % nhau (X = % cao nhất)', 'tới'),
   khoa('home.gv.so', 'Phần trăm giảm, số món, giờ của Giờ vàng', 'pos', 'POS › Giờ vàng'),
   { khoa: 'home.q.anh', man: M, ten: 'Ô Trắc nghiệm: hình', loai: 'anh', macDinh: '/anh/the-chat-scale.svg', tiLe: '1:1' },
   chu('home.qk', 'Ô Trắc nghiệm: nhãn', 'Trắc nghiệm'),

@@ -1,6 +1,7 @@
 import { dinhDangGia, dinhDangSoTien } from '../dinhDang.js';
 import { chuNhanMon } from '../gioVang.js';
-import { nd, ndPhan, ndDau } from '../noiDung/nd.js';
+import { heSoDiem } from '../giaHang.js';
+import { nd, ndPhan, ndDau, ndHien } from '../noiDung/nd.js';
 import { IcoVe } from './BieuTuong.jsx';
 import GvDem from './GvDem.jsx';
 
@@ -38,21 +39,36 @@ export function GiaUuDai({ uu, goc, lon = false }) {
   );
 }
 
-/** Nhãn trên ô món Giờ vàng: đang giảm → "Giờ vàng −50%" (nền đỏ); ngoài giờ → "… từ 20:00". */
-export function NhanGioVang({ tt }) {
+/**
+ * Nhãn trên ô món Giờ vàng: đang giảm → "Giờ vàng −50%" (nền đỏ); ngoài giờ → "… từ 20:00". `pt` = % của CHÍNH món (ptMon — v62 mức riêng).
+ * v62 `sap` (gvSap của món — POS báo trước giá Giờ vàng, CHƯA chạy): nhãn MỜ "Mở lúc 19:00 · 15.000đ" (luật GV-TRUOC-1); khách vẫn mua giá thường tới giờ.
+ */
+export function NhanGioVang({ tt, pt = tt.phanTram, sap = null }) {
   const dang = tt.pha === 'dang';
+  if (sap && tt.pha === 'truoc') return <span className="pill gv gv-sap" {...ndDau('gv.nhan.truocGia')}><IcoVe ten="clock" s={11} /> {nd('gv.nhan.truocGia', { batDau: sap.batDau, gia: dinhDangGia(sap.gia) })}</span>;
   const khoa = `gv.nhan.${['dang', 'sau', 'cho'].includes(tt.pha) ? tt.pha : 'truoc'}`; // khớp chuNhanMon (gioVang.js)
-  return <span className={`pill gv${dang ? ' on' : ''}`} {...ndDau(khoa)}><IcoVe ten={dang ? 'bolt' : 'clock'} s={11} /> {chuNhanMon(tt)}</span>;
+  return <span className={`pill gv${dang ? ' on' : ''}`} {...ndDau(khoa)}><IcoVe ten={dang ? 'bolt' : 'clock'} s={11} /> {chuNhanMon(tt, pt)}</span>;
 }
 
-/** Ghi chú Giờ vàng ở Trang món. */
-export function GhiChuGioVang({ tt }) {
+/** Ghi chú Giờ vàng ở Trang món. `pt` = % của món (v62); `sap` = giá báo trước của cỡ đang chọn (v62) → "…: còn 15.000đ (−50%). Đặt trước 19:00 vẫn tính giá thường." */
+export function GhiChuGioVang({ tt, pt = tt.phanTram, sap = null }) {
   if (tt.pha === 'dang') {
     return (
-      <div className="gv-note on"><IcoVe ten="bolt" s={14} /> <span><b {...ndDau('gv.ghi.dangB')}>{ndPhan('gv.ghi.dangB', { phanTram: tt.phanTram })}</b> · <GvDem kieu="short" />{`. ${nd('gv.ghi.dangDuoi')}`}</span></div>
+      <div className="gv-note on"><IcoVe ten="bolt" s={14} /> <span><b {...ndDau('gv.ghi.dangB')}>{ndPhan('gv.ghi.dangB', { phanTram: pt })}</b> · <GvDem kieu="short" />{`. ${nd('gv.ghi.dangDuoi')}`}</span></div>
     );
   }
+  const cuoi = sap && tt.pha === 'truoc'
+    ? <span {...ndDau('gv.ghi.sapC')}>{ndPhan('gv.ghi.sapC', { gia: dinhDangGia(sap.gia), phanTram: sap.pt, batDau: sap.batDau })}</span>
+    : ndPhan('gv.ghi.truocC', { phanTram: pt });
   return (
-    <div className="gv-note"><IcoVe ten="clock" s={14} /> <span>{ndPhan('gv.ghi.truocA')}<b {...ndDau('gv.ghi.truocB')}>{ndPhan('gv.ghi.truocB', { batDau: tt.batDau, ketThuc: tt.ketThuc })}</b>{ndPhan('gv.ghi.truocC', { phanTram: tt.phanTram })}</span></div>
+    <div className="gv-note"><IcoVe ten="clock" s={14} /> <span>{ndPhan('gv.ghi.truocA')}<b {...ndDau('gv.ghi.truocB')}>{ndPhan('gv.ghi.truocB', { batDau: tt.batDau, ketThuc: tt.ketThuc })}</b>{cuoi}</span></div>
   );
+}
+
+/** v64: nhãn "×N điểm" của món có hệ số điểm > 1 (POS `he_so_diem`); 1 / thiếu / quán tắt ở /admin (`hien.mon.heSo`) → không vẽ. `lop` = lớp thêm theo chỗ đặt. */
+export const coNhanHeSo = (mon) => !!heSoDiem(mon) && ndHien('hien.mon.heSo');
+export function NhanHeSo({ mon, lop = '' }) {
+  if (!coNhanHeSo(mon)) return null;
+  const n = heSoDiem(mon);
+  return <span className={`nhan-he-so${lop ? ` ${lop}` : ''}`} {...ndDau('mon.heSo')}><IcoVe ten="sparkle" s={10} /> {nd('mon.heSo', { so: n })}</span>;
 }

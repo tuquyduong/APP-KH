@@ -173,6 +173,12 @@ export default function App() {
   const klLuu = dangNhap ? tn.klLuu : null;
   const ds = menu.dl ? menu.dl.data : RONG;
   const nguCanhGia = dungNguCanhGia(ds, hangToi);
+  const phaGv = nguCanhGia.tt ? nguCanhGia.tt.pha : '';
+  const phaGvTruoc = useRef(phaGv);
+  useEffect(() => { // v62 (KH-HD64): Giờ vàng vừa CHẠY → lấy lại /menu ngầm ngay (giá báo trước `uu_dai_gv_sap` nhường chỗ giá thật `uu_dai`), không chờ nhịp 60 giây
+    const truoc = phaGvTruoc.current; phaGvTruoc.current = phaGv;
+    if (phaGv === 'dang' && truoc && truoc !== 'dang') ngam(() => menu.taiLai(true));
+  }, [phaGv]);
   const gioVangPos = dungKho(khoGioVang);
   // /chuong-trinh cho dải và banner Trang chủ: tối đa MỘT lần mỗi lần mở App, hỏi khi tới Trang chủ hoặc trang có dải đầu tiên (Ưu đãi tự hỏi lấy rồi; dải ở đó thừa nên không hỏi trùng); lỗi mạng → bỏ nguồn này, không báo
   const [chuongTrinh, datChuongTrinh] = useState(docCtMay);

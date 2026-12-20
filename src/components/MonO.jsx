@@ -9,8 +9,9 @@ import { giaHinhDung, hangTopCua } from '../gio.js';
 import LopPhuVideo from './VideoYT.jsx';
 import { Ico, En } from './BieuTuong.jsx';
 import { dungGia } from '../heThong.js';
-import { bacThang, uuDaiChoKhach } from '../giaHang.js';
-import { BacGia, NhanGioVang, GiaUuDai } from './GiaMon.jsx';
+import { bacThang, uuDaiChoKhach, gvSap, coKhoaGvSap } from '../giaHang.js';
+import { ptMon } from '../gioVang.js';
+import { BacGia, NhanGioVang, GiaUuDai, NhanHeSo, coNhanHeSo } from './GiaMon.jsx';
 
 const ANH_HONG = new Set(); // URL ảnh đã lỗi trong lượt chạy này → không thử lại (không nhấp nháy)
 const GOC_POS = (import.meta.env || {}).VITE_POS_API;
@@ -43,12 +44,15 @@ export function AnhMon({ mon, s, phu = false, lop = '' }) {
   return <AnhPos duong={duongAnhMon(mon, GOC_POS)} thay={<En ten={bieuTuongMon(mon).ic} s={s} lop={lop} />} lop={phu ? 'anh-pos' : `pimg ${lop}`} s={phu ? undefined : s} alt={mon.ten} />;
 }
 
-/** Nhãn của món (demo prod-tags): nhãn Giờ vàng (nếu món đang trong Giờ vàng) rồi nhãn nhu cầu theo `nhu_cau[]` của POS. */
+/** Nhãn của món (demo prod-tags): nhãn Giờ vàng (nếu món đang trong Giờ vàng — % riêng của món v62, giá báo trước mờ khi chưa tới giờ), nhãn "×N điểm" (v64), rồi nhãn nhu cầu theo `nhu_cau[]` của POS. */
 export function NhanNhuCau({ mon, gv, boNhuCau = false }) {
   const ds = boNhuCau ? [] : nhuCauMon(mon, dungNhuCauDs(mon)); // nhu cầu do quán đặt ở POS (nhu_cau_ds): tên mới, bỏ mã không có trong danh sách
-  if (!ds.length && !gv) return null;
-  return <div className="prod-tags">{gv && <NhanGioVang tt={gv} />}{ds.map((n) => <span className="pill" key={n.ma}><Ico ten={n.bieuTuong} s={11} /> {n.ten}</span>)}</div>;
+  if (!ds.length && !gv && !coNhanHeSo(mon)) return null;
+  return <div className="prod-tags">{gv && <NhanGioVang tt={gv} pt={ptMon(gv, mon.ma)} sap={gvSap(mon)} />}<NhanHeSo mon={mon} />{ds.map((n) => <span className="pill" key={n.ma}><Ico ten={n.bieuTuong} s={11} /> {n.ten}</span>)}</div>;
 }
+
+/** Món có trong Giờ vàng hôm nay theo POS? (`maGv` — v62 theo `gia_mon`) — trừ khi POS v62 báo trước giá `null` cho món lúc chưa tới giờ (luật chọn của POS: đợt đã rẻ hơn → món không dính Giờ vàng). */
+export const gvCuaMon = (tt, maGv, mon) => (tt && maGv.has(mon.ma) && !(tt.pha === 'truoc' && coKhoaGvSap(mon) && !gvSap(mon)) ? tt : null);
 
 /** Kiểu Highlands (KH-MENU-HL): nhu cầu ĐẦU của món làm nhãn ở góc ảnh (🌙 Ngủ ngon…) — chủ quán 09.12. Món không gắn nhu cầu → không nhãn. */
 function NhanGocAnh({ mon }) {
@@ -71,7 +75,7 @@ export default function MonO({ mon, chon, moTa = false, nhanAnh = false }) {
   const mt = moTa && ndHien('hien.menu.moTa') ? chuMon(mon, 'mo_ta') : '';
   const het = mon.con_hang === false;
   const gia = dinhDangGia(mon.gia);
-  const gv = tt && maGv.has(mon.ma) ? tt : null;
+  const gv = gvCuaMon(tt, maGv, mon);
   const dangGv = !!gv && gv.pha === 'dang';
   const uu = uuDaiChoKhach(mon, hangToi); // v54: đợt / Giờ vàng đang chạy → giá gốc gạch + giá của KHÁCH (uu_dai.hang[] đã gồm luật chọn với Giờ vàng) + nhãn −% (demo prodCard p.flash)
   const bac = dangGv || uu ? null : bacThang(dsHang, mon, hangToi); // POS cũ (không uu_dai) đang Giờ vàng: không bậc giá hạng (luật D5 cũ)
@@ -79,7 +83,7 @@ export default function MonO({ mon, chon, moTa = false, nhanAnh = false }) {
     <div className={`prod-card${het ? ' het' : ''}`} role="button" tabIndex={0} onClick={() => chon(mon)} onKeyDown={(e) => { if (e.key === 'Enter') chon(mon); }}>
       <div className="prod-img" style={{ background: bieuTuongMon(mon).bg }}>
         <AnhMon mon={mon} s={64} phu />
-        {uu ? <span className="prod-tag" {...ndDau('mon.dot.nhan')}>{nd('mon.dot.nhan', { pt: uu.pt })}</span> : dangGv && <span className="prod-tag">-{gv.phanTram}%</span>}
+        {uu ? <span className="prod-tag" {...ndDau('mon.dot.nhan')}>{nd('mon.dot.nhan', { pt: uu.pt })}</span> : dangGv && <span className="prod-tag">-{ptMon(gv, mon.ma)}%</span>}
         {nhanAnh && !het && <NhanGocAnh mon={mon} />}
         {het && <div className="stock-out" {...ndDau('mon.hetHang')}>{nd('mon.hetHang')}</div>}
         {nhanAnh && !het && <button type="button" className="hl-cong" aria-label={nd('menu.hl.them', { ten: mon.ten })} {...ndDau('menu.hl.them')} onClick={(e) => { e.stopPropagation(); chon(mon); }} onKeyDown={(e) => e.stopPropagation()}>+</button>}

@@ -89,6 +89,7 @@ export const TAI_KHOAN = [
   cU('ud.gv.k', 'Ưu đãi: banner Giờ vàng, nhãn (đồng hồ đếm ngược đứng sau)', 'Giờ vàng ·'),
   cU('ud.gv.khung', 'Ưu đãi: banner Giờ vàng, khung giờ', '{batDau} – {ketThuc}', { bien: ['batDau', 'ketThuc'] }),
   cU('ud.gv.giam', 'Ưu đãi: banner Giờ vàng, mức giảm', 'giảm {phanTram}%', { bien: ['phanTram'] }),
+  cU('ud.gv.giamDen', 'Ưu đãi: banner Giờ vàng, mức giảm khi các món giảm KHÁC % nhau ({phanTram} = % cao nhất)', 'giảm đến {phanTram}%', { bien: ['phanTram'] }),
   cU('ud.gv.nut', 'Ưu đãi: banner Giờ vàng, nút', 'Xem món Giờ vàng →'),
   kU('ud.gv.so', 'Giờ vàng: khung giờ, % giảm, đồng hồ đếm ngược', 'pos', 'POS › Giờ vàng'),
   // KH-UUDAI-GON (chủ quán 12.12 kiểu Highlands; góp ý 11:21 / 11:41 / 12:16): đầu Ưu đãi một dòng thẻ hội viên + 3 thanh; lưới "Ưu đãi mới" (tab món đang giảm · Giờ vàng)
@@ -188,6 +189,7 @@ export const TAI_KHOAN = [
   cU('ud.vc.nguon.doi_diem', 'Ưu đãi: chip nguồn voucher — đổi điểm', 'Đổi điểm'),
   cU('ud.vc.nguon.khach_moi', 'Ưu đãi: chip nguồn voucher — khách mới', 'Khách mới'),
   cU('ud.vc.nguon.gioi_thieu', 'Ưu đãi: chip nguồn voucher — giới thiệu bạn bè', 'Giới thiệu bạn'),
+  cU('ud.vc.nguon.quan_tang', 'Ưu đãi: chip nguồn voucher — quán tặng tay ở quầy (v63)', 'Quán tặng'),
   kU('ud.vc.moTa', 'Câu voucher (giảm gì, hạn dùng) — POS dựng', 'pos', 'POS › Voucher — câu do máy chủ dựng'),
   // Mã săn sale (KH-SAN-SALE, hợp đồng v53): mã giảm giá chung quán bật "Hiện trên App" — mở cho khách vãng lai; "Dùng mã" điền vào ô mã giảm của giỏ
   { khoa: 'hien.uudai.sanSale', man: 'Ưu đãi', ten: 'Hiện khối: Mã săn sale', loai: 'battat', macDinh: true },
@@ -201,6 +203,7 @@ export const TAI_KHOAN = [
   cU('ud.lichSu.chua', 'Ưu đãi: chưa có lịch sử điểm', 'Chưa có điểm nào.'),
   cU('ud.loai.earn', 'Ưu đãi: lịch sử điểm, loại Tích điểm (khi POS không ghi lý do)', 'Tích điểm'),
   cU('ud.loai.redeem', 'Ưu đãi: lịch sử điểm, loại Đổi điểm (khi POS không ghi lý do)', 'Đổi điểm'),
+  cU('ud.loai.quan_tang', 'Ưu đãi: lịch sử điểm, dòng quán tặng điểm tay ở quầy (v63 — lý do nội bộ của quán không gửi ra App)', 'Quán tặng'),
   cU('ud.loai.khac', 'Ưu đãi: lịch sử điểm, loại khác', 'Giao dịch điểm'),
   kU('ud.khach', 'Điểm, số dư ví, mã voucher, lịch sử điểm của khách', 'pos', 'POS › Khách hàng / Voucher'),
 

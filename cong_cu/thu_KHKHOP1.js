@@ -33,8 +33,10 @@ const chuan = (d) => String(d).split('?')[0].replace(/:[A-Za-z_]+/g, ':x');
     ds.length > 0 && ds.every((m) => KHOA.every((x) => x in m) && ['truoc_kt', 'sau_kt'].includes(m.khi) && [true, false, 'tuy_chon'].includes(m.token) && Array.isArray(m.truong)));
   k('A1 có cả hai nhóm trước / sau khai trương', ds.some((m) => m.khi === 'truoc_kt') && ds.some((m) => m.khi === 'sau_kt'));
   k('A1 có đủ các việc POS còn chờ: KH-MUA-2, TOPPING-1 (KH-SP-1 / KH-MUA-1 đã gộp ở hợp đồng v4 / v5 → không còn chờ; KH-KHOP-2: GIOVANG-1 gia_mon[] không có trong hợp đồng → bỏ)', ['KH-MUA-2', 'TOPPING-1'].every((v) => ds.some((m) => m.viec_pos === v)) && !ds.some((m) => (m.co === false || m.moi) && ['KH-SP-1', 'KH-MUA-1', 'GIOVANG-1'].includes(m.viec_pos)));
-  k('A1 có trường của KH-SP-1 (nhu_cau, the_chat, mo_ta, cong_dung, thanh_phan, anh); KH-KHOP-2: KHÔNG dòng nào đòi gia_mon (hợp đồng /gio-vang không có)',
-    ['nhu_cau', 'the_chat', 'mo_ta', 'cong_dung', 'thanh_phan', 'anh'].every((t) => ds.some((m) => m.truong.some((x) => x.includes(t)))) && !ds.some((m) => m.truong.some((x) => x.includes('gia_mon'))));
+  // KH-HD64: hợp đồng v62 (GIOVANG-1) có `gia_mon[]` thật → CHỈ dòng gio_vang kiểm trường này (KH-KHOP-2 bỏ dòng gio_vang_gia cũ khi hợp đồng chưa có).
+  k('A1 có trường của KH-SP-1 (nhu_cau, the_chat, mo_ta, cong_dung, thanh_phan, anh); gia_mon (v62) chỉ ở dòng gio_vang',
+    ['nhu_cau', 'the_chat', 'mo_ta', 'cong_dung', 'thanh_phan', 'anh'].every((t) => ds.some((m) => m.truong.some((x) => x.includes(t))))
+    && JSON.stringify(ds.filter((m) => m.truong.some((x) => x.includes('gia_mon'))).map((m) => m.ma)) === '["gio_vang"]');
 
   // A2 — đối chiếu hợp đồng hai chiều
   let hd = null;

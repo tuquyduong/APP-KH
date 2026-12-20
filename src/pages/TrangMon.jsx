@@ -13,12 +13,13 @@ import Chu from '../components/Chu.jsx';
 import OLuuY from '../components/OLuuY.jsx';
 import { qt } from '../noiDung/quanTri.js';
 import Man, { NutQR } from '../components/Man.jsx';
-import { AnhMon, DongTonCu, dungAnhMon } from '../components/MonO.jsx';
+import { AnhMon, DongTonCu, dungAnhMon, gvCuaMon } from '../components/MonO.jsx';
 import XemAnhMon, { DongMinhHoa } from '../components/XemAnhMon.jsx';
 import { Ico, En } from '../components/BieuTuong.jsx';
-import { BacGiaChiTiet, GhiChuGioVang, GiaUuDai } from '../components/GiaMon.jsx';
+import { BacGiaChiTiet, GhiChuGioVang, GiaUuDai, NhanHeSo } from '../components/GiaMon.jsx';
+import { ptMon } from '../gioVang.js';
 import { dungGia } from '../heThong.js';
-import { bacThang, coCua, giaMotLy, giaToppingChoKhach, uuDaiChoKhach } from '../giaHang.js';
+import { bacThang, coCua, giaMotLy, giaToppingChoKhach, uuDaiChoKhach, gvSap } from '../giaHang.js';
 import { GHI_CHU_TOI_DA, giaHinhDung, hangTopCua, ghiChuNhanhCo, doiGhiChuNhanh } from '../gio.js';
 
 // Trang món theo demo (detail): ảnh, nhóm, tên, giá, nhãn nhu cầu + thể chất hợp, mô tả, thành phần, công dụng — đọc từ POS (monPos.js, thiếu → ẩn);
@@ -47,12 +48,13 @@ export default function TrangMon({ mon, lui, moQR, them }) {
   const dsChon = tops.filter((t) => chon[t.ma]).map((t) => ({ ma: t.ma, so_phan: chon[t.ma] }));
   const doiPhan = (ma, n) => datChon((c) => ({ ...c, [ma]: Math.max(0, Math.min(toiDa, n)) }));
   const giaTop = (t) => giaToppingChoKhach(t, hangTop(t.ma)); // v54: topping trong đợt → giá sau đợt
-  const gv = tt && maGv.has(mon.ma) ? tt : null;
+  const gv = gvCuaMon(tt, maGv, mon);
+  const ptGv = gv ? ptMon(gv, mon.ma) : 0; // v62: % Giờ vàng RIÊNG của món (gia_mon); POS cũ → % chung
   const dangGv = !!gv && gv.pha === 'dang';
   const uuKhach = uuDaiChoKhach(mon, hangToi); // v54: ưu đãi của KHÁCH (uu_dai.hang[] đã gồm luật chọn với Giờ vàng) — cỡ Thường
   const uu = cCo ? uuDaiChoKhach(cCo, hangToi) : uuKhach; // v56: cỡ khác Thường có `co[].uu_dai` (POS v55: không có → null)
   const khuyenMai = !!uuKhach || dangGv || !!mon.dot;
-  const laGiaGv = !!uu && dangGv && uu.pt === gv.phanTram; // % khách = % Giờ vàng (/gio-vang) → nhãn ảnh kèm chữ "Giờ vàng"
+  const laGiaGv = !!uu && dangGv && uu.pt === ptGv; // % khách = % Giờ vàng của món (/gio-vang — v62 gia_mon) → nhãn ảnh kèm chữ "Giờ vàng"
   const giaCo = cCo ? giaMotLy(mon, hangToi, cCo.ma, dangGv) : null; // null = App không có số đúng cho (cỡ, khách) → không hiện số
   // bậc giá các hạng: không khi có ưu đãi (cỡ Thường), POS cũ đang Giờ vàng (D5 cũ), hay cỡ khác trong khuyến mãi (bảng cỡ không có giá đúng cho mọi hạng)
   const bac = uu || (dangGv && !cCo) || (cCo && khuyenMai) ? null : bacThang(dsHang, cCo || mon, hangToi);
@@ -88,7 +90,7 @@ export default function TrangMon({ mon, lui, moQR, them }) {
         {maVideo && <button type="button" className="v-play" {...ndDau('video.xemGT')} onClick={(e) => { e.stopPropagation(); datXemVideo(true); }}>{nd('video.xemGT')}</button>}
         {uu && !laGiaGv ? <span className="tag" {...ndDau('mon.dot.nhan')}>{nd('mon.dot.nhan', { pt: uu.pt })}</span>
           : uu ? <span className="tag" {...ndDau('mon.gvNhan')}>{ndPhan('mon.gvNhan', { phanTram: uu.pt })}</span> /* giá khách = giá Giờ vàng: như demo "-x% Giờ vàng" */
-            : dangGv && !cCo && <span className="tag" {...ndDau('mon.gvNhan')}>{ndPhan('mon.gvNhan', { phanTram: gv.phanTram })}</span>}
+            : dangGv && !cCo && <span className="tag" {...ndDau('mon.gvNhan')}>{ndPhan('mon.gvNhan', { phanTram: ptGv })}</span>}
         {het && <div className="stock-out" {...ndDau('mon.hetHang')}>{nd('mon.hetHang')}</div>}
       </div>
       <div className="detail-cat" {...ndDau('menu.nhom')}><En ten={nhom.ic} s={14} /> {tenNhom(mon)}</div>
@@ -97,7 +99,8 @@ export default function TrangMon({ mon, lui, moQR, them }) {
       {uu ? <GiaUuDai uu={uu} goc={(cCo || mon).gia} lon /> : bac ? <BacGiaChiTiet bac={bac} />
         : cCo ? giaCo !== null && <div className="detail-price-row" {...ndDau('mon.co')}><span className="now">{dinhDangGia(giaCo)}</span></div>
           : gia && <div className="detail-price-row"><span className="now">{gia}</span></div>}
-      {gv && <GhiChuGioVang tt={gv} />}
+      <NhanHeSo mon={mon} lop="ct" />
+      {gv && <GhiChuGioVang tt={gv} pt={ptGv} sap={gvSap(cCo || mon)} />}
       <DongTonCu mon={mon} />
       {coNhan && (
         <div className="benefit-row" {...ndDau('mon.thongTin')}>
@@ -120,7 +123,7 @@ export default function TrangMon({ mon, lui, moQR, them }) {
               <Chu k="mon.co.t" as="div" className="opt-title" />
               <div className="size-row" role="radiogroup" aria-label={nd('mon.co.t')}>
                 {dsCo.map((c, i) => <OCo key={c.ma} c={c} uu={i === 0 ? uuKhach : uuDaiChoKhach(c, hangToi)} gia={giaMotLy(mon, hangToi, i === 0 ? '' : c.ma, dangGv)} hangToi={dangGv && !uuKhach ? null : hangToi}
-                  pt={uuKhach ? uuKhach.pt : dangGv ? gv.phanTram : null} on={i === 0 ? !cCo : cCo === c} chon={() => datMaCo(i === 0 ? '' : c.ma)} />)}
+                  pt={uuKhach ? uuKhach.pt : dangGv ? ptGv : null} on={i === 0 ? !cCo : cCo === c} chon={() => datMaCo(i === 0 ? '' : c.ma)} />)}
               </div>
             </>
           )}

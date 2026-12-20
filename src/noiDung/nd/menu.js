@@ -138,6 +138,8 @@ export const MENU = [
   cG('gio.tong', 'Bảng tiền: dòng tổng cộng', 'Tổng cộng'),
   cG('gio.chuaTong', 'Bảng tiền: khi chưa có báo giá', 'Tổng tiền sẽ hiện khi quán xác nhận'),
   cG('gio.dangTinh', 'Bảng tiền: đang chờ quán tính tiền lần đầu (kèm vòng xoay nhỏ)', 'Đang tính tiền…'),
+  cG('gio.diemDuKien', 'Bảng tiền (giỏ, Thanh toán): dòng điểm dự kiến dưới Tổng cộng — {so} = số điểm POS báo (0 thì ẩn)', 'Dự kiến nhận {so} điểm', { bien: ['so'] }),
+  { khoa: 'hien.gio.diemDuKien', man: 'Giỏ hàng', ten: 'Hiện dòng "Dự kiến nhận N điểm" dưới Tổng cộng (giỏ, Thanh toán)', loai: 'battat', macDinh: true },
   cG('gio.tiepTuc', 'Giỏ hàng: nút sang thanh toán', 'Tiếp tục · chọn cách nhận hàng'),
   cG('gio.top', 'Dòng topping dưới tên món (giỏ, thanh toán, đơn)', '+ {ds}', { bien: ['ds'] }),
   cG('gio.top.het', 'Giỏ hàng: dòng báo topping đã hết', 'Hết {ten}', { bien: ['ten'] }),
@@ -175,6 +177,12 @@ export const MENU = [
   cC('gv.ghi.truocA', 'Ghi chú Giờ vàng ở Trang món (chưa tới giờ): mở đầu', 'Món có trong '),
   cC('gv.ghi.truocB', 'Ghi chú Giờ vàng ở Trang món (chưa tới giờ): phần đậm', 'Giờ vàng {batDau}–{ketThuc}', { bien: ['batDau', 'ketThuc'] }),
   cC('gv.ghi.truocC', 'Ghi chú Giờ vàng ở Trang món (chưa tới giờ): phần cuối', ': giảm {phanTram}%.', { bien: GV }),
+  // ── v62 GIOVANG-1 (KH-HD64): mức Giờ vàng riêng từng món + giá báo trước (luật chủ quán GV-TRUOC-1: giá mờ + "Mở lúc HH:MM", chưa mua được giá Giờ vàng) ──
+  cC('gv.nhan.truocGia', 'Nhãn món Giờ vàng chưa tới giờ, khi POS đã báo trước giá Giờ vàng của món (nhãn mờ; trước giờ khách vẫn mua giá thường) — {gia} = giá POS gửi', 'Mở lúc {batDau} · {gia}', { bien: ['batDau', 'gia'] }),
+  cC('gv.ghi.sapC', 'Ghi chú Giờ vàng ở Trang món (chưa tới giờ, có giá báo trước của POS): phần cuối — {gia} / {phanTram} của cỡ đang chọn', ': còn {gia} (−{phanTram}%). Đặt trước {batDau} vẫn tính giá thường.', { bien: ['gia', 'phanTram', 'batDau'] }),
+  // ── v64 DIEM-HESO-2 (KH-HD64): hệ số điểm của món (POS › Kho › Món & công thức) — App chỉ hiện ──
+  cC('mon.heSo', 'Nhãn hệ số điểm trên thẻ món và Trang món (chỉ món có hệ số > 1) — {so} = hệ số POS gửi', '×{so} điểm', { bien: ['so'] }),
+  { khoa: 'hien.mon.heSo', man: 'Khung chung', ten: 'Hiện nhãn "×N điểm" trên thẻ món và Trang món (món hệ số điểm > 1 — đặt ở POS › Kho › Món & công thức)', loai: 'battat', macDinh: true },
   kM('gia.hang', 'Tên hạng và giá từng hạng trên món', 'pos', 'POS › Cài đặt › Hạng thành viên'),
   // ── Đợt giảm giá (v54, KH-DOT-CO): món có ưu đãi đang chạy (đợt hoặc Giờ vàng) → giá gốc gạch + giá của khách + nhãn −% ──
   cC('mon.dot.nhan', 'Nhãn −% trên ảnh món có ưu đãi đang chạy (đợt giảm giá / Giờ vàng — Menu, Trang chủ, Trang món); {pt} = % giảm của khách do POS gửi', '-{pt}%', { bien: ['pt'] }),

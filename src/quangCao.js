@@ -58,11 +58,12 @@ export function chonQuangCao({ gioVang, chuongTrinh, bayGio, quangCao = [] }) {
   const tt = trangThaiGioVang(gioVang, bayGio), gvChay = tt && tt.pha === 'dang';
   const bien = gvChay ? { phanTram: tt.phanTram, ketThuc: tt.ketThuc } : null;
   const ct = Array.isArray(chuongTrinh) && chuongTrinh[0] && chuongTrinh[0].ten ? chuongTrinh[0] : null;
-  const gv = () => ({ tieuDe: nd('qc.gv.tieuDe', bien), phu: nd('qc.gv.phu', bien), nut: nd('qc.gv.nut'), dich: 'menu', maMon: '', khoa: { t: 'qc.gv.tieuDe', s: 'qc.gv.phu', nut: 'qc.gv.nut' } });
+  const kT = tt && tt.den ? 'qc.gv.tieuDeDen' : 'qc.gv.tieuDe', kDai = tt && tt.den ? 'qc.dai.gvDen' : 'qc.dai.gv'; // v62: các món khác % → câu "đến / tới X%"
+  const gv = () => ({ tieuDe: nd(kT, bien), phu: nd('qc.gv.phu', bien), nut: nd('qc.gv.nut'), dich: 'menu', maMon: '', khoa: { t: kT, s: 'qc.gv.phu', nut: 'qc.gv.nut' } });
 
   const rDai = dong[0];
   const dai = rDai ? { chu: rDai.chu_dai.trim(), khoaDai: 'qc.pos', dai: dichDong(rDai) }
-    : gvChay ? { chu: nd('qc.dai.gv', bien), khoaDai: 'qc.dai.gv', dai: { dich: 'menu', maMon: '' } }
+    : gvChay ? { chu: nd(kDai, bien), khoaDai: kDai, dai: { dich: 'menu', maMon: '' } }
     : ct ? { chu: nd('qc.dai.ct', { ten: ct.ten }), khoaDai: 'qc.dai.ct', dai: { dich: 'uudai', maMon: '' } }
     : { chu: '', khoaDai: '', dai: { dich: '', maMon: '' } };
 

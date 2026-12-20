@@ -1,0 +1,9 @@
+# KH-HD64 — bằng chứng đỏ → xanh (KHONG_TRINH_DUYET=1 — số ca GitHub đếm)
+Gốc 131ffd3 (bài thử của nhánh chép vào bản gốc): thu_KHHD64 1 đạt · 25 hỏng · thu_KHDOI1 19/1 · thu_KHKHOP1 52/1 · thu_KHKHOP2 22/1 · thu_KHNHAPMA2 19/2 · thu_KHUUDAIGON 35/2.
+Nhánh: thu_KHHD64 26/0 (có trình duyệt: 45/0) · KHDOI1 20/0 · KHKHOP1 53/0 · KHKHOP2 23/0 · KHNHAPMA2 21/0 · KHUUDAIGON 37/0; kiem_tra_truoc_khi_giao --day-du (KHONG_TRINH_DUYET=1) 186 đạt · 0 hỏng.
+SỐ CA cong_cu/thu_KHHD64.js: 26
+SỐ CA cong_cu/thu_KHDOI1.js: 20
+SỐ CA cong_cu/thu_KHKHOP1.js: 53
+SỐ CA cong_cu/thu_KHKHOP2.js: 23
+SỐ CA cong_cu/thu_KHNHAPMA2.js: 21
+SỐ CA cong_cu/thu_KHUUDAIGON.js: 37
