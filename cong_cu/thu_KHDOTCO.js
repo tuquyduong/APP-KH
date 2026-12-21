@@ -319,14 +319,22 @@ async function trinhDuyet(pw) {
   });
 
   // Giờ vàng (v54 uu_dai không đợt) — khách hạng Vàng: giá + % theo HẠNG; cỡ Lớn không có số đúng → chỉ tên + %
+  // Luật chủ quán 20.12 (KH-GV-TRONG-TAB): giá Giờ vàng CHỈ hiện trong tab Giờ vàng (+ Trang món mở từ tab đó) — Menu nhóm thường / "Ưu đãi nhiều nhất" giữ giá thường.
+  const moTuGv = async (t) => { // mở Trang món Phổ Nhĩ bằng cách chạm thẻ trong tab Giờ vàng (đường khách thật đi)
+    await t.goto(URL0 + '/menu/gio-vang'); await t.locator('#catalog .prod-card', { hasText: 'Trà Phổ Nhĩ Táo Đỏ' }).first().waitFor(); await t.waitForTimeout(500);
+    const d = await the(t);
+    await t.locator('#catalog .prod-card', { hasText: 'Trà Phổ Nhĩ Táo Đỏ' }).first().click(); await t.locator('#detail .size-row').waitFor(); await t.waitForTimeout(300);
+    return d['Trà Phổ Nhĩ Táo Đỏ'] || {};
+  };
   await may('Giờ vàng hạng Vàng', { dangNhap: true, hang: HANG_VANG, gv: 'TPN' }, async (t) => {
     await t.goto(URL0 + '/menu'); await t.locator('#catalog .prod-card').first().waitFor(); await t.waitForTimeout(800);
     const d = await the(t), tpn = d['Trà Phổ Nhĩ Táo Đỏ'] || {};
-    k('G1 thẻ món đang Giờ vàng: giá + nhãn theo HẠNG khách (26.000đ, -33%) — không bỏ hạng như luật D5 cũ', /26\.000/.test(tpn.now) && /39\.000/.test(tpn.old) && tpn.tag === '-33%', J(tpn));
+    k('G1 Menu nhóm thường: thẻ món đang Giờ vàng giữ giá thường — không 26.000đ / -33% (giá Giờ vàng chỉ trong tab Giờ vàng)', !/26\.000|27\.300/.test(tpn.now + tpn.old) && !tpn.tag, J(tpn));
     await t.goto(URL0 + '/uudai'); await t.locator('#rewards .ud-luoi > .prod-card:not(.ud-o)').first().waitFor(); await t.waitForTimeout(800);
     const ds = await t.locator('#rewards .ud-luoi > .prod-card:not(.ud-o)').evaluateAll((es) => es.map((e) => [e.querySelector('.prod-name').textContent, (e.querySelector('.prod-tag') || {}).textContent]));
-    k('G1 lưới Ưu đãi mới xếp theo CÙNG % in trên thẻ (hạng Vàng): Phổ Nhĩ -33% · Lục Bảo -28% · Nước ép -25% · Tàu hũ -15%', J(ds) === J([['Trà Phổ Nhĩ Táo Đỏ', '-33%'], ['Trà Lục Bảo', '-28%'], ['Nước ép Cần tây Táo xanh', '-25%'], ['Tàu hũ Gừng', '-15%']]), J(ds));
-    await t.goto(URL0 + '/mon/tra-pho-nhi-tao-do'); await t.locator('#detail .size-row').waitFor(); await t.waitForTimeout(300);
+    k('G1 lưới Ưu đãi mới (hạng Vàng) KHÔNG có món chỉ giảm nhờ Giờ vàng; còn lại xếp theo % in trên thẻ: Lục Bảo -28% · Nước ép -25% · Tàu hũ -15%', J(ds) === J([['Trà Lục Bảo', '-28%'], ['Nước ép Cần tây Táo xanh', '-25%'], ['Tàu hũ Gừng', '-15%']]), J(ds));
+    const gvThe = await moTuGv(t);
+    k('G1 tab Giờ vàng: thẻ Phổ Nhĩ giá + nhãn theo HẠNG khách (26.000đ, 39.000đ gạch, -33%)', /26\.000/.test(gvThe.now) && /39\.000/.test(gvThe.old) && gvThe.tag === '-33%', J(gvThe));
     const tag = await t.locator('#detail .detail-hero .tag').textContent();
     k('G2 Trang món Giờ vàng, giá hạng Vàng (33%) THẤP hơn Giờ vàng (30%): nhãn ảnh chỉ "-33%" — KHÔNG chữ "Giờ vàng" (33% là ưu đãi hạng; chat quyết 12.12)', tag === '-33%', tag);
     await t.locator('#detail .detail-hero').evaluate((e) => e.scrollIntoView({ block: 'start' })); await anh(t, 'trang_mon_gio_vang_hang_390.png');
@@ -337,7 +345,7 @@ async function trinhDuyet(pw) {
     k('G2 chọn Lớn: nút Thêm vào giỏ KHÔNG có số; không hàng giá / bậc giá sai', !/\d/.test(nut) && (await t.locator('#detail .detail-price-row, #detail .ladd').count()) === 0, nut);
     await t.locator('#detail .size-row').evaluate((e) => e.scrollIntoView({ block: 'center' })); await anh(t, 'trang_mon_gio_vang_lon_390.png');
     await t.locator('#detail .detail-addcart').click(); await t.waitForTimeout(400);
-    await t.goto(URL0 + '/mon/tra-pho-nhi-tao-do'); await t.locator('#detail .size-row').waitFor(); await t.locator('#detail .detail-addcart').click(); await t.waitForTimeout(400); // + một ly Thường
+    await moTuGv(t); await t.locator('#detail .detail-addcart').click(); await t.waitForTimeout(400); // + một ly Thường
     await t.goto(URL0 + '/giohang'); await t.locator('#cart .cart-item').first().waitFor(); await t.waitForTimeout(800);
     const dong = await t.locator('#cart .cart-item').evaluateAll((es) => es.map((e) => ({ ten: e.querySelector('.cart-name').textContent, gia: (e.querySelector('.cart-price') || {}).textContent || '' })));
     k('G2 dòng giỏ "Trà Phổ Nhĩ Táo Đỏ (L)" KHÔNG giá hình dung (tổng chỉ từ báo giá)', dong[0] && dong[0].ten === 'Trà Phổ Nhĩ Táo Đỏ (L)' && !dong[0].gia, J(dong));
@@ -346,14 +354,15 @@ async function trinhDuyet(pw) {
   });
   // Giờ vàng — khách vãng lai: % của khách BẰNG % Giờ vàng (giá khách là giá Giờ vàng) → nhãn ảnh "-30% Giờ vàng" như demo
   await may('Giờ vàng vãng lai', { gv: 'TPN' }, async (t) => {
-    await t.goto(URL0 + '/menu'); await t.locator('#catalog .prod-card').first().waitFor(); await t.waitForTimeout(800);
-    const tpn = (await the(t))['Trà Phổ Nhĩ Táo Đỏ'] || {};
-    k('G4 thẻ món Giờ vàng (vãng lai): 27.300đ + 39.000đ gạch + -30%', /27\.300/.test(tpn.now) && /39\.000/.test(tpn.old) && tpn.tag === '-30%', J(tpn));
-    await anh(t, 'the_mon_gio_vang_390.png');
-    await t.goto(URL0 + '/mon/tra-pho-nhi-tao-do'); await t.locator('#detail .detail-name').waitFor(); await t.waitForTimeout(300);
+    const tpn = await moTuGv(t);
+    k('G4 tab Giờ vàng: thẻ món (vãng lai) 27.300đ + 39.000đ gạch + -30%', /27\.300/.test(tpn.now) && /39\.000/.test(tpn.old) && tpn.tag === '-30%', J(tpn));
     const tag = await t.locator('#detail .detail-hero .tag').textContent();
-    k('G4 Trang món: % khách = % Giờ vàng (30%) → nhãn ảnh "-30% Giờ vàng" như demo', tag === '-30% Giờ vàng', tag);
+    k('G4 Trang món (mở từ tab Giờ vàng): % khách = % Giờ vàng (30%) → nhãn ảnh "-30% Giờ vàng" như demo', tag === '-30% Giờ vàng', tag);
     await anh(t, 'trang_mon_gio_vang_vang_lai_390.png');
+    await t.goto(URL0 + '/trangchu'); await t.locator('#home').waitFor(); // (cùng địa chỉ = tải lại → trình duyệt giữ dấu "mở từ tab Giờ vàng"; đó là đúng ý)
+    await t.goto(URL0 + '/mon/tra-pho-nhi-tao-do'); await t.locator('#detail .detail-name').waitFor(); await t.waitForTimeout(300);
+    { const tg = await t.locator('#detail .detail-hero .tag').allTextContents(), tx = await t.locator('#detail').innerText();
+      k('G4 Trang món mở thẳng (không từ tab Giờ vàng): không nhãn Giờ vàng, không 27.300đ', !tg.some((x) => /Giờ vàng|-30%/.test(x)) && !/27\.300/.test(tx), J([tg, tx.slice(0, 300)])); }
   });
 
   // K5 — giỏ cũ trên máy, POS có cỡ

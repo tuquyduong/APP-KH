@@ -77,7 +77,7 @@ async function bo(contents) {
     const nhan = (ma) => [{ ma, ten: ma, mau: '#c0392b', mau_chu: '#ffffff' }];
     const MON = (ma, them) => ({ ma, ten: `Món ${ma}`, nhom: 'tra', nhom_ten: 'Trà Đông Y', nhom_thu_tu: 1, gia: 35000, con_hang: true, gia_hang: [], nhu_cau: [], the_chat: [], anh: null, nhan: [], topping: [], ghi_chu_nhanh: [], ...them });
     const dl = (o) => ({ data: [MON('A', { nhan: nhan('ban_chay') }), MON('B', { nhan: nhan('moi') }), MON('C', { nhan: nhan('hot') }), MON('D', { nhan: nhan('dac_biet') }),
-      MON('E', { uu_dai: { gia: 28000, pt: 20 } })], topping_toi_da_phan: null, nhom_ds: [{ ma: 'tra', ten: 'Trà Đông Y', anh: A('nhom-tra'), thu_tu: 1 }], ...(o ? { o_co_dinh: o } : {}) });
+      MON('E', { dot: { ten: 'Khai trương', pt: 20 }, gia_dot: 28000, uu_dai: { gia: 28000, pt: 20 } })], topping_toi_da_phan: null, nhom_ds: [{ ma: 'tra', ten: 'Trà Đông Y', anh: A('nhom-tra'), thu_tu: 1 }], ...(o ? { o_co_dinh: o } : {}) });
     U.datBanNoiDung({ so_ban: 1, gia_tri: ND_HL });
     const nut = (h) => (h.match(/<span class="hl-chon-anh">([\s\S]*?)<\/span>/) || ['', ''])[1];
     const tieu = (h) => (h.match(/<div class="cat-title"[^>]*>([\s\S]*?)<\/div>/) || ['', ''])[1];

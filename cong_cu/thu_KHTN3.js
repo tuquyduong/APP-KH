@@ -35,7 +35,9 @@ const TIEU_DE_KQ = 'Món quán gợi ý cho bạn', TIEU_DE_QUAN = 'Quán gợi 
 // Menu POS giả (hợp đồng v4 + gia_hang): m1..m6 để làm danh sách; kh1/kh2 gắn Khí hư; m7 hết hàng.
 const M = (ma, ten, them = {}) => ({ ma, ten, nhom: 'tea', gia: 40000, con_hang: true, the_chat: [], gia_hang: [], ...them });
 // KH-DOT-CO (chủ quán 22:10 11.12): "Ưu đãi nhiều nhất" theo `uu_dai` v54 (% giảm của khách) — món giảm mang uu_dai, pt = % giảm so với giá gốc.
-const GIAM = (ma, ten, gia, giaHang, them = {}) => M(ma, ten, { gia, gia_hang: [{ hang_id: 2, gia: giaHang }], uu_dai: { gia: giaHang, pt: Math.round((gia - giaHang) * 100 / gia), hang: [] }, ...them });
+// Hợp đồng v54: `uu_dai` không `dot` chỉ có thể là Giờ vàng → món giảm của đợt mang `dot` + `gia_dot` (soát KH-GV-TRONG-TAB 21.12).
+const GIAM = (ma, ten, gia, giaHang, them = {}) => { const pt = Math.round((gia - giaHang) * 100 / gia);
+  return M(ma, ten, { gia, dot: { ten: 'Khai trương', pt, cong_hang: false, den: null }, gia_dot: giaHang, gia_hang: [{ hang_id: 2, gia: giaHang }], uu_dai: { gia: giaHang, pt, hang: [] }, ...them }); };
 // v52 (KH-NHAN-MON): Bán chạy = món POS gắn nhãn ma "ban_chay" (danh sách /admin home.banChay đã bỏ). DS0 = cùng menu, POS chưa gắn nhãn nào.
 const BAN_CHAY = [{ ma: 'ban_chay', ten: 'Bán chạy', mau: '#8E1B4C', mau_chu: '#FFFFFF' }];
 const DS = [
@@ -142,7 +144,8 @@ const ma = (mon) => mon.map((m) => m.ma);
   datBan({});
   { const h = veMan('duoi80', DS0, NC()); k('A2 phần Ưu đãi lấy giá hạng POS (chỉ mở được khi bấm nút) — danh sách rỗng ở A1/Bán chạy thì khối đứng bằng Ưu đãi', gom(h).includes(TIEU_DE_KQ) && gom(h).includes('Giảm Nhiều')); }
   // KH-HD64 (luật chủ quán 20.12, KH-GV-TRONG-TAB): giá Giờ vàng chỉ ở tab Giờ vàng → món chỉ giảm nhờ Giờ vàng KHÔNG vào phần Ưu đãi (phần trống thì ẩn như mọi phần).
-  { const h = gom(veMan('duoi80', DS0, NC({ pha: 'dang', phanTram: 20 }, new Set(['u1', 'u2'])))); k('A2 món chỉ giảm nhờ Giờ vàng (uu_dai, không đợt) KHÔNG ở phần Ưu đãi (giá Giờ vàng chỉ trong tab Giờ vàng): không Giảm Nhiều / Giảm Vừa', !h.includes('Giảm Nhiều') && !h.includes('Giảm Vừa'), h.slice(0, 200)); }
+  { const DSGV = DS0.map(({ dot: _d, gia_dot: _g, ...m }) => m); // cùng món, giảm nhờ Giờ vàng (uu_dai không đợt)
+    const h = gom(veMan('duoi80', DSGV, NC({ pha: 'dang', phanTram: 20 }, new Set(['u1', 'u2'])))); k('A2 món chỉ giảm nhờ Giờ vàng (uu_dai, không đợt) KHÔNG ở phần Ưu đãi (giá Giờ vàng chỉ trong tab Giờ vàng): không Giảm Nhiều / Giảm Vừa', !h.includes('Giảm Nhiều') && !h.includes('Giảm Vừa'), h.slice(0, 200)); }
 
   // ---- A3: khối Trang chủ (kết xuất tĩnh) ----
   console.log('— A3 khối Trang chủ (tĩnh)');

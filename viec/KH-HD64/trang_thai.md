@@ -56,3 +56,15 @@ NGHI NGỜ: POS thêm món / đổi mức mà giữ giờ → món mới chờ n
 - Ca Chromium H11a: mở App lúc chưa tới giờ → /menu đúng 1 lần (đột biến bỏ dòng chặn → đỏ).
 - Để sau (ghi Phát hiện): dòng daTra (App.jsx, có từ trước) cũng dùng taiLai(true) sau khi trả QR — cùng khuôn, không thuộc việc này.
 - Sau sửa: thu_KHHD64 30/0 (Chromium 57/0); --day-du 186/0; Chromium KHNHANH2 72 · KHUUDAIGON 161 · KHGVANHMON 71 · KHMENUDEU1 115 — 0 hỏng.
+
+## Soát KH-GV-TRONG-TAB (e1457afc) — 21.12 — KHÔNG ĐẠT → đã sửa
+Lỗi người soát tìm: `anGioVang` giữ `uu_dai` khi món có đợt, nhưng theo hợp đồng v54 món có đợt vẫn lấy giá Giờ vàng nếu thấp hơn → giá Giờ vàng lộ ở Menu thường / Trang chủ / Gợi ý / "Ưu đãi nhiều nhất"; nhãn giỏ `!mon.dot` bỏ sót món Giờ vàng thắng đợt; POS giả xoá `dot` lúc Giờ vàng chạy nên che mất ca này.
+Nghi ngờ thêm: /gio-vang lỗi (maGv rỗng) thì `uu_dai` không đợt (chỉ có thể là Giờ vàng) lộ.
+Đã sửa:
+- `src/giaHang.js`: `gvThangDot(mon)` (có đợt, `uu_dai.gia < gia_dot`); `anGioVang` bỏ giá Giờ vàng KHÔNG phụ thuộc mã có trong maGv (maGv chỉ là công tắc): không đợt → `uu_dai` null; Giờ vàng thắng đợt → hiện số ĐỢT của POS (`gia_dot`, `dot.pt`, hạng = `gia_hang`), cỡ bỏ `uu_dai`.
+- `src/pages/GioHang.jsx`: nhãn "Giờ vàng" khi `!mon.dot || gvThangDot(mon)`.
+- POS giả: món có `gia_dot` giữ `dot` khi Giờ vàng chạy. Bài thử: I1 (không cần maGv có mã), I1b, I1 uuDaiNhieuNhat (đợt bị thắng xếp theo % đợt), H14 (Chromium: Menu thường −10% đợt, Ưu đãi nhiều nhất không −50%, giỏ có nhãn).
+- Đột biến: coi mọi món có đợt là đợt thắng → I1b + I1 đỏ.
+Bài cũ đổi (Chromium): thu_KHDOTCO G1/G4, thu_KHHD56 B1 — trên gốc 131ffd3: KHDOTCO 137/3 đỏ, KHHD56 35/1 đỏ; nhánh 140/0, 36/0.
+Chưa xử lý (hiếm, ghi lại): nhãn giỏ có thể hiện khi giá HẠNG của khách thấp hơn Giờ vàng (POS vẫn tính đúng — chỉ nhãn); dải Giờ vàng ở /menu/gio-vang trỏ về chính nó (vô hại).
+Trang món mở từ tab Giờ vàng rồi TẢI LẠI vẫn hiện giá Giờ vàng (trình duyệt giữ dấu `gv` trong lịch sử) — đúng ý: khách đang xem từ tab đó.

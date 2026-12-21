@@ -52,13 +52,21 @@ export const khongGvSap = (x, tt) => !!tt && (tt.pha === 'truoc' || tt.pha === '
 /**
  * Luật chủ quán 20.12 (KH-GV-TRONG-TAB, chọn phương án B): giá Giờ vàng CHỈ hiện trong tab Giờ vàng (Ưu đãi › Giờ vàng, nhóm Giờ vàng ở Menu, Trang món mở từ đó).
  * Mọi chỗ khác (Menu, Trang chủ, Trang món mở từ Menu, "Ưu đãi nhiều nhất") hiện món NHƯ KHÔNG có Giờ vàng — để món không bị "rẻ rúng".
- * Món trong Giờ vàng (`maGv`) → bản sao bỏ giá Giờ vàng: `uu_dai` (khi không có đợt — có `dot` thì `uu_dai` là của đợt, giữ), `uu_dai_gv_sap`, và như vậy ở `co[]`. Món khác → nguyên.
+ * Nhận ra giá Giờ vàng KHÔNG cần /gio-vang (hợp đồng v54): `uu_dai` có mà không `dot` → chỉ có thể là Giờ vàng; có `dot` mà `uu_dai.gia` < `gia_dot` → Giờ vàng thắng đợt
+ * (luật chọn của POS) — khi đó hiện số ĐỢT của POS: `gia_dot` + `dot.pt`, khách có hạng `gia_hang` (đã gồm đợt, không gồm Giờ vàng); cỡ: `co[].uu_dai` bỏ (về `co[].gia_hang` / `co[].gia`).
+ * `maGv` chỉ là công tắc: null / thiếu → món nguyên (người gọi không xin bỏ Giờ vàng). `uu_dai_gv_sap` (giá báo trước) luôn bỏ.
  * Chỉ đổi cách HIỆN: giỏ / đơn vẫn do POS tính (trong giờ POS vẫn giảm Giờ vàng — giỏ ghi nhãn "Giờ vàng").
  */
+export const gvThangDot = (mon) => !!mon && !!mon.dot && !!mon.uu_dai && laSo(mon.uu_dai.gia) && laSo(mon.gia_dot) && mon.uu_dai.gia < mon.gia_dot;
 export function anGioVang(mon, maGv) {
-  if (!mon || !maGv || !maGv.has(mon.ma)) return mon;
-  const bo = (x) => ({ ...x, uu_dai: mon.dot ? x.uu_dai : null, uu_dai_gv_sap: null });
-  return { ...bo(mon), co: Array.isArray(mon.co) ? mon.co.map(bo) : mon.co };
+  if (!mon || !maGv) return mon;
+  const u = mon.uu_dai, laGv = !!u && (!mon.dot || gvThangDot(mon));
+  if (!laGv && !coKhoaGvSap(mon) && !(Array.isArray(mon.co) && mon.co.some(coKhoaGvSap))) return mon;
+  const uuDot = !laGv ? u : mon.dot && laSo(mon.gia_dot) && laSo(mon.dot.pt)
+    ? { gia: mon.gia_dot, pt: mon.dot.pt, hang: (Array.isArray(mon.gia_hang) ? mon.gia_hang : []).filter((h) => h && laSo(h.gia)).map((h) => ({ hang_id: h.hang_id, gia: h.gia, pt: mon.dot.pt })) }
+    : null;
+  const bo = (x) => ({ ...x, uu_dai: laGv ? null : x.uu_dai, uu_dai_gv_sap: null });
+  return { ...mon, uu_dai: uuDot, uu_dai_gv_sap: null, co: Array.isArray(mon.co) ? mon.co.map(bo) : mon.co };
 }
 
 /** Món có trong Giờ vàng hôm nay (`maGv` — v62 theo `gia_mon`) và không bị khongGvSap → `tt`; còn lại null. MỘT hàm cho thẻ món, Trang món, nhóm Giờ vàng ở Menu, tab Giờ vàng ở Ưu đãi. */

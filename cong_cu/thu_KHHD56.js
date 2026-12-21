@@ -155,9 +155,15 @@ async function trinhDuyet(pw) {
     k('B2 Giỏ: dòng "Trà Lục Bảo (L)" hình dung 32.400đ', /Trà Lục Bảo \(L\)/.test(dong) && /32\.400/.test(dong), dong);
   });
   await may('Giờ vàng hạng Vàng', { dangNhap: true, hang: HANG_VANG, gv: 'TPN' }, async (t) => {
+    // Luật chủ quán 20.12 (KH-GV-TRONG-TAB): giá Giờ vàng chỉ khi mở Trang món từ tab Giờ vàng; mở thẳng → giá thường (hạng)
     await chonLon(t, '/mon/tra-pho-nhi-tao-do');
+    const thuong = await giaTren(t);
+    k('B1 Trang món mở thẳng (không từ tab Giờ vàng), cỡ Lớn: không giá Giờ vàng 32.830đ', !/32\.830/.test(thuong.now + thuong.nut), J(thuong));
+    await t.goto(URL0 + '/menu/gio-vang'); await t.locator('#catalog .prod-card', { hasText: 'Trà Phổ Nhĩ Táo Đỏ' }).first().click();
+    await t.locator('#detail .size-row').waitFor(); await t.waitForTimeout(800);
+    await t.locator('#detail .size-opt', { hasText: 'Lớn' }).click(); await t.waitForTimeout(250);
     const gi = await giaTren(t);
-    k('B1 Giờ vàng + cỡ Lớn (v56): 32.830đ + 49.000đ gạch; nút 32.830đ (trước v56: không số)', /32\.830/.test(gi.now) && /49\.000/.test(gi.old) && /32\.830/.test(gi.nut), J(gi));
+    k('B1 Giờ vàng + cỡ Lớn (v56), mở từ tab Giờ vàng: 32.830đ + 49.000đ gạch; nút 32.830đ (trước v56: không số)', /32\.830/.test(gi.now) && /49\.000/.test(gi.old) && /32\.830/.test(gi.nut), J(gi));
     await anh(t, 'trang_mon_lon_gio_vang_390.png');
   });
   const DON = { ma: 'A2001', so_hd: 'APP2001', ngay: '2026-12-11T09:00:00', tong: 129000, da_tra: 129000, trang_thai: 'completed', thanh_toan: 'paid', tien_trinh: 'xong', qr: null,

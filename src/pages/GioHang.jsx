@@ -9,7 +9,7 @@ import { dungBaoGia } from '../dungDatDon.js';
 import { laGiamPhiGiao, tenGiam } from '../datDon.js';
 import { coMa, laShip, trangThaiVoucher, xetVoucher } from '../voucherGio.js';
 import { dungGia } from '../heThong.js';
-import { tenTheoCo } from '../giaHang.js';
+import { tenTheoCo, gvThangDot } from '../giaHang.js';
 import Man from '../components/Man.jsx';
 import Chu from '../components/Chu.jsx';
 import { nd, ndPhan, ndDau, ndHien } from '../noiDung/nd.js';
@@ -103,7 +103,7 @@ function DongGio({ dong, i, gio, ds, doi, monLoi, xoa, chonLaiCo }) {
         {dsTop.length > 0 && <div className="cart-opt" {...ndDau('gio.top')}>{nd('gio.top', { ds: dsTop.map((t) => `${tenTop(t)} ×${t.so_phan}`).join(' · ') })}</div>}
         {hetTop.map((t) => <div className="cart-opt" key={t.ma}><b {...ndDau('gio.top.het')}>{nd('gio.top.het', { ten: tenTop(t) })}</b><button type="button" className="top-bo" onClick={() => doi(boTopping(gio, i, t.ma))} {...ndDau('gio.top.bo')}>{nd('gio.top.bo')}</button></div>)}
         {(canhBao || dong.ghi_chu) && <div className="cart-opt">{canhBao && <b {...(loiPos ? {} : ndDau(mon ? 'gio.hetHang' : 'gio.khongCon'))}>{canhBao}</b>}{canhBao && dong.ghi_chu && ' · '}{dong.ghi_chu && `“${dong.ghi_chu}”`}</div>}
-        {gia !== null && <div className="cart-price" {...ndDau('gio.mon')}>{dinhDangGia(gia)}{dangGv && !mon.dot && <span className="gio-gv" {...ndDau('gio.gvNhan')}><IcoVe ten="bolt" s={10} /> {nd('gio.gvNhan')}</span>}</div>}{/* luật chủ quán 20.12: Menu hiện giá thường, giỏ là chỗ POS giảm Giờ vàng → nhãn cho khách hiểu (đợt thắng Giờ vàng — `dot` — thì không) */}
+        {gia !== null && <div className="cart-price" {...ndDau('gio.mon')}>{dinhDangGia(gia)}{dangGv && (!mon.dot || gvThangDot(mon)) && <span className="gio-gv" {...ndDau('gio.gvNhan')}><IcoVe ten="bolt" s={10} /> {nd('gio.gvNhan')}</span>}</div>}{/* luật chủ quán 20.12: Menu hiện giá thường, giỏ là chỗ POS giảm Giờ vàng → nhãn cho khách hiểu (món có đợt: chỉ khi Giờ vàng thắng đợt — gvThangDot) */}
       </div>
       <div className="qty-ctrl">
         <button type="button" aria-label={nd('khung.bot')} onClick={() => doi(doiSoLuong(gio, i, dong.so_luong - 1))}>−</button>
