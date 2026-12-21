@@ -86,6 +86,13 @@ cong_cu/thu_KHUI3a.js
 - Dữ liệu mẫu (KHÔNG đổi điều kiện kiểm — trên gốc vẫn xanh, đúng như mong đợi): cong_cu/thu_KHANHNHAN.js món E và cong_cu/thu_KHTN3.js món GIAM là món giảm của ĐỢT nhưng thiếu `dot` / `gia_dot` — theo hợp đồng v54 `uu_dai` không `dot` chỉ có thể là Giờ vàng, nên thêm `dot` + `gia_dot` cho đúng hợp đồng (ca KHTN3 "món chỉ giảm nhờ Giờ vàng" dùng bản bỏ `dot`).
 - Phần Chromium theo luật 20.12 (KH-GV-TRONG-TAB): cong_cu/thu_KHUI3a.js E1/D5/E2 (nhãn + giá Giờ vàng xem trong nhóm Giờ vàng; Menu thường không nhãn), cong_cu/thu_KHUI5d.js A5 + cong_cu/thu_KHUI5g.js E1 (banner / dải Giờ vàng → /menu/gio-vang), cong_cu/thu_KHUUDAIGON.js C1 (Cà phê Muối chỉ giảm nhờ Giờ vàng không ở "Ưu đãi nhiều nhất") + D6 (xem ở tab Giờ vàng).
 - Đường đi / dữ liệu mẫu (không đổi điều kiện): cong_cu/thu_KHND3b.js E1 vào Trang món qua ô "Giờ vàng" của Menu rồi về "Tất cả"; cong_cu/thu_KHND2.js món mẫu giảm đợt thêm `dot` + `gia_dot`.
+## Bài thử cũ sửa
+- cong_cu/thu_KHDOTCO.js — ca G1/G4 (phần trình duyệt, luật chủ quán 20.12 KH-GV-TRONG-TAB): giá Giờ vàng xem ở tab Giờ vàng; Menu thường, "Ưu đãi nhiều nhất", Trang món mở thẳng không giá Giờ vàng. Trên gốc chạy trình duyệt: 137/3 đỏ.
+- cong_cu/thu_KHHD56.js — ca B1 (phần trình duyệt, cùng luật): cỡ Lớn Giờ vàng mở Trang món từ tab Giờ vàng; mở thẳng không 32.830đ. Trên gốc chạy trình duyệt: 35/1 đỏ.
+- cong_cu/thu_KHUI3a.js — ca E1/D5/E2 (phần trình duyệt, cùng luật): nhãn / giá Giờ vàng xem trong nhóm Giờ vàng của Menu; Menu thường không nhãn.
+- cong_cu/thu_KHND3b.js — ca E1 (phần trình duyệt): chỉ đổi ĐƯỜNG ĐI (vào Trang món qua ô "Giờ vàng" của Menu, rồi về "Tất cả"); điều kiện kiểm giữ nguyên.
+- cong_cu/thu_KHND2.js — dữ liệu mẫu: món giảm đợt thêm `dot` + `gia_dot` cho đúng hợp đồng v54 (`uu_dai` không `dot` chỉ là Giờ vàng); điều kiện kiểm giữ nguyên.
+- cong_cu/thu_KHANHNHAN.js — dữ liệu mẫu: món E giảm đợt thêm `dot` + `gia_dot` (cùng lý do); điều kiện kiểm giữ nguyên.
 ## Nghiệm thu
 - Mọi thứ mới khách thấy có khoá + `data-nd`, sửa được ở /admin: gio.gvNhan (Giỏ hàng), menu.gv.khungDen (Menu), gv.nhan.truocGia, gv.ghi.sapC, mon.heSo, hien.mon.heSo (Khung chung / Trang món), gio.diemDuKien, hien.gio.diemDuKien (Giỏ hàng),
   qc.dai.gvDen, qc.gv.tieuDeDen (Khung chung), ud.gv.giamDen, ud.vc.nguon.quan_tang, ud.loai.quan_tang (Ưu đãi), home.gv.den (Trang chủ). Tới được: Đi tới màn → Chữ của màn này / Tìm chữ.

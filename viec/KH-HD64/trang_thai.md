@@ -68,3 +68,9 @@ Nghi ngờ thêm: /gio-vang lỗi (maGv rỗng) thì `uu_dai` không đợt (ch�
 Bài cũ đổi (Chromium): thu_KHDOTCO G1/G4, thu_KHHD56 B1 — trên gốc 131ffd3: KHDOTCO 137/3 đỏ, KHHD56 35/1 đỏ; nhánh 140/0, 36/0.
 Chưa xử lý (hiếm, ghi lại): nhãn giỏ có thể hiện khi giá HẠNG của khách thấp hơn Giờ vàng (POS vẫn tính đúng — chỉ nhãn); dải Giờ vàng ở /menu/gio-vang trỏ về chính nó (vô hại).
 Trang món mở từ tab Giờ vàng rồi TẢI LẠI vẫn hiện giá Giờ vàng (trình duyệt giữ dấu `gv` trong lịch sử) — đúng ý: khách đang xem từ tab đó.
+
+## Chạy lại toàn bộ bài Chromium (21.12, 119 bài + chạy lại 14 bài đã chạy trước khi sửa)
+Đỏ do luật 20.12 (giá Giờ vàng chỉ trong tab) → đã đổi bài (## Bài thử cũ sửa / Bài cũ đổi): KHDOTCO, KHHD56, KHUI3a, KHUI5d, KHUI5g, KHUUDAIGON, KHND2, KHND3b.
+Trên gốc 131ffd3 (bài của nhánh, có trình duyệt): KHDOTCO 137/3 · KHHD56 35/1 · KHUI3a 86/1 · KHUI5d 80/4 · KHUI5g 53/4 · KHUUDAIGON 154/7 — đỏ; nhánh đều xanh.
+Còn đỏ — CÓ SẴN trên main, không do việc này (việc riêng KH-THU-NHAPMA): KHCT1 84/5 · KHIOSWEB5 A1 (1) · KHNHANH1 nhan-ma-an-hien ×3 (gốc cũng 216/3) · KHVC2 nhan-ma (1) · KHUI4 A3 ×2 (1024/1440 /uudai).
+Phần còn lại: xanh. --day-du (KHONG_TRINH_DUYET=1) 186/0.
