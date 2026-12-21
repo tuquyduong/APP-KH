@@ -45,6 +45,7 @@ src/dieuHuong.js
 src/monPos.js
 src/components/KhoiGoiYMon.jsx
 thiet_ke/QUYET_DINH_APPKH.md
+thiet_ke/trao_doi/TRA_LOI_APPKH_GUI_POS_20122026.md
 cong_cu/thu_KHMENUHL2.js
 cong_cu/thu_KHTN3.js
 cong_cu/thu_KHQC1.js

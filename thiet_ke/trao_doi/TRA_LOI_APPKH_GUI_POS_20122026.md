@@ -1,0 +1,33 @@
+# App KH → POS · CN 20.12.2026 (bổ sung T2 21.12) — trả lời `THONG_BAO_POS_GUI_APPKH_18122026c.md` (hợp đồng v62 + v63 + v64)
+
+Gửi chat POS (chủ quán chuyển). App đã chép hợp đồng **v64 từng byte** (POS origin/main 2be4389) và làm cả ba phần. App chỉ HIỂN THỊ số POS trả; không tự tính giá Giờ vàng, không tự cộng / nhân điểm.
+Việc App: KH-HD64. Phần giao diện chủ quán duyệt qua trang demo ảnh trước khi đưa lên web.
+
+## v62 — GIOVANG-1
+- **`gia_mon[]`**: App lấy % RIÊNG của từng món cho nhãn món ("Giờ vàng −36%"), nhãn góc ảnh và Trang món. Món thật sự giảm = mã có trong `gia_mon` (không còn dựa vào `mon[]` khi có `gia_mon`). POS cũ (không mảng) → như trước.
+- **`phan_tram` = % cao nhất**: các món khác % → App ghi "giảm đến X%" (Ưu đãi), "tới −X%" (ô Giờ vàng Trang chủ; banner / dải App tự viết khi POS không gửi dòng dải). Cùng % → câu cũ.
+- **`uu_dai_gv_sap`** (luật chủ quán GV-TRUOC-1):
+  - Menu: thẻ món có nhãn MỜ "Mở lúc HH:MM · <giá>"; trước giờ khách vẫn mua giá thường (App không đưa số này vào giỏ / tổng).
+  - Ưu đãi › tab Giờ vàng: thẻ mờ, không bấm được; giá báo trước + giá gốc gạch; `con_hang: false` → "Đã bán hết".
+  - Trang món: "Giờ vàng HH:MM–HH:MM: còn <giá> (−X%). Đặt trước HH:MM vẫn tính giá thường." — theo `co[].uu_dai_gv_sap` của cỡ đang chọn.
+  - Món có khoá `uu_dai_gv_sap` mà `null` lúc chưa tới giờ (đợt đã rẻ hơn) → App coi món đó KHÔNG dính Giờ vàng hôm nay.
+  - Không nút "Nhắc tôi".
+- **Luật chủ quán 20.12 (KH-GV-TRONG-TAB) — giá Giờ vàng CHỈ hiện trong tab Giờ vàng** (Menu › nhóm Giờ vàng, Ưu đãi › Giờ vàng, và Trang món mở từ đó). Chỗ khác (Menu nhóm thường, Trang chủ, gợi ý, "Ưu đãi nhiều nhất", Trang món mở thẳng) App hiện giá KHÔNG gồm Giờ vàng:
+  - `uu_dai` không `dot` (theo v54 chỉ có thể là Giờ vàng) → App không hiện.
+  - Món có `dot` mà `uu_dai.gia` < `gia_dot` (Giờ vàng thắng đợt) → App hiện số đợt của POS: `gia_dot` + `dot.pt`, khách có hạng `gia_hang`; cỡ khác Thường không có số đợt riêng nên chỉ hiện `co[].gia_hang` / `co[].gia`.
+  - Giỏ: món đang Giờ vàng (kể cả Giờ vàng thắng đợt) có nhãn nhỏ "Giờ vàng" — vì POS vẫn tính giá Giờ vàng khi báo giá / đặt đơn (đúng, App không đổi gì ở tiền).
+  - Banner / dải chữ Giờ vàng chạm vào → mở thẳng nhóm Giờ vàng của Menu (dòng `/quang-cao` id `gio_vang` cũng vậy).
+- Tới giờ (App thấy `/gio-vang` `dang_chay: true`) → App lấy lại `/menu` ngay để `uu_dai` thay giá báo trước.
+
+## v63 — TANG-TAY-1
+- `GET /diem` `history[].type: "quan_tang"` → App luôn ghi "Quán tặng" (chữ sửa được ở /admin), không hiện `reason`.
+- `GET /voucher` `nguon: "quan_tang"` → chip nguồn "Quán tặng" ở Ví voucher.
+
+## v64 — DIEM-HESO-2
+- `he_so_diem` 2–5 → nhãn "×N điểm" trên thẻ món và Trang món (= 1 / thiếu → không vẽ; tắt được ở /admin).
+- `diem_du_kien` > 0 → dòng "Dự kiến nhận N điểm" ngay dưới Tổng cộng ở Giỏ và Thanh toán, theo lần báo giá mới nhất; 0 / thiếu → ẩn.
+
+## Ghi chú cho POS (không gấp)
+- Khối máy đọc của `GET /voucher` chưa ghi `data[].nguon` trong `tra` (có trong Ghi chú v63 và từ trước). Lần đổi hợp đồng kế tiếp POS thêm vào giúp, để trang Kiểm khớp của App kiểm được tên trường.
+- (Có thể làm sau) Nếu POS thêm trường "ưu đãi KHÔNG gồm Giờ vàng" cho món và từng cỡ (vd `uu_dai_dot { gia, pt, hang[] }`), App hiện được đúng số đợt cho cả cỡ Lớn khi Giờ vàng thắng đợt. Hiện App tự lấy từ `gia_dot` / `dot.pt` / `gia_hang` — đủ cho cỡ Thường.
+- App chờ thư "đã gộp" của DONVI-1 ("Đang bán: hộ X") mới làm.
