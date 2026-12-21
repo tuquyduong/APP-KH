@@ -23,6 +23,7 @@ viec/KH-HD64/bang_chung_do.txt
 viec/KH-HD64/trang_thai.md
 viec/KH-HD64/doi_chieu_demo.md
 viec/KH-HD64/chup_demo.js
+viec/KH-HD64/chup_demo_hang.js
 viec/KH-HD64/so_anh/*
 viec/KH-THU-TONG-1/pos_gia.js
 thiet_ke/HOP_DONG_API_KH.md
