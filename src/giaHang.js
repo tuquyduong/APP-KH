@@ -53,20 +53,35 @@ export const khongGvSap = (x, tt) => !!tt && (tt.pha === 'truoc' || tt.pha === '
  * Luật chủ quán 20.12 (KH-GV-TRONG-TAB, chọn phương án B): giá Giờ vàng CHỈ hiện trong tab Giờ vàng (Ưu đãi › Giờ vàng, nhóm Giờ vàng ở Menu, Trang món mở từ đó).
  * Mọi chỗ khác (Menu, Trang chủ, Trang món mở từ Menu, "Ưu đãi nhiều nhất") hiện món NHƯ KHÔNG có Giờ vàng — để món không bị "rẻ rúng".
  * Nhận ra giá Giờ vàng KHÔNG cần /gio-vang (hợp đồng v54): `uu_dai` có mà không `dot` → chỉ có thể là Giờ vàng; có `dot` mà `uu_dai.gia` < `gia_dot` → Giờ vàng thắng đợt
- * (luật chọn của POS) — khi đó hiện số ĐỢT của POS: `gia_dot` + `dot.pt`, khách có hạng `gia_hang` (đã gồm đợt, không gồm Giờ vàng); cỡ: `co[].uu_dai` bỏ (về `co[].gia_hang` / `co[].gia`).
- * `maGv` chỉ là công tắc: null / thiếu → món nguyên (người gọi không xin bỏ Giờ vàng). `uu_dai_gv_sap` (giá báo trước) luôn bỏ.
+ * (luật chọn của POS; bằng nhau = đợt). Khi đó hiện số ĐỢT của POS: vãng lai `gia_dot` + `dot.pt`; khách có hạng `gia_hang` (hạng + đợt, KHÔNG gồm Giờ vàng) với % tính đúng
+ * công thức hợp đồng v56 ("% so với giá gốc, làm tròn") — KHÔNG mượn `dot.pt` cho hạng.
+ * Cỡ khác Thường: Giờ vàng cộng chênh lệch cố định còn đợt theo % → không suy được từ cỡ Thường. Món không đợt → `co[].uu_dai` null (chỉ có thể là Giờ vàng); món có đợt
+ * mà Giờ vàng đang chạy cho món (thắng ở cỡ Thường, hoặc mã có trong `maGv`) → BỎ khoá `co[].uu_dai` → giaMotLy đi đường v55: khách có hạng dòng `co[].gia_hang`
+ * (hạng + đợt), không dòng → không số (chỉ tên cỡ + −% đợt). Không bao giờ hiện số thấp hơn số POS tính ngoài Giờ vàng.
+ * `maGv` (Set) là công tắc: null / thiếu → món nguyên (người gọi không xin bỏ Giờ vàng). `uu_dai_gv_sap` (giá báo trước) luôn bỏ.
  * Chỉ đổi cách HIỆN: giỏ / đơn vẫn do POS tính (trong giờ POS vẫn giảm Giờ vàng — giỏ ghi nhãn "Giờ vàng").
  */
 export const gvThangDot = (mon) => !!mon && !!mon.dot && !!mon.uu_dai && laSo(mon.uu_dai.gia) && laSo(mon.gia_dot) && mon.uu_dai.gia < mon.gia_dot;
 export function anGioVang(mon, maGv) {
   if (!mon || !maGv) return mon;
-  const u = mon.uu_dai, laGv = !!u && (!mon.dot || gvThangDot(mon));
-  if (!laGv && !coKhoaGvSap(mon) && !(Array.isArray(mon.co) && mon.co.some(coKhoaGvSap))) return mon;
-  const uuDot = !laGv ? u : mon.dot && laSo(mon.gia_dot) && laSo(mon.dot.pt)
-    ? { gia: mon.gia_dot, pt: mon.dot.pt, hang: (Array.isArray(mon.gia_hang) ? mon.gia_hang : []).filter((h) => h && laSo(h.gia)).map((h) => ({ hang_id: h.hang_id, gia: h.gia, pt: mon.dot.pt })) }
+  const u = mon.uu_dai, dot = !!mon.dot, laGv = !!u && (!dot || gvThangDot(mon));
+  const dsCo = Array.isArray(mon.co) ? mon.co : null;
+  const boCo = !dot || laGv || maGv.has(mon.ma); // cỡ khác Thường có thể đang mang giá Giờ vàng
+  const coKhac = (c) => !!c && c.ma !== CO_THUONG && !!c.uu_dai && boCo;
+  if (!laGv && !coKhoaGvSap(mon) && !(dsCo && dsCo.some((c) => coKhoaGvSap(c) || coKhac(c)))) return mon;
+  const ptGoc = (g) => (laSo(mon.gia) && mon.gia > 0 && laSo(g) && g >= 0 && g <= mon.gia ? Math.round((mon.gia - g) * 100 / mon.gia) : null);
+  const uuDot = !laGv ? u : dot && laSo(mon.gia_dot) && laSo(mon.dot.pt)
+    ? { gia: mon.gia_dot, pt: mon.dot.pt, hang: (Array.isArray(mon.gia_hang) ? mon.gia_hang : []).filter((h) => h && ptGoc(h.gia) !== null).map((h) => ({ hang_id: h.hang_id, gia: h.gia, pt: ptGoc(h.gia) })) }
     : null;
-  const bo = (x) => ({ ...x, uu_dai: laGv ? null : x.uu_dai, uu_dai_gv_sap: null });
-  return { ...mon, uu_dai: uuDot, uu_dai_gv_sap: null, co: Array.isArray(mon.co) ? mon.co.map(bo) : mon.co };
+  const bo = (c) => {
+    if (!c || typeof c !== 'object') return c;
+    const x = { ...c, uu_dai_gv_sap: null };
+    if (c.ma === CO_THUONG) { if (laGv) x.uu_dai = uuDot; return x; } // cỡ Thường = món (v56)
+    if (!coKhac(c)) return x;
+    if (!dot) { x.uu_dai = null; return x; }
+    delete x.uu_dai; return x;
+  };
+  return { ...mon, uu_dai: uuDot, uu_dai_gv_sap: null, co: dsCo ? dsCo.map(bo) : mon.co };
 }
 
 /** Món có trong Giờ vàng hôm nay (`maGv` — v62 theo `gia_mon`) và không bị khongGvSap → `tt`; còn lại null. MỘT hàm cho thẻ món, Trang món, nhóm Giờ vàng ở Menu, tab Giờ vàng ở Ưu đãi. */

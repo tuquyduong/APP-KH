@@ -97,7 +97,7 @@ cong_cu/thu_KHUI3a.js
 - Mọi thứ mới khách thấy có khoá + `data-nd`, sửa được ở /admin: gio.gvNhan (Giỏ hàng), menu.gv.khungDen (Menu), gv.nhan.truocGia, gv.ghi.sapC, mon.heSo, hien.mon.heSo (Khung chung / Trang món), gio.diemDuKien, hien.gio.diemDuKien (Giỏ hàng),
   qc.dai.gvDen, qc.gv.tieuDeDen (Khung chung), ud.gv.giamDen, ud.vc.nguon.quan_tang, ud.loai.quan_tang (Ưu đãi), home.gv.den (Trang chủ). Tới được: Đi tới màn → Chữ của màn này / Tìm chữ.
 - Demo ảnh cho chủ quán duyệt TRƯỚC khi gộp (trang demo 20.12).
-- Thử tay (sau khi gộp): POS › Giờ vàng đặt mức riêng từng món, giờ bắt đầu sau giờ hiện tại → App Menu thấy nhãn mờ "Mở lúc …"; Ưu đãi › Giờ vàng thẻ mờ có giá; tới giờ sáng lên.
+- Thử tay (sau khi gộp): POS › Giờ vàng đặt mức riêng từng món, giờ bắt đầu sau giờ hiện tại → App Menu › nhóm Giờ vàng thấy nhãn mờ "Mở lúc …" (Menu thường KHÔNG thấy — luật 20.12); Ưu đãi › Giờ vàng thẻ mờ có giá; tới giờ sáng lên. Trong giờ: Menu thường giá như ngày thường, giỏ có nhãn "Giờ vàng".
   POS › Kho › Món & công thức đặt hệ số 3 → thẻ món "×3 điểm", giỏ "Dự kiến nhận N điểm". POS tặng tay 5 điểm → Lịch sử điểm "Quán tặng".
 ## Phát hiện
 - src/App.jsx (daTra — sau khi trả QR) lấy lại /menu bằng `ngam(() => menu.taiLai(true))`: POS lỗi lúc đó → menu lật sang "Giá cập nhật lúc …". Nên đổi sang `menu.lamMoiNgam()` ở một việc nhỏ sau (soát vòng 3 KH-HD64).

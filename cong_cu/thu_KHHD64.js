@@ -77,15 +77,26 @@ async function tinh() {
   const gvMon = { ma: 'A', gia: 30000, uu_dai: { gia: 15000, pt: 50 }, uu_dai_gv_sap: { gia: 15000, pt: 50, bat_dau: 'x' }, co: [{ ma: 'thuong', uu_dai: { gia: 15000, pt: 50 }, uu_dai_gv_sap: { gia: 1 } }] };
   const dotMon = { ma: 'B', gia: 30000, dot: { ten: 'Khai trương' }, uu_dai: { gia: 24000, pt: 20 } };
   const dotGvMon = { ma: 'C', gia: 35000, dot: { ten: 'Khai trương', pt: 10 }, gia_dot: 31500, gia_hang: [{ hang_id: 2, gia: 29900 }], uu_dai: { gia: 17500, pt: 50, hang: [{ hang_id: 2, gia: 17500, pt: 50 }] },
-    co: [{ ma: 'thuong', gia: 35000, uu_dai: { gia: 17500, pt: 50 } }] };
+    co: [{ ma: 'thuong', ten: 'Thường', gia: 35000, uu_dai: { gia: 17500, pt: 50 } }, { ma: 'lon', ten: 'Lớn', gia: 45000, gia_hang: [{ hang_id: 2, gia: 38500 }], uu_dai: { gia: 27500, pt: 39 } }] };
   k('I1 anGioVang: uu_dai không đợt (chỉ có thể là Giờ vàng) → bỏ, kể cả co[] + uu_dai_gv_sap — KHÔNG cần maGv có mã (/gio-vang lỗi vẫn bỏ); món đợt thắng giữ; maGv null → nguyên (không đổi gốc)', an(() => {
     const a = GH.anGioVang(gvMon, new Set()), b = GH.anGioVang(dotMon, new Set(['A', 'B']));
     return a.uu_dai === null && a.uu_dai_gv_sap === null && a.co[0].uu_dai === null && a.co[0].uu_dai_gv_sap === null && gvMon.uu_dai.gia === 15000
       && b.uu_dai.gia === 24000 && GH.anGioVang(gvMon, null) === gvMon;
   }));
-  k('I1b món có ĐỢT mà Giờ vàng thắng (uu_dai.gia < gia_dot) → hiện số đợt của POS: gia_dot + dot.pt, hạng = gia_hang (gồm đợt); cỡ bỏ uu_dai; gvThangDot đúng', an(() => {
+  k('I1b món có ĐỢT mà Giờ vàng thắng (uu_dai.gia < gia_dot) → hiện số đợt của POS: vãng lai gia_dot + dot.pt; hạng = gia_hang với % ĐÚNG so giá gốc (15%, không mượn dot.pt 10%); cỡ Thường = món', an(() => {
     const c = GH.anGioVang(dotGvMon, new Set()), kh = GH.uuDaiChoKhach(c, { id: 2 });
-    return c.uu_dai.gia === 31500 && c.uu_dai.pt === 10 && kh.gia === 29900 && c.co[0].uu_dai === null && GH.gvThangDot(dotGvMon) && !GH.gvThangDot(dotMon) && dotGvMon.uu_dai.gia === 17500;
+    return c.uu_dai.gia === 31500 && c.uu_dai.pt === 10 && kh.gia === 29900 && kh.pt === 15 && c.co[0].uu_dai.gia === 31500 && GH.gvThangDot(dotGvMon) && !GH.gvThangDot(dotMon) && dotGvMon.uu_dai.gia === 17500;
+  }));
+  k('I1c cỡ Lớn khi Giờ vàng thắng đợt: bỏ giá Giờ vàng của cỡ; khách có hạng = co[].gia_hang (hạng + đợt, 38.500đ); vãng lai không số (không đoán)', an(() => {
+    const c = GH.anGioVang(dotGvMon, new Set());
+    return GH.giaMotLy(c, { id: 2 }, 'lon') === 38500 && GH.giaMotLy(c, null, 'lon') === null && GH.giaMotLy(dotGvMon, null, 'lon') === 27500;
+  }));
+  k('I1d Giờ vàng chỉ thắng ở cỡ khác (đợt thắng cỡ Thường) mà món có trong Giờ vàng → cỡ khác không giá Giờ vàng; món không đợt mà cỡ Lớn có uu_dai (chỉ là Giờ vàng) → null; giá bằng gia_dot = ĐỢT (không phải Giờ vàng)', an(() => {
+    const m = { ma: 'D', gia: 30000, dot: { ten: 'x', pt: 20 }, gia_dot: 24000, uu_dai: { gia: 24000, pt: 20 }, co: [{ ma: 'thuong', ten: 'Thường', gia: 30000, uu_dai: { gia: 24000, pt: 20 } }, { ma: 'lon', ten: 'Lớn', gia: 40000, uu_dai: { gia: 25000, pt: 38 } }] };
+    const coGv = GH.anGioVang(m, new Set(['D'])), khongGv = GH.anGioVang(m, new Set());
+    const n = { ma: 'E', gia: 30000, uu_dai: null, co: [{ ma: 'thuong', ten: 'Thường', gia: 30000, uu_dai: null }, { ma: 'nho', ten: 'Nhỏ', gia: 25000, uu_dai: { gia: 9000, pt: 64 } }] };
+    return GH.giaMotLy(coGv, null, 'lon') === null && coGv.uu_dai.gia === 24000 && GH.giaMotLy(khongGv, null, 'lon') === 25000 && !GH.gvThangDot(m)
+      && GH.anGioVang(n, new Set()).co[1].uu_dai === null && GH.giaMotLy(GH.anGioVang(n, new Set()), null, 'nho') === 25000;
   }));
   k('I1 uuDaiNhieuNhat(…, maGv): bỏ món chỉ giảm nhờ Giờ vàng; món đợt (kể cả đợt bị Giờ vàng thắng) xếp theo % ĐỢT; không maGv → như cũ', an(() => J(MP.uuDaiNhieuNhat([gvMon, dotMon, dotGvMon], 10, null, new Set(['A', 'C'])).map((x) => [x.mon.ma, x.pt])) === '[["B",20],["C",10]]'
     && J(MP.uuDaiNhieuNhat([gvMon, dotMon], 10, null).map((x) => x.mon.ma)) === '["A","B"]'));
@@ -236,7 +247,8 @@ async function trinhDuyet() {
     k('H14 món có đợt −10% mà Giờ vàng −50% thắng: Menu nhóm thường hiện số ĐỢT (−10%), không 17.500đ / −50%', /−10%|-10%/.test(tlb) && !/17\.500|−50%|-50%/.test(tlb), tlb.replace(/\n/g, ' | '));
     await t.goto(URL0 + '/uudai'); await t.locator('#rewards .ud-moi').first().waitFor(); await cho(t);
     const dsN = await t.locator('#rewards .ud-luoi .prod-card').evaluateAll((es) => es.map((e) => e.innerText.replace(/\n/g, ' ')));
-    k('H14 "Ưu đãi nhiều nhất": Trà Lục Bảo (nếu có) chỉ với −10% của đợt, không −50%', dsN.filter((x) => /Lục Bảo/.test(x)).every((x) => !/−50%|-50%|17\.500/.test(x)), J(dsN));
+    const tlbN = dsN.filter((x) => /Lục Bảo/.test(x));
+    k('H14 "Ưu đãi nhiều nhất": Trà Lục Bảo CÓ MẶT (món có đợt) với −10% của đợt, không −50%', tlbN.length === 1 && tlbN.every((x) => /−10%|-10%/.test(x) && !/−50%|-50%|17\.500/.test(x)), J(dsN));
     await t.goto(URL0 + '/mon/tra-luc-bao'); await t.locator('#detail').waitFor(); await cho(t);
     await t.locator('#detail .add-btn, #detail button:has-text("Thêm vào giỏ")').first().click(); await cho(t);
     await t.goto(URL0 + '/giohang'); await t.locator('.bang-tien .summary-row.total').waitFor(); await cho(t);

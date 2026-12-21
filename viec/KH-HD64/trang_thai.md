@@ -74,3 +74,13 @@ Trang món mở từ tab Giờ vàng rồi TẢI LẠI vẫn hiện giá Giờ v
 Trên gốc 131ffd3 (bài của nhánh, có trình duyệt): KHDOTCO 137/3 · KHHD56 35/1 · KHUI3a 86/1 · KHUI5d 80/4 · KHUI5g 53/4 · KHUUDAIGON 154/7 — đỏ; nhánh đều xanh.
 Còn đỏ — CÓ SẴN trên main, không do việc này (việc riêng KH-THU-NHAPMA): KHCT1 84/5 · KHIOSWEB5 A1 (1) · KHNHANH1 nhan-ma-an-hien ×3 (gốc cũng 216/3) · KHVC2 nhan-ma (1) · KHUI4 A3 ×2 (1024/1440 /uudai).
 Phần còn lại: xanh. --day-du (KHONG_TRINH_DUYET=1) 186/0.
+
+## Soát lại bản sửa (vòng 2 của lỗi đợt + Giờ vàng) — 21.12 — KHÔNG ĐẠT → đã sửa
+Lỗi tìm: (1) % của khách có hạng khi Giờ vàng thắng đợt mượn `dot.pt` (sai — `gia_hang` gồm cả hạng); (2) thư + chú thích mô tả cỡ Lớn khác code (giaMotLy trả null cho cả khách có hạng); (3) quyết định "là Giờ vàng" chỉ theo cỡ Thường áp cho mọi cỡ (Giờ vàng cộng chênh lệch cố định, đợt theo % → có thể khác nhau từng cỡ; lộ giá Giờ vàng ở cỡ nhỏ / xoá giá đợt đúng của cỡ Lớn).
+Nghi ngờ: biên `<` / `<=` chưa có ca; làm tròn 1đ; H14 `.every` trên danh sách rỗng vẫn xanh; POS giả gán Giờ vàng không theo luật chọn; thư / phiếu "Mở lúc" chưa nói phạm vi tab.
+Đã sửa:
+- `anGioVang`: % hạng = công thức v56 (so giá gốc, làm tròn); cỡ Thường = món; cỡ khác: món không đợt → `co[].uu_dai` null; món có đợt mà Giờ vàng thắng HOẶC mã có trong maGv → bỏ khoá `co[].uu_dai` → giaMotLy đường v55 (khách có hạng `co[].gia_hang` = hạng + đợt; vãng lai không số).
+- Bài: I1b (% hạng 15), I1c (Lớn: hạng 38.500, vãng lai null), I1d (Giờ vàng chỉ thắng cỡ khác; cỡ nhỏ không đợt; biên bằng nhau = đợt), H14 đòi Lục Bảo có mặt. Đột biến 5 kiểu đều đỏ (bang_chung_do).
+- POS giả: món có đợt chỉ lấy Giờ vàng khi giá Giờ vàng thấp hơn `gia_dot`.
+- Thư POS + phiếu: sửa mô tả cỡ Lớn, phạm vi "Mở lúc" (nhóm / tab Giờ vàng); thêm câu hỏi POS về làm tròn `uu_dai.gia` = `gia_dot`.
+Còn lại (ghi): /gio-vang lỗi (maGv rỗng) + món có đợt + Giờ vàng chỉ thắng cỡ khác → cỡ đó có thể lộ (rất hiếm). Luật Giờ vàng ↔ hạng của POS chưa ghi trong hợp đồng.

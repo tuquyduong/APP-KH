@@ -359,8 +359,9 @@ function taoPos() {
         if (P.tinh.gvSap) { const g = P.tinh.gvSap; m.data.forEach((x) => { // v62: giá Giờ vàng báo trước (chưa chạy) / giá thật ở uu_dai (đang chạy)
           const muc = g.mon[x.ma], sap = (c) => (c && !g.dang ? { gia: c.gia, pt: c.pt, bat_dau: g.bat_dau } : null), uu = (c) => (c && g.dang ? { gia: c.gia, pt: c.pt, hang: [] } : null);
           x.uu_dai_gv_sap = (g.sapNull || []).includes(x.ma) ? null : sap(muc); // sapNull: món có mức (gia_mon) mà POS báo trước null — đợt đã rẻ hơn
-          if (g.dang && muc) { x.uu_dai = uu(muc); if (!x.gia_dot) x.dot = null; } // món có đợt (dot + gia_dot) mà Giờ vàng thắng → giữ dot (ca giao nhau — soát KH-GV-TRONG-TAB)
-          (x.co || []).forEach((c) => { const mc = c.ma === 'thuong' ? muc : muc && (muc.co || {})[c.ma]; c.uu_dai_gv_sap = sap(mc); if (g.dang && mc) c.uu_dai = uu(mc); else if (!('uu_dai' in c)) c.uu_dai = null; });
+          const dotThang = !!(muc && x.dot && x.gia_dot && muc.gia >= x.gia_dot); // luật chọn v54: món có đợt lấy Giờ vàng CHỈ khi Giờ vàng thấp hơn hẳn
+          if (g.dang && muc && !dotThang) { x.uu_dai = uu(muc); if (!x.gia_dot) x.dot = null; } // Giờ vàng thắng đợt → giữ dot + gia_dot (ca giao nhau — soát KH-GV-TRONG-TAB)
+          (x.co || []).forEach((c) => { const mc = c.ma === 'thuong' ? muc : muc && (muc.co || {})[c.ma]; c.uu_dai_gv_sap = sap(mc); if (g.dang && mc && !dotThang) c.uu_dai = uu(mc); else if (!('uu_dai' in c)) c.uu_dai = null; });
         }); }
         if (P.tinh.heSo) m.data.forEach((x) => { x.he_so_diem = P.tinh.heSo[x.ma] || 1; }); // v64
         return ok(m);
