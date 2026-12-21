@@ -91,9 +91,9 @@ export function soMonUuDai(chu) {
  * vãng lai / không hạng: `uu_dai.pt`) lớn → nhỏ, cùng % giữ thứ tự menu POS; cắt `toiDa` món (/admin home.uuDai.so). Không món nào → [] (màn ẩn tab / nhóm).
  * App chỉ sắp — mọi số là số POS. → [{ mon, gia, giaUuDai, pt }].
  */
-export function uuDaiNhieuNhat(menu, toiDa = UU_DAI_TOI_DA, hangToi = null, maGv = null) {
+export function uuDaiNhieuNhat(menu, toiDa = UU_DAI_TOI_DA, hangToi = null, maGv = null, gvDang = false) {
   return mang(menu).filter((m) => m && m.con_hang !== false).map((m) => {
-    const u = uuDaiChoKhach(anGioVang(m, maGv), hangToi); // luật chủ quán 20.12: giá Giờ vàng chỉ ở tab Giờ vàng → món chỉ giảm nhờ Giờ vàng không vào danh sách
+    const u = uuDaiChoKhach(anGioVang(m, maGv, gvDang), hangToi); // luật chủ quán 20.12: giá Giờ vàng chỉ ở tab Giờ vàng → món chỉ giảm nhờ Giờ vàng không vào danh sách
     return u && { mon: m, gia: m.gia, giaUuDai: u.gia, pt: u.pt };
   }).filter(Boolean).sort((a, b) => b.pt - a.pt).slice(0, toiDa);
 }

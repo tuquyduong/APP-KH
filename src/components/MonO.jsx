@@ -68,7 +68,7 @@ export function DongTonCu({ mon }) {
  *  `trongGv`: thẻ nằm trong tab / nhóm Giờ vàng → hiện giá Giờ vàng, chạm mở Trang món "từ Giờ vàng"; còn lại hiện như không có Giờ vàng (anGioVang — luật chủ quán 20.12). */
 export default function MonO({ mon: monPos, chon, moTa = false, nhanAnh = false, trongGv = false }) {
   const { tt: ttPos, maGv, dsHang, hangToi } = dungGia();
-  const mon = trongGv ? monPos : anGioVang(monPos, maGv), tt = trongGv ? ttPos : null;
+  const mon = trongGv ? monPos : anGioVang(monPos, maGv, !!ttPos && ttPos.pha === 'dang'), tt = trongGv ? ttPos : null;
   const coNhan = dungCoNhanMenu();
   const [xem, datXem] = useState(false);
   const maVideo = maYouTube(linkVideoMon(mon));

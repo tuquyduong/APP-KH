@@ -35,7 +35,7 @@ import { GHI_CHU_TOI_DA, giaHinhDung, hangTopCua, ghiChuNhanhCo, doiGhiChuNhanh 
 export default function TrangMon({ mon: monPos, lui, moQR, them }) {
   const { tt: ttPos, maGv, dsHang, hangToi } = dungGia();
   const [tuGv] = useState(() => dauLichSu('gv') === 1); // mở từ tab / nhóm Giờ vàng → giá Giờ vàng; từ chỗ khác → như không có Giờ vàng (luật chủ quán 20.12, KH-GV-TRONG-TAB)
-  const mon = tuGv ? monPos : anGioVang(monPos, maGv), tt = tuGv ? ttPos : null;
+  const mon = tuGv ? monPos : anGioVang(monPos, maGv, !!ttPos && ttPos.pha === 'dang'), tt = tuGv ? ttPos : null;
   const [so, datSo] = useState(1);
   const [ghiChu, datGhiChu] = useState('');
   const [chon, datChon] = useState({}); // { mã topping: số phần }

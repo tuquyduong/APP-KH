@@ -249,13 +249,13 @@ function NoiDungTabGv({ menu, chonMon }) {
   return <Chu k={!tt ? 'ud.tab.gv.khong' : tt.pha === 'sau' ? 'ud.tab.gv.het' : 'ud.tab.gv.khongMon'} as="div" className="empty-note ud-tab-trong" />;
 }
 function KhoiUuDaiMoi({ menu, chonMon }) {
-  const { hangToi, maGv } = dungGia();
+  const { hangToi, maGv, tt } = dungGia();
   dungHoiKhiToiGio(); // tab Giờ vàng chưa mở vẫn phải biết lúc POS báo "đang chạy" (ô / món đổi ngay, không chờ nhịp phút)
   const [chon, datChon] = useState('');
   const tab = TAB_UU_DAI.filter((x) => ndHien(x.bat));
   const dang = (tab.find((x) => x.ma === chon) || tab[0] || {}).ma;
   if (!ndHien('hien.ud.moi') || !tab.length || !menu.length) return null;
-  const mon = dang === 'nhieu' ? uuDaiNhieuNhat(menu, menu.length, hangToi, maGv).map((x) => x.mon) : [];
+  const mon = dang === 'nhieu' ? uuDaiNhieuNhat(menu, menu.length, hangToi, maGv, !!tt && tt.pha === 'dang').map((x) => x.mon) : [];
   return (
     <div className="ud-moi">
       {tab.length > 1 ? (

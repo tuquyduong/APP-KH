@@ -71,7 +71,7 @@ try { PG = require(path.join(GOC, 'viec/KH-THU-TONG-1/pos_gia.js')); } catch { /
     && !/\.length > 0 && ndHien/.test(khoi) && /<Chu k=\{tab\[0\]\.khoa\} as="h2" \/>/.test(khoi));
   // KH-HD64 (luật chủ quán 20.12, KH-GV-TRONG-TAB): tab Ưu đãi nhiều nhất bỏ món chỉ giảm nhờ Giờ vàng (maGv); tab Giờ vàng vẽ thẻ trongGv (giá Giờ vàng chỉ ở đây).
   k('C1 tab Ưu đãi nhiều nhất = uuDaiNhieuNhat(…, maGv) (KH-DOT-CO — App không tự tính giá; bỏ món chỉ giảm nhờ Giờ vàng) vẽ bằng MonO; không món → câu nhẹ ud.tab.nhieu.trong',
-    /uuDaiNhieuNhat\(menu, menu\.length, hangToi, maGv\)/.test(khoi) && /<MonO key=\{m\.ma\} mon=\{m\} chon=\{chonMon\} \/>/.test(khoi) && /<Chu k="ud\.tab\.nhieu\.trong"/.test(khoi));
+    /uuDaiNhieuNhat\(menu, menu\.length, hangToi, maGv, !!tt && tt\.pha === 'dang'\)/.test(khoi) && /<MonO key=\{m\.ma\} mon=\{m\} chon=\{chonMon\} \/>/.test(khoi) && /<Chu k="ud\.tab\.nhieu\.trong"/.test(khoi));
   k('C2 tab Giờ vàng: đang chạy (dungCoGioVang) → MonO bấm được như bản 5; chưa tới / chờ POS (pha truoc | cho) → MonGvSap mờ; đã qua (pha sau) → ud.tab.gv.het; không bật → ud.tab.gv.khong; có Giờ vàng mà không món ghép được → ud.tab.gv.khongMon (KH-DON-4)',
     /if \(coGv\) return <div className="grid2 ud-luoi">\{mon\.map\(\(m\) => <MonO key=\{m\.ma\} mon=\{m\} chon=\{chonMon\} trongGv \/>\)\}<\/div>;/.test(tabGv)
     && /if \(tt && \(tt\.pha === 'truoc' \|\| tt\.pha === 'cho'\) && mon\.length\) return <div className="grid2 ud-luoi ud-luoi-sap">\{mon\.map\(\(m\) => <MonGvSap /.test(tabGv)

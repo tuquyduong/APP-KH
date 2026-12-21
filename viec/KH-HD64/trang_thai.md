@@ -84,3 +84,8 @@ Nghi ngờ: biên `<` / `<=` chưa có ca; làm tròn 1đ; H14 `.every` trên da
 - POS giả: món có đợt chỉ lấy Giờ vàng khi giá Giờ vàng thấp hơn `gia_dot`.
 - Thư POS + phiếu: sửa mô tả cỡ Lớn, phạm vi "Mở lúc" (nhóm / tab Giờ vàng); thêm câu hỏi POS về làm tròn `uu_dai.gia` = `gia_dot`.
 Còn lại (ghi): /gio-vang lỗi (maGv rỗng) + món có đợt + Giờ vàng chỉ thắng cỡ khác → cỡ đó có thể lộ (rất hiếm). Luật Giờ vàng ↔ hạng của POS chưa ghi trong hợp đồng.
+
+## Soát vòng 3 (21.12) — KHÔNG ĐẠT → sửa phần rõ ràng, phần còn lại hỏi chủ quán (đã hết 3 vòng)
+Lỗi: (1) cỡ Lớn mất giá đợt cả ngày vì `maGv` = món có Giờ vàng HÔM NAY (không xét pha) → ĐÃ SỬA: `anGioVang(mon, maGv, gvDang)` chỉ bỏ `co[].uu_dai` khi Giờ vàng ĐANG chạy; I1d thêm ca chưa tới giờ giữ giá đợt; đột biến bỏ gvDang → I1d đỏ. (4) thư / chú thích lệch code → khớp sau sửa (1).
+(2)(3) khách hội viên, món vừa đợt vừa Giờ vàng rẻ hơn, trong giờ Giờ vàng, ngoài tab: thấy bậc thang có cột "Thường" = giá gốc, không nhãn −%, món vắng ở "Ưu đãi nhiều nhất". Gốc rễ: POS không gửi giá/% ưu đãi KHÔNG gồm Giờ vàng cho hạng; App không được tự tính % (bộ kiểm KHUI3a D1). → Thư xin POS `uu_dai_dot`; hỏi chủ quán đưa lên web ngay hay chờ.
+Gọn: bỏ lọc thừa `h.gia >= 0` (dongUuDaiHang đã kiểm).

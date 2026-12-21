@@ -91,21 +91,21 @@ async function tinh() {
     const c = GH.anGioVang(dotGvMon, new Set());
     return GH.giaMotLy(c, { id: 2 }, 'lon') === 38500 && GH.giaMotLy(c, null, 'lon') === null && GH.giaMotLy(dotGvMon, null, 'lon') === 27500;
   }));
-  k('I1d Giờ vàng chỉ thắng ở cỡ khác (đợt thắng cỡ Thường) mà món có trong Giờ vàng → cỡ khác không giá Giờ vàng; món không đợt mà cỡ Lớn có uu_dai (chỉ là Giờ vàng) → null; giá bằng gia_dot = ĐỢT (không phải Giờ vàng)', an(() => {
+  k('I1d Giờ vàng ĐANG chạy, chỉ thắng ở cỡ khác (đợt thắng cỡ Thường) → cỡ khác không giá Giờ vàng; CHƯA tới giờ (cùng maGv) → giữ giá đợt cỡ Lớn; món không đợt mà cỡ Lớn có uu_dai (chỉ là Giờ vàng) → null; giá bằng gia_dot = ĐỢT (không phải Giờ vàng)', an(() => {
     const m = { ma: 'D', gia: 30000, dot: { ten: 'x', pt: 20 }, gia_dot: 24000, uu_dai: { gia: 24000, pt: 20 }, co: [{ ma: 'thuong', ten: 'Thường', gia: 30000, uu_dai: { gia: 24000, pt: 20 } }, { ma: 'lon', ten: 'Lớn', gia: 40000, uu_dai: { gia: 25000, pt: 38 } }] };
-    const coGv = GH.anGioVang(m, new Set(['D'])), khongGv = GH.anGioVang(m, new Set());
+    const coGv = GH.anGioVang(m, new Set(['D']), true), khongGv = GH.anGioVang(m, new Set()), chuaToi = GH.anGioVang(m, new Set(['D']), false);
     const n = { ma: 'E', gia: 30000, uu_dai: null, co: [{ ma: 'thuong', ten: 'Thường', gia: 30000, uu_dai: null }, { ma: 'nho', ten: 'Nhỏ', gia: 25000, uu_dai: { gia: 9000, pt: 64 } }] };
-    return GH.giaMotLy(coGv, null, 'lon') === null && coGv.uu_dai.gia === 24000 && GH.giaMotLy(khongGv, null, 'lon') === 25000 && !GH.gvThangDot(m)
+    return GH.giaMotLy(coGv, null, 'lon') === null && coGv.uu_dai.gia === 24000 && GH.giaMotLy(khongGv, null, 'lon') === 25000 && GH.giaMotLy(chuaToi, null, 'lon') === 25000 && !GH.gvThangDot(m)
       && GH.anGioVang(n, new Set()).co[1].uu_dai === null && GH.giaMotLy(GH.anGioVang(n, new Set()), null, 'nho') === 25000;
   }));
   k('I1 uuDaiNhieuNhat(…, maGv): bỏ món chỉ giảm nhờ Giờ vàng; món đợt (kể cả đợt bị Giờ vàng thắng) xếp theo % ĐỢT; không maGv → như cũ', an(() => J(MP.uuDaiNhieuNhat([gvMon, dotMon, dotGvMon], 10, null, new Set(['A', 'C'])).map((x) => [x.mon.ma, x.pt])) === '[["B",20],["C",10]]'
     && J(MP.uuDaiNhieuNhat([gvMon, dotMon], 10, null).map((x) => x.mon.ma)) === '["A","B"]'));
   const mo = docTho('src/components/MonO.jsx'), tm = docTho('src/pages/TrangMon.jsx');
   k('I2 thẻ món: ngoài tab Giờ vàng dùng anGioVang + tt null; chạm truyền trongGv; tab Ưu đãi › Giờ vàng + nhóm Giờ vàng Menu đặt trongGv',
-    /const mon = trongGv \? monPos : anGioVang\(monPos, maGv\), tt = trongGv \? ttPos : null;/.test(mo) && /chon\(monPos, trongGv\)/.test(mo)
+    /const mon = trongGv \? monPos : anGioVang\(monPos, maGv, !!ttPos && ttPos\.pha === 'dang'\), tt = trongGv \? ttPos : null;/.test(mo) && /chon\(monPos, trongGv\)/.test(mo)
     && /chon=\{chonMon\} trongGv \/>/.test(docTho('src/pages/UuDai.jsx')) && /trongGv=\{ten === GV_SLUG\}/.test(docTho('src/pages/Menu.jsx')));
   k('I3 Trang món: chỉ mở từ Giờ vàng (dấu lịch sử gv) mới có giá Giờ vàng; App.chonMon ghi dấu', /const \[tuGv\] = useState\(\(\) => dauLichSu\('gv'\) === 1\);/.test(tm)
-    && /const mon = tuGv \? monPos : anGioVang\(monPos, maGv\), tt = tuGv \? ttPos : null;/.test(tm) && /tuGv === true \? \{ gv: 1 \} : null/.test(app));
+    && /const mon = tuGv \? monPos : anGioVang\(monPos, maGv, !!ttPos && ttPos\.pha === 'dang'\), tt = tuGv \? ttPos : null;/.test(tm) && /tuGv === true \? \{ gv: 1 \} : null/.test(app));
 
   k('I4 nhãn "Giờ vàng" trên dòng giỏ chỉ khi Giờ vàng đang chạy cho món VÀ (món không đợt, hoặc Giờ vàng thắng đợt — gvThangDot)',
     /\{dangGv && \(!mon\.dot \|\| gvThangDot\(mon\)\) && <span className="gio-gv" \{\.\.\.ndDau\('gio\.gvNhan'\)\}>/.test(docTho('src/pages/GioHang.jsx')));

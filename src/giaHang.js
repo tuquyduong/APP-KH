@@ -56,21 +56,22 @@ export const khongGvSap = (x, tt) => !!tt && (tt.pha === 'truoc' || tt.pha === '
  * (luật chọn của POS; bằng nhau = đợt). Khi đó hiện số ĐỢT của POS: vãng lai `gia_dot` + `dot.pt`; khách có hạng `gia_hang` (hạng + đợt, KHÔNG gồm Giờ vàng) — POS không gửi %
  * của hạng ngoài Giờ vàng nên dòng hạng mang `pt: 0` (= giaMotLy hiện đúng giá hạng, KHÔNG nhãn %, không vào "Ưu đãi nhiều nhất"); App không tự tính % (không mượn `dot.pt`).
  * Cỡ khác Thường: Giờ vàng cộng chênh lệch cố định còn đợt theo % → không suy được từ cỡ Thường. Món không đợt → `co[].uu_dai` null (chỉ có thể là Giờ vàng); món có đợt
- * mà Giờ vàng đang chạy cho món (thắng ở cỡ Thường, hoặc mã có trong `maGv`) → BỎ khoá `co[].uu_dai` → giaMotLy đi đường v55: khách có hạng dòng `co[].gia_hang`
+ * mà Giờ vàng ĐANG chạy cho món (thắng ở cỡ Thường, hoặc `gvDang` và mã có trong `maGv` — maGv = món có Giờ vàng HÔM NAY, kể cả chưa tới giờ / đã qua: khi đó v56
+ * `co[].uu_dai` chỉ là giá đợt, giữ) → BỎ khoá `co[].uu_dai` → giaMotLy đi đường v55: khách có hạng dòng `co[].gia_hang`
  * (hạng + đợt), không dòng → không số (chỉ tên cỡ + −% đợt). Không bao giờ hiện số thấp hơn số POS tính ngoài Giờ vàng.
  * `maGv` (Set) là công tắc: null / thiếu → món nguyên (người gọi không xin bỏ Giờ vàng). `uu_dai_gv_sap` (giá báo trước) luôn bỏ.
  * Chỉ đổi cách HIỆN: giỏ / đơn vẫn do POS tính (trong giờ POS vẫn giảm Giờ vàng — giỏ ghi nhãn "Giờ vàng").
  */
 export const gvThangDot = (mon) => !!mon && !!mon.dot && !!mon.uu_dai && laSo(mon.uu_dai.gia) && laSo(mon.gia_dot) && mon.uu_dai.gia < mon.gia_dot;
-export function anGioVang(mon, maGv) {
+export function anGioVang(mon, maGv, gvDang = false) {
   if (!mon || !maGv) return mon;
   const u = mon.uu_dai, dot = !!mon.dot, laGv = !!u && (!dot || gvThangDot(mon));
   const dsCo = Array.isArray(mon.co) ? mon.co : null;
-  const boCo = !dot || laGv || maGv.has(mon.ma); // cỡ khác Thường có thể đang mang giá Giờ vàng
+  const boCo = !dot || laGv || (!!gvDang && maGv.has(mon.ma)); // cỡ khác Thường có thể đang mang giá Giờ vàng
   const coKhac = (c) => !!c && c.ma !== CO_THUONG && !!c.uu_dai && boCo;
   if (!laGv && !coKhoaGvSap(mon) && !(dsCo && dsCo.some((c) => coKhoaGvSap(c) || coKhac(c)))) return mon;
   const uuDot = !laGv ? u : dot && laSo(mon.gia_dot) && laSo(mon.dot.pt)
-    ? { gia: mon.gia_dot, pt: mon.dot.pt, hang: (Array.isArray(mon.gia_hang) ? mon.gia_hang : []).filter((h) => h && laSo(h.gia) && h.gia >= 0).map((h) => ({ hang_id: h.hang_id, gia: h.gia, pt: 0 })) }
+    ? { gia: mon.gia_dot, pt: mon.dot.pt, hang: (Array.isArray(mon.gia_hang) ? mon.gia_hang : []).filter((h) => h && laSo(h.gia)).map((h) => ({ hang_id: h.hang_id, gia: h.gia, pt: 0 })) }
     : null;
   const bo = (c) => {
     if (!c || typeof c !== 'object') return c;

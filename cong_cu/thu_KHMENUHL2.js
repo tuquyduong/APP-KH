@@ -82,7 +82,7 @@ const MENU = [
   k('S4 luật vuốt ngang tab CHỈ ở Trang chủ (#home .hseg) — khối gợi ý 3 tab ở màn kết quả trắc nghiệm giữ đúng demo (soát vòng 2)', /#home \.hseg\{ overflow-x:auto/.test(css) && /#home \.hseg button\{ flex:1 1 0/.test(css) && !/^\.hseg button\{ flex:1 1 0/m.test(css) && !/^\.hseg\{ overflow-x/m.test(css));
   k('S3 Trang chủ không còn nhãn thứ hạng #1 #2 (danh sách /admin bỏ — KH-NHAN-MON)', !/<MonO [^>]*hang=/.test(tc) && !/coNhanPos/.test(tc));
   // KH-HD64 (luật chủ quán 20.12, KH-GV-TRONG-TAB): danh sách loại món chỉ giảm nhờ Giờ vàng → truyền thêm maGv.
-  k('S2 Ưu đãi dùng chung (dungUuDai): số món /admin + hạng khách (hangToi) + maGv (bỏ món chỉ giảm nhờ Giờ vàng); Menu Highlands lấy cùng danh sách, không còn Infinity', /uuDaiNhieuNhat\(ds, soMonUuDai\(nd\('home\.uuDai\.so'\)\), hangToi, maGv\)/.test(gy)
+  k('S2 Ưu đãi dùng chung (dungUuDai): số món /admin + hạng khách (hangToi) + maGv (bỏ món chỉ giảm nhờ Giờ vàng); Menu Highlands lấy cùng danh sách, không còn Infinity', /uuDaiNhieuNhat\(ds, soMonUuDai\(nd\('home\.uuDai\.so'\)\), hangToi, maGv, !!tt && tt\.pha === 'dang'\)/.test(gy)
     && me.includes('const uuDai = dungUuDai(ds)') && !me.includes('Infinity') && /monNoiBat\(ds\)/.test(me) && /monNoiBat\(ds\)/.test(tc) && !/home\.banChay/.test(me + tc));
 
   console.log('Phần 2 — App thật trong Chromium');
