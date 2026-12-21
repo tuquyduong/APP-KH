@@ -179,7 +179,8 @@ async function trinhDuyet(pw) {
     await t.waitForFunction(() => document.querySelector('#catalog h1')?.textContent === 'Thực đơn');
     const m1 = await t.evaluate(() => ({ ph: document.querySelector('.search-box input')?.placeholder, tat: [...document.querySelectorAll('.ct b')].map((b) => b.textContent), nhom: [...document.querySelectorAll('.cat-title')].map((e) => e.textContent), het: document.querySelectorAll('#catGrid .stock-out')[0]?.textContent, pill: document.querySelector('#catGrid .prod-tags')?.textContent.replace(/\s+/g, ' ').trim() }));
     k('E1 bản giả đổi 6 khoá Menu (tên màn, Tất cả, gợi ý ô tìm, nhóm khác, Hết hàng, số món) → Menu đổi theo (nhãn nhu cầu do POS đặt, không đổi ở App)', m1.ph === 'Gõ tên món' && m1.tat.includes('Mọi nhóm') && m1.nhom.some((x) => /Món chưa xếp\s*1 loại/.test(x)) && m1.het === 'Đã hết' && /Đẹp da/.test(m1.pill || ''), JSON.stringify(m1));
-    // ── Trang món ──
+    // ── Trang món ── (luật chủ quán 20.12 KH-GV-TRONG-TAB: nhãn / ghi chú Giờ vàng chỉ khi mở Trang món từ nhóm Giờ vàng → chạm ô "Giờ vàng" rồi chạm món)
+    await t.locator('.ct.gv').first().evaluate((e) => e.click()); await t.waitForTimeout(300);
     await t.click('#catGrid .prod-card');
     await t.waitForSelector('.detail-name');
     const tm = await t.evaluate(() => ({ chip: document.querySelector('.benefit-chip')?.textContent.trim(), nut: document.querySelector('.detail-addcart span')?.textContent, ghiChu: document.querySelector('.opt-title')?.textContent, sl: document.querySelector('.sl-chu')?.textContent,
@@ -193,8 +194,9 @@ async function trinhDuyet(pw) {
     await lamRong();
     await t.waitForFunction(() => document.querySelector('.detail-addcart span')?.textContent === 'Thêm vào giỏ');
     // Trang món hết hàng
-    await t.goBack();
+    await t.goBack(); // về nhóm Giờ vàng (đã vào Trang món từ đó) → chạm lại ô "Tất cả"
     await t.waitForSelector('#catGrid .prod-card');
+    await t.locator('.ct:not(.gv)').first().evaluate((e) => e.click()); await t.waitForTimeout(300);
     await t.locator('#catGrid .prod-card', { hasText: 'Hết Hàng' }).click();
     await t.waitForSelector('.detail-name');
     const het = await t.evaluate(() => ({ nhan: document.querySelector('.detail-hero .stock-out')?.textContent, nut: document.querySelector('.detail-addcart span')?.textContent, ton: document.querySelector('.care-disclaimer')?.textContent.replace(/\s+/g, ' ').trim() }));

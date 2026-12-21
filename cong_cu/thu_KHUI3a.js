@@ -227,8 +227,8 @@ async function trinhDuyet(pw) {
     const m = await chu(t);
     k('E1 Menu có ô "Giờ vàng" trong lưới nhóm, có trạng thái live', (await t.locator('.ct.gv').count()) === 1 && /Còn 1:(29|30)/.test(await t.locator('.ct.gv small').innerText()));
     const oTlb = t.locator('.prod-card', { hasText: 'Trà Lục Bảo' }), oTpn = t.locator('.prod-card', { hasText: 'Trà Phổ Nhĩ' }), oCf = t.locator('.prod-card', { hasText: 'Cà phê sữa' });
-    k('E1 ô món Giờ vàng có nhãn "Giờ vàng −50%"', /Giờ vàng −50%/.test(await oTlb.innerText()));
-    k('D5 món Giờ vàng: KHÔNG hiện giá hạng (27.000 / 25.500), không bậc thang', !/27\.000|25\.500/.test(await oTlb.innerText()) && (await oTlb.locator('.lad').count()) === 0 && /30\.000đ/.test(await oTlb.innerText()));
+    // Luật chủ quán 20.12 (KH-GV-TRONG-TAB): nhãn / giá Giờ vàng CHỈ trong nhóm Giờ vàng — Menu nhóm thường hiện món như ngày thường
+    k('E1 Menu nhóm thường: ô món đang Giờ vàng KHÔNG nhãn "Giờ vàng −50%" (giá Giờ vàng chỉ trong nhóm Giờ vàng)', !/Giờ vàng/.test(await oTlb.innerText()), await oTlb.innerText());
     const bac = oTpn.locator('.lad');
     k('D2 món thường: bậc thang giá các hạng (28.000 · 25.200 · 23.800), hạng của khách đậm', (await bac.count()) === 1 && /28\.000/.test(await bac.innerText()) && /23\.800/.test(await bac.innerText()) && /vàng/i.test(await bac.locator('.me').innerText()) && /25\.200/.test(await bac.locator('.me').innerText()), await oTpn.innerText());
     k('D1 gia_hang rỗng → chỉ giá gốc, không bậc thang', (await oCf.locator('.lad').count()) === 0 && /25\.000đ/.test(await oCf.innerText()));
@@ -236,9 +236,12 @@ async function trinhDuyet(pw) {
     k('E3 không chữ "suất" ở Menu', !/suất/i.test(m));
     await t.locator('.ct.gv').click(); await cho(t);
     k('E1 chạm ô Giờ vàng → khối gv-head + chỉ món Giờ vàng (Trà Lục Bảo)', (await t.locator('.gv-head.live').count()) === 1 && (await t.locator('#catGrid .prod-card').count()) === 1 && /Trà Lục Bảo/.test(await t.locator('#catGrid').innerText()));
-    await t.goto(URL0 + '/mon/tra-luc-bao'); await t.waitForSelector('.detail-name'); await cho(t);
+    const oGv = t.locator('#catGrid .prod-card', { hasText: 'Trà Lục Bảo' });
+    k('E1 nhóm Giờ vàng: ô món có nhãn "Giờ vàng −50%"', /Giờ vàng −50%/.test(await oGv.innerText()));
+    k('D5 nhóm Giờ vàng: món Giờ vàng KHÔNG hiện giá hạng (27.000 / 25.500), không bậc thang', !/27\.000|25\.500/.test(await oGv.innerText()) && (await oGv.locator('.lad').count()) === 0 && /30\.000đ/.test(await oGv.innerText()));
+    await oGv.click(); await t.waitForSelector('.detail-name'); await cho(t); // Trang món mở từ nhóm Giờ vàng
     const tm = await chu(t);
-    k('E1/D5 Trang món Giờ vàng: ghi chú gv-note live, giá gốc, không giá hạng', (await t.locator('.gv-note.on').count()) === 1 && /Giờ vàng −50%/.test(tm) && !/27\.000/.test(tm) && /30\.000đ/.test(tm) && !/suất/i.test(tm), tm.slice(0, 300));
+    k('E1/D5 Trang món Giờ vàng (mở từ nhóm Giờ vàng): ghi chú gv-note live, giá gốc, không giá hạng', (await t.locator('.gv-note.on').count()) === 1 && /Giờ vàng −50%/.test(tm) && !/27\.000/.test(tm) && /30\.000đ/.test(tm) && !/suất/i.test(tm), tm.slice(0, 300));
     await t.goto(URL0 + '/mon/tra-pho-nhi'); await t.waitForSelector('.detail-name'); await cho(t);
     k('D2 Trang món thường: bậc thang lớn, "Giá của bạn" ở hạng Vàng 25.200đ', (await t.locator('.ladd .me').count()) === 1 && /25\.200đ/.test(await t.locator('.ladd .me').innerText()) && /giá của bạn/i.test(await t.locator('.ladd').innerText()));
     await mo(t, '/taikhoan');
@@ -276,8 +279,10 @@ async function trinhDuyet(pw) {
     await mo(t, '/trangchu');
     k('E2 chưa tới giờ: Trang chủ chưa có ô Giờ vàng (PA-A — chỉ khi đang chạy); Menu vẫn báo giờ bắt đầu (dưới)', (await t.locator('.hb-tiles.mot').count()) === 1 && (await t.locator('.hb-t-flash').count()) === 0);
     await mo(t, '/menu');
-    k('E2 chưa tới giờ: nhãn món "Giờ vàng −50% từ 20:00"; gv-head không "live"', /Giờ vàng −50% từ 20:00/.test(await t.locator('.prod-card', { hasText: 'Trà Lục Bảo' }).innerText()) && /^20:00$/.test((await t.locator('.ct.gv small').innerText()).trim()));
     k('D5 chưa tới giờ: món vẫn hiện bậc thang giá hạng bình thường', (await t.locator('.prod-card', { hasText: 'Trà Lục Bảo' }).locator('.lad').count()) === 1);
+    const gio = (await t.locator('.ct.gv small').innerText()).trim();
+    await t.locator('.ct.gv').click(); await cho(t); // luật 20.12: nhãn Giờ vàng chỉ trong nhóm Giờ vàng
+    k('E2 chưa tới giờ: ô Giờ vàng báo 20:00; trong nhóm Giờ vàng nhãn món "Giờ vàng −50% từ 20:00"; gv-head không "live"', /^20:00$/.test(gio) && /Giờ vàng −50% từ 20:00/.test(await t.locator('#catGrid .prod-card', { hasText: 'Trà Lục Bảo' }).innerText()) && (await t.locator('.gv-head.live').count()) === 0, gio);
   });
 
   await ca('e-gv-het-khung', { may: '2026-10-30T07:00:00+07:00', pos: { gioHoatDong: GHD({ bay_gio: BAY('21:59:57') }) } }, async (t) => {

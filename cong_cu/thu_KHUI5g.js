@@ -141,7 +141,7 @@ async function trinhDuyet(pw) {
   });
 
   for (const [tenCa, o, mong] of [
-    ['Giờ vàng', { gv: GV_CHAY, ct: CT }, { t: 'Giờ vàng: giảm 30%', s: 'Đến 10:00 hôm nay', cta: 'Xem Menu ›', di: '/menu' }],
+    ['Giờ vàng', { gv: GV_CHAY, ct: CT }, { t: 'Giờ vàng: giảm 30%', s: 'Đến 10:00 hôm nay', cta: 'Xem Menu ›', di: '/menu/gio-vang' }], // luật 20.12 (KH-GV-TRONG-TAB): banner Giờ vàng mở nhóm Giờ vàng
     ['chương trình', { gv: GV_TAT, ct: CT }, { t: 'Quà sinh nhật', s: 'Tặng 1 ly cho khách sinh nhật', cta: 'Xem ưu đãi ›', di: '/uudai' }],
     ['không có gì', { gv: GV_TAT, ct: [] }, { t: 'Hôm nay bạn muốn uống gì?', s: '', cta: 'Xem Menu ›', di: '/menu' }],
   ]) {
@@ -189,7 +189,7 @@ async function trinhDuyet(pw) {
     k('E1 dải Menu: vệt sáng chạy — --p của .fx-a đổi giữa hai lần đọc cách 500 ms', p1 !== '' && p2 !== '' && p1 !== p2, `${p1} → ${p2}`);
     await t.locator('.dai-qc').click();
     await t.waitForFunction(() => location.pathname === '/menu', null, { timeout: 2000 }).catch(() => {});
-    k('E1 bấm dải (Giờ vàng) → vẫn đúng Menu; không lỗi trang', new URL(t.url()).pathname === '/menu' && loi.length === 0, t.url() + ' ' + loi.join('|'));
+    k('E1 bấm dải (Giờ vàng) → nhóm Giờ vàng của Menu (luật 20.12); không lỗi trang', new URL(t.url()).pathname === '/menu/gio-vang' && loi.length === 0, t.url() + ' ' + loi.join('|'));
   });
   await ca('Trang chủ vệt sáng', {}, async (t) => {
     await mo(t, '/trangchu'); await t.locator('.today.fx-a').waitFor(); await t.waitForTimeout(300);

@@ -66,6 +66,9 @@ cong_cu/thu_KHUUDAIGON.js
 cong_cu/thu_KHDOTCO.js
 cong_cu/thu_KHHD56.js
 cong_cu/thu_KHANHNHAN.js
+cong_cu/thu_KHND2.js
+cong_cu/thu_KHND3b.js
+cong_cu/thu_KHUI3a.js
 ## Bài cũ đổi theo luật mới
 <!-- KHÔNG miễn: bản sửa ĐỎ trên gốc, xanh trên nhánh. -->
 - cong_cu/thu_KHDOI1.js — B7 "lịch sử điểm hiện nguyên reason POS" → vẫn vậy, TRỪ quan_tang (v63, luật chủ quán 13.12: khách thấy "Quán tặng").
@@ -80,6 +83,8 @@ cong_cu/thu_KHANHNHAN.js
 - cong_cu/thu_KHDOTCO.js — G1/G4 (Chromium) "thẻ món Menu + Trang món mở thẳng hiện giá Giờ vàng; Phổ Nhĩ đứng đầu Ưu đãi mới" → luật 20.12: giá Giờ vàng xem ở tab Giờ vàng (và Trang món mở từ tab đó); Menu thường, Ưu đãi nhiều nhất, Trang món mở thẳng giữ giá thường.
 - cong_cu/thu_KHHD56.js — B1 (Chromium) cỡ Lớn Giờ vàng: mở Trang món từ tab Giờ vàng; mở thẳng không giá Giờ vàng.
 - Dữ liệu mẫu (KHÔNG đổi điều kiện kiểm — trên gốc vẫn xanh, đúng như mong đợi): cong_cu/thu_KHANHNHAN.js món E và cong_cu/thu_KHTN3.js món GIAM là món giảm của ĐỢT nhưng thiếu `dot` / `gia_dot` — theo hợp đồng v54 `uu_dai` không `dot` chỉ có thể là Giờ vàng, nên thêm `dot` + `gia_dot` cho đúng hợp đồng (ca KHTN3 "món chỉ giảm nhờ Giờ vàng" dùng bản bỏ `dot`).
+- Phần Chromium theo luật 20.12 (KH-GV-TRONG-TAB): cong_cu/thu_KHUI3a.js E1/D5/E2 (nhãn + giá Giờ vàng xem trong nhóm Giờ vàng; Menu thường không nhãn), cong_cu/thu_KHUI5d.js A5 + cong_cu/thu_KHUI5g.js E1 (banner / dải Giờ vàng → /menu/gio-vang), cong_cu/thu_KHUUDAIGON.js C1 (Cà phê Muối chỉ giảm nhờ Giờ vàng không ở "Ưu đãi nhiều nhất") + D6 (xem ở tab Giờ vàng).
+- Đường đi / dữ liệu mẫu (không đổi điều kiện): cong_cu/thu_KHND3b.js E1 vào Trang món qua ô "Giờ vàng" của Menu rồi về "Tất cả"; cong_cu/thu_KHND2.js món mẫu giảm đợt thêm `dot` + `gia_dot`.
 ## Nghiệm thu
 - Mọi thứ mới khách thấy có khoá + `data-nd`, sửa được ở /admin: gio.gvNhan (Giỏ hàng), menu.gv.khungDen (Menu), gv.nhan.truocGia, gv.ghi.sapC, mon.heSo, hien.mon.heSo (Khung chung / Trang món), gio.diemDuKien, hien.gio.diemDuKien (Giỏ hàng),
   qc.dai.gvDen, qc.gv.tieuDeDen (Khung chung), ud.gv.giamDen, ud.vc.nguon.quan_tang, ud.loai.quan_tang (Ưu đãi), home.gv.den (Trang chủ). Tới được: Đi tới màn → Chữ của màn này / Tìm chữ.

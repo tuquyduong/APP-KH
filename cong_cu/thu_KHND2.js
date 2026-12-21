@@ -25,13 +25,15 @@ const MON = (ma, ten, them = {}) => ({ ma, ten, nhom: 'tea', nhom_ten: 'Trà', n
 const NHAN_BAN = { ma: 'ban_chay', ten: 'Bán chạy', mau: '#8E1B4C', mau_chu: '#FFFFFF' };
 // KH-DOT-CO (chủ quán 22:10 11.12): "Ưu đãi nhiều nhất" CHỈ món có `uu_dai` (v54) — món mẫu mang uu_dai cùng số giảm như trước (CF 33% · TPN 11% · DN 10%).
 const UU = (gia, pt) => ({ gia, pt, hang: [{ hang_id: 2, gia, pt }] });
+// Hợp đồng v54: `uu_dai` không `dot` chỉ có thể là Giờ vàng → món mẫu giảm của ĐỢT mang thêm `dot` + `gia_dot` (soát KH-GV-TRONG-TAB 21.12).
+const DOT = (gia, pt) => ({ dot: { ten: 'Khai trương', pt, cong_hang: false, den: null }, gia_dot: gia, uu_dai: UU(gia, pt) });
 const MENU = [
   MON('TPN', 'Trà Phổ Nhĩ', { gia_hang: [{ hang_id: 2, gia: 40000 }], nhu_cau: ['ngu_ngon', 'ma_la', 'dep_da'], the_chat: ['khi_hu', 'khong_co', 'duong_hu'],
     mo_ta: 'Trà ủ lâu năm, vị êm.', cong_dung: 'Ấm bụng sau bữa ăn.', thanh_phan: 'Lá trà phổ nhĩ, táo đỏ.',
-    gioi_thieu: 'Câu chuyện Phổ Nhĩ.\nDùng nóng ngon hơn.', youtube: `https://youtube.com/shorts/${ID}`, nhan: [NHAN_BAN], uu_dai: UU(40000, 11) }), // v42: giới thiệu + video từ POS · v52 nhãn Bán chạy · v54 uu_dai (KH-DOT-CO)
+    gioi_thieu: 'Câu chuyện Phổ Nhĩ.\nDùng nóng ngon hơn.', youtube: `https://youtube.com/shorts/${ID}`, nhan: [NHAN_BAN], ...DOT(40000, 11) }), // v42: giới thiệu + video từ POS · v52 nhãn Bán chạy · v54 uu_dai (KH-DOT-CO)
   MON('TLB', 'Trà Lục Bảo', { gia: 30000, nhu_cau: ['khong_ro'], mo_ta: '   ', cong_dung: null, thanh_phan: '' }),
-  MON('CF', 'Cà Phê Đen', { nhom: 'cf', nhom_ten: 'Cà phê', gia: 30000, gia_hang: [{ hang_id: 2, gia: 20000 }], nhu_cau: ['tinh_tao'], gioi_thieu: 'Cà phê rang mộc.', youtube: 'https://evil.example/watch?v=dQw4w9WgXcQ', nhan: [NHAN_BAN], uu_dai: UU(20000, 33) }),
-  MON('DN', 'Dưỡng Nhan Lộ', { gia: 50000, gia_hang: [{ hang_id: 2, gia: 45000 }], nhu_cau: ['dep_da'], uu_dai: UU(45000, 10) }),
+  MON('CF', 'Cà Phê Đen', { nhom: 'cf', nhom_ten: 'Cà phê', gia: 30000, gia_hang: [{ hang_id: 2, gia: 20000 }], nhu_cau: ['tinh_tao'], gioi_thieu: 'Cà phê rang mộc.', youtube: 'https://evil.example/watch?v=dQw4w9WgXcQ', nhan: [NHAN_BAN], ...DOT(20000, 33) }),
+  MON('DN', 'Dưỡng Nhan Lộ', { gia: 50000, gia_hang: [{ hang_id: 2, gia: 45000 }], nhu_cau: ['dep_da'], ...DOT(45000, 10) }),
 ];
 const GUIDE = [
   { ten: 'Đặt món và trả bằng ví', thoi_luong: '1 phút', youtube: `https://www.youtube.com/watch?v=${ID}` },
@@ -315,12 +317,13 @@ async function trinhDuyet(pw) {
     });
   }
   // KH-DOT-CO (22:10 11.12): Giờ vàng ĐANG chạy cho Cà Phê Đen — món có uu_dai (POS gửi) vẫn ở Ưu đãi nhiều nhất (thôi luật D5 bỏ món khỏi danh sách)
+  // Luật chủ quán 20.12 (KH-GV-TRONG-TAB): món chỉ giảm nhờ Giờ vàng thì KHÔNG ở đây; Cà Phê Đen có ĐỢT −33% (Giờ vàng không rẻ hơn) → vẫn ở đây với số đợt.
   them('uu-dai-gio-vang', { gio: [], S0: { gvMon: ['CF'] } }, async ({ t }) => {
     await mo(t, '/uudai'); // KH-UUDAI-GON: món đang giảm ở lưới "Ưu đãi mới"
     const dong = t.locator('#rewards .ud-luoi > .prod-card:not(.ud-o) .prod-name');
     await doi(t, async () => (await dong.count()) > 0);
     const ten = await dong.allInnerTexts();
-    k('Ưu đãi mới (màn thật, KH-DOT-CO): Giờ vàng đang chạy cho Cà Phê Đen → món vẫn trong lưới theo uu_dai POS (3 món, Cà Phê Đen đầu)', ten.length === 3 && /Cà Phê Đen/.test(ten[0]), J(ten));
+    k('Ưu đãi mới (màn thật, KH-DOT-CO): Giờ vàng đang chạy cho Cà Phê Đen (món có đợt −33%) → món vẫn trong lưới theo uu_dai đợt của POS (3 món, Cà Phê Đen đầu)', ten.length === 3 && /Cà Phê Đen/.test(ten[0]), J(ten));
   });
   them('huong-dan', { gio: [] }, async ({ t, S }) => {
     await mo(t, '/trangchu');

@@ -282,8 +282,9 @@ async function trinhDuyet(pw) {
         && (await t.locator('#rewards .ud-the, #rewards .the-ud').count()) === 0 && (await t.locator('#rewards .topbar .qr-header-btn').count()) === 0 && (await t.locator('#rewards .ud-dai .qr-header-btn').count()) === 1
         && (await t.evaluate(() => document.querySelectorAll('#rewards [role="button"]:not(.rw-ban) button, #rewards button button').length)) === 0, J(thuTu)); // .rw-ban (khuôn demo, có từ trước) — ## Phát hiện
       const tab = await tabDs(t), ds = await theLuoi(t);
-      k(`C1 [${rong}] LUÔN 2 tab "Ưu đãi nhiều nhất"* · "Giờ vàng"; tab đầu: 4 món có ưu đãi (giá của hạng Vàng do POS gửi, nhãn −% như Menu), % lớn trước`, J(tab) === J(['Ưu đãi nhiều nhất*', 'Giờ vàng'])
-        && J(ds.map((x) => [x.ten, x.gia, x.tag])) === J([['Cà phê Muối', '26.000đ', '-33%'], ['Trà Lục Bảo', '25.200đ', '-28%'], ['Nước ép Cần tây Táo xanh', '33.750đ', '-25%'], ['Tàu hũ Gừng', '21.250đ', '-15%']]), J([tab, ds]));
+      // luật chủ quán 20.12 (KH-GV-TRONG-TAB): Cà phê Muối chỉ giảm nhờ Giờ vàng → chỉ ở tab Giờ vàng, không ở "Ưu đãi nhiều nhất"
+      k(`C1 [${rong}] LUÔN 2 tab "Ưu đãi nhiều nhất"* · "Giờ vàng"; tab đầu: 3 món có ưu đãi KHÔNG tính Giờ vàng (giá của hạng Vàng do POS gửi, nhãn −% như Menu), % lớn trước`, J(tab) === J(['Ưu đãi nhiều nhất*', 'Giờ vàng'])
+        && J(ds.map((x) => [x.ten, x.gia, x.tag])) === J([['Trà Lục Bảo', '25.200đ', '-28%'], ['Nước ép Cần tây Táo xanh', '33.750đ', '-25%'], ['Tàu hũ Gừng', '21.250đ', '-15%']]), J([tab, ds]));
       k(`C1 [${rong}] lưới 2 cột; không tràn ngang`, (await soCot(t, '#rewards .ud-luoi')) === 2 && !(await tranNgang(t)));
       k(`C4 [${rong}] khối dưới: Chương trình đặc biệt, Mã săn sale, Nhập mã, Ví voucher (2 thẻ), Lịch sử điểm`, (await t.locator('#rewards .ct-khoi').count()) === 1 && (await t.locator('#rewards .vc-ss-khoi').count()) === 1
         && (await t.locator('#rewards #ud-vi-voucher').count()) === 1 && (await t.locator('#rewards #ud-vi-voucher ~ .voucher, #rewards .ud-cot:nth-child(2) .voucher').count()) === 2 && (await t.locator('#rewards .tx-item').count()) >= 1);
@@ -562,12 +563,12 @@ async function trinhDuyet(pw) {
   let gvHet = false;
   await may('Ưu đãi Giờ vàng hết', { dongHo: true, gvTra: () => (gvHet ? { dang_chay: false, bat_dau: null, ket_thuc: null, phan_tram: 0, mon: [] } : { dang_chay: true, bat_dau: '10:00', ket_thuc: '12:00', phan_tram: 30, mon: ['CFM'] }) }, async (t, pos) => {
     gvHet = false;
-    await vaoUuDai(t);
+    await vaoUuDai(t); await t.locator('#rewards .ud-moi .hseg button', { hasText: 'Giờ vàng' }).click(); await t.waitForTimeout(300); // luật 20.12: giá Giờ vàng chỉ ở tab Giờ vàng
     const truoc = (await theLuoi(t)).find((x) => x.ten === 'Cà phê Muối');
     gvHet = true; pos.tinh.gv = ''; // POS: Giờ vàng kết thúc — /menu không còn uu_dai Giờ vàng của Cà phê Muối
     await t.clock.fastForward('01:05'); await t.waitForTimeout(1500);
     const sau = (await theLuoi(t)).find((x) => x.ten === 'Cà phê Muối');
-    k('D6 đang ở Ưu đãi, Giờ vàng hết → sau ≤ một chu kỳ làm mới menu (60 s) thẻ Cà phê Muối không còn giá / nhãn Giờ vàng ở tab Ưu đãi nhiều nhất', !!truoc && truoc.tag === '-33%' && !sau, J({ truoc, sau }));
+    k('D6 đang ở Ưu đãi › tab Giờ vàng, Giờ vàng hết → sau ≤ một chu kỳ làm mới menu (60 s) thẻ Cà phê Muối giá Giờ vàng không còn', !!truoc && truoc.tag === '-33%' && !sau, J({ truoc, sau }));
   });
   await trinh.close();
 }

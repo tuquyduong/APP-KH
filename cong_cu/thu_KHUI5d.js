@@ -154,7 +154,7 @@ async function trinhDuyet(pw) {
     const trong = await t.evaluate(() => { const c = document.querySelector('.screens'), e = document.querySelector('.dai-qc'); c.scrollTop = 0; const a = e.getBoundingClientRect().top; c.scrollTop = 120; return { a, b: e.getBoundingClientRect().top, pos: getComputedStyle(e).position, trong: e.parentElement === c }; });
     k('A2 dải nằm TRONG luồng trang: cuộn thì dải trôi theo (không dính / không đè), không position fixed/sticky/absolute', trong.trong && !['fixed', 'sticky', 'absolute'].includes(trong.pos) && trong.b < trong.a, JSON.stringify(trong));
     await di(t, '/uudai'); await dai(t).click();
-    k('A5 bấm dải Giờ vàng → mở Menu', new URL(t.url()).pathname === '/menu', t.url());
+    k('A5 bấm dải Giờ vàng → mở nhóm Giờ vàng của Menu (luật 20.12 KH-GV-TRONG-TAB)', new URL(t.url()).pathname === '/menu/gio-vang', t.url());
     k('E1 không lỗi JS', loi.length === 0, loi.join(' | '));
   });
   await ca('dangnhap', { token: false }, async (t) => {
