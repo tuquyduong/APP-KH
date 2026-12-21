@@ -23,9 +23,10 @@ Bài cũ đổi theo luật mới (chỉ phần Chromium; số ca GitHub không 
 thu_KHHD56 B1 (cỡ Lớn Giờ vàng mở từ tab Giờ vàng; mở thẳng không 32.830đ) — nhánh 36/0. Kết quả trên gốc: xem trang_thai.md.
 SỐ CA cong_cu/thu_KHDOTCO.js: 41
 SỐ CA cong_cu/thu_KHHD56.js: 15
-SỐ CA cong_cu/thu_KHANHNHAN.js: 15
+SỐ CA cong_cu/thu_KHANHNHAN.js: 16
 Dữ liệu mẫu đúng hợp đồng (thêm dot cho món giảm đợt): KHANHNHAN 15/0 · KHTN3 47/0 (gốc vẫn xanh — chỉ đổi dữ liệu, không đổi điều kiện). npm test 183/0.
 Chạy lại toàn bộ bài Chromium (119 bài, 21.12): đỏ do luật 20.12 → đã đổi bài: KHUI3a (87/0), KHUI5d (84/0), KHUI5g (57/0), KHUUDAIGON (161/0), KHND3b (39/0, đường đi), KHND2 (148/0, dữ liệu mẫu). Số ca GitHub không đổi.
 SỐ CA cong_cu/thu_KHND2.js: 30
 SỐ CA cong_cu/thu_KHND3b.js: 21
 SỐ CA cong_cu/thu_KHUI3a.js: 44
+KHANHNHAN thêm ca B4 (món chỉ giảm nhờ Giờ vàng không vào nhóm Nhiều ưu đãi nhất): gốc 15/1 đỏ · nhánh 16/0.

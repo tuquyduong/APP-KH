@@ -95,6 +95,12 @@ async function bo(contents) {
     k('B2 khoá có mặt nhưng null → biểu tượng cũ', nul.every(Boolean), J(nul));
     const hTra = ve(O5, 'tra');
     k('B3 nhóm của quán không đổi: Trà Đông Y vẫn ảnh nhom_ds (không lấy ảnh nhóm đặc biệt)', src(nut(hTra)) === A('nhom-tra') && src(tieu(hTra)) === A('nhom-tra'), nut(hTra));
+    { // luật chủ quán 20.12 (KH-GV-TRONG-TAB) + hợp đồng v54: `uu_dai` không `dot` chỉ là Giờ vàng → không vào nhóm "Nhiều ưu đãi nhất" (giá Giờ vàng chỉ ở nhóm Giờ vàng)
+      const dot = ve(O5, 'nhieu-uu-dai-nhat');
+      const dlGv = dl(O5); dlGv.data = dlGv.data.map(({ dot: _d, gia_dot: _g, ...m }) => m);
+      let gv = ''; try { gv = U.ve(dlGv, 'nhieu-uu-dai-nhat'); } catch (e) { gv = `LOI ${e && e.message}`; }
+      k('B4 nhóm "Nhiều ưu đãi nhất": món giảm của ĐỢT có mặt; cùng món mà chỉ giảm nhờ Giờ vàng (uu_dai không dot) thì KHÔNG có', dot.includes('Món E') && !gv.includes('Món E') && !gv.startsWith('LOI'), gv.slice(0, 160));
+    }
     U.datBanNoiDung({ so_ban: 2, gia_tri: {} });
     const hCu = ve(O5, '');
     k('B3 kiểu Menu hiện tại (mặc định): không nhóm đặc biệt, không ảnh nhóm đặc biệt nào; ô Tất cả vẫn ảnh tat_ca', !/db-(ban|uu|moi|hot|db)/.test(hCu) && hCu.includes(A('tat')), hCu.slice(0, 200));
