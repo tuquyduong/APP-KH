@@ -53,8 +53,8 @@ export const khongGvSap = (x, tt) => !!tt && (tt.pha === 'truoc' || tt.pha === '
  * Luật chủ quán 20.12 (KH-GV-TRONG-TAB, chọn phương án B): giá Giờ vàng CHỈ hiện trong tab Giờ vàng (Ưu đãi › Giờ vàng, nhóm Giờ vàng ở Menu, Trang món mở từ đó).
  * Mọi chỗ khác (Menu, Trang chủ, Trang món mở từ Menu, "Ưu đãi nhiều nhất") hiện món NHƯ KHÔNG có Giờ vàng — để món không bị "rẻ rúng".
  * Nhận ra giá Giờ vàng KHÔNG cần /gio-vang (hợp đồng v54): `uu_dai` có mà không `dot` → chỉ có thể là Giờ vàng; có `dot` mà `uu_dai.gia` < `gia_dot` → Giờ vàng thắng đợt
- * (luật chọn của POS; bằng nhau = đợt). Khi đó hiện số ĐỢT của POS: vãng lai `gia_dot` + `dot.pt`; khách có hạng `gia_hang` (hạng + đợt, KHÔNG gồm Giờ vàng) với % tính đúng
- * công thức hợp đồng v56 ("% so với giá gốc, làm tròn") — KHÔNG mượn `dot.pt` cho hạng.
+ * (luật chọn của POS; bằng nhau = đợt). Khi đó hiện số ĐỢT của POS: vãng lai `gia_dot` + `dot.pt`; khách có hạng `gia_hang` (hạng + đợt, KHÔNG gồm Giờ vàng) — POS không gửi %
+ * của hạng ngoài Giờ vàng nên dòng hạng mang `pt: 0` (= giaMotLy hiện đúng giá hạng, KHÔNG nhãn %, không vào "Ưu đãi nhiều nhất"); App không tự tính % (không mượn `dot.pt`).
  * Cỡ khác Thường: Giờ vàng cộng chênh lệch cố định còn đợt theo % → không suy được từ cỡ Thường. Món không đợt → `co[].uu_dai` null (chỉ có thể là Giờ vàng); món có đợt
  * mà Giờ vàng đang chạy cho món (thắng ở cỡ Thường, hoặc mã có trong `maGv`) → BỎ khoá `co[].uu_dai` → giaMotLy đi đường v55: khách có hạng dòng `co[].gia_hang`
  * (hạng + đợt), không dòng → không số (chỉ tên cỡ + −% đợt). Không bao giờ hiện số thấp hơn số POS tính ngoài Giờ vàng.
@@ -69,9 +69,8 @@ export function anGioVang(mon, maGv) {
   const boCo = !dot || laGv || maGv.has(mon.ma); // cỡ khác Thường có thể đang mang giá Giờ vàng
   const coKhac = (c) => !!c && c.ma !== CO_THUONG && !!c.uu_dai && boCo;
   if (!laGv && !coKhoaGvSap(mon) && !(dsCo && dsCo.some((c) => coKhoaGvSap(c) || coKhac(c)))) return mon;
-  const ptGoc = (g) => (laSo(mon.gia) && mon.gia > 0 && laSo(g) && g >= 0 && g <= mon.gia ? Math.round((mon.gia - g) * 100 / mon.gia) : null);
   const uuDot = !laGv ? u : dot && laSo(mon.gia_dot) && laSo(mon.dot.pt)
-    ? { gia: mon.gia_dot, pt: mon.dot.pt, hang: (Array.isArray(mon.gia_hang) ? mon.gia_hang : []).filter((h) => h && ptGoc(h.gia) !== null).map((h) => ({ hang_id: h.hang_id, gia: h.gia, pt: ptGoc(h.gia) })) }
+    ? { gia: mon.gia_dot, pt: mon.dot.pt, hang: (Array.isArray(mon.gia_hang) ? mon.gia_hang : []).filter((h) => h && laSo(h.gia) && h.gia >= 0).map((h) => ({ hang_id: h.hang_id, gia: h.gia, pt: 0 })) }
     : null;
   const bo = (c) => {
     if (!c || typeof c !== 'object') return c;

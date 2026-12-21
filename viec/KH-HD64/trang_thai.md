@@ -79,8 +79,8 @@ Phần còn lại: xanh. --day-du (KHONG_TRINH_DUYET=1) 186/0.
 Lỗi tìm: (1) % của khách có hạng khi Giờ vàng thắng đợt mượn `dot.pt` (sai — `gia_hang` gồm cả hạng); (2) thư + chú thích mô tả cỡ Lớn khác code (giaMotLy trả null cho cả khách có hạng); (3) quyết định "là Giờ vàng" chỉ theo cỡ Thường áp cho mọi cỡ (Giờ vàng cộng chênh lệch cố định, đợt theo % → có thể khác nhau từng cỡ; lộ giá Giờ vàng ở cỡ nhỏ / xoá giá đợt đúng của cỡ Lớn).
 Nghi ngờ: biên `<` / `<=` chưa có ca; làm tròn 1đ; H14 `.every` trên danh sách rỗng vẫn xanh; POS giả gán Giờ vàng không theo luật chọn; thư / phiếu "Mở lúc" chưa nói phạm vi tab.
 Đã sửa:
-- `anGioVang`: % hạng = công thức v56 (so giá gốc, làm tròn); cỡ Thường = món; cỡ khác: món không đợt → `co[].uu_dai` null; món có đợt mà Giờ vàng thắng HOẶC mã có trong maGv → bỏ khoá `co[].uu_dai` → giaMotLy đường v55 (khách có hạng `co[].gia_hang` = hạng + đợt; vãng lai không số).
-- Bài: I1b (% hạng 15), I1c (Lớn: hạng 38.500, vãng lai null), I1d (Giờ vàng chỉ thắng cỡ khác; cỡ nhỏ không đợt; biên bằng nhau = đợt), H14 đòi Lục Bảo có mặt. Đột biến 5 kiểu đều đỏ (bang_chung_do).
+- `anGioVang`: khách có hạng hiện giá `gia_hang` KHÔNG nhãn % (dòng hạng `pt: 0`; lần đầu tính % theo công thức v56 nhưng bộ kiểm KHUI3a D1 cấm tính % trong giaHang.js — App không tự tính → bỏ); cỡ Thường = món; cỡ khác: món không đợt → `co[].uu_dai` null; món có đợt mà Giờ vàng thắng HOẶC mã có trong maGv → bỏ khoá `co[].uu_dai` → giaMotLy đường v55 (khách có hạng `co[].gia_hang` = hạng + đợt; vãng lai không số).
+- Bài: I1b (khách có hạng 29.900đ, không %), I1c (Lớn: hạng 38.500, vãng lai null), I1d (Giờ vàng chỉ thắng cỡ khác; cỡ nhỏ không đợt; biên bằng nhau = đợt), H14 đòi Lục Bảo có mặt. Đột biến 5 kiểu đều đỏ (bang_chung_do).
 - POS giả: món có đợt chỉ lấy Giờ vàng khi giá Giờ vàng thấp hơn `gia_dot`.
 - Thư POS + phiếu: sửa mô tả cỡ Lớn, phạm vi "Mở lúc" (nhóm / tab Giờ vàng); thêm câu hỏi POS về làm tròn `uu_dai.gia` = `gia_dot`.
 Còn lại (ghi): /gio-vang lỗi (maGv rỗng) + món có đợt + Giờ vàng chỉ thắng cỡ khác → cỡ đó có thể lộ (rất hiếm). Luật Giờ vàng ↔ hạng của POS chưa ghi trong hợp đồng.

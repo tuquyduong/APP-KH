@@ -31,4 +31,4 @@ SỐ CA cong_cu/thu_KHND3b.js: 21
 SỐ CA cong_cu/thu_KHUI3a.js: 44
 KHANHNHAN thêm ca B4 (món chỉ giảm nhờ Giờ vàng không vào nhóm Nhiều ưu đãi nhất): gốc 15/1 đỏ · nhánh 16/0.
 Soát lại bản sửa (21.12, vòng 2): thêm I1c, I1d; I1b kiểm % hạng; H14 đòi Lục Bảo có mặt. Gốc 131ffd3: đỏ (hàm chưa có). Nhánh 38/0.
-Đột biến: % hạng mượn dot.pt → 37/1 · giữ uu_dai cỡ Lớn → 36/2 · bỏ maGv.has → 37/1 · gvThangDot dùng <= → 37/1 · bỏ null cỡ khi không đợt → 37/1.
+Đột biến: % hạng mượn dot.pt (pt: mon.dot.pt) → 37/1 · giữ uu_dai cỡ Lớn → 36/2 · bỏ maGv.has → 37/1 · gvThangDot dùng <= → 37/1 · bỏ null cỡ khi không đợt → 37/1.

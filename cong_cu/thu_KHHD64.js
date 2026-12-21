@@ -83,9 +83,9 @@ async function tinh() {
     return a.uu_dai === null && a.uu_dai_gv_sap === null && a.co[0].uu_dai === null && a.co[0].uu_dai_gv_sap === null && gvMon.uu_dai.gia === 15000
       && b.uu_dai.gia === 24000 && GH.anGioVang(gvMon, null) === gvMon;
   }));
-  k('I1b món có ĐỢT mà Giờ vàng thắng (uu_dai.gia < gia_dot) → hiện số đợt của POS: vãng lai gia_dot + dot.pt; hạng = gia_hang với % ĐÚNG so giá gốc (15%, không mượn dot.pt 10%); cỡ Thường = món', an(() => {
-    const c = GH.anGioVang(dotGvMon, new Set()), kh = GH.uuDaiChoKhach(c, { id: 2 });
-    return c.uu_dai.gia === 31500 && c.uu_dai.pt === 10 && kh.gia === 29900 && kh.pt === 15 && c.co[0].uu_dai.gia === 31500 && GH.gvThangDot(dotGvMon) && !GH.gvThangDot(dotMon) && dotGvMon.uu_dai.gia === 17500;
+  k('I1b món có ĐỢT mà Giờ vàng thắng (uu_dai.gia < gia_dot) → hiện số đợt của POS: vãng lai gia_dot + dot.pt; khách có hạng giá gia_hang (29.900đ) KHÔNG nhãn % (POS không gửi % hạng — không mượn dot.pt); cỡ Thường = món', an(() => {
+    const c = GH.anGioVang(dotGvMon, new Set()), kh = GH.uuDaiChoKhach(c, { id: 2 }), vl = GH.uuDaiChoKhach(c, null);
+    return c.uu_dai.gia === 31500 && vl.pt === 10 && kh === null && GH.giaMotLy(c, { id: 2 }) === 29900 && GH.giaMotLy(c, null) === 31500 && c.co[0].uu_dai.gia === 31500 && GH.gvThangDot(dotGvMon) && !GH.gvThangDot(dotMon) && dotGvMon.uu_dai.gia === 17500;
   }));
   k('I1c cỡ Lớn khi Giờ vàng thắng đợt: bỏ giá Giờ vàng của cỡ; khách có hạng = co[].gia_hang (hạng + đợt, 38.500đ); vãng lai không số (không đoán)', an(() => {
     const c = GH.anGioVang(dotGvMon, new Set());
