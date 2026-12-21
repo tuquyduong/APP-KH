@@ -65,6 +65,7 @@ cong_cu/thu_KHNHAPMA2.js
 cong_cu/thu_KHUUDAIGON.js
 cong_cu/thu_KHDOTCO.js
 cong_cu/thu_KHHD56.js
+cong_cu/thu_KHANHNHAN.js
 ## Bài cũ đổi theo luật mới
 <!-- KHÔNG miễn: bản sửa ĐỎ trên gốc, xanh trên nhánh. -->
 - cong_cu/thu_KHDOI1.js — B7 "lịch sử điểm hiện nguyên reason POS" → vẫn vậy, TRỪ quan_tang (v63, luật chủ quán 13.12: khách thấy "Quán tặng").
@@ -78,6 +79,7 @@ cong_cu/thu_KHHD56.js
 - cong_cu/thu_KHQC1.js — B4/C2, cong_cu/thu_KHUI5d.js — A3 (2 ca) + A4, cong_cu/thu_KHUI5g.js — C2.2 (2 ca): đích banner / dải Giờ vàng 'menu' → 'giovang' (nhóm Giờ vàng — luật 20.12).
 - cong_cu/thu_KHDOTCO.js — G1/G4 (Chromium) "thẻ món Menu + Trang món mở thẳng hiện giá Giờ vàng; Phổ Nhĩ đứng đầu Ưu đãi mới" → luật 20.12: giá Giờ vàng xem ở tab Giờ vàng (và Trang món mở từ tab đó); Menu thường, Ưu đãi nhiều nhất, Trang món mở thẳng giữ giá thường.
 - cong_cu/thu_KHHD56.js — B1 (Chromium) cỡ Lớn Giờ vàng: mở Trang món từ tab Giờ vàng; mở thẳng không giá Giờ vàng.
+- Dữ liệu mẫu (KHÔNG đổi điều kiện kiểm — trên gốc vẫn xanh, đúng như mong đợi): cong_cu/thu_KHANHNHAN.js món E và cong_cu/thu_KHTN3.js món GIAM là món giảm của ĐỢT nhưng thiếu `dot` / `gia_dot` — theo hợp đồng v54 `uu_dai` không `dot` chỉ có thể là Giờ vàng, nên thêm `dot` + `gia_dot` cho đúng hợp đồng (ca KHTN3 "món chỉ giảm nhờ Giờ vàng" dùng bản bỏ `dot`).
 ## Nghiệm thu
 - Mọi thứ mới khách thấy có khoá + `data-nd`, sửa được ở /admin: gio.gvNhan (Giỏ hàng), menu.gv.khungDen (Menu), gv.nhan.truocGia, gv.ghi.sapC, mon.heSo, hien.mon.heSo (Khung chung / Trang món), gio.diemDuKien, hien.gio.diemDuKien (Giỏ hàng),
   qc.dai.gvDen, qc.gv.tieuDeDen (Khung chung), ud.gv.giamDen, ud.vc.nguon.quan_tang, ud.loai.quan_tang (Ưu đãi), home.gv.den (Trang chủ). Tới được: Đi tới màn → Chữ của màn này / Tìm chữ.
