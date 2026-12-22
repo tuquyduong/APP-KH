@@ -87,7 +87,7 @@ export function anGioVang(mon, maGv, gvDang = false) {
 /** Món có trong Giờ vàng hôm nay (`maGv` — v62 theo `gia_mon`) và không bị khongGvSap → `tt`; còn lại null. MỘT hàm cho thẻ món, Trang món, nhóm Giờ vàng ở Menu, tab Giờ vàng ở Ưu đãi. */
 export const gvCuaMon = (tt, maGv, mon) => (tt && mon && maGv.has(mon.ma) && !khongGvSap(mon, tt) ? tt : null);
 
-/** v64 (DIEM-HESO-2): hệ số điểm của món — số nguyên 2–5 → số đó (nhãn "×N điểm"); 1 / thiếu / sai dạng → null (không vẽ). Chỉ để hiện, App không tự tính điểm. */
+/** v64 → v65 (DIEM-HESO-3): hệ số điểm của món — 1,5 – 10 bước 0,5 → số đó (nhãn "×N điểm", lẻ viết "×1,5"); 1 / thiếu / sai dạng → null (không vẽ). Chỉ để hiện, App không tự tính điểm. */
 // v65 DIEM-HESO-3: hệ số 1 – 10, bước 0,5 (có thể lẻ, vd 1.5). Ngoài khuôn → null (không vẽ — không hiện số lạ).
 const laHeSo = (n) => typeof n === 'number' && Number.isFinite(n) && n > 1 && n <= 10 && Number.isInteger(n * 2);
 export function heSoDiem(mon) {

@@ -34,3 +34,4 @@ Soát lại bản sửa (21.12, vòng 2): thêm I1c, I1d; I1b kiểm % hạng; H
 Đột biến: % hạng mượn dot.pt (pt: mon.dot.pt) → 37/1 · giữ uu_dai cỡ Lớn → 36/2 · bỏ maGv.has → 37/1 · gvThangDot dùng <= → 37/1 · bỏ null cỡ khi không đợt → 37/1.
 v65 + v66 (22.12): thêm A2, J1, J2, J3, H2b; E1 đổi theo dải mới 1–10 bước 0,5. Gốc 131ffd3: đỏ (hàm / khoá / bản chép v66 chưa có). Nhánh 42/0.
 Đột biến: chữ mặc định có "Flash sale" → J3 + F đỏ (40/2) · vẽ cả hai nhãn (bỏ "dot ? null :") → J2 đỏ (41/1).
+Soát v65/v66: thêm H2c (Chromium, món hệ số 1 trong đợt nhân điểm) — bỏ phần sửa coNhanHeSo → 80/1 đỏ (H2c); sau sửa 81/0. J3 chặt hơn (số ca tĩnh không đổi: 42).

@@ -1,7 +1,7 @@
 # KH-HD64 — chép hợp đồng /api/kh v62 + v63 + v64 (POS origin/main 2be4389): Giờ vàng mức riêng từng món + giá báo trước, Quán tặng, hệ số điểm
 <!-- Việc thường [Th] (chỉ hiện — App không tính tiền / điểm). Thư POS `THONG_BAO_POS_GUI_APPKH_18122026c.md`. Không cửa mới, không mã lỗi mới. Model: Opus (chat làm thẳng). -->
 ## Mục tiêu
-1. thiet_ke/HOP_DONG_API_KH.md = bản POS v64 (trùng từng byte viec/KH-HD64/hop_dong_v64.md).
+1. thiet_ke/HOP_DONG_API_KH.md = bản POS mới nhất: v64 (viec/KH-HD64/hop_dong_v64.md) rồi v66 (mục 8–9, viec/KH-HD64/hop_dong_v66.md) — trùng từng byte.
 2. v62 GIOVANG-1 (luật chủ quán GV-TRUOC-1 13.12):
    - `gia_mon[]` → % RIÊNG từng món (nhãn món, nhãn ảnh, Trang món); món thật sự giảm = mã trong `gia_mon` (mon[] có thể gồm món không giảm được).
    - Các món khác % → chữ chung "giảm đến X%" (Ưu đãi, đầu nhóm Giờ vàng ở Menu), "tới −X%" (ô Trang chủ, dải / banner App tự viết); cùng % giữ câu cũ.
@@ -104,8 +104,9 @@ cong_cu/thu_KHUI3a.js
   qc.dai.gvDen, qc.gv.tieuDeDen (Khung chung), ud.gv.giamDen, ud.vc.nguon.quan_tang, ud.loai.quan_tang (Ưu đãi), home.gv.den (Trang chủ). Tới được: Đi tới màn → Chữ của màn này / Tìm chữ.
 - Demo ảnh cho chủ quán duyệt TRƯỚC khi gộp (trang demo 20.12).
 - Thử tay (sau khi gộp): POS › Giờ vàng đặt mức riêng từng món, giờ bắt đầu sau giờ hiện tại → App Menu › nhóm Giờ vàng thấy nhãn mờ "Mở lúc …" (Menu thường KHÔNG thấy — luật 20.12); Ưu đãi › Giờ vàng thẻ mờ có giá; tới giờ sáng lên. Trong giờ: Menu thường giá như ngày thường, giỏ có nhãn "Giờ vàng".
-  POS › Kho › Món & công thức đặt hệ số 3 → thẻ món "×3 điểm", giỏ "Dự kiến nhận N điểm".
+  POS › Kho › Món & công thức đặt hệ số 3 → thẻ món "×3 điểm", giỏ "Dự kiến nhận N điểm". POS tặng tay 5 điểm → Lịch sử điểm "Quán tặng".
   v65: hệ số 1,5 → "×1,5 điểm"; POS › Cài đặt › Đợt nhân điểm ×2 tới 25/12 cho một món → thẻ món chỉ "×2 điểm tới 25/12".
-- v65 mục mới có khoá + `data-nd`, sửa được ở /admin: mon.heSoDot (Khung chung — Đi tới màn Menu → Chữ của màn này / Tìm chữ "tới"); dùng chung công tắc hien.mon.heSo. POS tặng tay 5 điểm → Lịch sử điểm "Quán tặng".
+- v65 mục mới có khoá + `data-nd`, sửa được ở /admin: mon.heSoDot (Khung chung — Đi tới màn Menu → Chữ của màn này / Tìm chữ "tới"); dùng chung công tắc hien.mon.heSo.
 ## Phát hiện
+- (v66, 22.12) Điều kiện sử dụng `src/noiDung/coDinh/dieu_kien_v1.md` mục 8.4 còn chữ "giờ Flash sale". Văn bản pháp lý có số bản (đổi chữ = bản mới, khách có thể phải đồng ý lại) → KHÔNG tự sửa; hỏi chủ quán (ghép vào lần sửa điều kiện tới hoặc ra bản v2 ngay).
 - src/App.jsx (daTra — sau khi trả QR) lấy lại /menu bằng `ngam(() => menu.taiLai(true))`: POS lỗi lúc đó → menu lật sang "Giá cập nhật lúc …". Nên đổi sang `menu.lamMoiNgam()` ở một việc nhỏ sau (soát vòng 3 KH-HD64).

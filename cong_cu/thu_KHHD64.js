@@ -134,9 +134,10 @@ async function tinh() {
   { // v66 LOI-NHO-1: khách không thấy chữ "Flash" — mọi chữ mặc định (/admin) và chữ trong màn không có "flash"; App không so CHỮ câu lỗi POS
     const fs2 = require('fs'), path2 = require('path');
     const ds = (d) => fs2.readdirSync(path2.join(GOC, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? ds(path2.join(d, e.name)) : /\.(js|jsx)$/.test(e.name) ? [path2.join(d, e.name)] : []));
-    const chu = ds('src').map((f) => [f, docTho(f).replace(/\/\/.*$|\/\*[\s\S]*?\*\//gm, '')]);
-    const lo = chu.filter(([, t]) => /(['"`])[^'"`\n]*\bflash\b[^'"`\n]*\1/i.test(t.replace(/className=(["'`])[^"'`]*\1|'giam_flash'|code === '[A-Z_]+'/g, ''))).map(([f]) => f);
-    k('J3 v66: không chữ "flash" nào trong chuỗi của src/ (chữ khách thấy); không so chữ "flash sale" của câu lỗi POS', lo.length === 0 && !chu.some(([, t]) => /flash sale/i.test(t)), J(lo));
+    // Cách chặt: bỏ đúng các TÊN nội bộ đã biết (lớp CSS, khoá máy, mã lỗi), còn lại KHÔNG được có "flash" ở bất cứ đâu trong .js / .jsx (chuỗi, chữ JSX, template nhiều dòng).
+    const TEN_NOI_BO = /hb-t-flash|hbFlash|p\.flash|giam_flash|DON_FLASH_KHONG_DIEM/g;
+    const lo = ds('src').filter((f) => /flash/i.test(docTho(f).replace(TEN_NOI_BO, '')));
+    k('J3 v66: src/ (.js/.jsx) không còn chữ "flash" nào ngoài tên nội bộ đã biết (khách không thấy "Flash sale")', lo.length === 0, J(lo));
   }
   const bg = (them) => DD && DD.docBaoGia({ tong: 39000, dong: [], giam: [], ...them });
   k('E2 docBaoGia: diem_du_kien nguyên > 0 → diemDuKien; 0 / âm / lẻ / thiếu → 0 (dòng ẩn)', an(() => !!DD && bg({ diem_du_kien: 12 }).diemDuKien === 12
@@ -159,7 +160,7 @@ async function tinh() {
   const dm = DM ? DM.DANH_MUC || [] : [];
   const m = (kh) => dm.find((x) => x.khoa === kh);
   const KHOA = ['gio.gvNhan', 'menu.gv.khungDen', 'gv.nhan.truocGia', 'gv.ghi.sapC', 'mon.heSo', 'mon.heSoDot', 'hien.mon.heSo', 'gio.diemDuKien', 'hien.gio.diemDuKien', 'qc.dai.gvDen', 'qc.gv.tieuDeDen', 'ud.gv.giamDen', 'ud.vc.nguon.quan_tang', 'ud.loai.quan_tang', 'home.gv.den'];
-  k('G1 mọi chữ mới là mục danh mục sửa được ở /admin (14 khoá)', KHOA.every((x) => !!m(x)), KHOA.filter((x) => !m(x)).join(','));
+  k('G1 mọi chữ mới là mục danh mục sửa được ở /admin (15 khoá)', KHOA.every((x) => !!m(x)), KHOA.filter((x) => !m(x)).join(','));
   k('G1 mặc định đúng chữ đã đưa chủ quán duyệt', !!m('ud.loai.quan_tang') && m('ud.loai.quan_tang').macDinh === 'Quán tặng' && m('ud.vc.nguon.quan_tang').macDinh === 'Quán tặng'
     && m('mon.heSo').macDinh === '×{so} điểm' && m('mon.heSoDot').macDinh === '×{so} điểm tới {den}' && m('gio.diemDuKien').macDinh === 'Dự kiến nhận {so} điểm' && m('gv.nhan.truocGia').macDinh === 'Mở lúc {batDau} · {gia}'
     && m('hien.mon.heSo').macDinh === true && m('hien.gio.diemDuKien').macDinh === true);
@@ -186,7 +187,7 @@ async function trinhDuyet() {
   async function may(ten, { rong = 390, dang = false, gvSap = true, diem = 12, gv = null, sua = null } = {}, chay) {
     const pos = taoPos();
     if (sua) sua(pos);
-    Object.assign(pos.tinh, { gvSap: gv || (gvSap ? GV(dang) : null), heSo: { TPN: 3, CFM: 1.5, NEC: 1.5 }, nhanDot: { NEC: { he_so: 2, den: '2026-12-25' } }, diemDuKien: diem, hetHang: 'THH' });
+    Object.assign(pos.tinh, { gvSap: gv || (gvSap ? GV(dang) : null), heSo: { TPN: 3, CFM: 1.5, NEC: 1.5 }, nhanDot: { NEC: { he_so: 2, den: '2026-12-25' }, THH: { he_so: 2.5, den: '2026-12-24' } }, diemDuKien: diem, hetHang: 'THH' });
     pos.menu.data.find((m) => m.ma === 'TPN').co = JSON.parse(J(DOT_CO.TPN.co)); // món 2 cỡ (Thường / Lớn) — cỡ Lớn POS báo trước null
     pos.goiMenu = 0; const goc = pos.traLoiKh; pos.traLoiKh = (pt, d, ...r) => { if (pt === 'GET' && d === '/menu') pos.goiMenu++; return goc(pt, d, ...r); };
     const kh = pos.khach.get('0909123456');
@@ -262,6 +263,11 @@ async function trinhDuyet() {
     const ls = await t.locator('#rewards .tx-item .info .t').allInnerTexts();
     k('H8 Lịch sử điểm: dòng quan_tang hiện "Quán tặng" (không lộ lý do nội bộ); dòng khác giữ reason POS', J(ls) === J(['Quán tặng', 'Điểm đơn #HD0012 (×1)']), J(ls));
     k('H8 Ví voucher: chip nguồn "Quán tặng"', /Quán tặng/.test(await t.locator('#rewards .vc-chip').first().innerText()));
+  });
+  await may('đợt nhân điểm, món hệ số 1 không nhu cầu', { sua: (pos) => { pos.menu.data.find((x) => x.ma === 'THH').nhu_cau = []; } }, async (t) => {
+    await t.goto(URL0 + '/menu'); await the(t, 'Tàu hũ').waitFor(); await cho(t);
+    const thh = await the(t, 'Tàu hũ').locator('.nhan-he-so').allInnerTexts();
+    k('H2c v65 Menu: món hệ số 1, không nhãn nhu cầu, trong đợt nhân điểm VẪN có nhãn "×2,5 điểm tới 24/12"', J(thh.map((x) => x.trim())) === J(['×2,5 điểm tới 24/12']), J(thh));
   });
   await may('đợt + Giờ vàng thắng', { dang: true, sua: (pos) => { const m = pos.menu.data.find((x) => x.ma === 'TLB'); m.dot = { ten: 'Khai trương', pt: 10, cong_hang: false, den: '2026-12-31' }; m.gia_dot = 31500; } }, async (t) => {
     await t.goto(URL0 + '/menu'); await the(t, 'Trà Lục Bảo').waitFor(); await cho(t);

@@ -65,8 +65,8 @@ export function GhiChuGioVang({ tt, pt = tt.phanTram, sap = null }) {
   );
 }
 
-/** v64: nhãn "×N điểm" của món có hệ số điểm > 1 (POS `he_so_diem`); 1 / thiếu / quán tắt ở /admin (`hien.mon.heSo`) → không vẽ. `lop` = lớp thêm theo chỗ đặt. */
-export const coNhanHeSo = (mon) => !!heSoDiem(mon) && ndHien('hien.mon.heSo');
+/** Nhãn điểm của món: v64/v65 "×N điểm" (hệ số món > 1, lẻ được) hoặc v65 "×N điểm tới dd/mm" (đợt nhân điểm — thay nhãn món); quán tắt ở /admin (`hien.mon.heSo`) → không vẽ. `lop` = lớp thêm theo chỗ đặt. */
+export const coNhanHeSo = (mon) => (!!nhanDiemDot(mon) || !!heSoDiem(mon)) && ndHien('hien.mon.heSo'); // v65: món hệ số 1 trong đợt nhân điểm cũng có nhãn
 // v65: đợt nhân điểm (nhan_diem_dot) THAY nhãn hệ số món — không vẽ cả hai; hệ số lẻ viết "×1,5".
 export function NhanHeSo({ mon, lop = '' }) {
   if (!ndHien('hien.mon.heSo')) return null;

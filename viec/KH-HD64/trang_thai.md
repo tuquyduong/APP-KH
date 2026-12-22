@@ -89,3 +89,9 @@ Còn lại (ghi): /gio-vang lỗi (maGv rỗng) + món có đợt + Giờ vàng 
 Lỗi: (1) cỡ Lớn mất giá đợt cả ngày vì `maGv` = món có Giờ vàng HÔM NAY (không xét pha) → ĐÃ SỬA: `anGioVang(mon, maGv, gvDang)` chỉ bỏ `co[].uu_dai` khi Giờ vàng ĐANG chạy; I1d thêm ca chưa tới giờ giữ giá đợt; đột biến bỏ gvDang → I1d đỏ. (4) thư / chú thích lệch code → khớp sau sửa (1).
 (2)(3) khách hội viên, món vừa đợt vừa Giờ vàng rẻ hơn, trong giờ Giờ vàng, ngoài tab: thấy bậc thang có cột "Thường" = giá gốc, không nhãn −%, món vắng ở "Ưu đãi nhiều nhất". Gốc rễ: POS không gửi giá/% ưu đãi KHÔNG gồm Giờ vàng cho hạng; App không được tự tính % (bộ kiểm KHUI3a D1). → Thư xin POS `uu_dai_dot`; hỏi chủ quán đưa lên web ngay hay chờ.
 Gọn: bỏ lọc thừa `h.gia >= 0` (dongUuDaiHang đã kiểm).
+
+## v65 + v66 (22.12) — chép hợp đồng v66, hệ số điểm lẻ, đợt nhân điểm, bỏ chữ flash
+- Tĩnh KHHD64 42/0 · có trình duyệt 79/0 (trước sửa soát) · KHKHOP1 90/0 · KHKHOP2 25/0 · KHMENUHL2 46/0 · npm test 183/0 · --day-du 186/0 · cổng ĐẠT.
+- Soát độc lập (22.12) KHÔNG ĐẠT → sửa: (1) thẻ Menu món hệ số 1 trong đợt nhân điểm mất nhãn — `coNhanHeSo` (GiaMon.jsx) chỉ xét hệ số món → thêm nhanDiemDot; ca H2c (món hệ số 1, không nhu cầu).
+  (2) Điều kiện sử dụng dieu_kien_v1.md còn "Flash sale" → ghi Phát hiện, hỏi chủ quán (văn bản có số bản). (3) J3 chặt hơn: bỏ tên nội bộ đã biết rồi cấm "flash" ở MỌI chỗ trong .js/.jsx.
+  (4) chú thích / tên ca / phiếu sửa chữ. Nghi ngờ còn lại (ghi, không làm): ngày `den` không có thật; menu lưu máy khi mất mạng có thể hiện "tới dd/mm" sau khi hết đợt.
