@@ -18,7 +18,7 @@
 //   gvSap (KH-HD64, hợp đồng v62 GIOVANG-1): { mon: { <mã>: { pt, gia, co?: { <mã cỡ>: { pt, gia } } } }, bat_dau, ket_thuc, dang?, sapNull?: [mã] } — Giờ vàng mức riêng từng món (cỡ không ghi trong `co` → báo trước null cho cỡ đó).
 //     dang false (mặc định): CHƯA chạy → /gio-vang dang_chay false + gia_mon[]; /menu mỗi món (và co[]) có `uu_dai_gv_sap` (null khi món không có mức).
 //     dang true: ĐANG chạy → /gio-vang dang_chay true + gia_mon[]; /menu `uu_dai` = mức của món (dot null), `uu_dai_gv_sap` null. Tắt (mặc định null) → menu / gio-vang như cũ.
-//   heSo (v64 DIEM-HESO-2): { <mã>: 1–5 } → /menu mọi món có `he_so_diem` (món không ghi = 1). diemDuKien (v64): số → /gio/bao-gia có `diem_du_kien`. Tắt (null) → như cũ.
+//   heSo (v64 DIEM-HESO-2; v65 1–10 bước 0,5): { <mã>: hệ số } → /menu mọi món có `he_so_diem` (món không ghi = 1). nhanDot (v65): { <mã>: { he_so, den } } → `nhan_diem_dot`. diemDuKien (v64): số → /gio/bao-gia có `diem_du_kien`. Tắt (null) → như cũ.
 // Khuôn dựng App (esbuild main.jsx + CSS gộp vào index.html) chép từ cong_cu/thu_KHADMIN1.js (trinhDuyet).
 'use strict';
 const fs = require('fs');
@@ -363,7 +363,8 @@ function taoPos() {
           if (g.dang && muc && !dotThang) { x.uu_dai = uu(muc); if (!x.gia_dot) x.dot = null; } // Giờ vàng thắng đợt → giữ dot + gia_dot (ca giao nhau — soát KH-GV-TRONG-TAB)
           (x.co || []).forEach((c) => { const mc = c.ma === 'thuong' ? muc : muc && (muc.co || {})[c.ma]; c.uu_dai_gv_sap = sap(mc); if (g.dang && mc && !dotThang) c.uu_dai = uu(mc); else if (!('uu_dai' in c)) c.uu_dai = null; });
         }); }
-        if (P.tinh.heSo) m.data.forEach((x) => { x.he_so_diem = P.tinh.heSo[x.ma] || 1; }); // v64
+        if (P.tinh.heSo) m.data.forEach((x) => { x.he_so_diem = P.tinh.heSo[x.ma] || 1; }); // v64 (v65: có thể lẻ, vd 1.5)
+        if (P.tinh.nhanDot) m.data.forEach((x) => { x.nhan_diem_dot = P.tinh.nhanDot[x.ma] || null; }); // v65 DIEM-HESO-3: { <mã>: { he_so, den } }
         return ok(m);
       }
       case 'POST /dang-nhap/xin-ma': return /^0\d{9}$/.test((than && than.sdt) || '') ? ok({ lay_ma_tai_quay: false }) : loi(400, 'SDT_KHONG_HOP_LE');

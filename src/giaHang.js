@@ -88,10 +88,20 @@ export function anGioVang(mon, maGv, gvDang = false) {
 export const gvCuaMon = (tt, maGv, mon) => (tt && mon && maGv.has(mon.ma) && !khongGvSap(mon, tt) ? tt : null);
 
 /** v64 (DIEM-HESO-2): hệ số điểm của món — số nguyên 2–5 → số đó (nhãn "×N điểm"); 1 / thiếu / sai dạng → null (không vẽ). Chỉ để hiện, App không tự tính điểm. */
+// v65 DIEM-HESO-3: hệ số 1 – 10, bước 0,5 (có thể lẻ, vd 1.5). Ngoài khuôn → null (không vẽ — không hiện số lạ).
+const laHeSo = (n) => typeof n === 'number' && Number.isFinite(n) && n > 1 && n <= 10 && Number.isInteger(n * 2);
 export function heSoDiem(mon) {
   const n = mon && mon.he_so_diem;
-  return Number.isInteger(n) && n > 1 && n <= 5 ? n : null;
+  return laHeSo(n) ? n : null;
 }
+/** v65: món đang trong ĐỢT nhân điểm (POS chỉ gửi khi hệ số đợt > hệ số món) → { heSo, den: 'dd/mm' } — ngày đọc đúng chuỗi POS (giờ VN), không `new Date`. */
+export function nhanDiemDot(mon) {
+  const d = mon && mon.nhan_diem_dot;
+  const m = d && typeof d.den === 'string' && /^(\d{4})-(\d{2})-(\d{2})$/.exec(d.den);
+  return d && laHeSo(d.he_so) && m ? { heSo: d.he_so, den: `${m[3]}/${m[2]}` } : null;
+}
+/** Hệ số viết kiểu Việt: 1.5 → "1,5"; 3 → "3". */
+export const chuHeSo = (n) => String(n).replace('.', ',');
 
 /** Giá topping cho khách (v54: topping có vào đợt): dòng `gia_hang` của hạng (đã gồm đợt) → không có thì `gia_dot` khi đang trong đợt → `gia`. */
 export function giaToppingChoKhach(t, hangToi) {

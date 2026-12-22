@@ -1,6 +1,6 @@
 import { dinhDangGia, dinhDangSoTien } from '../dinhDang.js';
 import { chuNhanMon } from '../gioVang.js';
-import { heSoDiem } from '../giaHang.js';
+import { heSoDiem, nhanDiemDot, chuHeSo } from '../giaHang.js';
 import { nd, ndPhan, ndDau, ndHien } from '../noiDung/nd.js';
 import { IcoVe } from './BieuTuong.jsx';
 import GvDem from './GvDem.jsx';
@@ -67,8 +67,11 @@ export function GhiChuGioVang({ tt, pt = tt.phanTram, sap = null }) {
 
 /** v64: nhãn "×N điểm" của món có hệ số điểm > 1 (POS `he_so_diem`); 1 / thiếu / quán tắt ở /admin (`hien.mon.heSo`) → không vẽ. `lop` = lớp thêm theo chỗ đặt. */
 export const coNhanHeSo = (mon) => !!heSoDiem(mon) && ndHien('hien.mon.heSo');
+// v65: đợt nhân điểm (nhan_diem_dot) THAY nhãn hệ số món — không vẽ cả hai; hệ số lẻ viết "×1,5".
 export function NhanHeSo({ mon, lop = '' }) {
-  const n = ndHien('hien.mon.heSo') ? heSoDiem(mon) : null;
-  if (!n) return null;
-  return <span className={`nhan-he-so${lop ? ` ${lop}` : ''}`} {...ndDau('mon.heSo')}><IcoVe ten="sparkle" s={10} /> {nd('mon.heSo', { so: n })}</span>;
+  if (!ndHien('hien.mon.heSo')) return null;
+  const dot = nhanDiemDot(mon), n = dot ? null : heSoDiem(mon);
+  if (!dot && !n) return null;
+  const khoa = dot ? 'mon.heSoDot' : 'mon.heSo';
+  return <span className={`nhan-he-so${lop ? ` ${lop}` : ''}`} {...ndDau(khoa)}><IcoVe ten="sparkle" s={10} /> {dot ? nd(khoa, { so: chuHeSo(dot.heSo), den: dot.den }) : nd(khoa, { so: chuHeSo(n) })}</span>;
 }

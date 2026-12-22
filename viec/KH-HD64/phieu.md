@@ -16,9 +16,14 @@
    Trang món mở từ đó — dấu lịch sử `gv`). Chỗ khác: `anGioVang` (giaHang.js) — giá thường, không nhãn. "Ưu đãi nhiều nhất" bỏ món chỉ giảm nhờ Giờ vàng. Giỏ: nhãn "Giờ vàng"
    cạnh giá món được giảm (`gio.gvNhan`). Banner / dải Giờ vàng mở nhóm Giờ vàng (`DICH_GV`). Demo duyệt: trang "So sánh hai cách hiện giá Giờ vàng" + "Giờ vàng: giỏ hàng và chỗ mời khách".
 6. Sửa kèm (phát hiện khi chụp demo): nhãn "Đã bán hết" trên thẻ món bị ".prod-img > *{position:relative}" đè → ô nhỏ lệch; trả lại lớp phủ cả ảnh.
+8. v65 DIEM-HESO-3 (thư `THONG_BAO_POS_GUI_APPKH_21122026_DIEMHESO3.md`, POS gộp #256): `he_so_diem` 1 – 10 bước 0,5 → "×1,5 điểm" (dấu phẩy);
+   `nhan_diem_dot { he_so, den }` → "×{he_so} điểm tới dd/mm" THAY nhãn hệ số món (một nhãn); App không tự cộng / nhân điểm. Kiểm khớp: dòng menu_diem_dot_v65.
+9. v66 LOI-NHO-1 (thư `THONG_BAO_POS_GUI_APPKH_22122026_LOINHO1.md`, POS gộp #258): chỉ đổi chữ câu lỗi máy chủ — App hiện nguyên câu POS, so `code`; kiểm App không có chữ
+   "flash" nào khách thấy. HOP_DONG = bản POS v66 (trùng từng byte viec/KH-HD64/hop_dong_v66.md; v64 giữ để đối chiếu).
 ## Phạm vi
 viec/KH-HD64/phieu.md
 viec/KH-HD64/hop_dong_v64.md
+viec/KH-HD64/hop_dong_v66.md
 viec/KH-HD64/bang_chung_do.txt
 viec/KH-HD64/trang_thai.md
 viec/KH-HD64/doi_chieu_demo.md
@@ -99,6 +104,8 @@ cong_cu/thu_KHUI3a.js
   qc.dai.gvDen, qc.gv.tieuDeDen (Khung chung), ud.gv.giamDen, ud.vc.nguon.quan_tang, ud.loai.quan_tang (Ưu đãi), home.gv.den (Trang chủ). Tới được: Đi tới màn → Chữ của màn này / Tìm chữ.
 - Demo ảnh cho chủ quán duyệt TRƯỚC khi gộp (trang demo 20.12).
 - Thử tay (sau khi gộp): POS › Giờ vàng đặt mức riêng từng món, giờ bắt đầu sau giờ hiện tại → App Menu › nhóm Giờ vàng thấy nhãn mờ "Mở lúc …" (Menu thường KHÔNG thấy — luật 20.12); Ưu đãi › Giờ vàng thẻ mờ có giá; tới giờ sáng lên. Trong giờ: Menu thường giá như ngày thường, giỏ có nhãn "Giờ vàng".
-  POS › Kho › Món & công thức đặt hệ số 3 → thẻ món "×3 điểm", giỏ "Dự kiến nhận N điểm". POS tặng tay 5 điểm → Lịch sử điểm "Quán tặng".
+  POS › Kho › Món & công thức đặt hệ số 3 → thẻ món "×3 điểm", giỏ "Dự kiến nhận N điểm".
+  v65: hệ số 1,5 → "×1,5 điểm"; POS › Cài đặt › Đợt nhân điểm ×2 tới 25/12 cho một món → thẻ món chỉ "×2 điểm tới 25/12".
+- v65 mục mới có khoá + `data-nd`, sửa được ở /admin: mon.heSoDot (Khung chung — Đi tới màn Menu → Chữ của màn này / Tìm chữ "tới"); dùng chung công tắc hien.mon.heSo. POS tặng tay 5 điểm → Lịch sử điểm "Quán tặng".
 ## Phát hiện
 - src/App.jsx (daTra — sau khi trả QR) lấy lại /menu bằng `ngam(() => menu.taiLai(true))`: POS lỗi lúc đó → menu lật sang "Giá cập nhật lúc …". Nên đổi sang `menu.lamMoiNgam()` ở một việc nhỏ sau (soát vòng 3 KH-HD64).

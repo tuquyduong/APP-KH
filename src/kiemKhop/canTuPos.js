@@ -79,7 +79,8 @@ export const CAN_TU_POS = [
   { ma: 'menu_gv_sap_v62', ten: 'Món: giá Giờ vàng báo trước khi chưa tới giờ', cua: 'GET /menu', token: 'tuy_chon', truong: ['data[].uu_dai_gv_sap'], khi: T, co: true, viec_pos: 'GIOVANG-1' },
   { ma: 'diem_quan_tang_v63', ten: 'Lịch sử điểm: dòng quán tặng (type "quan_tang")', cua: 'GET /diem', token: true, truong: ['history[].type'], khi: T, co: true, viec_pos: 'TANG-TAY-1' },
   { ma: 'voucher_quan_tang_v63', ten: 'Voucher: nguồn quán tặng (nguon "quan_tang")', cua: 'GET /voucher', token: true, truong: ['data'], khi: T, co: true, viec_pos: 'TANG-TAY-1' }, // `nguon` có trong Ghi chú v63 nhưng chưa ghi ở khối máy đọc của /voucher — kiểm cửa
-  { ma: 'menu_he_so_v64', ten: 'Món: hệ số điểm ×1 – ×5 (nhãn "×N điểm")', cua: 'GET /menu', token: 'tuy_chon', truong: ['data[].he_so_diem'], khi: T, co: true, viec_pos: 'DIEM-HESO-2' },
+  { ma: 'menu_diem_dot_v65', ten: 'Món: đợt nhân điểm (nhãn "×N điểm tới dd/mm")', cua: 'GET /menu', token: 'tuy_chon', truong: ['data[].nhan_diem_dot'], khi: T, co: true, viec_pos: 'DIEM-HESO-3' },
+  { ma: 'menu_he_so_v64', ten: 'Món: hệ số điểm ×1 – ×10, bước 0,5 (nhãn "×N điểm")', cua: 'GET /menu', token: 'tuy_chon', truong: ['data[].he_so_diem'], khi: T, co: true, viec_pos: 'DIEM-HESO-2' },
   { ma: 'bao_gia_diem_v64', ten: 'Báo giá: điểm dự kiến (dòng "Dự kiến nhận N điểm")', cua: 'POST /gio/bao-gia', token: true, truong: [], khi: T, co: true, viec_pos: 'DIEM-HESO-2' }, // trường diem_du_kien (v64) — cửa POST trang không gọi
   { ma: 'giao_bao_gia', ten: 'Báo giá giỏ giao tận nơi (khối giao)', cua: 'POST /gio/bao-gia', token: true, truong: [], khi: T, co: true, viec_pos: 'KH-MUA-2' },
   { ma: 'giao_dat_don', ten: 'Đặt đơn giao tận nơi (khối giao)', cua: 'POST /don', token: true, truong: [], khi: T, co: true, viec_pos: 'KH-MUA-2' },

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // KH-HD64 — hợp đồng /api/kh v62 + v63 + v64 (POS origin/main 2be4389):
 //   v62 GIOVANG-1: Giờ vàng mức riêng từng món (`gia_mon[]`, `phan_tram` = % cao nhất) + giá báo trước `uu_dai_gv_sap` (luật chủ quán GV-TRUOC-1: giá mờ + "Mở lúc HH:MM", chưa mua được giá Giờ vàng);
+//   v65 DIEM-HESO-3: hệ số lẻ "×1,5 điểm", đợt nhân điểm "×N điểm tới dd/mm"; v66 LOI-NHO-1: không chữ "flash" khách thấy.
 //   v63 TANG-TAY-1: dòng điểm / nguồn voucher "quan_tang" → "Quán tặng"; v64 DIEM-HESO-2: `he_so_diem` → nhãn "×N điểm", `diem_du_kien` → "Dự kiến nhận N điểm".
 // Phần 1 tĩnh + hàm thuần (GitHub chạy). Phần 2 App thật trong Chromium với POS giả (viec/KH-THU-TONG-1/pos_gia.js) — không Playwright / KHONG_TRINH_DUYET=1 → BỎ QUA.
 // Chạy: node cong_cu/thu_KHHD64.js → "n đạt · m hỏng".
@@ -25,6 +26,9 @@ async function tinh() {
   k('A1 thiet_ke/HOP_DONG_API_KH.md = bản chép v64 (viec/KH-HD64/hop_dong_v64.md) từng byte, PHIEN_BAN ≥ 64, có Ghi chú v62 + v63 + v64',
     !!hd && /^PHIEN_BAN: 64$/m.test(docTho('viec/KH-HD64/hop_dong_v64.md')) && +((/^PHIEN_BAN: (\d+)$/m.exec(hd) || [])[1]) >= 64
     && (/^PHIEN_BAN: 64$/m.test(hd) ? hd === docTho('viec/KH-HD64/hop_dong_v64.md') : true) && ['62', '63', '64'].every((v) => hd.includes(`### Ghi chú v${v}`)));
+  k('A2 v65 + v66: HOP_DONG = bản chép v66 (viec/KH-HD64/hop_dong_v66.md) từng byte khi PHIEN_BAN 66; có Ghi chú v65 + nhật ký v66',
+    !!hd && /^PHIEN_BAN: 66$/m.test(docTho('viec/KH-HD64/hop_dong_v66.md') || '') && (/^PHIEN_BAN: 66$/m.test(hd) ? hd === docTho('viec/KH-HD64/hop_dong_v66.md') : +((/^PHIEN_BAN: (\d+)$/m.exec(hd) || [])[1]) > 66)
+    && hd.includes('### Ghi chú v65') && /- v66 · /.test(hd));
   let may = null; try { may = JSON.parse(/<!-- HOP_DONG_MAY_DOC -->\s*```json\n([\s\S]*?)\n```/.exec(hd)[1]); } catch { /* thiếu */ }
   const tra = (pt, d) => ((may && may.cua.find((c) => c.pt === pt && c.duong === d)) || {}).tra || [];
   k('A1 khối máy đọc: /gio-vang trả gia_mon; /menu trả uu_dai_gv_sap + he_so_diem; /gio/bao-gia trả diem_du_kien',
@@ -116,8 +120,24 @@ async function tinh() {
     /quan_tang: 'ud\.loai\.quan_tang'/.test(ud) && /const chuApp = h\.type === 'quan_tang' \|\| !h\.reason;/.test(ud) && /quan_tang: 'ud\.vc\.nguon\.quan_tang'/.test(ud));
 
   // ---- v64 ----
-  k('E1 heSoDiem: 2–5 → số; 1 / 6 / chuỗi / thiếu → null', an(() => !!GH && GH.heSoDiem({ he_so_diem: 3 }) === 3 && GH.heSoDiem({ he_so_diem: 5 }) === 5
-    && [1, 6, '3', 2.5, null, undefined].every((n) => GH.heSoDiem({ he_so_diem: n }) === null)));
+  k('E1 heSoDiem (v65): 1,5 – 10 bước 0,5 → số; 1 / 10,5 / 1,25 / chuỗi / NaN / thiếu → null', an(() => !!GH && GH.heSoDiem({ he_so_diem: 3 }) === 3 && GH.heSoDiem({ he_so_diem: 1.5 }) === 1.5
+    && GH.heSoDiem({ he_so_diem: 10 }) === 10 && [1, 10.5, 1.25, 0, -2, '3', NaN, Infinity, null, undefined].every((n) => GH.heSoDiem({ he_so_diem: n }) === null)));
+  k('J1 v65 nhanDiemDot: { he_so 2,5, den 2026-12-25 } → { 2,5 · "25/12" } (đọc chuỗi, không đổi múi giờ); hệ số / ngày sai → null; chuHeSo 1.5 → "1,5"', an(() => {
+    const d = GH.nhanDiemDot({ nhan_diem_dot: { he_so: 2.5, den: '2026-12-25' } });
+    return d.heSo === 2.5 && d.den === '25/12' && GH.chuHeSo(1.5) === '1,5' && GH.chuHeSo(3) === '3'
+      && [null, { he_so: 1, den: '2026-12-25' }, { he_so: 11, den: '2026-12-25' }, { he_so: 2, den: '25/12/2026' }, { he_so: 2 }, { he_so: '2', den: '2026-12-25' }].every((x) => GH.nhanDiemDot({ nhan_diem_dot: x }) === null)
+      && GH.nhanDiemDot({}) === null;
+  }));
+  const gm2 = docTho('src/components/GiaMon.jsx');
+  k('J2 NhanHeSo: đợt nhân điểm THAY nhãn hệ số món (một nhãn, khoá mon.heSoDot), số viết chuHeSo; cùng công tắc hien.mon.heSo',
+    /const dot = nhanDiemDot\(mon\), n = dot \? null : heSoDiem\(mon\);/.test(gm2) && /const khoa = dot \? 'mon\.heSoDot' : 'mon\.heSo';/.test(gm2) && /chuHeSo\(dot\.heSo\)/.test(gm2) && /chuHeSo\(n\)/.test(gm2) && /if \(!ndHien\('hien\.mon\.heSo'\)\) return null;/.test(gm2));
+  { // v66 LOI-NHO-1: khách không thấy chữ "Flash" — mọi chữ mặc định (/admin) và chữ trong màn không có "flash"; App không so CHỮ câu lỗi POS
+    const fs2 = require('fs'), path2 = require('path');
+    const ds = (d) => fs2.readdirSync(path2.join(GOC, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? ds(path2.join(d, e.name)) : /\.(js|jsx)$/.test(e.name) ? [path2.join(d, e.name)] : []));
+    const chu = ds('src').map((f) => [f, docTho(f).replace(/\/\/.*$|\/\*[\s\S]*?\*\//gm, '')]);
+    const lo = chu.filter(([, t]) => /(['"`])[^'"`\n]*\bflash\b[^'"`\n]*\1/i.test(t.replace(/className=(["'`])[^"'`]*\1|'giam_flash'|code === '[A-Z_]+'/g, ''))).map(([f]) => f);
+    k('J3 v66: không chữ "flash" nào trong chuỗi của src/ (chữ khách thấy); không so chữ "flash sale" của câu lỗi POS', lo.length === 0 && !chu.some(([, t]) => /flash sale/i.test(t)), J(lo));
+  }
   const bg = (them) => DD && DD.docBaoGia({ tong: 39000, dong: [], giam: [], ...them });
   k('E2 docBaoGia: diem_du_kien nguyên > 0 → diemDuKien; 0 / âm / lẻ / thiếu → 0 (dòng ẩn)', an(() => !!DD && bg({ diem_du_kien: 12 }).diemDuKien === 12
     && [0, -3, 1.5, '12', undefined].every((n) => bg({ diem_du_kien: n }).diemDuKien === 0)));
@@ -138,14 +158,14 @@ async function tinh() {
   const DM = await nap('src/noiDung/nd/index.js');
   const dm = DM ? DM.DANH_MUC || [] : [];
   const m = (kh) => dm.find((x) => x.khoa === kh);
-  const KHOA = ['gio.gvNhan', 'menu.gv.khungDen', 'gv.nhan.truocGia', 'gv.ghi.sapC', 'mon.heSo', 'hien.mon.heSo', 'gio.diemDuKien', 'hien.gio.diemDuKien', 'qc.dai.gvDen', 'qc.gv.tieuDeDen', 'ud.gv.giamDen', 'ud.vc.nguon.quan_tang', 'ud.loai.quan_tang', 'home.gv.den'];
+  const KHOA = ['gio.gvNhan', 'menu.gv.khungDen', 'gv.nhan.truocGia', 'gv.ghi.sapC', 'mon.heSo', 'mon.heSoDot', 'hien.mon.heSo', 'gio.diemDuKien', 'hien.gio.diemDuKien', 'qc.dai.gvDen', 'qc.gv.tieuDeDen', 'ud.gv.giamDen', 'ud.vc.nguon.quan_tang', 'ud.loai.quan_tang', 'home.gv.den'];
   k('G1 mọi chữ mới là mục danh mục sửa được ở /admin (14 khoá)', KHOA.every((x) => !!m(x)), KHOA.filter((x) => !m(x)).join(','));
   k('G1 mặc định đúng chữ đã đưa chủ quán duyệt', !!m('ud.loai.quan_tang') && m('ud.loai.quan_tang').macDinh === 'Quán tặng' && m('ud.vc.nguon.quan_tang').macDinh === 'Quán tặng'
-    && m('mon.heSo').macDinh === '×{so} điểm' && m('gio.diemDuKien').macDinh === 'Dự kiến nhận {so} điểm' && m('gv.nhan.truocGia').macDinh === 'Mở lúc {batDau} · {gia}'
+    && m('mon.heSo').macDinh === '×{so} điểm' && m('mon.heSoDot').macDinh === '×{so} điểm tới {den}' && m('gio.diemDuKien').macDinh === 'Dự kiến nhận {so} điểm' && m('gv.nhan.truocGia').macDinh === 'Mở lúc {batDau} · {gia}'
     && m('hien.mon.heSo').macDinh === true && m('hien.gio.diemDuKien').macDinh === true);
   const ck = docTho('src/kiemKhop/canTuPos.js');
-  k('G2 Kiểm khớp: gio_vang kiểm gia_mon; dòng mới menu_gv_sap_v62, diem_quan_tang_v63, voucher_quan_tang_v63, menu_he_so_v64, bao_gia_diem_v64',
-    /ma: 'gio_vang'[^\n]*'gia_mon'/.test(ck) && ['menu_gv_sap_v62', 'diem_quan_tang_v63', 'voucher_quan_tang_v63', 'menu_he_so_v64', 'bao_gia_diem_v64'].every((x) => ck.includes(`ma: '${x}'`)));
+  k('G2 Kiểm khớp: gio_vang kiểm gia_mon; dòng mới menu_gv_sap_v62, diem_quan_tang_v63, voucher_quan_tang_v63, menu_he_so_v64, bao_gia_diem_v64, menu_diem_dot_v65 (nhan_diem_dot)',
+    /ma: 'menu_diem_dot_v65'[^\n]*'data\[\]\.nhan_diem_dot'/.test(ck) && ['menu_gv_sap_v62', 'diem_quan_tang_v63', 'voucher_quan_tang_v63', 'menu_he_so_v64', 'bao_gia_diem_v64', 'menu_diem_dot_v65'].every((x) => ck.includes(`ma: '${x}'`)));
   const css = docTho('src/giaoDien/gio_vang_diem.css') + docTho('src/giaoDien/menu_deu.css');
   const demo = docTho('thiet_ke/app_kh_demo.html').toLowerCase();
   k('G3 CSS mới: mọi màu #hex có trong demo (K9); nạp ở main.jsx trước man_rong.css', (css.match(/#[0-9a-fA-F]{3,8}\b/g) || []).every((h) => demo.includes(h.toLowerCase()))
@@ -166,7 +186,7 @@ async function trinhDuyet() {
   async function may(ten, { rong = 390, dang = false, gvSap = true, diem = 12, gv = null, sua = null } = {}, chay) {
     const pos = taoPos();
     if (sua) sua(pos);
-    Object.assign(pos.tinh, { gvSap: gv || (gvSap ? GV(dang) : null), heSo: { TPN: 3 }, diemDuKien: diem, hetHang: 'THH' });
+    Object.assign(pos.tinh, { gvSap: gv || (gvSap ? GV(dang) : null), heSo: { TPN: 3, CFM: 1.5, NEC: 1.5 }, nhanDot: { NEC: { he_so: 2, den: '2026-12-25' } }, diemDuKien: diem, hetHang: 'THH' });
     pos.menu.data.find((m) => m.ma === 'TPN').co = JSON.parse(J(DOT_CO.TPN.co)); // món 2 cỡ (Thường / Lớn) — cỡ Lớn POS báo trước null
     pos.goiMenu = 0; const goc = pos.traLoiKh; pos.traLoiKh = (pt, d, ...r) => { if (pt === 'GET' && d === '/menu') pos.goiMenu++; return goc(pt, d, ...r); };
     const kh = pos.khach.get('0909123456');
@@ -197,6 +217,8 @@ async function trinhDuyet() {
     k('H1 Menu (nhóm thường) trước giờ: thẻ Trà Lục Bảo KHÔNG nhãn / giá Giờ vàng, giá thường', await the(t, 'Trà Lục Bảo').locator('.pill.gv').count() === 0
       && /35\.000/.test(await the(t, 'Trà Lục Bảo').locator('.prod-body').innerText()) && !/17\.500/.test(await the(t, 'Trà Lục Bảo').innerText()));
     k('H2 Menu: món hệ số 3 có nhãn "×3 điểm"; món hệ số 1 không có', /×3 điểm/.test(await the(t, 'Phổ Nhĩ').innerText()) && await the(t, 'Trà Lục Bảo').locator('.nhan-he-so').count() === 0);
+    { const cfm = await the(t, 'Cà phê Muối').locator('.nhan-he-so').allInnerTexts(), nec = await the(t, 'Nước ép').locator('.nhan-he-so').allInnerTexts();
+      k('H2b v65 Menu: hệ số lẻ "×1,5 điểm"; món trong đợt nhân điểm CHỈ một nhãn "×2 điểm tới 25/12" (không kèm ×1,5)', J(cfm.map((x) => x.trim())) === J(['×1,5 điểm']) && J(nec.map((x) => x.trim())) === J(['×2 điểm tới 25/12']), J([cfm, nec])); }
     k('H3 "Đã bán hết" phủ cả ảnh thẻ (position absolute)', (await the(t, 'Tàu hũ').locator('.stock-out').evaluate((e) => getComputedStyle(e).position)) === 'absolute');
     k('H4 không tràn ngang', !(await t.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)));
     await t.goto(URL0 + '/menu/gio-vang'); await t.locator('.gv-head').waitFor(); await cho(t);
