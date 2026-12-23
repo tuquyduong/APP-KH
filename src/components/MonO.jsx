@@ -11,7 +11,7 @@ import { Ico, En } from './BieuTuong.jsx';
 import { dungGia } from '../heThong.js';
 import { bacThang, uuDaiChoKhach, gvSapHien, gvCuaMon, anGioVang } from '../giaHang.js';
 import { ptMon } from '../gioVang.js';
-import { BacGia, NhanGioVang, GiaUuDai, NhanHeSo, coNhanHeSo } from './GiaMon.jsx';
+import { BacGia, NhanGioVang, GiaUuDai, NhanHeSo } from './GiaMon.jsx';
 
 const ANH_HONG = new Set(); // URL ảnh đã lỗi trong lượt chạy này → không thử lại (không nhấp nháy)
 const GOC_POS = (import.meta.env || {}).VITE_POS_API;
@@ -47,8 +47,8 @@ export function AnhMon({ mon, s, phu = false, lop = '' }) {
 /** Nhãn của món (demo prod-tags): nhãn Giờ vàng (nếu món đang trong Giờ vàng — % riêng của món v62, giá báo trước mờ khi chưa tới giờ), nhãn "×N điểm" (v64), rồi nhãn nhu cầu theo `nhu_cau[]` của POS. */
 export function NhanNhuCau({ mon, gv, boNhuCau = false }) {
   const ds = boNhuCau ? [] : nhuCauMon(mon, dungNhuCauDs(mon)); // nhu cầu do quán đặt ở POS (nhu_cau_ds): tên mới, bỏ mã không có trong danh sách
-  if (!ds.length && !gv && !coNhanHeSo(mon)) return null;
-  return <div className="prod-tags">{gv && <NhanGioVang tt={gv} pt={ptMon(gv, mon.ma)} sap={gvSapHien(mon, gv)} />}<NhanHeSo mon={mon} />{ds.map((n) => <span className="pill" key={n.ma}><Ico ten={n.bieuTuong} s={11} /> {n.ten}</span>)}</div>;
+  if (!ds.length && !gv) return null;
+  return <div className="prod-tags">{gv && <NhanGioVang tt={gv} pt={ptMon(gv, mon.ma)} sap={gvSapHien(mon, gv)} />}{ds.map((n) => <span className="pill" key={n.ma}><Ico ten={n.bieuTuong} s={11} /> {n.ten}</span>)}</div>;
 }
 
 
@@ -84,6 +84,7 @@ export default function MonO({ mon: monPos, chon, moTa = false, nhanAnh = false,
       <div className="prod-img" style={{ background: bieuTuongMon(mon).bg }}>
         <AnhMon mon={mon} s={64} phu />
         {uu ? <span className="prod-tag" {...ndDau('mon.dot.nhan')}>{nd('mon.dot.nhan', { pt: uu.pt })}</span> : dangGv && <span className="prod-tag">-{ptMon(gv, mon.ma)}%</span>}
+        <NhanHeSo mon={mon} />
         {nhanAnh && !het && <NhanGocAnh mon={mon} />}
         {het && <div className="stock-out" {...ndDau('mon.hetHang')}>{nd('mon.hetHang')}</div>}
         {nhanAnh && !het && <button type="button" className="hl-cong" aria-label={nd('menu.hl.them', { ten: mon.ten })} {...ndDau('menu.hl.them')} onClick={(e) => { e.stopPropagation(); chon(monPos, trongGv); }} onKeyDown={(e) => e.stopPropagation()}>+</button>}

@@ -95,3 +95,8 @@ Gọn: bỏ lọc thừa `h.gia >= 0` (dongUuDaiHang đã kiểm).
 - Soát độc lập (22.12) KHÔNG ĐẠT → sửa: (1) thẻ Menu món hệ số 1 trong đợt nhân điểm mất nhãn — `coNhanHeSo` (GiaMon.jsx) chỉ xét hệ số món → thêm nhanDiemDot; ca H2c (món hệ số 1, không nhu cầu).
   (2) Điều kiện sử dụng dieu_kien_v1.md còn "Flash sale" → ghi Phát hiện, hỏi chủ quán (văn bản có số bản). (3) J3 chặt hơn: bỏ tên nội bộ đã biết rồi cấm "flash" ở MỌI chỗ trong .js/.jsx.
   (4) chú thích / tên ca / phiếu sửa chữ. Nghi ngờ còn lại (ghi, không làm): ngày `den` không có thật; menu lưu máy khi mất mạng có thể hiện "tới dd/mm" sau khi hết đợt.
+
+## Nhãn điểm trên ảnh món (chủ quán chọn 23.12 21:08: F + ngày như G)
+- NhanHeSo vẽ trong .prod-img (MonO) và .detail-hero (TrangMon), góc phải trên; bỏ khỏi hàng nhãn dưới giá (bỏ coNhanHeSo — nhãn không còn phụ thuộc hàng nhãn nhu cầu).
+- Khoá: mon.heSo (dòng 1, số = hệ số đợt nếu có), mon.heSoDen "tới {den}" (dòng 2, chỉ đợt) — thay mon.heSoDot (chưa từng lên web).
+- Tĩnh KHHD64 43/0 · Chromium KHHD64 82/0 · KHUI3a 87/0 · KHMENUHL2 46/0 · KHDOTCO 140/0 · KHND3b 39/0 · npm test 183/0. Ảnh 390/360: so_anh/demo_diem_anh_*.png.

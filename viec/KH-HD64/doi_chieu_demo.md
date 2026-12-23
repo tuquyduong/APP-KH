@@ -7,7 +7,7 @@ khác demo vì lý do (a) (dữ liệu POS mới). Khuôn dùng lại của demo
 |---|---|---|---|
 | Menu | thẻ món trước giờ | nhãn `.pill.gv` mờ "Mở lúc HH:MM · giá" | (a) giá báo trước v62 |
 | Menu / Trang món | nhãn "×N điểm" | chip kem viền vàng | (a) v64 |
-| Menu / Trang món | "×1,5 điểm" (hệ số lẻ) · "×2 điểm tới 25/12" (đợt nhân điểm, thay nhãn hệ số) | cùng chip | (a) v65 — ảnh so_anh/demo_heso_le.png, demo_heso_dot.png |
+| Menu / Trang món | nhãn điểm (v64/v65) | viên kem hồng góc phải trên ẢNH: "✦ ×1,5 điểm"; đợt: "✦ ×2 điểm / tới 25/12" | (a) v65 + chủ quán chọn 23.12 (demo F + ngày như G) — ảnh so_anh/demo_diem_anh_*.png |
 | Ưu đãi | tab Giờ vàng trước giờ | thẻ mờ + giá + giá gốc gạch + "Đã bán hết" | (a) v62 |
 | Ưu đãi | banner / ô Trang chủ | "giảm đến X%" / "tới −X%" khi khác % | (a) v62 |
 | Trang món | khung `.gv-note` trước giờ | câu có giá báo trước theo cỡ | (a) v62 |

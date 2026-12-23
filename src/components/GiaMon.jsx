@@ -65,13 +65,17 @@ export function GhiChuGioVang({ tt, pt = tt.phanTram, sap = null }) {
   );
 }
 
-/** Nhãn điểm của món: v64/v65 "×N điểm" (hệ số món > 1, lẻ được) hoặc v65 "×N điểm tới dd/mm" (đợt nhân điểm — thay nhãn món); quán tắt ở /admin (`hien.mon.heSo`) → không vẽ. `lop` = lớp thêm theo chỗ đặt. */
-export const coNhanHeSo = (mon) => (!!nhanDiemDot(mon) || !!heSoDiem(mon)) && ndHien('hien.mon.heSo'); // v65: món hệ số 1 trong đợt nhân điểm cũng có nhãn
-// v65: đợt nhân điểm (nhan_diem_dot) THAY nhãn hệ số món — không vẽ cả hai; hệ số lẻ viết "×1,5".
-export function NhanHeSo({ mon, lop = '' }) {
+/** Nhãn điểm của món — chủ quán chọn 23.12 (kiểu F + ngày như G): viên nhỏ góc phải trên ẢNH món (thẻ Menu và Trang món).
+ *  Dòng 1 "✦ ×N điểm" (hệ số món v64/v65, lẻ viết "×1,5"; món trong đợt nhân điểm v65 thì là hệ số đợt — một nhãn, không vẽ cả hai);
+ *  dòng 2 (chỉ đợt) "tới dd/mm". Quán tắt ở /admin (`hien.mon.heSo`) → không vẽ. Đặt TRONG khung ảnh (.prod-img / .detail-hero). */
+export function NhanHeSo({ mon }) {
   if (!ndHien('hien.mon.heSo')) return null;
-  const dot = nhanDiemDot(mon), n = dot ? null : heSoDiem(mon);
-  if (!dot && !n) return null;
-  const khoa = dot ? 'mon.heSoDot' : 'mon.heSo';
-  return <span className={`nhan-he-so${lop ? ` ${lop}` : ''}`} {...ndDau(khoa)}><IcoVe ten="sparkle" s={10} /> {dot ? nd(khoa, { so: chuHeSo(dot.heSo), den: dot.den }) : nd(khoa, { so: chuHeSo(n) })}</span>;
+  const dot = nhanDiemDot(mon), so = dot ? dot.heSo : heSoDiem(mon);
+  if (!so) return null;
+  return (
+    <span className="nhan-he-so">
+      <span className="dong" {...ndDau('mon.heSo')}><IcoVe ten="sparkle" s={10} /> {nd('mon.heSo', { so: chuHeSo(so) })}</span>
+      {dot && <small {...ndDau('mon.heSoDen')}>{nd('mon.heSoDen', { den: dot.den })}</small>}
+    </span>
+  );
 }

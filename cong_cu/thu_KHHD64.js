@@ -129,8 +129,11 @@ async function tinh() {
       && GH.nhanDiemDot({}) === null;
   }));
   const gm2 = docTho('src/components/GiaMon.jsx');
-  k('J2 NhanHeSo: đợt nhân điểm THAY nhãn hệ số món (một nhãn, khoá mon.heSoDot), số viết chuHeSo; cùng công tắc hien.mon.heSo',
-    /const dot = nhanDiemDot\(mon\), n = dot \? null : heSoDiem\(mon\);/.test(gm2) && /const khoa = dot \? 'mon\.heSoDot' : 'mon\.heSo';/.test(gm2) && /chuHeSo\(dot\.heSo\)/.test(gm2) && /chuHeSo\(n\)/.test(gm2) && /if \(!ndHien\('hien\.mon\.heSo'\)\) return null;/.test(gm2));
+  k('J2 NhanHeSo (chủ quán 23.12, kiểu F + ngày như G): một nhãn — số = hệ số đợt nếu có, không thì hệ số món (chuHeSo); dòng 2 "tới dd/mm" (khoá mon.heSoDen) chỉ khi đợt; công tắc hien.mon.heSo',
+    /const dot = nhanDiemDot\(mon\), so = dot \? dot\.heSo : heSoDiem\(mon\);/.test(gm2) && /nd\('mon\.heSo', \{ so: chuHeSo\(so\) \}\)/.test(gm2) && /\{dot && <small \{\.\.\.ndDau\('mon\.heSoDen'\)\}>\{nd\('mon\.heSoDen', \{ den: dot\.den \}\)\}<\/small>\}/.test(gm2) && /if \(!ndHien\('hien\.mon\.heSo'\)\) return null;/.test(gm2));
+  { const mo = docTho('src/components/MonO.jsx'), tm = docTho('src/pages/TrangMon.jsx');
+    k('J4 nhãn điểm nằm TRONG khung ảnh: thẻ món (.prod-img) và Trang món (.detail-hero); không còn ở hàng nhãn dưới giá',
+      /<div className="prod-img"[^\n]*>\n(?:[^\n]*\n){0,3}\s*<NhanHeSo mon=\{mon\} \/>/.test(mo) && !/prod-tags[^\n]*NhanHeSo/.test(mo) && /<i className="ring" \/>\n\s*<NhanHeSo mon=\{mon\} \/>/.test(tm) && (tm.match(/<NhanHeSo /g) || []).length === 1 && (mo.match(/<NhanHeSo /g) || []).length === 1); }
   { // v66 LOI-NHO-1: khách không thấy chữ "Flash" — mọi chữ mặc định (/admin) và chữ trong màn không có "flash"; App không so CHỮ câu lỗi POS
     const fs2 = require('fs'), path2 = require('path');
     const ds = (d) => fs2.readdirSync(path2.join(GOC, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? ds(path2.join(d, e.name)) : /\.(js|jsx)$/.test(e.name) ? [path2.join(d, e.name)] : []));
@@ -159,10 +162,10 @@ async function tinh() {
   const DM = await nap('src/noiDung/nd/index.js');
   const dm = DM ? DM.DANH_MUC || [] : [];
   const m = (kh) => dm.find((x) => x.khoa === kh);
-  const KHOA = ['gio.gvNhan', 'menu.gv.khungDen', 'gv.nhan.truocGia', 'gv.ghi.sapC', 'mon.heSo', 'mon.heSoDot', 'hien.mon.heSo', 'gio.diemDuKien', 'hien.gio.diemDuKien', 'qc.dai.gvDen', 'qc.gv.tieuDeDen', 'ud.gv.giamDen', 'ud.vc.nguon.quan_tang', 'ud.loai.quan_tang', 'home.gv.den'];
+  const KHOA = ['gio.gvNhan', 'menu.gv.khungDen', 'gv.nhan.truocGia', 'gv.ghi.sapC', 'mon.heSo', 'mon.heSoDen', 'hien.mon.heSo', 'gio.diemDuKien', 'hien.gio.diemDuKien', 'qc.dai.gvDen', 'qc.gv.tieuDeDen', 'ud.gv.giamDen', 'ud.vc.nguon.quan_tang', 'ud.loai.quan_tang', 'home.gv.den'];
   k('G1 mọi chữ mới là mục danh mục sửa được ở /admin (15 khoá)', KHOA.every((x) => !!m(x)), KHOA.filter((x) => !m(x)).join(','));
   k('G1 mặc định đúng chữ đã đưa chủ quán duyệt', !!m('ud.loai.quan_tang') && m('ud.loai.quan_tang').macDinh === 'Quán tặng' && m('ud.vc.nguon.quan_tang').macDinh === 'Quán tặng'
-    && m('mon.heSo').macDinh === '×{so} điểm' && m('mon.heSoDot').macDinh === '×{so} điểm tới {den}' && m('gio.diemDuKien').macDinh === 'Dự kiến nhận {so} điểm' && m('gv.nhan.truocGia').macDinh === 'Mở lúc {batDau} · {gia}'
+    && m('mon.heSo').macDinh === '×{so} điểm' && m('mon.heSoDen').macDinh === 'tới {den}' && m('gio.diemDuKien').macDinh === 'Dự kiến nhận {so} điểm' && m('gv.nhan.truocGia').macDinh === 'Mở lúc {batDau} · {gia}'
     && m('hien.mon.heSo').macDinh === true && m('hien.gio.diemDuKien').macDinh === true);
   const ck = docTho('src/kiemKhop/canTuPos.js');
   k('G2 Kiểm khớp: gio_vang kiểm gia_mon; dòng mới menu_gv_sap_v62, diem_quan_tang_v63, voucher_quan_tang_v63, menu_he_so_v64, bao_gia_diem_v64, menu_diem_dot_v65 (nhan_diem_dot)',
@@ -217,9 +220,10 @@ async function trinhDuyet() {
     await t.goto(URL0 + '/menu'); await the(t, 'Trà Lục Bảo').waitFor(); await cho(t);
     k('H1 Menu (nhóm thường) trước giờ: thẻ Trà Lục Bảo KHÔNG nhãn / giá Giờ vàng, giá thường', await the(t, 'Trà Lục Bảo').locator('.pill.gv').count() === 0
       && /35\.000/.test(await the(t, 'Trà Lục Bảo').locator('.prod-body').innerText()) && !/17\.500/.test(await the(t, 'Trà Lục Bảo').innerText()));
-    k('H2 Menu: món hệ số 3 có nhãn "×3 điểm"; món hệ số 1 không có', /×3 điểm/.test(await the(t, 'Phổ Nhĩ').innerText()) && await the(t, 'Trà Lục Bảo').locator('.nhan-he-so').count() === 0);
+    k('H2 Menu: món hệ số 3 có nhãn "×3 điểm" TRÊN ẢNH (góc phải trên); món hệ số 1 không có', /×3 điểm/.test(await the(t, 'Phổ Nhĩ').locator('.prod-img .nhan-he-so').innerText()) && await the(t, 'Trà Lục Bảo').locator('.nhan-he-so').count() === 0
+      && await the(t, 'Phổ Nhĩ').locator('.prod-img .nhan-he-so').evaluate((e) => { const a = e.getBoundingClientRect(), b = e.parentElement.getBoundingClientRect(); return a.top - b.top < 14 && b.right - a.right < 14 && a.left > b.left + b.width / 3; }));
     { const cfm = await the(t, 'Cà phê Muối').locator('.nhan-he-so').allInnerTexts(), nec = await the(t, 'Nước ép').locator('.nhan-he-so').allInnerTexts();
-      k('H2b v65 Menu: hệ số lẻ "×1,5 điểm"; món trong đợt nhân điểm CHỈ một nhãn "×2 điểm tới 25/12" (không kèm ×1,5)', J(cfm.map((x) => x.trim())) === J(['×1,5 điểm']) && J(nec.map((x) => x.trim())) === J(['×2 điểm tới 25/12']), J([cfm, nec])); }
+      k('H2b v65 Menu: hệ số lẻ "×1,5 điểm"; món trong đợt nhân điểm CHỈ một nhãn "×2 điểm tới 25/12" (không kèm ×1,5)', J(cfm.map((x) => x.replace(/\s+/g, ' ').trim())) === J(['×1,5 điểm']) && J(nec.map((x) => x.replace(/\s+/g, ' ').trim())) === J(['×2 điểm tới 25/12']), J([cfm, nec])); }
     k('H3 "Đã bán hết" phủ cả ảnh thẻ (position absolute)', (await the(t, 'Tàu hũ').locator('.stock-out').evaluate((e) => getComputedStyle(e).position)) === 'absolute');
     k('H4 không tràn ngang', !(await t.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)));
     await t.goto(URL0 + '/menu/gio-vang'); await t.locator('.gv-head').waitFor(); await cho(t);
@@ -236,7 +240,7 @@ async function trinhDuyet() {
     k('H6 tải lại Trang món mở từ Giờ vàng → vẫn giữ câu Giờ vàng', await t.locator('#detail .gv-note').count() === 1);
     await t.goto(URL0 + '/menu/gio-vang'); await t.locator('.gv-head').waitFor(); await cho(t);
     await t.locator('.grid2 .prod-card', { hasText: 'Phổ Nhĩ' }).first().click(); await t.locator('#detail').waitFor(); await cho(t);
-    k('H6 Trang món hệ số 3: nhãn "×3 điểm"', /×3 điểm/.test(await t.locator('#detail .nhan-he-so').innerText()));
+    k('H6 Trang món hệ số 3: nhãn "×3 điểm" trên ảnh lớn', /×3 điểm/.test(await t.locator('#detail .detail-hero .nhan-he-so').innerText()));
     const coRow = t.locator('#detail .size-opt');
     if (await coRow.count() >= 2) {
       k('H6b (mở từ Giờ vàng) cỡ Thường có giá báo trước → câu "còn 31.200đ"', /còn 31\.200đ/.test(await t.locator('#detail .gv-note').innerText()));
@@ -267,7 +271,7 @@ async function trinhDuyet() {
   await may('đợt nhân điểm, món hệ số 1 không nhu cầu', { sua: (pos) => { pos.menu.data.find((x) => x.ma === 'THH').nhu_cau = []; } }, async (t) => {
     await t.goto(URL0 + '/menu'); await the(t, 'Tàu hũ').waitFor(); await cho(t);
     const thh = await the(t, 'Tàu hũ').locator('.nhan-he-so').allInnerTexts();
-    k('H2c v65 Menu: món hệ số 1, không nhãn nhu cầu, trong đợt nhân điểm VẪN có nhãn "×2,5 điểm tới 24/12"', J(thh.map((x) => x.trim())) === J(['×2,5 điểm tới 24/12']), J(thh));
+    k('H2c v65 Menu: món hệ số 1, không nhãn nhu cầu, trong đợt nhân điểm VẪN có nhãn "×2,5 điểm tới 24/12"', J(thh.map((x) => x.replace(/\s+/g, ' ').trim())) === J(['×2,5 điểm tới 24/12']), J(thh));
   });
   await may('đợt + Giờ vàng thắng', { dang: true, sua: (pos) => { const m = pos.menu.data.find((x) => x.ma === 'TLB'); m.dot = { ten: 'Khai trương', pt: 10, cong_hang: false, den: '2026-12-31' }; m.gia_dot = 31500; } }, async (t) => {
     await t.goto(URL0 + '/menu'); await the(t, 'Trà Lục Bảo').waitFor(); await cho(t);

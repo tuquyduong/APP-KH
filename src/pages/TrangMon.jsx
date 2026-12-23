@@ -90,6 +90,7 @@ export default function TrangMon({ mon: monPos, lui, moQR, them }) {
         <AnhMon mon={mon} s={120} phu />
         {anhTo && <DongMinhHoa />}
         <i className="ring" />
+        <NhanHeSo mon={mon} />
         {maVideo && <button type="button" className="v-play" {...ndDau('video.xemGT')} onClick={(e) => { e.stopPropagation(); datXemVideo(true); }}>{nd('video.xemGT')}</button>}
         {uu && !laGiaGv ? <span className="tag" {...ndDau('mon.dot.nhan')}>{nd('mon.dot.nhan', { pt: uu.pt })}</span>
           : uu ? <span className="tag" {...ndDau('mon.gvNhan')}>{ndPhan('mon.gvNhan', { phanTram: uu.pt })}</span> /* giá khách = giá Giờ vàng: như demo "-x% Giờ vàng" */
@@ -102,7 +103,6 @@ export default function TrangMon({ mon: monPos, lui, moQR, them }) {
       {uu ? <GiaUuDai uu={uu} goc={(cCo || mon).gia} lon /> : bac ? <BacGiaChiTiet bac={bac} />
         : cCo ? giaCo !== null && <div className="detail-price-row" {...ndDau('mon.co')}><span className="now">{dinhDangGia(giaCo)}</span></div>
           : gia && <div className="detail-price-row"><span className="now">{gia}</span></div>}
-      <NhanHeSo mon={mon} lop="ct" />
       {gv && !khongGvSap(cCo, gv) && <GhiChuGioVang tt={gv} pt={ptGv} sap={gvSapHien(cCo || mon, gv)} />}{/* cỡ đang chọn POS báo trước null (đợt rẻ hơn cho cỡ này) → không câu Giờ vàng */}
       <DongTonCu mon={mon} />
       {coNhan && (

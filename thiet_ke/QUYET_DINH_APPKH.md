@@ -3,6 +3,12 @@
 <!-- Chat App KH ghi theo lời chủ quán. Nguồn sự thật cho mọi chat App KH và máy App KH: quyết định ở đây THẮNG ghi chú cũ trong phiếu / đặc tả.
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
+## 23.12.2026
+- **21:08 — Nhãn nhân điểm đặt TRÊN ẢNH món (KH-HD64, trang demo "Nhãn nhân điểm trên ảnh món", chủ quán chọn F + ghi chú):** viên nhỏ tối giản ở
+  góc phải trên ảnh (thẻ Menu và Trang món): nền kem hồng, viền hồng nhạt, chữ đỏ đô, sao vàng "✦ ×N điểm"; hệ số lẻ viết "×1,5". Món trong đợt nhân
+  điểm: số là hệ số đợt và CÓ ĐỦ ngày hết ở dòng 2 "tới dd/mm" (chủ quán: "nhớ có đủ cả ngày hết như ví dụ mẫu G") — trên thẻ Menu lẫn Trang món.
+  Không còn nhãn điểm dưới giá. Chữ "×{so} điểm" / "tới {den}" sửa ở /admin; tắt bằng công tắc hien.mon.heSo.
+
 ## 20.12.2026
 - **19:30 — Giá Giờ vàng CHỈ hiện trong tab Giờ vàng (KH-GV-TRONG-TAB, chủ quán chọn phương án B ở trang demo so sánh A/B):** "giá Giờ vàng hiện cả trong sản phẩm thì tự nhiên
   bị rẻ rúng sản phẩm đó". Giá / nhãn Giờ vàng chỉ ở: Ưu đãi › tab Giờ vàng, nhóm Giờ vàng trong Menu, Trang món mở từ hai chỗ đó. Menu (nhóm thường), Trang chủ, Trang món mở từ

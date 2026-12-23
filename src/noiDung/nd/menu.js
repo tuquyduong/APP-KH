@@ -183,10 +183,10 @@ export const MENU = [
   cC('gv.nhan.truocGia', 'Nhãn món Giờ vàng chưa tới giờ, khi POS đã báo trước giá Giờ vàng của món (nhãn mờ; trước giờ khách vẫn mua giá thường) — {gia} = giá POS gửi', 'Mở lúc {batDau} · {gia}', { bien: ['batDau', 'gia'] }),
   cC('gv.ghi.sapC', 'Ghi chú Giờ vàng ở Trang món (chưa tới giờ, có giá báo trước của POS): phần cuối — {gia} / {phanTram} của cỡ đang chọn', ': còn {gia} (−{phanTram}%). Đặt trước {batDau} vẫn tính giá thường.', { bien: ['gia', 'phanTram', 'batDau'] }),
   // ── v64 DIEM-HESO-2 (KH-HD64): hệ số điểm của món (POS › Kho › Món & công thức) — App chỉ hiện ──
-  cC('mon.heSo', 'Nhãn hệ số điểm trên thẻ món và Trang món (chỉ món có hệ số > 1) — {so} = hệ số POS gửi (lẻ viết "1,5")', '×{so} điểm', { bien: ['so'] }),
-  // ── v65 DIEM-HESO-3: món trong ĐỢT nhân điểm (POS › Cài đặt › Đợt) — thay nhãn hệ số món ──
-  cC('mon.heSoDot', 'Nhãn đợt nhân điểm trên thẻ món và Trang món (thay nhãn hệ số món) — {so} = hệ số đợt, {den} = ngày cuối (dd/mm)', '×{so} điểm tới {den}', { bien: ['so', 'den'] }),
-  { khoa: 'hien.mon.heSo', man: 'Khung chung', ten: 'Hiện nhãn "×N điểm" / "×N điểm tới dd/mm" trên thẻ món và Trang món (hệ số đặt ở POS › Kho › Món & công thức; đợt nhân điểm ở POS › Cài đặt › Đợt)', loai: 'battat', macDinh: true },
+  cC('mon.heSo', 'Nhãn điểm trên ẢNH món (thẻ Menu + Trang món, góc phải trên) — dòng 1; {so} = hệ số POS gửi: hệ số món, hoặc hệ số đợt nhân điểm (lẻ viết "1,5")', '×{so} điểm', { bien: ['so'] }),
+  // ── v65 DIEM-HESO-3: món trong ĐỢT nhân điểm — dòng 2 dưới nhãn (chủ quán 23.12: kiểu F + ngày như G) ──
+  cC('mon.heSoDen', 'Nhãn điểm trên ảnh món — dòng 2, chỉ khi món trong đợt nhân điểm (POS › Cài đặt › Đợt); {den} = ngày cuối của đợt (dd/mm)', 'tới {den}', { bien: ['den'] }),
+  { khoa: 'hien.mon.heSo', man: 'Khung chung', ten: 'Hiện nhãn "×N điểm" (+ "tới dd/mm" khi có đợt nhân điểm) trên ảnh món — thẻ Menu và Trang món (hệ số đặt ở POS › Kho › Món & công thức; đợt nhân điểm ở POS › Cài đặt › Đợt)', loai: 'battat', macDinh: true },
   kM('gia.hang', 'Tên hạng và giá từng hạng trên món', 'pos', 'POS › Cài đặt › Hạng thành viên'),
   // ── Đợt giảm giá (v54, KH-DOT-CO): món có ưu đãi đang chạy (đợt hoặc Giờ vàng) → giá gốc gạch + giá của khách + nhãn −% ──
   cC('mon.dot.nhan', 'Nhãn −% trên ảnh món có ưu đãi đang chạy (đợt giảm giá / Giờ vàng — Menu, Trang chủ, Trang món); {pt} = % giảm của khách do POS gửi', '-{pt}%', { bien: ['pt'] }),
