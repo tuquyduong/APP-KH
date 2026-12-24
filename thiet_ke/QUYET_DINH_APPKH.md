@@ -19,6 +19,10 @@
   Không còn nhãn điểm dưới giá. Chữ "×{so} điểm" / "tới {den}" sửa ở /admin; tắt bằng công tắc hien.mon.heSo.
 
 ## 20.12.2026
+- **19:35 — Chi tiết đơn GỌN (thư POS `THONG_BAO_POS_GUI_APPKH_20122026.md`, thiết kế 3 màn chủ quán duyệt; làm ở KH-CT-DON 24.12):** KHÔNG chép nguyên tờ hoá đơn giấy.
+  Khối: nhãn trạng thái · Món đã mua · Thanh toán · Điểm đơn này · Quán đã hoàn (khi có) · Giao tới (đơn giao). Bỏ mọi dòng "Cần in lại hoá đơn? Báo quầy…" / "Có thắc mắc… Báo quầy"
+  ("khách phải tự có trách nhiệm giữ hoá đơn"); không tên / địa chỉ hộ kinh doanh, MST, QR, mã nhận điểm. Số tiền / điểm lấy nguyên POS; "Bạn đã trả thực", "Thu lại khi hoàn" chỉ hiện
+  khi POS có sẵn số (hiện chưa → không hiện). Đơn chưa trả / đang làm vẫn mở Theo dõi đơn.
 - **19:30 — Giá Giờ vàng CHỈ hiện trong tab Giờ vàng (KH-GV-TRONG-TAB, chủ quán chọn phương án B ở trang demo so sánh A/B):** "giá Giờ vàng hiện cả trong sản phẩm thì tự nhiên
   bị rẻ rúng sản phẩm đó". Giá / nhãn Giờ vàng chỉ ở: Ưu đãi › tab Giờ vàng, nhóm Giờ vàng trong Menu, Trang món mở từ hai chỗ đó. Menu (nhóm thường), Trang chủ, Trang món mở từ
   chỗ khác: giá thường, không nhãn Giờ vàng. Danh sách "Ưu đãi nhiều nhất" (Trang chủ, Ưu đãi, Menu): KHÔNG có món chỉ giảm nhờ Giờ vàng.

@@ -1,0 +1,12 @@
+/* KH-CT-DON (thư POS 20.12, chủ quán duyệt thiết kế 3 màn) — Chi tiết đơn GỌN: nhãn trạng thái riêng một dòng, rồi từng khối là một thẻ .order-card
+   có tiêu đề nhỏ (Món đã mua · Thanh toán · Điểm đơn này · Quán đã hoàn · Giao tới). Màu / bo góc / bóng là biến và số của demo (K9). */
+#orderdetail .ct-nhan{ display:flex; margin:0 0 10px; }
+#orderdetail .ct-nhan:empty{ display:none; }
+#orderdetail .ct-khoi{ padding:12px 14px; }
+#orderdetail .ct-tieu-de{ margin:0 0 4px; font-size:12px; font-weight:600; color:var(--muted); }
+#orderdetail .ct-khoi > .summary-row > span{ min-width:0; overflow-wrap:anywhere; }
+#orderdetail .ct-khoi > .summary-row > span:last-child{ text-align:right; padding-left:8px; max-width:60%; }
+#orderdetail .ct-hoan{ box-shadow:0 0 0 1px #fff0da, 0 1px 4px rgba(26,54,93,.08); }
+#orderdetail .ct-hoan .ct-tieu-de{ color:var(--peach-dark); }
+#orderdetail .ct-dia-chi{ font-size:13px; color:var(--ink); line-height:1.5; overflow-wrap:anywhere; }
+#orderdetail .ct-tieu-de + .summary-row.total{ border-top:none; margin-top:0; padding-top:6px; }

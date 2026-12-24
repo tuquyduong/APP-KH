@@ -507,9 +507,9 @@ async function trinhDuyet(pw) {
     await mo(t, '/don/TQD77'); await doi(t, async () => /Đã giao xong/.test(await chu(t, '.gh-td')));
     const ds = await t.evaluate(() => JSON.parse(localStorage.getItem('kh_dia_chi_giao') || '[]'));
     k('A5 da_giao lần đầu → ghi kh_dia_chi_giao (chữ địa chỉ giao.dia_chi)', ds.length === 1 && ds[0].dia_chi === AHA, J(ds));
-    await mo(t, '/taikhoan/donhang/TQD77'); await doi(t, async () => /Giao tận nơi/.test(await chu(t, '#orderdetail')));
+    await mo(t, '/taikhoan/donhang/TQD77'); await doi(t, async () => /Giao tới/.test(await chu(t, '#orderdetail')));
     const ct = await chu(t, '#orderdetail');
-    k('C3 Chi tiết đơn: "Giao tận nơi · <địa chỉ>" + dòng "Phí giao" 18.000đ', ct.includes(`Giao tận nơi · ${AHA}`) && /Phí giao/.test(ct) && /18\.000đ/.test(ct), ct.slice(0, 300));
+    k('C3 Chi tiết đơn: khối "Giao tới" + <địa chỉ> (KH-CT-DON) + dòng "Phí giao" 18.000đ', ct.includes(`Giao tới\n${AHA}`) && /Phí giao/.test(ct) && /18\.000đ/.test(ct), ct.slice(0, 300));
     await mo(t, '/taikhoan/donhang'); await doi(t, async () => (await t.locator('#orderhistory .order-card').count()) === 1);
     k('C3 Lịch sử đơn: dòng "Giao tận nơi · …"', (await chu(t, '#orderhistory .order-card')).includes('Giao tận nơi'));
     await t.evaluate(() => localStorage.setItem('kh_gio', JSON.stringify([{ ma: 'TLB', so_luong: 1, ghi_chu: '' }])));
@@ -544,9 +544,9 @@ async function trinhDuyet(pw) {
 
   them('chi-tiet-co-hoa-don', { gio: [], S0: { vi: [], donGiao: DON('xong', 'da_giao', { giao: { trang_thai: 'da_giao', dia_chi: AHA, phi: 8000, tai_xe: null, cap_nhat_luc: '2026-10-30T20:50:00' },
     hoa_don: [{ loai: 'mon', trai: 'Trà Lục Bảo x2', phai: '60.000đ' }, { loai: 'phi_giao', trai: 'Phí giao', phai: '18.000đ' }, { loai: 'giam_ship', trai: 'Giảm phí giao', phai: '-10.000đ' }, { loai: 'tong', trai: 'TỔNG CỘNG', phai: '68.000đ', dam: true }] }) } }, async ({ t }) => {
-    await mo(t, '/taikhoan/donhang/TQD77'); await doi(t, async () => /Giao tận nơi/.test(await chu(t, '#orderdetail')));
+    await mo(t, '/taikhoan/donhang/TQD77'); await doi(t, async () => /Giao tới/.test(await chu(t, '#orderdetail')));
     const ct = await chu(t, '#orderdetail');
-    k('C3 đơn có tờ hoá đơn POS: dòng "Giao tận nơi · …" có, KHÔNG thêm dòng "Phí giao" thứ hai (giao.phi 8.000đ không hiện)', ct.includes(`Giao tận nơi · ${AHA}`) && (ct.match(/Phí giao/g) || []).length === 1 && !/(^|\s)8\.000đ/.test(ct), ct.slice(0, 400));
+    k('C3 đơn có tờ hoá đơn POS: khối "Giao tới" (KH-CT-DON) có, KHÔNG thêm dòng "Phí giao" thứ hai (giao.phi 8.000đ không hiện)', ct.includes(`Giao tới\n${AHA}`) && (ct.match(/Phí giao/g) || []).length === 1 && !/(^|\s)8\.000đ/.test(ct), ct.slice(0, 400));
   });
 
   them('la-ma', { gio: [], S0: { vi: [], donGiao: DON('dang_lam', 'bay_len_troi') } }, async ({ t }) => {

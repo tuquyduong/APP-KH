@@ -1,0 +1,12 @@
+# KH-CT-DON — bằng chứng đỏ → xanh (KHONG_TRINH_DUYET=1 — số ca GitHub đếm)
+Gốc 3212d14 (bài thử của nhánh chép vào bản gốc): thu_KHCTDON 0 đạt · 2 hỏng (chiaDonGon chưa có; tệp CSS màn gọn chưa có) · thu_KHHOANNGOAI 6/2 (B1/B2 — luật 20.12).
+Bài chỉ đổi phần trình duyệt (gốc tĩnh vẫn xanh — mục "Bài thử cũ sửa"): KHHD1 26/0 · KHSOHD1 40/0 · KHMUA2 41/0 · KHMUA4 13/0.
+Nhánh: KHCTDON 21/0 (có trình duyệt 92/0) · KHHOANNGOAI 8/0 (26/0) · KHHD1 26/0 (87/0) · KHSOHD1 40/0 (103/0) · KHMUA2 41/0 (214/0) · KHMUA4 13/0 (58/0).
+npm test 184/0 · kiem_tra_truoc_khi_giao --day-du 187/0.
+Đột biến: bỏ 'dua_tra' khỏi BO_GON → KHCTDON A1 + A2 đỏ (19/2); xếp 'chan' (chân hoá đơn) vào khối Thanh toán → A2 ×2 + A1 đỏ (18/3).
+SỐ CA cong_cu/thu_KHCTDON.js: 21
+SỐ CA cong_cu/thu_KHHOANNGOAI.js: 8
+SỐ CA cong_cu/thu_KHHD1.js: 26
+SỐ CA cong_cu/thu_KHSOHD1.js: 40
+SỐ CA cong_cu/thu_KHMUA2.js: 41
+SỐ CA cong_cu/thu_KHMUA4.js: 13

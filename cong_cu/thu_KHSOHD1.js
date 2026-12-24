@@ -152,7 +152,7 @@ async function trinhDuyet(pw) {
     await doi(t, async () => /\/taikhoan\/donhang\/TQD60$/.test(t.url()));
     await doiChu(t, '#orderdetail', /012/);
     const x = await chu(t, '#orderdetail');
-    k('B1 Chi tiết đơn: tiêu đề + mã = 012; B2 đường dẫn dùng mã App', (await chu(t, '#orderdetail .code')) === '012' && /Đơn 012/.test(x) && !/TQD60/.test(x));
+    k('B1 Chi tiết đơn: tiêu đề "Đơn 012" (KH-CT-DON: mã ở tên màn, không còn ô mã trong thẻ); B2 đường dẫn dùng mã App', (await chu(t, '#orderdetail .topbar h1')) === 'Đơn 012' && !/TQD60/.test(x));
     k('C1 Chi tiết đơn: hiện NGUYÊN câu tiền về của POS', x.includes('Không tạo được đơn — đã cộng 50.000đ vào tài khoản của bạn.'), x.slice(0, 200));
   });
 

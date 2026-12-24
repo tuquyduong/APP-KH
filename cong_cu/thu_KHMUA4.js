@@ -123,17 +123,17 @@ async function trinhDuyet(pw) {
 
   // A1: Chi tiết đơn + Lịch sử đơn (đơn giao có mã Plus Code + ", Hà Nội" ở dia_chi POS)
   them('a1-don', { S0: { vi: [], donGiao: DON } }, async ({ t }) => {
-    await mo(t, '/taikhoan/donhang/TQD77'); await doi(t, async () => (await t.locator('[data-nd="gh.ct.giao"]').count()) >= 1);
-    const ct = await chu(t, '[data-nd="gh.ct.giao"]');
-    k('A1 Chi tiết đơn: dòng giao "Giao tận nơi · 12 Láng Hạ, Phường Láng" — không mã, không ", Hà Nội"', ct.trim() === `Giao tận nơi · ${SACH}`, ct);
+    await mo(t, '/taikhoan/donhang/TQD77'); await doi(t, async () => (await t.locator('#orderdetail [data-nd="dh.diaChi"]').count()) >= 1);
+    const ct = await chu(t, '#orderdetail [data-nd="dh.diaChi"]');
+    k('A1 Chi tiết đơn: khối "Giao tới" (KH-CT-DON) "12 Láng Hạ, Phường Láng" — không mã, không ", Hà Nội"', ct.trim() === SACH, ct);
     await mo(t, '/taikhoan/donhang'); await doi(t, async () => (await t.locator('.gh-don').count()) >= 1);
     const ls = await chu(t, '.gh-don');
     k('A1 Lịch sử đơn: dòng giao gọn cũng không mã, không ", Hà Nội"', ls.trim() === `Giao tận nơi · ${SACH}`, ls);
     k('A1 cả hai màn không có chuỗi Plus Code ở chỗ nào', !/[0-9A-Z]{8}\+[0-9A-Z]{2}/.test(await t.locator('body').innerText()));
   });
   them('a1-khong-tach', { S0: { vi: [], donGiao: { ...DON, giao: { ...DON.giao, dia_chi: `12 nguyen hue q1, ${MA}` } } } }, async ({ t }) => {
-    await mo(t, '/taikhoan/donhang/TQD77'); await doi(t, async () => (await t.locator('[data-nd="gh.ct.giao"]').count()) >= 1);
-    k('A1 địa chỉ không tách được → hiện như cũ (trừ mã cuối)', (await chu(t, '[data-nd="gh.ct.giao"]')).trim() === 'Giao tận nơi · 12 nguyen hue q1');
+    await mo(t, '/taikhoan/donhang/TQD77'); await doi(t, async () => (await t.locator('#orderdetail [data-nd="dh.diaChi"]').count()) >= 1);
+    k('A1 địa chỉ không tách được → hiện như cũ (trừ mã cuối) — khối "Giao tới" (KH-CT-DON)', (await chu(t, '#orderdetail [data-nd="dh.diaChi"]')).trim() === '12 nguyen hue q1');
   });
 
   // A2: hộp "Ahamove hiểu là"

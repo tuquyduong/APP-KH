@@ -55,3 +55,28 @@ export function docHoaDon(don) {
     .filter((d) => d && typeof d === 'object' && !Array.isArray(d) && d.loai !== 'ghi_no')
     .map((d) => ({ loai: chu(d.loai), trai: chu(d.trai), phai: chu(d.phai), dam: d.dam === true, gach: chu(d.gach), ghiChu: chu(d.ghi_chu) }));
 }
+
+// Màn Chi tiết đơn GỌN (KH-CT-DON, chủ quán duyệt 20.12): chia tờ POS thành khối Món · Thanh toán · Điểm. BỎ phần chỉ dành cho tờ giấy — tên / địa chỉ quán,
+// số bill, giờ, khách, tiêu đề mục, chân hoá đơn (lời cảm ơn, "Cần in lại hoá đơn?…"), mã GD ngân hàng, tiền khách đưa, số dư sau đơn, điểm trước / còn.
+// Dòng loại lạ vẫn vẽ (hợp đồng v7) — ở khối Thanh toán. Không tính, không sắp lại: thứ tự trong mỗi khối giữ đúng thứ tự POS.
+const KHOI_GON = { mon: 'mon', tien: 'tien', tra: 'tien', la: 'tien', diem: 'diem', canh_bao: 'canhBao' };
+const BO_GON = ['ma_gd', 'dua_tra', 'so_du_vi', 'diem_truoc', 'diem_co'];
+/** `don` → `{ canhBao, mon, tien, diem }` (mỗi khối là các dòng của docHoaDon); không có tờ → bốn mảng rỗng. */
+export function chiaDonGon(don) {
+  const khoi = { canhBao: [], mon: [], tien: [], diem: [] };
+  docHoaDon(don).forEach((d) => {
+    const n = KHOI_GON[nhomHoaDon(d.loai)];
+    if (n && !BO_GON.includes(d.loai)) khoi[n].push(d);
+  });
+  return khoi;
+}
+
+const CACH_TRA = ['tai_khoan', 'tai_khoan_me', 'chuyen_khoan', 'tien_mat'];
+/** Các cách khách ĐÃ trả (`tra[]`, v12) — chỉ dùng khi đơn không có tờ POS: `so_tien` số nguyên > 0 + `cach` biết tên; App không cộng. */
+export function cachTra(don) {
+  const ds = don && Array.isArray(don.tra) ? don.tra : [];
+  return ds.filter((t) => t && Number.isInteger(t.so_tien) && t.so_tien > 0 && CACH_TRA.includes(t.cach)).map((t) => ({ cach: t.cach, soTien: t.so_tien }));
+}
+
+/** Kênh của đơn (v12): 'app' · 'quay' · chữ lạ (App hiện nguyên) · '' khi thiếu. */
+export const kenhDon = (don) => chu(don && don.kenh).trim();

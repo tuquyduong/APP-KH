@@ -4,8 +4,8 @@ import { Ico } from './BieuTuong.jsx';
 import { nd, ndDau } from '../noiDung/nd.js';
 import '../giaoDien/hoa_don.css';
 
-// Vẽ tờ hoá đơn giao khách (don.hoa_don[]) đúng thứ tự POS trả. Không tính tiền: chữ ở `trai` / `phai` đã dựng sẵn.
-function Dong({ d }) {
+// Vẽ tờ hoá đơn giao khách (don.hoa_don[]) đúng thứ tự POS trả. Không tính tiền: chữ ở `trai` / `phai` đã dựng sẵn. Một dòng — dùng chung với Chi tiết đơn gọn (Don.jsx).
+export function Dong({ d }) {
   const nhom = nhomHoaDon(d.loai);
   if (!d.trai && !d.phai) return null; // dòng POS gửi trống (hoặc số bill rỗng): không vẽ khối trống
   if (d.loai === 'so_bill' && !d.phai) return null;

@@ -31,9 +31,9 @@ const HOAN = [{ so_tien: 25000, cach: 'tien_mat', luc: '2026-12-17T15:20:00' }, 
 
   console.log('B — nguồn + danh mục');
   const don = docTho('src/pages/Don.jsx');
-  k('B1 Chi tiết đơn vẽ <DongHoanNgoai don={don} gio /> ngay sau hộp đơn huỷ (mọi trạng thái — không bọc điều kiện da_huy)', /<DonHuy [^\n]*\n\s*<DongHoanNgoai don=\{don\} gio \/>/.test(don));
+  k('B1 Chi tiết đơn vẽ khối "Quán đã hoàn" (KH-CT-DON) khi có khoản — mọi trạng thái, không bọc điều kiện da_huy; công tắc hien.don.hoanNgoai', /\{hoan\.length > 0 && <Khoi k="dh\.ct\.hoan" hien="hien\.don\.hoanNgoai"/.test(don) && /const hoan = hoanNgoai\(don\);/.test(don));
   k('B1 Lịch sử đơn vẽ <DongHoanNgoai don={d} /> (không giờ) trong thẻ đơn', /<DongHoanNgoai don=\{d\} \/>/.test(don));
-  const ham = (/function DongHoanNgoai\(\{ don, gio \}\) \{[\s\S]*?\n\}/.exec(don) || [''])[0];
+  const ham = (/function DongHoanNgoai\(\{ don \}\) \{[\s\S]*?\n\}/.exec(don) || [''])[0];
   k('B2 DongHoanNgoai: không có khoản hoặc tắt hien.don.hoanNgoai → null; mỗi dòng gắn data-nd đúng khoá (tien_mat / chuyen_khoan); số tiền qua dinhDangGia', /if \(ds\.length === 0 \|\| !ndHien\('hien\.don\.hoanNgoai'\)\) return null;/.test(ham)
     && /ndDau\(KHOA_HOAN\[k\.cach\]\)/.test(ham) && /nd\(KHOA_HOAN\[k\.cach\], \{ so: dinhDangGia\(k\.soTien\) \}\)/.test(ham)
     && /const KHOA_HOAN = \{ tien_mat: 'dh\.hoanNgoai\.tien_mat', chuyen_khoan: 'dh\.hoanNgoai\.chuyen_khoan' \};/.test(don), ham.slice(0, 200));
@@ -71,7 +71,7 @@ async function trinhDuyet(pw) {
       await t.locator('.order-card').first().click();
       await doi(t, async () => /Quán đã hoàn/.test(await chu(t, '#orderdetail')));
       const ct = await chu(t, '#orderdetail');
-      k(`C2 [${rong}] Chi tiết đơn: 2 dòng kèm giờ POS (17/12… 15:20, 16:05)`, /Quán đã hoàn 25\.000\s?đ tiền mặt · [^\n]*15:20/.test(ct) && /chuyển khoản · [^\n]*16:05/.test(ct), ct.slice(0, 300));
+      k(`C2 [${rong}] Chi tiết đơn: khối "Quán đã hoàn" (KH-CT-DON) — 2 lần hoàn kèm giờ POS (15:20, 16:05) + số tiền`, /Hoàn tiền mặt\s+15:20[^\n]*\s+−25\.000\s?đ/.test(ct) && /Hoàn chuyển khoản\s+16:05[^\n]*\s+−10\.000\s?đ/.test(ct), ct.slice(0, 300));
       await chup(t, `hoan-ngoai-chitiet_${rong}`);
     });
   }
