@@ -199,7 +199,7 @@ async function chayTrinhDuyet(pw, ban, { jsThat, jsTat, jsBat }) {
       });
       k(`B1 [${rong}] 13 thẻ Điều, số 1 → 13 trong ô tròn, mỗi thẻ có neo dieu-<số>`, J(x.so) === J(Array.from({ length: 13 }, (_, i) => String(i + 1))) && J(x.id) === J(Array.from({ length: 13 }, (_, i) => `dieu-${i + 1}`)), J(x.so));
       k(`B1 [${rong}] tên màn "Điều kiện giao dịch chung" (có data-nd), tên tab đúng`, x.ten === 'Điều kiện giao dịch chung' && x.nd && x.tab === 'Điều kiện giao dịch chung · Tứ Quý Đường', J([x.ten, x.tab]));
-      k(`B1 [${rong}] chữ trên trang: "không phải là thuốc…", ngày hiệu lực của bản đang dùng (bản 2 — 24.12.2026), không còn chữ "Flash"`, x.chu.includes('không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh') && x.chu.includes('Ngày có hiệu lực: 24 tháng 12 năm 2026 (bản 2).') && !/flash/i.test(x.chu));
+      k(`B1 [${rong}] chữ trên trang: "không phải là thuốc…", ngày hiệu lực của bản đang dùng (bản 2 — hiệu lực 31.12.2026, đăng 24.12), không còn chữ "Flash"`, x.chu.includes('không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh') && x.chu.includes('Ngày có hiệu lực: 31 tháng 12 năm 2026 (bản 2, đăng trên App ngày 24 tháng 12 năm 2026; bản 1 áp dụng đến hết ngày 30 tháng 12 năm 2026).') && !/flash/i.test(x.chu));
       k(`B1 [${rong}] không tràn ngang, không có chân trang (chỉ Trang chủ — KH-CHAN-TRANG-2)`, !x.tran && x.ctw === 0, J([x.tran, x.ctw]));
       if (luu && (rong === 390 || rong === 1440)) {
         await t.screenshot({ path: path.join(luu, `dieu-kien_${rong}.png`) });

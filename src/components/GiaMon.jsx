@@ -67,9 +67,9 @@ export function GhiChuGioVang({ tt, pt = tt.phanTram, sap = null }) {
 
 /** Nhãn điểm của món — chủ quán chọn 23.12 (kiểu F + ngày như G): viên nhỏ góc phải trên ẢNH món (thẻ Menu và Trang món).
  *  Dòng 1 "✦ ×N điểm" (hệ số món v64/v65, lẻ viết "×1,5"; món trong đợt nhân điểm v65 thì là hệ số đợt — một nhãn, không vẽ cả hai);
- *  dòng 2 (chỉ đợt) "tới dd/mm". Quán tắt ở /admin (`hien.mon.heSo`) → không vẽ. Đặt TRONG khung ảnh (.prod-img / .detail-hero). */
-export function NhanHeSo({ mon }) {
-  if (!ndHien('hien.mon.heSo')) return null;
+ *  dòng 2 (chỉ đợt) "tới dd/mm". Quán tắt ở /admin (`hien.mon.heSo`) hoặc món đang giảm Giờ vàng (`anGv` — gvDangGiam) → không vẽ. Đặt TRONG khung ảnh (.prod-img / .detail-hero). */
+export function NhanHeSo({ mon, anGv = false }) {
+  if (anGv || !ndHien('hien.mon.heSo')) return null; // món đang giảm Giờ vàng: đơn không tích điểm → không hứa "×N điểm" (Điều kiện 8.3)
   const dot = nhanDiemDot(mon), so = dot ? dot.heSo : heSoDiem(mon);
   if (!so) return null;
   return (

@@ -9,7 +9,7 @@ import { giaHinhDung, hangTopCua } from '../gio.js';
 import LopPhuVideo from './VideoYT.jsx';
 import { Ico, En } from './BieuTuong.jsx';
 import { dungGia } from '../heThong.js';
-import { bacThang, uuDaiChoKhach, gvSapHien, gvCuaMon, anGioVang } from '../giaHang.js';
+import { bacThang, uuDaiChoKhach, gvSapHien, gvCuaMon, anGioVang, gvDangGiam } from '../giaHang.js';
 import { ptMon } from '../gioVang.js';
 import { BacGia, NhanGioVang, GiaUuDai, NhanHeSo } from './GiaMon.jsx';
 
@@ -84,7 +84,7 @@ export default function MonO({ mon: monPos, chon, moTa = false, nhanAnh = false,
       <div className="prod-img" style={{ background: bieuTuongMon(mon).bg }}>
         <AnhMon mon={mon} s={64} phu />
         {uu ? <span className="prod-tag" {...ndDau('mon.dot.nhan')}>{nd('mon.dot.nhan', { pt: uu.pt })}</span> : dangGv && <span className="prod-tag">-{ptMon(gv, mon.ma)}%</span>}
-        <NhanHeSo mon={mon} />
+        <NhanHeSo mon={mon} anGv={gvDangGiam(monPos, maGv, !!ttPos && ttPos.pha === 'dang')} />
         {nhanAnh && !het && <NhanGocAnh mon={mon} />}
         {het && <div className="stock-out" {...ndDau('mon.hetHang')}>{nd('mon.hetHang')}</div>}
         {nhanAnh && !het && <button type="button" className="hl-cong" aria-label={nd('menu.hl.them', { ten: mon.ten })} {...ndDau('menu.hl.them')} onClick={(e) => { e.stopPropagation(); chon(monPos, trongGv); }} onKeyDown={(e) => e.stopPropagation()}>+</button>}

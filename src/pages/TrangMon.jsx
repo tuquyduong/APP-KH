@@ -19,7 +19,7 @@ import { Ico, En } from '../components/BieuTuong.jsx';
 import { BacGiaChiTiet, GhiChuGioVang, GiaUuDai, NhanHeSo } from '../components/GiaMon.jsx';
 import { ptMon } from '../gioVang.js';
 import { dungGia } from '../heThong.js';
-import { bacThang, coCua, giaMotLy, giaToppingChoKhach, uuDaiChoKhach, gvCuaMon, gvSapHien, khongGvSap, anGioVang } from '../giaHang.js';
+import { bacThang, coCua, giaMotLy, giaToppingChoKhach, uuDaiChoKhach, gvCuaMon, gvSapHien, khongGvSap, anGioVang, gvDangGiam } from '../giaHang.js';
 import { dauLichSu } from '../dieuHuong.js';
 import { GHI_CHU_TOI_DA, giaHinhDung, hangTopCua, ghiChuNhanhCo, doiGhiChuNhanh } from '../gio.js';
 
@@ -90,7 +90,7 @@ export default function TrangMon({ mon: monPos, lui, moQR, them }) {
         <AnhMon mon={mon} s={120} phu />
         {anhTo && <DongMinhHoa />}
         <i className="ring" />
-        <NhanHeSo mon={mon} />
+        <NhanHeSo mon={mon} anGv={gvDangGiam(monPos, maGv, !!ttPos && ttPos.pha === 'dang')} />
         {maVideo && <button type="button" className="v-play" {...ndDau('video.xemGT')} onClick={(e) => { e.stopPropagation(); datXemVideo(true); }}>{nd('video.xemGT')}</button>}
         {uu && !laGiaGv ? <span className="tag" {...ndDau('mon.dot.nhan')}>{nd('mon.dot.nhan', { pt: uu.pt })}</span>
           : uu ? <span className="tag" {...ndDau('mon.gvNhan')}>{ndPhan('mon.gvNhan', { phanTram: uu.pt })}</span> /* giá khách = giá Giờ vàng: như demo "-x% Giờ vàng" */

@@ -100,3 +100,9 @@ Gọn: bỏ lọc thừa `h.gia >= 0` (dongUuDaiHang đã kiểm).
 - NhanHeSo vẽ trong .prod-img (MonO) và .detail-hero (TrangMon), góc phải trên; bỏ khỏi hàng nhãn dưới giá (bỏ coNhanHeSo — nhãn không còn phụ thuộc hàng nhãn nhu cầu).
 - Khoá: mon.heSo (dòng 1, số = hệ số đợt nếu có), mon.heSoDen "tới {den}" (dòng 2, chỉ đợt) — thay mon.heSoDot (chưa từng lên web).
 - Tĩnh KHHD64 43/0 · Chromium KHHD64 82/0 · KHUI3a 87/0 · KHMENUHL2 46/0 · KHDOTCO 140/0 · KHND3b 39/0 · npm test 183/0. Ảnh 390/360: so_anh/demo_diem_anh_*.png.
+
+## Điều kiện giao dịch chung bản 2 (24.12)
+- Soát độc lập KHÔNG ĐẠT (lần 1) → sửa: 8.4 rộng hơn code (POS chặn theo ĐƠN có giảm Giờ vàng, voucher giao hàng % vẫn dùng); Điều 13 đòi đăng trước 7 ngày → hiệu lực 31.12;
+  2.3 "bản đang áp dụng" mâu thuẫn với việc không hỏi lại → sửa chữ; mâu thuẫn có từ bản 1: 5.4 làm tròn, 7.3 phạm vi Giờ vàng ↔ hạng, 8.3 quà chào mừng; nghi ngờ: mã hoá đơn nhân dồn → ghi rõ;
+  nhãn ×N trên món Giờ vàng trong giờ (đơn 0 điểm) → ẩn (gvDangGiam, J6, H15).
+- Còn ghi lại: CT-1b (đơn chương trình đặc biệt không tích điểm) chưa gộp ở POS — khi gộp phải ra bản 3; POS lưu một số đồng ý (= Chính sách) nên phân biệt Điều kiện bản 1/2 theo ngày.

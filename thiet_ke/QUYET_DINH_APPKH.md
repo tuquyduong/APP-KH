@@ -4,9 +4,10 @@
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
 ## 24.12.2026
-- **07:57 — Điều kiện giao dịch chung ra BẢN 2 ngay, "không có sót, nhất quán tất cả" (KH-HD64):** tệp `dieu_kien_v2.md`, hiệu lực 24.12.2026; bản 1 giữ nguyên.
-  8.3: nhân điểm theo món / đợt (không nhân dồn, điểm dự kiến trong giỏ) + đơn có giảm giá Giờ vàng không tích điểm; 8.4: gọi đúng tên "Giờ vàng", trong Giờ vàng
-  chỉ dùng voucher / mã kiểu giảm tiền. Đều là quy định POS đang chạy. Khách không phải đồng ý lại (chỉ ghi đúng quy định đang áp dụng). Cùng lúc chủ quán đồng ý
+- **07:57 — Điều kiện giao dịch chung ra BẢN 2 ngay, "không có sót, nhất quán tất cả" (KH-HD64):** tệp `dieu_kien_v2.md`, đăng 24.12.2026, hiệu lực 31.12.2026
+  (đủ 7 ngày theo Điều 13); bản 1 giữ nguyên, áp dụng tới hết 30.12. Đối chiếu từng điều với code POS → sửa 2.3, 5.4 (làm tròn), 7.3 (đơn Giờ vàng mất giảm hạng cả đơn),
+  8.3 (nhân điểm món / đợt, quà chào mừng + đơn Giờ vàng không tích điểm), 8.4 ("Giờ vàng"; đơn có giảm Giờ vàng không dùng voucher / mã %, trừ voucher giao hàng).
+  Khách không phải đồng ý lại. App: món đang giảm Giờ vàng không hiện nhãn "×N điểm" trong giờ. Cùng lúc chủ quán đồng ý
   đưa lên web đợt Giờ vàng chỉ trong tab + điểm mới + nhãn điểm trên ảnh ("Ok").
 
 ## 23.12.2026

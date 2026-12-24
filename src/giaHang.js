@@ -63,6 +63,9 @@ export const khongGvSap = (x, tt) => !!tt && (tt.pha === 'truoc' || tt.pha === '
  * Chỉ đổi cách HIỆN: giỏ / đơn vẫn do POS tính (trong giờ POS vẫn giảm Giờ vàng — giỏ ghi nhãn "Giờ vàng").
  */
 export const gvThangDot = (mon) => !!mon && !!mon.dot && !!mon.uu_dai && laSo(mon.uu_dai.gia) && laSo(mon.gia_dot) && mon.uu_dai.gia < mon.gia_dot;
+/** Món ĐANG được giảm Giờ vàng (POS gửi `uu_dai` Giờ vàng): Giờ vàng đang chạy cho món, và món không đợt hoặc Giờ vàng thắng đợt. Đơn có món như vậy
+ *  không tích điểm (POS DON_FLASH_KHONG_DIEM, Điều kiện 8.3) → nhãn "×N điểm" của món ẩn trong lúc đó. `mon` = món POS gốc (chưa anGioVang). */
+export const gvDangGiam = (mon, maGv, gvDang) => !!gvDang && !!mon && !!maGv && maGv.has(mon.ma) && (!mon.dot || gvThangDot(mon));
 export function anGioVang(mon, maGv, gvDang = false) {
   if (!mon || !maGv) return mon;
   const u = mon.uu_dai, dot = !!mon.dot, laGv = !!u && (!dot || gvThangDot(mon));

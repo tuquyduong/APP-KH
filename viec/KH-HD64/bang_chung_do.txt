@@ -2,7 +2,7 @@
 Gốc 131ffd3 (bài thử của nhánh chép vào bản gốc): thu_KHHD64 đỏ (1 đạt · 25 hỏng ở bản đầu; bản sau soát thêm ca C2 — vẫn đỏ) · thu_KHDOI1 19/1 · thu_KHKHOP1 52/1 · thu_KHKHOP2 22/1 · thu_KHNHAPMA2 19/2 · thu_KHUUDAIGON 35/2.
 Nhánh: thu_KHHD64 30/0 (có trình duyệt: 57/0) · KHDOI1 20/0 · KHKHOP1 53/0 · KHKHOP2 23/0 · KHNHAPMA2 21/0 · KHUUDAIGON 37/0; kiem_tra_truoc_khi_giao --day-du (KHONG_TRINH_DUYET=1) 186 đạt · 0 hỏng.
 Đột biến (sau soát vòng 1): gvCuaMon bỏ vế khongGvSap → C2 đỏ; tắt effect lấy lại /menu khi Giờ vàng chạy (App.jsx) → C4 + H11 (Chromium) đỏ.
-SỐ CA cong_cu/thu_KHHD64.js: 45
+SỐ CA cong_cu/thu_KHHD64.js: 46
 SỐ CA cong_cu/thu_KHDOI1.js: 20
 SỐ CA cong_cu/thu_KHKHOP1.js: 53
 SỐ CA cong_cu/thu_KHKHOP2.js: 23
@@ -40,3 +40,4 @@ Chủ quán chọn 23.12 nhãn điểm trên ảnh (F + ngày như G): J2 đổi
 SỐ CA cong_cu/thu_KHDKGD.js: 25
 SỐ CA cong_cu/thu_KHDIACHICS.js: 7
 SỐ CA cong_cu/thu_KHDIEUSO.js: 5
+Soát Điều kiện bản 2 (24.12) KHÔNG ĐẠT → sửa: 8.4 theo ĐƠN có giảm Giờ vàng + trừ voucher giao hàng; hiệu lực 31.12 (Điều 13); 2.3; mâu thuẫn cũ 5.4 / 7.3 / 8.3 (quà chào mừng, mã hoá đơn). J5 kiểm 6 dòng đổi; J6 + H15 (Chromium) món đang giảm Giờ vàng không nhãn ×N. KHHD64 46/0.

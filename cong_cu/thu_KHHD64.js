@@ -135,18 +135,30 @@ async function tinh() {
     const cs = docTho(`src/noiDung/coDinh/chinh_sach_v${CS2.PHIEN_BAN_CHINH_SACH}.md`) || '';
     k('J5 Điều kiện bản 2: đang dùng (PHIEN_BAN_DIEU_KIEN 2), bản 1 giữ nguyên có "Flash"; bản 2 + Chính sách đang dùng KHÔNG còn chữ "flash"; khách không phải đồng ý lại (PHIEN_BAN_CHINH_SACH vẫn 2)',
       CS2.PHIEN_BAN_DIEU_KIEN === 2 && CS2.PHIEN_BAN_CHINH_SACH === 2 && /Flash sale/.test(v1) && v2.length > 5000 && !/flash/i.test(v2) && cs.length > 1000 && !/flash/i.test(cs));
-    k('J5 bản 2 khớp quy định POS đang chạy: 8.3 nhân điểm (món / đợt, không nhân dồn, điểm dự kiến trong giỏ) + đơn có giảm Giờ vàng không tích điểm; 8.4 trong Giờ vàng không dùng voucher / mã kiểu %; dòng hiệu lực bản 2',
-      /nhân điểm/.test(muc(v2, '8.3')) && /không nhân dồn/.test(muc(v2, '8.3')) && /dự kiến hiện trong giỏ hàng/.test(muc(v2, '8.3')) && /Đơn có giảm giá Giờ vàng không được tích điểm/.test(muc(v2, '8.3'))
-      && /trong Giờ vàng chỉ dùng được voucher và mã giảm giá kiểu giảm tiền, không dùng loại giảm theo %/.test(muc(v2, '8.4'))
-      && /^\*\*Ngày có hiệu lực: 24 tháng 12 năm 2026 \(bản 2\)\.\*\*/m.test(v2)
-      && v1.split('\n').filter((x, i) => x !== v2.split('\n')[i]).length === 3); // chỉ 3 dòng đổi: 8.3, 8.4, hiệu lực
+    const doi = v1.split('\n').map((x, i) => (x !== v2.split('\n')[i] ? (/^(\d+\.\d+)\./.exec(x) || ['', 'hl'])[1] : null)).filter(Boolean);
+    k('J5 bản 2 khớp quy định POS đang chạy (soát 24.12): 2.3 xác nhận lại theo Điều 13; 5.4 làm tròn (có tài khoản luôn lên vào ví; vãng lai ≤500 xuống, ≥501 lên); 7.3 đơn Giờ vàng mất giảm hạng cả đơn; 8.3 nhân điểm (không nhân dồn món/đợt, mã hoá đơn áp thêm), quà chào mừng + đơn Giờ vàng không tích điểm; 8.4 ĐƠN có giảm Giờ vàng không dùng voucher / mã %, trừ voucher giao hàng; hiệu lực 31.12 (đăng 24.12, đủ 7 ngày — Điều 13)',
+      /chưa xác nhận lại khi App đề nghị theo Điều 13/.test(muc(v2, '2.3'))
+      && /có tài khoản: luôn làm tròn lên, phần chênh được cộng vào tài khoản/.test(muc(v2, '5.4')) && /từ 500đ trở xuống làm tròn xuống; từ 501đ trở lên làm tròn lên/.test(muc(v2, '5.4')) && /nạp tiền và gift card không làm tròn/.test(muc(v2, '5.4'))
+      && /Đơn có món được giảm giá Giờ vàng thì cả đơn không áp dụng giảm theo hạng/.test(muc(v2, '7.3'))
+      && /không nhân dồn với nhau/.test(muc(v2, '8.3')) && /mã trên hoá đơn \(nếu quán đang có\) được áp dụng thêm/.test(muc(v2, '8.3')) && /không gồm phần trả bằng quà chào mừng/.test(muc(v2, '8.3'))
+      && /dự kiến hiện trong giỏ hàng/.test(muc(v2, '8.3')) && /Đơn có giảm giá Giờ vàng không được tích điểm/.test(muc(v2, '8.3'))
+      && /đơn có giảm giá Giờ vàng chỉ dùng được voucher và mã giảm giá kiểu giảm tiền, không dùng loại giảm theo % \(voucher phí giao hàng vẫn dùng bình thường\)/.test(muc(v2, '8.4'))
+      && /^\*\*Ngày có hiệu lực: 31 tháng 12 năm 2026 \(bản 2, đăng trên App ngày 24 tháng 12 năm 2026; bản 1 áp dụng đến hết ngày 30 tháng 12 năm 2026\)\.\*\*/m.test(v2)
+      && J(doi) === J(['2.3', '5.4', '7.3', '8.3', '8.4', 'hl']), J(doi));
+    const gm3 = docTho('src/components/GiaMon.jsx'), gh3 = docTho('src/giaHang.js');
+    k('J6 món ĐANG giảm Giờ vàng (gvDangGiam: Giờ vàng chạy + món trong danh sách + không đợt hoặc Giờ vàng thắng đợt) → không nhãn "×N điểm" (đơn đó 0 điểm — 8.3); thẻ + Trang món truyền anGv',
+      /if \(anGv \|\| !ndHien\('hien\.mon\.heSo'\)\) return null;/.test(gm3) && an(() => GH.gvDangGiam({ ma: 'A' }, new Set(['A']), true) && !GH.gvDangGiam({ ma: 'A' }, new Set(['A']), false)
+        && !GH.gvDangGiam({ ma: 'B' }, new Set(['A']), true) && !GH.gvDangGiam({ ma: 'A', dot: { pt: 10 }, gia_dot: 27000, uu_dai: { gia: 27000 } }, new Set(['A']), true)
+        && GH.gvDangGiam({ ma: 'A', dot: { pt: 10 }, gia_dot: 27000, uu_dai: { gia: 15000 } }, new Set(['A']), true))
+      && /export const gvDangGiam/.test(gh3)
+      && ['src/components/MonO.jsx', 'src/pages/TrangMon.jsx'].every((f) => /<NhanHeSo mon=\{mon\} anGv=\{gvDangGiam\(monPos, maGv, !!ttPos && ttPos\.pha === 'dang'\)\} \/>/.test(docTho(f))));
   }
   const gm2 = docTho('src/components/GiaMon.jsx');
   k('J2 NhanHeSo (chủ quán 23.12, kiểu F + ngày như G): một nhãn — số = hệ số đợt nếu có, không thì hệ số món (chuHeSo); dòng 2 "tới dd/mm" (khoá mon.heSoDen) chỉ khi đợt; công tắc hien.mon.heSo',
-    /const dot = nhanDiemDot\(mon\), so = dot \? dot\.heSo : heSoDiem\(mon\);/.test(gm2) && /nd\('mon\.heSo', \{ so: chuHeSo\(so\) \}\)/.test(gm2) && /\{dot && <small \{\.\.\.ndDau\('mon\.heSoDen'\)\}>\{nd\('mon\.heSoDen', \{ den: dot\.den \}\)\}<\/small>\}/.test(gm2) && /if \(!ndHien\('hien\.mon\.heSo'\)\) return null;/.test(gm2));
+    /const dot = nhanDiemDot\(mon\), so = dot \? dot\.heSo : heSoDiem\(mon\);/.test(gm2) && /nd\('mon\.heSo', \{ so: chuHeSo\(so\) \}\)/.test(gm2) && /\{dot && <small \{\.\.\.ndDau\('mon\.heSoDen'\)\}>\{nd\('mon\.heSoDen', \{ den: dot\.den \}\)\}<\/small>\}/.test(gm2) && /if \(anGv \|\| !ndHien\('hien\.mon\.heSo'\)\) return null;/.test(gm2));
   { const mo = docTho('src/components/MonO.jsx'), tm = docTho('src/pages/TrangMon.jsx');
     k('J4 nhãn điểm nằm TRONG khung ảnh: thẻ món (.prod-img) và Trang món (.detail-hero); không còn ở hàng nhãn dưới giá',
-      /<div className="prod-img"[^\n]*>\n(?:[^\n]*\n){0,3}\s*<NhanHeSo mon=\{mon\} \/>/.test(mo) && !/prod-tags[^\n]*NhanHeSo/.test(mo) && /<i className="ring" \/>\n\s*<NhanHeSo mon=\{mon\} \/>/.test(tm) && (tm.match(/<NhanHeSo /g) || []).length === 1 && (mo.match(/<NhanHeSo /g) || []).length === 1); }
+      /<div className="prod-img"[^\n]*>\n(?:[^\n]*\n){0,3}\s*<NhanHeSo mon=\{mon\} anGv=\{[^\n]*\/>/.test(mo) && !/prod-tags[^\n]*NhanHeSo/.test(mo) && /<i className="ring" \/>\n\s*<NhanHeSo mon=\{mon\} anGv=\{[^\n]*\/>/.test(tm) && (tm.match(/<NhanHeSo /g) || []).length === 1 && (mo.match(/<NhanHeSo /g) || []).length === 1); }
   { // v66 LOI-NHO-1: khách không thấy chữ "Flash" — mọi chữ mặc định (/admin) và chữ trong màn không có "flash"; App không so CHỮ câu lỗi POS
     const fs2 = require('fs'), path2 = require('path');
     const ds = (d) => fs2.readdirSync(path2.join(GOC, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? ds(path2.join(d, e.name)) : /\.(js|jsx)$/.test(e.name) ? [path2.join(d, e.name)] : []));
@@ -301,6 +313,8 @@ async function trinhDuyet() {
   });
   await may('đang chạy', { dang: true }, async (t) => {
     await t.goto(URL0 + '/menu'); await the(t, 'Cà phê Muối').waitFor(); await cho(t);
+    k('H15 đang chạy: món đang giảm Giờ vàng (Phổ Nhĩ hệ số 3, Cà phê Muối ×1,5) KHÔNG có nhãn "×N điểm" (đơn Giờ vàng 0 điểm — Điều kiện 8.3); ngoài giờ vẫn có (H2)',
+      await the(t, 'Phổ Nhĩ').locator('.nhan-he-so').count() === 0 && await the(t, 'Cà phê Muối').locator('.nhan-he-so').count() === 0);
     const tlb = await the(t, 'Trà Lục Bảo').innerText();
     k('H9 đang chạy, Menu nhóm thường: Trà Lục Bảo giá thường 35.000, không −50% / 17.500đ / nhãn Giờ vàng', /35\.000/.test(tlb) && !/17\.500|−50%|-50%|Giờ vàng/.test(tlb), tlb.replace(/\n/g, ' | '));
     await t.goto(URL0 + '/menu/gio-vang'); await t.locator('.gv-head').waitFor(); await cho(t);

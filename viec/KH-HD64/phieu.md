@@ -22,10 +22,10 @@
 9. v66 LOI-NHO-1 (thư `THONG_BAO_POS_GUI_APPKH_22122026_LOINHO1.md`, POS gộp #258): chỉ đổi chữ câu lỗi máy chủ — App hiện nguyên câu POS, so `code`; kiểm App không có chữ
    "flash" nào khách thấy. HOP_DONG = bản POS v66 (trùng từng byte viec/KH-HD64/hop_dong_v66.md; v64 giữ để đối chiếu).
 10. Điều kiện giao dịch chung BẢN 2 (chủ quán 24.12 07:57: "việc 2 ra bản mới ngay không có sót. Cần nhất quán tất cả luôn"): tệp mới
-   `src/noiDung/coDinh/dieu_kien_v2.md` (bản 1 giữ nguyên — bằng chứng khách đã đồng ý), `PHIEN_BAN_DIEU_KIEN = 2`. Chỉ 3 dòng đổi, khớp quy định POS đang chạy:
-   8.3 nhân điểm theo món / đợt (không nhân dồn, điểm dự kiến trong giỏ) + đơn có giảm Giờ vàng không tích điểm (POS nhanDiem.js / diemThat.js, chốt 13.10);
-   8.4 "Giờ vàng" thay chữ cũ + mã giảm giá kiểu % cũng không dùng trong Giờ vàng (POS v66 LOINHO1); dòng hiệu lực bản 2 (24.12.2026) kèm tóm tắt thay đổi.
-   Khách KHÔNG phải đồng ý lại (phiên bản đồng ý = Chính sách, giữ 2 — Điều 13: không phải thay đổi quan trọng). Báo POS + chat Thông báo website.
+   `src/noiDung/coDinh/dieu_kien_v2.md` (bản 1 giữ nguyên — bằng chứng khách đã đồng ý), `PHIEN_BAN_DIEU_KIEN = 2`; đăng 24.12, hiệu lực 31.12 (Điều 13: 7 ngày).
+   6 dòng đổi, đối chiếu code POS: 2.3 (xác nhận lại theo Điều 13), 5.4 (làm tròn — lamTron.js), 7.3 (đơn Giờ vàng mất giảm hạng cả đơn — chonGioVang), 8.3 (quà chào mừng
+   không tích điểm, nhân điểm món / đợt không nhân dồn, mã hoá đơn áp thêm, đơn Giờ vàng 0 điểm), 8.4 ("Giờ vàng"; đơn có giảm Giờ vàng không dùng voucher / mã %, trừ voucher
+   giao hàng), dòng hiệu lực. Khách KHÔNG phải đồng ý lại. App: món đang giảm Giờ vàng ẩn nhãn "×N điểm" (gvDangGiam). Báo POS + chat Thông báo website.
 ## Phạm vi
 viec/KH-HD64/phieu.md
 viec/KH-HD64/hop_dong_v64.md
