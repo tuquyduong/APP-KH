@@ -19,7 +19,7 @@ const doc = (f) => (f.startsWith('src/') ? boChuThich(docTho(f)) : docTho(f));
   console.log('Phần 1 — đọc nguồn');
   const md = doc('src/components/ManDau.jsx');
   k('A1 cả màn mở nhận chạm qua MỘT hàm (chamMan), không gọi thẳng vao', /id="splashOverlay" role="presentation" onClick=\{chamMan\}/.test(md));
-  k('A1 chamMan: tiếng tắt + chưa chạm bật tiếng → bật tiếng, nhớ trong phiên, KHÔNG vào app', /if \(tat && !daChamBatAm\.current\) \{ daChamBatAm\.current = true; datTat\(false\); ghi\(KHOA_AM_THANH, 'on'\); phatAm\(\); return; \}\s*vao\(\);/.test(md));
+  k('A1 chamMan: tiếng tắt + chưa chạm bật tiếng → bật tiếng, nhớ trong phiên, KHÔNG vào app', /if \(tat && !daChamBatAm\.current\) \{ daChamBatAm\.current = true; batAm\(\); return; \}\s*vao\(\);/.test(md) && /const batAm = \(\) => \{ datTat\(false\); ghi\(KHOA_AM_THANH, 'on'\); phatAm\(\); \};/.test(md));
   k('A3 "Bỏ qua" vẫn vào app ngay (chặn nổi bọt lên màn)', /id="skipBtn" onClick=\{\(e\) => \{ e\.stopPropagation\(\); vao\(\); \}\}/.test(md));
   k('A3 tiếng vẫn mặc định TẮT (trình duyệt không cho tự phát) — giữ luật V5', /useState\(\(\) => doc\(KHOA_AM_THANH\) !== 'on'\)/.test(md));
 
@@ -79,6 +79,13 @@ async function trinhDuyet(pw) {
     k('A1 nhớ "đã bật tiếng" trong phiên', (await t.evaluate(() => sessionStorage.getItem('kh_am_thanh_man_dau'))) === 'on');
     await t.mouse.click(195, 600);
     k('A2 chạm lần hai → vào App', await daVao(t));
+  });
+  await mo('nut-bat-roi-tat', {}, async (t) => {
+    await t.locator('#sndBtn').click(); await t.waitForTimeout(100);
+    await t.locator('#sndBtn').click(); await t.waitForTimeout(100);
+    const truoc = await t.evaluate(() => window.__phat);
+    await t.mouse.click(195, 420);
+    k('A2 khách bấm nút bật rồi TẮT tiếng → chạm màn là vào App, không phát lại (soát vòng 1)', truoc === 1 && await daVao(t) && (await t.evaluate(() => window.__phat)) === 1);
   });
   await mo('bo-qua', {}, async (t) => {
     await t.locator('#skipBtn').click();

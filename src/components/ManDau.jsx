@@ -4,7 +4,7 @@ import Chu from './Chu.jsx';
 import { canHienManDau, docNgayDaXem, ghiNgayDaXem, homNayMay } from '../ngayManDau.js';
 import { baoManDau } from './VongCho.jsx';
 
-// Màn mở "Mái đình" (demo patch18–23): hiện ở lần mở đầu tiên MỖI NGÀY (ngayManDau.js; đã xem trong phiên này thì cũng thôi), chạm hoặc "Bỏ qua" để vào app.
+// Màn mở "Mái đình" (demo patch18–23): hiện ở lần mở đầu tiên MỖI NGÀY (ngayManDau.js; đã xem trong phiên này thì cũng thôi), "Bỏ qua" hoặc chạm để vào app (KH-AMTHANH-1: tiếng đang tắt thì chạm lần đầu là bật tiếng).
 // Âm thanh của demo: nút "Bật âm thanh", MẶC ĐỊNH TẮT, nhớ lựa chọn trong phiên. prefers-reduced-motion → bỏ chuyển động.
 // KH-AMTHANH-1 (chủ quán 24.12): tiếng đang tắt thì chạm LẦN ĐẦU bất kỳ chỗ nào = bật tiếng (trình duyệt chỉ cho phát sau một lần chạm); chạm lần sau = vào app.
 const KHOA_DA_XEM = 'kh_da_xem_man_dau';
@@ -71,12 +71,14 @@ export default function ManDau() {
 
   if (!hien) return null;
 
+  const batAm = () => { datTat(false); ghi(KHOA_AM_THANH, 'on'); phatAm(); };
   const doiAm = (e) => {
     e.stopPropagation();
-    if (!tat && dangPhat) { datTat(true); ghi(KHOA_AM_THANH, 'off'); dungAm(); } else { datTat(false); ghi(KHOA_AM_THANH, 'on'); phatAm(); }
+    daChamBatAm.current = true; // khách đã tự quyết về tiếng → chạm màn sau đó là vào app
+    if (!tat && dangPhat) { datTat(true); ghi(KHOA_AM_THANH, 'off'); dungAm(); } else batAm();
   };
   const chamMan = () => {
-    if (tat && !daChamBatAm.current) { daChamBatAm.current = true; datTat(false); ghi(KHOA_AM_THANH, 'on'); phatAm(); return; }
+    if (tat && !daChamBatAm.current) { daChamBatAm.current = true; batAm(); return; }
     vao();
   };
   const lopAm = `e3-snd${tat ? ' muted' : ''}${dangPhat ? ' playing' : ''}`;

@@ -1,4 +1,6 @@
 KH-AMTHANH-1 — bằng chứng đỏ → xanh
 Gốc (main f7bec56c): thu_KHAMTHANH1 tĩnh 2 đạt · 2 hỏng (A1 chamMan chưa có); Chromium 10 đạt · 6 hỏng (chạm lần đầu vào App luôn, không phát tiếng).
-Nhánh: tĩnh 4/0 · Chromium 16/0.
+Nhánh: tĩnh 4/0 · Chromium 18/0.
+Soát vòng 1 (KHÔNG ĐẠT): bấm nút bật rồi tắt tiếng → chạm màn lại phát nhạc. Sửa: hàm batAm chung, nút âm thanh cũng đặt cờ "đã tự quyết". Ca mới nut-bat-roi-tat.
+Đột biến: bỏ cờ ở nút âm thanh → ca mới đỏ; bỏ cờ ở chamMan → ca mới + A1 đỏ (đã trả lại).
 SỐ CA cong_cu/thu_KHAMTHANH1.js: 4
