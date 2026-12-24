@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { nd, ndAnh, ndDau } from '../noiDung/nd.js';
-import Chu from './Chu.jsx';
 import { canHienManDau, docNgayDaXem, ghiNgayDaXem, homNayMay } from '../ngayManDau.js';
 import { baoManDau } from './VongCho.jsx';
 
-// Màn mở "Mái đình" (demo patch18–23): hiện ở lần mở đầu tiên MỖI NGÀY (ngayManDau.js; đã xem trong phiên này thì cũng thôi), "Bỏ qua" hoặc chạm để vào app (KH-AMTHANH-1: tiếng đang tắt thì chạm lần đầu là bật tiếng).
-// Âm thanh của demo: nút "Bật âm thanh", MẶC ĐỊNH TẮT, nhớ lựa chọn trong phiên. prefers-reduced-motion → bỏ chuyển động.
-// KH-AMTHANH-1 (chủ quán 24.12): tiếng đang tắt thì chạm LẦN ĐẦU bất kỳ chỗ nào = bật tiếng (trình duyệt chỉ cho phát sau một lần chạm); chạm lần sau = vào app.
+// Màn mở "Mái đình" (demo patch18–23): hiện ở lần mở đầu tiên MỖI NGÀY (ngayManDau.js; đã xem trong phiên này thì cũng thôi). Vào app: nút "Bỏ qua" hoặc tự vào sau vài giây.
+// Âm thanh MẶC ĐỊNH TẮT (trình duyệt chỉ cho phát sau một lần chạm), nhớ trong phiên. KH-AMTHANH-2 (chủ quán 25.12): bỏ nút âm thanh của demo — chạm bất kỳ chỗ nào
+// trên màn mở CHỈ để phát tiếng, không vào app. prefers-reduced-motion → bỏ chuyển động.
 const KHOA_DA_XEM = 'kh_da_xem_man_dau';
 const KHOA_AM_THANH = 'kh_am_thanh_man_dau';
 const doc = (khoa) => { try { return sessionStorage.getItem(khoa); } catch { return null; } };
@@ -23,11 +22,10 @@ export default function ManDau() {
   const [hien, datHien] = useState(() => doc(KHOA_DA_XEM) !== '1' && canHienManDau(docNgayDaXem(), homNayMay()));
   const [an, datAn] = useState(false);
   const [chuXong, datChuXong] = useState(false);
-  const [tat, datTat] = useState(() => doc(KHOA_AM_THANH) !== 'on');
+  const [tat] = useState(() => doc(KHOA_AM_THANH) !== 'on');
   const [dangPhat, datDangPhat] = useState(false);
   const amThanh = useRef(null);
   const batDau = useRef(0);
-  const daChamBatAm = useRef(false);
 
   const phatAm = () => {
     const a = amThanh.current;
@@ -37,7 +35,6 @@ export default function ManDau() {
     const kq = a.play();
     if (kq && kq.then) kq.then(() => datDangPhat(true)).catch(() => {});
   };
-  const dungAm = () => { const a = amThanh.current; if (a) a.pause(); datDangPhat(false); };
 
   const vao = () => {
     const a = amThanh.current;
@@ -71,17 +68,7 @@ export default function ManDau() {
 
   if (!hien) return null;
 
-  const batAm = () => { datTat(false); ghi(KHOA_AM_THANH, 'on'); phatAm(); };
-  const doiAm = (e) => {
-    e.stopPropagation();
-    daChamBatAm.current = true; // khách đã tự quyết về tiếng → chạm màn sau đó là vào app
-    if (!tat && dangPhat) { datTat(true); ghi(KHOA_AM_THANH, 'off'); dungAm(); } else batAm();
-  };
-  const chamMan = () => {
-    if (tat && !daChamBatAm.current) { daChamBatAm.current = true; batAm(); return; }
-    vao();
-  };
-  const lopAm = `e3-snd${tat ? ' muted' : ''}${dangPhat ? ' playing' : ''}`;
+  const chamMan = () => { if (dangPhat) return; ghi(KHOA_AM_THANH, 'on'); phatAm(); }; // chỉ phát tiếng — vào app bằng "Bỏ qua" / tự vào
   const chu = (lop) => <span className={`e3-w ${lop}${chuXong ? ' done' : ''}`}><img src={ndAnh('splash.chu')} alt="" {...ndDau('splash.chu')} /></span>;
 
   return (
@@ -104,11 +91,6 @@ export default function ManDau() {
       </span>
       <span className="e3-col l" /><span className="e3-col r" />
       <button type="button" className="e3-skip" id="skipBtn" onClick={(e) => { e.stopPropagation(); vao(); }} {...ndDau('splash.boQua')}>{nd('splash.boQua')}</button>
-      <div className={lopAm} id="sndBtn" role="button" tabIndex={0} aria-label={nd('splash.am')} onClick={doiAm} onKeyDown={(e) => { if (e.key === 'Enter') doiAm(e); }}>
-        <svg className="on" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor" fillOpacity=".25" /><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" /></g></svg>
-        <svg className="off" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor" fillOpacity=".25" /><path d="M16 9.5l5 5M21 9.5l-5 5" /></g></svg>
-        <Chu k="splash.batAm" />
-      </div>
       <audio ref={amThanh} preload="none" src="/am_thanh/man_dau.mp3" />
       <div className="e3-brand">
         <div className="e3-em"><img src={ndAnh('splash.logo')} alt="" {...ndDau('splash.logo')} /></div>

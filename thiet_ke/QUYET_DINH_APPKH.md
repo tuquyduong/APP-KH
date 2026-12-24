@@ -3,6 +3,9 @@
 <!-- Chat App KH ghi theo lời chủ quán. Nguồn sự thật cho mọi chat App KH và máy App KH: quyết định ở đây THẮNG ghi chú cũ trong phiếu / đặc tả.
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
+## 25.12.2026
+- **03:23 — Màn mở: bỏ nút âm thanh, chạm màn CHỈ để phát tiếng (KH-AMTHANH-2, thay cách của KH-AMTHANH-1):** chỉ giữ nút "Bỏ qua"; vào App bằng "Bỏ qua" hoặc tự vào sau vài giây. Khác demo theo quyết định này.
+
 ## 24.12.2026
 - **21:10 — Màn mở: chạm bất kỳ chỗ nào để bật tiếng (KH-AMTHANH-1):** tiếng vẫn tắt lúc mở (trình duyệt không cho tự phát); chạm LẦN ĐẦU bất kỳ chỗ nào = bật tiếng, chạm lần sau / "Bỏ qua" = vào App.
 - **20:08–20:48 — Quản trị bản 2 + áo Tết (KH-ADMIN-3, KH-TET-1, chờ dùng thử):** quản trị theo bản dùng thử (tìm ngay trang chính, chạm thẳng để sửa, thấy cả chỗ ẩn + "Xem như khách", Bật/tắt 3 nấc, Đăng + hẹn giờ); áo Tết làm trước, mức Vừa, giữ cả 9 chỗ (màn mở, cành mai góc, lời chúc, khung banner, thẻ hội viên, nền, mai rơi, thanh tab, nút chính); hình Canva — mẫu A (thuỷ mặc) và B (đỏ son) "ok", chờ chủ quán chọn màn mở.

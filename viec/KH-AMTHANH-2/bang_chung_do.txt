@@ -1,0 +1,4 @@
+KH-AMTHANH-2 — bằng chứng đỏ → xanh
+Bài thu_KHAMTHANH1 (luật mới) trên code main eacc4b11: tĩnh 3 đạt · 2 hỏng; Chromium 10 đạt · 6 hỏng (còn nút âm thanh, chạm lần hai vào App).
+Nhánh: tĩnh 5/0 · Chromium 16/0.
+SỐ CA cong_cu/thu_KHAMTHANH1.js: 5

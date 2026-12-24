@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// THỬ KH-AMTHANH-1 — màn mở: tiếng đang tắt thì chạm LẦN ĐẦU bất kỳ chỗ nào = bật tiếng (ở lại màn mở); chạm lần sau = vào App (chủ quán 24.12).
+// THỬ KH-AMTHANH-1 / -2 — màn mở: chạm bất kỳ chỗ nào CHỈ để phát tiếng (không vào App); vào App bằng "Bỏ qua" hoặc tự vào; không còn nút âm thanh (chủ quán 25.12).
 // Phần 1: đọc nguồn (không trình duyệt) · Phần 2: App thật trong Chromium, `audio.play` được thay để đếm lượt phát (máy không cần loa).
 // Chạy: node cong_cu/thu_KHAMTHANH1.js → dòng cuối "n đạt · m hỏng". KHONG_TRINH_DUYET=1 hoặc không có Playwright → phần 2 BỎ QUA (không tính hỏng).
 'use strict';
@@ -19,7 +19,8 @@ const doc = (f) => (f.startsWith('src/') ? boChuThich(docTho(f)) : docTho(f));
   console.log('Phần 1 — đọc nguồn');
   const md = doc('src/components/ManDau.jsx');
   k('A1 cả màn mở nhận chạm qua MỘT hàm (chamMan), không gọi thẳng vao', /id="splashOverlay" role="presentation" onClick=\{chamMan\}/.test(md));
-  k('A1 chamMan: tiếng tắt + chưa chạm bật tiếng → bật tiếng, nhớ trong phiên, KHÔNG vào app', /if \(tat && !daChamBatAm\.current\) \{ daChamBatAm\.current = true; batAm\(\); return; \}\s*vao\(\);/.test(md) && /const batAm = \(\) => \{ datTat\(false\); ghi\(KHOA_AM_THANH, 'on'\); phatAm\(\); \};/.test(md));
+  k('A1 chamMan CHỈ phát tiếng (nhớ trong phiên), không bao giờ vào app', /const chamMan = \(\) => \{ if \(dangPhat\) return; ghi\(KHOA_AM_THANH, 'on'\); phatAm\(\); \};/.test(md) && !/chamMan[^\n]*vao\(/.test(md));
+  k('A2 bỏ nút âm thanh của demo (KH-AMTHANH-2): không còn sndBtn / doiAm; khoá splash.am / splash.batAm bỏ khỏi danh mục', !/sndBtn|doiAm|e3-snd/.test(md) && !/splash\.(am|batAm)'/.test(doc('src/noiDung/nd/khungChung.js')));
   k('A3 "Bỏ qua" vẫn vào app ngay (chặn nổi bọt lên màn)', /id="skipBtn" onClick=\{\(e\) => \{ e\.stopPropagation\(\); vao\(\); \}\}/.test(md));
   k('A3 tiếng vẫn mặc định TẮT (trình duyệt không cho tự phát) — giữ luật V5', /useState\(\(\) => doc\(KHOA_AM_THANH\) !== 'on'\)/.test(md));
 
@@ -71,38 +72,26 @@ async function trinhDuyet(pw) {
   const conMo = async (t) => (await t.locator('#splashOverlay:not(.hide)').count()) === 1;
   const daVao = async (t) => { for (let i = 0; i < 40; i++) { if ((await t.locator('#splashOverlay:not(.hide)').count()) === 0) return true; await t.waitForTimeout(25); } return false; };
 
-  await mo('cham-bat-tieng', {}, async (t) => {
+  await mo('cham-phat-tieng', {}, async (t) => {
+    k('A2 không còn nút âm thanh trên màn mở; còn nút "Bỏ qua"', (await t.locator('#sndBtn, .e3-snd').count()) === 0 && (await t.locator('#skipBtn').count()) === 1);
     await t.mouse.click(195, 420);
     await t.waitForTimeout(150);
-    k('A1 chạm giữa màn mở lần đầu → phát tiếng, màn mở VẪN CÒN', (await t.evaluate(() => window.__phat)) === 1 && await conMo(t));
-    k('A1 nút âm thanh chuyển sang đang phát (không còn "muted")', !(await t.locator('#sndBtn').getAttribute('class')).includes('muted'));
+    k('A1 chạm giữa màn mở → phát tiếng, màn mở VẪN CÒN', (await t.evaluate(() => window.__phat)) === 1 && await conMo(t));
     k('A1 nhớ "đã bật tiếng" trong phiên', (await t.evaluate(() => sessionStorage.getItem('kh_am_thanh_man_dau'))) === 'on');
-    await t.mouse.click(195, 600);
-    k('A2 chạm lần hai → vào App', await daVao(t));
-  });
-  await mo('nut-bat-roi-tat', {}, async (t) => {
-    await t.locator('#sndBtn').click(); await t.waitForTimeout(100);
-    await t.locator('#sndBtn').click(); await t.waitForTimeout(100);
-    const truoc = await t.evaluate(() => window.__phat);
-    await t.mouse.click(195, 420);
-    k('A2 khách bấm nút bật rồi TẮT tiếng → chạm màn là vào App, không phát lại (soát vòng 1)', truoc === 1 && await daVao(t) && (await t.evaluate(() => window.__phat)) === 1);
+    await t.mouse.click(195, 600); await t.waitForTimeout(150);
+    k('A1 chạm lần nữa khi đang phát → KHÔNG vào App, không phát chồng', await conMo(t) && (await t.evaluate(() => window.__phat)) === 1);
+    await t.locator('#skipBtn').click();
+    k('A3 "Bỏ qua" → vào App', await daVao(t));
   });
   await mo('bo-qua', {}, async (t) => {
     await t.locator('#skipBtn').click();
-    k('A3 "Bỏ qua" → vào App ngay, không phát tiếng', await daVao(t) && (await t.evaluate(() => window.__phat)) === 0);
-  });
-  await mo('da-bat-trong-phien', { amBat: true }, async (t) => {
-    await t.waitForTimeout(100);
-    const truoc = await t.evaluate(() => window.__phat);
-    await t.mouse.click(195, 420);
-    k('A2 tiếng đã bật trong phiên → chạm lần đầu vào App luôn (không phát lại)', await daVao(t) && (await t.evaluate(() => window.__phat)) === truoc);
+    k('A3 "Bỏ qua" ngay từ đầu → vào App, không phát tiếng', await daVao(t) && (await t.evaluate(() => window.__phat)) === 0);
   });
   await mo('phat-loi', { phatLoi: true }, async (t) => {
-    await t.mouse.click(195, 420);
-    await t.waitForTimeout(100);
-    k('A2 máy không phát được: chạm lần đầu thử phát, màn mở còn', (await t.evaluate(() => window.__phat)) === 1 && await conMo(t));
-    await t.mouse.click(195, 420);
-    k('A2 máy không phát được: chạm lần hai vẫn vào App (không kẹt)', await daVao(t));
+    await t.mouse.click(195, 420); await t.waitForTimeout(100);
+    await t.mouse.click(195, 420); await t.waitForTimeout(100);
+    k('A1 máy không phát được: chạm thử lại, màn mở còn (không vào App nhầm)', (await t.evaluate(() => window.__phat)) === 2 && await conMo(t));
+    k('A3 máy không phát được: App vẫn tự vào sau vài giây (không kẹt)', await (async () => { for (let i = 0; i < 80; i++) { if (!(await conMo(t))) return true; await t.waitForTimeout(100); } return false; })());
   });
   await trinh.close();
 }
