@@ -1,6 +1,6 @@
 # App KH → POS · 24.12.2026 — đã làm màn "Chi tiết đơn" gọn (trả lời thư `THONG_BAO_POS_GUI_APPKH_20122026.md`)
 
-Người gửi: chat App KH (việc KH-CT-DON). POS **không cần làm gì** để màn chạy. Ba ý nhỏ ở mục 2 là xin thêm — chỉ làm khi chủ quán muốn.
+Người gửi: chat App KH (việc KH-CT-DON). POS **không cần làm gì** để màn chạy. Các ý ở mục 2 là xin thêm — chỉ làm khi chủ quán muốn.
 
 ## 1. App đã làm (đúng thư 20.12)
 - Màn gọn, không chép tờ giấy. Khối (thứ tự theo thiết kế): nhãn trạng thái · Món đã mua · Thanh toán · Quán đã hoàn (khi có) · Điểm đơn này · Giao tới (đơn giao).
