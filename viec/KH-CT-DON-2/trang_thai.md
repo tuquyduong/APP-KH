@@ -6,3 +6,4 @@
 - Soát vòng 1: KHÔNG ĐẠT (thẻ mất "Hạn mới", nhãn hệ số v65 mất, gift mất SL, KHQUA1 luôn đạt, đột biến tu_tk_me / ghép gạch không bị bắt) → đã sửa; Chromium sau sửa:
   KHCTDON 129/0, KHQUA1 186/0, KHNAP1 128/0, KHHD1 87/0, KHGIAO2 96/0, KHTOPPING1 158/0 (bài không đổi), KHDOTCO 140/0, KHTHE1 91/0, KHTHE2 157/0 và các bài chạm đơn khác xanh.
 - Soát vòng 2: KHÔNG ĐẠT (topping mất gạch / ghi chú; chốt ghép không có ca; đếm topping bỏ topping không mã) → đã sửa; KHCTDON Chromium 132/0.
+- Soát vòng 3: KHÔNG ĐẠT vì một lỗi bố cục (giá gạch topping nằm trên giá) → sửa 1 dòng + ca kiểm vị trí (đột biến đỏ). Đã hết 3 vòng soát → hỏi chủ quán trước khi gộp.

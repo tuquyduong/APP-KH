@@ -110,7 +110,7 @@ function ghepTo(ds, dongTo) {
 const DongPhu = ({ trai, phai, gach, ghiChu, khoa }) => (
   <div className="ct-phu ct-phu-dong" {...ndDau(khoa)}>
     <span>{trai}{ghiChu && <span className="ct-phu">{ghiChu}</span>}</span>
-    {(phai || gach) && <span>{gach && <span className="ct-gach">{gach}</span>}{phai}</span>}
+    {(phai || gach) && <span>{phai}{gach && <span className="ct-gach">{gach}</span>}</span>}
   </div>
 );
 function MonO({ ten, phu, gia, gach, khoa }) {

@@ -15,3 +15,4 @@ gift không tờ "× SL"; điểm 0 bỏ nhánh (POS không in); KHQUA1 2.7 đ�
 Soát vòng 2 (KHÔNG ĐẠT → sửa): dòng topping của tờ giữ `gach` + `ghi_chu` (DongPhu); đếm topping theo mảng `topping` POS (kể cả không mã); dòng điểm hiện `ghi_chu`;
 so_luong thiếu không ra "× undefined". Ca mới C15 (ly + topping không mã, gạch cả hai, lý do điểm) · C16 (tờ dư dòng → vẽ đủ).
 Đột biến: bỏ chốt `i === dongTo.length` → C16 đỏ; đếm bằng toppingDong → C15 đỏ. Nhánh: KHCTDON tĩnh 43/0 · Chromium 132/0.
+Soát vòng 3: một lỗi bố cục (giá gạch topping nằm TRÊN giá) → sửa thứ tự; C15 kiểm vị trí (gạch dưới giá). Đột biến đảo lại → C15 đỏ. KHCTDON Chromium 132/0.

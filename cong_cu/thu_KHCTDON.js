@@ -287,7 +287,8 @@ async function trinhDuyet(pw) {
     const { t, ctx, loiTrang } = await mo(390, 'TG0001');
     k('C15 ly có topping (topping không mã — đếm theo mảng topping POS): một ô món; giá gạch của ly 30.000đ dưới giá ly, của topping 5.000đ ở dòng phụ + ghi chú topping "ít"',
       (await t.locator('#orderdetail .ct-mon').count()) === 1 && (await chu(t, '#orderdetail .ct-mon-phai .ct-gach')) === '30.000đ' && (await chu(t, '#orderdetail .ct-phu-dong .ct-gach')) === '5.000đ'
-      && /\+ Thạch\s+ít/.test(await chu(t, '#orderdetail .ct-phu-dong')) && loiTrang.length === 0, await chu(t, '#orderdetail .ct-khoi >> nth=0').catch(() => ''));
+      && /\+ Thạch\s+ít/.test(await chu(t, '#orderdetail .ct-phu-dong')) && loiTrang.length === 0
+      && await t.evaluate(() => { const d = document.querySelector('#orderdetail .ct-phu-dong > span:last-child'); const g = d && d.querySelector('.ct-gach'); return !!g && g.getBoundingClientRect().top > d.firstChild.parentNode.getBoundingClientRect().top && g.previousSibling !== null; }), await chu(t, '#orderdetail .ct-khoi >> nth=0').catch(() => ''));
     k('C15 dòng điểm có ghi_chu của POS → hiện lý do dưới "Điểm đơn này"', /Điểm đơn này\s+Lý do mẫu của POS\s+0 điểm/.test(await chu(t, '#orderdetail')));
     await ctx.close();
   }
