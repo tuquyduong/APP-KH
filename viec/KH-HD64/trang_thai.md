@@ -106,3 +106,5 @@ Gọn: bỏ lọc thừa `h.gia >= 0` (dongUuDaiHang đã kiểm).
   2.3 "bản đang áp dụng" mâu thuẫn với việc không hỏi lại → sửa chữ; mâu thuẫn có từ bản 1: 5.4 làm tròn, 7.3 phạm vi Giờ vàng ↔ hạng, 8.3 quà chào mừng; nghi ngờ: mã hoá đơn nhân dồn → ghi rõ;
   nhãn ×N trên món Giờ vàng trong giờ (đơn 0 điểm) → ẩn (gvDangGiam, J6, H15).
 - Còn ghi lại: CT-1b (đơn chương trình đặc biệt không tích điểm) chưa gộp ở POS — khi gộp phải ra bản 3; POS lưu một số đồng ý (= Chính sách) nên phân biệt Điều kiện bản 1/2 theo ngày.
+- Soát lại (vòng 2): ĐẠT về nội dung — 6 câu mới khớp code POS; không lỗi. Nghi ngờ (ghi, không làm): gvDangGiam so giá khách thường (an toàn — có thể ẩn nhãn thừa với khách có hạng);
+  24–30.12 App chỉ hiện bản 2 (bản 2 ghi rõ bản 1 áp dụng tới hết 30.12); "tài khoản" ở 5.4 = số điện thoại trên đơn ở POS. Sửa chú thích chinhSach.js.

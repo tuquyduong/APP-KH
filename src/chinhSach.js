@@ -9,7 +9,7 @@ export const PHIEN_BAN_CHINH_SACH = 2;
  * và trang "Về Tứ Quý Đường & chính sách" ẨN. Chủ quán chốt bật CÙNG Chính sách bản 3 ở lần gộp cuối (QĐ 10.12 19:25): đổi thành true cùng lúc PHIEN_BAN_CHINH_SACH = 2.
  */
 export const BAT_DIEU_KIEN = true;
-/** Số phiên bản Điều kiện giao dịch chung App đang dùng — tệp `noiDung/coDinh/dieu_kien_v<N>.md`. v1 = bản CHỐT POS (chủ quán duyệt 11.12 12:55); v2 (chủ quán 24.12: "ra bản mới ngay, nhất quán tất cả") = 8.3 nhân điểm + Giờ vàng không tích điểm, 8.4 gọi đúng tên "Giờ vàng" (v66 LOINHO1). Khách KHÔNG phải đồng ý lại (Điều 13: không phải thay đổi quan trọng — ghi đúng quy định đang áp dụng). */
+/** Số phiên bản Điều kiện giao dịch chung App đang dùng — tệp `noiDung/coDinh/dieu_kien_v<N>.md`. v1 = bản CHỐT POS (chủ quán duyệt 11.12 12:55); v2 (chủ quán 24.12: "ra bản mới ngay, nhất quán tất cả") = ghi đúng quy định POS đang chạy ở 2.3, 5.4, 7.3, 8.3, 8.4; đăng 24.12, hiệu lực 31.12 (Điều 13). Khách KHÔNG phải đồng ý lại (màn đồng ý chỉ theo PHIEN_BAN_CHINH_SACH). */
 export const PHIEN_BAN_DIEU_KIEN = 2;
 
 let NGUON = {}, NGUON_DK = {};
