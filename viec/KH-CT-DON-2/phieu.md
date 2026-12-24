@@ -1,0 +1,47 @@
+# KH-CT-DON-2 — Chi tiết đơn đúng thiết kế đã duyệt (chủ quán trả lời demo 24.12 13:20)
+<!-- Việc thường [Th] (chỉ hiện — App không tính tiền / điểm). Tiếp KH-CT-DON. Model: Opus (chat làm thẳng). -->
+## Mục tiêu
+Chủ quán 24.12 13:20 (trang demo "Chi tiết đơn gọn — xem và chọn"): "1. Theo dõi đơn: A. Giữ như bây giờ" · "Còn lại tất cả Giữ như thiết kế đã duyệt".
+1. Theo dõi đơn GIỮ nguyên tờ quầy (không đổi code).
+2. Màn Chi tiết đơn theo đúng thiết kế 20.12 (viec/KH-CT-DON/thiet_ke/*.html):
+   - Khung / màu của thiết kế: đầu màn dải đỏ đậm chữ trắng, nền kem, thẻ trắng bo 14, tiêu đề khối xám nâu; nhãn trạng thái xanh / cam; ô cách trả nền be; khối hoàn viền vàng nhạt.
+     Màu ngoài demo → danh sách DUYET_NGOAI_DEMO (K9), chỉ ở src/giaoDien/chi_tiet_don.css. Phông giữ phông App (không thêm phông).
+   - Chữ dòng theo thiết kế: Món "Tên × SL" từ `mon[]` (ghi chú, topping dòng "+ tên" dưới tên; giá gạch lấy dòng `mon` của tờ POS khi số dòng khớp);
+     Thanh toán: "Tiền món" (gia_goc) · "Phí giao" · dòng giảm (chữ POS, màu xanh) · "Tổng" · ô "Tiền mặt" / "Trừ tài khoản" / "Trừ tài khoản gia đình" / "Chuyển khoản (QR)" ·
+     "Tiền lẻ cộng vào tài khoản" (chữ nhỏ). Mỗi nhãn là khoá /admin; số là chữ POS nguyên văn.
+   - BỎ dòng "Làm tròn (tiền mặt)" và hộp đỏ cảnh báo của POS (thiết kế không có).
+   - Điểm: một dòng "Điểm đơn này" — "<số POS> điểm"; điểm 0 thì dưới là chữ POS của dòng điểm (lý do).
+3. Không tự cộng trừ; không đọc chữ trai / phai để đoán số.
+## Phạm vi
+viec/KH-CT-DON-2/phieu.md
+viec/KH-CT-DON-2/bang_chung_do.txt
+viec/KH-CT-DON-2/trang_thai.md
+viec/KH-CT-DON-2/doi_chieu_demo.md
+viec/KH-CT-DON-2/so_anh/*
+viec/KH-CT-DON/thiet_ke/*
+viec/KH-CT-DON/chup_doi_chieu.js
+viec/KH-CT-DON/ghep_doi_chieu.py
+src/hoaDon.js
+src/pages/Don.jsx
+src/giaoDien/chi_tiet_don.css
+src/noiDung/nd/donHang.js
+kiem_tra_truoc_khi_giao.js
+thiet_ke/QUYET_DINH_APPKH.md
+cong_cu/thu_KHCTDON.js
+cong_cu/thu_KHHD1.js
+cong_cu/thu_KHHOANNGOAI.js
+cong_cu/thu_KHSOHD1.js
+cong_cu/thu_KHMUA2.js
+cong_cu/thu_KHMUA4.js
+cong_cu/thu_KHTOPPING1.js
+cong_cu/thu_KHNAP1.js
+cong_cu/thu_KHQUA1.js
+cong_cu/thu_KHVI2b.js
+cong_cu/thu_KHHUY1.js
+## Bài cũ đổi theo luật mới
+<!-- KHÔNG miễn: bản sửa ĐỎ trên gốc, xanh trên nhánh. -->
+## Bài thử cũ sửa
+## Nghiệm thu
+- `node cong_cu/thu_KHCTDON.js` xanh (tĩnh + Chromium 360 / 390 / 430); cặp ảnh thiết kế ↔ App + ảnh tô lệch trong so_anh/.
+- Nhãn mới có khoá + `data-nd`, sửa được ở /admin; tới được: Đi tới màn Chi tiết đơn → Chữ của màn này / Tìm chữ.
+- Thử tay (điện thoại): Tài khoản › Lịch sử đơn → chạm đơn đã xong: đầu màn đỏ đậm, các khối như thiết kế; Theo dõi đơn không đổi.
