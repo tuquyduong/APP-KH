@@ -1,0 +1,4 @@
+KH-AMTHANH-1 — bằng chứng đỏ → xanh
+Gốc (main f7bec56c): thu_KHAMTHANH1 tĩnh 2 đạt · 2 hỏng (A1 chamMan chưa có); Chromium 10 đạt · 6 hỏng (chạm lần đầu vào App luôn, không phát tiếng).
+Nhánh: tĩnh 4/0 · Chromium 16/0.
+SỐ CA cong_cu/thu_KHAMTHANH1.js: 4

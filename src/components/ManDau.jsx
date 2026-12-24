@@ -6,6 +6,7 @@ import { baoManDau } from './VongCho.jsx';
 
 // Màn mở "Mái đình" (demo patch18–23): hiện ở lần mở đầu tiên MỖI NGÀY (ngayManDau.js; đã xem trong phiên này thì cũng thôi), chạm hoặc "Bỏ qua" để vào app.
 // Âm thanh của demo: nút "Bật âm thanh", MẶC ĐỊNH TẮT, nhớ lựa chọn trong phiên. prefers-reduced-motion → bỏ chuyển động.
+// KH-AMTHANH-1 (chủ quán 24.12): tiếng đang tắt thì chạm LẦN ĐẦU bất kỳ chỗ nào = bật tiếng (trình duyệt chỉ cho phát sau một lần chạm); chạm lần sau = vào app.
 const KHOA_DA_XEM = 'kh_da_xem_man_dau';
 const KHOA_AM_THANH = 'kh_am_thanh_man_dau';
 const doc = (khoa) => { try { return sessionStorage.getItem(khoa); } catch { return null; } };
@@ -26,6 +27,7 @@ export default function ManDau() {
   const [dangPhat, datDangPhat] = useState(false);
   const amThanh = useRef(null);
   const batDau = useRef(0);
+  const daChamBatAm = useRef(false);
 
   const phatAm = () => {
     const a = amThanh.current;
@@ -73,11 +75,15 @@ export default function ManDau() {
     e.stopPropagation();
     if (!tat && dangPhat) { datTat(true); ghi(KHOA_AM_THANH, 'off'); dungAm(); } else { datTat(false); ghi(KHOA_AM_THANH, 'on'); phatAm(); }
   };
+  const chamMan = () => {
+    if (tat && !daChamBatAm.current) { daChamBatAm.current = true; datTat(false); ghi(KHOA_AM_THANH, 'on'); phatAm(); return; }
+    vao();
+  };
   const lopAm = `e3-snd${tat ? ' muted' : ''}${dangPhat ? ' playing' : ''}`;
   const chu = (lop) => <span className={`e3-w ${lop}${chuXong ? ' done' : ''}`}><img src={ndAnh('splash.chu')} alt="" {...ndDau('splash.chu')} /></span>;
 
   return (
-    <div className={`splash-screen e3s${an ? ' hide' : ''}`} id="splashOverlay" role="presentation" onClick={vao}>
+    <div className={`splash-screen e3s${an ? ' hide' : ''}`} id="splashOverlay" role="presentation" onClick={chamMan}>
       <span className="e3-roof">
         <svg viewBox="0 0 264 86" aria-hidden="true">
           <g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
