@@ -49,15 +49,14 @@ async function trinhDuyet(pw) {
   const HTML = doc('index.html').replace(/<script type="module"[^>]*><\/script>/, '<script src="/bundle.js"></script>').replace('</head>', `<style>${css}</style></head>`);
   const trinh = await pw.chromium.launch({ args: ['--no-sandbox'] });
 
-  /** Một lần mở App lần đầu trong ngày (có màn mở). `phatLoi`: máy không phát được tiếng. `amBat`: phiên này đã bật tiếng. */
-  async function mo(ten, { phatLoi = false, amBat = false } = {}, chay) {
+  /** Một lần mở App lần đầu trong ngày (có màn mở). `phatLoi`: máy không phát được tiếng. */
+  async function mo(ten, { phatLoi = false } = {}, chay) {
     const ctx = await trinh.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Ho_Chi_Minh' });
-    await ctx.addInitScript(({ phatLoi, amBat }) => {
+    await ctx.addInitScript(({ phatLoi }) => {
       window.__phat = 0;
       HTMLMediaElement.prototype.play = function () { window.__phat++; if (phatLoi) return Promise.reject(new Error('không phát')); Object.defineProperty(this, 'paused', { value: false, configurable: true }); return Promise.resolve(); };
       HTMLMediaElement.prototype.pause = function () { Object.defineProperty(this, 'paused', { value: true, configurable: true }); };
-      if (amBat) sessionStorage.setItem('kh_am_thanh_man_dau', 'on');
-    }, { phatLoi, amBat });
+    }, { phatLoi });
     await ctx.route(`${URL0}/**`, (r) => {
       const p = new URL(r.request().url()).pathname;
       if (p === '/bundle.js') return r.fulfill({ contentType: 'text/javascript', body: goiApp });

@@ -88,5 +88,4 @@
   .e3s .e3-col.l{ left:calc(var(--mr-le) + 14cqw); }
   .e3s .e3-col.r{ right:calc(var(--mr-le) + 14cqw); }
   .e3s .e3-skip{ right:calc(var(--mr-le) + 26px); }
-  .e3s .e3-snd{ left:calc(var(--mr-le) + 26px); }
 }

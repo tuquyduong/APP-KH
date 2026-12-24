@@ -7,7 +7,7 @@
 - **03:23 — Màn mở: bỏ nút âm thanh, chạm màn CHỈ để phát tiếng (KH-AMTHANH-2, thay cách của KH-AMTHANH-1):** chỉ giữ nút "Bỏ qua"; vào App bằng "Bỏ qua" hoặc tự vào sau vài giây. Khác demo theo quyết định này.
 
 ## 24.12.2026
-- **21:10 — Màn mở: chạm bất kỳ chỗ nào để bật tiếng (KH-AMTHANH-1):** tiếng vẫn tắt lúc mở (trình duyệt không cho tự phát); chạm LẦN ĐẦU bất kỳ chỗ nào = bật tiếng, chạm lần sau / "Bỏ qua" = vào App.
+- ~~**21:10 — Màn mở: chạm bất kỳ chỗ nào để bật tiếng (KH-AMTHANH-1):** tiếng vẫn tắt lúc mở (trình duyệt không cho tự phát); chạm LẦN ĐẦU bất kỳ chỗ nào = bật tiếng, chạm lần sau / "Bỏ qua" = vào App.~~ — thay bằng 25.12 03:23 (KH-AMTHANH-2).
 - **20:08–20:48 — Quản trị bản 2 + áo Tết (KH-ADMIN-3, KH-TET-1, chờ dùng thử):** quản trị theo bản dùng thử (tìm ngay trang chính, chạm thẳng để sửa, thấy cả chỗ ẩn + "Xem như khách", Bật/tắt 3 nấc, Đăng + hẹn giờ); áo Tết làm trước, mức Vừa, giữ cả 9 chỗ (màn mở, cành mai góc, lời chúc, khung banner, thẻ hội viên, nền, mai rơi, thanh tab, nút chính); hình Canva — mẫu A (thuỷ mặc) và B (đỏ son) "ok", chờ chủ quán chọn màn mở.
 - **19:10 — Chi tiết đơn GIỐNG HỆT thiết kế + duyệt phiếu POS gom (KH-CT-DON-2):** món viết "Trà nhuận nhan × 1" + dòng nhỏ "Cỡ Lớn · ít đường" / "Ghi chú: …", topping chỉ ghi tên
   (tiền topping ẩn khi POS gửi giá ly đã gồm topping); nhãn nhân điểm GIỮ nhưng "nói rõ x1.5 cái gì" → "Món được nhân 1,5 lần điểm". Chủ quán DUYỆT phiếu POS gom các trường còn thiếu
