@@ -128,6 +128,19 @@ async function tinh() {
       && [null, { he_so: 1, den: '2026-12-25' }, { he_so: 11, den: '2026-12-25' }, { he_so: 2, den: '25/12/2026' }, { he_so: 2 }, { he_so: '2', den: '2026-12-25' }].every((x) => GH.nhanDiemDot({ nhan_diem_dot: x }) === null)
       && GH.nhanDiemDot({}) === null;
   }));
+  { // Chủ quán 24.12: "ra bản mới ngay không có sót, nhất quán tất cả" — Điều kiện giao dịch chung bản 2
+    let CS2 = {}; try { CS2 = await nap('src/chinhSach.js'); } catch { /* */ }
+    const v1 = docTho('src/noiDung/coDinh/dieu_kien_v1.md') || '', v2 = docTho('src/noiDung/coDinh/dieu_kien_v2.md') || '';
+    const muc = (t, so) => (t.split('\n').find((x) => x.startsWith(so + '. ')) || '');
+    const cs = docTho(`src/noiDung/coDinh/chinh_sach_v${CS2.PHIEN_BAN_CHINH_SACH}.md`) || '';
+    k('J5 Điều kiện bản 2: đang dùng (PHIEN_BAN_DIEU_KIEN 2), bản 1 giữ nguyên có "Flash"; bản 2 + Chính sách đang dùng KHÔNG còn chữ "flash"; khách không phải đồng ý lại (PHIEN_BAN_CHINH_SACH vẫn 2)',
+      CS2.PHIEN_BAN_DIEU_KIEN === 2 && CS2.PHIEN_BAN_CHINH_SACH === 2 && /Flash sale/.test(v1) && v2.length > 5000 && !/flash/i.test(v2) && cs.length > 1000 && !/flash/i.test(cs));
+    k('J5 bản 2 khớp quy định POS đang chạy: 8.3 nhân điểm (món / đợt, không nhân dồn, điểm dự kiến trong giỏ) + đơn có giảm Giờ vàng không tích điểm; 8.4 trong Giờ vàng không dùng voucher / mã kiểu %; dòng hiệu lực bản 2',
+      /nhân điểm/.test(muc(v2, '8.3')) && /không nhân dồn/.test(muc(v2, '8.3')) && /dự kiến hiện trong giỏ hàng/.test(muc(v2, '8.3')) && /Đơn có giảm giá Giờ vàng không được tích điểm/.test(muc(v2, '8.3'))
+      && /trong Giờ vàng chỉ dùng được voucher và mã giảm giá kiểu giảm tiền, không dùng loại giảm theo %/.test(muc(v2, '8.4'))
+      && /^\*\*Ngày có hiệu lực: 24 tháng 12 năm 2026 \(bản 2\)\.\*\*/m.test(v2)
+      && v1.split('\n').filter((x, i) => x !== v2.split('\n')[i]).length === 3); // chỉ 3 dòng đổi: 8.3, 8.4, hiệu lực
+  }
   const gm2 = docTho('src/components/GiaMon.jsx');
   k('J2 NhanHeSo (chủ quán 23.12, kiểu F + ngày như G): một nhãn — số = hệ số đợt nếu có, không thì hệ số món (chuHeSo); dòng 2 "tới dd/mm" (khoá mon.heSoDen) chỉ khi đợt; công tắc hien.mon.heSo',
     /const dot = nhanDiemDot\(mon\), so = dot \? dot\.heSo : heSoDiem\(mon\);/.test(gm2) && /nd\('mon\.heSo', \{ so: chuHeSo\(so\) \}\)/.test(gm2) && /\{dot && <small \{\.\.\.ndDau\('mon\.heSoDen'\)\}>\{nd\('mon\.heSoDen', \{ den: dot\.den \}\)\}<\/small>\}/.test(gm2) && /if \(!ndHien\('hien\.mon\.heSo'\)\) return null;/.test(gm2));

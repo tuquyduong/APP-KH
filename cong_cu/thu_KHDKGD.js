@@ -50,9 +50,9 @@ const chuKhoi = (x) => x.dong.map((d) => d.map((p) => p.chu).join('')).join('\n'
   k('A4 không mất / đổi chữ nào khi trình bày (mọi dòng của tệp có nguyên văn trên trang)', md && thieu.length === 0, J(thieu.slice(0, 2)));
   // Công tắc đọc THẬT từ src/chinhSach.js (gộp cuối chỉ đổi 2 hằng: BAT_DIEU_KIEN = true + PHIEN_BAN_CHINH_SACH = 2 — bài vẫn xanh, không sửa bài).
   const coTep = (f) => fs.existsSync(path.join(GOC, f));
-  k('A5 chinhSach.js: BAT_DIEU_KIEN là true/false và BẬT CÙNG Chính sách bản 3 (bật ⇔ PHIEN_BAN_CHINH_SACH ≥ 2 — QĐ 10.12 19:25); mỗi số phiên bản có tệp thật',
+  k('A5 chinhSach.js: BAT_DIEU_KIEN là true/false và BẬT CÙNG Chính sách bản 3 (bật ⇔ PHIEN_BAN_CHINH_SACH ≥ 2 — QĐ 10.12 19:25); Điều kiện đang dùng bản 2 (chủ quán 24.12); mỗi số phiên bản có tệp thật',
     typeof CS.BAT_DIEU_KIEN === 'boolean' && Number.isInteger(CS.PHIEN_BAN_CHINH_SACH) && CS.BAT_DIEU_KIEN === (CS.PHIEN_BAN_CHINH_SACH >= 2)
-    && coTep(`src/noiDung/coDinh/chinh_sach_v${CS.PHIEN_BAN_CHINH_SACH}.md`) && CS.PHIEN_BAN_DIEU_KIEN === 1 && coTep(`src/noiDung/coDinh/dieu_kien_v${CS.PHIEN_BAN_DIEU_KIEN}.md`),
+    && coTep(`src/noiDung/coDinh/chinh_sach_v${CS.PHIEN_BAN_CHINH_SACH}.md`) && CS.PHIEN_BAN_DIEU_KIEN === 2 && coTep(`src/noiDung/coDinh/dieu_kien_v${CS.PHIEN_BAN_DIEU_KIEN}.md`),
     J([CS.BAT_DIEU_KIEN, CS.PHIEN_BAN_CHINH_SACH, CS.PHIEN_BAN_DIEU_KIEN, CS.loiNap]));
   k('A5 chinhSach.js nạp tệp dieu_kien_v*.md (Vite glob) như chính sách', /import\.meta\.glob\('\.\/noiDung\/coDinh\/dieu_kien_v\*\.md'/.test(docTho('src/chinhSach.js')));
 
@@ -199,7 +199,7 @@ async function chayTrinhDuyet(pw, ban, { jsThat, jsTat, jsBat }) {
       });
       k(`B1 [${rong}] 13 thẻ Điều, số 1 → 13 trong ô tròn, mỗi thẻ có neo dieu-<số>`, J(x.so) === J(Array.from({ length: 13 }, (_, i) => String(i + 1))) && J(x.id) === J(Array.from({ length: 13 }, (_, i) => `dieu-${i + 1}`)), J(x.so));
       k(`B1 [${rong}] tên màn "Điều kiện giao dịch chung" (có data-nd), tên tab đúng`, x.ten === 'Điều kiện giao dịch chung' && x.nd && x.tab === 'Điều kiện giao dịch chung · Tứ Quý Đường', J([x.ten, x.tab]));
-      k(`B1 [${rong}] chữ trên trang: "không phải là thuốc…", ngày hiệu lực`, x.chu.includes('không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh') && x.chu.includes('Ngày có hiệu lực: ngày đăng trên App (dự kiến 14 tháng 12 năm 2026)'));
+      k(`B1 [${rong}] chữ trên trang: "không phải là thuốc…", ngày hiệu lực của bản đang dùng (bản 2 — 24.12.2026), không còn chữ "Flash"`, x.chu.includes('không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh') && x.chu.includes('Ngày có hiệu lực: 24 tháng 12 năm 2026 (bản 2).') && !/flash/i.test(x.chu));
       k(`B1 [${rong}] không tràn ngang, không có chân trang (chỉ Trang chủ — KH-CHAN-TRANG-2)`, !x.tran && x.ctw === 0, J([x.tran, x.ctw]));
       if (luu && (rong === 390 || rong === 1440)) {
         await t.screenshot({ path: path.join(luu, `dieu-kien_${rong}.png`) });

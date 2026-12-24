@@ -3,6 +3,12 @@
 <!-- Chat App KH ghi theo lời chủ quán. Nguồn sự thật cho mọi chat App KH và máy App KH: quyết định ở đây THẮNG ghi chú cũ trong phiếu / đặc tả.
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
+## 24.12.2026
+- **07:57 — Điều kiện giao dịch chung ra BẢN 2 ngay, "không có sót, nhất quán tất cả" (KH-HD64):** tệp `dieu_kien_v2.md`, hiệu lực 24.12.2026; bản 1 giữ nguyên.
+  8.3: nhân điểm theo món / đợt (không nhân dồn, điểm dự kiến trong giỏ) + đơn có giảm giá Giờ vàng không tích điểm; 8.4: gọi đúng tên "Giờ vàng", trong Giờ vàng
+  chỉ dùng voucher / mã kiểu giảm tiền. Đều là quy định POS đang chạy. Khách không phải đồng ý lại (chỉ ghi đúng quy định đang áp dụng). Cùng lúc chủ quán đồng ý
+  đưa lên web đợt Giờ vàng chỉ trong tab + điểm mới + nhãn điểm trên ảnh ("Ok").
+
 ## 23.12.2026
 - **21:08 — Nhãn nhân điểm đặt TRÊN ẢNH món (KH-HD64, trang demo "Nhãn nhân điểm trên ảnh món", chủ quán chọn F + ghi chú):** viên nhỏ tối giản ở
   góc phải trên ảnh (thẻ Menu và Trang món): nền kem hồng, viền hồng nhạt, chữ đỏ đô, sao vàng "✦ ×N điểm"; hệ số lẻ viết "×1,5". Món trong đợt nhân

@@ -21,6 +21,11 @@
    Chủ quán chọn 23.12 (demo F + ngày như G): nhãn điểm là viên nhỏ góc phải trên ẢNH món (thẻ Menu + Trang món), không còn dưới giá.
 9. v66 LOI-NHO-1 (thư `THONG_BAO_POS_GUI_APPKH_22122026_LOINHO1.md`, POS gộp #258): chỉ đổi chữ câu lỗi máy chủ — App hiện nguyên câu POS, so `code`; kiểm App không có chữ
    "flash" nào khách thấy. HOP_DONG = bản POS v66 (trùng từng byte viec/KH-HD64/hop_dong_v66.md; v64 giữ để đối chiếu).
+10. Điều kiện giao dịch chung BẢN 2 (chủ quán 24.12 07:57: "việc 2 ra bản mới ngay không có sót. Cần nhất quán tất cả luôn"): tệp mới
+   `src/noiDung/coDinh/dieu_kien_v2.md` (bản 1 giữ nguyên — bằng chứng khách đã đồng ý), `PHIEN_BAN_DIEU_KIEN = 2`. Chỉ 3 dòng đổi, khớp quy định POS đang chạy:
+   8.3 nhân điểm theo món / đợt (không nhân dồn, điểm dự kiến trong giỏ) + đơn có giảm Giờ vàng không tích điểm (POS nhanDiem.js / diemThat.js, chốt 13.10);
+   8.4 "Giờ vàng" thay chữ cũ + mã giảm giá kiểu % cũng không dùng trong Giờ vàng (POS v66 LOINHO1); dòng hiệu lực bản 2 (24.12.2026) kèm tóm tắt thay đổi.
+   Khách KHÔNG phải đồng ý lại (phiên bản đồng ý = Chính sách, giữ 2 — Điều 13: không phải thay đổi quan trọng). Báo POS + chat Thông báo website.
 ## Phạm vi
 viec/KH-HD64/phieu.md
 viec/KH-HD64/hop_dong_v64.md
@@ -53,6 +58,12 @@ src/dieuHuong.js
 src/monPos.js
 src/components/KhoiGoiYMon.jsx
 thiet_ke/QUYET_DINH_APPKH.md
+src/noiDung/coDinh/dieu_kien_v2.md
+src/chinhSach.js
+cong_cu/thu_KHDKGD.js
+cong_cu/thu_KHDIACHICS.js
+cong_cu/thu_KHDIEUSO.js
+thiet_ke/trao_doi/THONG_BAO_APPKH_GUI_POS_CONGBO_24122026.md
 thiet_ke/trao_doi/TRA_LOI_APPKH_GUI_POS_20122026.md
 cong_cu/thu_KHMENUHL2.js
 cong_cu/thu_KHTN3.js
@@ -95,6 +106,7 @@ cong_cu/thu_KHUI3a.js
 - Dữ liệu mẫu (KHÔNG đổi điều kiện kiểm — trên gốc vẫn xanh, đúng như mong đợi): cong_cu/thu_KHTN3.js món GIAM là món giảm của ĐỢT nhưng thiếu `dot` / `gia_dot` — theo hợp đồng v54 `uu_dai` không `dot` chỉ có thể là Giờ vàng, nên thêm `dot` + `gia_dot` cho đúng hợp đồng (ca KHTN3 "món chỉ giảm nhờ Giờ vàng" dùng bản bỏ `dot`).
 - Phần Chromium theo luật 20.12 (KH-GV-TRONG-TAB): cong_cu/thu_KHUI3a.js E1/D5/E2 (nhãn + giá Giờ vàng xem trong nhóm Giờ vàng; Menu thường không nhãn), cong_cu/thu_KHUI5d.js A5 + cong_cu/thu_KHUI5g.js E1 (banner / dải Giờ vàng → /menu/gio-vang), cong_cu/thu_KHUUDAIGON.js C1 (Cà phê Muối chỉ giảm nhờ Giờ vàng không ở "Ưu đãi nhiều nhất") + D6 (xem ở tab Giờ vàng).
 - Đường đi / dữ liệu mẫu (không đổi điều kiện): cong_cu/thu_KHND3b.js E1 vào Trang món qua ô "Giờ vàng" của Menu rồi về "Tất cả"; cong_cu/thu_KHND2.js món mẫu giảm đợt thêm `dot` + `gia_dot`.
+- cong_cu/thu_KHDKGD.js A5, cong_cu/thu_KHDIACHICS.js A0 (+ kiểm địa chỉ ở cả bản 2), cong_cu/thu_KHDIEUSO.js A4 (bản đang dùng dẫn đúng Điều 9) — "Điều kiện đang dùng bản 1" → bản 2 (chủ quán 24.12); gốc đỏ: 24/1 · 4/3 · 4/1. KHDKGD B1 (Chromium) đọc dòng hiệu lực bản 2 + không "Flash".
 ## Bài thử cũ sửa
 - cong_cu/thu_KHDOTCO.js — ca G1/G4 (phần trình duyệt, luật chủ quán 20.12 KH-GV-TRONG-TAB): giá Giờ vàng xem ở tab Giờ vàng; Menu thường, "Ưu đãi nhiều nhất", Trang món mở thẳng không giá Giờ vàng. Trên gốc chạy trình duyệt: 137/3 đỏ.
 - cong_cu/thu_KHHD56.js — ca B1 (phần trình duyệt, cùng luật): cỡ Lớn Giờ vàng mở Trang món từ tab Giờ vàng; mở thẳng không 32.830đ. Trên gốc chạy trình duyệt: 35/1 đỏ.
@@ -110,5 +122,5 @@ cong_cu/thu_KHUI3a.js
   v65: hệ số 1,5 → "×1,5 điểm"; POS › Cài đặt › Đợt nhân điểm ×2 tới 25/12 cho một món → thẻ món (góc phải trên ảnh) chỉ một nhãn "✦ ×2 điểm / tới 25/12"; Trang món cũng vậy trên ảnh lớn.
 - v65 mục mới có khoá + `data-nd`, sửa được ở /admin: mon.heSoDen (Khung chung — Đi tới màn Menu → Chữ của màn này / Tìm chữ "tới"); dùng chung công tắc hien.mon.heSo.
 ## Phát hiện
-- (v66, 22.12) Điều kiện sử dụng `src/noiDung/coDinh/dieu_kien_v1.md` mục 8.4 còn chữ "giờ Flash sale". Văn bản pháp lý có số bản (đổi chữ = bản mới, khách có thể phải đồng ý lại) → KHÔNG tự sửa; hỏi chủ quán (ghép vào lần sửa điều kiện tới hoặc ra bản v2 ngay).
+- (ĐÃ XỬ LÝ 24.12 — mục 10: bản 2) (v66, 22.12) Điều kiện sử dụng `src/noiDung/coDinh/dieu_kien_v1.md` mục 8.4 còn chữ "giờ Flash sale". Văn bản pháp lý có số bản (đổi chữ = bản mới, khách có thể phải đồng ý lại) → KHÔNG tự sửa; hỏi chủ quán (ghép vào lần sửa điều kiện tới hoặc ra bản v2 ngay).
 - src/App.jsx (daTra — sau khi trả QR) lấy lại /menu bằng `ngam(() => menu.taiLai(true))`: POS lỗi lúc đó → menu lật sang "Giá cập nhật lúc …". Nên đổi sang `menu.lamMoiNgam()` ở một việc nhỏ sau (soát vòng 3 KH-HD64).

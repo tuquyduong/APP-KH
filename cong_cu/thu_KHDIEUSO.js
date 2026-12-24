@@ -21,7 +21,10 @@ const k = (ten, dung, them = '') => {
   k('A3 không dòng nào ở Điều 3 còn dẫn "theo Điều 8"', !s.filter((x) => /^3\.\d+\. /.test(x)).some((x) => /theo Điều 8/.test(x)));
   let CS = {};
   try { CS = await import(pathToFileURL(path.join(GOC, 'src/chinhSach.js')).href); } catch { CS = {}; }
-  k('A4 phiên bản đồng ý Điều kiện giữ 1 (sửa lỗi đánh số không bắt khách đồng ý lại)', CS.PHIEN_BAN_DIEU_KIEN === 1);
+  // Điều kiện lên bản 2 (chủ quán 24.12, KH-HD64): bản đang dùng cũng dẫn đúng Điều 9 ở 3.3 / 3.6.
+  const s2 = (() => { try { return fs.readFileSync(path.join(GOC, `src/noiDung/coDinh/dieu_kien_v${CS.PHIEN_BAN_DIEU_KIEN}.md`), 'utf8').split('\n'); } catch { return []; } })();
+  const dong2 = (so) => s2.find((x) => x.startsWith(so + '. ')) || '';
+  k('A4 Điều kiện đang dùng là bản 2 và 3.3 / 3.6 vẫn dẫn "theo Điều 9."', CS.PHIEN_BAN_DIEU_KIEN === 2 && /hoàn tiền phần món đó theo Điều 9\.$/.test(dong2('3.3')) && /hoàn đủ tiền theo Điều 9\.$/.test(dong2('3.6')));
   console.log(`\n${dat} đạt · ${hong} hỏng`);
   process.exit(hong ? 1 : 0);
 })().catch((e) => { console.error(e); console.log(`\n${dat} đạt · ${hong + 1} hỏng`); process.exit(1); });

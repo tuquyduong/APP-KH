@@ -9,8 +9,8 @@ export const PHIEN_BAN_CHINH_SACH = 2;
  * và trang "Về Tứ Quý Đường & chính sách" ẨN. Chủ quán chốt bật CÙNG Chính sách bản 3 ở lần gộp cuối (QĐ 10.12 19:25): đổi thành true cùng lúc PHIEN_BAN_CHINH_SACH = 2.
  */
 export const BAT_DIEU_KIEN = true;
-/** Số phiên bản Điều kiện giao dịch chung App đang dùng — tệp `noiDung/coDinh/dieu_kien_v<N>.md` (bản CHỐT POS, chủ quán duyệt 11.12 12:55). */
-export const PHIEN_BAN_DIEU_KIEN = 1;
+/** Số phiên bản Điều kiện giao dịch chung App đang dùng — tệp `noiDung/coDinh/dieu_kien_v<N>.md`. v1 = bản CHỐT POS (chủ quán duyệt 11.12 12:55); v2 (chủ quán 24.12: "ra bản mới ngay, nhất quán tất cả") = 8.3 nhân điểm + Giờ vàng không tích điểm, 8.4 gọi đúng tên "Giờ vàng" (v66 LOINHO1). Khách KHÔNG phải đồng ý lại (Điều 13: không phải thay đổi quan trọng — ghi đúng quy định đang áp dụng). */
+export const PHIEN_BAN_DIEU_KIEN = 2;
 
 let NGUON = {}, NGUON_DK = {};
 try { NGUON = import.meta.glob('./noiDung/coDinh/chinh_sach_v*.md', { query: '?raw', import: 'default', eager: true }); } catch { /* không phải Vite */ }
