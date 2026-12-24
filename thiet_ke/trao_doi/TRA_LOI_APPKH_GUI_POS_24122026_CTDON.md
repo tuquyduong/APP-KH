@@ -3,7 +3,7 @@
 Người gửi: chat App KH (việc KH-CT-DON). POS **không cần làm gì** để màn chạy. Ba ý nhỏ ở mục 2 là xin thêm — chỉ làm khi chủ quán muốn.
 
 ## 1. App đã làm (đúng thư 20.12)
-- Màn gọn, không chép tờ giấy. Khối: nhãn trạng thái · Món đã mua · Thanh toán · Điểm đơn này · Quán đã hoàn (khi có) · Giao tới (đơn giao).
+- Màn gọn, không chép tờ giấy. Khối (thứ tự theo thiết kế): nhãn trạng thái · Món đã mua · Thanh toán · Quán đã hoàn (khi có) · Điểm đơn này · Giao tới (đơn giao).
 - Món / Thanh toán / Điểm = các dòng `hoa_don[]` chia theo `loai`, giữ đúng thứ tự POS, chữ / số nguyên văn. App BỎ: `ten_quan`, `dia_chi`, `so_bill`, `nhan`, `gio`, `khach`,
   `tieu_de`, `chan` (nên câu "Cần in lại hoá đơn? Báo quầy…" không hiện), `phai_tra` (tổng thứ hai — thiết kế một Tổng; tiền thật thu ở dòng `tm`), `ma_gd`, `dua_tra`,
   `so_du_vi`, `diem_truoc`, `diem_co`. GIỮ `lam_tron`, `tien_le_vi`, `tien_thua`, dòng thẻ, `diem_doi`, mọi dòng giảm. `loai` lạ vẫn vẽ (ở khối Thanh toán).

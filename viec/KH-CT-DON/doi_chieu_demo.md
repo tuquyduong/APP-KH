@@ -14,6 +14,7 @@ chỗ thiết kế có mà tờ POS không có (cỡ "Cỡ Lớn" tách dòng, t
 | Khối thiết kế | App | Khác gì · lý do |
 |---|---|---|
 | Đầu: "Đơn HD0001" · "19/12/2026 · 14:32 · Tại quầy" | Giống (chữ) | Khung theo demo (chung) |
+| Topping "+ Thạch hàm hương" dưới món | Ảnh mẫu không có dòng topping | Dữ liệu mẫu: tờ POS in topping thành dòng riêng — ca topping có ở thu_KHTOPPING1; ảnh này không dựng |
 | Nhãn "Đã thanh toán" | Có | — |
 | Món (tên × SL, cỡ, ghi chú, topping) | Dòng `mon` của tờ POS, ghi chú dưới | Chữ POS (chung) |
 | Thanh toán: Tiền món · Giảm hạng · Tổng · Tiền mặt · Tiền lẻ vào TK | Có + dòng "Làm tròn (tiền mặt) +400đ" | Thư POS 20.12 nêu `lam_tron` trong khối Thanh toán. Dòng "THANH TOÁN" (tổng thứ hai) BỎ → một Tổng như thiết kế. Câu hỏi 2: giữ dòng làm tròn? |
@@ -23,6 +24,7 @@ chỗ thiết kế có mà tờ POS không có (cỡ "Cỡ Lớn" tách dòng, t
 ## Màn 2 — đơn App giao hàng (`cap_2_don_app_giao.png`)
 | Khối thiết kế | App | Khác gì · lý do |
 |---|---|---|
+| "Đơn A2415" | "Đơn APP0015" | App hiện `so_hd` của POS (số hoá đơn APP…, chủ quán 05.11), không mã App |
 | "19/12/2026 · 19:05 · Đặt trên App · Giao hàng" | Giống | — |
 | "Đã giao · 19:41" | Giống (giờ `giao.cap_nhat_luc` — bước mới nhất là "đã giao") | — |
 | Món Giờ vàng: giá gạch + nhãn "Giờ vàng −50%" | Giá gạch có; nhãn % không | (a) hợp đồng v6: dòng `mon` chỉ có trai / phai / gach / ghi_chu — không nhãn ưu đãi; App không tự tính % (đã báo POS) |
