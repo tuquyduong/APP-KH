@@ -4,7 +4,7 @@ Người gửi: chat App KH. Chủ quán chốt 24.12 07:57: "ra bản mới nga
 
 ## Đã làm ở App (lên web cùng đợt KH-HD64)
 - Tệp mới `src/noiDung/coDinh/dieu_kien_v2.md`; App hiện bản 2 ở trang /dieu-kien-giao-dich và mọi chỗ mở Điều kiện. Bản 1 giữ nguyên trong mã (bằng chứng khách đã đồng ý).
-- **Đăng 24.12.2026, hiệu lực 31.12.2026** (đủ 7 ngày theo Điều 13 — bản 2 có ghi rõ các hạn chế đang áp dụng); bản 1 áp dụng tới hết 30.12.2026.
+- **Hiệu lực ngay 24.12.2026** (chủ quán 24.12 09:24: chưa khai trương, chưa có khách).
 - 6 dòng đổi so với bản 1 — đều ghi ĐÚNG quy định POS đang chạy (người soát độc lập đối chiếu code POS origin/main 24.12):
   1. **2.3:** "chưa đồng ý Điều kiện (hoặc chưa xác nhận lại khi App đề nghị theo Điều 13)" — thay "bản Điều kiện đang áp dụng" (App / POS kiểm đồng ý theo số bản Chính sách, không chặn khi Điều kiện lên bản mới).
   2. **5.4 làm tròn tiền mặt:** có tài khoản luôn tròn lên, phần chênh vào tài khoản; vãng lai lẻ ≤ 500đ tròn xuống, ≥ 501đ tròn lên và nhận lại bằng mã hoá đơn; đơn nạp / gift card

@@ -136,14 +136,14 @@ async function tinh() {
     k('J5 Điều kiện bản 2: đang dùng (PHIEN_BAN_DIEU_KIEN 2), bản 1 giữ nguyên có "Flash"; bản 2 + Chính sách đang dùng KHÔNG còn chữ "flash"; khách không phải đồng ý lại (PHIEN_BAN_CHINH_SACH vẫn 2)',
       CS2.PHIEN_BAN_DIEU_KIEN === 2 && CS2.PHIEN_BAN_CHINH_SACH === 2 && /Flash sale/.test(v1) && v2.length > 5000 && !/flash/i.test(v2) && cs.length > 1000 && !/flash/i.test(cs));
     const doi = v1.split('\n').map((x, i) => (x !== v2.split('\n')[i] ? (/^(\d+\.\d+)\./.exec(x) || ['', 'hl'])[1] : null)).filter(Boolean);
-    k('J5 bản 2 khớp quy định POS đang chạy (soát 24.12): 2.3 xác nhận lại theo Điều 13; 5.4 làm tròn (có tài khoản luôn lên vào ví; vãng lai ≤500 xuống, ≥501 lên); 7.3 đơn Giờ vàng mất giảm hạng cả đơn; 8.3 nhân điểm (không nhân dồn món/đợt, mã hoá đơn áp thêm), quà chào mừng + đơn Giờ vàng không tích điểm; 8.4 ĐƠN có giảm Giờ vàng không dùng voucher / mã %, trừ voucher giao hàng; hiệu lực 31.12 (đăng 24.12, đủ 7 ngày — Điều 13)',
+    k('J5 bản 2 khớp quy định POS đang chạy (soát 24.12): 2.3 xác nhận lại theo Điều 13; 5.4 làm tròn (có tài khoản luôn lên vào ví; vãng lai ≤500 xuống, ≥501 lên); 7.3 đơn Giờ vàng mất giảm hạng cả đơn; 8.3 nhân điểm (không nhân dồn món/đợt, mã hoá đơn áp thêm), quà chào mừng + đơn Giờ vàng không tích điểm; 8.4 ĐƠN có giảm Giờ vàng không dùng voucher / mã %, trừ voucher giao hàng; hiệu lực ngay 24.12 (chủ quán 24.12 09:24: chưa khai trương, chưa có khách)',
       /chưa xác nhận lại khi App đề nghị theo Điều 13/.test(muc(v2, '2.3'))
       && /có tài khoản: luôn làm tròn lên, phần chênh được cộng vào tài khoản/.test(muc(v2, '5.4')) && /từ 500đ trở xuống làm tròn xuống; từ 501đ trở lên làm tròn lên/.test(muc(v2, '5.4')) && /nạp tiền và gift card không làm tròn/.test(muc(v2, '5.4'))
       && /Đơn có món được giảm giá Giờ vàng thì cả đơn không áp dụng giảm theo hạng/.test(muc(v2, '7.3'))
       && /không nhân dồn với nhau/.test(muc(v2, '8.3')) && /mã trên hoá đơn \(nếu quán đang có\) được áp dụng thêm/.test(muc(v2, '8.3')) && /không gồm phần trả bằng quà chào mừng/.test(muc(v2, '8.3'))
       && /dự kiến hiện trong giỏ hàng/.test(muc(v2, '8.3')) && /Đơn có giảm giá Giờ vàng không được tích điểm/.test(muc(v2, '8.3'))
       && /đơn có giảm giá Giờ vàng chỉ dùng được voucher và mã giảm giá kiểu giảm tiền, không dùng loại giảm theo % \(voucher phí giao hàng vẫn dùng bình thường\)/.test(muc(v2, '8.4'))
-      && /^\*\*Ngày có hiệu lực: 31 tháng 12 năm 2026 \(bản 2, đăng trên App ngày 24 tháng 12 năm 2026; bản 1 áp dụng đến hết ngày 30 tháng 12 năm 2026\)\.\*\*/m.test(v2)
+      && /^\*\*Ngày có hiệu lực: 24 tháng 12 năm 2026 \(bản 2\)\.\*\*/m.test(v2) && !/31 tháng 12|30 tháng 12/.test(v2)
       && J(doi) === J(['2.3', '5.4', '7.3', '8.3', '8.4', 'hl']), J(doi));
     const gm3 = docTho('src/components/GiaMon.jsx'), gh3 = docTho('src/giaHang.js');
     k('J6 món ĐANG giảm Giờ vàng (gvDangGiam: Giờ vàng chạy + món trong danh sách + không đợt hoặc Giờ vàng thắng đợt) → không nhãn "×N điểm" (đơn đó 0 điểm — 8.3); thẻ + Trang món truyền anGv',

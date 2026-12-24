@@ -27,5 +27,8 @@ Bản 2 chưa có khách nào đồng ý (chưa khai trương) → sửa thẳng
 KHÔNG miễn — bản sửa đỏ trên gốc, có SỐ CA trong bang_chung_do.txt:
 cong_cu/thu_KHHD64.js — J5 dòng hiệu lực "31 tháng 12 … bản 1 áp dụng đến hết 30.12" → "24 tháng 12 năm 2026 (bản 2)" (chủ quán 24.12 09:24)
 
+## Bài thử cũ sửa
+- cong_cu/thu_KHDKGD.js — ca B1 (phần trình duyệt): dòng hiệu lực bản 2 đổi thành "24 tháng 12 năm 2026 (bản 2)." (chủ quán 24.12 09:24); phần tĩnh không đổi. Nhánh Chromium 115/0.
+
 ## Ngân sách
 1 dòng văn bản + ~10 dòng thử + sổ.

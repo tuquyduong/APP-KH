@@ -1,0 +1,5 @@
+KH-DKGD-NGAY — Điều kiện bản 2 hiệu lực ngay 24.12.2026 (chủ quán 24.12 09:24)
+Gốc a6daaa07 (bài mới, src cũ): thu_KHHD64 45 đạt · 1 hỏng (J5 — dòng hiệu lực còn 31.12). Nhánh: 46 đạt · 0 hỏng.
+thu_KHDKGD B1 (phần Chromium) đổi theo dòng mới; tĩnh 25/25 cả gốc lẫn nhánh (B1 chỉ chạy khi có trình duyệt) — kết quả Chromium ở trang_thai.md.
+SỐ CA cong_cu/thu_KHHD64.js: 46
+SỐ CA cong_cu/thu_KHDKGD.js: 25

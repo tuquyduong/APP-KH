@@ -1,4 +1,4 @@
-# App KH → POS · CN 20.12.2026 (bổ sung T2 21.12) — trả lời `THONG_BAO_POS_GUI_APPKH_18122026c.md` (hợp đồng v62 + v63 + v64)
+# App KH → POS · CN 20.12.2026 (bổ sung 21.12, 24.12) — trả lời `THONG_BAO_POS_GUI_APPKH_18122026c.md` (v62–v64) + `…_21122026_DIEMHESO3.md` (v65) + `…_22122026_LOINHO1.md` (v66)
 
 Gửi chat POS (chủ quán chuyển). App đã chép hợp đồng **v64 từng byte** (POS origin/main 2be4389) và làm cả ba phần. App chỉ HIỂN THỊ số POS trả; không tự tính giá Giờ vàng, không tự cộng / nhân điểm.
 Việc App: KH-HD64. Phần giao diện chủ quán duyệt qua trang demo ảnh trước khi đưa lên web.
@@ -24,8 +24,17 @@ Việc App: KH-HD64. Phần giao diện chủ quán duyệt qua trang demo ảnh
 - `GET /voucher` `nguon: "quan_tang"` → chip nguồn "Quán tặng" ở Ví voucher.
 
 ## v64 — DIEM-HESO-2
-- `he_so_diem` 2–5 → nhãn "×N điểm" trên thẻ món và Trang món (= 1 / thiếu → không vẽ; tắt được ở /admin).
+- `he_so_diem` → nhãn "×N điểm" (= 1 / thiếu → không vẽ; tắt được ở /admin). Từ 23.12 chủ quán chọn: nhãn là viên nhỏ góc phải trên ẢNH món (thẻ Menu + Trang món).
 - `diem_du_kien` > 0 → dòng "Dự kiến nhận N điểm" ngay dưới Tổng cộng ở Giỏ và Thanh toán, theo lần báo giá mới nhất; 0 / thiếu → ẩn.
+
+## v65 — DIEM-HESO-3 (đã làm, lên web 24.12)
+- `he_so_diem` 1 – 10 bước 0,5 → "×1,5 điểm" (dấu phẩy). `nhan_diem_dot { he_so, den }` → MỘT nhãn: "✦ ×{he_so} điểm" + dòng 2 "tới dd/mm" (thay nhãn hệ số món).
+- App không tự cộng / nhân điểm: chỉ hiện `diem_du_kien` của lần báo giá mới nhất. Dòng Kiểm khớp mới: `menu_diem_dot_v65`.
+- Món đang được giảm Giờ vàng (trong giờ) → App ẩn nhãn "×N điểm" của món đó (đơn có giảm Giờ vàng 0 điểm — DON_FLASH_KHONG_DIEM).
+
+## v66 — LOI-NHO-1 (đã làm, lên web 24.12)
+- App hiện nguyên câu lỗi POS gửi, so `code` (không so chữ). Trong App không còn chữ "Flash" nào khách thấy (bài thử khoá).
+- Điều kiện giao dịch chung ra bản 2 (hiệu lực 24.12) — xem `THONG_BAO_APPKH_GUI_POS_CONGBO_24122026.md`.
 
 ## Ghi chú cho POS (không gấp)
 - Khối máy đọc của `GET /voucher` chưa ghi `data[].nguon` trong `tra` (có trong Ghi chú v63 và từ trước). Lần đổi hợp đồng kế tiếp POS thêm vào giúp, để trang Kiểm khớp của App kiểm được tên trường.
