@@ -71,7 +71,7 @@ async function trinhDuyet(pw) {
       await t.locator('.order-card').first().click();
       await doi(t, async () => /Quán đã hoàn/.test(await chu(t, '#orderdetail')));
       const ct = await chu(t, '#orderdetail');
-      k(`C2 [${rong}] Chi tiết đơn: khối "Quán đã hoàn" (KH-CT-DON) — 2 lần hoàn kèm giờ POS (15:20, 16:05) + số tiền`, /Hoàn tiền mặt\s+15:20[^\n]*\s+−25\.000\s?đ/.test(ct) && /Hoàn chuyển khoản\s+16:05[^\n]*\s+−10\.000\s?đ/.test(ct), ct.slice(0, 300));
+      k(`C2 [${rong}] Chi tiết đơn: khối "Quán đã hoàn" (KH-CT-DON) — 2 lần hoàn kèm giờ POS (15:20, 16:05) + số tiền`, /Hoàn tiền mặt\s+[^\n]*15:20\s+−25\.000\s?đ/.test(ct) && /Hoàn chuyển khoản\s+[^\n]*16:05\s+−10\.000\s?đ/.test(ct), ct.slice(0, 300));
       await chup(t, `hoan-ngoai-chitiet_${rong}`);
     });
   }

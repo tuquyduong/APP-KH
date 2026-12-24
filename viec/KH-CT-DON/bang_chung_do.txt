@@ -15,3 +15,6 @@ khối không dòng không vẽ, mon[] thiếu không lỗi; đơn không dòng 
 Gốc 3212d14 với bài sau soát: KHCTDON 0/2 · KHHD1 25/1 (B1 nguồn — luật 20.12) · KHHOANNGOAI 6/2. Nhánh: KHCTDON 44/0 (Chromium 121/0) · KHHD1 26/0 (87/0).
 Đột biến: thêm 'tien_thua', 'the' vào BO_GON → A7 đỏ 2 ca.
 npm test 184/0 · --day-du 187/0.
+Soát vòng 2 (KHÔNG ĐẠT → sửa): thứ tự khối theo thiết kế màn 3 (Quán đã hoàn TRƯỚC Điểm; B1 khoá thứ tự lấy từ thiết kế); giờ hoàn "dd/mm/yyyy · HH:mm" như dòng dưới tên màn;
+hộp cảnh báo đỏ + làm tròn → Câu hỏi 2; ảnh so dùng chữ / số của thiết kế (dòng loại lạ chuyển ca riêng C11); C12 tắt 4 công tắc khối ở /admin → khối biến mất; C10 không "Đã giảm" khi thiếu giam.
+Đột biến: bỏ dòng `if (hien && !ndHien(hien)) return null;` (Khoi) → C12 đỏ (119/1). Nhánh: KHCTDON tĩnh 44/0 · Chromium 120/0 · KHHOANNGOAI 26/0 · KHHD1 87/0.

@@ -9,6 +9,7 @@
      số bill, giờ + nhân viên, khách, tiêu đề in hoa, chân hoá đơn (cảm ơn, "Cần in lại hoá đơn? Báo quầy…"), Mã GD, khách đưa, số dư sau đơn, điểm trước / hiện có.
      Bỏ cả dòng "THANH TOÁN" (phai_tra — tổng thứ hai; thiết kế một Tổng). GIỮ (danh sách trắng có bài thử): tiền thừa của khách vãng lai, dòng thẻ, điểm đổi, mọi dòng giảm,
      làm tròn (thư POS nêu `lam_tron`). Dòng loại lạ vẫn vẽ (hợp đồng v6). Khối không có dòng nào → không vẽ. Đơn không có dòng tiền: phí giao + Đã giảm (`giam`) + Tổng + từng cách trả `tra[]`; không dòng món: món từ `mon[]`.
+   - Thứ tự khối THEO THIẾT KẾ duyệt: Món · Thanh toán · Quán đã hoàn · Điểm · Giao tới; mọi giờ trên màn dạng "dd/mm/yyyy · HH:mm".
    - Khối "Quán đã hoàn" (có `hoan_ngoai`): mỗi lần hoàn — cách · giờ POS · −số tiền. KHÔNG "Bạn đã trả thực" / "Thu lại khi hoàn" (POS chưa có số — App không tự trừ).
    - Khối "Giao tới": địa chỉ giao của POS (`giao.dia_chi`, bỏ mã vị trí như cũ). Người nhận / SĐT: POS chưa trả ở `/don/:ma` → chưa hiện (xin POS ở thư trả lời).
 2. Không tự cộng trừ, không đọc chữ `trai` / `phai` để đoán số (luật tiền ở POS).
@@ -45,13 +46,14 @@ cong_cu/thu_KHMUA4.js
 - cong_cu/thu_KHMUA4.js — ca A1 (trình duyệt, 2 ca): địa chỉ đã làm sạch đọc ở khối "Giao tới" (dh.diaChi); điều kiện không mã / không ", Hà Nội" giữ nguyên.
 ## Nghiệm thu
 - `node cong_cu/thu_KHCTDON.js` xanh (tĩnh + Chromium 360 / 390 / 430, dữ liệu mẫu): 3 màn như thiết kế (đơn quầy tiền mặt · đơn App giao hàng · đơn có hoàn tiền) + đơn không có tờ.
-- Mọi thứ mới có khoá + `data-nd`, sửa được ở /admin (nhóm "Đơn hàng"): dh.ct.kenh.app / quay / giao, dh.nhan.daGiao, dh.nhan.hoan, dh.ct.mon, dh.ct.thanhToan, dh.ct.diem, dh.ct.hoan,
+- Mọi thứ mới có khoá + `data-nd`, sửa được ở /admin (nhóm "Đơn hàng"): dh.ct.giam, dh.kenh, dh.ngayHoan, dh.ct.kenh.app / quay / giao, dh.nhan.daGiao, dh.nhan.hoan, dh.ct.mon, dh.ct.thanhToan, dh.ct.diem, dh.ct.hoan,
   dh.ct.hoan.tien_mat / chuyen_khoan / so, dh.ct.giaoToi, dh.ct.tra.tai_khoan / tai_khoan_me / chuyen_khoan / tien_mat; công tắc hien.don.ct.mon / thanhToan / diem / giao (khối hoàn dùng
   hien.don.hoanNgoai có sẵn); khoá POS dh.diaChi. Mục mới tới được ở /admin: Đi tới màn Chi tiết đơn → Chữ của màn này / Tìm chữ.
 - Thử tay (điện thoại, sau khi gộp): Tài khoản › Lịch sử đơn → chạm một đơn đã xong: thấy các khối gọn, KHÔNG còn tên quán / "Cảm ơn" / "Cần in lại…"; đơn có hoàn tiền thấy khối "Quán đã hoàn".
 ## Câu hỏi
 1. Theo dõi đơn (đơn vừa xong, mở từ thông báo / ngay sau khi đặt) vẫn vẽ NGUYÊN tờ POS (có tên quán, "Cảm ơn", "Cần in lại hoá đơn? Báo quầy…" nếu POS in). Thư POS 20.12 chỉ nói màn
    Chi tiết đơn. Có dùng khối gọn ở Theo dõi đơn cho đồng bộ không? (chờ chủ quán — không tự làm)
-2. Giao diện theo khung demo App (màu, đầu màn, thẻ) thay cho nền đỏ đậm của thiết kế 20.12; chữ từng dòng là chữ POS in trên tờ ("Tổng tiền hàng", "TỔNG CỘNG"). Xem cặp ảnh
-   `so_anh/cap_*.png` — chủ quán xác nhận được không?
+2. Xem cặp ảnh `so_anh/cap_*.png` — chủ quán xác nhận được không: (a) khung / màu theo demo App thay nền đỏ đậm của thiết kế; (b) chữ từng dòng là chữ POS in trên tờ
+   ("Tổng tiền hàng", "TỔNG CỘNG", "1 x …"); (c) giữ dòng "Làm tròn (tiền mặt)" (thư POS nêu `lam_tron`); (d) giữ hộp cảnh báo đỏ của POS ("ĐƠN ĐÃ HUỶ" / "ĐƠN ĐÃ HOÀN MỘT PHẦN")
+   — thiết kế không có hộp này nhưng đó là chỗ DUY NHẤT nói "một phần". Chưa trả lời: App giữ như ảnh.
 3. (hỏi POS, trong thư) nhóm `chan` gồm "lời cảm ơn, chính sách, ghi chú" — nếu ghi chú CỦA ĐƠN (khách dặn) nằm ở đây thì màn gọn đang bỏ mất; xin POS tách `loai` riêng.

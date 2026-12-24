@@ -47,19 +47,22 @@ function DongHoanNgoai({ don }) {
 }
 
 // ===== Chi tiết đơn GỌN (KH-CT-DON — thư POS 20.12, chủ quán duyệt thiết kế 3 màn) =====
-// Không chép nguyên tờ giấy: khối Món · Thanh toán · Điểm lấy từ tờ POS (`chiaDonGon` — bỏ phần chỉ dành cho giấy); Quán đã hoàn; Giao tới.
+// Không chép nguyên tờ giấy. Thứ tự khối theo thiết kế duyệt: Món · Thanh toán · Quán đã hoàn (màn 3) · Điểm · Giao tới (màn 2). Món / Thanh toán / Điểm lấy từ tờ POS (`chiaDonGon`).
 // Mọi số là chữ / số POS trả — App không cộng trừ, không đọc chữ để đoán số. Từ Lịch sử đơn, đơn chưa trả / đang làm mở Theo dõi đơn (App.jsx, moTheoDoi);
 // Ví mở thẳng màn này theo mã đơn (mọi trạng thái) — như trước việc này.
 const KHOA_KENH = { app: 'dh.ct.kenh.app', quay: 'dh.ct.kenh.quay' };
 const KHOA_TRA = { tai_khoan: 'dh.ct.tra.tai_khoan', tai_khoan_me: 'dh.ct.tra.tai_khoan_me', chuyen_khoan: 'dh.ct.tra.chuyen_khoan', tien_mat: 'dh.ct.tra.tien_mat' };
 const KHOA_HOAN_CT = { tien_mat: 'dh.ct.hoan.tien_mat', chuyen_khoan: 'dh.ct.hoan.chuyen_khoan' };
 
-/** Dòng dưới tên màn (thiết kế 20.12): "dd/mm/yyyy · HH:mm · Tại quầy / Đặt trên App (kênh lạ: chữ POS) · Giao hàng" — mỗi phần gắn khoá của nó (Chế độ sửa). */
-function DongDuoiTen({ don }) {
+/** Giờ POS → "dd/mm/yyyy · HH:mm" như thiết kế 20.12 (chỉ đổi cách viết, chuỗi giờ VN của POS — không đổi múi giờ); không đọc được → "". */
+const ngayGio = (chuoi) => { const [gio, ngay] = dinhDangNgay(chuoi).split(' '); return ngay ? `${ngay} · ${gio}` : gio || ''; };
+
+/** Dòng dưới tên màn (thiết kế 20.12): "dd/mm/yyyy · HH:mm · Tại quầy / Đặt trên App (kênh lạ: chữ POS) · Giao hàng" — mỗi phần gắn khoá của nó (Chế độ sửa). [] khi không có gì. */
+function phanDuoiTen(don) {
   const kenh = kenhDon(don);
-  const [gio, ngay] = dinhDangNgay(don.ngay).split(' ');
+  const ng = ngayGio(don.ngay);
   const phan = [
-    gio ? <span {...ndDau('dh.so')}>{ngay ? `${ngay} · ${gio}` : gio}</span> : null,
+    ng ? <span {...ndDau('dh.so')}>{ng}</span> : null,
     kenh && KHOA_KENH[kenh] ? <span {...ndDau(KHOA_KENH[kenh])}>{nd(KHOA_KENH[kenh])}</span> : kenh ? <span {...ndDau('dh.kenh')}>{kenh}</span> : null,
     don.cach_nhan === 'giao' || docGiao(don.giao) ? <span {...ndDau('dh.ct.kenh.giao')}>{nd('dh.ct.kenh.giao')}</span> : null,
   ].filter(Boolean);
@@ -128,15 +131,15 @@ function DonGon({ don, moVi }) {
         {khoi.tien.length > 0 ? khoi.tien.map((d, i) => <Dong d={d} key={i} />) : <TienTuDon don={don} />}
         <DongQuaDaTra so={docSoQua(don.tra_qua_chao_mung)} />
       </Khoi>
-      {khoi.diem.length > 0 && <Khoi k="dh.ct.diem" hien="hien.don.ct.diem">{khoi.diem.map((d, i) => <Dong d={d} key={i} />)}</Khoi>}
       {hoan.length > 0 && <Khoi k="dh.ct.hoan" hien="hien.don.hoanNgoai" vien>
         {hoan.map((h, i) => (
           <div className="summary-row ct-dong-hoan" key={i}>
-            <span><Chu k={KHOA_HOAN_CT[h.cach]} />{h.luc && <div className="date" {...ndDau('dh.ngayHoan')}>{dinhDangNgay(h.luc)}</div>}</span>
+            <span><Chu k={KHOA_HOAN_CT[h.cach]} />{ngayGio(h.luc) && <div className="date" {...ndDau('dh.ngayHoan')}>{ngayGio(h.luc)}</div>}</span>
             <span {...ndDau('dh.ct.hoan.so')}>{nd('dh.ct.hoan.so', { so: dinhDangGia(h.soTien) })}</span>
           </div>
         ))}
       </Khoi>}
+      {khoi.diem.length > 0 && <Khoi k="dh.ct.diem" hien="hien.don.ct.diem">{khoi.diem.map((d, i) => <Dong d={d} key={i} />)}</Khoi>}
       {giao && giao.diaChi && <Khoi k="dh.ct.giaoToi" hien="hien.don.ct.giao"><div className="ct-dia-chi" {...ndDau('dh.diaChi')}>{nhanChip(giao.diaChi)}</div></Khoi>}
     </>
   );
@@ -150,7 +153,7 @@ export function ChiTietDon({ ma, lui, moVi }) {
   useEffect(() => { if (hoan > 0) lamMoi([cuaToi]); }, [hoan]);
   return (
     <Man id="orderdetail">
-      <DauManCon tieuDe={don ? nd('dh.ct.tieuDe', { so: soDon(don.so_hd, don.ma || ma) }) : nd('dh.ct.tieuDe.cho')} phu={don ? <DongDuoiTen don={don} /> : ''} lui={lui} />
+      <DauManCon tieuDe={don ? nd('dh.ct.tieuDe', { so: soDon(don.so_hd, don.ma || ma) }) : nd('dh.ct.tieuDe.cho')} phu={don && phanDuoiTen(don).length > 0 ? phanDuoiTen(don) : ''} lui={lui} />
       <TrangTai tai={tai}>{({ don: d }) => <DonGon don={d} moVi={moVi} />}</TrangTai>
     </Man>
   );
