@@ -56,6 +56,8 @@ cong_cu/thu_KHHUY1.js
 - Nhãn mới có khoá + `data-nd`, sửa được ở /admin; tới được: Đi tới màn Chi tiết đơn → Chữ của màn này / Tìm chữ.
 - Thử tay (điện thoại): Tài khoản › Lịch sử đơn → chạm đơn đã xong: đầu màn đỏ đậm, các khối như thiết kế; Theo dõi đơn không đổi.
 ## Câu hỏi
+- (không chặn — chủ quán đã chọn bỏ dòng "Làm tròn") Bill vãng lai làm tròn XUỐNG rồi nhận về tài khoản: "Tổng 47.400đ" mà "Tiền mặt 47.000đ", không dòng giải thích −400đ.
+  Đơn có tài khoản luôn tròn LÊN (có dòng "Tiền lẻ cộng vào tài khoản"). Muốn giữ dòng làm tròn riêng khi tròn xuống thì chủ quán nói.
 - (không chặn) Dòng topping thiết kế không ghi tiền; App ghi tiền topping bên phải dòng phụ vì POS tính riêng — để khách thấy đủ tiền. Muốn bỏ thì chủ quán nói.
 - (không chặn) Món hiện "1 x Trà nhuận nhan" (chữ POS) thay "Trà nhuận nhan × 1" của thiết kế: chữ món phải nguyên văn POS (nhãn hệ số v65, hạn thẻ, số lượng gift).
   Đã xin POS in thứ tự "Tên × SL" cho tờ gửi App (thư TRA_LOI_APPKH_GUI_POS_24122026_CTDON mục 2.6) — POS đổi là App tự theo.

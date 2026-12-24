@@ -100,14 +100,19 @@ function ghepTo(ds, dongTo) {
   const ra = [];
   let i = 0;
   for (const m of ds) {
-    const n = 1 + toppingDong(m).length;
+    const n = 1 + (Array.isArray(m.topping) ? m.topping.length : 0); // đếm MỌI topping POS gửi (kể cả không mã) — đúng số dòng tờ in
     if (i + n > dongTo.length) return null;
     ra.push({ chinh: dongTo[i], top: dongTo.slice(i + 1, i + n) });
     i += n;
   }
   return i === dongTo.length ? ra : null;
 }
-const DongPhu = ({ trai, phai, khoa }) => <div className="ct-phu ct-phu-dong" {...ndDau(khoa)}><span>{trai}</span>{phai && <span>{phai}</span>}</div>;
+const DongPhu = ({ trai, phai, gach, ghiChu, khoa }) => (
+  <div className="ct-phu ct-phu-dong" {...ndDau(khoa)}>
+    <span>{trai}{ghiChu && <span className="ct-phu">{ghiChu}</span>}</span>
+    {(phai || gach) && <span>{gach && <span className="ct-gach">{gach}</span>}{phai}</span>}
+  </div>
+);
 function MonO({ ten, phu, gia, gach, khoa }) {
   return (
     <div className="ct-mon">
@@ -122,12 +127,13 @@ function MonDaMua({ don, dongTo }) {
     const ghep = ghepTo(ds, dongTo) || dongTo.map((d) => ({ chinh: d, top: [] }));
     return ghep.map(({ chinh, top }, i) => (
       <MonO key={i} khoa="hd.dong" ten={chinh.trai} gia={chinh.phai} gach={chinh.gach}
-        phu={<>{chinh.ghiChu && <span className="ct-phu">{chinh.ghiChu}</span>}{top.map((d, j) => <DongPhu key={j} khoa="hd.dong" trai={d.trai} phai={d.phai} />)}</>} />
+        phu={<>{chinh.ghiChu && <span className="ct-phu">{chinh.ghiChu}</span>}{top.map((d, j) => <DongPhu key={j} khoa="hd.dong" trai={d.trai} phai={d.phai} gach={d.gach} ghiChu={d.ghiChu} />)}</>} />
     ));
   }
   return ds.map((m, i) => {
     const laVe = m.loai === 'nap' || m.loai === 'gift';
-    const ten = laVe ? tachBieuTuong(m.ten).chu + (m.so_luong > 1 ? ` × ${m.so_luong}` : '') : `${m.ten} × ${m.so_luong}`;
+    const sl = Number.isInteger(m.so_luong) ? m.so_luong : null;
+    const ten = laVe ? tachBieuTuong(m.ten).chu + (sl > 1 ? ` × ${sl}` : '') : sl !== null ? `${m.ten} × ${sl}` : m.ten;
     return (
       <MonO key={i} khoa="dh.tien" ten={ten} gia={dinhDangGia(m.thanh_tien)}
         phu={<>{m.ghi_chu && <span className="ct-phu">{m.ghi_chu}</span>}{toppingDong(m).map((t) => <DongPhu key={t.ma} khoa="dh.ct.top" trai={nd('dh.ct.top', { ds: `${t.ten || t.ma} ×${t.so_phan}` })} phai={t.thanh_tien !== null ? dinhDangGia(t.thanh_tien) : ''} />)}</>} />
@@ -165,11 +171,11 @@ function TienTuDon({ don }) {
 }
 
 // ---- Điểm (thiết kế: một dòng "Điểm đơn này … +4 điểm") ----
-// Số là chữ POS (`phai`) nguyên văn + chữ "điểm" (khoá). POS không in dòng điểm khi 0 điểm → khi đó không có dòng. Dòng điểm khác (điểm đổi): chữ POS.
+// Số là chữ POS (`phai`) nguyên văn + chữ "điểm" (khoá); `ghi_chu` của dòng (lý do, nếu POS gửi) hiện nhỏ bên dưới. POS không in dòng điểm khi 0 điểm. Dòng điểm khác: chữ POS.
 function DongDiem({ d }) {
   return (
     <div className="ct-dong">
-      {d.loai === 'diem_cong' ? <Chu k="dh.ct.diem" /> : <span {...ndDau('hd.dong')}>{d.trai}</span>}
+      <span>{d.loai === 'diem_cong' ? <Chu k="dh.ct.diem" /> : <span {...ndDau('hd.dong')}>{d.trai}</span>}{d.ghiChu && <span className="ct-phu" {...ndDau('hd.dong')}>{d.ghiChu}</span>}</span>
       <span className="ct-diem-so" {...ndDau('dh.ct.diem.so')}>{nd('dh.ct.diem.so', { so: d.phai })}</span>
     </div>
   );

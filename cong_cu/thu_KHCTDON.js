@@ -159,6 +159,13 @@ async function trinhDuyet(pw) {
       hoa_don: [L('mon', '3 x Thẻ quà 200K', '600.000đ'), L('tong', 'TỔNG CỘNG', '600.000đ', { dam: true })] },
     GIFTCU: { ...goc, ma: 'GF0002', so_hd: 'APP0022', ngay: '2026-12-24T09:00:00', tong: 600000, da_tra: 600000, trang_thai: 'completed', thanh_toan: 'paid', tien_trinh: 'xong', kenh: 'app', cach_nhan: 'tai_quan',
       tra: [], mon: [{ ma: null, loai: 'gift', ten: '🎁 Thẻ quà 200K', so_luong: 3, don_gia: 200000, thanh_tien: 600000, ghi_chu: null }], hoa_don: [] },
+    TOPGACH: { ...goc, ma: 'TG0001', so_hd: 'HD0030', ngay: '2026-12-24T09:00:00', tong: 31500, da_tra: 31500, trang_thai: 'completed', thanh_toan: 'paid', tien_trinh: 'xong', kenh: 'quay', cach_nhan: 'tai_quan',
+      tra: [], mon: [{ ma: 'TA', ten: 'Trà A', co: null, so_luong: 1, don_gia: 27000, thanh_tien: 27000, ghi_chu: null, topping: [{ ma: null, ten: 'Thạch', so_phan: 1, don_gia: 4500, thanh_tien: 4500 }] }],
+      hoa_don: [L('mon', '1 x Trà A', '27.000đ', { gach: '30.000đ' }), L('mon', '+ Thạch', '4.500đ', { gach: '5.000đ', ghi_chu: 'ít' }), L('tong', 'TỔNG CỘNG', '31.500đ', { dam: true }),
+        L('diem_cong', 'Điểm cộng', '0', { ghi_chu: 'Lý do mẫu của POS' })] },
+    THUA: { ...goc, ma: 'TU0001', so_hd: 'HD0031', ngay: '2026-12-24T09:00:00', tong: 40000, da_tra: 40000, trang_thai: 'completed', thanh_toan: 'paid', tien_trinh: 'xong', kenh: 'quay', cach_nhan: 'tai_quan',
+      tra: [], mon: [{ ma: 'TA', ten: 'Trà A', co: null, so_luong: 1, don_gia: 30000, thanh_tien: 30000, ghi_chu: null }],
+      hoa_don: [L('mon', '1 x Trà A', '30.000đ'), L('mon', 'Dòng món thêm của POS', '10.000đ'), L('tong', 'TỔNG CỘNG', '40.000đ', { dam: true })] },
     THIEUMON: { ...goc, ma: 'TM0001', so_hd: 'HD0011', ngay: '2026-12-18T09:00:00', tong: 30000, da_tra: 30000, trang_thai: 'completed', thanh_toan: 'paid', tien_trinh: 'xong', kenh: 'quay', cach_nhan: 'tai_quan',
       tra: [], hoa_don: [L('mon', '1 x Trà mẫu', '30.000đ')] },
   };
@@ -274,6 +281,19 @@ async function trinhDuyet(pw) {
   {
     const { t, ctx, loiTrang } = await mo(390, 'GF0002');
     k('C14 gift mua 3 cái (không tờ, từ mon[]): "Thẻ quà 200K × 3" — bỏ biểu tượng, giữ số lượng', /Thẻ quà 200K × 3\s+600\.000đ/.test(await chu(t, '#orderdetail')) && !/🎁/.test(await chu(t, '#orderdetail')) && loiTrang.length === 0);
+    await ctx.close();
+  }
+  {
+    const { t, ctx, loiTrang } = await mo(390, 'TG0001');
+    k('C15 ly có topping (topping không mã — đếm theo mảng topping POS): một ô món; giá gạch của ly 30.000đ dưới giá ly, của topping 5.000đ ở dòng phụ + ghi chú topping "ít"',
+      (await t.locator('#orderdetail .ct-mon').count()) === 1 && (await chu(t, '#orderdetail .ct-mon-phai .ct-gach')) === '30.000đ' && (await chu(t, '#orderdetail .ct-phu-dong .ct-gach')) === '5.000đ'
+      && /\+ Thạch\s+ít/.test(await chu(t, '#orderdetail .ct-phu-dong')) && loiTrang.length === 0, await chu(t, '#orderdetail .ct-khoi >> nth=0').catch(() => ''));
+    k('C15 dòng điểm có ghi_chu của POS → hiện lý do dưới "Điểm đơn này"', /Điểm đơn này\s+Lý do mẫu của POS\s+0 điểm/.test(await chu(t, '#orderdetail')));
+    await ctx.close();
+  }
+  {
+    const { t, ctx, loiTrang } = await mo(390, 'TU0001');
+    k('C16 tờ NHIỀU dòng món hơn cấu trúc mon[] → vẽ ĐỦ mọi dòng POS như in (không bỏ dòng thừa)', (await t.locator('#orderdetail .ct-mon').count()) === 2 && /Dòng món thêm của POS\s+10\.000đ/.test(await chu(t, '#orderdetail')) && loiTrang.length === 0);
     await ctx.close();
   }
   {

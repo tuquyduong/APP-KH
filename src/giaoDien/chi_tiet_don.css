@@ -21,6 +21,7 @@
 #orderdetail .ct-hoan .ct-tieu-de{ color:#8a5a12; }
 #orderdetail .ct-phu{ display:block; font-size:12px; color:#6b5a4e; overflow-wrap:anywhere; }
 #orderdetail .ct-phu-dong{ display:flex; justify-content:space-between; gap:8px; }
+#orderdetail .ct-phu-dong > span:last-child{ display:flex; flex-direction:column; align-items:flex-end; flex:none; }
 /* món */
 #orderdetail .ct-mon{ display:flex; justify-content:space-between; gap:12px; }
 #orderdetail .ct-mon + .ct-mon{ border-top:1px solid #efe6da; padding-top:10px; margin-top:2px; }

@@ -12,3 +12,6 @@ SỐ CA cong_cu/thu_KHDOTCO.js: 41
 Soát vòng 1 (KHÔNG ĐẠT → sửa): Món lấy chữ POS nguyên văn (mất "Hạn mới" của thẻ, nhãn hệ số v65, SL gift khi vẽ từ mon[]) — topping của tờ ghép theo cấu trúc mon[];
 gift không tờ "× SL"; điểm 0 bỏ nhánh (POS không in); KHQUA1 2.7 đọc cả màn (bài cũ thành luôn đạt); ca mới C13 (thẻ + tu_tk_me), C14 (gift 3 cái có / không tờ).
 Đột biến: bỏ ghép topping (ghepTo) → KHCTDON 3 ca đỏ. Nhánh: KHCTDON tĩnh 43/0 · Chromium 129/0.
+Soát vòng 2 (KHÔNG ĐẠT → sửa): dòng topping của tờ giữ `gach` + `ghi_chu` (DongPhu); đếm topping theo mảng `topping` POS (kể cả không mã); dòng điểm hiện `ghi_chu`;
+so_luong thiếu không ra "× undefined". Ca mới C15 (ly + topping không mã, gạch cả hai, lý do điểm) · C16 (tờ dư dòng → vẽ đủ).
+Đột biến: bỏ chốt `i === dongTo.length` → C16 đỏ; đếm bằng toppingDong → C15 đỏ. Nhánh: KHCTDON tĩnh 43/0 · Chromium 132/0.
