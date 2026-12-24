@@ -6,10 +6,10 @@ cặp ảnh thiết kế | App: so_anh/cap_*.png; ảnh tô lệch: so_anh/lech_
 |---|---|---|---|
 | Đầu màn | dải đỏ đậm, chữ trắng, nút ‹ trắng | Giống | — |
 | Nền / thẻ / màu chữ / nhãn | kem, thẻ trắng bo 14, nhãn xanh / cam | Giống (màu trong DUYET_NGOAI_DEMO) | Phông: phông App (không thêm phông) |
-| Món | "Tên × SL", dòng phụ, giá phải, giá gạch dưới | Giống | Cỡ nằm trong tên ("(L)") — POS ghi tên kèm cỡ; topping ghi kèm tiền (Câu hỏi phiếu); nhãn "Giờ vàng −50%" chưa có (a — đã xin POS) |
+| Món | "Tên × SL", dòng phụ, giá phải, giá gạch dưới | Bố cục giống; chữ món là chữ POS "1 x Tên" | Hợp đồng v65: chữ món nguyên văn (nhãn hệ số, hạn thẻ, SL gift) — đã xin POS in "Tên × SL" (Câu hỏi phiếu); topping là dòng phụ có tiền; nhãn "Giờ vàng −50%" chưa có (a — đã xin POS) |
 | Thanh toán | Tiền món · Phí giao · giảm (xanh) · Tổng · ô cách trả · tiền lẻ | Giống | Chữ dòng giảm là chữ POS ("Ưu đãi hạng Vàng" vs "Giảm hạng Vàng") — tên hạng / mã / voucher do POS ghi |
 | Làm tròn, hộp đỏ cảnh báo | không có | Không có | — (chủ quán 24.12) |
-| Điểm | "Điểm đơn này … +4 điểm"; 0 điểm có lý do dưới | Giống (lý do = chữ POS) | — |
+| Điểm | "Điểm đơn này … +4 điểm"; 0 điểm có lý do dưới | "+N điểm" giống; 0 điểm: không dòng | (a) POS không in dòng điểm khi 0 — đã xin |
 | Quán đã hoàn | cách · giờ · −số; "Bạn đã trả thực" | Có, trừ "Bạn đã trả thực" | (a) đã xin POS |
 | Điểm khi hoàn | "Điểm lúc mua" + "Thu lại khi hoàn" | "Điểm đơn này" | (a) đã xin POS dòng thu hồi |
 | Giao tới | người nhận · SĐT che · địa chỉ | địa chỉ | (a) đã xin POS |

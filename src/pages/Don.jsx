@@ -91,28 +91,46 @@ function Khoi({ k, hien, children, vien, tieuDe = true }) {
   );
 }
 
-// ---- Món đã mua (thiết kế: "Tên × SL", dòng phụ nhỏ, giá bên phải, giá gạch dưới giá) ----
-// Tên / số lượng / ghi chú / topping / thành tiền từ `mon[]` (thư POS 20.12). Giá gạch = `gach` của dòng `mon` trên tờ POS, CHỈ khi số dòng tờ khớp số dòng `mon[]`
-// (cùng đơn, cùng thứ tự — không khớp thì không gạch, không đoán). `mon[]` trống mà tờ có món → vẽ dòng tờ như POS in.
+// ---- Món đã mua (thiết kế: tên đậm bên trái, dòng phụ nhỏ dưới, giá bên phải, giá gạch dưới giá) ----
+// Có tờ POS: chữ món là `trai` POS NGUYÊN VĂN (hợp đồng v65: nhãn hệ số "×1,5" nằm trong `trai`; dòng thẻ có "Hạn mới…" ở `ghi_chu`; gift "3 x …") — không tách chữ.
+// Topping: tờ in mỗi topping thành một dòng `mon` riêng ngay sau ly (POS dongHoaDon). Ghép theo CẤU TRÚC `mon[]` (mỗi ly = 1 dòng + số topping của ly) — khớp đủ
+// thì dòng topping thành dòng phụ dưới ly; không khớp thì vẽ mọi dòng như POS in (không đoán). Không có tờ: vẽ từ `mon[]`.
 const monDon = (don) => (Array.isArray(don.mon) ? don.mon.filter((m) => m && typeof m === 'object') : []);
+function ghepTo(ds, dongTo) {
+  const ra = [];
+  let i = 0;
+  for (const m of ds) {
+    const n = 1 + toppingDong(m).length;
+    if (i + n > dongTo.length) return null;
+    ra.push({ chinh: dongTo[i], top: dongTo.slice(i + 1, i + n) });
+    i += n;
+  }
+  return i === dongTo.length ? ra : null;
+}
+const DongPhu = ({ trai, phai, khoa }) => <div className="ct-phu ct-phu-dong" {...ndDau(khoa)}><span>{trai}</span>{phai && <span>{phai}</span>}</div>;
+function MonO({ ten, phu, gia, gach, khoa }) {
+  return (
+    <div className="ct-mon">
+      <div className="ct-mon-trai" {...ndDau(khoa)}><span className="ct-mon-ten">{ten}</span>{phu}</div>
+      <div className="ct-mon-phai" {...ndDau(khoa)}><span className="ct-mon-gia">{gia}</span>{gach && <span className="ct-gach">{gach}</span>}</div>
+    </div>
+  );
+}
 function MonDaMua({ don, dongTo }) {
   const ds = monDon(don);
-  if (ds.length === 0) return dongTo.map((d, i) => <Dong d={d} key={i} />);
-  const gach = dongTo.length === ds.length ? dongTo.map((d) => d.gach) : [];
+  if (dongTo.length > 0) {
+    const ghep = ghepTo(ds, dongTo) || dongTo.map((d) => ({ chinh: d, top: [] }));
+    return ghep.map(({ chinh, top }, i) => (
+      <MonO key={i} khoa="hd.dong" ten={chinh.trai} gia={chinh.phai} gach={chinh.gach}
+        phu={<>{chinh.ghiChu && <span className="ct-phu">{chinh.ghiChu}</span>}{top.map((d, j) => <DongPhu key={j} khoa="hd.dong" trai={d.trai} phai={d.phai} />)}</>} />
+    ));
+  }
   return ds.map((m, i) => {
     const laVe = m.loai === 'nap' || m.loai === 'gift';
+    const ten = laVe ? tachBieuTuong(m.ten).chu + (m.so_luong > 1 ? ` × ${m.so_luong}` : '') : `${m.ten} × ${m.so_luong}`;
     return (
-      <div className="ct-mon" key={i}>
-        <div className="ct-mon-trai" {...ndDau('dh.tien')}>
-          <span className="ct-mon-ten">{laVe ? tachBieuTuong(m.ten).chu : `${m.ten} × ${m.so_luong}`}</span>
-          {m.ghi_chu && <span className="ct-phu">{m.ghi_chu}</span>}
-          {toppingDong(m).map((t) => <span className="ct-phu" key={t.ma} {...ndDau('dh.ct.top')}>{nd('dh.ct.top', { ds: `${t.ten || t.ma} ×${t.so_phan}` })}{t.thanh_tien !== null ? ` · ${dinhDangGia(t.thanh_tien)}` : ''}</span>)}
-        </div>
-        <div className="ct-mon-phai" {...ndDau('dh.tien')}>
-          <span className="ct-mon-gia">{dinhDangGia(m.thanh_tien)}</span>
-          {gach[i] && <span className="ct-gach">{gach[i]}</span>}
-        </div>
-      </div>
+      <MonO key={i} khoa="dh.tien" ten={ten} gia={dinhDangGia(m.thanh_tien)}
+        phu={<>{m.ghi_chu && <span className="ct-phu">{m.ghi_chu}</span>}{toppingDong(m).map((t) => <DongPhu key={t.ma} khoa="dh.ct.top" trai={nd('dh.ct.top', { ds: `${t.ten || t.ma} ×${t.so_phan}` })} phai={t.thanh_tien !== null ? dinhDangGia(t.thanh_tien) : ''} />)}</>} />
     );
   });
 }
@@ -146,17 +164,13 @@ function TienTuDon({ don }) {
   );
 }
 
-// ---- Điểm (thiết kế: một dòng "Điểm đơn này … +4 điểm"; 0 điểm có lý do dưới) ----
-// Số là chữ POS (`phai`) nguyên văn + chữ "điểm" (khoá). Điểm cộng = "0" → dưới là chữ POS của dòng (lý do). Dòng điểm khác (điểm đổi): chữ POS.
+// ---- Điểm (thiết kế: một dòng "Điểm đơn này … +4 điểm") ----
+// Số là chữ POS (`phai`) nguyên văn + chữ "điểm" (khoá). POS không in dòng điểm khi 0 điểm → khi đó không có dòng. Dòng điểm khác (điểm đổi): chữ POS.
 function DongDiem({ d }) {
-  const cong = d.loai === 'diem_cong';
   return (
-    <div className="ct-diem">
-      <div className="ct-dong">
-        {cong ? <Chu k="dh.ct.diem" /> : <span {...ndDau('hd.dong')}>{d.trai}</span>}
-        <span className={`ct-diem-so${d.phai === '0' ? ' khong' : ''}`} {...ndDau('dh.ct.diem.so')}>{nd('dh.ct.diem.so', { so: d.phai })}</span>
-      </div>
-      {cong && d.phai === '0' && d.trai && <span className="ct-phu" {...ndDau('hd.dong')}>{d.trai}</span>}
+    <div className="ct-dong">
+      {d.loai === 'diem_cong' ? <Chu k="dh.ct.diem" /> : <span {...ndDau('hd.dong')}>{d.trai}</span>}
+      <span className="ct-diem-so" {...ndDau('dh.ct.diem.so')}>{nd('dh.ct.diem.so', { so: d.phai })}</span>
     </div>
   );
 }

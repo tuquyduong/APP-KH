@@ -6,11 +6,13 @@ Chủ quán 24.12 13:20 (trang demo "Chi tiết đơn gọn — xem và chọn")
 2. Màn Chi tiết đơn theo đúng thiết kế 20.12 (viec/KH-CT-DON/thiet_ke/*.html):
    - Khung / màu của thiết kế: đầu màn dải đỏ đậm chữ trắng, nền kem, thẻ trắng bo 14, tiêu đề khối xám nâu; nhãn trạng thái xanh / cam; ô cách trả nền be; khối hoàn viền vàng nhạt.
      Màu ngoài demo → danh sách DUYET_NGOAI_DEMO (K9), chỉ ở src/giaoDien/chi_tiet_don.css. Phông giữ phông App (không thêm phông).
-   - Chữ dòng theo thiết kế: Món "Tên × SL" từ `mon[]` (ghi chú, topping dòng "+ tên" dưới tên; giá gạch lấy dòng `mon` của tờ POS khi số dòng khớp);
+   - Món: chữ POS NGUYÊN VĂN ("1 x Tên" — hợp đồng v65 nhãn hệ số trong `trai`, thẻ "Hạn mới" ở `ghi_chu`, gift "3 x"), trình bày như thiết kế (tên đậm, dòng phụ, giá phải,
+     gạch dưới giá); dòng topping của tờ thành dòng phụ dưới ly khi ghép được theo cấu trúc `mon[]`. Thứ tự "Tên × SL" của thiết kế cần POS đổi chữ in → thư POS (soát vòng 1).
+     Không có tờ: từ `mon[]` ("Tên × SL"; nạp / gift bỏ biểu tượng, gift > 1 cái ghi "× SL");
      Thanh toán: "Tiền món" (gia_goc) · "Phí giao" · dòng giảm (chữ POS, màu xanh) · "Tổng" · ô "Tiền mặt" / "Trừ tài khoản" / "Trừ tài khoản gia đình" / "Chuyển khoản (QR)" ·
      "Tiền lẻ cộng vào tài khoản" (chữ nhỏ). Mỗi nhãn là khoá /admin; số là chữ POS nguyên văn.
    - BỎ dòng "Làm tròn (tiền mặt)" và hộp đỏ cảnh báo của POS (thiết kế không có).
-   - Điểm: một dòng "Điểm đơn này" — "<số POS> điểm"; điểm 0 thì dưới là chữ POS của dòng điểm (lý do).
+   - Điểm: một dòng "Điểm đơn này" — "<số POS> điểm". POS không in dòng điểm khi 0 điểm → không dòng (lý do 0 điểm: xin POS).
 3. Không tự cộng trừ; không đọc chữ trai / phai để đoán số.
 ## Phạm vi
 viec/KH-CT-DON-2/phieu.md
@@ -33,8 +35,8 @@ cong_cu/thu_KHHOANNGOAI.js
 cong_cu/thu_KHSOHD1.js
 cong_cu/thu_KHMUA2.js
 cong_cu/thu_KHMUA4.js
-cong_cu/thu_KHTOPPING1.js
 cong_cu/thu_KHGIAO2.js
+CLAUDE.md
 cong_cu/thu_KHDOTCO.js
 cong_cu/thu_KHNAP1.js
 cong_cu/thu_KHQUA1.js
@@ -47,11 +49,13 @@ cong_cu/thu_KHHUY1.js
 - cong_cu/thu_KHHD1.js — phần trình duyệt: lớp mới của màn (.ct-khoi / .ct-tong / .ct-giam / .ct-gach / .ct-phu), chữ thiết kế ("Tổng", "Trừ tài khoản", "Điểm đơn này", "Tên × SL"), đơn huỷ không hộp cảnh báo. Phần tĩnh giữ nguyên.
 - cong_cu/thu_KHGIAO2.js — ca A2 Chi tiết đơn (trình duyệt): đọc dòng tiền .ct-dong, dòng giảm .ct-giam; điều kiện thứ tự Phí giao → Mã Ahamove → Giảm phí giao giữ nguyên.
 - cong_cu/thu_KHNAP1.js — ca B5 (trình duyệt): đọc cả màn (màn không còn .order-card); điều kiện dòng nạp giữ nguyên.
-- cong_cu/thu_KHTOPPING1.js — ca C5 (trình duyệt): dòng topping dạng "+ Táo đỏ ×2 · 10.000đ" (thiết kế: dòng phụ dưới món); tiền POS giữ nguyên.
+- cong_cu/thu_KHQUA1.js — ca 2.7 (trình duyệt): đọc cả màn (màn bỏ .order-card — bài cũ thành luôn đạt); thêm điều kiện có "Thẻ 200K"; quà 1 cái không " × 1".
 - cong_cu/thu_KHDOTCO.js — ca A4 (trình duyệt): dòng giảm đợt đọc ở .ct-giam; điều kiện giữ nguyên.
 ## Nghiệm thu
 - `node cong_cu/thu_KHCTDON.js` xanh (tĩnh + Chromium 360 / 390 / 430); cặp ảnh thiết kế ↔ App + ảnh tô lệch trong so_anh/.
 - Nhãn mới có khoá + `data-nd`, sửa được ở /admin; tới được: Đi tới màn Chi tiết đơn → Chữ của màn này / Tìm chữ.
 - Thử tay (điện thoại): Tài khoản › Lịch sử đơn → chạm đơn đã xong: đầu màn đỏ đậm, các khối như thiết kế; Theo dõi đơn không đổi.
 ## Câu hỏi
-- (không chặn) Dòng topping thiết kế không ghi tiền; App ghi "+ tên ×n · tiền" vì tiền topping POS tính riêng — để khách thấy đủ tiền. Muốn bỏ tiền ở dòng topping thì chủ quán nói.
+- (không chặn) Dòng topping thiết kế không ghi tiền; App ghi tiền topping bên phải dòng phụ vì POS tính riêng — để khách thấy đủ tiền. Muốn bỏ thì chủ quán nói.
+- (không chặn) Món hiện "1 x Trà nhuận nhan" (chữ POS) thay "Trà nhuận nhan × 1" của thiết kế: chữ món phải nguyên văn POS (nhãn hệ số v65, hạn thẻ, số lượng gift).
+  Đã xin POS in thứ tự "Tên × SL" cho tờ gửi App (thư TRA_LOI_APPKH_GUI_POS_24122026_CTDON mục 2.6) — POS đổi là App tự theo.

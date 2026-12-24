@@ -20,6 +20,7 @@
 #orderdetail .ct-hoan{ border:1px solid #f0d9b5; }
 #orderdetail .ct-hoan .ct-tieu-de{ color:#8a5a12; }
 #orderdetail .ct-phu{ display:block; font-size:12px; color:#6b5a4e; overflow-wrap:anywhere; }
+#orderdetail .ct-phu-dong{ display:flex; justify-content:space-between; gap:8px; }
 /* món */
 #orderdetail .ct-mon{ display:flex; justify-content:space-between; gap:12px; }
 #orderdetail .ct-mon + .ct-mon{ border-top:1px solid #efe6da; padding-top:10px; margin-top:2px; }
@@ -43,8 +44,6 @@
 /* hoàn */
 #orderdetail .ct-dong-hoan > span:last-child{ font-weight:600; }
 /* điểm */
-#orderdetail .ct-diem{ display:flex; flex-direction:column; gap:4px; }
 #orderdetail .ct-diem-so{ font-size:15px; font-weight:700; color:#a8711b; white-space:nowrap; }
-#orderdetail .ct-diem-so.khong{ color:#6b5a4e; }
 /* giao tới */
 #orderdetail .ct-dia-chi{ font-size:14px; line-height:1.5; overflow-wrap:anywhere; }

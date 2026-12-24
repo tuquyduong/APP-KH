@@ -357,7 +357,7 @@ async function trinhDuyet(pw) {
     k('2.7 "Xem thẻ đã mua" → /uudai/thequa', await doiUrl(t, /^\/uudai\/thequa$/), duongDan(t));
     await mo(t, '/taikhoan/donhang/TQD7');
     await doiChu(t, '#orderdetail', /Thẻ 200K/);
-    k('2.7 Chi tiết đơn ở Lịch sử: dòng quà không có " × "', !/ × /.test(await chu(t, '#orderdetail .order-card')), await chu(t, '#orderdetail .order-card'));
+    k('2.7 Chi tiết đơn ở Lịch sử: dòng quà mua 1 cái không có " × 1" (đọc cả màn — KH-CT-DON-2 bỏ .order-card)', /Thẻ 200K/.test(await chu(t, '#orderdetail')) && !/ × 1\b/.test(await chu(t, '#orderdetail')), await chu(t, '#orderdetail'));
   });
 
   them('A4 link /nhanqua — khách CHƯA đăng nhập', { dangNhap: false }, async (t, S) => {

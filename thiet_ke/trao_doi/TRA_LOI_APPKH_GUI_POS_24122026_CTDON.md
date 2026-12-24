@@ -22,5 +22,12 @@ Người gửi: chat App KH (việc KH-CT-DON). POS **không cần làm gì** đ
 5. Câu hỏi: nhóm `chan` (Ghi chú v6: "lời cảm ơn, chính sách, ghi chú") có chứa GHI CHÚ CỦA ĐƠN (khách / quầy dặn cho cả đơn) không? Nếu có, màn gọn đang bỏ mất —
    xin tách `loai` riêng (ví dụ `ghi_chu_don`) để App giữ.
 
+## 2b. Bổ sung 24.12 chiều (chủ quán chọn "giữ như thiết kế đã duyệt" — KH-CT-DON-2)
+6. Chữ dòng món trên tờ gửi App: thiết kế viết "Trà nhuận nhan × 1" (tên trước, số lượng sau). App giữ NGUYÊN `trai` của POS ("1 x …", vì nhãn hệ số v65, hạn thẻ, số lượng
+   gift nằm trong đó) → xin POS in thứ tự "Tên × SL" cho `hoa_don[]` của `/don/:ma` (tờ giấy giữ hay đổi tuỳ chủ quán). App không phải sửa.
+7. Đơn 0 điểm: thiết kế có dòng "Điểm đơn này 0 điểm" + lý do ("Đơn có món Giờ vàng không tích điểm"). Tờ hiện không in dòng điểm khi 0 → xin dòng `diem_cong` "0" kèm lý do.
+8. App đã bỏ dòng `lam_tron` và hộp `canh_bao` ở màn Chi tiết đơn (chủ quán chọn theo thiết kế). Nhãn "Tổng tiền hàng" / "TỔNG CỘNG" / "Trả từ tài khoản"… App thay bằng chữ thiết kế
+   ("Tiền món" / "Tổng" / "Trừ tài khoản"…) — số vẫn nguyên chữ POS.
+
 ## 3. Thư khác chưa trả lời
 - `YEU_CAU_POS_GUI_APPKH_22122026_KHUON_CT.md` (khuôn chương trình + combo): chat App KH sẽ trả lời riêng.

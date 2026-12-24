@@ -1,11 +1,14 @@
 # KH-CT-DON-2 — bằng chứng đỏ → xanh (KHONG_TRINH_DUYET=1 — số ca GitHub đếm)
 Gốc 58e853f (bài của nhánh chép vào gốc): thu_KHCTDON 36 đạt · 7 hỏng (làm tròn / hộp cảnh báo còn; màu thiết kế chưa duyệt; đầu màn chưa đỏ đậm).
-Bài chỉ đổi phần trình duyệt (gốc tĩnh xanh — "Bài thử cũ sửa"): KHHD1 26/0 · KHGIAO2 22/0 · KHNAP1 42/0 · KHTOPPING1 41/0 · KHDOTCO 41/0.
-Nhánh: KHCTDON 43/0 (Chromium 126/0) · KHHD1 87/0 · KHGIAO2 96/0 · KHNAP1 128/0 · KHTOPPING1 158/0 · KHDOTCO 140/0 (Chromium).
+Bài chỉ đổi phần trình duyệt (gốc tĩnh xanh — "Bài thử cũ sửa"): KHHD1 26/0 · KHGIAO2 22/0 · KHNAP1 42/0 · KHQUA1 56/0 · KHDOTCO 41/0.
+Nhánh: KHCTDON 43/0 (Chromium 126/0) · KHHD1 87/0 · KHGIAO2 96/0 · KHNAP1 128/0 · KHQUA1 186/0 · KHDOTCO 140/0 (Chromium); KHTOPPING1 không đổi bài (158/0).
 SỐ CA cong_cu/thu_KHCTDON.js: 43
 SỐ CA cong_cu/thu_KHHD1.js: 26
 SỐ CA cong_cu/thu_KHGIAO2.js: 22
 SỐ CA cong_cu/thu_KHNAP1.js: 42
-SỐ CA cong_cu/thu_KHTOPPING1.js: 41
+SỐ CA cong_cu/thu_KHQUA1.js: 56
 SỐ CA cong_cu/thu_KHDOTCO.js: 41
 Đột biến: bỏ 'lam_tron' khỏi BO_GON → KHCTDON đỏ; bỏ nền đỏ đầu màn → B4 đỏ (xem trang_thai).
+Soát vòng 1 (KHÔNG ĐẠT → sửa): Món lấy chữ POS nguyên văn (mất "Hạn mới" của thẻ, nhãn hệ số v65, SL gift khi vẽ từ mon[]) — topping của tờ ghép theo cấu trúc mon[];
+gift không tờ "× SL"; điểm 0 bỏ nhánh (POS không in); KHQUA1 2.7 đọc cả màn (bài cũ thành luôn đạt); ca mới C13 (thẻ + tu_tk_me), C14 (gift 3 cái có / không tờ).
+Đột biến: bỏ ghép topping (ghepTo) → KHCTDON 3 ca đỏ. Nhánh: KHCTDON tĩnh 43/0 · Chromium 129/0.
