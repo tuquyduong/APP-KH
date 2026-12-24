@@ -7,8 +7,8 @@ Tất cả chỉ THÊM trường (một lần tăng `PHIEN_BAN`), App cũ chạy
 | # | Cần cho | Đề nghị |
 |---|---|---|
 | 1 | Nhãn ưu đãi dưới món ("Giờ vàng −50%") | `mon[].nhan_uu_dai` (chữ POS dựng sẵn, `null` khi không) |
-| 2 | Hệ số điểm từng dòng — App hiện "Món được nhân 1,5 lần điểm" | `mon[].he_so_diem` (số, 1 – 10; hệ số THẬT đã áp cho dòng lúc tính điểm; `null` khi không nhân / không tích) |
-| 3 | Giá ly gồm topping (thiết kế: topping chỉ ghi tên, giá nằm ở ly) | `mon[].thanh_tien_ca_ly` (đồng — ly + topping của ly) |
+| 2 | Hệ số điểm từng dòng — App hiện "Món được nhân 1,5 lần điểm" | `mon[].he_so_diem` (số, 1 – 10; hệ số THẬT đã áp cho dòng lúc tính điểm; `null` khi không nhân / không tích, và `null` khi quán TẮT nhãn nhân điểm ở Cài đặt › Hoá đơn (v65) — App theo công tắc đó) |
+| 3 | Giá ly gồm topping (thiết kế: topping chỉ ghi tên, giá nằm ở ly) | `mon[].thanh_tien_ca_ly` (đồng — ly + topping của ly; CHỈ gửi ở ly CÓ topping) + `mon[].gach_ca_ly` (giá gạch cả ly khi có giá hạng / giảm; không có thì `null`) — App chỉ dùng giá ly khi dòng có topping, ly không topping giữ giá + giá gạch của tờ |
 | 4 | "Giảm hạng Vàng" | dòng `giam_hang` in "Giảm hạng <tên hạng>" (hoặc trường `hoa_don[].nhan_app`) — tuỳ POS |
 | 5 | "Bạn đã trả thực" (đơn có hoàn ngoài) | `da_tra_sau_hoan` (đồng, ≥ 0) |
 | 6 | "Thu lại khi hoàn −N điểm" | dòng `hoa_don[]` `loai: "diem_thu_hoi"` (trai / phai dựng sẵn) |

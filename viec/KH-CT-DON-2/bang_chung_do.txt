@@ -2,7 +2,7 @@
 Gốc 58e853f (bài của nhánh chép vào gốc): thu_KHCTDON 36 đạt · 7 hỏng (làm tròn / hộp cảnh báo còn; màu thiết kế chưa duyệt; đầu màn chưa đỏ đậm).
 Bài chỉ đổi phần trình duyệt (gốc tĩnh xanh — "Bài thử cũ sửa"): KHHD1 26/0 · KHGIAO2 22/0 · KHNAP1 42/0 · KHQUA1 56/0 · KHDOTCO 41/0.
 Nhánh: KHCTDON 43/0 (Chromium 126/0) · KHHD1 87/0 · KHGIAO2 96/0 · KHNAP1 128/0 · KHQUA1 186/0 · KHDOTCO 140/0 (Chromium); KHTOPPING1 không đổi bài (158/0).
-SỐ CA cong_cu/thu_KHCTDON.js: 43
+SỐ CA cong_cu/thu_KHCTDON.js: 47
 SỐ CA cong_cu/thu_KHHD1.js: 26
 SỐ CA cong_cu/thu_KHGIAO2.js: 22
 SỐ CA cong_cu/thu_KHNAP1.js: 42
@@ -18,3 +18,9 @@ so_luong thiếu không ra "× undefined". Ca mới C15 (ly + topping không mã
 Soát vòng 3: một lỗi bố cục (giá gạch topping nằm TRÊN giá) → sửa thứ tự; C15 kiểm vị trí (gạch dưới giá). Đột biến đảo lại → C15 đỏ. KHCTDON Chromium 132/0.
 Chủ quán 19:10 ("làm như thiết kế đã duyệt"): món "Tên × SL" từ mon[] + /menu (tên gốc, tên cỡ), "Cỡ Lớn · ghi chú" / "Ghi chú: …", "Món được nhân 1,5 lần điểm" (mon[].he_so_diem — xin POS),
 giá ly gồm topping khi POS gửi thanh_tien_ca_ly (C17). KHCTDON tĩnh 43/0 · Chromium 133/0; bài Chromium khác chạm Chi tiết đơn xanh (trang_thai.md).
+
+Soát phần thiết kế mới (19:10) — KHÔNG ĐẠT: tên menu hiện cho đơn cũ; giá ly mất giá gạch ở ly không topping; ghép tờ theo vị trí không đối tên; 4 đột biến sống.
+Sửa + ca mới B6 (hàm thuần, chạy cả GitHub), C1 data-nd, C5 tiền topping, C18, C19, C20. Đột biến (mỗi cái đỏ đúng 1 ca, đã trả lại):
+  M1 bỏ data-nd dòng cỡ → B6 đỏ · M2 heSo >= 0 → B6 đỏ · M3 tenVaCo bỏ đối tên → B6 đỏ
+  M4 bỏ tiền topping không tờ → C5 đỏ · M5 giá ly ở mọi dòng → C18 đỏ · M6 bỏ đối tên ghép tờ → C20 đỏ
+Nhánh: KHCTDON tĩnh 47/0 · Chromium 144/0.

@@ -10,7 +10,7 @@ import Man, { DauManCon } from '../components/Man.jsx';
 import TrangTai, { KhungLoi } from '../components/TrangTai.jsx';
 import { Ico } from '../components/BieuTuong.jsx';
 import { Dong } from '../components/HoaDonKhach.jsx';
-import { docSoQua, toppingDong } from '../datDon.js';
+import { docSoQua } from '../datDon.js';
 import { docGiao } from '../giaoHang.js';
 import { nhanChip } from '../diaChiGiao.js';
 import { cachTra, cauTienVe, chiaDonGon, heSoDong, hoanNgoai, kenhDon, laDongGiam, lyDoHuy, soDon, soHoan, tenVaCo } from '../hoaDon.js';
@@ -104,6 +104,8 @@ function ghepTo(ds, dongTo) {
   for (const m of ds) {
     const n = 1 + (Array.isArray(m.topping) ? m.topping.length : 0); // đếm MỌI topping POS gửi (kể cả không mã) — đúng số dòng tờ in
     if (i + n > dongTo.length) return null;
+    const tenMon = tachBieuTuong(chu(m.ten)).chu.trim();
+    if (tenMon && !chu(dongTo[i].trai).includes(tenMon)) return null; // dòng tờ không phải món này → không ghép (tránh tên món này giá món khác)
     ra.push({ chinh: dongTo[i], top: dongTo.slice(i + 1, i + n) });
     i += n;
   }
@@ -134,13 +136,13 @@ function MonThietKe({ m, ds, chinh, top }) {
   const phu = co && ghi ? nd('dh.ct.coGhi', { co, ghi }) : co ? nd('dh.ct.co', { co }) : ghi ? (m.loai === 'the' ? ghi : nd('dh.ct.ghi', { ghi })) : '';
   const heSo = heSoDong(m);
   const ds2 = Array.isArray(m.topping) ? m.topping.filter((t) => t && typeof t === 'object') : [];
-  const caLy = Number.isInteger(m.thanh_tien_ca_ly) ? m.thanh_tien_ca_ly : null; // trường xin POS 24.12 (giá ly GỒM topping) — có thì topping chỉ ghi tên như thiết kế
+  const caLy = Number.isInteger(m.thanh_tien_ca_ly) && Array.isArray(m.topping) && m.topping.length > 0 ? m.thanh_tien_ca_ly : null; // trường xin POS 24.12 (giá ly GỒM topping) — có thì topping chỉ ghi tên như thiết kế
   return (
     <MonO khoa="dh.tien" ten={tenHien} gia={caLy !== null ? dinhDangGia(caLy) : chinh ? chinh.phai : dinhDangGia(m.thanh_tien)} gach={caLy !== null ? '' : chinh ? chinh.gach : ''}
       phu={<>
         {phu && <span className="ct-phu" {...ndDau(m.loai === 'the' ? 'hd.dong' : co && ghi ? 'dh.ct.coGhi' : co ? 'dh.ct.co' : 'dh.ct.ghi')}>{phu}</span>}
         {heSo && <span className="ct-phu ct-he-so" {...ndDau('dh.ct.heSo')}>{nd('dh.ct.heSo', { so: chuHeSo(heSo) })}</span>}
-        {ds2.map((t, j) => <DongPhu key={j} khoa="dh.ct.top" trai={nd('dh.ct.top', { ds: Number.isInteger(t.so_phan) && t.so_phan > 1 ? `${chu(t.ten)} ×${t.so_phan}` : chu(t.ten) })}
+        {ds2.map((t, j) => <DongPhu key={j} khoa="dh.ct.top" trai={nd('dh.ct.top', { ds: Number.isInteger(t.so_phan) && t.so_phan > 1 ? `${chu(t.ten || t.ma)} ×${t.so_phan}` : chu(t.ten || t.ma) })}
           phai={caLy !== null ? '' : top && top[j] ? top[j].phai : Number.isFinite(t.thanh_tien) ? dinhDangGia(t.thanh_tien) : ''} gach={caLy !== null ? '' : top && top[j] ? top[j].gach : ''} ghiChu={top && top[j] ? top[j].ghiChu : ''} />)}
       </>} />
   );
