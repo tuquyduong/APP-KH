@@ -273,8 +273,8 @@ async function trinhDuyet(pw) {
     pos.traTien('0912000111', ma);
     for (let i = 0; i < 30; i++) { const g = await t.evaluate(() => localStorage.getItem('kh_gio')); if (g === '[]') break; await t.waitForTimeout(300); }
     k('B3 đơn trả xong: giỏ dọn ĐÚNG hai dòng đã gửi (khớp theo cỡ)', (await t.evaluate(() => localStorage.getItem('kh_gio'))) === '[]', await t.evaluate(() => localStorage.getItem('kh_gio')));
-    await t.goto(URL0 + `/taikhoan/donhang/${ma}`); await t.locator('.hd-dong').first().waitFor(); await t.waitForTimeout(300);
-    const hd = await t.locator('.hd-dong.discount').allInnerTexts();
+    await t.goto(URL0 + `/taikhoan/donhang/${ma}`); await t.locator('#orderdetail .ct-dong').first().waitFor(); await t.waitForTimeout(300);
+    const hd = await t.locator('#orderdetail .ct-giam').allInnerTexts(); // KH-CT-DON-2: dòng giảm của màn gọn
     k('A4 Chi tiết đơn: dòng hoá đơn uu_dai_dot "Ưu đãi Khai trương −16.000đ" vẽ như dòng giảm', hd.some((x) => /Ưu đãi Khai trương/.test(x) && /16\.000/.test(x)), J(hd));
   });
 

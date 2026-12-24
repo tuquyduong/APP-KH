@@ -198,6 +198,18 @@ const docMau = (txt) => {
 // Token thiết kế chủ quán DUYỆT NGOÀI demo (chỉ chat sửa danh sách này qua script; mỗi dòng có nguồn).
 // Mỗi token chỉ được xuất hiện trong ĐÚNG các tệp ghi ở `tep` — ở tệp khác vẫn đỏ.
 const DUYET_NGOAI_DEMO = [
+  { loai: 'mau', gia_tri: '#faf6ef', tep: ['src/giaoDien/chi_tiet_don.css'], nguon: 'Chi tiết đơn theo thiết kế (nền kem) — chủ quán 24.12.2026 13:20 "giữ như thiết kế đã duyệt" (KH-CT-DON-2)' },
+  { loai: 'mau', gia_tri: '#2a211c', tep: ['src/giaoDien/chi_tiet_don.css'], nguon: 'Chi tiết đơn theo thiết kế (chữ thân) — chủ quán 24.12.2026 13:20 "giữ như thiết kế đã duyệt" (KH-CT-DON-2)' },
+  { loai: 'mau', gia_tri: '#8a1c1c', tep: ['src/giaoDien/chi_tiet_don.css'], nguon: 'Chi tiết đơn theo thiết kế (dải đỏ đậm đầu màn) — chủ quán 24.12.2026 13:20 "giữ như thiết kế đã duyệt" (KH-CT-DON-2)' },
+  { loai: 'mau', gia_tri: '#e3f1e6', tep: ['src/giaoDien/chi_tiet_don.css'], nguon: 'Chi tiết đơn theo thiết kế (nền nhãn đã thanh toán / đã giao) — chủ quán 24.12.2026 13:20 "giữ như thiết kế đã duyệt" (KH-CT-DON-2)' },
+  { loai: 'mau', gia_tri: '#1e6b34', tep: ['src/giaoDien/chi_tiet_don.css'], nguon: 'Chi tiết đơn theo thiết kế (chữ nhãn xanh + dòng giảm) — chủ quán 24.12.2026 13:20 "giữ như thiết kế đã duyệt" (KH-CT-DON-2)' },
+  { loai: 'mau', gia_tri: '#fdf0dc', tep: ['src/giaoDien/chi_tiet_don.css'], nguon: 'Chi tiết đơn theo thiết kế (nền nhãn đã hoàn) — chủ quán 24.12.2026 13:20 "giữ như thiết kế đã duyệt" (KH-CT-DON-2)' },
+  { loai: 'mau', gia_tri: '#6b5a4e', tep: ['src/giaoDien/chi_tiet_don.css'], nguon: 'Chi tiết đơn theo thiết kế (chữ phụ / tiêu đề khối) — chủ quán 24.12.2026 13:20 "giữ như thiết kế đã duyệt" (KH-CT-DON-2)' },
+  { loai: 'mau', gia_tri: '#f0d9b5', tep: ['src/giaoDien/chi_tiet_don.css'], nguon: 'Chi tiết đơn theo thiết kế (viền khối quán đã hoàn) — chủ quán 24.12.2026 13:20 "giữ như thiết kế đã duyệt" (KH-CT-DON-2)' },
+  { loai: 'mau', gia_tri: '#efe6da', tep: ['src/giaoDien/chi_tiet_don.css'], nguon: 'Chi tiết đơn theo thiết kế (đường kẻ) — chủ quán 24.12.2026 13:20 "giữ như thiết kế đã duyệt" (KH-CT-DON-2)' },
+  { loai: 'mau', gia_tri: '#8c7b6e', tep: ['src/giaoDien/chi_tiet_don.css'], nguon: 'Chi tiết đơn theo thiết kế (giá gạch) — chủ quán 24.12.2026 13:20 "giữ như thiết kế đã duyệt" (KH-CT-DON-2)' },
+  { loai: 'mau', gia_tri: '#f6efe4', tep: ['src/giaoDien/chi_tiet_don.css'], nguon: 'Chi tiết đơn theo thiết kế (ô cách trả) — chủ quán 24.12.2026 13:20 "giữ như thiết kế đã duyệt" (KH-CT-DON-2)' },
+  { loai: 'mau', gia_tri: '#a8711b', tep: ['src/giaoDien/chi_tiet_don.css'], nguon: 'Chi tiết đơn theo thiết kế (số điểm) — chủ quán 24.12.2026 13:20 "giữ như thiết kế đã duyệt" (KH-CT-DON-2)' },
   { loai: 'mau', gia_tri: '#FBE3A2', tep: ['src/giaoDien/khau_hieu.css'], nguon: 'khẩu hiệu mẫu B2.3 — chủ quán chọn 30.10.2026' },
   { loai: 'mau', gia_tri: 'rgba(60,10,5,.35)', tep: ['src/giaoDien/khau_hieu.css'], nguon: 'khẩu hiệu mẫu B2.3 — chủ quán chọn 30.10.2026' },
   { loai: 'pho', gia_tri: 'EB Garamond', tep: ['src/giaoDien/khau_hieu.css'], nguon: 'khẩu hiệu mẫu B2.3 (SIL OFL) — chủ quán chọn 30.10.2026' },

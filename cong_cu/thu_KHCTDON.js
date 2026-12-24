@@ -41,8 +41,8 @@ const TO_HOAN = [
   L('mon', '1 x Canh hầm dưỡng nhan', '50.000đ'), L('mon', '1 x Trà nhuận nhan', '25.000đ'), L('tong', 'TỔNG CỘNG', '75.000đ', { dam: true }),
   L('tieu_de', 'THANH TOÁN'), L('ck', 'Chuyển khoản (QR)', '75.000đ'), L('diem_cong', 'Điểm cộng', '+7'),
 ];
-const TO_LA = [L('mon', '1 x Trà nhuận nhan', '25.000đ'), L('tong', 'TỔNG CỘNG', '25.000đ', { dam: true }), L('loai_la_moi', 'Dòng lạ của POS', 'giữ')];
-const GIAY = ['THANH TOÁN', 'TỨ QUÝ ĐƯỜNG', '1 Đường Mẫu', 'SỐ BILL', 'NV Mẫu', 'Khách Mẫu', 'Khách đưa', 'Mã GD', 'FT0000MAU', 'Số dư ví sau đơn', 'Điểm trước', 'Điểm hiện có', 'Cảm ơn quý khách', 'Cần in lại', 'Báo quầy'];
+const TO_LA = [L('mon', '1 x Trà nhuận nhan', '25.000đ', { gach: '30.000đ' }), L('tong', 'TỔNG CỘNG', '25.000đ', { dam: true }), L('loai_la_moi', 'Dòng lạ của POS', 'giữ')];
+const GIAY = ['Làm tròn', 'TỔNG CỘNG', 'Tổng tiền hàng', 'THANH TOÁN', 'TỨ QUÝ ĐƯỜNG', '1 Đường Mẫu', 'SỐ BILL', 'NV Mẫu', 'Khách Mẫu', 'Khách đưa', 'Mã GD', 'FT0000MAU', 'Số dư ví sau đơn', 'Điểm trước', 'Điểm hiện có', 'Cảm ơn quý khách', 'Cần in lại', 'Báo quầy'];
 
 (async () => {
   console.log('Phần 1 — hàm thuần src/hoaDon.js');
@@ -53,24 +53,24 @@ const GIAY = ['THANH TOÁN', 'TỨ QUÝ ĐƯỜNG', '1 Đường Mẫu', 'SỐ B
     const q = h.chiaDonGon({ hoa_don: TO_QUAY });
     const loai = (ds) => ds.map((d) => d.loai).join(',');
     k('A1 khối Món = 2 dòng mon đúng thứ tự, giữ ghi chú', loai(q.mon) === 'mon,mon' && q.mon[0].ghiChu === 'ít đường', loai(q.mon));
-    k('A1 khối Thanh toán = tiền + làm tròn + cách trả + tiền lẻ, đúng thứ tự POS (bỏ dòng "THANH TOÁN" — tổng thứ hai)', loai(q.tien) === 'gia_goc,giam_hang,tong,lam_tron,tm,tien_le_vi', loai(q.tien));
+    k('A1 khối Thanh toán = tiền + cách trả + tiền lẻ, đúng thứ tự POS (bỏ "THANH TOÁN" + "Làm tròn" — chủ quán 24.12 theo thiết kế)', loai(q.tien) === 'gia_goc,giam_hang,tong,tm,tien_le_vi', loai(q.tien));
     k('A1 khối Điểm = chỉ điểm của đơn này (bỏ điểm trước / hiện có)', loai(q.diem) === 'diem_cong', loai(q.diem));
-    const tatCa = [...q.canhBao, ...q.mon, ...q.tien, ...q.diem];
+    const tatCa = [...q.mon, ...q.tien, ...q.diem];
     k('A2 bỏ mọi phần chỉ dành cho tờ giấy (quán, số bill, giờ, khách, tiêu đề, chân, Mã GD, khách đưa, số dư)',
-      !tatCa.some((d) => ['ten_quan', 'dia_chi', 'so_bill', 'nhan', 'gio', 'khach', 'tieu_de', 'chan', 'phai_tra', 'ma_gd', 'dua_tra', 'so_du_vi', 'diem_truoc', 'diem_co'].includes(d.loai)), loai(tatCa));
+      !tatCa.some((d) => ['ten_quan', 'dia_chi', 'so_bill', 'nhan', 'gio', 'khach', 'tieu_de', 'chan', 'phai_tra', 'lam_tron', 'canh_bao', 'ma_gd', 'dua_tra', 'so_du_vi', 'diem_truoc', 'diem_co'].includes(d.loai)), loai(tatCa));
     k('A2 không còn câu "Cần in lại hoá đơn? Báo quầy…" (chủ quán 20.12)', !tatCa.some((d) => /in lại|Báo quầy/.test(d.trai)));
     const hn = h.chiaDonGon({ hoa_don: TO_HOAN });
-    k('A3 dòng cảnh báo giữ (khối riêng); loại lạ vẫn vẽ ở Thanh toán (hợp đồng v6)', loai(hn.canhBao) === 'canh_bao' && h.chiaDonGon({ hoa_don: TO_LA }).tien.some((d) => d.loai === 'loai_la_moi'));
-    k('A3 không chữ / số nào bị đổi (App không tính)', q.tien[2].phai === '47.600đ' && q.tien[4].phai === '48.000đ' && q.mon[1].phai === '15.000đ');
+    k('A3 hộp cảnh báo của POS bỏ (chủ quán 24.12 theo thiết kế); loại lạ vẫn vẽ ở Thanh toán (hợp đồng v6)', !('canhBao' in hn) && ![...hn.mon, ...hn.tien, ...hn.diem].some((d) => d.loai === 'canh_bao') && h.chiaDonGon({ hoa_don: TO_LA }).tien.some((d) => d.loai === 'loai_la_moi'));
+    k('A3 không chữ / số nào bị đổi (App không tính)', q.tien[2].phai === '47.600đ' && q.tien[3].phai === '48.000đ' && q.mon[1].phai === '15.000đ');
     // Danh sách TRẮNG (soát vòng 1): mọi dòng khách CẦN phải còn, đúng khối
-    const PHAI_GIU = { mon: ['mon', 'the'], tien: ['gia_goc', 'uu_dai_dot', 'giam_hang', 'giam_flash', 'giam_ma', 'voucher', 'phi_giao', 'ma_ahamove', 'giam_ship', 'tong', 'lam_tron', 'tu_tk', 'tu_tk_me', 'ck', 'tm', 'tien_le_vi', 'tien_thua'],
-      diem: ['diem_doi', 'diem_cong'], canhBao: ['canh_bao'] };
+    const PHAI_GIU = { mon: ['mon', 'the'], tien: ['gia_goc', 'uu_dai_dot', 'giam_hang', 'giam_flash', 'giam_ma', 'voucher', 'phi_giao', 'ma_ahamove', 'giam_ship', 'tong', 'tu_tk', 'tu_tk_me', 'ck', 'tm', 'tien_le_vi', 'tien_thua'],
+      diem: ['diem_doi', 'diem_cong'] };
     for (const [kh, ls] of Object.entries(PHAI_GIU)) for (const l of ls) {
       const r = h.chiaDonGon({ hoa_don: [L(l, `Dòng ${l}`, '1đ')] });
       k(`A7 giữ dòng ${l} ở khối ${kh}`, r[kh].length === 1 && r[kh][0].trai === `Dòng ${l}`, JSON.stringify(r));
     }
     const rong = h.chiaDonGon({ hoa_don: [] });
-    k('A4 không có tờ → bốn khối rỗng', ['canhBao', 'mon', 'tien', 'diem'].every((x) => Array.isArray(rong[x]) && rong[x].length === 0) && h.chiaDonGon(null).mon.length === 0);
+    k('A4 không có tờ → ba khối rỗng', ['mon', 'tien', 'diem'].every((x) => Array.isArray(rong[x]) && rong[x].length === 0) && h.chiaDonGon(null).mon.length === 0);
     k('A4 tờ chỉ có ghi_no → rỗng (App không bao giờ hiện nợ)', h.chiaDonGon({ hoa_don: [L('ghi_no', 'Ghi nợ', '5.000đ')] }).tien.length === 0);
     const t = h.cachTra({ tra: [{ cach: 'tai_khoan', so_tien: 20000 }, { cach: 'chuyen_khoan', so_tien: 63000 }, { cach: 'ghi_no', so_tien: 5000 }, { cach: 'tien_mat', so_tien: 0 },
       { cach: 'tien_mat', so_tien: '9000' }, { cach: 'tien_mat', so_tien: 1.5 }, null, { cach: 'tai_khoan_me', so_tien: 7000 }] });
@@ -87,13 +87,17 @@ const GIAY = ['THANH TOÁN', 'TỨ QUÝ ĐƯỜNG', '1 Đường Mẫu', 'SỐ B
   k('B2 dòng dưới tên màn: ngày · kênh (+ Giao hàng), mỗi phần gắn khoá', /phu=\{don && phanDuoiTen\(don\)\.length > 0 \? phanDuoiTen\(don\) : ''\}/.test(ct) && /<span \{\.\.\.ndDau\('dh\.so'\)\}>/.test(don) && /<span \{\.\.\.ndDau\('dh\.kenh'\)\}>/.test(don) && /<span \{\.\.\.ndDau\(KHOA_KENH\[kenh\]\)\}>/.test(don));
   k('B2 năm công tắc ẩn / hiện khối đúng khoá', ['"dh.ct.mon" hien="hien.don.ct.mon"', '"dh.ct.thanhToan" hien="hien.don.ct.thanhToan"', '"dh.ct.diem" hien="hien.don.ct.diem"', '"dh.ct.hoan" hien="hien.don.hoanNgoai"', '"dh.ct.giaoToi" hien="hien.don.ct.giao"'].every((x) => gon.includes(x)));
   k('B3 App không tự cộng trừ (không Number / parse / reduce / phép trừ tiền trong Don.jsx, hoaDon.js)', !/parseInt|parseFloat|Number\(|\.reduce\(|da_tra\s*-/.test(don + doc('src/hoaDon.js')));
-  k('B4 CSS mới nạp ở Don.jsx; mọi mã màu thô có trong demo (K9)', /import '\.\.\/giaoDien\/chi_tiet_don\.css'/.test(don) && (css.match(/#[0-9a-fA-F]{3,8}\b/g) || []).every((m) => demo.toLowerCase().includes(m.toLowerCase())));
+  const kiem = doc('kiem_tra_truoc_khi_giao.js');
+  const duyet = (m) => new RegExp(`gia_tri: '${m}', tep: \\[[^\\]]*'src/giaoDien/chi_tiet_don\\.css'`, 'i').test(kiem);
+  const mauLa = (css.match(/#[0-9a-fA-F]{3,8}\b/g) || []).filter((m) => !demo.toLowerCase().includes(m.toLowerCase()) && !duyet(m));
+  k('B4 CSS nạp ở Don.jsx; màu ngoài demo đều có trong DUYET_NGOAI_DEMO cho chi_tiet_don.css (chủ quán 24.12, KH-CT-DON-2)', /import '\.\.\/giaoDien\/chi_tiet_don\.css'/.test(don) && mauLa.length === 0, mauLa.join(' '));
+  k('B4 đầu màn đỏ đậm của thiết kế', /#orderdetail \.topbar\{[^}]*background:#8a1c1c/.test(css));
   let DM = null;
   try { DM = await nap('src/noiDung/nd/index.js'); } catch (e) { k('B5 nạp danh mục', false, e.message); }
   if (DM) {
     const ds = DM.DANH_MUC || [];
     const KHOA = ['dh.ct.kenh.app', 'dh.ct.kenh.quay', 'dh.ct.kenh.giao', 'dh.nhan.daGiao', 'dh.nhan.hoan', 'dh.ct.mon', 'dh.ct.thanhToan', 'dh.ct.diem', 'dh.ct.hoan', 'dh.ct.hoan.tien_mat',
-      'dh.ct.hoan.chuyen_khoan', 'dh.ct.hoan.so', 'dh.ct.giaoToi', 'dh.ct.giam', 'dh.ct.tra.tai_khoan', 'dh.ct.tra.tai_khoan_me', 'dh.ct.tra.chuyen_khoan', 'dh.ct.tra.tien_mat',
+      'dh.ct.hoan.chuyen_khoan', 'dh.ct.hoan.so', 'dh.ct.giaoToi', 'dh.ct.giam', 'dh.ct.tienMon', 'dh.ct.tienLe', 'dh.ct.top', 'dh.ct.diem.so', 'dh.ct.tra.tai_khoan', 'dh.ct.tra.tai_khoan_me', 'dh.ct.tra.chuyen_khoan', 'dh.ct.tra.tien_mat',
       'hien.don.ct.mon', 'hien.don.ct.thanhToan', 'hien.don.ct.diem', 'hien.don.ct.giao', 'dh.diaChi', 'dh.kenh', 'dh.ngayHoan'];
     const thieu = KHOA.filter((x) => !ds.some((m) => m.khoa === x && m.man === 'Đơn hàng'));
     k('B5 mọi chữ / khối mới là mục danh mục nhóm "Đơn hàng" (sửa / ẩn được ở /admin)', thieu.length === 0, thieu.join(', '));
@@ -127,15 +131,17 @@ async function trinhDuyet(pw) {
   const anhDir = process.env.LUU_ANH_DIR || '';
   const trinh = await pw.chromium.launch({ args: ['--no-sandbox'] });
   const MON = [{ ma: 'T1', ten: 'Trà nhuận nhan (L)', co: 'lon', so_luong: 1, don_gia: 35000, thanh_tien: 35000, ghi_chu: 'ít đường' }, { ma: 'T2', ten: 'Hoa quả tươi thập cẩm', co: null, so_luong: 1, don_gia: 15000, thanh_tien: 15000, ghi_chu: null }];
+  const MON_APP = [{ ma: 'G1', ten: 'An Mi Lộ', co: null, so_luong: 2, don_gia: 25000, thanh_tien: 50000, ghi_chu: null }, { ma: 'T3', ten: 'Trà nhuận nhan', co: null, so_luong: 1, don_gia: 25000, thanh_tien: 25000, ghi_chu: 'không đá' }];
+  const MON_HOAN = [{ ma: 'C1', ten: 'Canh hầm dưỡng nhan', co: null, so_luong: 1, don_gia: 50000, thanh_tien: 50000, ghi_chu: null }, { ma: 'T3', ten: 'Trà nhuận nhan', co: null, so_luong: 1, don_gia: 25000, thanh_tien: 25000, ghi_chu: null }];
   const goc = { tien_ve_cho_doi_soat: 0, tien_ve_da_cong_vi: 0, thong_bao_tien_ve: null, hoan_vao_tai_khoan: null, ly_do_huy: null, hoan_ngoai: [], qr: null, cach_tra: null, giu_vi: null, con_lai: null, giao: null, tra_qua_chao_mung: 0 };
   const DON = {
     QUAY: { ...goc, ma: 'HD0001', so_hd: 'HD0001', ngay: '2026-12-19T14:32:00', tong: 47600, da_tra: 47600, trang_thai: 'completed', thanh_toan: 'paid', tien_trinh: 'xong', kenh: 'quay', cach_nhan: 'tai_quan',
       tra: [{ cach: 'tien_mat', so_tien: 47600 }], mon: MON, hoa_don: TO_QUAY },
     APP: { ...goc, ma: 'A2415MAU', so_hd: 'APP0015', ngay: '2026-12-19T19:05:00', tong: 83000, da_tra: 83000, trang_thai: 'completed', thanh_toan: 'paid', tien_trinh: 'xong', kenh: 'app', cach_nhan: 'giao',
-      tra: [{ cach: 'tai_khoan', so_tien: 20000 }, { cach: 'chuyen_khoan', so_tien: 63000 }], mon: MON, hoa_don: TO_APP,
+      tra: [{ cach: 'tai_khoan', so_tien: 20000 }, { cach: 'chuyen_khoan', so_tien: 63000 }], mon: MON_APP, hoa_don: TO_APP,
       giao: { trang_thai: 'da_giao', dia_chi: 'Ngõ 129D Trương Định, Phường Tương Mai', phi: 8000, tai_xe: null, cap_nhat_luc: '2026-12-19T19:41:00' } },
     HOAN: { ...goc, ma: 'HD0007', so_hd: 'HD0007', ngay: '2026-12-18T10:12:00', tong: 75000, da_tra: 75000, trang_thai: 'completed', thanh_toan: 'paid', tien_trinh: 'xong', kenh: 'quay', cach_nhan: 'tai_quan',
-      tra: [{ cach: 'chuyen_khoan', so_tien: 75000 }], mon: MON, hoa_don: TO_HOAN, hoan_ngoai: [{ so_tien: 25000, cach: 'chuyen_khoan', luc: '2026-12-18T11:05:00' }] },
+      tra: [{ cach: 'chuyen_khoan', so_tien: 75000 }], mon: MON_HOAN, hoa_don: TO_HOAN, hoan_ngoai: [{ so_tien: 25000, cach: 'chuyen_khoan', luc: '2026-12-18T11:05:00' }] },
     CU: { ...goc, ma: 'CU0001', so_hd: null, ngay: '2026-11-05T13:00:00', tong: 83000, da_tra: 83000, trang_thai: 'completed', thanh_toan: 'paid', tien_trinh: 'xong', kenh: 'app', cach_nhan: 'giao',
       tra: [{ cach: 'tai_khoan', so_tien: 20000 }, { cach: 'chuyen_khoan', so_tien: 63000 }], mon: MON, hoa_don: [],
       giao: { trang_thai: 'dang_giao', dia_chi: 'Ngõ 1 Đường Mẫu', phi: 18000, tai_xe: null, cap_nhat_luc: '2026-11-05T13:20:00' }, giam: 5000 },
@@ -179,21 +185,24 @@ async function trinhDuyet(pw) {
   const tranNgang = (t) => t.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1 || [...document.querySelectorAll('#orderdetail .ct-khoi')].some((e) => e.scrollWidth > e.clientWidth + 1));
   const chup = async (t, ten, rong) => { if (anhDir) { fs.mkdirSync(anhDir, { recursive: true }); await t.screenshot({ path: path.join(anhDir, `${ten}_${rong}.png`), fullPage: true }); } };
 
+  const nen = (t, sel) => t.locator(sel).first().evaluate((e) => getComputedStyle(e).backgroundColor).catch(() => '');
   for (const rong of [360, 390, 430]) {
     const { t, ctx, loiTrang } = await mo(rong, 'HD0001');
     const tat = await chu(t, '#orderdetail');
     k(`C1 [${rong}] đơn quầy: tên màn "Đơn HD0001" + dòng dưới "19/12/2026 · 14:32 · Tại quầy" (như thiết kế)`, /Đơn HD0001/.test(await chu(t, '#orderdetail .topbar')) && (await chu(t, '#orderdetail .topbar .sub')) === '19/12/2026 · 14:32 · Tại quầy');
-    k(`C7 [${rong}] dòng dưới tên màn: mỗi phần gắn khoá (ngày dh.so · kênh dh.ct.kenh.quay) — Chế độ sửa thấy`, JSON.stringify(await t.locator('#orderdetail .topbar .sub [data-nd], #orderdetail .topbar .sub [data-nd-khoa]').evaluateAll((es) => es.map((e) => e.getAttribute('data-nd') || e.getAttribute('data-nd-khoa')))) === JSON.stringify(['dh.so', 'dh.ct.kenh.quay']),
-      JSON.stringify(await t.locator('#orderdetail .topbar .sub *').evaluateAll((es) => es.map((e) => e.outerHTML))));
-    k(`C1 [${rong}] nhãn "Đã thanh toán"`, (await chu(t, '#orderdetail .ct-nhan')) === 'Đã thanh toán');
-    k(`C1 [${rong}] ba khối đúng thứ tự: Món đã mua · Thanh toán · Điểm đơn này`, JSON.stringify(await tieuDe(t)) === JSON.stringify(['Món đã mua', 'Thanh toán', 'Điểm đơn này']), JSON.stringify(await tieuDe(t)));
-    k(`C1 [${rong}] khối Thanh toán: tổng 47.600đ, làm tròn +400đ, tiền mặt 48.000đ, tiền lẻ vào ví +400đ (chữ POS nguyên văn)`, /TỔNG CỘNG\s+47\.600đ/.test(tat) && /Làm tròn \(tiền mặt\)\s+\+400đ/.test(tat) && /Tiền mặt\s+48\.000đ/.test(tat) && /Tiền lẻ cộng vào ví\s+\+400đ/.test(tat));
-    k(`C1 [${rong}] giảm hạng tô màu giảm; một dòng tổng`, (await t.locator('#orderdetail .summary-row.discount').count()) === 1 && (await t.locator('#orderdetail .summary-row.total').count()) === 1);
-    k(`C1 [${rong}] khối Điểm: "Điểm cộng +4"`, /Điểm cộng\s+\+4/.test(await chu(t, '#orderdetail .ct-khoi >> nth=2')));
+    k(`C1 [${rong}] đầu màn dải đỏ đậm của thiết kế (rgb 138,28,28), chữ trắng`, (await nen(t, '#orderdetail .topbar')) === 'rgb(138, 28, 28)' && (await t.locator('#orderdetail .topbar h1').evaluate((e) => getComputedStyle(e).color)) === 'rgb(255, 255, 255)');
+    k(`C7 [${rong}] dòng dưới tên màn: mỗi phần gắn khoá (ngày dh.so · kênh dh.ct.kenh.quay) — Chế độ sửa thấy`, JSON.stringify(await t.locator('#orderdetail .topbar .sub [data-nd]').evaluateAll((es) => es.map((e) => e.getAttribute('data-nd')))) === JSON.stringify(['dh.so', 'dh.ct.kenh.quay']));
+    k(`C1 [${rong}] nhãn "Đã thanh toán" (nền xanh nhạt của thiết kế)`, (await chu(t, '#orderdetail .ct-nhan')) === 'Đã thanh toán' && (await nen(t, '#orderdetail .ct-nhan .order-status')) === 'rgb(227, 241, 230)');
+    k(`C1 [${rong}] tiêu đề khối: Món đã mua · Thanh toán (dòng điểm không tiêu đề, như thiết kế)`, JSON.stringify(await tieuDe(t)) === JSON.stringify(['Món đã mua', 'Thanh toán']), JSON.stringify(await tieuDe(t)));
+    k(`C1 [${rong}] món "Tên × SL" từ mon[] + ghi chú dưới: "Trà nhuận nhan (L) × 1" · "ít đường" · 35.000đ; "Hoa quả tươi thập cẩm × 1" 15.000đ`, /Trà nhuận nhan \(L\) × 1\s+ít đường\s+35\.000đ/.test(tat) && /Hoa quả tươi thập cẩm × 1\s+15\.000đ/.test(tat), tat.slice(0, 300));
+    k(`C1 [${rong}] Thanh toán chữ theo thiết kế: Tiền món 50.000đ · giảm hạng (chữ POS, màu xanh) · Tổng 47.600đ · ô Tiền mặt 48.000đ · Tiền lẻ cộng vào tài khoản +400đ`,
+      /Tiền món\s+50\.000đ/.test(tat) && /Ưu đãi hạng Vàng\s+-2\.400đ/.test(tat) && /Tổng\s+47\.600đ/.test(tat) && /Tiền lẻ cộng vào tài khoản\s+\+400đ/.test(tat)
+      && (await chu(t, '#orderdetail .ct-o')).replace(/\s+/g, ' ') === 'Tiền mặt 48.000đ' && (await t.locator('#orderdetail .ct-giam').count()) === 1 && (await t.locator('#orderdetail .ct-tong').count()) === 1);
+    k(`C1 [${rong}] ô cách trả nền be của thiết kế`, (await nen(t, '#orderdetail .ct-o')) === 'rgb(246, 239, 228)');
+    k(`C1 [${rong}] điểm: "Điểm đơn này +4 điểm"`, /Điểm đơn này\s+\+4 điểm/.test(tat));
     const lo = GIAY.filter((x) => tat.includes(x));
-    k(`C2 [${rong}] không hiện phần chỉ dành cho tờ giấy (quán, số bill, nhân viên, khách đưa, Mã GD, số dư, điểm trước / còn, chân, "Cần in lại… Báo quầy")`, lo.length === 0, lo.join(' | '));
-    k(`C1 [${rong}] không tràn ngang`, !(await tranNgang(t)));
-    k(`C1 [${rong}] không lỗi JS`, loiTrang.length === 0, loiTrang[0]);
+    k(`C2 [${rong}] không hiện: Làm tròn, TỔNG CỘNG / Tổng tiền hàng (nhãn POS thay bằng chữ thiết kế), phần tờ giấy, "Cần in lại… Báo quầy"`, lo.length === 0, lo.join(' | '));
+    k(`C1 [${rong}] không tràn ngang · không lỗi JS`, !(await tranNgang(t)) && loiTrang.length === 0, loiTrang[0]);
     await chup(t, '1_don_quay', rong);
     await ctx.close();
   }
@@ -201,13 +210,15 @@ async function trinhDuyet(pw) {
     const { t, ctx, loiTrang } = await mo(rong, 'A2415MAU');
     const tat = await chu(t, '#orderdetail');
     k(`C3 [${rong}] đơn App giao: "Đơn APP0015" + "19/12/2026 · 19:05 · Đặt trên App · Giao hàng"`, /Đơn APP0015/.test(await chu(t, '#orderdetail .topbar')) && (await chu(t, '#orderdetail .topbar .sub')) === '19/12/2026 · 19:05 · Đặt trên App · Giao hàng');
-    k(`C3 [${rong}] nhãn "Đã giao · 19:41" (giờ POS ghi bước giao xong)`, (await chu(t, '#orderdetail .ct-nhan')) === 'Đã giao · 19:41', await chu(t, '#orderdetail .ct-nhan'));
-    k(`C3 [${rong}] bốn khối: Món đã mua · Thanh toán · Điểm đơn này · Giao tới`, JSON.stringify(await tieuDe(t)) === JSON.stringify(['Món đã mua', 'Thanh toán', 'Điểm đơn này', 'Giao tới']), JSON.stringify(await tieuDe(t)));
-    k(`C3 [${rong}] món Giờ vàng: giá gốc 100.000đ gạch ngang + 50.000đ; ghi chú "không đá" dưới món`, (await t.locator('#orderdetail .hd-gach', { hasText: '100.000đ' }).evaluate((e) => getComputedStyle(e).textDecorationLine).catch(() => '')) === 'line-through'
-      && (await t.locator('#orderdetail .hd-ghi', { hasText: 'không đá' }).count()) === 1);
-    k(`C3 [${rong}] phí giao 18.000đ + voucher −10.000đ + trả tài khoản 20.000đ + chuyển khoản 63.000đ; KHÔNG thêm phí 8.000đ của khối giao`, /Phí giao\s+18\.000đ/.test(tat) && /Voucher giảm phí giao\s+-10\.000đ/.test(tat) && /Trả từ tài khoản\s+20\.000đ/.test(tat) && /Chuyển khoản\s+63\.000đ/.test(tat)
-      && (tat.match(/Phí giao/g) || []).length === 1 && !/(^|\s)8\.000đ/.test(tat));
-    k(`C3 [${rong}] điểm 0 kèm lý do của POS`, /Điểm cộng \(đơn có giảm Giờ vàng\)\s+0/.test(tat));
+    k(`C3 [${rong}] nhãn "Đã giao · 19:41"`, (await chu(t, '#orderdetail .ct-nhan')) === 'Đã giao · 19:41', await chu(t, '#orderdetail .ct-nhan'));
+    k(`C3 [${rong}] khối: Món đã mua · Thanh toán · (điểm) · Giao tới`, JSON.stringify(await tieuDe(t)) === JSON.stringify(['Món đã mua', 'Thanh toán', 'Giao tới']), JSON.stringify(await tieuDe(t)));
+    k(`C3 [${rong}] "An Mi Lộ × 2" 50.000đ + giá gạch 100.000đ dưới giá (gạch ngang, lấy từ tờ POS — số dòng khớp); "Trà nhuận nhan × 1" + "không đá"`,
+      /An Mi Lộ × 2\s+50\.000đ\s+100\.000đ/.test(tat) && (await t.locator('#orderdetail .ct-gach', { hasText: '100.000đ' }).evaluate((e) => getComputedStyle(e).textDecorationLine).catch(() => '')) === 'line-through'
+      && /Trà nhuận nhan × 1\s+không đá\s+25\.000đ/.test(tat), tat.slice(0, 300));
+    k(`C3 [${rong}] Tiền món 75.000đ · Phí giao 18.000đ · Voucher giảm phí giao -10.000đ · Tổng 83.000đ · ô Trừ tài khoản 20.000đ · ô Chuyển khoản (QR) 63.000đ; KHÔNG phí 8.000đ`,
+      /Tiền món\s+75\.000đ/.test(tat) && /Phí giao\s+18\.000đ/.test(tat) && /Voucher giảm phí giao\s+-10\.000đ/.test(tat) && /Tổng\s+83\.000đ/.test(tat)
+      && JSON.stringify((await t.locator('#orderdetail .ct-o').allInnerTexts()).map((x) => x.replace(/\s+/g, ' '))) === JSON.stringify(['Trừ tài khoản 20.000đ', 'Chuyển khoản (QR) 63.000đ']) && !/(^|\s)8\.000đ/.test(tat));
+    k(`C3 [${rong}] điểm 0: "Điểm đơn này 0 điểm" + lý do (chữ POS) dưới`, /Điểm đơn này\s+0 điểm\s+Điểm cộng \(đơn có giảm Giờ vàng\)/.test(tat));
     k(`C3 [${rong}] Giao tới: địa chỉ của POS`, /Giao tới\s+Ngõ 129D Trương Định, Phường Tương Mai/.test(tat));
     k(`C3 [${rong}] không tràn ngang · không lỗi JS`, !(await tranNgang(t)) && loiTrang.length === 0, loiTrang[0]);
     await chup(t, '2_don_app_giao', rong);
@@ -216,9 +227,10 @@ async function trinhDuyet(pw) {
   for (const rong of [360, 390, 430]) {
     const { t, ctx, loiTrang } = await mo(rong, 'HD0007');
     const tat = await chu(t, '#orderdetail');
-    k(`C4 [${rong}] đơn hoàn: nhãn "Đã hoàn tiền" + cảnh báo của POS`, (await chu(t, '#orderdetail .ct-nhan')) === 'Đã hoàn tiền' && /ĐƠN ĐÃ HOÀN MỘT PHẦN/.test(tat));
-    k(`C4 [${rong}] khối "Quán đã hoàn" TRƯỚC Điểm (thiết kế màn 3): Hoàn chuyển khoản · 18/12/2026 · 11:05 · −25.000đ`, JSON.stringify(await tieuDe(t)) === JSON.stringify(['Món đã mua', 'Thanh toán', 'Quán đã hoàn', 'Điểm đơn này'])
-      && /Hoàn chuyển khoản\s+18\/12\/2026 · 11:05\s+−25\.000đ/.test(await chu(t, '#orderdetail .ct-hoan')), await chu(t, '#orderdetail .ct-hoan').catch(() => ''));
+    k(`C4 [${rong}] đơn hoàn: nhãn "Đã hoàn tiền" (nền cam nhạt của thiết kế); KHÔNG hộp đỏ cảnh báo (chủ quán 24.12)`, (await chu(t, '#orderdetail .ct-nhan')) === 'Đã hoàn tiền' && (await nen(t, '#orderdetail .ct-nhan .order-status')) === 'rgb(253, 240, 220)' && !/ĐƠN ĐÃ HOÀN MỘT PHẦN/.test(tat));
+    k(`C4 [${rong}] khối "Quán đã hoàn" TRƯỚC điểm (thiết kế màn 3): Hoàn chuyển khoản · 18/12/2026 · 11:05 · −25.000đ`, JSON.stringify(await tieuDe(t)) === JSON.stringify(['Món đã mua', 'Thanh toán', 'Quán đã hoàn'])
+      && /Hoàn chuyển khoản\s+18\/12\/2026 · 11:05\s+−25\.000đ/.test(await chu(t, '#orderdetail .ct-hoan')) && tat.indexOf('Quán đã hoàn') < tat.indexOf('Điểm đơn này'), await chu(t, '#orderdetail .ct-hoan').catch(() => ''));
+    k(`C4 [${rong}] Thanh toán: "Tổng 75.000đ" ngay dưới tiêu đề + ô "Chuyển khoản (QR) 75.000đ"; điểm "+7 điểm"`, /Thanh toán\s+Tổng\s+75\.000đ/.test(tat) && (await chu(t, '#orderdetail .ct-o')).replace(/\s+/g, ' ') === 'Chuyển khoản (QR) 75.000đ' && /Điểm đơn này\s+\+7 điểm/.test(tat));
     k(`C4 [${rong}] không "Bạn đã trả thực" / không "Thu lại khi hoàn" (POS chưa trả số — App không tự trừ)`, !/trả thực|Thu lại/.test(tat));
     k(`C4 [${rong}] không tràn ngang · không lỗi JS`, !(await tranNgang(t)) && loiTrang.length === 0, loiTrang[0]);
     await chup(t, '3_don_hoan', rong);
@@ -227,15 +239,16 @@ async function trinhDuyet(pw) {
   {
     const { t, ctx, loiTrang } = await mo(390, 'CU0001');
     const tat = await chu(t, '#orderdetail');
-    k('C5 đơn không có tờ POS: món từ mon[] ("1 × Trà nhuận nhan (L)" + ghi chú), phí giao 18.000đ, "Đã giảm −5.000đ" (giam của POS), Tổng 83.000đ', /1 × Trà nhuận nhan \(L\)/.test(tat) && /ít đường/.test(tat) && /Phí giao\s+18\.000đ/.test(tat) && /Đã giảm\s+−5\.000đ/.test(tat) && /Tổng\s+83\.000đ/.test(tat));
-    k('C5 cách trả từ tra[]: "Trừ tài khoản 20.000đ" + "Chuyển khoản 63.000đ"; tên màn "Đơn #CU0001"', /Trừ tài khoản\s+20\.000đ/.test(tat) && /Chuyển khoản\s+63\.000đ/.test(tat) && /Đơn #CU0001/.test(await chu(t, '#orderdetail .topbar')));
-    k('C5 đơn đang giao: không nhãn "Đã giao"; không khối Điểm (POS không gửi dòng điểm)', !/Đã giao/.test(tat) && !(await tieuDe(t)).includes('Điểm đơn này'));
+    k('C5 đơn không có tờ POS: món từ mon[] ("Trà nhuận nhan (L) × 1" + ghi chú), phí giao 18.000đ, "Đã giảm −5.000đ" (giam của POS), Tổng 83.000đ', /Trà nhuận nhan \(L\) × 1/.test(tat) && /ít đường/.test(tat) && /Phí giao\s+18\.000đ/.test(tat) && /Đã giảm\s+−5\.000đ/.test(tat) && /Tổng\s+83\.000đ/.test(tat));
+    k('C5 cách trả từ tra[] (ô be): "Trừ tài khoản 20.000đ" + "Chuyển khoản (QR) 63.000đ"; tên màn "Đơn #CU0001"', JSON.stringify((await t.locator('#orderdetail .ct-o').allInnerTexts()).map((x) => x.replace(/\s+/g, ' '))) === JSON.stringify(['Trừ tài khoản 20.000đ', 'Chuyển khoản (QR) 63.000đ']) && /Đơn #CU0001/.test(await chu(t, '#orderdetail .topbar')));
+    k('C5 đơn đang giao: không nhãn "Đã giao"; không khối Điểm (POS không gửi dòng điểm)', !/Đã giao/.test(tat) && !/Điểm đơn này/.test(tat));
     k('C5 không lỗi JS', loiTrang.length === 0, loiTrang[0]);
     await ctx.close();
   }
   {
     const { t, ctx, loiTrang } = await mo(390, 'LA0001');
     k('C11 dòng loại lạ của POS vẫn hiện ở Thanh toán (hợp đồng v6)', /Dòng lạ của POS\s+giữ/.test(await chu(t, '#orderdetail')) && loiTrang.length === 0);
+    k('C11 tờ 1 dòng món ≠ mon[] 2 dòng → KHÔNG giá gạch (không ghép đoán)', (await t.locator('#orderdetail .ct-gach').count()) === 0);
     await ctx.close();
   }
   {

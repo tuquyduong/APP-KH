@@ -391,7 +391,7 @@ async function trinhDuyet(pw) {
   const DON_TOP = { ma: 'TQD99', so_hd: 'APP0099', ngay: '2026-10-30T20:00:00', tong: 46500, tien_trinh: 'xong', da_tra: 46500, trang_thai: null, thanh_toan: 'paid', qr: null, mon: [{ ma: 'TPN', ten: 'Trà Phổ Nhĩ', so_luong: 1, don_gia: 40500, thanh_tien: 40500, ghi_chu: 'Ít đá', topping: [{ ma: 'TD', ten: 'Táo đỏ', so_phan: 2, don_gia: 5000, thanh_tien: 10000 }, { ma: 'CU', ten: 'Topping cũ', so_phan: 1, don_gia: 5000, thanh_tien: 5000 }] }], so_mon: 1 };
   them('xem-don-dat-lai', { gio: [], S0: S0({ donTop: DON_TOP, donCu: [{ ma: 'TQD99', tong: 46500, tt: 'xong', trangThai: 'completed', thanhToan: 'paid', daTra: true }] }) }, async ({ t }) => {
     await mo(t, '/taikhoan/donhang/TQD99');
-    k('C5 Chi tiết đơn (không hoa_don): dòng topping dưới ly + tiền POS', await doiChu(t, '#orderdetail', /\+ Táo đỏ ×2\s*10\.000đ/), (await chu(t, '#orderdetail')).slice(0, 300));
+    k('C5 Chi tiết đơn (không hoa_don): dòng topping dưới ly "+ Táo đỏ ×2 · 10.000đ" (KH-CT-DON-2) + tiền POS', await doiChu(t, '#orderdetail', /\+ Táo đỏ ×2 · 10\.000đ/), (await chu(t, '#orderdetail')).slice(0, 300));
     await mo(t, '/don/TQD99');
     k('C5 Theo dõi đơn: dòng topping dưới ly + tiền POS', await doiChu(t, '#tracking', /\+ Táo đỏ ×2\s*10\.000đ/), (await chu(t, '#tracking')).slice(0, 300));
     await mo(t, '/taikhoan/donhang');

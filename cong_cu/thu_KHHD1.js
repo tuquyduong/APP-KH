@@ -114,7 +114,7 @@ async function trinhDuyet(pw) {
     t.on('pageerror', (e) => loiTrang.push(e.message));
     t.setDefaultTimeout(6000);
     await t.goto(`${URL0}/taikhoan/donhang/${ma}`);
-    await t.waitForSelector('#orderdetail .order-card');
+    await t.waitForSelector('#orderdetail .ct-khoi');
     return { t, ctx, loiTrang };
   }
   const chup = async (t, ten, rong) => { if (anhDir) await t.screenshot({ path: path.join(anhDir, `${ten}_${rong}.png`), fullPage: true }); };
@@ -123,17 +123,17 @@ async function trinhDuyet(pw) {
     const { t, ctx, loiTrang } = await mo(rong, 'A47Z8N9CF');
     const chu = await t.locator('#orderdetail').innerText(); // KH-CT-DON: màn gọn nhiều khối (.ct-khoi) — đọc cả màn
     k(`B1 [${rong}] đơn ví: dòng giảm hạng "Ưu đãi hạng Kim Cương" + "-300đ"`, /Ưu đãi hạng Kim Cương/.test(chu) && /-300đ/.test(chu));
-    k(`B1 [${rong}] đơn ví: dòng trả ví ("Trả từ tài khoản") + đủ 2.700đ`, /Trả từ tài khoản/.test(chu) && (chu.match(/2\.700đ/g) || []).length >= 2);
-    k(`B1 [${rong}] giá gạch 3.300đ có gạch ngang`, await t.locator('.hd-gach', { hasText: '3.300đ' }).evaluate((e) => getComputedStyle(e).textDecorationLine).catch(() => '') === 'line-through');
-    k(`B1 [${rong}] ghi chú món "ít ngọt" nằm dưới tên món`, await t.locator('.hd-ghi', { hasText: 'ít ngọt' }).count() === 1);
+    k(`B1 [${rong}] đơn ví: ô trả ví ("Trừ tài khoản" — chữ thiết kế, KH-CT-DON-2) + đủ 2.700đ`, /Trừ tài khoản/.test(chu) && (chu.match(/2\.700đ/g) || []).length >= 2);
+    k(`B1 [${rong}] giá gạch 3.300đ có gạch ngang`, await t.locator('#orderdetail .ct-gach', { hasText: '3.300đ' }).evaluate((e) => getComputedStyle(e).textDecorationLine).catch(() => '') === 'line-through');
+    k(`B1 [${rong}] ghi chú món "ít ngọt" nằm dưới tên món`, await t.locator('#orderdetail .ct-phu', { hasText: 'ít ngọt' }).count() === 1);
     k(`B1 [${rong}] màn gọn (chủ quán 20.12): KHÔNG dòng số bill ("Số bill:" / "SỐ BILL") — số đơn ở tên màn`, !/Số bill|SỐ BILL/.test(chu));
     k(`A3 [${rong}] dòng giờ của tờ giấy không hiện (giờ ở dòng dưới tên màn); không "undefined" / "null"`, !/05\/11\/2026 10:15/.test(chu) && /05\/11\/2026 · 10:15/.test(chu) && !/undefined|null/.test(chu));
-    k(`B1 [${rong}] khối Điểm đơn này (Điểm đổi, Điểm cộng) + dòng loai lạ vẫn vẽ; KHÔNG tên quán, tiêu đề in hoa, lời cảm ơn, Điểm trước / hiện có, Khách đưa (tờ giấy)`, /Điểm đơn này/.test(chu) && /Điểm đổi/.test(chu) && /Điểm cộng/.test(chu) && /Dòng lạ/.test(chu)
+    k(`B1 [${rong}] khối Điểm đơn này (Điểm đổi, Điểm cộng) + dòng loai lạ vẫn vẽ; KHÔNG tên quán, tiêu đề in hoa, lời cảm ơn, Điểm trước / hiện có, Khách đưa (tờ giấy)`, /Điểm đơn này\s+3 điểm/.test(chu) && /Điểm đổi/.test(chu) && /Dòng lạ/.test(chu)
       && !/TỨ QUÝ ĐƯỜNG|THANH TOÁN|ĐIỂM THƯỞNG|Cảm ơn quý khách|Điểm hiện có|Điểm trước|Khách đưa/.test(chu));
-    const thuTu = ['TEST 1000', 'Ưu đãi hạng', 'TỔNG CỘNG', 'Trả từ tài khoản', 'Dòng lạ', 'Điểm cộng'].map((x) => chu.indexOf(x));
+    const thuTu = ['TEST 1000', 'Ưu đãi hạng', 'Tổng', 'Trừ tài khoản', 'Dòng lạ', 'Điểm đơn này'].map((x) => chu.indexOf(x));
     k(`B1 [${rong}] đúng thứ tự POS trong từng khối (Món → Thanh toán → Điểm)`, thuTu.every((v, i) => v >= 0 && (i === 0 || v > thuTu[i - 1])), thuTu.join(','));
-    k(`B1 [${rong}] chỉ một dòng tổng (TỔNG CỘNG của POS), không vẽ thêm "Tổng"`, (await t.locator('#orderdetail .summary-row.total').count()) === 1);
-    k(`B1 [${rong}] giảm hạng / Giờ vàng / mã dùng lớp .discount`, (await t.locator('#orderdetail .summary-row.discount').count()) === 3);
+    k(`B1 [${rong}] chỉ một dòng tổng ("Tổng" — chữ thiết kế thay "TỔNG CỘNG")`, (await t.locator('#orderdetail .ct-tong').count()) === 1 && !/TỔNG CỘNG/.test(chu));
+    k(`B1 [${rong}] giảm hạng / Giờ vàng / mã tô kiểu giảm (.ct-giam)`, (await t.locator('#orderdetail .ct-giam').count()) === 3);
     k(`B3 [${rong}] nhãn "Đã thanh toán" còn, tiêu đề "Đơn #A47Z8N9CF" còn`, /Đã thanh toán/.test(chu) && /Đơn #A47Z8N9CF/.test(await t.locator('#orderdetail .topbar').innerText()));
     k(`B5 [${rong}] không tràn ngang`, await t.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
     await chup(t, '1_don_vi', rong);
@@ -144,7 +144,7 @@ async function trinhDuyet(pw) {
     const { t, ctx, loiTrang } = await mo(360, 'HUY0001');
     const dau = await t.evaluate(() => { const c = [...document.querySelectorAll('#orderdetail .nt-state')].find((e) => /ĐƠN ĐÃ HUỶ/.test(e.textContent)); const k1 = document.querySelector('#orderdetail .ct-khoi');
       return c && k1 ? !!(c.compareDocumentPosition(k1) & Node.DOCUMENT_POSITION_FOLLOWING) : false; });
-    k('B1 đơn huỷ: cảnh báo ĐƠN ĐÃ HUỶ (khuôn nt-state) đứng TRÊN các khối của màn gọn', dau);
+    k('B1 đơn huỷ: KHÔNG hộp cảnh báo "ĐƠN ĐÃ HUỶ" của POS (chủ quán 24.12 theo thiết kế) — nhãn "Đã huỷ" nói thay', !dau && !(await t.locator('#orderdetail').innerText()).includes('ĐƠN ĐÃ HUỶ'));
     k('B3 đơn huỷ: nhãn "Đã huỷ" giữ', /Đã huỷ/.test(await t.locator('#orderdetail .order-status').innerText()));
     await chup(t, '2_don_huy', 360);
     k('đơn huỷ: không lỗi JS', loiTrang.length === 0, loiTrang[0]);
@@ -168,7 +168,7 @@ async function trinhDuyet(pw) {
   for (const rong of [360, 390, 430]) {
     const { t, ctx, loiTrang } = await mo(rong, 'CHO0001');
     const chu = await t.locator('#orderdetail').innerText();
-    k(`B2 [${rong}] hoa_don: [] → vẽ mon[] + Tổng như cũ`, /3 × TEST 1000/.test(chu) && /ít ngọt/.test(chu) && /Tổng/.test(chu) && (await t.locator('#orderdetail .hd-dong, #orderdetail .hd-dau').count()) === 0);
+    k(`B2 [${rong}] hoa_don: [] → vẽ mon[] ("TEST 1000 × 3") + Tổng`, /TEST 1000 × 3/.test(chu) && /ít ngọt/.test(chu) && /Tổng/.test(chu) && (await t.locator('#orderdetail .hd-dong, #orderdetail .hd-dau').count()) === 0);
     k(`B3 [${rong}] đơn chờ: nhãn "Chờ thanh toán"`, /Chờ thanh toán/.test(chu));
     await chup(t, '3_don_cho', rong);
     k(`[${rong}] đơn chờ: không lỗi JS`, loiTrang.length === 0, loiTrang[0]);

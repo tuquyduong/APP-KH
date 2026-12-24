@@ -253,9 +253,9 @@ async function trinhDuyet(pw) {
     k('A2 K5 đơn cũ (không giam / phi_giao): như hôm nay — "Phí giao 3.000đ", KHÔNG dòng Mã Ahamove', /Phí giao.*3\.000đ/.test(tx) && !/Mã Ahamove/.test(tx), tx.slice(-200));
   });
   them('chi-tiet-co-ma', { gio: [], S0: { vi: [], donGiao: DON(CO_HD) } }, async ({ t }) => {
-    await mo(t, '/taikhoan/donhang/TQD77'); await doi(t, async () => /Giao tận nơi/.test(await chu(t, '#orderdetail')));
-    const ds = await dongHd(t, '#orderdetail'), a = ds.findIndex((s) => /^Phí giao.*18\.000đ/.test(s)), b = ds.findIndex((s) => /^Mã Ahamove.*-5\.000đ/.test(s)), c = ds.findIndex((s) => /^Giảm phí giao/.test(s));
-    k('A2 Chi tiết đơn giao có tờ hoá đơn POS: Phí giao → Mã Ahamove (NGUYÊN chữ / số POS) → Giảm phí giao; Mã Ahamove tô kiểu GIẢM', a >= 0 && b === a + 1 && c === b + 1 && (await t.locator('#orderdetail .hd-dong.discount', { hasText: 'Mã Ahamove' }).count()) === 1, J(ds));
+    await mo(t, '/taikhoan/donhang/TQD77'); await doi(t, async () => /Phí giao/.test(await chu(t, '#orderdetail')));
+    const ds = (await t.locator('#orderdetail .ct-dong').allInnerTexts()).map((s) => s.replace(/\s+/g, ' ').trim()), a = ds.findIndex((s) => /^Phí giao.*18\.000đ/.test(s)), b = ds.findIndex((s) => /^Mã Ahamove.*-5\.000đ/.test(s)), c = ds.findIndex((s) => /^Giảm phí giao/.test(s));
+    k('A2 Chi tiết đơn giao có tờ hoá đơn POS: Phí giao → Mã Ahamove (NGUYÊN chữ / số POS) → Giảm phí giao; Mã Ahamove tô kiểu GIẢM', a >= 0 && b === a + 1 && c === b + 1 && (await t.locator('#orderdetail .ct-giam', { hasText: 'Mã Ahamove' }).count()) === 1, J(ds));
     await chup(t, 'chi-tiet-co-ma_390');
   });
   them('chi-tiet-giam-mang', { gio: [], S0: { vi: [], donGiao: DON(GIAM_MANG) } }, async ({ t }) => {

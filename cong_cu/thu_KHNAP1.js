@@ -469,7 +469,7 @@ async function trinhDuyet(pw) {
     k('B5 đối chứng: đơn thẻ vẫn màn Chào mừng', await doiChu(t, '#tracking .cm-dau', /Chào mừng hội viên/));
     await mo(t, '/taikhoan/donhang/N1');
     await doiChu(t, '#orderdetail', /Nạp 100\.000đ/);
-    const ct = await chu(t, '#orderdetail .order-card');
+    const ct = await chu(t, '#orderdetail');
     k('B5 Chi tiết đơn: dòng nạp = tên POS bỏ biểu tượng đầu, không "1 ×"', ct.includes('Nạp 100.000đ → vào tài khoản 105.000đ') && !ct.includes('💳') && !/1 × /.test(ct), ct);
     await mo(t, '/taikhoan/donhang');
     await doiChu(t, '#orderhistory', /APP0101/);

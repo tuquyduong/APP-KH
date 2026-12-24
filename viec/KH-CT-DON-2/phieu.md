@@ -34,14 +34,24 @@ cong_cu/thu_KHSOHD1.js
 cong_cu/thu_KHMUA2.js
 cong_cu/thu_KHMUA4.js
 cong_cu/thu_KHTOPPING1.js
+cong_cu/thu_KHGIAO2.js
+cong_cu/thu_KHDOTCO.js
 cong_cu/thu_KHNAP1.js
 cong_cu/thu_KHQUA1.js
 cong_cu/thu_KHVI2b.js
 cong_cu/thu_KHHUY1.js
 ## Bài cũ đổi theo luật mới
 <!-- KHÔNG miễn: bản sửa ĐỎ trên gốc, xanh trên nhánh. -->
+- cong_cu/thu_KHCTDON.js — A1/A2/A3/A4/A7 (bỏ dòng làm tròn + hộp cảnh báo), B4 (màu ngoài demo phải có trong DUYET_NGOAI_DEMO + đầu màn đỏ đậm), phần trình duyệt theo thiết kế (luật chủ quán 24.12 13:20). Gốc 36/7 đỏ.
 ## Bài thử cũ sửa
+- cong_cu/thu_KHHD1.js — phần trình duyệt: lớp mới của màn (.ct-khoi / .ct-tong / .ct-giam / .ct-gach / .ct-phu), chữ thiết kế ("Tổng", "Trừ tài khoản", "Điểm đơn này", "Tên × SL"), đơn huỷ không hộp cảnh báo. Phần tĩnh giữ nguyên.
+- cong_cu/thu_KHGIAO2.js — ca A2 Chi tiết đơn (trình duyệt): đọc dòng tiền .ct-dong, dòng giảm .ct-giam; điều kiện thứ tự Phí giao → Mã Ahamove → Giảm phí giao giữ nguyên.
+- cong_cu/thu_KHNAP1.js — ca B5 (trình duyệt): đọc cả màn (màn không còn .order-card); điều kiện dòng nạp giữ nguyên.
+- cong_cu/thu_KHTOPPING1.js — ca C5 (trình duyệt): dòng topping dạng "+ Táo đỏ ×2 · 10.000đ" (thiết kế: dòng phụ dưới món); tiền POS giữ nguyên.
+- cong_cu/thu_KHDOTCO.js — ca A4 (trình duyệt): dòng giảm đợt đọc ở .ct-giam; điều kiện giữ nguyên.
 ## Nghiệm thu
 - `node cong_cu/thu_KHCTDON.js` xanh (tĩnh + Chromium 360 / 390 / 430); cặp ảnh thiết kế ↔ App + ảnh tô lệch trong so_anh/.
 - Nhãn mới có khoá + `data-nd`, sửa được ở /admin; tới được: Đi tới màn Chi tiết đơn → Chữ của màn này / Tìm chữ.
 - Thử tay (điện thoại): Tài khoản › Lịch sử đơn → chạm đơn đã xong: đầu màn đỏ đậm, các khối như thiết kế; Theo dõi đơn không đổi.
+## Câu hỏi
+- (không chặn) Dòng topping thiết kế không ghi tiền; App ghi "+ tên ×n · tiền" vì tiền topping POS tính riêng — để khách thấy đủ tiền. Muốn bỏ tiền ở dòng topping thì chủ quán nói.

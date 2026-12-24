@@ -9,11 +9,11 @@ import DonHuy from '../components/DonHuy.jsx';
 import Man, { DauManCon } from '../components/Man.jsx';
 import TrangTai, { KhungLoi } from '../components/TrangTai.jsx';
 import { Ico } from '../components/BieuTuong.jsx';
-import { Dong, DongTopping } from '../components/HoaDonKhach.jsx';
+import { Dong } from '../components/HoaDonKhach.jsx';
 import { docSoQua, toppingDong } from '../datDon.js';
 import { docGiao } from '../giaoHang.js';
 import { nhanChip } from '../diaChiGiao.js';
-import { cachTra, cauTienVe, chiaDonGon, hoanNgoai, kenhDon, lyDoHuy, soDon, soHoan } from '../hoaDon.js';
+import { cachTra, cauTienVe, chiaDonGon, hoanNgoai, kenhDon, laDongGiam, lyDoHuy, soDon, soHoan } from '../hoaDon.js';
 import '../giaoDien/chi_tiet_don.css';
 import { tachBieuTuong } from '../quangCao.js';
 
@@ -47,7 +47,7 @@ function DongHoanNgoai({ don }) {
 }
 
 // ===== Chi tiết đơn GỌN (KH-CT-DON — thư POS 20.12, chủ quán duyệt thiết kế 3 màn) =====
-// Không chép nguyên tờ giấy. Thứ tự khối theo thiết kế duyệt: Món · Thanh toán · Quán đã hoàn (màn 3) · Điểm · Giao tới (màn 2). Món / Thanh toán / Điểm lấy từ tờ POS (`chiaDonGon`).
+// Không chép nguyên tờ giấy; khung, màu, chữ theo thiết kế duyệt (chủ quán 24.12 13:20, KH-CT-DON-2). Thứ tự khối theo thiết kế: Món · Thanh toán · Quán đã hoàn (màn 3) · Điểm · Giao tới (màn 2). Món / Thanh toán / Điểm lấy từ tờ POS (`chiaDonGon`).
 // Mọi số là chữ / số POS trả — App không cộng trừ, không đọc chữ để đoán số. Từ Lịch sử đơn, đơn chưa trả / đang làm mở Theo dõi đơn (App.jsx, moTheoDoi);
 // Ví mở thẳng màn này theo mã đơn (mọi trạng thái) — như trước việc này.
 const KHOA_KENH = { app: 'dh.ct.kenh.app', quay: 'dh.ct.kenh.quay' };
@@ -81,38 +81,83 @@ function NhanChiTiet({ don }) {
   return <NhanDon don={don} />;
 }
 
-function Khoi({ k, hien, children, vien }) {
+function Khoi({ k, hien, children, vien, tieuDe = true }) {
   if (hien && !ndHien(hien)) return null;
   return (
-    <section className={`order-card ct-khoi${vien ? ' ct-hoan' : ''}`}>
-      <Chu k={k} as="h2" className="ct-tieu-de" />
+    <section className={`ct-khoi${vien ? ' ct-hoan' : ''}`}>
+      {tieuDe && <Chu k={k} as="h2" className="ct-tieu-de" />}
       {children}
     </section>
   );
 }
 
-// Món khi không có tờ POS (đơn cũ / máy chủ không dựng được tờ): vẽ từ mon[] như trước.
+// ---- Món đã mua (thiết kế: "Tên × SL", dòng phụ nhỏ, giá bên phải, giá gạch dưới giá) ----
+// Tên / số lượng / ghi chú / topping / thành tiền từ `mon[]` (thư POS 20.12). Giá gạch = `gach` của dòng `mon` trên tờ POS, CHỈ khi số dòng tờ khớp số dòng `mon[]`
+// (cùng đơn, cùng thứ tự — không khớp thì không gạch, không đoán). `mon[]` trống mà tờ có món → vẽ dòng tờ như POS in.
 const monDon = (don) => (Array.isArray(don.mon) ? don.mon.filter((m) => m && typeof m === 'object') : []);
-const MonTuDon = ({ don }) => monDon(don).map((m, i) => (
-  <Fragment key={i}>
-    <div className="summary-row" {...ndDau('dh.tien')}>
-      <span>{m.loai === 'nap' || m.loai === 'gift' ? tachBieuTuong(m.ten).chu : <>{m.so_luong} × {m.ten}</>}{m.ghi_chu && <div className="date">{m.ghi_chu}</div>}</span>
-      <span>{dinhDangGia(m.thanh_tien)}</span>
-    </div>
-    <DongTopping ds={toppingDong(m)} />
-  </Fragment>
-));
+function MonDaMua({ don, dongTo }) {
+  const ds = monDon(don);
+  if (ds.length === 0) return dongTo.map((d, i) => <Dong d={d} key={i} />);
+  const gach = dongTo.length === ds.length ? dongTo.map((d) => d.gach) : [];
+  return ds.map((m, i) => {
+    const laVe = m.loai === 'nap' || m.loai === 'gift';
+    return (
+      <div className="ct-mon" key={i}>
+        <div className="ct-mon-trai" {...ndDau('dh.tien')}>
+          <span className="ct-mon-ten">{laVe ? tachBieuTuong(m.ten).chu : `${m.ten} × ${m.so_luong}`}</span>
+          {m.ghi_chu && <span className="ct-phu">{m.ghi_chu}</span>}
+          {toppingDong(m).map((t) => <span className="ct-phu" key={t.ma} {...ndDau('dh.ct.top')}>{nd('dh.ct.top', { ds: `${t.ten || t.ma} ×${t.so_phan}` })}{t.thanh_tien !== null ? ` · ${dinhDangGia(t.thanh_tien)}` : ''}</span>)}
+        </div>
+        <div className="ct-mon-phai" {...ndDau('dh.tien')}>
+          <span className="ct-mon-gia">{dinhDangGia(m.thanh_tien)}</span>
+          {gach[i] && <span className="ct-gach">{gach[i]}</span>}
+        </div>
+      </div>
+    );
+  });
+}
 
-// Thanh toán khi không có tờ POS: phí giao (POS) · Đã giảm (`giam`, v12 — số POS) · Tổng (`tong`) · từng cách trả (`tra[]`).
+// ---- Thanh toán (thiết kế: Tiền món · Phí giao · dòng giảm · Tổng · ô cách trả · tiền lẻ) ----
+// Nhãn của dòng biết tên là CHỮ App (khoá /admin, chủ quán 24.12: chữ theo thiết kế); số là chữ POS (`phai`) nguyên văn. Dòng giảm, tiền thừa, dòng lạ: chữ POS.
+const NHAN_TO = { gia_goc: 'dh.ct.tienMon', phi_giao: 'gh.ct.phi', tong: 'dh.ct.tong', tm: 'dh.ct.tra.tien_mat', ck: 'dh.ct.tra.chuyen_khoan', tu_tk: 'dh.ct.tra.tai_khoan',
+  tu_tk_me: 'dh.ct.tra.tai_khoan_me', tien_le_vi: 'dh.ct.tienLe' };
+const KIEU_TO = { tong: 'ct-tong', tm: 'ct-o', ck: 'ct-o', tu_tk: 'ct-o', tu_tk_me: 'ct-o', tien_le_vi: 'ct-nho', tien_thua: 'ct-nho' };
+function DongTien({ d }) {
+  if (!d.trai && !d.phai) return null;
+  const kieu = laDongGiam(d.loai) ? 'ct-giam' : KIEU_TO[d.loai] || '';
+  return (
+    <div className={`ct-dong ${kieu}`}>
+      {NHAN_TO[d.loai] ? <Chu k={NHAN_TO[d.loai]} /> : <span {...ndDau('hd.dong')}>{d.trai}</span>}
+      <span {...ndDau('hd.dong')}>{d.phai}</span>
+    </div>
+  );
+}
+
+// Thanh toán khi tờ POS không có dòng tiền: phí giao (POS) · Đã giảm (`giam`, v12) · Tổng (`tong`) · ô từng cách trả (`tra[]`).
 function TienTuDon({ don }) {
   const giao = docGiao(don.giao);
   return (
     <>
-      {giao && giao.phi !== null && <div className="summary-row"><Chu k="gh.ct.phi" /><span {...ndDau('dh.tien')}>{dinhDangGia(giao.phi)}</span></div>}
-      {Number.isInteger(don.giam) && don.giam > 0 && <div className="summary-row discount"><Chu k="dh.ct.giam" /><span {...ndDau('dh.tien')}>−{dinhDangGia(don.giam)}</span></div>}
-      <div className="summary-row total"><Chu k="dh.ct.tong" /><span {...ndDau('dh.tien')}>{dinhDangGia(don.tong)}</span></div>
-      {cachTra(don).map((t, i) => <div className="summary-row ct-tra" key={i}><Chu k={KHOA_TRA[t.cach]} /><span {...ndDau('dh.tien')}>{dinhDangGia(t.soTien)}</span></div>)}
+      {giao && giao.phi !== null && <div className="ct-dong"><Chu k="gh.ct.phi" /><span {...ndDau('dh.tien')}>{dinhDangGia(giao.phi)}</span></div>}
+      {Number.isInteger(don.giam) && don.giam > 0 && <div className="ct-dong ct-giam"><Chu k="dh.ct.giam" /><span {...ndDau('dh.tien')}>−{dinhDangGia(don.giam)}</span></div>}
+      <div className="ct-dong ct-tong"><Chu k="dh.ct.tong" /><span {...ndDau('dh.tien')}>{dinhDangGia(don.tong)}</span></div>
+      {cachTra(don).map((t, i) => <div className="ct-dong ct-o" key={i}><Chu k={KHOA_TRA[t.cach]} /><span {...ndDau('dh.tien')}>{dinhDangGia(t.soTien)}</span></div>)}
     </>
+  );
+}
+
+// ---- Điểm (thiết kế: một dòng "Điểm đơn này … +4 điểm"; 0 điểm có lý do dưới) ----
+// Số là chữ POS (`phai`) nguyên văn + chữ "điểm" (khoá). Điểm cộng = "0" → dưới là chữ POS của dòng (lý do). Dòng điểm khác (điểm đổi): chữ POS.
+function DongDiem({ d }) {
+  const cong = d.loai === 'diem_cong';
+  return (
+    <div className="ct-diem">
+      <div className="ct-dong">
+        {cong ? <Chu k="dh.ct.diem" /> : <span {...ndDau('hd.dong')}>{d.trai}</span>}
+        <span className={`ct-diem-so${d.phai === '0' ? ' khong' : ''}`} {...ndDau('dh.ct.diem.so')}>{nd('dh.ct.diem.so', { so: d.phai })}</span>
+      </div>
+      {cong && d.phai === '0' && d.trai && <span className="ct-phu" {...ndDau('hd.dong')}>{d.trai}</span>}
+    </div>
   );
 }
 
@@ -125,21 +170,20 @@ function DonGon({ don, moVi }) {
       <div className="ct-nhan"><NhanChiTiet don={don} /></div>
       {don.tien_trinh === 'da_huy' && <DonHuy lyDo={lyDoHuy(don)} hoan={soHoan(don)} moVi={moVi} />}
       {cauTienVe(don) && <div className="nt-state" role="alert"><Ico ten="warning" s={16} /><div {...ndDau('dh.cauTienVe')}>{cauTienVe(don)}</div></div>}
-      {khoi.canhBao.map((d, i) => <Dong d={d} key={i} />)}
-      {(khoi.mon.length > 0 || monDon(don).length > 0) && <Khoi k="dh.ct.mon" hien="hien.don.ct.mon">{khoi.mon.length > 0 ? khoi.mon.map((d, i) => <Dong d={d} key={i} />) : <MonTuDon don={don} />}</Khoi>}
+      {(khoi.mon.length > 0 || monDon(don).length > 0) && <Khoi k="dh.ct.mon" hien="hien.don.ct.mon"><MonDaMua don={don} dongTo={khoi.mon} /></Khoi>}
       <Khoi k="dh.ct.thanhToan" hien="hien.don.ct.thanhToan">
-        {khoi.tien.length > 0 ? khoi.tien.map((d, i) => <Dong d={d} key={i} />) : <TienTuDon don={don} />}
+        {khoi.tien.length > 0 ? khoi.tien.map((d, i) => <DongTien d={d} key={i} />) : <TienTuDon don={don} />}
         <DongQuaDaTra so={docSoQua(don.tra_qua_chao_mung)} />
       </Khoi>
       {hoan.length > 0 && <Khoi k="dh.ct.hoan" hien="hien.don.hoanNgoai" vien>
         {hoan.map((h, i) => (
-          <div className="summary-row ct-dong-hoan" key={i}>
-            <span><Chu k={KHOA_HOAN_CT[h.cach]} />{ngayGio(h.luc) && <div className="date" {...ndDau('dh.ngayHoan')}>{ngayGio(h.luc)}</div>}</span>
+          <div className="ct-dong ct-dong-hoan" key={i}>
+            <span><Chu k={KHOA_HOAN_CT[h.cach]} />{ngayGio(h.luc) && <span className="ct-phu" {...ndDau('dh.ngayHoan')}>{ngayGio(h.luc)}</span>}</span>
             <span {...ndDau('dh.ct.hoan.so')}>{nd('dh.ct.hoan.so', { so: dinhDangGia(h.soTien) })}</span>
           </div>
         ))}
       </Khoi>}
-      {khoi.diem.length > 0 && <Khoi k="dh.ct.diem" hien="hien.don.ct.diem">{khoi.diem.map((d, i) => <Dong d={d} key={i} />)}</Khoi>}
+      {khoi.diem.length > 0 && <Khoi k="dh.ct.diem" hien="hien.don.ct.diem" tieuDe={false}>{khoi.diem.map((d, i) => <DongDiem d={d} key={i} />)}</Khoi>}
       {giao && giao.diaChi && <Khoi k="dh.ct.giaoToi" hien="hien.don.ct.giao"><div className="ct-dia-chi" {...ndDau('dh.diaChi')}>{nhanChip(giao.diaChi)}</div></Khoi>}
     </>
   );

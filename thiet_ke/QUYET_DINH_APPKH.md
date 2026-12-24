@@ -4,6 +4,8 @@
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
 ## 24.12.2026
+- **13:20 — Chi tiết đơn theo ĐÚNG thiết kế đã duyệt (trả lời trang demo, KH-CT-DON-2):** "Theo dõi đơn: Giữ như bây giờ (nguyên tờ quầy)" · "Còn lại tất cả Giữ như thiết kế
+  đã duyệt" → màn Chi tiết đơn dùng khung / màu của thiết kế (đầu màn đỏ đậm), chữ dòng theo thiết kế ("Tiền món", "Tổng", "Tên × SL", ô cách trả), BỎ dòng "Làm tròn" và hộp đỏ cảnh báo.
 - **09:24 — Điều kiện giao dịch chung bản 2 áp dụng NGAY 24.12.2026** ("vì vẫn chưa khai trương, chưa có khách" — KH-DKGD-NGAY): bỏ chờ 7 ngày; sửa thẳng
   dòng hiệu lực của bản 2 (chưa khách nào đồng ý bản này), không ra bản 3.
 - **07:57 — Điều kiện giao dịch chung ra BẢN 2 ngay, "không có sót, nhất quán tất cả" (KH-HD64):** tệp `dieu_kien_v2.md`, đăng 24.12.2026, hiệu lực 31.12.2026

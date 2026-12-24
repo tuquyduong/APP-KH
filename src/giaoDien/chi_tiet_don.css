@@ -1,12 +1,50 @@
-/* KH-CT-DON (thư POS 20.12, chủ quán duyệt thiết kế 3 màn) — Chi tiết đơn GỌN: nhãn trạng thái riêng một dòng, rồi từng khối là một thẻ .order-card
-   có tiêu đề nhỏ (Món đã mua · Thanh toán · Điểm đơn này · Quán đã hoàn · Giao tới). Màu / bo góc / bóng là biến và số của demo (K9). */
-#orderdetail .ct-nhan{ display:flex; margin:0 0 10px; }
+/* Chi tiết đơn — đúng thiết kế chủ quán duyệt 20.12 (KH-CT-DON-2; chủ quán 24.12 13:20 "giữ như thiết kế đã duyệt", viec/KH-CT-DON/thiet_ke/*.html).
+   Màu của thiết kế nằm trong danh sách DUYET_NGOAI_DEMO của bộ kiểm (K9) — chỉ dùng ở tệp này. Phông giữ phông App. */
+#orderdetail{ background:#faf6ef; color:#2a211c; }
+#orderdetail > .aurora-bg{ display:none; }
+/* đầu màn: dải đỏ đậm tràn ngang, nút quay lại trắng không nền, tên đơn + dòng dưới căn trái */
+#orderdetail .topbar{ justify-content:flex-start; gap:8px; margin:calc(-44px - var(--an-tren, 0px)) -18px 16px; padding:calc(16px + var(--an-tren, 0px)) 16px 12px; background:#8a1c1c; color:#fff; }
+#orderdetail .topbar .back-btn{ width:44px; height:44px; background:none; box-shadow:none; color:#fff; }
+#orderdetail .topbar .back-btn .ico{ color:#fff; width:22px; height:22px; }
+#orderdetail .topbar h1{ font-size:18px; font-weight:700; color:#fff; margin:0; }
+#orderdetail .topbar .sub{ font-size:12px; color:#fff; opacity:.85; }
+/* nhãn trạng thái */
+#orderdetail .ct-nhan{ display:flex; margin:0 0 12px; }
 #orderdetail .ct-nhan:empty{ display:none; }
-#orderdetail .ct-khoi{ padding:12px 14px; }
-#orderdetail .ct-tieu-de{ margin:0 0 4px; font-size:12px; font-weight:600; color:var(--muted); }
-#orderdetail .ct-khoi > .summary-row > span{ min-width:0; overflow-wrap:anywhere; }
-#orderdetail .ct-khoi > .summary-row > span:last-child{ text-align:right; padding-left:8px; max-width:60%; }
-#orderdetail .ct-hoan{ box-shadow:0 0 0 1px #fff0da, 0 1px 4px rgba(26,54,93,.08); }
-#orderdetail .ct-hoan .ct-tieu-de{ color:var(--peach-dark); }
-#orderdetail .ct-dia-chi{ font-size:13px; color:var(--ink); line-height:1.5; overflow-wrap:anywhere; }
-#orderdetail .ct-tieu-de + .summary-row.total{ border-top:none; margin-top:0; padding-top:6px; }
+#orderdetail .ct-nhan .order-status{ font-size:12px; font-weight:600; padding:4px 10px; border-radius:999px; }
+#orderdetail .ct-nhan .order-status.done{ background:#e3f1e6; color:#1e6b34; }
+#orderdetail .ct-nhan .order-status.shipping{ background:#fdf0dc; color:#8a5a12; }
+/* khối */
+#orderdetail .ct-khoi{ background:#fff; border-radius:14px; padding:14px 16px; margin-bottom:12px; display:flex; flex-direction:column; gap:8px; }
+#orderdetail .ct-tieu-de{ margin:0; font-size:14px; font-weight:600; color:#6b5a4e; }
+#orderdetail .ct-hoan{ border:1px solid #f0d9b5; }
+#orderdetail .ct-hoan .ct-tieu-de{ color:#8a5a12; }
+#orderdetail .ct-phu{ display:block; font-size:12px; color:#6b5a4e; overflow-wrap:anywhere; }
+/* món */
+#orderdetail .ct-mon{ display:flex; justify-content:space-between; gap:12px; }
+#orderdetail .ct-mon + .ct-mon{ border-top:1px solid #efe6da; padding-top:10px; margin-top:2px; }
+#orderdetail .ct-mon-trai{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+#orderdetail .ct-mon-ten{ font-size:15px; font-weight:600; overflow-wrap:anywhere; }
+#orderdetail .ct-mon-phai{ display:flex; flex-direction:column; align-items:flex-end; flex:none; max-width:45%; text-align:right; }
+#orderdetail .ct-mon-gia{ font-size:15px; font-weight:600; overflow-wrap:anywhere; }
+#orderdetail .ct-gach{ font-size:12px; color:#8c7b6e; text-decoration:line-through; overflow-wrap:anywhere; }
+/* dòng tiền */
+#orderdetail .ct-dong{ display:flex; justify-content:space-between; gap:12px; font-size:14px; }
+#orderdetail .ct-dong > span{ min-width:0; overflow-wrap:anywhere; }
+#orderdetail .ct-dong > span:last-child{ text-align:right; flex:none; max-width:55%; }
+#orderdetail .ct-giam{ color:#1e6b34; }
+#orderdetail .ct-tong{ font-size:16px; font-weight:700; padding-top:6px; border-top:1px solid #efe6da; }
+#orderdetail .ct-tieu-de + .ct-tong{ border-top:none; padding-top:0; }
+#orderdetail .ct-o{ align-items:center; padding:10px 12px; border-radius:10px; background:#f6efe4; }
+#orderdetail .ct-o > span:last-child{ font-weight:600; }
+#orderdetail .ct-tong + .ct-o{ margin-top:4px; }
+#orderdetail .ct-nho{ font-size:13px; color:#6b5a4e; }
+#orderdetail .ct-khoi > .summary-row{ font-size:14px; padding:0; }
+/* hoàn */
+#orderdetail .ct-dong-hoan > span:last-child{ font-weight:600; }
+/* điểm */
+#orderdetail .ct-diem{ display:flex; flex-direction:column; gap:4px; }
+#orderdetail .ct-diem-so{ font-size:15px; font-weight:700; color:#a8711b; white-space:nowrap; }
+#orderdetail .ct-diem-so.khong{ color:#6b5a4e; }
+/* giao tới */
+#orderdetail .ct-dia-chi{ font-size:14px; line-height:1.5; overflow-wrap:anywhere; }

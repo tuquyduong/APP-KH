@@ -1,0 +1,18 @@
+# Đối chiếu — Chi tiết đơn theo thiết kế đã duyệt (KH-CT-DON-2)
+Thiết kế: viec/KH-CT-DON/thiet_ke/*.html (chép thân màn bản chủ quán duyệt 20.12). Ảnh App (dữ liệu mẫu, không phải số thật): so_anh/*_360|390|430.png;
+cặp ảnh thiết kế | App: so_anh/cap_*.png; ảnh tô lệch: so_anh/lech_*.png. Chủ quán 24.12 13:20: "giữ như thiết kế đã duyệt".
+
+| Chỗ | Thiết kế | App | Khác · lý do |
+|---|---|---|---|
+| Đầu màn | dải đỏ đậm, chữ trắng, nút ‹ trắng | Giống | — |
+| Nền / thẻ / màu chữ / nhãn | kem, thẻ trắng bo 14, nhãn xanh / cam | Giống (màu trong DUYET_NGOAI_DEMO) | Phông: phông App (không thêm phông) |
+| Món | "Tên × SL", dòng phụ, giá phải, giá gạch dưới | Giống | Cỡ nằm trong tên ("(L)") — POS ghi tên kèm cỡ; topping ghi kèm tiền (Câu hỏi phiếu); nhãn "Giờ vàng −50%" chưa có (a — đã xin POS) |
+| Thanh toán | Tiền món · Phí giao · giảm (xanh) · Tổng · ô cách trả · tiền lẻ | Giống | Chữ dòng giảm là chữ POS ("Ưu đãi hạng Vàng" vs "Giảm hạng Vàng") — tên hạng / mã / voucher do POS ghi |
+| Làm tròn, hộp đỏ cảnh báo | không có | Không có | — (chủ quán 24.12) |
+| Điểm | "Điểm đơn này … +4 điểm"; 0 điểm có lý do dưới | Giống (lý do = chữ POS) | — |
+| Quán đã hoàn | cách · giờ · −số; "Bạn đã trả thực" | Có, trừ "Bạn đã trả thực" | (a) đã xin POS |
+| Điểm khi hoàn | "Điểm lúc mua" + "Thu lại khi hoàn" | "Điểm đơn này" | (a) đã xin POS dòng thu hồi |
+| Giao tới | người nhận · SĐT che · địa chỉ | địa chỉ | (a) đã xin POS |
+| Nhãn đã hoàn | "Đã hoàn một phần" | "Đã hoàn tiền" | (a) phải cộng trừ — App không làm |
+| Tên đơn màn 2 | "Đơn A2415" | "Đơn APP0015" | App hiện số hoá đơn POS (so_hd) |
+| Câu "Cần in lại / Có thắc mắc… Báo quầy" | có | không | chủ quán 20.12 bỏ |
