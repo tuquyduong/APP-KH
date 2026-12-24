@@ -20,6 +20,7 @@
 #orderdetail .ct-hoan{ border:1px solid #f0d9b5; }
 #orderdetail .ct-hoan .ct-tieu-de{ color:#8a5a12; }
 #orderdetail .ct-phu{ display:block; font-size:12px; color:#6b5a4e; overflow-wrap:anywhere; }
+#orderdetail .ct-he-so{ color:#a8711b; }
 #orderdetail .ct-phu-dong{ display:flex; justify-content:space-between; gap:8px; }
 #orderdetail .ct-phu-dong > span:last-child{ display:flex; flex-direction:column; align-items:flex-end; flex:none; }
 /* món */

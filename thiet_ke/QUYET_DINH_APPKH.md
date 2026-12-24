@@ -4,6 +4,9 @@
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
 ## 24.12.2026
+- **19:10 — Chi tiết đơn GIỐNG HỆT thiết kế + duyệt phiếu POS gom (KH-CT-DON-2):** món viết "Trà nhuận nhan × 1" + dòng nhỏ "Cỡ Lớn · ít đường" / "Ghi chú: …", topping chỉ ghi tên
+  (tiền topping ẩn khi POS gửi giá ly đã gồm topping); nhãn nhân điểm GIỮ nhưng "nói rõ x1.5 cái gì" → "Món được nhân 1,5 lần điểm". Chủ quán DUYỆT phiếu POS gom các trường còn thiếu
+  (nhãn ưu đãi dòng, giảm hạng, đã trả thực, thu điểm khi hoàn, hoàn một phần, 0 điểm + lý do, người nhận + SĐT che, hệ số điểm từng dòng, giá ly gồm topping, uu_dai_dot, nguồn voucher).
 - **13:20 — Chi tiết đơn theo ĐÚNG thiết kế đã duyệt (trả lời trang demo, KH-CT-DON-2):** "Theo dõi đơn: Giữ như bây giờ (nguyên tờ quầy)" · "Còn lại tất cả Giữ như thiết kế
   đã duyệt" → màn Chi tiết đơn dùng khung / màu của thiết kế (đầu màn đỏ đậm), chữ dòng theo thiết kế ("Tiền món", "Tổng", "Tên × SL", ô cách trả), BỎ dòng "Làm tròn" và hộp đỏ cảnh báo.
 - **09:24 — Điều kiện giao dịch chung bản 2 áp dụng NGAY 24.12.2026** ("vì vẫn chưa khai trương, chưa có khách" — KH-DKGD-NGAY): bỏ chờ 7 ngày; sửa thẳng

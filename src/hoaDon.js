@@ -82,3 +82,18 @@ export function cachTra(don) {
 
 /** Kênh của đơn (v12): 'app' · 'quay' · chữ lạ (App hiện nguyên) · '' khi thiếu. */
 export const kenhDon = (don) => chu(don && don.kenh).trim();
+
+/**
+ * Tên món + tên cỡ cho màn Chi tiết đơn theo thiết kế (chủ quán 24.12: "Trà nhuận nhan × 1" + dòng nhỏ "Cỡ Lớn · ít đường"). Lấy TÊN GỐC và TÊN CỠ từ `/menu`
+ * (món `ma`, cỡ `co` — v56) — KHÔNG cắt chữ "(L)" khỏi tên POS. Món không còn trong menu / cỡ lạ → tên POS nguyên văn, không dòng cỡ.
+ */
+export function tenVaCo(m, ds) {
+  const tenPos = chu(m && m.ten);
+  const coMa = chu(m && m.co);
+  const mon = m && m.ma && Array.isArray(ds) ? ds.find((x) => x && x.ma === m.ma) : null;
+  const co = coMa && mon && Array.isArray(mon.co) ? mon.co.find((c) => c && c.ma === coMa) : null;
+  return co && chu(mon.ten) && chu(co.ten) ? { ten: chu(mon.ten), co: chu(co.ten) } : { ten: tenPos, co: '' };
+}
+
+/** Hệ số điểm của dòng đơn (`mon[].he_so_diem` — trường xin POS 24.12, chưa có thì null): số > 1 → giữ; khác → null. App không tự tính điểm. */
+export const heSoDong = (m) => { const v = m && m.he_so_diem; return typeof v === 'number' && Number.isFinite(v) && v > 1 ? v : null; };

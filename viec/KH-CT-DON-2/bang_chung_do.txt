@@ -16,3 +16,5 @@ Soát vòng 2 (KHÔNG ĐẠT → sửa): dòng topping của tờ giữ `gach` +
 so_luong thiếu không ra "× undefined". Ca mới C15 (ly + topping không mã, gạch cả hai, lý do điểm) · C16 (tờ dư dòng → vẽ đủ).
 Đột biến: bỏ chốt `i === dongTo.length` → C16 đỏ; đếm bằng toppingDong → C15 đỏ. Nhánh: KHCTDON tĩnh 43/0 · Chromium 132/0.
 Soát vòng 3: một lỗi bố cục (giá gạch topping nằm TRÊN giá) → sửa thứ tự; C15 kiểm vị trí (gạch dưới giá). Đột biến đảo lại → C15 đỏ. KHCTDON Chromium 132/0.
+Chủ quán 19:10 ("làm như thiết kế đã duyệt"): món "Tên × SL" từ mon[] + /menu (tên gốc, tên cỡ), "Cỡ Lớn · ghi chú" / "Ghi chú: …", "Món được nhân 1,5 lần điểm" (mon[].he_so_diem — xin POS),
+giá ly gồm topping khi POS gửi thanh_tien_ca_ly (C17). KHCTDON tĩnh 43/0 · Chromium 133/0; bài Chromium khác chạm Chi tiết đơn xanh (trang_thai.md).
