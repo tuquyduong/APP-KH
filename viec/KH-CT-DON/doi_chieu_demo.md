@@ -1,32 +1,38 @@
 # Đối chiếu — Chi tiết đơn gọn (KH-CT-DON)
-Bản chuẩn: thiết kế 3 màn chủ quán duyệt 20.12 (https://claude.ai/artifact/ExCXZZr3e1cHGgbtPAqUYX). Bản demo `app_kh_demo.html` KHÔNG có màn chi tiết đơn → kiểu chữ / màu / thẻ lấy
-của demo (`.order-card`, `.summary-row`, `.order-status`, biến màu) — K9: không màu nào ngoài demo. Ảnh app (dữ liệu mẫu, không phải số thật): `so_anh/` (360 / 390 / 430).
+Bản chuẩn nội dung: thiết kế 3 màn chủ quán duyệt 20.12 (https://claude.ai/artifact/ExCXZZr3e1cHGgbtPAqUYX) — chép thân màn vào `thiet_ke/*.html`, chụp 390×844 bằng
+`chup_doi_chieu.js`. Ảnh App (DỮ LIỆU MẪU, không phải số thật) chụp bằng `LUU_ANH_DIR=viec/KH-CT-DON/so_anh node cong_cu/thu_KHCTDON.js` (360 / 390 / 430).
+Cặp ảnh thiết kế | App: `so_anh/cap_*.png`; ảnh tô chỗ lệch: `so_anh/lech_*.png` (`ghep_doi_chieu.py`).
 
-## Màn 1 — đơn quầy tiền mặt (`so_anh/1_don_quay_*.png`)
+**Khác chung cả 3 màn** (đưa vào `## Câu hỏi` của phiếu để chủ quán xác nhận):
+- Khung, màu, chữ theo bản demo App (`app_kh_demo.html` — CLAUDE.md §5 bản chuẩn giao diện; K9 chặn màu ngoài demo): đầu màn kiểu demo (nút quay lại tròn, tên màn bên phải),
+  thẻ trắng `.order-card`, dòng `.summary-row`, nhãn `.order-status`. Thiết kế dùng nền đỏ đậm ở đầu màn + màu riêng → không đưa vào.
+- Chữ từng dòng tiền / món là chữ POS in trên tờ ("Tổng tiền hàng", "TỔNG CỘNG", "Ưu đãi hạng Vàng", "1 x Trà (L)") — thư POS: Món / Thanh toán / Điểm lấy từ `hoa_don[]`, App không đổi chữ.
+
+## Màn 1 — đơn quầy tiền mặt (`cap_1_don_quay.png`)
 | Khối thiết kế | App | Khác gì · lý do |
 |---|---|---|
-| Đầu: "Đơn HD0001" · "19/12/2026 · 14:32 · Tại quầy" | Tên màn + dòng dưới "14:32 19/12/2026 · Tại quầy" | Thứ tự giờ / ngày theo `dinhDangNgay` dùng chung toàn App |
+| Đầu: "Đơn HD0001" · "19/12/2026 · 14:32 · Tại quầy" | Giống (chữ) | Khung theo demo (chung) |
 | Nhãn "Đã thanh toán" | Có | — |
-| Món đã mua (tên × SL, cỡ, ghi chú, topping) | Dòng `mon` của tờ POS ("1 x Trà (L)", ghi chú dưới) | Chữ món là của POS (không tách / đảo chữ POS) |
-| Thanh toán: Tiền món · Giảm hạng · Tổng · Tiền mặt · Tiền lẻ vào TK | Có + dòng "Làm tròn" / "THANH TOÁN" của POS | (a) POS in sẵn hai dòng làm tròn — App không bỏ dòng tiền |
-| Điểm đơn này +4 | Khối có tiêu đề + dòng "Điểm cộng +4" của POS | Chữ của POS |
+| Món (tên × SL, cỡ, ghi chú, topping) | Dòng `mon` của tờ POS, ghi chú dưới | Chữ POS (chung) |
+| Thanh toán: Tiền món · Giảm hạng · Tổng · Tiền mặt · Tiền lẻ vào TK | Có + dòng "Làm tròn (tiền mặt) +400đ" | Thư POS 20.12 nêu `lam_tron` trong khối Thanh toán (sổ POS thắng). Dòng "THANH TOÁN" (tổng thứ hai) BỎ → một Tổng như thiết kế |
+| Điểm đơn này +4 | Khối có tiêu đề + "Điểm cộng +4" (chữ POS) | Chữ POS |
 | "Cần in lại hoá đơn? Báo quầy…" | KHÔNG | Chủ quán 20.12: bỏ |
 
-## Màn 2 — đơn App giao hàng (`so_anh/2_don_app_giao_*.png`)
+## Màn 2 — đơn App giao hàng (`cap_2_don_app_giao.png`)
 | Khối thiết kế | App | Khác gì · lý do |
 |---|---|---|
-| "Đặt trên App · Giao hàng" | Có | — |
-| "Đã giao · 19:41" | Có (giờ `giao.cap_nhat_luc`) | — |
-| Món Giờ vàng: giá gạch + nhãn "Giờ vàng −50%" | Giá gạch có; nhãn % không | (a) POS không gửi nhãn ưu đãi theo dòng; App không tự tính % |
-| Phí giao · Voucher · Tổng · Trừ TK · Chuyển khoản | Có (chữ POS "Trả từ tài khoản") | — |
-| Điểm 0 + lý do | Có (chữ POS) | — |
-| Giao tới: người nhận · SĐT che · địa chỉ | Chỉ địa chỉ | (a) `/don/:ma` chưa có người nhận / SĐT — đã xin POS (TRA_LOI_APPKH_GUI_POS_24122026_CTDON.md) |
+| "19/12/2026 · 19:05 · Đặt trên App · Giao hàng" | Giống | — |
+| "Đã giao · 19:41" | Giống (giờ `giao.cap_nhat_luc` — bước mới nhất là "đã giao") | — |
+| Món Giờ vàng: giá gạch + nhãn "Giờ vàng −50%" | Giá gạch có; nhãn % không | (a) hợp đồng v6: dòng `mon` chỉ có trai / phai / gach / ghi_chu — không nhãn ưu đãi; App không tự tính % (đã báo POS) |
+| Phí giao · Voucher · Tổng · Trừ TK · Chuyển khoản | Có (chữ POS) | — |
+| Điểm 0 + lý do | Có (chữ POS trong dòng `diem_cong`) | — |
+| Giao tới: người nhận · SĐT che · địa chỉ | Chỉ địa chỉ | (a) `giao` của `/don/:ma` (Ghi chú v23) chưa có người nhận / SĐT — đã xin POS |
 
-## Màn 3 — đơn có hoàn tiền (`so_anh/3_don_hoan_*.png`)
+## Màn 3 — đơn có hoàn tiền (`cap_3_don_hoan.png`)
 | Khối thiết kế | App | Khác gì · lý do |
 |---|---|---|
-| Nhãn "Đã hoàn một phần" | "Đã hoàn tiền" | (a) chia một phần / toàn bộ phải cộng trừ — App không làm |
-| Quán đã hoàn: cách · giờ · −số | Có | — |
-| "Bạn đã trả thực 50.000đ" | Không | (a) POS chưa có số — đã xin `da_tra_sau_hoan` |
+| Nhãn "Đã hoàn một phần" | "Đã hoàn tiền" | (a) chia một phần / toàn bộ phải cộng trừ — POS chưa gửi; App không tính |
+| Quán đã hoàn: cách · giờ · −số | Có | Giờ dạng "11:05 18/12/2026" (`dinhDangNgay` dùng chung) |
+| "Bạn đã trả thực 50.000đ" | Không | (a) POS chưa có số — đã xin |
 | "Thu lại khi hoàn −3 điểm" | Không | (a) thư POS: chỉ khi `hoa_don[]` có — đã xin dòng riêng |
 | "Có thắc mắc… Báo quầy" | Không | Chủ quán 20.12: bỏ |

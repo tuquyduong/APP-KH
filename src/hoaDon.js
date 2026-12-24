@@ -57,10 +57,11 @@ export function docHoaDon(don) {
 }
 
 // Màn Chi tiết đơn GỌN (KH-CT-DON, chủ quán duyệt 20.12): chia tờ POS thành khối Món · Thanh toán · Điểm. BỎ phần chỉ dành cho tờ giấy — tên / địa chỉ quán,
-// số bill, giờ, khách, tiêu đề mục, chân hoá đơn (lời cảm ơn, "Cần in lại hoá đơn?…"), mã GD ngân hàng, tiền khách đưa, số dư sau đơn, điểm trước / còn.
+// số bill, giờ, khách, tiêu đề mục, chân hoá đơn (lời cảm ơn, "Cần in lại hoá đơn?…"), mã GD ngân hàng, tiền khách đưa, số dư sau đơn, điểm trước / còn,
+// dòng "THANH TOÁN" (phai_tra — tổng thứ hai sau làm tròn; tiền thật thu đã ở dòng tiền mặt, thiết kế chỉ một Tổng). Dòng làm tròn GIỮ (thư POS 20.12 nêu `lam_tron`).
 // Dòng loại lạ vẫn vẽ (hợp đồng v7) — ở khối Thanh toán. Không tính, không sắp lại: thứ tự trong mỗi khối giữ đúng thứ tự POS.
 const KHOI_GON = { mon: 'mon', tien: 'tien', tra: 'tien', la: 'tien', diem: 'diem', canh_bao: 'canhBao' };
-const BO_GON = ['ma_gd', 'dua_tra', 'so_du_vi', 'diem_truoc', 'diem_co'];
+const BO_GON = ['phai_tra', 'ma_gd', 'dua_tra', 'so_du_vi', 'diem_truoc', 'diem_co'];
 /** `don` → `{ canhBao, mon, tien, diem }` (mỗi khối là các dòng của docHoaDon); không có tờ → bốn mảng rỗng. */
 export function chiaDonGon(don) {
   const khoi = { canhBao: [], mon: [], tien: [], diem: [] };

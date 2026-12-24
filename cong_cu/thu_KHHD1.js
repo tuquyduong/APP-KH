@@ -52,7 +52,7 @@ const TO_VI = [
 
   console.log('Phần 1b — nguồn');
   const hd = doc('src/components/HoaDonKhach.jsx'), don = doc('src/pages/Don.jsx'), css = doc('src/giaoDien/hoa_don.css');
-  k('B1 ChiTietDon dùng HoaDonKhach', /HoaDonKhach/.test(don) && /docHoaDon\(don\)\.length > 0/.test(don));
+  k('B1 ChiTietDon = màn gọn (KH-CT-DON, luật chủ quán 20.12): chia tờ POS bằng chiaDonGon, không vẽ nguyên tờ bằng HoaDonKhach', /chiaDonGon\(don\)/.test(don) && !/<HoaDonKhach/.test(don));
   k('B4 hoa_don.css nạp trong HoaDonKhach.jsx; không sửa main.jsx', /import '\.\.\/giaoDien\/hoa_don\.css'/.test(hd) && !/hoa_don/.test(doc('src/main.jsx')));
   k('B4 CSS mới chỉ dùng biến màu của demo (không mã màu thô)', !/#[0-9a-fA-F]{3,8}\b/.test(css) && !/rgba?\(/.test(css));
   k('A1 App không tự tính tiền (không Number / parse trong HoaDonKhach.jsx và hoaDon.js)', !/parseInt|parseFloat|Number\(/.test(hd + doc('src/hoaDon.js')));
@@ -127,8 +127,8 @@ async function trinhDuyet(pw) {
     k(`B1 [${rong}] giá gạch 3.300đ có gạch ngang`, await t.locator('.hd-gach', { hasText: '3.300đ' }).evaluate((e) => getComputedStyle(e).textDecorationLine).catch(() => '') === 'line-through');
     k(`B1 [${rong}] ghi chú món "ít ngọt" nằm dưới tên món`, await t.locator('.hd-ghi', { hasText: 'ít ngọt' }).count() === 1);
     k(`B1 [${rong}] màn gọn (chủ quán 20.12): KHÔNG dòng số bill ("Số bill:" / "SỐ BILL") — số đơn ở tên màn`, !/Số bill|SỐ BILL/.test(chu));
-    k(`A3 [${rong}] dòng giờ của tờ giấy không hiện (giờ ở dòng dưới tên màn); không "undefined" / "null"`, !/05\/11\/2026 10:15/.test(chu) && /10:15 05\/11\/2026/.test(chu) && !/undefined|null/.test(chu));
-    k(`B1 [${rong}] khối Điểm đơn này (Điểm đổi, Điểm cộng) + dòng loai lạ vẫn vẽ; KHÔNG tên quán, tiêu đề in hoa, lời cảm ơn, Điểm trước / hiện có, Khách đưa (tờ giấy)`, /Điểm đơn này/.test(chu) && /Điểm cộng/.test(chu) && /Dòng lạ/.test(chu)
+    k(`A3 [${rong}] dòng giờ của tờ giấy không hiện (giờ ở dòng dưới tên màn); không "undefined" / "null"`, !/05\/11\/2026 10:15/.test(chu) && /05\/11\/2026 · 10:15/.test(chu) && !/undefined|null/.test(chu));
+    k(`B1 [${rong}] khối Điểm đơn này (Điểm đổi, Điểm cộng) + dòng loai lạ vẫn vẽ; KHÔNG tên quán, tiêu đề in hoa, lời cảm ơn, Điểm trước / hiện có, Khách đưa (tờ giấy)`, /Điểm đơn này/.test(chu) && /Điểm đổi/.test(chu) && /Điểm cộng/.test(chu) && /Dòng lạ/.test(chu)
       && !/TỨ QUÝ ĐƯỜNG|THANH TOÁN|ĐIỂM THƯỞNG|Cảm ơn quý khách|Điểm hiện có|Điểm trước|Khách đưa/.test(chu));
     const thuTu = ['TEST 1000', 'Ưu đãi hạng', 'TỔNG CỘNG', 'Trả từ tài khoản', 'Dòng lạ', 'Điểm cộng'].map((x) => chu.indexOf(x));
     k(`B1 [${rong}] đúng thứ tự POS trong từng khối (Món → Thanh toán → Điểm)`, thuTu.every((v, i) => v >= 0 && (i === 0 || v > thuTu[i - 1])), thuTu.join(','));

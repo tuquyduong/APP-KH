@@ -4,9 +4,14 @@ Bài chỉ đổi phần trình duyệt (gốc tĩnh vẫn xanh — mục "Bài 
 Nhánh: KHCTDON 21/0 (có trình duyệt 92/0) · KHHOANNGOAI 8/0 (26/0) · KHHD1 26/0 (87/0) · KHSOHD1 40/0 (103/0) · KHMUA2 41/0 (214/0) · KHMUA4 13/0 (58/0).
 npm test 184/0 · kiem_tra_truoc_khi_giao --day-du 187/0.
 Đột biến: bỏ 'dua_tra' khỏi BO_GON → KHCTDON A1 + A2 đỏ (19/2); xếp 'chan' (chân hoá đơn) vào khối Thanh toán → A2 ×2 + A1 đỏ (18/3).
-SỐ CA cong_cu/thu_KHCTDON.js: 21
+SỐ CA cong_cu/thu_KHCTDON.js: 44
 SỐ CA cong_cu/thu_KHHOANNGOAI.js: 8
 SỐ CA cong_cu/thu_KHHD1.js: 26
 SỐ CA cong_cu/thu_KHSOHD1.js: 40
 SỐ CA cong_cu/thu_KHMUA2.js: 41
 SỐ CA cong_cu/thu_KHMUA4.js: 13
+Soát vòng 1 (KHÔNG ĐẠT → sửa): dòng dưới tên màn gắn khoá từng phần (dh.so · dh.ct.kenh.* · dh.kenh), ngày "dd/mm/yyyy · HH:mm" như thiết kế; bỏ dòng "THANH TOÁN" (phai_tra);
+khối không dòng không vẽ, mon[] thiếu không lỗi; đơn không dòng tiền có "Đã giảm" (giam); giờ hoàn khoá riêng dh.ngayHoan. Bài thử thêm danh sách TRẮNG A7 (17 loại phải giữ), C7–C10.
+Gốc 3212d14 với bài sau soát: KHCTDON 0/2 · KHHD1 25/1 (B1 nguồn — luật 20.12) · KHHOANNGOAI 6/2. Nhánh: KHCTDON 44/0 (Chromium 121/0) · KHHD1 26/0 (87/0).
+Đột biến: thêm 'tien_thua', 'the' vào BO_GON → A7 đỏ 2 ca.
+npm test 184/0 · --day-du 187/0.

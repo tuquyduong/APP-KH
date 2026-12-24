@@ -5,8 +5,9 @@ Người gửi: chat App KH (việc KH-CT-DON). POS **không cần làm gì** đ
 ## 1. App đã làm (đúng thư 20.12)
 - Màn gọn, không chép tờ giấy. Khối: nhãn trạng thái · Món đã mua · Thanh toán · Điểm đơn này · Quán đã hoàn (khi có) · Giao tới (đơn giao).
 - Món / Thanh toán / Điểm = các dòng `hoa_don[]` chia theo `loai`, giữ đúng thứ tự POS, chữ / số nguyên văn. App BỎ: `ten_quan`, `dia_chi`, `so_bill`, `nhan`, `gio`, `khach`,
-  `tieu_de`, `chan` (nên câu "Cần in lại hoá đơn? Báo quầy…" không hiện), `ma_gd`, `dua_tra`, `so_du_vi`, `diem_truoc`, `diem_co`. `loai` lạ vẫn vẽ (ở khối Thanh toán).
-- Đơn không có tờ (`hoa_don: []`): món từ `mon[]`, phí giao `giao.phi`, Tổng `tong`, từng cách trả từ `tra[]`.
+  `tieu_de`, `chan` (nên câu "Cần in lại hoá đơn? Báo quầy…" không hiện), `phai_tra` (tổng thứ hai — thiết kế một Tổng; tiền thật thu ở dòng `tm`), `ma_gd`, `dua_tra`,
+  `so_du_vi`, `diem_truoc`, `diem_co`. GIỮ `lam_tron`, `tien_le_vi`, `tien_thua`, dòng thẻ, `diem_doi`, mọi dòng giảm. `loai` lạ vẫn vẽ (ở khối Thanh toán).
+- Đơn không có tờ (`hoa_don: []`): món từ `mon[]`, phí giao `giao.phi`, "Đã giảm" `giam`, Tổng `tong`, từng cách trả từ `tra[]`.
 - Quán đã hoàn: mỗi phần tử `hoan_ngoai[]` một dòng (cách · `luc` · −`so_tien`). Nhãn "Đã hoàn tiền" (không chia một phần / toàn bộ — muốn chia phải cộng trừ, App không làm).
 - Đã giao: `giao.trang_thai = da_giao` → "Đã giao · HH:mm" (giờ lấy từ `giao.cap_nhat_luc`).
 - KHÔNG hiện "Bạn đã trả thực" và "Thu lại khi hoàn −N điểm": `/don/:ma` chưa có sẵn hai số này.
@@ -16,6 +17,10 @@ Người gửi: chat App KH (việc KH-CT-DON). POS **không cần làm gì** đ
    Xin `giao.nguoi_nhan` (tên) và `giao.sdt_nhan_che` (POS che sẵn — App không nhận số đầy đủ).
 2. "Bạn đã trả thực" (đơn có hoàn ngoài): xin một số POS tính sẵn, ví dụ `da_tra_sau_hoan` (đồng, ≥ 0).
 3. "Thu lại khi hoàn −N điểm": nếu muốn hiện, xin dòng `hoa_don[]` riêng (ví dụ `loai: "diem_thu_hoi"`) — App sẽ vẽ ở khối Điểm, không tự tính.
+4. Nhãn ưu đãi theo dòng món (thiết kế: "Giờ vàng −50%" dưới món): thư 20.12 ghi "nhãn ưu đãi theo dòng `hoa_don[]`", nhưng dòng `mon` (Ghi chú v6) chỉ có `trai`, `phai`, `gach`, `ghi_chu`
+   → App hiện giá gạch, chưa có nhãn. Muốn có nhãn: xin trường chữ sẵn, ví dụ `hoa_don[].nhan_uu_dai`.
+5. Câu hỏi: nhóm `chan` (Ghi chú v6: "lời cảm ơn, chính sách, ghi chú") có chứa GHI CHÚ CỦA ĐƠN (khách / quầy dặn cho cả đơn) không? Nếu có, màn gọn đang bỏ mất —
+   xin tách `loai` riêng (ví dụ `ghi_chu_don`) để App giữ.
 
 ## 3. Thư khác chưa trả lời
 - `YEU_CAU_POS_GUI_APPKH_22122026_KHUON_CT.md` (khuôn chương trình + combo): chat App KH sẽ trả lời riêng.
