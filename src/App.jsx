@@ -335,7 +335,7 @@ export default function App() {
   const dangXuat = () => { huyKhiDangXuat(); xoaToken(); xoaTatCa(); ghiGuiDo(null) /* cả bản trong bộ nhớ trang khi kho bị chặn */; datGio([]); datMaCho(''); datMaQua(''); if (trang === 'taikhoan') thay(taoDuongDan('taikhoan')); else thay('/trangchu'); donPhien(); };
   const luiVe = () => lui(r.cha);
   const moChinhSach = () => di(taoDuongDan('chinhsach'));
-  const xoaXongTK = () => { quenMayCua(khachToi && khachToi.sdt); dangXuat(); xoaSdtMay(); datDaXoa(true); }; // như "Đăng xuất" + quên số máy nhớ (KH-IOS-WEB-2 B6)
+  const xoaXongTK = () => { dangXuat(); xoaSdtMay(); datDaXoa(true); }; // như "Đăng xuất" + quên số máy nhớ (KH-IOS-WEB-2 B6)
   // KH-DONG-Y-2: thao tác bị POS trả CHUA_DONG_Y (api.js → hoiDongY.js) → màn đồng ý kèm câu POS; đồng ý xong api.js tự gửi lại; "Để sau" → thao tác dừng, KHÔNG thoát phiên.
   const hoiDY = useSyncExternalStore(ngheHoiDongY, docHoiDongY);
   const deSauDongY = () => { goKhiDeSau() /* máy thôi nhận tin — gọi TRƯỚC khi bỏ token (KH-MAY-CHUNG) */; xoaToken(); donPhien(); thay(taoDuongDan('menu')); }; // "Để sau" (chủ quán 05.12): thoát phiên NHƯ HẾT PHIÊN — GIỮ dữ liệu trên máy (Kế hoạch, trắc nghiệm, giỏ) + số máy nhớ → xem Menu như khách
@@ -504,7 +504,7 @@ export default function App() {
         {dangNhap && trang === 'tracnghiemlam' && <TracNghiemLam tn={tn} thoat={() => { tn.bo(); thay(taoDuongDan('tracnghiem')); }} xemKetQua={() => thay(taoDuongDan('tracnghiemketqua'))} />}
         {dangNhap && trang === 'tracnghiemketqua' && <TracNghiemKetQua tn={tn} menu={menu} lui={luiVe} chonMon={chonMon} moHoTro={coLienHe(LIEN_HE) ? () => di(taoDuongDan('hotro')) : null} veGioiThieu={() => thay(taoDuongDan('tracnghiem'))} lamLai={() => { if (tn.batDau(tn.hien.kl.gioiTinh)) di(taoDuongDan('tracnghiemlam')); }} />}
         {trang === 'mon' && <MonTheoDuong mon={monLink} tai={menu} lui={luiVe} moQR={moQR} moMenu={moMenu} them={themVaoGio} />}
-        {!dangNhap && trang === 'dangnhap' && <DangNhap khiXong={(k, bangMk) => { datMoiFd(bangMk || '') /* KH-FACEID-1: vừa vào bằng mật khẩu → có thể mời bật Face ID (mật khẩu vừa gõ chỉ giữ trong bộ nhớ tới khi bảng mời đóng) */; if (k) ghiSdtMay(k.sdt) /* máy nhớ số (KH-MK-1 A1) */; if (k && doiKhach(k.sdt)) docLaiGio(); datDangNhap(true); }} dong={luiVe} coMaHoaDon={!!maCho} loiDau={loiKhoa} khiDocLoiDau={() => datLoiKhoa('')} />}
+        {!dangNhap && trang === 'dangnhap' && <DangNhap vuaGoMk={datMoiFd} khiXong={(k) => { if (k) ghiSdtMay(k.sdt) /* máy nhớ số (KH-MK-1 A1) */; if (k && doiKhach(k.sdt)) docLaiGio(); datDangNhap(true); }} dong={luiVe} coMaHoaDon={!!maCho} loiDau={loiKhoa} khiDocLoiDau={() => datLoiKhoa('')} />}
         {dangNhap && trang === 'qr' && <ManQR lui={luiVe} />}
         {dangNhap && trang === 'donhang' && <LichSuDon chonDon={(d) => di(taoDuongDan(moTheoDoi(d.tien_trinh) ? 'theodoi' : 'don', { ma: d.ma }))} lui={luiVe} datLai={DAT_ONLINE ? datLai : null} />}
         {dangNhap && trang === 'don' && <ChiTietDon ma={r.tham.ma} lui={luiVe} moVi={moVi} ds={ds} />}
@@ -514,7 +514,7 @@ export default function App() {
         {trang === 'chinhsach' && <ChinhSach lui={luiVe} canDongY={dangNhap && canHoiDongY(khachToi)} />}
         {trang === 'dieukien' && <DieuKien lui={luiVe} dieu={r.tham.dieu} />}
         {trang === 'vetqd' && <VeTuQuyDuong lui={luiVe} mo={(t, tham) => di(taoDuongDan(t, tham))} />}
-        {dangNhap && trang === 'xoatk' && <XoaTaiKhoan lui={luiVe} moHoTro={() => di(taoDuongDan('hotro'))} xoaXong={xoaXongTK} />}
+        {dangNhap && trang === 'xoatk' && <XoaTaiKhoan lui={luiVe} moHoTro={() => di(taoDuongDan('hotro'))} xoaXong={() => { quenMayCua(khachToi && khachToi.sdt); xoaXongTK(); }} />}
         {trang === 'caiapp' && <CaiApp vao={() => di(taoDuongDan('trangchu'))} />}
         {dangNhap && trang === 'nhapma' && <NhapMaBill maSan={maCho} khiThu={() => datMaCho('')} lui={luiVe} moVi={moVi} veTrangChu={() => thay(taoDuongDan('trangchu'))} />}
         {trang === 'tai' && <TaiApp ma={maCho} thay={thay} vaoDiem={() => di(taoDuongDan('nhapma'))} vaoApp={() => di(taoDuongDan('trangchu'))} />}

@@ -196,12 +196,12 @@ async function dungManFaceId() {
     k('F4 danh mục hợp lệ; mọi khoá fd.* dùng trong màn đều có; nhóm tới được ở Đăng nhập và Mật khẩu & mã PIN', ND.kiemDanhMuc(IDX.DANH_MUC).length === 0
       && [...(docTho('src/components/FaceId.jsx') + docTho('src/pages/DangNhap.jsx') + docTho('src/passkey.js')).matchAll(/'(fd\.[a-zA-Z.]+)'|k="(fd\.[a-zA-Z.]+)"/g)].map((m) => m[1] || m[2]).every((x) => DM[x])
       && ['matkhau', 'dangnhap'].every((t) => MN.nhomCuaTrang(t).includes('Face ID / vân tay')));
-    k('F5 sáu mã lỗi PASSKEY_* khách thấy có ô ở "Báo lỗi từ quầy"', ['PASSKEY_HET_HAN', 'PASSKEY_SAI', 'PASSKEY_KHONG_CON', 'PASSKEY_QUA_SO', 'PASSKEY_CAN_MAT_KHAU', 'PASSKEY_MAT_KHAU_SAI'].every((m) => DM[`loiQuay.${m}`]));
+    k('F5 bảy mã lỗi PASSKEY_* khách thấy có ô ở "Báo lỗi từ quầy"', ['PASSKEY_HET_HAN', 'PASSKEY_SAI', 'PASSKEY_KHONG_CON', 'PASSKEY_QUA_SO', 'PASSKEY_CAN_MAT_KHAU', 'PASSKEY_MAT_KHAU_SAI', 'PASSKEY_KHONG_CO'].every((m) => DM[`loiQuay.${m}`]));
     const fd = docTho('src/components/FaceId.jsx'), dn = docTho('src/pages/DangNhap.jsx'), mk = docTho('src/pages/MatKhauPin.jsx'), app = docTho('src/App.jsx');
     k('F6 mọi chỗ hiện đều qua công tắc hien.faceid; bảng mời thêm hien.faceid.moi', /return ndHien\('hien\.faceid'\) && \(dangCheDoSua\(\) \|\| co\)/.test(fd) && /ndHien\('hien\.faceid\.moi'\)/.test(fd) && (fd.match(/const co = dungFaceId\(\)/g) || []).length === 2 && /const coFaceId = dungFaceId\(\) &&/.test(dn));
     k('F7 màn Đăng nhập: nút chỉ khi máy đã bật; Mật khẩu & mã PIN: khối đứng trước nhóm Mật khẩu; chỉ mời sau đăng nhập MẬT KHẨU', /\(!!docMay\(\) \|\| dangCheDoSua\(\)\)/.test(dn) && mk.indexOf('<KhoiFaceId') > 0 && mk.indexOf('<KhoiFaceId') < mk.indexOf('k="mk.nhom"')
-      && /await dangNhapMatKhau\(sdt\.trim\(\), mk\); xong\(r\.token, r\.khach, mk\)/.test(dn) && (dn.match(/r\.khach, mk\)/g) || []).length === 1 && /moiFd && dangNhap/.test(app));
-    k('F8 xoá tài khoản → quên dấu máy của khách đó, TRƯỚC khi đăng xuất (còn biết số)', /quenMayCua\(khachToi && khachToi\.sdt\); dangXuat\(\)/.test(app));
+      && /await dangNhapMatKhau\(sdt\.trim\(\), mk\); vuaGoMk\(mk\); xong\(r\.token, r\.khach\)/.test(dn) && (dn.match(/vuaGoMk\(mk\)/g) || []).length === 2 /* một dòng chú thích + một chỗ gọi */ && /vuaGoMk=\{datMoiFd\}/.test(app) && /moiFd && dangNhap/.test(app));
+    k('F8 xoá tài khoản → quên dấu máy của khách đó, TRƯỚC khi đăng xuất (còn biết số)', /xoaXong=\{\(\) => \{ quenMayCua\(khachToi && khachToi\.sdt\); xoaXongTK\(\); \}\}/.test(app));
     k('F9 hết phiên / đăng xuất / đóng bảng → bỏ mật khẩu vừa gõ khỏi bộ nhớ', /const donPhien = [^\n]*datMoiFd\(''\)/.test(app) && /het=\{\(\) => datMoiFd\(''\)\}/.test(app));
   });
 

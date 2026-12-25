@@ -20,6 +20,7 @@ const DB = [
   ['BV-CONG-TAC', F, "return ndHien('hien.faceid') && (dang", 'return (dang', 'F6|G3'],
   ['VS-NUT-MOI-MAY', D, "dungFaceId() && (!!docMay() || dangCheDoSua())", 'dungFaceId()', 'F7'],
   ['BV-XOA-TK', A, "quenMayCua(khachToi && khachToi.sdt); ", '', 'F8'],
+  ['BV-VUA-GO-MK', D, "vuaGoMk(mk); xong(", 'xong(', 'F7'],
   // soát vòng 1
   ['BV-NHUONG-QUA', P, " && !coQua && ", ' && ', 'G2'],
   ['VS-DOC-QUA-MUON', F, "nenMoi({ trang, coQua: coQua.current })", "nenMoi({ trang, coQua: !!quaCanBao(dl.khach, docQuaBao()) })", 'G2'],

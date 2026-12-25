@@ -60,7 +60,8 @@ function tenMay(sdt) {
 // → "Nhận mã qua Zalo": (2) mã 6 số → (3) "Thông tin của bạn" chỉ khi khách MỚI (CAN_TEN) → (4) "Tạo mật khẩu" BẮT BUỘC (không ✕, không "Để sau").
 // Token sau mã chỉ giữ trong bộ nhớ tới khi tạo mật khẩu xong (POS trả token mới); rời màn trước đó (Back của máy…) → xoá. Demo chưa có màn này:
 // dựng bằng khối của demo (pf-card, otp-in, checkout-btn, ghost-btn, nt-state).
-export default function DangNhap({ khiXong, dong, coMaHoaDon, loiDau = '', khiDocLoiDau }) {
+// `vuaGoMk(mk)`: báo App khách vừa vào bằng MẬT KHẨU (KH-FACEID-1: có thể mời bật Face ID; mật khẩu chỉ giữ trong bộ nhớ tới khi bảng mời đóng).
+export default function DangNhap({ vuaGoMk = () => {}, khiXong, dong, coMaHoaDon, loiDau = '', khiDocLoiDau }) {
   const [sdtNho, datSdtNho] = useState(sdtMay);
   const [sdt, datSdt] = useState(sdtMay);
   const [mk, datMk] = useState('');
@@ -97,11 +98,11 @@ export default function DangNhap({ khiXong, dong, coMaHoaDon, loiDau = '', khiDo
     datDang(true); datLoi('');
     try { await viec(); } catch (e) { datLoi(e.message); } finally { datDang(false); }
   }
-  const xong = (token, khach, bangMk = '') => { boDem(); luuToken(token); daXong.current = true; khiXong(khach, bangMk); };
+  const xong = (token, khach) => { boDem(); luuToken(token); daXong.current = true; khiXong(khach); };
 
   // POS không nói số có tồn tại hay không: MAT_KHAU_SAI → MỘT câu chung của danh mục; mã khác (429…) → nguyên lời POS.
   const vaoBangMk = () => lam(async () => {
-    try { const r = await dangNhapMatKhau(sdt.trim(), mk); xong(r.token, r.khach, mk); } catch (e) { throw e.code === 'MAT_KHAU_SAI' ? new Error(nd('loi.MAT_KHAU_SAI')) : e; }
+    try { const r = await dangNhapMatKhau(sdt.trim(), mk); vuaGoMk(mk); xong(r.token, r.khach); } catch (e) { throw e.code === 'MAT_KHAU_SAI' ? new Error(nd('loi.MAT_KHAU_SAI')) : e; }
   });
 
   // Face ID / vân tay (KH-FACEID-1): nút chỉ có trên máy ĐÃ bật. Khách tự đóng hộp của máy → im lặng; POS báo khoá không còn → dấu máy đã xoá, nút biến mất, câu của POS ở ô lỗi.

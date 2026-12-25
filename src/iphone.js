@@ -50,7 +50,7 @@ export const duongNoiBo = (d) => typeof d === 'string' && /^\/(?![/\\])/.test(d)
 // ----- 1–2: thông tin khung, báo gói web chạy được -----
 export const thongTinKhung = trong(async () => {
   const r = await goi(() => khung().Plugins.TQDKhung.thongTin());
-  return r.loi ? r : { cau_noi: r.cau_noi, phien_ban_app: r.phien_ban_app, ma_goi_web: r.ma_goi_web, passkey: r.passkey === true }; // passkey: v4
+  return r.loi ? r : { cau_noi: r.cau_noi, phien_ban_app: r.phien_ban_app, ma_goi_web: r.ma_goi_web, ...(r.passkey === true ? { passkey: true } : {}) }; // passkey: v4
 });
 let daBaoSanSang = false;
 /** Gọi ĐÚNG MỘT lần sau lần vẽ đầu của App (gói mới không báo trong 10 giây → khung quay về gói trước). */
