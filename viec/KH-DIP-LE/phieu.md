@@ -21,13 +21,14 @@ public/anh/tet/*
 kiem_tra_truoc_khi_giao.js
 cong_cu/thu_KHDIPLE.js
 cong_cu/thu_KHTET1.js
+cong_cu/thu_KHADMIN1.js
 thiet_ke/QUYET_DINH_APPKH.md
 viec/KH-DIP-LE/*
 viec/KH-DIP-LE/so_anh/*
 ## Bài cũ đổi theo luật mới
 cong_cu/thu_KHTET1.js — màn mở bỏ khẩu hiệu + dòng năm (chủ quán 25.12 chọn bố cục thoáng); khoá dip.tet.xuan bỏ
 ## Bài thử cũ sửa
-(không)
+cong_cu/thu_KHADMIN1.js — ca Chromium "danh sách" bỏ qua mục có bảng sửa riêng (`bang`); bảng riêng có bài thu_KHDIPLE
 ## Nghiệm thu
 - thu_KHDIPLE, thu_KHTET1 xanh (tĩnh + Chromium); `--day-du`, cổng xanh.
 - Mọi thứ mới có khoá + `data-nd`, sửa được ở /admin (Chữ của màn này / Tìm chữ "dịp"): `dip.ds`, `dip.tet.anhHoa`, `dip.tet.anhHoaNha`.
