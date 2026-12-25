@@ -46,3 +46,4 @@ html.dip-tet.tetco-manMo .e3s .e3-roof, html.dip-tet.tetco-manMo .e3s .e3-col{ v
 .tet-mo.mau-a .tet-chuc{ bottom:auto; top:21%; color:#9B1B1B; text-shadow:0 1px 0 rgba(255,255,255,.6); }
 /* mẫu A nền ngà: khẩu hiệu B2.3 (vàng nhạt) chìm → đổi đỏ son chỉ khi áo Tết mẫu A đang phủ */
 html.dip-tet.tetco-manMo .e3s:has(.tet-mo.mau-a) .khau-hieu{ color:#9B1B1B; text-shadow:none; }
+@media (max-height:700px){ .tet-mo.mau-a .tet-chuc{ top:14%; } }
