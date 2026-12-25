@@ -20,6 +20,9 @@ src/noiDung/nd/faceId.js
 src/noiDung/nd/index.js
 src/noiDung/nd/loiQuay.js
 src/noiDung/manNhom.js
+src/chinhSach.js
+src/noiDung/coDinh/chinh_sach_v3.md
+thiet_ke/QUYET_DINH_APPKH.md
 cong_cu/thu_*.js
 cong_cu/no_chu_cung.txt
 viec/KH-THU-TONG-1/pos_gia.js
@@ -32,7 +35,8 @@ viec/FACEID-1/so_anh/*
 ## Nghiệm thu
 - `node cong_cu/thu_KHFACEID1.js` xanh, đỏ trên main; đột biến tay `viec/FACEID-1/dot_bien_tay.js` bắt hết.
 - Đầu-cuối với POS thật (cục bộ) + Chromium có máy xác thực ảo: kho POS `viec/FACEID-1/thu_dau_cuoi.js` xanh.
-- Bật cần mật khẩu (trừ khi vừa xác minh mã / vừa đăng nhập bằng mật khẩu ở bảng mời) — soát bảo mật 25.12.
+- Gạt là bật ngay, KHÔNG hỏi mật khẩu (chủ quán 25.12 21:18: "Không cần nhập mật khẩu lúc gạt").
+- Chính sách riêng tư bản mới `chinh_sach_v3.md` nêu dữ liệu Face ID ở mọi chỗ liên quan; bản v2 giữ từng byte; số phiên bản 3 → khách đồng ý lại một lần (chủ quán 25.12 21:20: "1 có 2 có , sửa luôn tất cả các chỗ").
 - Công tắc tắt / máy không dùng được → màn y như trước. Mọi chữ mới có khoá + `data-nd`, tới được ở /admin: Đi tới màn → Chữ của màn này / Tìm chữ (khoá `fd.*`, `hien.faceid*`, `loiQuay.PASSKEY_*`).
 - `npm test` không thêm dòng đỏ so với main; `--day-du`; cổng.
 ## Việc song song
