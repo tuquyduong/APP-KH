@@ -37,3 +37,55 @@ export function dipDangBat(chuoi, { theoLich = true, batNgay = false } = {}) {
   if (batNgay) return 'tet';
   return theoLich && trongTet(chuoi) ? 'tet' : null;
 }
+
+// ---------- Dịp lễ tự thêm (KH-DIP-LE, chủ quán 25.12.2026) — danh sách `dip.ds` trong kho nội dung ----------
+/** Bảng màu áo (màu thật ở giaoDien/dip_tet.css, html[data-dip-mau]). */
+export const MAU_DIP = ['do', 'hong', 'xanh', 'lam', 'cam'];
+export const LAP_DIP = ['1', 'd', 'a']; // chỉ một lần · hằng năm theo dương · hằng năm theo âm
+export const CHE_DIP = ['lich', 'bat', 'tat'];
+const MA_TET = 'tet';
+const laNgay = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) && !!ngayCua(s);
+const jd = (chuoi) => { const n = ngayCua(chuoi); return n ? LUNAR.jdFromDate(n.d, n.m, n.y) : NaN; };
+const trongVong = (x, a, b) => (a <= b ? x >= a && x <= b : x >= a || x <= b); // khoảng vắt qua cuối năm
+
+/** Ngày `chuoi` có nằm trong khoảng của dịp `d` không (chưa xét chế độ). Khoảng sai → false. */
+export function trongDip(d, chuoi) {
+  if (d.ma === MA_TET) return trongTet(chuoi);
+  const hom = String(chuoi || '').slice(0, 10);
+  if (!laNgay(hom) || !laNgay(d.tu) || !laNgay(d.den) || d.den < d.tu) return false;
+  if (d.lap === 'd') return trongVong(hom.slice(5), d.tu.slice(5), d.den.slice(5));
+  if (d.lap === 'a') {
+    const so = (x) => { const a = amLich(x); return a && a.m * 100 + a.d; };
+    return !amLich(hom).leap && trongVong(so(hom), so(d.tu), so(d.den));
+  }
+  return hom >= d.tu && hom <= d.den;
+}
+const soNgay = (d) => (d.ma === MA_TET ? 17 : jd(d.den) - jd(d.tu) + 1);
+
+/**
+ * Dịp khoác hôm nay trong `ds` (mỗi ngày MỘT áo): "Bật ngay" thắng; rồi tới dịp theo lịch. Trùng ngày → dịp ngắn ngày hơn;
+ * có dịp chọn xen kẽ (`xen: 'xen'`) → các dịp trùng thay nhau từng ngày. Không có → null.
+ */
+export function chonDip(ds, chuoi) {
+  const bat = ds.find((d) => d.che === 'bat');
+  if (bat) return bat;
+  const co = ds.filter((d) => d.che === 'lich' && trongDip(d, chuoi)).sort((a, b) => soNgay(a) - soNgay(b));
+  if (co.length > 1 && co.some((d) => d.xen === 'xen')) return co[jd(chuoi) % co.length];
+  return co[0] || null;
+}
+
+/** Các dịp khác trùng ngày với `d` trong một năm kể từ `tuNgay` (để /admin báo). */
+export function dipTrung(d, ds, tuNgay) {
+  const j0 = jd(tuNgay);
+  if (!Number.isFinite(j0)) return [];
+  const ngay = Array.from({ length: 366 }, (_, i) => { const n = LUNAR.jdToDate(j0 + i); return `${n.y}-${String(n.m).padStart(2, '0')}-${String(n.d).padStart(2, '0')}`; }).filter((x) => trongDip(d, x));
+  return ds.filter((x) => x !== d && x.che !== 'tat' && ngay.some((n) => trongDip(x, n)));
+}
+
+/** Mã chỗ còn thiếu của một dịp trước khi lưu: 'ten' | 'ngay' | 'nguoc' | 'anh' | ''. */
+export function thieuDip(d) {
+  if (!String(d.ten || '').trim()) return 'ten';
+  if (!laNgay(d.tu) || !laNgay(d.den)) return 'ngay';
+  if (d.den < d.tu) return 'nguoc';
+  return d.anhMo ? '' : 'anh';
+}

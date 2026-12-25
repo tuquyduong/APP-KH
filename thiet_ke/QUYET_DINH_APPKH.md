@@ -4,6 +4,8 @@
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
 ## 25.12.2026
+- **21:13 — Áo dịp lễ, chốt lần hai (KH-DIP-LE):** cách thêm dịp "Đúng ý, làm như bản này"; trùng ngày → dịp ngắn ngày hơn được hiện, "2 dịp trùng thì có thể hiện xen kẽ"; màn mở thoáng (logo, tên quán, một lời chúc); logo hiện dần + ảnh phóng nhẹ + hình rơi.
+  "Bông hoa ở nút home màu nên tương phản với màu nền để nổi" → Trang chủ hoa đào hồng đậm, nút khác hoa mai vàng, đều viền trắng; chỉ nút đang chọn có hoa.
 - **08:23 — "Làm tất cả những việc bạn có thể" → làm áo Tết (KH-TET-1):** khoác đủ 9 chỗ đã duyệt; màn mở mặc định mẫu B (đỏ son), đổi sang mẫu A bằng công tắc ở /admin; tự bật 23 Chạp → mùng 10 theo giờ POS; "Bật ngay" để xem trước.
 - **03:23 — Màn mở: bỏ nút âm thanh, chạm màn CHỈ để phát tiếng (KH-AMTHANH-2, thay cách của KH-AMTHANH-1):** chỉ giữ nút "Bỏ qua"; vào App bằng "Bỏ qua" hoặc tự vào sau vài giây. Khác demo theo quyết định này.
 

@@ -1,0 +1,157 @@
+#!/usr/bin/env node
+// THỬ KH-DIP-LE — áo dịp lễ tự thêm: đặt ngày (một lần / hằng năm dương / âm), trùng ngày (ngắn hơn hiện, hoặc xen kẽ), bố cục thoáng, hoa ở nút đang chọn, bảng sửa ở /admin.
+// Phần 1: hàm thuần + danh mục · Phần 2: App thật + bảng sửa trong Chromium. KHONG_TRINH_DUYET=1 hoặc không có Playwright → phần 2 BỎ QUA.
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { pathToFileURL } = require('url');
+
+const GOC = path.join(__dirname, '..');
+let dat = 0, hong = 0;
+const k = (ten, dung, them = '') => {
+  if (dung) { dat++; console.log(`  ✓ ${ten}`); } else { hong++; console.log(`  ✗ ${ten}${them ? '  — ' + them : ''}`); }
+};
+const docTho = (f) => { try { return fs.readFileSync(path.join(GOC, f), 'utf8'); } catch { return ''; } };
+const nap = (f) => import(pathToFileURL(path.join(GOC, f)).href);
+
+const DIP = { ten: 'Sinh nhật quán', tu: '2027-02-05', den: '2027-02-06', lap: '1', che: 'lich', xen: 'ngan', chuc: 'Cảm Ơn Quý Khách', nho: 'Tròn 1 tuổi', mau: 'xanh', nen: 'sang', anhMo: '/anh/tet/man_mo_a.webp', anhGoc: '', anhThe: '', anhRoi: '/anh/tet/canh.webp' };
+
+(async () => {
+  const D = await nap('src/dipLe.js'), N = await nap('src/noiDung/nd.js'), { DANH_MUC } = await nap('src/noiDung/nd/index.js');
+  const tet = { ma: 'tet', che: 'lich' }, ten = (d) => (d ? d.ten || d.ma : null);
+  console.log('Phần 1 — hàm thuần');
+  k('A1 một lần: đúng hai đầu ngày; trước / sau → không', D.trongDip(DIP, '2027-02-05T00:00:00') && D.trongDip(DIP, '2027-02-06T23:59:00') && !D.trongDip(DIP, '2027-02-04') && !D.trongDip(DIP, '2027-02-07') && !D.trongDip(DIP, '2028-02-05'));
+  const cn = { ...DIP, lap: 'd', tu: '2026-12-24', den: '2027-01-02' };
+  k('A2 hằng năm theo dương, vắt qua năm mới: 31/12/2029, 01/01/2030 có; 03/01, 23/12 không', D.trongDip(cn, '2029-12-31') && D.trongDip(cn, '2030-01-01') && !D.trongDip(cn, '2030-01-03') && !D.trongDip(cn, '2029-12-23'));
+  const tt = { ...DIP, lap: 'a', tu: '2026-09-20', den: '2026-09-25' }; // 10 → 15 tháng 8 âm năm Bính Ngọ
+  k('A3 hằng năm theo âm: Trung thu 2027 (15/09) có, 16/09 không; năm nay 25/09 có', D.trongDip(tt, '2026-09-25') && D.trongDip(tt, '2027-09-15') && !D.trongDip(tt, '2027-09-16'));
+  k('A4 ngày sai / ngược / trống → không bật, không vỡ', [{ tu: '' }, { den: 'x' }, { tu: '2027-03-01' }].every((x) => !D.trongDip({ ...DIP, ...x }, '2027-02-05')) && !D.trongDip(DIP, '') && D.chonDip([DIP], '') === null);
+  k('B1 trùng Tết → dịp ngắn hơn hiện; hết dịp → lại Tết; ngoài cả hai → không áo', ten(D.chonDip([DIP, tet], '2027-02-05')) === 'Sinh nhật quán' && ten(D.chonDip([tet, DIP], '2027-02-05')) === 'Sinh nhật quán' && ten(D.chonDip([DIP, tet], '2027-02-07')) === 'tet' && D.chonDip([DIP, tet], '2027-03-07') === null);
+  const x5 = ten(D.chonDip([{ ...DIP, xen: 'xen' }, tet], '2027-02-05')), x6 = ten(D.chonDip([{ ...DIP, xen: 'xen' }, tet], '2027-02-06'));
+  k('B2 chọn xen kẽ → hai ngày liền hai áo khác nhau; cùng ngày luôn một áo', x5 !== x6 && [x5, x6].sort().join() === 'Sinh nhật quán,tet' && ten(D.chonDip([{ ...DIP, xen: 'xen' }, tet], '2027-02-05T22:00:00')) === x5);
+  k('B3 "Bật ngay" thắng mọi dịp, kể cả ngoài ngày; "Tắt" → không bao giờ', ten(D.chonDip([DIP, { ...DIP, ten: 'Khác', che: 'bat', tu: '', den: '' }, tet], '2027-02-05')) === 'Khác' && D.chonDip([{ ...DIP, che: 'tat' }], '2027-02-05') === null);
+  k('B4 /admin báo trùng: sinh nhật trùng Tết; dịp tháng 6 không trùng', D.dipTrung(DIP, [DIP, tet], '2026-12-25').length === 1 && D.dipTrung({ ...DIP, tu: '2027-06-01', den: '2027-06-02' }, [tet], '2026-12-25').length === 0);
+  k('B5 thieuDip: tên, ngày, ngày ngược, ảnh màn mở', D.thieuDip(DIP) === '' && D.thieuDip({ ...DIP, ten: ' ' }) === 'ten' && D.thieuDip({ ...DIP, den: '' }) === 'ngay' && D.thieuDip({ ...DIP, den: '2027-01-01' }) === 'nguoc' && D.thieuDip({ ...DIP, anhMo: '' }) === 'anh');
+  const m = DANH_MUC.find((x) => x.khoa === 'dip.ds');
+  k('C1 danh mục dip.ds: hợp lệ; ảnh được trống nhưng KHÔNG nhận ảnh ngoài kho', N.kiemDanhMuc(DANH_MUC).length === 0 && N.hopLe(m, [DIP]) && !N.hopLe(m, [{ ...DIP, anhGoc: 'https://x.y/a.png' }]) && !N.hopLe(m, [{ ...DIP, anhMo: 'javascript:1' }]));
+  k('C2 hoa ở nút: tệp có thật', ['dip.tet.anhHoa', 'dip.tet.anhHoaNha'].every((x) => fs.existsSync(path.join(GOC, 'public', DANH_MUC.find((y) => y.khoa === x).macDinh))));
+  if (process.env.KHONG_TRINH_DUYET === '1') console.log('  BỎ QUA: KHONG_TRINH_DUYET=1');
+  else {
+    let pw = null;
+    try { pw = require('playwright'); } catch { /* không có */ }
+    if (!pw) console.log('  BỎ QUA: không có Playwright ở máy này'); else await trinhDuyet(pw);
+  }
+  console.log(`\n${dat} đạt · ${hong} hỏng`);
+  process.exit(hong ? 1 : 0);
+})().catch((e) => { console.error(e); console.log(`\n${dat} đạt · ${hong + 1} hỏng`); process.exit(1); });
+
+async function trinhDuyet(pw) {
+  const esbuild = require('esbuild');
+  const goi = (await esbuild.build({
+    stdin: { contents: `import './main.jsx';`, resolveDir: path.join(GOC, 'src'), loader: 'jsx' },
+    bundle: true, write: false, format: 'iife', jsx: 'automatic', logLevel: 'silent',
+    loader: { '.css': 'empty', '.json': 'json' }, define: { 'process.env.NODE_ENV': '"production"', 'import.meta.env.VITE_POS_API': '""' },
+  })).outputFiles[0].text;
+  const cssTron = (f) => docTho(f).replace(/@import\s+'\.\/([^']+)';/g, (_, t) => cssTron(path.posix.join(path.posix.dirname(f), t)));
+  const quet = (d) => fs.readdirSync(path.join(GOC, d), { withFileTypes: true }).flatMap((x) => (x.isDirectory() ? quet(path.posix.join(d, x.name)) : /\.jsx?$/.test(x.name) ? [path.posix.join(d, x.name)] : []));
+  const tep = new Set([...docTho('src/main.jsx').matchAll(/import '\.\/(giaoDien\/[^']+\.css)'/g)].map((m) => 'src/' + m[1]));
+  for (const f of quet('src')) for (const m of docTho(f).matchAll(/import '(\.{1,2}\/(?:[\w-]+\/)*giaoDien\/[\w-]+\.css)'/g)) tep.add(path.posix.normalize(path.posix.join(path.posix.dirname(f), m[1])));
+  const HTML = docTho('index.html').replace(/<script type="module"[^>]*><\/script>/, '<script src="/bundle.js"></script>').replace('</head>', `<style>${[...tep].map(cssTron).join('\n')}</style></head>`);
+  const trinh = await pw.chromium.launch({ args: ['--no-sandbox'] });
+
+  async function mo(ten, { bay = '2026-12-25T10:00:00', nd = {}, manDau = false, khach = true, rong = 390 } = {}, chay) {
+    const ctx = await trinh.newContext({ viewport: { width: rong, height: rong > 1000 ? 800 : 844 }, timezoneId: 'Asia/Ho_Chi_Minh' });
+    await ctx.addInitScript(({ nd, manDau, khach }) => {
+      if (khach) localStorage.setItem('kh_token', 'tok-A');
+      localStorage.setItem('kh_nd_ban', JSON.stringify({ so_ban: 1, gia_tri: nd }));
+      if (!manDau) localStorage.setItem('kh_ngay_man_dau', new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10));
+    }, { nd, manDau, khach });
+    await ctx.route('http://kh.test/**', (r) => {
+      const p = new URL(r.request().url()).pathname; const json = (o) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(o) });
+      if (p === '/bundle.js') return r.fulfill({ contentType: 'text/javascript', body: goi });
+      if (p.startsWith('/api/kh')) {
+        const d = p.slice(7);
+        if (d === '/toi') return json({ success: true, khach: { sdt: '0909123456', ten: 'Linh', ngay_tao: '2026-11-01T08:00:00', xung_ho: 'chi', dia_chi: null, qr: 'QR', hang: null } });
+        if (d === '/gio-hoat-dong') return json({ success: true, bay_gio: bay, dang_mo: true, nhan_don: true, hom_nay: null, mo_lai_luc: null, thong_bao: '', lich_tuan: [], ngay_nghi: [] });
+        if (d === '/diem') return json({ success: true, points: 1250, history: [] });
+        if (d === '/voucher') return json({ success: true, data: [], ma_khach_moi: [] });
+        if (d === '/don') return json({ success: true, trang: 1, con_nua: false, data: [] });
+        if (d === '/menu') return json({ success: true, data: [], nhu_cau_ds: [], topping_toi_da_phan: 10, nhom_ds: [], o_co_dinh: { tat_ca: null, nap: null, the: null } });
+        if (d === '/gia-han') return json({ success: true, token: 'tok-A', het_han: '2027-01-19T08:00:00' });
+        return json({ success: true, data: [], points: 0, history: [], dang_chay: false, mon: [] });
+      }
+      if (/\.[a-z0-9]+$/.test(p)) { try { return r.fulfill({ ...(p.endsWith('.svg') ? { contentType: 'image/svg+xml' } : {}), body: fs.readFileSync(path.join(GOC, 'public', decodeURIComponent(p))) }); } catch { return r.fulfill({ status: 404, body: '' }); } }
+      return r.fulfill({ contentType: 'text/html', body: HTML });
+    });
+    const t = await ctx.newPage(); const loi = []; t.on('pageerror', (e) => loi.push(e.message)); t.setDefaultTimeout(6000);
+    try { await t.goto('http://kh.test/trangchu'); await t.waitForSelector('#home .topbar'); await t.waitForTimeout(700); await chay(t); }
+    catch (e) { k(`ca ${ten} dừng giữa chừng`, false, String(e && e.message).split('\n')[0]); } finally { await ctx.close(); }
+    k(`ca ${ten}: không lỗi JS`, loi.length === 0, loi[0]);
+  }
+  const lop = (t) => t.evaluate(() => document.documentElement.className);
+  const coKhung = (t) => t.evaluate(() => { const r = document.querySelector('.phone').getBoundingClientRect(); return r.width > 300 && r.height > 600 && getComputedStyle(document.documentElement).display !== 'none'; });
+  const chu = (t, s) => t.locator(s).first().innerText().catch(() => '');
+
+  const anh = (t, ten2) => (process.env.LUU_ANH_DIR ? t.screenshot({ path: path.join(process.env.LUU_ANH_DIR, ten2 + '.png') }) : null);
+  const hoa = (t) => t.evaluate(() => getComputedStyle(document.querySelector('.tabbar .tab.active'), '::after').backgroundImage);
+  await mo('dip-trung-tet', { bay: '2027-02-05T08:00:00', nd: { 'dip.ds': [DIP] } }, async (t) => {
+    k('D1 trùng Tết: App mặc áo sinh nhật (màu xanh, lời chúc, nhãn tên dịp), không chữ Tết', (await t.evaluate(() => document.documentElement.dataset.dipMau)) === 'xanh' && (await chu(t, '#home .tet-chao')) === 'Cảm Ơn Quý Khách — Tròn 1 tuổi' && /Sinh nhật quán/i.test(await chu(t, '.tet-nhan')));
+    k('D2 ảnh bỏ trống (góc, thẻ) → không khoác chỗ đó; hình rơi có', !/tetco-goc|tetco-the\b/.test(await lop(t)) && (await t.locator('.tet-the').count()) === 0 && (await t.locator('.tet-roi i').count()) === 7);
+    k('D3 tab đang chọn đổi theo màu áo', (await t.locator('.tabbar .tab.active').evaluate((e) => getComputedStyle(e).color)) === 'rgb(27, 82, 51)');
+    await anh(t, 'sinhnhat_trangchu');
+  });
+  await mo('tet-hoa', { nd: { 'dip.tet.batNgay': true } }, async (t) => {
+    k('E1 hoa ở nút: Trang chủ hoa đào, nút khác hoa mai; nằm trong nút, không che chữ', /hoa_dao\.svg/.test(await hoa(t)) && await t.evaluate(() => { const b = document.querySelector('.tabbar .tab.active'), c = getComputedStyle(b, '::after'), s = b.querySelector('span:not(.tab-so)').getBoundingClientRect(), r = b.getBoundingClientRect(); return r.top + parseFloat(c.top) + parseFloat(c.height) <= s.top + 2; }));
+    await anh(t, 'tet_trangchu');
+    await t.locator('.tabbar .tab').nth(1).click(); await t.waitForTimeout(500);
+    k('E1 sang Menu: hoa mai', /hoa_mai\.svg/.test(await hoa(t)));
+    k('E1 chỉ MỘT nút có hoa', (await t.evaluate(() => [...document.querySelectorAll('.tabbar .tab')].filter((b) => /hoa_/.test(getComputedStyle(b, '::after').backgroundImage)).length)) === 1);
+  });
+  await mo('ngay-thuong', {}, async (t) => { k('E2 ngày thường: không hoa, không màu áo', !/hoa_/.test(await hoa(t)) && (await t.evaluate(() => document.documentElement.dataset.dipMau)) === undefined); });
+  for (const [ca, nd2, sang] of [['tet', { 'dip.tet.batNgay': true }, false], ['sinhnhat', { 'dip.ds': [{ ...DIP, che: 'bat' }] }, true]]) for (const rong of [360, 390, 430, 1280]) {
+    await mo(`man-mo-${ca}-${rong}`, { nd: nd2, manDau: true, rong }, async (t) => {
+      const ok = await t.waitForSelector('#splashOverlay .tet-chuc', { state: 'attached' }).then(() => true, () => false);
+      const l = ok && await t.evaluate(() => { const g = (s) => { const r = document.querySelector(s).getBoundingClientRect(); return r.left + r.width / 2; }; const m2 = g('#splashOverlay .tet-mo'); const w = [...document.querySelectorAll('#splashOverlay .e3-w')].map((e) => e.getBoundingClientRect()); const chuTen = (w[0].left + w[w.length - 1].right) / 2; return [g('#splashOverlay .e3-em img'), chuTen, g('#splashOverlay .tet-chuc')].map((x) => Math.abs(x - m2)); /* đo ba MẢNH chữ, không đo khung: khung giữa mà chữ tràn phải (25.12) */ });
+      k(`F1 [${ca} ${rong}] màn mở thoáng: logo, tên quán, lời chúc đúng giữa (lệch < 1,5 px)`, ok && l.every((x) => x < 1.5), JSON.stringify(l));
+      if (rong === 390) { await t.waitForTimeout(3400); await anh(t, `manmo_${ca}`); }
+      k(`F2 [${ca} ${rong}] nền ${sang ? 'sáng' : 'tối'} → lớp chữ đúng`, (await t.locator('.tet-chuc.nen-sang').count()) === (sang ? 1 : 0));
+    });
+  }
+  // Bảng sửa: gắn thẳng DipSua với kho giả
+  const goi2 = (await esbuild.build({ stdin: { contents: `import { createRoot } from 'react-dom/client'; import { useState } from 'react'; import DipSua from './components/DipSua.jsx';
+    const ChonAnh = ({ doi, xet }) => <input type="file" onChange={async (e) => doi('/anh/tet/man_mo_b.webp', await xet(e.target.files[0]))} />;
+    function T() { const [v, dat] = useState(window.__v); return <DipSua v={v} bao={() => {}} ChonAnh={ChonAnh} doi={(x, xem) => { window.__luu = x; window.__xem = xem; dat(x); }} />; }
+    createRoot(document.getElementById('r')).render(<T />);`, resolveDir: path.join(GOC, 'src'), loader: 'jsx' }, bundle: true, write: false, format: 'iife', jsx: 'automatic', logLevel: 'silent', loader: { '.css': 'empty', '.json': 'json' }, define: { 'process.env.NODE_ENV': '"production"', 'import.meta.env.VITE_POS_API': '""' } })).outputFiles[0].text;
+  const t = await (await trinh.newContext({ viewport: { width: 390, height: 844 } })).newPage(); const loi = []; t.on('pageerror', (e) => loi.push(e.message));
+  await t.setContent(`<style>${[...tep, 'src/giaoDien/che_do_sua.css'].map(cssTron).join('\n')} body{overflow:auto!important;height:auto!important;display:block!important}</style><div id="r" style="padding:12px;background:#fff"></div>`);
+  await t.evaluate((v) => { window.__v = v; }, [DIP]); await t.addScriptTag({ content: goi2 });
+  const luu = () => t.evaluate(() => window.__luu), xem = () => t.evaluate(() => window.__xem);
+  await t.getByText('Sửa', { exact: true }).click();
+  k('G1 mở dịp: App phía sau mặc thử (bản xem trước "bật ngay") nhưng bản lưu vẫn "theo lịch"', (await xem())[0].che === 'bat' && (await luu())[0].che === 'lich');
+  k('G2 báo trùng Tết + có lựa chọn xen kẽ', /Trùng ngày với: Tết/.test(await t.locator('.dip-form').innerText()));
+  await t.getByLabel('Khi trùng ngày với dịp khác').selectOption('xen');
+  k('G2 chọn xen kẽ → lưu xen', (await luu())[0].xen === 'xen');
+  await anh(t, 'bang_sua');
+  await t.getByText('‹ Danh sách dịp').click(); await t.getByText('+ Thêm dịp').click();
+  await t.getByLabel('Tên dịp (hiện ở nhãn banner)').fill('Trung thu'); await t.getByLabel('Bật từ ngày').fill('2027-09-10'); await t.getByLabel('Đến hết ngày').fill('2027-09-15');
+  await t.locator('[data-anh-dip=anhMo] input[type=file]').setInputFiles(path.join(GOC, 'public/anh/tet/man_mo_a.webp')); await t.waitForTimeout(400);
+  const moi = (await luu())[1];
+  k('G3 thêm dịp mới: tên, ngày, ảnh; App tự nhận nền sáng → chữ tối', (await luu()).length === 2 && moi.ten === 'Trung thu' && moi.tu === '2027-09-10' && moi.anhMo !== '' && moi.nen === 'sang');
+  await t.locator('[data-anh-dip=anhGoc] input[type=file]').setInputFiles(path.join(GOC, 'public/anh/tet/man_mo_a.webp')); await t.waitForTimeout(400);
+  k('G4 hình góc có nền đặc → nhắc dùng PNG tách nền', /nền đặc/.test(await t.locator('[data-anh-dip=anhGoc]').innerText()));
+  k('G4 bảng sửa 390 px không tràn ngang', await t.evaluate(() => document.documentElement.scrollWidth <= 390));
+  await t.getByText('‹ Danh sách dịp').click();
+  const xoa = t.locator('[data-dip="0"] .cs-go button').nth(2); await xoa.click();
+  const con = (await luu()).length; await xoa.click();
+  k('G5 xoá phải bấm hai lần', con === 2 && (await luu()).length === 1 && (await luu())[0].ten === 'Trung thu');
+  // Trong khung sửa chung của /admin (CheDoSuaBang): thiếu ảnh màn mở → không Lưu được + nêu lý do; mở dịp → trang mặc thử
+  const goi3 = (await esbuild.build({ stdin: { contents: `import { createRoot } from 'react-dom/client'; import Bang from './components/CheDoSuaBang.jsx'; import { DANH_MUC } from './noiDung/nd/index.js';
+    window.__ve = (v) => { const e = document.createElement('div'); document.body.replaceChildren(e); createRoot(e).render(<Bang m={DANH_MUC.find((m) => m.khoa === 'dip.ds')} nhap={{ gia_tri: v, luc: '', nguoi: '' }} soBan={1} coSua khiGo={(x) => { window.__go = x; }} khiDaLuu={() => {}} bao={() => {}} dong={() => {}} />); };`, resolveDir: path.join(GOC, 'src'), loader: 'jsx' }, bundle: true, write: false, format: 'iife', jsx: 'automatic', logLevel: 'silent', loader: { '.css': 'empty', '.json': 'json' }, define: { 'process.env.NODE_ENV': '"production"', 'import.meta.env.VITE_POS_API': '""' } })).outputFiles[0].text;
+  await t.addScriptTag({ content: goi3 });
+  await t.evaluate((v) => window.__ve(v), [{ ...DIP, anhMo: '' }]); await t.waitForSelector('.cs-next');
+  k('G7 khung /admin: thiếu ảnh màn mở → nút Lưu mờ + nói lý do', (await t.locator('.cs-next').isDisabled()) && /thiếu ảnh màn mở/.test(await t.locator('body').innerText()));
+  await t.evaluate((v) => window.__ve(v), [DIP]); await t.waitForTimeout(200); await t.getByText('Sửa', { exact: true }).click();
+  k('G7 đủ → Lưu được; mở dịp → trang mặc thử', !(await t.locator('.cs-next').isDisabled()) && (await t.evaluate(() => window.__go))[0].che === 'bat');
+  k('G6 bảng sửa: không lỗi JS', loi.length === 0, loi[0]);
+  await trinh.close();
+}

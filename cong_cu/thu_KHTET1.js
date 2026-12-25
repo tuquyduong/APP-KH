@@ -33,7 +33,8 @@ const nap = (f) => import(pathToFileURL(path.join(GOC, f)).href);
   k('A3 mỗi chỗ một công tắc hien.dip.tet.<chỗ>, bật sẵn; "tự theo lịch" bật sẵn, "bật ngay" + "mẫu A" tắt sẵn', D && D.CHO_TET.every((c) => muc(`hien.dip.tet.${c}`) && muc(`hien.dip.tet.${c}`).macDinh === true)
     && muc('hien.dip.tet') && muc('hien.dip.tet').macDinh === true && muc('dip.tet.batNgay') && muc('dip.tet.batNgay').macDinh === false && muc('dip.tet.mauA') && muc('dip.tet.mauA').macDinh === false);
   k('A4 ảnh đổi được ở /admin (màn mở B / A, cành góc, bông thẻ, cánh rơi) — tệp có thật trong public/', ['dip.tet.anhManMo', 'dip.tet.anhManMoA', 'dip.tet.anhGoc', 'dip.tet.anhThe', 'dip.tet.anhCanh'].every((x) => muc(x) && muc(x).loai === 'anh' && fs.existsSync(path.join(GOC, 'public', muc(x).macDinh))));
-  k('A4 chữ sửa được: lời chúc, dòng năm, lời chúc Trang chủ, nhãn banner ({nam} App tự tính)', ['dip.tet.chuc', 'dip.tet.xuan', 'dip.tet.chao', 'dip.tet.nhan'].every((x) => muc(x) && muc(x).loai === 'chu') && ['dip.tet.xuan', 'dip.tet.chao', 'dip.tet.nhan'].every((x) => /\{nam\}/.test(muc(x).macDinh)));
+  k('A4 chữ sửa được: lời chúc, lời chúc Trang chủ, nhãn banner ({nam} App tự tính)', ['dip.tet.chuc', 'dip.tet.chao', 'dip.tet.nhan'].every((x) => muc(x) && muc(x).loai === 'chu') && ['dip.tet.chao', 'dip.tet.nhan'].every((x) => /\{nam\}/.test(muc(x).macDinh)));
+  k('A4 màn mở áo Tết chỉ MỘT lời chúc: bỏ khoá dòng năm dip.tet.xuan (chủ quán 25.12, KH-DIP-LE)', !muc('dip.tet.xuan') && !!muc('dip.tet.chuc'));
   const dl = docTho('src/components/DipLe.jsx'), css = docTho('src/giaoDien/dip_tet.css');
   k('A5 lớp trên <html> là tetco-<chỗ> — KHÔNG trùng lớp phần tử (.tet-roi / .tet-the: trùng thì <html> ăn display:none, App trắng màn)',
     /h\.classList\.add\(`tetco-\$\{c\}`\)/.test(dl) && !/html\.dip-tet\.tet-(?!co)/.test(css) && !/classList\.add\(`tet-/.test(dl));
@@ -136,16 +137,16 @@ async function trinhDuyet(pw) {
   });
   await mo('man-mo-b', { nd: { 'dip.tet.batNgay': true }, manDau: true }, async (t) => {
     await t.waitForSelector('#splashOverlay .tet-mo', { state: 'attached' });
-    k('D1 màn mở: ảnh mẫu B phủ màn + "Chúc Mừng Năm Mới" + "Xuân Đinh Mùi"; nút "Bỏ qua" vẫn bấm được (nằm trên ảnh)', /man_mo_b\.webp/.test(await t.locator('.tet-mo').getAttribute('style'))
-      && (await chu(t, '.tet-mo .tet-chuc span')) === 'Chúc Mừng Năm Mới' && /Xuân Đinh Mùi/i.test(await chu(t, '.tet-mo .tet-chuc small'))
+    k('D1 màn mở: ảnh mẫu B phủ màn + MỘT lời chúc "Chúc Mừng Năm Mới" (bố cục thoáng, chủ quán 25.12), không khẩu hiệu; nút "Bỏ qua" vẫn bấm được (nằm trên ảnh)', /man_mo_b\.webp/.test(await t.locator('.tet-mo').getAttribute('style'))
+      && (await chu(t, '.e3-brand .tet-chuc')) === 'Chúc Mừng Năm Mới' && (await t.locator('.e3-brand .khau-hieu, .e3-dv').count()) === 0
       && await t.evaluate(() => Number(getComputedStyle(document.querySelector('#skipBtn')).zIndex) > Number(getComputedStyle(document.querySelector('.tet-mo')).zIndex)));
-    k('D1 thương hiệu (biểu tượng, chữ, khẩu hiệu, thanh tiến trình) nằm TRÊN ảnh Tết; mái đình ẩn; mặc định không lớp mau-a', await t.evaluate(() => {
+    k('D1 thương hiệu (biểu tượng, chữ, thanh tiến trình) nằm TRÊN ảnh Tết; mái đình ẩn; mặc định không lớp nen-sang', await t.evaluate(() => {
       const z = (s) => Number(getComputedStyle(document.querySelector(s)).zIndex); return z('.e3-brand') > z('.tet-mo') && z('.e3-prog') > z('.tet-mo') && getComputedStyle(document.querySelector('.e3-roof')).visibility === 'hidden'; })
-      && !/mau-a/.test(await t.locator('.tet-mo').getAttribute('class')));
+      && !/nen-sang/.test(await t.locator('.tet-mo').getAttribute('class')));
   });
   await mo('man-mo-a', { nd: { 'dip.tet.batNgay': true, 'dip.tet.mauA': true }, manDau: true }, async (t) => {
     await t.waitForSelector('#splashOverlay .tet-mo', { state: 'attached' });
-    k('D2 chọn mẫu A ở /admin → ảnh thuỷ mặc + lớp mau-a (chữ đỏ)', /man_mo_a\.webp/.test(await t.locator('.tet-mo').getAttribute('style')) && /mau-a/.test(await t.locator('.tet-mo').getAttribute('class')));
+    k('D2 chọn mẫu A ở /admin → ảnh thuỷ mặc + lớp nen-sang (chữ đỏ)', /man_mo_a\.webp/.test(await t.locator('.tet-mo').getAttribute('style')) && /nen-sang/.test(await t.locator('.tet-mo').getAttribute('class')));
   });
   await mo('man-mo-rong', { nd: { 'dip.tet.batNgay': true }, manDau: true, rong: 1280 }, async (t) => {
     await t.waitForSelector('#splashOverlay .tet-mo', { state: 'attached' });

@@ -39,7 +39,7 @@ export function hopLe(m, gt) {
       const goc = new Set((Array.isArray(m.macDinh) ? m.macDinh : []).map((x) => cauTruc(m, x)));
       const kc = (m.khoaCauTruc || []).length > 0;
       return gt.every((x) => laDoiTuong(x) && Object.keys(x).every((t) => t in m.truong)
-        && Object.keys(m.truong).every((t) => laChuoi(x[t]) && (m.truong[t] !== 'anh' || anhDung(x[t]))) && (!kc || goc.has(cauTruc(m, x))))
+        && Object.keys(m.truong).every((t) => laChuoi(x[t]) && (m.truong[t] !== 'anh' || anhDung(x[t])) && (m.truong[t] !== 'anhTrong' || x[t] === '' || anhDung(x[t]))) && (!kc || goc.has(cauTruc(m, x))))
         && (!kc || new Set(gt.map((x) => cauTruc(m, x))).size === gt.length) // mỗi ô một khoá cấu trúc (khoá React, lọc món)
         && !dongTrung(m, gt); // F2: không hai dòng giống hệt ở MỌI danh sách (vd home.feat.mon trùng mã → trùng khoá React)
     }
@@ -120,7 +120,7 @@ export const ndAnh = (khoa) => duongAnh(lay(khoa) || '');
 export function ndDs(khoa) {
   const v = lay(khoa) || [];
   const m = MUC.get(khoa);
-  const tAnh = m && m.truong ? Object.keys(m.truong).filter((t) => m.truong[t] === 'anh') : [];
+  const tAnh = m && m.truong ? Object.keys(m.truong).filter((t) => m.truong[t] === 'anh' || m.truong[t] === 'anhTrong') : []; // anhTrong = ảnh được để trống (KH-DIP-LE)
   if (!tAnh.length || !v.some((x) => tAnh.some((t) => TIEN_TO_KHO.test(String(x[t]))))) return v;
   if (!nhoAnh.has(v)) nhoAnh.set(v, v.map((x) => ({ ...x, ...Object.fromEntries(tAnh.map((t) => [t, duongAnh(x[t])])) })));
   return nhoAnh.get(v);

@@ -1,0 +1,6 @@
+KH-DIP-LE — đỏ → xanh
+Gốc (main 4c1f3c54): thu_KHDIPLE đỏ (chưa có trongDip / chonDip); thu_KHTET1 bản mới đỏ ở A4 (còn khoá dip.tet.xuan).
+Nhánh: thu_KHDIPLE 11 đạt · 0 hỏng (có Chromium 55); thu_KHTET1 12 đạt · 0 hỏng (có Chromium 41).
+Đột biến tay đỏ: bỏ xen kẽ; bỏ "ngắn hơn hiện"; bỏ "Bật ngay thắng"; thu khung chữ thay vì thu nguyên khối (F1 lệch 16–20 px).
+SỐ CA cong_cu/thu_KHDIPLE.js: 11
+SỐ CA cong_cu/thu_KHTET1.js: 12

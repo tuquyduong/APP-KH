@@ -602,7 +602,7 @@ async function trinhDuyet(pw) {
     const loai = { chu: 'input.cs-in', doan: 'textarea.cs-ta', nut: 'select', anh: '.cs-up input[type="file"]', danhsach: '.cs-dong, .cs-undo', battat: 'input[type="checkbox"]' };
     const daLoai = {};
     for (const [l, sel] of Object.entries(loai)) {
-      const m = DM.find((x) => x.loai === l && coRow.has(x.khoa));
+      const m = DM.find((x) => x.loai === l && !x.bang && coRow.has(x.khoa));
       if (!m) { daLoai[l] = 'không có mục'; continue; }
       if (!(await t.locator('#sheetCms [data-chu-man]').count())) { await t.click(`.cms-bar button:has-text("${QT.qt('chuMan')}")`); await t.locator('[data-chu-man]').first().waitFor(); }
       await t.locator(`[data-chu-man="${m.khoa}"]`).click();

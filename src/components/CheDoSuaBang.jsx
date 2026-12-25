@@ -5,6 +5,8 @@ import { hopLe, choDien, duongAnh, banDangDung, anhDung, dongTrung } from '../no
 import { DICH } from '../noiDung/nd/index.js';
 import { luuNhap, boNhap, taiAnhLen, GIOI_HAN } from '../noiDung/khoNoiDung.js';
 import { qt } from '../noiDung/quanTri.js';
+import { thieuDip } from '../dipLe.js';
+import DipSua from './DipSua.jsx';
 
 const sao = (v) => (v === undefined ? v : JSON.parse(JSON.stringify(v)));
 /** Giá trị của mục `m` trong một bộ giá trị (bản đang chạy / một phiên bản) — sai luật hoặc thiếu → macDinh. */
@@ -68,7 +70,7 @@ export async function nenAnh(tep, tiLe) {
 }
 
 /** Ô chọn ảnh: chọn → nén → tải lên kho → `doi(url)`. */
-function ChonAnh({ v, tiLe, doi, bao, nho }) {
+function ChonAnh({ v, tiLe, doi, bao, nho, xet }) {
   const [dang, datDang] = useState(false);
   const chon = async (e) => {
     const tep = e.target.files && e.target.files[0];
@@ -78,7 +80,7 @@ function ChonAnh({ v, tiLe, doi, bao, nho }) {
     try {
       const b = await nenAnh(tep, tiLe);
       const r = await taiAnhLen(b, duoiAnh(b));
-      doi(r.url);
+      doi(r.url, xet ? await xet(tep) : undefined);
       bao(qt('anhXong', { truoc: Math.round(tep.size / 1024), sau: Math.round(b.size / 1024) }));
     } catch (x) { bao((x && x.message) || qt('anhLoi')); }
     datDang(false);
@@ -132,8 +134,9 @@ function lyDo(m, v) {
 export default function CheDoSuaBang({ m, nhap, soBan, coSua, canhBao, khiGo, khiDaLuu, bao, dong }) {
   const [v, datV] = useState(() => sao(nhap && hopLe(m, nhap.gia_tri) ? nhap.gia_tri : giaTriChay(m))); // nháp sai dạng (danh mục đổi loại…) → không vỡ bảng
   const [dang, datDang] = useState(false);
-  const doi = (x) => { datV(x); khiGo(x); };
-  const ly = lyDo(m, v);
+  const doi = (x, xem) => { datV(x); khiGo(xem === undefined ? x : xem); }; // `xem`: bản chỉ để xem trước (dịp lễ đang sửa) — không phải giá trị lưu
+  const thieu = m.bang === 'dip' ? v.map(thieuDip).find(Boolean) : '';
+  const ly = lyDo(m, v) || (thieu ? qt(`dip.thieu.${thieu}`) : '');
   const lam = async (f, chu) => {
     datDang(true);
     try { await f(); bao(chu); await khiDaLuu(); } catch (e) { bao(e.message); }
@@ -162,7 +165,8 @@ export default function CheDoSuaBang({ m, nhap, soBan, coSua, canhBao, khiGo, kh
     o = Array.isArray(m.chon) && m.chon.length === 2
       ? <div className="cs-chon" role="radiogroup" aria-label={m.ten}>{[false, true].map((x) => <button key={String(x)} type="button" role="radio" aria-checked={(v !== false) === x} className={(v !== false) === x ? 'on' : ''} onClick={() => doi(x)}>{m.chon[x ? 1 : 0]}</button>)}</div>
       : <label className="cs-bat"><input type="checkbox" checked={v !== false} onChange={(e) => doi(e.target.checked)} /> {v !== false ? qt('hien') : qt('an')}</label>;
-  } else if (m.loai === 'danhsach') {
+  } else if (m.bang === 'dip') o = <DipSua v={v} doi={(x, xem) => doi(x, xem)} bao={bao} ChonAnh={ChonAnh} />;
+  else if (m.loai === 'danhsach') {
     const kc = m.khoaCauTruc || [];
     const doiDong = (i, t, x) => doi(v.map((d, j) => (j === i ? { ...d, [t]: x } : d)));
     const doiCho = (i, j) => { const a = v.slice(); [a[i], a[j]] = [a[j], a[i]]; doi(a); };
