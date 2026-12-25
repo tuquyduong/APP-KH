@@ -1,0 +1,4 @@
+KH-FACEID-0 — đỏ → xanh
+Bài thu_KHAASA1 (luật mới) trên tệp AASA của main 32a47884 (không dist/): 17 đạt · 2 hỏng (webcredentials).
+Nhánh: 19/0 (có dist mới: 21/0).
+SỐ CA cong_cu/thu_KHAASA1.js: 19

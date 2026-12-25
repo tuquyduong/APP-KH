@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// THỬ KH-AASA-1 — tệp apple-app-site-association: link tuquyduong.com mở thẳng App iPhone, trừ /admin. Chỉ đọc tệp tĩnh (không mạng, không trình duyệt).
+// THỬ KH-AASA-1 (+ KH-FACEID-0) — tệp apple-app-site-association: link tuquyduong.com mở thẳng App iPhone, trừ /admin; webcredentials cho Face ID tự điền mật khẩu. Chỉ đọc tệp tĩnh (không mạng, không trình duyệt).
 // Chạy: node cong_cu/thu_KHAASA1.js → dòng cuối "n đạt · m hỏng". Có dist/ (sau vite build) thì so thêm bản dựng.
 'use strict';
 const fs = require('fs');
@@ -46,7 +46,10 @@ k('components có đúng hai thành phần', tp.length === 2);
 k('thành phần ĐẦU loại /admin* (exclude: true)', !!tp[0] && tp[0]['/'] === '/admin*' && tp[0].exclude === true, JSON.stringify(tp[0]));
 k('thành phần SAU là /* (không loại)', !!tp[1] && tp[1]['/'] === '/*' && !tp[1].exclude, JSON.stringify(tp[1]));
 k('thành phần loại /admin* giữ chữ có dấu trong comment', !!tp[0] && typeof tp[0].comment === 'string' && /quản trị/.test(tp[0].comment) && /App/.test(tp[0].comment));
-k('không có khoá webcredentials (phiếu cấm)', nd !== null && !('webcredentials' in nd));
+// KH-FACEID-0 (chủ quán 25.12): mở webcredentials để iPhone tự điền mật khẩu đã lưu (Face ID) cả trong App iPhone — cùng MỘT App ID, không thêm gì khác
+const wc = nd && nd.webcredentials;
+k(`webcredentials.apps đúng MỘT chuỗi ${ID_APP} (Face ID tự điền mật khẩu trong App iPhone)`, !!wc && Array.isArray(wc.apps) && wc.apps.length === 1 && wc.apps[0] === ID_APP && Object.keys(wc).length === 1, JSON.stringify(wc));
+k('tệp chỉ có hai khoá applinks + webcredentials', nd !== null && JSON.stringify(Object.keys(nd)) === JSON.stringify(['applinks', 'webcredentials']), nd ? Object.keys(nd).join(', ') : '');
 
 console.log('— A2 public/_headers');
 const kh = khoiHeaders(co('public/_headers') ? doc('public/_headers') : '');
