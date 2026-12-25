@@ -28,15 +28,21 @@ html.dip-tet.tetco-nen #home .aurora-bg .a3{ background:#F28C28; }
 @media (prefers-reduced-motion:reduce){ .tet-roi{ display:none !important; } }
 
 /* 7 · Thanh tab dưới */
-html.dip-tet.tetco-tab .tabbar{ box-shadow:inset 0 2px 0 #E2B13C; }
-html.dip-tet.tetco-tab .tab.active, html.dip-tet.tetco-tab .tab.active .ico{ color:#B3001B; }
+html.dip-tet.tetco-tab .tabbar{ box-shadow:inset 0 2px 0 #E2B13C, 0 -4px 14px rgba(142,27,76,.07); }
+html.dip-tet.tetco-tab .tab.active{ --c:#B3001B !important; } /* tab dùng màu --c (demo .tab.active{color:var(--c)}) — đổi biến, không đè color */
 
 /* 8 · Nút chính */
 html.dip-tet.tetco-nut .checkout-btn:not(.btn-disabled), html.dip-tet.tetco-nut .detail-addcart:not(.btn-disabled){ background:linear-gradient(135deg,#C8102E,#8E0A1F); color:#FFE29A; }
 
 /* 9 · Màn mở: ảnh Tết phủ màn (che mái đình + biểu tượng) + lời chúc (ManDau.jsx) — nút "Bỏ qua" / loa vẫn ở trên */
 html.dip-tet .e3s .e3-skip, html.dip-tet .e3s .e3-snd{ z-index:5; }
-.tet-mo{ position:absolute; inset:0; z-index:4; pointer-events:none; background-position:center; background-size:cover; background-repeat:no-repeat; }
-.tet-mo .tet-chuc{ position:absolute; left:0; right:0; top:40%; text-align:center; color:#FFE29A; text-shadow:0 1px 3px rgba(60,10,5,.6); font-size:24px; font-weight:600; line-height:1.25; letter-spacing:1px; }
+/* giữ thương hiệu (biểu tượng, chữ Tứ Quý Đường, khẩu hiệu B2.3, thanh tiến trình — z 3) nằm TRÊN ảnh Tết; chỉ ẩn mái đình + cột của ngày thường */
+html.dip-tet.tetco-manMo .e3s .e3-roof, html.dip-tet.tetco-manMo .e3s .e3-col{ visibility:hidden; }
+/* màn rộng: ảnh Tết nằm trong cột giữa như cổng màn mở (man_rong.css --mr-le) */
+@media (min-width:1024px){ .e3s .tet-mo{ left:var(--mr-le); right:var(--mr-le); } }
+.tet-mo{ position:absolute; inset:0; z-index:2; pointer-events:none; background-position:center; background-size:cover; background-repeat:no-repeat; }
+.tet-mo .tet-chuc{ position:absolute; left:0; right:0; bottom:calc(env(safe-area-inset-bottom, 0px) + 92px); text-align:center; color:#FFE29A; text-shadow:0 1px 3px rgba(60,10,5,.6); font-size:24px; font-weight:600; line-height:1.25; letter-spacing:1px; }
 .tet-mo .tet-chuc small{ display:block; font-family:inherit; font-size:13px; letter-spacing:2px; text-transform:uppercase; margin-top:4px; }
-.tet-mo.mau-a .tet-chuc{ color:#9B1B1B; text-shadow:0 1px 0 rgba(255,255,255,.6); }
+.tet-mo.mau-a .tet-chuc{ bottom:auto; top:21%; color:#9B1B1B; text-shadow:0 1px 0 rgba(255,255,255,.6); }
+/* mẫu A nền ngà: khẩu hiệu B2.3 (vàng nhạt) chìm → đổi đỏ son chỉ khi áo Tết mẫu A đang phủ */
+html.dip-tet.tetco-manMo .e3s:has(.tet-mo.mau-a) .khau-hieu{ color:#9B1B1B; text-shadow:none; }

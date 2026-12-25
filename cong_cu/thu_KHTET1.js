@@ -65,13 +65,13 @@ async function trinhDuyet(pw) {
   const HTML = docTho('index.html').replace(/<script type="module"[^>]*><\/script>/, '<script src="/bundle.js"></script>').replace('</head>', `<style>${[...tep].map(cssTron).join('\n')}</style></head>`);
   const trinh = await pw.chromium.launch({ args: ['--no-sandbox'] });
 
-  async function mo(ten, { bay = '2026-12-25T10:00:00', nd = {}, manDau = false } = {}, chay) {
-    const ctx = await trinh.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Ho_Chi_Minh' });
-    await ctx.addInitScript(({ nd, manDau }) => {
-      localStorage.setItem('kh_token', 'tok-A');
+  async function mo(ten, { bay = '2026-12-25T10:00:00', nd = {}, manDau = false, khach = true, rong = 390 } = {}, chay) {
+    const ctx = await trinh.newContext({ viewport: { width: rong, height: rong > 1000 ? 800 : 844 }, timezoneId: 'Asia/Ho_Chi_Minh' });
+    await ctx.addInitScript(({ nd, manDau, khach }) => {
+      if (khach) localStorage.setItem('kh_token', 'tok-A');
       localStorage.setItem('kh_nd_ban', JSON.stringify({ so_ban: 1, gia_tri: nd }));
       if (!manDau) localStorage.setItem('kh_ngay_man_dau', new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10));
-    }, { nd, manDau });
+    }, { nd, manDau, khach });
     await ctx.route('http://kh.test/**', (r) => {
       const p = new URL(r.request().url()).pathname; const json = (o) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(o) });
       if (p === '/bundle.js') return r.fulfill({ contentType: 'text/javascript', body: goi });
@@ -122,15 +122,34 @@ async function trinhDuyet(pw) {
     const l = await lop(t);
     k('C4 tắt từng chỗ (cánh rơi, banner) → chỗ đó mất, chỗ khác còn', !l.includes('tetco-roi') && !l.includes('tetco-banner') && l.includes('tetco-goc') && (await t.locator('.tet-roi, .tet-nhan').count()) === 0 && (await t.locator('.tet-the').count()) === 1);
   });
+  await mo('tat-the-chao', { nd: { 'dip.tet.batNgay': true, 'hien.dip.tet.the': false, 'hien.dip.tet.chao': false } }, async (t) => {
+    k('C5 tắt "bông mai thẻ" + "lời chúc Trang chủ" → không bông mai, khẩu hiệu thường; chỗ khác còn', (await t.locator('.tet-the').count()) === 0 && (await t.locator('.tet-chao').count()) === 0
+      && /Đông Y Dưỡng Thể/.test(await chu(t, '#home .topbar [data-nd="home.sub"]')) && (await t.locator('.tet-nhan').count()) === 1);
+    k('C7 thanh tab: mục đang chọn đỏ son (đổi biến --c, thắng màu riêng của tab)', (await t.locator('.tabbar .tab.active').evaluate((e) => getComputedStyle(e).color)) === 'rgb(179, 0, 27)');
+  });
+  await mo('vang-lai', { nd: { 'dip.tet.batNgay': true }, khach: false }, async (t) => {
+    k('C6 khách chưa đăng nhập: thẻ mời KHÔNG có bông mai (không đè nút Đăng nhập); áo vẫn khoác', (await t.locator('.the-moi').count()) >= 1 && (await t.locator('.tet-the').count()) === 0 && /\bdip-tet\b/.test(await lop(t)));
+  });
+  await mo('tat-man-mo', { nd: { 'dip.tet.batNgay': true, 'hien.dip.tet.manMo': false }, manDau: true }, async (t) => {
+    await t.waitForSelector('#splashOverlay', { state: 'attached' }); await t.waitForTimeout(300);
+    k('C8 tắt "màn mở" → màn mở thường (không ảnh Tết, mái đình còn)', (await t.locator('.tet-mo').count()) === 0 && (await t.locator('.e3-roof').evaluate((e) => getComputedStyle(e).visibility)) === 'visible');
+  });
   await mo('man-mo-b', { nd: { 'dip.tet.batNgay': true }, manDau: true }, async (t) => {
     await t.waitForSelector('#splashOverlay .tet-mo', { state: 'attached' });
     k('D1 màn mở: ảnh mẫu B phủ màn + "Chúc Mừng Năm Mới" + "Xuân Đinh Mùi"; nút "Bỏ qua" vẫn bấm được (nằm trên ảnh)', /man_mo_b\.webp/.test(await t.locator('.tet-mo').getAttribute('style'))
       && (await chu(t, '.tet-mo .tet-chuc span')) === 'Chúc Mừng Năm Mới' && /Xuân Đinh Mùi/i.test(await chu(t, '.tet-mo .tet-chuc small'))
       && await t.evaluate(() => Number(getComputedStyle(document.querySelector('#skipBtn')).zIndex) > Number(getComputedStyle(document.querySelector('.tet-mo')).zIndex)));
+    k('D1 thương hiệu (biểu tượng, chữ, khẩu hiệu, thanh tiến trình) nằm TRÊN ảnh Tết; mái đình ẩn; mặc định không lớp mau-a', await t.evaluate(() => {
+      const z = (s) => Number(getComputedStyle(document.querySelector(s)).zIndex); return z('.e3-brand') > z('.tet-mo') && z('.e3-prog') > z('.tet-mo') && getComputedStyle(document.querySelector('.e3-roof')).visibility === 'hidden'; })
+      && !/mau-a/.test(await t.locator('.tet-mo').getAttribute('class')));
   });
   await mo('man-mo-a', { nd: { 'dip.tet.batNgay': true, 'dip.tet.mauA': true }, manDau: true }, async (t) => {
     await t.waitForSelector('#splashOverlay .tet-mo', { state: 'attached' });
     k('D2 chọn mẫu A ở /admin → ảnh thuỷ mặc + lớp mau-a (chữ đỏ)', /man_mo_a\.webp/.test(await t.locator('.tet-mo').getAttribute('style')) && /mau-a/.test(await t.locator('.tet-mo').getAttribute('class')));
+  });
+  await mo('man-mo-rong', { nd: { 'dip.tet.batNgay': true }, manDau: true, rong: 1280 }, async (t) => {
+    await t.waitForSelector('#splashOverlay .tet-mo', { state: 'attached' });
+    k('D3 màn rộng 1280: ảnh Tết nằm trong cột giữa (không phủ hết bề ngang, không cắt thành dải)', await t.evaluate(() => { const r = document.querySelector('.tet-mo').getBoundingClientRect(); return r.left > 100 && r.width < 800 && r.width / r.height > 0.45; }));
   });
   await trinh.close();
 }
