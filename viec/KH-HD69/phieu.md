@@ -18,6 +18,9 @@ src/noiDung/nd/taiKhoan.js
 src/noiDung/nd/loiQuay.js
 src/hoaDon.js
 src/pages/Don.jsx
+src/pages/DangNhap.jsx
+thiet_ke/trao_doi/TRA_LOI_APPKH_GUI_POS_25122026_HD69.md
+viec/KH-HD69/doi_chieu_demo.md
 src/chuongTrinh.js
 src/pages/UuDai.jsx
 src/giaoDien/chuong_trinh.css
@@ -34,7 +37,7 @@ viec/KH-HD69/so_anh/*
 ## Bài thử cũ sửa
 (không)
 ## Nghiệm thu
-- `node cong_cu/thu_KHHD69.js` xanh (tĩnh + Chromium); ĐỎ trên main.
+- `node cong_cu/thu_KHHD69.js` xanh (chỉ phần tĩnh — nạp thẳng api.js / hoaDon.js / chuongTrinh.js); ĐỎ trên main. Phần màn hình: ảnh Chromium ở so_anh/ (390 / 360 / 430, có ca khoá lúc màn mở đang hiện).
 - Mọi chữ mới có khoá + `data-nd`, sửa được ở /admin (khoá `loi.TK_BI_KHOA`, `loi.tkKhoaDen`, `ud.ct.den`); tới được ở /admin: Chữ của màn này / Tìm chữ.
 - `npm test`, `--day-du`, cổng xanh.
 - Thử tay (khi có khách bị khoá ở POS): mở App đang đăng nhập → về màn Đăng nhập, thấy câu của quán (+ "tới …").
