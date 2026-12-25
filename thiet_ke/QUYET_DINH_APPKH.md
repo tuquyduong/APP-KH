@@ -4,6 +4,8 @@
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
 ## 25.12.2026
+- **21:20 — Chính sách riêng tư bản mới (tệp `chinh_sach_v3.md`, FACEID-1):** nêu rõ khi khách bật Face ID / vân tay thì quán lưu mã khoá công khai, loại máy, ngày bật, lần dùng gần nhất; không bao giờ nhận khuôn mặt / vân tay. Thêm loại dữ liệu → số phiên bản 3, khách đồng ý lại một lần (Điều 13). Bản v2 giữ nguyên.
+- **21:18 — Gạt bật Face ID / vân tay KHÔNG hỏi mật khẩu** (FACEID-1): gạt là bật ngay.
 - **08:23 — "Làm tất cả những việc bạn có thể" → làm áo Tết (KH-TET-1):** khoác đủ 9 chỗ đã duyệt; màn mở mặc định mẫu B (đỏ son), đổi sang mẫu A bằng công tắc ở /admin; tự bật 23 Chạp → mùng 10 theo giờ POS; "Bật ngay" để xem trước.
 - **03:23 — Màn mở: bỏ nút âm thanh, chạm màn CHỈ để phát tiếng (KH-AMTHANH-2, thay cách của KH-AMTHANH-1):** chỉ giữ nút "Bỏ qua"; vào App bằng "Bỏ qua" hoặc tự vào sau vài giây. Khác demo theo quyết định này.
 

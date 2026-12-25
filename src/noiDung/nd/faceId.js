@@ -11,8 +11,6 @@ export const FACE_ID = [
   c('fd.phu.tat', 'Mật khẩu & mã PIN: dòng phụ khi đang tắt', 'Không phải gõ mật khẩu mỗi lần vào App'),
   c('fd.phu.bat', 'Mật khẩu & mã PIN: dòng phụ khi đang bật', 'Đang bật trên máy này'),
   c('fd.daBat', 'Thông báo vừa bật xong', '✓ Đã bật'),
-  c('fd.mk', 'Mật khẩu & mã PIN: tên ô hỏi mật khẩu khi bật', 'Nhập mật khẩu để bật'),
-  c('fd.mk.nut', 'Mật khẩu & mã PIN: nút bật sau khi gõ mật khẩu', 'Bật'),
   c('fd.nut', 'Đăng nhập: nút lớn', 'Đăng nhập bằng Face ID / vân tay'),
   c('fd.hoac', 'Đăng nhập: chữ giữa nút lớn và ô mật khẩu', 'hoặc dùng mật khẩu'),
   c('fd.moi.t', 'Bảng mời bật: tiêu đề', 'Lần sau đăng nhập bằng Face ID / vân tay?'),

@@ -202,7 +202,7 @@ export const datMatKhau = (moi, cu) => goi('PUT', '/mat-khau', { mat_khau_moi: m
 // KH-FACEID-1 (hợp đồng v71): Face ID / vân tay. `traLoi` = câu trả lời của máy (passkey.js). Đăng nhập xong → token như mật khẩu.
 export const batDauVaoPasskey = () => goi('POST', '/dang-nhap/passkey/bat-dau');
 export const xongVaoPasskey = (traLoi) => goi('POST', '/dang-nhap/passkey/xong', { tra_loi: traLoi });
-export const batDauBatPasskey = (matKhau) => goi('POST', '/passkey/dang-ky/bat-dau', matKhau ? { mat_khau: matKhau } : undefined);
+export const batDauBatPasskey = () => goi('POST', '/passkey/dang-ky/bat-dau');
 export const xongBatPasskey = (traLoi) => goi('POST', '/passkey/dang-ky/xong', { tra_loi: traLoi });
 export const layPasskey = () => ngam(() => goi('GET', '/passkey')); // thẻ phụ, khách không đợi → ngầm
 export const tatPasskey = (id) => goi('DELETE', `/passkey/${encodeURIComponent(id)}`);

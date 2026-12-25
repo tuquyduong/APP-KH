@@ -11,7 +11,6 @@ import BangNoi from './BangNoi.jsx';
 import Chu from './Chu.jsx';
 import IcoFaceId from './IcoFaceId.jsx';
 import Thongbao from './Thongbao.jsx';
-import { OMatKhau, OSdtAn } from '../pages/DangNhap.jsx';
 import '../giaoDien/face_id.css';
 
 /** Máy dùng được Face ID / vân tay VÀ quán đã mở ở /admin (`hien.faceid`). Chưa biết → null: không nháy nút. Chế độ sửa: hiện theo công tắc để sửa chữ được trên mọi máy. */
@@ -21,9 +20,9 @@ export function dungFaceId() {
   return ndHien('hien.faceid') && (dangCheDoSua() || co);
 }
 
-/** Bật cho khách đang đăng nhập → { xong, loi, ma } (loi '' = khách tự đóng hộp của máy, hoặc đã bật xong). */
-async function bat(sdt, matKhau) {
-  try { const r = await batPasskey(sdt, matKhau); if (r.token) luuToken(r.token); return { xong: true, loi: '' }; } catch (e) { return { xong: false, ma: e.code, loi: e.code === 'HUY' ? '' : e.message }; }
+/** Bật cho khách đang đăng nhập → { xong, loi } (loi '' = khách tự đóng hộp của máy, hoặc đã bật xong). */
+async function bat(sdt) {
+  try { const r = await batPasskey(sdt); if (r.token) luuToken(r.token); return { xong: true, loi: '' }; } catch (e) { return { xong: false, loi: e.code === 'HUY' ? '' : e.message }; }
 }
 
 /** Tài khoản › Mật khẩu & mã PIN: mục "Đăng nhập nhanh" ở trên cùng. Gạt sáng = khoá của máy này CÒN trên POS. Máy không dùng được / chưa tải được → không vẽ gì. */
@@ -33,7 +32,6 @@ export function KhoiFaceId({ sdt }) {
   const [dang, datDang] = useState(false);
   const [loi, datLoi] = useState('');
   const [tb, datTb] = useState('');
-  const [mk, datMk] = useState(null); // null = không hỏi; chuỗi = ô mật khẩu đang mở (POS đòi mật khẩu khi bật, như đổi mật khẩu)
   useEffect(() => {
     if (!co) return undefined;
     let con = true;
@@ -41,20 +39,17 @@ export function KhoiFaceId({ sdt }) {
     return () => { con = false; };
   }, [co]);
   if (!co || on === null) return null;
-  const bo = () => { datMk(null); datLoi(''); }; // gạt lại khi ô mật khẩu đang mở = thôi; chỉ nút "Bật" mới gửi
-  const lam = async () => {
+  const gat = async () => {
     if (dang) return;
     datDang(true); datLoi('');
     if (on) {
       try { await tatTrenMay(); datOn(false); } catch (e) { datLoi(e.message); }
     } else {
-      const r = await bat(sdt, mk || undefined);
-      if (r.xong) { datOn(true); datMk(null); datTb(nd('fd.daBat')); } else if (r.ma === 'PASSKEY_CAN_MAT_KHAU') datMk(''); else datLoi(r.loi);
+      const r = await bat(sdt);
+      if (r.xong) { datOn(true); datTb(nd('fd.daBat')); } else datLoi(r.loi);
     }
     datDang(false);
   };
-  const gui = (e) => { e.preventDefault(); if (mk) lam(); };
-  const gat = () => { if (dang) return undefined; return mk === null ? lam() : bo(); };
   const phu = on ? 'fd.phu.bat' : 'fd.phu.tat';
   return (
     <>
@@ -64,22 +59,14 @@ export function KhoiFaceId({ sdt }) {
         <div className="t"><Chu k="fd.ten" /><Chu k={phu} as="small" /></div>
         <div className={`switch${on ? ' on' : ''}`} />
       </div>
-      {mk !== null && (
-        <form className="card pf-card fd-mk" onSubmit={gui} noValidate>
-          <OSdtAn sdt={sdt} />
-          <div className="pf-row"><Chu k="fd.mk" as="label" htmlFor="fd-mk" /><OMatKhau id="fd-mk" ac="current-password" value={mk} doi={datMk} /></div>
-          <button type="submit" className="checkout-btn giua" disabled={dang || !mk} {...ndDau('fd.mk.nut')}>{nd('fd.mk.nut')}</button>
-        </form>
-      )}
       {loi && <div className="nt-state" role="alert"><Ico ten="warning" s={16} /><div {...ndDau('fd.loi')}>{loi}</div></div>}
       <Thongbao chu={tb} het={() => datTb('')} />
     </>
   );
 }
 
-/** Mời bật MỘT lần trên mỗi máy, sau khi khách đăng nhập bằng mật khẩu (công tắc /admin `hien.faceid.moi`; luật ở passkey.nenMoi). Không mời → gọi `het` ngay, không tự hiện giữa chừng.
- * `matKhau`: mật khẩu khách VỪA gõ, chỉ ở bộ nhớ tới khi bảng đóng — để bật một chạm, không hỏi lại. */
-export function MoiFaceId({ het, matKhau, trang }) {
+/** Mời bật MỘT lần trên mỗi máy, sau khi khách đăng nhập bằng mật khẩu (công tắc /admin `hien.faceid.moi`; luật ở passkey.nenMoi). Không mời → gọi `het` ngay, không tự hiện giữa chừng. */
+export function MoiFaceId({ het, trang }) {
   const co = dungFaceId();
   const dl = dungCua(cuaToi, { that: true }).dl;
   const quyet = useRef(null); // chốt một lần: true = mời, false = thôi
@@ -97,7 +84,7 @@ export function MoiFaceId({ het, matKhau, trang }) {
   const batNgay = async () => {
     if (dang) return;
     datDang(true); datLoi('');
-    const r = await bat(dl.khach.sdt, matKhau);
+    const r = await bat(dl.khach.sdt);
     datDang(false);
     if (r.xong) datTb(nd('fd.daBat')); else datLoi(r.loi);
   };

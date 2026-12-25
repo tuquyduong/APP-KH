@@ -20,9 +20,10 @@ const DB = [
   ['BV-CONG-TAC', F, "return ndHien('hien.faceid') && (dang", 'return (dang', 'F6|G3'],
   ['VS-NUT-MOI-MAY', D, "dungFaceId() && (!!docMay() || dangCheDoSua())", 'dungFaceId()', 'F7'],
   ['BV-XOA-TK', A, "quenMayCua(khachToi && khachToi.sdt); ", '', 'F8'],
-  ['VS-GAT-LA-GUI', F, 'return mk === null ? lam() : bo(); };', 'return lam(); };', 'G11'],
   ['BV-KHOA-DE-SAU', F, 'className="ghost-btn" disabled={dang}', 'className="ghost-btn"', 'G12'],
-  ['BV-VUA-GO-MK', D, "vuaGoMk(mk); xong(", 'xong(', 'F7'],
+  ['BV-VUA-GO-MK', D, "vuaGoMk(); xong(", 'xong(', 'F7'],
+  ['BV-CS-SO', 'src/chinhSach.js', 'PHIEN_BAN_CHINH_SACH = 3', 'PHIEN_BAN_CHINH_SACH = 2', 'I1'],
+  ['BV-CS-XOA-TK', 'src/noiDung/coDinh/chinh_sach_v3.md', 'hộp tin và mã khoá đăng nhập bằng Face ID / vân tay của bạn', 'hộp tin của bạn', 'I3'],
   // soát vòng 1
   ['BV-NHUONG-QUA', P, " && !coQua && ", ' && ', 'G2'],
   ['VS-DOC-QUA-MUON', F, "nenMoi({ trang, coQua: coQua.current })", "nenMoi({ trang, coQua: !!quaCanBao(dl.khach, docQuaBao()) })", 'G2'],
@@ -34,11 +35,8 @@ const DB = [
   ['VS-LUON-SANG', F, "datOn(!!m && r.data.some((x) => x.id === m.id));", 'datOn(true);', 'G7'],
   ['VS-SANG-THEO-DAU', F, "!!m && r.data.some((x) => x.id === m.id)", '!!m', 'G7'],
   ['BV-LUU-TOKEN', F, "if (r.token) luuToken(r.token); ", '', 'G6'],
-  ['BV-MK-VUA-GO', F, "await bat(dl.khach.sdt, matKhau);", 'await bat(dl.khach.sdt);', 'G4'],
-  ['BV-HOI-MK', F, "else if (r.ma === 'PASSKEY_CAN_MAT_KHAU') datMk(''); ", '', 'G8'],
   ['VS-MAY-CHUNG', P, "if (!(m && m.chu && v && m.chu !== v)) quenMay(kho);", 'quenMay(kho);', 'A7'],
-  ['VS-GUI-MK-O-XONG', P, "await xongBatPasskey(traLoi);", 'await xongBatPasskey({ ...traLoi, mk: matKhau });', 'D4'],
-  ['BV-BO-MK', A, "datMoiFd(''); datDaVaoMenu", 'datDaVaoMenu', 'F9'],
+  ['BV-BO-MK', A, "datMoiFd(false); datDaVaoMenu", 'datDaVaoMenu', 'F9'],
 ];
 let bat = 0;
 const chay = (m) => {

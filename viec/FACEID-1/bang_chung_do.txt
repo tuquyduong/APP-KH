@@ -1,4 +1,16 @@
-FACEID-1 (KH-FACEID-1) — đỏ → xanh
-Gốc (main 4c1f3c54 + bài thử của nhánh): thu_KHFACEID1 đỏ — 0 đạt · 9 hỏng (A0 chưa có src/passkey.js; F1 hợp đồng v69; F2 cầu nối chưa có mục 2d; F3 hai công tắc; F4 danh mục fd.*; F5 bốn mã PASSKEY_*; F6–F8 màn Đăng nhập, Mật khẩu & mã PIN, xoá tài khoản).
-Nhánh: 57 đạt · 0 hỏng (bài không mở trình duyệt — số ca với KHONG_TRINH_DUYET=1 cũng 57).
-SỐ CA cong_cu/thu_KHFACEID1.js: 57
+FACEID-1 (KH-FACEID-1) — đỏ → xanh. Gốc = main 4c1f3c54 + bài thử của nhánh; số ca đếm với KHONG_TRINH_DUYET=1.
+
+== cong_cu/thu_KHFACEID1.js — gốc: 0 đạt · 15 hỏng (A0 chưa có src/passkey.js; F1–F9; G không dựng được; I1–I4 chưa có Chính sách bản Face ID)
+SỐ CA cong_cu/thu_KHFACEID1.js: 58
+
+== cong_cu/thu_KHDIACHICS.js — gốc: 6 đạt · 3 hỏng
+  ✗ A0 phiên bản đồng ý: Chính sách 3 · ✗ A1, A2 chưa có chinh_sach_v3.md
+SỐ CA cong_cu/thu_KHDIACHICS.js: 9
+
+== cong_cu/thu_KHHD64.js — gốc: 45 đạt · 1 hỏng
+  ✗ J5 Chính sách bản 3 (FACEID-1)
+SỐ CA cong_cu/thu_KHHD64.js: 46
+
+== cong_cu/thu_KHCS2BAT.js — gốc: 1 đạt · 2 hỏng
+  ✗ A1 PHIEN_BAN_CHINH_SACH = 3 · ✗ A3 chưa có chinh_sach_v3.md
+SỐ CA cong_cu/thu_KHCS2BAT.js: 3

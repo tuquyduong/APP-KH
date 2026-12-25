@@ -98,12 +98,11 @@ export async function vaoBangPasskey() {
   }
 }
 
-/** Bật cho khách ĐANG đăng nhập (`sdt`). `matKhau`: POS đòi khi khách có mật khẩu và chưa vừa xác minh mã → ném PASSKEY_CAN_MAT_KHAU, người gọi hỏi rồi gọi lại.
- *  Máy đã có sẵn khoá của khách (cài lại App, khoá đồng bộ từ máy khác) → xác nhận bằng chính khoá đó, không tạo thêm.
+/** Bật cho khách ĐANG đăng nhập (`sdt`). Máy đã có sẵn khoá của khách (cài lại App, khoá đồng bộ từ máy khác) → xác nhận bằng chính khoá đó, không tạo thêm.
  *  → { token } mới khi đi đường xác nhận, {} khi vừa tạo khoá. Khoá của người khác → lỗi, KHÔNG đổi phiên. */
-export async function batPasskey(sdt, matKhau) {
+export async function batPasskey(sdt) {
   let traLoi;
-  try { traLoi = await taoKhoa((await batDauBatPasskey(matKhau)).tuy_chon); } catch (e) {
+  try { traLoi = await taoKhoa((await batDauBatPasskey()).tuy_chon); } catch (e) {
     if (e.code !== 'DA_CO') throw e;
     const cu = docMay(), r = await vaoBangPasskey();
     if (r.khach.sdt === sdt) return { token: r.token };

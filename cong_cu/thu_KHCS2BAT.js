@@ -10,9 +10,9 @@ const k = (ten, dung, them = '') => { if (dung) { dat++; console.log(`  ✓ ${te
 const docTho = (f) => { try { return fs.readFileSync(path.join(GOC, f), 'utf8'); } catch { return ''; } };
 (async () => {
   const cs = docTho('src/chinhSach.js');
-  k('A1 PHIEN_BAN_CHINH_SACH = 2 (Chính sách riêng tư bản 3 — POS dong_y_bat_buoc gõ 2 sau khi App lên)', /export const PHIEN_BAN_CHINH_SACH = 2;/.test(cs));
+  k('A1 PHIEN_BAN_CHINH_SACH = 3 (thêm Face ID — FACEID-1, chủ quán 25.12; trước đó 2)', /export const PHIEN_BAN_CHINH_SACH = 3;/.test(cs));
   k('A2 BAT_DIEU_KIEN = true (Điều kiện giao dịch chung bật CÙNG chính sách bản 3 — QĐ 10.12 19:25)', /export const BAT_DIEU_KIEN = true;/.test(cs));
-  k('A3 có tệp chữ chính sách của số đang dùng (src/noiDung/coDinh/chinh_sach_v2.md, không rỗng)', docTho('src/noiDung/coDinh/chinh_sach_v2.md').length > 200);
+  k('A3 có tệp chữ chính sách của số đang dùng (src/noiDung/coDinh/chinh_sach_v3.md, không rỗng)', docTho('src/noiDung/coDinh/chinh_sach_v3.md').length > 200);
   console.log(`\n${dat} đạt · ${hong} hỏng`);
   process.exit(hong ? 1 : 0);
 })();

@@ -518,7 +518,7 @@ function taoPos() {
       case 'POST /danh-gia/mo': case 'POST /danh-gia/da-danh-gia': return loi(404, 'KHONG_TIM_THAY');
       case 'GET /thiet-bi/khoa-web': if (P.tinh.thongBao) return ok({ khoa_cong_khai: 'B' + 'PosGiaKhoaCongKhai0'.repeat(5).slice(0, 86) }); return loi(404, 'KHONG_TIM_THAY');
       case 'POST /thiet-bi': if (!P.tinh.thongBao) return loi(404, 'KHONG_TIM_THAY'); P.thietBi.push(tr(than)); return ok({ id: 7 });
-      case 'POST /passkey/dang-ky/bat-dau': return k.mk && !(than && than.mat_khau) ? loi(400, 'PASSKEY_CAN_MAT_KHAU') : ok({ tuy_chon: { challenge: 'AAEC', rp: { id: 'tuquyduong.com', name: 'TQD' }, user: { id: 'AAEC', name: k.sdt, displayName: k.ten }, pubKeyCredParams: [{ type: 'public-key', alg: -7 }] } });
+      case 'POST /passkey/dang-ky/bat-dau': return ok({ tuy_chon: { challenge: 'AAEC', rp: { id: 'tuquyduong.com', name: 'TQD' }, user: { id: 'AAEC', name: k.sdt, displayName: k.ten }, pubKeyCredParams: [{ type: 'public-key', alg: -7 }] } });
       case 'POST /passkey/dang-ky/xong': return loi(400, 'PASSKEY_HET_HAN');
       case 'GET /passkey': return ok({ data: [] });
       case 'DELETE /passkey/:id': return loi(404, 'PASSKEY_KHONG_CO');

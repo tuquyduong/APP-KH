@@ -19,9 +19,9 @@ const CU = 'Liền kề 4 - 129 Trương Định';
 (async () => {
   let CS = {};
   try { CS = await import(pathToFileURL(path.join(GOC, 'src/chinhSach.js')).href); } catch (e) { CS = { loi: String(e && e.message) }; }
-  // Điều kiện lên bản 2 (chủ quán 24.12, KH-HD64): phiên bản ĐỒNG Ý (= Chính sách) vẫn 2 — khách không phải đồng ý lại; địa chỉ đúng ở cả bản 1 (đã phát hành) lẫn bản đang dùng.
-  k('A0 phiên bản đồng ý GIỮ NGUYÊN: Chính sách 2 (sửa lỗi chữ / Điều kiện bản 2 không bắt khách đồng ý lại); Điều kiện đang dùng bản 2', CS.PHIEN_BAN_CHINH_SACH === 2 && CS.PHIEN_BAN_DIEU_KIEN === 2, JSON.stringify(CS));
-  for (const [ten, tep] of [['Chính sách riêng tư', 'src/noiDung/coDinh/chinh_sach_v2.md'], ['Điều kiện giao dịch chung (bản 1)', 'src/noiDung/coDinh/dieu_kien_v1.md'], ['Điều kiện giao dịch chung (bản 2)', 'src/noiDung/coDinh/dieu_kien_v2.md']]) {
+  // Điều kiện lên bản 2 (chủ quán 24.12, KH-HD64): phiên bản ĐỒNG Ý (= Chính sách) lúc đó giữ 2; lên 3 ngày 25.12 vì thêm dữ liệu Face ID (FACEID-1); địa chỉ đúng ở cả bản 1 (đã phát hành) lẫn bản đang dùng.
+  k('A0 phiên bản đồng ý: Chính sách 3 (FACEID-1 thêm loại dữ liệu, chủ quán 25.12); Điều kiện đang dùng bản 2', CS.PHIEN_BAN_CHINH_SACH === 3 && CS.PHIEN_BAN_DIEU_KIEN === 2, JSON.stringify(CS));
+  for (const [ten, tep] of [['Chính sách riêng tư (bản trước)', 'src/noiDung/coDinh/chinh_sach_v2.md'], ['Chính sách riêng tư', 'src/noiDung/coDinh/chinh_sach_v3.md'], ['Điều kiện giao dịch chung (bản 1)', 'src/noiDung/coDinh/dieu_kien_v1.md'], ['Điều kiện giao dịch chung (bản 2)', 'src/noiDung/coDinh/dieu_kien_v2.md']]) {
     const s = doc(tep), dong = s.split('\n');
     const d1 = dong.slice(dong.findIndex((x) => /^## Điều 1\./.test(x)), dong.findIndex((x) => /^## Điều 2\./.test(x)));
     k(`A1 ${ten}: Điều 1 có đúng dòng "${DUNG}" (theo giấy ATTP)`, d1.includes(DUNG), d1.find((x) => /^Địa chỉ:/.test(x)));
