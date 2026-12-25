@@ -53,7 +53,7 @@ export const khongGvSap = (x, tt) => !!tt && (tt.pha === 'truoc' || tt.pha === '
  * Luật chủ quán 20.12 (KH-GV-TRONG-TAB, chọn phương án B): giá Giờ vàng CHỈ hiện trong tab Giờ vàng (Ưu đãi › Giờ vàng, nhóm Giờ vàng ở Menu, Trang món mở từ đó).
  * Mọi chỗ khác (Menu, Trang chủ, Trang món mở từ Menu, "Ưu đãi nhiều nhất") hiện món NHƯ KHÔNG có Giờ vàng — để món không bị "rẻ rúng".
  * Nhận ra giá Giờ vàng KHÔNG cần /gio-vang (hợp đồng v54): `uu_dai` có mà không `dot` → chỉ có thể là Giờ vàng; có `dot` mà `uu_dai.gia` < `gia_dot` → Giờ vàng thắng đợt
- * (luật chọn của POS; bằng nhau = đợt). Khi đó hiện số ĐỢT của POS: vãng lai `gia_dot` + `dot.pt`; khách có hạng `gia_hang` (hạng + đợt, KHÔNG gồm Giờ vàng) — POS không gửi %
+ * (luật chọn của POS; bằng nhau = đợt). Khi đó hiện số ĐỢT của POS: vãng lai `gia_dot` + `dot.pt`; khách có hạng `gia_hang` (hạng + đợt, KHÔNG gồm Giờ vàng) — POS trước v70 không gửi %
  * của hạng ngoài Giờ vàng nên dòng hạng mang `pt: 0` (= giaMotLy hiện đúng giá hạng, KHÔNG nhãn %, không vào "Ưu đãi nhiều nhất"); App không tự tính % (không mượn `dot.pt`).
  * Cỡ khác Thường: Giờ vàng cộng chênh lệch cố định còn đợt theo % → không suy được từ cỡ Thường. Món không đợt → `co[].uu_dai` null (chỉ có thể là Giờ vàng); món có đợt
  * mà Giờ vàng ĐANG chạy cho món (thắng ở cỡ Thường, hoặc `gvDang` và mã có trong `maGv` — maGv = món có Giờ vàng HÔM NAY, kể cả chưa tới giờ / đã qua: khi đó v56
@@ -66,8 +66,18 @@ export const gvThangDot = (mon) => !!mon && !!mon.dot && !!mon.uu_dai && laSo(mo
 /** Món ĐANG được giảm Giờ vàng (POS gửi `uu_dai` Giờ vàng): Giờ vàng đang chạy cho món, và món không đợt hoặc Giờ vàng thắng đợt. Đơn có món như vậy
  *  không tích điểm (POS DON_FLASH_KHONG_DIEM, Điều kiện 8.3) → nhãn "×N điểm" của món ẩn trong lúc đó. `mon` = món POS gốc (chưa anGioVang). */
 export const gvDangGiam = (mon, maGv, gvDang) => !!gvDang && !!mon && !!maGv && maGv.has(mon.ma) && (!mon.dot || gvThangDot(mon));
+const coUuDaiDot = (x) => !!x && Object.prototype.hasOwnProperty.call(x, 'uu_dai_dot');
 export function anGioVang(mon, maGv, gvDang = false) {
   if (!mon || !maGv) return mon;
+  // v70 (KH-HD70): POS gửi sẵn giá NGOÀI Giờ vàng (`uu_dai_dot` của món + từng cỡ, đủ % theo hạng) → dùng nguyên, không suy. Phần dưới chỉ còn cho menu POS cũ / bản lưu trên máy chưa có khoá.
+  if (coUuDaiDot(mon)) {
+    const thay = (c) => { // cỡ thiếu khoá (POS không gửi) → bỏ `uu_dai` của cỡ, không để lọt giá Giờ vàng
+      if (!c || typeof c !== 'object') return c;
+      const { uu_dai: _bo, ...x } = c;
+      return { ...x, uu_dai_gv_sap: null, ...(coUuDaiDot(c) ? { uu_dai: c.uu_dai_dot } : {}) };
+    };
+    return { ...mon, uu_dai: mon.uu_dai_dot, uu_dai_gv_sap: null, co: Array.isArray(mon.co) ? mon.co.map(thay) : mon.co };
+  }
   const u = mon.uu_dai, dot = !!mon.dot, laGv = !!u && (!dot || gvThangDot(mon));
   const dsCo = Array.isArray(mon.co) ? mon.co : null;
   const boCo = !dot || laGv || (!!gvDang && maGv.has(mon.ma)); // cỡ khác Thường có thể đang mang giá Giờ vàng

@@ -82,6 +82,9 @@ export const CAN_TU_POS = [
   { ma: 'menu_diem_dot_v65', ten: 'Món: đợt nhân điểm (nhãn "×N điểm tới dd/mm")', cua: 'GET /menu', token: 'tuy_chon', truong: ['data[].nhan_diem_dot'], khi: T, co: true, viec_pos: 'DIEM-HESO-3' },
   { ma: 'menu_he_so_v64', ten: 'Món: hệ số điểm ×1 – ×10, bước 0,5 (nhãn "×N điểm")', cua: 'GET /menu', token: 'tuy_chon', truong: ['data[].he_so_diem'], khi: T, co: true, viec_pos: 'DIEM-HESO-2' },
   { ma: 'bao_gia_diem_v64', ten: 'Báo giá: điểm dự kiến (dòng "Dự kiến nhận N điểm")', cua: 'POST /gio/bao-gia', token: true, truong: [], khi: T, co: true, viec_pos: 'DIEM-HESO-2' }, // trường diem_du_kien (v64) — cửa POST trang không gọi
+  // KH-HD70 (v70, KH-THEM-TT-1)
+  { ma: 'menu_uu_dai_dot_v70', ten: 'Món: giá đợt giảm giá tách khỏi Giờ vàng', cua: 'GET /menu', token: 'tuy_chon', truong: ['data[].uu_dai_dot'], khi: T, co: true, viec_pos: 'KH-THEM-TT-1' },
+  { ma: 'don_them_v70', ten: 'Chi tiết đơn: đã trả thực sau hoàn', cua: 'GET /don/:ma', token: true, truong: ['don.da_tra_sau_hoan'], khi: T, co: true, viec_pos: 'KH-THEM-TT-1' }, // `nhan_uu_dai` chỉ có ở dòng được giảm → không kiểm ở đây
   { ma: 'giao_bao_gia', ten: 'Báo giá giỏ giao tận nơi (khối giao)', cua: 'POST /gio/bao-gia', token: true, truong: [], khi: T, co: true, viec_pos: 'KH-MUA-2' },
   { ma: 'giao_dat_don', ten: 'Đặt đơn giao tận nơi (khối giao)', cua: 'POST /don', token: true, truong: [], khi: T, co: true, viec_pos: 'KH-MUA-2' },
   { ma: 'don_giao_v23', ten: 'Theo dõi giao: trạng thái Ahamove, tài xế', cua: 'GET /don/:ma', token: true, truong: ['don.giao'], khi: T, co: true, viec_pos: 'KH-MUA-2' },

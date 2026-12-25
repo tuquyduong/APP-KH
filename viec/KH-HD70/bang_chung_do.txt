@@ -1,0 +1,5 @@
+KH-HD70 — đỏ → xanh
+Gốc (main 4c1f3c54): thu_KHHD70 đỏ — phần tĩnh 5 đạt · 9 hỏng (A1 hợp đồng v69; B1, B2, B6 chưa đọc uu_dai_dot; C1 người nhận; C2, C3 da_tra_sau_hoan; C4 nhan_uu_dai; D1 thiếu khoá).
+Phần Chromium: đặt Don.jsx của main → E1–E4 đỏ (10 ca ở 360 / 390 / 430).
+Nhánh: tĩnh 14 đạt · 0 hỏng; có Chromium 25 đạt · 0 hỏng. Đột biến tay 5 / 5 đỏ (bỏ nhánh uu_dai_dot; bỏ chặn đơn huỷ; coi 0 là thiếu; cỡ thiếu khoá lọt giá Giờ vàng; bỏ SĐT che).
+SỐ CA cong_cu/thu_KHHD70.js: 14

@@ -13,7 +13,7 @@ import { Dong } from '../components/HoaDonKhach.jsx';
 import { docSoQua } from '../datDon.js';
 import { docGiao } from '../giaoHang.js';
 import { nhanChip } from '../diaChiGiao.js';
-import { cachTra, cauTienVe, chiaDonGon, heSoDong, hoanNgoai, kenhDon, laDongGiam, lyDoHuy, soDon, soHoan, tenVaCo } from '../hoaDon.js';
+import { cachTra, cauTienVe, chiaDonGon, daTraSauHoan, heSoDong, hoanNgoai, kenhDon, laDongGiam, lyDoHuy, soDon, soHoan, tenVaCo } from '../hoaDon.js';
 import { chuHeSo } from '../giaHang.js';
 import '../giaoDien/chi_tiet_don.css';
 import { tachBieuTuong } from '../quangCao.js';
@@ -111,9 +111,11 @@ function ghepTo(ds, dongTo) {
   }
   return i === dongTo.length ? ra : null;
 }
-const DongPhu = ({ trai, phai, gach, ghiChu, khoa }) => (
+// Nhãn ưu đãi của dòng (v70, `nhan_uu_dai`): chữ POS nguyên văn, dưới tên món như thiết kế ("Giờ vàng −50%").
+const NhanUuDai = ({ d }) => (d && d.nhanUuDai ? <span className="ct-phu ct-uu-dai" {...ndDau('hd.dong')}>{d.nhanUuDai}</span> : null);
+const DongPhu = ({ trai, phai, gach, ghiChu, khoa, uuDai }) => (
   <div className="ct-phu ct-phu-dong" {...ndDau(khoa)}>
-    <span>{trai}{ghiChu && <span className="ct-phu">{ghiChu}</span>}</span>
+    <span>{trai}<NhanUuDai d={uuDai} />{ghiChu && <span className="ct-phu">{ghiChu}</span>}</span>
     {(phai || gach) && <span>{phai}{gach && <span className="ct-gach">{gach}</span>}</span>}
   </div>
 );
@@ -140,10 +142,12 @@ function MonThietKe({ m, ds, chinh, top }) {
   return (
     <MonO khoa="dh.tien" ten={tenHien} gia={caLy !== null ? dinhDangGia(caLy) : chinh ? chinh.phai : dinhDangGia(m.thanh_tien)} gach={caLy !== null ? '' : chinh ? chinh.gach : ''}
       phu={<>
+        <NhanUuDai d={chinh} />
         {phu && <span className="ct-phu" {...ndDau(m.loai === 'the' ? 'hd.dong' : co && ghi ? 'dh.ct.coGhi' : co ? 'dh.ct.co' : 'dh.ct.ghi')}>{phu}</span>}
         {heSo && <span className="ct-phu ct-he-so" {...ndDau('dh.ct.heSo')}>{nd('dh.ct.heSo', { so: chuHeSo(heSo) })}</span>}
         {ds2.map((t, j) => <DongPhu key={j} khoa="dh.ct.top" trai={nd('dh.ct.top', { ds: Number.isInteger(t.so_phan) && t.so_phan > 1 ? `${chu(t.ten || t.ma)} ×${t.so_phan}` : chu(t.ten || t.ma) })}
-          phai={caLy !== null ? '' : top && top[j] ? top[j].phai : Number.isFinite(t.thanh_tien) ? dinhDangGia(t.thanh_tien) : ''} gach={caLy !== null ? '' : top && top[j] ? top[j].gach : ''} ghiChu={top && top[j] ? top[j].ghiChu : ''} />)}
+          phai={caLy !== null ? '' : top && top[j] ? top[j].phai : Number.isFinite(t.thanh_tien) ? dinhDangGia(t.thanh_tien) : ''} gach={caLy !== null ? '' : top && top[j] ? top[j].gach : ''} ghiChu={top && top[j] ? top[j].ghiChu : ''}
+          uuDai={top && top[j] && top[j].nhanUuDai !== chinh.nhanUuDai ? top[j] : null} />)}
       </>} />
   );
 }
@@ -153,7 +157,7 @@ function MonDaMua({ don, dongTo, ds }) {
     const ghep = ghepTo(dsMon, dongTo);
     if (ghep) return ghep.map(({ chinh, top }, i) => <MonThietKe key={i} m={dsMon[i]} ds={ds} chinh={chinh} top={top} />);
     // tờ không khớp cấu trúc mon[] → vẽ mọi dòng POS như in (không đoán)
-    return dongTo.map((d, i) => <MonO key={i} khoa="hd.dong" ten={d.trai} gia={d.phai} gach={d.gach} phu={d.ghiChu && <span className="ct-phu">{d.ghiChu}</span>} />);
+    return dongTo.map((d, i) => <MonO key={i} khoa="hd.dong" ten={d.trai} gia={d.phai} gach={d.gach} phu={<><NhanUuDai d={d} />{d.ghiChu && <span className="ct-phu">{d.ghiChu}</span>}</>} />);
   }
   return dsMon.map((m, i) => <MonThietKe key={i} m={m} ds={ds} />);
 }
@@ -204,6 +208,8 @@ function DonGon({ don, moVi, ds }) {
   const khoi = chiaDonGon(don);
   const giao = docGiao(don.giao);
   const hoan = hoanNgoai(don);
+  const traThuc = daTraSauHoan(don);
+  const nguoiNhan = giao ? [giao.nguoiNhan, giao.sdtNhan].filter(Boolean).join(' · ') : ''; // SĐT POS đã che sẵn
   return (
     <>
       <div className="ct-nhan"><NhanChiTiet don={don} /></div>
@@ -221,9 +227,13 @@ function DonGon({ don, moVi, ds }) {
             <span {...ndDau('dh.ct.hoan.so')}>{nd('dh.ct.hoan.so', { so: dinhDangGia(h.soTien) })}</span>
           </div>
         ))}
+        {traThuc !== null && <div className="ct-dong ct-tra-thuc"><Chu k="dh.ct.traThuc" /><span {...ndDau('dh.tien')}>{dinhDangGia(traThuc)}</span></div>}
       </Khoi>}
       {khoi.diem.length > 0 && <Khoi k="dh.ct.diem" hien="hien.don.ct.diem" tieuDe={false}>{khoi.diem.map((d, i) => <DongDiem d={d} key={i} />)}</Khoi>}
-      {giao && giao.diaChi && <Khoi k="dh.ct.giaoToi" hien="hien.don.ct.giao"><div className="ct-dia-chi" {...ndDau('dh.diaChi')}>{nhanChip(giao.diaChi)}</div></Khoi>}
+      {giao && (giao.diaChi || nguoiNhan) && <Khoi k="dh.ct.giaoToi" hien="hien.don.ct.giao">
+        {nguoiNhan && <div className="ct-nguoi-nhan" {...ndDau('dh.nguoiNhan')}>{nguoiNhan}</div>}
+        {giao.diaChi && <div className="ct-dia-chi" {...ndDau('dh.diaChi')}>{nhanChip(giao.diaChi)}</div>}
+      </Khoi>}
     </>
   );
 }

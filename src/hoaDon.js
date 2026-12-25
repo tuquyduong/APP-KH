@@ -45,15 +45,21 @@ export function hoanNgoai(don) {
   return ds.filter((k) => k && Number.isInteger(k.so_tien) && k.so_tien > 0 && CACH_HOAN.includes(k.cach)).map((k) => ({ soTien: k.so_tien, cach: k.cach, luc: chu(k.luc) }));
 }
 
+/** Số khách đã trả còn lại sau mọi khoản hoàn (v70, `da_tra_sau_hoan` — POS tính sẵn): số nguyên ≥ 0 → giữ; thiếu / sai kiểu → null. Đơn ĐÃ HUỶ → null (POS dặn: số này không trừ tiền hoàn lúc huỷ). App không tự tính. */
+export function daTraSauHoan(don) {
+  const v = don && don.da_tra_sau_hoan;
+  return Number.isInteger(v) && v >= 0 && don.trang_thai !== 'cancelled' && don.tien_trinh !== 'da_huy' ? v : null;
+}
+
 /** Nhãn lý do quán huỷ (v14, `ly_do_huy`): chuỗi đã cắt khoảng trắng; rỗng / thiếu / không phải chuỗi → null. Hiện NGUYÊN chữ POS, App không suy ra. */
 export const lyDoHuy = (don) => { const v = don && typeof don.ly_do_huy === 'string' ? don.ly_do_huy.trim() : ''; return v || null; };
 
-/** `don` (trả về của GET /don/:ma) → các dòng `{ loai, trai, phai, dam, gach, ghiChu }` theo đúng thứ tự POS; không có tờ → []. App KHÔNG BAO GIỜ hiện `ghi_no` → bỏ ở đây (hết dòng = coi như không có tờ). */
+/** `don` (trả về của GET /don/:ma) → các dòng `{ loai, trai, phai, dam, gach, ghiChu, nhanUuDai }` (nhanUuDai v70: chữ POS "Giờ vàng −50%", '' khi dòng không giảm) theo đúng thứ tự POS; không có tờ → []. App KHÔNG BAO GIỜ hiện `ghi_no` → bỏ ở đây (hết dòng = coi như không có tờ). */
 export function docHoaDon(don) {
   const ds = don && Array.isArray(don.hoa_don) ? don.hoa_don : [];
   return ds
     .filter((d) => d && typeof d === 'object' && !Array.isArray(d) && d.loai !== 'ghi_no')
-    .map((d) => ({ loai: chu(d.loai), trai: chu(d.trai), phai: chu(d.phai), dam: d.dam === true, gach: chu(d.gach), ghiChu: chu(d.ghi_chu) }));
+    .map((d) => ({ loai: chu(d.loai), trai: chu(d.trai), phai: chu(d.phai), dam: d.dam === true, gach: chu(d.gach), ghiChu: chu(d.ghi_chu), nhanUuDai: chu(d.nhan_uu_dai) }));
 }
 
 // Màn Chi tiết đơn GỌN (KH-CT-DON, chủ quán duyệt 20.12): chia tờ POS thành khối Món · Thanh toán · Điểm. BỎ phần chỉ dành cho tờ giấy — tên / địa chỉ quán,

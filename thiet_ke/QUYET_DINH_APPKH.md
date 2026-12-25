@@ -4,6 +4,8 @@
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
 ## 25.12.2026
+- **17:31 — DUYỆT Quản trị bản 3 (KH-ADMIN-3): "Đúng ý, làm như bản dùng thử".** Áo Tết: giữ cả 9 chỗ, màn mở mẫu B (đỏ son). Ghi chú: "màn mở vẫn nên có logo và 1 chút animation".
+  Chủ quán muốn có cài đặt ngày bật cho từng áo, yêu cầu tệp ghi rõ, và tự THÊM dịp lễ khác (ngày lễ, kỷ niệm, sinh nhật quán): bấm thêm → tải ảnh → đặt ngày. Đang chờ duyệt bản dùng thử "Áo dịp lễ".
 - **08:23 — "Làm tất cả những việc bạn có thể" → làm áo Tết (KH-TET-1):** khoác đủ 9 chỗ đã duyệt; màn mở mặc định mẫu B (đỏ son), đổi sang mẫu A bằng công tắc ở /admin; tự bật 23 Chạp → mùng 10 theo giờ POS; "Bật ngay" để xem trước.
 - **03:23 — Màn mở: bỏ nút âm thanh, chạm màn CHỈ để phát tiếng (KH-AMTHANH-2, thay cách của KH-AMTHANH-1):** chỉ giữ nút "Bỏ qua"; vào App bằng "Bỏ qua" hoặc tự vào sau vài giây. Khác demo theo quyết định này.
 

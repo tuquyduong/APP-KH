@@ -101,11 +101,12 @@ export function buocGiao(tt) {
 export const GIAO_KET_THUC = ['da_giao', 'giao_loi', 'da_huy'];
 export const ketThucGiao = (tt) => GIAO_KET_THUC.includes(tt);
 
-/** Khối `giao` của /don, /don/:ma → null (đơn nhận tại quán) hoặc { trangThai, diaChi, phi, taiXe { ten, sdt, bienSo } | null, capNhatLuc }. */
+/** Khối `giao` của /don, /don/:ma → null (đơn nhận tại quán) hoặc { trangThai, diaChi, phi, taiXe { ten, sdt, bienSo } | null, capNhatLuc, nguoiNhan?, sdtNhan? }.
+ *  nguoiNhan / sdtNhan (v70): tên + SĐT người nhận POS đã che sẵn ("096****555") — hiện nguyên; null / thiếu → không có khoá. */
 export function docGiao(g) {
   if (!g || typeof g !== 'object') return null;
   const tx = g.tai_xe && chu(g.tai_xe.ten) ? { ten: chu(g.tai_xe.ten), sdt: chu(g.tai_xe.sdt).replace(/[^\d+]/g, ''), bienSo: chu(g.tai_xe.bien_so) } : null;
-  return { trangThai: chu(g.trang_thai), diaChi: chu(g.dia_chi), phi: so(g.phi) ? g.phi : null, taiXe: tx, capNhatLuc: chu(g.cap_nhat_luc) };
+  return { trangThai: chu(g.trang_thai), diaChi: chu(g.dia_chi), phi: so(g.phi) ? g.phi : null, taiXe: tx, capNhatLuc: chu(g.cap_nhat_luc), ...(chu(g.nguoi_nhan) ? { nguoiNhan: chu(g.nguoi_nhan) } : {}), ...(chu(g.sdt_nhan_che) ? { sdtNhan: chu(g.sdt_nhan_che) } : {}) };
 }
 
 // Lỗi POS (thư POS mục 2) → việc App làm thêm; lời hiện cho khách là nguyên `error` của POS (riêng AHAMOVE_KHOA_SAI: câu của App, KhoiGiao.nhanLoi — chủ quán chốt ở phiếu KH-GIAO-2).
