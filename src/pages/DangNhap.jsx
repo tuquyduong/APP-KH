@@ -78,7 +78,7 @@ export default function DangNhap({ khiXong, dong, coMaHoaDon, loiDau = '', khiDo
   const [conLai, datConLai] = useState(0); // giây còn lại tới khi "Gửi lại mã" mở
   const [dang, datDang] = useState(false);
   const [loi, datLoi] = useState(loiDau); // v68: vào màn vì tài khoản bị khoá → câu của quán nằm sẵn ở ô lỗi tới khi khách thao tác
-  useEffect(() => { if (loiDau && khiDocLoiDau) khiDocLoiDau(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (loiDau) { datLoi(loiDau); if (khiDocLoiDau) khiDocLoiDau(); } }, [loiDau]); // eslint-disable-line react-hooks/exhaustive-deps — cả khi bị khoá lúc màn đang mở sẵn (bước Tạo mật khẩu)
   const khachTam = useRef(null), daXong = useRef(false);
 
   useEffect(() => {

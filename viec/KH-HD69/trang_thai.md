@@ -16,3 +16,7 @@
 - Phiếu ghi "Chromium" nhưng bài chỉ tĩnh: sửa lời nghiệm thu. Thêm D5b (xac-minh bị khoá).
 - Để lại có chủ ý: tab KHÁC cùng trình duyệt thấy token bị xoá → đi đường hết phiên chung (câu "phiên đã hết") — tab đang dùng vẫn đúng câu khoá; ô loiQuay.VOUCHER_TK_KHOA giữ cho đủ mã như tiền lệ VOUCHER_KHONG_GIAM.
 - thu_KHHD69 23/0 (gốc main: 5/18).
+
+## Soát độc lập lượt 2 — ĐẠT (Chromium: câu khoá thấy lúc 1,5 s và 7,5 s dưới màn mở; không hiện lại sai lúc)
+- Sửa thêm theo lỗi hiếm lượt 2: bị khoá lúc màn Đăng nhập đang mở sẵn (bước Tạo mật khẩu) → màn nhận câu ngay và App xoá bản giữ (useEffect theo loiDau) — không còn câu cũ hiện lại lần sau.
+- Ảnh chương trình: nhớ ĐƯỜNG ảnh đã lỗi (quầy đổi ảnh mới thì thử lại), như HinhGv.

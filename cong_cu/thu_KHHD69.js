@@ -64,7 +64,7 @@ globalThis.fetch = async (url, o = {}) => { const r = await traLoi(String(url), 
     k('C3 nhãn "Áp dụng tại quán": hiện với quay / ca_hai / thiếu kenh (POS cũ); ẩn chỉ khi kenh = app', ds[0] && ds[0].taiQuan === true && ds[1].taiQuan === true && ds[2].taiQuan === false && ds[3].taiQuan === true);
     const ud = docTho('src/pages/UuDai.jsx');
     k('C4 UuDai: ảnh thay biểu tượng khi có (ảnh lỗi → biểu tượng), dòng hạn qua nd(ud.ct.den) + data-nd, nhãn tại quán theo taiQuan',
-      /ct\.anh && !anhLoi \? <img className="ct-anh" src=\{ct\.anh\}[^>]*onError=\{\(\) => datAnhLoi\(true\)\}/.test(ud) && /ct\.den && <div className="ct-den" \{\.\.\.ndDau\('ud\.ct\.den'\)\}>\{nd\('ud\.ct\.den', \{ ngay: ct\.den \}\)\}/.test(ud) && /\{ct\.taiQuan && <Chu k="ud\.ct\.apDung"/.test(ud));
+      /ct\.anh && anhLoi !== ct\.anh \? <img className="ct-anh" src=\{ct\.anh\}[^>]*onError=\{\(\) => datAnhLoi\(ct\.anh\)\}/.test(ud) && /ct\.den && <div className="ct-den" \{\.\.\.ndDau\('ud\.ct\.den'\)\}>\{nd\('ud\.ct\.den', \{ ngay: ct\.den \}\)\}/.test(ud) && /\{ct\.taiQuan && <Chu k="ud\.ct\.apDung"/.test(ud));
     k('C5 ảnh chương trình giữ tỉ lệ (object-fit: cover, ô vuông)', /\.ct-anh\{[^}]*width:44px; height:44px; object-fit:cover/.test(docTho('src/giaoDien/chuong_trinh.css')));
   });
 
@@ -121,7 +121,7 @@ globalThis.fetch = async (url, o = {}) => { const r = await traLoi(String(url), 
     k('D8 App.jsx: biKhoaTk giữ câu quán cho màn Đăng nhập (không chỉ thông báo nổi — màn mở có thể che), dọn như hết phiên, về /dangnhap; đăng ký qua datKhiBiKhoa',
       /const biKhoaTk = \(loi\) => \{ datLoiKhoa\(loi\.message\); donPhien\(\); thay\(taoDuongDan\('dangnhap'\)\); \};/.test(app) && /datKhiBiKhoa\(biKhoaTk\)/.test(app) && /loiDau=\{loiKhoa\}/.test(app));
     const dn = docTho('src/pages/DangNhap.jsx');
-    k('D9 DangNhap: ô lỗi bắt đầu bằng câu khoá (useState(loiDau)), báo App đã đọc để lần sau vào không hiện lại', /const \[loi, datLoi\] = useState\(loiDau\)/.test(dn) && /if \(loiDau && khiDocLoiDau\) khiDocLoiDau\(\)/.test(dn));
+    k('D9 DangNhap: ô lỗi bắt đầu bằng câu khoá (useState(loiDau)), báo App đã đọc để lần sau vào không hiện lại; bị khoá lúc màn đang mở sẵn cũng nhận câu (theo dõi loiDau)', /const \[loi, datLoi\] = useState\(loiDau\)/.test(dn) && /if \(loiDau\) \{ datLoi\(loiDau\); if \(khiDocLoiDau\) khiDocLoiDau\(\); \} \}, \[loiDau\]\)/.test(dn));
   });
 
   console.log('E. Danh mục nội dung');
