@@ -1,6 +1,6 @@
 # KH-HD70 — trạng thái
 - Hợp đồng v70 chép từng byte (POS main 446a6a5, gộp 25.12 18:01).
-- thu_KHHD70 14/0 tĩnh, 25/0 có Chromium; KHCTDON 146/0, KHHD64 86/0, KHDOTCO 140/0, KHHD1 87/0, KHMUA2 214/0 (Chromium). `KHONG_TRINH_DUYET=1 … --day-du` xanh.
+- thu_KHHD70 14/0 tĩnh, 26/0 có Chromium; KHCTDON 146/0, KHHD64 86/0, KHDOTCO 140/0, KHHD1 87/0, KHMUA2 214/0 (Chromium). `KHONG_TRINH_DUYET=1 … --day-du` xanh.
 - /admin: `dh.ct.traThuc` sửa được (Chữ của màn này / Tìm chữ); `dh.nguoiNhan` mục khoá POS. Ảnh: dữ liệu mẫu, không phải số thật.
 - Thử tay: Tài khoản › Đơn hàng › một đơn giao → "Giao tới" có tên + số che; một đơn quán đã hoàn → "Bạn đã trả thực".
 
@@ -9,7 +9,5 @@
 - Nhãn ưu đãi mất khi POS gửi `thanh_tien_ca_ly` → nay luôn hiện.
 - Còn lại, thuộc POS: đơn chưa huỷ hoàn một phần VÀO TÀI KHOẢN không có dòng riêng → "Bạn đã trả thực" (số POS) thấp hơn các dòng hoàn khách thấy; `da_tra_sau_hoan` chưa trừ tiền đền. Đã ghi thư HENGIO. App không tự cộng trừ (thu_KHCTDON B3) nên hiện nguyên số POS.
 
-## Cổng
-- `node tu_chay/cong.js tinh / chay` trên HEAD dưới đây: kết quả ghi ở mô tả PR (chạy sau commit này).
-
-HEAD ĐÃ KIỂM: 2062246d89b6106c353e8e7a1c5395f71a7a00c3
+## Soát độc lập lượt 2 — ĐẠT
+- Sửa nốt: thư HENGIO thêm ý tiền đền; ca E6 (thanh_tien_ca_ly); hai dòng còn thiếu ở bảng đối chiếu.

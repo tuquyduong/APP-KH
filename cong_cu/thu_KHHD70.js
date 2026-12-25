@@ -81,6 +81,7 @@ async function trinhDuyet(pw) {
       hoa_don: [L('mon', '1 x Canh hầm', '75.000đ'), L('tong', 'TỔNG CỘNG', '75.000đ'), L('diem_cong', 'Cộng đơn này', '+4'), L('diem_thu_hoi', 'Điểm quán thu lại', '-3', { ghi_chu: 'Đã trừ sẵn trong số Cộng đơn này' })] },
   };
   DON.HUY = { ...DON.HOAN, ma: 'HUY', trang_thai: 'cancelled', tien_trinh: 'da_huy', hoan_vao_tai_khoan: 0 };
+  DON.CALY = { ...DON.GIAO, ma: 'CALY', mon: [M('G1', 'An Mi Lộ', 100000, { so_luong: 2, topping: TOP, thanh_tien_ca_ly: 64000 }), DON.GIAO.mon[1]] };
   const trinh = await pw.chromium.launch({ args: ['--no-sandbox'] });
   const mo = async (ma, rong = 390) => {
     const ctx = await trinh.newContext({ viewport: { width: rong, height: 844 }, timezoneId: 'Asia/Ho_Chi_Minh' });
@@ -111,8 +112,9 @@ async function trinhDuyet(pw) {
     k(`E2 [${rong}] Giao tới: tên + số POS đã che, rồi địa chỉ`, () => /Giao tới Chị Lan · 096\*{4}555 Ngõ 1 Đường Mẫu/.test(g.chu));
     k(`E3 [${rong}] đơn hoàn một phần: "Bạn đã trả thực 50.000đ" cuối khối Quán đã hoàn; dòng điểm thu lại + ghi chú`, () => h.ok && /−25\.000đ Bạn đã trả thực 50\.000đ/.test(h.chu) && /Điểm quán thu lại Đã trừ sẵn trong số Cộng đơn này -3 điểm/.test(h.chu));
   }
-  const lech = await mo('LECH'), huy = await mo('HUY');
+  const lech = await mo('LECH'), huy = await mo('HUY'), caLy = await mo('CALY');
   k('E4 tờ không khớp mon[] → vẽ đủ dòng POS, nhãn vẫn hiện', () => lech.ok && lech.nhan.join() === GV && /Dòng thêm/.test(lech.chu));
   k('E5 đơn đã huỷ → KHÔNG hiện "Bạn đã trả thực"', () => huy.ok && !/trả thực/.test(huy.chu));
+  k('E6 POS gửi giá ly gồm topping (thanh_tien_ca_ly) → nhãn ưu đãi của ly vẫn hiện', () => caLy.ok && caLy.nhan[0] === GV && /64\.000đ/.test(caLy.chu));
   await trinh.close();
 }
