@@ -21,3 +21,18 @@ VS-TEN-MIEN · VS-KHONG-HOI-MAY · BV-QUEN-KHI-CHET · VS-QUEN-MOI-LOI · VS-TAT
 
 ## CHƯA KIỂM
 - iPhone / Android thật, trình duyệt trong Zalo; Safari khi máy đã có khoá (hộp thứ hai); bấm thử trực tiếp trong /admin. Bài có trình duyệt cũ: KHCT1 đỏ 5 ca giống hệt main (đỏ sẵn, bàn giao 25.12).
+
+## Kiểm cuối (HEAD a8567454)
+- `KHONG_TRINH_DUYET=1 npm test -- --day-du`: 191 đạt · 0 hỏng.
+- Có trình duyệt: KHMK1 210, KHADMIN1 182, KHADMIN2 75, KHIOSWEB1 165, KHIOSWEB2 337, KHHD69 23, KHXEM1 63, KHVI2 100, KHTBIOS 49, KHIOSGHIAM 74 — 0 hỏng; KHTONG1 58 · 0 (hai lần liền khi máy rảnh; lúc máy bận có lượt đỏ thất thường, mỗi lần một ca khác).
+
+## Báo cáo 7 mục
+VIỆC:        FACEID-1 (KH-FACEID-1) — đăng nhập bằng Face ID / vân tay (App web, Android, cầu nối iPhone)
+ĐÃ SỬA:      src/passkey.js, FaceId.jsx, DangNhap.jsx, MatKhauPin.jsx, App.jsx, api.js, iphone.js, nd/faceId.js, hợp đồng v71 + cầu nối mục 2d
+BÀI THỬ:     thu_KHFACEID1 trên gốc 0 · 9 → 57 · 0; 33/33 đột biến BẮT; đầu-cuối với POS thật cục bộ 40/40
+ĐÃ RÀ K4:    mọi đường đăng nhập / đăng xuất / hết phiên / bị khoá / xoá tài khoản; mọi bảng nổi cùng lúc. KHÔNG đổi khi công tắc tắt
+CHƯA KIỂM:   như mục CHƯA KIỂM ở trên
+GIT:         nhánh viec/FACEID-1
+BÀI HỌC:     KHOÁ 1 (ca "A nhường B" phải dựng đủ điều kiện để B thật sự hiện) · NGUYÊN TẮC 1 (thêm bảng nổi → liệt kê mọi bảng có thể mở cùng lúc) · BỎ 0
+
+HEAD ĐÃ KIỂM: a8567454
