@@ -10,3 +10,6 @@
 - Còn lại, thuộc POS: đơn chưa huỷ hoàn một phần VÀO TÀI KHOẢN không có dòng riêng → "Bạn đã trả thực" (số POS) thấp hơn các dòng hoàn khách thấy; `da_tra_sau_hoan` chưa trừ tiền đền. Đã ghi thư HENGIO. App không tự cộng trừ (thu_KHCTDON B3) nên hiện nguyên số POS.
 
 ## Cổng
+- `node tu_chay/cong.js tinh / chay` trên HEAD dưới đây: kết quả ghi ở mô tả PR (chạy sau commit này).
+
+HEAD ĐÃ KIỂM: 2062246d89b6106c353e8e7a1c5395f71a7a00c3
