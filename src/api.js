@@ -1,6 +1,7 @@
 // CHỖ DUY NHẤT App KH gọi máy chủ: /api/kh/* (goi — token khách) và kho nội dung /api/nd/* (goiKho — vé quản trị, KH-ADMIN-1); bắt { error, code }. Không fetch ở nơi khác.
 // Token khách KHÔNG BAO GIỜ sang /api/nd (goiKho không đọc token); vé quản trị KHÔNG BAO GIỜ sang /api/kh (goi không nhận vé).
-import { loiTheoCode, ghepDiaChi } from './dinhDang.js';
+import { loiTheoCode, ghepDiaChi, dinhDangNgay } from './dinhDang.js';
+import { nd } from './noiDung/nd.js';
 import { CHAN_KHI_SUA } from './noiDung/quanTri.js';
 import { hoiDongY, soLanDongY } from './hoiDongY.js';
 
@@ -11,6 +12,7 @@ export const KHOA_TOKEN = 'kh_token'; // App.jsx nghe sự kiện `storage` củ
 // nào chia sẻ kho) hoặc token tạm (datTokenTam). Ghi kho được → bộ nhớ để trống: tab khác đăng xuất / đổi khách thì tab này KHÔNG rơi về token cũ (KH-PHIEN-TAB).
 let tokenBoNho = '';
 let khiHetPhien = () => {};
+let khiBiKhoa = () => {}; // v68 KHOA-KH-1: App.jsx đặt — thoát phiên + về màn Đăng nhập với câu của quán
 
 // localStorage có thể ném (cửa sổ riêng tư, chặn dữ liệu) → bọc, rơi về bộ nhớ trang.
 export function docToken() {
@@ -29,6 +31,7 @@ export function xoaToken() {
   try { localStorage.removeItem(KHOA_TOKEN); } catch { /* không có gì để xoá */ }
 }
 export const datKhiHetPhien = (f) => { khiHetPhien = f; };
+export const datKhiBiKhoa = (f) => { khiBiKhoa = f; };
 // Dấu vết khách đang giữ máy (luuMay.docChu — App đặt; api.js không nạp luuMay để khỏi vòng nạp). KH-DONG-Y-2: token đổi mà vẫn cùng khách (gia hạn, đổi mật khẩu) vẫn gửi lại.
 let dauKhach = () => null;
 export const datDauKhach = (f) => { dauKhach = f; };
@@ -38,6 +41,9 @@ export const datTokenTam = (t) => { doiPhien++; tokenBoNho = t; };
 // `duLieu` = nguyên thân lỗi POS (vd `bao_gia` của GIA_DA_DOI, `thu_lai_sau_giay`, `ma` của món hết hàng).
 function loiApi(status, code, error, duLieu = null) {
   const e = new Error(loiTheoCode(code, error));
+  // v68 KHOA-KH-1: tài khoản quán khoá có hạn → thêm "tới <giờ VN>" (khoa_den null = khoá tới khi quán mở → chỉ câu của quán)
+  const luc = code === 'TK_BI_KHOA' && duLieu ? dinhDangNgay(duLieu.khoa_den) : '';
+  if (luc) e.message = `${e.message} ${nd('loi.tkKhoaDen', { luc })}`;
   e.status = status; e.code = code; e.duLieu = duLieu;
   return e;
 }
@@ -120,8 +126,11 @@ async function goiThat(phuongThuc, duong, than, choMs) {
   }
   if (!res.ok || !dl) {
     // 401 về MUỘN của lệnh gửi bằng token CŨ (khách đã đăng xuất / đăng nhập lại / gia hạn trong lúc chờ) không được xoá phiên MỚI (KH-SUA-NHO-3).
+    // v68: 403 TK_BI_KHOA (code ở cấp ngoài) = tài khoản CỦA KHÁCH bị quán khoá → thoát như hết phiên + về Đăng nhập. VOUCHER_TK_KHOA nằm trong voucher_loi[], không ở đây.
     if (res.status === 401 && token && docToken() === token) { xoaToken(); khiHetPhien(); }
-    throw loiApi(res.status, dl && dl.code, dl && dl.error, dl);
+    const loi = loiApi(res.status, dl && dl.code, dl && dl.error, dl);
+    if (res.status === 403 && loi.code === 'TK_BI_KHOA' && token && docToken() === token) { xoaToken(); khiBiKhoa(loi); }
+    throw loi;
   }
   return dl;
 }

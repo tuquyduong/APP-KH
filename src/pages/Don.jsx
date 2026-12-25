@@ -190,6 +190,7 @@ function TienTuDon({ don }) {
 // ---- Điểm (thiết kế: một dòng "Điểm đơn này … +4 điểm") ----
 // Số là chữ POS (`phai`) nguyên văn + chữ "điểm" (khoá); `ghi_chu` của dòng (lý do, nếu POS gửi) hiện nhỏ bên dưới. POS không in dòng điểm khi 0 điểm. Dòng điểm khác: chữ POS.
 function DongDiem({ d }) {
+  if (d.loai === 'ct_khong_diem') return <div className="ct-dong ct-khong-diem"><b {...ndDau('hd.dong')}>{d.trai}</b></div>; // v69: chữ POS nguyên văn, không số
   const thuHoi = d.loai === 'diem_thu_hoi'; // dòng giải thích (POS 25.12): chữ nhỏ, màu nhạt — số "Điểm đơn này" đã trừ sẵn, App không trừ thêm
   return (
     <div className={`ct-dong${thuHoi ? ' ct-nho ct-thu-hoi' : ''}`}>

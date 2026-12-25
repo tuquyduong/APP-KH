@@ -136,6 +136,7 @@ export const TAI_KHOAN = [
   cU('ud.the.dqGap', 'Thẻ hội viên lớn (Tài khoản): nút gập đặc quyền', 'Thu gọn đặc quyền ‹'),
   cU('ud.ct.tieuDe', 'Ưu đãi: tiêu đề khối Chương trình đặc biệt', 'Chương trình đặc biệt'),
   cU('ud.ct.apDung', 'Ưu đãi: nút nhỏ trên thẻ chương trình', 'Áp dụng tại quán'),
+  cU('ud.ct.den', 'Ưu đãi: hạn của chương trình (chỉ hiện khi quầy đặt ngày kết thúc; {ngay} = dd/mm/yyyy)', 'Đến {ngay}', { bien: ['ngay'] }),
   dU('ud.ct.chuc', 'Ưu đãi: lời chúc sinh nhật (đúng ngày sinh)', 'Chúc mừng sinh nhật! Mời bạn đến quán, đưa căn cước để nhận ưu đãi hôm nay.'),
   cU('ud.ct.moiNhap', 'Ưu đãi: lời mời nhập ngày sinh (thẻ sinh nhật)', 'Nhập ngày sinh ở Thông tin cá nhân để nhận ưu đãi sinh nhật'),
   kU('ud.ct.pos', 'Tên, mô tả chương trình đặc biệt', 'pos', 'POS › Chương trình'),

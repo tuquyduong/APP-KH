@@ -26,6 +26,9 @@ const NGHIA = {
   // v50 · v51
   CHUA_DONG_Y: 'Chưa đồng ý Chính sách / Điều kiện (khi đặt đơn, nhận điểm, đổi quà…)',
   VOUCHER_KHONG_GIAM: 'Voucher không giảm được cho đơn này',
+  // v68 KHOA-KH-1
+  TK_BI_KHOA: 'Tài khoản đang bị quán khoá (App đưa về màn Đăng nhập; khoá có hạn thì thêm "tới …")',
+  VOUCHER_TK_KHOA: 'Voucher được chia sẻ từ tài khoản đang bị quán khoá',
   // v55
   CO_KHONG_BAN: 'Món không còn bán cỡ ly đã chọn',
   NGAY_SINH_SAI: 'Ngày sinh chưa hợp lệ',

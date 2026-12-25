@@ -1,0 +1,4 @@
+KH-HD69 — đỏ → xanh
+Gốc (main 6d8efc5d): thu_KHHD69 5 đạt · 16 hỏng (A1 hợp đồng v66; B1–B5 dòng ct_giam / ct_khong_diem rơi khối lạ; C1–C5 chưa đọc ảnh / hạn / kênh; D1–D2, D5, D8 chưa xử lý TK_BI_KHOA; E1 thiếu khoá).
+Nhánh: 21 đạt · 0 hỏng.
+SỐ CA cong_cu/thu_KHHD69.js: 21

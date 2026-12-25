@@ -47,6 +47,8 @@ export const KHUNG_CHUNG = [
   chu('loi.MANG_LOI', 'Báo lỗi: mất mạng', 'Không kết nối được. Kiểm tra mạng rồi thử lại.'),
   chu('loi.KH_CHUA_CAU_HINH', 'Báo lỗi: app chưa sẵn sàng', 'App khách chưa sẵn sàng. Vui lòng quay lại sau.'),
   chu('loi.KH_TOKEN_SAI', 'Báo lỗi: hết phiên đăng nhập', 'Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.'),
+  chu('loi.TK_BI_KHOA', 'Báo lỗi: tài khoản đang bị quán khoá (chỉ hiện khi quầy không gửi câu riêng)', 'Tài khoản của bạn đang tạm khoá. Vui lòng liên hệ quán.'),
+  chu('loi.tkKhoaDen', 'Báo lỗi tài khoản bị khoá: phần thêm khi khoá có hạn ({luc} = giờ mở lại)', 'Mở lại lúc {luc}.', { bien: ['luc'] }),
   chu('loi.LOI_MAY_CHU', 'Báo lỗi: máy chủ bận', 'Máy chủ đang bận. Thử lại sau ít phút.'),
   chu('loi.XUNG_HO_SAI', 'Báo lỗi: cách xưng hô sai', 'Cách xưng hô chưa hợp lệ. Hãy chọn lại.'),
   chu('loi.DIA_CHI_QUA_DAI', 'Báo lỗi: địa chỉ quá dài', 'Địa chỉ quá dài (tối đa 300 ký tự).'),

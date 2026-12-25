@@ -128,13 +128,14 @@ function TheChuongTrinh({ ct, noiBat, ghiChu }) {
     <div className={`voucher${noiBat ? ' ct-sn' : ''}`}>
       <div className="strip" />
       <div className="body">
-        <span className="ct-ic"><Med ten={BIEU_TUONG_CT[ct.loai]} s={36} /></span>
+        <span className="ct-ic">{ct.anh ? <img className="ct-anh" src={ct.anh} alt="" loading="lazy" {...ndDau('ud.ct.pos')} /> : <Med ten={BIEU_TUONG_CT[ct.loai]} s={36} />}</span>
         <div>
           <div className="t" {...ndDau('ud.ct.pos')}>{ct.ten}</div>
           {ct.moTa && <div className="s" {...ndDau('ud.ct.pos')}>{ct.moTa}</div>}
+          {ct.den && <div className="ct-den" {...ndDau('ud.ct.den')}>{nd('ud.ct.den', { ngay: ct.den })}</div>}
           {ghiChu}
         </div>
-        <Chu k="ud.ct.apDung" as="div" className="use" />
+        {ct.taiQuan && <Chu k="ud.ct.apDung" as="div" className="use" />}
       </div>
     </div>
   );

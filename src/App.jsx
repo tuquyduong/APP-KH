@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { docToken, xoaToken, datKhiHetPhien, datDauKhach, layChiTietDon, layChuongTrinh, layQuangCao, ngam, KHOA_TOKEN } from './api.js';
+import { docToken, xoaToken, datKhiHetPhien, datKhiBiKhoa, datDauKhach, layChiTietDon, layChuongTrinh, layQuangCao, ngam, KHOA_TOKEN } from './api.js';
 import { PHUT_KIEM } from './dangKySW.js';
 import { cuaToi, cuaDiem, cuaDon, cuaVoucher, dungCoQuaDoi, CUA_KHACH, lamMoi, xoaKhoKhach, napTomTat, luuTomTat, dungLamMoiNgam } from './duLieuKhach.js';
 import { dsGui, chamVoucher, CHON_RONG } from './voucherGio.js';
@@ -246,6 +246,9 @@ export default function App() {
   const donPhien = () => { traLoiDongY(false) /* KH-DONG-Y-2: phiên mất lúc đang hỏi → thao tác dừng, không gửi lại */; datMaGiam(''); datChonVc(CHON_RONG); xoaMenuLuu(); datDangNhap(false); datDaVaoMenu(false); datNhuCau(''); quayLaiMenu.current = false; viTriMenu.current = 0; datDaBiet(false); tnGoc.donBoNho(); xoaKhoKhach(); quenKeHoach(); quenHopTin() /* hộp tin của phiên vừa thoát (KH-THONG-BAO) */; };
   const hetPhien = () => { datThongBao(nd('app.hetPhien')); donPhien(); };
   useEffect(() => { datKhiHetPhien(hetPhien); });
+  // v68 KHOA-KH-1: 403 TK_BI_KHOA (api.js đã xoá token) — khác hết phiên: câu của quán (+ "tới …"), dọn như hết phiên, VỀ màn Đăng nhập (hợp đồng "Ghi chú v68").
+  const biKhoaTk = (loi) => { datThongBao(loi.message); donPhien(); thay(taoDuongDan('dangnhap')); };
+  useEffect(() => { datKhiBiKhoa(biKhoaTk); });
   // Tab KHÁC cùng trình duyệt đổi phiên (KH-PHIEN-TAB — sự kiện `storage` chỉ tới tab không ghi; luật ở phienTab.js). Xoá token (đăng xuất, hết phiên, "Để sau") → tab này
   // thoát như hết phiên: không xoá thêm dữ liệu máy, giỏ đọc lại từ kho (tab kia đã xoá theo §8), trang cần đăng nhập → Trang chủ. Khách KHÁC (hoặc tab này đang vãng lai
   // mà tab kia vừa đăng nhập) → nạp lại trang: không còn state nào của khách cũ (giỏ, hồ sơ, sổ địa chỉ, kế hoạch, tin…). Cùng khách (tự gia hạn) → không làm gì.
