@@ -16,6 +16,8 @@ viec/KH-THU-CU/trang_thai.md
 ## Bài thử cũ sửa
 - cong_cu/thu_KHNHANH1.js — ca nhan-ma-an-hien: bật hien.ud.nhapMa (luật KH-NHAP-MA-2: hàng ở Ưu đãi mặc định tắt); điều kiện kiểm giữ nguyên.
 - cong_cu/thu_KHIOSWEB5.js — danh sách MAN thêm ['nhapma', '/nhapma', true] (trang mới của KH-NHAP-MA).
+## Bài thử đỏ
+không — việc chỉ sửa bài thử (không đổi src/): hai bài vốn ĐỎ trên main, xanh trên nhánh (bang_chung_do.txt)
 ## Nghiệm thu
 - KHNHANH1 Chromium 231/0 (main 216/3); KHIOSWEB5 Chromium 379/0 (main 372/1). Phần không trình duyệt không đổi số ca.
 ## Câu hỏi
