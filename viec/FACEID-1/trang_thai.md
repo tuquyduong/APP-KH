@@ -4,13 +4,20 @@ Chat Face ID làm trọn (Project `claude/KE_HOACH_FACEID_25122026.md`, chủ qu
 ## Ảnh hưởng
 - ĐỔI: màn Đăng nhập (chỉ khi máy đã bật + công tắc bật), Mật khẩu & mã PIN (thêm khối trên cùng), bảng mời sau đăng nhập mật khẩu, 4 câu lỗi, 2 công tắc + khoá `fd.*`, cầu nối thêm hàm 18 / 19.
 - PHẢI GIỮ: công tắc TẮT hoặc máy không dùng được → màn y như trước (đầu-cuối 1a–1b, 5; ảnh `0_*`, `5_*`); đăng nhập mật khẩu / mã; số cầu nối vẫn 3; `public/cau_noi.json` không đổi.
-- Khoá máy mới ngoài `luuMay.js` (sống qua Đăng xuất, không số điện thoại): `kh_passkey_may` `{id, ma}`, `kh_passkey_moi`. Đề nghị ghi vào CLAUDE.md §8 (máy không sửa file luật).
+- Khoá máy mới ngoài `luuMay.js` (sống qua Đăng xuất, không số điện thoại): `kh_passkey_may` `{id, ma, chu}` (chu = dấu vết khách, như luuMay), `kh_passkey_moi`. Đề nghị ghi vào CLAUDE.md §8 (máy không sửa file luật).
 
-## Chỗ vá → đột biến tay (`node viec/FACEID-1/dot_bien_tay.js` — 15/15 BẮT, đối chứng xanh)
-VS-TEN-MIEN · VS-KHONG-HOI-MAY · BV-QUEN-KHI-CHET · VS-QUEN-MOI-LOI · VS-TAT-GIA · VS-HUY-BAO-LOI · VS-KHACH-KHAC · BV-GIU-DAU-CU · VS-KHO-CHAN-HOI-MAI · VS-KHUNG-CU · VS-IOS15 · VS-MAC-DINH-BAT · BV-CONG-TAC · VS-NUT-MOI-MAY · BV-XOA-TK
+## Chỗ vá → đột biến tay (`node viec/FACEID-1/dot_bien_tay.js` — 33/33 BẮT, đối chứng xanh)
+VS-TEN-MIEN · VS-KHONG-HOI-MAY · BV-QUEN-KHI-CHET · VS-QUEN-MOI-LOI · VS-TAT-GIA · VS-HUY-BAO-LOI · VS-KHACH-KHAC · BV-GIU-DAU-CU · VS-KHO-CHAN-HOI-MAI · VS-KHUNG-CU · VS-IOS15 · VS-MAC-DINH-BAT · BV-CONG-TAC · VS-NUT-MOI-MAY · BV-XOA-TK · BV-NHUONG-QUA · VS-DOC-QUA-MUON · BV-TRANG-MOI · BV-CHUA-MOI · BV-MAY-DA-BAT · BV-GHI-DA-MOI · BV-HET-NGAY · VS-LUON-SANG · VS-SANG-THEO-DAU · BV-LUU-TOKEN · BV-MK-VUA-GO · BV-HOI-MK · VS-MAY-CHUNG · VS-GUI-MK-O-XONG · BV-BO-MK · BV-VUA-GO-MK · VS-GAT-LA-GUI · BV-KHOA-DE-SAU
 
 ## Đầu-cuối thật (kho POS `viec/FACEID-1/thu_dau_cuoi.js`)
-34 đạt · 0 hỏng — POS thật cục bộ, App dựng thật, Chromium có máy xác thực ảo.
+40 đạt · 0 hỏng — POS thật cục bộ, App dựng thật, Chromium có máy xác thực ảo.
 
 ## Mục mới ở /admin
 `hien.faceid`, `hien.faceid.moi` (mặc định TẮT), chữ `fd.*`, `loiQuay.PASSKEY_*` — tới được: Đi tới màn (Đăng nhập / Mật khẩu & mã PIN) → Chữ của màn này, hoặc Tìm chữ.
+
+## Soát độc lập
+- Vòng 1 — KHÔNG ĐẠT: bảng mời đè bảng Quà chào mừng và bảng đặt PIN; chưa có ca hành vi cho bảng mời / nút gạt; khách B xoá tài khoản làm mất dấu của A; mời giữa chừng; ảnh cũ. Đã sửa hết (nenMoi, G1–G10, quenMayCua).
+- Vòng 2 — ĐẠT, 3 điểm nhẹ đã sửa: ô mật khẩu có số ẩn + nút Hiện; gạt lại khi ô đang mở = đóng, không gửi (G11); khoá "Để sau" lúc đang chờ (G12).
+
+## CHƯA KIỂM
+- iPhone / Android thật, trình duyệt trong Zalo; Safari khi máy đã có khoá (hộp thứ hai); bấm thử trực tiếp trong /admin. Bài có trình duyệt cũ: KHCT1 đỏ 5 ca giống hệt main (đỏ sẵn, bàn giao 25.12).

@@ -11,6 +11,7 @@ import BangNoi from './BangNoi.jsx';
 import Chu from './Chu.jsx';
 import IcoFaceId from './IcoFaceId.jsx';
 import Thongbao from './Thongbao.jsx';
+import { OMatKhau, OSdtAn } from '../pages/DangNhap.jsx';
 import '../giaoDien/face_id.css';
 
 /** Máy dùng được Face ID / vân tay VÀ quán đã mở ở /admin (`hien.faceid`). Chưa biết → null: không nháy nút. Chế độ sửa: hiện theo công tắc để sửa chữ được trên mọi máy. */
@@ -40,20 +41,20 @@ export function KhoiFaceId({ sdt }) {
     return () => { con = false; };
   }, [co]);
   if (!co || on === null) return null;
-  const gat = async () => {
+  const bo = () => { datMk(null); datLoi(''); }; // gạt lại khi ô mật khẩu đang mở = thôi; chỉ nút "Bật" mới gửi
+  const lam = async () => {
     if (dang) return;
     datDang(true); datLoi('');
     if (on) {
       try { await tatTrenMay(); datOn(false); } catch (e) { datLoi(e.message); }
-    } else if (mk !== null && !mk) {
-      datMk(null); // gạt lại khi ô mật khẩu còn trống → thôi
     } else {
       const r = await bat(sdt, mk || undefined);
       if (r.xong) { datOn(true); datMk(null); datTb(nd('fd.daBat')); } else if (r.ma === 'PASSKEY_CAN_MAT_KHAU') datMk(''); else datLoi(r.loi);
     }
     datDang(false);
   };
-  const gui = (e) => { e.preventDefault(); if (mk) gat(); };
+  const gui = (e) => { e.preventDefault(); if (mk) lam(); };
+  const gat = () => { if (dang) return undefined; return mk === null ? lam() : bo(); };
   const phu = on ? 'fd.phu.bat' : 'fd.phu.tat';
   return (
     <>
@@ -65,7 +66,8 @@ export function KhoiFaceId({ sdt }) {
       </div>
       {mk !== null && (
         <form className="card pf-card fd-mk" onSubmit={gui} noValidate>
-          <div className="pf-row"><Chu k="fd.mk" as="label" htmlFor="fd-mk" /><input id="fd-mk" name="current-password" type="password" autoComplete="current-password" autoFocus value={mk} onChange={(e) => datMk(e.target.value)} /></div>
+          <OSdtAn sdt={sdt} />
+          <div className="pf-row"><Chu k="fd.mk" as="label" htmlFor="fd-mk" /><OMatKhau id="fd-mk" ac="current-password" value={mk} doi={datMk} /></div>
           <button type="submit" className="checkout-btn giua" disabled={dang || !mk} {...ndDau('fd.mk.nut')}>{nd('fd.mk.nut')}</button>
         </form>
       )}
@@ -100,12 +102,12 @@ export function MoiFaceId({ het, matKhau, trang }) {
     if (r.xong) datTb(nd('fd.daBat')); else datLoi(r.loi);
   };
   return (
-    <BangNoi tieuDe={<Chu k="fd.moi.t" />} nhan={nd('fd.moi.t')} dong={het}>
+    <BangNoi tieuDe={<Chu k="fd.moi.t" />} nhan={nd('fd.moi.t')} dong={dang ? () => {} : het}>
       <div className="fd-moi">
         <div className="fd-ic"><IcoFaceId /></div>
         <Chu k="fd.moi.p" as="p" />
         <button type="button" className="checkout-btn giua" disabled={dang} onClick={batNgay} {...ndDau('fd.moi.bat')}>{nd('fd.moi.bat')}</button>
-        <Chu k="fd.moi.sau" as="button" type="button" className="ghost-btn" onClick={het} />
+        <Chu k="fd.moi.sau" as="button" type="button" className="ghost-btn" disabled={dang} onClick={het} />
         {loi && <div className="nt-state" role="alert"><Ico ten="warning" s={16} /><div {...ndDau('fd.loi')}>{loi}</div></div>}
       </div>
     </BangNoi>
