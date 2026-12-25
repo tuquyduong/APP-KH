@@ -1,0 +1,4 @@
+KH-DIEM-THUHOI — đỏ → xanh
+Gốc (main 4e21f275): thu_KHCTDON tĩnh 47 đạt · 1 hỏng (B7); Chromium 144 đạt · 2 hỏng (B7, C21 — dòng nằm ở Thanh toán).
+Nhánh: tĩnh 48/0 · Chromium 146/0.
+SỐ CA cong_cu/thu_KHCTDON.js: 48

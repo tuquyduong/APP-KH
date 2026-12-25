@@ -190,10 +190,11 @@ function TienTuDon({ don }) {
 // ---- Điểm (thiết kế: một dòng "Điểm đơn này … +4 điểm") ----
 // Số là chữ POS (`phai`) nguyên văn + chữ "điểm" (khoá); `ghi_chu` của dòng (lý do, nếu POS gửi) hiện nhỏ bên dưới. POS không in dòng điểm khi 0 điểm. Dòng điểm khác: chữ POS.
 function DongDiem({ d }) {
+  const thuHoi = d.loai === 'diem_thu_hoi'; // dòng giải thích (POS 25.12): chữ nhỏ, màu nhạt — số "Điểm đơn này" đã trừ sẵn, App không trừ thêm
   return (
-    <div className="ct-dong">
+    <div className={`ct-dong${thuHoi ? ' ct-nho ct-thu-hoi' : ''}`}>
       <span>{d.loai === 'diem_cong' ? <Chu k="dh.ct.diem" /> : <span {...ndDau('hd.dong')}>{d.trai}</span>}{d.ghiChu && <span className="ct-phu" {...ndDau('hd.dong')}>{d.ghiChu}</span>}</span>
-      <span className="ct-diem-so" {...ndDau('dh.ct.diem.so')}>{nd('dh.ct.diem.so', { so: d.phai })}</span>
+      <span className={thuHoi ? '' : 'ct-diem-so'} {...ndDau('dh.ct.diem.so')}>{nd('dh.ct.diem.so', { so: d.phai })}</span>
     </div>
   );
 }

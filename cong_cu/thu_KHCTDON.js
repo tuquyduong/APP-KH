@@ -114,6 +114,8 @@ const GIAY = ['Làm tròn', 'TỔNG CỘNG', 'Tổng tiền hàng', 'THANH TOÁN
   k('B6 tenVaCo: quán đã đổi tên món / tên cỡ, cỡ đã ẩn, món không còn trong menu, menu lỗi → tên POS nguyên văn (khớp bill), không dòng cỡ',
     [tv('Trà sen (L)', 'lon'), tv('Trà nhuận nhan (XL)', 'lon'), tv('Trà nhuận nhan (S)', 'nho'), tv('Trà nhuận nhan (L)', 'lon', 'T9'), tv('Trà nhuận nhan (L)', 'lon', 'T1', null)]
       .every((x, i) => x === JSON.stringify({ ten: ['Trà sen (L)', 'Trà nhuận nhan (XL)', 'Trà nhuận nhan (S)', 'Trà nhuận nhan (L)', 'Trà nhuận nhan (L)'][i], co: '' })));
+  k('B7 dòng "diem_thu_hoi" (POS thư 25.12) thuộc khối Điểm — không lọt vào Thanh toán như dòng tiền', HD.nhomHoaDon('diem_thu_hoi') === 'diem'
+    && JSON.stringify(HD.chiaDonGon({ hoa_don: [{ loai: 'tong', trai: 'TỔNG CỘNG', phai: '45.000đ' }, { loai: 'diem_cong', trai: 'Cộng đơn này', phai: '+3' }, { loai: 'diem_thu_hoi', trai: 'Điểm quán thu lại', phai: '-12', ghi_chu: 'Đã trừ trong điểm của đơn này' }, { loai: 'diem_co', trai: 'Điểm hiện có', phai: '1.241' }] }).diem.map((d) => d.loai)) === JSON.stringify(['diem_cong', 'diem_thu_hoi']));
   k('B6 heSoDong: chỉ số > 1 (1,5 → 1,5); 1, 0, âm, chuỗi "1.5", NaN, thiếu → null (không hiện "nhân 1 lần")',
     HD.heSoDong({ he_so_diem: 1.5 }) === 1.5 && HD.heSoDong({ he_so_diem: 2 }) === 2 && [1, 0, -2, '1.5', NaN, Infinity, undefined, null].every((v) => HD.heSoDong({ he_so_diem: v }) === null) && HD.heSoDong(null) === null);
   k('B6 dòng cỡ / ghi chú / nhân điểm của món gắn khoá (data-nd) — Chế độ sửa thấy',
@@ -188,6 +190,9 @@ async function trinhDuyet(pw) {
       hoa_don: [L('mon', '1 x Trà A', '30.000đ'), L('mon', 'Dòng món thêm của POS', '10.000đ'), L('tong', 'TỔNG CỘNG', '40.000đ', { dam: true })] },
     CALY: { ...goc, ma: 'CL0001', so_hd: 'HD0040', ngay: '2026-12-24T09:00:00', tong: 35000, da_tra: 35000, trang_thai: 'completed', thanh_toan: 'paid', tien_trinh: 'xong', kenh: 'quay', cach_nhan: 'tai_quan',
       tra: [], hoa_don: [], mon: [{ ma: 'T1', ten: 'Trà nhuận nhan (L)', co: 'lon', so_luong: 1, don_gia: 30000, thanh_tien: 30000, thanh_tien_ca_ly: 35000, ghi_chu: 'ít đường', topping: [{ ma: 'TH', ten: 'Thạch hàm hương', so_phan: 1, don_gia: 5000, thanh_tien: 5000 }] }] },
+    THUHOI: { ...goc, ma: 'TT0050', so_hd: 'HD0050', ngay: '2026-12-25T09:15:00', tong: 45000, da_tra: 45000, trang_thai: 'completed', thanh_toan: 'paid', tien_trinh: 'xong', kenh: 'quay', cach_nhan: 'tai_quan', tra: [], mon: [],
+      hoa_don: [L('mon', '1 x Hoa quả tươi thập cẩm', '45.000đ'), L('tong', 'TỔNG CỘNG', '45.000đ', { dam: true }), L('ck', 'Chuyển khoản', '45.000đ'), L('diem_truoc', 'Điểm trước', '1.250'), L('diem_cong', 'Cộng đơn này', '+3'),
+        L('diem_thu_hoi', 'Điểm quán thu lại', '-12', { ghi_chu: 'Đã trừ trong điểm của đơn này' }), L('diem_co', 'Điểm hiện có', '1.241')] },
     CALYKHONG: { ...goc, ma: 'CK0001', so_hd: 'HD0041', ngay: '2026-12-24T09:00:00', tong: 25000, da_tra: 25000, trang_thai: 'completed', thanh_toan: 'paid', tien_trinh: 'xong', kenh: 'quay', cach_nhan: 'tai_quan',
       tra: [], mon: [{ ma: 'T1', ten: 'Trà nhuận nhan (L)', co: 'lon', so_luong: 1, don_gia: 25000, thanh_tien: 25000, thanh_tien_ca_ly: 25000, ghi_chu: null, topping: [] }],
       hoa_don: [L('mon', '1 x Trà nhuận nhan (L)', '25.000đ', { gach: '30.000đ' }), L('tong', 'TỔNG CỘNG', '25.000đ', { dam: true })] },
@@ -339,6 +344,15 @@ async function trinhDuyet(pw) {
     await t.waitForFunction(() => /Cỡ Lớn/.test(document.querySelector('#orderdetail').innerText), null, { timeout: 6000 }).catch(() => {});
     k('C17 POS gửi giá ly gồm topping (thanh_tien_ca_ly — trường xin 24.12): "Trà nhuận nhan × 1" 35.000đ, topping "+ Thạch hàm hương" KHÔNG tiền (đúng thiết kế màn 1)',
       /Trà nhuận nhan × 1\s+Cỡ Lớn · ít đường\s+\+ Thạch hàm hương\s+35\.000đ/.test(await chu(t, '#orderdetail')) && !/(^|\s)5\.000đ/.test(await chu(t, '#orderdetail .ct-mon')) && loiTrang.length === 0, await chu(t, '#orderdetail .ct-mon').catch(() => ''));
+    await ctx.close();
+  }
+  {
+    const { t, ctx, loiTrang } = await mo(390, 'TT0050');
+    const khoi = await t.locator('#orderdetail .ct-khoi').allInnerTexts();
+    const tt = khoi.find((x) => /Thanh toán/.test(x)) || '', diem = khoi.find((x) => /Điểm đơn này/.test(x)) || '';
+    k('C21 dòng "Điểm quán thu lại -12" ở khối Điểm (dưới "Điểm đơn này +3 điểm") kèm ghi chú POS, KHÔNG ở Thanh toán; chữ nhỏ màu nhạt (dòng giải thích)',
+      !/thu lại/.test(tt) && /Điểm đơn này\s+\+3 điểm\s+Điểm quán thu lại\s+Đã trừ trong điểm của đơn này\s+-12 điểm/.test(diem) && (await t.locator('#orderdetail .ct-dong.ct-thu-hoi.ct-nho').count()) === 1
+      && (await t.locator('#orderdetail .ct-thu-hoi .ct-diem-so').count()) === 0 && loiTrang.length === 0, JSON.stringify(khoi));
     await ctx.close();
   }
   {
