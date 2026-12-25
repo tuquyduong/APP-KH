@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// THỬ KH-AMTHANH-1 / -2 — màn mở: chạm bất kỳ chỗ nào CHỈ để phát tiếng (không vào App); vào App bằng "Bỏ qua" hoặc tự vào; không còn nút âm thanh (chủ quán 25.12).
+// THỬ KH-AMTHANH-1 / -2 / -3 — màn mở: chạm bất kỳ chỗ nào CHỈ để phát tiếng (không vào App); vào App bằng "Bỏ qua" hoặc tự vào; nhãn mời "Chạm để nghe nhạc" (không phải nút) thay nút âm thanh (chủ quán 25.12).
 // Phần 1: đọc nguồn (không trình duyệt) · Phần 2: App thật trong Chromium, `audio.play` được thay để đếm lượt phát (máy không cần loa).
 // Chạy: node cong_cu/thu_KHAMTHANH1.js → dòng cuối "n đạt · m hỏng". KHONG_TRINH_DUYET=1 hoặc không có Playwright → phần 2 BỎ QUA (không tính hỏng).
 'use strict';
@@ -20,7 +20,10 @@ const doc = (f) => (f.startsWith('src/') ? boChuThich(docTho(f)) : docTho(f));
   const md = doc('src/components/ManDau.jsx');
   k('A1 cả màn mở nhận chạm qua MỘT hàm (chamMan), không gọi thẳng vao', /id="splashOverlay" role="presentation" onClick=\{chamMan\}/.test(md));
   k('A1 chamMan CHỈ phát tiếng (nhớ trong phiên), không bao giờ vào app', /const chamMan = \(\) => \{ if \(dangPhat\) return; ghi\(KHOA_AM_THANH, 'on'\); phatAm\(\); \};/.test(md) && !/chamMan[^\n]*vao\(/.test(md));
-  k('A2 bỏ nút âm thanh của demo (KH-AMTHANH-2): không còn sndBtn / doiAm; khoá splash.am / splash.batAm bỏ khỏi danh mục', !/sndBtn|doiAm|e3-snd/.test(md) && !/splash\.(am|batAm)'/.test(doc('src/noiDung/nd/khungChung.js')));
+  k('A2 không còn nút âm thanh bật / tắt (KH-AMTHANH-2): không sndBtn / doiAm; khoá splash.am / splash.batAm bỏ khỏi danh mục', !/sndBtn|doiAm/.test(md) && !/splash\.(am|batAm)'/.test(doc('src/noiDung/nd/khungChung.js')));
+  k('A4 nhãn mời chạm (KH-AMTHANH-3): ô e3-snd KHÔNG phải nút (aria-hidden, không role / onClick), chữ qua khoá splash.chamAm "Chạm để nghe nhạc" sửa được ở /admin',
+    /<div className=\{`e3-snd \$\{dangPhat \? 'playing' : 'muted'\}`\} id="nhanAm" aria-hidden="true">/.test(md) && /<Chu k="splash\.chamAm" \/>/.test(md)
+    && /chu\('splash\.chamAm', '[^']*', 'Chạm để nghe nhạc'/.test(doc('src/noiDung/nd/khungChung.js')) && !/id="nhanAm"[^>]*(role=|onClick)/.test(md));
   k('A3 "Bỏ qua" vẫn vào app ngay (chặn nổi bọt lên màn)', /id="skipBtn" onClick=\{\(e\) => \{ e\.stopPropagation\(\); vao\(\); \}\}/.test(md));
   k('A3 tiếng vẫn mặc định TẮT (trình duyệt không cho tự phát) — giữ luật V5', /useState\(\(\) => doc\(KHOA_AM_THANH\) !== 'on'\)/.test(md));
 
@@ -72,15 +75,25 @@ async function trinhDuyet(pw) {
   const daVao = async (t) => { for (let i = 0; i < 40; i++) { if ((await t.locator('#splashOverlay:not(.hide)').count()) === 0) return true; await t.waitForTimeout(25); } return false; };
 
   await mo('cham-phat-tieng', {}, async (t) => {
-    k('A2 không còn nút âm thanh trên màn mở; còn nút "Bỏ qua"', (await t.locator('#sndBtn, .e3-snd').count()) === 0 && (await t.locator('#skipBtn').count()) === 1);
+    k('A2 không còn nút âm thanh trên màn mở; còn nút "Bỏ qua"', (await t.locator('#sndBtn, [role=button].e3-snd').count()) === 0 && (await t.locator('#skipBtn').count()) === 1);
+    await t.waitForTimeout(1300);
+    k('A4 nhãn "Chạm để nghe nhạc" hiện ở góc màn mở (loa gạch), trước khi chạm', (await t.locator('#nhanAm.muted').innerText()) === 'Chạm để nghe nhạc' && await t.locator('#nhanAm [data-nd="splash.chamAm"]').isVisible());
+    await t.locator('#nhanAm').click();
+    await t.waitForTimeout(150);
+    k('A4 chạm vào chính nhãn cũng phát tiếng (như chạm màn), không vào App', (await t.evaluate(() => window.__phat)) === 1 && await conMo(t));
+    k('A4 đang phát → nhãn chỉ còn biểu tượng loa (chữ ẩn)', (await t.locator('#nhanAm.playing').count()) === 1 && !(await t.locator('#nhanAm [data-nd="splash.chamAm"]').isVisible()));
     await t.mouse.click(195, 420);
     await t.waitForTimeout(150);
-    k('A1 chạm giữa màn mở → phát tiếng, màn mở VẪN CÒN', (await t.evaluate(() => window.__phat)) === 1 && await conMo(t));
+    k('A1 chạm giữa màn mở khi đang phát → không phát lại, màn mở VẪN CÒN', (await t.evaluate(() => window.__phat)) === 1 && await conMo(t));
     k('A1 nhớ "đã bật tiếng" trong phiên', (await t.evaluate(() => sessionStorage.getItem('kh_am_thanh_man_dau'))) === 'on');
     await t.mouse.click(195, 600); await t.waitForTimeout(150);
     k('A1 chạm lần nữa khi đang phát → KHÔNG vào App, không phát chồng', await conMo(t) && (await t.evaluate(() => window.__phat)) === 1);
     await t.locator('#skipBtn').click();
     k('A3 "Bỏ qua" → vào App', await daVao(t));
+  });
+  await mo('cham-giua-man', {}, async (t) => {
+    await t.mouse.click(195, 420); await t.waitForTimeout(150);
+    k('A1 chạm giữa màn mở → phát tiếng, màn mở VẪN CÒN', (await t.evaluate(() => window.__phat)) === 1 && await conMo(t));
   });
   await mo('bo-qua', {}, async (t) => {
     await t.locator('#skipBtn').click();
