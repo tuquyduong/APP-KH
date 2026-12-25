@@ -1,0 +1,42 @@
+/* Áo Tết (KH-TET-1, chủ quán 24–25.12 — duyệt chỗ đặt trên bản dùng thử, giữ cả 9 chỗ). Chỉ khoác lớp ngoài: lớp `dip-tet` + `tetco-<chỗ>` trên <html> do components/DipLe.jsx đặt.
+   Ảnh qua biến --tet-goc / --tet-the / --tet-canh (đổi được ở /admin). Màu ngoài demo: danh sách DUYET_NGOAI_DEMO, chỉ tệp này. */
+
+/* 1 · Cành mai góc trên mọi màn (nằm dưới chữ / nút, không bắt chạm) */
+html.dip-tet.tetco-goc .screen.active{ isolation:isolate; }
+html.dip-tet.tetco-goc .screen.active::after{ content:""; position:absolute; top:0; right:0; width:150px; height:122px; background:var(--tet-goc) no-repeat right top/contain; pointer-events:none; z-index:-1; }
+
+/* 2 · Lời chúc dưới lời chào Trang chủ (chữ do TrangChu.jsx đổi) */
+html.dip-tet.tetco-chao #home .topbar .tet-chao{ color:#B3001B; font-weight:600; }
+
+/* 3 · Khung banner Trang chủ + nhãn năm */
+html.dip-tet.tetco-banner #home .hb-one{ position:relative; box-shadow:0 0 0 2px #E2B13C, 0 6px 16px rgba(179,0,27,.18); }
+.tet-nhan{ position:absolute; right:44px; top:12px; z-index:6; background:linear-gradient(135deg,#C8102E,#8E0A1F); color:#FFE29A; font-size:10.5px; font-weight:700; line-height:1; letter-spacing:.6px; text-transform:uppercase; padding:5px 9px; border-radius:999px; box-shadow:0 0 0 1px #E2B13C; pointer-events:none; }
+
+/* 4 · Bông mai ở thẻ hội viên */
+.tet-the{ position:absolute; right:0; bottom:0; width:54px; height:90px; background:var(--tet-the) no-repeat right bottom/contain; pointer-events:none; z-index:2; }
+
+/* 5 · Nền Trang chủ ửng đỏ – vàng */
+html.dip-tet.tetco-nen #home .aurora-bg .a1, html.dip-tet.tetco-nen #home .aurora-bg .a4{ background:#E8403A; }
+html.dip-tet.tetco-nen #home .aurora-bg .a2{ background:#F2B705; }
+html.dip-tet.tetco-nen #home .aurora-bg .a3{ background:#F28C28; }
+
+/* 6 · Cánh mai rơi nhẹ — chỉ khi đang ở Trang chủ; tắt khi máy bật giảm chuyển động */
+.tet-roi{ display:none; position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:30; }
+.phone:has(#home.active) .tet-roi{ display:block; }
+.tet-roi i{ position:absolute; top:-16px; width:16px; height:14px; background:var(--tet-canh) no-repeat center/contain; opacity:.9; animation:tet-roi 9s linear infinite; }
+@keyframes tet-roi{ 0%{ transform:translate(0,0) rotate(0); } 50%{ transform:translate(-18px,420px) rotate(160deg); } 100%{ transform:translate(12px,860px) rotate(320deg); } }
+@media (prefers-reduced-motion:reduce){ .tet-roi{ display:none !important; } }
+
+/* 7 · Thanh tab dưới */
+html.dip-tet.tetco-tab .tabbar{ box-shadow:inset 0 2px 0 #E2B13C; }
+html.dip-tet.tetco-tab .tab.active, html.dip-tet.tetco-tab .tab.active .ico{ color:#B3001B; }
+
+/* 8 · Nút chính */
+html.dip-tet.tetco-nut .checkout-btn:not(.btn-disabled), html.dip-tet.tetco-nut .detail-addcart:not(.btn-disabled){ background:linear-gradient(135deg,#C8102E,#8E0A1F); color:#FFE29A; }
+
+/* 9 · Màn mở: ảnh Tết phủ màn (che mái đình + biểu tượng) + lời chúc (ManDau.jsx) — nút "Bỏ qua" / loa vẫn ở trên */
+html.dip-tet .e3s .e3-skip, html.dip-tet .e3s .e3-snd{ z-index:5; }
+.tet-mo{ position:absolute; inset:0; z-index:4; pointer-events:none; background-position:center; background-size:cover; background-repeat:no-repeat; }
+.tet-mo .tet-chuc{ position:absolute; left:0; right:0; top:40%; text-align:center; color:#FFE29A; text-shadow:0 1px 3px rgba(60,10,5,.6); font-size:24px; font-weight:600; line-height:1.25; letter-spacing:1px; }
+.tet-mo .tet-chuc small{ display:block; font-family:inherit; font-size:13px; letter-spacing:2px; text-transform:uppercase; margin-top:4px; }
+.tet-mo.mau-a .tet-chuc{ color:#9B1B1B; text-shadow:0 1px 0 rgba(255,255,255,.6); }

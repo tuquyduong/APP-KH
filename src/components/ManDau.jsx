@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { nd, ndAnh, ndDau } from '../noiDung/nd.js';
+import { nd, ndAnh, ndDau, ndHien } from '../noiDung/nd.js';
+import { dipHienTai, tetCo } from './DipLe.jsx';
 import { canHienManDau, docNgayDaXem, ghiNgayDaXem, homNayMay } from '../ngayManDau.js';
 import { baoManDau } from './VongCho.jsx';
 
@@ -96,6 +97,9 @@ export default function ManDau() {
         <svg className="on" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor" fillOpacity=".25" /><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" /></g></svg>
         <svg className="off" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor" fillOpacity=".25" /><path d="M16 9.5l5 5M21 9.5l-5 5" /></g></svg>
       </div>
+      {tetCo('manMo') && <div className={`tet-mo${ndHien('dip.tet.mauA') ? ' mau-a' : ''}`} style={{ backgroundImage: `url("${ndAnh(ndHien('dip.tet.mauA') ? 'dip.tet.anhManMoA' : 'dip.tet.anhManMo')}")` }} {...ndDau(ndHien('dip.tet.mauA') ? 'dip.tet.anhManMoA' : 'dip.tet.anhManMo')}>
+        <div className="tet-chuc"><span {...ndDau('dip.tet.chuc')}>{nd('dip.tet.chuc')}</span><small {...ndDau('dip.tet.xuan')}>{nd('dip.tet.xuan', { nam: dipHienTai().nam })}</small></div>
+      </div>}
       <audio ref={amThanh} preload="none" src="/am_thanh/man_dau.mp3" />
       <div className="e3-brand">
         <div className="e3-em"><img src={ndAnh('splash.logo')} alt="" {...ndDau('splash.logo')} /></div>

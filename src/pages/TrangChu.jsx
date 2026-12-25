@@ -12,6 +12,7 @@ import MonO from '../components/MonO.jsx';
 import TheHuongDan from '../components/TheHuongDan.jsx';
 import BannerHomNay from '../components/BannerHomNay.jsx';
 import TheMoi from '../components/TheMoi.jsx';
+import { MaiThe, NhanTet, dipHienTai, tetCo } from '../components/DipLe.jsx';
 import OTracNghiem from '../components/OTracNghiem.jsx';
 import OGioVang, { dungCoGioVang } from '../components/OGioVang.jsx';
 import { IcoVe } from '../components/BieuTuong.jsx';
@@ -69,7 +70,7 @@ function DauChung({ chao, moQR, the, ke, nhac, chuong }) {
       <div className="topbar">
         <div>
           <h1 {...ndDau('chao.dau')}>{chao}</h1>
-          <Chu k="home.sub" as="div" className="sub" bien={{ khauHieu: nd('brand.slogan') }} />
+          {tetCo('chao') ? <div className="sub tet-chao" {...ndDau('dip.tet.chao')}>{nd('dip.tet.chao', { nam: dipHienTai().nam })}</div> : <Chu k="home.sub" as="div" className="sub" bien={{ khauHieu: nd('brand.slogan') }} />}
           {quan && (quan.dangMo ? <Chu k="home.mo" as="div" className="sub" /> : <div className="sub" {...ndDau('home.quan')}>{quan.thongBao}</div>)}
           {nghi && <div className="sub bao-nghi" {...ndDau('home.baoNghi')}>{nghi}</div>}
         </div>
@@ -118,6 +119,7 @@ function DauHoiVien({ moQR, moUuDai, ke, moHang, chuong }) {
       nhac={<NhacGiaHan hang={hang} moHang={moHang} />}
       the={(
         <div className={`points-card pc-mini${chuaHv ? ' chua-hv' : ''}`} role="button" tabIndex={0} onClick={moThe} onKeyDown={(e) => { if (e.key === 'Enter') moThe(); }}>
+          <MaiThe />
           <div className="card-top">
             <div className="hang-logo"><img className="tqd-logo tqd-mini" src={ndAnh('home.logo')} alt="" {...ndDau('home.logo')} /><div className="brand"><Chu k="home.the.nhan" /><Chu k="home.the.phu" as="small" /></div></div>
           </div>
@@ -174,6 +176,7 @@ export default function TrangChu({ quangCao, moQuangCao, menu, dangNhap, daBiet 
 
       {ndHien('hien.home.hb') && (
       <div className="hb-one">
+        <NhanTet />
         <div id="todayHome"><BannerHomNay anh={ndAnh('today.bg')} qc={quangCao} chon={!quangCao.dich ? null : quangCao.macDinh ? di(quangCao.dich) : moQuangCao} /></div>
         <div className={`hb-tiles${hienGv && ndHien('hien.home.quiz') ? '' : ' mot'}`}>{hienGv && <OGioVang mo={moGioVang} />}{ndHien('hien.home.quiz') && <OTracNghiem dangNhap={dangNhap} klLuu={klLuu} mo={moTracNghiem} moDangNhap={moDangNhapTai} />}</div>
       </div>

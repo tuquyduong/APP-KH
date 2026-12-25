@@ -1,0 +1,5 @@
+KH-TET-1 — đỏ → xanh
+Gốc (main ff075c06, không có dipLe.js / DipLe.jsx / dip_tet.css): thu_KHTET1 tĩnh 0 đạt · 6 hỏng.
+Nhánh: tĩnh 11/0 · Chromium 30/0.
+Đột biến: lớp <html> tetco- → tet- (trùng .tet-roi) → A5 đỏ + App trắng màn (ca bat-ngay / theo-lich / man-mo dừng) — đã trả lại.
+SỐ CA cong_cu/thu_KHTET1.js: 11

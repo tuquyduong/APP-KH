@@ -49,6 +49,7 @@ import ThanhTrenRong from './components/ThanhTrenRong.jsx'; // màn rộng ≥ 1
 import { ChanTrang } from './components/PhapLy.jsx'; // chân trang web theo Luật TMĐT (KH-PHAP-LY-1): CHỈ Trang chủ (chủ quán 11.12, KH-CHAN-TRANG-2), trừ trong App iPhone; ≥ 1024 px kiểu B đầy đủ, < 1024 px một dòng gọn (KH-CHAN-TRANG-3)
 import VeTuQuyDuong from './pages/VeTuQuyDuong.jsx'; // KH-PHAP-LY-1: trang "Về Tứ Quý Đường & chính sách" (4 nhóm như chân trang)
 import ManDau from './components/ManDau.jsx';
+import DipLe from './components/DipLe.jsx';
 import DangNhap from './pages/DangNhap.jsx';
 import TrangChu from './pages/TrangChu.jsx';
 import Menu from './pages/Menu.jsx';
@@ -521,6 +522,7 @@ export default function App() {
       {dangNhap && <DaiNhacViec san={daBiet} moNgay={() => di(taoDuongDan('kehoach'))} />}
       {dangNhap && khachToi && !chuaDongY && !hoiDY && <BangQuaChao san={daBiet} moVi={trang === 'vi' ? null : moVi} />} {/* KH-SUA-THU-1 C1: còn phải hỏi đồng ý → chưa báo quà (bảng .sheet z 90 đè màn đồng ý z 80); đồng ý xong mới báo, cờ báo chưa ghi nên không mất */}
       <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false" dangerouslySetInnerHTML={{ __html: SPRITE_MUA }} />
+      <DipLe />
       <ManDau />
       {/* Màn che đồng ý chừa hai trang văn bản pháp lý: ai cũng đọc được Chính sách và Điều kiện giao dịch chung (KH-DKGD, chat chính 11.12) */}
       {dangNhap && hoiDY && <ManDongY key="dy-thao-tac" loiPos={hoiDY.loi} deSau={() => traLoiDongY(false)} khiDongY={() => traLoiDongY(true)} />}
