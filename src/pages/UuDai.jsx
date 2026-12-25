@@ -124,11 +124,12 @@ const BIEU_TUONG_CT = { sinh_nhat: 'ticket', hoc_sinh_gioi: 'card', khac: 'packa
 
 // Thẻ chương trình (khuôn .voucher của demo). `ghiChu` = dòng chúc mừng / mời nhập ngày sinh (chỉ thẻ sinh nhật của khách đã đăng nhập).
 function TheChuongTrinh({ ct, noiBat, ghiChu }) {
+  const [anhLoi, datAnhLoi] = useState(false); // ảnh lỗi (404 sau khi quầy đổi ảnh, mất mạng) → như khi null: biểu tượng theo loại
   return (
     <div className={`voucher${noiBat ? ' ct-sn' : ''}`}>
       <div className="strip" />
       <div className="body">
-        <span className="ct-ic">{ct.anh ? <img className="ct-anh" src={ct.anh} alt="" loading="lazy" {...ndDau('ud.ct.pos')} /> : <Med ten={BIEU_TUONG_CT[ct.loai]} s={36} />}</span>
+        <span className="ct-ic">{ct.anh && !anhLoi ? <img className="ct-anh" src={ct.anh} alt="" loading="lazy" onError={() => datAnhLoi(true)} {...ndDau('ud.ct.pos')} /> : <Med ten={BIEU_TUONG_CT[ct.loai]} s={36} />}</span>
         <div>
           <div className="t" {...ndDau('ud.ct.pos')}>{ct.ten}</div>
           {ct.moTa && <div className="s" {...ndDau('ud.ct.pos')}>{ct.moTa}</div>}

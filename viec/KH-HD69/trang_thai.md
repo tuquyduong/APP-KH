@@ -8,3 +8,11 @@
 - Ảnh (dữ liệu mẫu, không phải số thật): so_anh/uudai_chuong_trinh_390.png, don_chuong_trinh_390.png, tk_bi_khoa_390.png.
 - Mục mới tới được ở /admin: loi.* và loiQuay.* ở "Khung chung" / "Báo lỗi từ quầy" (Tìm chữ); ud.ct.den ở màn Ưu đãi (Chữ của màn này).
 - Thử tay: khi quầy khoá thử một tài khoản → mở App đang đăng nhập → về Đăng nhập, thấy câu của quán.
+
+## Soát độc lập lượt 1 — KHÔNG ĐẠT → đã sửa
+- Câu khoá chỉ là thông báo nổi 4,2 s, màn mở (5,9 s) che → khách không thấy: nay App giữ câu (loiKhoa) và màn Đăng nhập đặt sẵn vào ô lỗi tới khi khách thao tác (D8, D9; ảnh tk_bi_khoa_sau_man_mo_390.png chụp KHÔNG bỏ qua màn mở).
+- Thiếu doi_chieu_demo.md + ảnh 360 / 430: đã thêm.
+- Ảnh chương trình lỗi → ô trống: nay onError → biểu tượng theo loại (C4).
+- Phiếu ghi "Chromium" nhưng bài chỉ tĩnh: sửa lời nghiệm thu. Thêm D5b (xac-minh bị khoá).
+- Để lại có chủ ý: tab KHÁC cùng trình duyệt thấy token bị xoá → đi đường hết phiên chung (câu "phiên đã hết") — tab đang dùng vẫn đúng câu khoá; ô loiQuay.VOUCHER_TK_KHOA giữ cho đủ mã như tiền lệ VOUCHER_KHONG_GIAM.
+- thu_KHHD69 23/0 (gốc main: 5/18).

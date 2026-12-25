@@ -63,8 +63,8 @@ globalThis.fetch = async (url, o = {}) => { const r = await traLoi(String(url), 
     k('C2 ket_thuc YYYY-MM-DD → dd/mm/yyyy; null (không thời hạn) / thiếu → "" (không hiện dòng hạn)', ds[0] && ds[0].den === '31/01/2027' && ds[1].den === '' && ds[3].den === '' && C.ngayKetThuc('2027-1-5') === '' && C.ngayKetThuc(20270131) === '');
     k('C3 nhãn "Áp dụng tại quán": hiện với quay / ca_hai / thiếu kenh (POS cũ); ẩn chỉ khi kenh = app', ds[0] && ds[0].taiQuan === true && ds[1].taiQuan === true && ds[2].taiQuan === false && ds[3].taiQuan === true);
     const ud = docTho('src/pages/UuDai.jsx');
-    k('C4 UuDai: ảnh thay biểu tượng khi có, dòng hạn qua nd(ud.ct.den) + data-nd, nhãn tại quán theo taiQuan',
-      /ct\.anh \? <img className="ct-anh" src=\{ct\.anh\}/.test(ud) && /ct\.den && <div className="ct-den" \{\.\.\.ndDau\('ud\.ct\.den'\)\}>\{nd\('ud\.ct\.den', \{ ngay: ct\.den \}\)\}/.test(ud) && /\{ct\.taiQuan && <Chu k="ud\.ct\.apDung"/.test(ud));
+    k('C4 UuDai: ảnh thay biểu tượng khi có (ảnh lỗi → biểu tượng), dòng hạn qua nd(ud.ct.den) + data-nd, nhãn tại quán theo taiQuan',
+      /ct\.anh && !anhLoi \? <img className="ct-anh" src=\{ct\.anh\}[^>]*onError=\{\(\) => datAnhLoi\(true\)\}/.test(ud) && /ct\.den && <div className="ct-den" \{\.\.\.ndDau\('ud\.ct\.den'\)\}>\{nd\('ud\.ct\.den', \{ ngay: ct\.den \}\)\}/.test(ud) && /\{ct\.taiQuan && <Chu k="ud\.ct\.apDung"/.test(ud));
     k('C5 ảnh chương trình giữ tỉ lệ (object-fit: cover, ô vuông)', /\.ct-anh\{[^}]*width:44px; height:44px; object-fit:cover/.test(docTho('src/giaoDien/chuong_trinh.css')));
   });
 
@@ -104,6 +104,9 @@ globalThis.fetch = async (url, o = {}) => { const r = await traLoi(String(url), 
     try { await A.dangNhapMatKhau('0900000000', 'x'); e = null; } catch (x) { e = x; }
     k('D5 đăng nhập mật khẩu đúng nhưng bị khoá (không token) → màn đăng nhập nhận câu quán + "tới …"; không gọi khiBiKhoa', e && e.code === 'TK_BI_KHOA' && e.message === `${CAU} Mở lại lúc 00:00 31/12/2026.` && biKhoa.length === 0);
 
+    try { await A.xacMinh('0900000000', '123456'); e = null; } catch (x) { e = x; }
+    k('D5b xac-minh mã đúng nhưng bị khoá → cùng câu, không gọi khiBiKhoa', e && e.code === 'TK_BI_KHOA' && e.message === `${CAU} Mở lại lúc 00:00 31/12/2026.` && biKhoa.length === 0);
+
     A.luuToken('tok-A'); biKhoa = [];
     traLoi = async () => { A.luuToken('tok-B'); return { status: 403, body: { error: CAU, code: 'TK_BI_KHOA', khoa_den: null } }; };
     await goiToi();
@@ -115,8 +118,10 @@ globalThis.fetch = async (url, o = {}) => { const r = await traLoi(String(url), 
     k('D7 401 vẫn đi đường hết phiên cũ (khiHetPhien), không khiBiKhoa', !A.docToken() && hetPhien === 1 && biKhoa.length === 0);
 
     const app = docTho('src/App.jsx');
-    k('D8 App.jsx: biKhoaTk báo câu quán, dọn như hết phiên (donPhien), về /dangnhap; đăng ký qua datKhiBiKhoa',
-      /const biKhoaTk = \(loi\) => \{ datThongBao\(loi\.message\); donPhien\(\); thay\(taoDuongDan\('dangnhap'\)\); \};/.test(app) && /datKhiBiKhoa\(biKhoaTk\)/.test(app));
+    k('D8 App.jsx: biKhoaTk giữ câu quán cho màn Đăng nhập (không chỉ thông báo nổi — màn mở có thể che), dọn như hết phiên, về /dangnhap; đăng ký qua datKhiBiKhoa',
+      /const biKhoaTk = \(loi\) => \{ datLoiKhoa\(loi\.message\); donPhien\(\); thay\(taoDuongDan\('dangnhap'\)\); \};/.test(app) && /datKhiBiKhoa\(biKhoaTk\)/.test(app) && /loiDau=\{loiKhoa\}/.test(app));
+    const dn = docTho('src/pages/DangNhap.jsx');
+    k('D9 DangNhap: ô lỗi bắt đầu bằng câu khoá (useState(loiDau)), báo App đã đọc để lần sau vào không hiện lại', /const \[loi, datLoi\] = useState\(loiDau\)/.test(dn) && /if \(loiDau && khiDocLoiDau\) khiDocLoiDau\(\)/.test(dn));
   });
 
   console.log('E. Danh mục nội dung');

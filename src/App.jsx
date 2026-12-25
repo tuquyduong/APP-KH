@@ -223,6 +223,7 @@ export default function App() {
   const vouchersGiao = useMemo(() => dsGui(viVc, chonVc, { giao: true }), [viVc, chonVc]); // KH-MUA-2: Thanh toán đang chọn giao → gửi cả voucher giảm phí giao
   const chamVc = (ma, dangTich, dangTichDs) => datChonVc((c) => chamVoucher(c, ma, dangTich, dangTichDs)); // dangTichDs: Giỏ truyền khi khách bỏ (thôi tự lấp chỗ — KH-VOUCHER-3)
   const [thongBao, datThongBao] = useState('');
+  const [loiKhoa, datLoiKhoa] = useState(''); // v68: câu "tài khoản bị khoá" — màn Đăng nhập giữ ở ô lỗi (thông báo nổi có thể bị màn mở che)
   const [tieuXong, datTieuXong] = useState(''); // "(Xong) Đơn #…" do BaoDonXong đặt; thắng tiêu đề của trang tới khi khách tắt / xem đơn
   const [monLoi, datMonLoi] = useState(null); // { ma, chu } POS vừa báo HET_HANG / MON_KHONG_BAN — dòng giỏ đánh dấu tới khi giỏ đổi
   const doiGio = (g) => { datGio(g); ghiGio(g); datMonLoi(null); };
@@ -247,7 +248,7 @@ export default function App() {
   const hetPhien = () => { datThongBao(nd('app.hetPhien')); donPhien(); };
   useEffect(() => { datKhiHetPhien(hetPhien); });
   // v68 KHOA-KH-1: 403 TK_BI_KHOA (api.js đã xoá token) — khác hết phiên: câu của quán (+ "tới …"), dọn như hết phiên, VỀ màn Đăng nhập (hợp đồng "Ghi chú v68").
-  const biKhoaTk = (loi) => { datThongBao(loi.message); donPhien(); thay(taoDuongDan('dangnhap')); };
+  const biKhoaTk = (loi) => { datLoiKhoa(loi.message); donPhien(); thay(taoDuongDan('dangnhap')); };
   useEffect(() => { datKhiBiKhoa(biKhoaTk); });
   // Tab KHÁC cùng trình duyệt đổi phiên (KH-PHIEN-TAB — sự kiện `storage` chỉ tới tab không ghi; luật ở phienTab.js). Xoá token (đăng xuất, hết phiên, "Để sau") → tab này
   // thoát như hết phiên: không xoá thêm dữ liệu máy, giỏ đọc lại từ kho (tab kia đã xoá theo §8), trang cần đăng nhập → Trang chủ. Khách KHÁC (hoặc tab này đang vãng lai
@@ -500,7 +501,7 @@ export default function App() {
         {dangNhap && trang === 'tracnghiemlam' && <TracNghiemLam tn={tn} thoat={() => { tn.bo(); thay(taoDuongDan('tracnghiem')); }} xemKetQua={() => thay(taoDuongDan('tracnghiemketqua'))} />}
         {dangNhap && trang === 'tracnghiemketqua' && <TracNghiemKetQua tn={tn} menu={menu} lui={luiVe} chonMon={chonMon} moHoTro={coLienHe(LIEN_HE) ? () => di(taoDuongDan('hotro')) : null} veGioiThieu={() => thay(taoDuongDan('tracnghiem'))} lamLai={() => { if (tn.batDau(tn.hien.kl.gioiTinh)) di(taoDuongDan('tracnghiemlam')); }} />}
         {trang === 'mon' && <MonTheoDuong mon={monLink} tai={menu} lui={luiVe} moQR={moQR} moMenu={moMenu} them={themVaoGio} />}
-        {!dangNhap && trang === 'dangnhap' && <DangNhap khiXong={(k) => { if (k) ghiSdtMay(k.sdt) /* máy nhớ số (KH-MK-1 A1) */; if (k && doiKhach(k.sdt)) docLaiGio(); datDangNhap(true); }} dong={luiVe} coMaHoaDon={!!maCho} />}
+        {!dangNhap && trang === 'dangnhap' && <DangNhap khiXong={(k) => { if (k) ghiSdtMay(k.sdt) /* máy nhớ số (KH-MK-1 A1) */; if (k && doiKhach(k.sdt)) docLaiGio(); datDangNhap(true); }} dong={luiVe} coMaHoaDon={!!maCho} loiDau={loiKhoa} khiDocLoiDau={() => datLoiKhoa('')} />}
         {dangNhap && trang === 'qr' && <ManQR lui={luiVe} />}
         {dangNhap && trang === 'donhang' && <LichSuDon chonDon={(d) => di(taoDuongDan(moTheoDoi(d.tien_trinh) ? 'theodoi' : 'don', { ma: d.ma }))} lui={luiVe} datLai={DAT_ONLINE ? datLai : null} />}
         {dangNhap && trang === 'don' && <ChiTietDon ma={r.tham.ma} lui={luiVe} moVi={moVi} ds={ds} />}

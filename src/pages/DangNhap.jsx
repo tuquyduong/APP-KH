@@ -57,7 +57,7 @@ function tenMay(sdt) {
 // → "Nhận mã qua Zalo": (2) mã 6 số → (3) "Thông tin của bạn" chỉ khi khách MỚI (CAN_TEN) → (4) "Tạo mật khẩu" BẮT BUỘC (không ✕, không "Để sau").
 // Token sau mã chỉ giữ trong bộ nhớ tới khi tạo mật khẩu xong (POS trả token mới); rời màn trước đó (Back của máy…) → xoá. Demo chưa có màn này:
 // dựng bằng khối của demo (pf-card, otp-in, checkout-btn, ghost-btn, nt-state).
-export default function DangNhap({ khiXong, dong, coMaHoaDon }) {
+export default function DangNhap({ khiXong, dong, coMaHoaDon, loiDau = '', khiDocLoiDau }) {
   const [sdtNho, datSdtNho] = useState(sdtMay);
   const [sdt, datSdt] = useState(sdtMay);
   const [mk, datMk] = useState('');
@@ -77,7 +77,8 @@ export default function DangNhap({ khiXong, dong, coMaHoaDon }) {
   const [hetHan, datHetHan] = useState(false);
   const [conLai, datConLai] = useState(0); // giây còn lại tới khi "Gửi lại mã" mở
   const [dang, datDang] = useState(false);
-  const [loi, datLoi] = useState('');
+  const [loi, datLoi] = useState(loiDau); // v68: vào màn vì tài khoản bị khoá → câu của quán nằm sẵn ở ô lỗi tới khi khách thao tác
+  useEffect(() => { if (loiDau && khiDocLoiDau) khiDocLoiDau(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const khachTam = useRef(null), daXong = useRef(false);
 
   useEffect(() => {
