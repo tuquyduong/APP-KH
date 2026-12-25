@@ -3,7 +3,7 @@ import { dungCua, cuaToi } from '../duLieuKhach.js';
 import { docQuaBao } from '../luuMay.js';
 import { quaCanBao } from '../quaChaoMung.js';
 import { luuToken, layPasskey, dangCheDoSua } from '../api.js';
-import { hoTroPasskey, batPasskey, tatTrenMay, docMay, chuaMoi, ghiDaMoi } from '../passkey.js';
+import { hoTroPasskey, batPasskey, tatTrenMay, docMay, nenMoi, ghiDaMoi } from '../passkey.js';
 import { nd, ndDau, ndHien } from '../noiDung/nd.js';
 import { bam } from './bam.js';
 import { Ico } from './BieuTuong.jsx';
@@ -13,16 +13,16 @@ import IcoFaceId from './IcoFaceId.jsx';
 import Thongbao from './Thongbao.jsx';
 import '../giaoDien/face_id.css';
 
-/** Máy dùng được Face ID / vân tay VÀ quán đã mở ở /admin (`hien.faceid`). Chưa biết → false: không nháy nút. Chế độ sửa: hiện theo công tắc để sửa chữ được trên mọi máy. */
+/** Máy dùng được Face ID / vân tay VÀ quán đã mở ở /admin (`hien.faceid`). Chưa biết → null: không nháy nút. Chế độ sửa: hiện theo công tắc để sửa chữ được trên mọi máy. */
 export function dungFaceId() {
-  const [co, datCo] = useState(false);
+  const [co, datCo] = useState(null);
   useEffect(() => { let con = true; hoTroPasskey().then((c) => { if (con) datCo(c); }); return () => { con = false; }; }, []);
-  return ndHien('hien.faceid') && (co || dangCheDoSua());
+  return ndHien('hien.faceid') && (dangCheDoSua() || co);
 }
 
-/** Bật cho khách đang đăng nhập → lời lỗi ('' = khách tự đóng hộp của máy, hoặc đã bật xong — xem `xong`). */
-async function bat(sdt) {
-  try { const r = await batPasskey(sdt); if (r.token) luuToken(r.token); return { xong: true, loi: '' }; } catch (e) { return { xong: false, loi: e.code === 'HUY' ? '' : e.message }; }
+/** Bật cho khách đang đăng nhập → { xong, loi, ma } (loi '' = khách tự đóng hộp của máy, hoặc đã bật xong). */
+async function bat(sdt, matKhau) {
+  try { const r = await batPasskey(sdt, matKhau); if (r.token) luuToken(r.token); return { xong: true, loi: '' }; } catch (e) { return { xong: false, ma: e.code, loi: e.code === 'HUY' ? '' : e.message }; }
 }
 
 /** Tài khoản › Mật khẩu & mã PIN: mục "Đăng nhập nhanh" ở trên cùng. Gạt sáng = khoá của máy này CÒN trên POS. Máy không dùng được / chưa tải được → không vẽ gì. */
@@ -32,6 +32,7 @@ export function KhoiFaceId({ sdt }) {
   const [dang, datDang] = useState(false);
   const [loi, datLoi] = useState('');
   const [tb, datTb] = useState('');
+  const [mk, datMk] = useState(null); // null = không hỏi; chuỗi = ô mật khẩu đang mở (POS đòi mật khẩu khi bật, như đổi mật khẩu)
   useEffect(() => {
     if (!co) return undefined;
     let con = true;
@@ -44,12 +45,15 @@ export function KhoiFaceId({ sdt }) {
     datDang(true); datLoi('');
     if (on) {
       try { await tatTrenMay(); datOn(false); } catch (e) { datLoi(e.message); }
+    } else if (mk !== null && !mk) {
+      datMk(null); // gạt lại khi ô mật khẩu còn trống → thôi
     } else {
-      const r = await bat(sdt);
-      if (r.xong) { datOn(true); datTb(nd('fd.daBat')); } else datLoi(r.loi);
+      const r = await bat(sdt, mk || undefined);
+      if (r.xong) { datOn(true); datMk(null); datTb(nd('fd.daBat')); } else if (r.ma === 'PASSKEY_CAN_MAT_KHAU') datMk(''); else datLoi(r.loi);
     }
     datDang(false);
   };
+  const gui = (e) => { e.preventDefault(); if (mk) gat(); };
   const phu = on ? 'fd.phu.bat' : 'fd.phu.tat';
   return (
     <>
@@ -59,29 +63,39 @@ export function KhoiFaceId({ sdt }) {
         <div className="t"><Chu k="fd.ten" /><Chu k={phu} as="small" /></div>
         <div className={`switch${on ? ' on' : ''}`} />
       </div>
+      {mk !== null && (
+        <form className="card pf-card fd-mk" onSubmit={gui} noValidate>
+          <div className="pf-row"><Chu k="fd.mk" as="label" htmlFor="fd-mk" /><input id="fd-mk" name="current-password" type="password" autoComplete="current-password" autoFocus value={mk} onChange={(e) => datMk(e.target.value)} /></div>
+          <button type="submit" className="checkout-btn giua" disabled={dang || !mk} {...ndDau('fd.mk.nut')}>{nd('fd.mk.nut')}</button>
+        </form>
+      )}
       {loi && <div className="nt-state" role="alert"><Ico ten="warning" s={16} /><div {...ndDau('fd.loi')}>{loi}</div></div>}
       <Thongbao chu={tb} het={() => datTb('')} />
     </>
   );
 }
 
-/** Mời bật MỘT lần trên mỗi máy, sau khi khách đăng nhập bằng mật khẩu (công tắc /admin `hien.faceid.moi`). Đang phải báo Quà chào mừng → nhường, lần đăng nhập sau mới mời. */
-export function MoiFaceId({ het }) {
+/** Mời bật MỘT lần trên mỗi máy, sau khi khách đăng nhập bằng mật khẩu (công tắc /admin `hien.faceid.moi`; luật ở passkey.nenMoi). Không mời → gọi `het` ngay, không tự hiện giữa chừng.
+ * `matKhau`: mật khẩu khách VỪA gõ, chỉ ở bộ nhớ tới khi bảng đóng — để bật một chạm, không hỏi lại. */
+export function MoiFaceId({ het, matKhau, trang }) {
   const co = dungFaceId();
   const dl = dungCua(cuaToi, { that: true }).dl;
   const quyet = useRef(null); // chốt một lần: true = mời, false = thôi
   const [dang, datDang] = useState(false);
   const [loi, datLoi] = useState('');
   const [tb, datTb] = useState('');
-  if (quyet.current === null && co && dl) quyet.current = ndHien('hien.faceid.moi') && !dangCheDoSua() && !docMay() && chuaMoi() && !quaCanBao(dl.khach, docQuaBao());
+  const coQua = useRef(null); // chụp ở lần vẽ ĐẦU có /toi: BangQuaChao ghi cờ "đã báo" ngay sau đó, đọc muộn là tưởng không còn quà
+  if (coQua.current === null && dl) coQua.current = !!quaCanBao(dl.khach, docQuaBao());
+  if (quyet.current === null && (co === false || (co && dl))) quyet.current = co && ndHien('hien.faceid.moi') && !dangCheDoSua() && nenMoi({ trang, coQua: coQua.current });
   const moi = quyet.current === true;
-  useEffect(() => { if (moi) ghiDaMoi(); }, [moi]);
+  const thoi = quyet.current === false;
+  useEffect(() => { if (moi) ghiDaMoi(); else if (thoi) het(); }, [moi, thoi]);
   if (tb) return <Thongbao chu={tb} het={het} />;
   if (!moi) return null;
   const batNgay = async () => {
     if (dang) return;
     datDang(true); datLoi('');
-    const r = await bat(dl.khach.sdt);
+    const r = await bat(dl.khach.sdt, matKhau);
     datDang(false);
     if (r.xong) datTb(nd('fd.daBat')); else datLoi(r.loi);
   };

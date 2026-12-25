@@ -97,11 +97,11 @@ export default function DangNhap({ khiXong, dong, coMaHoaDon, loiDau = '', khiDo
     datDang(true); datLoi('');
     try { await viec(); } catch (e) { datLoi(e.message); } finally { datDang(false); }
   }
-  const xong = (token, khach, bangMk = false) => { boDem(); luuToken(token); daXong.current = true; khiXong(khach, bangMk); };
+  const xong = (token, khach, bangMk = '') => { boDem(); luuToken(token); daXong.current = true; khiXong(khach, bangMk); };
 
   // POS không nói số có tồn tại hay không: MAT_KHAU_SAI → MỘT câu chung của danh mục; mã khác (429…) → nguyên lời POS.
   const vaoBangMk = () => lam(async () => {
-    try { const r = await dangNhapMatKhau(sdt.trim(), mk); xong(r.token, r.khach, true); } catch (e) { throw e.code === 'MAT_KHAU_SAI' ? new Error(nd('loi.MAT_KHAU_SAI')) : e; }
+    try { const r = await dangNhapMatKhau(sdt.trim(), mk); xong(r.token, r.khach, mk); } catch (e) { throw e.code === 'MAT_KHAU_SAI' ? new Error(nd('loi.MAT_KHAU_SAI')) : e; }
   });
 
   // Face ID / vân tay (KH-FACEID-1): nút chỉ có trên máy ĐÃ bật. Khách tự đóng hộp của máy → im lặng; POS báo khoá không còn → dấu máy đã xoá, nút biến mất, câu của POS ở ô lỗi.

@@ -3,11 +3,12 @@
 // Lỗi ném ra là Error như api.js (có `code`); khách tự đóng hộp của máy → code 'HUY' (màn không báo gì).
 import { batDauBatPasskey, xongBatPasskey, batDauVaoPasskey, xongVaoPasskey, tatPasskey } from './api.js';
 import { trongAppIphone, khungPasskey, taoPasskey, dungPasskey } from './iphone.js';
+import { dauVet } from './luuMay.js';
 import { nd } from './noiDung/nd.js';
 
 export const TEN_MIEN = 'tuquyduong.com'; // khoá gắn với tên miền này — bản xem thử ở địa chỉ khác không dùng được
 
-// Dấu "máy này đang bật": { id: số máy ở POS, ma: mã khoá } — không SĐT, không token, không bí mật. Như kh_sdt_may (CLAUDE.md §8): KHÔNG thuộc luuMay.js, sống qua Đăng xuất
+// Dấu "máy này đang bật": { id: số máy ở POS, ma: mã khoá, chu: dấu vết khách (luuMay.dauVet) } — không SĐT, không token, không bí mật. Như kh_sdt_may (CLAUDE.md §8): KHÔNG thuộc luuMay.js, sống qua Đăng xuất
 // (không thì nút Face ID biến mất đúng lúc cần đăng nhập lại); xoá khi khách tắt, POS báo khoá không còn, hoặc xoá tài khoản.
 const KHOA_MAY = 'kh_passkey_may';
 const KHOA_DA_MOI = 'kh_passkey_moi'; // '1' = đã mời bật một lần trên máy này
@@ -15,11 +16,18 @@ const khoMay = () => localStorage;
 export function docMay(kho = khoMay) {
   try { const m = JSON.parse(kho().getItem(KHOA_MAY)); return m && Number.isInteger(m.id) && typeof m.ma === 'string' ? m : null; } catch { return null; }
 }
-export function ghiMay(id, ma, kho = khoMay) { try { kho().setItem(KHOA_MAY, JSON.stringify({ id, ma })); } catch { /* kho chặn: chỉ không nhớ */ } }
+export function ghiMay(id, ma, chu, kho = khoMay) { try { kho().setItem(KHOA_MAY, JSON.stringify({ id, ma, chu })); } catch { /* kho chặn: chỉ không nhớ */ } }
 export function quenMay(kho = khoMay) { try { kho().removeItem(KHOA_MAY); } catch { /* kho chặn */ } }
+/** Khách `sdt` xoá tài khoản → quên dấu máy, TRỪ khi dấu là của khách khác dùng chung máy. */
+export function quenMayCua(sdt, kho = khoMay) { const m = docMay(kho), v = dauVet(sdt); if (!(m && m.chu && v && m.chu !== v)) quenMay(kho); }
 /** Chưa mời lần nào trên máy này. Kho bị chặn → coi như đã mời (không nhớ được thì đừng hỏi mãi). */
 export function chuaMoi(kho = khoMay) { try { return kho().getItem(KHOA_DA_MOI) === null; } catch { return false; } }
 export function ghiDaMoi(kho = khoMay) { try { kho().setItem(KHOA_DA_MOI, '1'); } catch { /* kho chặn */ } }
+
+// Màn được hiện bảng mời: bốn tab chính. Màn việc dở (Ví, Thanh toán, Theo dõi đơn…) có bảng riêng (đặt PIN…) — không đè, lần đăng nhập sau mời.
+const TRANG_MOI = ['trangchu', 'menu', 'uudai', 'taikhoan'];
+/** Có mời bật không, xét MỘT lần ngay sau đăng nhập bằng mật khẩu: đang phải báo quà → nhường; máy đã bật hoặc đã mời → thôi. */
+export const nenMoi = ({ trang, coQua }) => TRANG_MOI.includes(trang) && !coQua && !docMay() && chuaMoi();
 
 /** Máy này dùng được không: App iPhone → khung v4 trên iOS 16+; web → đúng tên miền + máy có Face ID / vân tay / mã máy. Không dùng được / lỗi → false (ẩn hết). */
 export async function hoTroPasskey() {
@@ -82,7 +90,7 @@ export async function vaoBangPasskey() {
   const traLoi = await dungKhoa((await batDauVaoPasskey()).tuy_chon);
   try {
     const r = await xongVaoPasskey(traLoi);
-    ghiMay(r.passkey_id, traLoi.id);
+    ghiMay(r.passkey_id, traLoi.id, dauVet(r.khach.sdt));
     return r;
   } catch (e) {
     if (e.code === 'PASSKEY_KHONG_CON') { quenMay(); baoKhoaChet(traLoi.id); }
@@ -90,19 +98,20 @@ export async function vaoBangPasskey() {
   }
 }
 
-/** Bật cho khách ĐANG đăng nhập (`sdt`). Máy đã có sẵn khoá của khách (cài lại App, khoá đồng bộ từ máy khác) → xác nhận bằng chính khoá đó, không tạo thêm.
+/** Bật cho khách ĐANG đăng nhập (`sdt`). `matKhau`: POS đòi khi khách có mật khẩu và chưa vừa xác minh mã → ném PASSKEY_CAN_MAT_KHAU, người gọi hỏi rồi gọi lại.
+ *  Máy đã có sẵn khoá của khách (cài lại App, khoá đồng bộ từ máy khác) → xác nhận bằng chính khoá đó, không tạo thêm.
  *  → { token } mới khi đi đường xác nhận, {} khi vừa tạo khoá. Khoá của người khác → lỗi, KHÔNG đổi phiên. */
-export async function batPasskey(sdt) {
+export async function batPasskey(sdt, matKhau) {
   let traLoi;
-  try { traLoi = await taoKhoa((await batDauBatPasskey()).tuy_chon); } catch (e) {
+  try { traLoi = await taoKhoa((await batDauBatPasskey(matKhau)).tuy_chon); } catch (e) {
     if (e.code !== 'DA_CO') throw e;
     const cu = docMay(), r = await vaoBangPasskey();
     if (r.khach.sdt === sdt) return { token: r.token };
-    if (cu) ghiMay(cu.id, cu.ma); else quenMay();
+    if (cu) ghiMay(cu.id, cu.ma, cu.chu); else quenMay();
     throw loiMay('LOI');
   }
   const r = await xongBatPasskey(traLoi);
-  ghiMay(r.passkey.id, traLoi.id);
+  ghiMay(r.passkey.id, traLoi.id, dauVet(sdt));
   return {};
 }
 

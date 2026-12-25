@@ -41,6 +41,45 @@ const POS_TOT = (sdt = '0909000001') => ({
   'DELETE /passkey/7': { body: { success: true } } });
 const MAY = 'kh_passkey_may';
 
+/** FaceId.jsx THẬT (esbuild của vite) với React nhỏ (useState / useRef / useEffect) + kho, máy, POS giả. passkey.nenMoi là hàm THẬT. */
+async function dungManFaceId() {
+  const os = require('os'), tam = fs.mkdtempSync(path.join(os.tmpdir(), 'khfd_')), ra = path.join(tam, 'fd.mjs');
+  const G = globalThis.__FD = {};
+  const gia = (t) => ({ contents: t, loader: 'js' });
+  await require(path.join(GOC, 'node_modules/esbuild')).build({ entryPoints: [path.join(GOC, 'src/components/FaceId.jsx')], bundle: true, format: 'esm', outfile: ra, jsx: 'automatic', loader: { '.css': 'empty' }, logLevel: 'silent', plugins: [{ name: 'gia', setup(b) {
+    b.onResolve({ filter: /^react$|^react\/jsx-runtime$|duLieuKhach\.js$|luuMay\.js$|quaChaoMung\.js$|\/api\.js$|\/nd\.js$|passkey\.js$|Chu\.jsx$|BangNoi\.jsx$|BieuTuong\.jsx$|IcoFaceId\.jsx$|Thongbao\.jsx$/ }, (a) => ({ path: a.path, namespace: 'gia' }));
+    b.onLoad({ filter: /.*/, namespace: 'gia' }, ({ path: p }) => {
+      if (p === 'react') return gia('const g = globalThis.__FD; export const useState = (v) => g.R.useState(v), useRef = (v) => g.R.useRef(v), useEffect = (f, d) => g.R.useEffect(f, d);');
+      if (/jsx-runtime/.test(p)) return gia('export const Fragment = "nhom"; export const jsx = (t, p) => ({ t, p }); export const jsxs = jsx;');
+      if (/passkey/.test(p)) return { resolveDir: path.join(GOC, 'src'), loader: 'js', contents: `const g = globalThis.__FD, k = () => g.kho;
+        const docMay = () => k().may, chuaMoi = () => !k().daMoi; export { docMay }; export const ghiDaMoi = () => { k().daMoi = true; };
+        export const hoTroPasskey = () => new Promise((ok) => setTimeout(() => ok(k().co), k().treHoTro || 0));
+        ${docTho('src/passkey.js').match(/const TRANG_MOI[^\n]*/)[0]} ${docTho('src/passkey.js').match(/export const nenMoi[^\n]*/)[0]}
+        export const batPasskey = async (s, m) => { k().bat.push([s, m]); if (k().canMk && !m) throw Object.assign(new Error('x'), { code: 'PASSKEY_CAN_MAT_KHAU' }); if (k().canMk && m !== 'mk-1') throw Object.assign(new Error('Mật khẩu không đúng'), { code: 'PASSKEY_MAT_KHAU_SAI' }); return k().batRa || {}; };
+        export const tatTrenMay = async () => { if (k().tatLoi) throw new Error(k().tatLoi); k().tat += 1; };` };
+      return gia(`const g = globalThis.__FD, k = () => g.kho; export const cuaToi = 1, dungCua = () => ({ dl: { khach: k().khach } }), docQuaBao = () => k().daBaoQua, quaCanBao = (kh, da) => (k().qua && !da ? { soTien: 1 } : null);
+        export const luuToken = (t) => k().token.push(t), layPasskey = async () => ({ data: k().ds || [] }), dangCheDoSua = () => false;
+        export const nd = (x) => (x === 'fd.daBat' ? '✓ Đã bật' : x), ndDau = () => ({}), ndHien = (x) => (x === 'hien.faceid' ? k().congTac : k().congTacMoi); export const Ico = () => null;
+        export default ${/Chu\.jsx/.test(p) ? "({ k: x, as = 'span', ...p }) => ({ t: as, p: { ...p, children: x } })" : /BangNoi/.test(p) ? "(p) => ({ t: 'div', p: { children: [p.tieuDe, p.children] } })" : /Thongbao/.test(p) ? "(p) => ({ t: 'div', p: { children: p.chu } })" : '() => null'};`);
+    });
+  } }] });
+  const M = await import(pathToFileURL(ra).href); fs.rmSync(tam, { recursive: true, force: true });
+  G.dat = (o) => { G.kho = { bat: [], token: [], tat: 0, ...o }; return G.kho; };
+  G.gan = (ten, props) => {
+    const o = []; let i = 0, cay = null, ban = true, cho = [];
+    const R = { useState: (v) => { const n = i++; if (!(n in o)) o[n] = v; return [o[n], (x) => { const m = typeof x === 'function' ? x(o[n]) : x; if (m !== o[n]) { o[n] = m; ban = true; } }]; }, useRef: (v) => { const n = i++; if (!(n in o)) o[n] = { current: v }; return o[n]; },
+      useEffect: (f, d) => { const n = i++; if (!(n in o) || !d || d.some((x, j) => x !== o[n][j])) { o[n] = d || []; cho.push(f); } } };
+    const moRong = (x) => { if (x == null || typeof x !== 'object') return x; if (Array.isArray(x)) return x.map(moRong); if (typeof x.t === 'function') return moRong(x.t(x.p)); return { t: x.t, p: { ...x.p, children: moRong(x.p.children) } }; };
+    const veLai = () => { for (let n = 0; ban && n < 50; n++) { ban = false; i = 0; cho = []; G.R = R; const x = M[ten](props); const ds = cho; cay = moRong(x); ds.forEach((f) => f()); if (G.kho.qua) G.kho.daBaoQua = true; /* BangQuaChao ghi cờ trong effect của lần vẽ đầu */ } };
+    const yen = async () => { for (let n = 0; n < 12; n++) { veLai(); await new Promise((ok) => setTimeout(ok, 1)); } veLai(); };
+    const duyet = (x, f) => (x == null || typeof x !== 'object' ? null : Array.isArray(x) ? x.reduce((a, y) => a || duyet(y, f), null) : f(x) ? x : duyet(x.p.children, f));
+    const tim = (lop) => duyet(cay, (x) => String(x.p.className || '').split(' ').includes(lop));
+    return { yen, tim, chu: () => JSON.stringify(cay) || '', co: (s) => (JSON.stringify(cay) || '').includes(s), go: (v) => { const x = duyet(cay, (y) => y.t === 'input'); if (x) x.p.onChange({ target: { value: v } }); veLai(); },
+      bam: async (lop) => { const x = tim(lop); if (x) (x.p.onSubmit || x.p.onClick)({ preventDefault() {} }); await yen(); } };
+  };
+  return G;
+}
+
 (async () => {
   let P = null;
   try { P = await nap('src/passkey.js'); } catch (e) { k('A0 có src/passkey.js', false, e.message); }
@@ -50,10 +89,12 @@ const MAY = 'kh_passkey_may';
       const mau = [0, 1, 2, 3, 20, 32, 65, 300].map((n) => crypto.randomBytes(n));
       k('A1 base64url khớp Node ở mọi độ dài (hai chiều), nhận cả chuỗi có "="', mau.every((b) => P.maHoa(b) === b.toString('base64url') && Buffer.from(P.giaiMa(b.toString('base64url'))).equals(b))
         && Buffer.from(P.giaiMa(mau[1].toString('base64url') + '==')).equals(mau[1]));
-      P.ghiMay(7, 'bWE'); k('A2 dấu máy: chỉ { id, ma } — không SĐT, không token', KHO.get(MAY) === '{"id":7,"ma":"bWE"}' && J(P.docMay()) === '{"id":7,"ma":"bWE"}');
+      const L0 = await nap('src/luuMay.js'); P.ghiMay(7, 'bWE', L0.dauVet('0909000001')); k('A2 dấu máy: chỉ { id, ma, chu } — chu là dấu vết, không SĐT, không token', J(Object.keys(P.docMay())) === '["id","ma","chu"]' && !KHO.get(MAY).includes('909000001'));
+      P.quenMayCua('0909000002'); const giu = P.docMay(); P.quenMayCua('+84909000001'); const het = P.docMay(); P.ghiMay(7, 'cu-khong-chu'); P.quenMayCua('0909000002');
+      k('A7 xoá tài khoản: quên dấu của CHÍNH khách đó, giữ dấu khách khác chung máy; dấu không rõ chủ → quên', giu?.id === 7 && het === null && P.docMay() === null);
       k('A3 dấu hỏng → null, không vỡ', ['x', '{}', '{"id":"7","ma":"a"}', 'null'].every((v) => { KHO.set(MAY, v); return P.docMay() === null; }));
       const chan = () => { throw new Error('chặn'); };
-      P.ghiMay(1, 'a', chan); P.quenMay(chan); P.ghiDaMoi(chan);
+      P.ghiMay(1, 'a', 'x', chan); P.quenMay(chan); P.ghiDaMoi(chan);
       k('A4 kho bị chặn: không ném; coi như ĐÃ mời (không hỏi mãi)', P.docMay(chan) === null && P.chuaMoi(chan) === false);
       KHO.clear(); const truoc = P.chuaMoi(); P.ghiDaMoi(); k('A5 mời đúng một lần mỗi máy', truoc === true && P.chuaMoi() === false);
       const L = await nap('src/luuMay.js');
@@ -80,7 +121,7 @@ const MAY = 'kh_passkey_may';
       k('C1 bật: challenge / mã người / khoá đang có đổi sang byte, trường khác giữ nguyên', Buffer.from(nhan.challenge).toString('base64url') === TC_BAT.challenge && Buffer.from(nhan.user.id).toString() === 'user'
         && Buffer.from(nhan.excludeCredentials[0].id).toString() === 'cu' && nhan.rp.id === 'tuquyduong.com');
       k('C2 gửi POS đúng dạng JSON; ghi dấu máy { 7, mã khoá }; không đổi phiên', J(daGoi[1]) === J(['POST /passkey/dang-ky/xong', { tra_loi: { id: 'bWE', rawId: 'bWE', type: 'public-key', clientExtensionResults: {}, authenticatorAttachment: 'platform',
-        response: { clientDataJSON: P.maHoa(dem('kh')), attestationObject: P.maHoa(dem('att')), transports: ['internal'] } } }]) && J(P.docMay()) === '{"id":7,"ma":"bWE"}' && J(r) === '{}', J(daGoi[1]));
+        response: { clientDataJSON: P.maHoa(dem('kh')), attestationObject: P.maHoa(dem('att')), transports: ['internal'] } } }]) && P.docMay().id === 7 && P.docMay().ma === 'bWE' && J(r) === '{}', J(daGoi[1]));
       KHO.clear(); daGoi = [];
       const v = await P.vaoBangPasskey();
       k('C3 đăng nhập: gửi đủ clientDataJSON / authenticatorData / signature / userHandle; trả token + khách; ghi dấu máy', v.token === 'tk-moi' && v.khach.sdt === '0909000001' && P.docMay().id === 7
@@ -110,6 +151,9 @@ const MAY = 'kh_passkey_may';
       const e = await loiCua(() => P.batPasskey('0909000001'));
       k('D2 khoá của khách KHÁC → lỗi, không ghi dấu, token người khác không lộ ra', e && e.code === 'LOI' && P.docMay() === null && !J([...KHO]).includes('tk-moi'));
       P.ghiMay(3, 'cu'); await loiCua(() => P.batPasskey('0909000001')); k('D3 … dấu máy cũ được giữ nguyên', J(P.docMay()) === '{"id":3,"ma":"cu"}');
+      datNav({ create: async () => CRED }); pos = POS_TOT(); daGoi = []; await P.batPasskey('0909000001', 'mk-1'); await P.batPasskey('0909000001');
+      k('D4 mật khẩu (nếu có) đi kèm lúc XIN bật, chỉ ở đó; không có → không gửi thân', J(daGoi[0]) === J(['POST /passkey/dang-ky/bat-dau', { mat_khau: 'mk-1' }]) && !J(daGoi[1]).includes('mk-1') && daGoi[2][1] === undefined);
+      k('D5 mật khẩu không lưu vào máy', !J([...KHO]).includes('mk-1'));
     });
 
     console.log('E. App iPhone (cầu nối mục 2d)');
@@ -152,12 +196,36 @@ const MAY = 'kh_passkey_may';
     k('F4 danh mục hợp lệ; mọi khoá fd.* dùng trong màn đều có; nhóm tới được ở Đăng nhập và Mật khẩu & mã PIN', ND.kiemDanhMuc(IDX.DANH_MUC).length === 0
       && [...(docTho('src/components/FaceId.jsx') + docTho('src/pages/DangNhap.jsx') + docTho('src/passkey.js')).matchAll(/'(fd\.[a-zA-Z.]+)'|k="(fd\.[a-zA-Z.]+)"/g)].map((m) => m[1] || m[2]).every((x) => DM[x])
       && ['matkhau', 'dangnhap'].every((t) => MN.nhomCuaTrang(t).includes('Face ID / vân tay')));
-    k('F5 bốn mã lỗi PASSKEY_* khách thấy có ô ở "Báo lỗi từ quầy"', ['PASSKEY_HET_HAN', 'PASSKEY_SAI', 'PASSKEY_KHONG_CON', 'PASSKEY_QUA_SO'].every((m) => DM[`loiQuay.${m}`]));
+    k('F5 sáu mã lỗi PASSKEY_* khách thấy có ô ở "Báo lỗi từ quầy"', ['PASSKEY_HET_HAN', 'PASSKEY_SAI', 'PASSKEY_KHONG_CON', 'PASSKEY_QUA_SO', 'PASSKEY_CAN_MAT_KHAU', 'PASSKEY_MAT_KHAU_SAI'].every((m) => DM[`loiQuay.${m}`]));
     const fd = docTho('src/components/FaceId.jsx'), dn = docTho('src/pages/DangNhap.jsx'), mk = docTho('src/pages/MatKhauPin.jsx'), app = docTho('src/App.jsx');
-    k('F6 mọi chỗ hiện đều qua công tắc hien.faceid; bảng mời thêm hien.faceid.moi', /return ndHien\('hien\.faceid'\) && /.test(fd) && /ndHien\('hien\.faceid\.moi'\)/.test(fd) && (fd.match(/const co = dungFaceId\(\)/g) || []).length === 2 && /const coFaceId = dungFaceId\(\) &&/.test(dn));
+    k('F6 mọi chỗ hiện đều qua công tắc hien.faceid; bảng mời thêm hien.faceid.moi', /return ndHien\('hien\.faceid'\) && \(dangCheDoSua\(\) \|\| co\)/.test(fd) && /ndHien\('hien\.faceid\.moi'\)/.test(fd) && (fd.match(/const co = dungFaceId\(\)/g) || []).length === 2 && /const coFaceId = dungFaceId\(\) &&/.test(dn));
     k('F7 màn Đăng nhập: nút chỉ khi máy đã bật; Mật khẩu & mã PIN: khối đứng trước nhóm Mật khẩu; chỉ mời sau đăng nhập MẬT KHẨU', /\(!!docMay\(\) \|\| dangCheDoSua\(\)\)/.test(dn) && mk.indexOf('<KhoiFaceId') > 0 && mk.indexOf('<KhoiFaceId') < mk.indexOf('k="mk.nhom"')
-      && /await dangNhapMatKhau\(sdt\.trim\(\), mk\); xong\(r\.token, r\.khach, true\)/.test(dn) && (dn.match(/, true\)/g) || []).length === 1 && /moiFd && dangNhap/.test(app));
-    k('F8 xoá tài khoản → quên dấu máy', /xoaSdtMay\(\); quenMay\(\); datDaXoa\(true\)/.test(app));
+      && /await dangNhapMatKhau\(sdt\.trim\(\), mk\); xong\(r\.token, r\.khach, mk\)/.test(dn) && (dn.match(/r\.khach, mk\)/g) || []).length === 1 && /moiFd && dangNhap/.test(app));
+    k('F8 xoá tài khoản → quên dấu máy của khách đó, TRƯỚC khi đăng xuất (còn biết số)', /quenMayCua\(khachToi && khachToi\.sdt\); dangXuat\(\)/.test(app));
+    k('F9 hết phiên / đăng xuất / đóng bảng → bỏ mật khẩu vừa gõ khỏi bộ nhớ', /const donPhien = [^\n]*datMoiFd\(''\)/.test(app) && /het=\{\(\) => datMoiFd\(''\)\}/.test(app));
+  });
+
+  console.log('G. Bảng mời + nút gạt (dựng FaceId.jsx thật, giả React nhỏ)');
+  await thu('G', async () => {
+    const S = await dungManFaceId();
+    const DU = { co: true, congTac: true, congTacMoi: true, khach: { sdt: '0909000001' }, trang: 'trangchu' };
+    const moi = async (o = {}) => { const g = S.dat({ ...DU, ...o }); let het = 0; const m = S.gan('MoiFaceId', { het: () => { het += 1; }, matKhau: 'mk-1', trang: g.trang }); await m.yen(); return { m, het: () => het, hien: !!m.tim('checkout-btn') }; };
+    const a = await moi(); k('G1 đủ điều kiện → mời, ghi "đã mời" ngay khi hiện', a.hien && S.kho.daMoi && a.het() === 0);
+    k('G2 đang phải báo Quà chào mừng (cờ quà bị ghi NGAY sau lần vẽ đầu, máy trả lời hỗ trợ muộn) → KHÔNG mời, không mất lượt mời, gọi het', await (async () => { const b = await moi({ qua: true, treHoTro: 5 }); return !b.hien && !S.kho.daMoi && b.het() === 1; })());
+    const khong = []; for (const [t, o] of [['Ví', { trang: 'vi' }], ['Thanh toán', { trang: 'thanhtoan' }], ['đã mời', { daMoi: true }], ['máy đã bật', { may: { id: 7, ma: 'a' } }], ['công tắc mời tắt', { congTacMoi: false }], ['công tắc chính tắt', { congTac: false }], ['máy không dùng được', { co: false }]]) { const b = await moi(o); if (b.hien || b.het() !== 1) khong.push(t); }
+    k('G3 ở Ví / Thanh toán (có bảng đặt PIN) · đã mời · máy đã bật · công tắc tắt · máy không dùng được → không mời, gọi het', !khong.length, khong.join());
+    const c = await moi(); await c.m.bam('checkout-btn'); k('G4 bấm Bật → gửi kèm mật khẩu vừa gõ; xong thì báo "Đã bật"', J(S.kho.bat) === J([['0909000001', 'mk-1']]) && c.m.co('✓ Đã bật'));
+    const d = await moi(); await d.m.bam('ghost-btn'); k('G5 "Để sau" → đóng', d.het() === 1);
+    const e = await moi({ batRa: { token: 'tk-moi' } }); await e.m.bam('checkout-btn'); k('G6 đi đường khoá sẵn có → lưu token mới', J(S.kho.token) === '["tk-moi"]');
+    const gat = async (o) => { S.dat({ ...DU, ...o }); const m = S.gan('KhoiFaceId', { sdt: '0909000001' }); await m.yen(); return m; };
+    const sang = (m) => /switch on/.test(m.chu());
+    const f = await gat({ may: { id: 7, ma: 'a' }, ds: [{ id: 7 }] }), h = await gat({ may: { id: 7, ma: 'a' }, ds: [{ id: 8 }] }), i = await gat({ ds: [{ id: 7 }] });
+    k('G7 nút sáng CHỈ khi khoá của máy này còn trên POS', sang(f) && !sang(h) && !sang(i));
+    const n = await gat({ ds: [], canMk: true }); await n.bam('fd-dong');
+    const hoi = !!n.tim('fd-mk') && !sang(n) && !n.tim('nt-state'); n.go('sai'); await n.bam('fd-mk'); const sai = n.co('Mật khẩu không đúng') && !!n.tim('fd-mk') && !sang(n);
+    n.go('mk-1'); await n.bam('fd-mk'); k('G8 POS đòi mật khẩu → mở ô hỏi (không báo lỗi); sai → câu lỗi, ô còn; đúng → sáng, ô đóng', hoi && sai && sang(n) && !n.tim('fd-mk'), `${hoi} ${sai}`);
+    const t = await gat({ may: { id: 7, ma: 'a' }, ds: [{ id: 7 }] }); await t.bam('fd-dong'); k('G9 gạt tắt → gọi tắt, nút tối', S.kho.tat === 1 && !sang(t));
+    const u = await gat({ may: { id: 7, ma: 'a' }, ds: [{ id: 7 }], tatLoi: 'Mất mạng' }); await u.bam('fd-dong'); k('G10 tắt không được → vẫn sáng + câu lỗi', sang(u) && u.co('Mất mạng'));
   });
 
   console.log(`\n${dat} đạt · ${hong} hỏng`);

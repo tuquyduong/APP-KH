@@ -33,6 +33,8 @@ const NGHIA = {
   PASSKEY_HET_HAN: 'Face ID / vân tay: lượt xác nhận hết hạn, phải thử lại',
   PASSKEY_SAI: 'Face ID / vân tay: chưa xác nhận được',
   PASSKEY_KHONG_CON: 'Face ID / vân tay của máy này đã tắt hoặc quán đã gỡ (App ẩn nút, mời dùng mật khẩu)',
+  PASSKEY_CAN_MAT_KHAU: 'Face ID / vân tay: phải nhập mật khẩu mới bật được',
+  PASSKEY_MAT_KHAU_SAI: 'Face ID / vân tay: mật khẩu nhập để bật không đúng',
   PASSKEY_QUA_SO: 'Face ID / vân tay: đã bật trên quá nhiều máy',
   // v55
   CO_KHONG_BAN: 'Món không còn bán cỡ ly đã chọn',
