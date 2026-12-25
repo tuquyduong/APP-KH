@@ -11,3 +11,5 @@
 
 ## Soát độc lập lượt 2 — ĐẠT
 - Sửa nốt: thư HENGIO thêm ý tiền đền; ca E6 (thanh_tien_ca_ly); hai dòng còn thiếu ở bảng đối chiếu.
+
+HEAD ĐÃ KIỂM: 274a0f6c1331d3b9acf7e31390b450d6a14e565d
