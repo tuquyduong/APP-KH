@@ -29,9 +29,9 @@ VS-TEN-MIEN · VS-KHONG-HOI-MAY · BV-QUEN-KHI-CHET · VS-QUEN-MOI-LOI · VS-TAT
 ## CHƯA KIỂM
 - iPhone / Android thật, trình duyệt trong Zalo; Safari khi máy đã có khoá (hộp thứ hai); bấm thử trực tiếp trong /admin. Bài có trình duyệt cũ: KHCT1 đỏ 5 ca giống hệt main (đỏ sẵn, bàn giao 25.12).
 
-## Kiểm cuối (HEAD a8567454)
-- `KHONG_TRINH_DUYET=1 npm test -- --day-du`: 191 đạt · 0 hỏng.
-- Có trình duyệt: KHMK1 210, KHADMIN1 182, KHADMIN2 75, KHIOSWEB1 165, KHIOSWEB2 337, KHHD69 23, KHXEM1 63, KHVI2 100, KHTBIOS 49, KHIOSGHIAM 74 — 0 hỏng; KHTONG1 58 · 0 (hai lần liền khi máy rảnh; lúc máy bận có lượt đỏ thất thường, mỗi lần một ca khác).
+## Kiểm cuối (HEAD 78de1c82)
+- `KHONG_TRINH_DUYET=1 npm test -- --day-du`: 191 đạt · 0 hỏng. Đột biến 31/31. Đầu-cuối với POS thật cục bộ 39 · 0.
+- Có trình duyệt: KHIOSWEB2 337, KHDONGY2 98, KHMK1 210, KHTHONGBAO 85, KHND3c 82, KHHOSO1 78, KHSINH1 93, KHDKGD 115 — 0 hỏng. Lượt trước (a8567454): KHADMIN1 182, KHADMIN2 75, KHIOSWEB1 165, KHTONG1 58 — 0 hỏng.
 
 ## Báo cáo 7 mục
 VIỆC:        FACEID-1 (KH-FACEID-1) — đăng nhập bằng Face ID / vân tay (App web, Android, cầu nối iPhone)
@@ -42,4 +42,4 @@ CHƯA KIỂM:   như mục CHƯA KIỂM ở trên
 GIT:         nhánh viec/FACEID-1
 BÀI HỌC:     KHOÁ 1 (ca "A nhường B" phải dựng đủ điều kiện để B thật sự hiện) · NGUYÊN TẮC 1 (thêm bảng nổi → liệt kê mọi bảng có thể mở cùng lúc) · BỎ 0
 
-HEAD ĐÃ KIỂM: a8567454
+HEAD ĐÃ KIỂM: 78de1c82
