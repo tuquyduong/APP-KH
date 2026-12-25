@@ -18,7 +18,7 @@ Mọi câu hỏi, yêu cầu hoặc khiếu nại liên quan đến dữ liệu 
 - Họ tên, cách xưng hô, số điện thoại và ngày sinh (nếu bạn cung cấp): để tạo và quản lý tài khoản, xác thực đăng nhập, xưng hô phù hợp, gửi quà tặng sinh nhật và liên hệ với bạn về đơn hàng.
 - Email và giới tính (không bắt buộc, chỉ khi bạn tự nhập ở Hồ sơ): email để gửi hoá đơn và liên hệ với bạn về đơn hàng; giới tính để xưng hô phù hợp. Bạn có thể sửa hoặc xoá bất cứ lúc nào.
 - Mật khẩu: để xác thực đăng nhập. Mật khẩu chỉ được lưu dưới dạng mã hoá một chiều; nhân viên của chúng tôi không thể xem.
-- Đăng nhập bằng Face ID / vân tay (không bắt buộc, chỉ khi bạn tự bật): điện thoại hoặc trình duyệt của bạn tạo một cặp mã khoá. Chúng tôi chỉ nhận và lưu mã khoá công khai, loại máy (ví dụ iPhone), ngày bật và lần dùng gần nhất, để nhận ra máy của bạn khi đăng nhập và để gỡ máy khi bạn yêu cầu. Khoá bí mật do điện thoại hoặc tài khoản Apple, Google của bạn giữ. Khuôn mặt, vân tay của bạn do điện thoại tự kiểm tra; App và chúng tôi không bao giờ nhận, không lưu và không thể xem khuôn mặt hay vân tay của bạn.
+- Đăng nhập bằng Face ID / vân tay (không bắt buộc, chỉ khi bạn tự bật): điện thoại hoặc trình duyệt của bạn tạo một cặp mã khoá. Chúng tôi chỉ nhận và lưu mã khoá công khai kèm mã nhận dạng và thông số kỹ thuật của khoá, loại máy (ví dụ iPhone), ngày bật và lần dùng gần nhất, để nhận ra máy của bạn khi đăng nhập và để gỡ máy khi bạn yêu cầu. Khoá bí mật do điện thoại hoặc tài khoản Apple, Google của bạn giữ, kèm tên và số điện thoại của bạn để bạn nhận ra đúng tài khoản. Khuôn mặt, vân tay của bạn do điện thoại tự kiểm tra; App và chúng tôi không bao giờ nhận, không lưu và không thể xem khuôn mặt hay vân tay của bạn.
 - Địa chỉ (nếu bạn cung cấp), gồm sổ địa chỉ tối đa 5 địa chỉ bạn tự đặt tên (ví dụ Nhà, Cơ quan) kèm ghi chú cho người giao hàng; khi bạn chọn giao tận nơi: tên và số điện thoại người nhận, địa chỉ giao hàng và ghi chú giao hàng. Các dữ liệu này dùng để giao đơn và tính phí giao hàng.
 
 **2.2. Dữ liệu phát sinh khi bạn mua hàng**
@@ -66,7 +66,7 @@ Kế hoạch, nhắc uống thuốc, nhắc xe, thông tin người thân, chu k
 
 Khi bạn dùng "Lưu dữ liệu ra tệp", App tạo một tệp chứa các dữ liệu trên máy nêu trên và mở bảng Chia sẻ của máy hoặc tải tệp về máy để bạn tự chọn nơi lưu (ví dụ ứng dụng Tệp, iCloud Drive, thư mục Tải về). Tệp do bạn giữ; chúng tôi không nhận tệp này. Bạn có thể dùng tệp để chuyển dữ liệu sang App trên máy khác.
 
-Khi bạn đăng xuất hoặc khi người khác đăng nhập trên cùng máy, các dữ liệu trên sẽ bị xoá, trừ số điện thoại đăng nhập gần nhất (bạn có thể xoá số này bằng nút "Không phải bạn?") và dấu ghi nhớ đăng nhập bằng Face ID / vân tay (mất khi bạn tắt chức năng này trên máy). Khi bạn xoá tài khoản, gỡ App hoặc xoá dữ liệu duyệt web của trang tuquyduong.com, toàn bộ dữ liệu này bị xoá. Trên trình duyệt, một số trình duyệt (ví dụ Safari) có thể tự dọn dữ liệu của trang web khi bạn lâu không mở trang; thêm trang web ra màn hình chính giúp hạn chế việc này. Vì các dữ liệu này không được gửi về cho chúng tôi, chúng tôi không thể khôi phục khi bạn gỡ App, trình duyệt xoá dữ liệu, đổi hoặc mất máy; bạn nên dùng "Lưu dữ liệu ra tệp" để tự giữ một bản.
+Khi bạn đăng xuất hoặc khi người khác đăng nhập trên cùng máy, các dữ liệu trên sẽ bị xoá, trừ số điện thoại đăng nhập gần nhất (bạn có thể xoá số này bằng nút "Không phải bạn?") và dấu ghi nhớ đăng nhập bằng Face ID / vân tay của bạn (mất khi bạn tắt chức năng này trên máy hoặc xoá tài khoản). Khi bạn xoá tài khoản, gỡ App hoặc xoá dữ liệu duyệt web của trang tuquyduong.com, toàn bộ dữ liệu này của bạn bị xoá. Trên trình duyệt, một số trình duyệt (ví dụ Safari) có thể tự dọn dữ liệu của trang web khi bạn lâu không mở trang; thêm trang web ra màn hình chính giúp hạn chế việc này. Vì các dữ liệu này không được gửi về cho chúng tôi, chúng tôi không thể khôi phục khi bạn gỡ App, trình duyệt xoá dữ liệu, đổi hoặc mất máy; bạn nên dùng "Lưu dữ liệu ra tệp" để tự giữ một bản.
 
 ## Điều 5. Chia sẻ dữ liệu
 Chúng tôi chỉ chia sẻ dữ liệu ở mức cần thiết và đúng mục đích phục vụ bạn, với các bên sau:
@@ -97,7 +97,7 @@ Máy chủ và cơ sở dữ liệu hiện được đặt tại Hoa Kỳ; bản
 
 **8.3. Cách thực hiện:**
 - Chỉnh sửa thông tin: vào Tài khoản › Thông tin cá nhân.
-- Bật, tắt đăng nhập bằng Face ID / vân tay trên máy đang dùng: vào Tài khoản › Mật khẩu & mã PIN. Nếu bạn mất máy hoặc muốn tắt trên một máy khác, vui lòng báo chúng tôi để gỡ máy đó.
+- Bật, tắt đăng nhập bằng Face ID / vân tay trên máy đang dùng: vào Tài khoản › Mật khẩu & mã PIN. Nếu bạn mất máy hoặc muốn tắt trên một máy khác, vui lòng báo chúng tôi để gỡ máy đó; khi đó App đăng xuất ở mọi máy và bạn đăng nhập lại.
 - Xoá tài khoản: vào Tài khoản › Xoá tài khoản (dòng chữ nhỏ dưới Đăng xuất).
   - Trước khi xoá, App liệt kê rõ những gì bạn sẽ mất và không lấy lại được: số dư ví (kể cả quà chào mừng), điểm tích luỹ, voucher chưa dùng, thẻ hạng còn hạn, quà đổi điểm chưa nhận và gói trả trước còn lại. Số dư và quyền lợi này không được hoàn lại; bạn nên dùng hết tại quầy hoặc trên App trước khi xoá.
   - Bạn tích ô "Tôi hiểu những thứ trên sẽ mất" và xác nhận bằng mật khẩu, hoặc mã 6 số gửi tới số điện thoại của tài khoản.

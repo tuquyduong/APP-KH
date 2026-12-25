@@ -19,6 +19,7 @@ VS-TEN-MIEN · VS-KHONG-HOI-MAY · BV-QUEN-KHI-CHET · VS-QUEN-MOI-LOI · VS-TAT
 - Vòng 1 — KHÔNG ĐẠT: bảng mời đè bảng Quà chào mừng và bảng đặt PIN; chưa có ca hành vi cho bảng mời / nút gạt; khách B xoá tài khoản làm mất dấu của A; mời giữa chừng; ảnh cũ. Đã sửa hết (nenMoi, G1–G10, quenMayCua).
 - Vòng 2 — ĐẠT, 3 điểm nhẹ đã sửa: ô mật khẩu có số ẩn + nút Hiện; gạt lại khi ô đang mở = đóng, không gửi (G11); khoá "Để sau" lúc đang chờ (G12).
 
+- Vòng 3 (phần thêm 25.12 21:18 – 21:20): chữ Chính sách nói đủ việc máy làm (mã nhận dạng khoá, tên + số điện thoại đi cùng khoá, dấu trên máy) — đã sửa.
 - Sau vòng 2, chủ quán 25.12 21:18: "Không cần nhập mật khẩu lúc gạt" → bỏ ô mật khẩu; gạt là bật ngay (G8). Rủi ro chủ quán chấp nhận ghi ở `trang_thai.md` kho POS.
 
 ## Chính sách riêng tư (chủ quán 25.12 21:20: "1 có 2 có , sửa luôn tất cả các chỗ")
