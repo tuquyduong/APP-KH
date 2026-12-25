@@ -1,0 +1,4 @@
+FACEID-1 (KH-FACEID-1) — đỏ → xanh
+Gốc (main 4c1f3c54 + bài thử của nhánh): thu_KHFACEID1 đỏ — 0 đạt · 9 hỏng (A0 chưa có src/passkey.js; F1 hợp đồng v69; F2 cầu nối chưa có mục 2d; F3 hai công tắc; F4 danh mục fd.*; F5 bốn mã PASSKEY_*; F6–F8 màn Đăng nhập, Mật khẩu & mã PIN, xoá tài khoản).
+Nhánh: 41 đạt · 0 hỏng (bài không mở trình duyệt — số ca với KHONG_TRINH_DUYET=1 cũng 41).
+SỐ CA cong_cu/thu_KHFACEID1.js: 41
