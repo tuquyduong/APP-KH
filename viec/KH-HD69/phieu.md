@@ -3,7 +3,7 @@
 ## Mục tiêu
 Thư `THONG_BAO_POS_GUI_APPKH_25122026_CT1b` (POS main PHIEN_BAN 69):
 1. Chép hợp đồng v69 vào `thiet_ke/HOP_DONG_API_KH.md` (bản chép từng byte ở `viec/KH-HD69/hop_dong_v69.md`).
-2. v68 KHOA-KH-1: gặp 403 `TK_BI_KHOA` ở cửa có token → xoá token (như hết phiên 401, KHÔNG xoá dữ liệu máy §8), về /dangnhap, hiện NGUYÊN `error` + "tới <ngày giờ>" khi `khoa_den` ≠ null.
+2. v68 KHOA-KH-1: gặp 403 `TK_BI_KHOA` ở cửa có token → xoá token (như hết phiên 401, KHÔNG xoá dữ liệu máy §8), về /dangnhap, hiện NGUYÊN `error` + "Mở lại lúc <ngày giờ>." khi `khoa_den` ≠ null.
    Hai cửa đăng nhập trả 403 (không token) → màn đăng nhập hiện cùng câu. `VOUCHER_TK_KHOA` (voucher người khác) KHÔNG đăng xuất.
 3. v69 CT-1b: `hoa_don[]` dòng `ct_giam` (dòng giảm, khối Thanh toán) và `ct_khong_diem` (khối Điểm, một dòng chữ đậm, không số).
    `/chuong-trinh`: ảnh chương trình (thay biểu tượng, vuông, giữ tỉ lệ), "Đến dd/mm/yyyy" khi có `ket_thuc`; `kenh` app → không hiện nhãn "Áp dụng tại quán".
@@ -15,6 +15,7 @@ src/App.jsx
 src/dinhDang.js
 src/noiDung/nd/khungChung.js
 src/noiDung/nd/taiKhoan.js
+src/noiDung/nd/loiQuay.js
 src/hoaDon.js
 src/pages/Don.jsx
 src/chuongTrinh.js
