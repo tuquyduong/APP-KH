@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { nd, ndAnh, ndDau } from '../noiDung/nd.js';
-import Chu from './Chu.jsx';
 import { canHienManDau, docNgayDaXem, ghiNgayDaXem, homNayMay } from '../ngayManDau.js';
 import { baoManDau } from './VongCho.jsx';
 
 // Màn mở "Mái đình" (demo patch18–23): hiện ở lần mở đầu tiên MỖI NGÀY (ngayManDau.js; đã xem trong phiên này thì cũng thôi). Vào app: nút "Bỏ qua" hoặc tự vào sau vài giây.
 // Âm thanh MẶC ĐỊNH TẮT (trình duyệt chỉ cho phát sau một lần chạm), nhớ trong phiên. KH-AMTHANH-2 (chủ quán 25.12): chạm bất kỳ chỗ nào trên màn mở CHỈ để
-// phát tiếng, không vào app. KH-AMTHANH-3 (chủ quán 25.12): chỗ nút âm thanh cũ là nhãn mời chạm ("Chạm để nghe nhạc" — sửa ở /admin), đang phát thì chỉ còn biểu tượng loa.
+// phát tiếng, không vào app. KH-AMTHANH-4 (chủ quán 25.12 08:11): chỗ nút âm thanh cũ CHỈ còn hình cái loa (gạch khi chưa phát, sóng khi đang phát), không chữ.
 // prefers-reduced-motion → bỏ chuyển động.
 const KHOA_DA_XEM = 'kh_da_xem_man_dau';
 const KHOA_AM_THANH = 'kh_am_thanh_man_dau';
@@ -93,10 +92,9 @@ export default function ManDau() {
       </span>
       <span className="e3-col l" /><span className="e3-col r" />
       <button type="button" className="e3-skip" id="skipBtn" onClick={(e) => { e.stopPropagation(); vao(); }} {...ndDau('splash.boQua')}>{nd('splash.boQua')}</button>
-      <div className={`e3-snd ${dangPhat ? 'playing' : 'muted'}`} id="nhanAm" aria-hidden="true">
+      <div className={`e3-snd chi-loa ${dangPhat ? 'playing' : 'muted'}`} id="nhanAm" aria-hidden="true">
         <svg className="on" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor" fillOpacity=".25" /><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" /></g></svg>
         <svg className="off" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor" fillOpacity=".25" /><path d="M16 9.5l5 5M21 9.5l-5 5" /></g></svg>
-        <Chu k="splash.chamAm" />
       </div>
       <audio ref={amThanh} preload="none" src="/am_thanh/man_dau.mp3" />
       <div className="e3-brand">

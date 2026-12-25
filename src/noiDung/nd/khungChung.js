@@ -23,7 +23,6 @@ export const KHUNG_CHUNG = [
   chu('brand.ten', 'Tên quán (máy đọc màn hình, màn mở)', 'Tứ Quý Đường'),
   chu('brand.slogan', 'Khẩu hiệu thương hiệu (màn mở, dưới lời chào Trang chủ)', KHAU_HIEU, { toiDa: 40 }),
   chu('splash.boQua', 'Màn mở: nút Bỏ qua', 'Bỏ qua ›'),
-  chu('splash.chamAm', 'Màn mở: nhãn mời chạm để nghe nhạc (góc trên trái)', 'Chạm để nghe nhạc', { toiDa: 24 }),
   { khoa: 'splash.logo', man: M, ten: 'Màn mở: biểu tượng', loai: 'anh', macDinh: '/anh/logo-bieu-tuong.webp', tiLe: '1:1' },
   { khoa: 'splash.chu', man: M, ten: 'Màn mở: chữ Tứ Quý Đường (ảnh)', loai: 'anh', macDinh: '/anh/logo-chu.webp', tiLe: 'tự do' },
   // Tên màn trên tab trình duyệt: "<tên màn> · Tứ Quý Đường"

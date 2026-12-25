@@ -1,0 +1,4 @@
+KH-AMTHANH-4 — đỏ → xanh
+Bài thu_KHAMTHANH1 (luật mới) trên main 9bffab74: tĩnh 5 đạt · 1 hỏng (A4); Chromium 20 đạt · 2 hỏng.
+Nhánh: tĩnh 6/0 · Chromium 22/0.
+SỐ CA cong_cu/thu_KHAMTHANH1.js: 6
