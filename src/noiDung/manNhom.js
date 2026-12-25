@@ -36,7 +36,7 @@ export const NHOM_THEO_TRANG = {
   tai: ['Trang /tai (mã QR hoá đơn)', 'Cài App'],
   nhapma: ['Nhập mã hoá đơn', 'Ưu đãi'], // KH-NHAP-MA: màn nhập mã hoá đơn (lời lỗi POS dùng nm.loi của nhóm Ưu đãi)
   thongtin: ['Hồ sơ', 'Thanh toán'], // KH-GIAO-TK-1: nút lấy vị trí dùng chung chữ gh.gps / gh.viTri.* của Giao tận nơi
-  matkhau: ['Mật khẩu & mã PIN', 'Đăng nhập'],
+  matkhau: ['Mật khẩu & mã PIN', 'Đăng nhập', 'Face ID / vân tay'],
   donhang: ['Đơn hàng'],
   don: ['Đơn hàng', 'Quà chào mừng ở đơn'],
   hotro: ['Hỗ trợ'],
@@ -44,7 +44,7 @@ export const NHOM_THEO_TRANG = {
   dieukien: ['Điều kiện giao dịch chung'], // KH-DKGD
   xoatk: ['Xoá tài khoản'],
   qr: ['Mã thành viên', 'App iPhone'], // KH-TB-IOS: nút Thêm vào Ví Apple
-  dangnhap: ['Đăng nhập', 'Mật khẩu & mã PIN', 'Đồng ý chính sách'], // 'Đồng ý chính sách': ô ở bước đăng ký + màn hỏi khách cũ (KH-IOS-WEB-2)
+  dangnhap: ['Đăng nhập', 'Face ID / vân tay', 'Mật khẩu & mã PIN', 'Đồng ý chính sách'], // 'Đồng ý chính sách': ô ở bước đăng ký + màn hỏi khách cũ (KH-IOS-WEB-2)
   tracnghiem: ['Trắc nghiệm'],
   tracnghiemlam: ['Trắc nghiệm'],
   tracnghiemketqua: ['Trắc nghiệm', 'Gợi ý món'],

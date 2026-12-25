@@ -39,6 +39,8 @@ import VongCho from './components/VongCho.jsx';
 import BaoDonXong from './components/BaoDonXong.jsx';
 import DaiNhacViec from './components/DaiNhacViec.jsx';
 import BangQuaChao from './components/BangQuaChao.jsx';
+import { MoiFaceId } from './components/FaceId.jsx';
+import { quenMay } from './passkey.js';
 import DaiQuangCao from './components/DaiQuangCao.jsx';
 import GioHang from './pages/GioHang.jsx';
 import ThanhToan from './pages/ThanhToan.jsx';
@@ -223,6 +225,7 @@ export default function App() {
   const vouchersGiao = useMemo(() => dsGui(viVc, chonVc, { giao: true }), [viVc, chonVc]); // KH-MUA-2: Thanh toán đang chọn giao → gửi cả voucher giảm phí giao
   const chamVc = (ma, dangTich, dangTichDs) => datChonVc((c) => chamVoucher(c, ma, dangTich, dangTichDs)); // dangTichDs: Giỏ truyền khi khách bỏ (thôi tự lấp chỗ — KH-VOUCHER-3)
   const [thongBao, datThongBao] = useState('');
+  const [moiFd, datMoiFd] = useState(false); // vừa đăng nhập bằng mật khẩu, chưa xét mời bật Face ID / vân tay (KH-FACEID-1)
   const [loiKhoa, datLoiKhoa] = useState(''); // v68: câu "tài khoản bị khoá" — màn Đăng nhập giữ ở ô lỗi (thông báo nổi có thể bị màn mở che)
   const [tieuXong, datTieuXong] = useState(''); // "(Xong) Đơn #…" do BaoDonXong đặt; thắng tiêu đề của trang tới khi khách tắt / xem đơn
   const [monLoi, datMonLoi] = useState(null); // { ma, chu } POS vừa báo HET_HANG / MON_KHONG_BAN — dòng giỏ đánh dấu tới khi giỏ đổi
@@ -332,7 +335,7 @@ export default function App() {
   const dangXuat = () => { huyKhiDangXuat(); xoaToken(); xoaTatCa(); ghiGuiDo(null) /* cả bản trong bộ nhớ trang khi kho bị chặn */; datGio([]); datMaCho(''); datMaQua(''); if (trang === 'taikhoan') thay(taoDuongDan('taikhoan')); else thay('/trangchu'); donPhien(); };
   const luiVe = () => lui(r.cha);
   const moChinhSach = () => di(taoDuongDan('chinhsach'));
-  const xoaXongTK = () => { dangXuat(); xoaSdtMay(); datDaXoa(true); }; // như "Đăng xuất" + quên số máy nhớ (KH-IOS-WEB-2 B6)
+  const xoaXongTK = () => { dangXuat(); xoaSdtMay(); quenMay(); datDaXoa(true); }; // như "Đăng xuất" + quên số máy nhớ (KH-IOS-WEB-2 B6)
   // KH-DONG-Y-2: thao tác bị POS trả CHUA_DONG_Y (api.js → hoiDongY.js) → màn đồng ý kèm câu POS; đồng ý xong api.js tự gửi lại; "Để sau" → thao tác dừng, KHÔNG thoát phiên.
   const hoiDY = useSyncExternalStore(ngheHoiDongY, docHoiDongY);
   const deSauDongY = () => { goKhiDeSau() /* máy thôi nhận tin — gọi TRƯỚC khi bỏ token (KH-MAY-CHUNG) */; xoaToken(); donPhien(); thay(taoDuongDan('menu')); }; // "Để sau" (chủ quán 05.12): thoát phiên NHƯ HẾT PHIÊN — GIỮ dữ liệu trên máy (Kế hoạch, trắc nghiệm, giỏ) + số máy nhớ → xem Menu như khách
@@ -501,7 +504,7 @@ export default function App() {
         {dangNhap && trang === 'tracnghiemlam' && <TracNghiemLam tn={tn} thoat={() => { tn.bo(); thay(taoDuongDan('tracnghiem')); }} xemKetQua={() => thay(taoDuongDan('tracnghiemketqua'))} />}
         {dangNhap && trang === 'tracnghiemketqua' && <TracNghiemKetQua tn={tn} menu={menu} lui={luiVe} chonMon={chonMon} moHoTro={coLienHe(LIEN_HE) ? () => di(taoDuongDan('hotro')) : null} veGioiThieu={() => thay(taoDuongDan('tracnghiem'))} lamLai={() => { if (tn.batDau(tn.hien.kl.gioiTinh)) di(taoDuongDan('tracnghiemlam')); }} />}
         {trang === 'mon' && <MonTheoDuong mon={monLink} tai={menu} lui={luiVe} moQR={moQR} moMenu={moMenu} them={themVaoGio} />}
-        {!dangNhap && trang === 'dangnhap' && <DangNhap khiXong={(k) => { if (k) ghiSdtMay(k.sdt) /* máy nhớ số (KH-MK-1 A1) */; if (k && doiKhach(k.sdt)) docLaiGio(); datDangNhap(true); }} dong={luiVe} coMaHoaDon={!!maCho} loiDau={loiKhoa} khiDocLoiDau={() => datLoiKhoa('')} />}
+        {!dangNhap && trang === 'dangnhap' && <DangNhap khiXong={(k, bangMk) => { datMoiFd(!!bangMk) /* KH-FACEID-1: vừa vào bằng mật khẩu → có thể mời bật Face ID */; if (k) ghiSdtMay(k.sdt) /* máy nhớ số (KH-MK-1 A1) */; if (k && doiKhach(k.sdt)) docLaiGio(); datDangNhap(true); }} dong={luiVe} coMaHoaDon={!!maCho} loiDau={loiKhoa} khiDocLoiDau={() => datLoiKhoa('')} />}
         {dangNhap && trang === 'qr' && <ManQR lui={luiVe} />}
         {dangNhap && trang === 'donhang' && <LichSuDon chonDon={(d) => di(taoDuongDan(moTheoDoi(d.tien_trinh) ? 'theodoi' : 'don', { ma: d.ma }))} lui={luiVe} datLai={DAT_ONLINE ? datLai : null} />}
         {dangNhap && trang === 'don' && <ChiTietDon ma={r.tham.ma} lui={luiVe} moVi={moVi} ds={ds} />}
@@ -524,6 +527,7 @@ export default function App() {
       <HopQuyenNhac />
       {dangNhap && <BaoDonXong moDon={(ma) => di(taoDuongDan('theodoi', { ma }))} datTieuDe={datTieuXong} />}
       {dangNhap && <DaiNhacViec san={daBiet} moNgay={() => di(taoDuongDan('kehoach'))} />}
+      {moiFd && dangNhap && khachToi && !chuaDongY && !hoiDY && <MoiFaceId het={() => datMoiFd(false)} />}
       {dangNhap && khachToi && !chuaDongY && !hoiDY && <BangQuaChao san={daBiet} moVi={trang === 'vi' ? null : moVi} />} {/* KH-SUA-THU-1 C1: còn phải hỏi đồng ý → chưa báo quà (bảng .sheet z 90 đè màn đồng ý z 80); đồng ý xong mới báo, cờ báo chưa ghi nên không mất */}
       <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false" dangerouslySetInnerHTML={{ __html: SPRITE_MUA }} />
       <DipLe />

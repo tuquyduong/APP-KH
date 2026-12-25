@@ -14,6 +14,9 @@ import { BangChinhSach } from './ChinhSach.jsx';
 import { BangDieuKien } from './DieuKien.jsx';
 import LienKetVanBan from '../components/LienKetVanBan.jsx';
 import { BAT_DIEU_KIEN } from '../chinhSach.js';
+import { dungFaceId } from '../components/FaceId.jsx';
+import IcoFaceId from '../components/IcoFaceId.jsx';
+import { vaoBangPasskey, docMay } from '../passkey.js';
 import '../giaoDien/chinh_sach.css';
 
 /** Ô mật khẩu + nút "Hiện" / "Ẩn" (KH-MK-1). `ac` = loại tự điền: current-password (đăng nhập) · new-password (tạo / đổi) — iPhone / Android tự điền, Face ID.
@@ -94,11 +97,17 @@ export default function DangNhap({ khiXong, dong, coMaHoaDon, loiDau = '', khiDo
     datDang(true); datLoi('');
     try { await viec(); } catch (e) { datLoi(e.message); } finally { datDang(false); }
   }
-  const xong = (token, khach) => { boDem(); luuToken(token); daXong.current = true; khiXong(khach); };
+  const xong = (token, khach, bangMk = false) => { boDem(); luuToken(token); daXong.current = true; khiXong(khach, bangMk); };
 
   // POS không nói số có tồn tại hay không: MAT_KHAU_SAI → MỘT câu chung của danh mục; mã khác (429…) → nguyên lời POS.
   const vaoBangMk = () => lam(async () => {
-    try { const r = await dangNhapMatKhau(sdt.trim(), mk); xong(r.token, r.khach); } catch (e) { throw e.code === 'MAT_KHAU_SAI' ? new Error(nd('loi.MAT_KHAU_SAI')) : e; }
+    try { const r = await dangNhapMatKhau(sdt.trim(), mk); xong(r.token, r.khach, true); } catch (e) { throw e.code === 'MAT_KHAU_SAI' ? new Error(nd('loi.MAT_KHAU_SAI')) : e; }
+  });
+
+  // Face ID / vân tay (KH-FACEID-1): nút chỉ có trên máy ĐÃ bật. Khách tự đóng hộp của máy → im lặng; POS báo khoá không còn → dấu máy đã xoá, nút biến mất, câu của POS ở ô lỗi.
+  const coFaceId = dungFaceId() && (!!docMay() || dangCheDoSua());
+  const vaoBangFaceId = () => lam(async () => {
+    try { const r = await vaoBangPasskey(); xong(r.token, r.khach); } catch (e) { if (e.code !== 'HUY') throw e; }
   });
 
   const xinMaMoi = () => lam(async () => {
@@ -160,6 +169,12 @@ export default function DangNhap({ khiXong, dong, coMaHoaDon, loiDau = '', khiDo
       <form className="card pf-card" onSubmit={gui} noValidate>
         {buoc === 'mk' && (
           <>
+            {coFaceId && (
+              <>
+                <button type="button" className="checkout-btn giua fd-nut" disabled={dang} onClick={vaoBangFaceId}><IcoFaceId /><Chu k="fd.nut" /></button>
+                <Chu k="fd.hoac" as="div" className="fd-hoac" />
+              </>
+            )}
             {sdtNho ? (
               <div className="mk-so"><span {...ndDau('dn.mk.so')}>{cheSdt(sdtNho)}</span>{' · '}<b {...bam(khongPhai)} {...ndDau('dn.mk.khongPhai')}>{nd('dn.mk.khongPhai')}</b><OSdtAn sdt={sdtNho} /></div>
             ) : (
@@ -170,9 +185,9 @@ export default function DangNhap({ khiXong, dong, coMaHoaDon, loiDau = '', khiDo
             )}
             <div className="pf-row">
               <Chu k="dn.mk.nhan" as="label" htmlFor="mat-khau" />
-              <OMatKhau id="mat-khau" ac="current-password" value={mk} doi={datMk} goiY={sdtNho ? nd('dn.mk.goiY') : undefined} />
+              <OMatKhau id="mat-khau" ac="current-password" value={mk} doi={datMk} goiY={sdtNho && !coFaceId ? nd('dn.mk.goiY') : undefined} />
             </div>
-            <button type="submit" className="checkout-btn giua" disabled={dang || !sdt.trim() || !mk} {...ndDau('dn.mk.nut')}>{nd('dn.mk.nut')}</button>
+            <button type="submit" className={coFaceId ? 'ghost-btn giua fd-phu' : 'checkout-btn giua'} disabled={dang || !sdt.trim() || !mk} {...ndDau('dn.mk.nut')}>{nd('dn.mk.nut')}</button>
             {sdtNho ? (
               <div className="otp-re"><span {...ndDau('dn.mk.quen')}>{nd('dn.mk.quen')}</span>{' '}<b {...bam(xinMaMoi)} {...ndDau('dn.mk.zalo')}>{nd('dn.mk.zalo')}</b></div>
             ) : (

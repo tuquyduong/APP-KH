@@ -1,0 +1,99 @@
+import { useEffect, useRef, useState } from 'react';
+import { dungCua, cuaToi } from '../duLieuKhach.js';
+import { docQuaBao } from '../luuMay.js';
+import { quaCanBao } from '../quaChaoMung.js';
+import { luuToken, layPasskey, dangCheDoSua } from '../api.js';
+import { hoTroPasskey, batPasskey, tatTrenMay, docMay, chuaMoi, ghiDaMoi } from '../passkey.js';
+import { nd, ndDau, ndHien } from '../noiDung/nd.js';
+import { bam } from './bam.js';
+import { Ico } from './BieuTuong.jsx';
+import BangNoi from './BangNoi.jsx';
+import Chu from './Chu.jsx';
+import IcoFaceId from './IcoFaceId.jsx';
+import Thongbao from './Thongbao.jsx';
+import '../giaoDien/face_id.css';
+
+/** Máy dùng được Face ID / vân tay VÀ quán đã mở ở /admin (`hien.faceid`). Chưa biết → false: không nháy nút. Chế độ sửa: hiện theo công tắc để sửa chữ được trên mọi máy. */
+export function dungFaceId() {
+  const [co, datCo] = useState(false);
+  useEffect(() => { let con = true; hoTroPasskey().then((c) => { if (con) datCo(c); }); return () => { con = false; }; }, []);
+  return ndHien('hien.faceid') && (co || dangCheDoSua());
+}
+
+/** Bật cho khách đang đăng nhập → lời lỗi ('' = khách tự đóng hộp của máy, hoặc đã bật xong — xem `xong`). */
+async function bat(sdt) {
+  try { const r = await batPasskey(sdt); if (r.token) luuToken(r.token); return { xong: true, loi: '' }; } catch (e) { return { xong: false, loi: e.code === 'HUY' ? '' : e.message }; }
+}
+
+/** Tài khoản › Mật khẩu & mã PIN: mục "Đăng nhập nhanh" ở trên cùng. Gạt sáng = khoá của máy này CÒN trên POS. Máy không dùng được / chưa tải được → không vẽ gì. */
+export function KhoiFaceId({ sdt }) {
+  const co = dungFaceId();
+  const [on, datOn] = useState(null); // null = chưa biết
+  const [dang, datDang] = useState(false);
+  const [loi, datLoi] = useState('');
+  const [tb, datTb] = useState('');
+  useEffect(() => {
+    if (!co) return undefined;
+    let con = true;
+    layPasskey().then((r) => { const m = docMay(); if (con) datOn(!!m && r.data.some((x) => x.id === m.id)); }, () => { if (con && dangCheDoSua()) datOn(false); });
+    return () => { con = false; };
+  }, [co]);
+  if (!co || on === null) return null;
+  const gat = async () => {
+    if (dang) return;
+    datDang(true); datLoi('');
+    if (on) {
+      try { await tatTrenMay(); datOn(false); } catch (e) { datLoi(e.message); }
+    } else {
+      const r = await bat(sdt);
+      if (r.xong) { datOn(true); datTb(nd('fd.daBat')); } else datLoi(r.loi);
+    }
+    datDang(false);
+  };
+  const phu = on ? 'fd.phu.bat' : 'fd.phu.tat';
+  return (
+    <>
+      <div className="sec-head"><Chu k="fd.nhom" as="h2" /></div>
+      <div className={`menu-item acc-it fd-dong${dang ? ' dang' : ''}`} {...bam(gat)} role="switch" aria-checked={on} aria-label={nd('fd.ten')} aria-busy={dang}>
+        <div className="fd-ic"><IcoFaceId /></div>
+        <div className="t"><Chu k="fd.ten" /><Chu k={phu} as="small" /></div>
+        <div className={`switch${on ? ' on' : ''}`} />
+      </div>
+      {loi && <div className="nt-state" role="alert"><Ico ten="warning" s={16} /><div {...ndDau('fd.loi')}>{loi}</div></div>}
+      <Thongbao chu={tb} het={() => datTb('')} />
+    </>
+  );
+}
+
+/** Mời bật MỘT lần trên mỗi máy, sau khi khách đăng nhập bằng mật khẩu (công tắc /admin `hien.faceid.moi`). Đang phải báo Quà chào mừng → nhường, lần đăng nhập sau mới mời. */
+export function MoiFaceId({ het }) {
+  const co = dungFaceId();
+  const dl = dungCua(cuaToi, { that: true }).dl;
+  const quyet = useRef(null); // chốt một lần: true = mời, false = thôi
+  const [dang, datDang] = useState(false);
+  const [loi, datLoi] = useState('');
+  const [tb, datTb] = useState('');
+  if (quyet.current === null && co && dl) quyet.current = ndHien('hien.faceid.moi') && !dangCheDoSua() && !docMay() && chuaMoi() && !quaCanBao(dl.khach, docQuaBao());
+  const moi = quyet.current === true;
+  useEffect(() => { if (moi) ghiDaMoi(); }, [moi]);
+  if (tb) return <Thongbao chu={tb} het={het} />;
+  if (!moi) return null;
+  const batNgay = async () => {
+    if (dang) return;
+    datDang(true); datLoi('');
+    const r = await bat(dl.khach.sdt);
+    datDang(false);
+    if (r.xong) datTb(nd('fd.daBat')); else datLoi(r.loi);
+  };
+  return (
+    <BangNoi tieuDe={<Chu k="fd.moi.t" />} nhan={nd('fd.moi.t')} dong={het}>
+      <div className="fd-moi">
+        <div className="fd-ic"><IcoFaceId /></div>
+        <Chu k="fd.moi.p" as="p" />
+        <button type="button" className="checkout-btn giua" disabled={dang} onClick={batNgay} {...ndDau('fd.moi.bat')}>{nd('fd.moi.bat')}</button>
+        <Chu k="fd.moi.sau" as="button" type="button" className="ghost-btn" onClick={het} />
+        {loi && <div className="nt-state" role="alert"><Ico ten="warning" s={16} /><div {...ndDau('fd.loi')}>{loi}</div></div>}
+      </div>
+    </BangNoi>
+  );
+}
