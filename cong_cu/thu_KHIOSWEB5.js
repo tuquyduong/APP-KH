@@ -144,7 +144,7 @@ const MAN = [
   ['uudai', '/uudai', true], ['uudai-khach', '/uudai', false], ['hang', '/uudai/hang?h=1', true], ['thanhtoanthe', '/uudai/hang/thanhtoan?h=1&thang=12', true],
   ['vi', '/uudai/vi', true], ['vi-bang-nap', '/uudai/vi?nap=1', true], ['napvi', '/uudai/vi/nap?goi=1', true],
   ['doiqua', '/uudai/doi-qua', true], ['quatoi', '/uudai/qua', true], ['phieuqua', '/uudai/qua/Q1', true],
-  ['taikhoan', '/taikhoan', true], ['thongtin', '/taikhoan/thongtin', true], ['matkhau', '/taikhoan/matkhau', true],
+  ['taikhoan', '/taikhoan', true], ['thongtin', '/taikhoan/thongtin', true], ['matkhau', '/taikhoan/matkhau', true], ['nhapma', '/nhapma', true],
   ['donhang', '/taikhoan/donhang', true], ['don', '/taikhoan/donhang/TQD41', true], ['hotro', '/taikhoan/hotro', true],
   ['qr', '/mathanhvien', true], ['caiapp', '/cai-app', false], ['moibanbe', '/taikhoan/moiban', true], // KH-GT-1 (gộp 05.12) // KH-CAI-1 (gộp 05.12)
   ['chinhsach', '/chinh-sach-rieng-tu', false], ['xoatk', '/taikhoan/xoa', true], // KH-IOS-WEB-2 (bản 2 gộp 06.12)

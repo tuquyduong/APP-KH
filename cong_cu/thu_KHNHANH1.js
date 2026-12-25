@@ -464,6 +464,8 @@ async function trinhDuyet(pw) {
 
   // D3 nhận mã; D1 ẩn / hiện; D2 mỗi 5 phút
   await may(`nhan-ma-an-hien-${rong}`, { rong }, async ({ ctx, S, trang }) => {
+    // KH-NHAP-MA-2: hàng "Nhập mã hoá đơn" ở Ưu đãi mặc định TẮT (đã chuyển sang Tài khoản) → bật qua kho nội dung để giữ đường thử cũ
+    await ctx.addInitScript(() => { localStorage.setItem('kh_nd_ban', JSON.stringify({ so_ban: 1, gia_tri: { 'hien.ud.nhapMa': true } })); });
     const t = await trang();
     await mo(t, '/uudai'); await doiHet(t, '#rewards .ud-thanh-cot', /1\.250/); await yen(t, S);
     const d0 = [dem(S, '/diem'), dem(S, '/voucher'), dem(S, '/toi')];

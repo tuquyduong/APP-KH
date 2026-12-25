@@ -1,0 +1,5 @@
+KH-THU-CU — đỏ → xanh (chỉ bài thử)
+Main 9bffab74/d08d468e: KHNHANH1 Chromium 216 đạt · 3 hỏng (nhan-ma-an-hien ×3); KHIOSWEB5 Chromium 372 đạt · 1 hỏng (A1 thiếu nhapma).
+Nhánh: KHNHANH1 231/0; KHIOSWEB5 379/0.
+SỐ CA cong_cu/thu_KHNHANH1.js: 87
+SỐ CA cong_cu/thu_KHIOSWEB5.js: 31
