@@ -32,9 +32,10 @@ const nap = (f) => import(pathToFileURL(path.join(GOC, f)).href).catch((e) => ({
   // Chữ "đăng xuất … còn lại hai mục" phải đúng việc App làm: chạy đăng xuất thật trên kho giả
   const LM = await nap('src/luuMay.js');
   const kho = new Map(); const k1 = { getItem: (x) => (kho.has(x) ? kho.get(x) : null), setItem: (x, y) => kho.set(x, String(y)), removeItem: (x) => kho.delete(x) };
-  for (const x of [...(LM.KHOA_DU_LIEU || []), LM.KHOA_CHU, 'kh_sdt_may']) k1.setItem(typeof x === 'string' ? x : String(x), '1');
+  for (const x of [...(LM.KHOA_DU_LIEU || []), LM.KHOA_CHU, 'kh_sdt_may', 'kh_passkey_may']) k1.setItem(typeof x === 'string' ? x : String(x), '1');
   if (LM.xoaTatCa) LM.xoaTatCa(k1);
-  k('A6 đăng xuất xoá mọi dữ liệu khách trên máy, còn số điện thoại đăng nhập gần nhất — khớp Điều 4', !!v4 && kho.size === 1 && kho.has('kh_sdt_may') && /trừ số điện thoại đăng nhập gần nhất .* và dấu ghi nhớ đăng nhập bằng Face ID/.test(dieu(4)), [...kho.keys()].join(','));
+  k('A6 đăng xuất xoá mọi dữ liệu khách trên máy, còn đúng hai mục: số điện thoại đăng nhập gần nhất, dấu Face ID — khớp Điều 4', !!v4 && kho.size === 2 && kho.has('kh_sdt_may') && kho.has('kh_passkey_may')
+    && /KHOA_SDT_MAY = 'kh_sdt_may'/.test(doc('src/luongDangNhap.js')) && /KHOA_MAY = 'kh_passkey_may'/.test(doc('src/passkey.js')) && /trừ số điện thoại đăng nhập gần nhất .* và dấu ghi nhớ đăng nhập bằng Face ID/.test(dieu(4)), [...kho.keys()].join(','));
   k('A7 Điều 7 (trang /xoa-tai-khoan trích) và email liên hệ không đổi so với bản 3', dieu(7).length > 500 && dieu(7) === CS.trichDieu(v3, 7) && CS.emailChinhSach(v4) === 'lienhe@tuquyduong.com');
   const dem = (t) => CS.khoiChinhSach(t).map((x) => x.loai).join(' ');
   k('A8 trang Chính sách chia khối bản 4 y như bản 3', !!v4 && dem(v4) === dem(v3));
