@@ -30,6 +30,10 @@ export function idTin(id) {
 
 /** Tin đơn hàng do POS ghép từ đơn (id bắt đầu "d") — KHÔNG gọi /cham (hợp đồng v49). */
 export const laTinDon = (id) => /^d/.test(idTin(id));
+/** Tin riêng của khách, không đếm lượt chạm: tin đơn "d<số>", tin đăng nhập bằng mã tại quầy "q<số>" (v73). */
+export const laTinRieng = (id) => laTinDon(id) || /^q\d+$/.test(idTin(id));
+/** Tin đẩy báo tài khoản vừa đăng nhập bằng mã tại quầy (v73, không `mo`) → mở hộp tin, nơi có nút Đổi mật khẩu. sw.js chép lại giá trị này. */
+export const LOAI_DANG_NHAP_QUAY = 'dang_nhap_quay';
 
 /** Đường dẫn nội bộ mang tin đẩy vừa chạm (Web Push mở cửa sổ / App iPhone hàm 10) → App.jsx đọc rồi xoá khỏi thanh địa chỉ. `mo` lạ → ''. */
 export function duongTinDay(mo, id) {

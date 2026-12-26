@@ -1,0 +1,4 @@
+Gốc main 529eb06d + bài của nhánh, KHONG_TRINH_DUYET=1: thu_KHHD73 2 đạt · 6 hỏng (A1, B1, B2, B3, B4, B5). Sau vá 8/0; có Chromium 23/0.
+SỐ CA cong_cu/thu_KHHD73.js: 8
+thu_KHTOPPING1 (băm sw.js mới) trên gốc: 40 đạt · 1 hỏng (C6).
+SỐ CA cong_cu/thu_KHTOPPING1.js: 41

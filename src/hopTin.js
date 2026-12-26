@@ -6,15 +6,15 @@ import { layHopTin, layHopTinChung, chamTin, docToken, docDoiPhien, KHOA_TOKEN }
 import { KHOA_TIN_DA_DOC, KHOA_CHU } from './luuMay.js';
 import { taoKho } from './kho.js';
 import { mocTuChuoi } from './bayGio.js';
-import { idTin, laTinDon } from './moTin.js';
+import { idTin, laTinRieng } from './moTin.js';
 import { nenTang } from './thongBaoDay.js';
 
 export const NGAY_GIU = 30; // hợp đồng: hộp tin 30 ngày
 export const SO_TIN_TOI_DA = 50; // hợp đồng: tối đa 50 tin
 export const SO_DA_DOC_TOI_DA = 200; // số id "đã đọc" giữ trên máy (cũ nhất bỏ trước)
-export const GIAY_HOI_LAI = 60; // không hỏi lại POS trong ngần này giây (trừ khi đổi phiên / mở màn hộp tin)
+export const GIAY_HOI_LAI = 60; // không hỏi lại POS trong ngần này giây (trừ khi đổi phiên / `ep`: nút Thử lại, chạm tin đẩy mở hộp tin trong App iPhone)
 const NGAY_MS = 86400000;
-const NHOM = ['uu_dai', 'don_hang', 'tin_quan'];
+export const NHOM = ['uu_dai', 'don_hang', 'tai_khoan', 'tin_quan']; // tai_khoan: tin đăng nhập bằng mã tại quầy (v73). Lạ → tin_quan
 const chuoi = (x, toiDa) => (typeof x === 'string' && x.trim() ? x.trim().slice(0, toiDa) : '');
 
 /** Một phần tử `data[]` của POS → { id, nhom, tieuDe, noiDung, luc, hetHan, mo } | null (thiếu id / tiêu đề / giờ gửi → bỏ). */
@@ -122,12 +122,12 @@ export function ngheTabKhac(e) {
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('storage', ngheTabKhac);
 
 /**
- * Khách chạm một tin (`tu`: 'hop' hộp tin | 'day' tin đẩy ở màn khoá): ghi "đã đọc"; lần ĐẦU trên máy và không phải tin đơn `d…` → POST /cham { nen_tang, tu }
+ * Khách chạm một tin (`tu`: 'hop' hộp tin | 'day' tin đẩy ở màn khoá): ghi "đã đọc"; lần ĐẦU trên máy và không phải tin riêng của khách (`d…` đơn, `q…` đăng nhập tại quầy) → POST /cham { nen_tang, tu }
  * (không token, không danh tính). Lỗi (404 tin cũ, 429, mạng) → bỏ qua, không thử lại, không báo khách.
  */
 export function chamMotTin(id, tu) {
   const ma = idTin(id);
-  if (!ma || !ghiDaDoc(ma) || laTinDon(ma) || (tu !== 'hop' && tu !== 'day')) return false;
+  if (!ma || !ghiDaDoc(ma) || laTinRieng(ma) || (tu !== 'hop' && tu !== 'day')) return false;
   chamTin(ma, { nen_tang: nenTang(), tu }).catch(() => {});
   return true;
 }

@@ -205,7 +205,7 @@ const MENU_CU = [{ ma: 'TPN', ten: 'Trà Phổ Nhĩ', nhom: 'tea', nhom_ten: 'Tr
   k('A2 gio.js: không còn so dòng tay `d.ma === … && d.ghi_chu ===` (mọi chỗ qua khoaDong)', !/\.ma === [^&\n]+&& [a-z]+\.ghi_chu ===/.test(gioJs));
   k('C6 AnhMon là chỗ DUY NHẤT dựng URL ảnh POS (duongAnhMon), không tự ghép /api/pos/products/anh', /duongAnhMon\(/.test(monO) && !/api\/pos\/products\/anh/.test(['src/components/MonO.jsx', 'src/pages/TrangMon.jsx', 'src/pages/GioHang.jsx', 'src/pages/Menu.jsx', 'src/menuLoc.js'].map((f) => boCT(docTho(f))).join('\n')));
   k('C6 ảnh lớn: loading lazy + decoding async + alt tên món + object-fit cover, cắt lệch xuống 3/4 (topping.css)', /loading="lazy"/.test(monO) && /decoding="async"/.test(monO) && /alt=\{mon\.ten\}/.test(monO) && /object-fit:\s*cover/.test(docTho('src/giaoDien/topping.css')) && /\.anh-pos\{[^}]*object-position:\s*center 75%/.test(docTho('src/giaoDien/topping.css'))); // KH-CAT-ANH-1: lệch xuống 3/4 (chủ quán 07.12 18:21)
-  k('C6 public/sw.js KHÔNG đổi (băm như gốc 8c43c49)', crypto.createHash('sha256').update(docTho('public/sw.js')).digest('hex').slice(0, 16) === SW_BAM, crypto.createHash('sha256').update(docTho('public/sw.js')).digest('hex').slice(0, 16));
+  k('C6 public/sw.js KHÔNG đổi (băm bản KH-HD73 — đổi có chủ ý thì cập nhật SW_BAM)', crypto.createHash('sha256').update(docTho('public/sw.js')).digest('hex').slice(0, 16) === SW_BAM, crypto.createHash('sha256').update(docTho('public/sw.js')).digest('hex').slice(0, 16));
   await thu('C4 trangThaiDong.monHet (soát vòng 1/2): xét chính món — món hết + topping hết → monHet; topping hết / mất, món còn → KHÔNG monHet; món không còn → monHet', () => {
     const het = MENU.map((m) => (m.ma === 'TPN' ? { ...m, con_hang: false } : m));
     const a = G.trangThaiDong({ ma: 'TPN', so_luong: 1, ghi_chu: '', topping: [{ ma: 'TY', so_phan: 1 }] }, het);
@@ -250,7 +250,7 @@ const MENU_CU = [{ ma: 'TPN', ten: 'Trà Phổ Nhĩ', nhom: 'tea', nhom_ten: 'Tr
   process.exit(hong ? 1 : 0);
 })().catch((e) => { console.error(e); console.log(`\n${dat} đạt · ${hong + 1} hỏng`); process.exit(1); });
 
-const SW_BAM = 'a0896dce0cafffcf'; // 11.12 KH-THONG-BAO: sw.js đọc tin ưu đãi { id, mo } → /trangchu?mo=&tin= (bài thu_KHTHONGBAO canh) // KH-SUA-2 B3: sw.js bỏ /kiemkhop (trang nội bộ không còn công khai) — băm mới // 06.12 chat đổi có chủ ý: sw.js bỏ qua /.well-known/ (gop-10) // 07.12 KH-TB-WEB: sw.js thêm push / notificationclick / chuTin (bài thu_KHTBWEB canh)
+const SW_BAM = 'c424e5d7f5c5fa10'; // 11.12 KH-THONG-BAO: sw.js đọc tin ưu đãi { id, mo } → /trangchu?mo=&tin= (bài thu_KHTHONGBAO canh) // KH-SUA-2 B3: sw.js bỏ /kiemkhop (trang nội bộ không còn công khai) — băm mới // 06.12 chat đổi có chủ ý: sw.js bỏ qua /.well-known/ (gop-10) // 07.12 KH-TB-WEB: sw.js thêm push / notificationclick / chuTin (bài thu_KHTBWEB canh)
 // Ảnh món giả: vuông, ĐỤC (ảnh trong suốt làm lộ lớp sáng của khung — ảnh chụp so sánh dễ hiểu nhầm)
 const ANH = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#8A6420"/><circle cx="20" cy="20" r="12" fill="#FBE3A2"/><rect y="34" width="40" height="6" fill="#C2185B"/></svg>';
 
