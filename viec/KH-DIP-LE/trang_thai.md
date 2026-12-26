@@ -14,3 +14,7 @@
 - Khoảng âm lịch vắt qua hai tháng (29 / 30 ngày) có năm tắt trước đúng ngày rằm: nay kết thúc theo ngày – tháng âm của "Đến hết ngày" (A7: 2027–2036). Đặt trong tháng nhuận: không bật thêm ở tháng thường (A8).
 - Đang tải ảnh: khoá nút Lưu và nút về danh sách (I5).
 - Để việc riêng: danh sách thường ở /admin gõ chữ lúc đang tải ảnh có thể mất chữ (có sẵn trên main).
+
+## Soát độc lập lượt 3 — ĐẠT
+- 408 khoảng âm lịch 2027–2040 đếm độc lập: 0 sai khi không có tháng nhuận chen giữa. Còn lại, nhỏ: khoảng dài có tháng nhuận chen giữa hai đầu → năm nhuận đó áo tắt sớm (giữ số ngày).
+- Chưa thử máy thật: App iPhone mở từ thông báo.
