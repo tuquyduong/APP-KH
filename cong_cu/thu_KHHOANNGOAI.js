@@ -31,7 +31,7 @@ const HOAN = [{ so_tien: 25000, cach: 'tien_mat', luc: '2026-12-17T15:20:00' }, 
 
   console.log('B — nguồn + danh mục');
   const don = docTho('src/pages/Don.jsx');
-  k('B1 Chi tiết đơn vẽ khối "Quán đã hoàn" (KH-CT-DON) khi có khoản — mọi trạng thái, không bọc điều kiện da_huy; công tắc hien.don.hoanNgoai', /\{hoan\.length > 0 && <Khoi k="dh\.ct\.hoan" hien="hien\.don\.hoanNgoai"/.test(don) && /const hoan = hoanNgoai\(don\);/.test(don));
+  k('B1 Chi tiết đơn vẽ khối "Quán đã hoàn" (KH-CT-DON) khi có khoản — mọi trạng thái, không bọc điều kiện da_huy; công tắc hien.don.hoanNgoai', /const coHoan = hoan\.length > 0 \|\| /.test(don) && /\{coHoan && <Khoi k="dh\.ct\.hoan" hien="hien\.don\.hoanNgoai"/.test(don) && /const hoan = hoanNgoai\(don\);/.test(don));
   k('B1 Lịch sử đơn vẽ <DongHoanNgoai don={d} /> (không giờ) trong thẻ đơn', /<DongHoanNgoai don=\{d\} \/>/.test(don));
   const ham = (/function DongHoanNgoai\(\{ don \}\) \{[\s\S]*?\n\}/.exec(don) || [''])[0];
   k('B2 DongHoanNgoai: không có khoản hoặc tắt hien.don.hoanNgoai → null; mỗi dòng gắn data-nd đúng khoá (tien_mat / chuyen_khoan); số tiền qua dinhDangGia', /if \(ds\.length === 0 \|\| !ndHien\('hien\.don\.hoanNgoai'\)\) return null;/.test(ham)

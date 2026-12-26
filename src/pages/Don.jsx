@@ -209,6 +209,8 @@ function DonGon({ don, moVi, ds }) {
   const giao = docGiao(don.giao);
   const hoan = hoanNgoai(don);
   const traThuc = daTraSauHoan(don);
+  // Hoàn vào tài khoản của đơn CHƯA huỷ không nằm trong hoan_ngoai[] (POS bỏ 'vao_vi') → số POS đã khác số đã trả thì vẫn phải nói cho khách
+  const coHoan = hoan.length > 0 || (traThuc !== null && Number.isInteger(don.da_tra) && traThuc !== don.da_tra);
   const nguoiNhan = giao ? [giao.nguoiNhan, giao.sdtNhan].filter(Boolean).join(' · ') : ''; // SĐT POS đã che sẵn
   return (
     <>
@@ -220,7 +222,7 @@ function DonGon({ don, moVi, ds }) {
         {khoi.tien.length > 0 ? khoi.tien.map((d, i) => <DongTien d={d} key={i} />) : <TienTuDon don={don} />}
         <DongQuaDaTra so={docSoQua(don.tra_qua_chao_mung)} />
       </Khoi>
-      {hoan.length > 0 && <Khoi k="dh.ct.hoan" hien="hien.don.hoanNgoai" vien>
+      {coHoan && <Khoi k="dh.ct.hoan" hien="hien.don.hoanNgoai" vien>
         {hoan.map((h, i) => (
           <div className="ct-dong ct-dong-hoan" key={i}>
             <span><Chu k={KHOA_HOAN_CT[h.cach]} />{ngayGio(h.luc) && <span className="ct-phu" {...ndDau('dh.ngayHoan')}>{ngayGio(h.luc)}</span>}</span>

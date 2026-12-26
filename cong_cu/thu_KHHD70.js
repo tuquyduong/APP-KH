@@ -80,6 +80,7 @@ async function trinhDuyet(pw) {
     HOAN: { ...goc, ma: 'HOAN', tong: 75000, da_tra: 75000, da_tra_sau_hoan: 50000, hoan_ngoai: [{ so_tien: 25000, cach: 'chuyen_khoan', luc: '2026-12-18T11:05:00' }], mon: [M('C1', 'Canh hầm', 75000)],
       hoa_don: [L('mon', '1 x Canh hầm', '75.000đ'), L('tong', 'TỔNG CỘNG', '75.000đ'), L('diem_cong', 'Cộng đơn này', '+4'), L('diem_thu_hoi', 'Điểm quán thu lại', '-3', { ghi_chu: 'Đã trừ sẵn trong số Cộng đơn này' })] },
   };
+  DON.HOANVI = { ...DON.HOAN, ma: 'HOANVI', hoan_ngoai: [] }; DON.KHONGHOAN = { ...DON.HOANVI, ma: 'KHONGHOAN', da_tra_sau_hoan: 75000 };
   DON.HUY = { ...DON.HOAN, ma: 'HUY', trang_thai: 'cancelled', tien_trinh: 'da_huy', hoan_vao_tai_khoan: 0 };
   DON.CALY = { ...DON.GIAO, ma: 'CALY', mon: [M('G1', 'An Mi Lộ', 100000, { so_luong: 2, topping: TOP, thanh_tien_ca_ly: 64000 }), DON.GIAO.mon[1]] };
   const trinh = await pw.chromium.launch({ args: ['--no-sandbox'] });
@@ -116,5 +117,7 @@ async function trinhDuyet(pw) {
   k('E4 tờ không khớp mon[] → vẽ đủ dòng POS, nhãn vẫn hiện', () => lech.ok && lech.nhan.join() === GV && /Dòng thêm/.test(lech.chu));
   k('E5 đơn đã huỷ → KHÔNG hiện "Bạn đã trả thực"', () => huy.ok && !/trả thực/.test(huy.chu));
   k('E6 POS gửi giá ly gồm topping (thanh_tien_ca_ly) → nhãn ưu đãi của ly vẫn hiện', () => caLy.ok && caLy.nhan[0] === GV && /64\.000đ/.test(caLy.chu));
+  const vi = await mo('HOANVI'), kh0 = await mo('KHONGHOAN');
+  k('E7 hoàn vào tài khoản, đơn chưa huỷ (hoan_ngoai rỗng): vẫn hiện "Quán đã hoàn … Bạn đã trả thực 50.000đ"; đơn không hoàn → không hiện', () => vi.ok && /Quán đã hoàn Bạn đã trả thực 50\.000đ/.test(vi.chu) && kh0.ok && !/Quán đã hoàn|trả thực/.test(kh0.chu));
   await trinh.close();
 }
