@@ -170,12 +170,6 @@ export default function DangNhap({ vuaGoMk = () => {}, khiXong, dong, coMaHoaDon
       <form className="card pf-card" onSubmit={gui} noValidate>
         {buoc === 'mk' && (
           <>
-            {coFaceId && (
-              <>
-                <button type="button" className="checkout-btn giua fd-nut" disabled={dang} onClick={vaoBangFaceId}><IcoFaceId /><Chu k="fd.nut" /></button>
-                <Chu k="fd.hoac" as="div" className="fd-hoac" />
-              </>
-            )}
             {sdtNho ? (
               <div className="mk-so"><span {...ndDau('dn.mk.so')}>{cheSdt(sdtNho)}</span>{' · '}<b {...bam(khongPhai)} {...ndDau('dn.mk.khongPhai')}>{nd('dn.mk.khongPhai')}</b><OSdtAn sdt={sdtNho} /></div>
             ) : (
@@ -188,7 +182,10 @@ export default function DangNhap({ vuaGoMk = () => {}, khiXong, dong, coMaHoaDon
               <Chu k="dn.mk.nhan" as="label" htmlFor="mat-khau" />
               <OMatKhau id="mat-khau" ac="current-password" value={mk} doi={datMk} goiY={sdtNho && !coFaceId ? nd('dn.mk.goiY') : undefined} />
             </div>
-            <button type="submit" className={coFaceId ? 'ghost-btn giua fd-phu' : 'checkout-btn giua'} disabled={dang || !sdt.trim() || !mk} {...ndDau('dn.mk.nut')}>{nd('dn.mk.nut')}</button>
+            <div className={coFaceId ? 'fd-hang' : undefined}>
+              <button type="submit" className="checkout-btn giua" disabled={dang || !sdt.trim() || !mk} {...ndDau('dn.mk.nut')}>{nd('dn.mk.nut')}</button>
+              {coFaceId && <button type="button" className="fd-nut" aria-label={nd('fd.nut')} disabled={dang} onClick={vaoBangFaceId} {...ndDau('fd.nut')}><IcoFaceId /></button>}
+            </div>
             {sdtNho ? (
               <div className="otp-re"><span {...ndDau('dn.mk.quen')}>{nd('dn.mk.quen')}</span>{' '}<b {...bam(xinMaMoi)} {...ndDau('dn.mk.zalo')}>{nd('dn.mk.zalo')}</b></div>
             ) : (
