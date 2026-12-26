@@ -56,7 +56,7 @@ const KE = { v: 1, viec: [], leNhac: {}, nguoi: [], vk: {}, xe: [],
   k('B4 chữ của trang sửa được ở /admin và tới được từ màn này', ['xtc.tieuDe', 'xtc.mo', 'xtc.b1', 'xtc.b2', 'xtc.b3', 'xtc.b4', 'xtc.nut', 'xtc.khac.p', 'xtc.csrt', 'tieuDe.xoatkcong'].every((x) => DM[x]) && !!DM['xtc.mo'] && J(Object.values(MN).find((v) => v && v.xoatkcong) || {}).includes(DM['xtc.mo'].man), J(Object.keys(MN)));
   k('B5 thời hạn trên trang khớp Chính sách ("chậm nhất 30 ngày")', !!DM['xtc.khac.p'] && DM['xtc.khac.p'].macDinh.includes('chậm nhất 30 ngày') && td(md, 8).includes('chậm nhất 30 ngày'));
 
-  k('B6 màn che "Đồng ý chính sách" chừa trang này (khách cũ chưa đồng ý bản mới vẫn đọc được)', /trang !== 'xoatkcong'[^\n]*canHoiDongY\(khachToi\)[^\n]*<ManDongY/.test(docTho('src/App.jsx')));
+  k('B6 màn che "Đồng ý chính sách" chừa trang này (khách cũ chưa đồng ý bản mới vẫn đọc được)', /canHoiDongY\(khachToi\)[^\n]*trang !== 'xoatkcong'[^\n]*<ManDongY/.test(docTho('src/App.jsx')));
   k('B7 gợi ý tên tiếng nhắc không nhắc tới thuốc (hiện cả trong App Android)', !!DM['tieng.tenGoiY'] && !/thuốc/i.test(DM['tieng.tenGoiY'].macDinh));
 
   console.log('Phần 2 — App thật trong Chromium');
