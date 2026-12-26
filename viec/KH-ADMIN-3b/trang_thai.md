@@ -6,4 +6,6 @@
 1. Mở tuquyduong.com/admin, đăng nhập. 2. Gạt một công tắc → bấm "Đăng cho khách". 3. Gõ "face" vào ô Tìm.
 ## Soát độc lập — vòng 1
 KHÔNG ĐẠT, 8 lỗi; đã sửa 7, mỗi lỗi có ca: bảng sửa nằm ngoài màn (B7a) · đăng cả nháp người khác vừa lưu mà không thấy (C4) · kẹt "Đang tải…" (C5) · khối dưới ghi số bản cũ (B4) · vỡ trang khi vé hết hạn (C7) · nháp sai luật (C6) · thứ tự mục hai kiểu (B10a). Thêm: /admin tự hỏi thông tin quán của POS để khoá đúng mục liên hệ.
+Vòng 2: ĐẠT (b2c8d67f); góp ý nhỏ đã sửa: khối dưới đọc lại số mà không dựng lại (hết chớp).
 Để lại: chữ "App phía sau cũng đang mặc thử áo này" ở bảng Áo dịp lễ không đúng khi mở từ /admin — thuộc nhóm `dip.*` của chat Áo dịp lễ, đã báo.
+`--day-du` xanh, hai cổng đạt.
