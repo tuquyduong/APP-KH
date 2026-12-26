@@ -538,7 +538,7 @@ export default function App() {
       <ManDau />
       {/* Màn che đồng ý chừa các trang ai cũng phải đọc được: Chính sách, Điều kiện giao dịch chung (KH-DKGD, chat chính 11.12), hướng dẫn xoá tài khoản */}
       {dangNhap && hoiDY && <ManDongY key="dy-thao-tac" loiPos={hoiDY.loi} deSau={() => traLoiDongY(false)} khiDongY={() => traLoiDongY(true)} />}
-      {dangNhap && !hoiDY && canHoiDongY(khachToi) && trang !== 'chinhsach' && trang !== 'dieukien' && trang !== 'xoatkcong' /* KH-ANDROID-3 */ && !coVe() && <ManDongY deSau={deSauDongY} />}
+      {dangNhap && !hoiDY && trang !== 'xoatkcong' /* KH-ANDROID-3 */ && canHoiDongY(khachToi) && trang !== 'chinhsach' && trang !== 'dieukien' && !coVe() && <ManDongY deSau={deSauDongY} />}
       {daXoa && <DaXoaTaiKhoan ve={() => datDaXoa(false)} />}
       {coVe() && <CheDoSua di={di} ds={ds} />}
     </div>
