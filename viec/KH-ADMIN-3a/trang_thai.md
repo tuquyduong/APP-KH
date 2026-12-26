@@ -9,3 +9,5 @@
 KHÔNG ĐẠT vì một lỗi, đã sửa: bấm nút → vào sửa → Thoát → Back về trang "đông" thì lệnh ghi vẫn bị chặn mà không thấy thanh sửa → nay trang đó tự tải lại (ca A10). Sửa chú thích đầu QuanTri.jsx; ca D2 dùng ảnh nhiều chi tiết.
 Để lại: iPhone ghim web ra màn hình chính có kho riêng với Safari → phải đăng nhập /admin ngay trong bản đó mới có nút; App iPhone không có nút (không có /admin).
 `--day-du` xanh, hai cổng đạt.
+
+HEAD ĐÃ KIỂM: 73a6a29d1e1fe519ad030295c6c611ed6804eaa9
