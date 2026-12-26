@@ -48,16 +48,29 @@ const laNgay = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) && !!ngayCua(s
 const jd = (chuoi) => { const n = ngayCua(chuoi); return n ? LUNAR.jdFromDate(n.d, n.m, n.y) : NaN; };
 const trongVong = (x, a, b) => (a <= b ? x >= a && x <= b : x >= a || x <= b); // khoảng vắt qua cuối năm
 
+/** Lặp hằng năm theo âm: bắt đầu đúng ngày – tháng âm của `tu` (tháng thường, không phải tháng nhuận), dài đúng số ngày đã đặt. Ngày 30 mà tháng thiếu → ngày cuối tháng. */
+function trongAm(d, hom) {
+  if (hom >= d.tu && hom <= d.den) return true; // chính năm đã đặt (kể cả đặt trong tháng nhuận)
+  const goc = amLich(d.tu), j = jd(hom), dai = jd(d.den) - jd(d.tu);
+  const amJd = (x) => { const n = LUNAR.jdToDate(x); return LUNAR.solar2lunar(n.d, n.m, n.y); };
+  for (let x = j; x >= j - dai;) { // lùi từng tháng âm, tìm ngày bắt đầu gần nhất
+    const a = amJd(x), dau = x - a.d + 1;
+    if (!a.leap && a.m === goc.m) {
+      const bd = dau + goc.d - 1, that = goc.d === 30 && amJd(bd).d !== 30 ? bd - 1 : bd;
+      if (that <= j && j <= that + dai) return true;
+    }
+    x = dau - 1;
+  }
+  return false;
+}
+
 /** Ngày `chuoi` có nằm trong khoảng của dịp `d` không (chưa xét chế độ). Khoảng sai → false. */
 export function trongDip(d, chuoi) {
   if (d.ma === MA_TET) return trongTet(chuoi);
   const hom = String(chuoi || '').slice(0, 10);
   if (!laNgay(hom) || !laNgay(d.tu) || !laNgay(d.den) || d.den < d.tu) return false;
   if (d.lap === 'd') return trongVong(hom.slice(5), d.tu.slice(5), d.den.slice(5));
-  if (d.lap === 'a') {
-    const so = (x) => { const a = amLich(x); return a && a.m * 100 + a.d; };
-    return !amLich(hom).leap && trongVong(so(hom), so(d.tu), so(d.den));
-  }
+  if (d.lap === 'a') return trongAm(d, hom);
   return hom >= d.tu && hom <= d.den;
 }
 const soNgay = (d) => (d.ma === MA_TET ? 17 : jd(d.den) - jd(d.tu) + 1);

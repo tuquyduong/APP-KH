@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { nd, ndAnh, ndDau, ndHien } from '../noiDung/nd.js';
 import { NenManMo, dipHienTai, tetCo } from './DipLe.jsx';
-import { cachNgay, canHienManDau, docNgayDaXem, ghiNgayDaXem, homNayMay, moTuCua } from '../ngayManDau.js';
+import { cachNgay, canHienManDau, docNgayDaXem, ghiNgayDaXem, homNayMay, moTuCua, ngheTatManDau } from '../ngayManDau.js';
 import { baoManDau } from './VongCho.jsx';
 
 // Màn mở "Mái đình" (demo patch18–23): hiện lại sau `splash.soNgay` ngày (dịp lễ: `splash.soNgayDip`; ngayManDau.js; đã xem trong phiên này thì cũng thôi). Dịp lễ: lần đầu đủ dài, các ngày sau chạy nhanh gấp đôi. Vào app: nút "Bỏ qua" hoặc tự vào sau vài giây.
@@ -68,6 +68,8 @@ export default function ManDau() {
     if (!tat) phatAm();
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, [hien]);
+
+  useEffect(() => ngheTatManDau(() => { if (amThanh.current) amThanh.current.pause(); datHien(false); }), []);
 
   useEffect(() => { baoManDau(hien && !an); return () => baoManDau(false); }, [hien, an]);
 

@@ -51,6 +51,7 @@ import ThanhTrenRong from './components/ThanhTrenRong.jsx'; // màn rộng ≥ 1
 import { ChanTrang } from './components/PhapLy.jsx'; // chân trang web theo Luật TMĐT (KH-PHAP-LY-1): CHỈ Trang chủ (chủ quán 11.12, KH-CHAN-TRANG-2), trừ trong App iPhone; ≥ 1024 px kiểu B đầy đủ, < 1024 px một dòng gọn (KH-CHAN-TRANG-3)
 import VeTuQuyDuong from './pages/VeTuQuyDuong.jsx'; // KH-PHAP-LY-1: trang "Về Tứ Quý Đường & chính sách" (4 nhóm như chân trang)
 import ManDau from './components/ManDau.jsx';
+import { tatManDau } from './ngayManDau.js';
 import DipLe from './components/DipLe.jsx';
 import DangNhap from './pages/DangNhap.jsx';
 import TrangChu from './pages/TrangChu.jsx';
@@ -345,6 +346,7 @@ export default function App() {
   const moDuongKhung = (p) => {
     const u = new URL(p, window.location.href);
     if (u.host !== window.location.host || !duongNoiBo(u.pathname)) return; // chỉ đường dẫn nội bộ ("//…", "/.//…" bỏ)
+    tatManDau(); // vào thẳng chỗ khách muốn tới, không qua màn mở (KH-DIP-LE)
     const tinDay = docTinDay(u.search); // chạm tin APNs có `mo` (hàm 10 — iphone.duongTuTin) → mở theo `mo` + /cham "day"
     if (tinDay) { datTinCho({ ...tinDay, tu: 'day' }); return; }
     const ngay = u.searchParams.get('ngay'), ma = docMaTuDiaChi(u.search);

@@ -1,5 +1,5 @@
 // Bảng sửa "Áo dịp lễ" ở /admin (KH-DIP-LE, chủ quán duyệt bản dùng thử 25.12.2026): danh sách dịp → thêm / sửa / nhân bản / xoá. Mục `dip.ds`; nháp, cập nhật, lịch sử dùng khung CheDoSuaBang.
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ndAnh, nd, duongAnh } from '../noiDung/nd.js';
 import { CHE_DIP, LAP_DIP, MAU_DIP, dipTrung } from '../dipLe.js';
 import { dinhDangNgay } from '../dinhDang.js';
@@ -35,9 +35,11 @@ export default function DipSua({ v, doi, bao, ChonAnh }) {
   const [so, datSo] = useState(-1); // dịp đang mở; -1 = danh sách
   const [xoa, datXoa] = useState(-1);
   const [ghi, datGhi] = useState({}); // lời nhắc của từng ảnh vừa chọn
+  const moi = useRef(v), soMo = useRef(so); // ảnh tải xong SAU khi chủ quán đã gõ tiếp / chọn ảnh khác → ghép vào danh sách mới nhất, không đè bản cũ
+  moi.current = v; soMo.current = so;
   const homNay = String(bayGio()).slice(0, 10);
   // Đang sửa dịp nào thì App phía sau mặc thử dịp đó (chỉ bản xem trước)
-  const ra = (ds, i) => doi(ds, i >= 0 ? ds.map((x, j) => (j === i ? { ...x, che: 'bat' } : { ...x, che: x.che === 'bat' ? 'lich' : x.che })) : ds);
+  const ra = (ds, i) => { moi.current = ds; doi(ds, i >= 0 ? ds.map((x, j) => (j === i ? { ...x, che: 'bat' } : { ...x, che: x.che === 'bat' ? 'lich' : x.che })) : ds); };
   const mo = (ds, i) => { datSo(i); datXoa(-1); datGhi({}); ra(ds, i); };
   const them = (x) => mo([...v, x], v.length);
   const d = v[so];
@@ -64,7 +66,7 @@ export default function DipSua({ v, doi, bao, ChonAnh }) {
     );
   }
 
-  const dat = (x) => ra(v.map((y, j) => (j === so ? { ...y, ...x } : y)), so);
+  const dat = (x) => ra(moi.current.map((y, j) => (j === so ? { ...y, ...x } : y)), soMo.current);
   const o = (k, loai, them2 = {}) => <><div className="cs-l">{qt(`dip.f.${k}`)}</div><input className="cs-in" type={loai} value={d[k]} aria-label={qt(`dip.f.${k}`)} onChange={(e) => dat({ [k]: e.target.value })} {...them2} /></>;
   const chon = (k, ds) => <><div className="cs-l">{qt(`dip.f.${k}`)}</div><select value={d[k]} aria-label={qt(`dip.f.${k}`)} onChange={(e) => dat({ [k]: e.target.value })}>{ds.map((x) => <option key={x} value={x}>{qt(`dip.${k}.${x}`)}</option>)}</select></>;
   const trung = dipTrung(d, [...v, TET], homNay);

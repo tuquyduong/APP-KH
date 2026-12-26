@@ -24,3 +24,8 @@ export function docNgayDaXem(k = kho) {
 export function ghiNgayDaXem(ngay, k = kho) {
   try { lay(k).setItem(KHOA_NGAY_MAN_DAU, ngay); return true; } catch { return false; }
 }
+
+// App iPhone báo "mở từ thông báo / liên kết / nhắc việc" SAU lần vẽ đầu (cầu nối) → App.jsx gọi tatManDau() cho màn mở nhường chỗ ngay; không tính là đã xem.
+let khiTat = null;
+export const ngheTatManDau = (f) => { khiTat = f; return () => { if (khiTat === f) khiTat = null; }; };
+export const tatManDau = () => { if (khiTat) khiTat(); };

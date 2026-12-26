@@ -1,6 +1,6 @@
 // Bảng sửa TỰ SINH từ MỘT mục danh mục nội dung (KH-ADMIN-1 D3) — không làm tay từng màn. Kiểm bằng CHÍNH hopLe của nd.js (một luật với khách).
 // Không cắt khoảng trắng đầu / cuối (vài chữ cố ý có dấu cách). Ảnh: cắt đúng tiLe + nén WebP bằng canvas (như cmsPic của demo) → POST /anh → url.
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { hopLe, choDien, duongAnh, banDangDung, anhDung, dongTrung } from '../noiDung/nd.js';
 import { DICH } from '../noiDung/nd/index.js';
 import { luuNhap, boNhap, taiAnhLen, GIOI_HAN } from '../noiDung/khoNoiDung.js';
@@ -53,8 +53,9 @@ export async function nenAnh(tep, tiLe) {
     if (sr > ratio) { sw = im.height * ratio; sx = (im.width - sw) / 2; } else { sh = im.width / ratio; sy = (im.height - sh) / 2; }
     const cv = document.createElement('canvas');
     const ra = (loai, q) => new Promise((ok) => cv.toBlob(ok, loai, q));
+    const nhoNhat = Math.min(160, w); // hình nhỏ sẵn (vd hình rơi 40 × 40) vẫn nén được, không báo "quá lớn"
     let trong = null, coTrong = false; // KH-DON-4: dò điểm trong suốt (đọc cả ảnh) MỘT lần mỗi cỡ, không lặp lại theo từng mức nén
-    for (let q = 0.8; w >= 160;) {
+    for (let q = 0.8; w >= nhoNhat;) {
       cv.width = Math.round(w); cv.height = Math.round(w / ratio);
       cv.getContext('2d').drawImage(im, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
       let b = await ra('image/webp', q);
@@ -135,7 +136,9 @@ function lyDo(m, v) {
 export default function CheDoSuaBang({ m, nhap, soBan, coSua, canhBao, khiGo, khiDaLuu, bao, dong }) {
   const [v, datV] = useState(() => sao(nhap && hopLe(m, nhap.gia_tri) ? nhap.gia_tri : giaTriChay(m))); // nháp sai dạng (danh mục đổi loại…) → không vỡ bảng
   const [dang, datDang] = useState(false);
-  const doi = (x, xem) => { datV(x); khiGo(xem === undefined ? x : xem); }; // `xem`: bản chỉ để xem trước (dịp lễ đang sửa) — không phải giá trị lưu
+  const con = useRef(true); // bảng còn mở — ảnh tải xong sau khi đóng thì bỏ, không đặt lại bản xem trước
+  useEffect(() => { con.current = true; return () => { con.current = false; }; }, []);
+  const doi = (x, xem) => { if (!con.current) return; datV(x); khiGo(xem === undefined ? x : xem); }; // `xem`: bản chỉ để xem trước (dịp lễ đang sửa) — không phải giá trị lưu
   const thieu = m.bang === 'dip' ? v.map(thieuDip).find(Boolean) : '';
   const ly = lyDo(m, v) || (thieu ? qt(`dip.thieu.${thieu}`) : '');
   const lam = async (f, chu) => {
@@ -209,7 +212,7 @@ export default function CheDoSuaBang({ m, nhap, soBan, coSua, canhBao, khiGo, kh
       {ly && <div className="cs-hint loi">{ly}</div>}
       <button type="button" className="cs-next" disabled={!!ly || dang || !coSua} onClick={() => luu(v)}>{dang ? qt('dangLuu') : qt('luu')}</button>
       <button type="button" className="cs-undo" disabled={dang || !coSua || !nhap} onClick={boThayDoi}>{qt('boThayDoi')}</button>
-      <button type="button" className="cs-undo" disabled={dang || !coSua} onClick={veMacDinh}>{qt('veMacDinh')}</button>
+      {m.bang !== 'dip' && <button type="button" className="cs-undo" disabled={dang || !coSua} onClick={veMacDinh}>{qt('veMacDinh')}</button>}
     </div>
   );
 }
