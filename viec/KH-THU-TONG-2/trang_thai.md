@@ -6,3 +6,5 @@
 - Chưa kiểm: ngân hàng thật, Ahamove thật, Zalo, App iPhone, máy in.
 
 - Soát độc lập: ĐẠT, 4 ghi chú không chặn (nhãn "Đã thanh toán" khi chỉ hoàn vào tài khoản: chờ POS KH-THEM-TT-2).
+
+HEAD ĐÃ KIỂM: b71e7a8ccc1002900639211071bcfc2e6c572d06
