@@ -12,8 +12,9 @@
 ## Soát độc lập lượt 2 — ĐẠT
 - Sửa nốt: thư HENGIO thêm ý tiền đền; ca E6 (thanh_tien_ca_ly); hai dòng còn thiếu ở bảng đối chiếu.
 
-HEAD ĐÃ KIỂM: 274a0f6c1331d3b9acf7e31390b450d6a14e565d
 
 ## 26.12 — ghép main 4d621851 (Face ID, áo dịp lễ)
 - Vướng hai tệp giấy tờ: hợp đồng lấy bản v71 của POS (gồm đủ v70); sổ quyết định giữ cả hai đoạn. Không vướng tệp code.
 - Chủ quán 09:18 đồng ý đẩy lên main.
+
+HEAD ĐÃ KIỂM: 570385cd210ab1ed5cf78175b36877f0dea4add2
