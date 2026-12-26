@@ -1,4 +1,4 @@
-// Khu quản trị /admin (KH-ADMIN-1 C, E) — main.jsx dựng RIÊNG (không vỏ App khách, không thanh tab, không link nào từ App khách tới).
+// Khu quản trị /admin (KH-ADMIN-1 C, E) — main.jsx dựng RIÊNG (không vỏ App khách, không thanh tab; lối vào duy nhất từ App là nút "Chỉnh sửa App" trên máy từng đăng nhập ở đây — NutSuaApp.jsx).
 //   /admin          đăng nhập tài khoản POS → bảng quản trị (bật Chế độ sửa, lịch sử, xuất / nhập, Kiểm khớp POS, thoát)
 //   /admin/lichsu   phiên bản (xem, so với bản đang chạy, quay lại, tải về) + Xuất / Nhập toàn bộ
 //   /admin/kiemkhop trang Kiểm khớp POS (KH-KHOP-1, chỉ đọc, dùng token KHÁCH trên máy như trước — vé /api/nd không dùng ở /api/kh)
