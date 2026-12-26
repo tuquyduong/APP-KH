@@ -2,11 +2,24 @@
 // Không cắt khoảng trắng đầu / cuối (vài chữ cố ý có dấu cách). Ảnh: cắt đúng tiLe + nén WebP bằng canvas (như cmsPic của demo) → POST /anh → url.
 import { useEffect, useRef, useState } from 'react';
 import { hopLe, choDien, duongAnh, banDangDung, anhDung, dongTrung } from '../noiDung/nd.js';
-import { DICH } from '../noiDung/nd/index.js';
+import { DANH_MUC, DICH } from '../noiDung/nd/index.js';
 import { luuNhap, boNhap, taiAnhLen, GIOI_HAN } from '../noiDung/khoNoiDung.js';
 import { qt } from '../noiDung/quanTri.js';
+import { posThayMuc } from '../noiDung/lienHe.js';
 import { thieuDip } from '../dipLe.js';
 import DipSua from './DipSua.jsx';
+
+// Mục liên hệ Hỗ trợ mà POS đã có giá trị → khoá như ht.pos (KH-DON-3): sửa ở /admin không có tác dụng vì POS thắng.
+export const mucHien = (m) => (posThayMuc(m.khoa) ? { ...m, khoaBoi: 'pos', chiDuong: (DANH_MUC.find((x) => x.khoa === 'ht.pos') || {}).chiDuong } : m);
+export const loiKhoa = (m) => (!m ? '' : m.khoaBoi === 'pos' ? qt('khoaPos', { chiDuong: m.chiDuong }) : m.khoaBoi === 'tutinh' ? qt('khoaTuTinh') : qt('khoaKhach'));
+export const giaTriNhap = (bang) => Object.fromEntries(Object.values(bang).map((x) => [x.khoa, x.gia_tri]));
+
+/** Khung bảng nổi (demo #sheetCms) — role="dialog" để dangKySW không tự tải lại khi đang gõ. */
+export const Tam = ({ dong, children, lop = '' }) => (
+  <div className="sheet show" id="sheetCms" onClick={(e) => { if (e.target === e.currentTarget) dong(); }}>
+    <div className={`panel ${lop}`} role="dialog" aria-modal="true">{children}</div>
+  </div>
+);
 
 const sao = (v) => (v === undefined ? v : JSON.parse(JSON.stringify(v)));
 /** Giá trị của mục `m` trong một bộ giá trị (bản đang chạy / một phiên bản) — sai luật hoặc thiếu → macDinh. */

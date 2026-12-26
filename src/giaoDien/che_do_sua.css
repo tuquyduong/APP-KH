@@ -81,3 +81,17 @@
 /* KH-ADMIN-3a: nút "✎ Chỉnh sửa App" đầu màn Tài khoản — chỉ máy từng vào /admin mới có phần tử này */
 .nut-sua-app{ display:flex; align-items:center; justify-content:center; width:100%; min-height:44px; margin:0 0 12px; border:1.5px dashed #C38C40; border-radius:14px; background:var(--white);
   color:#9E281B; font:inherit; font-weight:700; font-size:14px; cursor:pointer; }
+/* KH-ADMIN-3b: phần làm nhanh ở /admin (việc chờ đăng · tìm · bật / tắt) — màu dùng lại của khu quản trị */
+.qn{ padding:18px 16px 0; display:grid; gap:10px; align-content:start; }
+.qn-cho{ padding:12px 14px; border-radius:14px; background:#fff; box-shadow:0 0 0 1.5px #C38C40; display:grid; gap:4px; }
+.qn-cho.trong{ box-shadow:0 0 0 1px rgba(215,185,129,.6); }
+.qn-cho > b{ font-size:15px; color:var(--ink); } .qn-cho > small{ font-size:12px; color:var(--muted); }
+.qn-hang{ display:flex; align-items:center; gap:10px; padding:8px 8px 8px 12px; border-radius:14px; background:#fff; box-shadow:0 0 0 1px rgba(215,185,129,.6); margin-bottom:8px; }
+.qn-ten{ flex:1; min-width:0; font-size:13.5px; font-weight:600; line-height:1.4; color:var(--ink); overflow-wrap:anywhere; } .qn-ten em{ font-style:normal; font-size:11.5px; font-weight:700; color:#B42A60; margin-left:6px; white-space:nowrap; }
+.qn-hai{ flex:none; display:grid; grid-template-columns:minmax(52px,auto) minmax(52px,auto); gap:3px; padding:3px; border-radius:12px; background:#F4EFE9; }
+.qn-hai button, .cs-next, .cs-pub{ display:flex; align-items:center; justify-content:center; text-align:center; }
+.qn-hai button{ min-height:44px; padding:0 10px; border:none; border-radius:10px; background:none; font:inherit; font-size:13px; font-weight:700; color:var(--muted); cursor:pointer; }
+.qn-hai button.on{ background:var(--pink-dark); color:#fff; } .qn-hai button:disabled{ opacity:.6; cursor:default; }
+.qn-dong{ display:grid; gap:2px; width:100%; min-height:44px; padding:10px 12px; border:none; border-radius:14px; background:#fff; box-shadow:0 0 0 1px rgba(215,185,129,.6); margin-bottom:8px; text-align:left; font:inherit; color:var(--ink); cursor:pointer; }
+.qn-dong b{ font-size:13.5px; } .qn-dong small{ font-size:11.5px; color:var(--muted); overflow-wrap:anywhere; }
+.qn-het summary{ min-height:44px; display:flex; align-items:center; font-size:13.5px; font-weight:700; color:var(--pink-deep); cursor:pointer; }

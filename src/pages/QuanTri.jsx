@@ -13,6 +13,7 @@ import { trongAppIphone } from '../iphone.js';
 import Man from '../components/Man.jsx';
 import Thongbao from '../components/Thongbao.jsx';
 import KiemKhop from './KiemKhop.jsx';
+import QuanTriNhanh from '../components/QuanTriNhanh.jsx';
 import { hienGiaTri, giaTriTrong, tenNguoi } from '../components/CheDoSuaBang.jsx';
 
 const MUC = new Map(DANH_MUC.map((m) => [m.khoa, m]));
@@ -57,15 +58,15 @@ function DangNhapQT({ xong }) {
   );
 }
 
-function BangQuanTri({ thoat }) {
-  const v = docVe();
+function BangQuanTri({ thoat, lan }) {
+  const v = docVe() || {}; // vé vừa hết hạn, đang chuyển sang đăng nhập → không vỡ trang
   const [so, datSo] = useState(null);
   const [soNhap, datSoNhap] = useState(null);
   const [loi, datLoi] = useState('');
   useEffect(() => {
     layBanDangChay().then((d) => datSo(d.so_ban), (e) => datLoi(e.message));
     layNhap().then((d) => datSoNhap((d.nhap || []).length), (e) => datLoi(e.message));
-  }, []);
+  }, [lan]);
   const ten = tenNguoi(v.nguoi);
   return (
     <div className="qt-khung" id="qt-bang">
@@ -198,6 +199,7 @@ export default function QuanTri(p) {
 function QuanTriThat({ duong }) {
   const [co, datCo] = useState(coVe);
   const [tb, datTb] = useState('');
+  const [lan, datLan] = useState(0); // tăng sau mỗi lần ghi ở phần làm nhanh → khối dưới đọc lại số bản, số nháp
   const trang = duong.trang;
   useEffect(() => {
     if (location.pathname !== duong.chuan) history.replaceState(null, '', duong.chuan + location.search + location.hash);
@@ -218,7 +220,7 @@ function QuanTriThat({ duong }) {
         <Man id="quantri">
           {!co ? <DangNhapQT xong={daDangNhap} />
             : trang === 'quantrilichsu' ? <><button type="button" className="cs-undo" style={{ margin: '12px 16px 0' }} onClick={() => location.assign('/admin')}>{qt('veBang')}</button><LichSu bao={datTb} /></>
-              : <BangQuanTri thoat={() => { thoatQuanTri(); quenMayQuanTri(); datCo(false); }} />}
+              : <><QuanTriNhanh bao={datTb} khiDoi={() => datLan((n) => n + 1)} /><BangQuanTri lan={lan} thoat={() => { thoatQuanTri(); quenMayQuanTri(); datCo(false); }} /></>}
         </Man>
       </div>
       <Thongbao chu={tb} het={() => datTb('')} />

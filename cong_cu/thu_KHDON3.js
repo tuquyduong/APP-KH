@@ -49,8 +49,9 @@ try { PG = require(path.join(GOC, 'viec/KH-THU-TONG-1/pos_gia.js')); } catch { /
   k('B1 posThayMuc: POS chưa có gì → không mục nào bị khoá', J(truoc) === J([false, false, false, false]), LH.loiNap || J(truoc));
   k('B1 posThayMuc (v45 KH-HD-45): POS đã trả /quan → khoá cả 4 mục liên hệ /admin (POS là nguồn duy nhất, kể cả trường trống); mục khác không đụng', J(sau) === J([true, true, true, true, false, false]), J(sau));
   const cds = boCT(docTho('src/components/CheDoSua.jsx'));
-  k('B2 CheDoSua: danh sách "Chữ của màn này" + "Tìm chữ" đi qua mucHien (posThayMuc → khoaBoi pos, chỉ đường của ht.pos)',
-    /const mucHien = \(m\) => \(posThayMuc\(m\.khoa\) \? \{ \.\.\.m, khoaBoi: 'pos', chiDuong: \(MUC\.get\('ht\.pos'\) \|\| \{\}\)\.chiDuong \} : m\)/.test(cds) && /\.slice\(0, TIM_TOI_DA\) : ds2\)\.map\(mucHien\)/.test(cds));
+  k('B2 CheDoSua + trang /admin: danh sách "Chữ của màn này" + "Tìm chữ" đi qua mucHien (posThayMuc → khoaBoi pos, chỉ đường của ht.pos)',
+    /export const mucHien = \(m\) => \(posThayMuc\(m\.khoa\) \? \{ \.\.\.m, khoaBoi: 'pos', chiDuong: \(DANH_MUC\.find\(\(x\) => x\.khoa === 'ht\.pos'\) \|\| \{\}\)\.chiDuong \} : m\)/.test(boCT(docTho('src/components/CheDoSuaBang.jsx'))) && /\.slice\(0, TIM_TOI_DA\) : ds2\)\.map\(mucHien\)/.test(cds)
+    && /\.slice\(0, TIM_TOI_DA\)\.map\(mucHien\)/.test(boCT(docTho('src/components/QuanTriNhanh.jsx')))); // KH-ADMIN-3b: mucHien dùng chung cho Chế độ sửa và trang /admin
 
   console.log('Phần 2 — App thật trong Chromium');
   if (process.env.KHONG_TRINH_DUYET === '1') console.log('  BỎ QUA: KHONG_TRINH_DUYET=1 — các ca trong trình duyệt không chạy ở đây');

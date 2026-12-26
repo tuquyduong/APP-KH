@@ -10,17 +10,12 @@ import { docDuongDan } from '../duongDan.js';
 import { nhomCuaTrang, timChu, hoiHopLe, TIM_TOI_DA } from '../noiDung/manNhom.js';
 import { cuaDon } from '../duLieuKhach.js';
 import { dungKho } from '../kho.js';
-import { posThayMuc } from '../noiDung/lienHe.js';
 import { qt, gioDeDoc, dsManDi, NUT_KHOA_KHI_SUA, NUT_CHI_TRONG_HOI_LAI, CHAN_KHI_SUA } from '../noiDung/quanTri.js';
 import Thongbao from './Thongbao.jsx';
-import CheDoSuaBang, { hienGiaTri, giaTriChay, tenNguoi, laToi } from './CheDoSuaBang.jsx';
+import CheDoSuaBang, { Tam, mucHien, loiKhoa, giaTriNhap, hienGiaTri, giaTriChay, tenNguoi, laToi } from './CheDoSuaBang.jsx';
 
 const MUC = new Map(DANH_MUC.map((m) => [m.khoa, m]));
 const NGOAI = '.cms-lop, .cms-bar, #sheetCms, .toast';
-// Mục liên hệ Hỗ trợ mà POS đã có giá trị → khoá như ht.pos (KH-DON-3): sửa ở /admin không có tác dụng vì POS thắng.
-const mucHien = (m) => (posThayMuc(m.khoa) ? { ...m, khoaBoi: 'pos', chiDuong: (MUC.get('ht.pos') || {}).chiDuong } : m);
-const loiKhoa = (m) => (!m ? '' : m.khoaBoi === 'pos' ? qt('khoaPos', { chiDuong: m.chiDuong }) : m.khoaBoi === 'tutinh' ? qt('khoaTuTinh') : qt('khoaKhach'));
-const giaTriNhap = (bang) => Object.fromEntries(Object.values(bang).map((x) => [x.khoa, x.gia_tri]));
 
 const BUT_CACH = 26; // khoảng cách tối thiểu giữa hai bút ✎ của lớp nền (bút ~24 px)
 /** Vị trí mọi phần tử [data-nd] đang THẤY trong khung .phone (bị che / ẩn / ngoài màn → bỏ; lớp nền `data-nd-nen` xét theo khối chứa). */
@@ -44,13 +39,6 @@ function quetBut(phone) {
   });
   return ra;
 }
-
-/** Khung bảng nổi (demo #sheetCms) — role="dialog" để dangKySW không tự tải lại khi đang gõ. */
-const Tam = ({ dong, children, lop = '' }) => (
-  <div className="sheet show" id="sheetCms" onClick={(e) => { if (e.target === e.currentTarget) dong(); }}>
-    <div className={`panel ${lop}`} role="dialog" aria-modal="true">{children}</div>
-  </div>
-);
 
 export default function CheDoSua({ di, ds }) {
   const [bat, datBat] = useState(dangSua);
