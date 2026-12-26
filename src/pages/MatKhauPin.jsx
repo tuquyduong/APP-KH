@@ -11,6 +11,7 @@ import TrangTai from '../components/TrangTai.jsx';
 import PinSheet from '../components/PinSheet.jsx';
 import { Ico } from '../components/BieuTuong.jsx';
 import { bam } from '../components/bam.js';
+import { KhoiFaceId } from '../components/FaceId.jsx';
 import { OMatKhau, OSdtAn, NhapLaiMatKhau } from './DangNhap.jsx';
 
 // Tài khoản › "Mật khẩu & mã PIN" (KH-MK-1 B, thiết kế chủ quán 30.11 bản 2 — ảnh d_bm). Hợp đồng v22:
@@ -135,6 +136,7 @@ export default function MatKhauPin({ lui }) {
       <TrangTai tai={tai}>
         {({ khach }) => (
           <>
+            <KhoiFaceId sdt={khach.sdt} />
             <div className="sec-head"><Chu k="mk.nhom" as="h2" /></div>
             <KhoiMatKhau khach={khach} />
             <KhoiPin khach={khach} />
