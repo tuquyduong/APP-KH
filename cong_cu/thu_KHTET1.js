@@ -33,6 +33,7 @@ const nap = (f) => import(pathToFileURL(path.join(GOC, f)).href);
   k('A3 mỗi chỗ một công tắc hien.dip.tet.<chỗ>, bật sẵn; "tự theo lịch" bật sẵn, "bật ngay" + "mẫu A" tắt sẵn', D && D.CHO_TET.every((c) => muc(`hien.dip.tet.${c}`) && muc(`hien.dip.tet.${c}`).macDinh === true)
     && muc('hien.dip.tet') && muc('hien.dip.tet').macDinh === true && muc('dip.tet.batNgay') && muc('dip.tet.batNgay').macDinh === false && muc('dip.tet.mauA') && muc('dip.tet.mauA').macDinh === false);
   k('A4 ảnh đổi được ở /admin (màn mở B / A, cành góc, bông thẻ, cánh rơi) — tệp có thật trong public/', ['dip.tet.anhManMo', 'dip.tet.anhManMoA', 'dip.tet.anhGoc', 'dip.tet.anhThe', 'dip.tet.anhCanh'].every((x) => muc(x) && muc(x).loai === 'anh' && fs.existsSync(path.join(GOC, 'public', muc(x).macDinh))));
+  k('A4 mẫu B có nền NGANG riêng cho màn rộng (KH-DIP-2), đổi được ở /admin, tệp có thật', !!muc('dip.tet.anhNgang') && muc('dip.tet.anhNgang').loai === 'anh' && fs.existsSync(path.join(GOC, 'public', muc('dip.tet.anhNgang').macDinh)));
   k('A4 chữ sửa được: lời chúc, lời chúc Trang chủ, nhãn banner ({nam} App tự tính)', ['dip.tet.chuc', 'dip.tet.chao', 'dip.tet.nhan'].every((x) => muc(x) && muc(x).loai === 'chu') && ['dip.tet.chao', 'dip.tet.nhan'].every((x) => /\{nam\}/.test(muc(x).macDinh)));
   k('A4 màn mở áo Tết chỉ MỘT lời chúc: bỏ khoá dòng năm dip.tet.xuan (chủ quán 25.12, KH-DIP-LE)', !muc('dip.tet.xuan') && !!muc('dip.tet.chuc'));
   const dl = docTho('src/components/DipLe.jsx'), css = docTho('src/giaoDien/dip_tet.css');
