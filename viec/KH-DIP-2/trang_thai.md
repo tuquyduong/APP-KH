@@ -10,3 +10,7 @@
 - Để lại, có chủ ý: dịp chủ quán tự thêm DÀI hơn 4 ngày trùm 30/12–02/01 thì Tết Dương lịch hiện trong 4 ngày đó (luật "ngắn ngày hơn hiện").
 - Có sẵn từ trước, ngoài phiếu: điện thoại nhỏ xoay ngang dưới 600 px cắt logo; ảnh chủ quán tải lên bị giới hạn 1080 px ngang (`nenAnh`, tệp của chat App KH).
 - Chưa kiểm được: Safari / iPhone / Zalo thật.
+
+## Soát độc lập lượt 2 — ĐẠT
+- Nhẹ, để lại: điện thoại xoay ngang, dịp chưa có nền ngang: chữ cuối lời chúc chạm hoa, vẫn đọc được (sẽ hết khi dịp có nền ngang).
+- `--day-du` 193 đạt · 0 hỏng.
