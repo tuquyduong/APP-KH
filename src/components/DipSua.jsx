@@ -1,6 +1,6 @@
 // Bảng sửa "Áo dịp lễ" ở /admin (KH-DIP-LE, chủ quán duyệt bản dùng thử 25.12.2026): danh sách dịp → thêm / sửa / nhân bản / xoá. Mục `dip.ds`; nháp, cập nhật, lịch sử dùng khung CheDoSuaBang.
 import { useRef, useState } from 'react';
-import { ndAnh, nd, duongAnh } from '../noiDung/nd.js';
+import { ndAnh, nd, ndHien, duongAnh } from '../noiDung/nd.js';
 import { CHE_DIP, DUONG_LICH, LAP_DIP, MAU_DIP, dipTrung } from '../dipLe.js';
 import { dinhDangNgay } from '../dinhDang.js';
 import { bayGio } from '../bayGio.js';
@@ -70,7 +70,7 @@ export default function DipSua({ v, doi, bao, ChonAnh, dangTai = false, khiTai }
   const dat = (x) => ra(moi.current.map((y, j) => (j === so ? { ...y, ...x } : y)), soMo.current);
   const o = (k, loai, them2 = {}) => <><div className="cs-l">{qt(`dip.f.${k}`)}</div><input className="cs-in" type={loai} value={d[k]} aria-label={qt(`dip.f.${k}`)} onChange={(e) => dat({ [k]: e.target.value })} {...them2} /></>;
   const chon = (k, ds) => <><div className="cs-l">{qt(`dip.f.${k}`)}</div><select value={d[k]} aria-label={qt(`dip.f.${k}`)} onChange={(e) => dat({ [k]: e.target.value })}>{ds.map((x) => <option key={x} value={x}>{qt(`dip.${k}.${x}`)}</option>)}</select></>;
-  const trung = dipTrung(d, [...v, { ...DUONG_LICH, ten: qt('dip.duongLich') }, TET], homNay);
+  const trung = dipTrung(d, [...v, { ...DUONG_LICH, ten: qt('dip.duongLich'), che: ndHien('hien.dip.duongLich') ? 'lich' : 'tat' }, TET], homNay);
   return (
     <div className="dip-form">
       <button type="button" className="cs-undo" disabled={dangTai} onClick={() => mo(v, -1)}>{qt('dip.veDs')}</button>

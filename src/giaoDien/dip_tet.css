@@ -61,9 +61,10 @@ html.dip-tet.tetco-manMo .e3s .e3-roof, html.dip-tet.tetco-manMo .e3s .e3-col{ v
 @media (min-width:600px) and (min-aspect-ratio:1/1){
   .tet-mo.co-ngang{ background-image:var(--tet-ngang) !important; } /* đè ảnh dọc đặt ở style — máy chỉ tải một trong hai */
   /* chưa có nền ngang: ảnh dọc nguyên vẹn ở giữa (mép tan dần), hai bên là chính nó làm mờ */
-  .tet-mo:not(.co-ngang)::before{ background-size:auto 100%; animation:none; -webkit-mask-image:var(--tet-tan); mask-image:var(--tet-tan); --tet-tan:linear-gradient(90deg, transparent calc(50% - 27vh), #000 calc(50% - 20vh), #000 calc(50% + 20vh), transparent calc(50% + 27vh)); }
+  .tet-mo:not(.co-ngang)::before{ background-size:auto 100%; animation:none; -webkit-mask-image:var(--tet-tan); mask-image:var(--tet-tan); --tet-tan:linear-gradient(90deg, transparent calc(50% - 28vh), #000 calc(50% - 25vh), #000 calc(50% + 25vh), transparent calc(50% + 28vh)); }
   .tet-mo b{ display:block; }
   .tet-mo::after{ background:radial-gradient(ellipse 34% 62% at 50% 47%, var(--dip-lot) 40%, transparent 100%); }
+  .tet-mo:not(.co-ngang)::after{ background:radial-gradient(ellipse 21vh 24vh at 50% 47%, var(--dip-lot) 45%, transparent 100%); } /* lớp lót theo bề rộng ẢNH (56vh), không theo màn — khỏi phủ nhạt cả ảnh */
 }
 html.dip-tet.tetco-manMo .e3s .e3-brand{ top:46cqh; }
 html.dip-tet.tetco-manMo .e3s .e3-em{ width:36cqw; height:36cqw; }

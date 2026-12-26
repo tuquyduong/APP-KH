@@ -105,7 +105,7 @@ export const KHUNG_CHUNG = [
   { khoa: 'dip.tet.anhHoa', man: M, ten: 'Áo Tết: hoa nhỏ ở góc nút đang chọn, thanh dưới', loai: 'anh', macDinh: '/anh/tet/hoa_mai.svg', tiLe: '1:1' },
   { khoa: 'dip.tet.anhHoaNha', man: M, ten: 'Áo Tết: hoa nhỏ ở nút Trang chủ (khác màu cho nổi trên nền vàng)', loai: 'anh', macDinh: '/anh/tet/hoa_dao.svg', tiLe: '1:1' },
   chu('dip.tet.chao', 'Áo Tết: lời chúc dưới lời chào Trang chủ', 'Chúc Mừng Năm Mới — Xuân {nam}', { bien: ['nam'], toiDa: 48 }),
-  { khoa: 'dip.tet.anhNgang', man: M, ten: 'Áo Tết: nền NGANG của màn mở mẫu B (máy tính bảng, máy tính)', loai: 'anh', macDinh: '/anh/tet/man_mo_b_ngang.webp', tiLe: '16:9' },
+  { khoa: 'dip.tet.anhNgang', man: M, ten: 'Áo Tết: nền NGANG của màn mở mẫu B (máy tính bảng, máy tính) — đổi ảnh dọc mẫu B thì đổi cả ảnh này', loai: 'anh', macDinh: '/anh/tet/man_mo_b_ngang.webp', tiLe: '3:2' },
   // Tết Dương lịch (KH-DIP-2, chủ quán 26.12.2026): 30/12 → 02/01, dùng ảnh + 9 công tắc của áo Tết, chữ riêng
   { khoa: 'hien.dip.duongLich', man: M, ten: 'Tết Dương lịch: tự mặc áo Tết từ 30/12 đến hết 02/01', loai: 'battat', macDinh: true },
   chu('dip.duongLich.chuc', 'Tết Dương lịch: lời chúc trên màn mở', 'Chúc Mừng Năm Mới', { toiDa: 32 }),

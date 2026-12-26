@@ -159,6 +159,15 @@ async function trinhDuyet(pw) {
     k(`J6 [${ten3}] "Bỏ qua" vẫn bấm được`, await t.evaluate(() => { const b = document.querySelector('#skipBtn'), r = b.getBoundingClientRect(); return b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }));
     if (process.env.LUU_ANH_DIR) { await t.waitForTimeout(3600); await anh(t, `phukin_${ten3}`); }
   });
+  // Bổ sung theo soát độc lập KH-DIP-2: ngày thường không bị đổi; ảnh dọc của dịp tự thêm không bị phủ nhạt; nút nằm trong cột giữa
+  await mo('ngay-thuong-820', { manDau: true, rong: 820, cao: 1180, cho: '#splashOverlay' }, async (t) => { k('J7 ngày thường ở 820 px: màn mở giữ y như trước (không cố định theo màn, không lớp áo)', await t.evaluate(() => { const e = document.querySelector('#splashOverlay'); return getComputedStyle(e).position === 'absolute' && !e.querySelector('.tet-mo'); })); });
+  await mo('tu-them-ro-anh', { nd: TU_THEM, manDau: true, rong: 1440, cao: 900 }, async (t) => {
+    const l = await t.evaluate(() => { const m = document.querySelector('.tet-mo'), a = getComputedStyle(m, '::after').backgroundImage, b = getComputedStyle(m, '::before'), n = document.querySelector('#skipBtn').getBoundingClientRect(), c = innerWidth / 2, nua = innerHeight * 0.28; return { a, tan: b.maskImage || b.webkitMaskImage, mo: getComputedStyle(m.querySelector('b')).display, nut: n.left > c && n.right < c + nua }; });
+    const rongLot = Number((/radial-gradient\(([\d.]+)vh/.exec(l.a) || [])[1]);
+    k('J8 dịp tự thêm trên màn ngang: lớp lót hẹp hơn ảnh dọc (ảnh hai bên logo còn rõ), có lớp mờ hai bên, mép ảnh tan dần', rongLot > 0 && rongLot < 25 && l.mo === 'block' && /gradient/.test(l.tan), JSON.stringify(l));
+    k('J8 nút "Bỏ qua" nằm trong cột giữa', l.nut);
+    await anh(t, 'tuthem_1440');
+  });
   const truoc = (n) => new Date(Date.now() + 7 * 3600e3 - n * 86400e3).toISOString().slice(0, 10);
   const coMan = (t) => t.locator('#splashOverlay').count();
   const DIP_NAY = { ...DIP, tu: truoc(3), den: truoc(-3) };
