@@ -43,6 +43,7 @@ export const NHOM_THEO_TRANG = {
   chinhsach: ['Chính sách riêng tư'], // KH-IOS-WEB-2
   dieukien: ['Điều kiện giao dịch chung'], // KH-DKGD
   xoatk: ['Xoá tài khoản'],
+  xoatkcong: ['Xoá tài khoản'], // KH-ANDROID-3
   qr: ['Mã thành viên', 'App iPhone'], // KH-TB-IOS: nút Thêm vào Ví Apple
   dangnhap: ['Đăng nhập', 'Face ID / vân tay', 'Mật khẩu & mã PIN', 'Đồng ý chính sách'], // 'Đồng ý chính sách': ô ở bước đăng ký + màn hỏi khách cũ (KH-IOS-WEB-2)
   tracnghiem: ['Trắc nghiệm'],

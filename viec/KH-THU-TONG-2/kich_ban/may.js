@@ -1,0 +1,24 @@
+// Máy thử: POS THẬT (server/index.js của POS main) trên kho trống + payOS giả + Ahamove giả; cổng 8900 = App (dist) + /api chuyển sang POS.
+process.env.TZ='UTC';
+const fs=require('fs'),path=require('path'),crypto=require('crypto'),http=require('http');
+const G='/home/claude/pos-thu',KHO='/home/claude/thu/kho.db';
+const kn=require.resolve(G+'/server/ketNoiKho.js');
+require.cache[kn]={id:kn,filename:kn,loaded:true,exports:{laMayThu:()=>true,cauHinhTurso:()=>({laMayThu:true,cauHinh:{url:'file:'+KHO}}),diaChiSX:()=>'',FILE_THU:KHO}};
+const E=process.env,CK='ck_thu';Object.assign(E,{PORT:'8899',JWT_SECRET:'nv_thu_1234567890',KH_JWT_SECRET:'kh_thu_1234567890',PAYOS_CLIENT_ID:'a',PAYOS_API_KEY:'b',PAYOS_CHECKSUM_KEY:CK,PAYOS_RETURN_URL:'http://x/',PAYOS_BASE_URL:'http://127.0.0.1:8901',AHAMOVE_API_KEY:'ahk_thu',AHAMOVE_SDT:'0900000001',AHAMOVE_BASE_URL:'http://127.0.0.1:8902'});
+const express=require(G+'/node_modules/express');
+const ky=d=>crypto.createHmac('sha256',CK).update(Object.keys(d).sort().map(x=>`${x}=${d[x]==null?'':d[x]}`).join('&')).digest('hex');
+const pg=express();pg.use(express.json());pg.post('/v2/payment-requests',(q,r)=>{const b=q.body,data={orderCode:b.orderCode,amount:b.amount,description:b.description,status:'PENDING',paymentLinkId:'pl_'+b.orderCode,qrCode:'00020101021238QR'+b.orderCode,checkoutUrl:'http://x/'+b.orderCode};r.json({code:'00',desc:'success',data,signature:ky(data)});});pg.listen(8901);
+let src=fs.readFileSync(G+'/cong_cu/thu_KHMUA2.js','utf8');src=src.slice(src.indexOf('const A = { phi: PHI'),src.indexOf('async function main()'));
+src=src.replace('total_price: A.phi } }]','total_price: A.phi, path: [{}, { address: diem.address, lat: 21.01, lng: 105.81 }] } }]');
+const dung=new Function('PHI','BI_MAT',src+';return dungAhamoveGia;')(25000,{api:'ahk_thu',diaChi:'ahd_thu',token:'aht_thu'});dung(express).listen(8902);
+const db=require(G+'/server/database.js');require(G+'/server/index.js');
+const c=express();
+c.use('/__',express.json({limit:'5mb'}));
+c.post('/__/sql',async(q,r)=>{try{r.json(/^\s*select/i.test(q.body.sql)?await db.query(q.body.sql,q.body.p||[]):{ok:String((await db.run(q.body.sql,q.body.p||[])).lastInsertRowid)});}catch(e){r.status(500).json({loi:e.message});}});
+c.post('/__/mon',async(q,r)=>{try{r.json({n:await require(G+'/cong_cu/gia_lap/monThu.js').dungMonThu(db)});}catch(e){r.status(500).json({loi:e.stack});}});
+let ref=0;c.post('/__/tra',async(q,r)=>{const p=await db.queryOne("SELECT * FROM pos_phien_thanh_toan WHERE trang_thai='cho' ORDER BY id DESC LIMIT 1");if(!p)return r.json({loi:'không có phiên chờ'});
+ const{getNow}=require(G+'/server/utils/helpers.js');const data={orderCode:p.ma_payos,amount:p.con_lai,description:p.noi_dung||'x',accountNumber:'1',reference:'REF'+(++ref),transactionDateTime:getNow().replace('T',' '),currency:'VND',paymentLinkId:'pl_'+p.ma_payos,code:'00',desc:'success',counterAccountBankId:'',counterAccountName:null};
+ const x=await fetch('http://127.0.0.1:8899/api/payos/webhook',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:'00',desc:'success',success:true,data,signature:ky(data)})});r.json({st:x.status,tong:p.con_lai,t:await x.text()});});
+c.use('/api',(q,r)=>{const o=http.request({host:'127.0.0.1',port:8899,path:q.originalUrl,method:q.method,headers:{...q.headers,host:'127.0.0.1:8899'}},x=>{r.writeHead(x.statusCode,x.headers);x.pipe(r);});o.on('error',()=>r.status(502).end());q.pipe(o);});
+const D='/home/claude/thu/dist';c.use(express.static(D,{index:false}));c.use((q,r)=>r.sendFile(D+'/index.html'));
+c.listen(8900,()=>console.log('SAN SANG'));

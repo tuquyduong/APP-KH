@@ -13,6 +13,7 @@ export { themXe, suaXe, datKmXe, xoaXe, doiNhacXe, ghiXongHang, ghiLanSua, luuHa
 export { chuHang, chuGiay, chuLich, chuXe, gioThuocChuaUong, chuKyTrong, batChuKy, tatChuKy, ghiKyMoi, doiDaiChuKy, doiHanhChuKy, doiNhacChuKy } from './kehoachLap.js';
 import { VK, MA_DIP } from './noiDung/vanKhan.js';
 import { so, idMoi, TOI_DA, xeDoc, thuocDoc, thuocXongDoc, chuKyDoc } from './kehoachXe.js';
+import { bangDeHien } from './appAndroid.js';
 import { vkNext, dipSapXep, tenNganDip, tenDip } from './vanKhan.js';
 
 export { TERM_TIPS };
@@ -154,7 +155,8 @@ export const dayThang = (j) => { const x = tuJd(j); return x.d + '/' + x.m; };
  * Demo upList (bản cuối): việc của tôi chưa xong, sinh nhật / giỗ, ngày cúng (mọi dịp trừ Cúng giỗ), ngày lễ — trong 30 ngày, gần nhất trước. `bang` = bản Kế hoạch đã lưu.
  * Mỗi mục { j, t, s, k, di, ngay?, dip? } — `di` = chỗ mở khi bấm: 'viec' (kèm `ngay` 'YYYY-MM-DD') · 'nguoi' · 'cung' (kèm `dip`) · 'le'.
  */
-export function upList(homNay, bang, xung) {
+export function upList(homNay, bangGoc, xung) {
+  const bang = bangDeHien(bangGoc);
   const out = [], tj = jd(homNay), cuoi = tj + SO_NGAY_SAP_TOI;
   bang.viec.forEach((v) => cacLan(v, tj, cuoi).forEach((j) => {
     if (daXong(v, j)) return;
@@ -391,7 +393,8 @@ function lanTrongKhung(tinh, tu, den) {
  * Bản Kế hoạch + các "việc ảo" để TÍNH nhắc và chuông trên lịch (không lưu, không hiện ở danh sách việc): mỗi lần sinh nhật / giỗ tới (chuông luôn có, nhắc theo `nhac`),
  * và dịp cúng đã bật nhắc (Mùng 1 & Rằm dùng kiểu lặp âm lịch sẵn có). Chỉ từ hôm nay trở đi → không bao giờ "quá hạn".
  */
-export function bangCoNhac(bang, homNay, xung) {
+export function bangCoNhac(bangGoc, homNay, xung) {
+  const bang = bangDeHien(bangGoc);
   const h = jd(homNay), den = h + KHUNG_NHAC, ao = [];
   const them = (id, j, tieu, nhac, them2 = {}) => ao.push({ id: `${id}:${j}`, ngay: chuoiJd(j), gio: '', tieu, nhac, xong: false, ao: true, ...them2 });
   bang.nguoi.forEach((p) => lanTrongKhung((n) => ngayKeTiep(p.cal, p.d, p.m, n), h, den).forEach((j) => them('ng' + p.id, j, nd(p.loai === 'gio' ? 'kh.gioTen' : 'kh.snTen', { ten: p.ten }), p.nhac)));

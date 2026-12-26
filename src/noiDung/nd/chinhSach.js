@@ -53,6 +53,22 @@ export const CHINH_SACH = [
   kX('xtk.loi', 'Lời POS trả khi xoá tài khoản không được', 'POS › mã lỗi xoá tài khoản; câu App tự viết sửa ở các mục loi.*'),
   cX('xtk.xong.tieuDe', 'Đã xoá tài khoản: tiêu đề', 'Đã xoá tài khoản'),
   dX('xtk.xong.p', 'Đã xoá tài khoản: một câu', 'Tài khoản của bạn đã được xoá. Cảm ơn bạn đã dùng Tứ Quý Đường.'),
+  // KH-ANDROID-3 — trang công khai /xoa-tai-khoan (Google Play). Phần dữ liệu xoá / giữ KHÔNG có ở đây: lấy thẳng Điều 7 của Chính sách đang dùng.
+  cX('xtc.tieuDe', 'Hướng dẫn xoá tài khoản (trang công khai): tên màn', 'Xoá tài khoản Tứ Quý Đường'),
+  dX('xtc.mo', 'Hướng dẫn xoá tài khoản: câu mở đầu', 'Bạn có thể xoá tài khoản và dữ liệu của mình ngay trong ứng dụng Tứ Quý Đường.'),
+  cX('xtc.cach.t', 'Hướng dẫn xoá tài khoản: đầu khối tự xoá', 'Tự xoá ngay'),
+  dX('xtc.b1', 'Hướng dẫn xoá tài khoản: bước 1', 'Đăng nhập bằng số điện thoại của tài khoản.'),
+  dX('xtc.b2', 'Hướng dẫn xoá tài khoản: bước 2', 'Xem những gì sẽ mất và không lấy lại được (số dư ví, điểm, voucher, thẻ hạng…).'),
+  dX('xtc.b3', 'Hướng dẫn xoá tài khoản: bước 3', 'Tích ô xác nhận, nhập mật khẩu hoặc mã 6 số, rồi bấm Xoá tài khoản vĩnh viễn.'),
+  dX('xtc.b4', 'Hướng dẫn xoá tài khoản: trường hợp chưa xoá được ngay', 'Nếu còn đơn đang làm, chờ thanh toán, đang giao, hoặc đang dùng ví gia đình: hoàn tất đơn hoặc gỡ ví gia đình tại quầy trước.'),
+  cX('xtc.nut', 'Hướng dẫn xoá tài khoản: nút khi chưa đăng nhập', 'Đăng nhập để xoá tài khoản'),
+  cX('xtc.nutDn', 'Hướng dẫn xoá tài khoản: nút khi đã đăng nhập', 'Tới trang xoá tài khoản'),
+  cX('xtc.khac.t', 'Hướng dẫn xoá tài khoản: đầu khối không đăng nhập được', 'Không đăng nhập được?'),
+  dX('xtc.khac.p', 'Hướng dẫn xoá tài khoản: cách gửi yêu cầu', 'Gửi yêu cầu xoá kèm số điện thoại của tài khoản. Quán xác minh bạn đúng là chủ tài khoản rồi xoá, chậm nhất 30 ngày.'),
+  cX('xtc.email', 'Hướng dẫn xoá tài khoản: tên dòng Email', 'Gửi email'),
+  cX('xtc.zalo', 'Hướng dẫn xoá tài khoản: tên dòng Zalo', 'Nhắn Zalo'),
+  cX('xtc.duLieu.t', 'Hướng dẫn xoá tài khoản: đầu phần trích Chính sách', 'Dữ liệu nào được xoá, dữ liệu nào giữ lại'),
+  cX('xtc.csrt', 'Hướng dẫn xoá tài khoản: liên kết đọc toàn bộ Chính sách', 'Đọc toàn bộ Chính sách riêng tư'),
   cX('xtk.xong.nut', 'Đã xoá tài khoản: nút', 'Về Trang chủ'),
 
   // ── Đồng ý chính sách: ô lúc đăng ký + màn khách cũ ──

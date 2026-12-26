@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { trongAppAndroid } from '../appAndroid.js';
 import { bayGio } from '../bayGio.js';
 import { dinhDangNgay } from '../dinhDang.js';
 import { dauVet } from '../luuMay.js';
@@ -77,7 +78,7 @@ export default function DuLieuMay({ sdt }) {
       <input ref={oTep} type="file" accept=".json,application/json" onChange={docTep} hidden />
       {buoc && buoc.luu && (
         <BangNoi tieuDe={nd('dl.luu')} dong={dong}>
-          <Chu k="dl.luu.canhBao" as="p" />
+          <Chu k={trongAppAndroid() ? 'dl.luu.canhBaoGon' : 'dl.luu.canhBao'} as="p" />
           <div className="bn-cuoi"><button type="button" className="bn-phu" onClick={dong} {...ndDau('dl.huy')}>{nd('dl.huy')}</button><button type="button" className="bn-xong" onClick={luu} {...ndDau('dl.luu.nut')}>{nd('dl.luu.nut')}</button></div>
         </BangNoi>
       )}

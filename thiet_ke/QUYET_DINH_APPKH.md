@@ -6,6 +6,7 @@
 ## 26.12.2026
 - **13:19 — Áo dịp lễ (chat Áo dịp lễ, KH-DIP-2 …):** Tết Dương lịch "Dùng luôn áo Tết đỏ son đã chốt" (30/12 → hết 02/01). Màn rộng "Đồng ý phủ kín" cho mọi dịp. "Đồng ý cả bốn": danh sách dịp đã đề xuất; ngày sale 2/2 … 12/12 chung một thiết kế, App tự đổi số; lễ lớn dùng ảnh vẽ, còn lại vẽ bằng mã; màn khách ở quầy chỉ mặc áo lúc rảnh, lúc thu tiền giữ như cũ. Sinh nhật quán: chưa có.
   Ghi chú: thêm Valentine và "các dịp lễ mà Việt Nam có tổ chức"; làm cả áo cho màn khách ở quầy.
+- **13:04 — App Android không có "Uống thuốc" và "Chu kỳ" (KH-ANDROID-3; theo thư chat Android, chủ quán chọn A):** chỉ ẩn trong App Android; web và App iPhone giữ đủ; dữ liệu khách đã nhập giữ nguyên trên máy. Thêm trang công khai `/xoa-tai-khoan` theo yêu cầu Google Play, phần dữ liệu xoá / giữ trích thẳng Điều 7 của Chính sách.
 - **12:41 — Nút Face ID / vân tay ở Đăng nhập làm gọn, chọn "A2" (FACEID-2):** ô biểu tượng cạnh nút Đăng nhập, nền hồng nhạt, viền hồng đậm, nét dày. Thay nút lớn của demo 25.12. Chỉ hiện trên máy đã bật.
 - **09:18 — Đẩy KH-HD70 lên main, cho ghi đè nhánh viec/KH-HD70:** chủ quán đồng ý.
 - **08:13 — Tần suất màn mở (KH-DIP-LE):** "Màn mở 10 ngày mở 1 lần, ngày lễ ok (cho vào cài đặt admin để tuỳ chỉnh ngày)". Ngày thường cách 10 ngày; dịp lễ mỗi ngày một lần, lần đầu của dịp đủ ~6 giây, các ngày sau ~3 giây; không hiện khi mở từ thông báo, link đơn / món, QR hoá đơn. Hai số ngày sửa ở /admin: `splash.soNgay`, `splash.soNgayDip`. Thay cách "mỗi ngày một lần" (01.11).

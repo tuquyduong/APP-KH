@@ -13,6 +13,7 @@ export const DU_LIEU_MAY = [
   chu('dl.nhap', 'Dữ liệu trên máy: dòng Nhập dữ liệu từ tệp', 'Nhập dữ liệu từ tệp'),
   chu('dl.nhap.phu', 'Dữ liệu trên máy: dòng phụ Nhập dữ liệu từ tệp', 'Đổi máy, hoặc chuyển từ Safari sang App'),
   doan('dl.luu.canhBao', 'Bảng lưu tệp: lời cảnh báo', 'Tệp có dữ liệu sức khoẻ của bạn (Kế hoạch, Uống thuốc…). Chỉ giữ cho mình, đừng gửi cho người khác.'),
+  doan('dl.luu.canhBaoGon', 'Bảng lưu tệp: lời cảnh báo trong App Android (không có Uống thuốc, Chu kỳ)', 'Tệp có dữ liệu riêng tư và sức khoẻ của bạn (Kế hoạch, kết quả trắc nghiệm…). Chỉ giữ cho mình, đừng gửi cho người khác.'),
   chu('dl.luu.nut', 'Bảng lưu tệp: nút Lưu tệp', 'Lưu tệp'),
   chu('dl.nhap.hoi', 'Bảng nhập tệp: câu hỏi ({ngay} = ngày giờ lưu tệp)', 'Thay dữ liệu trên máy này bằng dữ liệu trong tệp (ngày {ngay})?', { bien: ['ngay'] }),
   chu('dl.nhap.hoiKhongNgay', 'Bảng nhập tệp: câu hỏi khi tệp không ghi ngày', 'Thay dữ liệu trên máy này bằng dữ liệu trong tệp?'),

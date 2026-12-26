@@ -175,6 +175,10 @@ async function trinhDuyet(pw) {
     ['dip-hom-nay', { daXem: truoc(0), nd: { 'dip.ds': [DIP_NAY] } }, 0], ['tu-thong-bao', { manDau: true, duong: '/trangchu?mo=tin&tin=1', cho: '.phone' }, 0], ['tu-link-menu', { manDau: true, duong: '/menu', cho: '.phone' }, 0], ['iphone-cham-tin', { manDau: true, cho: '.phone', iphone: true }, 0]]) {
     await mo(ten3, them3, async (t) => { k(`H4 [${ten3}] màn mở ${dung ? 'hiện' : 'không hiện'}`, (await coMan(t)) === dung); });
   }
+  for (const [mau, rgb] of [['lam', 'rgb(43, 74, 139)'], ['hong', 'rgb(168, 50, 106)'], ['do', 'rgb(158, 40, 27)']]) await mo('man-rong-' + mau, { rong: 1280, daXem: truoc(20), nd: { 'dip.ds': [{ ...DIP_NAY, mau }] } }, async (t) => {
+    const nen = await t.evaluate(() => getComputedStyle(document.querySelector('.splash-screen.e3s')).backgroundImage);
+    k(`J1 [${mau}] màn rộng: hai bên màn mở cùng màu áo`, nen.includes(rgb), nen.slice(0, 140));
+  });
   for (const [ten3, xem3, nhanh] of [['dip-lan-dau', truoc(20), false], ['dip-ngay-sau', truoc(1), true]]) await mo(ten3, { daXem: xem3, nd: { 'dip.ds': [DIP_NAY] } }, async (t) => {
     const t0 = await t.evaluate(() => performance.now()); await t.locator('#splashOverlay').waitFor({ state: 'detached', timeout: 9000 }); const s = (await t.evaluate(() => performance.now()) - t0) / 1000;
     k(`H5 [${ten3}] ${nhanh ? 'các ngày sau ~3 giây' : 'lần đầu của dịp đủ ~6 giây'}`, nhanh ? s < 4 : s > 4.4, s.toFixed(1) + ' giây');

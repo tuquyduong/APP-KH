@@ -129,7 +129,7 @@ export const DON_HANG = [
   // KH-HOAN-NGOAI (HOAN-TIEN-2): khoản quán hoàn bằng tiền mặt / chuyển khoản — App ghép câu từ cách hoàn + số tiền POS gửi
   dh('dh.hoanNgoai.tien_mat', 'Đơn: dòng quán đã hoàn bằng TIỀN MẶT ({so} = số tiền)', 'Quán đã hoàn {so} tiền mặt', bien('so')),
   dh('dh.hoanNgoai.chuyen_khoan', 'Đơn: dòng quán đã hoàn bằng CHUYỂN KHOẢN ({so} = số tiền)', 'Quán đã hoàn {so} chuyển khoản', bien('so')),
-  hien('hien.don.hoanNgoai', 'khoản quán đã hoàn bằng tiền mặt / chuyển khoản (Lịch sử đơn, Chi tiết đơn)', DH),
+  hien('hien.don.hoanNgoai', 'khoản quán đã hoàn: tiền mặt, chuyển khoản, vào tài khoản (Lịch sử đơn, Chi tiết đơn)', DH),
   khoa(TD, 'td.loiPos', 'Lời POS khi huỷ đơn không được', 'POS · lời POS trả nguyên văn'),
   td('qr.ten', 'Thẻ QR: tên quán', 'Tứ Quý Đường'),
   td('qr.phu', 'Thẻ QR: dòng dưới tên quán', 'Quét mã để thanh toán'),

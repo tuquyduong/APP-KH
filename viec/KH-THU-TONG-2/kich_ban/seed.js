@@ -1,0 +1,16 @@
+const{j,sql,B}=require('./gieo.js');const bc=require('/home/claude/pos-thu/node_modules/bcryptjs');
+(async()=>{const ten=['Trà nhuận nhan','Trà hoàng cúc hạ hoả','Trà tắc xí muội','An Mi Lộ','Trà dưỡng nhan','Trà matcha','Trà ngọc thanh','Sâm hầm thức khuya'],gia=[25000,30000,20000,40000,15000,35000,16000,85000];
+for(let i=0;i<8;i++)await sql('UPDATE pos_products SET name=?,price=?,ton_gan_nhat=NULL WHERE id=?',[ten[i],gia[i],i+1]);
+const set=(k,v)=>sql('INSERT INTO pos_settings (key,value,updated_at) VALUES (?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',[k,String(v),'2026-12-26T12:00:00']);
+for(const[k,v]of Object.entries({store_name:'Tứ Quý Đường',flash_enabled:'true',flash_start:'00:00',flash_end:'23:59',flash_product_keys:JSON.stringify(['juice_2']),dong_y_bat_buoc:'3',thanh_toan_payos_bat_buoc:'0'}))await set(k,v);
+const hom=new Date(Date.now()+7*36e5).toISOString().slice(0,10);
+const d=await sql("INSERT INTO pos_dot_giam (ten,tu_ngay,den_ngay,kenh,bat,tao_luc) VALUES ('Mừng năm mới',?,?,'ca_hai',1,?)",[hom,hom,hom+'T00:00:00']);
+for(const i of[1,4])await sql('INSERT INTO pos_dot_giam_mon (dot_id,product_id,pt,cong_hang) VALUES (?,?,20,1)',[+d.ok,i]);
+await sql("INSERT INTO pos_membership_tiers (name,card_price,discount_percent,special_discount_percent,sort_order,is_active) VALUES ('Vàng',1000,10,10,9,1)");
+await sql("INSERT INTO pos_pin_chu_quan (id,pin_bam,sai,khoa_den,dat_boi,dat_luc) VALUES (1,?,0,NULL,'admin',?) ON CONFLICT(id) DO UPDATE SET pin_bam=excluded.pin_bam",[bc.hashSync('2468',10),hom+'T00:00:00']);
+console.log(await(await fetch(B+'/__/mon',{method:'POST'})).json());
+const t=(await j('POST','/api/pos/auth/login',{username:'admin',password:'admin123'})).token;
+console.log(await j('POST','/api/pos/giao-hang/diem-lay',{dia_chi:'Số 5 Phố Quán, Hà Nội',ten:'Tứ Quý Đường',sdt:'0900000001',lat:21.02,lng:105.82},t));
+const m=await j('GET','/api/kh/menu');console.log(m.st,m.data.map(x=>[x.ma,x.ten,x.gia,x.uu_dai?.gia,x.uu_dai_dot?.gia].join('|')).join('\n'));
+console.log(await j('GET','/api/kh/giao/cai-dat'));
+})();
