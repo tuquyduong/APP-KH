@@ -55,11 +55,12 @@ export const CHINH_SACH = [
   dX('xtk.xong.p', 'Đã xoá tài khoản: một câu', 'Tài khoản của bạn đã được xoá. Cảm ơn bạn đã dùng Tứ Quý Đường.'),
   // KH-ANDROID-3 — trang công khai /xoa-tai-khoan (Google Play). Phần dữ liệu xoá / giữ KHÔNG có ở đây: lấy thẳng Điều 7 của Chính sách đang dùng.
   cX('xtc.tieuDe', 'Hướng dẫn xoá tài khoản (trang công khai): tên màn', 'Xoá tài khoản Tứ Quý Đường'),
-  dX('xtc.mo', 'Hướng dẫn xoá tài khoản: câu mở đầu', 'Bạn có thể xoá tài khoản và dữ liệu của mình trong ứng dụng Tứ Quý Đường bất cứ lúc nào.'),
+  dX('xtc.mo', 'Hướng dẫn xoá tài khoản: câu mở đầu', 'Bạn có thể xoá tài khoản và dữ liệu của mình ngay trong ứng dụng Tứ Quý Đường.'),
   cX('xtc.cach.t', 'Hướng dẫn xoá tài khoản: đầu khối tự xoá', 'Tự xoá ngay'),
   dX('xtc.b1', 'Hướng dẫn xoá tài khoản: bước 1', 'Đăng nhập bằng số điện thoại của tài khoản.'),
   dX('xtc.b2', 'Hướng dẫn xoá tài khoản: bước 2', 'Xem những gì sẽ mất và không lấy lại được (số dư ví, điểm, voucher, thẻ hạng…).'),
   dX('xtc.b3', 'Hướng dẫn xoá tài khoản: bước 3', 'Tích ô xác nhận, nhập mật khẩu hoặc mã 6 số, rồi bấm Xoá tài khoản vĩnh viễn.'),
+  dX('xtc.b4', 'Hướng dẫn xoá tài khoản: trường hợp chưa xoá được ngay', 'Nếu còn đơn đang làm, chờ thanh toán, đang giao, hoặc đang dùng ví gia đình: hoàn tất đơn hoặc gỡ ví gia đình tại quầy trước.'),
   cX('xtc.nut', 'Hướng dẫn xoá tài khoản: nút khi chưa đăng nhập', 'Đăng nhập để xoá tài khoản'),
   cX('xtc.nutDn', 'Hướng dẫn xoá tài khoản: nút khi đã đăng nhập', 'Tới trang xoá tài khoản'),
   cX('xtc.khac.t', 'Hướng dẫn xoá tài khoản: đầu khối không đăng nhập được', 'Không đăng nhập được?'),

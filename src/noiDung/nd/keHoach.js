@@ -102,7 +102,7 @@ export const KE_HOACH = [
   tn('tieng.nhan', 'Tiếng nhắc · tiêu đề khối', 'Tiếng nhắc'), tn('tieng.chuong', 'Tiếng nhắc · lựa chọn mặc định', 'Chuông của App'),
   tn('tieng.ghiAm', 'Tiếng nhắc · nút Ghi âm', '🎙 Ghi âm tiếng mới'), tn('tieng.dung', 'Tiếng nhắc · nút Dừng', '⏹ Dừng'),
   tn('tieng.dangGhi', 'Tiếng nhắc · đang ghi', '● Đang ghi… tối đa {giay} giây', ['giay']), tn('tieng.nghe', 'Tiếng nhắc · nút Nghe thử', '▶ Nghe thử'),
-  tn('tieng.tenAria', 'Tiếng nhắc · ô tên (máy đọc màn hình)', 'Tên tiếng nhắc'), tn('tieng.tenGoiY', 'Tiếng nhắc · gợi ý ô tên', 'Đặt tên, vd: Uống thuốc tối'),
+  tn('tieng.tenAria', 'Tiếng nhắc · ô tên (máy đọc màn hình)', 'Tên tiếng nhắc'), tn('tieng.tenGoiY', 'Tiếng nhắc · gợi ý ô tên', 'Đặt tên, vd: Tưới cây tối'),
   tn('tieng.tenMau', 'Tiếng nhắc · tên điền sẵn', 'Tiếng nhắc {so}', ['so']), tn('tieng.luu', 'Tiếng nhắc · nút Lưu tiếng', 'Lưu tiếng'),
   tn('tieng.dangLuu', 'Tiếng nhắc · nút Lưu tiếng lúc đang lưu (App iPhone chờ máy nhận tiếng)', 'Đang lưu…'),
   tn('tieng.ghiLai', 'Tiếng nhắc · nút Ghi lại', 'Ghi lại'), tn('tieng.xoa', 'Tiếng nhắc · nút Xoá tiếng đang chọn', '🗑 Xoá tiếng này'),

@@ -23,7 +23,7 @@ export default function XoaTaiKhoanCong({ lui, daDn, moXoa, moChinhSach }) {
         <Chu k="xtc.mo" as="p" className="csrt-mo" />
         <section className="csrt-the">
           <Chu k="xtc.cach.t" as="h2" className="csrt-h1" />
-          {['xtc.b1', 'xtc.b2', 'xtc.b3'].map((k) => <div className="csrt-li" key={k} {...ndDau(k)}>{nd(k)}</div>)}
+          {['xtc.b1', 'xtc.b2', 'xtc.b3', 'xtc.b4'].map((k) => <div className="csrt-li" key={k} {...ndDau(k)}>{nd(k)}</div>)}
           <button type="button" className="checkout-btn giua" onClick={moXoa} {...ndDau(nut)}>{nd(nut)}</button>
         </section>
         <section className="csrt-the">

@@ -53,8 +53,11 @@ const KE = { v: 1, viec: [], leNhac: {}, nguoi: [], vk: {}, xe: [],
   const IDX = await nap('src/noiDung/nd/index.js');
   const DM = Object.fromEntries((IDX.DANH_MUC || []).map((m) => [m.khoa, m]));
   const MN = await nap('src/noiDung/manNhom.js');
-  k('B4 chữ của trang sửa được ở /admin và tới được từ màn này', ['xtc.tieuDe', 'xtc.mo', 'xtc.b1', 'xtc.b2', 'xtc.b3', 'xtc.nut', 'xtc.khac.p', 'xtc.csrt', 'tieuDe.xoatkcong'].every((x) => DM[x]) && !!DM['xtc.mo'] && J(Object.values(MN).find((v) => v && v.xoatkcong) || {}).includes(DM['xtc.mo'].man), J(Object.keys(MN)));
+  k('B4 chữ của trang sửa được ở /admin và tới được từ màn này', ['xtc.tieuDe', 'xtc.mo', 'xtc.b1', 'xtc.b2', 'xtc.b3', 'xtc.b4', 'xtc.nut', 'xtc.khac.p', 'xtc.csrt', 'tieuDe.xoatkcong'].every((x) => DM[x]) && !!DM['xtc.mo'] && J(Object.values(MN).find((v) => v && v.xoatkcong) || {}).includes(DM['xtc.mo'].man), J(Object.keys(MN)));
   k('B5 thời hạn trên trang khớp Chính sách ("chậm nhất 30 ngày")', !!DM['xtc.khac.p'] && DM['xtc.khac.p'].macDinh.includes('chậm nhất 30 ngày') && td(md, 8).includes('chậm nhất 30 ngày'));
+
+  k('B6 màn che "Đồng ý chính sách" chừa trang này (khách cũ chưa đồng ý bản mới vẫn đọc được)', /canHoiDongY\(khachToi\)[^\n]*trang !== 'xoatkcong'[^\n]*<ManDongY/.test(docTho('src/App.jsx')));
+  k('B7 gợi ý tên tiếng nhắc không nhắc tới thuốc (hiện cả trong App Android)', !!DM['tieng.tenGoiY'] && !/thuốc/i.test(DM['tieng.tenGoiY'].macDinh));
 
   console.log('Phần 2 — App thật trong Chromium');
   if (process.env.KHONG_TRINH_DUYET === '1') console.log('  BỎ QUA: KHONG_TRINH_DUYET=1 — các ca trong trình duyệt không chạy ở đây');
@@ -81,8 +84,9 @@ async function trinhDuyet(pw) {
   const luu = process.env.LUU_ANH_DIR;
   const chup = async (t, ten) => { if (luu) { fs.mkdirSync(luu, { recursive: true }); await t.waitForTimeout(400); await t.screenshot({ path: path.join(luu, `${ten}.png`) }); } };
   // `ref` = document.referrer của lần tải ĐẦU (tải lại thì rỗng như thật); `rieng` = display-mode standalone; `dauMay` = máy từng mở App.
-  async function may(ten, { rong = 390, ua = UA_AND, ref = '', rieng = false, dauMay = false, dn = true, that = false } = {}, chay) {
+  async function may(ten, { rong = 390, ua = UA_AND, ref = '', rieng = false, dauMay = false, dn = true, that = false, dongY = null } = {}, chay) {
     const pos = taoPos();
+    if (dongY !== null) pos.khach.get(SDT).dong_y = dongY;
     const ctx = await trinh.newContext({ viewport: { width: rong, height: 844 }, userAgent: ua, timezoneId: 'Asia/Ho_Chi_Minh' });
     await ctx.clock.install({ time: new Date(`${HOM}T10:30:00+07:00`) }); await ctx.clock.resume();
     await ctx.addInitScript(({ tk, ref, rieng, dauMay, ke, hom, chuDt }) => {
@@ -159,6 +163,12 @@ async function trinhDuyet(pw) {
   await may('xoa-tk da-dn', { that: true }, async (t) => {
     await t.goto(`${URL0}/xoa-tai-khoan`); await dongQua(t); await t.getByRole('button', { name: 'Tới trang xoá tài khoản' }).click(); await t.waitForTimeout(500);
     k('[xoa-tk đã đăng nhập] nút tới thẳng /taikhoan/xoa', new URL(t.url()).pathname === '/taikhoan/xoa', t.url());
+  });
+  await may('xoa-tk chưa đồng ý bản mới', { that: true, dongY: 2 }, async (t) => {
+    await t.goto(`${URL0}/xoa-tai-khoan`); await t.waitForTimeout(1500);
+    k('[xoa-tk, khách cũ chưa đồng ý bản mới] trang không bị màn Đồng ý che', (await t.locator('.dy-man').count()) === 0 && await t.locator('#xoatkcong').isVisible());
+    await t.goto(`${URL0}/taikhoan`); await t.locator('.dy-man').waitFor();
+    k('[đối chứng] màn khác vẫn hỏi đồng ý', true);
   });
   await trinh.close();
 }
