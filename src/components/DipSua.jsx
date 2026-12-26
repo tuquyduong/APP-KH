@@ -31,7 +31,7 @@ async function xetAnh(tep, k, wMin, hMin) {
   } catch { return {}; } finally { URL.revokeObjectURL(url); }
 }
 
-export default function DipSua({ v, doi, bao, ChonAnh }) {
+export default function DipSua({ v, doi, bao, ChonAnh, dangTai = false, khiTai }) {
   const [so, datSo] = useState(-1); // dịp đang mở; -1 = danh sách
   const [xoa, datXoa] = useState(-1);
   const [ghi, datGhi] = useState({}); // lời nhắc của từng ảnh vừa chọn
@@ -72,7 +72,7 @@ export default function DipSua({ v, doi, bao, ChonAnh }) {
   const trung = dipTrung(d, [...v, TET], homNay);
   return (
     <div className="dip-form">
-      <button type="button" className="cs-undo" onClick={() => mo(v, -1)}>{qt('dip.veDs')}</button>
+      <button type="button" className="cs-undo" disabled={dangTai} onClick={() => mo(v, -1)}>{qt('dip.veDs')}</button>
       {o('ten', 'text', { maxLength: 24 })}
       <div className="dip-ngay"><div>{o('tu', 'date')}</div><div>{o('den', 'date')}</div></div>
       {chon('lap', LAP_DIP)}
@@ -85,7 +85,7 @@ export default function DipSua({ v, doi, bao, ChonAnh }) {
         <div key={k} data-anh-dip={k}>
           <div className="cs-l">{qt(`dip.${k}`)}</div>
           <div className="cs-hint">{qt(`dip.${k}.yc`)}</div>
-          <ChonAnh v={d[k]} tiLe={tiLe} bao={bao} nho xet={(tep) => xetAnh(tep, k, w, h)} doi={(url, x = {}) => { datGhi((g) => ({ ...g, [k]: x })); dat({ [k]: url, ...(x.nen ? { nen: x.nen } : {}) }); }} />
+          <ChonAnh v={d[k]} tiLe={tiLe} bao={bao} nho khiTai={khiTai} xet={(tep) => xetAnh(tep, k, w, h)} doi={(url, x = {}) => { datGhi((g) => ({ ...g, [k]: x })); dat({ [k]: url, ...(x.nen ? { nen: x.nen } : {}) }); }} />
           {ghi[k] && (ghi[k].loi || ghi[k].dat) && <div className={`cs-hint${ghi[k].loi ? ' loi' : ''}`}>{ghi[k].loi || ghi[k].dat}</div>}
           {d[k] && k !== 'anhMo' && <button type="button" className="cs-undo" onClick={() => dat({ [k]: '' })}>{qt('dip.boAnh')}</button>}
         </div>

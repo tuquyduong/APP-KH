@@ -1,5 +1,5 @@
 # KH-DIP-LE — trạng thái
-- Code + bài thử xong; đã ghép main f5ebc2f9 (Face ID). Chromium: KHDIPLE 84/0, KHTET1 41/0, KHADMIN1 182/0, KHADMIN2 75/0, KHSLOGAN1 20/0, KHNHANH2, KHAMTHANH1, KHUI2, KHUI5a, KHND3a, KHTHANHDUOI1, KHCHANTRANG3, KHTHONGBAO, KHCAI1, KHCAI2, KHTAI1, KHQUA1, KHDONGY2, KHFACEID1, KHTONG1, KHIOSWEB5 xanh; KHUI4 2 đỏ có sẵn trên main (bố cục Ưu đãi màn rộng).
+- Code + bài thử xong; đã ghép main f5ebc2f9 (Face ID). Chromium: KHDIPLE 88/0, KHTET1 41/0, KHADMIN1 182/0, KHADMIN2 75/0, KHSLOGAN1 20/0, KHNHANH2, KHAMTHANH1, KHUI2, KHUI5a, KHND3a, KHTHANHDUOI1, KHCHANTRANG3, KHTHONGBAO, KHCAI1, KHCAI2, KHTAI1, KHQUA1, KHDONGY2, KHFACEID1, KHTONG1, KHIOSWEB5 xanh; KHUI4 2 đỏ có sẵn trên main (bố cục Ưu đãi màn rộng).
 - KHNHANH1 C1: đổi mốc "hôm sau" thành đủ 10 ngày theo quyết định 26.12.
 - Ba màu hồng / cam / xanh lá: hồng và cam đậm hơn bản dùng thử một chút để chữ trên nút đọc rõ.
 
@@ -9,3 +9,8 @@
 - Lặp theo âm lịch khi đặt trong tháng nhuận mặc cả năm: `trongAm` tính theo ngày bắt đầu + số ngày (A5, A6); ngày 30 ở tháng thiếu → ngày cuối tháng.
 - Bỏ nút "Về mặc định" ở bảng dịp lễ (I4); nhãn tên dịp dài tối đa 45% banner.
 - Để lại có chủ ý: "Bật ngay" ngoài khoảng ngày luôn chạy đủ ~6 giây; hai dịp xen kẽ thì lần đầu của dịp thứ hai chạy ~3 giây.
+
+## Soát độc lập lượt 2 — 5 lỗi cũ hết; 1 lỗi mới → đã sửa
+- Khoảng âm lịch vắt qua hai tháng (29 / 30 ngày) có năm tắt trước đúng ngày rằm: nay kết thúc theo ngày – tháng âm của "Đến hết ngày" (A7: 2027–2036). Đặt trong tháng nhuận: không bật thêm ở tháng thường (A8).
+- Đang tải ảnh: khoá nút Lưu và nút về danh sách (I5).
+- Để việc riêng: danh sách thường ở /admin gõ chữ lúc đang tải ảnh có thể mất chữ (có sẵn trên main).

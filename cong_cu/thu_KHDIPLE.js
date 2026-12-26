@@ -30,6 +30,11 @@ const DIP = { ten: 'Sinh nhật quán', tu: '2027-02-05', den: '2027-02-06', lap
   k('A5 theo âm, đặt vắt sang / nằm trong tháng nhuận: đúng những ngày đã đặt, năm sau đúng bấy nhiêu ngày (không mặc cả năm)', bat(nh, 2028).join() === '2028-06-20,2028-06-21,2028-06-22,2028-06-23,2028-06-24' && bat(nh, 2029).length === 5 && ['2028-06-25', '2028-06-26', '2028-06-27'].every((x) => D.trongDip(tr, x)) && bat(tr, 2029).length === 3, `${bat(nh, 2028)} | ${bat(nh, 2029)} | ${bat(tr, 2029)}`);
   const gt = { ...DIP, lap: 'a', tu: '2025-01-28', den: '2025-01-30' }; // 29 tháng Chạp → mùng 2 Tết
   k('A6 theo âm vắt qua giao thừa: năm nào cũng bật quanh Tết', [2026, 2027, 2028, 2030].every((n) => { const o = bat(gt, n); return o.length === 3 && D.amLich(o[1]).m !== 6 && o.some((x) => D.amLich(x).m === 1); }), bat(gt, 2027).join());
+  const daiR = { ...DIP, lap: 'a', tu: '2026-09-01', den: '2026-09-25' }, daiR2 = { ...DIP, lap: 'a', tu: '2027-08-20', den: '2027-09-15' }; // 20/7 → rằm 8; 19/7 → rằm 8
+  const amCuoi = (d, n) => { const o = bat(d, n), a = D.amLich(o[o.length - 1]), b = D.amLich(o[0]); return `${b.d}/${b.m}-${a.d}/${a.m}`; };
+  const nam10 = Array.from({ length: 10 }, (_, i) => 2027 + i);
+  k('A7 theo âm vắt qua hai tháng (29 hay 30 ngày): năm nào cũng tới đúng rằm tháng 8, không thiếu không thừa', nam10.every((n) => amCuoi(daiR, n) === '20/7-15/8' && amCuoi(daiR2, n) === '19/7-15/8'), nam10.map((n) => amCuoi(daiR, n)).join(' '));
+  k('A8 đặt trong tháng nhuận: năm đó không bật thêm ở tháng thường', bat(tr, 2028).join() === '2028-06-25,2028-06-26,2028-06-27', bat(tr, 2028).join());
   k('A4 ngày sai / ngược / trống → không bật, không vỡ', [{ tu: '' }, { den: 'x' }, { tu: '2027-03-01' }].every((x) => !D.trongDip({ ...DIP, ...x }, '2027-02-05')) && !D.trongDip(DIP, '') && D.chonDip([DIP], '') === null);
   k('B1 trùng Tết → dịp ngắn hơn hiện; hết dịp → lại Tết; ngoài cả hai → không áo', ten(D.chonDip([DIP, tet], '2027-02-05')) === 'Sinh nhật quán' && ten(D.chonDip([tet, DIP], '2027-02-05')) === 'Sinh nhật quán' && ten(D.chonDip([DIP, tet], '2027-02-07')) === 'tet' && D.chonDip([DIP, tet], '2027-03-07') === null);
   const x5 = ten(D.chonDip([{ ...DIP, xen: 'xen' }, tet], '2027-02-05')), x6 = ten(D.chonDip([{ ...DIP, xen: 'xen' }, tet], '2027-02-06'));
@@ -156,7 +161,8 @@ async function trinhDuyet(pw) {
   await chonTep('anhThe', { name: 'the.png', mimeType: 'image/png', buffer: await pngNho(150, 200) }); await b.waitForTimeout(1500);
   k('I1 hình nhỏ đúng cỡ hướng dẫn (rơi 40 × 40, thẻ 150 × 200) tải lên được', (await nay()).anhRoi !== '' && (await nay()).anhThe !== '', await b.evaluate(() => window.__bao));
   await moBang();
-  await chonTep('anhMo', path.join(GOC, 'public/anh/tet/man_mo_a.webp')); await b.getByLabel('Lời chúc', { exact: true }).fill('Trăng Tròn'); await chonTep('anhRoi', path.join(GOC, 'public/anh/tet/canh.webp')); await b.waitForTimeout(2600);
+  await chonTep('anhMo', path.join(GOC, 'public/anh/tet/man_mo_a.webp')); await b.getByLabel('Lời chúc', { exact: true }).fill('Trăng Tròn'); await chonTep('anhRoi', path.join(GOC, 'public/anh/tet/canh.webp')); k('I5 ảnh đang tải → nút Lưu và nút về danh sách bị khoá', await b.locator('.cs-next').isDisabled() && await b.getByText('‹ Danh sách dịp').isDisabled()); await b.waitForTimeout(2600);
+  k('I5 tải xong → về danh sách được', !(await b.getByText('‹ Danh sách dịp').isDisabled()));
   k('I2 đang tải ảnh mà gõ chữ + chọn ảnh khác: giữ đủ cả ba', (await nay()).chuc === 'Trăng Tròn' && (await nay()).anhMo !== '' && (await nay()).anhRoi !== '', JSON.stringify(await nay()));
   await moBang();
   await chonTep('anhMo', path.join(GOC, 'public/anh/tet/man_mo_a.webp')); await b.waitForTimeout(200); await b.evaluate(() => { window.__dong(); window.__go = 'dong'; }); await b.waitForTimeout(1800);

@@ -48,16 +48,22 @@ const laNgay = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) && !!ngayCua(s
 const jd = (chuoi) => { const n = ngayCua(chuoi); return n ? LUNAR.jdFromDate(n.d, n.m, n.y) : NaN; };
 const trongVong = (x, a, b) => (a <= b ? x >= a && x <= b : x >= a || x <= b); // khoảng vắt qua cuối năm
 
-/** Lặp hằng năm theo âm: bắt đầu đúng ngày – tháng âm của `tu` (tháng thường, không phải tháng nhuận), dài đúng số ngày đã đặt. Ngày 30 mà tháng thiếu → ngày cuối tháng. */
+const LECH_THANG = 2; // tháng âm 29 / 30 ngày: độ dài khoảng mỗi năm chỉ lệch vài ngày
+/**
+ * Lặp hằng năm theo âm: từ đúng ngày – tháng âm của `tu` tới đúng ngày – tháng âm của `den` (vd 20/7 → rằm tháng 8, năm nào cũng tới rằm).
+ * Tháng thường, không phải tháng nhuận; ngày 30 mà tháng thiếu → ngày cuối tháng. Khoảng đặt chạm tháng nhuận (hai đầu không khớp ở năm khác) → giữ số ngày.
+ */
 function trongAm(d, hom) {
   if (hom >= d.tu && hom <= d.den) return true; // chính năm đã đặt (kể cả đặt trong tháng nhuận)
-  const goc = amLich(d.tu), j = jd(hom), dai = jd(d.den) - jd(d.tu);
+  const goc = amLich(d.tu), cuoi = amLich(d.den), j = jd(hom), dai = jd(d.den) - jd(d.tu);
   const amJd = (x) => { const n = LUNAR.jdToDate(x); return LUNAR.solar2lunar(n.d, n.m, n.y); };
-  for (let x = j; x >= j - dai;) { // lùi từng tháng âm, tìm ngày bắt đầu gần nhất
+  const laNgayAm = (x, moc) => { const a = amJd(x); return !a.leap && a.m === moc.m && (a.d === moc.d || (moc.d === 30 && a.d === 29 && amJd(x + 1).d === 1)); };
+  for (let x = j; x >= j - dai - LECH_THANG;) { // lùi từng tháng âm, tìm ngày bắt đầu gần nhất
     const a = amJd(x), dau = x - a.d + 1;
-    if (!a.leap && a.m === goc.m) {
-      const bd = dau + goc.d - 1, that = goc.d === 30 && amJd(bd).d !== 30 ? bd - 1 : bd;
-      if (that <= j && j <= that + dai) return true;
+    const bd = [dau + goc.d - 1, dau + goc.d - 2].find((y) => laNgayAm(y, goc));
+    if (bd !== undefined && bd <= j && !(goc.leap && a.y === goc.y)) {
+      const kt = [0, -1, 1, -2, 2].map((l) => bd + dai + l).find((y) => y >= bd && laNgayAm(y, cuoi));
+      return j <= (kt === undefined ? bd + dai : kt);
     }
     x = dau - 1;
   }

@@ -71,20 +71,20 @@ export async function nenAnh(tep, tiLe) {
 }
 
 /** Ô chọn ảnh: chọn → nén → tải lên kho → `doi(url)`. */
-function ChonAnh({ v, tiLe, doi, bao, nho, xet }) {
+function ChonAnh({ v, tiLe, doi, bao, nho, xet, khiTai = () => {} }) {
   const [dang, datDang] = useState(false);
   const chon = async (e) => {
     const tep = e.target.files && e.target.files[0];
     e.target.value = '';
     if (!tep) return;
-    datDang(true); bao(qt('anhDangNen'));
+    datDang(true); khiTai(1); bao(qt('anhDangNen'));
     try {
       const b = await nenAnh(tep, tiLe);
       const r = await taiAnhLen(b, duoiAnh(b));
       doi(r.url, xet ? await xet(tep) : undefined);
       bao(qt('anhXong', { truoc: Math.round(tep.size / 1024), sau: Math.round(b.size / 1024) }));
     } catch (x) { bao((x && x.message) || qt('anhLoi')); }
-    datDang(false);
+    datDang(false); khiTai(-1);
   };
   return (
     <div className="cs-img">
@@ -136,6 +136,7 @@ function lyDo(m, v) {
 export default function CheDoSuaBang({ m, nhap, soBan, coSua, canhBao, khiGo, khiDaLuu, bao, dong }) {
   const [v, datV] = useState(() => sao(nhap && hopLe(m, nhap.gia_tri) ? nhap.gia_tri : giaTriChay(m))); // nháp sai dạng (danh mục đổi loại…) → không vỡ bảng
   const [dang, datDang] = useState(false);
+  const [soTai, datSoTai] = useState(0); // số ảnh của dịp lễ đang tải lên: chờ xong mới Lưu / rời dịp
   const con = useRef(true); // bảng còn mở — ảnh tải xong sau khi đóng thì bỏ, không đặt lại bản xem trước
   useEffect(() => { con.current = true; return () => { con.current = false; }; }, []);
   const doi = (x, xem) => { if (!con.current) return; datV(x); khiGo(xem === undefined ? x : xem); }; // `xem`: bản chỉ để xem trước (dịp lễ đang sửa) — không phải giá trị lưu
@@ -169,7 +170,7 @@ export default function CheDoSuaBang({ m, nhap, soBan, coSua, canhBao, khiGo, kh
     o = Array.isArray(m.chon) && m.chon.length === 2
       ? <div className="cs-chon" role="radiogroup" aria-label={m.ten}>{[false, true].map((x) => <button key={String(x)} type="button" role="radio" aria-checked={(v !== false) === x} className={(v !== false) === x ? 'on' : ''} onClick={() => doi(x)}>{m.chon[x ? 1 : 0]}</button>)}</div>
       : <label className="cs-bat"><input type="checkbox" checked={v !== false} onChange={(e) => doi(e.target.checked)} /> {v !== false ? qt('hien') : qt('an')}</label>;
-  } else if (m.bang === 'dip') o = <DipSua v={v} doi={(x, xem) => doi(x, xem)} bao={bao} ChonAnh={ChonAnh} />;
+  } else if (m.bang === 'dip') o = <DipSua v={v} doi={(x, xem) => doi(x, xem)} bao={bao} ChonAnh={ChonAnh} dangTai={soTai > 0} khiTai={(n) => datSoTai((x) => x + n)} />;
   else if (m.loai === 'danhsach') {
     const kc = m.khoaCauTruc || [];
     const doiDong = (i, t, x) => doi(v.map((d, j) => (j === i ? { ...d, [t]: x } : d)));
@@ -210,7 +211,7 @@ export default function CheDoSuaBang({ m, nhap, soBan, coSua, canhBao, khiGo, kh
       {m.goiY && <div className="cs-hint">{m.goiY}</div>}
       <div style={{ marginTop: 10 }}>{o}</div>
       {ly && <div className="cs-hint loi">{ly}</div>}
-      <button type="button" className="cs-next" disabled={!!ly || dang || !coSua} onClick={() => luu(v)}>{dang ? qt('dangLuu') : qt('luu')}</button>
+      <button type="button" className="cs-next" disabled={!!ly || dang || soTai > 0 || !coSua} onClick={() => luu(v)}>{soTai > 0 ? qt('anhDangNen') : dang ? qt('dangLuu') : qt('luu')}</button>
       <button type="button" className="cs-undo" disabled={dang || !coSua || !nhap} onClick={boThayDoi}>{qt('boThayDoi')}</button>
       {m.bang !== 'dip' && <button type="button" className="cs-undo" disabled={dang || !coSua} onClick={veMacDinh}>{qt('veMacDinh')}</button>}
     </div>
