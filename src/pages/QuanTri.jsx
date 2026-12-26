@@ -13,6 +13,7 @@ import { trongAppIphone } from '../iphone.js';
 import Man from '../components/Man.jsx';
 import Thongbao from '../components/Thongbao.jsx';
 import KiemKhop from './KiemKhop.jsx';
+import QuanTriNhanh from '../components/QuanTriNhanh.jsx';
 import { hienGiaTri, giaTriTrong, tenNguoi } from '../components/CheDoSuaBang.jsx';
 
 const MUC = new Map(DANH_MUC.map((m) => [m.khoa, m]));
@@ -218,7 +219,7 @@ function QuanTriThat({ duong }) {
         <Man id="quantri">
           {!co ? <DangNhapQT xong={daDangNhap} />
             : trang === 'quantrilichsu' ? <><button type="button" className="cs-undo" style={{ margin: '12px 16px 0' }} onClick={() => location.assign('/admin')}>{qt('veBang')}</button><LichSu bao={datTb} /></>
-              : <BangQuanTri thoat={() => { thoatQuanTri(); quenMayQuanTri(); datCo(false); }} />}
+              : <><QuanTriNhanh bao={datTb} /><BangQuanTri thoat={() => { thoatQuanTri(); quenMayQuanTri(); datCo(false); }} /></>}
         </Man>
       </div>
       <Thongbao chu={tb} het={() => datTb('')} />

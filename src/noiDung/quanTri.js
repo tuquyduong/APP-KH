@@ -13,6 +13,21 @@ export const CHAN_KHI_SUA = 'Đang ở Chế độ sửa — nút này chỉ đ�
 export const NUT_CHI_TRONG_HOI_LAI = ['hx.xoa'];
 export const NUT_KHOA_KHI_SUA = ['tk.dangXuat', 'hx.xoa', 'tnk.xoa', 'kh.xoaHoiLai', 'xe.hangXoa', 'ti.xoaNgay', 'hs.so.boCo', 'cai.and.moChrome']; // hs.so.boCo: xác nhận xoá địa chỉ trong sổ (KH-SO-DIA-CHI); cai.and.moChrome: link mở Chrome rời App (KH-CAI-2)
 
+/** Công tắc hay dùng hiện sẵn ở /admin: khoá → tên ngắn, dễ hiểu (KH-ADMIN-3b). Mọi công tắc khác nằm trong "Mọi công tắc" và ô Tìm. */
+export const HAY_BAT_TAT = {
+  'hien.faceid': 'Đăng nhập bằng Face ID / vân tay',
+  'hien.faceid.moi': 'Mời khách bật Face ID sau khi đăng nhập',
+  'hien.home.gv': 'Ô Giờ vàng ở Trang chủ',
+  'hien.home.quiz': 'Trắc nghiệm thể trạng ở Trang chủ',
+  'hien.home.cal': 'Kế hoạch và nhắc việc ở Trang chủ',
+  'hien.home.ref': 'Mời bạn bè ở Trang chủ',
+  'hien.dq': 'Đổi điểm lấy quà',
+  'hien.vt.nap': 'Nạp tiền vào ví',
+  'dip.tet.batNgay': 'Mặc áo Tết ngay (ngoài lịch)',
+  'hien.mon.anhMinhHoa': 'Dòng "Hình ảnh minh hoạ" dưới ảnh món',
+  'hien.ip.danhGia': 'Mời đánh giá trên App Store',
+};
+
 const CHU = {
   tieuDe: 'Quản trị · Tứ Quý Đường',
   tieuDeLichSu: 'Lịch sử phiên bản · Tứ Quý Đường',
@@ -36,6 +51,19 @@ const CHU = {
   nutSuaApp: '✎ Chỉnh sửa App', // đầu màn Tài khoản, CHỈ trên máy từng vào /admin (KH-ADMIN-3a)
   veBang: '← Bảng quản trị',
   dangTai: 'Đang tải…',
+  // Làm nhanh ở /admin (KH-ADMIN-3b)
+  choDang: '{so} thay đổi chưa đăng',
+  choDangPhu: 'Khách chưa thấy. Xem lại rồi bấm Đăng.',
+  khongCho: 'Không có gì chờ đăng',
+  khongChoPhu: 'Khách đang thấy bản {so}',
+  dangChoKhach: 'Đăng cho khách ({so})',
+  timNhanh: '🔍 Tìm chữ hoặc công tắc bất kỳ…',
+  timThay: '{so} chỗ',
+  hayDung: 'Bật / tắt hay dùng',
+  moiCongTac: 'Mọi công tắc ({so})',
+  bat: 'Bật',
+  tat: 'Tắt',
+  nhapNho: 'chưa đăng',
   // Thanh Chế độ sửa
   dangSua: '✎ Đang sửa',
   diToi: 'Đi tới màn',

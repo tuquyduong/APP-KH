@@ -1,0 +1,115 @@
+// Phần "làm nhanh" của trang /admin (KH-ADMIN-3b, bản dùng thử chủ quán duyệt 25.12; 26.12 "vào thao tác /admin cũ khó quá"): việc chờ đăng · tìm · bật / tắt NGAY tại đây, không phải vào Chế độ sửa.
+// Gạt công tắc hoặc Lưu ở bảng sửa = NHÁP trên kho (khách chưa thấy); "Đăng cho khách" mới đổi App. Cùng cửa kho, cùng bảng sửa, cùng luật với CheDoSua — không có luật riêng ở đây.
+import { useEffect, useRef, useState } from 'react';
+import { DANH_MUC } from '../noiDung/nd/index.js';
+import { banDangDung } from '../noiDung/nd.js';
+import { layNhap, luuNhap, boNhap, capNhat, hoiBanMoi, coQuyen, docVe } from '../noiDung/khoNoiDung.js';
+import { timChu, hoiHopLe, TIM_TOI_DA } from '../noiDung/manNhom.js';
+import { dungQuan } from '../noiDung/lienHe.js';
+import { qt, gioDeDoc, HAY_BAT_TAT } from '../noiDung/quanTri.js';
+import CheDoSuaBang, { Tam, mucHien, loiKhoa, hienGiaTri, giaTriChay, tenNguoi, laToi } from './CheDoSuaBang.jsx';
+
+const MUC = new Map(DANH_MUC.map((m) => [m.khoa, m]));
+const CONG_TAC = DANH_MUC.filter((m) => m.loai === 'battat');
+const NHOM = [...new Set(CONG_TAC.map((m) => m.man))].map((man) => [man, CONG_TAC.filter((m) => m.man === man)]);
+
+/** Một công tắc: tên + hai nút Hiện / Ẩn (hoặc hai chữ `chon` của mục). */
+function HangCongTac({ m, v, nhap, khoa, dat }) {
+  const chu = Array.isArray(m.chon) ? m.chon : [qt('tat'), qt('bat')];
+  return (
+    <div className="qn-hang" data-cong-tac={m.khoa}>
+      <div className="qn-ten">{HAY_BAT_TAT[m.khoa] || m.ten}{nhap && <em>{qt('nhapNho')}</em>}</div>
+      <div className="qn-hai" role="radiogroup" aria-label={m.ten}>
+        {[true, false].map((x) => <button type="button" key={String(x)} role="radio" aria-checked={v === x} className={v === x ? 'on' : ''} disabled={khoa} onClick={() => v !== x && dat(m, x)}>{chu[x ? 1 : 0]}</button>)}
+      </div>
+    </div>
+  );
+}
+
+export default function QuanTriNhanh({ bao }) {
+  const [nhap, datNhap] = useState(null); // khoá → nháp trên kho; null = chưa tải
+  const [soBan, datSoBan] = useState(banDangDung().so_ban);
+  const [hoi, datHoi] = useState('');
+  const [sua, datSua] = useState(null); // { khoa, canhBao }
+  const [dang, datDang] = useState(false);
+  const nhapRef = useRef({});
+  dungQuan(); // mục Hỗ trợ POS đã có thì khoá như ở Chế độ sửa
+
+  const tai = async () => {
+    const d = await layNhap();
+    const b = Object.fromEntries((d.nhap || []).map((x) => [x.khoa, x]));
+    if (d.so_ban !== banDangDung().so_ban) await hoiBanMoi();
+    nhapRef.current = b; datSoBan(d.so_ban); datNhap(b);
+    return b;
+  };
+  useEffect(() => { tai().catch((e) => bao(e.message)); }, []);
+  /** Làm một lệnh ghi rồi đọc lại kho; lỗi → hiện nguyên lời máy chủ, màn về đúng trạng thái thật. */
+  const lam = async (f, xong) => {
+    datDang(true);
+    try { await f(); if (xong) bao(xong); } catch (e) { bao(e.code === 'CO_BAN_MOI_HON' ? qt('coBanMoi') : e.message); }
+    await tai().catch(() => {});
+    datDang(false);
+  };
+  const bo = async (khoa) => { try { await boNhap(khoa); } catch (e) { if (e.status !== 404) throw e; } };
+  const gat = (m, x) => lam(() => (x === giaTriChay(m) ? bo(m.khoa) : luuNhap(m.khoa, x, soBan)));
+  const dangHet = () => lam(async () => { const r = await capNhat(soBan, ''); await hoiBanMoi(); bao(qt('daCapNhat', { so: r.so_ban })); });
+  const moSua = async (m) => {
+    if (m.khoaBoi) { bao(loiKhoa(m)); return; }
+    const cu = nhapRef.current[m.khoa], moi = (await tai().catch(() => nhapRef.current))[m.khoa];
+    datSua({ khoa: m.khoa, canhBao: moi && (!cu || cu.luc !== moi.luc) && !laToi(moi.nguoi, docVe()) ? qt('nguoiKhacLuu', { luc: moi.luc, nguoi: tenNguoi(moi.nguoi) }) : '' });
+  };
+
+  if (!nhap) return <div className="cs-hint" id="qt-nhanh">{qt('dangTai')}</div>;
+  const cho = Object.values(nhap);
+  const gt = (m) => (nhap[m.khoa] ? nhap[m.khoa].gia_tri : giaTriChay(m));
+  const hang = (m) => <HangCongTac key={m.khoa} m={m} v={gt(m) !== false} nhap={!!nhap[m.khoa]} khoa={dang || !coQuyen('nd_sua')} dat={gat} />;
+  const dangTim = hoiHopLe(hoi);
+  const kq = dangTim ? timChu(DANH_MUC, hoi, gt) : [];
+  const mSua = sua && MUC.get(sua.khoa);
+  return (
+    <div className="qn" id="qt-nhanh">
+      <div className={`qn-cho${cho.length ? '' : ' trong'}`} id="qt-cho">
+        <b>{cho.length ? qt('choDang', { so: cho.length }) : qt('khongCho')}</b>
+        <small>{cho.length ? qt('choDangPhu') : qt('khongChoPhu', { so: soBan })}</small>
+        {cho.map((x) => {
+          const m = MUC.get(x.khoa);
+          return (
+            <div className="cs-ch" key={x.khoa} data-cho={x.khoa}>
+              <div className="cs-cw"><b>{m ? HAY_BAT_TAT[m.khoa] || m.ten : x.khoa}</b><div><del>{m ? hienGiaTri(m, giaTriChay(m)) : null}</del></div><div><ins>{hienGiaTri(m, x.gia_tri)}</ins></div><small>{tenNguoi(x.nguoi)} · {gioDeDoc(x.luc)}</small></div>
+              <div className="cs-cb"><button type="button" className="dg" disabled={dang || !coQuyen('nd_sua')} onClick={() => lam(() => bo(x.khoa))}>{qt('bo')}</button></div>
+            </div>
+          );
+        })}
+        {cho.length > 0 && <button type="button" className="cs-pub" disabled={dang || !coQuyen('nd_cap_nhat')} onClick={dangHet}>{qt('dangChoKhach', { so: cho.length })}</button>}
+        {cho.length > 0 && !coQuyen('nd_cap_nhat') && <div className="cs-hint loi">{qt('khongQuyenCapNhat')}</div>}
+      </div>
+      <input className="cs-in cs-tim" type="search" autoComplete="off" value={hoi} placeholder={qt('timNhanh')} aria-label={qt('timNhanh')} onChange={(e) => datHoi(e.target.value)} />
+      {dangTim ? (
+        <div id="qt-tim-kq">
+          <div className="cs-l">{kq.length ? qt('timThay', { so: kq.length }) : qt('chuManKhongThay')}</div>
+          {kq.slice(0, TIM_TOI_DA).map(mucHien).map((m) => (m.loai === 'battat' && !m.khoaBoi ? hang(m) : (
+            <button type="button" className="qn-dong" key={m.khoa} data-tim={m.khoa} onClick={() => moSua(m)}>
+              <b>{m.khoaBoi ? '🔒 ' : nhap[m.khoa] ? '● ' : ''}{m.ten}</b><small>{m.khoaBoi ? loiKhoa(m) : hienGiaTri(m, gt(m))}</small><small>{m.man}</small>
+            </button>
+          )))}
+          {kq.length > TIM_TOI_DA && <div className="cs-hint">{qt('chuManConNua', { so: kq.length - TIM_TOI_DA })}</div>}
+        </div>
+      ) : (
+        <>
+          <div className="cs-l">{qt('hayDung')}</div>
+          <div id="qt-hay-dung">{Object.keys(HAY_BAT_TAT).map((x) => hang(MUC.get(x)))}</div>
+          <details className="qn-het">
+            <summary>{qt('moiCongTac', { so: CONG_TAC.length })}</summary>
+            {NHOM.map(([man, ds]) => <div key={man}><div className="cs-l">{man}</div>{ds.map(hang)}</div>)}
+          </details>
+        </>
+      )}
+      {mSua && (
+        <Tam dong={() => datSua(null)}>
+          <CheDoSuaBang key={mSua.khoa + (nhap[mSua.khoa] ? nhap[mSua.khoa].luc : '')} m={mSua} nhap={nhap[mSua.khoa]} soBan={soBan} coSua={coQuyen('nd_sua')} canhBao={sua.canhBao}
+            khiGo={() => {}} khiDaLuu={async () => { await tai(); datSua((s) => (s ? { ...s, canhBao: '' } : s)); }} bao={bao} dong={() => datSua(null)} />
+        </Tam>
+      )}
+    </div>
+  );
+}

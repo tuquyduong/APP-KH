@@ -1,0 +1,3 @@
+Gốc KH-ADMIN-3a + bài của nhánh, KHONG_TRINH_DUYET=1:
+thu_KHADMIN3B: 0 đạt · 3 hỏng — A1 A2 A3 
+SỐ CA cong_cu/thu_KHADMIN3B.js: 3
