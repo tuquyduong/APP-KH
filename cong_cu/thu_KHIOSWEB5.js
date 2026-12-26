@@ -148,6 +148,7 @@ const MAN = [
   ['donhang', '/taikhoan/donhang', true], ['don', '/taikhoan/donhang/TQD41', true], ['hotro', '/taikhoan/hotro', true],
   ['qr', '/mathanhvien', true], ['caiapp', '/cai-app', false], ['moibanbe', '/taikhoan/moiban', true], // KH-GT-1 (gộp 05.12) // KH-CAI-1 (gộp 05.12)
   ['chinhsach', '/chinh-sach-rieng-tu', false], ['xoatk', '/taikhoan/xoa', true], // KH-IOS-WEB-2 (bản 2 gộp 06.12)
+  ['xoatkcong', '/xoa-tai-khoan', false], // KH-ANDROID-3 (26.12)
   ['dieukien', '/dieu-kien-giao-dich', false], // KH-DKGD (11.12)
   ['vetqd', '/ve-tu-quy-duong', false], // KH-PHAP-LY-1 (gộp 10.12) — thêm ở KH-HD-47 (bài này đỏ trên main từ PHAP-LY-1)
   ['thongbao', '/thongbao', true], ['thongbao-khach', '/thongbao', false], // KH-THONG-BAO (hộp tin 🔔 — ai cũng xem) — thêm ở KH-DON-4 (bài này đỏ trên main từ KH-THONG-BAO)

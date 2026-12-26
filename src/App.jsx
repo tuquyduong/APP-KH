@@ -67,6 +67,7 @@ import TaiApp from './pages/TaiApp.jsx';
 import HoSo from './pages/HoSo.jsx';
 import HoTro from './pages/HoTro.jsx';
 import ChinhSach from './pages/ChinhSach.jsx';
+import XoaTaiKhoanCong from './pages/XoaTaiKhoanCong.jsx'; // KH-ANDROID-3: hướng dẫn xoá tài khoản, không cần đăng nhập
 import DieuKien from './pages/DieuKien.jsx'; // KH-DKGD: Điều kiện giao dịch chung (chữ cố định, cùng khuôn trang Chính sách)
 import XoaTaiKhoan, { DaXoaTaiKhoan } from './pages/XoaTaiKhoan.jsx';
 import ManDongY from './components/ManDongY.jsx';
@@ -514,6 +515,7 @@ export default function App() {
         {dangNhap && trang === 'matkhau' && <MatKhauPin lui={luiVe} />}
         {trang === 'hotro' && <HoTro lui={luiVe} moChinhSach={moChinhSach} />}
         {trang === 'chinhsach' && <ChinhSach lui={luiVe} canDongY={dangNhap && canHoiDongY(khachToi)} />}
+        {trang === 'xoatkcong' && <XoaTaiKhoanCong lui={luiVe} daDn={dangNhap} moXoa={() => di(taoDuongDan('xoatk'))} moChinhSach={moChinhSach} />}
         {trang === 'dieukien' && <DieuKien lui={luiVe} dieu={r.tham.dieu} />}
         {trang === 'vetqd' && <VeTuQuyDuong lui={luiVe} mo={(t, tham) => di(taoDuongDan(t, tham))} />}
         {dangNhap && trang === 'xoatk' && <XoaTaiKhoan lui={luiVe} moHoTro={() => di(taoDuongDan('hotro'))} xoaXong={() => { quenMayCua(khachToi && khachToi.sdt); xoaXongTK(); }} />}

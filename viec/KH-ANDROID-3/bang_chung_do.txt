@@ -1,0 +1,5 @@
+KH-ANDROID-3 — gốc main 4faf8232 + bài của nhánh, KHONG_TRINH_DUYET=1.
+== cong_cu/thu_KHANDROID3.js — gốc: 0 đạt · 13 hỏng (chưa có appAndroid.js, chưa có trang)
+SỐ CA cong_cu/thu_KHANDROID3.js: 13
+== cong_cu/thu_KHSUATONG3.js — gốc: 17 đạt · 1 hỏng (K5 thiếu /xoa-tai-khoan)
+SỐ CA cong_cu/thu_KHSUATONG3.js: 18

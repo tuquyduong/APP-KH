@@ -98,3 +98,11 @@ export function khoiChinhSach(md) {
     return h2Dau < 0 || i < h2Dau ? { ...x, loai: 'mo' } : x;
   });
 }
+
+/** Trích nguyên văn một Điều ("## Điều 7. …" tới trước "## " kế tiếp) của văn bản; không có → ''. */
+export function trichDieu(md, so) {
+  const m = new RegExp(`^## \\S+ ${so}\\.[\\s\\S]*?(?=^## |(?![\\s\\S]))`, 'm').exec(String(md || ''));
+  return m ? m[0].trim() : '';
+}
+/** Email liên hệ ghi trong Điều 1 của Chính sách đang dùng (dự phòng khi POS chưa trả email); không có → ''. */
+export const emailChinhSach = (md = chinhSachHienTai()) => (/Email:\s*([^\s·]+@[^\s·]+)/.exec(trichDieu(md, 1)) || [])[1] || '';

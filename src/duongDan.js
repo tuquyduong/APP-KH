@@ -44,6 +44,7 @@ const BANG = [
   { trang: 'don', mau: '/taikhoan/donhang/:ma', tab: 'taikhoan', canDN: true, tieuDe: 'tieuDe.don', cha: '/taikhoan/donhang' },
   { trang: 'xoatk', mau: '/taikhoan/xoa', tab: 'taikhoan', canDN: true, tieuDe: 'tieuDe.xoatk', cha: '/taikhoan' }, // KH-IOS-WEB-2
   { trang: 'chinhsach', mau: '/chinh-sach-rieng-tu', tab: null, tieuDe: 'tieuDe.chinhsach' }, // KH-IOS-WEB-2: ai cũng đọc được (Apple bắt buộc); nút lùi về trang trước, mở thẳng thì Trang chủ
+  { trang: 'xoatkcong', mau: '/xoa-tai-khoan', tab: null, tieuDe: 'tieuDe.xoatkcong' }, // KH-ANDROID-3: hướng dẫn xoá tài khoản, KHÔNG cần đăng nhập (Google Play bắt buộc); xoá thật ở /taikhoan/xoa
   { trang: 'dieukien', mau: '/dieu-kien-giao-dich', tab: null, tieuDe: 'tieuDe.dieukien', tv: { dieu: SO_DIEU } }, // KH-DKGD: ai cũng đọc được; ?dieu=1…13 = cuộn tới Điều đó (dòng chân trang)
   { trang: 'vetqd', mau: '/ve-tu-quy-duong', tab: null, tieuDe: 'tieuDe.vetqd' }, // KH-PHAP-LY-1: ai cũng xem được (thông tin bắt buộc theo Luật TMĐT)
   { trang: 'thongbao', mau: '/thongbao', tab: 'trangchu', tieuDe: 'tieuDe.thongbao', cha: '/trangchu' }, // KH-THONG-BAO: hộp tin 🔔 (ai cũng xem — chưa đăng nhập: tin chung)
