@@ -4,3 +4,5 @@
 - Chưa thử trên máy Android thật (App chưa có bản thử kín).
 - `--day-du` 197/0. Hai cổng đạt.
 - Soát độc lập 1 vòng: ĐẠT, không lỗi chặn. Đã sửa ca A6 (gieo thêm dấu Face ID). Để lại, chờ chủ quán duyệt chữ: Điều 4 nói tệp lưu ra gồm mọi dữ liệu trên máy, thật ra không có tiếng ghi âm, giỏ, ghi chú giao (`chuyenDuLieu.js`, có từ bản 3); `dieu_kien_v2.md` dòng 3 chưa nhắc App Android. `thu_KHANDROID3` B2–B5 còn đọc bản 3 (Điều 7, 8 hai bản giống nhau — ca A4, A7).
+
+HEAD ĐÃ KIỂM: 98e6fac8bac581baabfac010d96411c31805ee03
