@@ -14,5 +14,7 @@
 .tin-o .tin-nd{ font-size:12.5px; color:var(--ink); margin-top:4px; line-height:1.4; white-space:pre-line; }
 .tin-o .tin-cham{ flex:none; width:7px; height:7px; margin-top:6px; background:var(--coral); border-radius:50%; }
 .tin-o.da .tin-cham{ visibility:hidden; }
+.tin-o .hq-btns{ margin:9px 0 6px; }
+.tin-o .hq-b.ghost{ background:var(--white); color:var(--pink-dark); } /* demo .hq-b.ghost */
 .tin-rong{ font-size:13px; color:var(--muted); text-align:center; padding:28px 12px; }
 .tin-khach{ font-size:12.5px; color:var(--muted); margin:4px 2px 12px; }

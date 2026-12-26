@@ -42,6 +42,8 @@ export const THONG_BAO = [
   chuH('tin.tatCa', 'Hộp tin: nút lọc tất cả', 'Tất cả'),
   chuH('tin.nhom.uu_dai', 'Hộp tin: nút lọc / nhãn nhóm Ưu đãi', 'Ưu đãi'),
   chuH('tin.nhom.don_hang', 'Hộp tin: nút lọc / nhãn nhóm Đơn hàng', 'Đơn hàng'),
+  chuH('tin.nhom.tai_khoan', 'Hộp tin: nút lọc / nhãn nhóm Tài khoản (tin báo đăng nhập bằng mã tại quầy)', 'Tài khoản'),
+  chuH('tin.khongPhai', 'Hộp tin: nút dưới tin báo đăng nhập — mở màn đổi mật khẩu', 'Không phải bạn? Đổi mật khẩu'),
   chuH('tin.nhom.tin_quan', 'Hộp tin: nút lọc / nhãn nhóm Tin quán', 'Tin quán'),
   chuH('tin.rong', 'Hộp tin: khi chưa có tin', 'Chưa có tin nào trong 30 ngày qua'),
   chuH('tin.hetHan', 'Hộp tin: nhãn tin đã hết hạn (tin làm mờ)', 'Đã hết hạn'),

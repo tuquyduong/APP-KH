@@ -148,17 +148,19 @@ async function docTin(data) {
   try { d = data ? data.json() : null; } catch { /* JSON hỏng */ }
   if (!d || typeof d !== 'object') return { ...(await chuMacDinh()), ma: '', mo: '', tin: '' };
   const ma = maDon(d.ma_don), tin = idTin(d.id), mo = moTin(d.mo) || (d.loai !== 'don_san_sang' && (d.loai === 'khuyen_mai' || (typeof d.mo === 'string' && d.mo)) ? 'trang_chu' : ''); // `mo` lạ → Trang chủ (App kiểm đủ)
+  if (d.loai === 'dang_nhap_quay') return { tieuDe: chuoiCo(d.tieu_de) || CHU_DU_PHONG.tieuDe, noiDung: chuoiCo(d.noi_dung), ma: '', mo: '', tin: '', hop: true }; // v73: đăng nhập bằng mã tại quầy → hộp tin
   return chuoiCo(d.tieu_de) ? { tieuDe: d.tieu_de, noiDung: chuoiCo(d.noi_dung), ma, mo, tin } : { ...(await chuMacDinh()), ma, mo, tin };
 }
 
 self.addEventListener('push', (e) => {
   e.waitUntil(docTin(e.data).then((t) => self.registration.showNotification(t.tieuDe, { body: t.noiDung, icon: ANH_TIN, ...(t.ma ? { tag: t.ma } : t.tin ? { tag: `tin-${t.tin}` } : {}),
-    data: { ma_don: t.ma, ...(t.mo ? { mo: t.mo, tin: t.tin } : {}) } })));
+    data: { ma_don: t.ma, ...(t.mo ? { mo: t.mo, tin: t.tin } : {}), ...(t.hop ? { hop: true } : {}) } })));
 });
 
 /** Chỗ mở khi chạm tin: có `mo` → /trangchu?mo=&tin= (App mở theo `mo`); đơn → /don/<mã>; lạ → Trang chủ. */
 function duongCham(dl) {
   const d = dl || {};
+  if (d.hop === true) return '/thongbao';
   if (moTin(d.mo)) { const q = new URLSearchParams({ mo: d.mo }); if (idTin(d.tin)) q.set('tin', d.tin); return `/trangchu?${q}`; }
   return maDon(d.ma_don) ? `/don/${d.ma_don}` : '/trangchu';
 }
