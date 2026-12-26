@@ -19,3 +19,4 @@
 ## 26.12 — ghép main 529eb06d
 - Vướng dip_tet.css + thu_KHDIPLE (KH-THU-TONG-2: màu hai bên màn mở) → giữ bản phủ kín, bỏ J0; sổ quyết định giữ cả hai đoạn.
 
+HEAD ĐÃ KIỂM: 7aebba6982266f099f16242240ea3b2c3cb64590
