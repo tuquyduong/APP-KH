@@ -19,4 +19,7 @@
 ## 26.12 — ghép main 529eb06d
 - Vướng dip_tet.css + thu_KHDIPLE (KH-THU-TONG-2: màu hai bên màn mở) → giữ bản phủ kín, bỏ J0; sổ quyết định giữ cả hai đoạn.
 
-HEAD ĐÃ KIỂM: 7aebba6982266f099f16242240ea3b2c3cb64590
+## 26.12 19:10 — chat App KH ghép main 0ebdacf7 (KH-HD73)
+- Không vướng. `--day-du` 196/0; Chromium KHDIPLE 137/0, KHTET1 42/0. Chủ quán đã duyệt nội dung 13:19.
+
+HEAD ĐÃ KIỂM: 68e84e66179ce0028293b23267dc4b554a907ba5
