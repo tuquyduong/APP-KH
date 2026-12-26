@@ -44,6 +44,8 @@ export const MAU_DIP = ['do', 'hong', 'xanh', 'lam', 'cam'];
 export const LAP_DIP = ['1', 'd', 'a']; // chỉ một lần · hằng năm theo dương · hằng năm theo âm
 export const CHE_DIP = ['lich', 'bat', 'tat'];
 const MA_TET = 'tet';
+/** Tết Dương lịch (KH-DIP-2, chủ quán 26.12.2026 chọn dùng luôn áo Tết đỏ son): 30/12 → hết 02/01 hằng năm. */
+export const DUONG_LICH = { ma: 'duongLich', tu: '2026-12-30', den: '2027-01-02', lap: 'd', che: 'lich' };
 const laNgay = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) && !!ngayCua(s);
 const jd = (chuoi) => { const n = ngayCua(chuoi); return n ? LUNAR.jdFromDate(n.d, n.m, n.y) : NaN; };
 const trongVong = (x, a, b) => (a <= b ? x >= a && x <= b : x >= a || x <= b); // khoảng vắt qua cuối năm

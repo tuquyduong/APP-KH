@@ -50,6 +50,11 @@ const DIP = { ten: 'Sinh nhật quán', tu: '2027-02-05', den: '2027-02-06', lap
   k('H1 cách 10 ngày: xem 9 ngày trước → chưa; đúng 10 ngày (qua năm mới) → hiện; chưa xem / mốc hỏng / mốc ở tương lai → hiện', !M.canHienManDau('2026-12-26', '2027-01-04', 10) && M.canHienManDau('2026-12-26', '2027-01-05', 10) && M.canHienManDau(null, '2027-01-05', 10) && M.canHienManDau('x', '2027-01-05', 10) && M.canHienManDau('2027-02-01', '2027-01-05', 10));
   k('H2 mở từ thông báo, QR hoá đơn, link món / đơn → không màn mở; mở App / Trang chủ → có', M.moTuCua('/', '') && M.moTuCua('/trangchu', '') && !M.moTuCua('/trangchu', '?mo=don&tin=3') && !M.moTuCua('/', '?ma=ABC') && !M.moTuCua('/don/TQD1', '') && !M.moTuCua('/mon/tra', ''));
   k('H3 /admin: mặc định 10 và 1; chỉ nhận số nguyên 1–365', mucSo.map((x) => x.macDinh).join() === '10,1' && mucSo.every((x) => N.hopLe(x, '3') && ['0', '366', '', 'ba', '1.5', '-2'].every((v) => !N.hopLe(x, v))));
+  // Tết Dương lịch (KH-DIP-2, chủ quán 26.12.2026: dùng áo Tết đỏ son đã chốt)
+  const DL = D.DUONG_LICH || { ma: 'x', tu: '', den: '' }, mucN = (x) => DANH_MUC.find((y) => y.khoa === x);
+  k('J1 Tết Dương lịch: 30/12 → hết 02/01, năm nào cũng vậy; 29/12, 03/01 không', ['2026-12-30', '2026-12-31T23:59:00', '2027-01-01', '2027-01-02T23:59:00', '2031-12-30', '2032-01-02'].every((x) => D.trongDip(DL, x)) && !['2026-12-29', '2027-01-03', '2031-12-29', '2032-01-03'].some((x) => D.trongDip(DL, x)));
+  k('J2 không đụng Tết Nguyên đán (10 năm); dịp chủ quán tự thêm ngắn ngày hơn vẫn thắng', Array.from({ length: 10 }, (_, i) => 2027 + i).every((n) => bat(DL, n).filter((x) => x.startsWith(String(n))).length === 4 && bat(DL, n).every((x) => !D.trongTet(x))) && ten(D.chonDip([{ ...DIP, tu: '2027-01-01', den: '2027-01-01' }, DL, tet], '2027-01-01')) === 'Sinh nhật quán');
+  k('J3 khoá /admin: tắt được, ba câu chữ riêng không nhắc năm âm; nền ngang có tệp thật', mucN('hien.dip.duongLich')?.macDinh === true && ['chuc', 'chao', 'nhan'].every((x) => mucN(`dip.duongLich.${x}`)?.loai === 'chu' && !/\{nam\}|Xuân/.test(mucN(`dip.duongLich.${x}`).macDinh)) && fs.existsSync(path.join(GOC, 'public', mucN('dip.tet.anhNgang')?.macDinh || 'khong')));
   if (process.env.KHONG_TRINH_DUYET === '1') console.log('  BỎ QUA: KHONG_TRINH_DUYET=1');
   else {
     let pw = null;
@@ -74,8 +79,8 @@ async function trinhDuyet(pw) {
   const HTML = docTho('index.html').replace(/<script type="module"[^>]*><\/script>/, '<script src="/bundle.js"></script>').replace('</head>', `<style>${[...tep].map(cssTron).join('\n')}</style></head>`);
   const trinh = await pw.chromium.launch({ args: ['--no-sandbox'] });
 
-  async function mo(ten, { bay = '2026-12-25T10:00:00', nd = {}, manDau = false, khach = true, rong = 390, daXem = null, duong = '/trangchu', cho = '#home .topbar', iphone = false } = {}, chay) {
-    const ctx = await trinh.newContext({ viewport: { width: rong, height: rong > 1000 ? 800 : 844 }, timezoneId: 'Asia/Ho_Chi_Minh' });
+  async function mo(ten, { bay = '2026-12-25T10:00:00', nd = {}, manDau = false, khach = true, rong = 390, cao = 0, daXem = null, duong = '/trangchu', cho = '#home .topbar', iphone = false } = {}, chay) {
+    const ctx = await trinh.newContext({ viewport: { width: rong, height: cao || (rong > 1000 ? 800 : 844) }, timezoneId: 'Asia/Ho_Chi_Minh' });
     // Khung App iPhone giả: chạm thông báo lúc App tắt hẳn → cầu nối báo tin sau lần vẽ đầu
     if (iphone) await ctx.addInitScript(() => { window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', isPluginAvailable: () => true, Plugins: new Proxy({}, { get: () => new Proxy({}, { get: (_, f) => (f === 'addListener' ? async (ten4, cb) => { if (ten4 === 'pushNotificationActionPerformed') setTimeout(() => cb({ notification: { data: { mo: 'menu', id: '3', loai: 'khuyen_mai' } } }), 50); return { remove() {} }; } : async () => ({})) }) }) }; });
     await ctx.addInitScript(({ nd, manDau, khach, daXem }) => {
@@ -135,6 +140,25 @@ async function trinhDuyet(pw) {
       k(`F2 [${ca} ${rong}] nền ${sang ? 'sáng' : 'tối'} → lớp chữ đúng`, (await t.locator('.tet-chuc.nen-sang').count()) === (sang ? 1 : 0));
     });
   }
+  // Tết Dương lịch trên App thật + màn mở phủ kín (KH-DIP-2)
+  await mo('duong-lich', { bay: '2026-12-31T09:00:00' }, async (t) => {
+    const l4 = await lop(t);
+    k('J4 31/12: App tự mặc áo đỏ son đủ chỗ; chữ Năm mới, không nhắc năm âm', /dip-tet/.test(await lop(t)) && ['manMo', 'goc', 'chao', 'banner', 'the', 'nen', 'roi', 'tab', 'nut'].every((c) => l4.includes(`tetco-${c}`)) && (await chu(t, '#home .tet-chao')) === 'Chúc Mừng Năm Mới — Bình an, khoẻ mạnh' && /^năm mới$/i.test(await chu(t, '.tet-nhan')) && !/Xuân|Tết/i.test((await chu(t, '#home .tet-chao')) + (await chu(t, '.tet-nhan'))));
+    k('J4 lời chúc một dòng ở 390 px', await t.evaluate(() => { const e = document.querySelector('#home .tet-chao'); return e.getClientRects().length === 1 && e.offsetHeight < 26; }));
+    await anh(t, 'duonglich_trangchu');
+  });
+  await mo('duong-lich-tat', { bay: '2026-12-31T09:00:00', nd: { 'hien.dip.duongLich': false } }, async (t) => { k('J5 tắt ở /admin → ngày thường', !/dip-tet/.test(await lop(t))); });
+  await mo('het-duong-lich', { bay: '2027-01-03T00:05:00' }, async (t) => { k('J5 sang 03/01 → tự trở lại ngày thường', !/dip-tet/.test(await lop(t))); });
+  const TU_THEM = { 'dip.ds': [{ ...DIP, che: 'bat' }] }, TET_BAT = { 'dip.tet.batNgay': true };
+  for (const [ten3, rong, cao, nd3, ngang] of [['mtb-doc', 820, 1180, TET_BAT, false], ['mtb-ngang', 1180, 820, TET_BAT, true], ['may-tinh', 1440, 900, TET_BAT, true], ['dt-xoay-ngang', 844, 390, TET_BAT, true], ['tu-them-ngang', 1280, 800, TU_THEM, false], ['mau-a-ngang', 1280, 800, { ...TET_BAT, 'dip.tet.mauA': true }, false],
+    ['doi-anh-doc', 1280, 800, { ...TET_BAT, 'dip.tet.anhManMo': '/anh/tet/man_mo_a.webp' }, false]]) await mo(`phu-kin-${ten3}`, { nd: nd3, manDau: true, rong, cao }, async (t) => {
+    const l = await t.evaluate(() => { const g = (s) => document.querySelector('#splashOverlay ' + s).getBoundingClientRect(), m = g('.tet-mo'), w = [...document.querySelectorAll('#splashOverlay .e3-w')].map((e) => e.getBoundingClientRect()), c = g('.tet-chuc'), lg = g('.e3-em img'), giua = innerWidth / 2;
+      return { kin: m.left <= 0 && m.top <= 0 && m.right >= innerWidth && m.bottom >= innerHeight, lech: [(lg.left + lg.right) / 2, (w[0].left + w[w.length - 1].right) / 2, (c.left + c.right) / 2].map((x) => Math.abs(x - giua)), vua: lg.top > 0 && c.bottom < innerHeight, anh: getComputedStyle(document.querySelector('#splashOverlay .tet-mo')).backgroundImage }; });
+    k(`J6 [${ten3}] nền phủ kín màn; logo, tên, lời chúc đúng giữa và nằm trọn trong màn`, l.kin && l.vua && l.lech.every((x) => x < 1.5), JSON.stringify(l));
+    k(`J6 [${ten3}] ${ngang ? 'dùng nền ngang' : 'dùng ảnh dọc'}`, /man_mo_b_ngang/.test(l.anh) === ngang, l.anh);
+    k(`J6 [${ten3}] "Bỏ qua" vẫn bấm được`, await t.evaluate(() => { const b = document.querySelector('#skipBtn'), r = b.getBoundingClientRect(); return b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }));
+    if (process.env.LUU_ANH_DIR) { await t.waitForTimeout(3600); await anh(t, `phukin_${ten3}`); }
+  });
   const truoc = (n) => new Date(Date.now() + 7 * 3600e3 - n * 86400e3).toISOString().slice(0, 10);
   const coMan = (t) => t.locator('#splashOverlay').count();
   const DIP_NAY = { ...DIP, tu: truoc(3), den: truoc(-3) };

@@ -1,10 +1,13 @@
 import { useEffect } from 'react';
 import { nd, ndAnh, ndDau, ndDs, ndHien } from '../noiDung/nd.js';
-import { CHO_TET, MAU_DIP, chonDip, dipDangBat, namTet, trongDip } from '../dipLe.js';
+import { CHO_TET, DUONG_LICH, MAU_DIP, chonDip, dipDangBat, namTet, trongDip } from '../dipLe.js';
 import { bayGio } from '../bayGio.js';
 import { khoGioHoatDong } from '../gioHoatDong.js';
 import { dungKho } from '../kho.js';
 import '../giaoDien/dip_tet.css';
+
+// Nền ngang có sẵn vẽ theo ảnh dọc mẫu B có sẵn: chủ quán thay ảnh dọc mà chưa thay ảnh ngang → bỏ nền ngang (khỏi lệch bộ), màn rộng dùng ảnh dọc + hai bên mờ.
+const nenNgang = (mauA, mo, ngang) => (mauA || (/\/tet\/man_mo_b_ngang\.webp$/.test(ngang) && !/\/tet\/man_mo_b\.webp$/.test(mo)) ? '' : ngang);
 
 /**
  * Áo đang khoác — theo giờ POS và /admin. `dip`: 'tet' (áo Tết có sẵn) | 'them' (dịp chủ quán tự thêm, `dip.ds`) | null.
@@ -14,18 +17,20 @@ export function dipHienTai() {
   const hom = bayGio();
   const batNgay = ndHien('dip.tet.batNgay');
   const tet = { ma: 'tet', che: batNgay ? 'bat' : dipDangBat(hom, { theoLich: ndHien('hien.dip.tet') }) ? 'lich' : 'tat' };
-  const d = chonDip([...ndDs('dip.ds'), tet], hom);
+  const duongLich = { ...DUONG_LICH, che: ndHien('hien.dip.duongLich') ? 'lich' : 'tat' };
+  const d = chonDip([...ndDs('dip.ds'), duongLich, tet], hom);
   if (!d) return { dip: null, nam: '' };
   const co = (ngay) => trongDip(d, ngay); // ngày `ngay` có thuộc chính dịp này không (màn mở: lần đầu của dịp)
-  if (d.ma !== 'tet') {
+  if (!d.ma) { // dịp chủ quán tự thêm (dip.ds không có `ma`)
     const dau = () => 'dip.ds';
     return { dip: 'them', nam: '', dau, co, ao: { mau: MAU_DIP.includes(d.mau) ? d.mau : 'do', nenSang: d.nen === 'sang', chuc: d.chuc, chao: [d.chuc, d.nho].filter(Boolean).join(' — '), nhan: d.ten,
       mo: d.anhMo, goc: d.anhGoc, the: d.anhThe, canh: d.anhRoi, hoa: d.anhRoi, hoaNha: d.anhRoi } };
   }
-  const nam = namTet(hom), mauA = ndHien('dip.tet.mauA');
-  const dau = (k) => ({ chuc: 'dip.tet.chuc', chao: 'dip.tet.chao', nhan: 'dip.tet.nhan', the: 'dip.tet.anhThe', mo: mauA ? 'dip.tet.anhManMoA' : 'dip.tet.anhManMo' }[k]);
-  return { dip: 'tet', nam, dau, co, ao: { mau: 'do', nenSang: mauA, chuc: nd('dip.tet.chuc'), chao: nd('dip.tet.chao', { nam }), nhan: nd('dip.tet.nhan', { nam }),
-    mo: ndAnh(dau('mo')), goc: ndAnh('dip.tet.anhGoc'), the: ndAnh('dip.tet.anhThe'), canh: ndAnh('dip.tet.anhCanh'), hoa: ndAnh('dip.tet.anhHoa'), hoaNha: ndAnh('dip.tet.anhHoaNha') } };
+  // Tết Nguyên đán và Tết Dương lịch: chung ảnh + 9 công tắc của áo Tết, khác chữ (Tết Dương lịch không nhắc năm âm)
+  const nam = namTet(hom), mauA = ndHien('dip.tet.mauA'), goc = d.ma === DUONG_LICH.ma ? 'dip.duongLich' : 'dip.tet';
+  const dau = (k) => ({ chuc: `${goc}.chuc`, chao: `${goc}.chao`, nhan: `${goc}.nhan`, the: 'dip.tet.anhThe', mo: mauA ? 'dip.tet.anhManMoA' : 'dip.tet.anhManMo' }[k]);
+  return { dip: 'tet', nam, dau, co, ao: { mau: 'do', nenSang: mauA, chuc: nd(dau('chuc')), chao: nd(dau('chao'), { nam }), nhan: nd(dau('nhan'), { nam }),
+    mo: ndAnh(dau('mo')), ngang: nenNgang(mauA, ndAnh(dau('mo')), ndAnh('dip.tet.anhNgang')), goc: ndAnh('dip.tet.anhGoc'), the: ndAnh('dip.tet.anhThe'), canh: ndAnh('dip.tet.anhCanh'), hoa: ndAnh('dip.tet.anhHoa'), hoaNha: ndAnh('dip.tet.anhHoaNha') } };
 }
 const CAN = { manMo: 'mo', goc: 'goc', the: 'the', roi: 'canh', chao: 'chao', banner: 'nhan' }; // chỗ cần ảnh / chữ: dịp tự thêm bỏ trống → bỏ chỗ đó
 const choBat = (h, cho) => !!h.dip && (h.dip === 'tet' ? ndHien(`hien.dip.tet.${cho}`) : !CAN[cho] || !!h.ao[CAN[cho]]);
@@ -68,7 +73,8 @@ export function NenManMo() {
   const h = dipHienTai();
   if (!choBat(h, 'manMo')) return null;
   return (
-    <div className={`tet-mo${h.ao.nenSang ? ' nen-sang' : ''}`} style={{ backgroundImage: `url("${h.ao.mo}")` }} {...ndDau(h.dau('mo'))}>
+    <div className={`tet-mo${h.ao.nenSang ? ' nen-sang' : ''}${h.ao.ngang ? ' co-ngang' : ''}`} style={{ backgroundImage: `url("${h.ao.mo}")`, '--tet-ngang': h.ao.ngang ? `url("${h.ao.ngang}")` : undefined }} {...ndDau(h.dau('mo'))}>
+      {!h.ao.ngang && <b />}
       {choBat(h, 'roi') && [12, 38, 64, 88].map((x, i) => <i key={x} style={{ left: `${x}%`, animationDelay: `${-i * 2.1}s` }} />)}
     </div>
   );

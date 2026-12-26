@@ -150,7 +150,7 @@ async function trinhDuyet(pw) {
   });
   await mo('man-mo-rong', { nd: { 'dip.tet.batNgay': true }, manDau: true, rong: 1280 }, async (t) => {
     await t.waitForSelector('#splashOverlay .tet-mo', { state: 'attached' });
-    k('D3 màn rộng 1280: ảnh Tết nằm trong cột giữa (không phủ hết bề ngang, không cắt thành dải)', await t.evaluate(() => { const r = document.querySelector('.tet-mo').getBoundingClientRect(); return r.left > 100 && r.width < 800 && r.width / r.height > 0.45; }));
+    k('D3 màn rộng 1280: nền ngang phủ kín màn (KH-DIP-2, chủ quán 26.12)', await t.evaluate(() => { const e = document.querySelector('.tet-mo'), r = e.getBoundingClientRect(); return r.left <= 0 && r.width >= innerWidth && /man_mo_b_ngang/.test(getComputedStyle(e).backgroundImage); }));
   });
   await trinh.close();
 }

@@ -87,6 +87,8 @@ const CHU = {
   'dip.moi': 'Dịp mới',
   'dip.tet': 'Tết Nguyên đán',
   'dip.tetGhi': '23 tháng Chạp → mùng 10, App tự tính. Sửa: tìm "Áo Tết"',
+  'dip.duongLich': 'Tết Dương lịch',
+  'dip.duongLichGhi': '30/12 → 02/01 hằng năm, dùng ảnh áo Tết. Sửa chữ hoặc tắt: tìm "Tết Dương lịch"',
   'dip.trong': 'Chưa có dịp nào chị tự thêm.',
   'dip.f.ten': 'Tên dịp (hiện ở nhãn banner)',
   'dip.f.tu': 'Bật từ ngày',
