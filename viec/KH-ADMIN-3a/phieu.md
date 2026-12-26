@@ -17,11 +17,12 @@ src/pages/TaiKhoan.jsx
 src/pages/TaiKhoanVangLai.jsx
 src/giaoDien/che_do_sua.css
 cong_cu/thu_KHADMIN3A.js
+cong_cu/thu_KHADMIN1.js
 CLAUDE.md
 viec/KH-ADMIN-3a/*
 viec/KH-ADMIN-3a/so_anh/*
 ## Bài cũ đổi theo luật mới
-(không)
+- cong_cu/thu_KHADMIN1.js — C1: từ "không màn khách nào dẫn tới /admin" thành "chỉ nút Chỉnh sửa App, chỉ trên máy có dấu" (chủ quán 26.12 19:37)
 ## Bài thử cũ sửa
 (không)
 ## Nghiệm thu
