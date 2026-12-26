@@ -235,6 +235,13 @@ async function dungManFaceId() {
     const bo = v3.split('\n').filter((x) => !v2.includes(x)).length;
     k('I4 ngoài các chỗ Face ID, chữ v3 = v2 (đúng 9 dòng khác) — bản v2 đã phát hành không bị sửa', bo === 9 && !v2.includes('Face ID'), `${bo} dòng`);
   }
+  { // [J] nút gọn kiểu A2 ở Đăng nhập (chủ quán chọn 26.12 12:41)
+    const dn = docTho('src/pages/DangNhap.jsx'), css = docTho('src/giaoDien/face_id.css'), nut = (dn.match(/<button[^>]*className="fd-nut"[\s\S]*?<\/button>/) || [''])[0], gui = dn.indexOf('type="submit" className="checkout-btn giua" disabled={dang || !sdt');
+    k('J1 nút Face ID là ô biểu tượng ĐỨNG SAU nút Đăng nhập (Enter vẫn gửi mật khẩu), type=button, chỉ khi coFaceId', gui > 0 && dn.indexOf('className="fd-nut"') > gui && /type="button"/.test(nut) && /\{coFaceId && <button[^>]*className="fd-nut"/.test(dn));
+    k('J2 nút chỉ có hình → có tên đọc được + sửa được ở /admin', /aria-label=\{nd\('fd\.nut'\)\}/.test(nut) && /ndDau\('fd\.nut'\)/.test(nut) && !/<Chu/.test(nut));
+    k('J3 không còn nút lớn, vạch "hoặc dùng mật khẩu", nút Đăng nhập viền', !/fd-hoac|fd\.hoac|fd-phu/.test(dn + css + docTho('src/noiDung/nd/faceId.js')));
+    k('J4 ô chạm ≥ 44, viền đậm 2 px, nền hồng nhạt của demo', /\.fd-nut\{ width:56px; min-height:56px;[^}]*border:2px solid var\(--pink-dark\); background:#FBE7EC/.test(css));
+  }
   console.log(`\n${dat} đạt · ${hong} hỏng`);
   process.exit(hong ? 1 : 0);
 })();

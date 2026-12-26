@@ -4,6 +4,7 @@
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
 ## 26.12.2026
+- **12:41 — Nút Face ID / vân tay ở Đăng nhập làm gọn, chọn "A2" (FACEID-2):** ô biểu tượng cạnh nút Đăng nhập, nền hồng nhạt, viền hồng đậm, nét dày. Thay nút lớn của demo 25.12. Chỉ hiện trên máy đã bật.
 - **09:18 — Đẩy KH-HD70 lên main, cho ghi đè nhánh viec/KH-HD70:** chủ quán đồng ý.
 - **08:13 — Tần suất màn mở (KH-DIP-LE):** "Màn mở 10 ngày mở 1 lần, ngày lễ ok (cho vào cài đặt admin để tuỳ chỉnh ngày)". Ngày thường cách 10 ngày; dịp lễ mỗi ngày một lần, lần đầu của dịp đủ ~6 giây, các ngày sau ~3 giây; không hiện khi mở từ thông báo, link đơn / món, QR hoá đơn. Hai số ngày sửa ở /admin: `splash.soNgay`, `splash.soNgayDip`. Thay cách "mỗi ngày một lần" (01.11).
 - **08:13 — Đẩy KH-DIP-LE lên main khi soát đạt:** chủ quán đồng ý.
