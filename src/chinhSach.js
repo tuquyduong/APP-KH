@@ -3,7 +3,7 @@
 // Tệp chữ nạp bằng `import.meta.glob` (Vite) bọc try/catch: bản dựng thử bằng esbuild / Node không có glob → bảng rỗng, KHÔNG làm vỡ các bài thử dựng App.
 
 /** Số phiên bản chính sách App đang dùng — CHỈ trong mã, không hiện trên trang. Đổi chính sách = tệp `v<N+1>` + tăng số này (việc sau). */
-export const PHIEN_BAN_CHINH_SACH = 3; // v3 = v2 + đăng nhập bằng Face ID / vân tay (chủ quán 25.12 21:20); thêm loại dữ liệu → khách đồng ý lại một lần (Điều 13)
+export const PHIEN_BAN_CHINH_SACH = 4; // v3 = + Face ID / vân tay (25.12); v4 = + App trên điện thoại Android (chủ quán duyệt chữ 26.12 19:34) → khách đồng ý lại một lần
 /**
  * Công tắc Điều kiện giao dịch chung (KH-DKGD). TẮT: trang /dieu-kien-giao-dich vẫn mở được bằng đường dẫn (chủ quán xem trước), nhưng 5 dòng của nó ở chân trang
  * và trang "Về Tứ Quý Đường & chính sách" ẨN. Chủ quán chốt bật CÙNG Chính sách bản 3 ở lần gộp cuối (QĐ 10.12 19:25): đổi thành true cùng lúc PHIEN_BAN_CHINH_SACH = 2.

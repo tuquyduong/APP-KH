@@ -229,7 +229,7 @@ async function dungManFaceId() {
     const doc2 = (f) => { try { return require('fs').readFileSync(require('path').join(__dirname, '..', f), 'utf8'); } catch { return ''; } };
     const v2 = doc2('src/noiDung/coDinh/chinh_sach_v2.md'), v3 = doc2('src/noiDung/coDinh/chinh_sach_v3.md');
     const dieu = (n) => { const a = v3.indexOf(`## Điều ${n}.`), b = v3.indexOf(`## Điều ${n + 1}.`); return a < 0 ? '' : v3.slice(a, b < 0 ? undefined : b); };
-    k('I1 App dùng Chính sách số 3 (khách đồng ý lại một lần)', /export const PHIEN_BAN_CHINH_SACH = 3;/.test(doc2('src/chinhSach.js')));
+    k('I1 App dùng Chính sách từ số 4 trở lên (bản 3 thêm Face ID, bản 4 thêm Android — KH-CS-4)', Number((/export const PHIEN_BAN_CHINH_SACH = (\d+);/.exec(doc2('src/chinhSach.js')) || [])[1]) >= 4);
     k('I2 Điều 2: nêu đủ thứ POS lưu (mã khoá công khai, loại máy, ngày bật, lần dùng gần nhất) + không bao giờ nhận khuôn mặt / vân tay', ['mã khoá công khai', 'loại máy', 'ngày bật', 'lần dùng gần nhất', 'không bao giờ nhận, không lưu và không thể xem khuôn mặt hay vân tay'].every((c) => dieu(2).includes(c)));
     k('I3 Điều 4, 7, 8, 9 và dòng hiệu lực đều nhắc Face ID', [4, 7, 8, 9, 13].every((n) => dieu(n).includes('Face ID / vân tay')) && dieu(7).includes('mã khoá đăng nhập bằng Face ID / vân tay của bạn được xoá ngay'));
     const bo = v3.split('\n').filter((x) => !v2.includes(x)).length;

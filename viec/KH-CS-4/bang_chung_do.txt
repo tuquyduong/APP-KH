@@ -1,0 +1,11 @@
+Gốc main fd602617 + bài của nhánh, KHONG_TRINH_DUYET=1:
+thu_KHCS4: 1 đạt · 7 hỏng — A1 A3 A4 A5 A6 A7 A8 
+thu_KHCS2BAT: 2 đạt · 1 hỏng — A1 
+thu_KHDIACHICS: 10 đạt · 1 hỏng — A0 
+thu_KHHD64: 85 đạt · 1 hỏng — J5 
+thu_KHFACEID1: 61 đạt · 1 hỏng — I1 
+SỐ CA cong_cu/thu_KHCS4.js: 8
+SỐ CA cong_cu/thu_KHCS2BAT.js: 3
+SỐ CA cong_cu/thu_KHDIACHICS.js: 11
+SỐ CA cong_cu/thu_KHHD64.js: 86
+SỐ CA cong_cu/thu_KHFACEID1.js: 62
