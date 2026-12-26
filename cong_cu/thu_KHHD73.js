@@ -82,7 +82,8 @@ async function trinhDuyet(pw) {
   const luu = process.env.LUU_ANH_DIR;
   for (const rong of [360, 390, 1280]) {
     const pos = taoPos(); pos.tinh.hopTin = true;
-    pos.tin = [TIN_Q, { id: 'd5', nhom: 'don_hang', tieu_de: 'Đơn APP0005 đã sẵn sàng', noi_dung: 'Mời bạn tới quầy nhận.', luc: '2026-12-09T09:00:00', het_han: null, mo: 'don:A5' }];
+    pos.tin = [TIN_Q, { id: 'd5', nhom: 'don_hang', tieu_de: 'Đơn APP0005 đã sẵn sàng', noi_dung: 'Mời bạn tới quầy nhận.', luc: '2026-12-09T09:00:00', het_han: null, mo: 'don:A5' },
+      { id: '31', nhom: 'uu_dai', tieu_de: 'Giờ vàng', noi_dung: 'x', luc: '2026-12-08T09:00:00', het_han: null, mo: 'menu' }, { id: '30', nhom: 'tin_quan', tieu_de: 'Tin quán', noi_dung: 'x', luc: '2026-12-08T08:00:00', het_han: null, mo: 'menu' }]; // đủ bốn nhóm: hàng lọc năm nút chật nhất
     pos.token.set('tok-q', SDT);
     const ctx = await trinh.newContext({ viewport: { width: rong, height: 844 }, timezoneId: 'Asia/Ho_Chi_Minh' });
     await ctx.addInitScript((v) => { localStorage.setItem('kh_ngay_man_dau', new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10)); localStorage.setItem('kh_token', localStorage.getItem('kh_token') || 'tok-q'); localStorage.setItem('kh_chu', v); localStorage.setItem('kh_qua_bao', '1'); }, vet);
@@ -93,7 +94,7 @@ async function trinhDuyet(pw) {
     const the = t.locator('#hoptin .tin-o', { hasText: 'Đăng nhập bằng mã tại quầy' }), nut = the.getByRole('button', { name: 'Không phải bạn? Đổi mật khẩu' });
     await nut.waitFor();
     k(`C1 [${rong}] tin có nhãn "Tài khoản", có nút; tin đơn không có nút`, /Tài khoản ·/.test(await the.innerText()) && (await t.locator('#hoptin [data-nd="tin.khongPhai"]').count()) === 1);
-    k(`C1 [${rong}] nút lọc "Tài khoản" có, không tràn ngang`, (await t.locator('#hoptin .tin-loc [role=tab]').allTextContents()).includes('Tài khoản') && await t.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    k(`C1 [${rong}] nút lọc "Tài khoản" có, không tràn ngang`, (await t.locator('#hoptin .tin-loc [role=tab]').allTextContents()).includes('Tài khoản') && await t.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('#hoptin .tin-loc button')].every((b) => b.scrollWidth <= b.clientWidth + 1 && b.offsetHeight < 60)));
     if (luu) { fs.mkdirSync(luu, { recursive: true }); await t.waitForTimeout(300); await t.screenshot({ path: path.join(luu, `hop_tin_${rong}.png`) }); }
     await the.locator('.t').click(); await t.waitForTimeout(300);
     k(`C2 [${rong}] chạm thẻ → đã đọc, vẫn ở hộp tin, nút còn`, new URL(t.url()).pathname === '/thongbao' && /\bda\b/.test(await the.getAttribute('class')) && await nut.isVisible());
