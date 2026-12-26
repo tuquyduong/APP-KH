@@ -13,10 +13,11 @@ src/pages/QuanTri.jsx
 src/noiDung/quanTri.js
 src/giaoDien/che_do_sua.css
 cong_cu/thu_KHADMIN3B.js
+cong_cu/thu_KHDON3.js
 viec/KH-ADMIN-3b/*
 viec/KH-ADMIN-3b/so_anh/*
 ## Bài cũ đổi theo luật mới
-(không)
+- cong_cu/thu_KHDON3.js — B2: `mucHien` chuyển sang CheDoSuaBang.jsx để trang /admin dùng chung; thêm kiểm trang /admin
 ## Bài thử cũ sửa
 (không)
 ## Nghiệm thu
