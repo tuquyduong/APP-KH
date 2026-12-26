@@ -7,4 +7,4 @@
 
 - Soát độc lập: ĐẠT, 4 ghi chú không chặn (nhãn "Đã thanh toán" khi chỉ hoàn vào tài khoản: chờ POS KH-THEM-TT-2).
 
-HEAD ĐÃ KIỂM: b71e7a8ccc1002900639211071bcfc2e6c572d06
+HEAD ĐÃ KIỂM: d3e3743fbe0cf6ad983a187bc740d69212295f78
