@@ -26,9 +26,9 @@ cong_cu/thu_KHIOSWEB5.js
 viec/KH-ANDROID-3/*
 viec/KH-ANDROID-3/so_anh/*
 ## Bài cũ đổi theo luật mới
-cong_cu/thu_KHSUATONG3.js — K5: "Đi tới màn" thêm một đường dẫn /xoa-tai-khoan
+- cong_cu/thu_KHSUATONG3.js — K5: "Đi tới màn" thêm một đường dẫn /xoa-tai-khoan
 ## Bài thử cũ sửa
-(không)
+- cong_cu/thu_KHIOSWEB5.js — danh sách màn đo khít cạnh trên thêm /xoa-tai-khoan (chỉ chạy trong Chromium)
 ## Nghiệm thu
 - `thu_KHANDROID3` đỏ trên main, xanh sau vá (tĩnh + Chromium). `--day-du`, hai cổng xanh.
 - Mọi chữ mới có khoá + `data-nd`, sửa được ở /admin (nhóm "Xoá tài khoản", khoá `xtc.*`; `dl.luu.canhBaoGon`), tới được qua Đi tới màn / Tìm chữ.
