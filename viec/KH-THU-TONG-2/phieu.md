@@ -6,6 +6,7 @@
 ## Phạm vi
 src/pages/Don.jsx
 src/giaoDien/dip_tet.css
+src/noiDung/nd/donHang.js
 cong_cu/thu_KHHD70.js
 cong_cu/thu_KHDIPLE.js
 cong_cu/thu_KHHOANNGOAI.js
@@ -13,9 +14,9 @@ viec/KH-THU-TONG-2/*
 viec/KH-THU-TONG-2/so_anh/*
 viec/KH-THU-TONG-2/kich_ban/*
 ## Bài cũ đổi theo luật mới
-(không)
-## Bài thử cũ sửa
 cong_cu/thu_KHHOANNGOAI.js — B1: khối "Quán đã hoàn" nay cũng hiện khi POS báo số đã trả sau hoàn khác số đã trả (hoàn vào tài khoản)
+## Bài thử cũ sửa
+(không)
 ## Nghiệm thu
 - `thu_KHHD70` ca E7, `thu_KHDIPLE` ca J1: đỏ trên main, xanh sau vá. `--day-du` + cổng xanh.
 ## Câu hỏi
