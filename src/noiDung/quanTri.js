@@ -64,6 +64,8 @@ const CHU = {
   bat: 'Bật',
   tat: 'Tắt',
   nhapNho: 'chưa đăng',
+  nhapVuaDoi: 'Vừa có thay đổi khác được lưu — xem lại rồi bấm Đăng',
+  taiLai: 'Chưa tải được — bấm để thử lại',
   // Thanh Chế độ sửa
   dangSua: '✎ Đang sửa',
   diToi: 'Đi tới màn',

@@ -13,6 +13,9 @@ const MUC = new Map(DANH_MUC.map((m) => [m.khoa, m]));
 const CONG_TAC = DANH_MUC.filter((m) => m.loai === 'battat');
 const NHOM = [...new Set(CONG_TAC.map((m) => m.man))].map((man) => [man, CONG_TAC.filter((m) => m.man === man)]);
 
+/** Dấu của danh sách nháp đang hiện (khoá + giờ lưu) — để biết từ lúc xem tới lúc bấm Đăng có ai lưu thêm không. */
+const dauNhap = (b) => Object.values(b).map((x) => `${x.khoa}@${x.luc}`).sort().join('|');
+
 /** Một công tắc: tên + hai nút Hiện / Ẩn (hoặc hai chữ `chon` của mục). */
 function HangCongTac({ m, v, nhap, khoa, dat }) {
   const chu = Array.isArray(m.chon) ? m.chon : [qt('tat'), qt('bat')];
@@ -32,6 +35,7 @@ export default function QuanTriNhanh({ bao }) {
   const [hoi, datHoi] = useState('');
   const [sua, datSua] = useState(null); // { khoa, canhBao }
   const [dang, datDang] = useState(false);
+  const [hongTai, datHongTai] = useState(false);
   const nhapRef = useRef({});
   dungQuan(); // mục Hỗ trợ POS đã có thì khoá như ở Chế độ sửa
 
@@ -42,7 +46,8 @@ export default function QuanTriNhanh({ bao }) {
     nhapRef.current = b; datSoBan(d.so_ban); datNhap(b);
     return b;
   };
-  useEffect(() => { tai().catch((e) => bao(e.message)); }, []);
+  const taiDau = () => { datHongTai(false); tai().catch((e) => { datHongTai(true); bao(e.message); }); };
+  useEffect(taiDau, []);
   /** Làm một lệnh ghi rồi đọc lại kho; lỗi → hiện nguyên lời máy chủ, màn về đúng trạng thái thật. */
   const lam = async (f, xong) => {
     datDang(true);
@@ -52,14 +57,19 @@ export default function QuanTriNhanh({ bao }) {
   };
   const bo = async (khoa) => { try { await boNhap(khoa); } catch (e) { if (e.status !== 404) throw e; } };
   const gat = (m, x) => lam(() => (x === giaTriChay(m) ? bo(m.khoa) : luuNhap(m.khoa, x, soBan)));
-  const dangHet = () => lam(async () => { const r = await capNhat(soBan, ''); await hoiBanMoi(); bao(qt('daCapNhat', { so: r.so_ban })); });
+  // Chỉ đăng ĐÚNG những gì đang hiện ở khối việc chờ: đọc lại kho trước, có nháp lạ (máy khác vừa lưu) → hiện ra, không đăng.
+  const dangHet = () => lam(async () => {
+    const thay = dauNhap(nhapRef.current);
+    if (dauNhap(await tai()) !== thay) { bao(qt('nhapVuaDoi')); return; }
+    const r = await capNhat(soBan, ''); await hoiBanMoi(); bao(qt('daCapNhat', { so: r.so_ban }));
+  });
   const moSua = async (m) => {
     if (m.khoaBoi) { bao(loiKhoa(m)); return; }
     const cu = nhapRef.current[m.khoa], moi = (await tai().catch(() => nhapRef.current))[m.khoa];
     datSua({ khoa: m.khoa, canhBao: moi && (!cu || cu.luc !== moi.luc) && !laToi(moi.nguoi, docVe()) ? qt('nguoiKhacLuu', { luc: moi.luc, nguoi: tenNguoi(moi.nguoi) }) : '' });
   };
 
-  if (!nhap) return <div className="cs-hint" id="qt-nhanh">{qt('dangTai')}</div>;
+  if (!nhap) return <div className="qn" id="qt-nhanh">{hongTai ? <button type="button" className="cs-pub" onClick={taiDau}>{qt('taiLai')}</button> : <div className="cs-hint">{qt('dangTai')}</div>}</div>;
   const cho = Object.values(nhap);
   const gt = (m) => (nhap[m.khoa] ? nhap[m.khoa].gia_tri : giaTriChay(m));
   const hang = (m) => <HangCongTac key={m.khoa} m={m} v={gt(m) !== false} nhap={!!nhap[m.khoa]} khoa={dang || !coQuyen('nd_sua')} dat={gat} />;
