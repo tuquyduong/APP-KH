@@ -18,6 +18,8 @@ export function docMay(kho = khoMay) {
 }
 export function ghiMay(id, ma, chu, kho = khoMay) { try { kho().setItem(KHOA_MAY, JSON.stringify({ id, ma, chu })); } catch { /* kho chặn: chỉ không nhớ */ } }
 export function quenMay(kho = khoMay) { try { kho().removeItem(KHOA_MAY); } catch { /* kho chặn */ } }
+/** Khoá máy đang nhớ có dùng được cho màn đang hiện số `sdt` không — máy hai khách dùng chung: hiện số của B thì KHÔNG mời quét vào tài khoản A (FACEID-3, soát vòng 1). Không hiện số nào → được. */
+export function mayCuaSo(sdt, kho = khoMay) { const m = docMay(kho); return !!m && (!sdt || m.chu === dauVet(sdt)); }
 /** Khách `sdt` xoá tài khoản → quên dấu máy, TRỪ khi dấu là của khách khác dùng chung máy. */
 export function quenMayCua(sdt, kho = khoMay) { const m = docMay(kho), v = dauVet(sdt); if (!(m && m.chu && v && m.chu !== v)) quenMay(kho); }
 /** Chưa mời lần nào trên máy này. Kho bị chặn → coi như đã mời (không nhớ được thì đừng hỏi mãi). */
@@ -75,8 +77,13 @@ async function trongKhung(hua, ten) {
   if (r.loi || !r[ten]) throw loiMay(r.loi || 'LOI');
   return r[ten];
 }
+// FACEID-3 (chủ quán 27.12: gạt là quét ngay như app ngân hàng). Android: khoá CHỈ trong máy (không "discoverable") → điện thoại hỏi thẳng vân tay / khuôn mặt, không qua hộp lưu khoá của Google.
+const laAndroid = () => !trongAppIphone() && /Android/.test(navigator.userAgent || '');
+const chiTrongMay = (t) => (laAndroid() ? { ...t, authenticatorSelection: { ...t.authenticatorSelection, residentKey: 'discouraged', requireResidentKey: false } } : t);
+/** Nêu đúng khoá được dùng → không hộp chọn tài khoản; khoá chỉ-trong-máy BẮT BUỘC phải nêu mới tìm thấy. Safari / máy tính: giữ như POS gửi. */
+const neuKhoa = (t, ds) => (ds.length && (trongAppIphone() || laAndroid()) ? { ...t, allowCredentials: ds.map((id) => ({ id, type: 'public-key', transports: ['internal'] })) } : t);
 const taoKhoa = (t) => (trongAppIphone() ? trongKhung(taoPasskey(t), 'credential') : trenWeb(() => navigator.credentials.create({ publicKey: {
-  ...t, challenge: giaiMa(t.challenge), user: { ...t.user, id: giaiMa(t.user.id) }, excludeCredentials: kemMa(t.excludeCredentials) } })));
+  ...chiTrongMay(t), challenge: giaiMa(t.challenge), user: { ...t.user, id: giaiMa(t.user.id) }, excludeCredentials: kemMa(t.excludeCredentials) } })));
 const dungKhoa = (t) => (trongAppIphone() ? trongKhung(dungPasskey(t), 'assertion') : trenWeb(() => navigator.credentials.get({ publicKey: {
   ...t, challenge: giaiMa(t.challenge), allowCredentials: kemMa(t.allowCredentials) } })));
 
@@ -85,9 +92,14 @@ function baoKhoaChet(ma) {
   try { const f = window.PublicKeyCredential && window.PublicKeyCredential.signalUnknownCredential; if (f) f.call(window.PublicKeyCredential, { rpId: TEN_MIEN, credentialId: ma }).catch(() => {}); } catch { /* bỏ qua */ }
 }
 
-/** Đăng nhập → { token, khach } như đăng nhập mật khẩu (người gọi luuToken). POS báo khoá không còn → quên dấu máy, ném lỗi của POS. */
-export async function vaoBangPasskey() {
-  const traLoi = await dungKhoa((await batDauVaoPasskey()).tuy_chon);
+/** Đăng nhập → { token, khach } như đăng nhập mật khẩu (người gọi luuToken). `dsKhoa` = mã khoá được dùng; bỏ trống = khoá máy đang nhớ. POS báo khoá không còn → quên dấu máy, ném lỗi của POS. */
+export async function vaoBangPasskey(dsKhoa) {
+  const m = docMay();
+  let traLoi;
+  try { traLoi = await dungKhoa(neuKhoa((await batDauVaoPasskey()).tuy_chon, dsKhoa || (m ? [m.ma] : []))); } catch (e) {
+    if (e.code === 'KHONG_HO_TRO' && trongAppIphone()) quenMay(); // khung: máy không còn khoá (đổi máy từ bản sao lưu, bỏ mã khoá màn hình) → ẩn nút, gạt bật lại được
+    throw e;
+  }
   try {
     const r = await xongVaoPasskey(traLoi);
     ghiMay(r.passkey_id, traLoi.id, dauVet(r.khach.sdt));
@@ -102,9 +114,10 @@ export async function vaoBangPasskey() {
  *  → { token } mới khi đi đường xác nhận, {} khi vừa tạo khoá. Khoá của người khác → lỗi, KHÔNG đổi phiên. */
 export async function batPasskey(sdt) {
   let traLoi;
-  try { traLoi = await taoKhoa((await batDauBatPasskey()).tuy_chon); } catch (e) {
+  const { tuy_chon: t } = await batDauBatPasskey();
+  try { traLoi = await taoKhoa(t); } catch (e) {
     if (e.code !== 'DA_CO') throw e;
-    const cu = docMay(), r = await vaoBangPasskey();
+    const cu = docMay(), r = await vaoBangPasskey((t.excludeCredentials || []).map((k) => k.id));
     if (r.khach.sdt === sdt) return { token: r.token };
     if (cu) ghiMay(cu.id, cu.ma, cu.chu); else quenMay();
     throw loiMay('LOI');

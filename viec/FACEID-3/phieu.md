@@ -5,9 +5,12 @@
 - Android (App và Chrome): khoá chỉ nằm trong máy (`residentKey: discouraged`) → điện thoại hỏi thẳng vân tay / khuôn mặt / mã máy, không qua hộp "lưu khoá truy cập vào Google".
 - Đăng nhập (Android + App iPhone): nêu đúng mã khoá máy đang nhớ (`allowCredentials`) → quét ngay, không hộp chọn tài khoản.
 - Máy đã có khoá (`DA_CO`) → xác nhận bằng chính khoá khách đã đăng ký.
-- Safari, máy tính, trình duyệt khác: y như cũ.
+- Mọi máy: đang hiện số của khách khác thì KHÔNG hiện nút Face ID (máy dùng chung, soát vòng 1).
+- App iPhone báo máy không còn khoá → quên dấu máy, ẩn nút.
+- Safari, máy tính, trình duyệt khác: hộp của máy y như cũ.
 ## Phạm vi
 src/passkey.js
+src/pages/DangNhap.jsx
 thiet_ke/HOP_DONG_CAU_NOI_IOS.md
 thiet_ke/QUYET_DINH_APPKH.md
 cong_cu/thu_KHFACEID1.js
