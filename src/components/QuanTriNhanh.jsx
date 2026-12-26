@@ -1,11 +1,12 @@
 // Phần "làm nhanh" của trang /admin (KH-ADMIN-3b, bản dùng thử chủ quán duyệt 25.12; 26.12 "vào thao tác /admin cũ khó quá"): việc chờ đăng · tìm · bật / tắt NGAY tại đây, không phải vào Chế độ sửa.
 // Gạt công tắc hoặc Lưu ở bảng sửa = NHÁP trên kho (khách chưa thấy); "Đăng cho khách" mới đổi App. Cùng cửa kho, cùng bảng sửa, cùng luật với CheDoSua — không có luật riêng ở đây.
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { DANH_MUC } from '../noiDung/nd/index.js';
-import { banDangDung } from '../noiDung/nd.js';
+import { banDangDung, hopLe } from '../noiDung/nd.js';
 import { layNhap, luuNhap, boNhap, capNhat, hoiBanMoi, coQuyen, docVe } from '../noiDung/khoNoiDung.js';
 import { timChu, hoiHopLe, TIM_TOI_DA } from '../noiDung/manNhom.js';
-import { dungQuan } from '../noiDung/lienHe.js';
+import { dungQuan, napQuan } from '../noiDung/lienHe.js';
 import { qt, gioDeDoc, HAY_BAT_TAT } from '../noiDung/quanTri.js';
 import CheDoSuaBang, { Tam, mucHien, loiKhoa, hienGiaTri, giaTriChay, tenNguoi, laToi } from './CheDoSuaBang.jsx';
 
@@ -18,18 +19,20 @@ const dauNhap = (b) => Object.values(b).map((x) => `${x.khoa}@${x.luc}`).sort().
 
 /** Một công tắc: tên + hai nút Hiện / Ẩn (hoặc hai chữ `chon` của mục). */
 function HangCongTac({ m, v, nhap, khoa, dat }) {
-  const chu = Array.isArray(m.chon) ? m.chon : [qt('tat'), qt('bat')];
+  const hai = Array.isArray(m.chon); // mục hai kiểu (vd Kiểu Menu): giữ thứ tự như bảng sửa; công tắc thường: Bật trước
+  const chu = hai ? m.chon : [qt('tat'), qt('bat')];
   return (
     <div className="qn-hang" data-cong-tac={m.khoa}>
       <div className="qn-ten">{HAY_BAT_TAT[m.khoa] || m.ten}{nhap && <em>{qt('nhapNho')}</em>}</div>
       <div className="qn-hai" role="radiogroup" aria-label={m.ten}>
-        {[true, false].map((x) => <button type="button" key={String(x)} role="radio" aria-checked={v === x} className={v === x ? 'on' : ''} disabled={khoa} onClick={() => v !== x && dat(m, x)}>{chu[x ? 1 : 0]}</button>)}
+        {(hai ? [false, true] : [true, false]).map((x) => <button type="button" key={String(x)} role="radio" aria-checked={v === x} className={v === x ? 'on' : ''} disabled={khoa} onClick={() => v !== x && dat(m, x)}>{chu[x ? 1 : 0]}</button>)}
       </div>
     </div>
   );
 }
 
-export default function QuanTriNhanh({ bao }) {
+/** `khiDoi`: báo trang quản trị sau mỗi lần ghi (số bản, số nháp ở khối dưới đọc lại). */
+export default function QuanTriNhanh({ bao, khiDoi }) {
   const [nhap, datNhap] = useState(null); // khoá → nháp trên kho; null = chưa tải
   const [soBan, datSoBan] = useState(banDangDung().so_ban);
   const [hoi, datHoi] = useState('');
@@ -47,13 +50,13 @@ export default function QuanTriNhanh({ bao }) {
     return b;
   };
   const taiDau = () => { datHongTai(false); tai().catch((e) => { datHongTai(true); bao(e.message); }); };
-  useEffect(taiDau, []);
+  useEffect(() => { taiDau(); napQuan(); }, []);
   /** Làm một lệnh ghi rồi đọc lại kho; lỗi → hiện nguyên lời máy chủ, màn về đúng trạng thái thật. */
   const lam = async (f, xong) => {
     datDang(true);
     try { await f(); if (xong) bao(xong); } catch (e) { bao(e.code === 'CO_BAN_MOI_HON' ? qt('coBanMoi') : e.message); }
     await tai().catch(() => {});
-    datDang(false);
+    datDang(false); khiDoi();
   };
   const bo = async (khoa) => { try { await boNhap(khoa); } catch (e) { if (e.status !== 404) throw e; } };
   const gat = (m, x) => lam(() => (x === giaTriChay(m) ? bo(m.khoa) : luuNhap(m.khoa, x, soBan)));
@@ -71,7 +74,7 @@ export default function QuanTriNhanh({ bao }) {
 
   if (!nhap) return <div className="qn" id="qt-nhanh">{hongTai ? <button type="button" className="cs-pub" onClick={taiDau}>{qt('taiLai')}</button> : <div className="cs-hint">{qt('dangTai')}</div>}</div>;
   const cho = Object.values(nhap);
-  const gt = (m) => (nhap[m.khoa] ? nhap[m.khoa].gia_tri : giaTriChay(m));
+  const gt = (m) => (nhap[m.khoa] && hopLe(m, nhap[m.khoa].gia_tri) ? nhap[m.khoa].gia_tri : giaTriChay(m)); // nháp sai luật: khách không bao giờ thấy → hiện giá trị đang chạy
   const hang = (m) => <HangCongTac key={m.khoa} m={m} v={gt(m) !== false} nhap={!!nhap[m.khoa]} khoa={dang || !coQuyen('nd_sua')} dat={gat} />;
   const dangTim = hoiHopLe(hoi);
   const kq = dangTim ? timChu(DANH_MUC, hoi, gt) : [];
@@ -114,12 +117,11 @@ export default function QuanTriNhanh({ bao }) {
           </details>
         </>
       )}
-      {mSua && (
+      {mSua && createPortal( // ra khung .phone như Chế độ sửa: để trong trang cuộn thì bảng nằm tít dưới, ngoài màn
         <Tam dong={() => datSua(null)}>
           <CheDoSuaBang key={mSua.khoa + (nhap[mSua.khoa] ? nhap[mSua.khoa].luc : '')} m={mSua} nhap={nhap[mSua.khoa]} soBan={soBan} coSua={coQuyen('nd_sua')} canhBao={sua.canhBao}
-            khiGo={() => {}} khiDaLuu={async () => { await tai(); datSua((s) => (s ? { ...s, canhBao: '' } : s)); }} bao={bao} dong={() => datSua(null)} />
-        </Tam>
-      )}
+            khiGo={() => {}} khiDaLuu={async () => { await tai(); khiDoi(); datSua((s) => (s ? { ...s, canhBao: '' } : s)); }} bao={bao} dong={() => datSua(null)} />
+        </Tam>, document.querySelector('.phone'))}
     </div>
   );
 }

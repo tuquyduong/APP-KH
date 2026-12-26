@@ -59,7 +59,7 @@ function DangNhapQT({ xong }) {
 }
 
 function BangQuanTri({ thoat }) {
-  const v = docVe();
+  const v = docVe() || {}; // vé vừa hết hạn, đang chuyển sang đăng nhập → không vỡ trang
   const [so, datSo] = useState(null);
   const [soNhap, datSoNhap] = useState(null);
   const [loi, datLoi] = useState('');
@@ -199,6 +199,7 @@ export default function QuanTri(p) {
 function QuanTriThat({ duong }) {
   const [co, datCo] = useState(coVe);
   const [tb, datTb] = useState('');
+  const [lan, datLan] = useState(0); // tăng sau mỗi lần ghi ở phần làm nhanh → khối dưới đọc lại số bản, số nháp
   const trang = duong.trang;
   useEffect(() => {
     if (location.pathname !== duong.chuan) history.replaceState(null, '', duong.chuan + location.search + location.hash);
@@ -219,7 +220,7 @@ function QuanTriThat({ duong }) {
         <Man id="quantri">
           {!co ? <DangNhapQT xong={daDangNhap} />
             : trang === 'quantrilichsu' ? <><button type="button" className="cs-undo" style={{ margin: '12px 16px 0' }} onClick={() => location.assign('/admin')}>{qt('veBang')}</button><LichSu bao={datTb} /></>
-              : <><QuanTriNhanh bao={datTb} /><BangQuanTri thoat={() => { thoatQuanTri(); quenMayQuanTri(); datCo(false); }} /></>}
+              : <><QuanTriNhanh bao={datTb} khiDoi={() => datLan((n) => n + 1)} /><BangQuanTri key={lan} thoat={() => { thoatQuanTri(); quenMayQuanTri(); datCo(false); }} /></>}
         </Man>
       </div>
       <Thongbao chu={tb} het={() => datTb('')} />

@@ -36,7 +36,7 @@ async function trinhDuyet(pw, DM) {
   const khoMoi = () => ({ ban: [{ so_ban: 4, gia_tri: { 'home.feat': 'Chữ đang chạy' } }], nhap: {}, loi: null, goi: [] });
   const mo = async (K, rong = 390, quyen = ['nd_xem', 'nd_sua', 'nd_cap_nhat', 'nd_xuat_nhap']) => {
     const ctx = await b.newContext({ viewport: { width: rong, height: 844 }, timezoneId: 'Asia/Ho_Chi_Minh' });
-    await ctx.addInitScript((q) => { sessionStorage.setItem('nd_ve', JSON.stringify({ ve: 'v', het_han: '2026-12-27T08:00:00', quyen: q, nguoi: { ten_dang_nhap: 'chuquan', ten_hien: 'Chủ quán' } })); }, quyen);
+    await ctx.addInitScript((q) => { if (sessionStorage.getItem('gieo')) return; sessionStorage.setItem('gieo', '1'); sessionStorage.setItem('nd_ve', JSON.stringify({ ve: 'v', het_han: '2026-12-27T08:00:00', quyen: q, nguoi: { ten_dang_nhap: 'chuquan', ten_hien: 'Chủ quán' } })); }, quyen);
     await ctx.route('http://kh.test/**', (r) => {
       const q = r.request(), u = new URL(q.url()), p = u.pathname, pt = q.method(), j = (o, status = 200) => r.fulfill({ status, contentType: 'application/json', body: JSON.stringify(o) });
       if (p === '/bundle.js') return r.fulfill({ contentType: 'text/javascript', body: app });
@@ -72,21 +72,28 @@ async function trinhDuyet(pw, DM) {
     k('B3 gạt lại như bản đang chạy → bỏ nháp, không còn gì chờ', await doi(t, async () => /Không có gì chờ đăng/.test(await chu(t, '#qt-cho'))) && !K.nhap['hien.faceid']);
     await bam(t, 'hien.faceid', 0); await doi(t, async () => (await t.locator('#qt-cho .cs-pub').count()) === 1);
     await t.click('#qt-cho .cs-pub').catch(() => {});
-    k('B4 "Đăng cho khách" → thành bản 5, công tắc vẫn Bật, hết việc chờ', await doi(t, async () => /bản 5/.test(await chu(t, '#qt-cho')) && (await dang(t, 'hien.faceid')) === 'Bật') && K.ban[1].gia_tri['hien.faceid'] === true && K.ban[1].gia_tri['home.feat'] === 'Chữ đang chạy');
+    k('B4 "Đăng cho khách" → thành bản 5, công tắc vẫn Bật, hết việc chờ', await doi(t, async () => /bản 5/.test(await chu(t, '#qt-cho')) && (await dang(t, 'hien.faceid')) === 'Bật') && K.ban[1].gia_tri['hien.faceid'] === true && K.ban[1].gia_tri['home.feat'] === 'Chữ đang chạy' && await doi(t, async () => /Bản 5 đang chạy/.test(await chu(t, '#qt-bang')))); // khối dưới cũng đọc lại số bản
     k('B5 máy đang sửa có ngay bản mới', JSON.parse(await t.evaluate(() => localStorage.getItem('kh_nd_ban')) || '{}').so_ban === 5);
     await t.fill('#qt-nhanh .cs-tim', 'face id').catch(() => {});
     k('B6 tìm "face id": gạt được ngay trong kết quả', await doi(t, async () => (await t.locator('#qt-tim-kq [data-cong-tac="hien.faceid"]').count()) === 1 && (await t.locator('#qt-tim-kq [data-tim="fd.ten"]').count()) === 1));
     await t.fill('#qt-nhanh .cs-tim', 'home.feat').catch(() => {}); await t.click('[data-tim="home.feat"]').catch(() => {});
+    await t.fill('#qt-nhanh .cs-tim', 'menu').catch(() => {}); await t.locator('[data-tim="home.feat"], [data-tim]').first().waitFor().catch(() => {});
+    await t.click('[data-bang-sua] .cs-h button').catch(() => {}); await t.locator('#qt-tim-kq [data-tim]:not(:has-text("🔒"))').first().click().catch(() => {}); await t.waitForTimeout(400);
+    const hop = await t.locator('#sheetCms .panel').boundingBox().catch(() => null);
+    k('B7a danh sách kết quả dài: bảng sửa hiện NGAY trong màn (không nằm tít dưới trang)', !!hop && hop.y >= 0 && hop.y + hop.height <= 845, JSON.stringify(hop));
+    if (process.env.LUU_ANH) await t.screenshot({ path: path.join(process.env.LUU_ANH, 'admin_bang_sua_390.png') });
+    await t.click('[data-bang-sua] .cs-h button').catch(() => {}); await t.fill('#qt-nhanh .cs-tim', 'home.feat').catch(() => {}); await t.click('[data-tim="home.feat"]').catch(() => {});
     await t.locator('[data-bang-sua="home.feat"] input.cs-in').fill('Món nên thử').catch(() => {});
     await t.click('[data-bang-sua="home.feat"] .cs-next').catch(() => {});
     k('B7 tìm chữ → sửa ngay tại chỗ, Lưu thành nháp', await doi(t, async () => /1 thay đổi chưa đăng/.test(await chu(t, '#qt-cho'))) && (K.nhap['home.feat'] || {}).gia_tri === 'Món nên thử');
     await t.click('[data-bang-sua="home.feat"] .cs-h button').catch(() => {});
-    k('B8 việc chờ hiện chữ cũ và mới; "Bỏ" → hết', /Chữ đang chạy/.test(await chu(t, '[data-cho="home.feat"] del')) && /Món nên thử/.test(await chu(t, '[data-cho="home.feat"] ins')));
-    await t.click('[data-cho="home.feat"] .dg').catch(() => {}); await doi(t, async () => /Không có gì/.test(await chu(t, '#qt-cho')));
+    const cu = await chu(t, '[data-cho="home.feat"] del'), moi = await chu(t, '[data-cho="home.feat"] ins'); await t.click('[data-cho="home.feat"] .dg').catch(() => {});
+    k('B8 việc chờ hiện chữ cũ và mới; "Bỏ" → hết', /Chữ đang chạy/.test(cu) && /Món nên thử/.test(moi) && await doi(t, async () => /Không có gì/.test(await chu(t, '#qt-cho'))) && !K.nhap['home.feat']);
     await t.fill('#qt-nhanh .cs-tim', 'menu.mon').catch(() => {}); await t.click('[data-tim="menu.mon"]').catch(() => {});
     k('B9 chỗ lấy từ POS: báo sửa ở đâu, không mở bảng', await doi(t, async () => /Lấy từ POS/.test(await chu(t, '.toast.show'))) && (await t.locator('#sheetCms').count()) === 0);
     await t.fill('#qt-nhanh .cs-tim', '').catch(() => {}); await t.click('.qn-het summary').catch(() => {});
     k('B10 "Mọi công tắc" có đủ mọi công tắc của danh mục', (await t.locator('.qn-het [data-cong-tac]').count()) === DM.filter((m) => m.loai === 'battat').length);
+    k('B10a mục hai kiểu (Kiểu Menu) giữ thứ tự như bảng sửa', (await t.locator('.qn-het [data-cong-tac="menu.kieuHL"] button').allTextContents()).join('|') === DM.find((m) => m.khoa === 'menu.kieuHL').chon.join('|'));
     k('B11 không lỗi trang', !loi.length, loi[0]); await ctx.close(); }
   { const K = khoMoi(), { t, ctx } = await mo(K);
     await bam(t, 'hien.home.gv', 1); await doi(t, async () => (await t.locator('#qt-cho .cs-pub').count()) === 1); K.loi = { status: 409, code: 'CO_BAN_MOI_HON', error: 'cũ' };
@@ -97,6 +104,11 @@ async function trinhDuyet(pw, DM) {
     k('C4 máy khác vừa lưu thêm nháp mà màn chưa hiện → KHÔNG đăng, hiện ra để xem trước', await doi(t, async () => (await t.locator('[data-cho="home.feat"]').count()) === 1 && /Vừa có thay đổi khác/.test(await chu(t, '.toast.show'))) && K.goi.filter((x) => x === 'POST /cap-nhat').length === 1 && !!K.nhap['home.feat']);
     K.loi = { status: 500, code: 'LOI_MAY_CHU', error: 'Máy chủ bận' }; await bam(t, 'hien.vt.nap', 1);
     k('C2 lưu lỗi → hiện lời máy chủ, công tắc về đúng trạng thái thật', await doi(t, async () => /Máy chủ bận/.test(await chu(t, '.toast.show')) && (await dang(t, 'hien.vt.nap')) === 'Bật') && !K.nhap['hien.vt.nap']); await ctx.close(); }
+  { const K = khoMoi(); K.nhap['hien.faceid'] = { khoa: 'hien.faceid', gia_tri: 'sai kiểu', nguoi: 'lan', luc: '2026-12-26T20:00:00', ban_goc: 4 }; const { t, ctx, loi } = await mo(K);
+    const hien = await dang(t, 'hien.faceid'); await bam(t, 'hien.faceid', 0);
+    k('C6 nháp sai luật: công tắc hiện giá trị khách đang thấy, bấm Bật vẫn lưu được', hien === 'Tắt' && await doi(t, async () => K.nhap['hien.faceid'].gia_tri === true));
+    K.loi = { status: 401, code: 'CHUA_DANG_NHAP', error: 'Phiên quản trị đã hết hạn' }; await bam(t, 'hien.dq', 1);
+    k('C7 vé hết hạn lúc gạt → về màn đăng nhập quản trị, không vỡ trang', await doi(t, async () => (await t.locator('#qt-dang-nhap').count()) === 1) && !loi.length, loi[0]); await ctx.close(); }
   { const K = khoMoi(); K.hongDoc = true; const { t, ctx } = await mo(K);
     const co = await t.locator('#qt-nhanh .cs-pub').textContent().catch(() => ''); K.hongDoc = false; await t.click('#qt-nhanh .cs-pub').catch(() => {});
     k('C5 không tải được lúc mở trang → có nút thử lại (không kẹt "Đang tải…"), bấm là chạy; nút cũ vẫn dùng được', /thử lại/.test(co) && await doi(t, async () => (await t.locator('#qt-hay-dung').count()) === 1) && (await t.locator('#qt-bang button').count()) === 5); await ctx.close(); }
