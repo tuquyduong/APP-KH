@@ -210,7 +210,7 @@ const KHACH_A = { sdt: '0909123456', ten: 'Nguyễn Linh', ngay_tao: '2026-01-01
     k('C3 kho bị chặn → không vỡ, đọc null → hiện màn mở', !vo && d === null && N.canHienManDau(d, '2026-11-01'));
     k('C2 ghi chú ngoại lệ §6 ngay trên dòng code homNayMay (chú thích → đọc bản thô)', /§6[^\n]*(hiệu ứng|hiện \/ không hiện)[^\n]*\nexport const homNayMay/.test(docTho('src/ngayManDau.js')));
     const md = doc('src/components/ManDau.jsx');
-    k('C1 ManDau dùng quy tắc ngày (canHienManDau + homNayMay)', /canHienManDau\(docNgayDaXem\(\), homNayMay\(\)\)/.test(md) && /ghiNgayDaXem\(homNayMay\(\)\)/.test(md));
+    k('C1 ManDau dùng quy tắc ngày (canHienManDau + homNayMay)', /docNgayDaXem\(\)/.test(md) && /canHienManDau\(daXem, hom, Number\(nd\(/.test(md) && /ghiNgayDaXem\(homNayMay\(\)\)/.test(md));
   });
 
   await thu('F-G', async () => {

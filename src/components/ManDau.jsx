@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { nd, ndAnh, ndDau, ndHien } from '../noiDung/nd.js';
 import { NenManMo, dipHienTai, tetCo } from './DipLe.jsx';
-import { canHienManDau, docNgayDaXem, ghiNgayDaXem, homNayMay } from '../ngayManDau.js';
+import { cachNgay, canHienManDau, docNgayDaXem, ghiNgayDaXem, homNayMay, moTuCua } from '../ngayManDau.js';
 import { baoManDau } from './VongCho.jsx';
 
-// Màn mở "Mái đình" (demo patch18–23): hiện ở lần mở đầu tiên MỖI NGÀY (ngayManDau.js; đã xem trong phiên này thì cũng thôi). Vào app: nút "Bỏ qua" hoặc tự vào sau vài giây.
+// Màn mở "Mái đình" (demo patch18–23): hiện lại sau `splash.soNgay` ngày (dịp lễ: `splash.soNgayDip`; ngayManDau.js; đã xem trong phiên này thì cũng thôi). Dịp lễ: lần đầu đủ dài, các ngày sau chạy nhanh gấp đôi. Vào app: nút "Bỏ qua" hoặc tự vào sau vài giây.
 // Âm thanh MẶC ĐỊNH TẮT (trình duyệt chỉ cho phát sau một lần chạm), nhớ trong phiên. KH-AMTHANH-2 (chủ quán 25.12): chạm bất kỳ chỗ nào trên màn mở CHỈ để
 // phát tiếng, không vào app. KH-AMTHANH-4 (chủ quán 25.12 08:11): chỗ nút âm thanh cũ CHỈ còn hình cái loa (gạch khi chưa phát, sóng khi đang phát), không chữ.
 // prefers-reduced-motion → bỏ chuyển động.
@@ -18,10 +18,20 @@ const MS_CHU_HIEN_XONG = 4600;
 const MS_MO_DAN = 600;
 const GIAY_AM_TOI_DA = 4.5;
 const AM_LUONG = 0.8;
+const NHANH = 2; // các ngày sau của cùng một dịp: ~3 giây
+const DIP_CU_NGAY = 60; // xem lâu hơn thế → là dịp của năm trước, tính lần đầu
+// Đọc địa chỉ LÚC NẠP tệp — App.jsx xoá `?mo=` / `?ma=` khỏi thanh địa chỉ ngay sau đó.
+const TU_CUA = typeof window === 'undefined' || moTuCua(window.location.pathname, window.location.search);
 const MS_NHOE_AM = 700;
 
 export default function ManDau() {
-  const [hien, datHien] = useState(() => doc(KHOA_DA_XEM) !== '1' && canHienManDau(docNgayDaXem(), homNayMay()));
+  const [{ hien0, he }] = useState(() => {
+    const daXem = docNgayDaXem(), hom = homNayMay(), coAo = tetCo('manMo');
+    const hien0 = TU_CUA && doc(KHOA_DA_XEM) !== '1' && canHienManDau(daXem, hom, Number(nd(coAo ? 'splash.soNgayDip' : 'splash.soNgay')));
+    return { hien0, he: coAo && cachNgay(daXem, hom) < DIP_CU_NGAY && dipHienTai().co(daXem) ? NHANH : 1 };
+  });
+  const [hien, datHien] = useState(hien0);
+  const khung = useRef(null);
   const [an, datAn] = useState(false);
   const [chuXong, datChuXong] = useState(false);
   const [tat] = useState(() => doc(KHOA_AM_THANH) !== 'on');
@@ -52,8 +62,9 @@ export default function ManDau() {
     if (!hien) return undefined;
     batDau.current = performance.now();
     const giam = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const t1 = setTimeout(vao, giam ? MS_TU_DONG_VAO_GIAM_CHUYEN_DONG : MS_TU_DONG_VAO);
-    const t2 = setTimeout(() => datChuXong(true), MS_CHU_HIEN_XONG);
+    const t1 = setTimeout(vao, giam ? MS_TU_DONG_VAO_GIAM_CHUYEN_DONG : MS_TU_DONG_VAO / he);
+    const t2 = setTimeout(() => datChuXong(true), MS_CHU_HIEN_XONG / he);
+    if (he > 1 && khung.current && khung.current.getAnimations) khung.current.getAnimations({ subtree: true }).forEach((a) => { if (a.effect && a.effect.getTiming().iterations !== Infinity) a.playbackRate = he; });
     if (!tat) phatAm();
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, [hien]);
@@ -75,7 +86,7 @@ export default function ManDau() {
   const chu = (lop) => <span className={`e3-w ${lop}${chuXong ? ' done' : ''}`}><img src={ndAnh('splash.chu')} alt="" {...ndDau('splash.chu')} /></span>;
 
   return (
-    <div className={`splash-screen e3s${an ? ' hide' : ''}`} id="splashOverlay" role="presentation" onClick={chamMan}>
+    <div className={`splash-screen e3s${an ? ' hide' : ''}`} ref={khung} data-he={he} id="splashOverlay" role="presentation" onClick={chamMan}>
       <span className="e3-roof">
         <svg viewBox="0 0 264 86" aria-hidden="true">
           <g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">

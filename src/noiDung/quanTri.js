@@ -64,6 +64,7 @@ const CHU = {
   thieuChip: 'Thiếu chỗ điền: {ds}',
   thuaChip: 'Chỗ điền lạ: {ds}',
   quaDai: 'Dài quá {toiDa} ký tự',
+  soTrong: 'Nhập số nguyên từ {a} đến {b}',
   khongHopLe: 'Chưa hợp lệ — xem lại các ô',
   trungDong: 'Có hai dòng giống hệt nhau',
   dich: 'Mở tới',

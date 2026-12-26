@@ -35,6 +35,11 @@ const DIP = { ten: 'Sinh nhật quán', tu: '2027-02-05', den: '2027-02-06', lap
   const m = DANH_MUC.find((x) => x.khoa === 'dip.ds');
   k('C1 danh mục dip.ds: hợp lệ; ảnh được trống nhưng KHÔNG nhận ảnh ngoài kho', N.kiemDanhMuc(DANH_MUC).length === 0 && N.hopLe(m, [DIP]) && !N.hopLe(m, [{ ...DIP, anhGoc: 'https://x.y/a.png' }]) && !N.hopLe(m, [{ ...DIP, anhMo: 'javascript:1' }]));
   k('C2 hoa ở nút: tệp có thật', ['dip.tet.anhHoa', 'dip.tet.anhHoaNha'].every((x) => fs.existsSync(path.join(GOC, 'public', DANH_MUC.find((y) => y.khoa === x).macDinh))));
+  // Tần suất màn mở (chủ quán 26.12: ngày thường 10 ngày, dịp lễ mỗi ngày)
+  const M = await nap('src/ngayManDau.js'), mucSo = DANH_MUC.filter((x) => /^splash\.soNgay/.test(x.khoa));
+  k('H1 cách 10 ngày: xem 9 ngày trước → chưa; đúng 10 ngày (qua năm mới) → hiện; chưa xem / mốc hỏng / mốc ở tương lai → hiện', !M.canHienManDau('2026-12-26', '2027-01-04', 10) && M.canHienManDau('2026-12-26', '2027-01-05', 10) && M.canHienManDau(null, '2027-01-05', 10) && M.canHienManDau('x', '2027-01-05', 10) && M.canHienManDau('2027-02-01', '2027-01-05', 10));
+  k('H2 mở từ thông báo, QR hoá đơn, link món / đơn → không màn mở; mở App / Trang chủ → có', M.moTuCua('/', '') && M.moTuCua('/trangchu', '') && !M.moTuCua('/trangchu', '?mo=don&tin=3') && !M.moTuCua('/', '?ma=ABC') && !M.moTuCua('/don/TQD1', '') && !M.moTuCua('/mon/tra', ''));
+  k('H3 /admin: mặc định 10 và 1; chỉ nhận số nguyên 1–365', mucSo.map((x) => x.macDinh).join() === '10,1' && mucSo.every((x) => N.hopLe(x, '3') && ['0', '366', '', 'ba', '1.5', '-2'].every((v) => !N.hopLe(x, v))));
   if (process.env.KHONG_TRINH_DUYET === '1') console.log('  BỎ QUA: KHONG_TRINH_DUYET=1');
   else {
     let pw = null;
@@ -59,13 +64,14 @@ async function trinhDuyet(pw) {
   const HTML = docTho('index.html').replace(/<script type="module"[^>]*><\/script>/, '<script src="/bundle.js"></script>').replace('</head>', `<style>${[...tep].map(cssTron).join('\n')}</style></head>`);
   const trinh = await pw.chromium.launch({ args: ['--no-sandbox'] });
 
-  async function mo(ten, { bay = '2026-12-25T10:00:00', nd = {}, manDau = false, khach = true, rong = 390 } = {}, chay) {
+  async function mo(ten, { bay = '2026-12-25T10:00:00', nd = {}, manDau = false, khach = true, rong = 390, daXem = null, duong = '/trangchu', cho = '#home .topbar' } = {}, chay) {
     const ctx = await trinh.newContext({ viewport: { width: rong, height: rong > 1000 ? 800 : 844 }, timezoneId: 'Asia/Ho_Chi_Minh' });
-    await ctx.addInitScript(({ nd, manDau, khach }) => {
+    await ctx.addInitScript(({ nd, manDau, khach, daXem }) => {
+      if (daXem) { localStorage.setItem('kh_ngay_man_dau', daXem); manDau = true; }
       if (khach) localStorage.setItem('kh_token', 'tok-A');
       localStorage.setItem('kh_nd_ban', JSON.stringify({ so_ban: 1, gia_tri: nd }));
       if (!manDau) localStorage.setItem('kh_ngay_man_dau', new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10));
-    }, { nd, manDau, khach });
+    }, { nd, manDau, khach, daXem });
     await ctx.route('http://kh.test/**', (r) => {
       const p = new URL(r.request().url()).pathname; const json = (o) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(o) });
       if (p === '/bundle.js') return r.fulfill({ contentType: 'text/javascript', body: goi });
@@ -84,7 +90,7 @@ async function trinhDuyet(pw) {
       return r.fulfill({ contentType: 'text/html', body: HTML });
     });
     const t = await ctx.newPage(); const loi = []; t.on('pageerror', (e) => loi.push(e.message)); t.setDefaultTimeout(6000);
-    try { await t.goto('http://kh.test/trangchu'); await t.waitForSelector('#home .topbar'); await t.waitForTimeout(700); await chay(t); }
+    try { await t.goto('http://kh.test' + duong); await t.waitForSelector(cho); await t.waitForTimeout(700); await chay(t); }
     catch (e) { k(`ca ${ten} dừng giữa chừng`, false, String(e && e.message).split('\n')[0]); } finally { await ctx.close(); }
     k(`ca ${ten}: không lỗi JS`, loi.length === 0, loi[0]);
   }
@@ -117,6 +123,17 @@ async function trinhDuyet(pw) {
       k(`F2 [${ca} ${rong}] nền ${sang ? 'sáng' : 'tối'} → lớp chữ đúng`, (await t.locator('.tet-chuc.nen-sang').count()) === (sang ? 1 : 0));
     });
   }
+  const truoc = (n) => new Date(Date.now() + 7 * 3600e3 - n * 86400e3).toISOString().slice(0, 10);
+  const coMan = (t) => t.locator('#splashOverlay').count();
+  const DIP_NAY = { ...DIP, tu: truoc(3), den: truoc(-3) };
+  for (const [ten3, them3, dung] of [['thuong-9-ngay', { daXem: truoc(9) }, 0], ['thuong-10-ngay', { daXem: truoc(10) }, 1], ['admin-3-ngay', { daXem: truoc(3), nd: { 'splash.soNgay': '3' } }, 1], ['dip-hom-qua', { daXem: truoc(1), nd: { 'dip.ds': [DIP_NAY] } }, 1],
+    ['dip-hom-nay', { daXem: truoc(0), nd: { 'dip.ds': [DIP_NAY] } }, 0], ['tu-thong-bao', { manDau: true, duong: '/trangchu?mo=tin&tin=1', cho: '.phone' }, 0], ['tu-link-menu', { manDau: true, duong: '/menu', cho: '.phone' }, 0]]) {
+    await mo(ten3, them3, async (t) => { k(`H4 [${ten3}] màn mở ${dung ? 'hiện' : 'không hiện'}`, (await coMan(t)) === dung); });
+  }
+  for (const [ten3, xem3, nhanh] of [['dip-lan-dau', truoc(20), false], ['dip-ngay-sau', truoc(1), true]]) await mo(ten3, { daXem: xem3, nd: { 'dip.ds': [DIP_NAY] } }, async (t) => {
+    const t0 = await t.evaluate(() => performance.now()); await t.locator('#splashOverlay').waitFor({ state: 'detached', timeout: 9000 }); const s = (await t.evaluate(() => performance.now()) - t0) / 1000;
+    k(`H5 [${ten3}] ${nhanh ? 'các ngày sau ~3 giây' : 'lần đầu của dịp đủ ~6 giây'}`, nhanh ? s < 4 : s > 4.4, s.toFixed(1) + ' giây');
+  });
   // Bảng sửa: gắn thẳng DipSua với kho giả
   const goi2 = (await esbuild.build({ stdin: { contents: `import { createRoot } from 'react-dom/client'; import { useState } from 'react'; import DipSua from './components/DipSua.jsx';
     const ChonAnh = ({ doi, xet }) => <input type="file" onChange={async (e) => doi('/anh/tet/man_mo_b.webp', await xet(e.target.files[0]))} />;

@@ -1,7 +1,7 @@
 // Đọc nội dung App KH — MỘT chỗ (CLAUDE.md §11). Màn hình chỉ lấy chữ / ảnh / nút / danh sách / bật tắt qua các hàm ở đây và gắn `ndDau(khoa)`.
 // Thứ tự lấy: (Chế độ sửa) lớp nháp → bản đã cập nhật (datBanNoiDung — khoNoiDung.js tải từ kho /api/nd) → `macDinh` trong danh mục. Giá trị hỏng → `macDinh` (một chữ hỏng không làm hỏng màn).
 //
-// Khuôn mục (src/noiDung/nd/<nhóm>.js): { khoa, man, ten, loai, macDinh, toiDa?, bien?, goiY?, truong?, khoaCauTruc?, tiLe? }
+// Khuôn mục (src/noiDung/nd/<nhóm>.js): { khoa, man, ten, loai, macDinh, toiDa?, khoang?, bien?, goiY?, truong?, khoaCauTruc?, tiLe? }
 //   loai: chu (một dòng) · doan (nhiều dòng, "\n" = xuống dòng) · anh (đường dẫn, kèm tiLe) · nut ({ chu, dich } — dich thuộc DICH)
 //         · danhsach (mảng đối tượng; `truong` khai mọi trường; `khoaCauTruc` = trường máy cần, không cho sửa) · battat (ẩn / hiện khối)
 //   bien: tên chỗ điền {…} trong chữ — bản cập nhật phải giữ đủ.
@@ -20,6 +20,8 @@ const laDoiTuong = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 export const choDien = (s) => [...String(s).matchAll(/\{(\w+)\}/g)].map((m) => m[1]);
 const cungTap = (a, b) => { const A = new Set(a), B = new Set(b); return A.size === B.size && [...A].every((x) => B.has(x)); };
 const chuDung = (m, s) => laChuoi(s) && cungTap(choDien(s), m.bien || []) && (!m.toiDa || s.length <= m.toiDa);
+/** Mục `chu` có `khoang: [nhỏ nhất, lớn nhất]` → chỉ nhận số nguyên trong khoảng. */
+const soDung = (m, s) => !m.khoang || (/^\d+$/.test(s) && Number(s) >= m.khoang[0] && Number(s) <= m.khoang[1]);
 const cauTruc = (m, x) => (m.khoaCauTruc || []).map((t) => x[t]).join('\u0001');
 // Ảnh (KH-ADMIN-1 B3): CHỈ ảnh có sẵn của App (/anh/…, không "..") hoặc ảnh kho nội dung /api/nd/anh/<SHA-256 hex>. Mọi thứ khác (http…, //…, data:, javascript:…) → macDinh.
 const ANH_APP = /^\/anh\/(?!.*\.\.)[\w./-]+$/;
@@ -30,7 +32,7 @@ export const dongTrung = (m, gt) => new Set(gt.map((x) => JSON.stringify(Object.
 /** Giá trị `gt` có dùng được cho mục `m` không (cùng luật cho macDinh, bản cập nhật, nháp và bảng sửa ở /admin). */
 export function hopLe(m, gt) {
   switch (m.loai) {
-    case 'chu': case 'doan': return chuDung(m, gt);
+    case 'chu': case 'doan': return chuDung(m, gt) && soDung(m, gt);
     case 'anh': return anhDung(gt);
     case 'nut': return laDoiTuong(gt) && chuDung(m, gt.chu) && MA_DICH.includes(gt.dich);
     case 'battat': return typeof gt === 'boolean';

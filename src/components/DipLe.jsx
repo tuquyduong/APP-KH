@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { nd, ndAnh, ndDau, ndDs, ndHien } from '../noiDung/nd.js';
-import { CHO_TET, MAU_DIP, chonDip, dipDangBat, namTet } from '../dipLe.js';
+import { CHO_TET, MAU_DIP, chonDip, dipDangBat, namTet, trongDip } from '../dipLe.js';
 import { bayGio } from '../bayGio.js';
 import { khoGioHoatDong } from '../gioHoatDong.js';
 import { dungKho } from '../kho.js';
@@ -16,14 +16,15 @@ export function dipHienTai() {
   const tet = { ma: 'tet', che: batNgay ? 'bat' : dipDangBat(hom, { theoLich: ndHien('hien.dip.tet') }) ? 'lich' : 'tat' };
   const d = chonDip([...ndDs('dip.ds'), tet], hom);
   if (!d) return { dip: null, nam: '' };
+  const co = (ngay) => trongDip(d, ngay); // ngày `ngay` có thuộc chính dịp này không (màn mở: lần đầu của dịp)
   if (d.ma !== 'tet') {
     const dau = () => 'dip.ds';
-    return { dip: 'them', nam: '', dau, ao: { mau: MAU_DIP.includes(d.mau) ? d.mau : 'do', nenSang: d.nen === 'sang', chuc: d.chuc, chao: [d.chuc, d.nho].filter(Boolean).join(' — '), nhan: d.ten,
+    return { dip: 'them', nam: '', dau, co, ao: { mau: MAU_DIP.includes(d.mau) ? d.mau : 'do', nenSang: d.nen === 'sang', chuc: d.chuc, chao: [d.chuc, d.nho].filter(Boolean).join(' — '), nhan: d.ten,
       mo: d.anhMo, goc: d.anhGoc, the: d.anhThe, canh: d.anhRoi, hoa: d.anhRoi, hoaNha: d.anhRoi } };
   }
   const nam = namTet(hom), mauA = ndHien('dip.tet.mauA');
   const dau = (k) => ({ chuc: 'dip.tet.chuc', chao: 'dip.tet.chao', nhan: 'dip.tet.nhan', the: 'dip.tet.anhThe', mo: mauA ? 'dip.tet.anhManMoA' : 'dip.tet.anhManMo' }[k]);
-  return { dip: 'tet', nam, dau, ao: { mau: 'do', nenSang: mauA, chuc: nd('dip.tet.chuc'), chao: nd('dip.tet.chao', { nam }), nhan: nd('dip.tet.nhan', { nam }),
+  return { dip: 'tet', nam, dau, co, ao: { mau: 'do', nenSang: mauA, chuc: nd('dip.tet.chuc'), chao: nd('dip.tet.chao', { nam }), nhan: nd('dip.tet.nhan', { nam }),
     mo: ndAnh(dau('mo')), goc: ndAnh('dip.tet.anhGoc'), the: ndAnh('dip.tet.anhThe'), canh: ndAnh('dip.tet.anhCanh'), hoa: ndAnh('dip.tet.anhHoa'), hoaNha: ndAnh('dip.tet.anhHoaNha') } };
 }
 const CAN = { manMo: 'mo', goc: 'goc', the: 'the', roi: 'canh', chao: 'chao', banner: 'nhan' }; // chỗ cần ảnh / chữ: dịp tự thêm bỏ trống → bỏ chỗ đó

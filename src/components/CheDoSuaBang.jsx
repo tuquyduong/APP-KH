@@ -103,7 +103,7 @@ function OChu({ m, v, doi, nhieuDong }) {
   const O = nhieuDong ? 'textarea' : 'input';
   return (
     <>
-      <O className={nhieuDong ? 'cs-ta' : 'cs-in'} rows={nhieuDong ? 4 : undefined} value={v} onChange={(e) => doi(e.target.value)} aria-label={m.ten} />
+      <O className={nhieuDong ? 'cs-ta' : 'cs-in'} rows={nhieuDong ? 4 : undefined} value={v} inputMode={m.khoang ? 'numeric' : undefined} onChange={(e) => doi(e.target.value)} aria-label={m.ten} />
       <div className="cs-hint">{m.toiDa ? qt('kyTu', { so: v.length, toiDa: m.toiDa }) : qt('kyTuKhong', { so: v.length })}</div>
       {bien.length > 0 && (
         <>
@@ -127,6 +127,7 @@ function lyDo(m, v) {
     if (m.toiDa && chu.length > m.toiDa) return qt('quaDai', { toiDa: m.toiDa });
   }
   if (m.loai === 'danhsach' && Array.isArray(v) && dongTrung(m, v)) return qt('trungDong');
+  if (m.khoang) return qt('soTrong', { a: m.khoang[0], b: m.khoang[1] });
   return qt('khongHopLe');
 }
 
