@@ -20,8 +20,8 @@ const CU = 'Liền kề 4 - 129 Trương Định';
   let CS = {};
   try { CS = await import(pathToFileURL(path.join(GOC, 'src/chinhSach.js')).href); } catch (e) { CS = { loi: String(e && e.message) }; }
   // Điều kiện lên bản 2 (chủ quán 24.12, KH-HD64): phiên bản ĐỒNG Ý (= Chính sách) lúc đó giữ 2; lên 3 ngày 25.12 vì thêm dữ liệu Face ID (FACEID-1); địa chỉ đúng ở cả bản 1 (đã phát hành) lẫn bản đang dùng.
-  k('A0 phiên bản đồng ý: Chính sách 3 (FACEID-1 thêm loại dữ liệu, chủ quán 25.12); Điều kiện đang dùng bản 2', CS.PHIEN_BAN_CHINH_SACH === 3 && CS.PHIEN_BAN_DIEU_KIEN === 2, JSON.stringify(CS));
-  for (const [ten, tep] of [['Chính sách riêng tư (bản trước)', 'src/noiDung/coDinh/chinh_sach_v2.md'], ['Chính sách riêng tư', 'src/noiDung/coDinh/chinh_sach_v3.md'], ['Điều kiện giao dịch chung (bản 1)', 'src/noiDung/coDinh/dieu_kien_v1.md'], ['Điều kiện giao dịch chung (bản 2)', 'src/noiDung/coDinh/dieu_kien_v2.md']]) {
+  k('A0 phiên bản đồng ý: Chính sách từ 4 trở lên (KH-CS-4, chủ quán 26.12); Điều kiện đang dùng bản 2', CS.PHIEN_BAN_CHINH_SACH >= 4 && CS.PHIEN_BAN_DIEU_KIEN === 2, JSON.stringify(CS));
+  for (const [ten, tep] of [['Chính sách riêng tư (bản trước)', 'src/noiDung/coDinh/chinh_sach_v2.md'], ['Chính sách riêng tư (bản 3)', 'src/noiDung/coDinh/chinh_sach_v3.md'], ['Chính sách riêng tư (đang dùng)', `src/noiDung/coDinh/chinh_sach_v${CS.PHIEN_BAN_CHINH_SACH}.md`], ['Điều kiện giao dịch chung (bản 1)', 'src/noiDung/coDinh/dieu_kien_v1.md'], ['Điều kiện giao dịch chung (bản 2)', 'src/noiDung/coDinh/dieu_kien_v2.md']]) {
     const s = doc(tep), dong = s.split('\n');
     const d1 = dong.slice(dong.findIndex((x) => /^## Điều 1\./.test(x)), dong.findIndex((x) => /^## Điều 2\./.test(x)));
     k(`A1 ${ten}: Điều 1 có đúng dòng "${DUNG}" (theo giấy ATTP)`, d1.includes(DUNG), d1.find((x) => /^Địa chỉ:/.test(x)));

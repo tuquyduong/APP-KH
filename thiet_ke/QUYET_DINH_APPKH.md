@@ -4,6 +4,10 @@
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
 ## 26.12.2026
+- **19:37 — Nút "Chỉnh sửa App" cho chủ quán: KHÔNG nối tài khoản khách với tài khoản quầy (KH-ADMIN-3).** Cách đơn giản: máy nào đã vào `/admin` thành công thì App nhớ dấu trên máy đó và hiện nút; "Thoát quản trị" thì xoá dấu. Dấu chỉ là cờ, quyền thật vẫn do POS kiểm. POS không phải làm gì.
+- **19:34 — DUYỆT CHỮ Chính sách riêng tư bản 4 (KH-CS-4):** thêm App trên điện thoại Android; khách đã có tài khoản được hỏi đồng ý lại một lần.
+- **17:32 — Việc đã duyệt thì chat App KH chủ động đẩy** khi soát đạt và cổng xanh, không chờ thêm câu lệnh. Vẫn hỏi: màn chưa xem, chữ Chính sách, tiền, bật công tắc cho khách.
+- **17:32 — Face ID còn dùng được sau khi đổi mật khẩu: KHÔNG sửa.**
 - **13:19 — Áo dịp lễ (chat Áo dịp lễ, KH-DIP-2 …):** Tết Dương lịch "Dùng luôn áo Tết đỏ son đã chốt" (30/12 → hết 02/01). Màn rộng "Đồng ý phủ kín" cho mọi dịp. "Đồng ý cả bốn": danh sách dịp đã đề xuất; ngày sale 2/2 … 12/12 chung một thiết kế, App tự đổi số; lễ lớn dùng ảnh vẽ, còn lại vẽ bằng mã; màn khách ở quầy chỉ mặc áo lúc rảnh, lúc thu tiền giữ như cũ. Sinh nhật quán: chưa có.
   Ghi chú: thêm Valentine và "các dịp lễ mà Việt Nam có tổ chức"; làm cả áo cho màn khách ở quầy.
 - **13:04 — App Android không có "Uống thuốc" và "Chu kỳ" (KH-ANDROID-3; theo thư chat Android, chủ quán chọn A):** chỉ ẩn trong App Android; web và App iPhone giữ đủ; dữ liệu khách đã nhập giữ nguyên trên máy. Thêm trang công khai `/xoa-tai-khoan` theo yêu cầu Google Play, phần dữ liệu xoá / giữ trích thẳng Điều 7 của Chính sách.
