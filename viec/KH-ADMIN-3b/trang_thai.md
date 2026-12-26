@@ -9,3 +9,5 @@ KHÔNG ĐẠT, 8 lỗi; đã sửa 7, mỗi lỗi có ca: bảng sửa nằm ngo
 Vòng 2: ĐẠT (b2c8d67f); góp ý nhỏ đã sửa: khối dưới đọc lại số mà không dựng lại (hết chớp).
 Để lại: chữ "App phía sau cũng đang mặc thử áo này" ở bảng Áo dịp lễ không đúng khi mở từ /admin — thuộc nhóm `dip.*` của chat Áo dịp lễ, đã báo.
 `--day-du` xanh, hai cổng đạt.
+
+HEAD ĐÃ KIỂM: 9a6c1b4069c1b72225430ac4256877e2252ef98a
