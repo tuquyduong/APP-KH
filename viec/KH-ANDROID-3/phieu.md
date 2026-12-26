@@ -3,7 +3,7 @@
 ## Mục tiêu
 1. `/xoa-tai-khoan`: ai cũng mở được, không cần đăng nhập. Có cách xoá, nút đăng nhập để xoá, cách gửi yêu cầu khi không đăng nhập được, dữ liệu xoá / giữ / thời hạn. Phần dữ liệu lấy THẲNG Điều 7 của Chính sách đang dùng, không viết lại.
 2. Trong App Android (gói com.tuquyduong.app): ẩn ô lưới, dòng Sắp tới, lời nhắc, đường dẫn thẳng của Uống thuốc và Chu kỳ. Dữ liệu trên máy giữ nguyên. Chrome Android, iPhone, máy tính vẫn đủ.
-   Nhận ra App: `document.referrer` = `android-app://com.tuquyduong.app` ở lần tải đầu, nhớ theo phiên. Mở từ thông báo không có referrer: máy đã từng mở App (dấu trên máy) VÀ đang chạy dạng ứng dụng (display-mode standalone) → vẫn ẩn; thẻ Chrome thường không bị.
+   Nhận ra App: `document.referrer` = `android-app://com.tuquyduong.app` ở lần tải đầu, nhớ theo phiên. Mở từ thông báo không có referrer: máy đã từng mở App (dấu trên máy) VÀ đang chạy dạng ứng dụng (display-mode standalone) → vẫn ẩn; thẻ Chrome thường không bị. Chấp nhận: máy đã từng mở App mà còn dùng cả bản web cài ra màn hình chính thì bản đó cũng ẩn (App và bản web cài giống hệt nhau khi mở từ thông báo; thà ẩn thừa hơn lọt); mở bằng Chrome vẫn đủ, dữ liệu còn.
 ## Phạm vi
 src/appAndroid.js
 src/kehoach.js
@@ -19,6 +19,7 @@ src/noiDung/manNhom.js
 src/noiDung/nd/chinhSach.js
 src/noiDung/nd/duLieuMay.js
 src/noiDung/nd/khungChung.js
+src/noiDung/nd/keHoach.js
 thiet_ke/QUYET_DINH_APPKH.md
 cong_cu/thu_KHANDROID3.js
 cong_cu/thu_KHSUATONG3.js
