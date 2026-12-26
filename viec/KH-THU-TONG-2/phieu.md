@@ -10,6 +10,7 @@ cong_cu/thu_KHHD70.js
 cong_cu/thu_KHDIPLE.js
 viec/KH-THU-TONG-2/*
 viec/KH-THU-TONG-2/so_anh/*
+viec/KH-THU-TONG-2/kich_ban/*
 ## Bài cũ đổi theo luật mới
 (không)
 ## Bài thử cũ sửa
