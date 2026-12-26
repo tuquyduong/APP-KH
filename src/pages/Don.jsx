@@ -166,7 +166,7 @@ function MonDaMua({ don, dongTo, ds }) {
 // Nhãn của dòng biết tên là CHỮ App (khoá /admin, chủ quán 24.12: chữ theo thiết kế); số là chữ POS (`phai`) nguyên văn. Dòng giảm, tiền thừa, dòng lạ: chữ POS.
 const NHAN_TO = { gia_goc: 'dh.ct.tienMon', phi_giao: 'gh.ct.phi', tong: 'dh.ct.tong', tm: 'dh.ct.tra.tien_mat', ck: 'dh.ct.tra.chuyen_khoan', tu_tk: 'dh.ct.tra.tai_khoan',
   tu_tk_me: 'dh.ct.tra.tai_khoan_me', tien_le_vi: 'dh.ct.tienLe' };
-const KIEU_TO = { tong: 'ct-tong', tm: 'ct-o', ck: 'ct-o', tu_tk: 'ct-o', tu_tk_me: 'ct-o', tien_le_vi: 'ct-nho', tien_thua: 'ct-nho' };
+const KIEU_TO = { tong: 'ct-tong', tm: 'ct-o', ck: 'ct-o', tu_tk: 'ct-o', tu_tk_me: 'ct-o', tien_le_vi: 'ct-nho', tien_thua: 'ct-nho', tien_thoi_vi: 'ct-nho', tien_thoi: 'ct-nho' };
 function DongTien({ d }) {
   if (!d.trai && !d.phai) return null;
   const kieu = laDongGiam(d.loai) ? 'ct-giam' : KIEU_TO[d.loai] || '';
