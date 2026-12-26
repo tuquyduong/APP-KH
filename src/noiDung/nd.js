@@ -1,9 +1,10 @@
 // Đọc nội dung App KH — MỘT chỗ (CLAUDE.md §11). Màn hình chỉ lấy chữ / ảnh / nút / danh sách / bật tắt qua các hàm ở đây và gắn `ndDau(khoa)`.
 // Thứ tự lấy: (Chế độ sửa) lớp nháp → bản đã cập nhật (datBanNoiDung — khoNoiDung.js tải từ kho /api/nd) → `macDinh` trong danh mục. Giá trị hỏng → `macDinh` (một chữ hỏng không làm hỏng màn).
 //
-// Khuôn mục (src/noiDung/nd/<nhóm>.js): { khoa, man, ten, loai, macDinh, toiDa?, khoang?, bien?, goiY?, truong?, khoaCauTruc?, tiLe? }
+// Khuôn mục (src/noiDung/nd/<nhóm>.js): { khoa, man, ten, loai, macDinh, toiDa?, khoang?, bien?, goiY?, truong?, truongThem?, khoaCauTruc?, tiLe?, rongAnh? }
 //   loai: chu (một dòng) · doan (nhiều dòng, "\n" = xuống dòng) · anh (đường dẫn, kèm tiLe) · nut ({ chu, dich } — dich thuộc DICH)
-//         · danhsach (mảng đối tượng; `truong` khai mọi trường; `khoaCauTruc` = trường máy cần, không cho sửa) · battat (ẩn / hiện khối)
+//         · danhsach (mảng đối tượng; `truong` khai mọi trường; `khoaCauTruc` = trường máy cần, không cho sửa; `truongThem` = trường thêm về sau, danh sách đã lưu được phép thiếu → coi như '') · battat (ẩn / hiện khối)
+//   rongAnh: bề ngang tối đa khi nén ảnh ngang (mặc định 1080 — CheDoSuaBang.nenAnh).
 //   bien: tên chỗ điền {…} trong chữ — bản cập nhật phải giữ đủ.
 // Mục KHOÁ (không sửa ở App, /admin hiện 🔒 + chỉ đường): { khoa, man, ten, khoaBoi: 'pos' | 'tutinh' | 'khach', chiDuong } — chỉ dùng với ndDau().
 import { DANH_MUC, DICH } from './nd/index.js';
@@ -27,7 +28,11 @@ const cauTruc = (m, x) => (m.khoaCauTruc || []).map((t) => x[t]).join('\u0001');
 const ANH_APP = /^\/anh\/(?!.*\.\.)[\w./-]+$/;
 const ANH_KHO = /^\/api\/nd\/anh\/[0-9a-f]{64}$/;
 export const anhDung = (s) => laChuoi(s) && (ANH_APP.test(s) || ANH_KHO.test(s));
-export const dongTrung = (m, gt) => new Set(gt.map((x) => JSON.stringify(Object.keys(m.truong).map((t) => x[t])))).size !== gt.length;
+export const dongTrung = (m, gt) => new Set(gt.map((x) => JSON.stringify(Object.keys(m.truong).map((t) => x[t] ?? '')))).size !== gt.length;
+
+/** Một trường của một dòng danh sách: trường thêm về sau (`truongThem`) được thiếu; còn lại là chuỗi, ảnh thì đúng luật ảnh. */
+const truongDung = (m, t, v) => (v === undefined ? (m.truongThem || []).includes(t)
+  : laChuoi(v) && (m.truong[t] !== 'anh' || anhDung(v)) && (m.truong[t] !== 'anhTrong' || v === '' || anhDung(v)));
 
 /** Giá trị `gt` có dùng được cho mục `m` không (cùng luật cho macDinh, bản cập nhật, nháp và bảng sửa ở /admin). */
 export function hopLe(m, gt) {
@@ -41,7 +46,7 @@ export function hopLe(m, gt) {
       const goc = new Set((Array.isArray(m.macDinh) ? m.macDinh : []).map((x) => cauTruc(m, x)));
       const kc = (m.khoaCauTruc || []).length > 0;
       return gt.every((x) => laDoiTuong(x) && Object.keys(x).every((t) => t in m.truong)
-        && Object.keys(m.truong).every((t) => laChuoi(x[t]) && (m.truong[t] !== 'anh' || anhDung(x[t])) && (m.truong[t] !== 'anhTrong' || x[t] === '' || anhDung(x[t]))) && (!kc || goc.has(cauTruc(m, x))))
+        && Object.keys(m.truong).every((t) => truongDung(m, t, x[t])) && (!kc || goc.has(cauTruc(m, x))))
         && (!kc || new Set(gt.map((x) => cauTruc(m, x))).size === gt.length) // mỗi ô một khoá cấu trúc (khoá React, lọc món)
         && !dongTrung(m, gt); // F2: không hai dòng giống hệt ở MỌI danh sách (vd home.feat.mon trùng mã → trùng khoá React)
     }
@@ -75,7 +80,8 @@ export function kiemDanhMuc(ds) {
     if (m.loai === 'danhsach') {
       const la = laDoiTuong(m.truong) && Array.isArray(m.macDinh) ? [...new Set(m.macDinh.flatMap((x) => Object.keys(x)))].filter((x) => !(x in m.truong)) : [];
       if (!laDoiTuong(m.truong)) bao('danhsach thiếu truong'); else if (la.length) bao(`danhsach có trường không khai: ${la}`);
-      if ((m.khoaCauTruc || []).some((x) => !laDoiTuong(m.truong) || !(x in m.truong))) bao('khoaCauTruc có trường không khai');
+      if ([...(m.khoaCauTruc || []), ...(m.truongThem || [])].some((x) => !laDoiTuong(m.truong) || !(x in m.truong))) bao('khoaCauTruc / truongThem có trường không khai');
+      if ((m.truongThem || []).some((x) => (m.truong || {})[x] === 'anh' || (m.khoaCauTruc || []).includes(x))) bao('truongThem không được là ảnh bắt buộc (dùng anhTrong) hay khoá cấu trúc');
     }
     if (!loi.some((x) => x.startsWith(t)) && !hopLe(m, m.macDinh)) bao(`macDinh sai loại ${m.loai}`);
   }
@@ -123,8 +129,9 @@ export function ndDs(khoa) {
   const v = lay(khoa) || [];
   const m = MUC.get(khoa);
   const tAnh = m && m.truong ? Object.keys(m.truong).filter((t) => m.truong[t] === 'anh' || m.truong[t] === 'anhTrong') : []; // anhTrong = ảnh được để trống (KH-DIP-LE)
-  if (!tAnh.length || !v.some((x) => tAnh.some((t) => TIEN_TO_KHO.test(String(x[t]))))) return v;
-  if (!nhoAnh.has(v)) nhoAnh.set(v, v.map((x) => ({ ...x, ...Object.fromEntries(tAnh.map((t) => [t, duongAnh(x[t])])) })));
+  const them = (m && m.truongThem) || []; // trường thêm về sau: dòng đã lưu chưa có → ''
+  if (!v.some((x) => tAnh.some((t) => TIEN_TO_KHO.test(String(x[t]))) || them.some((t) => x[t] === undefined))) return v;
+  if (!nhoAnh.has(v)) nhoAnh.set(v, v.map((x) => ({ ...Object.fromEntries(them.map((t) => [t, ''])), ...x, ...Object.fromEntries(tAnh.map((t) => [t, duongAnh(x[t] ?? '')])) })));
   return nhoAnh.get(v);
 }
 /** Mục bật / tắt có hai thẻ chọn (`chon`, vd Kiểu Menu) → chữ của lựa chọn đang dùng; mục khác → ''. */

@@ -39,18 +39,19 @@ const coTrongSuot = (cv) => { const d = cv.getContext('2d').getImageData(0, 0, c
 /** Đuôi tên tệp gửi kho theo loại thật (kho nhận dạng theo byte đầu — tên chỉ để đọc). */
 export const duoiAnh = (b) => (b && b.type === 'image/webp' ? 'anh.webp' : b && b.type === 'image/png' ? 'anh.png' : 'anh.jpg');
 /** Cắt giữa theo tỉ lệ "a:b" ("tự do" = giữ nguyên tỉ lệ), nén WebP tới ≤ GIOI_HAN.anh_toi_da_byte. Trình duyệt không xuất được WebP (Safari): ảnh có vùng trong suốt → PNG
- *  (giữ trong suốt — đồng hồ, ảnh ghép nền trong), ảnh kín → JPEG. */
-export async function nenAnh(tep, tiLe) {
+ *  (giữ trong suốt — đồng hồ, ảnh ghép nền trong), ảnh kín → JPEG. `rong` = bề ngang tối đa của ảnh NGANG (KH-ADMIN-3a, nền màn rộng); trên 1080 thì không phóng to quá phần ảnh dùng được. */
+export const RONG_NGANG = 1080;
+export async function nenAnh(tep, tiLe, rong = RONG_NGANG) {
   const url = URL.createObjectURL(tep);
   try {
     const im = await new Promise((ok, hong) => { const i = new Image(); i.onload = () => ok(i); i.onerror = hong; i.src = url; });
     const t = /^(\d+):(\d+)$/.exec(tiLe || '');
     const ratio = t ? t[1] / t[2] : im.width / im.height;
-    let w = ratio > 1 ? 1080 : 640;
-    if (!t) w = Math.min(w, im.width);
     const sr = im.width / im.height;
     let sw = im.width, sh = im.height, sx = 0, sy = 0;
     if (sr > ratio) { sw = im.height * ratio; sx = (im.width - sw) / 2; } else { sh = im.width / ratio; sy = (im.height - sh) / 2; }
+    let w = ratio > 1 ? Math.min(rong, Math.max(RONG_NGANG, Math.floor(sw))) : 640;
+    if (!t) w = Math.min(w, im.width);
     const cv = document.createElement('canvas');
     const ra = (loai, q) => new Promise((ok) => cv.toBlob(ok, loai, q));
     const nhoNhat = Math.min(160, w); // hình nhỏ sẵn (vd hình rơi 40 × 40) vẫn nén được, không báo "quá lớn"
@@ -71,7 +72,7 @@ export async function nenAnh(tep, tiLe) {
 }
 
 /** Ô chọn ảnh: chọn → nén → tải lên kho → `doi(url)`. */
-function ChonAnh({ v, tiLe, doi, bao, nho, xet, khiTai = () => {} }) {
+function ChonAnh({ v, tiLe, rong, doi, bao, nho, xet, khiTai = () => {} }) {
   const [dang, datDang] = useState(false);
   const chon = async (e) => {
     const tep = e.target.files && e.target.files[0];
@@ -79,7 +80,7 @@ function ChonAnh({ v, tiLe, doi, bao, nho, xet, khiTai = () => {} }) {
     if (!tep) return;
     datDang(true); khiTai(1); bao(qt('anhDangNen'));
     try {
-      const b = await nenAnh(tep, tiLe);
+      const b = await nenAnh(tep, tiLe, rong);
       const r = await taiAnhLen(b, duoiAnh(b));
       doi(r.url, xet ? await xet(tep) : undefined);
       bao(qt('anhXong', { truoc: Math.round(tep.size / 1024), sau: Math.round(b.size / 1024) }));
@@ -164,7 +165,7 @@ export default function CheDoSuaBang({ m, nhap, soBan, coSua, canhBao, khiGo, kh
         <select value={v.dich} onChange={(e) => doi({ ...v, dich: e.target.value })} aria-label={qt('dich')}>{DICH.map(([ma, ten]) => <option key={ma} value={ma}>{ten}</option>)}</select>
       </div>
     );
-  } else if (m.loai === 'anh') o = <ChonAnh v={v} tiLe={m.tiLe} doi={doi} bao={bao} />;
+  } else if (m.loai === 'anh') o = <ChonAnh v={v} tiLe={m.tiLe} rong={m.rongAnh} doi={doi} bao={bao} />;
   else if (m.loai === 'battat') {
     // Mục có `chon: [chữ khi tắt, chữ khi bật]` (vd Kiểu Menu — KH-MENU-HL): hai thẻ chọn rõ ràng thay ô tích Hiện / Ẩn.
     o = Array.isArray(m.chon) && m.chon.length === 2
@@ -183,7 +184,7 @@ export default function CheDoSuaBang({ m, nhap, soBan, coSua, canhBao, khiGo, kh
               <div key={t}>
                 <div className="cs-l">{t}{kc.includes(t) ? ` · ${qt('khoaCauTruc')}` : ''}</div>
                 {m.truong[t] === 'anh' && !kc.includes(t)
-                  ? <ChonAnh v={d[t]} tiLe={m.tiLe || '1:1'} doi={(x) => doiDong(i, t, x)} bao={bao} nho />
+                  ? <ChonAnh v={d[t]} tiLe={m.tiLe || '1:1'} rong={m.rongAnh} doi={(x) => doiDong(i, t, x)} bao={bao} nho />
                   : m.truong[t] === 'doan' && !kc.includes(t)
                     ? <textarea className="cs-ta" rows={4} value={d[t] ?? ''} onChange={(e) => doiDong(i, t, e.target.value)} aria-label={t} />
                     : <input className="cs-in" value={d[t] ?? ''} readOnly={kc.includes(t)} onChange={(e) => doiDong(i, t, e.target.value)} aria-label={t} />}

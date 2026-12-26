@@ -33,6 +33,7 @@ const CHU = {
   nutXuatNhap: 'Xuất / Nhập toàn bộ',
   nutKiemKhop: 'Kiểm khớp POS',
   nutThoat: 'Thoát quản trị',
+  nutSuaApp: '✎ Chỉnh sửa App', // đầu màn Tài khoản, CHỈ trên máy từng vào /admin (KH-ADMIN-3a)
   veBang: '← Bảng quản trị',
   dangTai: 'Đang tải…',
   // Thanh Chế độ sửa

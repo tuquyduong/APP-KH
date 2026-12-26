@@ -78,3 +78,6 @@
 /* KH-MENU-HL: nhãn "Kiểu Menu" ở đầu Menu — chỉ hiện khi đang ở Chế độ sửa (chạm ✎ của nó mở mục Kiểu Menu) */
 .cms-chi{ display:none; }
 .cms-on .cms-chi{ display:inline-flex; align-items:center; margin:0 0 10px; padding:6px 12px; border:1.5px dashed var(--golden); border-radius:99px; background:var(--white); color:var(--ink); font-size:13px; font-weight:700; }
+/* KH-ADMIN-3a: nút "✎ Chỉnh sửa App" đầu màn Tài khoản — chỉ máy từng vào /admin mới có phần tử này */
+.nut-sua-app{ display:flex; align-items:center; justify-content:center; width:100%; min-height:44px; margin:0 0 12px; border:1.5px dashed #C38C40; border-radius:14px; background:var(--white);
+  color:#9E281B; font:inherit; font-weight:700; font-size:14px; cursor:pointer; }

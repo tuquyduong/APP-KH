@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react';
 import { DANH_MUC } from '../noiDung/nd/index.js';
 import { nd } from '../noiDung/nd.js';
-import { coVe, docVe, coQuyen, dangNhapQT, thoatQuanTri, batSua, layBanDangChay, layNhap, layDsPhienBan, layPhienBan, quayLai, xuatToanBo, nhapToanBo, GIOI_HAN } from '../noiDung/khoNoiDung.js';
+import { coVe, docVe, coQuyen, dangNhapQT, thoatQuanTri, quenMayQuanTri, batSua, layBanDangChay, layNhap, layDsPhienBan, layPhienBan, quayLai, xuatToanBo, nhapToanBo, GIOI_HAN } from '../noiDung/khoNoiDung.js';
 import { docDuongDan, tiepHopLe } from '../duongDan.js';
 import { qt, gioDeDoc } from '../noiDung/quanTri.js';
 import { trongAppIphone } from '../iphone.js';
@@ -218,7 +218,7 @@ function QuanTriThat({ duong }) {
         <Man id="quantri">
           {!co ? <DangNhapQT xong={daDangNhap} />
             : trang === 'quantrilichsu' ? <><button type="button" className="cs-undo" style={{ margin: '12px 16px 0' }} onClick={() => location.assign('/admin')}>{qt('veBang')}</button><LichSu bao={datTb} /></>
-              : <BangQuanTri thoat={() => { thoatQuanTri(); datCo(false); }} />}
+              : <BangQuanTri thoat={() => { thoatQuanTri(); quenMayQuanTri(); datCo(false); }} />}
         </Man>
       </div>
       <Thongbao chu={tb} het={() => datTb('')} />
