@@ -17,10 +17,11 @@ src/giaoDien/hop_tin.css
 src/noiDung/nd/thongBao.js
 public/sw.js
 cong_cu/thu_KHHD73.js
+cong_cu/thu_KHTOPPING1.js
 viec/KH-HD73/*
 viec/KH-HD73/so_anh/*
 ## Bài cũ đổi theo luật mới
-(không)
+- cong_cu/thu_KHTOPPING1.js — C6: băm của public/sw.js theo bản mới (việc này đổi sw.js có chủ ý)
 ## Bài thử cũ sửa
 (không)
 ## Nghiệm thu
