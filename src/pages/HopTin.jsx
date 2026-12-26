@@ -43,14 +43,16 @@ export default function HopTin({ dangNhap, lui, mo, moDangNhap, moMatKhau }) {
         <div className="tin-rong"><Chu k="tin.loi" as="div" /><Chu k="tin.thuLai" as="button" type="button" className="hq-b" onClick={() => taiHopTin(dangNhap, bayGio(), true)} /></div>
       )}
       {ds.map((t) => {
-        const het = daHetHan(t, bay), da = daDoc.has(t.id), tk = t.nhom === 'tai_khoan'; // tin tài khoản (v73): chạm thẻ chỉ đánh dấu đã đọc, ở lại để còn thấy nút Đổi mật khẩu
+        const het = daHetHan(t, bay), da = daDoc.has(t.id), tk = t.nhom === 'tai_khoan'; // tin tài khoản (v73): chạm chữ chỉ đánh dấu đã đọc, ở lại; nút Đổi mật khẩu nằm NGOÀI phần bấm đó (không lồng nút trong nút)
         return (
-          <div key={t.id} className={`tin-o${het ? ' dim' : ''}${da ? ' da' : ''}`} {...bam(() => (tk ? chamMotTin(t.id, 'hop') : mo(t)))} {...ndDau('tin.pos')}>
+          <div key={t.id} className={`tin-o${het ? ' dim' : ''}${da ? ' da' : ''}`} {...(tk ? {} : bam(() => mo(t)))} {...ndDau('tin.pos')}>
             <span className="tin-cham" role="img" aria-label={da ? undefined : nd('tin.chuaDoc')} aria-hidden={da || undefined} />
             <div className="tin-than">
-              <div className="t">{t.tieuDe}</div>
-              {t.noiDung && <div className="tin-nd">{t.noiDung}</div>}
-              {tk && dangNhap && <div className="hq-btns"><button type="button" className="hq-b ghost" onClick={(e) => { e.stopPropagation(); chamMotTin(t.id, 'hop'); moMatKhau(); }} onKeyDown={(e) => e.stopPropagation()} {...ndDau('tin.khongPhai')}>{nd('tin.khongPhai')}</button></div>}
+              <div {...(tk ? bam(() => chamMotTin(t.id, 'hop')) : {})}>
+                <div className="t">{t.tieuDe}</div>
+                {t.noiDung && <div className="tin-nd">{t.noiDung}</div>}
+              </div>
+              {tk && dangNhap && <div className="hq-btns"><button type="button" className="hq-b ghost" onClick={() => { chamMotTin(t.id, 'hop'); moMatKhau(); }} {...ndDau('tin.khongPhai')}>{nd('tin.khongPhai')}</button></div>}
               <div className="s">{nd(`tin.nhom.${t.nhom}`)} · {dinhDangNgay(t.luc)}{het ? ` · ${nd('tin.hetHan')}` : ''}</div>
             </div>
           </div>

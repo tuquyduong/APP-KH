@@ -12,7 +12,7 @@ import { nenTang } from './thongBaoDay.js';
 export const NGAY_GIU = 30; // hợp đồng: hộp tin 30 ngày
 export const SO_TIN_TOI_DA = 50; // hợp đồng: tối đa 50 tin
 export const SO_DA_DOC_TOI_DA = 200; // số id "đã đọc" giữ trên máy (cũ nhất bỏ trước)
-export const GIAY_HOI_LAI = 60; // không hỏi lại POS trong ngần này giây (trừ khi đổi phiên / mở màn hộp tin)
+export const GIAY_HOI_LAI = 60; // không hỏi lại POS trong ngần này giây (trừ khi đổi phiên / `ep`: nút Thử lại, chạm tin đẩy mở hộp tin trong App iPhone)
 const NGAY_MS = 86400000;
 export const NHOM = ['uu_dai', 'don_hang', 'tai_khoan', 'tin_quan']; // tai_khoan: tin đăng nhập bằng mã tại quầy (v73). Lạ → tin_quan
 const chuoi = (x, toiDa) => (typeof x === 'string' && x.trim() ? x.trim().slice(0, toiDa) : '');

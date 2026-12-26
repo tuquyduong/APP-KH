@@ -97,11 +97,32 @@ async function trinhDuyet(pw) {
     k(`C1 [${rong}] nút lọc "Tài khoản" có, không tràn ngang`, (await t.locator('#hoptin .tin-loc [role=tab]').allTextContents()).includes('Tài khoản') && await t.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('#hoptin .tin-loc button')].every((b) => b.scrollWidth <= b.clientWidth + 1 && b.offsetHeight < 60)));
     if (luu) { fs.mkdirSync(luu, { recursive: true }); await t.waitForTimeout(300); await t.screenshot({ path: path.join(luu, `hop_tin_${rong}.png`) }); }
     await the.locator('.t').click(); await t.waitForTimeout(300);
-    k(`C2 [${rong}] chạm thẻ → đã đọc, vẫn ở hộp tin, nút còn`, new URL(t.url()).pathname === '/thongbao' && /\bda\b/.test(await the.getAttribute('class')) && await nut.isVisible());
+    k(`C2 [${rong}] chạm chữ → đã đọc, vẫn ở hộp tin, nút còn`, new URL(t.url()).pathname === '/thongbao' && /\bda\b/.test(await the.getAttribute('class')) && await nut.isVisible());
     await nut.focus(); await t.keyboard.press('Enter'); await t.waitForURL(/\/taikhoan\/matkhau$/); await t.locator('#mk-moi').waitFor();
     k(`C3 [${rong}] bấm nút (cả bằng phím) → màn Mật khẩu & mã PIN; không gọi /cham`, !pos.cham.length);
     await t.goBack(); await nut.waitFor(); await nut.click(); await t.waitForURL(/\/taikhoan\/matkhau$/);
     k(`C3 [${rong}] lùi về hộp tin rồi chạm nút vẫn mở đúng; không lỗi JS`, loi.length === 0, loi[0]);
+    await ctx.close();
+  }
+  // C4 (soát vòng 1): App iPhone đang mở, chuông VỪA hỏi hộp tin (chưa có tin) → tin đẩy tới, khách chạm trong 60 giây → phải thấy tin + nút; đang đứng sẵn ở /thongbao cũng vậy.
+  for (const dau of ['/trangchu', '/thongbao']) {
+    const pos = taoPos(); pos.tinh.hopTin = true; pos.tin = []; pos.token.set('tok-q', SDT);
+    const ctx = await trinh.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Ho_Chi_Minh' });
+    await ctx.addInitScript((v) => {
+      localStorage.setItem('kh_ngay_man_dau', new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10)); localStorage.setItem('kh_token', localStorage.getItem('kh_token') || 'tok-q'); localStorage.setItem('kh_chu', v); localStorage.setItem('kh_qua_bao', '1');
+      window.__nghe = {};
+      window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', isPluginAvailable: () => true, Plugins: new Proxy({}, { get: () => new Proxy({}, { get: (_, f) => (f === 'addListener' ? (ev, cb) => { (window.__nghe[ev] = window.__nghe[ev] || []).push(cb); return Promise.resolve({ remove() {} }); } : () => Promise.resolve({})) }) }) };
+    }, vet);
+    await ganVao(ctx, pos);
+    const t = await ctx.newPage(); t.setDefaultTimeout(8000);
+    await t.goto(`${URL0}${dau}`);
+    const soHoi = () => pos.goi.filter((g) => g.duong === '/thong-bao').length;
+    for (let i = 0; i < 40 && !soHoi(); i++) await t.waitForTimeout(100);
+    await t.waitForTimeout(500);
+    const truoc = soHoi(); pos.tin = [TIN_Q];
+    await t.evaluate(() => (window.__nghe.pushNotificationActionPerformed || []).forEach((f) => f({ notification: { data: { loai: 'dang_nhap_quay' } } })));
+    const thay = await t.getByRole('button', { name: 'Không phải bạn? Đổi mật khẩu' }).waitFor({ timeout: 4000 }).then(() => true, () => false);
+    k(`C4 App iPhone đang ở ${dau}: chạm tin đẩy ngay sau khi hộp tin vừa hỏi → hỏi lại, thấy tin và nút`, truoc >= 1 && soHoi() > truoc && thay, J({ truoc, sau: soHoi(), thay }));
     await ctx.close();
   }
   await trinh.close();
