@@ -20,6 +20,7 @@ viec/KH-DIP-2/*
 viec/KH-DIP-2/so_anh/*
 ## Bài cũ đổi theo luật mới
 cong_cu/thu_KHTET1.js — D3: màn rộng ảnh nằm trong cột giữa → phủ kín màn (chủ quán 26.12 13:19)
+cong_cu/thu_KHDIPLE.js — bỏ J0 (KH-THU-TONG-2: hai bên màn mở lấy màu áo) vì nền nay phủ kín, không còn hai bên; J6–J8 thay thế
 ## Bài thử cũ sửa
 (không)
 ## Nghiệm thu
