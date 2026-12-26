@@ -1,6 +1,6 @@
 KH-DIP-2 — đỏ → xanh
 Gốc (main 4faf8232): thu_KHDIPLE bản mới 18 đạt · 3 hỏng (J1, J2, J3: chưa có DUONG_LICH, chưa có khoá dip.duongLich.*); thu_KHTET1 bản mới 12 đạt · 1 hỏng (chưa có dip.tet.anhNgang).
-Nhánh: tĩnh 21 đạt · 0 hỏng; có Chromium 131 đạt · 0 hỏng. thu_KHTET1 tĩnh 13, Chromium 42 đạt · 0 hỏng.
+Nhánh: tĩnh 21 đạt · 0 hỏng; có Chromium 137 đạt · 0 hỏng. thu_KHTET1 tĩnh 13, Chromium 42 đạt · 0 hỏng.
 J4 từng đỏ trên bản nháp của nhánh: DipLe coi Tết Dương lịch là dịp tự thêm (thiếu hoa, lời chúc) → sửa điều kiện `!d.ma`.
 SỐ CA cong_cu/thu_KHDIPLE.js: 21
 SỐ CA cong_cu/thu_KHTET1.js: 13
