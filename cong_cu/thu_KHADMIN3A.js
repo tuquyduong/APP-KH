@@ -41,6 +41,12 @@ const DAU = 'kh_may_quan_tri';
   let vo = false; try { await KN.dangNhapQT('chuquan', 'x'); quen(); } catch { vo = true; }
   k('A8 kho máy bị chặn (cửa sổ riêng tư) → đăng nhập vẫn chạy, chỉ không nhớ', !vo && may() === false && KN.coVe());
   globalThis.localStorage = that; KN.thoatQuanTri();
+  { // Back về trang "đông": lúc rời đi đã bật sửa thì phải tải lại (soát độc lập: đặt đơn, nhận điểm bị chặn mà không thấy thanh sửa)
+    const nghe = []; let taiLai = 0; globalThis.addEventListener = (t, f) => { if (t === 'pageshow') nghe.push(f); }; const viTri = globalThis.location; globalThis.location = { reload: () => { taiLai++; }, pathname: '/', search: '' };
+    tra = dung; await KN.dangNhapQT('chuquan', 'x'); KN.batDauNoiDung(); const ban = (p) => nghe.forEach((f) => f({ persisted: p }));
+    ban(true); const truoc = taiLai; KN.batSua(true); ban(false); const thuong = taiLai; ban(true); const dong = taiLai; KN.thoatQuanTri(); ban(true);
+    k('A10 Back về trang đông đang bật sửa → tải lại; trang khách / mở thường → không', nghe.length === 1 && truoc === 0 && thuong === 0 && dong === 1 && taiLai === 1, JSON.stringify([nghe.length, truoc, thuong, dong, taiLai]));
+    delete globalThis.addEventListener; globalThis.location = viTri; }
   const nut = doc('src/components/NutSuaApp.jsx');
   k('A9 nút ở cả Tài khoản và Tài khoản khi chưa đăng nhập khách; ẩn trong App iPhone', [doc('src/pages/TaiKhoan.jsx'), doc('src/pages/TaiKhoanVangLai.jsx')].every((x) => /<NutSuaApp \/>/.test(x)) && /trongAppIphone\(\)/.test(nut));
 
@@ -116,10 +122,10 @@ async function trinhDuyet(pw) {
   }
   { // D. nén ảnh trong trình duyệt thật
     const { t, ctx } = await mo(390, {}); await t.goto('http://kh.test/taikhoan'); await t.addScriptTag({ content: nen });
-    const do1 = (w, h, tiLe, rong) => t.evaluate(async ([w, h, tiLe, rong]) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = '#a33'; g.fillRect(0, 0, w, h); const f = await new Promise((r) => c.toBlob(r, 'image/png')); const o = await M.nenAnh(f, tiLe, rong); const im = await createImageBitmap(o); return [im.width, im.height, o.size]; }, [w, h, tiLe, rong]);
-    const a = await do1(3000, 2000, '16:9'), a2 = await do1(3000, 2000, '16:9', 1500), a3 = await do1(1200, 675, '16:9', 1500), a4 = await do1(500, 300, '16:9'), a5 = await do1(3000, 2000, '9:16', 1500), a6 = await do1(400, 300, 'tự do', 1500);
+    const do1 = (w, h, tiLe, rong, nhieu = false) => t.evaluate(async ([w, h, tiLe, rong, nhieu]) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); const d = g.createImageData(w, h); for (let i = 0; i < d.data.length; i += 4) { const x = (i * 2654435761) >>> 0; d.data[i] = x & 255; d.data[i + 1] = (x >> 8) & 255; d.data[i + 2] = (x >> 16) & 255; d.data[i + 3] = 255; } if (nhieu) g.putImageData(d, 0, 0); else { g.fillStyle = '#a33'; g.fillRect(0, 0, w, h); } const f = await new Promise((r) => c.toBlob(r, 'image/png')); const o = await M.nenAnh(f, tiLe, rong); const im = await createImageBitmap(o); return [im.width, im.height, o.size]; }, [w, h, tiLe, rong, nhieu]);
+    const a = await do1(3000, 2000, '16:9'), a2 = await do1(3000, 2000, '16:9', 1500), a3 = await do1(1200, 675, '16:9', 1500), a4 = await do1(500, 300, '16:9'), a5 = await do1(3000, 2000, '9:16', 1500), a6 = await do1(400, 300, 'tự do', 1500), a7 = await do1(2400, 1350, '16:9', 1500, true);
     k('D1 mặc định vẫn 1080 (cả ảnh nhỏ), ảnh dọc vẫn 640, "tự do" không phóng to', a[0] === 1080 && a4[0] === 1080 && a5[0] === 640 && a6[0] === 400, JSON.stringify([a, a4, a5, a6]));
-    k('D2 khai 1500: ảnh to → 1500; ảnh 1200 → 1200 (không phóng to); vẫn ≤ 500 KB', a2[0] === 1500 && a3[0] === 1200 && a2[2] <= 512000, JSON.stringify([a2, a3]));
+    k('D2 khai 1500: ảnh to → 1500; ảnh 1200 → 1200 (không phóng to); ảnh nhiều chi tiết vẫn ≤ 500 KB', a2[0] === 1500 && a3[0] === 1200 && a7[2] > 100000 && a7[2] <= 512000, JSON.stringify([a2, a3, a7]));
     await ctx.close(); }
   await b.close();
 }

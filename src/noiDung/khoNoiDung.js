@@ -88,6 +88,8 @@ export async function hoiBanMoi() {
 export function batDauNoiDung() {
   napBanMay();
   hoiBanMoi();
+  // Back / Forward trả lại trang cũ đang "đông" (bfcache) mà lúc rời đi đã bật sửa (nút "Chỉnh sửa App") → tải lại: không thì trang trông bình thường nhưng mọi lệnh ghi vẫn bị chặn
+  if (globalThis.addEventListener) globalThis.addEventListener('pageshow', (e) => { if (e.persisted && suaBoNho) location.reload(); });
   let lucAn = 0, lanKiem = Date.now();
   document.addEventListener('visibilitychange', () => {
     const bay = Date.now();
