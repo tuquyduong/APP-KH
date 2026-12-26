@@ -5,7 +5,7 @@
 // Chuỗi / mã lỗi thật của plugin chưa biết chắc → đọc MỀM (cả code lẫn message); kho iPhone ghi lại chuỗi thật trên TestFlight, đổi cách đọc không đổi hợp đồng.
 
 import { ghepDiaChi } from './dinhDang.js';
-import { duongTinDay, laMoHopLe } from './moTin.js';
+import { LOAI_DANG_NHAP_QUAY, duongTinDay, laMoHopLe } from './moTin.js';
 
 export const CAU_NOI_PHIEN_BAN = 3;
 const HEN_VI_TRI_MS = 16000; // hẹn giờ riêng: plugin tự hết giờ ở 15 s (VI_TRI_PLUGIN_MS), plugin không trả lời thì nút không treo
@@ -192,6 +192,7 @@ export const dangKyThongBao = trong(async () => {
 export function duongTuTin(d) {
   if (!d || typeof d !== 'object') return '';
   if (duongNoiBo(d.mo)) return d.mo;
+  if (d.loai === LOAI_DANG_NHAP_QUAY) return '/thongbao'; // v73
   if (laMoHopLe(d.mo)) return duongTinDay(d.mo, d.id);
   if (d.loai !== 'don_san_sang' && (d.loai === 'khuyen_mai' || (typeof d.mo === 'string' && d.mo))) return duongTinDay('trang_chu', d.id); // `mo` lạ → Trang chủ, vẫn báo chạm (như sw.js); tin đơn cũ giữ /don/<mã>
   const ma = typeof d.ma_don === 'string' || Number.isInteger(d.ma_don) ? String(d.ma_don) : '';
