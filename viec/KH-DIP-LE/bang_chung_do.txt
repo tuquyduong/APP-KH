@@ -1,0 +1,10 @@
+KH-DIP-LE — đỏ → xanh
+Gốc (main 4c1f3c54): thu_KHDIPLE đỏ (chưa có trongDip / chonDip); thu_KHTET1 bản mới đỏ ở A4 (còn khoá dip.tet.xuan).
+Nhánh 25.12: thu_KHDIPLE 11 đạt · 0 hỏng (có Chromium 55); thu_KHTET1 12 đạt · 0 hỏng (có Chromium 41).
+Đột biến tay đỏ: bỏ xen kẽ; bỏ "ngắn hơn hiện"; bỏ "Bật ngay thắng"; thu khung chữ thay vì thu nguyên khối (F1 lệch 16–20 px).
+26.12 — tần suất màn mở: thu_KHDIPLE thêm H1–H5 (tĩnh 14, Chromium 76). Trước khi làm: chưa có moTuCua / cachNgay → H1–H3 đỏ.
+Đột biến tay đỏ: d <= cach (4 ca); bỏ TU_CUA (2 ca); bỏ chia nhanh (H5); dịp lễ dùng số ngày thường (H4).
+Sửa theo soát lượt 1: A5, A6, H4 iphone-cham-tin, I1–I4. Đỏ trên bản trước sửa (98f8f7b8), xanh sau sửa: tĩnh 16, Chromium 84. Sửa theo soát lượt 2: A7, A8, I5 (A7 đỏ trên 85275358: 6 năm mất ngày rằm) → tĩnh 18, Chromium 88.
+SỐ CA cong_cu/thu_KHNHANH1.js: 87
+SỐ CA cong_cu/thu_KHDIPLE.js: 18
+SỐ CA cong_cu/thu_KHTET1.js: 12

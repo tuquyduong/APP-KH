@@ -210,7 +210,7 @@ const KHACH_A = { sdt: '0909123456', ten: 'Nguyễn Linh', ngay_tao: '2026-01-01
     k('C3 kho bị chặn → không vỡ, đọc null → hiện màn mở', !vo && d === null && N.canHienManDau(d, '2026-11-01'));
     k('C2 ghi chú ngoại lệ §6 ngay trên dòng code homNayMay (chú thích → đọc bản thô)', /§6[^\n]*(hiệu ứng|hiện \/ không hiện)[^\n]*\nexport const homNayMay/.test(docTho('src/ngayManDau.js')));
     const md = doc('src/components/ManDau.jsx');
-    k('C1 ManDau dùng quy tắc ngày (canHienManDau + homNayMay)', /canHienManDau\(docNgayDaXem\(\), homNayMay\(\)\)/.test(md) && /ghiNgayDaXem\(homNayMay\(\)\)/.test(md));
+    k('C1 ManDau dùng quy tắc ngày (canHienManDau + homNayMay)', /docNgayDaXem\(\)/.test(md) && /canHienManDau\(daXem, hom, Number\(nd\(/.test(md) && /ghiNgayDaXem\(homNayMay\(\)\)/.test(md));
   });
 
   await thu('F-G', async () => {
@@ -400,10 +400,10 @@ async function trinhDuyet(pw) {
     await t2.locator('.tabbar .tab:nth-child(6)').click();
     k('E3 Tài khoản: số dư ví mới 150.000đ', (await doiHet(t2, '#account .tk-cot-phai', /150\.000/)) >= 0, await chu(t2, '#account .tk-cot-phai'));
     await t2.close();
-    await ctx.clock.setSystemTime(new Date('2026-10-31T08:00:00+07:00'));
+    await ctx.clock.setSystemTime(new Date('2026-11-09T08:00:00+07:00')); // đủ 10 ngày (KH-DIP-LE, chủ quán 26.12)
     const t3 = await trang();
     await mo(t3, '/trangchu');
-    k('C1 đổi ngày → có màn mở', (await t3.locator('#splashOverlay').count()) === 1);
+    k('C1 đủ 10 ngày → có màn mở', (await t3.locator('#splashOverlay').count()) === 1);
   });
 
   // F1 — Thanh toán luôn lấy /toi mới; nút ví khoá tới khi /toi về, kể cả khi kho / bản lưu có số dư đủ

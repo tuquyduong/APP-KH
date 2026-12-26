@@ -23,6 +23,8 @@ export const KHUNG_CHUNG = [
   chu('brand.ten', 'Tên quán (máy đọc màn hình, màn mở)', 'Tứ Quý Đường'),
   chu('brand.slogan', 'Khẩu hiệu thương hiệu (màn mở, dưới lời chào Trang chủ)', KHAU_HIEU, { toiDa: 40 }),
   chu('splash.boQua', 'Màn mở: nút Bỏ qua', 'Bỏ qua ›'),
+  chu('splash.soNgay', 'Màn mở: ngày thường cách mấy ngày hiện lại một lần', '10', { khoang: [1, 365] }),
+  chu('splash.soNgayDip', 'Màn mở: trong dịp lễ cách mấy ngày hiện lại một lần', '1', { khoang: [1, 365] }),
   { khoa: 'splash.logo', man: M, ten: 'Màn mở: biểu tượng', loai: 'anh', macDinh: '/anh/logo-bieu-tuong.webp', tiLe: '1:1' },
   { khoa: 'splash.chu', man: M, ten: 'Màn mở: chữ Tứ Quý Đường (ảnh)', loai: 'anh', macDinh: '/anh/logo-chu.webp', tiLe: 'tự do' },
   // Tên màn trên tab trình duyệt: "<tên màn> · Tứ Quý Đường"
@@ -100,7 +102,11 @@ export const KHUNG_CHUNG = [
   { khoa: 'dip.tet.anhThe', man: M, ten: 'Áo Tết: bông mai ở thẻ hội viên (nền trong suốt)', loai: 'anh', macDinh: '/anh/tet/mai_the.webp', tiLe: 'tự do' },
   { khoa: 'dip.tet.anhCanh', man: M, ten: 'Áo Tết: cánh mai rơi (nền trong suốt)', loai: 'anh', macDinh: '/anh/tet/canh.webp', tiLe: '1:1' },
   chu('dip.tet.chuc', 'Áo Tết: lời chúc trên màn mở', 'Chúc Mừng Năm Mới', { toiDa: 32 }),
-  chu('dip.tet.xuan', 'Áo Tết: dòng nhỏ dưới lời chúc màn mở ({nam} = tên năm âm, App tự tính)', 'Xuân {nam}', { bien: ['nam'], toiDa: 32 }),
+  { khoa: 'dip.tet.anhHoa', man: M, ten: 'Áo Tết: hoa nhỏ ở góc nút đang chọn, thanh dưới', loai: 'anh', macDinh: '/anh/tet/hoa_mai.svg', tiLe: '1:1' },
+  { khoa: 'dip.tet.anhHoaNha', man: M, ten: 'Áo Tết: hoa nhỏ ở nút Trang chủ (khác màu cho nổi trên nền vàng)', loai: 'anh', macDinh: '/anh/tet/hoa_dao.svg', tiLe: '1:1' },
   chu('dip.tet.chao', 'Áo Tết: lời chúc dưới lời chào Trang chủ', 'Chúc Mừng Năm Mới — Xuân {nam}', { bien: ['nam'], toiDa: 48 }),
+  // Dịp lễ tự thêm (KH-DIP-LE, chủ quán 25.12): danh sách riêng, bảng sửa riêng (components/DipSua.jsx). Áo Tết giữ các mục ở trên.
+  { khoa: 'dip.ds', man: M, ten: 'Áo dịp lễ: các dịp tự thêm (ảnh, màu, ngày bật tắt)', loai: 'danhsach', bang: 'dip', macDinh: [],
+    truong: { ten: 'chu', tu: 'chu', den: 'chu', lap: 'chu', che: 'chu', xen: 'chu', chuc: 'chu', nho: 'chu', mau: 'chu', nen: 'chu', anhMo: 'anhTrong', anhGoc: 'anhTrong', anhThe: 'anhTrong', anhRoi: 'anhTrong' } },
   chu('dip.tet.nhan', 'Áo Tết: nhãn trên banner Trang chủ', 'Tết {nam}', { bien: ['nam'], toiDa: 20 }),
 ];

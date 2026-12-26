@@ -340,7 +340,7 @@ function taoPos() {
     const k = P.khach.get(P.token.get(tok));
     const can = () => (P.tinh.hetPhien || !k ? loi(401, 'KH_TOKEN_SAI') : null);
     const tat = () => (P.tinh.tat404 ? loi(404, 'KHONG_TIM_THAY') : null);
-    const key = `${pt} ${duong.replace(/^\/don\/[^/]+\/huy$/, '/don/:ma/huy').replace(/^\/don\/[^/]+$/, '/don/:ma').replace(/^\/qua\/[^/]+\/doi$/, '/qua/:id/doi').replace(/^\/thiet-bi\/(?!khoa-web$)[^/]+$/, '/thiet-bi/:id').replace(/^\/toi\/dia-chi\/[^/]+$/, '/toi/dia-chi/:id').replace(/^\/thong-bao\/[^/]+\/cham$/, '/thong-bao/:id/cham')}`;
+    const key = `${pt} ${duong.replace(/^\/don\/[^/]+\/huy$/, '/don/:ma/huy').replace(/^\/don\/[^/]+$/, '/don/:ma').replace(/^\/qua\/[^/]+\/doi$/, '/qua/:id/doi').replace(/^\/thiet-bi\/(?!khoa-web$)[^/]+$/, '/thiet-bi/:id').replace(/^\/toi\/dia-chi\/[^/]+$/, '/toi/dia-chi/:id').replace(/^\/thong-bao\/[^/]+\/cham$/, '/thong-bao/:id/cham').replace(/^\/passkey\/\d+$/, '/passkey/:id')}`;
     switch (key) {
       case 'GET /gio-hoat-dong': return { st: 200, o: gioHd() };
       case 'GET /quan': return P.tinh.v42 ? loi(404, 'KHONG_TIM_THAY') : ok(P.tinh.anhV43 ? tr(QUAN) : { ...tr(QUAN), dia_chi: null, dien_thoai: null }); // v43 hẹn (ANH-APP-1), không token
@@ -392,6 +392,9 @@ function taoPos() {
         P.cham.push({ id, ...than, auth: auth || '' }); return ok({});
       }
       case 'GET /ma-san-sale': return P.tinh.sanSale === 404 ? loi(404, 'KHONG_TIM_THAY') : ok({ data: P.tinh.sanSale ? tr(P.maSanSale) : [] }); // v53 KHÔNG token (trước nằm sau kiểm token — KH-SAN-SALE chuyển lên): mặc định quán chưa bật mã nào (KH-HD-55); KH-SAN-SALE: tinh.sanSale
+      // v71 KH-FACEID-1: đủ cửa để App không vỡ — chữ ký thật thử với POS thật (kho POS viec/FACEID-1/thu_dau_cuoi.js)
+      case 'POST /dang-nhap/passkey/bat-dau': return ok({ tuy_chon: { challenge: 'AAEC', rpId: 'tuquyduong.com', timeout: 300000, userVerification: 'required' } });
+      case 'POST /dang-nhap/passkey/xong': return loi(400, 'PASSKEY_KHONG_CON');
       case 'POST /dang-nhap/mat-khau': { const kh = P.khach.get(than && than.sdt); return kh && kh.mk && kh.mk === than.mat_khau ? ok({ token: capToken(kh.sdt), khach: raKhach(kh) }) : loi(400, 'MAT_KHAU_SAI'); }
       default: break;
     }
@@ -515,6 +518,10 @@ function taoPos() {
       case 'POST /danh-gia/mo': case 'POST /danh-gia/da-danh-gia': return loi(404, 'KHONG_TIM_THAY');
       case 'GET /thiet-bi/khoa-web': if (P.tinh.thongBao) return ok({ khoa_cong_khai: 'B' + 'PosGiaKhoaCongKhai0'.repeat(5).slice(0, 86) }); return loi(404, 'KHONG_TIM_THAY');
       case 'POST /thiet-bi': if (!P.tinh.thongBao) return loi(404, 'KHONG_TIM_THAY'); P.thietBi.push(tr(than)); return ok({ id: 7 });
+      case 'POST /passkey/dang-ky/bat-dau': return ok({ tuy_chon: { challenge: 'AAEC', rp: { id: 'tuquyduong.com', name: 'TQD' }, user: { id: 'AAEC', name: k.sdt, displayName: k.ten }, pubKeyCredParams: [{ type: 'public-key', alg: -7 }] } });
+      case 'POST /passkey/dang-ky/xong': return loi(400, 'PASSKEY_HET_HAN');
+      case 'GET /passkey': return ok({ data: [] });
+      case 'DELETE /passkey/:id': return loi(404, 'PASSKEY_KHONG_CO');
       case 'DELETE /thiet-bi/:id': return P.tinh.thongBao ? ok({ da_xoa: true }) : loi(404, 'KHONG_TIM_THAY');
       case 'GET /thong-bao': return P.tinh.hopTin ? ok({ data: tr((P.tinKhach && P.tinKhach[k.sdt]) || P.tin) }) : loi(404, 'KHONG_TIM_THAY'); // P.tinKhach[sdt]: hộp tin riêng từng khách
       default: P.ngoaiHopDong.push(`${pt} ${duong}`); return loi(404, 'KHONG_TIM_THAY');

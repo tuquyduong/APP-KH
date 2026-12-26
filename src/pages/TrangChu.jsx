@@ -70,7 +70,7 @@ function DauChung({ chao, moQR, the, ke, nhac, chuong }) {
       <div className="topbar">
         <div>
           <h1 {...ndDau('chao.dau')}>{chao}</h1>
-          {tetCo('chao') ? <div className="sub tet-chao" {...ndDau('dip.tet.chao')}>{nd('dip.tet.chao', { nam: dipHienTai().nam })}</div> : <Chu k="home.sub" as="div" className="sub" bien={{ khauHieu: nd('brand.slogan') }} />}
+          {tetCo('chao') ? <div className="sub tet-chao" {...ndDau(dipHienTai().dau('chao'))}>{dipHienTai().ao.chao}</div> : <Chu k="home.sub" as="div" className="sub" bien={{ khauHieu: nd('brand.slogan') }} />}
           {quan && (quan.dangMo ? <Chu k="home.mo" as="div" className="sub" /> : <div className="sub" {...ndDau('home.quan')}>{quan.thongBao}</div>)}
           {nghi && <div className="sub bao-nghi" {...ndDau('home.baoNghi')}>{nghi}</div>}
         </div>

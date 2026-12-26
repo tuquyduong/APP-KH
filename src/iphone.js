@@ -50,7 +50,7 @@ export const duongNoiBo = (d) => typeof d === 'string' && /^\/(?![/\\])/.test(d)
 // ----- 1–2: thông tin khung, báo gói web chạy được -----
 export const thongTinKhung = trong(async () => {
   const r = await goi(() => khung().Plugins.TQDKhung.thongTin());
-  return r.loi ? r : { cau_noi: r.cau_noi, phien_ban_app: r.phien_ban_app, ma_goi_web: r.ma_goi_web };
+  return r.loi ? r : { cau_noi: r.cau_noi, phien_ban_app: r.phien_ban_app, ma_goi_web: r.ma_goi_web, ...(r.passkey === true ? { passkey: true } : {}) }; // passkey: v4
 });
 let daBaoSanSang = false;
 /** Gọi ĐÚNG MỘT lần sau lần vẽ đầu của App (gói mới không báo trong 10 giây → khung quay về gói trước). */
@@ -138,9 +138,9 @@ export const khiMoTuLink = (cb) => (!trongAppIphone() ? () => {} : nghe(() => kh
 export const khiQuayLaiApp = (cb) => (!trongAppIphone() ? () => {} : nghe(() => khung().Plugins.App.addListener('appStateChange', (e) => cb(!!e && e.isActive === true))));
 
 // ----- số cầu nối của khung: hỏi khung MỘT lần (khung cũ / ngoài khung → 0: App ẩn phần của bản cao hơn) -----
-let hoiCauNoi = null, soCauNoi = 0;
+let hoiCauNoi = null, soCauNoi = 0, coPasskey = false;
 function cauNoiKhung() {
-  if (!hoiCauNoi) hoiCauNoi = thongTinKhung().then((r) => (soCauNoi = (!r.loi && Number(r.cau_noi)) || 0), () => 0);
+  if (!hoiCauNoi) hoiCauNoi = thongTinKhung().then((r) => { coPasskey = !r.loi && r.passkey === true; return (soCauNoi = (!r.loi && Number(r.cau_noi)) || 0); }, () => 0);
   return hoiCauNoi;
 }
 /** Khung có đủ hàm v2 (bản 9) không. */
@@ -150,6 +150,9 @@ export function khungV3() { return trongAppIphone() ? cauNoiKhung().then((n) => 
 /** Đọc NGAY (không hỏi khung): đã biết khung v3 chưa — chưa hỏi xong / khung cũ / ngoài khung → false. Màn vẽ lại khi khungV3() trả lời. */
 export const daBietKhungV3 = () => trongAppIphone() && soCauNoi >= 3;
 const trong3 = (f) => (...a) => khungV3().then((co) => (co ? f(...a) : BO_QUA)).catch(() => ({ loi: 'LOI' }));
+
+/** Khung v4 VÀ iPhone dùng được passkey (iOS 16+, khung tự báo `passkey: true` ở hàm 1) — KH-FACEID-1. */
+export function khungPasskey() { return trongAppIphone() ? cauNoiKhung().then((n) => n >= 4 && coPasskey) : Promise.resolve(false); }
 
 // ----- 9a, 9, 10: thông báo đẩy APNs (đơn sẵn sàng, tin của quán) -----
 const quyenDay = (r) => (r.loi ? r : { quyen: QUYEN[r.receive] || 'chua_hoi' });
@@ -251,6 +254,19 @@ export const xoaTiengNhac = trong3(async (id) => {
   if (id !== undefined && (typeof id !== 'string' || !MA_TIENG.test(id))) return { loi: 'LOI' };
   const r = await goi(() => khung().Plugins.TQDKhung.xoaTieng(id === undefined ? {} : { id }));
   return r.loi ? r : { da_xoa: Number.isInteger(r.da_xoa) ? r.da_xoa : 0 };
+});
+
+// ----- 18, 19 (v4): Face ID / vân tay (passkey) — khung gọi hộp của Apple. `tuyChon` = NGUYÊN `tuy_chon` của POS; trả nguyên câu trả lời dạng JSON (base64url) để gửi lại POS -----
+const trong4 = (f) => (...a) => khungPasskey().then((co) => (co ? f(...a) : BO_QUA)).catch(() => ({ loi: 'LOI' }));
+/** Hàm 18 → { credential } | { loi: 'HUY' | 'DA_CO' | 'KHONG_HO_TRO' | 'LOI' }. Không hẹn giờ: khách đang nhìn hộp của Apple. */
+export const taoPasskey = trong4(async (tuyChon) => {
+  const r = await goi(() => khung().Plugins.TQDKhung.taoPasskey({ tuy_chon: tuyChon }));
+  return r.loi ? { loi: r.loi } : r.credential ? { credential: r.credential } : { loi: 'LOI' };
+});
+/** Hàm 19 → { assertion } | { loi }. */
+export const dungPasskey = trong4(async (tuyChon) => {
+  const r = await goi(() => khung().Plugins.TQDKhung.dungPasskey({ tuy_chon: tuyChon }));
+  return r.loi ? { loi: r.loi } : r.assertion ? { assertion: r.assertion } : { loi: 'LOI' };
 });
 
 // ----- 13: vị trí -----
