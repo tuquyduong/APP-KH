@@ -51,6 +51,8 @@ const nap = (f) => import(pathToFileURL(path.join(GOC, f)).href);
   k('C5 diem_thu_hoi: khối Điểm, giữ chữ + ghi chú POS', () => { const d = H.chiaDonGon({ hoa_don: [{ loai: 'diem_thu_hoi', trai: 'Điểm quán thu lại', phai: '-3', ghi_chu: 'Đã trừ sẵn trong số Cộng đơn này' }] }); return d.tien.length === 0 && d.diem[0].phai === '-3' && d.diem[0].ghiChu === 'Đã trừ sẵn trong số Cộng đơn này'; });
   k('D1 chữ mới sửa được ở /admin (dh.ct.traThuc), người nhận là mục khoá POS; danh mục hợp lệ', () => { const co = (x) => IDX.DANH_MUC.find((m) => m.khoa === x); return co('dh.ct.traThuc').macDinh === 'Bạn đã trả thực' && !!co('dh.nguoiNhan') && ND.kiemDanhMuc(IDX.DANH_MUC).length === 0; });
 
+  k('D2 Don.jsx: khối "Quán đã hoàn" hiện cả khi số POS sau hoàn khác số đã trả (hoàn vào tài khoản không có dòng hoan_ngoai)', () => /const coHoan = hoan\.length > 0 \|\| \(traThuc !== null && Number\.isInteger\(don\.da_tra\) && traThuc !== don\.da_tra\);/.test(doc('src/pages/Don.jsx')) && /\{coHoan && <Khoi k="dh\.ct\.hoan"/.test(doc('src/pages/Don.jsx')));
+
   let pw = null;
   if (process.env.KHONG_TRINH_DUYET === '1') console.log('  BỎ QUA: KHONG_TRINH_DUYET=1');
   else { try { pw = require('playwright'); } catch { console.log('  BỎ QUA: không có Playwright ở máy này'); } }

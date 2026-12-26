@@ -5,4 +5,4 @@
 - Ghi cho POS: đơn huỷ có dòng "Điểm quán thu lại — Đã trừ sẵn trong số Cộng đơn này" nhưng tờ không có dòng "Cộng đơn này" (điểm về 0).
 - Chưa kiểm: ngân hàng thật, Ahamove thật, Zalo, App iPhone, máy in.
 
-HEAD ĐÃ KIỂM: 01a8c7e5a26b54fd619dbb4e8e3895a86d4cc0f5
+- Soát độc lập: ĐẠT, 4 ghi chú không chặn (nhãn "Đã thanh toán" khi chỉ hoàn vào tài khoản: chờ POS KH-THEM-TT-2).

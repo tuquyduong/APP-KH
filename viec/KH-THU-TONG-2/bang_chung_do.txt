@@ -1,4 +1,4 @@
 Trước vá (src của main f51cdd89): thu_KHHD70 E7 đỏ (26/1); thu_KHDIPLE J1 [lam], [hong] đỏ (92/2). Sau vá: 27/0 · 94/0 (Chromium).
-SỐ CA cong_cu/thu_KHHD70.js: 14
-SỐ CA cong_cu/thu_KHDIPLE.js: 18
+SỐ CA cong_cu/thu_KHHD70.js: 15
+SỐ CA cong_cu/thu_KHDIPLE.js: 19
 SỐ CA cong_cu/thu_KHHOANNGOAI.js: 8

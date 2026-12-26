@@ -50,6 +50,7 @@ const DIP = { ten: 'Sinh nhật quán', tu: '2027-02-05', den: '2027-02-06', lap
   k('H1 cách 10 ngày: xem 9 ngày trước → chưa; đúng 10 ngày (qua năm mới) → hiện; chưa xem / mốc hỏng / mốc ở tương lai → hiện', !M.canHienManDau('2026-12-26', '2027-01-04', 10) && M.canHienManDau('2026-12-26', '2027-01-05', 10) && M.canHienManDau(null, '2027-01-05', 10) && M.canHienManDau('x', '2027-01-05', 10) && M.canHienManDau('2027-02-01', '2027-01-05', 10));
   k('H2 mở từ thông báo, QR hoá đơn, link món / đơn → không màn mở; mở App / Trang chủ → có', M.moTuCua('/', '') && M.moTuCua('/trangchu', '') && !M.moTuCua('/trangchu', '?mo=don&tin=3') && !M.moTuCua('/', '?ma=ABC') && !M.moTuCua('/don/TQD1', '') && !M.moTuCua('/mon/tra', ''));
   k('H3 /admin: mặc định 10 và 1; chỉ nhận số nguyên 1–365', mucSo.map((x) => x.macDinh).join() === '10,1' && mucSo.every((x) => N.hopLe(x, '3') && ['0', '366', '', 'ba', '1.5', '-2'].every((v) => !N.hopLe(x, v))));
+  k('J0 màn rộng: nền hai bên màn mở lấy biến màu áo, trừ đỏ son', /@media \(min-width:1024px\)\{[^@]*:not\(\[data-dip-mau="do"\]\) \.splash-screen\.e3s\{ background:linear-gradient\([^}]*var\(--dip-1\)/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'src/giaoDien/dip_tet.css'), 'utf8')));
   if (process.env.KHONG_TRINH_DUYET === '1') console.log('  BỎ QUA: KHONG_TRINH_DUYET=1');
   else {
     let pw = null;

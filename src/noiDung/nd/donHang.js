@@ -126,7 +126,7 @@ export const DON_HANG = [
   khoa(TD, 'td.cauTienVe', 'Câu POS báo tiền về', 'POS › Đơn hàng · lời POS trả nguyên văn'),
   khoa(TD, 'td.huy.nhan', 'Nhãn lý do quán huỷ đơn (Pha nhầm món, Hết nguyên liệu…)', 'POS › Đơn hàng · lý do huỷ (nhãn POS)'),
   hien('hien.don.huy', 'lý do + số tiền đã hoàn của đơn quán huỷ (Theo dõi đơn, Chi tiết đơn)', DH),
-  // KH-HOAN-NGOAI (HOAN-TIEN-2): khoản quán hoàn bằng tiền mặt / chuyển khoản — App ghép câu từ cách hoàn + số tiền POS gửi
+  // KH-HOAN-NGOAI (HOAN-TIEN-2): khoản quán hoàn (tiền mặt, chuyển khoản, vào tài khoản) — App ghép câu từ cách hoàn + số tiền POS gửi
   dh('dh.hoanNgoai.tien_mat', 'Đơn: dòng quán đã hoàn bằng TIỀN MẶT ({so} = số tiền)', 'Quán đã hoàn {so} tiền mặt', bien('so')),
   dh('dh.hoanNgoai.chuyen_khoan', 'Đơn: dòng quán đã hoàn bằng CHUYỂN KHOẢN ({so} = số tiền)', 'Quán đã hoàn {so} chuyển khoản', bien('so')),
   hien('hien.don.hoanNgoai', 'khoản quán đã hoàn bằng tiền mặt / chuyển khoản (Lịch sử đơn, Chi tiết đơn)', DH),
