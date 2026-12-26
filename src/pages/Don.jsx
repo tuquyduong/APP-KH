@@ -166,7 +166,7 @@ function MonDaMua({ don, dongTo, ds }) {
 // Nhãn của dòng biết tên là CHỮ App (khoá /admin, chủ quán 24.12: chữ theo thiết kế); số là chữ POS (`phai`) nguyên văn. Dòng giảm, tiền thừa, dòng lạ: chữ POS.
 const NHAN_TO = { gia_goc: 'dh.ct.tienMon', phi_giao: 'gh.ct.phi', tong: 'dh.ct.tong', tm: 'dh.ct.tra.tien_mat', ck: 'dh.ct.tra.chuyen_khoan', tu_tk: 'dh.ct.tra.tai_khoan',
   tu_tk_me: 'dh.ct.tra.tai_khoan_me', tien_le_vi: 'dh.ct.tienLe' };
-const KIEU_TO = { tong: 'ct-tong', tm: 'ct-o', ck: 'ct-o', tu_tk: 'ct-o', tu_tk_me: 'ct-o', tien_le_vi: 'ct-nho', tien_thua: 'ct-nho' };
+const KIEU_TO = { tong: 'ct-tong', tm: 'ct-o', ck: 'ct-o', tu_tk: 'ct-o', tu_tk_me: 'ct-o', tien_le_vi: 'ct-nho', tien_thua: 'ct-nho', tien_thoi_vi: 'ct-nho', tien_thoi: 'ct-nho' };
 function DongTien({ d }) {
   if (!d.trai && !d.phai) return null;
   const kieu = laDongGiam(d.loai) ? 'ct-giam' : KIEU_TO[d.loai] || '';
@@ -209,6 +209,8 @@ function DonGon({ don, moVi, ds }) {
   const giao = docGiao(don.giao);
   const hoan = hoanNgoai(don);
   const traThuc = daTraSauHoan(don);
+  // Hoàn vào tài khoản của đơn CHƯA huỷ không nằm trong hoan_ngoai[] (POS bỏ 'vao_vi') → số POS đã khác số đã trả thì vẫn phải nói cho khách
+  const coHoan = hoan.length > 0 || (traThuc !== null && Number.isInteger(don.da_tra) && traThuc !== don.da_tra);
   const nguoiNhan = giao ? [giao.nguoiNhan, giao.sdtNhan].filter(Boolean).join(' · ') : ''; // SĐT POS đã che sẵn
   return (
     <>
@@ -220,7 +222,7 @@ function DonGon({ don, moVi, ds }) {
         {khoi.tien.length > 0 ? khoi.tien.map((d, i) => <DongTien d={d} key={i} />) : <TienTuDon don={don} />}
         <DongQuaDaTra so={docSoQua(don.tra_qua_chao_mung)} />
       </Khoi>
-      {hoan.length > 0 && <Khoi k="dh.ct.hoan" hien="hien.don.hoanNgoai" vien>
+      {coHoan && <Khoi k="dh.ct.hoan" hien="hien.don.hoanNgoai" vien>
         {hoan.map((h, i) => (
           <div className="ct-dong ct-dong-hoan" key={i}>
             <span><Chu k={KHOA_HOAN_CT[h.cach]} />{ngayGio(h.luc) && <span className="ct-phu" {...ndDau('dh.ngayHoan')}>{ngayGio(h.luc)}</span>}</span>

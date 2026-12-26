@@ -51,7 +51,8 @@ html.dip-tet.tetco-manMo .e3s .e3-roof, html.dip-tet.tetco-manMo .e3s .e3-col{ v
 .tet-mo::after{ content:""; position:absolute; inset:0; background:radial-gradient(ellipse 75% 42% at 50% 47%, var(--dip-lot) 45%, transparent 100%); opacity:.72; }
 .tet-mo.nen-sang::after{ --dip-lot:#FDF8EE; opacity:.9; }
 .tet-mo i{ position:absolute; z-index:1; top:-16px; width:16px; height:14px; background:var(--tet-canh) no-repeat center/contain; animation:tet-roi 9s linear infinite; }
-@media (min-width:1024px){ .e3s .tet-mo{ left:var(--mr-le); right:var(--mr-le); } } /* màn rộng: ảnh nằm trong cột giữa như cổng màn mở */
+@media (min-width:1024px){ .e3s .tet-mo{ left:var(--mr-le); right:var(--mr-le); }
+  html.dip-tet.tetco-manMo:not([data-dip-mau="do"]) .splash-screen.e3s{ background:linear-gradient(180deg,var(--dip-2) 0%,var(--dip-1) 45%,var(--dip-2) 100%); } } /* màn rộng: ảnh nằm trong cột giữa như cổng màn mở */
 html.dip-tet.tetco-manMo .e3s .e3-brand{ top:46cqh; }
 html.dip-tet.tetco-manMo .e3s .e3-em{ width:36cqw; height:36cqw; }
 html.dip-tet.tetco-manMo .e3s .e3-em img{ width:100%; height:100%; object-fit:contain; } /* thu CẢ ảnh theo khung — chỉ thu khung thì logo lệch phải */
