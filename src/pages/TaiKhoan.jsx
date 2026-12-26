@@ -19,6 +19,7 @@ import DongCaiApp from '../components/DongCaiApp.jsx';
 import { TheHangToi } from '../components/TheHangLon.jsx';
 import { DongThongBao } from '../components/ThongBaoDon.jsx';
 import { HangNhapMa } from './NhapMaBill.jsx';
+import NutSuaApp from '../components/NutSuaApp.jsx';
 
 // Tài khoản theo demo (account): thẻ tên GỌN một hàng (avatar · tên · SĐT che · Sửa ›) rồi thẻ hạng LỚN + nhắc gia hạn (KH-UUDAI-GON, chủ quán 12.12 08:41 + góp ý 11:21), nhóm "Của tôi" / "Cài đặt", đăng xuất.
 // Bỏ: Ví & Thẻ quà tặng (nạp / tặng thẻ → KH-MUA-1), Gia đình (sau khai trương), Thông báo & âm thanh, Quản trị (không thuộc app khách).
@@ -61,6 +62,7 @@ export default function TaiKhoan({ moHang, moNhapMa, luu, klLuu, moDon, moQR, mo
   return (
     <Man id="account">
       <div className="topbar"><div><Chu k="tk.tieuDe" as="h1" /></div><NutQR moQR={moQR} /></div>
+      <NutSuaApp />
       <TrangTai tai={tai}>
         {({ khach }) => (
           <div className="tk-hai-cot">{/* màn rộng (góp ý 12:39): cột trái thẻ tên + thẻ hạng, cột phải các nhóm dòng — điện thoại: một cột, thứ tự y nguyên */}

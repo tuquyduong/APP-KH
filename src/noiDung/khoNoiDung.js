@@ -22,6 +22,7 @@ export const GIOI_HAN = { khoa_toi_da: 80, ban_toi_da_byte: 1048576, anh_toi_da_
 const KHOA_BAN_MAY = 'kh_nd_ban';
 const KHOA_VE = 'nd_ve';
 const KHOA_SUA = 'nd_sua';
+const KHOA_MAY_QT = 'kh_may_quan_tri'; // dấu "máy này từng vào /admin" (KH-ADMIN-3a, chủ quán 26.12) — chỉ '1', KHÔNG vé / tên / số; chỉ để hiện nút ở Tài khoản, không cấp quyền gì
 const thu = (f, du) => { try { return f(); } catch { return du; } };
 let veBoNho = null; // sessionStorage bị chặn → chỉ giữ trong trang
 let khiHetVe = () => {
@@ -56,6 +57,11 @@ export function batSua(b) {
 /** Thoát quản trị (nút "Thoát quản trị" ở /admin và nút "✕ Thoát" trên thanh Chế độ sửa): xoá vé + tắt sửa + bỏ lớp nháp. */
 export function thoatQuanTri() { xoaVe(); batSua(false); }
 
+// ----- máy của người quản trị: nút "Chỉnh sửa App" ở Tài khoản -----
+export const mayQuanTri = () => thu(() => localStorage.getItem(KHOA_MAY_QT) === '1', false);
+/** CHỈ nút "Thoát quản trị" ở /admin gọi: máy này thôi hiện nút ("✕ Thoát" trên thanh sửa và vé hết hạn giữ dấu). */
+export const quenMayQuanTri = () => thu(() => localStorage.removeItem(KHOA_MAY_QT));
+
 // ----- bản nội dung của khách -----
 const ghiMay = (b) => thu(() => localStorage.setItem(KHOA_BAN_MAY, JSON.stringify({ so_ban: b.so_ban, gia_tri: b.gia_tri })));
 /** Đọc bản trên máy (ĐỒNG BỘ, trước lần vẽ đầu) + bật chặn ghi nếu đang sửa (có vé + cờ). */
@@ -82,6 +88,8 @@ export async function hoiBanMoi() {
 export function batDauNoiDung() {
   napBanMay();
   hoiBanMoi();
+  // Back / Forward trả lại trang cũ đang "đông" (bfcache) mà lúc rời đi đã bật sửa (nút "Chỉnh sửa App") → tải lại: không thì trang trông bình thường nhưng mọi lệnh ghi vẫn bị chặn
+  if (globalThis.addEventListener) globalThis.addEventListener('pageshow', (e) => { if (e.persisted && suaBoNho) location.reload(); });
   let lucAn = 0, lanKiem = Date.now();
   document.addEventListener('visibilitychange', () => {
     const bay = Date.now();
@@ -106,6 +114,7 @@ const ma = (s) => encodeURIComponent(s);
 export async function dangNhapQT(ten, matKhau) {
   const d = await goiCong('POST', '/dang-nhap', { ten_dang_nhap: ten, mat_khau: matKhau });
   luuVe(d);
+  thu(() => localStorage.setItem(KHOA_MAY_QT, '1'));
   return d;
 }
 export const layBanDangChay = () => goiCong('GET', '/ban-dang-chay');

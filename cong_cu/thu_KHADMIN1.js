@@ -209,7 +209,8 @@ const HEX = 'a'.repeat(64);
     k('C1 main.jsx thôi dựng /kiemkhop theo pathname; /admin* chọn theo bảng đường dẫn (quanTri)', !/laKiemKhop/.test(mj) && /quanTri/.test(mj) && /QuanTri/.test(mj));
     k('C1 main.jsx nạp bản nội dung máy TRƯỚC render', /batDauNoiDung\(\)[\s\S]*createRoot/.test(mj));
     const khach = ['src/pages', 'src/components'].flatMap((d) => fs.readdirSync(path.join(GOC, d)).filter((f) => !/^(QuanTri|CheDoSua)/.test(f)).map((f) => `${d}/${f}`)).filter((f) => /['"`]\/admin/.test(doc(f)));
-    k('C1 không màn / thành phần khách nào dẫn tới /admin', khach.length === 0, khach.join(','));
+    // KH-ADMIN-3a (chủ quán 26.12 19:37): đúng MỘT lối — nút ở Tài khoản, chỉ vẽ khi máy có dấu từng vào /admin (hành vi: thu_KHADMIN3A C1–C6)
+    k('C1 chỉ nút "Chỉnh sửa App" (máy từng vào /admin) dẫn tới /admin; không màn / thành phần khách nào khác', khach.join(',') === 'src/components/NutSuaApp.jsx' && /if \(!mayQuanTri\(\)[^\n]*return null;/.test(doc('src/components/NutSuaApp.jsx')), khach.join(','));
     if (!coKho) return;
     sessionStorage.clear(); localStorage.clear();
     goiMang = []; traLoi = (u, o) => (JSON.parse(o.body).mat_khau === 'dung' ? { status: 200, body: { success: true, ve: 've-1', het_han: '2026-11-16T08:00:00', quyen: ['nd_xem'], nguoi: { ten_dang_nhap: 'nv', ten_hien: 'Nhân viên Lan' } } } : { status: 401, body: { error: 'Sai tên đăng nhập hoặc mật khẩu', code: 'SAI_DANG_NHAP' } });
