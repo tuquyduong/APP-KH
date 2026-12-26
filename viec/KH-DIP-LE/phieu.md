@@ -9,6 +9,7 @@
 ## Phạm vi
 src/dipLe.js
 src/ngayManDau.js
+src/App.jsx
 src/components/DipLe.jsx
 src/components/DipSua.jsx
 src/components/ManDau.jsx
