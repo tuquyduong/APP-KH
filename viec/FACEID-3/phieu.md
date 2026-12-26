@@ -7,7 +7,7 @@
 - Máy đã có khoá (`DA_CO`) → xác nhận bằng chính khoá khách đã đăng ký.
 - Mọi máy: đang hiện số của khách khác thì KHÔNG hiện nút Face ID (máy dùng chung, soát vòng 1).
 - App iPhone báo máy không còn khoá → quên dấu máy, ẩn nút.
-- Safari, máy tính, trình duyệt khác: hộp của máy y như cũ.
+- Safari, máy tính, trình duyệt khác: hộp của máy y như cũ (chỉ thêm luật máy dùng chung ở trên).
 ## Phạm vi
 src/passkey.js
 src/pages/DangNhap.jsx

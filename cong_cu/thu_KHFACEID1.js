@@ -179,6 +179,8 @@ async function dungManFaceId() {
       k('E4 khung trả DA_CO → xác nhận bằng khoá của CHÍNH khách này (POS nêu), không phải khoá máy đang nhớ của khách khác', r.token === 'tk-moi' && J(g.at(-1)[1].tuy_chon.allowCredentials.map((x) => x.id)) === '["Y3U"]');
       const mat = []; for (const loi of ['KHONG_HO_TRO', 'LOI', 'HUY']) { khungGia({ cau_noi: 4, passkey: true }, { dungPasskey: { loi } }); m = await napMoi(); P.ghiMay(7, 'bWE'); await loiCua(() => m.P.vaoBangPasskey()); mat.push(P.docMay() === null); }
       k('E6 khung báo máy không còn khoá → quên dấu máy (nút ẩn, gạt bật lại được); lỗi khác / khách đóng → giữ', J(mat) === '[true,false,false]', J(mat));
+      khungGia({ cau_noi: 4, passkey: true }, { taoPasskey: { loi: 'DA_CO' }, dungPasskey: { loi: 'KHONG_HO_TRO' } }); m = await napMoi(); P.ghiMay(9, 'cua-khach-khac'); await loiCua(() => m.P.batPasskey('0909000001'));
+      k('E7 A gạt bật mà khoá của A đã chết → KHÔNG quên dấu máy của khách khác', P.docMay()?.id === 9);
       khungGia({ cau_noi: 4, passkey: true }, { dungPasskey: () => { throw new Error('vỡ'); } }); m = await napMoi(); const e5 = await loiCua(() => m.P.vaoBangPasskey());
       k('E5 khung ném / trả rỗng → LOI, không treo', e5.code === 'LOI'); delete window.Capacitor;
     });
@@ -260,7 +262,7 @@ async function dungManFaceId() {
       k('K3 Android máy đã có khoá → xác nhận bằng khoá POS nêu', J(ds(b)) === '["cu"]' && P.docMay()?.id === 7);
       for (const m of ['iphone', 'may']) { const g = await chay(m); k(`K4 ${m === 'iphone' ? 'Safari iPhone' : 'máy tính'}: y như POS gửi (không đổi gì)`, J(g.tao.authenticatorSelection) === J(CHON) && ds(g).length === 0); }
       const L = await nap('src/luuMay.js'); KHO.clear(); const chua = P.mayCuaSo('0909000001'); P.ghiMay(7, 'bWE', L.dauVet('0909000001'));
-      k('K6 máy hai khách dùng chung: đang hiện số của B → KHÔNG có nút vào tài khoản A; hiện số A / chưa hiện số nào → có; máy chưa bật → không', chua === false && P.mayCuaSo('0909000002') === false && P.mayCuaSo('0909000001') === true && P.mayCuaSo('+84909000001') === true && P.mayCuaSo('') === true && P.mayCuaSo(null) === true);
+      k('K6 máy hai khách dùng chung: đang hiện số của B → KHÔNG có nút vào tài khoản A; kể cả sau "Không phải bạn?" (không còn số); hiện số A → có; máy chưa bật → không', chua === false && P.mayCuaSo('0909000002') === false && P.mayCuaSo('0909000001') === true && P.mayCuaSo('+84909000001') === true && P.mayCuaSo('') === false && P.mayCuaSo(null) === false);
       KHO.clear(); let g = null; Object.defineProperty(globalThis, 'navigator', { value: { userAgent: UA.android, credentials: { get: async (o) => { g = o.publicKey; return ASSERT; } } }, configurable: true });
       await P.vaoBangPasskey(); k('K5 máy không nhớ khoá nào → không nêu khoá rỗng', !g.allowCredentials.length);
     }); }

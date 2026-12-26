@@ -13,9 +13,11 @@ const DB = [
   ['VS-DOI-CA-MAY-TINH', P, "/Android/.test(navigator.userAgent || '')", "/Android|Windows/.test(navigator.userAgent || '')", 'K4 máy tính'],
   ['VS-DA-CO-DUNG-KHOA-MAY-NHO', P, "vaoBangPasskey((t.excludeCredentials || []).map((k) => k.id))", "vaoBangPasskey()", 'E4'],
   ['VS-NEU-KHOA-RONG', P, "(m ? [m.ma] : [])", "[m && m.ma]", 'K'],
-  ['BV-MAY-DUNG-CHUNG', P, "return !!m && (!sdt || m.chu === dauVet(sdt));", "return !!m;", 'K6'],
+  ['BV-MAY-DUNG-CHUNG', P, "!!sdt && m.chu === dauVet(sdt);", "true;", 'K6'],
+  ['BV-KHONG-PHAI-BAN', P, "return !!m && !!sdt && m.chu === dauVet(sdt);", "return !!m && (!sdt || m.chu === dauVet(sdt));", 'K6'],
+  ['BV-QUEN-DAU-KHACH-KHAC', P, " && !dsKhoa) quenMay", ") quenMay", 'E7'],
   ['BV-NUT-KHONG-SO-SDT', 'src/pages/DangNhap.jsx', 'mayCuaSo(sdtNho)', 'mayCuaSo()', 'F7'],
-  ['BV-MAT-KHOA-NHO-MAI', P, "if (e.code === 'KHONG_HO_TRO' && trongAppIphone()) quenMay();", ";", 'E6'],
+  ['BV-MAT-KHOA-NHO-MAI', P, "if (e.code === 'KHONG_HO_TRO' && trongAppIphone() && !dsKhoa) quenMay();", ";", 'E6'],
   ['VS-LOI-CUNG-QUEN', P, "e.code === 'KHONG_HO_TRO' && trongAppIphone()", "trongAppIphone()", 'E6'],
 ];
 let bat = 0;

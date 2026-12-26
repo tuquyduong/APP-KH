@@ -18,8 +18,8 @@ export function docMay(kho = khoMay) {
 }
 export function ghiMay(id, ma, chu, kho = khoMay) { try { kho().setItem(KHOA_MAY, JSON.stringify({ id, ma, chu })); } catch { /* kho chặn: chỉ không nhớ */ } }
 export function quenMay(kho = khoMay) { try { kho().removeItem(KHOA_MAY); } catch { /* kho chặn */ } }
-/** Khoá máy đang nhớ có dùng được cho màn đang hiện số `sdt` không — máy hai khách dùng chung: hiện số của B thì KHÔNG mời quét vào tài khoản A (FACEID-3, soát vòng 1). Không hiện số nào → được. */
-export function mayCuaSo(sdt, kho = khoMay) { const m = docMay(kho); return !!m && (!sdt || m.chu === dauVet(sdt)); }
+/** Khoá máy đang nhớ có dùng được cho màn đang hiện số `sdt` không — máy hai khách dùng chung: hiện số của B thì KHÔNG mời quét vào tài khoản A (FACEID-3, soát vòng 1–2). Bấm "Không phải bạn?" (không còn số) → cũng không. */
+export function mayCuaSo(sdt, kho = khoMay) { const m = docMay(kho); return !!m && !!sdt && m.chu === dauVet(sdt); }
 /** Khách `sdt` xoá tài khoản → quên dấu máy, TRỪ khi dấu là của khách khác dùng chung máy. */
 export function quenMayCua(sdt, kho = khoMay) { const m = docMay(kho), v = dauVet(sdt); if (!(m && m.chu && v && m.chu !== v)) quenMay(kho); }
 /** Chưa mời lần nào trên máy này. Kho bị chặn → coi như đã mời (không nhớ được thì đừng hỏi mãi). */
@@ -97,7 +97,7 @@ export async function vaoBangPasskey(dsKhoa) {
   const m = docMay();
   let traLoi;
   try { traLoi = await dungKhoa(neuKhoa((await batDauVaoPasskey()).tuy_chon, dsKhoa || (m ? [m.ma] : []))); } catch (e) {
-    if (e.code === 'KHONG_HO_TRO' && trongAppIphone()) quenMay(); // khung: máy không còn khoá (đổi máy từ bản sao lưu, bỏ mã khoá màn hình) → ẩn nút, gạt bật lại được
+    if (e.code === 'KHONG_HO_TRO' && trongAppIphone() && !dsKhoa) quenMay(); // khung: máy không còn khoá (đổi máy từ bản sao lưu, bỏ mã khoá màn hình) → ẩn nút, gạt bật lại được
     throw e;
   }
   try {
