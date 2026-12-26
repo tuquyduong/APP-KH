@@ -15,4 +15,6 @@
 - Nhẹ, để lại: điện thoại xoay ngang, dịp chưa có nền ngang: chữ cuối lời chúc chạm hoa, vẫn đọc được (sẽ hết khi dịp có nền ngang).
 - `--day-du` 193 đạt · 0 hỏng.
 
-HEAD ĐÃ KIỂM: c3ac3407e2fc0751ea360b497d3e7b67b7857219
+
+## 26.12 — ghép main 529eb06d
+- Vướng dip_tet.css + thu_KHDIPLE (KH-THU-TONG-2: màu hai bên màn mở) → giữ bản phủ kín, bỏ J0; sổ quyết định giữ cả hai đoạn.
