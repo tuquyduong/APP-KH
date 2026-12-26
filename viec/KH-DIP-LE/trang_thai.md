@@ -18,3 +18,5 @@
 ## Soát độc lập lượt 3 — ĐẠT
 - 408 khoảng âm lịch 2027–2040 đếm độc lập: 0 sai khi không có tháng nhuận chen giữa. Còn lại, nhỏ: khoảng dài có tháng nhuận chen giữa hai đầu → năm nhuận đó áo tắt sớm (giữ số ngày).
 - Chưa thử máy thật: App iPhone mở từ thông báo.
+
+HEAD ĐÃ KIỂM: 989839ad4a6031f8969d0d037025bc28e6c80761
