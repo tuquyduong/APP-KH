@@ -3,9 +3,15 @@
 <!-- Chat App KH ghi theo lời chủ quán. Nguồn sự thật cho mọi chat App KH và máy App KH: quyết định ở đây THẮNG ghi chú cũ trong phiếu / đặc tả.
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
+## 26.12.2026
+- **08:13 — Tần suất màn mở (KH-DIP-LE):** "Màn mở 10 ngày mở 1 lần, ngày lễ ok (cho vào cài đặt admin để tuỳ chỉnh ngày)". Ngày thường cách 10 ngày; dịp lễ mỗi ngày một lần, lần đầu của dịp đủ ~6 giây, các ngày sau ~3 giây; không hiện khi mở từ thông báo, link đơn / món, QR hoá đơn. Hai số ngày sửa ở /admin: `splash.soNgay`, `splash.soNgayDip`. Thay cách "mỗi ngày một lần" (01.11).
+- **08:13 — Đẩy KH-DIP-LE lên main khi soát đạt:** chủ quán đồng ý.
+
 ## 25.12.2026
 - **21:13 — Áo dịp lễ, chốt lần hai (KH-DIP-LE):** cách thêm dịp "Đúng ý, làm như bản này"; trùng ngày → dịp ngắn ngày hơn được hiện, "2 dịp trùng thì có thể hiện xen kẽ"; màn mở thoáng (logo, tên quán, một lời chúc); logo hiện dần + ảnh phóng nhẹ + hình rơi.
   "Bông hoa ở nút home màu nên tương phản với màu nền để nổi" → Trang chủ hoa đào hồng đậm, nút khác hoa mai vàng, đều viền trắng; chỉ nút đang chọn có hoa.
+- **21:20 — Chính sách riêng tư bản mới (tệp `chinh_sach_v3.md`, FACEID-1):** nêu rõ khi khách bật Face ID / vân tay thì quán lưu mã khoá công khai, loại máy, ngày bật, lần dùng gần nhất; không bao giờ nhận khuôn mặt / vân tay. Thêm loại dữ liệu → số phiên bản 3, khách đồng ý lại một lần (Điều 13). Bản v2 giữ nguyên.
+- **21:18 — Gạt bật Face ID / vân tay KHÔNG hỏi mật khẩu** (FACEID-1): gạt là bật ngay.
 - **08:23 — "Làm tất cả những việc bạn có thể" → làm áo Tết (KH-TET-1):** khoác đủ 9 chỗ đã duyệt; màn mở mặc định mẫu B (đỏ son), đổi sang mẫu A bằng công tắc ở /admin; tự bật 23 Chạp → mùng 10 theo giờ POS; "Bật ngay" để xem trước.
 - **03:23 — Màn mở: bỏ nút âm thanh, chạm màn CHỈ để phát tiếng (KH-AMTHANH-2, thay cách của KH-AMTHANH-1):** chỉ giữ nút "Bỏ qua"; vào App bằng "Bỏ qua" hoặc tự vào sau vài giây. Khác demo theo quyết định này.
 

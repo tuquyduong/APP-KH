@@ -199,6 +199,14 @@ export const doiDiemApp = (id, maBam) => goi('POST', `/qua/${encodeURIComponent(
 export const dangNhapMatKhau = (sdt, matKhau) => goi('POST', '/dang-nhap/mat-khau', { sdt, mat_khau: matKhau });
 export const datMatKhau = (moi, cu) => goi('PUT', '/mat-khau', { mat_khau_moi: moi, ...(cu ? { mat_khau_cu: cu } : {}) });
 
+// KH-FACEID-1 (hợp đồng v71): Face ID / vân tay. `traLoi` = câu trả lời của máy (passkey.js). Đăng nhập xong → token như mật khẩu.
+export const batDauVaoPasskey = () => goi('POST', '/dang-nhap/passkey/bat-dau');
+export const xongVaoPasskey = (traLoi) => goi('POST', '/dang-nhap/passkey/xong', { tra_loi: traLoi });
+export const batDauBatPasskey = () => goi('POST', '/passkey/dang-ky/bat-dau');
+export const xongBatPasskey = (traLoi) => goi('POST', '/passkey/dang-ky/xong', { tra_loi: traLoi });
+export const layPasskey = () => ngam(() => goi('GET', '/passkey')); // thẻ phụ, khách không đợi → ngầm
+export const tatPasskey = (id) => goi('DELETE', `/passkey/${encodeURIComponent(id)}`);
+
 // KH-GOOGLE-1 (hợp đồng v29) — mời đánh giá Google: khách luôn lấy từ token (không gửi SĐT / mã). GET là thẻ phụ → ngầm. Hai POST 404 KHONG_TIM_THAY khi POS tắt / hết lời mời.
 export const layDanhGia = () => ngam(() => goi('GET', '/danh-gia'));
 export const moDanhGia = () => goi('POST', '/danh-gia/mo');
