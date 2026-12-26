@@ -11,4 +11,4 @@
 1. Mở tuquyduong.com/xoa-tai-khoan khi chưa đăng nhập: đọc được hết, bấm nút hồng ra màn Đăng nhập.
 2. Mở Kế hoạch bằng Safari hoặc Chrome: vẫn đủ sáu ô.
 
-HEAD ĐÃ KIỂM: 3e0ea166868f17eecc738a94461b6c73f8f78987
+HEAD ĐÃ KIỂM: be9b7f0317f2bad1e9404d82124ea9d41bf88422
