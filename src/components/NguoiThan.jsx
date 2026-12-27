@@ -6,6 +6,7 @@ import HoiXoa from './HoiXoa.jsx';
 import { BanhNgayThang } from './BanhXoay.jsx';
 import { soNgayThang, ngayKeTiep, lichAm } from '../kehoachLap.js';
 import { nd, ndDau } from '../noiDung/nd.js';
+import { dangMo } from '../tienIchNac.js';
 import { themNguoi, suaNguoi, xoaNguoi, nguoiSapXep, tronTuoi, thuNgayNgan, dayThang, conLai, nhacNguoi, TEN_NGUOI_TOI_DA, TOI_DA_NGUOI } from '../kehoach.js';
 
 const MAC_DINH = { loai: 'sn', ten: '', cal: 'duong', nam: '', nhac: -240 }; // demo pplForm: Sinh nhật · Dương lịch · nhắc 1 ngày trước
@@ -29,7 +30,7 @@ export function DanhSachNguoi({ homNay, bang, luu, moSua, moVanKhanGio }) {
               <b {...bam(() => moSua(p))} style={{ cursor: 'pointer' }}>{chuLoai(p)}</b>
               <small>{p.cal === 'am' ? `${nd('kh.calAm', { d: p.d, m: p.m })} · ` : ''}{thuNgayNgan(j, homNay)}{tronTuoi(p, j)}</small>
               <div className="tl-acts">
-                {p.loai === 'gio' && <span {...bam(() => moVanKhanGio(p.ten))} {...ndDau('ngt.vkGio')}>{nd('ngt.vkGio')}</span>}
+                {p.loai === 'gio' && dangMo('vankhan') && <span {...bam(() => moVanKhanGio(p.ten))} {...ndDau('ngt.vkGio')}>{nd('ngt.vkGio')}</span>}
                 <span {...bam(() => datHoi(p.id))} {...ndDau('hx.xoa')}>{nd('hx.xoa')}</span>
               </div>
               {hoi === p.id && <HoiXoa loai={nd(p.loai === 'gio' ? 'ngt.loaiGio' : 'ngt.loaiSn')} tieu={p.ten} huy={() => datHoi('')} xoa={() => { luu(xoaNguoi(bang, p.id), nd('bn.daXoa', { tieu: chuLoai(p) })); datHoi(''); }} />}

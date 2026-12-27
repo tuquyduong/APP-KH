@@ -17,7 +17,7 @@ import { THU_NGAN } from '../noiDung/coDinh/lich.js';
 import Thongbao from '../components/Thongbao.jsx';
 import { bam } from '../components/bam.js';
 import { TranhTienIch } from '../components/BieuTuongTienIch.jsx';
-import { dungKeHoach, dungPhut, layNgayMo, SU_KIEN_MO_NGAY, hoSoKhach, moMucSapToi, tienIchCuaNhac, ocHien, dongBoNhac } from '../components/dungKeHoach.js';
+import { dungKeHoach, dungPhut, layNgayMo, SU_KIEN_MO_NGAY, hoSoKhach, moMucSapToi, tienIchCuaNhac, ocNac, dongBoNhac } from '../components/dungKeHoach.js';
 
 // Lưới 6 ô của demo (patch35 TOOLS): [mã tiện ích, tên, biểu tượng, mã nhãn chuThich].
 const TIEN_ICH = [['theomua', 'fan', 'mua'], ['vankhan', 'book', 'vk'], ['ngaycannho', 'gift', 'ngay'], ['xeco', 'scooter', 'xe'], ['uongthuoc', 'mortar', 'thuoc'], ['chuky', 'moon', 'chuky']]; // tên ô: khoá kh.o.<mã>
@@ -83,6 +83,7 @@ export default function KeHoach({ san = true, lui, moTienIch, moTracNghiem, coKe
   const nhac = nhacDangCo(bangNhac, gioCho || bayGio(), homNay);
   const nQua = quaHan(bang, homNay).length, ketQuaTim = timViec(bang, tim).slice(0, 20);
   const xung = xungKh, sapToi = upList(homNay, bang, xung);
+  const oTienIch = TIEN_ICH.map((x) => [...x, ocNac(x[0], xung)]).filter((x) => x[3] !== 'an');
   const monTiet = [];
   the.tip[1].forEach((id) => ghepMon(ds, [TU_KHOA_MON[id]], TU_KHOA_MON).forEach((m) => monTiet.includes(m) || monTiet.push(m)));
 
@@ -116,11 +117,11 @@ export default function KeHoach({ san = true, lui, moTienIch, moTracNghiem, coKe
       </div>
 
       <div className="tl-grid" id="toolGrid">
-        <div className="tl-h" {...ndDau('kh.tienIch')}>{nd('kh.tienIch')}</div>
+        {oTienIch.length > 0 && <div className="tl-h" {...ndDau('kh.tienIch')}>{nd('kh.tienIch')}</div>}
         <div className="tl-g six">
-          {TIEN_ICH.filter(([id]) => ocHien(id, xung)).map(([id, ic, nhan]) => (
-            <div key={id} className="tl" {...bam(() => moTienIch(id))}>
-              <div className="tl-ic"><TranhTienIch ten={ic} s={38} /></div><b {...ndDau(`kh.o.${id}`)}>{nd(`kh.o.${id}`)}</b><small>{chuThich(nhan, homNay, bang)}</small>
+          {oTienIch.map(([id, ic, nhan, nac]) => (
+            <div key={id} className={nac === 'sap' ? 'tl sap' : 'tl'} {...(nac === 'sap' ? {} : bam(() => moTienIch(id)))}>
+              <div className="tl-ic"><TranhTienIch ten={ic} s={38} /></div><b {...ndDau(`kh.o.${id}`)}>{nd(`kh.o.${id}`)}</b>{nac === 'sap' ? <small {...ndDau('kh.sapRaMat')}>{nd('kh.sapRaMat')}</small> : <small>{chuThich(nhan, homNay, bang)}</small>}
             </div>
           ))}
         </div>

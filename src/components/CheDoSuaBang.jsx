@@ -36,11 +36,15 @@ export function laToi(n, ve) {
 }
 const cat = (s) => { const t = String(s); return t.length > 70 ? t.slice(0, 70) + '…' : t; };
 
+/** Ba nấc của mục `baNac` theo thứ tự hiện: [giá trị lưu, chữ] (KH-TIENICH-BT) — bảng sửa và trang /admin dùng chung. */
+export const baNac = () => [[true, qt('bat')], ['sap', qt('sapRaMat')], [false, qt('an')]];
+
 /** Giá trị để xem nhanh (Xem lại, Lịch sử) — luôn là CHỮ / ảnh, không HTML. */
 export function hienGiaTri(m, v) {
   if (!m) return <span>{cat(JSON.stringify(v))}</span>;
   if (!hopLe(m, v)) return <span>{qt('saiLuat')}</span>; // nháp / phiên bản sai luật: khách dùng macDinh — không vẽ giá trị thô
   if (m.loai === 'anh') return anhDung(v) ? <img className="cs-mini" src={duongAnh(v)} alt="" /> : <span>{qt('trong')}</span>;
+  if (m.baNac) return <span>{baNac().find(([x]) => x === v)[1]}</span>;
   if (m.loai === 'battat') return <span>{Array.isArray(m.chon) && m.chon.length === 2 ? m.chon[v === false ? 0 : 1] : v === false ? qt('an') : qt('hien')}</span>;
   if (m.loai === 'nut') return <span>{cat(v && v.chu)} → {((DICH.find((d) => d[0] === (v && v.dich)) || [])[1]) || ''}</span>;
   if (m.loai === 'danhsach') return <span>{qt('soDong', { so: Array.isArray(v) ? v.length : 0 })}{Array.isArray(v) && v.length ? ' · ' + cat(v.map((x) => Object.values(x)[0]).join(', ')) : ''}</span>;
@@ -179,6 +183,7 @@ export default function CheDoSuaBang({ m, nhap, soBan, coSua, canhBao, khiGo, kh
       </div>
     );
   } else if (m.loai === 'anh') o = <ChonAnh v={v} tiLe={m.tiLe} rong={m.rongAnh} doi={doi} bao={bao} />;
+  else if (m.baNac) o = <div className="cs-chon ba" role="radiogroup" aria-label={m.ten}>{baNac().map(([x, chu]) => <button key={String(x)} type="button" role="radio" aria-checked={v === x} className={v === x ? 'on' : ''} onClick={() => doi(x)}>{chu}</button>)}</div>;
   else if (m.loai === 'battat') {
     // Mục có `chon: [chữ khi tắt, chữ khi bật]` (vd Kiểu Menu — KH-MENU-HL): hai thẻ chọn rõ ràng thay ô tích Hiện / Ẩn.
     o = Array.isArray(m.chon) && m.chon.length === 2

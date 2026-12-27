@@ -69,6 +69,7 @@
 .cs-bat{ display:flex; align-items:center; gap:10px; font-weight:700; font-size:14px; }
 .cs-chon{ display:grid; grid-template-columns:1fr 1fr; gap:10px; } /* KH-MENU-HL: Kiểu Menu — hai thẻ chọn */
 .cs-chon button{ border:1.5px solid var(--line); background:var(--white); border-radius:12px; padding:14px 10px; font:inherit; font-weight:700; font-size:14px; color:var(--ink); cursor:pointer; }
+.cs-chon.ba{ grid-template-columns:repeat(3,1fr); gap:8px; }
 .cs-chon button.on{ border-color:var(--pink-dark); background:var(--cream); color:var(--pink-dark); }
 
 /* khu quản trị /admin (bố cục — màu, chữ dùng lại .cs-*) */
@@ -91,6 +92,7 @@
 .qn-hai{ flex:none; display:grid; grid-template-columns:minmax(52px,auto) minmax(52px,auto); gap:3px; padding:3px; border-radius:12px; background:#F4EFE9; }
 .qn-hai button, .cs-next, .cs-pub{ display:flex; align-items:center; justify-content:center; text-align:center; }
 .qn-hai button{ min-height:44px; padding:0 10px; border:none; border-radius:10px; background:none; font:inherit; font-size:13px; font-weight:700; color:var(--muted); cursor:pointer; }
+.qn-hai.ba{ grid-template-columns:repeat(3,auto); } .qn-hai.ba button{ padding:0 9px; font-size:12.5px; white-space:nowrap; }
 .qn-hai button.on{ background:var(--pink-dark); color:#fff; } .qn-hai button:disabled{ opacity:.6; cursor:default; }
 .qn-dong{ display:grid; gap:2px; width:100%; min-height:44px; padding:10px 12px; border:none; border-radius:14px; background:#fff; box-shadow:0 0 0 1px rgba(215,185,129,.6); margin-bottom:8px; text-align:left; font:inherit; color:var(--ink); cursor:pointer; }
 .qn-dong b{ font-size:13.5px; } .qn-dong small{ font-size:11.5px; color:var(--muted); overflow-wrap:anywhere; }

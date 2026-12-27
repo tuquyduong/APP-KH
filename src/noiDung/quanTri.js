@@ -28,6 +28,9 @@ export const HAY_BAT_TAT = {
   'hien.ip.danhGia': 'Mời đánh giá trên App Store',
 };
 
+/** Sáu tiện ích trong Lịch: ba nấc Bật · Sắp ra mắt · Ẩn ngay ở trang /admin (KH-TIENICH-BT, chủ quán 27.12.2026). */
+export const TIEN_ICH_BAT_TAT = { 'hien.ocTheoMua': 'Theo mùa', 'hien.ocVanKhan': 'Văn khấn', 'hien.ocNgayNho': 'Ngày cần nhớ', 'hien.ocXe': 'Xe cộ', 'hien.ocThuoc': 'Uống thuốc', 'hien.ocChuKy': 'Chu kỳ' };
+
 const CHU = {
   tieuDe: 'Quản trị · Tứ Quý Đường',
   tieuDeLichSu: 'Lịch sử phiên bản · Tứ Quý Đường',
@@ -60,6 +63,9 @@ const CHU = {
   timNhanh: '🔍 Tìm chữ hoặc công tắc bất kỳ…',
   timThay: '{so} chỗ',
   hayDung: 'Bật / tắt hay dùng',
+  tienIchLich: 'Tiện ích trong Lịch',
+  tienIchLichPhu: 'Sắp ra mắt: khách thấy ô mờ, chưa bấm được. Ẩn: không thấy ô. Cả hai đều thôi nhắc; những gì khách đã ghi vẫn còn, bật lại là có đủ. Uống thuốc và Chu kỳ luôn ẩn trong App Android; Chu kỳ luôn ẩn với khách xưng anh, chú, bác, ông.',
+  sapRaMat: 'Sắp ra mắt',
   moiCongTac: 'Mọi công tắc ({so})',
   bat: 'Bật',
   tat: 'Tắt',

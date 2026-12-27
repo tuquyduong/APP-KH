@@ -3,9 +3,10 @@ import { bayGio } from '../bayGio.js';
 import { docKeHoach, ghiKeHoach, xoaKeHoach, keHoachTrong, coChuKy } from '../kehoach.js';
 import { cuaToi } from '../duLieuKhach.js';
 import { taoDuongDan } from '../duongDan.js';
-import { nd, ndHien } from '../noiDung/nd.js';
+import { nd } from '../noiDung/nd.js';
 import { trongAppIphone, dongBoNhacMay, quyenNhacMay } from '../iphone.js';
 import { AN_TRONG_APP_ANDROID, trongAppAndroid } from '../appAndroid.js';
+import { KHOA_NAC, nacDat } from '../tienIchNac.js';
 import { dsNhacMay } from '../nhacMay.js';
 import { xoaKhoTieng, tiengLamChuongMay, tiengCoTrenMay } from '../tiengNhac.js';
 
@@ -101,10 +102,15 @@ export function luiDen(veNeuHet) {
   window.dispatchEvent(new PopStateEvent('popstate'));
 }
 
-// Ô tiện ích có công tắc ẩn / hiện ở /admin (CLAUDE.md §11).
-const KHOA_HIEN_O = { xeco: 'hien.ocXe', uongthuoc: 'hien.ocThuoc', chuky: 'hien.ocChuKy' };
-/** Ô tiện ích `id` có hiện không (KH-ND-3d B1) — MỘT chỗ quyết định cho lưới (KeHoach.jsx) và chỗ mở màn (TienIch.jsx): Chu kỳ ẩn khi xưng hô anh / chú / bác / ông; ô tắt ở /admin thì ẩn. */
-export const ocHien = (id, xung) => !(AN_TRONG_APP_ANDROID.includes(id) && trongAppAndroid()) && (id !== 'chuky' || coChuKy(xung)) && (!KHOA_HIEN_O[id] || ndHien(KHOA_HIEN_O[id]));
+/**
+ * Nấc của ô tiện ích `ma` với khách này: 'mo' · 'sap' · 'an' — MỘT chỗ quyết định cho lưới (KeHoach.jsx) và chỗ mở màn (TienIch.jsx): nấc đặt ở /admin; Uống thuốc, Chu kỳ luôn ẩn trong
+ * App Android; Chu kỳ luôn ẩn khi xưng hô anh / chú / bác / ông. Ngày lễ là một phần của Ngày cần nhớ; "Sắp tới" không có công tắc.
+ */
+export function ocNac(ma, xung) {
+  const id = ma === 'ngayle' ? 'ngaycannho' : ma;
+  if ((AN_TRONG_APP_ANDROID.includes(id) && trongAppAndroid()) || (id === 'chuky' && !coChuKy(xung))) return 'an';
+  return KHOA_NAC[id] ? nacDat(id) : 'mo';
+}
 
 /** Hồ sơ khách đang đăng nhập đã có sẵn trong kho chung của App (không gọi mạng): { ten, xung_ho }; chưa biết → {}. */
 export const hoSoKhach = () => { const s = cuaToi.kho.lay(); return (s.dl && s.dl.khach) || {}; };

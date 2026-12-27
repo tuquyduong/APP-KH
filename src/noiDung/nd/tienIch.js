@@ -6,12 +6,15 @@ const tn = (khoa, ten, macDinh, bien, loai = 'chu') => ({ khoa, man: 'Trắc ngh
 const hien = (ma, ten) => ({ khoa: `hien.${ma}`, man: M, ten: `Hiện khối: ${ten}`, loai: 'battat', macDinh: true });
 const ds = (khoa, ten, macDinh, truong, khoaCauTruc) => ({ khoa, man: M, ten, loai: 'danhsach', macDinh, truong, ...(khoaCauTruc ? { khoaCauTruc } : {}) });
 
+const nac = (ma, ten) => ({ ...hien(ma, ten), baNac: true }); // Bật · Sắp ra mắt · Ẩn (KH-TIENICH-BT)
+
 export const TIEN_ICH = [
   // ----- chung -----
-  c('ti.luu', 'Nút Lưu (bảng thêm / sửa)', 'Lưu'), c('ti.tagXe', 'Nhãn dòng Sắp tới: xe', 'Xe'), c('ti.tagThuoc', 'Nhãn dòng Sắp tới: thuốc', 'Thuốc'), c('ti.tagChuKy', 'Nhãn dòng Sắp tới: chu kỳ', 'Chu kỳ'),
+  c('kh.sapRaMat', 'Kế hoạch · nhãn ô tiện ích chưa mở', 'Sắp ra mắt'), c('ti.luu', 'Nút Lưu (bảng thêm / sửa)', 'Lưu'), c('ti.tagXe', 'Nhãn dòng Sắp tới: xe', 'Xe'), c('ti.tagThuoc', 'Nhãn dòng Sắp tới: thuốc', 'Thuốc'), c('ti.tagChuKy', 'Nhãn dòng Sắp tới: chu kỳ', 'Chu kỳ'),
   c('ti.chuaSan', 'Báo khi chưa biết khách là ai', 'Đang lấy thông tin tài khoản, thử lại sau ít giây'), c('ti.xoaNgay', 'Nút bỏ ngày', 'Bỏ ngày'),
   c('ti.loiKho', 'Báo lỗi khi máy không cho lưu', 'Trình duyệt không cho lưu trên máy này (cửa sổ riêng tư?) — chưa lưu được'),
-  hien('ocXe', 'ô Xe cộ ở lưới tiện ích'), hien('ocThuoc', 'ô Uống thuốc ở lưới tiện ích'), hien('ocChuKy', 'ô Chu kỳ ở lưới tiện ích (xưng hô anh / chú / bác / ông luôn ẩn)'),
+  nac('ocTheoMua', 'ô Theo mùa ở lưới tiện ích'), nac('ocVanKhan', 'ô Văn khấn ở lưới tiện ích'), nac('ocNgayNho', 'ô Ngày cần nhớ ở lưới tiện ích (gồm cả Ngày lễ)'),
+  nac('ocXe', 'ô Xe cộ ở lưới tiện ích'), nac('ocThuoc', 'ô Uống thuốc ở lưới tiện ích'), nac('ocChuKy', 'ô Chu kỳ ở lưới tiện ích (xưng hô anh / chú / bác / ông luôn ẩn)'),
   // ----- Xe cộ -----
   c('xe.tieuDe', 'Xe cộ · tiêu đề màn', 'Xe cộ'), c('xe.phu', 'Xe cộ · dòng phụ', 'Mọi phương tiện trong nhà · nhắc bảo dưỡng, giấy tờ'), c('xe.them', 'Xe cộ · nút thêm xe', '＋ Thêm xe'),
   c('xe.ghiChu', 'Xe cộ · ghi chú cuối danh sách', 'Cập nhật số km khi tiện (ví dụ lúc đổ xăng) để hạn theo km chính xác. Hạn theo tháng app tự nhắc.', null, 'doan'),

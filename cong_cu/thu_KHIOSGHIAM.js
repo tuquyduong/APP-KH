@@ -430,7 +430,7 @@ function chinh() {
       /dongBoNhacMay\(dsNhacMay\(b, bayGio\(\), hoSoKhach\(\)\.xung_ho, \{ coTieng: tiengLamChuongMay\(\) \? tiengCoTrenMay : null \}\)\)/.test(dk) && !/function dongBoNhac[^}]*(await|\.then)/.test(dk));
     k('D3 (soát vòng 2) TiengNhac.jsx: xoá tiếng xong gọi dongBoNhac() — nhắc đã đặt của việc trỏ tiếng đó về chuông App ngay', /if \(await xoaTieng\(tieng\.id\)\) \{[^}]*dongBoNhac\(\)/.test(tj) && /import \{ dongBoNhac \} from '\.\/dungKeHoach\.js'/.test(tj));
     k('D3 App.jsx: hỏi hoiGhiAmMay() (khung v3 + nạp tập id tiếng) một lần lúc mở; xong → đồng bộ nhắc lại (khung3 trong phụ thuộc của hiệu ứng đồng bộ)',
-      /hoiGhiAmMay\(\)\.then/.test(app) && /\[dangNhap, daBiet, khung3\]/.test(app));
+      /hoiGhiAmMay\(\)\.then/.test(app) && /\[dangNhap, daBiet, khung3, dauNac\(\)\]/.test(app));
     {
       const H = require(path.join(GOC, 'cong_cu/ha_no_chu.js'));
       const sai = ['src/iphone.js', 'src/tiengNhac.js', 'src/nhacMay.js', 'src/components/dungKeHoach.js'].filter((f) => H.demChuCung(docTho(f)) > 0);

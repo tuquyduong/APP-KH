@@ -7,25 +7,28 @@ import { banDangDung, hopLe } from '../noiDung/nd.js';
 import { layNhap, luuNhap, boNhap, capNhat, hoiBanMoi, coQuyen, docVe } from '../noiDung/khoNoiDung.js';
 import { timChu, hoiHopLe, TIM_TOI_DA } from '../noiDung/manNhom.js';
 import { dungQuan, napQuan } from '../noiDung/lienHe.js';
-import { qt, gioDeDoc, HAY_BAT_TAT } from '../noiDung/quanTri.js';
-import CheDoSuaBang, { Tam, mucHien, loiKhoa, hienGiaTri, giaTriChay, tenNguoi, laToi } from './CheDoSuaBang.jsx';
+import { qt, gioDeDoc, HAY_BAT_TAT, TIEN_ICH_BAT_TAT } from '../noiDung/quanTri.js';
+import CheDoSuaBang, { Tam, mucHien, loiKhoa, hienGiaTri, giaTriChay, baNac, tenNguoi, laToi } from './CheDoSuaBang.jsx';
 
 const MUC = new Map(DANH_MUC.map((m) => [m.khoa, m]));
 const CONG_TAC = DANH_MUC.filter((m) => m.loai === 'battat');
 const NHOM = [...new Set(CONG_TAC.map((m) => m.man))].map((man) => [man, CONG_TAC.filter((m) => m.man === man)]);
 
+const tenNgan = (m) => HAY_BAT_TAT[m.khoa] || TIEN_ICH_BAT_TAT[m.khoa] || m.ten;
+
 /** Dấu của danh sách nháp đang hiện (khoá + giờ lưu) — để biết từ lúc xem tới lúc bấm Đăng có ai lưu thêm không. */
 const dauNhap = (b) => Object.values(b).map((x) => `${x.khoa}@${x.luc}`).sort().join('|');
 
-/** Một công tắc: tên + hai nút Hiện / Ẩn (hoặc hai chữ `chon` của mục). */
+/** Một công tắc: tên + hai nút Bật / Tắt (hoặc hai chữ `chon` của mục; mục `baNac`: Bật · Sắp ra mắt · Ẩn). */
 function HangCongTac({ m, v, nhap, khoa, dat }) {
   const hai = Array.isArray(m.chon); // mục hai kiểu (vd Kiểu Menu): giữ thứ tự như bảng sửa; công tắc thường: Bật trước
   const chu = hai ? m.chon : [qt('tat'), qt('bat')];
+  const nut = m.baNac ? baNac() : (hai ? [false, true] : [true, false]).map((x) => [x, chu[x ? 1 : 0]]);
   return (
     <div className="qn-hang" data-cong-tac={m.khoa}>
-      <div className="qn-ten">{HAY_BAT_TAT[m.khoa] || m.ten}{nhap && <em>{qt('nhapNho')}</em>}</div>
-      <div className="qn-hai" role="radiogroup" aria-label={m.ten}>
-        {(hai ? [false, true] : [true, false]).map((x) => <button type="button" key={String(x)} role="radio" aria-checked={v === x} className={v === x ? 'on' : ''} disabled={khoa} onClick={() => v !== x && dat(m, x)}>{chu[x ? 1 : 0]}</button>)}
+      <div className="qn-ten">{tenNgan(m)}{nhap && <em>{qt('nhapNho')}</em>}</div>
+      <div className={m.baNac ? 'qn-hai ba' : 'qn-hai'} role="radiogroup" aria-label={m.ten}>
+        {nut.map(([x, ten]) => <button type="button" key={String(x)} role="radio" aria-checked={v === x} className={v === x ? 'on' : ''} disabled={khoa} onClick={() => v !== x && dat(m, x)}>{ten}</button>)}
       </div>
     </div>
   );
@@ -75,7 +78,7 @@ export default function QuanTriNhanh({ bao, khiDoi }) {
   if (!nhap) return <div className="qn" id="qt-nhanh">{hongTai ? <button type="button" className="cs-pub" onClick={taiDau}>{qt('taiLai')}</button> : <div className="cs-hint">{qt('dangTai')}</div>}</div>;
   const cho = Object.values(nhap);
   const gt = (m) => (nhap[m.khoa] && hopLe(m, nhap[m.khoa].gia_tri) ? nhap[m.khoa].gia_tri : giaTriChay(m)); // nháp sai luật: khách không bao giờ thấy → hiện giá trị đang chạy
-  const hang = (m) => <HangCongTac key={m.khoa} m={m} v={gt(m) !== false} nhap={!!nhap[m.khoa]} khoa={dang || !coQuyen('nd_sua')} dat={gat} />;
+  const hang = (m) => <HangCongTac key={m.khoa} m={m} v={gt(m)} nhap={!!nhap[m.khoa]} khoa={dang || !coQuyen('nd_sua')} dat={gat} />;
   const dangTim = hoiHopLe(hoi);
   const kq = dangTim ? timChu(DANH_MUC, hoi, gt) : [];
   const mSua = sua && MUC.get(sua.khoa);
@@ -88,7 +91,7 @@ export default function QuanTriNhanh({ bao, khiDoi }) {
           const m = MUC.get(x.khoa);
           return (
             <div className="cs-ch" key={x.khoa} data-cho={x.khoa}>
-              <div className="cs-cw"><b>{m ? HAY_BAT_TAT[m.khoa] || m.ten : x.khoa}</b><div><del>{m ? hienGiaTri(m, giaTriChay(m)) : null}</del></div><div><ins>{hienGiaTri(m, x.gia_tri)}</ins></div><small>{tenNguoi(x.nguoi)} · {gioDeDoc(x.luc)}</small></div>
+              <div className="cs-cw"><b>{m ? tenNgan(m) : x.khoa}</b><div><del>{m ? hienGiaTri(m, giaTriChay(m)) : null}</del></div><div><ins>{hienGiaTri(m, x.gia_tri)}</ins></div><small>{tenNguoi(x.nguoi)} · {gioDeDoc(x.luc)}</small></div>
               <div className="cs-cb"><button type="button" className="dg" disabled={dang || !coQuyen('nd_sua')} onClick={() => lam(() => bo(x.khoa))}>{qt('bo')}</button></div>
             </div>
           );
@@ -111,6 +114,8 @@ export default function QuanTriNhanh({ bao, khiDoi }) {
         <>
           <div className="cs-l">{qt('hayDung')}</div>
           <div id="qt-hay-dung">{Object.keys(HAY_BAT_TAT).map((x) => hang(MUC.get(x)))}</div>
+          <div className="cs-l">{qt('tienIchLich')}</div>
+          <div id="qt-tien-ich">{Object.keys(TIEN_ICH_BAT_TAT).map((x) => hang(MUC.get(x)))}<div className="cs-hint">{qt('tienIchLichPhu')}</div></div>
           <details className="qn-het">
             <summary>{qt('moiCongTac', { so: CONG_TAC.length })}</summary>
             {NHOM.map(([man, ds]) => <div key={man}><div className="cs-l">{man}</div>{ds.map(hang)}</div>)}
