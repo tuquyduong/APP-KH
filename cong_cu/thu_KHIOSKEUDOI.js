@@ -192,7 +192,7 @@ function chinh() {
         J(dungHam) === J(['src/components/DaiNhacViec.jsx']) && J(dungTap) === J(['src/nhacMay.js']) && J(goiPhat.sort()) === J(['src/components/DaiNhacViec.jsx', 'src/components/TiengNhac.jsx']), J({ dungHam, dungTap, goiPhat }));
     }
     k('B4 (soát v1) công tắc hien.ip.ghiAm đổi giữa phiên → đồng bộ lại ở MỘT chỗ: App.jsx khung3 = biet3 && ndHien(\'hien.ip.ghiAm\') trong phụ thuộc của hiệu ứng đồng bộ sẵn có',
-      /const khung3 = biet3 && ndHien\('hien\.ip\.ghiAm'\);/.test(app) && /useEffect\(\(\) => \{ if \(!dangNhap\) dongBoNhacMay\(\[\]\); else if \(daBiet\) dongBoNhac\(\); \}, \[dangNhap, daBiet, khung3\]\);/.test(app));
+      /const khung3 = biet3 && ndHien\('hien\.ip\.ghiAm'\);/.test(app) && /useEffect\(\(\) => \{ if \(!dangNhap\) dongBoNhacMay\(\[\]\); else if \(daBiet\) dongBoNhac\(\); \}, \[dangNhap, daBiet, khung3, dauNac\(\)\]\);/.test(app));
     k('B5 đúng ở cả gói cau_noi 2 lẫn 3: khung v3 theo số KHUNG báo (thongTin().cau_noi >= 3), không theo CAU_NOI_PHIEN_BAN — các ca v3 trên chạy với gói 2',
       /export function khungV3\(\) \{ return trongAppIphone\(\) \? cauNoiKhung\(\)\.then\(\(n\) => n >= 3\)/.test(ip) && !/CAU_NOI_PHIEN_BAN/.test((/function cauNoiKhung\(\) \{[\s\S]*?\n\}/.exec(ip) || [''])[0]) && r('v3').phat === false);
 
