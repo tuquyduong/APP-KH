@@ -28,11 +28,11 @@ thiet_ke/QUYET_DINH_APPKH.md
 viec/KH-DIP-3/*
 viec/KH-DIP-3/so_anh/*
 ## Bài cũ đổi theo luật mới
+(không)
+## Bài thử cũ sửa
 cong_cu/thu_KHDIPLE.js — ngày mặc định của ca "ngày thường" 25/12 → 28/12 (25/12 nay là Noel có áo)
 cong_cu/thu_KHTET1.js — ca "ngoài Tết" và ngày mặc định 25/12 → 28/12 (cùng lý do)
 cong_cu/thu_KHADMIN1.js — dời ngày thử 30/10 → 26/10 (30/10 nay là Halloween có áo, lời chào đổi khoá sửa); không đổi ca nào
-## Bài thử cũ sửa
-(không)
 ## Nghiệm thu
 - thu_KHDIP3 (mới), thu_KHDIPLE, thu_KHTET1 xanh (tĩnh + Chromium); `--day-du`, cổng xanh.
 - `kiem_tra_truoc_khi_giao.js`: CHỈ thêm màu và cho phông EB Garamond (đã có của App) dùng ở dip_tet.css, trong `DUYET_NGOAI_DEMO`.
