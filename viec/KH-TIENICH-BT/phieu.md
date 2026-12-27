@@ -23,11 +23,15 @@ src/giaoDien/ke_hoach.css
 cong_cu/thu_KHTIENICHBT.js
 cong_cu/thu_KHND3d.js
 cong_cu/thu_KHUI5f.js
+cong_cu/thu_KHIOSGHIAM.js
+cong_cu/thu_KHIOSKEUDOI.js
 viec/KH-TIENICH-BT/*
 viec/KH-TIENICH-BT/so_anh/*
 ## Bài cũ đổi theo luật mới
 - cong_cu/thu_KHND3d.js — B1: hàm quyết định đổi từ `ocHien` (hai trạng thái) sang `ocNac` (ba nấc), cùng các ca xưng hô / công tắc cũ
 - cong_cu/thu_KHUI5f.js — F4: cả sáu ô có công tắc; khoá công tắc nay khai ở `src/tienIchNac.js`
+- cong_cu/thu_KHIOSGHIAM.js — hiệu ứng đồng bộ nhắc iPhone theo thêm nấc sáu tiện ích (vẫn MỘT hiệu ứng)
+- cong_cu/thu_KHIOSKEUDOI.js — như trên: hiệu ứng đồng bộ nhắc iPhone nay theo thêm nấc sáu tiện ích (vẫn MỘT hiệu ứng)
 ## Bài thử cũ sửa
 (không)
 ## Nghiệm thu
