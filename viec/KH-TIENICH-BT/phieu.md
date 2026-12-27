@@ -4,6 +4,8 @@
 1. Trang `/admin` có nhóm "Tiện ích trong Lịch": Theo mùa, Văn khấn, Ngày cần nhớ, Xe cộ, Uống thuốc, Chu kỳ; mỗi dòng ba nút Bật · Sắp ra mắt · Ẩn. Gạt = nháp, "Đăng cho khách" mới đổi App (như KH-ADMIN-3b).
 2. Khách: Sắp ra mắt = ô mờ + nhãn, không bấm được; Ẩn = mất ô. Cả hai: mở thẳng đường dẫn thì về Kế hoạch, thôi hiện ở "Sắp tới", thôi nhắc (kể cả nhắc đã đặt trên iPhone). Dữ liệu khách trên máy không bị đụng.
 3. Giữ luật cũ: Uống thuốc, Chu kỳ luôn ẩn trong App Android; Chu kỳ luôn ẩn với xưng hô anh / chú / bác / ông. Mặc định cả sáu vẫn Bật; giá trị bật / tắt đã lưu dùng tiếp, việc này không tự đổi nấc nào.
+4. Hai tiện ích có lối sang nhau (Ngày cần nhớ ↔ Văn khấn): bên kia chưa mở thì thôi chỉ sang (soát v1).
+5. Đang ở Chế độ sửa thì vẫn vào được tiện ích chưa mở, để soạn chữ trước khi mở (bỏ qua cả luật Android, xưng hô); khách không bao giờ có.
 Việc sau (KH-ADMIN-3c): nấc "Sắp ra mắt" cho khối khác, chỗ đang ẩn vẫn thấy khi sửa.
 ## Phạm vi
 src/tienIchNac.js
@@ -14,6 +16,7 @@ src/noiDung/nd/tienIch.js
 src/noiDung/quanTri.js
 src/components/dungKeHoach.js
 src/components/NguoiThan.jsx
+src/components/VanKhanMan.jsx
 src/components/CheDoSuaBang.jsx
 src/components/QuanTriNhanh.jsx
 src/pages/KeHoach.jsx
