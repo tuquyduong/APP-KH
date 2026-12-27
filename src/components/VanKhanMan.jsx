@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Ico } from './BieuTuong.jsx';
 import BangNoi from './BangNoi.jsx';
 import { nd, ndPhan, ndDau, ndHien } from '../noiDung/nd.js';
+import { dangMo } from '../tienIchNac.js';
 import { TranhTienIch } from './BieuTuongTienIch.jsx';
 import { bam } from './bam.js';
 import { thuNgayNgan, datThongTinVk, thongTinVk, tickLeVat, doiNhacDip, doiCoChu } from '../kehoach.js';
@@ -10,10 +11,12 @@ import { lichAm, jd, tuJd } from '../kehoachLap.js';
 
 const amDm = (j) => { const l = lichAm(j); return `${l.d}/${l.m}`; };
 
+/** Lời chỉ sang "Ngày cần nhớ" khi chưa có ngày giỗ — tiện ích đó chưa mở thì thôi chỉ (KH-TIENICH-BT). */
+const chuaCoGio = () => (dangMo('ngaycannho') ? nd('vk.khongGio') : '');
 /** [tiêu đề, dòng phụ] của đầu màn một dịp (demo renderVkOne.tHead). */
 export function dauDip(v, homNay, bang) {
   const j = vkNext(v, homNay, bang.nguoi);
-  return [tenDip(v), j ? nd('vk.dauDip', { thu: thuNgayNgan(j, homNay), am: amDm(j), con: chuConLai(j, homNay) }) : nd('vk.khongGio')];
+  return [tenDip(v), j ? nd('vk.dauDip', { thu: thuNgayNgan(j, homNay), am: amDm(j), con: chuConLai(j, homNay) }) : chuaCoGio()];
 }
 
 export function NutNhac({ bat, doi, lon = false }) {
@@ -51,7 +54,7 @@ export function DanhSachDip({ homNay, bang, luu, moDip, hoSo = {} }) {
       {ds.slice(1).map(({ v, j }) => (
         <div className="tl-row" key={v.id} {...bam(() => moDip(v.id))}>
           <div className="tl-ri"><TranhTienIch ten={v.ic} s={34} /></div>
-          <div className="tl-rt"><b {...ndDau(`vkd.${v.id}.ten`)}>{tenDip(v)}</b><small {...ndDau(j ? 'vk.dongDip' : 'vk.khongGio')}>{j ? nd('vk.dongDip', { thu: thuNgayNgan(j, homNay), am: amDm(j), con: chuConLai(j, homNay) }) : nd('vk.khongGio')}</small></div>
+          <div className="tl-rt"><b {...ndDau(`vkd.${v.id}.ten`)}>{tenDip(v)}</b><small {...(j || dangMo('ngaycannho') ? ndDau(j ? 'vk.dongDip' : 'vk.khongGio') : {})}>{j ? nd('vk.dongDip', { thu: thuNgayNgan(j, homNay), am: amDm(j), con: chuConLai(j, homNay) }) : chuaCoGio()}</small></div>
           {!v.gio && <NutNhac bat={!!bang.vk.nhac[v.id]} doi={() => luu(doiNhacDip(bang, v.id), baoNhac(bang, v.id))} />}
         </div>
       ))}
