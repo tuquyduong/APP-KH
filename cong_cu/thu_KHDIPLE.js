@@ -79,7 +79,7 @@ async function trinhDuyet(pw) {
   const HTML = docTho('index.html').replace(/<script type="module"[^>]*><\/script>/, '<script src="/bundle.js"></script>').replace('</head>', `<style>${[...tep].map(cssTron).join('\n')}</style></head>`);
   const trinh = await pw.chromium.launch({ args: ['--no-sandbox'] });
 
-  async function mo(ten, { bay = '2026-12-25T10:00:00', nd = {}, manDau = false, khach = true, rong = 390, cao = 0, daXem = null, duong = '/trangchu', cho = '#home .topbar', iphone = false } = {}, chay) {
+  async function mo(ten, { bay = '2026-12-28T10:00:00', nd = {}, manDau = false, khach = true, rong = 390, cao = 0, daXem = null, duong = '/trangchu', cho = '#home .topbar', iphone = false } = {}, chay) {
     const ctx = await trinh.newContext({ viewport: { width: rong, height: cao || (rong > 1000 ? 800 : 844) }, timezoneId: 'Asia/Ho_Chi_Minh' });
     // Khung App iPhone giả: chạm thông báo lúc App tắt hẳn → cầu nối báo tin sau lần vẽ đầu
     if (iphone) await ctx.addInitScript(() => { window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', isPluginAvailable: () => true, Plugins: new Proxy({}, { get: () => new Proxy({}, { get: (_, f) => (f === 'addListener' ? async (ten4, cb) => { if (ten4 === 'pushNotificationActionPerformed') setTimeout(() => cb({ notification: { data: { mo: 'menu', id: '3', loai: 'khuyen_mai' } } }), 50); return { remove() {} }; } : async () => ({})) }) }) }; });

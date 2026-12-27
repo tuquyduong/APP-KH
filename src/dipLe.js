@@ -1,6 +1,8 @@
 // Áo dịp lễ (KH-TET-1, chủ quán 24–25.12): chỉ KHOÁC lớp ngoài (màu, hình góc, lời chúc) — không đổi bố cục, giá, chữ chính. Hàm thuần.
 // Tết Nguyên đán tự bật từ 23 tháng Chạp đến hết mùng 10 tháng Giêng (âm lịch — LUNAR của lich.js). Ngày lấy theo giờ POS (bayGio), không đồng hồ máy.
 import { LUNAR } from './lich.js';
+import { DIP_SAN } from './noiDung/nd/dipCoSan.js';
+export { DIP_SAN };
 
 /** Các chỗ khoác áo Tết — mỗi chỗ một công tắc `hien.dip.tet.<chỗ>` ở /admin (chủ quán 24.12: giữ cả 9 chỗ). */
 export const CHO_TET = ['manMo', 'goc', 'chao', 'banner', 'the', 'nen', 'roi', 'tab', 'nut'];
@@ -72,16 +74,24 @@ function trongAm(d, hom) {
   return false;
 }
 
+// Dịp có sẵn (KH-DIP-3) có hai kiểu ngày riêng: 'cn' = Chủ nhật thứ `thu` của tháng `thang` và ngày trước đó; 'sale' = ngày trùng tháng, từ 2/2 tới 12/12.
+const chuNhatThu = (y, m, thu) => { const dau = LUNAR.jdFromDate(1, m, y); return dau + ((6 - (dau % 7) + 7) % 7) + 7 * (thu - 1); }; // số ngày Julius chia 7 dư 6 = Chủ nhật
+const laSale = (n) => n.d === n.m && n.m >= 2;
+/** Số của ngày sale ("3.3"); không phải ngày sale → ''. */
+export const soSale = (chuoi) => { const n = ngayCua(chuoi); return n && laSale(n) ? `${n.d}.${n.m}` : ''; };
+
 /** Ngày `chuoi` có nằm trong khoảng của dịp `d` không (chưa xét chế độ). Khoảng sai → false. */
 export function trongDip(d, chuoi) {
   if (d.ma === MA_TET) return trongTet(chuoi);
   const hom = String(chuoi || '').slice(0, 10);
+  if (d.lap === 'sale') return !!soSale(hom);
+  if (d.lap === 'cn') { const n = ngayCua(hom), l = n && n.m === d.thang ? chuNhatThu(n.y, d.thang, d.thu) - jd(hom) : -1; return l === 0 || l === 1; } // Chủ nhật thứ 2, 3 luôn từ mùng 8 trở đi → ngày trước đó cùng tháng
   if (!laNgay(hom) || !laNgay(d.tu) || !laNgay(d.den) || d.den < d.tu) return false;
   if (d.lap === 'd') return trongVong(hom.slice(5), d.tu.slice(5), d.den.slice(5));
   if (d.lap === 'a') return trongAm(d, hom);
   return hom >= d.tu && hom <= d.den;
 }
-const soNgay = (d) => (d.ma === MA_TET ? 17 : jd(d.den) - jd(d.tu) + 1);
+const soNgay = (d) => (d.ma === MA_TET ? 17 : { sale: 1, cn: 2 }[d.lap] || jd(d.den) - jd(d.tu) + 1);
 
 /**
  * Dịp khoác hôm nay trong `ds` (mỗi ngày MỘT áo): "Bật ngay" thắng; rồi tới dịp theo lịch. Trùng ngày → dịp ngắn ngày hơn;

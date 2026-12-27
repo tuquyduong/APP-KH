@@ -67,7 +67,7 @@ async function trinhDuyet(pw) {
   const HTML = docTho('index.html').replace(/<script type="module"[^>]*><\/script>/, '<script src="/bundle.js"></script>').replace('</head>', `<style>${[...tep].map(cssTron).join('\n')}</style></head>`);
   const trinh = await pw.chromium.launch({ args: ['--no-sandbox'] });
 
-  async function mo(ten, { bay = '2026-12-25T10:00:00', nd = {}, manDau = false, khach = true, rong = 390 } = {}, chay) {
+  async function mo(ten, { bay = '2026-12-28T10:00:00', nd = {}, manDau = false, khach = true, rong = 390 } = {}, chay) {
     const ctx = await trinh.newContext({ viewport: { width: rong, height: rong > 1000 ? 800 : 844 }, timezoneId: 'Asia/Ho_Chi_Minh' });
     await ctx.addInitScript(({ nd, manDau, khach }) => {
       if (khach) localStorage.setItem('kh_token', 'tok-A');
@@ -113,7 +113,7 @@ async function trinhDuyet(pw) {
   await mo('theo-lich-trong-tet', { bay: '2027-02-06T08:00:00' }, async (t) => {
     k('C1 ngày POS 06/02/2027 (mùng 1), không bật ngay → tự khoác áo Tết', /\bdip-tet\b/.test(await lop(t)) && /Xuân Đinh Mùi/.test(await chu(t, '#home .topbar .tet-chao')));
   });
-  await mo('ngoai-tet', { bay: '2026-12-25T10:00:00' }, async (t) => {
+  await mo('ngoai-tet', { bay: '2026-12-28T10:00:00' }, async (t) => {
     k('C2 ngoài Tết, không bật ngay → không áo (khẩu hiệu thường, không nhãn / mai / cánh rơi)', !/dip-tet|tetco-/.test(await lop(t)) && (await t.locator('.tet-nhan, .tet-the, .tet-roi, .tet-chao').count()) === 0
       && /Đông Y Dưỡng Thể/.test(await chu(t, '#home .topbar [data-nd="home.sub"]')));
   });

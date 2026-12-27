@@ -7,6 +7,8 @@ html.dip-tet[data-dip-mau="hong"]{ --dip-1:#A8326A; --dip-2:#7A1541; --dip-3:#FF
 html.dip-tet[data-dip-mau="xanh"]{ --dip-1:#2F7D4F; --dip-2:#1B5233; --dip-3:#FFF3C4; --dip-4:#1B5233; --dip-lot:#1B5233; --dip-nen:#6FBF8B; }
 html.dip-tet[data-dip-mau="lam"]{ --dip-1:#2B4A8B; --dip-2:#16285A; --dip-3:#FFE29A; --dip-4:#16285A; --dip-lot:#16285A; --dip-nen:#7D9BE0; }
 html.dip-tet[data-dip-mau="cam"]{ --dip-1:#B4500F; --dip-2:#8A3808; --dip-3:#FFF1D6; --dip-4:#9A3F0B; --dip-lot:#8A3808; --dip-nen:#F0995A; }
+html.dip-tet[data-dip-mau="tim"]{ --dip-1:#6B3A94; --dip-2:#43205F; --dip-3:#FFE9C4; --dip-4:#5A2C80; --dip-lot:#2A123F; --dip-nen:#B58AE0; }
+html.dip-tet[data-dip-mau="dong"]{ --dip-1:#8A6420; --dip-2:#4A3210; --dip-3:#FFE9B0; --dip-4:#6B4A12; --dip-lot:#2B1C08; --dip-nen:#CFA54E; }
 
 /* 1 · Cành mai góc trên mọi màn (nằm dưới chữ / nút, không bắt chạm) */
 html.dip-tet.tetco-goc .screen.active{ isolation:isolate; }
@@ -84,6 +86,65 @@ html.dip-tet.tetco-hoa .tabbar .tab:first-of-type.active::after{ background-imag
 html.dip-tet.tetco-hoa .tabbar .tab.active:has(.tab-so)::after{ left:auto !important; right:calc(50% + 7px) !important; } /* Giỏ hàng có số món ở góc phải → hoa sang trái */
 @keyframes tet-no{ from{ transform:scale(0) rotate(-90deg); } to{ transform:none; } }
 @media (prefers-reduced-motion:reduce){ html.dip-tet.tetco-hoa .tabbar .tab.active::after{ animation:none; } }
+
+/* 11 · Dịp CÓ SẴN (KH-DIP-3, chủ quán duyệt hình + chuyển động 27.12.2026) — mọi luật dưới đây chỉ khi <html> có data-dip-cd; áo Tết và dịp tự thêm không đổi.
+   Màn mở: logo nhỏ ở trên, lời chúc chữ EB Garamond, hình nằm nửa dưới (màn ngang: nửa phải, cụm chữ dời sang trái), không lớp lót. */
+html.dip-tet[data-dip-cd] .tet-mo::after{ display:none; }
+html.dip-tet[data-dip-cd].tetco-manMo .e3s .e3-em{ width:25cqw; height:25cqw; }
+html.dip-tet[data-dip-cd].tetco-manMo .e3s .e3-tw{ transform:scale(.7); margin-top:3.5cqw; }
+html.dip-tet[data-dip-cd].tetco-manMo .e3s:not(:has(.nen-sang)) .e3-tw{ filter:brightness(1.6) saturate(.7); }
+html.dip-tet[data-dip-cd] .e3s .tet-chuc{ margin-top:4cqw; font-family:'EB Garamond', serif; font-weight:600; font-size:29px; line-height:1.18; letter-spacing:0; text-shadow:none; text-wrap:balance; }
+html.dip-tet[data-dip-cd].tetco-manMo .e3s .e3-brand{ top:25cqh; }
+@media (min-width:600px) and (min-aspect-ratio:1/1){
+  html.dip-tet[data-dip-cd].tetco-manMo .e3s .e3-brand{ top:42cqh; }
+  html.dip-tet[data-dip-cd].tetco-manMo:not([data-dip-giua]) .e3s :is(.e3-brand, .e3-prog){ translate:-25vw 0; }
+  html.dip-tet[data-dip-giua].tetco-manMo .e3s .e3-brand{ top:36cqh; }
+  html.dip-tet[data-dip-cd].tetco-manMo .e3s .e3-skip{ right:26px; }
+  html.dip-tet[data-dip-cd].tetco-manMo .e3s .e3-snd{ left:26px; }
+  html.dip-tet[data-dip-cd] .e3s .tet-chuc{ width:min(440px, 44vw); margin:28px auto 0; font-size:min(38px, 3.2vw); }
+  html.dip-tet[data-dip-cd] .tet-mo{ background-position:100% 60%; }
+  html.dip-tet[data-dip-cd] .tet-mo i:nth-of-type(n+3), html[data-dip-cd="khoi"] .tet-mo i{ display:none; }
+}
+/* Ảnh lớn Trang chủ theo dịp */
+html.dip-tet.tetco-lon #home .today.photo .t-bg img{ content:var(--tet-lon); object-position:100% 45%; }
+html.dip-tet.tetco-lon #home .today.photo{ background:var(--dip-2); }
+html.dip-tet.tetco-lon #home .today.photo .t-shade{ background:linear-gradient(90deg, var(--dip-2) 0%, color-mix(in srgb, var(--dip-2) 88%, transparent) 42%, color-mix(in srgb, var(--dip-2) 15%, transparent) 74%, transparent 100%); }
+@media (min-width:600px){ html.dip-tet.tetco-lon #home .today.photo .t-bg img{ content:var(--tet-ngangto); } }
+/* Hình bay: mỗi dịp một kiểu; vài hình, sát mép, không che mặt người và chữ */
+html[data-dip-cd] .tet-mo i{ width:26px; height:26px; animation-name:dip-roi; }
+html[data-dip-cd] .tet-roi i{ width:18px; height:18px; }
+html[data-dip-cd] .tet-roi i:nth-child(n+5){ display:none; }
+html[data-dip-cd] .tet-roi i:nth-child(1){ left:3% !important; } html[data-dip-cd] .tet-roi i:nth-child(2){ left:52% !important; }
+html[data-dip-cd] .tet-roi i:nth-child(3){ left:94% !important; } html[data-dip-cd] .tet-roi i:nth-child(4){ left:28% !important; }
+html[data-dip-cd="bay"] .tet-mo i{ animation-name:dip-bay-mo; animation-timing-function:ease-in-out; }
+html[data-dip-cd="bay"] .tet-roi i{ animation-name:dip-bay; animation-timing-function:ease-in-out; }
+html[data-dip-cd="luon"] .tet-mo i{ width:32px; height:28px; animation-name:dip-luon-mo; animation-timing-function:ease-in-out; }
+html[data-dip-cd="luon"] .tet-roi i{ animation-name:dip-luon; animation-timing-function:ease-in-out; }
+html[data-dip-cd="luot"] .tet-mo i{ width:38px; height:32px; } html[data-dip-cd="luot"] :is(.tet-mo, .tet-roi) i{ animation-name:dip-luot; }
+html[data-dip-cd="lap"] :is(.tet-mo, .tet-roi) i{ animation:dip-lap 3.2s ease-in-out infinite !important; }
+html:is([data-dip-cd="lap"], [data-dip-cd="luot"]) :is(.tet-mo, .tet-roi) i:nth-of-type(4n+1){ top:14%; }
+html:is([data-dip-cd="lap"], [data-dip-cd="luot"]) :is(.tet-mo, .tet-roi) i:nth-of-type(4n+2){ top:36%; animation-delay:-1.1s !important; }
+html:is([data-dip-cd="lap"], [data-dip-cd="luot"]) :is(.tet-mo, .tet-roi) i:nth-of-type(4n+3){ top:9%; animation-delay:-2.2s !important; }
+html:is([data-dip-cd="lap"], [data-dip-cd="luot"]) :is(.tet-mo, .tet-roi) i:nth-of-type(4n){ top:40%; animation-delay:-.5s !important; }
+html[data-dip-cd="tuyet"] :is(.tet-mo, .tet-roi) i{ background:radial-gradient(#fff 35%, transparent 70%); width:18px; height:18px; animation-name:tet-roi; filter:drop-shadow(0 1px 1.5px rgba(60,10,5,.6)); }
+html[data-dip-cd="khoi"] .tet-mo i{ background:radial-gradient(#fff, transparent 68%); top:72%; width:46px; height:60px; animation:dip-khoi 3.6s ease-out infinite; filter:blur(5px); }
+html[data-dip-cd="khoi"] .tet-mo i:nth-of-type(1){ left:18% !important; } html[data-dip-cd="khoi"] .tet-mo i:nth-of-type(2){ left:46% !important; animation-delay:-1.3s !important; }
+html[data-dip-cd="khoi"] .tet-mo i:nth-of-type(3){ left:73% !important; animation-delay:-2.4s !important; } html[data-dip-cd="khoi"] .tet-mo i:nth-of-type(4){ left:50% !important; animation-delay:-3s !important; }
+@keyframes dip-roi{ 0%{ transform:translate(0,0); } 60%{ opacity:1; } 100%{ transform:translate(-22px,400px) rotate(220deg); opacity:0; } }
+@keyframes dip-bay{ 0%{ transform:translate(0,900px) scale(.7); opacity:0; } 12%{ opacity:1; } 50%{ transform:translate(14px,440px) rotate(5deg); } 88%{ opacity:1; } 100%{ transform:translate(-10px,-30px) rotate(-5deg); opacity:0; } }
+@keyframes dip-bay-mo{ 0%{ transform:translate(0,420px) scale(.5); opacity:0; } 20%, 80%{ opacity:1; } 100%{ transform:translate(12px,-20px) rotate(6deg); opacity:0; } }
+@keyframes dip-luon{ 0%{ transform:translate(-60px,520px) rotate(12deg); } 25%{ transform:translate(20px,360px) rotate(-10deg) scaleX(.6); } 50%{ transform:translate(-10px,250px) rotate(12deg); } 75%{ transform:translate(40px,120px) rotate(-8deg) scaleX(.6); } 100%{ transform:translate(0,-40px); } }
+@keyframes dip-luon-mo{ 0%{ transform:translate(-50px,340px) rotate(12deg); opacity:0; } 15%{ opacity:1; } 35%{ transform:translate(20px,240px) rotate(-10deg) scaleX(.6); } 65%{ transform:translate(-10px,150px) rotate(12deg); } 100%{ transform:translate(20px,-30px) scaleX(.6); } }
+@keyframes dip-luot{ 0%{ transform:translate(-140px,60px) rotate(-4deg); opacity:0; } 15%, 85%{ opacity:1; } 100%{ transform:translate(300px,-40px) rotate(4deg); opacity:0; } }
+@keyframes dip-lap{ 0%, 100%{ transform:scale(.2) rotate(-20deg); opacity:0; } 50%{ transform:none; opacity:1; } }
+@keyframes dip-khoi{ 0%{ transform:translate(0,0) scale(.6); opacity:0; } 25%{ opacity:.7; } 100%{ transform:translate(12px,-190px) scale(1.9); opacity:0; } }
+/* Hình góc đung đưa, hình ở nút đang chọn nở ra rồi lắc nhẹ */
+html.dip-tet[data-dip-cd].tetco-goc .screen.active::after{ transform-origin:100% 0; animation:dip-du 4.5s ease-in-out infinite; }
+html.dip-tet[data-dip-cd].tetco-hoa .tabbar .tab.active::after{ width:28px !important; height:28px !important; top:-3px !important; left:calc(50% + 5px) !important; animation:tet-no .6s ease-out, dip-lac 2.6s .6s ease-in-out infinite; }
+html.dip-tet[data-dip-cd].tetco-hoa .tabbar .tab.active:has(.tab-so)::after{ left:auto !important; right:calc(50% + 5px) !important; }
+@keyframes dip-du{ 0%, 100%{ transform:rotate(-1.6deg); } 50%{ transform:rotate(2deg); } }
+@keyframes dip-lac{ 0%, 100%{ transform:rotate(-7deg); } 50%{ transform:rotate(7deg); } }
+@media (prefers-reduced-motion:reduce){ html.dip-tet[data-dip-cd].tetco-goc .screen.active::after, html.dip-tet[data-dip-cd].tetco-hoa .tabbar .tab.active::after{ animation:none; } }
 
 /* Bảng sửa "Áo dịp lễ" ở /admin (components/DipSua.jsx) */
 .dip-ngay{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; }
