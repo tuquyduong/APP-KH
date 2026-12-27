@@ -12,4 +12,4 @@ Sáu tiện ích trong Lịch có ba nấc Bật · Sắp ra mắt · Ẩn ngay 
 ## CHƯA KIỂM
 iPhone thật; máy chủ POS thật nhận giá trị "sap" (hợp đồng /api/nd ghi nhận chuỗi).
 
-HEAD ĐÃ KIỂM: 6a4fe47d3b84cfc514b52ac687532b7e4a127bfe
+HEAD ĐÃ KIỂM: 9fd7f4982024b9e700dc724eeefe39c315ea6085
