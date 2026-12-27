@@ -172,11 +172,11 @@ const khoaMoi = (m) => /^(kh|lap|bn|hx|bx|qh|dnv|ngc|ngt|sap)\./.test(m.khoa) ||
 
   console.log('Phần 1 — B. Sửa nhỏ');
   const DK = await nap('src/components/dungKeHoach.js');
-  k('B1 ocHien(ô, xưng hô): Chu kỳ ẩn với anh · chú · bác · ông, hiện với chị · em · rỗng; Xe cộ / Uống thuốc / Chu kỳ theo công tắc hien.ocXe · ocThuoc · ocChuKy; ô khác luôn hiện', typeof DK.ocHien === 'function'
-    && ['anh', 'chu', 'bac', 'ong'].every((x) => DK.ocHien('chuky', x) === false) && ['chi', 'em', '', undefined].every((x) => DK.ocHien('chuky', x) === true) && DK.ocHien('xeco', 'anh') === true && DK.ocHien('theomua', 'anh') === true
-    && ((ND.datBanNoiDung({ so_ban: 1, gia_tri: { 'hien.ocXe': false, 'hien.ocThuoc': false, 'hien.ocChuKy': false } }), true) && DK.ocHien('xeco', 'chi') === false && DK.ocHien('uongthuoc', 'chi') === false && DK.ocHien('chuky', 'chi') === false && DK.ocHien('vankhan', 'chi') === true) && (ND.datBanNoiDung(null), true));
+  k('B1 ocNac(ô, xưng hô) (KH-TIENICH-BT, thay ocHien): Chu kỳ ẩn với anh · chú · bác · ông, mở với chị · em · rỗng; Xe cộ / Uống thuốc / Chu kỳ theo công tắc hien.ocXe · ocThuoc · ocChuKy; ô khác không bị kéo theo', typeof DK.ocNac === 'function'
+    && ['anh', 'chu', 'bac', 'ong'].every((x) => DK.ocNac('chuky', x) === 'an') && ['chi', 'em', '', undefined].every((x) => DK.ocNac('chuky', x) === 'mo') && DK.ocNac('xeco', 'anh') === 'mo' && DK.ocNac('theomua', 'anh') === 'mo'
+    && ((ND.datBanNoiDung({ so_ban: 1, gia_tri: { 'hien.ocXe': false, 'hien.ocThuoc': false, 'hien.ocChuKy': false } }), true) && ['xeco', 'uongthuoc', 'chuky'].every((x) => DK.ocNac(x, 'chi') === 'an') && DK.ocNac('vankhan', 'chi') === 'mo') && (ND.datBanNoiDung(null), true));
   const tiJsx = doc('src/pages/TienIch.jsx'), khJsx = doc('src/pages/KeHoach.jsx');
-  k('B1 MỘT hàm quyết định: KeHoach.jsx và TienIch.jsx cùng gọi ocHien (không còn coChuKy / HIEN_O chép lại); TienIch thay về /kehoach qua prop thayVeLich; App.jsx chỉ truyền thêm thayVeLich', /ocHien\(/.test(khJsx) && /ocHien\(/.test(tiJsx) && !/coChuKy|HIEN_O/.test(khJsx + tiJsx) && /props\.thayVeLich/.test(tiJsx) && /thayVeLich=\{\(\) => thay\(taoDuongDan\('kehoach'\)\)\}/.test(doc('src/App.jsx')));
+  k('B1 MỘT hàm quyết định: KeHoach.jsx và TienIch.jsx cùng gọi ocNac (không còn coChuKy / HIEN_O chép lại); TienIch thay về /kehoach qua prop thayVeLich; App.jsx chỉ truyền thêm thayVeLich', /ocNac\(/.test(khJsx) && /ocNac\(/.test(tiJsx) && !/coChuKy|HIEN_O/.test(khJsx + tiJsx) && /props\.thayVeLich/.test(tiJsx) && /thayVeLich=\{\(\) => thay\(taoDuongDan\('kehoach'\)\)\}/.test(doc('src/App.jsx')));
   const TI_GOI = goiVe('pages/TienIch.jsx'), manTi = TI_GOI.ve, cb = { veLich() {}, moTienIch() {}, homNay: { d: 10, m: 11, y: 2026 } };
   globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
   k('B1 TienIch id=chuky: xưng hô "anh" → không vẽ gì (rồi thay về /kehoach); "chị" → màn Chu kỳ; ô tắt ở /admin (hien.ocXe) → không vẽ Xe cộ', boDau(manTi({ ...cb, id: 'chuky', xungHo: 'anh' })) === '' && boDau(manTi({ ...cb, id: 'chuky', xungHo: 'chi' })).includes('Chu kỳ')

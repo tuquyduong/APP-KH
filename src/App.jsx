@@ -87,6 +87,7 @@ import QuaCuaToi from './pages/QuaCuaToi.jsx';
 import PhieuQua from './pages/PhieuQua.jsx';
 import HopTin from './pages/HopTin.jsx';
 import { quenKeHoach, dongBoNhac, datNgayMo } from './components/dungKeHoach.js';
+import { dauNac } from './tienIchNac.js';
 import { batDauKhung, baoGoiSanSang, khiQuayLaiApp, dongBoNhacMay, duongNoiBo, trongAppIphone } from './iphone.js';
 import { hoiGhiAmMay } from './tiengNhac.js';
 import { docNgay } from './kehoach.js';
@@ -369,7 +370,7 @@ export default function App() {
   const [biet3, datBiet3] = useState(false);
   useEffect(() => { let con = true; hoiGhiAmMay().then((x) => { if (con && x) datBiet3(true); }); return () => { con = false; }; }, []);
   const khung3 = biet3 && ndHien('hien.ip.ghiAm');
-  useEffect(() => { if (!dangNhap) dongBoNhacMay([]); else if (daBiet) dongBoNhac(); }, [dangNhap, daBiet, khung3]);
+  useEffect(() => { if (!dangNhap) dongBoNhacMay([]); else if (daBiet) dongBoNhac(); }, [dangNhap, daBiet, khung3, dauNac()]); // đổi nấc tiện ích ở /admin → đặt lại nhắc (KH-TIENICH-BT)
   useEffect(() => {
     if (!trongAppIphone()) return undefined; // ngoài khung: không thêm bộ nghe nào
     let thuCuoi = 0, hen = 0;

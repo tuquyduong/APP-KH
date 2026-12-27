@@ -3,7 +3,7 @@
 //
 // Khuôn mục (src/noiDung/nd/<nhóm>.js): { khoa, man, ten, loai, macDinh, toiDa?, khoang?, bien?, goiY?, truong?, truongThem?, khoaCauTruc?, tiLe?, rongAnh? }
 //   loai: chu (một dòng) · doan (nhiều dòng, "\n" = xuống dòng) · anh (đường dẫn, kèm tiLe) · nut ({ chu, dich } — dich thuộc DICH)
-//         · danhsach (mảng đối tượng; `truong` khai mọi trường; `khoaCauTruc` = trường máy cần, không cho sửa; `truongThem` = trường thêm về sau, danh sách đã lưu được phép thiếu → coi như '') · battat (ẩn / hiện khối)
+//         · danhsach (mảng đối tượng; `truong` khai mọi trường; `khoaCauTruc` = trường máy cần, không cho sửa; `truongThem` = trường thêm về sau, danh sách đã lưu được phép thiếu → coi như '') · battat (ẩn / hiện khối; `baNac: true` → thêm nấc 'sap' = "Sắp ra mắt", đọc bằng ndNac)
 //   rongAnh: bề ngang tối đa khi nén ảnh ngang (mặc định 1080 — CheDoSuaBang.nenAnh).
 //   bien: tên chỗ điền {…} trong chữ — bản cập nhật phải giữ đủ.
 // Mục KHOÁ (không sửa ở App, /admin hiện 🔒 + chỉ đường): { khoa, man, ten, khoaBoi: 'pos' | 'tutinh' | 'khach', chiDuong } — chỉ dùng với ndDau().
@@ -40,7 +40,7 @@ export function hopLe(m, gt) {
     case 'chu': case 'doan': return chuDung(m, gt) && soDung(m, gt);
     case 'anh': return anhDung(gt);
     case 'nut': return laDoiTuong(gt) && chuDung(m, gt.chu) && MA_DICH.includes(gt.dich);
-    case 'battat': return typeof gt === 'boolean';
+    case 'battat': return typeof gt === 'boolean' || (m.baNac === true && gt === 'sap');
     case 'danhsach': {
       if (!Array.isArray(gt) || !laDoiTuong(m.truong)) return false;
       const goc = new Set((Array.isArray(m.macDinh) ? m.macDinh : []).map((x) => cauTruc(m, x)));
@@ -76,6 +76,7 @@ export function kiemDanhMuc(ds) {
       if (m.toiDa && chu.length > m.toiDa) bao(`toiDa ${m.toiDa} < độ dài mặc định ${chu.length}`);
     }
     if (m.loai === 'nut' && !MA_DICH.includes((m.macDinh || {}).dich)) bao(`nut.dich lạ (${(m.macDinh || {}).dich}) — phải thuộc DICH`);
+    if (m.baNac !== undefined && (m.baNac !== true || m.loai !== 'battat' || m.chon)) bao('baNac chỉ dùng cho battat không có chon');
     if (m.loai === 'anh' && !m.tiLe) bao('ảnh thiếu tiLe');
     if (m.loai === 'danhsach') {
       const la = laDoiTuong(m.truong) && Array.isArray(m.macDinh) ? [...new Set(m.macDinh.flatMap((x) => Object.keys(x)))].filter((x) => !(x in m.truong)) : [];
@@ -138,6 +139,8 @@ export function ndDs(khoa) {
 export const ndChon = (khoa) => { const m = muc(khoa); return m && Array.isArray(m.chon) ? m.chon[lay(khoa) === false ? 0 : 1] : ''; };
 /** Bật / tắt khối (khoá lạ ở bản thật → hiện). */
 export const ndHien = (khoa) => lay(khoa) !== false;
+/** Mục bật / tắt ba nấc (`baNac`) → 'mo' · 'sap' (Sắp ra mắt) · 'an'. */
+export const ndNac = (khoa) => { const v = lay(khoa); return v === false ? 'an' : v === 'sap' ? 'sap' : 'mo'; };
 /** Thuộc tính đánh dấu chỗ sửa: { 'data-nd': khoá } (+ 'data-nd-khoa' cho mục khoá) — Chế độ sửa dựa vào đây để viền vàng / hiện 🔒. */
 export function ndDau(khoa) {
   const m = muc(khoa);
@@ -155,6 +158,8 @@ export function datBanNoiDung(b) {
 export const banDangDung = () => ban;
 /** Lớp nháp của Chế độ sửa: { khoá: giá trị } — thắng bản đang chạy khi hợp lệ; null = bỏ lớp (khách KHÔNG BAO GIỜ có lớp này). */
 export function datLopNhap(lop) { lopNhap = laDoiTuong(lop) ? lop : null; bao(); }
+/** Đang ở Chế độ sửa (có lớp nháp) — khách luôn false. */
+export const dangXemNhap = () => lopNhap !== null;
 /** Địa chỉ kho nội dung (để ghép ảnh kho khi vẽ). */
 export function datGocAnh(goc) { gocAnh = String(goc || '').replace(/\/+$/, ''); nhoAnh = new WeakMap(); }
 /** Nghe bản mới (trả hàm bỏ nghe) — dạng của useSyncExternalStore. */

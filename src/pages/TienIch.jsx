@@ -5,7 +5,7 @@ import { bayGio } from '../bayGio.js';
 import { ghepMon } from '../tracNghiem.js';
 import { TU_KHOA_MON } from '../noiDung/theChat.js';
 import { MUA } from '../noiDung/coDinh/lich.js';
-import { nd, ndPhan, ndDs, ndDau } from '../noiDung/nd.js';
+import { nd, ndPhan, ndDs, ndDau, dangXemNhap } from '../noiDung/nd.js';
 import {
   homNayTuGio, holList, upList, muaNgay, conLai, dayThang, thuNgayNgan, doiNhacLe, docNgay,
   tenTiet, leCoQua, datThongTinVk,
@@ -15,7 +15,7 @@ import { Ico } from '../components/BieuTuong.jsx';
 import { AnhMon } from '../components/MonO.jsx';
 import Thongbao from '../components/Thongbao.jsx';
 import { bam } from '../components/bam.js';
-import { dungKeHoach, datNgayMo, diDen, luiDen, hoSoKhach, moMucSapToi, ocHien } from '../components/dungKeHoach.js';
+import { dungKeHoach, datNgayMo, diDen, luiDen, hoSoKhach, moMucSapToi, ocNac } from '../components/dungKeHoach.js';
 import { DanhSachNguoi, FormNguoi } from '../components/NguoiThan.jsx';
 import MotDip, { DanhSachDip, dauDip } from '../components/VanKhanMan.jsx';
 import { timDip } from '../vanKhan.js';
@@ -143,7 +143,7 @@ const MAN_RIENG = { xeco: XeCo, uongthuoc: UongThuoc, chuky: ChuKy }; // ba ti�
 export default function TienIch(props) {
   const Rieng = MAN_RIENG[props.id];
   const xung = props.xungHo !== undefined ? props.xungHo : hoSoKhach().xung_ho;
-  const an = !!Rieng && !ocHien(props.id, xung); // ô đã ẩn (xưng hô anh / chú / bác / ông, hoặc tắt ở /admin) thì đường dẫn cũng không mở: thay bằng /kehoach, Back không kẹt (B1)
+  const an = !dangXemNhap() && ocNac(props.id, xung) !== 'mo'; // (Chế độ sửa vẫn vào được để soạn chữ trước khi mở) ô đã ẩn hoặc "Sắp ra mắt" (ocNac) thì đường dẫn cũng không mở: thay bằng /kehoach, Back không kẹt (B1)
   useEffect(() => { if (an && props.thayVeLich) props.thayVeLich(); }, [an]);
   if (an) return null;
   return Rieng ? <Rieng homNay={props.homNay || homNayTuGio(bayGio())} san={props.san !== false} veLich={props.veLich} /> : <TienIchChung {...props} />;

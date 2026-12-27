@@ -13,7 +13,7 @@ export { themXe, suaXe, datKmXe, xoaXe, doiNhacXe, ghiXongHang, ghiLanSua, luuHa
 export { chuHang, chuGiay, chuLich, chuXe, gioThuocChuaUong, chuKyTrong, batChuKy, tatChuKy, ghiKyMoi, doiDaiChuKy, doiHanhChuKy, doiNhacChuKy } from './kehoachLap.js';
 import { VK, MA_DIP } from './noiDung/vanKhan.js';
 import { so, idMoi, TOI_DA, xeDoc, thuocDoc, thuocXongDoc, chuKyDoc } from './kehoachXe.js';
-import { bangDeHien } from './appAndroid.js';
+import { bangDangMo, dangMo } from './tienIchNac.js';
 import { vkNext, dipSapXep, tenNganDip, tenDip } from './vanKhan.js';
 
 export { TERM_TIPS };
@@ -156,7 +156,7 @@ export const dayThang = (j) => { const x = tuJd(j); return x.d + '/' + x.m; };
  * Mỗi mục { j, t, s, k, di, ngay?, dip? } — `di` = chỗ mở khi bấm: 'viec' (kèm `ngay` 'YYYY-MM-DD') · 'nguoi' · 'cung' (kèm `dip`) · 'le'.
  */
 export function upList(homNay, bangGoc, xung) {
-  const bang = bangDeHien(bangGoc);
+  const bang = bangDangMo(bangGoc);
   const out = [], tj = jd(homNay), cuoi = tj + SO_NGAY_SAP_TOI;
   bang.viec.forEach((v) => cacLan(v, tj, cuoi).forEach((j) => {
     if (daXong(v, j)) return;
@@ -166,12 +166,12 @@ export function upList(homNay, bangGoc, xung) {
     const j = ngayKeTiep(p.cal, p.d, p.m, homNay);
     if (j !== null && j <= cuoi) out.push({ j, t: nd(p.loai === 'gio' ? 'kh.gioTen' : 'kh.snTen', { ten: p.ten }), s: thuNgayNgan(j, homNay), k: nd(p.loai === 'gio' ? 'kh.tagGio' : 'kh.tagSn'), di: 'nguoi' });
   });
-  VK.filter((v) => !v.gio).forEach((v) => {
+  if (dangMo('vankhan')) VK.filter((v) => !v.gio).forEach((v) => {
     const j = vkNext(v, homNay, bang.nguoi);
     if (j && j <= cuoi) { const l = lichAm(j); out.push({ j, t: nd(`vkd.${v.id}.ten`), s: nd('kh.calAm', { d: l.d, m: l.m }), k: nd('kh.tagCung'), di: 'cung', dip: v.id }); }
   });
   const boLe = new Set(Object.entries(leAmLich()).filter(([k]) => KHONG_VAO_SAP_TOI.has(k)).map(([, n]) => n)); // tên HIỆN TẠI của các lễ đó (đổi tên vẫn lọc)
-  holList(homNay).filter((h) => h.j <= cuoi && !boLe.has(h.n)).forEach((h) => out.push({ j: h.j, t: h.n, s: h.cal, k: nd('kh.tagLe'), di: 'le' }));
+  if (dangMo('ngaycannho')) holList(homNay).filter((h) => h.j <= cuoi && !boLe.has(h.n)).forEach((h) => out.push({ j: h.j, t: h.n, s: h.cal, k: nd('kh.tagLe'), di: 'le' }));
   bang.xe.forEach((x) => {
     sapHang(x, tj).forEach(({ hang, st }) => { if (st.soon || (st.denJ !== null && st.denJ <= cuoi)) out.push({ j: Math.max(tj, st.denJ ?? tj), t: `${hang.ten} · ${x.ten}`, s: chuHang(st), k: nd('ti.tagXe'), di: 'xe' }); });
     x.giayTo.forEach((g) => { const st = trangThaiGiay(g, tj); if (st.j !== null && st.j <= cuoi) out.push({ j: Math.max(tj, st.j), t: `${g.ten} · ${x.ten}`, s: chuGiay(st, homNay), k: nd('ti.tagXe'), di: 'xe' }); });
@@ -394,7 +394,7 @@ function lanTrongKhung(tinh, tu, den) {
  * và dịp cúng đã bật nhắc (Mùng 1 & Rằm dùng kiểu lặp âm lịch sẵn có). Chỉ từ hôm nay trở đi → không bao giờ "quá hạn".
  */
 export function bangCoNhac(bangGoc, homNay, xung) {
-  const bang = bangDeHien(bangGoc);
+  const bang = bangDangMo(bangGoc);
   const h = jd(homNay), den = h + KHUNG_NHAC, ao = [];
   const them = (id, j, tieu, nhac, them2 = {}) => ao.push({ id: `${id}:${j}`, ngay: chuoiJd(j), gio: '', tieu, nhac, xong: false, ao: true, ...them2 });
   bang.nguoi.forEach((p) => lanTrongKhung((n) => ngayKeTiep(p.cal, p.d, p.m, n), h, den).forEach((j) => them('ng' + p.id, j, nd(p.loai === 'gio' ? 'kh.gioTen' : 'kh.snTen', { ten: p.ten }), p.nhac)));
