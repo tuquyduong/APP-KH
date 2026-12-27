@@ -11,6 +11,7 @@
 src/dipLe.js
 src/components/DipLe.jsx
 src/components/DipSua.jsx
+src/components/BannerHomNay.jsx
 src/giaoDien/dip_tet.css
 src/noiDung/quanTri.js
 src/noiDung/nd/khungChung.js
@@ -20,6 +21,7 @@ public/dip-le.json
 cong_cu/tao_lich_dip.js
 cong_cu/thu_KHDIPLE.js
 cong_cu/thu_KHTET1.js
+cong_cu/thu_KHADMIN1.js
 cong_cu/thu_KHDIP3.js
 kiem_tra_truoc_khi_giao.js
 thiet_ke/QUYET_DINH_APPKH.md
@@ -28,6 +30,7 @@ viec/KH-DIP-3/so_anh/*
 ## Bài cũ đổi theo luật mới
 cong_cu/thu_KHDIPLE.js — ngày mặc định của ca "ngày thường" 25/12 → 28/12 (25/12 nay là Noel có áo)
 cong_cu/thu_KHTET1.js — ca "ngoài Tết" và ngày mặc định 25/12 → 28/12 (cùng lý do)
+cong_cu/thu_KHADMIN1.js — dời ngày thử 30/10 → 26/10 (30/10 nay là Halloween có áo, lời chào đổi khoá sửa); không đổi ca nào
 ## Bài thử cũ sửa
 (không)
 ## Nghiệm thu
