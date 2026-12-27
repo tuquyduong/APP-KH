@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bấm thử làm áo dịp lễ</title>
-<meta name="claude:search" content="Hai mẫu áo Khai trương để chọn và bản bấm thử màn Áo dịp lễ trong trang quản trị App Tứ Quý Đường: đặt ngày mặc áo cho mọi dịp. Chọn một dịp, đọc hướng dẫn ngay dưới từng ảnh, chép câu lệnh vẽ có sẵn tên dịp, tải ảnh lên và xem trước trên điện thoại, máy tính, Trang chủ. Có ô ghi chú để góp ý.">
+<meta name="claude:search" content="Tám mẫu áo Khai trương để chọn và bản bấm thử màn Áo dịp lễ trong trang quản trị App Tứ Quý Đường: đặt ngày mặc áo cho mọi dịp. Chọn một dịp, đọc hướng dẫn ngay dưới từng ảnh, chép câu lệnh vẽ có sẵn tên dịp, tải ảnh lên và xem trước trên điện thoại, máy tính, Trang chủ. Có ô ghi chú để góp ý.">
 <style>
 /*FONT*/
 :root{color-scheme:light dark;--nen:light-dark(#8E1B4C,#3B0B20);--chuNen:#FFF1E4;--vang:#F2C879;--man:#8E1B4C;--vangDam:#A8702A;--muc:#3D2B34;--mo:#77656D;--kem:#FFF9F6;--vien:#E6CFA6;--trang:#fff}
@@ -114,10 +114,10 @@ ${d.lap==='1'?`<div class="seg"><button type="button" data-dai="tuan">Một tu�
 const motThang=(s)=>{const [y,m,t]=s.split('-').map(Number),cuoi=new Date(Date.UTC(y,m+1,0)).getUTCDate();return cong(new Date(Date.UTC(y,m,Math.min(t,cuoi))).toISOString().slice(0,10),t>cuoi?0:-1)};
 const veLenh=()=>{if($('lenh'))$('lenh').textContent=lenhCaBo(y())};
 function veXem(){
-  const x=d||CS.find((c)=>c.ma==='khaiTruong'),a=x.a,bg=(u)=>u?`background-image:url('${u}')`:'',im=(u,c='')=>u?`<img class="${c}" src="${u}" alt="">`:'',lg=`<div class="lg"><img src="${A.logo}" alt=""><img src="${A.chu}" alt="Tứ Quý Đường"><b>${E(x.chuc||'Lời chúc của dịp')}</b></div>`;
+  const x=d||CS.find((c)=>c.ma==='noel'),a=x.a,bg=(u)=>u?`background-image:url('${u}')`:'',im=(u,c='')=>u?`<img class="${c}" src="${u}" alt="">`:'',lg=`<div class="lg"><img src="${A.logo}" alt=""><img src="${A.chu}" alt="Tứ Quý Đường"><b>${E(x.chuc||'Lời chúc của dịp')}</b></div>`;
   $('xem').innerHTML=`<figure><div class="mm ${x.toi?'toi':''}" style="${bg(a.anhMo)}">${lg}</div><figcaption>Màn mở</figcaption></figure>
 <figure><div class="tc" style="--a1:${AO[x.mau]||AO.do}">${im(a.anhGoc,'goc')}<h4>Chào buổi sáng!</h4><div class="ch">${E(x.chuc||'')}</div><div class="hv">Thẻ hội viên${im(a.anhThe)}</div><div class="lon">${im(a.anhLon)}<div><p>Hôm nay bạn muốn uống gì?</p><i>Xem Menu</i></div></div><div class="tb">${[['Trang chủ','#E9A24B',a.anhNha],['Menu','#4F9E68'],['Giỏ hàng','#D9CBB5'],['Ưu đãi','#D9553F'],['Tài khoản','#3B63A8',a.anhKhac]].map(([t,c,u])=>`<span><u style="background:${c}">${im(u)}</u>${t}</span>`).join('')}</div></div><figcaption>Trang chủ</figcaption></figure>
-<figure style="grid-column:1/-1"><div class="mm pc ${x.toi?'toi':''}" style="${bg(a.anhNgang)}">${lg}</div><figcaption>Màn mở trên máy tính</figcaption></figure>`;
+${a.anhNgang?`<figure style="grid-column:1/-1"><div class="mm pc ${x.toi?'toi':''}" style="${bg(a.anhNgang)}">${lg}</div><figcaption>Màn mở trên máy tính</figcaption></figure>`:`<p class="nho" style="grid-column:1/-1;color:inherit">Dịp này chưa có ảnh ngang và hình trang trí.</p>`}`;
 }
 const ve=()=>{veQT();veXem()};
 const url=(c)=>c?c.toDataURL('image/webp',.86):'';
@@ -146,13 +146,11 @@ $('qt').addEventListener('click',async(e)=>{const b=e.target.closest('button');i
 });
 $('qt').addEventListener('input',(e)=>{const m={'f-ten':'ten','f-canh':'canh','f-mau':'mauVe'}[e.target.id];if(!m)return;d[m]=e.target.value;veLenh();if(m==='ten')document.querySelector('.dau b').textContent=d.ten||'Dịp mới'});
 $('qt').addEventListener('change',async(e)=>{const nk={'n-tu':'tu','n-den':'den','n-lap':'lap','n-xen':'xen','n-truoc':'truoc'}[e.target.id];if(nk){d[nk]=nk==='truoc'?+e.target.value:e.target.value;veNgay();$(e.target.id)?.focus();return}const k=e.target.dataset.tai,f=e.target.files&&e.target.files[0];if(!k||!f)return;const cu=d,u=URL.createObjectURL(f);try{await nhan(k,u,cu)}catch{cu.bao[k]=['chu','Không mở được ảnh này. Chị thử ảnh JPG hoặc PNG.']}const s=scrollY;ve();scrollTo(0,s)});
-const KH='aodip5',G=()=>({mk:document.querySelector('[name=mk]:checked')?.value||'',dai:document.querySelector('[name=dai]:checked')?.value||'',ngk:$('ngk').value,g1:document.querySelector('[name=g1]:checked')?.value||'',g2:document.querySelector('[name=g2]:checked')?.value||'',gc:$('gc').value});
-try{const s=JSON.parse(localStorage[KH]||'{}');for(const n of['mk','dai','g1','g2'])for(const r of document.getElementsByName(n))r.checked=r.value===s[n];$('gc').value=s.gc||'';$('ngk').value=s.ngk||''}catch{}
+const KH='aodip6',G=()=>({mk:[...document.querySelectorAll('[name=mk]:checked')].map((x)=>x.value),gk:$('gk').value,dai:document.querySelector('[name=dai]:checked')?.value||'',ngk:$('ngk').value,g1:document.querySelector('[name=g1]:checked')?.value||'',g2:document.querySelector('[name=g2]:checked')?.value||'',gc:$('gc').value});
+try{const s=JSON.parse(localStorage[KH]||'{}');for(const n of['dai','g1','g2'])for(const r of document.getElementsByName(n))r.checked=r.value===s[n];for(const r of document.getElementsByName('mk'))r.checked=(s.mk||[]).includes(r.value);$('gk').value=s.gk||'';$('gc').value=s.gc||'';$('ngk').value=s.ngk||''}catch{}
 document.addEventListener('input',(e)=>{if(e.target.closest('#qt'))return;if(e.target.closest('#khai'))dongBo();try{localStorage[KH]=JSON.stringify(G())}catch{}});
-$('gui').onclick=()=>{const g=G();chep($('gui'),`Áo khai trương và màn làm áo:\n1. Mẫu khai trương: ${g.mk||'chưa chọn'}\n2. Mặc trong: ${g.dai||'chưa chọn'}, bắt đầu ${g.ngk?vn(g.ngk):'chưa có ngày'}\n3. Màn đặt ngày và hướng dẫn: ${g.g1||'chưa chọn'}\n4. Bộ mẫu Sinh nhật quán: ${g.g2||'chưa chọn'}\nGhi chú: ${g.gc||'không'}`);$('guiBao').textContent='Dán vào khung chat giúp em.'};
-function dongBo(){const g=G(),x=CS.find((c)=>c.ma==='khaiTruong');Object.assign(x,san({...x,anh:g.mk==='Bó sen hồng'?'kt_sen':'kt_nha'}));if(g.ngk){x.tu=g.ngk;x.den=g.dai==='Một tuần'?cong(g.ngk,6):motThang(g.ngk)}if(!d||d===x)ve()}
-const it=matchMedia('(prefers-reduced-motion:reduce)').matches,io=new IntersectionObserver((a)=>{for(const e of a){const v=e.target;if(!e.isIntersecting)v.pause();else if(!it&&!v.dataset.dung)v.play().catch(()=>{})}},{threshold:.35});
-for(const v of document.querySelectorAll('video')){io.observe(v);v.onclick=()=>{if(v.paused){delete v.dataset.dung;v.play().catch(()=>{})}else{v.dataset.dung=1;v.pause()}}}
-for(const x of document.querySelectorAll('.phim'))for(const n of x.querySelectorAll('.seg button'))n.onclick=()=>{for(const o of x.querySelectorAll('.seg button'))o.setAttribute('aria-pressed',o===n);for(const v of x.querySelectorAll('video')){v.hidden=v.dataset.m!==n.dataset.m;if(v.hidden)v.pause()}};
+$('gui').onclick=$('gui2').onclick=(e)=>{const g=G();chep(e.currentTarget,`Áo khai trương và màn làm áo:\n1. Mẫu khai trương: ${g.mk.join(', ')||'chưa chọn'}${g.gk?`. Sửa: ${g.gk}`:''}\n2. Mặc trong: ${g.dai||'chưa chọn'}, bắt đầu ${g.ngk?vn(g.ngk):'chưa có ngày'}\n3. Màn đặt ngày và hướng dẫn: ${g.g1||'chưa chọn'}\n4. Bộ mẫu Sinh nhật quán: ${g.g2||'chưa chọn'}\nGhi chú: ${g.gc||'không'}`);$('guiBao').textContent=$('guiBao2').textContent='Dán vào khung chat giúp em.'};
+function dongBo(){const g=G(),x=CS.find((c)=>c.ma==='khaiTruong');Object.assign(x,san({...x,anh:document.querySelector('[name=mk]:checked')?.dataset.anh||'k1'}));if(g.ngk){x.tu=g.ngk;x.den=g.dai==='Một tuần'?cong(g.ngk,6):motThang(g.ngk)}if(!d||d===x)ve()}
+const ph=$('phong');for(const n of document.querySelectorAll('[data-to]'))n.onclick=()=>{const g=n.querySelector('img'),t=ph.querySelector('img');t.src=g.src;t.alt=g.alt;ph.showModal()};ph.onclick=()=>ph.close();
 dongBo();ve();
 }</script></body></html>
