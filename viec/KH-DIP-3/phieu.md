@@ -26,12 +26,13 @@ thiet_ke/QUYET_DINH_APPKH.md
 viec/KH-DIP-3/*
 viec/KH-DIP-3/so_anh/*
 ## Bài cũ đổi theo luật mới
-(không)
+cong_cu/thu_KHDIPLE.js — ngày mặc định của ca "ngày thường" 25/12 → 28/12 (25/12 nay là Noel có áo)
+cong_cu/thu_KHTET1.js — ca "ngoài Tết" và ngày mặc định 25/12 → 28/12 (cùng lý do)
 ## Bài thử cũ sửa
 (không)
 ## Nghiệm thu
 - thu_KHDIP3 (mới), thu_KHDIPLE, thu_KHTET1 xanh (tĩnh + Chromium); `--day-du`, cổng xanh.
-- `kiem_tra_truoc_khi_giao.js`: CHỈ thêm màu vào `DUYET_NGOAI_DEMO`.
+- `kiem_tra_truoc_khi_giao.js`: CHỈ thêm màu và cho phông EB Garamond (đã có của App) dùng ở dip_tet.css, trong `DUYET_NGOAI_DEMO`.
 - Mọi thứ mới có khoá, sửa được ở /admin, nhóm "Khung chung" (Chữ của màn này / Tìm chữ bằng tên dịp): `hien.dip.<mã>`, `dip.<mã>.{chuc,nho,nhan,anhMo,anhNgang,anhLon,anhGoc,anhThe,anhNha,anhKhac}`, `hien.dip.anhLon`, `dip.duongLich.hoGuom`.
 - Thử tay: mở App ngày 13/02/2027 → áo Valentine.
 ## Câu hỏi
