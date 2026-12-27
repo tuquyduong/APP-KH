@@ -11,3 +11,5 @@ Sáu tiện ích trong Lịch có ba nấc Bật · Sắp ra mắt · Ẩn ngay 
 /admin → Tiện ích trong Lịch → Xe cộ: Sắp ra mắt → Đăng cho khách → mở Kế hoạch xem ô Xe cộ mờ.
 ## CHƯA KIỂM
 iPhone thật; máy chủ POS thật nhận giá trị "sap" (hợp đồng /api/nd ghi nhận chuỗi).
+
+HEAD ĐÃ KIỂM: c4f99f6f95056767d25fdaaf7ade75741684cc04
