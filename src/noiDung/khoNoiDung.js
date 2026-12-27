@@ -1,4 +1,4 @@
-// Kho nội dung App KH — MỘT tệp nói chuyện với kho /api/nd (hợp đồng RIÊNG thiet_ke/HOP_DONG_API_ND.md v1; POS giữ hộ — CLAUDE.md §11).
+// Kho nội dung App KH — MỘT tệp nói chuyện với kho /api/nd (hợp đồng RIÊNG thiet_ke/HOP_DONG_API_ND.md v2; POS giữ hộ — CLAUDE.md §11).
 // Sau này tách máy chủ (KH-TACH-1) chỉ đổi MỘT địa chỉ: biến VITE_ND_API (thiếu → cùng gốc với VITE_POS_API + /api/nd — VITE_POS_API là GỐC máy,
 // dinhDang.ghepDiaChi tự thêm /api/kh). Lệnh fetch thật ở src/api.js (goiKho).
 //   Khách: bản gần nhất trên máy (`kh_nd_ban`, nội dung CÔNG KHAI — không thuộc luuMay.js, giữ khi đăng xuất / đổi khách) → datBanNoiDung TRƯỚC lần vẽ đầu;
@@ -16,7 +16,7 @@ export function diaChiKho(env) {
 }
 export const DIA_CHI_KHO = diaChiKho(ENV);
 
-/** Giới hạn App kiểm TRƯỚC khi gửi — đúng số `gioi_han` của hợp đồng v1 (bài thử so). */
+/** Giới hạn App kiểm TRƯỚC khi gửi — đúng số `gioi_han` của hợp đồng (bài thử so). */
 export const GIOI_HAN = { khoa_toi_da: 80, ban_toi_da_byte: 1048576, anh_toi_da_byte: 512000, nhap_toan_bo_toi_da_byte: 52428800, ghi_chu_toi_da: 500 };
 
 const KHOA_BAN_MAY = 'kh_nd_ban';
@@ -121,7 +121,28 @@ export const layBanDangChay = () => goiCong('GET', '/ban-dang-chay');
 export const layNhap = () => goiQT('GET', '/nhap');
 export const luuNhap = (khoa, giaTri, banGoc) => goiQT('PUT', '/nhap', { khoa, gia_tri: giaTri, ban_goc: banGoc });
 export const boNhap = (khoa) => goiQT('DELETE', `/nhap/${ma(khoa)}`);
-export const capNhat = (banGoc, ghiChu) => goiQT('POST', '/cap-nhat', { ban_goc: banGoc, ...(ghiChu ? { ghi_chu: ghiChu } : {}) });
+/** Đăng ngay, hoặc HẸN GIỜ khi có `luc` ("YYYY-MM-DDTHH:mm:ss" giờ VN). Đăng ngay thì KHÔNG gửi trường `luc` (hợp đồng v2: null / rỗng → 400). */
+export const capNhat = (banGoc, ghiChu, luc) => goiQT('POST', '/cap-nhat', { ban_goc: banGoc, ...(ghiChu ? { ghi_chu: ghiChu } : {}), ...(luc === undefined ? {} : { luc }) });
+export const layHen = () => goiQT('GET', '/hen');
+export const huyHen = (id) => goiQT('DELETE', `/hen/${ma(id)}`);
+/**
+ * Đăng / hẹn mà để riêng vài nháp (`giu`: đang chờ ở lịch khác): máy chủ luôn gửi MỌI nháp nên bỏ tạm các nháp đó, gửi, rồi lưu trả lại nguyên giá trị — kể cả khi gửi lỗi.
+ * Trả câu trả lời của máy chủ + `mat` = số nháp chưa lưu trả được (đã thử hai lần; nội dung trong lịch vẫn còn).
+ */
+export async function dangNoiDung({ soBan, ghiChu, luc, giu = [] }) {
+  const daBo = [];
+  let kq = null, mat = 0;
+  try {
+    for (const x of giu) { await boNhap(x.khoa); daBo.push(x); }
+    kq = await capNhat(soBan, ghiChu, luc);
+  } finally {
+    for (const x of daBo) {
+      const tra = () => luuNhap(x.khoa, x.gia_tri, (kq && kq.so_ban) || soBan);
+      try { await tra().catch(tra); } catch { mat++; }
+    }
+  }
+  return { ...kq, mat };
+}
 export const layDsPhienBan = () => goiQT('GET', '/phien-ban');
 export const layPhienBan = (so) => goiQT('GET', `/phien-ban/${ma(so)}`);
 export const quayLai = (so, banGoc, ghiChu) => goiQT('POST', '/quay-lai', { so, ban_goc: banGoc, ...(ghiChu ? { ghi_chu: ghiChu } : {}) });

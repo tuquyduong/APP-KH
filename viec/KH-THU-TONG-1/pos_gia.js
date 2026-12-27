@@ -545,6 +545,7 @@ function taoPos() {
     if (!ai) return loiN(401, 'CHUA_DANG_NHAP');
     const nguoi = { ten_dang_nhap: 'linh', ten_hien: 'Chủ quán Linh' };
     const taoBan = (gia_tri, ghi_chu, tu_ban, tom_tat) => { const so = N.ban.length + 1; N.ban.push({ so_ban: so, gia_tri, ghi_chu: ghi_chu || '', tom_tat, nguoi, luc: gio(), tu_ban }); N.dangChay = so; return so; };
+    if (pt === 'GET' && duong === '/hen') return ok({ data: [] }); // KH-HEN-1: kho không có lịch
     if (pt === 'GET' && duong === '/nhap') return ok({ so_ban: N.dangChay, nhap: [...N.nhap.values()] });
     if (pt === 'PUT' && duong === '/nhap') { if (!than || !/^[a-zA-Z0-9._-]{1,80}$/.test(than.khoa || '')) return loiN(400, 'KHOA_KHONG_HOP_LE'); N.nhap.set(than.khoa, { khoa: than.khoa, gia_tri: than.gia_tri, nguoi, luc: gio(), ban_goc: than.ban_goc }); return ok({ khoa: than.khoa, luc: gio() }); }
     if (pt === 'DELETE' && duong.startsWith('/nhap/')) { const kh = decodeURIComponent(duong.slice(6)); return N.nhap.delete(kh) ? ok({ khoa: kh }) : loiN(404, 'KHONG_TIM_THAY'); }

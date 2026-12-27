@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { DANH_MUC } from '../noiDung/nd/index.js';
 import { nd, banDangDung, datLopNhap, ngheNoiDung } from '../noiDung/nd.js';
-import { dangSua, batSua, thoatQuanTri, coQuyen, docVe, layNhap, capNhat, boNhap, hoiBanMoi, GIOI_HAN } from '../noiDung/khoNoiDung.js';
+import { dangSua, batSua, thoatQuanTri, coQuyen, docVe, layNhap, dangNoiDung, boNhap, hoiBanMoi, GIOI_HAN } from '../noiDung/khoNoiDung.js';
 import { docDuongDan } from '../duongDan.js';
 import { nhomCuaTrang, timChu, hoiHopLe, TIM_TOI_DA } from '../noiDung/manNhom.js';
 import { cuaDon } from '../duLieuKhach.js';
@@ -13,6 +13,7 @@ import { dungKho } from '../kho.js';
 import { qt, gioDeDoc, dsManDi, NUT_KHOA_KHI_SUA, NUT_CHI_TRONG_HOI_LAI, CHAN_KHI_SUA } from '../noiDung/quanTri.js';
 import Thongbao from './Thongbao.jsx';
 import CheDoSuaBang, { Tam, mucHien, loiKhoa, giaTriNhap, hienGiaTri, giaTriChay, tenNguoi, laToi } from './CheDoSuaBang.jsx';
+import DangNoiDung, { cauXong } from './DangNoiDung.jsx';
 
 const MUC = new Map(DANH_MUC.map((m) => [m.khoa, m]));
 const NGOAI = '.cms-lop, .cms-bar, #sheetCms, .toast';
@@ -130,17 +131,19 @@ export default function CheDoSua({ di, ds }) {
     if (el) { datBang(null); el.scrollIntoView({ block: 'center' }); } else datTb(qt('oMan', { man: (MUC.get(khoa) || {}).man }));
   };
   const bo = async (khoa) => { try { await boNhap(khoa); } catch (e) { if (e.status !== 404) datTb(e.message); } await taiNhap(); };
-  const capNhatHet = async () => {
+  const capNhatHet = async ({ luc, giu }) => {
     datDang(true);
+    let duoc = false;
     try {
-      const r = await capNhat(soBan, ghiChu);
+      const r = await dangNoiDung({ soBan, ghiChu, luc, giu });
       await hoiBanMoi();
       await taiNhap();
-      datGhiChu(''); datBang(null); datTb(qt('daCapNhat', { so: r.so_ban }));
+      datGhiChu(''); datBang(null); datTb(cauXong(r)); duoc = true;
     } catch (e) {
       if (e.code === 'CO_BAN_MOI_HON') { await hoiBanMoi(); await taiNhap(); datTb(qt('coBanMoi')); } else datTb(e.message);
     }
     datDang(false);
+    return duoc;
   };
 
   let noi = null;
@@ -174,7 +177,7 @@ export default function CheDoSua({ di, ds }) {
             <textarea className="cs-ta" rows={2} value={ghiChu} onChange={(e) => datGhiChu(e.target.value)} aria-label={qt('ghiChu')} />
             {dai && <div className="cs-hint loi">{qt('ghiChuDai', { toiDa: GIOI_HAN.ghi_chu_toi_da })}</div>}
             {!coQuyen('nd_cap_nhat') && <div className="cs-hint loi">{qt('khongQuyenCapNhat')}</div>}
-            <button type="button" className="cs-pub" disabled={dang || dai || !coQuyen('nd_cap_nhat')} onClick={capNhatHet}>{qt('capNhatBan', { so: dsNhap.length, ban: soBan + 1 })}</button>
+            <DangNoiDung nhap={nhap} nut={qt('capNhatBan', { so: dsNhap.length, ban: soBan + 1 })} khoa={dang || dai || !coQuyen('nd_cap_nhat')} dang={capNhatHet} bao={datTb} />
             <div className="cs-hint" style={{ textAlign: 'center' }}>{qt('capNhatGoi')}</div>
           </>
         )}
