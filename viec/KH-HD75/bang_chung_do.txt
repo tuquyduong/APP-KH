@@ -1,0 +1,5 @@
+Gốc main 38e7793b + bài của nhánh, KHONG_TRINH_DUYET=1:
+thu_KHHD75: 1 đạt · 7 hỏng — A1 A2 A3 A4 B1 B2 B3 
+SỐ CA cong_cu/thu_KHHD75.js: 8
+thu_KHHOANNGOAI: 6 đạt · 2 hỏng — B1 B2 
+SỐ CA cong_cu/thu_KHHOANNGOAI.js: 8
