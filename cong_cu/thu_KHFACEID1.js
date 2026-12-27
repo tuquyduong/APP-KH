@@ -172,11 +172,15 @@ async function dungManFaceId() {
       let g = khungGia({ cau_noi: 4, passkey: true }, { taoPasskey: { credential }, dungPasskey: { assertion } }); let m = await napMoi();
       datNav({ create: async () => { throw new Error('không được gọi'); }, get: async () => { throw new Error('không được gọi'); } });
       await m.P.batPasskey('0909000001'); await m.P.vaoBangPasskey();
-      k('E2 trong App iPhone: tuy_chon đưa khung NGUYÊN VĂN, câu trả lời gửi POS NGUYÊN VĂN, không gọi navigator.credentials', J(g) === J([['taoPasskey', { tuy_chon: TC_BAT }], ['dungPasskey', { tuy_chon: TC_VAO }]])
+      k('E2 trong App iPhone: tuy_chon đưa khung NGUYÊN VĂN, đăng nhập thêm đúng khoá máy đang nhớ (FACEID-3), câu trả lời gửi POS NGUYÊN VĂN, không gọi navigator.credentials', J(g) === J([['taoPasskey', { tuy_chon: TC_BAT }], ['dungPasskey', { tuy_chon: { ...TC_VAO, allowCredentials: [{ id: 'aXA', type: 'public-key', transports: ['internal'] }] } }]])
         && J(daGoi.filter((x) => /xong/.test(x[0])).map((x) => x[1].tra_loi)) === J([credential, assertion]));
       for (const loi of ['HUY', 'KHONG_HO_TRO', 'LOI']) { khungGia({ cau_noi: 4, passkey: true }, { dungPasskey: { loi } }); m = await napMoi(); const e = await loiCua(() => m.P.vaoBangPasskey()); k(`E3 khung trả ${loi} → mã ${loi}${loi === 'HUY' ? ', không câu báo' : ''}`, e.code === loi && (e.message === '') === (loi === 'HUY')); }
-      khungGia({ cau_noi: 4, passkey: true }, { taoPasskey: { loi: 'DA_CO' }, dungPasskey: { assertion } }); m = await napMoi(); const r = await m.P.batPasskey('0909000001');
-      k('E4 khung trả DA_CO → xác nhận bằng khoá sẵn có', r.token === 'tk-moi');
+      g = khungGia({ cau_noi: 4, passkey: true }, { taoPasskey: { loi: 'DA_CO' }, dungPasskey: { assertion } }); m = await napMoi(); KHO.clear(); P.ghiMay(9, 'cua-khach-khac'); const r = await m.P.batPasskey('0909000001');
+      k('E4 khung trả DA_CO → xác nhận bằng khoá của CHÍNH khách này (POS nêu), không phải khoá máy đang nhớ của khách khác', r.token === 'tk-moi' && J(g.at(-1)[1].tuy_chon.allowCredentials.map((x) => x.id)) === '["Y3U"]');
+      const mat = []; for (const loi of ['KHONG_HO_TRO', 'LOI', 'HUY']) { khungGia({ cau_noi: 4, passkey: true }, { dungPasskey: { loi } }); m = await napMoi(); P.ghiMay(7, 'bWE'); await loiCua(() => m.P.vaoBangPasskey()); mat.push(P.docMay() === null); }
+      k('E6 khung báo máy không còn khoá → quên dấu máy (nút ẩn, gạt bật lại được); lỗi khác / khách đóng → giữ', J(mat) === '[true,false,false]', J(mat));
+      khungGia({ cau_noi: 4, passkey: true }, { taoPasskey: { loi: 'DA_CO' }, dungPasskey: { loi: 'KHONG_HO_TRO' } }); m = await napMoi(); P.ghiMay(9, 'cua-khach-khac'); await loiCua(() => m.P.batPasskey('0909000001'));
+      k('E7 A gạt bật mà khoá của A đã chết → KHÔNG quên dấu máy của khách khác', P.docMay()?.id === 9);
       khungGia({ cau_noi: 4, passkey: true }, { dungPasskey: () => { throw new Error('vỡ'); } }); m = await napMoi(); const e5 = await loiCua(() => m.P.vaoBangPasskey());
       k('E5 khung ném / trả rỗng → LOI, không treo', e5.code === 'LOI'); delete window.Capacitor;
     });
@@ -196,7 +200,7 @@ async function dungManFaceId() {
     k('F5 năm mã lỗi PASSKEY_* khách thấy có ô ở "Báo lỗi từ quầy"', ['PASSKEY_HET_HAN', 'PASSKEY_SAI', 'PASSKEY_KHONG_CON', 'PASSKEY_QUA_SO', 'PASSKEY_KHONG_CO'].every((m) => DM[`loiQuay.${m}`]));
     const fd = docTho('src/components/FaceId.jsx'), dn = docTho('src/pages/DangNhap.jsx'), mk = docTho('src/pages/MatKhauPin.jsx'), app = docTho('src/App.jsx');
     k('F6 mọi chỗ hiện đều qua công tắc hien.faceid; bảng mời thêm hien.faceid.moi', /return ndHien\('hien\.faceid'\) && \(dangCheDoSua\(\) \|\| co\)/.test(fd) && /ndHien\('hien\.faceid\.moi'\)/.test(fd) && (fd.match(/const co = dungFaceId\(\)/g) || []).length === 2 && /const coFaceId = dungFaceId\(\) &&/.test(dn));
-    k('F7 màn Đăng nhập: nút chỉ khi máy đã bật; Mật khẩu & mã PIN: khối đứng trước nhóm Mật khẩu; chỉ mời sau đăng nhập MẬT KHẨU', /\(!!docMay\(\) \|\| dangCheDoSua\(\)\)/.test(dn) && mk.indexOf('<KhoiFaceId') > 0 && mk.indexOf('<KhoiFaceId') < mk.indexOf('k="mk.nhom"')
+    k('F7 màn Đăng nhập: nút chỉ khi máy đã bật; Mật khẩu & mã PIN: khối đứng trước nhóm Mật khẩu; chỉ mời sau đăng nhập MẬT KHẨU', /\(mayCuaSo\(sdtNho\) \|\| dangCheDoSua\(\)\)/.test(dn) && mk.indexOf('<KhoiFaceId') > 0 && mk.indexOf('<KhoiFaceId') < mk.indexOf('k="mk.nhom"')
       && /await dangNhapMatKhau\(sdt\.trim\(\), mk\); vuaGoMk\(\); xong\(r\.token, r\.khach\)/.test(dn) && (dn.match(/vuaGoMk\(\)/g) || []).length === 2 /* một dòng chú thích + một chỗ gọi */ && /vuaGoMk=\{\(\) => datMoiFd\(true\)\}/.test(app) && /moiFd && dangNhap/.test(app));
     k('F8 xoá tài khoản → quên dấu máy của khách đó, TRƯỚC khi đăng xuất (còn biết số)', /xoaXong=\{\(\) => \{ quenMayCua\(khachToi && khachToi\.sdt\); xoaXongTK\(\); \}\}/.test(app));
     k('F9 hết phiên / đăng xuất / đóng bảng → thôi mời', /const donPhien = [^\n]*datMoiFd\(false\)/.test(app) && /het=\{\(\) => datMoiFd\(false\)\}/.test(app));
@@ -242,6 +246,26 @@ async function dungManFaceId() {
     k('J3 không còn nút lớn, vạch "hoặc dùng mật khẩu", nút Đăng nhập viền', !/fd-hoac|fd\.hoac|fd-phu/.test(dn + css + docTho('src/noiDung/nd/faceId.js')));
     k('J4 ô chạm ≥ 44, viền đậm 2 px, nền hồng nhạt của demo', /\.fd-nut\{ width:56px; min-height:56px;[^}]*border:2px solid var\(--pink-dark\); background:#FBE7EC/.test(css));
   }
+  if (P) { console.log('K. Android quét ngay (FACEID-3, chủ quán 27.12)');
+    await thu('K', async () => {
+      const UA = { android: 'Mozilla/5.0 (Linux; Android 14; SM-A155F) AppleWebKit/537.36 Chrome/143.0 Mobile Safari/537.36', iphone: 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_2 like Mac OS X) AppleWebKit/605.1.15 Version/26.2 Mobile Safari/604.1', may: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/143.0' };
+      const CHON = { authenticatorAttachment: 'platform', residentKey: 'required', requireResidentKey: true, userVerification: 'required' };
+      window.location.hostname = 'tuquyduong.com'; window.PublicKeyCredential = {};
+      const chay = async (ua, taoLoi) => { const g = {}; KHO.clear(); pos = POS_TOT(); pos['POST /passkey/dang-ky/bat-dau'] = { body: { success: true, tuy_chon: { ...TC_BAT, authenticatorSelection: CHON } } };
+        Object.defineProperty(globalThis, 'navigator', { value: { userAgent: UA[ua], credentials: { create: async (o) => { g.tao = o.publicKey; if (taoLoi) throw loiTen(taoLoi); return CRED; }, get: async (o) => { g.dung = o.publicKey; return ASSERT; } } }, configurable: true });
+        await P.batPasskey('0909000001'); if (!taoLoi) await P.vaoBangPasskey(); return g; };
+      const ds = (g) => (g.dung.allowCredentials || []).map((x) => Buffer.from(x.id).toString());
+      const a = await chay('android');
+      k('K1 Android bật: khoá chỉ trong máy (không hộp lưu của Google), vẫn bắt quét, vẫn chỉ máy này', a.tao.authenticatorSelection.residentKey === 'discouraged' && a.tao.authenticatorSelection.requireResidentKey === false && a.tao.authenticatorSelection.userVerification === 'required' && a.tao.authenticatorSelection.authenticatorAttachment === 'platform');
+      k('K2 Android đăng nhập: nêu đúng khoá máy đang nhớ, chỉ trong máy, vẫn bắt quét', J(ds(a)) === '["ma"]' && J(a.dung.allowCredentials[0].transports) === '["internal"]' && a.dung.userVerification === 'required');
+      const b = await chay('android', 'InvalidStateError');
+      k('K3 Android máy đã có khoá → xác nhận bằng khoá POS nêu', J(ds(b)) === '["cu"]' && P.docMay()?.id === 7);
+      for (const m of ['iphone', 'may']) { const g = await chay(m); k(`K4 ${m === 'iphone' ? 'Safari iPhone' : 'máy tính'}: y như POS gửi (không đổi gì)`, J(g.tao.authenticatorSelection) === J(CHON) && ds(g).length === 0); }
+      const L = await nap('src/luuMay.js'); KHO.clear(); const chua = P.mayCuaSo('0909000001'); P.ghiMay(7, 'bWE', L.dauVet('0909000001'));
+      k('K6 máy hai khách dùng chung: đang hiện số của B → KHÔNG có nút vào tài khoản A; kể cả sau "Không phải bạn?" (không còn số); hiện số A → có; máy chưa bật → không', chua === false && P.mayCuaSo('0909000002') === false && P.mayCuaSo('0909000001') === true && P.mayCuaSo('+84909000001') === true && P.mayCuaSo('') === false && P.mayCuaSo(null) === false);
+      KHO.clear(); let g = null; Object.defineProperty(globalThis, 'navigator', { value: { userAgent: UA.android, credentials: { get: async (o) => { g = o.publicKey; return ASSERT; } } }, configurable: true });
+      await P.vaoBangPasskey(); k('K5 máy không nhớ khoá nào → không nêu khoá rỗng', !g.allowCredentials.length);
+    }); }
   console.log(`\n${dat} đạt · ${hong} hỏng`);
   process.exit(hong ? 1 : 0);
 })();

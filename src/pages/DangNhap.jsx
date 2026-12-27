@@ -16,7 +16,7 @@ import LienKetVanBan from '../components/LienKetVanBan.jsx';
 import { BAT_DIEU_KIEN } from '../chinhSach.js';
 import { dungFaceId } from '../components/FaceId.jsx';
 import IcoFaceId from '../components/IcoFaceId.jsx';
-import { vaoBangPasskey, docMay } from '../passkey.js';
+import { vaoBangPasskey, mayCuaSo } from '../passkey.js';
 import '../giaoDien/chinh_sach.css';
 
 /** Ô mật khẩu + nút "Hiện" / "Ẩn" (KH-MK-1). `ac` = loại tự điền: current-password (đăng nhập) · new-password (tạo / đổi) — iPhone / Android tự điền, Face ID.
@@ -105,8 +105,8 @@ export default function DangNhap({ vuaGoMk = () => {}, khiXong, dong, coMaHoaDon
     try { const r = await dangNhapMatKhau(sdt.trim(), mk); vuaGoMk(); xong(r.token, r.khach); } catch (e) { throw e.code === 'MAT_KHAU_SAI' ? new Error(nd('loi.MAT_KHAU_SAI')) : e; }
   });
 
-  // Face ID / vân tay (KH-FACEID-1): nút chỉ có trên máy ĐÃ bật. Khách tự đóng hộp của máy → im lặng; POS báo khoá không còn → dấu máy đã xoá, nút biến mất, câu của POS ở ô lỗi.
-  const coFaceId = dungFaceId() && (!!docMay() || dangCheDoSua());
+  // Face ID / vân tay (KH-FACEID-1): nút chỉ có trên máy ĐÃ bật, và khoá là của số đang hiện (máy dùng chung). Khách tự đóng hộp của máy → im lặng; POS báo khoá không còn → dấu máy đã xoá, nút biến mất, câu của POS ở ô lỗi.
+  const coFaceId = dungFaceId() && (mayCuaSo(sdtNho) || dangCheDoSua());
   const vaoBangFaceId = () => lam(async () => {
     try { const r = await vaoBangPasskey(); xong(r.token, r.khach); } catch (e) { if (e.code !== 'HUY') throw e; }
   });

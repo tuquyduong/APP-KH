@@ -3,6 +3,9 @@
 <!-- Chat App KH ghi theo lời chủ quán. Nguồn sự thật cho mọi chat App KH và máy App KH: quyết định ở đây THẮNG ghi chú cũ trong phiếu / đặc tả.
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
+## 27.12.2026
+- **03:39 — Face ID / vân tay: gạt bật là quét ngay như app ngân hàng (FACEID-3).** App iPhone: khoá trong chip bảo mật, bỏ hộp "Lưu mã khoá?" của Apple; câu xin quyền chủ quán duyệt: "Face ID dùng để đăng nhập nhanh vào App. Khuôn mặt của bạn chỉ nằm trong máy này, không gửi đi đâu." Android "Tương tự như vậy, làm chuẩn cho android": khoá chỉ trong máy, hỏi thẳng vân tay / khuôn mặt. Web trên Safari / máy tính giữ như cũ. Đổi máy thì gạt bật lại.
+
 ## 26.12.2026
 - **19:37 — Nút "Chỉnh sửa App" cho chủ quán: KHÔNG nối tài khoản khách với tài khoản quầy (KH-ADMIN-3).** Cách đơn giản: máy nào đã vào `/admin` thành công thì App nhớ dấu trên máy đó và hiện nút; "Thoát quản trị" thì xoá dấu. Dấu chỉ là cờ, quyền thật vẫn do POS kiểm. POS không phải làm gì.
 - **19:34 — DUYỆT CHỮ Chính sách riêng tư bản 4 (KH-CS-4):** thêm App trên điện thoại Android; khách đã có tài khoản được hỏi đồng ý lại một lần.
