@@ -14,3 +14,7 @@
 ## Soát độc lập lượt 2 — KHÔNG ĐẠT → đã sửa
 - Lớp phủ banner trên iPhone cũ (dùng `@supports`); máy tính bảng dọc và máy gập (hình neo mép trên, thêm 540×720, 768×1024 vào E2); trả mốc màn ngang về 600 px (máy rất nhỏ xoay ngang vẫn cắt logo như trước, để lại); "Xen kẽ từng ngày" chạy cả với dịp có sẵn (A11).
 - Máy tính bảng dọc: phần dưới hình bị cắt (Trung thu chỉ thấy đầu các em bé), chữ không còn đè hình.
+
+## Soát độc lập lượt 3 — ĐẠT
+- Đã sửa câu chữ "Không xen kẽ" theo góp ý. Để lại: ba dịp cùng trùng mà chọn xen kẽ thì chia ngày không đều.
+- `--day-du` 201 đạt · 0 hỏng; Chromium thu_KHDIP3 220 đạt · 0 hỏng.
