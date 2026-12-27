@@ -10,3 +10,7 @@
 - Dịp tự thêm bị dịp có sẵn đè; lời chúc chạm hình ở máy thấp; lặp vô hạn năm 2054; màn mở của áo mới chạy nhanh; nút ✎ ở banner sửa nhầm mục (nay `<picture>` + khoá của dịp); điện thoại nhỏ xoay ngang; ca A2 lỏng.
 - Để lại: chưa "mặc thử" được dịp có sẵn ngoài ngày ở /admin; "Chữ của màn này" dài thêm khoảng 230 dòng (tách nhóm cần sửa manNhom.js, tệp của chat App KH). Dấu ✦ của Google trên ảnh giữ có chủ ý.
 - Chưa kiểm được: Safari / iPhone / Zalo thật.
+
+## Soát độc lập lượt 2 — KHÔNG ĐẠT → đã sửa
+- Lớp phủ banner trên iPhone cũ (dùng `@supports`); máy tính bảng dọc và máy gập (hình neo mép trên, thêm 540×720, 768×1024 vào E2); trả mốc màn ngang về 600 px (máy rất nhỏ xoay ngang vẫn cắt logo như trước, để lại); "Xen kẽ từng ngày" chạy cả với dịp có sẵn (A11).
+- Máy tính bảng dọc: phần dưới hình bị cắt (Trung thu chỉ thấy đầu các em bé), chữ không còn đè hình.

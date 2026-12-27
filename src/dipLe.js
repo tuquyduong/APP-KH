@@ -105,9 +105,10 @@ export function chonDip(ds, chuoi) {
   return co[0] || null;
 }
 
-/** Áo hôm nay khi có cả 21 dịp có sẵn: dịp chủ quán tự thêm (`rieng`) và áo Tết chọn như cũ; dịp của quán thắng thì dùng luôn, không thì mới so với dịp có sẵn (`san`). */
+/** Áo hôm nay khi có cả 21 dịp có sẵn: dịp chủ quán tự thêm (`rieng`) và áo Tết chọn như cũ; dịp của quán thắng thì dùng luôn, không thì mới so với dịp có sẵn (`san`). Dịp của quán đặt "xen kẽ" → thay nhau từng ngày với mọi dịp trùng, kể cả dịp có sẵn. */
 export function chonAo(rieng, tet, san, chuoi) {
   const d = chonDip([...rieng, ...tet], chuoi);
+  if (d && d.che !== 'bat' && d.xen === 'xen') return chonDip([...rieng, ...tet, ...san], chuoi);
   return d && (rieng.includes(d) || d.che === 'bat') ? d : chonDip([...san, ...tet], chuoi);
 }
 

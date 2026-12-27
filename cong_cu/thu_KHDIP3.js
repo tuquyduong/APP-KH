@@ -33,6 +33,7 @@ const NGAY = { ongTao: '2027-01-30', valentine: '2027-02-14', ramGieng: '2027-02
   k('A7 ngày sale MẶC ĐỊNH TẮT (chỉ bật khi có chương trình thật); 20 dịp còn lại mặc định bật', muc('hien.dip.sale')?.macDinh === false && S.filter((x) => x.ma !== 'sale').every((x) => muc(`hien.dip.${x.ma}`)?.macDinh === true));
   const rieng = { ten: 'Noel quán', tu: '2027-12-10', den: '2027-12-26', lap: 'd', che: 'lich' }, tetDs = moiDip.filter((x) => x.ma === 'tet' || x.ma === 'duongLich'), sanDs = moiDip.filter((x) => !tetDs.includes(x)), ao = (x, r = [rieng]) => D.chonAo(r, tetDs, sanDs, x);
   k('A9 dịp chủ quán tự thêm DÀI hơn cũng thắng dịp có sẵn; ngoài ngày của nó thì về dịp có sẵn; đặt "tắt" thì thôi', ao('2027-12-24') === rieng && ao('2027-12-22') === rieng && ao('2027-03-08').ma === 'phuNu83' && ao('2027-12-24', [{ ...rieng, che: 'tat' }]).ma === 'noel' && ao('2027-02-05').ma === 'tet');
+  k('A11 dịp của quán đặt "xen kẽ" → thay nhau từng ngày với dịp có sẵn', new Set(['2027-12-23', '2027-12-24', '2027-12-25'].map((x) => ao(x, [{ ...rieng, xen: 'xen' }]).ten)).size === 2);
   k('A10 năm 2054 (LUNAR trả ngày âm 0): tính xong, không lặp mãi', ['2054-05-07', '2054-05-09'].every((x) => ma(x) === null || typeof ma(x) === 'string'));
   k('A8 dịp chủ quán tự thêm ngắn ngày hơn vẫn thắng dịp có sẵn', (D.chonDip([{ ten: 'Tự thêm', tu: '2027-12-24', den: '2027-12-24', lap: '1', che: 'lich' }, ...moiDip], '2027-12-24') || {}).ten === 'Tự thêm');
   const anhMuc = (m) => ['anhMo', 'anhNgang', 'anhLon', 'anhGoc', 'anhThe', 'anhNha', 'anhKhac'].map((t) => muc(`dip.${m}.${t}`));
@@ -115,10 +116,10 @@ async function trinhDuyet(pw, S, N, DANH_MUC) {
       if (process.env.LUU_ANH_DIR) { await t.waitForTimeout(3900); await anh(t, `${d.ma}_mo_${rong}`); }
     });
   }
-  for (const d of S) for (const [rong, cao] of [[320, 568], [360, 640], [375, 667]]) await mo(`thap-${d.ma}-${rong}`, { bay: `${NGAY[d.ma]}T09:00:00`, manDau: true, rong, cao, nd: { [`hien.dip.${d.ma}`]: true } }, async (t) => {
+  for (const d of S) for (const [rong, cao] of [[320, 568], [375, 667], [540, 720], [768, 1024]]) await mo(`thap-${d.ma}-${rong}`, { bay: `${NGAY[d.ma]}T09:00:00`, manDau: true, rong, cao, nd: { [`hien.dip.${d.ma}`]: true } }, async (t) => {
     await t.waitForSelector('#splashOverlay .tet-chuc', { state: 'attached' });
-    const o = await h(t, () => { const r = document.createRange(); r.selectNodeContents(document.querySelector('#splashOverlay .tet-chuc')); const q = r.getBoundingClientRect(); return { day: q.bottom / innerHeight, dinh: document.querySelector('#splashOverlay .e3-em img').getBoundingClientRect().top }; });
-    k(`E2 [${d.ma} ${rong}×${cao}] máy thấp: lời chúc nằm trong 41% trên của màn (không chạm hình), logo không bị cắt`, o.day <= 0.41 && o.dinh >= 0, JSON.stringify(o));
+    const o = await h(t, () => { const r = document.createRange(); r.selectNodeContents(document.querySelector('#splashOverlay .tet-chuc')); const q = r.getBoundingClientRect(); return { day: q.bottom / innerHeight, dinh: document.querySelector('#splashOverlay .e3-em img').getBoundingClientRect().top, hinh: q.bottom / Math.max(innerHeight, innerWidth * 1376 / 768) }; });
+    k(`E2 [${d.ma} ${rong}×${cao}] máy thấp: lời chúc nằm trong 41% trên của HÌNH (hình neo mép trên) (không chạm hình), logo không bị cắt`, o.hinh <= 0.41 && o.dinh >= 0, JSON.stringify(o));
     if (process.env.LUU_ANH_DIR) { await t.waitForTimeout(3900); await anh(t, `${d.ma}_mo_${rong}`); }
   });
   for (const [ten, xem, nay, he] of [['tao-tet', '2027-01-30', '2027-01-31', undefined], ['quandoi-noel', '2027-12-22', '2027-12-23', undefined], ['noel-hai-ngay', '2027-12-23', '2027-12-25', '2'], ['tet-hai-ngay', '2027-02-01', '2027-02-05', '2']]) await mo(`nhip-${ten}`, { bay: `${nay}T09:00:00`, manDau: true, daXem: xem }, async (t) => {

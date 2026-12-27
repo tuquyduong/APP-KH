@@ -90,6 +90,7 @@ html.dip-tet.tetco-hoa .tabbar .tab.active:has(.tab-so)::after{ left:auto !impor
 /* 11 · Dịp CÓ SẴN (KH-DIP-3, chủ quán duyệt hình + chuyển động 27.12.2026) — mọi luật dưới đây chỉ khi <html> có data-dip-cd; áo Tết và dịp tự thêm không đổi.
    Màn mở: logo nhỏ ở trên, lời chúc chữ EB Garamond, hình nằm nửa dưới (màn ngang: nửa phải, cụm chữ dời sang trái), không lớp lót. */
 html.dip-tet[data-dip-cd] .tet-mo::after{ display:none; }
+html.dip-tet[data-dip-cd] .tet-mo{ background-position:50% 0; } /* màn thấp hơn tỉ lệ ảnh (máy tính bảng dọc, máy gập): cắt phía dưới, giữ khoảng trống cho chữ */
 html.dip-tet[data-dip-cd].tetco-manMo .e3s .e3-em{ width:25cqw; height:25cqw; }
 html.dip-tet[data-dip-cd].tetco-manMo .e3s .e3-tw{ transform:scale(.7); margin-top:3.5cqw; }
 html.dip-tet[data-dip-cd].tetco-manMo .e3s:not(:has(.nen-sang)) .e3-tw{ filter:brightness(1.6) saturate(.7); }
@@ -100,7 +101,7 @@ html.dip-tet[data-dip-cd].tetco-manMo .e3s .e3-brand{ top:25cqh; }
   html.dip-tet[data-dip-cd].tetco-manMo .e3s .e3-brand{ top:22cqh; }
   html.dip-tet[data-dip-cd] .e3s .tet-chuc{ margin-top:2.5cqw; font-size:clamp(20px, 6.6cqw, 25px); line-height:1.12; }
 }
-@media (min-width:480px) and (min-aspect-ratio:1/1){
+@media (min-width:600px) and (min-aspect-ratio:1/1){
   html.dip-tet[data-dip-cd].tetco-manMo .e3s .e3-brand{ top:42cqh; }
   html.dip-tet[data-dip-cd].tetco-manMo:not([data-dip-giua]) .e3s :is(.e3-brand, .e3-prog){ translate:-25vw 0; }
   html.dip-tet[data-dip-giua].tetco-manMo .e3s .e3-brand{ top:36cqh; }
@@ -113,7 +114,8 @@ html.dip-tet[data-dip-cd].tetco-manMo .e3s .e3-brand{ top:25cqh; }
 /* Ảnh lớn Trang chủ theo dịp */
 html.dip-tet.tetco-lon #home .today.photo .t-bg img{ object-position:100% 45%; }
 html.dip-tet.tetco-lon #home .today.photo{ background:var(--dip-2); }
-html.dip-tet.tetco-lon #home .today.photo .t-shade{ background:linear-gradient(90deg, var(--dip-2) 30%, transparent 85%); background:linear-gradient(90deg, var(--dip-2) 0%, color-mix(in srgb, var(--dip-2) 88%, transparent) 42%, color-mix(in srgb, var(--dip-2) 15%, transparent) 74%, transparent 100%); }
+html.dip-tet.tetco-lon #home .today.photo .t-shade{ background:linear-gradient(90deg, var(--dip-2) 30%, transparent 85%); }
+@supports (color:color-mix(in srgb, red 50%, transparent)){ html.dip-tet.tetco-lon #home .today.photo .t-shade{ background:linear-gradient(90deg, var(--dip-2) 0%, color-mix(in srgb, var(--dip-2) 88%, transparent) 42%, color-mix(in srgb, var(--dip-2) 15%, transparent) 74%, transparent 100%); } } /* iPhone cũ (trước iOS 16.2) dùng dòng trên */
 /* Hình bay: mỗi dịp một kiểu; vài hình, sát mép, không che mặt người và chữ */
 html[data-dip-cd] .tet-mo i{ width:26px; height:26px; animation-name:dip-roi; }
 html[data-dip-cd] .tet-roi i{ width:18px; height:18px; }

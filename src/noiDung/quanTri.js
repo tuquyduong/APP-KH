@@ -145,7 +145,7 @@ const CHU = {
   'dip.che.lich': 'Theo lịch',
   'dip.che.bat': 'Bật ngay',
   'dip.che.tat': 'Tắt',
-  'dip.xen.ngan': 'Dịp ngắn ngày hơn được hiện',
+  'dip.xen.ngan': 'Không xen kẽ: dịp của quán trước, rồi tới dịp ngắn ngày hơn',
   'dip.xen.xen': 'Xen kẽ từng ngày',
   'dip.trung': 'Trùng ngày với: {ds}',
   'dip.mau.do': 'Đỏ son',
