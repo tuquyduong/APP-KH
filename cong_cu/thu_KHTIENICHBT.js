@@ -155,6 +155,7 @@ async function trinhDuyet(pw) {
     { const y = await mo(K), c = y.t; await c.evaluate(() => { sessionStorage.setItem('nd_sua', '1'); }); await c.goto('http://kh.test/kehoach/xeco'); await c.waitForSelector('#tool').catch(() => {}); await c.waitForTimeout(400);
       k('B20 đang ở Chế độ sửa: vào được Xe cộ dù đang "Sắp ra mắt" (khách thì không — B10)', new URL(c.url()).pathname === '/kehoach/xeco' && /Xe cộ/.test(await chu(c, '.topbar h1')));
       await c.locator('button', { hasText: 'Chữ của màn này' }).first().click().catch(() => {}); await c.locator('button, [role=button]', { hasText: 'ô Xe cộ ở lưới' }).first().click().catch(() => {}); const ds = c.locator('.cs-chon.ba button');
+      await ds.first().waitFor().catch(() => {}); // bảng mở sau khi đọc lại nháp — allTextContents không tự chờ
       const chuNut = (await ds.allTextContents()).join('|'), dg = await c.locator('.cs-chon.ba button.on').textContent().catch(() => ''); await ds.nth(0).click().catch(() => {});
       const doiDuoc = await c.locator('.cs-chon.ba button.on').textContent().catch(() => ''); await c.locator('.cs-next', { hasText: 'Lưu' }).first().click().catch(() => {});
       k('B21 bảng sửa có ba nút, đúng nấc đang chạy; chọn Bật rồi Lưu → nháp true', chuNut === 'Bật|Sắp ra mắt|Ẩn' && dg === 'Sắp ra mắt' && doiDuoc === 'Bật' && await doi(c, async () => (K.nhap['hien.ocXe'] || {}).gia_tri === true), [chuNut, dg, doiDuoc, J(K.nhap)].join(' / '));
