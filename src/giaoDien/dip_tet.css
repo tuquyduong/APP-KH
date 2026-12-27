@@ -41,7 +41,7 @@ html.dip-tet.tetco-tab .tabbar{ box-shadow:inset 0 2px 0 #E2B13C, 0 -4px 14px rg
 html.dip-tet.tetco-tab .tab.active{ --c:var(--dip-4) !important; } /* tab dùng màu --c (demo .tab.active{color:var(--c)}) — đổi biến, không đè color */
 
 /* 8 · Nút chính */
-html.dip-tet.tetco-nut .checkout-btn:not(.btn-disabled), html.dip-tet.tetco-nut .detail-addcart:not(.btn-disabled){ background:linear-gradient(135deg,var(--dip-1),var(--dip-2)); color:var(--dip-3); }
+html.dip-tet.tetco-nut .checkout-btn:not(.btn-disabled, .xtk-nut), html.dip-tet.tetco-nut .detail-addcart:not(.btn-disabled){ background:linear-gradient(135deg,var(--dip-1),var(--dip-2)); color:var(--dip-3); }
 
 /* 9 · Màn mở — bố cục thoáng (chủ quán 25.12: logo, tên quán, một lời chúc; ảnh phóng nhẹ, vài hình rơi). "Bỏ qua" / loa vẫn ở trên */
 html.dip-tet .e3s .e3-skip, html.dip-tet .e3s .e3-snd{ z-index:5; }
@@ -95,7 +95,12 @@ html.dip-tet[data-dip-cd].tetco-manMo .e3s .e3-tw{ transform:scale(.7); margin-t
 html.dip-tet[data-dip-cd].tetco-manMo .e3s:not(:has(.nen-sang)) .e3-tw{ filter:brightness(1.6) saturate(.7); }
 html.dip-tet[data-dip-cd] .e3s .tet-chuc{ margin-top:4cqw; font-family:'EB Garamond', serif; font-weight:600; font-size:29px; line-height:1.18; letter-spacing:0; text-shadow:none; text-wrap:balance; }
 html.dip-tet[data-dip-cd].tetco-manMo .e3s .e3-brand{ top:25cqh; }
-@media (min-width:600px) and (min-aspect-ratio:1/1){
+/* Điện thoại thấp (iPhone SE, 320×568, 360×640): chữ nhỏ lại, nhích lên cho khỏi chạm hình */
+@media (max-width:599px) and (min-aspect-ratio:52/100) and (max-aspect-ratio:1/1){
+  html.dip-tet[data-dip-cd].tetco-manMo .e3s .e3-brand{ top:22cqh; }
+  html.dip-tet[data-dip-cd] .e3s .tet-chuc{ margin-top:2.5cqw; font-size:clamp(20px, 6.6cqw, 25px); line-height:1.12; }
+}
+@media (min-width:480px) and (min-aspect-ratio:1/1){
   html.dip-tet[data-dip-cd].tetco-manMo .e3s .e3-brand{ top:42cqh; }
   html.dip-tet[data-dip-cd].tetco-manMo:not([data-dip-giua]) .e3s :is(.e3-brand, .e3-prog){ translate:-25vw 0; }
   html.dip-tet[data-dip-giua].tetco-manMo .e3s .e3-brand{ top:36cqh; }
@@ -106,10 +111,9 @@ html.dip-tet[data-dip-cd].tetco-manMo .e3s .e3-brand{ top:25cqh; }
   html.dip-tet[data-dip-cd] .tet-mo i:nth-of-type(n+3), html[data-dip-cd="khoi"] .tet-mo i{ display:none; }
 }
 /* Ảnh lớn Trang chủ theo dịp */
-html.dip-tet.tetco-lon #home .today.photo .t-bg img{ content:var(--tet-lon); object-position:100% 45%; }
+html.dip-tet.tetco-lon #home .today.photo .t-bg img{ object-position:100% 45%; }
 html.dip-tet.tetco-lon #home .today.photo{ background:var(--dip-2); }
-html.dip-tet.tetco-lon #home .today.photo .t-shade{ background:linear-gradient(90deg, var(--dip-2) 0%, color-mix(in srgb, var(--dip-2) 88%, transparent) 42%, color-mix(in srgb, var(--dip-2) 15%, transparent) 74%, transparent 100%); }
-@media (min-width:600px){ html.dip-tet.tetco-lon #home .today.photo .t-bg img{ content:var(--tet-ngangto); } }
+html.dip-tet.tetco-lon #home .today.photo .t-shade{ background:linear-gradient(90deg, var(--dip-2) 30%, transparent 85%); background:linear-gradient(90deg, var(--dip-2) 0%, color-mix(in srgb, var(--dip-2) 88%, transparent) 42%, color-mix(in srgb, var(--dip-2) 15%, transparent) 74%, transparent 100%); }
 /* Hình bay: mỗi dịp một kiểu; vài hình, sát mép, không che mặt người và chữ */
 html[data-dip-cd] .tet-mo i{ width:26px; height:26px; animation-name:dip-roi; }
 html[data-dip-cd] .tet-roi i{ width:18px; height:18px; }
@@ -142,7 +146,7 @@ html[data-dip-cd="khoi"] .tet-mo i:nth-of-type(3){ left:73% !important; animatio
 html.dip-tet[data-dip-cd].tetco-goc .screen.active::after{ transform-origin:100% 0; animation:dip-du 4.5s ease-in-out infinite; }
 html.dip-tet[data-dip-cd].tetco-hoa .tabbar .tab.active::after{ width:28px !important; height:28px !important; top:-3px !important; left:calc(50% + 5px) !important; animation:tet-no .6s ease-out, dip-lac 2.6s .6s ease-in-out infinite; }
 html.dip-tet[data-dip-cd].tetco-hoa .tabbar .tab.active:has(.tab-so)::after{ left:auto !important; right:calc(50% + 5px) !important; }
-@keyframes dip-du{ 0%, 100%{ transform:rotate(-1.6deg); } 50%{ transform:rotate(2deg); } }
+@keyframes dip-du{ 0%, 100%{ transform:none; } 50%{ transform:rotate(3deg); } } /* chỉ lắc vào trong: lắc ra ngoài làm trang tràn ngang vài px */
 @keyframes dip-lac{ 0%, 100%{ transform:rotate(-7deg); } 50%{ transform:rotate(7deg); } }
 @media (prefers-reduced-motion:reduce){ html.dip-tet[data-dip-cd].tetco-goc .screen.active::after, html.dip-tet[data-dip-cd].tetco-hoa .tabbar .tab.active::after{ animation:none; } }
 

@@ -69,7 +69,7 @@ function trongAm(d, hom) {
       const kt = [0, -1, 1, -2, 2].map((l) => bd + dai + l).find((y) => y >= bd && laNgayAm(y, cuoi));
       return j <= (kt === undefined ? bd + dai : kt);
     }
-    x = dau - 1;
+    x = Math.min(dau, x) - 1; // LUNAR trả ngày âm = 0 ở 07/05/2054 → vẫn phải lùi, không thì lặp mãi
   }
   return false;
 }
@@ -103,6 +103,12 @@ export function chonDip(ds, chuoi) {
   const co = ds.filter((d) => d.che === 'lich' && trongDip(d, chuoi)).sort((a, b) => soNgay(a) - soNgay(b));
   if (co.length > 1 && co.some((d) => d.xen === 'xen')) return co[jd(chuoi) % co.length];
   return co[0] || null;
+}
+
+/** Áo hôm nay khi có cả 21 dịp có sẵn: dịp chủ quán tự thêm (`rieng`) và áo Tết chọn như cũ; dịp của quán thắng thì dùng luôn, không thì mới so với dịp có sẵn (`san`). */
+export function chonAo(rieng, tet, san, chuoi) {
+  const d = chonDip([...rieng, ...tet], chuoi);
+  return d && (rieng.includes(d) || d.che === 'bat') ? d : chonDip([...san, ...tet], chuoi);
 }
 
 /** Các dịp khác trùng ngày với `d` trong một năm kể từ `tuNgay` (để /admin báo). */

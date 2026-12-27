@@ -23,13 +23,17 @@ const NGAY = { ongTao: '2027-01-30', valentine: '2027-02-14', ramGieng: '2027-02
   const ma = (x, ds = moiDip) => (D.chonDip(ds, x) || {}).ma || null;
   console.log('Phần 1 — hàm thuần');
   k('A1 đủ 21 dịp; đúng ngày chính lễ 2027 thì đúng áo đó', S.length === 21 && Object.entries(NGAY).every(([m, x]) => m === 'sale' || ma(x) === m), Object.entries(NGAY).filter(([m, x]) => ma(x) !== m).join(' '));
-  k('A2 theo âm, 10 năm: Ông Táo 22–23 Chạp, rằm tháng Giêng, Giỗ Tổ, Đoan Ngọ, Vu Lan, Trung thu đúng ngày âm', S.length > 0 && Array.from({ length: 10 }, (_, i) => 2027 + i).every((n) => Object.entries({ ongTao: '23/12', ramGieng: '15/1', gioTo: '10/3', doanNgo: '5/5', vuLan: '15/7', trungThu: '15/8' }).every(([m, am]) => { const o = bat(dip(m), n), a = D.amLich(o[o.length - 1]); return !o.length || `${a.d}/${a.m}` === am; })));
+  k('A2 theo âm, 10 năm: Ông Táo 22–23 Chạp, rằm tháng Giêng, Giỗ Tổ, Đoan Ngọ, Vu Lan, Trung thu đúng ngày âm', S.length > 0 && Array.from({ length: 10 }, (_, i) => 2027 + i).every((n) => Object.entries({ ongTao: '23/12', ramGieng: '15/1', gioTo: '10/3', doanNgo: '5/5', vuLan: '15/7', trungThu: '15/8' }).every(([m, am]) => { const o = bat(dip(m), n), khoang = o.filter((x, i) => !i || Date.parse(x) - Date.parse(o[i - 1]) > 864e5).length, dai = (Date.parse(dip(m).den) - Date.parse(dip(m).tu)) / 864e5 + 1;
+    return o.length > 0 && o.every((x) => { const a = D.amLich(x); return !a.leap; }) && o.length === dai * khoang && khoang <= 2 && o.some((x) => { const a = D.amLich(x); return `${a.d}/${a.m}` === am; }); })));
   const cnDung = (m, thang, thu) => Array.from({ length: 20 }, (_, i) => 2027 + i).every((n) => { const o = bat(dip(m), n), d = new Date(o[1] + 'T00:00:00Z'); return o.length === 2 && d.getUTCDay() === 0 && d.getUTCMonth() + 1 === thang && Math.ceil(d.getUTCDate() / 7) === thu; });
   k('A3 Ngày của Mẹ = Chủ nhật thứ hai tháng 5, Ngày của Bố = Chủ nhật thứ ba tháng 6, 20 năm liền, kèm đúng một ngày trước', cnDung('ngayMe', 5, 2) && cnDung('ngayBo', 6, 3));
   k('A4 ngày sale: 2/2 … 12/12, không có 1/1; số tự viết', bat(dip('sale'), 2027).length === 11 && !D.trongDip(dip('sale'), '2027-01-01') && D.soSale('2027-03-03T09:00:00') === '3.3' && D.soSale('2027-12-12') === '12.12' && D.soSale('2027-03-04') === '' && D.soSale('') === '');
   k('A5 trùng ngày: 23 Chạp là Ông Táo, 24 Chạp sang áo Tết; Valentine giữa Tết vẫn hiện, hôm sau về Tết; 21–22/12 Quân đội, 23/12 Noel', ma('2027-01-31') === 'tet' && ma('2027-02-12') === 'tet' && ma('2027-02-15') === 'tet' && ma('2027-12-20') === 'noel' && ma('2027-12-21') === 'quanDoi' && ma('2027-12-23') === 'noel');
   k('A6 ngày thường không áo; Tết Dương lịch vẫn 30/12 → 02/01', ['2027-01-15', '2027-03-20', '2027-07-15', '2027-11-11', '2027-12-29'].every((x) => ma(x) === null) && ma('2027-12-30') === 'duongLich' && ma('2028-01-02') === 'duongLich');
   k('A7 ngày sale MẶC ĐỊNH TẮT (chỉ bật khi có chương trình thật); 20 dịp còn lại mặc định bật', muc('hien.dip.sale')?.macDinh === false && S.filter((x) => x.ma !== 'sale').every((x) => muc(`hien.dip.${x.ma}`)?.macDinh === true));
+  const rieng = { ten: 'Noel quán', tu: '2027-12-10', den: '2027-12-26', lap: 'd', che: 'lich' }, tetDs = moiDip.filter((x) => x.ma === 'tet' || x.ma === 'duongLich'), sanDs = moiDip.filter((x) => !tetDs.includes(x)), ao = (x, r = [rieng]) => D.chonAo(r, tetDs, sanDs, x);
+  k('A9 dịp chủ quán tự thêm DÀI hơn cũng thắng dịp có sẵn; ngoài ngày của nó thì về dịp có sẵn; đặt "tắt" thì thôi', ao('2027-12-24') === rieng && ao('2027-12-22') === rieng && ao('2027-03-08').ma === 'phuNu83' && ao('2027-12-24', [{ ...rieng, che: 'tat' }]).ma === 'noel' && ao('2027-02-05').ma === 'tet');
+  k('A10 năm 2054 (LUNAR trả ngày âm 0): tính xong, không lặp mãi', ['2054-05-07', '2054-05-09'].every((x) => ma(x) === null || typeof ma(x) === 'string'));
   k('A8 dịp chủ quán tự thêm ngắn ngày hơn vẫn thắng dịp có sẵn', (D.chonDip([{ ten: 'Tự thêm', tu: '2027-12-24', den: '2027-12-24', lap: '1', che: 'lich' }, ...moiDip], '2027-12-24') || {}).ten === 'Tự thêm');
   const anhMuc = (m) => ['anhMo', 'anhNgang', 'anhLon', 'anhGoc', 'anhThe', 'anhNha', 'anhKhac'].map((t) => muc(`dip.${m}.${t}`));
   k('B1 danh mục hợp lệ; mỗi dịp (và Hồ Gươm) đủ bảy ảnh có tệp thật', N.kiemDanhMuc(DANH_MUC).length === 0 && S.length > 0 && [...S, HO_GUOM].every((x) => anhMuc(x.ma).every((y) => y && coTep(y.macDinh))) && S.every((x) => !x.roi.startsWith('/') || coTep(x.roi)));
@@ -62,11 +66,11 @@ async function trinhDuyet(pw, S, N, DANH_MUC) {
   for (const f of quet('src')) for (const m of docTho(f).matchAll(/import '(\.{1,2}\/(?:[\w-]+\/)*giaoDien\/[\w-]+\.css)'/g)) tep.add(path.posix.normalize(path.posix.join(path.posix.dirname(f), m[1])));
   const HTML = docTho('index.html').replace(/<script type="module"[^>]*><\/script>/, '<script src="/bundle.js"></script>').replace('</head>', `<style>${[...tep].map(cssTron).join('\n')}</style></head>`);
   const trinh = await pw.chromium.launch({ args: ['--no-sandbox'] });
-  async function mo(ten, { bay, nd = {}, manDau = false, rong = 390, cao = 844, giam = false }, chay) {
+  async function mo(ten, { bay, nd = {}, manDau = false, daXem = '', rong = 390, cao = 844, giam = false }, chay) {
     const ctx = await trinh.newContext({ viewport: { width: rong, height: cao }, timezoneId: 'Asia/Ho_Chi_Minh', reducedMotion: giam ? 'reduce' : 'no-preference' });
     // Màn mở hiện trước khi POS trả giờ → lấy đồng hồ máy: dời đồng hồ trình duyệt tới đúng ngày cần thử
     await ctx.addInitScript((moc) => { const G = Date, lech = moc - G.now(); window.Date = class extends G { constructor(...a) { if (a.length) super(...a); else super(G.now() + lech); } static now() { return G.now() + lech; } }; }, Date.parse(bay + '+07:00'));
-    await ctx.addInitScript(({ nd, manDau }) => { localStorage.setItem('kh_token', 'tok-A'); localStorage.setItem('kh_nd_ban', JSON.stringify({ so_ban: 1, gia_tri: nd })); if (!manDau) localStorage.setItem('kh_ngay_man_dau', new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10)); }, { nd, manDau });
+    await ctx.addInitScript(({ nd, manDau, daXem }) => { if (daXem) localStorage.setItem('kh_ngay_man_dau', daXem); localStorage.setItem('kh_token', 'tok-A'); localStorage.setItem('kh_nd_ban', JSON.stringify({ so_ban: 1, gia_tri: nd })); if (!manDau) localStorage.setItem('kh_ngay_man_dau', new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10)); }, { nd, manDau, daXem });
     const xin = [];
     await ctx.route('http://kh.test/**', (r) => {
       const p = new URL(r.request().url()).pathname, json = (o) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(o) }); xin.push(p);
@@ -93,9 +97,9 @@ async function trinhDuyet(pw, S, N, DANH_MUC) {
     const nd = d.tat ? { [`hien.dip.${d.ma}`]: true } : {}, chuc = md(`dip.${d.ma}.chuc`).replace('{so}', '7.7');
     await mo(d.ma, { bay: `${NGAY[d.ma]}T09:00:00`, nd }, async (t, xin) => {
       const o = await h(t, () => { const e = document.documentElement, g = (s, p) => { const x = document.querySelector(s); return x ? getComputedStyle(x, p) : {}; };
-        return { cl: e.className, mau: e.dataset.dipMau, cd: e.dataset.dipCd, chao: (document.querySelector('#home .tet-chao') || {}).innerText, nhan: (document.querySelector('.tet-nhan') || {}).textContent, lon: g('#home .today.photo .t-bg img').content, hoa: g('.tabbar .tab.active', '::after').backgroundImage, tran: document.documentElement.scrollWidth > innerWidth }; });
+        return { cl: e.className, mau: e.dataset.dipMau, cd: e.dataset.dipCd, chao: (document.querySelector('#home .tet-chao') || {}).innerText, nhan: (document.querySelector('.tet-nhan') || {}).textContent, lon: (document.querySelector('#home .today.photo .t-bg img') || {}).currentSrc || '', khoaLon: (document.querySelector('#home .today.photo .t-bg') || { dataset: {} }).dataset.nd, hoa: g('.tabbar .tab.active', '::after').backgroundImage, tran: document.documentElement.scrollWidth > innerWidth }; });
       k(`D [${d.ma}] ${NGAY[d.ma]}: đủ chín chỗ + ảnh lớn, đúng màu, chuyển động, lời chúc, nhãn, hình nút; không tràn ngang`, ['manMo', 'goc', 'chao', 'banner', 'the', 'nen', 'roi', 'tab', 'nut', 'hoa', 'lon'].every((c) => o.cl.includes(`tetco-${c}`)) && o.mau === d.mau && o.cd === d.cd
-        && o.chao === `${chuc} — ${md(`dip.${d.ma}.nho`)}` && o.nhan === md(`dip.${d.ma}.nhan`).replace('{so}', '7.7') && o.lon.includes(`${d.anh}_lon`) && o.hoa.includes(`${d.anh}_nha`) && !o.tran, JSON.stringify(o));
+        && o.chao === `${chuc} — ${md(`dip.${d.ma}.nho`)}` && o.nhan === md(`dip.${d.ma}.nhan`).replace('{so}', '7.7') && o.lon.includes(`${d.anh}_lon`) && o.khoaLon === `dip.${d.ma}.anhLon` && o.hoa.includes(`${d.anh}_nha`) && !o.tran, JSON.stringify(o));
       k(`D [${d.ma}] không tải ảnh của dịp khác`, xin.filter((p) => p.startsWith('/anh/dip/')).every((p) => p.includes(`/${d.anh}_`) || p === d.roi), xin.filter((p) => p.startsWith('/anh/dip/')).join(' '));
       await anh(t, `${d.ma}_nha`);
     });
@@ -111,12 +115,22 @@ async function trinhDuyet(pw, S, N, DANH_MUC) {
       if (process.env.LUU_ANH_DIR) { await t.waitForTimeout(3900); await anh(t, `${d.ma}_mo_${rong}`); }
     });
   }
+  for (const d of S) for (const [rong, cao] of [[320, 568], [360, 640], [375, 667]]) await mo(`thap-${d.ma}-${rong}`, { bay: `${NGAY[d.ma]}T09:00:00`, manDau: true, rong, cao, nd: { [`hien.dip.${d.ma}`]: true } }, async (t) => {
+    await t.waitForSelector('#splashOverlay .tet-chuc', { state: 'attached' });
+    const o = await h(t, () => { const r = document.createRange(); r.selectNodeContents(document.querySelector('#splashOverlay .tet-chuc')); const q = r.getBoundingClientRect(); return { day: q.bottom / innerHeight, dinh: document.querySelector('#splashOverlay .e3-em img').getBoundingClientRect().top }; });
+    k(`E2 [${d.ma} ${rong}×${cao}] máy thấp: lời chúc nằm trong 41% trên của màn (không chạm hình), logo không bị cắt`, o.day <= 0.41 && o.dinh >= 0, JSON.stringify(o));
+    if (process.env.LUU_ANH_DIR) { await t.waitForTimeout(3900); await anh(t, `${d.ma}_mo_${rong}`); }
+  });
+  for (const [ten, xem, nay, he] of [['tao-tet', '2027-01-30', '2027-01-31', undefined], ['quandoi-noel', '2027-12-22', '2027-12-23', undefined], ['noel-hai-ngay', '2027-12-23', '2027-12-25', '2'], ['tet-hai-ngay', '2027-02-01', '2027-02-05', '2']]) await mo(`nhip-${ten}`, { bay: `${nay}T09:00:00`, manDau: true, daXem: xem }, async (t) => {
+    const co = await h(t, () => document.querySelector('#splashOverlay').outerHTML.match(/data-he="(\d)"/)?.[1]);
+    k(`E3 [${ten}] xem ${xem}, mở lại ${nay}: màn mở ${he ? 'chạy nhanh (cùng dịp)' : 'đủ dài (áo mới)'}`, (co === '1' ? undefined : co) === he, String(co));
+  });
   const cl = (t) => h(t, () => document.documentElement.className);
   await mo('sale-mac-dinh', { bay: '2027-07-07T09:00:00' }, async (t) => { k('F1 7/7, chưa bật ngày sale → ngày thường', !/dip-tet/.test(await cl(t))); });
   await mo('tat', { bay: '2027-02-14T09:00:00', nd: { 'hien.dip.valentine': false, 'hien.dip.tet': false } }, async (t) => { k('F2 tắt Valentine và áo Tết ở /admin → ngày thường', !/dip-tet/.test(await cl(t))); });
   await mo('sua-chu', { bay: '2027-12-25T09:00:00', nd: { 'dip.noel.chuc': 'Noel ấm áp', 'dip.noel.nho': 'Quán chúc chị', 'hien.dip.anhLon': false } }, async (t) => { k('F3 sửa chữ ở /admin → Trang chủ đổi theo; tắt ảnh lớn → giữ ảnh thường', (await t.locator('#home .tet-chao').innerText()) === 'Noel ấm áp — Quán chúc chị' && !/tetco-lon/.test(await cl(t))); });
   await mo('duong-lich', { bay: '2026-12-31T09:00:00' }, async (t) => { k('F4 31/12 mặc định: áo đỏ son như cũ, không bố cục mới', /dip-tet/.test(await cl(t)) && (await h(t, () => document.documentElement.dataset.dipCd)) === undefined); });
-  await mo('ho-guom', { bay: '2026-12-31T09:00:00', nd: { 'dip.duongLich.hoGuom': true } }, async (t) => { k('F5 bật Hồ Gươm: hình mới, chữ Năm mới giữ nguyên', (await t.locator('#home .tet-chao').innerText()) === md('dip.duongLich.chao') && (await h(t, () => getComputedStyle(document.querySelector('#home .today.photo .t-bg img')).content)).includes('duong_lich_lon')); await anh(t, 'hoguom_nha'); });
+  await mo('ho-guom', { bay: '2026-12-31T09:00:00', nd: { 'dip.duongLich.hoGuom': true } }, async (t) => { k('F5 bật Hồ Gươm: hình mới, chữ Năm mới giữ nguyên', (await t.locator('#home .tet-chao').innerText()) === md('dip.duongLich.chao') && (await h(t, () => document.querySelector('#home .today.photo .t-bg img').currentSrc)).includes('duong_lich_lon')); await anh(t, 'hoguom_nha'); });
   await mo('giam-chuyen-dong', { bay: '2027-12-25T09:00:00', giam: true }, async (t) => { k('F6 máy bật giảm chuyển động: không hình rơi, hình góc đứng yên', await h(t, () => getComputedStyle(document.querySelector('.tet-roi')).display === 'none' && getComputedStyle(document.querySelector('.screen.active'), '::after').animationName === 'none')); });
   await mo('bam-duoc', { bay: '2027-12-25T09:00:00' }, async (t) => { await t.locator('.tabbar .tab').nth(3).click(); await t.waitForTimeout(500); k('F7 áo không chặn bấm: sang Ưu đãi được, hình nút đổi loại', (await h(t, () => document.querySelector('.tabbar .tab.active').getAttribute('aria-current'))) === 'page' && (await h(t, () => getComputedStyle(document.querySelector('.tabbar .tab.active'), '::after').backgroundImage)).includes('noel_khac')); });
   await trinh.close();

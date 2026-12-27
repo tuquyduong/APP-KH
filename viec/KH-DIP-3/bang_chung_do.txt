@@ -1,0 +1,8 @@
+KH-DIP-3 — đỏ → xanh
+Gốc (main 38e7793b), chạy bài thu_KHDIP3 mới:  0 đạt · 1 hỏng  (chưa có DIP_SAN, dipCoSan.js, chonAo).
+Nhánh: tĩnh 17 đạt · 0 hỏng; có Chromium 198 đạt · 0 hỏng. thu_KHDIPLE 137/0, thu_KHTET1 42/0, thu_KHADMIN1 182/0 (Chromium).
+Đỏ trên bản nháp của nhánh rồi sửa: lời chúc màn ngang lệch phải (E); Trang chủ tràn ngang 3 px vì hình góc lắc ra ngoài (thu_KHGD1 F1); nút "Xoá tài khoản" mất màu đỏ khi có áo (thu_KHIOSWEB2 B4 — áo Tết trước đây cũng bị); E2 lời chúc chạm hình ở máy thấp; A9 dịp chủ quán tự thêm dài ngày bị dịp có sẵn đè; E3 màn mở của áo mới chạy nhanh.
+SỐ CA cong_cu/thu_KHDIP3.js: 17
+SỐ CA cong_cu/thu_KHDIPLE.js: 21
+SỐ CA cong_cu/thu_KHTET1.js: 13
+SỐ CA cong_cu/thu_KHADMIN1.js: 91
