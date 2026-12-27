@@ -14,7 +14,8 @@ export function tachNen(im) {
   const { data: d, width: w, height: h } = im, nen = mauNen(im), c = nen.indexOf(Math.max(...nen)), kh = [0, 1, 2].filter((k) => k !== c), hieu = nen[c] - Math.max(nen[kh[0]], nen[kh[1]]);
   if (hieu > 70) {
     for (let i = 0; i < d.length; i += 4) {
-      const x = d[i + c] - Math.max(d[i + kh[0]], d[i + kh[1]]), a = 1 - kep((x - 14) / (hieu * 0.72 - 14));
+      const x = d[i + c] - Math.max(d[i + kh[0]], d[i + kh[1]]), tham = d[i + c] > 30 ? x / d[i + c] : 0; // `tham`: bóng đổ trên nền cũng là nền, chỉ tối hơn → so theo tỉ lệ màu, không để lại viền đen
+      const a = 1 - Math.max(kep((x - 14) / (hieu * 0.72 - 14)), kep((tham - 0.1) / ((hieu / nen[c]) * 0.72 - 0.1)));
       if (a > 0.02 && a < 1) for (let k = 0; k < 3; k++) d[i + k] = Math.round(255 * kep((d[i + k] - (1 - a) * nen[k]) / a / 255)); // trả lại màu thật ở viền (bỏ phần nền lẫn vào)
       d[i + c] = Math.min(d[i + c], Math.max(d[i + kh[0]], d[i + kh[1]]) + 6);
       d[i + 3] = Math.round(d[i + 3] * a);
