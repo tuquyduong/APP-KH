@@ -40,8 +40,7 @@ const NGHIA = {
   COMBO_THIEU_O: 'Combo: chưa chọn đủ món',
   COMBO_MON_KHONG_DOI: 'Combo: món vừa chọn không đổi được trong combo',
   COMBO_MON_NGUNG: 'Combo: có món đã ngừng bán',
-  COMBO_KHONG_GOP: 'Combo: không gộp được với món khác trong giỏ',
-  COMBO_CHI_VOUCHER_TIEN: 'Combo: chỉ nhận voucher giảm tiền',
+  COMBO_KHONG_GOP: 'Combo: đơn có combo không dùng chung được với chương trình khác',
   // v55
   CO_KHONG_BAN: 'Món không còn bán cỡ ly đã chọn',
   NGAY_SINH_SAI: 'Ngày sinh chưa hợp lệ',
