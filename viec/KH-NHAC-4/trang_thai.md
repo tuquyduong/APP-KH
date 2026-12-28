@@ -1,5 +1,5 @@
 # KH-NHAC-4 — trạng thái · 29.12.2026
-HEAD ĐÃ KIỂM: b1c860021c342da470c25ae4862ca678bed1ce02
+HEAD ĐÃ KIỂM: e0819cd7e751c7b89b969ccab5b33f0e6fadbef2
 ## Đã làm
 Chạm thẻ ngày là ra lịch đặt nhắc; con lăn giờ để sẵn, đủ 60 phút, gõ được giờ; gõ một câu là App tự chọn ngày, giờ, lặp và luôn có "Không phải"; "Việc hôm nay" dưới thẻ ngày; tới giờ có Xong · 10 phút nữa · 1 giờ nữa; iPhone hỏi quyền ngay khi bấm "Nhắc tôi"; lặp hằng năm theo ngày âm. Uống thuốc dùng cùng kiểu chọn giờ.
 ## Đã kiểm
