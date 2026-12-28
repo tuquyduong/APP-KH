@@ -19,3 +19,10 @@
 - Thử tay: /admin/ao → chạm một áo → "Xem chạy thật"; → "Thêm áo mới" → chọn ảnh → "Xem".
 
 HEAD ĐÃ KIỂM: 05c004a1e7cc067f8648aea24368f31f023a1e06
+
+## 28.12.2026 — App KH ghép main `f136d501`, nối vào /admin để gộp
+- Đã áp `noi_vao_admin.patch`; thêm ca D5, E0, E0b (đi từ /admin thật, tải lại, chưa đăng nhập thì không thấy bảng).
+- App KH đọc lại phần sửa sau soát lượt 3 (AoHinh, DipSua, QuanTriAo, KHIOSWEB4): đạt. Dò 40 ngày từ 28/12: khách thấy y như KH-DIP-3.
+- `--day-du` 206 · 0; Chromium: KHDIP4 100/0, KHDIP3 220/0, KHDIPLE 137/0, KHTET1 42/0, KHADMIN1 182/0, 2 75/0, 3A 26/0, 3B 26/0, KHHEN1 63/0, KHIOSWEB4 90/0, KHCOMBO1 45/0.
+
+HEAD ĐÃ KIỂM: f255d2bb607bf71889f58493f2fa5be74207fe3e
