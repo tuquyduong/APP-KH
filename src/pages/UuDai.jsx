@@ -21,6 +21,7 @@ import { bam } from '../components/bam.js';
 import { Med } from '../components/BieuTuong.jsx';
 import MonO, { AnhMon } from '../components/MonO.jsx';
 import { bieuTuongMon } from '../menuLoc.js';
+import { KhoiCombo } from '../components/ComboO.jsx';
 import BangLoaiThe from '../components/BangLoaiThe.jsx';
 import KhoiGoiNap from '../components/KhoiGoiNap.jsx';
 import { TheHoiVienChung } from '../components/TheHoiVien.jsx';
@@ -387,7 +388,7 @@ const VE_VOUCHER = 'ud-vi-voucher', VE_LICH_SU = 'ud-lich-su';
 const cuonToi = (id) => () => { const d = document.getElementById(id); if (d) d.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
 // KH-NAP-UUDAI (chủ quán 13.12 15:06 "Phần nạp tiền nên có trong mục Ưu đãi"): khối gói nạp dùng chung với Menu ở cột phải, ngay dưới ví voucher + lịch sử điểm (đã đăng nhập) /
 // bảng các loại thẻ (vãng lai); tiêu đề kiểu mục của Ưu đãi (sec-head, hoa của demo). Bấm Nạp → `moNapGoi` (chưa đăng nhập: App đưa qua Đăng nhập rồi về đúng gói).
-export default function UuDai({ dangNhap, menu, chonMon, moTaiKhoan, moHang, moNhapMa, moQR, moGioVang, moDangNhap, moHoSo, moVi, moNap, moNapGoi, moDoiQua, dungVoucher, maNoiBat, dungMaSanSale }) {
+export default function UuDai({ dangNhap, menu, chonMon, moTaiKhoan, moHang, moNhapMa, moQR, moGioVang, moDangNhap, moHoSo, moVi, moNap, moNapGoi, moDoiQua, dungVoucher, maNoiBat, dungMaSanSale, dsCombo = [], moCombo }) {
   const daiTrongDai = dangNhap && ndHien('hien.ud.dai');
   return (
     <Man id="rewards">
@@ -398,6 +399,7 @@ export default function UuDai({ dangNhap, menu, chonMon, moTaiKhoan, moHang, moN
           : <div className="top-row mot"><TheMoi chu={{ tieuDe: nd('ud.moi.t'), phu: nd('ud.moi.p'), nut: nd('ud.moi.nut') }} khoa={{ tieuDe: 'ud.moi.t', phu: 'ud.moi.p', nut: 'ud.moi.nut', anh: 'ud.moi.anh' }} anh={ndAnh('ud.moi.anh')} moDangNhap={moDangNhap} /></div>}
         <BannerGioVang mo={moGioVang} />
       </div>
+      {ndHien('hien.ud.combo') && <KhoiCombo dsCombo={dsCombo} ds={menu} mo={moCombo} dau={<div className="sec-head"><Chu k="ud.cb.tieuDe" as="h2" /></div>} />}{/* KH-COMBO-1 (chủ quán 28.12, câu 3A): chạm là vào thẳng combo */}
       <KhoiUuDaiMoi menu={menu} chonMon={chonMon} />
       <div className="ud-hai-cot">
         <div className="ud-cot">

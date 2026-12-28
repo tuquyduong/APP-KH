@@ -71,7 +71,8 @@ const VANG = { id: 2, ten: 'Vàng' }, BAC = { id: 1, ten: 'Bạc' };
   const gio = thu(() => dl.them.reduce((a, d) => G.themMon(a, d.ma, d.so_luong, d.ghi_chu, d.topping, d.co), []));
   k('B3 vào giỏ: Lớn là dòng riêng co "lon"; "thuong" gộp vào dòng Thường (không mang co)',
     J(gio) === J([{ ma: 'TLB', so_luong: 1, ghi_chu: 'Ít đá', co: 'lon' }, { ma: 'TLB', so_luong: 3, ghi_chu: '' }, { ma: 'CFM', so_luong: 1, ghi_chu: '' }]), J(gio));
-  k('B3 App.jsx "Đặt lại" truyền co của dòng vào themMon', /themMon\(g, d\.ma, d\.so_luong, d\.ghi_chu, d\.topping, d\.co\)/.test(docTho('src/App.jsx')));
+  const G56 = await nap('src/gio.js');
+  k('B3 App.jsx "Đặt lại" giữ nguyên cỡ của dòng (themDong)', /them\.reduce\(themDong, gio\)/.test(docTho('src/App.jsx')) && J(G56.themDong([], { ma: 'TPN', so_luong: 2, ghi_chu: '', co: 'lon' })) === J([{ ma: 'TPN', so_luong: 2, ghi_chu: '', co: 'lon' }]));
   k('K5 đơn cũ / POS cũ (mon[] không có co) → giỏ y như trước', J(thu(() => D.monDatLai({ mon: [{ ma: 'TLB', so_luong: 2 }] }, menu))) === J({ them: [{ ma: 'TLB', so_luong: 2, ghi_chu: '' }], boQua: 0 }));
   const DD = await nap('src/dinhDang.js');
   const cau56 = 'Để tiếp tục, bạn cần đọc và đồng ý Chính sách riêng tư và Điều kiện giao dịch chung của quán';

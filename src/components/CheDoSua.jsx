@@ -41,7 +41,7 @@ function quetBut(phone) {
   return ra;
 }
 
-export default function CheDoSua({ di, ds }) {
+export default function CheDoSua({ dsCombo, di, ds }) {
   const [bat, datBat] = useState(dangSua);
   const [nhap, datNhapBang] = useState({}); // khoá → { khoa, gia_tri, nguoi, luc, ban_goc } trên máy chủ
   const [soBan, datSoBan] = useState(() => banDangDung().so_ban);
@@ -187,7 +187,7 @@ export default function CheDoSua({ di, ds }) {
     noi = (
       <Tam dong={() => datBang(null)} lop="cao">
         <div className="cs-dau"><div className="cs-h"><b>{qt('diToiTieu')}</b><button type="button" onClick={() => datBang(null)}>{qt('dong')}</button></div></div>
-        <div className="cs-go">{dsManDi(ds, khoDon.dl && khoDon.dl.data).map((x) => <button type="button" key={x.duong} onClick={() => { datBang(null); di(x.duong); }}>{x.ten}{x.dn && <small data-dn="1">🔒 {qt('canDangNhapKhach')}</small>}</button>)}</div>
+        <div className="cs-go">{dsManDi(ds, khoDon.dl && khoDon.dl.data, dsCombo).map((x) => <button type="button" key={x.duong} onClick={() => { datBang(null); di(x.duong); }}>{x.ten}{x.dn && <small data-dn="1">🔒 {qt('canDangNhapKhach')}</small>}</button>)}</div>
       </Tam>
     );
   } else if (bang && bang.loai === 'chuMan') {

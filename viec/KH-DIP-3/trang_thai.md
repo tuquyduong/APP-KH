@@ -27,3 +27,11 @@ HEAD ĐÃ KIỂM: 7fdd027b75d48f12a3bfad5de9ae57e51a904c1e
 - `--day-du` 204 đạt · 0 hỏng; Chromium: KHDIP3 220/0, KHDIPLE 137/0, KHTET1 42/0.
 
 HEAD ĐÃ KIỂM: 0090ec1a53ff8ea4958d323332d78baa279e04f5
+
+## 28.12.2026 17:20 — App KH ghép main `1fe32355` (combo) để gộp
+- Chủ quán 28.12 17:04: "Ok đưa hồ gươm lên". Dò từng ngày 28/12 → 05/02 trên App: áo Hồ Gươm 30/12 → 02/01, 03/01 → 28/01 ngày thường, 29/01 Ông Táo, 31/01 Tết.
+- Phần đổi sau soát lượt 3 (`0090ec1a`: công tắc Hồ Gươm, tệp lịch, một dòng CSS) do chat App KH đọc lại, không phải người viết: đạt.
+- `--day-du` 205 đạt · 0 hỏng; Chromium: KHDIP3 220/0, KHDIPLE 137/0, KHTET1 42/0, KHCOMBO1 45/0, KHGD1 211/0. Xem bằng mắt màn mở, Trang chủ, Menu, combo, Ưu đãi (390) và Trang chủ 1280.
+- Chưa kiểm: iPhone, Zalo thật.
+
+HEAD ĐÃ KIỂM: 4b13ef4b15fd59235c07bb1702dac44200c36d4a

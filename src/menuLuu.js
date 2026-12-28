@@ -13,7 +13,7 @@ export const menuGiong = (a, b) => !!a && !!b && JSON.stringify(a) === JSON.stri
 export const menuConMoi = (at, bay) => typeof at === 'number' && bay >= at && bay - at < PHUT_MENU_CON_MOI * 60000;
 
 // Ngoài món: giữ cả ảnh nhóm / ô cố định của POS (v43 `nhom_ds`, `o_co_dinh`) để mất mạng Menu vẫn có ảnh nhóm (KH-DON-3). POS cũ không có → không ghi khoá đó.
-const phanThem = (o) => ({ ...(Array.isArray(o.nhom_ds) ? { nhom_ds: o.nhom_ds } : {}), ...(o.o_co_dinh && typeof o.o_co_dinh === 'object' ? { o_co_dinh: o.o_co_dinh } : {}) });
+const phanThem = (o) => ({ ...(Array.isArray(o.nhom_ds) ? { nhom_ds: o.nhom_ds } : {}), ...(o.o_co_dinh && typeof o.o_co_dinh === 'object' ? { o_co_dinh: o.o_co_dinh } : {}), ...(Array.isArray(o.combo) ? { combo: o.combo } : {}) }); // `combo` v74: mở App là thấy ngay như món
 
 /** Đọc bản đã lưu → { dl: { data, topping_toi_da_phan, nhom_ds?, o_co_dinh? }, luc, at } hoặc null (không có / hỏng / sai dạng / rỗng / kho bị chặn). */
 export function docMenuLuu(k = kho) {

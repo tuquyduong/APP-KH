@@ -15,7 +15,7 @@ import { ghiKhoTuMenu } from './monPos.js';
  * phát lại sự kiện này), mỗi GIAY_LAM_MOI_MENU giây khi `trang` là Menu / Trang món / Giỏ / Ưu đãi / Trang chủ (tab hiện — hai màn sau có lưới món kèm giá ưu đãi, KH-UUDAI-GON), và khi vào Thanh toán. Về GIỐNG bản đang hiện → giữ nguyên trạng thái
  * (không vẽ lại); lỗi (mạng, 5xx, 401 — api.js tự báo hết phiên) → giữ bản đang hiện, không báo lỗi, không xoá bản lưu.
  */
-const TRANG_LAM_MOI = ['menu', 'mon', 'giohang', 'uudai', 'trangchu']; // uudai / trangchu: giá đợt / Giờ vàng của thẻ món đổi theo POS (Giờ vàng hết → bỏ giá giảm) — KH-UUDAI-GON
+const TRANG_LAM_MOI = ['menu', 'mon', 'combo', 'giohang', 'uudai', 'trangchu']; // uudai / trangchu: giá đợt / Giờ vàng của thẻ món đổi theo POS (Giờ vàng hết → bỏ giá giảm) — KH-UUDAI-GON
 export function dungMenu(dangNhap, trang = '') {
   const ban = useRef(undefined);
   if (ban.current === undefined) { ban.current = docMenuLuu(); ghiKhoTuMenu(ban.current && ban.current.dl); } // kho thẻ món (nhu cầu + cờ nhãn) đặt TRƯỚC khi màn đầu vẽ (KH-SUA-NHO-4)

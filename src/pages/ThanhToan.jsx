@@ -4,7 +4,8 @@ import { dungTai } from '../dungTai.js';
 import { dungKho } from '../kho.js';
 import { khoGioHoatDong } from '../gioHoatDong.js';
 import { dinhDangGia } from '../dinhDang.js';
-import { duocThanhToan, laNap, laQua, laThe, trangThaiDong } from '../gio.js';
+import { laCombo, duocThanhToan, laNap, laQua, laThe, trangThaiDong } from '../gio.js';
+import { timLuaChon } from '../combo.js';
 import { toppingCua } from '../menuLoc.js';
 import { MA_LOI_DON_QUA, goiNapDs, menhGiaDs } from '../viTien.js';
 import { canNhacQua } from '../quaChaoMung.js';
@@ -13,7 +14,7 @@ import { dungGia } from '../heThong.js';
 import { tenDongThe, khoaDongThe, tenTheoCo } from '../giaHang.js';
 import { soDon } from '../hoaDon.js';
 import {
-  KHOA_DON_GUI, banGhiGui, canGuiLai, chanBoiBanGhi, conChuaRo, cachTraDuoc, dungViCho, traBangTaiKhoan, chanDatGio, docBaoGia, laLoiNap, laLoiThe, maDonDaTra, docGuiDo, ghiGuiDo, guiDonAnToan, huyDon, khoaGui, taoKhoaGui, thanDatDon, viThieu,
+  laLoiCombo, KHOA_DON_GUI, banGhiGui, canGuiLai, chanBoiBanGhi, conChuaRo, cachTraDuoc, dungViCho, traBangTaiKhoan, chanDatGio, docBaoGia, laLoiNap, laLoiThe, maDonDaTra, docGuiDo, ghiGuiDo, guiDonAnToan, huyDon, khoaGui, taoKhoaGui, thanDatDon, viThieu,
 } from '../datDon.js';
 import { DAT_ONLINE } from '../noiDung/caiDat.js';
 import { nd, ndDau, ndPhan } from '../noiDung/nd.js';
@@ -59,7 +60,7 @@ const khoaLoi = (s) => KHOA_LOI_APP.find((k) => nd(k) === s) || 'tt.thongBao';
 // Mệnh giá đối chiếu GET /gift-card — lấy MỚI mỗi lần mở màn (dungLayMoi, như gói nạp), không đọc kho chung cuaTheQua.
 const KHONG_MA = { maGiam: '' };
 const laSo = (x) => typeof x === 'number' && Number.isFinite(x);
-export default function ThanhToan({ gio: gioCa, the, nap, qua, ds, maGiam, vouchers, vouchersGiao, lui, xong, moLichSu, moDon, veGio, veHang, veVi, veQua, danhDauMon, sauHuy, daTra, taiLaiMenu = () => {} }) {
+export default function ThanhToan({ gio: gioCa, the, nap, qua, ds, maGiam, vouchers, vouchersGiao, lui, xong, moLichSu, moDon, veGio, veHang, veVi, veQua, danhDauMon, sauHuy, daTra, taiLaiMenu = () => {}, dsCombo = [] }) {
   const { dsHang } = dungGia();
   const cheDoThe = the !== undefined;
   const cheDoNap = nap !== undefined;
@@ -145,16 +146,17 @@ export default function ThanhToan({ gio: gioCa, the, nap, qua, ds, maGiam, vouch
     return () => clearInterval(id);
   }, [conGiay > 0]);
 
-  const coThe = duocThanhToan(gio, ds, dsHang, dsGoi, dsQua);
+  const coThe = duocThanhToan(gio, ds, dsHang, dsGoi, dsQua, dsCombo);
   // T-03: giỏ đồ uống có món / topping con_hang false trên menu (mở thẳng, tải lại, Back, menu vừa làm mới) → tên POS của món đó; khoá nút vẫn do `coThe`.
-  const hetMon = cheDoThe || motDong ? '' : gio.map((d) => trangThaiDong(d, ds)).map((x) => (x.monHet ? x.mon && x.mon.ten : (x.topHet || [])[0] && x.topHet[0].ten)).find(Boolean) || '';
+  const hetMon = cheDoThe || motDong ? '' : gio.map((d) => trangThaiDong(d, ds, null, null, null, dsCombo)).map((x) => (x.monHet ? (x.mon || x.combo) && (x.mon || x.combo).ten : (x.topHet || [])[0] && x.topHet[0].ten)).find(Boolean) || '';
   // tham số sai / hạng hoặc gói (thẻ, nạp) không còn bán: không báo giá, không đặt
-  const coHetTen = cheDoThe || motDong ? '' : gio.map((d) => [d, trangThaiDong(d, ds)]).filter(([, x]) => x.coHet && !x.monHet).map(([d, x]) => tenTheoCo(x.mon, d.co))[0] || ''; // v55: dòng có cỡ quán không còn bán
+  const coHetTen = cheDoThe || motDong ? '' : gio.map((d) => [d, trangThaiDong(d, ds, null, null, null, dsCombo)]).filter(([, x]) => x.coHet && !x.monHet).map(([d, x]) => tenTheoCo(x.mon, d.co))[0] || ''; // v55: dòng có cỡ quán không còn bán
   const khongBan = cheDoThe ? (!the || (Array.isArray(dsHang) && !coThe)) : cheDoNap ? (!nap || (!!dsGoi && !coThe)) : cheDoQua && (!qua || (!!dsQua && !coThe));
+  const comboDoi = cheDoThe || motDong ? '' : gio.map((d) => trangThaiDong(d, ds, null, null, null, dsCombo)).filter((x) => x.chonLai).map((x) => x.combo.ten)[0] || ''; // v74: quán đổi món trong combo — combo còn bán, chỉ cần chọn lại món
   const { bg, bgCu, dangTinh, loi, loiMa, datBg } = dungBaoGia(gio, tuyGui, coThe && (!giao || !!kg.than)); // giao: chỉ báo giá khi có báo phí còn hạn + đã xác nhận
   const chuaDung = dsChuaDung(bg, tuyGui.vouchers, tuyGui.maGiam); // khối "Voucher chưa dùng được" (KH-VC-2; v51 theo vouchers_xet — KH-VOUCHER-3)
   useEffect(() => { if (loiMa) loiGiao({ code: loiMa, message: loi }); }, [loiMa, loi]); // BAO_PHI_* ở báo giá → bỏ báo phí, mời tính lại
-  useEffect(() => { if (loiMa === 'CO_KHONG_BAN') taiLaiMenu(); }, [loiMa]); // v55: cỡ không còn bán → lấy lại /menu (giỏ đánh dấu dòng cần chọn lại cỡ)
+  useEffect(() => { if (loiMa === 'CO_KHONG_BAN' || laLoiCombo(loiMa)) taiLaiMenu(); }, [loiMa]); // v55: cỡ không còn bán → lấy lại /menu (giỏ đánh dấu dòng cần chọn lại cỡ)
   const soDu = toi.dl && toi.dl.khach ? toi.dl.khach.so_du_vi : null;
   // KH-VI-2: đơn có thẻ hạng / nạp mà khách đang có Quà chào mừng → một dòng nhắc (POS chặn; App không đổi cách trả, không tính tiền).
   const nhacQua = canNhacQua(gio, toi.dl && toi.dl.khach);
@@ -179,11 +181,12 @@ export default function ThanhToan({ gio: gioCa, the, nap, qua, ds, maGiam, vouch
     if (e.code === 'QUA_NHIEU_LAN') { datHetLuc(Date.now() + (Number(dl.thu_lai_sau_giay) || 60) * 1000); datThongBao(e.message); return; }
     if (MA_NGOAI_GIO.includes(e.code)) { datChanPos(e.message); return; }
     if (laLoiThe(e) || laLoiNap(e)) { datMonLoi(true); datThongBao(e.message); return; } // lời POS nguyên văn; nút phụ về Hạng thành viên / về Ví
-    if (e.code === 'CO_KHONG_BAN') { datMonLoi(true); datThongBao(e.message); taiLaiMenu(); return; } // v55: lời của mã (ô Báo lỗi từ quầy / POS); về Giỏ chọn lại cỡ — không tự đổi cỡ, không tự đặt
+    if (e.code === 'CO_KHONG_BAN' || laLoiCombo(e.code)) { datMonLoi(true); datThongBao(e.message); taiLaiMenu(); return; } // v55: lời của mã (ô Báo lỗi từ quầy / POS); về Giỏ chọn lại cỡ — không tự đổi cỡ, không tự đặt
     if (MA_MON[e.code]) {
-      const m = ds.find((x) => x.ma === dl.ma) || ds.flatMap(toppingCua).find((x) => x.ma === dl.ma); // HET_HANG có thể kèm mã TOPPING (v20)
+      const m = ds.find((x) => x.ma === dl.ma) || ds.flatMap(toppingCua).find((x) => x.ma === dl.ma) || dsCombo.flatMap((c) => c.o.flatMap((o) => o.ds)).find((x) => x.ma === dl.ma); // HET_HANG có thể kèm mã TOPPING (v20)
       datMonLoi(true); datThongBao(m ? `${e.message} — ${m.ten}` : e.message);
       danhDauMon({ ma: dl.ma, chu: nd(MA_MON[e.code]) });
+      if (gio.some(laCombo)) taiLaiMenu(); // món trong combo hết: menu mới cho biết ô nào còn món đổi, combo nào hết hẳn
       return;
     }
     // Thẻ quà: 3 mã P5 có câu riêng (dòng dưới); 4xx CÓ code KHÁC chưa xử lý ở trên = POS từ chối đơn quà: lời POS + khoá nút + nút "Về Thẻ quà tặng" (kế hoạch mục 5 ý 8).
@@ -249,13 +252,13 @@ export default function ThanhToan({ gio: gioCa, the, nap, qua, ds, maGiam, vouch
     huyDon(donCho.ma).then(() => { sauHuy(); xong(); }, (e) => { datThongBao(e.message); xong(); });
   };
   const khongGuiLai = guiDo && (guiDo.quaHan || guiDo.da_dung || !canGuiLai(guiDo)); // POS không nhận lại khoá này / đơn giao đã tải lại trang (khối giao không lưu) → chỉ xem Lịch sử / bỏ qua
-  const tenMon = (ma, co) => { const m = ds.find((x) => x.ma === ma); return m ? tenTheoCo(m, co) : ma; }; // v55: "Tên (L)" theo cỡ
+  const tenMon = (ma, co) => { const m = ds.find((x) => x.ma === ma) || dsCombo.find((x) => x.ma === ma); return m ? tenTheoCo(m, co) : ma; }; // v55: "Tên (L)" theo cỡ
   const goiCua = (m) => (dsGoi || []).find((g) => g.ma === m.ma_goi) || null;
   const quaCua = (m) => (dsQua || []).find((g) => String(g.ma) === String(m.ma_menh_gia)) || null;
   const tenTop = (maMon, ma) => (toppingCua(ds.find((x) => x.ma === maMon)).find((x) => x.ma === ma) || {}).ten || ma;
   const dongTop = (m) => (m.topping ? ` ${nd('gio.top', { ds: m.topping.map((t) => `${tenTop(m.ma, t.ma)} ×${t.so_phan}`).join(' · ') })}` : ''); // lần gửi chưa rõ: topping cùng dòng
   const dongMot = (m) => (laQua(m) ? ['gc', quaCua(m)] : laNap(m) ? ['nap', goiCua(m)] : null); // dòng nạp / thẻ quà: [tt, gói POS hoặc null]
-  const tenGui = (m) => { const g = dongMot(m); return g ? (g[1] ? g[1].ten : nd(khoaTt(g[0], 'dong'))) : laThe(m) ? tenDongThe(m, dsHang) : `${tenMon(m.ma, m.co)} ×${m.so_luong}${dongTop(m)}`; };
+  const tenGui = (m) => { const g = dongMot(m); return g ? (g[1] ? g[1].ten : nd(khoaTt(g[0], 'dong'))) : laThe(m) ? tenDongThe(m, dsHang) : laCombo(m) ? `${tenMon(m.ma)} ×${m.so_luong}: ${m.chon.map((x, i) => `${(timLuaChon(dsCombo.find((c) => c.ma === m.ma), i, x) || { ten: tenMon(x.ma) }).ten}${dongTop(x)}`).join(', ')}` : `${tenMon(m.ma, m.co)} ×${m.so_luong}${dongTop(m)}`; };
   const khoaTenGui = (m) => { const g = dongMot(m); return g ? khoaTt(g[0], g[1] ? 'pos' : 'dong') : laThe(m) ? khoaDongThe(m, dsHang) : 'tt.so'; };
 
   // Số dư quyết định cách trả CHỈ lấy từ /toi gọi SAU khi mở màn (KH-NHANH-1 F1); chờ thì công tắc khoá.
@@ -351,6 +354,7 @@ export default function ThanhToan({ gio: gioCa, the, nap, qua, ds, maGiam, vouch
       )}
       {chan && canhBao(chan, '', khoaLoi(chan))}
       {hetMon && !monLoi && canhBao(nd('tt.hetMon', { mon: hetMon }), '', 'tt.hetMon')}
+      {!hetMon && comboDoi && !monLoi && canhBao(nd('cb.tt.doiMon', { ten: comboDoi }), '', 'cb.tt.doiMon')}
       {!hetMon && coHetTen && !monLoi && canhBao(nd('tt.coHet', { mon: coHetTen }), '', 'tt.coHet')}
       {dang && guiLai && canhBao(nd('tt.mang.t'), nd('tt.mang.p'), 'tt.mang.t', 'tt.mang.p')}
       {thongBao && canhBao(thongBao, '', khoaLoi(thongBao))}
@@ -364,7 +368,7 @@ export default function ThanhToan({ gio: gioCa, the, nap, qua, ds, maGiam, vouch
       {cheDoNap ? (monLoi || khongBan || !!loi || !!khoGoi.loi) && <Chu k="nap.tt.veVi" as="button" type="button" className="ghost-btn" onClick={veVi} />
         : cheDoQua ? (monLoi || khongBan || !!loi || !!mg.loi) && <Chu k={khoaTt('gc', 've')} as="button" type="button" className="ghost-btn" onClick={veQua} />
         : cheDoThe ? (monLoi || khongBan || !!loi) && <Chu k="the.tt.veHang" as="button" type="button" className="ghost-btn" onClick={veHang} />
-        : (monLoi || !!hetMon || !!coHetTen) && <Chu k="tt.veGio" as="button" type="button" className="ghost-btn" onClick={veGio} />}
+        : (monLoi || !!hetMon || !!coHetTen || !!comboDoi) && <Chu k="tt.veGio" as="button" type="button" className="ghost-btn" onClick={veGio} />}
       {canPin && <Chu k="tt.datPin" as="button" type="button" className="ghost-btn" onClick={() => datMoDatPin(true)} />}
       {moPin && <PinSheet gui={(pin) => guiDon(pin, moPin.cu)} dong={() => datMoPin(null)} />}
       {moDatPin && <PinSheet dong={() => { datMoDatPin(false); datCanPin(false); }} />}
