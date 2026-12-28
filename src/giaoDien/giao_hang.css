@@ -27,7 +27,7 @@
 .gh-phi .gh-doi{ flex:none; }
 .gh-tinh{ margin-top:12px; display:flex; align-items:center; justify-content:center; gap:8px; }
 .gh-loi{ margin:12px 0 0; }
-.gh-luu-y{ padding:14px 16px; margin-bottom:12px; }
+.gh-luu-y{ padding:14px 16px; margin:12px 0; }
 .gh-luu-y b{ display:block; font-size:13px; font-weight:700; color:var(--pink-deep); margin-bottom:4px; }
 .gh-luu-y p{ margin:0; font-size:12.5px; line-height:1.55; color:var(--ink); }
 /* Theo dõi đơn: thẻ giao */

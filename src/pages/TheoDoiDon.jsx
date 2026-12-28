@@ -191,7 +191,7 @@ export default function TheoDoiDon({ ma, lui, daTra, daHuy, veThanhToan, soMonGi
   const donApp = !!don && (!don.kenh || don.kenh === 'app'); // v12: thẻ mời bật thông báo chỉ cho đơn đặt từ App (đơn quầy `quay` không có tin "sẵn sàng")
   return (
     <Man id="tracking">
-      <DauManCon tieuDe={don ? nd('td.tieuDe', { so: soDon(don.soHd, don.ma) }) : nd('td.tieuDe.cho')} phu={don && dinhDangNgay(don.ngay) ? nd('td.phu', { ngay: dinhDangNgay(don.ngay) }) : ''} lui={lui} canTrai />
+      <DauManCon tieuDe={don ? nd('td.tieuDe', { so: soDon(don.soHd, don.ma) }) : nd('td.tieuDe.cho')} phu={don && dinhDangNgay(don.ngay) ? nd('td.phu', { ngay: dinhDangNgay(don.ngay) }) : ''} lui={lui} />
       {!don && (loi ? <KhungLoi loi={loi} thuLai={taiLai} /> : <div className="khung-tai" aria-busy="true" />)}
       {don && (
         <>
@@ -207,7 +207,7 @@ export default function TheoDoiDon({ ma, lui, daTra, daHuy, veThanhToan, soMonGi
           {(tt === 'da_tra' || tt === 'dang_lam') && !motDong && !giao && <Chu k="td.giuApp" as="div" className="care-disclaimer qr-chu" />}
           {(tt === 'da_tra' || tt === 'dang_lam') && !motDong && !giao && donApp && <TheMoiThongBao cau={tt === 'da_tra' ? 'datXong' : 'dangLam'} />}
           {!theXong && !napXong && <div className="card the-buoc"><CacBuoc tt={tt} chiThe={laDonChiThe(don)} chiNap={chiNap} chiQua={chiQua} phanTram={phanTramThe} giao={gtt} /></div>}
-          {chiQua && tt === 'xong' && <Chu k="gc.td.xem" as="button" type="button" className="checkout-btn" onClick={moTheQua} />}
+          {chiQua && tt === 'xong' && <Chu k="gc.td.xem" as="button" type="button" className="checkout-btn giua" onClick={moTheQua} />}
           {chaoMung || daNap ? null : docHoaDon(don).length > 0 ? <div className="order-card"><HoaDonKhach don={don} /></div> : <>
             {don.mon.length > 0 && <div className="sec-head" style={{ marginTop: 0 }}><Chu k="td.chiTiet" as="h2" /></div>}
             {don.mon.map((m, i) => m.loai === 'the' ? <DongThe key={i} m={m} hang={hangDon} soThang={theDon && theDon.so_thang} /> : m.loai === 'nap' || m.loai === 'gift' ? (

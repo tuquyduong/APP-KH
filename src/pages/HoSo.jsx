@@ -251,7 +251,7 @@ export default function HoSo({ lui }) {
   const doi = (k) => gopToi(cuaToi, k); // hồ sơ POS vừa trả → gộp vào kho chung: thẻ xem trước, Trang chủ, Tài khoản đổi theo, không gọi lại
   return (
     <Man id="profile">
-      <DauManCon canTrai tieuDe={nd('hs.tieuDe')} phu={nd('hs.phu')} lui={lui} />
+      <DauManCon tieuDe={nd('hs.tieuDe')} phu={nd('hs.phu')} lui={lui} />
       <TrangTai tai={tai}>
         {({ khach: ho }) => (
           <>

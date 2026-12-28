@@ -7,7 +7,7 @@
 .csrt-van strong{ font-weight:800; }
 .csrt-van em{ font-style:italic; }
 .csrt-the{ background:var(--white); border-radius:16px; padding:14px 16px; box-shadow:0 2px 10px rgba(142,27,76,.08); margin:0 0 12px; }
-.csrt-dau{ text-align:center; padding:18px 16px 16px; }
+.csrt-dau{ text-align:center; padding:18px 16px 16px; text-wrap:balance; }
 .csrt-h1{ font-size:15px; line-height:1.4; font-weight:800; letter-spacing:.02em; color:var(--pink-dark); margin:0 0 6px; }
 .csrt-phu{ font-size:13px; line-height:1.5; color:var(--muted); margin:0; }
 .csrt-phu em{ font-style:normal; }
