@@ -16,3 +16,7 @@ Chín mẫu cây: `hinh/cay_1..9_*_mo.webp` (đã nối thêm nền phía trên 
 28.12 12:42: sắc đỏ vàng ĐẸP; không thấy gốc cây, chỉ cành lá hoa quả; thể hiện tinh thần đông y dưỡng thể; lời chúc nằm trên băng rôn → bốn mẫu `hinh/bang_ron_1..4_*` (băng rôn là ảnh lụa + chữ thật, `src/components/BangRon.jsx`).
 
 28.12 13:19: THÍCH mẫu 1 "Cành lộc nền đỏ" và 2 "Cành lộc nền vàng", sửa: hình còn cảm giác bị "vẽ"; vẽ lại bằng Flow cho chất lượng, phong phú phong cách → đang làm.
+
+28.12 13:35: bảy mẫu kiểu ảnh chụp đồ thật `hinh/that_1..7_*`.
+
+28.12 14:04: "Làm các mẫu nhìn sung túc lên nữa cây sum xuê. Quả chĩu chịt, nhiều loại cả hoa nhiều màu sắc nhìn đông y dưỡng thể nhưng đừng 'thuốc' quá" → bảy mẫu `hinh/sum_sue_1..7_*` (bỏ cân, cối, nhân sâm, linh chi; còn trà hoa, mật ong, táo đỏ, hạt sen, nụ hồng). CHỜ chọn. Câu lệnh: hai dây quả hoa buông hai bên, giữa để trống từ mép trên tới 60%; lựu hay bị vẽ bổ → soi lại, dùng "Add to prompt" sửa.

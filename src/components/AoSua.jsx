@@ -1,9 +1,9 @@
 // Màn một áo của bảng Áo App (/admin/ao): xem trước · mẫu hình · ngày mặc · lời chúc · chuyển động · các hình · việc khác. Mọi thay đổi đi qua `ghi([[khoá, giá trị], …])` của trang (tự lưu nháp).
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { duongAnh } from '../noiDung/nd.js';
 import { dinhDangNgay } from '../dinhDang.js';
 import { qa, qaDs, tenAo } from '../noiDung/aoApp.js';
-import { BANG_RON, CD_DIP, LAP_DIP, MAU_AO, TRUOC_TOI_DA, congNgay } from '../dipLe.js';
+import { BANG_RON, CD_DIP, LAP_DIP, MAU_AO, TRUOC_TOI_DA, congNgay, doiNgay } from '../dipLe.js';
 import { ghiAnh, ghiBat, ghiChonMau, ghiChu, ghiDat, ghiThemMau, mauCua, tuTinh } from '../aoApp.js';
 import AoXem, { Chon } from './AoXem.jsx';
 import { BANG_RON_TOI_DA } from './BangRon.jsx';
@@ -28,10 +28,14 @@ export function kqNgay(ao, l) {
   return ['ok', qa(l.con <= 0 ? 'kq.dang' : l.con === 1 ? 'kq.mai' : 'kq.con', { con: l.con, so: l.so, ngay: khoang(l) })];
 }
 
-/** Một ô ngày: đang gõ dở (năm chưa đủ bốn số, ô trống) thì chưa lưu; rời ô mà chưa xong thì về ngày cũ. */
-function OMotNgay({ nhan, v, doi, khoa }) {
-  const [go, datGo] = useState(null);
-  return <label className="aq-o">{nhan}<input type="date" value={go === null ? v : go} disabled={khoa} onBlur={() => datGo(null)} onChange={(e) => { const x = e.target.value; if (NGAY.test(x) && x >= NAM_DAU) { datGo(null); doi(x); } else datGo(x); }} /></label>;
+/**
+ * Một ô ngày. Gõ bằng bàn phím hay quay bánh xe thì ô đi qua nhiều ngày trung gian (28 → "2" rồi "28"): mọi lần đổi đều tính từ khoảng ngày LÚC VÀO Ô (`goc`), nên ô kia không bị kéo theo ngày trung gian.
+ * Chưa thành ngày (năm chưa đủ bốn số, ô trống) thì chưa lưu; rời ô mà chưa xong thì về ngày cũ.
+ */
+function OMotNgay({ nhan, dau, d, doi, khoa }) {
+  const [go, datGo] = useState(null), goc = useRef(null);
+  const sua = (x) => { if (!goc.current) goc.current = { tu: d.tu || '', den: d.den || '' }; if (NGAY.test(x) && x >= NAM_DAU) { datGo(null); doi(doiNgay(goc.current, { [dau]: x })); } else datGo(x); };
+  return <label className="aq-o">{nhan}<input type="date" value={go === null ? d[dau] || '' : go} disabled={khoa} onFocus={() => { goc.current = { tu: d.tu || '', den: d.den || '' }; }} onBlur={() => { goc.current = null; datGo(null); }} onChange={(e) => sua(e.target.value)} /></label>;
 }
 /** Ngày mặc. `doi({ tu, den, lap, truoc, uu })`; `trung` = các áo trùng ngày. */
 export function ONgay({ ao, l, trung, hom, doi, khoa }) {
@@ -43,8 +47,8 @@ export function ONgay({ ao, l, trung, hom, doi, khoa }) {
         {ao.kieu !== 'tet' && <label className="aq-o">{qa('macSom')}<select value={Number.isInteger(d.truoc) ? d.truoc : d.lap === 'cn' ? 1 : 0} disabled={khoa} onChange={(e) => doi({ truoc: e.target.value })}>{Array.from({ length: TRUOC_TOI_DA + 1 }, (_, i) => <option key={i} value={i}>{i ? qa('soNgay', { so: i }) : qa('dungNgay')}</option>)}</select></label>}
       </> : <>
         <div className="aq-ng">
-          <OMotNgay nhan={qa('tuNgay')} v={d.tu || ''} khoa={khoa} doi={(x) => doi({ tu: x })} />
-          <OMotNgay nhan={qa('denNgay')} v={d.den || ''} khoa={khoa} doi={(x) => doi({ den: x })} />
+          <OMotNgay nhan={qa('tuNgay')} dau="tu" d={d} khoa={khoa} doi={doi} />
+          <OMotNgay nhan={qa('denNgay')} dau="den" d={d} khoa={khoa} doi={doi} />
         </div>
         <div className="aq-hang"><button type="button" className="aq-nut" disabled={khoa} onClick={() => doi({ tu, den: congNgay(tu, 6) })}>{qa('motTuan')}</button><button type="button" className="aq-nut" disabled={khoa} onClick={() => doi({ tu, den: hetThang(tu) })}>{qa('motThang')}</button></div>
         <label className="aq-o tren">{qa('lap')}<select value={d.lap} disabled={khoa} onChange={(e) => doi({ lap: e.target.value })}>{LAP_DIP.map((x) => <option key={x} value={x}>{qa(`lap.${x}`)}</option>)}</select></label>

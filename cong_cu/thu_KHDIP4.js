@@ -27,9 +27,9 @@ async function chay() {
   const goc = A.dsAo(may());
   k('A1 bảng có đủ áo của danh mục: Tết Dương, Tết Nguyên đán và mọi dịp có sẵn, mỗi áo một mã', goc.length === san.length + 2 && new Set(goc.map((x) => x.id)).size === goc.length);
   k('A2 tám hình theo đúng thứ tự đã duyệt; dịp có sẵn nào cũng đủ tám hình', J(A.KHOA_ANH) === J(['anhMo', 'anhNgang', 'anhLon', 'anhKhach', 'anhGoc', 'anhThe', 'anhNha', 'anhKhac']) && goc.filter((x) => x.kieu === 'san').every((x) => A.KHOA_ANH.every((t) => x.mau[0].a[t])));
-  const MOC = { '2026-12-29': '', '2026-12-30': 'duongLich', '2027-01-02': 'duongLich', '2027-01-03': '', '2027-01-29': 'ongTao', '2027-01-31': 'tet', '2027-02-14': 'valentine', '2027-02-15': 'tet', '2027-03-03': '', '2027-03-08': 'phuNu83', '2027-05-07': '', '2027-05-08': 'ngayMe', '2027-05-09': 'ngayMe', '2027-06-01': 'thieuNhi', '2027-07-07': '', '2027-09-02': 'quocKhanh', '2027-09-15': 'trungThu', '2027-12-22': 'quanDoi', '2027-12-25': 'noel', '2027-12-26': '' };
+  const MOC = { '2026-12-29': '', '2026-12-30': 'duongLich', '2027-01-02': 'duongLich', '2027-01-03': '', '2027-01-29': 'ongTao', '2027-01-31': 'tet', '2027-02-14': 'valentine', '2027-02-15': 'tet', '2027-03-03': '', '2027-03-08': 'phuNu83', '2027-05-07': '', '2027-05-08': 'ngayMe', '2027-05-09': 'ngayMe', '2027-06-01': 'thieuNhi', '2027-07-07': '', '2027-09-02': 'quocKhanh', '2027-09-15': 'trungThu', '2027-12-22': 'quanDoi', '2027-12-25': 'noel', '2027-12-26': '', '2027-12-30': 'duongLich', '2028-12-31': 'duongLich' };
   const sai = Object.entries(MOC).filter(([h, m]) => ten(may(), h) !== m).map(([h, m]) => `${h}: ${ten(may(), h)} ≠ ${m}`);
-  k('A3 chưa đổi gì: đúng lịch đã duyệt (20 ngày mốc ghi tay), ngày thường không áo', !sai.length, sai.join(' · '));
+  k('A3 chưa đổi gì: đúng lịch đã duyệt (22 ngày mốc ghi tay), ngày thường không áo', !sai.length, sai.join(' · '));
   k('A4 phần đặt lại của mọi dịp mặc định trống', [...san, 'duongLich'].every((m) => J(MUC.get(`dip.${m}.dat`).macDinh) === '[]') && MUC.get('dip.macNgay').macDinh === '');
 
   console.log('B. Đổi trên bảng → khoá đúng luật kho, App mặc đúng');
@@ -85,6 +85,7 @@ async function chay() {
   k('C6 nhân bản được MỌI áo, không giá trị nào sai luật kho; mọi bản sao có ảnh màn mở', !s.hong.length && A.dsAo(s.g).filter((x) => x.kieu === 'rieng').length === goc.length + 1 && A.dsAo(s.g).every((x) => x.mau[0].a.anhMo), s.hong[0]);
   k('C10 nhân bản hai lần: tên khác nhau, không dòng nào bị kho từ chối', (() => { const q = kho(); for (let i = 0; i < 3; i++) q.ghi(A.ghiNhanBan(q.g, q.ao('noel'), A.tenMoi('Noel (bản sao)', A.dsAo(q.g)))); return !q.hong.length && new Set(A.dsAo(q.g).map((x) => x.ten)).size === goc.length + 3; })());
   k('C11 áo quán thêm từ trước (chưa có chuyển động) chọn băng rôn → sang bố cục mới, App mới vẽ được băng', (() => { const q = kho({ 'dip.ds': [{ ten: 'Cũ', tu: '2027-03-01', den: '2027-03-02', lap: '1', che: 'lich', xen: 'ngan', chuc: 'Chào', nho: '', mau: 'do', nen: 'toi', anhMo: '/anh/dip/noel_mo.webp', anhGoc: '', anhThe: '', anhRoi: '' }] }); q.ghi(A.ghiDat(q.g, q.ao('r0'), { bangRon: 'do' })); return !q.hong.length && !!q.ao('r0').d.cd && q.ao('r0').d.bangRon === 'do'; })());
+  k('C13 xem chạy thật mặc đúng áo đang xem, dù áo đang tắt và ngoài ngày', ['noel', 'sale', 'tet', 'duongLich'].every((id) => { const q = kho(); q.ghi(A.ghiBat(q.g, q.ao(id), false)); const v = A.giaTriXem(q.g, q.ao(id), [...MUC.keys()].filter((x) => /^(hien\.)?dip\./.test(x))); return ten(may(v), '2027-06-20') === id && v[`hien.dip.${id}`] === true; }));
   k('C12 thay ảnh tối cho Hồ Gươm → nhớ nền tối (chữ vàng)', (() => { const q = kho(); q.ghi(A.ghiAnh(q.g, q.ao('duongLich'), { anhMo: '/anh/dip/noel_mo.webp' }, 'toi')); return q.ao('duongLich').hinh === 1 && A.mauCua(q.ao('duongLich')).toi; })());
   const s2 = kho(); s2.ghi(A.ghiNhanBan(s2.g, s2.ao('noel'), 'Noel (bản sao)')); const nb = s2.ao('r0');
   k('C7 bản sao Noel: đúng luật kho, đủ tám hình, đang bật nhưng chưa có ngày nên chưa mặc ngày nào', !s2.hong.length && A.KHOA_ANH.every((t) => nb.mau[0].a[t]) && !nb.d.tu && nam.every((h) => ten(s2.g, h) !== 'r0'), s2.hong[0]);
@@ -213,16 +214,30 @@ async function trinhDuyet(pw) {
     const K2 = khoGia(); const p = await mo(K2); await p.locator('[data-loc=ca]').click(); await p.locator('[data-ao=valentine]').click();
     await p.locator('.aq input[type=date]').first().fill('2027-03-01'); await p.locator('.aq input[type=date]').nth(1).fill('2027-03-08');
     k('E11 đặt "Từ ngày" muộn hơn ngày cuối cũ: ô không nhảy về, lưu đúng 01/03 → 08/03', await doi(p, async () => { const d = (K2.nhap['dip.valentine.dat'] || { gia_tri: [{}] }).gia_tri[0]; return d.tu === '2027-03-01' && d.den === '2027-03-08'; }) && (await p.locator('.aq input[type=date]').first().inputValue()) === '2027-03-01', J(K2.nhap));
+    const gocNgay = () => K2.nhap['dip.valentine.dat'].gia_tri[0], phim = async (i, day) => { const o = p.locator('.aq input[type=date]').nth(i); await o.focus(); for (const x of day) { await p.keyboard.press(x); await p.waitForTimeout(40); } await o.blur(); };
+    await p.locator('.aq input[type=date]').first().fill('2027-03-15'); await p.locator('.aq input[type=date]').first().blur(); await p.locator('.aq input[type=date]').nth(1).fill('2027-03-16'); await p.locator('.aq input[type=date]').nth(1).blur();
+    await phim(1, ['ArrowRight', '2', '8']); // en-US: tháng / NGÀY / năm — gõ "2" rồi "8": ô đi qua 02/03
+    k('E11b gõ từng phím "28" vào Đến ngày: Từ ngày không bị kéo theo ngày trung gian', await doi(p, async () => gocNgay().den === '2027-03-28') && gocNgay().tu === '2027-03-15', J(gocNgay()));
+    await phim(0, ['1', '2']); // tháng 1 rồi 12
+    k('E11c gõ từng phím tháng 12 vào Từ ngày: số ngày giữ nguyên 14', await doi(p, async () => gocNgay().tu === '2027-12-15') && gocNgay().den === '2027-12-28', J(gocNgay()));
     const dongB = { ten: 'Áo máy B', tu: '', den: '', lap: '1', che: 'lich', xen: 'ngan', chuc: '', nho: '', mau: 'do', nen: 'sang', anhMo: '/anh/dip/noel_mo.webp', anhGoc: '', anhThe: '', anhRoi: '' };
     await p.locator('#ao-ct .ve').click(); await nut(p, 'Làm áo mới').click(); await p.locator('[data-o=ten]').fill('Áo máy A'); await p.locator('#ao-moi button', { hasText: /^Tiếp$/ }).click();
     K2.nhap['dip.ds'] = { khoa: 'dip.ds', gia_tri: [dongB], nguoi: 'nv', luc: 'may-b' };
     await p.reload(); await p.locator('#ao-ds').waitFor();
     k('E12 đang làm áo mới mà trang tải lại (sang chỗ vẽ ảnh): nút "Làm tiếp" đưa về đúng bước, còn tên', await nut(p, 'Làm tiếp: Áo máy A').isVisible() && await (async () => { await nut(p, 'Làm tiếp').click(); return (await p.locator('.aq-lenh').textContent()).includes('Áo máy A'); })());
-    await p.locator('#ao-moi button', { hasText: 'Thôi' }).click();
+    await p.locator('#ao-moi button', { hasText: 'Bỏ áo đang làm' }).click(); await p.locator('#ao-moi button', { hasText: 'Bỏ hẳn' }).click();
+    k('E12b bỏ áo đang làm phải bấm hai lần; bỏ rồi thì nút về "Làm áo mới"', await nut(p, '+ Làm áo mới').isVisible());
     await p.locator('[data-loc=ca]').click(); await p.locator('.aq-d1', { hasText: 'Áo máy B' }).waitFor();
     K2.nhap['dip.ds'] = { khoa: 'dip.ds', gia_tri: [dongB, { ...dongB, ten: 'Áo máy B hai' }], nguoi: 'nv', luc: 'may-b-2' };
     await p.locator('.aq-d1', { hasText: 'Áo máy B' }).locator('.aq-gat').click();
     k('E13 máy khác vừa thêm áo: máy này không ghi đè, tải bản mới và nói rõ', await doi(p, async () => (await p.locator('.aq-tb').textContent()).includes('Máy khác vừa sửa')) && K2.nhap['dip.ds'].gia_tri.length === 2 && await doi(p, async () => (await p.locator('.aq-d1', { hasText: 'Áo máy B hai' }).count()) === 1), J(K2.nhap['dip.ds'].gia_tri.map((x) => x.ten)));
+    await nut(p, 'Làm áo mới').click(); await p.locator('[data-o=ten]').fill('Áo A hai'); await p.locator('#ao-moi button', { hasText: /^Tiếp$/ }).click(); await p.evaluate(() => { const x = JSON.parse(localStorage.qt_ao_moi); x.dong.anhMo = '/anh/dip/noel_mo.webp'; x.buoc = 2; localStorage.qt_ao_moi = JSON.stringify(x); });
+    await p.reload(); await p.locator('#ao-ds').waitFor(); await nut(p, 'Làm tiếp').click(); K2.nhap['dip.ds'] = { ...K2.nhap['dip.ds'], gia_tri: [...K2.nhap['dip.ds'].gia_tri, { ...dongB, ten: 'Áo máy B ba' }] };
+    await p.locator('#ao-moi button', { hasText: 'Lưu vào lịch áo' }).click(); await doi(p, async () => (await p.locator('.aq-tb').textContent()).includes('Máy khác vừa sửa'));
+    k('E13b lưu áo mới đúng lúc máy khác vừa đổi: không đè, áo đang làm còn nguyên để làm tiếp', K2.nhap['dip.ds'].gia_tri.length === 3 && await p.evaluate(() => JSON.parse(localStorage.qt_ao_moi || '{}').dong?.ten) === 'Áo A hai', J(K2.nhap['dip.ds'].gia_tri.map((x) => x.ten)));
+    await p.reload(); await p.locator('#ao-ds').waitFor(); await p.locator('[data-loc=ca]').click();
+    let lan2 = 0; K2.hong = (pt, d) => pt === 'GET' && d === '/nhap' && ++lan2 === 2; await p.locator('.aq-d1 .aq-gat').first().click();
+    k('E13c lưu xong mà lần đọc lại hỏng: không báo lưu hỏng, vẫn đăng được', await doi(p, async () => (await p.locator('#ao-dang span').textContent()).includes('chưa đăng')) && await p.locator('#ao-dang button', { hasText: 'Đăng cho khách' }).isEnabled(), await p.locator('#ao-dang').textContent()); K2.hong = () => false;
     await p.evaluate(() => { sessionStorage.setItem('nd_sua', '1'); }); await p.locator('[data-ao=noel]').click(); await nut(p, 'Xem chạy thật').click();
     k('E14 đang bật Chế độ sửa vẫn xem chạy được: đúng áo, không thanh sửa', await p.frameLocator('#ao-chay iframe').locator('#splashOverlay .tet-chuc').waitFor({ state: 'attached' }).then(() => true, () => false) && !(await p.frameLocator('#ao-chay iframe').locator('.cms-bar').count()));
     k('E15 khung chỉ để xem: chạm vào không tới App bên trong, không vào được bằng phím', await p.evaluate(() => { const f = document.querySelector('#ao-chay iframe'), c = f.getBoundingClientRect(); return f.inert && document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2) !== f; }));
@@ -316,8 +331,8 @@ async function trinhDuyet(pw) {
     k(`I5 [${rong}] không lỗi trang`, !t.loi.length, t.loi[0]);
     await t.context().close();
   }
-  t = await mo(K, { ao: 'vao' }); await t.locator('#qt-vao-ao').waitFor(); await anh(t, '390_vao');
-  k('I6 ô "Áo App" ở /admin nói đang mặc gì và áo kế tiếp', /Đang mặc/.test(await t.locator('#qt-vao-ao').textContent()) && /Tiếp theo/.test(await t.locator('#qt-vao-ao').textContent()));
+  t = await mo(K, { ao: 'vao' }); await t.locator('#qt-vao-ao').last().waitFor(); await anh(t, '390_vao');
+  k('I6 ô "Áo App" ở /admin nói đang mặc gì và áo kế tiếp', /Đang mặc/.test(await t.locator('#qt-vao-ao').last().textContent()) && /Tiếp theo/.test(await t.locator('#qt-vao-ao').last().textContent()));
   await b.close();
 }
 

@@ -11,7 +11,7 @@ const CHO_GOM = 700; // ms: gõ chữ, kéo ngày liền tay thì gom thành m�
 const xep = (_, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v);
 const giong = (a, b) => JSON.stringify(a, xep) === JSON.stringify(b, xep); // kho có thể trả các trường theo thứ tự khác
 
-/** `khiTrung()`: gọi khi có chỗ máy khác vừa sửa nên không ghi đè. */
+/** `khiTrung(khoá[])`: gọi ngay khi thấy chỗ máy khác vừa sửa nên không ghi đè. */
 export function dungKhoAo(khiTrung) {
   const [nhap, datNhap] = useState(null); // khoá → nháp trên kho; null = chưa tải
   const [tam, datTam] = useState({}); // khoá → giá trị chưa lưu xong
@@ -38,21 +38,22 @@ export function dungKhoAo(khiTrung) {
   const xa = () => {
     clearTimeout(r.hen);
     if (r.chay) return r.chay.then(() => (Object.keys(r.tam).length ? xa() : true));
-    if (!Object.keys(r.tam).length) return Promise.resolve(true);
-    datDangLuu(true); datLoi('');
+    datLoi('');
+    if (!Object.keys(r.tam).length) return tai().then(() => true, (e) => { datLoi(e.message || '…'); return false; });
+    datDangLuu(true);
     r.chay = (async () => {
       try {
         await tai();
         const trung = Object.keys(r.tam).filter((k) => { const co = tren(k); return !giong(co, r.nen[k]) && !giong(co, r.tam[k]); });
         for (const k of trung) { delete r.tam[k]; delete r.nen[k]; }
+        if (trung.length) khiTrung(trung);
         for (const [k, v] of Object.entries(r.tam)) {
           if (giong(v, giaTriChay(MUC.get(k)))) { if (r.nhap[k]) await boNhap(k).catch((e) => { if (e.status !== 404) throw e; }); } else if (!giong(v, tren(k))) await luuNhap(k, v, r.soBan);
           r.nhap = { ...r.nhap }; if (giong(v, giaTriChay(MUC.get(k)))) delete r.nhap[k]; else r.nhap[k] = { ...r.nhap[k], khoa: k, gia_tri: v }; // để màn không nháy về giá trị cũ trong lúc đọc lại
           r.nen[k] = v; // trên kho nay là `v`; trong lúc gửi mà chủ quán đổi tiếp thì phần mới vẫn chờ
           if (r.tam[k] === v) { delete r.tam[k]; delete r.nen[k]; }
         }
-        await tai();
-        if (trung.length) khiTrung();
+        await tai().catch(() => datNhap(r.nhap)); // đã lưu xong: đọc lại hỏng không phải là lưu hỏng
         return true;
       } catch (e) { datLoi(e.message || '…'); return false; } finally { r.chay = null; datTam({ ...r.tam }); datDangLuu(false); }
     })();

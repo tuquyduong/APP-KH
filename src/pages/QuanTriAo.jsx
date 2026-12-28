@@ -14,7 +14,7 @@ import { MUC, dungKhoAo, laKhoaAo } from '../khoAo.js';
 import { giaTriChay, hienGiaTri } from '../components/CheDoSuaBang.jsx';
 import DangNoiDung, { DanhSachHen, cauXong, chuLayLai, chuMat, gopCau, lichCuaKhoa } from '../components/DangNoiDung.jsx';
 import AoSua, { Gat } from '../components/AoSua.jsx';
-import AoMoi, { boDo, docDo } from '../components/AoMoi.jsx';
+import AoMoi, { boDo, docDo, giuDo } from '../components/AoMoi.jsx';
 import TrangBoHinh from '../components/AoHinh.jsx';
 import { Chon } from '../components/AoXem.jsx';
 import '../giaoDien/quan_tri_ao.css';
@@ -76,7 +76,7 @@ function Hop({ ten, dong, children }) {
 }
 
 export default function QuanTriAo() {
-  const kho = dungKhoAo(() => datTb(qa('luuTrung'))), { gt, tam, nhap } = kho;
+  const kho = dungKhoAo((k) => { datTb(qa('luuTrung')); if (k.includes('dip.ds') && nho.moi) giuDo(nho.moi); nho.moi = null; }), { gt, tam, nhap } = kho;
   const [tab, datTab] = useState('lich');
   const [chon, datChon] = useState(() => new URLSearchParams(location.search).get('ao') || ''); // id áo đang mở; 'moi' = làm áo mới
   const [loc, datLoc] = useState('sap');
@@ -119,7 +119,7 @@ export default function QuanTriAo() {
   const thieu = ds.filter((x) => x.bat && !(x.kieu !== 'rieng' && x.d.lap !== '1') && (!x.d.tu || !x.d.den)), thieuAnh = ds.filter((x) => x.kieu === 'rieng' && x.bat && !mauCua(x).a.anhMo);
   const hien = loc === 'tat' ? xep.filter((x) => !x.bat) : loc === 'ca' ? xep : xep.filter((x) => x.bat && lan(x)).slice(0, SAP_TOI);
 
-  const do_ = docDo(), lich = lichCuaKhoa(kho.lich), luc = choAo.map((k) => lich[k]).filter(Boolean).sort()[0];
+  const do_ = docDo(), lich = lichCuaKhoa(kho.lich), coHen = choAo.filter((k) => lich[k]), luc = coHen.map((k) => lich[k]).sort()[0];
   const lamHen = async (f, chu) => { datBan(true); try { await f(); bao(chu); } catch (e) { bao(e.message); } await kho.tai().catch(() => {}); datBan(false); };
   const danhSach = (
     <div className="aq-o2" id="ao-ds">
@@ -142,7 +142,7 @@ export default function QuanTriAo() {
     </div>
   );
   const chiTiet = dangMoi
-    ? <AoMoi gt={gt} ds={ds} hom={hom} y={y} doiY={datY} khiTai={datBan} thoi={() => { boDo(); mo(''); }} xong={(g) => { if (!ghi(g)) return; boDo(); datLoc('ca'); mo(`r${ds.filter((x) => x.kieu === 'rieng').length}`); bao(qa('daLuuVao')); }} />
+    ? <AoMoi gt={gt} ds={ds} hom={hom} y={y} doiY={datY} khiTai={datBan} thoi={() => mo('')} bo={() => { boDo(); mo(''); }} xong={(g) => { const giu = docDo(); if (!ghi(g)) return; nho.moi = giu; boDo(); datLoc('ca'); mo(`r${ds.filter((x) => x.kieu === 'rieng').length}`); bao(qa('daLuuVao')); }} />
     : ao ? <AoSua key={ao.id} ao={ao} gt={gt} ghi={ghi} kiemChu={kiemChu} l={lan(ao)} trung={trung(ao)} hom={hom} khoa={khoa} khiTai={datBan} y={{ ...y, dip: tenAo(ao), toi: mauCua(ao).toi }}
       ve={() => mo('')} hoiXoa={(x) => datHop({ xoa: x })} macNgay={() => ghi(ghiMacNgay(gt, ao))} moBo={() => { datY({ ...y, dip: tenAo(ao), toi: mauCua(ao).toi }); datTab('bo'); }}
       nhanBan={() => { if (!ghi(ghiNhanBan(gt, ao, tenMoi(qa('banSao', { ten: tenAo(ao) }), ds)))) return; datLoc('ca'); mo(`r${ds.filter((x) => x.kieu === 'rieng').length}`); }} />
@@ -154,10 +154,10 @@ export default function QuanTriAo() {
       <div className="aq-than">
         {khoa && <p className="aq-kq chu">{qa('chiXem')}</p>}
         {!dangMoi && <Chon lop="tab" nhan={qa('ten')} v={tab} doi={(x) => { datTab(x); if (!rong) datChon(''); }} ds={['lich', 'bo'].map((x) => [x, qa(`tab.${x}`)])} />}
-        {tab === 'bo' && !dangMoi ? <div className="aq-o2"><TrangBoHinh ds={ds} y={y} doiY={datY} khoa={khoa} moi={() => { datTab('lich'); mo('moi'); }} /></div>
+        {tab === 'bo' && !dangMoi ? <div className="aq-o2"><TrangBoHinh ds={ds} y={y} doiY={datY} khoa={khoa} moi={() => { if (y.dip && (docDo() || { dong: {} }).dong.ten !== y.dip) boDo(); datTab('lich'); mo('moi'); }} /></div>
           : <div className="aq-hai" data-xem={ao || dangMoi ? (chon ? 'ct' : 'ds') : 'ds'}>{danhSach}<div className="aq-o2" id="ao-ct">{chiTiet}</div></div>}
       </div>
-      {cho.length > 0 && !dangMoi && <div className="aq-dang" id="ao-dang"><span>{kho.loi ? qa('luuHong', { ly: kho.loi }) : kho.dangLuu || chuaXong ? qa('dangLuu') : luc ? qa('daHen', { so: cho.length, luc: gioDeDoc(luc) }) : qa('chuaDang', { so: cho.length })}</span>
+      {cho.length > 0 && !dangMoi && <div className="aq-dang" id="ao-dang"><span>{kho.loi ? qa('luuHong', { ly: kho.loi }) : kho.dangLuu || chuaXong ? qa('dangLuu') : luc ? qa('daHen', { so: cho.length, hen: coHen.length, luc: gioDeDoc(luc) }) : qa('chuaDang', { so: cho.length })}</span>
         {kho.loi ? <button type="button" className="aq-nut" onClick={kho.xa}>{qa('thuLai')}</button> : <>
           {choAo.length > 0 && !khoa && <button type="button" className="aq-nut trong" disabled={ban} onClick={() => datHop('bo')}>{qa('boHet')}</button>}
           <button type="button" className="aq-nut hong" disabled={ban || chuaXong} onClick={() => datHop('dang')}>{qa('xemDang')}</button></>}</div>}
