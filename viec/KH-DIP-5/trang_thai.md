@@ -20,3 +20,5 @@ Chín mẫu cây: `hinh/cay_1..9_*_mo.webp` (đã nối thêm nền phía trên 
 28.12 13:35: bảy mẫu kiểu ảnh chụp đồ thật `hinh/that_1..7_*`.
 
 28.12 14:04: "Làm các mẫu nhìn sung túc lên nữa cây sum xuê. Quả chĩu chịt, nhiều loại cả hoa nhiều màu sắc nhìn đông y dưỡng thể nhưng đừng 'thuốc' quá" → bảy mẫu `hinh/sum_sue_1..7_*` (bỏ cân, cối, nhân sâm, linh chi; còn trà hoa, mật ong, táo đỏ, hạt sen, nụ hồng). CHỜ chọn. Câu lệnh: hai dây quả hoa buông hai bên, giữa để trống từ mép trên tới 60%; lựu hay bị vẽ bổ → soi lại, dùng "Add to prompt" sửa.
+
+28.12 14:32: "Nhìn sang trọng hiện đại hơn. Hoặc bây giờ bạn tự đề xuất đi. Dùng flow vẽ lại nhiều phong cách" → tám mẫu kiểu ảnh quảng cáo `hinh/sang_1..8` (1 lụa khai màn, 2 trang sức vàng, 3 vòm nắng đỏ, 4 trà bay, 5 sơn mài, 6 thuỷ tinh, 7 xanh ngọc, 8 ngà tối giản), băng rôn phẳng `bang_phang_do / bang_phang_vang`. Chat đề xuất mẫu 1, dự phòng 2. CHỜ chủ quán chọn. Phần trên hình được kéo giãn cho màn dài (768×1662), công thức ở nháp.

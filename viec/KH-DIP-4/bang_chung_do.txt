@@ -3,4 +3,4 @@ Gốc (viec/KH-DIP-3 7ef03fa8), chạy bài thu_KHDIP4 mới: 0 đạt · 1 hỏ
 Nhánh: tĩnh 37 đạt · 0 hỏng; có Chromium 97 đạt · 0 hỏng.
 SỐ CA cong_cu/thu_KHDIP4.js: 37
 SỐ CA cong_cu/thu_KHTET1.js: 13
-SỐ CA cong_cu/thu_KHIOSWEB4.js: 18
+SỐ CA cong_cu/thu_KHIOSWEB4.js: 19
