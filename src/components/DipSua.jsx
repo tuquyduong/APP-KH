@@ -1,10 +1,11 @@
 // Bảng sửa "Áo dịp lễ" ở /admin (KH-DIP-LE, chủ quán duyệt bản dùng thử 25.12.2026): danh sách dịp → thêm / sửa / nhân bản / xoá. Mục `dip.ds`; nháp, cập nhật, lịch sử dùng khung CheDoSuaBang.
 import { useRef, useState } from 'react';
-import { ndAnh, nd, ndHien, duongAnh } from '../noiDung/nd.js';
-import { CHE_DIP, DIP_SAN, DUONG_LICH, LAP_DIP, MAU_DIP, dipTrung } from '../dipLe.js';
+import { ndAnh, nd, ndDs, ndHien, duongAnh } from '../noiDung/nd.js';
+import { CHE_DIP, DIP_SAN, LAP_DIP, MAU_DIP, boDip, dipTrung } from '../dipLe.js';
 import { dinhDangNgay } from '../dinhDang.js';
 import { bayGio } from '../bayGio.js';
 import { qt } from '../noiDung/quanTri.js';
+import { LoiVaoAo } from '../pages/QuanTriAo.jsx';
 
 const TRONG = { ten: '', tu: '', den: '', lap: '1', che: 'lich', xen: 'ngan', chuc: '', nho: '', mau: 'do', nen: 'toi', anhMo: '', anhGoc: '', anhThe: '', anhRoi: '' };
 const TET = { ma: 'tet', che: 'lich' };
@@ -47,6 +48,7 @@ export default function DipSua({ v, doi, bao, ChonAnh, dangTai = false, khiTai }
   if (!d) {
     return (
       <div className="dip-ds">
+        <LoiVaoAo />
         <div className="cs-dong"><b>{qt('dip.tet')}</b><div className="cs-hint">{qt('dip.tetGhi')}</div></div>
         <div className="cs-dong"><b>{qt('dip.duongLich')}</b><div className="cs-hint">{qt('dip.duongLichGhi')}</div></div>
         {!v.length && <div className="cs-hint">{qt('dip.trong')}</div>}
@@ -72,7 +74,8 @@ export default function DipSua({ v, doi, bao, ChonAnh, dangTai = false, khiTai }
   const dat = (x) => ra(moi.current.map((y, j) => (j === so ? { ...y, ...x } : y)), soMo.current);
   const o = (k, loai, them2 = {}) => <><div className="cs-l">{qt(`dip.f.${k}`)}</div><input className="cs-in" type={loai} value={d[k]} aria-label={qt(`dip.f.${k}`)} onChange={(e) => dat({ [k]: e.target.value })} {...them2} /></>;
   const chon = (k, ds) => <><div className="cs-l">{qt(`dip.f.${k}`)}</div><select value={d[k]} aria-label={qt(`dip.f.${k}`)} onChange={(e) => dat({ [k]: e.target.value })}>{ds.map((x) => <option key={x} value={x}>{qt(`dip.${k}.${x}`)}</option>)}</select></>;
-  const trung = dipTrung(d, [...v, ...DIP_SAN.map((x) => ({ ...x, che: ndHien(`hien.dip.${x.ma}`) ? 'lich' : 'tat' })), { ...DUONG_LICH, ten: qt('dip.duongLich'), che: ndHien('hien.dip.duongLich') ? 'lich' : 'tat' }, TET], homNay);
+  const bo = boDip({ hien: ndHien, chu: nd, ds: ndDs }); // ngày đã đổi ở /admin/ao
+  const trung = dipTrung(d, [...v, ...bo.san, { ...bo.tet[0], ten: qt('dip.duongLich') }, TET], homNay);
   return (
     <div className="dip-form">
       <button type="button" className="cs-undo" disabled={dangTai} onClick={() => mo(v, -1)}>{qt('dip.veDs')}</button>

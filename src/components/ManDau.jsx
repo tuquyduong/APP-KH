@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { nd, ndAnh, ndDau, ndHien } from '../noiDung/nd.js';
 import { NenManMo, dipHienTai, tetCo } from './DipLe.jsx';
 import { cachNgay, canHienManDau, docNgayDaXem, ghiNgayDaXem, homNayMay, moTuCua, ngheTatManDau } from '../ngayManDau.js';
+import { dangXemAo } from '../xemAo.js';
 import { baoManDau } from './VongCho.jsx';
+import BangRon, { laBangRon } from './BangRon.jsx';
 
 // Màn mở "Mái đình" (demo patch18–23): hiện lại sau `splash.soNgay` ngày (dịp lễ: `splash.soNgayDip`; ngayManDau.js; đã xem trong phiên này thì cũng thôi). Dịp lễ: lần đầu đủ dài, các ngày sau chạy nhanh gấp đôi. Vào app: nút "Bỏ qua" hoặc tự vào sau vài giây.
 // Âm thanh MẶC ĐỊNH TẮT (trình duyệt chỉ cho phát sau một lần chạm), nhớ trong phiên. KH-AMTHANH-2 (chủ quán 25.12): chạm bất kỳ chỗ nào trên màn mở CHỈ để
@@ -26,6 +28,7 @@ const MS_NHOE_AM = 700;
 
 export default function ManDau() {
   const [{ hien0, he }] = useState(() => {
+    if (dangXemAo()) return { hien0: true, he: 1 }; // khung "Xem chạy thật" ở /admin/ao: luôn chạy đủ dài
     const daXem = docNgayDaXem(), hom = homNayMay(), coAo = tetCo('manMo');
     const hien0 = TU_CUA && doc(KHOA_DA_XEM) !== '1' && canHienManDau(daXem, hom, Number(nd(coAo ? 'splash.soNgayDip' : 'splash.soNgay')));
     return { hien0, he: coAo && cachNgay(daXem, hom) < DIP_CU_NGAY && dipHienTai().co(daXem) ? NHANH : 1 };
@@ -75,8 +78,7 @@ export default function ManDau() {
 
   useEffect(() => {
     if (!an) return undefined;
-    ghi(KHOA_DA_XEM, '1');
-    ghiNgayDaXem(homNayMay());
+    if (!dangXemAo()) { ghi(KHOA_DA_XEM, '1'); ghiNgayDaXem(homNayMay()); } // xem thử không tính là đã xem
     const t = setTimeout(() => datHien(false), MS_MO_DAN);
     return () => clearTimeout(t);
   }, [an]);
@@ -117,7 +119,8 @@ export default function ManDau() {
         <div className="e3-em"><img src={ndAnh('splash.logo')} alt="" {...ndDau('splash.logo')} /></div>
         <div className="e3-tw" role="img" aria-label={nd('brand.ten')}>{chu('w1')}{chu('w2')}{chu('w3')}</div>
         {/* Áo dịp lễ: bố cục thoáng (chủ quán 25.12) — chỉ logo, tên quán, MỘT lời chúc; ngày thường giữ khẩu hiệu */}
-        {tetCo('manMo') ? (dip.ao.chuc ? <div className={`tet-chuc${dip.ao.nenSang ? ' nen-sang' : ''}`} {...ndDau(dip.dau('chuc'))}>{dip.ao.chuc}</div> : null) : <>
+        {tetCo('manMo') ? (laBangRon(dip.ao.bangRon, dip.ao.chuc) ? <BangRon kieu={dip.ao.bangRon} chu={dip.ao.chuc} nenSang={dip.ao.nenSang} phu={{ chu: nd('brand.slogan'), dau: ndDau('brand.slogan') }} {...ndDau(dip.dau('chuc'))} />
+          : dip.ao.chuc ? <div className={`tet-chuc${dip.ao.nenSang ? ' nen-sang' : ''}`} {...ndDau(dip.dau('chuc'))}>{dip.ao.chuc}</div> : null) : <>
           <div className="e3-dv" aria-hidden="true"><i /><b /><i /></div>
           <div className="e3-tg khau-hieu" {...ndDau('brand.slogan')}>{nd('brand.slogan')}</div>
         </>}

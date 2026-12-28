@@ -30,7 +30,17 @@ export const DIP_SAN = [
 export const HO_GUOM = { ma: 'duongLich', anh: 'duong_lich', mau: 'do', cd: 'lap', roi: 'khac' };
 
 const ANH = [['anhMo', 'mo', 'ảnh màn mở', '9:16'], ['anhNgang', 'ngang', 'nền NGANG của màn mở (máy tính bảng, máy tính) — đổi ảnh dọc thì đổi cả ảnh này', '3:2'], ['anhLon', 'lon', 'ảnh lớn Trang chủ', 'tự do'],
+  ['anhKhach', 'ngang', 'nền màn khách ở quầy (máy POS đọc)', '8:5'],
   ['anhGoc', 'goc', 'hình góc màn (nền trong suốt)', 'tự do'], ['anhThe', 'the', 'hình ở thẻ hội viên (nền trong suốt)', 'tự do'], ['anhNha', 'nha', 'hình nhỏ ở nút Trang chủ (nền trong suốt)', '1:1'], ['anhKhac', 'khac', 'hình nhỏ ở các nút khác (nền trong suốt)', '1:1']];
+const TRONG_ANH = { anhMo: 'anhTrong', anhNgang: 'anhTrong', anhLon: 'anhTrong', anhKhach: 'anhTrong', anhGoc: 'anhTrong', anhThe: 'anhTrong', anhNha: 'anhTrong', anhKhac: 'anhTrong' };
+const toanChu = (ds) => Object.fromEntries(ds.map((x) => [x, 'chu']));
+/** Phần chủ quán đặt lại ở /admin/ao (ngày, màu, chuyển động, băng rôn, mẫu hình đang dùng) — các trường: dipLe.js TRUONG_DAT (bài thử so). */
+const mucDat = (ma, man, ten) => ({ khoa: `dip.${ma}.dat`, man, ten: `${ten}: ngày mặc, màu, chuyển động, băng rôn (sửa ở Quản trị › Áo App)`, loai: 'danhsach', macDinh: [], truong: toanChu(['tu', 'den', 'lap', 'truoc', 'uu', 'mau', 'nen', 'cd', 'bangRon', 'hinh']), truongThem: ['tu', 'den', 'lap', 'truoc', 'uu', 'mau', 'nen', 'cd', 'bangRon', 'hinh'] });
+/** Các mẫu hình chủ quán thêm cho dịp có sẵn; mẫu gốc là bộ ảnh `dip.<mã>.anh…`. */
+const mucMau = (ma, man, ten) => ({ khoa: `dip.${ma}.mauThem`, man, ten: `${ten}: các mẫu hình thêm (sửa ở Quản trị › Áo App)`, loai: 'danhsach', macDinh: [], truong: { ten: 'chu', nen: 'chu', ...TRONG_ANH }, truongThem: ['nen', ...Object.keys(TRONG_ANH)] });
+/** Mục của Tết Dương lịch (khungChung.js gộp). */
+export const mucDatDuongLich = (man) => mucDat('duongLich', man, 'Tết Dương lịch');
+
 const mucAnh = (d, man, ten) => ANH.map(([k, t, mo, tiLe]) => ({ khoa: `dip.${d.ma}.${k}`, man, ten: `${ten}: ${mo}`, loai: 'anh', macDinh: `/anh/dip/${d.anh}_${t}.webp`, tiLe }));
 
 /** Mục /admin của mọi dịp có sẵn (khungChung.js gộp vào nhóm của nó). */
@@ -42,6 +52,7 @@ export const mucDipSan = (man) => [
       { khoa: `hien.dip.${d.ma}`, man, ten: `${d.ten}: tự mặc áo (${d.ngay})${d.tat ? ' — chỉ bật khi quán có chương trình' : ''}`, loai: 'battat', macDinh: !d.tat },
       chu('chuc', 'lời chúc trên màn mở và dưới lời chào Trang chủ', d.chuc, 60), chu('nho', 'dòng nhỏ sau lời chúc ở Trang chủ', d.nho, 40), chu('nhan', 'nhãn trên ảnh lớn Trang chủ', d.nhan || d.ten, 24),
       ...mucAnh(d, man, d.ten),
+      mucDat(d.ma, man, d.ten), mucMau(d.ma, man, d.ten),
     ];
   }),
   { khoa: 'dip.duongLich.hoGuom', man, ten: 'Tết Dương lịch: dùng hình Hồ Gươm thay áo đỏ son', loai: 'battat', macDinh: true },

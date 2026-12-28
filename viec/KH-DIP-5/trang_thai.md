@@ -1,0 +1,30 @@
+# KH-DIP-5 — Áo khai trương
+Chủ quán yêu cầu 27.12.2026 20:50. Hai mẫu đầu (nâng trà trước hiên, bó sen) KHÔNG chọn.
+28.12 04:31: "Làm lại riêng khai trương nhiều lựa chọn, kiểu một sự khởi đầu mới, hạnh phúc, tươi sáng mang lại niềm vui, năng lượng tích cực, màu sắc tươi vui".
+Tám màn mở nháp trong `hinh/`, CHỜ chủ quán chọn mẫu, số ngày, ngày bắt đầu. Chọn xong mới vẽ ảnh ngang + tờ 4 hình trang trí. Chưa viết mã.
+Mẫu 6 (cả nhà): quần áo bà và hai bé hơi giống kiểu Trung Hoa, nếu chọn thì sửa thành áo dài Việt trước.
+
+28.12 08:08: CHỌN Ý mẫu 7 "Cây hoa trong tách trà". "Kiểu như cây lá sum xuê nhiều màu sắc cả các quả nữa… Làm thêm mẫu". Ngày và số ngày: chỉnh sau trong cài đặt. Muốn trang riêng chỉ cho khai trương.
+Chín mẫu cây: `hinh/cay_1..9_*_mo.webp` (đã nối thêm nền phía trên để lời chúc không chạm tán lá). CHỜ chủ quán chọn.
+
+28.12 08:29: CHỌN mẫu cây 5 "Cây lớn giữa vườn hoa", "phát triển thêm, nhìn thật thịnh vượng cát tường" → sáu mẫu `hinh/vuon_1..6_*`. CHỜ chọn.
+
+28.12 09:21: CHỌN "Nắng vàng", sửa: không quả bổ ra, thêm dược liệu + ấm trà đông y, trời ngũ sắc, làm thêm mẫu → sáu mẫu `hinh/duoc_lieu_1..6_*`. CHỜ chọn.
+
+28.12 12:26: KHÔNG chọn mẫu ngũ sắc (hơi tâm linh); muốn dược liệu bày lên bàn trang trọng, kiểu phát tài phát lộc vàng đỏ → năm mẫu `hinh/vang_do_1..5_*` (1 và 4 nền đỏ, chữ vàng). CHỜ chọn. Luật hình: không tay nắm mặt thú, không hoạ tiết chữ Hán.
+
+28.12 12:42: sắc đỏ vàng ĐẸP; không thấy gốc cây, chỉ cành lá hoa quả; thể hiện tinh thần đông y dưỡng thể; lời chúc nằm trên băng rôn → bốn mẫu `hinh/bang_ron_1..4_*` (băng rôn là ảnh lụa + chữ thật, `src/components/BangRon.jsx`).
+
+28.12 13:19: THÍCH mẫu 1 "Cành lộc nền đỏ" và 2 "Cành lộc nền vàng", sửa: hình còn cảm giác bị "vẽ"; vẽ lại bằng Flow cho chất lượng, phong phú phong cách → đang làm.
+
+28.12 13:35: bảy mẫu kiểu ảnh chụp đồ thật `hinh/that_1..7_*`.
+
+28.12 14:04: "Làm các mẫu nhìn sung túc lên nữa cây sum xuê. Quả chĩu chịt, nhiều loại cả hoa nhiều màu sắc nhìn đông y dưỡng thể nhưng đừng 'thuốc' quá" → bảy mẫu `hinh/sum_sue_1..7_*` (bỏ cân, cối, nhân sâm, linh chi; còn trà hoa, mật ong, táo đỏ, hạt sen, nụ hồng). CHỜ chọn. Câu lệnh: hai dây quả hoa buông hai bên, giữa để trống từ mép trên tới 60%; lựu hay bị vẽ bổ → soi lại, dùng "Add to prompt" sửa.
+
+28.12 14:32: "Nhìn sang trọng hiện đại hơn. Hoặc bây giờ bạn tự đề xuất đi. Dùng flow vẽ lại nhiều phong cách" → tám mẫu kiểu ảnh quảng cáo `hinh/sang_1..8` (1 lụa khai màn, 2 trang sức vàng, 3 vòm nắng đỏ, 4 trà bay, 5 sơn mài, 6 thuỷ tinh, 7 xanh ngọc, 8 ngà tối giản), băng rôn phẳng `bang_phang_do / bang_phang_vang`. Chat đề xuất mẫu 1, dự phòng 2. CHỜ chủ quán chọn. Phần trên hình được kéo giãn cho màn dài (768×1662), công thức ở nháp.
+
+28.12 16:59: "Theo tôi bạn tạo ảnh đã cho dễ rồi tạo phim sau cho nhanh. Tạo thêm nhiều lựa chọn nữa" → từ nay đưa ẢNH trước, chọn xong mới làm phim. Thêm mười hai mẫu `hinh/sang_9..20` (9 cửa mở đón nắng, 10 nơ lụa đỏ, 11 vách vàng lá, 12 bàn tiệc nhìn từ trên, 13 đỏ trên đỏ, 14 thác hoa, 15 quầy trà mới, 16 xanh đêm, 17 bậc thềm vàng, 18 mặt nước, 19 hoa giấy ngà, 20 hồng đào). Đề xuất mẫu 11. CHỜ chọn. Mẫu 9, 11, 17 nền vàng: tên quán phải đổi sang màu nâu sẫm (đang thử bằng filter, chưa vào mã).
+
+28.12 17:13: "Bạn nên xem menu của chúng ta rồi chiết lý về sức khoẻ đó là mang lại giải pháp thực phẩm bổ dưỡng. Chúng ta sẽ mang 1 thông điệp tích cực tử tế mang lại lợi ích cho khách hàng, hãy xem các sản phẩm của chúng ta rồi làm" → chín mẫu `hinh/lanh_21..29` vẽ từ món thật (menu 49 món đọc ở `/api/kh/menu` 28.12), chén sen sứ trắng viền vàng của quán, nguyên liệu bày trong đĩa. Mỗi mẫu một câu (dòng thứ ba dưới khẩu hiệu, phải thành mục sửa được ở /admin):
+21 "Bốn mùa, mỗi ngày một chén lành" · 22 "Ăn lành, uống lành, khoẻ từ bữa hằng ngày" (ĐỀ XUẤT) · 23 "Nguyên liệu thật, nấu bằng lòng tử tế" · 24 "Ninh chậm từng thố, nuôi khoẻ từ bên trong" · 25 "Rau quả tươi, một ngày đầy năng lượng" · 26 "Ấm trà lành, để mình ngồi lại gần nhau" · 27 "Ăn lành, đẹp từ bên trong" · 28 "Một chén lành, gửi người mình thương" · 29 "Mời bạn vào, dùng một chén lành".
+Câu chữ chỉ nói nuôi dưỡng, không nói chữa bệnh, giải độc. CHỜ chọn.

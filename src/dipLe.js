@@ -80,18 +80,28 @@ const laSale = (n) => n.d === n.m && n.m >= 2;
 /** Số của ngày sale ("3.3"); không phải ngày sale → ''. */
 export const soSale = (chuoi) => { const n = ngayCua(chuoi); return n && laSale(n) ? `${n.d}.${n.m}` : ''; };
 
+/** Mặc sớm mấy ngày trước ngày chính (chỉ hai kiểu ngày App tự tính): dịp Chủ nhật mặc trước một ngày, ngày sale đúng ngày — đổi được ở /admin/ao. */
+export const TRUOC_TOI_DA = 7;
+const truocCua = (d) => (Number.isInteger(d.truoc) ? d.truoc : d.lap === 'cn' ? 1 : 0);
+const ngayTuJd = (j) => { const n = LUNAR.jdToDate(j); return `${n.y}-${String(n.m).padStart(2, '0')}-${String(n.d).padStart(2, '0')}`; };
+export const congNgay = (chuoi, so) => ngayTuJd(jd(chuoi) + so);
+export const cachNgayDip = (a, b) => jd(b) - jd(a);
+/** Số của ngày sale gần nhất trong `truoc` ngày tới (mặc áo sớm vẫn viết đúng số). */
+export const soSaleGan = (chuoi, truoc = 0) => { for (let i = 0; i <= truoc; i++) { const s = soSale(i ? congNgay(chuoi, i) : chuoi); if (s) return s; } return ''; };
+
 /** Ngày `chuoi` có nằm trong khoảng của dịp `d` không (chưa xét chế độ). Khoảng sai → false. */
 export function trongDip(d, chuoi) {
   if (d.ma === MA_TET) return trongTet(chuoi);
   const hom = String(chuoi || '').slice(0, 10);
-  if (d.lap === 'sale') return !!soSale(hom);
-  if (d.lap === 'cn') { const n = ngayCua(hom), l = n && n.m === d.thang ? chuNhatThu(n.y, d.thang, d.thu) - jd(hom) : -1; return l === 0 || l === 1; } // Chủ nhật thứ 2, 3 luôn từ mùng 8 trở đi → ngày trước đó cùng tháng
+  if (d.lap === 'sale') return !!soSaleGan(hom, truocCua(d));
+  if (d.lap === 'cn') { const n = ngayCua(hom), l = n && n.m === d.thang ? chuNhatThu(n.y, d.thang, d.thu) - jd(hom) : -1; return l >= 0 && l <= truocCua(d); } // Chủ nhật thứ 2, 3 luôn từ mùng 8 trở đi → 7 ngày trước đó vẫn cùng tháng
   if (!laNgay(hom) || !laNgay(d.tu) || !laNgay(d.den) || d.den < d.tu) return false;
   if (d.lap === 'd') return trongVong(hom.slice(5), d.tu.slice(5), d.den.slice(5));
   if (d.lap === 'a') return trongAm(d, hom);
   return hom >= d.tu && hom <= d.den;
 }
-const soNgay = (d) => (d.ma === MA_TET ? 17 : { sale: 1, cn: 2 }[d.lap] || jd(d.den) - jd(d.tu) + 1);
+const soNgay = (d) => (d.ma === MA_TET ? 17 : ['sale', 'cn'].includes(d.lap) ? truocCua(d) + 1 : jd(d.den) - jd(d.tu) + 1);
+const uuTruoc = (a, b) => (b.uu ? 1 : 0) - (a.uu ? 1 : 0); // "Ưu tiên áo này" ở /admin/ao
 
 /**
  * Dịp khoác hôm nay trong `ds` (mỗi ngày MỘT áo): "Bật ngay" thắng; rồi tới dịp theo lịch. Trùng ngày → dịp ngắn ngày hơn;
@@ -100,13 +110,15 @@ const soNgay = (d) => (d.ma === MA_TET ? 17 : { sale: 1, cn: 2 }[d.lap] || jd(d.
 export function chonDip(ds, chuoi) {
   const bat = ds.find((d) => d.che === 'bat');
   if (bat) return bat;
-  const co = ds.filter((d) => d.che === 'lich' && trongDip(d, chuoi)).sort((a, b) => soNgay(a) - soNgay(b));
-  if (co.length > 1 && co.some((d) => d.xen === 'xen')) return co[jd(chuoi) % co.length];
+  const co = ds.filter((d) => d.che === 'lich' && trongDip(d, chuoi)).sort((a, b) => uuTruoc(a, b) || soNgay(a) - soNgay(b));
+  if (co.length > 1 && !co[0].uu && co.some((d) => d.xen === 'xen')) return co[jd(chuoi) % co.length];
   return co[0] || null;
 }
 
 /** Áo hôm nay khi có cả 21 dịp có sẵn: dịp chủ quán tự thêm (`rieng`) và áo Tết chọn như cũ; dịp của quán thắng thì dùng luôn, không thì mới so với dịp có sẵn (`san`). Dịp của quán đặt "xen kẽ" → thay nhau từng ngày với mọi dịp trùng, kể cả dịp có sẵn. */
 export function chonAo(rieng, tet, san, chuoi) {
+  const het = [...rieng, ...tet, ...san], buoc = het.find((x) => x.che === 'bat') || (het.some((x) => x.uu && x.che === 'lich' && trongDip(x, chuoi)) ? chonDip(het, chuoi) : null);
+  if (buoc) return buoc; // mặc ngay, hoặc có áo được ưu tiên: thắng mọi nhóm
   const d = chonDip([...rieng, ...tet], chuoi);
   if (d && d.che !== 'bat' && d.xen === 'xen') return chonDip([...rieng, ...tet, ...san], chuoi);
   return d && (rieng.includes(d) || d.che === 'bat') ? d : chonDip([...san, ...tet], chuoi);
@@ -126,4 +138,63 @@ export function thieuDip(d) {
   if (!laNgay(d.tu) || !laNgay(d.den)) return 'ngay';
   if (d.den < d.tu) return 'nguoc';
   return d.anhMo ? '' : 'anh';
+}
+
+// ---------- Chủ quán chỉnh ở bảng điều khiển /admin/ao (KH-DIP-4, chủ quán duyệt 28.12.2026) ----------
+/** Kiểu chuyển động ('dung' = đứng yên). Luật vẽ ở giaoDien/dip_tet.css mục 11. */
+export const CD_DIP = ['roi', 'bay', 'luon', 'luot', 'lap', 'tuyet', 'khoi', 'dung'];
+/** Kiểu lời chúc: '' = chữ thường, còn lại là băng rôn (components/BangRon.jsx). */
+export const BANG_RON = ['do', 'vang'];
+export const MAU_AO = [...MAU_DIP, 'tim', 'dong'];
+/** Phần chủ quán đặt lại cho một dịp có sẵn: mục `dip.<mã>.dat` = [] (nguyên gốc) hoặc [một dòng toàn chuỗi]. */
+export const TRUONG_DAT = ['tu', 'den', 'lap', 'truoc', 'uu', 'mau', 'nen', 'cd', 'bangRon', 'hinh'];
+/** Ghép phần đặt lại vào dịp gốc; ô nào trống hoặc sai thì giữ gốc. */
+export function ghepDat(goc, ds) {
+  const o = (Array.isArray(ds) && ds[0]) || {}, d = { ...goc };
+  if (goc.lap === 'cn' || goc.lap === 'sale') { if (/^\d$/.test(o.truoc || '') && +o.truoc <= TRUOC_TOI_DA) d.truoc = +o.truoc; }
+  else if (laNgay(o.tu) && laNgay(o.den) && o.den >= o.tu) { d.tu = o.tu; d.den = o.den; if (LAP_DIP.includes(o.lap)) d.lap = o.lap; }
+  if (o.uu === '1') d.uu = true;
+  if (MAU_AO.includes(o.mau)) d.mau = o.mau;
+  if (o.nen) d.toi = o.nen === 'toi';
+  if (CD_DIP.includes(o.cd)) d.cd = o.cd;
+  if (BANG_RON.includes(o.bangRon) || o.bangRon === 'khong') d.bangRon = o.bangRon === 'khong' ? '' : o.bangRon;
+  if (/^\d+$/.test(o.hinh || '')) d.hinh = +o.hinh;
+  return d;
+}
+
+/**
+ * Mọi áo của App theo bộ giá trị đang đọc — MỘT chỗ cho App khách (DipLe.jsx) và bảng /admin/ao. `doc` = { hien, chu, ds }: đọc công tắc, chữ, danh sách theo khoá.
+ * Dịp chủ quán tự thêm chưa có ảnh màn mở → chưa mặc.
+ */
+export function boDip({ hien, chu, ds }) {
+  const ngay = chu('dip.macNgay'), che = (ma, khoa) => (ngay === ma ? 'bat' : hien(khoa) ? 'lich' : 'tat');
+  return {
+    rieng: ds('dip.ds').map((x) => ({ ...x, uu: x.uu === '1' })).filter((x) => x.anhMo),
+    tet: [{ ...ghepDat(DUONG_LICH, ds('dip.duongLich.dat')), che: che(DUONG_LICH.ma, 'hien.dip.duongLich') }, { ma: MA_TET, che: hien('dip.tet.batNgay') ? 'bat' : hien('hien.dip.tet') ? 'lich' : 'tat' }],
+    san: DIP_SAN.map((x) => ({ ...ghepDat(x, ds(`dip.${x.ma}.dat`)), che: che(x.ma, `hien.dip.${x.ma}`) })),
+  };
+}
+export const aoCuaNgay = (bo, chuoi) => chonAo(bo.rieng, bo.tet, bo.san, chuoi);
+
+/** Lần mặc gần nhất kể từ `hom` (đang mặc thì trả khoảng đang mặc): { tu, den, so, con } — `con` ≤ 0 là đang mặc. Dịp "chỉ lần này" đã qua, hoặc dịp hằng năm không có trong 420 ngày → null. */
+export function lanMac(d, hom) {
+  const h = String(hom).slice(0, 10), ra = (tu, den) => ({ tu, den, so: cachNgayDip(tu, den) + 1, con: cachNgayDip(h, tu) });
+  if (!laNgay(h)) return null;
+  if (d.lap === '1' && d.ma !== MA_TET) return laNgay(d.tu) && laNgay(d.den) && d.den >= d.tu && d.den >= h ? ra(d.tu, d.den) : null;
+  let tu = h, den = h;
+  if (trongDip(d, h)) { for (let i = 0; i < 366 && trongDip(d, congNgay(tu, -1)); i++) tu = congNgay(tu, -1); } else {
+    let i = 1;
+    while (i < 420 && !trongDip(d, congNgay(h, i))) i++;
+    if (i === 420) return null;
+    tu = den = congNgay(h, i);
+  }
+  for (let i = 0; i < 366 && trongDip(d, congNgay(den, 1)); i++) den = congNgay(den, 1);
+  return ra(tu, den);
+}
+/** Đổi một đầu của khoảng ngày; vượt qua đầu kia thì dời đầu kia theo, giữ nguyên số ngày. */
+export function doiNgay(d, x) {
+  const m = { tu: d.tu || '', den: d.den || '', ...x };
+  if (!laNgay(m.tu) || !laNgay(m.den) || m.den >= m.tu || !laNgay(d.tu) || !laNgay(d.den)) return m;
+  const dai = Math.max(0, cachNgayDip(d.tu, d.den));
+  return 'tu' in x ? { ...m, den: congNgay(m.tu, dai) } : { ...m, tu: congNgay(m.den, -dai) };
 }

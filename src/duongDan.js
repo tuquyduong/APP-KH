@@ -67,6 +67,7 @@ const BANG = [
 BANG.push(
   { trang: 'quantri', mau: '/admin', tab: null, quanTri: true },
   { trang: 'quantrilichsu', mau: '/admin/lichsu', tab: null, quanTri: true },
+  { trang: 'quantriao', mau: '/admin/ao', tab: null, quanTri: true }, // bảng điều khiển Áo App (KH-DIP-4)
   { trang: 'quantrikiemkhop', mau: '/admin/kiemkhop', tab: null, quanTri: true }, // trang Kiểm khớp POS (KH-KHOP-1) — đường công khai /kiemkhop đã đóng (QĐ 31.10)
 );
 /** Màn khách cho "Đi tới màn" của Chế độ sửa (/admin D6). */

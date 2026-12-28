@@ -1,6 +1,6 @@
 // Danh mục nội dung — KHUNG CHUNG: thanh tab, màn mở, nút chung của khung màn, tên màn trên tab trình duyệt, câu báo lỗi chung, khung lời chào.
 // Khuôn mục và luật: src/noiDung/nd.js (CLAUDE.md §11). macDinh = chữ đang chạy (chép nguyên).
-import { mucDipSan } from './dipCoSan.js';
+import { mucDatDuongLich, mucDipSan } from './dipCoSan.js';
 import { KHAU_HIEU } from '../thuongHieu.js';
 
 const M = 'Khung chung';
@@ -114,7 +114,11 @@ export const KHUNG_CHUNG = [
   chu('dip.duongLich.nhan', 'Tết Dương lịch: nhãn trên banner Trang chủ', 'Năm mới', { toiDa: 20 }),
   // Dịp lễ tự thêm (KH-DIP-LE, chủ quán 25.12): danh sách riêng, bảng sửa riêng (components/DipSua.jsx). Áo Tết giữ các mục ở trên.
   { khoa: 'dip.ds', man: M, ten: 'Áo dịp lễ: các dịp tự thêm (ảnh, màu, ngày bật tắt)', loai: 'danhsach', bang: 'dip', macDinh: [],
-    truong: { ten: 'chu', tu: 'chu', den: 'chu', lap: 'chu', che: 'chu', xen: 'chu', chuc: 'chu', nho: 'chu', mau: 'chu', nen: 'chu', anhMo: 'anhTrong', anhGoc: 'anhTrong', anhThe: 'anhTrong', anhRoi: 'anhTrong' } },
+    truong: { ten: 'chu', tu: 'chu', den: 'chu', lap: 'chu', che: 'chu', xen: 'chu', chuc: 'chu', nho: 'chu', mau: 'chu', nen: 'chu', anhMo: 'anhTrong', anhGoc: 'anhTrong', anhThe: 'anhTrong', anhRoi: 'anhTrong',
+      anhNgang: 'anhTrong', anhLon: 'anhTrong', anhKhach: 'anhTrong', anhNha: 'anhTrong', cd: 'chu', bangRon: 'chu', uu: 'chu' },
+    truongThem: ['anhNgang', 'anhLon', 'anhKhach', 'anhNha', 'cd', 'bangRon', 'uu'] }, // KH-DIP-4: áo làm ở /admin/ao có đủ tám hình; `cd` có giá trị = bố cục mới (dip_tet.css mục 11)
+  chu('dip.macNgay', 'Áo App: mã áo có sẵn đang mặc ngay, bỏ trống là theo lịch (sửa ở Quản trị › Áo App)', '', { toiDa: 20 }),
+  mucDatDuongLich(M),
   ...mucDipSan(M), // 21 dịp có sẵn + hình Hồ Gươm (KH-DIP-3)
   chu('dip.tet.nhan', 'Áo Tết: nhãn trên banner Trang chủ', 'Tết {nam}', { bien: ['nam'], toiDa: 20 }),
 ];
