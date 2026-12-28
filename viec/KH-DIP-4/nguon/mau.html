@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bấm thử làm áo dịp lễ</title>
-<meta name="claude:search" content="Tám mẫu áo Khai trương để chọn và bản bấm thử màn Áo dịp lễ trong trang quản trị App Tứ Quý Đường: đặt ngày mặc áo cho mọi dịp. Chọn một dịp, đọc hướng dẫn ngay dưới từng ảnh, chép câu lệnh vẽ có sẵn tên dịp, tải ảnh lên và xem trước trên điện thoại, máy tính, Trang chủ. Có ô ghi chú để góp ý.">
+<meta name="claude:search" content="Bản bấm thử màn Áo dịp lễ trong trang quản trị App Tứ Quý Đường: đặt ngày mặc áo cho mọi dịp. Chọn một dịp, đọc hướng dẫn ngay dưới từng ảnh, chép câu lệnh vẽ có sẵn tên dịp, tải ảnh lên và xem trước trên điện thoại, máy tính, Trang chủ. Có ô ghi chú để góp ý.">
 <style>
 /*FONT*/
 :root{color-scheme:light dark;--nen:light-dark(#8E1B4C,#3B0B20);--chuNen:#FFF1E4;--vang:#F2C879;--man:#8E1B4C;--vangDam:#A8702A;--muc:#3D2B34;--mo:#77656D;--kem:#FFF9F6;--vien:#E6CFA6;--trang:#fff}
@@ -13,7 +13,7 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}bu
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"></head><body>
 <div class="bo">
-/*KT*/<h2 style="margin-top:44px" id="thu">Đặt ngày và làm áo mới</h2>
+/*KT*/<h1 id="thu">Đặt ngày và làm áo mới</h1>
 <p>Bấm thử như màn thật: đặt ngày mặc áo, đọc hướng dẫn dưới từng ảnh, chép câu lệnh vẽ. Những gì chị đổi ở đây không lên App.</p>
 <style>
 .hai{display:grid;gap:18px;margin-top:16px}@media(min-width:900px){.hai{grid-template-columns:minmax(0,460px) minmax(0,1fr);align-items:start}.xem{position:sticky;top:16px}}
@@ -146,11 +146,9 @@ $('qt').addEventListener('click',async(e)=>{const b=e.target.closest('button');i
 });
 $('qt').addEventListener('input',(e)=>{const m={'f-ten':'ten','f-canh':'canh','f-mau':'mauVe'}[e.target.id];if(!m)return;d[m]=e.target.value;veLenh();if(m==='ten')document.querySelector('.dau b').textContent=d.ten||'Dịp mới'});
 $('qt').addEventListener('change',async(e)=>{const nk={'n-tu':'tu','n-den':'den','n-lap':'lap','n-xen':'xen','n-truoc':'truoc'}[e.target.id];if(nk){d[nk]=nk==='truoc'?+e.target.value:e.target.value;veNgay();$(e.target.id)?.focus();return}const k=e.target.dataset.tai,f=e.target.files&&e.target.files[0];if(!k||!f)return;const cu=d,u=URL.createObjectURL(f);try{await nhan(k,u,cu)}catch{cu.bao[k]=['chu','Không mở được ảnh này. Chị thử ảnh JPG hoặc PNG.']}const s=scrollY;ve();scrollTo(0,s)});
-const KH='aodip6',G=()=>({mk:[...document.querySelectorAll('[name=mk]:checked')].map((x)=>x.value),gk:$('gk').value,dai:document.querySelector('[name=dai]:checked')?.value||'',ngk:$('ngk').value,g1:document.querySelector('[name=g1]:checked')?.value||'',g2:document.querySelector('[name=g2]:checked')?.value||'',gc:$('gc').value});
-try{const s=JSON.parse(localStorage[KH]||'{}');for(const n of['dai','g1','g2'])for(const r of document.getElementsByName(n))r.checked=r.value===s[n];for(const r of document.getElementsByName('mk'))r.checked=(s.mk||[]).includes(r.value);$('gk').value=s.gk||'';$('gc').value=s.gc||'';$('ngk').value=s.ngk||''}catch{}
-document.addEventListener('input',(e)=>{if(e.target.closest('#qt'))return;if(e.target.closest('#khai'))dongBo();try{localStorage[KH]=JSON.stringify(G())}catch{}});
-$('gui').onclick=$('gui2').onclick=(e)=>{const g=G();chep(e.currentTarget,`Áo khai trương và màn làm áo:\n1. Mẫu khai trương: ${g.mk.join(', ')||'chưa chọn'}${g.gk?`. Sửa: ${g.gk}`:''}\n2. Mặc trong: ${g.dai||'chưa chọn'}, bắt đầu ${g.ngk?vn(g.ngk):'chưa có ngày'}\n3. Màn đặt ngày và hướng dẫn: ${g.g1||'chưa chọn'}\n4. Bộ mẫu Sinh nhật quán: ${g.g2||'chưa chọn'}\nGhi chú: ${g.gc||'không'}`);$('guiBao').textContent=$('guiBao2').textContent='Dán vào khung chat giúp em.'};
-function dongBo(){const g=G(),x=CS.find((c)=>c.ma==='khaiTruong');Object.assign(x,san({...x,anh:document.querySelector('[name=mk]:checked')?.dataset.anh||'k1'}));if(g.ngk){x.tu=g.ngk;x.den=g.dai==='Một tuần'?cong(g.ngk,6):motThang(g.ngk)}if(!d||d===x)ve()}
-const ph=$('phong');for(const n of document.querySelectorAll('[data-to]'))n.onclick=()=>{const g=n.querySelector('img'),t=ph.querySelector('img');t.src=g.src;t.alt=g.alt;ph.showModal()};ph.onclick=()=>ph.close();
-dongBo();ve();
+const KH='aodip6',G=()=>({g1:document.querySelector('[name=g1]:checked')?.value||'',g2:document.querySelector('[name=g2]:checked')?.value||'',gc:$('gc').value});
+try{const s=JSON.parse(localStorage[KH]||'{}');for(const n of['g1','g2'])for(const r of document.getElementsByName(n))r.checked=r.value===s[n];$('gc').value=s.gc||''}catch{}
+document.addEventListener('input',(e)=>{if(e.target.closest('#qt'))return;try{localStorage[KH]=JSON.stringify(G())}catch{}});
+$('gui').onclick=(e)=>{const g=G();chep(e.currentTarget,`Màn làm áo dịp lễ:\n1. Màn đặt ngày và hướng dẫn: ${g.g1||'chưa chọn'}\n2. Bộ mẫu Sinh nhật quán: ${g.g2||'chưa chọn'}\nGhi chú: ${g.gc||'không'}`);$('guiBao').textContent='Dán vào khung chat giúp em.'};
+ve();
 }</script></body></html>
