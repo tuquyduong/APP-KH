@@ -12,6 +12,8 @@ cong_cu/thu_KHDIP4.js
 cong_cu/thu_KHIOSWEB4.js
 cong_cu/thu_KHTET1.js
 kiem_tra_truoc_khi_giao.js
+src/duongDan.js
+src/pages/QuanTri.jsx
 public/anh/dip/bang_ron_do.webp
 public/anh/dip/bang_ron_vang.webp
 src/anhAo.js
@@ -56,4 +58,4 @@ cong_cu/thu_KHIOSWEB4.js — hai ca A3 bỏ qua `quan_tri_ao.css` (trang /admin,
 - Chữ của trang quản trị ở một chỗ `src/noiDung/aoApp.js` (cùng luật với `quanTri.js`: cho người quản trị, không vào danh mục nội dung khách).
 - Thử tay: /admin → Áo App → chạm một áo → Xem chạy thật.
 ## Câu hỏi
-(không) — tuyến `/admin/ao` và ô vào ở /admin thuộc tệp của chat App KH: `viec/KH-DIP-4/noi_vao_admin.patch`, thư `YEU_CAU_AODIPLE_GUI_APPKH_28122026.md`.
+(không) — App KH đã áp bản vá khi gộp 28.12 (thêm hai tệp vào Phạm vi). Tuyến `/admin/ao` và ô vào ở /admin thuộc tệp của chat App KH: `viec/KH-DIP-4/noi_vao_admin.patch`, thư `YEU_CAU_AODIPLE_GUI_APPKH_28122026.md`.
