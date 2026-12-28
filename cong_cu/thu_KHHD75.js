@@ -45,7 +45,9 @@ const BANG = [
   k('B1 bốn câu mới sửa được ở /admin; danh mục sạch', () => muc('dh.hoanNgoai.tai_khoan').macDinh === 'Quán đã hoàn {so} vào tài khoản của bạn' && muc('dh.hoanNgoai.den').macDinh === 'Quán đã đền {so} vào tài khoản của bạn'
     && muc('dh.ct.hoan.tai_khoan').macDinh === 'Hoàn vào tài khoản của bạn' && muc('dh.ct.hoan.den').macDinh === 'Đền vào tài khoản của bạn' && ND.kiemDanhMuc(IDX.DANH_MUC).length === 0);
   k('B2 trang Kiểm khớp dò hai trường mới ở /don và /don/:ma', () => ['don_hoan_v75', 'don_ds_hoan_v75'].every((m) => J(KK).includes(`"${m}"`)));
-  k('B3 sáu mã lỗi COMBO_* của hợp đồng v74 có ô chữ', () => ['KHONG_HOP_LE', 'THIEU_O', 'MON_KHONG_DOI', 'MON_NGUNG', 'KHONG_GOP', 'CHI_VOUCHER_TIEN'].every((x) => hd.includes(`"COMBO_${x}"`) && muc(`loiQuay.COMBO_${x}`).loai === 'chu'));
+  k('B3 năm mã lỗi COMBO_* khách thấy có ô chữ, đúng nghĩa quầy; COMBO_CHI_VOUCHER_TIEN chỉ ở báo giá → không ô', () => !muc('loiQuay.COMBO_CHI_VOUCHER_TIEN').khoa && /chương trình khác/.test(muc('loiQuay.COMBO_KHONG_GOP').ten) && ['KHONG_HOP_LE', 'THIEU_O', 'MON_KHONG_DOI', 'MON_NGUNG', 'KHONG_GOP'].every((x) => hd.includes(`"COMBO_${x}"`) && muc(`loiQuay.COMBO_${x}`).loai === 'chu'));
+
+  k('B4 mỗi khoản nối đúng câu của nó ở cả hai màn (cổng GitHub không có trình duyệt nên canh ở nguồn)', () => { const d = doc('src/pages/Don.jsx'); return ['tai_khoan', 'den'].every((x) => d.includes(`${x}: 'dh.hoanNgoai.${x}'`) && d.includes(`${x}: 'dh.ct.hoan.${x}'`)) && /if \(donVeTien\) lamMoi\(\[cuaToi\]\); \}, \[donVeTien\]\)/.test(d); });
 
   let pw = null;
   if (process.env.KHONG_TRINH_DUYET === '1') console.log('  BỎ QUA: KHONG_TRINH_DUYET=1');
@@ -86,8 +88,10 @@ async function trinhDuyet(pw) {
     const t = await ctx.newPage(); const loi = []; t.on('pageerror', (e) => loi.push(e.message));
     const ds = ma === 'LICHSU', man = ds ? '#orderhistory' : '#orderdetail';
     if (khoa) await ctx.addInitScript((gt) => localStorage.setItem('kh_nd_ban', JSON.stringify({ so_ban: 5, gia_tri: gt })), khoa);
-    await t.goto(`http://kh.test/taikhoan/donhang${ds ? '' : '/' + ma}`);
-    await t.waitForSelector(ds ? '#orderhistory .order-card' : '#orderdetail .ct-khoi'); await t.waitForTimeout(250);
+    const [dau, sau] = ma.split('>');
+    await t.goto(`http://kh.test/taikhoan/donhang${ds ? '' : '/' + dau}`);
+    await t.waitForSelector(ds ? '#orderhistory .order-card' : '#orderdetail .ct-khoi');
+    if (sau) { await t.waitForTimeout(250); await t.evaluate((m) => { history.pushState({ kh: 1 }, '', '/taikhoan/donhang/' + m); window.dispatchEvent(new PopStateEvent('popstate')); }, sau); await t.waitForSelector('#orderdetail >> text=Đền vào'); } await t.waitForTimeout(250);
     const chu = (await t.locator(man).innerText()).replace(/\s+/g, ' ');
     const the = ds ? (await t.locator('#orderhistory .order-card').allInnerTexts()).map((x) => x.replace(/\s+/g, ' ')) : [];
     const tran = await t.evaluate((m) => [...document.querySelectorAll(`${m} .ct-khoi, ${m} .order-card`)].some((e) => e.scrollWidth > e.clientWidth + 1), man);
@@ -111,6 +115,8 @@ async function trinhDuyet(pw) {
     const ls = await mo('LICHSU', rong), ct = await mo('3', rong);
     k(`C5 [${rong}] Lịch sử đơn: mỗi khoản một dòng đúng đơn, đơn không có khoản thì không dòng nào; không tràn`, () => ls.ok && ct.ok && BANG.every(([ma, , khoan], i) => ls.the[i].includes(ma) && (ls.the[i].match(/Quán đã (hoàn|đền)/g) || []).length === khoan.length && khoan.every(([c, n]) => ls.the[i].includes(LS[c](so(n))))));
   }
+  const chuyen = await mo('2>4');
+  k('C7 chuyển thẳng từ đơn có tiền về sang đơn khác cũng có tiền về → tải lại số dư lần nữa', () => chuyen.toi === lan['2'].toi + 1 && /Đền vào tài khoản/.test(chuyen.chu));
   const tat = await mo('5', 390, { 'hien.don.hoanNgoai': false });
   k('C6 tắt ở /admin → khối ẩn hẳn', () => tat.ok && !/Quán đã hoàn|Đền vào/.test(tat.chu));
   await trinh.close();

@@ -209,7 +209,7 @@ function DonGon({ don, moVi, ds }) {
   const giao = docGiao(don.giao);
   const hoan = khoanQuanTra(don);
   const traThuc = daTraSauHoan(don);
-  // Số POS đã khác số đã trả mà không có khoản nào ở trên (vd hoàn về ví mẹ) → vẫn phải nói cho khách
+  // Quầy bản trước v75 không gửi khoản hoàn vào tài khoản: số POS đã khác số đã trả thì vẫn phải nói cho khách
   const coHoan = hoan.length > 0 || (traThuc !== null && Number.isInteger(don.da_tra) && traThuc !== don.da_tra);
   const nguoiNhan = giao ? [giao.nguoiNhan, giao.sdtNhan].filter(Boolean).join(' · ') : ''; // SĐT POS đã che sẵn
   return (
@@ -245,8 +245,8 @@ export function ChiTietDon({ ma, lui, moVi, ds }) {
   // Đơn quán huỷ đã hoàn vào ví, hoặc quán hoàn một phần / đền vào tài khoản: làm mới số dư ngầm MỘT lần khi biết số hoàn (ô Số dư ở Ưu đãi / Tài khoản đúng ngay)
   const don = tai.dl && tai.dl.don;
   const hoan = don && don.tien_trinh === 'da_huy' ? soHoan(don) : null;
-  const veTaiKhoan = hoan > 0 || khoanQuanTra(don).some((k) => k.cach === 'tai_khoan' || k.cach === 'den');
-  useEffect(() => { if (veTaiKhoan) lamMoi([cuaToi]); }, [veTaiKhoan]);
+  const donVeTien = hoan > 0 || khoanQuanTra(don).some((k) => k.cach === 'tai_khoan' || k.cach === 'den') ? don.ma || ma : ''; // theo MÃ đơn: chuyển thẳng sang đơn khác cũng có tiền về thì tải lại
+  useEffect(() => { if (donVeTien) lamMoi([cuaToi]); }, [donVeTien]);
   return (
     <Man id="orderdetail">
       <DauManCon tieuDe={don ? nd('dh.ct.tieuDe', { so: soDon(don.so_hd, don.ma || ma) }) : nd('dh.ct.tieuDe.cho')} phu={don && phanDuoiTen(don).length > 0 ? phanDuoiTen(don) : ''} lui={lui} />
