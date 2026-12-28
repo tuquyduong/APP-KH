@@ -17,23 +17,36 @@ export function lichCuaKhoa(lich) {
   return ra;
 }
 
+/** Dấu của danh sách nháp đang hiện (khoá + giờ lưu) — để biết từ lúc xem tới lúc bấm Đăng có ai lưu thêm không. */
+const dauNhap = (b) => Object.values(b).map((x) => `${x.khoa}@${x.luc}`).sort().join('|');
+const CHO_BAM = 600; // ms: câu hỏi vừa hiện ra dưới ngón tay — bấm đúp nút Đăng không được thành "Đăng tất cả"
+
 /**
- * `nhap`: khoá → nháp · `nut`: chữ nút khi đăng ngay · `dang({ luc?, giu })`: gửi, trả Promise đúng / sai — `giu` = các nháp để riêng, không gửi lần này · `ten`: tên ngắn của khoá (nếu có).
+ * `nhap`: khoá → nháp ĐANG HIỆN · `taiLai()`: đọc lại nháp từ kho, vẽ lại màn, trả khoá → nháp (lỗi thì ném) · `dang({ luc?, giu })`: gửi, trả Promise đúng / sai — `giu` = các nháp để riêng, không gửi lần này
+ * `nut`: chữ nút khi đăng ngay · `phu`: dòng nhỏ dưới nút khi đăng ngay · `ten`: tên ngắn của khoá (nếu có).
+ * Luật: NGAY TRƯỚC khi gửi luôn đọc lại nháp và lịch. Khác với những gì đang hiện (máy khác vừa lưu / vừa hẹn) → hiện ra cho xem, không gửi.
  */
-export default function DangNoiDung({ nhap, nut, khoa, dang, bao, ten = () => '' }) {
+export default function DangNoiDung({ nhap, nut, phu, khoa, taiLai, dang, bao, ten = () => '' }) {
   const [hen, datHen] = useState(false);
   const [gio, datGio] = useState('');
-  const [hoi, datHoi] = useState(null); // { trung: khoá[], luc: giờ sớm nhất }
+  const [hoi, datHoi] = useState(null); // { trung: khoá[] đang chờ ở lịch khác, luc: giờ sớm nhất, tu: lúc hiện (ms) }
   const [doc, datDoc] = useState(false);
-  const cho = Object.values(nhap), so = cho.length;
-  const gui = async (giu) => { const duoc = await dang({ ...(hen ? { luc: `${gio}:00` } : {}), giu }); datHoi(null); if (duoc) { datHen(false); datGio(''); } }; // hỏng (giờ đã qua…) → giữ ô giờ để sửa
-  const bam = async () => {
+  const so = Object.keys(nhap).length;
+  /** `kieu`: '' = bấm nút Đăng · 'rieng' = chỉ phần chưa hẹn · 'het' = đăng tất cả (hai kiểu sau trả lời câu hỏi đang hiện). */
+  const gui = async (kieu) => {
+    if (kieu && Date.now() - hoi.tu < CHO_BAM) return;
     datDoc(true);
     try {
-      const lich = lichCuaKhoa((await layHen()).data), trung = cho.map((x) => x.khoa).filter((x) => lich[x]);
-      if (trung.length) datHoi({ trung, luc: trung.map((x) => lich[x]).sort()[0] }); else await gui([]);
-    } catch { bao(qt('henKhongDoc')); }
-    datDoc(false);
+      const moi = await taiLai();
+      if (dauNhap(moi) !== dauNhap(nhap)) { datHoi(null); bao(qt('nhapVuaDoi')); return; }
+      const lich = lichCuaKhoa((await layHen().catch(() => { throw new Error(qt('henKhongDoc')); })).data);
+      const trung = Object.keys(moi).filter((x) => lich[x]).sort();
+      const luc = trung.map((x) => lich[x]).sort()[0];
+      if (kieu ? hoi.trung.join() !== trung.join() || hoi.luc !== luc : trung.length) { datHoi(trung.length ? { trung, luc, tu: Date.now() } : null); if (kieu) bao(qt('henVuaDoi')); return; }
+      const duoc = await dang({ ...(hen ? { luc: `${gio}:00` } : {}), giu: kieu === 'rieng' ? trung.map((x) => moi[x]) : [] });
+      datHoi(null);
+      if (duoc) { datHen(false); datGio(''); } // hỏng (giờ đã qua…) → giữ ô giờ để sửa
+    } catch (e) { bao(e.message); } finally { datDoc(false); }
   };
   const tat = khoa || doc;
   if (hoi) {
@@ -43,8 +56,9 @@ export default function DangNoiDung({ nhap, nut, khoa, dang, bao, ten = () => ''
         <b>{qt('henTrung', { so: hoi.trung.length, luc: hoi.luc })}</b>
         <small>{tenMuc(hoi.trung, ten)}</small>
         <small>{qt(hen ? 'henTrungHen' : 'henTrungNgay')}</small>
-        {con > 0 && <button type="button" className="cs-pub" disabled={tat} onClick={() => gui(cho.filter((x) => hoi.trung.includes(x.khoa)))}>{qt(hen ? 'henConLaiHen' : 'henConLai', { so: con })}</button>}
-        <button type="button" className="cs-next" disabled={tat} onClick={() => gui([])}>{qt(hen ? 'henTatCaHen' : 'henTatCa', { so })}</button>
+        {con > 0 && !coQuyen('nd_sua') && <small>{qt('henKhongTach')}</small>}
+        {con > 0 && coQuyen('nd_sua') && <button type="button" className="cs-pub" disabled={tat} onClick={() => gui('rieng')}>{qt(hen ? 'henConLaiHen' : 'henConLai', { so: con })}</button>}
+        <button type="button" className="cs-next" disabled={tat} onClick={() => gui('het')}>{qt(hen ? 'henTatCaHen' : 'henTatCa', { so })}</button>
         <button type="button" className="cs-undo" disabled={tat} onClick={() => datHoi(null)}>{qt('henDeSau')}</button>
       </div>
     );
@@ -53,10 +67,13 @@ export default function DangNoiDung({ nhap, nut, khoa, dang, bao, ten = () => ''
     <>
       <label className="cs-tick"><input type="checkbox" checked={hen} disabled={tat} onChange={(e) => datHen(e.target.checked)} />{qt('henCo')}</label>
       {hen && <><input className="cs-in" type="datetime-local" value={gio} aria-label={qt('henGio')} onChange={(e) => datGio(e.target.value)} /><div className="cs-hint">{qt('henPhu')}</div></>}
-      <button type="button" className="cs-pub" disabled={tat || (hen && !gio)} onClick={bam}>{hen ? qt('henNut', { so }) : nut}</button>
+      <button type="button" className="cs-pub" disabled={tat || (hen && !gio)} onClick={() => gui('')}>{hen ? qt('henNut', { so }) : nut}</button>
+      {phu && !hen && <div className="cs-hint" style={{ textAlign: 'center' }}>{phu}</div>}
     </>
   );
 }
+
+const boLich = (id) => huyHen(id).catch((e) => { throw e.status === 404 ? new Error(qt('henHetLich')) : e; });
 
 /** Danh sách lịch ở /admin: đang chờ (huỷ được) và lịch không đăng được trong 7 ngày (lý do của máy chủ). Không có lịch → không vẽ. */
 export function DanhSachHen({ lich, nhap, lam, khoa, ten = () => '' }) {
@@ -74,8 +91,9 @@ export function DanhSachHen({ lich, nhap, lam, khoa, ten = () => '' }) {
               {huy === h.id && <div className="cs-hint loi" role="alert">{mat ? qt('henHuyMat', { so: mat }) : qt('henHuyCon')}</div>}</div>
             {h.trang_thai === 'cho' && coQuyen('nd_cap_nhat') && (
               <div className="cs-cb">
-                <button type="button" className="dg" disabled={khoa} onClick={() => (huy === h.id ? (datHuy(null), lam(() => huyHen(h.id), qt('henHuyXong'))) : datHuy(h.id))}>{qt(huy === h.id ? 'henHuyCo' : 'henHuy')}</button>
-                {huy === h.id && <button type="button" onClick={() => datHuy(null)}>{qt('henGiu')}</button>}
+                {/* hỏi lại: "Giữ lịch" thế đúng chỗ nút vừa bấm → bấm đúp không thành huỷ thật */}
+                {huy === h.id ? <button type="button" onClick={() => datHuy(null)}>{qt('henGiu')}</button> : <button type="button" className="dg" disabled={khoa} onClick={() => datHuy(h.id)}>{qt('henHuy')}</button>}
+                {huy === h.id && <button type="button" className="dg" disabled={khoa} onClick={() => { datHuy(null); lam(() => boLich(h.id), qt('henHuyXong')); }}>{qt('henHuyCo')}</button>}
               </div>
             )}
           </div>
@@ -85,7 +103,9 @@ export function DanhSachHen({ lich, nhap, lam, khoa, ten = () => '' }) {
   );
 }
 
+/** Câu thêm khi có nháp chưa lưu trả được (kết quả đăng, hoặc lỗi của lần đăng). */
+export const chuMat = (r) => (r.mat ? qt(r.giuMay ? 'henMat' : 'henMatHan', { so: r.mat }) : '');
 /** Câu báo sau khi đăng / hẹn xong. */
-export const cauXong = (r) => [r.hen ? qt('henXong', { luc: r.hen.luc, so: r.hen.so_muc }) : qt('daCapNhat', { so: r.so_ban }), r.mat ? qt('henMat', { so: r.mat }) : ''].filter(Boolean).join('. ');
+export const cauXong = (r) => [r.hen ? qt('henXong', { luc: r.hen.luc, so: r.hen.so_muc }) : qt('daCapNhat', { so: r.so_ban }), chuMat(r)].filter(Boolean).join('. ');
 /** "đã hẹn khoảng …" cạnh một nháp. */
 export const chuDaHen = (luc) => (luc ? ` · ${qt('henDaHen', { luc })}` : '');

@@ -98,6 +98,13 @@ export function batDauNoiDung() {
   });
 }
 
+// ----- nháp bỏ tạm lúc "chỉ đăng phần chưa hẹn" (KH-HEN-1): nội dung App, không phải dữ liệu khách; cất tới khi lưu trả xong -----
+const KHOA_GIU = 'nd_giu';
+const GIU_CHO = 60000; // ms: lượt đăng ở tab khác có thể đang chạy → chưa vội lưu trả (lưu trả giữa chừng là đăng luôn cả chúng)
+function docGiu() { const g = thu(() => JSON.parse(localStorage.getItem(KHOA_GIU)), null); return g && Array.isArray(g.ds) ? { ds: g.ds, luc: Number(g.luc) || 0 } : { ds: [], luc: 0 }; }
+function catGiu(ds, luc) { const gon = [...new Map(ds.map((x) => [x.khoa, { khoa: x.khoa, gia_tri: x.gia_tri }])).values()]; thu(() => (gon.length ? localStorage.setItem(KHOA_GIU, JSON.stringify({ ds: gon, luc })) : localStorage.removeItem(KHOA_GIU))); }
+function boKhoiGiu(khoa) { const g = docGiu(); catGiu(g.ds.filter((x) => x.khoa !== khoa), g.luc); }
+
 // ----- cửa của hợp đồng -----
 const goiCong = (pt, duong, than) => goiKho(DIA_CHI_KHO + duong, pt, than, '');
 async function goiQT(pt, duong, than) {
@@ -118,7 +125,20 @@ export async function dangNhapQT(ten, matKhau) {
   return d;
 }
 export const layBanDangChay = () => goiCong('GET', '/ban-dang-chay');
-export const layNhap = () => goiQT('GET', '/nhap');
+/** Đọc nháp. Lượt đăng trước bỏ dở còn nháp cất trên máy này → lưu trả rồi đọc lại; `daTra` = số nháp vừa lấy lại. Ai đó đã lưu nháp mới cho chỗ ấy → giữ bản của họ. */
+export const layNhap = () => (docGiu().ds.length ? (luotTra = luotTra.catch(() => {}).then(docVaTra)) : goiQT('GET', '/nhap'));
+let luotTra = Promise.resolve(); // đang có nháp cất: các lần đọc xếp hàng, lần sau thấy đủ nháp lần trước vừa trả
+async function docVaTra() {
+  const d = await goiQT('GET', '/nhap'), cat = docGiu();
+  if (!cat.ds.length || Date.now() - cat.luc < GIU_CHO || !coQuyen('nd_sua')) return d;
+  const co = new Set((d.nhap || []).map((x) => x.khoa));
+  let daTra = 0;
+  for (const x of cat.ds) {
+    if (!co.has(x.khoa)) { try { await luuNhap(x.khoa, x.gia_tri, d.so_ban); daTra++; } catch (e) { if (e.status === 0 || e.status === 401 || e.status >= 500) continue; } } // máy chủ từ chối hẳn (4xx) → thôi cất
+    boKhoiGiu(x.khoa);
+  }
+  return daTra ? { ...(await goiQT('GET', '/nhap')), daTra } : d;
+}
 export const luuNhap = (khoa, giaTri, banGoc) => goiQT('PUT', '/nhap', { khoa, gia_tri: giaTri, ban_goc: banGoc });
 export const boNhap = (khoa) => goiQT('DELETE', `/nhap/${ma(khoa)}`);
 /** Đăng ngay, hoặc HẸN GIỜ khi có `luc` ("YYYY-MM-DDTHH:mm:ss" giờ VN). Đăng ngay thì KHÔNG gửi trường `luc` (hợp đồng v2: null / rỗng → 400). */
@@ -127,21 +147,29 @@ export const layHen = () => goiQT('GET', '/hen');
 export const huyHen = (id) => goiQT('DELETE', `/hen/${ma(id)}`);
 /**
  * Đăng / hẹn mà để riêng vài nháp (`giu`: đang chờ ở lịch khác): máy chủ luôn gửi MỌI nháp nên bỏ tạm các nháp đó, gửi, rồi lưu trả lại nguyên giá trị — kể cả khi gửi lỗi.
- * Trả câu trả lời của máy chủ + `mat` = số nháp chưa lưu trả được (đã thử hai lần; nội dung trong lịch vẫn còn).
+ * Trước khi bỏ, cất chúng trên máy này (KHOA_GIU): đóng trang / máy chủ hỏng giữa chừng thì lần đọc nháp sau (layNhap) tự lưu trả.
+ * Trả câu trả lời của máy chủ + `mat` = số nháp chưa lưu trả được (đã thử hai lần), `giuMay` = các nháp đó còn cất trên máy. Gửi lỗi → lỗi ném ra cũng mang hai số này.
  */
 export async function dangNoiDung({ soBan, ghiChu, luc, giu = [] }) {
   const daBo = [];
-  let kq = null, mat = 0;
+  let kq = {}, loi = null, mat = 0;
+  if (giu.length) catGiu([...docGiu().ds, ...giu], Date.now());
   try {
-    for (const x of giu) { await boNhap(x.khoa); daBo.push(x); }
-    kq = await capNhat(soBan, ghiChu, luc);
-  } finally {
-    for (const x of daBo) {
-      const tra = () => luuNhap(x.khoa, x.gia_tri, (kq && kq.so_ban) || soBan);
-      try { await tra().catch(tra); } catch { mat++; }
+    for (const x of giu) {
+      daBo.push(x); // trước khi gọi: mất mạng lúc chờ trả lời thì máy chủ có thể ĐÃ bỏ
+      try { await boNhap(x.khoa); } catch (e) { if (e.status >= 400 && e.status < 500) { daBo.pop(); } throw e; }
     }
+    kq = await capNhat(soBan, ghiChu, luc);
+  } catch (e) { loi = e; }
+  for (const x of daBo) {
+    const tra = () => luuNhap(x.khoa, x.gia_tri, kq.so_ban || soBan);
+    try { await tra().catch(tra); boKhoiGiu(x.khoa); } catch { mat++; }
   }
-  return { ...kq, mat };
+  for (const x of giu) if (!daBo.includes(x)) boKhoiGiu(x.khoa); // chưa hề bỏ
+  catGiu(docGiu().ds, 0); // xong lượt này: phần chưa trả được thì lần đọc nháp sau lưu trả ngay
+  const them = { mat, giuMay: mat > 0 && docGiu().ds.length > 0 };
+  if (loi) throw Object.assign(loi, them);
+  return { ...kq, ...them };
 }
 export const layDsPhienBan = () => goiQT('GET', '/phien-ban');
 export const layPhienBan = (so) => goiQT('GET', `/phien-ban/${ma(so)}`);

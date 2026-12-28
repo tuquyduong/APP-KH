@@ -15,14 +15,17 @@ const SDT = '0900000000', NAY = '2026-12-27';
 
 /** Kho nội dung giả theo hợp đồng v2: đăng = bản đang chạy + MỌI nháp; `luc` = chụp giá trị mọi nháp, nháp giữ nguyên; tới giờ gộp vào bản đang chạy lúc đó. `hong(pt, duong)` → lỗi mạng cho lần gọi đó. */
 function khoGia() {
-  const K = { ban: [{ so_ban: 4, gia_tri: {} }], nhap: {}, hen: [], goi: [], hong: () => false, bay: `${NAY}T20:00:00`, dem: 0 };
+  const K = { ban: [{ so_ban: 4, gia_tri: {} }], nhap: {}, hen: [], goi: [], hong: () => false, bay: `${NAY}T20:00:00`, dem: 0, quyen: ['nd_xem', 'nd_sua', 'nd_cap_nhat'] };
   const chay = () => K.ban[K.ban.length - 1], ok = (o) => ({ st: 200, o: { success: true, ...o } }), loi = (st, code, error = code) => ({ st, o: { error, code } });
   const taoBan = (gt) => { K.ban.push({ so_ban: chay().so_ban + 1, gia_tri: { ...chay().gia_tri, ...gt } }); return chay().so_ban; };
   const chup = () => Object.fromEntries(Object.values(K.nhap).map((x) => [x.khoa, x.gia_tri]));
   K.toiGio = (id) => { const h = K.hen.find((x) => x.id === id); taoBan(h.gt); for (const x of Object.keys(h.gt)) if (K.nhap[x] && J(K.nhap[x].gia_tri) === J(h.gt[x])) delete K.nhap[x]; K.hen = K.hen.filter((x) => x !== h); };
   K.tra = (pt, d, tv, than) => {
     if (pt !== 'GET') K.goi.push(`${pt} ${d}${than && than.luc !== undefined ? ' luc=' + than.luc : ''}`);
+    if (K.truoc) K.truoc(pt, d);
     if (K.hong(pt, d)) return loi(500, 'LOI_MAY_CHU', 'Máy chủ bận');
+    const can = pt === 'GET' ? 'nd_xem' : /^\/(cap-nhat|hen)/.test(d) ? 'nd_cap_nhat' : 'nd_sua';
+    if (d !== '/ban-dang-chay' && !K.quyen.includes(can)) return loi(403, 'KHONG_CO_QUYEN', 'Tài khoản không có quyền này');
     if (d === '/ban-dang-chay') return Number(tv.get('co')) === chay().so_ban ? ok({ khong_doi: true, so_ban: chay().so_ban }) : ok(chay());
     if (d === '/nhap' && pt === 'GET') return ok({ so_ban: chay().so_ban, nhap: Object.values(K.nhap) });
     if (d === '/nhap') { K.dem++; K.nhap[than.khoa] = { khoa: than.khoa, gia_tri: than.gia_tri, nguoi: 'chuquan', luc: `${NAY}T19:${String(K.dem % 60).padStart(2, '0')}:00`, ban_goc: than.ban_goc }; return ok({ khoa: than.khoa }); }
@@ -30,10 +33,11 @@ function khoGia() {
     if (d === '/hen') return ok({ data: [...K.hen.filter((h) => h.trang_thai === 'cho').sort((a, b) => a.luc.localeCompare(b.luc)), ...K.hen.filter((h) => h.trang_thai === 'loi')].map(({ gt, ...h }) => h) });
     if (d.startsWith('/hen/')) { const h = K.hen.find((x) => String(x.id) === d.slice(5) && x.trang_thai === 'cho'); if (!h) return loi(404, 'KHONG_TIM_THAY', 'Không tìm thấy lịch'); K.hen = K.hen.filter((x) => x !== h); return ok({ id: h.id }); }
     if (d === '/cap-nhat') {
+      if ('luc' in than && (typeof than.luc !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d$/.test(than.luc) || than.luc <= K.bay)) return loi(400, 'GIO_HEN_SAI', 'Giờ hẹn phải sau bây giờ');
       if (than.ban_goc !== chay().so_ban) return loi(409, 'CO_BAN_MOI_HON');
       if (!Object.keys(K.nhap).length) return loi(400, 'KHONG_CO_NHAP');
+      K.ghiChu = than.ghi_chu || '';
       if ('luc' in than) {
-        if (typeof than.luc !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d$/.test(than.luc) || than.luc <= K.bay) return loi(400, 'GIO_HEN_SAI', 'Giờ hẹn phải sau bây giờ');
         const gt = chup(), h = { id: ++K.dem + 100, luc: than.luc, nguoi: 'chuquan', so_muc: Object.keys(gt).length, khoa: Object.keys(gt), ghi_chu: than.ghi_chu || '', trang_thai: 'cho', ly_do: null, gt };
         K.hen.push(h); return ok({ hen: { id: h.id, luc: h.luc, so_muc: h.so_muc } });
       }
@@ -69,7 +73,19 @@ function khoGia() {
   await thu('A4 đăng lỗi (409 / máy chủ hỏng) → nháp để riêng vẫn được trả lại, lỗi ném ra ngoài', async () => { await dat1({ a: 1, b: 2 }); let ma = ''; try { await KN.dangNoiDung({ soBan: 3, giu: [K.nhap.a] }); } catch (e) { ma = e.code; } return [ma === 'CO_BAN_MOI_HON' && K.ban.length === 1 && K.nhap.a.gia_tri === 1 && K.nhap.b.gia_tri === 2, ma + J(K.nhap)]; });
   await thu('A5 không bỏ tạm được (mạng hỏng giữa chừng) → KHÔNG đăng gì, những nháp đã bỏ được trả lại', async () => { await dat1({ a: 1, b: 2, c: 3 }); K.hong = (pt, d) => pt === 'DELETE' && d === '/nhap/b'; let nem = false; try { await KN.dangNoiDung({ soBan: 4, giu: [K.nhap.a, K.nhap.b] }); } catch { nem = true; } return nem && K.ban.length === 1 && Object.keys(K.nhap).sort().join() === 'a,b,c' && K.nhap.a.gia_tri === 1; });
   await thu('A6 trả lại hỏng một lần → tự thử lại; hỏng cả hai → báo số nháp chưa trả được', async () => { await dat1({ a: 1, c: 3 }); let lan = 0; K.hong = (pt, d) => pt === 'PUT' && ++lan === 1; const r1 = await KN.dangNoiDung({ soBan: 4, giu: [K.nhap.a] }); const mot = r1.mat === 0 && K.nhap.a.gia_tri === 1; await dat1({ a: 1, c: 3 }); const na = K.nhap.a; K.hong = (pt) => pt === 'PUT'; const r2 = await KN.dangNoiDung({ soBan: 4, giu: [na] }); return mot && r2.mat === 1 && r2.so_ban === 5; });
-  k('B1 cả hai chỗ đăng (trang /admin, bảng Xem lại) dùng CHUNG DangNoiDung; không chỗ nào còn gọi thẳng cap-nhat', ['QuanTriNhanh', 'CheDoSua'].every((f) => { const d = doc(`src/components/${f}.jsx`); return /<DangNoiDung /.test(d) && /dangNoiDung\(\{/.test(d) && !/\bcapNhat\(/.test(d); }) && /layHen\(\)/.test(DND));
+  await thu('A7 máy chủ hỏng liền: đăng hỏng và cả hai lần lưu trả hỏng → lỗi nói còn 1 nháp chưa trả, máy này cất giữ; lần đọc nháp sau tự lấy lại đúng giá trị', async () => {
+    await dat1({ a: 1, c: 3 }); K.hong = (pt) => pt === 'POST' || pt === 'PUT'; let e = {}; try { await KN.dangNoiDung({ soBan: 4, giu: [K.nhap.a] }); } catch (x) { e = x; }
+    const bao = e.mat === 1 && e.giuMay === true && !K.nhap.a; K.hong = () => false; const [d, d2] = await Promise.all([KN.layNhap(), KN.layNhap()]);
+    return [bao && d.daTra === 1 && d.nhap.length === 2 && d2.nhap.length === 2 && K.nhap.a.gia_tri === 1 && !('nd_giu' in kho), J([e.mat, d, kho])];
+  });
+  await thu('A8 đóng trang giữa chừng (đã bỏ, chưa trả): 60 giây đầu chưa đụng (tab kia có thể đang đăng), sau đó tự lấy lại', async () => {
+    await dat1({ c: 3 }); const cat = (luc) => { kho.nd_giu = J({ ds: [{ khoa: 'a', gia_tri: 1 }], luc }); };
+    cat(Date.now()); await KN.layNhap(); const cho = !K.nhap.a && 'nd_giu' in kho; cat(Date.now() - 61000); const d = await KN.layNhap(); return cho && d.daTra === 1 && K.nhap.a.gia_tri === 1 && !('nd_giu' in kho);
+  });
+  await thu('A9 chỗ ấy đã có người lưu nháp mới → giữ bản của họ, không đè', async () => { await dat1({ a: 'mới' }); kho.nd_giu = J({ ds: [{ khoa: 'a', gia_tri: 'cũ' }], luc: 0 }); const d = await KN.layNhap(); return K.nhap.a.gia_tri === 'mới' && !d.daTra && !('nd_giu' in kho); });
+  await thu('A10 lệnh bỏ tạm mất câu trả lời (máy chủ đã bỏ, mạng đứt) → vẫn lưu trả; không đăng gì', async () => { await dat1({ a: 1, c: 3 }); K.truoc = (pt, d) => { if (pt === 'DELETE') { delete K.nhap[d.slice(6)]; K.hong = () => { K.hong = () => false; return true; }; } }; let nem = false; try { await KN.dangNoiDung({ soBan: 4, giu: [K.nhap.a] }); } catch { nem = true; } return nem && K.ban.length === 1 && K.nhap.a.gia_tri === 1 && !('nd_giu' in kho); });
+  await thu('A11 kho trên máy bị chặn → không vỡ, báo mất mà KHÔNG hứa "máy đang cất giữ"', async () => { await dat1({ a: 1, c: 3 }); const cu = globalThis.localStorage; globalThis.localStorage = { getItem() { throw new Error('chặn'); }, setItem() { throw new Error('chặn'); }, removeItem() { throw new Error('chặn'); } }; K.hong = (pt) => pt === 'PUT'; const r = await KN.dangNoiDung({ soBan: 4, giu: [K.nhap.a] }); globalThis.localStorage = cu; return r.mat === 1 && r.giuMay === false; });
+  k('B1 cả hai chỗ đăng (trang /admin, bảng Xem lại) dùng CHUNG DangNoiDung; không chỗ nào còn gọi thẳng cap-nhat', ['QuanTriNhanh', 'CheDoSua'].every((f) => { const d = doc(`src/components/${f}.jsx`); return /<DangNoiDung /.test(d) && /dangNoiDung\(\{/.test(d) && !/\bcapNhat\(/.test(d); }) && /layHen\(\)/.test(DND) && /await taiLai\(\)/.test(DND));
   k('B2 hợp đồng v2 trong kho: có GET /hen, DELETE /hen/:id, GIO_HEN_SAI', /"phien_ban": 2/.test(doc('thiet_ke/HOP_DONG_API_ND.md')) && /DELETE \/hen\/:id/.test(doc('thiet_ke/HOP_DONG_API_ND.md')) && /GIO_HEN_SAI/.test(doc('thiet_ke/HOP_DONG_API_ND.md')));
 
   console.log('Phần 2 — Chromium');
@@ -113,7 +129,7 @@ async function trinhDuyet(pw) {
   const ct = (t, x) => t.locator(`[data-cong-tac="${x}"]`).first(), chu = (t, s) => t.locator(s).first().textContent().catch(() => '');
   const bam = (t, x, i) => ct(t, x).locator('button').nth(i).click({ timeout: 2000 }).catch(() => {}); // 0 = Bật, 1 = Sắp ra mắt, 2 = Ẩn
   const anh = async (t, ten) => { if (process.env.LUU_ANH) await t.screenshot({ path: path.join(process.env.LUU_ANH, ten + '.png') }); };
-  const nut = (t, s, c) => t.locator(s).filter({ hasText: c }).first().click({ timeout: 2500 }).catch(() => {});
+  const nut = async (t, s, c) => { if (s.startsWith('#dang-hoi')) await t.waitForTimeout(650); return t.locator(s).filter({ hasText: c }).first().click({ timeout: 2500 }).catch(() => {}); };
   const cho = (t) => chu(t, '#qt-cho'), tb = (t) => chu(t, '.toast');
   const hen = async (t, luc, goc = '#qt-cho') => { await t.locator(`${goc} .cs-tick input`).check().catch(() => {}); await t.locator(`${goc} input[type="datetime-local"]`).fill(luc).catch(() => {}); await t.locator(`${goc} .cs-pub`).click().catch(() => {}); };
   try {
@@ -122,7 +138,7 @@ async function trinhDuyet(pw) {
     await bam(t, 'hien.home.gv', 1); await doi(t, async () => (await t.locator('#qt-cho .cs-tick').count()) === 1);
     k('C2 có việc chờ: nút "Đăng cho khách (1)" + ô "Hẹn giờ đăng" chưa tích', /Đăng cho khách \(1\)/.test(await cho(t)) && !(await t.locator('.cs-tick input').isChecked()));
     await t.locator('.cs-tick input').check();
-    k('C3 tích hẹn giờ → hiện ô giờ + lời dặn; chưa chọn giờ thì nút mờ', (await t.locator('#qt-cho .cs-pub').isDisabled()) && /trễ khoảng một phút/.test(await cho(t)) && /Hẹn đăng 1 thay đổi/.test(await cho(t)));
+    k('C3 tích hẹn giờ → hiện ô giờ + lời dặn (Giờ Việt Nam thấy được); chưa chọn giờ thì nút mờ', (await t.locator('#qt-cho .cs-pub').isDisabled()) && /Giờ Việt Nam\. Tới giờ App tự đăng, có thể trễ khoảng một phút/.test(await cho(t)) && /Hẹn đăng 1 thay đổi/.test(await cho(t)));
     await t.locator('#qt-cho input[type="datetime-local"]').fill('2026-12-20T08:00'); await t.locator('#qt-cho .cs-pub').click();
     k('C4 giờ đã qua → hiện nguyên lời máy chủ, giữ ô giờ để sửa, chưa đăng gì', await doi(t, async () => /Giờ hẹn phải sau bây giờ/.test(await tb(t))) && (await t.locator('#qt-cho input[type="datetime-local"]').inputValue()) === '2026-12-20T08:00' && K.ban.length === 1 && !K.hen.length);
     await doi(t, async () => t.locator('#qt-cho .cs-pub').isEnabled()); await t.locator('#qt-cho input[type="datetime-local"]').fill('2026-12-30T08:00'); await anh(t, 'hen_gio_390'); await t.locator('#qt-cho .cs-pub').click();
@@ -140,16 +156,45 @@ async function trinhDuyet(pw) {
     await nut(t, '#dang-hoi button', 'Để sau');
 
     const huy = () => t.locator('#qt-hen button.dg').first().click({ timeout: 2500 }).catch(() => {});
-    await huy(); k('C10 Huỷ lịch hỏi lại; thay đổi còn ở phần chờ thì nói rõ là không mất', /vẫn còn ở phần chưa đăng/.test(await chu(t, '#qt-hen')) && K.hen.length === 1);
+    await huy(); k('C10 Huỷ lịch hỏi lại; thay đổi còn ở phần chờ thì nói rõ là không mất', /Phần chưa đăng vẫn còn các chỗ này/.test(await chu(t, '#qt-hen')) && K.hen.length === 1);
     await nut(t, '#qt-hen button', 'Giữ lịch'); k('C11 Giữ lịch → thôi', !/Huỷ lịch này/.test(await chu(t, '#qt-hen')) && K.hen.length === 1);
     await nut(t, '#qt-cho .cs-ch button', 'Bỏ'); await doi(t, async () => /Không có gì chờ đăng/.test(await cho(t)));
-    await huy(); k('C12 thay đổi đã bỏ khỏi phần chờ → huỷ lịch cảnh báo MẤT nội dung', /huỷ là mất nội dung đó/.test(await chu(t, '#qt-hen')));
-    await huy(); k('C13 bấm lần nữa → huỷ thật, hết khối lịch', await doi(t, async () => K.hen.length === 0 && (await t.locator('#qt-hen').count()) === 0) && K.ban.length === 2);
+    await huy(); k('C12 thay đổi đã bỏ khỏi phần chờ → huỷ lịch cảnh báo MẤT nội dung', /nếu khách cũng chưa thấy thì huỷ là mất nội dung đó/.test(await chu(t, '#qt-hen')));
+    await nut(t, '#qt-hen button', 'Huỷ thật'); k('C13 bấm lần nữa → huỷ thật, hết khối lịch', await doi(t, async () => K.hen.length === 0 && (await t.locator('#qt-hen').count()) === 0) && K.ban.length === 2);
 
     await bam(t, 'hien.vt.nap', 1); await doi(t, async () => t.locator('#qt-cho .cs-pub').isEnabled()); const truoc = K.ban.length; K.hong = (pt, d) => d === '/hen'; await t.locator('#qt-cho .cs-pub').click();
     k('C14 không đọc được lịch lúc bấm Đăng → KHÔNG đăng, báo thử lại', await doi(t, async () => /Chưa kiểm được lịch hẹn giờ/.test(await tb(t))) && K.ban.length === truoc); K.hong = () => false;
     await t.locator('#qt-cho .cs-pub').click(); k('C15 đọc lại được, không có lịch → đăng thẳng như trước, không hỏi', await doi(t, async () => K.ban.length === truoc + 1) && !K.goi[K.goi.length - 1].includes('luc'), K.goi.join(' | '));
     k('C16 không lỗi trang', loi.length === 0, loi.join(' | ')); await ctx.close();
+
+    // ----- hai máy cùng sửa: ngay trước khi gửi phải đọc lại nháp + lịch, ở CẢ HAI chỗ -----
+    for (const cho2 of ['/admin', 'Xem lại']) {
+      const nhapQ = (x, v = false, phut = '00') => ({ khoa: x, gia_tri: v, nguoi: 'nhanvien', luc: `${NAY}T19:${phut}:00`, ban_goc: 4 });
+      const lichQ = (x, gt = false) => ({ id: 7, luc: '2026-12-29T07:00:00', nguoi: 'nhanvien', so_muc: 1, khoa: [x], ghi_chu: '', trang_thai: 'cho', ly_do: null, gt: { [x]: gt } });
+      const moQ = async (Q, quyen) => { const y = await mo(Q, quyen ? { quyen } : {}); if (cho2 === '/admin') return { y, c: y.t, goc: '#qt-cho' }; await y.t.evaluate(() => sessionStorage.setItem('nd_sua', '1')); await y.t.goto('http://kh.test/trangchu'); await nut(y.t, '.cms-bar button', 'Xem lại'); await y.t.locator('#sheetCms .cs-pub').waitFor(); return { y, c: y.t, goc: '#sheetCms' }; };
+      const san = async (c, goc) => doi(c, async () => c.locator(`${goc} .cs-pub`).first().isEnabled());
+      { const Q = khoMoi(); Q.nhap['hien.dq'] = nhapQ('hien.dq'); const { y, c, goc } = await moQ(Q);
+        Q.nhap['hien.vt.nap'] = nhapQ('hien.vt.nap'); Q.hen = [lichQ('hien.vt.nap')]; // máy B vừa lưu + hẹn
+        await c.locator(`${goc} .cs-pub`).click(); k(`E1 [${cho2}] máy khác vừa lưu và hẹn chỗ mới → không đăng, hiện chỗ mới ra`, await doi(c, async () => /Vừa có thay đổi khác được lưu/.test(await tb(c)) && (await c.locator(`${goc} .cs-ch`).count()) === 2) && Q.ban.length === 1, await tb(c));
+        await san(c, goc); await c.locator(`${goc} .cs-pub`).click(); await c.locator('#dang-hoi').waitFor().catch(() => {});
+        Q.nhap['hien.vt.nap'] = nhapQ('hien.vt.nap', true, '30'); await nut(c, '#dang-hoi button', 'Chỉ đăng 1'); // B sửa tiếp trong lúc câu hỏi đang mở
+        k(`E2 [${cho2}] máy khác sửa tiếp trong lúc đang hỏi → không đăng, không đè bản sửa đó`, await doi(c, async () => (await c.locator('#dang-hoi').count()) === 0) && Q.ban.length === 1 && Q.nhap['hien.vt.nap'].gia_tri === true);
+        await san(c, goc); await c.locator(`${goc} .cs-pub`).click(); await c.locator('#dang-hoi').waitFor().catch(() => {}); Q.hen.push({ ...lichQ('hien.dq'), id: 8, luc: '2026-12-28T07:00:00' }); await nut(c, '#dang-hoi button', 'Chỉ đăng 1');
+        k(`E3 [${cho2}] máy khác hẹn nốt phần còn lại trong lúc đang hỏi → hỏi lại, nêu giờ SỚM nhất, chưa đăng`, await doi(c, async () => /2 thay đổi đang chờ lịch khoảng 07:00 28\/12\/2026/.test(await chu(c, '#dang-hoi'))) && Q.ban.length === 1 && /Lịch hẹn giờ vừa thay đổi/.test(await tb(c)), await chu(c, '#dang-hoi'));
+        Q.hen = []; await nut(c, '#dang-hoi button', 'Đăng tất cả'); k(`E4 [${cho2}] máy khác huỷ hết lịch trong lúc đang hỏi → chưa đăng, về nút Đăng`, await doi(c, async () => (await c.locator('#dang-hoi').count()) === 0) && Q.ban.length === 1);
+        k(`E5 [${cho2}] không lỗi trang`, y.loi.length === 0, y.loi.join(' | ')); await y.ctx.close(); }
+      { const Q = khoMoi(); for (const x of ['hien.dq', 'hien.vt.nap']) Q.nhap[x] = nhapQ(x); Q.hen = [{ ...lichQ('hien.vt.nap'), id: 3, trang_thai: 'loi', ly_do: 'x' }, lichQ('hien.dq')]; const { y, c, goc } = await moQ(Q);
+        await c.locator(`${goc} .cs-pub`).click(); await c.locator('#dang-hoi').waitFor().catch(() => {}); await c.locator('#dang-hoi .cs-pub').click().catch(() => {}); await c.waitForTimeout(300);
+        k(`E6 [${cho2}] lịch đã hỏng không tính là đang chờ; bấm đúp (câu hỏi vừa hiện) không gửi gì`, /1 thay đổi đang chờ lịch/.test(await chu(c, '#dang-hoi')) && Q.ban.length === 1);
+        Q.hong = (pt) => pt === 'POST' || pt === 'PUT'; await nut(c, '#dang-hoi button', 'Chỉ đăng 1');
+        k(`E7 [${cho2}] máy chủ hỏng giữa chừng → báo lỗi KÈM số thay đổi chưa trả được, nói máy đang cất giữ`, await doi(c, async () => /Máy chủ bận\. 1 thay đổi đã hẹn chưa trả lại được.*Máy này đang cất giữ/.test(await tb(c))) && !Q.nhap['hien.dq'], await tb(c));
+        Q.hong = () => false; await c.goto('http://kh.test/admin'); k(`E8 [${cho2}] mở lại /admin → tự lấy lại, đúng giá trị`, await doi(c, async () => /Đã lấy lại 1 thay đổi/.test(await tb(c)) && (await c.locator('#qt-cho .cs-ch').count()) === 2) && Q.nhap['hien.dq'].gia_tri === false, await tb(c)); await y.ctx.close(); }
+      { const Q = khoMoi(); for (const x of ['hien.dq', 'hien.vt.nap']) Q.nhap[x] = nhapQ(x); Q.hen = [lichQ('hien.dq')]; Q.quyen = ['nd_xem', 'nd_cap_nhat']; const { y, c, goc } = await moQ(Q, Q.quyen); await c.locator(`${goc} .cs-pub`).click(); await c.locator('#dang-hoi').waitFor().catch(() => {});
+        k(`E9 [${cho2}] có quyền Cập nhật, không có quyền Sửa → không đưa nút "Chỉ đăng" chắc chắn hỏng, nói rõ lý do`, !(await c.locator('#dang-hoi button').allTextContents()).some((x) => /Chỉ đăng/.test(x)) && /không có quyền Sửa nội dung/.test(await chu(c, '#dang-hoi')), await chu(c, '#dang-hoi')); await y.ctx.close(); }
+    }
+    { const Q = khoMoi(); Q.hen = [{ id: 7, luc: '2026-12-29T07:00:00', nguoi: 'chuquan', so_muc: 1, khoa: ['hien.dq'], ghi_chu: '', trang_thai: 'cho', ly_do: null, gt: { 'hien.dq': false } }]; const { t: c, ctx: x } = await mo(Q); await c.locator('#qt-hen button').first().dblclick(); await c.waitForTimeout(200);
+      k('E10 bấm đúp "Huỷ lịch" → lịch còn nguyên', Q.hen.length === 1); await c.locator('#qt-hen button.dg').first().click(); const h = Q.hen; Q.hen = []; await nut(c, '#qt-hen button', 'Huỷ thật');
+      k('E11 huỷ lịch vừa chạy xong → nói rõ, danh sách tự cập nhật', h.length === 1 && await doi(c, async () => /Lịch này không còn/.test(await tb(c)) && (await c.locator('#qt-hen').count()) === 0), await tb(c)); await x.close(); }
 
     { const Q = khoMoi(); Q.nhap['hien.dq'] = { khoa: 'hien.dq', gia_tri: false, nguoi: 'chuquan', luc: `${NAY}T19:00:00`, ban_goc: 4 };
       Q.hen = [{ id: 7, luc: '2026-12-29T07:00:00', nguoi: 'chuquan', so_muc: 5, khoa: ['hien.dq', 'hien.home.gv', 'hien.home.quiz', 'hien.home.cal', 'hien.home.ref'], ghi_chu: 'Đổi cuối năm', trang_thai: 'cho', ly_do: null, gt: {} }, { id: 3, luc: '2026-12-26T07:00:00', nguoi: 'nhanvien', so_muc: 1, khoa: ['hien.dq'], ghi_chu: '', trang_thai: 'loi', ly_do: 'Người hẹn không còn quyền cập nhật', gt: {} }];
@@ -164,7 +209,7 @@ async function trinhDuyet(pw) {
       const y = await mo(Q), c = y.t; await c.evaluate(() => sessionStorage.setItem('nd_sua', '1')); await c.goto('http://kh.test/trangchu'); await nut(c, '.cms-bar button', 'Xem lại'); await c.locator('#sheetCms .cs-pub').waitFor().catch(() => {});
       await c.locator('#sheetCms .cs-ta').fill('Đăng riêng').catch(() => {}); await c.locator('#sheetCms .cs-pub').click().catch(() => {});
       k('D1 bảng Xem lại trong Chế độ sửa cũng hỏi như trang /admin', await doi(c, async () => /1 thay đổi đang chờ lịch khoảng 07:00 29\/12\/2026/.test(await chu(c, '#dang-hoi'))) && Q.ban.length === 1); await anh(c, 'xem_lai_hoi_390');
-      await nut(c, '#dang-hoi button', 'Chỉ đăng 1'); k('D2 chỉ đăng phần chưa hẹn; phần đã hẹn còn ở nháp', await doi(c, async () => Q.ban.length === 2 && !!Q.nhap['hien.dq']) && J(Q.ban[1].gia_tri) === '{"hien.vt.nap":false}');
+      await nut(c, '#dang-hoi button', 'Chỉ đăng 1'); k('D2 chỉ đăng phần chưa hẹn; phần đã hẹn còn ở nháp', await doi(c, async () => Q.ban.length === 2 && !!Q.nhap['hien.dq']) && J(Q.ban[1].gia_tri) === '{"hien.vt.nap":false}' && Q.ghiChu === 'Đăng riêng');
       await nut(c, '.cms-bar button', 'Xem lại'); await c.locator('#sheetCms .cs-pub').waitFor().catch(() => {}); await hen(c, '2026-12-31T09:30', '#sheetCms'); await c.locator('#dang-hoi').waitFor().catch(() => {});
       k('D3 hẹn thêm lịch khác trùng mục → cũng hỏi, lời cho việc hẹn', /cả hai lịch/.test(await chu(c, '#dang-hoi')) && /Hẹn tất cả \(1\)/.test(await chu(c, '#dang-hoi')));
       await nut(c, '#dang-hoi button', 'Hẹn tất cả'); k('D4 hẹn từ bảng Xem lại → có lịch thứ hai, khách chưa đổi', await doi(c, async () => Q.hen.length === 2) && Q.hen[1].luc === '2026-12-31T09:30:00' && Q.ban.length === 2);

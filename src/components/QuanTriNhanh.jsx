@@ -9,7 +9,7 @@ import { timChu, hoiHopLe, TIM_TOI_DA } from '../noiDung/manNhom.js';
 import { dungQuan, napQuan } from '../noiDung/lienHe.js';
 import { qt, gioDeDoc, HAY_BAT_TAT, TIEN_ICH_BAT_TAT } from '../noiDung/quanTri.js';
 import CheDoSuaBang, { Tam, mucHien, loiKhoa, hienGiaTri, giaTriChay, baNac, tenNguoi, laToi } from './CheDoSuaBang.jsx';
-import DangNoiDung, { DanhSachHen, lichCuaKhoa, cauXong, chuDaHen } from './DangNoiDung.jsx';
+import DangNoiDung, { DanhSachHen, lichCuaKhoa, cauXong, chuMat, chuDaHen } from './DangNoiDung.jsx';
 
 const MUC = new Map(DANH_MUC.map((m) => [m.khoa, m]));
 const CONG_TAC = DANH_MUC.filter((m) => m.loai === 'battat');
@@ -17,9 +17,6 @@ const NHOM = [...new Set(CONG_TAC.map((m) => m.man))].map((man) => [man, CONG_TA
 
 const tenHay = (khoa) => HAY_BAT_TAT[khoa] || TIEN_ICH_BAT_TAT[khoa];
 const tenNgan = (m) => tenHay(m.khoa) || m.ten;
-
-/** Dấu của danh sách nháp đang hiện (khoá + giờ lưu) — để biết từ lúc xem tới lúc bấm Đăng có ai lưu thêm không. */
-const dauNhap = (b) => Object.values(b).map((x) => `${x.khoa}@${x.luc}`).sort().join('|');
 
 /** Một công tắc: tên + hai nút Bật / Tắt (hoặc hai chữ `chon` của mục; mục `baNac`: Bật · Sắp ra mắt · Ẩn). */
 function HangCongTac({ m, v, nhap, khoa, dat }) {
@@ -53,6 +50,7 @@ export default function QuanTriNhanh({ bao, khiDoi }) {
     const b = Object.fromEntries((d.nhap || []).map((x) => [x.khoa, x]));
     if (d.so_ban !== banDangDung().so_ban) await hoiBanMoi();
     nhapRef.current = b; datSoBan(d.so_ban); datNhap(b);
+    if (d.daTra) bao(qt('henDaTra', { so: d.daTra }));
     layHen().then((x) => datLich(x.data || []), () => datLich(null));
     return b;
   };
@@ -62,19 +60,14 @@ export default function QuanTriNhanh({ bao, khiDoi }) {
   const lam = async (f, xong) => {
     datDang(true);
     let duoc = false;
-    try { duoc = (await f()) !== false; if (xong) bao(xong); } catch (e) { bao(e.code === 'CO_BAN_MOI_HON' ? qt('coBanMoi') : e.message); }
+    try { duoc = (await f()) !== false; if (xong) bao(xong); } catch (e) { bao([e.code === 'CO_BAN_MOI_HON' ? qt('coBanMoi') : e.message, chuMat(e)].filter(Boolean).join('. ')); }
     await tai().catch(() => {});
     datDang(false); khiDoi();
     return duoc;
   };
   const bo = async (khoa) => { try { await boNhap(khoa); } catch (e) { if (e.status !== 404) throw e; } };
   const gat = (m, x) => lam(() => (x === giaTriChay(m) ? bo(m.khoa) : luuNhap(m.khoa, x, soBan)));
-  // Chỉ đăng ĐÚNG những gì đang hiện ở khối việc chờ: đọc lại kho trước, có nháp lạ (máy khác vừa lưu) → hiện ra, không đăng.
-  const dangHet = ({ luc, giu }) => lam(async () => {
-    const thay = dauNhap(nhapRef.current);
-    if (dauNhap(await tai()) !== thay) { bao(qt('nhapVuaDoi')); return false; }
-    const r = await dangNoiDung({ soBan, luc, giu }); await hoiBanMoi(); bao(cauXong(r));
-  });
+  const dangHet = ({ luc, giu }) => lam(async () => { const r = await dangNoiDung({ soBan, luc, giu }); await hoiBanMoi(); bao(cauXong(r)); });
   const moSua = async (m) => {
     if (m.khoaBoi) { bao(loiKhoa(m)); return; }
     const cu = nhapRef.current[m.khoa], moi = (await tai().catch(() => nhapRef.current))[m.khoa];
@@ -102,7 +95,7 @@ export default function QuanTriNhanh({ bao, khiDoi }) {
             </div>
           );
         })}
-        {cho.length > 0 && <DangNoiDung nhap={nhap} nut={qt('dangChoKhach', { so: cho.length })} khoa={dang || !coQuyen('nd_cap_nhat')} dang={dangHet} bao={bao} ten={tenHay} />}
+        {cho.length > 0 && <DangNoiDung nhap={nhap} nut={qt('dangChoKhach', { so: cho.length })} khoa={dang || !coQuyen('nd_cap_nhat')} taiLai={tai} dang={dangHet} bao={bao} ten={tenHay} />}
         {cho.length > 0 && !coQuyen('nd_cap_nhat') && <div className="cs-hint loi">{qt('khongQuyenCapNhat')}</div>}
       </div>
       <DanhSachHen lich={lich} nhap={nhap} lam={lam} khoa={dang} ten={tenHay} />
