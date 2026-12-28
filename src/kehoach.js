@@ -237,7 +237,7 @@ const nhacHopLe = (n) => n === null || typeof n === 'boolean' || (Number.isInteg
 /** Kiểu lặp đọc từ bản lưu: hỏng → undefined (việc coi như không lặp). */
 function lapDoc(l) {
   if (!l || typeof l !== 'object' || !LOAI_LAP.includes(l.k) || !Number.isInteger(l.n) || l.n < 1 || l.n > 365) return undefined;
-  return { k: l.k, n: l.k === 'amlich' || l.k === 'namam' ? 1 : l.n, den: docNgay(l.den) ? l.den : '' };
+  return { k: l.k, n: l.k === 'amlich' || l.k === 'namam' ? 1 : l.n, den: docNgay(l.den) ? l.den : '', ...(l.k === 'namam' && l.d30 === true ? { d30: true } : {}) }; // d30: giỗ ngày 30 âm — năm thiếu nhắc 29, năm đủ vẫn 30
 }
 function viecHopLe(v) {
   return v && typeof v === 'object' && typeof v.id === 'string' && v.id && !!docNgay(v.ngay) && (v.gio === '' || GIO_RE.test(v.gio))

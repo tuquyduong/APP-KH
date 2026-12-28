@@ -1,8 +1,8 @@
 KH-NHAC-4 — đỏ → xanh
-Gốc main d645ed4f + bài mới: KHONG_TRINH_DUYET=1 0 đạt · 16 hỏng; Chromium 0 đạt · 26 hỏng.
+Gốc main d645ed4f + bài mới: KHONG_TRINH_DUYET=1 1 đạt · 24 hỏng.
 Bài cũ đổi theo luật mới, chạy trên gốc: KHUI5d 1 hỏng, KHNHAC2 1 hỏng, KHIOSWEB1 1 hỏng, KHTBIOS 1 hỏng, KHIOSWEB4 1 hỏng, KHND3d 2 hỏng; KHUI5c, KHLAN1, KHIOSGHIAM đổi ở phần Chromium.
-Nhánh: KHNHAC4 tĩnh 21 đạt · 0 hỏng, Chromium 59 đạt · 0 hỏng (17 ca thêm sau soát vòng 1).
-SỐ CA cong_cu/thu_KHNHAC4.js: 21
+Nhánh: KHNHAC4 tĩnh 25 đạt · 0 hỏng, Chromium 64 đạt · 0 hỏng (22 ca thêm sau hai vòng soát).
+SỐ CA cong_cu/thu_KHNHAC4.js: 25
 SỐ CA cong_cu/thu_KHUI5c.js: 53
 SỐ CA cong_cu/thu_KHUI5d.js: 31
 SỐ CA cong_cu/thu_KHNHAC2.js: 38

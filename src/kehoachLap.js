@@ -101,7 +101,7 @@ export function cacLan(v, tuJ, denJ) {
   if (l.k === 'namam') { // hằng năm theo ngày ÂM của ngày bắt đầu (KH-NHAC-4): tháng nhuận → tháng thường; 30 mà tháng thiếu → 29 (amNgay)
     const a = lichAm(j0);
     if (j0 >= tuJ && j0 <= cuoi) ra.push(j0);
-    for (let y = Math.max(a.y + 1, tuJd(tuJ).y - 1); ; y++) { const j = amNgay(a.d, a.m, y); if (j === null || j > cuoi) break; if (j >= tuJ && j > j0) ra.push(j); }
+    for (let y = Math.max(a.y + 1, tuJd(tuJ).y - 1); ; y++) { const j = amNgay(l.d30 ? 30 : a.d, a.m, y); if (j === null || j > cuoi) break; if (j >= tuJ && j > j0) ra.push(j); }
     return ra;
   }
   if (l.k === 'ngay' || l.k === 'tuan') {
@@ -124,7 +124,9 @@ export function ngayDauLap(v, bay) {
   const j0 = jdChuoi(v.ngay), phut = typeof v.nhac === 'number' ? v.nhac : gioPhut(v.gio) ?? 1439;
   if (!v.lap || v.lap.k === 'sau' || (v.lap.k !== 'amlich' && j0 * 1440 + phut > bay)) return v.ngay;
   const j = cacLan(v, j0, Math.max(j0, Math.floor(bay / 1440)) + 800).find((x) => x * 1440 + phut > bay);
-  return j === undefined || (['thang', 'nam'].includes(v.lap.k) && tuJd(j).d !== tuJd(j0).d) ? v.ngay : chuoiJd(j);
+  if (j === undefined) return v.ngay;
+  const kep = v.lap.k === 'namam' ? lichAm(j).d !== lichAm(j0).d : ['thang', 'nam'].includes(v.lap.k) && tuJd(j).d !== tuJd(j0).d;
+  return kep ? v.ngay : chuoiJd(j);
 }
 
 /** Lần có ngày Julius `j` của `v` đã xử lý (xong / bỏ qua) chưa. */
