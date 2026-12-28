@@ -107,6 +107,9 @@ async function trinhDuyet(pw) {
       const z = await t.locator('.bx-cot').first().boundingBox(), x = z.x + 28, y = z.y + 54;
       await t.mouse.move(x, y); await t.mouse.down(); for (let i = 1; i <= 5; i++) { await t.mouse.move(x, y - i * 20); await t.waitForTimeout(12); } await t.mouse.up(); await t.waitForTimeout(80); await t.locator('.bx-cot').first().press('ArrowUp'); await t.waitForTimeout(1100);
       k('C3 bấm ↑ khi con lăn đang trôi → số hiện đúng số lưu', await lech(t), await so(t));
+      const gatPhim = async (dy, phim) => { await t.locator('.bx-cot').first().focus(); await t.mouse.move(x, y); await t.mouse.down(); for (let i = 1; i <= 5; i++) { await t.mouse.move(x, y - (i * dy) / 5); await t.waitForTimeout(12); } await t.mouse.up(); await t.waitForTimeout(60); const hen = await so(t); await t.keyboard.press(phim); await t.waitForTimeout(1200); return [hen, await so(t), await lech(t)]; };
+      const p1 = await gatPhim(-60, 'Shift'), p2 = (await gatPhim(200, 'Shift'), await gatPhim(200, 'Shift'), await gatPhim(200, 'ArrowDown'));
+      k('C3b phím khác (Shift) không làm lệch; đang trôi tới 23 mà bấm ↓ → đứng đúng 23', p1[0] === p1[1] && p1[2] && p2[1].startsWith('23:') && p2[2], JSON.stringify([p1, p2]));
       await t.waitForTimeout(100); const s0 = await so(t); const top = (await t.locator('.bx').boundingBox()).y; await t.mouse.move(x, top + 1); await t.mouse.down(); await t.mouse.move(x, top - 2); await t.mouse.up(); await t.mouse.move(x, top + 30); await t.mouse.move(x, top + 80, { steps: 6 }); await t.waitForTimeout(500);
       k('C4 thả chuột ngoài khung rồi rê qua → giờ không đổi', (await so(t)) === s0, s0 + ' → ' + (await so(t)));
       await t.emulateMedia({ reducedMotion: 'reduce' }); await t.mouse.move(x, y); await t.mouse.down(); for (let i = 1; i <= 4; i++) await t.mouse.move(x, y + i * 18); await t.mouse.up(); await t.waitForTimeout(60);

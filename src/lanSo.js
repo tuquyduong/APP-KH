@@ -61,7 +61,7 @@ export function ganLan(z) {
   };
   const chanCham = (e) => { if (performance.now() - lucGat < 300) { lucGat = -1e9; e.stopPropagation(); e.preventDefault(); } }; // thả tay sau khi gạt không tính là chạm vào số
   const chanTrang = (e) => { if (keo && keo.giu && e.cancelable) e.preventDefault(); };
-  const phim = (e) => { if (e.target.classList.contains('bx-cot')) dung(e.target); }; // phím ↑ ↓ khi đang trôi: dừng, số do phím quyết
+  const phim = (e) => { if (chay.has(e.target) && /^Arrow(Up|Down)$/.test(e.key)) xong(e.target); }; // ↑ ↓ khi đang trôi: về số vừa nhận rồi mới đổi một nấc; phím khác không đụng
   const chuot = (e) => {
     const c = cotGan(e.clientX);
     if (!c || e.ctrlKey) return;

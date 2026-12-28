@@ -1,5 +1,5 @@
 KH-LAN-1 — đỏ → xanh
 Gốc main 2f3caef1 + bài mới: KHONG_TRINH_DUYET=1 0 đạt · 5 hỏng; Chromium (14 ca đầu) 2 đạt · 12 hỏng: tái hiện đúng lỗi chủ quán báo (gạt ở mép khung thì bảng trôi 30–47 px, khe giữa không ăn).
-Bản 0d999a96 (trước khi sửa theo soát vòng 1): C1–C4 đỏ.
-Nhánh: tĩnh 5 đạt · 0 hỏng; Chromium 19 đạt · 0 hỏng.
+Bản 0d999a96 (trước khi sửa theo soát vòng 1): C1–C5 đỏ.
+Nhánh: tĩnh 5 đạt · 0 hỏng; Chromium 20 đạt · 0 hỏng.
 SỐ CA cong_cu/thu_KHLAN1.js: 5
