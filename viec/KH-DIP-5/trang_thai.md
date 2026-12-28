@@ -6,3 +6,5 @@ Mẫu 6 (cả nhà): quần áo bà và hai bé hơi giống kiểu Trung Hoa, n
 
 28.12 08:08: CHỌN Ý mẫu 7 "Cây hoa trong tách trà". "Kiểu như cây lá sum xuê nhiều màu sắc cả các quả nữa… Làm thêm mẫu". Ngày và số ngày: chỉnh sau trong cài đặt. Muốn trang riêng chỉ cho khai trương.
 Chín mẫu cây: `hinh/cay_1..9_*_mo.webp` (đã nối thêm nền phía trên để lời chúc không chạm tán lá). CHỜ chủ quán chọn.
+
+28.12 08:29: CHỌN mẫu cây 5 "Cây lớn giữa vườn hoa", "phát triển thêm, nhìn thật thịnh vượng cát tường" → sáu mẫu `hinh/vuon_1..6_*`. CHỜ chọn.

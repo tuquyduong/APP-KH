@@ -1,0 +1,12 @@
+import {createRequire} from 'module';const pw=createRequire('/home/claude/ao/quay2.js')('playwright');const b=await pw.chromium.launch({args:['--no-sandbox']});
+for(const w of [390,1280]){const c=await b.newContext({viewport:{width:w,height:844},timezoneId:'Asia/Ho_Chi_Minh',permissions:['clipboard-read','clipboard-write']}),p=await c.newPage();p.setDefaultTimeout(6000);p.on('pageerror',e=>console.log('LOI',e.stack.slice(0,400)));await p.route(/fonts\.g/,r=>r.abort());await p.goto('file:///home/claude/ao/d4/trang/index.html');await p.waitForTimeout(400);
+const tran=async(k)=>{const t=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);if(t>0)console.log('TRAN',k,t)};let n=0;const s=async()=>{await p.waitForTimeout(120);await tran(n);await p.screenshot({path:`b${w}_${n++}.png`})};
+await s();await p.locator('.can [data-mo]').click();await s();
+await p.locator('[data-hinh="2"]').click();await p.fill('#n-tu','2027-01-10');await p.locator('#n-tu').blur();await p.click('[data-dai=thang]');console.log(w,await p.innerText('#ongay .kq'),'|',await p.locator('#ongay .nho').innerText());await p.locator('#ongay').evaluate(e=>e.scrollIntoView({block:'center'}));await s();
+await p.fill('#f-chuc','Khai trương hồng phát');await p.locator('#moanh summary').click();await p.locator('#moanh').evaluate(e=>e.scrollIntoView());await s();
+await p.click('.dang [data-lenh=dang]');console.log(await p.innerText('#hop ul'));await s();await p.click('[data-lenh=dangthat]');console.log('con thanh',await p.locator('.dang').count());
+if(w<900)await p.click('[data-lenh=ds]');await p.click('[data-lenh=macngay]');await s();await p.locator('[data-ep=noel]').click();console.log(await p.locator('.nay').innerText());await p.click('.dang [data-lenh=bo]');await p.click('[data-lenh=bothat]');
+await p.locator('[data-gat=valentine]').first().click();await p.click('[data-loc=tat]');console.log('tat',await p.locator('#ds .d1').count());
+await p.click('[data-lenh=moi]');await p.fill('#f-ten','Sinh nhật quán');await p.click('#ct [data-dai=tuan]');await s();await p.click('[data-lenh=toi]');await s();await p.click('[data-lenh=mau]');await p.waitForSelector('.kq.ok');await p.click('[data-lenh=toi]');await s();await p.click('[data-lenh=toi]');console.log(await p.locator('.dang').innerText());await s();
+await p.click('.top [data-lenh=nha]');await s();await p.click('[data-lenh=vaobang]');await p.locator('.gop input').first().check();await p.click('#gui');console.log(await p.evaluate(()=>navigator.clipboard.readText()));await c.close()}
+await b.close()
