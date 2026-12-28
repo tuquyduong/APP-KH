@@ -12,10 +12,9 @@ src/gio.js
 src/datDon.js
 src/menuLuu.js
 src/giaHang.js
-src/menuHL.js
 src/duongDan.js
 src/App.jsx
-src/dungDatDon.js
+src/dungMenu.js
 src/pages/Combo.jsx
 src/pages/Menu.jsx
 src/pages/GioHang.jsx
@@ -25,18 +24,26 @@ src/pages/Don.jsx
 src/pages/UuDai.jsx
 src/pages/TrangMon.jsx
 src/components/ComboO.jsx
+src/components/CheDoSua.jsx
 src/components/ChonTopping.jsx
 src/giaoDien/combo.css
 src/noiDung/nd/combo.js
 src/noiDung/nd/index.js
-src/noiDung/nd/menu.js
 src/noiDung/manNhom.js
+src/noiDung/quanTri.js
 src/kiemKhop/canTuPos.js
 cong_cu/no_chu_cung.txt
 cong_cu/thu_KHCOMBO1.js
+cong_cu/thu_KHANHMINHHOA.js
+cong_cu/thu_KHHD56.js
+cong_cu/thu_KHUUDAIGON.js
 viec/KH-THU-TONG-1/pos_gia.js
 viec/KH-COMBO-1/*
 viec/KH-COMBO-1/so_anh/*
+## Bài cũ đổi theo luật mới
+- cong_cu/thu_KHANHMINHHOA.js — A5: màn combo cũng dùng dòng "Hình ảnh minh hoạ"
+- cong_cu/thu_KHHD56.js — B3: "Đặt lại" nối bằng `themDong` (món lẻ và combo chung một đường), kiểm luôn cỡ còn nguyên
+- cong_cu/thu_KHUUDAIGON.js — C4: khối Combo đứng trước hàng tab Ưu đãi; D6: màn combo cũng làm mới menu ngầm
 ## Bài thử cũ sửa
 (không)
 ## Nghiệm thu
