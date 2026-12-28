@@ -3,6 +3,7 @@ import { ndDau } from '../noiDung/nd.js';
 import { dungAnhSangLuot } from './anhSangLuot.js';
 import { bam } from './bam.js';
 import Chu from './Chu.jsx';
+import { anhLonDip } from './DipLe.jsx';
 
 // Banner khuyến mãi "Hôm nay" (demo todayCard, bản trên ảnh thật), LUÔN hiện ở Trang chủ. `qc` = kết quả chonQuangCao (tính một lần ở App, dùng chung với dải):
 // chữ từ POS gắn khoá "pos"; chữ mặc định sửa ở danh mục today.*. Không hiện ngày vì chưa có giờ POS (bay_gio — KH-API-2 v2).
@@ -10,11 +11,14 @@ import Chu from './Chu.jsx';
 export default function BannerHomNay({ anh, qc, chon }) {
   const the = useRef(null);
   const { tieuDe, phu, nut, khoa } = qc; // khoa = khoá danh mục của từng chữ: khung câu sửa được ở /admin, phần chữ POS gắn "qc.pos" (khoá)
+  const lon = anhLonDip(); // ngày có dịp lễ: ảnh + khoá sửa của dịp (màn từ 600 px dùng ảnh ngang)
   dungAnhSangLuot(the, [tieuDe, phu, nut, !!chon]);
 
   return (
     <div className="today fx-a photo" ref={the} {...(chon ? bam(chon) : {})}>
-      <div className="t-bg" {...ndDau('today.bg')}><img className="t-img" src={anh} alt="" /></div>
+      <div className="t-bg" {...ndDau(lon ? lon.khoa : 'today.bg')}>
+        <picture>{lon && lon.ngang && <source media="(min-width:600px)" srcSet={lon.ngang} />}<img className="t-img" src={lon ? lon.doc : anh} alt="" /></picture>
+      </div>
       <div className="t-shade" />
       <i className="gl gl-a" />
       <div className="t-txt">

@@ -199,7 +199,7 @@ const HEX = 'a'.repeat(64);
       && ['/admin', '/admin/lichsu', '/admin/kiemkhop'].every((p) => r(p).quanTri === true && r(p).tab === null && r(p).chuan === p), JSON.stringify(r('/admin')));
     k('C1 /Admin/ và /admin/<lạ> → /admin', r('/Admin/').chuan === '/admin' && r('/admin/xyz').trang === 'quantri' && r('/admin/xyz').chuan === '/admin');
     k('C1 trang khách KHÔNG có cờ quanTri', !r('/trangchu').quanTri && !r('/menu').quanTri);
-    { const QTR = await nap('src/noiDung/quanTri.js'); k('T-07 (KH-SUA-TONG-3) chữ "Người khác vừa lưu … lúc {luc}" hiện giờ dễ đọc, không giờ máy', !!QTR.qt && QTR.qt('nguoiKhacLuu', { luc: '2026-10-30T20:59:00', nguoi: 'lan' }) === 'Người khác vừa lưu chỗ này lúc 20:59 30/10/2026 (lan)', QTR.loiNap); }
+    { const QTR = await nap('src/noiDung/quanTri.js'); k('T-07 (KH-SUA-TONG-3) chữ "Người khác vừa lưu … lúc {luc}" hiện giờ dễ đọc, không giờ máy', !!QTR.qt && QTR.qt('nguoiKhacLuu', { luc: '2026-10-26T20:59:00', nguoi: 'lan' }) === 'Người khác vừa lưu chỗ này lúc 20:59 26/10/2026 (lan)', QTR.loiNap); }
     k('C1 /kiemkhop công khai đã đóng → Trang chủ', r('/kiemkhop').trang === 'trangchu' && r('/kiemkhop').chuan === '/trangchu' && r('/KiemKhop/').chuan === '/trangchu');
     k('C1 đăng nhập KHÁCH không quay về trang quản trị (tiepHopLe)', D.tiepHopLe('/admin') === '' && D.tiepHopLe('/admin/lichsu') === '' && D.tiepHopLe('/uudai') === '/uudai');
     k('C1 DS_MAN (Đi tới màn) có màn khách, không có màn quản trị / giữ chỗ', Array.isArray(D.DS_MAN) && D.DS_MAN.some((e) => e.trang === 'menu') && !D.DS_MAN.some((e) => e.quanTri || e.giuCho));
@@ -365,7 +365,7 @@ function khoGiaND() {
     tk: { linh: { mk: 'dung', quyen: QUYEN_HET, ten_hien: 'Chủ quán Linh' }, nv: { mk: 'dung', quyen: ['nd_xem'], ten_hien: 'Nhân viên Lan' }, sua: { mk: 'dung', quyen: ['nd_xem', 'nd_sua'], ten_hien: '' } },
     ve: new Map(),
   };
-  const gio = () => `2026-10-30T20:${String(31 + (K.luc++ % 28)).padStart(2, '0')}:00`;
+  const gio = () => `2026-10-26T20:${String(31 + (K.luc++ % 28)).padStart(2, '0')}:00`;
   const loi = (code, them = {}) => ({ st: MAY.ma_loi[code], o: { error: `Lời kho giả: ${code}`, code, ...them } });
   const ok = (o) => ({ st: 200, o: { success: true, ...o } });
   const banChay = () => K.ban.find((b) => b.so_ban === K.dangChay) || { so_ban: 0, gia_tri: {} };
@@ -389,7 +389,7 @@ function khoGiaND() {
       const tk = K.tk[than && than.ten_dang_nhap];
       if (!tk || tk.mk !== than.mat_khau) return loi('SAI_DANG_NHAP');
       const ve = 've-' + crypto.randomBytes(6).toString('hex'); K.ve.set(ve, than.ten_dang_nhap);
-      return ok({ ve, het_han: '2026-10-31T08:30:00', quyen: tk.quyen, nguoi: { ten_dang_nhap: than.ten_dang_nhap, ten_hien: tk.ten_hien } });
+      return ok({ ve, het_han: '2026-10-27T08:30:00', quyen: tk.quyen, nguoi: { ten_dang_nhap: than.ten_dang_nhap, ten_hien: tk.ten_hien } });
     }
     if (key === 'GET /nhap') return ok({ so_ban: K.dangChay, nhap: [...K.nhap.values()] });
     if (key === 'PUT /nhap') {
@@ -468,11 +468,11 @@ async function trinhDuyet(pw) {
 
   async function may(ten, { dn = true, ve = null, sua = false, gio = null, kho = K } = {}, chay) {
     const ctx = await trinh.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Ho_Chi_Minh', acceptDownloads: true });
-    await ctx.clock.install({ time: new Date('2026-10-30T20:30:00+07:00') }); await ctx.clock.resume();
+    await ctx.clock.install({ time: new Date('2026-10-26T20:30:00+07:00') }); await ctx.clock.resume();
     await ctx.addInitScript(({ dn, ve, sua, gio }) => {
       if (sessionStorage.getItem('da_gieo')) return;
       sessionStorage.setItem('da_gieo', '1');
-      localStorage.setItem('kh_ngay_man_dau', '2026-10-30');
+      localStorage.setItem('kh_ngay_man_dau', '2026-10-26');
       if (dn) localStorage.setItem('kh_token', 'tok-A');
       if (ve) sessionStorage.setItem('nd_ve', JSON.stringify(ve));
       if (sua) sessionStorage.setItem('nd_sua', '1');
@@ -498,10 +498,10 @@ async function trinhDuyet(pw) {
       if (duong === '/gio-vang') return json(200, { success: true, dang_chay: false, bat_dau: null, ket_thuc: null, phan_tram: 0, mon: [] });
       if (duong === '/hang') return json(200, { success: true, data: [] });
       if (duong === '/chuong-trinh') return json(200, { success: true, data: [] });
-      if (duong === '/gio-hoat-dong') return json(200, { success: true, bay_gio: '2026-10-30T20:30:00', dang_mo: true, nhan_don: true, hom_nay: { mo: '08:00', dong: '22:00' }, mo_lai_luc: null, thong_bao: '', lich_tuan: [], ngay_nghi: [] });
+      if (duong === '/gio-hoat-dong') return json(200, { success: true, bay_gio: '2026-10-26T20:30:00', dang_mo: true, nhan_don: true, hom_nay: { mo: '08:00', dong: '22:00' }, mo_lai_luc: null, thong_bao: '', lich_tuan: [], ngay_nghi: [] });
       if (duong === '/menu') return json(200, { success: true, data: MENU_DS });
       if (!/tok-A/.test(req.headers().authorization || '')) return json(401, { error: 'Phiên đăng nhập đã hết', code: 'KH_TOKEN_SAI' });
-      if (duong === '/toi') return json(200, { success: true, khach: { sdt: '0909123456', ten: 'Linh', ngay_tao: '2026-10-30T08:00:00', xung_ho: 'chi', dia_chi: null, qr: 'QR', hang: null, so_du_vi: 0 } });
+      if (duong === '/toi') return json(200, { success: true, khach: { sdt: '0909123456', ten: 'Linh', ngay_tao: '2026-10-26T08:00:00', xung_ho: 'chi', dia_chi: null, qr: 'QR', hang: null, so_du_vi: 0 } });
       if (duong === '/diem') return json(200, { success: true, points: 0, history: [] });
       if (duong === '/voucher') return json(200, { success: true, data: [], ma_khach_moi: [] });
       if (duong === '/don' && pt === 'GET') return json(200, { success: true, trang: 1, con_nua: false, data: [] });
@@ -643,27 +643,27 @@ async function trinhDuyet(pw) {
     k('D3 "Bỏ thay đổi" → DELETE /nhap/today.bg', await doi(t, async () => goiKho('DELETE', '/nhap/today.bg').length === 1));
     await t.click('[data-bang-sua="today.bg"] .cs-h button');
     // D3 người khác vừa lưu
-    K.nhap.set('home.mo', { khoa: 'home.mo', gia_tri: 'Món của người khác', nguoi: { ten_dang_nhap: 'lan', ten_hien: null }, luc: '2026-10-30T20:59:00', ban_goc: 2 });
+    K.nhap.set('home.mo', { khoa: 'home.mo', gia_tri: 'Món của người khác', nguoi: { ten_dang_nhap: 'lan', ten_hien: null }, luc: '2026-10-26T20:59:00', ban_goc: 2 });
     if (await hienBut(t, 'home.mo')) {
       await but(t, 'home.mo').first().click();
       await t.locator('[data-bang-sua="home.mo"]').waitFor();
-      k('D3 mở bảng đọc lại nháp: người khác vừa lưu → báo "Người khác vừa lưu chỗ này lúc …"', /Người khác vừa lưu chỗ này lúc 20:59 30\/10\/2026 \(lan\)/.test(await chu(t, '[data-bang-sua="home.mo"]')));
+      k('D3 mở bảng đọc lại nháp: người khác vừa lưu → báo "Người khác vừa lưu chỗ này lúc …"', /Người khác vừa lưu chỗ này lúc 20:59 26\/10\/2026 \(lan\)/.test(await chu(t, '[data-bang-sua="home.mo"]')));
       await t.click('[data-bang-sua="home.mo"] .cs-h button');
     } else k('D3 (Người khác vừa lưu) cần bút home.mo trên Trang chủ', false);
-    K.nhap.set('home.mo', { khoa: 'home.mo', gia_tri: 'Chính tôi lưu ở tab khác', nguoi: { ten_dang_nhap: 'linh', ten_hien: null }, luc: '2026-10-30T20:59:30', ban_goc: 2 });
+    K.nhap.set('home.mo', { khoa: 'home.mo', gia_tri: 'Chính tôi lưu ở tab khác', nguoi: { ten_dang_nhap: 'linh', ten_hien: null }, luc: '2026-10-26T20:59:30', ban_goc: 2 });
     await moBut(t, 'home.mo');
     k('D3 nháp đổi do CHÍNH người đang đăng nhập (so ten_dang_nhap) → không báo "Người khác…"', !/Người khác vừa lưu/.test(await chu(t, '[data-bang-sua="home.mo"]')));
     await t.click('[data-bang-sua="home.mo"] .cs-h button');
     K.nhap.delete('home.mo');
     // nháp sai dạng (danh mục đổi loại giữa hai bản App / kho nhận mọi JSON) → bảng sửa KHÔNG vỡ, mở bằng giá trị đang chạy
-    K.nhap.set('today.cta', { khoa: 'today.cta', gia_tri: 'chuỗi thay vì {chu,dich}', nguoi: { ten_dang_nhap: 'lan', ten_hien: null }, luc: '2026-10-30T20:58:00', ban_goc: 2 });
+    K.nhap.set('today.cta', { khoa: 'today.cta', gia_tri: 'chuỗi thay vì {chu,dich}', nguoi: { ten_dang_nhap: 'lan', ten_hien: null }, luc: '2026-10-26T20:58:00', ban_goc: 2 });
     await moBut(t, 'today.cta');
     k('D3 nháp sai dạng → bảng sửa vẫn mở (giá trị đang chạy), không vỡ trang', (await t.locator('[data-bang-sua="today.cta"] select').count()) === 1 && (await t.locator('[data-bang-sua="today.cta"] input.cs-in').inputValue()) === 'Xem Menu ›');
     await t.click('[data-bang-sua="today.cta"] .cs-h button');
-    K.nhap.set('today.bg', { khoa: 'today.bg', gia_tri: 'http://evil.test/a.png', nguoi: { ten_dang_nhap: 'lan', ten_hien: null }, luc: '2026-10-30T20:58:30', ban_goc: 2 });
+    K.nhap.set('today.bg', { khoa: 'today.bg', gia_tri: 'http://evil.test/a.png', nguoi: { ten_dang_nhap: 'lan', ten_hien: null }, luc: '2026-10-26T20:58:30', ban_goc: 2 });
     await t.click(`.cms-bar button:has-text("${QT.qt('xemLai')}")`);
     await t.locator('[data-xem-lai="today.bg"]').waitFor();
-    k('B3 / G5 Xem lại: ảnh lạ trong nháp KHÔNG vẽ (cùng luật anhDung); tên người dạng object hiện chữ ("lan")', (await t.locator('#sheetCms img[src*="evil"]').count()) === 0 && /lan · 20:58 30\/10\/2026/.test(await chu(t, '[data-xem-lai="today.bg"]')));
+    k('B3 / G5 Xem lại: ảnh lạ trong nháp KHÔNG vẽ (cùng luật anhDung); tên người dạng object hiện chữ ("lan")', (await t.locator('#sheetCms img[src*="evil"]').count()) === 0 && /lan · 20:58 26\/10\/2026/.test(await chu(t, '[data-xem-lai="today.bg"]')));
     await t.click('#sheetCms .cs-h button');
     K.nhap.delete('today.cta'); K.nhap.delete('today.bg');
     // D6 Đi tới màn
@@ -713,7 +713,7 @@ async function trinhDuyet(pw) {
 
   // ---- C2: 401 giữa lúc sửa → đăng nhập quản trị → quay lại đúng chỗ; nháp ở kho còn. 403 không thoát. ----
   await may('ve-het-han', { dn: false, ve: { ve: 've-da-thu-hoi', het_han: '', quyen: ['nd_xem', 'nd_sua', 'nd_cap_nhat'], nguoi: { ten_hien: 'Chủ quán Linh' } }, sua: true }, async ({ t }) => {
-    K.nhap.set('today.k', { khoa: 'today.k', gia_tri: 'Nháp còn trên kho', nguoi: 'Chủ quán Linh', luc: '2026-10-30T20:40:00', ban_goc: 2 });
+    K.nhap.set('today.k', { khoa: 'today.k', gia_tri: 'Nháp còn trên kho', nguoi: 'Chủ quán Linh', luc: '2026-10-26T20:40:00', ban_goc: 2 });
     await t.goto(URL0 + '/trangchu');
     k('C2 vé hết hạn (401 ở GET /nhap) → về màn đăng nhập quản trị với ?tiep=/trangchu', await doi(t, async () => (await tren(t)) === '/admin?tiep=%2Ftrangchu' && (await t.locator('#qt-dang-nhap').count()) === 1, 8000), await tren(t));
     await t.fill('input[name="ten"]', 'linh'); await t.fill('input[name="mat_khau"]', 'dung'); await t.click('#qt-dang-nhap button[type="submit"]');
@@ -789,7 +789,7 @@ async function trinhDuyet(pw) {
   });
 
   // ---- B, D4: khách (không vé) ----
-  K.nhap.set('today.k', { khoa: 'today.k', gia_tri: 'NHÁP BÍ MẬT', nguoi: 'Chủ quán Linh', luc: '2026-10-30T20:50:00', ban_goc: K.dangChay });
+  K.nhap.set('today.k', { khoa: 'today.k', gia_tri: 'NHÁP BÍ MẬT', nguoi: 'Chủ quán Linh', luc: '2026-10-26T20:50:00', ban_goc: K.dangChay });
   await may('khach-moi', { dn: false }, async ({ t }) => {
     await t.goto(URL0 + '/trangchu'); await t.locator('.today b').waitFor();
     const chuMoi = K.ban[K.ban.length - 1].gia_tri['today.t'];
@@ -810,7 +810,7 @@ async function trinhDuyet(pw) {
     k('B4 chữ chứa <img onerror> hiện như CHỮ, không thành thẻ, không chạy', (await chu(t, '.today b')) === banXss.gia_tri['today.t'] && (await t.locator('.today b img').count()) === 0 && !(await t.evaluate(() => window.__xss)));
   });
   // D4 tranh chấp: tắt sửa (✕) khi GET /nhap còn đang chờ → lời trả muộn KHÔNG bật lại lớp nháp
-  K.nhap.set('today.k', { khoa: 'today.k', gia_tri: 'NHÁP TRẢ MUỘN', nguoi: { ten_dang_nhap: 'linh', ten_hien: 'Chủ quán Linh' }, luc: '2026-10-30T21:00:00', ban_goc: K.dangChay });
+  K.nhap.set('today.k', { khoa: 'today.k', gia_tri: 'NHÁP TRẢ MUỘN', nguoi: { ten_dang_nhap: 'linh', ten_hien: 'Chủ quán Linh' }, luc: '2026-10-26T21:00:00', ban_goc: K.dangChay });
   K.treNhap = 1500;
   await may('tat-giua-chung', { dn: false, ve: { ve: [...K.ve.entries()].find(([, a]) => a === 'linh')[0], het_han: '', quyen: ['nd_xem', 'nd_sua', 'nd_cap_nhat'], nguoi: { ten_dang_nhap: 'linh', ten_hien: 'Chủ quán Linh' } }, sua: true }, async ({ t }) => {
     await t.goto(URL0 + '/trangchu'); await t.locator('.cms-bar').waitFor();

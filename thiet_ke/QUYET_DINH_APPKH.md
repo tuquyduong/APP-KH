@@ -4,6 +4,8 @@
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
 ## 27.12.2026
+- **12:46 + 13:40 — DUYỆT áo dịp lễ 2027 (KH-DIP-3):** hình, chuyển động, trang trí nút của 21 dịp, cả bản máy tính và màn khách ở quầy. Ngày có người dùng giấy cắt viền vàng, ngày lễ khác dùng tranh vẽ; không dùng ảnh người thật. 22/12 dùng mẫu ba chú bộ đội. Thêm Ông Táo, Ngày của Mẹ, Ngày của Bố. Ảnh lớn Trang chủ đổi theo dịp.
+  Chat đặt, chờ chủ quán xác nhận: áo ngày sale mặc định TẮT, chỉ bật khi quán có chương trình thật; Tết Dương lịch vẫn áo đỏ son cho tới khi chủ quán chọn hình Hồ Gươm.
 - **03:39 — Face ID / vân tay: gạt bật là quét ngay như app ngân hàng (FACEID-3).** App iPhone: khoá trong chip bảo mật, bỏ hộp "Lưu mã khoá?" của Apple; câu xin quyền chủ quán duyệt: "Face ID dùng để đăng nhập nhanh vào App. Khuôn mặt của bạn chỉ nằm trong máy này, không gửi đi đâu." Android "Tương tự như vậy, làm chuẩn cho android": khoá chỉ trong máy, hỏi thẳng vân tay / khuôn mặt. Web trên Safari / máy tính giữ như cũ. Đổi máy thì gạt bật lại.
 
 ## 26.12.2026

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { nd, ndAnh, ndDau, ndDs, ndHien } from '../noiDung/nd.js';
-import { CHO_TET, DUONG_LICH, MAU_DIP, chonDip, dipDangBat, namTet, trongDip } from '../dipLe.js';
+import { CHO_TET, DIP_SAN, DUONG_LICH, MAU_DIP, chonAo, dipDangBat, namTet, soSale, trongDip } from '../dipLe.js';
+import { HO_GUOM } from '../noiDung/nd/dipCoSan.js';
 import { bayGio } from '../bayGio.js';
 import { khoGioHoatDong } from '../gioHoatDong.js';
 import { dungKho } from '../kho.js';
@@ -9,8 +10,17 @@ import '../giaoDien/dip_tet.css';
 // Nền ngang có sẵn vẽ theo ảnh dọc mẫu B có sẵn: chủ quán thay ảnh dọc mà chưa thay ảnh ngang → bỏ nền ngang (khỏi lệch bộ), màn rộng dùng ảnh dọc + hai bên mờ.
 const nenNgang = (mauA, mo, ngang) => (mauA || (/\/tet\/man_mo_b_ngang\.webp$/.test(ngang) && !/\/tet\/man_mo_b\.webp$/.test(mo)) ? '' : ngang);
 
+// Áo của dịp có sẵn (KH-DIP-3): chữ + ảnh ở mục `dip.<mã>.*`; bố cục, màu, chuyển động ở DIP_SAN. Hồ Gươm (Tết Dương lịch) mượn chữ `dip.duongLich.*`.
+function aoSan(d, hom) {
+  const k = (t) => `dip.${d.ma}.${t}`, bien = d.lap === 'sale' ? { so: soSale(hom) || '3.3' } : undefined, a = (t) => ndAnh(k(t)); // sale mặc thử ngoài ngày → số mẫu
+  const chuc = nd(k('chuc'), bien), hoGuom = d === HO_GUOM;
+  const ao = { mau: d.mau, nenSang: !d.toi, cd: d.cd, giua: !!d.giua, chuc, chao: hoGuom ? nd(k('chao')) : [chuc, nd(k('nho'))].filter(Boolean).join(' — '), nhan: nd(k('nhan'), bien),
+    mo: a('anhMo'), ngang: a('anhNgang'), lon: ndHien('hien.dip.anhLon') ? a('anhLon') : '', goc: a('anhGoc'), the: a('anhThe'), canh: d.roi.startsWith('/') ? d.roi : a(d.roi === 'nha' ? 'anhNha' : 'anhKhac'), hoa: a('anhKhac'), hoaNha: a('anhNha') };
+  return { dip: 'san', nam: '', ao, dau: (t) => k({ chao: hoGuom ? 'chao' : 'chuc', mo: 'anhMo', the: 'anhThe' }[t] || t) };
+}
+
 /**
- * Áo đang khoác — theo giờ POS và /admin. `dip`: 'tet' (áo Tết có sẵn) | 'them' (dịp chủ quán tự thêm, `dip.ds`) | null.
+ * Áo đang khoác — theo giờ POS và /admin. `dip`: 'tet' (áo Tết có sẵn) | 'san' (21 dịp có sẵn, Hồ Gươm) | 'them' (dịp chủ quán tự thêm, `dip.ds`) | null.
  * `ao`: chữ + ảnh của áo; `dau`: khoá /admin để gắn `data-nd` cho từng chỗ. Dùng ở màn mở, Trang chủ, khung.
  */
 export function dipHienTai() {
@@ -18,14 +28,19 @@ export function dipHienTai() {
   const batNgay = ndHien('dip.tet.batNgay');
   const tet = { ma: 'tet', che: batNgay ? 'bat' : dipDangBat(hom, { theoLich: ndHien('hien.dip.tet') }) ? 'lich' : 'tat' };
   const duongLich = { ...DUONG_LICH, che: ndHien('hien.dip.duongLich') ? 'lich' : 'tat' };
-  const d = chonDip([...ndDs('dip.ds'), duongLich, tet], hom);
+  const san = DIP_SAN.map((x) => ({ ...x, che: ndHien(`hien.dip.${x.ma}`) ? 'lich' : 'tat' }));
+  const rieng = ndDs('dip.ds'), chon = (ngay) => chonAo(rieng, [duongLich, tet], san, ngay);
+  const d = chon(hom);
   if (!d) return { dip: null, nam: '' };
-  const co = (ngay) => trongDip(d, ngay); // ngày `ngay` có thuộc chính dịp này không (màn mở: lần đầu của dịp)
+  // Ngày `ngay` có thuộc chính dịp này không (màn mở: lần đầu của dịp chạy đủ dài). Hôm đó mặc áo khác (Ông Táo trước Tết, 22/12 trước Noel, đợt sale trước) → không.
+  const co = (ngay) => { if (!trongDip(d, ngay)) return false; const c = chon(ngay); return c === d ? d.lap !== 'sale' || soSale(ngay) === soSale(hom) : !(d.anh || (c && c.anh)); };
   if (!d.ma) { // dịp chủ quán tự thêm (dip.ds không có `ma`)
     const dau = () => 'dip.ds';
     return { dip: 'them', nam: '', dau, co, ao: { mau: MAU_DIP.includes(d.mau) ? d.mau : 'do', nenSang: d.nen === 'sang', chuc: d.chuc, chao: [d.chuc, d.nho].filter(Boolean).join(' — '), nhan: d.ten,
       mo: d.anhMo, goc: d.anhGoc, the: d.anhThe, canh: d.anhRoi, hoa: d.anhRoi, hoaNha: d.anhRoi } };
   }
+  if (d.lap && d.anh) return { ...aoSan(d, hom), co };
+  if (d.ma === DUONG_LICH.ma && ndHien('dip.duongLich.hoGuom')) return { ...aoSan(HO_GUOM, hom), co };
   // Tết Nguyên đán và Tết Dương lịch: chung ảnh + 9 công tắc của áo Tết, khác chữ (Tết Dương lịch không nhắc năm âm)
   const nam = namTet(hom), mauA = ndHien('dip.tet.mauA'), goc = d.ma === DUONG_LICH.ma ? 'dip.duongLich' : 'dip.tet';
   const dau = (k) => ({ chuc: `${goc}.chuc`, chao: `${goc}.chao`, nhan: `${goc}.nhan`, the: 'dip.tet.anhThe', mo: mauA ? 'dip.tet.anhManMoA' : 'dip.tet.anhManMo' }[k]);
@@ -44,14 +59,17 @@ export default function DipLe() {
   const { dip } = h0;
   const bat = CHO_TET.filter((c) => choBat(h0, c));
   if (bat.includes('tab') && h0.ao.hoa) bat.push('hoa'); // hoa ở nút đang chọn đi cùng công tắc "thanh tab"
+  if (h0.ao && h0.ao.lon) bat.push('lon');
   const anh = dip ? { goc: h0.ao.goc, the: h0.ao.the, canh: h0.ao.canh, hoa: h0.ao.hoa, hoanha: h0.ao.hoaNha } : {};
-  const mau = dip ? h0.ao.mau : '';
-  const khoa = [dip, mau, bat.join(','), ...Object.values(anh)].join('|');
+  const mau = dip ? h0.ao.mau : '', cd = (dip && h0.ao.cd) || '', giua = !!(dip && h0.ao.giua);
+  const khoa = [dip, mau, cd, giua, bat.join(','), ...Object.values(anh)].join('|');
   useEffect(() => {
     const h = document.documentElement;
     const cu = [...h.classList].filter((c) => c === 'dip-tet' || c.startsWith('tetco-'));
     cu.forEach((c) => h.classList.remove(c));
     if (dip) { h.classList.add('dip-tet'); bat.forEach((c) => h.classList.add(`tetco-${c}`)); h.dataset.dipMau = mau; } else delete h.dataset.dipMau;
+    if (cd) h.dataset.dipCd = cd; else delete h.dataset.dipCd; // có kiểu chuyển động = bố cục của dịp có sẵn (dip_tet.css mục 11)
+    if (giua) h.dataset.dipGiua = '1'; else delete h.dataset.dipGiua;
     Object.entries(anh).forEach(([k, v]) => h.style.setProperty(`--tet-${k}`, v ? `url("${v}")` : 'none'));
   }, [khoa]);
   if (!bat.includes('roi')) return null;
@@ -62,6 +80,11 @@ export default function DipLe() {
 export function NhanTet() {
   const h = dipHienTai();
   return choBat(h, 'banner') ? <span className="tet-nhan" {...ndDau(h.dau('nhan'))}>{h.ao.nhan}</span> : null;
+}
+/** Ảnh lớn Trang chủ của dịp có sẵn (KH-DIP-3): { doc, ngang, khoa } hoặc null → banner giữ ảnh thường. */
+export function anhLonDip() {
+  const h = dipHienTai();
+  return h.ao && h.ao.lon ? { doc: h.ao.lon, ngang: h.ao.ngang, khoa: h.dau('anhLon') } : null;
 }
 /** Hình ở thẻ hội viên. */
 export function MaiThe() {
