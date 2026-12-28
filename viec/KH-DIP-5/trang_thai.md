@@ -10,3 +10,5 @@ Chín mẫu cây: `hinh/cay_1..9_*_mo.webp` (đã nối thêm nền phía trên 
 28.12 08:29: CHỌN mẫu cây 5 "Cây lớn giữa vườn hoa", "phát triển thêm, nhìn thật thịnh vượng cát tường" → sáu mẫu `hinh/vuon_1..6_*`. CHỜ chọn.
 
 28.12 09:21: CHỌN "Nắng vàng", sửa: không quả bổ ra, thêm dược liệu + ấm trà đông y, trời ngũ sắc, làm thêm mẫu → sáu mẫu `hinh/duoc_lieu_1..6_*`. CHỜ chọn.
+
+28.12 12:26: KHÔNG chọn mẫu ngũ sắc (hơi tâm linh); muốn dược liệu bày lên bàn trang trọng, kiểu phát tài phát lộc vàng đỏ → năm mẫu `hinh/vang_do_1..5_*` (1 và 4 nền đỏ, chữ vàng). CHỜ chọn. Luật hình: không tay nắm mặt thú, không hoạ tiết chữ Hán.
