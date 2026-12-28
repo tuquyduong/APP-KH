@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { soNgayThang } from '../kehoachLap.js';
 import { nd } from '../noiDung/nd.js';
 import { CAO, ganLan } from '../lanSo.js';
@@ -15,10 +15,12 @@ function Cot({ ds, gtri, doi, nhan }) {
   moi.current = { gtri, doi, ds }; // cuộn trễ 90 ms phải dùng giá trị MỚI NHẤT, không phải bản của lần vẽ cũ
   const chi = Math.max(0, ds.indexOf(gtri));
   useEffect(() => { const e = ref.current; if (e && !e.dangTroi && Math.round(e.scrollTop / CAO) !== chi) e.scrollTop = chi * CAO; }, [chi]);
-  useEffect(() => { // vừa thả tay: nhận ngay số sẽ dừng (lanSo.js)
-    const e = ref.current, nhan1 = (v) => { const { gtri: g, doi: f, ds: d } = moi.current, x = d[v.detail]; if (x !== undefined && x !== g) f(x); };
-    e.addEventListener('chon-so', nhan1);
-    return () => { clearTimeout(hen.current); e.removeEventListener('chon-so', nhan1); };
+  useEffect(() => { // lanSo.js báo: vừa thả tay → nhận ngay số sẽ dừng; trôi xong → cột đứng đúng giá trị thật
+    const e = ref.current;
+    const chonSo = (v) => { const { gtri: g, doi: f, ds: d } = moi.current, x = d[v.detail]; if (x !== undefined && x !== g) f(x); };
+    const veDung = () => { clearTimeout(hen.current); e.scrollTop = Math.max(0, moi.current.ds.indexOf(moi.current.gtri)) * CAO; };
+    e.addEventListener('chon-so', chonSo); e.addEventListener('lan-xong', veDung);
+    return () => { clearTimeout(hen.current); e.removeEventListener('chon-so', chonSo); e.removeEventListener('lan-xong', veDung); };
   }, []);
   const khiCuon = (e) => {
     const t = e.currentTarget;
@@ -69,7 +71,8 @@ const DS_THU = Array.from({ length: 31 }, (_, i) => String(i + 1));
 export function BanhNgay({ ngay, homNay, doi }) {
   const y = +ngay.slice(0, 4), m = +ngay.slice(5, 7), d = +ngay.slice(8, 10);
   const nam = Array.from({ length: 7 }, (_, i) => String(homNay.y - 1 + i));
-  if (!nam.includes(String(y))) nam.push(String(y));
+  const [y0] = useState(y); // năm ban đầu ngoài khung: giữ trong danh sách suốt lúc mở, không để các dòng dịch chỗ khi đang gạt
+  [y0, y].forEach((v) => { if (!nam.includes(String(v))) nam.push(String(v)); });
   nam.sort();
   const ghi = (dd, mm, yy) => doi(`${yy}-${pad(mm)}-${pad(Math.min(dd, soNgayThang(mm, yy)))}`);
   return (

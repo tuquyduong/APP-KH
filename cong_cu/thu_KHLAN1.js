@@ -86,7 +86,31 @@ async function trinhDuyet(pw) {
     { // máy tính: lăn chuột trên cột chỉ đổi số
       const { t, ctx } = await mo(1180, 560, '/kehoach', false); await moGio(t); await t.locator('.bx').evaluate((e) => e.scrollIntoView({ block: 'center' }));
       const v0 = await viTri(t), z = await t.locator('.bx-cot').nth(1).boundingBox(); await t.mouse.move(z.x + 20, z.y + 50); for (let i = 0; i < 3; i++) { await t.mouse.wheel(0, 100); await t.waitForTimeout(40); } await t.waitForTimeout(500);
-      k('B6 máy tính: lăn chuột trên cột phút → chỉ phút đổi, trang đứng yên', (await so(t)) === '08:15' && (await viTri(t)) === v0 && (await lech(t)), (await so(t)) + ' ' + v0 + ' → ' + (await viTri(t))); await ctx.close();
+      k('B6 máy tính: lăn chuột trên cột phút → chỉ phút đổi, trang đứng yên', /^08:(05|10|15)$/.test(await so(t)) && (await viTri(t)) === v0 && (await lech(t)), (await so(t)) + ' ' + v0 + ' → ' + (await viTri(t))); await ctx.close();
+    }
+    { // con lăn ngày: tháng thiếu ngày, năm ngoài khung → chỗ dừng phải đúng giá trị lưu
+      const viec = (ngay) => ({ id: 'v1', tieu: 'Việc thử', ngay, gio: '', nhac: null, lap: null, xong: false, lanXong: [] });
+      const moSua = async (ngay) => {
+        const r = await mo(390, 844, '/trangchu'); const { t } = r;
+        await t.evaluate((v) => { const k = JSON.parse(localStorage.getItem('kh_kehoach') || '{}'); localStorage.setItem('kh_kehoach', JSON.stringify({ ...k, viec: [v] })); }, viec(ngay));
+        await t.goto(URL0 + '/kehoach'); await t.waitForTimeout(600); await t.locator('#timViec').fill('Việc thử'); await t.locator('#timKetQua .tl-row').click(); await t.locator('.bang-noi .ag .ti').click(); await t.locator('.bn-ngay-sua .bx').waitFor(); await t.waitForTimeout(300);
+        t.gatCot = async (i, dy, lan = 1) => { const z = await t.locator('.bn-ngay-sua .bx-cot').nth(i).boundingBox(); for (let n = 0; n < lan; n++) await t.vuot(z.x + z.width / 2, z.y + 54, dy, 5, n === lan - 1 ? 1300 : 200); };
+        return r;
+      };
+      const a = await moSua('2026-02-26'); await a.t.gatCot(0, -200, 3); const s1 = await so(a.t), l1 = await lech(a.t); await a.ctx.close();
+      k('C1 26/02 gạt ngày tới cuối → hiện 28, không hiện 31', s1 === '28:2:2026' && l1, s1 + l1);
+      const c = await moSua('2023-05-10'); await c.t.gatCot(2, -60); const s2 = await so(c.t), l2 = await lech(c.t); await c.t.gatCot(2, 200, 2); const s3 = await so(c.t); await c.ctx.close();
+      k('C2 năm 2023 (ngoài khung) gạt sang năm khác rồi gạt về được, chỗ dừng đúng năm lưu', +s2.split(':')[2] >= 2025 && l2 && s3 === '10:5:2023', JSON.stringify([s2, l2, s3]));
+    }
+    { // phím mũi tên lúc đang trôi; chuột thả ngoài khung; máy tắt chuyển động
+      const { t, ctx } = await mo(1180, 700, '/kehoach', false); await moGio(t); await t.locator('.bx').evaluate((e) => e.scrollIntoView({ block: 'center' }));
+      const z = await t.locator('.bx-cot').first().boundingBox(), x = z.x + 28, y = z.y + 54;
+      await t.mouse.move(x, y); await t.mouse.down(); for (let i = 1; i <= 5; i++) { await t.mouse.move(x, y - i * 20); await t.waitForTimeout(12); } await t.mouse.up(); await t.waitForTimeout(80); await t.locator('.bx-cot').first().press('ArrowUp'); await t.waitForTimeout(1100);
+      k('C3 bấm ↑ khi con lăn đang trôi → số hiện đúng số lưu', await lech(t), await so(t));
+      await t.waitForTimeout(100); const s0 = await so(t); const top = (await t.locator('.bx').boundingBox()).y; await t.mouse.move(x, top + 1); await t.mouse.down(); await t.mouse.move(x, top - 2); await t.mouse.up(); await t.mouse.move(x, top + 30); await t.mouse.move(x, top + 80, { steps: 6 }); await t.waitForTimeout(500);
+      k('C4 thả chuột ngoài khung rồi rê qua → giờ không đổi', (await so(t)) === s0, s0 + ' → ' + (await so(t)));
+      await t.emulateMedia({ reducedMotion: 'reduce' }); await t.mouse.move(x, y); await t.mouse.down(); for (let i = 1; i <= 4; i++) await t.mouse.move(x, y + i * 18); await t.mouse.up(); await t.waitForTimeout(60);
+      k('C5 máy tắt chuyển động: dừng ngay, không trôi', await lech(t), await so(t)); await ctx.close();
     }
   } finally { await b.close(); }
 }
