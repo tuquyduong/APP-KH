@@ -13,6 +13,7 @@ import { trongAppIphone } from '../iphone.js';
 import Man from '../components/Man.jsx';
 import Thongbao from '../components/Thongbao.jsx';
 import KiemKhop from './KiemKhop.jsx';
+import QuanTriAo, { LoiVaoAo } from './QuanTriAo.jsx';
 import QuanTriNhanh from '../components/QuanTriNhanh.jsx';
 import { hienGiaTri, giaTriTrong, tenNguoi } from '../components/CheDoSuaBang.jsx';
 
@@ -214,13 +215,14 @@ function QuanTriThat({ duong }) {
     datCo(true);
   };
   if (co && trang === 'quantrikiemkhop') return <KiemKhop />;
+  if (co && trang === 'quantriao') return <QuanTriAo />;
   return (
     <div className="phone">
       <div className="screens">
         <Man id="quantri">
           {!co ? <DangNhapQT xong={daDangNhap} />
             : trang === 'quantrilichsu' ? <><button type="button" className="cs-undo" style={{ margin: '12px 16px 0' }} onClick={() => location.assign('/admin')}>{qt('veBang')}</button><LichSu bao={datTb} /></>
-              : <><QuanTriNhanh bao={datTb} khiDoi={() => datLan((n) => n + 1)} /><BangQuanTri lan={lan} thoat={() => { thoatQuanTri(); quenMayQuanTri(); datCo(false); }} /></>}
+              : <><div style={{ padding: '14px 16px 0' }}><LoiVaoAo /></div><QuanTriNhanh bao={datTb} khiDoi={() => datLan((n) => n + 1)} /><BangQuanTri lan={lan} thoat={() => { thoatQuanTri(); quenMayQuanTri(); datCo(false); }} /></>}
         </Man>
       </div>
       <Thongbao chu={tb} het={() => datTb('')} />
