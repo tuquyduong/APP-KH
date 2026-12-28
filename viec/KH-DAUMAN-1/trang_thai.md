@@ -4,5 +4,7 @@
 - Vỏ App: Android (`twa-manifest.json` host tuquyduong.com) mở thẳng web; iPhone dùng gói App web (`goi_web.json`), không có màn riêng → sửa web là đủ, iPhone cần phát lại gói.
 - Chủ quán thử: Tài khoản › Điều kiện giao dịch chung, Chính sách bảo vệ dữ liệu cá nhân; Ưu đãi › Hạng thành viên.
 - Soát độc lập vòng 1: KHÔNG ĐẠT vì giá hàng triệu tràn cột (do bản này) và 5 chỗ cùng loại bị bỏ sót → đã sửa hết, thêm ca B8–B11.
+- Soát độc lập vòng 2: ĐẠT; sửa thêm góp ý nhẹ: cột bảng giãn hết màn rộng.
+- Phát hiện (nhẹ, chưa sửa): ở 320 px chữ "Đặc quyền ›" lệch 12 px so với tên thẻ; áo Tết ở 320 px cành mai nằm sau tên màn (phần của Áo dịp lễ).
 ## CHƯA KIỂM
 - Safari iPhone thật (chỉ đo bằng Chromium).
