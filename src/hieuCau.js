@@ -8,7 +8,7 @@ const boDauGiuHoa = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/�
 const tran = (x) => (x ? boDauGiuHoa(x.toLowerCase()) : '');
 const GIO_BUOI = { sang: 480, trua: 720, chieu: 900, toi: 1200, dem: 1320 };
 const THU = { hai: 1, ba: 2, tu: 3, nam: 4, sau: 5, bay: 6 };
-const DS_TRUOC = Object.fromEntries(Object.entries(TRUOC).map(([k, v]) => [k, new Set(tran(v).split(' '))]));
+const DS_TRUOC = Object.fromEntries(Object.entries(TRUOC).map(([k, v]) => [k, { coDau: new Set(v.split(' ')), khong: new Set(tran(v).split(' ')) }]));
 const GIO_SANG_SOM = 300; // không nói buổi mà dưới 5 giờ thì hiểu là chiều
 const thuCuaJ = (j) => (j + 1) % 7; // 0 = Chủ nhật
 
@@ -33,7 +33,7 @@ function hieu(cau, bay, ngayNen) {
   const tim = (mau, f, truoc) => {
     const re = mauTim(mau);
     for (let m = re.exec(s); m; re.lastIndex = m.index + 1, m = re.exec(s)) {
-      if (truoc && truoc.has(tran(s.slice(0, m.index).trim().split(/\s+/).pop()))) continue;
+      if (truoc && truoc[coDau ? 'coDau' : 'khong'].has(s.slice(0, m.index).trim().split(/\s+/).pop().toLowerCase())) continue;
       const sau = s.slice(m.index + m[0].length), kq = f(m.slice(2), m[0].slice(m[1].length), !s.slice(0, m.index).trim(), sau);
       if (kq !== false) { s = `${s.slice(0, m.index)} ${typeof kq === 'string' ? kq : ''}${sau}`; thay = true; return true; }
     }
@@ -98,7 +98,7 @@ function hieu(cau, bay, ngayNen) {
   }
   if (!thay) return KHONG;
   if (/^\s*\d{1,2}\/\d{1,2}(\s|$)|\s\d{1,2}\/\d{1,2}\s*$/.test(s)) kho = true; // "thứ hai 4/1": hai ngày mà có thể không khớp
-  if (kho || [MAU.conGio, MAU.conThu, MAU.conNgay, ...(coDau ? [MAU.conRam] : [])].some((x) => mauTim(x).test(s))) return KHONG; // còn sót giờ / thứ / ngày khác
+  if (kho || [MAU.conGio, MAU.conThu, MAU.conNgay, MAU.hangHoa, ...(coDau ? [MAU.conRam] : [])].some((x) => mauTim(x).test(s))) return KHONG; // còn sót giờ / thứ / ngày khác
   if (gio === null && !buoi && lap) tim(MAU.buoi, ([b]) => { buoi = tran(b); });
 
   let khuya = false; // 12 giờ đêm, 1–5 giờ đêm: đã sang ngày sau

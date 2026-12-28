@@ -2,9 +2,9 @@
 // Nhóm "rưỡi", "mai", "chiều"… phải khớp bảng GIO_BUOI, THU trong hieuCau.js; câu gõ không dấu được so bằng chính mẫu này đã bỏ dấu.
 // Nguyên tắc: thà không hiểu (giữ nguyên chữ) còn hơn hiểu sai. "hàng" chỉ là "hằng" khi không phải hàng hoá; "mai" không phải tên hoa, tên người.
 const BUOI = '(sáng|trưa|chiều|tối|đêm)', DV = '(ngày|tuần|tháng|năm)';
-// Chữ đứng NGAY TRƯỚC làm mẫu mất nghĩa thời gian (hieuCau.js tự so, bỏ dấu). KHÔNG dùng lookbehind `(?<…`: Safari / iPhone dưới 16.4 không hiểu, mở bảng là trắng màn.
+// Chữ đứng NGAY TRƯỚC làm mẫu mất nghĩa thời gian (hieuCau.js tự so: câu có dấu so đúng dấu — "chợ mai" khác "cho Mai", "uống trà hàng ngày" khác "trả hàng"; câu không dấu so bỏ dấu). KHÔNG dùng lookbehind `(?<…`: Safari / iPhone dưới 16.4 không hiểu, mở bảng là trắng màn.
 export const TRUOC = {
-  hang: 'giao nhận trả đặt lấy mua bán gửi ngân cửa nhà khách kiểm xuất nhập đơn gom soạn chở ship đóng gọi xem chốt check dọn bốc quầy mặt xếp chuyển chờ order tồn hết về kho chọn lô kiện',
+  hang: 'giao nhận trả đặt lấy mua bán gửi ngân cửa khách kiểm xuất nhập đơn gom soạn chở ship đóng gọi xem chốt check dọn bốc quầy mặt xếp chuyển chờ order tồn hết về kho chọn lô kiện',
   mai: 'hoa cây cành chậu gốc bánh cô chị em bé bạn bà dì chú anh cho gặp với của tên quán nhà chùa phố hồng xuân thanh phương thu ngọc hoàng bạch ban tương sao',
   gio: 'trong khoảng mất suốt cả đủ mỗi cách',
   thu: 'lần người con ngày tuần món bài tập đứa',

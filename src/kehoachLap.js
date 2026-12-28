@@ -99,9 +99,9 @@ export function cacLan(v, tuJ, denJ) {
     return ra;
   }
   if (l.k === 'namam') { // hằng năm theo ngày ÂM của ngày bắt đầu (KH-NHAC-4): tháng nhuận → tháng thường; 30 mà tháng thiếu → 29 (amNgay)
-    const a = lichAm(j0);
+    const a = lichAm(j0), d = l.d30 && a.d === 29 && amSangDuong(30, a.m, a.y) === null ? 30 : a.d; // giỗ 30 âm mà năm bắt đầu thiếu; khách đã dời sang ngày khác thì theo ngày mới
     if (j0 >= tuJ && j0 <= cuoi) ra.push(j0);
-    for (let y = Math.max(a.y + 1, tuJd(tuJ).y - 1); ; y++) { const j = amNgay(l.d30 ? 30 : a.d, a.m, y); if (j === null || j > cuoi) break; if (j >= tuJ && j > j0) ra.push(j); }
+    for (let y = Math.max(a.y + 1, tuJd(tuJ).y - 1); ; y++) { const j = amNgay(d, a.m, y); if (j === null || j > cuoi) break; if (j >= tuJ && j > j0) ra.push(j); }
     return ra;
   }
   if (l.k === 'ngay' || l.k === 'tuan') {

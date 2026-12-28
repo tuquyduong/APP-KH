@@ -29,6 +29,9 @@ const J = JSON.stringify, bang = (a, b) => J(a) === J(b);
     ['8 giờ kém 15 đón con', 'Đón con|2026-12-28|19:45|'], ['7 giờ 5 phút uống thuốc', 'Uống thuốc|2026-12-28|19:05|'], ['đón bé 16 giờ 30 phút', 'Đón bé|2026-12-28|16:30|'], ['1 tiếng 30 phút nữa đón con', 'Đón con|2026-12-28|15:40|'],
     ['tối nay 12h xem bóng', 'Xem bóng|2026-12-29|00:00|'], ['1h đêm nay xem bóng đá', 'Xem bóng đá|2026-12-29|01:00|'], ['0h đón giao thừa', 'Đón giao thừa|2026-12-29|00:00|'], ['mai 5h ra sân bay', 'Ra sân bay|2026-12-29|05:00|'], ['mai 3 giờ họp', 'Họp|2026-12-29|15:00|'],
     ['ăn tối mai', 'Ăn tối|2026-12-29|20:00|'], ['Nhắc con uống sữa 8h tối', 'Nhắc con uống sữa|2026-12-28|20:00|'], ['họp ngày 2 tháng 1', 'Họp|2027-01-02||'],
+    // soát vòng 3: chữ đứng trước phải so đúng dấu
+    ['đi chợ mai 8h', 'Đi chợ|2026-12-29|08:00|'], ['bận mai 9h', 'Bận|2026-12-29|09:00|'], ['gọi ba mai 8h', 'Gọi ba|2026-12-29|08:00|'], ['uống trà hàng ngày 8h sáng', 'Uống trà|2026-12-29|08:00|ngay'], ['lau nhà hàng ngày 7h sáng', 'Lau nhà|2026-12-29|07:00|ngay'],
+    ['nhỏ mắt 8h tối', 'Nhỏ mắt|2026-12-28|20:00|'], ['nấu cá 5h chiều', 'Nấu cá|2026-12-28|17:00|'], ['gặp Lan thứ 5', 'Gặp Lan|2026-12-31||'],
     // soát vòng 2
     ['giao hang ngay mai', 'Giao hang|2026-12-29||'], ['nhan hang ngay 5/1', 'Nhan hang|2027-01-05||'], ['họp 2h', 'Họp|2026-12-29|14:00|'], ['đón con 1h30', 'Đón con|2026-12-29|13:30|'], ['uống thuốc hàng ngày 7h', 'Uống thuốc|2026-12-29|07:00|ngay'],
     ['uống vitamin hàng ngày 8h sáng', 'Uống vitamin|2026-12-29|08:00|ngay'], ['uong thuoc moi ngay 7h', 'Uong thuoc|2026-12-29|07:00|ngay'], ['đóng tiền mạng 15 hàng tháng', 'Đóng tiền mạng|2027-01-15||thang'], ['tưới cây hàng tuần 8h sáng thứ 7', 'Tưới cây|2027-01-02|08:00|tuan'],
@@ -36,7 +39,7 @@ const J = JSON.stringify, bang = (a, b) => J(a) === J(b);
   const sai = mau.filter(([c, m]) => h(c) !== m).map(([c, m]) => `${c} → ${h(c)} (mong ${m})`);
   k(`A1 ${mau.length} câu mẫu hiểu đúng tên · ngày · giờ · lặp (có dấu, không dấu)`, sai.length === 0, sai.join(' ; '));
   const nguyen = ['mua sữa', 'thay 2 bóng đèn', 'uống 1/2 viên thuốc', 'mua 3 g sâm', 'cà phê sáng', 'ba bốn việc nhỏ', 'mua hoa mai', 'nhắc mẹ uống nước',
-    'họp từ 8h đến 10h', 'uống thuốc 8h và 20h', 'thứ 2 thứ 4 thứ 6 học đàn', 'uống thuốc mỗi sáng và mỗi tối', 'đóng học phí mùng 5 hằng tháng', 'mười giờ sáng mai', 'uống nước 2h một lần', 'tra hang tuan sau', 'họp thứ hai 4/1', 'mua mai vàng', 'mỗi ngày 2 lần uống thuốc']; // câu có hai giờ / hai thứ / điều App không chắc: không đoán
+    'họp từ 8h đến 10h', 'uống thuốc 8h và 20h', 'thứ 2 thứ 4 thứ 6 học đàn', 'uống thuốc mỗi sáng và mỗi tối', 'đóng học phí mùng 5 hằng tháng', 'mười giờ sáng mai', 'uống nước 2h một lần', 'tra hang tuan sau', 'uong tra hang ngay 8h', 'kiểm hàng tuần 8h', 'họp thứ hai 4/1', 'mua mai vàng', 'mỗi ngày 2 lần uống thuốc']; // câu có hai giờ / hai thứ / điều App không chắc: không đoán
   k('A2 tên thường không bị cắt chữ, không bịa ngày giờ', nguyen.every((c) => h(c) === `${c}|||`), nguyen.map((c) => h(c)).join(' ; '));
   const khuya = LP.phutTuGio('2026-12-28 23:55:00');
   k('A1 lúc 23:55: "10 phút nữa" = 00:05 hôm sau (không cộng 12 tiếng); "2 tiếng nữa" = 01:55', h('10 phút nữa tắt bếp', khuya) === 'Tắt bếp|2026-12-29|00:05|' && h('2 tiếng nữa uống thuốc', khuya) === 'Uống thuốc|2026-12-29|01:55|', h('10 phút nữa tắt bếp', khuya));
@@ -58,6 +61,7 @@ const J = JSON.stringify, bang = (a, b) => J(a) === J(b);
   const nl = LP.ngayDauLap || (() => ''), L1 = (o) => nl({ ngay: '2026-12-28', gio: '08:00', nhac: 480, lap: { k: 'ngay', n: 1, den: '' }, ...o }, bay);
   const g3 = { ...gio, ngay: '2027-02-05', lap: { ...lap, d30: true } }, c3 = LP.cacLan(g3, J0('2027-01-01'), J0('2036-12-31')).map((j) => LP.lichAm(j));
   k('B1 giỗ 30 âm: năm tháng thiếu nhắc 29, năm đủ nhắc đúng 30, không mất năm nào; câu gõ "30/12 âm hằng năm" đặt sẵn, đọc lại từ bản lưu còn', () => { const kho = { m: {}, getItem(x) { return this.m[x] ?? null; }, setItem(x, v) { this.m[x] = v; } }; KH.ghiKeHoach({ ...KH.keHoachTrong(), viec: [g3] }, kho); return c3.length >= 9 && c3.every((a) => a.m === 12 && a.d >= 29) && c3.some((a) => a.d === 30) && c3.some((a) => a.d === 29) && HC.hieuCau('giỗ cụ 30/12 âm hằng năm', bay).lap.d30 === true && KH.docKeHoach(kho).viec[0].lap.d30 === true; });
+  k('B1 giỗ 30 âm mà khách dời sang ngày khác → theo ngày mới (15 tháng Giêng), không quay về 30', () => LP.cacLan({ ...g3, ngay: '2027-02-20' }, J0('2027-01-01'), J0('2031-12-31')).map((j) => LP.lichAm(j)).every((a) => a.d === 15 && a.m === 1));
   k('B1 đặt việc lặp mới: bắt đầu từ lần đầu còn kịp nhắc (hằng ngày 08:00 lúc 14:10 → mai; mùng 1 & rằm → 8/1); còn kịp hoặc tháng bị kẹp ngày cuối → giữ ngày chọn', L1({}) === '2026-12-29' && L1({ lap: { k: 'amlich', n: 1, den: '' } }) === '2027-01-08' && L1({ gio: '20:00', nhac: 1200 }) === '2026-12-28' && nl({ ngay: '2026-08-31', gio: '08:00', nhac: 480, lap: { k: 'thang', n: 1, den: '' } }, LP.phutTuGio('2026-08-31 14:00:00')) === '2026-08-31');
   k('B2 "10 phút nữa" lúc 14:10 → nhắc lại đúng một lần lúc 14:20, cùng tên việc', moc(b1, bay, bay + 600).map((x) => `${x.moc - bay} ${x.v.tieu}`).join() === '10 Gọi mẹ', J(b1.lui));
   const x1 = moc(b1, bay, bay + 600)[0], b2 = x1 ? hoan(b1, x1, bay + 10, 60) : b1;

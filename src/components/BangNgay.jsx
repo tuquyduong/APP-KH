@@ -85,7 +85,7 @@ function BieuMau({ ngayDau, homNay, bang, viec, gui, xoa, thoat, children }) {
   const datGio = (g) => { if (!gio && (!nhacTay || same(nhacTay, NHAC_CA_NGAY[0]))) datNhac(NHAC_CO_GIO[0]); datGioTay(g); datLoi(''); }; // từ "cả ngày" đặt lại giờ → nhắc đúng giờ
   const moKhung = (k) => { datMo(mo === k ? '' : k); datKhac(false); };
   const datLap = (l) => datLapTay(l);
-  const datL = (k, so) => datLap({ k, n: so, den: lap ? lap.den : '' });
+  const datL = (k, so) => (lap && lap.k === k && lap.n === so ? datLap(lap) : datLap({ k, n: so, den: lap ? lap.den : '' })); // chọn lại đúng kiểu đang có: giữ nguyên (cả d30)
   const modeLap = !lap ? 'khong' : lap.k === 'amlich' ? 'amlich' : lap.k === 'sau' ? 'sau' : moiN || lap.n > 1 ? 'moi' : 'hang';
 
   const phut = nhacRaPhut(nhac, gio), doi = !viec || ngay !== viec.ngay || gio !== viec.gio || phut !== viec.nhac;

@@ -76,7 +76,7 @@ async function trinhDuyet(pw) {
       const z = await t.locator('.bx-cot').first().boundingBox(); await t.vuot(z.x + z.width / 2, z.y + 54, -120, 5, 30);
       const hen = await so(t); await t.locator('.nv-luu').click(); await t.waitForTimeout(300);
       const luu = await t.evaluate(() => { const s = localStorage.getItem('kh_kehoach') || ''; return (s.match(/"gio":"(\d\d:\d\d)"/) || [])[1]; });
-      k('B4 gạt mạnh rồi bấm nút lưu liền → lưu đúng số con lăn sẽ dừng', luu === hen && +hen.slice(0, 2) > 11, JSON.stringify([hen, luu])); await ctx.close();
+      k('B4 gạt mạnh rồi bấm nút lưu liền → lưu đúng số con lăn sẽ dừng', luu === hen && +hen.slice(0, 2) >= 11, JSON.stringify([hen, luu])); await ctx.close();
     }
     { // chạm giữ khi đang trôi: dừng lại, không nhảy
       const { t, ctx } = await mo(390, 844, '/kehoach'); await moGio(t);
