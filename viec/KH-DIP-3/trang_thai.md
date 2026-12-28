@@ -20,3 +20,10 @@
 - `--day-du` 201 đạt · 0 hỏng; Chromium thu_KHDIP3 220 đạt · 0 hỏng.
 
 HEAD ĐÃ KIỂM: 7fdd027b75d48f12a3bfad5de9ae57e51a904c1e
+
+## 28.12.2026 13:40 — Hồ Gươm + ghép main mới
+- Chủ quán 28.12 13:10 (nhắn ở chat POS, thư `THONG_BAO_POS_GUI_AODIPLE_APPKH_28122026_HOGUOM.md`) chọn Hồ Gươm cho Tết Dương lịch: `dip.duongLich.hoGuom` mặc định bật; tắt ở /admin thì về đỏ son. `public/dip-le.json`: mục `duongLich` nay là Hồ Gươm, vẻ đỏ son nằm ở `do_son`.
+- Ghép main `b95ae034` (KH-DAUMAN-1, KH-HEN-1), không vướng. Sửa thêm: ô chọn "Khi trùng ngày" làm bảng sửa dịp tràn ngang ở 390 px (KHDIPLE G4 đỏ).
+- `--day-du` 204 đạt · 0 hỏng; Chromium: KHDIP3 220/0, KHDIPLE 137/0, KHTET1 42/0.
+
+HEAD ĐÃ KIỂM: 0090ec1a53ff8ea4958d323332d78baa279e04f5
