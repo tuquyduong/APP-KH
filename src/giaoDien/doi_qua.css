@@ -12,7 +12,7 @@
 .dq-cua .so + .mui{ margin-left:0; }
 .dq-cua > span:nth-child(2){ flex:1; min-width:0; }
 .dq-nhac{ display:flex; gap:8px; align-items:center; margin-top:10px; padding:10px 12px; border-radius:12px; background:var(--cream); font-size:12px; color:var(--ink); line-height:1.4; }
-.dq-nhac b{ color:var(--pink-dark); }
+.dq-nhac b{ color:var(--pink-dark); } #quatoi .dq-nhac{ margin-bottom:10px; }
 .dq-the{ display:flex; align-items:center; gap:12px; background:var(--white); border-radius:14px; padding:12px; margin-bottom:10px; box-shadow:0 1px 4px rgba(26,54,93,.08); }
 .dq-the.mo{ opacity:.55; }
 .dq-the .ic{ width:48px; height:48px; border-radius:12px; background:var(--cream); display:flex; align-items:center; justify-content:center; flex-shrink:0; overflow:hidden; }

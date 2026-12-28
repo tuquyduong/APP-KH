@@ -138,7 +138,7 @@
 .tl-g.six .tl{ padding:11px 4px 10px; }
 .tl-g.six .tl b{ font-size:12.5px; }
 .tl.sap{ cursor:default; } .tl.sap .tl-ic, .tl.sap b{ opacity:.42; } /* KH-TIENICH-BT: ô "Sắp ra mắt" */
-.up-strip{ margin-top:10px; background:#FFFDFB; border-radius:16px; padding:10px 12px 4px; box-shadow:0 0 0 1px rgba(215,185,129,.5); }
+.up-strip{ margin:10px 0 12px; background:#FFFDFB; border-radius:16px; padding:10px 12px 4px; box-shadow:0 0 0 1px rgba(215,185,129,.5); }
 .tl-rt small.warn{ color:#9A5B0E; font-weight:700; }
 .u-row{ display:flex; align-items:center; gap:8px; margin-bottom:4px; }
 .util.cal .u-row .u-cal{ margin-bottom:0; flex:none; }

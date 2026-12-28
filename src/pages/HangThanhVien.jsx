@@ -39,7 +39,7 @@ function SoSanh({ ds, h, doiHang }) {
   const loi = (x) => { const t = tietKiemMotTrieu(x); return <O dau={TU_TINH}>{t === null ? <span {...ndDau('tier.cmp.trong')}>{nd('tier.cmp.trong')}</span> : <span className="ss-loi ss-tien">{dinhDangGia(t)}</span>}</O>; };
   return (
     <div className="ss-khung">
-      <div className={`ss${ds.length > 3 ? ' ss-rong' : ''}`} role="radiogroup" aria-label={nd('tier.cmp')} style={{ '--cot': ds.length + 1 }}>
+      <div className={`ss${ds.length > 3 || ds.some((x) => giaCot(x).gia >= 1e6) ? ' ss-rong' : ''}`} role="radiogroup" aria-label={nd('tier.cmp')} style={{ '--cot': ds.length + 1 }}>
         <div className="ss-nhan">
           <span className="o o-dau" />
           <Chu k="tier.cmp.giam" className="o" />

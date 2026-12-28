@@ -32,7 +32,7 @@ async function trinhDuyet(pw) {
   const { taoPos, ganVao, URL0 } = require('../viec/KH-THU-TONG-1/pos_gia.js');
   const b = await pw.chromium.launch({ args: ['--no-sandbox'] });
   try {
-    for (const rong of [360, 390, 1280]) {
+    for (const rong of [320, 360, 390, 1280]) {
       const pos = taoPos(); pos.tinh.hopTin = true;
       const ctx = await b.newContext({ viewport: { width: rong, height: 844 }, timezoneId: 'Asia/Ho_Chi_Minh', locale: 'vi-VN' });
       await ctx.clock.install({ time: new Date('2026-12-09T10:30:00+07:00') }); await ctx.clock.resume();
@@ -60,10 +60,23 @@ async function trinhDuyet(pw) {
       await mo('/uudai/hang');
       const ss = await t.evaluate(() => [...document.querySelectorAll('.ss-cot .ss-gia, .ss-cot .ss-loi')].filter((e) => /\d+đ$/.test(e.textContent)).map((e) => { const g = document.createRange(); g.selectNodeContents(e); const q = g.getBoundingClientRect(), c = e.closest('.ss-cot').getBoundingClientRect(); return { chu: e.textContent, dong: new Set([...g.getClientRects()].map((x) => Math.round(x.top))).size, trong: q.left >= c.left - 0.5 && q.right <= c.right + 0.5 }; }));
       k(`B4 [${rong}] bảng so sánh hạng: mỗi số tiền gọn một dòng, nằm trong cột`, ss.length >= 4 && ss.every((x) => x.dong === 1 && x.trong), JSON.stringify(ss));
+      { // giá thẻ hàng triệu
+        const t3 = await ctx.newPage(); await t3.addInitScript(() => { const f = window.fetch; window.fetch = async (...a) => { const r = await f(...a); return String(a[0]).endsWith('/api/kh/hang') ? new Response((await r.text()).replace(/450000/g, '12500000'), { status: r.status, headers: r.headers }) : r; }; });
+        await t3.goto(URL0 + '/uudai/hang'); await t3.locator('.ss-cot .ss-gia').first().waitFor(); await t3.waitForTimeout(400);
+        const tr = await t3.evaluate(() => [...document.querySelectorAll('.ss-cot .ss-tien')].map((e) => { const g = document.createRange(); g.selectNodeContents(e); const q = g.getBoundingClientRect(), c = e.closest('.ss-cot').getBoundingClientRect(); return [e.textContent, Math.round(q.right - c.right), document.documentElement.scrollWidth <= innerWidth]; }));
+        k(`B8 [${rong}] giá thẻ hàng triệu vẫn nằm trong cột, trang không trượt ngang`, tr.some((x) => x[0] === '12.500.000đ') && tr.every((x) => x[1] <= 0 && x[2]), JSON.stringify(tr)); await t3.close(); }
       const gay = await t.evaluate(() => [...document.querySelectorAll('.ss-cot .ss-ten, .ss-cot .ss-gia, .ss-cot .ss-phu')].filter((e) => { const g = document.createRange(); g.selectNodeContents(e); const dong = new Set([...g.getClientRects()].map((x) => Math.round(x.top))).size, o = g.getBoundingClientRect(), c = e.closest('.ss-cot').getBoundingClientRect(); return dong > e.textContent.replace(/^\/ /, '').trim().split(/\s+/).length || o.right > c.right + 0.5; }).map((e) => e.textContent));
       k(`B7 [${rong}] bảng so sánh hạng: không chữ nào gãy giữa chừng hay tràn cột`, !gay.length, gay.join(' | '));
       await mo('/kehoach');
       k(`B5 [${rong}] ô tiện ích ở Kế hoạch: dòng nhỏ hiện đủ chữ, không "…"`, await t.evaluate(() => { const ds = [...document.querySelectorAll('.tl small')]; return ds.length >= 5 && ds.every((e) => e.scrollWidth <= e.clientWidth + 1 && getComputedStyle(e).textOverflow !== 'ellipsis'); }));
+      const khe = (a, c) => t.evaluate(([x, y]) => { const p = document.querySelector(x), q = document.querySelector(y); return p && q ? Math.round(q.getBoundingClientRect().top - p.getBoundingClientRect().bottom) : null; }, [a, c]);
+      const k1 = await khe('.up-strip', '.cal-card'); await mo('/uudai/qua'); const k2 = await khe('#quatoi .dq-nhac', '#quatoi .empty-note'); await mo('/kehoach/chuky');
+      const giua = await t.evaluate(() => { const o = document.querySelector('.cyc-off'), a = o.getBoundingClientRect(), c = o.firstElementChild.getBoundingClientRect(); return Math.round(Math.abs((a.left + a.right) / 2 - (c.left + c.right) / 2)); });
+      k(`B9 [${rong}] khối cách khối ≥ 8 px (Sắp tới – lịch, ô nhắc – Quà đã đổi); hình Chu kỳ ở giữa`, k1 >= 8 && k2 >= 8 && giua <= 2, [k1, k2, giua].join(' · '));
+      const vl = await b.newContext({ viewport: { width: rong, height: 844 }, timezoneId: 'Asia/Ho_Chi_Minh', locale: 'vi-VN' }); await vl.clock.install({ time: new Date('2026-12-09T10:30:00+07:00') }); await vl.clock.resume();
+      await vl.addInitScript(() => localStorage.setItem('kh_ngay_man_dau', '2026-12-09')); await ganVao(vl, taoPos()); const t4 = await vl.newPage(); await t4.goto(URL0 + '/uudai'); await t4.locator('.ud-bang .o-ten').first().waitFor();
+      const gayTen = await t4.evaluate(() => [...document.querySelectorAll('.ud-bang .o-ten b, .ud-bang .o-ten')].map((o) => [...o.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()).map((n) => { const g = document.createRange(); g.selectNodeContents(n); return [n.textContent.trim(), new Set([...g.getClientRects()].map((x) => Math.round(x.top))).size, g.getBoundingClientRect().right - (o.closest('.o') || o).getBoundingClientRect().right]; })).flat().filter(([c, d, r]) => d > c.split(/\s+/).length || r > 1));
+      k(`B10 [${rong}] Ưu đãi khi chưa đăng nhập: tên thẻ không gãy giữa chữ, không tràn ô`, !gayTen.length, JSON.stringify(gayTen)); await vl.close();
       await ctx.close();
     }
     // màn Theo dõi đơn thật (đặt đơn rồi trả): các thẻ không dính nhau
@@ -76,5 +89,9 @@ async function trinhDuyet(pw) {
     await t.locator('.nut-dat').click(); await t.locator('#tracking .the-tong').first().waitFor();
     const ho = await t.evaluate(() => { const e = [...document.querySelectorAll('#tracking .trong-man > *')].filter((x) => x.offsetHeight), the = (x) => /\bcard\b|cart-item|order-card/.test(x.className); return e.slice(1).map((x, i) => [e[i], x]).filter(([a, c]) => the(c) && (the(a) || a.classList.contains('qr-chu'))).map(([a, c]) => Math.round(c.getBoundingClientRect().top - a.getBoundingClientRect().bottom)); });
     k('B6 Theo dõi đơn: các thẻ cách nhau ít nhất 8 px', ho.length >= 3 && ho.every((x) => x >= 8), JSON.stringify(ho)); await ctx.close();
+ // giao tận nơi: ô Lưu ý giao hàng và nút "Xem thẻ đã mua" không dính khối bên cạnh — đo bằng luật CSS đang áp
+    { const c2 = await b.newContext({ viewport: { width: 390, height: 844 } }); await ganVao(c2, taoPos()); const t5 = await c2.newPage(); await t5.goto(URL0 + '/chinh-sach-rieng-tu'); await t5.waitForTimeout(500);
+      const m = await t5.evaluate(() => { const d = document.createElement('div'); d.innerHTML = '<div class="card">a</div><div class="card gh-luu-y">b</div><button class="checkout-btn giua">c</button><div class="sec-head" style="margin-top:0"><h2>d</h2></div>'; document.querySelector('.screen.active .trong-man').append(d); const r = [...d.children].map((e) => e.getBoundingClientRect()); return [r[1].top - r[0].bottom, r[3].top - r[2].bottom].map(Math.round); });
+      k('B11 ô Lưu ý giao hàng, mục dưới nút lớn: cách ≥ 8 px', m.every((x) => x >= 8), m.join(' · ')); await c2.close(); }
   } finally { await b.close(); }
 }

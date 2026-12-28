@@ -111,3 +111,4 @@ button.ss-cot{ border:none; cursor:pointer; font:inherit; font-size:12.5px; min-
 .ss-tien{ white-space:nowrap; font-size:clamp(10.5px,3.1vw,13px); letter-spacing:-.3px; } /* số tiền giữ liền chữ "đ" trên một dòng (KH-DAUMAN-1) */
 .ss-cot:has(.ss-tien){ padding-left:2px; padding-right:2px; }
 .ss-ten{ font-size:clamp(11px,3.2vw,13px); overflow-wrap:normal; word-break:normal; } .ss-cot .o{ overflow-wrap:normal; } /* màn 360: "Thường" không gãy giữa chữ */
+@media (max-width:350px){ .ss{ grid-template-columns:70px repeat(var(--cot),66px); } } /* màn rất hẹp: khung bảng cuộn ngang, không đè số */
