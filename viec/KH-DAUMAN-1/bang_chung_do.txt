@@ -1,0 +1,7 @@
+KH-DAUMAN-1 — bài thử chạy trên bản gốc (origin/main d8a42e8c), KHONG_TRINH_DUYET=1:
+  ✗ A1 thanh đầu màn con chỉ có MỘT kiểu
+  ✗ A2 nút viền căn giữa ở mọi màn
+  ✗ A3 số tiền ở bảng so sánh hạng không tách khỏi chữ "đ"
+0 đạt · 3 hỏng
+Có Chromium trên bản gốc: 5 đạt · 17 hỏng (vd B1 [390] /dieu-kien-giao-dich, /chinh-sach-rieng-tu… tên màn cách nút 108–222 px).
+SỐ CA cong_cu/thu_KHDAUMAN1.js: 3

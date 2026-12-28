@@ -44,7 +44,7 @@ export const KE_HOACH = [
   c('kh.tagViec', 'Kế hoạch · nhãn dòng Sắp tới: việc', 'Việc'), c('kh.tagGio', 'Kế hoạch · nhãn dòng Sắp tới: giỗ', 'Giỗ'), c('kh.tagSn', 'Kế hoạch · nhãn dòng Sắp tới: sinh nhật', 'Sinh nhật'),
   c('kh.tagCung', 'Kế hoạch · nhãn dòng Sắp tới: cúng', 'Cúng'), c('kh.tagLe', 'Kế hoạch · nhãn dòng Sắp tới: lễ', 'Lễ'),
   c('kh.gioTen', 'Kế hoạch · tên ngày giỗ', 'Giỗ {ten}', ['ten']), c('kh.snTen', 'Kế hoạch · tên sinh nhật', 'Sinh nhật {ten}', ['ten']), c('kh.tronTuoi', 'Kế hoạch · tròn N tuổi', ' · tròn {so} tuổi', ['so']),
-  c('kh.badgeMua', 'Kế hoạch · chữ nhỏ dưới ô Theo mùa', 'Mùa {mua}', ['mua']), c('kh.badgeNg', 'Kế hoạch · chữ nhỏ: sau N ngày', '{so} ngày', ['so']), c('kh.badgeNay', 'Kế hoạch · chữ nhỏ: hôm nay', 'nay'),
+  c('kh.badgeMua', 'Kế hoạch · chữ nhỏ dưới ô Theo mùa', 'Mùa {mua}', ['mua']), c('kh.badgeNg', 'Kế hoạch · chữ nhỏ: sau N ngày', '{so} ng', ['so']), c('kh.badgeNay', 'Kế hoạch · chữ nhỏ: hôm nay', 'nay'),
   c('kh.badgeBoTienTo', 'Kế hoạch · chữ bỏ khỏi đầu tên lễ ở ô Ngày cần nhớ', 'Tết '),
   c('kh.alRam', 'Kế hoạch · Rằm', 'Rằm'), c('kh.alMung', 'Kế hoạch · mùng N', 'Mùng {d}', ['d']), c('kh.alNgay', 'Kế hoạch · ngày N âm lịch', 'Ngày {d}', ['d']),
   c('kh.alThang', 'Kế hoạch · dòng âm lịch của bảng ngày', '{ngay} tháng {m} âm{nhuan}{thieu}', ['ngay', 'm', 'nhuan', 'thieu']), c('kh.alNhuan', 'Kế hoạch · âm lịch: tháng nhuận', ' · nhuận'), c('kh.alThieu', 'Kế hoạch · âm lịch: tháng thiếu', ' · tháng thiếu'),
