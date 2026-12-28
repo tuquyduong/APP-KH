@@ -46,16 +46,14 @@ try { MAY = JSON.parse((/```json HOP_DONG_ND_MAY_DOC\n([\s\S]*?)\n```/.exec(HD) 
 const HEX = 'a'.repeat(64);
 
 (async () => {
-  console.log('Phần 1 — A. Hợp đồng /api/nd v1');
+  console.log('Phần 1 — A. Hợp đồng /api/nd v2');
   await thu('A', async () => {
-    const goc = fs.existsSync(path.join(GOC, 'viec/KH-ADMIN-1/hop_dong_nd_v1.md')) ? fs.readFileSync(path.join(GOC, 'viec/KH-ADMIN-1/hop_dong_nd_v1.md')) : null;
-    const chep = fs.existsSync(path.join(GOC, 'thiet_ke/HOP_DONG_API_ND.md')) ? fs.readFileSync(path.join(GOC, 'thiet_ke/HOP_DONG_API_ND.md')) : null;
-    const sha = chep ? crypto.createHash('sha256').update(chep).digest('hex') : '';
-    // KH-KHOP-2: chép lại bản POS (origin/main d03494df) — thêm đoạn 16.11 "`nguoi` là chuỗi hoặc null" + dòng lịch sử; KHÔNG đổi khối máy đọc / PHIEN_BAN.
-    k('A1 thiet_ke/HOP_DONG_API_ND.md có, sha256 bắt đầu abda50616d03eea3 (POS d03494df, PHIEN_BAN 1 + ghi rõ 16.11)', sha.startsWith('abda50616d03eea3'), sha);
-    const bo1611 = (b) => b.toString('utf8').split('\n').filter((d, i, a) => !/^- \*\*Trường `nguoi`\*\*/.test(d) && !(i > 0 && /^- \*\*Trường `nguoi`\*\*/.test(a[i - 1])) && !(i > 1 && /^- \*\*Trường `nguoi`\*\*/.test(a[i - 2])) && !/^- v1 · 16\.11\.2026 \(ghi rõ/.test(d)).join('\n');
-    k('A1 bản chép = bản gốc trong viec/KH-ADMIN-1/ + ĐÚNG đoạn 16.11 (3 dòng `nguoi`) + 1 dòng lịch sử — không khác gì thêm', !!goc && !!chep && bo1611(chep) === goc.toString('utf8') && chep.toString('utf8').split('\n').length === goc.toString('utf8').split('\n').length + 4);
-    k('A2 đọc được khối HOP_DONG_ND_MAY_DOC (phiên bản 1)', !!MAY && MAY.phien_ban === 1 && Array.isArray(MAY.cua));
+    // KH-HEN-1: hợp đồng v2 (ND-HEN-1) — bản chép giữ ở viec/KH-HEN-1/, canh từng byte như v1.
+    const doc2 = (f) => (fs.existsSync(path.join(GOC, f)) ? fs.readFileSync(path.join(GOC, f)) : null);
+    const goc = doc2('viec/KH-HEN-1/hop_dong_nd_v2.md'), chep = doc2('thiet_ke/HOP_DONG_API_ND.md');
+    k('A1 thiet_ke/HOP_DONG_API_ND.md = bản POS v2 chép ở viec/KH-HEN-1/, từng byte (sha256 bắt đầu 1636ff53679a71a3)', !!goc && !!chep && goc.equals(chep) && crypto.createHash('sha256').update(chep).digest('hex').startsWith('1636ff53679a71a3'));
+    k('A1 v2 chỉ THÊM: mọi cửa của v1 (viec/KH-ADMIN-1/) còn nguyên phương thức, đường, quyền', (() => { const c = (b) => JSON.parse((/```json HOP_DONG_ND_MAY_DOC\n([\s\S]*?)\n```/.exec(String(b)) || [])[1]).cua.map((x) => `${x.phuong_thuc} ${x.duong} ${x.quyen}`); const moi = c(chep); return c(doc2('viec/KH-ADMIN-1/hop_dong_nd_v1.md')).every((x) => moi.includes(x)); })());
+    k('A2 đọc được khối HOP_DONG_ND_MAY_DOC (phiên bản 2)', !!MAY && MAY.phien_ban === 2 && Array.isArray(MAY.cua));
     const kho = doc('src/noiDung/khoNoiDung.js');
     const chuan = (d) => d.replace(/\$\{[^}]*\}/g, ':x').replace(/:\w+/g, ':x');
     const goi = [...kho.matchAll(/goi(?:QT|Cong)\(\s*'(GET|POST|PUT|DELETE)',\s*[`'](\/[^`'?]*)/g)].map((m) => `${m[1]} ${chuan(m[2])}`);
@@ -414,6 +412,7 @@ function khoGiaND() {
       const cu = K.ban.find((b) => b.so_ban === than.so); if (!cu) return loi('KHONG_TIM_THAY');
       return ok({ so_ban: taoBan({ ...cu.gia_tri }, nguoi, than.ghi_chu, cu.so_ban, `Quay lại bản ${cu.so_ban}`), tu_ban: cu.so_ban });
     }
+    if (key === 'GET /hen') return ok({ data: [] }); // KH-HEN-1: kho không có lịch
     if (key === 'GET /phien-ban') return ok({ data: K.ban.slice().reverse().map(({ gia_tri, ...b }) => ({ ...b, dang_chay: b.so_ban === K.dangChay })) });
     if (key === 'GET /phien-ban/:so') { const b = K.ban.find((x) => x.so_ban === +t.so); return b ? ok({ ban: { ...b, dang_chay: b.so_ban === K.dangChay } }) : loi('KHONG_TIM_THAY'); }
     if (key === 'POST /anh') {

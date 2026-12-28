@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { DANH_MUC } from '../noiDung/nd/index.js';
 import { nd, banDangDung, datLopNhap, ngheNoiDung } from '../noiDung/nd.js';
-import { dangSua, batSua, thoatQuanTri, coQuyen, docVe, layNhap, capNhat, boNhap, hoiBanMoi, GIOI_HAN } from '../noiDung/khoNoiDung.js';
+import { dangSua, batSua, thoatQuanTri, coQuyen, docVe, layNhap, dangNoiDung, boNhap, hoiBanMoi, GIOI_HAN } from '../noiDung/khoNoiDung.js';
 import { docDuongDan } from '../duongDan.js';
 import { nhomCuaTrang, timChu, hoiHopLe, TIM_TOI_DA } from '../noiDung/manNhom.js';
 import { cuaDon } from '../duLieuKhach.js';
@@ -13,6 +13,7 @@ import { dungKho } from '../kho.js';
 import { qt, gioDeDoc, dsManDi, NUT_KHOA_KHI_SUA, NUT_CHI_TRONG_HOI_LAI, CHAN_KHI_SUA } from '../noiDung/quanTri.js';
 import Thongbao from './Thongbao.jsx';
 import CheDoSuaBang, { Tam, mucHien, loiKhoa, giaTriNhap, hienGiaTri, giaTriChay, tenNguoi, laToi } from './CheDoSuaBang.jsx';
+import DangNoiDung, { cauXong, chuMat, chuLayLai, gopCau } from './DangNoiDung.jsx';
 
 const MUC = new Map(DANH_MUC.map((m) => [m.khoa, m]));
 const NGOAI = '.cms-lop, .cms-bar, #sheetCms, .toast';
@@ -49,22 +50,25 @@ export default function CheDoSua({ di, ds }) {
   const [ghiChu, datGhiChu] = useState('');
   const [dang, datDang] = useState(false);
   const [tb, datTb] = useState('');
-  const nhapRef = useRef({});
+  const nhapRef = useRef({}), layLai = useRef({}), daBaoCat = useRef(false); // layLai: { daTra, conLai } của lần đọc nháp gần nhất
   const khoDon = dungKho(cuaDon.kho);
   const [phone, datPhone] = useState(null); // khung .phone của App — chỉ có sau lần gắn đầu
   useLayoutEffect(() => { datPhone(document.querySelector('.phone')); }, []);
 
   const datNhap = (b) => { nhapRef.current = b; datNhapBang(b); datLopNhap(giaTriNhap(b)); };
-  const taiNhap = async () => {
+  const taiNhap = async (nemLoi) => {
     try {
       const d = await layNhap();
       const b = Object.fromEntries((d.nhap || []).map((x) => [x.khoa, x]));
       datSoBan(d.so_ban);
       if (d.so_ban !== banDangDung().so_ban) await hoiBanMoi();
+      layLai.current = d;
+      if (chuLayLai(d) && (d.daTra || !daBaoCat.current)) datTb(chuLayLai(d));
+      daBaoCat.current = !!d.conLai; // "còn cất trên máy" chỉ báo một lần, không lặp mỗi lần đọc nháp
       if (!dangSua()) return b; // đã tắt / thoát trong lúc chờ → KHÔNG bật lại lớp nháp (D4)
       datNhap(b);
       return b;
-    } catch (e) { datTb(e.message); return nhapRef.current; }
+    } catch (e) { if (nemLoi) throw e; datTb(e.message); return nhapRef.current; }
   };
 
   // bật / tắt: lớp cms-on trên khung, tải nháp
@@ -130,17 +134,17 @@ export default function CheDoSua({ di, ds }) {
     if (el) { datBang(null); el.scrollIntoView({ block: 'center' }); } else datTb(qt('oMan', { man: (MUC.get(khoa) || {}).man }));
   };
   const bo = async (khoa) => { try { await boNhap(khoa); } catch (e) { if (e.status !== 404) datTb(e.message); } await taiNhap(); };
-  const capNhatHet = async () => {
+  const capNhatHet = async ({ luc, giu }) => {
     datDang(true);
-    try {
-      const r = await capNhat(soBan, ghiChu);
-      await hoiBanMoi();
-      await taiNhap();
-      datGhiChu(''); datBang(null); datTb(qt('daCapNhat', { so: r.so_ban }));
-    } catch (e) {
-      if (e.code === 'CO_BAN_MOI_HON') { await hoiBanMoi(); await taiNhap(); datTb(qt('coBanMoi')); } else datTb(e.message);
-    }
+    let duoc = false, r, cau;
+    try { r = await dangNoiDung({ soBan, ghiChu, luc, giu }); cau = cauXong(r); duoc = true; } catch (e) { r = e; cau = e.code === 'CO_BAN_MOI_HON' ? qt('coBanMoi') : e.message; }
+    await hoiBanMoi();
+    layLai.current = { conLai: r.mat }; // đọc lại mà hỏng → vẫn nói đúng số nháp máy đang cất
+    await taiNhap();
+    if (duoc) { datGhiChu(''); datBang(null); }
+    datTb(gopCau(cau, chuMat(r), (r.giuMay || layLai.current.daTra) && chuLayLai(layLai.current))); // nói SAU khi đọc lại: nháp vừa trả được thì không báo "chưa trả"
     datDang(false);
+    return duoc;
   };
 
   let noi = null;
@@ -174,8 +178,7 @@ export default function CheDoSua({ di, ds }) {
             <textarea className="cs-ta" rows={2} value={ghiChu} onChange={(e) => datGhiChu(e.target.value)} aria-label={qt('ghiChu')} />
             {dai && <div className="cs-hint loi">{qt('ghiChuDai', { toiDa: GIOI_HAN.ghi_chu_toi_da })}</div>}
             {!coQuyen('nd_cap_nhat') && <div className="cs-hint loi">{qt('khongQuyenCapNhat')}</div>}
-            <button type="button" className="cs-pub" disabled={dang || dai || !coQuyen('nd_cap_nhat')} onClick={capNhatHet}>{qt('capNhatBan', { so: dsNhap.length, ban: soBan + 1 })}</button>
-            <div className="cs-hint" style={{ textAlign: 'center' }}>{qt('capNhatGoi')}</div>
+            <DangNoiDung nhap={nhap} nut={qt('capNhatBan', { so: dsNhap.length, ban: soBan + 1 })} khoa={dang || dai || !coQuyen('nd_cap_nhat')} phu={qt('capNhatGoi')} taiLai={() => taiNhap(true)} dang={capNhatHet} bao={datTb} />
           </>
         )}
       </Tam>
