@@ -91,7 +91,7 @@ export function KhoiLenh({ y, doi, coTen }) {
 
 const Ds = ({ k, so }) => { const O = so ? 'ol' : 'ul'; return <O className="aq-ds">{qaDs(k).map((x) => <li key={x}>{x}</li>)}</O>; };
 /** Trang "Bộ hình và câu lệnh". */
-export default function TrangBoHinh({ ds, y, doiY, moi, khoa }) {
+export default function TrangBoHinh({ ds, y, doiY, moi, khoa, tenDo }) {
   const du = ds.filter((x) => { const { a } = mauCua(x); return a.anhNgang && a.anhLon && a.anhGoc; });
   const [chon, datChon] = useState('noel');
   const ao = du.find((x) => x.id === chon) || du[0];
@@ -106,7 +106,7 @@ export default function TrangBoHinh({ ds, y, doiY, moi, khoa }) {
         {ao && <div className="aq-the"><h3>{qa('ve3')}</h3><BoHinh ao={ao} y={{ ...y, dip: y.dip || qa('dipTrong') }} /></div>}
       </div>
       <div>
-        <div className="aq-the kem"><h3>{qa('lenhTieu')}</h3><KhoiLenh y={y} doi={doiY} coTen /><button type="button" className="aq-nut vang rong" disabled={khoa} onClick={moi}>{y.dip ? qa('moiTen', { ten: y.dip }) : qa('moi')}</button></div>
+        <div className="aq-the kem"><h3>{qa('lenhTieu')}</h3><KhoiLenh y={y} doi={doiY} coTen /><button type="button" className="aq-nut vang rong" disabled={khoa} onClick={moi}>{tenDo ? qa('moiTiep', { ten: tenDo }) : y.dip ? qa('moiTen', { ten: y.dip }) : qa('moi')}</button></div>
         <div className="aq-the"><h3>{qa('chiLam')}</h3><Ds k="chiLamDs" so /><h3>{qa('appLam')}</h3><Ds k="appLamDs" /></div>
       </div>
     </div>

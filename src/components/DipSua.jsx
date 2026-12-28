@@ -1,7 +1,7 @@
 // Bảng sửa "Áo dịp lễ" ở /admin (KH-DIP-LE, chủ quán duyệt bản dùng thử 25.12.2026): danh sách dịp → thêm / sửa / nhân bản / xoá. Mục `dip.ds`; nháp, cập nhật, lịch sử dùng khung CheDoSuaBang.
 import { useRef, useState } from 'react';
 import { ndAnh, nd, ndDs, ndHien, duongAnh } from '../noiDung/nd.js';
-import { CHE_DIP, LAP_DIP, MAU_DIP, boDip, dipTrung } from '../dipLe.js';
+import { CHE_DIP, DIP_SAN, LAP_DIP, MAU_DIP, boDip, dipTrung } from '../dipLe.js';
 import { dinhDangNgay } from '../dinhDang.js';
 import { bayGio } from '../bayGio.js';
 import { qt } from '../noiDung/quanTri.js';

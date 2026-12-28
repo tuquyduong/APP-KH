@@ -91,6 +91,7 @@ export default function QuanTriAo() {
   useEffect(() => { if (!tb) return undefined; const h = setTimeout(() => datTb(''), 3200); return () => clearTimeout(h); }, [tb]);
   const taiDau = () => { datHong(''); kho.tai().then(() => { const c = chuLayLai(kho.docCuoi()); if (c) bao(c); }, (e) => datHong(e.message)); };
   useEffect(() => { document.title = qa('tieuDe'); taiDau(); }, []);
+  useEffect(() => { if (!('dip.ds' in tam)) nho.moi = null; }, [tam]); // áo mới đã lên kho: thôi giữ bản làm dở
 
   const ds = useMemo(() => (nhap ? dsAo(gt) : []), [nhap, tam]);
   /** Lần mặc tới của một áo, nhớ theo ngày của nó (tính 23 áo × 14 tháng mỗi lần gõ phím thì chậm). */
@@ -154,7 +155,7 @@ export default function QuanTriAo() {
       <div className="aq-than">
         {khoa && <p className="aq-kq chu">{qa('chiXem')}</p>}
         {!dangMoi && <Chon lop="tab" nhan={qa('ten')} v={tab} doi={(x) => { datTab(x); if (!rong) datChon(''); }} ds={['lich', 'bo'].map((x) => [x, qa(`tab.${x}`)])} />}
-        {tab === 'bo' && !dangMoi ? <div className="aq-o2"><TrangBoHinh ds={ds} y={y} doiY={datY} khoa={khoa} moi={() => { if (y.dip && (docDo() || { dong: {} }).dong.ten !== y.dip) boDo(); datTab('lich'); mo('moi'); }} /></div>
+        {tab === 'bo' && !dangMoi ? <div className="aq-o2"><TrangBoHinh ds={ds} y={y} doiY={datY} khoa={khoa} moi={() => { if (docDo()) datY({ ...y, dip: docDo().dong.ten }); datTab('lich'); mo('moi'); }} tenDo={(do_ || { dong: {} }).dong.ten} /></div>
           : <div className="aq-hai" data-xem={ao || dangMoi ? (chon ? 'ct' : 'ds') : 'ds'}>{danhSach}<div className="aq-o2" id="ao-ct">{chiTiet}</div></div>}
       </div>
       {cho.length > 0 && !dangMoi && <div className="aq-dang" id="ao-dang"><span>{kho.loi ? qa('luuHong', { ly: kho.loi }) : kho.dangLuu || chuaXong ? qa('dangLuu') : luc ? qa('daHen', { so: cho.length, hen: coHen.length, luc: gioDeDoc(luc) }) : qa('chuaDang', { so: cho.length })}</span>

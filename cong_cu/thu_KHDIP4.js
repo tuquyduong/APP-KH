@@ -235,6 +235,8 @@ async function trinhDuyet(pw) {
     await p.reload(); await p.locator('#ao-ds').waitFor(); await nut(p, 'Làm tiếp').click(); K2.nhap['dip.ds'] = { ...K2.nhap['dip.ds'], gia_tri: [...K2.nhap['dip.ds'].gia_tri, { ...dongB, ten: 'Áo máy B ba' }] };
     await p.locator('#ao-moi button', { hasText: 'Lưu vào lịch áo' }).click(); await doi(p, async () => (await p.locator('.aq-tb').textContent()).includes('Máy khác vừa sửa'));
     k('E13b lưu áo mới đúng lúc máy khác vừa đổi: không đè, áo đang làm còn nguyên để làm tiếp', K2.nhap['dip.ds'].gia_tri.length === 3 && await p.evaluate(() => JSON.parse(localStorage.qt_ao_moi || '{}').dong?.ten) === 'Áo A hai', J(K2.nhap['dip.ds'].gia_tri.map((x) => x.ten)));
+    await p.reload(); await p.locator('#ao-ds').waitFor(); await p.locator('.aq-seg.tab button').nth(1).click(); await p.locator('.aq-bohai input').first().fill('Khai trương');
+    k('E13b2 còn áo làm dở mà sang trang Bộ hình điền tên khác: nút là "Làm tiếp", không xoá áo dở', await nut(p, 'Làm tiếp: Áo A hai').count() > 0 && await (async () => { await p.locator('.aq-bohai button', { hasText: 'Làm tiếp' }).click(); return (await p.locator('.aq-dau b').textContent()) === 'Áo A hai'; })());
     await p.reload(); await p.locator('#ao-ds').waitFor(); await p.locator('[data-loc=ca]').click();
     let lan2 = 0; K2.hong = (pt, d) => pt === 'GET' && d === '/nhap' && ++lan2 === 2; await p.locator('.aq-d1 .aq-gat').first().click();
     k('E13c lưu xong mà lần đọc lại hỏng: không báo lưu hỏng, vẫn đăng được', await doi(p, async () => (await p.locator('#ao-dang span').textContent()).includes('chưa đăng')) && await p.locator('#ao-dang button', { hasText: 'Đăng cho khách' }).isEnabled(), await p.locator('#ao-dang').textContent()); K2.hong = () => false;
