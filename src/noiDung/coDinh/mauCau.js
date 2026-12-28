@@ -7,7 +7,7 @@ export const TRUOC = {
   hang: 'giao nhận trả đặt lấy mua bán gửi ngân cửa khách kiểm xuất nhập đơn gom soạn chở ship đóng gọi xem chốt check dọn bốc quầy mặt xếp chuyển chờ order tồn hết về kho chọn lô kiện',
   mai: 'hoa cây cành chậu gốc bánh cô chị em bé bạn bà dì chú anh cho gặp với của tên quán nhà chùa phố hồng xuân thanh phương thu ngọc hoàng bạch ban tương sao',
   gio: 'trong khoảng mất suốt cả đủ mỗi cách',
-  thu: 'lần người đứa',
+  thu: 'lần người đứa tuần ngày tháng',
 };
 export const MAU = {
   nuaTieng: 'nửa tiếng nữa|nửa giờ nữa',
@@ -20,6 +20,7 @@ export const MAU = {
   moiDv: `mỗi ${DV}`,
   hang: `(?:mỗi|hằng) ${DV}`, // chỉ khi khách gõ có dấu
   hangHoa: `hàng ${DV}(?! (?:mai|nay|này|sau|tới|kia|mốt|trước|hôm|\\d{1,2}(?:/| tháng)))`,
+  sauNhaHang: '(?:(?:lúc|vào) )?\\d{1,2}\\s*(?:h|giờ|:)|sáng|trưa|chiều|tối|đêm', // "lau nhà hàng ngày 7h" là lặp; "đặt nhà hàng ngày 5" là quán ăn
   moiThu: 'mỗi(?= thứ | chủ nhật| cn)',
   gio: '(?:(?:lúc|vào) )?(\\d{1,2})(?:\\s*(?:giờ|h)\\s*(\\d{1,2}) ?(?:phút|ph|p)|\\s*(?:giờ|h) kém (\\d{1,2})(?: phút)?|\\s*(?:giờ|h|:(?=\\d\\d))\\s*(\\d{2}(?!\\d)|rưỡi)?| (rưỡi))'
     + `(?: ${BUOI}(?: (nay|mai))?)?`,

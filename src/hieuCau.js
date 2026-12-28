@@ -28,13 +28,14 @@ function hieu(cau, bay, ngayNen) {
   let s = ` ${goc.replace(MAU.dauCau, '')} `, ngay = null, gio = null, lap = '', buoi = '', thay = false, kho = false, d30 = false;
   const coDau = tran(s) !== s.toLowerCase(); // khách gõ không dấu → so bằng mẫu bỏ dấu
   const mauTim = (mau) => new RegExp(`(^|[\\s,.;(])(?:${coDau ? mau : boDauGiuHoa(mau)})(?=$|[\\s,.;)!?])`, 'giu');
-  // Tìm một cụm trọn chữ; `f(nhóm, chữ, đầu câu?, phần sau)` trả false = không phải (tìm chỗ kế). Thấy thì cắt cụm khỏi câu, hoặc thay bằng chữ `f` trả về.
+  // Tìm một cụm trọn chữ; `f(nhóm, chữ, đầu câu?, phần sau, chữ đứng trước)` trả false = không phải (tìm chỗ kế). Thấy thì cắt cụm khỏi câu, hoặc thay bằng chữ `f` trả về.
   // `truoc` = các chữ mà đứng ngay trước thì không phải ("cửa hàng ngày…", "hoa mai").
   const tim = (mau, f, truoc) => {
     const re = mauTim(mau);
     for (let m = re.exec(s); m; re.lastIndex = m.index + 1, m = re.exec(s)) {
-      if (truoc && truoc[coDau ? 'coDau' : 'khong'].has(s.slice(0, m.index).trim().split(/\s+/).pop().toLowerCase())) continue;
-      const sau = s.slice(m.index + m[0].length), kq = f(m.slice(2), m[0].slice(m[1].length), !s.slice(0, m.index).trim(), sau);
+      const chuTruoc = s.slice(0, m.index).trim().split(/\s+/).pop().toLowerCase();
+      if (truoc && truoc[coDau ? 'coDau' : 'khong'].has(chuTruoc)) continue;
+      const sau = s.slice(m.index + m[0].length), kq = f(m.slice(2), m[0].slice(m[1].length), !s.slice(0, m.index).trim(), sau, chuTruoc);
       if (kq !== false) { s = `${s.slice(0, m.index)} ${typeof kq === 'string' ? kq : ''}${sau}`; thay = true; return true; }
     }
     return false;
@@ -58,7 +59,11 @@ function hieu(cau, bay, ngayNen) {
     })
     && !(coDau && tim(MAU.moiBuoiThu, ([b]) => { lap = 'tuan'; buoi = tran(b); }))
     && !(coDau && tim(MAU.moiBuoi, ([b]) => { lap = 'ngay'; buoi = tran(b); }))
-    && !tim(coDau ? MAU.hang : MAU.moiDv, ([a]) => { lap = tran(a); }) && !tim(MAU.hangHoa, ([a]) => { lap = tran(a); }, DS_TRUOC.hang)) tim(MAU.moiThu, () => { lap = 'tuan'; });
+    && !tim(coDau ? MAU.hang : MAU.moiDv, ([a]) => { lap = tran(a); }) && !tim(MAU.hangHoa, ([a], _, __, con, chuTruoc) => {
+      if (tran(chuTruoc) === 'nha' && con.trim() && !new RegExp(`^\\s*(?:${coDau ? MAU.sauNhaHang : boDauGiuHoa(MAU.sauNhaHang)})`, 'iu').test(con)) return false;
+      lap = tran(a);
+      return true;
+    }, DS_TRUOC.hang)) tim(MAU.moiThu, () => { lap = 'tuan'; });
   // Giờ: "8 giờ tối mai", "19h30", "7 rưỡi sáng", "8 giờ kém 15", "14:00"
   if (gio === null) {
     tim(MAU.gio, ([h0, pChu, kem, pSo, ruoi, b, khi], _, __, con) => {
