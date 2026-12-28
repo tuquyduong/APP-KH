@@ -46,10 +46,10 @@ viec/KH-DIP-4/nguon/*
 viec/KH-DIP-5/*
 viec/KH-DIP-5/hinh/*
 ## Bài cũ đổi theo luật mới
-(không)
+cong_cu/thu_KHTET1.js — A5 tìm đúng tên hàm mới (`aoCuaNgay(bo, hom)`); luật giữ nguyên: ngày theo giờ POS, không `new Date` (đỏ trên gốc)
+cong_cu/thu_KHIOSWEB4.js — hai ca A3 bỏ qua `quan_tri_ao.css` (trang /admin, App iPhone không mở được, cùng lý do với `che_do_sua.css`); bù bằng một ca A3 mới canh riêng tệp đó (đỏ trên gốc)
 ## Bài thử cũ sửa
-cong_cu/thu_KHTET1.js — A5 tìm đúng tên hàm mới (`aoCuaNgay(bo, hom)`); luật giữ nguyên: ngày theo giờ POS, không `new Date`
-cong_cu/thu_KHIOSWEB4.js — A3 bỏ qua thêm `quan_tri_ao.css` (trang /admin, App iPhone không mở được), cùng lý do với `che_do_sua.css`
+(không)
 ## Nghiệm thu
 - thu_KHDIP4 (mới) xanh, tĩnh + Chromium; KHDIP3, KHDIPLE, KHTET1, KHADMIN1, 2, 3A, 3B, KHHEN1 xanh; `--day-du`, cổng xanh.
 - Khoá mới, sửa ở /admin/ao, vẫn tìm được ở "Tìm chữ" của Chế độ sửa: `dip.<mã>.dat`, `dip.<mã>.mauThem`, `dip.<mã>.anhKhach`, `dip.duongLich.dat`, `dip.macNgay`; `dip.ds` thêm trường (được thiếu nên danh sách cũ không hỏng).
