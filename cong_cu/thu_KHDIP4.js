@@ -99,6 +99,7 @@ async function chay() {
   k('D2 chữ ghép theo mã cũng đủ: màu, chuyển động, băng rôn, lặp, tám hình, ba bước', [...D.MAU_AO.map((x) => `mau.${x}`), ...D.CD_DIP.map((x) => `cd.${x}`), ...D.BANG_RON.map((x) => `br.${x}`), ...D.LAP_DIP.map((x) => `lap.${x}`), ...A.KHOA_ANH.flatMap((x) => [`h.${x}`, `co.${x}`]), 'yc.to', 'co.to', ...['dat', 'du4', 'thieu4', 'mo', 'trong', 'tiLe', 'nho', 'roi'].map((x) => `anh.${x}`)].every((x) => x in TAT_CA_CHU));
   k('D3 chữ chỗ điền được thay đúng, khoá lạ báo lỗi', qa('con.ngay', { so: 5 }) === 'còn 5 ngày' && (() => { try { qa('khong-co'); return false; } catch { return true; } })());
   k('D4 dịp tự thêm có đủ trường cho tám hình, chuyển động, băng rôn, ưu tiên', ['anhMo', 'anhNgang', 'anhLon', 'anhKhach', 'anhGoc', 'anhThe', 'anhNha', 'anhRoi', 'cd', 'bangRon', 'uu'].every((x) => MUC.get('dip.ds').truong[x]));
+  k('D5 trang nối vào /admin thật: tuyến /admin/ao và ô vào ở đầu trang quản trị (App KH nối 28.12.2026)', /trang: 'quantriao', mau: '\/admin\/ao', tab: null, quanTri: true/.test(doc('src/duongDan.js')) && /co && trang === 'quantriao'\) return <QuanTriAo \/>/.test(doc('src/pages/QuanTri.jsx')) && doc('src/pages/QuanTri.jsx').includes('<LoiVaoAo />'));
 
   if (process.env.KHONG_TRINH_DUYET === '1') { console.log('  – BỎ QUA phần trình duyệt (KHONG_TRINH_DUYET=1)'); return; }
   let pw; try { pw = require('playwright'); } catch { console.log('  – BỎ QUA phần trình duyệt (không có Playwright)'); return; }
@@ -133,12 +134,12 @@ async function trinhDuyet(pw) {
   const LOAI = { svg: 'image/svg+xml', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', woff2: 'font/woff2' };
   const HTML = doc('index.html').replace(/<script type="module"[^>]*><\/script>/, '<script src="/bundle.js"></script>').replace('</head>', `<style>${css}</style></head>`);
   const b = await pw.chromium.launch({ args: ['--no-sandbox'] });
-  const mo = async (K, { rong = 390, cao = 844, ao = 1, hom = HOM, quyen = ['nd_xem', 'nd_sua', 'nd_cap_nhat'], duong = '/admin', manDau = false } = {}) => {
+  const mo = async (K, { rong = 390, cao = 844, ao = 1, hom = HOM, quyen = ['nd_xem', 'nd_sua', 'nd_cap_nhat'], duong = '/admin', manDau = false, ve = ao } = {}) => {
     const ctx = await b.newContext({ viewport: { width: rong, height: cao }, timezoneId: 'Asia/Ho_Chi_Minh' });
-    await ctx.addInitScript(({ q, ao, manDau, gio }) => {
-      window.__ao = window.parent === window ? ao : 0; if (ao) sessionStorage.setItem('nd_ve', JSON.stringify({ ve: 'v', het_han: '2099-01-01T00:00:00', quyen: q, nguoi: { ten_dang_nhap: 'chuquan', ten_hien: 'Chủ quán' } })); if (!manDau && window.parent === window) sessionStorage.setItem('kh_da_xem_man_dau', '1');
+    await ctx.addInitScript(({ q, ao, ve, manDau, gio }) => {
+      window.__ao = window.parent === window ? ao : 0; if (ve) sessionStorage.setItem('nd_ve', JSON.stringify({ ve: 'v', het_han: '2099-01-01T00:00:00', quyen: q, nguoi: { ten_dang_nhap: 'chuquan', ten_hien: 'Chủ quán' } })); if (!manDau && window.parent === window) sessionStorage.setItem('kh_da_xem_man_dau', '1');
       const D = Date, lech = D.parse(gio) - D.now(); window.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + lech); } static now() { return D.now() + lech; } };
-    }, { q: quyen, ao, manDau, gio: `${hom}T09:00:00+07:00` });
+    }, { q: quyen, ao, ve, manDau, gio: `${hom}T09:00:00+07:00` });
     await ctx.route('http://kh.test/**', (r) => {
       const q = r.request(), u = new URL(q.url()), p = u.pathname, pt = q.method(), j = (o, status = 200) => r.fulfill({ status, contentType: 'application/json', body: J(o) });
       if (p === '/bundle.js') return r.fulfill({ contentType: 'text/javascript', body: app });
@@ -162,6 +163,13 @@ async function trinhDuyet(pw) {
   const tran = (t) => t.evaluate(() => { const g = document.querySelector('.aq'), w = innerWidth; return g.scrollWidth > w + 1 ? [...g.querySelectorAll('*')].filter((e) => e.getBoundingClientRect().right > w + 1 && !e.closest('.aq-hinhs,.aq-bay')).slice(0, 3).map((e) => e.className || e.tagName).join() || 'rộng' : ''; });
   const nut = (t, chu) => t.locator('.aq button', { hasText: chu }).first();
   const dang = async (t) => { await nut(t, 'Đăng cho khách').click(); await t.locator('.aq-hop .cs-pub').click(); };
+
+  { // /admin thật, không gắn riêng trang
+    const t = await mo(khoGia(), { ao: 0, ve: 1 }); await t.locator('#quantri').waitFor(); await t.waitForTimeout(600); await anh(t, 'that_admin');
+    await t.getByText('Áo App').first().click(); await t.locator('#ao-ds').waitFor(); const u1 = new URL(t.url()).pathname; await t.waitForTimeout(400); await anh(t, 'that_ao'); await t.reload(); await t.locator('#ao-ds').waitFor(); const l = t.loi.slice();
+    k('E0 từ /admin chạm "Áo App" → /admin/ao, tải lại vẫn ở đó, không lỗi, không tràn', u1 === '/admin/ao' && new URL(t.url()).pathname === '/admin/ao' && l.length === 0 && (await tran(t)) === '', J([u1, l])); await t.context().close();
+    const x = await mo(khoGia(), { ao: 0, ve: 0, duong: '/admin/ao' }); await x.waitForTimeout(800); k('E0b chưa đăng nhập mà mở thẳng /admin/ao → màn đăng nhập quản trị, không thấy bảng áo', (await x.locator('#ao-ds').count()) === 0 && (await x.locator('#quantri input[type=password]').count()) === 1); await x.context().close();
+  }
 
   // Đi một vòng ở điện thoại
   let K = khoGia(), t = await mo(K);
