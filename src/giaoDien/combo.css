@@ -1,0 +1,72 @@
+/* KH-COMBO-1 — combo ở Menu, Ưu đãi, màn chọn món và dòng combo trong giỏ (chủ quán duyệt trang bấm thử 28.12.2026). Khối không có trong demo (dữ liệu mới của POS, lý do a):
+   màu, phông, bo góc, bóng lấy từ demo (K9). Ảnh món LUÔN trọn ảnh trong khung vuông (contain), không cắt góc — chủ quán 28.12 13:15. */
+.cb-khoi{ margin-bottom:20px; }
+.cb-luoi{ display:grid; gap:12px; }
+.prod-card.cb-the{ display:block; padding:12px; }
+.cb-the.het .cb-hinh{ opacity:.5; }
+.cb-hang{ display:grid; grid-template-columns:140px minmax(0,1fr); gap:14px; align-items:center; }
+.cb-hinh{ display:block; }
+.cb-hinh-anh{ display:block; width:100%; aspect-ratio:1; object-fit:contain; border-radius:12px; }
+.cb-hinh.lon .cb-hinh-anh{ max-height:320px; border-radius:18px; }
+.cb-hinh-tung{ display:grid; grid-template-columns:1fr 1fr; gap:4px; }
+.cb-hinh-tung[data-so="1"]{ grid-template-columns:1fr; }
+.cb-hinh.lon .cb-hinh-tung{ gap:8px; }
+.cb-anh{ display:flex; align-items:center; justify-content:center; aspect-ratio:1; border-radius:12px; overflow:hidden; }
+.cb-hinh.lon .cb-anh{ border-radius:18px; }
+.cb-anh-img{ display:block; width:100%; height:100%; object-fit:contain; }
+.cb-ten{ font-size:16px; font-weight:700; line-height:1.3; color:var(--pink-deep); }
+.cb-chu ul{ list-style:none; margin:6px 0 8px; padding:0; display:grid; gap:3px; }
+.cb-chu li{ font-size:13.5px; line-height:1.4; color:var(--ink); }
+.cb-het-chu{ font-size:13px; font-weight:600; color:var(--pink-dark); }
+.cb-gia-le{ font-size:12.5px; color:var(--muted); }
+.cb-gia-le.lon{ font-size:13.5px; text-align:center; margin:0 0 16px; }
+.cb-the .lad{ margin-top:12px; }
+.cb-mot-gia{ margin-top:12px; padding-top:10px; border-top:1px solid rgba(195,140,64,.25); text-align:center; }
+.cb-mot-gia b{ display:block; font-size:17px; font-weight:800; color:var(--pink-deep); font-variant-numeric:tabular-nums; }
+.cb-mot-gia small{ font-size:12px; color:var(--muted); }
+.cb-mot-gia.lon{ margin:10px 0 14px; padding:12px 0; border-top-color:rgba(195,140,64,.35); border-bottom:1px solid rgba(195,140,64,.35); }
+.cb-mot-gia.lon b{ font-size:24px; }
+.cb-minh-hoa{ display:block; margin:8px 0 12px; font-size:11px; text-align:center; color:var(--muted); }
+
+.cb-o{ background:#fff; border-radius:18px; padding:16px 14px 12px; margin:0 0 14px; box-shadow:0 2px 10px rgba(142,27,76,.08); }
+.cb-o-dau{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin:0 0 12px; }
+.cb-o-dau b{ font-size:16px; font-weight:700; color:var(--pink-deep); }
+.cb-o-dau small{ font-size:13px; color:var(--muted); white-space:nowrap; }
+.cb-dong{ display:flex; align-items:center; gap:12px; min-height:66px; padding:6px 12px 6px 6px; margin-bottom:8px; border:1.5px solid var(--line); border-radius:14px; background:#fff; cursor:pointer; }
+.cb-dong .cb-anh{ width:58px; flex:none; border-radius:10px; }
+.cb-dong.on{ border-color:var(--pink-dark); background:#FFF2F6; }
+.cb-dong.tat{ opacity:.5; cursor:default; }
+.cb-dong.mot{ cursor:default; border-color:transparent; background:none; padding:0; min-height:58px; }
+.cb-dong-ten{ flex:1; min-width:0; display:grid; gap:2px; }
+.cb-dong-ten b{ font-size:14.5px; font-weight:600; line-height:1.35; color:var(--ink); }
+.cb-dong-ten small{ font-size:12.5px; color:var(--muted); }
+.cb-chenh{ font-size:13.5px; font-weight:700; color:var(--pink-dark); white-space:nowrap; }
+.cb-chenh.mp{ font-weight:600; color:var(--muted); }
+.cb-ck{ width:22px; height:22px; flex:none; border-radius:50%; border:1.5px solid var(--line); display:flex; align-items:center; justify-content:center; color:#fff; }
+.cb-ck.vuong{ border-radius:7px; }
+.cb-dong.on .cb-ck{ background:var(--pink-dark); border-color:var(--pink-dark); }
+.cb-ck .ico{ color:#fff; }
+.cb-mo-top{ width:100%; display:flex; align-items:center; gap:6px; min-height:44px; padding:0 4px; border:none; background:none; font:inherit; font-size:14px; font-weight:600; color:var(--pink-dark); cursor:pointer; }
+.cb-mo-top .p{ margin-left:auto; font-size:13px; font-weight:500; color:var(--muted); }
+.cb-mo-top i{ font-style:normal; }
+.cb-o .tgrid{ margin:4px 0 6px; }
+.cb-luu-y{ margin:12px 2px 0; }
+.cb-luu-y p{ margin:0 0 4px; font-size:12.5px; line-height:1.5; color:var(--muted); }
+
+.cart-item.cb-gio{ display:block; padding:14px; }
+.cb-gio-dau{ display:grid; grid-template-columns:84px minmax(0,1fr); gap:12px; align-items:center; padding-right:26px; }
+.cb-gio-dau > div:only-child{ grid-column:1 / -1; }
+.cb-gio .cart-name{ font-size:15.5px; font-weight:700; }
+.cb-gio-phu{ font-size:12.5px; color:var(--muted); }
+.cb-gio.co-het .cb-gio-dau{ opacity:.6; }
+.cb-gom{ margin-top:10px; padding-top:10px; border-top:1px dashed var(--line); display:grid; gap:6px; }
+.cb-gom-d{ display:flex; justify-content:space-between; gap:12px; font-size:14px; line-height:1.4; color:var(--ink); }
+.cb-gom-d.tp{ padding-left:14px; margin-top:3px; font-size:13px; color:var(--muted); }
+.cb-gom-d em{ font-style:normal; font-weight:600; white-space:nowrap; color:var(--muted); }
+.cb-gio-chan{ display:flex; align-items:center; gap:14px; margin-top:10px; min-height:44px; }
+.cb-gio-chan .cart-price{ margin:0; font-size:16px; }
+.cb-gio-sua{ min-height:44px; margin-left:auto; padding:0 4px; border:none; background:none; font:inherit; font-size:13.5px; font-weight:700; color:var(--pink-dark); cursor:pointer; }
+.cb-gio-chan .qty-ctrl:nth-child(2), .cb-gio-chan .qty-ctrl:first-child{ margin-left:auto; }
+@media (max-width:349px){ .cb-hang{ grid-template-columns:104px minmax(0,1fr); gap:10px; } .cb-dong{ gap:8px; } .cb-dong .cb-anh{ width:48px; } }
+@media (min-width:1024px){ .cb-luoi{ grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; } 
+  #detail > .trong-man > .cb-cot-anh{ grid-column:1; grid-row:2 / span 30; position:sticky; top:24px; } /* như Trang món: hình bên trái, chọn món bên phải */ }

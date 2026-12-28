@@ -6,7 +6,8 @@ import { baoGiaGio, datDonApp, huyDonApp, layChiTietDon } from './api.js';
 import { mocTuChuoi } from './bayGio.js';
 import { cauTienVe, soHoan, lyDoHuy } from './hoaDon.js';
 import { nd } from './noiDung/nd.js';
-import { laThe, laNap, laQua, coDoUong } from './gio.js';
+import { laThe, laNap, laQua, laCombo, coDoUong } from './gio.js';
+import { docThanhPhan, timLuaChon } from './combo.js';
 import { toppingCua } from './menuLoc.js';
 import { buocGiao, docGiao } from './giaoHang.js';
 
@@ -20,12 +21,17 @@ export const docSoQua = (n) => (Number.isInteger(n) && n > 0 ? n : 0);
 /**
  * Một dòng giỏ → dòng thân: nạp ĐÚNG { loai, ma_goi } (v17); thẻ ĐÚNG { loai, hang_id, so_thang } (v13 — không ma / ghi chú / giá / số lượng);
  * món { ma, so_luong, ghi_chu?, topping? [{ ma, so_phan }], co? } KHÔNG có `loai` — topping CHỈ khi có (v20; không gửi `topping: []`, không gửi giá);
+ * combo { ma, so_luong, ghi_chu?, chon[] { o, ma, co?, topping? } } (v74);
  * `co` (v55) CHỈ khi dòng giỏ có cỡ khác Thường — cỡ Thường bỏ trống: thân + băm `khoa_gui` của giỏ không cỡ y như trước (hợp đồng "Ghi chú v55").
  */
 function dongGui(d) {
   if (laNap(d)) return { loai: 'nap', ma_goi: d.ma_goi };
   if (laQua(d)) return { loai: 'gift', ma_menh_gia: d.ma_menh_gia }; // thẻ quà (QUA-TANG-1): một thẻ / đơn, không so_luong
   if (laThe(d)) return { loai: 'the', hang_id: d.hang_id, so_thang: d.so_thang };
+  if (laCombo(d)) { // v74: gửi ĐỦ mọi ô, `co` / `topping` ở từng ô; không giá, không chênh
+    return { ma: d.ma, so_luong: d.so_luong, ...(chu(d.ghi_chu) ? { ghi_chu: d.ghi_chu } : {}),
+      chon: d.chon.map((x, o) => ({ o, ma: x.ma, ...(chu(x.co) ? { co: x.co } : {}), ...(x.topping && x.topping.length ? { topping: x.topping.map((t) => ({ ma: t.ma, so_phan: t.so_phan })) } : {}) })) };
+  }
   const tp = Array.isArray(d.topping) ? d.topping.map((t) => ({ ma: t.ma, so_phan: t.so_phan })) : [];
   return { ma: d.ma, so_luong: d.so_luong, ...(chu(d.ghi_chu) ? { ghi_chu: d.ghi_chu } : {}), ...(tp.length ? { topping: tp } : {}), ...(chu(d.co) ? { co: d.co } : {}) };
 }
@@ -34,6 +40,9 @@ function dongGui(d) {
 export const toppingDong = (x) => (x && Array.isArray(x.topping) ? x.topping : [])
   .filter((t) => t && chu(t.ma) && Number.isInteger(t.so_phan) && t.so_phan > 0)
   .map((t) => ({ ma: chu(t.ma), ten: chu(t.ten), so_phan: t.so_phan, thanh_tien: so(t.thanh_tien) ? t.thanh_tien : null }));
+
+/** Các món trong một dòng combo của đơn (v74) → [{ ma, co, ten, chenh, topping[] sạch }]; dòng thường → null. */
+export const thanhPhanDong = (m) => { const ds = docThanhPhan(m); return ds && ds.map((x) => ({ ...x, topping: toppingDong(x) })); };
 
 /**
  * Thân `POST /gio/bao-gia`: mon[] (dongGui, giữ thứ tự giỏ), ma_giam (khi có), vouchers (v15 — CHỈ khi mảng không rỗng: thiếu thì thân + khoá gửi y như cũ),
@@ -50,6 +59,9 @@ export function thanBaoGia(gio, { maGiam, vouchers, giao } = {}) {
   if (giao) t.giao = { ma_bao_phi: giao.ma_bao_phi, ten: giao.ten, sdt: giao.sdt, ...(chu(giao.ghi_chu) ? { ghi_chu: giao.ghi_chu } : {}) };
   return t;
 }
+
+/** Mã POS báo combo đổi / tắt giữa chừng (v74) → lấy lại /menu, giỏ đánh dấu dòng cần sửa. */
+export const laLoiCombo = (ma) => ['COMBO_KHONG_HOP_LE', 'COMBO_THIEU_O', 'COMBO_MON_KHONG_DOI', 'COMBO_MON_NGUNG'].includes(ma);
 
 const CACH_TRA = ['qr', 'vi', 'vi_qr'];
 /** Thân `POST /don`: thân báo giá + cach_tra + khoa_gui + tong_da_xem (= `tong` của báo giá đang hiện); `pin` CHỈ khi vi / vi_qr (không lưu ở đâu). */
@@ -92,7 +104,7 @@ export function docBaoGia(r) {
   if (!r || !so(r.tong)) return null;
   const ml = r.ma_giam_loi;
   return {
-    dong: (Array.isArray(r.dong) ? r.dong : []).filter(Boolean).map((d) => ({ ma: chu(d.ma), co: chu(d.co) || null, soLuong: d.so_luong, thanhTien: so(d.thanh_tien) ? d.thanh_tien : null, topping: toppingDong(d) })),
+    dong: (Array.isArray(r.dong) ? r.dong : []).filter(Boolean).map((d) => ({ ma: chu(d.ma), co: chu(d.co) || null, soLuong: d.so_luong, thanhTien: so(d.thanh_tien) ? d.thanh_tien : null, topping: toppingDong(d), ...(docThanhPhan(d) ? { ten: chu(d.ten) } : {}) })), // dòng combo (v74): tên của quầy
     tamTinh: so(r.tam_tinh) ? r.tam_tinh : null,
     giam: docGiam(r.giam),
     phiGiao: so(r.phi_giao) ? r.phi_giao : null,
@@ -138,7 +150,7 @@ export function docDon(r) {
   const d = r && r.don;
   if (!d || !chu(d.ma)) return null;
   const huy = d.tien_trinh === 'da_huy';
-  const mon = (Array.isArray(d.mon) ? d.mon : []).map((m) => ({ ma: chu(m.ma), ten: chu(m.ten), so_luong: m.so_luong, thanh_tien: m.thanh_tien, ghi_chu: chu(m.ghi_chu), loai: chu(m.loai), topping: toppingDong(m) }));
+  const mon = (Array.isArray(d.mon) ? d.mon : []).map((m) => ({ ma: chu(m.ma), ten: chu(m.ten), so_luong: m.so_luong, thanh_tien: m.thanh_tien, ghi_chu: chu(m.ghi_chu), loai: chu(m.loai), topping: toppingDong(m), ...(thanhPhanDong(m) ? { thanhPhan: thanhPhanDong(m) } : {}) }));
   return {
     ma: String(d.ma), soHd: chu(d.so_hd) || null, cauTienVe: cauTienVe(d), ngay: chu(d.ngay), tong: so(d.tong) ? d.tong : null, tienTrinh: chu(d.tien_trinh), qr: docQR(d.qr),
     thanhToan: d.thanh_toan == null ? null : d.thanh_toan, tienVeChoDoiSoat: d.tien_ve_cho_doi_soat === true, mon,
@@ -399,10 +411,18 @@ export const xongChua = (tt) => KET_THUC.includes(tt);
  * Cỡ (v56 "Ghi chú v56"): dòng mang `co` = `mon[].co` của GET /don/:ma khi là chuỗi (null / thiếu — món một cỡ, đơn cũ, POS cũ → cỡ Thường); giỏ tự bỏ "thuong" / mã sai
  * dạng (gio.sachCo); cỡ quán đã ẩn → dòng giỏ có cảnh báo "Chọn lại cỡ" sẵn có (không tự đổi cỡ). App không suy cỡ từ tên "Trà (L)".
  */
-export function monDatLai(don, ds) {
+export function monDatLai(don, ds, dsCombo) {
   const them = [];
   let boQua = 0;
+  const conTop = (x) => toppingDong(x).filter((t) => toppingCua((ds || []).find((y) => y.ma === x.ma)).some((y) => y.ma === t.ma)).map((t) => ({ ma: t.ma, so_phan: t.so_phan }));
   ((don && don.mon) || []).forEach((m) => {
+    const tp = docThanhPhan(m);
+    if (tp) { // combo (v74): còn bán và đủ mọi món đã chọn → thêm lại đúng lựa chọn; không thì tính là không còn bán (App không tự đổi món)
+      const c = (dsCombo || []).find((x) => x.ma === m.ma), du = !!c && !c.het && tp.length === c.o.length && tp.every((x, i) => { const l = timLuaChon(c, i, x); return !!l && l.conHang; });
+      if (du && Number.isInteger(m.so_luong) && m.so_luong > 0) them.push({ ma: c.ma, so_luong: m.so_luong, ghi_chu: chu(m.ghi_chu), chon: tp.map((x) => ({ ma: x.ma, ...(x.co ? { co: x.co } : {}), topping: conTop(x) })) });
+      else boQua++;
+      return;
+    }
     const mon = m.ma ? (ds || []).find((x) => x.ma === m.ma) : null;
     const topping = toppingDong(m).filter((t) => toppingCua(mon).some((x) => x.ma === t.ma)).map((t) => ({ ma: t.ma, so_phan: t.so_phan }));
     if (mon && Number.isInteger(m.so_luong) && m.so_luong > 0) them.push({ ma: m.ma, so_luong: m.so_luong, ghi_chu: chu(m.ghi_chu), ...(topping.length ? { topping } : {}), ...(typeof m.co === 'string' && m.co ? { co: m.co } : {}) });

@@ -34,8 +34,8 @@ const vc = docTho('src/giaoDien/video.css'), mr = docTho('src/giaoDien/man_rong.
 k('A4 CSS (luật KH-ANH-MINH-HOA-2, 16.12): mọi cỡ màn hiện ngay dưới ảnh, kiểu demo #mapNote (10.5px, --muted); không còn ẩn ở điện thoại',
   /\.detail-hero > \.anh-minh-hoa\{ position:absolute;[^}]*top:100%;[^}]*font-size:10\.5px; color:var\(--muted\); \}/.test(vc) && !/anh-minh-hoa\{ display:none/.test(vc) && !/anh-minh-hoa/.test(mr)
   && /font-size:10\.5px/.test(docTho('thiet_ke/app_kh_demo.html')));
-k('A5 không áp cho thẻ hạng / gói nạp / quà / thẻ quà / topping: chỉ Trang món dùng XemAnhMon, DongMinhHoa',
-  fs.readdirSync(path.join(GOC, 'src'), { recursive: true }).filter((f) => /\.jsx?$/.test(f) && /XemAnhMon|DongMinhHoa/.test(docTho(path.join('src', f)))).sort().join(',') === ['components/XemAnhMon.jsx', 'pages/TrangMon.jsx'].join(','));
+k('A5 không áp cho thẻ hạng / gói nạp / quà / thẻ quà / topping: chỉ Trang món (và màn combo — KH-COMBO-1, chỉ dòng chữ) dùng XemAnhMon, DongMinhHoa',
+  fs.readdirSync(path.join(GOC, 'src'), { recursive: true }).filter((f) => /\.jsx?$/.test(f) && /XemAnhMon|DongMinhHoa/.test(docTho(path.join('src', f)))).sort().join(',') === ['components/XemAnhMon.jsx', 'pages/Combo.jsx', 'pages/TrangMon.jsx'].join(','));
 
 async function trinhDuyet(pw) {
   console.log('Phần 2 — Chromium');

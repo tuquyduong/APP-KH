@@ -20,6 +20,7 @@ const BANG = [
   { trang: 'menu', mau: '/menu', tab: 'menu', tieuDe: 'tieuDe.menu' },
   { trang: 'menu', mau: '/menu/:nhom', tab: 'menu', tieuDe: 'tieuDe.menu' },
   { trang: 'mon', mau: '/mon/:slug', tab: 'menu', tieuDe: 'tieuDe.mon', cha: '/menu' },
+  { trang: 'combo', mau: '/combo/:slug', tab: 'menu', tieuDe: 'tieuDe.combo', cha: '/menu' }, // KH-COMBO-1: chọn món trong combo
   { trang: 'giohang', mau: '/giohang', tab: 'giohang', tieuDe: 'tieuDe.giohang' },
   { trang: 'thanhtoan', mau: '/thanhtoan', tab: 'giohang', canDN: true, tieuDe: 'tieuDe.thanhtoan', cha: '/giohang' },
   { trang: 'theodoi', mau: '/don/:ma', tab: 'giohang', canDN: true, tieuDe: 'tieuDe.theodoi', cha: '/taikhoan/donhang' },
@@ -140,7 +141,7 @@ export const trangCanDangNhap = (trang) => BANG.some((e) => e.trang === trang &&
 /** Tiêu đề tab trình duyệt: "Menu · Tứ Quý Đường", "<Tên món> · Tứ Quý Đường". `tieuDe` trong BANG là khoá nội dung (src/noiDung/nd/khungChung.js). */
 export function tieuDeTrang(trang, tenMon) {
   const e = BANG.find((x) => x.trang === trang);
-  const man = trang === 'mon' ? tenMon || nd('tieuDe.mon') : nd(e ? e.tieuDe : 'tieuDe.khongthay');
+  const man = trang === 'mon' || trang === 'combo' ? tenMon || nd(e.tieuDe) : nd(e ? e.tieuDe : 'tieuDe.khongthay');
   return nd('tieuDe.mau', { man });
 }
 
