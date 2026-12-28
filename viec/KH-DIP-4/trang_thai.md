@@ -26,3 +26,7 @@ HEAD ĐÃ KIỂM: 05c004a1e7cc067f8648aea24368f31f023a1e06
 - `--day-du` 206 · 0; Chromium: KHDIP4 100/0, KHDIP3 220/0, KHDIPLE 137/0, KHTET1 42/0, KHADMIN1 182/0, 2 75/0, 3A 26/0, 3B 26/0, KHHEN1 63/0, KHIOSWEB4 90/0, KHCOMBO1 45/0.
 
 HEAD ĐÃ KIỂM: f255d2bb607bf71889f58493f2fa5be74207fe3e
+
+- Ghép thêm chín ảnh nháp `viec/KH-DIP-5` (chat Áo dịp lễ 17:20), không đổi mã App.
+
+HEAD ĐÃ KIỂM: 8811038b58cd4c48dfbfd662a0ab72011815231a
