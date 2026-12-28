@@ -135,6 +135,7 @@ const khoGia = (d = {}, chan = false) => ({ d, getItem: (x) => { if (chan) throw
   k('F2 ô "hôm nay" của lưới giữ cỡ thường: ke_hoach.css không đặt chiều cao 150px cho .cd.today', !/\.cd\.today[^}]*height\s*:\s*150/.test(doc('src/giaoDien/ke_hoach.css') + doc('src/giaoDien/bang_ngay.css')));
   k('D1 ThemViec cũ đã gỡ (không code chết): không còn import', !fs.existsSync(path.join(GOC, 'src/components/ThemViec.jsx')) && !/ThemViec/.test(doc('src/pages/KeHoach.jsx')));
 
+  k('C1 (KH-NHAC-4) hằng năm theo NGÀY ÂM: 15/8 âm năm 2026, 2027, 2028 đúng ba ngày dương khác nhau, đều là 15/8 âm', (() => { const v = viec({ ngay: '2026-09-25', lap: { k: 'namam', n: 1, den: '' } }), ds = LP.cacLan(v, LP.jdChuoi('2026-01-01'), LP.jdChuoi('2028-12-31')); return ds.length === 3 && ds.every((j) => { const a = LP.lichAm(j); return a.d === 15 && a.m === 8; }); })());
   console.log('Phần 2 — App thật trong Chromium');
   let pw = null;
   if (process.env.KHONG_TRINH_DUYET !== '1') { try { pw = require('playwright'); } catch { /* không có */ } } // CLAUDE.md §9

@@ -19,6 +19,7 @@ const tepJsx = (d) => fs.readdirSync(path.join(GOC, d), { withFileTypes: true })
   k('A2 gạt mạnh trôi xa hơn, đúng chiều', cho(180, 1, 60) > 180 + 36 * 4 && cho(720, -1, 60) < 720 - 36 * 4 && cho(180, 2, 60) > cho(180, 1, 60));
   k('A3 không trôi quá số đầu / số cuối', cho(30, -5, 24) === 0 && cho(36 * 20, 9, 24) === 23 * 36);
   k('A4 mọi khung `.bx` đều đi qua `Khung` (giữ cú gạt), không chỗ nào tự dựng', tepJsx('src').every((f) => (doc(f).match(/className="bx"/g) || []).length === (f.endsWith('BanhXoay.jsx') ? 1 : 0)) && (BX.match(/<Khung>/g) || []).length === 4);
+  k('A6 (KH-NHAC-4) cột phút đủ 60 số, không làm tròn; đang lăn chuột bảng mà trôi qua con lăn thì bảng cuộn tiếp', /DS_PHUT = Array\.from\(\{ length: 60 \}/.test(BX) && !/\/ 5\) \* 5/.test(BX) && /lucTrang < 250\) \{ \(z\.closest\('\.panel'\)/.test(doc('src/lanSo.js')));
   k('A5 trình duyệt không tự cuộn trong khung con lăn', /\.bx\{ touch-action:none;/.test(CSS) && /\.bx-cot\{[^}]*overscroll-behavior:contain;[^}]*touch-action:none;/.test(CSS) && !/scroll-snap/.test(CSS));
 
   console.log('Phần 2 — Chromium');

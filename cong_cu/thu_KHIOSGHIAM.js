@@ -340,6 +340,12 @@ function chinh() {
       return [r.length === 60 && new Set(r.map((x) => x.tieu_de)).size === 60 && r.every((x) => !('am_thanh' in x)), `${r.length} ${new Set(r.map((x) => x.tieu_de)).size}`];
     });
 
+    await thu('B6 (KH-NHAC-4) việc có tiếng mà khách bấm "10 phút nữa" → lần nhắc lại vẫn kêu bằng tiếng đó, đủ số lần, mở đúng ngày của việc gốc', async () => {
+      const NH = await nap('src/nhacHoan.js'), b = viec(trong(), { ngay: '2026-10-30', gio: '20:30', tieu: 'Uống thuốc', nhac: 1230, tieng: coTieng(2) }), bay = LAP.phutTuGio(BAY);
+      const r = ds(NH.hoanNhac(b, { v: b.viec[0], j: LAP.jdChuoi('2026-10-30') }, bay, 10), true);
+      return [J(r.map((x) => x.luc)) === J(['2026-10-30T20:40', '2026-10-30T20:40:30']) && r.every((x) => x.am_thanh === 'tqd_tieng_t1.caf' && x.duong_dan === '/kehoach?ngay=2026-10-30'), J(r)];
+    });
+
     console.log('Phần 1c — src/tiengNhac.js + src/luuMay.js chạy thật theo từng loại khung (luồng riêng, IndexedDB giả)');
     {
       const TN = await nap('src/tiengNhac.js');
