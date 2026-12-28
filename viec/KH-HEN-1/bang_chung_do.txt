@@ -1,0 +1,7 @@
+KH-HEN-1 — bài của nhánh chạy trên gốc origin/main d8a42e8c, KHONG_TRINH_DUYET=1:
+thu_KHHEN1: 0 đạt · 13 hỏng — A1–A11 (chưa có dangNoiDung), B1, B2
+SỐ CA cong_cu/thu_KHHEN1.js: 13
+thu_KHADMIN1: 89 đạt · 2 hỏng — A1 A2 (hợp đồng v2)
+SỐ CA cong_cu/thu_KHADMIN1.js: 91
+thu_KHKHOP2: 21 đạt · 2 hỏng — D1 D2 (hợp đồng v2)
+SỐ CA cong_cu/thu_KHKHOP2.js: 23
