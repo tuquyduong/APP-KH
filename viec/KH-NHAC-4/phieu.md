@@ -10,6 +10,8 @@
 ## Phạm vi
 src/hieuCau.js
 src/nhacHoan.js
+src/nhacMay.js
+src/lanSo.js
 src/noiDung/coDinh/mauCau.js
 src/noiDung/nd/iphone.js
 src/kehoach.js
