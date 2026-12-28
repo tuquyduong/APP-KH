@@ -23,7 +23,7 @@ export default function HopTin({ dangNhap, lui, mo, moDangNhap, moMatKhau }) {
   const ds = loc && coNhom.includes(loc) ? k.ds.filter((t) => t.nhom === loc) : k.ds;
   return (
     <Man id="hoptin">
-      <DauManCon tieuDe={nd('tin.tieuDe')} phu={nd('tin.phu')} lui={lui} canTrai />
+      <DauManCon tieuDe={nd('tin.tieuDe')} phu={nd('tin.phu')} lui={lui} />
       {!dangNhap && (
         <div className="tin-khach">
           <span {...ndDau('tin.khach')}>{nd('tin.khach')}</span>{' '}

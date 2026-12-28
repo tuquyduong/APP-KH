@@ -107,7 +107,7 @@
 .tl{ background:#FFFDFB; border-radius:16px; padding:10px 4px 9px; text-align:center; cursor:pointer; box-shadow:0 0 0 1px rgba(215,185,129,.5), 0 2px 8px rgba(122,38,71,.05); min-width:0; }
 .tl-ic{ height:40px; display:grid; place-items:center; }
 .tl b{ display:block; font-size:11.5px; line-height:1.25; margin-top:5px; color:var(--ink); }
-.tl small{ display:block; font-size:9.5px; color:#9E5A12; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 2px; }
+.tl small{ display:block; font-size:9.5px; line-height:1.35; color:#9E5A12; margin-top:2px; overflow-wrap:anywhere; text-wrap:balance; padding:0 2px; } /* tên dịp dài thì xuống dòng, không cắt mất số ngày (KH-DAUMAN-1) */
 .tl-row{ display:flex; align-items:center; gap:11px; background:#FFFDFB; border-radius:14px; padding:11px 12px; margin-bottom:8px; box-shadow:0 0 0 1px rgba(215,185,129,.4); cursor:pointer; }
 .tl-ri{ flex:none; }
 .tl-rt{ flex:1; min-width:0; }

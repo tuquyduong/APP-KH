@@ -163,3 +163,11 @@ button:disabled{ opacity:.45; cursor:default; }
   .fx-a{ animation:sweepP var(--dur) linear infinite !important; }
   .fx-a::before{ animation:sweepL var(--dur) linear infinite !important; }
 }
+
+/* ===== KH-DAUMAN-1 (chủ quán 28.12 báo lỗi trình bày): soát mọi màn ===== */
+body{ text-wrap:pretty; } /* đoạn chữ không rớt lại một chữ lẻ ở dòng cuối (trình duyệt cũ bỏ qua) */
+.topbar h1, .csrt-dau, .nt-state.on, .cm-chu{ text-wrap:balance; } /* tên màn, chữ căn giữa: các dòng dài đều nhau */
+.ghost-btn{ text-align:center; } /* như demo (nút mặc định căn giữa); trước đây "Để sau", "Thử lại", "Về giỏ hàng"… bị lệch trái */
+.the-tong{ margin-bottom:10px; } /* các thẻ Đã giảm · Tổng cộng · Đã trả không dính nhau */
+.qr-chu:has(+ .card){ margin-bottom:12px; }
+.checkout-btn + .sec-head{ margin-top:18px !important; }

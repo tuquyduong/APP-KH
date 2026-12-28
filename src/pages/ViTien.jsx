@@ -117,7 +117,7 @@ export default function ViTien({ nap, lui, moNap, dongNap, chonGoi, moDon, moThe
   const qua = ndHien('hien.vi.quaChao') && toi.dl && !toi.dl.tuMay ? quaBayGio(toi.dl.khach) : null;
   return (
     <Man id="wallet">
-      <DauManCon tieuDe={nd('vt.tieuDe')} phu={nd('vt.phu')} lui={lui} canTrai />
+      <DauManCon tieuDe={nd('vt.tieuDe')} phu={nd('vt.phu')} lui={lui} />
       {coQua && ndHien('hien.vt.theQua') && (
         <div className="menu-item acc-it gc-vao" style={{ marginBottom: 12 }} {...bam(moTheQua)}>
           <div className="ic"><Med ten="gift" s={44} /></div>

@@ -35,8 +35,8 @@ function SoSanh({ ds, h, doiHang }) {
   const db = coDacBiet(ds);
   // Ô số: phần tử ngoài gắn khoá POS / App tự tính; chữ định dạng ("{phanTram}%", "/ tháng", "—") gắn đúng khoá của nó (sửa được ở /admin).
   const pt = (x, lop) => (typeof x === 'number' && x > 0 ? <span className={lop} {...ndDau('tier.cmp.pt')}>{nd('tier.cmp.pt', { phanTram: x })}</span> : <span {...ndDau('tier.cmp.trong')}>{nd('tier.cmp.trong')}</span>);
-  const gia = (x) => { const c = giaCot(x); return c.gia === null ? <O dau={ndDau(c.k)}><span className="ss-gia">{nd(c.k)}</span></O> : <O dau={POS}><span className="ss-gia">{dinhDangGia(c.gia)}</span><span className="ss-phu" {...ndDau(c.k)}>{nd(c.k, { so: c.so })}</span></O>; };
-  const loi = (x) => { const t = tietKiemMotTrieu(x); return <O dau={TU_TINH}>{t === null ? <span {...ndDau('tier.cmp.trong')}>{nd('tier.cmp.trong')}</span> : <span className="ss-loi">{dinhDangGia(t)}</span>}</O>; };
+  const gia = (x) => { const c = giaCot(x); return c.gia === null ? <O dau={ndDau(c.k)}><span className="ss-gia">{nd(c.k)}</span></O> : <O dau={POS}><span className="ss-gia ss-tien">{dinhDangGia(c.gia)}</span><span className="ss-phu" {...ndDau(c.k)}>{nd(c.k, { so: c.so })}</span></O>; };
+  const loi = (x) => { const t = tietKiemMotTrieu(x); return <O dau={TU_TINH}>{t === null ? <span {...ndDau('tier.cmp.trong')}>{nd('tier.cmp.trong')}</span> : <span className="ss-loi ss-tien">{dinhDangGia(t)}</span>}</O>; };
   return (
     <div className="ss-khung">
       <div className={`ss${ds.length > 3 ? ' ss-rong' : ''}`} role="radiogroup" aria-label={nd('tier.cmp')} style={{ '--cot': ds.length + 1 }}>
@@ -85,7 +85,7 @@ export default function HangThanhVien({ daBiet, hId, doiHang, lui, mua }) {
   const [kNut, bienNut] = nut.kieu === 'giaHan' ? ['tier.nut.giaHan', { hang: h.ten, so: g.so_thang }] : nut.kieu === 'mua' ? ['tier.nut.mua', { hang: h.ten, so: g.so_thang }] : ['tier.nut.mo', { hang: h ? h.ten : '' }];
   return (
     <Man id="buycard">
-      <DauManCon tieuDe={nd('tier.tieuDe')} phu={daBiet ? <PhuToi ds={dsHang} /> : <span {...ndDau('tier.phu.thuong')}>{nd('tier.phu.thuong')}</span>} lui={lui} canTrai />
+      <DauManCon tieuDe={nd('tier.tieuDe')} phu={daBiet ? <PhuToi ds={dsHang} /> : <span {...ndDau('tier.phu.thuong')}>{nd('tier.phu.thuong')}</span>} lui={lui} />
       {h && (
         <>
           {ndHien('hien.tier.cmp') && (
