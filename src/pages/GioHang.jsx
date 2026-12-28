@@ -5,7 +5,7 @@ import '../giaoDien/voucher.css';
 import { dinhDangGia, dinhDangSo } from '../dinhDang.js';
 import { bieuTuongMon, toppingCua } from '../menuLoc.js';
 import { giaHinhDungCombo } from '../combo.js';
-import { HinhCombo, MonTrongCombo, monCuaChon } from '../components/ComboO.jsx';
+import { HinhCombo, MonTrongCombo, monCuaChon, monTuThanhPhan } from '../components/ComboO.jsx';
 import { laCombo, boTopping, boToppingKhongCon, chenDong, demMon, doiSoLuong, duocThanhToan, giaHinhDung, hangTopCua, khoaDong, trangThaiDong, xoaDong } from '../gio.js';
 import { dungBaoGia } from '../dungDatDon.js';
 import { laGiamPhiGiao, laLoiCombo, tenGiam } from '../datDon.js';
@@ -47,8 +47,8 @@ export function BangTien({ bg, loi, bgCu, dangTinh, tenMon, phiChu, hienQua }) {
       {loi && <div className="nt-state" role="alert"><Ico ten="warning" s={16} /><div>{loi}</div></div>}
       {bg ? (
         <>
-          {tenMon && bg.dong.some((d) => d.topping.length) && bg.dong.map((d, i) => (
-            <Fragment key={i}><div className="summary-row" {...ndDau('gio.tien')}><span>{`${d.ten || tenMon(d.ma, d.co)} ×${d.soLuong}`}</span><span>{dinhDangGia(d.thanhTien)}</span></div><DongTopping ds={d.topping} /></Fragment>
+          {tenMon && bg.dong.some((d) => d.topping.length || d.thanhPhan) && bg.dong.map((d, i) => (
+            <Fragment key={i}><div className="summary-row" {...ndDau('gio.tien')}><span>{`${d.ten || tenMon(d.ma, d.co)} ×${d.soLuong}`}</span><span>{dinhDangGia(d.thanhTien)}</span></div>{d.thanhPhan ? <MonTrongCombo ds={monTuThanhPhan(d.thanhPhan)} /> : <DongTopping ds={d.topping} />}</Fragment>
           ))}
           {bg.tamTinh !== null && <div className="summary-row"><Chu k="gio.tienHang" /><span {...ndDau('gio.tien')}>{dinhDangGia(bg.tamTinh)}</span></div>}
           {bg.giam.filter((g) => !laGiamPhiGiao(g)).map((g, i) => <DongGiam key={i} g={g} hang={hangToi && hangToi.ten} />)}
@@ -129,6 +129,7 @@ function DongGioCombo({ dong, i, gio, ds, dsCombo, doi, monLoi, xoa, suaCombo })
   const top = (x, j) => (x.topping || []).map((t) => ({ ...t, ten: (tops[j].find((y) => y.ma === t.ma) || {}).ten })).filter((t) => t.ten);
   const hetTop = coMenu ? [...new Map([...topHet, ...tops.flat().filter((t) => monLoi && t.ma === monLoi.ma && dong.chon.some((x) => (x.topping || []).some((y) => y.ma === t.ma)))].map((t) => [t.ma, t])).values()] : [];
   const loiMon = monLoi && luaChon.find((x) => x && x.ma === monLoi.ma); // POS vừa báo món này hết / ngừng bán
+  const kLoiMon = loiMon && combo.o[luaChon.indexOf(loiMon)].ds.length === 1 ? 'cb.gio.monHetCoDinh' : 'cb.gio.monHet'; // ô chỉ có một món: không mời "Sửa món" (không có gì để đổi)
   const canhBao = !coMenu ? '' : monHet ? (combo ? 'gio.hetHang' : 'gio.khongCon') : chonLai ? 'cb.gio.doiMon' : '';
   return (
     <div className={`cart-item cb-gio${canhBao ? ' co-het' : ''}`}>
@@ -138,7 +139,7 @@ function DongGioCombo({ dong, i, gio, ds, dsCombo, doi, monLoi, xoa, suaCombo })
         <div><div className="cart-name" {...ndDau(combo ? 'cb.pos' : 'gio.ngungBan')}>{combo ? combo.ten : coMenu ? nd('gio.ngungBan') : dong.ma}</div><Chu k="cb.gio.soMon" as="small" className="cb-gio-phu" bien={{ so: dong.chon.length }} /></div>
       </div>
       {canhBao && <div className="cart-opt"><b {...ndDau(canhBao)}>{nd(canhBao)}</b></div>}
-      {loiMon && <div className="cart-opt"><b {...ndDau('cb.gio.monHet')}>{nd('cb.gio.monHet', { ten: loiMon.ten })}</b></div>}
+      {loiMon && !canhBao && <div className="cart-opt"><b {...ndDau(kLoiMon)}>{nd(kLoiMon, { ten: loiMon.ten })}</b></div>}
       {hetTop.map((t) => <div className="cart-opt" key={t.ma}><b {...ndDau('gio.top.het')}>{nd('gio.top.het', { ten: t.ten })}</b><button type="button" className="top-bo" onClick={() => doi(boTopping(gio, i, t.ma))} {...ndDau('gio.top.bo')}>{nd('gio.top.bo')}</button></div>)}
       {combo && <MonTrongCombo ds={luaChon.map((x, j) => x && { ten: x.ten, chenh: x.chenh, top: top(dong.chon[j], j) }).filter(Boolean)} />}
       {dong.ghi_chu && <div className="cart-opt">{`“${dong.ghi_chu}”`}</div>}

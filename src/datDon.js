@@ -104,7 +104,7 @@ export function docBaoGia(r) {
   if (!r || !so(r.tong)) return null;
   const ml = r.ma_giam_loi;
   return {
-    dong: (Array.isArray(r.dong) ? r.dong : []).filter(Boolean).map((d) => ({ ma: chu(d.ma), co: chu(d.co) || null, soLuong: d.so_luong, thanhTien: so(d.thanh_tien) ? d.thanh_tien : null, topping: toppingDong(d), ...(docThanhPhan(d) ? { ten: chu(d.ten) } : {}) })), // dòng combo (v74): tên của quầy
+    dong: (Array.isArray(r.dong) ? r.dong : []).filter(Boolean).map((d) => ({ ma: chu(d.ma), co: chu(d.co) || null, soLuong: d.so_luong, thanhTien: so(d.thanh_tien) ? d.thanh_tien : null, topping: toppingDong(d), ...(docThanhPhan(d) ? { ten: chu(d.ten), thanhPhan: thanhPhanDong(d) } : {}) })), // dòng combo (v74): tên + từng món của quầy
     tamTinh: so(r.tam_tinh) ? r.tam_tinh : null,
     giam: docGiam(r.giam),
     phiGiao: so(r.phi_giao) ? r.phi_giao : null,

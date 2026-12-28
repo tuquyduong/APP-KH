@@ -37,5 +37,7 @@ export const COMBO = [
   chu('cb.gio.sua', 'Giỏ: nút sửa món trong combo', 'Sửa món'),
   chu('cb.gio.doiMon', 'Giỏ: quán vừa đổi món trong combo, hoặc món đã chọn vừa hết', 'Món đã chọn không còn, bạn bấm Sửa món để chọn lại'),
   chu('cb.gio.monHet', 'Giỏ: quầy báo một món trong combo vừa hết', '{ten} vừa hết hàng, bạn bấm Sửa món để chọn lại', { bien: ['ten'] }),
+  chu('cb.gio.monHetCoDinh', 'Giỏ: quầy báo món cố định trong combo vừa hết', '{ten} vừa hết hàng, combo này hôm nay chưa đặt được', { bien: ['ten'] }),
+  chu('cb.tt.doiMon', 'Thanh toán: combo cần chọn lại món', '{ten}: món đã chọn không còn, bạn về Giỏ hàng bấm Sửa món', { bien: ['ten'] }),
   { khoa: 'cb.pos', man: 'Combo', ten: 'Tên, giá, ảnh combo; món trong combo; tiền đổi món', khoaBoi: 'pos', chiDuong: 'POS › Cài đặt › Chương trình › Combo' },
 ];

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { dinhDangGia } from '../dinhDang.js';
 import { monChoTrang, TOI_DA_PHAN_TRAN, toppingCua } from '../menuLoc.js';
 import { dungGia } from '../heThong.js';
@@ -24,17 +24,27 @@ const POS = ndDau('cb.pos');
 function OChon({ o, x, chon, mon, top, doiTop, giaTop, ds }) {
   const [mo, datMo] = useState(false);
   const mot = o.ds.length === 1;
+  const nhom = useRef(null);
+  /** Phím mũi tên trong nhóm chọn: sang món còn hàng kế tiếp (chuẩn radiogroup). */
+  const phim = (e, c) => {
+    const di = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (c.conHang) chon(c); return; }
+    if (!di) return;
+    e.preventDefault();
+    const con = o.ds.filter((y) => y.conHang), moi = con[(con.indexOf(c) + di + con.length) % con.length];
+    if (moi) { chon(moi); const el = nhom.current && nhom.current.children[o.ds.indexOf(moi)]; if (el) el.focus(); }
+  };
   const tops = mon ? mon.tops : [];
   const toiDa = (mon && mon.toiDa) || TOI_DA_PHAN_TRAN;
   const so = tops.reduce((s, t) => s + (top[t.ma] || 0), 0), tien = tops.reduce((s, t) => s + (top[t.ma] || 0) * giaTop(t), 0);
   return (
     <div className="cb-o">
       <div className="cb-o-dau"><b {...POS}>{o.ten}</b>{mot ? <Chu k="cb.coDinh" as="small" /> : <Chu k="cb.chonMot" as="small" bien={{ so: o.ds.length }} />}</div>
-      <div role={mot ? undefined : 'radiogroup'} aria-label={mot ? undefined : o.ten}>
+      <div ref={nhom} role={mot ? undefined : 'radiogroup'} aria-label={mot ? undefined : o.ten}>
         {o.ds.map((c, j) => {
           const on = c === x, f = () => c.conHang && chon(c);
           return (
-            <div key={khoaChon(c)} className={`cb-dong${on ? ' on' : ''}${c.conHang ? '' : ' tat'}${mot ? ' mot' : ''}`} {...(mot ? {} : { role: 'radio', 'aria-checked': on, 'aria-disabled': !c.conHang, tabIndex: c.conHang ? 0 : -1, onClick: f, onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } } })}>
+            <div key={khoaChon(c)} className={`cb-dong${on ? ' on' : ''}${c.conHang ? '' : ' tat'}${mot ? ' mot' : ''}`} {...(mot ? {} : { role: 'radio', 'aria-checked': on, 'aria-disabled': !c.conHang, tabIndex: on ? 0 : -1, onClick: f, onKeyDown: (e) => phim(e, c) })}>
               <AnhTron mon={ds.find((m) => m.ma === c.ma)} ten={c.ten} />
               <span className="cb-dong-ten"><b {...POS}>{c.ten}</b>{!c.conHang ? <Chu k="cb.monHet" as="small" /> : j === 0 && !mot && <Chu k="cb.sanCo" as="small" />}</span>
               {j > 0 && c.conHang && (c.chenh > 0 ? <span className="cb-chenh" {...POS}>+{dinhDangGia(c.chenh)}</span> : <Chu k="cb.mienPhi" className="cb-chenh mp" />)}
@@ -91,7 +101,7 @@ function ChonCombo({ combo, dl, sua, lui, moQR, xong }) {
       {combo.giaLe !== null && <GiaLe gia={combo.giaLe} lop="lon" />}
       {combo.moTa && <div className="detail-desc" {...POS}>{combo.moTa}</div>}
       {combo.o.map((o, i) => (
-        <OChon key={i} o={o} x={lc[i]} ds={ds} mon={mon[i]} top={top[i] || {}} giaTop={giaTop} chon={(c) => datChon(doiO(chon, i, khoaChon(c)))} doiTop={(t) => datTop(doiO(top, i, t))} />
+        <OChon key={i} o={o} x={lc[i]} ds={ds} mon={mon[i]} top={Object.fromEntries(topCua(i).map((t) => [t.ma, t.so_phan]))} giaTop={giaTop} chon={(c) => datChon(doiO(chon, i, khoaChon(c)))} doiTop={(t) => datTop(doiO(top, i, t))} />
       ))}
       {dsKem.length > 0 && (
         <div className="cb-o">

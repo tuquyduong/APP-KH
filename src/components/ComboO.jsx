@@ -3,7 +3,7 @@ import { bieuTuongMon, duongAnhMon } from '../menuLoc.js';
 import { dungGia } from '../heThong.js';
 import { bacThang, giaChoKhach } from '../giaHang.js';
 import { nd, ndDau } from '../noiDung/nd.js';
-import { AnhPos } from './MonO.jsx';
+import { AnhPos, dungAnhPos } from './MonO.jsx';
 import { BacGia } from './GiaMon.jsx';
 import { En } from './BieuTuong.jsx';
 import Chu from './Chu.jsx';
@@ -21,8 +21,10 @@ export function AnhTron({ mon, ten, s = 40 }) {
 
 /** Hình của combo: ảnh quán đặt cho combo; chưa có → ảnh từng món (`dsMon` = [{ mon, ten }]). */
 export function HinhCombo({ combo, dsMon, lon = false }) {
+  const [anh, loi] = dungAnhPos(duongAnhMon(combo, GOC_POS));
+  if (anh) return <span className={`cb-hinh${lon ? ' lon' : ''}`}><span className="cb-anh" style={{ background: bieuTuongMon({}).bg }}><img className="cb-anh-img" src={anh} alt={combo.ten} loading="lazy" decoding="async" onError={loi} {...POS} /></span></span>;
   const tung = <span className="cb-hinh-tung" data-so={Math.min(dsMon.length, 4)}>{dsMon.slice(0, 4).map((x, i) => <AnhTron key={i} mon={x.mon} ten={x.ten} s={lon ? 72 : 34} />)}</span>;
-  return <span className={`cb-hinh${lon ? ' lon' : ''}`}><AnhPos duong={duongAnhMon(combo, GOC_POS)} lop="cb-hinh-anh" alt={combo ? combo.ten : ''} dau={POS} thay={tung} /></span>;
+  return <span className={`cb-hinh${lon ? ' lon' : ''}`}>{tung}</span>;
 }
 
 /** [{ mon, ten }] của các lựa chọn để vẽ hình. */
