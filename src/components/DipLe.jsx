@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { nd, ndAnh, ndDau, ndDs, ndHien } from '../noiDung/nd.js';
-import { CHO_TET, DIP_SAN, DUONG_LICH, MAU_DIP, chonAo, dipDangBat, namTet, soSale, trongDip } from '../dipLe.js';
+import { CHO_TET, DUONG_LICH, MAU_AO, aoCuaNgay, boDip, namTet, soSaleGan, trongDip } from '../dipLe.js';
 import { HO_GUOM } from '../noiDung/nd/dipCoSan.js';
 import { bayGio } from '../bayGio.js';
 import { khoGioHoatDong } from '../gioHoatDong.js';
@@ -10,11 +10,16 @@ import '../giaoDien/dip_tet.css';
 // Nền ngang có sẵn vẽ theo ảnh dọc mẫu B có sẵn: chủ quán thay ảnh dọc mà chưa thay ảnh ngang → bỏ nền ngang (khỏi lệch bộ), màn rộng dùng ảnh dọc + hai bên mờ.
 const nenNgang = (mauA, mo, ngang) => (mauA || (/\/tet\/man_mo_b_ngang\.webp$/.test(ngang) && !/\/tet\/man_mo_b\.webp$/.test(mo)) ? '' : ngang);
 
-// Áo của dịp có sẵn (KH-DIP-3): chữ + ảnh ở mục `dip.<mã>.*`; bố cục, màu, chuyển động ở DIP_SAN. Hồ Gươm (Tết Dương lịch) mượn chữ `dip.duongLich.*`.
+/** Bộ ảnh đang dùng của dịp có sẵn: mẫu gốc = các mục `dip.<mã>.anh…`; mẫu chủ quán thêm = dòng `d.hinh` của `dip.<mã>.mauThem` (1 = dòng đầu; dòng đã xoá → về mẫu gốc). */
+function boAnh(d) {
+  const them = d.hinh > 0 && d !== HO_GUOM ? ndDs(`dip.${d.ma}.mauThem`)[d.hinh - 1] : null;
+  return them && them.anhMo ? { toi: them.nen === 'toi', lay: (t) => them[t] || '' } : { toi: d.toi, lay: (t) => ndAnh(`dip.${d.ma}.${t}`) };
+}
+// Áo của dịp có sẵn (KH-DIP-3): chữ + ảnh ở mục `dip.<mã>.*`; bố cục, màu, chuyển động ở DIP_SAN, chủ quán đặt lại ở `dip.<mã>.dat` (KH-DIP-4). Hồ Gươm (Tết Dương lịch) mượn chữ `dip.duongLich.*`.
 function aoSan(d, hom) {
-  const k = (t) => `dip.${d.ma}.${t}`, bien = d.lap === 'sale' ? { so: soSale(hom) || '3.3' } : undefined, a = (t) => ndAnh(k(t)); // sale mặc thử ngoài ngày → số mẫu
-  const chuc = nd(k('chuc'), bien), hoGuom = d === HO_GUOM;
-  const ao = { mau: d.mau, nenSang: !d.toi, cd: d.cd, giua: !!d.giua, chuc, chao: hoGuom ? nd(k('chao')) : [chuc, nd(k('nho'))].filter(Boolean).join(' — '), nhan: nd(k('nhan'), bien),
+  const k = (t) => `dip.${d.ma}.${t}`, bien = d.lap === 'sale' ? { so: soSaleGan(hom, d.truoc) || '3.3' } : undefined, h = boAnh(d), a = h.lay; // sale mặc thử ngoài ngày → số mẫu
+  const chuc = nd(k('chuc'), bien), hoGuom = d.anh === HO_GUOM.anh;
+  const ao = { mau: d.mau, bangRon: d.bangRon || '', nenSang: !h.toi, cd: d.cd, giua: !!d.giua, chuc, chao: hoGuom ? nd(k('chao')) : [chuc, nd(k('nho'))].filter(Boolean).join(' — '), nhan: nd(k('nhan'), bien),
     mo: a('anhMo'), ngang: a('anhNgang'), lon: ndHien('hien.dip.anhLon') ? a('anhLon') : '', goc: a('anhGoc'), the: a('anhThe'), canh: d.roi.startsWith('/') ? d.roi : a(d.roi === 'nha' ? 'anhNha' : 'anhKhac'), hoa: a('anhKhac'), hoaNha: a('anhNha') };
   return { dip: 'san', nam: '', ao, dau: (t) => k({ chao: hoGuom ? 'chao' : 'chuc', mo: 'anhMo', the: 'anhThe' }[t] || t) };
 }
@@ -24,23 +29,18 @@ function aoSan(d, hom) {
  * `ao`: chữ + ảnh của áo; `dau`: khoá /admin để gắn `data-nd` cho từng chỗ. Dùng ở màn mở, Trang chủ, khung.
  */
 export function dipHienTai() {
-  const hom = bayGio();
-  const batNgay = ndHien('dip.tet.batNgay');
-  const tet = { ma: 'tet', che: batNgay ? 'bat' : dipDangBat(hom, { theoLich: ndHien('hien.dip.tet') }) ? 'lich' : 'tat' };
-  const duongLich = { ...DUONG_LICH, che: ndHien('hien.dip.duongLich') ? 'lich' : 'tat' };
-  const san = DIP_SAN.map((x) => ({ ...x, che: ndHien(`hien.dip.${x.ma}`) ? 'lich' : 'tat' }));
-  const rieng = ndDs('dip.ds'), chon = (ngay) => chonAo(rieng, [duongLich, tet], san, ngay);
-  const d = chon(hom);
+  const hom = bayGio(), bo = boDip({ hien: ndHien, chu: nd, ds: ndDs });
+  const d = aoCuaNgay(bo, hom);
   if (!d) return { dip: null, nam: '' };
   // Ngày `ngay` có thuộc chính dịp này không (màn mở: lần đầu của dịp chạy đủ dài). Hôm đó mặc áo khác (Ông Táo trước Tết, 22/12 trước Noel, đợt sale trước) → không.
-  const co = (ngay) => { if (!trongDip(d, ngay)) return false; const c = chon(ngay); return c === d ? d.lap !== 'sale' || soSale(ngay) === soSale(hom) : !(d.anh || (c && c.anh)); };
+  const co = (ngay) => { if (!trongDip(d, ngay)) return false; const c = aoCuaNgay(bo, ngay); return c === d ? d.lap !== 'sale' || soSaleGan(ngay, d.truoc) === soSaleGan(hom, d.truoc) : !(d.anh || (c && c.anh)); };
   if (!d.ma) { // dịp chủ quán tự thêm (dip.ds không có `ma`)
-    const dau = () => 'dip.ds';
-    return { dip: 'them', nam: '', dau, co, ao: { mau: MAU_DIP.includes(d.mau) ? d.mau : 'do', nenSang: d.nen === 'sang', chuc: d.chuc, chao: [d.chuc, d.nho].filter(Boolean).join(' — '), nhan: d.ten,
-      mo: d.anhMo, goc: d.anhGoc, the: d.anhThe, canh: d.anhRoi, hoa: d.anhRoi, hoaNha: d.anhRoi } };
+    const dau = () => 'dip.ds', moi = !!d.cd; // áo làm ở /admin/ao: đủ hình, bố cục mới; dịp thêm từ trước giữ bố cục cũ
+    return { dip: 'them', nam: '', dau, co, ao: { mau: MAU_AO.includes(d.mau) ? d.mau : 'do', bangRon: moi ? d.bangRon : '', cd: d.cd || '', nenSang: d.nen === 'sang', chuc: d.chuc, chao: [d.chuc, d.nho].filter(Boolean).join(' — '), nhan: d.ten,
+      mo: d.anhMo, ngang: d.anhNgang || '', lon: ndHien('hien.dip.anhLon') ? d.anhLon || '' : '', goc: d.anhGoc, the: d.anhThe, canh: d.anhRoi, hoa: d.anhRoi, hoaNha: d.anhNha || d.anhRoi } }; // ndDs đã ghép địa chỉ kho cho mọi ảnh
   }
   if (d.lap && d.anh) return { ...aoSan(d, hom), co };
-  if (d.ma === DUONG_LICH.ma && ndHien('dip.duongLich.hoGuom')) return { ...aoSan(HO_GUOM, hom), co };
+  if (d.ma === DUONG_LICH.ma && ndHien('dip.duongLich.hoGuom')) return { ...aoSan({ ...HO_GUOM, ...(d.mau ? { mau: d.mau } : {}), ...(d.cd ? { cd: d.cd } : {}), bangRon: d.bangRon || '' }, hom), co };
   // Tết Nguyên đán và Tết Dương lịch: chung ảnh + 9 công tắc của áo Tết, khác chữ (Tết Dương lịch không nhắc năm âm)
   const nam = namTet(hom), mauA = ndHien('dip.tet.mauA'), goc = d.ma === DUONG_LICH.ma ? 'dip.duongLich' : 'dip.tet';
   const dau = (k) => ({ chuc: `${goc}.chuc`, chao: `${goc}.chao`, nhan: `${goc}.nhan`, the: 'dip.tet.anhThe', mo: mauA ? 'dip.tet.anhManMoA' : 'dip.tet.anhManMo' }[k]);

@@ -5,6 +5,7 @@ import { CHE_DIP, DIP_SAN, DUONG_LICH, LAP_DIP, MAU_DIP, dipTrung } from '../dip
 import { dinhDangNgay } from '../dinhDang.js';
 import { bayGio } from '../bayGio.js';
 import { qt } from '../noiDung/quanTri.js';
+import { LoiVaoAo } from '../pages/QuanTriAo.jsx';
 
 const TRONG = { ten: '', tu: '', den: '', lap: '1', che: 'lich', xen: 'ngan', chuc: '', nho: '', mau: 'do', nen: 'toi', anhMo: '', anhGoc: '', anhThe: '', anhRoi: '' };
 const TET = { ma: 'tet', che: 'lich' };
@@ -47,6 +48,7 @@ export default function DipSua({ v, doi, bao, ChonAnh, dangTai = false, khiTai }
   if (!d) {
     return (
       <div className="dip-ds">
+        <LoiVaoAo />
         <div className="cs-dong"><b>{qt('dip.tet')}</b><div className="cs-hint">{qt('dip.tetGhi')}</div></div>
         <div className="cs-dong"><b>{qt('dip.duongLich')}</b><div className="cs-hint">{qt('dip.duongLichGhi')}</div></div>
         {!v.length && <div className="cs-hint">{qt('dip.trong')}</div>}

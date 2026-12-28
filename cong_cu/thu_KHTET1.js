@@ -39,7 +39,7 @@ const nap = (f) => import(pathToFileURL(path.join(GOC, f)).href);
   const dl = docTho('src/components/DipLe.jsx'), css = docTho('src/giaoDien/dip_tet.css');
   k('A5 lớp trên <html> là tetco-<chỗ> — KHÔNG trùng lớp phần tử (.tet-roi / .tet-the: trùng thì <html> ăn display:none, App trắng màn)',
     /h\.classList\.add\(`tetco-\$\{c\}`\)/.test(dl) && !/html\.dip-tet\.tet-(?!co)/.test(css) && !/classList\.add\(`tet-/.test(dl));
-  k('A5 ngày lấy theo giờ POS (bayGio), không đồng hồ máy', /dipDangBat\(hom,/.test(dl) && /const hom = bayGio\(\);/.test(dl) && !/new Date\(/.test(dl + docTho('src/dipLe.js')));
+  k('A5 ngày lấy theo giờ POS (bayGio), không đồng hồ máy', /aoCuaNgay\(bo, hom\)/.test(dl) && /const hom = bayGio\(\)[,;]/.test(dl) && !/new Date\(/.test(dl + docTho('src/dipLe.js')));
 
   console.log('Phần 2 — App thật trong Chromium (dữ liệu mẫu)');
   if (process.env.KHONG_TRINH_DUYET === '1') console.log('  BỎ QUA: KHONG_TRINH_DUYET=1 — các ca trong trình duyệt không chạy ở đây');

@@ -12,3 +12,7 @@ Chín mẫu cây: `hinh/cay_1..9_*_mo.webp` (đã nối thêm nền phía trên 
 28.12 09:21: CHỌN "Nắng vàng", sửa: không quả bổ ra, thêm dược liệu + ấm trà đông y, trời ngũ sắc, làm thêm mẫu → sáu mẫu `hinh/duoc_lieu_1..6_*`. CHỜ chọn.
 
 28.12 12:26: KHÔNG chọn mẫu ngũ sắc (hơi tâm linh); muốn dược liệu bày lên bàn trang trọng, kiểu phát tài phát lộc vàng đỏ → năm mẫu `hinh/vang_do_1..5_*` (1 và 4 nền đỏ, chữ vàng). CHỜ chọn. Luật hình: không tay nắm mặt thú, không hoạ tiết chữ Hán.
+
+28.12 12:42: sắc đỏ vàng ĐẸP; không thấy gốc cây, chỉ cành lá hoa quả; thể hiện tinh thần đông y dưỡng thể; lời chúc nằm trên băng rôn → bốn mẫu `hinh/bang_ron_1..4_*` (băng rôn là ảnh lụa + chữ thật, `src/components/BangRon.jsx`).
+
+28.12 13:19: THÍCH mẫu 1 "Cành lộc nền đỏ" và 2 "Cành lộc nền vàng", sửa: hình còn cảm giác bị "vẽ"; vẽ lại bằng Flow cho chất lượng, phong phú phong cách → đang làm.
