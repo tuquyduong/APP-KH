@@ -165,6 +165,13 @@ const kho = (o = {}) => ({ getItem: (x) => (x in o ? o[x] : null), setItem: (x, 
     const g2 = await t.evaluate(() => JSON.parse(localStorage.getItem('kh_gio')).filter((d) => d.chon).map((d) => [d.so_luong, d.ghi_chu, d.chon[0]])); await ctx.close();
     return bang([nut, g1, dong[0], kem, g2], ['Thêm vào giỏ 165.000đ →', [['cb_duong_nhan', 2, 'để đá riêng'], ['NEC', 1, '']], 'Tuỳ chọn', 0, [[2, 'để đá riêng', { ma: 'TLB' }]]]);
   });
+  await ca('E4f mất mạng lúc gửi đơn: khối "chưa rõ" ghi đúng tên combo và từng món; giảm số lượng thì gỡ được báo "không đủ"', async () => {
+    const { t, pos, ctx, di } = await mo(390); await di('/combo/combo-duong-nhan'); await t.locator('.detail-qty-row button').last().click(); await t.locator('.detail-addcart').click(); await di('/thanhtoan'); await t.waitForTimeout(1300); pos.tinh.hetHang = 'THH';
+    await t.locator('.nut-dat').click(); await t.waitForTimeout(1200); await t.locator('.screen.active .ghost-btn').last().click(); await t.waitForTimeout(500); const a = await chu(t, '.cb-gio .cart-opt'); pos.tinh.hetHang = '';
+    await t.locator('.cb-gio .qty-ctrl button').first().click(); await t.waitForTimeout(400); const k = await t.locator('#cart .checkout-btn').getAttribute('aria-disabled');
+    await t.locator('#cart .checkout-btn').click(); await t.waitForTimeout(1300); await ctx.route('**/api/kh/don', (r) => (r.request().method() === 'POST' ? r.abort('internetdisconnected') : r.fallback())); await t.locator('.nut-dat').click(); await t.getByText('Combo Dưỡng Nhan ×1:').waitFor({ timeout: 40000 }).catch(() => {});
+    const c = (await t.locator('.screen.active').innerText()).replace(/\s+/g, ' '); await ctx.close(); return bang([a, k, c.includes('Combo Dưỡng Nhan ×1: Trà Lục Bảo, Tàu hũ Gừng')], [['Tàu hũ Gừng vừa hết hoặc không đủ, bạn thử giảm số lượng'], 'false', true]) === true || [a, k, c.slice(0, 700)];
+  });
   await ca('E5 quầy tắt combo giữa chừng: giỏ báo không còn, không trả tiền được; mở link cũ → "Không tìm thấy món"', async () => {
     const { t, pos, ctx, di } = await mo(390); await di('/combo/combo-duong-nhan'); await t.locator('.detail-addcart').click(); pos.tinh.combo = [PG.COMBO_MAU()[1]]; await di('/giohang'); await t.waitForTimeout(500);
     const a = [(await chu(t, '.cb-gio .cart-opt'))[0], await t.locator('#cart .checkout-btn').getAttribute('aria-disabled')]; await di('/combo/combo-duong-nhan'); await t.waitForTimeout(600); const m = await chu(t, '.screen.active h1'); await ctx.close();
