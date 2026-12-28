@@ -23,6 +23,7 @@ function khoGia() {
   K.tra = (pt, d, tv, than) => {
     if (pt !== 'GET') K.goi.push(`${pt} ${d}${than && than.luc !== undefined ? ' luc=' + than.luc : ''}`);
     if (K.truoc) K.truoc(pt, d);
+    if (K.ban409 && K.ban409(pt, d)) return loi(409, 'KHO_BAN', 'Máy chủ đang bận');
     if (K.hong(pt, d)) return loi(500, 'LOI_MAY_CHU', 'Máy chủ bận');
     const can = pt === 'GET' ? 'nd_xem' : /^\/(cap-nhat|hen)/.test(d) ? 'nd_cap_nhat' : 'nd_sua';
     if (d !== '/ban-dang-chay' && !K.quyen.includes(can)) return loi(403, 'KHONG_CO_QUYEN', 'Tài khoản không có quyền này');
@@ -79,12 +80,24 @@ function khoGia() {
     return [bao && d.daTra === 1 && d.nhap.length === 2 && d2.nhap.length === 2 && K.nhap.a.gia_tri === 1 && !('nd_giu' in kho), J([e.mat, d, kho])];
   });
   await thu('A8 đóng trang giữa chừng (đã bỏ, chưa trả): 60 giây đầu chưa đụng (tab kia có thể đang đăng), sau đó tự lấy lại', async () => {
-    await dat1({ c: 3 }); const cat = (luc) => { kho.nd_giu = J({ ds: [{ khoa: 'a', gia_tri: 1 }], luc }); };
-    cat(Date.now()); await KN.layNhap(); const cho = !K.nhap.a && 'nd_giu' in kho; cat(Date.now() - 61000); const d = await KN.layNhap(); return cho && d.daTra === 1 && K.nhap.a.gia_tri === 1 && !('nd_giu' in kho);
+    await dat1({ c: 3 }); const cat = (luc) => { kho.nd_giu = J([{ khoa: 'a', gia_tri: 1, luc }]); };
+    cat(Date.now()); const d0 = await KN.layNhap(); const cho = !K.nhap.a && 'nd_giu' in kho && d0.conLai === 1; cat(Date.now() - 61000); const d = await KN.layNhap(); return cho && d.daTra === 1 && K.nhap.a.gia_tri === 1 && !('nd_giu' in kho);
   });
-  await thu('A9 chỗ ấy đã có người lưu nháp mới → giữ bản của họ, không đè', async () => { await dat1({ a: 'mới' }); kho.nd_giu = J({ ds: [{ khoa: 'a', gia_tri: 'cũ' }], luc: 0 }); const d = await KN.layNhap(); return K.nhap.a.gia_tri === 'mới' && !d.daTra && !('nd_giu' in kho); });
+  await thu('A9 chỗ ấy đã có người lưu nháp mới → giữ bản của họ, không đè', async () => { await dat1({ a: 'mới' }); kho.nd_giu = J([{ khoa: 'a', gia_tri: 'cũ', luc: 0 }]); const d = await KN.layNhap(); return K.nhap.a.gia_tri === 'mới' && !d.daTra && !('nd_giu' in kho); });
   await thu('A10 lệnh bỏ tạm mất câu trả lời (máy chủ đã bỏ, mạng đứt) → vẫn lưu trả; không đăng gì', async () => { await dat1({ a: 1, c: 3 }); K.truoc = (pt, d) => { if (pt === 'DELETE') { delete K.nhap[d.slice(6)]; K.hong = () => { K.hong = () => false; return true; }; } }; let nem = false; try { await KN.dangNoiDung({ soBan: 4, giu: [K.nhap.a] }); } catch { nem = true; } return nem && K.ban.length === 1 && K.nhap.a.gia_tri === 1 && !('nd_giu' in kho); });
   await thu('A11 kho trên máy bị chặn → không vỡ, báo mất mà KHÔNG hứa "máy đang cất giữ"', async () => { await dat1({ a: 1, c: 3 }); const cu = globalThis.localStorage; globalThis.localStorage = { getItem() { throw new Error('chặn'); }, setItem() { throw new Error('chặn'); }, removeItem() { throw new Error('chặn'); } }; K.hong = (pt) => pt === 'PUT'; const r = await KN.dangNoiDung({ soBan: 4, giu: [K.nhap.a] }); globalThis.localStorage = cu; return r.mat === 1 && r.giuMay === false; });
+  await thu('A12 máy chủ bận (409 KHO_BAN) cả khi đọc lại → nháp vẫn cất trên máy, báo còn 1; hết bận thì lấy lại', async () => {
+    await dat1({ a: 1, c: 3 }); const na = K.nhap.a; K.ban409 = (pt) => pt === 'PUT'; const r = await KN.dangNoiDung({ soBan: 4, giu: [na] }); const d = await KN.layNhap(); const con = r.mat === 1 && r.giuMay && d.conLai === 1 && !d.daTra && 'nd_giu' in kho;
+    K.ban409 = null; const d2 = await KN.layNhap(); return [con && d2.daTra === 1 && K.nhap.a.gia_tri === 1 && !('nd_giu' in kho), J([r, d.conLai, kho.nd_giu])];
+  });
+  await thu('A13 giá trị sai luật (400) → thôi cất, không thử mãi; không có quyền Sửa → không đụng tới phần cất', async () => {
+    await dat1({ c: 3 }); kho.nd_giu = J([{ khoa: 'a', gia_tri: 1, luc: 0 }]); K.ban409 = null; const cu = K.tra; K.tra = (pt, ...x) => (pt === 'PUT' ? { st: 400, o: { error: 'sai', code: 'GIA_TRI_KHONG_HOP_LE' } } : cu(pt, ...x)); await KN.layNhap(); const bo = !('nd_giu' in kho); K.tra = cu;
+    kho.nd_giu = J([{ khoa: 'a', gia_tri: 1, luc: 0 }]); KN.luuVe({ ve: 'v', quyen: ['nd_xem', 'nd_cap_nhat'], nguoi: {} }); const n = K.goi.length; await KN.layNhap(); const yen = 'nd_giu' in kho && K.goi.length === n; KN.luuVe({ ve: 'v', quyen: ['nd_xem', 'nd_sua', 'nd_cap_nhat'], nguoi: {} }); delete kho.nd_giu; return bo && yen;
+  });
+  await thu('A14 hai tab: tab này đăng xong KHÔNG đụng nháp tab kia đang cất; hạn chờ được làm mới ở mỗi lệnh', async () => {
+    await dat1({ a: 1, b: 2, c: 3 }); const T = Date.now(); kho.nd_giu = J([{ khoa: 'z', gia_tri: 9, luc: T }]); const moc = []; K.truoc = () => moc.push(JSON.parse(kho.nd_giu || '[]').filter((x) => x.khoa !== 'z').map((x) => x.luc)[0]); const cuNow = Date.now; let g = T; Date.now = () => (g += 40000);
+    try { await KN.dangNoiDung({ soBan: 4, giu: [K.nhap.a, K.nhap.b] }); } finally { Date.now = cuNow; } const z = JSON.parse(kho.nd_giu); delete kho.nd_giu; return [z.length === 1 && z[0].khoa === 'z' && z[0].luc === T && moc[0] < moc[1] && moc[1] < moc[2], J([z, moc])];
+  });
   k('B1 cả hai chỗ đăng (trang /admin, bảng Xem lại) dùng CHUNG DangNoiDung; không chỗ nào còn gọi thẳng cap-nhat', ['QuanTriNhanh', 'CheDoSua'].every((f) => { const d = doc(`src/components/${f}.jsx`); return /<DangNoiDung /.test(d) && /dangNoiDung\(\{/.test(d) && !/\bcapNhat\(/.test(d); }) && /layHen\(\)/.test(DND) && /await taiLai\(\)/.test(DND));
   k('B2 hợp đồng v2 trong kho: có GET /hen, DELETE /hen/:id, GIO_HEN_SAI', /"phien_ban": 2/.test(doc('thiet_ke/HOP_DONG_API_ND.md')) && /DELETE \/hen\/:id/.test(doc('thiet_ke/HOP_DONG_API_ND.md')) && /GIO_HEN_SAI/.test(doc('thiet_ke/HOP_DONG_API_ND.md')));
 
@@ -130,7 +143,7 @@ async function trinhDuyet(pw) {
   const bam = (t, x, i) => ct(t, x).locator('button').nth(i).click({ timeout: 2000 }).catch(() => {}); // 0 = Bật, 1 = Sắp ra mắt, 2 = Ẩn
   const anh = async (t, ten) => { if (process.env.LUU_ANH) await t.screenshot({ path: path.join(process.env.LUU_ANH, ten + '.png') }); };
   const nut = async (t, s, c) => { if (s.startsWith('#dang-hoi')) await t.waitForTimeout(650); return t.locator(s).filter({ hasText: c }).first().click({ timeout: 2500 }).catch(() => {}); };
-  const cho = (t) => chu(t, '#qt-cho'), tb = (t) => chu(t, '.toast');
+  const cho = (t) => chu(t, '#qt-cho'), tb = async (t) => ((await t.locator('.toast').count()) ? chu(t, '.toast') : '');
   const hen = async (t, luc, goc = '#qt-cho') => { await t.locator(`${goc} .cs-tick input`).check().catch(() => {}); await t.locator(`${goc} input[type="datetime-local"]`).fill(luc).catch(() => {}); await t.locator(`${goc} .cs-pub`).click().catch(() => {}); };
   try {
     const K = khoMoi(), { t, ctx, loi } = await mo(K);
@@ -187,8 +200,11 @@ async function trinhDuyet(pw) {
         await c.locator(`${goc} .cs-pub`).click(); await c.locator('#dang-hoi').waitFor().catch(() => {}); await c.locator('#dang-hoi .cs-pub').click().catch(() => {}); await c.waitForTimeout(300);
         k(`E6 [${cho2}] lịch đã hỏng không tính là đang chờ; bấm đúp (câu hỏi vừa hiện) không gửi gì`, /1 thay đổi đang chờ lịch/.test(await chu(c, '#dang-hoi')) && Q.ban.length === 1);
         Q.hong = (pt) => pt === 'POST' || pt === 'PUT'; await nut(c, '#dang-hoi button', 'Chỉ đăng 1');
-        k(`E7 [${cho2}] máy chủ hỏng giữa chừng → báo lỗi KÈM số thay đổi chưa trả được, nói máy đang cất giữ`, await doi(c, async () => /Máy chủ bận\. 1 thay đổi đã hẹn chưa trả lại được.*Máy này đang cất giữ/.test(await tb(c))) && !Q.nhap['hien.dq'], await tb(c));
-        Q.hong = () => false; await c.goto('http://kh.test/admin'); k(`E8 [${cho2}] mở lại /admin → tự lấy lại, đúng giá trị`, await doi(c, async () => /Đã lấy lại 1 thay đổi/.test(await tb(c)) && (await c.locator('#qt-cho .cs-ch').count()) === 2) && Q.nhap['hien.dq'].gia_tri === false, await tb(c)); await y.ctx.close(); }
+        k(`E7 [${cho2}] máy chủ hỏng giữa chừng → báo lỗi KÈM số thay đổi chưa trả được, nói máy đang cất giữ`, await doi(c, async () => /Máy chủ bận\. 1 thay đổi của lần đăng bị dở chưa trả lại được.*Máy này đang cất giữ/.test(await tb(c))) && !Q.nhap['hien.dq'], await tb(c));
+        await san(c, goc); Q.hong = () => false; await c.goto('http://kh.test/admin'); k(`E8 [${cho2}] mở lại /admin → tự lấy lại, đúng giá trị`, await doi(c, async () => /Đã lấy lại 1 thay đổi/.test(await tb(c)) && (await c.locator('#qt-cho .cs-ch').count()) === 2) && Q.nhap['hien.dq'].gia_tri === false, await tb(c)); await y.ctx.close(); }
+      { const Q = khoMoi(); for (const x of ['hien.dq', 'hien.vt.nap']) Q.nhap[x] = nhapQ(x); Q.hen = [lichQ('hien.dq')]; const { y, c, goc } = await moQ(Q); await c.locator(`${goc} .cs-pub`).click(); await c.locator('#dang-hoi').waitFor().catch(() => {});
+        let put = 0; Q.ban409 = (pt) => pt === 'PUT' && ++put <= 2; await nut(c, '#dang-hoi button', 'Chỉ đăng 1');
+        k(`E12 [${cho2}] máy chủ bận hai lần rồi hết → đăng được, đọc lại là trả đủ; câu báo có CẢ kết quả đăng lẫn "đã lấy lại", không nói "chưa trả"`, await doi(c, async () => /bản 5.*Đã lấy lại 1 thay đổi/.test(await tb(c)) && !/chưa trả/.test(await tb(c))) && !!Q.nhap['hien.dq'] && Q.ban.length === 2, await tb(c)); await y.ctx.close(); }
       { const Q = khoMoi(); for (const x of ['hien.dq', 'hien.vt.nap']) Q.nhap[x] = nhapQ(x); Q.hen = [lichQ('hien.dq')]; Q.quyen = ['nd_xem', 'nd_cap_nhat']; const { y, c, goc } = await moQ(Q, Q.quyen); await c.locator(`${goc} .cs-pub`).click(); await c.locator('#dang-hoi').waitFor().catch(() => {});
         k(`E9 [${cho2}] có quyền Cập nhật, không có quyền Sửa → không đưa nút "Chỉ đăng" chắc chắn hỏng, nói rõ lý do`, !(await c.locator('#dang-hoi button').allTextContents()).some((x) => /Chỉ đăng/.test(x)) && /không có quyền Sửa nội dung/.test(await chu(c, '#dang-hoi')), await chu(c, '#dang-hoi')); await y.ctx.close(); }
     }

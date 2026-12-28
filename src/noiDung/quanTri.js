@@ -98,7 +98,7 @@ const CHU = {
   henTatCaHen: 'Hẹn tất cả ({so})',
   henDeSau: 'Để sau',
   henKhongDoc: 'Chưa kiểm được lịch hẹn giờ, chưa đăng gì. Thử lại sau ít phút.',
-  henMat: '{so} thay đổi đã hẹn chưa trả lại được vào phần chưa đăng. Máy này đang cất giữ: mở lại trang /admin trên máy này là tự lấy lại. Lịch hẹn vẫn chạy',
+  henConCat: '{so} thay đổi của lần đăng bị dở chưa trả lại được vào phần chưa đăng. Máy này đang cất giữ: khoảng một phút nữa mở lại trang /admin trên máy này là tự lấy lại',
   henMatHan: '{so} thay đổi đã hẹn chưa trả lại được vào phần chưa đăng. Lịch hẹn vẫn giữ nội dung lúc hẹn; phần sửa sau khi hẹn cần nhập lại',
   henDaTra: 'Đã lấy lại {so} thay đổi của lần đăng bị dở',
   henVuaDoi: 'Lịch hẹn giờ vừa thay đổi. Xem lại rồi bấm lần nữa',

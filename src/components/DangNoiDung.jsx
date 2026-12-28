@@ -103,9 +103,12 @@ export function DanhSachHen({ lich, nhap, lam, khoa, ten = () => '' }) {
   );
 }
 
-/** Câu thêm khi có nháp chưa lưu trả được (kết quả đăng, hoặc lỗi của lần đăng). */
-export const chuMat = (r) => (r.mat ? qt(r.giuMay ? 'henMat' : 'henMatHan', { so: r.mat }) : '');
+/** Câu về nháp để riêng của lần đăng bị dở, theo lần đọc nháp gần nhất `d` (layNhap): vừa lấy lại / còn cất trên máy này. */
+export const chuLayLai = (d) => (d.daTra ? qt('henDaTra', { so: d.daTra }) : d.conLai ? qt('henConCat', { so: d.conLai }) : '');
+export const gopCau = (...c) => c.filter(Boolean).join('. ');
 /** Câu báo sau khi đăng / hẹn xong. */
-export const cauXong = (r) => [r.hen ? qt('henXong', { luc: r.hen.luc, so: r.hen.so_muc }) : qt('daCapNhat', { so: r.so_ban }), chuMat(r)].filter(Boolean).join('. ');
+export const cauXong = (r) => (r.hen ? qt('henXong', { luc: r.hen.luc, so: r.hen.so_muc }) : qt('daCapNhat', { so: r.so_ban }));
+/** Nháp chưa lưu trả được mà máy cũng không cất được (trình duyệt chặn kho): nói rõ phần nào phải nhập lại. */
+export const chuMat = (r) => (r.mat && !r.giuMay ? qt('henMatHan', { so: r.mat }) : '');
 /** "đã hẹn khoảng …" cạnh một nháp. */
 export const chuDaHen = (luc) => (luc ? ` · ${qt('henDaHen', { luc })}` : '');

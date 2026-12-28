@@ -9,7 +9,7 @@ import { timChu, hoiHopLe, TIM_TOI_DA } from '../noiDung/manNhom.js';
 import { dungQuan, napQuan } from '../noiDung/lienHe.js';
 import { qt, gioDeDoc, HAY_BAT_TAT, TIEN_ICH_BAT_TAT } from '../noiDung/quanTri.js';
 import CheDoSuaBang, { Tam, mucHien, loiKhoa, hienGiaTri, giaTriChay, baNac, tenNguoi, laToi } from './CheDoSuaBang.jsx';
-import DangNoiDung, { DanhSachHen, lichCuaKhoa, cauXong, chuMat, chuDaHen } from './DangNoiDung.jsx';
+import DangNoiDung, { DanhSachHen, lichCuaKhoa, cauXong, chuMat, chuLayLai, gopCau, chuDaHen } from './DangNoiDung.jsx';
 
 const MUC = new Map(DANH_MUC.map((m) => [m.khoa, m]));
 const CONG_TAC = DANH_MUC.filter((m) => m.loai === 'battat');
@@ -42,7 +42,7 @@ export default function QuanTriNhanh({ bao, khiDoi }) {
   const [dang, datDang] = useState(false);
   const [hongTai, datHongTai] = useState(false);
   const [lich, datLich] = useState(null); // lịch hẹn giờ (KH-HEN-1); null = chưa đọc được → không hiện, lúc bấm Đăng vẫn đọc lại
-  const nhapRef = useRef({});
+  const nhapRef = useRef({}), layLai = useRef({}); // layLai: { daTra, conLai } của lần đọc nháp gần nhất
   dungQuan(); // mục Hỗ trợ POS đã có thì khoá như ở Chế độ sửa
 
   const tai = async () => {
@@ -50,24 +50,27 @@ export default function QuanTriNhanh({ bao, khiDoi }) {
     const b = Object.fromEntries((d.nhap || []).map((x) => [x.khoa, x]));
     if (d.so_ban !== banDangDung().so_ban) await hoiBanMoi();
     nhapRef.current = b; datSoBan(d.so_ban); datNhap(b);
-    if (d.daTra) bao(qt('henDaTra', { so: d.daTra }));
+    layLai.current = d;
     layHen().then((x) => datLich(x.data || []), () => datLich(null));
     return b;
   };
-  const taiDau = () => { datHongTai(false); tai().catch((e) => { datHongTai(true); bao(e.message); }); };
+  const taiDau = () => { datHongTai(false); tai().then(() => { const c = chuLayLai(layLai.current); if (c) bao(c); }, (e) => { datHongTai(true); bao(e.message); }); };
   useEffect(() => { taiDau(); napQuan(); }, []);
   /** Làm một lệnh ghi rồi đọc lại kho; lỗi → hiện nguyên lời máy chủ, màn về đúng trạng thái thật. */
   const lam = async (f, xong) => {
     datDang(true);
-    let duoc = false;
-    try { duoc = (await f()) !== false; if (xong) bao(xong); } catch (e) { bao([e.code === 'CO_BAN_MOI_HON' ? qt('coBanMoi') : e.message, chuMat(e)].filter(Boolean).join('. ')); }
+    let duoc = false, cau = xong, r = {};
+    try { r = (await f()) || {}; duoc = true; if (r.cau) cau = r.cau; } catch (e) { r = e; cau = e.code === 'CO_BAN_MOI_HON' ? qt('coBanMoi') : e.message; }
+    layLai.current = { conLai: r.mat }; // đọc lại mà hỏng → vẫn nói đúng số nháp máy đang cất
     await tai().catch(() => {});
+    cau = gopCau(cau, chuMat(r), (r.giuMay || layLai.current.daTra) && chuLayLai(layLai.current)); // nói SAU khi đọc lại: nháp vừa trả được thì không báo "chưa trả"
+    if (cau) bao(cau);
     datDang(false); khiDoi();
     return duoc;
   };
   const bo = async (khoa) => { try { await boNhap(khoa); } catch (e) { if (e.status !== 404) throw e; } };
   const gat = (m, x) => lam(() => (x === giaTriChay(m) ? bo(m.khoa) : luuNhap(m.khoa, x, soBan)));
-  const dangHet = ({ luc, giu }) => lam(async () => { const r = await dangNoiDung({ soBan, luc, giu }); await hoiBanMoi(); bao(cauXong(r)); });
+  const dangHet = ({ luc, giu }) => lam(async () => { const r = await dangNoiDung({ soBan, luc, giu }); await hoiBanMoi(); return { ...r, cau: cauXong(r) }; });
   const moSua = async (m) => {
     if (m.khoaBoi) { bao(loiKhoa(m)); return; }
     const cu = nhapRef.current[m.khoa], moi = (await tai().catch(() => nhapRef.current))[m.khoa];

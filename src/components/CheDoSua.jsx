@@ -13,7 +13,7 @@ import { dungKho } from '../kho.js';
 import { qt, gioDeDoc, dsManDi, NUT_KHOA_KHI_SUA, NUT_CHI_TRONG_HOI_LAI, CHAN_KHI_SUA } from '../noiDung/quanTri.js';
 import Thongbao from './Thongbao.jsx';
 import CheDoSuaBang, { Tam, mucHien, loiKhoa, giaTriNhap, hienGiaTri, giaTriChay, tenNguoi, laToi } from './CheDoSuaBang.jsx';
-import DangNoiDung, { cauXong, chuMat } from './DangNoiDung.jsx';
+import DangNoiDung, { cauXong, chuMat, chuLayLai, gopCau } from './DangNoiDung.jsx';
 
 const MUC = new Map(DANH_MUC.map((m) => [m.khoa, m]));
 const NGOAI = '.cms-lop, .cms-bar, #sheetCms, .toast';
@@ -50,7 +50,7 @@ export default function CheDoSua({ di, ds }) {
   const [ghiChu, datGhiChu] = useState('');
   const [dang, datDang] = useState(false);
   const [tb, datTb] = useState('');
-  const nhapRef = useRef({});
+  const nhapRef = useRef({}), layLai = useRef({}); // layLai: { daTra, conLai } của lần đọc nháp gần nhất
   const khoDon = dungKho(cuaDon.kho);
   const [phone, datPhone] = useState(null); // khung .phone của App — chỉ có sau lần gắn đầu
   useLayoutEffect(() => { datPhone(document.querySelector('.phone')); }, []);
@@ -62,7 +62,8 @@ export default function CheDoSua({ di, ds }) {
       const b = Object.fromEntries((d.nhap || []).map((x) => [x.khoa, x]));
       datSoBan(d.so_ban);
       if (d.so_ban !== banDangDung().so_ban) await hoiBanMoi();
-      if (d.daTra) datTb(qt('henDaTra', { so: d.daTra }));
+      layLai.current = d;
+      if (d.daTra) datTb(chuLayLai(d));
       if (!dangSua()) return b; // đã tắt / thoát trong lúc chờ → KHÔNG bật lại lớp nháp (D4)
       datNhap(b);
       return b;
@@ -134,15 +135,13 @@ export default function CheDoSua({ di, ds }) {
   const bo = async (khoa) => { try { await boNhap(khoa); } catch (e) { if (e.status !== 404) datTb(e.message); } await taiNhap(); };
   const capNhatHet = async ({ luc, giu }) => {
     datDang(true);
-    let duoc = false;
-    try {
-      const r = await dangNoiDung({ soBan, ghiChu, luc, giu });
-      await hoiBanMoi();
-      await taiNhap();
-      datGhiChu(''); datBang(null); datTb(cauXong(r)); duoc = true;
-    } catch (e) {
-      if (e.code === 'CO_BAN_MOI_HON') { await hoiBanMoi(); await taiNhap(); datTb([qt('coBanMoi'), chuMat(e)].filter(Boolean).join('. ')); } else { if (e.mat) await taiNhap(); datTb([e.message, chuMat(e)].filter(Boolean).join('. ')); }
-    }
+    let duoc = false, r, cau;
+    try { r = await dangNoiDung({ soBan, ghiChu, luc, giu }); cau = cauXong(r); duoc = true; } catch (e) { r = e; cau = e.code === 'CO_BAN_MOI_HON' ? qt('coBanMoi') : e.message; }
+    await hoiBanMoi();
+    layLai.current = { conLai: r.mat }; // đọc lại mà hỏng → vẫn nói đúng số nháp máy đang cất
+    await taiNhap();
+    if (duoc) { datGhiChu(''); datBang(null); }
+    datTb(gopCau(cau, chuMat(r), (r.giuMay || layLai.current.daTra) && chuLayLai(layLai.current))); // nói SAU khi đọc lại: nháp vừa trả được thì không báo "chưa trả"
     datDang(false);
     return duoc;
   };
