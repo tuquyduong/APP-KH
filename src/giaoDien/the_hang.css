@@ -19,7 +19,7 @@
 .ss-dau h2{ margin:0; font-size:16px; font-weight:800; color:var(--pink-deep); } .ss-dau small{ font-size:11.5px; color:var(--muted); }
 .ss-khung{ overflow-x:auto; padding-top:10px; margin:-10px -2px 0; padding-left:2px; padding-right:2px; padding-bottom:10px; }
 .ss{ display:grid; grid-template-columns:78px repeat(var(--cot),minmax(0,1fr)); gap:6px; align-items:stretch; }
-.ss.ss-rong{ grid-template-columns:78px repeat(var(--cot),84px); }
+.ss.ss-rong{ grid-template-columns:78px repeat(var(--cot),minmax(84px,1fr)); }
 .ss-nhan, .ss-cot{ display:flex; flex-direction:column; min-width:0; }
 .ss .o{ height:46px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; line-height:1.2; overflow-wrap:anywhere; }
 .ss .o-dau{ height:62px; gap:3px; }
@@ -108,3 +108,7 @@ button.ss-cot{ border:none; cursor:pointer; font:inherit; font-size:12.5px; min-
 #home .pc-mini .hv-mo small{ font-size:10.5px; font-weight:600; color:var(--navy); line-height:1.3; }
 #home .pc-mini .hv-mo b, #home .pc-mini .hv-mo small{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } /* MỘT dòng — chữ dài (sửa ở /admin) cắt "…" */
 .the-ud.chua-hv .ud-nhan{ font-size:15px; color:var(--pink-deep); padding:5px 12px; } /* chủ quán 18:45: chữ "Chưa là hội viên" to hơn một chút */
+.ss-tien{ white-space:nowrap; font-size:clamp(10.5px,3.1vw,13px); letter-spacing:-.3px; } /* số tiền giữ liền chữ "đ" trên một dòng (KH-DAUMAN-1) */
+.ss-cot:has(.ss-tien){ padding-left:2px; padding-right:2px; }
+.ss-ten{ font-size:clamp(11px,3.2vw,13px); overflow-wrap:normal; word-break:normal; } .ss-cot .o{ overflow-wrap:normal; } /* màn 360: "Thường" không gãy giữa chữ */
+@media (max-width:350px){ .ss{ grid-template-columns:70px repeat(var(--cot),66px); } } /* màn rất hẹp: khung bảng cuộn ngang, không đè số */

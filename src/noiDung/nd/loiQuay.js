@@ -35,6 +35,12 @@ const NGHIA = {
   PASSKEY_KHONG_CON: 'Face ID / vân tay của máy này đã tắt hoặc quán đã gỡ (App ẩn nút, mời dùng mật khẩu)',
   PASSKEY_KHONG_CO: 'Face ID / vân tay: máy này đã tắt từ trước',
   PASSKEY_QUA_SO: 'Face ID / vân tay: đã bật trên quá nhiều máy',
+  // v74 (COMBO-1c)
+  COMBO_KHONG_HOP_LE: 'Combo: không còn bán trên App (tắt, hết hạn)',
+  COMBO_THIEU_O: 'Combo: chưa chọn đủ món',
+  COMBO_MON_KHONG_DOI: 'Combo: món vừa chọn không đổi được trong combo',
+  COMBO_MON_NGUNG: 'Combo: có món đã ngừng bán',
+  COMBO_KHONG_GOP: 'Combo: đơn có combo không dùng chung được với chương trình khác',
   // v55
   CO_KHONG_BAN: 'Món không còn bán cỡ ly đã chọn',
   NGAY_SINH_SAI: 'Ngày sinh chưa hợp lệ',

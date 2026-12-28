@@ -44,6 +44,7 @@ async function trinhDuyet(pw, DM) {
         const d = p.slice(7), chay = K.ban[K.ban.length - 1]; if (pt !== 'GET') K.goi.push(`${pt} ${d}`);
         if (pt !== 'GET' && K.loi) { const l = K.loi; K.loi = null; if (l.code === 'CO_BAN_MOI_HON') K.ban.push({ so_ban: chay.so_ban + 1, gia_tri: { ...chay.gia_tri, 'hien.dq': false } }); return j({ error: l.error, code: l.code }, l.status); }
         if (d === '/ban-dang-chay') return Number(u.searchParams.get('co')) === chay.so_ban ? j({ success: true, khong_doi: true, so_ban: chay.so_ban }) : j({ success: true, ...chay });
+        if (d === '/hen') return j({ success: true, data: [] }); // KH-HEN-1
         if (d === '/nhap' && pt === 'GET' && K.hongDoc) return j({ error: 'Máy chủ bận', code: 'LOI_MAY_CHU' }, 500);
         if (d === '/nhap' && pt === 'GET') return j({ success: true, so_ban: chay.so_ban, nhap: Object.values(K.nhap) });
         if (d === '/nhap') { const t = q.postDataJSON(); K.nhap[t.khoa] = { khoa: t.khoa, gia_tri: t.gia_tri, nguoi: 'chuquan', luc: `2026-12-26T20:3${K.goi.length % 10}:00`, ban_goc: t.ban_goc }; return j({ success: true }); }

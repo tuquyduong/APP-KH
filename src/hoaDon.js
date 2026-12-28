@@ -45,7 +45,19 @@ export function hoanNgoai(don) {
   return ds.filter((k) => k && Number.isInteger(k.so_tien) && k.so_tien > 0 && CACH_HOAN.includes(k.cach)).map((k) => ({ soTien: k.so_tien, cach: k.cach, luc: chu(k.luc) }));
 }
 
-/** Số khách đã trả còn lại sau mọi khoản hoàn (v70, `da_tra_sau_hoan` — POS tính sẵn): số nguyên ≥ 0 → giữ; thiếu / sai kiểu → null. Đơn ĐÃ HUỶ → null (POS dặn: số này không trừ tiền hoàn lúc huỷ). App không tự tính. */
+const soDuong = (v) => (Number.isInteger(v) && v > 0 ? v : 0);
+/**
+ * Mọi khoản quán trả lại của một đơn, theo thứ tự hiện: tiền mặt / chuyển khoản (`hoan_ngoai[]`) · hoàn VÀO TÀI KHOẢN khi đơn chưa huỷ (v75 `hoan_vao_tai_khoan_mot_phan`) · tiền quán ĐỀN vào
+ * tài khoản (v75 `den_bu`, mọi trạng thái đơn). Mỗi khoản giữ nguyên số POS, App không cộng trừ; 0 / thiếu / sai kiểu → không có khoản. Đơn đã huỷ: phần hoàn vào tài khoản ở `soHoan`, POS trả 0 ở đây.
+ */
+export function khoanQuanTra(don) {
+  const ds = hoanNgoai(don), tk = soDuong(don && don.hoan_vao_tai_khoan_mot_phan), den = soDuong(don && don.den_bu);
+  if (tk) ds.push({ soTien: tk, cach: 'tai_khoan', luc: '' });
+  if (den) ds.push({ soTien: den, cach: 'den', luc: '' });
+  return ds;
+}
+
+/** Số khách đã trả còn lại sau mọi khoản hoàn và đền (v70, `da_tra_sau_hoan` — POS tính sẵn, từ v75 trừ cả `den_bu`): số nguyên ≥ 0 → giữ; thiếu / sai kiểu → null. Đơn ĐÃ HUỶ → null (POS dặn: số này không trừ tiền hoàn lúc huỷ). App không tự tính. */
 export function daTraSauHoan(don) {
   const v = don && don.da_tra_sau_hoan;
   return Number.isInteger(v) && v >= 0 && don.trang_thai !== 'cancelled' && don.tien_trinh !== 'da_huy' ? v : null;

@@ -98,9 +98,9 @@ const SDT_POS = '0909123456';
   console.log('Phần 1 — D. Hợp đồng /api/nd (bản chép POS)');
   const nd = fs.existsSync(path.join(GOC, 'thiet_ke/HOP_DONG_API_ND.md')) ? fs.readFileSync(path.join(GOC, 'thiet_ke/HOP_DONG_API_ND.md')) : Buffer.alloc(0);
   const sha = crypto.createHash('sha256').update(nd).digest('hex');
-  k('D1 thiet_ke/HOP_DONG_API_ND.md = bản POS origin/main d03494df (sha256 abda50616d03eea3…)', sha.startsWith('abda50616d03eea3'), sha);
+  k('D1 (KH-HEN-1: hợp đồng v2) thiet_ke/HOP_DONG_API_ND.md = bản POS origin/main (sha256 1636ff53679a71a3…)', sha.startsWith('1636ff53679a71a3'), sha);
   const ndChu = nd.toString('utf8');
-  k('D2 có đoạn 16.11: trường `nguoi` là CHUỖI hoặc `null` (không phải object) + dòng lịch sử v1 16.11', /\*\*Trường `nguoi`\*\* \(`nhap\[\]`, bản, `nhat_ky\[\]`\): CHUỖI hoặc `null`/.test(ndChu) && /- v1 · 16\.11\.2026 \(ghi rõ/.test(ndChu));
+  k('D2 có đoạn 16.11: trường `nguoi` là CHUỖI hoặc `null` (không phải object) + dòng lịch sử v1 16.11', /\*\*Trường `nguoi`\*\* \(`nhap\[\]`, bản, `nhat_ky\[\]`, `hen\[\]`, `GET \/hen`\): CHUỖI hoặc `null`/.test(ndChu) && /- v1 · 16\.11\.2026 \(ghi rõ/.test(ndChu));
 
   console.log('Phần 2 — NhanMa thật trong Chromium + POS giả');
   let pw = null;

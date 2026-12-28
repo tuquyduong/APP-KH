@@ -277,7 +277,7 @@ export default function ThanhToan({ gio: gioCa, the, nap, qua, ds, maGiam, vouch
 
   return (
     <Man id="checkout">
-      <DauManCon tieuDe={nd('tt.tieuDe')} phu={cheDoThe ? <span {...ndDau('the.tt.phu')}>{nd('the.tt.phu')}</span> : motDong ? <span {...ndDau(`${tt}.tt.phu`)}>{nd(`${tt}.tt.phu`)}</span> : nd('tt.phu')} lui={lui} canTrai />
+      <DauManCon tieuDe={nd('tt.tieuDe')} phu={cheDoThe ? <span {...ndDau('the.tt.phu')}>{nd('the.tt.phu')}</span> : motDong ? <span {...ndDau(`${tt}.tt.phu`)}>{nd(`${tt}.tt.phu`)}</span> : nd('tt.phu')} lui={lui} />
       {chuaRo && (
         <>
           {guiDo.da_dung ? canhBao(nd('tt.daDung.t'), '', 'tt.daDung.t')

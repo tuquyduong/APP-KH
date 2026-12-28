@@ -94,7 +94,7 @@ export const TIEN_ICH = [
   hien('vkKhung', 'khung "Thông tin gia đình khi khấn" đầu danh sách Văn khấn'), hien('vkGoiYLe', 'dòng gợi ý dâng thêm dưới Lễ vật'),
   c('vk.khungTieu', 'Văn khấn · tiêu đề khung thông tin gia đình', 'Thông tin gia đình khi khấn'), c('vk.khungNote', 'Văn khấn · ghi chú khung', 'Điền một lần, mọi bài khấn tự dùng. Mặc định lấy từ tài khoản của bạn; bạn sửa ở đây thì chỉ lưu trên máy.', null, 'doan'),
   c('vk.tinChu', 'Văn khấn · nhãn Tín chủ', 'Tín chủ'), c('vk.hoGia', 'Văn khấn · nhãn Họ gia tiên', 'Họ gia tiên'), c('vk.diaChi', 'Văn khấn · nhãn Địa chỉ', 'Địa chỉ'),
-  c('vk.goiYTen', 'Văn khấn · gợi ý Tín chủ', 'Họ và tên'), c('vk.goiYHo', 'Văn khấn · gợi ý Họ gia tiên', 'VD: Nguyễn'), c('vk.goiYDc', 'Văn khấn · gợi ý Địa chỉ', 'Số nhà, đường, phường / xã, quận / huyện, tỉnh / thành'),
+  c('vk.goiYTen', 'Văn khấn · gợi ý Tín chủ', 'Họ và tên'), c('vk.goiYHo', 'Văn khấn · gợi ý Họ gia tiên', 'VD: Nguyễn'), c('vk.goiYDc', 'Văn khấn · gợi ý Địa chỉ', 'Số nhà, đường, phường, tỉnh'),
   c('vk.dongTin', 'Văn khấn · dòng gọn đầu bài', 'Tín chủ: {ten} · Địa chỉ: {dc}', ['ten', 'dc']), c('vk.sua', 'Văn khấn · nút sửa ở dòng gọn', 'Sửa ›'), c('vk.chamDien', 'Văn khấn · chỗ trống trong bài', '(chạm để điền {cho})', ['cho']),
   c('vk.nhacThieu', 'Văn khấn · nhắc nhẹ khi thiếu thông tin', 'Bạn chưa điền {thieu} — chạm vào chỗ tô màu trong bài để điền.', ['thieu']), c('vk.leVatGoiY', 'Văn khấn · gợi ý dâng thêm (không có nút đặt hàng)', 'Có thể dâng thêm hoa quả, trà tươi'),
   c('vk.suaTieu', 'Văn khấn · tiêu đề bảng sửa thông tin', 'Thông tin khi khấn'),

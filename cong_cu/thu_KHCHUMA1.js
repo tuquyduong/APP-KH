@@ -20,7 +20,7 @@ const thu = async (ten, f) => { try { const [dung, them] = [].concat(await f());
 // Bảng A1 (viec/KH-CHU-MA-1/trang_thai.md): mã của hợp đồng KHÔNG làm ô — vì sao khách không thấy lời của quầy cho mã đó.
 const BAO_GIA = ['MA_KHONG_AP_DUNG', 'MA_KHONG_CO_MON', 'MA_KHONG_LOI_HON', 'MA_KHONG_AP_MON_THUONG', 'VOUCHER_KHONG_TON_TAI', 'VOUCHER_CHINH_CHU', 'VOUCHER_DA_DUNG', 'VOUCHER_HET_HAN',
   'VUOT_SO_VOUCHER', 'VOUCHER_SHIP_CAN_GIAO', 'VOUCHER_CHUA_DU_DON', 'VOUCHER_PHAN_TRAM_FLASH', 'VOUCHER_PHAN_TRAM_HAI', 'VOUCHER_KHONG_CO_MON', 'VOUCHER_HET_MON', 'VOUCHER_DANG_GIU',
-  'MA_DON_GOC_KHONG_HOP_LE']; // nằm trong `ma_giam_loi` / `voucher_loi[]` của báo giá (200, không ném lỗi): App hiện nguyên `error` ở GioHang, không qua loiTheoCode
+  'MA_DON_GOC_KHONG_HOP_LE', 'COMBO_CHI_VOUCHER_TIEN']; // (v74: lúc đặt đơn quầy tự bỏ mã — donApp.js) nằm trong `ma_giam_loi` / `voucher_loi[]` của báo giá (200, không ném lỗi): App hiện nguyên `error` ở GioHang, không qua loiTheoCode
 const APP_TU_XU_LY = ['KH_TOKEN_SAI', // 401 → xoá phiên, về đăng nhập (api.js)
   'GIA_DA_DOI', // ThanhToan viết câu riêng `loi.GIA_DA_DOI` (đã sửa được)
   'KHO_BAN', 'DANG_XU_LY', 'KHOA_GUI_DA_DUNG', // datDon.guiDonAnToan: tự gửi lại / "chưa rõ" → khách thấy `loi.CHUA_RO` (đã sửa được), không thấy lời quầy
