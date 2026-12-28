@@ -41,8 +41,8 @@ const soNhac = (b) => dsNhacMay(b, bayGio(), hoSoKhach().xung_ho).length;
  */
 function moiQuyenNeuCan(truoc, moi, xinNgay) {
   if (daMoiQuyen || !trongAppIphone()) return;
-  let co = false;
-  try { co = soNhac(moi) > soNhac(truoc); } catch { /* bản hỏng: không mời */ }
+  let co = xinNgay; // danh sách nhắc chặn ở 60 nên có việc hằng ngày rồi thì đếm không tăng: nút "Nhắc tôi" tự nói là có nhắc
+  try { co = co || soNhac(moi) > soNhac(truoc); } catch { /* bản hỏng: không mời */ }
   if (!co) return;
   quyenNhacMay().then((r) => {
     if (daMoiQuyen || !r || r.loi || r.quyen === 'cho_phep') return;

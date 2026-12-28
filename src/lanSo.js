@@ -62,10 +62,13 @@ export function ganLan(z) {
   const chanCham = (e) => { if (performance.now() - lucGat < 300) { lucGat = -1e9; e.stopPropagation(); e.preventDefault(); } }; // thả tay sau khi gạt không tính là chạm vào số
   const chanTrang = (e) => { if (keo && keo.giu && e.cancelable) e.preventDefault(); };
   const phim = (e) => { if (chay.has(e.target) && /^Arrow(Up|Down)$/.test(e.key)) xong(e.target); }; // ↑ ↓ khi đang trôi: về số vừa nhận rồi mới đổi một nấc; phím khác không đụng
+  let lucTrang = -1e9; // chuột đang lăn bảng mà trôi qua con lăn: để bảng cuộn tiếp, không đổi giờ (con lăn nay luôn mở, KH-NHAC-4)
+  const lanTrang = (e) => { if (!z.contains(e.target) || performance.now() - lucTrang < 250) lucTrang = performance.now(); };
   const chuot = (e) => {
     const c = cotGan(e.clientX);
     if (!c || e.ctrlKey) return;
     e.preventDefault();
+    if (performance.now() - lucTrang < 250) { (z.closest('.panel') || document.scrollingElement).scrollTop += e.deltaMode ? e.deltaY * CAO : e.deltaY; return; }
     dung(c);
     c.scrollTop += Math.max(-CAO, Math.min(CAO, e.deltaMode ? e.deltaY * CAO : e.deltaY));
     clearTimeout(c.henLan);
@@ -75,9 +78,11 @@ export function ganLan(z) {
   const ngoai = ['pointerup', 'pointercancel']; // nghe ở cả trang: ngón / chuột thả ra ngoài khung vẫn biết
   viec.forEach(([ten, f, o]) => z.addEventListener(ten, f, o));
   ngoai.forEach((ten) => document.addEventListener(ten, tha));
+  document.addEventListener('wheel', lanTrang, { passive: true, capture: true });
   return () => {
     viec.forEach(([ten, f, o]) => z.removeEventListener(ten, f, o));
     ngoai.forEach((ten) => document.removeEventListener(ten, tha));
+    document.removeEventListener('wheel', lanTrang, { capture: true });
     [...chay.keys()].forEach(dung);
     z.querySelectorAll('.bx-cot').forEach((c) => clearTimeout(c.henLan));
   };

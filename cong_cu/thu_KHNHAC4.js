@@ -22,11 +22,21 @@ const J = JSON.stringify, bang = (a, b) => J(a) === J(b);
     ['họp phụ huynh thứ 6 19h30', 'Họp phụ huynh|2027-01-01|19:30|'], ['10 phút nữa tắt bếp', 'Tắt bếp|2026-12-28|14:20|'], ['2 tiếng nữa đón con', 'Đón con|2026-12-28|16:10|'], ['Thắp hương mùng 1 và rằm', 'Thắp hương|2027-01-08||amlich'],
     ['chủ nhật tuần sau về quê', 'Về quê|2027-01-10||'], ['uống nước 9 rưỡi sáng', 'Uống nước|2026-12-29|09:30|'], ['mỗi thứ 7 tưới cây 7h sáng', 'Tưới cây|2027-01-02|07:00|tuan'], ['đóng tiền điện 5/1', 'Đóng tiền điện|2027-01-05||'],
     ['12 giờ đêm nay xem pháo hoa', 'Xem pháo hoa|2026-12-29|00:00|'], ['tôi đi chợ 5 giờ', 'Tôi đi chợ|2026-12-28|17:00|'], ['20h30', '|2026-12-28|20:30|'], ['sinh nhật con 1/2 hằng năm', 'Sinh nhật con|2027-02-01||nam'],
+    // soát vòng 1: hàng hoá, "Mai" đầu câu, lặp có ngày, ngày âm, giờ lẻ, đêm khuya
+    ['giao hàng sáng mai', 'Giao hàng|2026-12-29|08:00|'], ['nhận hàng chiều nay', 'Nhận hàng|2026-12-28|15:00|'], ['đi ngân hàng sáng mai', 'Đi ngân hàng|2026-12-29|08:00|'], ['lấy hàng ngày mai', 'Lấy hàng|2026-12-29||'],
+    ['Mai họp 9h', 'Họp|2026-12-29|09:00|'], ['Mai đi khám', 'Đi khám|2026-12-29||'], ['Mai Phương sinh nhật 3/2', 'Mai Phương sinh nhật|2027-02-03||'], ['gọi Mai mai 8h', 'Gọi Mai|2026-12-29|08:00|'],
+    ['đóng tiền nhà ngày 5 hằng tháng', 'Đóng tiền nhà|2027-01-05||thang'], ['giỗ bà 15/8 âm lịch hằng năm', 'Giỗ bà|2027-09-15||namam'], ['giỗ ông ngày 10/3 âm lịch', 'Giỗ ông|2027-04-16||'], ['mỗi tối thứ 6 đổ rác', 'Đổ rác|2027-01-01|20:00|tuan'],
+    ['8 giờ kém 15 đón con', 'Đón con|2026-12-28|19:45|'], ['7 giờ 5 phút uống thuốc', 'Uống thuốc|2026-12-28|19:05|'], ['đón bé 16 giờ 30 phút', 'Đón bé|2026-12-28|16:30|'], ['1 tiếng 30 phút nữa đón con', 'Đón con|2026-12-28|15:40|'],
+    ['tối nay 12h xem bóng', 'Xem bóng|2026-12-29|00:00|'], ['1h đêm nay xem bóng đá', 'Xem bóng đá|2026-12-29|01:00|'], ['0h đón giao thừa', 'Đón giao thừa|2026-12-29|00:00|'], ['mai 5h ra sân bay', 'Ra sân bay|2026-12-29|05:00|'], ['mai 3 giờ họp', 'Họp|2026-12-29|15:00|'],
+    ['ăn tối mai', 'Ăn tối|2026-12-29|20:00|'], ['Nhắc con uống sữa 8h tối', 'Nhắc con uống sữa|2026-12-28|20:00|'], ['họp ngày 2 tháng 1', 'Họp|2027-01-02||'],
   ];
   const sai = mau.filter(([c, m]) => h(c) !== m).map(([c, m]) => `${c} → ${h(c)} (mong ${m})`);
   k(`A1 ${mau.length} câu mẫu hiểu đúng tên · ngày · giờ · lặp (có dấu, không dấu)`, sai.length === 0, sai.join(' ; '));
-  const nguyen = ['mua sữa', 'thay 2 bóng đèn', 'uống 1/2 viên thuốc', 'mua 3 g sâm', 'cà phê sáng', 'ba bốn việc nhỏ'];
+  const nguyen = ['mua sữa', 'thay 2 bóng đèn', 'uống 1/2 viên thuốc', 'mua 3 g sâm', 'cà phê sáng', 'ba bốn việc nhỏ', 'mua hoa mai', 'nhắc mẹ uống nước',
+    'họp từ 8h đến 10h', 'uống thuốc 8h và 20h', 'thứ 2 thứ 4 thứ 6 học đàn', 'uống thuốc mỗi sáng và mỗi tối', 'đóng học phí mùng 5 hằng tháng', 'mười giờ sáng mai', 'uống nước 2h một lần']; // câu có hai giờ / hai thứ / điều App không chắc: không đoán
   k('A2 tên thường không bị cắt chữ, không bịa ngày giờ', nguyen.every((c) => h(c) === `${c}|||`), nguyen.map((c) => h(c)).join(' ; '));
+  const khuya = LP.phutTuGio('2026-12-28 23:55:00');
+  k('A1 lúc 23:55: "10 phút nữa" = 00:05 hôm sau (không cộng 12 tiếng); "2 tiếng nữa" = 01:55', h('10 phút nữa tắt bếp', khuya) === 'Tắt bếp|2026-12-29|00:05|' && h('2 tiếng nữa uống thuốc', khuya) === 'Uống thuốc|2026-12-29|01:55|', h('10 phút nữa tắt bếp', khuya));
   k('A3 `ngayRo` chỉ đúng khi khách nói rõ ngày ("họp 9h" thì không, "mai họp" thì có)', !!HC.hieuCau && HC.hieuCau('họp 9h', bay).ngayRo === false && HC.hieuCau('mai họp', bay).ngayRo === true);
   k('A3 đang chọn 31/12 trên lịch: "họp 9h" → 31/12 lúc 09:00; nói rõ "mai" thì theo câu', !!HC.hieuCau && (() => { const a = HC.hieuCau('họp 9h', bay, '2026-12-31'), b = HC.hieuCau('mai họp 9h', bay, '2026-12-31'); return a.ngay === '2026-12-31' && a.gio === '09:00' && b.ngay === '2026-12-29'; })());
   k('A4 ô Gõ giờ: 7 · 730 · 1830 · 18:30 · 18h30 · 9.05 đọc đúng; 2575 · 24 · chữ → sai', !!HC.docGioGo && bang(['7', '730', '1830', '18:30', '18h30', '9.05', '2575', '24', 'abc', ''].map(HC.docGioGo), ['07:00', '07:30', '18:30', '18:30', '18:30', '09:05', '', '', '', '']));
@@ -40,11 +50,21 @@ const J = JSON.stringify, bang = (a, b) => J(a) === J(b);
   const HN = { d: 28, m: 12, y: 2026 }, viec = { id: 'v', ngay: '2026-12-28', gio: '14:10', tieu: 'Gọi mẹ', nhac: 850, xong: false };
   const b0 = { ...KH.keHoachTrong(), viec: [viec] }, x0 = LP.mocNhacTrong(b0, bay - 1, bay)[0];
   const hoan = NH.hoanNhac || (() => b0), b1 = hoan(b0, x0, bay, 10), moc = (b, tu, den) => LP.mocNhacTrong(KH.bangCoNhac(b, HN, 'chị'), tu, den);
+  const g30 = LP.cacLan({ ...gio, ngay: '2027-02-05' }, J0('2027-01-01'), J0('2031-12-31')), a30 = g30.map((j) => LP.lichAm(j)); // 29 hoặc 30 tháng Chạp
+  k('B1 ngày cuối tháng âm (30 mà năm thiếu → 29): năm nào cũng có, không mất năm', g30.length === 5 && a30.every((a) => a.m === a30[0].m && a.d >= 29), J(a30));
+  const nl = LP.ngayDauLap || (() => ''), L1 = (o) => nl({ ngay: '2026-12-28', gio: '08:00', nhac: 480, lap: { k: 'ngay', n: 1, den: '' }, ...o }, bay);
+  k('B1 đặt việc lặp mới: bắt đầu từ lần đầu còn kịp nhắc (hằng ngày 08:00 lúc 14:10 → mai; mùng 1 & rằm → 8/1); còn kịp hoặc tháng bị kẹp ngày cuối → giữ ngày chọn', L1({}) === '2026-12-29' && L1({ lap: { k: 'amlich', n: 1, den: '' } }) === '2027-01-08' && L1({ gio: '20:00', nhac: 1200 }) === '2026-12-28' && nl({ ngay: '2026-08-31', gio: '08:00', nhac: 480, lap: { k: 'thang', n: 1, den: '' } }, LP.phutTuGio('2026-08-31 14:00:00')) === '2026-08-31');
   k('B2 "10 phút nữa" lúc 14:10 → nhắc lại đúng một lần lúc 14:20, cùng tên việc', moc(b1, bay, bay + 600).map((x) => `${x.moc - bay} ${x.v.tieu}`).join() === '10 Gọi mẹ', J(b1.lui));
   const x1 = moc(b1, bay, bay + 600)[0], b2 = x1 ? hoan(b1, x1, bay + 10, 60) : b1;
   k('B2 hoãn tiếp "1 giờ nữa" từ lần nhắc lại → thay lần cũ, không chồng', b2.lui && b2.lui.length === 1 && moc(b2, bay + 10, bay + 600).map((x) => x.moc - bay).join() === '70', J(b2.lui));
   k('B3 việc gốc đã xong hoặc đã xoá → không nhắc lại nữa', moc({ ...b1, viec: [{ ...viec, xong: true }] }, bay, bay + 600).length === 0 && moc(KH.xoaViec(b1, 'v'), bay, bay + 600).length === 0 && (KH.xoaViec(b1, 'v').lui || [1]).length === 0);
   k('B3 việc lặp: tick xong đúng lần đó → thôi nhắc lại', (() => { const l = { ...viec, lap: { k: 'ngay', n: 1, den: '' }, lanXong: [] }, b = hoan({ ...b0, viec: [l] }, { v: l, j: x0.j }, bay, 10); return moc(b, bay, bay + 30).length === 1 && moc(LP.tickLan(b, 'v', '2026-12-28', HN), bay, bay + 30).length === 0; })());
+  k('B3 sửa lúc nhắc / dời ngày / tắt nhắc sau khi hoãn → bỏ lần hoãn; chỉ đổi tên thì vẫn nhắc, theo tên mới', () => { const sua = (o) => moc(KH.suaViec(b1, 'v', { ...viec, ...o }), bay, bay + 60).map((x) => x.v.tieu).join(); return sua({ gio: '16:00', nhac: 960 }) === '' && sua({ ngay: '2026-12-30' }) === '' && sua({ nhac: null }) === '' && sua({ tieu: 'Gọi bố' }) === 'Gọi bố' && moc({ ...b1, viec: [{ ...viec, ngay: '2027-01-05' }] }, bay, bay + 60).length === 0; });
+  k('B3 thuốc hoãn qua nửa đêm: chưa uống thì nhắc lại, đã uống liều hôm trước thì thôi', () => {
+    const b5 = LP.phutTuGio('2026-12-28 23:55:00'), th = KH.themThuoc({ ...KH.keHoachTrong() }, { ten: 'T', lieu: '1', ghi: '', gio: ['23:55'], trong: 0 }, '2026-12-28');
+    const x = LP.mocNhacTrong(KH.bangCoNhac(th, HN, 'chị'), b5 - 1, b5)[0], b = hoan(th, x, b5, 10, 'uongthuoc'), sau = { d: 29, m: 12, y: 2026 }, lai = (z) => LP.mocNhacTrong(KH.bangCoNhac(z, sau, 'chị'), b5, b5 + 30).length;
+    return lai(b) === 1 && lai(KH.doiUong(b, th.thuoc[0].id, '23:55', '2026-12-28')) === 0;
+  });
   k('B4 hoãn nằm trong bản lưu (mở lại App vẫn nhắc); phần hỏng bị bỏ, bản không hoãn giữ đúng dạng cũ', () => { const kho = { m: {}, getItem(x) { return this.m[x] ?? null; }, setItem(x, v) { this.m[x] = v; } }; KH.ghiKeHoach({ ...b1, lui: [...(b1.lui || []), { id: 1 }, null] }, kho); const d = KH.docKeHoach(kho); KH.ghiKeHoach(b0, kho); return d.lui.length === 1 && d.lui[0].moc === bay + 10 && !/lui/.test(kho.m.kh_kehoach); });
   k('B5 App iPhone cũng nhận lần hoãn (dsNhacMay có 14:20); không lên lịch tháng', NM.dsNhacMay(b1, '2026-12-28 14:10:30', 'chị').some((x) => x.luc === '2026-12-28T14:20') && LP.danhDauNgay(KH.bangCoNhac({ ...b1, viec: [viec] }, HN, 'chị'), J0('2026-12-28'), J0('2026-12-29'), HN).size === 1);
 
@@ -135,6 +155,49 @@ async function trinhDuyet(pw) {
     await t.locator('.bn-hang .filter-pill').first().click(); await t.locator('.bn-khung .filter-pill', { hasText: 'Hằng năm (ngày âm)' }).click(); await nut(t).click(); await B(t).waitFor({ state: 'detached' });
     k('F2 đổi sang hằng năm theo ngày âm → lưu', (await luu(t)).viec[0].lap.k === 'namam' && (await luu(t)).viec[0].gio === '');
   });
+  // Việc đã lưu từ trước (mọi dạng): mở ra bấm Lưu mà không đổi gì → dữ liệu y nguyên
+  const L = (k0, n = 1, den = '') => ({ k: k0, n, den });
+  const CU = [
+    V('c1', 'Cả ngày', '2026-12-28', ''), V('c2', 'Quá hạn có nhắc', '2026-12-28', '09:00'), { ...V('c3', 'Nhắc trước 3 ngày', '2026-12-28', ''), nhac: -3840 }, { ...V('c4', 'Trước 15 phút', '2026-12-28', '10:07'), nhac: 592 },
+    V('c5', 'Mỗi 2 tuần đến ngày', '2026-12-14', '08:00', { lap: L('tuan', 2, '2027-06-01'), lanXong: ['2026-12-14'] }), V('c6', 'Sau khi xong', '2026-12-28', '', { lap: L('sau', 30), lanXong: [] }),
+    V('c7', 'Hằng ngày có mốc', '2026-12-01', '07:00', { lap: L('ngay'), lanXong: ['2026-12-27'], moc: '2026-12-20' }), V('c8', 'Có tiếng riêng', '2026-12-28', '20:00', { tieng: { id: 't1', ten: 'Mẹ gọi', lan: 3 } }), V('c9', '8 giờ tối mai gọi mẹ', '2026-12-28', ''),
+  ];
+  await ca('viec cu', { viec: CU }, async (t) => {
+    await mo(t); const truoc = await t.evaluate(() => JSON.parse(localStorage.getItem('kh_kehoach')).viec), hong1 = [];
+    for (const v of CU) {
+      await t.locator('#viecNay .ti', { hasText: v.tieu }).first().click(); await B(t).waitFor(); await nut(t).click(); await B(t).waitFor({ state: 'detached', timeout: 2000 }).catch(() => {});
+      const s = (await luu(t)).viec.find((x) => x.id === v.id); if (J(Object.entries(s).sort()) !== J(Object.entries(truoc.find((x) => x.id === v.id)).sort())) hong1.push(`${v.tieu}: ${J(s)}`);
+      if (await B(t).count()) { hong1.push(`${v.tieu}: không lưu được`); await t.keyboard.press('Escape'); }
+    }
+    k(`F3 ${CU.length} việc dạng cũ mở ra bấm Lưu không đổi gì → y nguyên từng trường`, hong1.length === 0, hong1.join(' ; '));
+  });
+  await ca('khong phai', {}, async (t) => {
+    await mo(t); await t.locator('#calHero').click(); await ten(t).fill('họp mai'); await B(t).getByRole('button', { name: 'Không phải' }).click();
+    await ngay(t, 31).click(); await B(t).getByRole('button', { name: 'Gõ giờ' }).click(); await t.locator('.nv-go').fill('1015'); await ten(t).fill('họp mai 8h với khách');
+    k('F4 đã bấm "Không phải" thì gõ tiếp vẫn giữ nguyên chữ, ngày, giờ tự chọn', (await nut(t).innerText()) === 'Nhắc tôi · Thứ Năm 31/12, 10:15' && (await B(t).locator('.bn-xem-ngay').count()) === 0, await nut(t).innerText());
+    await ten(t).fill(''); await ten(t).fill('họp 19h'); await t.waitForTimeout(100);
+    k('F4 xoá trắng ô rồi gõ câu mới → hiểu lại; ô Gõ giờ không còn số cũ', /19:00$/.test(await nut(t).innerText()) && (await t.locator('.nv-go').inputValue()) === '', await nut(t).innerText());
+    await ten(t).fill('đóng tiền nhà ngày 5 hằng tháng');
+    k('F5 việc lặp: nút ghi rõ bắt đầu từ ngày nào', (await nut(t).innerText()) === 'Nhắc tôi · Hằng tháng, từ 5/1/2027, 08:00', await nut(t).innerText());
+    const c = await (async () => { await ten(t).fill('họp mai'); return B(t).getByRole('button', { name: 'Không phải' }).boundingBox(); })(); k('F5 nút "Không phải" đủ to để chạm (≥ 40 px)', c.height >= 40, J(c));
+  });
+  await ca('ca ngay hom nay', {}, async (t) => {
+    await mo(t); await t.locator('#calHero').click(); await ten(t).fill('Dọn nhà'); await B(t).getByRole('button', { name: 'Cả ngày', exact: true }).click();
+    k('F6 cả ngày hôm nay khi đã quá 08:00 → không nhắc, lưu được ngay', (await nut(t).innerText()) === 'Lưu · Hôm nay, cả ngày');
+    await t.keyboard.press('Escape'); await t.locator('#calHero').click(); await ten(t).fill('Họp 9h sáng mai'); await t.locator('.bn-hang .filter-pill').nth(1).click(); await t.locator('.bn-khung .filter-pill', { hasText: 'Trước 1 ngày' }).click();
+    k('F6 việc chưa tới mà lúc nhắc đã qua → báo đúng là lúc nhắc', (await nut(t).innerText()) === 'Lúc nhắc đã qua, bạn chọn lại chuông', await nut(t).innerText());
+  });
+  await ca('thuoc', {}, async (t) => {
+    await t.goto(`${URL0}/kehoach/uongthuoc`); await t.locator('.today-btn').click(); await t.getByLabel('Tên thuốc').fill('Canxi'); await B(t).getByRole('button', { name: 'Gõ giờ' }).click(); await t.locator('.nv-go').fill('2575'); await B(t).getByRole('button', { name: 'Lưu và nhắc' }).click();
+    const n0 = ((await luu(t)).thuoc || []).length; await t.locator('.nv-go').fill('2110'); await B(t).getByRole('button', { name: 'Lưu và nhắc' }).click(); await B(t).waitFor({ state: 'detached' });
+    k('F7 Uống thuốc: giờ gõ sai thì không lưu; gõ 2110 → 21:10', n0 === 0 && J((await luu(t)).thuoc[0].gio) === '["21:10"]');
+  });
+  await ca('lan chuot', { cao: 640 }, async (t) => {
+    await mo(t); await t.locator('#calHero').click(); await ten(t).fill('Họp'); const c0 = await nut(t).innerText(), b0 = await t.locator('.nv-lich').boundingBox();
+    await t.mouse.move(b0.x + 150, b0.y + 100); for (let i = 0; i < 5; i++) { await t.mouse.wheel(0, 60); await t.waitForTimeout(30); }
+    const z = await t.locator('.bx-cot').first().boundingBox(); await t.mouse.move(z.x + 20, z.y + 40); await t.mouse.wheel(0, 60); await t.waitForTimeout(150);
+    k('F8 máy tính: đang lăn bảng mà chuột trôi qua con lăn → giờ không đổi', (await nut(t).innerText()) === c0, await nut(t).innerText());
+  });
   await ca('toi gio', { viec: [V('a', 'Gọi cho mẹ', '2026-12-28', '14:12')] }, async (t) => {
     await mo(t); const dai = t.locator('.dai-nhac');
     await t.clock.runFor(130000); await dai.waitFor();
@@ -144,6 +207,18 @@ async function trinhDuyet(pw) {
     k('G2 "10 phút nữa" → thẻ biến mất rồi hiện lại', an === 0 && (await dai.count()) === 1 && /Gọi cho mẹ/.test(await dai.innerText()));
     await dai.getByRole('button', { name: 'Xong' }).click();
     k('G3 "Xong" ở lần nhắc lại → việc gốc được đánh dấu xong, thẻ đóng', (await luu(t)).viec[0].xong === true && (await dai.count()) === 0);
+  });
+  await ca('tick roi xong', { viec: [V('a', 'Gọi cho mẹ', '2026-12-28', '14:12')] }, async (t) => {
+    await mo(t); await t.clock.runFor(130000); await t.locator('.dai-nhac').waitFor(); await t.locator('#viecNay .ck').first().click(); await t.locator('.dai-nhac').getByRole('button', { name: 'Xong' }).click();
+    k('G4 đã tick ở danh sách rồi bấm "Xong" trên thẻ → vẫn xong (không đảo lại), thẻ đóng', (await luu(t)).viec[0].xong === true && (await t.locator('.dai-nhac').count()) === 0);
+  });
+  await ca('iphone co viec hang ngay', { ip: 'granted', viec: [V('n', 'Uống nước', '2026-12-01', '09:00', { lap: { k: 'ngay', n: 1, den: '' }, lanXong: [], moc: '2026-12-28' })] }, async (t) => {
+    await mo(t); await t.locator('#calHero').click(); await ten(t).fill('Gọi mẹ 8 giờ tối'); await nut(t).click(); await t.waitForTimeout(500);
+    k('H1 đã có sẵn việc hằng ngày (đủ 60 nhắc) vẫn hỏi quyền khi bấm "Nhắc tôi"', (await t.evaluate(() => window.__xin)) === 1);
+  });
+  await ca('iphone khong nhac', { ip: 'granted' }, async (t) => {
+    await mo(t); await t.locator('#calHero').click(); await ten(t).fill('Dọn nhà'); await B(t).getByRole('button', { name: 'Cả ngày', exact: true }).click(); await nut(t).click(); await t.waitForTimeout(500);
+    k('H3 việc không nhắc → không hỏi quyền', (await luu(t)).viec.length === 1 && (await t.evaluate(() => window.__xin)) === 0);
   });
   await ca('iphone cho phep', { ip: 'granted' }, async (t) => {
     await mo(t); await t.locator('#calHero').click(); await ten(t).fill('Gọi mẹ 8 giờ tối'); await nut(t).click(); await t.waitForTimeout(500);

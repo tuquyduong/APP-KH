@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { bayGio } from '../bayGio.js';
 import { dungKeHoach, datNgayMo, hoSoKhach, tienIchCuaNhac, diDen } from './dungKeHoach.js';
 import { taoDuongDan } from '../duongDan.js';
-import { mocNhacTrong, phutTuGio, chuoiJd, dmNgan, tickLan } from '../kehoachLap.js';
+import { mocNhacTrong, phutTuGio, chuoiJd, dmNgan, tickLan, cacLan, daXongLan, jdChuoi } from '../kehoachLap.js';
 import { bangCoNhac, homNayTuGio } from '../kehoach.js';
 import { hoanNhac } from '../nhacHoan.js';
 import { Ico } from './BieuTuong.jsx';
@@ -56,7 +56,11 @@ export default function DaiNhacViec({ san, moNgay }) {
   if (!dai) return null;
   const dong = () => { dungTieng(); datDai(null); };
   const viecThat = dai.x && (dai.x.v.lui ? !dai.x.v.lui.ao : !dai.x.v.ao); // việc khách tự đặt mới có "Xong"; thuốc, xe, giỗ… đánh dấu ở tiện ích của nó
-  const xong = () => { const g = dai.x.v.lui || { id: dai.x.v.id, ngay: dai.ngay }; if (luu(tickLan(mayBang.current, g.id, g.ngay, homNayTuGio(bayGio())))) dong(); };
+  const xong = () => { // chỉ đánh dấu khi lần đó còn CHƯA xong (tickLan là nút đảo): khách đã tick ở màn khác, đã dời / xoá việc thì chỉ đóng dải
+    const g = dai.x.v.lui || { id: dai.x.v.id, ngay: dai.ngay }, b = mayBang.current, v = b.viec.find((y) => y.id === g.id), j = jdChuoi(g.ngay);
+    const chua = v && cacLan(v, j, j).length > 0 && !daXongLan(v, j);
+    if (!chua || luu(tickLan(b, g.id, g.ngay, homNayTuGio(bayGio())))) dong();
+  };
   const hoan = (phut) => { if (luu(hoanNhac(mayBang.current, dai.x, phutTuGio(bayGio()), phut, dai.di))) dong(); };
   return (
     <div className="nt-state on bao-don dai-nhac" role="status">

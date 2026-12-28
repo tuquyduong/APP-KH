@@ -1,6 +1,6 @@
 // Hoãn nhắc "10 phút nữa" / "1 giờ nữa" (KH-NHAC-4) — hàm thuần. Danh sách `lui` nằm trong bản Kế hoạch trên máy; bangCoNhac (kehoach.js) biến mỗi lần hoãn thành một việc ảo
 // nên dải khi App đang mở và nhắc của iPhone (nhacMay.js) cùng nhận, không có luật nhắc riêng.
-import { chuoiJd, daXongLan, docNgay, gioPhut, jdChuoi, phutGio } from './kehoachLap.js';
+import { cacLan, chuoiJd, daXongLan, docNgay, gioPhut, gioThuocChuaUong, jdChuoi, phutGio } from './kehoachLap.js';
 import { tiengDoc } from './tiengNhac.js';
 
 const TOI_DA_LUI = 20;
@@ -21,11 +21,17 @@ export function hoanNhac(bang, x, bay, phut, di) {
   return { ...bang, lui: [...(bang.lui || []).filter((l) => l.moc > bay && !(l.id === g.id && l.ngay === g.ngay)), { ...g, moc: bay + phut }].slice(-TOI_DA_LUI) };
 }
 
-/** Việc ảo của các lần hoãn. `ao` = các việc ảo khác vừa dựng: việc gốc đã xong / đã xoá / thuốc đã uống thì không nhắc lại nữa. */
+/** Lần được hoãn còn cần nhắc không: việc còn đó, còn bật nhắc, còn đúng ngày ấy, chưa xong; thuốc giờ ấy của NGÀY ấy chưa uống; việc ảo khác (`ao`) còn đang có. */
+function conCan(bang, ao, l) {
+  const v = bang.viec.find((y) => y.id === l.id), j = jdChuoi(l.ngay);
+  if (!l.ao) return !!v && typeof v.nhac === 'number' && cacLan(v, j, j).length > 0 && !daXongLan(v, j);
+  if (l.id.startsWith('th:')) return gioThuocChuaUong({ ...bang, thuoc: bang.thuoc.filter((t) => t.nhac) }, j).includes(l.id.slice(3));
+  return ao.some((y) => y.id === l.id);
+}
+/** Việc ảo của các lần hoãn. `ao` = các việc ảo khác vừa dựng. */
 export function viecHoan(bang, ao) {
   return (bang.lui || []).flatMap((l) => {
     const v = bang.viec.find((y) => y.id === l.id), j = Math.floor(l.moc / 1440), gio = phutGio(l.moc - j * 1440);
-    const con = l.ao ? ao.some((y) => y.id === l.id) : !!v && (v.lap && v.lap.k === 'sau' ? v.ngay === l.ngay : !daXongLan(v, jdChuoi(l.ngay)));
-    return con ? [{ id: `lui:${l.id}:${l.ngay}`, ngay: chuoiJd(j), gio, tieu: v ? v.tieu : l.tieu, nhac: gioPhut(gio), xong: false, ao: true, rieng: true, lui: l, ...(l.tieng ? { tieng: l.tieng } : {}) }] : [];
+    return conCan(bang, ao, l) ? [{ id: `lui:${l.id}:${l.ngay}`, ngay: chuoiJd(j), gio, tieu: v ? v.tieu : l.tieu, nhac: gioPhut(gio), xong: false, ao: true, rieng: true, lui: l, ...(l.tieng ? { tieng: l.tieng } : {}) }] : [];
   });
 }

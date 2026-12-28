@@ -9,15 +9,9 @@
 .bn-x{ flex:none; width:32px; height:32px; border:none; border-radius:50%; background:var(--white); color:var(--muted); display:flex; align-items:center; justify-content:center; cursor:pointer; }
 .bn-muc{ margin-top:12px; }
 .bn-muc h4{ font-size:11.5px; font-weight:700; color:var(--muted); margin:0 0 6px; }
-.bn-nhan{ display:inline-block; font-size:11.5px; font-weight:700; padding:4px 10px; border-radius:12px; background:var(--white); margin:0 6px 6px 0; }
-.bn-nhan.le{ color:#AB3F37; }
-.bn-nhan.tiet{ color:var(--mint-dark); }
 .bn-muc .ag .ti{ cursor:pointer; min-width:0; }
 .han-qua{ color:#AB3F37; font-weight:700; }
-.bn-them{ margin-top:12px; }
-.bn-o{ display:flex; gap:8px; }
-.bn-o input, .tim-viec input, .bn-den input, .bn-n{ width:100%; border:1px solid var(--line); border-radius:12px; padding:11px 12px; font-family:inherit; font-size:13px; background:var(--white); outline:none; color:var(--ink); }
-.bn-o input{ flex:1; min-width:0; }
+.tim-viec input, .bn-den input, .bn-n{ width:100%; border:1px solid var(--line); border-radius:12px; padding:11px 12px; font-family:inherit; font-size:13px; background:var(--white); outline:none; color:var(--ink); }
 .bn-them-nut{ flex:none; border:none; border-radius:12px; padding:0 16px; font:inherit; font-size:13px; font-weight:700; background:var(--pink-dark); color:#fff; cursor:pointer; min-height:40px; }
 .bn-hang{ display:flex; gap:6px; margin-top:8px; }
 .bn-hang .filter-pill{ flex:1 1 0; min-width:0; font-size:11px; padding:8px 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block; text-align:center; cursor:pointer; }
@@ -68,10 +62,8 @@
 /* KH-UI-5d: hỏi xoá ngay trong bảng · dòng "Sẽ xếp vào ngày" · ô Ngày của bảng sửa */
 .hoi-xoa{ margin-top:12px; background:var(--white); border:1px solid var(--line); border-radius:14px; padding:12px; font-size:13px; font-weight:700; color:var(--ink); }
 .hoi-xoa .bn-cuoi{ margin-top:10px; justify-content:flex-end; }
-.bn-xem-ngay{ margin:8px 2px 0; font-size:12px; color:var(--ink); }
+.bn-xem-ngay{ margin:2px 2px 0; font-size:12px; color:var(--ink); }
 .bn-xem-ngay button{ border:none; background:none; padding:0; font:inherit; font-weight:700; color:var(--pink-dark); text-decoration:underline; cursor:pointer; }
-.bn-ngay-sua{ margin-top:8px; }
-.bn-ngay-sua small{ display:block; font-size:11.5px; font-weight:700; color:var(--muted); margin:2px 0 4px; }
 
 .hoi-xoa .bn-xoa{ background:#AB3F37; color:#fff; }
 /* KH-NHAC-4 — bảng "Đặt việc nhắc" (bản bấm thử chủ quán duyệt 28.12.2026): lịch tháng → ngày đang chọn → ô tên → con lăn giờ → Lặp lại, chuông → nút to dính đáy bảng. Màu / biến đã có ở trên. */
@@ -106,7 +98,9 @@
 .nv-ghi{ display:block; margin:8px 2px 0; font-size:12px; color:var(--muted); }
 .nv-luu{ position:sticky; bottom:-14px; z-index:3; min-height:52px; box-shadow:0 0 0 6px var(--cream), 0 14px 0 6px var(--cream); }
 .nv-luu ~ .nv-co{ margin-top:22px; }
-.bn-xem-ngay button{ margin-left:8px; }
+.bn-xem-ngay{ display:flex; flex-wrap:wrap; align-items:center; gap:0 10px; }
+.bn-xem-ngay button{ min-height:40px; }
+@media (max-height:700px){ .nv-lich .cd, .nv-lich .cd.today{ min-height:0; height:41px; padding:1px 0 8px; } .nv-lich .cal-nav{ padding-bottom:2px; } }
 .nv-luu.cho{ background:var(--muted); }
 .nv-duoi, .nv-luu ~ .hoi-xoa{ margin-top:22px; }
 .nv-duoi .bn-phu{ min-height:42px; }

@@ -13,7 +13,7 @@ import { hieuCau } from '../hieuCau.js';
 import { trongAppIphone } from '../iphone.js';
 import { amLichChu, bangCoNhac, docNgay, ngayChuoi, thongTinNgay, themViec, suaViec, xoaViec } from '../kehoach.js';
 import {
-  SAU_NGAY, NHAC_CO_GIO, NHAC_CA_NGAY, chuLap, chuNhac, chuHan, moTaLap, donViLap, hangLap, nhacRaPhut, nhacTuPhut, phutGio, phutTuGio, tickLan, viecNgay, jd, dm,
+  SAU_NGAY, NHAC_CO_GIO, NHAC_CA_NGAY, chuLap, chuNhac, chuHan, gioPhut, ngayDauLap, moTaLap, donViLap, hangLap, nhacRaPhut, nhacTuPhut, phutGio, phutTuGio, tickLan, viecNgay, jd, dm,
 } from '../kehoachLap.js';
 
 const GIO_MAC_DINH = '08:00';
@@ -66,7 +66,8 @@ function BieuMau({ ngayDau, homNay, bang, viec, gui, xoa, thoat, children }) {
   const hieu = (c) => (viec || boHieu ? { tieu: c.trim(), ngay: '', gio: '', lap: null, thay: false } : hieuCau(c, bay, ngayTay || ngayDau));
   const h = hieu(cau);
   const ngay = ngayTay || h.ngay || ngayDau, gio = gioTay ?? (h.gio || gioSan(ngay, bay)), lap = lapTay === undefined ? h.lap : lapTay;
-  const nhac = nhacTay === undefined ? (gio ? NHAC_CO_GIO[0] : NHAC_CA_NGAY[0]) : nhacTay && nhacTay.k === 'truoc' && !gio ? NHAC_CA_NGAY[0] : nhacTay;
+  const nhacCaNgay = !lap && ngay === ngayChuoi(homNay) && bay % 1440 >= gioPhut(NHAC_CA_NGAY[0].g) ? null : NHAC_CA_NGAY[0]; // cả ngày hôm nay mà đã quá 08:00: không còn giờ nhắc sẵn nào kịp
+  const nhac = nhacTay === undefined ? (gio ? NHAC_CO_GIO[0] : nhacCaNgay) : nhacTay && nhacTay.k === 'truoc' && !gio ? nhacCaNgay : nhacTay;
   const n = docNgay(ngay), x = thongTinNgay(n.d, n.m, n.y);
   const [thang, datThang] = useState({ m: n.m, y: n.y });
   useEffect(() => { datThang({ m: n.m, y: n.y }); }, [ngay]); // câu gõ đổi ngày thì lịch lật theo
@@ -74,27 +75,29 @@ function BieuMau({ ngayDau, homNay, bang, viec, gui, xoa, thoat, children }) {
   const datCauMoi = (c) => { // gõ thêm điều mới (ngày / giờ / lặp) thì điều vừa gõ thắng lựa chọn tay cũ
     datCau(c); datLoi('');
     if (viec) return;
-    datBoHieu(false);
+    if (!c.trim()) datBoHieu(false); // đã bấm "Không phải" thì thôi hiểu cho tới khi xoá trắng ô
+    if (boHieu) return;
     const m = hieuCau(c, bay, ngayTay || ngayDau);
     if (m.ngayRo && m.ngay !== h.ngay) datNgayTay('');
     if (m.gio && m.gio !== h.gio) datGioTay(null);
     if (m.lap && JSON.stringify(m.lap) !== JSON.stringify(h.lap)) datLapTay(undefined);
   };
-  const datGio = (g) => { if (!gio && nhac && nhac.k === 'luc') datNhac(NHAC_CO_GIO[0]); datGioTay(g); datLoi(''); }; // từ "cả ngày" đặt lại giờ → nhắc đúng giờ
+  const datGio = (g) => { if (!gio && (!nhacTay || same(nhacTay, NHAC_CA_NGAY[0]))) datNhac(NHAC_CO_GIO[0]); datGioTay(g); datLoi(''); }; // từ "cả ngày" đặt lại giờ → nhắc đúng giờ
   const moKhung = (k) => { datMo(mo === k ? '' : k); datKhac(false); };
   const datLap = (l) => datLapTay(l);
   const datL = (k, so) => datLap({ k, n: so, den: lap ? lap.den : '' });
   const modeLap = !lap ? 'khong' : lap.k === 'amlich' ? 'amlich' : lap.k === 'sau' ? 'sau' : moiN || lap.n > 1 ? 'moi' : 'hang';
 
   const phut = nhacRaPhut(nhac, gio), doi = !viec || ngay !== viec.ngay || gio !== viec.gio || phut !== viec.nhac;
-  const daQua = doi && !lap && phut !== null && jd(n) * 1440 + phut <= bay; // tới lúc nhắc rồi thì máy không nhắc được nữa
-  const lech = jd(n) - jd(homNay), tenNgay = lech === 0 ? nd('kh.homNay') : lech === 1 ? nd('bn.ngayMai') : `${WD[x.wd]} ${dm(jd(n), homNay)}`;
-  const khi = `${lap ? chuLap(lap) : tenNgay}, ${gio || nd('kh.caNgay').toLowerCase()}`;
-  const vuong = saiGio ? 'bn.gioSai' : daQua ? (lech < 0 ? 'bn.ngayQua' : 'bn.gioQua') : !h.tieu ? 'bn.nutTen' : '';
+  const daQua = doi && (!lap || lap.k === 'sau') && phut !== null && jd(n) * 1440 + phut <= bay; // tới lúc nhắc rồi thì máy không nhắc được nữa
+  const ngayLuu = viec ? ngay : ngayDauLap({ ngay, gio, nhac: phut, lap }, bay), jLuu = jd(docNgay(ngayLuu)); // việc lặp mới: lần đầu còn kịp
+  const lech = jLuu - jd(homNay), tenNgay = lech === 0 ? nd('kh.homNay') : lech === 1 ? nd('bn.ngayMai') : `${lap ? '' : WD[x.wd] + ' '}${dm(jLuu, homNay)}`;
+  const khi = `${lap ? nd('bn.khiLap', { lap: chuLap(lap), ngay: tenNgay.toLowerCase() }) : tenNgay}, ${gio || nd('kh.caNgay').toLowerCase()}`;
+  const vuong = saiGio ? 'bn.gioSai' : daQua ? (lech < 0 ? 'bn.ngayQua' : gio && jd(n) * 1440 + gioPhut(gio) <= bay ? 'bn.gioQua' : 'bn.nhacQua') : !h.tieu ? 'bn.nutTen' : '';
   const khoaNut = vuong || (viec || !nhac ? 'bn.nutLuu' : 'bn.nutNhac');
   const luu = () => {
     if (vuong) { datLoi(''); if (vuong === 'bn.nutTen' && oTen.current) oTen.current.focus(); return; }
-    datLoi(gui({ tieu: h.tieu, ngay, gio, nhac: phut, lap, tieng }, khi));
+    datLoi(gui({ tieu: h.tieu, ngay: ngayLuu, gio, nhac: phut, lap, tieng }, khi));
   };
   const am = amLichChu(n), nhan = [...x.le, ...(x.tm.startsToday ? [nd('bn.tietNhan', { tiet: x.tm.name })] : [])];
   const chuongChu = !nhac ? nd('bn.chuongTat') : nd('bn.nhacDat', { nhac: nhac.k === 'truoc' && nhac.p === 0 ? (tieng ? tieng.ten : nd('tieng.chuong')) : chuNhac(nhac) });
@@ -176,14 +179,14 @@ export default function BangNgay({ ngay, homNay, bang, xung, lam, dong, suaId = 
   const them = (nhap, khi) => {
     const moi = themViec(bang, nhap);
     if (!moi) return nd('bn.daDay');
-    if (!lam(moi, nd(nhap.nhac === null ? 'bn.daThem' : 'bn.daHen', { tieu: nhap.tieu, khi }), { xinNgay: true })) return nd('bn.chuaLuu');
+    if (!lam(moi, nd(nhap.nhac === null ? 'bn.daThem' : 'bn.daHen', { tieu: nhap.tieu, khi }), { xinNgay: nhap.nhac !== null })) return nd('bn.chuaLuu');
     dong();
     return '';
   };
   const luuSua = (nhap) => {
     const moi = suaViec(bang, sua, nhap);
     if (!moi) return nd('bn.nhapTen');
-    if (!lam(moi, nd('bn.daLuu'), { xinNgay: true })) return nd('bn.chuaLuu');
+    if (!lam(moi, nd('bn.daLuu'), { xinNgay: nhap.nhac !== null })) return nd('bn.chuaLuu');
     dong();
     return '';
   };

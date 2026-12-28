@@ -119,6 +119,14 @@ export function cacLan(v, tuJ, denJ) {
   return ra;
 }
 
+/** Đặt việc lặp MỚI: ngày bắt đầu = lần đầu tiên còn kịp nhắc sau `bay` (phút kiểu phutTuGio), để không sinh ngay một lần "quá hạn". Tháng / năm mà lần kế bị kẹp ngày cuối tháng thì giữ ngày đã chọn. */
+export function ngayDauLap(v, bay) {
+  const j0 = jdChuoi(v.ngay), phut = typeof v.nhac === 'number' ? v.nhac : gioPhut(v.gio) ?? 1439;
+  if (!v.lap || v.lap.k === 'sau' || (v.lap.k !== 'amlich' && j0 * 1440 + phut > bay)) return v.ngay;
+  const j = cacLan(v, j0, Math.max(j0, Math.floor(bay / 1440)) + 800).find((x) => x * 1440 + phut > bay);
+  return j === undefined || (['thang', 'nam'].includes(v.lap.k) && tuJd(j).d !== tuJd(j0).d) ? v.ngay : chuoiJd(j);
+}
+
 /** Lần có ngày Julius `j` của `v` đã xử lý (xong / bỏ qua) chưa. */
 export function daXongLan(v, j) {
   if (!v.lap) return !!v.xong;

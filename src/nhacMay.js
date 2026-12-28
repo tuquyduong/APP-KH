@@ -56,7 +56,7 @@ export function dsNhacMay(keHoach, bayGio, xung, { coTieng = null } = {}) {
     soMoc++;
     const tienIch = tienIchCuaNhac(v);
     const tieuDe = v.tieu, noiDung = v.gio ? nd('ip.nhac.coGio', { gio: v.gio, ngay: dmNgan(j) }) : nd('ip.nhac.caNgay', { ngay: dmNgan(j) });
-    const duong = tienIch ? taoDuongDan('tienich', { tienich: tienIch }) : `${taoDuongDan('kehoach')}?ngay=${chuoiJd(j)}`;
+    const duong = tienIch ? taoDuongDan('tienich', { tienich: tienIch }) : `${taoDuongDan('kehoach')}?ngay=${v.lui ? v.lui.ngay : chuoiJd(j)}`;
     const coT = typeof coTieng === 'function' && !!v.tieng && coTieng(v.tieng.id) === true;
     const lich = coT ? lichLap(v.tieng.lan) : [0];
     lich.forEach((giay, i) => {

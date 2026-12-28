@@ -83,6 +83,7 @@ export const KE_HOACH = [
   bn('bn.datGio', 'Đặt việc nhắc · nút đặt lại giờ khi đang Cả ngày', 'Đặt giờ'), bn('bn.seNhac', 'Đặt việc nhắc · điều App hiểu từ câu gõ', 'Sẽ nhắc “{tieu}” · {khi}', ['tieu', 'khi']), bn('bn.khongPhai', 'Đặt việc nhắc · nút App hiểu sai', 'Không phải'),
   bn('bn.ngayMai', 'Đặt việc nhắc · ngày mai', 'Ngày mai'), bn('bn.nutNhac', 'Đặt việc nhắc · nút lưu có nhắc', 'Nhắc tôi · {khi}', ['khi']), bn('bn.nutLuu', 'Đặt việc nhắc · nút lưu khi sửa hoặc không nhắc', 'Lưu · {khi}', ['khi']),
   bn('bn.nutTen', 'Đặt việc nhắc · nút khi chưa gõ tên', 'Gõ tên việc cần nhắc'), bn('bn.gioQua', 'Đặt việc nhắc · nút khi giờ nhắc đã qua', 'Giờ này đã qua, bạn chọn giờ khác'), bn('bn.ngayQua', 'Đặt việc nhắc · nút khi ngày đã qua', 'Ngày này đã qua, bạn chọn ngày khác'),
+  bn('bn.nhacQua', 'Đặt việc nhắc · nút khi việc chưa tới nhưng lúc nhắc đã qua', 'Lúc nhắc đã qua, bạn chọn lại chuông'), bn('bn.khiLap', 'Đặt việc nhắc · việc lặp bắt đầu từ ngày', '{lap}, từ {ngay}', ['lap', 'ngay']),
   bn('bn.gioSai', 'Đặt việc nhắc · giờ gõ chưa đúng', 'Giờ chưa đúng, ví dụ 18:30'), bn('bn.chuongTat', 'Đặt việc nhắc · nút chuông khi không nhắc', '🔕 Không nhắc'), bn('bn.daCo', 'Đặt việc nhắc · tiêu đề việc đã có', 'Đã có trong ngày này'),
   bn('bn.daHen', 'Đặt việc nhắc · báo đã đặt nhắc', 'Sẽ nhắc «{tieu}» · {khi}', ['tieu', 'khi']),
   bn('bx.goGio', 'Chọn giờ · nút gõ giờ', 'Gõ giờ'), bn('bx.lanGio', 'Chọn giờ · nút về con lăn', 'Lăn giờ'), bn('bx.goAria', 'Chọn giờ · ô gõ giờ (máy đọc màn hình)', 'Gõ giờ, ví dụ 18:30'),

@@ -332,8 +332,9 @@ export function suaViec(bang, id, nhap) {
   const goc = bang.viec.find((x) => x.id === id), v = goc && viecTuNhap({ ...nhap, ngay: docNgay(nhap.ngay) ? nhap.ngay : goc.ngay });
   if (!v) return null;
   const giuLan = goc.lap && v.lap && goc.lap.k === v.lap.k && goc.lap.n === v.lap.n;
+  const doiNhac = ['ngay', 'gio', 'nhac'].some((x) => goc[x] !== v[x]); // đổi lúc nhắc thì bỏ lần hoãn cũ
   const moi = { id, ...v, xong: goc.xong, ...(giuLan ? { lanXong: goc.lanXong, ...(goc.moc ? { moc: goc.moc } : {}) } : {}) };
-  return { ...bang, viec: bang.viec.map((x) => (x.id === id ? moi : x)) };
+  return { ...bang, viec: bang.viec.map((x) => (x.id === id ? moi : x)), ...(doiNhac && bang.lui ? { lui: bang.lui.filter((l) => l.id !== id) } : {}) };
 }
 export const xoaViec = (bang, id) => ({ ...bang, viec: bang.viec.filter((v) => v.id !== id), ...(bang.lui ? { lui: bang.lui.filter((l) => l.id !== id) } : {}) });
 /** Bật / tắt nhắc một ngày lễ theo MÃ lễ (`holList(...)[i].ma`), không theo tên — đổi tên ở /admin không làm mất nhắc. */

@@ -59,6 +59,7 @@ export function BanhGio({ gio, doi, go }) {
  */
 export function ChonGio({ nhan, gio, doi, bao, phu }) {
   const [dangGo, datGo] = useState(false), [chu, datChu] = useState('');
+  useEffect(() => { if (chu && docGioGo(chu) !== gio) { datChu(''); bao(false); } }, [gio]); // giờ đổi từ chỗ khác (câu gõ, bỏ giờ): chữ cũ trong ô không còn đúng
   const mo = (g) => { datGo(g); datChu(''); bao(false); };
   const goChu = (e) => { const v = e.target.value, g = docGioGo(v); datChu(v); bao(!!v.trim() && !g); if (g) doi(g); };
   return (
