@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { soNgayThang } from '../kehoachLap.js';
 import { nd } from '../noiDung/nd.js';
+import { CAO, ganLan } from '../lanSo.js';
 
 // Bánh xoay (KH-UI-5c): cột số vuốt được, dừng ở dòng giữa; phím ↑ ↓ cũng đổi. Không dùng ô giờ AM/PM của trình duyệt.
-const CAO = 36; // px mỗi dòng (khớp .bx-cot trong bang_ngay.css)
 const pad = (n) => String(n).padStart(2, '0');
 export const DS_GIO = Array.from({ length: 24 }, (_, i) => pad(i));
 export const DS_PHUT = Array.from({ length: 12 }, (_, i) => pad(i * 5));
@@ -12,13 +12,18 @@ export const DS_NGAY = Array.from({ length: 31 }, (_, i) => String(i));
 function Cot({ ds, gtri, doi, nhan }) {
   const ref = useRef(null), hen = useRef(0);
   const moi = useRef(null);
-  moi.current = { gtri, doi }; // cuộn trễ 90 ms phải dùng giá trị MỚI NHẤT, không phải bản của lần vẽ cũ
+  moi.current = { gtri, doi, ds }; // cuộn trễ 90 ms phải dùng giá trị MỚI NHẤT, không phải bản của lần vẽ cũ
   const chi = Math.max(0, ds.indexOf(gtri));
-  useEffect(() => { const e = ref.current; if (e && Math.round(e.scrollTop / CAO) !== chi) e.scrollTop = chi * CAO; }, [chi]);
-  useEffect(() => () => clearTimeout(hen.current), []);
+  useEffect(() => { const e = ref.current; if (e && !e.dangTroi && Math.round(e.scrollTop / CAO) !== chi) e.scrollTop = chi * CAO; }, [chi]);
+  useEffect(() => { // vừa thả tay: nhận ngay số sẽ dừng (lanSo.js)
+    const e = ref.current, nhan1 = (v) => { const { gtri: g, doi: f, ds: d } = moi.current, x = d[v.detail]; if (x !== undefined && x !== g) f(x); };
+    e.addEventListener('chon-so', nhan1);
+    return () => { clearTimeout(hen.current); e.removeEventListener('chon-so', nhan1); };
+  }, []);
   const khiCuon = (e) => {
     const t = e.currentTarget;
     clearTimeout(hen.current);
+    if (t.dangTroi) return;
     hen.current = setTimeout(() => { const x = ds[Math.min(ds.length - 1, Math.max(0, Math.round(t.scrollTop / CAO)))]; if (x !== moi.current.gtri) moi.current.doi(x); }, 90);
   };
   const phim = (e) => {
@@ -32,21 +37,28 @@ function Cot({ ds, gtri, doi, nhan }) {
   );
 }
 
+/** Khung con lăn: giữ trọn cú gạt để màn hình không trôi theo (KH-LAN-1). */
+function Khung({ children }) {
+  const ref = useRef(null);
+  useEffect(() => ganLan(ref.current), []);
+  return <div className="bx" ref={ref}>{children}</div>;
+}
+
 /** Giờ sự kiện: giờ 00–23 : phút 00–55 (bước 5). `gio` = 'HH:mm'; `doi('HH:mm')`. */
 export function BanhGio({ gio, doi }) {
   const g = gio.slice(0, 2), p = pad((Math.round(+gio.slice(3) / 5) * 5) % 60);
-  return <div className="bx"><Cot ds={DS_GIO} gtri={g} doi={(x) => doi(`${x}:${p}`)} nhan={nd('bx.gio')} /><b>:</b><Cot ds={DS_PHUT} gtri={p} doi={(x) => doi(`${g}:${x}`)} nhan={nd('bx.phut')} /></div>;
+  return <Khung><Cot ds={DS_GIO} gtri={g} doi={(x) => doi(`${x}:${p}`)} nhan={nd('bx.gio')} /><b>:</b><Cot ds={DS_PHUT} gtri={p} doi={(x) => doi(`${g}:${x}`)} nhan={nd('bx.phut')} /></Khung>;
 }
 
 /** Hẹn giờ nhắc khác: [0–30] ngày trước · lúc giờ : phút. `k` = { ngay, g }; `doi({ ngay, g })`. */
 export function BanhNhac({ k, doi }) {
   const g = k.g.slice(0, 2), p = pad((Math.round(+k.g.slice(3) / 5) * 5) % 60), n = String(k.ngay);
   return (
-    <div className="bx">
+    <Khung>
       <Cot ds={DS_NGAY} gtri={n} doi={(x) => doi({ ngay: +x, g: k.g })} nhan={nd('bx.soNgay')} /><span data-nd="bx.truocLuc">{nd('bx.truocLuc')}</span>
       <Cot ds={DS_GIO} gtri={g} doi={(x) => doi({ ngay: k.ngay, g: `${x}:${p}` })} nhan={nd('bx.gioNhac')} /><b>:</b>
       <Cot ds={DS_PHUT} gtri={p} doi={(x) => doi({ ngay: k.ngay, g: `${g}:${x}` })} nhan={nd('bx.phutNhac')} />
-    </div>
+    </Khung>
   );
 }
 
@@ -61,11 +73,11 @@ export function BanhNgay({ ngay, homNay, doi }) {
   nam.sort();
   const ghi = (dd, mm, yy) => doi(`${yy}-${pad(mm)}-${pad(Math.min(dd, soNgayThang(mm, yy)))}`);
   return (
-    <div className="bx">
+    <Khung>
       <Cot ds={DS_THU} gtri={String(d)} doi={(x) => ghi(+x, m, y)} nhan={nd('bx.ngay')} /><span>/</span>
       <Cot ds={DS_THANG} gtri={String(m)} doi={(x) => ghi(d, +x, y)} nhan={nd('bx.thang')} /><span>/</span>
       <Cot ds={nam} gtri={String(y)} doi={(x) => ghi(d, m, +x)} nhan={nd('bx.nam')} />
-    </div>
+    </Khung>
   );
 }
 
@@ -73,9 +85,9 @@ export function BanhNgay({ ngay, homNay, doi }) {
 export function BanhNgayThang({ d, m, cal, doi }) {
   const toiDa = (mm) => (cal === 'am' ? 30 : soNgayThang(mm, 2000));
   return (
-    <div className="bx">
+    <Khung>
       <Cot ds={DS_THU.slice(0, toiDa(m))} gtri={String(d)} doi={(x) => doi(+x, m)} nhan={nd('bx.ngay')} /><span>/</span>
       <Cot ds={DS_THANG} gtri={String(m)} doi={(x) => doi(Math.min(d, toiDa(+x)), +x)} nhan={nd('bx.thang')} />
-    </div>
+    </Khung>
   );
 }
