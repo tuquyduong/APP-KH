@@ -4,7 +4,7 @@
 .bang-ron svg{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; font-family:'EB Garamond', serif; font-weight:600; animation:br-chu .7s 3s ease-out both; }
 /* Khẩu hiệu nằm trong lòng băng, giữa hai đuôi lụa */
 .bang-ron .br-phu{ position:absolute; left:18%; right:18%; text-align:center; font-size:4.3cqw; line-height:1.2; letter-spacing:.14em; margin:0; white-space:nowrap; animation:br-chu .8s 3.5s ease-out both; }
-.bang-ron .br-phu-do{ top:78%; } .bang-ron .br-phu-vang{ top:69%; font-size:3.75cqw; letter-spacing:.1em; }
+.bang-ron .br-phu-do{ top:78%; } .bang-ron .br-phu-vang{ top:66%; font-size:3.75cqw; letter-spacing:.1em; }
 .bang-ron .br-phu.nen-sang{ color:var(--dip-2); text-shadow:none; }
 @keyframes br-mo{ from{ clip-path:inset(-10% 50%); } to{ clip-path:inset(-10% -4%); } }
 @keyframes br-chu{ from{ opacity:0; } to{ opacity:1; } }

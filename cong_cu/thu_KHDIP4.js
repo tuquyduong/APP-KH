@@ -58,12 +58,12 @@ async function chay() {
   console.log('C. Mẫu hình, áo mới, nhân bản, xoá');
   s = kho(); s.ghi(A.ghiThemMau(s.g, s.ao('noel'), 'Mẫu 2'));
   k('C1 thêm mẫu trống: áo đang chọn mẫu 2, App khách vẫn mặc hình gốc vì mẫu 2 chưa có ảnh', s.ao('noel').hinh === 1 && !A.mauCua(s.ao('noel')).a.anhMo && /ghepDat|anhMo/.test(doc('src/components/DipLe.jsx')));
-  s.ghi(A.ghiAnh(s.g, s.ao('noel'), { anhMo: '/anh/dip/tet_nen_mo.webp', anhGoc: '/anh/dip/bang_ron_do.webp' }, 'toi'));
+  s.ghi(A.ghiAnh(s.g, s.ao('noel'), { anhMo: '/anh/dip/noel_mo.webp', anhGoc: '/anh/dip/bang_ron_do.webp' }, 'toi'));
   k('C2 ảnh tải lên vào đúng mẫu 2, mẫu gốc nguyên vẹn, nhớ nền tối', A.mauCua(s.ao('noel')).a.anhGoc === '/anh/dip/bang_ron_do.webp' && A.mauCua(s.ao('noel')).toi && s.ao('noel').mau[0].a.anhMo === goc.find((x) => x.id === 'noel').mau[0].a.anhMo);
   s.ghi(A.ghiChonMau(s.g, s.ao('noel'), 0)); const ve = s.ao('noel').hinh;
   s.ghi(A.ghiChonMau(s.g, s.ao('noel'), 1)); s.ghi(A.ghiXoaMau(s.g, s.ao('noel')));
   k('C3 đổi qua lại hai mẫu được; xoá mẫu 2 → về mẫu gốc', ve === 0 && s.ao('noel').mau.length === 1 && s.ao('noel').hinh === 0);
-  s.ghi(A.ghiThemAo(s.g, { ten: 'Sinh nhật quán', tu: '2027-03-01', den: '2027-03-07', anhMo: '/anh/dip/tet_nen_mo.webp', chuc: 'Mừng sinh nhật quán' })); s.ghi(A.ghiThemAo(s.g, { ten: 'Khách quen', tu: '2027-03-10', den: '2027-03-10', anhMo: '/anh/dip/tet_nen_mo.webp' }));
+  s.ghi(A.ghiThemAo(s.g, { ten: 'Sinh nhật quán', tu: '2027-03-01', den: '2027-03-07', anhMo: '/anh/dip/noel_mo.webp', chuc: 'Mừng sinh nhật quán' })); s.ghi(A.ghiThemAo(s.g, { ten: 'Khách quen', tu: '2027-03-10', den: '2027-03-10', anhMo: '/anh/dip/noel_mo.webp' }));
   k('C4 áo mới lên lịch đúng ngày', ten(s.g, '2027-03-05') === 'r0' && ten(s.g, '2027-03-10') === 'r1' && ten(s.g, '2027-03-08') !== 'r0');
   s.ghi(A.ghiXoaAo(s.g, s.ao('r0')));
   k('C5 xoá áo này không đụng áo kia', A.dsAo(s.g).filter((x) => x.kieu === 'rieng').map((x) => x.ten).join() === 'Khách quen');
