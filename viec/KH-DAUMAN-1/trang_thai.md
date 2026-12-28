@@ -8,3 +8,5 @@
 - Phát hiện (nhẹ, chưa sửa): ở 320 px chữ "Đặc quyền ›" lệch 12 px so với tên thẻ; áo Tết ở 320 px cành mai nằm sau tên màn (phần của Áo dịp lễ).
 ## CHƯA KIỂM
 - Safari iPhone thật (chỉ đo bằng Chromium).
+
+HEAD ĐÃ KIỂM: ef4275b7e3e904bdfc94280e120a098b2fc20c61
