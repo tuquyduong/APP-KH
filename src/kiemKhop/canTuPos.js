@@ -85,6 +85,8 @@ export const CAN_TU_POS = [
   // KH-HD70 (v70, KH-THEM-TT-1)
   { ma: 'menu_uu_dai_dot_v70', ten: 'Món: giá đợt giảm giá tách khỏi Giờ vàng', cua: 'GET /menu', token: 'tuy_chon', truong: ['data[].uu_dai_dot'], khi: T, co: true, viec_pos: 'KH-THEM-TT-1' },
   { ma: 'don_them_v70', ten: 'Chi tiết đơn: đã trả thực sau hoàn', cua: 'GET /don/:ma', token: true, truong: ['don.da_tra_sau_hoan'], khi: T, co: true, viec_pos: 'KH-THEM-TT-1' }, // `nhan_uu_dai` chỉ có ở dòng được giảm → không kiểm ở đây
+  { ma: 'don_hoan_v75', ten: 'Chi tiết đơn: hoàn một phần vào tài khoản, tiền quán đền', cua: 'GET /don/:ma', token: true, truong: ['don.hoan_vao_tai_khoan_mot_phan', 'don.den_bu'], khi: T, co: true, viec_pos: 'KH-THEM-TT-2' },
+  { ma: 'don_ds_hoan_v75', ten: 'Lịch sử đơn: hoàn một phần vào tài khoản, tiền quán đền', cua: 'GET /don', token: true, truong: ['data[].hoan_vao_tai_khoan_mot_phan', 'data[].den_bu'], khi: T, co: true, viec_pos: 'KH-THEM-TT-2' },
   { ma: 'giao_bao_gia', ten: 'Báo giá giỏ giao tận nơi (khối giao)', cua: 'POST /gio/bao-gia', token: true, truong: [], khi: T, co: true, viec_pos: 'KH-MUA-2' },
   { ma: 'giao_dat_don', ten: 'Đặt đơn giao tận nơi (khối giao)', cua: 'POST /don', token: true, truong: [], khi: T, co: true, viec_pos: 'KH-MUA-2' },
   { ma: 'don_giao_v23', ten: 'Theo dõi giao: trạng thái Ahamove, tài xế', cua: 'GET /don/:ma', token: true, truong: ['don.giao'], khi: T, co: true, viec_pos: 'KH-MUA-2' },

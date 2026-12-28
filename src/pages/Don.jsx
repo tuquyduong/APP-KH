@@ -13,7 +13,7 @@ import { Dong } from '../components/HoaDonKhach.jsx';
 import { docSoQua } from '../datDon.js';
 import { docGiao } from '../giaoHang.js';
 import { nhanChip } from '../diaChiGiao.js';
-import { cachTra, cauTienVe, chiaDonGon, daTraSauHoan, heSoDong, hoanNgoai, kenhDon, laDongGiam, lyDoHuy, soDon, soHoan, tenVaCo } from '../hoaDon.js';
+import { cachTra, cauTienVe, chiaDonGon, daTraSauHoan, heSoDong, kenhDon, khoanQuanTra, laDongGiam, lyDoHuy, soDon, soHoan, tenVaCo } from '../hoaDon.js';
 import { chuHeSo } from '../giaHang.js';
 import '../giaoDien/chi_tiet_don.css';
 import { tachBieuTuong } from '../quangCao.js';
@@ -38,11 +38,11 @@ function DongGiao({ giao }) {
 // Phần đơn đã trả bằng Quà chào mừng (KH-VI-2b, bản hẹn POS VI-QUA-2): số POS trả > 0 mới vẽ (0 / thiếu / kiểu lạ → docSoQua = 0). App không tự trừ.
 const DongQuaDaTra = ({ so }) => (so > 0 && ndHien('hien.don.qua') ? <div className="summary-row"><Chu k="vt.qua.daTra" /><span {...ndDau('dh.tien')}>{dinhDangGia(so)}</span></div> : null);
 
-// Khoản quán hoàn NGOÀI tài khoản (KH-HOAN-NGOAI) ở Lịch sử đơn: mỗi khoản một dòng. Không có khoản / tắt ở /admin → không vẽ. Chi tiết đơn: khối "Quán đã hoàn" (DonGon).
+// Khoản quán hoàn / đền (KH-HOAN-NGOAI, KH-HD75) ở Lịch sử đơn: mỗi khoản một dòng. Không có khoản / tắt ở /admin → không vẽ. Chi tiết đơn: khối "Quán đã hoàn" (DonGon).
 // App ghép câu từ cách hoàn + số tiền (POS dặn) — mỗi cách một khoá chữ sửa được ở /admin.
-const KHOA_HOAN = { tien_mat: 'dh.hoanNgoai.tien_mat', chuyen_khoan: 'dh.hoanNgoai.chuyen_khoan' };
+const KHOA_HOAN = { tien_mat: 'dh.hoanNgoai.tien_mat', chuyen_khoan: 'dh.hoanNgoai.chuyen_khoan', tai_khoan: 'dh.hoanNgoai.tai_khoan', den: 'dh.hoanNgoai.den' };
 function DongHoanNgoai({ don }) {
-  const ds = hoanNgoai(don);
+  const ds = khoanQuanTra(don);
   if (ds.length === 0 || !ndHien('hien.don.hoanNgoai')) return null;
   return ds.map((k, i) => <div key={i} className="date" {...ndDau(KHOA_HOAN[k.cach])}>{nd(KHOA_HOAN[k.cach], { so: dinhDangGia(k.soTien) })}</div>);
 }
@@ -53,7 +53,7 @@ function DongHoanNgoai({ don }) {
 // Ví mở thẳng màn này theo mã đơn (mọi trạng thái) — như trước việc này.
 const KHOA_KENH = { app: 'dh.ct.kenh.app', quay: 'dh.ct.kenh.quay' };
 const KHOA_TRA = { tai_khoan: 'dh.ct.tra.tai_khoan', tai_khoan_me: 'dh.ct.tra.tai_khoan_me', chuyen_khoan: 'dh.ct.tra.chuyen_khoan', tien_mat: 'dh.ct.tra.tien_mat' };
-const KHOA_HOAN_CT = { tien_mat: 'dh.ct.hoan.tien_mat', chuyen_khoan: 'dh.ct.hoan.chuyen_khoan' };
+const KHOA_HOAN_CT = { tien_mat: 'dh.ct.hoan.tien_mat', chuyen_khoan: 'dh.ct.hoan.chuyen_khoan', tai_khoan: 'dh.ct.hoan.tai_khoan', den: 'dh.ct.hoan.den' };
 
 /** Giờ POS → "dd/mm/yyyy · HH:mm" như thiết kế 20.12 (chỉ đổi cách viết, chuỗi giờ VN của POS — không đổi múi giờ); không đọc được → "". */
 const ngayGio = (chuoi) => { const [gio, ngay] = dinhDangNgay(chuoi).split(' '); return ngay ? `${ngay} · ${gio}` : gio || ''; };
@@ -73,7 +73,7 @@ function phanDuoiTen(don) {
 // Nhãn trạng thái: huỷ > quán đã hoàn > đã giao (giờ POS ghi bước cuối) > nhãn như Lịch sử đơn. "Đã hoàn" không chia một phần / toàn bộ (phải cộng trừ — App không làm).
 function NhanChiTiet({ don }) {
   if (don.trang_thai === 'cancelled' || don.tien_trinh === 'da_huy') return <NhanDon don={don} />;
-  if (hoanNgoai(don).length > 0) return <Chu k="dh.nhan.hoan" as="div" className="order-status shipping" />;
+  if (khoanQuanTra(don).some((k) => k.cach !== 'den')) return <Chu k="dh.nhan.hoan" as="div" className="order-status shipping" />;
   const giao = docGiao(don.giao);
   if (giao && giao.trangThai === 'da_giao') {
     const gio = dinhDangNgay(giao.capNhatLuc).split(' ')[0];
@@ -207,9 +207,9 @@ function DongDiem({ d }) {
 function DonGon({ don, moVi, ds }) {
   const khoi = chiaDonGon(don);
   const giao = docGiao(don.giao);
-  const hoan = hoanNgoai(don);
+  const hoan = khoanQuanTra(don);
   const traThuc = daTraSauHoan(don);
-  // Hoàn vào tài khoản của đơn CHƯA huỷ không nằm trong hoan_ngoai[] (POS bỏ 'vao_vi') → số POS đã khác số đã trả thì vẫn phải nói cho khách
+  // Quầy bản trước v75 không gửi khoản hoàn vào tài khoản: số POS đã khác số đã trả thì vẫn phải nói cho khách
   const coHoan = hoan.length > 0 || (traThuc !== null && Number.isInteger(don.da_tra) && traThuc !== don.da_tra);
   const nguoiNhan = giao ? [giao.nguoiNhan, giao.sdtNhan].filter(Boolean).join(' · ') : ''; // SĐT POS đã che sẵn
   return (
@@ -242,10 +242,11 @@ function DonGon({ don, moVi, ds }) {
 
 export function ChiTietDon({ ma, lui, moVi, ds }) {
   const tai = dungTai(useCallback(() => layChiTietDon(ma), [ma]));
-  // Đơn quán huỷ đã hoàn vào ví: làm mới số dư ngầm MỘT lần khi biết số hoàn (ô Số dư ở Ưu đãi / Tài khoản đúng ngay)
+  // Đơn quán huỷ đã hoàn vào ví, hoặc quán hoàn một phần / đền vào tài khoản: làm mới số dư ngầm MỘT lần khi biết số hoàn (ô Số dư ở Ưu đãi / Tài khoản đúng ngay)
   const don = tai.dl && tai.dl.don;
   const hoan = don && don.tien_trinh === 'da_huy' ? soHoan(don) : null;
-  useEffect(() => { if (hoan > 0) lamMoi([cuaToi]); }, [hoan]);
+  const donVeTien = hoan > 0 || khoanQuanTra(don).some((k) => k.cach === 'tai_khoan' || k.cach === 'den') ? don.ma || ma : ''; // theo MÃ đơn: chuyển thẳng sang đơn khác cũng có tiền về thì tải lại
+  useEffect(() => { if (donVeTien) lamMoi([cuaToi]); }, [donVeTien]);
   return (
     <Man id="orderdetail">
       <DauManCon tieuDe={don ? nd('dh.ct.tieuDe', { so: soDon(don.so_hd, don.ma || ma) }) : nd('dh.ct.tieuDe.cho')} phu={don && phanDuoiTen(don).length > 0 ? phanDuoiTen(don) : ''} lui={lui} />

@@ -2,3 +2,4 @@
    dáng (bo góc, đệm, cỡ chữ) lấy từ .tc-note ở demo_tracnghiem.css. */
 .tc-note.o-luu-y{background:#FFF6E8; box-shadow:0 0 0 1px #F0C98A;}
 .tc-note.o-luu-y .ico{color:#B06A12; flex-shrink:0;}
+.grid2 + .tc-note.o-luu-y{margin-top:12px;} /* dưới lưới món gợi ý ở Kết quả trắc nghiệm */

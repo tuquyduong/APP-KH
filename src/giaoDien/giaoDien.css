@@ -53,6 +53,14 @@ button:disabled{ opacity:.45; cursor:default; }
 /* ===== F2: banner có chữ + nút dùng tỉ lệ 2:1 của demo nhưng KHÔNG thấp hơn 10,5rem (chữ phóng theo cài đặt máy không bị cắt) ===== */
 .hb-one .hero-banner{ min-height:10.5rem; }
 
+/* ===== KH-DAUMAN-1 (chủ quán 28.12 báo lỗi trình bày): soát mọi màn ===== */
+body{ text-wrap:pretty; } /* đoạn chữ không rớt lại một chữ lẻ ở dòng cuối (trình duyệt cũ bỏ qua) */
+.topbar h1{ text-wrap:balance; } /* tên màn dài: hai dòng đều nhau */
+.ghost-btn{ text-align:center; } /* như demo (nút mặc định căn giữa); trước đây "Để sau", "Thử lại", "Về giỏ hàng"… bị lệch trái */
+.the-tong{ margin-bottom:10px; } /* các thẻ Đã giảm · Tổng cộng · Đã trả không dính nhau */
+.qr-chu:has(+ .card){ margin-bottom:12px; }
+.checkout-btn + .sec-head{ margin-top:18px !important; }
+
 /* ===== B10: đang tải = khung xám nhẹ (màu demo --line) ===== */
 .khung-tai{ height:72px; border-radius:14px; background:var(--line); opacity:.6; margin-bottom:10px; animation:khungTai 1.4s ease-in-out infinite; }
 @keyframes khungTai{ 50%{ opacity:.3; } }

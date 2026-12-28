@@ -107,7 +107,7 @@
 .tl{ background:#FFFDFB; border-radius:16px; padding:10px 4px 9px; text-align:center; cursor:pointer; box-shadow:0 0 0 1px rgba(215,185,129,.5), 0 2px 8px rgba(122,38,71,.05); min-width:0; }
 .tl-ic{ height:40px; display:grid; place-items:center; }
 .tl b{ display:block; font-size:11.5px; line-height:1.25; margin-top:5px; color:var(--ink); }
-.tl small{ display:block; font-size:9.5px; color:#9E5A12; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 2px; }
+.tl small{ display:block; font-size:9.5px; line-height:1.35; color:#9E5A12; margin-top:2px; overflow-wrap:anywhere; text-wrap:balance; padding:0 2px; } /* tên dịp dài thì xuống dòng, không cắt mất số ngày (KH-DAUMAN-1) */
 .tl-row{ display:flex; align-items:center; gap:11px; background:#FFFDFB; border-radius:14px; padding:11px 12px; margin-bottom:8px; box-shadow:0 0 0 1px rgba(215,185,129,.4); cursor:pointer; }
 .tl-ri{ flex:none; }
 .tl-rt{ flex:1; min-width:0; }
@@ -138,7 +138,7 @@
 .tl-g.six .tl{ padding:11px 4px 10px; }
 .tl-g.six .tl b{ font-size:12.5px; }
 .tl.sap{ cursor:default; } .tl.sap .tl-ic, .tl.sap b{ opacity:.42; } /* KH-TIENICH-BT: ô "Sắp ra mắt" */
-.up-strip{ margin-top:10px; background:#FFFDFB; border-radius:16px; padding:10px 12px 4px; box-shadow:0 0 0 1px rgba(215,185,129,.5); }
+.up-strip{ margin:10px 0 12px; background:#FFFDFB; border-radius:16px; padding:10px 12px 4px; box-shadow:0 0 0 1px rgba(215,185,129,.5); }
 .tl-rt small.warn{ color:#9A5B0E; font-weight:700; }
 .u-row{ display:flex; align-items:center; gap:8px; margin-bottom:4px; }
 .util.cal .u-row .u-cal{ margin-bottom:0; flex:none; }

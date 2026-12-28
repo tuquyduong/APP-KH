@@ -132,7 +132,7 @@ export default function MatKhauPin({ lui }) {
   const tai = dungCua(cuaToi, { that: true });
   return (
     <Man id="matkhau">
-      <DauManCon tieuDe={nd('mk.tieuDe')} lui={lui} canTrai />
+      <DauManCon tieuDe={nd('mk.tieuDe')} lui={lui} />
       <TrangTai tai={tai}>
         {({ khach }) => (
           <>
