@@ -1,6 +1,6 @@
 // Bảng điều khiển Áo App (/admin/ao, KH-DIP-4, chủ quán duyệt 28.12.2026) — hàm thuần: đọc mọi áo từ bộ giá trị (bản đang chạy + nháp) và tính các khoá phải ghi khi chủ quán đổi một thứ.
 // Không có luật ngày riêng ở đây: trongDip, chonAo, ghepDat, lanMac ở dipLe.js là luật App khách đang dùng.
-import { DIP_SAN, DUONG_LICH, TRUONG_DAT, aoCuaNgay, boDip, ghepDat, lanMac, trongDip } from './dipLe.js';
+import { DIP_SAN, DUONG_LICH, TRUONG_DAT, aoCuaNgay, boDip, dipTrung, doiNgay, lanMac } from './dipLe.js';
 import { HO_GUOM } from './noiDung/nd/dipCoSan.js';
 
 /** Tám hình của một áo, đúng số thứ tự hiện trên bảng (1 → 8). */
@@ -25,7 +25,7 @@ export function dsAo(gt) {
   const tetAnh = { ten: '', toi: true, a: anhTu((t) => ANH_TET[t] && gt(ANH_TET[t])) }, dl = tim(DUONG_LICH.ma), hoGuom = doc.hien('dip.duongLich.hoGuom');
   const tet = [
     { id: 'duongLich', kieu: 'duongLich', ma: 'duongLich', ten: 'duongLich', d: hoGuom ? { ...HO_GUOM, ...dl, mau: dl.mau || HO_GUOM.mau, cd: dl.cd || HO_GUOM.cd } : { ...dl, mau: 'do', cd: 'roi', bangRon: '' }, bat: dl.che !== 'tat', chuc: doc.chu('dip.duongLich.chuc'), nho: doc.chu('dip.duongLich.chao'),
-      mau: [tetAnh, { ten: '', toi: false, a: anhTu((t) => gt(`dip.duongLich.${t}`)) }], hinh: hoGuom ? 1 : 0, sua: { ngay: true, mau: hoGuom, cd: hoGuom } },
+      mau: [tetAnh, { ten: '', toi: !!dl.toi, a: anhTu((t) => gt(`dip.duongLich.${t}`)) }], hinh: hoGuom ? 1 : 0, sua: { ngay: true, mau: hoGuom, cd: hoGuom } },
     { id: 'tet', kieu: 'tet', ma: 'tet', ten: 'tet', d: { ...tim('tet'), mau: 'do', cd: 'roi' }, bat: tim('tet').che !== 'tat', chuc: doc.chu('dip.tet.chuc'), nho: doc.chu('dip.tet.chao'), mau: [tetAnh], hinh: 0, sua: {} },
   ];
   const rieng = doc.ds('dip.ds').map((x, i) => ({ id: `r${i}`, so: i, kieu: 'rieng', ten: x.ten, d: { ...DONG_RIENG, cd: '', ...x, uu: x.uu === '1', toi: x.nen === 'toi' }, bat: x.che !== 'tat', chuc: x.chuc, nho: x.nho,
@@ -34,6 +34,8 @@ export function dsAo(gt) {
 }
 export const mauCua = (ao) => ao.mau[ao.hinh] || ao.mau[0];
 /** Dịp có ngày App tự tính (không chọn ngày): Tết Nguyên đán, dịp theo Chủ nhật, ngày sale. */
+/** Tên chưa áo nào dùng: "Noel (bản sao)", "Noel (bản sao) 2"… */
+export function tenMoi(ten, ds) { const co = new Set(ds.map((x) => x.ten)); let t = ten.slice(0, 24); for (let i = 2; co.has(t); i++) t = `${ten.slice(0, 21)} ${i}`; return t; }
 export const tuTinh = (ao) => ao.kieu === 'tet' || ao.d.lap === 'cn' || ao.d.lap === 'sale';
 export const lanCua = (ao, hom) => (ao.kieu !== 'tet' && !tuTinh(ao) && (!ao.d.tu || !ao.d.den) ? null : lanMac(ao.d, hom));
 
@@ -46,11 +48,11 @@ export function aoHomNay(gt, hom) {
 }
 /** Áo đang bị giữ "mặc ngay" (null = theo lịch). */
 export const aoMacNgay = (gt) => dsAo(gt).find((x) => x.d.che === 'bat') || null;
-/** Các áo đang bật trùng ngày với lần mặc tới của `ao`. `lan`: hàm id → lần mặc (đã nhớ sẵn). */
-export function trungNgay(ao, ds, lan) {
-  const a = lan(ao);
-  if (!a || !ao.bat) return [];
-  return ds.filter((x) => { const b = x.id !== ao.id && x.bat && lan(x); return b && b.tu <= a.den && b.den >= a.tu; });
+/** Các áo đang bật có ngày trùng với `ao` trong một năm kể từ lần mặc tới của nó (`l`). */
+export function trungNgay(ao, ds, l) {
+  if (!l || !ao.bat) return [];
+  const co = new Map(ds.filter((x) => x.id !== ao.id && x.bat).map((x) => [x.d, x]));
+  return dipTrung(ao.d, [...co.keys()], l.tu).map((d) => co.get(d));
 }
 
 // ---------- Ghi: mỗi hàm trả [[khoá, giá trị mới], …] ----------
@@ -58,9 +60,10 @@ const riengMoi = (gt, i, f) => [['dip.ds', docTu(gt).ds('dip.ds').map((x, j) => 
 const giaTriDat = (d) => ({ tu: d.tu || '', den: d.den || '', lap: d.lap || '1' });
 /** Đổi phần đặt lại: ngày (`tu`, `den`, `lap`, `truoc`), `uu`, `mau`, `nen`, `cd`, `bangRon`, `hinh`. */
 export function ghiDat(gt, ao, x) {
-  if (ao.kieu === 'rieng') return riengMoi(gt, ao.so, (y) => ({ ...y, ...x }));
-  const k = `dip.${ao.ma}.dat`, cu = docTu(gt).ds(k)[0] || {}, ngay = 'tu' in x || 'den' in x || 'lap' in x ? giaTriDat(ao.d) : {};
-  const moi = Object.fromEntries(TRUONG_DAT.map((t) => [t, String({ ...cu, ...ngay, ...x }[t] ?? '')]));
+  const coNgay = 'tu' in x || 'den' in x, y = coNgay ? { ...x, ...doiNgay(ao.d, x) } : x;
+  if (ao.kieu === 'rieng') return riengMoi(gt, ao.so, (z) => ({ ...z, ...(y.bangRon && !z.cd ? { cd: 'roi' } : {}), ...y })); // băng rôn chỉ có ở bố cục mới (áo có `cd`)
+  const k = `dip.${ao.ma}.dat`, cu = docTu(gt).ds(k)[0] || {}, ngay = coNgay || 'lap' in x ? giaTriDat(ao.d) : {};
+  const moi = Object.fromEntries(TRUONG_DAT.map((t) => [t, String({ ...cu, ...ngay, ...y }[t] ?? '')]));
   return [[k, Object.values(moi).some(Boolean) ? [moi] : []]];
 }
 /** Bật / tắt áo. */
@@ -94,7 +97,7 @@ export function ghiAnh(gt, ao, anh, nen = '') {
     const k = `dip.${ao.ma}.mauThem`;
     return [[k, docTu(gt).ds(k).map((x, i) => (i === ao.hinh - 1 ? { ...x, ...Object.fromEntries(co), ...(nen ? { nen } : {}) } : x))]];
   }
-  return [...co.map(([t, u]) => [khoaHinh(ao, t), u]), ...(nen && ao.kieu === 'san' ? ghiDat(gt, ao, { nen }) : [])];
+  return [...co.map(([t, u]) => [khoaHinh(ao, t), u]), ...(nen && (ao.kieu === 'san' || (ao.kieu === 'duongLich' && ao.hinh)) ? ghiDat(gt, ao, { nen }) : [])];
 }
 /** Chọn mẫu hình thứ `i` (0 = mẫu gốc). */
 export const ghiChonMau = (gt, ao, i) => (ao.kieu === 'duongLich' ? [['dip.duongLich.hoGuom', i === 1]] : ghiDat(gt, ao, { hinh: i ? String(i) : '' }));
@@ -114,4 +117,3 @@ export function ghiNhanBan(gt, ao, ten) {
   return ghiThemAo(gt, { ten: ten.slice(0, 24), chuc: chu(ao.chuc), nho: ao.kieu === 'san' || ao.kieu === 'rieng' ? chu(ao.nho) : '', mau: ao.d.mau || 'do', cd: ao.d.cd || 'roi', bangRon: ao.d.bangRon || '', nen: m.toi ? 'toi' : 'sang', ...Object.fromEntries(KHOA_ANH.map((t) => [khoaRieng(t), m.a[t]])) });
 }
 export const ghiXoaAo = (gt, ao) => [['dip.ds', docTu(gt).ds('dip.ds').filter((_, i) => i !== ao.so)]];
-export { ghepDat, trongDip };

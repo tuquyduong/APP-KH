@@ -6,9 +6,10 @@ import { qa, qaDs, tenAo } from '../noiDung/aoApp.js';
 import { BANG_RON, CD_DIP, LAP_DIP, MAU_AO, TRUOC_TOI_DA, congNgay } from '../dipLe.js';
 import { ghiAnh, ghiBat, ghiChonMau, ghiChu, ghiDat, ghiThemMau, mauCua, tuTinh } from '../aoApp.js';
 import AoXem, { Chon } from './AoXem.jsx';
+import { BANG_RON_TOI_DA } from './BangRon.jsx';
 import { BoHinh, LuoiHinh } from './AoHinh.jsx';
 
-const NGAY = /^\d{4}-\d{2}-\d{2}$/;
+const NGAY = /^\d{4}-\d{2}-\d{2}$/, NAM_DAU = '2020';
 export const Gat = ({ ao, khoa, doi }) => <button type="button" className="aq-gat" role="switch" aria-checked={ao.bat} aria-label={qa('gat', { ten: tenAo(ao) })} disabled={khoa} onClick={doi}><i /></button>;
 /** Ngày cuối của "một tháng" kể từ `tu`: 10/01 → 09/02; ngày 31 → hết tháng sau nếu tháng sau ngắn hơn. */
 export function hetThang(tu) {
@@ -27,6 +28,11 @@ export function kqNgay(ao, l) {
   return ['ok', qa(l.con <= 0 ? 'kq.dang' : l.con === 1 ? 'kq.mai' : 'kq.con', { con: l.con, so: l.so, ngay: khoang(l) })];
 }
 
+/** Một ô ngày: đang gõ dở (năm chưa đủ bốn số, ô trống) thì chưa lưu; rời ô mà chưa xong thì về ngày cũ. */
+function OMotNgay({ nhan, v, doi, khoa }) {
+  const [go, datGo] = useState(null);
+  return <label className="aq-o">{nhan}<input type="date" value={go === null ? v : go} disabled={khoa} onBlur={() => datGo(null)} onChange={(e) => { const x = e.target.value; if (NGAY.test(x) && x >= NAM_DAU) { datGo(null); doi(x); } else datGo(x); }} /></label>;
+}
 /** Ngày mặc. `doi({ tu, den, lap, truoc, uu })`; `trung` = các áo trùng ngày. */
 export function ONgay({ ao, l, trung, hom, doi, khoa }) {
   const { d } = ao, [kieu, chu] = kqNgay(ao, l), tu = NGAY.test(d.tu) ? d.tu : congNgay(hom, 1);
@@ -37,8 +43,8 @@ export function ONgay({ ao, l, trung, hom, doi, khoa }) {
         {ao.kieu !== 'tet' && <label className="aq-o">{qa('macSom')}<select value={Number.isInteger(d.truoc) ? d.truoc : d.lap === 'cn' ? 1 : 0} disabled={khoa} onChange={(e) => doi({ truoc: e.target.value })}>{Array.from({ length: TRUOC_TOI_DA + 1 }, (_, i) => <option key={i} value={i}>{i ? qa('soNgay', { so: i }) : qa('dungNgay')}</option>)}</select></label>}
       </> : <>
         <div className="aq-ng">
-          <label className="aq-o">{qa('tuNgay')}<input type="date" value={d.tu || ''} disabled={khoa} onChange={(e) => doi({ tu: e.target.value })} /></label>
-          <label className="aq-o">{qa('denNgay')}<input type="date" value={d.den || ''} disabled={khoa} onChange={(e) => doi({ den: e.target.value })} /></label>
+          <OMotNgay nhan={qa('tuNgay')} v={d.tu || ''} khoa={khoa} doi={(x) => doi({ tu: x })} />
+          <OMotNgay nhan={qa('denNgay')} v={d.den || ''} khoa={khoa} doi={(x) => doi({ den: x })} />
         </div>
         <div className="aq-hang"><button type="button" className="aq-nut" disabled={khoa} onClick={() => doi({ tu, den: congNgay(tu, 6) })}>{qa('motTuan')}</button><button type="button" className="aq-nut" disabled={khoa} onClick={() => doi({ tu, den: hetThang(tu) })}>{qa('motThang')}</button></div>
         <label className="aq-o tren">{qa('lap')}<select value={d.lap} disabled={khoa} onChange={(e) => doi({ lap: e.target.value })}>{LAP_DIP.map((x) => <option key={x} value={x}>{qa(`lap.${x}`)}</option>)}</select></label>
@@ -63,6 +69,7 @@ export function MauVaBangRon({ ao, doi, khoa }) {
     <>
       <div className="aq-l">{qa('kieuChuc')}</div>
       <Chon nhan={qa('kieuChuc')} v={ao.d.bangRon || ''} doi={(x) => !khoa && doi({ bangRon: x || (ao.kieu === 'rieng' ? '' : 'khong') })} ds={['', ...BANG_RON].map((x) => [x, qa(`br.${x}`)])} />
+      {ao.d.bangRon && String(ao.chuc).length > BANG_RON_TOI_DA && <p className="aq-kq chu">{qa('bangRonDai', { so: BANG_RON_TOI_DA })}</p>}
       <div className="aq-l">{qa('mauAo')}</div>
       <div className="aq-mau" role="group" aria-label={qa('mauAo')}>{MAU_AO.map((x) => <button type="button" key={x} className={`m-${x}`} aria-pressed={ao.d.mau === x} aria-label={qa(`mau.${x}`)} title={qa(`mau.${x}`)} disabled={khoa} onClick={() => doi({ mau: x })} />)}</div>
     </>
@@ -71,7 +78,7 @@ export function MauVaBangRon({ ao, doi, khoa }) {
 export function ChuyenDong({ ao, doi, khoa }) {
   return (
     <div className="aq-the"><h3>{qa('chuyenDong')}</h3>
-      <div className="aq-cds">{CD_DIP.map((x) => { const [t, g] = qaDs(`cd.${x}`); return <button type="button" key={x} data-cd={x} aria-pressed={ao.d.cd === x} disabled={khoa} onClick={() => doi({ cd: x })}><b>{t}</b>{g && <small>{g}</small>}</button>; })}</div>
+      <div className="aq-cds">{CD_DIP.map((x) => { const [t, g] = qaDs(`cd.${x}`); return <button type="button" key={x} data-cd={x} aria-pressed={(ao.d.cd || 'roi') === x} disabled={khoa} onClick={() => doi({ cd: x })}><b>{t}</b>{g && <small>{g}</small>}</button>; })}</div>
       <p className="aq-nho">{qa('cdGhi')}</p></div>
   );
 }

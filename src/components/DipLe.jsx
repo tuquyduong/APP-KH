@@ -40,7 +40,7 @@ export function dipHienTai() {
       mo: d.anhMo, ngang: d.anhNgang || '', lon: ndHien('hien.dip.anhLon') ? d.anhLon || '' : '', goc: d.anhGoc, the: d.anhThe, canh: d.anhRoi, hoa: d.anhRoi, hoaNha: d.anhNha || d.anhRoi } }; // ndDs đã ghép địa chỉ kho cho mọi ảnh
   }
   if (d.lap && d.anh) return { ...aoSan(d, hom), co };
-  if (d.ma === DUONG_LICH.ma && ndHien('dip.duongLich.hoGuom')) return { ...aoSan({ ...HO_GUOM, ...(d.mau ? { mau: d.mau } : {}), ...(d.cd ? { cd: d.cd } : {}), bangRon: d.bangRon || '' }, hom), co };
+  if (d.ma === DUONG_LICH.ma && ndHien('dip.duongLich.hoGuom')) return { ...aoSan({ ...HO_GUOM, ...(d.mau ? { mau: d.mau } : {}), ...(d.cd ? { cd: d.cd } : {}), toi: !!d.toi, bangRon: d.bangRon || '' }, hom), co };
   // Tết Nguyên đán và Tết Dương lịch: chung ảnh + 9 công tắc của áo Tết, khác chữ (Tết Dương lịch không nhắc năm âm)
   const nam = namTet(hom), mauA = ndHien('dip.tet.mauA'), goc = d.ma === DUONG_LICH.ma ? 'dip.duongLich' : 'dip.tet';
   const dau = (k) => ({ chuc: `${goc}.chuc`, chao: `${goc}.chao`, nhan: `${goc}.nhan`, the: 'dip.tet.anhThe', mo: mauA ? 'dip.tet.anhManMoA' : 'dip.tet.anhManMo' }[k]);

@@ -13,8 +13,8 @@ const So = ({ n, co, cho }) => (co ? <em className={`aq-so ${cho}`}>{n}</em> : n
 const VI_TRI = [4, 30, 52, 74, 92];
 /** Hình bay theo kiểu chuyển động của áo (luật thật trên App: dip_tet.css mục 11). */
 const Bay = ({ ao, n = 5 }) => {
-  const { cd } = ao.d, u = mauCua(ao).a.anhKhac;
-  if (!cd || cd === 'dung' || (!u && cd !== 'tuyet' && cd !== 'khoi')) return null;
+  const cd = ao.d.cd || 'roi', u = mauCua(ao).a.anhKhac;
+  if (cd === 'dung' || (!u && cd !== 'tuyet' && cd !== 'khoi')) return null;
   return <div className={`aq-bay f-${cd}`} aria-hidden="true">{VI_TRI.slice(0, n).map((l, i) => <i key={l} style={{ left: `${l}%`, animationDelay: `${-i * 1.7}s`, ...(cd === 'tuyet' || cd === 'khoi' ? {} : nen(u)) }} />)}</div>;
 };
 /** Chỗ điền của lời chúc trong bản xem: ngày sale hiện số mẫu. */
@@ -23,12 +23,12 @@ const Cum = ({ ao }) => {
   const chuc = chucXem(ao), sang = !mauCua(ao).toi;
   return (
     <div className="aq-cum"><img src={ndAnh('splash.logo')} alt="" /><img src={ndAnh('splash.chu')} alt={nd('brand.ten')} />
-      {chuc && laBangRon(ao.d.bangRon) ? <BangRon kieu={ao.d.bangRon} chu={chuc} nenSang={sang} phu={{ chu: nd('brand.slogan'), dau: {} }} /> : <b>{chuc}</b>}</div>
+      {laBangRon(ao.d.bangRon, chuc) ? <BangRon kieu={ao.d.bangRon} chu={chuc} nenSang={sang} phu={{ chu: nd('brand.slogan'), dau: {} }} /> : <b>{chuc}</b>}</div>
   );
 };
 /** Áo đỏ son (Tết, Tết Dương) có bố cục riêng: logo và lời chúc giữa màn. */
 export const laDoSon = (ao) => ao.kieu === 'tet' || (ao.kieu === 'duongLich' && !ao.hinh);
-const lopNen = (ao) => `${mauCua(ao).toi ? ' toi' : ''}${laDoSon(ao) ? ' tet' : ''}`;
+const lopNen = (ao) => `${mauCua(ao).toi ? ' toi' : ''}${laDoSon(ao) || (ao.kieu === 'rieng' && !ao.d.cd) ? ' tet' : ''}`; // áo quán thêm từ trước (chưa có `cd`) cũng theo bố cục cũ
 export const XemMo = ({ ao, so }) => { const a = mauCua(ao).a; return <div className={`aq-mm${lopNen(ao)}`} data-dip-mau={ao.d.mau} style={nen(a.anhMo)}>{!so && <Bay ao={ao} />}<Cum ao={ao} /><So n={1} co={so} cho="duoi" /></div>; };
 export const XemPc = ({ ao, so }) => { const a = mauCua(ao).a; return <div className={`aq-mm pc${lopNen(ao)}${ao.d.giua ? ' giua' : ''}`} data-dip-mau={ao.d.mau} style={nen(a.anhNgang)}>{!so && <Bay ao={ao} />}<Cum ao={ao} /><So n={2} co={so} cho="duoi" /></div>; };
 export const XemKhach = ({ ao, so }) => { const a = mauCua(ao).a; return <div className={`aq-mm pc mk${lopNen(ao)}${ao.d.giua ? ' giua' : ''}`} data-dip-mau={ao.d.mau} style={nen(a.anhKhach || a.anhNgang)}>{!so && <Bay ao={ao} />}<Cum ao={ao} /><So n={4} co={so} cho="duoi" /></div>; };

@@ -119,7 +119,7 @@ export default function ManDau() {
         <div className="e3-em"><img src={ndAnh('splash.logo')} alt="" {...ndDau('splash.logo')} /></div>
         <div className="e3-tw" role="img" aria-label={nd('brand.ten')}>{chu('w1')}{chu('w2')}{chu('w3')}</div>
         {/* Áo dịp lễ: bố cục thoáng (chủ quán 25.12) — chỉ logo, tên quán, MỘT lời chúc; ngày thường giữ khẩu hiệu */}
-        {tetCo('manMo') ? (dip.ao.chuc && laBangRon(dip.ao.bangRon) ? <BangRon kieu={dip.ao.bangRon} chu={dip.ao.chuc} nenSang={dip.ao.nenSang} phu={{ chu: nd('brand.slogan'), dau: ndDau('brand.slogan') }} {...ndDau(dip.dau('chuc'))} />
+        {tetCo('manMo') ? (laBangRon(dip.ao.bangRon, dip.ao.chuc) ? <BangRon kieu={dip.ao.bangRon} chu={dip.ao.chuc} nenSang={dip.ao.nenSang} phu={{ chu: nd('brand.slogan'), dau: ndDau('brand.slogan') }} {...ndDau(dip.dau('chuc'))} />
           : dip.ao.chuc ? <div className={`tet-chuc${dip.ao.nenSang ? ' nen-sang' : ''}`} {...ndDau(dip.dau('chuc'))}>{dip.ao.chuc}</div> : null) : <>
           <div className="e3-dv" aria-hidden="true"><i /><b /><i /></div>
           <div className="e3-tg khau-hieu" {...ndDau('brand.slogan')}>{nd('brand.slogan')}</div>

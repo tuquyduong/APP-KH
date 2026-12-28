@@ -1,24 +1,31 @@
 // Làm áo mới, ba bước: tên + ngày → hình → xem lại. Chưa lưu gì vào kho nội dung cho tới bước cuối (ảnh thì đã nằm trong kho ảnh).
-import { useMemo, useState } from 'react';
+// Phần làm dở nhớ trên máy của người quản trị: đi sang chỗ vẽ ảnh rồi quay lại, trang có tải lại cũng làm tiếp được.
+import { useEffect, useMemo, useState } from 'react';
 import { qa } from '../noiDung/aoApp.js';
-import { DONG_RIENG, dsAo, ghiAnh, ghiDat, ghiThemAo, lanCua, mauCua, trungNgay } from '../aoApp.js';
+import { DONG_RIENG, dsAo, ghiAnh, ghiDat, ghiThemAo, lanCua, mauCua, tenMoi, trungNgay } from '../aoApp.js';
 import AoXem from './AoXem.jsx';
 import { BoHinh, KhoiLenh } from './AoHinh.jsx';
 import { ChuyenDong, MauVaBangRon, ONgay, kqNgay } from './AoSua.jsx';
 
-export default function AoMoi({ gt, ds, lan, hom, y, doiY, thoi, xong, khiTai }) {
-  const [dong, datDong] = useState({ ...DONG_RIENG, ten: y.dip || '', che: 'lich' });
-  const [buoc, datBuoc] = useState(0);
+const KHOA_DO = 'qt_ao_moi';
+/** Áo đang làm dở: { dong, buoc } hoặc null. */
+export function docDo() { try { const x = JSON.parse(localStorage.getItem(KHOA_DO)); return x && x.dong && typeof x.dong.ten === 'string' ? x : null; } catch { return null; } }
+export function boDo() { try { localStorage.removeItem(KHOA_DO); } catch { /* kho bị chặn: vốn chưa nhớ được */ } }
+
+export default function AoMoi({ gt, ds, hom, y, doiY, thoi, xong, khiTai }) {
+  const [dong, datDong] = useState(() => ({ ...DONG_RIENG, che: 'lich', ...(docDo() || { dong: { ten: y.dip || '' } }).dong }));
+  const [buoc, datBuoc] = useState(() => (docDo() || {}).buoc || 0);
+  useEffect(() => { if (dong.ten || dong.chuc || dong.anhMo) try { localStorage.setItem(KHOA_DO, JSON.stringify({ dong, buoc })); } catch { /* không nhớ được thì làm một mạch */ } }, [dong, buoc]);
   const [xem, datXem] = useState('mo');
   const [ban, datBan] = useState(false);
   const rieng = (k) => (k === 'dip.ds' ? [dong] : gt(k)); // chỉ áo đang làm, để dùng lại đúng các hàm của màn sửa
   const ao = useMemo(() => dsAo(rieng).find((x) => x.id === 'r0'), [dong]);
-  const l = lanCua(ao, hom), trung = trungNgay(ao, ds.map((x) => (x.id === 'r0' ? { ...x, id: '_r0' } : x)), (x) => (x.id === 'r0' ? l : lan({ ...x, id: x.id === '_r0' ? 'r0' : x.id })));
+  const l = lanCua(ao, hom), trung = trungNgay({ ...ao, id: 'moi' }, ds, l);
   const nhan = (ghi) => datDong((d) => { const g = (k) => (k === 'dip.ds' ? [d] : gt(k)); return ghi(g)[0][1][0]; });
   const dat = (x) => nhan((g) => ghiDat(g, ao, x));
   const o = (k, nhanO, goi, max) => <label className="aq-o">{nhanO}<input value={dong[k]} placeholder={goi} maxLength={max} onChange={(e) => datDong({ ...dong, [k]: e.target.value })} data-o={k} /></label>;
   const du = buoc === 0 ? !!dong.ten.trim() : buoc === 1 ? !!mauCua(ao).a.anhMo : true;
-  const toi = () => { if (buoc === 0) doiY({ ...y, dip: dong.ten.trim() }); if (buoc < 2) { datBuoc(buoc + 1); return; } xong(ghiThemAo(gt, { ...dong, ten: dong.ten.trim() })); };
+  const toi = () => { if (buoc === 0) doiY({ ...y, dip: dong.ten.trim() }); if (buoc < 2) { datBuoc(buoc + 1); return; } xong(ghiThemAo(gt, { ...dong, ten: tenMoi(dong.ten.trim(), ds) })); };
   return (
     <div id="ao-moi">
       <div className="aq-dau"><button type="button" className="aq-nut trong" onClick={thoi}>‹ {qa('thoi')}</button><b>{dong.ten || qa('aoMoi')}</b></div>

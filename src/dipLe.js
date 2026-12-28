@@ -176,15 +176,25 @@ export function boDip({ hien, chu, ds }) {
 }
 export const aoCuaNgay = (bo, chuoi) => chonAo(bo.rieng, bo.tet, bo.san, chuoi);
 
-/** Lần mặc gần nhất kể từ `hom` (đang mặc thì trả khoảng đang mặc): { tu, den, so, con } — `con` ≤ 0 là đang mặc; không có trong 420 ngày → null. */
+/** Lần mặc gần nhất kể từ `hom` (đang mặc thì trả khoảng đang mặc): { tu, den, so, con } — `con` ≤ 0 là đang mặc. Dịp "chỉ lần này" đã qua, hoặc dịp hằng năm không có trong 420 ngày → null. */
 export function lanMac(d, hom) {
-  const h = String(hom).slice(0, 10);
-  if (!Number.isFinite(jd(h))) return null;
-  let tu = '';
-  for (let i = -40; i < 420; i++) {
-    const n = congNgay(h, i), co = trongDip(d, n);
-    if (co && !tu) tu = n;
-    if (!co && tu) { if (i > 0) return { tu, den: congNgay(n, -1), so: cachNgayDip(tu, n), con: cachNgayDip(h, tu) }; tu = ''; }
+  const h = String(hom).slice(0, 10), ra = (tu, den) => ({ tu, den, so: cachNgayDip(tu, den) + 1, con: cachNgayDip(h, tu) });
+  if (!laNgay(h)) return null;
+  if (d.lap === '1' && d.ma !== MA_TET) return laNgay(d.tu) && laNgay(d.den) && d.den >= d.tu && d.den >= h ? ra(d.tu, d.den) : null;
+  let tu = h, den = h;
+  if (trongDip(d, h)) { for (let i = 0; i < 366 && trongDip(d, congNgay(tu, -1)); i++) tu = congNgay(tu, -1); } else {
+    let i = 1;
+    while (i < 420 && !trongDip(d, congNgay(h, i))) i++;
+    if (i === 420) return null;
+    tu = den = congNgay(h, i);
   }
-  return null;
+  for (let i = 0; i < 366 && trongDip(d, congNgay(den, 1)); i++) den = congNgay(den, 1);
+  return ra(tu, den);
+}
+/** Đổi một đầu của khoảng ngày; vượt qua đầu kia thì dời đầu kia theo, giữ nguyên số ngày. */
+export function doiNgay(d, x) {
+  const m = { tu: d.tu || '', den: d.den || '', ...x };
+  if (!laNgay(m.tu) || !laNgay(m.den) || m.den >= m.tu || !laNgay(d.tu) || !laNgay(d.den)) return m;
+  const dai = Math.max(0, cachNgayDip(d.tu, d.den));
+  return 'tu' in x ? { ...m, den: congNgay(m.tu, dai) } : { ...m, tu: congNgay(m.den, -dai) };
 }

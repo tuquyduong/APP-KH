@@ -27,8 +27,9 @@ async function chay() {
   const goc = A.dsAo(may());
   k('A1 bảng có đủ áo của danh mục: Tết Dương, Tết Nguyên đán và mọi dịp có sẵn, mỗi áo một mã', goc.length === san.length + 2 && new Set(goc.map((x) => x.id)).size === goc.length);
   k('A2 tám hình theo đúng thứ tự đã duyệt; dịp có sẵn nào cũng đủ tám hình', J(A.KHOA_ANH) === J(['anhMo', 'anhNgang', 'anhLon', 'anhKhach', 'anhGoc', 'anhThe', 'anhNha', 'anhKhac']) && goc.filter((x) => x.kieu === 'san').every((x) => A.KHOA_ANH.every((t) => x.mau[0].a[t])));
-  const cu = (h) => { const g = may(), d = D.chonAo(D.boDip(A.docTu(g)).rieng, D.boDip(A.docTu(g)).tet, D.boDip(A.docTu(g)).san, h); return d ? d.ma : ''; };
-  k('A3 chưa đổi gì: 400 ngày liền, áo trên bảng = áo App chọn', nam.every((h) => ten(may(), h) === cu(h)));
+  const MOC = { '2026-12-29': '', '2026-12-30': 'duongLich', '2027-01-02': 'duongLich', '2027-01-03': '', '2027-01-29': 'ongTao', '2027-01-31': 'tet', '2027-02-14': 'valentine', '2027-02-15': 'tet', '2027-03-03': '', '2027-03-08': 'phuNu83', '2027-05-07': '', '2027-05-08': 'ngayMe', '2027-05-09': 'ngayMe', '2027-06-01': 'thieuNhi', '2027-07-07': '', '2027-09-02': 'quocKhanh', '2027-09-15': 'trungThu', '2027-12-22': 'quanDoi', '2027-12-25': 'noel', '2027-12-26': '' };
+  const sai = Object.entries(MOC).filter(([h, m]) => ten(may(), h) !== m).map(([h, m]) => `${h}: ${ten(may(), h)} ≠ ${m}`);
+  k('A3 chưa đổi gì: đúng lịch đã duyệt (20 ngày mốc ghi tay), ngày thường không áo', !sai.length, sai.join(' · '));
   k('A4 phần đặt lại của mọi dịp mặc định trống', [...san, 'duongLich'].every((m) => J(MUC.get(`dip.${m}.dat`).macDinh) === '[]') && MUC.get('dip.macNgay').macDinh === '');
 
   console.log('B. Đổi trên bảng → khoá đúng luật kho, App mặc đúng');
@@ -36,11 +37,12 @@ async function chay() {
   s.ghi(A.ghiDat(s.g, s.ao('noel'), { tu: '2027-12-20', den: '2027-12-26' }));
   k('B1 đổi ngày Noel 20/12 → 26/12: hai đầu mặc, ngoài khoảng không; lặp hằng năm', ['2027-12-20', '2027-12-26', '2028-12-20'].every((h) => ten(s.g, h) === 'noel' || ten(s.g, h) === 'quanDoi' || h.slice(5) === '12-22') && ten(s.g, '2027-12-27') !== 'noel' && ten(s.g, '2027-12-19') !== 'noel', nam.filter((h) => ten(s.g, h) === 'noel').join());
   k('B2 đổi một thứ không làm mất thứ đã đổi trước', (() => { s.ghi(A.ghiDat(s.g, s.ao('noel'), { cd: 'dung' })); s.ghi(A.ghiDat(s.g, s.ao('noel'), { mau: 'lam' })); s.ghi(A.ghiDat(s.g, s.ao('noel'), { bangRon: 'do' })); const d = s.ao('noel').d; return d.tu === '2027-12-20' && d.cd === 'dung' && d.mau === 'lam' && d.bangRon === 'do'; })(), J(s.v));
-  const trungN = (g, id) => { const ds = A.dsAo(g), lan = (x) => A.lanCua(x, HOM); return A.trungNgay(ds.find((x) => x.id === id), ds, lan).map((x) => x.id); };
+  const trungN = (g, id) => { const ds = A.dsAo(g), ao = ds.find((x) => x.id === id); return A.trungNgay(ao, ds, A.lanCua(ao, HOM)).map((x) => x.id); };
   s = kho();
   s.ghi(A.ghiDat(s.g, s.ao('noel'), { tu: '2027-01-05', den: '2027-01-20', lap: '1' })); s.ghi(A.ghiDat(s.g, s.ao('trungThu'), { tu: '2027-01-08', den: '2027-01-10', lap: '1' }));
   k('B3 báo trùng cả hai chiều', trungN(s.g, 'noel').includes('trungThu') && trungN(s.g, 'trungThu').includes('noel'));
-  k('B4 trùng ngày: áo ít ngày hơn thắng', ten(s.g, '2027-01-09') === 'trungThu' && ten(s.g, '2027-01-07') === 'noel', ten(s.g, '2027-01-09'));
+  const nguoc = kho(); nguoc.ghi(A.ghiDat(nguoc.g, nguoc.ao('trungThu'), { tu: '2027-01-05', den: '2027-01-20', lap: '1' })); nguoc.ghi(A.ghiDat(nguoc.g, nguoc.ao('noel'), { tu: '2027-01-08', den: '2027-01-10', lap: '1' }));
+  k('B4 trùng ngày: áo ít ngày hơn thắng, dù đứng trước hay sau trong danh sách', ten(s.g, '2027-01-09') === 'trungThu' && ten(s.g, '2027-01-07') === 'noel' && ten(nguoc.g, '2027-01-09') === 'noel' && ten(nguoc.g, '2027-01-07') === 'trungThu', ten(nguoc.g, '2027-01-09'));
   s.ghi(A.ghiDat(s.g, s.ao('noel'), { uu: '1' }));
   k('B5 "Ưu tiên áo này" thắng áo ít ngày hơn; bỏ ưu tiên thì về như cũ', ten(s.g, '2027-01-09') === 'noel' && (() => { s.ghi(A.ghiDat(s.g, s.ao('noel'), { uu: '' })); return ten(s.g, '2027-01-09') === 'trungThu'; })());
   s.ghi(A.ghiBat(s.g, s.ao('trungThu'), false));
@@ -54,6 +56,18 @@ async function chay() {
   const cn = goc.find((x) => x.d.lap === 'cn'), g0 = A.lanCua(cn, HOM);
   s = kho(); s.ghi(A.ghiDat(s.g, s.ao(cn.id), { truoc: '3' }));
   k('B10 dịp App tự tính ngày: đổi "mặc sớm" thì ngày đầu lùi đúng, ngày cuối giữ', A.lanCua(s.ao(cn.id), HOM).den === g0.den && D.cachNgayDip(A.lanCua(s.ao(cn.id), HOM).tu, g0.den) === 3 + (g0.so - 1 - D.cachNgayDip(g0.tu, g0.den)), J([g0, A.lanCua(s.ao(cn.id), HOM)]));
+
+  s = kho(); s.ghi(A.ghiDat(s.g, s.ao('valentine'), { tu: '2027-03-01' })); const d1 = { ...s.ao('valentine').d }; s.ghi(A.ghiDat(s.g, s.ao('valentine'), { den: '2027-03-08' })); const d2 = { ...s.ao('valentine').d };
+  k('B11 dời dịp có sẵn sang ngày muộn hơn, đổi từng ô một: ngày vừa gõ giữ nguyên, đầu kia dời theo cùng số ngày', d1.tu === '2027-03-01' && d1.den === '2027-03-02' && d2.tu === '2027-03-01' && d2.den === '2027-03-08' && ten(s.g, '2027-02-14') !== 'valentine', J([d1.tu, d1.den, d2.tu, d2.den]));
+  s.ghi(A.ghiDat(s.g, s.ao('valentine'), { den: '2027-02-10' }));
+  k('B12 kéo ngày cuối về trước ngày đầu: ngày đầu lùi theo', s.ao('valentine').d.den === '2027-02-10' && s.ao('valentine').d.tu === '2027-02-03', J(s.ao('valentine').d));
+  k('B13 khoảng ngược trong kho (sửa tay) thì App bỏ qua, giữ ngày gốc', (() => { const g = may({ 'dip.valentine.dat': [{ tu: '2027-03-09', den: '2027-03-01', lap: 'd' }] }); return ten(g, '2027-02-14') === 'valentine' && ten(g, '2027-03-05') !== 'valentine'; })());
+  const lm = (d, h = HOM) => J(D.lanMac(d, h));
+  k('B14 lần mặc tới: áo một lần còn hơn một năm vẫn đếm đúng; đang mặc dài ngày thì đúng ngày bắt đầu; đã qua thì trống', lm({ lap: '1', tu: '2028-03-01', den: '2028-03-07' }) === J({ tu: '2028-03-01', den: '2028-03-07', so: 7, con: 429 }) && lm({ lap: '1', tu: '2026-10-01', den: '2028-06-30' }).includes('"tu":"2026-10-01"') && lm({ lap: 'd', tu: '2026-10-01', den: '2027-01-15' }).includes('"tu":"2026-10-01"') && lm({ lap: '1', tu: '2026-01-01', den: '2026-12-27' }) === 'null' && lm({ lap: '1', tu: '2026-12-28', den: '2026-12-28' }) === J({ tu: HOM, den: HOM, so: 1, con: 0 }), lm({ lap: '1', tu: '2028-03-01', den: '2028-03-07' }));
+  s = kho(); s.ghi(A.ghiBat(s.g, s.ao('sale'), true)); s.ghi(A.ghiThemAo(s.g, { ten: 'Tuần lễ trà', tu: '2027-03-01', den: '2027-03-07', anhMo: '/anh/dip/noel_mo.webp' }));
+  k('B15 báo trùng cả với dịp lặp nhiều lần trong năm: áo 01 → 07/03 trùng ngày sale 3/3', trungN(s.g, 'r0').includes('sale'), trungN(s.g, 'r0').join());
+  s.ghi(A.ghiDat(s.g, s.ao('sale'), { truoc: '2' }));
+  k('B16 ngày sale mặc sớm 2 ngày: 02/04 mặc, 01/04 chưa', ten(s.g, '2027-04-02') === 'sale' && ten(s.g, '2027-04-01') !== 'sale');
 
   console.log('C. Mẫu hình, áo mới, nhân bản, xoá');
   s = kho(); s.ghi(A.ghiThemMau(s.g, s.ao('noel'), 'Mẫu 2'));
@@ -69,6 +83,9 @@ async function chay() {
   k('C5 xoá áo này không đụng áo kia', A.dsAo(s.g).filter((x) => x.kieu === 'rieng').map((x) => x.ten).join() === 'Khách quen');
   for (const x of goc) s.ghi(A.ghiNhanBan(s.g, x, `${x.ten} (bản sao)`.slice(0, 40)));
   k('C6 nhân bản được MỌI áo, không giá trị nào sai luật kho; mọi bản sao có ảnh màn mở', !s.hong.length && A.dsAo(s.g).filter((x) => x.kieu === 'rieng').length === goc.length + 1 && A.dsAo(s.g).every((x) => x.mau[0].a.anhMo), s.hong[0]);
+  k('C10 nhân bản hai lần: tên khác nhau, không dòng nào bị kho từ chối', (() => { const q = kho(); for (let i = 0; i < 3; i++) q.ghi(A.ghiNhanBan(q.g, q.ao('noel'), A.tenMoi('Noel (bản sao)', A.dsAo(q.g)))); return !q.hong.length && new Set(A.dsAo(q.g).map((x) => x.ten)).size === goc.length + 3; })());
+  k('C11 áo quán thêm từ trước (chưa có chuyển động) chọn băng rôn → sang bố cục mới, App mới vẽ được băng', (() => { const q = kho({ 'dip.ds': [{ ten: 'Cũ', tu: '2027-03-01', den: '2027-03-02', lap: '1', che: 'lich', xen: 'ngan', chuc: 'Chào', nho: '', mau: 'do', nen: 'toi', anhMo: '/anh/dip/noel_mo.webp', anhGoc: '', anhThe: '', anhRoi: '' }] }); q.ghi(A.ghiDat(q.g, q.ao('r0'), { bangRon: 'do' })); return !q.hong.length && !!q.ao('r0').d.cd && q.ao('r0').d.bangRon === 'do'; })());
+  k('C12 thay ảnh tối cho Hồ Gươm → nhớ nền tối (chữ vàng)', (() => { const q = kho(); q.ghi(A.ghiAnh(q.g, q.ao('duongLich'), { anhMo: '/anh/dip/noel_mo.webp' }, 'toi')); return q.ao('duongLich').hinh === 1 && A.mauCua(q.ao('duongLich')).toi; })());
   const s2 = kho(); s2.ghi(A.ghiNhanBan(s2.g, s2.ao('noel'), 'Noel (bản sao)')); const nb = s2.ao('r0');
   k('C7 bản sao Noel: đúng luật kho, đủ tám hình, đang bật nhưng chưa có ngày nên chưa mặc ngày nào', !s2.hong.length && A.KHOA_ANH.every((t) => nb.mau[0].a[t]) && !nb.d.tu && nam.every((h) => ten(s2.g, h) !== 'r0'), s2.hong[0]);
   k('C8 lời chúc: dịp có sẵn ghi vào mục có từ trước, Tết ghi dòng chào', A.ghiChu(s.g, s.ao('noel'), 'chuc', 'x')[0][0] === 'dip.noel.chuc' && A.ghiChu(s.g, s.ao('tet'), 'nho', 'x')[0][0] === 'dip.tet.chao' && [...goc].every((x) => [...A.ghiChu(s.g, x, 'chuc', ''), ...A.ghiChu(s.g, x, 'nho', '')].every(([m]) => MUC.has(m))));
@@ -98,7 +115,8 @@ function khoGia() {
     if (d === '/nhap' && pt === 'GET') return ok({ so_ban: K.ban.so_ban, nhap: Object.values(K.nhap) });
     if (d === '/nhap') { K.nhap[than.khoa] = { khoa: than.khoa, gia_tri: than.gia_tri, nguoi: 'chuquan', luc: `${HOM}T10:00:${String(++K.dem % 60).padStart(2, '0')}` }; return ok({ khoa: than.khoa }); }
     if (d.startsWith('/nhap/')) { const x = decodeURIComponent(d.slice(6)); if (!K.nhap[x]) return { st: 404, o: { error: 'x', code: 'KHONG_TIM_THAY' } }; delete K.nhap[x]; return ok({ khoa: x }); }
-    if (d === '/hen') return ok({ data: [] });
+    if (d === '/hen') return ok({ data: K.hen || [] });
+    if (d.startsWith('/hen/')) { K.hen = []; return ok({}); }
     if (d === '/cap-nhat') { K.ban = { so_ban: K.ban.so_ban + 1, gia_tri: { ...K.ban.gia_tri, ...Object.fromEntries(Object.values(K.nhap).map((x) => [x.khoa, x.gia_tri])) } }; K.nhap = {}; return ok({ so_ban: K.ban.so_ban }); }
     return { st: 404, o: { error: 'x', code: 'KHONG_TIM_THAY' } };
   };
@@ -190,6 +208,27 @@ async function trinhDuyet(pw) {
   k('E10 cả vòng không lỗi trang', !t.loi.length, t.loi[0]);
   await t.context().close();
 
+  // Từng ô ngày một, hai máy cùng sửa, Chế độ sửa đang bật
+  {
+    const K2 = khoGia(); const p = await mo(K2); await p.locator('[data-loc=ca]').click(); await p.locator('[data-ao=valentine]').click();
+    await p.locator('.aq input[type=date]').first().fill('2027-03-01'); await p.locator('.aq input[type=date]').nth(1).fill('2027-03-08');
+    k('E11 đặt "Từ ngày" muộn hơn ngày cuối cũ: ô không nhảy về, lưu đúng 01/03 → 08/03', await doi(p, async () => { const d = (K2.nhap['dip.valentine.dat'] || { gia_tri: [{}] }).gia_tri[0]; return d.tu === '2027-03-01' && d.den === '2027-03-08'; }) && (await p.locator('.aq input[type=date]').first().inputValue()) === '2027-03-01', J(K2.nhap));
+    const dongB = { ten: 'Áo máy B', tu: '', den: '', lap: '1', che: 'lich', xen: 'ngan', chuc: '', nho: '', mau: 'do', nen: 'sang', anhMo: '/anh/dip/noel_mo.webp', anhGoc: '', anhThe: '', anhRoi: '' };
+    await p.locator('#ao-ct .ve').click(); await nut(p, 'Làm áo mới').click(); await p.locator('[data-o=ten]').fill('Áo máy A'); await p.locator('#ao-moi button', { hasText: /^Tiếp$/ }).click();
+    K2.nhap['dip.ds'] = { khoa: 'dip.ds', gia_tri: [dongB], nguoi: 'nv', luc: 'may-b' };
+    await p.reload(); await p.locator('#ao-ds').waitFor();
+    k('E12 đang làm áo mới mà trang tải lại (sang chỗ vẽ ảnh): nút "Làm tiếp" đưa về đúng bước, còn tên', await nut(p, 'Làm tiếp: Áo máy A').isVisible() && await (async () => { await nut(p, 'Làm tiếp').click(); return (await p.locator('.aq-lenh').textContent()).includes('Áo máy A'); })());
+    await p.locator('#ao-moi button', { hasText: 'Thôi' }).click();
+    await p.locator('[data-loc=ca]').click(); await p.locator('.aq-d1', { hasText: 'Áo máy B' }).waitFor();
+    K2.nhap['dip.ds'] = { khoa: 'dip.ds', gia_tri: [dongB, { ...dongB, ten: 'Áo máy B hai' }], nguoi: 'nv', luc: 'may-b-2' };
+    await p.locator('.aq-d1', { hasText: 'Áo máy B' }).locator('.aq-gat').click();
+    k('E13 máy khác vừa thêm áo: máy này không ghi đè, tải bản mới và nói rõ', await doi(p, async () => (await p.locator('.aq-tb').textContent()).includes('Máy khác vừa sửa')) && K2.nhap['dip.ds'].gia_tri.length === 2 && await doi(p, async () => (await p.locator('.aq-d1', { hasText: 'Áo máy B hai' }).count()) === 1), J(K2.nhap['dip.ds'].gia_tri.map((x) => x.ten)));
+    await p.evaluate(() => { sessionStorage.setItem('nd_sua', '1'); }); await p.locator('[data-ao=noel]').click(); await nut(p, 'Xem chạy thật').click();
+    k('E14 đang bật Chế độ sửa vẫn xem chạy được: đúng áo, không thanh sửa', await p.frameLocator('#ao-chay iframe').locator('#splashOverlay .tet-chuc').waitFor({ state: 'attached' }).then(() => true, () => false) && !(await p.frameLocator('#ao-chay iframe').locator('.cms-bar').count()));
+    k('E15 khung chỉ để xem: chạm vào không tới App bên trong, không vào được bằng phím', await p.evaluate(() => { const f = document.querySelector('#ao-chay iframe'), c = f.getBoundingClientRect(); return f.inert && document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2) !== f; }));
+    k('E16 không lỗi trang', !p.loi.length, p.loi[0]); await p.context().close();
+  }
+
   // Khách thật thấy đúng thứ chủ quán vừa đăng
   t = await mo(K, { ao: 0, hom: '2027-01-04', duong: '/', manDau: true });
   const mm = await t.locator('#splashOverlay .bang-ron').waitFor({ state: 'attached' }).then(() => t.evaluate(() => ({ cd: document.documentElement.dataset.dipCd, chu: document.querySelector('#splashOverlay .bang-ron textPath').textContent, nen: document.querySelector('#splashOverlay').innerHTML.includes('valentine') })), () => ({}));
@@ -216,6 +255,11 @@ async function trinhDuyet(pw) {
   k('G4 lưu hỏng: nói rõ, không cho đăng, có "Thử lại"', await doi(t, async () => (await t.locator('#ao-dang').textContent()).includes('Chưa lưu được')) && !(await t.locator('#ao-dang button', { hasText: 'Đăng cho khách' }).count()));
   K.hong = () => false; await nut(t, 'Thử lại').click();
   k('G5 thử lại thì lưu được, không mất thay đổi', await doi(t, async () => Object.keys(K.nhap).some((x) => x.startsWith('hien.dip.'))));
+  K.hen = [{ id: 7, luc: `${HOM}T20:00:00`, nguoi: 'chuquan', khoa: Object.keys(K.nhap), so_muc: 1, ghi_chu: '', trang_thai: 'cho', ly_do: null }]; await t.reload(); await t.locator('.aq #qt-hen').waitFor();
+  await anh(t, '390_hen');
+  k('G7 đã hẹn giờ: thanh dưới ghi giờ hẹn, có khối huỷ lịch', (await t.locator('#ao-dang span').textContent()).includes('đã hẹn 20:00') && await t.locator('.aq #qt-hen button').first().isVisible(), await t.locator('#ao-dang span').textContent());
+  await t.locator('#ao-dang button', { hasText: 'Bỏ' }).click();
+  k('G8 "Bỏ" khi đang hẹn: nói rõ phần đã hẹn vẫn lên App', (await t.locator('.aq-hop').textContent()).includes('Phần đã hẹn giờ vẫn lên App')); await t.keyboard.press('Escape');
   k('G6 không lỗi trang', !t.loi.length, t.loi[0]);
   await t.context().close();
 
@@ -229,7 +273,7 @@ async function trinhDuyet(pw) {
   await t.locator('[data-o=ten]').fill('Sinh nhật quán'); await t.locator('[data-o=chuc]').fill('Mừng sinh nhật quán');
   await t.locator('#ao-moi input[type=date]').first().fill('2027-03-01'); await nut(t, 'Một tuần').click();
   k('H2 "Một tuần": 01/03 → 07/03', (await t.locator('#ao-moi input[type=date]').nth(1).inputValue()) === '2027-03-07');
-  await anh(t, '390_moi_1'); await nut(t, 'Tiếp').click();
+  await anh(t, '390_moi_1'); await t.locator('#ao-moi button', { hasText: /^Tiếp$/ }).click();
   k('H3 bước 2: câu lệnh vẽ tự điền tên dịp', (await t.locator('.aq-lenh').textContent()).includes('Sinh nhật quán'));
   await anh(t, '390_moi_2');
   await t.locator('[data-tai=anhMo]').setInputFiles(to3);
@@ -239,7 +283,7 @@ async function trinhDuyet(pw) {
   for (const [x, f] of [['anhMo', moA], ['anhNgang', ngA], ['to', toA]]) { await t.locator(`[data-tai=${x}]`).setInputFiles(f); await doi(t, async () => /Đạt/.test(await t.locator(`[data-hinh=${x}]`).textContent())); }
   k('H6 ba ảnh → đủ tám hình (App tự cắt)', (await t.locator('.aq-to4 img').count()) === 4 && (await t.locator('[data-hinh=anhNgang] .aq-c1 img').count()) === 2 && /cắt đủ 4 hình/.test(await t.locator('[data-hinh=to]').textContent()), await t.locator('[data-hinh=to]').textContent());
   await t.evaluate(() => document.querySelector('[data-hinh=anhNgang]').scrollIntoView()); await anh(t, '390_moi_2b');
-  await nut(t, 'Tiếp').click(); await anh(t, '390_moi_3');
+  await t.locator('#ao-moi button', { hasText: /^Tiếp$/ }).click(); await anh(t, '390_moi_3');
   await nut(t, 'Xem chạy thật').click(); const kg2 = t.frameLocator('#ao-chay iframe');
   k('H6b áo mới chưa lưu cũng xem chạy thật được', await kg2.locator('#splashOverlay .tet-chuc').waitFor({ state: 'attached' }).then(() => kg2.locator('#splashOverlay .tet-chuc').textContent()).catch(() => '') === 'Mừng sinh nhật quán'); await t.locator('#ao-chay button', { hasText: 'Đóng' }).click();
   await nut(t, 'Lưu vào lịch áo').click();

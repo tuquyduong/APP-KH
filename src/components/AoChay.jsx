@@ -1,9 +1,10 @@
-// Khung "Xem chạy thật" (/admin/ao): mở đúng App khách, mặc áo đang sửa, chạy từ màn mở vào Trang chủ. Cách App nhận áo: src/xemAo.js.
+// Khung "Xem chạy thật" (/admin/ao): mở đúng App khách, mặc áo đang sửa, chạy từ màn mở vào Trang chủ. Chỉ để xem: khung không nhận chạm, nên không đặt đơn hay đăng xuất nhầm trên máy đang cầm. Cách App nhận áo: src/xemAo.js.
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { qa } from '../noiDung/aoApp.js';
 import { giaTriXem } from '../aoApp.js';
 import { MUC, laKhoaAo } from '../khoAo.js';
+import { batSua, dangSua } from '../noiDung/khoNoiDung.js';
 import { Chon } from './AoXem.jsx';
 
 const CO = { dt: [390, 844], pc: [1280, 800] };
@@ -14,6 +15,7 @@ export default function AoChay({ gt, ao, dong }) {
   const [may, datMay] = useState('dt');
   const [lan, datLan] = useState(0);
   const [man, datMan] = useState(() => [window.innerWidth, window.innerHeight]);
+  useState(() => dangSua() && batSua(false)); // khung dùng chung phiên của tab: còn Chế độ sửa thì App trong khung hiện thanh sửa thay vì áo
   window.__aoXem = giaTriXem(gt, ao, [...MUC.keys()].filter(laKhoaAo));
   useEffect(() => {
     const cu = document.activeElement, esc = (e) => { if (e.key === 'Escape') dong(); }, doi = () => datMan([window.innerWidth, window.innerHeight]);
@@ -29,6 +31,6 @@ export default function AoChay({ gt, ao, dong }) {
         <Chon nhan={qa('chay')} v={may} doi={datMay} ds={['dt', 'pc'].map((x) => [x, qa(`chay.${x}`)])} />
         <button type="button" className="aq-nut trong" onClick={() => datLan(lan + 1)}>{qa('chay.lai')}</button></div>
       {giam && <p className="aq-nho">{qa('chay.giam')}</p>}
-      <div className="aq-chay-k" style={{ width: w * tl, height: h * tl }}><iframe key={`${may}${lan}`} src="/" title={qa('chay')} style={{ width: w, height: h, transform: `scale(${tl})` }} /></div>
+      <div className="aq-chay-k" style={{ width: w * tl, height: h * tl }}><iframe inert key={`${may}${lan}`} src="/" title={qa('chay')} style={{ width: w, height: h, transform: `scale(${tl})` }} /></div>
     </div>, document.body);
 }

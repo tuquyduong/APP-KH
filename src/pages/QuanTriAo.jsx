@@ -8,12 +8,13 @@ import { dinhDangNgay } from '../dinhDang.js';
 import { coQuyen, dangNoiDung, hoiBanMoi } from '../noiDung/khoNoiDung.js';
 
 import { qa, tenAo } from '../noiDung/aoApp.js';
-import { KHOA_ANH, aoHomNay, aoMacNgay, dsAo, ghiBat, ghiMacNgay, ghiNhanBan, ghiXoaAo, ghiXoaMau, lanCua, mauCua, trungNgay } from '../aoApp.js';
+import { gioDeDoc } from '../noiDung/quanTri.js';
+import { KHOA_ANH, aoHomNay, aoMacNgay, dsAo, ghiBat, ghiMacNgay, ghiNhanBan, ghiXoaAo, ghiXoaMau, lanCua, mauCua, tenMoi, trungNgay } from '../aoApp.js';
 import { MUC, dungKhoAo, laKhoaAo } from '../khoAo.js';
 import { giaTriChay, hienGiaTri } from '../components/CheDoSuaBang.jsx';
-import DangNoiDung, { cauXong, chuLayLai, chuMat, gopCau } from '../components/DangNoiDung.jsx';
+import DangNoiDung, { DanhSachHen, cauXong, chuLayLai, chuMat, gopCau, lichCuaKhoa } from '../components/DangNoiDung.jsx';
 import AoSua, { Gat } from '../components/AoSua.jsx';
-import AoMoi from '../components/AoMoi.jsx';
+import AoMoi, { boDo, docDo } from '../components/AoMoi.jsx';
 import TrangBoHinh from '../components/AoHinh.jsx';
 import { Chon } from '../components/AoXem.jsx';
 import '../giaoDien/quan_tri_ao.css';
@@ -29,11 +30,11 @@ const bia = (ao) => duongAnh(mauCua(ao).a.anhMo || '') || ndAnh('splash.logo');
 function cauNhap(k, gtMoi, cu, moi) {
   const v = gtMoi(k), chay = giaTriChay(MUC.get(k)), m = /^(hien\.)?dip\.(\w+)(?:\.(\w+))?$/.exec(k) || [];
   if (k === 'dip.ds') {
-    const ra = [], A = cu.filter((x) => x.kieu === 'rieng'), B = moi.filter((x) => x.kieu === 'rieng'), con2 = [...A];
+    const ra = [], A = cu.filter((x) => x.kieu === 'rieng'), B = moi.filter((x) => x.kieu === 'rieng'), con2 = [...A], conTen = new Set(B.map((x) => x.ten)), moiTen = new Set(A.map((x) => x.ten));
     for (const b of B) {
-      const i = con2.findIndex((a) => a.ten === b.ten), a = i >= 0 ? con2.splice(i, 1)[0] : null;
+      const cung = (f) => con2.findIndex(f), i0 = cung((a) => a.ten === b.ten), i = i0 >= 0 || moiTen.has(b.ten) ? i0 : cung((a) => !conTen.has(a.ten) && a.mau[0].a.anhMo && a.mau[0].a.anhMo === b.mau[0].a.anhMo), a = i >= 0 ? con2.splice(i, 1)[0] : null;
       if (!a) { ra.push(qa('mt.them', { ten: tenAo(b), ngay: b.d.tu && b.d.den ? qa('mt.moc', { tu: gon(b.d.tu), den: gon(b.d.den) }) : qa('chuaNgay').toLowerCase() })); continue; }
-      const y = [['ngay', ['tu', 'den', 'lap', 'uu']], ['chu', ['chuc', 'nho', 'bangRon']], ['bat', ['che']], ['khac', ['mau', 'cd', 'nen']]].filter(([, t]) => t.some((x) => a.d[x] !== b.d[x])).map(([t]) => t);
+      const y = [['ngay', ['tu', 'den', 'lap', 'uu']], ['chu', ['chuc', 'nho', 'bangRon']], ['bat', ['che']], ['ten', ['ten']], ['khac', ['mau', 'cd', 'nen']]].filter(([, t]) => t.some((x) => a.d[x] !== b.d[x])).map(([t]) => t);
       if (KHOA_ANH.some((t) => a.mau[0].a[t] !== b.mau[0].a[t])) y.push('hinh');
       if (y.length) ra.push(qa('mt.sua', { ten: tenAo(b), y: y.map((t) => qa(`mt.y.${t}`)).join(', ') }));
     }
@@ -75,7 +76,7 @@ function Hop({ ten, dong, children }) {
 }
 
 export default function QuanTriAo() {
-  const kho = dungKhoAo(), { gt, ghi, tam, nhap } = kho;
+  const kho = dungKhoAo(() => datTb(qa('luuTrung'))), { gt, tam, nhap } = kho;
   const [tab, datTab] = useState('lich');
   const [chon, datChon] = useState(() => new URLSearchParams(location.search).get('ao') || ''); // id áo đang mở; 'moi' = làm áo mới
   const [loc, datLoc] = useState('sap');
@@ -86,7 +87,7 @@ export default function QuanTriAo() {
   const [hong, datHong] = useState('');
   const goc = useRef(null), nho = useRef({}).current;
   const hom = String(bayGio()).slice(0, 10), khoa = !coQuyen('nd_sua'), rong = typeof matchMedia === 'function' && matchMedia(`(min-width:${RONG}px)`).matches;
-  const bao = (t) => { datTb(t); };
+  const bao = (t) => { datTb(t); }, ghi = (g) => { const duoc = kho.ghi(g); if (!duoc) bao(qa('saiLuat')); return duoc; };
   useEffect(() => { if (!tb) return undefined; const h = setTimeout(() => datTb(''), 3200); return () => clearTimeout(h); }, [tb]);
   const taiDau = () => { datHong(''); kho.tai().then(() => { const c = chuLayLai(kho.docCuoi()); if (c) bao(c); }, (e) => datHong(e.message)); };
   useEffect(() => { document.title = qa('tieuDe'); taiDau(); }, []);
@@ -94,6 +95,8 @@ export default function QuanTriAo() {
   const ds = useMemo(() => (nhap ? dsAo(gt) : []), [nhap, tam]);
   /** Lần mặc tới của một áo, nhớ theo ngày của nó (tính 23 áo × 14 tháng mỗi lần gõ phím thì chậm). */
   const lan = (ao) => { const { d } = ao, k = [ao.kieu === 'rieng' ? '' : ao.ma, d.lap, d.tu, d.den, d.truoc, hom].join('|'); if (!(k in nho)) nho[k] = lanCua(ao, hom); return nho[k]; };
+  /** Áo trùng ngày trong một năm, nhớ theo ngày của mọi áo đang bật. */
+  const trung = (ao) => { const k = JSON.stringify([ao.id, ...ds.filter((x) => x.bat || x === ao).map((x) => [x.id, x.d.lap, x.d.tu, x.d.den, x.d.truoc])]); if (nho.trungK !== k) { nho.trungK = k; nho.trungV = trungNgay(ao, ds, lan(ao)).map((x) => x.id); } return nho.trungV.map((id) => ds.find((x) => x.id === id)); };
   if (!nhap) return <div className="aq" id="qt-ao"><div className="aq-o2">{hong ? <><p className="aq-kq chu">{hong}</p><button type="button" className="aq-nut" onClick={taiDau}>{qa('taiLai')}</button></> : <p className="aq-nho">{qa('dangTai')}</p>}</div></div>;
 
   const xep = [...ds].sort((a, b) => ((lan(a) || {}).tu || '9').localeCompare((lan(b) || {}).tu || '9'));
@@ -116,8 +119,11 @@ export default function QuanTriAo() {
   const thieu = ds.filter((x) => x.bat && !(x.kieu !== 'rieng' && x.d.lap !== '1') && (!x.d.tu || !x.d.den)), thieuAnh = ds.filter((x) => x.kieu === 'rieng' && x.bat && !mauCua(x).a.anhMo);
   const hien = loc === 'tat' ? xep.filter((x) => !x.bat) : loc === 'ca' ? xep : xep.filter((x) => x.bat && lan(x)).slice(0, SAP_TOI);
 
+  const do_ = docDo(), lich = lichCuaKhoa(kho.lich), luc = choAo.map((k) => lich[k]).filter(Boolean).sort()[0];
+  const lamHen = async (f, chu) => { datBan(true); try { await f(); bao(chu); } catch (e) { bao(e.message); } await kho.tai().catch(() => {}); datBan(false); };
   const danhSach = (
     <div className="aq-o2" id="ao-ds">
+      <DanhSachHen lich={kho.lich} nhap={nhap} lam={lamHen} khoa={ban} />
       <div className="aq-the"><div className="aq-nay"><span className="h">{nayChay ? <img src={bia(nayChay)} alt="" /> : <img className="logo" src={ndAnh('splash.logo')} alt="" />}</span><div>
         <span className="aq-nho">{qa('nay.nhan')}</span><strong>{nayChay ? tenAo(nayChay) : qa('nay.thuong')}</strong>
         {(nay ? tenAo(nay) : '') !== (nayChay ? tenAo(nayChay) : '') && <p className="aq-kq ok">{qa('nay.sap', { ten: nay ? tenAo(nay) : qa('nay.thuong') })}</p>}
@@ -132,14 +138,14 @@ export default function QuanTriAo() {
           <button type="button" className="mo" data-ao={x.id} onClick={() => mo(x.id)}><img src={bia(x)} alt="" loading="lazy" /><span><b>{tenAo(x)}</b><small>{ngayChu(l)}{l && x.bat ? `, ${con(l)}` : ''}</small></span></button>
           <Gat ao={x} khoa={khoa} doi={() => ghi(ghiBat(gt, x, !x.bat))} /></div>); })}
       {!hien.length && <p className="aq-nho">{qa('loc.trong')}</p>}
-      <button type="button" className="aq-nut vang rong" disabled={khoa} onClick={() => { datY({ ...y, dip: '' }); mo('moi'); }}>{qa('moi')}</button>
+      <button type="button" className="aq-nut vang rong" disabled={khoa} onClick={() => { datY({ ...y, dip: do_ ? do_.dong.ten : '' }); mo('moi'); }}>{do_ && do_.dong.ten ? qa('moiTiep', { ten: do_.dong.ten }) : qa('moi')}</button>
     </div>
   );
   const chiTiet = dangMoi
-    ? <AoMoi gt={gt} ds={ds} lan={lan} hom={hom} y={y} doiY={datY} khiTai={datBan} thoi={() => mo('')} xong={(g) => { ghi(g); datLoc('ca'); mo(`r${ds.filter((x) => x.kieu === 'rieng').length}`); bao(qa('daLuuVao')); }} />
-    : ao ? <AoSua key={ao.id} ao={ao} gt={gt} ghi={ghi} kiemChu={kiemChu} l={lan(ao)} trung={trungNgay(ao, ds, lan)} hom={hom} khoa={khoa} khiTai={datBan} y={{ ...y, dip: tenAo(ao), toi: mauCua(ao).toi }}
+    ? <AoMoi gt={gt} ds={ds} hom={hom} y={y} doiY={datY} khiTai={datBan} thoi={() => { boDo(); mo(''); }} xong={(g) => { if (!ghi(g)) return; boDo(); datLoc('ca'); mo(`r${ds.filter((x) => x.kieu === 'rieng').length}`); bao(qa('daLuuVao')); }} />
+    : ao ? <AoSua key={ao.id} ao={ao} gt={gt} ghi={ghi} kiemChu={kiemChu} l={lan(ao)} trung={trung(ao)} hom={hom} khoa={khoa} khiTai={datBan} y={{ ...y, dip: tenAo(ao), toi: mauCua(ao).toi }}
       ve={() => mo('')} hoiXoa={(x) => datHop({ xoa: x })} macNgay={() => ghi(ghiMacNgay(gt, ao))} moBo={() => { datY({ ...y, dip: tenAo(ao), toi: mauCua(ao).toi }); datTab('bo'); }}
-      nhanBan={() => { ghi(ghiNhanBan(gt, ao, qa('banSao', { ten: tenAo(ao) }))); datLoc('ca'); mo(`r${ds.filter((x) => x.kieu === 'rieng').length}`); }} />
+      nhanBan={() => { if (!ghi(ghiNhanBan(gt, ao, tenMoi(qa('banSao', { ten: tenAo(ao) }), ds)))) return; datLoc('ca'); mo(`r${ds.filter((x) => x.kieu === 'rieng').length}`); }} />
       : <p className="aq-nho">{qa('chonBen')}</p>;
 
   return (
@@ -151,7 +157,7 @@ export default function QuanTriAo() {
         {tab === 'bo' && !dangMoi ? <div className="aq-o2"><TrangBoHinh ds={ds} y={y} doiY={datY} khoa={khoa} moi={() => { datTab('lich'); mo('moi'); }} /></div>
           : <div className="aq-hai" data-xem={ao || dangMoi ? (chon ? 'ct' : 'ds') : 'ds'}>{danhSach}<div className="aq-o2" id="ao-ct">{chiTiet}</div></div>}
       </div>
-      {cho.length > 0 && !dangMoi && <div className="aq-dang" id="ao-dang"><span>{kho.loi ? qa('luuHong', { ly: kho.loi }) : kho.dangLuu || chuaXong ? qa('dangLuu') : qa('chuaDang', { so: cho.length })}</span>
+      {cho.length > 0 && !dangMoi && <div className="aq-dang" id="ao-dang"><span>{kho.loi ? qa('luuHong', { ly: kho.loi }) : kho.dangLuu || chuaXong ? qa('dangLuu') : luc ? qa('daHen', { so: cho.length, luc: gioDeDoc(luc) }) : qa('chuaDang', { so: cho.length })}</span>
         {kho.loi ? <button type="button" className="aq-nut" onClick={kho.xa}>{qa('thuLai')}</button> : <>
           {choAo.length > 0 && !khoa && <button type="button" className="aq-nut trong" disabled={ban} onClick={() => datHop('bo')}>{qa('boHet')}</button>}
           <button type="button" className="aq-nut hong" disabled={ban || chuaXong} onClick={() => datHop('dang')}>{qa('xemDang')}</button></>}</div>}
@@ -160,12 +166,12 @@ export default function QuanTriAo() {
         {choKhac.length > 0 && <><p>{qa('phanKhac')}</p><ul>{choKhac.map((k) => <li key={k}>{MUC.get(k).ten}: {hienGiaTri(MUC.get(k), gt(k))}</li>)}</ul></>}
         {coQuyen('nd_cap_nhat') ? <DangNoiDung nhap={nhap} nut={qa('dangNut')} khoa={ban} taiLai={async () => { await kho.xa(); return kho.tai(); }} dang={dang} bao={bao} ten={(k) => (laKhoaAo(k) && MUC.has(k) ? cauNhap(k, gt, dsChay, ds)[0] || '' : '')} /> : <p className="aq-kq chu">{qa('khongQuyen')}</p>}
         <button type="button" className="aq-nut trong rong" onClick={() => datHop(null)}>{qa('deSau')}</button></Hop>}
-      {hop === 'bo' && <Hop ten={qa('boHoi')} dong={() => datHop(null)}><ul>{cau.map((x) => <li key={x}>{x}</li>)}</ul>
+      {hop === 'bo' && <Hop ten={qa('boHoi')} dong={() => datHop(null)}><ul>{cau.map((x) => <li key={x}>{x}</li>)}</ul>{luc && <p className="aq-kq chu">{qa('boHen')}</p>}
         <div className="aq-hang"><button type="button" className="aq-nut" onClick={() => datHop(null)}>{qa('giuLai')}</button><button type="button" className="aq-nut hong" disabled={ban} onClick={async () => { datBan(true); try { await kho.boAo(); mo(''); } catch (e) { bao(e.message); } datBan(false); datHop(null); }}>{qa('boNut')}</button></div></Hop>}
       {hop === 'mac' && <Hop ten={qa('nay.macKhac')} dong={() => datHop(null)}><p className="aq-nho">{qa('nay.chon')}</p>
         <div className="aq-luoi3">{xep.filter((x) => mauCua(x).a.anhMo).map((x) => <button type="button" key={x.id} data-mac={x.id} onClick={() => { ghi(ghiMacNgay(gt, x)); datHop(null); }}><img src={bia(x)} alt="" loading="lazy" />{tenAo(x)}</button>)}</div><button type="button" className="aq-nut rong" onClick={() => datHop(null)}>{qa('thoi')}</button></Hop>}
       {hop && hop.xoa && ao && <Hop ten={qa(hop.xoa === 'ao' ? 'xoaHoi' : 'xoaMauHoi', { ten: hop.xoa === 'ao' ? tenAo(ao) : mauCua(ao).ten })} dong={() => datHop(null)}><p className="aq-nho">{qa('xoaPhu')}</p>
-        <div className="aq-hang"><button type="button" className="aq-nut" onClick={() => datHop(null)}>{qa('giuLai')}</button><button type="button" className="aq-nut hong" onClick={() => { ghi(hop.xoa === 'ao' ? ghiXoaAo(gt, ao) : ghiXoaMau(gt, ao)); datHop(null); if (hop.xoa === 'ao') mo(''); }}>{qa('xoa')}</button></div></Hop>}
+        <div className="aq-hang"><button type="button" className="aq-nut" onClick={() => datHop(null)}>{qa('giuLai')}</button><button type="button" className="aq-nut hong" disabled={ban} onClick={() => { ghi(hop.xoa === 'ao' ? ghiXoaAo(gt, ao) : ghiXoaMau(gt, ao)); datHop(null); if (hop.xoa === 'ao') mo(''); }}>{qa('xoa')}</button></div></Hop>}
       <div className="aq-tb" role="status" hidden={!tb}>{tb}</div>
     </div>
   );

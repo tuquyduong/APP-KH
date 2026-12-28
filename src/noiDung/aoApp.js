@@ -39,7 +39,7 @@ const CHU = {
   'kq.dang': 'Đang mặc, {ngay}, {so} ngày.', 'kq.mai': 'Ngày mai mặc, {ngay}, {so} ngày.', 'kq.con': 'Còn {con} ngày nữa mặc, {ngay}, {so} ngày.', khoang: '{tu} đến hết {den}',
   trung: 'Trùng {ds}.', trungUu: 'Những ngày trùng, App mặc áo này.', trungNgan: 'Những ngày trùng, App mặc áo của quán trước, rồi tới áo ít ngày hơn.', uuTien: 'Ưu tiên áo này', boUu: 'Để App tự chọn',
   loiChuc: 'Lời chúc', tenDip: 'Tên dịp', tenGoi: 'Ví dụ: Sinh nhật quán', chucMo: 'Trên màn mở', chucGoi: 'Ví dụ: Mừng sinh nhật quán', nhoNha: 'Dòng nhỏ ở Trang chủ', chaoNha: 'Dòng dưới lời chào ở Trang chủ',
-  kieuChuc: 'Kiểu chữ', 'br.': 'Chữ thường', 'br.do': 'Băng rôn đỏ', 'br.vang': 'Băng rôn vàng', giuCho: 'Giữ nguyên {ds}, App tự điền.', chuSai: 'Chưa lưu: lời này quá dài hoặc thiếu {ds}.', chuDai: 'Chưa lưu: lời này dài quá {so} chữ.',
+  kieuChuc: 'Kiểu chữ', 'br.': 'Chữ thường', 'br.do': 'Băng rôn đỏ', 'br.vang': 'Băng rôn vàng', giuCho: 'Giữ nguyên {ds}, App tự điền.', chuSai: 'Chưa lưu: lời này quá dài hoặc thiếu {ds}.', bangRonDai: 'Lời chúc dài quá {so} chữ nên App hiện chữ thường, không có băng rôn.', chuDai: 'Chưa lưu: lời này dài quá {so} chữ.',
   mauAo: 'Màu áo', 'mau.do': 'Đỏ son', 'mau.hong': 'Hồng sen', 'mau.xanh': 'Xanh lá', 'mau.lam': 'Xanh đêm', 'mau.cam': 'Cam thu', 'mau.tim': 'Tím', 'mau.dong': 'Đồng',
   chuyenDong: 'Chuyển động', cdGhi: 'App lấy hình nhỏ của áo để bay. Hình góc tự đung đưa, hình ở nút tự lắc nhẹ. Chạm từng kiểu rồi nhìn khung xem trước.',
   'cd.roi': 'Rơi nhẹ|hoa, lá, cánh đào', 'cd.bay': 'Bay lên|bóng, tim', 'cd.luon': 'Lượn|bướm, hoa', 'cd.luot': 'Lướt ngang|chim, cá', 'cd.lap': 'Lấp lánh|sao, lá vàng', 'cd.tuyet': 'Tuyết rơi|Noel', 'cd.khoi': 'Khói trà|ấm áp', 'cd.dung': 'Đứng yên|',
@@ -57,13 +57,13 @@ const CHU = {
   'cach.1': 'Dán câu lệnh vào Gemini hoặc ChatGPT. Máy vẽ ảnh 1 trước.', 'cach.2': 'Chưa ưng thì nói chỗ cần sửa. Ưng rồi thì gõ “tiếp” để máy vẽ ảnh 2, rồi ảnh 3.', 'cach.3': 'Lưu cả ba ảnh về máy.', 'cach.4': 'Tải ba ảnh lên ở phần dưới. App tự cắt, tách nền và báo ảnh nào chưa đạt.', 'cach.4moi': 'Bấm Làm áo mới ở dưới. App tự cắt, tách nền và báo ảnh nào chưa đạt.',
   chiLam: 'Chị làm', appLam: 'App tự làm', chiLamDs: 'Đặt tên dịp, ngày mặc và lời chúc|Tải 3 ảnh lên|Xem lại rồi bấm Đăng cho khách',
   appLamDs: 'Cắt 3 ảnh thành 8 hình, tách nền, nén nhẹ|Đặt từng hình vào đúng chỗ, kể cả banner Trang chủ|Đặt logo, chọn màu chữ sáng hay tối theo ảnh|Cho hình chuyển động|Mặc áo đúng ngày, hết ngày tự về áo thường',
-  aoMoi: 'Áo mới', 'buoc.0': '1. Tên và ngày', 'buoc.1': '2. Hình', 'buoc.2': '3. Xem lại', tai3: 'Tải ba ảnh lên', luuPhu: 'Lưu xong vẫn chưa lên App. Chị bấm Đăng cho khách thì khách mới thấy.', quayLai: 'Quay lại', tiep: 'Tiếp', luuVao: 'Lưu vào lịch áo', daLuuVao: 'Đã lưu vào lịch áo',
+  aoMoi: 'Áo mới', 'buoc.0': '1. Tên và ngày', 'buoc.1': '2. Hình', 'buoc.2': '3. Xem lại', tai3: 'Tải ba ảnh lên', luuPhu: 'Lưu xong vẫn chưa lên App. Chị bấm Đăng cho khách thì khách mới thấy.', quayLai: 'Quay lại', tiep: 'Tiếp', luuVao: 'Lưu vào lịch áo', daLuuVao: 'Đã lưu vào lịch áo', moiTiep: 'Làm tiếp: {ten}', saiLuat: 'Chưa lưu được: đã có một áo giống hệt.',
 
-  chuaDang: '{so} thay đổi chưa đăng', dangLuu: 'Đang lưu nháp…', luuHong: 'Chưa lưu được: {ly}', thuLai: 'Thử lại', xemDang: 'Đăng cho khách', boHet: 'Bỏ',
+  chuaDang: '{so} thay đổi chưa đăng', dangLuu: 'Đang lưu nháp…', luuHong: 'Chưa lưu được: {ly}', thuLai: 'Thử lại', daHen: '{so} thay đổi chưa đăng, đã hẹn {luc}', luuTrung: 'Máy khác vừa sửa cùng chỗ này. Em đã tải bản mới nhất, chị xem rồi sửa lại.', boHen: 'Phần đã hẹn giờ vẫn lên App đúng giờ. Muốn thôi thì huỷ lịch hẹn ở trên trước.', xemDang: 'Đăng cho khách', boHet: 'Bỏ',
   dangHoi: 'Đăng cho khách?', khachThay: 'Khách sẽ thấy:', dangNut: 'Đăng', deSau: 'Để sau', boHoi: 'Bỏ mọi thay đổi về áo chưa đăng?', boNut: 'Bỏ hết', phanKhac: 'Đăng cùng lúc các thay đổi khác của App:', khongQuyen: 'Tài khoản này chưa được đăng nội dung cho khách.',
   'mt.bat': '{ten}: bật', 'mt.tat': '{ten}: tắt', 'mt.dat': '{ten}: {y}', 'mt.goc': 'về như ban đầu', 'mt.uu': 'ưu tiên khi trùng ngày', 'mt.hinh': 'mẫu hình {so}', 'mt.mau': '{ten}: các mẫu hình thêm', 'mt.chuc': '{ten}: lời chúc “{v}”', 'mt.nho': '{ten}: dòng ở Trang chủ “{v}”', 'mt.anh': '{ten}: đổi {hinh}',
   'mt.ngay': 'Mặc ngay áo {ten}', 'mt.lich': 'Về mặc theo lịch', 'mt.them': '{ten}: áo mới, {ngay}', 'mt.xoa': '{ten}: xoá', 'mt.sua': '{ten}: sửa {y}', 'mt.moc': 'mặc {tu} → {den}', 'mt.cd': 'chuyển động {ten}', 'mt.som': 'mặc sớm {so} ngày', 'mt.mauAo': 'màu {ten}',
-  'mt.y.ngay': 'ngày', 'mt.y.hinh': 'hình', 'mt.y.chu': 'lời chúc', 'mt.y.bat': 'bật tắt', 'mt.y.khac': 'màu, chuyển động',
+  'mt.y.ngay': 'ngày', 'mt.y.hinh': 'hình', 'mt.y.chu': 'lời chúc', 'mt.y.bat': 'bật tắt', 'mt.y.ten': 'tên', 'mt.y.khac': 'màu, chuyển động',
   'dip.duongLich': 'Tết Dương lịch', 'dip.tet': 'Tết Nguyên đán', khongTen: 'Áo chưa đặt tên',
 };
 /** Chữ theo khoá, điền {…}. Khoá lạ → báo lỗi ngay (bài thử quét mọi khoá đang dùng). */

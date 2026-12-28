@@ -9,7 +9,9 @@ const KIEU = {
 };
 const RONG_CHU = 0.47; // bề rộng trung bình một chữ của EB Garamond 600 so với cỡ chữ
 export const coChuBangRon = (chu, kieu) => { const k = KIEU[kieu]; return Math.min(k.coLon, Math.floor(k.rong / Math.max(1, chu.length * RONG_CHU))); };
-export const laBangRon = (kieu) => !!KIEU[kieu];
+/** Dài hơn số chữ này thì chữ trên băng quá nhỏ → màn mở hiện chữ thường. */
+export const BANG_RON_TOI_DA = 28;
+export const laBangRon = (kieu, chu) => !!KIEU[kieu] && !!chu && chu.length <= BANG_RON_TOI_DA;
 
 export default function BangRon({ kieu, chu, phu, nenSang, ...them }) {
   const k = KIEU[kieu], ma = `br${useId().replace(/\W/g, '')}`;
