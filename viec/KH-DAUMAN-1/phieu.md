@@ -16,7 +16,7 @@ src/pages/TracNghiem.jsx
 src/pages/TracNghiemKetQua.jsx
 src/pages/ViTien.jsx
 src/noiDung/nd/tienIch.js
-src/noiDung/nd/keHoach.js
+src/giaoDien/chinh_sach.css
 src/giaoDien/giaoDien.css
 src/giaoDien/mat_khau.css
 src/giaoDien/giao_hang.css
@@ -27,6 +27,6 @@ viec/KH-DAUMAN-1/*
 viec/KH-DAUMAN-1/so_anh/*
 ## Nghiệm thu
 - `thu_KHDAUMAN1` đỏ trên gốc, xanh sau vá (đo 35 màn ở 360, 390, 1280). `--day-du`, hai cổng xanh.
-- Không thêm chữ mới cho khách; hai chữ đổi mặc định (`vk.goiYDc`, `kh.badgeNg`) vẫn sửa được ở /admin.
+- Không thêm chữ mới cho khách; chữ đổi mặc định (`vk.goiYDc`) vẫn sửa được ở /admin.
 ## Câu hỏi
 (không)
