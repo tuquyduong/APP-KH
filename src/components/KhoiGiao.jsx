@@ -190,7 +190,7 @@ export function HoiViTri({ d, nut, dong }) {
   return (
     <BangNoi tieuDe={<span {...ndDau('gh.viTri.hoi')}>{nd('gh.viTri.hoi', { ten })}</span>} nhan={nd('gh.viTri.hoi', { ten })} phu={chu ? <span {...ndDau('hs.khach')}>{chu}</span> : null} dong={dong}>
       <div className="bqc gh-hoi-vt">
-        {nut.map(([k, b, bam], i) => <button key={k} type="button" className={i ? 'ghost-btn' : 'checkout-btn'} onClick={bam} {...ndDau(k)}>{nd(k, b)}</button>)}
+        {nut.map(([k, b, bam], i) => <button key={k} type="button" className={i ? 'ghost-btn' : 'checkout-btn giua'} onClick={bam} {...ndDau(k)}>{nd(k, b)}</button>)}
       </div>
     </BangNoi>
   );

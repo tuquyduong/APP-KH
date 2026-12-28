@@ -17,7 +17,7 @@ export default function TracNghiem({ tn, lui, vaoLam, moKetQua }) {
   const the = klLuu ? THE_CHAT[klLuu.picks[0]] : null;
   return (
     <Man id="tc">
-      <DauManCon canTrai tieuDe={nd('tn.tieuDe')} phu={nd('tn.phu')} lui={lui} />
+      <DauManCon tieuDe={nd('tn.tieuDe')} phu={nd('tn.phu')} lui={lui} />
       <div className="pt-hero">
         <div className="pt-medal"><img src={ndAnh('tn.anh')} width="70" height="70" alt="" {...ndDau('tn.anh')} /></div>
         <Chu k="tn.nhan" as="div" className="pt-k" />

@@ -88,7 +88,7 @@ export default function TracNghiemKetQua({ tn, menu, lui, lamLai, chonMon, moHoT
 
   return (
     <Man id="tcr">
-      <DauManCon canTrai tieuDe={nd('tnk.tieuDe')} phu={nd('tnk.phu')} lui={lui} />
+      <DauManCon tieuDe={nd('tnk.tieuDe')} phu={nd('tnk.phu')} lui={lui} />
       <div className="tcr-hero">
         <div className="tcr-medal" style={{ '--c': the.mau }}><AnhTheChat khoa={picks[0]} s={88} /></div>
         <Chu k={kl.kind === 'none' ? 'tnk.ketQuaCuaBan' : 'tnk.coXuHuong'} as="div" className="k" />
