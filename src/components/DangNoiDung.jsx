@@ -105,7 +105,7 @@ export function DanhSachHen({ lich, nhap, lam, khoa, ten = () => '' }) {
 
 /** Câu về nháp để riêng của lần đăng bị dở, theo lần đọc nháp gần nhất `d` (layNhap): vừa lấy lại / còn cất trên máy này. */
 export const chuLayLai = (d) => (d.daTra ? qt('henDaTra', { so: d.daTra }) : d.conLai ? qt('henConCat', { so: d.conLai }) : '');
-export const gopCau = (...c) => c.filter(Boolean).join('. ');
+export const gopCau = (...c) => c.filter(Boolean).map((x) => x.replace(/\.$/, '')).join('. ');
 /** Câu báo sau khi đăng / hẹn xong. */
 export const cauXong = (r) => (r.hen ? qt('henXong', { luc: r.hen.luc, so: r.hen.so_muc }) : qt('daCapNhat', { so: r.so_ban }));
 /** Nháp chưa lưu trả được mà máy cũng không cất được (trình duyệt chặn kho): nói rõ phần nào phải nhập lại. */

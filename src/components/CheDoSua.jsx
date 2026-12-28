@@ -50,7 +50,7 @@ export default function CheDoSua({ di, ds }) {
   const [ghiChu, datGhiChu] = useState('');
   const [dang, datDang] = useState(false);
   const [tb, datTb] = useState('');
-  const nhapRef = useRef({}), layLai = useRef({}); // layLai: { daTra, conLai } của lần đọc nháp gần nhất
+  const nhapRef = useRef({}), layLai = useRef({}), daBaoCat = useRef(false); // layLai: { daTra, conLai } của lần đọc nháp gần nhất
   const khoDon = dungKho(cuaDon.kho);
   const [phone, datPhone] = useState(null); // khung .phone của App — chỉ có sau lần gắn đầu
   useLayoutEffect(() => { datPhone(document.querySelector('.phone')); }, []);
@@ -63,7 +63,8 @@ export default function CheDoSua({ di, ds }) {
       datSoBan(d.so_ban);
       if (d.so_ban !== banDangDung().so_ban) await hoiBanMoi();
       layLai.current = d;
-      if (d.daTra) datTb(chuLayLai(d));
+      if (chuLayLai(d) && (d.daTra || !daBaoCat.current)) datTb(chuLayLai(d));
+      daBaoCat.current = !!d.conLai; // "còn cất trên máy" chỉ báo một lần, không lặp mỗi lần đọc nháp
       if (!dangSua()) return b; // đã tắt / thoát trong lúc chờ → KHÔNG bật lại lớp nháp (D4)
       datNhap(b);
       return b;
