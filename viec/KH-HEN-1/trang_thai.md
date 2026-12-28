@@ -10,3 +10,5 @@
 ## CHƯA KIỂM
 - Máy chủ thật (chỉ đọc mã POS và kho giả theo hợp đồng v2); Safari iPhone thật (ô chọn giờ).
 - Khe vài trăm mili giây giữa lúc đọc lại và lúc máy chủ nhận: muốn kín thì POS cho `cap-nhat` nhận danh sách khoá (viết thư).
+
+HEAD ĐÃ KIỂM: 9542e00c2abbfd6990602d3dbd46e6d890faeff4
