@@ -522,12 +522,11 @@ async function trinhDuyet(pw, k) {
   }
   const mo = async (t, duong) => { await t.goto(GOC_URL + duong); await t.waitForSelector('.phone'); };
   const bangNgay = (t) => t.locator('[role=dialog]');
-  const nutPill = (t, chu) => t.locator('.bn-hang .filter-pill', { hasText: chu });
   const moKhungNhac = async (t) => {
     await mo(t, '/kehoach'); await t.getByText('Tháng 11 · 2026').waitFor();
     await t.locator('.cd.today').first().click(); await bangNgay(t).waitFor();
     await t.getByLabel('Tên việc').fill('Uống thuốc tối');
-    await nutPill(t, 'Hẹn giờ nhắc').click(); await t.locator('.bn-khung .filter-pill').first().click();
+    await t.locator('.bn-hang .filter-pill').nth(1).click(); // nút chuông (KH-NHAC-4)
     await t.waitForTimeout(400);
   };
   const ghiTen = (t, ten) => t.evaluate((n) => window.__ghi.filter((g) => g.ten === n), ten);

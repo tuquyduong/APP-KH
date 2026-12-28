@@ -8,6 +8,7 @@ import { boMa } from './diaChiGiao.js';
 import { KE_HOACH } from './noiDung/nd/keHoach.js';
 import { SEASON, WD, THU_NGAN } from './noiDung/coDinh/lich.js';
 import { tiengDoc } from './tiengNhac.js';
+import { luiDoc, viecHoan } from './nhacHoan.js';
 import { docNgay, ngayChuoi, viecNgay, cacLan, daXongLan as daXong, jd as jdNgay, chuoiJd, GIO_RE, HAN_NHAC, LAN_XONG_TOI_DA, chuNhac, nhacTuPhut, gioPhut, amSangDuong, ngayKeTiep, soNgayThang, lichAm, CHU_KY, sapHang, trangThaiHang, trangThaiGiay, homNayThuoc, chuKyHomNay, trangThaiXe, chuHang, chuGiay, gioThuocChuaUong, chuKyTrong } from './kehoachLap.js';
 export { themXe, suaXe, datKmXe, xoaXe, doiNhacXe, ghiXongHang, ghiLanSua, luuHang, xoaHang, datNgayGiay, themThuoc, xoaThuoc, doiNhacThuoc, doiUong, bayNgayThuoc } from './kehoachXe.js';
 export { chuHang, chuGiay, chuLich, chuXe, gioThuocChuaUong, chuKyTrong, batChuKy, tatChuKy, ghiKyMoi, doiDaiChuKy, doiHanhChuKy, doiNhacChuKy } from './kehoachLap.js';
@@ -226,17 +227,17 @@ export const TEN_NGUOI_TOI_DA = 40;
 export const CO_CHU = { nho: 14, lon: 26, mac: 17, buoc: 2 };
 const TOI_DA_TICK = 60; // số cặp dịp:năm giữ lại
 const vkTrong = () => ({ ten: null, ho: null, dc: null, nm: null, fs: CO_CHU.mac, tick: {}, nhac: {} });
-export const keHoachTrong = () => ({ viec: [], leNhac: {}, nguoi: [], vk: vkTrong(), xe: [], thuoc: [], thuocXong: {}, chuKy: chuKyTrong() });
+export const keHoachTrong = () => ({ viec: [], leNhac: {}, nguoi: [], vk: vkTrong(), xe: [], thuoc: [], thuocXong: {}, chuKy: chuKyTrong(), lui: [] });
 const MOC_NHAC_NGUOI = [null, 480, -240, -3840]; // giá trị lưu (phút): không · 8h cùng ngày · 20h hôm trước · 8h trước 3 ngày
 /** [[chữ, giá trị]…] của chọn "Nhắc trước" ở bảng người thân — chữ ở danh mục (kh.nhacNguoi0–3). */
 export const nhacNguoi = () => MOC_NHAC_NGUOI.map((ph, i) => [nd(`kh.nhacNguoi${i}`), ph]);
-const LOAI_LAP = ['ngay', 'tuan', 'thang', 'nam', 'amlich', 'sau'];
+const LOAI_LAP = ['ngay', 'tuan', 'thang', 'nam', 'namam', 'amlich', 'sau'];
 
 const nhacHopLe = (n) => n === null || typeof n === 'boolean' || (Number.isInteger(n) && n >= HAN_NHAC[0] && n <= HAN_NHAC[1]);
 /** Kiểu lặp đọc từ bản lưu: hỏng → undefined (việc coi như không lặp). */
 function lapDoc(l) {
   if (!l || typeof l !== 'object' || !LOAI_LAP.includes(l.k) || !Number.isInteger(l.n) || l.n < 1 || l.n > 365) return undefined;
-  return { k: l.k, n: l.k === 'amlich' ? 1 : l.n, den: docNgay(l.den) ? l.den : '' };
+  return { k: l.k, n: l.k === 'amlich' || l.k === 'namam' ? 1 : l.n, den: docNgay(l.den) ? l.den : '' };
 }
 function viecHopLe(v) {
   return v && typeof v === 'object' && typeof v.id === 'string' && v.id && !!docNgay(v.ngay) && (v.gio === '' || GIO_RE.test(v.gio))
@@ -295,6 +296,7 @@ export function docKeHoach(k = kho) {
     tho.nguoi.forEach((p) => { const x = nguoiDoc(p); if (x && !ids.has(x.id) && bang.nguoi.length < TOI_DA_NGUOI) { ids.add(x.id); bang.nguoi.push(x); } });
   }
   bang.vk = vkDoc(tho.vk);
+  bang.lui = luiDoc(tho.lui);
   const ids = new Set();
   (Array.isArray(tho.xe) ? tho.xe : []).forEach((x) => { const v = xeDoc(x); if (v && !ids.has(v.id) && bang.xe.length < TOI_DA.xe) { ids.add(v.id); bang.xe.push(v); } });
   (Array.isArray(tho.thuoc) ? tho.thuoc : []).forEach((t) => { const v = thuocDoc(t); if (v && !ids.has(v.id) && bang.thuoc.length < TOI_DA.thuoc) { ids.add(v.id); bang.thuoc.push(v); } });
@@ -304,7 +306,7 @@ export function docKeHoach(k = kho) {
 }
 /** Ghi bản lưu; kho bị chặn → false (màn KHÔNG được báo "đã lưu"). */
 export function ghiKeHoach(bang, k = kho) {
-  try { lay(k).setItem(KHOA_KE_HOACH, JSON.stringify({ v: 1, viec: bang.viec, leNhac: bang.leNhac, nguoi: bang.nguoi, vk: bang.vk, xe: bang.xe, thuoc: bang.thuoc, thuocXong: bang.thuocXong, chuKy: bang.chuKy })); return true; } catch { return false; }
+  try { lay(k).setItem(KHOA_KE_HOACH, JSON.stringify({ v: 1, viec: bang.viec, leNhac: bang.leNhac, nguoi: bang.nguoi, vk: bang.vk, xe: bang.xe, thuoc: bang.thuoc, thuocXong: bang.thuocXong, chuKy: bang.chuKy, ...(bang.lui && bang.lui.length ? { lui: bang.lui } : {}) })); return true; } catch { return false; }
 }
 /** Nút "Xoá toàn bộ dữ liệu Kế hoạch trên máy này". Kho chặn → false. */
 export function xoaKeHoach(k = kho) {
@@ -333,7 +335,7 @@ export function suaViec(bang, id, nhap) {
   const moi = { id, ...v, xong: goc.xong, ...(giuLan ? { lanXong: goc.lanXong, ...(goc.moc ? { moc: goc.moc } : {}) } : {}) };
   return { ...bang, viec: bang.viec.map((x) => (x.id === id ? moi : x)) };
 }
-export const xoaViec = (bang, id) => ({ ...bang, viec: bang.viec.filter((v) => v.id !== id) });
+export const xoaViec = (bang, id) => ({ ...bang, viec: bang.viec.filter((v) => v.id !== id), ...(bang.lui ? { lui: bang.lui.filter((l) => l.id !== id) } : {}) });
 /** Bật / tắt nhắc một ngày lễ theo MÃ lễ (`holList(...)[i].ma`), không theo tên — đổi tên ở /admin không làm mất nhắc. */
 export const doiNhacLe = (bang, khoa) => {
   const le = { ...bang.leNhac }, ma = maTheoKhoa().get(khoa);
@@ -412,11 +414,12 @@ export function bangCoNhac(bangGoc, homNay, xung) {
     const n = chuKyHomNay(bang.chuKy, h);
     if (n.nextJ >= h) ao.push({ id: 'ck', ngay: chuoiJd(n.nextJ), gio: '', tieu: nd('chuky.loiNhac'), nhac: -CHU_KY.nhacTruoc * 1440 + 480, xong: false, ao: true, rieng: true });
   }
+  ao.push(...viecHoan(bang, ao));
   return ao.length ? { ...bang, viec: [...bang.viec, ...ao] } : bang;
 }
 
 /** Việc ảo của dải / thanh nhắc (id do bangCoNhac đặt) → tiện ích cần mở (thuốc · xe · chu kỳ); việc khác → null (mở bảng ngày). */
-export const tienIchCuaNhac = (v) => (!v.ao ? null : /^th:/.test(v.id) ? 'uongthuoc' : /^xe/.test(v.id) ? 'xeco' : v.id === 'ck' ? 'chuky' : null);
+export const tienIchCuaNhac = (v) => (!v.ao ? null : v.lui ? v.lui.di || null : /^th:/.test(v.id) ? 'uongthuoc' : /^xe/.test(v.id) ? 'xeco' : v.id === 'ck' ? 'chuky' : null);
 
 // ----- VĂN KHẤN: giá trị điền sẵn (E1) -----
 /** Chữ đầu của họ tên ("Nguyễn Văn An" → "Nguyễn"). */

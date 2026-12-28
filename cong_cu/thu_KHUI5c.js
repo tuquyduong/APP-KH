@@ -178,6 +178,7 @@ async function trinhDuyet(pw) {
   const luuTho = async (t) => JSON.parse(await t.evaluate(() => localStorage.getItem('kh_kehoach') || '{"viec":[]}')).viec;
   const bangNgay = (t) => t.locator('[role=dialog]');
   const nutPill = (t, chu) => t.locator('.bn-hang .filter-pill', { hasText: chu });
+  const nutLuu = (t) => t.locator('.nv-luu');
 
   // ----- 1. Bấm ngày → bảng; chỉ gõ tên + Thêm
   await ca('ngay', {}, async (t, loi, hop) => {
@@ -187,14 +188,15 @@ async function trinhDuyet(pw) {
     await t.locator('.cd:not(.out)', { has: t.locator('b', { hasText: /^20$/ }) }).first().click();
     await bangNgay(t).waitFor();
     const dau = await bangNgay(t).innerText();
-    k('A1 chạm ngày 20 → bảng nổi từ dưới lên: "Thứ Sáu, 20/11", dòng âm lịch, ✕; mục "Trong ngày" có Nhà giáo Việt Nam; "Việc của tôi · 0 việc"', /Thứ Sáu, 20\/11/.test(dau) && /âm/.test(dau) && /Trong ngày/.test(dau) && /Nhà giáo Việt Nam/.test(dau) && /Việc của tôi · 0 việc/.test(dau) && (await t.getByRole('button', { name: 'Đóng' }).count()) === 1);
-    await t.getByLabel('Tên việc').fill('Gọi điện'); await bangNgay(t).getByRole('button', { name: 'Thêm', exact: true }).click();
-    await bangNgay(t).getByText('Việc của tôi · 1 việc').waitFor();
+    k('A1 (đổi ở KH-NHAC-4) chạm ngày 20 → bảng nổi "Đặt việc nhắc" có lịch tháng, "Thứ Sáu, 20/11", dòng âm lịch, Nhà giáo Việt Nam, ✕', /Đặt việc nhắc/.test(dau) && /Tháng 11 · 2026/.test(dau) && /Thứ Sáu, 20\/11/.test(dau) && /tháng \d+ âm/.test(dau) && /Nhà giáo Việt Nam/.test(dau) && (await t.getByRole('button', { name: 'Đóng' }).count()) === 1);
+    k('A4 (đổi ở KH-NHAC-4) hai nút một hàng: "Lặp lại" · chuông', (await t.locator('.bn-hang .filter-pill').allInnerTexts()).join('|') === '↻ Lặp lại|🔔 Chuông của App');
+    await t.getByLabel('Tên việc').fill('Gọi điện'); await nutLuu(t).click();
+    await bangNgay(t).waitFor({ state: 'detached' });
     const v = (await luuTho(t))[0];
-    k('A4 chỉ gõ tên rồi Thêm là xong: việc cả ngày (gio rỗng), không nhắc, không lặp; ô trống lại; bảng giữ mở; báo "Đã thêm: Gọi điện"', v && v.tieu === 'Gọi điện' && v.ngay === '2026-11-20' && v.gio === '' && v.nhac === null && !v.lap && (await t.getByLabel('Tên việc').inputValue()) === '' && (await bangNgay(t).count()) === 1 && (await t.locator('.toast').innerText()).includes('Đã thêm: Gọi điện'));
-    k('A4 ba nút một hàng, chữ mờ khi chưa chọn: "Giờ sự kiện" · "Hẹn giờ nhắc" · "Lặp lại"; không tiêu đề "GIỜ (24 giờ)" / "Không đặt giờ"', (await t.locator('.bn-hang .filter-pill').allInnerTexts()).join('|') === '🕘 Giờ sự kiện|🔔 Hẹn giờ nhắc|↻ Lặp lại' && !/GIỜ \(24 giờ\)|Không đặt giờ/.test(await bangNgay(t).innerText()));
+    k('A4 (đổi ở KH-NHAC-4) chỉ gõ tên rồi bấm nút to là xong: 08:00 đúng ngày, nhắc đúng giờ, không lặp; bảng đóng; báo "Sẽ nhắc «Gọi điện»"', v && v.tieu === 'Gọi điện' && v.ngay === '2026-11-20' && v.gio === '08:00' && v.nhac === 480 && !v.lap && (await t.locator('.toast').innerText()).includes('Sẽ nhắc «Gọi điện»'), JSON.stringify(v));
     k('A5 thêm xong → ô ngày 20 có chuông "Việc của tôi" (biểu tượng sẵn của bộ demo), khác chấm ngày lễ', (await t.locator('.cd', { has: t.locator('b', { hasText: /^20$/ }) }).first().locator('.cd-chuong').count()) === 1 && (await t.locator('.cd.hol .dh').count()) >= 1);
     // Đóng: ✕, Esc, nền mờ, vuốt xuống
+    await t.locator('.cd:not(.out)', { has: t.locator('b', { hasText: /^20$/ }) }).first().click(); await bangNgay(t).waitFor();
     await t.getByRole('button', { name: 'Đóng' }).click();
     k('A1 đóng bằng ✕', (await bangNgay(t).count()) === 0);
     const cell = () => t.locator('.cd:not(.out)', { has: t.locator('b', { hasText: /^20$/ }) }).first();
@@ -216,30 +218,30 @@ async function trinhDuyet(pw) {
     await mo(t, '/kehoach'); await t.getByText('Tháng 11 · 2026').waitFor();
     await t.locator('.cd:not(.out)', { has: t.locator('b', { hasText: /^20$/ }) }).first().click(); await bangNgay(t).waitFor();
     await t.getByLabel('Tên việc').fill('Mua hoa');
-    await nutPill(t, 'Giờ sự kiện').click();
     const gio = bangNgay(t).getByRole('spinbutton', { name: 'Giờ', exact: true });
     await gio.waitFor();
-    k('A4 mở khung "Giờ sự kiện": bánh xoay 24 giờ (giờ + phút), mặc định 08:00; nút đổi chữ thành "🕘 08:00"; nhắc tự đặt "Đúng giờ"', (await gio.getAttribute('aria-valuetext')) === '08' && (await nutPill(t, '08:00').count()) === 1 && (await nutPill(t, 'Đúng giờ').count()) === 1);
+    k('A4 (đổi ở KH-NHAC-4) con lăn giờ để sẵn, không phải mở khung: 24 giờ, mặc định 08:00; nút to "Nhắc tôi · Thứ Sáu 20/11, 08:00"', (await gio.getAttribute('aria-valuetext')) === '08' && (await gio.locator('div').count()) === 24 && (await nutLuu(t).innerText()) === 'Nhắc tôi · Thứ Sáu 20/11, 08:00');
     await gio.focus(); await t.keyboard.press('ArrowDown');
-    k('A4 phím ↓ trên bánh xoay giờ: 08 → 09, nút thành "🕘 09:00" và nhắc đúng giờ đi theo', (await gio.getAttribute('aria-valuetext')) === '09' && (await nutPill(t, '09:00').count()) === 1);
+    k('A4 phím ↓ trên con lăn giờ: 08 → 09, nút to đi theo', (await gio.getAttribute('aria-valuetext')) === '09' && /, 09:00$/.test(await nutLuu(t).innerText()));
     await gio.evaluate((e) => { e.scrollTop = 36 * 14; });
-    for (let i = 0; i < 10 && (await gio.getAttribute('aria-valuetext')) !== '14'; i++) { await t.waitForTimeout(100); await t.clock.runFor(200); } // bánh xoay chờ 90 ms sau khi ngừng cuộn mới chốt giá trị — đồng hồ giả phải chạy
-    k('A4 vuốt (cuộn) bánh xoay giờ tới dòng 14 → "🕘 14:00"', (await nutPill(t, '14:00').count()) === 1, (await t.locator('.bn-hang').innerText()).replace(/\n/g, ' | ') + ' · giờ=' + (await gio.getAttribute('aria-valuetext')));
-    await bangNgay(t).getByRole('button', { name: 'Cả ngày (không giờ)' }).click();
-    k('A4 "Cả ngày (không giờ)" bỏ giờ: nút về "Giờ sự kiện" và bỏ nhắc kiểu "trước N phút"', (await nutPill(t, 'Giờ sự kiện').count()) === 1 && (await nutPill(t, 'Đúng giờ').count()) === 0);
-    await nutPill(t, 'Giờ sự kiện').click(); await gio.waitFor(); await gio.focus(); await t.keyboard.press('ArrowDown');
-    await t.locator('.bn-hang .filter-pill').nth(1).click(); // nút giữa (nhắc đã tự đặt "Đúng giờ" nên chữ không còn là "Hẹn giờ nhắc")
-    k('A4 chạm nút khác thì khung kia tự đóng: chỉ MỘT khung (.bn-khung) mở', (await t.locator('.bn-khung').count()) === 1 && (await gio.count()) === 0);
+    for (let i = 0; i < 10 && (await gio.getAttribute('aria-valuetext')) !== '14'; i++) { await t.waitForTimeout(100); await t.clock.runFor(200); } // con lăn chờ 90 ms sau khi ngừng cuộn mới chốt giá trị — đồng hồ giả phải chạy
+    k('A4 vuốt (cuộn) con lăn giờ tới dòng 14 → 14:00', /, 14:00$/.test(await nutLuu(t).innerText()), await nutLuu(t).innerText());
+    await bangNgay(t).getByRole('button', { name: 'Cả ngày', exact: true }).click();
+    k('A4 "Cả ngày" bỏ giờ: con lăn ẩn, nhắc về sáng cùng ngày 08:00', (await gio.count()) === 0 && (await nutPill(t, 'Cùng ngày lúc 08:00').count()) === 1 && /cả ngày$/.test(await nutLuu(t).innerText()));
+    await bangNgay(t).getByRole('button', { name: 'Đặt giờ' }).click(); await gio.waitFor(); await gio.focus(); await t.keyboard.press('ArrowDown');
+    await nutPill(t, 'Lặp lại').click(); await nutPill(t, 'Chuông của App').click();
+    k('A4 chạm nút khác thì khung kia tự đóng: chỉ MỘT khung (.bn-khung) mở', (await t.locator('.bn-khung').count()) === 1);
     const nhacChu = await t.locator('.bn-khung').innerText();
-    k('C2 việc có giờ: nút nhanh Đúng giờ · Trước 15 phút · Trước 1 giờ · Trước 1 ngày + "Chọn ngày giờ khác…" + "Không nhắc"; dòng "Nhắc hiện khi bạn đang mở App."', ['Đúng giờ', 'Trước 15 phút', 'Trước 1 giờ', 'Trước 1 ngày', 'Chọn ngày giờ khác…', 'Không nhắc', 'Nhắc hiện khi bạn đang mở App.'].every((c) => nhacChu.includes(c)));
+    k('C2 việc có giờ: nút nhanh Đúng giờ · Trước 15 phút · Trước 1 giờ · Trước 1 ngày + "Chọn ngày giờ khác…" + "Không nhắc"; ngoài khung có dòng "Nhắc hiện khi bạn đang mở App."', ['Đúng giờ', 'Trước 15 phút', 'Trước 1 giờ', 'Trước 1 ngày', 'Chọn ngày giờ khác…', 'Không nhắc'].every((c) => nhacChu.includes(c)) && (await bangNgay(t).innerText()).includes('Nhắc hiện khi bạn đang mở App.'));
     await t.locator('.bn-khung .filter-pill', { hasText: 'Chọn ngày giờ khác…' }).click();
     const bn = (ten) => bangNgay(t).getByRole('spinbutton', { name: ten, exact: true });
     k('C2 "Chọn ngày giờ khác…" → bánh xoay 3 cột: ngày trước · giờ · phút', (await bn('Số ngày trước').count()) === 1 && (await bn('Giờ nhắc').count()) === 1 && (await bn('Phút nhắc').count()) === 1);
     await bn('Số ngày trước').focus(); await t.keyboard.press('ArrowDown');
     k('C2 chọn "2 ngày trước lúc 20:00" → nút "🔔 Trước 2 ngày lúc 20:00"', (await nutPill(t, 'Trước 2 ngày lúc 20:00').count()) === 1);
     await t.locator('.bn-khung').getByRole('button', { name: 'Xong', exact: true }).click();
-    await bangNgay(t).getByRole('button', { name: 'Thêm', exact: true }).click(); await bangNgay(t).getByText('Việc của tôi · 1 việc').waitFor();
+    await nutLuu(t).click(); await bangNgay(t).waitFor({ state: 'detached' });
     const v = (await luuTho(t))[0];
+    await t.locator('.cd:not(.out)', { has: t.locator('b', { hasText: /^20$/ }) }).first().click(); await bangNgay(t).waitFor();
     k('C2 lưu đúng: giờ 09:00, nhac = −2 ngày + 20:00 = −1680 phút (từ 00:00 của ngày việc), cùng ngày 20/11', v && v.gio === '09:00' && v.nhac === -1680 && v.ngay === '2026-11-20');
     k('A3 dòng việc trong bảng: giờ · tên · hạn bằng chữ ("hạn 20/11") · 🔔 chữ nhắc', /09:00/.test(await bangNgay(t).locator('.ag').innerText()) && /hạn 20\/11/.test(await bangNgay(t).locator('.ag').innerText()) && /Trước 2 ngày lúc 20:00/.test(await bangNgay(t).locator('.ag').innerText()));
   });
@@ -248,17 +250,20 @@ async function trinhDuyet(pw) {
   await ca('lap', {}, async (t) => {
     await mo(t, '/kehoach'); await t.getByText('Tháng 11 · 2026').waitFor();
     await t.locator('.cd.today').first().click(); await bangNgay(t).waitFor();
-    k('A1 bảng hôm nay: tiêu đề "Hôm nay"', /^Hôm nay/.test(await bangNgay(t).innerText()));
+    k('A1 (đổi ở KH-NHAC-4) bảng hôm nay: "Chủ nhật, 8/11", con lăn ở giờ tròn kế tiếp (10:00)', /Chủ nhật, 8\/11/.test(await bangNgay(t).innerText()) && (await bangNgay(t).getByRole('spinbutton', { name: 'Giờ', exact: true }).getAttribute('aria-valuetext')) === '10');
     await t.getByLabel('Tên việc').fill('Mua quà 20/11'); await t.keyboard.press('Enter');
     await t.waitForFunction(() => document.querySelector('.toast.show'));
     const v1 = (await luuTho(t))[0];
-    k('B1 ở bảng ngày 8 gõ "Mua quà 20/11" + Enter → việc vào 20/11 (tên "Mua quà", không kèm ngày); báo "Đã thêm vào 20/11"; bảng ngày 8 vẫn 0 việc', v1 && v1.tieu === 'Mua quà' && v1.ngay === '2026-11-20' && (await t.locator('.toast').innerText()).includes('Đã thêm vào 20/11') && /Việc của tôi · 0 việc/.test(await bangNgay(t).innerText()));
+    k('B1 ở bảng ngày 8 gõ "Mua quà 20/11" + Enter → việc vào 20/11 (tên "Mua quà", không kèm ngày); báo có "Thứ Sáu 20/11"', v1 && v1.tieu === 'Mua quà' && v1.ngay === '2026-11-20' && (await t.locator('.toast').innerText()).includes('Thứ Sáu 20/11'));
+    await t.locator('.cd.today').first().click(); await bangNgay(t).waitFor();
+    k('B1 bảng ngày 8 vẫn chưa có việc', (await bangNgay(t).locator('.ag').count()) === 0);
     await t.getByLabel('Tên việc').fill('Uống thuốc bổ'); await nutPill(t, 'Lặp lại').click();
     await t.locator('.bn-khung .filter-pill', { hasText: 'Sau khi xong…' }).click();
     k('C1 "Sau khi xong…" hiện thêm 7 · 30 · 60 · 90 ngày; mặc định 30 ngày được chọn; nút đổi chữ "↻ Sau khi xong 30 ngày"', (await t.locator('.bn-khung .filter-pill.active').allInnerTexts()).includes('30 ngày') && (await nutPill(t, 'Sau khi xong 30 ngày').count()) === 1 && (await t.locator('.bn-khung .filter-pill', { hasText: /^(7|60|90) ngày$/ }).count()) === 3);
     await t.locator('.bn-khung').getByRole('button', { name: 'Xong', exact: true }).click();
-    await bangNgay(t).getByRole('button', { name: 'Thêm', exact: true }).click(); await bangNgay(t).getByText('Việc của tôi · 1 việc').waitFor();
-    await bangNgay(t).getByRole('button', { name: 'Đánh dấu xong' }).click();
+    await nutLuu(t).click(); await bangNgay(t).waitFor({ state: 'detached' });
+    await t.locator('#viecNay').getByRole('button', { name: 'Đánh dấu xong' }).click();
+    await t.waitForFunction(() => /Đã xong/.test((document.querySelector('.toast.show') || {}).innerText || ''));
     await t.waitForFunction(() => document.querySelector('.toast.show'));
     const sau = (await luuTho(t)).find((x) => x.tieu === 'Uống thuốc bổ');
     k('C1+E1 tick "Uống thuốc bổ" (sau khi xong 30 ngày) → dời sang 8/12; thông báo "Đã xong Uống thuốc bổ" KHÔNG nút Hoàn tác (đổi ở KH-UI-5d)', sau.ngay === '2026-12-08' && /Đã xong Uống thuốc bổ/.test(await t.locator('.toast').first().innerText()) && (await t.locator('.toast.co-nut, .toast button').count()) === 0);
@@ -270,16 +275,16 @@ async function trinhDuyet(pw) {
     await t.locator('#timViec').fill('ca phe');
     k('E2 tìm "ca phe" (bỏ dấu) → "Cà phê với bạn"; không có việc khác', (await t.locator('#timKetQua').innerText()).includes('Cà phê với bạn') && !(await t.locator('#timKetQua').innerText()).includes('Đi khám'));
     await t.locator('#timKetQua .tl-row').click(); await bangNgay(t).waitFor();
-    k('E2 chạm kết quả → mở bảng của ngày đó (12/11)', /Thứ Năm, 12\/11/.test(await bangNgay(t).innerText()) && (await bangNgay(t).innerText()).includes('Cà phê với bạn'));
+    k('E2 (đổi ở KH-NHAC-4) chạm kết quả → mở thẳng "Sửa việc nhắc" của việc đó (12/11)', /Sửa việc nhắc/.test(await bangNgay(t).innerText()) && /Thứ Năm, 12\/11/.test(await bangNgay(t).innerText()) && (await t.getByLabel('Tên việc').inputValue()) === 'Cà phê với bạn');
     await t.keyboard.press('Escape'); await t.locator('#timViec').fill('');
     await t.locator('.cd.today').first().click(); await bangNgay(t).waitFor();
     await bangNgay(t).locator('.ti', { hasText: 'Đi khám răng' }).click();
-    k('A3 chạm tên việc → form sửa có sẵn tên, giờ 10:00 ("🕘 10:00"), nhắc "Trước 15 phút" ("🔔 Trước 15 phút"), nút Lưu / Xoá việc', (await t.getByLabel('Tên việc').inputValue()) === 'Đi khám răng' && (await nutPill(t, '10:00').count()) === 1 && (await nutPill(t, 'Trước 15 phút').count()) === 1 && (await bangNgay(t).getByRole('button', { name: 'Xoá việc' }).count()) === 1);
-    await t.getByLabel('Tên việc').fill('Đi khám mắt'); await bangNgay(t).getByRole('button', { name: 'Lưu', exact: true }).click();
+    k('A3 chạm tên việc → form sửa có sẵn tên, giờ 10:00, nhắc "Trước 15 phút" ("🔔 Trước 15 phút"), nút Lưu / Xoá việc', (await t.getByLabel('Tên việc').inputValue()) === 'Đi khám răng' && /, 10:00$/.test(await nutLuu(t).innerText()) && (await nutPill(t, 'Trước 15 phút').count()) === 1 && (await bangNgay(t).getByRole('button', { name: 'Xoá việc' }).count()) === 1);
+    await t.getByLabel('Tên việc').fill('Đi khám mắt'); await nutLuu(t).click(); await bangNgay(t).waitFor({ state: 'detached' });
     k('A3 sửa tên → lưu "Đi khám mắt", giữ giờ + nhắc', (await luuTho(t)).find((x) => x.id === 'a').tieu === 'Đi khám mắt' && (await luuTho(t)).find((x) => x.id === 'a').nhac === 585);
-    await bangNgay(t).locator('.ti', { hasText: 'Đi khám mắt' }).click(); await bangNgay(t).getByRole('button', { name: 'Xoá việc' }).click();
+    await t.locator('#viecNay .ti', { hasText: 'Đi khám mắt' }).click(); await bangNgay(t).getByRole('button', { name: 'Xoá việc' }).click();
     await bangNgay(t).getByRole('button', { name: 'Xoá', exact: true }).click();
-    await t.waitForFunction(() => document.querySelector('.toast.show'));
+    await t.waitForFunction(() => /Đã xoá/.test((document.querySelector('.toast.show') || {}).innerText || ''));
     k('E1 xoá việc → hỏi lại một lần rồi xoá luôn: "Đã xoá «Đi khám mắt»" không Hoàn tác; việc mất khỏi máy', /Đã xoá «Đi khám mắt»/.test(await t.locator('.toast').first().innerText()) && (await t.locator('.toast button').count()) === 0 && !(await luuTho(t)).some((x) => x.id === 'a'));
   });
 
@@ -325,7 +330,7 @@ async function trinhDuyet(pw) {
   await ca('nhac2', { luu: { kh_kehoach: JSON.stringify({ v: 1, viec: [{ id: 'n', ngay: '2026-11-08', gio: '09:20', tieu: 'Hẹn bác sĩ', nhac: 545, xong: false }], leNhac: {}, anBanner: '' }) } }, async (t) => {
     await mo(t, '/trangchu'); await t.clock.runFor(6 * 60 * 1000); await t.locator('.dai-nhac').waitFor();
     await t.locator('.dai-nhac .bao-don-xem').click(); await bangNgay(t).waitFor();
-    k('C2 nút "Xem" của dải → mở màn Kế hoạch và bảng của ngày 8/11 (Hôm nay) có việc "Hẹn bác sĩ"', /^Hôm nay/.test(await bangNgay(t).innerText()) && (await bangNgay(t).innerText()).includes('Hẹn bác sĩ'));
+    k('C2 nút "Xem" của dải → mở màn Kế hoạch và bảng của ngày 8/11 (Hôm nay) có việc "Hẹn bác sĩ"', /Chủ nhật, 8\/11/.test(await bangNgay(t).innerText()) && (await bangNgay(t).innerText()).includes('Hẹn bác sĩ'));
   });
 
   // ----- 7. Mọi cỡ màn: không tràn ở 360 / 430
@@ -338,7 +343,7 @@ async function trinhDuyet(pw) {
       await t.locator('.cd:not(.out)', { has: t.locator('b', { hasText: /^20$/ }) }).first().click(); await bangNgay(t).waitFor();
       await nutPill(t, 'Lặp lại').click();
       const b = await t.evaluate(() => { const p = document.querySelector('.bang-noi .panel'); return { w: p.scrollWidth - p.clientWidth, nut: [...document.querySelectorAll('.bn-hang .filter-pill')].map((e) => e.scrollWidth - e.clientWidth), dong: document.documentElement.scrollWidth - innerWidth }; });
-      k(`A4 ${rong}px: bảng ngày + 3 nút + khung Lặp lại không tràn ngang`, b.w <= 1 && b.dong <= 1, JSON.stringify(b));
+      k(`A4 ${rong}px: bảng ngày + 2 nút + khung Lặp lại không tràn ngang`, b.w <= 1 && b.dong <= 1, JSON.stringify(b));
     });
   }
   await trinh.close();

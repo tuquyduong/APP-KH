@@ -4,20 +4,21 @@ import '../giaoDien/tien_ich.css';
 import { bayGio } from '../bayGio.js';
 import { ghepMon } from '../tracNghiem.js';
 import { TU_KHOA_MON } from '../noiDung/theChat.js';
-import { homNayTuGio, ngayChuoi, docNgay, theNgay, luoiThang, leTrongThang, chuThich, upList, bangCoNhac, conLai, dayThang } from '../kehoach.js';
-import { viecNgay, nhacDangCo, quaHan, danhDauNgay, timViec, tickLan, jd, dm } from '../kehoachLap.js';
+import { homNayTuGio, ngayChuoi, docNgay, theNgay, leTrongThang, chuThich, upList, bangCoNhac, conLai, dayThang } from '../kehoach.js';
+import { viecNgay, nhacDangCo, quaHan, timViec, tickLan, jd, dm } from '../kehoachLap.js';
 import Man from '../components/Man.jsx';
 import { Ico, DenLong } from '../components/BieuTuong.jsx';
 import { AnhMon } from '../components/MonO.jsx';
 import BangNgay, { HangViec } from '../components/BangNgay.jsx';
+import LichThang from '../components/LichThang.jsx';
 import BangQuaHan from '../components/BangQuaHan.jsx';
 import { nd, ndPhan, ndDau, ndHien } from '../noiDung/nd.js';
-import { quyenNhacMay, xinQuyenNhacMay } from '../iphone.js';
-import { THU_NGAN } from '../noiDung/coDinh/lich.js';
+import { quyenNhacMay, xinQuyenNhacMay, moCaiDatApp } from '../iphone.js';
+import { dungKhungV2 } from '../dungKhung.js';
 import Thongbao from '../components/Thongbao.jsx';
 import { bam } from '../components/bam.js';
 import { TranhTienIch } from '../components/BieuTuongTienIch.jsx';
-import { dungKeHoach, dungPhut, layNgayMo, SU_KIEN_MO_NGAY, hoSoKhach, moMucSapToi, tienIchCuaNhac, ocNac, dongBoNhac } from '../components/dungKeHoach.js';
+import { dungKeHoach, dungPhut, layNgayMo, SU_KIEN_MO_NGAY, SU_KIEN_QUYEN_NHAC, hoSoKhach, moMucSapToi, tienIchCuaNhac, ocNac, dongBoNhac } from '../components/dungKeHoach.js';
 
 // Lưới 6 ô của demo (patch35 TOOLS): [mã tiện ích, tên, biểu tượng, mã nhãn chuThich].
 const TIEN_ICH = [['theomua', 'fan', 'mua'], ['vankhan', 'book', 'vk'], ['ngaycannho', 'gift', 'ngay'], ['xeco', 'scooter', 'xe'], ['uongthuoc', 'mortar', 'thuoc'], ['chuky', 'moon', 'chuky']]; // tên ô: khoá kh.o.<mã>
@@ -46,40 +47,48 @@ export default function KeHoach({ san = true, lui, moTienIch, moTracNghiem, coKe
   const [mo0] = useState(layNgayMo); // { ngay, moBang }: mở từ "Sắp tới" / dải nhắc việc / kết quả tìm
   const [chon, datChon] = useState(() => docNgay(mo0.ngay) || homNay);
   const [thang, datThang] = useState(() => ({ y: chon.y, m: chon.m }));
-  const [bangNgay, datBangNgay] = useState(mo0.moBang && !!docNgay(mo0.ngay));
+  const [bangNgay, datBangNgay] = useState(mo0.moBang && docNgay(mo0.ngay) ? { xem: true } : null); // bảng Đặt việc nhắc: null | { suaId?, xem? }
   const [bangQua, datBangQua] = useState(false);
   const [tim, datTim] = useState('');
   const [tb, datTb] = useState('');
   const [hoiXoa, datHoiXoa] = useState(false);
-  // Nhắc trên điện thoại (KH-IOS-WEB-1 C3): CHỈ trong khung App iPhone (ngoài khung quyenNhacMay() trả { bo_qua } → không dải). 'hoi' = chưa hỏi quyền · 'huongdan' = khách vừa từ chối (không hỏi lại).
+  // Nhắc trên điện thoại (KH-IOS-WEB-1 C3): CHỈ trong khung App iPhone (ngoài khung quyenNhacMay() trả { bo_qua } → không dải). 'hoi' = chưa hỏi quyền · 'huongdan' = khách đã từ chối (không hỏi lại, chỉ đường mở Cài đặt).
   const [dai, datDai] = useState(null);
-  useEffect(() => { let huy = false; quyenNhacMay().then((r) => { if (!huy && r && r.quyen === 'chua_hoi') datDai('hoi'); }); return () => { huy = true; }; }, []);
-  const batNhacMay = () => xinQuyenNhacMay().then((r) => { if (r.quyen === 'cho_phep') { datDai(null); dongBoNhac(bang); } else if (r.quyen === 'tu_choi') datDai('huongdan'); });
+  const theoQuyen = (q) => datDai(q === 'chua_hoi' ? 'hoi' : q === 'tu_choi' ? 'huongdan' : null);
+  useEffect(() => {
+    let huy = false;
+    quyenNhacMay().then((r) => { if (!huy && r) theoQuyen(r.quyen); });
+    const nghe = (e) => theoQuyen(e.detail && e.detail.quyen); // vừa trả lời hộp hỏi mở từ nút "Nhắc tôi"
+    window.addEventListener(SU_KIEN_QUYEN_NHAC, nghe);
+    return () => { huy = true; window.removeEventListener(SU_KIEN_QUYEN_NHAC, nghe); };
+  }, []);
+  const khungMoi = dungKhungV2();
+  const batNhacMay = () => xinQuyenNhacMay().then((r) => { if (r.quyen === 'cho_phep') dongBoNhac(bang); if (r.quyen) theoQuyen(r.quyen); });
 
   // Lưu + báo (chủ quán 09.11: xoá rồi thì xoá luôn; tick nhầm thì bấm lại ô tròn).
-  const lam = (moi, chu) => {
+  const lam = (moi, chu, tuy) => {
     if (!san) { datTb(nd('ti.chuaSan')); return false; }
-    if (!luu(moi)) { datTb(nd('kh.loiKho')); return false; }
+    if (!luu(moi, tuy)) { datTb(nd('kh.loiKho')); return false; }
     datTb(chu);
     return true;
   };
-  const moNgay = (d, m, y) => { chonNgay(d, m, y); datBangNgay(true); };
+  const moNgay = (d, m, y, cach = {}) => { chonNgay(d, m, y); datBangNgay(cach); };
   useEffect(() => {
-    const nhay = () => { const { ngay, moBang } = layNgayMo(); const n = docNgay(ngay); if (n) { datChon(n); datThang({ y: n.y, m: n.m }); datBangNgay(!!moBang); datBangQua(false); } };
+    const nhay = () => { const { ngay, moBang } = layNgayMo(); const n = docNgay(ngay); if (n) { datChon(n); datThang({ y: n.y, m: n.m }); datBangNgay(null); datBangQua(false); if (moBang) setTimeout(() => datBangNgay({ xem: true }), 0); } };
     window.addEventListener(SU_KIEN_MO_NGAY, nhay);
     return () => window.removeEventListener(SU_KIEN_MO_NGAY, nhay);
   }, []);
-  const doiThang = (n) => { let m = thang.m + n, y = thang.y; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } datThang({ y, m }); };
   const chonNgay = (d, m, y) => { datChon({ d, m, y }); if (m !== thang.m) datThang({ y, m }); };
   const veHomNay = () => { datChon(homNay); datThang({ y: homNay.y, m: homNay.m }); };
   const xungKh = xungCho !== undefined ? xungCho : hoSoKhach().xung_ho;
   const bangNhac = bangCoNhac(bang, homNay, xungKh); // + sinh nhật, giỗ, dịp cúng đã bật nhắc (việc ảo chỉ để tính chuông / nhắc)
-  const dauNgay = (() => { const l0 = jd({ d: 1, m: thang.m, y: thang.y }) - 7; return danhDauNgay(bangNhac, l0, l0 + 50, homNay); })(); // phủ cả ô tháng trước / sau trên lưới
-  const coViec = (d, m, y) => dauNgay.get(jd({ d, m, y }));
 
   const the = theNgay(chon, homNay);
-  const o = luoiThang(thang.y, thang.m, homNay, chon, coViec);
-  const viec = viecNgay(bang, ngayChuoi(chon));
+  const viec = viecNgay(bang, ngayChuoi(chon)), viecNay = viecNgay(bang, ngayChuoi(homNay));
+  const hangViec = (v) => (
+    <HangViec key={v.id} v={v} homNay={homNay} mo={() => { const n = docNgay(v.ngay); moNgay(n.d, n.m, n.y, { suaId: v.id }); }}
+      tick={() => lam(tickLan(bang, v.id, v.ngay, homNay), v.xong ? nd('kh.boDau') : nd('kh.daXong', { tieu: v.tieu }))} />
+  );
   const nhac = nhacDangCo(bangNhac, gioCho || bayGio(), homNay);
   const nQua = quaHan(bang, homNay).length, ketQuaTim = timViec(bang, tim).slice(0, 20);
   const xung = xungKh, sapToi = upList(homNay, bang, xung);
@@ -92,29 +101,32 @@ export default function KeHoach({ san = true, lui, moTienIch, moTracNghiem, coKe
       <DauMan tieuDe={nd('kh.tieuDe')} phu={nd('kh.phu')} khoaTieuDe="kh.tieuDe" khoaPhu="kh.phu" lui={lui}
         phai={<div className="today-btn" {...bam(veHomNay)} {...ndDau('kh.homNay')}>{nd('kh.homNay')}</div>} />
       <div id="calNoti">
-        {nhac.map((x) => <div key={x.v.id + x.ngay} className="nt-bar on" {...bam(() => { const di = tienIchCuaNhac(x.v); if (di) { moTienIch(di); return; } const n = docNgay(x.ngay); moNgay(n.d, n.m, n.y); })}><span>🔔 {x.chu}</span></div>)}
+        {nhac.map((x) => <div key={x.v.id + x.ngay} className="nt-bar on" {...bam(() => { const di = tienIchCuaNhac(x.v); if (di) { moTienIch(di); return; } const n = docNgay(x.ngay); moNgay(n.d, n.m, n.y, { xem: true }); })}><span>🔔 {x.chu}</span></div>)}
       </div>
       {dai && ndHien('hien.ip.dai') && bangNhac.viec.some((v) => typeof v.nhac === 'number') && (dai === 'hoi'
         ? <div className="nt-bar" id="iphoneNhac"><span {...ndDau('ip.dai.chu')}>{nd('ip.dai.chu')}</span><b {...bam(batNhacMay)} {...ndDau('ip.dai.nut')}>{nd('ip.dai.nut')}</b></div>
-        : <div className="nt-bar" id="iphoneNhacTuChoi"><span {...ndDau('ip.dai.tuChoi')}>{nd('ip.dai.tuChoi')}</span></div>)}
+        : <div className="nt-bar" id="iphoneNhacTuChoi"><span {...ndDau('ip.dai.tuChoi')}>{nd('ip.dai.tuChoi')}</span>{khungMoi && <b {...bam(() => moCaiDatApp())} {...ndDau('ip.dai.moCaiDat')}>{nd('ip.dai.moCaiDat')}</b>}</div>)}
       {nQua > 0 && <div className="nt-state qua-han" id="calQuaHan" role="button" tabIndex={0} {...bam(() => datBangQua(true))}><span {...ndDau('kh.quaHan')}>{ndPhan('kh.quaHan', { so: nQua })}</span><span>›</span></div>}
       <div className="tim-viec"><input type="search" id="timViec" placeholder={nd('kh.timGoiY')} aria-label={nd('kh.timAria')} value={tim} onChange={(e) => datTim(e.target.value)} /></div>
       {tim.trim() && (
         <div id="timKetQua">
           {ketQuaTim.length
-            ? ketQuaTim.map((v) => <div key={v.id} className="tl-row" {...bam(() => { const n = docNgay(v.ngay); chonNgay(n.d, n.m, n.y); datBangNgay(true); })}><div className="tl-rt"><b>{v.tieu}</b><small>{dm(jd(docNgay(v.ngay)), null)}{v.gio ? ' · ' + v.gio : ''}{v.lap ? ' · ↻' : ''}</small></div></div>)
+            ? ketQuaTim.map((v) => <div key={v.id} className="tl-row" {...bam(() => { const n = docNgay(v.ngay); moNgay(n.d, n.m, n.y, { suaId: v.id }); })}><div className="tl-rt"><b>{v.tieu}</b><small>{dm(jd(docNgay(v.ngay)), null)}{v.gio ? ' · ' + v.gio : ''}{v.lap ? ' · ↻' : ''}</small></div></div>)
             : <div className="empty-note" {...ndDau('kh.timKhong')}>{nd('kh.timKhong')}</div>}
         </div>
       )}
 
-      <div className="cal-hero" id="calHero" {...ndDau('kh.lich')}>
+      <div className="cal-hero cham" id="calHero" {...bam(() => datBangNgay({}))} {...ndDau('kh.lich')}>
         <div className="ch-ring"><TranhTron ten={the.mua.ic} s={40} /></div>
         <div className="ch-l"><div className="wd">{the.thu}</div><div className="big">{the.lon}</div><div className="my">{the.thang}</div></div>
         <div className="ch-r"><div className="k" {...ndDau('kh.am')}>{nd('kh.am')}</div><div className="ld">{the.ngayAm}<small>{the.thangAm}</small></div>
           <div className="cc">{the.namCanChi}<br />{the.thangNgayCanChi}</div></div>
         <div className="ch-term"><span className="tchip"><TranhTron ten="sprig" s={16} /> {the.chip}</span><span className="tleft">{the.conLai}</span></div>
         {the.le && <div className="ch-hol"><Ico ten="flag" s={13} /> {the.le}</div>}
+        <div className="ch-cham" {...ndDau('kh.chamThe')}>{nd('kh.chamThe')}</div>
       </div>
+
+      {viecNay.length > 0 && ndHien('hien.kh.viecNay') && <div id="viecNay"><div className="tl-h" {...ndDau('kh.viecNay')}>{nd('kh.viecNay')}</div>{viecNay.map(hangViec)}</div>}
 
       <div className="tl-grid" id="toolGrid">
         {oTienIch.length > 0 && <div className="tl-h" {...ndDau('kh.tienIch')}>{nd('kh.tienIch')}</div>}
@@ -136,19 +148,9 @@ export default function KeHoach({ san = true, lui, moTienIch, moTracNghiem, coKe
         </div>
       </div>
 
-      <div className="cal-card">
-        <div className="cal-nav"><span aria-label={nd('kh.thangTruoc')} {...bam(() => doiThang(-1))}>‹</span><b {...ndDau('kh.thang')}>{ndPhan('kh.thang', { m: thang.m, y: thang.y })}</b><span aria-label={nd('kh.thangSau')} {...bam(() => doiThang(1))}>›</span></div>
-        <div className="cal-wd" {...ndDau('kh.lich')}>{[...THU_NGAN.slice(1), THU_NGAN[0]].map((t, i) => <span key={t} className={i === 6 ? 'sun' : undefined}>{t}</span>)}</div>
-        <div className="cal-grid">
-          {o.map((c) => (
-            <div key={`${c.y}-${c.m}-${c.d}`} className={`cd ${[c.ngoai ? 'out' : '', c.homNay ? 'today' : '', c.chon ? 'sel' : '', c.cn ? 'sun' : '', c.le ? 'hol' : ''].join(' ')}`} {...bam(() => moNgay(c.d, c.m, c.y))}>
-              <b>{c.d}</b><small>{c.am}</small>{c.tiet && <em>{c.tiet}</em>}
-              <span className="dots">{c.coViec && <Ico ten="bell" s={10} lop={`cd-chuong ${c.coViec}`} />}{c.le && <i className="dh" />}</span>
-            </div>
-          ))}
-        </div>
+      <LichThang thang={thang} datThang={datThang} homNay={homNay} chon={chon} bangNhac={bangNhac} cham={moNgay}>
         <div className="cal-legend"><span><Ico ten="bell" s={10} lop="cd-chuong viec" /><span {...ndDau('kh.chuViec')}>{nd('kh.chuViec')}</span></span><span><i className="dh" /><span {...ndDau('kh.chuLe')}>{nd('kh.chuLe')}</span></span><span><em>Aa</em><span {...ndDau('kh.chuTiet')}>{nd('kh.chuTiet')}</span></span></div>
-      </div>
+      </LichThang>
 
       <div className="ds-card" id="calTip">
         <div className="ds-h" {...ndDau('kh.duongSinh')}>{ndPhan('kh.duongSinh', { tiet: the.tiet })}</div>
@@ -162,12 +164,9 @@ export default function KeHoach({ san = true, lui, moTienIch, moTracNghiem, coKe
         {!coKetQuaTn && moTracNghiem && <div className="ds-tc cta" {...bam(moTracNghiem)}><TranhTron ten="fan" s={22} /> <span {...ndDau('kh.khaoSat')}>{nd('kh.khaoSat')}</span></div>}
       </div>
 
-      <div className="sec-head" id="calAgendaHead"><h2 {...ndDau('kh.viecCua')}>{ndPhan('kh.viecCua', { d: chon.d, m: chon.m })}</h2><span className="more" {...bam(() => datBangNgay(true))}><Ico ten="plus" s={13} /> <span {...ndDau('kh.themViec')}>{nd('kh.themViec')}</span></span></div>
+      <div className="sec-head" id="calAgendaHead"><h2 {...ndDau('kh.viecCua')}>{ndPhan('kh.viecCua', { d: chon.d, m: chon.m })}</h2><span className="more" {...bam(() => datBangNgay({}))}><Ico ten="plus" s={13} /> <span {...ndDau('kh.themViec')}>{nd('kh.themViec')}</span></span></div>
       <div id="calAgenda">
-        {viec.length ? viec.map((v) => (
-          <HangViec key={v.id} v={v} homNay={homNay} mo={() => datBangNgay(true)}
-            tick={() => lam(tickLan(bang, v.id, v.ngay, homNay), v.xong ? nd('kh.boDau') : nd('kh.daXong', { tieu: v.tieu }))} />
-        )) : <div className="empty-note" {...ndDau('kh.viecTrong')}>{nd('kh.viecTrong')}</div>}
+        {viec.length ? viec.map(hangViec) : <div className="empty-note" {...ndDau('kh.viecTrong')}>{nd('kh.viecTrong')}</div>}
       </div>
 
       <div className="sec-head"><h2 {...ndDau('kh.leThang')}>{nd('kh.leThang')}</h2></div>
@@ -185,7 +184,7 @@ export default function KeHoach({ san = true, lui, moTienIch, moTracNghiem, coKe
           : <span {...bam(() => datHoiXoa(true))} {...ndDau('kh.xoaHet')}>{nd('kh.xoaHet')}</span>}
       </div>
 
-      {bangNgay && <BangNgay ngay={ngayChuoi(chon)} homNay={homNay} bang={bang} lam={lam} dong={() => datBangNgay(false)} />}
+      {bangNgay && <BangNgay {...bangNgay} ngay={ngayChuoi(chon)} homNay={homNay} bang={bang} xung={xungKh} lam={lam} dong={() => datBangNgay(null)} />}
       {bangQua && <BangQuaHan homNay={homNay} bang={bang} lam={lam} dong={() => datBangQua(false)} />}
       <Thongbao chu={tb} het={() => datTb('')} />
     </Man>

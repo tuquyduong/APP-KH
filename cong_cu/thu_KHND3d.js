@@ -47,18 +47,18 @@ const A1 = [
 ];
 // Khoá cố ý KHÔNG có `data-nd` / `<Chu>` (chữ đi vào chỗ không có phần tử riêng) → nhóm lý do.
 const KHONG_GAN = {
-  'thông báo nổi hoặc lời lỗi do hàm trả về (Thongbao.jsx nhận chuỗi, ngoài Phạm vi)': ['kh.daXoaHet', 'kh.khongXoaDuoc', 'kh.loiKho', 'kh.boDau', 'kh.daXong', 'kh.daBatNhac', 'kh.daTatNhac', 'bn.nhapTen', 'bn.daDay', 'bn.daThem', 'bn.daThemNgay',
+  'thông báo nổi hoặc lời lỗi do hàm trả về (Thongbao.jsx nhận chuỗi, ngoài Phạm vi)': ['kh.daXoaHet', 'kh.khongXoaDuoc', 'kh.loiKho', 'kh.boDau', 'kh.daXong', 'kh.daBatNhac', 'kh.daTatNhac', 'bn.nhapTen', 'bn.daDay', 'bn.daThem', 'bn.daHen',
     'bn.chuaLuu', 'bn.daLuu', 'bn.daXoa', 'qh.daLam', 'qh.daDanhDau', 'qh.daDoiHom', 'qh.daDoiMai', 'qh.daDoiHet', 'ngt.nhapTen', 'ngt.daDay', 'ngt.ngayLoi', 'ngt.daLuu', 'ngt.daThem'],
-  'aria-label hoặc placeholder (không có phần tử chữ)': ['kh.timGoiY', 'kh.timAria', 'kh.thangTruoc', 'kh.thangSau', 'bn.nhan', 'bn.boXongAria', 'bn.xongAria', 'bn.goiY', 'bn.tenAria', 'bn.soLan', 'bn.denNgayAria', 'hx.aria',
+  'aria-label hoặc placeholder (không có phần tử chữ)': ['kh.timGoiY', 'kh.timAria', 'kh.thangTruoc', 'kh.thangSau', 'bn.boXongAria', 'bn.xongAria', 'bn.tenAria', 'bn.soLan', 'bn.denNgayAria', 'hx.aria',
     'bx.gio', 'bx.phut', 'bx.soNgay', 'bx.gioNhac', 'bx.phutNhac', 'bx.ngay', 'bx.thang', 'bx.nam', 'qh.nhan', 'ngt.nhan', 'ngt.tenAria', 'ngt.tenGoiY', 'ngt.namAria', 'ngt.namGoiY', 'vk.nmGoiY', 'vk.chuNho', 'vk.chuTo'],
   'hàm thuần trả chuỗi (kehoach.js · kehoachLap.js · vanKhan.js): chữ ghép sẵn, chỗ hiện gắn data-nd theo khối bao ngoài': ['kh.thuHomNay', 'kh.thangNam', 'kh.nhuan', 'kh.namCC', 'kh.thangNgayCC', 'kh.chipTiet', 'kh.tietBatDau', 'kh.tietMai',
-    'kh.tietCon', 'kh.leAm', 'kh.calDuong', 'kh.calAm', 'kh.conHom', 'kh.conNgay', 'kh.caNgay', 'kh.tagViec', 'kh.tagGio', 'kh.tagSn', 'kh.tagCung', 'kh.tagLe', 'kh.gioTen', 'kh.snTen', 'kh.tronTuoi', 'kh.badgeMua', 'kh.badgeNg',
+    'kh.tietCon', 'kh.leAm', 'kh.calDuong', 'kh.calAm', 'kh.conHom', 'kh.conNgay', 'kh.tagViec', 'kh.tagGio', 'kh.tagSn', 'kh.tagCung', 'kh.tagLe', 'kh.gioTen', 'kh.snTen', 'kh.tronTuoi', 'kh.badgeMua', 'kh.badgeNg',
     'kh.badgeNay', 'kh.badgeBoTienTo', 'kh.alRam', 'kh.alMung', 'kh.alNgay', 'kh.alThang', 'kh.alNhuan', 'kh.alThieu', 'kh.nhacNguoi0', 'kh.nhacNguoi1', 'kh.nhacNguoi2', 'kh.nhacNguoi3', 'lap.sau', 'lap.moi', 'lap.dvNgay',
-    'lap.dvTuan', 'lap.dvThang', 'lap.dvNam', 'lap.hangNgay', 'lap.hangTuan', 'lap.hangThang', 'lap.hangNam', 'lap.tu', 'lap.den', 'lap.chuaHan', 'lap.hanNay', 'lap.quaHan', 'lap.han', 'lap.nhacDung', 'lap.nhacTruoc1', 'lap.nhacGio',
-    'lap.nhacPhut', 'lap.nhacCung', 'lap.nhacHomTruoc', 'lap.nhacNgay', 'lap.conNgay', 'lap.hom', 'lap.ngayMai', 'lap.dangToi', 'lap.phutNua', 'lap.conGio', 'lap.nhacDai', 'lap.caNgayThuong', 'bn.tietNhan', 'bn.tieuNgay', 'bn.gioChua',
-    'bn.gioDat', 'bn.nhacChua', 'bn.nhacDat', 'bn.lapChua', 'bn.lapDat', 'bn.toiTruoc', 'bn.sangCung', 'bn.sauNgay', 'qh.tieuDe', 'qh.phu', 'qh.lo', 'qh.qua', 'dnv.nhieu', 'vk.dongDip', 'vk.ldMung', 'vk.cacCu', 'hx.loaiViec', 'mua.nay'],
+    'lap.dvTuan', 'lap.dvThang', 'lap.dvNam', 'lap.hangNgay', 'lap.hangTuan', 'lap.hangThang', 'lap.hangNam', 'lap.hangNamAm', 'lap.tu', 'lap.den', 'lap.chuaHan', 'lap.hanNay', 'lap.quaHan', 'lap.han', 'lap.nhacDung', 'lap.nhacTruoc1', 'lap.nhacGio',
+    'lap.nhacPhut', 'lap.nhacCung', 'lap.nhacHomTruoc', 'lap.nhacNgay', 'lap.conNgay', 'lap.hom', 'lap.ngayMai', 'lap.dangToi', 'lap.phutNua', 'lap.conGio', 'lap.nhacDai', 'lap.caNgayThuong', 'bn.tietNhan', 'bn.tieuDat', 'bn.tieuSua', 'bn.ngayMai',
+    'bn.nhacDat', 'bn.lapChua', 'bn.lapDat', 'bn.toiTruoc', 'bn.sangCung', 'bn.sauNgay', 'qh.tieuDe', 'qh.phu', 'qh.lo', 'qh.qua', 'dnv.nhieu', 'vk.dongDip', 'vk.ldMung', 'vk.cacCu', 'hx.loaiViec', 'mua.nay'],
   'gắn qua biến (ndDau(khoa) / khoaTieuDe / khoaPhu / ndDau(`vkd.${…}`)) — kiểm bằng ca "mọi chỗ gắn động"': ['kh.tieuDe', 'kh.phu', 'ngc.tieuDe', 'ngc.phuNguoi', 'ngc.phuLe', 'ngc.tabNguoi', 'ngc.tabLe', 'sap.tieuDe', 'sap.phu', 'mua.tieuDe', 'mua.phu', 'vk.tieuDe',
-    'vk.phu', 'hx.lap', 'hx.thuong', 'bn.them', 'ngt.loaiGio', 'ngt.loaiSn', 'ngt.formThem', 'ngt.formSua', 'vk.nguoiGio', 'vk.huongLinh', 'vk.khongGio', 'kh.dangNhac', 'kh.coNhac', 'qh.nhan'],
+    'vk.phu', 'hx.lap', 'hx.thuong', 'bn.nutNhac', 'bn.nutLuu', 'bn.nutTen', 'bn.gioQua', 'bn.ngayQua', 'bn.gioSai', 'bn.chuongTat', 'ngt.loaiGio', 'ngt.loaiSn', 'ngt.formThem', 'ngt.formSua', 'vk.nguoiGio', 'vk.huongLinh', 'vk.khongGio', 'kh.dangNhac', 'kh.coNhac', 'qh.nhan'],
   'chữ của chip / nút nội bộ chỉ nhận children (Chip trong NguoiThan.jsx)': ['ngt.chipSn', 'ngt.chipGio', 'ngt.chipDuong', 'ngt.chipAm'],
   'danh sách dùng ở nhiều chỗ (bảng tra ngày lễ, gợi ý quà, lời khuyên tiết khí) — ca "danh sách có chỗ gắn" kiểm bản giả': ['kh.leAmLich', 'kh.leQua', 'kh.tiet'],
 };
@@ -99,7 +99,10 @@ const khoaMoi = (m) => /^(kh|lap|bn|hx|bx|qh|dnv|ngc|ngt|sap)\./.test(m.khoa) ||
   const boRuou = (s) => s.replace(/R?r?ượu nếp/g, (m) => (m[0] === 'R' ? 'Nếp cẩm' : 'nếp cẩm')).replace(/, rượu(?=,|\s|$)/g, '');
   const doiND4 = (s) => /rượu/i.test(s.normalize('NFC')) && !/thức khuya/.test(s); // dòng lời khuyên tránh rượu ("thức khuya") KHÔNG đổi → vẫn so như cũ
   // 11 chuỗi gốc có "rượu": danh mục phải chứa bản ĐÃ ĐỔI (chữ khác giữ từng ký tự) và KHÔNG còn bản cũ → đỏ trên code gốc, xanh sau KH-ND-4.
+  // KH-NHAC-4 (chủ quán duyệt 28.12.2026): bảng "Đặt việc nhắc" thay bảng ngày cũ → các chữ này bỏ hẳn, danh mục KHÔNG được còn.
+  const BO_NHAC4 = new Set(['🕘 Giờ sự kiện', '🔔 Hẹn giờ nhắc', '+ Thêm việc… (vd: Mua quà 20/11)', '📅 Sẽ xếp vào ngày', 'Không phải ngày', 'Trong ngày', 'Chưa có việc nào cho ngày này.', 'Cả ngày (không giờ)', 'Việc của ngày', 'Đã thêm vào']);
   for (const [f, ds] of Object.entries(goc)) for (const s of ds) {
+    if (f === 'src/components/BangNgay.jsx' && BO_NHAC4.has(s.replace(/\s+/g, ' ').trim())) { if (DM.some((m) => typeof m.macDinh === 'string' && /^bn\./.test(m.khoa) && m.macDinh.replace(/\s+/g, ' ').startsWith(s.replace(/\s+/g, ' ').trim()))) thieu.push(`${f}: còn "${s}"`); continue; }
     const cu = s.replace(/\s+/g, ' '), can = doiND4(s) ? boRuou(cu) : cu;
     if (!ho.some((p) => p.includes(can)) || (doiND4(s) && ho.some((p) => p.includes(cu)))) thieu.push(`${f}: ${s}`);
   }

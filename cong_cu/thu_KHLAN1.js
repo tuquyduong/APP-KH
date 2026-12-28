@@ -52,7 +52,7 @@ async function trinhDuyet(pw) {
   const viTri = (t) => t.evaluate(() => [scrollY, ...[...document.querySelectorAll('*')].filter((e) => !e.closest('.bx') && e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(e).overflowY)).map((e) => Math.round(e.scrollTop))].join());
   const so = (t) => t.locator('.bx .bx-cot').evaluateAll((a) => a.map((e) => e.getAttribute('aria-valuetext')).join(':'));
   const lech = (t) => t.locator('.bx .bx-cot').evaluateAll((a) => a.every((e) => e.scrollTop % 36 === 0 && e.children[e.scrollTop / 36].textContent === e.getAttribute('aria-valuetext')));
-  const moGio = async (t) => { await t.locator('.cd:not(.out)', { has: t.locator('b', { hasText: /^20$/ }) }).first().click(); await t.waitForTimeout(400); await t.getByLabel('Tên việc').fill('Mua hoa'); await t.locator('.bn-hang .filter-pill').first().click(); await t.locator('.bx').waitFor(); await t.waitForTimeout(300); };
+  const moGio = async (t) => { await t.locator('.cd:not(.out)', { has: t.locator('b', { hasText: /^20$/ }) }).first().click(); await t.waitForTimeout(400); await t.getByLabel('Tên việc').fill('Mua hoa'); await t.locator('.bx').waitFor(); await t.waitForTimeout(300); };
   try {
     for (const [rong, cao] of [[320, 480], [390, 460]]) {
       const { t, ctx } = await mo(rong, cao, '/kehoach'); await moGio(t);
@@ -74,9 +74,9 @@ async function trinhDuyet(pw) {
     { // gạt xong bấm Thêm ngay, không chờ con lăn trôi hết
       const { t, ctx } = await mo(390, 844, '/kehoach'); await moGio(t);
       const z = await t.locator('.bx-cot').first().boundingBox(); await t.vuot(z.x + z.width / 2, z.y + 54, -120, 5, 30);
-      const hen = await so(t); await t.getByRole('button', { name: 'Thêm', exact: true }).click(); await t.waitForTimeout(300);
+      const hen = await so(t); await t.locator('.nv-luu').click(); await t.waitForTimeout(300);
       const luu = await t.evaluate(() => { const s = localStorage.getItem('kh_kehoach') || ''; return (s.match(/"gio":"(\d\d:\d\d)"/) || [])[1]; });
-      k('B4 gạt mạnh rồi bấm Thêm liền → lưu đúng số con lăn sẽ dừng', luu === hen && +hen.slice(0, 2) > 11, JSON.stringify([hen, luu])); await ctx.close();
+      k('B4 gạt mạnh rồi bấm nút lưu liền → lưu đúng số con lăn sẽ dừng', luu === hen && +hen.slice(0, 2) > 11, JSON.stringify([hen, luu])); await ctx.close();
     }
     { // chạm giữ khi đang trôi: dừng lại, không nhảy
       const { t, ctx } = await mo(390, 844, '/kehoach'); await moGio(t);
@@ -86,15 +86,16 @@ async function trinhDuyet(pw) {
     { // máy tính: lăn chuột trên cột chỉ đổi số
       const { t, ctx } = await mo(1180, 560, '/kehoach', false); await moGio(t); await t.locator('.bx').evaluate((e) => e.scrollIntoView({ block: 'center' }));
       const v0 = await viTri(t), z = await t.locator('.bx-cot').nth(1).boundingBox(); await t.mouse.move(z.x + 20, z.y + 50); for (let i = 0; i < 3; i++) { await t.mouse.wheel(0, 100); await t.waitForTimeout(40); } await t.waitForTimeout(500);
-      k('B6 máy tính: lăn chuột trên cột phút → chỉ phút đổi, trang đứng yên', /^08:(05|10|15)$/.test(await so(t)) && (await viTri(t)) === v0 && (await lech(t)), (await so(t)) + ' ' + v0 + ' → ' + (await viTri(t))); await ctx.close();
+      k('B6 máy tính: lăn chuột trên cột phút → chỉ phút đổi, trang đứng yên', /^08:0[1-3]$/.test(await so(t)) && (await viTri(t)) === v0 && (await lech(t)), (await so(t)) + ' ' + v0 + ' → ' + (await viTri(t))); await ctx.close();
     }
     { // con lăn ngày: tháng thiếu ngày, năm ngoài khung → chỗ dừng phải đúng giá trị lưu
-      const viec = (ngay) => ({ id: 'v1', tieu: 'Việc thử', ngay, gio: '', nhac: null, lap: null, xong: false, lanXong: [] });
+      // KH-NHAC-4: sửa việc chọn ngày trên lịch; con lăn ngày còn ở Xe cộ (ngày hết hạn giấy tờ), Chu kỳ
+      const xe = (ngay) => ({ id: 'x1', ten: 'Xe thử', bien: '', loai: 'xm', km: 0, nhac: false, lich: [], giayTo: [{ ten: 'Bảo hiểm thử', ngay }], nhatKy: [] });
       const moSua = async (ngay) => {
         const r = await mo(390, 844, '/trangchu'); const { t } = r;
-        await t.evaluate((v) => { const k = JSON.parse(localStorage.getItem('kh_kehoach') || '{}'); localStorage.setItem('kh_kehoach', JSON.stringify({ ...k, viec: [v] })); }, viec(ngay));
-        await t.goto(URL0 + '/kehoach'); await t.waitForTimeout(600); await t.locator('#timViec').fill('Việc thử'); await t.locator('#timKetQua .tl-row').click(); await t.locator('.bang-noi .ag .ti').click(); await t.locator('.bn-ngay-sua .bx').waitFor(); await t.waitForTimeout(300);
-        t.gatCot = async (i, dy, lan = 1) => { const z = await t.locator('.bn-ngay-sua .bx-cot').nth(i).boundingBox(); for (let n = 0; n < lan; n++) await t.vuot(z.x + z.width / 2, z.y + 54, dy, 5, n === lan - 1 ? 1300 : 200); };
+        await t.evaluate((v) => { const k = JSON.parse(localStorage.getItem('kh_kehoach') || '{}'); localStorage.setItem('kh_kehoach', JSON.stringify({ ...k, xe: [v] })); }, xe(ngay));
+        await t.goto(URL0 + '/kehoach/xeco'); await t.waitForTimeout(600); await t.locator('.veh').first().click(); await t.locator('.tl-row', { hasText: 'Bảo hiểm thử' }).locator('button').click(); await t.locator('.bang-noi .bx').waitFor(); await t.waitForTimeout(300);
+        t.gatCot = async (i, dy, lan = 1) => { const z = await t.locator('.bang-noi .bx-cot').nth(i).boundingBox(); for (let n = 0; n < lan; n++) await t.vuot(z.x + z.width / 2, z.y + 54, dy, 5, n === lan - 1 ? 1300 : 200); };
         return r;
       };
       const a = await moSua('2026-02-26'); await a.t.gatCot(0, -200, 3); const s1 = await so(a.t), l1 = await lech(a.t); await a.ctx.close();

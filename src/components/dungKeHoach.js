@@ -4,7 +4,7 @@ import { docKeHoach, ghiKeHoach, xoaKeHoach, keHoachTrong, coChuKy } from '../ke
 import { cuaToi } from '../duLieuKhach.js';
 import { taoDuongDan } from '../duongDan.js';
 import { nd } from '../noiDung/nd.js';
-import { trongAppIphone, dongBoNhacMay, quyenNhacMay } from '../iphone.js';
+import { trongAppIphone, dongBoNhacMay, quyenNhacMay, xinQuyenNhacMay } from '../iphone.js';
 import { AN_TRONG_APP_ANDROID, trongAppAndroid } from '../appAndroid.js';
 import { KHOA_NAC, nacDat } from '../tienIchNac.js';
 import { dsNhacMay } from '../nhacMay.js';
@@ -32,10 +32,14 @@ export function dongBoNhac(b = lay()) {
 // Xin quyền ĐÚNG LÚC (KH-TB-IOS, thư iPhone 08.12b mục 2): khách vừa lưu một thứ có nhắc (việc có giờ nhắc, chuông ngày lễ, nhắc thuốc / xe / chu kỳ — mọi đường đều qua `luu`)
 // mà iPhone chưa cho phép thông báo → phát sự kiện; App.jsx vẽ MỘT hộp (HopQuyenNhac). Không hỏi quyền ở đây — chỉ khi khách bấm "Bật" trong hộp. Mỗi lần mở App hiện tối đa một lần.
 export const SU_KIEN_CAN_QUYEN = 'tqd-can-quyen-nhac';
+export const SU_KIEN_QUYEN_NHAC = 'tqd-quyen-nhac'; // khách vừa trả lời hộp hỏi của iPhone (detail.quyen) — màn Kế hoạch đổi dải theo
 let daMoiQuyen = false;
 const soNhac = (b) => dsNhacMay(b, bayGio(), hoSoKhach().xung_ho).length;
-/** Chỉ khi lần lưu này THÊM nhắc (bản mới nhiều nhắc hơn bản trước) — lưu việc không nhắc / xoá nhắc không mời. */
-function moiQuyenNeuCan(truoc, moi) {
+/**
+ * Chỉ khi lần lưu này THÊM nhắc (bản mới nhiều nhắc hơn bản trước) — lưu việc không nhắc / xoá nhắc không mời.
+ * `xinNgay` (nút "Nhắc tôi" — chủ quán 28.12: hộp Cho phép hiện luôn lúc khách đặt nhắc): máy chưa hỏi bao giờ → mở thẳng hộp hỏi của iPhone, không qua hộp của App.
+ */
+function moiQuyenNeuCan(truoc, moi, xinNgay) {
   if (daMoiQuyen || !trongAppIphone()) return;
   let co = false;
   try { co = soNhac(moi) > soNhac(truoc); } catch { /* bản hỏng: không mời */ }
@@ -43,6 +47,10 @@ function moiQuyenNeuCan(truoc, moi) {
   quyenNhacMay().then((r) => {
     if (daMoiQuyen || !r || r.loi || r.quyen === 'cho_phep') return;
     daMoiQuyen = true;
+    if (xinNgay && r.quyen === 'chua_hoi') {
+      xinQuyenNhacMay().then((q) => { if (q.quyen === 'cho_phep') dongBoNhac(); window.dispatchEvent(new CustomEvent(SU_KIEN_QUYEN_NHAC, { detail: q })); });
+      return;
+    }
     window.dispatchEvent(new CustomEvent(SU_KIEN_CAN_QUYEN, { detail: { tuChoi: r.quyen === 'tu_choi' } }));
   }, () => {});
 }
@@ -50,12 +58,12 @@ function moiQuyenNeuCan(truoc, moi) {
 /** Quên bản trong bộ nhớ (đăng xuất / hết phiên / đổi khách): lần đọc sau lấy lại từ máy. */
 export function quenKeHoach() { bang = null; phat(); }
 
-/** { bang, luu(moi) → true nếu ghi được trên máy, xoaHet() → true nếu xoá được }. */
+/** { bang, luu(moi, { xinNgay }) → true nếu ghi được trên máy, xoaHet() → true nếu xoá được }. */
 export function dungKeHoach(san = true) {
   const b = useSyncExternalStore(dangKy, lay, lay);
   return {
     bang: san ? b : KHONG,
-    luu: (moi) => { if (!san) return false; const truoc = lay(); bang = moi; const ok = ghiKeHoach(moi); phat(); if (ok) { dongBoNhac(moi); moiQuyenNeuCan(truoc, moi); } return ok; },
+    luu: (moi, { xinNgay = false } = {}) => { if (!san) return false; const truoc = lay(); bang = moi; const ok = ghiKeHoach(moi); phat(); if (ok) { dongBoNhac(moi); moiQuyenNeuCan(truoc, moi, xinNgay); } return ok; },
     xoaHet: () => { const ok = xoaKeHoach(); bang = null; phat(); if (ok) dongBoNhac(KHONG); if (ok) xoaKhoTieng(); return ok; }, // xoá Kế hoạch thì xoá cả tiếng nhắc tự ghi âm (KH-NHAC-2)
   };
 }
