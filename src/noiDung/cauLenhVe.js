@@ -11,6 +11,7 @@ STYLE
 - Layered paper-cut relief art: soft depth between layers, thin gold foil edges, subtle handmade paper texture. Refined, contemporary, premium, like a boutique brand campaign. Not a photo, not glossy 3D, not clip-art, not old-fashioned.
 - Bright, warm, joyful, hopeful. Soft daylight. Harmonious fresh palette, never garish.
 - One clear main group, few objects, generous empty space. One cup of steaming hot tea somewhere natural.
+- Fruit is always whole, never cut open.
 - If there are people: Vietnamese, natural modern or ao dai clothing in varied soft colours, genuine happy smiles, correct hands. Do not resemble any real person.
 - Background ${toi ? 'dark and rich in one colour, because the text on it is gold' : 'light and calm in one colour, because the text on it is dark'}.`;
 const CAM = `NEVER
@@ -23,16 +24,16 @@ const CUNG = 'Use the attached picture as the exact reference: same characters, 
 
 /** Yêu cầu riêng của từng ảnh. `kem`: vẽ kèm ảnh màn mở đã ưng cho cùng bộ; `tach`: nền xanh để App tự tách. */
 export const YEU_CAU = {
-  anhMo: { tiLe: '9:16', ve: 'VERTICAL picture, 9:16. All people and objects stay in the LOWER HALF. The upper half is completely EMPTY: only the plain background with an extremely faint embossed pattern (logo and greeting go there). Keep faces and key objects away from the left and right edges.' },
-  anhNgang: { tiLe: '3:2', kem: true, ve: 'WIDE picture, 3:2. Extend the reference scene. Move the whole main group into the RIGHT HALF, faces near the middle of the height. The left half is completely EMPTY, the same plain background, no seam.' },
-  anhLon: { tiLe: '16:9', kem: true, ve: 'WIDE picture, 16:9. A closer view of the main group of the reference, placed in the RIGHT HALF. The left half stays empty, same plain background.' },
+  anhMo: { tiLe: '9:16', ve: 'VERTICAL picture, 9:16, 1080 x 1920 px. All people and objects stay in the LOWER HALF. The upper half is completely EMPTY: only the plain background with an extremely faint embossed pattern (logo and greeting go there). Keep faces and key objects away from the left and right edges.' },
+  anhNgang: { tiLe: '3:2', kem: true, ve: 'WIDE picture, 3:2, 1500 x 1000 px. Extend the reference scene. Move the whole main group into the RIGHT HALF, faces near the middle of the height. The left half is completely EMPTY, the same plain background, no seam.' },
+  anhLon: { tiLe: '16:9', kem: true, ve: 'WIDE picture, 1200 x 650 px. A closer view of the main group of the reference, placed in the RIGHT HALF. The left half stays empty, same plain background.' },
   anhGoc: { tiLe: '1:1', kem: true, tach: true, ve: 'ONE corner decoration only: a cluster of flowers, leaves or objects of the occasion hanging down from the TOP RIGHT corner; dense along the top and right, empty at the bottom left.' },
   anhThe: { tiLe: '1:1', kem: true, tach: true, ve: 'ONE small drawing only: a cup of steaming hot tea with one detail of the occasion. Deep, saturated colours, because it sits on a gold card.' },
   anhNha: { tiLe: '1:1', kem: true, tach: true, ve: 'ONE icon only: the single most recognisable object of the occasion, centred, very simple bold shape, readable at the size of a fingertip.' },
   anhKhac: { tiLe: '1:1', kem: true, tach: true, ve: 'ONE tiny object only, to drift gently on the screen: a single flower, petal, leaf or star that fits the occasion, centred, very simple shape.' },
 };
 /** Tờ hình nhỏ: 4 hình trên một ảnh, App tự cắt ra 4 ô (src/tachHinh.js) — thứ tự: trên trái, trên phải, dưới trái, dưới phải. */
-export const TO_HINH = { tiLe: '1:1', kem: true, o: ['anhGoc', 'anhThe', 'anhNha', 'anhKhac'], ve: `SQUARE sheet, 1:1, with exactly FOUR separate small decorations in a 2 by 2 layout. Each one is centred inside its own quarter with wide empty space around it; they never touch each other or the edges.
+export const TO_HINH = { tiLe: '1:1', kem: true, o: ['anhGoc', 'anhThe', 'anhNha', 'anhKhac'], ve: `SQUARE sheet, 1:1, 1500 x 1500 px, with exactly FOUR separate small decorations in a 2 by 2 layout. Each one is centred inside its own quarter with wide empty space around it; they never touch each other or the edges.
 - Top left quarter: a corner cluster of flowers, leaves or objects of the occasion, shaped to hang from a top right corner (dense along its top and right side, empty at its bottom left).
 - Top right quarter: a cup of steaming hot tea with one detail of the occasion, deep saturated colours.
 - Bottom left quarter: the single most recognisable object of the occasion, very simple bold shape.
