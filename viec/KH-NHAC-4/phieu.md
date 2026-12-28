@@ -9,6 +9,9 @@
 6. Không mất gì đang có: việc cả ngày, nhắc trước, lặp mọi kiểu, đến ngày, tiếng tự ghi, sửa, xoá, tìm. Bản lưu cũ đọc nguyên.
 ## Phạm vi
 src/hieuCau.js
+src/nhacHoan.js
+src/noiDung/coDinh/mauCau.js
+src/noiDung/nd/iphone.js
 src/kehoach.js
 src/kehoachLap.js
 src/pages/KeHoach.jsx
@@ -29,11 +32,20 @@ cong_cu/thu_KHNHAC2.js
 cong_cu/thu_KHIOSGHIAM.js
 cong_cu/thu_KHIOSWEB1.js
 cong_cu/thu_KHLAN1.js
-cong_cu/thu_KHTIENICHBT.js
+cong_cu/thu_KHIOSWEB4.js
+cong_cu/thu_KHTBIOS.js
 cong_cu/thu_KHND3d.js
 cong_cu/no_chu_cung.txt
 viec/KH-NHAC-4/*
 viec/KH-NHAC-4/so_anh/*
+## Bài cũ đổi theo luật mới
+- cong_cu/thu_KHUI5c.js — bảng ngày thành bảng "Đặt việc nhắc": con lăn để sẵn, một nút to, hai nút Lặp lại / chuông, lưu xong đóng bảng; chạm kết quả tìm mở thẳng việc.
+- cong_cu/thu_KHUI5d.js — chọn ngày của việc trên lịch thay con lăn ngày; "Không phải ngày" thành "Không phải"; `tachNhanh` thay bằng `hieuCau`; xoá xong đóng bảng.
+- cong_cu/thu_KHNHAC2.js, cong_cu/thu_KHIOSGHIAM.js — khung nhắc mở từ nút chuông, nhắc bật sẵn.
+- cong_cu/thu_KHLAN1.js — phút từng số một; ca con lăn ngày chuyển sang Xe cộ (nơi còn dùng).
+- cong_cu/thu_KHIOSWEB1.js, cong_cu/thu_KHTBIOS.js — `moiQuyenNeuCan` thêm tham số `xinNgay`.
+- cong_cu/thu_KHIOSWEB4.js — thêm `.nv-luu` (nút dính đáy trong bảng) vào danh sách `position:sticky`.
+- cong_cu/thu_KHND3d.js — bỏ mười chữ của bảng cũ, khai khoá mới.
 ## Nghiệm thu
 - `thu_KHNHAC4` đỏ trên gốc, xanh sau vá; bài cũ liên quan xanh; `--day-du`, hai cổng xanh.
 - Mọi thứ mới có khoá + `data-nd`, sửa được ở /admin (nhóm "Kế hoạch › Việc của ngày").
