@@ -27,6 +27,7 @@ src/components/ComboO.jsx
 src/components/CheDoSua.jsx
 src/components/ChonTopping.jsx
 src/giaoDien/combo.css
+src/giaoDien/man_rong.css
 src/noiDung/nd/combo.js
 src/noiDung/nd/index.js
 src/noiDung/manNhom.js
@@ -49,9 +50,10 @@ viec/KH-COMBO-1/so_anh/*
 ## Nghiệm thu
 - `thu_KHCOMBO1` đỏ trên gốc, xanh sau vá. Có ca: đọc menu thiếu / hỏng trường, gửi đủ mọi ô, không gửi giá, hai lựa chọn khác nhau thành hai dòng, giỏ cũ giữ nguyên, món trong combo hết hàng, combo tắt giữa chừng, đặt lại, dọn giỏ sau khi trả, luồng thật Menu → Chọn món → Giỏ → Thanh toán → QR → Đã trả ở 320 / 360 / 390 / 1180.
 - Bài cũ của giỏ, đặt đơn, Menu, Ưu đãi, Chi tiết đơn xanh. `--day-du`, hai cổng xanh.
-- Ảnh món trong combo: khung ảnh đúng tỉ lệ ảnh, không cắt (đo trong Chromium).
+- Ảnh món trong combo: trọn ảnh trong khung vuông (ảnh quán là ảnh vuông), bốn góc ảnh không bị góc bo của khung xén (đo trong Chromium).
 - Mọi thứ mới có khoá + `data-nd`, sửa được ở /admin: nhóm "Combo" (`cb.*`), ẩn / hiện `hien.menu.combo`, `hien.ud.combo`. Tới được: Đi tới màn → Chữ của màn này / Tìm chữ. Tên, giá, ảnh combo là của quầy (khoá).
 ## Câu hỏi
 (không)
 ## Phát hiện
-(ghi khi làm)
+- Bài KHUI4 (2 ca A3 /uudai), KHCT1, KHVC2 đỏ khi có Chromium trên cả bản gốc, không do việc này.
+- Giá từ 7 chữ số: bảng giá hạng lớn (`BacGiaChiTiet`) tràn mép ở 320 px, có sẵn từ Trang món.
