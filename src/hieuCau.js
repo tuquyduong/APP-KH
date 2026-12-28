@@ -98,6 +98,7 @@ function hieu(cau, bay, ngayNen) {
   }
   if (!thay) return KHONG;
   if (/^\s*\d{1,2}\/\d{1,2}(\s|$)|\s\d{1,2}\/\d{1,2}\s*$/.test(s)) kho = true; // "thứ hai 4/1": hai ngày mà có thể không khớp
+  if (gio !== null && ngay === null && /(^|\s)mai(\s|$)/.test(s)) kho = true; // "em mai đi khám 8h": không chắc mai là ngày mai hay tên → đừng tự đặt vào hôm nay
   if (kho || [MAU.conGio, MAU.conThu, MAU.conNgay, MAU.hangHoa, ...(coDau ? [MAU.conRam] : [])].some((x) => mauTim(x).test(s))) return KHONG; // còn sót giờ / thứ / ngày khác
   if (gio === null && !buoi && lap) tim(MAU.buoi, ([b]) => { buoi = tran(b); });
 

@@ -7,7 +7,7 @@ export const TRUOC = {
   hang: 'giao nhận trả đặt lấy mua bán gửi ngân cửa khách kiểm xuất nhập đơn gom soạn chở ship đóng gọi xem chốt check dọn bốc quầy mặt xếp chuyển chờ order tồn hết về kho chọn lô kiện',
   mai: 'hoa cây cành chậu gốc bánh cô chị em bé bạn bà dì chú anh cho gặp với của tên quán nhà chùa phố hồng xuân thanh phương thu ngọc hoàng bạch ban tương sao',
   gio: 'trong khoảng mất suốt cả đủ mỗi cách',
-  thu: 'lần người con ngày tuần món bài tập đứa',
+  thu: 'lần người đứa',
 };
 export const MAU = {
   nuaTieng: 'nửa tiếng nữa|nửa giờ nữa',

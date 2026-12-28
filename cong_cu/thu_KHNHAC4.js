@@ -31,7 +31,7 @@ const J = JSON.stringify, bang = (a, b) => J(a) === J(b);
     ['ăn tối mai', 'Ăn tối|2026-12-29|20:00|'], ['Nhắc con uống sữa 8h tối', 'Nhắc con uống sữa|2026-12-28|20:00|'], ['họp ngày 2 tháng 1', 'Họp|2027-01-02||'],
     // soát vòng 3: chữ đứng trước phải so đúng dấu
     ['đi chợ mai 8h', 'Đi chợ|2026-12-29|08:00|'], ['bận mai 9h', 'Bận|2026-12-29|09:00|'], ['gọi ba mai 8h', 'Gọi ba|2026-12-29|08:00|'], ['uống trà hàng ngày 8h sáng', 'Uống trà|2026-12-29|08:00|ngay'], ['lau nhà hàng ngày 7h sáng', 'Lau nhà|2026-12-29|07:00|ngay'],
-    ['nhỏ mắt 8h tối', 'Nhỏ mắt|2026-12-28|20:00|'], ['nấu cá 5h chiều', 'Nấu cá|2026-12-28|17:00|'], ['gặp Lan thứ 5', 'Gặp Lan|2026-12-31||'],
+    ['nhỏ mắt 8h tối', 'Nhỏ mắt|2026-12-28|20:00|'], ['nấu cá 5h chiều', 'Nấu cá|2026-12-28|17:00|'], ['gặp Lan thứ 5', 'Gặp Lan|2026-12-31||'], ['đón con thứ 6 17h', 'Đón con|2027-01-01|17:00|'],
     // soát vòng 2
     ['giao hang ngay mai', 'Giao hang|2026-12-29||'], ['nhan hang ngay 5/1', 'Nhan hang|2027-01-05||'], ['họp 2h', 'Họp|2026-12-29|14:00|'], ['đón con 1h30', 'Đón con|2026-12-29|13:30|'], ['uống thuốc hàng ngày 7h', 'Uống thuốc|2026-12-29|07:00|ngay'],
     ['uống vitamin hàng ngày 8h sáng', 'Uống vitamin|2026-12-29|08:00|ngay'], ['uong thuoc moi ngay 7h', 'Uong thuoc|2026-12-29|07:00|ngay'], ['đóng tiền mạng 15 hàng tháng', 'Đóng tiền mạng|2027-01-15||thang'], ['tưới cây hàng tuần 8h sáng thứ 7', 'Tưới cây|2027-01-02|08:00|tuan'],
@@ -39,7 +39,7 @@ const J = JSON.stringify, bang = (a, b) => J(a) === J(b);
   const sai = mau.filter(([c, m]) => h(c) !== m).map(([c, m]) => `${c} → ${h(c)} (mong ${m})`);
   k(`A1 ${mau.length} câu mẫu hiểu đúng tên · ngày · giờ · lặp (có dấu, không dấu)`, sai.length === 0, sai.join(' ; '));
   const nguyen = ['mua sữa', 'thay 2 bóng đèn', 'uống 1/2 viên thuốc', 'mua 3 g sâm', 'cà phê sáng', 'ba bốn việc nhỏ', 'mua hoa mai', 'nhắc mẹ uống nước',
-    'họp từ 8h đến 10h', 'uống thuốc 8h và 20h', 'thứ 2 thứ 4 thứ 6 học đàn', 'uống thuốc mỗi sáng và mỗi tối', 'đóng học phí mùng 5 hằng tháng', 'mười giờ sáng mai', 'uống nước 2h một lần', 'tra hang tuan sau', 'uong tra hang ngay 8h', 'kiểm hàng tuần 8h', 'họp thứ hai 4/1', 'mua mai vàng', 'mỗi ngày 2 lần uống thuốc']; // câu có hai giờ / hai thứ / điều App không chắc: không đoán
+    'họp từ 8h đến 10h', 'uống thuốc 8h và 20h', 'thứ 2 thứ 4 thứ 6 học đàn', 'uống thuốc mỗi sáng và mỗi tối', 'đóng học phí mùng 5 hằng tháng', 'mười giờ sáng mai', 'uống nước 2h một lần', 'tra hang tuan sau', 'uong tra hang ngay 8h', 'kiểm hàng tuần 8h', 'em mai đi khám 8h', 'họp thứ hai 4/1', 'mua mai vàng', 'mỗi ngày 2 lần uống thuốc']; // câu có hai giờ / hai thứ / điều App không chắc: không đoán
   k('A2 tên thường không bị cắt chữ, không bịa ngày giờ', nguyen.every((c) => h(c) === `${c}|||`), nguyen.map((c) => h(c)).join(' ; '));
   const khuya = LP.phutTuGio('2026-12-28 23:55:00');
   k('A1 lúc 23:55: "10 phút nữa" = 00:05 hôm sau (không cộng 12 tiếng); "2 tiếng nữa" = 01:55', h('10 phút nữa tắt bếp', khuya) === 'Tắt bếp|2026-12-29|00:05|' && h('2 tiếng nữa uống thuốc', khuya) === 'Uống thuốc|2026-12-29|01:55|', h('10 phút nữa tắt bếp', khuya));
