@@ -55,6 +55,6 @@ export const mucDipSan = (man) => [
       mucDat(d.ma, man, d.ten), mucMau(d.ma, man, d.ten),
     ];
   }),
-  { khoa: 'dip.duongLich.hoGuom', man, ten: 'Tết Dương lịch: dùng hình Hồ Gươm thay áo đỏ son', loai: 'battat', macDinh: false },
+  { khoa: 'dip.duongLich.hoGuom', man, ten: 'Tết Dương lịch: dùng hình Hồ Gươm thay áo đỏ son', loai: 'battat', macDinh: true },
   ...mucAnh(HO_GUOM, man, 'Tết Dương lịch (Hồ Gươm)'),
 ];

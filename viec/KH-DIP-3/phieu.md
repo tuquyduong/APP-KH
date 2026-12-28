@@ -4,7 +4,7 @@
 1. 21 dịp có sẵn trong App, tự mặc áo đúng ngày, năm nào cũng tự tính: Ông Táo, Valentine, Rằm tháng Giêng, Thầy thuốc, 8/3, Giỗ Tổ, 30/4, Ngày của Mẹ (Chủ nhật thứ hai tháng 5), Thiếu nhi, Đoan Ngọ, Ngày của Bố (Chủ nhật thứ ba tháng 6), Gia đình, Vu Lan, 2/9, Trung thu, 20/10, Halloween, 20/11, Noel, 22/12, ngày sale (ngày trùng tháng, App tự viết số).
 2. Mỗi dịp: màn mở dọc + ngang, ảnh lớn Trang chủ, hình góc, hình thẻ, hình trên nút Trang chủ và nút khác, màu áo, lời chúc, kiểu chuyển động riêng — như phim đã duyệt.
 3. Ngày sale MẶC ĐỊNH TẮT: chỉ bật khi quán có chương trình thật (khỏi báo sale khi không giảm giá).
-4. Tết Dương lịch: thêm hình Hồ Gươm, công tắc `dip.duongLich.hoGuom` MẶC ĐỊNH TẮT (vẫn áo đỏ son) — chủ quán đang chọn.
+4. Tết Dương lịch: thêm hình Hồ Gươm, công tắc `dip.duongLich.hoGuom` MẶC ĐỊNH BẬT — chủ quán chọn Hồ Gươm 28.12.2026 13:10; tắt ở /admin thì về áo đỏ son.
 5. Tệp lịch tĩnh `public/dip-le.json` cho màn khách ở quầy (POS đọc).
 6. Áo Tết và dịp chủ quán tự thêm: không đổi.
 ## Phạm vi

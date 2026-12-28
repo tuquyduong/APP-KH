@@ -143,7 +143,7 @@ async function trinhDuyet(pw) {
   // Tết Dương lịch trên App thật + màn mở phủ kín (KH-DIP-2)
   await mo('duong-lich', { bay: '2026-12-31T09:00:00' }, async (t) => {
     const l4 = await lop(t);
-    k('J4 31/12: App tự mặc áo đỏ son đủ chỗ; chữ Năm mới, không nhắc năm âm', /dip-tet/.test(await lop(t)) && ['manMo', 'goc', 'chao', 'banner', 'the', 'nen', 'roi', 'tab', 'nut'].every((c) => l4.includes(`tetco-${c}`)) && (await chu(t, '#home .tet-chao')) === 'Chúc Mừng Năm Mới — Bình an, khoẻ mạnh' && /^năm mới$/i.test(await chu(t, '.tet-nhan')) && !/Xuân|Tết/i.test((await chu(t, '#home .tet-chao')) + (await chu(t, '.tet-nhan'))));
+    k('J4 31/12: App tự mặc áo Tết Dương lịch đủ chỗ; chữ Năm mới, không nhắc năm âm', /dip-tet/.test(await lop(t)) && ['manMo', 'goc', 'chao', 'banner', 'the', 'nen', 'roi', 'tab', 'nut'].every((c) => l4.includes(`tetco-${c}`)) && (await chu(t, '#home .tet-chao')) === 'Chúc Mừng Năm Mới — Bình an, khoẻ mạnh' && /^năm mới$/i.test(await chu(t, '.tet-nhan')) && !/Xuân|Tết/i.test((await chu(t, '#home .tet-chao')) + (await chu(t, '.tet-nhan'))));
     k('J4 lời chúc một dòng ở 390 px', await t.evaluate(() => { const e = document.querySelector('#home .tet-chao'); return e.getClientRects().length === 1 && e.offsetHeight < 26; }));
     await anh(t, 'duonglich_trangchu');
   });
