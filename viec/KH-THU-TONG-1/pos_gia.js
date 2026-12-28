@@ -18,6 +18,7 @@
 //   gvSap (KH-HD64, hợp đồng v62 GIOVANG-1): { mon: { <mã>: { pt, gia, co?: { <mã cỡ>: { pt, gia } } } }, bat_dau, ket_thuc, dang?, sapNull?: [mã] } — Giờ vàng mức riêng từng món (cỡ không ghi trong `co` → báo trước null cho cỡ đó).
 //     dang false (mặc định): CHƯA chạy → /gio-vang dang_chay false + gia_mon[]; /menu mỗi món (và co[]) có `uu_dai_gv_sap` (null khi món không có mức).
 //     dang true: ĐANG chạy → /gio-vang dang_chay true + gia_mon[]; /menu `uu_dai` = mức của món (dot null), `uu_dai_gv_sap` null. Tắt (mặc định null) → menu / gio-vang như cũ.
+//   combo (KH-COMBO-1, v74): mảng COMBO_MAU() → /menu có `combo[]`, báo giá / đơn nhận dòng `chon[]`; comboTo: đơn có tờ `hoa_don[]` gom combo.
 //   heSo (v64 DIEM-HESO-2; v65 1–10 bước 0,5): { <mã>: hệ số } → /menu mọi món có `he_so_diem` (món không ghi = 1). nhanDot (v65): { <mã>: { he_so, den } } → `nhan_diem_dot`. diemDuKien (v64): số → /gio/bao-gia có `diem_du_kien`. Tắt (null) → như cũ.
 // Khuôn dựng App (esbuild main.jsx + CSS gộp vào index.html) chép từ cong_cu/thu_KHADMIN1.js (trinhDuyet).
 'use strict';
@@ -137,6 +138,21 @@ const MA_SAN_SALE = [
   { ma: 'TRA_MOI', mo_ta: 'Giảm 5.000đ mỗi ly trà mới', het_han: '2027-01-05', con_luot: null },
 ];
 
+// KH-COMBO-1 (v74 COMBO-1c): combo[] của /menu — trả khi `tinh.combo` là mảng (vd `POS.tinh.combo = COMBO_MAU()`); null (mặc định) → /menu không có trường, như POS cũ.
+const LC = (ma, ten, them = {}) => ({ ma, co: null, ten, con_hang: true, ...them });
+const COMBO_MAU = () => [
+  { ma: 'cb_duong_nhan', ten: 'Combo Dưỡng Nhan', loai: 'combo', anh: null, mo_ta: '', gia: 55000, gia_le: 60000,
+    o: [{ ten: 'Trà', mac_dinh: LC('TLB', 'Trà Lục Bảo'), doi: [LC('TPN', 'Trà Phổ Nhĩ Táo Đỏ', { chenh: 0 }), LC('TPN', 'Trà Phổ Nhĩ Táo Đỏ (L)', { co: 'lon', chenh: 10000 }), LC('CFM', 'Cà phê Muối', { chenh: 5000, con_hang: false })] },
+      { ten: 'Món dưỡng sinh', mac_dinh: LC('THH', 'Tàu hũ Gừng'), doi: [] }],
+    mua_kem: ['NEC'], cong_giam_hang: true, tich_diem: true, cho_voucher: true, kenh: 'ca_hai', han_tu: null, han_den: '2026-12-31', het_hang: false, gia_hang: [{ hang_id: 1, gia: 52250 }, { hang_id: 2, gia: 49500 }] },
+  { ma: 'cb_sang', ten: 'Combo Tỉnh Táo Buổi Sáng', loai: 'combo', anh: null, mo_ta: 'Bán buổi sáng.', gia: 60000, gia_le: null,
+    o: [{ ten: 'Cà phê', mac_dinh: LC('CFM', 'Cà phê Muối'), doi: [] }, { ten: 'Ăn nhẹ', mac_dinh: LC('AN9', 'Bánh Gừng'), doi: [LC('THH', 'Tàu hũ Gừng', { chenh: 3000 })] }],
+    mua_kem: [], cong_giam_hang: false, tich_diem: false, cho_voucher: false, kenh: 'app', han_tu: null, han_den: null, het_hang: false, gia_hang: [] },
+  { ma: 'cb_het', ten: 'Combo Cả Nhà', loai: 'combo', anh: null, mo_ta: '', gia: 99000, gia_le: 120000,
+    o: [{ ten: 'Trà', mac_dinh: LC('TLB', 'Trà Lục Bảo'), doi: [] }, { ten: 'Trà', mac_dinh: LC('TPN', 'Trà Phổ Nhĩ Táo Đỏ'), doi: [] }, { ten: 'Ăn vặt', mac_dinh: LC('THH', 'Tàu hũ Gừng'), doi: [] }],
+    mua_kem: [], cong_giam_hang: true, tich_diem: true, cho_voucher: true, kenh: 'app', han_tu: null, han_den: null, het_hang: true, gia_hang: [] },
+];
+
 /** Tạo một POS giả mới (mỗi lần chạy / mỗi ca một bản — không dùng chung trạng thái). */
 function taoPos() {
   const P = {
@@ -185,7 +201,7 @@ function taoPos() {
   // ---- báo giá: cùng một hàm cho /gio/bao-gia và POST /don (máy chủ tự tính, không đọc số App gửi) ----
   function tinhGia(k, than) {
     if (!than || !Array.isArray(than.mon) || !than.mon.length) return loi(400, 'YEU_CAU_KHONG_HOP_LE');
-    const dong = [], giam = [], dotTien = {}; let tam = 0, coDoUong = false, coThe = false, coNap = false, coGift = false;
+    const dong = [], giam = [], dotTien = {}; let tam = 0, coDoUong = false, coThe = false, coNap = false, coGift = false; const coCombo = [];
     for (const d of than.mon) {
       if (d.loai === 'the') {
         const h = HANG.find((x) => x.id === d.hang_id); const g = h && h.goi.find((x) => x.so_thang === d.so_thang);
@@ -194,6 +210,21 @@ function taoPos() {
       }
       if (d.loai === 'nap') { const g = GOI_NAP.find((x) => x.ma === d.ma_goi); if (!g) return loi(400, 'GOI_NAP_KHONG_CO'); coNap = true; dong.push({ loai: 'nap', ma_goi: g.ma, ma: null, so_luong: 1, don_gia: g.tra, thanh_tien: g.tra }); tam += g.tra; continue; }
       if (d.loai === 'gift') { const g = MENH_GIA.find((x) => x.ma === d.ma_menh_gia); if (!g) return loi(400, 'GIFT_KHONG_BAN'); coGift = true; const sl = d.so_luong || 1; dong.push({ loai: 'gift', ma_menh_gia: g.ma, ma: null, so_luong: sl, don_gia: g.khach_tra, thanh_tien: g.khach_tra * sl }); tam += g.khach_tra * sl; continue; }
+      if (d.chon !== undefined && Array.isArray(P.tinh.combo)) { // v74: dòng combo — đúng khoá hợp đồng, đủ mọi ô, máy chủ tự tính
+        const KHOA = ['ma', 'so_luong', 'ghi_chu', 'chon'], KHOA_O = ['o', 'ma', 'co', 'topping'];
+        if (Object.keys(d).some((x) => !KHOA.includes(x)) || !Array.isArray(d.chon) || d.chon.some((x) => !x || Object.keys(x).some((y) => !KHOA_O.includes(y)))) return loi(400, 'YEU_CAU_KHONG_HOP_LE');
+        const c = P.tinh.combo.find((x) => x.ma === d.ma); if (!c) return loi(400, 'COMBO_KHONG_HOP_LE'); if (c.het_hang) return loi(400, 'COMBO_MON_NGUNG');
+        if (d.chon.length !== c.o.length || new Set(d.chon.map((x) => x.o)).size !== c.o.length || d.chon.some((x) => !c.o[x.o])) return loi(400, 'COMBO_THIEU_O');
+        let mot = c.gia; const thanh_phan = [];
+        for (const x of [...d.chon].sort((a, b) => a.o - b.o)) {
+          const o = c.o[x.o], lc = [{ ...o.mac_dinh, chenh: 0 }, ...o.doi].find((y) => y.ma === x.ma && (y.co || null) === (x.co || null));
+          if (!lc) return loi(400, 'COMBO_MON_KHONG_DOI'); if (lc.con_hang === false || P.tinh.hetHang === x.ma) return loi(400, 'HET_HANG', { ma: x.ma });
+          mot += lc.chenh; const m2 = monMenu(x.ma), tops = [];
+          for (const t of x.topping || []) { const tm = m2 && m2.topping.find((y) => y.ma === t.ma); if (!tm) return loi(400, 'TOPPING_KHONG_CHO_MON'); mot += tm.gia * t.so_phan; tops.push({ ma: tm.ma, ten: tm.ten, so_phan: t.so_phan, don_gia: tm.gia, thanh_tien: tm.gia * t.so_phan * d.so_luong }); }
+          thanh_phan.push({ ma: lc.ma, ten: lc.ten, co: lc.co, co_ten: lc.co === 'lon' ? 'L' : null, chenh: lc.chenh, topping: tops });
+        }
+        coDoUong = true; coCombo.push(c); dong.push({ ma: c.ma, ten: c.ten, co: null, so_luong: d.so_luong, don_gia: mot, thanh_tien: mot * d.so_luong, ghi_chu: d.ghi_chu || null, tich_diem: c.tich_diem, thanh_phan }); tam += mot * d.so_luong; continue;
+      }
       const m = monMenu(d.ma);
       if (!m) return loi(400, 'MON_KHONG_BAN', { ma: d.ma });
       if (!Number.isInteger(d.so_luong) || d.so_luong < 1 || d.so_luong > 99) return loi(400, 'YEU_CAU_KHONG_HOP_LE');
@@ -232,6 +263,7 @@ function taoPos() {
     let ma_giam_loi = null;
     const vcOMa = P.tinh.vcXet && than.ma_giam && tienMon ? k.vc.find((x) => x.code === String(than.ma_giam).toUpperCase() && x.status === 'available' && !x.kieu.startsWith('ship') && x.discount_value) : null; // v51 giả: khách gõ mã VOUCHER vào ô mã (đi bằng ma_giam)
     if (vcOMa) giam.push({ loai: 'ma_giam', so_tien: vcOMa.discount_value, ma: vcOMa.code });
+    else if (than.ma_giam && coCombo.length && String(than.ma_giam).toUpperCase() === 'GIAM10') ma_giam_loi = { code: 'COMBO_CHI_VOUCHER_TIEN', error: 'Đơn có combo chỉ dùng được mã giảm tiền' };
     else if (than.ma_giam) { if (String(than.ma_giam).toUpperCase() === 'GIAM10' && tienMon) giam.push({ loai: 'ma_giam', so_tien: Math.round(tienMon / 10), ma: 'GIAM10' }); else ma_giam_loi = { code: tienMon ? 'MA_KHONG_TON_TAI' : 'MA_KHONG_AP_MON_THUONG', error: tienMon ? 'Mã không tồn tại' : 'Mã không áp cho thẻ / nạp' }; }
     const voucher_loi = [];
     let vouchers_xet;
@@ -282,12 +314,19 @@ function taoPos() {
     if (than.cach_tra === 'vi_qr') { giu_vi = k.so_du_vi; con_lai = tong - giu_vi; k.so_du_vi = 0; }
     const tenCo = (x) => { const m = monMenu(x.ma), c = x.co && x.co !== 'thuong' && m && (m.co || []).find((y) => y.ma === x.co); return c ? `${m.ten} (${c.ten_ngan})` : m.ten; }; // v55: "Trà Sen (L)"
     const ten = (x) => (x.loai === 'the' ? `🎟️ Thẻ hội viên ${HANG.find((h) => h.id === x.hang_id).ten} · ${x.so_thang} tháng` : x.loai === 'nap' ? `💳 ${GOI_NAP.find((g) => g.ma === x.ma_goi).ten}` : x.loai === 'gift' ? `🎁 ${MENH_GIA.find((g) => g.ma === x.ma_menh_gia).ten}` : tenCo(x));
-    const mon = bg.o.dong.map((x) => ({ ma: x.ma, ten: ten(x), so_luong: x.so_luong, don_gia: x.don_gia, thanh_tien: x.thanh_tien, ghi_chu: ((than.mon.find((y) => y.ma && y.ma === x.ma) || {}).ghi_chu) || null, ...(x.loai ? { loai: x.loai } : {}), ...(x.topping ? { topping: x.topping } : {}), ...(P.tinh.coUuDai ? { co: x.co || null } : {}) })); // v56: mon[].co
+    const mon = bg.o.dong.map((x) => x.thanh_phan ? x : ({ ma: x.ma, ten: ten(x), so_luong: x.so_luong, don_gia: x.don_gia, thanh_tien: x.thanh_tien, ghi_chu: ((than.mon.find((y) => y.ma && y.ma === x.ma) || {}).ghi_chu) || null, ...(x.loai ? { loai: x.loai } : {}), ...(x.topping ? { topping: x.topping } : {}), ...(P.tinh.coUuDai ? { co: x.co || null } : {}) })); // v56: mon[].co
     const giao = than.cach_nhan === 'giao' ? { trang_thai: tien_trinh === 'da_tra' ? 'cho_quan_nhan' : 'cho_tra', dia_chi: bg.bp.dia_chi, phi: bg.o.phi_giao, tai_xe: null, cap_nhat_luc: gio() } : null;
     const d = { ma, so_hd, ngay: gio(), tong, da_tra: tien_trinh === 'da_tra' ? tong : 0, trang_thai: tien_trinh === 'da_tra' ? 'completed' : null, thanh_toan: tien_trinh === 'da_tra' ? 'paid' : null, tien_trinh,
       qr: tien_trinh === 'cho_tra' ? { chuoi: `00020101021238570010A00000072701270006970422011300000012345670208QRIBFTTA53037045405${con_lai}5802VN62150811TQDDEC09${so_hd}6304ABCD`, het_han: '2026-12-09T10:59:00' } : null,
       tien_ve_cho_doi_soat: false, tien_ve_da_cong_vi: 0, thong_bao_tien_ve: null, hoan_vao_tai_khoan: null, ly_do_huy: null, cach_tra: than.cach_tra, giu_vi, con_lai, kenh: 'app',
       cach_nhan: than.cach_nhan, tra, so_mon: mon.reduce((s, x) => s + x.so_luong, 0), mon_dau: mon[0].ten, giam: bg.o.giam.reduce((s, x) => s + x.so_tien, 0), giao, mon, hoa_don: [], tra_qua_chao_mung: qua, than };
+    if (Array.isArray(P.tinh.combo) && P.tinh.comboTo) { // v74: tờ gom combo như bill giấy (dongHoaDon của quầy)
+      const D = (trai, phai = '', them = {}) => ({ loai: 'mon', trai, phai, dam: false, gach: '', ghi_chu: '', ...them });
+      const top = (a) => a.map((q) => D(`+ ${q.ten} x${q.so_phan}`, tienVn(q.thanh_tien)));
+      d.hoa_don = [...mon.flatMap((x) => (x.thanh_phan ? [D(`${x.so_luong} x ${x.ten}`, tienVn(x.thanh_tien - x.thanh_phan.flatMap((y) => y.topping).reduce((s, q) => s + q.thanh_tien, 0)), { ghi_chu: x.ghi_chu || '' }), ...(x.tich_diem ? [] : [D('không tích điểm')]),
+        ...x.thanh_phan.flatMap((y) => [D(`· ${y.ten}${y.chenh ? ` (+${tienVn(y.chenh)})` : ''}`), ...top(y.topping)])] : [D(`${x.so_luong} x ${x.ten}`, tienVn(x.thanh_tien)), ...top(x.topping || [])])),
+      { loai: 'tong', trai: 'Tổng cộng', phai: tienVn(tong), dam: true, gach: '', ghi_chu: '' }];
+    }
     if (P.tinh.dotCo) { // v54: tờ hoá đơn có dòng "Ưu đãi <đợt>" ngay sau dòng giá gốc
       d.hoa_don = [...mon.map((x) => ({ loai: 'mon', trai: `${x.ten} ×${x.so_luong}`, phai: tienVn(x.thanh_tien), dam: false, gach: '', ghi_chu: '' })),
         { loai: 'gia_goc', trai: 'Tiền hàng', phai: tienVn(bg.o.tam_tinh), dam: false, gach: '', ghi_chu: '' },
@@ -356,6 +395,7 @@ function taoPos() {
       case 'GET /menu': {
         if (auth && !k) return loi(401, 'KH_TOKEN_SAI');
         const m = tr(menuDung()); if (P.tinh.hetHang) m.data.forEach((x) => { if (x.ma === P.tinh.hetHang) x.con_hang = false; });
+        if (Array.isArray(P.tinh.combo)) m.combo = tr(P.tinh.combo);
         if (P.tinh.gvSap) { const g = P.tinh.gvSap; m.data.forEach((x) => { // v62: giá Giờ vàng báo trước (chưa chạy) / giá thật ở uu_dai (đang chạy)
           const muc = g.mon[x.ma], sap = (c) => (c && !g.dang ? { gia: c.gia, pt: c.pt, bat_dau: g.bat_dau } : null), uu = (c) => (c && g.dang ? { gia: c.gia, pt: c.pt, hang: [] } : null);
           x.uu_dai_gv_sap = (g.sapNull || []).includes(x.ma) ? null : sap(muc); // sapNull: món có mức (gia_mon) mà POS báo trước null — đợt đã rẻ hơn
@@ -617,4 +657,4 @@ async function ganVao(ctx, pos) {
   });
 }
 
-module.exports = { taoPos, dungApp, ganVao, URL0, ANH_POS, BAY_GIO, HANG, GOI_NAP, MENH_GIA, menuGoc, NHOM_DS, ANH_V43, QUAN, DOT_CO, menuDotCo };
+module.exports = { taoPos, dungApp, ganVao, URL0, ANH_POS, BAY_GIO, HANG, GOI_NAP, MENH_GIA, menuGoc, NHOM_DS, ANH_V43, QUAN, DOT_CO, menuDotCo, COMBO_MAU };

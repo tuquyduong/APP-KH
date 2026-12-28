@@ -96,7 +96,7 @@ export const CAN_TU_POS = [
   // KH-GT-1: giới thiệu bạn bè — GIOI-THIEU-1 đã vào hợp đồng v36 (KH-HD-36).
   { ma: 'toi_gioi_thieu', ten: 'Mã giới thiệu, số bạn đã mời, thưởng tháng này, bật / tắt', cua: 'GET /toi', token: true, truong: ['khach.gioi_thieu.ma', 'khach.gioi_thieu.bat'], khi: S, co: true, moi: true, viec_pos: 'GIOI-THIEU-1' },
   { ma: 'xac_minh_gioi_thieu', ten: 'Mã giới thiệu khi khách mới đăng ký (sai thì POS vẫn đăng ký, không báo lỗi)', cua: 'POST /dang-nhap/xac-minh', token: false, truong: [], khi: S, co: true, moi: true, viec_pos: 'GIOI-THIEU-1' }, // trường ma_gioi_thieu (v36)
-  { ma: 'combo', ten: 'Combo', cua: 'chưa chốt tên cửa', token: 'tuy_chon', truong: [], khi: T, co: false, viec_pos: 'COMBO-1a' },
+  { ma: 'combo', ten: 'Combo bán trên App', cua: 'GET /menu', token: 'tuy_chon', truong: ['combo'], khi: T, co: true, viec_pos: 'COMBO-1c' },
   // Đổi điểm lấy quà (hợp đồng v31 DOI-DIEM-1 — KH-DOI-2 đổi từ tên hẹn cũ /kho-qua, /doi-diem, /qua-cua-toi sang cửa thật).
   { ma: 'kho_qua', ten: 'Kho quà đổi điểm', cua: 'GET /qua', token: true, truong: ['diem', 'data[].id', 'data[].ten', 'data[].loai', 'data[].diem', 'data[].du_diem', 'data[].con', 'data[].mo_ta', 'data[].doi_o'], khi: S, co: true, viec_pos: 'DOI-DIEM-1' },
   { ma: 'doi_diem', ten: 'Đổi điểm lấy voucher (không PIN, ma_bam)', cua: 'POST /qua/:id/doi', token: true, truong: [], khi: S, co: true, viec_pos: 'DOI-DIEM-1' },
