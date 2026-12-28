@@ -738,45 +738,22 @@
     ]
    ],
    "mau": "do",
-   "nen_sang": false,
-   "chu_giua": true,
-   "chuyen_dong": "roi",
-   "anh_nen": "/anh/tet/man_mo_b_ngang.webp",
-   "anh_goc": "/anh/tet/mai_goc.webp",
-   "anh_roi": "/anh/tet/canh.webp",
+   "nen_sang": true,
+   "chu_giua": false,
+   "chuyen_dong": "lap",
    "chuc": "Chúc Mừng Năm Mới",
    "nho": "",
-   "ho_guom": {
-    "ma": "duongLich",
-    "ten": "Tết Dương lịch",
-    "bat": false,
-    "ngay": [
-     [
-      "2026-12-30",
-      "2027-01-02"
-     ],
-     [
-      "2027-12-30",
-      "2028-01-02"
-     ],
-     [
-      "2028-12-30",
-      "2029-01-02"
-     ],
-     [
-      "2029-12-30",
-      "2030-01-02"
-     ]
-    ],
+   "anh_nen": "/anh/dip/duong_lich_ngang.webp",
+   "anh_goc": "/anh/dip/duong_lich_goc.webp",
+   "anh_roi": "/anh/dip/duong_lich_khac.webp",
+   "do_son": {
     "mau": "do",
-    "nen_sang": true,
-    "chu_giua": false,
-    "chuyen_dong": "lap",
-    "chuc": "Chúc Mừng Năm Mới",
-    "nho": "",
-    "anh_nen": "/anh/dip/duong_lich_ngang.webp",
-    "anh_goc": "/anh/dip/duong_lich_goc.webp",
-    "anh_roi": "/anh/dip/duong_lich_khac.webp"
+    "nen_sang": false,
+    "chu_giua": true,
+    "chuyen_dong": "roi",
+    "anh_nen": "/anh/tet/man_mo_b_ngang.webp",
+    "anh_goc": "/anh/tet/mai_goc.webp",
+    "anh_roi": "/anh/tet/canh.webp"
    }
   },
   {

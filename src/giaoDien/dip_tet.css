@@ -154,6 +154,7 @@ html.dip-tet[data-dip-cd].tetco-hoa .tabbar .tab.active:has(.tab-so)::after{ lef
 
 /* Bảng sửa "Áo dịp lễ" ở /admin (components/DipSua.jsx) */
 .dip-ngay{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; }
+.dip-ds select, .dip-form select{ max-width:100%; }
 .dip-mau{ display:flex; gap:10px; }
 .dip-mau button{ width:44px; height:44px; border-radius:50%; border:3px solid #fff; box-shadow:0 0 0 1px rgba(215,185,129,.6); }
 .dip-mau button.on{ box-shadow:0 0 0 3px #E2B13C; }

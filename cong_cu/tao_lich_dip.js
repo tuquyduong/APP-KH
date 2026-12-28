@@ -26,7 +26,7 @@ async function taoLich() {
   const tet = { mau: 'do', nen_sang: false, chu_giua: true, chuyen_dong: 'roi', anh_nen: md('dip.tet.anhNgang'), anh_goc: md('dip.tet.anhGoc'), anh_roi: md('dip.tet.anhCanh') };
   return { phien_ban: 1, goc_anh: 'https://tuquyduong.com', luat: 'Trùng ngày: khoảng ngắn ngày hơn được hiện. Ngoài mọi khoảng: không áo. {so} = ngày.tháng (3.3).',
     dip: [...D.DIP_SAN.map((d) => mot(d, d.chuc, d.nho, d, !d.tat)),
-      { ma: 'duongLich', ten: 'Tết Dương lịch', bat: true, ngay: khoang(D.DUONG_LICH), ...tet, chuc: md('dip.duongLich.chuc'), nho: '', ho_guom: mot({ ...HO_GUOM, ten: 'Tết Dương lịch' }, md('dip.duongLich.chuc'), '', D.DUONG_LICH, false) },
+      { ...mot({ ...HO_GUOM, ten: 'Tết Dương lịch' }, md('dip.duongLich.chuc'), '', D.DUONG_LICH, true), do_son: { ...tet } }, // `do_son`: vẻ thay thế khi chủ quán tắt `dip.duongLich.hoGuom`
       { ma: 'tet', ten: 'Tết Nguyên đán', bat: true, ngay: khoang({ ma: 'tet' }), ...tet, chuc: md('dip.tet.chuc'), nho: '' }] };
 }
 const chu = (l) => JSON.stringify(l, null, 1) + '\n';
