@@ -7,6 +7,8 @@
 - Lượt 1 KHÔNG ĐẠT (2 nặng, 7 vừa) → đã sửa. Lượt 2 KHÔNG ĐẠT (4 vừa) → đã sửa. Lượt 3 (`0876ddd3`) ĐẠT, 2 nhẹ → đã sửa ở `2c9d1b95`.
 - `2c9d1b95` còn sửa một khai báo thiếu ở bảng sửa dịp cũ (`DipSua.jsx`, bài KHDIPLE bắt được). Phần này sửa sau lượt 3, chỉ kiểm bằng bài thử.
 
+- Sau lượt 3, cổng đỏ A11 vì mục phiếu của hai bài cũ ghi sai chỗ: bỏ miễn; `thu_KHIOSWEB4.js` thêm một ca canh riêng `quan_tri_ao.css`. Chưa ai soát lại chỗ này ngoài chat Áo dịp lễ.
+
 ## Để lại, cần biết
 - Máy khách còn bản App cũ sẽ bỏ qua `dip.ds` có trường mới: chỉ đăng áo làm bằng bảng này sau khi bản mới đã lên web và khách đã mở lại App.
 - KHUI4 A3 (2 ca) đỏ sẵn trên main, không do việc này.
@@ -16,4 +18,4 @@
 - Tĩnh: xem `bang_chung_do.txt`. Chromium: KHDIP4 97/0, KHDIPLE 137/0 (trên `2c9d1b95`); KHDIP3 220/0, KHTET1 42/0, KHADMIN1 182/0, KHADMIN2 75/0, KHADMIN3B 26/0, KHHEN1 63/0 (trên `0876ddd3`).
 - Thử tay: /admin/ao → chạm một áo → "Xem chạy thật"; → "Thêm áo mới" → chọn ảnh → "Xem".
 
-HEAD ĐÃ KIỂM: 2c9d1b95a012ebfea5f31fb615072938f4efd6aa
+HEAD ĐÃ KIỂM: 05c004a1e7cc067f8648aea24368f31f023a1e06
