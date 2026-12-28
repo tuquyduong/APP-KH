@@ -277,12 +277,12 @@ export const gioDeDoc = (chuoi) => dinhDangNgay(chuoi) || String(chuoi);
 const KHOA_TEN_TIEN_ICH = { ngayle: 'ngc.tieuDe', saptoi: 'sap.tieuDe' };
 
 /** Đường dẫn cho "Đi tới màn": tham số lấy giá trị có thật đầu tiên; không có → bỏ màn đó. Tên không trùng, không lộ mã thô; `dn` = màn cần đăng nhập khách. */
-export function dsManDi(ds, don) {
+export function dsManDi(ds, don, dsCombo) { // `dsCombo` (KH-COMBO-1): quầy chưa có combo → không có màn combo để tới
   const ra = [], da = new Set();
   for (const e of DS_MAN) {
     const tham = {};
     const ok = [...e.mau.matchAll(/:(\w+)/g)].every(([, t]) => {
-      if (t === 'slug') tham.slug = ds && ds[0] ? slugMon(ds[0], ds) : '';
+      if (t === 'slug') { const d = e.trang === 'combo' ? dsCombo : ds; tham.slug = d && d[0] ? slugMon(d[0], d) : ''; }
       else if (t === 'ma') tham.ma = e.trang !== 'phieuqua' && don && don[0] ? don[0].ma : ''; // :ma = mã ĐƠN; Phiếu quà (KH-DOI-1) không có mã mẫu → bỏ khỏi danh sách
       else if (e.cho) tham[t] = (Array.isArray(e.cho) ? e.cho : e.cho[t] || [])[0] || '';
       return !!tham[t];

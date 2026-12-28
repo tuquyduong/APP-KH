@@ -19,6 +19,7 @@ import Man, { DauManCon } from '../components/Man.jsx';
 import { KhungLoi } from '../components/TrangTai.jsx';
 import { Ico, IcoVe, Med } from '../components/BieuTuong.jsx';
 import HoaDonKhach, { DongTopping } from '../components/HoaDonKhach.jsx';
+import { MonTrongCombo, monTuThanhPhan } from '../components/ComboO.jsx';
 import TheQR from '../components/TheQR.jsx';
 import { TheGiao } from '../components/KhoiGiao.jsx';
 import { TheMoiThongBao } from '../components/ThongBaoDon.jsx';
@@ -218,7 +219,7 @@ export default function TheoDoiDon({ ma, lui, daTra, daHuy, veThanhToan, soMonGi
             ) : (
               <div className="cart-item" key={i}>
                 <div className="cart-thumb"><Ico ten="package" s={28} /></div>
-                <div className="cart-info" {...ndDau('td.tien')}><div className="cart-name">{m.ten} ×{m.so_luong}</div>{m.ghi_chu && <div className="cart-opt">“{m.ghi_chu}”</div>}<div className="cart-price">{dinhDangGia(m.thanh_tien)}</div><DongTopping ds={m.topping} /></div>
+                <div className="cart-info" {...ndDau('td.tien')}><div className="cart-name">{m.ten} ×{m.so_luong}</div>{m.ghi_chu && <div className="cart-opt">“{m.ghi_chu}”</div>}<div className="cart-price">{dinhDangGia(m.thanh_tien)}</div>{m.thanhPhan ? <MonTrongCombo ds={monTuThanhPhan(m.thanhPhan)} /> : <DongTopping ds={m.topping} />}</div>
               </div>
             ))}
             {giao && giao.phi !== null && <div className="card the-tong"><div className="summary-row"><Chu k="gh.td.phi" /><span {...ndDau('td.tien')}>{dinhDangGia(giao.phi)}</span></div></div>}

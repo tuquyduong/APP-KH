@@ -1,0 +1,9 @@
+Gốc main b95ae034 + bài của nhánh, KHONG_TRINH_DUYET=1:
+thu_KHCOMBO1: gốc 0 đạt · 28 hỏng — đỏ:  A1  A2  A3  A4  A5  A6  A7  B1  B2  B3  B4  B5  B5b  B6  B7  B8  B9  C1  C2  C3  C4  C4b  C5  C6  D1  D2  D3  D4 · sau vá 28 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHCOMBO1.js: 28
+thu_KHANHMINHHOA: gốc 6 đạt · 1 hỏng — đỏ:  A5 · sau vá 7 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHANHMINHHOA.js: 7
+thu_KHHD56: gốc 14 đạt · 1 hỏng — đỏ:  B3 · sau vá 15 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHHD56.js: 15
+thu_KHUUDAIGON: gốc 35 đạt · 2 hỏng — đỏ:  C4  D6 · sau vá 37 đạt · 0 hỏng
+SỐ CA cong_cu/thu_KHUUDAIGON.js: 37

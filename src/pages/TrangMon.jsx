@@ -16,6 +16,7 @@ import Man, { NutQR } from '../components/Man.jsx';
 import { AnhMon, DongTonCu, dungAnhMon } from '../components/MonO.jsx';
 import XemAnhMon, { DongMinhHoa } from '../components/XemAnhMon.jsx';
 import { Ico, En } from '../components/BieuTuong.jsx';
+import ChonTopping from '../components/ChonTopping.jsx';
 import { BacGiaChiTiet, GhiChuGioVang, GiaUuDai, NhanHeSo } from '../components/GiaMon.jsx';
 import { ptMon } from '../gioVang.js';
 import { dungGia } from '../heThong.js';
@@ -136,25 +137,7 @@ export default function TrangMon({ mon: monPos, lui, moQR, them }) {
                 <div><b {...ndDau('mon.top.t')}>{nd('mon.top.t')}</b><small {...ndDau('mon.top.s')}>{nd('mon.top.s')}</small></div>
                 {phanTop > 0 && <span {...ndDau('mon.top.tong')}>{nd('mon.top.tong', { so: phanTop, gia: dinhDangGia(giaTopMotLy) })}</span>}
               </div>
-              <div className="tgrid pick">
-                {tops.map((t) => {
-                  const q = chon[t.ma] || 0, hetTop = t.con_hang === false;
-                  return (
-                    <div key={t.ma} className={`tcard${q ? ' on' : ''}${hetTop ? ' dis' : ''}`} role="button" aria-disabled={hetTop} aria-pressed={q > 0} onClick={q || hetTop ? undefined : () => doiPhan(t.ma, 1)}>
-                      {q ? <span className="tq">×{q}</span> : !hetTop && <span className="ck"><Ico ten="plus" s={11} /></span>}
-                      <AnhMon mon={{ ma: t.ma, ten: t.ten, nhom: 'topping', anh: t.anh }} s={40} lop="timg" />
-                      <b {...ndDau('menu.mon')}>{t.ten}</b>
-                      {q ? (
-                        <div className="tstep" onClick={(e) => e.stopPropagation()}>
-                          <button type="button" aria-label={nd('khung.bot')} onClick={() => doiPhan(t.ma, q - 1)}>−</button>
-                          <em {...ndDau('menu.mon')}>{dinhDangGia(giaTop(t) * q)}</em>
-                          <button type="button" aria-label={nd('khung.them')} disabled={q >= toiDa} onClick={() => doiPhan(t.ma, q + 1)}>+</button>
-                        </div>
-                      ) : hetTop ? <span {...ndDau('mon.top.het')}>{nd('mon.top.het')}</span> : <span {...ndDau('mon.top.gia')}>{nd('mon.top.gia', { gia: dinhDangGia(giaTop(t)) })}</span>}
-                    </div>
-                  );
-                })}
-              </div>
+              <ChonTopping tops={tops} chon={chon} toiDa={toiDa} gia={giaTop} doiPhan={doiPhan} />
             </>
           )}
           <Chu k="mon.ghiChu" as="div" className="opt-title" />

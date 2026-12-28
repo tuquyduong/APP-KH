@@ -3,8 +3,10 @@
 // cỡ Thường: giỏ cũ không `co` = Thường, KH-DOT-CO) — KHÔNG lưu giá (giá thật do POS báo lúc đặt). Xoá theo luật luuMay.js.
 // Thẻ hạng KHÔNG vào giỏ (KH-THE-2, chủ quán 14.11): mua thẳng ở Thanh toán thẻ — dòng { loai: 'the', hang_id, so_thang } dựng từ đường dẫn (dongTheTuDuongDan).
 // Bản lưu cũ còn dòng thẻ → đọc bỏ dòng đó.
+// Dòng combo (v74, KH-COMBO-1): { ma, so_luong, ghi_chu, chon: [{ ma, co?, topping? }] } — `chon` theo đúng thứ tự ô; cỡ / topping nằm ở từng ô, không ở dòng.
 import { goiBan, giaMotLy, giaToppingChoKhach, coConBan, CO_THUONG } from './giaHang.js';
 import { toppingCua, TOI_DA_PHAN_TRAN } from './menuLoc.js';
+import { sachChon, khoaChon, trangThaiCombo } from './combo.js';
 
 export const KHOA_GIO = 'kh_gio';
 export const GHI_CHU_TOI_DA = 200; // hợp đồng v5: ghi_chu ≤ 200
@@ -16,6 +18,7 @@ const kep = (n) => Math.min(SO_LUONG_TOI_DA, n);
 
 export const laThe = (d) => !!d && d.loai === 'the';
 export const laNap = (d) => !!d && d.loai === 'nap'; // dòng nạp ví (v17, KH-NAP-1): không vào giỏ — Thanh toán nạp dựng từ đường dẫn (dongNapTuDuongDan)
+export const laCombo = (d) => !!d && Array.isArray(d.chon); // dòng combo (v74)
 export const laQua = (d) => !!d && d.loai === 'gift'; // dòng thẻ quà (KH-QUA-1, bản hẹn QUA-TANG-1): khuôn dòng nạp — không vào giỏ, dựng từ đường dẫn (dongQuaTuDuongDan)
 
 /** Topping của dòng → [{ ma, so_phan }] sạch: mã chuỗi khác rỗng, so_phan nguyên 1…99, mỗi mã một lần, ≤ 10. Giữ thứ tự khách chọn. */
@@ -35,15 +38,24 @@ function dong(ma, soLuong, ghiChu, topping, co) {
   return { ma, so_luong: kep(soLuong), ghi_chu: ghiChu, ...(tp.length ? { topping: tp } : {}), ...(c ? { co: c } : {}) };
 }
 
+/** Dòng combo; lựa chọn hỏng → null. */
+function dongCombo(ma, soLuong, ghiChu, chon) {
+  const c = sachChon(chon, sachTopping);
+  return c && { ma, so_luong: kep(soLuong), ghi_chu: ghiChu, chon: c };
+}
+
 /** Một dòng món hợp lệ → bản sạch; dòng thẻ / sai dạng → null. */
 function sach(d) {
   if (!d || d.loai !== undefined || typeof d.ma !== 'string' || !d.ma || !Number.isInteger(d.so_luong) || d.so_luong < 1) return null;
+  if (d.chon !== undefined) return dongCombo(d.ma, d.so_luong, typeof d.ghi_chu === 'string' ? d.ghi_chu.slice(0, GHI_CHU_TOI_DA) : '', d.chon);
   return dong(d.ma, d.so_luong, typeof d.ghi_chu === 'string' ? d.ghi_chu.slice(0, GHI_CHU_TOI_DA) : '', d.topping, d.co);
 }
 
 /** Khoá so dòng — MỘT hàm cho themMon / chenDong / boDongDaGui / khoá React: cùng mã + cùng ghi chú + cùng tập topping (xếp theo mã, cùng so_phan) + cùng cỡ (v55). */
 export function khoaDong(d) {
-  const tp = sachTopping(d.topping).map((t) => `${t.ma}:${t.so_phan}`).sort();
+  const kTop = (ds) => sachTopping(ds).map((t) => `${t.ma}:${t.so_phan}`).sort();
+  if (laCombo(d)) return JSON.stringify(['combo', d.ma, d.ghi_chu || '', (sachChon(d.chon, sachTopping) || []).map((x) => [khoaChon(x), kTop(x.topping)])]); // nhận cả dạng đã gửi POS (có `o`)
+  const tp = kTop(d.topping);
   return JSON.stringify([d.ma, d.ghi_chu || '', tp, sachCo(d.co)]);
 }
 const timDong = (gio, d) => { const k = khoaDong(d); return gio.findIndex((x) => khoaDong(x) === k); };
@@ -90,18 +102,31 @@ export function themMon(gio, ma, soLuong = 1, ghiChu = '', topping = [], co = ''
   return gopDong(gio, dong(ma, soLuong, String(ghiChu || '').trim().slice(0, GHI_CHU_TOI_DA), topping, co));
 }
 
+/** Thêm combo: cùng combo + cùng lựa chọn từng ô + cùng ghi chú thì cộng số lượng, khác thì thành dòng mới. */
+export function themCombo(gio, ma, soLuong, ghiChu, chon) {
+  const d = dongCombo(ma, soLuong, String(ghiChu || '').trim().slice(0, GHI_CHU_TOI_DA), chon);
+  return d ? gopDong(gio, d) : gio;
+}
+/** Thêm nguyên một dòng (món hoặc combo) — "Đặt lại". */
+export const themDong = (gio, d) => { const s = sach(d); return s ? gopDong(gio, s) : gio; };
+/** Sửa món của dòng combo i: thay tại chỗ; thành giống hệt dòng khác → gộp. */
+export const suaCombo = (gio, i, soLuong, ghiChu, chon) => { const d = dongCombo(gio[i].ma, soLuong, String(ghiChu || '').trim().slice(0, GHI_CHU_TOI_DA), chon); return d ? chenDong(xoaDong(gio, i), d, i) : gio; };
+
 /** Đổi số lượng dòng i; ≤ 0 → bỏ dòng. */
 export const doiSoLuong = (gio, i, soLuong) => (soLuong <= 0 ? xoaDong(gio, i) : gio.map((d, j) => (j === i ? { ...d, so_luong: kep(soLuong) } : d)));
 export const xoaDong = (gio, i) => gio.filter((_, j) => j !== i);
 /** Hoàn tác xoá: trả `dong` về vị trí cũ; đã có dòng cùng mã + ghi chú (khách vừa thêm lại) thì cộng số lượng như `themMon`. */
 export function chenDong(gio, d, vitri) {
-  if (timDong(gio, d) >= 0) return themMon(gio, d.ma, d.so_luong, d.ghi_chu, d.topping, d.co);
+  if (timDong(gio, d) >= 0) return gopDong(gio, d);
   const i = Math.min(Math.max(vitri, 0), gio.length);
   return [...gio.slice(0, i), d, ...gio.slice(i)];
 }
+/** Các ô của combo, chỉ giữ topping thoả `giu(t, ô)`. */
+const boTopChon = (chon, giu) => chon.map(({ topping, ...x }) => { const tp = (topping || []).filter((t) => giu(t, x)); return tp.length ? { ...x, topping: tp } : x; });
 /** Dòng i bỏ topping `ma` (nút "Bỏ topping này"); dòng thành giống hệt dòng khác → gộp số lượng. */
 export function boTopping(gio, i, ma) {
   const d = gio[i];
+  if (laCombo(d)) return chenDong(xoaDong(gio, i), { ...d, chon: boTopChon(d.chon, (t) => t.ma !== ma) }, i);
   return chenDong(xoaDong(gio, i), dong(d.ma, d.so_luong, d.ghi_chu, (d.topping || []).filter((t) => t.ma !== ma), d.co), i);
 }
 /** Nối dòng `d` vào `g`; đã có dòng cùng khoaDong (đứng trước HAY sau dòng vừa sửa) → cộng số lượng vào dòng đó. */
@@ -113,6 +138,12 @@ function gopDong(g, d) {
 export function boToppingKhongCon(gio, ds) {
   let bo = 0;
   const ra = gio.reduce((g, d) => {
+    if (laCombo(d)) { // món trong combo không có ở /menu (nhóm đang tắt "hiện trên App") → không có danh sách topping → topping cũ bỏ
+      let mat = 0;
+      const chon = boTopChon(d.chon, (t, x) => toppingCua((ds || []).find((m) => m.ma === x.ma)).some((y) => y.ma === t.ma) || (mat += 1, false));
+      bo += mat;
+      return gopDong(g, mat ? { ...d, chon } : d);
+    }
     const mon = (ds || []).find((m) => m.ma === d.ma);
     const con = mon && d.topping ? d.topping.filter((t) => toppingCua(mon).some((x) => x.ma === t.ma)) : null;
     if (!con || con.length === d.topping.length) return gopDong(g, d);
@@ -128,9 +159,11 @@ export const demMon = (gio) => gio.reduce((s, d) => s + d.so_luong, 0);
  * không còn bán cỡ đó (quán ẩn cỡ / tắt nhiều cỡ — sau CO_KHONG_BAN App tải lại /menu) → khách chọn lại cỡ; App KHÔNG tự đổi sang cỡ khác.
  * Dòng thẻ đối chiếu /hang (`dsHang`): { hang, goi, conBan } — còn bán = hạng còn trong /hang, không chỉ cấp, gói `so_thang` còn bán.
  * Dòng nạp đối chiếu /goi-nap (`dsGoi`, tuỳ chọn): { goi, conBan } — còn bán = gói còn trong danh sách; chưa có danh sách → chưa bán.
+ * Dòng combo đối chiếu `dsCombo` (combo.docComboDs): trangThaiCombo.
  * Dòng thẻ quà đối chiếu /gift-card (`dsQua` = viTien.menhGiaDs, tuỳ chọn): { menh, conBan } — như dòng nạp.
  */
-export function trangThaiDong(dong, ds, dsHang, dsGoi, dsQua) {
+export function trangThaiDong(dong, ds, dsHang, dsGoi, dsQua, dsCombo) {
+  if (laCombo(dong)) return trangThaiCombo(dong, ds, dsCombo);
   if (laQua(dong)) {
     const menh = (Array.isArray(dsQua) ? dsQua : []).find((g) => g && String(g.ma) === String(dong.ma_menh_gia)) || null;
     return { menh, conBan: !!menh };
@@ -153,7 +186,7 @@ export function trangThaiDong(dong, ds, dsHang, dsGoi, dsQua) {
   return { mon, topHet, monHet, coHet, conBan: !monHet && !coHet && !topHet.length && !topMat };
 }
 
-export const duocThanhToan = (gio, ds, dsHang, dsGoi, dsQua) => gio.length > 0 && gio.every((d) => trangThaiDong(d, ds, dsHang, dsGoi, dsQua).conBan);
+export const duocThanhToan = (gio, ds, dsHang, dsGoi, dsQua, dsCombo) => gio.length > 0 && gio.every((d) => trangThaiDong(d, ds, dsHang, dsGoi, dsQua, dsCombo).conBan);
 
 /**
  * Giá CHỈ để khách hình dung: (giá một ly của cỡ `co` tra bảng POS như Menu — giaMotLy, luôn theo hạng khách; `dangGv` = /gio-vang đang chạy cho món + Σ giá topping theo hạng / đợt × so_phan) × số lượng. Không phải số → null (ẩn). Tổng thật do POS báo.

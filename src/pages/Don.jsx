@@ -10,7 +10,8 @@ import Man, { DauManCon } from '../components/Man.jsx';
 import TrangTai, { KhungLoi } from '../components/TrangTai.jsx';
 import { Ico } from '../components/BieuTuong.jsx';
 import { Dong } from '../components/HoaDonKhach.jsx';
-import { docSoQua } from '../datDon.js';
+import { thanhPhanDong, docSoQua } from '../datDon.js';
+import { MonTrongCombo, monTuThanhPhan } from '../components/ComboO.jsx';
 import { docGiao } from '../giaoHang.js';
 import { nhanChip } from '../diaChiGiao.js';
 import { cachTra, cauTienVe, chiaDonGon, daTraSauHoan, heSoDong, kenhDon, khoanQuanTra, laDongGiam, lyDoHuy, soDon, soHoan, tenVaCo } from '../hoaDon.js';
@@ -98,11 +99,16 @@ function Khoi({ k, hien, children, vien, tieuDe = true }) {
 // thì dòng topping thành dòng phụ dưới ly; không khớp thì vẽ mọi dòng như POS in (không đoán). Không có tờ: vẽ từ `mon[]`.
 const chu = (v) => (typeof v === 'string' ? v : '');
 const monDon = (don) => (Array.isArray(don.mon) ? don.mon.filter((m) => m && typeof m === 'object') : []);
+// Combo (v74): tờ in dòng tên combo (có tiền), dòng "không tích điểm" (combo tắt điểm — không dấu "·"), rồi từng món "· …" kèm topping của nó → các dòng sau tên combo là dòng phụ.
+function soDongCombo(m, sau) {
+  const mon = m.thanh_phan.flatMap((x) => [x, ...(x && Array.isArray(x.topping) ? x.topping : [])]).length;
+  return 1 + mon + (sau && !sau.phai && !chu(sau.trai).startsWith('·') ? 1 : 0);
+}
 function ghepTo(ds, dongTo) {
   const ra = [];
   let i = 0;
   for (const m of ds) {
-    const n = 1 + (Array.isArray(m.topping) ? m.topping.length : 0); // đếm MỌI topping POS gửi (kể cả không mã) — đúng số dòng tờ in
+    const n = Array.isArray(m.thanh_phan) ? soDongCombo(m, dongTo[i + 1]) : 1 + (Array.isArray(m.topping) ? m.topping.length : 0); // đếm MỌI topping POS gửi (kể cả không mã) — đúng số dòng tờ in
     if (i + n > dongTo.length) return null;
     const tenMon = tachBieuTuong(chu(m.ten)).chu.trim();
     if (tenMon && !chu(dongTo[i].trai).includes(tenMon)) return null; // dòng tờ không phải món này → không ghép (tránh tên món này giá món khác)
@@ -137,6 +143,7 @@ function MonThietKe({ m, ds, chinh, top }) {
   const ghi = m.loai === 'the' ? (chinh && chinh.ghiChu) || '' : chu(m.ghi_chu);
   const phu = co && ghi ? nd('dh.ct.coGhi', { co, ghi }) : co ? nd('dh.ct.co', { co }) : ghi ? (m.loai === 'the' ? ghi : nd('dh.ct.ghi', { ghi })) : '';
   const heSo = heSoDong(m);
+  const tp = thanhPhanDong(m);
   const ds2 = Array.isArray(m.topping) ? m.topping.filter((t) => t && typeof t === 'object') : [];
   const caLy = Number.isInteger(m.thanh_tien_ca_ly) && Array.isArray(m.topping) && m.topping.length > 0 ? m.thanh_tien_ca_ly : null; // trường xin POS 24.12 (giá ly GỒM topping) — có thì topping chỉ ghi tên như thiết kế
   return (
@@ -145,6 +152,7 @@ function MonThietKe({ m, ds, chinh, top }) {
         <NhanUuDai d={chinh} />
         {phu && <span className="ct-phu" {...ndDau(m.loai === 'the' ? 'hd.dong' : co && ghi ? 'dh.ct.coGhi' : co ? 'dh.ct.co' : 'dh.ct.ghi')}>{phu}</span>}
         {heSo && <span className="ct-phu ct-he-so" {...ndDau('dh.ct.heSo')}>{nd('dh.ct.heSo', { so: chuHeSo(heSo) })}</span>}
+        {tp && (top && top.length ? top.map((t, j) => <DongPhu key={j} khoa="hd.dong" trai={t.trai} phai={t.phai} gach={t.gach} ghiChu={t.ghiChu} uuDai={null} />) : <MonTrongCombo ds={monTuThanhPhan(tp)} />)}
         {ds2.map((t, j) => <DongPhu key={j} khoa="dh.ct.top" trai={nd('dh.ct.top', { ds: Number.isInteger(t.so_phan) && t.so_phan > 1 ? `${chu(t.ten || t.ma)} ×${t.so_phan}` : chu(t.ten || t.ma) })}
           phai={caLy !== null ? '' : top && top[j] ? top[j].phai : Number.isFinite(t.thanh_tien) ? dinhDangGia(t.thanh_tien) : ''} gach={caLy !== null ? '' : top && top[j] ? top[j].gach : ''} ghiChu={top && top[j] ? top[j].ghiChu : ''}
           uuDai={top && top[j] && top[j].nhanUuDai !== chinh.nhanUuDai ? top[j] : null} />)}
