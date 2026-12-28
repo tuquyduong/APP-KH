@@ -1,0 +1,6 @@
+KH-DIP-4 — đỏ → xanh
+Gốc (viec/KH-DIP-3 7ef03fa8), chạy bài thu_KHDIP4 mới: 0 đạt · 1 hỏng (chưa có src/aoApp.js).
+Nhánh: tĩnh 27 đạt · 0 hỏng; có Chromium 73 đạt · 0 hỏng.
+SỐ CA cong_cu/thu_KHDIP4.js: 27
+SỐ CA cong_cu/thu_KHTET1.js: 13
+SỐ CA cong_cu/thu_KHIOSWEB4.js: 18
