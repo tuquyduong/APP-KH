@@ -1,5 +1,5 @@
 # KH-NHAC-3 — trạng thái · 29.12.2026
-HEAD ĐÃ KIỂM: b91346149430237bdaa7dfcf0d103e84ad907b77
+HEAD ĐÃ KIỂM: 49ef304be1c3aa4d2c90c75759bb789a48f354f1
 ## Đã làm
 Tài khoản › Cài đặt › "Chuông của bạn": ghi âm, đặt tên, nghe thử, đổi tên, xoá, đặt mặc định, số lần kêu dùng chung. Lúc đặt nhắc ở Lịch và Uống thuốc chỉ chọn chuông, có nút mở bảng quản lý ngay tại chỗ. Năm biểu tượng mới. Uống thuốc có chuông riêng từng thuốc, lời nhắc không nói tên thuốc.
 ## Ảnh hưởng
