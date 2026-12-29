@@ -9,6 +9,7 @@ Làm từng phần: (1) cầu nối, chưa nối vào màn nào; (2) nối vào 
 - C. Chuông tự ghi: lưu, xoá, xoá hết theo máy; máy mất tiếng thì gửi lại; đăng xuất giữa lúc đang gửi thì tiếng không quay lại.
 - D. Web thường, App iPhone, App Android bản cũ KHÔNG đổi gì: mọi bài thử cũ xanh, không thêm phần tử, không thêm chữ.
 - F. Phần 2: đăng xuất, đổi khách, xoá chuông trong lúc máy đang mất nối (hoặc làm ở Chrome ngoài App) thì lần nối sau máy vẫn xoá đủ; chạm lời nhắc là mở đúng ngày của việc.
+- G. Phần 3: màn Kế hoạch trong App Android mới chỉ hiện MỘT dải, việc cần nhất trước: mất nối, chưa cho phép, bị chặn chạy nền, chuông bị tắt, có thể trễ (dải này đóng được). Chủ quán xem trước khi gộp.
 - E. Mọi chữ mới có khoá + `data-nd`, sửa được ở /admin.
 ## Phạm vi
 - viec/KH-AND-2/**
@@ -26,6 +27,11 @@ Làm từng phần: (1) cầu nối, chưa nối vào màn nào; (2) nối vào 
 - src/components/dungKeHoach.js
 - src/components/HopQuyenNhac.jsx
 - src/components/BangNgay.jsx
+- src/components/DaiNhacAndroid.jsx
+- src/components/ChuongCuaBan.jsx
+- src/noiDung/nd/android.js
+- src/noiDung/nd/index.js
+- src/noiDung/manNhom.js
 - cong_cu/thu_KHAND2.js
 - cong_cu/thu_KHAND2B.js
 ## Cấm
