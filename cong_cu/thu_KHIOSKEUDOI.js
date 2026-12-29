@@ -22,7 +22,7 @@ const nap = (f) => import(pathToFileURL(path.join(GOC, f)).href);
 const cho = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (x) => JSON.stringify(x);
 
-const TIENG = { id: 't1', ten: 'Uống thuốc tối', lan: 3 };
+const TIENG = { id: 't1', ten: 'Uống thuốc tối' }, LAN = 3; // số lần kêu: cài đặt chung kh_chuong (KH-NHAC-3), không nằm trong việc
 const VIEC = { id: 'v1', ngay: '2031-11-20', gio: '09:02', tieu: 'Uống thuốc', nhac: 542, xong: false, tieng: TIENG };
 const BAY = '2031-11-20 09:00:00'; // tương lai: iphone.js bỏ nhắc đã qua theo đồng hồ máy thật
 // Ca chạy trong luồng riêng: khung (cau_noi), quyền, schedule, công tắc, …
@@ -78,6 +78,7 @@ async function chayLuong({ ten }) {
   const cfg = CA[ten], dat = new Map();
   const g = cfg.khung ? capGia(cfg, dat) : null;
   globalThis.window = g ? { Capacitor: g.cap } : {};
+  globalThis.localStorage = { getItem: (x) => (x === 'kh_chuong' ? J({ mac: null, lan: LAN }) : null), setItem() {}, removeItem() {} };
   const idb = idbGia();
   globalThis.indexedDB = idb;
   if (!cfg.thieuTieng) idb.kho.set('kh_tieng_nhac', new Map([['t1', { id: 't1', ten: TIENG.ten, giay: 2, mime: 'audio/mp4', blob: new Blob([new Uint8Array(8)]), luc: 1 }]]));
@@ -99,7 +100,7 @@ async function chayLuong({ ten }) {
   // "Nhắc của mốc đã đặt với chuông": mọi lần kêu (0 / 30 / 60 giây) có trong thông báo khung đang giữ với sound của tiếng
   const daDatDu = () => {
     const x = mocCua(), [y, m, d] = LAP.chuoiJd(x.j).split('-').map(Number);
-    return TN.lichLap(TIENG.lan).every((giay) => { const at = new Date(y, m - 1, d, 0, x.v.nhac, giay).getTime(); return [...dat.values()].some((n) => n.at === at && n.sound === 'tqd_tieng_t1.caf'); });
+    return TN.lichLap(LAN).every((giay) => { const at = new Date(y, m - 1, d, 0, x.v.nhac, giay).getTime(); return [...dat.values()].some((n) => n.at === at && n.sound === 'tqd_tieng_t1.caf'); });
   };
   const dongBo = () => IP.dongBoNhacMay(NM.dsNhacMay(ban, BAY, undefined, { coTieng: TN.tiengLamChuongMay() ? TN.tiengCoTrenMay : null })); // = dungKeHoach.dongBoNhac
   await TN.hoiGhiAmMay(); // như App.jsx lúc mở App
@@ -175,7 +176,7 @@ function chinh() {
     const dnv = doc('src/components/DaiNhacViec.jsx'), nm = doc('src/nhacMay.js'), ip = doc('src/iphone.js'), app = doc('src/App.jsx');
     const thanPhat = (/const phatTiengViec = async \(moc\) => \{([\s\S]*?)\n {2}\};/.exec(dnv) || [])[1] || '';
     const viTri = (re) => { const m = re.exec(thanPhat); return m ? m.index : -1; };
-    const iDs = viTri(/await dsTieng\(\)/), iChan = viTri(/if \(!phatTrongTrang\(moc\)\) return;/), iDoc = viTri(/await docTieng\(/), iPhat = viTri(/phatTieng\(t\.blob, tieng\.lan\)/);
+    const iDs = viTri(/await dsTieng\(\)/), iChan = viTri(/if \(!phatTrongTrang\(moc\)\) return;/), iDoc = viTri(/await docTieng\(/), iPhat = viTri(/phatTieng\(t\.blob, soLanKeu\(\)\)/);
     k('B1 DaiNhacViec.phatTiengViec(mốc) hỏi phatTrongTrang(mốc) sau dsTieng / nhánh thiếu tiếng, TRƯỚC docTieng / phatTieng; dải nhắc vẫn hiện; truyền cả mốc { v, j, moc }',
       iDs >= 0 && iChan > iDs && iDoc > iChan && iPhat > iDoc && /import \{ phatTrongTrang \} from '\.\.\/nhacMay\.js'/.test(dnv) && /if \(coTieng\) phatTiengViec\(coTieng\)/.test(dnv) && /datDai\(\{ di:/.test(dnv), J({ iDs, iChan, iDoc, iPhat }));
     k('B2 một nguồn sự thật: iphone.js xoá tập NGAY khi lần đồng bộ bắt đầu (trước hàng đợi / huỷ), chỉ ghi sau schedule THÀNH CÔNG và còn là lần mới nhất; nhacMay so id + luc + chuông (cùng hàm lanNhac với dsNhacMay)',
@@ -188,8 +189,8 @@ function chinh() {
       const dungHam = src.filter((f) => /phatTrongTrang\(/.test(doc(f)) && f !== 'src/nhacMay.js');
       const dungTap = src.filter((f) => /nhacDaDatCoTieng/.test(doc(f)) && f !== 'src/iphone.js');
       const goiPhat = src.filter((f) => /phatTieng\(/.test(doc(f)) && f !== 'src/tiengNhac.js');
-      k('B3 không rải điều kiện: chỉ DaiNhacViec.jsx gọi phatTrongTrang; chỉ nhacMay.js đọc tập nhắc đã đặt; nơi phát khác chỉ là "Nghe thử" (TiengNhac.jsx)',
-        J(dungHam) === J(['src/components/DaiNhacViec.jsx']) && J(dungTap) === J(['src/nhacMay.js']) && J(goiPhat.sort()) === J(['src/components/DaiNhacViec.jsx', 'src/components/TiengNhac.jsx']), J({ dungHam, dungTap, goiPhat }));
+      k('B3 không rải điều kiện: chỉ DaiNhacViec.jsx gọi phatTrongTrang; chỉ nhacMay.js đọc tập nhắc đã đặt; nơi phát khác chỉ là "Nghe thử" (TiengNhac.jsx, ChuongCuaBan.jsx)',
+        J(dungHam) === J(['src/components/DaiNhacViec.jsx']) && J(dungTap) === J(['src/nhacMay.js']) && J(goiPhat.sort()) === J(['src/components/ChuongCuaBan.jsx', 'src/components/DaiNhacViec.jsx', 'src/components/TiengNhac.jsx']), J({ dungHam, dungTap, goiPhat }));
     }
     k('B4 (soát v1) công tắc hien.ip.ghiAm đổi giữa phiên → đồng bộ lại ở MỘT chỗ: App.jsx khung3 = biet3 && ndHien(\'hien.ip.ghiAm\') trong phụ thuộc của hiệu ứng đồng bộ sẵn có',
       /const khung3 = biet3 && ndHien\('hien\.ip\.ghiAm'\);/.test(app) && /useEffect\(\(\) => \{ if \(!dangNhap\) dongBoNhacMay\(\[\]\); else if \(daBiet\) dongBoNhac\(\); \}, \[dangNhap, daBiet, khung3, dauNac\(\)\]\);/.test(app));
@@ -260,7 +261,7 @@ async function trinhDuyet(pw, k) {
       window.__phat = []; // đếm mọi lần phát trong trang (không phát thật)
       HTMLMediaElement.prototype.play = function () { window.__phat.push(Date.now()); return Promise.resolve(); };
       HTMLMediaElement.prototype.pause = function () {};
-    }, { luu: { kh_token: 'tok-' + SDT, kh_chu: LM.dauVet(SDT), kh_kehoach: J({ v: 1, viec: [{ ...VIEC, ngay: '2026-11-08' }] }), ...luu } });
+    }, { luu: { kh_token: 'tok-' + SDT, kh_chu: LM.dauVet(SDT), kh_chuong: J({ mac: null, lan: LAN }), kh_kehoach: J({ v: 1, viec: [{ ...VIEC, ngay: '2026-11-08' }] }), ...luu } });
     if (khung) await t.addInitScript(capTrang, khung);
     await t.clock.install({ time: new Date(MOC_GIO) });
     await t.route(`${GOC_URL}/**`, async (r) => {

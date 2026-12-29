@@ -74,7 +74,16 @@ export function IcoVe({ ten, s = 18, lop = '' }) {
 }
 
 // Huy hiệu tròn của demo chưa có trong bộ <symbol> của index.html (chép nguyên <symbol> của demo; gradient bgPc / gG / gGr / gPlum / mClip có sẵn ở index.html).
+// Vành + nền sóng dùng chung của các huy hiệu vẽ thêm (KH-NHAC-3, chủ quán duyệt mẫu 28.12.2026) — cùng khuôn huy hiệu m-… của demo.
+const VanhTron = ({ nen }) => <><circle cx="32" cy="32" r="30" fill={`url(#${nen})`} /><g clipPath="url(#mClip)"><path d="M0 45 C9 38 16 43 25 40 S45 34 64 43 V64 H0Z" fill="#fff" opacity=".34" /><path d="M0 52 C12 46 23 52 35 48 S54 44 64 50 V64 H0Z" fill="#fff" opacity=".5" /><ellipse cx="32" cy="52.6" rx="15" ry="2.4" fill="#7A2647" opacity=".13" /></g></>;
+const VienTron = () => <><circle cx="32" cy="32" r="30" fill="none" stroke="url(#gGr)" strokeWidth="1.7" /><circle cx="32" cy="32" r="27.7" fill="none" stroke="url(#gGr)" strokeWidth=".55" opacity=".75" /><path d="M4.3 28v8M59.7 28v8" stroke="url(#gGr)" strokeWidth="1.1" strokeLinecap="round" /></>;
 const MED_NHUNG = {
+  // Tài khoản: mỗi mục một hình riêng — chuông của bạn, mật khẩu, lưu ra tệp, nhập từ tệp, mời bạn
+  mic: <><VanhTron nen="bgPc" /><g clipPath="url(#mClip)"><rect x="26" y="15" width="12" height="21" rx="6" fill="url(#gPlum)" /><path d="M29.4 20.5v6" stroke="#fff" strokeWidth="1.6" opacity=".55" strokeLinecap="round" strokeLinejoin="round" fill="none" /><path d="M21.5 30a10.5 10.5 0 0021 0M32 40.5V47M26.5 47.5h11" stroke="#A47A2C" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" fill="none" /><path d="M17 21.5a9 9 0 000 9M47 21.5a9 9 0 010 9" stroke="#A47A2C" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" fill="none" /></g><VienTron /></>,
+  khoa: <><VanhTron nen="bgPk" /><g clipPath="url(#mClip)"><path d="M25 30v-5.5a7 7 0 0114 0V30" stroke="#A47A2C" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" /><rect x="20" y="29" width="24" height="19" rx="5" fill="url(#gPlum)" /><circle cx="32" cy="37" r="2.6" fill="#F3D9A6" /><path d="M32 38.5v4.2" stroke="#F3D9A6" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" fill="none" /></g><VienTron /></>,
+  ra: <><VanhTron nen="bgLv" /><g clipPath="url(#mClip)"><path d="M17.5 37v7a4 4 0 004 4h21a4 4 0 004-4v-7h-7.5l-2 3.6h-10l-2-3.6z" fill="url(#gPlum)" /><path d="M32 34.5V17.5M25.5 23.5l6.5-6.5 6.5 6.5" stroke="#A47A2C" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" /></g><VienTron /></>,
+  vao: <><VanhTron nen="bgMn" /><g clipPath="url(#mClip)"><path d="M17.5 37v7a4 4 0 004 4h21a4 4 0 004-4v-7h-7.5l-2 3.6h-10l-2-3.6z" fill="url(#gPlum)" /><path d="M32 16.5v17M25.5 27.5L32 34l6.5-6.5" stroke="#A47A2C" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" /></g><VienTron /></>,
+  ban: <><VanhTron nen="bgMn" /><g clipPath="url(#mClip)"><circle cx="40" cy="26" r="5.4" fill="#C9A25A" /><path d="M31 45c0-7 3.6-11.5 9-11.5S49 38 49 45z" fill="#C9A25A" /><circle cx="26" cy="25" r="6.4" fill="url(#gPlum)" /><path d="M14.5 47c0-8 4.8-13 11.5-13s11.5 5 11.5 13z" fill="url(#gPlum)" /></g><VienTron /></>,
   bell: ( // demo m-bell — dòng "Thông báo" ở Tài khoản (KH-TB-WEB)
     <>
       <circle cx="32" cy="32" r="30" fill="url(#bgPc)" /><g clipPath="url(#mClip)"><path d="M0 45 C9 38 16 43 25 40 S45 34 64 43 V64 H0Z" fill="#fff" opacity=".34" /><path d="M0 52 C12 46 23 52 35 48 S54 44 64 50 V64 H0Z" fill="#fff" opacity=".5" />
@@ -92,6 +101,7 @@ export function MedVe({ ten, s = 24, lop = '' }) {
 }
 
 export function Med({ ten, s = 24, lop = '' }) {
+  if (MED_NHUNG[ten]) return <MedVe ten={ten} s={s} lop={lop} />;
   return <svg className={`med ${lop}`} width={s} height={s} viewBox="0 0 64 64" aria-hidden="true"><use href={bien('m', ten)} /></svg>;
 }
 

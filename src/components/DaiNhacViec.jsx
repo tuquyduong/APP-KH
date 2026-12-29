@@ -8,6 +8,7 @@ import { hoanNhac } from '../nhacHoan.js';
 import { Ico } from './BieuTuong.jsx';
 import { chonTiengPhat, docTieng, dsTieng, phatTieng } from '../tiengNhac.js';
 import { phatTrongTrang } from '../nhacMay.js';
+import { soLanKeu } from '../chuongCuaBan.js';
 import { nd, ndPhan, ndDau } from '../noiDung/nd.js';
 import '../giaoDien/bao_don.css';
 import '../giaoDien/bang_ngay.css';
@@ -32,7 +33,7 @@ export default function DaiNhacViec({ san, moNgay }) {
     if (!co.phat) { if (co.thieu) datDai((d) => d && { ...d, thieu: co.thieu }); return; } // thiếu tệp (máy mới / đã xoá) → vẫn nhắc bằng Chuông của App + báo
     if (!phatTrongTrang(moc)) return; // App iPhone khung v3: khung đã nhận đặt mọi lần kêu của mốc này bằng tiếng đó — dải vẫn hiện, không phát đôi (KH-IOS-KEU-DOI)
     const t = await docTieng(tieng.id);
-    if (lanNay === luot.current && t && t.blob) tiengPhat.current = phatTieng(t.blob, tieng.lan);
+    if (lanNay === luot.current && t && t.blob) tiengPhat.current = phatTieng(t.blob, soLanKeu());
   };
   useEffect(() => {
     const hoi = () => {

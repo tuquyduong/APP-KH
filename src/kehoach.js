@@ -8,6 +8,7 @@ import { boMa } from './diaChiGiao.js';
 import { KE_HOACH } from './noiDung/nd/keHoach.js';
 import { SEASON, WD, THU_NGAN } from './noiDung/coDinh/lich.js';
 import { tiengDoc } from './tiengNhac.js';
+import { chuongCuaGio } from './chuongCuaBan.js';
 import { luiDoc, viecHoan } from './nhacHoan.js';
 import { docNgay, ngayChuoi, viecNgay, cacLan, daXongLan as daXong, jd as jdNgay, chuoiJd, GIO_RE, HAN_NHAC, LAN_XONG_TOI_DA, chuNhac, nhacTuPhut, gioPhut, amSangDuong, ngayKeTiep, soNgayThang, lichAm, CHU_KY, sapHang, trangThaiHang, trangThaiGiay, homNayThuoc, chuKyHomNay, trangThaiXe, chuHang, chuGiay, gioThuocChuaUong, chuKyTrong } from './kehoachLap.js';
 export { themXe, suaXe, datKmXe, xoaXe, doiNhacXe, ghiXongHang, ghiLanSua, luuHang, xoaHang, datNgayGiay, themThuoc, xoaThuoc, doiNhacThuoc, doiUong, bayNgayThuoc } from './kehoachXe.js';
@@ -251,7 +252,7 @@ function viecDoc(v) {
     ra.lanXong = (Array.isArray(v.lanXong) ? v.lanXong.filter((x) => !!docNgay(x)) : []).sort().slice(-LAN_XONG_TOI_DA);
     if (docNgay(v.moc)) ra.moc = v.moc;
   }
-  const tieng = ra.nhac === null ? null : tiengDoc(v.tieng); // tiếng nhắc tự ghi âm (KH-NHAC-2): chỉ { id, ten, lan }, và chỉ khi việc có nhắc
+  const tieng = ra.nhac === null ? null : tiengDoc(v.tieng); // chuông tự ghi âm (KH-NHAC-2): chỉ { id, ten }, và chỉ khi việc có nhắc
   if (tieng) ra.tieng = tieng;
   return ra;
 }
@@ -410,7 +411,7 @@ export function bangCoNhac(bangGoc, homNay, xung) {
     x.giayTo.forEach((g, k) => { const st = trangThaiGiay(g, h); if (st.j !== null) them(`xe${x.id}g${k}`, Math.max(h, st.j), `${g.ten} · ${x.ten}`, NHAC_XE); });
   });
   const hnThuoc = bang.thuoc.some((t) => t.nhac) ? gioThuocChuaUong({ ...bang, thuoc: bang.thuoc.filter((t) => t.nhac) }, h) : []; // SỨC KHOẺ: lời nhắc KHÔNG tên thuốc, KHÔNG lên lịch (rieng)
-  hnThuoc.forEach((g) => ao.push({ id: `th:${g}`, ngay: chuoiJd(h), gio: g, tieu: nd('thuoc.nhacTieu'), nhac: gioPhut(g), xong: false, ao: true, rieng: true }));
+  hnThuoc.forEach((g) => ao.push({ id: `th:${g}`, ngay: chuoiJd(h), gio: g, tieu: nd('thuoc.nhacTieu'), nhac: gioPhut(g), xong: false, ao: true, rieng: true, ...chuongCuaGio(bang, g, h) }));
   if (bang.chuKy.bat && bang.chuKy.nhac && coChuKy(xung)) {
     const n = chuKyHomNay(bang.chuKy, h);
     if (n.nextJ >= h) ao.push({ id: 'ck', ngay: chuoiJd(n.nextJ), gio: '', tieu: nd('chuky.loiNhac'), nhac: -CHU_KY.nhacTruoc * 1440 + 480, xong: false, ao: true, rieng: true });

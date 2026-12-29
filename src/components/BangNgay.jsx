@@ -11,6 +11,7 @@ import { nd, ndPhan, ndDau } from '../noiDung/nd.js';
 import { bayGio } from '../bayGio.js';
 import { hieuCau } from '../hieuCau.js';
 import { trongAppIphone } from '../iphone.js';
+import { chuongChoNhacMoi } from '../chuongCuaBan.js';
 import { amLichChu, bangCoNhac, docNgay, ngayChuoi, thongTinNgay, themViec, suaViec, xoaViec } from '../kehoach.js';
 import {
   SAU_NGAY, NHAC_CO_GIO, NHAC_CA_NGAY, chuLap, chuNhac, chuHan, gioPhut, ngayDauLap, moTaLap, donViLap, hangLap, nhacRaPhut, nhacTuPhut, phutGio, phutTuGio, tickLan, viecNgay, jd, dm,
@@ -54,7 +55,8 @@ function BieuMau({ ngayDau, homNay, bang, viec, gui, xoa, thoat, children }) {
   const [gioTay, datGioTay] = useState(viec ? viec.gio : null);
   const [lapTay, datLapTay] = useState(viec ? viec.lap || null : undefined);
   const [nhacTay, datNhac] = useState(viec ? nhacTuPhut(viec.nhac, viec.gio) : undefined); // dạng tương đối; đổi ra phút khi lưu
-  const [tieng, datTieng] = useState(viec && viec.tieng ? viec.tieng : null); // tiếng nhắc tự ghi âm (KH-NHAC-2): { id, ten, lan } | null = Chuông của App
+  const [tiengTay, datTieng] = useState(viec ? viec.tieng || null : undefined); // chuông { id, ten } | null = Chuông của App · undefined = chưa chọn tay → chuông mặc định (KH-NHAC-3)
+  const tieng = tiengTay === undefined ? chuongChoNhacMoi() : tiengTay;
   const [saiGio, datSaiGio] = useState(false);
   const [mo, datMo] = useState(''); // khung đang mở: '' | 'nhac' | 'lap'
   const [khac, datKhac] = useState(false);

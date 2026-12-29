@@ -6,6 +6,7 @@ import { mocNhacTrong, phutTuGio, phutGio, chuoiJd, dmNgan } from './kehoachLap.
 import { taoDuongDan } from './duongDan.js';
 import { nd } from './noiDung/nd.js';
 import { lichLap } from './tiengNhac.js';
+import { soLanKeu } from './chuongCuaBan.js';
 import { tenAmThanh, nhacDaDatCoTieng } from './iphone.js';
 
 export const TOI_DA_NHAC_MAY = 60; // iOS giữ tối đa 64 nhắc chờ; lần mở App sau đồng bộ lại (đặt tiếp)
@@ -31,21 +32,21 @@ function lanNhac(v, j, moc, giay, i) {
  * Chỉ "không phát" khi MỌI lần kêu của chính mốc này (đúng id, đúng `luc`, đúng chuông của tiếng) đã được khung nhận đặt ở lần đồng bộ gần nhất thành công (iphone.js) — khung sẽ hiện
  * banner + kêu tiếng đó cả khi App đang mở. Không chắc (chưa có quyền, đồng bộ hỏng / đang chạy, ngoài 60 nhắc, khung cũ, web, công tắc tắt) → PHÁT (thà kêu đôi còn hơn câm).
  */
-export function phatTrongTrang(x) {
+export function phatTrongTrang(x, lan = soLanKeu()) {
   const t = x && x.v && x.v.tieng;
   if (!t || typeof t.id !== 'string') return true;
-  return !lichLap(t.lan).every((giay, i) => { const l = lanNhac(x.v, x.j, x.moc, giay, i); return nhacDaDatCoTieng(idTuKhoa(l.khoa), l.luc, tenAmThanh(t.id)); });
+  return !lichLap(lan).every((giay, i) => { const l = lanNhac(x.v, x.j, x.moc, giay, i); return nhacDaDatCoTieng(idTuKhoa(l.khoa), l.luc, tenAmThanh(t.id)); });
 }
 
 /**
  * @param keHoach bản Kế hoạch trên máy (docKeHoach)
  * @param bayGio giờ VN của POS ("YYYY-MM-DD HH:mm:ss" — bayGio())
  * @param xung cách xưng hô của khách (ẩn nhắc Chu kỳ với anh / chú / bác / ông, như màn Kế hoạch)
- * @param coTieng (KH-IOS-GHIAM, khung v3 + công tắc — tiengCoTrenMay) hàm (id tiếng) → tiếng có trên máy không. Việc có tiếng CÓ trên máy → `lan` nhắc cách 30 giây
+ * @param coTieng (KH-IOS-GHIAM, khung v3 + công tắc — tiengCoTrenMay) hàm (id tiếng) → tiếng có trên máy không. Việc có tiếng CÓ trên máy → `lan` nhắc (cài đặt chung, chuongCuaBan.js) cách 30 giây
  *   (lần 2 "…:30", lần 3 phút kế "…:00"), mỗi nhắc `am_thanh` = chuông của tiếng đó; tiếng không có trên máy → một nhắc chuông App (như web, chonTiengPhat).
  *   Vẫn ≤ 60 nhắc GẦN NHẤT tổng (cắt nhắc xa nhất). Không có hàm → đúng như trước (mỗi mốc một nhắc, không giây, không am_thanh).
  */
-export function dsNhacMay(keHoach, bayGio, xung, { coTieng = null } = {}) {
+export function dsNhacMay(keHoach, bayGio, xung, { coTieng = null, lan = soLanKeu() } = {}) {
   const bay = phutTuGio(bayGio), homNay = homNayTuGio(bayGio);
   if (Number.isNaN(bay) || !homNay) return [];
   const dung = new Set(), ra = [];
@@ -58,7 +59,7 @@ export function dsNhacMay(keHoach, bayGio, xung, { coTieng = null } = {}) {
     const tieuDe = v.tieu, noiDung = v.gio ? nd('ip.nhac.coGio', { gio: v.gio, ngay: dmNgan(j) }) : nd('ip.nhac.caNgay', { ngay: dmNgan(j) });
     const duong = tienIch ? taoDuongDan('tienich', { tienich: tienIch }) : `${taoDuongDan('kehoach')}?ngay=${v.lui ? v.lui.ngay : chuoiJd(j)}`;
     const coT = typeof coTieng === 'function' && !!v.tieng && coTieng(v.tieng.id) === true;
-    const lich = coT ? lichLap(v.tieng.lan) : [0];
+    const lich = coT ? lichLap(lan) : [0];
     lich.forEach((giay, i) => {
       const l = lanNhac(v, j, moc, giay, i);
       ra.push({

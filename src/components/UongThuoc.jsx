@@ -14,12 +14,15 @@ import { ChonGio } from './BanhXoay.jsx';
 import { Ico } from './BieuTuong.jsx';
 import { NutNhac } from './VanKhanMan.jsx';
 import { bam } from './bam.js';
+import TiengNhac from './TiengNhac.jsx';
+import { chuongChoNhacMoi } from '../chuongCuaBan.js';
 
 const GIO_MAC_DINH = '07:30', GIO_TOI_DA = 3;
 
 /** Bảng thêm thuốc (demo medForm): tên, liều, 1–3 giờ uống (bánh xe giờ 24h), ghi chú, "Uống trong" 7 / 14 / 30 ngày / dài ngày. */
 function FormThuoc({ bang, nay, luuBao, datTb, dong }) {
   const [f, datF] = useState({ ten: '', lieu: '', ghi: '', trong: 14, gio: [GIO_MAC_DINH] });
+  const [tiengTay, datTieng] = useState(undefined), tieng = tiengTay === undefined ? chuongChoNhacMoi() : tiengTay; // chưa chọn tay → chuông mặc định
   const [sai, datSai] = useState({}); // dòng giờ nào đang gõ chưa thành giờ
   const doi = (o) => datF((c) => ({ ...c, ...o }));
   const doiGio = (gio) => { doi({ gio }); datSai({}); }; // thêm / bỏ dòng: các ô gõ về lại con lăn
@@ -27,7 +30,7 @@ function FormThuoc({ bang, nay, luuBao, datTb, dong }) {
     if (Object.values(sai).some(Boolean)) { datTb(nd('bn.gioSai')); return; }
     if (!f.ten.trim()) { datTb(nd('thuoc.nhapTen')); return; }
     const gio = [...new Set(f.gio)].sort();
-    const moi = themThuoc(bang, { ...f, gio, lieu: f.lieu.trim() || nd('thuoc.lieuMacDinh') }, nay);
+    const moi = themThuoc(bang, { ...f, gio, lieu: f.lieu.trim() || nd('thuoc.lieuMacDinh'), tieng }, nay);
     if (!moi) { datTb(nd('thuoc.nhapGio')); return; }
     if (luuBao(moi, nd('thuoc.daLuu', { gio: gio.join(', ') }))) dong();
   };
@@ -43,6 +46,7 @@ function FormThuoc({ bang, nay, luuBao, datTb, dong }) {
         </div>
       ))}
       {f.gio.length < GIO_TOI_DA && <div className="tl-acts"><span {...bam(() => doiGio([...f.gio, GIO_MAC_DINH]))} {...ndDau('thuoc.gioThem')}>{nd('thuoc.gioThem')}</span></div>}
+      <TiengNhac tieng={tieng} datTieng={datTieng} />
       <label className="tl-lb" {...ndDau('thuoc.ghi')}>{nd('thuoc.ghi')}</label><input {...ndDau('thuoc.ghiGoiY')} className="tl-in" aria-label={nd('thuoc.ghi')} placeholder={nd('thuoc.ghiGoiY')} maxLength={80} value={f.ghi} onChange={(e) => doi({ ghi: e.target.value })} />
       <label className="tl-lb" {...ndDau('thuoc.trongLb')}>{nd('thuoc.trongLb')}</label>
       <div className="pf-chips sm">{ndDs('thuoc.dot').map((d) => <button type="button" key={d.ngay} className={f.trong === +d.ngay ? 'on' : ''} onClick={() => doi({ trong: +d.ngay })}>{d.ten}</button>)}</div>

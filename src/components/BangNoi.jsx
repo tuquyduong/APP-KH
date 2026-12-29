@@ -11,10 +11,10 @@ const NGUONG_VUOT = 80; // kéo xuống quá ngần này px rồi thả = đóng
  * Đóng bằng ✕, vuốt (kéo thanh đầu) xuống, chạm nền mờ, phím Esc.
  */
 export default function BangNoi({ tieuDe, phu, dong, nhan, children }) {
-  const diem = useRef(null);
+  const diem = useRef(null), khung = useRef(null);
   const [dy, datDy] = useState(0);
   useEffect(() => {
-    const phim = (e) => { if (e.key === 'Escape') dong(); };
+    const phim = (e) => { if (e.key !== 'Escape') return; const cac = document.querySelectorAll('.bang-noi'); if (cac[cac.length - 1] === khung.current) dong(); }; // hai bảng chồng nhau: Esc chỉ đóng bảng trên cùng
     document.addEventListener('keydown', phim);
     return () => document.removeEventListener('keydown', phim);
   }, [dong]);
@@ -22,7 +22,7 @@ export default function BangNoi({ tieuDe, phu, dong, nhan, children }) {
   const keo = (e) => { if (diem.current !== null) datDy(Math.max(0, e.clientY - diem.current)); };
   const tha = () => { if (diem.current === null) return; diem.current = null; if (dy > NGUONG_VUOT) dong(); else datDy(0); };
   const noi = (
-    <div className="sheet show bang-noi" role="presentation" onClick={(e) => { if (e.target === e.currentTarget) dong(); }}>
+    <div ref={khung} className="sheet show bang-noi" role="presentation" onClick={(e) => { if (e.target === e.currentTarget) dong(); }}>
       <div className="panel" role="dialog" aria-modal="true" aria-label={nhan || tieuDe} style={dy ? { transform: `translateY(${dy}px)`, transition: 'none' } : undefined}>
         <div className="bn-dau" onPointerDown={bat} onPointerMove={keo} onPointerUp={tha} onPointerCancel={tha}>
           <div className="bn-keo" />

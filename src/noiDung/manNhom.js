@@ -6,7 +6,7 @@ import { boDau } from '../menuLoc.js';
 /** Nhóm hiện ở MỌI màn (thanh tab, thương hiệu, màn mở, tên tab, lời báo lỗi, lời chào…; 'Báo lỗi từ quầy' — KH-CHU-MA-1: câu lỗi đi qua mọi màn) — xếp CUỐI danh sách. */
 export const NHOM_MOI_MAN = ['Màn rộng', 'Báo lỗi từ quầy', 'Khung chung']; // 'Màn rộng' (KH-UI-4): thanh trên ≥ 1024 px · 'Chân trang' chỉ ở Trang chủ (KH-CHAN-TRANG-2, chủ quán 11.12)
 
-const KE_HOACH = ['Kế hoạch', 'Kế hoạch › Việc của ngày', 'Kế hoạch › Lặp lại, nhắc, hạn', 'Kế hoạch › Tiếng nhắc', 'Kế hoạch › Việc quá hạn', 'Kế hoạch › Ngày cần nhớ', 'Kế hoạch › Ngày lễ và tiết khí'];
+const KE_HOACH = ['Kế hoạch', 'Kế hoạch › Việc của ngày', 'Kế hoạch › Lặp lại, nhắc, hạn', 'Kế hoạch › Tiếng nhắc', 'Tài khoản › Chuông của bạn', 'Kế hoạch › Việc quá hạn', 'Kế hoạch › Ngày cần nhớ', 'Kế hoạch › Ngày lễ và tiết khí'];
 const THE = ['Thẻ hội viên (khối thẻ dùng chung)'];
 
 /** Tên tuyến (`trang` của DS_MAN) → các nhóm danh mục màn đó dùng. */
@@ -30,7 +30,7 @@ export const NHOM_THEO_TRANG = {
   quatoi: ['Quà của tôi', 'Kho quà (Đổi quà bằng điểm)'],
   phieuqua: ['Phiếu quà', 'Kho quà (Đổi quà bằng điểm)'],
   vetqd: ['Về Tứ Quý Đường & chính sách', 'Chân trang'], // KH-PHAP-LY-1: trang dùng chung chữ 4 nhóm (pl.*) với chân trang
-  taikhoan: ['Tài khoản', 'Ưu đãi', 'Trang chủ', ...THE, 'Về Tứ Quý Đường & chính sách', 'Hỗ trợ', 'Cài App', 'App iPhone', 'Chính sách riêng tư', 'Xoá tài khoản', 'Thông báo đơn hàng', 'Nhập mã hoá đơn'], // KH-TB-WEB: dòng công tắc + chữ tin mặc định
+  taikhoan: ['Tài khoản', 'Tài khoản › Chuông của bạn', 'Ưu đãi', 'Trang chủ', ...THE, 'Về Tứ Quý Đường & chính sách', 'Hỗ trợ', 'Cài App', 'App iPhone', 'Chính sách riêng tư', 'Xoá tài khoản', 'Thông báo đơn hàng', 'Nhập mã hoá đơn'], // KH-TB-WEB: dòng công tắc + chữ tin mặc định
   caiapp: ['Cài App'],
   thongbao: ['Hộp tin', 'Trang chủ'], // KH-THONG-BAO: màn hộp tin 🔔
   moibanbe: ['Mời bạn bè'],
@@ -38,6 +38,7 @@ export const NHOM_THEO_TRANG = {
   nhapma: ['Nhập mã hoá đơn', 'Ưu đãi'], // KH-NHAP-MA: màn nhập mã hoá đơn (lời lỗi POS dùng nm.loi của nhóm Ưu đãi)
   thongtin: ['Hồ sơ', 'Thanh toán'], // KH-GIAO-TK-1: nút lấy vị trí dùng chung chữ gh.gps / gh.viTri.* của Giao tận nơi
   matkhau: ['Mật khẩu & mã PIN', 'Đăng nhập', 'Face ID / vân tay'],
+  chuong: ['Tài khoản › Chuông của bạn', 'Kế hoạch › Tiếng nhắc'], // KH-NHAC-3
   donhang: ['Đơn hàng'],
   don: ['Combo', 'Đơn hàng', 'Quà chào mừng ở đơn'],
   hotro: ['Hỗ trợ'],

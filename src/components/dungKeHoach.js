@@ -9,6 +9,7 @@ import { AN_TRONG_APP_ANDROID, trongAppAndroid } from '../appAndroid.js';
 import { KHOA_NAC, nacDat } from '../tienIchNac.js';
 import { dsNhacMay } from '../nhacMay.js';
 import { xoaKhoTieng, tiengLamChuongMay, tiengCoTrenMay } from '../tiengNhac.js';
+import { ghiChuong } from '../chuongCuaBan.js';
 
 // Bản Kế hoạch (kh_kehoach) giữ ở MỘT chỗ trong bộ nhớ trang để ô Trang chủ, màn Kế hoạch, màn tiện ích cùng thấy một bản.
 // `san` = đã biết khách là ai (luuMay.doiKhach xong, như trắc nghiệm): chưa biết thì CHƯA hiện / CHƯA ghi bản của người trước.
@@ -21,7 +22,7 @@ const dangKy = (f) => { nghe.add(f); return () => nghe.delete(f); };
 
 /**
  * Trong khung App iPhone: đặt lại nhắc trên điện thoại theo bản Kế hoạch `b` (mặc định bản đang giữ). MỘT chỗ — mọi nơi ghi bản Kế hoạch (luu / xoaHet) và App.jsx (mở App, quay lại,
- * vừa biết khung v3) đi qua đây. Khung v3 + công tắc hien.ip.ghiAm: việc có tiếng tự ghi âm CÓ trên máy nhắc bằng chính tiếng đó, lặp `lan` lần (KH-IOS-GHIAM). Ngoài khung: không làm gì.
+ * vừa biết khung v3) đi qua đây. Khung v3 + công tắc hien.ip.ghiAm: việc có tiếng tự ghi âm CÓ trên máy nhắc bằng chính tiếng đó, kêu số lần đặt ở Chuông của bạn (KH-IOS-GHIAM). Ngoài khung: không làm gì.
  * Đồng bộ (không chờ hỏi khung): lần gọi sau luôn thay lần gọi trước theo đúng thứ tự (đăng xuất không bị lần cũ đè).
  */
 export function dongBoNhac(b = lay()) {
@@ -64,7 +65,7 @@ export function dungKeHoach(san = true) {
   return {
     bang: san ? b : KHONG,
     luu: (moi, { xinNgay = false } = {}) => { if (!san) return false; const truoc = lay(); bang = moi; const ok = ghiKeHoach(moi); phat(); if (ok) { dongBoNhac(moi); moiQuyenNeuCan(truoc, moi, xinNgay); } return ok; },
-    xoaHet: () => { const ok = xoaKeHoach(); bang = null; phat(); if (ok) dongBoNhac(KHONG); if (ok) xoaKhoTieng(); return ok; }, // xoá Kế hoạch thì xoá cả tiếng nhắc tự ghi âm (KH-NHAC-2)
+    xoaHet: () => { const ok = xoaKeHoach(); bang = null; phat(); if (ok) dongBoNhac(KHONG); if (ok) { xoaKhoTieng(); ghiChuong({ mac: null }); } return ok; }, // xoá Kế hoạch thì xoá cả chuông tự ghi âm (KH-NHAC-2) → chuông mặc định về Chuông của App
   };
 }
 

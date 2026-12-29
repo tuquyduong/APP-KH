@@ -41,6 +41,7 @@ const BANG = [
   { trang: 'moibanbe', mau: '/taikhoan/moiban', tab: 'taikhoan', canDN: true, tieuDe: 'tieuDe.moibanbe', cha: '/taikhoan' }, // KH-GT-1: Giới thiệu bạn bè (chỉ khi POS bật)
   { trang: 'thongtin', mau: '/taikhoan/thongtin', tab: 'taikhoan', canDN: true, tieuDe: 'tieuDe.thongtin', cha: '/taikhoan' },
   { trang: 'matkhau', mau: '/taikhoan/matkhau', tab: 'taikhoan', canDN: true, tieuDe: 'tieuDe.matkhau', cha: '/taikhoan' }, // KH-MK-1
+  { trang: 'chuong', mau: '/taikhoan/chuong', tab: 'taikhoan', canDN: true, tieuDe: 'tieuDe.chuong', cha: '/taikhoan' }, // KH-NHAC-3: Chuông của bạn
   { trang: 'donhang', mau: '/taikhoan/donhang', tab: 'taikhoan', canDN: true, tieuDe: 'tieuDe.donhang', cha: '/taikhoan' },
   { trang: 'don', mau: '/taikhoan/donhang/:ma', tab: 'taikhoan', canDN: true, tieuDe: 'tieuDe.don', cha: '/taikhoan/donhang' },
   { trang: 'xoatk', mau: '/taikhoan/xoa', tab: 'taikhoan', canDN: true, tieuDe: 'tieuDe.xoatk', cha: '/taikhoan' }, // KH-IOS-WEB-2
