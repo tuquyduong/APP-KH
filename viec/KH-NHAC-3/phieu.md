@@ -16,6 +16,7 @@ src/luuMay.js
 src/duongDan.js
 src/App.jsx
 src/pages/Chuong.jsx
+src/pages/KeHoach.jsx
 src/pages/TaiKhoan.jsx
 src/components/ChuongCuaBan.jsx
 src/components/TiengNhac.jsx
@@ -39,6 +40,7 @@ cong_cu/thu_KHNHAC2.js
 cong_cu/thu_KHIOSGHIAM.js
 cong_cu/thu_KHIOSKEUDOI.js
 cong_cu/thu_KHSUATONG3.js
+cong_cu/thu_KHNHAC4.js
 cong_cu/no_chu_cung.txt
 viec/KH-NHAC-3/*
 viec/KH-NHAC-3/so_anh/*
@@ -47,6 +49,7 @@ Không đổi cầu nối iPhone (`src/iphone.js`, hợp đồng cầu nối), k
 ## Bài cũ đổi theo luật mới
 - cong_cu/thu_KHNHAC2.js, cong_cu/thu_KHIOSGHIAM.js — ghi âm, xoá chuyển sang bảng "Chuông của bạn"; số lần kêu lấy ở cài đặt chung, việc chỉ giữ { id, ten }.
 - cong_cu/thu_KHIOSKEUDOI.js — số lần kêu lấy ở cài đặt chung.
+- cong_cu/thu_KHNHAC4.js — việc mẫu dạng cũ bỏ `lan` riêng (ca đọc bản lưu cũ có `lan` nằm ở KHNHAC3 B1).
 - cong_cu/thu_KHSUATONG3.js — danh sách "Đi tới màn" thêm /taikhoan/chuong.
 ## Nghiệm thu
 - `thu_KHNHAC3` đỏ trên gốc, xanh sau vá; bài cũ liên quan xanh; `--day-du`, hai cổng xanh.
