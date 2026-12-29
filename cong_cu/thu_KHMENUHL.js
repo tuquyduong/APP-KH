@@ -151,12 +151,12 @@ async function trinhDuyet(pw) {
     await t.goto(URL0 + '/admin'); await t.locator('#qt-dang-nhap').waitFor();
     await t.fill('input[name="ten"]', 'linh'); await t.fill('input[name="mat_khau"]', 'dung'); await t.click('#qt-dang-nhap button[type="submit"]');
     await t.locator('#qt-bang').waitFor();
-    await t.locator('#qt-bang button', { hasText: 'Bật Chế độ sửa' }).click();
+    await t.locator('#qt-bang button', { hasText: 'Sửa chữ, ảnh ngay trên App' }).click();
     await t.locator('.cms-bar').waitFor();
     await t.goto(URL0 + '/menu'); await t.locator('.cms-bar').waitFor(); await t.locator('#catalog .cat-tiles').waitFor();
-    k('C0 Chế độ sửa: đầu Menu có nhãn "Kiểu Menu: Menu hiện tại ✎" (khách không thấy) + bút ✎ riêng', await doi(t, async () => (await t.locator('.cms-chi').isVisible()) && /Kiểu Menu: Menu hiện tại/.test(await t.locator('.cms-chi').textContent()) && (await t.locator('.cms-lop .cms-pen[data-but="menu.kieuHL"]').count()) === 1));
+    k('C0 Chế độ sửa: đầu Menu có nhãn "Kiểu Menu: Menu hiện tại ✎" (khách không thấy) + nhấn giữ được', await doi(t, async () => (await t.locator('.cms-chi').isVisible()) && /Kiểu Menu: Menu hiện tại/.test(await t.locator('.cms-chi').textContent()) && !!(await require('./giu_de_sua.js').diem(t, 'menu.kieuHL'))));
     await anh(t, 'admin_menu_nhan_kieu');
-    await t.locator('.cms-lop .cms-pen[data-but="menu.kieuHL"]').click();
+    await require('./giu_de_sua.js').giu(t, 'menu.kieuHL');
     const bang = t.locator('[data-bang-sua="menu.kieuHL"]');
     await bang.waitFor();
     k('C1 bảng sửa "Kiểu Menu": hai thẻ Menu hiện tại / Kiểu Highlands, đang chọn Menu hiện tại', J(await bang.locator('.cs-chon button').allTextContents()) === J(['Menu hiện tại', 'Kiểu Highlands']) && (await bang.locator('.cs-chon button.on').textContent()) === 'Menu hiện tại');
@@ -167,7 +167,7 @@ async function trinhDuyet(pw) {
     await bang.locator('.cs-next').click();
     await t.waitForTimeout(300);
     await bang.locator('.cs-h button').click();
-    await t.locator('.cms-bar button', { hasText: 'Xem lại' }).click();
+    await t.locator('.cms-bar button.pri').click();
     await t.locator('#sheetCms .cs-pub').click();
     k('C2 Cập nhật toàn bộ → thành phiên bản mới (kho có "menu.kieuHL": true)', await doi(t, async () => pos.nd.ban.length === 1 && pos.nd.ban[0].gia_tri['menu.kieuHL'] === true), J(pos.nd.ban.map((b) => b.gia_tri)));
   });

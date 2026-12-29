@@ -55,7 +55,7 @@ export const NHOM_THEO_TRANG = {
   tienich: [...KE_HOACH, 'Kế hoạch › Tiện ích'],
 };
 
-/** Thứ tự nhóm cho "Chữ của màn này": nhóm của MÀN đang đứng trước, rồi nhóm của bút đang thấy (giữ hành vi cũ), nhóm "mọi màn" CUỐI. */
+/** Thứ tự nhóm cho "Chữ của màn này": nhóm của MÀN đang đứng trước, rồi nhóm của chỗ đang thấy (giữ hành vi cũ), nhóm "mọi màn" CUỐI. */
 export function nhomCuaTrang(trang, nhomBut = []) {
   const rieng = NHOM_THEO_TRANG[trang] || [];
   const giua = nhomBut.filter((g) => !rieng.includes(g) && !NHOM_MOI_MAN.includes(g));

@@ -94,7 +94,7 @@ function DanhSachVoucher({ tai, dungVoucher }) {
 
 // Banner Giờ vàng (demo rw-ban): chỉ khi POS có Giờ vàng chưa kết thúc (đang / chưa tới / chờ POS báo) và có món ghép được; chữ lấy từ POS.
 // Hình trong khối Giờ vàng (12:39 → 14:51 → 15:53 → 16:37 chủ quán chốt, mới thắng) — hai hình RIÊNG, đặt THẲNG trong .rw-ban (lớp bọc có z-index / mask / opacity / filter tạo
-// isolation làm hỏng hoà màu), CSS .gv-anh / .gv-dongho ở uu_dai_gon.css; không nhận chạm; `data-nd-nen` để bút ✎ ở Chế độ sửa vẫn hiện (CheDoSua.quetBut):
+// isolation làm hỏng hoà màu), CSS .gv-anh / .gv-dongho ở uu_dai_gon.css; không nhận chạm; `data-nd-nen` để nhấn giữ ở Chế độ sửa vẫn trúng (CheDoSua.timCho):
 // · ảnh món: ảnh ĐẦU của /admin `ud.gv.anh` (mặc định ảnh 4 món ghép sẵn, nền trắng), hiện MỜ sát góc phải dưới, nền trắng "nhân" vào nền hồng; /admin xoá hết → không ảnh;
 //   công tắc `hien.ud.gv.anh`; ảnh lỗi → bỏ ảnh.
 // · đồng hồ vàng góc phải trên: `ud.gv.dongho` (ảnh), công tắc RIÊNG `hien.ud.gv.dongho` (tắt đồng hồ vẫn giữ ảnh món và ngược lại); ảnh lỗi → bỏ.

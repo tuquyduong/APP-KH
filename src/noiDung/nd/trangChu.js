@@ -4,7 +4,8 @@
 const M = 'Trang chủ';
 const G = 'Gợi ý món'; // nhóm riêng, gắn cho cả Trang chủ và màn kết quả trắc nghiệm (manNhom.js)
 const chu = (khoa, ten, macDinh, them = {}) => ({ khoa, man: M, ten, loai: 'chu', macDinh, ...them });
-const hien = (ma, ten) => ({ khoa: `hien.${ma}`, man: M, ten: `Hiện khối: ${ten}`, loai: 'battat', macDinh: true });
+const hien = (ma, ten, them = {}) => ({ khoa: `hien.${ma}`, man: M, ten: `Hiện khối: ${ten}`, loai: 'battat', macDinh: true, ...them });
+const BA_NAC = { baNac: true }; // KH-ADMIN-3c: Bật · Sắp ra mắt · Ẩn
 const khoa = (k, ten, khoaBoi, chiDuong) => ({ khoa: k, man: M, ten, khoaBoi, chiDuong });
 const ANH_BANNER = '/anh/banner-trang-chu.webp';
 
@@ -67,6 +68,7 @@ export const TRANG_CHU = [
   chu('home.q.kq', 'Ô Trắc nghiệm: nhãn khi đã có kết quả', 'Thể trạng'),
   chu('home.q.xem', 'Ô Trắc nghiệm: dòng mở kết quả', 'Xem kết quả ›'),
   // Chăm sóc theo nhu cầu
+  chu('home.sapRaMat', 'Nhãn trên ô đang ở nấc "Sắp ra mắt" (Kế hoạch, Trắc nghiệm, Mời bạn bè)', 'Sắp ra mắt', { toiDa: 20 }),
   chu('home.needs', 'Tiêu đề mục Chăm sóc theo nhu cầu', 'Chăm sóc theo nhu cầu'),
   khoa('home.need', 'Các ô nhu cầu (tên, ảnh, biểu tượng, thứ tự, thêm / bớt / ẩn)', 'pos', 'POS › Cài đặt quán › App khách hàng'),
   { khoa: 'home.disc', man: M, ten: 'Chú thích dưới mục nhu cầu', loai: 'doan',
@@ -84,8 +86,8 @@ export const TRANG_CHU = [
   chu('home.nhac.homNay', 'Nhắc gia hạn thẻ (hết hạn hôm nay)', 'Thẻ {hang} hết hạn hôm nay — Gia hạn ›', { bien: ['hang'] }),
   khoa('home.nhac.so', 'Số ngày còn của thẻ (đếm theo giờ quán)', 'tutinh', 'App tự tính từ hạn thẻ của POS'),
   { khoa: 'hien.nhacGiaHan', man: M, ten: 'Hiện khối: nhắc gia hạn thẻ hạng', loai: 'battat', macDinh: true },
-  hien('home.baoNghi', 'Báo trước kỳ nghỉ lễ'), hien('home.member', 'Thẻ hội viên'), hien('home.cal', 'Thẻ Kế hoạch và nhắc việc'), hien('home.hb', 'Banner + Giờ vàng + Trắc nghiệm'),
-  hien('home.gv', 'Ô Giờ vàng'), hien('home.quiz', 'Ô Trắc nghiệm'), hien('home.needs', 'Chăm sóc theo nhu cầu'), hien('home.feat', 'Món nổi bật (Bán chạy nhất · Món mới)'), hien('home.guide', 'Video hướng dẫn'),
+  hien('home.baoNghi', 'Báo trước kỳ nghỉ lễ'), hien('home.member', 'Thẻ hội viên'), hien('home.cal', 'Thẻ Kế hoạch và nhắc việc', BA_NAC), hien('home.hb', 'Banner + Giờ vàng + Trắc nghiệm'),
+  hien('home.gv', 'Ô Giờ vàng'), hien('home.quiz', 'Ô Trắc nghiệm', BA_NAC), hien('home.needs', 'Chăm sóc theo nhu cầu'), hien('home.feat', 'Món nổi bật (Bán chạy nhất · Món mới)'), hien('home.guide', 'Video hướng dẫn'),
   // KH-UUDAI-GON góp ý 11:21 + 11:41: Trang chủ chỉ 2 tab, mỗi tab một công tắc (tab không món vẫn tự ẩn)
   hien('home.tab.ban', 'tab Bán chạy nhất (món nổi bật)'), hien('home.tab.moi', 'tab Món mới (món nổi bật)'),
   // ----- Gợi ý món (KH-TN-3, chủ quán chọn 07.12): khối "Gợi ý hôm nay" ở Trang chủ + khối "Món quán gợi ý cho bạn" ở màn kết quả trắc nghiệm (Dưới 80% / chưa trả lời) -----

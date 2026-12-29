@@ -66,7 +66,7 @@ export const MENU = [
   // ── Menu kiểu Highlands (KH-MENU-HL, chủ quán 09.12 + 10.12): đổi kiểu = mục này → Lưu → Cập nhật toàn bộ (thành phiên bản, quay lại được ở Lịch sử) ──
   { khoa: 'menu.kieuHL', man: 'Menu', ten: 'Kiểu Menu', loai: 'battat', macDinh: false, chon: ['Menu hiện tại', 'Kiểu Highlands'],
     goiY: 'Menu hiện tại: ô nhóm và ô tìm ở trên. Kiểu Highlands: một nút chọn nhóm, nút 🔍 tìm món, nhãn nhu cầu ở góc ảnh.' },
-  cM('menu.kieuHL.chi', 'Chế độ sửa: nhãn ở đầu Menu để mở mục Kiểu Menu (khách không thấy)', 'Kiểu Menu: {kieu} ✎', { bien: ['kieu'] }),
+  cM('menu.kieuHL.chi', 'Chế độ sửa: nhãn ở đầu Menu để mở mục Kiểu Menu (khách không thấy)', 'Kiểu Menu: {kieu}', { bien: ['kieu'] }),
   { khoa: 'menu.hl.thuTu', man: 'Menu', ten: 'Kiểu Highlands: thứ tự nhóm trong nút chọn (nhóm đầu = nhóm khách thấy khi mở Menu)', loai: 'danhsach', truong: { nhom: 'chu' },
     macDinh: [{ nhom: '*' }, { nhom: 'Bán chạy' }, { nhom: 'Nhiều ưu đãi nhất' }, { nhom: 'Món mới' }, { nhom: 'Hot' }, { nhom: 'Đặc biệt' }], // chủ quán 11.12: nhóm đặc biệt SAU nhóm của quán
     goiY: 'Mỗi dòng một nhóm: gõ đúng tên nhóm (Bán chạy, Nhiều ưu đãi nhất, Món mới, Hot, Đặc biệt, hoặc tên nhóm món trên POS). Dòng "*" = các nhóm POS còn lại theo thứ tự POS. Bỏ dòng = ẩn nhóm đó. Nhóm không có món tự ẩn. Giờ vàng (khi đang có), Thẻ thành viên, Nạp tiền, Tất cả luôn có.' },
