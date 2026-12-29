@@ -360,16 +360,15 @@ async function trinhDuyet(pw) {
     await doi(t, async () => url(t) === '/trangchu' && (await t.locator('.ctw').count()) === 1);
     const doCuoi = () => t.evaluate(() => { const s = document.querySelector('.screens'); s.scrollTop = s.scrollHeight;
       const c = document.querySelector('.ctw .ctw-giua').getBoundingClientRect(), b = document.querySelector('.cms-bar').getBoundingClientRect();
-      return c.bottom <= b.top && document.querySelectorAll('.cms-pen[data-but="ct.pos"]').length > 0; });
+      return c.bottom <= b.top; });
     await doi(t, doCuoi, 6000);
     const r = await t.evaluate(() => { const c = document.querySelector('.ctw .ctw-giua').getBoundingClientRect(), b = document.querySelector('.cms-bar').getBoundingClientRect(); return { chanDay: Math.round(c.bottom), suaDinh: Math.round(b.top) }; });
     k('A7 [1440] Chế độ sửa, cuộn tới cuối: chân trang nằm TRÊN thanh sửa', r.chanDay <= r.suaDinh, J(r));
     // §11: MỌI mục đang hiện ở chân trang có nút ✎ / 🔒 RIÊNG và BẤM ĐƯỢC (tâm nút trúng chính nút — không bị nút khác / thanh sửa che)
     // Kiểu B (KH-CHAN-TRANG-3): Hộ kinh doanh không tiêu đề (nhãn ct.hkd.*); dòng của Liên hệ / Chính sách / Hỗ trợ nằm trong nhóm gập — mở từng nhóm (mỗi lúc một nhóm) rồi kiểm
-    const docBut = (ds) => t.evaluate((ds) => Object.fromEntries(ds.map((x) => { const ps = [...document.querySelectorAll(`.cms-pen[data-but="${x}"]`)].filter((p) => p.closest('.cms-lop'));
-      const ok = ps.filter((p) => { const q = p.getBoundingClientRect(), e = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return e === p || p.contains(e); });
-      const chan = [...document.querySelectorAll('.ctw [data-nd]')].some((e) => e.dataset.nd === x);
-      return [x, { chan, but: ps.length, bamDuoc: ok.length, khoa: ps.some((p) => p.textContent === '🔒') }]; })), ds);
+    // KH-ADMIN-3c: "nút riêng" nay là CHỖ NHẤN GIỮ riêng — có điểm chạm trúng đúng mục đó; giờ POS là mục khoá (data-nd-khoa)
+    const { diem } = require('./giu_de_sua.js'); // chỉ nạp ở phần trình duyệt
+    const docBut = async (ds) => { const ra = {}; for (const x of ds) { const c = t.locator(`.ctw [data-nd="${x}"]`).first(); const chan = (await c.count()) > 0; ra[x] = { chan, bamDuoc: chan && (await diem(t, x)) ? 1 : 0, khoa: chan && !!(await c.getAttribute('data-nd-khoa')) }; } return ra; };
     const bam = await docBut(['brand.ten', 'ct.moTa', 'ct.hkd.diaChi', 'pl.lh.t', 'ct.pos', 'pl.cs.t', 'pl.ht.t']);
     for (const [nhom, khoa] of [['lh', 'pl.lh.gio'], ['cs', BAT_DK ? 'pl.cs.dkgd' : 'pl.cs.riengTu' /* dòng ĐẦU của nhóm (nằm trong màn) */], ['ht', 'pl.ht.don']]) {
       await t.locator(`.ctw [aria-controls="ctw-bd-${nhom}"]`).evaluate((b) => b.click()); // bấm thẳng nút nhóm (không qua toạ độ — bút ✎ của tiêu đề nằm sát)
@@ -383,7 +382,7 @@ async function trinhDuyet(pw) {
     }
     const KHOA_CHAN = Object.keys(bam);
     const thieu = KHOA_CHAN.filter((x) => !bam[x].chan || !bam[x].bamDuoc);
-    k('A6 [1440] Chế độ sửa: mọi mục chân trang (chữ + giờ 🔒 POS) có nút riêng, bấm được; giờ POS hiện 🔒', thieu.length === 0 && bam['ct.pos'].khoa, J(thieu.length ? Object.fromEntries(thieu.map((x) => [x, bam[x]])) : bam['ct.pos']));
+    k('A6 [1440] Chế độ sửa: mọi mục chân trang (chữ + giờ 🔒 POS) có chỗ nhấn giữ riêng; giờ POS là mục khoá', thieu.length === 0 && bam['ct.pos'].khoa, J(thieu.length ? Object.fromEntries(thieu.map((x) => [x, bam[x]])) : bam['ct.pos']));
   });
   ca('tat-thanh-tren-1440', { rong: 1440, cao: 900, ve: true, nd: { 'hien.mr.tren': false } }, async (t) => {
     await mo(t, '/trangchu');

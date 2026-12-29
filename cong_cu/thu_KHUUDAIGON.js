@@ -90,7 +90,7 @@ try { PG = require(path.join(GOC, 'viec/KH-THU-TONG-1/pos_gia.js')); } catch { /
   const ML = await nap('src/menuLoc.js');
   k('C3 (16:07) gỡ luật tự lấy ảnh món nhóm trà / topping / tàu phớ (14:51): menuLoc không còn NHOM_MINH_HOA_GV / laMonMinhHoaGv / anhMinhHoaGv',
     !ML.loiNap && !('anhMinhHoaGv' in ML) && !('NHOM_MINH_HOA_GV' in ML) && !('laMonMinhHoaGv' in ML) && !/anhMinhHoaGv|NHOM_MINH_HOA_GV/.test(boCT(docTho('src/pages/UuDai.jsx'))), ML.loiNap);
-  k('C3 ảnh có data-nd-nen + ndDau(ud.gv.anh): Chế độ sửa xét lớp nền theo khối chứa (ảnh không nhận chạm vẫn có bút ✎)',
+  k('C3 ảnh có data-nd-nen + ndDau(ud.gv.anh): Chế độ sửa xét lớp nền theo khối chứa (ảnh không nhận chạm vẫn nhấn giữ sửa được — KH-ADMIN-3c)',
     /<img className=\{lop\} src=\{anh\} alt="" aria-hidden="true" decoding="async" data-nd-nen="" \{\.\.\.ndDau\(khoa\)\}/.test(anhGv)
     && /const laNen = el\.hasAttribute\('data-nd-nen'\);\s*const vung = laNen \? el\.parentElement : el;/.test(cds) && /if \(!h \|\| !\(vung === h \|\| vung\.contains\(h\) \|\| h\.closest\('\.cms-lop'\)\)\) return;/.test(cds));
   k('C3 CSS (16:37, mẫu canva/mock4.html E3): ảnh món THẲNG trong .rw-ban, góc phải dưới, cao 96%, rộng ≤ 60%, multiply, MỜ (.45, nhoè .6px), mặt nạ ngang 0 → 30%; đồng hồ 34 × 34 góc phải trên; không còn lớp .gv-mh',
@@ -411,11 +411,12 @@ async function trinhDuyet(pw) {
   });
   await may('ảnh Giờ vàng: Chế độ sửa', { gv: 'TPN', sua: true }, async (t) => {
     await vaoUuDai(t); await t.locator('.phone.cms-on').waitFor(); await choAnhGv(t); await t.waitForTimeout(600);
-    k('E3 Chế độ sửa: bút ✎ "ud.gv.anh" hiện trên khối Giờ vàng (ảnh không nhận chạm vẫn sửa được)', (await t.locator('.cms-lop .cms-pen[data-but="ud.gv.anh"]').count()) === 1);
-    await t.locator('.cms-lop .cms-pen[data-but="ud.gv.anh"]').click();
+    const { giu, diem } = require('./giu_de_sua.js'); // chỉ nạp ở phần trình duyệt
+    k('E3 Chế độ sửa: có chỗ nhấn giữ "ud.gv.anh" trên khối Giờ vàng (ảnh không nhận chạm vẫn sửa được)', !!(await diem(t, 'ud.gv.anh')));
+    await giu(t, 'ud.gv.anh');
     await t.locator('#sheetCms').waitFor().catch(() => {});
     const bang = await t.locator('#sheetCms').innerText().catch(() => '');
-    k('E3 chạm ✎ → bảng sửa mục ảnh món khối Giờ vàng', /Khối Giờ vàng · ảnh món/.test(bang), bang.slice(0, 200));
+    k('E3 nhấn giữ → bảng sửa mục ảnh món khối Giờ vàng', /Khối Giờ vàng · ảnh món/.test(bang), bang.slice(0, 200));
     await anh(t, 'uu_dai_anh_gv_che_do_sua_390.png');
   });
 

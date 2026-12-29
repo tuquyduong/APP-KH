@@ -151,7 +151,8 @@ function lyDo(m, v) {
 }
 
 /** Bảng sửa một mục. `nhap` = nháp trên máy chủ của khoá này (nếu có); `khiGo(v)` = xem trước trên trang; `khiDaLuu()` = tải lại nháp. */
-export default function CheDoSuaBang({ m, nhap, soBan, coSua, canhBao, khiGo, khiDaLuu, bao, dong }) {
+// "Xong" (KH-ADMIN-3c): đã đổi mà chưa Lưu → tự lưu nháp rồi mới đóng; sai luật thì ở lại, nói lý do. Chạm ra ngoài bảng (`ngoai`) cũng tự lưu; chữ sai luật thì đóng, bỏ phần vừa gõ và nói rõ (danh sách, áo dịp lễ: ở lại, vì mất là mất cả lượt sửa). Không lưu được (sai luật, mất mạng, hết quyền) → có nút đóng, chỉ bỏ phần vừa gõ; nháp đã lưu trước đó còn nguyên ("Bỏ thay đổi" thì xoá cả nháp). `khac` = các mục khác ở đúng chỗ vừa giữ.
+export default function CheDoSuaBang({ m, nhap, soBan, coSua, canhBao, khiGo, khiDaLuu, bao, dong, khac = [], moKhac, ngoai }) {
   const [v, datV] = useState(() => sao(nhap && hopLe(m, nhap.gia_tri) ? nhap.gia_tri : giaTriChay(m))); // nháp sai dạng (danh mục đổi loại…) → không vỡ bảng
   const [dang, datDang] = useState(false);
   const [soTai, datSoTai] = useState(0); // số ảnh của dịp lễ đang tải lên: chờ xong mới Lưu / rời dịp
@@ -160,15 +161,29 @@ export default function CheDoSuaBang({ m, nhap, soBan, coSua, canhBao, khiGo, kh
   const doi = (x, xem) => { if (!con.current) return; datV(x); khiGo(xem === undefined ? x : xem); }; // `xem`: bản chỉ để xem trước (dịp lễ đang sửa) — không phải giá trị lưu
   const thieu = m.bang === 'dip' ? v.map(thieuDip).find(Boolean) : '';
   const ly = lyDo(m, v) || (thieu ? qt(`dip.thieu.${thieu}`) : '');
+  const [goc, datGoc] = useState(v); // giá trị lúc mở / lần lưu gần nhất
+  const daDoi = JSON.stringify(v) !== JSON.stringify(goc);
   const lam = async (f, chu) => {
+    let duoc = false;
     datDang(true);
-    try { await f(); bao(chu); await khiDaLuu(); } catch (e) { bao(e.message); }
+    try { await f(); duoc = true; bao(chu); await khiDaLuu(); } catch (e) { bao(e.message); }
     datDang(false);
+    return duoc;
   };
-  const luu = (gt) => lam(() => luuNhap(m.khoa, gt, soBan), qt('daLuu'));
+  const luu = (gt) => lam(async () => { await luuNhap(m.khoa, gt, soBan); datGoc(gt); }, qt('daLuu'));
+  const [luuHong, datLuuHong] = useState(false);
+  const xong = async (tuNgoai) => {
+    if (dang) return;
+    if (!daDoi) { dong(); return; }
+    if (!coSua) { bao(qt('chiXem')); dong(); return; }
+    if (soTai > 0) { bao(qt('anhDangNen')); return; }
+    if (ly) { const bo = tuNgoai && m.loai !== 'danhsach'; bao(qt(bo ? 'boChuSai' : 'chuaLuuSai')); if (bo) dong(); else datLuuHong(true); return; }
+    if (await luu(v)) dong(); else datLuuHong(true);
+  };
+  useEffect(() => { if (!ngoai) return undefined; ngoai.current = () => xong(true); return () => { ngoai.current = null; }; });
   const boThayDoi = () => lam(async () => {
-    try { await boNhap(m.khoa); } catch (e) { if (e.status !== 404) throw e; }
-    const goc = sao(giaTriChay(m)); datV(goc); khiGo(undefined);
+    if (nhap) try { await boNhap(m.khoa); } catch (e) { if (e.status !== 404) throw e; }
+    const g = sao(giaTriChay(m)); datV(g); datGoc(g); khiGo(undefined);
   }, qt('daBo'));
   const veMacDinh = () => { const g = sao(m.macDinh); datV(g); khiGo(g); luu(g); };
 
@@ -224,15 +239,18 @@ export default function CheDoSuaBang({ m, nhap, soBan, coSua, canhBao, khiGo, kh
 
   return (
     <div role="dialog" aria-modal="true" aria-label={m.ten} data-bang-sua={m.khoa}>
-      <div className="cs-h"><b>{m.ten}</b><button type="button" onClick={dong}>{qt('xong')}</button></div>
+      <div className="cs-h"><b>{m.ten}</b><button type="button" disabled={dang} onClick={() => xong(false)}>{qt('xong')}</button></div>
       {canhBao && <div className="cs-hint loi">{canhBao}</div>}
       {nhap && !canhBao && <div className="cs-hint">{qt('coNhap', { nguoi: tenNguoi(nhap.nguoi), luc: nhap.luc })}</div>}
       {m.goiY && <div className="cs-hint">{m.goiY}</div>}
       <div style={{ marginTop: 10 }}>{o}</div>
+      {['chu', 'doan', 'nut'].includes(m.loai) && (nhap || daDoi) && <div className="cs-hint">{qt('khachThay')} {hienGiaTri(m, giaTriChay(m))}</div>}
       {ly && <div className="cs-hint loi">{ly}</div>}
       <button type="button" className="cs-next" disabled={!!ly || dang || soTai > 0 || !coSua} onClick={() => luu(v)}>{soTai > 0 ? qt('anhDangNen') : dang ? qt('dangLuu') : qt('luu')}</button>
-      <button type="button" className="cs-undo" disabled={dang || !coSua || !nhap} onClick={boThayDoi}>{qt('boThayDoi')}</button>
+      <button type="button" className="cs-undo" disabled={dang || !coSua || !(nhap || daDoi)} onClick={boThayDoi}>{qt('boThayDoi')}</button>
+      {luuHong && daDoi && <button type="button" className="cs-undo" data-dong-khong-luu="" disabled={dang} onClick={dong}>{qt('dongKhongLuu')}</button>}
       {m.bang !== 'dip' && <button type="button" className="cs-undo" disabled={dang || !coSua} onClick={veMacDinh}>{qt('veMacDinh')}</button>}
+      {khac.length > 0 && <><div className="cs-l">{qt('choKhac')}</div><div className="cs-go" data-cho-khac="">{khac.map((x) => <button type="button" key={x.khoa} disabled={dang || daDoi} onClick={() => moKhac(x)}>{x.ten}</button>)}</div></>}
     </div>
   );
 }

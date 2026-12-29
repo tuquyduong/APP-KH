@@ -66,9 +66,8 @@ const coPng = (f) => { try { const b = fs.readFileSync(f); return b.slice(1, 4).
     /#rewards \.rw-ban \.gv-dongho\{ position:absolute; right:12px; top:10px; z-index:2; width:34px; height:34px; pointer-events:none; \}/.test(css) && !/\.gv-dongho\{[^}]*(opacity|filter)/.test(css)
     && /\.rw-in\{ position:relative; z-index:2;/.test(docTho('src/giaoDien/demo_2.css')));
   const cds = boCT(docTho('src/components/CheDoSua.jsx'));
-  k('C1 kiemDanhMuc sạch; hai hình có data-nd + data-nd-nen; Chế độ sửa: CHỈ bút của lớp nền (data-nd-nen) sát nhau mới dời xuống (BUT_CACH) — bút mọi chỗ khác giữ nguyên (soát vòng 1)',
-    J(thu(() => ND.kiemDanhMuc(IDX.DANH_MUC))) === '[]' && /const BUT_CACH = 26;/.test(cds)
-    && /if \(laNen\) \{ while \(nen\.some\(\(b\) => Math\.abs\(b\.x - x\) < BUT_CACH && Math\.abs\(b\.y - y\) < BUT_CACH\)\) y \+= BUT_CACH; nen\.push\(\{ x, y \}\); \}/.test(cds) && !/ra\.some\(/.test(cds),
+  k('C1 kiemDanhMuc sạch; (KH-ADMIN-3c) nhấn giữ: lớp nền (data-nd-nen) xếp sau chữ, chỗ còn lại đưa vào "Chỗ khác ngay đây"',
+    J(thu(() => ND.kiemDanhMuc(IDX.DANH_MUC))) === '[]' && /const gan = \[\.\.\.mo, \.\.\.\(trong \? \[trong\] : \[\]\), \.\.\.nen\];/.test(cds) && /return \{ chinh, khac \};/.test(cds),
     J(thu(() => ND.kiemDanhMuc(IDX.DANH_MUC))).slice(0, 200));
   const nhomUd = thu(() => MN.nhomCuaTrang('uudai'));
   k('C2 mục tới được ở /admin: Đi tới màn Ưu đãi → Chữ của màn này có nhóm "Ưu đãi"; Tìm chữ "ảnh món" / "đồng hồ vàng" ra ud.gv.anh / ud.gv.dongho + công tắc',
@@ -234,41 +233,17 @@ async function trinhDuyet(pw) {
   });
   await may('Chế độ sửa', { sua: true, dpr: 2 }, async (t) => {
     await vaoUuDai(t); await t.locator('.phone.cms-on').waitFor(); await choAnh(t); await t.waitForTimeout(700);
-    const but = await t.evaluate(() => ['ud.gv.anh', 'ud.gv.dongho'].map((x) => { const e = document.querySelector(`.cms-lop .cms-pen[data-but="${x}"]`); if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width)]; }));
-    k('C2 Chế độ sửa: bút ✎ ud.gv.anh và ud.gv.dongho cùng hiện trên khối Giờ vàng, KHÔNG chồng nhau', !!but[0] && !!but[1] && (Math.abs(but[0][0] - but[1][0]) >= but[0][2] || Math.abs(but[0][1] - but[1][1]) >= but[0][2]), J(but));
+    const { giu, diem } = require('./giu_de_sua.js'); // chỉ nạp ở phần trình duyệt
+    k('C2 Chế độ sửa: ud.gv.anh và ud.gv.dongho đều có chỗ nhấn giữ trên khối Giờ vàng', !!(await diem(t, 'ud.gv.anh')) && !!(await diem(t, 'ud.gv.dongho')));
     for (const [kk, re] of [['ud.gv.anh', /Khối Giờ vàng · ảnh món \(ảnh đầu danh sách/], ['ud.gv.dongho', /Khối Giờ vàng · đồng hồ vàng/]]) {
-      await t.locator(`.cms-lop .cms-pen[data-but="${kk}"]`).click();
+      await giu(t, kk);
       await t.locator('#sheetCms').waitFor().catch(() => {});
       const bang = await t.locator('#sheetCms').innerText().catch(() => '');
-      k(`C2 chạm ✎ ${kk} → bảng sửa đúng mục`, re.test(bang), bang.slice(0, 200));
+      k(`C2 nhấn giữ ${kk} → bảng sửa đúng mục`, re.test(bang), bang.slice(0, 200));
       if (kk === 'ud.gv.anh') await anh(t, 'gv_390_che_do_sua.png');
       await t.keyboard.press('Escape').catch(() => {}); await t.locator('#sheetCms').evaluate((e) => e.click()).catch(() => {}); await t.waitForTimeout(400);
     }
   });
-  // Soát vòng 1 (1): bút ✎ mọi chỗ KHÔNG đổi chỗ so với cách đặt của gốc 09a3fc5 (phải − 12, trên − 10; không dời) — trừ hai bút Giờ vàng (ud.gv.anh / ud.gv.dongho)
-  const butGoc = (t) => t.evaluate(() => {
-    const phone = document.querySelector('.phone'), p = phone.getBoundingClientRect(), du = [];
-    phone.querySelectorAll('[data-nd]').forEach((el) => {
-      if (el.closest('.cms-lop, .cms-bar, #sheetCms, .toast')) return;
-      const r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return;
-      const cx = r.left + r.width / 2, cy = r.top + r.height / 2; if (cx < p.left || cx > p.right || cy < p.top || cy > p.bottom) return;
-      const h = document.elementFromPoint(cx, cy), vung = el.hasAttribute('data-nd-nen') ? el.parentElement : el;
-      if (!h || !(vung === h || vung.contains(h) || h.closest('.cms-lop'))) return;
-      du.push(`${el.dataset.nd}@${Math.round(Math.min(r.right - p.left - 12, p.width - 24))},${Math.round(Math.max(r.top - p.top - 10, 0))}`);
-    });
-    const that = [...document.querySelectorAll('.cms-lop .cms-pen')].map((e) => `${e.dataset.but}@${Math.round(parseFloat(e.style.left))},${Math.round(parseFloat(e.style.top))}`);
-    const bo = (x) => !/^ud\.gv\.(anh|dongho)@/.test(x);
-    return { du: du.filter(bo).sort(), that: that.filter(bo).sort(), gv: that.filter((x) => !bo(x)) };
-  });
-  for (const [ten, duong, rong, cao] of [['Trang chủ 390', '/trangchu', 390, 844], ['Ưu đãi 1280', '/uudai', 1280, 900], ['Menu 1280', '/menu', 1280, 900], ['Ưu đãi 390', '/uudai', 390, 844]]) {
-    await may(`bút ✎ ${ten}`, { rong, cao, sua: true }, async (t) => {
-      await t.goto(URL0 + duong); await t.locator('.phone.cms-on').waitFor(); await t.waitForTimeout(1500);
-      const b = await butGoc(t);
-      const thieu = b.du.filter((x) => !b.that.includes(x)), la = b.that.filter((x) => !b.du.includes(x));
-      k(`C2 [${ten}] số bút + toạ độ bút KHÔNG đổi so với cách đặt của gốc (trừ hai bút Giờ vàng): ${b.that.length} bút`, b.du.length > 5 && J(b.du) === J(b.that), J({ thieu, la }));
-      if (duong === '/uudai') k(`C2 [${ten}] hai bút Giờ vàng có mặt, không chồng nhau`, b.gv.length === 2 && (() => { const [a, c] = b.gv.map((x) => x.split('@')[1].split(',').map(Number)); return Math.abs(a[0] - c[0]) >= 24 || Math.abs(a[1] - c[1]) >= 24; })(), J(b.gv));
-    });
-  }
   // Soát vòng 1 (2): đường tải ảnh thật ở /admin (bảng sửa → nenAnh → POST /api/nd/anh) — ảnh ghép 4:3 giữ 4:3; không WebP (như Safari): ảnh có alpha → PNG giữ alpha, ảnh kín → JPEG
   const taoAnh = (t, w, h, alpha) => t.evaluate(({ w, h, alpha }) => {
     const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
@@ -286,7 +261,7 @@ async function trinhDuyet(pw) {
       bat = { loai, bytes: d.slice(i0, d.lastIndexOf(Buffer.from('\r\n--'))) };
       await r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, ma: 'f'.repeat(64), url: `/api/nd/anh/${'f'.repeat(64)}`, loai, kich_thuoc: bat.bytes.length, moi: true }) });
     });
-    await t.locator('.cms-lop .cms-pen[data-but="ud.gv.anh"]').click();
+    await require('./giu_de_sua.js').giu(t, 'ud.gv.anh');
     await t.locator('[data-bang-sua="ud.gv.anh"] input[type="file"]').first().setInputFiles({ name: 'ghep.png', mimeType: 'image/png', buffer: buf });
     for (let i = 0; i < 60 && !bat; i++) await t.waitForTimeout(200);
     if (!bat) return null;

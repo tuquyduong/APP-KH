@@ -1,0 +1,17 @@
+KH-ADMIN-3c — đỏ → xanh (KHONG_TRINH_DUYET=1, 29.12.2026)
+Gốc main 0acf8ea1 + bài mới:
+  thu_KHADMIN3C: 1 đạt · 11 hỏng · nhánh 12 · 0
+  thu_KHGVANHMON: 13 đạt · 1 hỏng · nhánh 14 · 0
+  thu_KHTHOATQT: 3 đạt · 1 hỏng · nhánh 4 · 0
+Tám bài còn lại chỉ đổi phần trình duyệt (chạm bút → nhấn giữ): ghi ở phiếu, mục "Bài thử cũ sửa"; bản gốc của chúng chạy trên mã mới vẫn xanh.
+SỐ CA cong_cu/thu_KHADMIN3C.js: 12
+SỐ CA cong_cu/thu_KHADMIN1.js: 91
+SỐ CA cong_cu/thu_KHADMIN2.js: 30
+SỐ CA cong_cu/thu_KHGVANHMON.js: 14
+SỐ CA cong_cu/thu_KHHEN1.js: 16
+SỐ CA cong_cu/thu_KHMENUHL.js: 11
+SỐ CA cong_cu/thu_KHSUATONG3.js: 18
+SỐ CA cong_cu/thu_KHTHOATQT.js: 4
+SỐ CA cong_cu/thu_KHTONG1.js: 7
+SỐ CA cong_cu/thu_KHUI4.js: 24
+SỐ CA cong_cu/thu_KHUUDAIGON.js: 37

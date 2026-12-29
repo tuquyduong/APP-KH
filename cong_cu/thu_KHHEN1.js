@@ -184,7 +184,7 @@ async function trinhDuyet(pw) {
     for (const cho2 of ['/admin', 'Xem lại']) {
       const nhapQ = (x, v = false, phut = '00') => ({ khoa: x, gia_tri: v, nguoi: 'nhanvien', luc: `${NAY}T19:${phut}:00`, ban_goc: 4 });
       const lichQ = (x, gt = false) => ({ id: 7, luc: '2026-12-29T07:00:00', nguoi: 'nhanvien', so_muc: 1, khoa: [x], ghi_chu: '', trang_thai: 'cho', ly_do: null, gt: { [x]: gt } });
-      const moQ = async (Q, quyen) => { const y = await mo(Q, quyen ? { quyen } : {}); if (cho2 === '/admin') return { y, c: y.t, goc: '#qt-cho' }; await y.t.evaluate(() => sessionStorage.setItem('nd_sua', '1')); await y.t.goto('http://kh.test/trangchu'); await nut(y.t, '.cms-bar button', 'Xem lại'); await y.t.locator('#sheetCms .cs-pub').waitFor(); return { y, c: y.t, goc: '#sheetCms' }; };
+      const moQ = async (Q, quyen) => { const y = await mo(Q, quyen ? { quyen } : {}); if (cho2 === '/admin') return { y, c: y.t, goc: '#qt-cho' }; await y.t.evaluate(() => sessionStorage.setItem('nd_sua', '1')); await y.t.goto('http://kh.test/trangchu'); await nut(y.t, '.cms-bar button', 'Đăng'); await y.t.locator('#sheetCms .cs-pub').waitFor(); return { y, c: y.t, goc: '#sheetCms' }; };
       const san = async (c, goc) => doi(c, async () => c.locator(`${goc} .cs-pub`).first().isEnabled());
       { const Q = khoMoi(); Q.nhap['hien.dq'] = nhapQ('hien.dq'); const { y, c, goc } = await moQ(Q);
         Q.nhap['hien.vt.nap'] = nhapQ('hien.vt.nap'); Q.hen = [lichQ('hien.vt.nap')]; // máy B vừa lưu + hẹn
@@ -222,11 +222,11 @@ async function trinhDuyet(pw) {
 
     { const Q = khoMoi(); for (const x of ['hien.dq', 'hien.vt.nap']) Q.nhap[x] = { khoa: x, gia_tri: false, nguoi: 'chuquan', luc: `${NAY}T19:00:00`, ban_goc: 4 };
       Q.hen = [{ id: 7, luc: '2026-12-29T07:00:00', nguoi: 'chuquan', so_muc: 1, khoa: ['hien.dq'], ghi_chu: '', trang_thai: 'cho', ly_do: null, gt: { 'hien.dq': false } }];
-      const y = await mo(Q), c = y.t; await c.evaluate(() => sessionStorage.setItem('nd_sua', '1')); await c.goto('http://kh.test/trangchu'); await nut(c, '.cms-bar button', 'Xem lại'); await c.locator('#sheetCms .cs-pub').waitFor().catch(() => {});
+      const y = await mo(Q), c = y.t; await c.evaluate(() => sessionStorage.setItem('nd_sua', '1')); await c.goto('http://kh.test/trangchu'); await nut(c, '.cms-bar button', 'Đăng'); await c.locator('#sheetCms .cs-pub').waitFor().catch(() => {});
       await c.locator('#sheetCms .cs-ta').fill('Đăng riêng').catch(() => {}); await c.locator('#sheetCms .cs-pub').click().catch(() => {});
       k('D1 bảng Xem lại trong Chế độ sửa cũng hỏi như trang /admin', await doi(c, async () => /1 thay đổi đang chờ lịch khoảng 07:00 29\/12\/2026/.test(await chu(c, '#dang-hoi'))) && Q.ban.length === 1); await anh(c, 'xem_lai_hoi_390');
       await nut(c, '#dang-hoi button', 'Chỉ đăng 1'); k('D2 chỉ đăng phần chưa hẹn; phần đã hẹn còn ở nháp', await doi(c, async () => Q.ban.length === 2 && !!Q.nhap['hien.dq']) && J(Q.ban[1].gia_tri) === '{"hien.vt.nap":false}' && Q.ghiChu === 'Đăng riêng');
-      await nut(c, '.cms-bar button', 'Xem lại'); await c.locator('#sheetCms .cs-pub').waitFor().catch(() => {}); await hen(c, '2026-12-31T09:30', '#sheetCms'); await c.locator('#dang-hoi').waitFor().catch(() => {});
+      await nut(c, '.cms-bar button', 'Đăng'); await c.locator('#sheetCms .cs-pub').waitFor().catch(() => {}); await hen(c, '2026-12-31T09:30', '#sheetCms'); await c.locator('#dang-hoi').waitFor().catch(() => {});
       k('D3 hẹn thêm lịch khác trùng mục → cũng hỏi, lời cho việc hẹn', /cả hai lịch/.test(await chu(c, '#dang-hoi')) && /Hẹn tất cả \(1\)/.test(await chu(c, '#dang-hoi')));
       await nut(c, '#dang-hoi button', 'Hẹn tất cả'); k('D4 hẹn từ bảng Xem lại → có lịch thứ hai, khách chưa đổi', await doi(c, async () => Q.hen.length === 2) && Q.hen[1].luc === '2026-12-31T09:30:00' && Q.ban.length === 2);
       k('D5 không lỗi trang', y.loi.length === 0, y.loi.join(' | ')); await y.ctx.close(); }

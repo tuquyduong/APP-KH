@@ -145,7 +145,7 @@ export default function Menu({ tai, hien, lanVao, nhuCau, boNhuCau, chonNhuCau, 
         <div className="hl-nut-dau">{hl && <button type="button" className="qr-header-btn hl-tim-nut" aria-label={nd('menu.hl.tim')} {...ndDau('menu.hl.tim')} onClick={() => datTim(true)}><Ico ten="search" s={20} /></button>}<NutQR moQR={moQR} /></div>
       </div>
       )}
-      {/* Chế độ sửa (/admin): nhãn chỉ hiện khi đang sửa — chạm ✎ mở mục "Kiểu Menu" (khách không thấy) */}
+      {/* Chế độ sửa (/admin): nhãn chỉ hiện khi đang sửa — nhấn giữ mở mục "Kiểu Menu" (khách không thấy) */}
       <div className="cms-chi" {...ndDau('menu.kieuHL')}>{nd('menu.kieuHL.chi', { kieu: ndChon('menu.kieuHL') })}</div>
       <div className={`active-filter-bar${nhuCau ? ' show' : ''}`}>
         <span {...ndDau('menu.dangLoc')}>{ndPhan('menu.dangLoc', { nhuCau: nhanNhuCau })}</span>
