@@ -11,7 +11,7 @@ export const CHAN_KHI_SUA = 'Đang ở Chế độ sửa — nút này chỉ đ�
 // (nút chỉ MỞ hỏi lại — bn.xoaViec, thuoc.xoa, xe.xoaXe, kh.xoaHet, chuky.tat — không cần: bước xoá thật là hx.xoa / kh.xoaHoiLai; bài thử canh danh sách đủ)
 /** Khoá dùng chung cho nút MỞ hỏi lại và nút xoá thật (BangQuaHan, NguoiThan mở; HoiXoa xoá) → chỉ khoá khi nằm trong hộp hỏi lại `.hoi-xoa`. */
 export const NUT_CHI_TRONG_HOI_LAI = ['hx.xoa'];
-export const NUT_KHOA_KHI_SUA = ['tk.dangXuat', 'hx.xoa', 'tnk.xoa', 'kh.xoaHoiLai', 'xe.hangXoa', 'ti.xoaNgay', 'hs.so.boCo', 'cai.and.moChrome']; // hs.so.boCo: xác nhận xoá địa chỉ trong sổ (KH-SO-DIA-CHI); cai.and.moChrome: link mở Chrome rời App (KH-CAI-2)
+export const NUT_KHOA_KHI_SUA = ['tk.dangXuat', 'hx.xoa', 'tnk.xoa', 'kh.xoaHoiLai', 'xe.hangXoa', 'ti.xoaNgay', 'hs.so.boCo', 'cai.and.moChrome', 'chuong.xoa']; // chuong.xoa: xác nhận xoá chuông tự ghi (KH-NHAC-3) · hs.so.boCo: xác nhận xoá địa chỉ trong sổ (KH-SO-DIA-CHI); cai.and.moChrome: link mở Chrome rời App (KH-CAI-2)
 
 /** Công tắc hay dùng hiện sẵn ở /admin: khoá → tên ngắn, dễ hiểu (KH-ADMIN-3b). Mọi công tắc khác nằm trong "Mọi công tắc" và ô Tìm. */
 export const HAY_BAT_TAT = {

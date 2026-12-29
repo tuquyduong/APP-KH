@@ -11,6 +11,7 @@ import { nd, ndPhan, ndDau } from '../noiDung/nd.js';
 import { bayGio } from '../bayGio.js';
 import { hieuCau } from '../hieuCau.js';
 import { trongAppIphone } from '../iphone.js';
+import { chuongChoNhacMoi } from '../chuongCuaBan.js';
 import { amLichChu, bangCoNhac, docNgay, ngayChuoi, thongTinNgay, themViec, suaViec, xoaViec } from '../kehoach.js';
 import {
   SAU_NGAY, NHAC_CO_GIO, NHAC_CA_NGAY, chuLap, chuNhac, chuHan, gioPhut, ngayDauLap, moTaLap, donViLap, hangLap, nhacRaPhut, nhacTuPhut, phutGio, phutTuGio, tickLan, viecNgay, jd, dm,
@@ -46,7 +47,7 @@ export function HangViec({ v, homNay, tick, mo }) {
  * Bảng "Đặt việc nhắc" / "Sửa việc nhắc" (KH-NHAC-4, chủ quán duyệt 28.12.2026): lịch tháng có ngày âm → ngày đang chọn → ô tên (hiểu câu "8 giờ tối mai gọi mẹ") → con lăn giờ để sẵn
  * → Lặp lại, chuông → MỘT nút to ghi rõ nhắc lúc nào → việc đã có trong ngày. `viec` có = đang sửa. Khách bấm / lăn thì thắng điều App hiểu từ câu gõ; `gui(nhap)` trả lời lỗi (chữ) hoặc ''.
  */
-function BieuMau({ ngayDau, homNay, bang, viec, gui, xoa, thoat, children }) {
+function BieuMau({ san, ngayDau, homNay, bang, viec, gui, xoa, thoat, children }) {
   const bay = phutTuGio(bayGio());
   const [cau, datCau] = useState(viec ? viec.tieu : '');
   const [boHieu, datBoHieu] = useState(false); // "Không phải": giữ nguyên chữ đã gõ
@@ -54,7 +55,8 @@ function BieuMau({ ngayDau, homNay, bang, viec, gui, xoa, thoat, children }) {
   const [gioTay, datGioTay] = useState(viec ? viec.gio : null);
   const [lapTay, datLapTay] = useState(viec ? viec.lap || null : undefined);
   const [nhacTay, datNhac] = useState(viec ? nhacTuPhut(viec.nhac, viec.gio) : undefined); // dạng tương đối; đổi ra phút khi lưu
-  const [tieng, datTieng] = useState(viec && viec.tieng ? viec.tieng : null); // tiếng nhắc tự ghi âm (KH-NHAC-2): { id, ten, lan } | null = Chuông của App
+  const [tiengTay, datTieng] = useState(viec ? viec.tieng || null : undefined); // chuông { id, ten } | null = Chuông của App · undefined = chưa chọn tay → chuông mặc định (KH-NHAC-3)
+  const tieng = tiengTay === undefined ? chuongChoNhacMoi(san) : tiengTay;
   const [saiGio, datSaiGio] = useState(false);
   const [mo, datMo] = useState(''); // khung đang mở: '' | 'nhac' | 'lap'
   const [khac, datKhac] = useState(false);
@@ -149,7 +151,7 @@ function BieuMau({ ngayDau, homNay, bang, viec, gui, xoa, thoat, children }) {
             <Chip on={!nhac} f={() => { datNhac(null); datKhac(false); }} {...ndDau('kh.khongNhac')}>{nd('kh.khongNhac')}</Chip>
           </div>
           {khac && nhac && nhac.k === 'luc' && <BanhNhac k={nhac} doi={(x) => datNhac({ k: 'luc', ...x })} />}
-          {nhac && <TiengNhac tieng={tieng} datTieng={datTieng} />}
+          {nhac && <TiengNhac san={san} tieng={tieng} datTieng={datTieng} macDinh={tiengTay === undefined} />}
           <div className="bn-cuoi"><span />{khungDong}</div>
         </div>
       )}
@@ -169,7 +171,7 @@ function BieuMau({ ngayDau, homNay, bang, viec, gui, xoa, thoat, children }) {
 /**
  * Bảng mở từ thẻ ngày, từ một ngày trên lịch, từ "Việc hôm nay" (`suaId` = mở thẳng việc đó), hoặc từ lời nhắc / kết quả tìm (`xem` = cuộn tới việc đã có trong ngày). `lam(bangMoi, chữ, { xinNgay })` lưu + báo.
  */
-export default function BangNgay({ ngay, homNay, bang, xung, lam, dong, suaId = '', xem = false }) {
+export default function BangNgay({ san, ngay, homNay, bang, xung, lam, dong, suaId = '', xem = false }) {
   const [sua, datSua] = useState(suaId); // id việc đang sửa
   const viec = sua && bang.viec.find((v) => v.id === sua); // bản GỐC (ngày bắt đầu, lặp, nhắc đã lưu), không phải bản của một lần
   const ds = useRef(null), dau = useRef(null);
@@ -194,7 +196,7 @@ export default function BangNgay({ ngay, homNay, bang, xung, lam, dong, suaId = 
   return (
     <BangNoi tieuDe={nd(viec ? 'bn.tieuSua' : 'bn.tieuDat')} dong={dong}>
       <span ref={dau} />
-      <BieuMau key={viec ? viec.id : 'moi'} ngayDau={viec ? viec.ngay : ngay} homNay={homNay} bang={bangNhac} viec={viec || null} gui={viec ? luuSua : them} thoat={() => (suaId ? dong() : datSua(''))}
+      <BieuMau key={viec ? viec.id : 'moi'} san={san} ngayDau={viec ? viec.ngay : ngay} homNay={homNay} bang={bangNhac} viec={viec || null} gui={viec ? luuSua : them} thoat={() => (suaId ? dong() : datSua(''))}
         xoa={() => { if (lam(xoaViec(bang, viec.id), nd('bn.daXoa', { tieu: viec.tieu }))) dong(); }}>
         {(ngayXem) => {
           const co = viecNgay(bang, ngayXem);

@@ -1,0 +1,26 @@
+/* KH-NHAC-3 — "Chuông của bạn" (màn /taikhoan/chuong + bảng nổi lúc đặt nhắc). Theo mẫu chủ quán duyệt 28.12.2026; chỉ dùng biến + màu có trong demo (K9). */
+.tn-dong{ display:flex; align-items:center; gap:10px; background:var(--white); border-radius:16px; padding:11px 12px; margin-bottom:10px; border:1.5px solid var(--line); }
+.tn-dong.on{ border-color:var(--pink-dark); }
+.tn-nghe{ flex:none; display:flex; align-items:center; justify-content:center; width:44px; height:44px; padding:0 0 0 3px; border:none; border-radius:50%; background:#F7E7EC; color:var(--pink-dark); font:inherit; font-size:14px; cursor:pointer; }
+.tn-nghe.tn-app{ padding:0; cursor:default; }
+.tn-ten{ flex:1; min-width:0; }
+.tn-ten b{ display:block; font-size:14.5px; line-height:1.3; color:var(--ink); overflow-wrap:anywhere; }
+.tn-ten small{ display:block; font-size:12px; color:var(--muted); }
+.tn-ten small.bn-loi, .tn-ghi small.bn-loi{ color:#AB3F37; font-weight:700; margin:4px 0; }
+.tn-lenh{ display:flex; flex-wrap:wrap; column-gap:16px; margin-bottom:-8px; }
+.tn-lenh button, .tn-dan button{ display:flex; align-items:center; border:none; background:none; padding:8px 0; min-height:40px; font:inherit; font-size:13px; font-weight:700; color:var(--pink-dark); cursor:pointer; }
+.tn-lenh .do{ color:#AB3F37; }
+.tn-mac{ flex:none; display:flex; align-items:center; gap:3px; border:none; background:none; min-height:44px; padding:0; font:inherit; font-size:12px; font-weight:700; color:var(--muted); cursor:pointer; white-space:nowrap; }
+.tn-mac.on{ color:var(--pink-dark); }
+.tn-ghi, .tn-lap{ display:grid; gap:4px; border-radius:16px; padding:16px 14px; margin:14px 0; background:#FFF6E8; }
+.tn-lap{ background:var(--white); border:1px solid var(--line); }
+.tn-ghi b, .tn-lap b{ font-size:15px; color:var(--pink-deep); }
+.tn-ghi b.tn-do{ color:#AB3F37; }
+.tn-ghi small, .tn-lap small{ font-size:12.5px; line-height:1.45; color:var(--muted); }
+.tn-ghi .checkout-btn, .tn-ghi .ghost-btn{ min-height:48px; margin-top:8px; }
+.tn-ghi .tl-lb{ margin-top:6px; } .tn-ghi .tl-lb .tl-in{ margin-top:5px; font-weight:500; }
+.tn-lap .bn-chips{ margin:8px 0 0; } .tn-lap .filter-pill{ min-height:40px; display:flex; align-items:center; }
+.tn-gio{ font-size:26px; font-weight:800; text-align:center; color:var(--pink-deep); font-variant-numeric:tabular-nums; }
+.tn-vach{ height:8px; border-radius:4px; background:var(--line); overflow:hidden; } .tn-vach i{ display:block; height:100%; background:var(--pink-dark); transition:width .25s linear; }
+.tn-ba{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.tn-dan{ display:flex; justify-content:space-between; gap:12px; }

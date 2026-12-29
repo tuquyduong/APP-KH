@@ -37,7 +37,7 @@ const quetFiles = (thuMuc) => fs.readdirSync(path.join(GOC, thuMuc), { recursive
     k('A2 soLanLap: 1–3 giữ nguyên; 0 → 1; 9 → 3; thiếu / chữ / số lẻ → 2', [1, 2, 3, 0, 9, undefined, 'x', 2.5, -4].map(TN.soLanLap).join() === '1,2,3,1,3,2,2,2,1');
     k('A2 lichLap: 1 lần = [0]; 2 lần = [0,30]; 3 lần = [0,30,60] (giây); không bao giờ quá 3', bang(TN.lichLap(1), [0]) && bang(TN.lichLap(2), [0, 30]) && bang(TN.lichLap(3), [0, 30, 60]) && bang(TN.lichLap(99), [0, 30, 60]) && bang(TN.lichLap(undefined), [0, 30]));
     const t = TN.tiengDoc({ id: 'ab-12_x', ten: ' Uống thuốc  tối ', lan: 3, blob: 'AAAA', url: 'x' });
-    k('A2 tiengDoc: giữ { id, ten, lan } và KHÔNG mang âm thanh / trường lạ; lan thiếu → 2', bang(t, { id: 'ab-12_x', ten: 'Uống thuốc tối', lan: 3 }) && TN.tiengDoc({ id: 'a1', ten: 'X' }).lan === 2);
+    k('A2 tiengDoc: giữ { id, ten }, KHÔNG mang âm thanh / trường lạ / lan của bản lưu cũ (KH-NHAC-3: số lần kêu dùng chung)', bang(t, { id: 'ab-12_x', ten: 'Uống thuốc tối' }));
     k('A2 tiengDoc hỏng → null (id lạ / tên trống / không phải đối tượng)', [null, undefined, 'x', 5, [], { id: 'a b!', ten: 'X' }, { id: '', ten: 'X' }, { id: 'a1', ten: ' ' }, { id: 'a1' }].every((x) => TN.tiengDoc(x) === null));
     k('A2 chonTiengPhat: không tiếng → chuông App; có tệp → phát; thiếu tệp → chuông App + báo thiếu (kèm tên)', bang(TN.chonTiengPhat(null, ['a']), { phat: false, thieu: '' }) && bang(TN.chonTiengPhat({ id: 'a', ten: 'X', lan: 2 }, ['a', 'b']), { phat: true, thieu: '' }) && bang(TN.chonTiengPhat({ id: 'z', ten: 'Uống thuốc', lan: 2 }, ['a']), { phat: false, thieu: 'Uống thuốc' }));
   });
@@ -64,19 +64,19 @@ const quetFiles = (thuMuc) => fs.readdirSync(path.join(GOC, thuMuc), { recursive
     if (KH.loiNap) return k('A2 kehoach nạp được', false, KH.loiNap);
     const b0 = KH.themViec(KH.keHoachTrong(), { ngay: '2026-11-08', gio: '09:00', tieu: 'Uống thuốc', nhac: 540, lap: null, tieng: { id: 'a1', ten: 'Uống thuốc tối', lan: 3 } });
     const k1 = khoGia();
-    k('A2 themViec + ghi + đọc lại: việc giữ tieng { id, ten, lan }', b0 && bang(b0.viec[0].tieng, { id: 'a1', ten: 'Uống thuốc tối', lan: 3 }) && KH.ghiKeHoach(b0, k1) && bang(KH.docKeHoach(k1).viec[0].tieng, { id: 'a1', ten: 'Uống thuốc tối', lan: 3 }));
-    k('A3 `kh_kehoach` không chứa âm thanh: chỉ id / tên / lan, không blob / base64 / data:', !/blob|base64|data:audio/i.test(k1.d.kh_kehoach) && Object.keys(JSON.parse(k1.d.kh_kehoach).viec[0].tieng).sort().join() === 'id,lan,ten');
+    k('A2 themViec + ghi + đọc lại: việc giữ tieng { id, ten }', b0 && bang(b0.viec[0].tieng, { id: 'a1', ten: 'Uống thuốc tối' }) && KH.ghiKeHoach(b0, k1) && bang(KH.docKeHoach(k1).viec[0].tieng, { id: 'a1', ten: 'Uống thuốc tối' }));
+    k('A3 `kh_kehoach` không chứa âm thanh: chỉ id / tên, không blob / base64 / data:', !/blob|base64|data:audio/i.test(k1.d.kh_kehoach) && Object.keys(JSON.parse(k1.d.kh_kehoach).viec[0].tieng).sort().join() === 'id,ten');
     const kn = KH.themViec(KH.keHoachTrong(), { ngay: '2026-11-08', gio: '09:00', tieu: 'Không nhắc', nhac: null, tieng: { id: 'a1', ten: 'X', lan: 2 } });
     k('A2 việc KHÔNG có nhắc thì không giữ tiếng', kn && !('tieng' in kn.viec[0]));
     const bs = KH.suaViec(b0, b0.viec[0].id, { tieu: 'Đổi tên', gio: '09:00', nhac: 540, lap: null, tieng: { id: 'b2', ten: 'Tiếng khác', lan: 1 } });
-    k('A2 suaViec đổi tiếng / lần lặp; sửa xong bỏ nhắc → bỏ tiếng', bang(bs.viec[0].tieng, { id: 'b2', ten: 'Tiếng khác', lan: 1 }) && !('tieng' in KH.suaViec(b0, b0.viec[0].id, { tieu: 'X', gio: '', nhac: null, lap: null, tieng: { id: 'b2', ten: 'T', lan: 1 } }).viec[0]));
+    k('A2 suaViec đổi tiếng; sửa xong bỏ nhắc → bỏ tiếng', bang(bs.viec[0].tieng, { id: 'b2', ten: 'Tiếng khác' }) && !('tieng' in KH.suaViec(b0, b0.viec[0].id, { tieu: 'X', gio: '', nhac: null, lap: null, tieng: { id: 'b2', ten: 'T', lan: 1 } }).viec[0]));
     const hong = khoGia({ kh_kehoach: JSON.stringify({ v: 1, viec: [
       { id: 'a', ngay: '2026-11-08', gio: '09:00', tieu: 'Tiếng hỏng', nhac: 540, xong: false, tieng: { id: 'a b!', ten: 'X', lan: 2 } },
       { id: 'b', ngay: '2026-11-08', gio: '09:00', tieu: 'Có mang âm thanh', nhac: 540, xong: false, tieng: { id: 'ok1', ten: 'Tên', lan: 7, blob: 'AAAA' } },
       { id: 'c', ngay: '2026-11-08', gio: '', tieu: 'Bản cũ không tiếng', nhac: null, xong: false },
       { id: 'd', ngay: '2026-11-08', gio: '', tieu: 'Không nhắc mà có tiếng', nhac: null, xong: false, tieng: { id: 'ok1', ten: 'Tên', lan: 2 } }] }) });
     const dh = KH.docKeHoach(hong).viec;
-    k('A2 đọc bản lưu: tiếng hỏng → bỏ tiếng nhưng GIỮ việc; lan 7 → kẹp 3; trường lạ (blob) bị bỏ; bản cũ không tiếng đọc bình thường; không nhắc thì không giữ tiếng', dh.length === 4 && !('tieng' in dh[0]) && bang(dh[1].tieng, { id: 'ok1', ten: 'Tên', lan: 3 }) && !('tieng' in dh[2]) && !('tieng' in dh[3]));
+    k('A2 đọc bản lưu: tiếng hỏng → bỏ tiếng nhưng GIỮ việc; trường lạ (blob, lan cũ) bị bỏ; bản cũ không tiếng đọc bình thường; không nhắc thì không giữ tiếng', dh.length === 4 && !('tieng' in dh[0]) && bang(dh[1].tieng, { id: 'ok1', ten: 'Tên' }) && !('tieng' in dh[2]) && !('tieng' in dh[3]));
     const bn = KH.bangCoNhac(b0, KH.homNayTuGio('2026-11-08 08:00:00'), 'co');
     k('A2 bangCoNhac chuyển tieng tới dải nhắc (việc thật có tieng, việc ảo không)', bn.viec.find((v) => v.id === b0.viec[0].id).tieng.id === 'a1' && bn.viec.filter((v) => v.ao).every((v) => !v.tieng));
   });
@@ -109,23 +109,23 @@ const quetFiles = (thuMuc) => fs.readdirSync(path.join(GOC, thuMuc), { recursive
   });
 
   console.log('Phần 1 — đọc nguồn (A1 / A3 / A4 / A5 / mục 6–8 của phiếu)');
-  const moi = ['src/tiengNhac.js', 'src/components/TiengNhac.jsx'];
-  const tn = doc('src/tiengNhac.js'), tj = doc('src/components/TiengNhac.jsx'), dnv = doc('src/components/DaiNhacViec.jsx'), bng = doc('src/components/BangNgay.jsx');
+  const moi = ['src/tiengNhac.js', 'src/components/TiengNhac.jsx', 'src/components/ChuongCuaBan.jsx'];
+  const tn = doc('src/tiengNhac.js'), tj = doc('src/components/ChuongCuaBan.jsx'), chon = doc('src/components/TiengNhac.jsx'), dg = doc('src/components/dungGhiAm.js'), dnv = doc('src/components/DaiNhacViec.jsx'), bng = doc('src/components/BangNgay.jsx');
   k('A1 các tệp mới có mặt', moi.every((f) => fs.existsSync(path.join(GOC, f))));
   k('A3 không gửi âm thanh đi đâu: tệp mới không fetch / sendBeacon / XMLHttpRequest / WebSocket / api.js; tiengNhac.js không đụng localStorage', !/fetch\(|sendBeacon|XMLHttpRequest|WebSocket|api\.js/.test(tn + tj) && !/localStorage|sessionStorage/.test(tn));
   const hamGetUser = quetFiles('src').filter((f) => /getUserMedia/.test(doc(f)));
   k('A4 getUserMedia chỉ có ở MỘT tệp (src/tiengNhac.js), trong hàm batDauGhiAm — không ở main / App / lúc nạp', bang(hamGetUser, ['src/tiengNhac.js']) && /export async function batDauGhiAm[\s\S]*getUserMedia/.test(tn));
-  k('A4 TiengNhac.jsx chỉ gọi batDauGhiAm trong hàm bấm nút (không useEffect)', (tj.match(/batDauGhiAm\(/g) || []).length === 1 && !/useEffect\([^\n]*batDauGhiAm/.test(tj));
+  k('A4 ChuongCuaBan.jsx chỉ gọi batDauGhiAm trong hàm bấm nút (không useEffect); TiengNhac.jsx (lúc đặt nhắc) không gọi', !/batDauGhiAm/.test(chon) && (tj.match(/batDauGhiAm\(/g) || []).length === 1 && !/useEffect\([^\n]*batDauGhiAm/.test(tj));
   k('Cấm: không tự viết lời gọi window.Capacitor; App iPhone nhận biết qua trongAppIphone() của src/iphone.js', !/Capacitor/.test(tn + tj) && /trongAppIphone/.test(tn) && /from '\.\/iphone\.js'/.test(tn));
-  k('A4 TiengNhac.jsx ẩn hết khi ghiAmDuocPhep() sai và khi công tắc hien.kh.ghiAm tắt', /ghiAmDuocPhep\(/.test(tj) && /ndHien\('hien\.kh\.ghiAm'\)/.test(tj));
+  k('A4 ẩn khi ghiAmDuocPhep() sai hoặc công tắc hien.kh.ghiAm tắt — một chỗ dungGhiAm.js, cả hai màn dùng', /ndHien\('hien\.kh\.ghiAm'\) && ghiAmDuocPhep\(\)/.test(dg) && /if \(!duoc\) return/.test(tj) && /if \(!duoc \|\| !san\) return null/.test(chon));
   k('A2 BangNgay.jsx đặt khối tiếng trong khung chuông (KH-NHAC-4), chỉ khi có nhắc; truyền tieng vào nhap', /<TiengNhac /.test(bng) && /mo === 'nhac' && \([\s\S]*<TiengNhac /.test(bng) && /\{nhac && <TiengNhac /.test(bng) && /\blap, tieng \}/.test(bng), 'BangNgay.jsx');
-  k('A2 DaiNhacViec.jsx phát tiếng đúng chỗ hẹn giờ nhắc sẵn có (hàm hoi) và dừng khi Tắt / Xem / gỡ component', /phatTieng\(/.test(dnv) && /\.tat\(\)/.test(dnv) && /const dong = \(\) => \{ dungTieng\(\); datDai\(null\); \}/.test(dnv) && (dnv.match(/\bdong\(\)|=\{dong\}/g) || []).length >= 4 && /visibilitychange', hoi\); dungTieng\(\);/.test(dnv));
+  k('A2 DaiNhacViec.jsx phát tiếng đúng chỗ hẹn giờ nhắc sẵn có (hàm hoi) và dừng khi Tắt / Xem / gỡ component', /phatTieng\(/.test(dnv) && /\.tat\(\)/.test(dnv) && /const dong = \(\) => \{ dungTieng\(\); datDai\(null\); dongBoNhac\(\); \}/.test(dnv) && (dnv.match(/\bdong\(\)|=\{dong\}/g) || []).length >= 4 && /visibilitychange', hoi\); dungTieng\(\);/.test(dnv));
   const nhom = docTho('src/noiDung/manNhom.js'), nd = docTho('src/noiDung/nd/keHoach.js');
   k('A5 nhóm danh mục "Kế hoạch › Tiếng nhắc" gắn vào manNhom.js (KE_HOACH) — tới được ở /admin', /'Kế hoạch › Tiếng nhắc'/.test(nhom) && /'Kế hoạch › Tiếng nhắc'/.test(nd));
   k('A5 khối hien.kh.ghiAm (battat, mặc định BẬT) có trong danh mục', /khoa:\s*'hien\.kh\.ghiAm'[^}]*loai:\s*'battat'[^}]*macDinh:\s*true/.test(nd.replace(/\s+/g, ' ')));
-  const khoaDung = [...new Set([...(tj + dnv + bng).matchAll(/'(tieng\.[A-Za-z]+|hien\.kh\.ghiAm)'/g)].map((m) => m[1]))]; // mọi chuỗi khoá, kể cả khoá nằm trong biểu thức điều kiện (a ? 'tieng.x' : 'tieng.y')
+  const khoaDung = [...new Set([...(tj + chon + dg + dnv + bng).matchAll(/'(tieng\.[A-Za-z]+|hien\.kh\.ghiAm)'/g)].map((m) => m[1]))]; // mọi chuỗi khoá, kể cả khoá nằm trong biểu thức điều kiện (a ? 'tieng.x' : 'tieng.y')
   k('A5 mọi khoá tieng.* dùng trong màn đều có mục danh mục (không chữ viết cứng)', khoaDung.length >= 15 && khoaDung.every((x) => nd.includes(`'${x}'`) || /tieng\./.test(x) && nd.includes(`'${x.replace(/^kh\./, '')}'`)), khoaDung.filter((x) => !nd.includes(`'${x}'`)).join());
-  k('A5 mọi chữ trong TiengNhac.jsx đi qua nd() — không chữ Việt viết thẳng (kể cả aria-label / placeholder)', !/[À-ỹ]/.test(tj.replace(/\{\/\*[\s\S]*?\*\/\}/g, '')) && !/[À-ỹ]/.test(tn));
+  k('A5 mọi chữ trong TiengNhac.jsx, ChuongCuaBan.jsx đi qua nd() — không chữ Việt viết thẳng (kể cả aria-label / placeholder)', !/[À-ỹ]/.test((tj + chon).replace(/\{\/\*[\s\S]*?\*\/\}/g, '')) && !/[À-ỹ]/.test(tn));
 
   console.log('Phần 2 — Chromium (micro giả)');
   let pw = null;
@@ -182,6 +182,7 @@ async function trinhDuyet(pw) {
   const luuTho = async (t) => JSON.parse(await t.evaluate(() => localStorage.getItem('kh_kehoach') || '{"viec":[]}')).viec;
   const bangNgay = (t) => t.locator('[role=dialog]');
   const moChuong = (t) => t.locator('.bn-hang .filter-pill').nth(1).click(); // nút chuông (KH-NHAC-4: nhắc bật sẵn "Đúng giờ")
+  const moQl = async (t) => { await t.locator('.bn-tieng .tn-dan button').last().click(); const q = t.locator('.tn-quan-ly'); await q.waitFor(); return q; }; // KH-NHAC-3: ghi âm, xoá ở bảng "Chuông của bạn" mở từ khối chọn chuông
   const dsKho = (t) => t.evaluate(() => new Promise((xong, loi) => { // đọc thẳng IndexedDB (App không để lộ hàm ra window)
     const r = indexedDB.open('kh_tieng_nhac', 1);
     r.onsuccess = () => { const q = r.result.transaction('tieng').objectStore('tieng').getAll(); q.onsuccess = () => { r.result.close(); xong(q.result.map((x) => ({ ten: x.ten, giay: x.giay, co: x.blob && x.blob.size > 0 }))); }; q.onerror = () => loi(q.error); };
@@ -223,31 +224,31 @@ async function trinhDuyet(pw) {
     await t.getByLabel('Tên việc').fill('Uống thuốc tối');
     await moChuong(t); await t.locator('.bn-khung .filter-pill', { hasText: 'Không nhắc' }).click();
     const khoi = t.locator('.bn-tieng');
-    k('A5 khung chuông chọn "Không nhắc": KHÔNG có khối tiếng nhắc (việc không nhắc thì không cần tiếng)', (await khoi.count()) === 0);
+    k('A5 khung chuông chọn "Không nhắc": KHÔNG có khối chuông (việc không nhắc thì không cần tiếng)', (await khoi.count()) === 0);
     await t.locator('.bn-khung .filter-pill').first().click();
     await khoi.waitFor();
-    const chu = await khoi.innerText();
-    k('A5 có khối "Tiếng nhắc": chip "Chuông của App" đang chọn, nút ghi âm, câu giải thích micro và dòng giới hạn "phát khi App đang mở"', /Chuông của App/.test(chu) && /Ghi âm/.test(chu) && /Micro chỉ dùng để bạn tự ghi tiếng nhắc việc/.test(chu) && /Tiếng ghi âm phát khi App đang mở/.test(chu) && (await khoi.locator('.filter-pill.active').innerText()) === 'Chuông của App', chu);
+    k('A5 khối "Chuông nhắc": "Chuông của App" đang chọn, chỉ có chọn (không nút ghi âm)', (await khoi.locator('.filter-pill.active').innerText()) === 'Chuông của App' && !/Bắt đầu ghi âm/.test(await khoi.innerText()));
+    const ql = await moQl(t), chu = await ql.innerText();
+    k('A5 bảng "Chuông của bạn": nút ghi âm, câu bản ghi chỉ nằm trên điện thoại, câu chỉ kêu khi App đang mở', /Bắt đầu ghi âm/.test(chu) && /Bản ghi âm chỉ nằm trên điện thoại này, không gửi về quán/.test(chu) && /chỉ kêu khi App đang mở/.test(chu), chu);
     k('Mục 7 quyền micro: mở App và mở khung nhắc KHÔNG xin micro (0 lần getUserMedia)', (await t.evaluate(() => window.__mic)) === 0);
-    await khoi.getByRole('button', { name: /Ghi âm/ }).click();
-    await khoi.getByRole('button', { name: /Dừng/ }).waitFor();
+    await ql.getByRole('button', { name: /Bắt đầu ghi âm/ }).click();
+    await ql.getByRole('button', { name: /Dừng/ }).waitFor();
     k('Mục 7 chỉ xin micro khi bấm "Ghi âm" (đúng 1 lần)', (await t.evaluate(() => window.__mic)) === 1);
     await t.waitForTimeout(1500);
-    await khoi.getByRole('button', { name: /Dừng/ }).click();
-    const ten = khoi.getByLabel('Tên tiếng nhắc');
+    await ql.getByRole('button', { name: /Dừng/ }).click();
+    const ten = ql.getByLabel('Tên chuông');
     await ten.waitFor();
-    k('A1 ghi xong → hiện ô đặt tên, nút Nghe thử, Lưu tiếng, Ghi lại', (await khoi.getByRole('button', { name: /Nghe thử/ }).count()) === 1 && (await khoi.getByRole('button', { name: /Lưu tiếng/ }).count()) === 1 && (await khoi.getByRole('button', { name: /Ghi lại/ }).count()) === 1);
-    await khoi.getByRole('button', { name: /Nghe thử/ }).click();
+    k('A1 ghi xong → hiện ô đặt tên, nút Nghe thử, Lưu tiếng, Ghi lại', (await ql.getByRole('button', { name: /Nghe thử/ }).count()) === 1 && (await ql.getByRole('button', { name: 'Lưu', exact: true }).count()) === 1 && (await ql.getByRole('button', { name: /Ghi lại/ }).count()) === 1);
+    await ql.getByRole('button', { name: /Nghe thử/ }).click();
     k('A1 Nghe thử phát tiếng vừa ghi (play gọi 1 lần)', (await t.evaluate(() => window.__phat.length)) === 1);
     await ten.fill('Uống thuốc tối');
-    await khoi.getByRole('button', { name: /Lưu tiếng/ }).click();
+    await ql.getByRole('button', { name: 'Lưu', exact: true }).click();
     await khoi.locator('.filter-pill.active', { hasText: 'Uống thuốc tối' }).waitFor();
     const kho = await dsKho(t).catch(() => null);
-    k('A1 Lưu → tiếng nằm trong IndexedDB (đọc lại được); chip tên tiếng được chọn; hiện số lần lặp, mặc định "2 lần"', !!kho && kho.length === 1 && kho[0].ten === 'Uống thuốc tối' && kho[0].co === true && kho[0].giay >= 1 && kho[0].giay <= 25 && (await khoi.locator('.filter-pill.active', { hasText: '2 lần' }).count()) === 1, JSON.stringify(kho));
-    await khoi.locator('.filter-pill', { hasText: '3 lần' }).click();
+    k('A1 Lưu → tiếng nằm trong IndexedDB (đọc lại được); chuông vừa ghi được chọn', !!kho && kho.length === 1 && kho[0].ten === 'Uống thuốc tối' && kho[0].co === true && kho[0].giay >= 1 && kho[0].giay <= 25, JSON.stringify(kho));
     await t.locator('.nv-luu').click(); await bangNgay(t).waitFor({ state: 'detached' });
     const v = (await luuTho(t))[0];
-    k('A2 việc lưu có tieng { id, ten, lan: 3 }; localStorage KHÔNG có âm thanh', v && v.tieng && v.tieng.ten === 'Uống thuốc tối' && v.tieng.lan === 3 && /^[A-Za-z0-9_-]+$/.test(v.tieng.id) && !/blob|base64|data:audio/i.test(await t.evaluate(() => JSON.stringify({ ...localStorage }))), JSON.stringify(v));
+    k('A2 việc lưu có tieng { id, ten }; localStorage KHÔNG có âm thanh', v && v.tieng && v.tieng.ten === 'Uống thuốc tối' && !('lan' in v.tieng) && /^[A-Za-z0-9_-]+$/.test(v.tieng.id) && !/blob|base64|data:audio/i.test(await t.evaluate(() => JSON.stringify({ ...localStorage }))), JSON.stringify(v));
     k('E1 không lỗi JS', loi.length === 0, loi.join(' | '));
   });
 
@@ -256,35 +257,35 @@ async function trinhDuyet(pw) {
     await mo(t, '/kehoach'); await t.getByText('Tháng 11 · 2026').waitFor();
     await t.locator('.cd.today').first().click(); await bangNgay(t).waitFor();
     await moChuong(t);
-    const khoi = t.locator('.bn-tieng'); await khoi.waitFor();
-    await khoi.getByRole('button', { name: /Ghi âm/ }).click();
-    await khoi.getByText(/Chuông của App/).first().waitFor();
+    const chon = t.locator('.bn-tieng'), khoi = await moQl(t);
+    await khoi.getByRole('button', { name: /Bắt đầu ghi âm/ }).click();
+    await khoi.getByText(/Không dùng được micro/).waitFor();
     const chu = await khoi.innerText();
-    k('Mục 7 từ chối micro → câu báo, vẫn chọn được "Chuông của App", không treo ở trạng thái đang ghi', /Không dùng được micro/.test(chu) && (await khoi.getByRole('button', { name: /Dừng/ }).count()) === 0 && (await khoi.locator('.filter-pill.active').innerText()) === 'Chuông của App', chu);
+    k('Mục 7 từ chối micro → câu báo, vẫn chọn được "Chuông của App", không treo ở trạng thái đang ghi', /Không dùng được micro/.test(chu) && (await khoi.getByRole('button', { name: /Dừng/ }).count()) === 0 && (await chon.locator('.filter-pill.active').innerText()) === 'Chuông của App', chu);
   });
   await ca('tu_dung', {}, async (t) => {
     await mo(t, '/kehoach'); await t.getByText('Tháng 11 · 2026').waitFor();
     await t.locator('.cd.today').first().click(); await bangNgay(t).waitFor();
     await moChuong(t);
-    const khoi = t.locator('.bn-tieng'); await khoi.waitFor();
-    await khoi.getByRole('button', { name: /Ghi âm/ }).click(); await khoi.getByRole('button', { name: /Dừng/ }).waitFor();
+    const chon = t.locator('.bn-tieng'), khoi = await moQl(t);
+    await khoi.getByRole('button', { name: /Bắt đầu ghi âm/ }).click(); await khoi.getByRole('button', { name: /Dừng/ }).waitFor();
     await t.waitForTimeout(800);
     await t.clock.runFor(24000);
     k('A1 chưa tới 25 giây: vẫn đang ghi', (await khoi.getByRole('button', { name: /Dừng/ }).count()) === 1);
     await t.clock.runFor(1500);
-    await khoi.getByLabel('Tên tiếng nhắc').waitFor();
+    await khoi.getByLabel('Tên chuông').waitFor();
     k('A1 quá 25 giây → TỰ DỪNG, chuyển sang đặt tên (không cần bấm Dừng)', (await khoi.getByRole('button', { name: /Dừng/ }).count()) === 0);
   });
   await ca('kho_chan', { khoiTao: () => { Object.defineProperty(window, 'indexedDB', { get() { throw new DOMException('blocked', 'SecurityError'); } }); } }, async (t) => {
     await mo(t, '/kehoach'); await t.getByText('Tháng 11 · 2026').waitFor();
     await t.locator('.cd.today').first().click(); await bangNgay(t).waitFor();
     await moChuong(t);
-    const khoi = t.locator('.bn-tieng'); await khoi.waitFor();
-    await khoi.getByRole('button', { name: /Ghi âm/ }).click(); await khoi.getByRole('button', { name: /Dừng/ }).waitFor();
+    const chon = t.locator('.bn-tieng'), khoi = await moQl(t);
+    await khoi.getByRole('button', { name: /Bắt đầu ghi âm/ }).click(); await khoi.getByRole('button', { name: /Dừng/ }).waitFor();
     await t.waitForTimeout(1200); await khoi.getByRole('button', { name: /Dừng/ }).click();
-    await khoi.getByLabel('Tên tiếng nhắc').fill('X'); await khoi.getByRole('button', { name: /Lưu tiếng/ }).click();
-    await khoi.getByText(/Không lưu được tiếng ghi âm/).waitFor();
-    k('A1 kho bị chặn (riêng tư): báo "Không lưu được", KHÔNG báo "Đã lưu", không thêm chip tiếng', !/Đã lưu tiếng/.test(await khoi.innerText()) && (await khoi.locator('.filter-pill').count()) === 1);
+    await khoi.getByLabel('Tên chuông').fill('X'); await khoi.getByRole('button', { name: 'Lưu', exact: true }).click();
+    await khoi.getByText(/Không lưu được bản ghi âm/).waitFor();
+    k('A1 kho bị chặn (riêng tư): báo "Không lưu được", KHÔNG báo "Đã lưu", không thêm chip tiếng', !/Đã lưu/.test(await t.locator('body').innerText()) && (await khoi.locator('.tn-dong').count()) === 1 && (await chon.locator('.filter-pill').count()) === 1);
   });
 
   // ----- 4. Đến giờ khi App mở: phát đúng số lần, cách 30 giây; Tắt dừng ngay; thiếu tệp → Chuông App + báo
@@ -299,14 +300,15 @@ async function trinhDuyet(pw) {
       });
     }, idTieng);
   };
-  async function vaoVoiTieng(t, tieng, coTep) {
+  async function vaoVoiTieng(t, tieng, coTep, lan = 2) {
     await t.goto(`${GOC_URL}/trong`);
+    await t.evaluate((n) => localStorage.setItem('kh_chuong', JSON.stringify({ mac: null, lan: n })), lan); // số lần kêu dùng chung (KH-NHAC-3)
     if (coTep) await gieoTieng('t1')(t);
     await t.evaluate((b) => localStorage.setItem('kh_kehoach', b), viecCoTieng(tieng));
     await mo(t, '/trangchu');
   }
   await ca('phat2', {}, async (t, loi) => {
-    await vaoVoiTieng(t, { id: 't1', ten: 'Uống thuốc tối', lan: 2 }, true);
+    await vaoVoiTieng(t, { id: 't1', ten: 'Uống thuốc tối' }, true);
     await t.clock.runFor(60 * 1000);
     k('A2 chưa tới giờ nhắc (09:01): chưa phát', (await t.evaluate(() => window.__phat.length)) === 0);
     await t.clock.runFor(75 * 1000); // → 09:02:15, bộ hỏi 15 giây đã thấy mốc 09:02
@@ -324,7 +326,7 @@ async function trinhDuyet(pw) {
     k('E1 không lỗi JS', loi.length === 0, loi.join(' | '));
   });
   await ca('phat3_tat', {}, async (t) => {
-    await vaoVoiTieng(t, { id: 't1', ten: 'Uống thuốc tối', lan: 3 }, true);
+    await vaoVoiTieng(t, { id: 't1', ten: 'Uống thuốc tối' }, true, 3);
     await t.clock.runFor(135 * 1000); await t.locator('.dai-nhac').waitFor(); await t.clock.runFor(100); await t.waitForTimeout(200); await t.clock.runFor(100);
     await t.clock.runFor(31 * 1000);
     k('A2 lan = 3: sau 30 giây đã phát lần 2', (await t.evaluate(() => window.__phat.length)) === 2);
@@ -333,7 +335,7 @@ async function trinhDuyet(pw) {
     k('A2 bấm "Tắt" (✕) giữa chừng → dừng ngay: không còn lần 3; dải biến mất', (await t.evaluate(() => window.__phat.length)) === 2 && (await t.locator('.dai-nhac').count()) === 0);
   });
   await ca('phat_xem', {}, async (t) => {
-    await vaoVoiTieng(t, { id: 't1', ten: 'Uống thuốc tối', lan: 3 }, true);
+    await vaoVoiTieng(t, { id: 't1', ten: 'Uống thuốc tối' }, true, 3);
     await t.clock.runFor(135 * 1000); await t.locator('.dai-nhac').waitFor(); await t.clock.runFor(100); await t.waitForTimeout(200); await t.clock.runFor(100);
     await t.locator('.dai-nhac .bao-don-xem').click();
     await t.clock.runFor(120 * 1000);
@@ -353,7 +355,7 @@ async function trinhDuyet(pw) {
   });
   await ca('play_chan', {}, async (t, loi) => {
     await t.addInitScript(() => { HTMLMediaElement.prototype.play = function () { window.__phat.push(Date.now()); return Promise.reject(new DOMException('chặn', 'NotAllowedError')); }; });
-    await vaoVoiTieng(t, { id: 't1', ten: 'Uống thuốc tối', lan: 2 }, true);
+    await vaoVoiTieng(t, { id: 't1', ten: 'Uống thuốc tối' }, true);
     await t.clock.runFor(135 * 1000); await t.locator('.dai-nhac').waitFor(); await t.clock.runFor(100); await t.waitForTimeout(200); await t.clock.runFor(100);
     k('A2 trình duyệt chặn phát (không có thao tác) → dải vẫn hiện, không lỗi JS chưa bắt', (await t.locator('.dai-nhac').count()) === 1 && loi.length === 0, loi.join(' | '));
   });
@@ -382,40 +384,38 @@ async function trinhDuyet(pw) {
   await ca('xoa_ui', {}, async (t) => {
     await t.goto(`${GOC_URL}/trong`); await gieoTieng('t1')(t);
     await moKhungNhac(t);
-    const khoi = t.locator('.bn-tieng'); await khoi.waitFor();
-    await khoi.locator('.filter-pill', { hasText: 'Uống thuốc tối' }).waitFor();
-    await khoi.locator('.filter-pill', { hasText: 'Uống thuốc tối' }).click();
-    await khoi.getByRole('button', { name: /Xoá tiếng này/ }).click();
-    k('A1 Xoá qua giao diện: bấm lần đầu chỉ hỏi lại ("Bấm lần nữa"), tiếng CHƯA mất', (await khoi.getByRole('button', { name: /Bấm lần nữa/ }).count()) === 1 && (await dsKho(t)).length === 1);
-    await khoi.getByRole('button', { name: /Bấm lần nữa/ }).click();
-    await khoi.getByText(/Đã xoá tiếng/).waitFor();
-    k('A1 Bấm lần hai → tiếng mất khỏi IndexedDB và khỏi danh sách chip; việc quay về "Chuông của App"', (await dsKho(t)).length === 0 && (await khoi.locator('.filter-pill', { hasText: 'Uống thuốc tối' }).count()) === 0 && (await khoi.locator('.filter-pill.active').innerText()) === 'Chuông của App');
+    const chon = t.locator('.bn-tieng'); await chon.locator('.filter-pill', { hasText: 'Uống thuốc tối' }).click();
+    const khoi = await moQl(t), xoa = khoi.getByRole('button', { name: 'Xoá', exact: true });
+    await xoa.click();
+    k('A1 Xoá qua giao diện: bấm lần đầu chỉ hỏi lại, tiếng CHƯA mất', (await khoi.getByText(/Xoá chuông này\?/).count()) === 1 && (await dsKho(t)).length === 1);
+    await xoa.click(); await khoi.locator('.tn-dong').nth(1).waitFor({ state: 'detached' });
+    k('A1 xác nhận → tiếng mất khỏi IndexedDB và danh sách; việc đang đặt dở quay về "Chuông của App"', (await dsKho(t)).length === 0 && (await chon.locator('.filter-pill.active').innerText()) === 'Chuông của App');
   });
   await ca('bam_dup', {}, async (t) => {
     await moKhungNhac(t);
-    const khoi = t.locator('.bn-tieng'); await khoi.waitFor();
-    await khoi.getByRole('button', { name: /Ghi âm/ }).dblclick();
+    const khoi = await moQl(t);
+    await khoi.getByRole('button', { name: /Bắt đầu ghi âm/ }).dblclick();
     await khoi.getByRole('button', { name: /Dừng/ }).waitFor();
     await t.waitForTimeout(500);
     k('A1 bấm đúp "Ghi âm" → chỉ xin micro 1 lần, chỉ 1 luồng', (await t.evaluate(() => window.__mic)) === 1 && (await t.evaluate(() => window.__luong.length)) === 1);
   });
   await ca('go_khi_ghi', {}, async (t) => {
     await moKhungNhac(t);
-    const khoi = t.locator('.bn-tieng'); await khoi.waitFor();
-    await khoi.getByRole('button', { name: /Ghi âm/ }).click(); await khoi.getByRole('button', { name: /Dừng/ }).waitFor();
-    await t.locator('.bn-khung').getByRole('button', { name: 'Xong', exact: true }).click(); // đóng khung nhắc → gỡ khối đang ghi
+    const khoi = await moQl(t);
+    await khoi.getByRole('button', { name: /Bắt đầu ghi âm/ }).click(); await khoi.getByRole('button', { name: /Dừng/ }).waitFor();
+    await t.keyboard.press('Escape'); // đóng khung nhắc → gỡ khối đang ghi
     await t.waitForTimeout(300);
-    k('Rò micro: đóng khung nhắc lúc đang ghi → mọi track micro đã nhả (readyState "ended")', (await t.evaluate(() => window.__luong.length)) === 1 && (await t.evaluate(() => window.__luong.every((s) => s.getTracks().every((x) => x.readyState === 'ended')))));
+    k('Rò micro: đóng bảng chuông (Esc) lúc đang ghi → mọi track micro đã nhả (readyState "ended")', (await t.evaluate(() => window.__luong.length)) === 1 && (await t.evaluate(() => window.__luong.every((s) => s.getTracks().every((x) => x.readyState === 'ended')))));
   });
   await ca('go_khi_cho_quyen', { khoiTao: () => { // hộp xin quyền còn mở: getUserMedia chỉ trả lời khi test cho phép
     const g = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
     navigator.mediaDevices.getUserMedia = (...a) => new Promise((xong, loi) => { window.__choPhep = () => g(...a).then(xong, loi); });
   } }, async (t) => {
     await moKhungNhac(t);
-    const khoi = t.locator('.bn-tieng'); await khoi.waitFor();
-    await khoi.getByRole('button', { name: /Ghi âm/ }).click();
+    const khoi = await moQl(t);
+    await khoi.getByRole('button', { name: /Bắt đầu ghi âm/ }).click();
     for (let i = 0; i < 30 && !(await t.evaluate(() => !!window.__choPhep)); i++) await t.waitForTimeout(100); // (waitForFunction dùng rAF — đồng hồ giả làm nó đứng)
-    await t.locator('.bn-khung').getByRole('button', { name: 'Xong', exact: true }).click(); // gỡ khung khi chưa có luồng
+    await t.keyboard.press('Escape'); // gỡ khung khi chưa có luồng
     await t.evaluate(() => window.__choPhep().then(() => 1));
     await t.waitForTimeout(500);
     k('Rò micro: gỡ khung lúc đang chờ hộp xin quyền, sau đó khách bấm "Cho phép" → bản ghi bị huỷ, track nhả hết', await t.evaluate(() => (window.__luong || []).length >= 1 && window.__luong.every((s) => s.getTracks().every((x) => x.readyState === 'ended'))));
