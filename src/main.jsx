@@ -24,13 +24,16 @@ import { batDauNoiDung } from './noiDung/khoNoiDung.js'
 import { batDauNghe } from './caiApp.js'
 import { theoDoiKhungNhin } from './khungNhin.js'
 import { trongAppAndroid } from './appAndroid.js'
+import { batDauMay } from './androidMay.js'
+import { nhanNgayTuDiaChi } from './components/dungKeHoach.js'
 
 // Bản nội dung trên máy nạp ĐỒNG BỘ trước lần vẽ đầu (không chớp chữ mặc định) + chặn ghi nếu đang Chế độ sửa (KH-ADMIN-1 B2, D7).
 batDauNoiDung()
 // Sự kiện cài App của Android (KH-CAI-1) có thể tới trước khi màn vẽ: bắt NGAY, trước createRoot.
 batDauNghe()
 // App Android (KH-ANDROID-3): ghi nhận ngay lần tải đầu — tải lại trang là mất dấu referrer.
-trongAppAndroid()
+if (trongAppAndroid()) nhanNgayTuDiaChi() // chạm lời nhắc việc: mở đúng ngày của việc (KH-AND-2)
+batDauMay() // App Android bản mới (KH-AND-2): Chrome đưa cửa ngay khi trang tải xong, phải nghe từ TRƯỚC đó
 // /admin* (KH-ADMIN-1) dựng riêng, không mount vỏ App khách: vỏ (khi mount) tự gọi /hang, /gio-vang, /menu… và có thanh tab.
 const duong = docDuongDan(window.location.pathname + window.location.search)
 createRoot(document.getElementById('root')).render(duong.quanTri ? <QuanTri duong={duong} /> : <App />)

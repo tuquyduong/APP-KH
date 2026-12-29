@@ -2,4 +2,8 @@ KH-AND-2 — bằng chứng đỏ
 Phần 1 (cầu nối): bài KHAND2 trên gốc main 37ff7e98 (chưa có src/androidMay.js): 0 đạt · 1 hỏng. Có mã: 30 đạt · 0 hỏng.
 Đột biến, mỗi cái làm hỏng đúng ca của nó: VS-goc, VS-goc-tien-to (A2) · VS-huy (E7) · VS-xoa-rong (E9) · VS-gui-hoai (E3) · VS-granted (D1, D2).
 SỐ CA cong_cu/thu_KHAND2.js: 30
-Bộ kiểm chung (KHONG_TRINH_DUYET=1): 207 đạt · 0 hỏng.
+Phần 2 (nối vào App): bài KHAND2B trên mã phần 1 (chưa nối): 0 đạt · 16 hỏng (mọi ca đều hỏng vì chưa có mô-đun). Có mã: 35 đạt · 0 hỏng, thêm 12 ca trong Chromium ở máy, 47 · 0.
+Đột biến phần 2, mỗi cái làm hỏng đúng ca của nó: VS-ghi-dau, VS-bo-dau-som (C2 đến C5) · VS-xoa-het-nhac (C1, C3, G2, G3) · VS-dang-xuat-app (C1, C2, D3, D4) · VS-noi-chua-dn (G3) · VS-moc (D8) · VS-dat-lai (D6)
+· VS-hang (E1) · VS-ha-dau (C8) · VS-web (B7) · VS-dung-gio (B4) · VS-thu-hoai (D2) · VS-thuoc (G1).
+Lần đầu ba đột biến không bị bắt (VS-moc, VS-dat-lai, VS-noi-chua-dn): đã bỏ một phép kiểm thừa trong mã và thêm ca G3, D6, D8.
+SỐ CA cong_cu/thu_KHAND2B.js: 35

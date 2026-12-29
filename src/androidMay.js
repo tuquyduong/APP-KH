@@ -17,7 +17,8 @@ export const HAN = { chao: 500, goi: 5000 };
 
 let cua = null, khung = null, trangThai = 'khong'; // khong: chưa từng có cửa · dang_noi · noi · mat: có cửa mà phần riêng không trả lời
 let soGoi = 0, lanChao = 0;
-const dangLuu = new Set(); // các lần lưu tiếng đang gửi dở: { id, huy }
+const dangLuu = new Set(); // các lần lưu tiếng đang gửi dở hoặc đợi tới lượt: { id, huy }
+let hangTieng = Promise.resolve(); // máy chỉ nhận MỘT tiếng một lúc (hợp đồng 3.3): hai tiếng gửi xen nhau thì hỏng cả hai → xếp hàng
 const cho = new Map(); // số của lời gọi → hàm nhận trả lời
 const nghe = new Set();
 
@@ -121,7 +122,11 @@ export async function luuTiengNhac(id, blob) {
   if (typeof id !== 'string' || !MA_TIENG.test(id) || !blob || !(blob.size > 0) || blob.size > TIENG_NANG_NHAT) return { loi: 'LOI' };
   const viec = { id, huy: false };
   dangLuu.add(viec);
-  try { return await guiTieng(viec, new Uint8Array(await blob.arrayBuffer())); } catch { return { loi: 'LOI' }; } finally { dangLuu.delete(viec); }
+  const luot = hangTieng.then(async () => {
+    try { return await guiTieng(viec, new Uint8Array(await blob.arrayBuffer())); } catch { return { loi: 'LOI' }; } finally { dangLuu.delete(viec); }
+  });
+  hangTieng = luot;
+  return luot;
 }
 async function guiTieng(viec, u) {
   const { id } = viec;

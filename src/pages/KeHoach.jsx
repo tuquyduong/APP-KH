@@ -13,8 +13,8 @@ import BangNgay, { HangViec } from '../components/BangNgay.jsx';
 import LichThang from '../components/LichThang.jsx';
 import BangQuaHan from '../components/BangQuaHan.jsx';
 import { nd, ndPhan, ndDau, ndHien } from '../noiDung/nd.js';
-import { quyenNhacMay, xinQuyenNhacMay, moCaiDatApp } from '../iphone.js';
-import { dungKhungV2 } from '../dungKhung.js';
+import { quyenNhacMay, xinQuyenNhacMay, moCaiDatApp } from '../mayNhac.js';
+import { dungKhungV2, dungMayAndroid } from '../dungKhung.js';
 import Thongbao from '../components/Thongbao.jsx';
 import { bam } from '../components/bam.js';
 import { TranhTienIch } from '../components/BieuTuongTienIch.jsx';
@@ -55,6 +55,15 @@ export default function KeHoach({ san = true, lui, moTienIch, moTracNghiem, coKe
   // Nhắc trên điện thoại (KH-IOS-WEB-1 C3): CHỈ trong khung App iPhone (ngoài khung quyenNhacMay() trả { bo_qua } → không dải). 'hoi' = chưa hỏi quyền · 'huongdan' = khách đã từ chối (không hỏi lại, chỉ đường mở Cài đặt).
   const [dai, datDai] = useState(null);
   const theoQuyen = (q) => datDai(q === 'chua_hoi' ? 'hoi' : q === 'tu_choi' ? 'huongdan' : null);
+  const may = dungMayAndroid();
+  useEffect(() => { // App Android bản mới (KH-AND-2): hỏi khi vừa nối được với máy, và mỗi lần khách quay lại (có thể vừa đổi trong Cài đặt)
+    if (may !== 'noi') return undefined;
+    let huy = false;
+    const hoi = () => { if (document.visibilityState === 'visible') quyenNhacMay().then((r) => { if (!huy && r.quyen) theoQuyen(r.quyen); }); };
+    hoi();
+    document.addEventListener('visibilitychange', hoi);
+    return () => { huy = true; document.removeEventListener('visibilitychange', hoi); };
+  }, [may]);
   useEffect(() => {
     let huy = false;
     quyenNhacMay().then((r) => { if (!huy && r) theoQuyen(r.quyen); });
@@ -62,7 +71,7 @@ export default function KeHoach({ san = true, lui, moTienIch, moTracNghiem, coKe
     window.addEventListener(SU_KIEN_QUYEN_NHAC, nghe);
     return () => { huy = true; window.removeEventListener(SU_KIEN_QUYEN_NHAC, nghe); };
   }, []);
-  const khungMoi = dungKhungV2();
+  const khungV2 = dungKhungV2(), khungMoi = khungV2 || may === 'noi';
   const batNhacMay = () => xinQuyenNhacMay().then((r) => { if (r.quyen === 'cho_phep') dongBoNhac(bang); if (r.quyen) theoQuyen(r.quyen); });
 
   // Lưu + báo (chủ quán 09.11: xoá rồi thì xoá luôn; tick nhầm thì bấm lại ô tròn).

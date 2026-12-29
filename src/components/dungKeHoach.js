@@ -1,14 +1,16 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { bayGio } from '../bayGio.js';
-import { docKeHoach, ghiKeHoach, xoaKeHoach, keHoachTrong, coChuKy } from '../kehoach.js';
+import { docKeHoach, docNgay, ghiKeHoach, xoaKeHoach, keHoachTrong, coChuKy } from '../kehoach.js';
 import { cuaToi } from '../duLieuKhach.js';
 import { taoDuongDan } from '../duongDan.js';
 import { nd } from '../noiDung/nd.js';
-import { trongAppIphone, dongBoNhacMay, quyenNhacMay, xinQuyenNhacMay } from '../iphone.js';
+import { trongAppIphone, dongBoNhacMay } from '../iphone.js';
+import { quyenNhacMay, xinQuyenNhacMay } from '../mayNhac.js';
+import { dangNoiMay, dongBoMay } from '../nhacAndroid.js';
 import { AN_TRONG_APP_ANDROID, trongAppAndroid } from '../appAndroid.js';
 import { KHOA_NAC, nacDat } from '../tienIchNac.js';
 import { dsNhacMay } from '../nhacMay.js';
-import { xoaKhoTieng, tiengLamChuongMay, tiengCoTrenMay } from '../tiengNhac.js';
+import { xoaKhoTieng, tiengLamChuongMay, tiengCoTrenMay, guiLaiTieng } from '../tiengNhac.js';
 import { ghiChuong } from '../chuongCuaBan.js';
 
 // Bản Kế hoạch (kh_kehoach) giữ ở MỘT chỗ trong bộ nhớ trang để ô Trang chủ, màn Kế hoạch, màn tiện ích cùng thấy một bản.
@@ -26,8 +28,14 @@ const dangKy = (f) => { nghe.add(f); return () => nghe.delete(f); };
  * Đồng bộ (không chờ hỏi khung): lần gọi sau luôn thay lần gọi trước theo đúng thứ tự (đăng xuất không bị lần cũ đè).
  */
 export function dongBoNhac(b = lay()) {
+  if (dangNoiMay()) dongBoAndroid(b);
   if (!trongAppIphone()) return;
   try { dongBoNhacMay(dsNhacMay(b, bayGio(), hoSoKhach().xung_ho, { coTieng: tiengLamChuongMay() ? tiengCoTrenMay : null })); } catch { /* nhắc trên máy hỏng thì thôi, không làm vỡ việc lưu Kế hoạch */ }
+}
+
+/** App Android bản mới (KH-AND-2): cùng danh sách nhắc, mỗi mốc một nhắc, máy tự kêu lại đủ số lần. */
+function dongBoAndroid(b) {
+  try { dongBoMay(dsNhacMay(b, bayGio(), hoSoKhach().xung_ho, { coTieng: tiengCoTrenMay, gop: true }), (ds) => guiLaiTieng(ds)); } catch { /* như App iPhone: không làm vỡ việc lưu Kế hoạch */ }
 }
 
 // Xin quyền ĐÚNG LÚC (KH-TB-IOS, thư iPhone 08.12b mục 2): khách vừa lưu một thứ có nhắc (việc có giờ nhắc, chuông ngày lễ, nhắc thuốc / xe / chu kỳ — mọi đường đều qua `luu`)
@@ -41,7 +49,7 @@ const soNhac = (b) => dsNhacMay(b, bayGio(), hoSoKhach().xung_ho).length;
  * `xinNgay` (nút "Nhắc tôi" — chủ quán 28.12: hộp Cho phép hiện luôn lúc khách đặt nhắc): máy chưa hỏi bao giờ → mở thẳng hộp hỏi của iPhone, không qua hộp của App.
  */
 function moiQuyenNeuCan(truoc, moi, xinNgay) {
-  if (daMoiQuyen || !trongAppIphone()) return;
+  if (dangNoiMay()) { if (daMoiQuyen) return; } else if (daMoiQuyen || !trongAppIphone()) return;
   let co = xinNgay; // danh sách nhắc chặn ở 60 nên có việc hằng ngày rồi thì đếm không tăng: nút "Nhắc tôi" tự nói là có nhắc
   try { co = co || soNhac(moi) > soNhac(truoc); } catch { /* bản hỏng: không mời */ }
   if (!co) return;
@@ -87,6 +95,11 @@ export function dungLuuBao(san) {
 let ngayMo = null, moBangNgay = false;
 export const SU_KIEN_MO_NGAY = 'kh-mo-ngay'; // màn Kế hoạch đang mở thì nghe sự kiện này để nhảy tới ngày
 export const datNgayMo = (ngay, moBang = false) => { ngayMo = ngay; moBangNgay = moBang; if (typeof window !== 'undefined') window.dispatchEvent(new Event(SU_KIEN_MO_NGAY)); };
+/** App Android: chạm lời nhắc là máy mở THẲNG /kehoach?ngay=… (tải trang mới, không qua cầu nối như iPhone). Gọi một lần trước lần vẽ đầu. */
+export function nhanNgayTuDiaChi({ pathname, search } = window.location) {
+  const ngay = new URLSearchParams(search).get('ngay');
+  if (pathname === taoDuongDan('kehoach') && docNgay(ngay)) datNgayMo(ngay, true);
+}
 export const layNgayMo = () => { const n = ngayMo, b = moBangNgay; ngayMo = null; moBangNgay = false; return { ngay: n, moBang: b }; };
 
 /** Vẽ lại màn mỗi khi PHÚT theo giờ POS (`bayGio`) đổi — để chữ đếm "10 phút nữa" / "Còn 2 giờ" chạy, hết giờ thì tự đổi / ẩn. Hỏi 5 giây một lần, chỉ vẽ khi đổi phút. */
