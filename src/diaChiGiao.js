@@ -99,7 +99,7 @@ const KHONG_PHAI_SO_NHA = /(?:^|[\s,])(?:ngo|ngach|hem|kiet|to|khu|tang|toa|phon
 /** true khi chữ đường có số nhà (B5 — chỉ để nhắc, không chặn). */
 export function coSoNha(duong) {
   for (const doan of boDauGiu(String(duong || '')).split(',')) {
-    for (const m of doan.matchAll(/(^|[^a-z0-9])\d+[a-z]?(?:[/-]\d+[a-z]?)*(?![0-9])/g)) { // không dùng `(?<!…)`: iPhone dưới iOS 16.4 không đọc được mẫu đó
+    for (const m of doan.matchAll(/(^|[^a-z0-9])\d+[a-z]?(?:[/-]\d+[a-z]?)*(?![0-9])/g)) { // không dùng mẫu nhìn lùi: iPhone dưới iOS 16.4 không đọc được
       if (!KHONG_PHAI_SO_NHA.test(doan.slice(0, m.index + m[1].length))) return true;
     }
   }

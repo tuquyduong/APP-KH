@@ -11,9 +11,10 @@ let dat = 0, hong = 0;
 const k = (ten, dung, them = '') => { if (dung) { dat++; console.log(`  ✓ ${ten}`); } else { hong++; console.log(`  ✗ ${ten}${them ? '  — ' + String(them).slice(0, 400) : ''}`); } };
 
 (async () => {
-  const co = fs.readdirSync(path.join(GOC, 'src'), { recursive: true }).filter((f) => /\.(jsx?|mjs)$/.test(f))
-    .flatMap((f) => fs.readFileSync(path.join(GOC, 'src', f), 'utf8').split('\n').map((d, i) => [`src/${f}:${i + 1}`, d.replace(/(^|\s)\/\/.*$/, '')]).filter(([, d]) => /\(\?<[=!]/.test(d)).map(([x]) => x));
-  k('src/ không có mẫu nhìn lùi (?<= / (?<! — iPhone dưới iOS 16.4 báo lỗi khi chạy tới', co.length === 0, co.join(', '));
+  // Quét mọi tệp chạy trên máy khách, KỂ CẢ chú thích và chuỗi: `(?<=` `(?<!`, và hai mảnh ghép chuỗi ra chúng
+  const tep = [...fs.readdirSync(path.join(GOC, 'src'), { recursive: true }).filter((f) => /\.(jsx?|mjs)$/.test(f)).map((f) => `src/${f}`), 'public/sw.js', 'index.html'];
+  const co = tep.flatMap((f) => fs.readFileSync(path.join(GOC, f), 'utf8').split('\n').map((d, i) => [`${f}:${i + 1}`, d]).filter(([, d]) => /\(\?<[=!]|\(\?<?['"`]\s*\+/.test(d)).map(([x]) => x));
+  k('src/, public/sw.js, index.html không có mẫu nhìn lùi (?<= / (?<! — iPhone dưới iOS 16.4 báo lỗi khi chạy tới', co.length === 0, co.join(', '));
   const { coSoNha } = await import(pathToFileURL(path.join(GOC, 'src/diaChiGiao.js')).href);
   const CA = [['12 Trần Phú', true], ['nhà 12A/3', true], ['12-14 phố Huế', true], ['số 5, ngõ 9 Láng', true], ['ngõ 12', false], ['ngách 3 ngõ 12', false], ['tầng 3, tòa 5', false], ['P.12', false], ['Km 9', false], ['B2 Bách Khoa', false], ['Trần Phú', false], ['', false], ['ngõ 12/3', false], ['ngõ 9, 15 Láng', true]];
   const sai = CA.filter(([s, d]) => coSoNha(s) !== d);
