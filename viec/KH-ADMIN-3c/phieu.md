@@ -48,5 +48,14 @@ Nhóm `dip.*` / `hien.dip.*`; `api.js`, `khoNoiDung.js` (cửa kho, vé, chặn 
 - Khách không đổi: không vé → không lớp, không thuộc tính mới; ba ô ở nấc Bật vẽ y như cũ.
 - Mọi thứ mới khách thấy có khoá, sửa được ở /admin: `home.sapRaMat`; công tắc `hien.home.cal`, `hien.home.quiz`, `hien.home.ref` thêm nấc. Tới được: Trang chủ → Chữ của màn này / Tìm chữ.
 - Các bài cũ nêu trên xanh; `--day-du`, hai cổng xanh; soát độc lập.
+## Bài thử cũ sửa
+- cong_cu/thu_KHADMIN1.js — phần trong trình duyệt đổi cách mở bảng sửa từ chạm bút ✎ sang nhấn giữ; phần không trình duyệt giữ nguyên ca
+- cong_cu/thu_KHADMIN2.js — phần trong trình duyệt đổi cách mở bảng sửa từ chạm bút ✎ sang nhấn giữ; phần không trình duyệt giữ nguyên ca
+- cong_cu/thu_KHHEN1.js — phần trong trình duyệt đổi cách mở bảng sửa từ chạm bút ✎ sang nhấn giữ; phần không trình duyệt giữ nguyên ca
+- cong_cu/thu_KHMENUHL.js — phần trong trình duyệt đổi cách mở bảng sửa từ chạm bút ✎ sang nhấn giữ; phần không trình duyệt giữ nguyên ca
+- cong_cu/thu_KHSUATONG3.js — phần trong trình duyệt đổi cách mở bảng sửa từ chạm bút ✎ sang nhấn giữ; phần không trình duyệt giữ nguyên ca
+- cong_cu/thu_KHTONG1.js — phần trong trình duyệt đổi cách mở bảng sửa từ chạm bút ✎ sang nhấn giữ; phần không trình duyệt giữ nguyên ca
+- cong_cu/thu_KHUI4.js — phần trong trình duyệt đổi cách mở bảng sửa từ chạm bút ✎ sang nhấn giữ; phần không trình duyệt giữ nguyên ca
+- cong_cu/thu_KHUUDAIGON.js — phần trong trình duyệt đổi cách mở bảng sửa từ chạm bút ✎ sang nhấn giữ; phần không trình duyệt giữ nguyên ca
 ## Câu hỏi
 (không)
