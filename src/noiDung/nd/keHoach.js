@@ -29,7 +29,7 @@ export const KE_HOACH = [
   c('kh.leThang', 'Kế hoạch · tiêu đề ngày lễ trong tháng', 'Ngày lễ trong tháng'), c('kh.leTrong', 'Kế hoạch · tháng không có ngày lễ', 'Tháng này không có ngày lễ lớn.'),
   c('kh.ghiChuLich', 'Kế hoạch · ghi chú lịch', 'Lịch hiển thị âm dương lịch, tiết khí và ngày lễ. Gợi ý dưỡng sinh mang tính tham khảo theo thói quen ăn uống truyền thống.', null, 'doan'),
   c('kh.ghiChuLuu', 'Kế hoạch · ghi chú lưu trên máy', 'Việc và nhắc của bạn chỉ lưu trên máy này, không gửi đi đâu. Nhắc hiện khi bạn mở app.', null, 'doan'),
-  c('kh.xoaHoiLai', 'Kế hoạch · bấm lần nữa để xoá', 'Bấm lần nữa để xoá hết việc, nhắc lễ và chuông tự ghi trên máy này'), c('kh.xoaHet', 'Kế hoạch · nút xoá toàn bộ dữ liệu', 'Xoá toàn bộ dữ liệu Kế hoạch trên máy này'),
+  c('kh.xoaHoiLai', 'Kế hoạch · bấm lần nữa để xoá', 'Bấm lần nữa để xoá hết việc và nhắc lễ trên máy này, kể cả chuông tự ghi'), c('kh.xoaHet', 'Kế hoạch · nút xoá toàn bộ dữ liệu', 'Xoá toàn bộ dữ liệu Kế hoạch trên máy này'),
   c('kh.daXoaHet', 'Kế hoạch · báo đã xoá dữ liệu', 'Đã xoá dữ liệu Kế hoạch trên máy này'), c('kh.khongXoaDuoc', 'Kế hoạch · báo máy không cho xoá', 'Trình duyệt không cho xoá dữ liệu trên máy này'),
   c('kh.loiKho', 'Kế hoạch · báo máy không cho lưu việc', 'Trình duyệt không cho lưu trên máy này (cửa sổ riêng tư?) — việc chưa được lưu'),
   c('kh.boDau', 'Kế hoạch · báo đã bỏ dấu xong', 'Đã bỏ đánh dấu xong'), c('kh.daXong', 'Kế hoạch · báo đã xong việc', 'Đã xong {tieu}', ['tieu']),
