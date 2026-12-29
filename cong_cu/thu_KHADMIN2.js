@@ -179,7 +179,8 @@ globalThis.document = { visibilityState: 'visible', addEventListener: () => {}, 
     }
     const doi = async (t, fn, ms = 6000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await fn().catch(() => false)) return true; await t.waitForTimeout(40); } return false; };
     const anh = async (t, ten) => { if (chup) await t.screenshot({ path: path.join(ANH_DIR, `${ten}.png`) }); };
-    const moChuMan = async (t) => { await t.locator(`.cms-bar button:has-text("${QT('chuMan')}")`).click(); await t.locator('#sheetCms .cs-dau').waitFor(); };
+    const { diem, muc } = require('./giu_de_sua.js'); // chỉ nạp ở phần trình duyệt
+    const moChuMan = async (t) => { await muc(t, 'chuMan'); await t.locator('#sheetCms .cs-dau').waitFor(); };
     const dongBang = async (t) => { await t.locator('#sheetCms .cs-h button').first().click(); await doi(t, async () => (await t.locator('#sheetCms').count()) === 0); };
     const khoaHang = (t) => t.locator('#sheetCms [data-chu-man]').evaluateAll((ds) => ds.map((d) => d.dataset.chuMan));
 
@@ -187,7 +188,7 @@ globalThis.document = { visibilityState: 'visible', addEventListener: () => {}, 
       await may(`hotro-${rong}`, rong, async ({ t, nhap }) => {
         await t.goto(`${URL0}/taikhoan/hotro`); await t.locator('.cms-bar').waitFor();
         await t.locator('.phone.cms-on').waitFor();
-        k(`[${rong}] màn Hỗ trợ khi chưa có liên hệ: KHÔNG có hàng gọi / Zalo / email (chỉ còn hàng địa chỉ mặc định → bản đồ, KH-IOS-WEB-2 A5), KHÔNG có bút ht.dienThoai (trường hợp lỗi chủ quán gặp)`, (await t.locator('a.support-row').count()) === (await t.locator('a.support-row[href^="https://www.google.com/maps?q="]').count()) && (await t.locator('.cms-lop .cms-pen[data-but="ht.dienThoai"]').count()) === 0);
+        k(`[${rong}] màn Hỗ trợ khi chưa có liên hệ: KHÔNG có hàng gọi / Zalo / email (chỉ còn hàng địa chỉ mặc định → bản đồ, KH-IOS-WEB-2 A5), KHÔNG có chỗ nào để nhấn giữ ht.dienThoai (trường hợp lỗi chủ quán gặp)`, (await t.locator('a.support-row').count()) === (await t.locator('a.support-row[href^="https://www.google.com/maps?q="]').count()) && !(await diem(t, 'ht.dienThoai')));
         await moChuMan(t);
         const khoa = await khoaHang(t);
         k(`[${rong}] A2 "Chữ của màn này" ở Hỗ trợ (trống) có đủ mục nhóm Hỗ trợ (7 mục ht.* cũ + ht.diaChi.t, ht.diaChi, csrt.dongHoTro của KH-IOS-WEB-2 + mục khoá ht.pos của KH-HD-43 + ht.chiDuong v45)`, HT.length === 12 && HT.includes('ht.pos') && HT.includes('ht.chiDuong') && HT.every((x) => khoa.includes(x)), khoa.slice(0, 10).join(','));
@@ -218,7 +219,7 @@ globalThis.document = { visibilityState: 'visible', addEventListener: () => {}, 
 
     await may('tim-chu', 390, async ({ t }) => {
       await t.goto(`${URL0}/trangchu`); await t.locator('.phone.cms-on').waitFor();
-      await t.locator('.cms-lop .cms-pen').first().waitFor();
+      await doi(t, async () => !!(await diem(t, 'home.mo')));
       await moChuMan(t);
       const dsMan = await khoaHang(t);
       k('C1 ở Trang chủ chưa gõ gì: danh sách theo màn (có mục Trang chủ, KHÔNG có ht.*)', dsMan.length > 30 && !dsMan.includes('ht.email') && DM.find((m) => m.khoa === dsMan[0]).man === 'Trang chủ', dsMan.slice(0, 3).join(','));

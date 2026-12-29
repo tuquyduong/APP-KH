@@ -134,7 +134,8 @@ const DUONG_GOC = ['/trangchu', '/menu', '/mon/tra-luc-bao', '/giohang', '/thanh
     }
     const doi = async (t, fn, ms = 6000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await fn().catch(() => false)) return true; await t.waitForTimeout(40); } return false; };
     const tren = (t) => t.evaluate(() => location.pathname + location.search);
-    const moDiToi = async (t) => { await t.locator(`.cms-bar button:has-text("${QT('diToi')}")`).click(); await t.locator('#sheetCms .cs-go button').first().waitFor(); };
+    const { giu, diem, muc } = require('./giu_de_sua.js'); // chỉ nạp ở phần trình duyệt
+    const moDiToi = async (t) => { await muc(t, 'diToi'); await t.locator('#sheetCms .cs-go button').first().waitFor(); };
 
     await may('di-toi-man', true, async ({ t }) => {
       await t.goto(`${URL0}/trangchu`); await t.locator('.phone.cms-on').waitFor();
@@ -155,21 +156,22 @@ const DUONG_GOC = ['/trangchu', '/menu', '/mon/tra-luc-bao', '/giohang', '/thanh
 
     await may('gio-de-doc', true, async ({ t, nhap }) => {
       await t.goto(`${URL0}/trangchu`); await t.locator('.phone.cms-on').waitFor();
-      await t.locator('.cms-lop .cms-pen').first().waitFor();
+      await doi(t, async () => !!(await diem(t, 'home.mo')));
       nhap.set('home.mo', { khoa: 'home.mo', gia_tri: 'Món của người khác', nguoi: { ten_dang_nhap: 'lan', ten_hien: null }, luc: '2026-12-09T10:38:00', ban_goc: 1 });
-      await t.locator('[data-but="home.mo"]').first().click();
+      await giu(t, 'home.mo');
       await t.locator('[data-bang-sua="home.mo"]').waitFor();
       const bang = await t.locator('[data-bang-sua="home.mo"]').textContent();
       k('T-07 (Chromium) "Người khác vừa lưu chỗ này lúc 10:38 09/12/2026 (lan)" — không giờ máy', /Người khác vừa lưu chỗ này lúc 10:38 09\/12\/2026 \(lan\)/.test(bang) && !/2026-12-09T/.test(bang), bang.slice(0, 200));
       await anh(t, 'nguoi_khac_luu');
       await t.locator('[data-bang-sua="home.mo"] .cs-h button').click();
-      await t.locator(`.cms-bar button:has-text("${QT('xemLai')}")`).first().click();
+      await t.locator('.cms-bar button.pri').click();
       await t.locator('[data-xem-lai="home.mo"]').waitFor();
       const xl = await t.locator('[data-xem-lai="home.mo"]').textContent();
       k('T-07 (Chromium) "Xem lại": "lan · 10:38 09/12/2026"', /lan · 10:38 09\/12\/2026/.test(xl) && !/2026-12-09T/.test(xl), xl);
       await t.locator('#sheetCms .cs-h button').click();
       nhap.set('home.mo', { khoa: 'home.mo', gia_tri: 'Chính tôi lưu', nguoi: NGUOI, luc: '2026-12-09T10:39:00', ban_goc: 1 });
-      await t.locator('[data-but="home.mo"]').first().click();
+      await giu(t, 'home.mo');
+      await t.locator('[data-bang-sua="home.mo"]').waitFor();
       const co = await t.locator('[data-bang-sua="home.mo"]').textContent();
       k('T-07 (Chromium) bảng sửa: "Có nháp chưa cập nhật · … · 10:39 09/12/2026"', /Có nháp chưa cập nhật · .* · 10:39 09\/12\/2026/.test(co) && !/2026-12-09T/.test(co), co.slice(0, 200));
     });

@@ -106,7 +106,7 @@ function LichSu({ bao }) {
   };
   useEffect(() => { tai(); }, []);
   const moBan = async (so, xem) => {
-    try { const r = await layPhienBan(so); datMo({ ban: r.ban, xem }); datHoi(false); } catch (e) { bao(e.message); }
+    try { const r = await layPhienBan(so); datMo({ ban: r.ban, xem }); datHoi(false); return true; } catch (e) { bao(e.message); return false; }
   };
   const quay = async () => {
     datDang(true);
@@ -123,7 +123,8 @@ function LichSu({ bao }) {
         <div key={b.so_ban} data-ban={b.so_ban}>
           <div className="cs-hi" role="button" tabIndex={0} onClick={() => moBan(b.so_ban, 'xem')}>
             <i className={b.dang_chay ? 'live' : ''}>{b.so_ban}</i>
-            <div><b>{b.tom_tat || b.ghi_chu || '—'}</b><small>{gioDeDoc(b.luc)} · {tenNguoi(b.nguoi)}{b.dang_chay ? ` · ${qt('lsDangChay')}` : ''}{b.tu_ban ? ` · ${qt('lsTuBan', { so: b.tu_ban })}` : ''}{b.ghi_chu && b.tom_tat ? ` · ${b.ghi_chu}` : ''}</small></div>
+            <div className="cs-hi-chu"><b>{b.tom_tat || b.ghi_chu || '—'}</b><small>{gioDeDoc(b.luc)} · {tenNguoi(b.nguoi)}{b.dang_chay ? ` · ${qt('lsDangChay')}` : ''}{b.tu_ban ? ` · ${qt('lsTuBan', { so: b.tu_ban })}` : ''}{b.ghi_chu && b.tom_tat ? ` · ${b.ghi_chu}` : ''}</small></div>
+            {coQuyen('nd_cap_nhat') && !b.dang_chay && <button type="button" className="cs-kp" data-khoi-phuc={b.so_ban} onClick={async (e) => { e.stopPropagation(); if (await moBan(b.so_ban, 'so')) datHoi(true); }}>{qt('lsQuayLai')}</button>}
           </div>
           {mo && mo.ban.so_ban === b.so_ban && (
             <div className="cs-dong" id="qt-mot-ban">
@@ -131,7 +132,6 @@ function LichSu({ bao }) {
                 <button type="button" onClick={() => datMo({ ...mo, xem: 'xem' })}>{qt('lsXem')}</button>
                 <button type="button" onClick={() => datMo({ ...mo, xem: 'so' })}>{qt('lsSo')}</button>
                 <button type="button" onClick={() => taiVe(mo.ban, `noi-dung-ban-${mo.ban.so_ban}.json`)}>{qt('lsTai')}</button>
-                {coQuyen('nd_cap_nhat') && !mo.ban.dang_chay && <button type="button" onClick={() => datHoi(true)}>{qt('lsQuayLai')}</button>}
               </div>
               {hoi && <div><div className="cs-hint loi">{qt('lsQuayLaiHoi', { so: mo.ban.so_ban })}</div><button type="button" className="cs-next" disabled={dang} onClick={quay}>{qt('lsQuayLaiCo')}</button></div>}
               {mo.xem === 'xem' ? (

@@ -3,6 +3,10 @@
 <!-- Chat App KH ghi theo lời chủ quán. Nguồn sự thật cho mọi chat App KH và máy App KH: quyết định ở đây THẮNG ghi chú cũ trong phiếu / đặc tả.
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
+## 29.12.2026
+- **18:53 — Việc đã duyệt thì chat App KH chủ động gộp, không hỏi lại; việc nào làm được thì làm luôn.** Vẫn hỏi: màn chưa xem, luật tiền chưa chốt, bật công tắc cho khách thấy, gửi tin cho khách, nộp Apple / Google, xoá dữ liệu.
+- **Sửa App bằng nhấn giữ (KH-ADMIN-3c, duyệt bản dùng thử 25.12 17:31 "Đúng ý, làm như bản dùng thử"):** thay nút bút ✎ ở CLAUDE.md §11 bằng nhấn giữ nửa giây vào chữ / ảnh; chạm thường App chạy như khách. "👁 Như khách" xem đúng bản khách đang thấy. Khối đang tắt thì máy quản trị vẫn thấy, có nhãn "Khách không thấy". Ba ô Trang chủ (Kế hoạch, Trắc nghiệm, Mời bạn bè) có thêm nấc "Sắp ra mắt", mặc định vẫn Bật.
+
 ## 27.12.2026
 - **12:46 + 13:40 — DUYỆT áo dịp lễ 2027 (KH-DIP-3):** hình, chuyển động, trang trí nút của 21 dịp, cả bản máy tính và màn khách ở quầy. Ngày có người dùng giấy cắt viền vàng, ngày lễ khác dùng tranh vẽ; không dùng ảnh người thật. 22/12 dùng mẫu ba chú bộ đội. Thêm Ông Táo, Ngày của Mẹ, Ngày của Bố. Ảnh lớn Trang chủ đổi theo dịp.
   Chat đặt, chờ chủ quán xác nhận: áo ngày sale mặc định TẮT, chỉ bật khi quán có chương trình thật; Tết Dương lịch vẫn áo đỏ son cho tới khi chủ quán chọn hình Hồ Gươm.

@@ -522,11 +522,12 @@ async function trinhDuyet(pw) {
   const doi = async (t, fn, ms = 6000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await fn().catch(() => false)) return true; await t.waitForTimeout(40); } return false; };
   const chu = (t, sel) => t.locator(sel).first().textContent().catch(() => '');
   const anh = async (t, ten) => { if (chup) await t.screenshot({ path: path.join(ANH_DIR, `${ten}.png`) }); };
-  const but = (t, khoa) => t.locator(`.cms-lop .cms-pen[data-but="${khoa}"]`);
+  const { giu, diem, muc } = require('./giu_de_sua.js'); // chỉ nạp ở phần trình duyệt
   const bang = (t) => t.locator('#sheetCms');
   const toast = (t) => chu(t, '.toast.show');
-  const hienBut = async (t, khoa) => { await t.locator(`.screen.active [data-nd="${khoa}"]`).first().scrollIntoViewIfNeeded().catch(() => {}); return doi(t, async () => (await but(t, khoa).count()) > 0); };
-  const moBut = async (t, khoa) => { await hienBut(t, khoa); await but(t, khoa).first().click(); await t.locator(`[data-bang-sua="${khoa}"]`).waitFor(); };
+  const hienBut = (t, khoa) => doi(t, async () => !!(await diem(t, khoa)));
+  const moBut = async (t, khoa) => { await hienBut(t, khoa); await giu(t, khoa); await t.locator(`[data-bang-sua="${khoa}"]`).waitFor(); };
+  const boQua = async (t) => { await t.locator('#sheetCms').click({ position: { x: 8, y: 8 } }); await doi(t, async () => (await bang(t).count()) === 0); }; // chạm ra ngoài bảng = đóng không lưu
   const tren = (t) => t.evaluate(() => location.pathname + location.search);
   const goiKho = (pt, duong) => K.goi.filter((g) => g.pt === pt && g.duong === duong);
 
@@ -549,10 +550,9 @@ async function trinhDuyet(pw) {
     await t.click(`#qt-bang button:has-text("${QT.qt('nutSua')}")`);
     await t.waitForURL(URL0 + '/trangchu'); await t.locator('.cms-bar').waitFor();
     k('C3 "Bật Chế độ sửa" → Trang chủ, Chế độ sửa bật', (await t.locator('.phone.cms-on').count()) === 1);
-    // D2 bút
-    k('D2 tiêu đề banner Trang chủ có ĐÚNG một bút ✎', await doi(t, async () => (await but(t, 'today.t').count()) === 1));
-    const buts = await t.locator('.cms-lop .cms-pen').evaluateAll((ds) => ds.map((d) => d.dataset.but));
-    k('D2 mỗi phần tử đang thấy một bút, bút khoá 🔒 cho mục khoá', buts.length > 8 && (await t.locator('.cms-lop .cms-pen.khoa').count()) >= 1, buts.length);
+    // D2 (KH-ADMIN-3c): không còn bút, nhấn giữ mới mở bảng; giữ chưa đủ lâu thì App chạy như khách
+    k('D2 không còn bút ✎ nào trên màn; thanh nhắc "Nhấn giữ chữ / ảnh để sửa"', (await t.locator('.cms-pen').count()) === 0 && /Nhấn giữ/.test(await chu(t, '.cms-bar .cb-t')));
+    await hienBut(t, 'today.t');
     await anh(t, '390_trangchu_dang_sua');
     // D3 + D4: gõ → trang đổi ngay → Lưu (không cắt khoảng trắng)
     await moBut(t, 'today.t');
@@ -562,10 +562,10 @@ async function trinhDuyet(pw) {
     await anh(t, '390_bang_sua_chu');
     await t.click('[data-bang-sua="today.t"] .cs-next');
     k('D3 Lưu → PUT /nhap với chữ NGUYÊN (dấu cách cuối còn), ban_goc = bản đang chạy', await doi(t, async () => goiKho('PUT', '/nhap').some((g) => g.than.khoa === 'today.t' && g.than.gia_tri === 'Chào mùa đông ' && g.than.ban_goc === 0)));
-    k('D1 thanh: "1 thay đổi chưa cập nhật"; nút Cập nhật sáng', await doi(t, async () => /1 thay đổi chưa cập nhật/.test(await chu(t, '.cms-bar .cb-t')) && !(await t.locator('.cms-bar button.pri').isDisabled())));
+    k('D1 thanh: "Đăng (1)"', await doi(t, async () => (await chu(t, '.cms-bar button.pri')) === 'Đăng (1)'));
     await t.click('[data-bang-sua="today.t"] .cs-h button');
     // D8 Xem lại + 409
-    await t.click(`.cms-bar button:has-text("${QT.qt('xemLai')}")`);
+    await t.click('.cms-bar button.pri');
     k('D8 Xem lại: tên mục, cũ ↔ mới', await doi(t, async () => /Hôm nay bạn muốn uống gì\?/.test(await chu(t, '[data-xem-lai="today.t"] del')) && /Chào mùa đông/.test(await chu(t, '[data-xem-lai="today.t"] ins'))));
     await anh(t, '390_xem_lai');
     K.chen409 = 1;
@@ -587,11 +587,13 @@ async function trinhDuyet(pw) {
     await o.fill(goc + ' {la}');
     k('D3 thừa chip lạ → Lưu mờ', await t.locator('[data-bang-sua="home.sub"] .cs-next').isDisabled());
     await t.click('[data-bang-sua="home.sub"] .cs-h button');
-    k('D4 đóng bảng chưa Lưu → trang về bản đang chạy', await doi(t, async () => (await chu(t, '[data-nd="home.sub"]')) === truocSub));
+    k('D3 (KH-ADMIN-3c) "Xong" khi chữ sai luật → ở lại bảng, nói lý do, không gửi gì', await doi(t, async () => /Chưa lưu được/.test(await toast(t))) && (await t.locator('[data-bang-sua="home.sub"]').count()) === 1 && !goiKho('PUT', '/nhap').some((g) => g.than.khoa === 'home.sub'));
+    await boQua(t);
+    k('D4 chạm ra ngoài bảng (không Lưu) → trang về bản đang chạy', await doi(t, async () => (await chu(t, '[data-nd="home.sub"]')) === truocSub));
     // D5 Chữ của màn này
-    await doi(t, async () => (await t.locator('.cms-lop .cms-pen').count()) > 8);
-    const manThay = new Set((await t.locator('.cms-lop .cms-pen').evaluateAll((ds) => ds.map((d) => d.dataset.but))).map((x) => (DM.find((m) => m.khoa === x) || {}).man).filter(Boolean));
-    await t.click(`.cms-bar button:has-text("${QT.qt('chuMan')}")`);
+    const dangThay = await t.evaluate(() => [...document.querySelectorAll('.screens [data-nd]')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.top > 0 && r.bottom < innerHeight * 0.7; }).map((e) => e.dataset.nd));
+    const manThay = new Set(dangThay.map((x) => (DM.find((m) => m.khoa === x) || {}).man).filter(Boolean));
+    await muc(t, 'chuMan');
     await t.locator('[data-chu-man]').first().waitFor();
     const coRow = new Set(await t.locator('[data-chu-man]').evaluateAll((ds) => ds.map((d) => d.dataset.chuMan)));
     const can = DM.filter((m) => manThay.has(m.man)).map((m) => m.khoa);
@@ -604,7 +606,7 @@ async function trinhDuyet(pw) {
     for (const [l, sel] of Object.entries(loai)) {
       const m = DM.find((x) => x.loai === l && !x.bang && coRow.has(x.khoa));
       if (!m) { daLoai[l] = 'không có mục'; continue; }
-      if (!(await t.locator('#sheetCms [data-chu-man]').count())) { await t.click(`.cms-bar button:has-text("${QT.qt('chuMan')}")`); await t.locator('[data-chu-man]').first().waitFor(); }
+      if (!(await t.locator('#sheetCms [data-chu-man]').count())) { await muc(t, 'chuMan'); await t.locator('[data-chu-man]').first().waitFor(); }
       await t.locator(`[data-chu-man="${m.khoa}"]`).click();
       await t.locator(`[data-bang-sua="${m.khoa}"]`).waitFor();
       daLoai[l] = (await t.locator(`[data-bang-sua="${m.khoa}"] ${sel.split(', ')[0]}`).count()) > 0 || (await t.locator(`[data-bang-sua="${m.khoa}"] ${sel.split(', ')[1] || 'xx'}`).count()) > 0;
@@ -617,12 +619,12 @@ async function trinhDuyet(pw) {
         await o2.nth(0).fill('TLB'); await o2.nth(1).fill('TLB');
         k(`F2/D3 danh sách ${m.khoa}: hai dòng trùng → Lưu mờ + "hai dòng giống hệt"`, (await t.locator(`[data-bang-sua="${m.khoa}"] .cs-next`).isDisabled()) && /giống hệt/.test(await chu(t, `[data-bang-sua="${m.khoa}"]`)));
       }
-      await t.click(`[data-bang-sua="${m.khoa}"] .cs-h button`);
+      await boQua(t);
     }
     k('D3 sinh đủ 6 loại bảng sửa (chu, doan, nut, anh, danhsach, battat)', Object.values(daLoai).every((x) => x === true), JSON.stringify(daLoai));
     const dsCauTruc = DM.find((x) => x.loai === 'danhsach' && (x.khoaCauTruc || []).length && coRow.has(x.khoa));
     if (dsCauTruc) {
-      await t.click(`.cms-bar button:has-text("${QT.qt('chuMan')}")`); await t.locator(`[data-chu-man="${dsCauTruc.khoa}"]`).click();
+      await muc(t, 'chuMan'); await t.locator(`[data-chu-man="${dsCauTruc.khoa}"]`).click();
       await t.locator(`[data-bang-sua="${dsCauTruc.khoa}"]`).waitFor();
       k(`D3 danh sách có khoaCauTruc (${dsCauTruc.khoa}): trường cấu trúc chỉ đọc, không thêm / bớt dòng`, (await t.locator(`[data-bang-sua="${dsCauTruc.khoa}"] input[readonly]`).count()) > 0 && (await t.locator(`[data-bang-sua="${dsCauTruc.khoa}"] .cs-undo:has-text("${QT.qt('themDong')}")`).count()) === 0);
       await t.click(`[data-bang-sua="${dsCauTruc.khoa}"] .cs-h button`);
@@ -645,7 +647,7 @@ async function trinhDuyet(pw) {
     // D3 người khác vừa lưu
     K.nhap.set('home.mo', { khoa: 'home.mo', gia_tri: 'Món của người khác', nguoi: { ten_dang_nhap: 'lan', ten_hien: null }, luc: '2026-10-26T20:59:00', ban_goc: 2 });
     if (await hienBut(t, 'home.mo')) {
-      await but(t, 'home.mo').first().click();
+      await giu(t, 'home.mo');
       await t.locator('[data-bang-sua="home.mo"]').waitFor();
       k('D3 mở bảng đọc lại nháp: người khác vừa lưu → báo "Người khác vừa lưu chỗ này lúc …"', /Người khác vừa lưu chỗ này lúc 20:59 26\/10\/2026 \(lan\)/.test(await chu(t, '[data-bang-sua="home.mo"]')));
       await t.click('[data-bang-sua="home.mo"] .cs-h button');
@@ -661,13 +663,13 @@ async function trinhDuyet(pw) {
     k('D3 nháp sai dạng → bảng sửa vẫn mở (giá trị đang chạy), không vỡ trang', (await t.locator('[data-bang-sua="today.cta"] select').count()) === 1 && (await t.locator('[data-bang-sua="today.cta"] input.cs-in').inputValue()) === 'Xem Menu ›');
     await t.click('[data-bang-sua="today.cta"] .cs-h button');
     K.nhap.set('today.bg', { khoa: 'today.bg', gia_tri: 'http://evil.test/a.png', nguoi: { ten_dang_nhap: 'lan', ten_hien: null }, luc: '2026-10-26T20:58:30', ban_goc: 2 });
-    await t.click(`.cms-bar button:has-text("${QT.qt('xemLai')}")`);
+    await t.click('.cms-bar button.pri');
     await t.locator('[data-xem-lai="today.bg"]').waitFor();
     k('B3 / G5 Xem lại: ảnh lạ trong nháp KHÔNG vẽ (cùng luật anhDung); tên người dạng object hiện chữ ("lan")', (await t.locator('#sheetCms img[src*="evil"]').count()) === 0 && /lan · 20:58 26\/10\/2026/.test(await chu(t, '[data-xem-lai="today.bg"]')));
     await t.click('#sheetCms .cs-h button');
     K.nhap.delete('today.cta'); K.nhap.delete('today.bg');
     // D6 Đi tới màn
-    await t.click(`.cms-bar button:has-text("${QT.qt('diToi')}")`);
+    await muc(t, 'diToi');
     const dsDi = await t.locator('#sheetCms .cs-go button').allTextContents();
     k('D6 "Đi tới màn" liệt kê màn khách (tên = tieuDe), có Món', dsDi.length >= 15 && dsDi.includes('Món') && dsDi.includes('Menu'), dsDi.join(','));
     await t.click('#sheetCms .cs-go button:text-is("Món")');
@@ -675,11 +677,10 @@ async function trinhDuyet(pw) {
     // (KH-ND-2 A3 "mon.chiTiet" nhiều dòng: mục đã bỏ ở KH-HD-42 v42 — giới thiệu nhập ở POS; ô textarea của danh sách còn kiểm tĩnh ở thu_KHND2)
     // D2 chạm chỗ khác App chạy như khách; 🔒 chỉ đường POS
     await t.goto(URL0 + '/menu'); await t.locator('.cms-bar').waitFor(); await t.locator('.prod-card').first().waitFor();
-    await doi(t, async () => (await but(t, 'menu.mon').count()) > 0);
-    await but(t, 'menu.mon').first().click();
-    k('D2 chạm 🔒 tên / giá món → "🔒 Lấy từ POS — sửa ở POS › Sản phẩm (ảnh, topping, ghi chú nhanh)" (KH-TOPPING-1 C9)', await doi(t, async () => (await toast(t)) === '🔒 Lấy từ POS — sửa ở POS › Sản phẩm (ảnh, topping, ghi chú nhanh)'));
+    await hienBut(t, 'menu.mon'); await giu(t, 'menu.mon');
+    k('D2 nhấn giữ tên / giá món (chỗ khoá) → "🔒 Lấy từ POS — sửa ở POS › Sản phẩm (ảnh, topping, ghi chú nhanh)" (KH-TOPPING-1 C9)', await doi(t, async () => (await toast(t)) === '🔒 Lấy từ POS — sửa ở POS › Sản phẩm (ảnh, topping, ghi chú nhanh)'));
     await t.locator('.prod-card').first().click();
-    k('D2 đang sửa, chạm thẻ món (không phải bút) → vẫn mở món như khách', await doi(t, async () => /^\/mon\//.test(await tren(t))));
+    k('D2 đang sửa, chạm thường vào thẻ món → vẫn mở món như khách', await doi(t, async () => /^\/mon\//.test(await tren(t))));
     // D7 nút đặt đơn bị khoá, báo giá vẫn chạy
     await t.goto(URL0 + '/thanhtoan'); await t.locator('.cms-bar').waitFor();
     const coNut = await doi(t, async () => /^(Thanh toán qua QR|Trừ ví) /.test(await t.locator('#checkout .nut-dat').first().innerText()) && (await t.locator('#checkout .nut-dat').first().getAttribute('aria-disabled')) !== 'true', 8000);
@@ -700,15 +701,15 @@ async function trinhDuyet(pw) {
     await doi(t, async () => K.nhap.has('today.k'));
     await t.click('[data-bang-sua="today.k"] .cs-h button');
     await t.evaluate(() => { document.querySelector('.screens').scrollTop = 0; });
-    await t.click(`.cms-bar button:has-text("${QT.qt('xemLai')}")`);
+    await t.click('.cms-bar button.pri');
     await t.click(`[data-xem-lai="today.k"] button:has-text("${QT.qt('toiCho')}")`);
     k('D8 "Tới chỗ này" → đóng bảng, cuộn tới phần tử', await doi(t, async () => (await bang(t).count()) === 0 && await t.locator('[data-nd="today.k"]').first().isVisible()));
-    await t.click(`.cms-bar button:has-text("${QT.qt('xemLai')}")`);
+    await t.click('.cms-bar button.pri');
     await t.click(`[data-xem-lai="today.k"] button:has-text("${QT.qt('bo')}")`);
     k('D8 "Bỏ" → DELETE /nhap/today.k, dòng biến mất', await doi(t, async () => !K.nhap.has('today.k') && (await t.locator('[data-xem-lai="today.k"]').count()) === 0));
     await t.click(`#sheetCms .cs-h button`);
-    await t.click('.cms-bar button.x');
-    k('D1 ✕ tắt: không còn thanh, không còn bút, bỏ lớp nháp', await doi(t, async () => (await t.locator('.cms-bar').count()) === 0 && (await t.locator('.cms-lop').count()) === 0 && (await t.locator('.phone.cms-on').count()) === 0));
+    await muc(t, 'thoatSua');
+    k('D1 Thoát quản trị: không còn thanh, không còn lớp phủ, bỏ lớp nháp', await doi(t, async () => (await t.locator('.cms-bar').count()) === 0 && (await t.locator('.cms-lop').count()) === 0 && (await t.locator('.phone.cms-on').count()) === 0));
   });
 
   // ---- C2: 401 giữa lúc sửa → đăng nhập quản trị → quay lại đúng chỗ; nháp ở kho còn. 403 không thoát. ----
@@ -717,10 +718,10 @@ async function trinhDuyet(pw) {
     await t.goto(URL0 + '/trangchu');
     k('C2 vé hết hạn (401 ở GET /nhap) → về màn đăng nhập quản trị với ?tiep=/trangchu', await doi(t, async () => (await tren(t)) === '/admin?tiep=%2Ftrangchu' && (await t.locator('#qt-dang-nhap').count()) === 1, 8000), await tren(t));
     await t.fill('input[name="ten"]', 'linh'); await t.fill('input[name="mat_khau"]', 'dung'); await t.click('#qt-dang-nhap button[type="submit"]');
-    k('C2 đăng nhập lại → về đúng chỗ (Trang chủ) và Chế độ sửa bật; nháp trên kho vẫn còn', await doi(t, async () => (await tren(t)) === '/trangchu' && (await t.locator('.cms-bar').count()) === 1 && /1 thay đổi/.test(await chu(t, '.cms-bar .cb-t')), 8000));
+    k('C2 đăng nhập lại → về đúng chỗ (Trang chủ) và Chế độ sửa bật; nháp trên kho vẫn còn', await doi(t, async () => (await tren(t)) === '/trangchu' && (await t.locator('.cms-bar').count()) === 1 && /Đăng \(1\)/.test(await chu(t, '.cms-bar .pri')), 8000));
     k('C2 nháp hiện trên trang khi sửa (lớp nháp)', await doi(t, async () => (await chu(t, '[data-nd="today.k"]')) === 'Nháp còn trên kho'));
     K.nhap.delete('today.k');
-    await t.click(`.cms-bar button:has-text("${QT.qt('diToi')}")`);
+    await muc(t, 'diToi');
     await t.click('#sheetCms .cs-go button:has-text("Thông tin cá nhân")');
     k('D6 "Đi tới màn" màn cần đăng nhập khách (Thông tin cá nhân) → qua đăng nhập khách như thường', await doi(t, async () => (await tren(t)) === '/dangnhap?tiep=%2Ftaikhoan%2Fthongtin'));
   });
@@ -732,9 +733,7 @@ async function trinhDuyet(pw) {
     await t.goto(URL0 + '/admin'); await t.locator('#qt-bang').waitFor();
     k('C3 thiếu nd_xuat_nhap → bảng quản trị ẩn nút Xuất / Nhập', (await t.locator('#qt-bang button').count()) === 4);
     await t.click(`#qt-bang button:has-text("${QT.qt('nutSua')}")`); await t.locator('.cms-bar').waitFor();
-    k('D1 thiếu nd_cap_nhat → "Cập nhật toàn bộ" mờ', await t.locator('.cms-bar button.pri').isDisabled());
     K.tk.sua.quyen = ['nd_xem']; // chủ quán thu quyền "Sửa nội dung App" ở POS — có hiệu lực ngay
-    await doi(t, async () => (await but(t, 'today.k').count()) > 0);
     await moBut(t, 'today.k');
     await t.locator('[data-bang-sua="today.k"] input.cs-in').fill('Hôm nay');
     await t.click('[data-bang-sua="today.k"] .cs-next');
@@ -759,13 +758,12 @@ async function trinhDuyet(pw) {
     const noi = JSON.parse(fs.readFileSync(await tai.path(), 'utf8'));
     k('E2 "Tải về máy": tệp JSON của đúng bản đó', tai.suggestedFilename() === 'noi-dung-ban-1.json' && noi.so_ban === 1 && !!noi.gia_tri);
     K.chen409 = 1;
-    await t.click(`#qt-mot-ban button:has-text("${QT.qt('lsQuayLai')}")`);
-    k('E2 "Quay lại bản này" hỏi lại MỘT lần trước khi gửi', /Chắc chắn quay lại bản 1/.test(await chu(t, '#qt-mot-ban')) && goiKho('POST', '/quay-lai').length === 0);
+    await t.click('[data-khoi-phuc="1"]'); await doi(t, async () => /Khôi phục nội dung bản 1/.test(await chu(t, '#qt-mot-ban')));
+    k('E2 "Quay lại bản này" hỏi lại MỘT lần trước khi gửi', /Khôi phục nội dung bản 1/.test(await chu(t, '#qt-mot-ban')) && goiKho('POST', '/quay-lai').length === 0);
     await t.click(`#qt-mot-ban button:text-is("${QT.qt('lsQuayLaiCo')}")`);
     k('E2 quay lại gặp 409 → tải lại, báo, KHÔNG tự gửi lại', await doi(t, async () => /Có bản mới hơn/.test(await toast(t))) && goiKho('POST', '/quay-lai').length === 1);
-    await t.locator('[data-ban="1"] .cs-hi').click(); await t.locator('#qt-mot-ban').waitFor();
-    await t.click(`#qt-mot-ban button:has-text("${QT.qt('lsQuayLai')}")`); await t.click(`#qt-mot-ban button:text-is("${QT.qt('lsQuayLaiCo')}")`);
-    k('E2 quay lại → POST /quay-lai { so: 1, ban_goc: bản đang chạy } → bản MỚI "từ bản 1"', await doi(t, async () => goiKho('POST', '/quay-lai').length === 2 && /Đã quay lại nội dung bản 1/.test(await toast(t)))
+    await t.click('[data-khoi-phuc="1"]'); await t.click(`#qt-mot-ban button:text-is("${QT.qt('lsQuayLaiCo')}")`);
+    k('E2 quay lại → POST /quay-lai { so: 1, ban_goc: bản đang chạy } → bản MỚI "từ bản 1"', await doi(t, async () => goiKho('POST', '/quay-lai').length === 2 && /Đã khôi phục nội dung bản 1/.test(await toast(t)))
       && goiKho('POST', '/quay-lai')[1].than.so === 1 && goiKho('POST', '/quay-lai')[1].than.ban_goc === K.dangChay - 1 && K.ban[K.ban.length - 1].tu_ban === 1);
     const [xuat] = await Promise.all([t.waitForEvent('download'), t.click(`#xuat-nhap button:has-text("${QT.qt('xnXuat')}")`)]);
     const tep = fs.readFileSync(await xuat.path());
@@ -814,7 +812,7 @@ async function trinhDuyet(pw) {
   K.treNhap = 1500;
   await may('tat-giua-chung', { dn: false, ve: { ve: [...K.ve.entries()].find(([, a]) => a === 'linh')[0], het_han: '', quyen: ['nd_xem', 'nd_sua', 'nd_cap_nhat'], nguoi: { ten_dang_nhap: 'linh', ten_hien: 'Chủ quán Linh' } }, sua: true }, async ({ t }) => {
     await t.goto(URL0 + '/trangchu'); await t.locator('.cms-bar').waitFor();
-    await t.click('.cms-bar button.x');
+    await muc(t, 'thoatSua');
     await t.waitForTimeout(2200);
     k('D4 tắt sửa khi nháp còn đang tải → lời trả muộn KHÔNG bật lại lớp nháp (trang không hiện nháp)', (await chu(t, '[data-nd="today.k"]')) !== 'NHÁP TRẢ MUỘN' && (await t.locator('.cms-bar').count()) === 0, await chu(t, '[data-nd="today.k"]'));
   });
@@ -825,7 +823,7 @@ async function trinhDuyet(pw) {
     k('GT1 món chưa có thông tin: Chế độ sửa hiện MỘT ô trống (chữ .desc-wait) chỉ đúng đường POS; không còn ô ✎ Giới thiệu (mon.chiTiet)',
       await doi(t, async () => (await t.locator('.detail-desc.trong:visible').count()) === 1) && (await chu(t, '.detail-desc.trong')) === QT.qt('moTaTrong')
       && (await t.locator('.mon-gt').count()) === 0 && (await t.locator('[data-nd="mon.chiTiet"]').count()) === 0);
-    k('GT1 ô đó là 🔒 mon.thongTin', (await t.locator('.cms-lop .cms-pen.khoa[data-but="mon.thongTin"]').count()) >= 1);
+    k('GT1 ô đó là 🔒 mon.thongTin', (await giu(t, 'mon.thongTin')) && await doi(t, async () => /Lấy từ POS/.test(await toast(t))));
     await anh(t, '390_mon_mo_ta_trong');
   });
   await may('tiep-ra-ngoai', { dn: false }, async ({ t }) => {

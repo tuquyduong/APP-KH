@@ -1,20 +1,32 @@
 /* Chế độ sửa (/admin, KH-ADMIN-1) — CHÉP NGUYÊN giá trị CSS của demo PATCH30–39 (.cms-*, .cs-*); khác demo ghi viec/KH-ADMIN-1/doi_chieu_demo.md.
    Mọi luật chỉ có tác dụng khi .phone có lớp cms-on (đang sửa) hoặc trong khu quản trị — màn khách KHÔNG đổi khi không sửa. */
 
-/* viền chỗ sửa (demo [data-cms] / [data-lock]) — chỉ viền, không đổi bố cục */
+/* viền chỗ sửa (demo [data-cms] / [data-lock]) — chỉ viền, không đổi bố cục. KH-ADMIN-3c: nhấn giữ để sửa → chữ / ảnh không bị máy bôi đen hay mở bảng "Lưu ảnh" */
+.cms-on .screens, .cms-on .tabbar{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+.cms-on .screens [disabled]{ pointer-events:none; } /* nút mờ không nhận chạm → chạm rơi vào khối chứa, timCho tìm lại đúng chữ trên nút */
+.cms-on .cms-giu{ box-shadow:0 0 0 3px #C38C40; transition:box-shadow .45s; }
 .cms-on [data-nd]{ outline:1.5px dashed #C38C40; outline-offset:2px; }
 .cms-on [data-nd-khoa]{ outline:1px dotted rgba(138,126,120,.45); outline-offset:2px; }
-.cms-on .screen{ padding-bottom:calc(var(--thanh-cao, 52.5px) + var(--thanh-khe-man-sua, 117px)); }
-.cms-on .toast{ bottom:calc(var(--thanh-cao, 52.5px) + var(--thanh-khe-toast-sua, 97px)); }
-@media (min-width:1024px){ .cms-on .screen{ padding-bottom:170px; } .cms-on .toast{ bottom:150px; } } /* màn rộng: không có thanh tab dưới, giữ số cũ */
+.cms-khach .screen, .cms-on .screen{ padding-bottom:calc(var(--thanh-cao, 52.5px) + var(--thanh-khe-man-sua, 117px)); }
+.cms-khach .toast, .cms-on .toast{ bottom:calc(var(--thanh-cao, 52.5px) + var(--thanh-khe-toast-sua, 97px)); }
+@media (min-width:1024px){ :is(.cms-on, .cms-khach) .screen{ padding-bottom:170px; } :is(.cms-on, .cms-khach) .toast{ bottom:150px; } } /* màn rộng: không có thanh tab dưới, giữ số cũ */
+.cms-khach .ctw{ padding-bottom:calc(var(--thanh-cao, 52.5px) + var(--thanh-khe-man-sua, 117px)); }
 
-/* lớp phủ bút ✎ / 🔒 (demo .cms-pen — ở lớp riêng, không chèn vào màn) */
-.cms-lop{ position:absolute; inset:0; z-index:65; pointer-events:none; overflow:hidden; }
-.cms-lop .cms-pen{ display:grid; place-items:center; position:absolute; z-index:6; width:22px; height:22px; border-radius:50%; font-style:normal; font-size:12px;
-  background:#C38C40; color:#fff; box-shadow:0 1px 4px rgba(0,0,0,.2); pointer-events:auto; border:none; padding:0; font-family:inherit; cursor:pointer; }
-.cms-lop .cms-pen.ch{ background:#B42A60; }
-.cms-lop .cms-pen.khoa{ background:#2E2430; font-size:10.5px; }
-.cms-lop .cms-pen.nho{ width:20px; height:20px; font-size:10.5px; box-shadow:0 0 0 2px #fff; }
+/* lớp phủ: khung nâu quanh khối đang tắt (bản dùng thử .qt-an) — ở lớp riêng, không chèn vào màn; chỉ nhãn nhận chạm */
+.cms-lop{ position:absolute; inset:0 0 var(--thanh-cao, 52.5px) 0; z-index:65; pointer-events:none; overflow:hidden; } /* dừng trên thanh tab */
+@media (min-width:1024px){ .mr-tren ~ .cms-lop{ bottom:0; } }
+.cms-an{ position:absolute; border:2px dashed #8A5A12; border-radius:10px; }
+.cms-an button{ position:absolute; left:8px; top:-1px; transform:translateY(-50%); pointer-events:auto; border:none; border-radius:99px; background:#8A5A12; color:#fff; font:inherit; font-size:10.5px; font-weight:700; line-height:1.3; padding:4px 10px; white-space:nowrap; cursor:pointer; }
+.cms-an button::before{ content:""; position:absolute; inset:-11px -6px; } /* vùng chạm đủ to */
+.cms-dai{ position:absolute; left:0; right:0; top:0; z-index:66; pointer-events:none; padding:calc(var(--an-tren, 0px) + 3px) 8px 3px; background:#8A5A12; color:#fff; font-size:10.5px; font-weight:700; line-height:1.3; text-align:center; }
+/* ô ở nấc "Sắp ra mắt" (bản dùng thử .qt-sap): mờ phần ruột, nhãn giữ rõ; lớp bọc không đổi bố cục */
+.khoi-sap{ display:contents; }
+.khoi-sap > *{ position:relative; cursor:default; }
+.khoi-sap > * > *{ opacity:.45; filter:grayscale(.5); }
+.khoi-sap > *::before{ content:var(--chu-sap); position:absolute; right:8px; bottom:8px; left:auto; top:auto; width:auto; height:auto; z-index:3; border-radius:99px; background:#2E2430; color:#fff; font-size:10.5px; font-weight:700; line-height:1.7; padding:0 8px; white-space:nowrap; }
+.khoi-sap .khoa-nhan{ display:none; } .khoi-sap .hb-h.hb-khoa{ visibility:hidden; min-height:30px; } /* chưa mở thì không mời "Đăng nhập để mở khoá" */
+@media (max-width:767px){ .khoi-sap .hb-h.two{ visibility:hidden; min-height:30px; } } /* ô hẹp: nhãn đứng vào chỗ câu hỏi, không đè lên chữ */
+.khoi-sap > .ref-mini::before{ top:50%; bottom:auto; transform:translateY(-50%); } .khoi-sap > .ref-mini > :last-child{ visibility:hidden; }
 
 /* thanh nổi (demo .cms-bar) — đáy = chiều cao thanh tab dưới (--thanh-cao, thanh_duoi.css) + khe; số sau dấu phẩy chỉ là dự phòng khi thanh_duoi.css chưa nạp (số của thanh cũ) */
 .cms-bar{ display:none; position:absolute; left:10px; right:10px; bottom:calc(var(--thanh-cao, 52.5px) + var(--thanh-khe-sua, 33px)); z-index:70; align-items:center; gap:6px; padding:8px 8px 8px 12px; border-radius:16px;
@@ -23,7 +35,11 @@
 .cms-bar .cb-t{ flex:1; min-width:0; font-size:12.5px; font-weight:700; } .cms-bar .cb-t small{ display:block; font-size:10.5px; font-weight:500; color:#D9CFC6; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .cms-bar button{ border:none; font:inherit; font-size:11.5px; font-weight:700; padding:7px 9px; border-radius:10px; background:rgba(255,255,255,.14); color:#fff; cursor:pointer; white-space:nowrap; }
 .cms-bar button.pri{ background:#C38C40; } .cms-bar button.pri:disabled{ opacity:.45; } .cms-bar button.x{ background:none; padding:7px 4px; }
-.cms-bar .mn{ padding:7px 8px; }
+/* KH-ADMIN-3c: ☰ · câu nhắc · 👁 Như khách · Đăng (n) — luôn một hàng, nút cao 40 px */
+.cms-bar.show{ flex-wrap:nowrap; padding:7px; }
+.cms-bar button{ min-height:40px; } .cms-bar .mn{ flex:none; width:40px; display:grid; place-items:center; font-size:16px; padding:0; }
+.cms-bar .cb-t{ font-size:11.5px; font-weight:600; line-height:1.3; text-align:center; }
+.cms-bar .kh.on{ background:#fff; color:#2E2430; }
 
 /* bảng sửa (demo #sheetCms + .cs-*) */
 #sheetCms{ z-index:95; background:rgba(74,46,58,.12); } #sheetCms .panel{ max-height:62%; overflow-y:auto; } #sheetCms .panel.cao{ max-height:85%; } #sheetCms .panel.day{ height:85%; }
@@ -62,6 +78,7 @@
 .cs-cb button.dg{ color:#C9443F; }
 .cs-hi{ display:flex; gap:10px; align-items:center; padding:6px 0; } .cs-hi i{ font-style:normal; width:36px; height:36px; border-radius:10px; display:grid; place-items:center; font-weight:800; background:#F4EFE9; color:#9E281B; flex-shrink:0; }
 .cs-hi i.live{ background:#9E281B; color:#FFF6E0; } .cs-hi b{ display:block; font-size:12.5px; } .cs-hi small{ font-size:11px; color:var(--muted); }
+.cs-hi-chu{ flex:1; min-width:0; } .cs-kp{ flex:none; border:none; font:inherit; font-size:11.5px; font-weight:700; min-height:40px; padding:0 10px; border-radius:10px; background:#fff; color:#9E281B; box-shadow:0 0 0 1px rgba(215,185,129,.6); cursor:pointer; }
 .cs-go{ display:flex; flex-wrap:wrap; gap:6px; } .cs-go button{ border:none; font:inherit; font-size:12px; font-weight:700; padding:7px 11px; border-radius:12px; background:#fff; color:var(--ink); box-shadow:0 0 0 1px rgba(215,185,129,.6); cursor:pointer; }
 
 /* dòng của bảng danh sách / chữ của màn (khung theo .cs-todo, .cs-ch của demo) */
@@ -78,7 +95,7 @@
 .qt-khung{ padding:18px 16px 40px; display:grid; gap:10px; align-content:start; }
 .qt-khung h1{ font-size:20px; color:var(--pink-deep); }
 .qt-khung .cs-hi{ cursor:pointer; }
-/* KH-MENU-HL: nhãn "Kiểu Menu" ở đầu Menu — chỉ hiện khi đang ở Chế độ sửa (chạm ✎ của nó mở mục Kiểu Menu) */
+/* KH-MENU-HL: nhãn "Kiểu Menu" ở đầu Menu — chỉ hiện khi đang ở Chế độ sửa (nhấn giữ nó mở mục Kiểu Menu) */
 .cms-chi{ display:none; }
 .cms-on .cms-chi{ display:inline-flex; align-items:center; margin:0 0 10px; padding:6px 12px; border:1.5px dashed var(--golden); border-radius:99px; background:var(--white); color:var(--ink); font-size:13px; font-weight:700; }
 /* KH-ADMIN-3a: nút "✎ Chỉnh sửa App" đầu màn Tài khoản — chỉ máy từng vào /admin mới có phần tử này */

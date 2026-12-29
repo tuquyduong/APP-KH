@@ -14,6 +14,7 @@ import BannerHomNay from '../components/BannerHomNay.jsx';
 import TheMoi from '../components/TheMoi.jsx';
 import { MaiThe, NhanTet, dipHienTai, tetCo } from '../components/DipLe.jsx';
 import OTracNghiem from '../components/OTracNghiem.jsx';
+import KhoiSap from '../components/KhoiSap.jsx';
 import OGioVang, { dungCoGioVang } from '../components/OGioVang.jsx';
 import { IcoVe } from '../components/BieuTuong.jsx';
 import { GoiYHomNay } from '../components/KhoiGoiYMon.jsx';
@@ -91,9 +92,9 @@ function OKeHoachTrangChu({ dangNhap, daBiet, moKeHoach, moDangNhapTai }) {
   const so = dangNhap && daBiet ? viecNgay(bang, ngayChuoi(homNay)).filter((v) => !v.xong).length : null;
   const qua = dangNhap && daBiet ? quaHan(bang, homNay).length : 0; // số đỏ nhỏ: việc quá hạn (KH-UI-5c D1)
   return (
-    <KhoaTienIch dangNhap={dangNhap} tiep={taoDuongDan('kehoach')} moDangNhap={moDangNhapTai}>
+    <KhoiSap k="hien.home.cal"><KhoaTienIch dangNhap={dangNhap} tiep={taoDuongDan('kehoach')} moDangNhap={moDangNhapTai}>
       <OKeHoach homNay={homNay} soViec={so} quaHan={qua} mo={moKeHoach} />
-    </KhoaTienIch>
+    </KhoaTienIch></KhoiSap>
   );
 }
 
@@ -214,7 +215,7 @@ export default function TrangChu({ quangCao, moQuangCao, menu, dangNhap, daBiet 
           <div className="more-l"><span role="button" tabIndex={0} onClick={di(fmore.dich)} onKeyDown={(e) => { if (e.key === 'Enter') di(fmore.dich)(); }} {...ndDau('home.fmore')}>{fmore.chu}</span></div>
         </>
       )}
-      {dangNhap && moMoiBan && ndHien('hien.home.ref') && <TheMoiBan mo={moMoiBan} />}
+      {dangNhap && moMoiBan && ndHien('hien.home.ref') && <KhoiSap k="hien.home.ref"><TheMoiBan mo={moMoiBan} /></KhoiSap>}
       {/* KH-PHAP-LY-1: trong App iPhone không có chân trang web → lối vào thông tin người bán cho cả khách chưa đăng nhập (Tài khoản cần đăng nhập) */}
       {trongAppIphone() && moVe && <div className="more-l"><span role="button" tabIndex={0} onClick={moVe} onKeyDown={(e) => { if (e.key === 'Enter') moVe(); }} {...ndDau('ve.trangChu')}>{nd('ve.trangChu')}</span></div>}
     </Man>

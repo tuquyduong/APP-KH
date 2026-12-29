@@ -24,7 +24,7 @@ export const GIOI_THIEU = [
   chu('Trang chủ')('home.refb', 'Thẻ Mời bạn bè (cuối Trang chủ): dòng chính', 'Mời bạn bè, cùng nhận quà'),
   chu('Trang chủ')('home.refs', 'Thẻ Mời bạn bè (cuối Trang chủ): dòng phụ', 'Voucher khi bạn bè mua đơn đầu'),
   chu('Trang chủ')('home.refn', 'Thẻ Mời bạn bè (cuối Trang chủ): nút', 'Mời ›'),
-  bat('Trang chủ')('hien.home.ref', 'thẻ Mời bạn bè cuối Trang chủ'),
+  { ...bat('Trang chủ')('hien.home.ref', 'thẻ Mời bạn bè cuối Trang chủ'), baNac: true }, // KH-ADMIN-3c: Bật · Sắp ra mắt · Ẩn
 
   // ── Màn Giới thiệu bạn bè ──
   cM('gt.tieuDe', 'Mời bạn bè: tên màn', 'Giới thiệu bạn bè'),

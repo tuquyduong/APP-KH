@@ -8,6 +8,7 @@
 //   bien: tên chỗ điền {…} trong chữ — bản cập nhật phải giữ đủ.
 // Mục KHOÁ (không sửa ở App, /admin hiện 🔒 + chỉ đường): { khoa, man, ten, khoaBoi: 'pos' | 'tutinh' | 'khach', chiDuong } — chỉ dùng với ndDau().
 import { DANH_MUC, DICH } from './nd/index.js';
+import { KHOI_AN } from './khoiAn.js';
 
 const LOAI = ['chu', 'doan', 'anh', 'nut', 'danhsach', 'battat'];
 const KHOA_BOI = ['pos', 'tutinh', 'khach'];
@@ -91,6 +92,7 @@ export function kiemDanhMuc(ds) {
 const MUC = new Map(DANH_MUC.map((m) => [m.khoa, m]));
 let ban = { so_ban: 0, gia_tri: {} };
 let lopNhap = null; // Chế độ sửa (KH-ADMIN-1 D4): nháp của /admin + chữ đang gõ — CHỈ khoNoiDung / CheDoSua đặt khi có vé quản trị VÀ đang sửa
+let cachXem = null; // KH-ADMIN-3c, CHỈ CheDoSua đặt: 'sua' = thấy cả khối đang tắt (KHOI_AN) · 'khach' = đúng bản khách đang thấy (bỏ qua lớp nháp) · null = khách và mọi nơi khác
 let gocAnh = null; // địa chỉ kho nội dung (khoNoiDung.js đặt lúc nạp) — ghép vào ảnh kho ở MỘT chỗ khi vẽ; chưa đặt → giữ đường dẫn tương đối
 let nhoAnh = new WeakMap();
 let phien = 0;
@@ -104,7 +106,7 @@ function muc(khoa) {
 function lay(khoa) {
   const m = muc(khoa);
   if (!m || m.khoaBoi) { if (m && !BAN_THAT) throw new Error(`nd: "${khoa}" là mục khoá (${m.khoaBoi}) — chỉ dùng ndDau()`); return undefined; }
-  const nhap = lopNhap ? lopNhap[khoa] : undefined;
+  const nhap = lopNhap && cachXem !== 'khach' ? lopNhap[khoa] : undefined;
   if (nhap !== undefined && hopLe(m, nhap)) return nhap;
   const gt = ban.gia_tri[khoa];
   return gt !== undefined && hopLe(m, gt) ? gt : m.macDinh;
@@ -138,7 +140,7 @@ export function ndDs(khoa) {
 /** Mục bật / tắt có hai thẻ chọn (`chon`, vd Kiểu Menu) → chữ của lựa chọn đang dùng; mục khác → ''. */
 export const ndChon = (khoa) => { const m = muc(khoa); return m && Array.isArray(m.chon) ? m.chon[lay(khoa) === false ? 0 : 1] : ''; };
 /** Bật / tắt khối (khoá lạ ở bản thật → hiện). */
-export const ndHien = (khoa) => lay(khoa) !== false;
+export const ndHien = (khoa) => lay(khoa) !== false || (cachXem === 'sua' && khoa in KHOI_AN);
 /** Mục bật / tắt ba nấc (`baNac`) → 'mo' · 'sap' (Sắp ra mắt) · 'an'. */
 export const ndNac = (khoa) => { const v = lay(khoa); return v === false ? 'an' : v === 'sap' ? 'sap' : 'mo'; };
 /** Thuộc tính đánh dấu chỗ sửa: { 'data-nd': khoá } (+ 'data-nd-khoa' cho mục khoá) — Chế độ sửa dựa vào đây để viền vàng / hiện 🔒. */
@@ -159,7 +161,10 @@ export const banDangDung = () => ban;
 /** Lớp nháp của Chế độ sửa: { khoá: giá trị } — thắng bản đang chạy khi hợp lệ; null = bỏ lớp (khách KHÔNG BAO GIỜ có lớp này). */
 export function datLopNhap(lop) { lopNhap = laDoiTuong(lop) ? lop : null; bao(); }
 /** Đang ở Chế độ sửa (có lớp nháp) — khách luôn false. */
-export const dangXemNhap = () => lopNhap !== null;
+export const dangXemNhap = () => lopNhap !== null && cachXem !== 'khach';
+/** Chế độ sửa: 'sua' | 'khach' | null (xem `cachXem`). Tắt sửa / thoát thì PHẢI đặt lại null. */
+export function datCachXem(c) { if (c !== cachXem) { cachXem = c; bao(); } }
+export const dangThayCho = () => cachXem === 'sua';
 /** Địa chỉ kho nội dung (để ghép ảnh kho khi vẽ). */
 export function datGocAnh(goc) { gocAnh = String(goc || '').replace(/\/+$/, ''); nhoAnh = new WeakMap(); }
 /** Nghe bản mới (trả hàm bỏ nghe) — dạng của useSyncExternalStore. */
