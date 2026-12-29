@@ -8,12 +8,26 @@ Làm từng phần: (1) cầu nối, chưa nối vào màn nào; (2) nối vào 
 - B. Trong App Android mới: lưu, sửa, xoá việc, đăng xuất, đổi khách đều đồng bộ sang máy; Uống thuốc và Chu kỳ vẫn ẩn, không gửi.
 - C. Chuông tự ghi: lưu, xoá, xoá hết theo máy; máy mất tiếng thì gửi lại; đăng xuất giữa lúc đang gửi thì tiếng không quay lại.
 - D. Web thường, App iPhone, App Android bản cũ KHÔNG đổi gì: mọi bài thử cũ xanh, không thêm phần tử, không thêm chữ.
+- F. Phần 2: đăng xuất, đổi khách, xoá chuông trong lúc máy đang mất nối (hoặc làm ở Chrome ngoài App) thì lần nối sau máy vẫn xoá đủ; chạm lời nhắc là mở đúng ngày của việc.
 - E. Mọi chữ mới có khoá + `data-nd`, sửa được ở /admin.
 ## Phạm vi
 - viec/KH-AND-2/**
 - thiet_ke/HOP_DONG_CAU_NOI_ANDROID.md
 - src/androidMay.js
+- src/nhacAndroid.js
+- src/mayNhac.js
+- src/nhacMay.js
+- src/tiengNhac.js
+- src/thongBaoDay.js
+- src/dungKhung.js
+- src/main.jsx
+- src/App.jsx
+- src/pages/KeHoach.jsx
+- src/components/dungKeHoach.js
+- src/components/HopQuyenNhac.jsx
+- src/components/BangNgay.jsx
 - cong_cu/thu_KHAND2.js
+- cong_cu/thu_KHAND2B.js
 ## Cấm
 Không đổi `src/iphone.js` và hợp đồng iPhone, không đổi cửa POS, không gửi tên việc hay tiếng ra khỏi điện thoại, không thêm thư viện, không đụng phần riêng Áo dịp lễ, không gộp main.
 ## Câu hỏi
