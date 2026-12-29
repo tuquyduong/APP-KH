@@ -1,6 +1,6 @@
 // Tiếng nhắc việc khách TỰ GHI ÂM (KH-NHAC-2) — chỗ DUY NHẤT của App chạm micro (getUserMedia / MediaRecorder), kho IndexedDB tiếng ghi âm và việc phát tiếng.
 // Tiếng ghi âm CHỈ ở máy khách (IndexedDB `kh_tieng_nhac`; tệp lớn nên không dùng localStorage): KHÔNG gửi đi đâu, không vào tệp chuyển dữ liệu. Việc ở `kh_kehoach` chỉ giữ
-// `tieng: { id, ten, lan }` (tên + số lần lặp, không có âm thanh). Xoá kho khi Đăng xuất / khách khác đăng nhập (luuMay.js) và khi khách bấm xoá. Hết phiên (401) không xoá.
+// `tieng: { id, ten }` (không có âm thanh); số lần kêu là cài đặt chung ở chuongCuaBan.js. Xoá kho khi Đăng xuất / khách khác đăng nhập (luuMay.js) và khi khách bấm xoá. Hết phiên (401) không xoá.
 // App iPhone (KH-IOS-GHIAM, cầu nối v3): ghi âm như web (MediaRecorder trong khung), Lưu → IndexedDB + giao khung làm chuông nhắc (hàm 16), xoá → hàm 17.
 // Chỉ khi khung báo cau_noi >= 3 VÀ công tắc /admin `hien.ip.ghiAm` bật; khung cũ → ẩn như trước. Không tự viết lời gọi khung: mọi lời gọi qua src/iphone.js.
 import { trongAppIphone, daBietKhungV3, khungV3, luuTiengNhac, xoaTiengNhac } from './iphone.js';
@@ -25,11 +25,11 @@ export const soLanLap = (n) => (Number.isInteger(n) ? Math.min(LAP_TOI_DA, Math.
 export const lichLap = (lan) => Array.from({ length: soLanLap(lan) }, (_, i) => i * LAP_GIAY);
 /** Tên tiếng: bỏ khoảng trắng thừa, tối đa 30 ký tự; rỗng → "". */
 export const chuanTen = (ten) => String(ten == null ? '' : ten).trim().replace(/\s+/g, ' ').slice(0, TEN_TIENG_TOI_DA).trim();
-/** Phần của việc gắn với tiếng (đọc từ bản lưu / nhập): chỉ { id, ten, lan }; hỏng → null. */
+/** Phần của việc gắn với tiếng (đọc từ bản lưu / nhập): chỉ { id, ten }; bản lưu cũ có thêm `lan` → bỏ (KH-NHAC-3: số lần kêu dùng chung); hỏng → null. */
 export function tiengDoc(t) {
   if (!t || typeof t !== 'object' || Array.isArray(t) || typeof t.id !== 'string' || !MA_HOP_LE.test(t.id)) return null;
   const ten = chuanTen(t.ten);
-  return ten ? { id: t.id, ten, lan: soLanLap(t.lan) } : null;
+  return ten ? { id: t.id, ten } : null;
 }
 /** Tới giờ nhắc: phát tiếng của việc (`phat`) hay dùng Chuông của App; `thieu` = tên tiếng chưa có trên máy này (máy mới / đã xoá) để báo khách. */
 export function chonTiengPhat(tieng, dsId) {
@@ -109,6 +109,12 @@ export async function dsTieng(idb = khoMay()) {
 /** Một tiếng đầy đủ { id, ten, giay, blob } hoặc null. */
 export async function docTieng(id, idb = khoMay()) {
   try { return (await lamViec(idb, 'readonly', (b) => b.get(id))) || null; } catch { return null; }
+}
+/** Đổi tên một tiếng (đọc + ghi trong MỘT giao dịch: kho vừa bị xoá thì không ghi lại tiếng cũ). Tên trống / không còn tiếng / kho chặn → false. */
+export async function doiTenTieng(id, ten, idb = khoMay()) {
+  const moi = chuanTen(ten);
+  if (!moi) return false;
+  try { return !!(await lamViec(idb, 'readwrite', (b) => { const r = b.get(id); r.addEventListener('success', () => { if (r.result) b.put({ ...r.result, ten: moi }); }); return r; })); } catch { return false; }
 }
 /** Xoá một tiếng khỏi kho; App iPhone v3: xoá cả chuông của nó trong khung (hàm 17). */
 export async function xoaTieng(id, idb = khoMay()) {

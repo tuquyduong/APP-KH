@@ -1,6 +1,7 @@
 // Xe cộ · Uống thuốc · Chu kỳ của Kế hoạch (KH-UI-5f; tách khỏi kehoach.js ở KH-ND-3d A4 theo việc): đọc từ bản lưu trên máy + hàm đổi bản (mỗi hàm trả bản mới, lỗi nhập → null).
 // Chữ nằm ở danh mục (xe.* · thuoc.* · chuky.*); kehoach.js `export … from` lại để nơi gọi cũ không đổi.
 import { docNgay, jdChuoi, chuoiJd, GIO_RE, LOAI_XE, CHU_KY, lichTheoLoai, bayNgayThuoc, chuKyTrong } from './kehoachLap.js';
+import { tiengDoc } from './tiengNhac.js';
 
 export const so = (x, tu, den) => Number.isInteger(x) && x >= tu && x <= den;
 export const chuoiNgan = (x, dai) => (typeof x === 'string' ? x.slice(0, dai) : '');
@@ -30,8 +31,8 @@ export function xeDoc(x) {
 }
 export function thuocDoc(t) {
   if (!t || typeof t !== 'object' || typeof t.id !== 'string' || !t.id || !ten60(t.ten)) return null;
-  const gio = [...new Set((Array.isArray(t.gio) ? t.gio : []).filter((g) => GIO_RE.test(g)))].sort().slice(0, 3);
-  return gio.length ? { id: t.id, ten: ten60(t.ten), lieu: chuoiNgan(t.lieu, 40).trim(), ghi: chuoiNgan(t.ghi, 80).trim(), gio, den: docNgay(t.den) ? t.den : '', bd: docNgay(t.bd) ? t.bd : '', nhac: t.nhac !== false } : null;
+  const gio = [...new Set((Array.isArray(t.gio) ? t.gio : []).filter((g) => GIO_RE.test(g)))].sort().slice(0, 3), tieng = tiengDoc(t.tieng);
+  return gio.length ? { id: t.id, ten: ten60(t.ten), lieu: chuoiNgan(t.lieu, 40).trim(), ghi: chuoiNgan(t.ghi, 80).trim(), gio, den: docNgay(t.den) ? t.den : '', bd: docNgay(t.bd) ? t.bd : '', nhac: t.nhac !== false, ...(tieng ? { tieng } : {}) } : null;
 }
 export function thuocXongDoc(o) {
   const ra = {};
@@ -87,9 +88,9 @@ export const datNgayGiay = (bang, id, k, ngay) => (ngay === '' || docNgay(ngay) 
 
 // ----- UỐNG THUỐC (B1–B2): chỉ lưu trên máy -----
 /** Thêm thuốc: thiếu tên / không giờ hợp lệ → null. `trong` = 7 · 14 · 30 ngày hoặc 0 (dài ngày); `nay` = 'YYYY-MM-DD'. */
-export function themThuoc(bang, { ten, lieu, ghi, gio, trong }, nay) {
+export function themThuoc(bang, { ten, lieu, ghi, gio, trong, tieng }, nay) {
   const j = jdChuoi(nay), u = [7, 14, 30].includes(+trong) ? +trong : 0;
-  const t = j !== null && bang.thuoc.length < TOI_DA.thuoc && thuocDoc({ id: idMoi(), ten, lieu, ghi, gio, bd: nay, den: u ? chuoiJd(j + u - 1) : '', nhac: true });
+  const t = j !== null && bang.thuoc.length < TOI_DA.thuoc && thuocDoc({ id: idMoi(), ten, lieu, ghi, gio, bd: nay, den: u ? chuoiJd(j + u - 1) : '', nhac: true, tieng });
   return t ? { ...bang, thuoc: [...bang.thuoc, t] } : null;
 }
 export const xoaThuoc = (bang, id) => ({ ...bang, thuoc: bang.thuoc.filter((t) => t.id !== id), thuocXong: Object.fromEntries(Object.entries(bang.thuocXong).map(([k, v]) => [k, v.filter((x) => !x.startsWith(`${id}@`))])) });

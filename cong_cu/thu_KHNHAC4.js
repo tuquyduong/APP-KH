@@ -84,6 +84,10 @@ const J = JSON.stringify, bang = (a, b) => J(a) === J(b);
   k('C0 mẫu chữ không dùng lookbehind (Safari / iPhone dưới 16.4 trắng màn); lỗi bất ngờ thì giữ nguyên chữ', () => { const R0 = globalThis.RegExp; let kq; try { globalThis.RegExp = function () { throw new SyntaxError('may cu'); }; kq = HC.hieuCau('mai họp 9h', bay); } finally { globalThis.RegExp = R0; } return !/\(\?<[!=]/.test((doc('src/hieuCau.js') + doc('src/noiDung/coDinh/mauCau.js')).replace(/^\s*\/\/.*$/gm, '')) && kq.tieu === 'mai họp 9h' && kq.thay === false; });
   k('C1 MỘT lưới lịch tháng dùng chung cho màn Kế hoạch và bảng đặt nhắc', /<LichThang /.test(kh) && /<LichThang /.test(bn) && !/cal-grid/.test(kh + bn));
   k('C2 con lăn đủ 60 phút, không làm tròn 5 phút; Uống thuốc dùng cùng kiểu chọn giờ', /length: 60 \}/.test(bx) && !/\/ 5\) \* 5/.test(bx) && /<ChonGio /.test(ut) && /<ChonGio /.test(bn));
+  k('B5 (KH-NHAC-3) việc dạng cũ có chuông kèm số lần riêng: đọc nguyên việc, chuông giữ { id, ten }, số lần riêng thôi dùng (nay là cài đặt chung)', () => {
+    const kho = { m: { kh_kehoach: J({ v: 1, viec: [{ id: 'c8', ngay: '2026-12-28', gio: '20:00', tieu: 'Có tiếng riêng', nhac: 1200, xong: false, tieng: { id: 't1', ten: 'Mẹ gọi', lan: 3 } }] }) }, getItem(x) { return this.m[x] ?? null; }, setItem() {} };
+    const v = KH.docKeHoach(kho).viec[0]; return v.tieu === 'Có tiếng riêng' && v.nhac === 1200 && J(v.tieng) === J({ id: 't1', ten: 'Mẹ gọi' });
+  });
   const DM = (await nap('src/noiDung/nd/index.js')).DANH_MUC || [], co = (x) => DM.some((m) => m.khoa === x);
   k('C3 mọi thứ mới có mục ở /admin (chữ + công tắc ẩn hiện "Việc hôm nay")', ['kh.chamThe', 'kh.viecNay', 'hien.kh.viecNay', 'bn.tieuDat', 'bn.nutNhac', 'bn.seNhac', 'bn.gioQua', 'bx.goGio', 'dnv.hoan10', 'dnv.hoan60', 'ip.dai.moCaiDat'].every(co) && /ndHien\('hien\.kh\.viecNay'\)/.test(kh));
 
@@ -172,7 +176,7 @@ async function trinhDuyet(pw) {
   const CU = [
     V('c1', 'Cả ngày', '2026-12-28', ''), V('c2', 'Quá hạn có nhắc', '2026-12-28', '09:00'), { ...V('c3', 'Nhắc trước 3 ngày', '2026-12-28', ''), nhac: -3840 }, { ...V('c4', 'Trước 15 phút', '2026-12-28', '10:07'), nhac: 592 },
     V('c5', 'Mỗi 2 tuần đến ngày', '2026-12-14', '08:00', { lap: L('tuan', 2, '2027-06-01'), lanXong: ['2026-12-14'] }), V('c6', 'Sau khi xong', '2026-12-28', '', { lap: L('sau', 30), lanXong: [] }),
-    V('c7', 'Hằng ngày có mốc', '2026-12-01', '07:00', { lap: L('ngay'), lanXong: ['2026-12-27'], moc: '2026-12-20' }), V('c8', 'Có tiếng riêng', '2026-12-28', '20:00', { tieng: { id: 't1', ten: 'Mẹ gọi', lan: 3 } }), V('c9', '8 giờ tối mai gọi mẹ', '2026-12-28', ''),
+    V('c7', 'Hằng ngày có mốc', '2026-12-01', '07:00', { lap: L('ngay'), lanXong: ['2026-12-27'], moc: '2026-12-20' }), V('c8', 'Có tiếng riêng', '2026-12-28', '20:00', { tieng: { id: 't1', ten: 'Mẹ gọi' } }), V('c9', '8 giờ tối mai gọi mẹ', '2026-12-28', ''),
   ];
   await ca('viec cu', { viec: CU }, async (t) => {
     await mo(t); const truoc = await t.evaluate(() => JSON.parse(localStorage.getItem('kh_kehoach')).viec), hong1 = [];

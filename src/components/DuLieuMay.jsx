@@ -13,10 +13,10 @@ import { Med } from './BieuTuong.jsx';
 import { bam } from './bam.js';
 
 // Tài khoản › Dữ liệu trên máy (KH-IOS-WEB-3): lưu dữ liệu máy ra tệp / nhập lại từ tệp. Không mạng. Hàm thuần ở src/chuyenDuLieu.js.
-function Dong({ ten, phu, chon }) {
+function Dong({ bieuTuong, ten, phu, chon }) {
   return (
     <div className="menu-item acc-it" {...bam(chon)}>
-      <div className="ic"><Med ten="package" s={44} /></div>
+      <div className="ic"><Med ten={bieuTuong} s={44} /></div>
       <div className="t"><Chu k={ten} /><Chu k={phu} as="small" /></div>
       <div className="chev">›</div>
     </div>
@@ -73,8 +73,8 @@ export default function DuLieuMay({ sdt }) {
   if (!dauVet(sdt)) return null; // hồ sơ chưa về (bản tóm tắt trên máy không có số): chưa biết khách là ai → chưa cho lưu / nhập
   return (
     <>
-      {(!trongAppIphone() || v2) && <Dong ten="dl.luu" phu="dl.luu.phu" chon={moLuu} />}
-      <Dong ten="dl.nhap" phu="dl.nhap.phu" chon={() => oTep.current.click()} />
+      {(!trongAppIphone() || v2) && <Dong ten="dl.luu" bieuTuong="ra" phu="dl.luu.phu" chon={moLuu} />}
+      <Dong ten="dl.nhap" bieuTuong="vao" phu="dl.nhap.phu" chon={() => oTep.current.click()} />
       <input ref={oTep} type="file" accept=".json,application/json" onChange={docTep} hidden />
       {buoc && buoc.luu && (
         <BangNoi tieuDe={nd('dl.luu')} dong={dong}>
