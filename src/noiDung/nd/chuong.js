@@ -27,7 +27,7 @@ export const CHUONG = [
   cC('chuong.daGhi', 'Khối ghi âm: ghi xong', 'Đã ghi {giay} giây', { bien: ['giay'] }),
   cC('chuong.mayLan', 'Số lần kêu: câu hỏi', 'Kêu mấy lần mỗi lần nhắc?'),
   dC('chuong.mayLanPhu', 'Số lần kêu: giải thích (web, App Android)', 'Cách nhau 30 giây, tắt lời nhắc là thôi kêu. Chuông của App chỉ kêu một lần.'),
-  dC('chuong.mayLanPhuIp', 'Số lần kêu: giải thích (App iPhone)', 'Cách nhau 30 giây, bạn mở App là thôi kêu. Chuông của App chỉ kêu một lần.'),
+  dC('chuong.mayLanPhuIp', 'Số lần kêu: giải thích (App iPhone)', 'Cách nhau 30 giây. Bạn mở App, hoặc tắt lời nhắc trong App, là thôi kêu. Chuông của App chỉ kêu một lần.'),
   dC('chuong.khongCo', 'Máy không tự ghi âm được', 'Máy này chưa tự ghi âm được. Nhắc việc dùng Chuông của App.'),
   cC('chuong.loiKho', 'Báo máy không cho lưu cài đặt', 'Máy này không cho lưu (cửa sổ riêng tư?), chưa đổi được'),
   cC('chuong.cho', 'Báo khi App chưa lấy xong thông tin tài khoản', 'Đang lấy thông tin tài khoản, thử lại sau ít giây'),

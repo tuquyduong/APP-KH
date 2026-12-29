@@ -38,13 +38,13 @@ function DongMenu({ bieuTuong, ten, phu, chon }) {
 }
 
 /** Dòng "Chuông của bạn" (KH-NHAC-3): dòng phụ nói chuông mặc định đang dùng; máy không tự ghi âm được → ẩn. */
-function DongChuong({ chon }) {
+function DongChuong({ san, chon }) {
   const duoc = dungGhiAm(), { mac } = dungChuong();
   if (!duoc || !ndHien('hien.tk.chuong')) return null;
   return (
     <div className="menu-item acc-it" {...bam(chon)}>
       <div className="ic"><MedVe ten="mic" s={44} /></div>
-      <div className="t"><Chu k="chuong.tieuDe" />{mac ? <small {...ndDau('chuong.dangDung')}>{nd('chuong.dangDung', { ten: mac.ten })}</small> : <Chu k="chuong.phu" as="small" />}</div>
+      <div className="t"><Chu k="chuong.tieuDe" />{san && mac ? <small {...ndDau('chuong.dangDung')}>{nd('chuong.dangDung', { ten: mac.ten })}</small> : <Chu k="chuong.phu" as="small" />}</div>
       <div className="chev">›</div>
     </div>
   );
@@ -62,7 +62,7 @@ function PhienBanApp() {
   return <div className="care-disclaimer" {...ndDau('ip.phienBan')}>{nd('ip.phienBan', { phienBan: tt.phien_ban_app, goi: String(tt.ma_goi_web).slice(0, 7) })}</div>;
 }
 
-export default function TaiKhoan({ moHang, moNhapMa, luu, klLuu, moDon, moQR, moHoSo, moHoTro, moTracNghiem, moUuDai, moVi, moChuong, moMatKhau, moMoiBan, moVe, moTrang, moXoaTK, moQuaDaDoi, dangXuat }) {
+export default function TaiKhoan({ san = false, moHang, moNhapMa, luu, klLuu, moDon, moQR, moHoSo, moHoTro, moTracNghiem, moUuDai, moVi, moChuong, moMatKhau, moMoiBan, moVe, moTrang, moXoaTK, moQuaDaDoi, dangXuat }) {
   const tai = dungCua(cuaToi);
   dungQuan(); // số / Zalo / email của quán từ /quan (KH-HD-43) về → dòng Hỗ trợ hiện ngay
   const diem = dungCua(cuaDiem);
@@ -110,12 +110,12 @@ export default function TaiKhoan({ moHang, moNhapMa, luu, klLuu, moDon, moQR, mo
             </div>
             <Chu k="tk.nhomCaiDat" as="div" className="acc-g" />
             <DongMenu bieuTuong="name" ten="tk.thongTin" phu="tk.thongTin.phu" chon={moHoSo} />
-            <DongChuong chon={moChuong} />
+            <DongChuong san={san} chon={moChuong} />
             <DongCaiApp />
             <DongThongBao />
             {ndHien('hien.tk.mk') && <DongMenu bieuTuong="khoa" ten="tk.mk" phu={khach.co_mat_khau === false ? 'tk.mk.phuChua' : 'tk.mk.phu'} chon={moMatKhau} />}
             {ndHien('hien.tk.dulieu') && <DuLieuMay sdt={khach.sdt} />}
-            {iphone && ndHien('hien.ip.danhGia') && !daViet && <DongMenu bieuTuong="ticket" ten="ip.dg.ten" phu="ip.dg.phu" chon={() => { moVietDanhGia(); datDaViet(true); }} />}
+            {iphone && ndHien('hien.ip.danhGia') && !daViet && <DongMenu bieuTuong="chat" ten="ip.dg.ten" phu="ip.dg.phu" chon={() => { moVietDanhGia(); datDaViet(true); }} />}
             <NhomHoTroChinhSach moVe={moVe} moHoTro={moHoTro} moTrang={moTrang} />
             <Chu k="tk.dangXuat" as="div" className="acc-out" {...bam(dangXuat)} />
             {ndHien('hien.xoaTK') && <Chu k="xtk.lien" as="div" className="xtk-lien" {...bam(moXoaTK)} />}

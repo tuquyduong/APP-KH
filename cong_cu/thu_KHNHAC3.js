@@ -101,7 +101,7 @@ async function trinhDuyet(pw) {
   const html = docTho('index.html').replace(/<script type="module" src="\/src\/main.jsx"><\/script>/, '<script src="/bundle.js"></script>').replace(/<link[^>]*(googleapis|gstatic|preload)[^>]*>/g, '').replace('</head>', '<link rel="stylesheet" href="/bundle.css"></head>');
   const LM = await nap('src/luuMay.js'), SDT = '0901234567', URL_GOC = 'https://kh.test';
   const trinh = await pw.chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'] });
-  async function ca(ten, { rong = 390, cao = 844, luu = {}, tieng = [], khoiTao } = {}, chay) {
+  async function ca(ten, { rong = 390, cao = 844, luu = {}, tieng = [], khoiTao, toiHong = false } = {}, chay) {
     const ctx = await trinh.newContext({ ignoreHTTPSErrors: true, viewport: { width: rong, height: cao }, permissions: ['microphone'], deviceScaleFactor: process.env.LUU_ANH ? 2 : 1 });
     const t = await ctx.newPage(), loi = [];
     t.on('pageerror', (e) => loi.push(e.message));
@@ -120,7 +120,7 @@ async function trinhDuyet(pw) {
       if (p === '/bundle.css') return r.fulfill({ contentType: 'text/css', body: css });
       if (p === '/trong') return r.fulfill({ contentType: 'text/html', body: '<!doctype html>' });
       if (!p.startsWith('/api/')) return /\.[a-z0-9]+$/.test(p) ? r.fulfill({ status: 204, body: '' }) : r.fulfill({ contentType: 'text/html', body: html });
-      if (p === '/api/kh/toi') return json(200, { khach: { sdt: SDT, ten: 'Khách thử', ngay_tao: '2026-01-01 00:00:00', qr: 'QR' } });
+      if (p === '/api/kh/toi' && !toiHong) return json(200, { khach: { sdt: SDT, ten: 'Khách thử', ngay_tao: '2026-01-01 00:00:00', qr: 'QR' } });
       return json(500, { error: 'chưa giả', code: 'LOI_GIA' });
     });
     if (tieng.length) {
@@ -162,6 +162,10 @@ async function trinhDuyet(pw) {
     await anh(t, 'hoi_xoa'); await nut(man, 'Giữ lại').click(); await nut(hang('Ba dặn'), 'Xoá').click(); await nut(hang('Ba dặn'), 'Xoá').click(); await hang('Ba dặn').waitFor({ state: 'detached' });
     const v = (await doc(t, 'kh_kehoach')).viec[0];
     k('E5 xoá → mất khỏi kho, việc đang dùng về Chuông của App, việc và giờ nhắc còn nguyên', (await kho(t)).length === 1 && !v.tieng && v.nhac === 542 && v.tieu === 'Tưới cây', J(v));
+    await nut(hang('Mẹ nhắc'), 'Đổi tên').click(); await man.getByLabel('Tên chuông').press('Escape');
+    k('E6 đang đổi tên bấm Esc → thôi đổi tên', (await man.getByLabel('Tên chuông').count()) === 0);
+    await nut(hang('Mẹ nhắc'), 'Đổi tên').click(); await man.getByLabel('Tên chuông').fill('Mẹ nhắc mới'); await man.getByLabel('Tên chuông').press('Enter'); await hang('Mẹ nhắc mới').waitFor();
+    k('E6 đổi tên chuông đang mặc định → tên ở mặc định đổi theo', bang((await doc(t, 'kh_chuong')).mac, { id: 't2', ten: 'Mẹ nhắc mới' }), J(await doc(t, 'kh_chuong')));
     await nut(hang('Mẹ nhắc'), 'Xoá').click(); await nut(hang('Mẹ nhắc'), 'Xoá').click(); await hang('Mẹ nhắc').waitFor({ state: 'detached' });
     k('E6 xoá chuông đang mặc định → mặc định về Chuông của App, số lần kêu giữ', bang(await doc(t, 'kh_chuong'), { mac: null, lan: 3 }) && (await nut(hang('Chuông của App'), 'Mặc định').count()) === 1);
   });
@@ -171,8 +175,8 @@ async function trinhDuyet(pw) {
     k('F1 đang ghi: đếm giây "n / 25 giây"', /[1-9]\d* \/ 25 giây/.test(await man.locator('.tn-gio').innerText()), await man.locator('.tn-gio').innerText()); await anh(t, 'dang_ghi');
     await nut(man, 'Dừng').click(); await man.getByLabel('Tên chuông').waitFor(); await anh(t, 'dat_ten');
     k('F1 tên điền sẵn "Chuông 1"', (await man.getByLabel('Tên chuông').inputValue()) === 'Chuông 1');
-    await man.getByLabel('Tên chuông').fill('Con gọi'); await nut(man, 'Lưu').click(); await man.locator('.tn-dong', { hasText: 'Con gọi' }).waitFor();
-    k('F2 lưu → có trong danh sách và kho; không tự đổi mặc định; micro đã nhả', (await kho(t)).length === 1 && !((await doc(t, 'kh_chuong')) || {}).mac && (await t.evaluate(() => window.__luong.every((s) => s.getTracks().every((x) => x.readyState === 'ended')))));
+    await man.getByLabel('Tên chuông').fill('Con gọi'); await nut(man, 'Lưu').evaluate((b) => { b.click(); b.click(); }); await man.locator('.tn-dong', { hasText: 'Con gọi' }).waitFor();
+    k('F2 bấm đúp Lưu → chỉ MỘT bản, có trong danh sách và kho; không tự đổi mặc định; micro đã nhả', (await kho(t)).length === 1 && !((await doc(t, 'kh_chuong')) || {}).mac && (await t.evaluate(() => window.__luong.every((s) => s.getTracks().every((x) => x.readyState === 'ended')))));
     await nut(man, 'Bắt đầu ghi âm').click(); await nut(man, 'Dừng').waitFor(); await man.locator('.back-btn').click(); await t.waitForTimeout(300);
     k('F3 rời màn lúc đang ghi → micro nhả hết', await t.evaluate(() => window.__luong.length === 2 && window.__luong.every((s) => s.getTracks().every((x) => x.readyState === 'ended'))));
   });
@@ -192,6 +196,30 @@ async function trinhDuyet(pw) {
     const v = (await doc(t, 'kh_kehoach')).viec[0];
     k('G4 việc lưu { id, ten } của chuông vừa chọn', v.tieu === 'Gọi bà' && v.tieng.ten === 'Vừa ghi' && Object.keys(v.tieng).sort().join() === 'id,ten', J(v));
   });
+  await ca('Esc khi màn dưới vừa vẽ lại', { tieng: HAI, luu: { kh_kehoach: VIEC } }, async (t) => {
+    await moBang(t); await t.getByLabel('Tên việc').fill('Gọi bà'); await t.locator('.bn-hang .filter-pill').nth(1).click();
+    await nut(t.locator('.bn-tieng'), 'Thêm, sửa chuông ›').click();
+    const q = t.locator('.tn-quan-ly'); await nut(q.locator('.tn-dong', { hasText: 'Uống thuốc tối' }), 'Đổi tên').click(); await q.getByLabel('Tên chuông').fill('Tên khác'); await nut(q, 'Lưu tên').click();
+    await q.locator('.tn-dong', { hasText: 'Tên khác' }).waitFor(); await t.waitForTimeout(100); await t.keyboard.press('Escape'); await t.waitForTimeout(200);
+    k('G2 đổi tên chuông đang có việc dùng (màn Kế hoạch vẽ lại) rồi Esc → vẫn chỉ đóng bảng chuông', (await t.locator('[role=dialog]').count()) === 1 && (await t.getByLabel('Tên việc').inputValue()) === 'Gọi bà', await t.locator('[role=dialog]').count());
+    await t.keyboard.press('Escape'); await t.waitForTimeout(200);
+    k('G2 Esc lần nữa → đóng bảng đặt nhắc', (await t.locator('[role=dialog]').count()) === 0);
+  });
+  await ca('Chưa biết khách là ai', { tieng: HAI, toiHong: true, luu: { kh_chu: LM.dauVet('0999999999'), kh_kehoach: VIEC, kh_chuong: J({ mac: { id: 't2', ten: 'Mẹ nhắc tưới cây' }, lan: 2 }) } }, async (t) => {
+    await moBang(t); await t.getByLabel('Tên việc').fill('A'); await t.locator('.bn-hang .filter-pill').nth(1).click(); await t.waitForTimeout(400);
+    const chu = await t.locator('body').innerText(), khoi = await t.locator('.bn-tieng').count();
+    await mo(t, '/kehoach/uongthuoc'); await t.locator('.today-btn').click(); await t.waitForTimeout(300); const chu2 = await t.locator('body').innerText();
+    await mo(t, '/taikhoan/chuong'); await t.waitForTimeout(300); const chu3 = await t.locator('body').innerText(); await mo(t, '/taikhoan'); await t.waitForTimeout(300); const chu4 = await t.locator('body').innerText();
+    k('P1 máy còn chuông của người trước, chưa lấy được hồ sơ → không màn nào hiện tên chuông / cho nghe, xoá', khoi === 0 && ![chu, chu2, chu3, chu4].some((x) => /Mẹ nhắc|Uống thuốc tối/.test(x)) && (await kho(t)).length === 2, J([khoi, chu3.slice(0, 200)]));
+  });
+  await ca('Chuông mặc định mất tệp', { tieng: [['t1', 'Uống thuốc tối']], luu: { kh_chuong: J({ mac: { id: 'mat', ten: 'Đã mất' }, lan: 2 }) } }, async (t) => {
+    await moBang(t); await t.getByLabel('Tên việc').fill('A'); await t.locator('.bn-hang .filter-pill').nth(1).click(); const khoi = t.locator('.bn-tieng'); await khoi.locator('.filter-pill', { hasText: 'Uống thuốc tối' }).waitFor(); await t.waitForTimeout(150);
+    k('G7 chuông mặc định không còn trên máy → nhắc mới chọn Chuông của App, không báo "chưa có trên máy"', (await khoi.locator('.filter-pill.active').innerText()) === 'Chuông của App' && !/Đã mất/.test(await khoi.innerText()), await khoi.innerText());
+  });
+  await ca('Xoá toàn bộ Kế hoạch', { tieng: HAI, luu: { kh_kehoach: VIEC, kh_chuong: J({ mac: { id: 't2', ten: 'Mẹ nhắc tưới cây' }, lan: 3 }) } }, async (t) => {
+    await mo(t, '/kehoach'); await t.getByText('Xoá toàn bộ dữ liệu Kế hoạch').click(); const hoi = t.getByText(/Bấm lần nữa để xoá hết/); const cau = await hoi.innerText(); await hoi.click(); await t.waitForTimeout(400);
+    k('G8 câu hỏi lại nói rõ có xoá chuông tự ghi; xoá xong kho trống, mặc định về Chuông của App, số lần kêu giữ', /chuông tự ghi/.test(cau) && (await kho(t)).length === 0 && bang(await doc(t, 'kh_chuong'), { mac: null, lan: 3 }), J([cau, await doc(t, 'kh_chuong')]));
+  });
   await ca('Không mở khung chuông', { tieng: HAI, luu: { kh_chuong: J({ mac: { id: 't2', ten: 'Mẹ nhắc tưới cây' }, lan: 2 }) } }, async (t) => {
     await moBang(t); await t.getByLabel('Tên việc').fill('Tưới'); await t.locator('.nv-luu').click(); await t.locator('[role=dialog]').waitFor({ state: 'detached' });
     k('G5 đặt nhắc nhanh (không mở khung chuông) vẫn dùng chuông mặc định', ((await doc(t, 'kh_kehoach')).viec[0].tieng || {}).id === 't2');
@@ -205,6 +233,10 @@ async function trinhDuyet(pw) {
     await t.getByLabel('Tên thuốc').fill('Canxi'); const khoi = t.locator('.bn-tieng'); await khoi.locator('.filter-pill', { hasText: 'Uống thuốc tối' }).click(); await khoi.scrollIntoViewIfNeeded(); await anh(t, 'uong_thuoc');
     await t.locator('[role=dialog] .checkout-btn').click(); await t.locator('.med-card').waitFor();
     k('H1 thêm thuốc: chọn được chuông, lưu cùng thuốc', bang((await doc(t, 'kh_kehoach')).thuoc[0].tieng, { id: 't1', ten: 'Uống thuốc tối' }), J((await doc(t, 'kh_kehoach')).thuoc));
+  });
+  await ca('Thuốc mới lấy chuông mặc định', { tieng: HAI, luu: { kh_chuong: J({ mac: { id: 't2', ten: 'Mẹ nhắc tưới cây' }, lan: 2 }) } }, async (t) => {
+    await mo(t, '/kehoach/uongthuoc'); await t.locator('.today-btn').click(); await t.getByLabel('Tên thuốc').fill('Canxi'); await t.locator('[role=dialog] .checkout-btn').click(); await t.locator('.med-card').waitFor();
+    k('H2 thêm thuốc không chọn gì → dùng chuông mặc định', ((await doc(t, 'kh_kehoach')).thuoc[0].tieng || {}).id === 't2');
   });
   for (const lan of [1, 3]) {
     await ca(`Tới giờ, kêu ${lan} lần`, { tieng: HAI, luu: { kh_kehoach: VIEC, kh_chuong: J({ mac: null, lan }) } }, async (t) => {

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { bayGio } from '../bayGio.js';
-import { dungKeHoach, datNgayMo, hoSoKhach, tienIchCuaNhac, diDen } from './dungKeHoach.js';
+import { dongBoNhac, dungKeHoach, datNgayMo, hoSoKhach, tienIchCuaNhac, diDen } from './dungKeHoach.js';
 import { taoDuongDan } from '../duongDan.js';
 import { mocNhacTrong, phutTuGio, chuoiJd, dmNgan, tickLan, cacLan, daXongLan, jdChuoi } from '../kehoachLap.js';
 import { bangCoNhac, homNayTuGio } from '../kehoach.js';
@@ -55,7 +55,7 @@ export default function DaiNhacViec({ san, moNgay }) {
     return () => { clearInterval(id); document.removeEventListener('visibilitychange', hoi); dungTieng(); };
   }, []);
   if (!dai) return null;
-  const dong = () => { dungTieng(); datDai(null); };
+  const dong = () => { dungTieng(); datDai(null); dongBoNhac(); }; // App iPhone: bỏ luôn các lần kêu còn lại của lời nhắc này đang nằm trong máy
   const viecThat = dai.x && (dai.x.v.lui ? !dai.x.v.lui.ao : !dai.x.v.ao); // việc khách tự đặt mới có "Xong"; thuốc, xe, giỗ… đánh dấu ở tiện ích của nó
   const xong = () => { // chỉ đánh dấu khi lần đó còn CHƯA xong (tickLan là nút đảo): khách đã tick ở màn khác, đã dời / xoá việc thì chỉ đóng dải
     const g = dai.x.v.lui || { id: dai.x.v.id, ngay: dai.ngay }, b = mayBang.current, v = b.viec.find((y) => y.id === g.id), j = jdChuoi(g.ngay);

@@ -631,6 +631,19 @@ async function trinhDuyet(pw, k) {
     const sau = await doiDen(t, () => t.evaluate(() => { const d = Object.values(window.__dat); return d.length === 1 && d[0].sound === null; }));
     k('E6 (soát vòng 2) nhắc ĐÃ ĐẶT của việc trỏ tiếng t1 (3 nhắc có sound) đặt lại NGAY thành MỘT nhắc chuông App 09:02 — không chờ lần đồng bộ sau', truoc && sau, J(await t.evaluate(() => Object.values(window.__dat))));
   });
+  // ----- 5b. KH-NHAC-3: đổi số lần kêu ở Chuông của bạn → nhắc đã đặt đổi theo NGAY; tắt lời nhắc trong App → các lần kêu còn lại trong máy bỏ luôn
+  await ca('v3_solan', { khung: { cau_noi: 3 }, gieoTieng: true, luu: { kh_kehoach: VIEC_TIENG } }, async (t) => {
+    const so = (n) => doiDen(t, () => t.evaluate((x) => Object.keys(window.__dat).length === x, n));
+    await mo(t, '/taikhoan/chuong'); const truoc = await so(3);
+    await t.locator('.tn-lap .filter-pill', { hasText: '1 lần' }).click(); const sau = await so(1);
+    k('E11 đổi 3 lần → 1 lần: nhắc trong máy từ 3 còn 1, không cần mở lại App', truoc && sau, J(await t.evaluate(() => Object.values(window.__dat))));
+  });
+  await ca('v3_tat_nhac', { khung: { cau_noi: 3 }, gieoTieng: true, luu: { kh_kehoach: VIEC_TIENG } }, async (t) => {
+    await mo(t, '/trangchu'); const co = await doiDen(t, () => t.evaluate(() => Object.keys(window.__dat).length === 3));
+    await t.clock.runFor(135000); await t.locator('.dai-nhac').waitFor(); await t.locator('.dai-nhac .bao-don-tat').click();
+    const het = await doiDen(t, () => t.evaluate(() => Object.keys(window.__dat).length === 0));
+    k('E12 tới giờ lúc App đang mở, bấm tắt → không còn lần kêu nào chờ trong máy', co && het, J(await t.evaluate(() => Object.values(window.__dat))));
+  });
   // ----- 6. Web (không khung): như cũ
   await ca('web', {}, async (t, loi) => {
     await moKhungNhac(t);

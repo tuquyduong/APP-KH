@@ -19,7 +19,7 @@ const CUA_APP = ''; // "id" của hàng Chuông của App
  * Quản lý "Chuông của bạn" (KH-NHAC-3, chủ quán duyệt 28.12.2026): danh sách (nghe thử · đổi tên · xoá · đặt mặc định), ghi âm, số lần kêu dùng chung. Dùng ở màn /taikhoan/chuong và trong
  * bảng nổi mở từ lúc đặt nhắc (TiengNhac.jsx). `daLuu({ id, ten })` = vừa lưu chuông mới · `daDoi(id, ten)` = vừa đổi tên / xoá (ten '') — cho nơi đang chọn dở. Chỉ xin micro khi khách bấm "Bắt đầu ghi âm".
  */
-export default function ChuongCuaBan({ san = true, daLuu, daDoi }) {
+export default function ChuongCuaBan({ san = false, daLuu, daDoi }) {
   const duoc = dungGhiAm(), { bang, luu: luuBang } = dungKeHoach(san), { mac, lan } = dungChuong();
   const [ds, datDs] = useState([]), [daTai, datDaTai] = useState(false);
   const [pha, datPha] = useState('nghi'); // 'nghi' | 'ghi' | 'dat' (đã ghi, chờ đặt tên)
@@ -75,7 +75,7 @@ export default function ChuongCuaBan({ san = true, daLuu, daDoi }) {
       const tenDat = chuanTen(ten) || nd('tieng.tenMau', { so: ds.length + 1 });
       const r = await luuTieng({ ten: tenDat, blob: ban.blob, giay: ban.giay });
       if (r.loi) { bao(r.loi === 'KHUNG' ? 'tieng.loiMay' : 'tieng.khongLuu', true); return; } // KHÔNG báo "đã lưu" khi chưa lưu
-      if (daGo.current) return;
+      if (daGo.current) { if (daLuu) daLuu({ id: r.id, ten: tenDat }); return; } // khách đóng bảng trong lúc iPhone đang nhận chuông: vẫn chọn chuông vừa lưu
       dungNghe(); datBan(null); datPha('nghi'); await lamMoi();
       datNoi(nd('tieng.daLuu', { ten: tenDat }));
       if (daLuu) daLuu({ id: r.id, ten: tenDat });
@@ -113,7 +113,7 @@ export default function ChuongCuaBan({ san = true, daLuu, daDoi }) {
         {t ? <button type="button" className="tn-nghe" aria-label={nd('chuong.ngheAria', { ten: t.ten })} {...ndDau('chuong.ngheAria')} onClick={() => ngheThu(tep.current[id])}>▶</button> : <span className="tn-nghe tn-app"><Ico ten="bell" s={18} /></span>}
         <div className="tn-ten">
           {sua
-            ? <input className="tl-in" autoFocus maxLength={TEN_TIENG_TOI_DA} aria-label={nd('tieng.tenAria')} value={tenSua} onChange={(e) => datTenSua(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') doiTen(id); }} />
+            ? <input className="tl-in" autoFocus maxLength={TEN_TIENG_TOI_DA} aria-label={nd('tieng.tenAria')} value={tenSua} onChange={(e) => datTenSua(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') doiTen(id); if (e.key === 'Escape') { e.preventDefault(); dongHang(); } }} />
             : <><b {...(t ? {} : ndDau('tieng.chuong'))}>{t ? t.ten : nd('tieng.chuong')}</b><small {...ndDau(t ? 'tieng.giay' : 'chuong.coSan')}>{t ? nd('tieng.giay', { giay: t.giay }) : nd('chuong.coSan')}</small></>}
           {hoi && <small className="bn-loi" role="alert" {...ndDau('chuong.hoiLai')}>{nd('chuong.hoiLai')}</small>}
           {t && (
@@ -142,7 +142,7 @@ export default function ChuongCuaBan({ san = true, daLuu, daDoi }) {
         )}
         {pha === 'ghi' && (
           <>
-            <b className="tn-do" {...ndDau('tieng.dangGhi')}>{nd('tieng.dangGhi')}</b>
+            <b className="tn-do" {...ndDau('tieng.dangGhi')}>{nd('tieng.dangGhi', { giay: TIENG_TOI_DA_GIAY })}</b>
             <div className="tn-gio" {...ndDau('chuong.dem')}>{nd('chuong.dem', { giay, toiDa: TIENG_TOI_DA_GIAY })}</div>
             <div className="tn-vach"><i style={{ width: `${(giay / TIENG_TOI_DA_GIAY) * 100}%` }} /></div>
             {nut('tieng.dung', () => ghi.current && ghi.current.dung(), 'checkout-btn giua')}

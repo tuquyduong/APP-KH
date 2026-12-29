@@ -14,7 +14,11 @@ export default function BangNoi({ tieuDe, phu, dong, nhan, children }) {
   const diem = useRef(null), khung = useRef(null);
   const [dy, datDy] = useState(0);
   useEffect(() => {
-    const phim = (e) => { if (e.key !== 'Escape') return; const cac = document.querySelectorAll('.bang-noi'); if (cac[cac.length - 1] === khung.current) dong(); }; // hai bảng chồng nhau: Esc chỉ đóng bảng trên cùng
+    const phim = (e) => { // hai bảng chồng nhau: Esc chỉ đóng bảng trên cùng; preventDefault = đã có nơi xử lý (bảng con rời trang TRƯỚC khi bảng cha nghe cùng phím đó)
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      const cac = document.querySelectorAll('.bang-noi');
+      if (cac[cac.length - 1] === khung.current) { e.preventDefault(); dong(); }
+    };
     document.addEventListener('keydown', phim);
     return () => document.removeEventListener('keydown', phim);
   }, [dong]);

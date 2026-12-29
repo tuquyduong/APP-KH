@@ -29,7 +29,7 @@ export const KE_HOACH = [
   c('kh.leThang', 'Kế hoạch · tiêu đề ngày lễ trong tháng', 'Ngày lễ trong tháng'), c('kh.leTrong', 'Kế hoạch · tháng không có ngày lễ', 'Tháng này không có ngày lễ lớn.'),
   c('kh.ghiChuLich', 'Kế hoạch · ghi chú lịch', 'Lịch hiển thị âm dương lịch, tiết khí và ngày lễ. Gợi ý dưỡng sinh mang tính tham khảo theo thói quen ăn uống truyền thống.', null, 'doan'),
   c('kh.ghiChuLuu', 'Kế hoạch · ghi chú lưu trên máy', 'Việc và nhắc của bạn chỉ lưu trên máy này, không gửi đi đâu. Nhắc hiện khi bạn mở app.', null, 'doan'),
-  c('kh.xoaHoiLai', 'Kế hoạch · bấm lần nữa để xoá', 'Bấm lần nữa để xoá hết việc và nhắc lễ trên máy này'), c('kh.xoaHet', 'Kế hoạch · nút xoá toàn bộ dữ liệu', 'Xoá toàn bộ dữ liệu Kế hoạch trên máy này'),
+  c('kh.xoaHoiLai', 'Kế hoạch · bấm lần nữa để xoá', 'Bấm lần nữa để xoá hết việc, nhắc lễ và chuông tự ghi trên máy này'), c('kh.xoaHet', 'Kế hoạch · nút xoá toàn bộ dữ liệu', 'Xoá toàn bộ dữ liệu Kế hoạch trên máy này'),
   c('kh.daXoaHet', 'Kế hoạch · báo đã xoá dữ liệu', 'Đã xoá dữ liệu Kế hoạch trên máy này'), c('kh.khongXoaDuoc', 'Kế hoạch · báo máy không cho xoá', 'Trình duyệt không cho xoá dữ liệu trên máy này'),
   c('kh.loiKho', 'Kế hoạch · báo máy không cho lưu việc', 'Trình duyệt không cho lưu trên máy này (cửa sổ riêng tư?) — việc chưa được lưu'),
   c('kh.boDau', 'Kế hoạch · báo đã bỏ dấu xong', 'Đã bỏ đánh dấu xong'), c('kh.daXong', 'Kế hoạch · báo đã xong việc', 'Đã xong {tieu}', ['tieu']),
@@ -104,7 +104,7 @@ export const KE_HOACH = [
   c('dnv.nhac', 'Dải nhắc việc · câu nhắc', 'Nhắc việc: {chu}', ['chu']), c('dnv.nhieu', 'Dải nhắc việc · nhiều việc cùng lúc', '{so} việc cần nhớ — {tieu}', ['so', 'tieu']),
   c('dnv.xem', 'Dải nhắc việc · nút Xem', 'Xem'), c('dnv.tat', 'Dải nhắc việc · nút tắt (máy đọc màn hình)', 'Tắt thông báo'),
   c('dnv.xong', 'Dải nhắc việc · nút Xong', 'Xong'), c('dnv.hoan10', 'Dải nhắc việc · nhắc lại sau 10 phút', '10 phút nữa'), c('dnv.hoan60', 'Dải nhắc việc · nhắc lại sau 1 giờ', '1 giờ nữa'),
-  // ----- chuông tự ghi âm (KH-NHAC-2, KH-NHAC-3): khối "Chuông nhắc" lúc đặt nhắc (Lịch, Uống thuốc) + chữ dùng chung với bảng quản lý; chữ riêng của bảng: chuong.* ở nd/taiKhoan.js -----
+  // ----- chuông tự ghi âm (KH-NHAC-2, KH-NHAC-3): khối "Chuông nhắc" lúc đặt nhắc (Lịch, Uống thuốc) + chữ dùng chung với bảng quản lý; chữ riêng của bảng: chuong.* ở nd/chuong.js -----
   { khoa: 'hien.kh.ghiAm', man: 'Kế hoạch › Tiếng nhắc', ten: 'Hiện khối: chuông tự ghi âm (lúc đặt nhắc + Tài khoản › Chuông của bạn)', loai: 'battat', macDinh: true },
   // App iPhone (KH-IOS-GHIAM, cầu nối v3): công tắc RIÊNG — quán tắt ghi âm trong App iPhone (vd micro máy thật lỗi) mà web không đổi; tắt thì nhắc trên iPhone về chuông thường
   { khoa: 'hien.ip.ghiAm', man: 'Kế hoạch › Tiếng nhắc', ten: 'Hiện khối: chuông tự ghi âm TRONG APP IPHONE (tắt → App iPhone ẩn ghi âm và nhắc bằng chuông thường; web không đổi)', loai: 'battat', macDinh: true },

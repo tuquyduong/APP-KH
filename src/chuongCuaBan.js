@@ -31,8 +31,8 @@ export function ghiChuong(doi, k = kho) {
 }
 /** Số lần kêu mỗi lần nhắc của MỌI chuông tự ghi (Chuông của App luôn kêu một lần). */
 export const soLanKeu = () => docChuong().lan;
-/** Chuông cho một nhắc MỚI: chuông mặc định; máy không dùng được chuông tự ghi (công tắc tắt, khung iPhone cũ) → null = Chuông của App. */
-export const chuongChoNhacMoi = () => (ndHien('hien.kh.ghiAm') && ghiAmDuocPhep() ? docChuong().mac : null);
+/** Chuông cho một nhắc MỚI: chuông mặc định; chưa biết khách là ai (`san` false) hoặc máy không dùng được chuông tự ghi (công tắc tắt, khung iPhone cũ) → null = Chuông của App. */
+export const chuongChoNhacMoi = (san) => (san && ndHien('hien.kh.ghiAm') && ghiAmDuocPhep() ? docChuong().mac : null);
 /** Lời nhắc uống thuốc giờ `g` ngày Julius `j`: cùng giờ nhiều thuốc = MỘT lời nhắc → { tieng } của thuốc đầu tiên có chuông riêng, còn bật nhắc và chưa uống; không có → {} (Chuông của App). */
 export function chuongCuaGio(bang, g, j) {
   const co = bang.thuoc.find((t) => t.nhac && t.tieng && gioThuocChuaUong({ ...bang, thuoc: [t] }, j).includes(g));

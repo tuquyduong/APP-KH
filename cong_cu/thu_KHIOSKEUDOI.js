@@ -30,7 +30,7 @@ const CA = {
   ngoai: { khung: 0 }, v1: { khung: 1 }, v2: { khung: 2 }, v3: { khung: 3 },
   v3_tat: { khung: 3, tat: true }, v3_tuChoi: { khung: 3, quyen: 'denied' }, v3_chuaHoi: { khung: 3, quyen: 'prompt' },
   v3_nem: { khung: 3, schedule: 'nem' }, v3_treo: { khung: 3, schedule: 'treo' }, v3_ngoai60: { khung: 3, ngoai60: true },
-  v3_lanMoi: { khung: 3, lanMoi: true }, v3_doiCongTac: { khung: 3, doiCongTac: true }, v3_thieuTieng: { khung: 3, thieuTieng: true },
+  v3_lanMoi: { khung: 3, lanMoi: true }, v3_doiCongTac: { khung: 3, doiCongTac: true }, v3_thieuTieng: { khung: 3, thieuTieng: true }, v3_motLan: { khung: 3, lan: 1 },
 };
 const TEN = Object.keys(CA);
 
@@ -75,10 +75,10 @@ function idbGia() {
 
 // ═════ Luồng riêng: mỗi ca một bản mô-đun THẬT (iphone.js / tiengNhac.js / nhacMay.js) với Capacitor + IndexedDB giả ═════
 async function chayLuong({ ten }) {
-  const cfg = CA[ten], dat = new Map();
+  const cfg = CA[ten], dat = new Map(), lan = cfg.lan || LAN;
   const g = cfg.khung ? capGia(cfg, dat) : null;
   globalThis.window = g ? { Capacitor: g.cap } : {};
-  globalThis.localStorage = { getItem: (x) => (x === 'kh_chuong' ? J({ mac: null, lan: LAN }) : null), setItem() {}, removeItem() {} };
+  globalThis.localStorage = { getItem: (x) => (x === 'kh_chuong' ? J({ mac: null, lan }) : null), setItem() {}, removeItem() {} };
   const idb = idbGia();
   globalThis.indexedDB = idb;
   if (!cfg.thieuTieng) idb.kho.set('kh_tieng_nhac', new Map([['t1', { id: 't1', ten: TIENG.ten, giay: 2, mime: 'audio/mp4', blob: new Blob([new Uint8Array(8)]), luc: 1 }]]));
@@ -100,7 +100,7 @@ async function chayLuong({ ten }) {
   // "Nhắc của mốc đã đặt với chuông": mọi lần kêu (0 / 30 / 60 giây) có trong thông báo khung đang giữ với sound của tiếng
   const daDatDu = () => {
     const x = mocCua(), [y, m, d] = LAP.chuoiJd(x.j).split('-').map(Number);
-    return TN.lichLap(LAN).every((giay) => { const at = new Date(y, m - 1, d, 0, x.v.nhac, giay).getTime(); return [...dat.values()].some((n) => n.at === at && n.sound === 'tqd_tieng_t1.caf'); });
+    return TN.lichLap(lan).every((giay) => { const at = new Date(y, m - 1, d, 0, x.v.nhac, giay).getTime(); return [...dat.values()].some((n) => n.at === at && n.sound === 'tqd_tieng_t1.caf'); });
   };
   const dongBo = () => IP.dongBoNhacMay(NM.dsNhacMay(ban, BAY, undefined, { coTieng: TN.tiengLamChuongMay() ? TN.tiengCoTrenMay : null })); // = dungKeHoach.dongBoNhac
   await TN.hoiGhiAmMay(); // như App.jsx lúc mở App
@@ -158,6 +158,7 @@ function chinh() {
     const r = (x) => R[x] || {};
     k('A1 src/nhacMay.js xuất phatTrongTrang(mốc) — MỘT chỗ quyết định phát tiếng trong trang khi tới giờ', TEN.every((x) => r(x).coHam === true), J(R).slice(0, 300));
     k('A2 (a) khung v3 + quyền cho phép + đồng bộ thành công: mọi lần kêu của mốc đã đặt với chuông → KHÔNG phát trong trang', r('v3').phat === false && r('v3').daDat === true && r('v3').kq.da_dat === 3, J(r('v3')));
+    k('A2 cài đặt chung 1 lần → máy đặt đúng 1 nhắc, đủ rồi nên trang không phát thêm', r('v3_motLan').phat === false && r('v3_motLan').soDat === 1, J(r('v3_motLan')));
     k('A2 trước lần đồng bộ thành công đầu tiên (mở App, chưa đặt gì) → PHÁT', r('v3').truocDongBo === true, J(r('v3')));
     k('A3 (b) khung v3, công tắc hien.ip.ghiAm TẮT (nhắc không chuông) → phát', r('v3_tat').phat === true && r('v3_tat').daDat === false, J(r('v3_tat')));
     k('A4 (c) khung v2 / v1 + việc có tiếng → phát', r('v2').phat === true && r('v1').phat === true, J([r('v2'), r('v1')]));

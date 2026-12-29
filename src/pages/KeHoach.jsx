@@ -184,7 +184,7 @@ export default function KeHoach({ san = true, lui, moTienIch, moTracNghiem, coKe
           : <span {...bam(() => datHoiXoa(true))} {...ndDau('kh.xoaHet')}>{nd('kh.xoaHet')}</span>}
       </div>
 
-      {bangNgay && <BangNgay {...bangNgay} ngay={ngayChuoi(chon)} homNay={homNay} bang={bang} xung={xungKh} lam={lam} dong={() => datBangNgay(null)} />}
+      {bangNgay && <BangNgay {...bangNgay} san={san} ngay={ngayChuoi(chon)} homNay={homNay} bang={bang} xung={xungKh} lam={lam} dong={() => datBangNgay(null)} />}
       {bangQua && <BangQuaHan homNay={homNay} bang={bang} lam={lam} dong={() => datBangQua(false)} />}
       <Thongbao chu={tb} het={() => datTb('')} />
     </Man>

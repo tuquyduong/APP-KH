@@ -20,9 +20,9 @@ import { chuongChoNhacMoi } from '../chuongCuaBan.js';
 const GIO_MAC_DINH = '07:30', GIO_TOI_DA = 3;
 
 /** Bảng thêm thuốc (demo medForm): tên, liều, 1–3 giờ uống (bánh xe giờ 24h), ghi chú, "Uống trong" 7 / 14 / 30 ngày / dài ngày. */
-function FormThuoc({ bang, nay, luuBao, datTb, dong }) {
+function FormThuoc({ san, bang, nay, luuBao, datTb, dong }) {
   const [f, datF] = useState({ ten: '', lieu: '', ghi: '', trong: 14, gio: [GIO_MAC_DINH] });
-  const [tiengTay, datTieng] = useState(undefined), tieng = tiengTay === undefined ? chuongChoNhacMoi() : tiengTay; // chưa chọn tay → chuông mặc định
+  const [tiengTay, datTieng] = useState(undefined), tieng = tiengTay === undefined ? chuongChoNhacMoi(san) : tiengTay; // chưa chọn tay → chuông mặc định
   const [sai, datSai] = useState({}); // dòng giờ nào đang gõ chưa thành giờ
   const doi = (o) => datF((c) => ({ ...c, ...o }));
   const doiGio = (gio) => { doi({ gio }); datSai({}); }; // thêm / bỏ dòng: các ô gõ về lại con lăn
@@ -46,7 +46,7 @@ function FormThuoc({ bang, nay, luuBao, datTb, dong }) {
         </div>
       ))}
       {f.gio.length < GIO_TOI_DA && <div className="tl-acts"><span {...bam(() => doiGio([...f.gio, GIO_MAC_DINH]))} {...ndDau('thuoc.gioThem')}>{nd('thuoc.gioThem')}</span></div>}
-      <TiengNhac tieng={tieng} datTieng={datTieng} />
+      <TiengNhac san={san} tieng={tieng} datTieng={datTieng} macDinh={tiengTay === undefined} />
       <label className="tl-lb" {...ndDau('thuoc.ghi')}>{nd('thuoc.ghi')}</label><input {...ndDau('thuoc.ghiGoiY')} className="tl-in" aria-label={nd('thuoc.ghi')} placeholder={nd('thuoc.ghiGoiY')} maxLength={80} value={f.ghi} onChange={(e) => doi({ ghi: e.target.value })} />
       <label className="tl-lb" {...ndDau('thuoc.trongLb')}>{nd('thuoc.trongLb')}</label>
       <div className="pf-chips sm">{ndDs('thuoc.dot').map((d) => <button type="button" key={d.ngay} className={f.trong === +d.ngay ? 'on' : ''} onClick={() => doi({ trong: +d.ngay })}>{d.ten}</button>)}</div>
@@ -94,7 +94,7 @@ export default function UongThuoc({ homNay, san = true, veLich }) {
         })}
         <div className="tl-note" {...ndDau('thuoc.ghiChu')}>{nd('thuoc.ghiChu')}</div>
       </div>
-      {moForm && <FormThuoc bang={bang} nay={nay} luuBao={luuBao} datTb={datTb} dong={() => datMoForm(false)} />}
+      {moForm && <FormThuoc san={san} bang={bang} nay={nay} luuBao={luuBao} datTb={datTb} dong={() => datMoForm(false)} />}
       <Thongbao chu={tb} het={() => datTb('')} />
     </Man>
   );

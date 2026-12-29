@@ -172,7 +172,7 @@ async function trinhDuyet(pw) {
   const CU = [
     V('c1', 'Cả ngày', '2026-12-28', ''), V('c2', 'Quá hạn có nhắc', '2026-12-28', '09:00'), { ...V('c3', 'Nhắc trước 3 ngày', '2026-12-28', ''), nhac: -3840 }, { ...V('c4', 'Trước 15 phút', '2026-12-28', '10:07'), nhac: 592 },
     V('c5', 'Mỗi 2 tuần đến ngày', '2026-12-14', '08:00', { lap: L('tuan', 2, '2027-06-01'), lanXong: ['2026-12-14'] }), V('c6', 'Sau khi xong', '2026-12-28', '', { lap: L('sau', 30), lanXong: [] }),
-    V('c7', 'Hằng ngày có mốc', '2026-12-01', '07:00', { lap: L('ngay'), lanXong: ['2026-12-27'], moc: '2026-12-20' }), V('c8', 'Có tiếng riêng', '2026-12-28', '20:00', { tieng: { id: 't1', ten: 'Mẹ gọi', lan: 3 } }), V('c9', '8 giờ tối mai gọi mẹ', '2026-12-28', ''),
+    V('c7', 'Hằng ngày có mốc', '2026-12-01', '07:00', { lap: L('ngay'), lanXong: ['2026-12-27'], moc: '2026-12-20' }), V('c8', 'Có tiếng riêng', '2026-12-28', '20:00', { tieng: { id: 't1', ten: 'Mẹ gọi' } }), V('c9', '8 giờ tối mai gọi mẹ', '2026-12-28', ''),
   ];
   await ca('viec cu', { viec: CU }, async (t) => {
     await mo(t); const truoc = await t.evaluate(() => JSON.parse(localStorage.getItem('kh_kehoach')).viec), hong1 = [];
