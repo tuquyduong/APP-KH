@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { soNgayThang } from '../kehoachLap.js';
-import { nd } from '../noiDung/nd.js';
+import { docGioGo } from '../hieuCau.js';
+import { nd, ndDau } from '../noiDung/nd.js';
 import { CAO, ganLan } from '../lanSo.js';
 
 // Bánh xoay (KH-UI-5c): cột số vuốt được, dừng ở dòng giữa; phím ↑ ↓ cũng đổi. Không dùng ô giờ AM/PM của trình duyệt.
 const pad = (n) => String(n).padStart(2, '0');
 export const DS_GIO = Array.from({ length: 24 }, (_, i) => pad(i));
-export const DS_PHUT = Array.from({ length: 12 }, (_, i) => pad(i * 5));
+export const DS_PHUT = Array.from({ length: 60 }, (_, i) => pad(i)); // đủ từng phút (chủ quán 28.12.2026)
 export const DS_NGAY = Array.from({ length: 31 }, (_, i) => String(i));
 
-function Cot({ ds, gtri, doi, nhan }) {
+function Cot({ ds, gtri, doi, nhan, go }) {
   const ref = useRef(null), hen = useRef(0);
   const moi = useRef(null);
   moi.current = { gtri, doi, ds }; // cuộn trễ 90 ms phải dùng giá trị MỚI NHẤT, không phải bản của lần vẽ cũ
@@ -34,7 +35,7 @@ function Cot({ ds, gtri, doi, nhan }) {
   };
   return (
     <div className="bx-cot" ref={ref} tabIndex={0} role="spinbutton" aria-label={nhan} aria-valuetext={gtri} onScroll={khiCuon} onKeyDown={phim}>
-      {ds.map((x) => <div key={x} className={x === gtri ? 'on' : ''} onClick={() => doi(x)}>{x}</div>)}
+      {ds.map((x) => <div key={x} className={x === gtri ? 'on' : ''} onClick={() => (x === gtri && go ? go() : doi(x))}>{x}</div>)}
     </div>
   );
 }
@@ -46,15 +47,38 @@ function Khung({ children }) {
   return <div className="bx" ref={ref}>{children}</div>;
 }
 
-/** Giờ sự kiện: giờ 00–23 : phút 00–55 (bước 5). `gio` = 'HH:mm'; `doi('HH:mm')`. */
-export function BanhGio({ gio, doi }) {
-  const g = gio.slice(0, 2), p = pad((Math.round(+gio.slice(3) / 5) * 5) % 60);
-  return <Khung><Cot ds={DS_GIO} gtri={g} doi={(x) => doi(`${x}:${p}`)} nhan={nd('bx.gio')} /><b>:</b><Cot ds={DS_PHUT} gtri={p} doi={(x) => doi(`${g}:${x}`)} nhan={nd('bx.phut')} /></Khung>;
+/** Giờ 00–23 : phút 00–59. `gio` = 'HH:mm'; `doi('HH:mm')`; `go` = chạm vào số đang chọn (mở ô gõ giờ). */
+export function BanhGio({ gio, doi, go }) {
+  const g = gio.slice(0, 2), p = gio.slice(3);
+  return <Khung><Cot ds={DS_GIO} gtri={g} doi={(x) => doi(`${x}:${p}`)} nhan={nd('bx.gio')} go={go} /><b>:</b><Cot ds={DS_PHUT} gtri={p} doi={(x) => doi(`${g}:${x}`)} nhan={nd('bx.phut')} go={go} /></Khung>;
+}
+
+/**
+ * Chọn giờ (KH-NHAC-4): con lăn để sẵn; "Gõ giờ" hoặc chạm số đang chọn → ô gõ (7 · 730 · 18:30 · 18h30). `doi('HH:mm')`; `bao(true)` khi chữ gõ chưa thành giờ (giờ cũ giữ nguyên, nơi dùng chặn lưu).
+ * `phu` = nút thêm dưới "Gõ giờ" (vd "Cả ngày").
+ */
+export function ChonGio({ nhan, gio, doi, bao, phu }) {
+  const [dangGo, datGo] = useState(false), [chu, datChu] = useState('');
+  useEffect(() => { if (chu && docGioGo(chu) !== gio) { datChu(''); bao(false); } }, [gio]); // giờ đổi từ chỗ khác (câu gõ, bỏ giờ): chữ cũ trong ô không còn đúng
+  const mo = (g) => { datGo(g); datChu(''); bao(false); };
+  const goChu = (e) => { const v = e.target.value, g = docGioGo(v); datChu(v); bao(!!v.trim() && !g); if (g) doi(g); };
+  return (
+    <div className="nv-gio">
+      <div className="nv-gt">
+        {nhan}
+        <button type="button" onClick={() => mo(!dangGo)} {...(dangGo ? ndDau('bx.lanGio') : ndDau('bx.goGio'))}>{nd(dangGo ? 'bx.lanGio' : 'bx.goGio')}</button>
+        {phu}
+      </div>
+      {dangGo
+        ? <input className="nv-go" inputMode="numeric" autoComplete="off" maxLength={5} autoFocus aria-label={nd('bx.goAria')} {...ndDau('bx.goAria')} placeholder={gio} value={chu} onChange={goChu} />
+        : <BanhGio gio={gio} doi={doi} go={() => mo(true)} />}
+    </div>
+  );
 }
 
 /** Hẹn giờ nhắc khác: [0–30] ngày trước · lúc giờ : phút. `k` = { ngay, g }; `doi({ ngay, g })`. */
 export function BanhNhac({ k, doi }) {
-  const g = k.g.slice(0, 2), p = pad((Math.round(+k.g.slice(3) / 5) * 5) % 60), n = String(k.ngay);
+  const g = k.g.slice(0, 2), p = k.g.slice(3), n = String(k.ngay);
   return (
     <Khung>
       <Cot ds={DS_NGAY} gtri={n} doi={(x) => doi({ ngay: +x, g: k.g })} nhan={nd('bx.soNgay')} /><span data-nd="bx.truocLuc">{nd('bx.truocLuc')}</span>

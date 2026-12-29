@@ -2,19 +2,21 @@ import { useEffect, useRef, useState } from 'react';
 import { bayGio } from '../bayGio.js';
 import { dungKeHoach, datNgayMo, hoSoKhach, tienIchCuaNhac, diDen } from './dungKeHoach.js';
 import { taoDuongDan } from '../duongDan.js';
-import { mocNhacTrong, phutTuGio, chuoiJd, dmNgan } from '../kehoachLap.js';
+import { mocNhacTrong, phutTuGio, chuoiJd, dmNgan, tickLan, cacLan, daXongLan, jdChuoi } from '../kehoachLap.js';
 import { bangCoNhac, homNayTuGio } from '../kehoach.js';
+import { hoanNhac } from '../nhacHoan.js';
 import { Ico } from './BieuTuong.jsx';
 import { chonTiengPhat, docTieng, dsTieng, phatTieng } from '../tiengNhac.js';
 import { phatTrongTrang } from '../nhacMay.js';
 import { nd, ndPhan, ndDau } from '../noiDung/nd.js';
 import '../giaoDien/bao_don.css';
+import '../giaoDien/bang_ngay.css';
 
 const GIAY_HOI = 15; // so mốc nhắc với giờ POS mỗi ngần này giây
 // Dải "🔔 … " trên cùng MỌI màn khi App đang mở và vừa TỚI mốc nhắc của một việc (KH-UI-5c C2). Khuôn dải BaoDonXong (cùng lớp CSS), không dùng chung code.
 // Mỗi mốc chỉ báo một lần (nhớ trong bộ nhớ trang); mốc đã qua lúc chưa mở App không báo ở đây — thanh nhắc đầu màn Kế hoạch lo phần đó.
 export default function DaiNhacViec({ san, moNgay }) {
-  const { bang } = dungKeHoach(san);
+  const { bang, luu } = dungKeHoach(san);
   const [dai, datDai] = useState(null);
   const truoc = useRef(phutTuGio(bayGio())), daBao = useRef(new Set()), mayBang = useRef(bang);
   mayBang.current = bang;
@@ -41,7 +43,7 @@ export default function DaiNhacViec({ san, moNgay }) {
       truoc.current = nay;
       if (moi.length) {
         const x = moi[moi.length - 1];
-        datDai({ di: moi.length > 1 ? null : tienIchCuaNhac(x.v), ngay: chuoiJd(x.j), chu: moi.length > 1 ? nd('dnv.nhieu', { so: moi.length, tieu: x.v.tieu }) : `${x.v.tieu} (${x.v.gio || dmNgan(x.j)})` });
+        datDai({ di: moi.length > 1 ? null : tienIchCuaNhac(x.v), x: moi.length > 1 ? null : x, ngay: x.v.lui && !x.v.lui.di ? x.v.lui.ngay : chuoiJd(x.j), chu: moi.length > 1 ? nd('dnv.nhieu', { so: moi.length, tieu: x.v.tieu }) : `${x.v.tieu} (${x.v.gio || dmNgan(x.j)})` });
         const coTieng = moi.filter((m) => m.v.tieng).pop();
         if (coTieng) phatTiengViec(coTieng); else dungTieng();
         if (navigator.vibrate) { try { navigator.vibrate([200, 100, 200]); } catch { /* máy không cho rung */ } }
@@ -52,12 +54,27 @@ export default function DaiNhacViec({ san, moNgay }) {
     return () => { clearInterval(id); document.removeEventListener('visibilitychange', hoi); dungTieng(); };
   }, []);
   if (!dai) return null;
+  const dong = () => { dungTieng(); datDai(null); };
+  const viecThat = dai.x && (dai.x.v.lui ? !dai.x.v.lui.ao : !dai.x.v.ao); // việc khách tự đặt mới có "Xong"; thuốc, xe, giỗ… đánh dấu ở tiện ích của nó
+  const xong = () => { // chỉ đánh dấu khi lần đó còn CHƯA xong (tickLan là nút đảo): khách đã tick ở màn khác, đã dời / xoá việc thì chỉ đóng dải
+    const g = dai.x.v.lui || { id: dai.x.v.id, ngay: dai.ngay }, b = mayBang.current, v = b.viec.find((y) => y.id === g.id), j = jdChuoi(g.ngay);
+    const chua = v && cacLan(v, j, j).length > 0 && !daXongLan(v, j);
+    if (!chua || luu(tickLan(b, g.id, g.ngay, homNayTuGio(bayGio())))) dong();
+  };
+  const hoan = (phut) => { if (luu(hoanNhac(mayBang.current, dai.x, phutTuGio(bayGio()), phut, dai.di))) dong(); };
   return (
     <div className="nt-state on bao-don dai-nhac" role="status">
       <Ico ten="bell" s={18} />
       <div {...ndDau('dnv.nhac')}>{ndPhan('dnv.nhac', { chu: dai.chu })}{dai.thieu && <small className="dai-nhac-thieu" {...ndDau('tieng.thieu')}>{nd('tieng.thieu', { ten: dai.thieu })}</small>}</div>
-      <button type="button" className="bao-don-xem" onClick={() => { if (dai.di) diDen(taoDuongDan('tienich', { tienich: dai.di })); else { datNgayMo(dai.ngay, true); moNgay(); } dungTieng(); datDai(null); }} {...ndDau('dnv.xem')}>{nd('dnv.xem')}</button>
-      <button type="button" className="bao-don-tat" aria-label={nd('dnv.tat')} {...ndDau('dnv.tat')} onClick={() => { dungTieng(); datDai(null); }}><Ico ten="close" s={14} /></button>
+      <button type="button" className="bao-don-xem" onClick={() => { if (dai.di) diDen(taoDuongDan('tienich', { tienich: dai.di })); else { datNgayMo(dai.ngay, true); moNgay(); } dong(); }} {...ndDau('dnv.xem')}>{nd('dnv.xem')}</button>
+      <button type="button" className="bao-don-tat" aria-label={nd('dnv.tat')} {...ndDau('dnv.tat')} onClick={dong}><Ico ten="close" s={14} /></button>
+      {dai.x && (
+        <div className="dn-nut">
+          {viecThat && <button type="button" className="bn-xong" onClick={xong} {...ndDau('dnv.xong')}>{nd('dnv.xong')}</button>}
+          <button type="button" className="bn-phu" onClick={() => hoan(10)} {...ndDau('dnv.hoan10')}>{nd('dnv.hoan10')}</button>
+          <button type="button" className="bn-phu" onClick={() => hoan(60)} {...ndDau('dnv.hoan60')}>{nd('dnv.hoan60')}</button>
+        </div>
+      )}
     </div>
   );
 }

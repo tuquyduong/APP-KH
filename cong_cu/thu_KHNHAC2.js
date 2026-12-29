@@ -118,8 +118,8 @@ const quetFiles = (thuMuc) => fs.readdirSync(path.join(GOC, thuMuc), { recursive
   k('A4 TiengNhac.jsx chỉ gọi batDauGhiAm trong hàm bấm nút (không useEffect)', (tj.match(/batDauGhiAm\(/g) || []).length === 1 && !/useEffect\([^\n]*batDauGhiAm/.test(tj));
   k('Cấm: không tự viết lời gọi window.Capacitor; App iPhone nhận biết qua trongAppIphone() của src/iphone.js', !/Capacitor/.test(tn + tj) && /trongAppIphone/.test(tn) && /from '\.\/iphone\.js'/.test(tn));
   k('A4 TiengNhac.jsx ẩn hết khi ghiAmDuocPhep() sai và khi công tắc hien.kh.ghiAm tắt', /ghiAmDuocPhep\(/.test(tj) && /ndHien\('hien\.kh\.ghiAm'\)/.test(tj));
-  k('A2 BangNgay.jsx đặt khối tiếng trong khung "Hẹn giờ nhắc", chỉ khi có nhắc; truyền tieng vào nhap', /<TiengNhac /.test(bng) && /tieng/.test(bng.split('mo === \'nhac\'')[1] || '') && /\blap, tieng \}/.test(bng), 'BangNgay.jsx');
-  k('A2 DaiNhacViec.jsx phát tiếng đúng chỗ hẹn giờ nhắc sẵn có (hàm hoi) và dừng khi Tắt / Xem / gỡ component', /phatTieng\(/.test(dnv) && /\.tat\(\)/.test(dnv) && (dnv.match(/dungTieng\(\)/g) || []).length >= 5);
+  k('A2 BangNgay.jsx đặt khối tiếng trong khung chuông (KH-NHAC-4), chỉ khi có nhắc; truyền tieng vào nhap', /<TiengNhac /.test(bng) && /mo === 'nhac' && \([\s\S]*<TiengNhac /.test(bng) && /\{nhac && <TiengNhac /.test(bng) && /\blap, tieng \}/.test(bng), 'BangNgay.jsx');
+  k('A2 DaiNhacViec.jsx phát tiếng đúng chỗ hẹn giờ nhắc sẵn có (hàm hoi) và dừng khi Tắt / Xem / gỡ component', /phatTieng\(/.test(dnv) && /\.tat\(\)/.test(dnv) && /const dong = \(\) => \{ dungTieng\(\); datDai\(null\); \}/.test(dnv) && (dnv.match(/\bdong\(\)|=\{dong\}/g) || []).length >= 4 && /visibilitychange', hoi\); dungTieng\(\);/.test(dnv));
   const nhom = docTho('src/noiDung/manNhom.js'), nd = docTho('src/noiDung/nd/keHoach.js');
   k('A5 nhóm danh mục "Kế hoạch › Tiếng nhắc" gắn vào manNhom.js (KE_HOACH) — tới được ở /admin', /'Kế hoạch › Tiếng nhắc'/.test(nhom) && /'Kế hoạch › Tiếng nhắc'/.test(nd));
   k('A5 khối hien.kh.ghiAm (battat, mặc định BẬT) có trong danh mục', /khoa:\s*'hien\.kh\.ghiAm'[^}]*loai:\s*'battat'[^}]*macDinh:\s*true/.test(nd.replace(/\s+/g, ' ')));
@@ -181,7 +181,7 @@ async function trinhDuyet(pw) {
   const mo = async (t, duong) => { await t.goto(GOC_URL + duong); await t.waitForSelector('.phone'); };
   const luuTho = async (t) => JSON.parse(await t.evaluate(() => localStorage.getItem('kh_kehoach') || '{"viec":[]}')).viec;
   const bangNgay = (t) => t.locator('[role=dialog]');
-  const nutPill = (t, chu) => t.locator('.bn-hang .filter-pill', { hasText: chu });
+  const moChuong = (t) => t.locator('.bn-hang .filter-pill').nth(1).click(); // nút chuông (KH-NHAC-4: nhắc bật sẵn "Đúng giờ")
   const dsKho = (t) => t.evaluate(() => new Promise((xong, loi) => { // đọc thẳng IndexedDB (App không để lộ hàm ra window)
     const r = indexedDB.open('kh_tieng_nhac', 1);
     r.onsuccess = () => { const q = r.result.transaction('tieng').objectStore('tieng').getAll(); q.onsuccess = () => { r.result.close(); xong(q.result.map((x) => ({ ten: x.ten, giay: x.giay, co: x.blob && x.blob.size > 0 }))); }; q.onerror = () => loi(q.error); };
@@ -221,9 +221,9 @@ async function trinhDuyet(pw) {
     await mo(t, '/kehoach'); await t.getByText('Tháng 11 · 2026').waitFor();
     await t.locator('.cd.today').first().click(); await bangNgay(t).waitFor();
     await t.getByLabel('Tên việc').fill('Uống thuốc tối');
-    await nutPill(t, 'Hẹn giờ nhắc').click();
+    await moChuong(t); await t.locator('.bn-khung .filter-pill', { hasText: 'Không nhắc' }).click();
     const khoi = t.locator('.bn-tieng');
-    k('A5 khung "Hẹn giờ nhắc" chưa chọn nhắc: CHƯA có khối tiếng nhắc (việc không nhắc thì không cần tiếng)', (await khoi.count()) === 0);
+    k('A5 khung chuông chọn "Không nhắc": KHÔNG có khối tiếng nhắc (việc không nhắc thì không cần tiếng)', (await khoi.count()) === 0);
     await t.locator('.bn-khung .filter-pill').first().click();
     await khoi.waitFor();
     const chu = await khoi.innerText();
@@ -245,7 +245,7 @@ async function trinhDuyet(pw) {
     const kho = await dsKho(t).catch(() => null);
     k('A1 Lưu → tiếng nằm trong IndexedDB (đọc lại được); chip tên tiếng được chọn; hiện số lần lặp, mặc định "2 lần"', !!kho && kho.length === 1 && kho[0].ten === 'Uống thuốc tối' && kho[0].co === true && kho[0].giay >= 1 && kho[0].giay <= 25 && (await khoi.locator('.filter-pill.active', { hasText: '2 lần' }).count()) === 1, JSON.stringify(kho));
     await khoi.locator('.filter-pill', { hasText: '3 lần' }).click();
-    await bangNgay(t).getByRole('button', { name: 'Thêm', exact: true }).click(); await bangNgay(t).getByText('Việc của tôi · 1 việc').waitFor();
+    await t.locator('.nv-luu').click(); await bangNgay(t).waitFor({ state: 'detached' });
     const v = (await luuTho(t))[0];
     k('A2 việc lưu có tieng { id, ten, lan: 3 }; localStorage KHÔNG có âm thanh', v && v.tieng && v.tieng.ten === 'Uống thuốc tối' && v.tieng.lan === 3 && /^[A-Za-z0-9_-]+$/.test(v.tieng.id) && !/blob|base64|data:audio/i.test(await t.evaluate(() => JSON.stringify({ ...localStorage }))), JSON.stringify(v));
     k('E1 không lỗi JS', loi.length === 0, loi.join(' | '));
@@ -255,7 +255,7 @@ async function trinhDuyet(pw) {
   await ca('tuchoi', { mic: false, khoiTao: () => { navigator.mediaDevices.getUserMedia = () => { window.__mic++; return Promise.reject(new DOMException('no', 'NotAllowedError')); }; } }, async (t) => {
     await mo(t, '/kehoach'); await t.getByText('Tháng 11 · 2026').waitFor();
     await t.locator('.cd.today').first().click(); await bangNgay(t).waitFor();
-    await nutPill(t, 'Hẹn giờ nhắc').click(); await t.locator('.bn-khung .filter-pill').first().click();
+    await moChuong(t);
     const khoi = t.locator('.bn-tieng'); await khoi.waitFor();
     await khoi.getByRole('button', { name: /Ghi âm/ }).click();
     await khoi.getByText(/Chuông của App/).first().waitFor();
@@ -265,7 +265,7 @@ async function trinhDuyet(pw) {
   await ca('tu_dung', {}, async (t) => {
     await mo(t, '/kehoach'); await t.getByText('Tháng 11 · 2026').waitFor();
     await t.locator('.cd.today').first().click(); await bangNgay(t).waitFor();
-    await nutPill(t, 'Hẹn giờ nhắc').click(); await t.locator('.bn-khung .filter-pill').first().click();
+    await moChuong(t);
     const khoi = t.locator('.bn-tieng'); await khoi.waitFor();
     await khoi.getByRole('button', { name: /Ghi âm/ }).click(); await khoi.getByRole('button', { name: /Dừng/ }).waitFor();
     await t.waitForTimeout(800);
@@ -278,7 +278,7 @@ async function trinhDuyet(pw) {
   await ca('kho_chan', { khoiTao: () => { Object.defineProperty(window, 'indexedDB', { get() { throw new DOMException('blocked', 'SecurityError'); } }); } }, async (t) => {
     await mo(t, '/kehoach'); await t.getByText('Tháng 11 · 2026').waitFor();
     await t.locator('.cd.today').first().click(); await bangNgay(t).waitFor();
-    await nutPill(t, 'Hẹn giờ nhắc').click(); await t.locator('.bn-khung .filter-pill').first().click();
+    await moChuong(t);
     const khoi = t.locator('.bn-tieng'); await khoi.waitFor();
     await khoi.getByRole('button', { name: /Ghi âm/ }).click(); await khoi.getByRole('button', { name: /Dừng/ }).waitFor();
     await t.waitForTimeout(1200); await khoi.getByRole('button', { name: /Dừng/ }).click();
@@ -362,7 +362,7 @@ async function trinhDuyet(pw) {
   const moKhungNhac = async (t) => {
     await mo(t, '/kehoach'); await t.getByText('Tháng 11 · 2026').waitFor();
     await t.locator('.cd.today').first().click(); await bangNgay(t).waitFor();
-    await nutPill(t, 'Hẹn giờ nhắc').click(); await t.locator('.bn-khung .filter-pill').first().click();
+    await moChuong(t);
     await t.waitForTimeout(300);
   };
   await ca('iphone', { khoiTao: () => { window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: {} }; } }, async (t) => {

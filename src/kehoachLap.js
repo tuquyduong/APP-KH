@@ -69,7 +69,7 @@ export function ngayKeTiep(cal, d, m, homNay) {
 
 // ----- LẶP LẠI -----
 const KHOA_DON_VI = { ngay: 'lap.dvNgay', tuan: 'lap.dvTuan', thang: 'lap.dvThang', nam: 'lap.dvNam' };
-const KHOA_HANG = { ngay: 'lap.hangNgay', tuan: 'lap.hangTuan', thang: 'lap.hangThang', nam: 'lap.hangNam' };
+const KHOA_HANG = { ngay: 'lap.hangNgay', tuan: 'lap.hangTuan', thang: 'lap.hangThang', nam: 'lap.hangNam', namam: 'lap.hangNamAm' };
 /** Tên đơn vị lặp (ngày · tuần · tháng · năm) và kiểu "Hằng …" — chữ ở danh mục (lap.dv*, lap.hang*). */
 export const donViLap = (k) => nd(KHOA_DON_VI[k]);
 export const hangLap = (k) => nd(KHOA_HANG[k]);
@@ -98,6 +98,12 @@ export function cacLan(v, tuJ, denJ) {
     for (let j = Math.max(tuJ, j0); j <= cuoi; j++) { const x = tuJd(j), a = LUNAR.solar2lunar(x.d, x.m, x.y); if (a.d === 1 || a.d === 15) ra.push(j); }
     return ra;
   }
+  if (l.k === 'namam') { // hằng năm theo ngày ÂM của ngày bắt đầu (KH-NHAC-4): tháng nhuận → tháng thường; 30 mà tháng thiếu → 29 (amNgay)
+    const a = lichAm(j0), d = l.d30 && a.d === 29 && amSangDuong(30, a.m, a.y) === null ? 30 : a.d; // giỗ 30 âm mà năm bắt đầu thiếu; khách đã dời sang ngày khác thì theo ngày mới
+    if (j0 >= tuJ && j0 <= cuoi) ra.push(j0);
+    for (let y = Math.max(a.y + 1, tuJd(tuJ).y - 1); ; y++) { const j = amNgay(d, a.m, y); if (j === null || j > cuoi) break; if (j >= tuJ && j > j0) ra.push(j); }
+    return ra;
+  }
   if (l.k === 'ngay' || l.k === 'tuan') {
     const buoc = l.n * (l.k === 'tuan' ? 7 : 1);
     for (let j = j0 + Math.max(0, Math.ceil((tuJ - j0) / buoc)) * buoc; j <= cuoi; j += buoc) ra.push(j);
@@ -111,6 +117,16 @@ export function cacLan(v, tuJ, denJ) {
     if (j >= tuJ) ra.push(j);
   }
   return ra;
+}
+
+/** Đặt việc lặp MỚI: ngày bắt đầu = lần đầu tiên còn kịp nhắc sau `bay` (phút kiểu phutTuGio), để không sinh ngay một lần "quá hạn". Tháng / năm mà lần kế bị kẹp ngày cuối tháng thì giữ ngày đã chọn. */
+export function ngayDauLap(v, bay) {
+  const j0 = jdChuoi(v.ngay), phut = typeof v.nhac === 'number' ? v.nhac : gioPhut(v.gio) ?? 1439;
+  if (!v.lap || v.lap.k === 'sau' || (v.lap.k !== 'amlich' && j0 * 1440 + phut > bay)) return v.ngay;
+  const j = cacLan(v, j0, Math.max(j0, Math.floor(bay / 1440)) + 800).find((x) => x * 1440 + phut > bay);
+  if (j === undefined) return v.ngay;
+  const kep = v.lap.k === 'namam' ? lichAm(j).d !== lichAm(j0).d : ['thang', 'nam'].includes(v.lap.k) && tuJd(j).d !== tuJd(j0).d;
+  return kep ? v.ngay : chuoiJd(j);
 }
 
 /** Lần có ngày Julius `j` của `v` đã xử lý (xong / bỏ qua) chưa. */
@@ -232,7 +248,7 @@ export function nhacDangCo(bang, gioPos, homNay) {
   if (Number.isNaN(bay)) return [];
   const h = jd(homNay);
   return mocNhacTrong(bang, bay - (NHAC_TRUOC_TOI_DA + 2) * 1440, bay)
-    .filter((x) => bay < ketThuc(x.j, x.v.gio))
+    .filter((x) => !x.v.lui && bay < ketThuc(x.j, x.v.gio))
     .map((x) => ({ v: x.v, j: x.j, ngay: chuoiJd(x.j), chu: nd('lap.nhacDai', { khoang: khoangCon(bay, x.j, x.v.gio), tieu: x.v.tieu, khi: x.j === h ? x.v.gio || nd('lap.caNgayThuong') : dmNgan(x.j) }) }))
     .sort((p, q) => p.j - q.j);
 }
@@ -251,9 +267,6 @@ export function tachNgayCuoi(chu, homNay) {
   const ngay = ngayChuoi({ d, m, y });
   return docNgay(ngay) ? { tieu: t[1].trim(), ngay } : { tieu: goc, ngay: '' };
 }
-
-/** Ô tên của bảng ngày: hiểu ngày cuối chữ, trừ khi khách bấm "Không phải ngày" (`boNgay`) → giữ nguyên chữ. */
-export const tachNhanh = (chu, homNay, boNgay) => (boNgay ? { tieu: String(chu || '').trim(), ngay: '' } : tachNgayCuoi(chu, homNay));
 
 // ----- TÌM -----
 /** Bỏ dấu tiếng Việt, chữ thường (đ → d) để so tìm. */

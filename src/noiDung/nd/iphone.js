@@ -12,6 +12,7 @@ export const IPHONE = [
   bat('hien.ip.dai', 'Hiện khối: dải "Nhắc trên điện thoại" ở Kế hoạch (chỉ trong App iPhone)'),
   c('ip.dai.chu', 'Kế hoạch · dải xin bật nhắc trên điện thoại', 'Nhắc trên điện thoại'),
   c('ip.dai.nut', 'Kế hoạch · nút bật nhắc trên điện thoại', 'Bật'),
+  c('ip.dai.moCaiDat', 'Kế hoạch · nút mở Cài đặt khi khách đã từ chối thông báo', 'Mở Cài đặt'),
   c('ip.dai.tuChoi', 'Kế hoạch · hướng dẫn khi khách từ chối thông báo', 'Bạn chưa cho phép thông báo. Mở Cài đặt › Tứ Quý Đường › Thông báo để bật nhắc việc.', null, 'doan'),
   // ----- hộp xin quyền đúng lúc (KH-TB-IOS): hiện khi khách vừa lưu một nhắc mà iPhone chưa cho phép thông báo -----
   bat('hien.ip.hop', 'Hiện khối: hộp xin bật thông báo ngay khi khách vừa đặt một nhắc (chỉ trong App iPhone)'),
