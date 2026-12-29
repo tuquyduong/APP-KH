@@ -8,6 +8,7 @@ Phần 2 (nối vào App): bài KHAND2B trên mã phần 1 (chưa nối): 0 đ�
 Lần đầu ba đột biến không bị bắt (VS-moc, VS-dat-lai, VS-noi-chua-dn): đã bỏ một phép kiểm thừa trong mã và thêm ca G3, D6, D8.
 Soát độc lập vòng 1 (529dcd34): 0 nặng, 3 vừa, 5 nhẹ, người soát chạy ra cả 3 lỗi vừa. Ca mới, đỏ khi gỡ từng chỗ sửa (chạy ở /tmp/soat): VS-rot (V1, P1) · VS-rot-mai (V1b) · VS-cho-phep (R1, W1) · VS-doc-lai (Q1, Q2) · VS-lam-not (Q2)
 · VS-moc-doc (D9) · VS-con-tieng (D10) · VS-tran (D12) · VS-dau-rong (C9) · VS-dat-lai (D6) · VS-hoi-chong (B10, M7) · ba chỗ trước đó xanh oan: VS-dai-ip (T1), VS-moi (S2), VS-ghi-chu (S1).
-Có trình duyệt ở máy: KHAND2 31 · 0, KHAND2B 83 · 0 trước khi thêm W1 vào phần không trình duyệt (46 ca) và 37 ca Chromium.
+Soát vòng 2 (dff859d2): còn 1 vừa, App đang ẩn thì xoá nốt mà không đặt lại, mất nhắc. Ca U1, U2: gỡ chỗ sửa thì 84 đạt · 2 hỏng, có mã thì 86 · 0.
+Có trình duyệt ở máy: KHAND2 31 · 0, KHAND2B 86 · 0 (46 ca không trình duyệt, 40 ca Chromium).
 SỐ CA cong_cu/thu_KHAND2B.js: 46
 Phần 3 (chỗ khách thấy): các ca L, M, N, O viết cùng mã; đỏ trên mã phần 2 vì chưa có dải. Ca B10 (hỏi chồng làm chậm việc biết đã mất nối) do ca M7 trong Chromium lộ ra.

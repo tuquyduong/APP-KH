@@ -308,6 +308,16 @@ async function trinhDuyet(pw, k) {
     await veApp("localStorage.removeItem('kh_kehoach'); localStorage.setItem('kh_may_nhac_android', 'xoa_het'); indexedDB.deleteDatabase('kh_tieng_nhac')"); const z = await toi((y) => y.nhac.length === 0 && y.tieng.length === 0 && y.dau === '1');
     k('Q2 xoá Kế hoạch ở Chrome rồi quay lại: máy sạch, nhắc cũ không quay lại', z.nhac.length === 0 && z.tieng.length === 0 && z.dau === '1', J(z));
   });
+  await ca('U App bị ẩn', {}, async (t, { toi }) => {
+    const an = (co) => t.evaluate((x) => { Object.defineProperty(document, 'visibilityState', { get: () => (x ? 'hidden' : 'visible'), configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }, co);
+    await t.goto(`${GOC_URL}/kehoach`); await toi((y) => y.nhac.length === 2 && y.tieng.length > 0); await t.clock.runFor(500); await cho(50);
+    await t.evaluate(() => localStorage.setItem('kh_may_nhac_android', 'xoa_het')); await an(true); await toi(() => false, 700); const a = await toi(() => true);
+    k('U1 còn dấu xoá dở mà khách ẩn App: máy không bị xoá trống', a.nhac.length === 2, J([a.nhac.length, a.dau])); await an(false); await toi((y) => y.dau === '1' && y.nhac.length === 2);
+    await t.locator('#calHero').click(); await t.getByLabel('Tên việc').fill('tưới cây 10h'); await t.evaluate(() => { window.__may.im = true; }); await t.locator('.nv-luu').click();
+    await t.clock.runFor(300); await an(true); for (let i = 0; i < 55; i++) { await t.clock.runFor(100); await cho(5); }
+    await t.evaluate(() => { window.__may.im = false; }); const s = await toi((y) => y.nhac.length === 3, 12000);
+    k('U2 lưu việc đúng lúc máy im rồi về màn hình chính: máy sống lại thì việc mới vẫn tới', s.nhac.length === 3, `${s.nhac.length}`);
+  });
   await ca('R hết phiên lúc hộp hỏi quyền đang mở', { web: 'default', may: { quyen: 'chua_cho' } }, async (t, { toi, lay }) => {
     await t.goto(`${GOC_URL}/kehoach`); await toi((y) => y.nhac.length > 0); await t.clock.runFor(300); await cho(50);
     await t.evaluate(() => { Notification.requestPermission = () => new Promise((x) => { window.__traLoi = () => { window.__quyen = 'granted'; window.__may.quyen = 'cho_phep'; x('granted'); }; }); });

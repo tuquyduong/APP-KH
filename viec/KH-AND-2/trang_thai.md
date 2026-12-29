@@ -12,6 +12,6 @@ Nội dung mới sửa được ở /admin: nhóm "App Android" (`src/noiDung/nd
 ## Còn phải làm
 - Chủ quán xem màn (trang bấm thử). - Chạy với phần riêng thật trên máy ảo (Bước 6 của AND-2). - `assetlinks.json` thêm `delegate_permission/common.use_as_origin`, CHỈ cho com.tuquyduong.app, báo Face ID, giữ mọi vân tay. - `--day-du`.
 ## Soát độc lập
-Vòng 1 (529dcd34): CHƯA ĐẠT, 0 nặng, 3 vừa, 5 nhẹ; đã sửa hết: máy im rồi sống lại trên cùng cửa thì làm rơi lệnh xoá · hết phiên lúc hộp hỏi quyền đang mở thì nhắc quay lại máy · sửa Kế hoạch ở Chrome mà App đang mở không thấy. Vòng 2: chưa.
+Vòng 1 (529dcd34): CHƯA ĐẠT, 0 nặng, 3 vừa, 5 nhẹ; đã sửa hết: máy im rồi sống lại trên cùng cửa thì làm rơi lệnh xoá · hết phiên lúc hộp hỏi quyền đang mở thì nhắc quay lại máy · sửa Kế hoạch ở Chrome mà App đang mở không thấy. Vòng 2 (dff859d2): các lỗi cũ đã hết, còn 1 vừa (App đang ẩn thì xoá nốt mà không đặt lại nhắc), đã sửa đúng cách người soát đã thử, thêm ca U1, U2.
 ## Chưa kiểm
 Trong App Android thật và trên điện thoại thật; mới thử với phần riêng giả. Máy tính bảng. Khách khác đăng nhập ở Chrome khi App đang mở: mới đọc mã.

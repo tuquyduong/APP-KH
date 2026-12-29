@@ -404,11 +404,12 @@ export default function App() {
     let con = true;
     const dat = () => {
       lamNotLenhXoa();
-      if (dangNhap && daBiet && document.visibilityState === 'visible') { docLaiKeHoach(); dsTieng().then(() => { if (con) dongBoNhac(); }); }
+      if (dangNhap && daBiet) { docLaiKeHoach(); dsTieng().then(() => { if (con) dongBoNhac(); }); }
     };
-    if (dangNhap) dat(); else xoaHetMay();
-    document.addEventListener('visibilitychange', dat);
-    return () => { con = false; document.removeEventListener('visibilitychange', dat); };
+    if (dangNhap) dat(); else xoaHetMay(); // kể cả khi App vừa bị ẩn: xoá nốt hay máy vừa sống lại mà không đặt lại là mất nhắc
+    const hien = () => { if (document.visibilityState === 'visible') dat(); };
+    document.addEventListener('visibilitychange', hien);
+    return () => { con = false; document.removeEventListener('visibilitychange', hien); };
   }, [may, lanNoi, dangNhap, daBiet, dauNac()]);
 
   const quangCaoTho = chonQuangCao({ gioVang: gioVangPos, chuongTrinh, bayGio: bayGio(), quangCao: quangCaoPos }); // MỘT lần: dải các trang + banner Trang chủ cùng đọc (có thể là hai dòng POS khác nhau)
