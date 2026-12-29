@@ -1,0 +1,10 @@
+KH-NHAC-3 — đỏ → xanh
+Gốc main e02e2928 + bài mới, KHONG_TRINH_DUYET=1: KHNHAC3 1 đạt · 14 hỏng.
+Bài cũ đổi theo luật mới, chạy trên gốc (tĩnh): KHNHAC2 6 hỏng, KHIOSGHIAM 11 hỏng, KHIOSKEUDOI 4 hỏng, KHSUATONG3 1 hỏng. KHNHAC4 chỉ đổi dữ liệu mẫu của ca Chromium F3.
+Đột biến sau soát vòng 1: 9 / 9 bị bắt.
+SỐ CA cong_cu/thu_KHNHAC3.js: 21
+SỐ CA cong_cu/thu_KHNHAC2.js: 38
+SỐ CA cong_cu/thu_KHIOSGHIAM.js: 50
+SỐ CA cong_cu/thu_KHIOSKEUDOI.js: 21
+SỐ CA cong_cu/thu_KHSUATONG3.js: 18
+SỐ CA cong_cu/thu_KHNHAC4.js: 26
