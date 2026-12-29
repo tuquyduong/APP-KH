@@ -1,0 +1,4 @@
+KH-DIACHI-CU — đỏ → xanh
+Gốc main e02e2928 + bài mới: 2 đạt · 1 hỏng (src/diaChiGiao.js:102 còn mẫu nhìn lùi).
+Nhánh: 3 đạt · 0 hỏng. Đối chiếu thêm 300.000 chuỗi ghép ngẫu nhiên với mã gốc: 0 lệch.
+SỐ CA cong_cu/thu_KHDIACHICU.js: 3
