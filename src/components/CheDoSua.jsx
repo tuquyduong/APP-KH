@@ -93,7 +93,8 @@ export default function CheDoSua({ dsCombo, di, ds }) {
   const [ghiChu, datGhiChu] = useState('');
   const [dang, datDang] = useState(false);
   const [tb, datTb] = useState('');
-  const luotMo = useRef(0), dongNgoai = useRef(null); // luotMo: lần mở bảng gần nhất (đổi ý trong lúc chờ mạng → bỏ); dongNgoai: việc làm khi chạm ra ngoài bảng sửa
+  const luotMo = useRef(0), bangRef = useRef(null), dongNgoai = useRef(null); // luotMo, bangRef: người sửa đổi ý trong lúc chờ mạng thì bỏ lần mở đó; dongNgoai: việc làm khi chạm ra ngoài bảng sửa
+  bangRef.current = bang;
   const nhapRef = useRef({}), viecRef = useRef({}), layLai = useRef({}), daBaoCat = useRef(false); // layLai: { daTra, conLai } của lần đọc nháp gần nhất
   const khoDon = dungKho(cuaDon.kho);
   const [phone, datPhone] = useState(null); // khung .phone của App — chỉ có sau lần gắn đầu
@@ -206,11 +207,11 @@ export default function CheDoSua({ dsCombo, di, ds }) {
   const tat = () => { thoatQuanTri(); datBang(null); datKhach(false); datBat(false); datTb(qt('thoatXong')); };
   const dongBang = () => { datBang(null); datLopNhap(giaTriNhap(nhapRef.current)); };
   const moSua = async (khoa, khac = []) => {
-    const cu = nhapRef.current[khoa], luot = ++luotMo.current, cho = window.location.href;
+    const cu = nhapRef.current[khoa], luot = ++luotMo.current, cho = window.location.href, bangLuc = bangRef.current;
     const hen = setTimeout(() => datTb(qt('dangMo')), 500);
     const moi = (await taiNhap())[khoa];
     clearTimeout(hen);
-    if (luot !== luotMo.current || cho !== window.location.href || !dangSua()) return; // trong lúc chờ đã sang màn khác / bấm Như khách / mở chỗ khác / thoát
+    if (luot !== luotMo.current || bangLuc !== bangRef.current || cho !== window.location.href || !dangSua()) return; // trong lúc chờ đã sang màn khác / bấm Như khách / mở ☰ hay chỗ khác / đóng bảng / thoát
     datKhach(false); // đang Như khách mà mở bảng sửa (từ Chữ của màn này) → về cách xem sửa để thấy chữ đang gõ
     const doi = moi && (!cu || cu.luc !== moi.luc) && !laToi(moi.nguoi, docVe()); // nháp đổi do NGƯỜI KHÁC từ lần đọc trước
     datBang({ loai: 'sua', khoa, khac, canhBao: doi ? qt('nguoiKhacLuu', { luc: moi.luc, nguoi: tenNguoi(moi.nguoi) }) : '' });

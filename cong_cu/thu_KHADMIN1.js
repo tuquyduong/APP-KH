@@ -527,7 +527,7 @@ async function trinhDuyet(pw) {
   const toast = (t) => chu(t, '.toast.show');
   const hienBut = (t, khoa) => doi(t, async () => !!(await diem(t, khoa)));
   const moBut = async (t, khoa) => { await hienBut(t, khoa); await giu(t, khoa); await t.locator(`[data-bang-sua="${khoa}"]`).waitFor(); };
-  const boQua = async (t) => { await t.locator('#sheetCms').click({ position: { x: 8, y: 8 } }); await doi(t, async () => (await bang(t).count()) === 0); }; // chạm ra ngoài bảng = đóng không lưu
+  const boQua = async (t) => { await t.locator('#sheetCms').click({ position: { x: 8, y: 8 } }); if (!(await doi(t, async () => (await bang(t).count()) === 0, 700))) { await t.click(`#sheetCms .cs-undo:has-text("${QT.qt('boThayDoi')}")`); await t.waitForTimeout(200); await t.click('#sheetCms .cs-h button'); await doi(t, async () => (await bang(t).count()) === 0); } }; // chạm ra ngoài: chữ sai luật thì đóng, không lưu; danh sách sai luật thì ở lại → Bỏ thay đổi rồi Xong
   const tren = (t) => t.evaluate(() => location.pathname + location.search);
   const goiKho = (pt, duong) => K.goi.filter((g) => g.pt === pt && g.duong === duong);
 
@@ -618,6 +618,8 @@ async function trinhDuyet(pw) {
         const o2 = t.locator(`[data-bang-sua="${m.khoa}"] .cs-dong [aria-label="${t0}"]`);
         await o2.nth(0).fill('TLB'); await o2.nth(1).fill('TLB');
         k(`F2/D3 danh sách ${m.khoa}: hai dòng trùng → Lưu mờ + "hai dòng giống hệt"`, (await t.locator(`[data-bang-sua="${m.khoa}"] .cs-next`).isDisabled()) && /giống hệt/.test(await chu(t, `[data-bang-sua="${m.khoa}"]`)));
+        await t.locator('#sheetCms').click({ position: { x: 8, y: 8 } }); await t.waitForTimeout(300);
+        k(`D3 (KH-ADMIN-3c) danh sách ${m.khoa} sai luật: chạm nhầm ra ngoài → ở lại, còn đủ hai dòng vừa thêm`, (await o2.count()) >= 2 && (await o2.nth(1).inputValue()) === 'TLB');
       }
       await boQua(t);
     }

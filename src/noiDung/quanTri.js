@@ -139,6 +139,7 @@ const CHU = {
   luu: 'Lưu',
   dangLuu: 'Đang lưu…',
   boThayDoi: 'Bỏ thay đổi',
+  dongKhongLuu: 'Đóng, bỏ phần vừa gõ',
   veMacDinh: 'Về mặc định',
   xong: 'Xong',
   daLuu: 'Đã lưu nháp — khách chưa thấy',

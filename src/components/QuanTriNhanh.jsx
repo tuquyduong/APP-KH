@@ -42,6 +42,7 @@ export default function QuanTriNhanh({ bao, khiDoi }) {
   const [dang, datDang] = useState(false);
   const [hongTai, datHongTai] = useState(false);
   const [lich, datLich] = useState(null); // lịch hẹn giờ (KH-HEN-1); null = chưa đọc được → không hiện, lúc bấm Đăng vẫn đọc lại
+  const dongNgoai = useRef(null); // việc làm khi chạm ra ngoài bảng sửa (CheDoSuaBang đặt)
   const nhapRef = useRef({}), layLai = useRef({}); // layLai: { daTra, conLai } của lần đọc nháp gần nhất
   dungQuan(); // mục Hỗ trợ POS đã có thì khoá như ở Chế độ sửa
 
@@ -126,8 +127,8 @@ export default function QuanTriNhanh({ bao, khiDoi }) {
         </>
       )}
       {mSua && createPortal( // ra khung .phone như Chế độ sửa: để trong trang cuộn thì bảng nằm tít dưới, ngoài màn
-        <Tam dong={() => datSua(null)}>
-          <CheDoSuaBang key={mSua.khoa + (nhap[mSua.khoa] ? nhap[mSua.khoa].luc : '')} m={mSua} nhap={nhap[mSua.khoa]} soBan={soBan} coSua={coQuyen('nd_sua')} canhBao={sua.canhBao}
+        <Tam dong={() => (dongNgoai.current || (() => datSua(null)))()}>
+          <CheDoSuaBang ngoai={dongNgoai} key={mSua.khoa + (nhap[mSua.khoa] ? nhap[mSua.khoa].luc : '')} m={mSua} nhap={nhap[mSua.khoa]} soBan={soBan} coSua={coQuyen('nd_sua')} canhBao={sua.canhBao}
             khiGo={() => {}} khiDaLuu={async () => { await tai(); khiDoi(); datSua((s) => (s ? { ...s, canhBao: '' } : s)); }} bao={bao} dong={() => datSua(null)} />
         </Tam>, document.querySelector('.phone'))}
     </div>

@@ -151,7 +151,7 @@ function lyDo(m, v) {
 }
 
 /** Bảng sửa một mục. `nhap` = nháp trên máy chủ của khoá này (nếu có); `khiGo(v)` = xem trước trên trang; `khiDaLuu()` = tải lại nháp. */
-// "Xong" (KH-ADMIN-3c): đã đổi mà chưa Lưu → tự lưu nháp rồi mới đóng; sai luật thì ở lại, nói lý do. Chạm ra ngoài bảng (`ngoai`) cũng tự lưu; chữ sai luật thì đóng, bỏ phần vừa gõ và nói rõ. `khac` = các mục khác ở đúng chỗ vừa giữ.
+// "Xong" (KH-ADMIN-3c): đã đổi mà chưa Lưu → tự lưu nháp rồi mới đóng; sai luật thì ở lại, nói lý do. Chạm ra ngoài bảng (`ngoai`) cũng tự lưu; chữ sai luật thì đóng, bỏ phần vừa gõ và nói rõ (danh sách, áo dịp lễ: ở lại, vì mất là mất cả lượt sửa). Lưu hỏng (mất mạng, hết quyền) → có nút đóng không lưu. `khac` = các mục khác ở đúng chỗ vừa giữ.
 export default function CheDoSuaBang({ m, nhap, soBan, coSua, canhBao, khiGo, khiDaLuu, bao, dong, khac = [], moKhac, ngoai }) {
   const [v, datV] = useState(() => sao(nhap && hopLe(m, nhap.gia_tri) ? nhap.gia_tri : giaTriChay(m))); // nháp sai dạng (danh mục đổi loại…) → không vỡ bảng
   const [dang, datDang] = useState(false);
@@ -171,13 +171,14 @@ export default function CheDoSuaBang({ m, nhap, soBan, coSua, canhBao, khiGo, kh
     return duoc;
   };
   const luu = (gt) => lam(async () => { await luuNhap(m.khoa, gt, soBan); datGoc(gt); }, qt('daLuu'));
+  const [luuHong, datLuuHong] = useState(false);
   const xong = async (tuNgoai) => {
     if (dang) return;
     if (!daDoi) { dong(); return; }
     if (!coSua) { bao(qt('chiXem')); dong(); return; }
     if (soTai > 0) { bao(qt('anhDangNen')); return; }
-    if (ly) { bao(qt(tuNgoai ? 'boChuSai' : 'chuaLuuSai')); if (tuNgoai) dong(); return; }
-    if (await luu(v)) dong();
+    if (ly) { const bo = tuNgoai && m.loai !== 'danhsach'; bao(qt(bo ? 'boChuSai' : 'chuaLuuSai')); if (bo) dong(); return; }
+    if (await luu(v)) dong(); else datLuuHong(true);
   };
   useEffect(() => { if (!ngoai) return undefined; ngoai.current = () => xong(true); return () => { ngoai.current = null; }; });
   const boThayDoi = () => lam(async () => {
@@ -247,6 +248,7 @@ export default function CheDoSuaBang({ m, nhap, soBan, coSua, canhBao, khiGo, kh
       {ly && <div className="cs-hint loi">{ly}</div>}
       <button type="button" className="cs-next" disabled={!!ly || dang || soTai > 0 || !coSua} onClick={() => luu(v)}>{soTai > 0 ? qt('anhDangNen') : dang ? qt('dangLuu') : qt('luu')}</button>
       <button type="button" className="cs-undo" disabled={dang || !coSua || !(nhap || daDoi)} onClick={boThayDoi}>{qt('boThayDoi')}</button>
+      {luuHong && daDoi && <button type="button" className="cs-undo" data-dong-khong-luu="" disabled={dang} onClick={dong}>{qt('dongKhongLuu')}</button>}
       {m.bang !== 'dip' && <button type="button" className="cs-undo" disabled={dang || !coSua} onClick={veMacDinh}>{qt('veMacDinh')}</button>}
       {khac.length > 0 && <><div className="cs-l">{qt('choKhac')}</div><div className="cs-go" data-cho-khac="">{khac.map((x) => <button type="button" key={x.khoa} disabled={dang || daDoi} onClick={() => moKhac(x)}>{x.ten}</button>)}</div></>}
     </div>

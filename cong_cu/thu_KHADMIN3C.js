@@ -186,6 +186,14 @@ async function trinhDuyet(pw, { AN, QT }) {
     await t.locator('.tabbar [data-nd="tab.menu"], .tabbar >> text=Menu').first().click(); await t.waitForTimeout(2300);
     k('O3 giữ rồi sang Menu trong lúc chờ → bảng của Trang chủ không bật lên ở Menu', url(t) === '/menu' && (await t.locator('#sheetCms').count()) === 0, url(t));
   });
+  await may('mạng chậm, bảng khác', { sua: true }, async (t) => {
+    await vao(t); await t.locator('.phone.cms-on').waitFor();
+    await t.route('**/api/nd/nhap**', async (r) => { await new Promise((x) => setTimeout(x, 1500)); await r.fallback(); });
+    await giu(t, 'home.sub'); await t.locator('.cms-bar .mn').click(); await t.waitForTimeout(2000);
+    k('O4 giữ rồi mở ☰ trong lúc chờ → menu còn nguyên, bảng sửa không chen vào', (await t.locator('#sheetCms [data-menu]').count()) === 4 && (await t.locator('[data-bang-sua]').count()) === 0);
+    await t.locator('#sheetCms [data-menu="chuMan"]').click(); await t.locator('[data-chu-man="home.sub"]').click(); await t.locator('#sheetCms .cs-h button').click(); await t.waitForTimeout(2000);
+    k('O5 chọn một dòng rồi Đóng trong lúc chờ → không bảng nào bật lên', (await t.locator('#sheetCms').count()) === 0);
+  });
   await may('nút làm thật', { sua: true }, async (t) => {
     const con = () => t.evaluate(() => !!localStorage.getItem('kh_token'));
     await vao(t, '/taikhoan'); await t.locator('.phone.cms-on').waitFor(); const nut = t.locator('#account [data-nd="tk.dangXuat"]');
@@ -201,6 +209,25 @@ async function trinhDuyet(pw, { AN, QT }) {
     k('Q1 đã gõ rồi chạm ra ngoài → tự lưu nháp như "Xong", không mất chữ', await doi(t, async () => (await t.locator('#sheetCms').count()) === 0 && / A$/.test((pos.nd.nhap.get('home.sub') || {}).gia_tri || '')));
     await giu(t, 'home.sub'); await o.waitFor(); await o.fill('thiếu chỗ điền'); await ngoai();
     k('Q2 chữ sai luật rồi chạm ra ngoài → đóng, không gửi, nói rõ là không lưu', await doi(t, async () => (await t.locator('#sheetCms').count()) === 0 && /không lưu/.test(await chu(t, '.toast.show'))) && / A$/.test(pos.nd.nhap.get('home.sub').gia_tri));
+  });
+  await may('lưu hỏng', { sua: true }, async (t, pos) => {
+    pos.nd.nhap.set('home.sub', { khoa: 'home.sub', gia_tri: 'Nháp cũ — {khauHieu}', nguoi: 'linh', luc: '2026-12-09T09:30:00', ban_goc: 0 });
+    await vao(t); await t.locator('.phone.cms-on').waitFor();
+    await t.route('**/api/nd/nhap', (r) => (r.request().method() === 'PUT' ? r.fulfill({ status: 403, contentType: 'application/json', body: J({ error: 'Không đủ quyền', code: 'KHONG_DU_QUYEN' }) }) : r.fallback()));
+    await giu(t, 'home.sub'); const o = bangSua(t, 'home.sub').locator('input.cs-in'); await o.waitFor(); await o.fill((await o.inputValue()) + ' A'); await bangSua(t, 'home.sub').locator('.cs-h button').click();
+    k('Q4 lưu hỏng → bảng ở lại, giữ chữ, có nút đóng bỏ phần vừa gõ', await doi(t, async () => (await t.locator('[data-dong-khong-luu]').count()) === 1) && / A$/.test(await o.inputValue()));
+    await t.locator('[data-dong-khong-luu]').click();
+    k('Q5 đóng được, nháp cũ còn nguyên', await doi(t, async () => (await t.locator('#sheetCms').count()) === 0) && pos.nd.nhap.get('home.sub').gia_tri === 'Nháp cũ — {khauHieu}');
+  });
+  await may('sửa nhanh ở /admin', { sua: true }, async (t, pos) => {
+    await t.goto(URL0 + '/admin'); await t.locator('#qt-bang').waitFor(); await t.fill('#qt-nhanh .cs-tim', 'home.sub'); await t.click('[data-tim="home.sub"]');
+    const o = bangSua(t, 'home.sub').locator('input.cs-in'); await o.waitFor(); await o.fill((await o.inputValue()) + ' A'); await t.locator('#sheetCms').click({ position: { x: 8, y: 8 } });
+    k('Q6 /admin › ô Tìm: chạm ra ngoài bảng cũng tự lưu', await doi(t, async () => (await t.locator('#sheetCms').count()) === 0 && / A$/.test((pos.nd.nhap.get('home.sub') || {}).gia_tri || '')));
+  });
+  await may('màn rộng cuộn', { sua: true, rong: 1280, ban: TAT }, async (t) => {
+    await vao(t); await t.locator('.cms-an').first().waitFor();
+    await t.evaluate(() => { const s = document.querySelector('.screens'), e = document.querySelector('.cms-an[data-khoi-an="hien.home.cal"]').getBoundingClientRect(); s.scrollTop = e.top - 40; }); await t.waitForTimeout(300);
+    k('R1 màn rộng cuộn xuống: khung, nhãn nâu không nhận chạm trên thanh trên', await t.evaluate(() => { const n = document.querySelector('.mr-tren').getBoundingClientRect(); for (let x = 20; x < innerWidth; x += 12) for (const y of [n.top + 20, n.top + 40, n.top + 60]) { const h = document.elementFromPoint(x, y); if (h && h.closest('.cms-lop')) return false; } return document.querySelectorAll('.cms-an').length > 0; }));
   });
   await may('chỉ xem', { sua: true, quyen: ['nd_xem'] }, async (t, pos) => {
     await vao(t); await t.locator('.phone.cms-on').waitFor(); await giu(t, 'home.sub');
