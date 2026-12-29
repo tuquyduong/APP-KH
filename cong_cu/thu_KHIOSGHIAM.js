@@ -619,6 +619,14 @@ async function trinhDuyet(pw, k) {
     k('E10 bấm thêm Lưu + Ghi lại trong lúc chờ → vẫn ĐÚNG MỘT bản IndexedDB + MỘT lần hàm 16; không mở micro lần hai; khối về trạng thái thường', kho.length === 1 && g.length === 1 && (await khoi.count()) === 0 && (await t.evaluate(() => !document.querySelector('.tn-do'))), J({ kho: kho.length, g: g.length }));
     k('E9 không lỗi JS', loi.length === 0, loi.join(' | '));
   });
+  await ca('v3_dong_som', { khung: { cau_noi: 3, hoan: true }, gieoTieng: true }, async (t) => {
+    await moKhungNhac(t); const chon = t.locator('.bn-tieng'), khoi = await moQuanLy(t);
+    await ghiVaLuu(t, khoi);
+    for (let i = 0; i < 30 && !(await t.evaluate(() => !!window.__xongLuu)); i++) await t.waitForTimeout(100);
+    await t.keyboard.press('Escape'); await chon.locator('.filter-pill', { hasText: 'Uống thuốc tối' }).click();
+    await t.evaluate(() => window.__xongLuu()); await chon.locator('.filter-pill', { hasText: 'Tiếng iPhone' }).waitFor();
+    k('E10 (soát v2) đóng bảng lúc đang lưu rồi chọn chuông khác → chuông mới hiện trong danh sách, KHÔNG đè lựa chọn của khách', (await chon.locator('.filter-pill.active').innerText()) === 'Uống thuốc tối');
+  });
   // ----- 5. Xoá tiếng qua giao diện → hàm 17(id)
   await ca('v3_xoa', { khung: { cau_noi: 3 }, gieoTieng: true, luu: { kh_kehoach: VIEC_TIENG } }, async (t) => {
     await mo(t, '/kehoach');

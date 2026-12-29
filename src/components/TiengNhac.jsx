@@ -49,7 +49,7 @@ export default function TiengNhac({ tieng, datTieng, macDinh = false, san = fals
       </div>
       {mo && (
         <BangNoi tieuDe={nd('chuong.tieuDe')} phu={nd('chuong.phu')} dong={() => { datMo(false); lamMoi(); }}>
-          <ChuongCuaBan san={san} daLuu={(t) => { datTieng(t); datMo(false); lamMoi(); }} daDoi={(x, ten) => { if (id === x) datTieng(ten ? { id: x, ten } : null); }} />
+          <ChuongCuaBan san={san} daLuu={(t, muon) => { lamMoi(); if (!muon) { datTieng(t); datMo(false); } }} daDoi={(x, ten) => { if (id === x) datTieng(ten ? { id: x, ten } : null); }} />
         </BangNoi>
       )}
     </div>

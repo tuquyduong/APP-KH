@@ -17,7 +17,7 @@ const CUA_APP = ''; // "id" của hàng Chuông của App
 
 /**
  * Quản lý "Chuông của bạn" (KH-NHAC-3, chủ quán duyệt 28.12.2026): danh sách (nghe thử · đổi tên · xoá · đặt mặc định), ghi âm, số lần kêu dùng chung. Dùng ở màn /taikhoan/chuong và trong
- * bảng nổi mở từ lúc đặt nhắc (TiengNhac.jsx). `daLuu({ id, ten })` = vừa lưu chuông mới · `daDoi(id, ten)` = vừa đổi tên / xoá (ten '') — cho nơi đang chọn dở. Chỉ xin micro khi khách bấm "Bắt đầu ghi âm".
+ * bảng nổi mở từ lúc đặt nhắc (TiengNhac.jsx). `daLuu({ id, ten }, muon)` = vừa lưu chuông mới (`muon`: lưu xong SAU khi khách đã đóng bảng) · `daDoi(id, ten)` = vừa đổi tên / xoá (ten '') — cho nơi đang chọn dở. Chỉ xin micro khi khách bấm "Bắt đầu ghi âm".
  */
 export default function ChuongCuaBan({ san = false, daLuu, daDoi }) {
   const duoc = dungGhiAm(), { bang, luu: luuBang } = dungKeHoach(san), { mac, lan } = dungChuong();
@@ -75,7 +75,7 @@ export default function ChuongCuaBan({ san = false, daLuu, daDoi }) {
       const tenDat = chuanTen(ten) || nd('tieng.tenMau', { so: ds.length + 1 });
       const r = await luuTieng({ ten: tenDat, blob: ban.blob, giay: ban.giay });
       if (r.loi) { bao(r.loi === 'KHUNG' ? 'tieng.loiMay' : 'tieng.khongLuu', true); return; } // KHÔNG báo "đã lưu" khi chưa lưu
-      if (daGo.current) { if (daLuu) daLuu({ id: r.id, ten: tenDat }); return; } // khách đóng bảng trong lúc iPhone đang nhận chuông: vẫn chọn chuông vừa lưu
+      if (daGo.current) { if (daLuu) daLuu({ id: r.id, ten: tenDat }, true); return; } // khách đã đóng bảng trong lúc iPhone đang nhận chuông
       dungNghe(); datBan(null); datPha('nghi'); await lamMoi();
       datNoi(nd('tieng.daLuu', { ten: tenDat }));
       if (daLuu) daLuu({ id: r.id, ten: tenDat });
