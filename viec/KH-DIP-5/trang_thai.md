@@ -61,3 +61,7 @@ Câu lệnh ra đúng cỡ: so với vật trong ảnh, không ghi cm: "only hal
 
 29.12 08:53: "Thêm các topping đào giao tuyết yến, cho bát tàu hũ có topping. Có mật quế hoa nữa" → hai mẫu `hinh/topping_80..81`, bố cục như 78, 79: bát tàu hũ có nhựa đào (đào giao), tuyết yến, mật quế hoa; bày riêng bát nhựa đào, bát tuyết yến, bình mật quế hoa. 80 mặt sơn mài đỏ (ĐỀ XUẤT) · 81 khay đồng. Đủ 81 mẫu trên trang. CHỜ chọn.
 Câu lệnh: "soaked peach gum, glossy transparent amber jelly nuggets"; "soaked snow swallow, tragacanth gum, translucent milky-white cloud-like jelly flakes"; "golden osmanthus honey syrup with tiny osmanthus blossoms".
+
+29.12 13:00: THÍCH mẫu 81. Sửa: "Thay hạt sen bằng hoa atiso. Làm thêm các mẫu để có cảm giác khai trương tưng bừng thêm tí và mẫu chỉ thay hạt sen. Giữ tất cả các mẫu đừng xoá mẫu nào" → năm mẫu `hinh/tung_bung_82..86`, đều từ mẫu 81, đĩa hạt sen thành hoa atiso khô: 82 chỉ thay hạt sen "Ăn lành, uống lành, khoẻ từ bữa hằng ngày" · 83 hoa tươi và kim tuyến "Vị lành chọn kỹ, trà ấm mời bạn" · 84 đèn vàng lung linh "Mời bạn vào, dùng một bữa lành" · 85 cắt băng khánh thành (ĐỀ XUẤT) "Mở cửa đón bạn, mời chén trà lành" · 86 hoa quả sung túc "Bốn mùa, mỗi ngày một chén lành". Đủ 86 mẫu trên trang. CHỜ chọn.
+Trong thố canh vẫn còn vài hạt sen (chưa đổi, đã báo chủ quán). Hoa atiso vẽ là atiso xanh tím (Cynara), không phải atiso đỏ (lạc thần).
+Cách ghép: mặt bàn luôn lấy từ ảnh 82 cho nét, chỉ lấy phông nền từ ảnh mới; phần trên nối thêm 286 hàng tường trơn + kim tuyến. Main App khách mới nhất 29.12 12:40: `37ff7e98`.
