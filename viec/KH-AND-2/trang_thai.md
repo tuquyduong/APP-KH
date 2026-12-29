@@ -14,10 +14,11 @@ Nội dung mới sửa được ở /admin: nhóm "App Android" (`src/noiDung/nd
 ## Soát độc lập
 Vòng 1 (529dcd34): CHƯA ĐẠT, 0 nặng, 3 vừa, 5 nhẹ; đã sửa hết: máy im rồi sống lại trên cùng cửa thì làm rơi lệnh xoá · hết phiên lúc hộp hỏi quyền đang mở thì nhắc quay lại máy · sửa Kế hoạch ở Chrome mà App đang mở không thấy. Vòng 2 (dff859d2): các lỗi cũ đã hết, còn 1 vừa (App đang ẩn thì xoá nốt mà không đặt lại nhắc), đã sửa đúng cách người soát đã thử, thêm ca U1, U2.
 ## Kiểm lần cuối
-HEAD ĐÃ KIỂM: 97d1d01cf89bf5b0d83ebd53d90a50af37f04f7d (đã ghép main `4456662a`). `KHONG_TRINH_DUYET=1 --day-du` 213 đạt · 0 hỏng; `KHONG_TRINH_DUYET=1 cong.js chay` ĐẠT. KHAND2B có trình duyệt 86 · 0.
+HEAD ĐÃ KIỂM: d3d8f95bb75d7331b116c08f4b806ca024c138ff
+Bản này đã ghép main `4456662a`, khác bản `97d1d01c` chỉ ở giấy tờ (hợp đồng cầu nối). Ở `97d1d01c`: `KHONG_TRINH_DUYET=1 --day-du` 213 đạt · 0 hỏng, KHAND2B có trình duyệt 86 · 0. Cổng chạy (`KHONG_TRINH_DUYET=1`) ĐẠT ở cả hai bản.
 Lần chạy `--day-du` đầu tiên có một ca đỏ ở bài `thu_KHUI5b.js` (không in tên ca), chạy lại 39 lần không lặp lại: chưa rõ nguyên nhân.
 Bài `thu_KHCT1.js` đỏ 5 ca khi có trình duyệt (K5, B2), đỏ y hệt trên main `4456662a`: không do nhánh này.
 Phần riêng thật + web nhánh này trên máy ảo: BUOC_6 34 · 0 trên Chrome 124 và Chromium 162 (web `20344a20`, https://github.com/tuquyduong/APP-KH-ANDROID/actions/runs/52532863846); chạy lại cùng Bước 7.
-Sau HEAD trên chỉ đổi giấy tờ: hợp đồng cầu nối mục 1 thêm ý "trang tải lại trong cùng một ô có thể không có cửa nữa", web không phải sửa gì.
+Hợp đồng cầu nối mục 1 thêm ý "trang tải lại trong cùng một ô có thể không có cửa nữa"; web không phải sửa gì.
 ## Chưa kiểm
 Trong App Android thật và trên điện thoại thật; mới thử với phần riêng giả. Máy tính bảng. Khách khác đăng nhập ở Chrome khi App đang mở: mới đọc mã.
