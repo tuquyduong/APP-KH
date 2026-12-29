@@ -35,7 +35,7 @@ export function dongBoNhac(b = lay()) {
 
 /** App Android bản mới (KH-AND-2): cùng danh sách nhắc, mỗi mốc một nhắc, máy tự kêu lại đủ số lần. */
 function dongBoAndroid(b) {
-  try { dongBoMay(dsNhacMay(b, bayGio(), hoSoKhach().xung_ho, { coTieng: tiengCoTrenMay, gop: true }), (ds) => guiLaiTieng(ds)); } catch { /* như App iPhone: không làm vỡ việc lưu Kế hoạch */ }
+  try { dongBoMay(dsNhacMay(b, bayGio(), hoSoKhach().xung_ho, { coTieng: tiengCoTrenMay, gop: true }), guiLaiTieng); } catch { /* như App iPhone: không làm vỡ việc lưu Kế hoạch */ }
 }
 
 // Xin quyền ĐÚNG LÚC (KH-TB-IOS, thư iPhone 08.12b mục 2): khách vừa lưu một thứ có nhắc (việc có giờ nhắc, chuông ngày lễ, nhắc thuốc / xe / chu kỳ — mọi đường đều qua `luu`)
@@ -66,6 +66,9 @@ function moiQuyenNeuCan(truoc, moi, xinNgay) {
 
 /** Quên bản trong bộ nhớ (đăng xuất / hết phiên / đổi khách): lần đọc sau lấy lại từ máy. */
 export function quenKeHoach() { bang = null; phat(); }
+
+/** Kho trên máy vừa đổi ở Chrome ngoài App (App Android dùng chung kho) → lấy bản mới; không đổi thì thôi, màn không vẽ lại. */
+export function docLaiKeHoach() { const moi = docKeHoach(); if (JSON.stringify(moi) !== JSON.stringify(lay())) { bang = moi; phat(); } }
 
 /** { bang, luu(moi, { xinNgay }) → true nếu ghi được trên máy, xoaHet() → true nếu xoá được }. */
 export function dungKeHoach(san = true) {

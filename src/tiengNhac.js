@@ -6,7 +6,7 @@
 // Chỉ khi khung báo cau_noi >= 3 VÀ công tắc /admin `hien.ip.ghiAm` bật; khung cũ → ẩn như trước. Không tự viết lời gọi khung: mọi lời gọi qua src/iphone.js.
 import { trongAppIphone, daBietKhungV3, khungV3, luuTiengNhac, xoaTiengNhac } from './iphone.js';
 import { tenAmThanh as tenAmThanhAndroid } from './androidMay.js';
-import { luuTiengMay, xoaHetMay, xoaTiengMay } from './nhacAndroid.js';
+import { luuTiengMay, soLanXoa, xoaHetMay, xoaTiengMay } from './nhacAndroid.js';
 import { ndHien } from './noiDung/nd.js';
 
 export const TIENG_TOI_DA_GIAY = 25; // một tiếng ghi tối đa; tới đó tự dừng
@@ -141,20 +141,20 @@ export function xoaKhoTieng(idb = khoMay()) {
 }
 
 const mayKhongNhan = new Set(), dangGuiLai = new Map(); // id tiếng: máy không phát được (thôi gửi tới lần mở sau) · đang gửi dở (gọi thêm thì đợi chung)
-async function guiLaiMot(id, idb) {
+async function guiLaiMot(id, moc, idb) {
   const t = await docTieng(id, idb);
-  if (!t || !t.blob || !idTrenMay.has(id)) return false; // khách vừa đăng xuất hay xoá chuông trong lúc đọc kho: không gửi nữa
+  if (!t || !t.blob || !idTrenMay.has(id) || moc !== soLanXoa()) return false; // trong lúc đọc kho khách vừa xoá chuông, đăng xuất hay hết phiên: không gửi nữa
   const r = await luuTiengMay(id, t.blob);
   if (r.loi && r.loi !== 'HUY') mayKhongNhan.add(id);
   return !!r.am_thanh;
 }
-/** App Android báo thiếu các chuông `ds` (khách cài lại App, hoặc ghi lúc máy mất nối) → lấy từ kho gửi lại; trả số chuông gửi được. */
-export async function guiLaiTieng(ds, idb = khoMay()) {
+/** App Android báo thiếu các chuông `ds` (khách cài lại App, hoặc ghi lúc máy mất nối) → lấy từ kho gửi lại; trả số chuông gửi được. Máy bị xoá sạch từ sau `moc` → thôi ngay. */
+export async function guiLaiTieng(ds, moc, idb = khoMay()) {
   let so = 0;
   for (const ten of ds) {
     const id = [...idTrenMay].find((x) => tenAmThanhAndroid(x) === ten);
     if (!id || mayKhongNhan.has(id)) continue;
-    if (!dangGuiLai.has(id)) dangGuiLai.set(id, guiLaiMot(id, idb).finally(() => dangGuiLai.delete(id)));
+    if (!dangGuiLai.has(id)) dangGuiLai.set(id, guiLaiMot(id, moc, idb).finally(() => dangGuiLai.delete(id)));
     if (await dangGuiLai.get(id)) so++;
   }
   return so;

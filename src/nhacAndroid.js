@@ -17,6 +17,8 @@ export const dangNoiMay = () => mayCo('dongBoNhacMay');
 
 // ----- xoá -----
 let lanXoa = 0;
+/** Lấy TRƯỚC một việc dài rồi so lại: khác là máy vừa được xoá sạch, phải thôi. */
+export const soLanXoa = () => lanXoa;
 /** Xoá HẾT nhắc và chuông trong máy (đăng xuất, đổi khách, xoá Kế hoạch). Ghi dấu TRƯỚC, máy trả lời xong cả hai lệnh mới bỏ dấu. */
 export async function xoaHetMay() {
   if (!docDau() && !dangNoiMay()) return;
@@ -30,17 +32,19 @@ export async function xoaHetMay() {
 export async function xoaTiengMay(id) {
   if (!xong(await xoaTiengNhac(id)) && docDau() === TUNG_NOI) ghiDau(CON_XOA_TIENG);
 }
-/** Gọi mỗi lần vừa nối xong, TRƯỚC khi đặt nhắc: làm nốt lệnh xoá còn dở. */
+/** Gọi mỗi lần vừa nối xong hay quay lại App, TRƯỚC khi đặt nhắc: làm nốt lệnh xoá còn dở. Không có dấu (lần đầu, hoặc khách vừa xoá dữ liệu trình duyệt) thì không biết máy còn giữ gì của ai → xoá hết. */
 export async function lamNotLenhXoa() {
   const dau = docDau();
-  if (dau === CON_XOA_HET) { await xoaHetMay(); return; }
+  if (dau === CON_XOA_HET || !dau) { await xoaHetMay(); return; }
   const lan = lanXoa;
-  if (dau === CON_XOA_TIENG && !xong(await xoaTiengNhac())) return;
-  if (lan === lanXoa) ghiDau(TUNG_NOI);
+  if (dau === CON_XOA_TIENG && xong(await xoaTiengNhac()) && lan === lanXoa) ghiDau(TUNG_NOI);
 }
 
 // ----- đặt -----
 let lanDat = 0;
+let choDat = false;
+/** App.jsx báo: có khách đang đăng nhập VÀ đã biết là ai. Chưa thì không đặt gì: hết phiên lúc hộp hỏi quyền đang mở, Kế hoạch vẫn còn trên máy (§8) nhưng nhắc không được quay lại. */
+export const choPhepDat = (co) => { choDat = co; };
 let daDat = new Map(); // id nhắc → "luc|chuông": máy chắc chắn kêu đúng giờ bằng đúng chuông đó
 /** Máy đã nhận nhắc này và sẽ tự kêu đúng giờ đúng chuông chưa. Không chắc → false (App phát trong trang: thà kêu đôi còn hơn câm). */
 export const mayDaDat = (id, luc, amThanh) => dangNoiMay() && daDat.get(id) === `${luc}|${amThanh}`;
@@ -49,16 +53,17 @@ const nghe = new Set();
 export const coChuongBiTat = () => biTat;
 export const ngheChuongBiTat = (f) => { nghe.add(f); return () => nghe.delete(f); };
 /**
- * Thay TOÀN BỘ nhắc trong máy. `guiLai(ds)` gửi lại những chuông máy báo thiếu (khách cài lại App) rồi trả số chuông gửi được; gửi được cái nào thì đặt lại một lần cho chắc.
+ * Thay TOÀN BỘ nhắc trong máy. `guiLai(ds, moc)` gửi lại những chuông máy báo thiếu (khách cài lại App) rồi trả số chuông gửi được; gửi được cái nào thì đặt lại một lần cho chắc.
  * Lần gọi sau (kể cả lần xoá hết) luôn thắng lần trước: lần cũ trả lời muộn thì bỏ, không đặt lại.
  */
-export async function dongBoMay(ds, guiLai) {
-  const lan = ++lanDat;
+export async function dongBoMay(ds, guiLai, daGuiLai = false) {
+  if (!choDat) return { bo_qua: true };
+  const lan = ++lanDat, moc = lanXoa;
   daDat = new Map();
   const r = await dongBoNhacMay(ds);
   if (!xong(r)) return r;
   if (biTat !== !!r.tieng_tat) { biTat = !biTat; nghe.forEach((f) => f()); }
-  if (r.thieu_tieng && await guiLai(r.thieu_tieng) > 0) return lan === lanDat ? dongBoMay(ds, guiLai) : r;
+  if (r.thieu_tieng && !daGuiLai && await guiLai(r.thieu_tieng, moc) > 0) return lan === lanDat ? dongBoMay(ds, guiLai, true) : r;
   const q = await quyenNhacMay();
   if (lan === lanDat && q.quyen === 'cho_phep' && q.dung_gio && !q.bi_han_che) {
     const khongKeu = [...(r.thieu_tieng || []), ...(r.tieng_tat || [])];

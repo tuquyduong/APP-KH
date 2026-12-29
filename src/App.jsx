@@ -89,12 +89,12 @@ import DoiQua from './pages/DoiQua.jsx';
 import QuaCuaToi from './pages/QuaCuaToi.jsx';
 import PhieuQua from './pages/PhieuQua.jsx';
 import HopTin from './pages/HopTin.jsx';
-import { quenKeHoach, dongBoNhac, datNgayMo } from './components/dungKeHoach.js';
+import { quenKeHoach, docLaiKeHoach, dongBoNhac, datNgayMo } from './components/dungKeHoach.js';
 import { dauNac } from './tienIchNac.js';
 import { batDauKhung, baoGoiSanSang, khiQuayLaiApp, dongBoNhacMay, duongNoiBo, trongAppIphone } from './iphone.js';
 import { hoiGhiAmMay, dsTieng } from './tiengNhac.js';
-import { lamNotLenhXoa, xoaHetMay } from './nhacAndroid.js';
-import { dungMayAndroid } from './dungKhung.js';
+import { choPhepDat, lamNotLenhXoa, xoaHetMay } from './nhacAndroid.js';
+import { dungLanNoi, dungMayAndroid } from './dungKhung.js';
 import { docNgay } from './kehoach.js';
 import MoiBanBe from './components/MoiBanBe.jsx';
 import TheQua, { NhanQua } from './pages/TheQua.jsx';
@@ -396,18 +396,20 @@ export default function App() {
 
   // App Android bản mới (KH-AND-2): vừa nối được với máy → chưa đăng nhập thì xoá hết nhắc, chuông trong máy; đăng nhập rồi thì làm nốt lệnh xoá còn dở rồi đặt lại nhắc.
   // Quay lại App cũng đặt lại (khách có thể vừa sửa Kế hoạch ở Chrome, vừa cho phép thông báo trong Cài đặt). Web thường, App iPhone: `may` luôn 'khong', không làm gì.
-  const may = dungMayAndroid();
+  // `lanNoi`: máy im một lúc rồi sống lại trên cùng cửa thì cũng phải làm lại (lệnh vừa gửi có thể đã rơi).
+  const may = dungMayAndroid(), lanNoi = dungLanNoi();
   useEffect(() => {
+    choPhepDat(dangNhap && daBiet);
     if (may !== 'noi') return undefined;
-    if (!dangNhap) { xoaHetMay(); return undefined; }
-    lamNotLenhXoa();
-    if (!daBiet) return undefined;
     let con = true;
-    const dat = () => { if (document.visibilityState === 'visible') dsTieng().then(() => { if (con) dongBoNhac(); }); };
-    dat();
+    const dat = () => {
+      lamNotLenhXoa();
+      if (dangNhap && daBiet && document.visibilityState === 'visible') { docLaiKeHoach(); dsTieng().then(() => { if (con) dongBoNhac(); }); }
+    };
+    if (dangNhap) dat(); else xoaHetMay();
     document.addEventListener('visibilitychange', dat);
     return () => { con = false; document.removeEventListener('visibilitychange', dat); };
-  }, [may, dangNhap, daBiet, dauNac()]);
+  }, [may, lanNoi, dangNhap, daBiet, dauNac()]);
 
   const quangCaoTho = chonQuangCao({ gioVang: gioVangPos, chuongTrinh, bayGio: bayGio(), quangCao: quangCaoPos }); // MỘT lần: dải các trang + banner Trang chủ cùng đọc (có thể là hai dòng POS khác nhau)
   const quangCao = coDai(trang) && (dangNhap || !r.canDN) && quangCaoTho.chu && !(quangCaoTho.dai.dich === 'uudai' && trang === 'uudai') ? { ...quangCaoTho, ...quangCaoTho.dai } : null; // dải dẫn tới chính trang đang đứng thì thừa

@@ -16,7 +16,7 @@ NGUON: `thiet_ke/HOP_DONG_CAU_NOI_IOS.md` (kho App khách). Tên hàm, tham số
   Lý do (đo được): Chrome đưa cửa cho web trước khi nối xong sang phần riêng, tin gửi ngay lúc đó mất mà không báo gì.
 - Đợi quá 5 giây không có cửa, hoặc chào đủ 20 lần không ai trả lời, mà đang chạy trong App Android: hiện nút "Nối lại". Khách CHẠM thì mở
   `intent://tuquyduong.com/<đường dẫn đang đứng>#Intent;scheme=https;package=com.tuquyduong.app;end`. Trang sẽ tải lại từ đầu, nên phải lưu việc của khách TRƯỚC khi gọi.
-- **Có cửa rồi vẫn có thể mất phần riêng** (khách buộc dừng App, máy dọn bộ nhớ): cửa cũ không báo gì, tin gửi đi không ai trả lời, và Android đã bỏ hết nhắc đang chờ.
+- **Có cửa rồi vẫn có thể mất phần riêng**: cửa cũ không báo gì, tin gửi đi không ai trả lời. Khách buộc dừng App thì Android bỏ luôn nhắc đang chờ. Máy đổi nền sáng / tối lúc App đang mở (khách đổi, tới giờ, hay Tiết kiệm pin tự bật) thì chỉ mất cửa, nhắc đã đặt vẫn kêu.
   Nên mỗi lần trang hiện ra lại (`visibilitychange`) và mỗi khi gặp `HET_GIO`, web chào lại như trên; chào đủ 20 lần không ai trả lời thì hiện nút "Nối lại". Nối lại xong là nhắc cũ tự hẹn lại.
 - Phần riêng chỉ nhận tin do đúng trình duyệt đang giữ trang giao, và Chrome chỉ giao tin của `https://tuquyduong.com`.
 - Trên web thật, `assetlinks.json` phải có thêm quyền `delegate_permission/common.use_as_origin` thì Chrome mới mở cửa.
@@ -62,7 +62,7 @@ Mã lỗi: `KHONG_CO_PLUGIN` · `TU_CHOI` · `HET_GIO` · `KHONG_HO_TRO` · `LOI
 - Khách tắt giờ chính xác thì Android tắt luôn phần riêng: cửa cũ im, web gặp `HET_GIO` thì chào lại từ đầu. Nhắc đang chờ KHÔNG mất, nhưng có thể trễ tới một giờ cho tới lần mở App kế tiếp.
 
 ### 3.3 Chuông của bạn
-- `luuTiengNhac`: `id` là mã tiếng của web (`[A-Za-z0-9_-]`, 1 đến 40 chữ), mỗi lần ghi một mã MỚI. Web cắt tệp ghi âm thành từng đoạn tối đa 72.000 byte, đổi TỪNG đoạn sang base64 rồi gửi lần lượt `phan` 1, 2… tới `tong_phan`, phần trước có trả lời mới gửi phần sau.
+- `luuTiengNhac`: `id` là mã tiếng của web (`[A-Za-z0-9_-]`, 1 đến 40 chữ), mỗi lần ghi một mã MỚI. Web cắt tệp ghi âm thành từng đoạn tối đa 72.000 byte, đổi TỪNG đoạn sang base64 rồi gửi lần lượt `phan` 1, 2… tới `tong_phan`, phần trước có trả lời mới gửi phần sau. Máy chỉ nhận MỘT tiếng một lúc: tiếng này xong mới gửi tiếng khác.
   Phần cuối trả `{ am_thanh: "tqd_tieng_<id>", giay }`: `am_thanh` này KHÁC tên của iPhone (không có đuôi `.caf`), web dùng đúng chữ máy trả.
 - Gặp `HET_GIO`, hoặc `LOI` ở phần 2 trở đi (phần riêng vừa bị tắt giữa chừng): gửi lại từ phần 1, ĐÚNG MỘT lần. `LOI` ở phần 1, `KHONG_HO_TRO`, hay hỏng lần hai: thôi, báo khách. **Trước mỗi phần web phải xem lần lưu này còn hiệu lực không**: khách vừa đăng xuất hay xoá tiếng thì bỏ hẳn, không thì tiếng của khách trước quay lại máy sau khi đã xoá hết.
 - Tối đa 10 tiếng (web tự chặn trước), mỗi tiếng 30 giây và 1.500.000 byte; quá thì `LOI`. Không đọc được âm thanh: `KHONG_HO_TRO`. Bị từ chối thì tiếng đang có không đổi.

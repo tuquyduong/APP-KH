@@ -27,7 +27,7 @@ function mayGia(S) {
     thongTinKhung: () => ({ cau_noi: 1, he: 'android', phien_ban_app: '1.1.0', ham: HAM }),
     dongBoNhacMay: ({ ds }) => {
       S.nhac = ds;
-      const dung = [...new Set(ds.map((n) => n.am_thanh).filter(Boolean))], thieu = dung.filter((a) => !S.tieng.includes(a)), tat = dung.filter((a) => S.tieng_tat.includes(a));
+      const dung = [...new Set(ds.map((n) => n.am_thanh).filter(Boolean))], thieu = dung.filter((a) => S.luonThieu || !S.tieng.includes(a)), tat = dung.filter((a) => S.tieng_tat.includes(a));
       if (S.quyen !== 'cho_phep' && ds.length) return { loi: 'TU_CHOI' };
       return { da_dat: ds.length, ...(thieu.length ? { thieu_tieng: thieu } : {}), ...(tat.length ? { tieng_tat: tat } : {}) };
     },
@@ -48,7 +48,7 @@ function mayGia(S) {
     const { port1, port2 } = new MessageChannel();
     port1.onmessage = (e) => {
       const t = JSON.parse(e.data);
-      if (S.im) return;
+      if (S.im || S.camHam === t.ham) return;
       S.ghi.push({ ham: t.ham, du_lieu: t.du_lieu });
       if (S.khi) S.khi(t);
       const r = lam[t.ham](t.du_lieu), tra = () => port1.postMessage(JSON.stringify({ tqd: 1, so: t.so, ...(r.loi ? { loi: r.loi } : { ket: r }) }));
@@ -75,7 +75,7 @@ function idbGia() { // như bài KHIOSKEUDOI: đủ cho tiengNhac.js
 const tep = (n) => new Blob([new Uint8Array(n)], { type: 'audio/webm' });
 
 // ═════ Mỗi ca một luồng riêng ═════
-async function dungMoi({ dau = null, tieng = ['t1'], noi = true, may = {} } = {}) {
+async function dungMoi({ dau = '1', tieng = ['t1'], noi = true, may = {} } = {}) {
   const w = new EventTarget(); w.document = new EventTarget(); w.document.visibilityState = 'visible'; w.location = { pathname: '/kehoach', search: '' };
   globalThis.window = w; globalThis.document = w.document;
   const ls = new Map([['kh_chuong', J({ mac: null, lan: LAN })]]); if (dau) ls.set(KHOA, dau);
@@ -83,7 +83,7 @@ async function dungMoi({ dau = null, tieng = ['t1'], noi = true, may = {} } = {}
   const idb = idbGia(); globalThis.indexedDB = idb;
   idb.kho.set('kh_tieng_nhac', new Map(tieng.map((id, i) => [id, { id, ten: id, giay: 2, blob: tep(100000), luc: i }])));
   const AM = await nap('src/androidMay.js'), NA = await nap('src/nhacAndroid.js'), TN = await nap('src/tiengNhac.js'), NM = await nap('src/nhacMay.js'), KH = await nap('src/kehoach.js'), LAP = await nap('src/kehoachLap.js');
-  Object.assign(AM.HAN, { chao: 15, goi: 80 });
+  NA.choPhepDat(true); Object.assign(AM.HAN, { chao: 15, goi: 80 });
   AM.batDauMay(w);
   const S = mayGia({ ...may });
   const moCua = async () => { S.im = false; S.moCua(APP); await choToi(() => AM.trangThaiMay() === 'noi'); };
@@ -92,7 +92,7 @@ async function dungMoi({ dau = null, tieng = ['t1'], noi = true, may = {} } = {}
   await TN.dsTieng();
   const ban = { ...KH.keHoachTrong(), viec: VIEC };
   const ds = (gop = true, b = ban) => NM.dsNhacMay(b, BAY, undefined, { coTieng: TN.tiengCoTrenMay, gop });
-  const dat = (b = ban) => NA.dongBoMay(ds(true, b), (x) => TN.guiLaiTieng(x));
+  const dat = (b = ban) => NA.dongBoMay(ds(true, b), TN.guiLaiTieng);
   const phat = () => NM.phatTrongTrang(LAP.mocNhacTrong(KH.bangCoNhac(ban, KH.homNayTuGio(BAY), undefined), LAP.phutTuGio(BAY), LAP.phutTuGio(BAY) + 1440).find((x) => x.v.tieng));
   return { AM, NA, TN, NM, KH, S, ls, idb, ban, ds, dat, phat, moCua, mat, dau: () => ls.get(KHOA) || '' };
 }
@@ -115,7 +115,7 @@ const CA = {
     }
     Object.assign(d.S, { quyen: 'cho_phep' }); await d.dat(); await d.mat(); k('B5 máy mất nối: App phát trong trang', d.phat() === true);
   },
-  async B6(k) { const d = await dungMoi({ noi: false }); await d.dat(); k('B6 web thường: phát như cũ, không gửi gì, không ghi dấu nào lên máy', d.phat() === true && d.S.ghi.length === 0 && d.dau() === ''); d.TN.xoaKhoTieng(); await d.TN.xoaTieng('t1'); await cho(30); k('B7 web thường xoá chuông, đăng xuất: vẫn không có dấu nào', d.dau() === ''); },
+  async B6(k) { const d = await dungMoi({ dau: '', noi: false }); await d.dat(); k('B6 web thường: phát như cũ, không gửi gì, không ghi dấu nào lên máy', d.phat() === true && d.S.ghi.length === 0 && d.dau() === ''); d.TN.xoaKhoTieng(); await d.TN.xoaTieng('t1'); await cho(30); k('B7 web thường xoá chuông, đăng xuất: vẫn không có dấu nào', d.dau() === ''); },
   async C(k) {
     const d = await dungMoi({ may: { tieng: ['tqd_tieng_t1'] } }); await d.dat();
     d.TN.xoaKhoTieng(); await cho(40);
@@ -169,8 +169,33 @@ const CA = {
     }
   },
   async D8(k) {
-    const d = await dungMoi(); d.idb.khiDoc = () => { d.idb.khiDoc = null; d.TN.xoaKhoTieng(); };
-    await d.dat(); await cho(120); k('D8 đăng xuất đúng lúc App vừa đọc chuông ra khỏi kho: không gửi nữa', d.S.tieng.length === 0 && d.S.nhac.length === 0, J([d.S.tieng, d.S.nhac.length]));
+    for (const [ten, lam] of [['D8 đăng xuất', (d) => d.TN.xoaKhoTieng()], ['D9 hết phiên (kho trên máy vẫn còn)', (d) => d.NA.xoaHetMay()], ['D10 xoá chuông đó', (d) => d.TN.xoaTieng('t1')]]) {
+      const d = await dungMoi(); d.S.nhac = []; d.S.tieng = []; d.idb.khiDoc = () => { d.idb.khiDoc = null; lam(d); };
+      await d.dat(); await cho(120); k(`${ten} đúng lúc App vừa đọc chuông ra khỏi kho: không gửi nữa`, d.S.tieng.length === 0, J(d.S.tieng));
+    }
+  },
+  async D11(k) {
+    const d = await dungMoi({ tieng: ['t1', 't2'] }); const hai = { ...d.ban, viec: [VIEC[0], viec('v3', '09:07', 547, { tieng: { id: 't2', ten: 'Hai' } })] };
+    let da = false; d.S.khi = (t) => { if (t.ham === 'luuTiengNhac' && !da) { da = true; d.NA.xoaHetMay(); } };
+    await d.dat(hai); await cho(150); k('D11 máy thiếu hai chuông, hết phiên khi đang gửi chuông đầu: chuông sau không gửi nữa', d.S.tieng.length === 0 && d.S.nhac.length === 0, J([d.S.tieng, d.S.nhac.length]));
+  },
+  async D12(k) {
+    const d = await dungMoi({ may: { luonThieu: true } }); await Promise.race([d.dat(), cho(1500)]); const n = d.S.ghi.filter((g) => g.ham === 'dongBoNhacMay').length;
+    k('D12 máy cứ báo thiếu dù đã nhận chuông: đặt lại đúng một lần, không lặp mãi', n === 2, `${n}`);
+  },
+  async C9(k) {
+    const d = await dungMoi({ dau: '', may: { tieng: ['tqd_tieng_cu', 'tqd_tieng_t1'], nhac: [{ id: 9 }] } }); const giua = J([d.S.nhac.length, d.S.tieng.length]); await d.dat();
+    k('C9 không có dấu trên máy (vừa xoá dữ liệu trình duyệt): chuông của khách trước không nằm lại', giua === '[0,0]' && J(d.S.tieng) === '["tqd_tieng_t1"]' && d.dau() === '1', J([giua, d.S.tieng]));
+  },
+  async W(k) {
+    const d = await dungMoi(); d.NA.choPhepDat(false); await d.dat(); k('W1 chưa biết khách là ai, hay đã hết phiên: không đặt nhắc nào', d.S.nhac.length === 0 && !d.S.ghi.some((g) => g.ham === 'dongBoNhacMay' && g.du_lieu.ds.length > 0));
+  },
+  async V1(k) {
+    const d = await dungMoi(); const bao = []; d.AM.ngheMay(() => bao.push(d.AM.soLanNoi())); const dau = d.AM.soLanNoi();
+    d.S.im = true; await d.dat(); d.S.im = false; const ok = await choToi(() => d.AM.soLanNoi() > dau);
+    k('V1 máy im rồi sống lại trên CÙNG cửa: báo App làm lại một lần', ok && d.AM.trangThaiMay() === 'noi' && d.AM.soLanNoi() === dau + 1);
+    d.S.camHam = 'dongBoNhacMay'; await d.dat(); await cho(80); await d.dat(); await cho(80); k('V1b máy cứ làm rơi một lệnh: không báo lại mãi', d.AM.soLanNoi() === dau + 1, `${d.AM.soLanNoi() - dau}`);
+    d.S.camHam = ''; void bao;
   },
   async E(k) {
     const d = await dungMoi({ tieng: [] });
@@ -254,6 +279,8 @@ async function trinhDuyet(pw, k) {
     const toi = async (f, ms = 8000) => { const h = Date.now() + ms; let x; do { x = await lay(); if (f(x)) return x; await t.clock.runFor(100); await cho(40); } while (Date.now() < h); return x; };
     try { await chay(t, { toi, lay }); k(`${ten}: không lỗi JS`, loi.length === 0, loi.join(' | ')); } catch (e) { k(`ca "${ten}" chạy không lỗi`, false, String(e && e.message).split('\n').slice(0, 4).join(' | ') + loi.join(' | ')); } finally { await ctx.close(); }
   }
+  const dai = async (t) => { const x = t.locator('#androidNhac'); return (await x.count()) ? x.getAttribute('data-dai') : ''; };
+  const choDai = async (t, ten) => { for (let i = 0; i < 130; i++) { if (await dai(t) === ten) return true; await t.clock.runFor(100); await cho(30); } return false; };
   await ca('G App Android mới', {}, async (t, { toi }) => {
     await t.goto(`${GOC_URL}/taikhoan`);
     const x = await toi((y) => y.nhac.length > 0 && y.tieng.length > 0);
@@ -266,12 +293,46 @@ async function trinhDuyet(pw, k) {
     await t.goto(`${GOC_URL}/trangchu`); const x = await toi((y) => y.nhac.length === 0 && y.tieng.length === 0 && y.dau === '1');
     k('G3 mở App khi không còn đăng nhập: máy không giữ nhắc, chuông của người trước', x.nhac.length === 0 && x.tieng.length === 0 && x.dau === '1', J(x));
   });
+  await ca('P đăng xuất lúc máy im', {}, async (t, { toi }) => {
+    await t.goto(`${GOC_URL}/taikhoan`); await toi((y) => y.nhac.length > 0 && y.tieng.length > 0);
+    await t.evaluate(() => { window.__may.im = true; }); await t.getByText('Đăng xuất', { exact: true }).first().click();
+    for (let i = 0; i < 60; i++) { await t.clock.runFor(100); await cho(10); }
+    await t.evaluate(() => { window.__may.im = false; }); const s = await toi((y) => y.nhac.length === 0 && y.tieng.length === 0 && y.dau === '1', 12000);
+    k('P1 đăng xuất đúng lúc máy im 6 giây rồi sống lại trên cùng cửa: vẫn xoá sạch, khách không phải làm gì', s.nhac.length === 0 && s.tieng.length === 0 && s.dau === '1', J(s));
+  });
+  await ca('Q sửa Kế hoạch ở Chrome', {}, async (t, { toi }) => {
+    await t.goto(`${GOC_URL}/trangchu`); await toi((y) => y.nhac.length > 0 && y.tieng.length > 0);
+    const veApp = (f, x) => t.evaluate(([g, y]) => { new Function('x', g)(y); document.dispatchEvent(new Event('visibilitychange')); }, [f, x]);
+    await veApp("localStorage.setItem('kh_kehoach', x)", J({ v: 1, viec: [VIEC[1]] })); const s = await toi((y) => y.nhac.length === 1);
+    k('Q1 khách sửa Kế hoạch ở Chrome rồi quay lại App còn mở: máy theo bản mới', s.nhac.length === 1 && s.nhac[0].tieu_de === 'Việc v2', J(s.nhac));
+    await veApp("localStorage.removeItem('kh_kehoach'); localStorage.setItem('kh_may_nhac_android', 'xoa_het'); indexedDB.deleteDatabase('kh_tieng_nhac')"); const z = await toi((y) => y.nhac.length === 0 && y.tieng.length === 0 && y.dau === '1');
+    k('Q2 xoá Kế hoạch ở Chrome rồi quay lại: máy sạch, nhắc cũ không quay lại', z.nhac.length === 0 && z.tieng.length === 0 && z.dau === '1', J(z));
+  });
+  await ca('R hết phiên lúc hộp hỏi quyền đang mở', { web: 'default', may: { quyen: 'chua_cho' } }, async (t, { toi, lay }) => {
+    await t.goto(`${GOC_URL}/kehoach`); await toi((y) => y.nhac.length > 0); await t.clock.runFor(300); await cho(50);
+    await t.evaluate(() => { Notification.requestPermission = () => new Promise((x) => { window.__traLoi = () => { window.__quyen = 'granted'; window.__may.quyen = 'cho_phep'; x('granted'); }; }); });
+    await t.locator('#androidNhac b').click();
+    await t.evaluate(() => { localStorage.removeItem('kh_token'); window.dispatchEvent(new StorageEvent('storage', { key: 'kh_token', oldValue: 'x', newValue: null, storageArea: localStorage })); });
+    const s = await toi((y) => y.nhac.length === 0); await t.evaluate(() => window.__traLoi()); await toi(() => false, 700); const z = await lay();
+    k('R1 mất phiên rồi khách mới bấm Cho phép: nhắc không quay lại máy', s.nhac.length === 0 && z.nhac.length === 0, J([s.nhac.length, z.nhac.length]));
+  });
+  await ca('S nút Nhắc tôi', { web: 'default', may: { quyen: 'chua_cho' } }, async (t, { toi }) => {
+    await t.goto(`${GOC_URL}/kehoach`); await toi((y) => y.nhac.length > 0);
+    await t.locator('#calHero').click(); await t.getByLabel('Tên việc').fill('tưới cây 10h');
+    k('S1 App Android mới: không còn câu "chỉ nhắc khi đang mở App"', await t.locator('.nv-luu').count() === 1 && await t.locator('[data-nd="bn.nhacGhiChu"]').count() === 0);
+    await t.locator('.nv-luu').click(); const x = await toi((y) => y.hoi === 1 && y.nhac.length === 3);
+    k('S2 bấm Nhắc tôi khi máy chưa hỏi bao giờ: hộp hỏi quyền hiện luôn, việc mới tới máy', x.hoi === 1 && x.nhac.length === 3, J([x.hoi, x.nhac.length]));
+  });
+  await ca('T từ chối ở hộp hỏi', { web: 'default', may: { quyen: 'chua_cho' } }, async (t, { toi }) => {
+    await t.goto(`${GOC_URL}/kehoach`); await toi((y) => y.nhac.length > 0);
+    await t.evaluate(() => { Notification.requestPermission = () => { window.__hoi++; window.__quyen = 'denied'; return Promise.resolve('denied'); }; });
+    await t.locator('#calHero').click(); await t.getByLabel('Tên việc').fill('tưới cây 10h'); await t.locator('.nv-luu').click(); await toi((y) => y.hoi === 1);
+    k('T1 khách từ chối: đúng một dải của App Android, không lẫn dải của iPhone', await choDai(t, 'tuChoi') && await t.locator('#iphoneNhac, #iphoneNhacTuChoi').count() === 0);
+  });
   await ca('H chạm lời nhắc', {}, async (t, { toi }) => {
     await t.goto(`${GOC_URL}/kehoach?ngay=2031-11-25`); await toi((y) => y.nhac.length > 0);
     k('H1 App Android: mở thẳng bảng việc của đúng ngày', await t.locator('.big', { hasText: '25' }).count() > 0 && await t.locator('.nv-luu').count() === 1);
   });
-  const dai = async (t) => { const x = t.locator('#androidNhac'); return (await x.count()) ? x.getAttribute('data-dai') : ''; };
-  const choDai = async (t, ten) => { for (let i = 0; i < 130; i++) { if (await dai(t) === ten) return true; await t.clock.runFor(100); await cho(30); } return false; };
   await ca('I quyền', { web: 'default', may: { quyen: 'chua_cho' } }, async (t, { toi, lay }) => {
     await t.goto(`${GOC_URL}/kehoach`);
     k('I1 chưa cho phép: hiện dải mời, CHƯA tự hỏi quyền', await choDai(t, 'quyen') && (await lay()).hoi === 0);

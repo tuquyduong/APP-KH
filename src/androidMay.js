@@ -17,6 +17,7 @@ export const HAN = { chao: 500, goi: 5000 };
 
 let cua = null, khung = null, trangThai = 'khong'; // khong: chưa từng có cửa · dang_noi · noi · mat: có cửa mà phần riêng không trả lời
 let soGoi = 0, lanChao = 0, dangChao = false;
+let lanNoi = 0, coRot = false, daBaoRot = false; // có lời gọi bị rơi (phần riêng im một lúc rồi sống lại trên cùng cửa) → nối lại được thì báo App làm lại, mỗi cửa / mỗi lần khách quay lại chỉ MỘT lần kẻo lặp mãi
 const dangLuu = new Set(); // các lần lưu tiếng đang gửi dở hoặc đợi tới lượt: { id, huy }
 let hangTieng = Promise.resolve(); // máy chỉ nhận MỘT tiếng một lúc (hợp đồng 3.3): hai tiếng gửi xen nhau thì hỏng cả hai → xếp hàng
 const cho = new Map(); // số của lời gọi → hàm nhận trả lời
@@ -28,6 +29,8 @@ function doiTrangThai(moi) {
   nghe.forEach((f) => f(moi));
 }
 export const trangThaiMay = () => trangThai;
+/** Tăng mỗi khi App phải làm lại từ đầu (xoá nốt, đặt lại nhắc): vừa có cửa, hoặc máy vừa sống lại sau khi làm rơi lời gọi. */
+export const soLanNoi = () => lanNoi;
 /** Báo mỗi khi trạng thái đổi (nối xong thì App đồng bộ lại nhắc). Trả hàm gỡ. */
 export const ngheMay = (f) => { nghe.add(f); return () => nghe.delete(f); };
 /** Phần riêng bản này làm được hàm `ham` không (bản cũ hơn thì App ẩn phần đó). */
@@ -56,7 +59,12 @@ async function chao() {
   for (let i = 0; i < CHAO_NHIEU_NHAT; i++) {
     const r = await guiTin('thongTinKhung', {}, HAN.chao);
     if (lan !== lanChao) return;
-    if (!r.loi && Array.isArray(r.ham)) { dangChao = false; khung = r; doiTrangThai('noi'); return; }
+    if (!r.loi && Array.isArray(r.ham)) {
+      dangChao = false; khung = r;
+      if (trangThai !== 'noi') { lanNoi++; doiTrangThai('noi'); } else if (coRot && !daBaoRot) { daBaoRot = true; lanNoi++; nghe.forEach((f) => f('noi')); }
+      coRot = false;
+      return;
+    }
   }
   dangChao = false;
   doiTrangThai('mat');
@@ -67,6 +75,7 @@ function nhanCua(e) {
   if (cua) cua.close();
   cua = c;
   cua.onmessage = nhanTra;
+  daBaoRot = false;
   doiTrangThai('dang_noi');
   chao();
 }
@@ -74,7 +83,7 @@ function nhanCua(e) {
 export function hoiLai() { if (cua && !dangChao) chao(); }
 /** Gọi một lần lúc khởi động, TRƯỚC khi trang tải xong. Trả hàm gỡ. */
 export function batDauMay(w = window) {
-  const hienLai = () => { if (w.document.visibilityState === 'visible') hoiLai(); };
+  const hienLai = () => { if (w.document.visibilityState === 'visible') { daBaoRot = false; hoiLai(); } };
   w.addEventListener('message', nhanCua);
   w.document.addEventListener('visibilitychange', hienLai);
   return () => { w.removeEventListener('message', nhanCua); w.document.removeEventListener('visibilitychange', hienLai); };
@@ -85,7 +94,7 @@ export const duongNoiLai = (duong) => `intent://tuquyduong.com${duong}#Intent;sc
 async function goi(ham, du_lieu = {}) {
   if (!mayCo(ham)) return trangThai === 'mat' ? { loi: 'HET_GIO' } : BO_QUA;
   const r = await guiTin(ham, du_lieu, HAN.goi);
-  if (r.loi === 'HET_GIO') hoiLai();
+  if (r.loi === 'HET_GIO') { coRot = true; hoiLai(); }
   return r;
 }
 

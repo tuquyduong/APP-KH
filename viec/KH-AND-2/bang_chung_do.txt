@@ -6,5 +6,8 @@ Phần 2 (nối vào App): bài KHAND2B trên mã phần 1 (chưa nối): 0 đ�
 Đột biến phần 2, mỗi cái làm hỏng đúng ca của nó: VS-ghi-dau, VS-bo-dau-som (C2 đến C5) · VS-xoa-het-nhac (C1, C3, G2, G3) · VS-dang-xuat-app (C1, C2, D3, D4) · VS-noi-chua-dn (G3) · VS-moc (D8) · VS-dat-lai (D6)
 · VS-hang (E1) · VS-ha-dau (C8) · VS-web (B7) · VS-dung-gio (B4) · VS-thu-hoai (D2) · VS-thuoc (G1).
 Lần đầu ba đột biến không bị bắt (VS-moc, VS-dat-lai, VS-noi-chua-dn): đã bỏ một phép kiểm thừa trong mã và thêm ca G3, D6, D8.
-SỐ CA cong_cu/thu_KHAND2B.js: 38
+Soát độc lập vòng 1 (529dcd34): 0 nặng, 3 vừa, 5 nhẹ, người soát chạy ra cả 3 lỗi vừa. Ca mới, đỏ khi gỡ từng chỗ sửa (chạy ở /tmp/soat): VS-rot (V1, P1) · VS-rot-mai (V1b) · VS-cho-phep (R1, W1) · VS-doc-lai (Q1, Q2) · VS-lam-not (Q2)
+· VS-moc-doc (D9) · VS-con-tieng (D10) · VS-tran (D12) · VS-dau-rong (C9) · VS-dat-lai (D6) · VS-hoi-chong (B10, M7) · ba chỗ trước đó xanh oan: VS-dai-ip (T1), VS-moi (S2), VS-ghi-chu (S1).
+Có trình duyệt ở máy: KHAND2 31 · 0, KHAND2B 83 · 0 trước khi thêm W1 vào phần không trình duyệt (46 ca) và 37 ca Chromium.
+SỐ CA cong_cu/thu_KHAND2B.js: 46
 Phần 3 (chỗ khách thấy): các ca L, M, N, O viết cùng mã; đỏ trên mã phần 2 vì chưa có dải. Ca B10 (hỏi chồng làm chậm việc biết đã mất nối) do ca M7 trong Chromium lộ ra.
