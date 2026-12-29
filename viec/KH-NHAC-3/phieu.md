@@ -29,14 +29,16 @@ src/components/DuLieuMay.jsx
 src/components/BieuTuong.jsx
 src/giaoDien/chuong.css
 src/noiDung/nd/keHoach.js
-src/noiDung/nd/taiKhoan.js
 src/noiDung/nd/khungChung.js
+src/noiDung/nd/chuong.js
+src/noiDung/nd/index.js
+src/noiDung/quanTri.js
 src/noiDung/manNhom.js
 cong_cu/thu_KHNHAC3.js
 cong_cu/thu_KHNHAC2.js
 cong_cu/thu_KHIOSGHIAM.js
 cong_cu/thu_KHIOSKEUDOI.js
-cong_cu/thu_KHND3d.js
+cong_cu/thu_KHSUATONG3.js
 cong_cu/no_chu_cung.txt
 viec/KH-NHAC-3/*
 viec/KH-NHAC-3/so_anh/*
@@ -45,7 +47,7 @@ Không đổi cầu nối iPhone (`src/iphone.js`, hợp đồng cầu nối), k
 ## Bài cũ đổi theo luật mới
 - cong_cu/thu_KHNHAC2.js, cong_cu/thu_KHIOSGHIAM.js — ghi âm, xoá chuyển sang bảng "Chuông của bạn"; số lần kêu lấy ở cài đặt chung, việc chỉ giữ { id, ten }.
 - cong_cu/thu_KHIOSKEUDOI.js — số lần kêu lấy ở cài đặt chung.
-- cong_cu/thu_KHND3d.js — chỉ khi khoá chữ cũ bị bỏ.
+- cong_cu/thu_KHSUATONG3.js — danh sách "Đi tới màn" thêm /taikhoan/chuong.
 ## Nghiệm thu
 - `thu_KHNHAC3` đỏ trên gốc, xanh sau vá; bài cũ liên quan xanh; `--day-du`, hai cổng xanh.
 - Mọi thứ mới có khoá + `data-nd`, sửa được ở /admin (nhóm "Tài khoản › Chuông của bạn", "Kế hoạch › Tiếng nhắc"); mục mới tới được: Đi tới màn → Chữ của màn này / Tìm chữ.
