@@ -16,8 +16,8 @@
 .cms-lop{ position:absolute; inset:0 0 var(--thanh-cao, 52.5px) 0; z-index:65; pointer-events:none; overflow:hidden; } /* dừng trên thanh tab */
 @media (min-width:1024px){ .mr-tren ~ .cms-lop{ bottom:0; } }
 .cms-an{ position:absolute; border:2px dashed #8A5A12; border-radius:10px; }
-.cms-an button{ position:absolute; left:8px; top:-1px; transform:translateY(-50%); pointer-events:auto; border:none; border-radius:99px; background:#8A5A12; color:#fff; font:inherit; font-size:10.5px; font-weight:700; line-height:1.3; padding:4px 10px; white-space:nowrap; cursor:pointer; }
-.cms-an button::before{ content:""; position:absolute; inset:-11px -6px; } /* vùng chạm đủ to */
+.cms-an button{ position:absolute; right:8px; bottom:calc(100% - 3px); pointer-events:auto; border:none; border-radius:99px; background:#8A5A12; color:#fff; font:inherit; font-size:10.5px; font-weight:700; line-height:1.3; padding:4px 10px; white-space:nowrap; cursor:pointer; }
+.cms-an button::before{ content:""; position:absolute; inset:-14px -6px 0; } /* vùng chạm đủ to, lấn lên trên chứ không đè chữ trong khối */
 .cms-dai{ position:absolute; left:0; right:0; top:0; z-index:66; pointer-events:none; padding:calc(var(--an-tren, 0px) + 3px) 8px 3px; background:#8A5A12; color:#fff; font-size:10.5px; font-weight:700; line-height:1.3; text-align:center; }
 /* ô ở nấc "Sắp ra mắt" (bản dùng thử .qt-sap): mờ phần ruột, nhãn giữ rõ; lớp bọc không đổi bố cục */
 .khoi-sap{ display:contents; }

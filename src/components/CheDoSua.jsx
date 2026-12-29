@@ -60,7 +60,7 @@ export function timCho(phone, dich, x, y) {
   const bao = [];
   for (let c = (trong || dich).parentElement; c && c !== phone; c = c.parentElement) if (c.dataset && c.dataset.nd) bao.push(c);
   const gan = [...mo, ...(trong ? [trong] : []), ...nen];
-  const chinh = gan.find((el) => !el.dataset.ndKhoa) || gan[0] || bao[0];
+  const chinh = gan.find((el) => !el.dataset.ndKhoa) || gan[0];
   if (!chinh) return null;
   const khac = [...new Set([...gan, ...bao].filter((el) => !el.dataset.ndKhoa).map((el) => el.dataset.nd))].filter((k) => k !== chinh.dataset.nd);
   return { chinh, khac };
@@ -72,10 +72,12 @@ function quetKhoi(phone) {
   for (const khoa of Object.keys(KHOI_AN)) {
     const nac = ndNac(khoa);
     if (nac === 'mo') continue;
-    timKhoi(phone, khoa).forEach((el) => {
-      const r = el.getBoundingClientRect();
-      if (r.width < 1 || r.height < 1 || r.bottom < p.top || r.top > p.bottom) return;
-      ra.push({ khoa, nac, x: Math.round(r.left - p.left), y: Math.round(r.top - p.top), w: Math.round(r.width), h: Math.round(r.height) });
+    timKhoi(phone, khoa).forEach((nhom) => {
+      const ds = nhom.map((el) => el.getBoundingClientRect()).filter((r) => r.width >= 1 && r.height >= 1);
+      if (!ds.length) return;
+      const trai = Math.min(...ds.map((r) => r.left)), tren = Math.min(...ds.map((r) => r.top)), phai = Math.max(...ds.map((r) => r.right)), duoi = Math.max(...ds.map((r) => r.bottom));
+      if (duoi < p.top || tren > p.bottom) return;
+      ra.push({ khoa, nac, x: Math.round(trai - p.left), y: Math.round(tren - p.top), w: Math.round(phai - trai), h: Math.round(duoi - tren) });
     });
   }
   return ra;
@@ -91,6 +93,7 @@ export default function CheDoSua({ dsCombo, di, ds }) {
   const [ghiChu, datGhiChu] = useState('');
   const [dang, datDang] = useState(false);
   const [tb, datTb] = useState('');
+  const luotMo = useRef(0), dongNgoai = useRef(null); // luotMo: lần mở bảng gần nhất (đổi ý trong lúc chờ mạng → bỏ); dongNgoai: việc làm khi chạm ra ngoài bảng sửa
   const nhapRef = useRef({}), viecRef = useRef({}), layLai = useRef({}), daBaoCat = useRef(false); // layLai: { daTra, conLai } của lần đọc nháp gần nhất
   const khoDon = dungKho(cuaDon.kho);
   const [phone, datPhone] = useState(null); // khung .phone của App — chỉ có sau lần gắn đầu
@@ -203,9 +206,12 @@ export default function CheDoSua({ dsCombo, di, ds }) {
   const tat = () => { thoatQuanTri(); datBang(null); datKhach(false); datBat(false); datTb(qt('thoatXong')); };
   const dongBang = () => { datBang(null); datLopNhap(giaTriNhap(nhapRef.current)); };
   const moSua = async (khoa, khac = []) => {
-    datKhach(false); // đang Như khách mà mở bảng sửa (từ Chữ của màn này) → về cách xem sửa để thấy chữ đang gõ
-    const cu = nhapRef.current[khoa];
+    const cu = nhapRef.current[khoa], luot = ++luotMo.current, cho = window.location.href;
+    const hen = setTimeout(() => datTb(qt('dangMo')), 500);
     const moi = (await taiNhap())[khoa];
+    clearTimeout(hen);
+    if (luot !== luotMo.current || cho !== window.location.href || !dangSua()) return; // trong lúc chờ đã sang màn khác / bấm Như khách / mở chỗ khác / thoát
+    datKhach(false); // đang Như khách mà mở bảng sửa (từ Chữ của màn này) → về cách xem sửa để thấy chữ đang gõ
     const doi = moi && (!cu || cu.luc !== moi.luc) && !laToi(moi.nguoi, docVe()); // nháp đổi do NGƯỜI KHÁC từ lần đọc trước
     datBang({ loai: 'sua', khoa, khac, canhBao: doi ? qt('nguoiKhacLuu', { luc: moi.luc, nguoi: tenNguoi(moi.nguoi) }) : '' });
   };
@@ -215,7 +221,7 @@ export default function CheDoSua({ dsCombo, di, ds }) {
   const moXemLai = async () => { await taiNhap(); datBang({ loai: 'xemLai' }); }; // đọc lại nháp: người khác có thể vừa lưu
   const chamDong = (m) => (m.khoaBoi ? datTb(loiKhoa(m)) : moSua(m.khoa));
   viecRef.current.giu = (khoa, khac) => { const m = mucHien(MUC.get(khoa)); if (m.khoaBoi) datTb(loiKhoa(m)); else moSua(khoa, khac); };
-  const doiKhach = () => { datKhach(!khach); datTb(qt(khach ? 'nhuKhachTat' : 'nhuKhachBat')); };
+  const doiKhach = () => { luotMo.current++; datKhach(!khach); datTb(qt(khach ? 'nhuKhachTat' : 'nhuKhachBat')); };
   const toiCho = (khoa) => {
     const el = phone.querySelector(`[data-nd="${CSS.escape(khoa)}"]`);
     if (el) { datBang(null); el.scrollIntoView({ block: 'center' }); } else datTb(qt('oMan', { man: (MUC.get(khoa) || {}).man }));
@@ -238,8 +244,8 @@ export default function CheDoSua({ dsCombo, di, ds }) {
   if (bang && bang.loai === 'sua') {
     const m = MUC.get(bang.khoa);
     noi = (
-      <Tam dong={dongBang}>
-        <CheDoSuaBang khac={(bang.khac || []).map((k) => MUC.get(k)).filter((x) => x && !mucHien(x).khoaBoi)} moKhac={(x) => moSua(x.khoa, [m.khoa, ...bang.khac.filter((k) => k !== x.khoa)])} key={bang.khoa + (nhap[bang.khoa] ? nhap[bang.khoa].luc : '')} m={m} nhap={nhap[bang.khoa]} soBan={soBan} coSua={coQuyen('nd_sua')} canhBao={bang.canhBao}
+      <Tam dong={() => (dongNgoai.current || dongBang)()}>
+        <CheDoSuaBang ngoai={dongNgoai} khac={(bang.khac || []).map((k) => MUC.get(k)).filter((x) => x && !mucHien(x).khoaBoi)} moKhac={(x) => moSua(x.khoa, [m.khoa, ...bang.khac.filter((k) => k !== x.khoa)])} key={bang.khoa + (nhap[bang.khoa] ? nhap[bang.khoa].luc : '')} m={m} nhap={nhap[bang.khoa]} soBan={soBan} coSua={coQuyen('nd_sua')} canhBao={bang.canhBao}
           khiGo={(v) => datLopNhap({ ...giaTriNhap(nhapRef.current), ...(v === undefined ? {} : { [m.khoa]: v }) })} khiDaLuu={async () => { await taiNhap(); datBang((b) => (b && b.loai === 'sua' ? { ...b, canhBao: '' } : b)); }} bao={datTb} dong={dongBang} />
       </Tam>
     );

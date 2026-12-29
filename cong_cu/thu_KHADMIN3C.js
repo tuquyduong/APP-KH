@@ -58,7 +58,7 @@ async function trinhDuyet(pw, { AN, QT }) {
   const doi = async (t, fn, ms = 5000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await fn().catch(() => false)) return true; await t.waitForTimeout(40); } return false; };
   const chu = (t, s) => t.locator(s).first().textContent().catch(() => '');
   const url = (t) => new URL(t.url()).pathname;
-  async function may(ten, { rong = 390, ban = null, sua = false, dn = true, cham = false } = {}, chay) {
+  async function may(ten, { rong = 390, ban = null, sua = false, dn = true, cham = false, quyen = ['nd_xem', 'nd_sua', 'nd_cap_nhat', 'nd_xuat_nhap'] } = {}, chay) {
     const pos = taoPos(); Object.assign(pos.tinh, { gv: 'CFM' });
     if (sua) pos.nd.ve.set('ve-3c', 'linh');
     if (ban) { pos.nd.ban.push({ so_ban: 1, gia_tri: ban, ghi_chu: '', nguoi: 'linh', luc: '2026-12-09T09:00:00' }); pos.nd.dangChay = 1; }
@@ -68,8 +68,8 @@ async function trinhDuyet(pw, { AN, QT }) {
       localStorage.setItem('kh_ngay_man_dau', new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10));
       if (sessionStorage.getItem('gieo')) return;
       sessionStorage.setItem('gieo', '1'); if (x.tok) localStorage.setItem('kh_token', x.tok);
-      if (x.sua) { sessionStorage.setItem('nd_ve', JSON.stringify({ ve: 've-3c', het_han: '2026-12-31T23:00:00', quyen: ['nd_xem', 'nd_sua', 'nd_cap_nhat', 'nd_xuat_nhap'], nguoi: { ten_dang_nhap: 'linh', ten_hien: 'Chủ quán Linh' } })); sessionStorage.setItem('nd_sua', '1'); }
-    }, { tok: dn ? pos.capToken('0909123456') : '', sua });
+      if (x.sua) { sessionStorage.setItem('nd_ve', JSON.stringify({ ve: 've-3c', het_han: '2026-12-31T23:00:00', quyen: x.quyen, nguoi: { ten_dang_nhap: 'linh', ten_hien: 'Chủ quán Linh' } })); sessionStorage.setItem('nd_sua', '1'); }
+    }, { tok: dn ? pos.capToken('0909123456') : '', sua, quyen });
     await ganVao(ctx, pos);
     const t = await ctx.newPage(); t.setDefaultTimeout(6000); const loi = []; t.on('pageerror', (e) => loi.push(e.message));
     try { await chay(t, pos); } catch (e) { k(`[${ten}] chạy hết luồng`, false, String(e && e.message).split('\n')[0]); if (luu) await t.screenshot({ path: path.join(luu, `loi_${ten}.png`) }).catch(() => {}); }
@@ -79,7 +79,8 @@ async function trinhDuyet(pw, { AN, QT }) {
   const vao = async (t, d = '/trangchu') => { await t.goto(URL0 + d); await t.locator('.screen.active').first().waitFor(); await t.waitForTimeout(700); };
   const bangSua = (t, x) => t.locator(`[data-bang-sua="${x}"]`);
   const khung = (t) => t.evaluate(() => [...document.querySelectorAll('.cms-an')].map((e) => [e.dataset.khoiAn, e.textContent]));
-  const TAT = { 'hien.home.needs': false, 'hien.home.guide': false, 'hien.home.cal': false, 'hien.home.quiz': 'sap', 'hien.home.ref': 'sap' };
+  const VIDEO = [{ ten: 'Cách đặt món', thoi_luong: '1:20', youtube: 'https://youtu.be/dQw4w9WgXcQ' }];
+  const TAT = { 'guide.ds': VIDEO, 'hien.home.needs': false, 'hien.home.guide': false, 'hien.home.cal': false, 'hien.home.quiz': 'sap', 'hien.home.ref': 'sap' };
 
   for (const rong of [360, 390, 768, 1280]) {
     await may(`sửa ${rong}`, { rong, sua: true, ban: TAT, cham: rong < 768 }, async (t, pos) => {
@@ -90,9 +91,11 @@ async function trinhDuyet(pw, { AN, QT }) {
       await anh(t, `${rong}_sua_trang_chu`);
       // khung nâu
       const kh = await khung(t), ten = kh.map((x) => x[0]);
-      k(`D2 [${rong}] khối đang ẩn vẫn thấy, có viền nâu + nhãn đúng nấc`, ['hien.home.guide', 'hien.home.cal', 'hien.home.quiz'].filter((x) => x !== 'hien.home.guide' || AN[x]).every((x) => x === 'hien.home.guide' || ten.includes(x)) && kh.some((x) => x[0] === 'hien.home.cal' && /không thấy/.test(x[1])) && kh.some((x) => x[0] === 'hien.home.quiz' && /Sắp ra mắt/.test(x[1])), J(kh));
+      k(`D2 [${rong}] khối đang ẩn vẫn thấy, có viền nâu + nhãn đúng nấc`, ['hien.home.guide', 'hien.home.cal', 'hien.home.quiz'].every((x) => ten.includes(x)) && kh.some((x) => x[0] === 'hien.home.cal' && /không thấy/.test(x[1])) && kh.some((x) => x[0] === 'hien.home.quiz' && /Sắp ra mắt/.test(x[1])), J(kh));
       const khop = await t.evaluate(() => { const e = document.querySelector('.cms-an[data-khoi-an="hien.home.cal"]').getBoundingClientRect(), g = document.querySelector('#home .util.cal').getBoundingClientRect(); return [e.left - g.left, e.top - g.top, e.width - g.width, e.height - g.height].map(Math.round); });
       k(`D3 [${rong}] khung ôm đúng khối (lệch ≤ 2 px)`, khop.every((x) => Math.abs(x) <= 2), J(khop));
+      const cheChu = await t.evaluate(() => ['home.cal.tag', 'home.qk'].map((x) => { const e = document.querySelector(`#home [data-nd="${x}"]`), c = document.createRange(); c.selectNodeContents(e); const r = c.getBoundingClientRect(); const h = [0.2, 0.5, 0.8].map((f) => document.elementsFromPoint(r.left + r.width * f, r.top + r.height / 2)[0]); return h.some((y) => y && y.closest('.cms-an')); }));
+      k(`D4 [${rong}] nhãn nâu không che chữ đầu của khối (vẫn nhấn giữ sửa được)`, cheChu.every((x) => !x), J(cheChu));
       // chạm thường = App chạy; giữ chưa đủ = không mở
       const d = await diem(t, 'home.sub');
       await t.mouse.move(d.x, d.y); await t.mouse.down(); await t.waitForTimeout(200); await t.mouse.up(); await t.waitForTimeout(500);
@@ -171,22 +174,68 @@ async function trinhDuyet(pw, { AN, QT }) {
     void pos;
   });
 
+  // tình huống lạ: mạng chậm, nút làm thật, chạm ra ngoài, tài khoản chỉ xem
+  await may('mạng chậm', { sua: true }, async (t) => {
+    await vao(t); await t.locator('.phone.cms-on').waitFor();
+    await t.route('**/api/nd/nhap**', async (r) => { await new Promise((x) => setTimeout(x, 1500)); await r.fallback(); });
+    await giu(t, 'home.sub'); await t.locator('.cms-bar .kh').click(); await t.waitForTimeout(2300);
+    k('O1 giữ rồi bấm Như khách trong lúc chờ mạng → không bật bảng sửa lên bản khách', (await t.locator('#sheetCms').count()) === 0 && (await t.locator('.phone.cms-khach').count()) === 1);
+    await t.locator('.cms-bar .kh').click(); await t.waitForTimeout(300);
+    await giu(t, 'home.sub');
+    k('O2 mạng chậm thì có lời "Đang mở…"', await doi(t, async () => /Đang mở/.test(await chu(t, '.toast.show')), 1500));
+    await t.locator('.tabbar [data-nd="tab.menu"], .tabbar >> text=Menu').first().click(); await t.waitForTimeout(2300);
+    k('O3 giữ rồi sang Menu trong lúc chờ → bảng của Trang chủ không bật lên ở Menu', url(t) === '/menu' && (await t.locator('#sheetCms').count()) === 0, url(t));
+  });
+  await may('nút làm thật', { sua: true }, async (t) => {
+    const con = () => t.evaluate(() => !!localStorage.getItem('kh_token'));
+    await vao(t, '/taikhoan'); await t.locator('.phone.cms-on').waitFor(); const nut = t.locator('#account [data-nd="tk.dangXuat"]');
+    await nut.click(); await t.waitForTimeout(400); const a = await con();
+    await t.locator('.cms-bar .kh').click(); await t.locator('.phone.cms-khach').waitFor(); await nut.click(); await t.waitForTimeout(400); const c = await con();
+    await nut.focus().catch(() => {}); await t.keyboard.press('Enter'); await t.waitForTimeout(400);
+    k('P1 Đăng xuất bị khoá cả khi sửa, khi Như khách, lẫn phím Enter: khách trên máy không bị đăng xuất', a && c && (await con()) && url(t) === '/taikhoan', J([a, c, url(t)]));
+  });
+  await may('chạm ra ngoài', { sua: true }, async (t, pos) => {
+    await vao(t); await t.locator('.phone.cms-on').waitFor();
+    const o = bangSua(t, 'home.sub').locator('input.cs-in'), ngoai = () => t.locator('#sheetCms').click({ position: { x: 8, y: 8 } });
+    await giu(t, 'home.sub'); await o.waitFor(); const cu = await o.inputValue(); await o.fill(cu + ' A'); await ngoai();
+    k('Q1 đã gõ rồi chạm ra ngoài → tự lưu nháp như "Xong", không mất chữ', await doi(t, async () => (await t.locator('#sheetCms').count()) === 0 && / A$/.test((pos.nd.nhap.get('home.sub') || {}).gia_tri || '')));
+    await giu(t, 'home.sub'); await o.waitFor(); await o.fill('thiếu chỗ điền'); await ngoai();
+    k('Q2 chữ sai luật rồi chạm ra ngoài → đóng, không gửi, nói rõ là không lưu', await doi(t, async () => (await t.locator('#sheetCms').count()) === 0 && /không lưu/.test(await chu(t, '.toast.show'))) && / A$/.test(pos.nd.nhap.get('home.sub').gia_tri));
+  });
+  await may('chỉ xem', { sua: true, quyen: ['nd_xem'] }, async (t, pos) => {
+    await vao(t); await t.locator('.phone.cms-on').waitFor(); await giu(t, 'home.sub');
+    const o = bangSua(t, 'home.sub').locator('input.cs-in'); await o.waitFor(); await o.fill((await o.inputValue()) + ' A'); await bangSua(t, 'home.sub').locator('.cs-h button').click();
+    k('Q3 tài khoản chỉ xem bấm "Xong" → không lưu, nói rõ lý do', await doi(t, async () => /chỉ được xem/.test(await chu(t, '.toast.show'))) && !pos.nd.nhap.has('home.sub'));
+  });
+
   // từng khối khai trong khoiAn.js mà màn mẫu có dữ liệu: ẩn đi → máy quản trị thấy khung; khách không có phần tử
-  const MAN = { '/trangchu': ['hien.home.member', 'hien.home.cal', 'hien.home.hb', 'hien.home.quiz', 'hien.home.needs', 'hien.home.feat', 'hien.home.nhapMa', 'hien.home.ref', 'hien.ct'], '/uudai': ['hien.ud.dai', 'hien.ud.moi', 'hien.ud.nhapMa'], '/taikhoan': ['hien.tk.nhapMa', 'hien.tk.quaDaDoi', 'hien.tk.moi', 'hien.tk.mk', 'hien.xoaTK'], '/uudai/hang': ['hien.tier.cmp', 'hien.tier.ben', 'hien.tier.note'], '/uudai/vi': ['hien.vt.nhapMa', 'hien.vt.luat'] };
-  const tatHet = Object.fromEntries(Object.values(MAN).flat().map((x) => [x, false]));
+  const MAN = { '/trangchu': ['hien.home.guide', 'hien.home.goiY', 'hien.home.member', 'hien.home.cal', 'hien.home.hb', 'hien.home.quiz', 'hien.home.needs', 'hien.home.feat', 'hien.home.nhapMa', 'hien.home.ref', 'hien.ct'], '/uudai': ['hien.ud.dai', 'hien.ud.moi', 'hien.ud.nhapMa'], '/taikhoan': ['hien.tk.nhapMa', 'hien.tk.quaDaDoi', 'hien.tk.moi', 'hien.tk.mk', 'hien.xoaTK'], '/uudai/hang': ['hien.tier.cmp', 'hien.tier.ben', 'hien.tier.note'], '/uudai/vi': ['hien.vt.nhapMa', 'hien.vt.luat'] };
+  const tatHet = Object.fromEntries(Object.values(MAN).flat().map((x) => [x, false])); tatHet['guide.ds'] = VIDEO; tatHet['goiY.mon'] = [{ ma: 'TLB' }];
   const ra = {};
   for (const sua of [true, false]) await may(sua ? 'mọi khối tắt — máy quản trị' : 'mọi khối tắt — khách', { sua, ban: tatHet }, async (t) => {
     for (const d of Object.keys(MAN)) {
       await vao(t, d);
       ra[`${sua}${d}`] = await t.evaluate((ds) => ds.map(([khoa, [cho, bao]]) => { const e = document.querySelector(cho); return [khoa, !!(e && (bao ? e.closest(bao) : e)), !!document.querySelector(`.cms-an[data-khoi-an="${khoa}"]`)]; }), MAN[d].map((x) => [x, AN[x]]));
-      if (sua) { await t.evaluate(() => { const s = document.querySelector('.screens'); s.scrollTop = s.scrollHeight; }); await t.waitForTimeout(250); const them = await khung(t); ra[`${sua}${d}`].forEach((x) => { if (them.some((y) => y[0] === x[0])) x[2] = true; }); }
+      if (sua) for (let i = 1; i <= 12; i++) { // cuộn dần: khung chỉ vẽ cho khối đang trong màn
+        const het = await t.evaluate((i) => { const s = document.querySelector('.screens'); s.scrollTop = i * 420; return s.scrollTop + s.clientHeight >= s.scrollHeight - 2; }, i); await t.waitForTimeout(120);
+        const them = await khung(t); ra[`${sua}${d}`].forEach((x) => { if (them.some((y) => y[0] === x[0])) x[2] = true; }); if (het) break;
+      }
     }
   });
   for (const d of Object.keys(MAN)) {
     // khối con nằm trong khối cha đang tắt (banner chứa ô Trắc nghiệm) với khách cũng không có
-    k(`K1 ${d}: khối tắt vẫn thấy ở máy quản trị`, ra[`true${d}`].every((x) => x[1]), J(ra[`true${d}`].filter((x) => !x[1]).map((x) => x[0])));
+    k(`K1 ${d}: khối tắt vẫn thấy ở máy quản trị, khối nào cũng có khung + nhãn`, ra[`true${d}`].every((x) => x[1] && x[2]), J(ra[`true${d}`].filter((x) => !x[1] || !x[2]).map((x) => x[0])));
     k(`K2 ${d}: khách không có phần tử nào của khối tắt`, ra[`false${d}`].every((x) => !x[1] && !x[2]), J(ra[`false${d}`].filter((x) => x[1] || x[2])));
   }
+
+  // khối nhiều mảnh: MỘT khung ôm đủ tiêu đề, lưới, chú thích / nút cuối
+  await may('khối nhiều mảnh', { sua: true, ban: tatHet }, async (t) => {
+    for (const [d, khoa, manh] of [['/trangchu', 'hien.home.needs', ['home.needs', 'home.need']], ['/trangchu', 'hien.home.feat', ['home.mon', 'home.fmore']], ['/trangchu', 'hien.home.goiY', ['goiY.tieuDe.quan']], ['/uudai/hang', 'hien.tier.cmp', ['tier.cmp', 'tier.cmp.chon']]]) {
+      await vao(t, d); await t.locator(`[data-nd="${manh[0]}"]`).first().scrollIntoViewIfNeeded(); await t.waitForTimeout(250);
+      const r = await t.evaluate(([khoa, manh]) => { const f = [...document.querySelectorAll(`.cms-an[data-khoi-an="${khoa}"]`)], q = f[0] && f[0].getBoundingClientRect(); const e = manh.map((x) => document.querySelector(`.screen.active [data-nd="${x}"]`)); if (khoa === 'hien.tier.cmp') e.push(document.querySelector('.ss-khung')); if (khoa === 'hien.home.needs') e.push(document.querySelector('.need-grid + .care-disclaimer')); if (khoa === 'hien.home.goiY') e.push(e[0].closest('.sec-head').nextElementSibling); return [f.length, ...e.map((x) => { const a = x && x.getBoundingClientRect(); return !!(a && q && a.top >= q.top - 2 && a.bottom <= q.bottom + 2 && a.left >= q.left - 2 && a.right <= q.right + 2); })]; }, [khoa, manh]);
+      k(`K3 ${khoa}: một khung ôm hết các mảnh`, r[0] === 1 && r.slice(1).every(Boolean), J(r));
+    }
+  });
 
   // khách, mọi thứ mặc định: không dấu vết của quản trị, ba ô như cũ
   await may('khách thường', { sua: false }, async (t) => {

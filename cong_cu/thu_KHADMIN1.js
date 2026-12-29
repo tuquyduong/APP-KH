@@ -740,6 +740,8 @@ async function trinhDuyet(pw) {
     k('C2 / G8(5) bị thu quyền → Lưu bị từ chối ngay (403 hiện nguyên lời), KHÔNG thoát quản trị', await doi(t, async () => /KHONG_DU_QUYEN/.test(await toast(t))) && (await t.locator('.cms-bar').count()) === 1 && !!(await t.evaluate(() => sessionStorage.getItem('nd_ve'))));
     K.tk.sua.quyen = ['nd_xem', 'nd_sua'];
     await t.click('[data-bang-sua="today.k"] .cs-h button');
+    await doi(t, async () => /Đăng \(1\)/.test(await chu(t, '.cms-bar .pri'))); await t.click('.cms-bar .pri');
+    k('D1 thiếu nd_cap_nhat → có nháp vẫn không đăng được: nút trong bảng "Đăng" mờ, nói rõ lý do', await doi(t, async () => (await t.locator('#sheetCms .cs-pub').isDisabled()) && (await chu(t, '#sheetCms')).includes(QT.qt('khongQuyenCapNhat'))));
   });
 
   // ---- E: Lịch sử phiên bản, Xuất / Nhập ----

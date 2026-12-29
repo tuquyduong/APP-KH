@@ -151,8 +151,8 @@ function lyDo(m, v) {
 }
 
 /** Bảng sửa một mục. `nhap` = nháp trên máy chủ của khoá này (nếu có); `khiGo(v)` = xem trước trên trang; `khiDaLuu()` = tải lại nháp. */
-// "Xong" (KH-ADMIN-3c): đã đổi mà chưa Lưu → tự lưu nháp rồi mới đóng; sai luật thì ở lại, nói lý do. Chạm ra ngoài bảng vẫn là đóng không lưu. `khac` = các mục khác ở đúng chỗ vừa giữ.
-export default function CheDoSuaBang({ m, nhap, soBan, coSua, canhBao, khiGo, khiDaLuu, bao, dong, khac = [], moKhac }) {
+// "Xong" (KH-ADMIN-3c): đã đổi mà chưa Lưu → tự lưu nháp rồi mới đóng; sai luật thì ở lại, nói lý do. Chạm ra ngoài bảng (`ngoai`) cũng tự lưu; chữ sai luật thì đóng, bỏ phần vừa gõ và nói rõ. `khac` = các mục khác ở đúng chỗ vừa giữ.
+export default function CheDoSuaBang({ m, nhap, soBan, coSua, canhBao, khiGo, khiDaLuu, bao, dong, khac = [], moKhac, ngoai }) {
   const [v, datV] = useState(() => sao(nhap && hopLe(m, nhap.gia_tri) ? nhap.gia_tri : giaTriChay(m))); // nháp sai dạng (danh mục đổi loại…) → không vỡ bảng
   const [dang, datDang] = useState(false);
   const [soTai, datSoTai] = useState(0); // số ảnh của dịp lễ đang tải lên: chờ xong mới Lưu / rời dịp
@@ -171,11 +171,15 @@ export default function CheDoSuaBang({ m, nhap, soBan, coSua, canhBao, khiGo, kh
     return duoc;
   };
   const luu = (gt) => lam(async () => { await luuNhap(m.khoa, gt, soBan); datGoc(gt); }, qt('daLuu'));
-  const xong = async () => {
-    if (!daDoi || !coSua) { dong(); return; }
-    if (ly || soTai > 0) { bao(soTai > 0 ? qt('anhDangNen') : qt('chuaLuuSai')); return; }
+  const xong = async (tuNgoai) => {
+    if (dang) return;
+    if (!daDoi) { dong(); return; }
+    if (!coSua) { bao(qt('chiXem')); dong(); return; }
+    if (soTai > 0) { bao(qt('anhDangNen')); return; }
+    if (ly) { bao(qt(tuNgoai ? 'boChuSai' : 'chuaLuuSai')); if (tuNgoai) dong(); return; }
     if (await luu(v)) dong();
   };
+  useEffect(() => { if (!ngoai) return undefined; ngoai.current = () => xong(true); return () => { ngoai.current = null; }; });
   const boThayDoi = () => lam(async () => {
     if (nhap) try { await boNhap(m.khoa); } catch (e) { if (e.status !== 404) throw e; }
     const g = sao(giaTriChay(m)); datV(g); datGoc(g); khiGo(undefined);
@@ -234,7 +238,7 @@ export default function CheDoSuaBang({ m, nhap, soBan, coSua, canhBao, khiGo, kh
 
   return (
     <div role="dialog" aria-modal="true" aria-label={m.ten} data-bang-sua={m.khoa}>
-      <div className="cs-h"><b>{m.ten}</b><button type="button" disabled={dang} onClick={xong}>{qt('xong')}</button></div>
+      <div className="cs-h"><b>{m.ten}</b><button type="button" disabled={dang} onClick={() => xong(false)}>{qt('xong')}</button></div>
       {canhBao && <div className="cs-hint loi">{canhBao}</div>}
       {nhap && !canhBao && <div className="cs-hint">{qt('coNhap', { nguoi: tenNguoi(nhap.nguoi), luc: nhap.luc })}</div>}
       {m.goiY && <div className="cs-hint">{m.goiY}</div>}
