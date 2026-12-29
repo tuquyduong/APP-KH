@@ -58,3 +58,6 @@ Cách sửa giữ nguyên bố cục: trong Flow chuột phải vào ảnh › A
 
 29.12 08:48: "Con đông trùng vẫn bị to quá" → hai mẫu `hinh/dong_trung_78..79`, bố cục y như 76, 77, chỉ thay đĩa đông trùng: 78 mặt sơn mài đỏ (ĐỀ XUẤT) · 79 khay đồng. Đủ 79 mẫu trên trang. CHỜ chọn.
 Câu lệnh ra đúng cỡ: so với vật trong ảnh, không ghi cm: "only half as thick as one goji berry, about as thick as a grain of rice, the body not longer than one and a half goji berries… about two hundred and fifty tiny pieces". Sửa một ảnh nhiều lần thì nền bị sạn → chỉ lấy phần vừa sửa ghép vào ảnh trước đó.
+
+29.12 08:53: "Thêm các topping đào giao tuyết yến, cho bát tàu hũ có topping. Có mật quế hoa nữa" → hai mẫu `hinh/topping_80..81`, bố cục như 78, 79: bát tàu hũ có nhựa đào (đào giao), tuyết yến, mật quế hoa; bày riêng bát nhựa đào, bát tuyết yến, bình mật quế hoa. 80 mặt sơn mài đỏ (ĐỀ XUẤT) · 81 khay đồng. Đủ 81 mẫu trên trang. CHỜ chọn.
+Câu lệnh: "soaked peach gum, glossy transparent amber jelly nuggets"; "soaked snow swallow, tragacanth gum, translucent milky-white cloud-like jelly flakes"; "golden osmanthus honey syrup with tiny osmanthus blossoms".
