@@ -9,6 +9,7 @@ import { dungChuong, dungGhiAm } from './dungGhiAm.js';
 import { dungKeHoach, dongBoNhac } from './dungKeHoach.js';
 import { nd, ndDau } from '../noiDung/nd.js';
 import { trongAppIphone } from '../iphone.js';
+import { dungMayAndroid } from '../dungKhung.js';
 import { docChuong, doiChuongTrongBang, ghiChuong } from '../chuongCuaBan.js';
 import { batDauGhiAm, chuanTen, docTieng, doiTenTieng, dsTieng, LAP_TOI_DA, LAP_TOI_THIEU, luuTieng, phatTieng, TEN_TIENG_TOI_DA, TIENG_TOI_DA, TIENG_TOI_DA_GIAY, xoaTieng } from '../tiengNhac.js';
 
@@ -21,6 +22,7 @@ const CUA_APP = ''; // "id" của hàng Chuông của App
  */
 export default function ChuongCuaBan({ san = false, daLuu, daDoi }) {
   const duoc = dungGhiAm(), { bang, luu: luuBang } = dungKeHoach(san), { mac, lan } = dungChuong();
+  const mayAd = dungMayAndroid() === 'noi';
   const [ds, datDs] = useState([]), [daTai, datDaTai] = useState(false);
   const [pha, datPha] = useState('nghi'); // 'nghi' | 'ghi' | 'dat' (đã ghi, chờ đặt tên)
   const [giay, datGiay] = useState(0), [ban, datBan] = useState(null), [ten, datTen] = useState('');
@@ -129,6 +131,7 @@ export default function ChuongCuaBan({ san = false, daLuu, daDoi }) {
     );
   };
   const ip = trongAppIphone(), gioiHan = ip ? 'tieng.gioiHanIp' : 'tieng.gioiHan', lanPhu = ip ? 'chuong.mayLanPhuIp' : 'chuong.mayLanPhu';
+  const khoaGioiHan = mayAd ? 'ad.chuong.gioiHan' : gioiHan, khoaLanPhu = mayAd ? 'ad.chuong.mayLanPhu' : lanPhu; // App Android bản mới: máy tự kêu cả khi App đã đóng (KH-AND-2)
   return (
     <div className="tn-quan-ly">
       {hang(null)}
@@ -162,10 +165,10 @@ export default function ChuongCuaBan({ san = false, daLuu, daDoi }) {
         {tb.chu && <small className={tb.loi ? 'bn-loi' : ''} role="status" {...ndDau(tb.khoa)}>{tb.chu}</small>}
       </div>
       <div className="tn-lap">
-        <b {...ndDau('chuong.mayLan')}>{nd('chuong.mayLan')}</b><small {...ndDau(lanPhu)}>{nd(lanPhu)}</small>
+        <b {...ndDau('chuong.mayLan')}>{nd('chuong.mayLan')}</b><small {...ndDau(khoaLanPhu)}>{nd(khoaLanPhu)}</small>
         <div className="bn-chips">{SO_LAN.map((so) => <div key={so} className={`filter-pill${lan === so ? ' active' : ''}`} aria-pressed={lan === so} {...bam(() => datLan(so))} {...ndDau('tieng.lan')}>{nd('tieng.lan', { so })}</div>)}</div>
       </div>
-      <div className="tl-note"><span {...ndDau('tieng.micGiaiThich')}>{nd('tieng.micGiaiThich')}</span> <span {...ndDau(gioiHan)}>{nd(gioiHan)}</span></div>
+      <div className="tl-note"><span {...ndDau('tieng.micGiaiThich')}>{nd('tieng.micGiaiThich')}</span> <span {...ndDau(khoaGioiHan)}>{nd(khoaGioiHan)}</span></div>
       <Thongbao chu={noi} het={() => datNoi('')} />
     </div>
   );

@@ -57,6 +57,8 @@ const nhac = (id, them) => ({ id, tieu_de: 'a', noi_dung: 'b', luc: '2027-01-01T
   k('B4 đang "mat": gọi hàm trả HET_GIO, không gửi thêm', (await d.M.dongBoNhacMay([])).loi === 'HET_GIO' && d.ghi.length === 20);
   d.may.im = false; d.w.document.dispatchEvent(new Event('visibilitychange')); k('B5 trang hiện ra lại: hỏi lại, máy trả lời thì "noi"', await choToi(() => d.M.trangThaiMay() === 'noi')); d.dong();
   d = await noi(); d.may.im = true; const r6 = await d.M.dongBoNhacMay([nhac(1)]); k('B6 đang nối mà máy im: trả HET_GIO rồi tự chào lại, hết 20 lần thì "mat"', r6.loi === 'HET_GIO' && await choToi(() => d.M.trangThaiMay() === 'mat')); d.dong();
+  d = await noi(); d.may.im = true; const n7b = d.ghi.length; d.M.hoiLai(); const lucDau = Date.now(); const chen = setInterval(() => d.M.hoiLai(), 40); await choToi(() => d.M.trangThaiMay() === 'mat'); clearInterval(chen);
+  k('B10 hỏi chồng nhiều lần không làm chậm: vẫn chào đúng 20 lần là biết đã mất', d.M.trangThaiMay() === 'mat' && Date.now() - lucDau < 1500 && d.ghi.length - n7b === 20, `${d.ghi.length - n7b}`); d.dong();
   d = await noi(); d.w.document.visibilityState = 'hidden'; const n7 = d.ghi.length; d.w.document.dispatchEvent(new Event('visibilitychange')); await cho(40); k('B7 trang bị ẩn đi thì không hỏi', d.ghi.length === n7);
   d.w.document.visibilityState = 'visible'; d.moCua(); await choToi(() => d.M.trangThaiMay() === 'noi'); k('B8 cửa mới thay cửa cũ: lời gọi vẫn được trả lời', (await d.M.dongBoNhacMay([nhac(1), nhac(2)])).da_dat === 2); d.dong();
   k('B9 liên kết Nối lại đúng hợp đồng', M0.duongNoiLai('/kehoach?ngay=2027-01-01') === 'intent://tuquyduong.com/kehoach?ngay=2027-01-01#Intent;scheme=https;package=com.tuquyduong.app;end');

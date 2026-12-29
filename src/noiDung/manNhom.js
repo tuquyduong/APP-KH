@@ -30,7 +30,7 @@ export const NHOM_THEO_TRANG = {
   quatoi: ['Quà của tôi', 'Kho quà (Đổi quà bằng điểm)'],
   phieuqua: ['Phiếu quà', 'Kho quà (Đổi quà bằng điểm)'],
   vetqd: ['Về Tứ Quý Đường & chính sách', 'Chân trang'], // KH-PHAP-LY-1: trang dùng chung chữ 4 nhóm (pl.*) với chân trang
-  taikhoan: ['Tài khoản', 'Tài khoản › Chuông của bạn', 'Ưu đãi', 'Trang chủ', ...THE, 'Về Tứ Quý Đường & chính sách', 'Hỗ trợ', 'Cài App', 'App iPhone', 'Chính sách riêng tư', 'Xoá tài khoản', 'Thông báo đơn hàng', 'Nhập mã hoá đơn'], // KH-TB-WEB: dòng công tắc + chữ tin mặc định
+  taikhoan: ['Tài khoản', 'Tài khoản › Chuông của bạn', 'Ưu đãi', 'Trang chủ', ...THE, 'Về Tứ Quý Đường & chính sách', 'Hỗ trợ', 'Cài App', 'App iPhone', 'App Android', 'Chính sách riêng tư', 'Xoá tài khoản', 'Thông báo đơn hàng', 'Nhập mã hoá đơn'], // KH-TB-WEB: dòng công tắc + chữ tin mặc định
   caiapp: ['Cài App'],
   thongbao: ['Hộp tin', 'Trang chủ'], // KH-THONG-BAO: màn hộp tin 🔔
   moibanbe: ['Mời bạn bè'],
@@ -38,7 +38,7 @@ export const NHOM_THEO_TRANG = {
   nhapma: ['Nhập mã hoá đơn', 'Ưu đãi'], // KH-NHAP-MA: màn nhập mã hoá đơn (lời lỗi POS dùng nm.loi của nhóm Ưu đãi)
   thongtin: ['Hồ sơ', 'Thanh toán'], // KH-GIAO-TK-1: nút lấy vị trí dùng chung chữ gh.gps / gh.viTri.* của Giao tận nơi
   matkhau: ['Mật khẩu & mã PIN', 'Đăng nhập', 'Face ID / vân tay'],
-  chuong: ['Tài khoản › Chuông của bạn', 'Kế hoạch › Tiếng nhắc'], // KH-NHAC-3
+  chuong: ['Tài khoản › Chuông của bạn', 'Kế hoạch › Tiếng nhắc', 'App Android'], // KH-NHAC-3
   donhang: ['Đơn hàng'],
   don: ['Combo', 'Đơn hàng', 'Quà chào mừng ở đơn'],
   hotro: ['Hỗ trợ'],
@@ -51,7 +51,7 @@ export const NHOM_THEO_TRANG = {
   tracnghiem: ['Trắc nghiệm'],
   tracnghiemlam: ['Trắc nghiệm'],
   tracnghiemketqua: ['Trắc nghiệm', 'Gợi ý món'],
-  kehoach: [...KE_HOACH, 'Kế hoạch › Tiện ích', 'App iPhone'],
+  kehoach: [...KE_HOACH, 'Kế hoạch › Tiện ích', 'App iPhone', 'App Android'],
   tienich: [...KE_HOACH, 'Kế hoạch › Tiện ích'],
 };
 

@@ -10,11 +10,12 @@ import Man from '../components/Man.jsx';
 import { Ico, DenLong } from '../components/BieuTuong.jsx';
 import { AnhMon } from '../components/MonO.jsx';
 import BangNgay, { HangViec } from '../components/BangNgay.jsx';
+import DaiNhacAndroid from '../components/DaiNhacAndroid.jsx';
 import LichThang from '../components/LichThang.jsx';
 import BangQuaHan from '../components/BangQuaHan.jsx';
 import { nd, ndPhan, ndDau, ndHien } from '../noiDung/nd.js';
-import { quyenNhacMay, xinQuyenNhacMay, moCaiDatApp } from '../mayNhac.js';
-import { dungKhungV2, dungMayAndroid } from '../dungKhung.js';
+import { trongAppIphone, quyenNhacMay, xinQuyenNhacMay, moCaiDatApp } from '../iphone.js';
+import { dungKhungV2 } from '../dungKhung.js';
 import Thongbao from '../components/Thongbao.jsx';
 import { bam } from '../components/bam.js';
 import { TranhTienIch } from '../components/BieuTuongTienIch.jsx';
@@ -55,23 +56,14 @@ export default function KeHoach({ san = true, lui, moTienIch, moTracNghiem, coKe
   // Nhắc trên điện thoại (KH-IOS-WEB-1 C3): CHỈ trong khung App iPhone (ngoài khung quyenNhacMay() trả { bo_qua } → không dải). 'hoi' = chưa hỏi quyền · 'huongdan' = khách đã từ chối (không hỏi lại, chỉ đường mở Cài đặt).
   const [dai, datDai] = useState(null);
   const theoQuyen = (q) => datDai(q === 'chua_hoi' ? 'hoi' : q === 'tu_choi' ? 'huongdan' : null);
-  const may = dungMayAndroid();
-  useEffect(() => { // App Android bản mới (KH-AND-2): hỏi khi vừa nối được với máy, và mỗi lần khách quay lại (có thể vừa đổi trong Cài đặt)
-    if (may !== 'noi') return undefined;
-    let huy = false;
-    const hoi = () => { if (document.visibilityState === 'visible') quyenNhacMay().then((r) => { if (!huy && r.quyen) theoQuyen(r.quyen); }); };
-    hoi();
-    document.addEventListener('visibilitychange', hoi);
-    return () => { huy = true; document.removeEventListener('visibilitychange', hoi); };
-  }, [may]);
   useEffect(() => {
     let huy = false;
     quyenNhacMay().then((r) => { if (!huy && r) theoQuyen(r.quyen); });
-    const nghe = (e) => theoQuyen(e.detail && e.detail.quyen); // vừa trả lời hộp hỏi mở từ nút "Nhắc tôi"
+    const nghe = (e) => { if (trongAppIphone()) theoQuyen(e.detail && e.detail.quyen); }; // vừa trả lời hộp hỏi mở từ nút "Nhắc tôi" (App Android có dải riêng: DaiNhacAndroid)
     window.addEventListener(SU_KIEN_QUYEN_NHAC, nghe);
     return () => { huy = true; window.removeEventListener(SU_KIEN_QUYEN_NHAC, nghe); };
   }, []);
-  const khungV2 = dungKhungV2(), khungMoi = khungV2 || may === 'noi';
+  const khungMoi = dungKhungV2();
   const batNhacMay = () => xinQuyenNhacMay().then((r) => { if (r.quyen === 'cho_phep') dongBoNhac(bang); if (r.quyen) theoQuyen(r.quyen); });
 
   // Lưu + báo (chủ quán 09.11: xoá rồi thì xoá luôn; tick nhầm thì bấm lại ô tròn).
@@ -115,6 +107,7 @@ export default function KeHoach({ san = true, lui, moTienIch, moTracNghiem, coKe
       {dai && ndHien('hien.ip.dai') && bangNhac.viec.some((v) => typeof v.nhac === 'number') && (dai === 'hoi'
         ? <div className="nt-bar" id="iphoneNhac"><span {...ndDau('ip.dai.chu')}>{nd('ip.dai.chu')}</span><b {...bam(batNhacMay)} {...ndDau('ip.dai.nut')}>{nd('ip.dai.nut')}</b></div>
         : <div className="nt-bar" id="iphoneNhacTuChoi"><span {...ndDau('ip.dai.tuChoi')}>{nd('ip.dai.tuChoi')}</span>{khungMoi && <b {...bam(() => moCaiDatApp())} {...ndDau('ip.dai.moCaiDat')}>{nd('ip.dai.moCaiDat')}</b>}</div>)}
+      {bangNhac.viec.some((v) => typeof v.nhac === 'number') && <DaiNhacAndroid />}
       {nQua > 0 && <div className="nt-state qua-han" id="calQuaHan" role="button" tabIndex={0} {...bam(() => datBangQua(true))}><span {...ndDau('kh.quaHan')}>{ndPhan('kh.quaHan', { so: nQua })}</span><span>›</span></div>}
       <div className="tim-viec"><input type="search" id="timViec" placeholder={nd('kh.timGoiY')} aria-label={nd('kh.timAria')} value={tim} onChange={(e) => datTim(e.target.value)} /></div>
       {tim.trim() && (

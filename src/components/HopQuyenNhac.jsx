@@ -24,7 +24,7 @@ export default function HopQuyenNhac() {
     window.addEventListener(SU_KIEN_CAN_QUYEN, nghe);
     return () => window.removeEventListener(SU_KIEN_CAN_QUYEN, nghe);
   }, []);
-  if (!mo || !ndHien('hien.ip.hop')) return null;
+  if (!mo || !ndHien(may === 'noi' ? 'hien.ad.hop' : 'hien.ip.hop')) return null;
   const dong = () => datMo(null);
   const coUu = !!khoa && !docLuu().uu;
   const bat = () => xinQuyenNhacMay().then((r) => {
@@ -32,7 +32,7 @@ export default function HopQuyenNhac() {
   });
   return (
     <BangNoi tieuDe={nd('ip.hop.tieuDe')} dong={dong}>
-      <Chu k={mo.tuChoi ? 'ip.dai.tuChoi' : 'ip.hop.chu'} as="p" />
+      <Chu k={may === 'noi' ? (mo.tuChoi ? 'ad.tuChoi' : 'ad.hop.chu') : mo.tuChoi ? 'ip.dai.tuChoi' : 'ip.hop.chu'} as="p" />
       {!mo.tuChoi && coUu && <label className="dy-o tb-hop-uu"><input type="checkbox" checked={uu} onChange={(e) => datUu(e.target.checked)} /><span {...ndDau('ip.hop.uu')}>{nd('ip.hop.uu')}</span></label>}
       <div className="bn-cuoi">
         <button type="button" className="bn-phu" onClick={dong} {...ndDau('ip.hop.deSau')}>{nd('ip.hop.deSau')}</button>

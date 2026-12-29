@@ -10,6 +10,8 @@ const docDau = () => { try { return localStorage.getItem(KHOA_MAY_NHAC) || ''; }
 const ghiDau = (v) => { try { localStorage.setItem(KHOA_MAY_NHAC, v); } catch { /* kho chặn: chỉ không nhớ */ } };
 const xong = (r) => !r.loi && !r.bo_qua;
 
+/** Máy này từng nối được: phân biệt App Android bản mới đang mất nối với bản cũ (bản cũ không có gì để bật lại). */
+export const tungNoiMay = () => docDau() !== '';
 /** Đang nối với phần riêng của App Android và đặt nhắc được. */
 export const dangNoiMay = () => mayCo('dongBoNhacMay');
 
@@ -42,6 +44,10 @@ let lanDat = 0;
 let daDat = new Map(); // id nhắc → "luc|chuông": máy chắc chắn kêu đúng giờ bằng đúng chuông đó
 /** Máy đã nhận nhắc này và sẽ tự kêu đúng giờ đúng chuông chưa. Không chắc → false (App phát trong trang: thà kêu đôi còn hơn câm). */
 export const mayDaDat = (id, luc, amThanh) => dangNoiMay() && daDat.get(id) === `${luc}|${amThanh}`;
+let biTat = false; // khách tắt một chuông đang dùng trong Cài đặt của máy → màn Kế hoạch nói rõ
+const nghe = new Set();
+export const coChuongBiTat = () => biTat;
+export const ngheChuongBiTat = (f) => { nghe.add(f); return () => nghe.delete(f); };
 /**
  * Thay TOÀN BỘ nhắc trong máy. `guiLai(ds)` gửi lại những chuông máy báo thiếu (khách cài lại App) rồi trả số chuông gửi được; gửi được cái nào thì đặt lại một lần cho chắc.
  * Lần gọi sau (kể cả lần xoá hết) luôn thắng lần trước: lần cũ trả lời muộn thì bỏ, không đặt lại.
@@ -51,6 +57,7 @@ export async function dongBoMay(ds, guiLai) {
   daDat = new Map();
   const r = await dongBoNhacMay(ds);
   if (!xong(r)) return r;
+  if (biTat !== !!r.tieng_tat) { biTat = !biTat; nghe.forEach((f) => f()); }
   if (r.thieu_tieng && await guiLai(r.thieu_tieng) > 0) return lan === lanDat ? dongBoMay(ds, guiLai) : r;
   const q = await quyenNhacMay();
   if (lan === lanDat && q.quyen === 'cho_phep' && q.dung_gio && !q.bi_han_che) {
@@ -63,4 +70,18 @@ export async function dongBoMay(ds, guiLai) {
 export async function luuTiengMay(id, blob) {
   const r = await luuTiengNhac(id, blob);
   return r.loi === 'HET_GIO' ? { bo_qua: true } : r;
+}
+
+// ----- dải ở màn Kế hoạch (DaiNhacAndroid.jsx) -----
+const KHOA_AN_DUNG_GIO = 'kh_an_dai_dung_gio'; // khách đã đóng dải mời giờ chính xác trên máy này
+export const daAnDungGio = () => { try { return localStorage.getItem(KHOA_AN_DUNG_GIO) === '1'; } catch { return false; } };
+export const anDungGio = () => { try { localStorage.setItem(KHOA_AN_DUNG_GIO, '1'); } catch { /* kho chặn: chỉ đóng trong lần mở này */ } };
+/** Hàm thuần: tình trạng → tên dải phải hiện, hoặc ''. `q` = kết quả quyenNhacMay. */
+export function chonDai({ may, quaHan, tungNoi, q, chuongTat, daAn }) {
+  if (may === 'mat' || (quaHan && tungNoi && may === 'khong')) return 'matNoi';
+  if (may !== 'noi' || !q || !q.quyen) return '';
+  if (q.quyen !== 'cho_phep') return q.quyen === 'chua_hoi' ? 'quyen' : 'tuChoi';
+  if (q.bi_han_che) return 'hanChe';
+  if (chuongTat) return 'chuongTat';
+  return !q.dung_gio && !daAn ? 'dungGio' : '';
 }

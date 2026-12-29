@@ -179,6 +179,14 @@ const CA = {
     d.S.khongPhat = true; const c = await d.TN.luuTieng({ ten: 'Hỏng', blob: tep(9), giay: 1 }); k('E2 máy không phát được: báo khách, không giữ bản hỏng', c.loi === 'KHUNG' && (await d.TN.dsTieng()).length === 2, J(c));
     d.S.khongPhat = false; await d.mat(); const m = await d.TN.luuTieng({ ten: 'Lúc mất nối', blob: tep(9), giay: 1 }); k('E3 đang mất nối: vẫn lưu được vào kho, không báo hỏng', !!m.id && (await d.TN.dsTieng()).length === 3, J(m));
   },
+  async L(k) {
+    const { chonDai } = await nap('src/nhacAndroid.js'); const ok = { quyen: 'cho_phep', dung_gio: true, bi_han_che: false };
+    const c = (x) => chonDai({ may: 'noi', quaHan: false, tungNoi: true, q: ok, chuongTat: false, daAn: false, ...x });
+    k('L1 mọi thứ ổn: không hiện dải nào', c({}) === '');
+    k('L2 một lúc một dải, việc cần nhất trước', c({ q: { ...ok, quyen: 'chua_hoi', bi_han_che: true, dung_gio: false }, chuongTat: true }) === 'quyen' && c({ q: { ...ok, quyen: 'tu_choi' } }) === 'tuChoi' && c({ q: { ...ok, bi_han_che: true, dung_gio: false }, chuongTat: true }) === 'hanChe'
+      && c({ q: { ...ok, dung_gio: false }, chuongTat: true }) === 'chuongTat' && c({ q: { ...ok, dung_gio: false } }) === 'dungGio' && c({ q: { ...ok, dung_gio: false }, daAn: true }) === '');
+    k('L3 mất nối: mời bật lại; đang nối dở, hay App Android bản cũ (chưa từng nối) thì không', c({ may: 'mat', q: null }) === 'matNoi' && c({ may: 'khong', quaHan: true }) === 'matNoi' && c({ may: 'khong' }) === '' && c({ may: 'khong', quaHan: true, tungNoi: false }) === '' && c({ may: 'dang_noi', quaHan: true }) === '' && c({ q: null }) === '');
+  },
   async F(k) {
     const d = await dungMoi({ noi: false }); const DK = await nap('src/components/dungKeHoach.js');
     const hoi = (pathname, search) => { DK.layNgayMo(); DK.nhanNgayTuDiaChi({ pathname, search }); return J(DK.layNgayMo()); };
@@ -262,15 +270,39 @@ async function trinhDuyet(pw, k) {
     await t.goto(`${GOC_URL}/kehoach?ngay=2031-11-25`); await toi((y) => y.nhac.length > 0);
     k('H1 App Android: mở thẳng bảng việc của đúng ngày', await t.locator('.big', { hasText: '25' }).count() > 0 && await t.locator('.nv-luu').count() === 1);
   });
+  const dai = async (t) => { const x = t.locator('#androidNhac'); return (await x.count()) ? x.getAttribute('data-dai') : ''; };
+  const choDai = async (t, ten) => { for (let i = 0; i < 130; i++) { if (await dai(t) === ten) return true; await t.clock.runFor(100); await cho(30); } return false; };
   await ca('I quyền', { web: 'default', may: { quyen: 'chua_cho' } }, async (t, { toi, lay }) => {
-    await t.goto(`${GOC_URL}/kehoach`); await toi(() => false, 800); await t.locator('#iphoneNhac').waitFor();
-    k('I1 chưa cho phép: hiện dải mời, CHƯA tự hỏi quyền', (await lay()).hoi === 0);
-    await t.locator('#iphoneNhac b').click(); const x = await toi((y) => y.hoi === 1 && y.tieng.length > 0);
-    k('I2 khách bấm Bật: hỏi đúng một lần, được phép thì dải biến mất, chuông tới máy', x.hoi === 1 && x.tieng.length === 1 && await t.locator('#iphoneNhac').count() === 0, J(x));
+    await t.goto(`${GOC_URL}/kehoach`);
+    k('I1 chưa cho phép: hiện dải mời, CHƯA tự hỏi quyền', await choDai(t, 'quyen') && (await lay()).hoi === 0);
+    await t.locator('#androidNhac b').click(); const x = await toi((y) => y.hoi === 1 && y.tieng.length > 0);
+    k('I2 khách bấm Bật: hỏi đúng một lần, được phép thì dải biến mất, chuông tới máy', x.hoi === 1 && x.tieng.length === 1 && await choDai(t, ''), J(x));
+  });
+  await ca('M các dải', { web: 'denied', may: { quyen: 'chua_cho' } }, async (t, { lay }) => {
+    const doi = async (o) => { await t.evaluate((x) => { Object.assign(window.__may, x); document.dispatchEvent(new Event('visibilitychange')); }, o); };
+    const chup = async (ten) => { if (process.env.ANH) for (const r of [320, 390]) { await t.setViewportSize({ width: r, height: 844 }); await t.screenshot({ path: path.join(process.env.ANH, `${ten}_${r}.png`), clip: { x: 0, y: 0, width: r, height: 420 } }); } };
+    const gon = async () => { const ra = []; for (const r of [320, 360, 430, 390]) { await t.setViewportSize({ width: r, height: 844 }); ra.push(await t.evaluate(() => { const b = document.getElementById('androidNhac').getBoundingClientRect(), n = document.querySelector('#androidNhac b').getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth && n.right <= b.right && n.height < 40 && document.documentElement.scrollWidth <= innerWidth; })); } return ra.every(Boolean); };
+    const mo = () => t.locator('#androidNhac b').first().click();
+    await t.goto(`${GOC_URL}/kehoach`);
+    k('M1 đã từ chối: chỉ đường mở Cài đặt, không hỏi lại', await choDai(t, 'tuChoi') && (await lay()).hoi === 0); k('M1b không tràn ở 320, 360, 390, 430', await gon()); await chup('tuChoi');
+    await mo(); await doi({ quyen: 'cho_phep', bi_han_che: true, dung_gio: false }); k('M2 quay lại từ Cài đặt: đổi dải ngay, báo máy chặn chạy nền', await choDai(t, 'hanChe') && await gon()); await chup('hanChe');
+    await mo(); await doi({ bi_han_che: false, tieng_tat: ['tqd_tieng_t1'] }); k('M3 khách tắt một chuông trong Cài đặt: nói rõ', await choDai(t, 'chuongTat') && await gon()); await chup('chuongTat');
+    await doi({ tieng_tat: [] }); k('M4 chưa có giờ chính xác: mời', await choDai(t, 'dungGio') && await gon()); await chup('dungGio');
+    await mo(); await cho(30); k('M5 mỗi nút mở đúng mục Cài đặt', J(await t.evaluate(() => window.__may.ghi.filter((g) => g.ham === 'moCaiDatApp').map((g) => g.du_lieu.muc))) === '["thong_bao","app","dung_gio"]');
+    await t.locator('#androidNhac i').click(); k('M6 đóng dải giờ chính xác thì không mời lại', await dai(t) === '' && await t.evaluate(() => localStorage.getItem('kh_an_dai_dung_gio')) === '1');
+    await doi({ im: true }); k('M7 máy tắt phần riêng: hiện dải Bật lại với đúng liên kết', await choDai(t, 'matNoi') && await t.locator('#androidNhac a').getAttribute('href') === 'intent://tuquyduong.com/kehoach#Intent;scheme=https;package=com.tuquyduong.app;end' && await gon()); await chup('matNoi');
+  });
+  await ca('N chữ theo App Android', { may: { dung_gio: false } }, async (t, { toi }) => {
+    await t.goto(`${GOC_URL}/taikhoan/chuong`); await toi((y) => y.nhac.length > 0);
+    k('N1 Chuông của bạn: nói đúng là kêu cả khi App đã đóng', await t.locator('[data-nd="ad.chuong.gioiHan"]').count() === 1 && await t.locator('[data-nd="tieng.gioiHan"]').count() === 0 && await t.locator('[data-nd="ad.chuong.mayLanPhu"]').count() === 1);
+  });
+  await ca('O App Android bản cũ', { may: { im: true }, them: {} }, async (t) => {
+    await t.addInitScript(() => { if (window.__may) window.__may.moCua = () => {}; }); await t.goto(`${GOC_URL}/kehoach`); await t.clock.runFor(8000); await cho(100);
+    k('O1 không có phần riêng: không dải, không dấu, như hôm nay', await dai(t) === '' && await t.evaluate(() => localStorage.getItem('kh_may_nhac_android')) === null);
   });
   await ca('K web thường', { app: false }, async (t, { toi }) => {
     await t.goto(`${GOC_URL}/kehoach?ngay=2031-11-25`); const x = await toi(() => false, 1200);
-    k('K1 không dấu mới trên máy, không dải, không hỏi quyền; ?ngay= không đổi gì như trước', x.dau === null && x.hoi === 0 && await t.locator('#iphoneNhac').count() === 0 && await t.locator('.nv-luu').count() === 0, J(x));
+    k('K1 không dấu mới trên máy, không dải, không hỏi quyền; ?ngay= không đổi gì như trước', x.dau === null && x.hoi === 0 && await t.locator('#iphoneNhac, #androidNhac').count() === 0 && await t.locator('.nv-luu').count() === 0, J(x));
   });
   await trinh.close();
 }

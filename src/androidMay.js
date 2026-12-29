@@ -16,7 +16,7 @@ const BO_QUA = { bo_qua: true };
 export const HAN = { chao: 500, goi: 5000 };
 
 let cua = null, khung = null, trangThai = 'khong'; // khong: chưa từng có cửa · dang_noi · noi · mat: có cửa mà phần riêng không trả lời
-let soGoi = 0, lanChao = 0;
+let soGoi = 0, lanChao = 0, dangChao = false;
 const dangLuu = new Set(); // các lần lưu tiếng đang gửi dở hoặc đợi tới lượt: { id, huy }
 let hangTieng = Promise.resolve(); // máy chỉ nhận MỘT tiếng một lúc (hợp đồng 3.3): hai tiếng gửi xen nhau thì hỏng cả hai → xếp hàng
 const cho = new Map(); // số của lời gọi → hàm nhận trả lời
@@ -52,11 +52,13 @@ function guiTin(ham, du_lieu, han) {
 /** Chào tới khi có trả lời (cửa vừa mở thì tin gửi ngay có thể mất im lặng). Cửa mới tới hay lần chào mới hơn thì lần này bỏ. */
 async function chao() {
   const lan = ++lanChao;
+  dangChao = true;
   for (let i = 0; i < CHAO_NHIEU_NHAT; i++) {
     const r = await guiTin('thongTinKhung', {}, HAN.chao);
     if (lan !== lanChao) return;
-    if (!r.loi && Array.isArray(r.ham)) { khung = r; doiTrangThai('noi'); return; }
+    if (!r.loi && Array.isArray(r.ham)) { dangChao = false; khung = r; doiTrangThai('noi'); return; }
   }
+  dangChao = false;
   doiTrangThai('mat');
 }
 function nhanCua(e) {
@@ -68,8 +70,8 @@ function nhanCua(e) {
   doiTrangThai('dang_noi');
   chao();
 }
-/** Trang hiện ra lại: khách có thể vừa buộc dừng App, cửa cũ im mà không báo. Hỏi lại, không có trả lời thì thành "mat". */
-export function hoiLai() { if (cua && trangThai !== 'dang_noi') chao(); }
+/** Trang hiện ra lại: khách có thể vừa buộc dừng App, cửa cũ im mà không báo. Hỏi lại, không có trả lời thì thành "mat". Đang hỏi dở thì thôi: hỏi chồng là đếm lại từ đầu, lâu mới biết đã mất. */
+export function hoiLai() { if (cua && !dangChao) chao(); }
 /** Gọi một lần lúc khởi động, TRƯỚC khi trang tải xong. Trả hàm gỡ. */
 export function batDauMay(w = window) {
   const hienLai = () => { if (w.document.visibilityState === 'visible') hoiLai(); };
