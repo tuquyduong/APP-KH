@@ -151,7 +151,7 @@ function lyDo(m, v) {
 }
 
 /** Bảng sửa một mục. `nhap` = nháp trên máy chủ của khoá này (nếu có); `khiGo(v)` = xem trước trên trang; `khiDaLuu()` = tải lại nháp. */
-// "Xong" (KH-ADMIN-3c): đã đổi mà chưa Lưu → tự lưu nháp rồi mới đóng; sai luật thì ở lại, nói lý do. Chạm ra ngoài bảng (`ngoai`) cũng tự lưu; chữ sai luật thì đóng, bỏ phần vừa gõ và nói rõ (danh sách, áo dịp lễ: ở lại, vì mất là mất cả lượt sửa). Lưu hỏng (mất mạng, hết quyền) → có nút đóng không lưu. `khac` = các mục khác ở đúng chỗ vừa giữ.
+// "Xong" (KH-ADMIN-3c): đã đổi mà chưa Lưu → tự lưu nháp rồi mới đóng; sai luật thì ở lại, nói lý do. Chạm ra ngoài bảng (`ngoai`) cũng tự lưu; chữ sai luật thì đóng, bỏ phần vừa gõ và nói rõ (danh sách, áo dịp lễ: ở lại, vì mất là mất cả lượt sửa). Không lưu được (sai luật, mất mạng, hết quyền) → có nút đóng, chỉ bỏ phần vừa gõ; nháp đã lưu trước đó còn nguyên ("Bỏ thay đổi" thì xoá cả nháp). `khac` = các mục khác ở đúng chỗ vừa giữ.
 export default function CheDoSuaBang({ m, nhap, soBan, coSua, canhBao, khiGo, khiDaLuu, bao, dong, khac = [], moKhac, ngoai }) {
   const [v, datV] = useState(() => sao(nhap && hopLe(m, nhap.gia_tri) ? nhap.gia_tri : giaTriChay(m))); // nháp sai dạng (danh mục đổi loại…) → không vỡ bảng
   const [dang, datDang] = useState(false);
@@ -177,7 +177,7 @@ export default function CheDoSuaBang({ m, nhap, soBan, coSua, canhBao, khiGo, kh
     if (!daDoi) { dong(); return; }
     if (!coSua) { bao(qt('chiXem')); dong(); return; }
     if (soTai > 0) { bao(qt('anhDangNen')); return; }
-    if (ly) { const bo = tuNgoai && m.loai !== 'danhsach'; bao(qt(bo ? 'boChuSai' : 'chuaLuuSai')); if (bo) dong(); return; }
+    if (ly) { const bo = tuNgoai && m.loai !== 'danhsach'; bao(qt(bo ? 'boChuSai' : 'chuaLuuSai')); if (bo) dong(); else datLuuHong(true); return; }
     if (await luu(v)) dong(); else datLuuHong(true);
   };
   useEffect(() => { if (!ngoai) return undefined; ngoai.current = () => xong(true); return () => { ngoai.current = null; }; });

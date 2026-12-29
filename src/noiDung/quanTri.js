@@ -125,7 +125,7 @@ const CHU = {
   choSap: 'Khách thấy mờ · Sắp ra mắt',
   choKhac: 'Chỗ khác ngay đây:',
   khachThay: 'Khách đang thấy:',
-  chuaLuuSai: 'Chưa lưu được. Sửa lại, hoặc bấm "Bỏ thay đổi"',
+  chuaLuuSai: 'Chưa lưu được. Sửa lại, hoặc bấm "Đóng, bỏ phần vừa gõ"',
   diToi: 'Đi tới màn',
   chuMan: 'Chữ của màn này',
   xemLai: 'Xem lại',

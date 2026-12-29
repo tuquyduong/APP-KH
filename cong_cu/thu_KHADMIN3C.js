@@ -219,6 +219,15 @@ async function trinhDuyet(pw, { AN, QT }) {
     await t.locator('[data-dong-khong-luu]').click();
     k('Q5 đóng được, nháp cũ còn nguyên', await doi(t, async () => (await t.locator('#sheetCms').count()) === 0) && pos.nd.nhap.get('home.sub').gia_tri === 'Nháp cũ — {khauHieu}');
   });
+  await may('danh sách sai luật', { sua: true }, async (t, pos) => {
+    const cu = [{ ma: 'TLB' }]; pos.nd.nhap.set('goiY.mon', { khoa: 'goiY.mon', gia_tri: cu, nguoi: 'linh', luc: '2026-12-09T09:30:00', ban_goc: 0 });
+    await t.goto(URL0 + '/admin'); await t.locator('#qt-bang').waitFor(); await t.fill('#qt-nhanh .cs-tim', 'goiY.mon'); await t.click('[data-tim="goiY.mon"]');
+    const g = bangSua(t, 'goiY.mon'), o = g.locator('.cs-dong [aria-label="ma"]'); await g.waitFor(); await g.locator(`.cs-undo:has-text("${QT.qt('themDong')}")`).click(); await o.nth(1).fill('TLB');
+    await t.locator('#sheetCms').click({ position: { x: 8, y: 8 } });
+    k('Q7 danh sách có dòng trùng, chạm ra ngoài → ở lại, chỉ rõ nút đóng', await doi(t, async () => (await t.locator('[data-dong-khong-luu]').count()) === 1 && /bỏ phần vừa gõ/.test(await chu(t, '.toast.show'))));
+    await t.locator('[data-dong-khong-luu]').click();
+    k('Q8 bấm nút đó → đóng, nháp đã lưu trước đó còn nguyên', await doi(t, async () => (await t.locator('#sheetCms').count()) === 0) && J((pos.nd.nhap.get('goiY.mon') || {}).gia_tri) === J(cu));
+  });
   await may('sửa nhanh ở /admin', { sua: true }, async (t, pos) => {
     await t.goto(URL0 + '/admin'); await t.locator('#qt-bang').waitFor(); await t.fill('#qt-nhanh .cs-tim', 'home.sub'); await t.click('[data-tim="home.sub"]');
     const o = bangSua(t, 'home.sub').locator('input.cs-in'); await o.waitFor(); await o.fill((await o.inputValue()) + ' A'); await t.locator('#sheetCms').click({ position: { x: 8, y: 8 } });
