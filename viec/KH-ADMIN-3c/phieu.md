@@ -12,12 +12,14 @@ src/components/CheDoSua.jsx
 src/components/CheDoSuaBang.jsx
 src/components/QuanTriNhanh.jsx
 src/components/KhoiSap.jsx
+src/components/OTracNghiem.jsx
 src/pages/QuanTri.jsx
 src/pages/TrangChu.jsx
 src/noiDung/nd.js
 src/noiDung/khoiAn.js
 src/noiDung/quanTri.js
 src/noiDung/nd/trangChu.js
+src/noiDung/nd/gioiThieu.js
 src/giaoDien/che_do_sua.css
 src/giaoDien/man_rong.css
 cong_cu/giu_de_sua.js
