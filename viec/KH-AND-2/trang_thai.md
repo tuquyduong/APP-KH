@@ -17,7 +17,8 @@ Soát của App KH (2063e3b3, thư TRA_LOI mục 5): CHƯA ĐẠT, 0 nặng, 1 v
 - Vừa: đăng xuất lúc mất nối thì nhắc cũ còn trong máy mà không ai biết → dải "Xoá nốt" ở Tài khoản (sau đăng xuất) và Kế hoạch.
 - Câu hỏi của App KH: danh sách RỖNG thì phần riêng KHÔNG BAO GIỜ trả `TU_CHOI` (`NhacViec.java`, `dongBo`: chỉ ném khi danh sách khác rỗng), nên dấu `xoa_het` luôn bỏ được.
 ## Kiểm lần cuối
-HEAD ĐÃ KIỂM: 207b23a738661acbf9eddeaf3c9d0da2c388aa14
+HEAD ĐÃ KIỂM: 1d420808f52d73cb8f37c49864dcda95471dff82
+Bản 1d420808: sửa theo soát của App KH. Chạy 30.12 khoảng 11:15: `KHONG_TRINH_DUYET=1 --day-du` 214 · 0, KHAND2B có trình duyệt 115 · 0. Phần riêng thật + bản này: đang chạy máy ở `viec/AND-2-8`.
 Bản 207b23a7: ghép main `4daeb9a1` (KH-THU-VIEN-1), `src/` y như bản 7066eaa6. Chạy 30.12 khoảng 10:15: `KHONG_TRINH_DUYET=1 --day-du` 214 · 0.
 Bản 9d39e0c2: ghép main `8cc30d5b` (App KH đã sửa ca đỏ theo ngày), `src/` y như bản 7066eaa6. Chạy 30.12 khoảng 10:05: `KHONG_TRINH_DUYET=1 --day-du` 213 · 0.
 Bản 7066eaa6: AD1 = B, dải giờ chính xác ghi đúng câu chủ quán chốt (30.12 08:37), bỏ tên mục trong Cài đặt vì nút mở thẳng đúng công tắc của App (đo trên Android 15 ảo; Android 14, 16 đang thêm vào bài Bước 8), không mở được thì App hiện dải "Bật lại". Ca L4 khoá câu. Chạy 30.12 09:06: `KHONG_TRINH_DUYET=1 --day-du` 212 · 1 (đúng ca theo ngày ở dưới), KHAND2B có trình duyệt 87 · 0. Cổng chạy CHƯA chạy lại.
