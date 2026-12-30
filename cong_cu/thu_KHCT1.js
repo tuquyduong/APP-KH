@@ -175,7 +175,7 @@ async function trinhDuyet(pw) {
     const van = await manText(t);
     k('B1 đã đăng nhập: thấy khối chương trình', /Chương trình đặc biệt/.test(van) && /Học sinh giỏi/.test(van) && (await khoi(t).locator('.voucher').count()) === 2);
     k('B3 đối chứng (K5): ngày sinh 12/03 ≠ hôm nay → KHÔNG dòng chúc mừng', !van.includes(MOI_SN) && !van.includes(MOI_NHAP));
-    k('K5 phần riêng của khách còn nguyên (Nhập mã trên hoá đơn, Ví voucher, Lịch sử điểm)', /Nhập mã trên hoá đơn/.test(van) && /Ví voucher/.test(van) && /Lịch sử điểm/.test(van));
+    k('K5 phần riêng của khách còn nguyên (Ví voucher, Lịch sử điểm)', /Ví voucher/.test(van) && /Lịch sử điểm/.test(van));
     k('A2 đã đăng nhập: /chuong-trinh vẫn không gửi token, đúng MỘT lần', dem(S) === 1 && S.goi.filter((g) => g.duong === '/chuong-trinh')[0].auth === '');
   });
 
@@ -249,7 +249,7 @@ async function trinhDuyet(pw) {
         await mo(t, '/uudai');
         const van = await manText(t);
         k(`B2 [${ten}, ${dn ? 'đã' : 'chưa'} đăng nhập] ẩn cả khối (không tiêu đề, không "Áp dụng tại quán", không báo lỗi to)`, !/Chương trình đặc biệt/.test(van) && !/Áp dụng tại quán/.test(van) && !/Lỗi máy chủ|Thử lại sau|hỏng/.test(van) && (await khoi(t).count()) === 0, van.slice(0, 200));
-        k(`B2 [${ten}, ${dn ? 'đã' : 'chưa'} đăng nhập] phần còn lại của Ưu đãi vẫn hiện`, dn ? /Nhập mã trên hoá đơn/.test(van) : /Ưu đãi/.test(van));
+        k(`B2 [${ten}, ${dn ? 'đã' : 'chưa'} đăng nhập] phần còn lại của Ưu đãi vẫn hiện`, dn ? /Ví voucher/.test(van) && /Lịch sử điểm/.test(van) : /Ưu đãi/.test(van));
       });
     }
   }

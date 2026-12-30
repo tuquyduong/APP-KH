@@ -1,0 +1,13 @@
+KH-THU-VIEN-1 — bài mới trên package-lock của gốc 8cc30d5b:
+  ✗ vite ≥ 7.3.8 ở mọi chỗ  — 7.3.7
+  ✗ semver ≥ 6.3.2 ở mọi chỗ  — 6.3.1
+  ✓ đọc báo cáo npm: cao / nghiêm trọng có bản vá → chặn
+  ✓ đọc báo cáo npm: chưa có bản vá, hoặc phải nâng bản lớn → chỉ nhắc
+  ✓ đọc báo cáo npm: mức vừa / thấp → không chặn; npm lỗi mạng → không kết luận
+  ✓ hỏi npm hôm nay: thư viện khách tải về không còn lỗ hổng cao / nghiêm trọng đã có bản vá
+  – theo dõi (chỉ lúc dựng, hoặc chưa có bản vá an toàn): vite
+
+4 đạt · 2 hỏng
+thu_KHCT1.js với Chromium: gốc 84 đạt · 5 hỏng → mới 89 đạt · 0 hỏng
+SỐ CA cong_cu/thu_THUVIEN1.js: 5
+SỐ CA cong_cu/thu_KHCT1.js: 19

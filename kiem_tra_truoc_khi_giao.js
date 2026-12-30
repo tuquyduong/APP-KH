@@ -347,7 +347,7 @@ const baiThu = fs.existsSync(path.join(GOC, 'cong_cu')) ? fs.readdirSync(path.jo
 k('có ít nhất một bài thử', baiThu.length > 0);
 for (const f of baiThu) {
   const batDau = Date.now();
-  const r = spawnSync(process.execPath, [path.join('cong_cu', f)], { cwd: GOC, encoding: 'utf8', timeout: 120000 });
+  const r = spawnSync(process.execPath, [path.join('cong_cu', f)], { cwd: GOC, encoding: 'utf8', timeout: 120000, env: { ...process.env, ...(DAY_DU ? { HOI_LO_HONG: '1' } : {}) } }); // KH-THU-VIEN-1: --day-du thì thu_THUVIEN1 hỏi npm
   const giay = Math.round((Date.now() - batDau) / 1000);
   const quaGio = (r.error && r.error.code === 'ETIMEDOUT') || !!r.signal;
   const cuoi = (r.stdout || '').trim().split('\n').pop() || '';
