@@ -14,7 +14,8 @@ Nội dung mới sửa được ở /admin: nhóm "App Android" (`src/noiDung/nd
 ## Soát độc lập
 Vòng 1 (529dcd34): CHƯA ĐẠT, 0 nặng, 3 vừa, 5 nhẹ; đã sửa hết: máy im rồi sống lại trên cùng cửa thì làm rơi lệnh xoá · hết phiên lúc hộp hỏi quyền đang mở thì nhắc quay lại máy · sửa Kế hoạch ở Chrome mà App đang mở không thấy. Vòng 2 (dff859d2): các lỗi cũ đã hết, còn 1 vừa (App đang ẩn thì xoá nốt mà không đặt lại nhắc), đã sửa đúng cách người soát đã thử, thêm ca U1, U2.
 ## Kiểm lần cuối
-HEAD ĐÃ KIỂM: f5b71f8fff0264465e371e17dc513fc833cf6ae4
+HEAD ĐÃ KIỂM: 7066eaa6b4ad36a5d999aede6b3a9a485648bb12
+Bản 7066eaa6: AD1 = B, dải giờ chính xác ghi đúng câu chủ quán chốt (30.12 08:37), bỏ tên mục trong Cài đặt vì nút mở thẳng đúng công tắc của App (đo trên Android 15 ảo; Android 14, 16 đang thêm vào bài Bước 8), không mở được thì App hiện dải "Bật lại". Ca L4 khoá câu. Chạy 30.12 09:06: `KHONG_TRINH_DUYET=1 --day-du` 212 · 1 (đúng ca theo ngày ở dưới), KHAND2B có trình duyệt 87 · 0. Cổng chạy CHƯA chạy lại.
 Bản f5b71f8f khác `b05983e3` chỉ ở hợp đồng cầu nối (hai chỗ, web không phải sửa gì). Chạy 30.12 sáng, `KHONG_TRINH_DUYET=1 --day-du`: 212 · 1, đỏ đúng ca theo ngày ghi ở dưới. Cổng chạy CHƯA chạy lại (cũng sẽ đỏ vì ca đó tới hết 02/01).
 Bản b05983e3 khác `d3d8f95b` chỉ ở hợp đồng cầu nối (chép lại cho khớp kho Android). Chạy lại 30.12 00:17: bộ kiểm 209 · 1, `--day-du` 212 · 1, cổng chạy ĐỎ (A13) vì đúng MỘT ca: `thu_KHUI5a.js` "S1: màn mở ghi Đông Y Dưỡng Thể".
 Ca đó đỏ y hệt trên main `4456662a`, không do nhánh này: từ 30/12 tới 02/01 màn mở mặc áo Hồ Gươm. Giả ngày máy 29/12 và 04/01 thì 356 · 0; 30/12 và 02/01 thì 355 · 1. App KH sửa bài thử ở main; nhánh này không đụng.
