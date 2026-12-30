@@ -10,6 +10,7 @@ Làm từng phần: (1) cầu nối, chưa nối vào màn nào; (2) nối vào 
 - D. Web thường, App iPhone, App Android bản cũ KHÔNG đổi gì: mọi bài thử cũ xanh, không thêm phần tử, không thêm chữ.
 - F. Phần 2: đăng xuất, đổi khách, xoá chuông trong lúc máy đang mất nối (hoặc làm ở Chrome ngoài App) thì lần nối sau máy vẫn xoá đủ; chạm lời nhắc là mở đúng ngày của việc.
 - G. Phần 3: màn Kế hoạch trong App Android mới chỉ hiện MỘT dải, việc cần nhất trước: mất nối, chưa cho phép, bị chặn chạy nền, chuông bị tắt, có thể trễ (dải này đóng được). Chủ quán xem trước khi gộp.
+- H. Soát của App KH 30.12 (thư TRA_LOI mục 5): đăng xuất lúc mất nối thì Kế hoạch VÀ Tài khoản hiện dải "Xoá nốt"; xoá một chuông ghi dấu trước; có cửa của phần riêng thì luôn là App Android; bấm mà Cài đặt không mở thì chỉ đường; App Android bản cũ không đọc `?ngay=`.
 - E. Mọi chữ mới có khoá + `data-nd`, sửa được ở /admin.
 ## Phạm vi
 - viec/KH-AND-2/**
@@ -24,6 +25,8 @@ Làm từng phần: (1) cầu nối, chưa nối vào màn nào; (2) nối vào 
 - src/main.jsx
 - src/App.jsx
 - src/pages/KeHoach.jsx
+- src/pages/TaiKhoanVangLai.jsx
+- src/appAndroid.js
 - src/components/dungKeHoach.js
 - src/components/HopQuyenNhac.jsx
 - src/components/BangNgay.jsx
