@@ -193,7 +193,12 @@ function hangDemo(ten) {
   const tk = doc('src/pages/TaiKhoan.jsx'), chu = doc('src/noiDung/nd/taiKhoan.js'); // KH-ND-3c: chữ trắc nghiệm ở danh mục (taiKhoan.js), không còn ở tracNghiemChu.js
   k('Tài khoản: nhóm "Sức khỏe" nằm giữa "Của tôi" và "Cài đặt", dòng "Thể trạng của tôi" (khoá tk.* trong danh mục)', /'tk\.tracNghiem', '[^']*', 'Thể trạng của tôi'/.test(chu) && /'tk\.nhomSucKhoe', '[^']*', 'Sức khỏe'/.test(chu)
     && tk.indexOf('tk.nhomCuaToi') < tk.indexOf('tk.nhomSucKhoe') && tk.indexOf('tk.nhomSucKhoe') < tk.indexOf('tk.nhomCaiDat') && /moTracNghiem/.test(tk));
-  const manDau = ve('components/ManDau.jsx')({});
+  const { NGAY_THUONG, voiNgay } = require('./ngay_thuong'), veMo = (ngay) => voiNgay(ngay, () => ve('components/ManDau.jsx')({}));
+  const that = Date, manDau = veMo(NGAY_THUONG); // KH-THU-NGAY-1: màn mở mặc áo dịp lễ theo ngày; ngày thường thì mới là khẩu hiệu
+  k('S1: đúng dịp (01/01) dòng dưới tên quán là lời chúc, không phải khẩu hiệu (KH-THU-NGAY-1)', !/khau-hieu" data-nd="brand\.slogan"/.test(veMo('2027-01-01')) && /Chúc Mừng Năm Mới/.test(veMo('2027-01-01')));
+  k('vẽ xong đồng hồ thật còn nguyên (KH-THU-NGAY-1)', Date === that && Math.abs(new Date() - that.now()) < 1000);
+  let nem = ''; try { voiNgay('2027-01-01', () => { throw new Error('thử'); }); } catch (e) { nem = e.message; }
+  k('hàm vẽ ném lỗi: lỗi vẫn ra ngoài, đồng hồ thật vẫn được trả (KH-THU-NGAY-1)', nem === 'thử' && Date === that);
   k('S1: màn mở ghi "Đông Y Dưỡng Thể" dưới TỨ QUÝ ĐƯỜNG, không còn "Sức khỏe mỗi ngày" ở màn mở', /<div class="e3-tg khau-hieu" data-nd="brand\.slogan">Đông Y Dưỡng Thể<\/div>/.test(manDau) && !/Sức khỏe mỗi ngày/.test(manDau));
   k('S1: chữ đặt ở một chỗ (noiDung/thuongHieu.js); Trang chủ cũng lấy KHAU_HIEU, không còn "Sức khỏe mỗi ngày" (KH-SLOGAN-1)', doc('src/noiDung/thuongHieu.js').includes("KHAU_HIEU = 'Đông Y Dưỡng Thể'") && /chu\('brand\.slogan', '[^']*', KHAU_HIEU/.test(((t) => { try { return doc(t); } catch { return ''; } })('src/noiDung/nd/khungChung.js')) && /'Tứ Quý Đường — \{khauHieu\}'/.test(((t) => { try { return doc(t); } catch { return ''; } })('src/noiDung/nd/trangChu.js'))
     && /<Chu k="home\.sub"[^>]*bien=\{\{ khauHieu: nd\('brand\.slogan'\) \}\}/.test(tc) && !/Sức khỏe mỗi ngày/.test(tc)); // KH-ND-3a: qua danh mục nội dung
