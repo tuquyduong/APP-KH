@@ -1,0 +1,12 @@
+KH-AND-LK-1 — bài mới trên gốc 6f0f293d (31.12.2026)
+KH-ANDROID-1 — assetlinks.json
+  ✓ A1 public/.well-known/assetlinks.json có và là JSON mảng
+  ✓ A1 có mục cho App com.tuquyduong.app, namespace android_app, relation delegate_permission/common.handle_all_urls
+  ✓ A1 vân tay SHA-256: ≥ 1, mỗi cái 32 cặp hex IN HOA nối bằng ":", không trùng
+  ✓ A1 có vân tay khoá tải lên (sinh 17.12.2026)
+  ✗ A3 com.tuquyduong.app có đúng hai quyền: mở liên kết + nói chuyện với web  — ["delegate_permission/common.handle_all_urls"]
+  ✓ A3 chỉ một App được cấp quyền trong tệp
+  ✓ A2 sw.js vẫn để /.well-known/ đi thẳng mạng (không trả trang App thay tệp)
+
+6 đạt · 1 hỏng
+SỐ CA cong_cu/thu_KHANDROID1.js: 7
