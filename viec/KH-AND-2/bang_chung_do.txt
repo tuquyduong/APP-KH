@@ -1,0 +1,17 @@
+KH-AND-2 — bằng chứng đỏ
+Phần 1 (cầu nối): bài KHAND2 trên gốc main 37ff7e98 (chưa có src/androidMay.js): 0 đạt · 1 hỏng. Có mã: 30 đạt · 0 hỏng.
+Đột biến, mỗi cái làm hỏng đúng ca của nó: VS-goc, VS-goc-tien-to (A2) · VS-huy (E7) · VS-xoa-rong (E9) · VS-gui-hoai (E3) · VS-granted (D1, D2).
+SỐ CA cong_cu/thu_KHAND2.js: 31
+Phần 2 (nối vào App): bài KHAND2B trên mã phần 1 (chưa nối): 0 đạt · 16 hỏng (mọi ca đều hỏng vì chưa có mô-đun). Có mã: 35 đạt · 0 hỏng, thêm 12 ca trong Chromium ở máy, 47 · 0.
+Đột biến phần 2, mỗi cái làm hỏng đúng ca của nó: VS-ghi-dau, VS-bo-dau-som (C2 đến C5) · VS-xoa-het-nhac (C1, C3, G2, G3) · VS-dang-xuat-app (C1, C2, D3, D4) · VS-noi-chua-dn (G3) · VS-moc (D8) · VS-dat-lai (D6)
+· VS-hang (E1) · VS-ha-dau (C8) · VS-web (B7) · VS-dung-gio (B4) · VS-thu-hoai (D2) · VS-thuoc (G1).
+Lần đầu ba đột biến không bị bắt (VS-moc, VS-dat-lai, VS-noi-chua-dn): đã bỏ một phép kiểm thừa trong mã và thêm ca G3, D6, D8.
+Soát độc lập vòng 1 (529dcd34): 0 nặng, 3 vừa, 5 nhẹ, người soát chạy ra cả 3 lỗi vừa. Ca mới, đỏ khi gỡ từng chỗ sửa (chạy ở /tmp/soat): VS-rot (V1, P1) · VS-rot-mai (V1b) · VS-cho-phep (R1, W1) · VS-doc-lai (Q1, Q2) · VS-lam-not (Q2)
+· VS-moc-doc (D9) · VS-con-tieng (D10) · VS-tran (D12) · VS-dau-rong (C9) · VS-dat-lai (D6) · VS-hoi-chong (B10, M7) · ba chỗ trước đó xanh oan: VS-dai-ip (T1), VS-moi (S2), VS-ghi-chu (S1).
+Soát vòng 2 (dff859d2): còn 1 vừa, App đang ẩn thì xoá nốt mà không đặt lại, mất nhắc. Ca U1, U2: gỡ chỗ sửa thì 84 đạt · 2 hỏng, có mã thì 86 · 0.
+Có trình duyệt ở máy: KHAND2 31 · 0, KHAND2B 86 · 0 (46 ca không trình duyệt, 40 ca Chromium).
+SỐ CA cong_cu/thu_KHAND2B.js: 59
+Phần 3 (chỗ khách thấy): các ca L, M, N, O viết cùng mã; đỏ trên mã phần 2 vì chưa có dải. Ca B10 (hỏi chồng làm chậm việc biết đã mất nối) do ca M7 trong Chromium lộ ra.
+Ca L4 (câu chủ quán chốt 30.12 08:37): đỏ 46 · 1 trên bdbac468 (còn câu cũ), xanh 47 · 0 sau khi sửa (không trình duyệt).
+Soát của App KH (2063e3b3): 0 nặng, 1 vừa, 3 nhẹ + bài hở. Ca mới L5, X1 đến X6, Y1 đến Y4, Z1 (không trình duyệt), W1 đến W4, M8, M9, T2, T3, H2, K2 (Chromium): có mã 115 · 0 (59 · 0 không trình duyệt).
+Đột biến đưa đúng lỗi cũ trở lại, đều bị bắt, đối chứng 115 · 0: bỏ dải xoá nốt (L5, W1, W4) · gỡ dải ở Tài khoản (W1, W4) · không ghi dấu trước khi xoá chuông (X1, X2) · có cửa mà không coi là App (Z1) · không chỉ đường (Y1, M8) · bản cũ vẫn đọc ?ngay= (H2).

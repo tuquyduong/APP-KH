@@ -11,6 +11,7 @@ import { nd, ndPhan, ndDau } from '../noiDung/nd.js';
 import { bayGio } from '../bayGio.js';
 import { hieuCau } from '../hieuCau.js';
 import { trongAppIphone } from '../iphone.js';
+import { dungMayAndroid } from '../dungKhung.js';
 import { chuongChoNhacMoi } from '../chuongCuaBan.js';
 import { amLichChu, bangCoNhac, docNgay, ngayChuoi, thongTinNgay, themViec, suaViec, xoaViec } from '../kehoach.js';
 import {
@@ -48,6 +49,7 @@ export function HangViec({ v, homNay, tick, mo }) {
  * → Lặp lại, chuông → MỘT nút to ghi rõ nhắc lúc nào → việc đã có trong ngày. `viec` có = đang sửa. Khách bấm / lăn thì thắng điều App hiểu từ câu gõ; `gui(nhap)` trả lời lỗi (chữ) hoặc ''.
  */
 function BieuMau({ san, ngayDau, homNay, bang, viec, gui, xoa, thoat, children }) {
+  const may = dungMayAndroid(); // App Android bản mới tự báo cả khi App đã đóng (KH-AND-2)
   const bay = phutTuGio(bayGio());
   const [cau, datCau] = useState(viec ? viec.tieu : '');
   const [boHieu, datBoHieu] = useState(false); // "Không phải": giữ nguyên chữ đã gõ
@@ -156,7 +158,7 @@ function BieuMau({ san, ngayDau, homNay, bang, viec, gui, xoa, thoat, children }
         </div>
       )}
       {viec && lap && lap.k !== 'sau' && ngay !== viec.ngay && <small className="nv-ghi" {...ndDau('bn.tinhLai')}>{nd('bn.tinhLai')}</small>}
-      {nhac && !trongAppIphone() && <small className="nv-ghi" {...ndDau('bn.nhacGhiChu')}>{nd('bn.nhacGhiChu')}</small>}
+      {nhac && !trongAppIphone() && may !== 'noi' && <small className="nv-ghi" {...ndDau('bn.nhacGhiChu')}>{nd('bn.nhacGhiChu')}</small>}
       {loi && <div className="loi-nho" role="alert" style={{ fontSize: 12, color: 'var(--pink-dark)', margin: '6px 2px' }}>{loi}</div>}
       <button type="button" className={`checkout-btn giua nv-luu${vuong ? ' cho' : ''}`} onClick={luu} {...ndDau(khoaNut)}>{nd(khoaNut, { khi })}</button>
       {viec

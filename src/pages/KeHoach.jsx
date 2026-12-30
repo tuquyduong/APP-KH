@@ -10,10 +10,11 @@ import Man from '../components/Man.jsx';
 import { Ico, DenLong } from '../components/BieuTuong.jsx';
 import { AnhMon } from '../components/MonO.jsx';
 import BangNgay, { HangViec } from '../components/BangNgay.jsx';
+import DaiNhacAndroid from '../components/DaiNhacAndroid.jsx';
 import LichThang from '../components/LichThang.jsx';
 import BangQuaHan from '../components/BangQuaHan.jsx';
 import { nd, ndPhan, ndDau, ndHien } from '../noiDung/nd.js';
-import { quyenNhacMay, xinQuyenNhacMay, moCaiDatApp } from '../iphone.js';
+import { trongAppIphone, quyenNhacMay, xinQuyenNhacMay, moCaiDatApp } from '../iphone.js';
 import { dungKhungV2 } from '../dungKhung.js';
 import Thongbao from '../components/Thongbao.jsx';
 import { bam } from '../components/bam.js';
@@ -58,7 +59,7 @@ export default function KeHoach({ san = true, lui, moTienIch, moTracNghiem, coKe
   useEffect(() => {
     let huy = false;
     quyenNhacMay().then((r) => { if (!huy && r) theoQuyen(r.quyen); });
-    const nghe = (e) => theoQuyen(e.detail && e.detail.quyen); // vừa trả lời hộp hỏi mở từ nút "Nhắc tôi"
+    const nghe = (e) => { if (trongAppIphone()) theoQuyen(e.detail && e.detail.quyen); }; // vừa trả lời hộp hỏi mở từ nút "Nhắc tôi" (App Android có dải riêng: DaiNhacAndroid)
     window.addEventListener(SU_KIEN_QUYEN_NHAC, nghe);
     return () => { huy = true; window.removeEventListener(SU_KIEN_QUYEN_NHAC, nghe); };
   }, []);
@@ -106,6 +107,7 @@ export default function KeHoach({ san = true, lui, moTienIch, moTracNghiem, coKe
       {dai && ndHien('hien.ip.dai') && bangNhac.viec.some((v) => typeof v.nhac === 'number') && (dai === 'hoi'
         ? <div className="nt-bar" id="iphoneNhac"><span {...ndDau('ip.dai.chu')}>{nd('ip.dai.chu')}</span><b {...bam(batNhacMay)} {...ndDau('ip.dai.nut')}>{nd('ip.dai.nut')}</b></div>
         : <div className="nt-bar" id="iphoneNhacTuChoi"><span {...ndDau('ip.dai.tuChoi')}>{nd('ip.dai.tuChoi')}</span>{khungMoi && <b {...bam(() => moCaiDatApp())} {...ndDau('ip.dai.moCaiDat')}>{nd('ip.dai.moCaiDat')}</b>}</div>)}
+      <DaiNhacAndroid coViec={bangNhac.viec.some((v) => typeof v.nhac === 'number')} />
       {nQua > 0 && <div className="nt-state qua-han" id="calQuaHan" role="button" tabIndex={0} {...bam(() => datBangQua(true))}><span {...ndDau('kh.quaHan')}>{ndPhan('kh.quaHan', { so: nQua })}</span><span>›</span></div>}
       <div className="tim-viec"><input type="search" id="timViec" placeholder={nd('kh.timGoiY')} aria-label={nd('kh.timAria')} value={tim} onChange={(e) => datTim(e.target.value)} /></div>
       {tim.trim() && (

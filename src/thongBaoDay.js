@@ -1,6 +1,6 @@
 // Thông báo "Đơn đã sẵn sàng" qua Web Push (KH-TB-WEB; hợp đồng v38 THONG-BAO-1 — thiet_ke/HOP_DONG_API_KH.md "Ghi chú v38"). MỘT chỗ cho mọi luật của tính năng:
 // máy có nhận được không, quán bật chưa (GET /thiet-bi/khoa-web), bật / tắt / gửi lại khi mở / gỡ khi Đăng xuất, khi nào mời bật.
-// KHÔNG tự hỏi quyền: Notification.requestPermission chỉ ở batNhan — lời gọi ĐẦU của cú chạm (Safari đòi đúng cú chạm).
+// KHÔNG tự hỏi quyền: Notification.requestPermission chỉ ở batNhan (và hoiQuyenTrinhDuyet của nhắc việc App Android) — lời gọi ĐẦU của cú chạm (Safari đòi đúng cú chạm).
 // Trong khung App iPhone (KH-TB-IOS): cùng luật, cùng bản lưu, nhưng đi đường APNs — hàm 9 của cầu nối cho mã máy → POST /thiet-bi { loai: 'apns' }. Khung cũ (v1) → ẩn như quán chưa bật.
 // Mã APNs KHÔNG lưu trên máy: cần lại thì hỏi khung (register khi quyền đã có không hiện hộp gì).
 // Trên máy chỉ lưu { id, bat, lan, luc } ở khoá kh_thong_bao (luật xoá ở luuMay.js) — endpoint / keys chỉ trình duyệt giữ. Hàm nhận `w` (cửa sổ) để bài thử tiêm trình duyệt giả.
@@ -37,6 +37,8 @@ const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 
 /** Máy nhận được Web Push không (iPhone Safari chưa thêm App ra màn hình chính: không PushManager). */
 export const hoTroDay = (w = globalThis) => trongAppIphone() || (!!w.navigator && 'serviceWorker' in w.navigator && 'PushManager' in w && 'Notification' in w && !!w.Notification);
+/** Mở hộp hỏi quyền của trình duyệt cho nhắc việc trong App Android (KH-AND-2; một quyền dùng chung với thông báo đơn). CHỈ gọi trong cú chạm của khách; không bật nhận tin nào của quán. */
+export const hoiQuyenTrinhDuyet = (w = globalThis) => w.Notification.requestPermission();
 /** 'default' | 'granted' | 'denied'. */
 export function quyenThongBao(w = globalThis) {
   if (trongAppIphone()) return quyenIos;

@@ -3,6 +3,8 @@
 //   1. Lần tải đầu trong App: document.referrer = "android-app://com.tuquyduong.app/" → nhớ theo PHIÊN (sessionStorage), ghi thêm dấu "máy này từng mở App".
 //   2. Mở từ thông báo: không có referrer, phiên mới → máy từng mở App + đang chạy dạng ứng dụng (standalone) trên Android → vẫn là App.
 // Dấu máy `kh_may_app_android` = "1": không số, không mã, không phải dữ liệu của khách → không nằm trong luuMay.js, sống qua Đăng xuất.
+import { trangThaiMay } from './androidMay.js';
+
 const GOI_APP = 'android-app://com.tuquyduong.app';
 export const KHOA_PHIEN = 'kh_trong_app_android';
 export const KHOA_MAY = 'kh_may_app_android';
@@ -27,6 +29,8 @@ export function trongAppAndroid() {
     nho = laAppAndroid({ referrer: document.referrer, phien: doc('sessionStorage', KHOA_PHIEN), may: doc('localStorage', KHOA_MAY), dungRieng, ua: navigator.userAgent });
     if (nho) { ghi('sessionStorage', KHOA_PHIEN); ghi('localStorage', KHOA_MAY); }
   }
+  // Có cửa của phần riêng (Chrome đã xác nhận người gửi) thì CHẮC CHẮN là App, dù mọi dấu ở trên đều mất: Uống thuốc, Chu kỳ không được lọt sang máy.
+  if (!nho && trangThaiMay() !== 'khong') { nho = true; ghi('sessionStorage', KHOA_PHIEN); ghi('localStorage', KHOA_MAY); }
   return nho;
 }
 

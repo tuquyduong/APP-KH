@@ -3,11 +3,11 @@
 // Ô "Nhận cả tin ưu đãi, món mới, khuyến mãi và quà tặng" (KH-THONG-BAO, hợp đồng v49 THONG-BAO-KM-1): KHÔNG tích sẵn; chỉ hiện khi quán bật gửi thông báo
 // (layKhoa) và máy chưa bật "Ưu đãi & tin mới". Khách tích + "Bật" được quyền → batNhan(…, 'uu') (POST cho_phep.uu_dai true — Apple 4.5.4: khách tự đồng ý câu có chữ "ưu đãi").
 import { useEffect, useState } from 'react';
-import { xinQuyenNhacMay, moCaiDatApp } from '../iphone.js';
+import { xinQuyenNhacMay, moCaiDatApp } from '../mayNhac.js';
 import { layKhoa, batNhan, docLuu } from '../thongBaoDay.js';
 import '../giaoDien/chinh_sach.css';
 import { dongBoNhac, SU_KIEN_CAN_QUYEN } from './dungKeHoach.js';
-import { dungKhungV2 } from '../dungKhung.js';
+import { dungKhungV2, dungMayAndroid } from '../dungKhung.js';
 import { nd, ndDau, ndHien } from '../noiDung/nd.js';
 import Chu from './Chu.jsx';
 import BangNoi from './BangNoi.jsx';
@@ -16,14 +16,15 @@ export default function HopQuyenNhac() {
   const [mo, datMo] = useState(null); // null | { tuChoi }
   const [khoa, datKhoa] = useState(''); // khoá của quán ('' = quán chưa bật → không có ô ưu đãi)
   const [uu, datUu] = useState(false);
-  const v2 = dungKhungV2();
+  const khungV2 = dungKhungV2(), may = dungMayAndroid();
+  const v2 = khungV2 || may === 'noi'; // máy mở được Cài đặt: App iPhone khung v2, App Android bản mới (KH-AND-2)
   useEffect(() => { if (mo && !mo.tuChoi) { datUu(false); layKhoa().then(datKhoa, () => datKhoa('')); } }, [mo]);
   useEffect(() => {
     const nghe = (e) => datMo({ tuChoi: !!(e.detail && e.detail.tuChoi) });
     window.addEventListener(SU_KIEN_CAN_QUYEN, nghe);
     return () => window.removeEventListener(SU_KIEN_CAN_QUYEN, nghe);
   }, []);
-  if (!mo || !ndHien('hien.ip.hop')) return null;
+  if (!mo || !ndHien(may === 'noi' ? 'hien.ad.hop' : 'hien.ip.hop')) return null;
   const dong = () => datMo(null);
   const coUu = !!khoa && !docLuu().uu;
   const bat = () => xinQuyenNhacMay().then((r) => {
@@ -31,7 +32,7 @@ export default function HopQuyenNhac() {
   });
   return (
     <BangNoi tieuDe={nd('ip.hop.tieuDe')} dong={dong}>
-      <Chu k={mo.tuChoi ? 'ip.dai.tuChoi' : 'ip.hop.chu'} as="p" />
+      <Chu k={may === 'noi' ? (mo.tuChoi ? 'ad.tuChoi' : 'ad.hop.chu') : mo.tuChoi ? 'ip.dai.tuChoi' : 'ip.hop.chu'} as="p" />
       {!mo.tuChoi && coUu && <label className="dy-o tb-hop-uu"><input type="checkbox" checked={uu} onChange={(e) => datUu(e.target.checked)} /><span {...ndDau('ip.hop.uu')}>{nd('ip.hop.uu')}</span></label>}
       <div className="bn-cuoi">
         <button type="button" className="bn-phu" onClick={dong} {...ndDau('ip.hop.deSau')}>{nd('ip.hop.deSau')}</button>
