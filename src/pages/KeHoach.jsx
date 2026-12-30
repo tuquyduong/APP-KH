@@ -107,7 +107,7 @@ export default function KeHoach({ san = true, lui, moTienIch, moTracNghiem, coKe
       {dai && ndHien('hien.ip.dai') && bangNhac.viec.some((v) => typeof v.nhac === 'number') && (dai === 'hoi'
         ? <div className="nt-bar" id="iphoneNhac"><span {...ndDau('ip.dai.chu')}>{nd('ip.dai.chu')}</span><b {...bam(batNhacMay)} {...ndDau('ip.dai.nut')}>{nd('ip.dai.nut')}</b></div>
         : <div className="nt-bar" id="iphoneNhacTuChoi"><span {...ndDau('ip.dai.tuChoi')}>{nd('ip.dai.tuChoi')}</span>{khungMoi && <b {...bam(() => moCaiDatApp())} {...ndDau('ip.dai.moCaiDat')}>{nd('ip.dai.moCaiDat')}</b>}</div>)}
-      {bangNhac.viec.some((v) => typeof v.nhac === 'number') && <DaiNhacAndroid />}
+      <DaiNhacAndroid coViec={bangNhac.viec.some((v) => typeof v.nhac === 'number')} />
       {nQua > 0 && <div className="nt-state qua-han" id="calQuaHan" role="button" tabIndex={0} {...bam(() => datBangQua(true))}><span {...ndDau('kh.quaHan')}>{ndPhan('kh.quaHan', { so: nQua })}</span><span>›</span></div>}
       <div className="tim-viec"><input type="search" id="timViec" placeholder={nd('kh.timGoiY')} aria-label={nd('kh.timAria')} value={tim} onChange={(e) => datTim(e.target.value)} /></div>
       {tim.trim() && (

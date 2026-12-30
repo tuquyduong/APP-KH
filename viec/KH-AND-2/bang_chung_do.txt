@@ -10,6 +10,8 @@ Soát độc lập vòng 1 (529dcd34): 0 nặng, 3 vừa, 5 nhẹ, người soá
 · VS-moc-doc (D9) · VS-con-tieng (D10) · VS-tran (D12) · VS-dau-rong (C9) · VS-dat-lai (D6) · VS-hoi-chong (B10, M7) · ba chỗ trước đó xanh oan: VS-dai-ip (T1), VS-moi (S2), VS-ghi-chu (S1).
 Soát vòng 2 (dff859d2): còn 1 vừa, App đang ẩn thì xoá nốt mà không đặt lại, mất nhắc. Ca U1, U2: gỡ chỗ sửa thì 84 đạt · 2 hỏng, có mã thì 86 · 0.
 Có trình duyệt ở máy: KHAND2 31 · 0, KHAND2B 86 · 0 (46 ca không trình duyệt, 40 ca Chromium).
-SỐ CA cong_cu/thu_KHAND2B.js: 47
+SỐ CA cong_cu/thu_KHAND2B.js: 59
 Phần 3 (chỗ khách thấy): các ca L, M, N, O viết cùng mã; đỏ trên mã phần 2 vì chưa có dải. Ca B10 (hỏi chồng làm chậm việc biết đã mất nối) do ca M7 trong Chromium lộ ra.
 Ca L4 (câu chủ quán chốt 30.12 08:37): đỏ 46 · 1 trên bdbac468 (còn câu cũ), xanh 47 · 0 sau khi sửa (không trình duyệt).
+Soát của App KH (2063e3b3): 0 nặng, 1 vừa, 3 nhẹ + bài hở. Ca mới L5, X1 đến X6, Y1 đến Y4, Z1 (không trình duyệt), W1 đến W4, M8, M9, T2, T3, H2, K2 (Chromium): có mã 115 · 0 (59 · 0 không trình duyệt).
+Đột biến đưa đúng lỗi cũ trở lại, đều bị bắt, đối chứng 115 · 0: bỏ dải xoá nốt (L5, W1, W4) · gỡ dải ở Tài khoản (W1, W4) · không ghi dấu trước khi xoá chuông (X1, X2) · có cửa mà không coi là App (Z1) · không chỉ đường (Y1, M8) · bản cũ vẫn đọc ?ngay= (H2).
