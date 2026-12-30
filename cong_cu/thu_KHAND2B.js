@@ -210,6 +210,8 @@ const CA = {
     k('L1 mọi thứ ổn: không hiện dải nào', c({}) === '');
     k('L2 một lúc một dải, việc cần nhất trước', c({ q: { ...ok, quyen: 'chua_hoi', bi_han_che: true, dung_gio: false }, chuongTat: true }) === 'quyen' && c({ q: { ...ok, quyen: 'tu_choi' } }) === 'tuChoi' && c({ q: { ...ok, bi_han_che: true, dung_gio: false }, chuongTat: true }) === 'hanChe'
       && c({ q: { ...ok, dung_gio: false }, chuongTat: true }) === 'chuongTat' && c({ q: { ...ok, dung_gio: false } }) === 'dungGio' && c({ q: { ...ok, dung_gio: false }, daAn: true }) === '');
+    const { ANDROID } = await nap('src/noiDung/nd/android.js'); const chu = Object.fromEntries(ANDROID.map((m) => [m.khoa, m.macDinh]));
+    k('L4 dải giờ chính xác đúng câu chủ quán chốt 30.12.2026 08:37 (AD1), nút Cho phép', chu['ad.dungGio.chu'] === 'Cho phép nhận báo thức để App nhắc đúng giờ bạn hẹn.' && chu['ad.dungGio.nut'] === 'Cho phép', chu['ad.dungGio.chu']);
     k('L3 mất nối: mời bật lại; đang nối dở, hay App Android bản cũ (chưa từng nối) thì không', c({ may: 'mat', q: null }) === 'matNoi' && c({ may: 'khong', quaHan: true }) === 'matNoi' && c({ may: 'khong' }) === '' && c({ may: 'khong', quaHan: true, tungNoi: false }) === '' && c({ may: 'dang_noi', quaHan: true }) === '' && c({ q: null }) === '');
   },
   async F(k) {

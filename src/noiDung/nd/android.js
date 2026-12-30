@@ -14,7 +14,7 @@ export const ANDROID = [
   c('ad.tuChoi', 'Kế hoạch, hộp xin quyền · khi khách đã từ chối thông báo', 'Bạn chưa cho phép thông báo. Mở Cài đặt › Ứng dụng › Tứ Quý Đường › Thông báo để bật nhắc việc.', 'doan'),
   c('ad.hanChe', 'Kế hoạch · dải khi máy chặn App chạy nền', 'Điện thoại đang chặn App chạy nền nên lời nhắc có thể không kêu. Mở Cài đặt › Ứng dụng › Tứ Quý Đường › Pin, chọn Không hạn chế.', 'doan'),
   c('ad.chuongTat', 'Kế hoạch · dải khi khách đã tắt một chuông trong Cài đặt của máy', 'Một chuông của bạn đang tắt trong Cài đặt nên việc dùng chuông đó không hiện lời nhắc.', 'doan'),
-  c('ad.dungGio.chu', 'Kế hoạch · dải mời cho phép giờ chính xác (khách đóng được)', 'Lời nhắc có thể trễ vài phút. Cho phép "Chuông báo và lời nhắc" để kêu đúng giờ.', 'doan'),
+  c('ad.dungGio.chu', 'Kế hoạch · dải mời cho phép giờ chính xác (khách đóng được)', 'Cho phép nhận báo thức để App nhắc đúng giờ bạn hẹn.', 'doan'),
   c('ad.dungGio.nut', 'Kế hoạch · nút cho phép giờ chính xác', 'Cho phép'),
   c('ad.dungGio.dong', 'Kế hoạch · nút đóng dải giờ chính xác (máy đọc màn hình)', 'Đóng'),
   bat('hien.ad.hop', 'Hiện khối: hộp xin bật thông báo khi khách vừa đặt một nhắc (chỉ trong App Android)'),
