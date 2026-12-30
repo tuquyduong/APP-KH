@@ -13,13 +13,17 @@ let dat = 0, hong = 0;
 const k = (ten, dung, them = '') => { if (dung) { dat++; console.log(`  ✓ ${ten}`); } else { hong++; console.log(`  ✗ ${ten}${them ? '  — ' + them : ''}`); } };
 const so = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };
 
-// thấp nhất KHÔNG còn lỗ hổng (GHSA-p4f5-76q4-ffq7, GHSA-rfgr-cjwv-66j6)
-const MUC = { vite: '7.3.8', semver: '6.3.2' };
-const goi = JSON.parse(fs.readFileSync(path.join(GOC, 'package-lock.json'), 'utf8')).packages;
-for (const [ten, thap] of Object.entries(MUC)) {
-  const co = Object.entries(goi).filter(([p]) => p.endsWith('node_modules/' + ten)).map(([, g]) => g.version); // mọi bản, kể cả bản lồng trong thư viện khác
-  k(`${ten} ≥ ${thap} ở mọi chỗ`, co.length > 0 && co.every((v) => so(v, thap) >= 0), co.join(', ') || 'không thấy');
+// khoảng bản CÓ lỗ hổng [từ, tới) — GHSA-p4f5-76q4-ffq7 (vite), GHSA-rfgr-cjwv-66j6 (semver)
+const XAU = { vite: [['7.0.0', '7.3.8'], ['8.0.0', '8.1.7']], semver: [['6.0.0', '6.3.2'], ['7.0.0', '7.8.6']] };
+/** Mọi bản của `ten` trong khoá (kể cả bản lồng trong thư viện khác) mà còn lỗ hổng; null khi khoá không có thư viện đó. Đuôi -beta tính như bản chính. */
+function banXau(goi, ten) {
+  const co = Object.entries(goi).filter(([p]) => p.endsWith('node_modules/' + ten)).map(([, g]) => g.version);
+  return co.length ? co.filter((v) => { const b = v.split('-')[0]; return XAU[ten].some(([tu, toi]) => so(b, tu) >= 0 && so(b, toi) < 0); }) : null;
 }
+const goi = JSON.parse(fs.readFileSync(path.join(GOC, 'package-lock.json'), 'utf8')).packages;
+for (const ten of Object.keys(XAU)) { const x = banXau(goi, ten); k(`${ten}: không bản nào trong khoá còn lỗ hổng`, !!x && !x.length, x ? x.join(', ') : 'không thấy'); }
+const khoa = (...ban) => Object.fromEntries(ban.map((version, i) => [`${'node_modules/a/'.repeat(i)}node_modules/vite`, { version }]));
+k('dò khoá: bắt cả bản lồng và nhánh 8, không bắt oan bản đã vá', banXau(khoa('7.3.8', '7.3.7'), 'vite').join() === '7.3.7' && banXau(khoa('8.1.6'), 'vite').length === 1 && banXau(khoa('6.4.6', '7.3.8', '7.3.9-beta.1', '8.1.7'), 'vite').length === 0 && banXau({}, 'vite') === null);
 
 /** Đọc báo cáo `npm audit --json`: { chan: [phải nâng ngay], nhac: [chưa có bản vá an toàn] }, hoặc null khi npm không trả báo cáo. */
 function docBaoCao(chu) {

@@ -353,6 +353,7 @@ for (const f of baiThu) {
   const cuoi = (r.stdout || '').trim().split('\n').pop() || '';
   if (quaGio) k(`${f} QUÁ GIỜ 120 giây (máy bận? chạy riêng: node cong_cu/${f})`, false);
   else k(`${f} xanh (${cuoi} · ${giay} s)`, r.status === 0, ((r.stdout || '') + (r.stderr || '')).trim().split('\n').slice(-6).join(' | '));
+  if (f === 'thu_THUVIEN1.js') for (const d of (r.stdout || '').split('\n')) if (/^ {2}– /.test(d)) console.log('  ' + d); // lời nhắc thư viện phải thấy được cả khi bài xanh
 }
 
 if (DAY_DU) {
