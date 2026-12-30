@@ -2,7 +2,7 @@
 <!-- Chat App KH, 30.12.2026. Theo thư POS THONG_BAO_POS_GUI_CACCHAT_30122026_THUVIEN.md (chủ quán yêu cầu rà ở mọi nơi). -->
 ## Hành vi
 - `vite` 7.3.7 → bản vá cùng 7.3.x (lỗ hổng máy chủ chạy thử, GHSA-p4f5-76q4-ffq7), `semver` 6.3.1 → bản vá (GHSA-rfgr-cjwv-66j6). Chỉ dùng lúc dựng, khách không bị ảnh hưởng. Không đổi bản lớn, không thêm thư viện.
-- Bài mới `thu_THUVIEN1.js`: khoá không lùi về bản có lỗ hổng; khi chạy `--day-du` thì hỏi npm. Chặn khi có lỗ hổng cao / nghiêm trọng đã có bản vá không phải bản lớn; mất mạng hoặc chưa có bản vá thì chỉ nhắc.
+- Bài mới `thu_THUVIEN1.js`: khoá không lùi về bản có lỗ hổng; khi chạy `--day-du` thì hỏi npm. Chặn khi thư viện CHẠY THẬT (khách tải về) có lỗ hổng cao / nghiêm trọng đã có bản vá không phải bản lớn; thư viện lúc dựng, mất mạng, hoặc chưa có bản vá thì chỉ nhắc (cùng luật với kho POS).
 - `thu_KHCT1.js`: ca K5, B2 (phần trình duyệt) còn tìm ô "Nhập mã trên hoá đơn" ở Ưu đãi; ô đó đã chuyển sang Tài khoản, mặc định ẩn ở Ưu đãi (`QUYET_DINH_APPKH.md`, `hien.ud.nhapMa`). Đổi sang tìm Ví voucher + Lịch sử điểm.
 ## Phạm vi
 package-lock.json
