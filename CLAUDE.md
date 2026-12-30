@@ -100,7 +100,7 @@ node tu_chay/cong.js chay . <base> <head> <nhánh>   # cổng như GitHub chạy
 - Ngoại lệ thứ hai (chủ quán 11.12.2026 chọn A, KH-MAY-CHUNG): khoá `kh_may_tung_bat` = "1" (ghi ở `src/thongBaoDay.js`, KHÔNG nằm trong `luuMay.js`) — máy App iPhone TỪNG bật
   thông báo; không số, không mã. Sống qua Đăng xuất / đổi khách để khách KHÁC đăng nhập thì App chuyển máy sang khách đó ở trạng thái TẮT (khách trước thôi nhận tin trên máy này).
 - Hai dấu của App Android bản tự báo nhắc việc (KH-AND-2, 31.12.2026; ghi ở `src/nhacAndroid.js`, KHÔNG nằm trong `luuMay.js`, sống qua Đăng xuất): `kh_may_nhac_android` = máy từng nối được với phần nhắc
-  trong máy, kèm lệnh xoá chưa xong (`xoa_het` / `xoa_tieng`) để lần nối sau xoá nốt nhắc của khách trước; `kh_an_dai_dung_gio` = khách đã đóng dải mời giờ chính xác. Không số, không mã, không tên việc.
+  trong máy, kèm lệnh xoá máy chưa làm xong để lần nối sau làm nốt (`xoa_het` = đăng xuất, đổi khách, xoá Kế hoạch; `xoa_tieng` = khách tự xoá một chuông); `kh_an_dai_dung_gio` = khách đã đóng dải mời giờ chính xác. Không số, không mã, không tên việc.
 - Chuyển dữ liệu bằng TỆP (chủ quán chốt 01.12.2026, KH-IOS-WEB-3): khách TỰ lưu dữ liệu máy ra một tệp JSON trên máy mình (bảng Chia sẻ / tải về) và nhập lại (Safari → App iPhone, đổi máy) — không qua mạng, App không tự gửi đi đâu. Tệp mang dấu vết số (`dauVet` của `luuMay.js`, không số thô); chỉ nhập khi đúng khách đang đăng nhập; tệp KHÔNG BAO GIỜ chứa token / phiên, `kh_sdt_may`, giỏ, đơn đang gửi, mật khẩu, PIN.
 - Kho bị chặn (cửa sổ riêng tư…): không vỡ, KHÔNG báo "đã lưu" khi chưa lưu.
 

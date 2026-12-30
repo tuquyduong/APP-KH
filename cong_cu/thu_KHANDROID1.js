@@ -24,6 +24,7 @@ const KHUON = /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/;
 k('A1 vân tay SHA-256: ≥ 1, mỗi cái 32 cặp hex IN HOA nối bằng ":", không trùng', vt.length >= 1 && vt.every((x) => KHUON.test(x)) && new Set(vt).size === vt.length, JSON.stringify(vt));
 k('A1 có vân tay khoá tải lên (sinh 17.12.2026)', vt.includes('12:5C:98:0D:78:E9:65:37:D7:5E:9C:24:BA:B8:21:C6:E9:C0:95:0D:C2:87:90:D9:72:39:3A:D2:B2:CB:2C:03'));
 // KH-AND-LK-1: `use_as_origin` cho App Android nói chuyện với web (nhắc việc trong máy). So BẰNG: thêm quyền khác, hay thêm App khác, phải là việc có phiếu.
+k('A3 vân tay so BẰNG cả danh sách: thêm vân tay (vd khoá ký của Google Play, KH-ANDROID-2) thì sửa dòng này trong đúng việc đó', vt.join() === '12:5C:98:0D:78:E9:65:37:D7:5E:9C:24:BA:B8:21:C6:E9:C0:95:0D:C2:87:90:D9:72:39:3A:D2:B2:CB:2C:03', vt.length);
 k('A3 com.tuquyduong.app có đúng hai quyền: mở liên kết + nói chuyện với web', !!muc && Array.isArray(muc.relation) && [...muc.relation].sort().join() === 'delegate_permission/common.handle_all_urls,delegate_permission/common.use_as_origin', JSON.stringify(muc && muc.relation));
 k('A3 chỉ một App được cấp quyền trong tệp', Array.isArray(ds) && ds.length === 1, ds && ds.length);
 k('A2 sw.js vẫn để /.well-known/ đi thẳng mạng (không trả trang App thay tệp)', /if \(p\.startsWith\('\/\.well-known\/'\)\) return null;/.test(docTho('public/sw.js')));

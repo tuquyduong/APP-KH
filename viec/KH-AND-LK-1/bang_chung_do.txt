@@ -4,9 +4,10 @@ KH-ANDROID-1 — assetlinks.json
   ✓ A1 có mục cho App com.tuquyduong.app, namespace android_app, relation delegate_permission/common.handle_all_urls
   ✓ A1 vân tay SHA-256: ≥ 1, mỗi cái 32 cặp hex IN HOA nối bằng ":", không trùng
   ✓ A1 có vân tay khoá tải lên (sinh 17.12.2026)
+  ✓ A3 vân tay so BẰNG cả danh sách: thêm vân tay (vd khoá ký của Google Play, KH-ANDROID-2) thì sửa dòng này trong đúng việc đó
   ✗ A3 com.tuquyduong.app có đúng hai quyền: mở liên kết + nói chuyện với web  — ["delegate_permission/common.handle_all_urls"]
   ✓ A3 chỉ một App được cấp quyền trong tệp
   ✓ A2 sw.js vẫn để /.well-known/ đi thẳng mạng (không trả trang App thay tệp)
 
-6 đạt · 1 hỏng
-SỐ CA cong_cu/thu_KHANDROID1.js: 7
+7 đạt · 1 hỏng
+SỐ CA cong_cu/thu_KHANDROID1.js: 8
