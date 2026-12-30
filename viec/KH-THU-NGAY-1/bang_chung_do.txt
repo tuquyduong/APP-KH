@@ -1,0 +1,8 @@
+KH-THU-NGAY-1 — chạy theo ngày giả (30.12.2026, KHONG_TRINH_DUYET=1)
+2026-12-29 cũ: 356 đạt · 0 hỏng | mới: 359 đạt · 0 hỏng
+2026-12-30 cũ: 355 đạt · 1 hỏng | mới: 359 đạt · 0 hỏng
+2027-01-02 cũ: 355 đạt · 1 hỏng | mới: 359 đạt · 0 hỏng
+2027-01-04 cũ: 356 đạt · 0 hỏng | mới: 359 đạt · 0 hỏng
+2027-02-06 cũ: 355 đạt · 1 hỏng | mới: 359 đạt · 0 hỏng
+Bài mới trên gốc 4456662a: đỏ vì chưa có cong_cu/ngay_thuong.js
+SỐ CA cong_cu/thu_KHUI5a.js: 359
