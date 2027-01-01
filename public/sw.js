@@ -75,6 +75,22 @@ async function luuTep(p, cach) {
   return res;
 }
 
+/** Tệp /assets cho trang: bản lấy về hỏng (lỗi mạng, 5xx, HTML thay tệp) → xin lại một lần, bỏ bộ nhớ đệm (KH-KIEU-1: hỏng một lần là trang mất hết màu).
+ *  Lưu kho ở nền: kho đầy không làm khách mất tệp. */
+async function layAssets(e, p) {
+  let cuoi = null;
+  for (const cach of ['default', 'reload']) {
+    const res = await fetch(p, { cache: cach }).catch(() => null);
+    if (dung(res) && !laHtml(res)) {
+      const ban = res.clone();
+      e.waitUntil(caches.open(KHO).then((kho) => kho.put(p, ban)).catch(() => {}));
+      return res;
+    }
+    cuoi = res || cuoi;
+  }
+  return cuoi || Response.error();
+}
+
 self.addEventListener('install', (e) => {
   self.skipWaiting();
   e.waitUntil(layVo('reload').catch(() => {}));
@@ -102,7 +118,7 @@ self.addEventListener('fetch', (e) => {
   if (!luat) return;
   const p = new URL(e.request.url).pathname;
   if (luat === 'trang') e.respondWith(trang(e));
-  else if (luat === 'luuTruoc') e.respondWith(caches.match(p).then((res) => res || luuTep(p, 'default')));
+  else if (luat === 'luuTruoc') e.respondWith(caches.match(p).then((res) => res || layAssets(e, p)));
   else {
     const moi = luuTep(p, 'no-cache');
     e.waitUntil(moi.catch(() => {}));
