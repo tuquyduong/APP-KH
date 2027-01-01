@@ -217,7 +217,7 @@ const CA = {
     k('L3 mất nối: mời bật lại; đang nối dở, hay App Android bản cũ (chưa từng nối) thì không', c({ may: 'mat', q: null }) === 'matNoi' && c({ may: 'khong', quaHan: true }) === 'matNoi' && c({ may: 'khong' }) === '' && c({ may: 'khong', quaHan: true, tungNoi: false }) === '' && c({ may: 'dang_noi', quaHan: true }) === '' && c({ q: null }) === '');
   },
   async X(k) {
-    const d = await dungMoi(); const dau = () => localStorage.getItem(KHOA); d.S.tre.xoaTiengNhac = 30;
+    const d = await dungMoi(); const dau = () => localStorage.getItem(KHOA); d.S.tre.xoaTiengNhac = 30; d.AM.HAN.goi = 400;
     const a = d.NA.xoaTiengMay('t1'); k('X1 xoá một chuông: dấu ghi TRƯỚC khi máy trả lời', dau() === 'xoa_tieng', dau());
     const b = d.NA.xoaTiengMay('t2'); await a; const giua = dau(); await b; k('X2 hai lệnh liền nhau: xong cả hai mới bỏ dấu', giua === 'xoa_tieng' && dau() === '1', J([giua, dau()]));
     await d.mat(); await d.NA.xoaTiengMay('t1'); k('X3 máy chưa làm được: dấu còn', dau() === 'xoa_tieng', dau());
@@ -227,7 +227,7 @@ const CA = {
   },
   // KH-AND-4
   async X7(k) {
-    const d = await dungMoi({ dau: 'xoa_tieng', noi: false, tieng: ['t1', 't2'], may: { tieng: ['tqd_tieng_t1', 'tqd_tieng_t2'], tre: { xoaTiengNhac: 30 } } }); await d.moCua();
+    const d = await dungMoi({ dau: 'xoa_tieng', noi: false, tieng: ['t1', 't2'], may: { tieng: ['tqd_tieng_t1', 'tqd_tieng_t2'], tre: { xoaTiengNhac: 30 } } }); await d.moCua(); d.AM.HAN.goi = 600; // máy thử bận: hạn 80 ms quá sát độ trễ 30 ms
     await Promise.all([d.NA.lamNotLenhXoa(), d.NA.xoaTiengMay('t2')]); k('X7 xoá một chuông đúng lúc đang làm nốt lệnh cũ: xong cả hai thì bỏ dấu, không ghi lại thừa', d.dau() === '1', d.dau());
     localStorage.setItem(KHOA, 'xoa_tieng'); const b = d.NA.lamNotLenhXoa(); let bo = false; d.S.khi = (t) => { if (t.ham === 'xoaTiengNhac' && !bo) { bo = true; d.S.camHam = 'xoaTiengNhac'; } }; await Promise.all([b, d.NA.xoaTiengMay('t1')]);
     k('X8 cũng lúc đó mà lệnh xoá chuông mới bị rơi: vẫn nhớ để làm nốt', bo && d.dau() === 'xoa_tieng', d.dau());
@@ -440,20 +440,29 @@ async function trinhDuyet(pw, k) {
   await ca('W7 người khác đăng nhập sau đó', { them: { [KHOA]: 'xoa_het' }, may: { nhac: [{ id: 1 }], im: true } }, async (t, { toi }) => {
     await t.goto(`${GOC_URL}/taikhoan`); k('W7 đã đăng nhập, lời nhắc cũ chưa xoá: Tài khoản hiện dải "Xoá nốt"', await xoaNot(t) && await t.locator('.tk-ten').count() === 1);
     for (const [r, ten] of [[320, 'xoaNotTk_320'], [390, 'xoaNotTk_390']]) { await t.setViewportSize({ width: r, height: 844 }); k(`W7b không tràn ở ${r}`, await t.evaluate(() => { const b = document.getElementById('androidNhac').getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth; })); if (process.env.ANH) await t.screenshot({ path: path.join(process.env.ANH, `${ten}.png`) }); }
-    await t.evaluate(() => { window.__may.im = false; document.dispatchEvent(new Event('visibilitychange')); }); const s = await toi((y) => y.dau === '1' && !y.nhac.some((n) => n.id === 1), 12000); k('W7c máy sống lại: nhắc cũ mất, nhắc của người đang đăng nhập vào thay, dải mất', s.dau === '1' && s.nhac.length === 2 && await choDai(t, ''), J([s.dau, s.nhac.length]));
+    await t.evaluate(() => { window.__may.im = false; document.dispatchEvent(new Event('visibilitychange')); }); const s = await toi((y) => y.dau === '1' && y.nhac.length === 2 && !y.nhac.some((n) => n.id === 1), 12000); k('W7c máy sống lại: nhắc cũ mất, nhắc của người đang đăng nhập vào thay, dải mất', s.dau === '1' && s.nhac.length === 2 && await choDai(t, ''), J([s.dau, s.nhac.length]));
   });
-  await ca('W8 xoá tài khoản lúc mất nối', { pos: (p) => (p === '/api/kh/toi' ? [200, { khach: { sdt: SDT, ten: 'Khách thử', xung_ho: 'chị', ngay_tao: '2026-01-01 00:00:00', qr: 'QR', co_mat_khau: true } }] : p === '/api/kh/toi/truoc-khi-xoa' ? [200, { so_du_vi: 0, diem: 0 }] : p === '/api/kh/toi/xoa-tai-khoan' ? [200, { da_xoa: true }] : null) }, async (t, { toi }) => {
+  const xoaTk = async (t) => { await t.locator('input[type=checkbox]').check(); await t.locator('input[type=password]').fill('x'); await t.locator('[data-nd="xtk.nut"]').click(); };
+  const posXoa = (p) => (p === '/api/kh/toi' ? [200, { khach: { sdt: SDT, ten: 'Khách thử', xung_ho: 'chị', ngay_tao: '2026-01-01 00:00:00', qr: 'QR', co_mat_khau: true } }] : p === '/api/kh/toi/truoc-khi-xoa' ? [200, { so_du_vi: 0, diem: 0 }] : p === '/api/kh/toi/xoa-tai-khoan' ? [200, { da_xoa: true }] : null);
+  const veTrang = async (t) => { await t.locator('[data-nd="xtk.xong.nut"]').click(); await cho(80); return t.evaluate(() => location.pathname); };
+  await ca('W8 xoá tài khoản lúc mất nối', { pos: posXoa }, async (t, { toi }) => {
     await t.goto(`${GOC_URL}/taikhoan/xoa`); await toi((y) => y.nhac.length > 0 && y.tieng.length > 0); await choMat(t);
-    await t.locator('input[type=checkbox]').check(); await t.locator('input[type=password]').fill('x'); await t.locator('[data-nd="xtk.nut"]').click(); await toi((y) => y.dau === 'xoa_het');
-    const o = await t.evaluate(() => location.pathname); k('W8 xoá tài khoản xong: về Tài khoản, nơi có dải "Xoá nốt"', o === '/taikhoan' && await xoaNot(t), J([o, await dai(t)]));
+    await xoaTk(t); await toi((y) => y.dau === 'xoa_het'); const o = await veTrang(t); k('W8 xoá tài khoản xong: về Tài khoản, nơi có dải "Xoá nốt"', o === '/taikhoan' && await xoaNot(t), J([o, await dai(t)]));
+  });
+  await ca('W8b xoá tài khoản lúc đang nối tốt', { pos: posXoa }, async (t, { toi }) => {
+    await t.goto(`${GOC_URL}/taikhoan/xoa`); await toi((y) => y.nhac.length > 0 && y.tieng.length > 0); await xoaTk(t); const x = await toi((y) => y.dau === '1' && y.nhac.length === 0); const o = await veTrang(t);
+    k('W8b máy đang nối tốt: xoá sạch, nút "Về Trang chủ" về Trang chủ như trước', o === '/trangchu' && x.nhac.length === 0 && x.tieng.length === 0, J([o, x.nhac.length]));
+  });
+  await ca('W8c xoá tài khoản ở Chrome ngoài App', { app: false, pos: posXoa, them: { [KHOA]: '1' } }, async (t, { toi }) => {
+    await t.goto(`${GOC_URL}/taikhoan/xoa`); await t.locator('[data-nd="xtk.nut"]').waitFor(); await xoaTk(t); const x = await toi((y) => y.dau === 'xoa_het'); const o = await veTrang(t); k('W8c Chrome thường trên máy có App: vẫn về Trang chủ, dấu để App xoá sau', o === '/trangchu' && x.dau === 'xoa_het', J([o, x.dau]));
   });
   await ca('W9 tắt khối dải ở /admin', { them: { [KHOA]: 'xoa_het', kh_nd_ban: J({ so_ban: 5, gia_tri: { 'hien.ad.dai': false } }) }, may: { nhac: [{ id: 1 }], im: true } }, async (t) => {
     await t.goto(`${GOC_URL}/kehoach`); k('W9 quán tắt khối dải: dải "Xoá nốt" vẫn hiện', await xoaNot(t)); await t.evaluate((x) => localStorage.setItem(x, '1'), KHOA); await t.reload(); await choMat(t); k('W9b các dải khác thì tắt thật', await dai(t) === '');
   });
   await ca('V mạng rớt lúc mở App', { pos: (p) => (p === '/api/kh/toi' && rot ? 'rot' : null) }, async (t, { toi }) => {
-    for (const [ten, lam] of [['có mạng lại', () => window.dispatchEvent(new Event('online'))], ['khách quay lại App', () => document.dispatchEvent(new Event('visibilitychange'))]]) {
-      rot = true; await t.goto(`${GOC_URL}/kehoach`); const a = await toi(() => false, 1200); rot = false; await t.evaluate((m) => { window.__may.nhac = []; window.__mocThu = m; }, ten); await t.evaluate(lam); const b = await toi((y) => y.nhac.length === 2);
-      k(`V1 mạng rớt đúng lúc mở App, rồi ${ten}: nhận ra khách, nhắc tới máy, không phải tải lại`, b.nhac.length === 2 && await t.evaluate(() => window.__mocThu) === ten, J([a.nhac.length, b.nhac.length]));
+    for (const [ten, lam] of [['khách quay lại App', () => document.dispatchEvent(new Event('visibilitychange'))], ['có mạng lại', () => window.dispatchEvent(new Event('online'))]]) { // lượt đầu máy chưa có bản tóm tắt của khách, lượt sau có
+      rot = true; await t.goto(`${GOC_URL}/kehoach`); const a = await toi(() => false, 1200); rot = false; k(`V0 chưa hỏi được POS khách là ai thì chưa đặt nhắc nào (trước khi ${ten})`, a.nhac.length === 0, `${a.nhac.length}`); await t.evaluate((m) => { window.__may.nhac = []; window.__mocThu = m; }, ten); await t.evaluate(lam); const b = await toi((y) => y.nhac.length === 2);
+      k(`V1 mạng rớt đúng lúc mở App, rồi ${ten}: nhận ra khách, nhắc tới máy, không phải tải lại`, b.nhac.length === 2 && !!(await t.evaluate(() => localStorage.getItem('kh_tom_tat'))) && await t.evaluate(() => window.__mocThu) === ten, J([a.nhac.length, b.nhac.length]));
       await t.locator('#calHero').click(); await t.getByLabel('Tên việc').fill('tưới cây 10h'); await t.locator('.nv-luu').click(); const c = await toi((y) => y.nhac.length === 3); k(`V2 ${ten}: Kế hoạch lưu được`, c.nhac.length === 3 && await t.evaluate(() => JSON.parse(localStorage.getItem('kh_kehoach')).viec.length) === 3, `${c.nhac.length}`);
       await t.evaluate((v) => localStorage.setItem('kh_kehoach', v), J({ v: 1, viec: VIEC }));
     }
@@ -467,6 +476,11 @@ async function trinhDuyet(pw, k) {
     await t.locator('[data-nd="ip.hop.deSau"]').click(); await moHop(t); await cho(50); k('T6 mở hộp lần sau: bắt đầu lại, không giữ câu cũ', await t.locator('p[data-nd="ad.tuChoi"]').count() === 1);
     await t.evaluate(() => { window.__may.moCaiDat = { da_mo: true }; }); await nut.click(); await cho(50); await t.evaluate(() => { Object.defineProperty(document, 'visibilityState', { get: () => 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }); await cho(50);
     k('T7 mở được Cài đặt: hộp tự đóng', await t.locator('.bang-noi').count() === 0);
+  });
+  await ca('T9 hộp mời Bật mà máy mất nối', { web: 'default', may: { quyen: 'chua_cho' } }, async (t, { toi }) => {
+    const hoi = () => t.evaluate(() => window.dispatchEvent(new CustomEvent('tqd-can-quyen-nhac', { detail: {} }))), noi = t.locator('a.bn-xong[data-nd="ad.matNoi.nut"]'), bat = t.locator('.bn-xong[data-nd="ip.dai.nut"]');
+    await t.goto(`${GOC_URL}/kehoach/ngaycannho`); await toi((y) => y.nhac.length > 0); await hoi(); await t.evaluate(() => { window.__may.im = true; }); await bat.click(); for (let i = 0; i < 60; i++) { await t.clock.runFor(100); await cho(8); }
+    k('T9 bấm "Bật" đúng lúc máy im: hộp không đóng im lặng, mời bật lại', await noi.count() === 1 && await bat.count() === 0); await t.locator('[data-nd="ip.hop.deSau"]').click(); await choMat(t); await hoi(); await cho(50); k('T10 mở hộp khi đã mất nối: mời bật lại, không có nút "Bật" vô dụng', await noi.count() === 1 && await bat.count() === 0);
   });
   await ca('T8 mất nối lúc hộp đang mở', { web: 'denied', may: { quyen: 'chua_cho' } }, async (t, { toi }) => {
     await t.goto(`${GOC_URL}/kehoach/ngaycannho`); await toi((y) => y.nhac.length > 0); await moHop(t); await choMat(t);

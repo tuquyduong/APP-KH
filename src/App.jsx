@@ -94,6 +94,7 @@ import { dauNac } from './tienIchNac.js';
 import { batDauKhung, baoGoiSanSang, khiQuayLaiApp, dongBoNhacMay, duongNoiBo, trongAppIphone } from './iphone.js';
 import { hoiGhiAmMay, dsTieng } from './tiengNhac.js';
 import { choPhepDat, conXoaHet, lamNotLenhXoa, xoaHetMay } from './nhacAndroid.js';
+import { trongAppAndroid } from './appAndroid.js';
 import { dungLanNoi, dungMayAndroid } from './dungKhung.js';
 import { docNgay } from './kehoach.js';
 import MoiBanBe from './components/MoiBanBe.jsx';
@@ -305,9 +306,7 @@ export default function App() {
       const r = cuaToi.kho.lay().dl;
       if (!r || r.tuMay || !r.khach) return; // bản tóm tắt trên máy, lỗi mạng: chưa biết là ai; 401: api.js đã dọn phiên
       go();
-      if (doiKhach(r.khach.sdt)) docLaiGio();
-      luuTomTat(); // gọi tay SAU doiKhach: người nghe kho đã bỏ qua khi chủ máy chưa đúng
-      tnGoc.nap(); datDaBiet(true);
+      if (doiKhach(r.khach.sdt)) docLaiGio(); luuTomTat(); tnGoc.nap(); datDaBiet(true); // luuTomTat gọi tay SAU doiKhach: người nghe kho đã bỏ qua khi chủ máy chưa đúng
       chuTab.current = docChu(); // KH-PHIEN-TAB: khách tab này đang hiện
     };
     const hoiLaiKhach = () => { if (!document.hidden) cuaToi.lay(); };
@@ -356,10 +355,12 @@ export default function App() {
   const chonTab = (t) => { datNhuCau(''); vaoTab(t); };
   const moDangNhap = (tiep) => di(taoDuongDan('dangnhap', { tiep }));
   // Đăng xuất từ Tài khoản → Ở LẠI /taikhoan: màn rút gọn của khách vãng lai (chủ quán 12.12 09:20, KH-CHAN-TRANG-3); từ màn khác (xoá tài khoản xong) → Trang chủ như cũ.
-  const dangXuat = () => { huyKhiDangXuat(); xoaToken(); xoaTatCa(); ghiGuiDo(null) /* cả bản trong bộ nhớ trang khi kho bị chặn */; datGio([]); datMaCho(''); datMaQua(''); if (trang === 'taikhoan' || conXoaHet() /* App Android: máy chưa xoá xong nhắc → về nơi có dải "Xoá nốt" (KH-AND-4) */) thay(taoDuongDan('taikhoan')); else thay('/trangchu'); donPhien(); };
+  const dangXuat = () => { huyKhiDangXuat(); xoaToken(); xoaTatCa(); ghiGuiDo(null) /* cả bản trong bộ nhớ trang khi kho bị chặn */; datGio([]); datMaCho(''); datMaQua(''); if (trang === 'taikhoan') thay(taoDuongDan('taikhoan')); else thay('/trangchu'); donPhien(); };
   const luiVe = () => lui(r.cha);
   const moChinhSach = () => di(taoDuongDan('chinhsach'));
   const xoaXongTK = () => { dangXuat(); xoaSdtMay(); datDaXoa(true); }; // như "Đăng xuất" + quên số máy nhớ (KH-IOS-WEB-2 B6)
+  // Đóng màn "Đã xoá tài khoản" mà máy chưa xoá xong nhắc cũ → về Tài khoản, nơi có dải "Xoá nốt" (KH-AND-4); bình thường ở lại Trang chủ.
+  useEffect(() => (daXoa ? () => { if (trongAppAndroid() && conXoaHet()) thay(taoDuongDan('taikhoan')); } : undefined), [daXoa]);
   // KH-DONG-Y-2: thao tác bị POS trả CHUA_DONG_Y (api.js → hoiDongY.js) → màn đồng ý kèm câu POS; đồng ý xong api.js tự gửi lại; "Để sau" → thao tác dừng, KHÔNG thoát phiên.
   const hoiDY = useSyncExternalStore(ngheHoiDongY, docHoiDongY);
   const deSauDongY = () => { goKhiDeSau() /* máy thôi nhận tin — gọi TRƯỚC khi bỏ token (KH-MAY-CHUNG) */; xoaToken(); donPhien(); thay(taoDuongDan('menu')); }; // "Để sau" (chủ quán 05.12): thoát phiên NHƯ HẾT PHIÊN — GIỮ dữ liệu trên máy (Kế hoạch, trắc nghiệm, giỏ) + số máy nhớ → xem Menu như khách

@@ -26,25 +26,25 @@ export default function HopQuyenNhac() {
     window.addEventListener(SU_KIEN_CAN_QUYEN, nghe);
     return () => window.removeEventListener(SU_KIEN_CAN_QUYEN, nghe);
   }, []);
-  // App Android: "Mở Cài đặt" không mở được thì nói ngay tại hộp (màn tiện ích không có dải của Kế hoạch để nói thay). `may` có thể mất nối lúc hộp đang mở: vẫn là chữ của App Android.
+  // App Android: bấm "Bật", "Mở Cài đặt" mà máy không làm được thì nói ngay tại hộp (màn tiện ích không có dải của Kế hoạch để nói thay). `may` có thể mất nối lúc hộp đang mở: vẫn là chữ của App Android.
   const ketQua = useSyncExternalStore(ngheNhacMay, ketQuaCaiDat, ketQuaCaiDat), android = may !== 'khong';
   if (!mo || !ndHien(android ? 'hien.ad.hop' : 'hien.ip.hop')) return null;
   const dong = () => datMo(null);
-  const kq = !android || !mo.tuChoi ? '' : may === 'mat' ? 'mat' : ketQua; // '' chưa bấm hay mở được · 'ket' máy không có màn đó → chỉ đường · 'mat' phần riêng vừa bị máy tắt → bật lại
-  const moCaiDat = () => { if (android) document.addEventListener('visibilitychange', dong, { once: true }); /* khách sang Cài đặt thật */ else dong(); moCaiDatApp(); };
+  const kq = !android ? '' : may === 'mat' ? 'mat' : ketQua; // '' chưa bấm hay mở được · 'ket' máy không có màn đó → chỉ đường · 'mat' phần riêng vừa bị máy tắt → bật lại
+  const choCaiDat = () => { if (android) document.addEventListener('visibilitychange', dong, { once: true }); /* khách sang Cài đặt thật */ else dong(); };
   const coUu = !!khoa && !docLuu().uu;
   const bat = () => xinQuyenNhacMay().then((r) => {
-    if (r.quyen === 'cho_phep') { dongBoNhac(); if (coUu && uu) batNhan(khoa, globalThis, 'uu'); dong(); } else if (r.quyen === 'tu_choi') datMo({ tuChoi: true }); else dong();
+    if (r.quyen === 'cho_phep') { dongBoNhac(); if (coUu && uu) batNhan(khoa, globalThis, 'uu'); dong(); } else if (r.quyen === 'tu_choi') datMo({ tuChoi: true }); else if (android && r.loi) datCaiDat('mat'); else dong();
   });
   return (
     <BangNoi tieuDe={nd('ip.hop.tieuDe')} dong={dong}>
       <Chu k={kq ? (kq === 'mat' ? 'ad.matNoi.chu' : 'ad.chiDuong') : android ? (mo.tuChoi ? 'ad.tuChoi' : 'ad.hop.chu') : mo.tuChoi ? 'ip.dai.tuChoi' : 'ip.hop.chu'} as="p" />
-      {!mo.tuChoi && coUu && <label className="dy-o tb-hop-uu"><input type="checkbox" checked={uu} onChange={(e) => datUu(e.target.checked)} /><span {...ndDau('ip.hop.uu')}>{nd('ip.hop.uu')}</span></label>}
+      {!mo.tuChoi && !kq && coUu && <label className="dy-o tb-hop-uu"><input type="checkbox" checked={uu} onChange={(e) => datUu(e.target.checked)} /><span {...ndDau('ip.hop.uu')}>{nd('ip.hop.uu')}</span></label>}
       <div className="bn-cuoi">
         <button type="button" className="bn-phu" onClick={dong} {...ndDau('ip.hop.deSau')}>{nd('ip.hop.deSau')}</button>
-        {!mo.tuChoi && <button type="button" className="bn-xong" onClick={bat} {...ndDau('ip.dai.nut')}>{nd('ip.dai.nut')}</button>}
+        {!mo.tuChoi && !kq && <button type="button" className="bn-xong" onClick={bat} {...ndDau('ip.dai.nut')}>{nd('ip.dai.nut')}</button>}
         {kq === 'mat' && <a className="bn-xong" style={{ textAlign: 'center', textDecoration: 'none' }} href={duongNoiLai(window.location.pathname)} {...ndDau('ad.matNoi.nut')}>{nd('ad.matNoi.nut')}</a>}
-        {mo.tuChoi && v2 && kq !== 'mat' && <button type="button" className="bn-xong" onClick={moCaiDat} {...ndDau('tb.moCaiDat')}>{nd('tb.moCaiDat')}</button>}
+        {kq !== 'mat' && mo.tuChoi && v2 && <button type="button" className="bn-xong" onClick={() => { moCaiDatApp(); choCaiDat(); }} {...ndDau('tb.moCaiDat')}>{nd('tb.moCaiDat')}</button>}
       </div>
     </BangNoi>
   );
