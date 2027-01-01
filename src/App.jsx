@@ -93,7 +93,7 @@ import { quenKeHoach, docLaiKeHoach, dongBoNhac, datNgayMo } from './components/
 import { dauNac } from './tienIchNac.js';
 import { batDauKhung, baoGoiSanSang, khiQuayLaiApp, dongBoNhacMay, duongNoiBo, trongAppIphone } from './iphone.js';
 import { hoiGhiAmMay, dsTieng } from './tiengNhac.js';
-import { choPhepDat, lamNotLenhXoa, xoaHetMay } from './nhacAndroid.js';
+import { choPhepDat, conXoaHet, lamNotLenhXoa, xoaHetMay } from './nhacAndroid.js';
 import { dungLanNoi, dungMayAndroid } from './dungKhung.js';
 import { docNgay } from './kehoach.js';
 import MoiBanBe from './components/MoiBanBe.jsx';
@@ -297,12 +297,25 @@ export default function App() {
 
   useLayoutEffect(() => {
     if (!dangNhap) return undefined;
-    let huy = false;
     chuTab.current = docChu();
     napTomTat();
     lamMoi(CUA_KHACH);
-    cuaToi.lay().then((r) => { if (!huy && r && r.khach) { if (doiKhach(r.khach.sdt)) docLaiGio(); luuTomTat() /* gọi tay SAU doiKhach: người nghe kho đã bỏ qua khi chủ máy chưa đúng */; tnGoc.nap(); datDaBiet(true); chuTab.current = docChu() /* KH-PHIEN-TAB: khách tab này đang hiện */; } }); // lỗi → null: 401 api.js đã dọn phiên; mạng lỗi: lần mở sau sẽ kiểm
-    return () => { huy = true; };
+    // Nghe KHO chứ không đợi một lần gọi (KH-AND-4): mạng rớt đúng lúc mở App thì lần hỏi sau (có mạng lại, khách quay lại App, làm mới 5 phút) vẫn nhận ra khách, kẻo Kế hoạch không lưu được.
+    const nhan = () => {
+      const r = cuaToi.kho.lay().dl;
+      if (!r || r.tuMay || !r.khach) return; // bản tóm tắt trên máy, lỗi mạng: chưa biết là ai; 401: api.js đã dọn phiên
+      go();
+      if (doiKhach(r.khach.sdt)) docLaiGio();
+      luuTomTat(); // gọi tay SAU doiKhach: người nghe kho đã bỏ qua khi chủ máy chưa đúng
+      tnGoc.nap(); datDaBiet(true);
+      chuTab.current = docChu(); // KH-PHIEN-TAB: khách tab này đang hiện
+    };
+    const hoiLaiKhach = () => { if (!document.hidden) cuaToi.lay(); };
+    const ngheKho = cuaToi.kho.dangKy(nhan);
+    window.addEventListener('online', hoiLaiKhach);
+    document.addEventListener('visibilitychange', hoiLaiKhach);
+    const go = () => { ngheKho(); window.removeEventListener('online', hoiLaiKhach); document.removeEventListener('visibilitychange', hoiLaiKhach); };
+    return go;
   }, [dangNhap]);
 
   // Trang cần đăng nhập mà chưa đăng nhập → /dangnhap?tiep=<trang> (thay, không thêm lịch sử). Đăng nhập xong → rời /dangnhap tới tiep.
@@ -343,7 +356,7 @@ export default function App() {
   const chonTab = (t) => { datNhuCau(''); vaoTab(t); };
   const moDangNhap = (tiep) => di(taoDuongDan('dangnhap', { tiep }));
   // Đăng xuất từ Tài khoản → Ở LẠI /taikhoan: màn rút gọn của khách vãng lai (chủ quán 12.12 09:20, KH-CHAN-TRANG-3); từ màn khác (xoá tài khoản xong) → Trang chủ như cũ.
-  const dangXuat = () => { huyKhiDangXuat(); xoaToken(); xoaTatCa(); ghiGuiDo(null) /* cả bản trong bộ nhớ trang khi kho bị chặn */; datGio([]); datMaCho(''); datMaQua(''); if (trang === 'taikhoan') thay(taoDuongDan('taikhoan')); else thay('/trangchu'); donPhien(); };
+  const dangXuat = () => { huyKhiDangXuat(); xoaToken(); xoaTatCa(); ghiGuiDo(null) /* cả bản trong bộ nhớ trang khi kho bị chặn */; datGio([]); datMaCho(''); datMaQua(''); if (trang === 'taikhoan' || conXoaHet() /* App Android: máy chưa xoá xong nhắc → về nơi có dải "Xoá nốt" (KH-AND-4) */) thay(taoDuongDan('taikhoan')); else thay('/trangchu'); donPhien(); };
   const luiVe = () => lui(r.cha);
   const moChinhSach = () => di(taoDuongDan('chinhsach'));
   const xoaXongTK = () => { dangXuat(); xoaSdtMay(); datDaXoa(true); }; // như "Đăng xuất" + quên số máy nhớ (KH-IOS-WEB-2 B6)
@@ -397,10 +410,13 @@ export default function App() {
   // App Android bản mới (KH-AND-2): vừa nối được với máy → chưa đăng nhập thì xoá hết nhắc, chuông trong máy; đăng nhập rồi thì làm nốt lệnh xoá còn dở rồi đặt lại nhắc.
   // Quay lại App cũng đặt lại (khách có thể vừa sửa Kế hoạch ở Chrome, vừa cho phép thông báo trong Cài đặt). Web thường, App iPhone: `may` luôn 'khong', không làm gì.
   // `lanNoi`: máy im một lúc rồi sống lại trên cùng cửa thì cũng phải làm lại (lệnh vừa gửi có thể đã rơi).
-  const may = dungMayAndroid(), lanNoi = dungLanNoi();
+  // Mất phiên lúc đang mất nối: ghi dấu để lần nối sau xoá. Chỉ khi VỪA mất phiên — khách vãng lai mở App không có gì để xoá, ghi dấu là hiện oan dải "Xoá nốt" (KH-AND-4).
+  const may = dungMayAndroid(), lanNoi = dungLanNoi(), daCoPhien = useRef(dangNhap);
   useEffect(() => {
     choPhepDat(dangNhap && daBiet);
-    if (may !== 'noi') return undefined;
+    const vuaMatPhien = daCoPhien.current && !dangNhap;
+    daCoPhien.current = dangNhap;
+    if (may !== 'noi') { if (vuaMatPhien) xoaHetMay(); return undefined; }
     let con = true;
     const dat = () => {
       lamNotLenhXoa();

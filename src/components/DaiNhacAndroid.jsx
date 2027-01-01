@@ -1,4 +1,4 @@
-// Dải nhắc việc ở màn Kế hoạch (và Tài khoản lúc vừa đăng xuất), chỉ trong App Android bản mới (KH-AND-2; hợp đồng cầu nối Android mục 1, 3.2, 3.3). Mỗi lúc MỘT dải, việc cần nhất trước; không có gì phải làm thì không hiện.
+// Dải nhắc việc ở màn Kế hoạch (và Tài khoản khi máy chưa xoá xong lời nhắc cũ), chỉ trong App Android bản mới (KH-AND-2; hợp đồng cầu nối Android mục 1, 3.2, 3.3). Mỗi lúc MỘT dải, việc cần nhất trước; không có gì phải làm thì không hiện.
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { duongNoiLai } from '../androidMay.js';
 import { trongAppAndroid } from '../appAndroid.js';
@@ -30,8 +30,8 @@ export default function DaiNhacAndroid({ coViec, trang = 'kehoach' }) {
     window.addEventListener(SU_KIEN_QUYEN_NHAC, hoi); // vừa trả lời hộp hỏi mở từ nút "Nhắc tôi"
     return () => { con = false; document.removeEventListener('visibilitychange', veLai); window.removeEventListener(SU_KIEN_QUYEN_NHAC, hoi); };
   }, [may]);
-  const dai = !trongAppAndroid() || !ndHien('hien.ad.dai') ? '' : chonDai({ may: caiDat === 'mat' ? 'mat' : may, quaHan, tungNoi: tungNoiMay(), q, chuongTat, daAn, conXoa, coViec });
-  if (!dai) return null;
+  const dai = !trongAppAndroid() ? '' : chonDai({ may: caiDat === 'mat' ? 'mat' : may, quaHan, tungNoi: tungNoiMay(), q, chuongTat, daAn, conXoa, coViec });
+  if (!dai || (dai !== 'xoaNot' && !ndHien('hien.ad.dai'))) return null; // "Xoá nốt" luôn hiện: nhắc của người trước còn trong máy thì không được giấu
   const xin = () => xinQuyenNhacMay().then((r) => { if (r.quyen) datQ(r); if (r.quyen === 'cho_phep') dongBoNhac(); });
   const batLai = (khoa, nut) => <><span {...ndDau(khoa)}>{nd(khoa)}</span><b><a href={duongNoiLai(taoDuongDan(trang))} style={{ display: 'block', margin: '-4px -12px', padding: '4px 12px', color: 'inherit', textDecoration: 'none' }} {...ndDau(nut)}>{nd(nut)}</a></b></>;
   const cau = (khoa, nut, lam) => <><span {...ndDau(khoa)}>{nd(khoa)}</span><b {...bam(lam)} {...ndDau(nut)}>{nd(nut)}</b></>;

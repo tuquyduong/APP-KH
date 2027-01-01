@@ -16,6 +16,7 @@ import { Med, MedVe } from '../components/BieuTuong.jsx';
 import { bam } from '../components/bam.js';
 import '../giaoDien/chinh_sach.css';
 import DongCaiApp from '../components/DongCaiApp.jsx';
+import DaiNhacAndroid from '../components/DaiNhacAndroid.jsx';
 import { TheHangToi } from '../components/TheHangLon.jsx';
 import { DongThongBao } from '../components/ThongBaoDon.jsx';
 import { HangNhapMa } from './NhapMaBill.jsx';
@@ -77,6 +78,7 @@ export default function TaiKhoan({ san = false, moHang, moNhapMa, luu, klLuu, mo
     <Man id="account">
       <div className="topbar"><div><Chu k="tk.tieuDe" as="h1" /></div><NutQR moQR={moQR} /></div>
       <NutSuaApp />
+      <DaiNhacAndroid coViec={false} trang="taikhoan" />{/* người trước đăng xuất, mất phiên lúc máy mất nối: người đăng nhập sau cũng phải thấy lời mời xoá nốt (KH-AND-4) */}
       <TrangTai tai={tai}>
         {({ khach }) => (
           <div className="tk-hai-cot">{/* màn rộng (góp ý 12:39): cột trái thẻ tên + thẻ hạng, cột phải các nhóm dòng — điện thoại: một cột, thứ tự y nguyên */}
