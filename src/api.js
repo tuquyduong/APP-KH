@@ -12,6 +12,7 @@ export const KHOA_TOKEN = 'kh_token'; // App.jsx nghe sự kiện `storage` củ
 // nào chia sẻ kho) hoặc token tạm (datTokenTam). Ghi kho được → bộ nhớ để trống: tab khác đăng xuất / đổi khách thì tab này KHÔNG rơi về token cũ (KH-PHIEN-TAB).
 let tokenBoNho = '';
 let khiHetPhien = () => {};
+let khiBoPhien = () => {}; // KH-AND-5: App.jsx đặt — CHÍNH trang này vừa bỏ token (Đăng xuất, 401, bị khoá, "Để sau"); thoát theo trang khác thì không gọi
 let khiBiKhoa = () => {}; // v68 KHOA-KH-1: App.jsx đặt — thoát phiên + về màn Đăng nhập với câu của quán
 
 // localStorage có thể ném (cửa sổ riêng tư, chặn dữ liệu) → bọc, rơi về bộ nhớ trang.
@@ -29,7 +30,9 @@ export function xoaToken() {
   doiPhien++;
   tokenBoNho = '';
   try { localStorage.removeItem(KHOA_TOKEN); } catch { /* không có gì để xoá */ }
+  khiBoPhien();
 }
+export const datKhiBoPhien = (f) => { khiBoPhien = f; };
 export const datKhiHetPhien = (f) => { khiHetPhien = f; };
 export const datKhiBiKhoa = (f) => { khiBiKhoa = f; };
 // Dấu vết khách đang giữ máy (luuMay.docChu — App đặt; api.js không nạp luuMay để khỏi vòng nạp). KH-DONG-Y-2: token đổi mà vẫn cùng khách (gia hạn, đổi mật khẩu) vẫn gửi lại.
