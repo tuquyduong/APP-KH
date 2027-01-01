@@ -4,7 +4,7 @@
 - Trang chỉ xin tệp kiểu `/assets/index-*.css` MỘT lần (`index.html`, thẻ `link` do Vite chèn). Lần đó hỏng (đứt mạng, máy chủ trả 5xx, hoặc trả `index.html` thay tệp) thì App vẫn chạy nhưng không có kiểu, không ai xin lại. Mở lại thì đẹp vì `sw.js` đã tải riêng tệp đó.
 - Dựng lại được trong Chromium cả ba kiểu hỏng: lần 1 mất kiểu, lần 2 đẹp, đúng như hai lần gặp thật. Mở thường 25 lần, lên bản mới 15 lần: không tự xảy ra. Vì sao hai lần đó tệp tải hỏng thì KHÔNG truy được (không có nhật ký mạng).
 ## Hành vi
-- `index.html`: đoạn mã nhỏ đặt trước mọi tệp, nghe lỗi tải tệp kiểu / tệp JS chính của App; hỏng thì xin lại với `?lai=<n>` (bỏ qua bản hỏng trình duyệt đã nhớ), giãn dần 0 · 1 · 3 · 9 · 10… giây, tối đa 8 lần.
+- `index.html`: đoạn mã nhỏ đặt trước mọi tệp, nghe lỗi tải tệp kiểu / tệp JS chính của App (kể cả tệp kiểu tải xong mà rỗng: máy chủ trả HTML thì Chrome không báo lỗi); hỏng thì xin lại với `?lai=<n>` (bỏ qua bản hỏng trình duyệt đã nhớ), giãn dần 0 · 1 · 3 · 9 · 10… giây, tối đa 8 lần.
 - `public/sw.js`, `/assets/*`: bản mạng hỏng (lỗi, 5xx, HTML) → xin lại một lần, bỏ bộ nhớ đệm; lưu vào kho ở nền, kho đầy không làm khách mất tệp.
 - Không có gì mới cho khách thấy, không chữ mới.
 ## Ảnh hưởng
