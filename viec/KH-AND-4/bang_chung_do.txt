@@ -1,0 +1,95 @@
+KH-AND-4 — thu_KHAND2B.js (bản mới) chạy trên gốc 8b8867d6 (01.01.2027)
+Phần 1 — mô-đun thật, phần riêng giả
+  ✓ A1 mỗi mốc MỘT nhắc kèm số lần kêu, chuông theo tên App Android; nhắc thường không có hai trường đó
+  ✓ A2 danh sách của App iPhone không đổi: ba nhắc cách 30 giây, chuông .caf, không có `lan`
+  ✓ A3 cùng một mốc thì cùng id ở hai App
+  ✓ A4 60 suất nhắc không bị chia ba: 60 mốc khác nhau
+  ✓ B1 chưa đặt xong thì App vẫn phát trong trang
+  ✓ B2 máy nhận đủ, đúng giờ được, có chuông: App không phát đôi
+  ✓ B3 lần đặt mới vừa bắt đầu: chưa chắc nên phát
+  ✓ B4 chưa có giờ chính xác (máy có thể kêu trễ): App phát trong trang, không câm
+  ✓ B4 máy hạn chế chạy nền: App phát trong trang, không câm
+  ✓ B4 khách tắt nhóm chuông đó: App phát trong trang, không câm
+  ✓ B4 chưa cho phép thông báo: App phát trong trang, không câm
+  ✓ B5 máy mất nối: App phát trong trang
+  ✓ B6 web thường: phát như cũ, không gửi gì, không ghi dấu nào lên máy
+  ✓ B7 web thường xoá chuông, đăng xuất: vẫn không có dấu nào
+  ✓ C1 đăng xuất lúc đang nối: máy sạch cả nhắc lẫn chuông, không còn dấu dở
+  ✓ C2 đăng xuất lúc máy mất nối: nhớ là chưa xoá
+  ✓ C3 lần nối sau xoá đủ rồi mới bỏ dấu
+  ✓ C4 đăng xuất ở Chrome ngoài App: cũng nhớ
+  ✓ C5 máy chưa trả lời xong thì còn nhớ, không coi là đã xoá
+  ✓ C6 xoá một chuông lúc mất nối: nhớ, nhưng không xoá nhắc
+  ✓ C7 nối lại: chuông đã xoá mất hẳn, chuông còn dùng được gửi lại
+  ✓ C8 đang nhớ xoá hết thì không bị hạ xuống xoá một
+  ✓ D1 khách cài lại App: máy báo thiếu, App gửi lại chuông từ kho rồi đặt lại đúng một lần
+  ✓ D2 máy không phát được chuông đó: thử đúng một lần, nhắc vẫn đặt
+  ✓ D3 đăng xuất đúng lúc máy báo thiếu: không gửi chuông, không đặt lại nhắc của khách trước
+  ✓ D4 đăng xuất giữa lúc đang gửi chuông: máy vẫn sạch
+  ✓ D5 lần đặt cũ trả lời muộn sau khi đã xoá hết: không đặt lại
+  ✓ D6 khách xoá việc có chuông giữa lúc đang gửi lại chuông: danh sách cũ không quay lại
+  ✓ D7 khách xoá việc khác giữa lúc đang gửi lại chuông: danh sách cũ không quay lại
+  ✓ D8 đăng xuất đúng lúc App vừa đọc chuông ra khỏi kho: không gửi nữa
+  ✓ D9 hết phiên (kho trên máy vẫn còn) đúng lúc App vừa đọc chuông ra khỏi kho: không gửi nữa
+  ✓ D10 xoá chuông đó đúng lúc App vừa đọc chuông ra khỏi kho: không gửi nữa
+  ✓ D11 máy thiếu hai chuông, hết phiên khi đang gửi chuông đầu: chuông sau không gửi nữa
+  ✓ D12 máy cứ báo thiếu dù đã nhận chuông: đặt lại đúng một lần, không lặp mãi
+  ✓ C9 không có dấu trên máy (vừa xoá dữ liệu trình duyệt): chuông của khách trước không nằm lại
+  ✓ W1 chưa biết khách là ai, hay đã hết phiên: không đặt nhắc nào
+  ✓ V1 máy im rồi sống lại trên CÙNG cửa: báo App làm lại một lần
+  ✓ V1b máy cứ làm rơi một lệnh: không báo lại mãi
+  ✓ E1 hai chuông lưu cùng lúc: máy chỉ nhận một tiếng một lúc, cả hai vẫn tới đủ
+  ✓ E2 máy không phát được: báo khách, không giữ bản hỏng
+  ✓ E3 đang mất nối: vẫn lưu được vào kho, không báo hỏng
+  ✓ L1 mọi thứ ổn: không hiện dải nào
+  ✓ L2 một lúc một dải, việc cần nhất trước
+  ✓ L4 dải giờ chính xác đúng câu chủ quán chốt 30.12.2026 08:37 (AD1), nút Cho phép
+  ✓ L5 còn lệnh xoá dở mà mất nối: mời xoá nốt, kể cả khi khách không có việc nào; đang nối, hay không còn gì dở thì không
+  ✓ L3 mất nối: mời bật lại; đang nối dở, hay App Android bản cũ (chưa từng nối) thì không
+  ✓ X1 xoá một chuông: dấu ghi TRƯỚC khi máy trả lời
+  ✓ X2 hai lệnh liền nhau: xong cả hai mới bỏ dấu
+  ✓ X3 máy chưa làm được: dấu còn
+  ✓ X4 lệnh sau xong không xoá mất dấu của lệnh trước còn dở
+  ✓ X5 nối lại làm nốt thì bỏ dấu
+  ✓ X6 đăng xuất giữa lúc đang xoá chuông: giữ dấu xoá HẾT
+  ✗ X7 xoá một chuông đúng lúc đang làm nốt lệnh cũ: xong cả hai thì bỏ dấu, không ghi lại thừa  — xoa_tieng
+  ✓ X8 cũng lúc đó mà lệnh xoá chuông mới bị rơi: vẫn nhớ để làm nốt
+  ✗ X9 kho không ghi được mà đăng xuất lúc mất nối: trong trang vẫn nhớ, dải được báo để hiện  — [false,1]
+  ✗ X10 nối lại: xoá đủ rồi thôi nhớ  — [2,["tqd_tieng_t1"]]
+  ✓ X11 kho ghi lại được: đọc dấu ở kho (Chrome ngoài App có thể vừa ghi), không kẹt ở bản trong trang
+  ✓ Y1 máy nói đã mở Cài đặt mà 2 giây sau trang vẫn hiện: chỉ đường
+  ✓ Y2 khách đã sang Cài đặt thật: không báo gì, dù quay lại nhanh
+  ✓ Y3 phần riêng vừa bị tắt: mời bật lại
+  ✓ Y4 máy không có màn đó: chỉ đường ngay
+  ✓ Y5 máy không trả lời: là mất nối, mời bật lại chứ không chỉ đường
+  ✓ Z1 mất mọi dấu phiên mà có cửa của phần riêng: vẫn là App Android, Uống thuốc và Chu kỳ không lọt sang máy
+  ✓ Z2 có cửa mà phần riêng chưa hề trả lời: cũng đã chắc là App Android
+  ✓ F1 chạm lời nhắc (/kehoach?ngay=…): mở đúng ngày
+  ✓ F2 ngày sai, không có ngày, trang khác: không làm gì
+Phần 2 — App thật trong Chromium
+  BỎ QUA: không có trình duyệt — không tính ca
+
+63 đạt · 3 hỏng
+
+Có trình duyệt, trên gốc:
+  ✗ X7 xoá một chuông đúng lúc đang làm nốt lệnh cũ: xong cả hai thì bỏ dấu, không ghi lại thừa  — xoa_tieng
+  ✗ X9 kho không ghi được mà đăng xuất lúc mất nối: trong trang vẫn nhớ, dải được báo để hiện  — [false,1]
+  ✗ X10 nối lại: xoá đủ rồi thôi nhớ  — [2,["tqd_tieng_t1"]]
+  ✗ W5 mất phiên lúc máy đã mất nối: nhớ là nhắc cũ còn trong máy  — ["1",2]
+  ✗ W5b Tài khoản của khách vãng lai hiện dải "Xoá nốt"
+  ✗ W7 đã đăng nhập, lời nhắc cũ chưa xoá: Tài khoản hiện dải "Xoá nốt"
+  ✗ ca "W7 người khác đăng nhập sau đó" chạy không lỗi  — page.evaluate: TypeError: Cannot read properties of null (reading 'getBoundingClientRect') |     at eval (eval at evaluate (:311:30), <anonymous>:1:57) |     at Ut
+  ✗ W8 xoá tài khoản xong: về Tài khoản, nơi có dải "Xoá nốt"  — ["/trangchu",""]
+  ✗ W9 quán tắt khối dải: dải "Xoá nốt" vẫn hiện
+  ✗ V1 mạng rớt đúng lúc mở App, rồi khách quay lại App: nhận ra khách, nhắc tới máy, không phải tải lại  — [0,0]
+  ✗ V2 khách quay lại App: Kế hoạch lưu được  — 0
+  ✗ V1 mạng rớt đúng lúc mở App, rồi có mạng lại: nhận ra khách, nhắc tới máy, không phải tải lại  — [0,0]
+  ✗ V2 có mạng lại: Kế hoạch lưu được  — 0
+  ✗ T4 máy không có màn Cài đặt đó: hộp còn, chỉ đường ngay tại hộp
+  ✗ ca "T4 hộp xin quyền trên màn tiện ích" chạy không lỗi  — locator.click: Timeout 30000ms exceeded. | Call log: | [2m  - waiting for locator('.bn-xong[data-nd="tb.moCaiDat"]')[22m | 
+  ✗ T9 bấm "Bật" đúng lúc máy im: hộp không đóng im lặng, mời bật lại
+  ✗ ca "T9 hộp mời Bật mà máy mất nối" chạy không lỗi  — locator.click: Timeout 30000ms exceeded. | Call log: | [2m  - waiting for locator('[data-nd="ip.hop.deSau"]')[22m | 
+  ✗ T8 mất nối lúc hộp đang mở: mời bật lại, không nhảy sang chữ của iPhone
+133 đạt · 18 hỏng
+
+SỐ CA cong_cu/thu_KHAND2B.js: 66

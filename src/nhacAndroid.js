@@ -6,11 +6,12 @@ import { dongBoNhacMay, luuTiengNhac, mayCo, moCaiDatApp, quyenNhacMay, xoaTieng
 /** Dấu của MÁY (không số, không mã, không phải dữ liệu khách → không ở luuMay.js, sống qua Đăng xuất): '1' = từng nối được với phần riêng; hai chữ còn lại = kèm lệnh xoá chưa xong. */
 export const KHOA_MAY_NHAC = 'kh_may_nhac_android';
 const TUNG_NOI = '1', CON_XOA_TIENG = 'xoa_tieng', CON_XOA_HET = 'xoa_het';
-const docDau = () => { try { return localStorage.getItem(KHOA_MAY_NHAC) || ''; } catch { return ''; } };
+let dauTam = null; // kho không ghi được (đầy, bị chặn): giữ dấu trong trang, kẻo lệnh xoá dở bị quên ngay cả khi App còn mở
+const docDau = () => { if (dauTam !== null) return dauTam; try { return localStorage.getItem(KHOA_MAY_NHAC) || ''; } catch { return ''; } };
 const nghe = new Set(); // dải nhắc việc nghe: dấu xoá, chuông bị tắt, kết quả mở Cài đặt vừa đổi
 const bao = () => nghe.forEach((f) => f());
 export const ngheNhacMay = (f) => { nghe.add(f); return () => nghe.delete(f); };
-const ghiDau = (v) => { try { localStorage.setItem(KHOA_MAY_NHAC, v); } catch { /* kho chặn: chỉ không nhớ */ } bao(); };
+const ghiDau = (v) => { try { localStorage.setItem(KHOA_MAY_NHAC, v); dauTam = null; } catch { dauTam = v; } bao(); };
 const xong = (r) => !r.loi && !r.bo_qua;
 
 /** Máy này từng nối được: phân biệt App Android bản mới đang mất nối với bản cũ (bản cũ không có gì để bật lại). */
@@ -33,15 +34,15 @@ export async function xoaHetMay() {
   const r = await Promise.all([dongBoNhacMay([]), xoaTiengNhac()]);
   if (lan === lanXoa && r.every(xong)) ghiDau(TUNG_NOI);
 }
-let choXoaTieng = 0, xoaTiengDo = false; // số lệnh đang đợi máy · có lệnh nào hỏng, hay còn dở từ trước
+let choXoaTieng = 0, doTruoc = false, hong = false; // số lệnh đang đợi máy · dấu đã có từ trước loạt này (lamNotLenhXoa lo) · loạt này có lệnh hỏng
 /** Khách xoá một chuông. Ghi dấu TRƯỚC (App bị tắt giữa lúc đợi thì vẫn nhớ), mọi lệnh xong mới bỏ. Máy chưa làm được thì lần nối sau xoá hết chuông trong máy, cái nào còn dùng App tự gửi lại. */
 export async function xoaTiengMay(id) {
-  if (!choXoaTieng++) xoaTiengDo = docDau() === CON_XOA_TIENG;
+  if (!choXoaTieng++) { doTruoc = docDau() === CON_XOA_TIENG; hong = false; }
   if (docDau() === TUNG_NOI) ghiDau(CON_XOA_TIENG);
-  if (!xong(await xoaTiengNhac(id))) xoaTiengDo = true;
+  if (!xong(await xoaTiengNhac(id))) hong = true;
   if (--choXoaTieng) return;
-  if (xoaTiengDo && docDau() === TUNG_NOI) ghiDau(CON_XOA_TIENG);
-  if (!xoaTiengDo && docDau() === CON_XOA_TIENG) ghiDau(TUNG_NOI);
+  if (hong && docDau() === TUNG_NOI) ghiDau(CON_XOA_TIENG);
+  if (!hong && !doTruoc && docDau() === CON_XOA_TIENG) ghiDau(TUNG_NOI);
 }
 /** Gọi mỗi lần vừa nối xong hay quay lại App, TRƯỚC khi đặt nhắc: làm nốt lệnh xoá còn dở. Không có dấu (lần đầu, hoặc khách vừa xoá dữ liệu trình duyệt) thì không biết máy còn giữ gì của ai → xoá hết. */
 export async function lamNotLenhXoa() {

@@ -5,13 +5,13 @@ const c = (khoa, ten, macDinh, loai = 'chu') => ({ khoa, man: M, ten, loai, macD
 const bat = (khoa, ten) => ({ khoa, man: M, ten, loai: 'battat', macDinh: true });
 
 export const ANDROID = [
-  bat('hien.ad.dai', 'Hiện khối: dải nhắc việc trên điện thoại ở Kế hoạch (chỉ trong App Android)'),
+  bat('hien.ad.dai', 'Hiện khối: dải nhắc việc trên điện thoại ở Kế hoạch (chỉ trong App Android; dải "Xoá nốt" luôn hiện khi cần)'),
   c('ad.moCaiDat', 'Kế hoạch · nút mở Cài đặt của máy', 'Mở Cài đặt'),
-  c('ad.matNoi.chu', 'Kế hoạch · dải khi App mất nối với phần nhắc việc trong máy', 'Điện thoại đã tạm dừng phần nhắc việc. Chạm để bật lại, việc đã đặt vẫn còn.', 'doan'),
-  c('ad.matNoi.nut', 'Kế hoạch · nút bật lại phần nhắc việc', 'Bật lại'),
-  c('ad.xoaNot.chu', 'Tài khoản sau khi đăng xuất, Kế hoạch · dải khi máy chưa xoá xong lời nhắc cũ', 'Điện thoại chưa xoá xong lời nhắc của lần đăng nhập trước. Chạm để xoá nốt.', 'doan'),
+  c('ad.matNoi.chu', 'Kế hoạch, hộp xin quyền · khi App mất nối với phần nhắc việc trong máy', 'Điện thoại đã tạm dừng phần nhắc việc. Chạm để bật lại, việc đã đặt vẫn còn.', 'doan'),
+  c('ad.matNoi.nut', 'Kế hoạch, hộp xin quyền · nút bật lại phần nhắc việc', 'Bật lại'),
+  c('ad.xoaNot.chu', 'Tài khoản, Kế hoạch · dải khi máy chưa xoá xong lời nhắc cũ (đăng xuất, đổi khách, xoá Kế hoạch lúc mất nối)', 'Điện thoại chưa xoá xong lời nhắc cũ. Chạm để xoá nốt.', 'doan'),
   c('ad.xoaNot.nut', 'Tài khoản, Kế hoạch · nút xoá nốt lời nhắc cũ', 'Xoá nốt'),
-  c('ad.chiDuong', 'Kế hoạch · dải khi bấm mà Cài đặt của máy không mở ra', 'Chưa mở được Cài đặt. Bạn vào Cài đặt › Ứng dụng › Tứ Quý Đường để bật.', 'doan'),
+  c('ad.chiDuong', 'Kế hoạch, hộp xin quyền · khi bấm mà Cài đặt của máy không mở ra', 'Chưa mở được Cài đặt. Bạn vào Cài đặt › Ứng dụng › Tứ Quý Đường để bật.', 'doan'),
   c('ad.quyen.chu', 'Kế hoạch · dải mời cho phép thông báo', 'Cho phép thông báo để điện thoại nhắc cả khi App đã đóng.', 'doan'),
   c('ad.quyen.nut', 'Kế hoạch · nút cho phép thông báo', 'Bật'),
   c('ad.tuChoi', 'Kế hoạch, hộp xin quyền · khi khách đã từ chối thông báo', 'Bạn chưa cho phép thông báo. Mở Cài đặt › Ứng dụng › Tứ Quý Đường › Thông báo để bật nhắc việc.', 'doan'),

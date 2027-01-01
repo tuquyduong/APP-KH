@@ -48,7 +48,7 @@ Mã lỗi: `KHONG_CO_PLUGIN` · `TU_CHOI` · `HET_GIO` · `KHONG_HO_TRO` · `LOI
 ### 3.1 `dongBoNhacMay`
 - Một mục sai là trả `LOI` cho cả danh sách, nhắc đang có giữ nguyên. `id` là số nguyên dương, cùng nhắc thì cùng `id` mọi lần gửi.
 - Khách chưa cho phép hiện thông báo, hoặc tắt riêng nhóm "Nhắc việc" (khi đó nhắc có tiếng riêng vẫn kêu): trả `TU_CHOI`, nhưng danh sách VẪN được giữ; khách cho phép sau đó là nhắc chạy, không phải gửi lại.
-- `ds` rỗng: bỏ mọi nhắc, xoá luôn thông báo nhắc việc đang hiện, xoá sổ. Web phải gọi khi Đăng xuất và khi khách khác đăng nhập.
+- `ds` rỗng: bỏ mọi nhắc, xoá luôn thông báo nhắc việc đang hiện, xoá sổ. `ds` rỗng KHÔNG bao giờ trả `TU_CHOI`, kể cả khi khách chưa cho phép thông báo: web dựa vào đó để biết đã xoá xong. Web phải gọi khi Đăng xuất và khi khách khác đăng nhập.
 - Nhắc cùng `id` và `luc` mà máy vừa báo thì không báo lại. Nhắc đã tới giờ mà máy chưa kịp báo thì báo trước khi thay danh sách (trừ khi `ds` rỗng).
 - Khách chạm thông báo: App mở thẳng `duong_dan` như mở một liên kết, KHÔNG có hàm `khiChamNhac` như iPhone.
 - Độ trễ do Android quyết định khi chưa có quyền giờ chính xác: khách hay mở App thì nhiều nhất khoảng 10 phút; App vài ngày không mở thì có thể tới 1 giờ, tệ hơn nếu Android xếp App vào nhóm bị hạn chế mà trong ngày có nhiều nhắc.
