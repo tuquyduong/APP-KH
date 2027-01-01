@@ -3,6 +3,13 @@
 <!-- Chat App KH ghi theo lời chủ quán. Nguồn sự thật cho mọi chat App KH và máy App KH: quyết định ở đây THẮNG ghi chú cũ trong phiếu / đặc tả.
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
+## 01.01.2027
+- **15:39 — Mở lại cổng kiểm trên GitHub.** Chính sách Actions `cong-pr`: chỉ tệp `.github/workflows/cong.yml`, chỉ tài khoản `tuquyduong`, chỉ sự kiện `pull_request_target`.
+- **15:13 — DUYỆT câu cạnh nút "Xoá nốt" (KH-AND-4):** "Điện thoại chưa xoá xong lời nhắc cũ. Chạm để xoá nốt."
+
+## 30.12.2026
+- **08:37 — Câu mời giờ chính xác trong App Android:** "Cho phép nhận báo thức để App nhắc đúng giờ bạn hẹn." + nút "Cho phép".
+
 ## 29.12.2026
 - **18:53 — Việc đã duyệt thì chat App KH chủ động gộp, không hỏi lại; việc nào làm được thì làm luôn.** Vẫn hỏi: màn chưa xem, luật tiền chưa chốt, bật công tắc cho khách thấy, gửi tin cho khách, nộp Apple / Google, xoá dữ liệu.
 - **Sửa App bằng nhấn giữ (KH-ADMIN-3c, duyệt bản dùng thử 25.12 17:31 "Đúng ý, làm như bản dùng thử"):** thay nút bút ✎ ở CLAUDE.md §11 bằng nhấn giữ nửa giây vào chữ / ảnh; chạm thường App chạy như khách. "👁 Như khách" xem đúng bản khách đang thấy. Khối đang tắt thì máy quản trị vẫn thấy, có nhãn "Khách không thấy". Ba ô Trang chủ (Kế hoạch, Trắc nghiệm, Mời bạn bè) có thêm nấc "Sắp ra mắt", mặc định vẫn Bật.
