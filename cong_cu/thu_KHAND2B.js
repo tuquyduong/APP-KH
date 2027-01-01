@@ -257,6 +257,20 @@ const CA = {
     k('Z2 có cửa mà phần riêng chưa hề trả lời: cũng đã chắc là App Android', truoc === false && d.AM.trangThaiMay() === 'mat' && A.trongAppAndroid() === true, d.AM.trangThaiMay());
   },
   // KH-AND-5
+  async Z8(k) {
+    const d = await dungMoi(); d.AM.HAN.goi = 2000; d.NA.choPhepDat(false); d.S.tre = { dongBoNhacMay: 120, xoaTiengNhac: 120 }; const co = !!d.NA.donMayVangLai;
+    const v = co ? d.NA.donMayVangLai() : null; await cho(30); d.NA.xoaHetMay(); d.NA.choPhepDat(true); d.NA.lamNotLenhXoa(); await cho(5); d.dat(); await v; await cho(700);
+    k('Z8 khách khác đăng nhập đúng lúc máy chưa trả lời lệnh dọn: nhắc của khách mới không bị xoá', co && d.S.nhac.length === 2 && d.dau() === '1', J([d.S.nhac.length, d.dau()]));
+  },
+  async Z9(k) {
+    const d = await dungMoi({ tieng: ['t1', 't2'] }); const hai = { ...d.ban, viec: [VIEC[0], viec('v3', '09:07', 547, { tieng: { id: 't2', ten: 'Hai' } })] }; d.AM.HAN.goi = 600; const co = !!d.NA.donMayVangLai;
+    let da = false; d.S.khi = (t) => { if (t.ham === 'luuTiengNhac' && !da) { da = true; d.NA.choPhepDat(false); if (co) d.NA.donMayVangLai(); } };
+    await d.dat(hai); await cho(200); k('Z9 thoát theo trang khác đúng lúc đang gửi lại hai chuông: chuông sau của khách cũ không quay lại máy', co && da && d.S.tieng.length === 0 && d.S.nhac.length === 0, J([d.S.tieng, d.S.nhac.length]));
+  },
+  async Z10(k) {
+    const d = await dungMoi({ may: { tieng: ['tqd_tieng_t1'] } }); await d.dat(); await cho(30); const truoc = d.phat(); if (d.NA.donMayVangLai) await d.NA.donMayVangLai();
+    k('Z10 dọn xong thì App không còn tưởng máy sẽ tự kêu', truoc === false && d.phat() === true, J([truoc, d.phat()]));
+  },
   async Z3(k) {
     const d = await dungMoi({ dau: '1', noi: false }); const A = await nap('src/api.js'); let bo = [], tra = 401;
     const co = typeof A.datKhiBoPhien === 'function'; if (co) A.datKhiBoPhien(() => { bo.push(localStorage.getItem(A.KHOA_TOKEN)); d.NA.xoaHetMay(); });
@@ -273,7 +287,7 @@ const CA = {
     k('Z7 dấu "chưa xoá" của trang kia tới trong lúc đang dọn: dọn xong bỏ luôn, không kẹt', !!dang && d.dau() === '1', d.dau());
     bo = []; localStorage.setItem(KHOA, '1'); A.luuToken('tok'); localStorage.removeItem(A.KHOA_TOKEN); await cho(20); k('Z4 token bị trang KHÁC xoá: không báo, dấu giữ nguyên', co && bo.length === 0 && d.dau() === '1', J([co, bo, d.dau()]));
     const app = fs.readFileSync(path.join(GOC, 'src/App.jsx'), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
-    k('Z5 App.jsx chỉ xoá nhắc ở hai chỗ: lúc trang này bỏ phiên của khách, và lúc ĐANG NỐI mà chưa đăng nhập', (app.match(/xoaHetMay\(\)/g) || []).length === 1 && (app.match(/donMayVangLai\(\)/g) || []).length === 1 && /datKhiBoPhien\(\(\) => \{ if \(dangNhap\) xoaHetMay\(\); \}\)/.test(app) && /if \(may !== 'noi'\) return undefined;/.test(app));
+    k('Z5 App.jsx chỉ xoá nhắc ở hai chỗ: lúc trang này bỏ phiên của khách, và lúc ĐANG NỐI mà chưa đăng nhập', (app.match(/xoaHetMay\(\)/g) || []).length === 1 && (app.match(/donMayVangLai\(\)/g) || []).length === 1 && /useEffect\(\(\) => \{ datKhiBoPhien\(\(\) => \{ if \(dangNhap\) xoaHetMay\(\); \}\); \}\);/.test(app) /* không danh sách phụ thuộc: mỗi lần vẽ đặt lại, kẻo giữ `dangNhap` cũ */ && /if \(may !== 'noi'\) return undefined;/.test(app));
   },
   async F(k) {
     const d = await dungMoi({ noi: false }); const DK = await nap('src/components/dungKeHoach.js');
@@ -540,6 +554,11 @@ async function trinhDuyet(pw, k) {
     await t.evaluate((app) => { window.__may.im = true; window.__may.moCua(app); }, APP); await cho(80); const b = await nut.isDisabled();
     await t.evaluate(() => { window.__may.im = false; }); for (let i = 0; i < 20; i++) { await t.clock.runFor(100); await cho(8); }
     k('T11 đang chào máy thì nút "Mở Cài đặt" tạm mờ, nối xong bấm được lại', a && b && await nut.isEnabled(), J([a, b]));
+  });
+  await ca('T11b bấm "Bật" lúc đang chào máy', { web: 'default', may: { quyen: 'chua_cho' } }, async (t, { toi }) => {
+    const nut = t.locator('.bn-xong[data-nd="ip.dai.nut"]'); await t.goto(`${GOC_URL}/kehoach/ngaycannho`); await toi((y) => y.nhac.length > 0);
+    await t.evaluate(() => window.dispatchEvent(new CustomEvent('tqd-can-quyen-nhac', { detail: {} }))); await cho(50); const a = await nut.isEnabled();
+    await t.evaluate((app) => { window.__may.im = true; window.__may.moCua(app); }, APP); await cho(80); k('T11b đang chào máy thì nút "Bật" cũng tạm mờ', a && await nut.isDisabled());
   });
   await ca('T12 máy im rồi sống lại', { web: 'default', may: { quyen: 'chua_cho' } }, async (t, { toi }) => {
     const noi = t.locator('a.bn-xong[data-nd="ad.matNoi.nut"]'), bat = t.locator('.bn-xong[data-nd="ip.dai.nut"]'); await t.goto(`${GOC_URL}/kehoach/ngaycannho`); await toi((y) => y.nhac.length > 0);

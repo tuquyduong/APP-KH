@@ -40,9 +40,10 @@ export async function xoaHetMay() {
  */
 export async function donMayVangLai() {
   if (docDau() !== TUNG_NOI) { await xoaHetMay(); return; }
-  lanXoa++; lanDat++; daDat = new Map();
+  const lan = ++lanXoa;
+  lanDat++; daDat = new Map();
   await Promise.all([dongBoNhacMay([]), xoaTiengNhac()]);
-  if (conXoaHet()) await xoaHetMay(); // trang kia bỏ phiên rồi mới ghi dấu: trang này nhận tin "đăng xuất" trước khi thấy dấu → xong thì nhìn lại một lần
+  if (lan === lanXoa && conXoaHet()) await xoaHetMay(); // (`lan`: chính trang này vừa xoá cho khách mới đăng nhập thì thôi, kẻo xoá cả nhắc của khách mới) trang kia bỏ phiên rồi mới ghi dấu: trang này nhận tin "đăng xuất" trước khi thấy dấu → xong thì nhìn lại một lần
 }
 let choXoaTieng = 0, doTruoc = false, hong = false; // số lệnh đang đợi máy · dấu đã có từ trước loạt này (lamNotLenhXoa lo) · loạt này có lệnh hỏng
 /** Khách xoá một chuông. Ghi dấu TRƯỚC (App bị tắt giữa lúc đợi thì vẫn nhớ), mọi lệnh xong mới bỏ. Máy chưa làm được thì lần nối sau xoá hết chuông trong máy, cái nào còn dùng App tự gửi lại. */
