@@ -93,7 +93,7 @@ import { quenKeHoach, docLaiKeHoach, dongBoNhac, datNgayMo } from './components/
 import { dauNac } from './tienIchNac.js';
 import { batDauKhung, baoGoiSanSang, khiQuayLaiApp, dongBoNhacMay, duongNoiBo, trongAppIphone } from './iphone.js';
 import { hoiGhiAmMay, dsTieng } from './tiengNhac.js';
-import { choPhepDat, conXoaHet, lamNotLenhXoa, xoaHetMay } from './nhacAndroid.js';
+import { choPhepDat, conXoaHet, donMayVangLai, lamNotLenhXoa, xoaHetMay } from './nhacAndroid.js';
 import { trongAppAndroid } from './appAndroid.js';
 import { dungLanNoi, dungMayAndroid } from './dungKhung.js';
 import { docNgay } from './kehoach.js';
@@ -424,7 +424,7 @@ export default function App() {
       lamNotLenhXoa();
       if (dangNhap && daBiet) { docLaiKeHoach(); dsTieng().then(() => { if (con) dongBoNhac(); }); }
     };
-    if (dangNhap) dat(); else xoaHetMay(); // kể cả khi App vừa bị ẩn: xoá nốt hay máy vừa sống lại mà không đặt lại là mất nhắc
+    if (dangNhap) dat(); else donMayVangLai(); // kể cả khi App vừa bị ẩn: xoá nốt hay máy vừa sống lại mà không đặt lại là mất nhắc
     const hien = () => { if (document.visibilityState === 'visible') dat(); };
     document.addEventListener('visibilitychange', hien);
     return () => { con = false; document.removeEventListener('visibilitychange', hien); };

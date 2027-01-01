@@ -34,6 +34,16 @@ export async function xoaHetMay() {
   const r = await Promise.all([dongBoNhacMay([]), xoaTiengNhac()]);
   if (lan === lanXoa && r.every(xong)) ghiDau(TUNG_NOI);
 }
+/**
+ * Trang đang nối mà không có khách (khách vãng lai, hoặc vừa thoát THEO trang khác): dọn máy cho chắc. Dấu đã là "từng nối" nghĩa là máy đã được xoá xong → KHÔNG ghi dấu mới:
+ * trang nằm nền có thể chỉ TƯỞNG còn nối (phần riêng vừa bị máy tắt), ghi dấu rồi không ai trả lời là dấu kẹt, hiện oan dải "Xoá nốt" (KH-AND-5).
+ */
+export async function donMayVangLai() {
+  if (docDau() !== TUNG_NOI) { await xoaHetMay(); return; }
+  lanXoa++; lanDat++; daDat = new Map();
+  await Promise.all([dongBoNhacMay([]), xoaTiengNhac()]);
+  if (conXoaHet()) await xoaHetMay(); // trang kia bỏ phiên rồi mới ghi dấu: trang này nhận tin "đăng xuất" trước khi thấy dấu → xong thì nhìn lại một lần
+}
 let choXoaTieng = 0, doTruoc = false, hong = false; // số lệnh đang đợi máy · dấu đã có từ trước loạt này (lamNotLenhXoa lo) · loạt này có lệnh hỏng
 /** Khách xoá một chuông. Ghi dấu TRƯỚC (App bị tắt giữa lúc đợi thì vẫn nhớ), mọi lệnh xong mới bỏ. Máy chưa làm được thì lần nối sau xoá hết chuông trong máy, cái nào còn dùng App tự gửi lại. */
 export async function xoaTiengMay(id) {

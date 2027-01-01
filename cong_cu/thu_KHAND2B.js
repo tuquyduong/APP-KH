@@ -263,9 +263,17 @@ const CA = {
     globalThis.fetch = async () => ({ ok: false, status: tra, headers: { get: () => null }, json: async () => ({ error: 'x', code: tra === 401 ? 'HET_PHIEN' : 'TK_BI_KHOA' }) });
     for (tra of [401, 403]) { localStorage.setItem(KHOA, '1'); A.luuToken('tok'); await A.layToi().catch(() => {}); }
     k('Z3 trang này bỏ token (401, bị khoá): báo ngay sau khi token đã xoá, dấu "chưa xoá" ghi cùng lúc', co && J(bo) === '[null,null]' && d.dau() === 'xoa_het', J([co, bo, d.dau()]));
+    for (const [dau, im, mong] of [['1', true, '1'], ['1', false, '1'], ['xoa_het', true, 'xoa_het'], ['xoa_het', false, '1']]) {
+      const m = { nhac: [{ id: 1 }], tieng: ['tqd_tieng_t9'] }; Object.assign(d.S, m, { im: false }); if (d.AM.trangThaiMay() !== 'noi') await d.moCua(); d.AM.HAN.goi = 40; Object.assign(d.S, m, { im }); localStorage.setItem(KHOA, dau);
+      if (d.NA.donMayVangLai) await d.NA.donMayVangLai(); await cho(20);
+      k(`Z6 trang không có khách dọn máy, dấu ${dau}, máy ${im ? 'im (tưởng còn nối)' : 'trả lời'}: dấu ${mong}${im ? '' : ', máy sạch'}`, !!d.NA.donMayVangLai && d.dau() === mong && (im || (d.S.nhac.length === 0 && d.S.tieng.length === 0)), J([d.dau(), d.S.nhac.length, d.S.tieng.length]));
+      if (im) { d.S.im = false; await choToi(() => d.AM.trangThaiMay() === 'noi'); await cho(30); }
+    }
+    localStorage.setItem(KHOA, '1'); d.S.tre = { xoaTiengNhac: 20 }; const dang = d.NA.donMayVangLai ? d.NA.donMayVangLai() : null; localStorage.setItem(KHOA, 'xoa_het'); await dang; d.S.tre = {};
+    k('Z7 dấu "chưa xoá" của trang kia tới trong lúc đang dọn: dọn xong bỏ luôn, không kẹt', !!dang && d.dau() === '1', d.dau());
     bo = []; localStorage.setItem(KHOA, '1'); A.luuToken('tok'); localStorage.removeItem(A.KHOA_TOKEN); await cho(20); k('Z4 token bị trang KHÁC xoá: không báo, dấu giữ nguyên', co && bo.length === 0 && d.dau() === '1', J([co, bo, d.dau()]));
     const app = fs.readFileSync(path.join(GOC, 'src/App.jsx'), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
-    k('Z5 App.jsx chỉ xoá nhắc ở hai chỗ: lúc trang này bỏ phiên của khách, và lúc ĐANG NỐI mà chưa đăng nhập', (app.match(/xoaHetMay\(\)/g) || []).length === 2 && /datKhiBoPhien\(\(\) => \{ if \(dangNhap\) xoaHetMay\(\); \}\)/.test(app) && /if \(may !== 'noi'\) return undefined;/.test(app));
+    k('Z5 App.jsx chỉ xoá nhắc ở hai chỗ: lúc trang này bỏ phiên của khách, và lúc ĐANG NỐI mà chưa đăng nhập', (app.match(/xoaHetMay\(\)/g) || []).length === 1 && (app.match(/donMayVangLai\(\)/g) || []).length === 1 && /datKhiBoPhien\(\(\) => \{ if \(dangNhap\) xoaHetMay\(\); \}\)/.test(app) && /if \(may !== 'noi'\) return undefined;/.test(app));
   },
   async F(k) {
     const d = await dungMoi({ noi: false }); const DK = await nap('src/components/dungKeHoach.js');
@@ -448,21 +456,29 @@ async function trinhDuyet(pw, k) {
       await sang(t, '/taikhoan'); k(`${ma}b Tài khoản của khách vãng lai hiện dải "Xoá nốt"`, await xoaNot(t));
     });
   }
-  // KH-AND-5: hai trang cùng trình duyệt. A = App đang nối với máy; B = trang khác còn mở (thẻ Chrome không có cửa, hoặc trang cũ đã mất nối)
+  // KH-AND-5: hai trang cùng trình duyệt, trang nền thoát theo MUỘN, sau khi máy đã xoá xong (trên máy thật là vậy; không làm muộn thì ca này xanh cả trên bản lỗi). A = App đang nối với máy; B = trang khác còn mở (thẻ Chrome không có cửa, hoặc trang cũ đã mất nối)
   const trangHai = async (t, cua) => {
-    const b = await t.context().newPage(); await b.addInitScript((c) => { window.__trangHai = true; window.__khongCua = !c; }, cua);
+    const b = await t.context().newPage(); await b.addInitScript((c) => {
+      window.__trangHai = true; window.__khongCua = !c;
+      window.addEventListener('storage', (e) => { if (window.__ngu) { e.stopImmediatePropagation(); } }); // trang nền trên điện thoại bị hãm: tin "tab khác đổi phiên" tới muộn
+    }, cua);
     return b;
   };
-  const moHai = async (t, toi, cua, duong = '/taikhoan') => {
+  const moHai = async (t, toi, cua, duong = '/taikhoan') => { // cua: false = không có cửa · 'mat' = biết đã mất nối · 'tuong' = phần riêng vừa tắt mà trang chưa biết
     await t.goto(`${GOC_URL}/taikhoan`); await toi((y) => y.nhac.length > 0 && y.tieng.length > 0 && y.dau === '1');
-    const b = await trangHai(t, cua); await b.goto(`${GOC_URL}${duong}`); await b.clock.runFor(1000); if (cua) await choMat(b); await cho(50); return b;
+    const b = await trangHai(t, cua); await b.goto(`${GOC_URL}${duong}`); await b.clock.runFor(1000); await cho(50);
+    if (cua) { for (let i = 0; i < 20 && !(await b.evaluate(() => window.__may.ghi.some((g) => g.ham === 'dongBoNhacMay'))); i++) { await b.clock.runFor(100); await cho(20); } if (cua === 'mat') await choMat(b); else await b.evaluate(() => { window.__may.im = true; }); }
+    return b;
   };
   const xuat = (x) => x.getByText('Đăng xuất', { exact: true }).first().click();
   const yen = async (t) => { for (let i = 0; i < 40; i++) { await t.clock.runFor(100); await cho(10); } };
-  for (const [ma, ten, cua] of [['W10', 'thẻ Chrome', false], ['W11', 'trang cũ đã mất nối', true]]) await ca(`${ma} hai trang: ${ten}`, {}, async (t, { toi }) => {
-    const b = await moHai(t, toi, cua, '/trangchu'); await xuat(t); await toi((y) => y.dau === '1' && y.nhac.length === 0); await yen(t); const x = await toi(() => true);
+  for (const [ma, ten, cua] of [['W10', 'thẻ Chrome', false], ['W11', 'trang cũ đã mất nối', 'mat'], ['W14', 'trang cũ tưởng còn nối', 'tuong']]) await ca(`${ma} hai trang: ${ten}`, {}, async (t, { toi }) => {
+    const b = await moHai(t, toi, cua, '/trangchu'); await b.evaluate(() => { window.__ngu = true; }); await xuat(t);
+    const sach = await toi((y) => y.dau === '1' && y.nhac.length === 0 && y.tieng.length === 0); await cho(100);
+    await b.evaluate((kieu) => { window.__ngu = false; if (kieu) document.dispatchEvent(new Event('visibilitychange')); else window.dispatchEvent(new StorageEvent('storage', { key: 'kh_token', oldValue: 'x', newValue: null, storageArea: localStorage })); }, cua);
+    await yen(t); const x = await toi(() => true);
     const bThoat = await b.evaluate(() => !localStorage.getItem('kh_token') && !document.querySelector('.tk-ten'));
-    k(`${ma} đăng xuất ở App, ${ten} thoát theo: máy sạch, dấu không bị ghi lại`, x.dau === '1' && x.nhac.length === 0 && x.tieng.length === 0 && bThoat, J([x.dau, x.nhac.length, x.tieng.length, bThoat]));
+    k(`${ma} đăng xuất ở App, ${ten} thoát theo muộn: máy sạch, dấu không bị ghi lại`, sach.dau === '1' && x.dau === '1' && x.nhac.length === 0 && x.tieng.length === 0 && bThoat, J([x.dau, x.nhac.length, x.tieng.length, bThoat]));
   });
   await ca('W12 đăng xuất ở Chrome lúc App đang mở', {}, async (t, { toi }) => {
     const b = await moHai(t, toi, false); await xuat(b); await yen(t); const x = await toi((y) => y.dau === '1' && y.nhac.length === 0);
