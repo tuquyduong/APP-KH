@@ -35,19 +35,19 @@ const css = (href) => ({ tagName: 'LINK', rel: 'stylesheet', href });
 const js = (src) => ({ tagName: 'SCRIPT', type: 'module', src });
 
 /** sw.js với mạng giả: `tra` là danh sách câu trả lời lần lượt. */
-async function hoiSW(tra, { putLoi = false } = {}) {
+async function hoiSW(tra, { putLoi = false, putTre = false } = {}) {
   const res = (than, loai, status) => ({ ok: status < 400, status, type: 'basic', redirected: false, headers: { get: () => loai }, clone: () => res(than, loai, status), than });
-  const kho = new Map(), xin = [], nghe = {}, nen = [];
-  const caches = { match: async (x) => kho.get(x), open: async () => ({ put: async (p, r) => { if (putLoi) throw new Error('QuotaExceededError'); kho.set(p, r); }, match: async (p) => kho.get(p) }), keys: async () => [] };
+  const kho = new Map(), xin = [], diaChi = [], nghe = {}, nen = [];
+  const caches = { match: async (x) => kho.get(x), open: async () => ({ put: async (p, r) => { if (putTre) await new Promise((x) => setTimeout(x, 20)); if (putLoi) throw new Error('QuotaExceededError'); kho.set(p, r); }, match: async (p) => kho.get(p) }), keys: async () => [] };
   const self = { location: { origin: MIEN }, addEventListener: (t, f) => { nghe[t] = nghe[t] || f; }, skipWaiting() {}, clients: { claim() {} } };
   const ctx = vm.createContext({ self, caches, URL, setTimeout, Promise, Response: { error: () => ({ loi: true }) },
-    fetch: async (p, o) => { xin.push(o && o.cache); const x = tra[xin.length - 1]; if (!x) throw new TypeError('Failed to fetch'); return res(...x); } });
+    fetch: async (p, o) => { xin.push(o && o.cache); diaChi.push(p); const x = tra[xin.length - 1]; if (!x) throw new TypeError('Failed to fetch'); return res(...x); } });
   vm.runInContext(fs.readFileSync(path.join(GOC, 'public/sw.js'), 'utf8'), ctx, { filename: 'sw.js' });
   let kq;
   nghe.fetch({ request: { url: `${MIEN}/assets/index-A.css?lai=1`, method: 'GET', mode: 'cors' }, respondWith: (h) => { kq = h; }, waitUntil: (h) => nen.push(h) });
   const r = await Promise.resolve(kq).catch(() => ({ nem: true }));
   await Promise.all(nen);
-  return { r, xin, luu: kho.get('/assets/index-A.css') };
+  return { r, xin, diaChi, luu: kho.get('/assets/index-A.css') };
 }
 const DEP = ['css', 'text/css', 200], HTM = ['<html>', 'text/html', 200], H503 = ['x', 'text/plain', 503];
 
@@ -67,6 +67,8 @@ const DEP = ['css', 'text/css', 200], HTM = ['<html>', 'text/html', 200], H503 =
     h.xong({ ...css(`${MIEN}/assets/index-A.css`), sheet: { cssRules: { length: 2890 } } }); h.xong(js(`${MIEN}/assets/index-A.js`));
     const truoc = h.them.length;
     h.xong({ ...css(`${MIEN}/assets/index-A.css`), sheet: { cssRules: { length: 0 } } }); h.xong({ ...css(`${MIEN}/assets/index-A.css?lai=1`), sheet: null });
+    const r = trangGia(); r.xong({ ...css(`${MIEN}/assets/index-A.css`), sheet: { get cssRules() { throw new Error('SecurityError'); } } });
+    k('B7 trình duyệt không cho đọc nội dung tệp kiểu → không kết luận là hỏng, không xin lại', r.co && r.them.length === 0);
     k('B6 tải xong mà tệp kiểu rỗng (máy chủ trả HTML) → xin lại; tệp có nội dung thì thôi', h.co && truoc === 0 && h.them.length === 2, `${truoc} ${h.them.length}`);
     const l = trangGia();
     [css('https://fonts.googleapis.com/css2?family=Inter'), css(`${MIEN}/fonts/a.css`), { tagName: 'IMG', src: `${MIEN}/assets/a.webp` }, { tagName: 'LINK', rel: 'preload', href: `${MIEN}/assets/a.css` },
@@ -78,12 +80,15 @@ const DEP = ['css', 'text/css', 200], HTM = ['<html>', 'text/html', 200], H503 =
     k('S1 tải đúng: một yêu cầu, trả tệp, lưu kho theo tên không kèm ?lai', a.r.than === 'css' && a.xin.join() === 'default' && !!a.luu, a.xin.join());
     const b = await hoiSW([HTM, DEP]);
     k('S2 máy chủ trả HTML thay tệp → xin lại, bỏ bộ nhớ đệm, trả tệp đúng', b.r.than === 'css' && b.xin.join() === 'default,reload' && b.luu.than === 'css', b.xin.join());
+    k('S2b lần sau hỏi đúng địa chỉ trang xin (giữ ?lai=), lưu kho vẫn theo tên gốc', b.diaChi.join() === `/assets/index-A.css,${MIEN}/assets/index-A.css?lai=1`, b.diaChi.join());
     const c = await hoiSW([null, DEP]), d = await hoiSW([H503, DEP]);
     k('S3 đứt mạng hoặc 503 một lần → xin lại, trả tệp đúng', c.r.than === 'css' && d.r.than === 'css');
     const e = await hoiSW([HTM, HTM, DEP]), f = await hoiSW([]);
     k('S4 hỏng cả hai lần: dừng ở hai, KHÔNG lưu bản hỏng, không ném lỗi', e.xin.length === 2 && !e.luu && f.xin.length === 2 && f.r.loi === true, `${e.xin.length} ${f.xin.length}`);
     const g = await hoiSW([DEP], { putLoi: true });
     k('S5 kho đầy: khách vẫn nhận được tệp', g.r.than === 'css' && g.xin.length === 1, JSON.stringify(g.r));
+    const h = await hoiSW([DEP], { putTre: true });
+    k('S6 lưu kho chậm: trình duyệt được dặn đợi lưu xong (waitUntil)', !!h.luu);
   });
 
   console.log('Phần 2 — App thật trong Chromium');
@@ -108,7 +113,7 @@ async function trinhDuyet(pw) {
   const may = http.createServer((req, res) => {
     const u = new URL(req.url, 'http://x'), p = u.pathname, tepA = p.startsWith('/assets/index-');
     if (tepA) S.xin.push(p.slice(-3) + u.search);
-    const loi = tepA ? S.hong(path.extname(p)) : null;
+    const loi = tepA ? S.hong(path.extname(p), u.search) : null;
     if (loi === 'dut') { req.socket.destroy(); return; }
     const f = path.join(RA, p), co = p !== '/' && loi !== 'html' && fs.existsSync(f) && fs.statSync(f).isFile();
     const dem = { 'cache-control': p.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache' }; // như Cloudflare: tệp thiếu vẫn là 200 + HTML + nhớ lâu
@@ -153,5 +158,18 @@ async function trinhDuyet(pw) {
     }
     const e = await mo(dem('.css', 1, 'html'), { sw: 'allow', lan: 2 });
     k('T5 có service worker: lần đầu tự chữa, lần mở sau đẹp', e[0].dep && e[1].dep, JSON.stringify(e));
+    // Máy đã có sw.js thật nắm trang, bản mới lên, nút mạng nhớ bản HTML ở địa chỉ gốc: chỉ `?lai=` mới lấy được tệp đúng
+    const ctx = await trinh.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'allow' });
+    S.hong = () => null; const t = await ctx.newPage();
+    await t.goto(`${G}/taikhoan`); await t.waitForFunction(() => !!navigator.serviceWorker.controller); await t.waitForTimeout(800);
+    await t.evaluate(async () => { for (const ten of await caches.keys()) { const kho = await caches.open(ten); for (const r of await kho.keys()) if (new URL(r.url).pathname.startsWith('/assets/')) await kho.delete(r); } });
+    await (await ctx.newCDPSession(t)).send('Network.clearBrowserCache');
+    S.hong = (d, tham) => (d === '.css' && !tham ? 'html' : null); S.xin = [];
+    await t.goto(`${G}/taikhoan`, { waitUntil: 'commit' });
+    const dep = await t.waitForFunction(() => !!document.querySelector('nav button') && [...document.styleSheets].some((s) => { try { return (s.href || '').includes('/assets/') && s.cssRules.length > 500; } catch { return false; } }), null, { timeout: 6000 }).then(() => true, () => false);
+    const quaSW = await t.evaluate(() => !!navigator.serviceWorker.controller);
+    const daLuu = await t.evaluate(async () => { for (let i = 0; i < 20; i++) { for (const ten of await caches.keys()) for (const r of await (await caches.open(ten)).keys()) if (/\/assets\/index-[^?]*\.css$/.test(r.url)) return (await (await caches.open(ten)).match(r)).headers.get('content-type'); await new Promise((x) => setTimeout(x, 100)); } return ''; });
+    k('T6 sw.js đang nắm trang mà địa chỉ gốc cứ trả HTML → vẫn tự đẹp lại, kho lưu đúng tệp kiểu', dep && quaSW && /css/.test(daLuu), `${dep} ${quaSW} ${daLuu} ${S.xin.join()}`);
+    await ctx.close();
   } finally { await trinh.close(); may.close(); fs.rmSync(RA, { recursive: true, force: true }); }
 }

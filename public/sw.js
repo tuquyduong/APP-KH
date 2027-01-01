@@ -2,7 +2,8 @@
 // Ba luật: trang = mạng trước (chờ 3 giây, rồi vỏ đã lưu) · /assets (tên có mã băm, không bao giờ đổi nội dung) = lưu trước ·
 // phông / ảnh / manifest = trả bản lưu, lấy mới ở nền. KHÔNG đụng /api, khác miền, không GET, /sw.js, /am_thanh (nhạc: Safari iPhone
 // phát bằng yêu cầu Range — đi thẳng mạng, KH-PWA-2). Trang mà mạng trả 5xx / 404 / không phải HTML → mở vỏ đã lưu; HTML không có tệp JS chính thì không lưu.
-// SAU NÀY: nếu App chia code tải dần (React.lazy / import động) thì tepCuaBan phải biết các tệp tải dần đó, kẻo mất mạng là thiếu tệp.
+// SAU NÀY: nếu App chia code tải dần (React.lazy / import động) thì tepCuaBan phải biết các tệp tải dần đó, kẻo mất mạng là thiếu tệp;
+// và đoạn `?lai=` ở index.html phải xem lại: tệp con nhập ngược tệp chính bằng tên không kèm `?lai=` là App chạy hai lần (KH-KIEU-1).
 // Bài thử cong_cu/thu_KHPWA1.js nạp tệp này bằng vm với `self` giả và thử thẳng các hàm dưới.
 const KHO = 'tqd-v2';
 const VO = '/';
@@ -80,7 +81,7 @@ async function luuTep(p, cach) {
 async function layAssets(e, p) {
   let cuoi = null;
   for (const cach of ['default', 'reload']) {
-    const res = await fetch(p, { cache: cach }).catch(() => null);
+    const res = await fetch(cach === 'reload' ? e.request.url : p, { cache: cach }).catch(() => null); // lần sau giữ `?lai=` của trang: địa chỉ cũ có thể đang bị nút mạng nhớ bản hỏng
     if (dung(res) && !laHtml(res)) {
       const ban = res.clone();
       e.waitUntil(caches.open(KHO).then((kho) => kho.put(p, ban)).catch(() => {}));
