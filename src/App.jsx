@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { docToken, xoaToken, datKhiHetPhien, datKhiBiKhoa, datDauKhach, layChiTietDon, layChuongTrinh, layQuangCao, ngam, KHOA_TOKEN } from './api.js';
+import { docToken, xoaToken, datKhiHetPhien, datKhiBiKhoa, datKhiBoPhien, datDauKhach, layChiTietDon, layChuongTrinh, layQuangCao, ngam, KHOA_TOKEN } from './api.js';
 import { PHUT_KIEM } from './dangKySW.js';
 import { cuaToi, cuaDiem, cuaDon, cuaVoucher, dungCoQuaDoi, CUA_KHACH, lamMoi, xoaKhoKhach, napTomTat, luuTomTat, dungLamMoiNgam } from './duLieuKhach.js';
 import { dsGui, chamVoucher, CHON_RONG } from './voucherGio.js';
@@ -93,7 +93,7 @@ import { quenKeHoach, docLaiKeHoach, dongBoNhac, datNgayMo } from './components/
 import { dauNac } from './tienIchNac.js';
 import { batDauKhung, baoGoiSanSang, khiQuayLaiApp, dongBoNhacMay, duongNoiBo, trongAppIphone } from './iphone.js';
 import { hoiGhiAmMay, dsTieng } from './tiengNhac.js';
-import { choPhepDat, conXoaHet, lamNotLenhXoa, xoaHetMay } from './nhacAndroid.js';
+import { choPhepDat, conXoaHet, donMayVangLai, lamNotLenhXoa, xoaHetMay } from './nhacAndroid.js';
 import { trongAppAndroid } from './appAndroid.js';
 import { dungLanNoi, dungMayAndroid } from './dungKhung.js';
 import { docNgay } from './kehoach.js';
@@ -265,6 +265,9 @@ export default function App() {
   // v68 KHOA-KH-1: 403 TK_BI_KHOA (api.js đã xoá token) — khác hết phiên: câu của quán (+ "tới …"), dọn như hết phiên, VỀ màn Đăng nhập (hợp đồng "Ghi chú v68").
   const biKhoaTk = (loi) => { datLoiKhoa(loi.message); donPhien(); thay(taoDuongDan('dangnhap')); };
   useEffect(() => { datKhiBiKhoa(biKhoaTk); });
+  // App Android: trang NÀY vừa bỏ phiên của khách → nhắc trong máy phải xoá, ghi dấu NGAY để lúc mất nối thì lần nối sau xoá nốt. Trang chỉ thoát THEO trang khác thì không ghi: trang kia đã lo,
+  // ghi lại sau khi máy xoá xong là dấu kẹt mãi, hiện oan dải "Xoá nốt" (KH-AND-5). Khách vãng lai (màn Đăng nhập bỏ token tạm) không có gì để xoá.
+  useEffect(() => { datKhiBoPhien(() => { if (dangNhap) xoaHetMay(); }); });
   // Tab KHÁC cùng trình duyệt đổi phiên (KH-PHIEN-TAB — sự kiện `storage` chỉ tới tab không ghi; luật ở phienTab.js). Xoá token (đăng xuất, hết phiên, "Để sau") → tab này
   // thoát như hết phiên: không xoá thêm dữ liệu máy, giỏ đọc lại từ kho (tab kia đã xoá theo §8), trang cần đăng nhập → Trang chủ. Khách KHÁC (hoặc tab này đang vãng lai
   // mà tab kia vừa đăng nhập) → nạp lại trang: không còn state nào của khách cũ (giỏ, hồ sơ, sổ địa chỉ, kế hoạch, tin…). Cùng khách (tự gia hạn) → không làm gì.
@@ -411,19 +414,17 @@ export default function App() {
   // App Android bản mới (KH-AND-2): vừa nối được với máy → chưa đăng nhập thì xoá hết nhắc, chuông trong máy; đăng nhập rồi thì làm nốt lệnh xoá còn dở rồi đặt lại nhắc.
   // Quay lại App cũng đặt lại (khách có thể vừa sửa Kế hoạch ở Chrome, vừa cho phép thông báo trong Cài đặt). Web thường, App iPhone: `may` luôn 'khong', không làm gì.
   // `lanNoi`: máy im một lúc rồi sống lại trên cùng cửa thì cũng phải làm lại (lệnh vừa gửi có thể đã rơi).
-  // Mất phiên lúc đang mất nối: ghi dấu để lần nối sau xoá. Chỉ khi VỪA mất phiên — khách vãng lai mở App không có gì để xoá, ghi dấu là hiện oan dải "Xoá nốt" (KH-AND-4).
-  const may = dungMayAndroid(), lanNoi = dungLanNoi(), daCoPhien = useRef(dangNhap);
+  // Mất phiên lúc đang mất nối: dấu đã ghi ở datKhiBoPhien bên trên.
+  const may = dungMayAndroid(), lanNoi = dungLanNoi();
   useEffect(() => {
     choPhepDat(dangNhap && daBiet);
-    const vuaMatPhien = daCoPhien.current && !dangNhap;
-    daCoPhien.current = dangNhap;
-    if (may !== 'noi') { if (vuaMatPhien) xoaHetMay(); return undefined; }
+    if (may !== 'noi') return undefined;
     let con = true;
     const dat = () => {
       lamNotLenhXoa();
       if (dangNhap && daBiet) { docLaiKeHoach(); dsTieng().then(() => { if (con) dongBoNhac(); }); }
     };
-    if (dangNhap) dat(); else xoaHetMay(); // kể cả khi App vừa bị ẩn: xoá nốt hay máy vừa sống lại mà không đặt lại là mất nhắc
+    if (dangNhap) dat(); else donMayVangLai(); // kể cả khi App vừa bị ẩn: xoá nốt hay máy vừa sống lại mà không đặt lại là mất nhắc
     const hien = () => { if (document.visibilityState === 'visible') dat(); };
     document.addEventListener('visibilitychange', hien);
     return () => { con = false; document.removeEventListener('visibilitychange', hien); };
