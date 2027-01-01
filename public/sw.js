@@ -2,7 +2,8 @@
 // Ba luật: trang = mạng trước (chờ 3 giây, rồi vỏ đã lưu) · /assets (tên có mã băm, không bao giờ đổi nội dung) = lưu trước ·
 // phông / ảnh / manifest = trả bản lưu, lấy mới ở nền. KHÔNG đụng /api, khác miền, không GET, /sw.js, /am_thanh (nhạc: Safari iPhone
 // phát bằng yêu cầu Range — đi thẳng mạng, KH-PWA-2). Trang mà mạng trả 5xx / 404 / không phải HTML → mở vỏ đã lưu; HTML không có tệp JS chính thì không lưu.
-// SAU NÀY: nếu App chia code tải dần (React.lazy / import động) thì tepCuaBan phải biết các tệp tải dần đó, kẻo mất mạng là thiếu tệp.
+// SAU NÀY: nếu App chia code tải dần (React.lazy / import động) thì tepCuaBan phải biết các tệp tải dần đó, kẻo mất mạng là thiếu tệp;
+// và đoạn `?lai=` ở index.html phải xem lại: tệp con nhập ngược tệp chính bằng tên không kèm `?lai=` là App chạy hai lần (KH-KIEU-1).
 // Bài thử cong_cu/thu_KHPWA1.js nạp tệp này bằng vm với `self` giả và thử thẳng các hàm dưới.
 const KHO = 'tqd-v2';
 const VO = '/';
@@ -75,6 +76,22 @@ async function luuTep(p, cach) {
   return res;
 }
 
+/** Tệp /assets cho trang: bản lấy về hỏng (lỗi mạng, 5xx, HTML thay tệp) → xin lại một lần, bỏ bộ nhớ đệm (KH-KIEU-1: hỏng một lần là trang mất hết màu).
+ *  Lưu kho ở nền: kho đầy không làm khách mất tệp. */
+async function layAssets(e, p) {
+  let cuoi = null;
+  for (const cach of ['default', 'reload']) {
+    const res = await fetch(cach === 'reload' ? e.request.url : p, { cache: cach }).catch(() => null); // lần sau giữ `?lai=` của trang: địa chỉ cũ có thể đang bị nút mạng nhớ bản hỏng
+    if (dung(res) && !laHtml(res)) {
+      const ban = res.clone();
+      e.waitUntil(caches.open(KHO).then((kho) => kho.put(p, ban)).catch(() => {}));
+      return res;
+    }
+    cuoi = res || cuoi;
+  }
+  return cuoi || Response.error();
+}
+
 self.addEventListener('install', (e) => {
   self.skipWaiting();
   e.waitUntil(layVo('reload').catch(() => {}));
@@ -102,7 +119,7 @@ self.addEventListener('fetch', (e) => {
   if (!luat) return;
   const p = new URL(e.request.url).pathname;
   if (luat === 'trang') e.respondWith(trang(e));
-  else if (luat === 'luuTruoc') e.respondWith(caches.match(p).then((res) => res || luuTep(p, 'default')));
+  else if (luat === 'luuTruoc') e.respondWith(caches.match(p).then((res) => res || layAssets(e, p)));
   else {
     const moi = luuTep(p, 'no-cache');
     e.waitUntil(moi.catch(() => {}));

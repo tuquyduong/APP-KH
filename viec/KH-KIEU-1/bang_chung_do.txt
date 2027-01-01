@@ -1,0 +1,39 @@
+KH-KIEU-1 — bài thử mới chạy trên index.html, sw.js của gốc 34abae89 (01.01.2027)
+Phần 1 — đoạn mã ở index.html, sw.js
+  ✗ B1 index.html có đoạn mã nghe lỗi tải (bắt ở pha đi xuống), đứng trước mọi tệp kiểu
+  ✗ B2 tệp kiểu hỏng → xin lại NGAY, địa chỉ khác bản trình duyệt đã nhớ  — []
+  ✗ B3 hỏng mãi: giãn dần, tối đa 8 lần, không lặp vô hạn  — 0 · 
+  ✗ B4 tệp JS chính hỏng → xin lại dạng module  — []
+  ✗ B7 trình duyệt không cho đọc nội dung tệp kiểu → không kết luận là hỏng, không xin lại
+  ✗ B6 tải xong mà tệp kiểu rỗng (máy chủ trả HTML) → xin lại; tệp có nội dung thì thôi  — 0 0
+  ✗ B5 Google Fonts, ảnh, tệp khác miền, lỗi mã thường → không đụng  — []
+  ✓ S1 tải đúng: một yêu cầu, trả tệp, lưu kho theo tên không kèm ?lai
+  ✗ S2 máy chủ trả HTML thay tệp → xin lại, bỏ bộ nhớ đệm, trả tệp đúng  — default
+  ✗ S2b lần sau hỏi đúng địa chỉ trang xin (giữ ?lai=), lưu kho vẫn theo tên gốc  — /assets/index-A.css
+  ✗ S3 đứt mạng hoặc 503 một lần → xin lại, trả tệp đúng
+  ✗ S4 hỏng cả hai lần: dừng ở hai, KHÔNG lưu bản hỏng, không ném lỗi  — 1 1
+  ✗ S5 kho đầy: khách vẫn nhận được tệp  — {"nem":true}
+  ✓ S6 lưu kho chậm: trình duyệt được dặn đợi lưu xong (waitUntil)
+Phần 2 — App thật trong Chromium
+  BỎ QUA: KHONG_TRINH_DUYET=1 — các ca trong trình duyệt không chạy ở đây
+
+2 đạt · 12 hỏng
+
+Có trình duyệt, trên gốc:
+  ✓ T0 vite build được
+  ✓ T1 mở thường: đẹp, mỗi tệp đúng một yêu cầu, không ?lai
+  ✗ T2 tệp kiểu hỏng lần đầu (503) → trang tự đẹp lại, không phải tải lại  — css,.js
+  ✗ T2 tệp kiểu hỏng lần đầu (html) → trang tự đẹp lại, không phải tải lại  — .js,css
+  ✗ T2 tệp kiểu hỏng lần đầu (dut) → trang tự đẹp lại, không phải tải lại  — .js,css
+  ✗ T3 tệp kiểu hỏng ba lần liền → vẫn tự đẹp lại  — css,.js
+  ✗ T4 tệp JS chính hỏng lần đầu (503) → App vẫn lên, không trắng màn  — css,.js
+  ✗ T4 tệp JS chính hỏng lần đầu (html) → App vẫn lên, không trắng màn  — css,.js
+  ✗ T5 có service worker: lần đầu tự chữa, lần mở sau đẹp  — [{"dep":false,"xin":["css",".js",".js","css"]},{"dep":true,"xin":[]}]
+  ✗ T6 sw.js đang nắm trang mà địa chỉ gốc cứ trả HTML → vẫn tự đẹp lại, kho lưu đúng tệp kiểu  — false true  .js,css
+4 đạt · 20 hỏng
+
+thu_KHTOPPING1.js (chỉ đổi SW_BAM) trên gốc:
+  ✗ C6 public/sw.js KHÔNG đổi (băm bản KH-HD73 — đổi có chủ ý thì cập nhật SW_BAM)  — c424e5d7f5c5fa10
+40 đạt · 1 hỏng
+SỐ CA cong_cu/thu_KHKIEU1.js: 14
+SỐ CA cong_cu/thu_KHTOPPING1.js: 41
