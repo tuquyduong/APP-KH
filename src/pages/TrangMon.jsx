@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { dinhDangGia } from '../dinhDang.js';
 import { bieuTuongMon, tenNhom, toppingCua, ghiChuNhanh, TOI_DA_PHAN_TRAN } from '../menuLoc.js';
+import { anTheTrang } from '../appAndroid.js';
 import { chuMon, nhuCauMon, theChatMon, dungNhuCauDs, linkVideoMon } from '../monPos.js';
 import NhanMon from '../components/NhanMon.jsx';
 import { docTo, coDocTo } from '../docTo.js';
@@ -63,7 +64,7 @@ export default function TrangMon({ mon: monPos, lui, moQR, them }) {
   // bậc giá các hạng: không khi có ưu đãi (cỡ Thường), POS cũ đang Giờ vàng (D5 cũ), hay cỡ khác trong khuyến mãi (bảng cỡ không có giá đúng cho mọi hạng)
   const bac = uu || (dangGv && !cCo) || (cCo && khuyenMai) ? null : bacThang(dsHang, cCo || mon, hangToi);
   const moTa = chuMon(mon, 'mo_ta'), thanhPhan = chuMon(mon, 'thanh_phan'), congDung = chuMon(mon, 'cong_dung');
-  const hop = theChatMon(mon).map((x) => THE_CHAT[x].ten);
+  const hop = anTheTrang() ? [] : theChatMon(mon).map((x) => THE_CHAT[x].ten); // App Android không có nhãn thể chất (KH-AND-6)
   const gt = chuMon(mon, 'gioi_thieu'); // v42: giới thiệu dài nhập ở POS
   const maVideo = maYouTube(linkVideoMon(mon));
   const [anhTo] = dungAnhMon(mon); // KH-ANH-MINH-HOA: chỉ món có ảnh POS dùng được mới chạm xem to + dòng minh hoạ

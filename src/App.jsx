@@ -94,7 +94,7 @@ import { dauNac } from './tienIchNac.js';
 import { batDauKhung, baoGoiSanSang, khiQuayLaiApp, dongBoNhacMay, duongNoiBo, trongAppIphone } from './iphone.js';
 import { hoiGhiAmMay, dsTieng } from './tiengNhac.js';
 import { choPhepDat, conXoaHet, donMayVangLai, lamNotLenhXoa, xoaHetMay } from './nhacAndroid.js';
-import { trongAppAndroid } from './appAndroid.js';
+import { anTheTrang, trongAppAndroid } from './appAndroid.js';
 import { dungLanNoi, dungMayAndroid } from './dungKhung.js';
 import { docNgay } from './kehoach.js';
 import MoiBanBe from './components/MoiBanBe.jsx';
@@ -183,7 +183,8 @@ export default function App() {
   const khachToi = daBiet && toiKho.dl && !toiKho.dl.tuMay ? toiKho.dl.khach : null;
   const [daXoa, datDaXoa] = useState(false); // màn "Đã xoá tài khoản" — trang /taikhoan/xoa cần đăng nhập nên bị gỡ khi đăng xuất, cờ sống ở đây
   const tn = daBiet ? tnGoc : { ...tnGoc, luu: null, klLuu: null, hien: null };
-  const klLuu = dangNhap ? tn.klLuu : null;
+  const anTn = anTheTrang(); // App Android: không lối vào, không chữ nào về thể trạng (KH-AND-6)
+  const klLuu = anTn ? null : dangNhap ? tn.klLuu : null;
   const ds = menu.dl ? menu.dl.data : RONG;
   const nguCanhGia = dungNguCanhGia(ds, hangToi);
   const gioVangPos = dungKho(khoGioVang);
@@ -321,18 +322,21 @@ export default function App() {
   }, [dangNhap]);
 
   // Trang cần đăng nhập mà chưa đăng nhập → /dangnhap?tiep=<trang> (thay, không thêm lịch sử). Đăng nhập xong → rời /dangnhap tới tiep.
+  // Phần thể trạng đang ẩn mà mở thẳng (gõ, liên kết cũ) → Trang chủ, hỏi TRƯỚC kẻo bắt đăng nhập oan.
+  const chanTn = anTn && trang.startsWith('tracnghiem');
   useLayoutEffect(() => {
-    if (canDangNhap(trang, dangNhap, maCho)) thay(taoDuongDan('dangnhap', { tiep: r.chuan }));
+    if (chanTn) thay(taoDuongDan('trangchu'));
+    else if (canDangNhap(trang, dangNhap, maCho)) thay(taoDuongDan('dangnhap', { tiep: r.chuan }));
     else if (dangNhap && trang === 'dangnhap') { xoaMaGioiThieu(); thay(dichSauDangNhap(r.tham.tiep, maCho)); } // đã có tài khoản mở link mời → về Trang chủ, mã bỏ
-  }, [trang, dangNhap, r.chuan, maCho]);
+  }, [trang, dangNhap, r.chuan, maCho, chanTn]);
 
   // Mời bạn bè: mở thẳng mà POS không bật (hoặc chưa trả `gioi_thieu`) → về Tài khoản.
   useLayoutEffect(() => { if (dangNhap && daBiet && trang === 'moibanbe' && !gioiThieu) thay(taoDuongDan('taikhoan')); }, [trang, dangNhap, daBiet, !gioiThieu]);
 
   // Trắc nghiệm: mở thẳng /lam khi không có bài đang làm, hoặc /ketqua khi chưa có kết quả → về màn giới thiệu.
   useLayoutEffect(() => {
-    if (dangNhap && ((trang === 'tracnghiemlam' && !tn.bai) || (trang === 'tracnghiemketqua' && !tn.hien))) thay(taoDuongDan('tracnghiem'));
-  }, [trang, dangNhap, tn.bai, tn.hien]);
+    if (dangNhap && !chanTn && ((trang === 'tracnghiemlam' && !tn.bai) || (trang === 'tracnghiemketqua' && !tn.hien))) thay(taoDuongDan('tracnghiem'));
+  }, [trang, dangNhap, tn.bai, tn.hien, chanTn]);
 
   // Đổi quà (KH-DOI-1, câu 1a): công tắc `hien.dq` tắt (mặc định tới khi POS gộp DOI-DIEM-1) mà mở thẳng màn đổi quà → về Ưu đãi; màn không vẽ → không gọi POS.
   // KH-DQ-LOI: mở thẳng Kho quà mà POS không có quà đang bật (GET /qua data[] rỗng) → cũng về Ưu đãi. Quà đã đổi / Phiếu quà giữ (khách xem phiếu cũ — lối vào ở Tài khoản,
@@ -430,7 +434,7 @@ export default function App() {
     return () => { con = false; document.removeEventListener('visibilitychange', hien); };
   }, [may, lanNoi, dangNhap, daBiet, dauNac()]);
 
-  const quangCaoTho = chonQuangCao({ gioVang: gioVangPos, chuongTrinh, bayGio: bayGio(), quangCao: quangCaoPos }); // MỘT lần: dải các trang + banner Trang chủ cùng đọc (có thể là hai dòng POS khác nhau)
+  const quangCaoTho = chonQuangCao({ gioVang: gioVangPos, chuongTrinh, bayGio: bayGio(), quangCao: quangCaoPos, anTn }); // MỘT lần: dải các trang + banner Trang chủ cùng đọc (có thể là hai dòng POS khác nhau)
   const quangCao = coDai(trang) && (dangNhap || !r.canDN) && quangCaoTho.chu && !(quangCaoTho.dai.dich === 'uudai' && trang === 'uudai') ? { ...quangCaoTho, ...quangCaoTho.dai } : null; // dải dẫn tới chính trang đang đứng thì thừa
 
   // Mở một món: đang ở Menu thì nhớ vị trí cuộn để quay lại đúng chỗ.
@@ -445,13 +449,13 @@ export default function App() {
     di(taoDuongDan('combo', { slug: slugMon(c, dsCombo) }), dong ? { cbSua: khoaDong(dong) } : null);
   };
   const moQR = () => di(taoDuongDan('qr'));
-  const moTracNghiem = () => { if (klLuu) tn.xemBanLuu(); di(taoDuongDan(klLuu ? 'tracnghiemketqua' : 'tracnghiem')); };
+  const moTracNghiem = anTn ? null : () => { if (klLuu) tn.xemBanLuu(); di(taoDuongDan(klLuu ? 'tracnghiemketqua' : 'tracnghiem')); };
   const moUuDai = () => chonTab('uudai');
   const moMenu = () => chonTab('menu');
   const moGioVang = () => { quayLaiMenu.current = false; datNhuCau(''); di(taoDuongDan('menu', { nhom: 'gio-vang' })); datLanVaoMenu((n) => n + 1); };
   const moDichQuangCao = ({ dich, maMon }) => {
     const mon = dich === 'mon' ? ds.find((m) => m.ma === maMon) : null;
-    if (dich === 'uudai') moUuDai(); else if (dich === 'tracnghiem') moTracNghiem(); else if (dich === DICH_GV) moGioVang(); else if (mon) chonMon(mon); else moMenu();
+    if (dich === 'uudai') moUuDai(); else if (dich === 'tracnghiem' && moTracNghiem) moTracNghiem(); else if (dich === DICH_GV) moGioVang(); else if (mon) chonMon(mon); else moMenu();
   };
   const taiTab = (t) => trang === t;
   const vaoGio = (chu) => { datThongBao(chu); di(taoDuongDan('giohang')); };

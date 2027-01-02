@@ -3,6 +3,9 @@
 <!-- Chat App KH ghi theo lời chủ quán. Nguồn sự thật cho mọi chat App KH và máy App KH: quyết định ở đây THẮNG ghi chú cũ trong phiếu / đặc tả.
      Quyết định chung với POS: QUYET_DINH_CHU_QUAN.md ở kho POS (chat POS ghi). Mới ở trên cùng. Muốn đổi → chủ quán nói, chat ghi dòng mới, không xoá dòng cũ (gạch "thay bằng …"). -->
 
+## 02.01.2027
+- **15:11 — App Android tạm ẩn phần thể trạng (trắc nghiệm) (KH-AND-6; chủ quán xem ảnh trước / sau: "vậy tạm ẩn trên android trước"):** chỉ trong App Android; web và App iPhone giữ đủ; kết quả khách đã lưu không xoá. Bật lại = bỏ chữ `thetrang` ở `src/appAndroid.js`, CHỈ sau khi tờ khai sức khoẻ với Google đã sửa và được duyệt; không có công tắc ở /admin.
+
 ## 01.01.2027
 - **15:39 — Mở lại cổng kiểm trên GitHub.** Chính sách Actions `cong-pr`: chỉ tệp `.github/workflows/cong.yml`, chỉ tài khoản `tuquyduong`, chỉ sự kiện `pull_request_target`.
 - **15:13 — DUYỆT câu cạnh nút "Xoá nốt" (KH-AND-4):** "Điện thoại chưa xoá xong lời nhắc cũ. Chạm để xoá nốt."
