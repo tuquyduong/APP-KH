@@ -34,7 +34,10 @@ export function trongAppAndroid() {
   return nho;
 }
 
-/** Hai tiện ích không có trong App Android (Google xếp vào nhóm y tế; chủ quán 26.12.2026). */
-export const AN_TRONG_APP_ANDROID = ['uongthuoc', 'chuky'];
+/** Những phần không có trong App Android (Google xếp vào nhóm y tế; chủ quán 26.12.2026): hai tiện ích, và `thetrang` = trắc nghiệm thể trạng (chủ quán 02.01.2027).
+ * BỎ chữ nào là phần đó hiện lại đủ — chỉ bỏ SAU KHI tờ khai sức khoẻ với Google đã sửa và được duyệt (vì vậy không có công tắc ở /admin). */
+export const AN_TRONG_APP_ANDROID = ['uongthuoc', 'chuky', 'thetrang'];
+/** Đang ẩn phần thể trạng không. Mọi chỗ (App, Trang món, bảng lưu tệp) hỏi hàm này; kết quả khách đã lưu vẫn nằm yên trên máy. */
+export const anTheTrang = (trongApp = trongAppAndroid(), ds = AN_TRONG_APP_ANDROID) => trongApp && ds.includes('thetrang');
 /** Bản Kế hoạch để HIỆN và NHẮC: trong App Android bỏ thuốc + chu kỳ. Chỉ để tính, không bao giờ lưu bản này. */
 export const bangDeHien = (bang, an = trongAppAndroid()) => (an ? { ...bang, thuoc: [], chuKy: { ...bang.chuKy, bat: false } } : bang);

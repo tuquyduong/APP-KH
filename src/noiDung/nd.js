@@ -123,8 +123,8 @@ export const ndPhan = (khoa, bien) => {
   const v = lay(khoa);
   return v === undefined ? [] : String(v).split(/(\{\w+\})/).filter(Boolean).map((p) => { const t = /^\{(\w+)\}$/.exec(p); return t && bien && bien[t[1]] != null ? bien[t[1]] : p; });
 };
-/** Nút → { chu, dich }. */
-export const ndNut = (khoa) => lay(khoa) || { chu: '', dich: '' };
+/** Nút → { chu, dich }. `boDich`: trang đang ẩn ở nơi này — quán đặt nút dẫn tới đó thì dùng cả chữ lẫn đích mặc định (KH-AND-6). */
+export const ndNut = (khoa, boDich = '') => { const v = lay(khoa); return (v && boDich && v.dich === boDich ? muc(khoa).macDinh : v) || { chu: '', dich: '' }; };
 /** Ảnh → đường dẫn (đã ghép địa chỉ kho nếu là ảnh kho). */
 export const ndAnh = (khoa) => duongAnh(lay(khoa) || '');
 /** Danh sách → mảng (trường ảnh đã ghép địa chỉ kho; cùng bản → cùng mảng, để nơi nhớ theo mảng — kehoach.js — không tính lại). */

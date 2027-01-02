@@ -1,0 +1,62 @@
+KH-AND-6 — thu_KHAND6.js chạy trên gốc 7fe1d8d9 (02.01.2027)
+Phần 1 — hàm thuần + nguồn
+  ✗ A1 trong App Android: ẩn; ngoài App: không ẩn
+  ✗ A2 một chỗ bật lại: bỏ chữ "thetrang" khỏi danh sách là hết ẩn, hai tiện ích kia vẫn ẩn  — ["uongthuoc","chuky"]
+  ✗ A3 đang ẩn: dòng quảng cáo dẫn tới trắc nghiệm bị bỏ, dòng kế tiếp của quán lên thay ở cả dải lẫn banner  — {"tieuDe":"Bạn thuộc thể chất nào?","phu":"Trắc nghiệm 7 phút","nut":"Làm ngay","dich":"tracnghiem","maMon":"","khoa":{"t":"qc.pos","s":"qc.pos","nut":"qc.pos"},"chu":"🌿 Làm trắc nghiệm thể trạng nhận quà","khoaDai":"qc.pos","dai":{"dich":"tracnghiem","maMon":""}}
+  ✗ A3 đang ẩn mà chỉ có dòng đó: về chữ mặc định, không dải; không ẩn thì như cũ  — [{"tieuDe":"Bạn thuộc thể chất nào?","phu":"Trắc nghiệm 7 phút","nut":"Làm ngay","dich":"tracnghiem","maMon":"","khoa":{"t":"qc.pos","s":"qc.pos","nut":"qc.pos"},"chu":"🌿 Làm trắc nghiệm thể trạng nhận quà","khoaDai":"qc.pos","dai":{"dich":"tracnghiem","maMon":""}},{"tieuDe":"Bạn thuộc thể chất nào
+  ✗ A1 quán đặt nút dẫn tới trắc nghiệm: đang ẩn thì về cả chữ lẫn đích mặc định; không ẩn thì giữ đúng chữ quán
+  ✗ A1 banner mặc định cũng vậy: đang ẩn không hiện chữ quán đặt, không ẩn thì giữ  — [{"tieuDe":"Hôm nay bạn muốn uống gì?","phu":"","nut":"Làm trắc nghiệm ›","dich":"tracnghiem","maMon":"","macDinh":true,"khoa":{"t":"today.t","s":"today.s","nut":"today.cta"},"chu":"","khoaDai":"","dai":{"dich":"","maMon":""}},{"tieuDe":"Hôm nay bạn muốn uống gì?","phu":"","nut":"Làm trắc nghiệm ›",
+  ✗ A4 câu cảnh báo tệp lưu: không nhắc trắc nghiệm, vẫn nói có dữ liệu sức khoẻ và dặn đừng gửi; sửa được ở /admin
+  ✗ A5 mọi chỗ ẩn đều hỏi anTheTrang(), không tự hỏi lấy; không đụng công tắc chung hien.home.quiz
+Phần 2 — App thật trong Chromium
+  BỎ QUA: KHONG_TRINH_DUYET=1 — các ca trong trình duyệt không chạy ở đây
+
+0 đạt · 8 hỏng
+
+Có trình duyệt, trên gốc:
+  ✗ A1 trong App Android: ẩn; ngoài App: không ẩn
+  ✗ A2 một chỗ bật lại: bỏ chữ "thetrang" khỏi danh sách là hết ẩn, hai tiện ích kia vẫn ẩn  — ["uongthuoc","chuky"]
+  ✗ A3 đang ẩn: dòng quảng cáo dẫn tới trắc nghiệm bị bỏ, dòng kế tiếp của quán lên thay ở cả dải lẫn banner  — {"tieuDe":"Bạn thuộc thể chất nào?","phu":"Trắc nghiệm 7 phút","nut":"Làm ngay","dich":"tracnghiem","maMon":"","khoa":{"t":"qc.pos","s":"qc.pos","nut":"qc.pos"},"chu":"🌿 Làm trắc nghiệm thể trạng nhận quà","khoaDai":"qc.pos","dai":{"dich":"tracnghiem","maMon":""}}
+  ✗ A3 đang ẩn mà chỉ có dòng đó: về chữ mặc định, không dải; không ẩn thì như cũ  — [{"tieuDe":"Bạn thuộc thể chất nào?","phu":"Trắc nghiệm 7 phút","nut":"Làm ngay","dich":"tracnghiem","maMon":"","khoa":{"t":"qc.pos","s":"qc.pos","nut":"qc.pos"},"chu":"🌿 Làm trắc nghiệm thể trạng nhận quà","khoaDai":"qc.pos","dai":{"dich":"tracnghiem","maMon":""}},{"tieuDe":"Bạn thuộc thể chất nào
+  ✗ A1 quán đặt nút dẫn tới trắc nghiệm: đang ẩn thì về cả chữ lẫn đích mặc định; không ẩn thì giữ đúng chữ quán
+  ✗ A1 banner mặc định cũng vậy: đang ẩn không hiện chữ quán đặt, không ẩn thì giữ  — [{"tieuDe":"Hôm nay bạn muốn uống gì?","phu":"","nut":"Làm trắc nghiệm ›","dich":"tracnghiem","maMon":"","macDinh":true,"khoa":{"t":"today.t","s":"today.s","nut":"today.cta"},"chu":"","khoaDai":"","dai":{"dich":"","maMon":""}},{"tieuDe":"Hôm nay bạn muốn uống gì?","phu":"","nut":"Làm trắc nghiệm ›",
+  ✗ A4 câu cảnh báo tệp lưu: không nhắc trắc nghiệm, vẫn nói có dữ liệu sức khoẻ và dặn đừng gửi; sửa được ở /admin
+  ✗ A5 mọi chỗ ẩn đều hỏi anTheTrang(), không tự hỏi lấy; không đụng công tắc chung hien.home.quiz
+  ✗ [app, đã có kết quả] Trang chủ không còn chữ nào về thể trạng  — THỂ TRẠNG
+  ✗ [app, đã có kết quả] không Giờ vàng, không ô trắc nghiệm → không còn khung trống
+  ✗ [app, đã có kết quả] Tài khoản: không nhóm Sức khoẻ, không dòng Thể trạng  — Thể trạng của tôi
+  ✗ [app, đã có kết quả] Tài khoản: nhóm Sức khoẻ mất, các nhóm khác còn
+  ✗ [app, đã có kết quả] bảng lưu tệp không nhắc trắc nghiệm  — Thể trạng của tôi
+  ✗ [app, đã có kết quả] Trang món không còn nhãn "Hợp: …"  — Hợp: Khí hư, Bình hòa
+  ✗ [app, đã có kết quả] Trang món còn nhãn nhu cầu và câu "không phải thuốc"  — 3
+  ✗ [app, đã có kết quả] /taikhoan sạch  — Thể trạng của tôi
+  ✗ [app, đã có kết quả] /thongbao sạch  — THỂ TRẠNG
+  ✗ [app, đã có kết quả] /dangnhap sạch  — THỂ TRẠNG
+  ✗ [app, đã có kết quả] /moi sạch  — THỂ TRẠNG
+  ✗ [app, đã có kết quả] /tai sạch  — THỂ TRẠNG
+  ✗ [app, đã có kết quả] chạy hết luồng  — locator.waitFor: Timeout 8000ms exceeded.
+  ✗ [app, chưa làm bài] Trang chủ không còn chữ nào về thể trạng  — TRẮC NGHIỆM
+  ✗ [app, chưa làm bài] không Giờ vàng, không ô trắc nghiệm → không còn khung trống
+  ✗ [app, chưa làm bài] Tài khoản: không nhóm Sức khoẻ, không dòng Thể trạng  — Thể trạng của tôi
+  ✗ [app, chưa làm bài] Tài khoản: nhóm Sức khoẻ mất, các nhóm khác còn
+  ✗ [app, chưa làm bài] Kế hoạch không còn lời mời khảo sát  — Làm khảo sát thể chất để nhận gợi ý riêng cho bạn ›
+  ✗ [app, chưa làm bài] Trang món không còn nhãn "Hợp: …"  — Hợp: Khí hư, Bình hòa
+  ✗ [app, chưa làm bài] Trang món còn nhãn nhu cầu và câu "không phải thuốc"  — 3
+  ✗ [app, chưa làm bài] /taikhoan sạch  — Thể trạng của tôi
+  ✗ [app, chưa làm bài] /thongbao sạch  — TRẮC NGHIỆM
+  ✗ [app, chưa làm bài] /dangnhap sạch  — TRẮC NGHIỆM
+  ✗ [app, chưa làm bài] /moi sạch  — TRẮC NGHIỆM
+  ✗ [app, chưa làm bài] /tai sạch  — TRẮC NGHIỆM
+  ✗ [app, chưa làm bài] /kehoach sạch  — Làm khảo sát thể chất để nhận gợi ý riêng cho bạn ›
+  ✗ [app, chưa làm bài] chạy hết luồng  — locator.waitFor: Timeout 8000ms exceeded.
+  ✗ [app, vãng lai] Trang chủ sạch  — TRẮC NGHIỆM
+  ✗ [app, khách vãng lai] chạy hết luồng  — locator.waitFor: Timeout 8000ms exceeded.
+  ✗ [app, Giờ vàng] Trang chủ sạch  — THỂ TRẠNG
+  ✗ [app, Giờ vàng] chỉ ô Giờ vàng, chiếm cả hàng
+  ✗ [app, quảng cáo trắc nghiệm] chạy hết luồng  — locator.waitFor: Timeout 8000ms exceeded.
+  ✗ [app, quán đặt nút dẫn tới trắc nghiệm] Trang chủ không hiện chữ đó  — THỂ TRẠNG
+  ✗ [app, quán đặt nút] chạy hết luồng  — page.waitForURL: Timeout 8000ms exceeded.
+  ✗ [bật lại] thay được đúng một chỗ trong bản dựng
+43 đạt · 43 hỏng
+
+SỐ CA cong_cu/thu_KHAND6.js: 8

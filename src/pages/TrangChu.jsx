@@ -159,7 +159,7 @@ export default function TrangChu({ quangCao, moQuangCao, menu, dangNhap, daBiet 
   const dangSeg = seg.some((x) => x[0] === chonSeg) ? chonSeg : seg.length ? seg[0][0] : '';
   const thanhTab = useRef(null);
   useLayoutEffect(() => { const p = thanhTab.current; hienTab(p && p.querySelector('button.on')); }, [dangSeg, seg.length]); // cả khi tải lại mà tab đã nhớ nằm cuối (soát vòng 3)
-  const fmore = ndNut('home.fmore');
+  const fmore = ndNut('home.fmore', moTracNghiem ? '' : 'tracnghiem');
   const coGv = dungCoGioVang(); // hook — gọi mọi lượt vẽ
   const hienGv = ndHien('hien.home.gv') && coGv; // PA-A: ô Giờ vàng CHỈ khi Giờ vàng đang chạy (không ô mờ "Hiện chưa có")
   const DICH = { menu: moMenu, giovang: moGioVang, tracnghiem: moTracNghiem, kehoach: moKeHoach, uudai: moUuDai, hang: moHang }; // mọi mã trong DICH (noiDung/nd/index.js)
@@ -179,7 +179,10 @@ export default function TrangChu({ quangCao, moQuangCao, menu, dangNhap, daBiet 
       <div className="hb-one">
         <NhanTet />
         <div id="todayHome"><BannerHomNay anh={ndAnh('today.bg')} qc={quangCao} chon={!quangCao.dich ? null : quangCao.macDinh ? di(quangCao.dich) : moQuangCao} /></div>
+        {/* App Android ẩn phần thể trạng → App không đưa moTracNghiem: chỉ còn ô Giờ vàng, không có thì bỏ luôn khung (KH-AND-6) */}
+        {moTracNghiem ? (
         <div className={`hb-tiles${hienGv && ndHien('hien.home.quiz') ? '' : ' mot'}`}>{hienGv && <OGioVang mo={moGioVang} />}{ndHien('hien.home.quiz') && <OTracNghiem dangNhap={dangNhap} klLuu={klLuu} mo={moTracNghiem} moDangNhap={moDangNhapTai} />}</div>
+        ) : hienGv && <div className="hb-tiles mot"><OGioVang mo={moGioVang} /></div>}
       </div>
       )}
 

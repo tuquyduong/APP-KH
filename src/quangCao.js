@@ -56,8 +56,8 @@ const bannerPos = (r) => {
 /** Đích của mọi lời mời Giờ vàng (banner / dải): nhóm Giờ vàng ở Menu — chỗ duy nhất có giá Giờ vàng (luật chủ quán 20.12, KH-GV-TRONG-TAB). */
 export const DICH_GV = 'giovang';
 
-export function chonQuangCao({ gioVang, chuongTrinh, bayGio, quangCao = [] }) {
-  const dong = (Array.isArray(quangCao) ? quangCao : []).filter((r) => dongHopLe(r) && hopGio(r.tu_gio, r.den_gio, bayGio)); // giữ thứ tự POS
+export function chonQuangCao({ gioVang, chuongTrinh, bayGio, quangCao = [], anTn = false }) { // anTn (App Android ẩn phần thể trạng, KH-AND-6): bỏ cả dòng dẫn tới trắc nghiệm vì lời mời của nó cũng nói về trắc nghiệm
+  const dong = (Array.isArray(quangCao) ? quangCao : []).filter((r) => dongHopLe(r) && !(anTn && r.dich === 'tracnghiem') && hopGio(r.tu_gio, r.den_gio, bayGio)); // giữ thứ tự POS
   const tt = trangThaiGioVang(gioVang, bayGio), gvChay = tt && tt.pha === 'dang';
   const bien = gvChay ? { phanTram: tt.phanTram, ketThuc: tt.ketThuc } : null;
   const ct = Array.isArray(chuongTrinh) && chuongTrinh[0] && chuongTrinh[0].ten ? chuongTrinh[0] : null;
@@ -74,6 +74,6 @@ export function chonQuangCao({ gioVang, chuongTrinh, bayGio, quangCao = [] }) {
   if (rBanner) return { ...(rBanner.id === 'gio_vang' ? gv() : bannerPos(rBanner)), ...dai };
   if (gvChay) return { ...gv(), ...dai };
   if (ct) return { tieuDe: ct.ten, phu: ct.moTa || '', nut: nd('qc.ct.nut'), dich: 'uudai', maMon: '', khoa: { t: 'qc.pos', s: 'qc.pos', nut: 'qc.ct.nut' }, ...dai };
-  const nut = ndNut('today.cta');
+  const nut = ndNut('today.cta', anTn ? 'tracnghiem' : '');
   return { tieuDe: nd('today.t'), phu: nd('today.s'), nut: nut.chu, dich: nut.dich, maMon: '', macDinh: true, khoa: { t: 'today.t', s: 'today.s', nut: 'today.cta' }, ...dai };
 }

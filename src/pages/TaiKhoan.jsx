@@ -104,12 +104,14 @@ export default function TaiKhoan({ san = false, moHang, moNhapMa, luu, klLuu, mo
             {ndHien('hien.dq') && ndHien('hien.tk.quaDaDoi') && <DongMenu bieuTuong="gift" ten="tk.quaDaDoi" phu="tk.quaDaDoi.phu" chon={moQuaDaDoi} />}{/* KH-QUA-DA-DOI: phiếu quà đã đổi xem lúc nào cũng được — không theo POS có quà (Tài khoản không gọi /qua) */}
             <DongMenu bieuTuong="package" ten="tk.donHang" phu="tk.donHang.phu" chon={moDon} />
             {moMoiBan && ndHien('hien.tk.moi') && <DongMenu bieuTuong="ban" ten="tk.moi" phu="tk.moi.phu" chon={moMoiBan} />}
+            {moTracNghiem && <>{/* App Android ẩn phần thể trạng → không có moTracNghiem (KH-AND-6) */}
             <Chu k="tk.nhomSucKhoe" as="div" className="acc-g" />
             <div className="menu-item acc-it" {...bam(moTracNghiem)}>
               <div className="ic"><img className="en" src={ndAnh('tk.tracNghiem.anh')} width="40" height="40" alt="" {...ndDau('tk.tracNghiem.anh')} /></div>
               <div className="t"><Chu k="tk.tracNghiem" />{klLuu ? <small {...ndDau('tk.tracNghiem.kq')}>{`${THE_CHAT[klLuu.picks[0]].phai} · ${dinhDangNgay(luu.ngay.slice(0, 10))}`}</small> : <Chu k="tk.tracNghiem.chua" as="small" />}</div>
               <div className="chev">›</div>
             </div>
+            </>}
             <Chu k="tk.nhomCaiDat" as="div" className="acc-g" />
             <DongMenu bieuTuong="name" ten="tk.thongTin" phu="tk.thongTin.phu" chon={moHoSo} />
             <DongChuong san={san} chon={moChuong} />
